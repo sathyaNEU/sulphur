@@ -164,14 +164,14 @@ def _page_field(par, field="PAGE"):
 
 
 def build(path, story, title, author, subject, footer, created, modified, margin_mm=18, top_mm=17, bottom_mm=17,
-          producer=None, font="Liberation Sans", header=None, page_of=False, body_pt=9.2, page_mm=(210, 297)):
+          producer=None, font="Liberation Sans", header=None, page_of=False, body_pt=9.2):
     """producer: the LibreOffice release the issuing office ran at the document's date (default: the one installed)."""
     """created and modified: aware datetimes, the document's in-fiction issue and last-saved times."""
     global FONT
     FONT = font
     doc = Document()
     sec = doc.sections[0]
-    sec.page_width, sec.page_height = Mm(page_mm[0]), Mm(page_mm[1])
+    sec.page_width, sec.page_height = Mm(210), Mm(297)
     sec.left_margin = sec.right_margin = Mm(margin_mm)
     sec.top_margin, sec.bottom_margin = Mm(top_mm), Mm(bottom_mm)
     normal = doc.styles["Normal"]

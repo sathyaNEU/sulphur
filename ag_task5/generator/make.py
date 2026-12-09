@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Full end-to-end deterministic build orchestrator for ag_task5 v3."""
+"""Full end-to-end deterministic build orchestrator for ag_task5 v4."""
 import os
 import subprocess
 import sys
@@ -22,7 +22,7 @@ def main():
     for script, label in STEPS:
         print(f"\n=== [{script}] {label} ===")
         subprocess.run([sys.executable, os.path.join(HERE, script)], check=True)
-    print("\nALL ag_task5 v3 BUILD STEPS PASSED.")
+    print("\nALL ag_task5 v4 BUILD STEPS PASSED.")
 
 
 if __name__ == "__main__":

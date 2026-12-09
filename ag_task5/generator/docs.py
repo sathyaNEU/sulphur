@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate 3 authentic LibreOffice-exported PDFs for ag_task5 v3 via officepdf.build.
+"""Generate 3 authentic LibreOffice-exported PDFs for ag_task5 v4 via officepdf.build.
 
 Strict rules:
 - Pure operational and ergonomic accounting WHAT only; ZERO structural equations, ZERO estimation hints.
@@ -85,8 +85,8 @@ def generate_docs(out_dir):
         Paragraph(
             "<b>(a) Musculoskeletal Overexertion Rate:</b> Expected Jan-Dec 2027 reportable musculoskeletal "
             "overexertion incidents on cell c per thousand planned 2027 operator-hours, encompassing all logged "
-            "musculoskeletal overexertion cases in the plant EHS ergonomic incident register across all severity "
-            "tiers (first-aid modified duty, medical treatment, and restricted duty).",
+            "musculoskeletal overexertion cases across all severity tiers (first-aid modified duty, medical "
+            "treatment, and restricted duty).",
             body,
         ),
         Paragraph(
@@ -100,12 +100,15 @@ def generate_docs(out_dir):
             "tooling incidents on cell c per thousand planned 2027 operator-hours.",
             body,
         ),
-        Paragraph("2. Mandatory Workstation Redesign Threshold and Filing Requirements", h2),
+        Paragraph("2. Mandatory Workstation Redesign Threshold and Primary Risk Channel", h2),
         Paragraph(
             "2.1 Under internal compliance standard LPA-ERG-2027, an assembly cell is designated for "
             "<b>Mandatory Workstation Redesign</b> if its projected 2027 Total Ergonomic Risk Rate is "
             "<b>20.00 or higher</b> per thousand planned 2027 operator-hours (inclusive lower bound). Cells below "
-            "20.00 per thousand planned 2027 operator-hours remain on <b>Routine Ergonomic Monitoring</b>.",
+            "20.00 per thousand planned 2027 operator-hours remain on <b>Routine Ergonomic Monitoring</b>. For "
+            "every cell designated Mandatory Workstation Redesign, the filing must identify its <b>Primary Risk "
+            "Channel</b>, defined as the single stream (Musculoskeletal Overexertion, Cognitive Assembly Error, "
+            "or Hand-Arm Tooling) contributing the highest projected 2027 rate on that cell.",
             body,
         ),
         _grid([
@@ -117,8 +120,9 @@ def generate_docs(out_dir):
         Paragraph(
             "2.2 The review workbook must document each cell's projected 2027 musculoskeletal overexertion rate, "
             "cognitive assembly error rate, hand-arm tooling incident rate, combined total ergonomic risk rate, "
-            "margin relative to the 20.00 redesign threshold, and resulting designation, together with supporting "
-            "reconciliation against 2024-2026 Gothenburg operating records.",
+            "margin relative to the 20.00 redesign threshold, resulting designation, and primary risk channel "
+            "(for redesigned cells), together with supporting reconciliation against 2024-2026 Gothenburg "
+            "operating records.",
             body,
         ),
     ]
@@ -149,13 +153,12 @@ def generate_docs(out_dir):
             "1.1 Lindholmen Precision Assembly AB operates seven dedicated electromechanical assembly cells at its "
             "Hisingen plant in Gothenburg, building hydraulic valve blocks, axial piston pumps, linear actuators, "
             "planetary gearboxes, torque sensor harnesses, hydraulic manifolds, and high-pressure seal presses. "
-            "Assembly technicians work standard 8.0-hour shifts according to each cell's published rotating crew "
-            "schedule, excluding Swedish public holiday plant shutdowns.",
+            "Assembly technicians work nominal 8-hour shifts excluding Swedish public holiday plant shutdowns.",
             body,
         ),
         Paragraph(
-            "1.2 On 1 April 2024, Plant IT migrated all shop-floor manufacturing execution, badge-access, safety, "
-            "and tooling records from legacy sequential cell identifiers (LPA-C1 through LPA-C7) to functional "
+            "1.2 On 1 April 2024, Plant IT migrated shop-floor sensor telemetry, badge-access, safety, quality, "
+            "and maintenance records from legacy sequential cell identifiers (LPA-C1 through LPA-C7) to functional "
             "equipment codes (VALV-01 through SEAL-07). Records dated prior to 1 April 2024 retain the legacy "
             "identifiers and map one-to-one to canonical cell codes.",
             body,
@@ -171,12 +174,17 @@ def generate_docs(out_dir):
             ["SEAL-07", "LPA-C7", "High-Pressure Seal Press Cell", "Anneli Torstensson"],
         ], [32, 34, 62, 48], cell, hdr),
         Spacer(1, 3.0),
-        Paragraph("2. Crew Shift Scheduling, Qualification Registry, and Quality Logging", h2),
+        Paragraph("2. Workstation Biomechanical Monitoring, Qualification Registry, and Quality Logging", h2),
         Paragraph(
-            "2.1 Production Control assigns each assembly cell a rotating crew shift calendar spanning multi-day "
-            "operating blocks and scheduled rest days, paired with daily part-SKU build schedules recorded in the "
-            "manufacturing execution system. Approved 2027 cell shift calendars, headcount targets, and SKU build "
-            "allocations take effect on 1 January 2027.",
+            "2.1 Monitored assembly workstations use waist-mounted inertial measurement sensors that log shift-level "
+            "lumbar-strain index values through the shop-floor telemetry gateway. Under routine ISO instrumentation "
+            "audits, a second identical-model waist-mounted sensor is worn concurrently alongside the primary unit "
+            "on a subset of shifts. Reportable musculoskeletal overexertion cases occur during monitored workstation "
+            "shifts and are logged against their corresponding telemetry session identifier, so historical "
+            "musculoskeletal exposure is measured by monitored workstation shift hours rather than plant turnstile "
+            "badge hours. Approved 2027 workstation fixture engineering changes specify scheduled lumbar-strain index "
+            "shifts relative to each cell's 2026 operating baseline, taking effect on 1 January 2027 "
+            "together with approved 2027 cell staffing and planned operator-hour targets.",
             body,
         ),
         Paragraph(
@@ -185,12 +193,20 @@ def generate_docs(out_dir):
             "systems, and Quality Assurance logs assembly defects at end-of-line test benches.",
             body,
         ),
-        Paragraph("3. Capital Ergonomics Tooling Fleet Governance", h2),
+        Paragraph("3. Capital Ergonomics Tooling Fleet and Maintenance Record Governance", h2),
         Paragraph(
             "3.1 Under the 2027 hand-arm vibration modernization program (policy code REPLACE_ON_REMOVAL, effective "
             "1 January 2027), Plant Engineering transitions legacy pneumatic impact wrenches to zero-reaction "
             "electric shut-off DC nutrunners upon individual tool wear-out failure or overhaul removal rather "
             "than scrapping serviceable legacy tools ahead of failure.",
+            body,
+        ),
+        Paragraph(
+            "3.2 Plant Maintenance commissioned its digital Computerized Maintenance Management System (CMMS) on "
+            "1 January 2024. Active pneumatic wrenches already in service on 1 January 2024 were onboarded with "
+            "their accumulated service hours and cumulative fastener impact cycle counts recorded on that date. "
+            "Wrenches retired prior to 1 January 2024 were closed in legacy paper maintenance binders and are not "
+            "carried in the digital overhaul log.",
             body,
         ),
     ]
@@ -235,8 +251,8 @@ def generate_docs(out_dir):
         Spacer(1, 3.0),
         Paragraph(
             "The primary compressed-air ring main (receiver COMP-RING-A) operated within the 6.8 to 7.4 bar header "
-            "tolerance through 15 December 2026. No capital carryover into the 2027 ergonomic workstation budget "
-            "is requested from Facilities Utilities.",
+            "tolerance through 15 December 2026. Follow-up Q1 2027 ultrasonic ring-main valve inspection and "
+            "condensate drain servicing remain scheduled under the standard Facilities Utilities operating budget.",
             body,
         ),
     ]
@@ -253,7 +269,7 @@ def generate_docs(out_dir):
         producer="LibreOffice 24.2",
     )
 
-    print("Generated 3 ag_task5 v3 PDFs via officepdf.build.")
+    print("Generated 3 ag_task5 v4 PDFs via officepdf.build.")
 
 
 if __name__ == "__main__":

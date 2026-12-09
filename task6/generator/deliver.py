@@ -12,7 +12,6 @@ import json
 import os
 import sys
 
-import numpy as np
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 
@@ -107,9 +106,11 @@ def workbook():
     s1w = FIG["step1 working"]
     ws = wb.create_sheet("Returning boilers")
     r = _title(ws, "Breakdown replacements of the boilers returning from the heat lease, 2027", [
-        "Chance of failing in a year fitted on the asset register's boiler-years from its go-live on 1 January 2016 "
-        "(%s boiler-years, %s removals): one level for each year of age, times the home's annual gas use (kWh over "
-        "%s, a reference home's year) to the power %.3f." % ("{:,}".format(FIG["boiler-years"]),
+        "Chance of failing in a year fitted on the asset register's boiler-years, each boiler at risk from the year "
+        "after its fitting, or from the register's go-live on 1 January 2016 if later, to its removal or the end of "
+        "2026 (%s boiler-years, %s removals): one level for each year of age to 37 and one for 38 and over, times the "
+        "home's annual gas use (kWh over %s, a reference home's year) to the power %.3f." % (
+            "{:,}".format(FIG["boiler-years"]),
                                                        "{:,}".format(s1w["removals in the fit"]), "11,500",
                                                        s1w["theta"]),
         "Each returning boiler read at its 2027 age and its own home's gas use. The returning homes burn %.2f times "
@@ -119,8 +120,9 @@ def workbook():
              FIG["forms"]["step1"]["age_only"][a]] for a in A]
     r = _table(ws, r, ["Area", "Returning boilers", "Expected replacements 2027",
                        "Age table alone (for comparison)"], rows, fmt=[None, "#,##0", "0.0", "0.0"])
-    ws.cell(row=r - 1, column=1, value="Check against the register: removals 2016 to 2026 by fifth of the homes by "
-                                       "gas use, observed and as each fit expects").font = BOLD
+    ws.cell(row=r - 1, column=1, value="Check against the register: its boilers in fifths by their home's gas use, "
+                                       "removals 2016 to 2026 in each fifth, observed and as each fit expects over "
+                                       "the fifth's boiler-years").font = BOLD
     fifth = s1w["removals by fifth of gas use"]
     rows = [["Fifth %d" % (k + 1), fifth["observed"][k], fifth["golden"][k], fifth["age_only"][k],
              fifth["proportional"][k]] for k in range(5)]
@@ -128,10 +130,7 @@ def workbook():
                  s1w["removals by fifth chi-square"]["age_only"], s1w["removals by fifth chi-square"]["proportional"]])
     r = _table(ws, r, ["Gas use", "Removals", "Age and gas use (this fit)", "Age only", "Failures in proportion to use"],
                rows, fmt=[None, "#,##0", "#,##0.0", "#,##0.0", "#,##0.0"])
-    f = C.F_GOLD
-    ages = list(range(14, 19))
-    rows = [[k, round(float(f(np.array([k]), np.array([1.0]))[0]), 4),
-             round(float(f(np.array([k]), np.array([s1w["returning kWh"] / 11500.0]))[0]), 4)] for k in ages]
+    rows = [list(x) for x in s1w["chance at ages"]]
     ws.cell(row=r - 1, column=1, value="Chance of failing in the year at the returning boilers' ages").font = BOLD
     _table(ws, r, ["Age in 2027", "Home using 11,500 kWh a year", "Home at the returning homes' average use"], rows,
            fmt=[None, "0.0000", "0.0000"])
@@ -153,11 +152,11 @@ def workbook():
                        "list of nine", "Repairs 2027", "At the recorded rate (for comparison)"], rows,
                fmt=[None, "#,##0", "0.0000", "0.0000", "#,##0.0", "#,##0.0"])
     ws.cell(row=r - 1, column=1, value="Check against the record, in Glan-y-Don and Maes Derw (both kinds of check): "
-                                       "adjusted defect rate on lists of twelve or more over lists of nine or "
-                                       "fewer").font = BOLD
+                                       "defects recorded over each fit's own expected on lists of twelve or more, "
+                                       "divided by the same on lists of nine or fewer").font = BOLD
     fl = s2w["flatness"]
     rows = [["Joint fit (this sheet)", fl["golden"]], ["Recorded rate, no adjustment", fl["face"]],
-            ["Who checked only", fl["type_only"]], ["Each effect read on its own and both applied", fl["double"]]]
+            ["Who checked only", fl["type_only"]]]
     _table(ws, r, ["Adjustment", "Ratio (1.0 is flat)"], rows, fmt=[None, "0.000"])
     _widths(ws, (34, 14, 18, 22, 14, 22))
     # 4. the call-outs
@@ -175,8 +174,8 @@ def workbook():
     r = _table(ws, r, ["Area", "Units commissioned 2019 to 2026", "Of them in 2026", "Call-outs in 2026",
                        "Call-outs 2027", "Series' line carried forward (for comparison)"], rows,
                fmt=[None, "#,##0", "#,##0", "#,##0", "#,##0.0", "#,##0.0"])
-    ws.cell(row=r - 1, column=1, value="Call-outs in the first year after commissioning, per unit, by commissioning "
-                                       "year").font = BOLD
+    ws.cell(row=r - 1, column=1, value="Call-outs in the commissioning quarter and the three after it, per unit, by "
+                                       "commissioning year (the units with four quarters on file)").font = BOLD
     rows = [[int(k), v] for k, v in sorted(s3w["first-year call-outs per unit"].items())]
     r = _table(ws, r, ["Commissioned", "Call-outs per unit, first four quarters"], rows, fmt=[None, "0.000"])
     ws.cell(row=r - 1, column=1, value="Share of a unit's three-year call-outs by quarter since commissioning "
@@ -201,7 +200,8 @@ def workbook():
     names = [("Recommendation", FIG["call"], FIG["engineers in all"]),
              ("Age table, recorded defect rate, call-out series' line (eight quarters)",
               FIG["lattice"]["S1+S2+S3"]["engineers"], FIG["lattice"]["S1+S2+S3"]["engineers in all"]),
-             ("Area level on the age table, who checked fitted, series' line (twelve quarters)",
+             ("Area level on the age table (indirect standardisation), who checked fitted, series' line (twelve "
+              "quarters)",
               FIG["routes"]["rigorous"]["engineers"], FIG["routes"]["rigorous"]["engineers in all"]),
              ("Removals per boiler, recorded defect rate, last year's call-outs",
               FIG["routes"]["direct"]["engineers"], FIG["routes"]["direct"]["engineers in all"]),
@@ -222,7 +222,11 @@ def workbook():
                     "to 31 December 2026, as exported on 4 and 5 January 2027; each home's 2026 gas use from the "
                     "supplier's meter data, as received on 6 January 2027."),
         ("Returning boilers", "The boilers listed in Schedule A of the heat lease notice. Replacing the Council's own "
-                              "boilers stays with the capital works programme (Heating Service Standard 2027, 2.2)."),
+                              "boilers stays with the capital works programme (Heating Service Standard 2027, 2.2). "
+                              "A boiler condemned as unsafe and taken out counts as a breakdown beyond repair (2.1)."),
+        ("Boiler-years", "Each boiler on the register is at risk from the year after its fitting (none was removed in "
+                         "its fitting year), or from 1 January 2016 when the register went live if that is later, to "
+                         "its removal or the end of 2026."),
         ("Gas use", "Each home's 2026 consumption as supplied, estimated and part-year reads included."),
         ("Checks", "One check a year in every home with a gas boiler, in-house on a day's list of nine, and one repair "
                    "for each defect recorded (standard 3.1 and 3.2)."),
@@ -234,8 +238,9 @@ def workbook():
                       "added. No heat pumps are commissioned under the grant round after December 2026."),
         ("Hours", "Standard times from the standard's section 5: 14 hours a replacement, 2 a repair, 2.5 a call-out; "
                   "an engineer's productive year is 1,480 hours (6.1)."),
-        ("Rounding", "Jobs to one decimal place and engineer-hours to the whole hour; each area's engineers are its "
-                     "unrounded hours over 1,480, rounded up to a whole engineer (6.2)."),
+        ("Rounding", "Jobs to one decimal place; engineer-hours are the jobs as shown at the standard times, to the "
+                     "whole hour; each area's engineers are its hours over 1,480, rounded up to a whole engineer "
+                     "(6.2)."),
     ]
     _table(ws, r, ["Item", "Note"], [list(n) for n in notes])
     for i in range(len(notes)):

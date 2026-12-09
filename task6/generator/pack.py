@@ -177,8 +177,6 @@ def kpi(target):
     row = 4
     for m in range(1, 13):
         for a in range(C.NA):
-            if C.INHOUSE[a] >= 0.5:
-                continue
             base = C.HOMES[a] * (1 - C.INHOUSE[a]) / 12.0
             jobs = int(r.poisson(base * (0.52 + 0.18 * (m in (1, 2, 11, 12)))))
             ws.cell(row=row, column=1, value=dt.date(2026, m, 1)).number_format = "mmm-yy"

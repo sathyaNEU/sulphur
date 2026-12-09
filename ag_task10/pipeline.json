@@ -1,34 +1,158 @@
 {
   "task": "ag_task10",
   "domain": "actuarial-science-insurance",
-  "subdomain": "reinsurance-capital",
+  "subdomain": "pricing-ratemaking-credibility",
   "analysis_type": "opportunity-sizing-decision",
-  "stage": "READY",
-  "status": "READY",
-  "architecture": "v3_raw_operations",
+  "stage": "RUNS",
+  "status": "RUNS",
+  "approved": "2026-12-09",
+  "architecture": "v4",
   "spec": "2026-12-07",
   "core_pass": true,
-  "seed": 1097,
+  "seed": 1723,
   "deliverables": [
-    "mair_reinsurance_renewal_2027.csv",
-    "mair_reinsurance_renewal_2027.xlsx"
+    "wisla_2027_fleet_capacity_allocation.xlsx"
   ],
   "card": ".claude/skills/fingerprint/cards/ag_task10.json",
   "core": "ag_task10/generator/core.py",
-  "v3_stage4": {
-    "date": "2026-12-08",
-    "core": "35/35 CORE PASS level 5 (v6 rubric: single step lost 60/60/60, two lost 35/35/35, reflex/rigorous/hedge 10, generous 18, cutoff 22, all 3 coded one-fact shortcuts 0% and miss call)",
-    "gates": "14/14 PASS (0 FAIL, 3 WARN; 0 construction tells, 0 LEAK, 338/338 figures, containers 0 FAIL 0 WARN, Calc audit & independent zip verify PASS, 2 byte-identical rebuilds)",
-    "blind_stability": "42 named blind variants, 0/2,535 Cartesian call flips, 0/6 +/-5% perturbation flips, min boundary margin NANT-NAVA +1.58 EUR M",
-    "leak_reader": "Harmless REVIEW / zero leaks (isolated leak-reader read all 18 files and prompt.txt; 0 answer leaks, 0 Gate G rankings, 0 method prescriptions, all 5 mechanical leak.py REVIEW items confirmed harmless)",
-    "determinism_judge": "DETERMINISTIC / FIX_NOW resolved (Holistic Audit v6 determinism mode: 51/51 deciding figures reproduced from inputs/, 0 call flips across all 32 defensible forks and joint worst-case corners, giveaway_check clean; answer-side FIX_NOW bands, Alternatives box rivals, and 4 Step-by-Step prose precisions applied with prompt.txt and target.zip bit-for-bit unchanged and re-gated 14/14 PASS)",
+  "runs": {
+    "date": "2026-12-09",
+    "single_response": true,
+    "files": [
+      "runs/run1.md"
+    ],
+    "triage_report": "runs/triage.md",
+    "rubric_file": null,
+    "scores_owed": true,
+    "verdict": "SUBMIT",
+    "estimated_run1": 0.35,
+    "counterfactual_run1": 0.35,
+    "hard_steps_missed": 2,
+    "hard_steps_made": [
+      "Independent step 3"
+    ],
+    "hard_steps_lost": [
+      "Independent step 1",
+      "Independent step 2"
+    ],
+    "reflex_candidates": [
+      "S3 (competing-risks Aalen-Johansen 1,096-day CIF)"
+    ],
+    "note": "Platform now produces Response 1 only; judged solely on runs/run1.md.",
+    "history": [
+      {
+        "date": "2026-12-09",
+        "architecture": "v4",
+        "single_response": true,
+        "files": [
+          "runs/run1.md"
+        ],
+        "spread": "Run 1 missed 2 of 3 hard steps (Step 1, Step 2) and Rec (OFF_CALL: SLAS-HAUL, POMO-PORT, MAZO-DIST) while making Step 3 (Aalen-Johansen CIF, 7/7 books in band) and IF",
+        "classes": [
+          "method_shortcut",
+          "dismissed_own_evidence",
+          "self_confirming_check"
+        ],
+        "first_break_v6": "method_shortcut",
+        "scores": {
+          "platform": "owed",
+          "triage_estimated": 0.35,
+          "holistic_v6": 0.4,
+          "counterfactual": 0.35
+        },
+        "route": "SUBMIT",
+        "lesson": "S3 (competing-risks Aalen-Johansen CIF) solved unprompted as reflex candidate; S1 (operational-time disposal development vs hybrid post-2024 Incurred CL with hist f2-3) and S2 (rate-responsive intensive-margin mid-term fleet endorsements vs flat pooled segment factor) remain strictly necessary and insufficient (level 4), independently flipping the slate and holding Run 1 to 0.35-0.40 (<0.50)."
+      }
+    ]
+  },
+  "holistic": [
+    {
+      "date": "2026-12-09",
+      "mode": "holistic",
+      "single_response": true,
+      "report": "ag_task10/runs/holistic_check_v6.md",
+      "verdict": "passed",
+      "score": 5,
+      "failed_checks": [],
+      "rubric": {
+        "run1": 0.4,
+        "run2": null,
+        "mean": 0.4,
+        "stumped": true
+      },
+      "correctness": "passed",
+      "determinism": "pinned",
+      "steps": {
+        "independent": 3,
+        "hard": 3,
+        "labels": "present",
+        "heaviest_share": 25,
+        "largest_item": 15
+      },
+      "first_break": {
+        "run1": "method_shortcut",
+        "run2": null
+      },
+      "must_fix": [
+        "Tighten the 'Tempting wrong approaches' section of the Alternatives box in submission.md: replace backtest-only pins with field standard-practice, claim-level data-identity, and Capital Standard Section 1.2(a)-(c) pins, and add Run 1's two answer-changing hybrid shortcuts (post-2024 Incurred CL spliced with historical f2-3 = 0.9991, and rate-invariant pooled segment endorsement factors) along with what rules each out."
+      ],
+      "md5": {
+        "prompt.txt": "4c32a2d7b0bb9e08a523569c6ec28c0c",
+        "target.zip": "b2571e749762f29939f444ae7d9cbffa",
+        "submission.md": "f92c0df20d417366828a8adee07c801d"
+      }
+    }
+  ],
+  "judge": {
+    "date": "2026-12-09",
+    "mode": "determinism",
+    "report": "ag_task10/determinism_check_report_pass2.md",
+    "verdict": "DETERMINISTIC",
+    "disposition": "FIX_NOW_RESOLVED",
+    "correctness": "correct",
+    "figures_checked": 44,
+    "mismatches": 0,
+    "decision_reproduces": "yes",
+    "determinism": "pinned",
+    "unpinned_forks": "none",
+    "giveaway_check": "clean"
+  },
+  "duplicate_check": {
+    "date": "2026-12-09",
+    "heart_verdict": "PASS",
+    "nearest_driver": "ag_task10 (v2, lineage) [this slot] (0.05); nearest active card ag_task5 v3 (0.04)",
+    "surface_verdict": "PASS",
+    "skeleton_verdict": "PASS (0 BLOCK, 0 WARN; 3 zero-build open lessons: open_follow_up_censoring, intensive_margin_response, competing_risks)",
+    "shell": "how-many | present | xlsx"
+  },
+  "v4_stage4": {
+    "date": "2026-12-09",
+    "core": "35/35 CORE PASS level 5 + 5/5 ae23e84 multi-unit setting grids pass (0, 1, 1, 1, 1 <= 1); v6 rubric single step lost 60/60/60, two lost 35/35/35, reflex/rigorous/hedge 10, generous/cutoff 22, all 3 coded one-fact shortcuts miss call; Incurred CL alone flips call",
+    "gates": "14/14 PASS (0 FAIL, 1 WARN leak REVIEW with 0 LEAK; precut 117/117, effort 28/28, tells 0 FAIL 0 WARN, voice 25/25, figures 252/252, stump CORE PASS, steps PASS, containers 0 FAIL 0 WARN, heart PASS, surface PASS, Calc checks 283/283 formulas 0 errors, independent zip verify PASS, byte-identical rebuild PASS)",
+    "blind_stability": "46 named blind variants, 0/2,730 exact-order Cartesian flips (min #3-#4 gap +4.57 pp), 0/6 +/-5% perturbation flips, composite OOT falsification 1.00x vs rivals 6.16x..12.06x",
+    "leak_reader": "CLEAR (Pass 2 isolated leak-reader on rebuilt pack: 0 leaks, 0 Gate G rankings, 0 helper-only artifacts, 0 method announcements, all timestamps <= 2026-12-31; tariff_and_capital_plan_2027.xlsx ruled harmless; Sweep 4 PDFs ruled harmless)",
+    "determinism_judge": "DETERMINISTIC / FIX_NOW resolved (Holistic Audit v6 determinism mode in ag_task10/determinism_check_report_pass2.md: 44 deciding/graded figures independently derived from inputs/ with 0 mismatches, 0/30 defensible individual & joint forks flip slate or priority order, all 3 strongest non-author joint standard rivals 100% in band, giveaway_check clean; all 3 answer-side FIX_NOW prose clarifications applied in writeup.py and Pass 1 leak-reader signpost/realism polish applied to non-actuarial files while all 11 core actuarial/governance files stayed bit-for-bit identical, re-gated 14/14 PASS)",
     "holistic_check": "CHECK PASS (ag_task10, determinism mode, 18 files in target.zip)",
     "manifest_md5": {
-      "prompt.txt": "29528feaf4df52cd5a11235c74c0ed5b",
-      "target.zip": "d60021053eed36603a6de152ce3c461b",
-      "golden.zip": "3474ee2b7b1e110dbfd4993b4b8da22b",
-      "submission.md": "dba242000f3354472c12416becacfba8"
+      "prompt.txt": "4c32a2d7b0bb9e08a523569c6ec28c0c",
+      "target.zip": "b2571e749762f29939f444ae7d9cbffa",
+      "golden.zip": "d2215242a28b65223fe974fa068f2176",
+      "submission.md": "ad738f414e3848897dde9a7ac2b9d306"
     }
+  },
+  "v3_archived": {
+    "subdomain": "reinsurance-capital",
+    "architecture": "v3_raw_operations",
+    "seed": 1097,
+    "deliverables": [
+      "mair_reinsurance_renewal_2027.csv",
+      "mair_reinsurance_renewal_2027.xlsx"
+    ],
+    "archived_runs": [
+      "runs/arch3_run1.md",
+      "runs/arch3_run2.md"
+    ],
+    "outcome": "REDESIGN (v3 French MAIR platform runs both cracked Step 1 thinned Poisson-Binomial cluster MC as R113, Step 3 voucher 2SLS IV as R114, and the exact 7-branch Switch/Retain call averaging ~0.81; only Step 2 parent-group stochastic captive variance pooling stumped Run 1 and partly Run 2. Archived and replaced by v4 Polish Wisla Transport Indemnity commercial fleet capacity allocation on 2026-12-09)"
   },
   "v2_archived": {
     "subdomain": "catastrophe-exposure-accumulation",

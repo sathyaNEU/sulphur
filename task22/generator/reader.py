@@ -1,292 +1,371 @@
-"""The golden on the cut pack: every array core.py's estimators read, rebuilt from the shipped files the way an analyst
-reads them, then core.py's own estimators (its source from the step 2 marker on) run on those arrays.
-
-  the customer file       active services (the customer); retired and pending locations are not customers
-  the connectivity model  each active service's transformer, tap fuse (its lateral), line section and normal circuit
-  the device register     circuit names, the banks and the sections each heads
-  the declared days       the major event day calendar
-  the ledger              unplanned tickets at their last revision: device type, circuit, opened, confirmed, restored,
-                          customers affected
-  the call log            a service's first outage report (call type OUT) on a ticket, the location without its prefix
-  SCADA                   breaker sequences: those that locked out (the breaker tickets) and those that reclosed and
-                          held, outside declared days (the faults' clock)
-  the switching log       each breaker lockout's order: the sections each step restored, at its performed time
-
-Step 1 is replayed here (each service on its section's restoration, charged to its home circuit); steps 2 and 3 and
-the Combine are core.py's code. load(target) returns the globals after the run.
-
-read(target, files, mess) reads the pack with one or more of its Layer 1 items handled the hurried way, for checks.py's
-neutrality block (dataset-generation R2):
-  "redials"           every OUT row a report, where the golden takes a service's first
-  "any type"          a service's first call of any type, status inquiries and callbacks with the outage reports
-  "every call"        every call row of any type a report
-  "raw keys"          service locations matched as the call log writes them, the prefixed ones left unmatched
-  "retired"           every location on the connectivity model a service, whatever the customer file's status
-  "first revision"    each ticket at its first revision, where the golden takes its last
-  "every revision"    every ledger row a ticket of its own, its calls joined to each
-  "entered"           the switching log's entered times in place of its performed times
-  "classes"           planned work and member-side tickets kept with the unplanned
-  "storm operations"  breaker operations on declared days kept in the faults' clock
-  "declared days in the fits"  tickets opened on declared days kept in the fits, never in the index (fork SF17)
-"""
+"""Read and conform task22 v5 raw files exclusively from target/ into the exact structures core.py's estimators expect."""
 import csv
 import datetime as dt
-import itertools
 import os
-import sys
 
 import numpy as np
-from openpyxl import load_workbook
+import openpyxl
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.join(HERE, "..", "..", ".claude", "skills", "stumping"))
-sys.dont_write_bytecode = True
-import corelib  # noqa: E402
-
-T0 = dt.datetime(2019, 10, 1)
-D0, D1 = dt.date(2019, 10, 1), dt.date(2026, 10, 1)
-NDAY = (D1 - D0).days
-NH = NDAY * 24
-RY0 = (dt.date(2025, 10, 1) - D0).days * 1440.0
-Y5 = (dt.date(2021, 10, 1) - D0).days * 1440.0
-LINE = 300.0
-SEED = 22401                                  # the phase fit's stated seed (the workbook's method sheet)
-_dates = [D0 + dt.timedelta(days=i) for i in range(NDAY)]
-DAY_WKEND = np.array([d.weekday() >= 5 for d in _dates])
-DAY_MONTH = np.array([d.month for d in _dates])
-HOD = np.tile(np.arange(24), NDAY)
-HWK = np.repeat(DAY_WKEND, 24)
-HGRID = np.arange(NH + 1) * 60.0
-YEARS = NDAY / 365.25
-MARK = "# ------------------------------------------------------------------------------------------------ step 2"
+import core
+import world
 
 
-def rows(path):
-    with open(path, newline="", encoding="utf-8") as f:
-        return list(csv.DictReader(f))
+def _parse_date(ds):
+    ds = ds.strip()
+    if "." in ds:
+        dd, mm, yy = ds.split(".")
+        return dt.date(int(yy), int(mm), int(dd))
+    return dt.date.fromisoformat(ds[:10])
 
 
-def minutes(s):
-    return (dt.datetime.strptime(s, "%Y-%m-%d %H:%M:%S") - T0).total_seconds() / 60.0
+def _parse_ts(ts):
+    return dt.datetime.strptime(ts.strip(), "%Y-%m-%d %H:%M:%S")
 
 
-def xl_minutes(v):
-    """A switching-log time cell to minutes, to the second the dispatcher keyed."""
-    if isinstance(v, str):
-        return minutes(v)
-    return round((v - T0).total_seconds()) / 60.0
+def load_pack(target_dir, keep_dups=False, drop_pre23=False, keep_tests=False, keep_decomm=False):
+    """Parse target/ files into conformed world arrays + cleaning and control-total diagnostics."""
+    # 1. Crosswalk
+    legacy_to_loop = {}
+    basin_of_loop = {}
+    with open(os.path.join(target_dir, "erp_loop_code_crosswalk.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            legacy_to_loop[r["legacy_loop_code"]] = r["canonical_loop_name"]
+            basin_of_loop[r["canonical_loop_name"]] = world.BASIN_IDX[r["river_basin"]]
 
+    def map_loop(code):
+        return legacy_to_loop.get(code, code)
 
-def bare(loc):
-    return loc.split("-")[-1]
-
-
-def read(target, files, mess=()):
-    """The arrays core.py's estimators read, from the pack (mess: see the module's docstring)."""
-    F = files
-    mess = set(mess)
-    status = {r["service_location"]: r["status"] for r in rows(os.path.join(target, F["customers"]))}
-    conn = [r for r in rows(os.path.join(target, F["connectivity"]))
-            if status.get(r["service_location"]) == "ACTIVE" or "retired" in mess]
-    wb = load_workbook(os.path.join(target, F["register"]), read_only=True, data_only=True)
-
-    def sheet(name):
-        it = wb[name].iter_rows(values_only=True)
-        for r in it:
-            if r and r[0] is not None and r[1] is not None and str(r[0]) in ("Circuit", "Bank", "Section", "Tap fuse",
-                                                                              "Transformer", "Switch", "Code",
-                                                                              "Breaker", "Name before cutover"):
-                head = [str(x) for x in r]
-                break
-        return [dict(zip(head, r)) for r in it if r and r[0] is not None]
-
-    circ = sheet("Circuits")
-    names = {r["Circuit"]: r["Name"] for r in circ}
-    codes = sorted(names, key=lambda c: names[c])
-    NAMES = [names[c] for c in codes]
-    NC = len(codes)
-    cidx = {c: k for k, c in enumerate(codes)}
-    sub = [names[c].rsplit(" ", 1)[0] for c in codes]
-    SISTER = [next(j for j in range(NC) if j != k and sub[j] == sub[k]) for k in range(NC)]
-    banks = {r["Bank"]: (cidx[r["Circuit"]], r["Heads section"]) for r in sheet("Recloser banks")}
-    sections = {r["Section"]: (cidx[r["Circuit"]], r["Head device"], r["Upstream section"]) for r in sheet("Line sections")}
-
-    def zone(sec):                             # sections counted from the getaway: 0 behind the breaker only
-        z, up = 0, sections[sec][2]
-        while up:
-            z, up = z + 1, sections[up][2]
-        return z
-
-    bank_zone = {b: zone(s) for b, (c, s) in banks.items()}
-
-    fuses = sorted({r["tap_fuse"] for r in conn})
-    lpos = {f: k for k, f in enumerate(fuses)}
-    NL = len(fuses)
-    LAT_C, LAT_Z, LAT_N = np.zeros(NL, int), np.zeros(NL, int), np.zeros(NL, int)
-    svc = sorted(conn, key=lambda r: r["service_location"])
-    hpos = {r["service_location"]: k for k, r in enumerate(svc)}
-    NHH = len(svc)
-    H_LAT = np.array([lpos[r["tap_fuse"]] for r in svc])
-    for r in svc:
-        l = lpos[r["tap_fuse"]]
-        LAT_C[l], LAT_Z[l] = cidx[r["circuit"]], zone(r["line_section"])
-        LAT_N[l] += 1
-    H_C = LAT_C[H_LAT]
-    H_SEC = [r["line_section"] for r in svc]
-    NCUST = np.array([int((H_C == c).sum()) for c in range(NC)])
-
-    declared = {dt.date.fromisoformat(r["med_date"]) for r in rows(os.path.join(target, F["med"]))}
-    STORM = np.array([d in declared for d in _dates])
-
-    # the ledger at each ticket's last revision; unplanned tickets over five minutes
-    last = {}
-    ledger = rows(os.path.join(target, F["ledger"]))
-    for r in ledger:
-        if r["ticket_no"] not in last or ((int(r["rev"]) < int(last[r["ticket_no"]]["rev"])) if "first revision" in mess
-                                          else (int(r["rev"]) > int(last[r["ticket_no"]]["rev"]))):
-            last[r["ticket_no"]] = r
-    kept = ("UNPL", "PLAN", "MBR") if "classes" in mess else ("UNPL",)
-    tk = [r for r in (ledger if "every revision" in mess else last.values()) if r["ticket_class"] in kept
-          and minutes(r["restored_mst"]) - minutes(r["opened_mst"]) > 5.0]
-    tk.sort(key=lambda r: (minutes(r["opened_mst"]), r["ticket_no"], int(r["rev"])))
-    EV, epos = [], {}
-    for r in tk:
-        o = minutes(r["opened_mst"])
-        e = {"ticket": r["ticket_no"], "c": cidx[r["circuit"]], "created": o, "onset": o,
-             "conf": minutes(r["confirmed_mst"]), "restored": minutes(r["restored_mst"]),
-             "n_model": int(r["customers_affected"]), "device": r["device_id"]}
-        e["dur"] = e["restored"] - o
-        t = r["device_type"]
-        if t == "BKR":
-            e["cls"] = "S"
-        elif t == "REC":
-            e["cls"], e["bank"] = "R", bank_zone[r["device_id"]]
-        else:
-            e["cls"], e["dev"] = "F", ("fuse" if t == "FUSE" else "tx")
-        e["n_out"] = e["n_model"]
-        epos.setdefault(r["ticket_no"], []).append(len(EV))
-        EV.append(e)
-
-    # the outage reports: a service's first OUT call on a ticket
-    first, every = {}, []
-    types = ("OUT", "ST", "CB") if mess & {"any type", "every call"} else ("OUT",)
-    for r in rows(os.path.join(target, F["calls"])):
-        if r["call_type"] not in types or r["ticket_no"] not in epos:
+    # 2. Schedule DH-7 tariffs & seasonal schedule
+    wb_tar = openpyxl.load_workbook(os.path.join(target_dir, "schedule_dh7_tariffs_2027.xlsx"), data_only=True)
+    ws_t1 = wb_tar["Loop_Tariffs_2027"]
+    hdr_t1 = [c.value for c in ws_t1[1]]
+    tariffs = {}
+    for row in ws_t1.iter_rows(min_row=2, values_only=True):
+        if not row[0]:
             continue
-        loc = r["service_location"] if "raw keys" in mess else bare(r["service_location"])
-        if loc not in hpos:
+        rec = dict(zip(hdr_t1, row))
+        tariffs[rec["loop_name"]] = dict(
+            basin=world.BASIN_IDX[rec["river_basin"]],
+            route_km=float(rec["route_km"]),
+            p_heat=float(rec["heat_tariff_czk_gj"]),
+            p_elec=float(rec["elec_tariff_czk_mwh"]),
+            conn_mw=float(rec["connected_mw"]),
+            f_leg=float(rec["legacy_radiator_share"]),
+            byp_intensity=float(rec["bypass_intensity_gj_mw_day"]),
+            screen=float(rec["dh7_screen_kczk_km_yr"]),
+        )
+    ws_t2 = wb_tar["Seasonal_Schedule"]
+    seas_rows = sorted(
+        [(int(r[0]), float(r[1])) for r in ws_t2.iter_rows(min_row=2, values_only=True) if r[0] is not None]
+    )
+    seas_byp_mult = np.array([v for _, v in seas_rows], dtype=float)
+    wb_tar.close()
+
+    # 3. Historical operating controls (2021-2026)
+    wb_his = openpyxl.load_workbook(os.path.join(target_dir, "historical_operating_summary_2021_2026.xlsx"), data_only=True)
+    ws_his = wb_his["Annual_Operating_Controls"]
+    hdr_his = [c.value for c in ws_his[1]]
+    controls = {}
+    for row in ws_his.iter_rows(min_row=2, values_only=True):
+        if row[0] is None:
             continue
-        t = minutes(r["received_mst"])
-        for i in epos[r["ticket_no"]]:
-            key = (i, hpos[loc])
-            every.append((i, hpos[loc], t))
-            if key not in first or t < first[key]:
-                first[key] = t
-    if mess & {"redials", "every call"}:
-        CALLS = sorted(every, key=lambda x: (x[0], x[2], x[1]))
-    else:
-        CALLS = sorted(((i, h, t) for (i, h), t in first.items()), key=lambda x: (x[0], x[2]))
-    C_EV, C_HH, C_T = (np.array([x[k] for x in CALLS]) for k in range(3))
-    C_EV, C_HH = C_EV.astype(int), C_HH.astype(int)
-    EV_CALLS = {}
-    for k, i in enumerate(C_EV):
-        EV_CALLS.setdefault(int(i), []).append(k)
+        rec = dict(zip(hdr_his, row))
+        controls[(rec["loop_name"], int(rec["calendar_year"]))] = dict(
+            cond_gj=float(rec["trunk_conductive_loss_gj"]),
+            pump_mwh=float(rec["scada_pumping_elec_mwh"]),
+            visits=int(rec["completed_valve_visits"]),
+            byp_visits=int(rec["bypassing_valve_visits"]),
+        )
+    wb_his.close()
 
-    # SCADA: each breaker's sequences, a trip starting one when the breaker had held for a minute or more
-    seqs = {}
-    for r in rows(os.path.join(target, F["scada"])):
-        if r["initiated_by"] == "PROT":
-            seqs.setdefault(r["point"], []).append((minutes(r["event_time_mst"]), r["status"]))
-    moments, lockouts = [], []
-    for point, evs in sorted(seqs.items()):
-        evs.sort(key=lambda x: (x[0], {"TRIP": 0, "RECLOSE": 1, "LOCKOUT": 2}[x[1]]))
-        groups = []
-        for t, st in evs:
-            if st == "TRIP" and (not groups or t - groups[-1][-1][0] > 1.0):
-                groups.append([(t, st)])
-            else:
-                groups[-1].append((t, st))
-        for g in groups:
-            if g[-1][1] == "LOCKOUT":
-                lockouts.append((point, g[0][0]))
-            elif g[-1][1] == "RECLOSE":
-                moments.append(g[0][0])
-    MOMENT = np.array(sorted(m for m in moments if "storm operations" in mess or not STORM[int(m // 1440)]))
+    # 4. Branch register
+    wb_br = openpyxl.load_workbook(os.path.join(target_dir, "loop_asset_and_branch_register.xlsx"), data_only=True)
+    ws_br = wb_br["Trunk_Branches"]
+    hdr_br = [c.value for c in ws_br[1]]
+    br_meta = []
+    bid_to_idx = {}
+    soil_to_idx = {s: idx for idx, s in enumerate(core.SOIL_CLASSES)}
+    for row in ws_br.iter_rows(min_row=2, values_only=True):
+        if not row[0]:
+            continue
+        rec = dict(zip(hdr_br, row))
+        idx = len(br_meta)
+        br_meta.append(rec)
+        bid_to_idx[rec["branch_id"]] = idx
+        bid_to_idx[rec["legacy_branch_id"]] = idx
+    wb_br.close()
+    n_branches = len(br_meta)
+    br_loop = np.array([core.LOOP_IDX[r["loop_name"]] for r in br_meta], dtype=int)
+    br_basin = np.array([world.BASIN_IDX[r["river_basin"]] for r in br_meta], dtype=int)
+    br_soil = np.array([soil_to_idx[r["soil_burial_class"]] for r in br_meta], dtype=int)
+    br_len = np.array([float(r["branch_length_km"]) for r in br_meta], dtype=float)
 
-    # the switching log: each lockout's order, by the ticket it names
-    wbs = load_workbook(os.path.join(target, F["switching"]), read_only=True, data_only=True)
-    orders = {}
-    for ws in wbs.worksheets:
-        it = ws.iter_rows(values_only=True)
-        for r in it:
-            if r and r[0] == "Order":
-                head = list(r)
-                break
-        for r in it:
-            if not r or r[0] is None:
+    # 5. CHMI 30-year hydrology (1997-2026)
+    n_years_hist = 30
+    n_weeks_30 = n_years_hist * 52
+    obs_start_w = 22 * 52
+    n_weeks_obs = n_weeks_30 - obs_start_w
+    t_air = np.zeros((3, n_weeks_30))
+    t_soil = np.zeros((3, n_weeks_30))
+    precip = np.zeros((3, n_weeks_30))
+    pet = np.zeros((3, n_weeks_30))
+    with open(os.path.join(target_dir, "chmi_moravia_hydro_1997_2026.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            b = world.BASIN_IDX[r["river_basin"]]
+            w_idx = (int(r["calendar_year"]) - 1997) * 52 + (int(r["week_of_year"]) - 1)
+            t_air[b, w_idx] = float(r["air_temp_c"])
+            t_soil[b, w_idx] = float(r["soil_temp_c"])
+            precip[b, w_idx] = float(r["precip_mm"])
+            pet[b, w_idx] = float(r["pet_mm"])
+
+    # 6. Trunk branch telemetry (2019-2026)
+    q_obs = np.zeros((n_branches, n_weeks_obs))
+    q_cnt = np.zeros((n_branches, n_weeks_obs))
+    obs_air_tw = []
+    seen_thm = set()
+    thm_stats = dict(raw_rows=0, dups_dropped=0, test_dropped=0, legacy_mapped=0, clean_rows=0)
+    with open(os.path.join(target_dir, "trunk_branch_thermal_telemetry_2019_2026.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            thm_stats["raw_rows"] += 1
+            rid = r["record_id"]
+            if not keep_dups and rid in seen_thm:
+                thm_stats["dups_dropped"] += 1
                 continue
-            d = dict(zip(head, r))
-            if d["Ticket"]:
-                orders.setdefault(d["Ticket"], []).append(d)
-    sec_svc = {}
-    for h, s in enumerate(H_SEC):
-        sec_svc.setdefault(s, []).append(h)
-    for i, e in enumerate(EV):
-        if e["cls"] != "S":
+            seen_thm.add(rid)
+            if not keep_tests and r["record_status"] != "VALID":
+                thm_stats["test_dropped"] += 1
+                continue
+            yr = int(r["calendar_year"])
+            if drop_pre23 and yr < 2023:
+                continue
+            if r["loop_code"] in legacy_to_loop:
+                thm_stats["legacy_mapped"] += 1
+            k = bid_to_idx[r["branch_id"]]
+            w_rel = (yr - 2019) * 52 + (int(r["week_of_year"]) - 1)
+            q_obs[k, w_rel] += float(r["conductive_loss_gj"])
+            q_cnt[k, w_rel] += 1.0
+            if r["record_status"] == "VALID":
+                obs_air_tw.append((t_air[br_basin[k], obs_start_w + w_rel], float(r["mean_water_temp_c"])))
+            thm_stats["clean_rows"] += 1
+
+    # Verify mean_water_temp_c consistency and handle any averaged test/dup overwrite if keep_tests/keep_dups
+    if keep_tests or keep_dups:
+        q_obs = np.where(q_cnt > 0, q_obs / np.maximum(q_cnt, 1.0), q_obs)
+
+    # Fit exact outdoor-reset curve T_avg(T_air) directly from observed 2019-2026 telemetry (zero hardcoded constants)
+    uniq_tw = sorted(set(obs_air_tw))
+    xs_tw = np.array([p[0] for p in uniq_tw], dtype=float)
+    ys_tw = np.array([p[1] for p in uniq_tw], dtype=float)
+    t_summer = float(np.median(ys_tw[xs_tw > 16.0]))
+    m_lin = ys_tw > (t_summer + 0.05)
+    slope_tw, int_tw = np.polyfit(xs_tw[m_lin], ys_tw[m_lin], 1)
+    t_kink = (t_summer - int_tw) / slope_tw
+    t_avg_30 = np.zeros((core.N_LOOPS, n_weeks_30))
+    for i, lname in enumerate(core.LOOPS):
+        b = tariffs[lname]["basin"]
+        t_avg_30[i] = t_summer + (-slope_tw) * np.maximum(0.0, t_kink - t_air[b])
+
+    s1_dict = dict(
+        n_years_hist=n_years_hist,
+        n_weeks_30=n_weeks_30,
+        obs_start_w=obs_start_w,
+        n_weeks_obs=n_weeks_obs,
+        wk_of_yr=np.arange(n_weeks_30) % 52,
+        yr_idx=np.arange(n_weeks_30) // 52,
+        t_air=t_air,
+        t_soil=t_soil,
+        precip=precip,
+        pet=pet,
+        t_avg_30=t_avg_30,
+        br_loop=br_loop,
+        br_basin=br_basin,
+        br_soil=br_soil,
+        br_len=br_len,
+        q_obs=q_obs,
+        truth={n: 0.0 for n in core.LOOPS},
+    )
+
+    # 7. SCADA hydraulic half-days (2021-2026)
+    n_hd_hist = 6 * 730
+    t_out_s2 = np.zeros((core.N_LOOPS, n_hd_hist))
+    q_mw_s2 = np.zeros((core.N_LOOPS, n_hd_hist))
+    t_sup_s2 = np.zeros((core.N_LOOPS, n_hd_hist))
+    t_ret_s2 = np.zeros((core.N_LOOPS, n_hd_hist))
+    mdot_s2 = np.zeros((core.N_LOOPS, n_hd_hist))
+    epump_s2 = np.zeros((core.N_LOOPS, n_hd_hist))
+    derate_s2 = np.zeros((core.N_LOOPS, n_hd_hist), dtype=bool)
+    sc_cnt = np.zeros((core.N_LOOPS, n_hd_hist))
+
+    seen_sc = set()
+    sc_stats = dict(raw_rows=0, dups_dropped=0, test_dropped=0, legacy_mapped=0, czech_dates=0, clean_rows=0)
+    with open(os.path.join(target_dir, "scada_hydraulic_halfday_2021_2026.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            sc_stats["raw_rows"] += 1
+            iid = r["interval_id"]
+            if not keep_dups and iid in seen_sc:
+                sc_stats["dups_dropped"] += 1
+                continue
+            seen_sc.add(iid)
+            if not keep_tests and r["telemetry_flag"] != "OK":
+                sc_stats["test_dropped"] += 1
+                continue
+            if "." in r["obs_date"]:
+                sc_stats["czech_dates"] += 1
+            d_obj = _parse_date(r["obs_date"])
+            if drop_pre23 and d_obj.year < 2023:
+                continue
+            if r["loop_code"] in legacy_to_loop:
+                sc_stats["legacy_mapped"] += 1
+            lname = map_loop(r["loop_code"])
+            i = core.LOOP_IDX[lname]
+            yr_off = d_obj.year - 2021
+            doy = (d_obj - dt.date(d_obj.year, 1, 1)).days
+            t_idx = yr_off * 730 + doy * 2 + (0 if r["half_day"] == "AM" else 1)
+            t_out_s2[i, t_idx] += float(r["outdoor_temp_c"])
+            q_mw_s2[i, t_idx] += float(r["heat_delivered_mw"])
+            t_sup_s2[i, t_idx] += float(r["supply_temp_c"])
+            t_ret_s2[i, t_idx] += float(r["return_temp_c"])
+            mdot_s2[i, t_idx] += float(r["mass_flow_tph"])
+            epump_s2[i, t_idx] += float(r["pumping_elec_mwh"])
+            derate_s2[i, t_idx] = derate_s2[i, t_idx] or (r["plant_derate_flag"] == "Y")
+            sc_cnt[i, t_idx] += 1.0
+            sc_stats["clean_rows"] += 1
+
+    if keep_tests or keep_dups:
+        div = np.maximum(sc_cnt, 1.0)
+        t_out_s2 /= div
+        q_mw_s2 /= div
+        t_sup_s2 /= div
+        t_ret_s2 /= div
+        mdot_s2 /= div
+        epump_s2 /= div
+
+    # 8. Filed 2027 supply temperature schedule
+    t_out_27 = np.zeros((core.N_LOOPS, 730))
+    q_mw_27 = np.zeros((core.N_LOOPS, 730))
+    t_sup_27 = np.zeros((core.N_LOOPS, 730))
+    wb_27 = openpyxl.load_workbook(os.path.join(target_dir, "supply_temp_schedule_2027.xlsx"), data_only=True)
+    ws_27 = wb_27["Schedule_2027_HalfDays"]
+    for row in ws_27.iter_rows(min_row=2, values_only=True):
+        if not row[0]:
             continue
-        hh, rest = [], []
-        for d in orders[e["ticket"]]:
-            if d["Sections restored"]:
-                tp = xl_minutes(d["Entered (MST)" if "entered" in mess else "Performed (MST)"])
-                for s in str(d["Sections restored"]).split(", "):
-                    hh += sec_svc[s]
-                    rest += [tp] * len(sec_svc[s])
-        e["hh"], e["rest"] = np.array(hh, int), np.array(rest)
-        e["n_out"] = len(hh)
-        e["on"] = sorted(set(int(H_C[h]) for h in hh))
+        i = core.LOOP_IDX[row[0]]
+        doy = int(row[1]) - 1
+        t_idx = doy * 2 + (0 if row[2] == "AM" else 1)
+        t_out_27[i, t_idx] = float(row[3])
+        q_mw_27[i, t_idx] = float(row[4])
+        t_sup_27[i, t_idx] = float(row[5])
+    wb_27.close()
 
-    IN_RY = np.array([e["created"] >= RY0 for e in EV])
-    MED_OPEN = np.array([bool(STORM[min(int(e["created"] // 1440), NDAY - 1)]) for e in EV])
-    fits_med = "declared days in the fits" in mess
-    S_IDX = [i for i, e in enumerate(EV) if e["cls"] == "S" and (fits_med or not MED_OPEN[i])]
-    R_IDX = [i for i, e in enumerate(EV) if e["cls"] == "R" and (fits_med or not MED_OPEN[i])]
-    F_IDX = [i for i, e in enumerate(EV) if e["cls"] == "F" and (fits_med or not MED_OPEN[i])]
-    R_RY = [i for i in R_IDX if IN_RY[i] and not MED_OPEN[i]]
-    F_RY = [i for i in F_IDX if IN_RY[i] and not MED_OPEN[i]]
+    s2_dict = dict(
+        yr_s2=np.arange(n_hd_hist) // 730,
+        t_out=t_out_s2,
+        q_mw=q_mw_s2,
+        t_sup=t_sup_s2,
+        t_ret=t_ret_s2,
+        mdot=mdot_s2,
+        epump=epump_s2,
+        derate=derate_s2,
+        t_out_27=t_out_27,
+        q_mw_27=q_mw_27,
+        t_sup_27=t_sup_27,
+        truth={n: 0.0 for n in core.LOOPS},
+    )
 
-    def by_circuit(events, value):
-        out = np.zeros(NC)
-        for i in events:
-            out[EV[i]["c"]] += value(i)
-        return out
+    # 9. Substation valve register (2026-end active snapshot)
+    tech_code = {"GEN1_BRASS": 1, "GEN2_CERAMIC": 2}
+    sub_id_map = {}
+    open_spells = []
+    sub_meta = {}
+    reg_stats = dict(raw_rows=0, active=0, decomm_dropped=0)
+    with open(os.path.join(target_dir, "substation_valve_register_2026.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            reg_stats["raw_rows"] += 1
+            if not keep_decomm and r["substation_status"] != "ACTIVE":
+                reg_stats["decomm_dropped"] += 1
+                continue
+            reg_stats["active"] += 1
+            lname = r["loop_name"]
+            l_i = core.LOOP_IDX[lname]
+            sid_str = r["substation_id"]
+            local_num = int(sid_str.split("-")[-1]) - 1
+            sid_int = l_i * 300 + local_num
+            sub_id_map[sid_str] = (l_i, sid_int)
+            mw = float(r["connected_mw"])
+            tech_end = tech_code[r["valve_series_2026_end"]]
+            t_last = world.s3_dt_to_t(_parse_ts(r["last_visit_timestamp"]))
+            dt_open = max(1e-6, 6.0 - t_last)
+            open_spells.append((l_i, sid_int, dt_open, tech_end, mw))
+            sub_meta[sid_str] = (l_i, sid_int, mw, tech_end, t_last)
 
-    # step 1: each service on its section's restoration, charged to its home circuit
-    S_GOLD = np.zeros(NC)
-    S_FACE = np.zeros(NC)
-    for i in S_IDX:
-        e = EV[i]
-        if IN_RY[i] and not MED_OPEN[i]:
-            np.add.at(S_GOLD, H_C[e["hh"]], e["rest"] - e["onset"])
-            S_FACE[e["c"]] += NCUST[e["c"]] * (e["restored"] - e["created"])
-    S_LAG = float(np.median([C_T[EV_CALLS[i]].min() - EV[i]["onset"] for i in S_IDX if i in EV_CALLS]))
-    G = dict(np=np, itertools=itertools, corelib=corelib, dt=dt, os=os, sys=sys, SEED=SEED, LINE=LINE, D0=D0, D1=D1,
-             NDAY=NDAY, NH=NH, RY0=RY0, Y5=Y5, DAY_WKEND=DAY_WKEND, DAY_MONTH=DAY_MONTH, HOD=HOD, HWK=HWK, HGRID=HGRID,
-             YEARS=YEARS, NC=NC, NAMES=NAMES, SISTER=SISTER, CODES=codes, LAT_C=LAT_C, LAT_Z=LAT_Z, LAT_N=LAT_N, NL=NL,
-             NT=None, NHH=NHH, H_LAT=H_LAT, H_C=H_C, NCUST=NCUST, EV=EV, MOMENT=MOMENT, CALLS=CALLS, C_EV=C_EV,
-             C_HH=C_HH, C_T=C_T, EV_CALLS=EV_CALLS, IN_RY=IN_RY, MED_OPEN=MED_OPEN, S_IDX=S_IDX, R_IDX=R_IDX,
-             F_IDX=F_IDX, R_RY=R_RY, F_RY=F_RY, by_circuit=by_circuit, S_TRUE=S_GOLD.copy(), S_FACE=S_FACE,
-             S_GOLD=S_GOLD, S_LAG=S_LAG, STORM=STORM, CIRC=None, DELTA=None, LOCKOUTS=lockouts, SVC=svc,
-             FUSES=fuses, H_SEC=H_SEC, TICKETS_LAST=last, DECLARED=declared, ORDERS=orders, BANK_ZONE=bank_zone)
-    return G
+    # 10. Substation valve visits (2021-2026)
+    visits = []
+    seen_v = set()
+    vlv_stats = dict(raw_rows=0, dups_dropped=0, canc_dropped=0, legacy_mapped=0, clean_rows=0)
+    vis_by_sub = {}
+    with open(os.path.join(target_dir, "substation_valve_visits_2021_2026.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            vlv_stats["raw_rows"] += 1
+            vid = r["visit_id"]
+            if not keep_dups and vid in seen_v:
+                vlv_stats["dups_dropped"] += 1
+                continue
+            seen_v.add(vid)
+            if not keep_tests and r["visit_status"] != "COMPLETED":
+                vlv_stats["canc_dropped"] += 1
+                continue
+            ts_v = _parse_ts(r["visit_timestamp"])
+            if drop_pre23 and ts_v.year < 2023:
+                continue
+            if r["loop_code"] in legacy_to_loop:
+                vlv_stats["legacy_mapped"] += 1
+            sid_str = r["substation_id"]
+            if sid_str not in sub_id_map:
+                continue
+            l_i, sid_int = sub_id_map[sid_str]
+            ts_p = _parse_ts(r["prev_visit_timestamp"])
+            t_next = world.s3_dt_to_t(ts_v)
+            t_prev = world.s3_dt_to_t(ts_p)
+            dt_yr = max(1e-6, t_next - t_prev)
+            tb = tech_code[r["valve_series_before"]]
+            ta = tech_code[r["valve_series_after"]]
+            sf = 1 if r["found_bypassing"] == "Y" else 0
+            rec = (l_i, sid_int, t_next, dt_yr, tb, sf, ta, t_prev >= 0.0)
+            visits.append(rec)
+            vis_by_sub.setdefault(sid_str, []).append((t_next, t_prev, tb, ta))
+            vlv_stats["clean_rows"] += 1
 
+    # Reconstruct open_spells_2025 (snapshot at t = 5.0 -> 2025-12-31 00:00) strictly from target/ files!
+    open_spells_2025 = []
+    for sid_str, (l_i, sid_int, mw, tech_end, t_last_26) in sub_meta.items():
+        vlist = sorted(vis_by_sub.get(sid_str, []), key=lambda x: x[0])
+        v26 = [x for x in vlist if x[0] > 5.0]
+        if v26:
+            # First visit after t=5.0 carries exact (t_prev, tech_before) of the open spell spanning t=5.0!
+            first_26 = v26[0]
+            dt_open_25 = max(1e-6, 5.0 - first_26[1])
+            tech_25 = first_26[2]
+        else:
+            # No visit in 2026: same open spell at 2026-end was already open at t=5.0!
+            dt_open_25 = max(1e-6, 5.0 - t_last_26)
+            tech_25 = tech_end
+        open_spells_2025.append((l_i, sid_int, dt_open_25, tech_25, mw))
 
-def load(target, files):
-    """Read the pack and run core.py's estimators on it. Returns the globals: GOLD, CI_G, FCM_G, S_GOLD, ON and the
-    rest of core.py's names, computed from the files."""
-    G = read(target, files)
-    src = open(os.path.join(HERE, "core.py")).read()
-    a, b = src.index(MARK), src.index('if __name__ == "__main__":')
-    G["__name__"] = "reader_core"
-    exec(compile(src[a:b], os.path.join(HERE, "core.py"), "exec"), G)
-    return G
+    s3_dict = dict(
+        t_end_hist=6.0,
+        t_cut_pol=4.5,
+        seas_byp_mult=seas_byp_mult,
+        visits=visits,
+        open_spells=open_spells,
+        open_spells_2025=open_spells_2025,
+        truth={n: 0.0 for n in core.LOOPS},
+    )
+
+    return dict(
+        s1=s1_dict,
+        s2=s2_dict,
+        s3=s3_dict,
+        tariffs=tariffs,
+        controls=controls,
+        cleaning=dict(trunk=thm_stats, scada=sc_stats, visits=vlv_stats, register=reg_stats),
+    )

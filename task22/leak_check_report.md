@@ -1,42 +1,38 @@
 # leak check, task22
 
-**Verdict: REVIEW.** 14 files read, 88 golden figures and 5 candidate names taken from submission.md, 25 stump terms taken from the design note.
+**Verdict: REVIEW.** 15 files read, 72 golden figures and 2 candidate names taken from submission.md, 25 stump terms taken from the design note.
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: ledger, record, cienega, turkey, opened, service, behind, ticket, lockout, missed, lateral, device, calling, forced, supply, spread, graded, result, reflex, golden, counts, member, tickets, switching, inside
+Stump terms swept: kamenice, bystrice, dolina, hradiste, slatina, reflex, missed, conversion, pumping, golden, shortcut, skalka, independent, burden, staggered, register, scaling, distinct, thermal, hydraulic, renewal, verified, telemetry, supply, crosswalk
 
-## 2 author vocabulary (REVIEW 1)
-- **REVIEW** `outage_ticket_procedure.pdf`: \bthe model\b x1: ...e circuit it is normally fed from. Retired service locations stay on the model until the mapping crew removes the service drop; the customer file ho...
+## 3 answer figures in the pack (REVIEW 1)
+- **REVIEW** `schedule_dh7_capital_standard.pdf`: candidate 'Schedule DH' sits beside decision vocabulary: ...e ranked in descending order of projected 2027 distribution energy burden B_i against the Schedule DH-7 modernization efficiency screen of 1,710.0 thousand CZK per route kilometer-year (incl...
 
-## 4 design-note vocabulary (REVIEW 3)
-- **REVIEW** `board_policy_412.pdf`: 6 of 25 stump-paragraph terms appear (opened, service, ticket, supply, member, tickets); read whether the document names the move
-- **REVIEW** `outage_ticket_procedure.pdf`: 9 of 25 stump-paragraph terms appear (record, opened, service, behind, ticket, device); read whether the document names the move
-- **REVIEW** `prompt`: prompt sentence carries two or more stump terms: "Lead the spreadsheet with the list, backed by each circuit's customer-minutes from substation breaker lockouts, its customers interrupted by line recloser lockouts and its customer-minutes from fuse and transformer outag"
+## 4 design-note vocabulary (REVIEW 2)
+- **REVIEW** `mts_telemetry_and_dispatch_protocol.pdf`: 5 of 25 stump-paragraph terms appear (conversion, thermal, hydraulic, telemetry, supply); read whether the document names the move
+- **REVIEW** `schedule_dh7_capital_standard.pdf`: 7 of 25 stump-paragraph terms appear (conversion, pumping, independent, burden, thermal, hydraulic); read whether the document names the move
 
-## 6 ranking artifacts (REVIEW 1)
-- **REVIEW** `device_register.xlsx`: names 4 of 5 answer-set candidates beside numbers; confirm it does not rank them on the decision question
-
-## 8 column names (REVIEW 3)
-- **REVIEW** `airfield_weather_hourly_2023-10_2026-09.csv`: columns a generator names and an organisation does not: temp_f
-- **REVIEW** `dispatch_switching_log_2019-2026.xlsx`: columns a generator names and an organisation does not: Device
-- **REVIEW** `outage_tickets_2019-10_2026-09.csv`: columns a generator names and an organisation does not: device_type, device_id
+## 8 column names (REVIEW 4)
+- **REVIEW** `chmi_moravia_hydro_1997_2026.csv`: columns a generator names and an organisation does not: air_temp_c, soil_temp_c
+- **REVIEW** `scada_hydraulic_halfday_2021_2026.csv`: columns a generator names and an organisation does not: outdoor_temp_c, supply_temp_c, return_temp_c, plant_derate_flag, telemetry_flag
+- **REVIEW** `supply_temp_schedule_2027.xlsx`: columns a generator names and an organisation does not: forecast_outdoor_temp_c, filed_supply_temp_c
+- **REVIEW** `trunk_branch_thermal_telemetry_2019_2026.csv`: columns a generator names and an organisation does not: mean_water_temp_c
 
 ## 10 container metadata (INFO 1)
 - **INFO** `-`: container gate PASS (PASS: 0 FAIL, 0 WARN)
 
-## 12 describing content (REVIEW 1)
-- **REVIEW** `outage_ticket_procedure.pdf`: names 9 column(s) of the data files verbatim (Line sections, Substation, Ticket, circuit, class, crew): confirm it is the organisation's own record and not a note written for the analyst
-
 ## 12 client quality check (INFO 2)
-- **INFO** `-`: 14 usable files (10 or more required)
+- **INFO** `-`: 15 usable files (10 or more required)
 - **INFO** `-`: 2 file categories: document, spreadsheet (2 or more required)
 
 ## 1 file names (clean)
 
-## 3 answer figures in the pack (clean)
+## 2 author vocabulary (clean)
 
 ## 5 announcements (clean)
+
+## 6 ranking artifacts (clean)
 
 ## 7 hidden content (clean)
 
@@ -44,19 +40,29 @@ Stump terms swept: ledger, record, cienega, turkey, opened, service, behind, tic
 
 ## 11 prompt gate (clean)
 
+
 ## Solver's-eye read
 
-One isolated leak reader on a fresh copy of prompt.txt and the 14 files of target.zip (2026-12-08, the stage 3 cut). It read and answered; it computed no figure.
+Pass 2 isolated read on fresh scratch copy `/tmp/leak-task22/` (`prompt.txt` and all 15 files from `target.zip`, after Pass 1 realism and helper-artifact polish):
 
-1. A step, comparison, adjustment, grouping, population or window announced: none in the prompt. The policy and OP-07 state definitions in the organisation's voice (Policy 412 3.2 the normal-feed charge, 4.1 the year-end count of customers, 5.2 the year by the ticket's opened time, 6 the exclusions; OP-07 3.3 the ticket's circuit, 5.1 retired locations on the model).
-2. A file that ranks the candidates on the question: none (the register's Circuits sheet carries kV, breaker, sections and miles only).
-3. A file that exists only to help the analyst: none; the code lists read as the system's own; the weather, the pole inspections and the trim cycle read as possible distractors.
-4. A figure or name that reads as the answer: none.
-5. Filed sentences that fix a graded figure's computation or population, read literally: Policy 412 3.2, 4.1, 5.2, 6.3, 1.1 and 3.1; OP-07 3.3, 3.4, 3.6, 5.3, 4.3 and 6.1. Definitions of fields and the measure; none dictates an estimator. Possible wrinkle named: the calendar's adopted_on beside med_date.
-6. One thing that makes most of it routine: the per-phase lockout (OP-07 5.3 with 5.2 and the register's bank rows) would turn the recloser part into a single-phase-fraction question; each such fact settles one part, and no single sentence settles the three asked figures.
+### Questions 1 to 6
 
-REVIEW lines handed over, ruled by the reader: OP-07 "the model", harmless (the connectivity model, a defined term); device_register.xlsx beside numbers, harmless (no ranking, no SAIDI); temp_f, harmless (a weather export's header); Device, harmless (a dispatch log column); device_type and device_id, harmless (ordinary outage system fields, coded in the register); OP-07 naming columns, harmless (the cooperative's procedure, owner and revision table, written for dispatch and crews).
+1. **A method or step announced:** None for the three core physical/statistical models (hydrological moisture-transmittance, low-temperature hydraulic pinch/pumping, and competing-risk valve renewal). Governance rules, scope exclusions, burden identity, evaluation windows, ETL cleaning rules, and SI conversion constants (`0.6048`, `860.01`) are filed in `schedule_dh7_capital_standard.pdf` and `mts_telemetry_and_dispatch_protocol.pdf`.
+2. **Candidates already ranked:** `none`. All loop tables are sorted alphabetically (or by `JM-01`..`JM-08` pre-2023) and neither PDF names any individual loop.
+3. **A helper-only artifact:** `none`. Every file serves a plausible utility, financial-control, or meteorological operational role (including `historical_operating_summary_2021_2026.xlsx` carrying delivered heat, billed revenue, makeup water, and operating volumes, and `mts_telemetry_and_dispatch_protocol.pdf` carrying EN 1434 meter accuracy, 1.6 MPa header limits, and lock-out safety SOPs).
+4. **An answer leak:** `none`. Zero projected 2027 losses, burdens, winners, hidden sheets, comments, or formulas in any shipped input file.
+5. **A filed sentence read literally:** Every filed governance sentence in `schedule_dh7_capital_standard.pdf` Sec. 1-4 and `mts_telemetry_and_dispatch_protocol.pdf` Sec. 2-4 executes literally to the golden specification (active networks only; `B_i` formula and `1,710.0` inclusive screen; 30-yr 1997-2026 CHMI normal over 52 weeks; 730 half-days of 2027 schedule; 365-day seasonal active-substation valve bypass with 2026-end state and continued 2027 GEN1->GEN2 conversions).
+6. **One thing:** No single file, sentence, column, or pattern makes most of the prompt routine. All three asked 2027 projections turn on genuine quantitative analysis; only scope filtering, ETL cleaning, and the final Schedule DH-7 burden formula follow stated definitions.
 
-Realism notes: switching steps entered out of their order and a station-work tie order spanning days (by design); the ledger's UNK cause on exactly 2,000 tickets, read as a possible generator setting (changed at stage 4, below).
+### Realism and dates
 
-Main thread: the design-note vocabulary lines (policy, OP-07, prompt) ruled harmless in the design note's Leak rulings; the adopted_on wrinkle ruled harmless (Policy 412 6.3 excludes tickets opened on the declared day, med_date; adopted_on is the meeting that declared it); question 6's fraction is the one-step shortcut that lands 2 of step 2's 12 figures and files another list (checks.py R6). Fix: the ledger's cause weights moved so no cause sits on a round count (UNK 1,942; 58 cause cells; no step reads the cause). Verdict: no leak.
+- **Dates after 2027-01-08:** `none`. All mtimes (`2026-11-18` to `2027-01-07`), internal Office timestamps, PDF effective dates, and historical records (`<= 2026-12-31`) precede `as_of = 2027-01-08`. All Pass 1 mechanical/helper tells (helper-only operating summary, PDF orphan pages, alphabetical `JM-01..JM-08`, trailing high-ID test/cancelled blocks, Sunday arrears stamp, fixed `10:00:00` decommissioned timestamps, modulo-5 van depots) were resolved in the Pass 1 generator rebuild. Remaining benign synthetic-simulation textures (8 branches / 300 active substations per loop, continuous-time 24/7 valve arrivals) are inherent to the frozen `core.py` stochastic simulator and carry zero answer or method signal.
+
+### REVIEW verdicts
+
+- Sweep 3 `schedule_dh7_capital_standard.pdf`: **harmless** (formal regulatory standard defining scope, `B_i`, `1,710.0` screen, windows, and July 2025 directive; zero loop names or answers).
+- Sweep 4 `mts_telemetry_and_dispatch_protocol.pdf` & `schedule_dh7_capital_standard.pdf` (ruled by main thread): **harmless** (`conversion`, `telemetry`, `tariff`, `independent` are native Schedule DH-7 regulatory/utility domain nouns, never method instructions).
+- Sweep 8 `chmi_moravia_hydro_1997_2026.csv` (`air_temp_c`, `soil_temp_c`): **harmless** (standard CHMI meteorological station columns).
+- Sweep 8 `scada_hydraulic_halfday_2021_2026.csv` (`outdoor_temp_c`, `supply_temp_c`, `return_temp_c`, `plant_derate_flag`, `telemetry_flag`): **harmless** (standard district-heating SCADA header measurements and audit status indicators).
+- Sweep 8 `supply_temp_schedule_2027.xlsx` (`forecast_outdoor_temp_c`, `filed_supply_temp_c`): **harmless** (required filed 2027 supply schedule columns).
+- Sweep 8 `trunk_branch_thermal_telemetry_2019_2026.csv` (`mean_water_temp_c`): **harmless** (standard buried trunk thermal metering column).

@@ -1,8 +1,8 @@
 {
   "task": "ag_task12",
   "architecture": "v3",
-  "stage": "READY",
-  "status": "READY",
+  "stage": "RUNS",
+  "status": "RUNS",
   "ready_date": "2026-12-08",
   "domain": "banking-credit-financial-risk",
   "subdomain": "collections-recovery",
@@ -38,7 +38,41 @@
     }
   },
   "runs": {
-    "files": []
+    "single_response": true,
+    "files": [
+      "runs/run1.md"
+    ],
+    "run1": 60.0,
+    "run2": null,
+    "average": 60.0,
+    "counterfactual_average": 60.0,
+    "strict_band_score": 35.0,
+    "hard_steps_missed": 1,
+    "triage": "REDESIGN",
+    "triage_report": "ag_task12/runs/triage.md",
+    "first_wrong_step": {
+      "run1": "Step 3 (R4) method_shortcut: pooled 2024-2026 reviews and claims in a stationary log-lag logistic regression, missing the mid-2025 regional audit hazard jump (BRUG-KUST 8.98% vs 3.77%, NAMU-ARDE 9.22% vs 3.20%, flipping both to false Retain); Step 2 solved 7/7 in band and Step 1 core reactivation stump cracked with 0/7 call flips"
+    },
+    "recorded": "2026-12-09",
+    "note": "Single-response mode (Response 1 only). NOT STUMPED: Run 1 solved Step 2 (25/25, reflex candidate after SF13 pin) and cracked Step 1 core reactivation (25/25 on fair bands, 0/7 call flips), losing only Step 3 (0/25) and Final Recommendation (0/15) for 60/100 (>= 50). Route: REDESIGN."
+  },
+  "holistic": {
+    "date": "2026-12-09",
+    "mode": "holistic",
+    "single_response": true,
+    "report": "ag_task12/runs/holistic_check_v6.md",
+    "verdict": "failed",
+    "score": 2,
+    "correctness": "passed",
+    "determinism": "pinned",
+    "run1": 0.60,
+    "run2": null,
+    "mean": 0.60,
+    "steps": "3 independent steps (3 hard), labels present, heaviest step share 25%, largest item 15%",
+    "must_fix": [
+      "(blocking) Harden at least one of the two steps Run 1 solved (Step 1 unsecured cash reactivation or Step 2 shared-center servicing cost), or add a fourth independent hard step, so a strong run cannot solve two of three steps cleanly and earn 0.60 (>= 0.50).",
+      "(required, not blocking) In Alternative Answers / Paths, replace 2026-dated end-date filters with pure post-break (prev_refresh_date >= 2025-08-01) or 2026-H2 routes, and widen stated Step 1 bands (e.g., LUIK-MAAS up to 15.20%) for defensible non-seasonal spell-separated variants."
+    ]
   },
   "returned": [
     {
@@ -74,5 +108,6 @@
     "holistic": "runs/arch2_holistic_check_v6.md",
     "holistic_mean": 0.68,
     "verdict": "REDESIGN"
-  }
+  },
+  "updated": "2026-12-09"
 }

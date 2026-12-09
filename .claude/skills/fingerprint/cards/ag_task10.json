@@ -1,145 +1,146 @@
 {
   "task": "ag_task10",
   "project": "sulfur",
-  "architecture": "v3",
+  "architecture": "v4",
   "drawn": "2026-12-08",
   "domain": "actuarial-science-insurance",
   "client_domain": "actuarial-science-insurance",
-  "subdomain": "reinsurance-capital",
-  "niche": "2027 commercial-industrial treaty renewal switch-versus-retain valuation across seven French mutual underwriting branches combining 72-hour industrial-corridor occurrence XoL recovery, inuring parent-group captive stop-loss pooling, and mandatory IoT machinery-breakdown endorsement savings",
+  "subdomain": "pricing-ratemaking-credibility",
+  "niche": "2027 commercial road-freight fleet growth capacity admission across seven Polish regional underwriting books under a fixed Solvency II economic capital cap combining Berquist-Sherman operational-time claims disposal development, two-part extensive plus mid-term fleet-endorsement intensive exposure elasticity, and competing-risks cumulative incidence subrogation recovery",
   "objective": "opportunity-sizing-decision",
-  "shape": "13",
-  "decision_type": "renew_replace_lapse",
-  "answer_unit": "currency",
+  "shape": "01",
+  "decision_type": "ranked_slate_under_cap",
+  "answer_unit": "set_of_items",
   "gap": [
-    "objective",
-    "time"
+    "time",
+    "objective"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G5",
-    "G14",
-    "G7"
+    "G12",
+    "G10",
+    "G15"
   ],
-  "gate_g": "decomposition_attribution",
-  "calibration_form": "existing_book_actuals",
-  "stump_strategy": "causal_design",
+  "gate_g": "binding_constraint",
+  "calibration_form": "none",
+  "stump_strategy": "maturity_censoring",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "filed_model",
+  "context_artifact": "capacity_report",
   "stump_class": "analytical",
-  "analyst_test": "After cleaning all operational logs and reading the reinsurance standard literally, a careful analyst scales historical 72-hour property layer recoveries proportionally by branch TIV, prices each branch own-subsidiary captive credit in isolation, and scores the IoT machinery-breakdown endorsement using voluntary pilot as-treated or intent-to-treat differences, misclassifying all seven branches against their firm 2027 renewal quotes.",
-  "domain_test": "Every decisive figure is commercial-industrial reinsurance pricing in EUR millions: 72-hour industrial-corridor catastrophe occurrence support across insured site schedules, inuring parent-holding-group aggregate captive stop-loss pooling across sister subsidiaries after 2027 M&A consolidations, and instrumental-variable local average treatment savings on ceded machinery-breakdown claims from a mandatory IoT sensor endorsement.",
-  "stump": "Linear TIV scaling of 72-hour occurrence recoveries, own-branch standalone captive stop-loss valuation, and as-treated or intent-to-treat pilot machinery-breakdown averages misclassify all seven branches on the 2027 switch-versus-retain renewal call.",
+  "analyst_test": "After cleaning every ledger and reading the Solvency II capital allocation standard literally, a careful actuarial analyst develops immature 2024-2026 accident years via standard calendar-lag Paid or Incurred Chain-Ladder without adjusting for regional disposal-speed and case-reserve adequacy shifts, projects 2027 earned fleet volume using extensive-margin logistic renewal elasticity while ignoring mid-term vehicle shedding and expansion among renewing commercial fleets, and estimates third-party subrogation recoveries via single-event Kaplan-Meier or closed-case averages that misprice competing counterparty insolvency exits.",
+  "domain_test": "Every graded calculation is commercial motor fleet actuarial pricing and reserving in PLN: Berquist-Sherman operational-time disposal-rate claim development correcting paid and incurred triangles for shifting settlement speed and case-reserve strength, two-part commercial fleet renewal plus mid-term endorsement earned-exposure elasticity under filed 2027 tariff changes, and competing-risks cumulative incidence estimation of third-party subrogation recovery against insolvent-counterparty abandonment.",
+  "stump": "Standard calendar-lag Paid and Incurred Chain-Ladder triangles, extensive-only logistic policy retention ignoring mid-term fleet endorsements, and single-event Kaplan-Meier or closed-case subrogation ratios admit the wrong three regional books under the PLN 60.0 million economic capital cap.",
   "layer2_family": "field_method",
-  "layer2_pattern": "own:corridor_cluster_xol_support_parent_group_captive_pooling_iv_iot_endorsement",
+  "layer2_pattern": "own:operational_time_disposal_development_intensive_fleet_endorsement_competing_risks_subrogation",
   "layer1": [
-    "re_keyed_identifiers",
-    "duplicate_rows",
-    "superseded_versions"
+    "legacy Q1-2024 regional book codes (WTI-R1 through WTI-R7) requiring crosswalk mapping",
+    "mid-batch exact duplicate replay rows in raw claim-transaction and endorsement feeds",
+    "superseded DRAFT_2026 tariff filings in the 2027 rate and capital schedule workbook",
+    "three unlabelled Polish fleet operations and facilities distractors"
   ],
-  "stakeholder_role": "Reinsurance Placement Director",
-  "role_family": "procurement_lead",
+  "stakeholder_role": "Chief Pricing Actuary preparing the 2027 Solvency II commercial fleet capacity allocation",
+  "role_family": "finance_controller",
   "scoring_unit": "per covered member",
   "spine": {
-    "file": "subsidiary_working_losses_2019_2026.csv",
-    "rows": 63604,
-    "entity": "working-layer subsidiary operational claim record",
-    "grain": "working_claim_id",
+    "file": "claim_lifecycle_transactions_2019_2026.csv",
+    "rows": 85916,
+    "entity": "dated commercial motor claim payment, case-reserve revision, or closure transaction",
+    "grain": "txn_id",
     "source": "synthetic"
   },
-  "forum": "trustees_or_governors",
-  "forcing_event": "purchase_order_or_contract",
-  "org_family": "other",
+  "forum": "other",
+  "forcing_event": "launch_or_rollout",
+  "org_family": "financial_institution",
   "world": {
-    "geography": "France (Lyon, Marseille, Nantes, Toulouse, Lille, Strasbourg, Grenoble; fictional Mutuelle d Assurance Industrielle du Rhone)",
-    "currency": "EUR",
-    "org_type": "ACPR-regulated French commercial-industrial property-casualty mutual insurance carrier (societe d assurance mutuelle) and treaty cedent",
+    "geography": "Poland (Warsaw, Silesia, Pomerania, Greater Poland, Lesser Poland, Mazovia, Lower Silesia, Lodz; fictional Wisla Transport Indemnity S.A.)",
+    "currency": "PLN",
+    "org_type": "KNF-regulated Polish Solvency II commercial road-freight and fleet property-casualty insurer",
     "invented_names": [
-      "Mutuelle d Assurance Industrielle du Rhone",
-      "LYON-CHIM",
-      "MARS-PORT",
-      "NANT-NAVA",
-      "TOUL-AERO",
-      "LILL-TEXT",
-      "STRAS-MACH",
-      "GREN-ELEC"
+      "Wisla Transport Indemnity S.A.",
+      "SLAS-HAUL",
+      "POMO-PORT",
+      "WIEL-AGRI",
+      "MALO-COLD",
+      "MAZO-DIST",
+      "DOLN-CONS",
+      "LODZ-TRAN"
     ],
     "people": [
-      "Alphonse Perret",
-      "Laetitia Teixeira",
-      "Valentine Morvan",
-      "Isabelle Barre",
-      "Lucas Voisin",
-      "Guy Michaud"
+      "Blanka Suchenek",
+      "Lidia Oczko",
+      "Roksana Tryc",
+      "Julian Nehring",
+      "Eryk Stypa",
+      "Leon Betka",
+      "Kamila Hutyra",
+      "Dorota Siudek"
     ]
   },
   "deliverables": [
-    "mair_reinsurance_renewal_2027.csv",
-    "mair_reinsurance_renewal_2027.xlsx"
+    "wisla_2027_fleet_capacity_allocation.xlsx"
   ],
   "opening_move": "question-first",
-  "question_form": "whether",
-  "driver": "Branch-level TIV-scaled property catastrophe estimates, standalone-branch captive credits, and naive voluntary-pilot machinery averages misprice seven commercial-industrial reinsurance renewals because 72-hour occurrence XoL recoveries surge nonlinearly with site clustering inside industrial corridors, inuring captive stop-loss credits depend on correlated parent-holding-group losses pooled across sister subsidiaries in other branches after 2027 M&A consolidations, and mandatory IoT machinery-breakdown savings require instrumental-variable LATE scaling of each branch incremental compliance jump.",
-  "answer_shape": "scenarios-flip",
+  "question_form": "how-many",
+  "driver": "Calendar-lag Paid and Incurred Chain-Ladder triangles, extensive-only policy renewal models, and single-event survival or closed-case subrogation averages misrank seven Polish commercial fleet books under a fixed Solvency II capital cap because shifting regional claim disposal speed and case-reserve adequacy break calendar development factors, multi-unit commercial fleets shed or add vehicles mid-term after tariff revisions along the intensive margin, and fast counterparty insolvency abandonments act as a competing exit against slower third-party subrogation recoveries.",
+  "answer_shape": "ranked-list-cap",
   "weight": "synthesis",
   "chain_signature": [
     "assembly-reconciliation",
+    "data-discovery",
     "modeling",
-    "causal-reasoning",
+    "forecasting",
     "validation",
     "synthesis"
   ],
   "differentiation": {
-    "ag_task10": "Replaces v2 Norwegian coastal elevation/surge/NAO ORSA model (cracked on Steps 2-3 as R105/R106) with Lyon MAIR commercial-industrial reinsurance renewal combining corridor-cluster XoL support, parent-group captive stop-loss pooling, and IV LATE mandatory IoT machinery-breakdown savings.",
-    "task9": "Prices seven commercial-industrial reinsurance branch renewals via 72-hour corridor-cluster XoL occurrence support, parent-group stochastic captive stop-loss pooling, and IV LATE mandatory IoT endorsement savings rather than inward-investment regional GVA multipliers."
+    "ag_task10": "Replaces v3 French MAIR corridor-cluster XoL / group captive / voucher-IV renewal (cracked on Steps 1 & 3 as R113/R114) with Polish Wisla Transport Indemnity commercial fleet ratemaking and Solvency II capital-cap admission using Berquist-Sherman operational-time disposal development, mid-term fleet-endorsement intensive exposure elasticity, and competing-risks subrogation CIF."
   },
   "skeleton": {
-    "decision_form": "go_hold_stop_on_figure",
-    "answer_pattern": "each_correction_alone_flips",
+    "decision_form": "ranked_list_under_cap",
+    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "lessons": [
-      "support_effect",
-      "inherited_attribute_from_other_unit",
-      "instrument_noncompliance"
+      "open_follow_up_censoring",
+      "intensive_margin_response",
+      "competing_risks"
     ],
     "deciding_lessons": [
-      "support_effect",
-      "inherited_attribute_from_other_unit",
-      "instrument_noncompliance"
+      "open_follow_up_censoring",
+      "intensive_margin_response",
+      "competing_risks"
     ],
     "moves": [
-      "variance_components",
-      "rebuild_membership_from_operations_log",
-      "instrument_on_assignment"
+      "complete_cohorts_from_later_rates",
+      "measure_response_shape_from_events",
+      "competing_risks_estimator"
     ],
     "file_roles": [
       "governing_standard",
       "primary_record",
+      "event_timeline",
       "reference_register",
       "schedule_or_plan",
-      "quotes_or_costs",
-      "test_or_trial_register",
       "crosswalk_or_migration_map",
       "unused_distractor"
     ],
     "detection": [
-      "units_move_together",
-      "natural_experiment_in_record",
-      "back_test_on_held_out_period"
+      "back_test_on_held_out_period",
+      "second_source_at_other_grain",
+      "residual_by_subgroup"
     ],
     "mechanisms": [
-      "corridor_cluster_72h_occurrence_xol_layer_support_nonlinearity",
-      "parent_holding_group_stochastic_captive_stop_loss_pooling_and_ma_restructure",
-      "randomized_subsidy_iv_wald_late_incremental_iot_endorsement_savings"
+      "berquist_sherman_operational_time_disposal_rate_claim_development",
+      "multi_unit_fleet_midterm_endorsement_intensive_margin_elasticity",
+      "competing_risks_subrogation_recovery_vs_counterparty_insolvency_cif"
     ]
   },
-  "answer": "Switch to Proposed Program (>= 0.00 EUR M): LYON-CHIM (+5.91), MARS-PORT (+4.31), TOUL-AERO (+2.19), NANT-NAVA (+1.58); Retain Existing Treaty (< 0.00 EUR M): LILL-TEXT (-1.82), STRAS-MACH (-3.62), GREN-ELEC (-3.81) EUR M",
+  "answer": "Admit 3 regional books (PLN 58.0M deployed of PLN 60.0M economic capital cap, PLN 2.0M headroom): #1 SLAS-HAUL (+38.84% RoAC, PLN 19.5M), #2 POMO-PORT (+32.25% RoAC, PLN 19.0M), #3 WIEL-AGRI (+25.84% RoAC, PLN 19.5M); Defer 4 books: #4 MALO-COLD (+17.70%), #5 LODZ-TRAN (+10.46%), #6 DOLN-CONS (+3.34%), #7 MAZO-DIST (-11.72%)",
   "answer_source": "ag_task10/generator/figures.json",
-  "results": "R1 multi-table claims/schedules/hierarchy/pilot/quotes conformance; R2 2027 72-hour industrial-corridor occurrence XoL recovery (Step 1); R3 2027 inuring parent-group captive stop-loss credit (Step 2); R4 2027 mandatory IoT machinery-breakdown ceded savings (Step 3); R5 2024-2026 held-out falsification F1-F3; R6 seven-branch 2027 switch-versus-retain treaty renewal call.",
-  "one_fact_test": "Linear site-count branch regression (ofs_S1), deterministic parent-group mean plug-in ignoring stochastic parent variance (ofs_S2), and pooled compliance IV ignoring branch-specific incremental jumps (ofs_S3) each keep 0% of their step and miss the call.",
+  "results": "R1 multi-table claim/endorsement/subrogation/tariff conformance; R2 2027 ultimate indemnity loss cost per vehicle-year (Step 1); R3 2027 retained earned vehicle-years under filed tariff revisions (Step 2); R4 2027 ultimate subrogation recovery offset per vehicle-year (Step 3); R5 2025-2026 held-out falsification F1-F3; R6 priority-ranked 2027 growth capacity admission slate under the PLN 60.0M economic capital cap.",
+  "one_fact_test": "Uniform calendar LDF scaling (ofs_S1), flat historical book-average endorsement ratio ignoring rate-change x fleet-size interaction (ofs_S2), and closed-cases-only subrogation recovery ratio ignoring length-biased open cases (ofs_S3) each keep 0% of their step and admit the wrong slate.",
   "lineage": [
     {
       "task": "ag_task10",
@@ -290,6 +291,157 @@
       },
       "architecture_spent": true,
       "retired_reason": "v2 platform runs averaged 0.57 (cracked Steps 2 and 3 as R105/R106; left 1 hard step); replaced with v3 Lyon MAIR reinsurance renewal program."
+    },
+    {
+      "task": "ag_task10",
+      "project": "sulfur",
+      "architecture": "v3",
+      "drawn": "2026-12-08",
+      "domain": "actuarial-science-insurance",
+      "client_domain": "actuarial-science-insurance",
+      "subdomain": "reinsurance-capital",
+      "niche": "2027 commercial-industrial treaty renewal switch-versus-retain valuation across seven French mutual underwriting branches combining 72-hour industrial-corridor occurrence XoL recovery, inuring parent-group captive stop-loss pooling, and mandatory IoT machinery-breakdown endorsement savings",
+      "objective": "opportunity-sizing-decision",
+      "shape": "13",
+      "decision_type": "renew_replace_lapse",
+      "answer_unit": "currency",
+      "gap": [
+        "objective",
+        "time"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G5",
+        "G14",
+        "G7"
+      ],
+      "gate_g": "decomposition_attribution",
+      "calibration_form": "existing_book_actuals",
+      "stump_strategy": "causal_design",
+      "decisive_rule_filed": false,
+      "official_decoy": false,
+      "validated_decoy": false,
+      "context_artifact": "filed_model",
+      "stump_class": "analytical",
+      "analyst_test": "After cleaning all operational logs and reading the reinsurance standard literally, a careful analyst scales historical 72-hour property layer recoveries proportionally by branch TIV, prices each branch own-subsidiary captive credit in isolation, and scores the IoT machinery-breakdown endorsement using voluntary pilot as-treated or intent-to-treat differences, misclassifying all seven branches against their firm 2027 renewal quotes.",
+      "domain_test": "Every decisive figure is commercial-industrial reinsurance pricing in EUR millions: 72-hour industrial-corridor catastrophe occurrence support across insured site schedules, inuring parent-holding-group aggregate captive stop-loss pooling across sister subsidiaries after 2027 M&A consolidations, and instrumental-variable local average treatment savings on ceded machinery-breakdown claims from a mandatory IoT sensor endorsement.",
+      "stump": "Linear TIV scaling of 72-hour occurrence recoveries, own-branch standalone captive stop-loss valuation, and as-treated or intent-to-treat pilot machinery-breakdown averages misclassify all seven branches on the 2027 switch-versus-retain renewal call.",
+      "layer2_family": "field_method",
+      "layer2_pattern": "own:corridor_cluster_xol_support_parent_group_captive_pooling_iv_iot_endorsement",
+      "layer1": [
+        "re_keyed_identifiers",
+        "duplicate_rows",
+        "superseded_versions"
+      ],
+      "stakeholder_role": "Reinsurance Placement Director",
+      "role_family": "procurement_lead",
+      "scoring_unit": "per covered member",
+      "spine": {
+        "file": "subsidiary_working_losses_2019_2026.csv",
+        "rows": 63604,
+        "entity": "working-layer subsidiary operational claim record",
+        "grain": "working_claim_id",
+        "source": "synthetic"
+      },
+      "forum": "trustees_or_governors",
+      "forcing_event": "purchase_order_or_contract",
+      "org_family": "other",
+      "world": {
+        "geography": "France (Lyon, Marseille, Nantes, Toulouse, Lille, Strasbourg, Grenoble; fictional Mutuelle d Assurance Industrielle du Rhone)",
+        "currency": "EUR",
+        "org_type": "ACPR-regulated French commercial-industrial property-casualty mutual insurance carrier (societe d assurance mutuelle) and treaty cedent",
+        "invented_names": [
+          "Mutuelle d Assurance Industrielle du Rhone",
+          "LYON-CHIM",
+          "MARS-PORT",
+          "NANT-NAVA",
+          "TOUL-AERO",
+          "LILL-TEXT",
+          "STRAS-MACH",
+          "GREN-ELEC"
+        ],
+        "people": [
+          "Alphonse Perret",
+          "Laetitia Teixeira",
+          "Valentine Morvan",
+          "Isabelle Barre",
+          "Lucas Voisin",
+          "Guy Michaud"
+        ]
+      },
+      "deliverables": [
+        "mair_reinsurance_renewal_2027.csv",
+        "mair_reinsurance_renewal_2027.xlsx"
+      ],
+      "opening_move": "question-first",
+      "question_form": "whether",
+      "driver": "Branch-level TIV-scaled property catastrophe estimates, standalone-branch captive credits, and naive voluntary-pilot machinery averages misprice seven commercial-industrial reinsurance renewals because 72-hour occurrence XoL recoveries surge nonlinearly with site clustering inside industrial corridors, inuring captive stop-loss credits depend on correlated parent-holding-group losses pooled across sister subsidiaries in other branches after 2027 M&A consolidations, and mandatory IoT machinery-breakdown savings require instrumental-variable LATE scaling of each branch incremental compliance jump.",
+      "answer_shape": "scenarios-flip",
+      "weight": "synthesis",
+      "chain_signature": [
+        "assembly-reconciliation",
+        "modeling",
+        "causal-reasoning",
+        "validation",
+        "synthesis"
+      ],
+      "differentiation": {
+        "ag_task10": "Replaces v2 Norwegian coastal elevation/surge/NAO ORSA model (cracked on Steps 2-3 as R105/R106) with Lyon MAIR commercial-industrial reinsurance renewal combining corridor-cluster XoL support, parent-group captive stop-loss pooling, and IV LATE mandatory IoT machinery-breakdown savings.",
+        "task9": "Prices seven commercial-industrial reinsurance branch renewals via 72-hour corridor-cluster XoL occurrence support, parent-group stochastic captive stop-loss pooling, and IV LATE mandatory IoT endorsement savings rather than inward-investment regional GVA multipliers."
+      },
+      "skeleton": {
+        "decision_form": "go_hold_stop_on_figure",
+        "answer_pattern": "each_correction_alone_flips",
+        "lessons": [
+          "support_effect",
+          "inherited_attribute_from_other_unit",
+          "instrument_noncompliance"
+        ],
+        "deciding_lessons": [
+          "support_effect",
+          "inherited_attribute_from_other_unit",
+          "instrument_noncompliance"
+        ],
+        "moves": [
+          "variance_components",
+          "rebuild_membership_from_operations_log",
+          "instrument_on_assignment"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "reference_register",
+          "schedule_or_plan",
+          "quotes_or_costs",
+          "test_or_trial_register",
+          "crosswalk_or_migration_map",
+          "unused_distractor"
+        ],
+        "detection": [
+          "units_move_together",
+          "natural_experiment_in_record",
+          "back_test_on_held_out_period"
+        ],
+        "mechanisms": [
+          "corridor_cluster_72h_occurrence_xol_layer_support_nonlinearity",
+          "parent_holding_group_stochastic_captive_stop_loss_pooling_and_ma_restructure",
+          "randomized_subsidy_iv_wald_late_incremental_iot_endorsement_savings"
+        ]
+      },
+      "answer": "Switch to Proposed Program (>= 0.00 EUR M): LYON-CHIM (+5.91), MARS-PORT (+4.31), TOUL-AERO (+2.19), NANT-NAVA (+1.58); Retain Existing Treaty (< 0.00 EUR M): LILL-TEXT (-1.82), STRAS-MACH (-3.62), GREN-ELEC (-3.81) EUR M",
+      "answer_source": "ag_task10/generator/figures.json",
+      "results": "R1 multi-table claims/schedules/hierarchy/pilot/quotes conformance; R2 2027 72-hour industrial-corridor occurrence XoL recovery (Step 1); R3 2027 inuring parent-group captive stop-loss credit (Step 2); R4 2027 mandatory IoT machinery-breakdown ceded savings (Step 3); R5 2024-2026 held-out falsification F1-F3; R6 seven-branch 2027 switch-versus-retain treaty renewal call.",
+      "one_fact_test": "Linear site-count branch regression (ofs_S1), deterministic parent-group mean plug-in ignoring stochastic parent variance (ofs_S2), and pooled compliance IV ignoring branch-specific incremental jumps (ofs_S3) each keep 0% of their step and miss the call.",
+      "shell": {
+        "question form": "whether",
+        "second-sentence opener": "summarize",
+        "deliverable set": "csv+xlsx"
+      },
+      "registered": "2026-12-08T13:39:11Z",
+      "architecture_spent": true,
+      "retired_reason": "v3 platform runs (arch3_run1.md, arch3_run2.md) both cracked Step 1 (7/7 via thinned Poisson-Binomial cluster MC), Step 3 (7/7 via voucher 2SLS IV), and the exact 7-branch recommendation (~75 and ~87.5 / 100); only Step 2 captive stochastic variance pooling stumped Run 1 (0/7) and partly Run 2 (4/7). Logged R113/R114 and replaced with v4 Polish commercial fleet ratemaking & capital capacity allocation."
     }
   ],
   "lineage_shells": [
@@ -297,12 +449,18 @@
       "question form": "what",
       "second-sentence opener": "compile",
       "deliverable set": "pptx+xlsx"
+    },
+    {
+      "question form": "whether",
+      "second-sentence opener": "summarize",
+      "deliverable set": "csv+xlsx"
     }
   ],
   "shell": {
-    "question form": "whether",
-    "second-sentence opener": "summarize",
-    "deliverable set": "csv+xlsx"
+    "question form": "how-many",
+    "second-sentence opener": "present",
+    "deliverable set": "xlsx"
   },
-  "registered": "2026-12-08T13:39:11Z"
+  "notes": "ag_task10 v4 READY & approved 2026-12-09: CORE PASS level 5, 46 named blind variants, 0/2730 exact-order Cartesian flips (min #3-#4 gap +4.57 pp), 283 Calc formulas 0 errors, 14/14 gates PASS, Pass 2 leak-reader CLEAR, determinism-judge-pre DETERMINISTIC (0/30 forks flip, 44 figures 0 mismatches, FIX_NOW resolved)",
+  "registered": "2026-12-09T02:10:06Z"
 }

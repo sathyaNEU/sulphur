@@ -33,17 +33,18 @@ PEOPLE = WD.PEOPLE
 UTC = dt.timezone.utc
 # (file, creator, last saved by, created, modified): the workbooks normalised in build.py
 OFFICE = [
-    (F["schedule"], "Tanllwyth Asset Management", "Gareth Pryce", "2026-10-19T09:41:00Z", "2026-12-14T15:22:37Z"),
+    (F["schedule"], "Tanllwyth Asset Management", PEOPLE["lessor"], "2026-10-19T09:41:00Z", "2026-12-14T15:22:37Z"),
     (F["kpi"], "Corsfryn Contract Reporting", "Corsfryn Contract Reporting", "2026-02-03T08:15:00Z",
      "2027-01-06T10:04:51Z"),
 ]
-DOCX = (F["grant"], PEOPLE["hp"], PEOPLE["hp"], "2026-12-17T10:12:00Z", "2026-12-18T14:47:00Z")
+DOCX = (F["grant"], PEOPLE["hp"], PEOPLE["hp"], "2027-01-05T09:12:00Z", "2027-01-05T11:47:00Z")
 # the filed sentences the pinning list homes, held verbatim for checks.py and verify.py
 LITERAL = {
     "scope": "From 1 January 2027 the in-house heating service carries out three kinds of work in our homes: the "
              "replacement of a boiler that breaks down beyond repair, where the boiler is one of those that pass to "
              "the Council when the Tanllwyth heat lease ends; the repairs raised by the year's gas safety checks; "
              "and fault call-outs on the Council's heat pumps.",
+    "condemned": "A boiler condemned as unsafe and taken out counts as one that has broken down beyond repair.",
     "owned": "The replacement of the Council's own boilers stays with the capital works programme and its "
              "installer, and is not work of the heating service.",
     "repair": "A gas safety check raises one repair job for each defect it records.",
@@ -92,14 +93,15 @@ def standard(out):
           "Housing, 2 December 2026" % (PEOPLE["head"], WD.ROLES["head"])),
         Spacer(1, 4),
         Paragraph("1. Background", h2),
-        p("1.1 Until 31 December 2026 the Council's gas work was carried out under three arrangements: the gas "
+        p("1.1 Until 31 December 2026 the Council's gas work, other than the gas safety checks the compliance team's "
+          "own inspectors already carried out in some homes, was carried out under three arrangements: the gas "
           "servicing and repairs framework with Corsfryn Gas Services Ltd, the Tanllwyth heat lease, under which "
           "Tanllwyth Heat Lease Ltd owned and maintained boilers in some of our homes, and the installers' "
           "warranty and call-out cover on the heat pumps fitted under the low carbon heating grant round."),
         p("1.2 The framework and the heat lease both end on 31 December 2026. This standard sets out the work of "
           "the in-house heating service that replaces them, and how its establishment is set."),
         Paragraph("2. Scope of the heating service", h2),
-        p("2.1 " + LITERAL["scope"]),
+        p("2.1 " + LITERAL["scope"] + " " + LITERAL["condemned"]),
         p("2.2 " + LITERAL["owned"]),
         p("2.3 Planned boiler replacement, servicing of communal plant and works in non-residential buildings are "
           "outside the scope of this standard."),
@@ -130,8 +132,8 @@ def standard(out):
     O.build(os.path.join(out, F["standard"]), s, title="HPS-HS-01 Heating Service Standard 2027",
             author=PEOPLE["head"], subject="In-house heating service: scope, standard times and establishment",
             footer="HPS-HS-01 v1.0 | Brynmor Housing Property Services",
-            created=dt.datetime(2026, 11, 24, 10, 6, 0, tzinfo=UTC),
-            modified=dt.datetime(2026, 12, 2, 15, 41, 0, tzinfo=UTC),
+            created=dt.datetime(2026, 12, 2, 15, 41, 0, tzinfo=UTC),
+            modified=dt.datetime(2026, 12, 2, 15, 44, 0, tzinfo=UTC),
             header=ORG + " | Heating Service Standard 2027")
 
 
@@ -157,9 +159,9 @@ def notice(out):
           "repairs service. Calls received by the Company after expiry will be redirected."),
         Spacer(1, 8),
         p("Signed for and on behalf of Tanllwyth Heat Lease Ltd"),
-        p("Gareth Pryce, Director of Asset Management"),
+        p("%s, %s" % (PEOPLE["lessor"], WD.ROLES["lessor"])),
     ]
-    O.build(os.path.join(out, F["notice"]), s, title="Notice of expiry of heat lease", author="Gareth Pryce",
+    O.build(os.path.join(out, F["notice"]), s, title="Notice of expiry of heat lease", author=PEOPLE["lessor"],
             subject="Heat lease THL/BCB/2009/014: expiry and handback",
             footer="Tanllwyth Heat Lease Ltd | Registered in Wales",
             created=dt.datetime(2026, 12, 14, 11, 18, 0, tzinfo=UTC),
@@ -178,14 +180,15 @@ def grant_letter(out):
         ("%s | Housing Property Services" % ORG, True),
         ("Low Carbon Heating Programme", False),
         ("", False),
-        ("18 December 2026", False),
+        ("5 January 2027", False),
         ("", False),
         ("To: %s, %s" % (PEOPLE["head"], WD.ROLES["head"]), False),
         ("Copy: %s, %s" % (PEOPLE["gas"], WD.ROLES["gas"]), False),
         ("", False),
         ("Closure of the heat pump grant round", True),
         ("", False),
-        ("The heat pump grant round that opened in January 2019 closes this month. " + LITERAL["closure"], False),
+        ("The heat pump grant round that opened in January 2019 closed on 31 December 2026. " + LITERAL["closure"],
+         False),
         ("Across the round we commissioned %s air source heat pumps in our six lettings areas. Each unit is on the "
          "heat pump register with its commissioning date, and every fault ticket raised against a unit is on the "
          "call-out log under the unit's id." % "{:,}".format(int(C.INST.sum())), False),

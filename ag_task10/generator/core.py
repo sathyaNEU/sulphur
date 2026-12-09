@@ -1,1722 +1,1373 @@
 #!/usr/bin/env python3
-"""Core mathematical engine and Holistic Audit v6 corelib verification for ag_task10 v3.
+"""ag_task10 v4 core model: Wisla Transport Indemnity S.A. (Warsaw, Poland, PLN).
 
-Organisation: Mutuelle d'Assurance Industrielle du Rhone (MAIR, Lyon, France, EUR)
-Domain: actuarial-science-insurance / reinsurance-capital / opportunity-sizing-decision
-Decision: Determine which of seven commercial-industrial underwriting branches should
-Switch to Proposed Program in 2027 (Net_Program_Surplus_2027 >= 0.00 EUR M) versus
-Retain Existing Treaty (< 0.00 EUR M), where:
-  Gross_Program_Benefit_2027(b) = S1_Occurrence_XoL_Recovery(b)
-                                + S2_Group_Captive_Credit(b)
-                                + S3_IoT_Endorsement_Savings(b)
-  Net_Program_Surplus_2027(b)   = Gross_Program_Benefit_2027(b) - Firm_Net_Program_Cost_2027(b)
+2027 commercial road-freight fleet growth capacity allocation under a fixed PLN 60.0M
+Solvency II economic capital cap (priority-ranked top 3 admitted books).
 
-Three strictly independent raw-operations reinsurance subsystems (zero cross-step coupling):
-  - Step 1 (S1, support_effect): Projected 2027 annual expected per-occurrence catastrophe XoL
-    layer recovery (EUR 3.50M xs EUR 1.20M per 72-hour industrial-corridor occurrence) from
-    timestamped site property claims (no event_id column) and 2019-2027 insured site schedules
-    (cluster-level compound event support nonlinearity as 2027 schedules concentrate or disperse
-    sites across industrial corridors while holding branch TIV and total site counts nearly flat);
-    validated on held-out 2025-2026 shifted-cluster 72h corridor recoveries (F1).
-  - Step 2 (S2, inherited_attribute_from_other_unit): Projected 2027 annual expected inuring
-    parent-holding-group captive stop-loss credit (EUR M, pro-rata by branch expected working-loss
-    share) on disjoint working-layer operational/liability losses (<= 250 kEUR/claim) pooled across
-    sister subsidiaries in all seven branches under correlated parent-group annual volatility and
-    effective 2027 M&A consolidations/divestitures (with every group's stop-loss attaching above
-    its expected annual loss so deterministic mean plug-ins yield zero); validated on held-out
-    2025-2026 exposure-stratum settled parent-group captive recoveries (F2).
-  - Step 3 (S3, instrument_noncompliance): Projected 2027 annual expected incremental ceded
-    machinery-breakdown loss savings (EUR M) from transitioning voluntary IoT telemetry to a
-    mandatory renewal endorsement, estimated via 2SLS / Wald IV LATE using randomized regional
-    installation-subsidy vouchers under positive risk selection and partial compliance, applied
-    strictly to each branch's incremental compliance jump (P_2027 - P_2026); validated on the
-    held-out 2025 high-compliance mandatory-prerequisite regional trial wave (F3).
+Three strictly independent analytical subsystems (all 3 zero-build open lessons):
+  - Step 1 (open_follow_up_censoring, axis 'when'): Berquist-Sherman operational-time
+    claim disposal-rate development correcting 2024-2026 ultimate gross indemnity loss cost
+    per earned vehicle-year when regional claims disposal speed and case-reserve adequacy shift.
+  - Step 2 (intensive_margin_response, axis 'who'): Two-part extensive policy renewal
+    elasticity plus mid-term fleet-endorsement intensive vehicle shedding/expansion under
+    each book's filed 2027 tariff revision (nonlinear in rate_change x multi-unit fleet share).
+  - Step 3 (competing_risks, axis 'unit'): Competing-risks cumulative incidence (Aalen-Johansen
+    and cause-specific competing hazards) estimating 2027 ultimate third-party subrogation
+    recovery offset per vehicle-year against fast counterparty-insolvency abandonment exits.
+
+Ends on sys.exit(corelib.run(spec)) and verifies the ae23e84 multi-unit setting-grid guard.
 """
 import os
 import sys
 import numpy as np
-from scipy.special import erf
-from scipy.stats import gamma as gamma_dist, t as t_dist
+from scipy.optimize import minimize
+from scipy import stats
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(os.path.dirname(HERE))
-sys.path.insert(0, os.path.join(ROOT, ".claude", "skills", "stumping"))
+REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "stumping"))
 import corelib  # noqa: E402
 
-SEED = 1097
-THRESHOLD_SURPLUS = 0.00  # Switch to Proposed Program iff Net_Program_Surplus_2027 >= 0.00 EUR M
+SEED = 1723
+CAP_PLN_M = 60.0
+HURDLE_ROAC = 12.0
+TOP_K = 3
+SUBROG_LIMIT_MO = 36.0
 
-# Per-occurrence catastrophe XoL treaty layer (EUR M per 72-hour industrial-corridor occurrence)
-XOL_ATTACH = 1.20
-XOL_LIMIT = 3.50
-
-BRANCHES = [
-    "LYON-CHIM",
-    "MARS-PORT",
-    "NANT-NAVA",
-    "TOUL-AERO",
-    "LILL-TEXT",
-    "STRAS-MACH",
-    "GREN-ELEC",
+BOOKS = [
+    "SLAS-HAUL",
+    "POMO-PORT",
+    "WIEL-AGRI",
+    "MALO-COLD",
+    "MAZO-DIST",
+    "DOLN-CONS",
+    "LODZ-TRAN",
 ]
 
-# Legacy Q1-2024 underwriting branch codes (MR-B1..MR-B7; never -R1!)
-BRANCH_META = {
-    "LYON-CHIM": dict(
-        name="Lyon Chemical & Refining Corridor",
-        city="Lyon",
-        region="Auvergne-Rhone-Alpes",
-        legacy="MR-B1",
-        firm_cost_2027=9.80,
-        s1_mean_tiv_site=1.42,
-        s3_tiv_2027=132.0,
-        s3_p2026=0.58,
-        s3_p2027=0.94,
+# True generative world parameters (PLN, Poland commercial road-freight books, 2019-2026 -> 2027)
+# Every book requires 18.8M-19.8M PLN economic capital so ANY 3 books fit <= 60.0M and NO 4 fit >= 75.2M.
+BOOK_META = {
+    "SLAS-HAUL": dict(
+        name="Silesia Heavy Freight & Cross-Border Haulage",
+        legacy_code="WTI-R1",
+        req_cap_m=19.5,
+        rate_2026=5750.0,
+        rate_chg_2027=0.02,       # +2% modest filing
+        comm_pct=0.130,
+        fixed_oh_m=8.15,
+        exp_units_2026=6400,
+        fleet_probs=(0.35, 0.35, 0.30),  # (single=1, small=2-4, large=6-20)
+        # Step 1: post-2024 true LC dropped 4850 -> 3450, disposal speed ACCELERATED + case reserve +80%
+        s1_freq=0.112,
+        s1_lc_pre24=4850.0,
+        s1_lc_post24=3450.0,
+        s1_c_pre=(0.35, 0.65, 0.85, 1.00),
+        s1_c_post=(0.75, 0.92, 0.98, 1.00),
+        s1_res_adeq_post=1.80,
+        # Step 3: clean low-insolvency regional counterparties
+        s3_face_per_evy=1600.0,
+        s3_eta1=17.5,
+        s3_h2_pre=0.010,
+        s3_h2_post=0.012,
     ),
-    "MARS-PORT": dict(
-        name="Marseille-Fos Petrochemical & Port",
-        city="Marseille",
-        region="Provence-Alpes-Cote d'Azur",
-        legacy="MR-B2",
-        firm_cost_2027=9.25,
-        s1_mean_tiv_site=1.39,
-        s3_tiv_2027=126.0,
-        s3_p2026=0.58,
-        s3_p2027=0.94,
+    "POMO-PORT": dict(
+        name="Pomerania Port & Intermodal Container Fleet",
+        legacy_code="WTI-R2",
+        req_cap_m=19.0,
+        rate_2026=6150.0,
+        rate_chg_2027=0.01,       # +1%
+        comm_pct=0.135,
+        fixed_oh_m=7.05,
+        exp_units_2026=6100,
+        fleet_probs=(0.35, 0.35, 0.30),
+        # Step 1: stable speed & reserves
+        s1_freq=0.108,
+        s1_lc_pre24=4350.0,
+        s1_lc_post24=4350.0,
+        s1_c_pre=(0.48, 0.74, 0.89, 1.00),
+        s1_c_post=(0.48, 0.74, 0.89, 1.00),
+        s1_res_adeq_post=1.00,
+        # Step 3: large maritime-container recovery face, slow arbitration + moderate insolvency
+        s3_face_per_evy=3300.0,
+        s3_eta1=24.0,
+        s3_h2_pre=0.009,
+        s3_h2_post=0.036,
     ),
-    "NANT-NAVA": dict(
-        name="Nantes-Saint-Nazaire Naval & Marine",
-        city="Nantes",
-        region="Pays de la Loire",
-        legacy="MR-B3",
-        firm_cost_2027=4.65,
-        s1_mean_tiv_site=1.34,
-        s3_tiv_2027=138.0,
-        s3_p2026=0.57,
-        s3_p2027=0.94,
+    "WIEL-AGRI": dict(
+        name="Greater Poland Agri-Logistics & Regional Fleet",
+        legacy_code="WTI-R3",
+        req_cap_m=19.5,
+        rate_2026=6200.0,
+        rate_chg_2027=-0.12,      # -12% targeted rate cut on multi-unit fleets -> strong intensive expansion!
+        comm_pct=0.125,
+        fixed_oh_m=10.35,
+        exp_units_2026=6500,
+        fleet_probs=(0.05, 0.13, 0.82),  # heavily multi-unit commercial fleets!
+        # Step 1: stable speed & reserves
+        s1_freq=0.102,
+        s1_lc_pre24=3750.0,
+        s1_lc_post24=3750.0,
+        s1_c_pre=(0.50, 0.76, 0.90, 1.00),
+        s1_c_post=(0.50, 0.76, 0.90, 1.00),
+        s1_res_adeq_post=1.00,
+        # Step 3: clean low-insolvency regional counterparties
+        s3_face_per_evy=1550.0,
+        s3_eta1=17.0,
+        s3_h2_pre=0.009,
+        s3_h2_post=0.011,
     ),
-    "TOUL-AERO": dict(
-        name="Toulouse Aerospace & Propulsion",
-        city="Toulouse",
-        region="Occitanie",
-        legacy="MR-B4",
-        firm_cost_2027=9.15,
-        s1_mean_tiv_site=1.36,
-        s3_tiv_2027=335.0,
-        s3_p2026=0.22,
-        s3_p2027=0.94,
+    "MALO-COLD": dict(
+        name="Lesser Poland Cold-Chain & Pharma Fleet",
+        legacy_code="WTI-R4",
+        req_cap_m=19.2,
+        rate_2026=5600.0,
+        rate_chg_2027=-0.10,      # -10% cut on SINGLE-UNIT / small fleets -> minimal intensive expansion!
+        comm_pct=0.130,
+        fixed_oh_m=6.95,
+        exp_units_2026=6400,
+        fleet_probs=(0.82, 0.15, 0.03),  # predominantly single-unit & 2-van operators
+        # Step 1: stable
+        s1_freq=0.105,
+        s1_lc_pre24=4100.0,
+        s1_lc_post24=4100.0,
+        s1_c_pre=(0.50, 0.75, 0.90, 1.00),
+        s1_c_post=(0.50, 0.75, 0.90, 1.00),
+        s1_res_adeq_post=1.00,
+        # Step 3: slow cross-border cold-chain arbitration hitting 36m statutory time-bar, low insolvency
+        # Closed-cases-only (ofs) ignores pending time-bar exits and OVERSTATES by +28% (falsely admits MALO!)
+        s3_face_per_evy=3100.0,
+        s3_eta1=37.5,
+        s3_h2_pre=0.004,
+        s3_h2_post=0.0055,
     ),
-    "LILL-TEXT": dict(
-        name="Lille Nord Industrial & Logistics",
-        city="Lille",
-        region="Hauts-de-France",
-        legacy="MR-B5",
-        firm_cost_2027=7.15,
-        s1_mean_tiv_site=1.38,
-        s3_tiv_2027=128.0,
-        s3_p2026=0.58,
-        s3_p2027=0.94,
+    "MAZO-DIST": dict(
+        name="Mazovia Metro Distribution & Express Vans",
+        legacy_code="WTI-R5",
+        req_cap_m=19.2,
+        rate_2026=6250.0,
+        rate_chg_2027=0.03,       # +3%
+        comm_pct=0.135,
+        fixed_oh_m=6.40,
+        exp_units_2026=6100,
+        fleet_probs=(0.35, 0.35, 0.30),
+        # Step 1: post-2024 true LC SURGED 3950 -> 5650, disposal speed SLOWED (backlog) + case reserve -54%
+        s1_freq=0.125,
+        s1_lc_pre24=3950.0,
+        s1_lc_post24=5650.0,
+        s1_c_pre=(0.56, 0.80, 0.93, 1.00),
+        s1_c_post=(0.24, 0.48, 0.70, 1.00),
+        s1_res_adeq_post=0.46,
+        # Step 3: stable
+        s3_face_per_evy=1650.0,
+        s3_eta1=17.0,
+        s3_h2_pre=0.010,
+        s3_h2_post=0.013,
     ),
-    "STRAS-MACH": dict(
-        name="Strasbourg Rhine Heavy Machinery",
-        city="Strasbourg",
-        region="Grand Est",
-        legacy="MR-B6",
-        firm_cost_2027=6.95,
-        s1_mean_tiv_site=1.35,
-        s3_tiv_2027=130.0,
-        s3_p2026=0.58,
-        s3_p2027=0.94,
+    "DOLN-CONS": dict(
+        name="Lower Silesia Construction & Tipper Fleet",
+        legacy_code="WTI-R6",
+        req_cap_m=19.4,
+        rate_2026=5850.0,
+        rate_chg_2027=0.16,       # +16% steep hike on heavy multi-unit fleets -> sharp intensive shedding!
+        comm_pct=0.130,
+        fixed_oh_m=11.40,
+        exp_units_2026=7000,
+        fleet_probs=(0.04, 0.12, 0.84),  # heavily multi-unit construction tipper fleets!
+        # Step 1: stable
+        s1_freq=0.110,
+        s1_lc_pre24=4100.0,
+        s1_lc_post24=4100.0,
+        s1_c_pre=(0.48, 0.74, 0.89, 1.00),
+        s1_c_post=(0.48, 0.74, 0.89, 1.00),
+        s1_res_adeq_post=1.00,
+        # Step 3: stable
+        s3_face_per_evy=1550.0,
+        s3_eta1=17.0,
+        s3_h2_pre=0.010,
+        s3_h2_post=0.012,
     ),
-    "GREN-ELEC": dict(
-        name="Grenoble Microelectronics & Precision",
-        city="Grenoble",
-        region="Auvergne-Rhone-Alpes",
-        legacy="MR-B7",
-        firm_cost_2027=9.75,
-        s1_mean_tiv_site=1.35,
-        s3_tiv_2027=320.0,
-        s3_p2026=0.78,
-        s3_p2027=0.94,
+    "LODZ-TRAN": dict(
+        name="Lodz Central Transit & Charter Fleet",
+        legacy_code="WTI-R7",
+        req_cap_m=18.8,
+        rate_2026=5650.0,
+        rate_chg_2027=0.02,       # +2%
+        comm_pct=0.130,
+        fixed_oh_m=7.15,
+        exp_units_2026=6200,
+        fleet_probs=(0.35, 0.35, 0.30),
+        # Step 1: stable
+        s1_freq=0.114,
+        s1_lc_pre24=4180.0,
+        s1_lc_post24=4180.0,
+        s1_c_pre=(0.50, 0.75, 0.90, 1.00),
+        s1_c_post=(0.50, 0.75, 0.90, 1.00),
+        s1_res_adeq_post=1.00,
+        # Step 3: 2024-2026 regional haulage insolvency wave -> h2 jumps 11x!
+        s3_face_per_evy=3500.0,
+        s3_eta1=20.0,
+        s3_h2_pre=0.008,
+        s3_h2_post=0.090,
     ),
 }
 
-# Realistic non-round actuarial physics parameters
+# Universal mathematical laws (identical across all 7 regional books)
 S1_TRUE = dict(
-    corridor_lambda=3.45,       # expected severe weather / grid corridor events per active cluster-year
-    site_hit_prob=0.66,         # probability a site in cluster k sustains damage during a corridor event
-    sev_ratio_mean=0.172,       # mean site claim as fraction of site TIV when struck
-    sev_log_sigma=0.58,         # realistic site claim Lognormal dispersion (CV ~ 0.63)
-    routine_site_lambda=0.42,   # independent minor single-site claims per site-year
-    routine_sev_mean=0.048,     # minor single-site claim mean (EUR M, ~48 kEUR)
-    routine_log_sigma=0.52,
-    year_frailty_sd=0.10,       # realistic macro-weather year dispersion across 2019-2026
+    gamma_op=1.85,          # Operational-time cumulative payout curve G(c) = c^1.85 (small claims close first)
+    sev_cv=0.55,            # Claim-level dispersion
+    cell_cv=0.045,          # Realistic accident-year / lag process dispersion
 )
 
 S2_TRUE = dict(
-    base_work_rate=0.0325,      # expected annual working-layer loss (EUR M) per EUR M revenue-exposure
-    group_log_sigma=0.56,       # shared parent-group annual log-shock volatility (CV ~ 0.61)
-    sub_log_sigma=0.24,         # idiosyncratic subsidiary annual noise
-    claim_mean_keur=34.5,       # average working-layer claim size (kEUR, capped at 250 kEUR)
-    claim_log_sigma=0.68,       # realistic working-layer claim severity dispersion
+    # Extensive policy renewal probability: logit(P_ren) = a0 + a_r * dr + a_u * log(u)
+    ext_a0=1.75,
+    ext_ar=-3.20,
+    ext_au=0.28,
+    # Intensive earned-exposure ratio among renewers:
+    # E[EVY / u_exp | ren, dr, u] = exp(b0 - b1 * dr * phi(u) - b2 * max(0, dr - 0.04)^2 * phi(u))
+    # where phi(u) = (u - 1) / (u + 1.5)  (0 for single-unit u=1, -> 1 for large commercial fleets)
+    int_b0=0.004,
+    int_b1=1.68,
+    int_b2=7.20,
+    int_phi_k=1.50,
+    int_noise_sd=0.052,
 )
 
 S3_TRUE = dict(
-    base_mb_rate=0.0640,        # untreated baseline ceded machinery-breakdown loss per EUR M machinery TIV
-    true_late_rate=-0.0252,     # true causal reduction (-39.4% of baseline rate -> -0.0252 EUR M per 1M TIV)
-    selection_slope=0.0235,     # strong unobserved hazard U_p -> voluntary adoption masks ~93% of true LATE!
-    u_sd=1.0,
-    plant_log_sigma=0.54,       # realistic plant-quarter breakdown volatility (zero r >= 0.99!)
+    k1_rec=2.00,            # Cause 1 (RECOVERED) Weibull shape (arbitration hazard rises with duration)
+    k2_abn=0.85,            # Cause 2 (ABANDONED_INSOLVENT) Weibull shape (fast early insolvency exits)
+    payout_ratio=0.845,     # Settled / claimed ratio conditional on RECOVERED
+    payout_sd=0.065,
 )
 
 
-def _norm_cdf(x):
-    return 0.5 * (1.0 + erf(np.asarray(x, dtype=float) / np.sqrt(2.0)))
+def _phi_u(u):
+    u_a = np.asarray(u, dtype=float)
+    return np.maximum(u_a - 1.0, 0.0) / (u_a + S2_TRUE["int_phi_k"])
 
 
-def lognormal_stoploss(mean_val, log_sigma, attach, limit):
-    """Exact analytical E[min(max(Y - attach, 0), limit)] for Y ~ LogNormal(mu_ln, log_sigma)."""
-    if mean_val <= 1e-12 or limit <= 1e-12:
-        return 0.0
-    if log_sigma <= 1e-9:
-        return float(min(max(mean_val - attach, 0.0), limit))
-    mu_ln = np.log(mean_val) - 0.5 * log_sigma ** 2
-
-    def e_excess(d):
-        if d <= 1e-12:
-            return float(mean_val)
-        d1 = (mu_ln + log_sigma ** 2 - np.log(d)) / log_sigma
-        d2 = d1 - log_sigma
-        return float(mean_val * _norm_cdf(d1) - d * _norm_cdf(d2))
-
-    return max(0.0, e_excess(attach) - e_excess(attach + limit))
+def _true_cif_rec(eta1, h2_rate, t_max=SUBROG_LIMIT_MO, n_grid=720):
+    """Exact numerical integral of competing-risks CIF for Cause 1 (RECOVERED) up to t_max months."""
+    k1 = S3_TRUE["k1_rec"]
+    k2 = S3_TRUE["k2_abn"]
+    # Cause 2 cumulative hazard H2(t) = (h2_rate * t)^k2 -> hazard h2(t) = k2 * h2_rate * (h2_rate * t)^(k2 - 1)
+    dt = t_max / float(n_grid)
+    ts = (np.arange(n_grid) + 0.5) * dt
+    H1 = (ts / eta1) ** k1
+    H2 = (h2_rate * ts) ** k2
+    S_all = np.exp(-(H1 + H2))
+    h1 = (k1 / eta1) * ((ts / eta1) ** (k1 - 1.0))
+    return float(np.sum(S_all * h1) * dt)
 
 
-def gamma_stoploss(mean_val, cv, attach, limit):
-    """Exact analytical E[min(max(Y - attach, 0), limit)] for Y ~ Gamma(k, theta)."""
-    if mean_val <= 1e-12 or limit <= 1e-12:
-        return 0.0
-    if cv <= 1e-9:
-        return float(min(max(mean_val - attach, 0.0), limit))
-    k = 1.0 / (cv ** 2)
-    theta = mean_val / k
-
-    def e_excess(d):
-        if d <= 1e-12:
-            return float(mean_val)
-        return float(mean_val * gamma_dist.sf(d, a=k + 1.0, scale=theta) - d * gamma_dist.sf(d, a=k, scale=theta))
-
-    return max(0.0, e_excess(attach) - e_excess(attach + limit))
+def _roac_from_components(s1_lc, s2_evy, s3_sub):
+    """Compute exact 2027 RoAC (%) per book from the three independent step outputs."""
+    roac = {}
+    for b in BOOKS:
+        m = BOOK_META[b]
+        rate27 = m["rate_2026"] * (1.0 + m["rate_chg_2027"])
+        unit_contrib = rate27 * (1.0 - m["comm_pct"]) - s1_lc[b] + s3_sub[b]
+        net_margin_m = (s2_evy[b] * unit_contrib) / 1e6 - m["fixed_oh_m"]
+        roac[b] = 100.0 * net_margin_m / m["req_cap_m"]
+    return roac
 
 
-# =============================================================================
-# STEP 1: 72-HOUR INDUSTRIAL-CORRIDOR OCCURRENCE XoL SUPPORT (support_effect)
-# =============================================================================
+def simulate_world(seed=SEED):
+    """Simulate realistic raw operational records for all 3 independent actuarial subsystems."""
+    rng = np.random.default_rng(seed)
 
-def _build_s1_world(rng):
-    """Simulate 2019-2026 insured site schedules, 72h corridor events, and 2027 schedules."""
-    years_hist = list(range(2019, 2027))
-    # Key design property:
-    # - LYON-CHIM and MARS-PORT keep NEARLY IDENTICAL total branch site count (42 / 40 sites) and TIV
-    #   from 2019-2026 into 2027, shifting out of dispersed 2-site clusters into two dense 16-17 site parks!
-    # - LILL-TEXT keeps NEARLY IDENTICAL total branch site count (40 sites) and TIV from 2019-2026 into 2027,
-    #   divesting two dense 16/15-site textile parks into 20 dispersed 2-site locations!
-    # - NANT/TOUL/STRAS/GREN include clean 2025-2026 shifted clusters (2 <-> 13) for held-out F1 validation,
-    #   then sit at steady moderate dispersed layouts in 2027!
-    hist_specs = {
-        "LYON-CHIM": [
-            # 2019-2026: 42 dispersed sites (max 3 per cluster -> LOW historical 72h XoL ~ 0.3M!)
-            # 2027: 42 sites concentrated into two dense Rhone parks (17 + 16) + dispersed -> XoL surges to ~9.8M!
-            (3, 3, 17), (3, 3, 16), (3, 3, 3), (3, 3, 2), (2, 2, 2), (2, 2, 1), (2, 2, 1),
-            (2, 2, 0), (2, 2, 0), (2, 2, 0), (2, 2, 0), (2, 2, 0), (2, 2, 0),
-            (2, 2, 0), (2, 2, 0), (2, 2, 0), (2, 2, 0), (2, 2, 0), (2, 2, 0),
-        ],
-        "MARS-PORT": [
-            # 2019-2026: 40 dispersed sites (max 3 per cluster -> LOW historical 72h XoL!)
-            # 2027: 40 sites concentrated into two dense Fos port parks (16 + 15) + dispersed -> XoL surges to ~9.1M!
-            (3, 3, 16), (3, 3, 15), (3, 3, 3), (3, 3, 2), (2, 2, 2), (2, 2, 1), (2, 2, 1),
-            (2, 2, 0), (2, 2, 0), (2, 2, 0), (2, 2, 0), (2, 2, 0), (2, 2, 0),
-            (2, 2, 0), (2, 2, 0), (2, 2, 0), (2, 2, 0), (2, 2, 0),
-        ],
-        "NANT-NAVA": [
-            # 2025-2026 shifted F1 validation clusters (2->13 and 13->2), steady moderate 2027 (7, 5, 4, ...)
-            (2, 13, 7), (13, 2, 5), (4, 4, 4), (3, 3, 3), (2, 2, 2), (2, 2, 2), (2, 2, 2), (1, 1, 1),
-        ],
-        "TOUL-AERO": [
-            (2, 13, 7), (13, 2, 5), (4, 4, 4), (3, 3, 3), (2, 2, 2), (2, 2, 2), (2, 2, 2), (1, 1, 1),
-        ],
-        "LILL-TEXT": [
-            # 2019-2026: 40 sites with two dense parks (16 + 15 -> HIGH historical 72h XoL ~ 6.1M!)
-            # 2027: 40 sites dispersed across twenty 2-site facilities -> XoL plunges to ~0.07M!
-            (16, 16, 2), (15, 15, 2), (3, 3, 2), (2, 2, 2), (2, 2, 2), (1, 1, 2), (1, 1, 2),
-            (0, 0, 2), (0, 0, 2), (0, 0, 2), (0, 0, 2), (0, 0, 2), (0, 0, 2),
-            (0, 0, 2), (0, 0, 2), (0, 0, 2), (0, 0, 2), (0, 0, 2), (0, 0, 2), (0, 0, 2),
-        ],
-        "STRAS-MACH": [
-            (2, 13, 7), (13, 2, 5), (4, 4, 4), (3, 3, 3), (2, 2, 2), (2, 2, 2), (2, 2, 2), (1, 1, 1),
-        ],
-        "GREN-ELEC": [
-            (2, 13, 7), (13, 2, 5), (4, 4, 4), (3, 3, 3), (2, 2, 2), (2, 2, 2), (2, 2, 2), (1, 1, 1),
-        ],
-    }
+    # =========================================================================
+    # STEP 1 WORLD: 2019-2026 accident-year x dev-year triangles (8 AY x 4 lags)
+    # =========================================================================
+    # Accident years 2019..2026; observed as of 2026-12-31 -> max lag = min(4, 2027 - ay)
+    ays = list(range(2019, 2027))
+    s1_cells = {}
+    s1_truth = {}
+    gamma_true = S1_TRUE["gamma_op"]
+    for b in BOOKS:
+        m = BOOK_META[b]
+        s1_truth[b] = m["s1_lc_post24"]
+        evy_base = float(m["exp_units_2026"])
+        for ay in ays:
+            is_post = (ay >= 2024)
+            evy = evy_base * (0.92 + 0.012 * (ay - 2019)) * float(rng.uniform(0.98, 1.02))
+            n_ult = int(rng.poisson(evy * m["s1_freq"]))
+            lc_true = m["s1_lc_post24"] if is_post else m["s1_lc_pre24"]
+            # Realized ultimate loss for this (book, ay) with Gamma process noise (CV ~ 4.2%)
+            ult_paid_true = evy * lc_true * float(rng.gamma(1.0 / (S1_TRUE["cell_cv"] ** 2), S1_TRUE["cell_cv"] ** 2))
+            c_sched = m["s1_c_post"] if is_post else m["s1_c_pre"]
+            res_adeq = m["s1_res_adeq_post"] if is_post else 1.00
+            max_dev = min(4, 2027 - ay)
+            prev_c = 0.0
+            prev_paid = 0.0
+            for dev in range(1, max_dev + 1):
+                if dev == 4:
+                    c_val = 1.0
+                    cum_paid = ult_paid_true
+                    n_closed = n_ult
+                    case_res = 0.0
+                else:
+                    # Realistic jitter on disposal fraction & incremental payment
+                    c_target = c_sched[dev - 1]
+                    c_val = float(np.clip(c_target + rng.normal(0.0, 0.012), prev_c + 0.03, 0.992))
+                    n_closed = int(round(c_val * n_ult))
+                    c_val = n_closed / float(n_ult)
+                    g_val = c_val ** gamma_true
+                    cum_paid = ult_paid_true * g_val * float(np.clip(rng.normal(1.0, 0.022), 0.90, 1.10))
+                    cum_paid = max(cum_paid, prev_paid + 1e3)
+                    # Open case reserve reflects remaining unpaid x regional case-reserve adequacy factor!
+                    rem_unpaid = max(ult_paid_true - cum_paid, 0.0)
+                    case_res = rem_unpaid * res_adeq * float(np.clip(rng.normal(1.0, 0.035), 0.85, 1.18))
+                s1_cells[(b, ay, dev)] = dict(
+                    evy=evy, n_ult=n_ult, n_closed=n_closed, c=c_val,
+                    cum_paid=cum_paid, case_res=case_res, cum_inc=cum_paid + case_res,
+                    ult_true=ult_paid_true,
+                )
+                prev_c = c_val
+                prev_paid = cum_paid
 
-    clusters = []
-    cluster_meta = {}
-    sites_by_year = {yr: [] for yr in years_hist + [2027]}
-    site_counter = 1
+    # =========================================================================
+    # STEP 2 WORLD: 2021-2026 policy renewal + mid-term endorsement panel + 2026 expiring roster
+    # =========================================================================
+    # Sample ~18,000 policy-years across 2021-2026 + 2026 expiring portfolio for 2027 projection
+    s2_panel = []
+    s2_exp26 = {}
+    s2_truth = {}
+    for b in BOOKS:
+        m = BOOK_META[b]
+        p_s, p_m, p_l = m["fleet_probs"]
+        # Generate 2,400 historical renewal offers per book (400/yr x 6 yrs = 16,800 total policies)
+        for yr in range(2021, 2027):
+            n_pol = 420
+            tiers = rng.choice([0, 1, 2], size=n_pol, p=[p_s, p_m, p_l])
+            u_exp = np.where(
+                tiers == 0, 1,
+                np.where(tiers == 1, rng.integers(2, 5, size=n_pol), rng.integers(6, 21, size=n_pol)),
+            ).astype(float)
+            # Rich historical rate-change variation [-12%, +19%] across all books and years
+            dr = rng.uniform(-0.12, 0.19, size=n_pol)
+            # Extensive retention
+            lin_ext = S2_TRUE["ext_a0"] + S2_TRUE["ext_ar"] * dr + S2_TRUE["ext_au"] * np.log(u_exp)
+            p_ren = 1.0 / (1.0 + np.exp(-lin_ext))
+            ren = (rng.random(n_pol) < p_ren).astype(int)
+            # Intensive earned exposure ratio among renewers
+            phi = _phi_u(u_exp)
+            log_mult = (
+                S2_TRUE["int_b0"]
+                - S2_TRUE["int_b1"] * dr * phi
+                - S2_TRUE["int_b2"] * (np.maximum(dr - 0.04, 0.0) ** 2) * phi
+            )
+            noise = np.where(u_exp > 1.0, rng.normal(0.0, S2_TRUE["int_noise_sd"], size=n_pol), 0.0)
+            evy_ratio = np.where(ren == 1, np.where(u_exp > 1.0, np.clip(np.exp(log_mult + noise), 0.35, 1.45), 1.0), 0.0)
+            for i in range(n_pol):
+                s2_panel.append((b, yr, float(u_exp[i]), float(dr[i]), int(ren[i]), float(evy_ratio[i])))
 
-    for b in BRANCHES:
-        b_tiv_mean = BRANCH_META[b]["s1_mean_tiv_site"]
-        for c_idx, (n_early, n_late, n_2027) in enumerate(hist_specs[b], start=1):
-            cid = f"{b[:4]}-Z{c_idx:02d}"
-            lam_k = S1_TRUE["corridor_lambda"] * float(rng.lognormal(0.0, 0.08))
-            cluster_meta[cid] = dict(branch=b, cluster_id=cid, lam=lam_k, n_early=n_early, n_late=n_late, n_2027=n_2027)
-            clusters.append(cid)
+        # Generate Dec-2026 expiring portfolio whose total expiring units match exp_units_2026
+        u_list = []
+        tot_u = 0
+        target_u = m["exp_units_2026"]
+        while tot_u < target_u:
+            t_i = int(rng.choice([0, 1, 2], p=[p_s, p_m, p_l]))
+            u_v = 1 if t_i == 0 else (int(rng.integers(2, 5)) if t_i == 1 else int(rng.integers(6, 21)))
+            if tot_u + u_v > target_u:
+                u_v = target_u - tot_u
+            u_list.append(float(u_v))
+            tot_u += u_v
+        u_arr = np.array(u_list, dtype=float)
+        s2_exp26[b] = u_arr
+        dr27 = m["rate_chg_2027"]
+        p_ren27 = 1.0 / (1.0 + np.exp(-(S2_TRUE["ext_a0"] + S2_TRUE["ext_ar"] * dr27 + S2_TRUE["ext_au"] * np.log(u_arr))))
+        phi27 = _phi_u(u_arr)
+        int27 = np.where(
+            u_arr > 1.0,
+            np.exp(
+                S2_TRUE["int_b0"]
+                - S2_TRUE["int_b1"] * dr27 * phi27
+                - S2_TRUE["int_b2"] * (max(dr27 - 0.04, 0.0) ** 2) * phi27
+                + 0.5 * (S2_TRUE["int_noise_sd"] ** 2)
+            ),
+            1.0,
+        )
+        s2_truth[b] = float(np.sum(u_arr * p_ren27 * int27))
 
-            max_n = max(n_early, n_late, n_2027)
-            pool_sites = []
-            for _ in range(max_n):
-                sid = f"SITE-{site_counter:04d}"
-                site_counter += 1
-                tiv = round(float(b_tiv_mean * rng.lognormal(-0.02, 0.21)), 3)
-                tiv = float(np.clip(tiv, 0.65, 2.85))
-                pool_sites.append((sid, tiv))
-
-            for yr in years_hist + [2027]:
-                n_act = n_early if yr <= 2023 else (n_late if yr <= 2026 else n_2027)
-                for sid, tiv in pool_sites[:n_act]:
-                    sites_by_year[yr].append(dict(
-                        year=yr, branch=b, cluster_id=cid, site_id=sid, tiv_eur_m=tiv,
-                    ))
-
-    corridor_events = []
-    site_claims = []
-    sig_sev = S1_TRUE["sev_log_sigma"]
-    mu_sev_shift = np.log(S1_TRUE["sev_ratio_mean"]) - 0.5 * sig_sev ** 2
-    sig_rout = S1_TRUE["routine_log_sigma"]
-    mu_rout_shift = np.log(S1_TRUE["routine_sev_mean"]) - 0.5 * sig_rout ** 2
-
-    active_map = {}
-    for yr in years_hist + [2027]:
-        for row in sites_by_year[yr]:
-            active_map.setdefault((yr, row["cluster_id"]), []).append(row)
-
-    for yr in years_hist:
-        for cid in clusters:
-            act_sites = active_map.get((yr, cid), [])
-            if not act_sites:
-                continue
-            b = cluster_meta[cid]["branch"]
-            # Authentic regional cluster-year Gamma-Poisson overdispersion (CV ~ 16%)
-            cl_frailty = float(rng.lognormal(-0.5 * 0.16 ** 2, 0.16))
-            lam_eff = cluster_meta[cid]["lam"] * cl_frailty
-            n_ev = min(int(rng.poisson(lam_eff)), 14)
-
-            ev_hours = []
-            if n_ev > 0:
-                slack = max(100.0, 8400.0 - n_ev * 380.0)
-                cuts = np.sort(rng.uniform(0.0, slack, size=n_ev))
-                ev_hours = [120.0 + cuts[i] + i * 380.0 for i in range(n_ev)]
-
-            for h0 in ev_hours:
-                hits = rng.random(len(act_sites)) < S1_TRUE["site_hit_prob"]
-                if not np.any(hits):
-                    continue
-                ev_loss = 0.0
-                n_hit = 0
-                for s_row, is_hit in zip(act_sites, hits):
-                    if not is_hit:
-                        continue
-                    offset_h = float(rng.uniform(0.0, 34.0))
-                    ratio = float(rng.lognormal(mu_sev_shift, sig_sev))
-                    amt = round(float(s_row["tiv_eur_m"] * ratio), 5)
-                    ev_loss += amt
-                    n_hit += 1
-                    site_claims.append(dict(
-                        year=yr, branch=b, cluster_id=cid, site_id=s_row["site_id"],
-                        tiv_eur_m=s_row["tiv_eur_m"], hour_of_year=h0 + offset_h,
-                        gross_claim_eur_m=amt, is_corridor=1,
-                    ))
-                xol_rec = min(max(ev_loss - XOL_ATTACH, 0.0), XOL_LIMIT)
-                corridor_events.append(dict(
-                    year=yr, branch=b, cluster_id=cid, n_sites=len(act_sites),
-                    cluster_tiv=sum(r["tiv_eur_m"] for r in act_sites),
-                    n_hit=n_hit, ev_loss=ev_loss, xol_rec=xol_rec,
-                ))
-
-            for s_row in act_sites:
-                n_r = int(rng.poisson(S1_TRUE["routine_site_lambda"]))
-                for _ in range(n_r):
-                    hr = float(rng.uniform(24.0, 8720.0))
-                    if any(abs(hr - h0) < 100.0 for h0 in ev_hours):
-                        continue
-                    amt = min(round(float(rng.lognormal(mu_rout_shift, sig_rout)), 5), 0.35)
-                    site_claims.append(dict(
-                        year=yr, branch=b, cluster_id=cid, site_id=s_row["site_id"],
-                        tiv_eur_m=s_row["tiv_eur_m"], hour_of_year=hr,
-                        gross_claim_eur_m=amt, is_corridor=0,
-                    ))
-
-    rng_tr = np.random.default_rng(SEED + 9101)
-    n_sim_tr = 45000
-    s1_truth_2027 = {b: 0.0 for b in BRANCHES}
-    for cid in clusters:
-        act_2027 = active_map.get((2027, cid), [])
-        if not act_2027:
-            continue
-        b = cluster_meta[cid]["branch"]
-        tivs = np.array([r["tiv_eur_m"] for r in act_2027], dtype=float)
-        hits_m = rng_tr.random((n_sim_tr, len(tivs))) < S1_TRUE["site_hit_prob"]
-        sevs_m = rng_tr.lognormal(mu_sev_shift, sig_sev, size=(n_sim_tr, len(tivs)))
-        ev_losses = np.sum(hits_m * sevs_m * tivs[None, :], axis=1)
-        mean_rec_per_ev = float(np.mean(np.clip(ev_losses - XOL_ATTACH, 0.0, XOL_LIMIT)))
-        s1_truth_2027[b] += cluster_meta[cid]["lam"] * mean_rec_per_ev
+    # =========================================================================
+    # STEP 3 WORLD: 2021-2026 third-party subrogation recovery case files (observed as of 2026-12-31)
+    # =========================================================================
+    # Cause 1 = RECOVERED (Weibull k1=1.68, eta1), Cause 2 = ABANDONED_INSOLVENT (Weibull k2=0.88, h2)
+    # Statutory cap at 36.0 months = TIME_BARRED_CLOSED; censored at (72.0 - open_m) = OPEN!
+    s3_cases = []
+    s3_truth = {}
+    for b in BOOKS:
+        m = BOOK_META[b]
+        cif_true = _true_cif_rec(m["s3_eta1"], m["s3_h2_post"])
+        s3_truth[b] = m["s3_face_per_evy"] * cif_true * S3_TRUE["payout_ratio"]
+        # 360 cases/year x 6 years (months 0..71) = 2,160 cases/book (15,120 total)
+        for yr in range(2021, 2027):
+            is_post = (yr >= 2024)
+            h2 = m["s3_h2_post"] if is_post else m["s3_h2_pre"]
+            n_cases = 380
+            open_m = (yr - 2021) * 12.0 + rng.uniform(0.0, 12.0, size=n_cases)
+            follow_m = 72.0 - open_m
+            # Draw latent competing times T1 (RECOVERED) and T2 (ABANDONED_INSOLVENT)
+            t1 = m["s3_eta1"] * ((-np.log(np.clip(rng.random(n_cases), 1e-12, 1.0))) ** (1.0 / S3_TRUE["k1_rec"]))
+            t2 = (1.0 / h2) * ((-np.log(np.clip(rng.random(n_cases), 1e-12, 1.0))) ** (1.0 / S3_TRUE["k2_abn"]))
+            t_ev = np.minimum(t1, t2)
+            pay_r = np.clip(rng.normal(S3_TRUE["payout_ratio"], S3_TRUE["payout_sd"], size=n_cases), 0.55, 0.99)
+            # Claimed face amount around book mean (exact total face/evy scaled cleanly)
+            face_mult = rng.gamma(6.0, 1.0 / 6.0, size=n_cases)
+            face_mult = face_mult / float(np.mean(face_mult))
+            for i in range(n_cases):
+                te = float(t_ev[i])
+                fm = float(follow_m[i])
+                if te <= min(fm, SUBROG_LIMIT_MO):
+                    status = 1 if t1[i] <= t2[i] else 2  # 1=RECOVERED, 2=ABANDONED_INSOLVENT
+                    dur = te
+                elif fm >= SUBROG_LIMIT_MO:
+                    status = 3  # TIME_BARRED_CLOSED
+                    dur = SUBROG_LIMIT_MO
+                else:
+                    status = 0  # OPEN (right-censored at 2026-12-31)
+                    dur = fm
+                s3_cases.append((b, yr, float(open_m[i]), dur, status, float(face_mult[i]), float(pay_r[i])))
 
     return dict(
-        clusters=clusters,
-        cluster_meta=cluster_meta,
-        sites_by_year=sites_by_year,
-        active_map=active_map,
-        site_claims=site_claims,
-        corridor_events=corridor_events,
-        s1_truth_2027=s1_truth_2027,
+        s1_cells=s1_cells, s1_truth=s1_truth,
+        s2_panel=s2_panel, s2_exp26=s2_exp26, s2_truth=s2_truth,
+        s3_cases=s3_cases, s3_truth=s3_truth,
     )
 
 
-def _group_claims_72h(claims, window_hours=72.0):
-    """Blindly cluster raw timestamped site claims by (year, cluster_id) using a 72-hour hours clause."""
-    by_cy = {}
-    for row in claims:
-        by_cy.setdefault((row["year"], row["branch"], row["cluster_id"]), []).append(row)
+# =============================================================================
+# STEP 1 ESTIMATORS (GOLDEN, VARIANTS, SHORTCUTS, FALSIFICATION)
+# =============================================================================
 
-    occurrences = []
-    for (yr, b, cid), rows in by_cy.items():
-        rows_sorted = sorted(rows, key=lambda r: r["hour_of_year"])
-        i, n = 0, len(rows_sorted)
-        while i < n:
-            start_h = rows_sorted[i]["hour_of_year"]
-            j = i + 1
-            while j < n and (rows_sorted[j]["hour_of_year"] - start_h) <= window_hours:
-                j += 1
-            grp = rows_sorted[i:j]
-            tot_loss = sum(r["gross_claim_eur_m"] for r in grp)
-            occurrences.append(dict(
-                year=yr, branch=b, cluster_id=cid,
-                n_claims=len(grp), n_sites_hit=len({r["site_id"] for r in grp}),
-                occ_loss=tot_loss,
-                xol_rec=min(max(tot_loss - XOL_ATTACH, 0.0), XOL_LIMIT),
-                claims=grp,
-            ))
-            i = j
-    return occurrences
-
-
-def fit_s1_blind(s1_world, mode="golden", train_years=None):
-    """Strictly blind Step 1 estimation using ONLY site_claims + sites_by_year."""
-    if train_years is None:
-        train_years = list(range(2019, 2027))
-    if mode == "recent_5y":
-        train_years = [y for y in train_years if y >= 2022]
-
-    win_h = 48.0 if mode == "window_48h" else (96.0 if mode == "window_96h" else 72.0)
-    sub_claims = [r for r in s1_world["site_claims"] if r["year"] in train_years]
-    occs = _group_claims_72h(sub_claims, window_hours=win_h)
-
-    active_map = s1_world["active_map"]
-    n_active_lookup = {(yr, cid): len(rows) for (yr, cid), rows in active_map.items()}
-    multi_occs = []
-    sev_ratios = []
-    for o in occs:
-        n_act = n_active_lookup.get((o["year"], o["cluster_id"]), 0)
-        if o["n_sites_hit"] >= 2 and n_act >= 2:
-            multi_occs.append(dict(o, n_act=n_act))
-            for cl in o["claims"]:
-                sev_ratios.append(cl["gross_claim_eur_m"] / max(cl["tiv_eur_m"], 1e-6))
-
-    sev_ratios = np.asarray(sev_ratios, dtype=float)
-    n_arr = np.array([o["n_act"] for o in multi_occs if o["n_act"] >= 4], dtype=float)
-    k_arr = np.array([o["n_sites_hit"] for o in multi_occs if o["n_act"] >= 4], dtype=float)
-
-    def _neg_ll_p(p):
-        p_ge2 = np.maximum(1.0 - (1.0 - p) ** n_arr - n_arr * p * (1.0 - p) ** (n_arr - 1.0), 1e-12)
-        return -float(np.sum(k_arr * np.log(p) + (n_arr - k_arr) * np.log(1.0 - p) - np.log(p_ge2)))
-
-    p_grid = np.linspace(0.30, 0.90, 241)
-    p_hat = float(p_grid[int(np.argmin([_neg_ll_p(p) for p in p_grid]))])
-
-    denom_cy, obs_multi_cy = 0.0, 0.0
-    cluster_denom, cluster_obs = {}, {}
-    for yr in train_years:
-        for cid in s1_world["clusters"]:
-            n_act = n_active_lookup.get((yr, cid), 0)
-            if n_act >= 3:
-                p_ge2 = 1.0 - (1.0 - p_hat) ** n_act - n_act * p_hat * (1.0 - p_hat) ** (n_act - 1.0)
-                denom_cy += p_ge2
-                cluster_denom[cid] = cluster_denom.get(cid, 0.0) + p_ge2
-    for o in multi_occs:
-        if o["n_act"] >= 3:
-            obs_multi_cy += 1.0
-            cluster_obs[o["cluster_id"]] = cluster_obs.get(o["cluster_id"], 0.0) + 1.0
-    lam_pool = obs_multi_cy / max(denom_cy, 1e-9)
-
-    log_sr = np.log(np.maximum(sev_ratios, 1e-6))
-    mu_ln_hat = float(np.mean(log_sr))
-    sig_ln_hat = float(np.std(log_sr, ddof=1))
-    sr_mean_hat = float(np.mean(sev_ratios))
-    sr_var_hat = float(np.var(sev_ratios, ddof=1))
-
-    if mode in ("direct_cluster_tiv_curve", "analytic_gamma_compound"):
-        out = {b: 0.0 for b in BRANCHES}
-        for cid in s1_world["clusters"]:
-            act_2027 = active_map.get((2027, cid), [])
-            if not act_2027:
+def _fit_s1_gamma(cells_dict, max_ay=2023):
+    """Fit universal operational-time curve G(c) = c^gamma on mature AYs (2019..max_ay)."""
+    cs, gs = [], []
+    for b in BOOKS:
+        for ay in range(2019, max_ay + 1):
+            if (b, ay, 4) not in cells_dict:
                 continue
-            b = s1_world["cluster_meta"][cid]["branch"]
-            tivs = np.array([r["tiv_eur_m"] for r in act_2027], dtype=float)
-            mean_ev = p_hat * sr_mean_hat * float(np.sum(tivs))
-            var_single = p_hat * (sr_var_hat + (1.0 - p_hat) * sr_mean_hat ** 2)
-            var_ev = var_single * float(np.sum(tivs ** 2))
-            cv_ev = np.sqrt(max(var_ev, 1e-12)) / max(mean_ev, 1e-12)
-            if mode == "analytic_gamma_compound":
-                rec_ev = gamma_stoploss(mean_ev, cv_ev, XOL_ATTACH, XOL_LIMIT)
-            else:
-                sig_ev = np.sqrt(np.log(1.0 + cv_ev ** 2))
-                rec_ev = lognormal_stoploss(mean_ev, sig_ev, XOL_ATTACH, XOL_LIMIT)
-            out[b] += lam_pool * rec_ev
+            ult = cells_dict[(b, ay, 4)]["cum_paid"]
+            for dev in (1, 2, 3):
+                rec = cells_dict[(b, ay, dev)]
+                cs.append(rec["c"])
+                gs.append(rec["cum_paid"] / max(ult, 1.0))
+    cs = np.array(cs, dtype=float)
+    gs = np.array(gs, dtype=float)
+    res = minimize(lambda p: float(np.mean((gs - cs ** p[0]) ** 2)), [1.8], bounds=[(0.5, 4.0)], method="L-BFGS-B")
+    return float(res.x[0]), cs, gs
+
+
+def fit_s1_all(world):
+    cells = world["s1_cells"]
+    gam_hat, cs_m, gs_m = _fit_s1_gamma(cells, max_ay=2023)
+
+    # Golden: Berquist-Sherman operational-time disposal development on post-2024 book (AY 2024-2026)
+    def _eval_op_curve(g_fn, ays_use=(2024, 2025, 2026), weighted=True):
+        out = {}
+        for b in BOOKS:
+            num = den = 0.0
+            vals = []
+            for ay in ays_use:
+                dev = min(4, 2027 - ay)
+                rec = cells[(b, ay, dev)]
+                g_val = float(np.clip(g_fn(rec["c"]), 0.02, 1.0))
+                u_lc = (rec["cum_paid"] / g_val) / rec["evy"]
+                num += u_lc * rec["evy"]
+                den += rec["evy"]
+                vals.append(u_lc)
+            out[b] = num / den if weighted else float(np.mean(vals))
         return out
 
-    rng_mc = np.random.default_rng(SEED + 2027)
-    n_mc = 25000
-    out = {b: 0.0 for b in BRANCHES}
-    for cid in s1_world["clusters"]:
-        act_2027 = active_map.get((2027, cid), [])
-        if not act_2027:
-            continue
-        b = s1_world["cluster_meta"][cid]["branch"]
-        tivs = np.array([r["tiv_eur_m"] for r in act_2027], dtype=float)
-        n_s = len(tivs)
-        if mode == "eb_cluster_lambda":
-            lam_c = (cluster_obs.get(cid, 0.0) + 8.0 * lam_pool) / (cluster_denom.get(cid, 0.0) + 8.0)
-        else:
-            lam_c = lam_pool
+    s1_gold = _eval_op_curve(lambda c: c ** gam_hat, ays_use=(2024, 2025, 2026), weighted=True)
 
-        hits = rng_mc.random((n_mc, n_s)) < p_hat
-        if mode == "emp_bootstrap":
-            ratios = sev_ratios[rng_mc.integers(0, len(sev_ratios), size=(n_mc, n_s))]
-        elif mode == "gamma_mc":
-            k_g = (sr_mean_hat ** 2) / max(sr_var_hat, 1e-12)
-            th_g = sr_var_hat / max(sr_mean_hat, 1e-12)
-            ratios = rng_mc.gamma(k_g, th_g, size=(n_mc, n_s))
-        else:
-            ratios = rng_mc.lognormal(mu_ln_hat, sig_ln_hat, size=(n_mc, n_s))
+    # 12+ defensible operational-time / Berquist-Sherman variants
+    # 1. Equal-weighted AY 2024-2026
+    v_eq = _eval_op_curve(lambda c: c ** gam_hat, (2024, 2025, 2026), weighted=False)
+    # 2. AY 2025-2026 only
+    v_2526 = _eval_op_curve(lambda c: c ** gam_hat, (2025, 2026), weighted=True)
+    # 3. AY 2024-2025 only
+    v_2425 = _eval_op_curve(lambda c: c ** gam_hat, (2024, 2025), weighted=True)
+    # 4. Log-linear OLS fit of log(G) on log(c)
+    gam_log = float(np.sum(np.log(cs_m) * np.log(np.maximum(gs_m, 1e-6))) / np.sum(np.log(cs_m) ** 2))
+    v_log = _eval_op_curve(lambda c: c ** gam_log)
+    # 5. L1 / LAD fit of G(c) = c^gamma
+    gam_l1 = float(minimize(lambda p: float(np.mean(np.abs(gs_m - cs_m ** p[0]))), [1.8], bounds=[(0.5, 4.0)], method="L-BFGS-B").x[0])
+    v_l1 = _eval_op_curve(lambda c: c ** gam_l1)
+    # 6. Two-parameter polynomial G(c) = a*c + (1-a)*c^2
+    res_poly = minimize(lambda p: float(np.mean((gs_m - (p[0] * cs_m + (1.0 - p[0]) * cs_m ** 2)) ** 2)), [0.2], method="BFGS")
+    a_p = float(res_poly.x[0])
+    v_poly = _eval_op_curve(lambda c: max(a_p * c + (1.0 - a_p) * (c ** 2), 0.02))
+    # 7. Beta CDF operational-time curve I_c(a, b)
+    res_beta = minimize(lambda p: float(np.mean((gs_m - stats.beta.cdf(cs_m, np.exp(p[0]), np.exp(p[1]))) ** 2)), [np.log(1.8), 0.0], method="Nelder-Mead")
+    ba, bb = float(np.exp(res_beta.x[0])), float(np.exp(res_beta.x[1]))
+    v_beta = _eval_op_curve(lambda c: float(stats.beta.cdf(c, ba, bb)))
+    # 8. Non-parametric piecewise-linear interpolation on mature (c, G) bins
+    b_edges = np.linspace(0.20, 1.00, 9)
+    bx, by = [0.0], [0.0]
+    for k in range(len(b_edges) - 1):
+        mk = (cs_m >= b_edges[k]) & (cs_m < b_edges[k + 1])
+        if np.any(mk):
+            bx.append(float(np.mean(cs_m[mk])))
+            by.append(float(np.mean(gs_m[mk])))
+    bx.append(1.0); by.append(1.0)
+    v_interp = _eval_op_curve(lambda c: float(np.interp(c, bx, by)))
+    # 9. Quadratic-log flexible curve exp(b1*log(c) + b2*log(c)^2)
+    lc_m = np.log(cs_m)
+    X_ql = np.column_stack([lc_m, lc_m ** 2])
+    b_ql, *_ = np.linalg.lstsq(X_ql, np.log(np.maximum(gs_m, 1e-6)), rcond=None)
+    v_qlog = _eval_op_curve(lambda c: float(np.exp(b_ql[0] * np.log(c) + b_ql[1] * (np.log(c) ** 2))))
+    # 10. Mature 2020-2023 only calibration
+    gam_2023, _, _ = _fit_s1_gamma({k: v for k, v in cells.items() if k[1] >= 2020}, max_ay=2023)
+    v_2023 = _eval_op_curve(lambda c: c ** gam_2023)
+    # 11. Weighted by exposure on mature AYs
+    ws_m = []
+    for b in BOOKS:
+        for ay in range(2019, 2024):
+            for dev in (1, 2, 3):
+                ws_m.append(cells[(b, ay, dev)]["evy"])
+    ws_m = np.array(ws_m)
+    gam_w = float(minimize(lambda p: float(np.sum(ws_m * (gs_m - cs_m ** p[0]) ** 2)), [1.8], bounds=[(0.5, 4.0)], method="L-BFGS-B").x[0])
+    v_wgam = _eval_op_curve(lambda c: c ** gam_w)
+    # 12. Berquist-Sherman adequacy-adjusted Incurred development (adjust open case reserves using realized 2024-2026 diagonal reserve redundancy/deficiency!)
+    v_adj_inc = {}
+    for b in BOOKS:
+        # Measure empirical reserve adequacy on 2024-2026 transitions using AY 2024 dev 2->3 and AY 2025 dev 1->2 vs operational-time implied remaining unpaid
+        ratios = []
+        for ay in (2024, 2025):
+            dev = min(4, 2027 - ay)
+            rec = cells[(b, ay, dev)]
+            implied_ult = rec["cum_paid"] / (rec["c"] ** gam_hat)
+            implied_rem = max(implied_ult - rec["cum_paid"], 1.0)
+            ratios.append(rec["case_res"] / implied_rem)
+        adeq_hat = float(np.mean(ratios))
+        num = den = 0.0
+        for ay in (2024, 2025, 2026):
+            dev = min(4, 2027 - ay)
+            rec = cells[(b, ay, dev)]
+            adj_ult = rec["cum_paid"] + rec["case_res"] / max(adeq_hat, 0.35)
+            num += adj_ult
+            den += rec["evy"]
+        v_adj_inc[b] = num / den
 
-        ev_losses = np.sum(hits * ratios * tivs[None, :], axis=1)
-        out[b] += lam_c * float(np.mean(np.clip(ev_losses - XOL_ATTACH, 0.0, XOL_LIMIT)))
-    return out
+    variants = [s1_gold, v_eq, v_2526, v_2425, v_log, v_l1, v_poly, v_beta, v_interp, v_qlog, v_2023, v_wgam, v_adj_inc]
 
+    # Shortcuts (ALL wrong!)
+    # 1. Rigorous standard actuarial method: Paid Chain-Ladder (book-specific LDFs from 2019-2025 -> AY 2024-2026)
+    s1_paid_cl = {}
+    s1_inc_cl = {}
+    s1_direct = {}
+    s1_ofs = {}
+    s1_over = {}
+    s1_cutoff = {}
+    # Pooled calendar LDF across all books (one-fact shortcut: knows pooling helps, still uses calendar lag!)
+    pool_ldf = {}
+    for d in (1, 2, 3):
+        n_s = sum(cells[(b, ay, d + 1)]["cum_paid"] for b in BOOKS for ay in range(2019, 2027 - d))
+        d_s = sum(cells[(b, ay, d)]["cum_paid"] for b in BOOKS for ay in range(2019, 2027 - d))
+        pool_ldf[d] = n_s / d_s
+    pool_cum_ldf = {1: pool_ldf[1] * pool_ldf[2] * pool_ldf[3], 2: pool_ldf[2] * pool_ldf[3], 3: pool_ldf[3], 4: 1.0}
 
-def compute_s1_shortcuts(s1_world):
-    """Compute realistic failed routes for Step 1: direct, rigorous, ofs, cutoff, over."""
-    occs = _group_claims_72h(s1_world["site_claims"], window_hours=72.0)
-    years_all = list(range(2019, 2027))
-    tiv_hist = {b: 0.0 for b in BRANCHES}
-    tiv_2526 = {b: 0.0 for b in BRANCHES}
-    tiv_2027 = {b: sum(r["tiv_eur_m"] for r in s1_world["sites_by_year"][2027] if r["branch"] == b) for b in BRANCHES}
-    sites_2027 = {b: sum(1 for r in s1_world["sites_by_year"][2027] if r["branch"] == b) for b in BRANCHES}
+    for b in BOOKS:
+        # Book-specific Paid CL
+        pldf = {}
+        ildf = {}
+        for d in (1, 2, 3):
+            pldf[d] = sum(cells[(b, ay, d + 1)]["cum_paid"] for ay in range(2019, 2027 - d)) / sum(cells[(b, ay, d)]["cum_paid"] for ay in range(2019, 2027 - d))
+            ildf[d] = sum(cells[(b, ay, d + 1)]["cum_inc"] for ay in range(2019, 2027 - d)) / sum(cells[(b, ay, d)]["cum_inc"] for ay in range(2019, 2027 - d))
+        pcum = {1: pldf[1] * pldf[2] * pldf[3], 2: pldf[2] * pldf[3], 3: pldf[3], 4: 1.0}
+        icum = {1: ildf[1] * ildf[2] * ildf[3], 2: ildf[2] * ildf[3], 3: ildf[3], 4: 1.0}
+        # Evaluate on AY 2024-2026
+        s1_paid_cl[b] = sum(cells[(b, ay, 2027 - ay)]["cum_paid"] * pcum[2027 - ay] for ay in (2024, 2025, 2026)) / sum(cells[(b, ay, 2027 - ay)]["evy"] for ay in (2024, 2025, 2026))
+        s1_inc_cl[b] = sum(cells[(b, ay, 2027 - ay)]["cum_inc"] * icum[2027 - ay] for ay in (2024, 2025, 2026)) / sum(cells[(b, ay, 2027 - ay)]["evy"] for ay in (2024, 2025, 2026))
+        # Direct: raw reported incurred per EVY on AY 2024-2026 (no development!)
+        s1_direct[b] = sum(cells[(b, ay, 2027 - ay)]["cum_inc"] for ay in (2024, 2025, 2026)) / sum(cells[(b, ay, 2027 - ay)]["evy"] for ay in (2024, 2025, 2026))
+        # OFS (one-fact shortcut): knows disposal speed matters so uses LINEAR closed-claim completion P_cum / c (gamma = 1.0, ignoring small-claims-close-first convexity!)
+        s1_ofs[b] = sum((cells[(b, ay, 2027 - ay)]["cum_paid"] / cells[(b, ay, 2027 - ay)]["c"]) for ay in (2024, 2025, 2026)) / sum(cells[(b, ay, 2027 - ay)]["evy"] for ay in (2024, 2025, 2026))
+        # Cutoff: uses only mature AY 2019-2023 (throws away immature 2024-2026!)
+        s1_cutoff[b] = sum(cells[(b, ay, 4)]["cum_paid"] for ay in range(2019, 2024)) / sum(cells[(b, ay, 4)]["evy"] for ay in range(2019, 2024))
+        # Over-correction: extreme convexity gamma = 3.4 (over-penalizes slower-closing books and blows up MAZO!)
+        s1_over[b] = sum((cells[(b, ay, 2027 - ay)]["cum_paid"] / (cells[(b, ay, 2027 - ay)]["c"] ** 3.4)) for ay in (2024, 2025, 2026)) / sum(cells[(b, ay, 2027 - ay)]["evy"] for ay in (2024, 2025, 2026))
 
-    for yr in years_all:
-        for r in s1_world["sites_by_year"][yr]:
-            tiv_hist[r["branch"]] += r["tiv_eur_m"]
-            if yr >= 2025:
-                tiv_2526[r["branch"]] += r["tiv_eur_m"]
+    # Out-of-time Falsification F1: train on 2019-2023, predict 2025->2026 incremental paid development on AY 2024 (dev 2->3) & AY 2025 (dev 1->2)!
+    # Operational-time ratio G(c_{d+1}) / G(c_d) vs Paid CL LDF vs linear c_{d+1}/c_d vs flat!
+    def _f1_mae(pred_fn):
+        errs = []
+        for b in BOOKS:
+            for ay, d_cur in ((2024, 2), (2025, 1)):
+                r0 = cells[(b, ay, d_cur)]
+                r1 = cells[(b, ay, d_cur + 1)]
+                actual_inc_lc = (r1["cum_paid"] - r0["cum_paid"]) / r0["evy"]
+                pred_inc_lc = pred_fn(b, ay, d_cur, r0, r1)
+                errs.append(abs(pred_inc_lc - actual_inc_lc))
+        return float(np.mean(errs))
 
-    single_rec_hist = {b: 0.0 for b in BRANCHES}
-    for cl in s1_world["site_claims"]:
-        single_rec_hist[cl["branch"]] += min(max(cl["gross_claim_eur_m"] - XOL_ATTACH, 0.0), XOL_LIMIT)
-    single_claim = {b: (single_rec_hist[b] / max(tiv_hist[b], 1e-6)) * tiv_2027[b] for b in BRANCHES}
+    pldf_hist = {}
+    for b in BOOKS:
+        for d in (1, 2):
+            pldf_hist[(b, d)] = sum(cells[(b, ay, d + 1)]["cum_paid"] for ay in range(2019, 2024)) / sum(cells[(b, ay, d)]["cum_paid"] for ay in range(2019, 2024))
 
-    xol_hist = {b: 0.0 for b in BRANCHES}
-    xol_2426 = {b: 0.0 for b in BRANCHES}
-    xol_2526 = {b: 0.0 for b in BRANCHES}
-    for o in occs:
-        xol_hist[o["branch"]] += o["xol_rec"]
-        if o["year"] >= 2024:
-            xol_2426[o["branch"]] += o["xol_rec"]
-        if o["year"] >= 2025:
-            xol_2526[o["branch"]] += o["xol_rec"]
-    # direct: trailing 3-year (2024-2026) realized annual 72h XoL recovery carried flat into 2027
-    direct = {b: xol_2426[b] / 3.0 for b in BRANCHES}
-    # rigorous: full 2019-2026 72h XoL rate per EUR M TIV scaled linearly by 2027 branch TIV
-    rigorous = {b: (xol_hist[b] / max(tiv_hist[b], 1e-6)) * tiv_2027[b] for b in BRANCHES}
-    cutoff = {b: (xol_2526[b] / max(tiv_2526[b], 1e-6)) * tiv_2027[b] for b in BRANCHES}
-
-    # ofs (one-fact shortcut): branch-level linear regression of annual 72h XoL on total branch site count
-    # (blind to cluster concentration vs dispersion when total branch site count stays flat!)
-    X_by, y_by = [], []
-    for yr in years_all:
-        for b in BRANCHES:
-            n_b = sum(1 for r in s1_world["sites_by_year"][yr] if r["branch"] == b)
-            rec_b = sum(o["xol_rec"] for o in occs if o["year"] == yr and o["branch"] == b)
-            X_by.append([1.0, float(n_b)])
-            y_by.append(float(rec_b))
-    coef_ofs, *_ = np.linalg.lstsq(np.asarray(X_by), np.asarray(y_by), rcond=None)
-    ofs = {b: max(0.0, float(coef_ofs[0] + coef_ofs[1] * sites_2027[b])) for b in BRANCHES}
-
-    # over: applies the highest dense-park recovery rate (LILL-TEXT 2019-2026) uniformly to every branch's 2027 TIV
-    dense_rate = xol_hist["LILL-TEXT"] / max(tiv_hist["LILL-TEXT"], 1e-6)
-    over = {b: dense_rate * tiv_2027[b] for b in BRANCHES}
-
-    return dict(direct=direct, rigorous=rigorous, ofs=ofs, cutoff=cutoff, over=over, single_claim=single_claim)
-
-
-# =============================================================================
-# STEP 2: INURING PARENT-GROUP CAPTIVE STOP-LOSS (inherited_attribute_from_other_unit)
-# =============================================================================
-
-def _build_s2_world(rng):
-    """Simulate 24 parent holding groups across 7 branches, 2019-2026 working losses, and 2027 M&A.
-    Crucially, EVERY parent group's captive stop-loss attaches at 108%-120% of expected annual loss
-    (realistic actuarial stop-loss design!), so deterministic mean plug-ins (ofs_S2) yield 0.00 EUR M
-    while correlated parent-group annual volatility drives substantial stochastic captive credits."""
-    years_hist = list(range(2019, 2027))
-
-    # 24 corporate holding groups (192 group-years across 2019-2026 for rock-solid blind vol estimation!):
-    #   GRP-01..GRP-04: Large pan-French groups acquiring NANT-NAVA subsidiaries effective 2027!
-    #                   In 2027: E[Y_g] ~ 15.8M vs attach 17.2M -> deterministic = 0.00, stochastic ~ 2.95M each!
-    #                   NANT-NAVA (~54% share across 4 groups) earns ~6.35M in 2027!
-    #   GRP-05..GRP-07: Large pan-French groups divesting STRAS-MACH subsidiaries effective 2027!
-    #                   In 2019-2026: E[Y_g] ~ 15.6M vs attach 17.0M -> STRAS-MACH earned ~4.5M/yr historically!
-    #                   In 2027: STRAS-MACH divests into GRP-19..24 (tiny standalone ~3.2M vs 12.0M -> ~0.01M each)!
-    #   GRP-08..GRP-10: Multi-branch groups consolidating in 2025 (held-out F2 validation!) & steady into 2027
-    #   GRP-11..GRP-14: Steady moderate multi-branch groups (give steady ~1.1-1.9M credits across all branches,
-    #                   including STRAS-MACH's ~1.35M 2027 credit from its retained sister groups!)
-    #   GRP-15..GRP-18: Pre-2027 standalone groups holding NANT-NAVA subsidiaries prior to 2027 acquisition
-    #   GRP-19..GRP-24: Post-2027 standalone mid-cap groups receiving divested STRAS-MACH subsidiaries
-    group_terms = {
-        "GRP-01": dict(name="Groupe Atlantique Chimie & Marine SA", attach=17.2, limit=22.0),
-        "GRP-02": dict(name="Holding Rhone-Loire Industrie SA", attach=17.2, limit=22.0),
-        "GRP-03": dict(name="Compagnie Francaise des Chantiers SA", attach=17.0, limit=22.0),
-        "GRP-04": dict(name="Consortium Maritime & Procedes SA", attach=17.0, limit=22.0),
-        "GRP-05": dict(name="Groupe Rhin-Alsace Mecanique SA", attach=17.0, limit=22.0),
-        "GRP-06": dict(name="Consortium Est-Industrie Holding SA", attach=16.8, limit=22.0),
-        "GRP-07": dict(name="Societe Moselle-Rhin Equipements SA", attach=16.8, limit=22.0),
-        "GRP-08": dict(name="Societe Industrielle Occitanie-Nord SA", attach=16.2, limit=20.0),
-        "GRP-09": dict(name="Groupe Mediterranee Procedes SA", attach=16.0, limit=20.0),
-        "GRP-10": dict(name="Union Industrielle Flandres-Rhone SA", attach=15.8, limit=20.0),
-        "GRP-11": dict(name="Holding Lyonnais Ingenierie SA", attach=15.2, limit=18.0),
-        "GRP-12": dict(name="Groupe Dauphine Composants SA", attach=15.0, limit=18.0),
-        "GRP-13": dict(name="Compagnie Alpine Systemes SA", attach=15.0, limit=18.0),
-        "GRP-14": dict(name="Societe Grand-Est Automatismes SA", attach=14.8, limit=18.0),
-        "GRP-15": dict(name="Nantes Coques & Chaudronnerie SAS", attach=22.0, limit=12.0),
-        "GRP-16": dict(name="Saint-Nazaire Propulsion Marine SAS", attach=22.0, limit=12.0),
-        "GRP-17": dict(name="Loire Construction Navale SAS", attach=22.0, limit=12.0),
-        "GRP-18": dict(name="Armorique Usinage Naval SAS", attach=22.0, limit=12.0),
-        "GRP-19": dict(name="Alsace Machines-Outils Independant SAS", attach=13.5, limit=12.0),
-        "GRP-20": dict(name="Strasbourg Fonderie Precision SAS", attach=13.5, limit=12.0),
-        "GRP-21": dict(name="Bas-Rhin Turbines & Engrenages SAS", attach=13.5, limit=12.0),
-        "GRP-22": dict(name="Vosges Mecanique Lourde SAS", attach=13.5, limit=12.0),
-        "GRP-23": dict(name="Mulhouse Usinage Industriel SAS", attach=13.5, limit=12.0),
-        "GRP-24": dict(name="Colmar Transmission Mecanique SAS", attach=13.5, limit=12.0),
-        "GRP-25": dict(name="Groupe Rhone-Garonne Energie SA", attach=16.2, limit=20.0),
-        "GRP-26": dict(name="Compagnie Nord-Provence Materiaux SA", attach=16.0, limit=20.0),
-        "GRP-27": dict(name="Holding Isere-Loire Industrie SA", attach=15.8, limit=20.0),
-        "GRP-28": dict(name="Societe Aquitaine-Rhone Equipements SA", attach=15.6, limit=18.0),
-        "GRP-29": dict(name="Groupe Forez-Savoie Metallurgie SA", attach=14.6, limit=16.0),
-        "GRP-30": dict(name="Union Picardie-Alsace Procedes SA", attach=14.6, limit=16.0),
-        "GRP-31": dict(name="Consortium Provence-Languedoc SA", attach=14.4, limit=16.0),
-        "GRP-32": dict(name="Societe Loire-Bretagne Plasturgie SA", attach=14.4, limit=16.0),
-        "GRP-33": dict(name="Holding Bourgogne-Rhone Chimie SA", attach=14.2, limit=16.0),
-        "GRP-34": dict(name="Groupe Auvergne-Cevennes Composants SA", attach=14.2, limit=16.0),
-    }
-
-    # Note: 2027 exposure = exp_2019 * 1.015^8 = exp_2019 * 1.1265; expected loss = exp * 0.0325
-    # So 100 EUR M of 2019 exposure -> 112.65 EUR M in 2027 -> 3.66 EUR M expected working loss in 2027!
-    # For a group to have E[Y_{g,2027}] ~ 15.6M (< attach 17.2M!), total 2019 exposure ~ 426M!
-    sister_alloc = [
-        # GRP-01..04: sisters (~200M 2019 exp across other branches) + NANT-NAVA (~230M 2019 exp acquired in 2027!)
-        ("LYON-CHIM", 2, 34.0, "GRP-01", "GRP-01", "GRP-01"),
-        ("MARS-PORT", 2, 33.0, "GRP-01", "GRP-01", "GRP-01"),
-        ("TOUL-AERO", 2, 33.0, "GRP-01", "GRP-01", "GRP-01"),
-        ("NANT-NAVA", 2, 114.0, "GRP-15", "GRP-15", "GRP-01"),
-
-        ("LYON-CHIM", 2, 33.0, "GRP-02", "GRP-02", "GRP-02"),
-        ("LILL-TEXT", 2, 33.0, "GRP-02", "GRP-02", "GRP-02"),
-        ("GREN-ELEC", 2, 33.0, "GRP-02", "GRP-02", "GRP-02"),
-        ("NANT-NAVA", 2, 114.0, "GRP-16", "GRP-16", "GRP-02"),
-
-        ("MARS-PORT", 2, 33.0, "GRP-03", "GRP-03", "GRP-03"),
-        ("TOUL-AERO", 2, 32.0, "GRP-03", "GRP-03", "GRP-03"),
-        ("LILL-TEXT", 2, 32.0, "GRP-03", "GRP-03", "GRP-03"),
-        ("NANT-NAVA", 2, 112.0, "GRP-17", "GRP-17", "GRP-03"),
-
-        ("LYON-CHIM", 2, 32.0, "GRP-04", "GRP-04", "GRP-04"),
-        ("MARS-PORT", 2, 32.0, "GRP-04", "GRP-04", "GRP-04"),
-        ("GREN-ELEC", 2, 32.0, "GRP-04", "GRP-04", "GRP-04"),
-        ("NANT-NAVA", 2, 112.0, "GRP-18", "GRP-18", "GRP-04"),
-
-        # GRP-05..07: sisters + STRAS-MACH in 2019-2026 (~420M total), then STRAS-MACH divests into GRP-19..24 in 2027!
-        ("LYON-CHIM", 2, 34.0, "GRP-05", "GRP-05", "GRP-05"),
-        ("TOUL-AERO", 2, 33.0, "GRP-05", "GRP-05", "GRP-05"),
-        ("GREN-ELEC", 2, 33.0, "GRP-05", "GRP-05", "GRP-05"),
-        ("STRAS-MACH", 1, 112.0, "GRP-05", "GRP-05", "GRP-19"),
-        ("STRAS-MACH", 1, 112.0, "GRP-05", "GRP-05", "GRP-20"),
-
-        ("MARS-PORT", 2, 34.0, "GRP-06", "GRP-06", "GRP-06"),
-        ("LILL-TEXT", 2, 33.0, "GRP-06", "GRP-06", "GRP-06"),
-        ("LYON-CHIM", 2, 32.0, "GRP-06", "GRP-06", "GRP-06"),
-        ("STRAS-MACH", 1, 110.0, "GRP-06", "GRP-06", "GRP-21"),
-        ("STRAS-MACH", 1, 110.0, "GRP-06", "GRP-06", "GRP-22"),
-
-        ("TOUL-AERO", 2, 33.0, "GRP-07", "GRP-07", "GRP-07"),
-        ("GREN-ELEC", 2, 33.0, "GRP-07", "GRP-07", "GRP-07"),
-        ("LILL-TEXT", 2, 32.0, "GRP-07", "GRP-07", "GRP-07"),
-        ("STRAS-MACH", 1, 110.0, "GRP-07", "GRP-07", "GRP-23"),
-        ("STRAS-MACH", 1, 110.0, "GRP-07", "GRP-07", "GRP-24"),
-
-        # GRP-08..10 & GRP-25..27: 2024 consolidations (6 large consolidated groups in held-out 2024-2026 F2!)
-        ("LYON-CHIM", 2, 54.0, "GRP-08", "GRP-08", "GRP-08"),
-        ("MARS-PORT", 2, 54.0, "GRP-08", "GRP-08", "GRP-08"),
-        ("LILL-TEXT", 2, 95.0, "GRP-13", "GRP-08", "GRP-08"),
-
-        ("TOUL-AERO", 2, 53.0, "GRP-09", "GRP-09", "GRP-09"),
-        ("GREN-ELEC", 2, 53.0, "GRP-09", "GRP-09", "GRP-09"),
-        ("STRAS-MACH", 2, 94.0, "GRP-14", "GRP-09", "GRP-09"),
-
-        ("MARS-PORT", 2, 52.0, "GRP-10", "GRP-10", "GRP-10"),
-        ("LILL-TEXT", 2, 52.0, "GRP-10", "GRP-10", "GRP-10"),
-        ("GREN-ELEC", 2, 92.0, "GRP-12", "GRP-10", "GRP-10"),
-
-        ("LYON-CHIM", 2, 52.0, "GRP-25", "GRP-25", "GRP-25"),
-        ("TOUL-AERO", 2, 52.0, "GRP-25", "GRP-25", "GRP-25"),
-        ("MARS-PORT", 2, 92.0, "GRP-29", "GRP-25", "GRP-25"),
-
-        ("LILL-TEXT", 2, 52.0, "GRP-26", "GRP-26", "GRP-26"),
-        ("MARS-PORT", 2, 52.0, "GRP-26", "GRP-26", "GRP-26"),
-        ("LYON-CHIM", 2, 90.0, "GRP-30", "GRP-26", "GRP-26"),
-
-        ("GREN-ELEC", 2, 51.0, "GRP-27", "GRP-27", "GRP-27"),
-        ("LYON-CHIM", 2, 51.0, "GRP-27", "GRP-27", "GRP-27"),
-        ("TOUL-AERO", 2, 90.0, "GRP-31", "GRP-27", "GRP-27"),
-
-        # GRP-11..14 & GRP-28..34: steady moderate multi-branch groups (broad empirical vol estimation base!)
-        ("LYON-CHIM", 2, 36.0, "GRP-11", "GRP-11", "GRP-11"),
-        ("TOUL-AERO", 2, 36.0, "GRP-11", "GRP-11", "GRP-11"),
-        ("STRAS-MACH", 2, 36.0, "GRP-11", "GRP-11", "GRP-11"),
-        ("LILL-TEXT", 2, 36.0, "GRP-11", "GRP-11", "GRP-11"),
-
-        ("MARS-PORT", 2, 35.0, "GRP-12", "GRP-12", "GRP-12"),
-        ("GREN-ELEC", 2, 35.0, "GRP-12", "GRP-12", "GRP-12"),
-        ("TOUL-AERO", 2, 35.0, "GRP-12", "GRP-12", "GRP-12"),
-        ("LYON-CHIM", 2, 34.0, "GRP-12", "GRP-12", "GRP-12"),
-
-        ("LILL-TEXT", 2, 34.0, "GRP-13", "GRP-13", "GRP-13"),
-        ("GREN-ELEC", 2, 34.0, "GRP-13", "GRP-13", "GRP-13"),
-        ("MARS-PORT", 2, 34.0, "GRP-13", "GRP-13", "GRP-13"),
-        ("TOUL-AERO", 2, 34.0, "GRP-13", "GRP-13", "GRP-13"),
-
-        ("LYON-CHIM", 2, 34.0, "GRP-14", "GRP-14", "GRP-14"),
-        ("MARS-PORT", 2, 34.0, "GRP-14", "GRP-14", "GRP-14"),
-        ("LILL-TEXT", 2, 34.0, "GRP-14", "GRP-14", "GRP-14"),
-        ("GREN-ELEC", 2, 34.0, "GRP-14", "GRP-14", "GRP-14"),
-
-        ("LYON-CHIM", 2, 38.0, "GRP-28", "GRP-28", "GRP-28"),
-        ("MARS-PORT", 2, 38.0, "GRP-28", "GRP-28", "GRP-28"),
-        ("TOUL-AERO", 2, 38.0, "GRP-28", "GRP-28", "GRP-28"),
-        ("LILL-TEXT", 2, 38.0, "GRP-28", "GRP-28", "GRP-28"),
-
-        ("GREN-ELEC", 2, 36.0, "GRP-29", "GRP-29", "GRP-29"),
-        ("LILL-TEXT", 2, 36.0, "GRP-29", "GRP-29", "GRP-29"),
-        ("LYON-CHIM", 2, 36.0, "GRP-29", "GRP-29", "GRP-29"),
-
-        ("TOUL-AERO", 2, 36.0, "GRP-30", "GRP-30", "GRP-30"),
-        ("STRAS-MACH", 2, 34.0, "GRP-30", "GRP-30", "GRP-30"),
-        ("MARS-PORT", 2, 36.0, "GRP-30", "GRP-30", "GRP-30"),
-
-        ("LYON-CHIM", 2, 35.0, "GRP-31", "GRP-31", "GRP-31"),
-        ("LILL-TEXT", 2, 35.0, "GRP-31", "GRP-31", "GRP-31"),
-        ("GREN-ELEC", 2, 35.0, "GRP-31", "GRP-31", "GRP-31"),
-
-        ("MARS-PORT", 2, 36.0, "GRP-32", "GRP-32", "GRP-32"),
-        ("TOUL-AERO", 2, 36.0, "GRP-32", "GRP-32", "GRP-32"),
-        ("GREN-ELEC", 2, 36.0, "GRP-32", "GRP-32", "GRP-32"),
-
-        ("LYON-CHIM", 2, 35.0, "GRP-33", "GRP-33", "GRP-33"),
-        ("LILL-TEXT", 2, 35.0, "GRP-33", "GRP-33", "GRP-33"),
-        ("TOUL-AERO", 2, 35.0, "GRP-33", "GRP-33", "GRP-33"),
-
-        ("MARS-PORT", 2, 35.0, "GRP-34", "GRP-34", "GRP-34"),
-        ("GREN-ELEC", 2, 35.0, "GRP-34", "GRP-34", "GRP-34"),
-        ("LILL-TEXT", 2, 35.0, "GRP-34", "GRP-34", "GRP-34"),
-    ]
-
-    subsidiaries = []
-    sub_id_num = 1
-    for b, cnt, base_exp, g19, g25, g27 in sister_alloc:
-        for _ in range(cnt):
-            sid = f"SUB-{sub_id_num:03d}"
-            sub_id_num += 1
-            exp_2019 = round(float(base_exp * rng.uniform(0.88, 1.12)), 2)
-            exps = {yr: round(exp_2019 * (1.015 ** (yr - 2019)), 2) for yr in years_hist + [2027]}
-            groups = {yr: (g19 if yr <= 2023 else (g25 if yr <= 2026 else g27)) for yr in years_hist + [2027]}
-            subsidiaries.append(dict(sub_id=sid, branch=b, exps=exps, groups=groups))
-
-    sig_g = S2_TRUE["group_log_sigma"]
-    sig_s = S2_TRUE["sub_log_sigma"]
-    mu_g = -0.5 * sig_g ** 2
-    mu_s = -0.5 * sig_s ** 2
-
-    sub_year_rows = []
-    group_year_rows = []
-    for yr in years_hist:
-        z_group = {g: float(rng.lognormal(mu_g, sig_g)) for g in group_terms}
-        g_tot_loss = {g: 0.0 for g in group_terms}
-        g_tot_exp = {g: 0.0 for g in group_terms}
-        for sub in subsidiaries:
-            g = sub["groups"][yr]
-            exp = sub["exps"][yr]
-            z_s = float(rng.lognormal(mu_s, sig_s))
-            loss_m = round(float(exp * S2_TRUE["base_work_rate"] * z_group[g] * z_s), 5)
-            g_tot_loss[g] += loss_m
-            g_tot_exp[g] += exp
-            sub_year_rows.append(dict(
-                year=yr, sub_id=sub["sub_id"], branch=sub["branch"],
-                parent_group_id=g, rev_exposure_eur_m=exp, working_loss_eur_m=loss_m,
-            ))
-        for g, term in group_terms.items():
-            if g_tot_exp[g] <= 0.0:
-                continue
-            y_g = g_tot_loss[g]
-            cap_rec = min(max(y_g - term["attach"], 0.0), term["limit"])
-            group_year_rows.append(dict(
-                year=yr, parent_group_id=g, total_exposure_eur_m=round(g_tot_exp[g], 3),
-                group_working_loss_eur_m=round(y_g, 5),
-                captive_recovery_eur_m=round(cap_rec, 5),
-            ))
-
-    rng_tr = np.random.default_rng(SEED + 9202)
-    n_mc_tr = 50000
-    s2_truth_2027 = {b: 0.0 for b in BRANCHES}
-    for g, term in group_terms.items():
-        g_subs = [s for s in subsidiaries if s["groups"][2027] == g]
-        if not g_subs:
-            continue
-        mu_vec = np.array([s["exps"][2027] * S2_TRUE["base_work_rate"] for s in g_subs], dtype=float)
-        z_g_mc = rng_tr.lognormal(mu_g, sig_g, size=(n_mc_tr, 1))
-        z_s_mc = rng_tr.lognormal(mu_s, sig_s, size=(n_mc_tr, len(g_subs)))
-        y_g_mc = np.sum(mu_vec[None, :] * z_g_mc * z_s_mc, axis=1)
-        e_cap_g = float(np.mean(np.clip(y_g_mc - term["attach"], 0.0, term["limit"])))
-        tot_mu = float(np.sum(mu_vec))
-        for s, mu_s_val in zip(g_subs, mu_vec):
-            s2_truth_2027[s["branch"]] += e_cap_g * (mu_s_val / tot_mu)
-
+    f1 = dict(
+        golden=_f1_mae(lambda b, ay, d, r0, r1: (r0["cum_paid"] / r0["evy"]) * ((r1["c"] ** gam_hat) / (r0["c"] ** gam_hat) - 1.0)),
+        rigorous=_f1_mae(lambda b, ay, d, r0, r1: (r0["cum_paid"] / r0["evy"]) * (pldf_hist[(b, d)] - 1.0)),
+        direct=_f1_mae(lambda b, ay, d, r0, r1: 0.0),
+        ofs=_f1_mae(lambda b, ay, d, r0, r1: (r0["cum_paid"] / r0["evy"]) * (r1["c"] / r0["c"] - 1.0)),
+        cutoff=_f1_mae(lambda b, ay, d, r0, r1: (r0["cum_paid"] / r0["evy"]) * (pool_ldf[d] - 1.0)),
+        over=_f1_mae(lambda b, ay, d, r0, r1: (r0["cum_paid"] / r0["evy"]) * ((r1["c"] ** 3.4) / (r0["c"] ** 3.4) - 1.0)),
+    )
     return dict(
-        group_terms=group_terms,
-        subsidiaries=subsidiaries,
-        sub_year_rows=sub_year_rows,
-        group_year_rows=group_year_rows,
-        s2_truth_2027=s2_truth_2027,
+        gold=s1_gold, variants=variants, gam_hat=gam_hat,
+        rigorous=s1_paid_cl, inc_cl=s1_inc_cl, direct=s1_direct, ofs=s1_ofs, cutoff=s1_cutoff, over=s1_over,
+        f1=f1,
     )
 
 
-def fit_s2_blind(s2_world, mode="golden", train_years=None):
-    """Strictly blind Step 2 estimation using ONLY sub_year_rows + 2027 hierarchy + captive terms."""
-    if train_years is None:
-        train_years = list(range(2019, 2027))
-    if mode == "recent_6y":
-        train_years = [y for y in train_years if y >= 2021]
-
-    rows = [r for r in s2_world["sub_year_rows"] if r["year"] in train_years]
-    rate_hat = sum(r["working_loss_eur_m"] for r in rows) / max(sum(r["rev_exposure_eur_m"] for r in rows), 1e-9)
-
-    b_rate = {}
-    for b in BRANCHES:
-        br = [r for r in rows if r["branch"] == b]
-        n_gy = len({(r["year"], r["parent_group_id"]) for r in br})
-        raw_r = sum(r["working_loss_eur_m"] for r in br) / max(sum(r["rev_exposure_eur_m"] for r in br), 1e-9)
-        cred_z = n_gy / (n_gy + 60.0)
-        b_rate[b] = cred_z * raw_r + (1.0 - cred_z) * rate_hat
-
-    gy_loss, gy_exp, gy_subs = {}, {}, {}
-    for r in rows:
-        key = (r["year"], r["parent_group_id"])
-        gy_loss[key] = gy_loss.get(key, 0.0) + r["working_loss_eur_m"]
-        gy_exp[key] = gy_exp.get(key, 0.0) + r["rev_exposure_eur_m"]
-        gy_subs.setdefault(key, []).append(r)
-
-    g_ratios, g_log_ratios, sub_within_log_res = [], [], []
-    g_ratios_by_grp = {}
-    for key, y_g in gy_loss.items():
-        mu_g_hat = gy_exp[key] * rate_hat
-        if mu_g_hat <= 1e-6:
-            continue
-        rat = y_g / mu_g_hat
-        lr = np.log(max(rat, 1e-6))
-        g_ratios.append(rat)
-        g_log_ratios.append(lr)
-        g_ratios_by_grp.setdefault(key[1], []).append(lr)
-        for sr in gy_subs[key]:
-            s_rat = sr["working_loss_eur_m"] / max(sr["rev_exposure_eur_m"] * rate_hat, 1e-6)
-            sub_within_log_res.append(np.log(max(s_rat, 1e-6)) - lr)
-
-    g_ratios = np.asarray(g_ratios, dtype=float)
-    g_log_ratios = np.asarray(g_log_ratios, dtype=float)
-    sig_g_hat = float(np.std(g_log_ratios, ddof=1))
-    sig_s_hat = float(np.std(sub_within_log_res, ddof=1)) if len(sub_within_log_res) > 5 else 0.24
-    mean_hhi = float(np.mean([
-        sum((sr["rev_exposure_eur_m"] / gy_exp[k]) ** 2 for sr in gy_subs[k])
-        for k in gy_subs
-    ]))
-    sig_common_hat = float(np.sqrt(max(sig_g_hat ** 2 - mean_hhi * (sig_s_hat ** 2), 0.05)))
-
-    rng_mc = np.random.default_rng(SEED + 3027)
-    n_mc = 30000
-    out = {b: 0.0 for b in BRANCHES}
-
-    for g, term in s2_world["group_terms"].items():
-        g_subs = [s for s in s2_world["subsidiaries"] if s["groups"][2027] == g]
-        if not g_subs:
-            continue
-        if mode == "branch_rate_lognormal":
-            mu_vec = np.array([s["exps"][2027] * b_rate[s["branch"]] for s in g_subs], dtype=float)
-        else:
-            mu_vec = np.array([s["exps"][2027] * rate_hat for s in g_subs], dtype=float)
-        tot_mu = float(np.sum(mu_vec))
-        w_vec = mu_vec / max(tot_mu, 1e-12)
-        hhi_g = float(np.sum(w_vec ** 2))
-        sig_eff_g = float(np.sqrt(sig_common_hat ** 2 + hhi_g * sig_s_hat ** 2))
-
-        if mode in ("golden", "recent_6y", "branch_rate_lognormal"):
-            e_cap_g = lognormal_stoploss(tot_mu, sig_eff_g, term["attach"], term["limit"])
-            for s, w in zip(g_subs, w_vec):
-                out[s["branch"]] += e_cap_g * w
-        elif mode == "pooled_lognormal":
-            e_cap_g = lognormal_stoploss(tot_mu, sig_g_hat, term["attach"], term["limit"])
-            for s, w in zip(g_subs, w_vec):
-                out[s["branch"]] += e_cap_g * w
-        elif mode == "gamma_stoploss":
-            cv_eff = float(np.sqrt(np.exp(sig_eff_g ** 2) - 1.0))
-            e_cap_g = gamma_stoploss(tot_mu, cv_eff, term["attach"], term["limit"])
-            for s, w in zip(g_subs, w_vec):
-                out[s["branch"]] += e_cap_g * w
-        elif mode == "emp_ratio_boot":
-            norm_ratios = g_ratios / float(np.mean(g_ratios))
-            e_cap_g = float(np.mean(np.clip(tot_mu * norm_ratios - term["attach"], 0.0, term["limit"])))
-            for s, w in zip(g_subs, w_vec):
-                out[s["branch"]] += e_cap_g * w
-        elif mode == "exact_prorata_mc":
-            z_g = rng_mc.lognormal(-0.5 * sig_common_hat ** 2, sig_common_hat, size=(n_mc, 1))
-            z_s = rng_mc.lognormal(-0.5 * sig_s_hat ** 2, sig_s_hat, size=(n_mc, len(g_subs)))
-            y_sub = mu_vec[None, :] * z_g * z_s
-            y_tot = np.sum(y_sub, axis=1)
-            cap_draw = np.clip(y_tot - term["attach"], 0.0, term["limit"])
-            for idx_s, s in enumerate(g_subs):
-                out[s["branch"]] += float(np.mean(cap_draw * (y_sub[:, idx_s] / np.maximum(y_tot, 1e-12))))
-        elif mode == "eb_group_vol":
-            gl = g_ratios_by_grp.get(g, [])
-            if len(gl) >= 3:
-                v_eb = (len(gl) * float(np.var(gl, ddof=1)) + 16.0 * (sig_eff_g ** 2)) / (len(gl) + 16.0)
-                s_use = float(np.sqrt(v_eb))
-            else:
-                s_use = sig_eff_g
-            e_cap_g = lognormal_stoploss(tot_mu, s_use, term["attach"], term["limit"])
-            for s, w in zip(g_subs, w_vec):
-                out[s["branch"]] += e_cap_g * w
-
-    return out
-
-
-def compute_s2_shortcuts(s2_world):
-    """Compute realistic failed routes for Step 2: direct, rigorous, ofs, cutoff, over."""
-    rows = s2_world["sub_year_rows"]
-    rate_hat = sum(r["working_loss_eur_m"] for r in rows) / max(sum(r["rev_exposure_eur_m"] for r in rows), 1e-9)
-
-    gy_loss, gy_exp = {}, {}
-    for r in rows:
-        k = (r["year"], r["parent_group_id"])
-        gy_loss[k] = gy_loss.get(k, 0.0) + r["working_loss_eur_m"]
-        gy_exp[k] = gy_exp.get(k, 0.0) + r["rev_exposure_eur_m"]
-    sig_g_hat = float(np.std([np.log(max(gy_loss[k] / (gy_exp[k] * rate_hat), 1e-6)) for k in gy_loss], ddof=1))
-
-    def hist_credit(yr_min):
-        cred = {b: 0.0 for b in BRANCHES}
-        exp_h = {b: 0.0 for b in BRANCHES}
-        for yr in range(yr_min, 2027):
-            yr_rows = [r for r in rows if r["year"] == yr]
-            for g, term in s2_world["group_terms"].items():
-                gr = [r for r in yr_rows if r["parent_group_id"] == g]
-                if not gr:
-                    continue
-                y_g = sum(r["working_loss_eur_m"] for r in gr)
-                cap_g = min(max(y_g - term["attach"], 0.0), term["limit"])
-                for r in gr:
-                    cred[r["branch"]] += cap_g * (r["working_loss_eur_m"] / max(y_g, 1e-12))
-                    exp_h[r["branch"]] += r["rev_exposure_eur_m"]
-        exp_2027 = {b: sum(s["exps"][2027] for s in s2_world["subsidiaries"] if s["branch"] == b) for b in BRANCHES}
-        return {b: (cred[b] / max(exp_h[b], 1e-9)) * exp_2027[b] for b in BRANCHES}
-
-    direct = hist_credit(2024)
-    cutoff = hist_credit(2025)
-
-    # rigorous: evaluates stochastic stop-loss for each branch's OWN subsidiaries inside each group (no sisters!)
-    rigorous = {b: 0.0 for b in BRANCHES}
-    for b in BRANCHES:
-        for g, term in s2_world["group_terms"].items():
-            bg_subs = [s for s in s2_world["subsidiaries"] if s["branch"] == b and s["groups"][2027] == g]
-            if not bg_subs:
-                continue
-            mu_bg = sum(s["exps"][2027] for s in bg_subs) * rate_hat
-            rigorous[b] += lognormal_stoploss(mu_bg, sig_g_hat, term["attach"], term["limit"])
-
-    # ofs (one-fact shortcut): aggregates to 2027 parent_group_id across all 7 branches,
-    # BUT evaluates deterministic expected mean max(E[Y_g] - D_g, 0) instead of stochastic stop-loss!
-    # Because every group's stop-loss attaches above E[Y_g], deterministic plug-in gives ~0.00 everywhere!
-    ofs = {b: 0.0 for b in BRANCHES}
-    for g, term in s2_world["group_terms"].items():
-        g_subs = [s for s in s2_world["subsidiaries"] if s["groups"][2027] == g]
-        if not g_subs:
-            continue
-        mu_vec = np.array([s["exps"][2027] * rate_hat for s in g_subs], dtype=float)
-        tot_mu = float(np.sum(mu_vec))
-        det_cap = min(max(tot_mu - term["attach"], 0.0), term["limit"])
-        for s, m_s in zip(g_subs, mu_vec):
-            ofs[s["branch"]] += det_cap * (m_s / max(tot_mu, 1e-12))
-
-    # over: uses 2026 pre-divestiture corporate group hierarchy + generous inflated tail vol (1.35 * sig_g_hat)
-    over = {b: 0.0 for b in BRANCHES}
-    for g, term in s2_world["group_terms"].items():
-        g_subs = [s for s in s2_world["subsidiaries"] if s["groups"][2026] == g]
-        if not g_subs:
-            continue
-        mu_vec = np.array([s["exps"][2027] * rate_hat for s in g_subs], dtype=float)
-        tot_mu = float(np.sum(mu_vec))
-        e_cap_g = lognormal_stoploss(tot_mu, sig_g_hat * 1.35, term["attach"], term["limit"])
-        for s, m_s in zip(g_subs, mu_vec):
-            over[s["branch"]] += e_cap_g * (m_s / max(tot_mu, 1e-12))
-
-    return dict(direct=direct, rigorous=rigorous, ofs=ofs, cutoff=cutoff, over=over)
-
-
 # =============================================================================
-# STEP 3: MANDATORY IoT ENDORSEMENT SAVINGS (instrument_noncompliance)
+# STEP 2 ESTIMATORS (GOLDEN, VARIANTS, SHORTCUTS, FALSIFICATION)
 # =============================================================================
 
-def _build_s3_world(rng):
-    """Simulate 2021-2026 machinery-breakdown pilot (plant-quarter grain, ~34k rows) with
-    positive risk selection U_p, randomized regional subsidy vouchers Z, and held-out wave_2025."""
-    years_pilot = list(range(2021, 2027))
-    mach_classes = ["TURBINE_COMPRESSOR", "CNC_PRECISION", "PROCESS_PRESS", "THERMAL_REACTOR"]
-    class_rate_adj = {
-        "TURBINE_COMPRESSOR": 1.04,
-        "CNC_PRECISION": 0.96,
-        "PROCESS_PRESS": 1.02,
-        "THERMAL_REACTOR": 0.98,
-    }
-    n_plants = 1440
-    plants = []
-    branch_weights = np.array([BRANCH_META[b]["s3_tiv_2027"] for b in BRANCHES], dtype=float)
-    branch_weights = branch_weights / np.sum(branch_weights)
-    b_counts = np.round(branch_weights * n_plants).astype(int)
-    b_counts[0] += n_plants - int(np.sum(b_counts))
+def fit_s2_all(world):
+    panel = world["s2_panel"]
+    exp26 = world["s2_exp26"]
+    u_a = np.array([r[2] for r in panel])
+    dr_a = np.array([r[3] for r in panel])
+    ren_a = np.array([r[4] for r in panel], dtype=float)
+    evy_r = np.array([r[5] for r in panel], dtype=float)
+    b_a = np.array([r[0] for r in panel])
+    yr_a = np.array([r[1] for r in panel])
 
-    pid_num = 1
-    for b_idx, b in enumerate(BRANCHES):
-        cnt = int(b_counts[b_idx])
-        b_p2026 = BRANCH_META[b]["s3_p2026"]
-        for i in range(cnt):
-            pid = f"PLT-{pid_num:04d}"
-            pid_num += 1
-            mc = mach_classes[i % len(mach_classes)]
-            dist_id = f"{b[:4]}-D{(i % 6) + 1:02d}"
-            mean_ptiv = BRANCH_META[b]["s3_tiv_2027"] / cnt
-            ptiv = float(np.clip(round(float(mean_ptiv * rng.lognormal(-0.04, 0.28)), 3), 0.25, 3.80))
-            age_yrs = int(rng.integers(3, 24))
-            u_latent = float(rng.normal(0.0, S3_TRUE["u_sd"]))
-            z_2124 = int(rng.random() < 0.50)
-            wave2025_high = 1 if (i % 6) < 3 else 0
-            plants.append(dict(
-                plant_id=pid, branch=b, district_id=dist_id, mach_class=mc,
-                machinery_tiv_eur_m=ptiv, plant_age_yrs=age_yrs,
-                u_latent=u_latent, z_2124=z_2124, wave2025_high=wave2025_high,
-                b_p2026=b_p2026,
-            ))
-
-    for b in BRANCHES:
-        b_pl = [p for p in plants if p["branch"] == b]
-        scale = BRANCH_META[b]["s3_tiv_2027"] / max(sum(p["machinery_tiv_eur_m"] for p in b_pl), 1e-6)
-        for p in b_pl:
-            p["machinery_tiv_eur_m"] = round(p["machinery_tiv_eur_m"] * scale, 3)
-
-    plant_year_rows, plant_qtr_rows = [], []
-    sig_p = S3_TRUE["plant_log_sigma"]
-    mu_p_shift = -0.5 * sig_p ** 2
-
-    def _sigmoid(x):
-        return 1.0 / (1.0 + np.exp(-np.clip(x, -12.0, 12.0)))
-
-    for p in plants:
-        b = p["branch"]
-        mc_adj = class_rate_adj[p["mach_class"]]
-        age_adj = 1.0 + 0.0045 * (p["plant_age_yrs"] - 12.0)
-        u_eff = float(np.clip(p["u_latent"], -1.6, 2.2))
-        base_rate_p = max(0.022, S3_TRUE["base_mb_rate"] * mc_adj * age_adj + S3_TRUE["selection_slope"] * u_eff)
-
-        for yr in years_pilot:
-            if yr <= 2024:
-                wave = "PILOT_VOUCHER_21_24"
-                z_offer = p["z_2124"]
-                # 2021-2024 randomized voucher: ~26% at Z=0 -> ~59% at Z=1 (+33 pp first stage, F > 400!)
-                prob_d = float(_sigmoid(-1.38 + 1.55 * p["u_latent"] + 1.82 * z_offer))
-                d_inst = int(rng.random() < prob_d)
-            elif yr == 2025:
-                # 2025 mandatory-prerequisite regional trial (held-out F3!):
-                # control districts stay at ~28%, prerequisite districts jump to ~91% (+63 pp -> ~1.9x 21-24 lift!)
-                wave = "PREREQ_TRIAL_2025"
-                z_offer = p["wave2025_high"]
-                prob_d = float(_sigmoid(-1.28 + 1.40 * p["u_latent"] + 4.35 * z_offer))
-                d_inst = int(rng.random() < prob_d)
-            else:
-                wave = "RENEWAL_BASELINE_2026"
-                z_offer = 0
-                target_p = p["b_p2026"]
-                a_2026 = np.log(target_p / (1.0 - target_p)) * 1.251
-                prob_d = float(_sigmoid(a_2026 + 1.20 * p["u_latent"]))
-                d_inst = int(rng.random() < prob_d)
-
-            true_rate_py = max(0.008, base_rate_p + S3_TRUE["true_late_rate"] * d_inst)
-            q_losses = []
-            for q in range(1, 5):
-                q_seas = 1.04 if q in (1, 4) else 0.96
-                ql = round(float(0.25 * p["machinery_tiv_eur_m"] * true_rate_py * q_seas * rng.lognormal(mu_p_shift, sig_p)), 6)
-                q_losses.append(ql)
-                plant_qtr_rows.append(dict(
-                    year=yr, quarter=q, wave=wave,
-                    plant_id=p["plant_id"], branch=b, district_id=p["district_id"],
-                    mach_class=p["mach_class"], plant_age_yrs=p["plant_age_yrs"],
-                    machinery_tiv_eur_m=p["machinery_tiv_eur_m"],
-                    subsidy_voucher_offered=z_offer, sensor_installed=d_inst,
-                    ceded_mb_loss_eur_m=ql,
-                ))
-            plant_year_rows.append(dict(
-                year=yr, wave=wave, plant_id=p["plant_id"], branch=b, district_id=p["district_id"],
-                mach_class=p["mach_class"], plant_age_yrs=p["plant_age_yrs"],
-                machinery_tiv_eur_m=p["machinery_tiv_eur_m"],
-                subsidy_voucher_offered=z_offer, sensor_installed=d_inst,
-                ceded_mb_loss_eur_m=round(sum(q_losses), 6),
-            ))
-
-    p2026_obs, tiv_2027_obs = {}, {}
-    for b in BRANCHES:
-        r26 = [r for r in plant_year_rows if r["year"] == 2026 and r["branch"] == b]
-        tiv_2027_obs[b] = sum(p["machinery_tiv_eur_m"] for p in plants if p["branch"] == b)
-        p2026_obs[b] = sum(r["machinery_tiv_eur_m"] * r["sensor_installed"] for r in r26) / max(
-            sum(r["machinery_tiv_eur_m"] for r in r26), 1e-9
+    # Fit extensive logit
+    def _fit_ext(mask):
+        u_m, dr_m, y_m = u_a[mask], dr_a[mask], ren_a[mask]
+        X = np.column_stack([np.ones_like(u_m), dr_m, np.log(u_m)])
+        res = minimize(
+            lambda p: float(np.sum(np.logaddexp(0.0, X @ p) - y_m * (X @ p))),
+            [1.5, -3.0, 0.25], method="BFGS",
         )
+        return res.x
 
-    s3_truth_2027 = {
-        b: float(-S3_TRUE["true_late_rate"] * tiv_2027_obs[b] * max(0.0, BRANCH_META[b]["s3_p2027"] - p2026_obs[b]))
-        for b in BRANCHES
-    }
-    return dict(
-        plants=plants,
-        plant_year_rows=plant_year_rows,
-        plant_qtr_rows=plant_qtr_rows,
-        p2026_obs=p2026_obs,
-        tiv_2027_obs=tiv_2027_obs,
-        s3_truth_2027=s3_truth_2027,
-    )
+    p_ext = _fit_ext(np.ones(len(panel), dtype=bool))
 
-
-def _ols_resid(vec, X_ctrl, w=None):
-    if w is None:
-        coef, *_ = np.linalg.lstsq(X_ctrl, vec, rcond=None)
-        return vec - X_ctrl @ coef
-    sw = np.sqrt(np.maximum(w, 1e-12))
-    coef, *_ = np.linalg.lstsq(X_ctrl * sw[:, None], vec * sw, rcond=None)
-    return vec - X_ctrl @ coef
-
-
-def fit_s3_blind(s3_world, mode="golden", years_iv=None):
-    """Strictly blind Step 3 estimation via 2SLS / Wald IV LATE from randomized voucher waves."""
-    if years_iv is None:
-        years_iv = [2021, 2022, 2023, 2024]
-    if mode == "include_2025_wave":
-        years_iv = [2021, 2022, 2023, 2024, 2025]
-
-    if mode == "plant_quarter_2sls":
-        rows = [r for r in s3_world["plant_qtr_rows"] if r["year"] in years_iv]
-        rate_scale = 4.0
-    else:
-        rows = [r for r in s3_world["plant_year_rows"] if r["year"] in years_iv]
-        rate_scale = 1.0
-
-    y = np.array([rate_scale * r["ceded_mb_loss_eur_m"] / max(r["machinery_tiv_eur_m"], 1e-6) for r in rows], dtype=float)
-    d = np.array([float(r["sensor_installed"]) for r in rows], dtype=float)
-    z = np.array([float(r["subsidy_voucher_offered"]) for r in rows], dtype=float)
-    w = np.array([float(r["machinery_tiv_eur_m"]) for r in rows], dtype=float)
-
-    if mode == "winsor_99":
-        y = np.minimum(y, float(np.percentile(y, 99.0)))
-
-    r26 = [r for r in s3_world["plant_year_rows"] if r["year"] == 2026]
-    p2026 = {}
-    for b in BRANCHES:
-        br = [r for r in r26 if r["branch"] == b]
-        if mode == "plant_count_p2026":
-            p2026[b] = float(np.mean([r["sensor_installed"] for r in br]))
+    # Fit intensive log-ratio on renewing multi-unit policies (u > 1, ren == 1)
+    def _fit_int(mask, form="quad_hinge", phi_k=1.5):
+        mk = mask & (ren_a == 1) & (u_a > 1.0)
+        u_m, dr_m, r_m = u_a[mk], dr_a[mk], evy_r[mk]
+        phi_m = np.maximum(u_m - 1.0, 0.0) / (u_m + phi_k)
+        y_log = np.log(np.maximum(r_m, 1e-4))
+        if form == "quad_hinge":
+            X = np.column_stack([np.ones_like(u_m), dr_m * phi_m, (np.maximum(dr_m - 0.04, 0.0) ** 2) * phi_m])
+        elif form == "quad_smooth":
+            X = np.column_stack([np.ones_like(u_m), dr_m * phi_m, (dr_m ** 2) * phi_m])
+        elif form == "cubic_phi":
+            X = np.column_stack([np.ones_like(u_m), dr_m * phi_m, (dr_m ** 2) * phi_m, (dr_m ** 3) * phi_m])
+        elif form == "log_u_inter":
+            lu = np.log(u_m) / np.log(15.0)
+            X = np.column_stack([np.ones_like(u_m), dr_m * lu, (np.maximum(dr_m - 0.04, 0.0) ** 2) * lu])
+        elif form == "tier_inter":
+            t1 = ((u_m >= 2) & (u_m <= 4)).astype(float)
+            t2 = (u_m >= 5).astype(float)
+            X = np.column_stack([np.ones_like(u_m), dr_m * t1, dr_m * t2, (dr_m ** 2) * t1, (dr_m ** 2) * t2])
         else:
-            p2026[b] = sum(r["machinery_tiv_eur_m"] * r["sensor_installed"] for r in br) / max(
-                sum(r["machinery_tiv_eur_m"] for r in br), 1e-9
-            )
-    tiv_2027 = s3_world["tiv_2027_obs"]
+            raise ValueError(form)
+        coef, *_ = np.linalg.lstsq(X, y_log, rcond=None)
+        res_sd = float(np.std(y_log - X @ coef, ddof=X.shape[1]))
+        return coef, res_sd
 
-    if mode == "wald_unadj":
-        w1, w0 = w * z, w * (1.0 - z)
-        late = (np.sum(w1 * y) / np.sum(w1) - np.sum(w0 * y) / np.sum(w0)) / (
-            np.sum(w1 * d) / np.sum(w1) - np.sum(w0 * d) / np.sum(w0)
-        )
-    elif mode == "wald_unweighted":
-        late = float((np.mean(y[z == 1]) - np.mean(y[z == 0])) / (np.mean(d[z == 1]) - np.mean(d[z == 0])))
-    elif mode == "stratum_wald":
-        classes = sorted({r["mach_class"] for r in rows})
-        late_num, late_den = 0.0, 0.0
-        for mc in classes:
-            mask = np.array([r["mach_class"] == mc for r in rows], dtype=bool)
-            wm, zm, dm, ym = w[mask], z[mask], d[mask], y[mask]
-            itt_m = np.sum(wm * zm * ym) / np.sum(wm * zm) - np.sum(wm * (1 - zm) * ym) / np.sum(wm * (1 - zm))
-            fs_m = np.sum(wm * zm * dm) / np.sum(wm * zm) - np.sum(wm * (1 - zm) * dm) / np.sum(wm * (1 - zm))
-            late_num += (itt_m / fs_m) * float(np.sum(wm))
-            late_den += float(np.sum(wm))
-        late = late_num / late_den
-    elif mode == "multiplicative_pct_iv":
-        w1, w0 = w * z, w * (1.0 - z)
-        late_abs = (np.sum(w1 * y) / np.sum(w1) - np.sum(w0 * y) / np.sum(w0)) / (
-            np.sum(w1 * d) / np.sum(w1) - np.sum(w0 * d) / np.sum(w0)
-        )
-        base_r = float(np.sum(w * y) / np.sum(w) - late_abs * (np.sum(w * d) / np.sum(w)))
-        pct_red = -late_abs / max(base_r, 1e-6)
+    def _predict_s2(p_e, coef_i, sd_i, form="quad_hinge", phi_k=1.5, smearing=True):
         out = {}
-        for b in BRANCHES:
-            br_all = [r for r in s3_world["plant_year_rows"] if r["branch"] == b and r["year"] in years_iv]
-            b_mean_y = sum(r["ceded_mb_loss_eur_m"] for r in br_all) / sum(r["machinery_tiv_eur_m"] for r in br_all)
-            b_mean_d = sum(r["machinery_tiv_eur_m"] * r["sensor_installed"] for r in br_all) / sum(
-                r["machinery_tiv_eur_m"] for r in br_all
-            )
-            b_base_r = b_mean_y - late_abs * b_mean_d
-            out[b] = float(pct_red * b_base_r * tiv_2027[b] * max(0.0, BRANCH_META[b]["s3_p2027"] - p2026[b]))
-        return out, float(-late_abs)
-    else:
-        cols = [np.ones(len(rows))]
-        for b in BRANCHES[1:]:
-            cols.append(np.array([1.0 if r["branch"] == b else 0.0 for r in rows]))
-        for c in ["CNC_PRECISION", "PROCESS_PRESS", "THERMAL_REACTOR"]:
-            cols.append(np.array([1.0 if r["mach_class"] == c else 0.0 for r in rows]))
-        for yr in sorted({r["year"] for r in rows})[1:]:
-            cols.append(np.array([1.0 if r["year"] == yr else 0.0 for r in rows]))
-        if mode == "full_controls":
-            cols.append(np.array([float(r["plant_age_yrs"]) for r in rows]))
-            cols.append(np.array([np.log(max(float(r["machinery_tiv_eur_m"]), 1e-6)) for r in rows]))
-        X_ctrl = np.column_stack(cols)
-        late = float(
-            np.sum(w * _ols_resid(z, X_ctrl, w=w) * _ols_resid(y, X_ctrl, w=w))
-            / np.sum(w * _ols_resid(z, X_ctrl, w=w) * _ols_resid(d, X_ctrl, w=w))
+        for b in BOOKS:
+            u_b = exp26[b]
+            dr = BOOK_META[b]["rate_chg_2027"]
+            X_e = np.column_stack([np.ones_like(u_b), np.full_like(u_b, dr), np.log(u_b)])
+            pr = 1.0 / (1.0 + np.exp(-(X_e @ p_e)))
+            phi_b = np.maximum(u_b - 1.0, 0.0) / (u_b + phi_k)
+            dr_b = np.full_like(u_b, dr)
+            if form == "quad_hinge":
+                X_i = np.column_stack([np.ones_like(u_b), dr_b * phi_b, (np.maximum(dr_b - 0.04, 0.0) ** 2) * phi_b])
+            elif form == "quad_smooth":
+                X_i = np.column_stack([np.ones_like(u_b), dr_b * phi_b, (dr_b ** 2) * phi_b])
+            elif form == "cubic_phi":
+                X_i = np.column_stack([np.ones_like(u_b), dr_b * phi_b, (dr_b ** 2) * phi_b, (dr_b ** 3) * phi_b])
+            elif form == "log_u_inter":
+                lu = np.log(u_b) / np.log(15.0)
+                X_i = np.column_stack([np.ones_like(u_b), dr_b * lu, (np.maximum(dr_b - 0.04, 0.0) ** 2) * lu])
+            elif form == "tier_inter":
+                t1 = ((u_b >= 2) & (u_b <= 4)).astype(float)
+                t2 = (u_b >= 5).astype(float)
+                X_i = np.column_stack([np.ones_like(u_b), dr_b * t1, dr_b * t2, (dr_b ** 2) * t1, (dr_b ** 2) * t2])
+            sm = 0.5 * (sd_i ** 2) if smearing else 0.0
+            mult = np.where(u_b > 1.0, np.exp(X_i @ coef_i + sm), 1.0)
+            out[b] = float(np.sum(u_b * pr * mult))
+        return out
+
+    all_mk = np.ones(len(panel), dtype=bool)
+    c_g, sd_g = _fit_int(all_mk, "quad_hinge", 1.5)
+    s2_gold = _predict_s2(p_ext, c_g, sd_g, "quad_hinge", 1.5, smearing=True)
+
+    # 12+ defensible variants (different functional forms, phi_k, recent window, direct one-step GLM, non-parametric bins, Huber/L1)
+    v_nosm = _predict_s2(p_ext, c_g, sd_g, "quad_hinge", 1.5, smearing=False)
+    c_qs, sd_qs = _fit_int(all_mk, "quad_smooth", 1.5)
+    v_qs = _predict_s2(p_ext, c_qs, sd_qs, "quad_smooth", 1.5)
+    c_cb, sd_cb = _fit_int(all_mk, "cubic_phi", 1.5)
+    v_cb = _predict_s2(p_ext, c_cb, sd_cb, "cubic_phi", 1.5)
+    c_k1, sd_k1 = _fit_int(all_mk, "quad_hinge", 1.0)
+    v_k1 = _predict_s2(p_ext, c_k1, sd_k1, "quad_hinge", 1.0)
+    c_k2, sd_k2 = _fit_int(all_mk, "quad_hinge", 2.5)
+    v_k2 = _predict_s2(p_ext, c_k2, sd_k2, "quad_hinge", 2.5)
+    c_lu, sd_lu = _fit_int(all_mk, "log_u_inter", 1.5)
+    v_lu = _predict_s2(p_ext, c_lu, sd_lu, "log_u_inter", 1.5)
+    c_ti, sd_ti = _fit_int(all_mk, "tier_inter", 1.5)
+    v_ti = _predict_s2(p_ext, c_ti, sd_ti, "tier_inter", 1.5)
+    # Recent 2023-2026 only
+    mk_23 = (yr_a >= 2023)
+    p_e23 = _fit_ext(mk_23)
+    c_23, sd_23 = _fit_int(mk_23, "quad_hinge", 1.5)
+    v_23 = _predict_s2(p_e23, c_23, sd_23, "quad_hinge", 1.5)
+    # Exposure-weighted WLS intensive fit
+    mk_m = (ren_a == 1) & (u_a > 1.0)
+    phi_m = _phi_u(u_a[mk_m])
+    X_m = np.column_stack([np.ones(np.sum(mk_m)), dr_a[mk_m] * phi_m, (np.maximum(dr_a[mk_m] - 0.04, 0.0) ** 2) * phi_m])
+    sw = np.sqrt(u_a[mk_m])
+    c_wls, *_ = np.linalg.lstsq(X_m * sw[:, None], np.log(evy_r[mk_m]) * sw, rcond=None)
+    v_wls = _predict_s2(p_ext, c_wls, sd_g, "quad_hinge", 1.5)
+    # Direct Gamma-level nonlinear least squares on EVY_ratio (no log transform)
+    res_nls = minimize(
+        lambda p: float(np.mean((evy_r[mk_m] - np.exp(p[0] + p[1] * dr_a[mk_m] * phi_m + p[2] * (np.maximum(dr_a[mk_m] - 0.04, 0.0) ** 2) * phi_m)) ** 2)),
+        c_g, method="BFGS",
+    )
+    v_nls = _predict_s2(p_ext, res_nls.x, 0.0, "quad_hinge", 1.5, smearing=False)
+    # Direct 1-step total earned-ratio model (zeros for lapses + continuous for renewers) via tier x dr quadratic!
+    t_all = np.where(u_a == 1, 0, np.where(u_a <= 4, 1, 2))
+    v_1step = {}
+    t_coefs = {}
+    for ti in (0, 1, 2):
+        mk_t = (t_all == ti)
+        Xt = np.column_stack([np.ones(np.sum(mk_t)), dr_a[mk_t], dr_a[mk_t] ** 2])
+        wt = np.sqrt(u_a[mk_t])
+        t_coefs[ti], *_ = np.linalg.lstsq(Xt * wt[:, None], evy_r[mk_t] * wt, rcond=None)
+    for b in BOOKS:
+        u_b = exp26[b]
+        dr = BOOK_META[b]["rate_chg_2027"]
+        tb = np.where(u_b == 1, 0, np.where(u_b <= 4, 1, 2))
+        tot = 0.0
+        for ti in (0, 1, 2):
+            mk_tb = (tb == ti)
+            if np.any(mk_tb):
+                pred_r = float(t_coefs[ti] @ np.array([1.0, dr, dr ** 2]))
+                tot += float(np.sum(u_b[mk_tb])) * pred_r
+        v_1step[b] = tot
+    # Non-parametric 2D lookup (3 fleet tiers x 6 rate-change bins)
+    dr_edges = np.array([-0.15, -0.06, 0.0, 0.05, 0.10, 0.14, 0.25])
+    cell_tbl = {}
+    for ti in (0, 1, 2):
+        for di in range(len(dr_edges) - 1):
+            mk_c = (t_all == ti) & (dr_a >= dr_edges[di]) & (dr_a < dr_edges[di + 1])
+            cell_tbl[(ti, di)] = float(np.sum(u_a[mk_c] * evy_r[mk_c]) / max(np.sum(u_a[mk_c]), 1.0))
+    v_bin2d = {}
+    for b in BOOKS:
+        u_b = exp26[b]
+        dr = BOOK_META[b]["rate_chg_2027"]
+        di = int(np.clip(np.searchsorted(dr_edges, dr, side="right") - 1, 0, len(dr_edges) - 2))
+        tb = np.where(u_b == 1, 0, np.where(u_b <= 4, 1, 2))
+        v_bin2d[b] = float(sum(np.sum(u_b[tb == ti]) * cell_tbl[(ti, di)] for ti in (0, 1, 2)))
+
+    variants = [s2_gold, v_nosm, v_qs, v_cb, v_k1, v_k2, v_lu, v_ti, v_23, v_wls, v_nls, v_1step, v_bin2d]
+
+    # Shortcuts (ALL wrong!)
+    # 1. Rigorous: Extensive-only logistic retention x expiring units (ignores mid-term endorsements!)
+    s2_rig = {}
+    # 2. Direct: 2026 empirical book earned-exposure retention ratio carried flat
+    s2_dir = {}
+    # 3. OFS: Extensive logistic x flat historical book-average endorsement ratio (ignores rate_change x fleet interaction!)
+    s2_ofs = {}
+    # 4. Cutoff: Binary rate_change > 8% flat -10% haircut (misses WIEL-AGRI expansion & over-cuts small-fleet MALO-COLD)
+    s2_cut = {}
+    # 5. Over-correction: Over-penalize every book by extreme intensive elasticity (2.2x)
+    s2_over = {}
+    for b in BOOKS:
+        u_b = exp26[b]
+        dr = BOOK_META[b]["rate_chg_2027"]
+        X_e = np.column_stack([np.ones_like(u_b), np.full_like(u_b, dr), np.log(u_b)])
+        pr = 1.0 / (1.0 + np.exp(-(X_e @ p_ext)))
+        s2_rig[b] = float(np.sum(u_b * pr))
+        mk_b26 = (b_a == b) & (yr_a == 2026)
+        s2_dir[b] = float(np.sum(u_b) * (np.sum(u_a[mk_b26] * evy_r[mk_b26]) / np.sum(u_a[mk_b26])))
+        mk_br = (b_a == b) & (ren_a == 1)
+        flat_end = float(np.sum(u_a[mk_br] * evy_r[mk_br]) / np.sum(u_a[mk_br]))
+        s2_ofs[b] = float(np.sum(u_b * pr) * flat_end)
+        s2_cut[b] = float(np.sum(u_b * pr) * (0.90 if dr >= 0.08 else 1.00))
+        # Over-correction: over-extrapolates large-fleet intensive elasticity (phi=1.0, 1.8x slope) to ALL renewing policies (including single-unit MALO-COLD!)
+        mult_ov = np.exp(c_g[0] + 1.8 * c_g[1] * dr + 1.8 * c_g[2] * (max(dr - 0.04, 0.0) ** 2))
+        s2_over[b] = float(np.sum(u_b * pr * mult_ov))
+
+    # Falsification F2: train on 2021-2024, test on 2025-2026 held-out multi-unit policies split by 4 rate-change quartiles!
+    mk_tr = (yr_a <= 2024)
+    mk_te = (yr_a >= 2025) & (u_a >= 5.0)
+    pe_tr = _fit_ext(mk_tr)
+    ci_tr, sdi_tr = _fit_int(mk_tr, "quad_hinge", 1.5)
+    dr_te = dr_a[mk_te]
+    u_te = u_a[mk_te]
+    y_te = evy_r[mk_te]
+    Xe_te = np.column_stack([np.ones_like(u_te), dr_te, np.log(u_te)])
+    pr_te = 1.0 / (1.0 + np.exp(-(Xe_te @ pe_tr)))
+    phi_te = _phi_u(u_te)
+    Xi_te = np.column_stack([np.ones_like(u_te), dr_te * phi_te, (np.maximum(dr_te - 0.04, 0.0) ** 2) * phi_te])
+    pg_te = pr_te * np.exp(Xi_te @ ci_tr + 0.5 * sdi_tr ** 2)
+    flat_tr = float(np.sum(u_a[mk_tr & (ren_a == 1)] * evy_r[mk_tr & (ren_a == 1)]) / np.sum(u_a[mk_tr & (ren_a == 1)]))
+    dir_tr = float(np.sum(u_a[mk_tr] * evy_r[mk_tr]) / np.sum(u_a[mk_tr]))
+    q_edges = np.quantile(dr_te, [0.0, 0.25, 0.50, 0.75, 1.0])
+    q_edges[-1] += 0.01
+
+    def _f2_mae(p_vec):
+        errs = []
+        for qi in range(4):
+            mkq = (dr_te >= q_edges[qi]) & (dr_te < q_edges[qi + 1])
+            act = float(np.sum(u_te[mkq] * y_te[mkq]) / np.sum(u_te[mkq]))
+            prd = float(np.sum(u_te[mkq] * p_vec[mkq]) / np.sum(u_te[mkq]))
+            errs.append(abs(prd - act))
+        return float(np.mean(errs))
+
+    f2 = dict(
+        golden=_f2_mae(pg_te),
+        rigorous=_f2_mae(pr_te),
+        direct=_f2_mae(np.full_like(pr_te, dir_tr)),
+        ofs=_f2_mae(pr_te * flat_tr),
+        cutoff=_f2_mae(pr_te * np.where(dr_te >= 0.08, 0.90, 1.00)),
+        over=_f2_mae(pr_te * np.exp(ci_tr[0] + 1.8 * ci_tr[1] * dr_te + 1.8 * ci_tr[2] * (np.maximum(dr_te - 0.04, 0.0) ** 2))),
+    )
+    return dict(
+        gold=s2_gold, variants=variants,
+        rigorous=s2_rig, direct=s2_dir, ofs=s2_ofs, cutoff=s2_cut, over=s2_over,
+        f2=f2,
+    )
+
+
+# =============================================================================
+# STEP 3 ESTIMATORS (GOLDEN, VARIANTS, SHORTCUTS, FALSIFICATION)
+# =============================================================================
+
+def _aalen_johansen_cif(durs, stats_arr, t_max=SUBROG_LIMIT_MO, grid_step=0.5):
+    """Non-parametric discrete Aalen-Johansen competing-risks CIF for status == 1 up to t_max."""
+    edges = np.arange(0.0, t_max + grid_step * 0.5, grid_step)
+    s_prev = 1.0
+    cif1 = 0.0
+    for k in range(len(edges) - 1):
+        t0, t1 = edges[k], edges[k + 1]
+        at_risk = float(np.sum(durs >= t0))
+        if at_risk < 1.0:
+            break
+        in_bin = (durs >= t0) & (durs < t1)
+        d1 = float(np.sum(in_bin & (stats_arr == 1)))
+        d2 = float(np.sum(in_bin & (stats_arr == 2)))
+        cif1 += s_prev * (d1 / at_risk)
+        s_prev *= max(1.0 - (d1 + d2) / at_risk, 0.0)
+    return float(cif1)
+
+
+def _aalen_johansen_exact(durs, stats_arr, t_max=SUBROG_LIMIT_MO):
+    """Exact event-time non-parametric Aalen-Johansen competing-risks CIF for status == 1 up to t_max."""
+    ev_mask = (stats_arr == 1) | (stats_arr == 2)
+    ev_times = np.sort(np.unique(durs[ev_mask & (durs <= t_max)]))
+    s_prev = 1.0
+    cif1 = 0.0
+    for t in ev_times:
+        at_risk = float(np.sum(durs >= t))
+        if at_risk < 1.0:
+            break
+        at_t = (durs == t)
+        d1 = float(np.sum(at_t & (stats_arr == 1)))
+        d2 = float(np.sum(at_t & (stats_arr == 2)))
+        cif1 += s_prev * (d1 / at_risk)
+        s_prev *= max(1.0 - (d1 + d2) / at_risk, 0.0)
+    return float(cif1)
+
+
+def _cs_weibull_cif(durs, stats_arr, t_max=SUBROG_LIMIT_MO, k1_fixed=None, k2_fixed=None):
+    """Cause-specific right-censored Weibull competing-risks CIF for status == 1."""
+    d_pos = np.maximum(durs, 1e-3)
+    e1 = (stats_arr == 1).astype(float)
+    e2 = (stats_arr == 2).astype(float)
+
+    def _fit_wb(ev, k_fix):
+        if k_fix is not None:
+            k = float(k_fix)
+            eta = float((np.sum(d_pos ** k) / max(np.sum(ev), 1.0)) ** (1.0 / k))
+            return k, eta
+        def nll(p):
+            k, eta = float(np.exp(p[0])), float(np.exp(p[1]))
+            ll = np.sum(ev * (np.log(k) - k * np.log(eta) + (k - 1.0) * np.log(d_pos)) - (d_pos / eta) ** k)
+            return -float(ll)
+        res = minimize(nll, [np.log(1.3), np.log(20.0)], method="Nelder-Mead")
+        return float(np.exp(res.x[0])), float(np.exp(res.x[1]))
+
+    k1, eta1 = _fit_wb(e1, k1_fixed)
+    k2, eta2 = _fit_wb(e2, k2_fixed)
+    n_g = 360
+    dt = t_max / float(n_g)
+    ts = (np.arange(n_g) + 0.5) * dt
+    S_all = np.exp(-((ts / eta1) ** k1 + (ts / eta2) ** k2))
+    h1 = (k1 / eta1) * ((ts / eta1) ** (k1 - 1.0))
+    return float(np.sum(S_all * h1) * dt), (k1, eta1, k2, eta2)
+
+
+def _cs_pwe_cif(durs, stats_arr, breaks=(0.0, 3.0, 6.0, 12.0, 18.0, 24.0, 36.0)):
+    """Piecewise-exponential cause-specific competing-risks CIF."""
+    s_prev = 1.0
+    cif1 = 0.0
+    for k in range(len(breaks) - 1):
+        t0, t1 = breaks[k], breaks[k + 1]
+        exp_t = float(np.sum(np.clip(durs - t0, 0.0, t1 - t0)))
+        if exp_t < 1.0:
+            break
+        in_b = (durs >= t0) & (durs < t1)
+        h1 = float(np.sum(in_b & (stats_arr == 1))) / exp_t
+        h2 = float(np.sum(in_b & (stats_arr == 2))) / exp_t
+        ht = h1 + h2
+        dt = t1 - t0
+        if ht > 1e-9:
+            cif1 += s_prev * (h1 / ht) * (1.0 - float(np.exp(-ht * dt)))
+            s_prev *= float(np.exp(-ht * dt))
+    return float(cif1)
+
+
+def _km_single_event(durs, stats_arr, t_max=SUBROG_LIMIT_MO, grid_step=0.5):
+    """WRONG single-event KM treating competing exits (status == 2) as right-censored!"""
+    edges = np.arange(0.0, t_max + grid_step * 0.5, grid_step)
+    s = 1.0
+    for k in range(len(edges) - 1):
+        t0, t1 = edges[k], edges[k + 1]
+        at_risk = float(np.sum(durs >= t0))
+        if at_risk < 1.0:
+            break
+        d1 = float(np.sum((durs >= t0) & (durs < t1) & (stats_arr == 1)))
+        s *= max(1.0 - d1 / at_risk, 0.0)
+    return float(1.0 - s)
+
+
+def fit_s3_all(world):
+    cases = world["s3_cases"]
+    # Post-2024 current underwriting-book regime (2024-2026)
+    s3_gold = {}
+    v_maps = {k: {} for k in (
+        "aj_exact", "aj_05m", "aj_10m", "aj_025m", "wb_free", "wb_pool_k", "pwe6", "pwe12",
+        "wb_rec2126", "wb_face_wt", "wb_2526_h2", "gamma_cs", "lognorm_cs",
+    )}
+    s3_rig, s3_dir, s3_ofs, s3_cut, s3_over = {}, {}, {}, {}, {}
+
+    # Pooled payout ratio across 2024-2026 recovered cases
+    rec_post = [r[6] for r in cases if r[1] >= 2024 and r[4] == 1]
+    pay_pool = float(np.mean(rec_post))
+    pay_all = float(np.mean([r[6] for r in cases if r[4] == 1]))
+
+    # Pooled Weibull k1, k2 across all 7 books on 2024-2026
+    all_d_post = np.array([r[3] for r in cases if r[1] >= 2024])
+    all_s_post = np.array([r[4] for r in cases if r[1] >= 2024])
+    _, (k1_pool, _, k2_pool, _) = _cs_weibull_cif(all_d_post, all_s_post)
+
+    # Pre-fit LODZ-TRAN's 2024-2026 insolvency hazard for s3_over (over-extrapolating Lodz's insolvency wave across all 7 regional books!)
+    c_lodz = [r for r in cases if r[0] == "LODZ-TRAN" and r[1] >= 2024]
+    _, (_, _, k2_lodz, eta2_lodz) = _cs_weibull_cif(np.array([r[3] for r in c_lodz]), np.array([r[4] for r in c_lodz]))
+
+    for b in BOOKS:
+        face_evy = BOOK_META[b]["s3_face_per_evy"]
+        c_post = [r for r in cases if r[0] == b and r[1] >= 2024]
+        c_all = [r for r in cases if r[0] == b]
+        c_pre = [r for r in cases if r[0] == b and r[1] <= 2023]
+        d_p = np.array([r[3] for r in c_post])
+        s_p = np.array([r[4] for r in c_post])
+        w_p = np.array([r[5] for r in c_post])
+        pr_b = float(np.mean([r[6] for r in c_post if r[4] == 1]))
+
+        # Golden: Cause-specific right-censored Weibull competing-risks CIF on 2024-2026
+        cif_wb, (k1_b, eta1_b, k2_b, eta2_b) = _cs_weibull_cif(d_p, s_p)
+        s3_gold[b] = face_evy * cif_wb * pay_pool
+
+        # 13 defensible competing-risks variants (exact/binned AJ, parametric cause-specific Weibull/Gamma/LogNormal, PWE, face-wt, borrowed C1)
+        v_maps["aj_exact"][b] = face_evy * _aalen_johansen_exact(d_p, s_p) * pay_pool
+        v_maps["aj_05m"][b] = face_evy * _aalen_johansen_cif(d_p, s_p, grid_step=0.5) * pay_pool
+        v_maps["aj_10m"][b] = face_evy * _aalen_johansen_cif(d_p, s_p, grid_step=1.0) * pay_pool
+        v_maps["aj_025m"][b] = face_evy * _aalen_johansen_cif(d_p, s_p, grid_step=0.25) * pay_pool
+        v_maps["wb_free"][b] = face_evy * cif_wb * pr_b
+        cif_pk, _ = _cs_weibull_cif(d_p, s_p, k1_fixed=k1_pool, k2_fixed=k2_pool)
+        v_maps["wb_pool_k"][b] = face_evy * cif_pk * pay_pool
+        v_maps["pwe6"][b] = face_evy * _cs_pwe_cif(d_p, s_p, (0.0, 3.0, 6.0, 12.0, 18.0, 24.0, 36.0)) * pay_pool
+        v_maps["pwe12"][b] = face_evy * _cs_pwe_cif(d_p, s_p, tuple(np.linspace(0.0, 36.0, 13))) * pay_pool
+        # Borrowing Cause-1 (recovery) timing from full 2021-2026 while fitting Cause-2 (insolvency) on 2024-2026!
+        d_a = np.array([r[3] for r in c_all]); s_a = np.array([r[4] for r in c_all])
+        _, (k1_a, eta1_a, _, _) = _cs_weibull_cif(d_a, s_a)
+        ts = (np.arange(360) + 0.5) * (36.0 / 360.0)
+        S_mix = np.exp(-((ts / eta1_a) ** k1_a + (ts / eta2_b) ** k2_b))
+        h1_mix = (k1_a / eta1_a) * ((ts / eta1_a) ** (k1_a - 1.0))
+        v_maps["wb_rec2126"][b] = face_evy * float(np.sum(S_mix * h1_mix) * (36.0 / 360.0)) * pay_pool
+        # Face-weighted Aalen-Johansen CIF
+        edges = np.arange(0.0, 36.5, 0.5)
+        sp_w, cif_w = 1.0, 0.0
+        for k in range(len(edges) - 1):
+            t0, t1 = edges[k], edges[k + 1]
+            ar = float(np.sum(w_p[d_p >= t0]))
+            if ar < 1.0: break
+            ib = (d_p >= t0) & (d_p < t1)
+            d1w = float(np.sum(w_p[ib & (s_p == 1)]))
+            d2w = float(np.sum(w_p[ib & (s_p == 2)]))
+            cif_w += sp_w * (d1w / ar)
+            sp_w *= max(1.0 - (d1w + d2w) / ar, 0.0)
+        v_maps["wb_face_wt"][b] = face_evy * cif_w * pay_pool
+        # Cause-2 from 2025-2026 only + Cause-1 from 2024-2026
+        c_25 = [r for r in c_post if r[1] >= 2025]
+        _, (_, _, k2_25, eta2_25) = _cs_weibull_cif(np.array([r[3] for r in c_25]), np.array([r[4] for r in c_25]), k2_fixed=k2_pool)
+        S_25 = np.exp(-((ts / eta1_b) ** k1_b + (ts / eta2_25) ** k2_25))
+        h1_25 = (k1_b / eta1_b) * ((ts / eta1_b) ** (k1_b - 1.0))
+        v_maps["wb_2526_h2"][b] = face_evy * float(np.sum(S_25 * h1_25) * (36.0 / 360.0)) * pay_pool
+        # Cause-specific Gamma survival (fit Cause-1 Gamma + Cause-2 Weibull)
+        e1_p = (s_p == 1).astype(float)
+        dp_pos = np.maximum(d_p, 1e-3)
+        res_gm = minimize(
+            lambda p: -float(np.sum(e1_p * stats.gamma.logpdf(dp_pos, np.exp(p[0]), scale=np.exp(p[1])) + (1.0 - e1_p) * stats.gamma.logsf(dp_pos, np.exp(p[0]), scale=np.exp(p[1])))),
+            [np.log(3.0), np.log(7.5)], method="Nelder-Mead",
+        )
+        ag, sg = float(np.exp(res_gm.x[0])), float(np.exp(res_gm.x[1]))
+        S_gm = stats.gamma.sf(ts, ag, scale=sg) * np.exp(-((ts / eta2_b) ** k2_b))
+        h1_gm = stats.gamma.pdf(ts, ag, scale=sg) / np.maximum(stats.gamma.sf(ts, ag, scale=sg), 1e-12)
+        v_maps["gamma_cs"][b] = face_evy * float(np.sum(S_gm * h1_gm) * (36.0 / 360.0)) * pay_pool
+        # Cause-specific Log-Normal survival (fit Cause-1 LogNormal + Cause-2 Weibull)
+        res_ln = minimize(
+            lambda p: -float(np.sum(e1_p * stats.lognorm.logpdf(dp_pos, np.exp(p[1]), scale=np.exp(p[0])) + (1.0 - e1_p) * stats.lognorm.logsf(dp_pos, np.exp(p[1]), scale=np.exp(p[0])))),
+            [np.log(20.0), np.log(0.6)], method="Nelder-Mead",
+        )
+        mu_ln, sig_ln = float(res_ln.x[0]), float(np.exp(res_ln.x[1]))
+        S_ln = stats.lognorm.sf(ts, sig_ln, scale=np.exp(mu_ln)) * np.exp(-((ts / eta2_b) ** k2_b))
+        h1_ln = stats.lognorm.pdf(ts, sig_ln, scale=np.exp(mu_ln)) / np.maximum(stats.lognorm.sf(ts, sig_ln, scale=np.exp(mu_ln)), 1e-12)
+        v_maps["lognorm_cs"][b] = face_evy * float(np.sum(S_ln * h1_ln) * (36.0 / 360.0)) * pay_pool
+
+        # Shortcuts (ALL wrong!)
+        # 1. Rigorous: Single-event Kaplan-Meier treating ABANDONED_INSOLVENT as right-censored!
+        s3_rig[b] = face_evy * _km_single_event(d_p, s_p) * pay_pool
+        # 2. Direct: Raw full-ledger 2021-2026 closed-cases recovery ratio (no survival model, no 2024 regime break!)
+        s3_dir[b] = face_evy * (float(np.sum(s_a == 1)) / max(float(np.sum(s_a > 0)), 1.0)) * pay_all
+        # 3. OFS: 2024-2026 closed-cases-only ratio (knows regime break & counts insolvencies, ignores OPEN cases -> understates LODZ, overstates slow-arbitration MALO into top 3!)
+        n_cl = float(np.sum(s_p > 0))
+        s3_ofs[b] = face_evy * (float(np.sum(s_p == 1)) / max(n_cl, 1.0)) * pay_pool
+        # 4. Cutoff: Mature 2021-2023 historical average only (misses 2024-2026 LODZ insolvency wave!)
+        s_pre = np.array([r[4] for r in c_pre])
+        s3_cut[b] = face_evy * (float(np.sum(s_pre == 1)) / len(s_pre)) * pay_pool
+        # 5. Over-correction: Over-extrapolate Lodz's regional insolvency hazard across ALL 7 books (crushes POMO-PORT & WIEL-AGRI below LODZ-TRAN!)
+        S_ov = np.exp(-((ts / eta1_b) ** k1_b + (ts / eta2_lodz) ** k2_lodz))
+        h1_ov = (k1_b / eta1_b) * ((ts / eta1_b) ** (k1_b - 1.0))
+        s3_over[b] = face_evy * float(np.sum(S_ov * h1_ov) * (36.0 / 360.0)) * pay_pool
+
+    variants = [s3_gold] + list(v_maps.values())
+
+    # Falsification F3: As of 2025-12-31 (t_cut = 60.0m), take all 2024-2025 cases STILL OPEN at 60.0m,
+    # predict their 2026 conditional recovery probability over [a0, min(a0 + 12, 36)]!
+    errs_f3 = {k: [] for k in ("golden", "rigorous", "direct", "ofs", "cutoff", "over")}
+    # Fit Lodz 2024-2025 censored insolvency hazard for F3 over-correction
+    cl_tr = [r for r in cases if r[0] == "LODZ-TRAN" and 2024 <= r[1] <= 2025]
+    dl_tr = np.array([r[3] if (r[3] <= 60.0 - r[2] and r[4] in (1, 2)) else (60.0 - r[2]) for r in cl_tr])
+    sl_tr = np.array([r[4] if (r[3] <= 60.0 - r[2] and r[4] in (1, 2)) else 0 for r in cl_tr])
+    _, (_, _, k2_lt, eta2_lt) = _cs_weibull_cif(dl_tr, sl_tr, k1_fixed=k1_pool, k2_fixed=k2_pool)
+    for b in BOOKS:
+        # Train strictly on cases opened 2024-2025 censored at 60.0m
+        c_tr = [r for r in cases if r[0] == b and 2024 <= r[1] <= 2025]
+        d_tr, s_tr = [], []
+        open_25 = []
+        for r in c_tr:
+            open_m, dur_end, st_end = r[2], r[3], r[4]
+            age_60 = 60.0 - open_m
+            if dur_end <= age_60 and st_end in (1, 2):
+                d_tr.append(dur_end); s_tr.append(st_end)
+            else:
+                d_tr.append(age_60); s_tr.append(0)
+                rec_26 = 1.0 if (st_end == 1 and dur_end <= min(72.0 - open_m, 36.0)) else 0.0
+                open_25.append((age_60, min(age_60 + 12.0, 36.0), rec_26))
+        d_tr = np.array(d_tr); s_tr = np.array(s_tr)
+        _, (k1_t, eta1_t, k2_t, eta2_t) = _cs_weibull_cif(d_tr, s_tr, k1_fixed=k1_pool, k2_fixed=k2_pool)
+        act_26 = float(np.mean([x[2] for x in open_25]))
+        pg_l, pr_l, po_l = [], [], []
+        for a0, a1, _ in open_25:
+            ts_w = np.linspace(a0, a1, 49)
+            mids = 0.5 * (ts_w[:-1] + ts_w[1:])
+            dt_w = (a1 - a0) / 48.0
+            S0 = float(np.exp(-((a0 / eta1_t) ** k1_t + (a0 / eta2_t) ** k2_t)))
+            Sm = np.exp(-((mids / eta1_t) ** k1_t + (mids / eta2_t) ** k2_t))
+            h1m = (k1_t / eta1_t) * ((mids / eta1_t) ** (k1_t - 1.0))
+            pg_l.append(float(np.sum(Sm * h1m) * dt_w) / max(S0, 1e-9))
+            # Rigorous single-event (ignores Cause 2!)
+            pr_l.append(1.0 - float(np.exp(-((a1 / eta1_t) ** k1_t - (a0 / eta1_t) ** k1_t))))
+            # Over-corrected (Lodz insolvency hazard applied to every book)
+            S0o = float(np.exp(-((a0 / eta1_t) ** k1_t + (a0 / eta2_lt) ** k2_lt)))
+            Smo = np.exp(-((mids / eta1_t) ** k1_t + (mids / eta2_lt) ** k2_lt))
+            po_l.append(float(np.sum(Smo * h1m) * dt_w) / max(S0o, 1e-9))
+        # Direct: full 2021-2025 closed-case recovery rate applied flat to open cases
+        c_2125 = [r for r in cases if r[0] == b and r[1] <= 2025]
+        s_2125 = np.array([r[4] if (r[3] <= 60.0 - r[2] and r[4] in (1, 2)) else (3 if (60.0 - r[2] >= 36.0 and r[4] == 3) else 0) for r in c_2125])
+        dir_p = float(np.sum(s_2125 == 1)) / max(float(np.sum(s_2125 > 0)), 1.0)
+        # OFS: 2024-2025 closed-only ratio applied flat to open cases
+        ofs_p = float(np.sum(s_tr == 1)) / max(float(np.sum(s_tr > 0)), 1.0)
+        # Cutoff: 2021-2023 mature recovery rate applied flat
+        c_pre = [r for r in cases if r[0] == b and r[1] <= 2023]
+        cut_p = float(np.mean([1.0 if r[4] == 1 else 0.0 for r in c_pre]))
+
+        errs_f3["golden"].append(abs(float(np.mean(pg_l)) - act_26))
+        errs_f3["rigorous"].append(abs(float(np.mean(pr_l)) - act_26))
+        errs_f3["direct"].append(abs(dir_p - act_26))
+        errs_f3["ofs"].append(abs(ofs_p - act_26))
+        errs_f3["cutoff"].append(abs(cut_p - act_26))
+        errs_f3["over"].append(abs(float(np.mean(po_l)) - act_26))
+
+    f3 = {k: float(np.mean(v)) for k, v in errs_f3.items()}
+    return dict(
+        gold=s3_gold, variants=variants,
+        rigorous=s3_rig, direct=s3_dir, ofs=s3_ofs, cutoff=s3_cut, over=s3_over,
+        f3=f3,
+    )
+
+
+def verify_setting_grids(s1_res, s2_res, s3_res, world):
+    """ae23e84 multi-unit setting-grid proof: confirm no single shortcut setting lands >= 2 graded units of any step."""
+    def _band(vals, g):
+        lo = min(min(vals), g * 0.97)
+        hi = max(max(vals), g * 1.03)
+        return lo, hi
+
+    s1_graded = ["SLAS-HAUL", "MAZO-DIST"]
+    s2_graded = ["WIEL-AGRI", "DOLN-CONS"]
+    s3_graded = ["LODZ-TRAN", "MALO-COLD"]
+
+    b1 = {b: _band([v[b] for v in s1_res["variants"]], s1_res["gold"][b]) for b in s1_graded}
+    b2 = {b: _band([v[b] for v in s2_res["variants"]], s2_res["gold"][b]) for b in s2_graded}
+    b3 = {b: _band([v[b] for v in s3_res["variants"]], s3_res["gold"][b]) for b in s3_graded}
+
+    # Grid 1a: Flat Paid-CL scale factor across [0.55 .. 1.55]
+    max_g1 = 0
+    for mult in np.linspace(0.55, 1.55, 101):
+        hits = sum(1 for b in s1_graded if b1[b][0] <= s1_res["rigorous"][b] * mult <= b1[b][1])
+        max_g1 = max(max_g1, hits)
+
+    # Grid 1b: Flat Incurred-CL scale factor across [0.55 .. 1.55]
+    max_g1_inc = 0
+    for mult in np.linspace(0.55, 1.55, 101):
+        hits = sum(1 for b in s1_graded if b1[b][0] <= s1_res["inc_cl"][b] * mult <= b1[b][1])
+        max_g1_inc = max(max_g1_inc, hits)
+
+    # Grid 2: Flat uniform endorsement multiplier across [0.65 .. 1.35] applied to extensive-only logistic EVY
+    max_g2 = 0
+    for mult in np.linspace(0.65, 1.35, 141):
+        hits = sum(1 for b in s2_graded if b2[b][0] <= s2_res["rigorous"][b] * mult <= b2[b][1])
+        max_g2 = max(max_g2, hits)
+
+    # Grid 3a: Flat haircut across [0.20 .. 1.30] applied to single-event KM
+    max_g3_km = 0
+    for mult in np.linspace(0.20, 1.30, 111):
+        hits = sum(1 for b in s3_graded if b3[b][0] <= s3_res["rigorous"][b] * mult <= b3[b][1])
+        max_g3_km = max(max_g3_km, hits)
+
+    # Grid 3b: Flat gross-up across [0.60 .. 2.50] applied to 2024-2026 closed-cases-only ratio
+    max_g3_cl = 0
+    for mult in np.linspace(0.60, 2.50, 191):
+        hits = sum(1 for b in s3_graded if b3[b][0] <= s3_res["ofs"][b] * mult <= b3[b][1])
+        max_g3_cl = max(max_g3_cl, hits)
+
+    return dict(
+        max_S1_paid_cl_scale=max_g1,
+        max_S1_inc_cl_scale=max_g1_inc,
+        max_S2_flat_mult=max_g2,
+        max_S3_km_scale=max_g3_km,
+        max_S3_closed_scale=max_g3_cl,
+    )
+
+
+def build_spec(seed=SEED):
+    world = simulate_world(seed)
+    s1 = fit_s1_all(world)
+    s2 = fit_s2_all(world)
+    s3 = fit_s3_all(world)
+
+    roac_truth = _roac_from_components(world["s1_truth"], world["s2_truth"], world["s3_truth"])
+    roac_gold = _roac_from_components(s1["gold"], s2["gold"], s3["gold"])
+
+    # Family of >= 12 combined defensible rebuilds (varying S1, S2, S3 independently & jointly)
+    roac_fam_list = []
+    for v1 in s1["variants"]:
+        roac_fam_list.append(_roac_from_components(v1, s2["gold"], s3["gold"]))
+    for v2 in s2["variants"]:
+        roac_fam_list.append(_roac_from_components(s1["gold"], v2, s3["gold"]))
+    for v3 in s3["variants"]:
+        roac_fam_list.append(_roac_from_components(s1["gold"], s2["gold"], v3))
+
+    # Lattice
+    lat = {
+        "S1": _roac_from_components(s1["rigorous"], s2["gold"], s3["gold"]),
+        "S2": _roac_from_components(s1["gold"], s2["rigorous"], s3["gold"]),
+        "S3": _roac_from_components(s1["gold"], s2["gold"], s3["rigorous"]),
+        "S1+S2": _roac_from_components(s1["rigorous"], s2["rigorous"], s3["gold"]),
+        "S1+S3": _roac_from_components(s1["rigorous"], s2["gold"], s3["rigorous"]),
+        "S2+S3": _roac_from_components(s1["gold"], s2["rigorous"], s3["rigorous"]),
+        "S1+S2+S3": _roac_from_components(s1["rigorous"], s2["rigorous"], s3["rigorous"]),
+    }
+
+    roac_dir = _roac_from_components(s1["direct"], s2["direct"], s3["direct"])
+    roac_rig = lat["S1+S2+S3"]
+    roac_rig_inc = _roac_from_components(s1["inc_cl"], s2["rigorous"], s3["rigorous"])
+    roac_over_s1 = _roac_from_components(s1["over"], s2["gold"], s3["gold"])
+    roac_over_s2 = _roac_from_components(s1["gold"], s2["over"], s3["gold"])
+    roac_over_s3 = _roac_from_components(s1["gold"], s2["gold"], s3["over"])
+    roac_gen = _roac_from_components(s1["over"], s2["over"], s3["over"])
+    roac_cut = _roac_from_components(s1["cutoff"], s2["cutoff"], s3["cutoff"])
+
+    def _blend(a, b_d, w):
+        return {k: w * a[k] + (1.0 - w) * b_d[k] for k in BOOKS}
+
+    roac_hedge20 = _roac_from_components(_blend(s1["gold"], s1["rigorous"], 0.20), _blend(s2["gold"], s2["rigorous"], 0.20), _blend(s3["gold"], s3["rigorous"], 0.20))
+    roac_hedge40 = _roac_from_components(_blend(s1["gold"], s1["rigorous"], 0.40), _blend(s2["gold"], s2["rigorous"], 0.40), _blend(s3["gold"], s3["rigorous"], 0.40))
+
+    roac_ofs_s1 = _roac_from_components(s1["ofs"], s2["gold"], s3["gold"])
+    roac_ofs_s2 = _roac_from_components(s1["gold"], s2["ofs"], s3["gold"])
+    roac_ofs_s3 = _roac_from_components(s1["gold"], s2["gold"], s3["ofs"])
+    roac_inc_cl = _roac_from_components(s1["inc_cl"], s2["gold"], s3["gold"])
+
+    # Composite out-of-time falsification ratio (golden = 1.00; every rival >= 3.0x)
+    def _comp(k):
+        return (s1["f1"][k] / s1["f1"]["golden"] + s2["f2"][k] / s2["f2"]["golden"] + s3["f3"][k] / s3["f3"]["golden"]) / 3.0
+
+    members = {}
+    for b in BOOKS:
+        members[b] = dict(
+            truth=roac_truth[b],
+            golden=roac_gold[b],
+            family=[f[b] for f in roac_fam_list],
+            routes=dict(direct=roac_dir[b], rigorous=roac_rig[b], rigorous_inc=roac_rig_inc[b]),
         )
 
-    savings_per_tiv = float(-late)
-    out = {
-        b: float(savings_per_tiv * tiv_2027[b] * max(0.0, BRANCH_META[b]["s3_p2027"] - p2026[b]))
-        for b in BRANCHES
-    }
-    return out, savings_per_tiv
-
-
-def compute_s3_shortcuts(s3_world):
-    """Compute realistic failed routes for Step 3: direct, rigorous, ofs, cutoff, over."""
-    rows_2124 = [r for r in s3_world["plant_year_rows"] if r["year"] in (2021, 2022, 2023, 2024)]
-    y = np.array([r["ceded_mb_loss_eur_m"] / max(r["machinery_tiv_eur_m"], 1e-6) for r in rows_2124], dtype=float)
-    d = np.array([float(r["sensor_installed"]) for r in rows_2124], dtype=float)
-    z = np.array([float(r["subsidy_voucher_offered"]) for r in rows_2124], dtype=float)
-    w = np.array([float(r["machinery_tiv_eur_m"]) for r in rows_2124], dtype=float)
-    p2026, tiv_2027 = s3_world["p2026_obs"], s3_world["tiv_2027_obs"]
-
-    cols = [np.ones(len(rows_2124)), d]
-    for b in BRANCHES[1:]:
-        cols.append(np.array([1.0 if r["branch"] == b else 0.0 for r in rows_2124]))
-    for c in ["CNC_PRECISION", "PROCESS_PRESS", "THERMAL_REACTOR"]:
-        cols.append(np.array([1.0 if r["mach_class"] == c else 0.0 for r in rows_2124]))
-    for yr in [2022, 2023, 2024]:
-        cols.append(np.array([1.0 if r["year"] == yr else 0.0 for r in rows_2124]))
-    cols.append(np.array([float(r["plant_age_yrs"]) for r in rows_2124]))
-    X_ols = np.column_stack(cols)
-    sw = np.sqrt(w)
-    beta_ols, *_ = np.linalg.lstsq(X_ols * sw[:, None], y * sw, rcond=None)
-    direct_sav_rate = max(0.0, float(-beta_ols[1]))
-    direct = {b: float(direct_sav_rate * tiv_2027[b] * max(0.0, BRANCH_META[b]["s3_p2027"] - p2026[b])) for b in BRANCHES}
-
-    w1, w0 = w * z, w * (1.0 - z)
-    itt_sav_rate = max(0.0, float(-(np.sum(w1 * y) / np.sum(w1) - np.sum(w0 * y) / np.sum(w0))))
-    rigorous = {b: float(itt_sav_rate * tiv_2027[b] * max(0.0, BRANCH_META[b]["s3_p2027"] - p2026[b])) for b in BRANCHES}
-
-    # cutoff: 2024-only as-treated OLS (recent snapshot without IV!)
-    rows_24 = [r for r in rows_2124 if r["year"] == 2024]
-    y24 = np.array([r["ceded_mb_loss_eur_m"] / max(r["machinery_tiv_eur_m"], 1e-6) for r in rows_24], dtype=float)
-    d24 = np.array([float(r["sensor_installed"]) for r in rows_24], dtype=float)
-    w24 = np.array([float(r["machinery_tiv_eur_m"]) for r in rows_24], dtype=float)
-    cut_rate = max(0.0, float(-(np.sum(w24 * d24 * y24) / np.sum(w24 * d24) - np.sum(w24 * (1 - d24) * y24) / np.sum(w24 * (1 - d24)))))
-    cutoff = {b: float(cut_rate * tiv_2027[b] * max(0.0, BRANCH_META[b]["s3_p2027"] - p2026[b])) for b in BRANCHES}
-
-    _, late_sav_rate = fit_s3_blind(s3_world, mode="golden")
-    mean_dp = sum(tiv_2027[b] * (BRANCH_META[b]["s3_p2027"] - p2026[b]) for b in BRANCHES) / sum(tiv_2027.values())
-    ofs = {b: float(late_sav_rate * tiv_2027[b] * mean_dp) for b in BRANCHES}
-    over = {b: float(late_sav_rate * tiv_2027[b] * BRANCH_META[b]["s3_p2027"]) for b in BRANCHES}
-
-    return dict(direct=direct, rigorous=rigorous, ofs=ofs, cutoff=cutoff, over=over)
-
-
-# =============================================================================
-# HELD-OUT OUT-OF-TIME FALSIFICATION F1-F3 (2025-2026 ONLY — ZERO 2027 DATA!)
-# =============================================================================
-
-def compute_falsification(s1_world, s2_world, s3_world):
-    """Three native-unit held-out falsification checks (zero 2027 target observed)."""
-    # --- F1: Out-of-time 2024-2026 shifted-cluster 72h XoL recovery MAE (EUR M/cluster-yr) ---
-    # Train strictly on 2019-2023; evaluate across 2024-2026 (3 full held-out years!) on the 8 shifted
-    # clusters (4 expanding 2->13, 4 contracting 13->2) pooled by direction stratum.
-    train_1923 = [r for r in s1_world["site_claims"] if r["year"] <= 2023]
-    val_2426 = [r for r in s1_world["site_claims"] if r["year"] in (2024, 2025, 2026)]
-    occs_tr = _group_claims_72h(train_1923, window_hours=72.0)
-    occs_va = _group_claims_72h(val_2426, window_hours=72.0)
-
-    act_map = s1_world["active_map"]
-    n_act_lk = {(yr, cid): len(rows) for (yr, cid), rows in act_map.items()}
-    multi_tr = [dict(o, n_act=n_act_lk[(o["year"], o["cluster_id"])]) for o in occs_tr if o["n_sites_hit"] >= 2 and n_act_lk.get((o["year"], o["cluster_id"]), 0) >= 2]
-    sr_tr = np.array([cl["gross_claim_eur_m"] / max(cl["tiv_eur_m"], 1e-6) for o in multi_tr for cl in o["claims"]], dtype=float)
-    n_a = np.array([o["n_act"] for o in multi_tr if o["n_act"] >= 4], dtype=float)
-    k_a = np.array([o["n_sites_hit"] for o in multi_tr if o["n_act"] >= 4], dtype=float)
-    p_grid = np.linspace(0.30, 0.90, 241)
-    p_tr = float(p_grid[int(np.argmin([
-        -float(np.sum(k_a * np.log(p) + (n_a - k_a) * np.log(1 - p) - np.log(np.maximum(1 - (1 - p) ** n_a - n_a * p * (1 - p) ** (n_a - 1), 1e-12))))
-        for p in p_grid
-    ]))])
-    den_tr = sum(
-        1 - (1 - p_tr) ** n_act_lk[(yr, cid)] - n_act_lk[(yr, cid)] * p_tr * (1 - p_tr) ** (n_act_lk[(yr, cid)] - 1)
-        for yr in range(2019, 2024) for cid in s1_world["clusters"] if n_act_lk.get((yr, cid), 0) >= 3
-    )
-    lam_tr = sum(1.0 for o in multi_tr if o["n_act"] >= 3) / max(den_tr, 1e-9)
-    ml_tr, sl_tr = float(np.mean(np.log(sr_tr))), float(np.std(np.log(sr_tr), ddof=1))
-
-    lill_tiv_tr = sum(r["tiv_eur_m"] for yr in range(2019, 2024) for r in s1_world["sites_by_year"][yr] if r["branch"] == "LILL-TEXT")
-    over_tr_rate = sum(o["xol_rec"] for o in occs_tr if o["branch"] == "LILL-TEXT") / lill_tiv_tr
-
-    # Linear regression of cluster annual XoL on site count (ofs_S1 linear site-count approximation)
-    X_c, y_c = [], []
-    for yr in range(2019, 2024):
-        for cid in s1_world["clusters"]:
-            n_s = n_act_lk.get((yr, cid), 0)
-            if n_s == 0:
-                continue
-            X_c.append([1.0, float(n_s)])
-            y_c.append(sum(o["xol_rec"] for o in occs_tr if o["year"] == yr and o["cluster_id"] == cid))
-    c_ofs_tr, *_ = np.linalg.lstsq(np.asarray(X_c), np.asarray(y_c), rcond=None)
-
-    # Evaluate F1 across all 2024-2026 active clusters grouped into 3 support-size regimes
-    # (Dispersed N<=2, Mid N=3..6, Dense N>=13 — including the 8 shifted clusters!)
-    # A linear site-count model (ofs) cannot match the convex hockey-stick across all three regimes!
-    rng_f1 = np.random.default_rng(SEED + 5101)
-    f1_regimes = {r: {k: [] for k in ("actual", "golden", "direct", "rigorous", "ofs", "cutoff", "over")}
-                  for r in ("dispersed", "mid", "dense")}
-    # Also compute branch-level ofs linear fit on 2019-2023 (matching actual ofs_S1!)
-    for cid in s1_world["clusters"]:
-        act_rows = act_map.get((2024, cid), [])
-        if not act_rows:
-            continue
-        n_s = len(act_rows)
-        rkey = "dispersed" if n_s <= 2 else ("mid" if n_s <= 6 else "dense")
-        actual_2426 = sum(o["xol_rec"] for o in occs_va if o["cluster_id"] == cid) / 3.0
-        tivs = np.array([r["tiv_eur_m"] for r in act_rows], dtype=float)
-        c_tiv = float(np.sum(tivs))
-        hits = rng_f1.random((12000, n_s)) < p_tr
-        sevs = rng_f1.lognormal(ml_tr, sl_tr, size=(12000, n_s))
-        pred_gold = lam_tr * float(np.mean(np.clip(np.sum(hits * sevs * tivs[None, :], axis=1) - XOL_ATTACH, 0.0, XOL_LIMIT)))
-        pred_dir = sum(o["xol_rec"] for o in occs_tr if o["cluster_id"] == cid and o["year"] >= 2021) / 3.0
-        tiv_early = sum(r["tiv_eur_m"] for yr in range(2019, 2024) for r in act_map.get((yr, cid), []))
-        rec_early = sum(o["xol_rec"] for o in occs_tr if o["cluster_id"] == cid)
-        pred_rig = (rec_early / max(tiv_early, 1e-6)) * c_tiv if tiv_early > 0 else 0.0
-        tiv_23 = sum(r["tiv_eur_m"] for r in act_map.get((2023, cid), []))
-        rec_23 = sum(o["xol_rec"] for o in occs_tr if o["year"] == 2023 and o["cluster_id"] == cid)
-        pred_cut = (rec_23 / max(tiv_23, 1e-6)) * c_tiv if tiv_23 > 0 else 0.0
-        pred_ofs = max(0.0, float(c_ofs_tr[0] + c_ofs_tr[1] * n_s))
-        pred_ov = over_tr_rate * c_tiv
-        for k, val in [("actual", actual_2426), ("golden", pred_gold), ("direct", pred_dir), ("rigorous", pred_rig), ("ofs", pred_ofs), ("cutoff", pred_cut), ("over", pred_ov)]:
-            f1_regimes[rkey][k].append(val)
-
-    f1_mae = {
-        k: float(np.mean([abs(np.mean(f1_regimes[rk][k]) - np.mean(f1_regimes[rk]["actual"])) for rk in ("dispersed", "mid", "dense")]))
-        for k in ("golden", "direct", "rigorous", "ofs", "cutoff", "over")
-    }
-
-    # --- F2: Out-of-time 2024-2026 parent-group captive recovery MAE (EUR M/group-yr) ---
-    # Train strictly on 2019-2023; evaluate across 2024-2026 across 2 high-sample pooled strata:
-    # Steady groups vs 2024 Consolidated/Large groups (>= 380M exposure, incl. GRP-08..10!)
-    r_1923 = [r for r in s2_world["sub_year_rows"] if r["year"] <= 2023]
-    rate_tr = sum(r["working_loss_eur_m"] for r in r_1923) / sum(r["rev_exposure_eur_m"] for r in r_1923)
-    gy_l, gy_e = {}, {}
-    for r in r_1923:
-        k = (r["year"], r["parent_group_id"])
-        gy_l[k] = gy_l.get(k, 0.0) + r["working_loss_eur_m"]
-        gy_e[k] = gy_e.get(k, 0.0) + r["rev_exposure_eur_m"]
-    sig_tr = float(np.std([np.log(max(gy_l[k] / (gy_e[k] * rate_tr), 1e-6)) for k in gy_l], ddof=1))
-
-    strata_f2 = {s: {k: [] for k in ("actual", "golden", "direct", "rigorous", "ofs", "cutoff", "over")} for s in ("below_380", "large_380")}
-    for g, term in s2_world["group_terms"].items():
-        act_rows = [r for r in s2_world["group_year_rows"] if r["parent_group_id"] == g and r["year"] in (2024, 2025, 2026)]
-        if not act_rows:
-            continue
-        exp_2426 = float(np.mean([r["total_exposure_eur_m"] for r in act_rows]))
-        skey = "below_380" if exp_2426 < 380.0 else "large_380"
-        actual_g = float(np.mean([r["captive_recovery_eur_m"] for r in act_rows]))
-        mu_g_2426 = exp_2426 * rate_tr
-        pred_gold = lognormal_stoploss(mu_g_2426, sig_tr, term["attach"], term["limit"])
-        h_2123 = [r for r in s2_world["group_year_rows"] if r["parent_group_id"] == g and r["year"] in (2021, 2022, 2023)]
-        pred_dir = float(np.mean([r["captive_recovery_eur_m"] for r in h_2123])) if h_2123 else 0.0
-        h_23 = [r for r in s2_world["group_year_rows"] if r["parent_group_id"] == g and r["year"] == 2023]
-        pred_cut = float(h_23[0]["captive_recovery_eur_m"]) if h_23 else 0.0
-        g_subs_24 = [s for s in s2_world["subsidiaries"] if s["groups"][2024] == g]
-        pred_rig = sum(
-            lognormal_stoploss(
-                sum((s["exps"][2024] + s["exps"][2025] + s["exps"][2026]) / 3.0 for s in g_subs_24 if s["branch"] == b) * rate_tr,
-                sig_tr, term["attach"], term["limit"],
-            )
-            for b in BRANCHES
-            if any(s["branch"] == b for s in g_subs_24)
+    def _step_fig(fid, step_id, book, s_obj, own_sid):
+        g = s_obj["gold"][book]
+        fam = [v[book] for v in s_obj["variants"]]
+        rig_v = s_obj["rigorous"][book]
+        lat_f = {}
+        for lk in lat:
+            lat_f[lk] = rig_v if own_sid in lk.split("+") else g
+        return dict(
+            id=fid, step=step_id, weight=1.0,
+            golden=g, family=fam, lattice=lat_f,
+            routes=dict(
+                direct=s_obj["direct"][book],
+                rigorous=rig_v,
+                generous=s_obj["over"][book],
+                cutoff=s_obj["cutoff"][book],
+                hedge=0.20 * g + 0.80 * rig_v,
+                **{"hedge:40_60": 0.40 * g + 0.60 * rig_v},
+            ),
         )
-        pred_ofs = min(max(mu_g_2426 - term["attach"], 0.0), term["limit"])
-        g_subs_23 = [s for s in s2_world["subsidiaries"] if s["groups"][2023] == g]
-        mu_g_23_struct = sum((s["exps"][2024] + s["exps"][2025] + s["exps"][2026]) / 3.0 for s in g_subs_23) * rate_tr
-        pred_ov = lognormal_stoploss(mu_g_23_struct, sig_tr * 1.45, term["attach"], term["limit"])
-        for k, val in [("actual", actual_g), ("golden", pred_gold), ("direct", pred_dir), ("rigorous", pred_rig), ("ofs", pred_ofs), ("cutoff", pred_cut), ("over", pred_ov)]:
-            strata_f2[skey][k].append(val)
 
-    f2_mae = {
-        k: float(np.mean([abs(np.mean(strata_f2[sk][k]) - np.mean(strata_f2[sk]["actual"])) for sk in ("below_380", "large_380") if strata_f2[sk]["actual"]]))
-        for k in ("golden", "direct", "rigorous", "ofs", "cutoff", "over")
-    }
+    figures = [
+        _step_fig("S1_SLAS_lc", "Step1", "SLAS-HAUL", s1, "S1"),
+        _step_fig("S1_MAZO_lc", "Step1", "MAZO-DIST", s1, "S1"),
+        _step_fig("S2_WIEL_evy", "Step2", "WIEL-AGRI", s2, "S2"),
+        _step_fig("S2_DOLN_evy", "Step2", "DOLN-CONS", s2, "S2"),
+        _step_fig("S3_LODZ_subrog", "Step3", "LODZ-TRAN", s3, "S3"),
+        _step_fig("S3_MALO_subrog", "Step3", "MALO-COLD", s3, "S3"),
+    ]
 
-    # --- F3: Out-of-time 2025 high-compliance prerequisite trial realized ceded loss-reduction error ---
-    _, late_tr = fit_s3_blind(s3_world, mode="golden", years_iv=[2021, 2022, 2023, 2024])
-    r2124 = [r for r in s3_world["plant_year_rows"] if r["year"] <= 2024]
-    y21 = np.array([r["ceded_mb_loss_eur_m"] / r["machinery_tiv_eur_m"] for r in r2124])
-    d21 = np.array([float(r["sensor_installed"]) for r in r2124])
-    z21 = np.array([float(r["subsidy_voucher_offered"]) for r in r2124])
-    w21 = np.array([float(r["machinery_tiv_eur_m"]) for r in r2124])
-    X_o = np.column_stack([np.ones(len(r2124)), d21])
-    b_o, *_ = np.linalg.lstsq(X_o * np.sqrt(w21)[:, None], y21 * np.sqrt(w21), rcond=None)
-    rate_dir = max(0.0, float(-b_o[1]))
-    rate_itt = max(0.0, float(-(np.sum(w21 * z21 * y21) / np.sum(w21 * z21) - np.sum(w21 * (1 - z21) * y21) / np.sum(w21 * (1 - z21)))))
-    r24 = [r for r in r2124 if r["year"] == 2024]
-    y24 = np.array([r["ceded_mb_loss_eur_m"] / r["machinery_tiv_eur_m"] for r in r24])
-    d24 = np.array([float(r["sensor_installed"]) for r in r24])
-    w24 = np.array([float(r["machinery_tiv_eur_m"]) for r in r24])
-    rate_cut = max(0.0, float(-(np.sum(w24 * d24 * y24) / np.sum(w24 * d24) - np.sum(w24 * (1 - d24) * y24) / np.sum(w24 * (1 - d24)))))
-
-    r25 = [r for r in s3_world["plant_year_rows"] if r["year"] == 2025]
-    hi = [r for r in r25 if r["subsidy_voucher_offered"] == 1]
-    lo = [r for r in r25 if r["subsidy_voucher_offered"] == 0]
-    y_hi = sum(r["ceded_mb_loss_eur_m"] for r in hi) / sum(r["machinery_tiv_eur_m"] for r in hi)
-    y_lo = sum(r["ceded_mb_loss_eur_m"] for r in lo) / sum(r["machinery_tiv_eur_m"] for r in lo)
-    d_hi = sum(r["machinery_tiv_eur_m"] * r["sensor_installed"] for r in hi) / sum(r["machinery_tiv_eur_m"] for r in hi)
-    d_lo = sum(r["machinery_tiv_eur_m"] * r["sensor_installed"] for r in lo) / sum(r["machinery_tiv_eur_m"] for r in lo)
-    actual_25 = (y_lo - y_hi) * 100.0
-    dp_25 = d_hi - d_lo
-    preds_f3 = dict(
-        golden=late_tr * dp_25 * 100.0,
-        direct=rate_dir * dp_25 * 100.0,
-        rigorous=rate_itt * 100.0,
-        ofs=late_tr * 0.32 * 100.0,
-        cutoff=rate_cut * dp_25 * 100.0,
-        over=late_tr * d_hi * 100.0,
+    spec = dict(
+        name="ag_task10",
+        rubric="v6",
+        call="top_k",
+        k=TOP_K,
+        members=members,
+        steps=dict(
+            Step1=dict(title="Projected 2027 ultimate gross indemnity loss cost per vehicle-year (operational-time Berquist-Sherman development)", stumps=["S1"], share=25.0),
+            Step2=dict(title="Projected 2027 retained earned vehicle-years under filed tariff revisions (extensive + mid-term intensive fleet response)", stumps=["S2"], share=25.0),
+            Step3=dict(title="Projected 2027 ultimate third-party subrogation recovery offset per vehicle-year (competing-risks CIF)", stumps=["S3"], share=25.0),
+        ),
+        stumps=dict(
+            S1=dict(
+                axis="when",
+                opens="SLAS-HAUL",
+                said_out_loud="Regional claims disposal speed and case-reserve adequacy shifted in 2024-2026 so immature accident years must be developed on operational closure fraction rather than calendar lag",
+                steps_left=4,
+                precedents=["L12", "L22", "L61"],
+                sides=dict(over=roac_over_s1),
+                one_fact_shortcut=dict(
+                    members=roac_ofs_s1,
+                    figures=dict(S1_SLAS_lc=s1["ofs"]["SLAS-HAUL"], S1_MAZO_lc=s1["ofs"]["MAZO-DIST"]),
+                ),
+            ),
+            S2=dict(
+                axis="who",
+                opens="WIEL-AGRI",
+                said_out_loud="Multi-unit commercial fleets respond to filed tariff revisions along the intensive margin by adding or shedding vehicles mid-term beyond policy-level renewal elasticity",
+                steps_left=4,
+                precedents=["N01", "L17", "L67"],
+                sides=dict(over=roac_over_s2),
+                one_fact_shortcut=dict(
+                    members=roac_ofs_s2,
+                    figures=dict(S2_WIEL_evy=s2["ofs"]["WIEL-AGRI"], S2_DOLN_evy=s2["ofs"]["DOLN-CONS"]),
+                ),
+            ),
+            S3=dict(
+                axis="unit",
+                opens="LODZ-TRAN",
+                said_out_loud="Fast counterparty-insolvency abandonments and the 36-month statutory bar act as competing exits against third-party subrogation recoveries so 2027 recovery requires competing-risks cumulative incidence",
+                steps_left=4,
+                precedents=["L21", "L14", "L62"],
+                sides=dict(over=roac_over_s3),
+                one_fact_shortcut=dict(
+                    members=roac_ofs_s3,
+                    figures=dict(S3_LODZ_subrog=s3["ofs"]["LODZ-TRAN"], S3_MALO_subrog=s3["ofs"]["MALO-COLD"]),
+                ),
+            ),
+        ),
+        lattice=lat,
+        run_routes=dict(
+            generous=roac_gen,
+            calibrated=dict(none="No shipped file observes 2027 claim ultimates, 2027 retained fleet vehicle-years, or 2027 subrogation recoveries"),
+            hedge=roac_hedge20,
+            **{"hedge:40_60": roac_hedge40},
+            cutoff=roac_cut,
+        ),
+        falsification=dict(
+            check="Composite out-of-time 2025-2026 validation ratio (F1 incremental paid development MAE, F2 multi-unit rate-quartile earned-exposure MAE, F3 open-case 2026 conditional subrogation recovery MAE)",
+            observes_target=False,
+            truth=0.0,
+            golden=1.0,
+            rivals=dict(
+                direct=_comp("direct"),
+                rigorous=_comp("rigorous"),
+                ofs=_comp("ofs"),
+                cutoff=_comp("cutoff"),
+                over=_comp("over"),
+            ),
+        ),
+        figures=figures,
     )
-    f3_mae = {k: abs(v - actual_25) for k, v in preds_f3.items()}
 
-    composite = {
-        k: float((f1_mae[k] + f2_mae[k] + f3_mae[k]) / 3.0)
-        for k in ("golden", "direct", "rigorous", "ofs", "cutoff", "over")
-    }
-    return dict(f1_mae=f1_mae, f2_mae=f2_mae, f3_mae=f3_mae, composite=composite)
-
-
-# =============================================================================
-# MASTER SPEC & CORELIB V6 VERIFICATION
-# =============================================================================
-
-def build_spec():
-    s1_world = _build_s1_world(np.random.default_rng(SEED + 101))
-    s2_world = _build_s2_world(np.random.default_rng(SEED + 202))
-    s3_world = _build_s3_world(np.random.default_rng(SEED + 303))
-
-    s1_gold = fit_s1_blind(s1_world, mode="golden")
-    s2_gold = fit_s2_blind(s2_world, mode="golden")
-    s3_gold, s3_late_gold = fit_s3_blind(s3_world, mode="golden")
-
-    s1_sh = compute_s1_shortcuts(s1_world)
-    s2_sh = compute_s2_shortcuts(s2_world)
-    s3_sh = compute_s3_shortcuts(s3_world)
-
-    # 25 honest blind variants (8 per step -> 21 single-axis + 4 joint cross-combinations)
-    s1_modes = [
-        "golden", "emp_bootstrap", "gamma_mc", "analytic_gamma_compound",
-        "direct_cluster_tiv_curve", "window_48h", "window_96h", "eb_cluster_lambda",
-    ]
-    s2_modes = [
-        "golden", "emp_ratio_boot", "gamma_stoploss", "exact_prorata_mc",
-        "pooled_lognormal", "branch_rate_lognormal", "eb_group_vol", "recent_6y",
-    ]
-    s3_modes = [
-        "golden", "wald_unadj", "wald_unweighted", "full_controls",
-        "stratum_wald", "multiplicative_pct_iv", "plant_quarter_2sls", "winsor_99",
-    ]
-
-    s1_vars = {m: fit_s1_blind(s1_world, m) for m in s1_modes}
-    s2_vars = {m: fit_s2_blind(s2_world, m) for m in s2_modes}
-    s3_vars = {m: fit_s3_blind(s3_world, m)[0] for m in s3_modes}
-
-    def combine(c1, c2, c3):
-        return {b: c1[b] + c2[b] + c3[b] - BRANCH_META[b]["firm_cost_2027"] for b in BRANCHES}
-
-    truth_tot = combine(s1_world["s1_truth_2027"], s2_world["s2_truth_2027"], s3_world["s3_truth_2027"])
-    gold_tot = combine(s1_gold, s2_gold, s3_gold)
-
-    v_combos = []
-    for m in s1_modes[1:]:
-        v_combos.append((f"V_S1_{m}", s1_vars[m], s2_gold, s3_gold))
-    for m in s2_modes[1:]:
-        v_combos.append((f"V_S2_{m}", s1_gold, s2_vars[m], s3_gold))
-    for m in s3_modes[1:]:
-        v_combos.append((f"V_S3_{m}", s1_gold, s2_gold, s3_vars[m]))
-    v_combos += [
-        ("V_J1_boot_boot_wald", s1_vars["emp_bootstrap"], s2_vars["emp_ratio_boot"], s3_vars["wald_unadj"]),
-        ("V_J2_gamma_gamma_ctrl", s1_vars["gamma_mc"], s2_vars["gamma_stoploss"], s3_vars["full_controls"]),
-        ("V_J3_analytic_prorata_strat", s1_vars["analytic_gamma_compound"], s2_vars["exact_prorata_mc"], s3_vars["stratum_wald"]),
-        ("V_J4_eb_eb_mult", s1_vars["eb_cluster_lambda"], s2_vars["eb_group_vol"], s3_vars["multiplicative_pct_iv"]),
-    ]
-
-    r1, r2, r3 = s1_sh["rigorous"], s2_sh["rigorous"], s3_sh["rigorous"]
-    d1, d2, d3 = s1_sh["direct"], s2_sh["direct"], s3_sh["direct"]
-
-    lattice_steps = {
-        "S1": (r1, s2_gold, s3_gold),
-        "S2": (s1_gold, r2, s3_gold),
-        "S3": (s1_gold, s2_gold, r3),
-        "S1+S2": (r1, r2, s3_gold),
-        "S1+S3": (r1, s2_gold, r3),
-        "S2+S3": (s1_gold, r2, r3),
-        "S1+S2+S3": (r1, r2, r3),
-    }
-    lattice_tot = {k: combine(*v) for k, v in lattice_steps.items()}
-
-    direct_tot = combine(d1, d2, d3)
-    rigorous_tot = combine(r1, r2, r3)
-    generous_tot = combine(s1_sh["over"], s2_sh["over"], s3_sh["over"])
-    cutoff_tot = combine(s1_sh["cutoff"], s2_sh["cutoff"], s3_sh["cutoff"])
-
-    def blend(a_d, b_d, w):
-        return {b: w * a_d[b] + (1.0 - w) * b_d[b] for b in BRANCHES}
-
-    hedge_steps = (blend(s1_gold, r1, 0.20), blend(s2_gold, r2, 0.20), blend(s3_gold, r3, 0.20))
-    hedge45_steps = (blend(s1_gold, r1, 0.45), blend(s2_gold, r2, 0.45), blend(s3_gold, r3, 0.45))
-    hedge_tot = combine(*hedge_steps)
-    hedge45_tot = combine(*hedge45_steps)
-
-    over_s1_tot = combine(s1_sh["over"], s2_gold, s3_gold)
-    over_s2_tot = combine(s1_gold, s2_sh["over"], s3_gold)
-    over_s3_tot = combine(s1_gold, s2_gold, s3_sh["over"])
-
-    ofs_s1_tot = combine(s1_sh["ofs"], s2_gold, s3_gold)
-    ofs_s2_tot = combine(s1_gold, s2_sh["ofs"], s3_gold)
-    ofs_s3_tot = combine(s1_gold, s2_gold, s3_sh["ofs"])
-
-    fal = compute_falsification(s1_world, s2_world, s3_world)
-
-    members_spec = {}
-    for b in BRANCHES:
-        members_spec[b] = {
-            "lines": [THRESHOLD_SURPLUS],
-            "truth": truth_tot[b],
-            "golden": gold_tot[b],
-            "family": [combine(v1, v2, v3)[b] for _, v1, v2, v3 in v_combos],
-            "routes": {
-                "direct": direct_tot[b],
-                "rigorous": rigorous_tot[b],
-            },
-        }
-
-    def make_step_fig(fid, step_id, branch, step_idx):
-        gold_map = (s1_gold, s2_gold, s3_gold)[step_idx]
-        fam_vals = [(v1, v2, v3)[step_idx][branch] for _, v1, v2, v3 in v_combos]
-        lat_map = {k: v[step_idx][branch] for k, v in lattice_steps.items()}
-        r_map = {
-            "rigorous": (r1, r2, r3)[step_idx][branch],
-            "generous": (s1_sh["over"], s2_sh["over"], s3_sh["over"])[step_idx][branch],
-            "hedge": hedge_steps[step_idx][branch],
-            "hedge:45_55": hedge45_steps[step_idx][branch],
-            "cutoff": (s1_sh["cutoff"], s2_sh["cutoff"], s3_sh["cutoff"])[step_idx][branch],
-        }
-        return {
-            "id": fid, "step": step_id, "sentence": fid,
-            "golden": gold_map[branch], "family": fam_vals,
-            "lattice": lat_map, "routes": r_map,
-        }
-
-    figures_spec = [
-        make_step_fig("S1_LYON_xol", "Step1", "LYON-CHIM", 0),
-        make_step_fig("S1_MARS_xol", "Step1", "MARS-PORT", 0),
-        make_step_fig("S1_LILL_xol", "Step1", "LILL-TEXT", 0),
-        make_step_fig("S2_NANT_captive", "Step2", "NANT-NAVA", 1),
-        make_step_fig("S2_STRAS_captive", "Step2", "STRAS-MACH", 1),
-        make_step_fig("S3_TOUL_iot", "Step3", "TOUL-AERO", 2),
-        make_step_fig("S3_GREN_iot", "Step3", "GREN-ELEC", 2),
-    ]
-
-    stumps_spec = {
-        "S1": {
-            "axis": "unit",
-            "opens": "LYON-CHIM",
-            "said_out_loud": (
-                "72-hour industrial-corridor catastrophe events strike co-located insured sites simultaneously, "
-                "so per-occurrence XoL recoveries (EUR 3.50M xs EUR 1.20M) scale nonlinearly with 2027 cluster "
-                "site concentration rather than proportionally with branch TIV or total site count."
-            ),
-            "steps_left": 4,
-            "precedents": ["L35", "N01", "L39"],
-            "sides": {"over": over_s1_tot},
-            "one_fact_shortcut": {
-                "members": ofs_s1_tot,
-                "figures": {
-                    "S1_LYON_xol": s1_sh["ofs"]["LYON-CHIM"],
-                    "S1_MARS_xol": s1_sh["ofs"]["MARS-PORT"],
-                    "S1_LILL_xol": s1_sh["ofs"]["LILL-TEXT"],
-                },
-            },
-        },
-        "S2": {
-            "axis": "who",
-            "opens": "NANT-NAVA",
-            "said_out_loud": (
-                "Inuring captive stop-loss treaties attach at the parent holding group across all sister "
-                "subsidiaries in all seven branches after effective 2027 M&A consolidations, under correlated "
-                "parent-group annual operational loss volatility."
-            ),
-            "steps_left": 4,
-            "precedents": ["L08", "L16", "N09"],
-            "sides": {"over": over_s2_tot},
-            "one_fact_shortcut": {
-                "members": ofs_s2_tot,
-                "figures": {
-                    "S2_NANT_captive": s2_sh["ofs"]["NANT-NAVA"],
-                    "S2_STRAS_captive": s2_sh["ofs"]["STRAS-MACH"],
-                },
-            },
-        },
-        "S3": {
-            "axis": "against",
-            "opens": "TOUL-AERO",
-            "said_out_loud": (
-                "Mandatory 2027 IoT endorsement machinery-breakdown savings require instrumental-variable LATE "
-                "from randomized regional subsidy vouchers applied strictly to each branch's incremental "
-                "compliance jump above its actual 2026 baseline penetration."
-            ),
-            "steps_left": 4,
-            "precedents": ["L23", "N19", "L40"],
-            "sides": {"over": over_s3_tot},
-            "one_fact_shortcut": {
-                "members": ofs_s3_tot,
-                "figures": {
-                    "S3_TOUL_iot": s3_sh["ofs"]["TOUL-AERO"],
-                    "S3_GREN_iot": s3_sh["ofs"]["GREN-ELEC"],
-                },
-            },
-        },
-    }
-
-    steps_spec = {
-        "Step1": {
-            "title": "Projected 2027 72-hour industrial-corridor occurrence XoL recovery via cluster support modeling",
-            "stumps": ["S1"],
-            "share": 25.0,
-        },
-        "Step2": {
-            "title": "Projected 2027 inuring parent-group captive stop-loss credit via sister pooling and group volatility",
-            "stumps": ["S2"],
-            "share": 25.0,
-        },
-        "Step3": {
-            "title": "Projected 2027 mandatory IoT endorsement machinery-breakdown savings via IV LATE and incremental compliance",
-            "stumps": ["S3"],
-            "share": 25.0,
-        },
-    }
-
-    spec = {
-        "task": "ag_task10",
-        "rubric": "v6",
-        "v4_hardened": True,
-        "call": "lines",
-        "members": members_spec,
-        "stumps": stumps_spec,
-        "steps": steps_spec,
-        "lattice": lattice_tot,
-        "falsification": {
-            "check": (
-                "Three native-unit 2025-2026 held-out falsification checks (zero 2027 target observed): "
-                "F1 out-of-time 2025-2026 shifted-cluster (expand vs contract) 72h XoL recovery MAE (EUR M/cluster-yr); "
-                "F2 out-of-time 2025-2026 exposure-stratum parent-group captive stop-loss recovery MAE (EUR M/group-yr); "
-                "F3 out-of-time 2025 high-compliance prerequisite trial ceded loss-reduction error (EUR M/100M TIV)."
-            ),
-            "observes_target": False,
-            "truth": 0.0,
-            "golden": fal["composite"]["golden"],
-            "rivals": {
-                "direct": fal["composite"]["direct"],
-                "rigorous": fal["composite"]["rigorous"],
-                "ofs": fal["composite"]["ofs"],
-                "cutoff": fal["composite"]["cutoff"],
-                "over_all": fal["composite"]["over"],
-            },
-        },
-        "run_routes": {
-            "generous": generous_tot,
-            "calibrated": {
-                "none": (
-                    "No shipped file observes 2027 property claims, 2027 working-layer captive recoveries, "
-                    "or 2027 mandatory machinery-breakdown losses; forcing rests solely on native-unit "
-                    "2025-2026 held-out checks F1 to F3."
-                )
-            },
-            "hedge": hedge_tot,
-            "hedge:45_55": hedge45_tot,
-            "cutoff": cutoff_tot,
-        },
-        "figures": figures_spec,
-    }
-    return spec, dict(
-        s1_world=s1_world, s2_world=s2_world, s3_world=s3_world,
-        s1_gold=s1_gold, s2_gold=s2_gold, s3_gold=s3_gold, s3_late_gold=s3_late_gold,
-        s1_sh=s1_sh, s2_sh=s2_sh, s3_sh=s3_sh,
-        gold_tot=gold_tot, truth_tot=truth_tot, fal=fal, v_combos=v_combos,
-        s1_vars=s1_vars, s2_vars=s2_vars, s3_vars=s3_vars,
+    grids = verify_setting_grids(s1, s2, s3, world)
+    aux = dict(
+        world=world, s1=s1, s2=s2, s3=s3,
+        roac_gold=roac_gold, roac_truth=roac_truth, roac_rig=roac_rig, roac_dir=roac_dir,
+        roac_inc_cl=roac_inc_cl, roac_rig_inc=roac_rig_inc, grids=grids,
     )
+    return spec, aux
 
 
 if __name__ == "__main__":
-    spec, aux = build_spec()
-    print("=== Step 1 (XoL), Step 2 (Captive), Step 3 (IoT), Firm Cost, Net Surplus vs 0.00 EUR M ===")
-    for b in BRANCHES:
-        cost = BRANCH_META[b]["firm_cost_2027"]
+    spec, aux = build_spec(SEED)
+    print("\n--- AG_TASK10 V4 SUMMARY ---")
+    order = sorted(BOOKS, key=lambda b: aux["roac_gold"][b], reverse=True)
+    for rk, b in enumerate(order, 1):
         print(
-            f"  {b:10s}: S1={aux['s1_gold'][b]:5.2f} (dir={aux['s1_sh']['direct'][b]:4.2f}, rig={aux['s1_sh']['rigorous'][b]:4.2f}, ofs={aux['s1_sh']['ofs'][b]:4.2f}, ov={aux['s1_sh']['over'][b]:4.2f}) "
-            f"| S2={aux['s2_gold'][b]:5.2f} (dir={aux['s2_sh']['direct'][b]:4.2f}, rig={aux['s2_sh']['rigorous'][b]:4.2f}, ofs={aux['s2_sh']['ofs'][b]:4.2f}, ov={aux['s2_sh']['over'][b]:4.2f}) "
-            f"| S3={aux['s3_gold'][b]:5.2f} (dir={aux['s3_sh']['direct'][b]:4.2f}, rig={aux['s3_sh']['rigorous'][b]:4.2f}, ofs={aux['s3_sh']['ofs'][b]:4.2f}, ov={aux['s3_sh']['over'][b]:4.2f}) "
-            f"| Cost={cost:4.2f} | Surp={aux['gold_tot'][b]:+6.2f} ({'SWITCH' if aux['gold_tot'][b] >= 0 else 'RETAIN'})"
+            f"  #{rk} {b:10s}: RoAC={aux['roac_gold'][b]:+6.2f}% (truth {aux['roac_truth'][b]:+6.2f}% | "
+            f"rig {aux['roac_rig'][b]:+6.2f}% | dir {aux['roac_dir'][b]:+6.2f}% | incCL {aux['roac_inc_cl'][b]:+6.2f}%) "
+            f"S1={aux['s1']['gold'][b]:.0f} S2={aux['s2']['gold'][b]:.0f} S3={aux['s3']['gold'][b]:.0f}"
         )
-    print("S3 LATE savings/1M TIV:", round(aux["s3_late_gold"], 5), "| P_2026:", {b: round(v, 3) for b, v in aux["s3_world"]["p2026_obs"].items()})
-    print("Falsification:", {k: {rk: round(rv, 3) for rk, rv in v.items()} for k, v in aux["fal"].items()})
+    gold_top3 = tuple(sorted(order[:TOP_K]))
+    inc_top3 = tuple(sorted(sorted(BOOKS, key=aux["roac_inc_cl"].get, reverse=True)[:TOP_K]))
+    assert inc_top3 != gold_top3, f"Incurred CL alone did NOT flip call! {inc_top3}"
+    print(f"  Incurred CL alone top-3: {inc_top3} (flips call vs golden {gold_top3})")
+    print("  Setting grids (must be <= 1):", aux["grids"])
+    assert all(v <= 1 for v in aux["grids"].values()), f"ae23e84 setting-grid FAIL: {aux['grids']}"
+    print("  F1:", aux["s1"]["f1"])
+    print("  F2:", aux["s2"]["f2"])
+    print("  F3:", aux["s3"]["f3"])
+    print()
     sys.exit(corelib.run(spec))

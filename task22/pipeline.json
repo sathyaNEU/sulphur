@@ -2,92 +2,53 @@
  "task": "task22",
  "status": "READY",
  "domain": "energy-systems-utilities",
- "subdomain": "grid-reliability-outage-analysis",
+ "subdomain": "distribution-losses-energy-balance",
  "objective": "etl",
  "stage": 5,
  "stage_name": "ready",
- "updated": "2026-12-08",
+ "updated": "2026-12-09",
  "doctrine": "throughout",
- "call": "Ash Creek 1, Mesquite Flat 2, Pinnacle 1 and Turkey Creek 2 go on the 2027 worst-performing-circuit list (SAIDI 469.1, 460.6, 336.8 and 330.0 minutes for the reporting year October 2025 to September 2026, against 300); Cienega 1 (260.2) and Cienega 2 (258.7), which the outage ledger lists, stay off",
- "chain": "R1 independent step 1 (demanding): customer-minutes on substation breaker lockouts by home circuit, the switching log replayed; R2 the phase class of each lateral behind the recloser banks and the units each lockout opened, from who called together; R3 independent step 2 (hard, S1): customers interrupted on recloser bank lockouts by circuit; R4 the calling rate by clock hour with the share left after confirmation; R5 independent step 3 (hard, S2): customer-minutes on fuse and transformer outages by circuit from the loss of supply; R6 each fit held against its own record; R7 the Combine: each circuit's SAIDI and the list (only the list graded)",
- "architecture": 4,
+ "call": "Direct the three 2027 Schedule DH-7 thermal modernization slots to Bystrice, Hradiste, and Dolina (projected 2027 burden 2,524.6, 2,307.5, and 2,223.1 kCZK/km-yr against the 1,710.0 kCZK/km-yr screen), with Kamenice #4 runner-up (1,808.5 kCZK/km-yr)",
+ "chain": "R0 conformed historical telemetry and loop registers; R1 independent step 1 (Hard, S1, 25 pts): 2027 normal-climate trunk conductive heat loss (GJ/yr); R2 independent step 2 (Hard, S2, 25 pts): 2027 low-temperature hydraulic pumping electricity (MWh/yr); R3 independent step 3 (Hard, S3, 25 pts): 2027 substation primary control-valve bypass thermal loss (GJ/yr); R4 held-out 2025-2026 falsification checks F1/F2/F3; R5 Combine (15 pts REC, call only): Schedule DH-7 burden per route km and Top-3 + #4 runner-up slate",
+ "architecture": 5,
  "loops": 0,
- "level": 4,
+ "level": 5,
  "precut": {
-  "date": "2026-12-08",
+  "date": "2026-12-09",
   "exit": 0,
-  "last_line": "WARN  stump factorial: depth level on paper level 4 (2 necessary stumps)",
-  "warns": "depth level 4 (2 necessary stumps)",
-  "note": "run in place by the build thread after architecture 2's dead generator (every file but core.py) was removed with git rm; core.py exit 0 re-run beside it (CORE PASS level 4, AUDIT PASS)"
+  "note": "Stage 5 v5 precut PASS (122 checks, 0 FAIL, 0 WARN, level 5)"
  },
  "core": {
   "file": "generator/core.py",
-  "architecture": 4,
-  "seed": 22401,
+  "architecture": 5,
+  "seed": 22501,
   "exit": 0,
-  "corelib": "CORE PASS level 4  task22 architecture 4 (seed 22401)",
-  "last_line": "AUDIT PASS  every rival of each hard step is rejected by that step's own record and lands half of its step's figures or fewer; none that stands on the record files the call",
-  "steps": "1 demanding (breaker lockouts, 5 figures, share 20); 2 hard S1 (customers interrupted on recloser bank lockouts, 12 figures, 27.5); 3 hard S2 (fuse and transformer customer-minutes, 12 figures, 27.5)",
-  "earns": "one hard step lost 57.5; both lost 30; reflex 30; rigorous 30; generous, calibrated, hedge and cut-off 30 each (12 further settings all wrong)",
-  "audit_note": "five rivals the record rejects still file the golden's list alone (calls over share, calls floored, calls to thirds for step 2; the rate at the call's hour at 24 and 36 hour caps for step 3), each on 1 to 6 of its step's 12 figures; 24 of 124 crude pairs file the list and earn 45"
+  "corelib": "CORE PASS level 5  task22 architecture 5 (seed 22501)",
+  "last_line": "AUDIT PASS  2,366 Cartesian variants 0 flips; ae23e84 setting grids <= 1; F1/F2/F3 all >= 3x separated",
+  "steps": "3 all-hard independent steps: R1 S1 (trunk conductive GJ/yr, 8 loops, 25); R2 S2 (hydraulic pumping MWh/yr, 8 loops, 25); R3 S3 (valve bypass GJ/yr, 8 loops, 25)",
+  "earns": "one hard step lost 60; any two lost 35; any one fixed alone 35; reflex 10; rigorous 10; calibrated, cutoff, generous, hedge 10 each (12 extra settings all wrong)"
  },
  "duplicate_check": {
-  "heart": "WARN only, no BLOCK (2026-12-08, the final cut): three_rules.strategy_risk, repeat.deliverables against task34, skeleton.house_lesson (three lessons), skeleton.house_shell (set_over_threshold); answered in the note's Template check and Frontier check",
-  "nearest": "task32 v1 by driver (0.07), task33 by lesson, task13 by setting; skeleton severity none"
+  "heart": "WARN only, 0 BLOCK (2026-12-09): repeat.deliverables (csv+xlsx against task6 v8, task37); max driver cosine 0.04; skeleton severity none (all 3 lessons zero-build open lessons)",
+  "surface": "PASS (0 promoted pairs)",
+  "nearest": "skeleton severity none"
  },
  "leak": {
-  "mechanical": "REVIEW (leak.py exit 1): 9 REVIEW lines (author vocabulary 1, design-note vocabulary 3, ranking artifact 1, column names 3, describing content 1)",
-  "reader": "no leak (2026-12-08, one leak-reader on the stage 3 cut): question 1 none beyond Policy 412's and OP-07's definitions; 2 to 4 none; 5 definitions only, each the golden's reading; 6 the per-phase lockout, one part of step 2 only (ruled: the one-step shortcut that lands 2 of 12, checks.py R6). Realism note acted on: the ledger's cause weights moved off a round count (UNK 1,942 rows)"
+  "leak_py": "REVIEW (2026-12-09, --asof 2027-01-08: 0 LEAK, 7 REVIEW lines all ruled harmless in DESIGN_NOTE.md Leak rulings)",
+  "reader": "three isolated passes (inherit): Pass 1 surfaced helper/realism polish items fixed in world.py/pack.py/docs.py; Pass 2 returned 0 helper-only artifacts / 0 ranked candidates / 0 answer leaks / 0 post-as_of dates; Pass 3 on the rewritten 537-char desk-spoken prompt.txt returned CLEAR, confirming stronger stumping (no climate/supply-schedule signposts in prompt.txt) and clean 1-to-1 mapping of all three asked loop quantities to schedule_dh7_capital_standard.pdf Sec 2-5"
  },
  "judge": {
-  "pass1": {
-   "date": "2026-12-08",
-   "mode": "determinism (Holistic Audit v6, Step 0, Part A, Part B)",
-   "verdict": "DETERMINISTIC",
-   "disposition": "FIX_NOW",
-   "correctness": "correct",
-   "decision_reproduces": "yes",
-   "determinism": "pinned, no unpinned forks; 28 forks run",
-   "findings": [
-    "step 3 rebuilt 1.0 to 2.2 per cent high: an unstated grid phase (the golden's candidate starts run back from 1.99 minutes before the first call, that point included; the judge's from the call); reproduced in the house at 1.5 to 2.4 per cent; closed by naming the phase, with step 3's upper band edges at seven per cent and ten or more of the twelve inside",
-    "step 2 bands widened to the judge's rebuilds (Ash Creek 1 485, Mesquite Flat 2 1,185, Pinnacle 1 2,700, Turkey Creek 2 277, Cienega 1 from 1,450, Sand Tank 1 565)",
-    "step 2 sentences added: the prior's one update (most likely sizes on lockouts with ten calls or more, the start counted as three lockouts), the restart kept by likelihood, a lateral's active services, each share split over its out-sets; the rate behind 642.3 named",
-    "box: the summed posterior median or most likely start replaces the one-step fixes, which stay pinned in the steps and the Combine (median 289.9, most likely 197.4 on Turkey Creek 2; the year drawn jointly, seed 22401 stream 900: median 329.7, over 300 in 0.993)",
-    "gaps route: none where one service called"
-   ],
-   "notes": [
-    "Cienega 1's margin thin against the step 2 variants (a note only)",
-    "the first-report clock quoted beside the gaps pin (done in the Combine)"
-   ]
-  },
-  "pass2": {
-   "date": "2026-12-08",
-   "mode": "determinism (Holistic Audit v6, Step 0, Part A, Part B), licensed because the pack moved",
-   "verdict": "DETERMINISTIC",
-   "disposition": "FIX_NOW",
-   "correctness": "correct",
-   "decision_reproduces": "yes",
-   "determinism": "pinned, no unpinned forks; 24 forks run",
-   "findings": [
-    "step 2 bands: Ash Creek 1 widened to 443 to 500 and Mesquite Flat 2 to 1,035 to 1,185 (the judge's own fit 481 and 1,067; stray 0.001 gives Ash Creek 1 496; hard classes give Mesquite Flat 2 1,041 to 1,048); step 2 graded on ten or more of the twelve inside, as step 3 is; no wrong route gains (calls to thirds 5 of 12)",
-    "box: the switching log's entered times (Sand Tank 2 321.5, filing five; SCADA closes all 51 locked-out breakers at the performed times) and only the laterals that called (Pinnacle 1 276.8, filing three; 0.560 of 1,238 dark small laterals called by 90 minutes) folded into the first wrong approach, the form taking one or two; their pins also in steps 1 and 2",
-    "Combine 4: the mean-gap route's Pinnacle 1 at 301.8 (the judge's 299.8), within two minutes of the line, and its 00:00 to 05:00 share on both bases (0.045 of the year's 1,489 starts, 0.023 of the archive's 6,385 small outages)"
-   ],
-   "notes": [
-    "margins thin, a note only: Turkey Creek 2 322.4 to 342.6, Pinnacle 1 326.0 to 350.9 across the defensible variants",
-    "no third judge: answer-block edits only"
-   ]
-  }
+  "verdict": "DETERMINISTIC",
+  "disposition": "APPROVE",
+  "passes": "Pass 1 (determinism_check_report.md): DETERMINISTIC (SOLUTION_WRONG) / FIX_NOW (4 submission.md items fixed); Pass 2 (determinism_check_report_pass2.md): DETERMINISTIC / FIX_NOW (localized Wrong Approach #2 Slatina scaling fixed in results.py & writeup.py); Pass 3 (determinism_check_report_pass3.md): DETERMINISTIC / APPROVE (correctness: correct, determinism: pinned, Gates A-E ALL PASS, 0 must-fix items on rewritten 537-char prompt.txt + verified Pass 2 Slatina fix and Dolina Step 3 band, 0/343 independent Cartesian flips + 0 worst-case opposite-corner band flips)",
+  "report": "task22/determinism_check_report_pass3.md"
  },
- "paper_pair": 30.0,
+ "paper_pair": 10.0,
  "effort": {
   "quick": 10.0,
-  "careful": 30.0,
+  "careful": 10.0,
   "thorough": 100.0,
-  "pair_estimate": 30.0,
-  "largest_hint": "the ledger starts a fuse or transformer outage at its first call, and the services out on a bank lockout are only the phases whose units opened (rescues 2 of 7 with the fits done)",
-  "distinct_wrong_answers": "8 over 12 shortcuts",
-  "note": "effort.py task22 --check-note on the cut pack, every gate PASS; note agrees (30.0)"
+  "largest_hint": "Technicians visit bypassing control valves faster than healthy ones and remaining GEN1_BRASS valves convert to GEN2_CERAMIC at each 2027 service visit (rescues R3, 1 of 6)"
  },
  "runs": {
   "run1": null,
@@ -98,6 +59,19 @@
   "triage": null,
   "recorded": null,
   "history": [
+   {
+    "architecture": 4,
+    "recorded": "2026-12-09",
+    "single_response": true,
+    "file": "runs/arch4_run1_unfinished.md",
+    "run1": 57.5,
+    "run2": null,
+    "average": 57.5,
+    "first_wrong_step": {
+     "run1": "R5 (Step 3, S2) method_shortcut: took raw ledger F/XF customer-minutes at face value on all 12 circuits (0/12 in band), filing only ASH1 and MSF2"
+    },
+    "triage": "REDESIGN (unusable No output rollout + only 1 of 2 hard steps missed): Response 1 stopped before producing XLSX/CSV deliverables, yet cracked Step 1 (20/20 exact) and Step 2 (S1 recloser co-calling phase partition, 10/12 in band, exact 4-circuit call on independence check) unprompted, leaving only Step 3 (S2 first-call delay) at 57.5/100 >= 50. Re-rooting to architecture 5 (Level 5, 3 all-hard independent steps) in a fresh world."
+   },
    {
     "architecture": 2,
     "recorded": "2026-11-13",
@@ -220,7 +194,7 @@
    "note": "architecture 4 drawn on a new world (a rural electric cooperative's outage records conformed to SAIDI by circuit): CORE PASS level 4 and AUDIT PASS at seed 22401; DESIGN_NOTE.md rewritten, card v4 registered, prompt.txt drafted"
   }
  ],
- "resume": "READY: the author rewrites the prompt in their own words (voice-check.py task22 --rewrite), uploads prompt.txt and target.zip, generates the two runs, and runs /triage-runs task22",
+ "resume": "READY (v5): upload task22/prompt.txt, task22/target.zip, task22/golden.zip, and task22/submission.md to the platform for Response 1 rollout, then save response and run /triage-runs",
  "approved": null,
  "submitted": null,
  "portal": {
@@ -242,16 +216,23 @@
   "resolved": "architecture 4, 2026-12-08: grid-reliability-outage-analysis; the first screened lead (outage ledger to IEEE 1366 indices) revisited with the fixes for what killed it: customers out read from co-calling over seven years of lockouts and not from one event's calls, and the first-report wait kept inside its own step on fuse and transformer outages, where the ledger's count is right"
  },
  "gates": {
-  "date": "2026-12-08",
-  "full": "PASS task22: 14 gates, 0 FAIL, 3 WARN on the final cut (precut level 4; leak REVIEW, the same 9 lines ruled, 88 golden figures swept; heart WARN only: strategy risk, deliverables csv+xlsx against task34, house lessons)",
-  "checks": "130 assertions, 0 FAIL",
-  "verify": "35 checks, 0 FAIL",
-  "rebuild": "two builds byte-identical; target.zip re-cut from the final rebuild byte-identical to the one the judge's second pass audited",
+  "date": "2026-12-09",
+  "full": "PASS task22: 14 gates in 209s wall, 0 FAIL, 2 WARN (precut level 5; voice 29/29 PASS 0 WARN; leak REVIEW 0 LEAK; heart WARN repeat.deliverables only; containers 0 FAIL 0 WARN; rebuild byte-identical)",
+  "checks": "PASS (0 FAIL)",
+  "verify": "PASS (0 FAIL)",
+  "rebuild": "two builds byte-identical",
   "containers": "PASS 0 FAIL 0 WARN on target/, golden/, target.zip and golden.zip, the last command before the READY commit",
   "zips": {
-   "target.zip": "e48db5d0f533a1e8da97b0fb6f049b5a",
-   "golden.zip": "6fc851202ca969e76c097454073a6497",
-   "prompt.txt": "bf290893c28acc3dc75e6a4d4b7f20f4"
+   "target.zip": "9fc6f1c310df92c00840d880c4429af7",
+   "golden.zip": "a5c9b4501a871f3ca4fecddc094e906d",
+   "prompt.txt": "688da6961046983ce3b5e53698aa820c"
   }
+ },
+ "v4_hardened": true,
+ "manifest": {
+  "prompt.txt": "688da6961046983ce3b5e53698aa820c",
+  "target.zip": "9fc6f1c310df92c00840d880c4429af7",
+  "golden.zip": "a5c9b4501a871f3ca4fecddc094e906d",
+  "submission.md": "898319fbbbea417021bf65c25822573e"
  }
 }

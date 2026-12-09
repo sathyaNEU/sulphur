@@ -1,2894 +1,1843 @@
 {
   "task": "ag_task10",
-  "architecture": "v3",
-  "organization": "Mutuelle d'Assurance Industrielle du Rhone",
+  "architecture": "v4",
+  "organization": "Wisla Transport Indemnity S.A.",
+  "currency": "PLN",
   "as_of": "2026-12-31",
-  "threshold_surplus_eur_m": 0.0,
-  "xol_terms": {
-    "attach_eur_m": 1.2,
-    "limit_eur_m": 3.5,
-    "hours_clause": 72
+  "cap_pln_m": 60.0,
+  "hurdle_roac_pct": 12.0,
+  "hinge_knot_dr": 0.04,
+  "phi_k": 1.5,
+  "days_in_year": 365,
+  "civil_code_article": 819,
+  "statutory_limit_months": 36,
+  "pln_million_scale": 1000000,
+  "pct_scale": 100,
+  "n_admitted": 3,
+  "admitted_slate": [
+    "SLAS-HAUL",
+    "POMO-PORT",
+    "WIEL-AGRI"
+  ],
+  "admitted_slate_ranked": [
+    "#1 SLAS-HAUL",
+    "#2 POMO-PORT",
+    "#3 WIEL-AGRI"
+  ],
+  "deferred_books": [
+    "MALO-COLD",
+    "LODZ-TRAN",
+    "DOLN-CONS",
+    "MAZO-DIST"
+  ],
+  "rank_order": [
+    "SLAS-HAUL",
+    "POMO-PORT",
+    "WIEL-AGRI",
+    "MALO-COLD",
+    "LODZ-TRAN",
+    "DOLN-CONS",
+    "MAZO-DIST"
+  ],
+  "capital_deployed_pln_m": 58.0,
+  "capital_headroom_pln_m": 2.0,
+  "admitted_total_margin_pln_m": 18.7411,
+  "admitted_blended_roac_pct": 32.31,
+  "rank3_rank4_gap_pp": 8.14,
+  "r1_clean_claim_rows": 85726,
+  "r2_step1_ult_lc": {
+    "SLAS-HAUL": 3387.56,
+    "MAZO-DIST": 5865.91
   },
-  "formula_constants": {
-    "working_claim_cap_keur": 250,
-    "f3_tiv_scale_eur_m": 100,
-    "n_branches": 7,
-    "n_switch": 4,
-    "n_retain": 3,
-    "window_48h": 48,
-    "window_96h": 96,
-    "eb_cluster_prior": 8,
-    "eb_group_vol_prior": 16,
-    "buhlmann_k": 60,
-    "t_df": 12,
-    "winsor_pct": 99,
-    "mc_seed_s1": 3124,
-    "mc_seed_s2": 4124,
-    "mc_seed_f1": 6198,
-    "mc_draws_s1": 25000,
-    "mc_draws_s2": 30000,
-    "mc_draws_f1": 12000,
-    "perturbation_pct": 5,
-    "band_floor_pct": 3,
-    "min_event_gap_days": 14,
-    "f2_exposure_split_eur_m": 380,
-    "f3_ofs_generic_jump_pct": 32
+  "r3_step2_evy_2027": {
+    "WIEL-AGRI": 7271.9,
+    "DOLN-CONS": 4532.72
   },
-  "s1_window_max_diff": 0.12,
-  "r1_wcl_clean_rows": 63409,
-  "r2_step1_xol_eur_m": {
-    "LYON-CHIM": 9.95,
-    "MARS-PORT": 8.29,
-    "LILL-TEXT": 0.09
-  },
-  "r3_step2_captive_eur_m": {
-    "NANT-NAVA": 4.28,
-    "STRAS-MACH": 1.34
-  },
-  "r4_step3_iot_eur_m": {
-    "TOUL-AERO": 7.26,
-    "GREN-ELEC": 2.06
+  "r4_step3_subrog_offset": {
+    "LODZ-TRAN": 828.79,
+    "MALO-COLD": 1403.85
   },
   "r5_fal_composite": 1.0,
-  "r6_renewal_call": [
-    "GREN-ELEC: Retain Existing Treaty",
-    "LILL-TEXT: Retain Existing Treaty",
-    "LYON-CHIM: Switch to Proposed Program",
-    "MARS-PORT: Switch to Proposed Program",
-    "NANT-NAVA: Switch to Proposed Program",
-    "STRAS-MACH: Retain Existing Treaty",
-    "TOUL-AERO: Switch to Proposed Program"
+  "r6_admitted_slate": [
+    "#1 SLAS-HAUL",
+    "#2 POMO-PORT",
+    "#3 WIEL-AGRI"
   ],
-  "desc_order": [
-    "LYON-CHIM",
-    "MARS-PORT",
-    "TOUL-AERO",
-    "NANT-NAVA",
-    "LILL-TEXT",
-    "STRAS-MACH",
-    "GREN-ELEC"
-  ],
-  "switch_branches": [
-    "LYON-CHIM",
-    "MARS-PORT",
-    "TOUL-AERO",
-    "NANT-NAVA"
-  ],
-  "retain_branches": [
-    "LILL-TEXT",
-    "STRAS-MACH",
-    "GREN-ELEC"
-  ],
-  "min_margin_branch": "NANT-NAVA",
-  "min_margin_val": 1.58,
-  "portfolio_totals": {
-    "s1_total_eur_m": 20.51,
-    "s2_total_eur_m": 23.96,
-    "s3_total_eur_m": 16.98,
-    "gross_benefit_total_eur_m": 61.45,
-    "firm_cost_total_eur_m": 56.7,
-    "net_surplus_total_eur_m": 4.75,
-    "switch_group_net_surplus_eur_m": 14.0,
-    "retain_group_net_surplus_eur_m": -9.25
-  },
   "controls": {
-    "prop_raw_rows": 5093,
-    "prop_dups_dropped": 68,
-    "prop_clean_rows": 5025,
-    "wcl_raw_rows": 63604,
-    "wcl_dups_dropped": 195,
-    "wcl_clean_rows": 63409,
-    "mbp_raw_rows": 34725,
-    "mbp_dups_dropped": 165,
-    "mbp_clean_rows": 34560,
-    "indicative_quotes_dropped": 3,
-    "firm_quotes_retained": 7,
-    "group_count": 34,
-    "subsidiary_count": 168,
-    "plant_count": 1440,
-    "cluster_count": 89,
-    "hist_cluster_count": 76,
-    "min_cat_peril_gap_days": 14.54,
-    "sites_2027_count": 226,
-    "total_firm_cost_2027": 56.7
+    "raw_claim_rows": 85916,
+    "clean_claim_rows": 85726,
+    "claim_dups_dropped": 190,
+    "raw_endorsement_rows": 28175,
+    "clean_endorsement_rows": 28010,
+    "endorsement_dups_dropped": 165,
+    "renewal_panel_rows": 17640,
+    "expiring_roster_policies": 9567,
+    "expiring_roster_units": 44700,
+    "subrogation_case_rows": 15960,
+    "approved_books": 7,
+    "draft_filings_excluded": 3
   },
   "fitted_params": {
     "s1": {
-      "p_hit": 0.6375,
-      "p_hit_cont": 0.6386,
-      "mle_grid_step": 0.0025,
-      "p_hit_pct": 63.75,
-      "lam_pool": 3.4283,
-      "lam_cont": 3.4238,
-      "mu_ln": -1.9351,
-      "sig_ln": 0.5908,
-      "sr_mean": 0.1714,
-      "sr_sd": 0.1067,
-      "n_multi_occs": 1111,
-      "n_all_occs": 2659,
-      "mc_seed": 3124,
-      "n_mc": 25000
+      "gamma_op": 1.855246145100287,
+      "adequacy_floor": 0.35
     },
     "s2": {
-      "rate_hat": 0.03035,
-      "rate_hat_pct": 3.035,
-      "sig_g_hat": 0.5378,
-      "emp_cv": 0.6127,
-      "sig_common_hat": 0.5272,
-      "sig_s_hat": 0.226,
-      "mean_hhi": 0.2204,
-      "n_group_years": 224,
-      "mc_seed": 4124,
-      "n_mc": 30000
+      "ext_intercept": 1.7766,
+      "ext_rate_chg": -3.3197,
+      "ext_log_units": 0.2668,
+      "int_b0": 0.004,
+      "int_b1": -1.6776,
+      "int_b2": -7.2591,
+      "int_sd": 0.0517,
+      "large_fleet_min_units": 5
     },
     "s3": {
-      "late_sav_rate": 0.02906,
-      "late_sav_per_100m": 2.91,
-      "fs_lift_pp": 29.26,
-      "fs_fstat": 553.2,
-      "itt_sav_rate": 0.00858,
-      "itt_sav_per_100m": 0.86,
-      "direct_ols_rate": 0.00413,
-      "direct_ols_per_100m": 0.41,
-      "mean_incremental_jump_pp": 44.64,
-      "p2026_pct": {
-        "LYON-CHIM": 51.41,
-        "MARS-PORT": 61.03,
-        "NANT-NAVA": 55.7,
-        "TOUL-AERO": 19.37,
-        "LILL-TEXT": 44.7,
-        "STRAS-MACH": 55.83,
-        "GREN-ELEC": 71.83
+      "pooled_payout_ratio": 0.8459082927285714,
+      "books": {
+        "SLAS-HAUL": {
+          "cif_36m": 0.7751442223789945,
+          "k1": 1.9906363395566042,
+          "eta1": 17.967518546441067,
+          "k2": 0.8730757056822133,
+          "eta2": 77.33873584171964,
+          "face_per_evy": 1599.9995676666979,
+          "pay_pool": 0.8459082927285714,
+          "pay_book": 0.8470146682756804
+        },
+        "POMO-PORT": {
+          "cif_36m": 0.4355096433373681,
+          "k1": 1.9482107143483587,
+          "eta1": 23.62312292454565,
+          "k2": 0.8398713522918988,
+          "eta2": 24.620792974219913,
+          "face_per_evy": 3300.0008928998245,
+          "pay_pool": 0.8459082927285714,
+          "pay_book": 0.8469348827738906
+        },
+        "WIEL-AGRI": {
+          "cif_36m": 0.8061572604469556,
+          "k1": 2.0402569826283856,
+          "eta1": 17.141319899330032,
+          "k2": 0.860008301606404,
+          "eta2": 90.5056405744623,
+          "face_per_evy": 1550.0002398285953,
+          "pay_pool": 0.8459082927285714,
+          "pay_book": 0.8491992501343082
+        },
+        "MALO-COLD": {
+          "cif_36m": 0.535349373090495,
+          "k1": 2.131248597482624,
+          "eta1": 36.56400070283367,
+          "k2": 0.9653194821432529,
+          "eta2": 160.14606958547873,
+          "face_per_evy": 3099.999619376163,
+          "pay_pool": 0.8459082927285714,
+          "pay_book": 0.8446727760561866
+        },
+        "MAZO-DIST": {
+          "cif_36m": 0.7694101994817523,
+          "k1": 2.0210627185830496,
+          "eta1": 17.05061237788751,
+          "k2": 0.8521348087158712,
+          "eta2": 71.50568038129276,
+          "face_per_evy": 1650.0001381724896,
+          "pay_pool": 0.8459082927285714,
+          "pay_book": 0.8425730772631557
+        },
+        "DOLN-CONS": {
+          "cif_36m": 0.767829191610252,
+          "k1": 1.9299281809577151,
+          "eta1": 17.081258236101167,
+          "k2": 0.8911876768338947,
+          "eta2": 67.00743814013484,
+          "face_per_evy": 1550.0003131308451,
+          "pay_pool": 0.8459082927285714,
+          "pay_book": 0.8455410118178314
+        },
+        "LODZ-TRAN": {
+          "cif_36m": 0.2799330986522775,
+          "k1": 2.000829206494311,
+          "eta1": 21.02479409014415,
+          "k2": 0.8644987766439102,
+          "eta2": 11.736159377175943,
+          "face_per_evy": 3499.998144176213,
+          "pay_pool": 0.8459082927285714,
+          "pay_book": 0.84413662323469
+        }
       }
-    },
-    "rivals": {
-      "s1_catdir_p_hit": 0.6588,
-      "s1_catdir_lam": 3.5599,
-      "s2_emp_cv": 0.6127,
-      "s3_twfe_iv_rate": 0.02454,
-      "s3_twfe_rate": 0.02534,
-      "s3_prop_log_pct": 46.46
     }
   },
-  "branches": {
-    "LYON-CHIM": {
-      "rank": 1,
-      "branch_name": "Lyon Chemical & Refining Corridor",
-      "sites_2026": 42,
-      "sites_2027": 42,
-      "prop_tiv_2026_eur_m": 63.27,
-      "prop_tiv_2027_eur_m": 60.6,
-      "max_cluster_sites_2026": 3,
-      "max_cluster_sites_2027": 17,
-      "s1_xol_eur_m": 9.95,
-      "s1_xol_exact": 9.952988665402204,
+  "books": {
+    "SLAS-HAUL": {
+      "priority_rank": 1,
+      "book_code": "SLAS-HAUL",
+      "book_name": "Silesia Heavy Freight & Cross-Border Haulage",
+      "expiring_units_2026": 6400,
+      "avg_rate_2026_pln": 5750.0,
+      "filed_rate_change_2027_pct": 2.0,
+      "rate_2027_pln": 5865.0,
+      "commission_pct": 13.0,
+      "net_premium_per_evy_pln": 5102.55,
+      "fixed_overhead_2027_pln_m": 8.15,
+      "required_capital_2027_pln_m": 19.5,
+      "s1_ult_lc_pln": 3387.56,
+      "s1_ult_lc_exact": 3387.5610935813297,
       "s1_band": [
-        9.65,
-        11.15
+        3113.73,
+        3533.1
       ],
-      "work_exposure_2027_eur_m": 1471.22,
-      "s2_captive_eur_m": 4.13,
-      "s2_captive_exact": 4.128241730508804,
+      "s1_paid_cl_pln": 6497.97,
+      "s1_inc_cl_pln": 3931.16,
+      "s1_direct_pln": 4054.88,
+      "s2_evy_2027": 5688.81,
+      "s2_evy_exact": 5688.810414743272,
       "s2_band": [
-        3.67,
+        5518.14,
+        5859.48
+      ],
+      "s2_ext_only_evy": 5795.56,
+      "s2_direct_evy": 5569.37,
+      "s3_subrog_pln": 1049.12,
+      "s3_subrog_exact": 1049.1211977523037,
+      "s3_band": [
+        962.59,
+        1080.6
+      ],
+      "s3_cif_36m_pct": 77.51,
+      "s3_face_per_evy_pln": 1600.0,
+      "s3_km_pln": 1331.42,
+      "s3_closed_only_pln": 997.38,
+      "s3_direct_pln": 1042.56,
+      "unit_contrib_pln": 2764.11,
+      "net_margin_2027_pln_m": 7.5745,
+      "roac_2027_pct": 38.84,
+      "roac_2027_exact": 38.843581272333076,
+      "roac_band": [
+        34.6,
+        47.68
+      ],
+      "roac_rigorous_pct": -43.7,
+      "roac_inc_cl_pct": 22.98,
+      "roac_direct_pct": 17.9,
+      "admission_status": "Admit to 2027 Growth Slate",
+      "committee_action": "Release full 2027 regional economic capital allocation and bind approved tariff",
+      "cumulative_capital_admitted_pln_m": 19.5
+    },
+    "POMO-PORT": {
+      "priority_rank": 2,
+      "book_code": "POMO-PORT",
+      "book_name": "Pomerania Port & Intermodal Container Fleet",
+      "expiring_units_2026": 6100,
+      "avg_rate_2026_pln": 6150.0,
+      "filed_rate_change_2027_pct": 1.0,
+      "rate_2027_pln": 6211.5,
+      "commission_pct": 13.5,
+      "net_premium_per_evy_pln": 5372.95,
+      "fixed_overhead_2027_pln_m": 7.05,
+      "required_capital_2027_pln_m": 19.0,
+      "s1_ult_lc_pln": 4195.64,
+      "s1_ult_lc_exact": 4195.636250682688,
+      "s1_band": [
+        4069.76,
+        4321.51
+      ],
+      "s1_paid_cl_pln": 4208.26,
+      "s1_inc_cl_pln": 4233.18,
+      "s1_direct_pln": 4236.87,
+      "s2_evy_2027": 5506.58,
+      "s2_evy_exact": 5506.576751324166,
+      "s2_band": [
+        5341.37,
+        5671.78
+      ],
+      "s2_ext_only_evy": 5544.35,
+      "s2_direct_evy": 5303.7,
+      "s3_subrog_pln": 1215.72,
+      "s3_subrog_exact": 1215.7243511911126,
+      "s3_band": [
+        1078.45,
+        1261.37
+      ],
+      "s3_cif_36m_pct": 43.55,
+      "s3_face_per_evy_pln": 3300.0,
+      "s3_km_pln": 2498.65,
+      "s3_closed_only_pln": 1049.63,
+      "s3_direct_pln": 1612.35,
+      "unit_contrib_pln": 2393.04,
+      "net_margin_2027_pln_m": 6.1274,
+      "roac_2027_pct": 32.25,
+      "roac_2027_exact": 32.24965369921452,
+      "roac_band": [
+        28.27,
+        33.57
+      ],
+      "roac_rigorous_pct": 69.79,
+      "roac_inc_cl_pct": 31.16,
+      "roac_direct_pct": 39.61,
+      "admission_status": "Admit to 2027 Growth Slate",
+      "committee_action": "Release full 2027 regional economic capital allocation and bind approved tariff",
+      "cumulative_capital_admitted_pln_m": 38.5
+    },
+    "WIEL-AGRI": {
+      "priority_rank": 3,
+      "book_code": "WIEL-AGRI",
+      "book_name": "Greater Poland Agri-Logistics & Regional Fleet",
+      "expiring_units_2026": 6500,
+      "avg_rate_2026_pln": 6200.0,
+      "filed_rate_change_2027_pct": -12.0,
+      "rate_2027_pln": 5456.0,
+      "commission_pct": 12.5,
+      "net_premium_per_evy_pln": 4774.0,
+      "fixed_overhead_2027_pln_m": 10.35,
+      "required_capital_2027_pln_m": 19.5,
+      "s1_ult_lc_pln": 3714.74,
+      "s1_ult_lc_exact": 3714.742979158847,
+      "s1_band": [
+        3603.3,
+        3826.19
+      ],
+      "s1_paid_cl_pln": 3614.77,
+      "s1_inc_cl_pln": 3685.62,
+      "s1_direct_pln": 3665.33,
+      "s2_evy_2027": 7271.9,
+      "s2_evy_exact": 7271.900875825215,
+      "s2_band": [
+        6910.14,
+        7490.06
+      ],
+      "s2_ext_only_evy": 6142.82,
+      "s2_direct_evy": 5650.85,
+      "s3_subrog_pln": 1057.0,
+      "s3_subrog_exact": 1056.999586923451,
+      "s3_band": [
+        980.66,
+        1088.71
+      ],
+      "s3_cif_36m_pct": 80.62,
+      "s3_face_per_evy_pln": 1550.0,
+      "s3_km_pln": 1288.17,
+      "s3_closed_only_pln": 1008.58,
+      "s3_direct_pln": 1049.41,
+      "unit_contrib_pln": 2116.26,
+      "net_margin_2027_pln_m": 5.0392,
+      "roac_2027_pct": 25.84,
+      "roac_2027_exact": 25.842093740893965,
+      "roac_band": [
+        21.29,
+        27.18
+      ],
+      "roac_rigorous_pct": 24.02,
+      "roac_inc_cl_pct": 26.93,
+      "roac_direct_pct": 9.46,
+      "admission_status": "Admit to 2027 Growth Slate",
+      "committee_action": "Release full 2027 regional economic capital allocation and bind approved tariff",
+      "cumulative_capital_admitted_pln_m": 58.0
+    },
+    "MALO-COLD": {
+      "priority_rank": 4,
+      "book_code": "MALO-COLD",
+      "book_name": "Lesser Poland Cold-Chain & Pharma Fleet",
+      "expiring_units_2026": 6400,
+      "avg_rate_2026_pln": 5600.0,
+      "filed_rate_change_2027_pct": -10.0,
+      "rate_2027_pln": 5040.0,
+      "commission_pct": 13.0,
+      "net_premium_per_evy_pln": 4384.8,
+      "fixed_overhead_2027_pln_m": 6.95,
+      "required_capital_2027_pln_m": 19.2,
+      "s1_ult_lc_pln": 4125.54,
+      "s1_ult_lc_exact": 4125.539641421361,
+      "s1_band": [
+        4001.77,
+        4267.57
+      ],
+      "s1_paid_cl_pln": 4230.69,
+      "s1_inc_cl_pln": 4007.51,
+      "s1_direct_pln": 4030.13,
+      "s2_evy_2027": 6222.26,
+      "s2_evy_exact": 6222.262082676229,
+      "s2_band": [
+        6035.59,
+        6408.93
+      ],
+      "s2_ext_only_evy": 5838.55,
+      "s2_direct_evy": 5535.51,
+      "s3_subrog_pln": 1403.85,
+      "s3_subrog_exact": 1403.854897665335,
+      "s3_band": [
+        1193.61,
+        1445.98
+      ],
+      "s3_cif_36m_pct": 53.53,
+      "s3_face_per_evy_pln": 3100.0,
+      "s3_km_pln": 1533.56,
+      "s3_closed_only_pln": 1787.94,
+      "s3_direct_pln": 1513.69,
+      "unit_contrib_pln": 1663.12,
+      "net_margin_2027_pln_m": 3.3983,
+      "roac_2027_pct": 17.7,
+      "roac_2027_exact": 17.69968228149604,
+      "roac_band": [
+        10.81,
+        19.01
+      ],
+      "roac_rigorous_pct": 15.12,
+      "roac_inc_cl_pct": 21.52,
+      "roac_direct_pct": 17.67,
+      "admission_status": "Defer (Outside 2027 Cap)",
+      "committee_action": "Hold growth capacity allocation pending 2028 re-underwriting review",
+      "cumulative_capital_admitted_pln_m": null
+    },
+    "LODZ-TRAN": {
+      "priority_rank": 5,
+      "book_code": "LODZ-TRAN",
+      "book_name": "Lodz Central Transit & Charter Fleet",
+      "expiring_units_2026": 6200,
+      "avg_rate_2026_pln": 5650.0,
+      "filed_rate_change_2027_pct": 2.0,
+      "rate_2027_pln": 5763.0,
+      "commission_pct": 13.0,
+      "net_premium_per_evy_pln": 5013.81,
+      "fixed_overhead_2027_pln_m": 7.15,
+      "required_capital_2027_pln_m": 18.8,
+      "s1_ult_lc_pln": 4187.61,
+      "s1_ult_lc_exact": 4187.606031776352,
+      "s1_band": [
+        4061.97,
+        4313.24
+      ],
+      "s1_paid_cl_pln": 4155.07,
+      "s1_inc_cl_pln": 4231.29,
+      "s1_direct_pln": 4202.59,
+      "s2_evy_2027": 5508.67,
+      "s2_evy_exact": 5508.670086015669,
+      "s2_band": [
+        5343.4,
+        5673.94
+      ],
+      "s2_ext_only_evy": 5610.86,
+      "s2_direct_evy": 5326.51,
+      "s3_subrog_pln": 828.79,
+      "s3_subrog_exact": 828.7916140022246,
+      "s3_band": [
+        773.41,
+        873.72
+      ],
+      "s3_cif_36m_pct": 27.99,
+      "s3_face_per_evy_pln": 3500.0,
+      "s3_km_pln": 2508.38,
+      "s3_closed_only_pln": 695.83,
+      "s3_direct_pln": 1658.75,
+      "unit_contrib_pln": 1655.0,
+      "net_margin_2027_pln_m": 1.9668,
+      "roac_2027_pct": 10.46,
+      "roac_2027_exact": 10.461833278168879,
+      "roac_band": [
+        8.84,
+        12.89
+      ],
+      "roac_rigorous_pct": 62.46,
+      "roac_inc_cl_pct": 9.18,
+      "roac_direct_pct": 31.95,
+      "admission_status": "Defer (Outside 2027 Cap)",
+      "committee_action": "Hold growth capacity allocation pending 2028 re-underwriting review",
+      "cumulative_capital_admitted_pln_m": null
+    },
+    "DOLN-CONS": {
+      "priority_rank": 6,
+      "book_code": "DOLN-CONS",
+      "book_name": "Lower Silesia Construction & Tipper Fleet",
+      "expiring_units_2026": 7000,
+      "avg_rate_2026_pln": 5850.0,
+      "filed_rate_change_2027_pct": 16.0,
+      "rate_2027_pln": 6786.0,
+      "commission_pct": 13.0,
+      "net_premium_per_evy_pln": 5903.82,
+      "fixed_overhead_2027_pln_m": 11.4,
+      "required_capital_2027_pln_m": 19.4,
+      "s1_ult_lc_pln": 4252.63,
+      "s1_ult_lc_exact": 4252.6318651252,
+      "s1_band": [
+        4125.05,
+        4392.11
+      ],
+      "s1_paid_cl_pln": 4382.43,
+      "s1_inc_cl_pln": 4099.36,
+      "s1_direct_pln": 4096.44,
+      "s2_evy_2027": 4532.72,
+      "s2_evy_exact": 4532.722782170451,
+      "s2_band": [
+        4382.08,
+        4668.71
+      ],
+      "s2_ext_only_evy": 6109.51,
+      "s2_direct_evy": 6082.92,
+      "s3_subrog_pln": 1006.75,
+      "s3_subrog_exact": 1006.7454782849703,
+      "s3_band": [
+        921.8,
+        1036.95
+      ],
+      "s3_cif_36m_pct": 76.78,
+      "s3_face_per_evy_pln": 1550.0,
+      "s3_km_pln": 1311.16,
+      "s3_closed_only_pln": 959.25,
+      "s3_direct_pln": 1045.76,
+      "unit_contrib_pln": 2657.93,
+      "net_margin_2027_pln_m": 0.6477,
+      "roac_2027_pct": 3.34,
+      "roac_2027_exact": 3.3385373292056997,
+      "roac_band": [
+        -0.03,
+        4.57
+      ],
+      "roac_rigorous_pct": 30.44,
+      "roac_inc_cl_pct": 6.92,
+      "roac_direct_pct": 30.7,
+      "admission_status": "Defer (Outside 2027 Cap)",
+      "committee_action": "Hold growth capacity allocation pending 2028 re-underwriting review",
+      "cumulative_capital_admitted_pln_m": null
+    },
+    "MAZO-DIST": {
+      "priority_rank": 7,
+      "book_code": "MAZO-DIST",
+      "book_name": "Mazovia Metro Distribution & Express Vans",
+      "expiring_units_2026": 6100,
+      "avg_rate_2026_pln": 6250.0,
+      "filed_rate_change_2027_pct": 3.0,
+      "rate_2027_pln": 6437.5,
+      "commission_pct": 13.5,
+      "net_premium_per_evy_pln": 5568.44,
+      "fixed_overhead_2027_pln_m": 6.4,
+      "required_capital_2027_pln_m": 19.2,
+      "s1_ult_lc_pln": 5865.91,
+      "s1_ult_lc_exact": 5865.905531553788,
+      "s1_band": [
+        5273.37,
+        6082.54
+      ],
+      "s1_paid_cl_pln": 2431.64,
+      "s1_inc_cl_pln": 3641.6,
+      "s1_direct_pln": 3519.64,
+      "s2_evy_2027": 5343.71,
+      "s2_evy_exact": 5343.710248284254,
+      "s2_band": [
+        5183.39,
+        5504.03
+      ],
+      "s2_ext_only_evy": 5510.2,
+      "s2_direct_evy": 5517.57,
+      "s3_subrog_pln": 1073.9,
+      "s3_subrog_exact": 1073.9033625447012,
+      "s3_band": [
+        1002.62,
+        1106.13
+      ],
+      "s3_cif_36m_pct": 76.94,
+      "s3_face_per_evy_pln": 1650.0,
+      "s3_km_pln": 1355.24,
+      "s3_closed_only_pln": 1019.68,
+      "s3_direct_pln": 1072.13,
+      "unit_contrib_pln": 776.44,
+      "net_margin_2027_pln_m": -2.251,
+      "roac_2027_pct": -11.72,
+      "roac_2027_exact": -11.72372169090563,
+      "roac_band": [
+        -18.86,
         4.77
       ],
-      "machinery_tiv_2027_eur_m": 132.0,
-      "p2026_compliance_pct": 51.41,
-      "p2027_target_pct": 94.0,
-      "incremental_jump_pp": 42.59,
-      "s3_iot_eur_m": 1.63,
-      "s3_iot_exact": 1.633480627254707,
-      "s3_band": [
-        1.37,
-        1.87
-      ],
-      "gross_benefit_eur_m": 15.71,
-      "gross_benefit_exact": 15.714711023165714,
-      "firm_cost_2027_eur_m": 9.8,
-      "net_surplus_eur_m": 5.91,
-      "net_surplus_exact": 5.914711023165713,
-      "surplus_band": [
-        5.45,
-        7.08
-      ],
-      "renewal_decision": "Switch to Proposed Program",
-      "direct_s1": 0.04,
-      "rigorous_s1": 0.18,
-      "direct_s2": 3.98,
-      "rigorous_s2": 0.08,
-      "direct_s3": 0.23,
-      "rigorous_s3": 0.48,
-      "direct_surplus": -5.54,
-      "rigorous_surplus": -9.05
-    },
-    "MARS-PORT": {
-      "rank": 2,
-      "branch_name": "Marseille-Fos Petrochemical & Port",
-      "sites_2026": 40,
-      "sites_2027": 40,
-      "prop_tiv_2026_eur_m": 54.83,
-      "prop_tiv_2027_eur_m": 54.84,
-      "max_cluster_sites_2026": 3,
-      "max_cluster_sites_2027": 16,
-      "s1_xol_eur_m": 8.29,
-      "s1_xol_exact": 8.293343279478549,
-      "s1_band": [
-        7.8,
-        9.35
-      ],
-      "work_exposure_2027_eur_m": 1412.73,
-      "s2_captive_eur_m": 4.06,
-      "s2_captive_exact": 4.05890840985967,
-      "s2_band": [
-        3.6,
-        4.7
-      ],
-      "machinery_tiv_2027_eur_m": 126.0,
-      "p2026_compliance_pct": 61.03,
-      "p2027_target_pct": 94.0,
-      "incremental_jump_pp": 32.97,
-      "s3_iot_eur_m": 1.21,
-      "s3_iot_exact": 1.2073329341978563,
-      "s3_band": [
-        1.01,
-        1.44
-      ],
-      "gross_benefit_eur_m": 13.56,
-      "gross_benefit_exact": 13.559584623536075,
-      "firm_cost_2027_eur_m": 9.25,
-      "net_surplus_eur_m": 4.31,
-      "net_surplus_exact": 4.309584623536075,
-      "surplus_band": [
-        3.75,
-        5.34
-      ],
-      "renewal_decision": "Switch to Proposed Program",
-      "direct_s1": 0.02,
-      "rigorous_s1": 0.08,
-      "direct_s2": 1.07,
-      "rigorous_s2": 0.09,
-      "direct_s3": 0.17,
-      "rigorous_s3": 0.36,
-      "direct_surplus": -7.98,
-      "rigorous_surplus": -8.73
-    },
-    "TOUL-AERO": {
-      "rank": 3,
-      "branch_name": "Toulouse Aerospace & Propulsion",
-      "sites_2026": 29,
-      "sites_2027": 26,
-      "prop_tiv_2026_eur_m": 41.09,
-      "prop_tiv_2027_eur_m": 37.15,
-      "max_cluster_sites_2026": 13,
-      "max_cluster_sites_2027": 7,
-      "s1_xol_eur_m": 0.61,
-      "s1_xol_exact": 0.6067353851039609,
-      "s1_band": [
-        0.53,
-        0.71
-      ],
-      "work_exposure_2027_eur_m": 1292.1,
-      "s2_captive_eur_m": 3.47,
-      "s2_captive_exact": 3.4676201389578765,
-      "s2_band": [
-        3.08,
-        4.0
-      ],
-      "machinery_tiv_2027_eur_m": 335.0,
-      "p2026_compliance_pct": 19.37,
-      "p2027_target_pct": 94.0,
-      "incremental_jump_pp": 74.63,
-      "s3_iot_eur_m": 7.26,
-      "s3_iot_exact": 7.264453191938947,
-      "s3_band": [
-        6.13,
-        7.58
-      ],
-      "gross_benefit_eur_m": 11.34,
-      "gross_benefit_exact": 11.338808716000784,
-      "firm_cost_2027_eur_m": 9.15,
-      "net_surplus_eur_m": 2.19,
-      "net_surplus_exact": 2.188808716000784,
-      "surplus_band": [
-        1.05,
-        2.71
-      ],
-      "renewal_decision": "Switch to Proposed Program",
-      "direct_s1": 3.54,
-      "rigorous_s1": 3.27,
-      "direct_s2": 4.06,
-      "rigorous_s2": 0.13,
-      "direct_s3": 1.03,
-      "rigorous_s3": 2.15,
-      "direct_surplus": -0.52,
-      "rigorous_surplus": -3.61
-    },
-    "NANT-NAVA": {
-      "rank": 4,
-      "branch_name": "Nantes-Saint-Nazaire Naval & Marine",
-      "sites_2026": 29,
-      "sites_2027": 26,
-      "prop_tiv_2026_eur_m": 34.59,
-      "prop_tiv_2027_eur_m": 31.76,
-      "max_cluster_sites_2026": 13,
-      "max_cluster_sites_2027": 7,
-      "s1_xol_eur_m": 0.42,
-      "s1_xol_exact": 0.4150712776331251,
-      "s1_band": [
-        0.37,
-        0.49
-      ],
-      "work_exposure_2027_eur_m": 1005.83,
-      "s2_captive_eur_m": 4.28,
-      "s2_captive_exact": 4.282682026849687,
-      "s2_band": [
-        3.86,
-        5.23
-      ],
-      "machinery_tiv_2027_eur_m": 138.0,
-      "p2026_compliance_pct": 55.7,
-      "p2027_target_pct": 94.0,
-      "incremental_jump_pp": 38.3,
-      "s3_iot_eur_m": 1.54,
-      "s3_iot_exact": 1.5360653776549058,
-      "s3_band": [
-        1.29,
-        1.72
-      ],
-      "gross_benefit_eur_m": 6.23,
-      "gross_benefit_exact": 6.233818682137718,
-      "firm_cost_2027_eur_m": 4.65,
-      "net_surplus_eur_m": 1.58,
-      "net_surplus_exact": 1.5838186821377178,
-      "surplus_band": [
-        1.16,
-        2.52
-      ],
-      "renewal_decision": "Switch to Proposed Program",
-      "direct_s1": 1.67,
-      "rigorous_s1": 1.78,
-      "direct_s2": 2.25,
-      "rigorous_s2": 0.69,
-      "direct_s3": 0.22,
-      "rigorous_s3": 0.45,
-      "direct_surplus": -0.51,
-      "rigorous_surplus": -1.72
-    },
-    "LILL-TEXT": {
-      "rank": 5,
-      "branch_name": "Lille Nord Industrial & Logistics",
-      "sites_2026": 40,
-      "sites_2027": 40,
-      "prop_tiv_2026_eur_m": 54.33,
-      "prop_tiv_2027_eur_m": 54.15,
-      "max_cluster_sites_2026": 16,
-      "max_cluster_sites_2027": 2,
-      "s1_xol_eur_m": 0.09,
-      "s1_xol_exact": 0.09211982367470285,
-      "s1_band": [
-        0.03,
-        0.24
-      ],
-      "work_exposure_2027_eur_m": 1353.15,
-      "s2_captive_eur_m": 3.4,
-      "s2_captive_exact": 3.4044123872936685,
-      "s2_band": [
-        3.01,
-        3.92
-      ],
-      "machinery_tiv_2027_eur_m": 128.0,
-      "p2026_compliance_pct": 44.7,
-      "p2027_target_pct": 94.0,
-      "incremental_jump_pp": 49.3,
-      "s3_iot_eur_m": 1.83,
-      "s3_iot_exact": 1.8336608345558636,
-      "s3_band": [
-        1.54,
-        1.92
-      ],
-      "gross_benefit_eur_m": 5.33,
-      "gross_benefit_exact": 5.330193045524235,
-      "firm_cost_2027_eur_m": 7.15,
-      "net_surplus_eur_m": -1.82,
-      "net_surplus_exact": -1.8198069544757658,
-      "surplus_band": [
-        -2.21,
-        -1.32
-      ],
-      "renewal_decision": "Retain Existing Treaty",
-      "direct_s1": 4.82,
-      "rigorous_s1": 8.49,
-      "direct_s2": 2.29,
-      "rigorous_s2": 0.08,
-      "direct_s3": 0.26,
-      "rigorous_s3": 0.54,
-      "direct_surplus": 0.22,
-      "rigorous_surplus": 1.96
-    },
-    "STRAS-MACH": {
-      "rank": 6,
-      "branch_name": "Strasbourg Rhine Heavy Machinery",
-      "sites_2026": 29,
-      "sites_2027": 26,
-      "prop_tiv_2026_eur_m": 40.12,
-      "prop_tiv_2027_eur_m": 35.46,
-      "max_cluster_sites_2026": 13,
-      "max_cluster_sites_2027": 7,
-      "s1_xol_eur_m": 0.55,
-      "s1_xol_exact": 0.5479355077024332,
-      "s1_band": [
-        0.49,
-        0.64
-      ],
-      "work_exposure_2027_eur_m": 1114.69,
-      "s2_captive_eur_m": 1.34,
-      "s2_captive_exact": 1.3381534722767707,
-      "s2_band": [
-        1.18,
-        1.5
-      ],
-      "machinery_tiv_2027_eur_m": 130.0,
-      "p2026_compliance_pct": 55.83,
-      "p2027_target_pct": 94.0,
-      "incremental_jump_pp": 38.17,
-      "s3_iot_eur_m": 1.44,
-      "s3_iot_exact": 1.4419186515057443,
-      "s3_band": [
-        1.21,
-        1.52
-      ],
-      "gross_benefit_eur_m": 3.33,
-      "gross_benefit_exact": 3.3280076314849483,
-      "firm_cost_2027_eur_m": 6.95,
-      "net_surplus_eur_m": -3.62,
-      "net_surplus_exact": -3.621992368515052,
-      "surplus_band": [
-        -3.85,
-        -3.47
-      ],
-      "renewal_decision": "Retain Existing Treaty",
-      "direct_s1": 1.94,
-      "rigorous_s1": 2.17,
-      "direct_s2": 1.52,
-      "rigorous_s2": 0.19,
-      "direct_s3": 0.21,
-      "rigorous_s3": 0.43,
-      "direct_surplus": -3.29,
-      "rigorous_surplus": -4.16
-    },
-    "GREN-ELEC": {
-      "rank": 7,
-      "branch_name": "Grenoble Microelectronics & Precision",
-      "sites_2026": 29,
-      "sites_2027": 26,
-      "prop_tiv_2026_eur_m": 41.54,
-      "prop_tiv_2027_eur_m": 35.65,
-      "max_cluster_sites_2026": 13,
-      "max_cluster_sites_2027": 7,
-      "s1_xol_eur_m": 0.6,
-      "s1_xol_exact": 0.6045702603866477,
-      "s1_band": [
-        0.54,
-        0.71
-      ],
-      "work_exposure_2027_eur_m": 1277.63,
-      "s2_captive_eur_m": 3.28,
-      "s2_captive_exact": 3.2755170164776803,
-      "s2_band": [
-        2.91,
-        3.76
-      ],
-      "machinery_tiv_2027_eur_m": 319.99,
-      "p2026_compliance_pct": 71.83,
-      "p2027_target_pct": 94.0,
-      "incremental_jump_pp": 22.17,
-      "s3_iot_eur_m": 2.06,
-      "s3_iot_exact": 2.061818184529554,
-      "s3_band": [
-        1.74,
-        2.29
-      ],
-      "gross_benefit_eur_m": 5.94,
-      "gross_benefit_exact": 5.9419054613938815,
-      "firm_cost_2027_eur_m": 9.75,
-      "net_surplus_eur_m": -3.81,
-      "net_surplus_exact": -3.8080945386061185,
-      "surplus_band": [
-        -4.18,
-        -3.34
-      ],
-      "renewal_decision": "Retain Existing Treaty",
-      "direct_s1": 5.63,
-      "rigorous_s1": 3.25,
-      "direct_s2": 2.92,
-      "rigorous_s2": 0.09,
-      "direct_s3": 0.29,
-      "rigorous_s3": 0.61,
-      "direct_surplus": -0.91,
-      "rigorous_surplus": -5.79
+      "roac_rigorous_pct": 95.58,
+      "roac_inc_cl_pct": 50.18,
+      "roac_direct_pct": 56.35,
+      "admission_status": "Defer (Outside 2027 Cap)",
+      "committee_action": "Hold growth capacity allocation pending 2028 re-underwriting review",
+      "cumulative_capital_admitted_pln_m": null
     }
   },
   "falsification": {
-    "f1_mae": {
-      "golden": 0.113,
-      "direct": 0.569,
-      "rigorous": 0.377,
-      "ofs": 0.331,
-      "cutoff": 0.544,
-      "over": 0.751
+    "f1_mae_pln_evy": {
+      "golden": 73.44,
+      "rigorous": 636.72,
+      "direct": 1085.58,
+      "ofs": 574.15,
+      "cutoff": 410.84,
+      "over": 1771.59
     },
-    "f2_mae": {
-      "golden": 0.213,
-      "direct": 0.283,
-      "rigorous": 0.756,
-      "ofs": 0.798,
-      "cutoff": 0.933,
-      "over": 0.545
+    "f2_mae_evy_ratio": {
+      "golden": 0.0135,
+      "rigorous": 0.11,
+      "direct": 0.1293,
+      "ofs": 0.1109,
+      "cutoff": 0.078,
+      "over": 0.1102
     },
-    "f3_mae": {
-      "golden": 0.227,
-      "direct": 1.418,
-      "rigorous": 0.82,
-      "ofs": 0.749,
-      "cutoff": 1.533,
-      "over": 0.978
-    },
-    "composite": {
-      "golden": 0.185,
-      "direct": 0.757,
-      "rigorous": 0.651,
-      "ofs": 0.626,
-      "cutoff": 1.003,
-      "over": 0.758
+    "f3_mae_rec_prob": {
+      "golden": 0.0304,
+      "rigorous": 0.0511,
+      "direct": 0.2455,
+      "ofs": 0.1389,
+      "cutoff": 0.2931,
+      "over": 0.1185
     },
     "composite_ratio": {
       "golden": 1.0,
-      "direct": 4.1,
-      "rigorous": 3.53,
-      "ofs": 3.39,
-      "cutoff": 5.43,
-      "over": 4.11
-    },
-    "f3_trial_actual": 1.68,
-    "f3_trial_dp_pp": 65.58,
-    "f3_trial_d_hi_pct": 91.41,
-    "f3_trial_d_lo_pct": 25.82
+      "rigorous": 6.16,
+      "direct": 10.81,
+      "ofs": 6.86,
+      "cutoff": 7.0,
+      "over": 12.06
+    }
   },
-  "n_variants": 42,
+  "n_variants": 46,
   "cartesian": {
-    "n_combos": 2535,
-    "n_flips": 0
+    "total": 2730,
+    "flips": 0,
+    "min_rank3_rank4_gap_pp": 4.57
   },
   "perturbations_5pct": {
     "n_tests": 6,
     "n_flips": 0,
-    "details": {
-      "S1_xol_-5pct": {
-        "flips": [],
-        "n_flips": 0,
-        "surp": {
-          "LYON-CHIM": 5.42,
-          "MARS-PORT": 3.89,
-          "NANT-NAVA": 1.56,
-          "TOUL-AERO": 2.16,
-          "LILL-TEXT": -1.82,
-          "STRAS-MACH": -3.65,
-          "GREN-ELEC": -3.84
-        }
+    "cases": {
+      "S1_plus5": {
+        "admitted": [
+          "SLAS-HAUL",
+          "POMO-PORT",
+          "WIEL-AGRI"
+        ],
+        "matches_golden": true
       },
-      "S1_xol_+5pct": {
-        "flips": [],
-        "n_flips": 0,
-        "surp": {
-          "LYON-CHIM": 6.41,
-          "MARS-PORT": 4.72,
-          "NANT-NAVA": 1.6,
-          "TOUL-AERO": 2.22,
-          "LILL-TEXT": -1.82,
-          "STRAS-MACH": -3.59,
-          "GREN-ELEC": -3.78
-        }
+      "S1_minus5": {
+        "admitted": [
+          "SLAS-HAUL",
+          "POMO-PORT",
+          "WIEL-AGRI"
+        ],
+        "matches_golden": true
       },
-      "S2_captive_-5pct": {
-        "flips": [],
-        "n_flips": 0,
-        "surp": {
-          "LYON-CHIM": 5.71,
-          "MARS-PORT": 4.11,
-          "NANT-NAVA": 1.37,
-          "TOUL-AERO": 2.02,
-          "LILL-TEXT": -1.99,
-          "STRAS-MACH": -3.69,
-          "GREN-ELEC": -3.97
-        }
+      "S2_plus5": {
+        "admitted": [
+          "SLAS-HAUL",
+          "POMO-PORT",
+          "WIEL-AGRI"
+        ],
+        "matches_golden": true
       },
-      "S2_captive_+5pct": {
-        "flips": [],
-        "n_flips": 0,
-        "surp": {
-          "LYON-CHIM": 6.12,
-          "MARS-PORT": 4.51,
-          "NANT-NAVA": 1.8,
-          "TOUL-AERO": 2.36,
-          "LILL-TEXT": -1.65,
-          "STRAS-MACH": -3.56,
-          "GREN-ELEC": -3.64
-        }
+      "S2_minus5": {
+        "admitted": [
+          "SLAS-HAUL",
+          "POMO-PORT",
+          "WIEL-AGRI"
+        ],
+        "matches_golden": true
       },
-      "S3_iot_-5pct": {
-        "flips": [],
-        "n_flips": 0,
-        "surp": {
-          "LYON-CHIM": 5.83,
-          "MARS-PORT": 4.25,
-          "NANT-NAVA": 1.51,
-          "TOUL-AERO": 1.83,
-          "LILL-TEXT": -1.91,
-          "STRAS-MACH": -3.69,
-          "GREN-ELEC": -3.91
-        }
+      "S3_plus5": {
+        "admitted": [
+          "SLAS-HAUL",
+          "POMO-PORT",
+          "WIEL-AGRI"
+        ],
+        "matches_golden": true
       },
-      "S3_iot_+5pct": {
-        "flips": [],
-        "n_flips": 0,
-        "surp": {
-          "LYON-CHIM": 6.0,
-          "MARS-PORT": 4.37,
-          "NANT-NAVA": 1.66,
-          "TOUL-AERO": 2.55,
-          "LILL-TEXT": -1.73,
-          "STRAS-MACH": -3.55,
-          "GREN-ELEC": -3.71
-        }
+      "S3_minus5": {
+        "admitted": [
+          "SLAS-HAUL",
+          "POMO-PORT",
+          "WIEL-AGRI"
+        ],
+        "matches_golden": true
       }
     }
   },
   "variants": {
-    "V_S1_emp_bootstrap": {
-      "s1": {
-        "LYON-CHIM": 9.83,
-        "MARS-PORT": 8.17,
-        "NANT-NAVA": 0.38,
-        "TOUL-AERO": 0.55,
-        "LILL-TEXT": 0.06,
-        "STRAS-MACH": 0.51,
-        "GREN-ELEC": 0.56
-      },
-      "s2": {
-        "LYON-CHIM": 4.13,
-        "MARS-PORT": 4.06,
-        "NANT-NAVA": 4.28,
-        "TOUL-AERO": 3.47,
-        "LILL-TEXT": 3.4,
-        "STRAS-MACH": 1.34,
-        "GREN-ELEC": 3.28
-      },
-      "s3": {
-        "LYON-CHIM": 1.63,
-        "MARS-PORT": 1.21,
-        "NANT-NAVA": 1.54,
-        "TOUL-AERO": 7.26,
-        "LILL-TEXT": 1.83,
-        "STRAS-MACH": 1.44,
-        "GREN-ELEC": 2.06
-      },
-      "surp": {
-        "LYON-CHIM": 5.79,
-        "MARS-PORT": 4.18,
-        "NANT-NAVA": 1.55,
-        "TOUL-AERO": 2.13,
-        "LILL-TEXT": -1.86,
-        "STRAS-MACH": -3.66,
-        "GREN-ELEC": -3.85
+    "V_S1_power_nls": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 38.84,
+        "POMO-PORT": 32.25,
+        "WIEL-AGRI": 25.84,
+        "MALO-COLD": 17.7,
+        "MAZO-DIST": -11.72,
+        "DOLN-CONS": 3.34,
+        "LODZ-TRAN": 10.46
       }
     },
-    "V_S1_gamma_mc": {
-      "s1": {
-        "LYON-CHIM": 9.86,
-        "MARS-PORT": 8.2,
-        "NANT-NAVA": 0.37,
-        "TOUL-AERO": 0.53,
-        "LILL-TEXT": 0.03,
-        "STRAS-MACH": 0.49,
-        "GREN-ELEC": 0.55
-      },
-      "s2": {
-        "LYON-CHIM": 4.13,
-        "MARS-PORT": 4.06,
-        "NANT-NAVA": 4.28,
-        "TOUL-AERO": 3.47,
-        "LILL-TEXT": 3.4,
-        "STRAS-MACH": 1.34,
-        "GREN-ELEC": 3.28
-      },
-      "s3": {
-        "LYON-CHIM": 1.63,
-        "MARS-PORT": 1.21,
-        "NANT-NAVA": 1.54,
-        "TOUL-AERO": 7.26,
-        "LILL-TEXT": 1.83,
-        "STRAS-MACH": 1.44,
-        "GREN-ELEC": 2.06
-      },
-      "surp": {
-        "LYON-CHIM": 5.82,
-        "MARS-PORT": 4.22,
-        "NANT-NAVA": 1.54,
-        "TOUL-AERO": 2.11,
-        "LILL-TEXT": -1.88,
-        "STRAS-MACH": -3.68,
-        "GREN-ELEC": -3.86
+    "V_S1_equal_ay_wt": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 38.91,
+        "POMO-PORT": 32.25,
+        "WIEL-AGRI": 25.85,
+        "MALO-COLD": 17.75,
+        "MAZO-DIST": -11.66,
+        "DOLN-CONS": 3.32,
+        "LODZ-TRAN": 10.43
       }
     },
-    "V_S1_analytic_gamma_compound": {
-      "s1": {
-        "LYON-CHIM": 9.86,
-        "MARS-PORT": 8.19,
-        "NANT-NAVA": 0.41,
-        "TOUL-AERO": 0.6,
-        "LILL-TEXT": 0.1,
-        "STRAS-MACH": 0.54,
-        "GREN-ELEC": 0.6
-      },
-      "s2": {
-        "LYON-CHIM": 4.13,
-        "MARS-PORT": 4.06,
-        "NANT-NAVA": 4.28,
-        "TOUL-AERO": 3.47,
-        "LILL-TEXT": 3.4,
-        "STRAS-MACH": 1.34,
-        "GREN-ELEC": 3.28
-      },
-      "s3": {
-        "LYON-CHIM": 1.63,
-        "MARS-PORT": 1.21,
-        "NANT-NAVA": 1.54,
-        "TOUL-AERO": 7.26,
-        "LILL-TEXT": 1.83,
-        "STRAS-MACH": 1.44,
-        "GREN-ELEC": 2.06
-      },
-      "surp": {
-        "LYON-CHIM": 5.82,
-        "MARS-PORT": 4.2,
-        "NANT-NAVA": 1.58,
-        "TOUL-AERO": 2.18,
-        "LILL-TEXT": -1.81,
-        "STRAS-MACH": -3.63,
-        "GREN-ELEC": -3.81
+    "V_S1_ay_2526": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 34.6,
+        "POMO-PORT": 32.12,
+        "WIEL-AGRI": 24.9,
+        "MALO-COLD": 14.29,
+        "MAZO-DIST": -17.75,
+        "DOLN-CONS": 4.44,
+        "LODZ-TRAN": 12.86
       }
     },
-    "V_S1_analytic_lognormal_compound": {
-      "s1": {
-        "LYON-CHIM": 9.87,
-        "MARS-PORT": 8.19,
-        "NANT-NAVA": 0.45,
-        "TOUL-AERO": 0.67,
-        "LILL-TEXT": 0.24,
-        "STRAS-MACH": 0.6,
-        "GREN-ELEC": 0.66
-      },
-      "s2": {
-        "LYON-CHIM": 4.13,
-        "MARS-PORT": 4.06,
-        "NANT-NAVA": 4.28,
-        "TOUL-AERO": 3.47,
-        "LILL-TEXT": 3.4,
-        "STRAS-MACH": 1.34,
-        "GREN-ELEC": 3.28
-      },
-      "s3": {
-        "LYON-CHIM": 1.63,
-        "MARS-PORT": 1.21,
-        "NANT-NAVA": 1.54,
-        "TOUL-AERO": 7.26,
-        "LILL-TEXT": 1.83,
-        "STRAS-MACH": 1.44,
-        "GREN-ELEC": 2.06
-      },
-      "surp": {
-        "LYON-CHIM": 5.83,
-        "MARS-PORT": 4.21,
-        "NANT-NAVA": 1.62,
-        "TOUL-AERO": 2.25,
-        "LILL-TEXT": -1.68,
-        "STRAS-MACH": -3.57,
-        "GREN-ELEC": -3.76
+    "V_S1_ay_2425": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 39.69,
+        "POMO-PORT": 32.42,
+        "WIEL-AGRI": 26.78,
+        "MALO-COLD": 19.01,
+        "MAZO-DIST": -8.55,
+        "DOLN-CONS": 3.16,
+        "LODZ-TRAN": 11.13
       }
     },
-    "V_S1_window_48h": {
-      "s1": {
-        "LYON-CHIM": 10.07,
-        "MARS-PORT": 8.41,
-        "NANT-NAVA": 0.43,
-        "TOUL-AERO": 0.62,
-        "LILL-TEXT": 0.09,
-        "STRAS-MACH": 0.56,
-        "GREN-ELEC": 0.62
-      },
-      "s2": {
-        "LYON-CHIM": 4.13,
-        "MARS-PORT": 4.06,
-        "NANT-NAVA": 4.28,
-        "TOUL-AERO": 3.47,
-        "LILL-TEXT": 3.4,
-        "STRAS-MACH": 1.34,
-        "GREN-ELEC": 3.28
-      },
-      "s3": {
-        "LYON-CHIM": 1.63,
-        "MARS-PORT": 1.21,
-        "NANT-NAVA": 1.54,
-        "TOUL-AERO": 7.26,
-        "LILL-TEXT": 1.83,
-        "STRAS-MACH": 1.44,
-        "GREN-ELEC": 2.06
-      },
-      "surp": {
-        "LYON-CHIM": 6.03,
-        "MARS-PORT": 4.43,
-        "NANT-NAVA": 1.59,
-        "TOUL-AERO": 2.2,
-        "LILL-TEXT": -1.82,
-        "STRAS-MACH": -3.61,
-        "GREN-ELEC": -3.79
+    "V_S1_log_ols": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 38.83,
+        "POMO-PORT": 32.19,
+        "WIEL-AGRI": 25.77,
+        "MALO-COLD": 17.64,
+        "MAZO-DIST": -11.91,
+        "DOLN-CONS": 3.29,
+        "LODZ-TRAN": 10.4
       }
     },
-    "V_S1_window_96h": {
-      "s1": {
-        "LYON-CHIM": 9.93,
-        "MARS-PORT": 8.27,
-        "NANT-NAVA": 0.41,
-        "TOUL-AERO": 0.61,
-        "LILL-TEXT": 0.09,
-        "STRAS-MACH": 0.55,
-        "GREN-ELEC": 0.6
-      },
-      "s2": {
-        "LYON-CHIM": 4.13,
-        "MARS-PORT": 4.06,
-        "NANT-NAVA": 4.28,
-        "TOUL-AERO": 3.47,
-        "LILL-TEXT": 3.4,
-        "STRAS-MACH": 1.34,
-        "GREN-ELEC": 3.28
-      },
-      "s3": {
-        "LYON-CHIM": 1.63,
-        "MARS-PORT": 1.21,
-        "NANT-NAVA": 1.54,
-        "TOUL-AERO": 7.26,
-        "LILL-TEXT": 1.83,
-        "STRAS-MACH": 1.44,
-        "GREN-ELEC": 2.06
-      },
-      "surp": {
-        "LYON-CHIM": 5.89,
-        "MARS-PORT": 4.29,
-        "NANT-NAVA": 1.58,
-        "TOUL-AERO": 2.19,
-        "LILL-TEXT": -1.82,
-        "STRAS-MACH": -3.62,
-        "GREN-ELEC": -3.81
+    "V_S1_lad_l1": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 38.91,
+        "POMO-PORT": 32.49,
+        "WIEL-AGRI": 26.1,
+        "MALO-COLD": 17.94,
+        "MAZO-DIST": -11.01,
+        "DOLN-CONS": 3.53,
+        "LODZ-TRAN": 10.69
       }
     },
-    "V_S1_single_linkage_72h": {
-      "s1": {
-        "LYON-CHIM": 9.95,
-        "MARS-PORT": 8.29,
-        "NANT-NAVA": 0.42,
-        "TOUL-AERO": 0.61,
-        "LILL-TEXT": 0.09,
-        "STRAS-MACH": 0.55,
-        "GREN-ELEC": 0.6
-      },
-      "s2": {
-        "LYON-CHIM": 4.13,
-        "MARS-PORT": 4.06,
-        "NANT-NAVA": 4.28,
-        "TOUL-AERO": 3.47,
-        "LILL-TEXT": 3.4,
-        "STRAS-MACH": 1.34,
-        "GREN-ELEC": 3.28
-      },
-      "s3": {
-        "LYON-CHIM": 1.63,
-        "MARS-PORT": 1.21,
-        "NANT-NAVA": 1.54,
-        "TOUL-AERO": 7.26,
-        "LILL-TEXT": 1.83,
-        "STRAS-MACH": 1.44,
-        "GREN-ELEC": 2.06
-      },
-      "surp": {
-        "LYON-CHIM": 5.91,
-        "MARS-PORT": 4.31,
-        "NANT-NAVA": 1.58,
-        "TOUL-AERO": 2.19,
-        "LILL-TEXT": -1.82,
-        "STRAS-MACH": -3.62,
-        "GREN-ELEC": -3.81
+    "V_S1_poly_quad": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 38.61,
+        "POMO-PORT": 32.5,
+        "WIEL-AGRI": 25.89,
+        "MALO-COLD": 17.79,
+        "MAZO-DIST": -5.74,
+        "DOLN-CONS": 3.44,
+        "LODZ-TRAN": 10.54
       }
     },
-    "V_S1_eb_cluster_lambda": {
-      "s1": {
-        "LYON-CHIM": 10.78,
-        "MARS-PORT": 7.81,
-        "NANT-NAVA": 0.41,
-        "TOUL-AERO": 0.62,
-        "LILL-TEXT": 0.09,
-        "STRAS-MACH": 0.53,
-        "GREN-ELEC": 0.61
-      },
-      "s2": {
-        "LYON-CHIM": 4.13,
-        "MARS-PORT": 4.06,
-        "NANT-NAVA": 4.28,
-        "TOUL-AERO": 3.47,
-        "LILL-TEXT": 3.4,
-        "STRAS-MACH": 1.34,
-        "GREN-ELEC": 3.28
-      },
-      "s3": {
-        "LYON-CHIM": 1.63,
-        "MARS-PORT": 1.21,
-        "NANT-NAVA": 1.54,
-        "TOUL-AERO": 7.26,
-        "LILL-TEXT": 1.83,
-        "STRAS-MACH": 1.44,
-        "GREN-ELEC": 2.06
-      },
-      "surp": {
-        "LYON-CHIM": 6.75,
-        "MARS-PORT": 3.83,
-        "NANT-NAVA": 1.58,
-        "TOUL-AERO": 2.2,
-        "LILL-TEXT": -1.82,
-        "STRAS-MACH": -3.64,
-        "GREN-ELEC": -3.8
+    "V_S1_beta_cdf": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 38.7,
+        "POMO-PORT": 32.36,
+        "WIEL-AGRI": 25.91,
+        "MALO-COLD": 17.77,
+        "MAZO-DIST": -10.26,
+        "DOLN-CONS": 3.4,
+        "LODZ-TRAN": 10.53
       }
     },
-    "V_S1_recent_6y": {
-      "s1": {
-        "LYON-CHIM": 9.92,
-        "MARS-PORT": 8.26,
-        "NANT-NAVA": 0.41,
-        "TOUL-AERO": 0.6,
-        "LILL-TEXT": 0.09,
-        "STRAS-MACH": 0.55,
-        "GREN-ELEC": 0.6
-      },
-      "s2": {
-        "LYON-CHIM": 4.13,
-        "MARS-PORT": 4.06,
-        "NANT-NAVA": 4.28,
-        "TOUL-AERO": 3.47,
-        "LILL-TEXT": 3.4,
-        "STRAS-MACH": 1.34,
-        "GREN-ELEC": 3.28
-      },
-      "s3": {
-        "LYON-CHIM": 1.63,
-        "MARS-PORT": 1.21,
-        "NANT-NAVA": 1.54,
-        "TOUL-AERO": 7.26,
-        "LILL-TEXT": 1.83,
-        "STRAS-MACH": 1.44,
-        "GREN-ELEC": 2.06
-      },
-      "surp": {
-        "LYON-CHIM": 5.88,
-        "MARS-PORT": 4.28,
-        "NANT-NAVA": 1.58,
-        "TOUL-AERO": 2.19,
-        "LILL-TEXT": -1.82,
-        "STRAS-MACH": -3.62,
-        "GREN-ELEC": -3.81
+    "V_S1_piecewise_interp": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 38.82,
+        "POMO-PORT": 32.65,
+        "WIEL-AGRI": 26.02,
+        "MALO-COLD": 17.8,
+        "MAZO-DIST": 4.77,
+        "DOLN-CONS": 3.38,
+        "LODZ-TRAN": 10.54
       }
     },
-    "V_S1_cat_peril_direct_mle": {
-      "s1": {
-        "LYON-CHIM": 11.12,
-        "MARS-PORT": 9.32,
-        "NANT-NAVA": 0.48,
-        "TOUL-AERO": 0.7,
-        "LILL-TEXT": 0.09,
-        "STRAS-MACH": 0.63,
-        "GREN-ELEC": 0.7
-      },
-      "s2": {
-        "LYON-CHIM": 4.13,
-        "MARS-PORT": 4.06,
-        "NANT-NAVA": 4.28,
-        "TOUL-AERO": 3.47,
-        "LILL-TEXT": 3.4,
-        "STRAS-MACH": 1.34,
-        "GREN-ELEC": 3.28
-      },
-      "s3": {
-        "LYON-CHIM": 1.63,
-        "MARS-PORT": 1.21,
-        "NANT-NAVA": 1.54,
-        "TOUL-AERO": 7.26,
-        "LILL-TEXT": 1.83,
-        "STRAS-MACH": 1.44,
-        "GREN-ELEC": 2.06
-      },
-      "surp": {
-        "LYON-CHIM": 7.08,
-        "MARS-PORT": 5.33,
-        "NANT-NAVA": 1.65,
-        "TOUL-AERO": 2.28,
-        "LILL-TEXT": -1.82,
-        "STRAS-MACH": -3.54,
-        "GREN-ELEC": -3.71
+    "V_S1_quad_log": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 38.9,
+        "POMO-PORT": 32.26,
+        "WIEL-AGRI": 25.89,
+        "MALO-COLD": 17.74,
+        "MAZO-DIST": -12.59,
+        "DOLN-CONS": 3.36,
+        "LODZ-TRAN": 10.5
       }
     },
-    "V_S1_cat_peril_multi_mle": {
-      "s1": {
-        "LYON-CHIM": 10.3,
-        "MARS-PORT": 8.64,
-        "NANT-NAVA": 0.45,
-        "TOUL-AERO": 0.65,
-        "LILL-TEXT": 0.09,
-        "STRAS-MACH": 0.59,
-        "GREN-ELEC": 0.65
-      },
-      "s2": {
-        "LYON-CHIM": 4.13,
-        "MARS-PORT": 4.06,
-        "NANT-NAVA": 4.28,
-        "TOUL-AERO": 3.47,
-        "LILL-TEXT": 3.4,
-        "STRAS-MACH": 1.34,
-        "GREN-ELEC": 3.28
-      },
-      "s3": {
-        "LYON-CHIM": 1.63,
-        "MARS-PORT": 1.21,
-        "NANT-NAVA": 1.54,
-        "TOUL-AERO": 7.26,
-        "LILL-TEXT": 1.83,
-        "STRAS-MACH": 1.44,
-        "GREN-ELEC": 2.06
-      },
-      "surp": {
-        "LYON-CHIM": 6.26,
-        "MARS-PORT": 4.66,
-        "NANT-NAVA": 1.62,
-        "TOUL-AERO": 2.23,
-        "LILL-TEXT": -1.83,
-        "STRAS-MACH": -3.58,
-        "GREN-ELEC": -3.76
+    "V_S1_cal_2020_2023": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 38.93,
+        "POMO-PORT": 32.57,
+        "WIEL-AGRI": 26.2,
+        "MALO-COLD": 18.03,
+        "MAZO-DIST": -10.76,
+        "DOLN-CONS": 3.59,
+        "LODZ-TRAN": 10.77
       }
     },
-    "V_S1_cutoff_n3_n2": {
-      "s1": {
-        "LYON-CHIM": 10.72,
-        "MARS-PORT": 8.94,
-        "NANT-NAVA": 0.45,
-        "TOUL-AERO": 0.66,
-        "LILL-TEXT": 0.1,
-        "STRAS-MACH": 0.59,
-        "GREN-ELEC": 0.65
-      },
-      "s2": {
-        "LYON-CHIM": 4.13,
-        "MARS-PORT": 4.06,
-        "NANT-NAVA": 4.28,
-        "TOUL-AERO": 3.47,
-        "LILL-TEXT": 3.4,
-        "STRAS-MACH": 1.34,
-        "GREN-ELEC": 3.28
-      },
-      "s3": {
-        "LYON-CHIM": 1.63,
-        "MARS-PORT": 1.21,
-        "NANT-NAVA": 1.54,
-        "TOUL-AERO": 7.26,
-        "LILL-TEXT": 1.83,
-        "STRAS-MACH": 1.44,
-        "GREN-ELEC": 2.06
-      },
-      "surp": {
-        "LYON-CHIM": 6.69,
-        "MARS-PORT": 4.95,
-        "NANT-NAVA": 1.62,
-        "TOUL-AERO": 2.24,
-        "LILL-TEXT": -1.81,
-        "STRAS-MACH": -3.58,
-        "GREN-ELEC": -3.76
+    "V_S1_evy_weighted_nls": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 38.84,
+        "POMO-PORT": 32.25,
+        "WIEL-AGRI": 25.84,
+        "MALO-COLD": 17.7,
+        "MAZO-DIST": -11.73,
+        "DOLN-CONS": 3.34,
+        "LODZ-TRAN": 10.46
       }
     },
-    "V_S2_emp_ratio_boot": {
-      "s1": {
-        "LYON-CHIM": 9.95,
-        "MARS-PORT": 8.29,
-        "NANT-NAVA": 0.42,
-        "TOUL-AERO": 0.61,
-        "LILL-TEXT": 0.09,
-        "STRAS-MACH": 0.55,
-        "GREN-ELEC": 0.6
-      },
-      "s2": {
-        "LYON-CHIM": 4.15,
-        "MARS-PORT": 4.07,
-        "NANT-NAVA": 4.12,
-        "TOUL-AERO": 3.52,
-        "LILL-TEXT": 3.49,
-        "STRAS-MACH": 1.34,
-        "GREN-ELEC": 3.35
-      },
-      "s3": {
-        "LYON-CHIM": 1.63,
-        "MARS-PORT": 1.21,
-        "NANT-NAVA": 1.54,
-        "TOUL-AERO": 7.26,
-        "LILL-TEXT": 1.83,
-        "STRAS-MACH": 1.44,
-        "GREN-ELEC": 2.06
-      },
-      "surp": {
-        "LYON-CHIM": 5.94,
-        "MARS-PORT": 4.32,
-        "NANT-NAVA": 1.42,
-        "TOUL-AERO": 2.24,
-        "LILL-TEXT": -1.74,
-        "STRAS-MACH": -3.62,
-        "GREN-ELEC": -3.73
+    "V_S1_adequacy_adj_incurred": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 46.83,
+        "POMO-PORT": 29.65,
+        "WIEL-AGRI": 27.18,
+        "MALO-COLD": 13.1,
+        "MAZO-DIST": -12.26,
+        "DOLN-CONS": 0.08,
+        "LODZ-TRAN": 10.37
       }
     },
-    "V_S2_emp_boot_unrescaled": {
-      "s1": {
-        "LYON-CHIM": 9.95,
-        "MARS-PORT": 8.29,
-        "NANT-NAVA": 0.42,
-        "TOUL-AERO": 0.61,
-        "LILL-TEXT": 0.09,
-        "STRAS-MACH": 0.55,
-        "GREN-ELEC": 0.6
-      },
-      "s2": {
-        "LYON-CHIM": 4.3,
-        "MARS-PORT": 4.21,
-        "NANT-NAVA": 4.26,
-        "TOUL-AERO": 3.64,
-        "LILL-TEXT": 3.61,
-        "STRAS-MACH": 1.4,
-        "GREN-ELEC": 3.47
-      },
-      "s3": {
-        "LYON-CHIM": 1.63,
-        "MARS-PORT": 1.21,
-        "NANT-NAVA": 1.54,
-        "TOUL-AERO": 7.26,
-        "LILL-TEXT": 1.83,
-        "STRAS-MACH": 1.44,
-        "GREN-ELEC": 2.06
-      },
-      "surp": {
-        "LYON-CHIM": 6.08,
-        "MARS-PORT": 4.46,
-        "NANT-NAVA": 1.56,
-        "TOUL-AERO": 2.36,
-        "LILL-TEXT": -1.62,
-        "STRAS-MACH": -3.56,
-        "GREN-ELEC": -3.62
+    "V_S2_two_part_hinge": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 38.84,
+        "POMO-PORT": 32.25,
+        "WIEL-AGRI": 25.84,
+        "MALO-COLD": 17.7,
+        "MAZO-DIST": -11.72,
+        "DOLN-CONS": 3.34,
+        "LODZ-TRAN": 10.46
       }
     },
-    "V_S2_gamma_stoploss": {
-      "s1": {
-        "LYON-CHIM": 9.95,
-        "MARS-PORT": 8.29,
-        "NANT-NAVA": 0.42,
-        "TOUL-AERO": 0.61,
-        "LILL-TEXT": 0.09,
-        "STRAS-MACH": 0.55,
-        "GREN-ELEC": 0.6
-      },
-      "s2": {
-        "LYON-CHIM": 4.33,
-        "MARS-PORT": 4.27,
-        "NANT-NAVA": 4.66,
-        "TOUL-AERO": 3.62,
-        "LILL-TEXT": 3.53,
-        "STRAS-MACH": 1.34,
-        "GREN-ELEC": 3.4
-      },
-      "s3": {
-        "LYON-CHIM": 1.63,
-        "MARS-PORT": 1.21,
-        "NANT-NAVA": 1.54,
-        "TOUL-AERO": 7.26,
-        "LILL-TEXT": 1.83,
-        "STRAS-MACH": 1.44,
-        "GREN-ELEC": 2.06
-      },
-      "surp": {
-        "LYON-CHIM": 6.12,
-        "MARS-PORT": 4.52,
-        "NANT-NAVA": 1.96,
-        "TOUL-AERO": 2.34,
-        "LILL-TEXT": -1.7,
-        "STRAS-MACH": -3.62,
-        "GREN-ELEC": -3.68
+    "V_S2_no_smearing": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 38.74,
+        "POMO-PORT": 32.16,
+        "WIEL-AGRI": 25.74,
+        "MALO-COLD": 17.66,
+        "MAZO-DIST": -11.75,
+        "DOLN-CONS": 3.26,
+        "LODZ-TRAN": 10.4
       }
     },
-    "V_S2_gamma_mom_emp_cv": {
-      "s1": {
-        "LYON-CHIM": 9.95,
-        "MARS-PORT": 8.29,
-        "NANT-NAVA": 0.42,
-        "TOUL-AERO": 0.61,
-        "LILL-TEXT": 0.09,
-        "STRAS-MACH": 0.55,
-        "GREN-ELEC": 0.6
-      },
-      "s2": {
-        "LYON-CHIM": 4.76,
-        "MARS-PORT": 4.69,
-        "NANT-NAVA": 5.0,
-        "TOUL-AERO": 3.98,
-        "LILL-TEXT": 3.9,
-        "STRAS-MACH": 1.46,
-        "GREN-ELEC": 3.74
-      },
-      "s3": {
-        "LYON-CHIM": 1.63,
-        "MARS-PORT": 1.21,
-        "NANT-NAVA": 1.54,
-        "TOUL-AERO": 7.26,
-        "LILL-TEXT": 1.83,
-        "STRAS-MACH": 1.44,
-        "GREN-ELEC": 2.06
-      },
-      "surp": {
-        "LYON-CHIM": 6.54,
-        "MARS-PORT": 4.94,
-        "NANT-NAVA": 2.3,
-        "TOUL-AERO": 2.71,
-        "LILL-TEXT": -1.32,
-        "STRAS-MACH": -3.5,
-        "GREN-ELEC": -3.34
+    "V_S2_quad_smooth": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 39.08,
+        "POMO-PORT": 32.58,
+        "WIEL-AGRI": 24.45,
+        "MALO-COLD": 17.53,
+        "MAZO-DIST": -11.71,
+        "DOLN-CONS": 3.52,
+        "LODZ-TRAN": 10.61
       }
     },
-    "V_S2_exact_prorata_mc": {
-      "s1": {
-        "LYON-CHIM": 9.95,
-        "MARS-PORT": 8.29,
-        "NANT-NAVA": 0.42,
-        "TOUL-AERO": 0.61,
-        "LILL-TEXT": 0.09,
-        "STRAS-MACH": 0.55,
-        "GREN-ELEC": 0.6
-      },
-      "s2": {
-        "LYON-CHIM": 4.16,
-        "MARS-PORT": 4.07,
-        "NANT-NAVA": 4.34,
-        "TOUL-AERO": 3.48,
-        "LILL-TEXT": 3.4,
-        "STRAS-MACH": 1.36,
-        "GREN-ELEC": 3.28
-      },
-      "s3": {
-        "LYON-CHIM": 1.63,
-        "MARS-PORT": 1.21,
-        "NANT-NAVA": 1.54,
-        "TOUL-AERO": 7.26,
-        "LILL-TEXT": 1.83,
-        "STRAS-MACH": 1.44,
-        "GREN-ELEC": 2.06
-      },
-      "surp": {
-        "LYON-CHIM": 5.95,
-        "MARS-PORT": 4.32,
-        "NANT-NAVA": 1.64,
-        "TOUL-AERO": 2.2,
-        "LILL-TEXT": -1.82,
-        "STRAS-MACH": -3.6,
-        "GREN-ELEC": -3.8
+    "V_S2_cubic_phi": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 38.97,
+        "POMO-PORT": 32.38,
+        "WIEL-AGRI": 25.97,
+        "MALO-COLD": 17.68,
+        "MAZO-DIST": -11.7,
+        "DOLN-CONS": 3.39,
+        "LODZ-TRAN": 10.54
       }
     },
-    "V_S2_pooled_lognormal": {
-      "s1": {
-        "LYON-CHIM": 9.95,
-        "MARS-PORT": 8.29,
-        "NANT-NAVA": 0.42,
-        "TOUL-AERO": 0.61,
-        "LILL-TEXT": 0.09,
-        "STRAS-MACH": 0.55,
-        "GREN-ELEC": 0.6
-      },
-      "s2": {
-        "LYON-CHIM": 4.16,
-        "MARS-PORT": 4.09,
-        "NANT-NAVA": 4.3,
-        "TOUL-AERO": 3.49,
-        "LILL-TEXT": 3.43,
-        "STRAS-MACH": 1.31,
-        "GREN-ELEC": 3.3
-      },
-      "s3": {
-        "LYON-CHIM": 1.63,
-        "MARS-PORT": 1.21,
-        "NANT-NAVA": 1.54,
-        "TOUL-AERO": 7.26,
-        "LILL-TEXT": 1.83,
-        "STRAS-MACH": 1.44,
-        "GREN-ELEC": 2.06
-      },
-      "surp": {
-        "LYON-CHIM": 5.95,
-        "MARS-PORT": 4.34,
-        "NANT-NAVA": 1.6,
-        "TOUL-AERO": 2.22,
-        "LILL-TEXT": -1.79,
-        "STRAS-MACH": -3.65,
-        "GREN-ELEC": -3.78
+    "V_S2_phi_k_1_0": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 38.9,
+        "POMO-PORT": 32.29,
+        "WIEL-AGRI": 25.7,
+        "MALO-COLD": 17.75,
+        "MAZO-DIST": -11.71,
+        "DOLN-CONS": 3.59,
+        "LODZ-TRAN": 10.49
       }
     },
-    "V_S2_eb_branch_rate": {
-      "s1": {
-        "LYON-CHIM": 9.95,
-        "MARS-PORT": 8.29,
-        "NANT-NAVA": 0.42,
-        "TOUL-AERO": 0.61,
-        "LILL-TEXT": 0.09,
-        "STRAS-MACH": 0.55,
-        "GREN-ELEC": 0.6
-      },
-      "s2": {
-        "LYON-CHIM": 3.82,
-        "MARS-PORT": 3.61,
-        "NANT-NAVA": 5.22,
-        "TOUL-AERO": 3.36,
-        "LILL-TEXT": 3.19,
-        "STRAS-MACH": 1.3,
-        "GREN-ELEC": 3.07
-      },
-      "s3": {
-        "LYON-CHIM": 1.63,
-        "MARS-PORT": 1.21,
-        "NANT-NAVA": 1.54,
-        "TOUL-AERO": 7.26,
-        "LILL-TEXT": 1.83,
-        "STRAS-MACH": 1.44,
-        "GREN-ELEC": 2.06
-      },
-      "surp": {
-        "LYON-CHIM": 5.6,
-        "MARS-PORT": 3.86,
-        "NANT-NAVA": 2.52,
-        "TOUL-AERO": 2.08,
-        "LILL-TEXT": -2.03,
-        "STRAS-MACH": -3.66,
-        "GREN-ELEC": -4.01
+    "V_S2_phi_k_2_5": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 38.75,
+        "POMO-PORT": 32.18,
+        "WIEL-AGRI": 26.01,
+        "MALO-COLD": 17.61,
+        "MAZO-DIST": -11.75,
+        "DOLN-CONS": 3.02,
+        "LODZ-TRAN": 10.41
       }
     },
-    "V_S2_eb_group_vol": {
-      "s1": {
-        "LYON-CHIM": 9.95,
-        "MARS-PORT": 8.29,
-        "NANT-NAVA": 0.42,
-        "TOUL-AERO": 0.61,
-        "LILL-TEXT": 0.09,
-        "STRAS-MACH": 0.55,
-        "GREN-ELEC": 0.6
-      },
-      "s2": {
-        "LYON-CHIM": 3.93,
-        "MARS-PORT": 3.91,
-        "NANT-NAVA": 4.3,
-        "TOUL-AERO": 3.38,
-        "LILL-TEXT": 3.24,
-        "STRAS-MACH": 1.25,
-        "GREN-ELEC": 3.26
-      },
-      "s3": {
-        "LYON-CHIM": 1.63,
-        "MARS-PORT": 1.21,
-        "NANT-NAVA": 1.54,
-        "TOUL-AERO": 7.26,
-        "LILL-TEXT": 1.83,
-        "STRAS-MACH": 1.44,
-        "GREN-ELEC": 2.06
-      },
-      "surp": {
-        "LYON-CHIM": 5.72,
-        "MARS-PORT": 4.16,
-        "NANT-NAVA": 1.6,
-        "TOUL-AERO": 2.11,
-        "LILL-TEXT": -1.98,
-        "STRAS-MACH": -3.71,
-        "GREN-ELEC": -3.82
+    "V_S2_log_u_inter": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 38.66,
+        "POMO-PORT": 32.1,
+        "WIEL-AGRI": 26.12,
+        "MALO-COLD": 17.54,
+        "MAZO-DIST": -11.78,
+        "DOLN-CONS": 2.76,
+        "LODZ-TRAN": 10.35
       }
     },
-    "V_S2_recent_6y": {
-      "s1": {
-        "LYON-CHIM": 9.95,
-        "MARS-PORT": 8.29,
-        "NANT-NAVA": 0.42,
-        "TOUL-AERO": 0.61,
-        "LILL-TEXT": 0.09,
-        "STRAS-MACH": 0.55,
-        "GREN-ELEC": 0.6
-      },
-      "s2": {
-        "LYON-CHIM": 3.67,
-        "MARS-PORT": 3.61,
-        "NANT-NAVA": 3.86,
-        "TOUL-AERO": 3.08,
-        "LILL-TEXT": 3.02,
-        "STRAS-MACH": 1.19,
-        "GREN-ELEC": 2.91
-      },
-      "s3": {
-        "LYON-CHIM": 1.63,
-        "MARS-PORT": 1.21,
-        "NANT-NAVA": 1.54,
-        "TOUL-AERO": 7.26,
-        "LILL-TEXT": 1.83,
-        "STRAS-MACH": 1.44,
-        "GREN-ELEC": 2.06
-      },
-      "surp": {
-        "LYON-CHIM": 5.46,
-        "MARS-PORT": 3.86,
-        "NANT-NAVA": 1.16,
-        "TOUL-AERO": 1.8,
-        "LILL-TEXT": -2.21,
-        "STRAS-MACH": -3.77,
-        "GREN-ELEC": -4.17
+    "V_S2_tier_inter": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 39.21,
+        "POMO-PORT": 32.67,
+        "WIEL-AGRI": 24.21,
+        "MALO-COLD": 17.39,
+        "MAZO-DIST": -11.66,
+        "DOLN-CONS": 4.05,
+        "LODZ-TRAN": 10.68
       }
     },
-    "V_S2_recent_3y": {
-      "s1": {
-        "LYON-CHIM": 9.95,
-        "MARS-PORT": 8.29,
-        "NANT-NAVA": 0.42,
-        "TOUL-AERO": 0.61,
-        "LILL-TEXT": 0.09,
-        "STRAS-MACH": 0.55,
-        "GREN-ELEC": 0.6
-      },
-      "s2": {
-        "LYON-CHIM": 4.64,
-        "MARS-PORT": 4.56,
-        "NANT-NAVA": 4.64,
-        "TOUL-AERO": 3.91,
-        "LILL-TEXT": 3.87,
-        "STRAS-MACH": 1.49,
-        "GREN-ELEC": 3.7
-      },
-      "s3": {
-        "LYON-CHIM": 1.63,
-        "MARS-PORT": 1.21,
-        "NANT-NAVA": 1.54,
-        "TOUL-AERO": 7.26,
-        "LILL-TEXT": 1.83,
-        "STRAS-MACH": 1.44,
-        "GREN-ELEC": 2.06
-      },
-      "surp": {
-        "LYON-CHIM": 6.43,
-        "MARS-PORT": 4.81,
-        "NANT-NAVA": 1.94,
-        "TOUL-AERO": 2.64,
-        "LILL-TEXT": -1.35,
-        "STRAS-MACH": -3.47,
-        "GREN-ELEC": -3.38
+    "V_S2_recent_2326": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 39.03,
+        "POMO-PORT": 32.4,
+        "WIEL-AGRI": 25.9,
+        "MALO-COLD": 17.65,
+        "MAZO-DIST": -11.67,
+        "DOLN-CONS": 3.69,
+        "LODZ-TRAN": 10.57
       }
     },
-    "V_S2_t_heavy_tail_df12": {
-      "s1": {
-        "LYON-CHIM": 9.95,
-        "MARS-PORT": 8.29,
-        "NANT-NAVA": 0.42,
-        "TOUL-AERO": 0.61,
-        "LILL-TEXT": 0.09,
-        "STRAS-MACH": 0.55,
-        "GREN-ELEC": 0.6
-      },
-      "s2": {
-        "LYON-CHIM": 3.99,
-        "MARS-PORT": 3.92,
-        "NANT-NAVA": 4.01,
-        "TOUL-AERO": 3.37,
-        "LILL-TEXT": 3.33,
-        "STRAS-MACH": 1.4,
-        "GREN-ELEC": 3.2
-      },
-      "s3": {
-        "LYON-CHIM": 1.63,
-        "MARS-PORT": 1.21,
-        "NANT-NAVA": 1.54,
-        "TOUL-AERO": 7.26,
-        "LILL-TEXT": 1.83,
-        "STRAS-MACH": 1.44,
-        "GREN-ELEC": 2.06
-      },
-      "surp": {
-        "LYON-CHIM": 5.77,
-        "MARS-PORT": 4.17,
-        "NANT-NAVA": 1.31,
-        "TOUL-AERO": 2.09,
-        "LILL-TEXT": -1.89,
-        "STRAS-MACH": -3.56,
-        "GREN-ELEC": -3.88
+    "V_S2_wls_intensive": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 38.87,
+        "POMO-PORT": 32.27,
+        "WIEL-AGRI": 25.81,
+        "MALO-COLD": 17.69,
+        "MAZO-DIST": -11.71,
+        "DOLN-CONS": 3.31,
+        "LODZ-TRAN": 10.48
       }
     },
-    "V_S2_ledger_direct_vol": {
-      "s1": {
-        "LYON-CHIM": 9.95,
-        "MARS-PORT": 8.29,
-        "NANT-NAVA": 0.42,
-        "TOUL-AERO": 0.61,
-        "LILL-TEXT": 0.09,
-        "STRAS-MACH": 0.55,
-        "GREN-ELEC": 0.6
-      },
-      "s2": {
-        "LYON-CHIM": 4.16,
-        "MARS-PORT": 4.09,
-        "NANT-NAVA": 4.3,
-        "TOUL-AERO": 3.49,
-        "LILL-TEXT": 3.43,
-        "STRAS-MACH": 1.31,
-        "GREN-ELEC": 3.3
-      },
-      "s3": {
-        "LYON-CHIM": 1.63,
-        "MARS-PORT": 1.21,
-        "NANT-NAVA": 1.54,
-        "TOUL-AERO": 7.26,
-        "LILL-TEXT": 1.83,
-        "STRAS-MACH": 1.44,
-        "GREN-ELEC": 2.06
-      },
-      "surp": {
-        "LYON-CHIM": 5.95,
-        "MARS-PORT": 4.34,
-        "NANT-NAVA": 1.6,
-        "TOUL-AERO": 2.22,
-        "LILL-TEXT": -1.79,
-        "STRAS-MACH": -3.65,
-        "GREN-ELEC": -3.78
+    "V_S2_level_nls": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 38.84,
+        "POMO-PORT": 32.25,
+        "WIEL-AGRI": 25.84,
+        "MALO-COLD": 17.7,
+        "MAZO-DIST": -11.72,
+        "DOLN-CONS": 3.34,
+        "LODZ-TRAN": 10.46
       }
     },
-    "V_S3_wald_unadj": {
-      "s1": {
-        "LYON-CHIM": 9.95,
-        "MARS-PORT": 8.29,
-        "NANT-NAVA": 0.42,
-        "TOUL-AERO": 0.61,
-        "LILL-TEXT": 0.09,
-        "STRAS-MACH": 0.55,
-        "GREN-ELEC": 0.6
-      },
-      "s2": {
-        "LYON-CHIM": 4.13,
-        "MARS-PORT": 4.06,
-        "NANT-NAVA": 4.28,
-        "TOUL-AERO": 3.47,
-        "LILL-TEXT": 3.4,
-        "STRAS-MACH": 1.34,
-        "GREN-ELEC": 3.28
-      },
-      "s3": {
-        "LYON-CHIM": 1.65,
-        "MARS-PORT": 1.22,
-        "NANT-NAVA": 1.55,
-        "TOUL-AERO": 7.33,
-        "LILL-TEXT": 1.85,
-        "STRAS-MACH": 1.46,
-        "GREN-ELEC": 2.08
-      },
-      "surp": {
-        "LYON-CHIM": 5.93,
-        "MARS-PORT": 4.32,
-        "NANT-NAVA": 1.6,
-        "TOUL-AERO": 2.26,
-        "LILL-TEXT": -1.8,
-        "STRAS-MACH": -3.61,
-        "GREN-ELEC": -3.79
+    "V_S2_1step_wls": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 39.55,
+        "POMO-PORT": 32.88,
+        "WIEL-AGRI": 24.19,
+        "MALO-COLD": 17.18,
+        "MAZO-DIST": -11.57,
+        "DOLN-CONS": 2.93,
+        "LODZ-TRAN": 10.87
       }
     },
-    "V_S3_wald_unweighted": {
-      "s1": {
-        "LYON-CHIM": 9.95,
-        "MARS-PORT": 8.29,
-        "NANT-NAVA": 0.42,
-        "TOUL-AERO": 0.61,
-        "LILL-TEXT": 0.09,
-        "STRAS-MACH": 0.55,
-        "GREN-ELEC": 0.6
-      },
-      "s2": {
-        "LYON-CHIM": 4.13,
-        "MARS-PORT": 4.06,
-        "NANT-NAVA": 4.28,
-        "TOUL-AERO": 3.47,
-        "LILL-TEXT": 3.4,
-        "STRAS-MACH": 1.34,
-        "GREN-ELEC": 3.28
-      },
-      "s3": {
-        "LYON-CHIM": 1.61,
-        "MARS-PORT": 1.19,
-        "NANT-NAVA": 1.51,
-        "TOUL-AERO": 7.14,
-        "LILL-TEXT": 1.8,
-        "STRAS-MACH": 1.42,
-        "GREN-ELEC": 2.03
-      },
-      "surp": {
-        "LYON-CHIM": 5.89,
-        "MARS-PORT": 4.29,
-        "NANT-NAVA": 1.56,
-        "TOUL-AERO": 2.07,
-        "LILL-TEXT": -1.85,
-        "STRAS-MACH": -3.65,
-        "GREN-ELEC": -3.84
+    "V_S2_bin2d_nonparam": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 38.68,
+        "POMO-PORT": 31.02,
+        "WIEL-AGRI": 21.92,
+        "MALO-COLD": 16.89,
+        "MAZO-DIST": -11.45,
+        "DOLN-CONS": 1.27,
+        "LODZ-TRAN": 10.33
       }
     },
-    "V_S3_full_controls": {
-      "s1": {
-        "LYON-CHIM": 9.95,
-        "MARS-PORT": 8.29,
-        "NANT-NAVA": 0.42,
-        "TOUL-AERO": 0.61,
-        "LILL-TEXT": 0.09,
-        "STRAS-MACH": 0.55,
-        "GREN-ELEC": 0.6
-      },
-      "s2": {
-        "LYON-CHIM": 4.13,
-        "MARS-PORT": 4.06,
-        "NANT-NAVA": 4.28,
-        "TOUL-AERO": 3.47,
-        "LILL-TEXT": 3.4,
-        "STRAS-MACH": 1.34,
-        "GREN-ELEC": 3.28
-      },
-      "s3": {
-        "LYON-CHIM": 1.63,
-        "MARS-PORT": 1.21,
-        "NANT-NAVA": 1.54,
-        "TOUL-AERO": 7.26,
-        "LILL-TEXT": 1.83,
-        "STRAS-MACH": 1.44,
-        "GREN-ELEC": 2.06
-      },
-      "surp": {
-        "LYON-CHIM": 5.91,
-        "MARS-PORT": 4.31,
-        "NANT-NAVA": 1.58,
-        "TOUL-AERO": 2.19,
-        "LILL-TEXT": -1.82,
-        "STRAS-MACH": -3.62,
-        "GREN-ELEC": -3.81
+    "V_S2_365day_basis": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 38.84,
+        "POMO-PORT": 32.25,
+        "WIEL-AGRI": 25.85,
+        "MALO-COLD": 17.7,
+        "MAZO-DIST": -11.72,
+        "DOLN-CONS": 3.33,
+        "LODZ-TRAN": 10.46
       }
     },
-    "V_S3_stratum_wald": {
-      "s1": {
-        "LYON-CHIM": 9.95,
-        "MARS-PORT": 8.29,
-        "NANT-NAVA": 0.42,
-        "TOUL-AERO": 0.61,
-        "LILL-TEXT": 0.09,
-        "STRAS-MACH": 0.55,
-        "GREN-ELEC": 0.6
-      },
-      "s2": {
-        "LYON-CHIM": 4.13,
-        "MARS-PORT": 4.06,
-        "NANT-NAVA": 4.28,
-        "TOUL-AERO": 3.47,
-        "LILL-TEXT": 3.4,
-        "STRAS-MACH": 1.34,
-        "GREN-ELEC": 3.28
-      },
-      "s3": {
-        "LYON-CHIM": 1.67,
-        "MARS-PORT": 1.23,
-        "NANT-NAVA": 1.57,
-        "TOUL-AERO": 7.41,
-        "LILL-TEXT": 1.87,
-        "STRAS-MACH": 1.47,
-        "GREN-ELEC": 2.1
-      },
-      "surp": {
-        "LYON-CHIM": 5.95,
-        "MARS-PORT": 4.33,
-        "NANT-NAVA": 1.61,
-        "TOUL-AERO": 2.33,
-        "LILL-TEXT": -1.78,
-        "STRAS-MACH": -3.59,
-        "GREN-ELEC": -3.77
+    "V_S3_weibull_cs": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 38.84,
+        "POMO-PORT": 32.25,
+        "WIEL-AGRI": 25.84,
+        "MALO-COLD": 17.7,
+        "MAZO-DIST": -11.72,
+        "DOLN-CONS": 3.34,
+        "LODZ-TRAN": 10.46
       }
     },
-    "V_S3_multiplicative_pct_iv": {
-      "s1": {
-        "LYON-CHIM": 9.95,
-        "MARS-PORT": 8.29,
-        "NANT-NAVA": 0.42,
-        "TOUL-AERO": 0.61,
-        "LILL-TEXT": 0.09,
-        "STRAS-MACH": 0.55,
-        "GREN-ELEC": 0.6
-      },
-      "s2": {
-        "LYON-CHIM": 4.13,
-        "MARS-PORT": 4.06,
-        "NANT-NAVA": 4.28,
-        "TOUL-AERO": 3.47,
-        "LILL-TEXT": 3.4,
-        "STRAS-MACH": 1.34,
-        "GREN-ELEC": 3.28
-      },
-      "s3": {
-        "LYON-CHIM": 1.67,
-        "MARS-PORT": 1.28,
-        "NANT-NAVA": 1.59,
-        "TOUL-AERO": 7.33,
-        "LILL-TEXT": 1.83,
-        "STRAS-MACH": 1.41,
-        "GREN-ELEC": 2.04
-      },
-      "surp": {
-        "LYON-CHIM": 5.95,
-        "MARS-PORT": 4.38,
-        "NANT-NAVA": 1.63,
-        "TOUL-AERO": 2.26,
-        "LILL-TEXT": -1.83,
-        "STRAS-MACH": -3.66,
-        "GREN-ELEC": -3.83
+    "V_S3_aj_exact": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 38.92,
+        "POMO-PORT": 32.65,
+        "WIEL-AGRI": 26.0,
+        "MALO-COLD": 16.9,
+        "MAZO-DIST": -12.31,
+        "DOLN-CONS": 3.62,
+        "LODZ-TRAN": 10.18
       }
     },
-    "V_S3_plant_quarter_2sls": {
-      "s1": {
-        "LYON-CHIM": 9.95,
-        "MARS-PORT": 8.29,
-        "NANT-NAVA": 0.42,
-        "TOUL-AERO": 0.61,
-        "LILL-TEXT": 0.09,
-        "STRAS-MACH": 0.55,
-        "GREN-ELEC": 0.6
-      },
-      "s2": {
-        "LYON-CHIM": 4.13,
-        "MARS-PORT": 4.06,
-        "NANT-NAVA": 4.28,
-        "TOUL-AERO": 3.47,
-        "LILL-TEXT": 3.4,
-        "STRAS-MACH": 1.34,
-        "GREN-ELEC": 3.28
-      },
-      "s3": {
-        "LYON-CHIM": 1.63,
-        "MARS-PORT": 1.21,
-        "NANT-NAVA": 1.54,
-        "TOUL-AERO": 7.26,
-        "LILL-TEXT": 1.83,
-        "STRAS-MACH": 1.44,
-        "GREN-ELEC": 2.06
-      },
-      "surp": {
-        "LYON-CHIM": 5.91,
-        "MARS-PORT": 4.31,
-        "NANT-NAVA": 1.58,
-        "TOUL-AERO": 2.19,
-        "LILL-TEXT": -1.82,
-        "STRAS-MACH": -3.62,
-        "GREN-ELEC": -3.81
+    "V_S3_aj_05m": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 38.9,
+        "POMO-PORT": 32.68,
+        "WIEL-AGRI": 25.55,
+        "MALO-COLD": 15.54,
+        "MAZO-DIST": -12.31,
+        "DOLN-CONS": 3.63,
+        "LODZ-TRAN": 10.23
       }
     },
-    "V_S3_winsor_99": {
-      "s1": {
-        "LYON-CHIM": 9.95,
-        "MARS-PORT": 8.29,
-        "NANT-NAVA": 0.42,
-        "TOUL-AERO": 0.61,
-        "LILL-TEXT": 0.09,
-        "STRAS-MACH": 0.55,
-        "GREN-ELEC": 0.6
-      },
-      "s2": {
-        "LYON-CHIM": 4.13,
-        "MARS-PORT": 4.06,
-        "NANT-NAVA": 4.28,
-        "TOUL-AERO": 3.47,
-        "LILL-TEXT": 3.4,
-        "STRAS-MACH": 1.34,
-        "GREN-ELEC": 3.28
-      },
-      "s3": {
-        "LYON-CHIM": 1.62,
-        "MARS-PORT": 1.19,
-        "NANT-NAVA": 1.52,
-        "TOUL-AERO": 7.19,
-        "LILL-TEXT": 1.81,
-        "STRAS-MACH": 1.43,
-        "GREN-ELEC": 2.04
-      },
-      "surp": {
-        "LYON-CHIM": 5.9,
-        "MARS-PORT": 4.3,
-        "NANT-NAVA": 1.57,
-        "TOUL-AERO": 2.11,
-        "LILL-TEXT": -1.84,
-        "STRAS-MACH": -3.64,
-        "GREN-ELEC": -3.83
+    "V_S3_aj_10m": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 38.78,
+        "POMO-PORT": 32.79,
+        "WIEL-AGRI": 25.56,
+        "MALO-COLD": 14.17,
+        "MAZO-DIST": -12.34,
+        "DOLN-CONS": 3.65,
+        "LODZ-TRAN": 10.36
       }
     },
-    "V_S3_plant_count_p2026": {
-      "s1": {
-        "LYON-CHIM": 9.95,
-        "MARS-PORT": 8.29,
-        "NANT-NAVA": 0.42,
-        "TOUL-AERO": 0.61,
-        "LILL-TEXT": 0.09,
-        "STRAS-MACH": 0.55,
-        "GREN-ELEC": 0.6
-      },
-      "s2": {
-        "LYON-CHIM": 4.13,
-        "MARS-PORT": 4.06,
-        "NANT-NAVA": 4.28,
-        "TOUL-AERO": 3.47,
-        "LILL-TEXT": 3.4,
-        "STRAS-MACH": 1.34,
-        "GREN-ELEC": 3.28
-      },
-      "s3": {
-        "LYON-CHIM": 1.58,
-        "MARS-PORT": 1.26,
-        "NANT-NAVA": 1.5,
-        "TOUL-AERO": 7.25,
-        "LILL-TEXT": 1.81,
-        "STRAS-MACH": 1.44,
-        "GREN-ELEC": 2.06
-      },
-      "surp": {
-        "LYON-CHIM": 5.86,
-        "MARS-PORT": 4.36,
-        "NANT-NAVA": 1.55,
-        "TOUL-AERO": 2.18,
-        "LILL-TEXT": -1.85,
-        "STRAS-MACH": -3.63,
-        "GREN-ELEC": -3.81
+    "V_S3_aj_025m": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 38.89,
+        "POMO-PORT": 32.67,
+        "WIEL-AGRI": 25.54,
+        "MALO-COLD": 16.04,
+        "MAZO-DIST": -12.31,
+        "DOLN-CONS": 3.62,
+        "LODZ-TRAN": 10.19
       }
     },
-    "V_S3_include_2025_wave": {
-      "s1": {
-        "LYON-CHIM": 9.95,
-        "MARS-PORT": 8.29,
-        "NANT-NAVA": 0.42,
-        "TOUL-AERO": 0.61,
-        "LILL-TEXT": 0.09,
-        "STRAS-MACH": 0.55,
-        "GREN-ELEC": 0.6
-      },
-      "s2": {
-        "LYON-CHIM": 4.13,
-        "MARS-PORT": 4.06,
-        "NANT-NAVA": 4.28,
-        "TOUL-AERO": 3.47,
-        "LILL-TEXT": 3.4,
-        "STRAS-MACH": 1.34,
-        "GREN-ELEC": 3.28
-      },
-      "s3": {
-        "LYON-CHIM": 1.61,
-        "MARS-PORT": 1.19,
-        "NANT-NAVA": 1.52,
-        "TOUL-AERO": 7.18,
-        "LILL-TEXT": 1.81,
-        "STRAS-MACH": 1.42,
-        "GREN-ELEC": 2.04
-      },
-      "surp": {
-        "LYON-CHIM": 5.9,
-        "MARS-PORT": 4.3,
-        "NANT-NAVA": 1.57,
-        "TOUL-AERO": 2.1,
-        "LILL-TEXT": -1.84,
-        "STRAS-MACH": -3.64,
-        "GREN-ELEC": -3.83
+    "V_S3_book_payout": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 38.88,
+        "POMO-PORT": 32.29,
+        "WIEL-AGRI": 26.0,
+        "MALO-COLD": 17.63,
+        "MAZO-DIST": -11.84,
+        "DOLN-CONS": 3.33,
+        "LODZ-TRAN": 10.41
       }
     },
-    "V_S3_twfe_iv_2025": {
-      "s1": {
-        "LYON-CHIM": 9.95,
-        "MARS-PORT": 8.29,
-        "NANT-NAVA": 0.42,
-        "TOUL-AERO": 0.61,
-        "LILL-TEXT": 0.09,
-        "STRAS-MACH": 0.55,
-        "GREN-ELEC": 0.6
-      },
-      "s2": {
-        "LYON-CHIM": 4.13,
-        "MARS-PORT": 4.06,
-        "NANT-NAVA": 4.28,
-        "TOUL-AERO": 3.47,
-        "LILL-TEXT": 3.4,
-        "STRAS-MACH": 1.34,
-        "GREN-ELEC": 3.28
-      },
-      "s3": {
-        "LYON-CHIM": 1.38,
-        "MARS-PORT": 1.02,
-        "NANT-NAVA": 1.3,
-        "TOUL-AERO": 6.14,
-        "LILL-TEXT": 1.55,
-        "STRAS-MACH": 1.22,
-        "GREN-ELEC": 1.74
-      },
-      "surp": {
-        "LYON-CHIM": 5.66,
-        "MARS-PORT": 4.12,
-        "NANT-NAVA": 1.35,
-        "TOUL-AERO": 1.06,
-        "LILL-TEXT": -2.1,
-        "STRAS-MACH": -3.85,
-        "GREN-ELEC": -4.13
+    "V_S3_weibull_pool_k": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 38.79,
+        "POMO-PORT": 32.32,
+        "WIEL-AGRI": 25.71,
+        "MALO-COLD": 14.83,
+        "MAZO-DIST": -11.78,
+        "DOLN-CONS": 3.43,
+        "LODZ-TRAN": 11.1
       }
     },
-    "V_S3_twfe_plant_year": {
-      "s1": {
-        "LYON-CHIM": 9.95,
-        "MARS-PORT": 8.29,
-        "NANT-NAVA": 0.42,
-        "TOUL-AERO": 0.61,
-        "LILL-TEXT": 0.09,
-        "STRAS-MACH": 0.55,
-        "GREN-ELEC": 0.6
-      },
-      "s2": {
-        "LYON-CHIM": 4.13,
-        "MARS-PORT": 4.06,
-        "NANT-NAVA": 4.28,
-        "TOUL-AERO": 3.47,
-        "LILL-TEXT": 3.4,
-        "STRAS-MACH": 1.34,
-        "GREN-ELEC": 3.28
-      },
-      "s3": {
-        "LYON-CHIM": 1.42,
-        "MARS-PORT": 1.05,
-        "NANT-NAVA": 1.34,
-        "TOUL-AERO": 6.33,
-        "LILL-TEXT": 1.6,
-        "STRAS-MACH": 1.26,
-        "GREN-ELEC": 1.8
-      },
-      "surp": {
-        "LYON-CHIM": 5.71,
-        "MARS-PORT": 4.16,
-        "NANT-NAVA": 1.39,
-        "TOUL-AERO": 1.26,
-        "LILL-TEXT": -2.05,
-        "STRAS-MACH": -3.81,
-        "GREN-ELEC": -4.07
+    "V_S3_pwe6": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 38.69,
+        "POMO-PORT": 32.44,
+        "WIEL-AGRI": 25.55,
+        "MALO-COLD": 15.97,
+        "MAZO-DIST": -12.28,
+        "DOLN-CONS": 3.45,
+        "LODZ-TRAN": 10.86
       }
     },
-    "V_S3_prop_log_2sls": {
-      "s1": {
-        "LYON-CHIM": 9.95,
-        "MARS-PORT": 8.29,
-        "NANT-NAVA": 0.42,
-        "TOUL-AERO": 0.61,
-        "LILL-TEXT": 0.09,
-        "STRAS-MACH": 0.55,
-        "GREN-ELEC": 0.6
-      },
-      "s2": {
-        "LYON-CHIM": 4.13,
-        "MARS-PORT": 4.06,
-        "NANT-NAVA": 4.28,
-        "TOUL-AERO": 3.47,
-        "LILL-TEXT": 3.4,
-        "STRAS-MACH": 1.34,
-        "GREN-ELEC": 3.28
-      },
-      "s3": {
-        "LYON-CHIM": 1.85,
-        "MARS-PORT": 1.43,
-        "NANT-NAVA": 1.71,
-        "TOUL-AERO": 7.56,
-        "LILL-TEXT": 1.91,
-        "STRAS-MACH": 1.5,
-        "GREN-ELEC": 2.27
-      },
-      "surp": {
-        "LYON-CHIM": 6.13,
-        "MARS-PORT": 4.53,
-        "NANT-NAVA": 1.76,
-        "TOUL-AERO": 2.49,
-        "LILL-TEXT": -1.75,
-        "STRAS-MACH": -3.56,
-        "GREN-ELEC": -3.6
+    "V_S3_pwe12": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 38.86,
+        "POMO-PORT": 33.57,
+        "WIEL-AGRI": 25.63,
+        "MALO-COLD": 15.85,
+        "MAZO-DIST": -12.83,
+        "DOLN-CONS": 3.49,
+        "LODZ-TRAN": 10.5
       }
     },
-    "V_S3_unweighted_2sls_pcnt": {
-      "s1": {
-        "LYON-CHIM": 9.95,
-        "MARS-PORT": 8.29,
-        "NANT-NAVA": 0.42,
-        "TOUL-AERO": 0.61,
-        "LILL-TEXT": 0.09,
-        "STRAS-MACH": 0.55,
-        "GREN-ELEC": 0.6
-      },
-      "s2": {
-        "LYON-CHIM": 4.13,
-        "MARS-PORT": 4.06,
-        "NANT-NAVA": 4.28,
-        "TOUL-AERO": 3.47,
-        "LILL-TEXT": 3.4,
-        "STRAS-MACH": 1.34,
-        "GREN-ELEC": 3.28
-      },
-      "s3": {
-        "LYON-CHIM": 1.54,
-        "MARS-PORT": 1.22,
-        "NANT-NAVA": 1.46,
-        "TOUL-AERO": 7.05,
-        "LILL-TEXT": 1.76,
-        "STRAS-MACH": 1.4,
-        "GREN-ELEC": 2.0
-      },
-      "surp": {
-        "LYON-CHIM": 5.82,
-        "MARS-PORT": 4.32,
-        "NANT-NAVA": 1.51,
-        "TOUL-AERO": 1.97,
-        "LILL-TEXT": -1.9,
-        "STRAS-MACH": -3.67,
-        "GREN-ELEC": -3.87
+    "V_S3_rec2126_c1": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 38.91,
+        "POMO-PORT": 30.86,
+        "WIEL-AGRI": 25.87,
+        "MALO-COLD": 17.09,
+        "MAZO-DIST": -11.8,
+        "DOLN-CONS": 3.52,
+        "LODZ-TRAN": 11.78
       }
     },
-    "V_S3_trial_2025_2sls": {
-      "s1": {
-        "LYON-CHIM": 9.95,
-        "MARS-PORT": 8.29,
-        "NANT-NAVA": 0.42,
-        "TOUL-AERO": 0.61,
-        "LILL-TEXT": 0.09,
-        "STRAS-MACH": 0.55,
-        "GREN-ELEC": 0.6
-      },
-      "s2": {
-        "LYON-CHIM": 4.13,
-        "MARS-PORT": 4.06,
-        "NANT-NAVA": 4.28,
-        "TOUL-AERO": 3.47,
-        "LILL-TEXT": 3.4,
-        "STRAS-MACH": 1.34,
-        "GREN-ELEC": 3.28
-      },
-      "s3": {
-        "LYON-CHIM": 1.58,
-        "MARS-PORT": 1.17,
-        "NANT-NAVA": 1.49,
-        "TOUL-AERO": 7.03,
-        "LILL-TEXT": 1.77,
-        "STRAS-MACH": 1.39,
-        "GREN-ELEC": 1.99
-      },
-      "surp": {
-        "LYON-CHIM": 5.86,
-        "MARS-PORT": 4.27,
-        "NANT-NAVA": 1.53,
-        "TOUL-AERO": 1.95,
-        "LILL-TEXT": -1.88,
-        "STRAS-MACH": -3.67,
-        "GREN-ELEC": -3.88
+    "V_S3_face_wt_aj": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 38.79,
+        "POMO-PORT": 31.84,
+        "WIEL-AGRI": 25.45,
+        "MALO-COLD": 15.87,
+        "MAZO-DIST": -11.75,
+        "DOLN-CONS": 3.91,
+        "LODZ-TRAN": 10.82
       }
     },
-    "V_J1_boot_boot_wald": {
-      "s1": {
-        "LYON-CHIM": 9.83,
-        "MARS-PORT": 8.17,
-        "NANT-NAVA": 0.38,
-        "TOUL-AERO": 0.55,
-        "LILL-TEXT": 0.06,
-        "STRAS-MACH": 0.51,
-        "GREN-ELEC": 0.56
-      },
-      "s2": {
-        "LYON-CHIM": 4.15,
-        "MARS-PORT": 4.07,
-        "NANT-NAVA": 4.12,
-        "TOUL-AERO": 3.52,
-        "LILL-TEXT": 3.49,
-        "STRAS-MACH": 1.34,
-        "GREN-ELEC": 3.35
-      },
-      "s3": {
-        "LYON-CHIM": 1.65,
-        "MARS-PORT": 1.22,
-        "NANT-NAVA": 1.55,
-        "TOUL-AERO": 7.33,
-        "LILL-TEXT": 1.85,
-        "STRAS-MACH": 1.46,
-        "GREN-ELEC": 2.08
-      },
-      "surp": {
-        "LYON-CHIM": 5.83,
-        "MARS-PORT": 4.21,
-        "NANT-NAVA": 1.4,
-        "TOUL-AERO": 2.25,
-        "LILL-TEXT": -1.76,
-        "STRAS-MACH": -3.64,
-        "GREN-ELEC": -3.75
+    "V_S3_2526_c2": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 38.78,
+        "POMO-PORT": 31.23,
+        "WIEL-AGRI": 25.63,
+        "MALO-COLD": 17.55,
+        "MAZO-DIST": -11.83,
+        "DOLN-CONS": 3.43,
+        "LODZ-TRAN": 11.38
       }
     },
-    "V_J2_gamma_gamma_ctrl": {
-      "s1": {
-        "LYON-CHIM": 9.86,
-        "MARS-PORT": 8.2,
-        "NANT-NAVA": 0.37,
-        "TOUL-AERO": 0.53,
-        "LILL-TEXT": 0.03,
-        "STRAS-MACH": 0.49,
-        "GREN-ELEC": 0.55
-      },
-      "s2": {
-        "LYON-CHIM": 4.33,
-        "MARS-PORT": 4.27,
-        "NANT-NAVA": 4.66,
-        "TOUL-AERO": 3.62,
-        "LILL-TEXT": 3.53,
-        "STRAS-MACH": 1.34,
-        "GREN-ELEC": 3.4
-      },
-      "s3": {
-        "LYON-CHIM": 1.63,
-        "MARS-PORT": 1.21,
-        "NANT-NAVA": 1.54,
-        "TOUL-AERO": 7.26,
-        "LILL-TEXT": 1.83,
-        "STRAS-MACH": 1.44,
-        "GREN-ELEC": 2.06
-      },
-      "surp": {
-        "LYON-CHIM": 6.02,
-        "MARS-PORT": 4.42,
-        "NANT-NAVA": 1.92,
-        "TOUL-AERO": 2.26,
-        "LILL-TEXT": -1.76,
-        "STRAS-MACH": -3.67,
-        "GREN-ELEC": -3.74
+    "V_S3_gamma_cs": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 38.1,
+        "POMO-PORT": 30.86,
+        "WIEL-AGRI": 25.0,
+        "MALO-COLD": 15.07,
+        "MAZO-DIST": -12.27,
+        "DOLN-CONS": 2.81,
+        "LODZ-TRAN": 10.01
       }
     },
-    "V_J3_analytic_prorata_strat": {
-      "s1": {
-        "LYON-CHIM": 9.86,
-        "MARS-PORT": 8.19,
-        "NANT-NAVA": 0.41,
-        "TOUL-AERO": 0.6,
-        "LILL-TEXT": 0.1,
-        "STRAS-MACH": 0.54,
-        "GREN-ELEC": 0.6
-      },
-      "s2": {
-        "LYON-CHIM": 4.16,
-        "MARS-PORT": 4.07,
-        "NANT-NAVA": 4.34,
-        "TOUL-AERO": 3.48,
-        "LILL-TEXT": 3.4,
-        "STRAS-MACH": 1.36,
-        "GREN-ELEC": 3.28
-      },
-      "s3": {
-        "LYON-CHIM": 1.67,
-        "MARS-PORT": 1.23,
-        "NANT-NAVA": 1.57,
-        "TOUL-AERO": 7.41,
-        "LILL-TEXT": 1.87,
-        "STRAS-MACH": 1.47,
-        "GREN-ELEC": 2.1
-      },
-      "surp": {
-        "LYON-CHIM": 5.88,
-        "MARS-PORT": 4.24,
-        "NANT-NAVA": 1.67,
-        "TOUL-AERO": 2.33,
-        "LILL-TEXT": -1.78,
-        "STRAS-MACH": -3.58,
-        "GREN-ELEC": -3.77
+    "V_S3_lognorm_cs": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 36.32,
+        "POMO-PORT": 28.27,
+        "WIEL-AGRI": 23.0,
+        "MALO-COLD": 10.89,
+        "MAZO-DIST": -13.71,
+        "DOLN-CONS": 1.35,
+        "LODZ-TRAN": 8.84
       }
     },
-    "V_J4_eb_eb_mult": {
-      "s1": {
-        "LYON-CHIM": 10.78,
-        "MARS-PORT": 7.81,
-        "NANT-NAVA": 0.41,
-        "TOUL-AERO": 0.62,
-        "LILL-TEXT": 0.09,
-        "STRAS-MACH": 0.53,
-        "GREN-ELEC": 0.61
-      },
-      "s2": {
-        "LYON-CHIM": 3.93,
-        "MARS-PORT": 3.91,
-        "NANT-NAVA": 4.3,
-        "TOUL-AERO": 3.38,
-        "LILL-TEXT": 3.24,
-        "STRAS-MACH": 1.25,
-        "GREN-ELEC": 3.26
-      },
-      "s3": {
-        "LYON-CHIM": 1.67,
-        "MARS-PORT": 1.28,
-        "NANT-NAVA": 1.59,
-        "TOUL-AERO": 7.33,
-        "LILL-TEXT": 1.83,
-        "STRAS-MACH": 1.41,
-        "GREN-ELEC": 2.04
-      },
-      "surp": {
-        "LYON-CHIM": 6.59,
-        "MARS-PORT": 3.75,
-        "NANT-NAVA": 1.65,
-        "TOUL-AERO": 2.19,
-        "LILL-TEXT": -1.99,
-        "STRAS-MACH": -3.76,
-        "GREN-ELEC": -3.83
+    "V_S3_30day_month": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 38.79,
+        "POMO-PORT": 32.11,
+        "WIEL-AGRI": 25.8,
+        "MALO-COLD": 16.94,
+        "MAZO-DIST": -11.76,
+        "DOLN-CONS": 3.31,
+        "LODZ-TRAN": 10.43
       }
-    }
-  },
-  "lattice": {
-    "S1": {
-      "surp": {
-        "LYON-CHIM": -3.86,
-        "MARS-PORT": -3.91,
-        "NANT-NAVA": 2.95,
-        "TOUL-AERO": 4.85,
-        "LILL-TEXT": 6.58,
-        "STRAS-MACH": -2.0,
-        "GREN-ELEC": -1.16
-      },
-      "switch": [
-        "TOUL-AERO",
-        "NANT-NAVA",
-        "LILL-TEXT"
-      ]
     },
-    "S2": {
-      "surp": {
-        "LYON-CHIM": 1.87,
-        "MARS-PORT": 0.34,
-        "NANT-NAVA": -2.0,
-        "TOUL-AERO": -1.15,
-        "LILL-TEXT": -5.15,
-        "STRAS-MACH": -4.77,
-        "GREN-ELEC": -6.99
-      },
-      "switch": [
-        "LYON-CHIM",
-        "MARS-PORT"
-      ]
+    "V_J1_adjInc_1step_ajExact": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 47.68,
+        "POMO-PORT": 30.65,
+        "WIEL-AGRI": 25.65,
+        "MALO-COLD": 11.83,
+        "MAZO-DIST": -12.7,
+        "DOLN-CONS": -0.03,
+        "LODZ-TRAN": 10.49
+      }
     },
-    "S3": {
-      "surp": {
-        "LYON-CHIM": 4.76,
-        "MARS-PORT": 3.46,
-        "NANT-NAVA": 0.5,
-        "TOUL-AERO": -2.93,
-        "LILL-TEXT": -3.11,
-        "STRAS-MACH": -4.64,
-        "GREN-ELEC": -5.26
-      },
-      "switch": [
-        "LYON-CHIM",
-        "MARS-PORT",
-        "NANT-NAVA"
-      ]
+    "V_J2_interp_bin2d_gamma": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 37.92,
+        "POMO-PORT": 30.05,
+        "WIEL-AGRI": 21.29,
+        "MALO-COLD": 14.4,
+        "MAZO-DIST": 4.7,
+        "DOLN-CONS": 0.8,
+        "LODZ-TRAN": 9.95
+      }
     },
-    "S1+S2": {
-      "surp": {
-        "LYON-CHIM": -7.9,
-        "MARS-PORT": -7.88,
-        "NANT-NAVA": -0.64,
-        "TOUL-AERO": 1.51,
-        "LILL-TEXT": 3.25,
-        "STRAS-MACH": -3.15,
-        "GREN-ELEC": -4.34
-      },
-      "switch": [
-        "TOUL-AERO",
-        "LILL-TEXT"
-      ]
+    "V_J3_beta_quadSmooth_lognorm": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 36.4,
+        "POMO-PORT": 28.69,
+        "WIEL-AGRI": 21.72,
+        "MALO-COLD": 10.81,
+        "MAZO-DIST": -12.23,
+        "DOLN-CONS": 1.59,
+        "LODZ-TRAN": 9.04
+      }
     },
-    "S1+S3": {
-      "surp": {
-        "LYON-CHIM": -5.01,
-        "MARS-PORT": -4.76,
-        "NANT-NAVA": 1.86,
-        "TOUL-AERO": -0.27,
-        "LILL-TEXT": 5.29,
-        "STRAS-MACH": -3.01,
-        "GREN-ELEC": -2.61
-      },
-      "switch": [
-        "NANT-NAVA",
-        "LILL-TEXT"
-      ]
-    },
-    "S2+S3": {
-      "surp": {
-        "LYON-CHIM": 0.72,
-        "MARS-PORT": -0.51,
-        "NANT-NAVA": -3.09,
-        "TOUL-AERO": -6.27,
-        "LILL-TEXT": -6.44,
-        "STRAS-MACH": -5.79,
-        "GREN-ELEC": -8.44
-      },
-      "switch": [
-        "LYON-CHIM"
-      ]
-    },
-    "S1+S2+S3": {
-      "surp": {
-        "LYON-CHIM": -9.05,
-        "MARS-PORT": -8.73,
-        "NANT-NAVA": -1.72,
-        "TOUL-AERO": -3.61,
-        "LILL-TEXT": 1.96,
-        "STRAS-MACH": -4.16,
-        "GREN-ELEC": -5.79
-      },
-      "switch": [
-        "LILL-TEXT"
-      ]
+    "V_J4_ay2526_365d_pwe12": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 34.61,
+        "POMO-PORT": 33.44,
+        "WIEL-AGRI": 24.7,
+        "MALO-COLD": 12.44,
+        "MAZO-DIST": -18.86,
+        "DOLN-CONS": 4.57,
+        "LODZ-TRAN": 12.89
+      }
     }
   },
   "routes": {
+    "golden": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": true,
+      "roac": {
+        "SLAS-HAUL": 38.84,
+        "POMO-PORT": 32.25,
+        "WIEL-AGRI": 25.84,
+        "MALO-COLD": 17.7,
+        "MAZO-DIST": -11.72,
+        "DOLN-CONS": 3.34,
+        "LODZ-TRAN": 10.46
+      }
+    },
     "direct": {
-      "s1": {
-        "LYON-CHIM": 0.04,
-        "MARS-PORT": 0.02,
-        "NANT-NAVA": 1.67,
-        "TOUL-AERO": 3.54,
-        "LILL-TEXT": 4.82,
-        "STRAS-MACH": 1.94,
-        "GREN-ELEC": 5.63
-      },
-      "s2": {
-        "LYON-CHIM": 3.98,
-        "MARS-PORT": 1.07,
-        "NANT-NAVA": 2.25,
-        "TOUL-AERO": 4.06,
-        "LILL-TEXT": 2.29,
-        "STRAS-MACH": 1.52,
-        "GREN-ELEC": 2.92
-      },
-      "s3": {
-        "LYON-CHIM": 0.23,
-        "MARS-PORT": 0.17,
-        "NANT-NAVA": 0.22,
-        "TOUL-AERO": 1.03,
-        "LILL-TEXT": 0.26,
-        "STRAS-MACH": 0.21,
-        "GREN-ELEC": 0.29
-      },
-      "surp": {
-        "LYON-CHIM": -5.54,
-        "MARS-PORT": -7.98,
-        "NANT-NAVA": -0.51,
-        "TOUL-AERO": -0.52,
-        "LILL-TEXT": 0.22,
-        "STRAS-MACH": -3.29,
-        "GREN-ELEC": -0.91
+      "admitted": [
+        "MAZO-DIST",
+        "POMO-PORT",
+        "LODZ-TRAN"
+      ],
+      "matches_golden": false,
+      "roac": {
+        "SLAS-HAUL": 17.9,
+        "POMO-PORT": 39.61,
+        "WIEL-AGRI": 9.46,
+        "MALO-COLD": 17.67,
+        "MAZO-DIST": 56.35,
+        "DOLN-CONS": 30.7,
+        "LODZ-TRAN": 31.95
       }
     },
     "rigorous": {
-      "s1": {
-        "LYON-CHIM": 0.18,
-        "MARS-PORT": 0.08,
-        "NANT-NAVA": 1.78,
-        "TOUL-AERO": 3.27,
-        "LILL-TEXT": 8.49,
-        "STRAS-MACH": 2.17,
-        "GREN-ELEC": 3.25
-      },
-      "s2": {
-        "LYON-CHIM": 0.08,
-        "MARS-PORT": 0.09,
-        "NANT-NAVA": 0.69,
-        "TOUL-AERO": 0.13,
-        "LILL-TEXT": 0.08,
-        "STRAS-MACH": 0.19,
-        "GREN-ELEC": 0.09
-      },
-      "s3": {
-        "LYON-CHIM": 0.48,
-        "MARS-PORT": 0.36,
-        "NANT-NAVA": 0.45,
-        "TOUL-AERO": 2.15,
-        "LILL-TEXT": 0.54,
-        "STRAS-MACH": 0.43,
-        "GREN-ELEC": 0.61
-      },
-      "surp": {
-        "LYON-CHIM": -9.05,
-        "MARS-PORT": -8.73,
-        "NANT-NAVA": -1.72,
-        "TOUL-AERO": -3.61,
-        "LILL-TEXT": 1.96,
-        "STRAS-MACH": -4.16,
-        "GREN-ELEC": -5.79
+      "admitted": [
+        "MAZO-DIST",
+        "POMO-PORT",
+        "LODZ-TRAN"
+      ],
+      "matches_golden": false,
+      "roac": {
+        "SLAS-HAUL": -43.7,
+        "POMO-PORT": 69.79,
+        "WIEL-AGRI": 24.02,
+        "MALO-COLD": 15.12,
+        "MAZO-DIST": 95.58,
+        "DOLN-CONS": 30.44,
+        "LODZ-TRAN": 62.46
       }
     },
-    "cutoff": {
-      "s1": {
-        "LYON-CHIM": 0.06,
-        "MARS-PORT": 0.04,
-        "NANT-NAVA": 1.97,
-        "TOUL-AERO": 3.21,
-        "LILL-TEXT": 3.59,
-        "STRAS-MACH": 1.66,
-        "GREN-ELEC": 4.18
-      },
-      "s2": {
-        "LYON-CHIM": 2.95,
-        "MARS-PORT": 1.12,
-        "NANT-NAVA": 3.35,
-        "TOUL-AERO": 0.26,
-        "LILL-TEXT": 2.89,
-        "STRAS-MACH": 0.24,
-        "GREN-ELEC": 1.76
-      },
-      "s3": {
-        "LYON-CHIM": 0.13,
-        "MARS-PORT": 0.09,
-        "NANT-NAVA": 0.12,
-        "TOUL-AERO": 0.56,
-        "LILL-TEXT": 0.14,
-        "STRAS-MACH": 0.11,
-        "GREN-ELEC": 0.16
-      },
-      "surp": {
-        "LYON-CHIM": -6.67,
-        "MARS-PORT": -8.0,
-        "NANT-NAVA": 0.79,
-        "TOUL-AERO": -5.12,
-        "LILL-TEXT": -0.53,
-        "STRAS-MACH": -4.94,
-        "GREN-ELEC": -3.64
+    "inc_cl_only": {
+      "admitted": [
+        "MAZO-DIST",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": false,
+      "roac": {
+        "SLAS-HAUL": 22.98,
+        "POMO-PORT": 31.16,
+        "WIEL-AGRI": 26.93,
+        "MALO-COLD": 21.52,
+        "MAZO-DIST": 50.18,
+        "DOLN-CONS": 6.92,
+        "LODZ-TRAN": 9.18
       }
     },
-    "generous": {
-      "s1": {
-        "LYON-CHIM": 9.51,
-        "MARS-PORT": 8.6,
-        "NANT-NAVA": 4.98,
-        "TOUL-AERO": 5.83,
-        "LILL-TEXT": 8.49,
-        "STRAS-MACH": 5.56,
-        "GREN-ELEC": 5.59
-      },
-      "s2": {
-        "LYON-CHIM": 5.67,
-        "MARS-PORT": 5.36,
-        "NANT-NAVA": 0.84,
-        "TOUL-AERO": 5.13,
-        "LILL-TEXT": 5.15,
-        "STRAS-MACH": 5.72,
-        "GREN-ELEC": 4.97
-      },
-      "s3": {
-        "LYON-CHIM": 3.61,
-        "MARS-PORT": 3.44,
-        "NANT-NAVA": 3.77,
-        "TOUL-AERO": 9.15,
-        "LILL-TEXT": 3.5,
-        "STRAS-MACH": 3.55,
-        "GREN-ELEC": 8.74
-      },
-      "surp": {
-        "LYON-CHIM": 8.98,
-        "MARS-PORT": 8.16,
-        "NANT-NAVA": 4.94,
-        "TOUL-AERO": 10.96,
-        "LILL-TEXT": 9.99,
-        "STRAS-MACH": 7.89,
-        "GREN-ELEC": 9.55
+    "rigorous_inc": {
+      "admitted": [
+        "POMO-PORT",
+        "MAZO-DIST",
+        "LODZ-TRAN"
+      ],
+      "matches_golden": false,
+      "roac": {
+        "SLAS-HAUL": 32.59,
+        "POMO-PORT": 69.07,
+        "WIEL-AGRI": 21.79,
+        "MALO-COLD": 21.91,
+        "MAZO-DIST": 60.86,
+        "DOLN-CONS": 39.36,
+        "LODZ-TRAN": 60.19
       }
     },
-    "hedge": {
-      "s1": {
-        "LYON-CHIM": 2.14,
-        "MARS-PORT": 1.72,
-        "NANT-NAVA": 1.51,
-        "TOUL-AERO": 2.73,
-        "LILL-TEXT": 6.81,
-        "STRAS-MACH": 1.85,
-        "GREN-ELEC": 2.72
-      },
-      "s2": {
-        "LYON-CHIM": 0.89,
-        "MARS-PORT": 0.88,
-        "NANT-NAVA": 1.41,
-        "TOUL-AERO": 0.8,
-        "LILL-TEXT": 0.74,
-        "STRAS-MACH": 0.42,
-        "GREN-ELEC": 0.73
-      },
-      "s3": {
-        "LYON-CHIM": 0.71,
-        "MARS-PORT": 0.53,
-        "NANT-NAVA": 0.67,
-        "TOUL-AERO": 3.17,
-        "LILL-TEXT": 0.8,
-        "STRAS-MACH": 0.63,
-        "GREN-ELEC": 0.9
-      },
-      "surp": {
-        "LYON-CHIM": -6.06,
-        "MARS-PORT": -6.12,
-        "NANT-NAVA": -1.06,
-        "TOUL-AERO": -2.45,
-        "LILL-TEXT": 1.21,
-        "STRAS-MACH": -4.06,
-        "GREN-ELEC": -5.4
+    "drop_S1": {
+      "admitted": [
+        "MAZO-DIST",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": false,
+      "roac": {
+        "SLAS-HAUL": -51.9,
+        "POMO-PORT": 31.88,
+        "WIEL-AGRI": 29.57,
+        "MALO-COLD": 14.29,
+        "MAZO-DIST": 83.86,
+        "DOLN-CONS": 0.31,
+        "LODZ-TRAN": 11.42
+      }
+    },
+    "drop_S2": {
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "DOLN-CONS"
+      ],
+      "matches_golden": false,
+      "roac": {
+        "SLAS-HAUL": 40.36,
+        "POMO-PORT": 32.73,
+        "WIEL-AGRI": 13.59,
+        "MALO-COLD": 14.38,
+        "MAZO-DIST": -11.05,
+        "DOLN-CONS": 24.94,
+        "LODZ-TRAN": 11.36
+      }
+    },
+    "drop_S3": {
+      "admitted": [
+        "POMO-PORT",
+        "LODZ-TRAN",
+        "SLAS-HAUL"
+      ],
+      "matches_golden": false,
+      "roac": {
+        "SLAS-HAUL": 47.08,
+        "POMO-PORT": 69.43,
+        "WIEL-AGRI": 34.46,
+        "MALO-COLD": 21.9,
+        "MAZO-DIST": -3.89,
+        "DOLN-CONS": 10.45,
+        "LODZ-TRAN": 59.68
+      }
+    },
+    "drop_S1_S2": {
+      "admitted": [
+        "MAZO-DIST",
+        "POMO-PORT",
+        "DOLN-CONS"
+      ],
+      "matches_golden": false,
+      "roac": {
+        "SLAS-HAUL": -52.09,
+        "POMO-PORT": 32.36,
+        "WIEL-AGRI": 16.74,
+        "MALO-COLD": 11.18,
+        "MAZO-DIST": 87.51,
+        "DOLN-CONS": 20.85,
+        "LODZ-TRAN": 12.33
+      }
+    },
+    "drop_S1_S3": {
+      "admitted": [
+        "MAZO-DIST",
+        "POMO-PORT",
+        "LODZ-TRAN"
+      ],
+      "matches_golden": false,
+      "roac": {
+        "SLAS-HAUL": -43.66,
+        "POMO-PORT": 69.07,
+        "WIEL-AGRI": 38.19,
+        "MALO-COLD": 18.5,
+        "MAZO-DIST": 91.69,
+        "DOLN-CONS": 7.42,
+        "LODZ-TRAN": 60.63
+      }
+    },
+    "drop_S2_S3": {
+      "admitted": [
+        "POMO-PORT",
+        "LODZ-TRAN",
+        "SLAS-HAUL"
+      ],
+      "matches_golden": false,
+      "roac": {
+        "SLAS-HAUL": 48.75,
+        "POMO-PORT": 70.16,
+        "WIEL-AGRI": 20.87,
+        "MALO-COLD": 18.32,
+        "MAZO-DIST": -2.98,
+        "DOLN-CONS": 34.53,
+        "LODZ-TRAN": 61.49
       }
     },
     "ofs_S1": {
-      "s1": {
-        "LYON-CHIM": 2.74,
-        "MARS-PORT": 2.79,
-        "NANT-NAVA": 3.15,
-        "TOUL-AERO": 3.15,
-        "LILL-TEXT": 2.79,
-        "STRAS-MACH": 3.15,
-        "GREN-ELEC": 3.15
-      },
-      "s2": {
-        "LYON-CHIM": 4.13,
-        "MARS-PORT": 4.06,
-        "NANT-NAVA": 4.28,
-        "TOUL-AERO": 3.47,
-        "LILL-TEXT": 3.4,
-        "STRAS-MACH": 1.34,
-        "GREN-ELEC": 3.28
-      },
-      "s3": {
-        "LYON-CHIM": 1.63,
-        "MARS-PORT": 1.21,
-        "NANT-NAVA": 1.54,
-        "TOUL-AERO": 7.26,
-        "LILL-TEXT": 1.83,
-        "STRAS-MACH": 1.44,
-        "GREN-ELEC": 2.06
-      },
-      "surp": {
-        "LYON-CHIM": -1.3,
-        "MARS-PORT": -1.19,
-        "NANT-NAVA": 4.31,
-        "TOUL-AERO": 4.73,
-        "LILL-TEXT": 0.88,
-        "STRAS-MACH": -1.02,
-        "GREN-ELEC": -1.27
+      "admitted": [
+        "MAZO-DIST",
+        "POMO-PORT",
+        "WIEL-AGRI"
+      ],
+      "matches_golden": false,
+      "roac": {
+        "SLAS-HAUL": 48.75,
+        "POMO-PORT": 63.77,
+        "WIEL-AGRI": 61.28,
+        "MALO-COLD": 50.9,
+        "MAZO-DIST": 67.62,
+        "DOLN-CONS": 28.7,
+        "LODZ-TRAN": 41.27
       }
     },
     "ofs_S2": {
-      "s1": {
-        "LYON-CHIM": 9.95,
-        "MARS-PORT": 8.29,
-        "NANT-NAVA": 0.42,
-        "TOUL-AERO": 0.61,
-        "LILL-TEXT": 0.09,
-        "STRAS-MACH": 0.55,
-        "GREN-ELEC": 0.6
-      },
-      "s2": {
-        "LYON-CHIM": 0.0,
-        "MARS-PORT": 0.0,
-        "NANT-NAVA": 0.0,
-        "TOUL-AERO": 0.0,
-        "LILL-TEXT": 0.0,
-        "STRAS-MACH": 0.0,
-        "GREN-ELEC": 0.0
-      },
-      "s3": {
-        "LYON-CHIM": 1.63,
-        "MARS-PORT": 1.21,
-        "NANT-NAVA": 1.54,
-        "TOUL-AERO": 7.26,
-        "LILL-TEXT": 1.83,
-        "STRAS-MACH": 1.44,
-        "GREN-ELEC": 2.06
-      },
-      "surp": {
-        "LYON-CHIM": 1.79,
-        "MARS-PORT": 0.25,
-        "NANT-NAVA": -2.7,
-        "TOUL-AERO": -1.28,
-        "LILL-TEXT": -5.22,
-        "STRAS-MACH": -4.96,
-        "GREN-ELEC": -7.08
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT",
+        "DOLN-CONS"
+      ],
+      "matches_golden": false,
+      "roac": {
+        "SLAS-HAUL": 36.17,
+        "POMO-PORT": 29.84,
+        "WIEL-AGRI": 10.19,
+        "MALO-COLD": 13.53,
+        "MAZO-DIST": -12.09,
+        "DOLN-CONS": 20.79,
+        "LODZ-TRAN": 9.65
       }
     },
     "ofs_S3": {
-      "s1": {
-        "LYON-CHIM": 9.95,
-        "MARS-PORT": 8.29,
-        "NANT-NAVA": 0.42,
-        "TOUL-AERO": 0.61,
-        "LILL-TEXT": 0.09,
-        "STRAS-MACH": 0.55,
-        "GREN-ELEC": 0.6
-      },
-      "s2": {
-        "LYON-CHIM": 4.13,
-        "MARS-PORT": 4.06,
-        "NANT-NAVA": 4.28,
-        "TOUL-AERO": 3.47,
-        "LILL-TEXT": 3.4,
-        "STRAS-MACH": 1.34,
-        "GREN-ELEC": 3.28
-      },
-      "s3": {
-        "LYON-CHIM": 1.71,
-        "MARS-PORT": 1.63,
-        "NANT-NAVA": 1.79,
-        "TOUL-AERO": 4.35,
-        "LILL-TEXT": 1.66,
-        "STRAS-MACH": 1.69,
-        "GREN-ELEC": 4.15
-      },
-      "surp": {
-        "LYON-CHIM": 5.99,
-        "MARS-PORT": 4.74,
-        "NANT-NAVA": 1.84,
-        "TOUL-AERO": -0.73,
-        "LILL-TEXT": -1.99,
-        "STRAS-MACH": -3.38,
-        "GREN-ELEC": -1.72
+      "admitted": [
+        "SLAS-HAUL",
+        "MALO-COLD",
+        "POMO-PORT"
+      ],
+      "matches_golden": false,
+      "roac": {
+        "SLAS-HAUL": 37.33,
+        "POMO-PORT": 27.44,
+        "WIEL-AGRI": 24.04,
+        "MALO-COLD": 30.15,
+        "MAZO-DIST": -13.23,
+        "DOLN-CONS": 2.23,
+        "LODZ-TRAN": 6.57
       }
     },
     "over_S1": {
-      "s1": {
-        "LYON-CHIM": 9.51,
-        "MARS-PORT": 8.6,
-        "NANT-NAVA": 4.98,
-        "TOUL-AERO": 5.83,
-        "LILL-TEXT": 8.49,
-        "STRAS-MACH": 5.56,
-        "GREN-ELEC": 5.59
-      },
-      "s2": {
-        "LYON-CHIM": 4.13,
-        "MARS-PORT": 4.06,
-        "NANT-NAVA": 4.28,
-        "TOUL-AERO": 3.47,
-        "LILL-TEXT": 3.4,
-        "STRAS-MACH": 1.34,
-        "GREN-ELEC": 3.28
-      },
-      "s3": {
-        "LYON-CHIM": 1.63,
-        "MARS-PORT": 1.21,
-        "NANT-NAVA": 1.54,
-        "TOUL-AERO": 7.26,
-        "LILL-TEXT": 1.83,
-        "STRAS-MACH": 1.44,
-        "GREN-ELEC": 2.06
-      },
-      "surp": {
-        "LYON-CHIM": 5.47,
-        "MARS-PORT": 4.62,
-        "NANT-NAVA": 6.15,
-        "TOUL-AERO": 7.41,
-        "LILL-TEXT": 6.58,
-        "STRAS-MACH": 1.39,
-        "GREN-ELEC": 1.18
+      "admitted": [
+        "SLAS-HAUL"
+      ],
+      "matches_golden": false,
+      "roac": {
+        "SLAS-HAUL": 15.25,
+        "POMO-PORT": -88.66,
+        "WIEL-AGRI": -98.97,
+        "MALO-COLD": -101.17,
+        "MAZO-DIST": -626.66,
+        "DOLN-CONS": -88.98,
+        "LODZ-TRAN": -99.4
       }
     },
     "over_S2": {
-      "s1": {
-        "LYON-CHIM": 9.95,
-        "MARS-PORT": 8.29,
-        "NANT-NAVA": 0.42,
-        "TOUL-AERO": 0.61,
-        "LILL-TEXT": 0.09,
-        "STRAS-MACH": 0.55,
-        "GREN-ELEC": 0.6
-      },
-      "s2": {
-        "LYON-CHIM": 5.67,
-        "MARS-PORT": 5.36,
-        "NANT-NAVA": 0.84,
-        "TOUL-AERO": 5.13,
-        "LILL-TEXT": 5.15,
-        "STRAS-MACH": 5.72,
-        "GREN-ELEC": 4.97
-      },
-      "s3": {
-        "LYON-CHIM": 1.63,
-        "MARS-PORT": 1.21,
-        "NANT-NAVA": 1.54,
-        "TOUL-AERO": 7.26,
-        "LILL-TEXT": 1.83,
-        "STRAS-MACH": 1.44,
-        "GREN-ELEC": 2.06
-      },
-      "surp": {
-        "LYON-CHIM": 7.46,
-        "MARS-PORT": 5.61,
-        "NANT-NAVA": -1.86,
-        "TOUL-AERO": 3.85,
-        "LILL-TEXT": -0.08,
-        "STRAS-MACH": 0.76,
-        "GREN-ELEC": -2.11
+      "admitted": [
+        "WIEL-AGRI",
+        "SLAS-HAUL",
+        "MALO-COLD"
+      ],
+      "matches_golden": false,
+      "roac": {
+        "SLAS-HAUL": 35.86,
+        "POMO-PORT": 30.92,
+        "WIEL-AGRI": 43.09,
+        "MALO-COLD": 32.48,
+        "MAZO-DIST": -12.9,
+        "DOLN-CONS": -15.81,
+        "LODZ-TRAN": 8.66
       }
     },
     "over_S3": {
-      "s1": {
-        "LYON-CHIM": 9.95,
-        "MARS-PORT": 8.29,
-        "NANT-NAVA": 0.42,
-        "TOUL-AERO": 0.61,
-        "LILL-TEXT": 0.09,
-        "STRAS-MACH": 0.55,
-        "GREN-ELEC": 0.6
-      },
-      "s2": {
-        "LYON-CHIM": 4.13,
-        "MARS-PORT": 4.06,
-        "NANT-NAVA": 4.28,
-        "TOUL-AERO": 3.47,
-        "LILL-TEXT": 3.4,
-        "STRAS-MACH": 1.34,
-        "GREN-ELEC": 3.28
-      },
-      "s3": {
-        "LYON-CHIM": 3.61,
-        "MARS-PORT": 3.44,
-        "NANT-NAVA": 3.77,
-        "TOUL-AERO": 9.15,
-        "LILL-TEXT": 3.5,
-        "STRAS-MACH": 3.55,
-        "GREN-ELEC": 8.74
-      },
-      "surp": {
-        "LYON-CHIM": 7.89,
-        "MARS-PORT": 6.54,
-        "NANT-NAVA": 3.82,
-        "TOUL-AERO": 4.07,
-        "LILL-TEXT": -0.16,
-        "STRAS-MACH": -1.51,
-        "GREN-ELEC": 2.87
+      "admitted": [
+        "SLAS-HAUL",
+        "POMO-PORT"
+      ],
+      "matches_golden": false,
+      "roac": {
+        "SLAS-HAUL": 21.06,
+        "POMO-PORT": 17.24,
+        "WIEL-AGRI": 2.86,
+        "MALO-COLD": -16.47,
+        "MAZO-DIST": -28.47,
+        "DOLN-CONS": -9.73,
+        "LODZ-TRAN": 10.46
       }
     },
-    "single_claim_S1": {
-      "s1": {
-        "LYON-CHIM": 0.04,
-        "MARS-PORT": 0.02,
-        "NANT-NAVA": 0.0,
-        "TOUL-AERO": 0.0,
-        "LILL-TEXT": 0.01,
-        "STRAS-MACH": 0.06,
-        "GREN-ELEC": 0.0
-      },
-      "s2": {
-        "LYON-CHIM": 4.13,
-        "MARS-PORT": 4.06,
-        "NANT-NAVA": 4.28,
-        "TOUL-AERO": 3.47,
-        "LILL-TEXT": 3.4,
-        "STRAS-MACH": 1.34,
-        "GREN-ELEC": 3.28
-      },
-      "s3": {
-        "LYON-CHIM": 1.63,
-        "MARS-PORT": 1.21,
-        "NANT-NAVA": 1.54,
-        "TOUL-AERO": 7.26,
-        "LILL-TEXT": 1.83,
-        "STRAS-MACH": 1.44,
-        "GREN-ELEC": 2.06
-      },
-      "surp": {
-        "LYON-CHIM": -4.0,
-        "MARS-PORT": -3.96,
-        "NANT-NAVA": 1.17,
-        "TOUL-AERO": 1.58,
-        "LILL-TEXT": -1.91,
-        "STRAS-MACH": -4.11,
-        "GREN-ELEC": -4.41
+    "cutoff": {
+      "admitted": [
+        "LODZ-TRAN",
+        "POMO-PORT",
+        "MAZO-DIST"
+      ],
+      "matches_golden": false,
+      "roac": {
+        "SLAS-HAUL": -1.53,
+        "POMO-PORT": 46.04,
+        "WIEL-AGRI": 13.18,
+        "MALO-COLD": 17.67,
+        "MAZO-DIST": 43.12,
+        "DOLN-CONS": 20.78,
+        "LODZ-TRAN": 59.15
+      }
+    },
+    "generous": {
+      "admitted": [],
+      "matches_golden": false,
+      "roac": {
+        "SLAS-HAUL": -3.99,
+        "POMO-PORT": -102.4,
+        "WIEL-AGRI": -137.0,
+        "MALO-COLD": -162.53,
+        "MAZO-DIST": -610.26,
+        "DOLN-CONS": -88.7,
+        "LODZ-TRAN": -97.11
+      }
+    },
+    "hedge20": {
+      "admitted": [
+        "MAZO-DIST",
+        "POMO-PORT",
+        "LODZ-TRAN"
+      ],
+      "matches_golden": false,
+      "roac": {
+        "SLAS-HAUL": -26.94,
+        "POMO-PORT": 62.24,
+        "WIEL-AGRI": 24.69,
+        "MALO-COLD": 15.65,
+        "MAZO-DIST": 73.61,
+        "DOLN-CONS": 24.79,
+        "LODZ-TRAN": 51.91
+      }
+    },
+    "hedge40": {
+      "admitted": [
+        "POMO-PORT",
+        "MAZO-DIST",
+        "LODZ-TRAN"
+      ],
+      "matches_golden": false,
+      "roac": {
+        "SLAS-HAUL": -10.31,
+        "POMO-PORT": 54.72,
+        "WIEL-AGRI": 25.21,
+        "MALO-COLD": 16.17,
+        "MAZO-DIST": 51.89,
+        "DOLN-CONS": 19.26,
+        "LODZ-TRAN": 41.44
       }
     }
   },
   "graded_items": [
     {
-      "id": "S1_LYON_xol",
+      "id": "S1_SLAS_lc",
       "step": "Step1",
-      "golden": 9.95,
+      "golden": 3387.56,
       "band": [
-        9.65,
-        11.15
+        3113.73,
+        3533.1
       ]
     },
     {
-      "id": "S1_MARS_xol",
+      "id": "S1_MAZO_lc",
       "step": "Step1",
-      "golden": 8.29,
+      "golden": 5865.91,
       "band": [
-        7.8,
-        9.35
+        5273.37,
+        6082.54
       ]
     },
     {
-      "id": "S1_LILL_xol",
-      "step": "Step1",
-      "golden": 0.09,
-      "band": [
-        0.03,
-        0.24
-      ]
-    },
-    {
-      "id": "S2_NANT_captive",
+      "id": "S2_WIEL_evy",
       "step": "Step2",
-      "golden": 4.28,
+      "golden": 7271.9,
       "band": [
-        3.86,
-        5.23
+        6910.14,
+        7490.06
       ]
     },
     {
-      "id": "S2_STRAS_captive",
+      "id": "S2_DOLN_evy",
       "step": "Step2",
-      "golden": 1.34,
+      "golden": 4532.72,
       "band": [
-        1.18,
-        1.5
+        4382.08,
+        4668.71
       ]
     },
     {
-      "id": "S3_TOUL_iot",
+      "id": "S3_LODZ_subrog",
       "step": "Step3",
-      "golden": 7.26,
+      "golden": 828.79,
       "band": [
-        6.13,
-        7.58
+        773.41,
+        873.72
       ]
     },
     {
-      "id": "S3_GREN_iot",
+      "id": "S3_MALO_subrog",
       "step": "Step3",
-      "golden": 2.06,
+      "golden": 1403.85,
       "band": [
-        1.74,
-        2.29
+        1193.61,
+        1445.98
       ]
     }
   ]

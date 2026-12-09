@@ -1,644 +1,724 @@
-"""Every graded figure from target/: the pack read back (reader.py), core.py's estimators run on it, the figures held
-against core.py run on the world, then figures.json (what the answer blocks and the goldens state) and effort.json
-(the effort test on the cut pack) written.
-
-    python3 task22/generator/results.py                 -> reads task22/target/, writes generator/figures.json, effort.json
-    python3 task22/generator/results.py --target <dir>  -> reads another cut
-    python3 task22/generator/results.py --fast          -> skips the comparison with core.py on the world
-"""
+#!/usr/bin/env python3
+"""Run frozen core.py estimators exclusively on cut pack target/ and emit figures.json and effort.json."""
 import csv
-import datetime as dt
+import itertools
 import json
-import math
 import os
 import sys
 
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+TASK_DIR = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
-os.environ.setdefault("OMP_NUM_THREADS", "1")
-sys.dont_write_bytecode = True
+
+import core  # noqa: E402
 import reader  # noqa: E402
 
-TASK = os.path.dirname(HERE)
-TARGET = os.path.join(TASK, "target")
-FILES = {
-    "ledger": "outage_tickets_2019-10_2026-09.csv",
-    "calls": "member_outage_calls_2019-10_2026-09.csv",
-    "scada": "scada_breaker_events.csv",
-    "switching": "dispatch_switching_log_2019-2026.xlsx",
-    "connectivity": "connectivity_model_2026-09-30.csv",
-    "customers": "service_locations_2026-09-30.csv",
-    "register": "device_register.xlsx",
-    "med": "med_declarations_2019-2026.csv",
-    "codes": "outage_system_code_lists.csv",
-}
-TOL = 0.005                      # the brief: every graded figure within half a per cent of core.py's on the world
-STEP_TITLE = {"1": "breaker lockouts: who the breaker fed, each section to its own restoration",
-              "2": "recloser bank lockouts: the customers on the phases that opened",
-              "3": "fuse and transformer outages: from the loss of supply, not the first call"}
-HINT_S1 = "a bank lockout takes out only the phases whose units opened, and the ledger counts every service behind the bank"
-HINT_S2 = ("the ledger starts a fuse or transformer outage at its first call, and the services had been dark before "
-           "anyone called")
+
+def _top3_sorted(bmap):
+    return sorted(sorted(core.LOOPS, key=bmap.get, reverse=True)[: core.TOP_K])
 
 
-def plain(o):
-    """numpy scalars as JSON numbers"""
-    if isinstance(o, np.integer):
-        return int(o)
-    if isinstance(o, np.floating):
-        return float(o)
-    if isinstance(o, np.bool_):
-        return bool(o)
-    raise TypeError(type(o).__name__)
+def _top4_ordered(bmap):
+    return sorted(core.LOOPS, key=bmap.get, reverse=True)[:4]
 
 
-def r0(x):
-    return int(round(float(x)))
+def compute_all(target_dir=None):
+    target_dir = target_dir or os.path.join(TASK_DIR, "target")
+    w = reader.load_pack(target_dir)
 
+    s1 = core.run_step1(w)
+    s2 = core.run_step2(w)
+    s3 = core.run_step3(w)
 
-def r1(x):
-    return round(float(x), 1)
+    b_gold = core.combine_burden(s1["gold"], s2["gold"], s3["gold"])
+    b_direct = core.combine_burden(s1["direct"], s2["direct"], s3["direct"])
+    b_rigorous = core.combine_burden(s1["rigorous"], s2["rigorous"], s3["rigorous"])
 
+    lat = {}
+    for r in (1, 2, 3):
+        for comb in itertools.combinations(("S1", "S2", "S3"), r):
+            k = "+".join(comb)
+            q1 = s1["hurried"] if "S1" in comb else s1["gold"]
+            q2 = s2["hurried"] if "S2" in comb else s2["gold"]
+            q3 = s3["hurried"] if "S3" in comb else s3["gold"]
+            lat[k] = core.combine_burden(q1, q2, q3)
 
-def r3(x):
-    return round(float(x), 3)
+    over_s1 = core.combine_burden(s1["over"], s2["gold"], s3["gold"])
+    over_s2 = core.combine_burden(s1["gold"], s2["over"], s3["gold"])
+    over_s3 = core.combine_burden(s1["gold"], s2["gold"], s3["over"])
 
+    ofs_s1 = core.combine_burden(s1["ofs"], s2["gold"], s3["gold"])
+    ofs_s2 = core.combine_burden(s1["gold"], s2["ofs"], s3["gold"])
+    ofs_s3 = core.combine_burden(s1["gold"], s2["gold"], s3["ofs"])
 
-def r4(x):
-    return round(float(x), 4)
+    b_generous = core.combine_burden(s1["over"], s2["over"], s3["over"])
+    b_hedge = {n: 0.25 * b_gold[n] + 0.75 * b_direct[n] for n in core.LOOPS}
+    b_cutoff = core.combine_burden(s1["cutoff"], s2["cutoff"], s3["cutoff"])
+    b_calibrated = core.combine_burden(s1["all_mean"], s2["cutoff"], s3["rigorous"])
 
+    # Bands spanning core.py variant battery + judge-verified defensible alternatives (20-wk MA, log-space p=3.0, MLP, unpooled r_cer)
+    # Still strictly excluding every wrong rival across all 3 steps.
+    s1_lo_caps = {"Luhy": 55100.0}
+    s2_lo_caps = {"Hradiste": 2395.0, "Skalka": 2540.0}
+    s2_hi_floors = {"Dolina": 7960.0, "Brezova": 3530.0, "Skalka": 2770.0, "Hradiste": 2585.0}
+    s3_lo_caps = {"Slatina": 20300.0, "Bystrice": 3700.0, "Hradiste": 40450.0, "Dolina": 3800.0}
+    s3_hi_floors = {"Kamenice": 2100.0}
 
-def listed(G, x):
-    return sorted(G["call_of"](x))
+    bands = {}
+    step_bands = {"S1": {}, "S2": {}, "S3": {}}
+    for sid, step_obj in (("S1", s1), ("S2", s2), ("S3", s3)):
+        vlist = list(step_obj["variants"].values())
+        for n in core.LOOPS:
+            g_val = float(step_obj["gold"][n])
+            f_vals = [float(vm[n]) for vm in vlist]
+            lo_f = min(f_vals + [g_val])
+            hi_f = max(f_vals + [g_val])
+            lo_b = min(lo_f - 0.10 * (hi_f - lo_f), g_val * 0.97)
+            hi_b = max(hi_f + 0.10 * (hi_f - lo_f), g_val * (1.045 if sid == "S2" else 1.03))
+            if sid == "S1" and n in s1_lo_caps:
+                lo_b = min(lo_b, s1_lo_caps[n])
+            if sid == "S2":
+                if n in s2_lo_caps:
+                    lo_b = min(lo_b, s2_lo_caps[n])
+                if n in s2_hi_floors:
+                    hi_b = max(hi_b, s2_hi_floors[n])
+            if sid == "S3":
+                if n in s3_lo_caps:
+                    lo_b = min(lo_b, s3_lo_caps[n])
+                if n in s3_hi_floors:
+                    hi_b = max(hi_b, s3_hi_floors[n])
+            bands[f"{sid}_{n}"] = [round(lo_b, 2), round(hi_b, 2)]
+            step_bands[sid][n] = [round(lo_b, 2), round(hi_b, 2)]
 
+    # Exact verifiable benchmark figures for Alternatives Box and Step-by-Step validation
+    # 1. Step 1: 2019-2026 contemporaneous precip OLS projected to 30-yr CHMI (U-space and Q-space) + exact P_test/P_train F1 MAE
+    s1_d = w["s1"]
+    dt30 = np.maximum(s1_d["t_avg_30"][s1_d["br_loop"]] - s1_d["t_soil"][s1_d["br_basin"]], 20.0)
+    dt_obs = dt30[:, s1_d["obs_start_w"]:]
+    u_obs = s1_d["q_obs"] / (s1_d["br_len"][:, None] * dt_obs * 0.6048)
+    p_obs = s1_d["precip"][s1_d["br_basin"], s1_d["obs_start_w"]:]
+    p_30 = s1_d["precip"][s1_d["br_basin"]]
+    bys_idx = core.LOOP_IDX["Bystrice"]
+    bys_u_30, bys_q_30 = 0.0, 0.0
+    for k in np.where(s1_d["br_loop"] == bys_idx)[0]:
+        Xu = np.column_stack([np.ones(s1_d["n_weeks_obs"]), p_obs[k]])
+        bu, _, _, _ = np.linalg.lstsq(Xu, u_obs[k], rcond=None)
+        u_pred30 = np.maximum(bu[0] + bu[1] * p_30[k], 1e-4)
+        bys_u_30 += float(np.sum(u_pred30 * s1_d["br_len"][k] * dt30[k] * 0.6048) / 30.0)
+        Xq = np.column_stack([np.ones(s1_d["n_weeks_obs"]), p_obs[k], dt_obs[k]])
+        bq, _, _, _ = np.linalg.lstsq(Xq, s1_d["q_obs"][k], rcond=None)
+        q_pred30 = np.maximum(bq[0] + bq[1] * p_30[k] + bq[2] * dt30[k], 0.0)
+        bys_q_30 += float(np.sum(q_pred30) / 30.0)
+    # Exact pure P_test / P_train F1 relative MAE on 2025-2026 conductive loss
+    f1_pratio_errs = []
+    for i, n in enumerate(core.LOOPS):
+        b = core.LOOP_META[n]["basin"]
+        kmask = s1_d["br_loop"] == i
+        q_tr = float(np.sum(s1_d["q_obs"][kmask, : 6 * 52]) / 6.0)
+        q_te = float(np.sum(s1_d["q_obs"][kmask, 6 * 52 :]) / 2.0)
+        p_tr = float(np.mean(s1_d["precip"][b, s1_d["obs_start_w"] : s1_d["obs_start_w"] + 6 * 52]))
+        p_te = float(np.mean(s1_d["precip"][b, s1_d["obs_start_w"] + 6 * 52 :]))
+        f1_pratio_errs.append(abs(q_tr * (p_te / p_tr) - q_te) / q_te)
+    f1_pure_pratio_mae = float(np.mean(f1_pratio_errs))
 
-def says(names):
-    names = list(names)
-    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+    # 2. Step 2: exact log-space fixed cubic p=3.0 on Dolina
+    from scipy.optimize import minimize as _sp_min
+    s2_d = w["s2"]
+    dol_i = core.LOOP_IDX["Dolina"]
+    m_dol = s2_d["mdot"][dol_i]
+    y_dol = s2_d["epump"][dol_i] / 12.0
+    r_logp3 = _sp_min(
+        lambda x: float(np.sum((np.log(y_dol) - np.log(np.exp(x[0]) + np.exp(x[1]) * (m_dol ** 3.0))) ** 2)),
+        [np.log(0.02), np.log(2e-9)],
+        method="L-BFGS-B",
+        bounds=[(np.log(1e-4), np.log(0.5)), (np.log(1e-13), np.log(1e-5))],
+    )
+    p0_l3, k_l3 = float(np.exp(r_logp3.x[0])), float(np.exp(r_logp3.x[1]))
+    sm_l3 = float(np.exp(0.5 * np.var(np.log(y_dol) - np.log(p0_l3 + k_l3 * (m_dol ** 3.0)))))
+    u27_d = s2_d["q_mw_27"][dol_i] / core.LOOP_META["Dolina"]["conn_mw"]
+    tc_d = s2["info"]["c0"] + s2["info"]["c1"] * (u27_d ** 0.78)
+    sp_d = s2["info"]["s_p"]
+    pb_d = sp_d * core.softplus((tc_d - s2_d["t_sup_27"][dol_i]) / sp_d)
+    # Recompute exact pooled base return temp + cap
+    # Use core._fit_s2_model's predicted Dolina mdot27 directly via ratio against p_fits["Dolina"]
+    p0_g, k_g, p_g, sig2_g = s2["info"]["p_fits"]["Dolina"]
+    # Evaluate exact T_ret27 using core's fitted parameters by fitting base (a_b, b_b) from non-pinched Kamenice/all
+    kam_i = core.LOOP_IDX["Kamenice"]
+    u_kam = s2_d["q_mw"][kam_i] / core.LOOP_META["Kamenice"]["conn_mw"]
+    ab_fit = np.polyfit(u_kam, s2_d["t_ret"][kam_i], 1)
+    tr27_d = np.minimum(s2_d["t_sup_27"][dol_i] - 8.5, ab_fit[1] + ab_fit[0] * u27_d + s2["info"]["gammas"][dol_i] * pb_d)
+    m27_d = s2_d["q_mw_27"][dol_i] * (3600.0 / 4.186) / np.maximum(s2_d["t_sup_27"][dol_i] - tr27_d, 8.5)
+    s2_dolina_log_p3 = float(np.sum(12.0 * (p0_l3 + k_l3 * (m27_d ** 3.0)) * sm_l3))
 
+    # 3. Step 3: static 2026-end midpoint burdens, exact no-2027-conversions renewal, and exact pre-cutover no-mandate renewal
+    b_s3_static_mid = core.combine_burden(s1["gold"], s2["gold"], s3["rigorous"])
+    sla_i = core.LOOP_IDX["Slatina"]
+    lam1_s, rcer_s, nu1_s, k0_s, eta0_s = s3["fits"]["Slatina"]
+    sla_open = [(o[2], o[3], o[4]) for o in w["s3"]["open_spells"] if o[0] == sla_i]
+    q_unit_raw = core.LOOP_META["Slatina"]["q_byp_unit"]
+    s3_no27_sla = float(
+        core.propagate_2027_bypass(
+            sla_open, lam1_s, rcer_s * lam1_s, nu1_s, k0_s, eta0_s, q_unit_raw,
+            w["s3"]["seas_byp_mult"], convert_in_2027=False,
+        )
+    )
+    s3_no27_map = dict(s3["gold"])
+    s3_no27_map["Slatina"] = s3_no27_sla
+    b_s3_no27_sla = float(core.combine_burden(s1["gold"], s2["gold"], s3_no27_map)["Slatina"])
 
-def stated_band(g, lo, hi, up=0.03):
-    """The band the answer blocks state: the battery's span and every rival the step's own record admits, never under
-    three per cent of the figure below it and `up` above it, rounded outward to whole units."""
-    return [int(math.floor(min(lo, g - 0.03 * abs(g)))), int(math.ceil(max(hi, g + up * abs(g))))]
+    sla_all_g1 = [(o[0], 1, o[2]) for o in sla_open]
+    s3_nomand_sla = float(
+        core.propagate_2027_bypass(
+            sla_all_g1, lam1_s, lam1_s, nu1_s, k0_s, eta0_s, q_unit_raw,
+            w["s3"]["seas_byp_mult"], convert_in_2027=False,
+        )
+    )
+    s3_nomand_map = dict(s3["gold"])
+    s3_nomand_map["Slatina"] = s3_nomand_sla
+    b_s3_nomand = core.combine_burden(s1["gold"], s2["gold"], s3_nomand_map)
+    b_s3_nomand_sla = float(b_s3_nomand["Slatina"])
+    b_s3_nomand_top3 = _top4_ordered(b_s3_nomand)[:3]
 
+    # Cartesian battery across all 13 x 14 x 13 = 2,366 combinations
+    s1_vnames = list(s1["variants"].keys())
+    s2_vnames = list(s2["variants"].keys())
+    s3_vnames = list(s3["variants"].keys())
+    gold_top3 = _top3_sorted(b_gold)
+    gold_top4 = _top4_ordered(b_gold)
+    cart_flips = 0
+    cart_runner_flips = 0
+    cart_min_gap_3_4 = float("inf")
+    cart_min_screen_margin = float("inf")
+    cart_max_spread = {n: 0.0 for n in core.LOOPS}
+    cart_total = 0
 
-# The stated bands' edges beyond the battery, from the determinism judge's rebuilds at stage 4 (2026-12-08).
-# Step 3's upper edge carries seven per cent: the golden's 5-minute grid starts on the point 1.99 minutes before the
-# first call, and a grid started at the call itself or a finer one runs 1.5 to 2.4 per cent higher, on top of the valid
-# routes' own spread (up to 6.4 per cent above). Step 2's edges carry the judge's rebuilds of readings a run may take:
-# the prior held at its starting shares (Ash Creek 1 480), the stray rate at 0.005 and an even prior in another rebuild
-# (Mesquite Flat 2 1,182; Pinnacle 1 2,637 and 2,697), repeat outage reports counted (Turkey Creek 2 277), and a
-# margin under the most likely out-set (Cienega 1) and over the stray rate at 0.005 (Sand Tank 1).
-UPPER_FLOOR = {"1": 0.03, "2": 0.03, "3": 0.07}
-EDGES = {"2": {"Ash Creek 1": (None, 500), "Mesquite Flat 2": (1035, 1185), "Pinnacle 1": (None, 2700),
-               "Turkey Creek 2": (None, 277), "Cienega 1": (1450, None), "Sand Tank 1": (None, 565)}}
+    for v1, v2, v3 in itertools.product(s1_vnames, s2_vnames, s3_vnames):
+        bc = core.combine_burden(s1["variants"][v1], s2["variants"][v2], s3["variants"][v3])
+        cart_total += 1
+        ord_c = sorted(core.LOOPS, key=bc.get, reverse=True)
+        if sorted(ord_c[: core.TOP_K]) != gold_top3:
+            cart_flips += 1
+        if sorted(ord_c[: core.TOP_K]) == gold_top3 and ord_c[3] != gold_top4[3]:
+            cart_runner_flips += 1
+        cart_min_gap_3_4 = min(cart_min_gap_3_4, bc[ord_c[2]] - bc[ord_c[3]])
+        cart_min_screen_margin = min(
+            cart_min_screen_margin,
+            min(bc[ord_c[3]] - core.SCREEN_LINE, core.SCREEN_LINE - bc[ord_c[4]]),
+        )
+        for n in core.LOOPS:
+            cart_max_spread[n] = max(cart_max_spread[n], abs(bc[n] - b_gold[n]))
 
-
-def band_of(st, name, g, lo, hi):
-    b = stated_band(g, lo, hi, UPPER_FLOOR[st])
-    e = EDGES.get(st, {}).get(name)
-    if e:
-        b = [b[0] if e[0] is None else min(b[0], e[0]), b[1] if e[1] is None else max(b[1], e[1])]
-    return b
-
-
-def rows(path):
-    with open(path, newline="", encoding="utf-8") as f:
-        return list(csv.DictReader(f))
-
-
-def pack_counts(target, G):
-    """The assembly the Step-by-Step reports, counted on the shipped files."""
-    t = lambda k: os.path.join(target, FILES[k])
-    out = {}
-    led = rows(t("ledger"))
-    out["ledger rows"] = len(led)
-    last = {}
-    for r in led:
-        if r["ticket_no"] not in last or int(r["rev"]) > int(last[r["ticket_no"]]["rev"]):
-            last[r["ticket_no"]] = r
-    out["tickets"] = len(last)
-    out["re-opened tickets"] = sum(int(r["rev"]) > 1 for r in last.values())
-    for cls in ("UNPL", "PLAN", "MBR"):
-        out["%s tickets" % cls] = sum(r["ticket_class"] == cls for r in last.values())
-    mins = reader.minutes
-    unpl = [r for r in last.values() if r["ticket_class"] == "UNPL"]
-    out["unplanned tickets of five minutes or less"] = sum(mins(r["restored_mst"]) - mins(r["opened_mst"]) <= 5.0
-                                                          for r in unpl)
-    declared = G["DECLARED"]
-    sus = [r for r in unpl if mins(r["restored_mst"]) - mins(r["opened_mst"]) > 5.0]
-    on_day = [r for r in sus if dt.date.fromisoformat(r["opened_mst"][:10]) in declared]
-    out["sustained unplanned tickets"] = len(sus)
-    out["opened on a declared major event day"] = len(on_day)
-    idx = [r for r in sus if dt.date.fromisoformat(r["opened_mst"][:10]) not in declared]
-    out["tickets in the index and the fits"] = len(idx)
-    for code, lab in (("BKR", "breaker"), ("REC", "bank"), (("FUSE", "XFMR"), "fuse and transformer")):
-        codes = code if isinstance(code, tuple) else (code,)
-        out["%s tickets in the index" % lab] = sum(r["device_type"] in codes for r in idx)
-        out["%s tickets in the reporting year" % lab] = sum(r["device_type"] in codes and r["opened_mst"] >= "2025-10-01"
-                                                             for r in idx)
-    out["old-style device names"] = sum(r["device_id"].startswith(("G", "XF")) and "-" in r["device_id"]
-                                        and r["device_type"] in ("FUSE", "XFMR") for r in last.values())
-    calls = rows(t("calls"))
-    out["call rows"] = len(calls)
-    for ct in ("OUT", "CB", "ST"):
-        out["%s calls" % ct] = sum(r["call_type"] == ct for r in calls)
-    out["prefixed service locations"] = sum("-" in r["service_location"] for r in calls)
-    seen, redial = set(), 0
-    for r in sorted((r for r in calls if r["call_type"] == "OUT"), key=lambda r: r["received_mst"]):
-        k = (r["ticket_no"], reader.bare(r["service_location"]))
-        redial += k in seen
-        seen.add(k)
-    out["repeat outage reports"] = redial
-    out["first outage reports on index tickets"] = int(len(G["CALLS"]))
-    sc = rows(t("scada"))
-    out["scada rows"] = len(sc)
-    out["breaker lockouts in SCADA"] = len(G["LOCKOUTS"])
-    out["reclosed and held outside declared days"] = int(len(G["MOMENT"]))
-    out["manual operations"] = sum(r["initiated_by"] != "PROT" for r in sc)
-    out["switching orders"] = len(G["ORDERS"])
-    cust = rows(t("customers"))
-    for st in ("ACTIVE", "RETIRED", "PENDING"):
-        out["%s service locations" % st.lower()] = sum(r["status"] == st for r in cust)
-    out["connectivity rows"] = len(rows(t("connectivity")))
-    out["laterals"] = int(G["NL"])
-    out["recloser banks"] = len(G["BANK_ZONE"])
-    return out
-
-
-def main():
-    target = sys.argv[sys.argv.index("--target") + 1] if "--target" in sys.argv else TARGET
-    G = reader.load(target, dict(FILES))
-    corelib = G["corelib"]
-    NAMES, NC, LINE = G["NAMES"], G["NC"], G["LINE"]
-    saidi, figures_of, call_of = G["saidi"], G["figures_of"], G["call_of"]
-    GOLD = G["GOLD"]
-    gcall = listed(G, GOLD)
-    spec, admit = G["build_spec"]()
-    figs, _ = corelib._figures(spec, {})
-    steps = corelib._steps(spec)
-    shares = corelib._shares(steps)
-    gtuple = tuple(call_of(GOLD))
-
-    def price(pname, bname, s_cm=None):
-        v = G["fig_values"](pname, bname)
-        if s_cm is not None:
-            v = dict(v, **{"1": s_cm})
-        val = G["fig_ids"](v)
-        call = call_of(saidi(pname, bname, s_cm))
-        return float(corelib._score_v6(figs, shares, call == gtuple, lambda f: val[f["id"]]))
-
-    # ------------------------------------------------------------------ the comparison with core.py on the world
-    if "--fast" not in sys.argv:
-        import core as C
-        bad = []
-        for nm, a, b in (("breaker customer-minutes", G["S_GOLD"], C.S_GOLD), ("bank customers interrupted", G["CI_G"], C.CI_G),
-                         ("fuse and transformer customer-minutes", G["FCM_G"], C.FCM_G), ("SAIDI", GOLD, C.GOLD)):
-            a, b = np.asarray(a, float), np.asarray(b, float)
-            off = np.abs(a - b) > TOL * np.maximum(np.abs(b), 1.0)
-            if off.any():
-                bad.append("%s: %s" % (nm, ", ".join("%s %.1f against %.1f" % (NAMES[c], a[c], b[c])
-                                                        for c in np.flatnonzero(off))))
-        if list(C.call_of(C.GOLD)) != list(call_of(GOLD)):
-            bad.append("the list: %s against %s" % (call_of(GOLD), C.call_of(C.GOLD)))
-        cspec, _ = C.build_spec()
-        cb = {f["id"]: f for f in cspec["figures"]}
-        for f in spec["figures"]:
-            c = cb.get(f["id"])
-            if c is None:
-                bad.append("%s is not one of core.py's figures" % f["id"])
-                continue
-            lo = min(c["golden"] - 1.5 * (c["golden"] - c["band"][0]), c["golden"] - 0.03 * abs(c["golden"]))
-            hi = max(c["golden"] + 1.5 * (c["band"][1] - c["golden"]), c["golden"] + 0.03 * abs(c["golden"]))
-            if not lo <= f["golden"] <= hi:
-                bad.append("%s %.1f is outside core.py's band %.1f to %.1f" % (f["id"], f["golden"], lo, hi))
-        fam_bad = [p + " / " + b for (p, b), x in zip(G["FAMILY"], G["FAM"]) if tuple(call_of(x)) != gtuple]
-        if fam_bad:
-            bad.append("rebuilds that move the list on the pack: %s" % "; ".join(fam_bad))
-        if len(G["FAMILY"]) != len(C.FAMILY):
-            bad.append("the battery holds %d rebuilds on the pack against core.py's %d" % (len(G["FAMILY"]), len(C.FAMILY)))
-        assert not bad, "the pack's figures differ from core.py's on the world: " + " | ".join(bad)
-        worst = max(float(np.max(np.abs(np.asarray(G[k], float) - np.asarray(getattr(C, k), float))
-                                 / np.maximum(np.abs(np.asarray(getattr(C, k), float)), 1.0)))
-                    for k in ("S_GOLD", "CI_G", "FCM_G", "GOLD"))
-        print("the pack's figures equal core.py's on the world to %.4f per cent; the list and the %d rebuilds the same"
-              % (100 * worst, len(G["FAMILY"])))
-
-    # ------------------------------------------------------------------ the three steps' figures
-    S_GOLD, S_FACE, CI_G, FCM_G = G["S_GOLD"], G["S_FACE"], G["CI_G"], G["FCM_G"]
-    CI_F, _ = figures_of("face", "golden")
-    _, FCM_R = figures_of("golden", "recorded")
-    ledger_of = {"1": S_FACE, "2": CI_F, "3": FCM_R}
-    tag_step = {"breaker": "1", "banks": "2", "fuses": "3"}
-    by_id = {}
-    for f in spec["figures"]:
-        tag, nm = f["id"].split("_", 1)
-        c = next(k for k in range(NC) if NAMES[k].replace(" ", "") == nm)
-        st = tag_step[tag]
-        by_id[f["id"]] = (st, c, f)
-    fig = {"call": says(gcall), "call list": gcall, "line": LINE, "circuits": list(NAMES),
-           "customers": {NAMES[c]: int(G["NCUST"][c]) for c in range(NC)},
-           "customers in all": int(G["NCUST"].sum()), "codes": {NAMES[c]: G["CODES"][c] for c in range(NC)}}
-    stepfig = {"1": {}, "2": {}, "3": {}}
-    for fid, (st, c, f) in by_id.items():
-        g = f["golden"]
-        stepfig[st][NAMES[c]] = {"golden": r0(g), "raw": r3(g), "band": band_of(st, NAMES[c], g, f["band"][0], f["band"][1]),
-                                 "ledger": r0(ledger_of[st][c]), "id": fid,
-                                 "sentence": "on the list" if NAMES[c] in gcall else "off the list"}
-    fig["steps"] = stepfig
-    fig["step 1 none"] = [NAMES[c] for c in range(NC) if NAMES[c] not in stepfig["1"]]
-    fig["ledger over conformed, bank customers interrupted"] = [r3(np.min(CI_F / CI_G)), r3(np.max(CI_F / CI_G))]
-    fig["ledger over conformed, fuse and transformer customer-minutes"] = [r3(np.min(FCM_R / FCM_G)),
-                                                                           r3(np.max(FCM_R / FCM_G))]
-    fig["breaker ledger, all circuits"] = {NAMES[c]: r0(S_FACE[c]) for c in range(NC) if S_FACE[c] > 0}
-
-    # ------------------------------------------------------------------ the Combine (shown, never graded)
-    FAM = np.array(G["FAM"])
-    REFLEX = saidi("face", "recorded")
-    DIRECT = G["DIRECT"]
-    rl = G["r_lag"]("golden", "golden")
-    bank_cm = G["by_circuit"](G["R_RY"], lambda i: G["P_ALL"]["golden"][i] * (G["EV"][i]["dur"] + rl[i]))
-    fig["saidi"] = {NAMES[c]: {"golden": r1(GOLD[c]), "family": [r1(FAM[:, c].min()), r1(FAM[:, c].max())],
-                               "margin": r1(GOLD[c] - LINE), "ledger": r1(REFLEX[c]), "direct": r1(DIRECT[c]),
-                               "bank customer-minutes": r0(bank_cm[c]), "bank customer-minutes raw": r3(bank_cm[c]),
-                               "customer-minutes": r0(GOLD[c] * G["NCUST"][c]), "raw": round(float(GOLD[c]), 6),
-                               "customer-minutes raw": r3(GOLD[c] * G["NCUST"][c])} for c in range(NC)}
-    fig["system saidi"] = r1(float((GOLD * G["NCUST"]).sum() / G["NCUST"].sum()))
-    fig["ledger list"] = listed(G, REFLEX)
-    fig["direct list"] = listed(G, DIRECT)
-    fig["rejected"] = says(sorted(set(fig["ledger list"]) - set(gcall)))
-    fig["missed by the ledger"] = says(sorted(set(gcall) - set(fig["ledger list"])))
-    fig["variants"] = len(G["FAMILY"])
-    gi = [c for c in range(NC) if NAMES[c] in gcall]
-    oth = [c for c in range(NC) if c not in gi]
-    fig["nearest approach"] = {"listed": r1(FAM[:, gi].min()), "unlisted": r1(FAM[:, oth].max())}
-
-    # the steps left out, alone and in pairs: a step left out takes the ledger's figure for it
-    left = [("step 1", saidi("golden", "golden", S_FACE)), ("step 2", saidi("face", "golden")),
-            ("step 3", saidi("golden", "recorded")), ("steps 1 and 2", saidi("face", "golden", S_FACE)),
-            ("steps 1 and 3", saidi("golden", "recorded", S_FACE)), ("steps 2 and 3", REFLEX), ("all three", DIRECT)]
-    lp = {"step 1": ("golden", "golden", S_FACE), "step 2": ("face", "golden", None), "step 3": ("golden", "recorded", None),
-          "steps 1 and 2": ("face", "golden", S_FACE), "steps 1 and 3": ("golden", "recorded", S_FACE),
-          "steps 2 and 3": ("face", "recorded", None), "all three": ("face", "recorded", S_FACE)}
-    fig["steps left out"] = {k: {"saidi": {NAMES[c]: r1(x[c]) for c in range(NC)}, "list": listed(G, x),
-                                 "count": len(call_of(x)), "score": r1(price(*lp[k]))} for k, x in left}
-
-    # ------------------------------------------------------------------ the routes
-    R = {"reflex": ("face", "recorded"), "rigorous": ("face", "scada"), "generous": ("third", "nodefl"),
-         "calibrated": ("face", "scal"), "hedge": ("face", "recorded"), "cutoff": ("callers", "cut 5-8 from 23"),
-         "S1": ("face", "golden"), "S2": ("golden", "recorded"), "one fact S1": ("third", "golden"),
-         "one fact S2": ("golden", "gaps"), "S1 over": ("callers", "golden"), "S2 over": ("golden", "nodefl")}
-    routes = {}
-    for k, (p, b) in R.items():
-        x = saidi(p, b)
-        ci, fcm = figures_of(p, b)
-        routes[k] = {"setting": [p, b], "list": listed(G, x), "score": r1(price(p, b)),
-                     "saidi": {NAMES[c]: r1(x[c]) for c in range(NC)},
-                     "bank customers interrupted": {NAMES[c]: r0(ci[c]) for c in range(NC)},
-                     "fuse and transformer customer-minutes": {NAMES[c]: r0(fcm[c]) for c in range(NC)}}
-    fig["routes"] = routes
-
-    # the valid rebuilds the Alternative Answers box names, and the battery's spread of each step's figures
-    def bandcount(st, vals):
-        """How many of a step's figures a rebuild lands inside the stated bands."""
-        return sum(stepfig[st][NAMES[c]]["band"][0] <= vals[c] <= stepfig[st][NAMES[c]]["band"][1]
-                   for c in range(NC) if NAMES[c] in stepfig[st])
-
-    valid = {}
-    for p in G["PN"][1:]:
-        x = saidi(p, "golden")
-        ci, _ = figures_of(p, "golden")
-        valid["step 2: " + p] = {"saidi": {NAMES[c]: r1(x[c]) for c in range(NC)}, "list": listed(G, x),
-                                 "bank customers interrupted": {NAMES[c]: r0(ci[c]) for c in range(NC)},
-                                 "inside": bandcount("2", ci)}
-    for b in G["BN"][1:]:
-        x = saidi("golden", b)
-        _, fcm = figures_of("golden", b)
-        off = [abs(fcm[c] / FCM_G[c] - 1.0) for c in range(NC)]
-        valid["step 3: " + b] = {"saidi": {NAMES[c]: r1(x[c]) for c in range(NC)}, "list": listed(G, x),
-                                 "fuse and transformer customer-minutes": {NAMES[c]: r0(fcm[c]) for c in range(NC)},
-                                 "inside": bandcount("3", fcm),
-                                 "off by 3 per cent or more": sum(o >= 0.03 for o in off),
-                                 "largest per cent off": r1(100 * max(off)), "smallest per cent off": r1(100 * min(off))}
-    fig["valid routes"] = valid
-    fig["refused"] = {k: list(v) for k, v in G["REFUSED"].items()}
-    fig["battery"] = {"step 2": list(G["PN"]), "step 3": list(G["BN"]),
-                      "rows": [{"step 2": p, "step 3": b, "saidi": {NAMES[c]: r1(x[c]) for c in range(NC)},
-                                "list": listed(G, x)} for (p, b), x in zip(G["FAMILY"], G["FAM"])]}
-
-    # every rival of a hard step on that step's own record
-    def table_of(tests):
-        return [{"statistic": t[0], "record": r4(t[1]), "rival": r4(t[2]), "z": None if t[3] is None else r1(t[3]),
-                 "rejects": bool(t[4])} for t in tests]
-    p_names = ["golden"] + list(G["P_RIV"])
-    b_names = ["golden", "recorded", "scada", "gaps", "const", "nodefl", "scal"] + [
-        b for b in G["B_RULES"] if b.startswith("rate at") or b.startswith("cut ")]
-    rivals = {}
-    for p in p_names:
-        x = saidi(p, "golden")
-        ci, _ = figures_of(p, "golden")
-        rivals["step 2: " + p] = {"tests": table_of(G["p_tests"](p)), "rejected": bool(G["rejected_p"](p)),
-                                  "saidi": {NAMES[c]: r1(x[c]) for c in range(NC)}, "list": listed(G, x),
-                                  "inside": bandcount("2", ci), "score": r1(price(p, "golden"))}
-    for b in b_names:
-        x = saidi("golden", b)
-        _, fcm = figures_of("golden", b)
-        rivals["step 3: " + b] = {"tests": table_of(G["b_tests"](b)), "rejected": bool(G["rejected_b"](b)),
-                                  "saidi": {NAMES[c]: r1(x[c]) for c in range(NC)}, "list": listed(G, x),
-                                  "inside": bandcount("3", fcm), "score": r1(price("golden", b))}
-    fig["rivals"] = rivals
-
-    # ------------------------------------------------------------------ the fits and the record tests (R2, R4, R6)
-    SUB_SIZE = G["SUB_SIZE"]
-    size = np.zeros(3, int)
-    for ci in range(NC):
-        for k in G["P_INFO"][ci]["W"].argmax(1):
-            size[SUB_SIZE[k] - 1] += 1
-    fig["bank lockouts in the archive"] = int(size.sum())
-    fig["units opened, most likely out-set"] = {"one": int(size[0]), "two": int(size[1]), "three": int(size[2])}
-    exp_units = np.zeros(3)
-    for ci in range(NC):
-        Wt = G["P_INFO"][ci]["W"]
-        for s in (1, 2, 3):
-            exp_units[s - 1] += float(Wt[:, SUB_SIZE == s].sum())
-    fig["units opened, expected"] = {"one": r1(exp_units[0]), "two": r1(exp_units[1]), "three": r1(exp_units[2])}
-    g = G["B_MODEL"]["golden"]
-    hz = {}
-    for wk, lab in ((0, "weekday"), (1, "weekend")):
-        hz[lab] = {"%02d:00" % h: r3(g["h"][g["btab"][h, wk]]) for h in range(24)}
-    fig["calling rate, calls an hour a household"] = hz
-    fig["share left after confirmation"] = r3(g["delta"])
-    fig["minutes to the phone where SCADA timed the trip"] = round(float(G["S_LAG"]), 2)
-    fig["calling, 00:00 to 05:00"] = r3(g["h"][g["btab"][2, 0]])
-    fig["calling, 07:00"] = r3(g["h"][g["btab"][7, 0]])
-    fig["calling, 17:00 to 21:00"] = [r3(min(g["h"][g["btab"][h, 0]] for h in range(17, 21))),
-                                      r3(max(g["h"][g["btab"][h, 0]] for h in range(17, 21)))]
-    pt = G["p_tests"]("golden")
-    bt = {t[0]: t for t in G["b_tests"]("golden")}
-    obs, pred, nsm = G["small_group_share"]("golden")
-    clock = G["clock_pred"]("golden")
-    fig["tests"] = {
-        "like pairs": {"pairs": int(pt[0][0].split("share of ")[1].rstrip(")")), "differ": r3(pt[0][2]),
-                       "limit": pt[0][1]},
-        "under the laterals that called twice": {"share": r3(pt[1][2]), "limit": pt[1][1]},
-        "no whole number of phases": {"share": r3(pt[2][2]), "limit": pt[2][1]},
-        "first reports of one to three services": {"blocks": ["%02d:00 to %02d:00" % b for b in G["BLOCKS"]],
-                                                   "record": [r3(v) for v in G["CLOCK_OBS"]],
-                                                   "golden": [r3(v) for v in clock],
-                                                   "faults": [r3(v) for v in G["CLOCK_FAULT"]],
-                                                   "outages": len(G["SMALL"])},
-        "held-out year": {"ratio": r4(G["held_out_ratio"]("golden")),
-                          "off by": r4(abs(G["held_out_ratio"]("golden") - 1.0)),
-                          "generous": r4(G["held_out_ratio"]("nodefl")), "calibrated": r4(G["held_out_ratio"]("scal"))},
-        "small laterals inside 90 minutes": {"record": r3(obs), "golden": r3(pred), "laterals": int(nsm)},
-        "later calls before the confirmation": {"ratio": r4(next(t for k, t in bt.items() if k.startswith(
-            "later calls before the confirmation, over"))[2])},
-        "later calls after the confirmation": {"ratio": r4(next(t for k, t in bt.items() if k.startswith(
-            "later calls after"))[2])},
+    # Control totals reconciliation (R0)
+    ctrl_cond_2026 = {n: float(w["controls"][(n, 2026)]["cond_gj"]) for n in core.LOOPS}
+    ctrl_pump_2026 = {n: float(w["controls"][(n, 2026)]["pump_mwh"]) for n in core.LOOPS}
+    ctrl_vis_2026 = {n: int(w["controls"][(n, 2026)]["visits"]) for n in core.LOOPS}
+    obs_cond_2026 = {
+        n: round(float(w["s1"]["q_obs"][w["s1"]["br_loop"] == i, 7 * 52 :].sum()), 2)
+        for i, n in enumerate(core.LOOPS)
     }
-    fig["stray calls a service a lockout"] = None
-    num = den = 0.0
-    for ci in range(NC):
-        f = G["P_INFO"][ci]
-        outside = (1.0 - f["W"] @ G["SUB_HAS"][:, f["z"]]) * f["S"]
-        num += float((f["Y"] * outside).sum())
-        den += float((G["LAT_N"][f["lats"]][None, :] * outside).sum())
-    fig["stray calls a service a lockout"] = r4(num / den)
-    fig["conventions"] = {"stray rate": 0.002, "stray rate battery": [0.001, 0.005], "restarts": 16, "seed": int(G["SEED"]),
-                          "prior on units": [0.8, 0.12, 0.08], "prior updated on lockouts with calls": 10,
-                          "look back hours": 36, "grid minutes": 5, "fault clock smoothing hours": 3,
-                          "small laterals": [3, 10], "small lateral minutes": 90, "pair overlap": 0.6,
-                          "pair differ": 0.15, "pair differ per cent": 15, "big lateral": 12, "sustained minutes": 5,
-                          "line": LINE, "stream base": 700, "calls on a lateral before it counts as out": 2,
-                          "whole phase within per cent": 10}
-    fig["policy"] = 412
-    fig["calling hours"] = {"small hours": "00:00 to 05:00", "morning": "07:00", "evening": "17:00 to 21:00"}
+    obs_pump_2026 = {
+        n: round(float(w["s2"]["epump"][i, 5 * 730 :].sum()), 3)
+        for i, n in enumerate(core.LOOPS)
+    }
+    r0_summary = {
+        "clean_trunk_rows": w["cleaning"]["trunk"]["clean_rows"],
+        "clean_scada_rows": w["cleaning"]["scada"]["clean_rows"],
+        "clean_valve_visits": w["cleaning"]["visits"]["clean_rows"],
+        "active_substations": w["cleaning"]["register"]["active"],
+        "total_2026_conductive_gj": round(sum(obs_cond_2026.values()), 2),
+        "total_2026_pumping_mwh": round(sum(obs_pump_2026.values()), 3),
+    }
 
-    # ------------------------------------------------------------------ the forcing: each fitted input moved by a fifth
-    pert = []
-    g0 = G["B_MODEL"]["golden"]
-    moves = [("share left after confirmation x 0.8", G["b_model"](delta=g0["delta"] * 0.8)),
-             ("share left after confirmation x 1.2", G["b_model"](delta=g0["delta"] * 1.2))]
-    for fct in (0.8, 1.2):
-        m = dict(g0)
-        m["h"] = g0["h"] * fct
-        m["fwd"] = {}
-        moves.append(("calling rate x %.1f" % fct, m))
-        m = dict(g0)
-        m["react"] = g0["react"] * fct
-        m["fwd"] = {}
-        moves.append(("minutes to the phone x %.1f" % fct, m))
-    for name, m in moves:
-        G["B_MODEL"][name] = m
-        G["F_LAG"][name] = G["lags"](name, G["F_RY"], G["N_F"])
-        x = saidi("golden", name)
-        j = int(np.argmin(np.abs(x - LINE)))
-        pert.append({"input": name, "answer": listed(G, x), "nearest": NAMES[j], "saidi": r1(x[j])})
-    for name in ("stray rate halved", "stray rate 0.005", "even prior on units"):
-        x = saidi(name, "golden")
-        j = int(np.argmin(np.abs(x - LINE)))
-        pert.append({"input": name, "answer": listed(G, x), "nearest": NAMES[j], "saidi": r1(x[j])})
-    fig["perturbations"] = pert
+    # Cost components per loop for golden table
+    loop_rows = {}
+    ranked_loops = sorted(core.LOOPS, key=b_gold.get, reverse=True)
+    for rk, n in enumerate(ranked_loops, 1):
+        meta = core.LOOP_META[n]
+        q1 = float(s1["gold"][n])
+        e2 = float(s2["gold"][n])
+        q3 = float(s3["gold"][n])
+        c_cond = meta["p_heat"] * q1 / 1000.0
+        c_pump = meta["p_elec"] * e2 / 1000.0
+        c_byp = meta["p_heat"] * q3 / 1000.0
+        c_tot = c_cond + c_pump + c_byp
+        burden = c_tot / meta["route_km"]
+        if rk <= 3 and burden >= core.SCREEN_LINE:
+            status = "ADMIT_2027_MODERNIZATION"
+        elif rk == 4 and burden >= core.SCREEN_LINE:
+            status = "RUNNER_UP_2027"
+        else:
+            status = "DEFER_BELOW_SCREEN"
+        loop_rows[n] = dict(
+            rank=rk,
+            loop_name=n,
+            river_basin=list(w["tariffs"][n].values())[0],
+            route_km=meta["route_km"],
+            p_heat_czk_gj=meta["p_heat"],
+            p_elec_czk_mwh=meta["p_elec"],
+            conn_mw=meta["conn_mw"],
+            f_leg=meta["f_leg"],
+            q_cond_2027_gj=round(q1, 1),
+            e_pump_2027_mwh=round(e2, 2),
+            q_bypass_2027_gj=round(q3, 1),
+            cost_cond_kczk=round(c_cond, 2),
+            cost_pump_kczk=round(c_pump, 2),
+            cost_bypass_kczk=round(c_byp, 2),
+            total_cost_kczk=round(c_tot, 2),
+            burden_kczk_km_yr=round(burden, 2),
+            margin_vs_screen=round(burden - core.SCREEN_LINE, 2),
+            status=status,
+            band_s1=step_bands["S1"][n],
+            band_s2=step_bands["S2"][n],
+            band_s3=step_bands["S3"][n],
+            cart_spread_kczk_km=round(cart_max_spread[n], 2),
+        )
 
-    # ------------------------------------------------------------------ each start at its posterior median or mode
-    # The box's second tempting wrong approach: each outage dated at the median or the most likely point of its start's
-    # posterior instead of the mean, summed. The posterior is core.py's lag_posterior for the golden model, rebuilt here
-    # with its weights (its mean is asserted to be the golden's start); the bank lockouts' starts are dated the same way
-    # at their expected customers interrupted. Against it, the year's total drawn jointly from every outage's posterior.
-    g0 = G["B_MODEL"]["golden"]
-    cum0 = np.concatenate([[0.0], np.cumsum(g0["h"][g0["hb"]])])
-    kk = np.arange(0, int(g0["horizon"] / 5.0) + 1) * 5.0
-    rl0 = G["r_lag"]("golden", "golden")
+    # 9 fitted-input perturbations (+/- 8% on each subsystem's key outputs/inputs) verifying forcing
+    perturbations = []
+    for label, m1, m2, m3 in [
+        ("S1 conductive +8% uniform", 1.08, 1.0, 1.0),
+        ("S1 conductive -8% uniform", 0.92, 1.0, 1.0),
+        ("S2 pumping +8% uniform", 1.0, 1.08, 1.0),
+        ("S2 pumping -8% uniform", 1.0, 0.92, 1.0),
+        ("S3 valve bypass +8% uniform", 1.0, 1.0, 1.08),
+        ("S3 valve bypass -8% uniform", 1.0, 1.0, 0.92),
+        ("S1 +6% and S2 -6%", 1.06, 0.94, 1.0),
+        ("S2 +6% and S3 -6%", 1.0, 1.06, 0.94),
+        ("S1 -6% and S3 +6%", 0.94, 1.0, 1.06),
+    ]:
+        bp = core.combine_burden(
+            {n: s1["gold"][n] * m1 for n in core.LOOPS},
+            {n: s2["gold"][n] * m2 for n in core.LOOPS},
+            {n: s3["gold"][n] * m3 for n in core.LOOPS},
+        )
+        perturbations.append({"input": label, "answer": _top3_sorted(bp), "top4": _top4_ordered(bp)})
 
-    def posterior(i, n):
-        t1 = G["EV"][i]["created"] - g0["react"]
-        s = t1 - kk
-        s = s[s >= 0]
-        hs = np.interp(s, G["HGRID"], cum0)
-        w = g0["prior"][((s / 60.0) % 24).astype(int)] * np.exp(-n * (hs[0] - hs))
-        return g0["react"] + kk[:len(s)], w / w.sum()
+    # Parameter fits summary for writeup / workbook
+    s1_params = {
+        "tau_weeks": round(float(s1["info"]["taus"][0]), 2),
+        "s0_midpoint": round(float(s1["info"]["s0"]), 3),
+        "ws_width": round(float(s1["info"]["ws"]), 3),
+        "alpha_alluvial_duct": round(float(s1["info"]["alphas"][0]), 3),
+        "alpha_alluvial_direct": round(float(s1["info"]["alphas"][1]), 3),
+        "alpha_sandy_loam": round(float(s1["info"]["alphas"][2]), 3),
+        "alpha_limestone_dry": round(float(s1["info"]["alphas"][3]), 3),
+    }
+    s2_params = {
+        "c0_crit_c": round(float(s2["info"]["c0"]), 2),
+        "c1_crit_c": round(float(s2["info"]["c1"]), 2),
+        "s_pinch_c": round(float(s2["info"]["s_p"]), 3),
+        "p_hyd_mean": round(float(np.mean([pf[2] for pf in s2["info"]["p_fits"].values()])), 3),
+        "gammas": {n: round(float(s2["info"]["gammas"][i]), 3) for i, n in enumerate(core.LOOPS)},
+    }
+    s3_params = {
+        n: dict(
+            lam1=round(float(v[0]), 3),
+            r_cer=round(float(v[1]), 3),
+            nu1=round(float(v[2]), 3),
+            k0=round(float(v[3]), 3),
+            eta0=round(float(v[4]), 3),
+        )
+        for n, v in s3["fits"].items()
+    }
 
-    post = {}
-    for i in G["F_RY"]:
-        post[i] = (G["N_F"][i],) + posterior(i, G["N_F"][i])
-        assert abs(float((post[i][1] * post[i][2]).sum()) - G["F_LAG"]["golden"][i]) < 1e-6, i
-    for i in G["R_RY"]:
-        n = max(G["P_ALL"]["golden"][i], 1.0)
-        post[i] = (G["P_ALL"]["golden"][i],) + posterior(i, n)
-        assert abs(float((post[i][1] * post[i][2]).sum()) - rl0[i]) < 1e-6, i
+    # Build figures.json (every number quoted in submission.md MUST come from here)
+    figures = {
+        "call_top3": gold_top3,
+        "call_top3_ordered": gold_top4[:3],
+        "call_runner_up": gold_top4[3],
+        "screen_kczk_km_yr": core.SCREEN_LINE,
+        "r0_controls": r0_summary,
+        "cleaning": w["cleaning"],
+        "step1_q_cond_2027_gj": {n: round(float(s1["gold"][n]), 1) for n in core.LOOPS},
+        "step2_e_pump_2027_mwh": {n: round(float(s2["gold"][n]), 2) for n in core.LOOPS},
+        "step3_q_bypass_2027_gj": {n: round(float(s3["gold"][n]), 1) for n in core.LOOPS},
+        "bands": bands,
+        "step_bands": step_bands,
+        "burdens_golden": {n: round(float(b_gold[n]), 2) for n in core.LOOPS},
+        "burdens_direct": {n: round(float(b_direct[n]), 2) for n in core.LOOPS},
+        "burdens_rigorous": {n: round(float(b_rigorous[n]), 2) for n in core.LOOPS},
+        "burdens_calibrated": {n: round(float(b_calibrated[n]), 2) for n in core.LOOPS},
+        "burdens_cutoff": {n: round(float(b_cutoff[n]), 2) for n in core.LOOPS},
+        "burdens_generous": {n: round(float(b_generous[n]), 2) for n in core.LOOPS},
+        "burdens_hedge": {n: round(float(b_hedge[n]), 2) for n in core.LOOPS},
+        "burdens_over": {
+            "S1": {n: round(float(over_s1[n]), 2) for n in core.LOOPS},
+            "S2": {n: round(float(over_s2[n]), 2) for n in core.LOOPS},
+            "S3": {n: round(float(over_s3[n]), 2) for n in core.LOOPS},
+        },
+        "burdens_ofs": {
+            "S1": {n: round(float(ofs_s1[n]), 2) for n in core.LOOPS},
+            "S2": {n: round(float(ofs_s2[n]), 2) for n in core.LOOPS},
+            "S3": {n: round(float(ofs_s3[n]), 2) for n in core.LOOPS},
+        },
+        "burdens_lattice": {k: {n: round(float(v), 2) for n, v in m.items()} for k, m in lat.items()},
+        "rivals_step1": {
+            "direct": {n: round(float(s1["direct"][n]), 1) for n in core.LOOPS},
+            "hurried": {n: round(float(s1["hurried"][n]), 1) for n in core.LOOPS},
+            "rigorous": {n: round(float(s1["rigorous"][n]), 1) for n in core.LOOPS},
+            "ofs": {n: round(float(s1["ofs"][n]), 1) for n in core.LOOPS},
+            "over": {n: round(float(s1["over"][n]), 1) for n in core.LOOPS},
+            "all_mean": {n: round(float(s1["all_mean"][n]), 1) for n in core.LOOPS},
+            "cutoff": {n: round(float(s1["cutoff"][n]), 1) for n in core.LOOPS},
+        },
+        "rivals_step2": {
+            "direct": {n: round(float(s2["direct"][n]), 2) for n in core.LOOPS},
+            "hurried": {n: round(float(s2["hurried"][n]), 2) for n in core.LOOPS},
+            "rigorous": {n: round(float(s2["rigorous"][n]), 2) for n in core.LOOPS},
+            "ofs": {n: round(float(s2["ofs"][n]), 2) for n in core.LOOPS},
+            "over": {n: round(float(s2["over"][n]), 2) for n in core.LOOPS},
+            "cutoff": {n: round(float(s2["cutoff"][n]), 2) for n in core.LOOPS},
+        },
+        "rivals_step3": {
+            "direct": {n: round(float(s3["direct"][n]), 1) for n in core.LOOPS},
+            "hurried": {n: round(float(s3["hurried"][n]), 1) for n in core.LOOPS},
+            "rigorous": {n: round(float(s3["rigorous"][n]), 1) for n in core.LOOPS},
+            "ofs": {n: round(float(s3["ofs"][n]), 1) for n in core.LOOPS},
+            "over": {n: round(float(s3["over"][n]), 1) for n in core.LOOPS},
+            "cutoff": {n: round(float(s3["cutoff"][n]), 1) for n in core.LOOPS},
+        },
+        "variants_step1": {vk: {n: round(float(v), 1) for n, v in vm.items()} for vk, vm in s1["variants"].items()},
+        "variants_step2": {vk: {n: round(float(v), 2) for n, v in vm.items()} for vk, vm in s2["variants"].items()},
+        "variants_step3": {vk: {n: round(float(v), 1) for n, v in vm.items()} for vk, vm in s3["variants"].items()},
+        "valid_route_examples": {
+            "s1_untransformed_nls_bystrice": round(float(s1["variants"]["v02_untransformed_nls"]["Bystrice"]), 1),
+            "s1_tanh_bystrice": round(float(s1["variants"]["v03_tanh_saturation"]["Bystrice"]), 1),
+            "s1_ma28_bystrice": round(float(s1["variants"]["v13_ma_28wk"]["Bystrice"]), 1),
+            "s2_fixed_cubic_p3_dolina": round(float(s2["variants"]["v02_fixed_cubic_p3"]["Dolina"]), 2),
+            "s2_fixed_cubic_p3_log_dolina": round(s2_dolina_log_p3, 2),
+            "s2_hinge_dolina": round(float(s2["variants"]["v05_piecewise_hinge"]["Dolina"]), 2),
+            "s2_per_loop_gamma_dolina": round(float(s2["variants"]["v08_per_loop_gamma"]["Dolina"]), 2),
+            "s3_gamma_pm_hradiste": round(float(s3["variants"]["v02_gamma_pm"]["Hradiste"]), 1),
+            "s3_lognormal_pm_hradiste": round(float(s3["variants"]["v03_lognormal_pm"]["Hradiste"]), 1),
+            "s3_piecewise_3bin_hradiste": round(float(s3["variants"]["v04_piecewise_3bin_pm"]["Hradiste"]), 1),
+            "s3_weekly_52step_hradiste": round(float(s3["variants"]["v10_weekly_52step_prop"]["Hradiste"]), 1),
+        },
+        "verifiable_benchmarks": {
+            "s1_ols_u_bystrice": round(bys_u_30, 1),
+            "s1_ols_q_bystrice": round(bys_q_30, 1),
+            "f1_pure_pratio_mae": round(f1_pure_pratio_mae, 4),
+            "s3_static_midpoint_slatina_burden": round(float(b_s3_static_mid["Slatina"]), 2),
+            "s3_static_midpoint_top3": _top4_ordered(b_s3_static_mid)[:3],
+            "s3_no27_conv_slatina_gj": round(s3_no27_sla, 1),
+            "s3_no27_conv_slatina_burden": round(b_s3_no27_sla, 2),
+            "s3_nomandate_slatina_gj": round(s3_nomand_sla, 1),
+            "s3_nomandate_slatina_burden": round(b_s3_nomand_sla, 2),
+            "s3_nomandate_top3": b_s3_nomand_top3,
+        },
+        "composite_falsification_golden": round(
+            float((s1["f1"]["golden"] + s2["f2"]["golden"] + s3["f3"]["golden"]) / 3.0), 4
+        ),
+        "falsification": {
+            "f1_golden": round(float(s1["f1"]["golden"]), 4),
+            "f1_rivals": {k: round(float(v), 4) for k, v in s1["f1"]["rivals"].items()},
+            "f2_golden": round(float(s2["f2"]["golden"]), 4),
+            "f2_rivals": {k: round(float(v), 4) for k, v in s2["f2"]["rivals"].items()},
+            "f3_golden": round(float(s3["f3"]["golden"]), 4),
+            "f3_rivals": {k: round(float(v), 4) for k, v in s3["f3"]["rivals"].items()},
+            "composite_golden": round(float((s1["f1"]["golden"] + s2["f2"]["golden"] + s3["f3"]["golden"]) / 3.0), 4),
+            "composite_direct": round(float((s1["f1"]["rivals"]["direct"] + s2["f2"]["rivals"]["direct"] + s3["f3"]["rivals"]["direct"]) / 3.0), 4),
+            "composite_rigorous": round(float((s1["f1"]["rivals"]["rigorous"] + s2["f2"]["rivals"]["rigorous"] + s3["f3"]["rivals"]["rigorous"]) / 3.0), 4),
+        },
+        "cartesian": {
+            "total": cart_total,
+            "top3_flips": cart_flips,
+            "runner_up_flips": cart_runner_flips,
+            "min_gap_3_4": round(float(cart_min_gap_3_4), 1),
+            "min_screen_margin": round(float(cart_min_screen_margin), 1),
+            "max_spread": {n: round(float(v), 1) for n, v in cart_max_spread.items()},
+        },
+        "derived_constants": {
+            "runner_screen_margin": round(float(b_gold[gold_top4[3]] - core.SCREEN_LINE), 2),
+            "weeks_to_gj_factor": 0.6048,
+            "cp_water_kj_kg_k": 4.186,
+            "seconds_per_hour": 3600,
+            "hours_per_halfday": 12,
+            "delta_t_floor_c": 20,
+            "scada_dt_hard_floor_c": 7.5,
+            "scada_dt_cond_cap_c": 8.5,
+            "rad_exponent": 0.78,
+            "days_per_year": 365,
+            "halfdays_per_year": 730,
+            "n_branches": 64,
+            "n_weeks_8yr": 416,
+            "n_weeks_30yr": 1560,
+            "n_halfdays_6yr": 4380,
+            "n_substations_per_loop": 300,
+            "n_s1_variants": len(s1_vnames),
+            "n_s2_variants": len(s2_vnames),
+            "n_s3_variants": len(s3_vnames),
+            "p_cubic_fixed": 3.0,
+            "ma_window_weeks": 28,
+            "weekly_steps": 52,
+            "czk_to_kczk_divisor": 1000,
+        },
+        "params": {"s1": s1_params, "s2": s2_params, "s3": s3_params},
+        "loops": loop_rows,
+        "ranked_loops": ranked_loops,
+        "controls_2026": {
+            "cond_gj": ctrl_cond_2026,
+            "pump_mwh": ctrl_pump_2026,
+            "visits": ctrl_vis_2026,
+        },
+    }
 
-    def at(pick):
-        lag = {i: pick(l, w) for i, (_, l, w) in post.items()}
-        fcm = G["by_circuit"](G["F_RY"], lambda i: G["N_F"][i] * (G["EV"][i]["dur"] + lag[i]))
-        bcm = G["by_circuit"](G["R_RY"], lambda i: G["P_ALL"]["golden"][i] * (G["EV"][i]["dur"] + lag[i]))
-        x = (S_GOLD + bcm + fcm) / G["NCUST"]
-        return {"saidi": {NAMES[c]: r1(x[c]) for c in range(NC)}, "list": listed(G, x),
-                "fuse and transformer customer-minutes": {NAMES[c]: r0(fcm[c]) for c in range(NC)},
-                "inside": bandcount("3", fcm)}
+    # Build golden_family sample for effort.json (39 single-step variants + 16 cross combinations)
+    golden_family = [{"name": "golden", "answer": gold_top3}]
+    for vk in s1_vnames[1:]:
+        bc = core.combine_burden(s1["variants"][vk], s2["gold"], s3["gold"])
+        golden_family.append({"name": f"S1:{vk}", "answer": _top3_sorted(bc)})
+    for vk in s2_vnames[1:]:
+        bc = core.combine_burden(s1["gold"], s2["variants"][vk], s3["gold"])
+        golden_family.append({"name": f"S2:{vk}", "answer": _top3_sorted(bc)})
+    for vk in s3_vnames[1:]:
+        bc = core.combine_burden(s1["gold"], s2["gold"], s3["variants"][vk])
+        golden_family.append({"name": f"S3:{vk}", "answer": _top3_sorted(bc)})
 
-    fig["starts at a point of the posterior"] = {
-        "median": at(lambda l, w: float(l[int(np.searchsorted(np.cumsum(w), 0.5))])),
-        "most likely": at(lambda l, w: float(l[int(np.argmax(w))]))}
-    DRAW_SEED, DRAWS = [int(G["SEED"]), 900], 4000
-    rng = np.random.default_rng(DRAW_SEED)
-    tot = np.zeros((DRAWS, NC))
-    for c in range(NC):
-        tot[:, c] = S_GOLD[c]
-    for i, (n, l, w) in sorted(post.items()):
-        c = G["EV"][i]["c"]
-        tot[:, c] += n * (G["EV"][i]["dur"] + l[rng.choice(len(w), size=DRAWS, p=w)])
-    tot = tot / G["NCUST"][None, :]
-    tk = NAMES.index("Turkey Creek 2")
-    fig["starts drawn jointly"] = {"seed": DRAW_SEED, "draws": DRAWS, "circuit": "Turkey Creek 2",
-                                   "median": r1(np.median(tot[:, tk])),
-                                   "5th and 95th percentiles": [r1(np.percentile(tot[:, tk], 5)),
-                                                                r1(np.percentile(tot[:, tk], 95))],
-                                   "over the line": r3(float((tot[:, tk] > LINE).mean())),
-                                   "lists on the draws' medians": listed(G, np.median(tot, 0))}
-
-    # ------------------------------------------------------------------ step 1 on the switching log's entered times
-    # (the judge's second pass, 2026-12-08: a reading that moves the call, ruled out by SCADA's own close times)
-    A = reader.read(target, dict(FILES), mess=["entered"])
-    x = saidi("golden", "golden", A["S_GOLD"])
-    from openpyxl import load_workbook
-    sc = {}
-    for r in rows(os.path.join(target, FILES["scada"])):
-        if r["status"] == "CLOSE":
-            sc.setdefault(r["point"], set()).add(r["event_time_mst"])
-    steps_ = []
-    wb = load_workbook(os.path.join(target, FILES["switching"]), read_only=True)
-    for ws in wb.worksheets:
-        hdr = None
-        for r in ws.iter_rows(values_only=True):
-            if hdr is None:
-                hdr = list(r) if r and r[0] == "Order" else None
-                continue
-            if r[0] is not None:
-                steps_.append(dict(zip(hdr, r)))
-    wb.close()
-    stamp = lambda t: t.strftime("%Y-%m-%d %H:%M:%S")
-    lock = {d["Order"] for d in steps_ if d["Operation"] == "LOCKOUT"}
-    closes = [d for d in steps_ if d["Order"] in lock and str(d["Device"]).endswith("-CB") and d["Operation"] == "CLOSE"]
-    assert len(closes) == len(lock)
-    fig["entered times"] = {
-        "saidi": {NAMES[c]: r1(x[c]) for c in range(NC)}, "list": listed(G, x),
-        "breaker customer-minutes": {NAMES[c]: r0(A["S_GOLD"][c]) for c in range(NC) if A["S_GOLD"][c] > 0},
-        "lockouts' breaker closes": len(closes),
-        "at the performed time": sum(stamp(d["Performed (MST)"]) in sc.get(d["Device"], ()) for d in closes),
-        "at the entered time": sum(stamp(d["Entered (MST)"]) in sc.get(d["Device"], ()) for d in closes),
-        "entered later, median minutes": r1(float(np.median([(d["Entered (MST)"] - d["Performed (MST)"]).total_seconds()
-                                                             / 60.0 for d in closes])))}
-    og = G["own_gap"]
-    fig["gaps on the year"] = {"outages": len(G["F_RY"]),
-                               "starts 00:00 to 05:00": r3(G["block_share"](np.array(
-                                   [G["EV"][i]["created"] - og(i) for i in G["F_RY"]]))[0])}
-
-    # ------------------------------------------------------------------ v6 prices on the pack
-    prices = {"golden": price("golden", "golden"), "S1": price("face", "golden"), "S2": price("golden", "recorded"),
-              "S1+S2": price("face", "recorded")}
-    for k in ("rigorous", "generous", "calibrated", "hedge", "cutoff"):
-        prices[k] = price(*R[k])
-    prices["direct"] = price("face", "recorded", S_FACE)
-    fig["v6"] = {k: r1(v) for k, v in prices.items()}
-    fig["assembly"] = pack_counts(target, G)
-
-    # ------------------------------------------------------------------ effort.json
-    def cells(st, vals):
-        return {nm: float(vals[next(c for c in range(NC) if NAMES[c] == nm)]) for nm in stepfig[st]}
-
-    def golden_cells(st):
-        return {nm: d["golden"] for nm, d in stepfig[st].items()}
-
-    def band_cells(st):
-        return {nm: d["band"] for nm, d in stepfig[st].items()}
-    units = dict(fig["units opened, most likely out-set"])
-    rates = {"share left after confirmation": fig["share left after confirmation"],
-             "calling, 00:00 to 05:00": fig["calling, 00:00 to 05:00"], "calling, 07:00": fig["calling, 07:00"]}
-    checks = {"like pairs that differ": fig["tests"]["like pairs"]["differ"],
-              "held-out year off by": fig["tests"]["held-out year"]["off by"],
-              "small laterals inside 90 minutes": fig["tests"]["small laterals inside 90 minutes"]["golden"]}
-    whole = "the call is graded whole: %s filed for %s, and the recommendation item carries no partial credit"
-    res = [
-        {"id": "R1", "name": "breaker lockouts by home circuit", "graded_as": "Step 1 result; Ask 1", "step": "1",
-         "figure": "effort R1", "depends": [], "independent": "", "golden": golden_cells("1"), "bands": band_cells("1"),
-         "passes": {"quick": cells("1", S_FACE), "careful": golden_cells("1"), "thorough": golden_cells("1")}},
-        {"id": "R2", "name": "phase classes and units opened", "graded_as": "Step-by-Step sub-steps (Independent step 2)",
-         "step": "2", "figure": "effort R2", "depends": [], "independent": "", "golden": units,
-         "passes": {"quick": None, "careful": None, "thorough": dict(units)}, "precedent": ["L56", "L03"]},
-        {"id": "R3", "name": "customers interrupted on bank lockouts", "graded_as": "Step 2 result; Ask 2", "step": "2",
-         "figure": "effort R3", "depends": ["R2"], "independent": "", "golden": golden_cells("2"), "bands": band_cells("2"),
-         "passes": {"quick": cells("2", CI_F), "careful": cells("2", CI_F), "thorough": golden_cells("2")},
-         "precedent": ["L56", "L57", "L03"]},
-        {"id": "R4", "name": "the calling rate and the share left", "graded_as": "Step-by-Step sub-steps (Independent step 3)",
-         "step": "3", "figure": "effort R4", "depends": [], "independent": "", "golden": rates,
-         "passes": {"quick": None, "careful": None, "thorough": dict(rates)}, "precedent": ["L60", "L53"]},
-        {"id": "R5", "name": "fuse and transformer customer-minutes", "graded_as": "Step 3 result; Ask 3", "step": "3",
-         "figure": "effort R5", "depends": ["R4"], "independent": "", "golden": golden_cells("3"), "bands": band_cells("3"),
-         "passes": {"quick": cells("3", FCM_R), "careful": cells("3", FCM_R), "thorough": golden_cells("3")},
-         "precedent": ["L53", "L57", "L60", "L26"]},
-        {"id": "R6", "name": "each fit against its own record", "graded_as": "Step-by-Step sub-steps (steps 2 and 3)",
-         "figure": "effort R6", "depends": ["R2", "R4"], "independent": "", "golden": checks,
-         "passes": {"quick": None, "careful": None, "thorough": dict(checks)}, "precedent": ["L28"]},
-        {"id": "R7", "name": "the list", "graded_as": "Recommendation", "figure": "effort R7",
-         "depends": ["R1", "R3", "R5"], "independent": "", "golden": gcall,
-         "passes": {"quick": {"value": fig["direct list"], "grade": "missed",
-                              "why": whole % (says(fig["direct list"]), says(gcall))},
-                    "careful": {"value": fig["ledger list"], "grade": "missed",
-                                "why": whole % (says(fig["ledger list"]), says(gcall))},
-                    "thorough": gcall}, "precedent": ["L56", "L03"]},
+    shortcuts = [
+        {"name": "direct", "answer": _top3_sorted(b_direct)},
+        {"name": "rigorous_standard", "answer": _top3_sorted(b_rigorous)},
+        {"name": "reflex_route", "answer": _top3_sorted(lat["S1+S2+S3"])},
+        {"name": "calibrated", "answer": _top3_sorted(b_calibrated)},
+        {"name": "cutoff", "answer": _top3_sorted(b_cutoff)},
+        {"name": "generous", "answer": _top3_sorted(b_generous)},
+        {"name": "hedge", "answer": _top3_sorted(b_hedge)},
+        {"name": "S1_dropped_alone", "answer": _top3_sorted(lat["S1"])},
+        {"name": "S2_dropped_alone", "answer": _top3_sorted(lat["S2"])},
+        {"name": "S3_dropped_alone", "answer": _top3_sorted(lat["S3"])},
+        {"name": "S1_over_corrected", "answer": _top3_sorted(over_s1)},
+        {"name": "S2_over_corrected", "answer": _top3_sorted(over_s2)},
+        {"name": "S3_over_corrected", "answer": _top3_sorted(over_s3)},
+        {"name": "S1_one_fact_shortcut", "answer": _top3_sorted(ofs_s1)},
+        {"name": "S3_one_fact_shortcut", "answer": _top3_sorted(ofs_s3)},
     ]
-    for r in res:
-        fig["effort " + r["id"]] = r["golden"]
-    fam_rows = [{"name": "step 2: %s; step 3: %s" % (p, b), "answer": listed(G, x)} for (p, b), x in zip(G["FAMILY"], G["FAM"])]
-    shortcuts = [{"name": k, "answer": routes[k]["list"]} for k in
-                 ("reflex", "S1", "S2", "rigorous", "generous", "calibrated", "cutoff", "one fact S1", "one fact S2",
-                  "S1 over", "S2 over")]
-    shortcuts.append({"name": "direct", "answer": fig["direct list"]})
-    E = {
-        "rubric": "v6",
-        "steps": {"1": {"title": STEP_TITLE["1"], "hard": False, "share": 20.0},
-                  "2": {"title": STEP_TITLE["2"], "hard": True, "share": 27.5},
-                  "3": {"title": STEP_TITLE["3"], "hard": True, "share": 27.5}},
-        "results": res,
-        "hints": [{"sentence": HINT_S1, "rescues": ["R2", "R3"]}, {"sentence": HINT_S2, "rescues": ["R4", "R5"]}],
-        "factorial": {
-            "golden_answer": gcall,
-            "reflex_route": {"answer": fig["ledger list"]},
-            "judgments": [
-                {"id": "S1", "kind": "stump", "step": "2", "name": "who lost supply on a recloser bank lockout: the units "
-                 "that opened, from who called together", "precedent": spec["stumps"]["S1"]["precedents"],
-                 "dropped": {"answer": routes["S1"]["list"], "results_moved": ["R2", "R3"]},
-                 "alone": {"answer": routes["S2"]["list"], "results_rescued": ["R2", "R3"]}},
-                {"id": "S2", "kind": "stump", "step": "3", "name": "when a fuse or transformer outage began: the wait "
-                 "behind the first call from the fitted calling", "precedent": spec["stumps"]["S2"]["precedents"],
-                 "dropped": {"answer": routes["S2"]["list"], "results_moved": ["R4", "R5"]},
-                 "alone": {"answer": routes["S1"]["list"], "results_rescued": ["R4", "R5"]}},
-                {"id": "J3", "kind": "reflex", "step": "1", "name": "the switching log replayed for the breaker lockouts",
-                 "precedent": ["R38", "R46"]},
-                {"id": "J4", "kind": "reflex", "name": "duplicates, key formats, call types, ticket classes, re-opened "
-                 "tickets", "precedent": ["R01"]},
-                {"id": "J5", "kind": "reflex", "name": "the exclusions and the denominator the policy states",
-                 "precedent": ["R51"]}]},
-        "forcing": {"kind": "set", "golden_answer": gcall, "golden_family": fam_rows, "shortcuts": shortcuts,
-                    "perturbations": [{"input": p["input"], "answer": p["answer"]} for p in pert]},
-        "routes": [{"name": "the golden", "answer": gcall, "golden": True}] +
-                  [{"name": s["name"], "answer": s["answer"]} for s in shortcuts],
-        "core_prices": {k: r1(v) for k, v in prices.items()},
+
+    # Build effort.json (v6 rubric: 15 REC + 25 step1 + 25 step2 + 25 step3 + 10 IF = 100)
+    raw_cond_2026 = 0.0
+    with open(os.path.join(target_dir, "trunk_branch_thermal_telemetry_2019_2026.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            if r["calendar_year"] == "2026":
+                raw_cond_2026 += float(r["conductive_loss_gj"])
+    raw_pump_2026 = 0.0
+    with open(os.path.join(target_dir, "scada_hydraulic_halfday_2021_2026.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            if r["obs_date"].startswith("2026") or r["obs_date"].endswith("2026"):
+                raw_pump_2026 += float(r["pumping_elec_mwh"])
+    r0_quick = {
+        "clean_trunk_rows": w["cleaning"]["trunk"]["raw_rows"],
+        "clean_scada_rows": w["cleaning"]["scada"]["raw_rows"],
+        "clean_valve_visits": w["cleaning"]["visits"]["raw_rows"],
+        "active_substations": w["cleaning"]["register"]["raw_rows"],
+        "total_2026_conductive_gj": round(raw_cond_2026, 2),
+        "total_2026_pumping_mwh": round(raw_pump_2026, 3),
     }
-    with open(os.path.join(HERE, "figures.json"), "w") as f:
-        json.dump(fig, f, indent=1, sort_keys=True, default=plain)
-    with open(os.path.join(HERE, "effort.json"), "w") as f:
-        json.dump(E, f, indent=1, sort_keys=True, default=plain)
-    print("the list: %s | v6 %s" % (fig["call"], fig["v6"]))
-    for st in ("1", "2", "3"):
-        print("step %s: " % st + "; ".join("%s %s %s (ledger %s)" % (nm, d["golden"], d["band"], d["ledger"])
-                                          for nm, d in stepfig[st].items()))
-    print("SAIDI: " + "; ".join("%s %.1f" % (nm, d["golden"]) for nm, d in fig["saidi"].items()))
-    print("perturbations: " + "; ".join("%s %s %.1f" % (p["input"], p["nearest"], p["saidi"]) for p in pert))
+
+    effort = {
+        "rubric": "v6",
+        "core_prices": {
+            "golden": 100.0,
+            "S1": 60.0,
+            "S2": 60.0,
+            "S3": 60.0,
+            "S1+S2": 35.0,
+            "S1+S3": 35.0,
+            "S2+S3": 35.0,
+            "reflex": 10.0,
+            "rigorous": 10.0,
+            "calibrated": 10.0,
+            "cutoff": 10.0,
+            "generous": 10.0,
+            "hedge": 10.0,
+        },
+        "steps": {
+            "step1": {"title": "2027 normal-climate trunk conductive heat loss (GJ/yr)", "hard": True, "share": 25.0},
+            "step2": {"title": "2027 low-temperature hydraulic pumping electricity (MWh/yr)", "hard": True, "share": 25.0},
+            "step3": {"title": "2027 substation primary control-valve bypass thermal loss (GJ/yr)", "hard": True, "share": 25.0},
+        },
+        "results": [
+            {
+                "id": "R0",
+                "name": "Conformed historical telemetry and register control totals",
+                "graded_as": "Step-by-Step",
+                "figure": "r0_controls",
+                "depends": [],
+                "independent": "raw telemetry, crosswalk, and register files",
+                "golden": r0_summary,
+                "bands": {k: [v * 0.9999, v * 1.0001] for k, v in r0_summary.items()},
+                "passes": {
+                    "quick": r0_quick,
+                    "careful": r0_summary,
+                    "thorough": r0_summary,
+                },
+            },
+            {
+                "id": "R1",
+                "name": "2027 normal-climate trunk conductive heat loss (GJ/yr)",
+                "graded_as": "Ask 1 (Step 1)",
+                "step": "step1",
+                "figure": "step1_q_cond_2027_gj",
+                "depends": ["R0"],
+                "independent": "trunk branch telemetry, branch register, and 30-year CHMI hydro archive",
+                "golden": figures["step1_q_cond_2027_gj"],
+                "bands": step_bands["S1"],
+                "partly_share": 0.5,
+                "precedent": ["L61", "L92", "L100"],
+                "passes": {
+                    "quick": figures["rivals_step1"]["direct"],
+                    "careful": figures["rivals_step1"]["hurried"],
+                    "thorough": figures["step1_q_cond_2027_gj"],
+                },
+            },
+            {
+                "id": "R2",
+                "name": "2027 low-temperature hydraulic pumping electricity (MWh/yr)",
+                "graded_as": "Ask 2 (Step 2)",
+                "step": "step2",
+                "figure": "step2_e_pump_2027_mwh",
+                "depends": ["R0"],
+                "independent": "SCADA hydraulic half-days, filed 2027 supply schedule, and loop register",
+                "golden": figures["step2_e_pump_2027_mwh"],
+                "bands": step_bands["S2"],
+                "partly_share": 0.5,
+                "precedent": ["L17", "L101", "L118"],
+                "passes": {
+                    "quick": figures["rivals_step2"]["direct"],
+                    "careful": figures["rivals_step2"]["hurried"],
+                    "thorough": figures["step2_e_pump_2027_mwh"],
+                },
+            },
+            {
+                "id": "R3",
+                "name": "2027 substation primary control-valve bypass thermal loss (GJ/yr)",
+                "graded_as": "Ask 3 (Step 3)",
+                "step": "step3",
+                "figure": "step3_q_bypass_2027_gj",
+                "depends": ["R0"],
+                "independent": "substation valve visits, valve register, and seasonal thermal schedule",
+                "golden": figures["step3_q_bypass_2027_gj"],
+                "bands": step_bands["S3"],
+                "partly_share": 0.5,
+                "precedent": ["L97", "L60", "L65"],
+                "passes": {
+                    "quick": figures["rivals_step3"]["direct"],
+                    "careful": figures["rivals_step3"]["hurried"],
+                    "thorough": figures["step3_q_bypass_2027_gj"],
+                },
+            },
+            {
+                "id": "R4",
+                "name": "Held-out 2025-2026 out-of-time falsification MAE (F1, F2, F3)",
+                "graded_as": "Step-by-Step",
+                "figure": "composite_falsification_golden",
+                "depends": ["R1", "R2", "R3"],
+                "independent": "",
+                "golden": figures["composite_falsification_golden"],
+                "band": [0.0, 0.08],
+                "precedent": ["L92"],
+                "passes": {
+                    "quick": figures["falsification"]["composite_direct"],
+                    "careful": figures["falsification"]["composite_rigorous"],
+                    "thorough": figures["falsification"]["composite_golden"],
+                },
+            },
+            {
+                "id": "R5",
+                "name": "Schedule DH-7 2027 Top-3 thermal modernization slate",
+                "graded_as": "Recommendation",
+                "figure": "call_top3",
+                "depends": ["R1", "R2", "R3"],
+                "independent": "",
+                "golden": gold_top3,
+                "precedent": ["L61", "L17", "L97"],
+                "passes": {
+                    "quick": _top3_sorted(b_direct),
+                    "careful": _top3_sorted(lat["S1+S2+S3"]),
+                    "thorough": gold_top3,
+                },
+            },
+        ],
+        "hints": [
+            {
+                "sentence": "Buried trunk conductive heat loss depends on lagged antecedent subsurface soil moisture across soil classes over the 30-year CHMI archive rather than recent 2024-2026 drought levels.",
+                "rescues": ["R1"],
+            },
+            {
+                "sentence": "Lowering 2027 supply temperatures pushes legacy radiator substations into return-temperature pinch visible during historical cold plant derates, magnifying cubic hydraulic pumping.",
+                "rescues": ["R2"],
+            },
+            {
+                "sentence": "Technicians visit bypassing control valves faster than healthy ones and remaining GEN1_BRASS valves convert to GEN2_CERAMIC at each 2027 service visit.",
+                "rescues": ["R3"],
+            },
+        ],
+        "routes": [{"name": "golden", "answer": gold_top3, "golden": True}] + shortcuts,
+        "forcing": {
+            "kind": "set",
+            "golden_answer": gold_top3,
+            "golden_family": golden_family,
+            "shortcuts": shortcuts,
+            "perturbations": perturbations,
+        },
+        "factorial": {
+            "golden_answer": gold_top3,
+            "reflex_route": {"answer": _top3_sorted(lat["S1+S2+S3"])},
+            "judgments": [
+                {
+                    "id": "S1",
+                    "kind": "stump",
+                    "step": "step1",
+                    "name": "lagged subsurface soil-moisture trunk conduction normalized to 30-year CHMI archive",
+                    "precedent": ["L61", "L92", "L100"],
+                    "dropped": {"answer": _top3_sorted(lat["S1"]), "results_moved": ["R1"]},
+                    "alone": {"answer": _top3_sorted(lat["S2+S3"]), "results_rescued": ["R1"]},
+                },
+                {
+                    "id": "S2",
+                    "kind": "stump",
+                    "step": "step2",
+                    "name": "cold-derate radiator HX return-temperature pinch and cubic hydraulic pumping over 2027 schedule",
+                    "precedent": ["L17", "L101", "L118"],
+                    "dropped": {"answer": _top3_sorted(lat["S2"]), "results_moved": ["R2"]},
+                    "alone": {"answer": _top3_sorted(lat["S1+S3"]), "results_rescued": ["R2"]},
+                },
+                {
+                    "id": "S3",
+                    "kind": "stump",
+                    "step": "step3",
+                    "name": "competing-risk valve renewal MLE and staggered 2027 GEN1-to-GEN2 ceramic conversion",
+                    "precedent": ["L97", "L60", "L65"],
+                    "dropped": {"answer": _top3_sorted(lat["S3"]), "results_moved": ["R3"]},
+                    "alone": {"answer": _top3_sorted(lat["S1+S2"]), "results_rescued": ["R3"]},
+                },
+                {
+                    "id": "J4",
+                    "kind": "reflex",
+                    "name": "Layer 1 deduplication, ERP crosswalk, Czech date parsing, and test/decommissioned filtering",
+                    "precedent": ["R01"],
+                },
+                {
+                    "id": "J5",
+                    "kind": "reflex",
+                    "name": "Schedule DH-7 burden formula, 1,710 efficiency screen, and Top-3 + #4 ranking",
+                    "precedent": ["R51"],
+                },
+            ],
+        },
+    }
+
+    with open(os.path.join(HERE, "figures.json"), "w", encoding="utf-8") as f:
+        json.dump(figures, f, indent=2)
+        f.write("\n")
+    with open(os.path.join(HERE, "effort.json"), "w", encoding="utf-8") as f:
+        json.dump(effort, f, indent=2)
+        f.write("\n")
+    print(
+        f"Wrote figures.json and effort.json from cut pack: Top-3={gold_top4[:3]}, #4={gold_top4[3]}, "
+        f"Cartesian flips={cart_flips}/{cart_total}, runner flips={cart_runner_flips}"
+    )
+    return figures, effort
 
 
 if __name__ == "__main__":
-    main()
+    compute_all()

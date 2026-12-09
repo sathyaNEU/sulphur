@@ -197,7 +197,7 @@ def _excel_styles(data):
         attrs += ' applyFill="1"' if x["fill"] else ""
         attrs += ' applyBorder="1"' if x["border"] else ""
         if x["align"]:
-            al = "".join(' %s="%s"' % (k, x["align"][k]) for k in ("horizontal", "vertical", "wrapText") if k in x["align"])
+            al = "".join(' %s="%s"' % (k, x["align"][k]) for k in ("horizontal", "vertical", "textRotation", "wrapText", "indent", "shrinkToFit") if k in x["align"])
             cells.append('<xf %s applyAlignment="1"><alignment%s/></xf>' % (attrs, al))
         else:
             cells.append("<xf %s/>" % attrs)

@@ -1,10 +1,10 @@
 {
  "task": "task6",
- "status": "BUILD",
+ "status": "READY",
  "domain": "general-statistics-data-science",
  "objective": "descriptive-distribution",
- "stage": 3,
- "stage_name": "build",
+ "stage": 5,
+ "stage_name": "ready",
  "updated": "2026-12-09",
  "stump": "three fitted estimates on three records, all hard: S1 who (the returning heat-lease boilers' replacements, a hazard in age and gas use fitted under delayed entry on the 2016 register and read on a fleet selected for high use); S2 what (the repairs a check raises, detection tangled with list length and the contractor, fitted jointly and read in-house on a list of nine); S3 when (heat-pump call-outs from the cohorts commissioned to December 2026, each cohort at its own level by lag)",
  "architecture": 8,
@@ -12,11 +12,11 @@
  "precut": {
   "exit": 0,
   "date": "2026-12-09",
-  "note": "103 checks, 0 FAIL, 0 WARN on the build's own files"
+  "note": "103 checks, 0 FAIL, 0 WARN on the final cut"
  },
  "leak": {
-  "leak_py": "REVIEW, 2026-12-09 on the cut: design-note vocabulary in the standard, the notice and the grant letter (service, boiler, register, standard, december); area names beside numbers in the register, the contractor's KPI pack and Schedule A; for the reader's ruling",
-  "reader": "pending (stage 4)"
+  "leak_py": "REVIEW, 2026-12-09 on the final cut: the stage 3 lines only (design-note vocabulary in the standard, the notice and the grant letter: service, boiler, register, standard, december; area names beside numbers in the register, the contractor's KPI pack and Schedule A), ruled harmless by the reader",
+  "reader": "CLEAR, 2026-12-09 (stage 4, an isolated copy of prompt.txt and target/): nothing on the six questions, every REVIEW line harmless; one realism note (the grant round's closure memo dated before the round closed) fixed in the generator: the memo is now dated 5 January 2027 and says the round closed on 31 December 2026, SF8's filed closure sentence unchanged"
  },
  "duplicate_check": {
   "heart": "WARN (no BLOCK), 2026-12-09: overuse.weight (modelling, task34), repeat.gate_g (method_or_model_selection, task36), repeat.deliverables (csv+xlsx: ag_task10 v3, task35, task36)",
@@ -24,10 +24,19 @@
   "nearest": "task31, task34, task32 at 0.06 on the driver (no near chain)"
  },
  "judge": {
-  "verdict": "pending",
+  "verdict": "DETERMINISTIC, minor SOLUTION_WRONG, FIX_NOW (blocks only), settled in the blocks",
   "mode": "determinism (Holistic Audit v6 Step 0, Parts A and B)",
   "report": "task6/determinism_check_report.md",
-  "date": null
+  "date": "2026-12-09",
+  "passes": "two: the first on the stage 3 cut (DETERMINISTIC, SOLUTION_WRONG; bands, the step 1 pin on condemned boilers, shortcut and route figures, wording), fixed in one generator pass; the second (DETERMINISTIC, SOLUTION_WRONG minor, FIX_NOW) on that fix",
+  "settled": [
+   "step 2 against the list length in logs: a calibration check by employer and list length (16.4 on the count form, p 0.29 on 14 degrees of freedom; 26.9 in logs, p 0.02, past the 5 per cent point of 23.7; in-house 1.019 and 1.002 against 0.951 and 1.078 on lists of five or fewer and eight or more), quoted in step 2 (SF14)",
+   "route 1's continuous-time fit: its construction stated (its own hazard for each year since a fitting dated 1 July, one for 46 years and over, at risk from that date or 1 January 2016 to removal or the end of 2026, the power fitted with it, read over calendar 2027); power 2.017 and its figures as filed",
+   "step 1's exponential in gas use: its fifths chi-square 65.7 against 1.9 quoted in step 1; a level for each calendar year (likelihood ratio 12.8 on 10 degrees of freedom, p 0.24) quoted as unsupported (SF17)",
+   "step 2 on the 2025 and 2026 checks (Bryn Heulog 929.9): taken into the bands at 3 per cent of its own value, the room stopping halfway to the step's wrong forms (the recorded rate stays out of Glan-y-Don's band); step 2 low edges now 901.9, 705.8, 630.7, 431.4, 910.6, 1,154.0",
+   "should_fix: 'rise with gas use at every age' replaced by the fifths over the age table's expected (0.54 in the lowest fifth, 2.15 in the highest); the margin sentence says Maes Derw's room (163 h) is under twice the furthest routes' movement (87 h)"
+  ],
+  "rejudge": "not run: the build rules allow one re-judge; the second pass's disposition was blocks only, and the one pack change after it is the closure memo's date line and stamp (SF8 and leak.py re-run on it)"
  },
  "returned": [
   {
@@ -85,7 +94,7 @@
    "note": "Batch 5 (2026-12-07): every unapproved build re-rooted to three or more independent steps, two hard; the READY cut of 2026-12-07 fails precut, effort, the steps gate and heart (BLOCK same_puzzle_older against task22 v4); the early hours became a count in the 12-07 repair and are no longer a hard step. The author asks for three independent steps, all hard, and a prompt fixed for the portal's AI-writing scan (BORDERLINE, signals 4 and 6: a 100-word run-on sentence, stacked asks)"
   }
  ],
- "resume": "/build task6 from 4",
+ "resume": "author: rewrite the prompt in your own words (voice-check.py task6 --rewrite), upload prompt.txt with target.zip, generate the two runs, then /triage-runs task6",
  "approved": null,
  "approval_source": "the author's report of 2026-11-11 (approved on review; architecture 7 levelled up, the cut on file; the run scores are not in the repo), already filed in corpus/approved.json and the run record; confirmed by the author on 2026-11-13",
  "delivered": null,
@@ -102,11 +111,11 @@
  "portal_status_date": "2026-11-22",
  "seed": "analytical_tasks/03_descriptive_distribution/DA18_quick-commerce-pilot-service-hours-population.md (header and Situation only)",
  "seed_world": 273,
- "zip_md5": "50d3b927a77008774b416c42ff50968c",
- "zip_sha256_16": "b276c36015cfbe3e",
+ "zip_md5": "ff0c61299a14c2e5bfbee0bb94af2e78",
+ "zip_sha256_16": "b69dd1e6ff60adf4",
  "precut_exit": 0,
  "shipped": "2026-12-07",
- "call": "Fifteen heating engineers for 2027: Bryn Heulog 2, Cwm Tawel 2, Glan-y-Don 3, Maes Derw 2, Pen-y-Bryn 3, Tan-y-Coed 3 (engineer-hours 2,733, 2,374, 3,312, 2,797, 3,260, 4,160 over 1,480, rounded up); not the 2, 2, 2, 3, 3, 3 the register's age rates, the recorded defects and the call-out series carried forward give, nor the rigorous route's seventeen",
+ "call": "Fifteen heating engineers for 2027: Bryn Heulog 2, Cwm Tawel 2, Glan-y-Don 3, Maes Derw 2, Pen-y-Bryn 3, Tan-y-Coed 3 (engineer-hours 2,734, 2,374, 3,312, 2,797, 3,260, 4,160 over 1,480, rounded up); not the 2, 2, 2, 3, 3, 3 the register's age rates, the recorded defects and the call-out series carried forward give, nor the rigorous route's seventeen",
  "gates_at_ship": "checks 0 failures; verify PASS; rebuild byte-identical; figures_check 117 of 117; precut 61 checks 0 FAIL; voice-check exit 0; leak.py REVIEW (ruled harmless); leak reader clean on the shipped cut; determinism judge DETERMINISTIC, APPROVE; heart exit 0 (WARN gate_g repeat and overuse); surface exit 0, no promoted pair",
  "migrated_from": {
   "project": "Mark",
@@ -115,7 +124,7 @@
   "date": "2026-11-08",
   "note": "moved from Project Mark at the author's word: architecture 5 landed on the Mark portal and architecture 6 shipped there on 2026-11-07, pending; carried on here for the Sulfur bar"
  },
- "golden_zip_md5": "66a313034de15a30b171dc622ec5048b",
+ "golden_zip_md5": "18bd70185afe2b3fbdb94f4578fe582c",
  "paper_pair": 10.0,
  "runs": {
   "run1": null,
@@ -188,7 +197,7 @@
   "added": "the store's 31-day retention: the export begins at 12 December 10:00 and the dropped hours are counted at their load; 60 kept traces an hour; the getaway push moved to 16 December; a New Year sale on the evening of 28 December"
  },
  "prompt_md5": "188614c764f660a308fa2d114b9a7053",
- "submission_md5": "08a1eeb02e3a86845511a7007ed34070",
+ "submission_md5": "4454bf9481ee600894003b89ec39bc5f",
  "freeze": {
   "date": "2026-12-07",
   "snapshot": "taken before the first edit of 2026-12-07",
@@ -244,6 +253,28 @@
     "Step 6: the fill ranges"
    ],
    "fixed": "2026-12-07, in the generator"
+  },
+  {
+   "date": "2026-12-09",
+   "mode": "determinism",
+   "report": "determinism_check_report.md",
+   "verdict": "DETERMINISTIC, SOLUTION_WRONG (minor), FIX_NOW",
+   "score": null,
+   "rubric": {
+    "run1": null,
+    "run2": null,
+    "mean": null,
+    "stumped": "open: no platform pair exists for this cut"
+   },
+   "correctness": "correct",
+   "determinism": "pinned",
+   "depth_level": 5,
+   "must_fix": [
+    "step 2 bands against the list length in logs",
+    "route 1's piecewise-exponential figure",
+    "Tan-y-Coed's step 1 band against an exponential in gas use"
+   ],
+   "fixed": "2026-12-09, in the generator (blocks, bands and checks; no graded figure moved)"
   }
  ],
  "prompt_rewritten": false,
@@ -256,5 +287,6 @@
   "own_gates": "setting grid: 72 settings, none lands two of a step's figures (at most 1); strong-run grid: of 20 wrong forms only one-step fixes land the call alone (S1 proportional, S1 cutoff, S3 pooled, S3 cutoff), 0 of 133 pairs of two steps lost land it, 6 of 294 triples land it by offsetting errors (earning 25)",
   "margins": "nearest approach 163 hours at Maes Derw (6.3 times its family spread 25.8); every member 3.5 times its spread or more"
  },
- "gates_at_build": "gates.py task6 --full, 2026-12-09: 14 gates, 0 FAIL, 3 WARN (leak REVIEW for the reader; heart WARN, no BLOCK; checks 100 assertions with one WARN, the round stock by area frozen in core.py); verify PASS on its own code path; two byte-identical rebuilds; containers 0 FAIL"
+ "gates_at_build": "gates.py task6 --full, 2026-12-09: 14 gates, 0 FAIL, 3 WARN (leak REVIEW for the reader; heart WARN, no BLOCK; checks 100 assertions with one WARN, the round stock by area frozen in core.py); verify PASS on its own code path; two byte-identical rebuilds; containers 0 FAIL",
+ "gates_at_ready": "gates.py task6 --full, 2026-12-09 on the final cut: 14 gates, 0 FAIL, 3 WARN (leak.py REVIEW, the lines the reader ruled harmless; heart WARN, no BLOCK; checks 113 assertions, 0 FAIL, one WARN, the round stock frozen in core.py); verify 0 FAIL on its own code path; figures_check 209 of 209; effort level 5 (quick 10, careful 10, thorough 100; one step lost 60, any two 35; the largest hint rescues 2 of 7); two byte-identical rebuilds; audit_containers 0 FAIL"
 }

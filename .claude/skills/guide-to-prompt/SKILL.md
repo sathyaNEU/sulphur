@@ -87,8 +87,10 @@ unpinned definition or a figure that does not reproduce is 49 per cent of the re
 **It never says**:
 - **a method, comparison, adjustment or step**: no difference-in-differences, control group, shrinkage, back-test, out
   of sample, stratify, reweight, standardise, deduplicate, adjust or control for, censoring, regression to the mean,
-  mix effects, "compare A against B"; no methodology chain ("so we can see how A, B and C drive D") and no parallel
-  three-factor inventory;
+  mix effects, "compare A against B"; no methodology chain ("so we can see how A, B and C drive D"), no formula
+  walkthrough ("That burden combines A, B, and C") or middle-sentence restatement of how the deciding metric ranks
+  candidates (fold the threshold directly into the opening question and let the governing PDF define the formula),
+  and no parallel three-factor inventory;
 - **a warning** (be careful, note that, make sure to account for, at face value, misleading);
 - **who is asking**: no name, title, role, sign-off, meeting or reader;
 - **an attached file**: no file name, no "in the ZIP" or "see the attached ZIP", no sentence explaining what a file is
@@ -99,6 +101,10 @@ unpinned definition or a figure that does not reproduce is 49 per cent of the re
   estimate) are filed in the organisation's governing document in `target/` and named by its practitioner name;
 - **a claim made only to be rejected**. An incumbent figure that is the right computation of a shallower quantity may
   stay as the stakeholder's position when an ask prices it on the same footing as the golden.
+- **closing imperative inventories or stacked AI coinages**: never end with back-to-back imperative deliverable
+  sentences ("Build a ... CSV. Deliver a workbook..."); separate the system-loaded CSV from the closing decision
+  spreadsheet and write plain declarative sentences tied to operational use, and never stack formulaic coinages
+  ("conformed", "efficiency screen", "burden schedule", "modernization slate") in place of desk-spoken English.
 
 **Read it against the answer.** Follow each sentence literally to a figure (a window, a population, a unit, an "as
 of", a "for each"); if it lands anywhere but the golden, rewrite it or file the convention. Every hard step is
@@ -109,11 +115,13 @@ population the prompt names is the one the golden prices: on it, the golden's ow
 
 **Vary the shell with the world**: the question's form from the decision (how many, which, whether, how much, when),
 the second sentence led by the deliverable, the rule, the date or the use. The platform's templating checker counts
-seven signals (files listed up front; "First... Then... Finally"; three or more stacked questions; a closing list of
-documents; a dictated method; lists inside the prompt; UK spelling); `voice-check.py` fails at two. Its AI-writing
-scan also flags a run-on sentence (task6's report asks in one sentence of about a hundred words) and asks stacked in
-one sentence as noun clauses; `voice-check.py` fails a sentence over 45 words or carrying three or more asks, so each
-ask gets a short sentence of its own.
+nine signals (files listed up front; "First... Then... Finally"; three or more stacked questions; a closing list of
+documents or back-to-back imperative deliverables; a dictated method or formula walkthrough; lists or sequenced
+requests inside the prompt; excessively wordy/over-contextualized restatement; UK spelling); `voice-check.py` fails
+at two templating signals or any formula walkthrough/coinage cluster. Its AI-writing scan also flags a run-on
+sentence (task6's report asks in one sentence of about a hundred words), asks stacked in one sentence as noun
+clauses, and technical-sounding vocabulary clusters; `voice-check.py` fails a sentence over 45 words or carrying
+three or more asks, so each ask gets a short sentence of its own in plain desk-spoken English.
 
 ## 4. The rewrite and the gate
 

@@ -305,6 +305,11 @@ one step earns 35, any two steps lost 35, 45 or under either way.
 | SF10 | an area's establishment | hours over 1,480 rounded up; rounded to the nearest | rounded up | the standard |
 | SF11 | gas use | the file's annual kWh, actual and estimated reads alike; actual reads only | every home's figure | same call (the estimated reads are texture; the use index is fitted as a power and in twentieths) |
 | SF12 | the go-live | the register's first entry date, 1 January 2016 | 2016 | the register's header and first removals; from 2018 is in the battery |
+| SF13 | a breakdown replacement's removal reasons | every reason on the register; the condemned codes read as repairs (standard 3.3) | every reason | the standard's 2.1 ("A boiler condemned as unsafe and taken out counts as one that has broken down beyond repair."); every removal is followed by a new boiler at the home |
+| SF14 | the day's list in the joint fit | a count of checks; its log | a count | ruled out by its figure: by employer and list length the defects over expected give a chi-square of 16.4 on the count form (p 0.29 on 14 degrees of freedom) and 26.9 in logs (p 0.02, past the 5 per cent point of 23.7), in-house on lists of five or fewer and eight or more 1.019 and 1.002 against 0.951 and 1.078 (Pen-y-Bryn 887.6 in logs); the blocks quote it |
+| SF15 | the boiler-years' first year | the year after fitting or 2016; the years before 2016 left in | the year after fitting or 2016 | the blocks state it (no boiler on the register was removed in its fitting year); left in, Glan-y-Don falls to 81.8 |
+| SF16 | step 1's population and step 2's window | every boiler and every year of checks; a level per area, the returning boilers' makes, 2026, 2024 to 2026 or 2025 and 2026 checks, each area's own cohorts in step 3 | all of it | same call; each taken into its band at 3 per cent of its own value, the room stopping halfway to any of the step's wrong forms (Glan-y-Don 95.3 to 116.3, Cwm Tawel 749.3 to 818.9, Bryn Heulog repairs 929.9, Bryn Heulog call-outs 176.0) |
+| SF17 | step 1's gas-use link and the calendar year | gas use to a power; as an exponential; a level for each calendar year beside age and use | the power, no year level | ruled out by their figures: the exponential's fifths chi-square 65.7 against 1.9 for the power; a level for each year improves the fit by a likelihood ratio of 12.8 on 10 degrees of freedom (p 0.24); the blocks quote both |
 
 ## Pinning list
 
@@ -317,9 +322,10 @@ one step earns 35, any two steps lost 35, 45 or under either way.
 | returning boilers | 7,800, fitted 2009 to 2013 | heat_lease_handback_schedule.xlsx |
 | register go-live | 1 January 2016 | boiler_register_2016_2026.csv, its first rows and the register's header |
 | last heat-pump installs | December 2026 | heat_pump_grant_round_closure.docx |
-| the hazard's exponent on gas use | 1.887 (the world 1.90) | estimator family spread: power, quadratic, twentieths, band widths and windows (Glan-y-Don 100.8 to 104.6) |
-| the contractor effect and the slope a check | 0.782 and -0.0713 in the log (the world 0.80 and -0.075) | estimator family spread: logit, bands, quadratic, an employer's own slope (Pen-y-Bryn 940.9 to 983.5) |
-| the lag profile and the young cohorts' level | from cohorts 2021 to 2023, own level from two quarters on file | estimator family spread: other mature windows, one or three quarters, a blend, by area (Maes Derw 520.0 to 534.2) |
+| a condemned boiler taken out | a breakdown replacement | heating_service_standard_2027.pdf, 2.1 |
+| the hazard's exponent on gas use | 1.887 (the world 1.90) | estimator family spread: power, quadratic, twentieths, band widths and windows, continuous time, a level per area, the returning boilers' makes (Glan-y-Don 95.3 to 116.3) |
+| the contractor effect and the slope a check | 0.782 and -0.0713 in the log (the world 0.80 and -0.075) | estimator family spread: logit, bands, quadratic, an employer's own slope, 2026 or 2024 to 2026 checks (Pen-y-Bryn 940.9 to 1,003.1) |
+| the lag profile and the young cohorts' level | from cohorts 2021 to 2023, own level from two quarters on file | estimator family spread: other mature windows, one or three quarters, a blend, by area, monthly cohorts, each area's own cohorts and profile (Maes Derw 519.3 to 542.7) |
 
 Variant battery: 24 variants (six of step 1's form, five of step 2's, seven of step 3's, and six crossed), every
 variant filing the golden call; core.py's setting grid (72 settings of the cut-off and series shortcuts) lands at
@@ -514,3 +520,13 @@ Pen-y-Bryn at 640.7 repairs, and last year's call-outs put Maes Derw at 740.
 - **A stock off the round hundreds (2026-12-09, stage 3):** gas homes and returning boilers by area drawn off round
   figures are a new realization of the frozen world, and on trial draws one in eight kept every margin above twice the
   battery's spread; the round stock stays as the architect froze it, and the realism sweep carries it as a WARN.
+- **corelib's band over the judge's rivals (2026-12-09, stage 4):** the stretched band over a level per area, the
+  returning boilers' makes and each area's own cohorts widened step 1's bands until removals per boiler landed three
+  areas and the use cut-offs at 75 to 85 per cent two to four; each further rival is taken in at 3 per cent of its
+  own value instead, and the list length in logs (deviance 9.6 above the count form) is ruled out by its figure,
+  since a band holding it would hold the recorded rate in Glan-y-Don.
+- **The deviance as the log form's rule-out (2026-12-09, stage 4, second judge pass):** a fit comparison is not a
+  pin, and the log form passes the flatness check (1.014); it is ruled out by a calibration check in the manner of
+  step 1's fifths instead (employer by list length, 26.9 in logs against 16.4, the 5 per cent point 23.7). The 2025
+  and 2026 checks (Bryn Heulog 929.9) come into the bands at 3 per cent of their own value with the room stopping
+  halfway to the step's wrong forms, since a plain 3 per cent would hold the recorded rate in Glan-y-Don (625.9).

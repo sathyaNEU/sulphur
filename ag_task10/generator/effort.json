@@ -7,17 +7,17 @@
   },
   "steps": {
     "Step1": {
-      "title": "Projected 2027 72-hour industrial-corridor occurrence XoL recovery via cluster support modeling",
+      "title": "Projected 2027 ultimate gross indemnity loss cost per vehicle-year via Berquist-Sherman operational-time disposal development",
       "hard": true,
       "share": 25.0
     },
     "Step2": {
-      "title": "Projected 2027 inuring parent-group captive stop-loss credit via sister pooling, 2027 M&A, and group volatility",
+      "title": "Projected 2027 retained earned vehicle-years under filed tariff revisions via two-part extensive plus mid-term intensive fleet response",
       "hard": true,
       "share": 25.0
     },
     "Step3": {
-      "title": "Projected 2027 mandatory IoT endorsement machinery-breakdown savings via randomized-voucher IV LATE and incremental compliance",
+      "title": "Projected 2027 ultimate third-party subrogation recovery offset per vehicle-year via competing-risks cumulative incidence",
       "hard": true,
       "share": 25.0
     }
@@ -25,158 +25,150 @@
   "results": [
     {
       "id": "R1",
-      "name": "Conformed 2019-2026 MAIR reinsurance archive (deduplicated claims & pilot feeds, legacy MR-B1..MR-B7 mapped, indicative quotes & distractors dropped)",
+      "name": "Conformed 2019-2026 Wisla raw actuarial archive (deduplicated claim & endorsement feeds, legacy WTI-R1..R7 mapped, 3 DRAFT_2026 filings & 3 Polish distractors dropped)",
       "graded_as": "Step-by-Step",
-      "figure": "r1_wcl_clean_rows",
+      "figure": "r1_clean_claim_rows",
       "depends": [],
-      "golden": 63409,
+      "golden": 85726,
       "exact": true,
       "passes": {
-        "quick": 63604,
-        "careful": 63409,
-        "thorough": 63409
+        "quick": 85916,
+        "careful": 85726,
+        "thorough": 85726
       }
     },
     {
       "id": "R2",
-      "name": "Projected 2027 72-hour industrial-corridor occurrence XoL recovery (EUR M) via cluster support modeling (Step 1)",
+      "name": "Projected 2027 ultimate gross indemnity loss cost per earned vehicle-year via Berquist-Sherman operational-time development (Step 1)",
       "graded_as": "Step 1 (Ask 1)",
       "step": "Step1",
-      "figure": "r2_step1_xol_eur_m",
+      "figure": "r2_step1_ult_lc",
       "depends": [
         "R1"
       ],
       "precedent": [
-        "L35",
-        "N01",
-        "L39"
+        "L12",
+        "L22",
+        "L61"
       ],
       "golden": {
-        "LYON-CHIM": 9.95,
-        "MARS-PORT": 8.29,
-        "LILL-TEXT": 0.09
+        "SLAS-HAUL": 3387.56,
+        "MAZO-DIST": 5865.91
       },
       "bands": {
-        "LYON-CHIM": [
-          9.65,
-          11.15
+        "SLAS-HAUL": [
+          3113.73,
+          3533.1
         ],
-        "MARS-PORT": [
-          7.8,
-          9.35
-        ],
-        "LILL-TEXT": [
-          0.03,
-          0.24
+        "MAZO-DIST": [
+          5273.37,
+          6082.54
         ]
       },
       "passes": {
         "quick": {
-          "LYON-CHIM": 0.04,
-          "MARS-PORT": 0.02,
-          "LILL-TEXT": 4.82
+          "SLAS-HAUL": 4054.88,
+          "MAZO-DIST": 3519.64
         },
         "careful": {
-          "LYON-CHIM": 0.18,
-          "MARS-PORT": 0.08,
-          "LILL-TEXT": 8.49
+          "SLAS-HAUL": 6497.97,
+          "MAZO-DIST": 2431.64
         },
         "thorough": {
-          "LYON-CHIM": 9.95,
-          "MARS-PORT": 8.29,
-          "LILL-TEXT": 0.09
+          "SLAS-HAUL": 3387.56,
+          "MAZO-DIST": 5865.91
         }
       }
     },
     {
       "id": "R3",
-      "name": "Projected 2027 inuring parent-group captive stop-loss credit (EUR M) via sister pooling, 2027 M&A, and group volatility (Step 2)",
+      "name": "Projected 2027 retained earned vehicle-years under filed tariff revisions via extensive renewal plus mid-term fleet endorsement elasticity (Step 2)",
       "graded_as": "Step 2 (Ask 2)",
       "step": "Step2",
-      "figure": "r3_step2_captive_eur_m",
+      "figure": "r3_step2_evy_2027",
       "depends": [
         "R1"
       ],
       "precedent": [
-        "L08",
-        "L16",
-        "N09"
+        "N01",
+        "L17",
+        "L67"
       ],
       "golden": {
-        "NANT-NAVA": 4.28,
-        "STRAS-MACH": 1.34
+        "WIEL-AGRI": 7271.9,
+        "DOLN-CONS": 4532.72
       },
       "bands": {
-        "NANT-NAVA": [
-          3.86,
-          5.23
+        "WIEL-AGRI": [
+          6910.14,
+          7490.06
         ],
-        "STRAS-MACH": [
-          1.18,
-          1.5
+        "DOLN-CONS": [
+          4382.08,
+          4668.71
         ]
       },
       "passes": {
         "quick": {
-          "NANT-NAVA": 2.25,
-          "STRAS-MACH": 1.52
+          "WIEL-AGRI": 5650.85,
+          "DOLN-CONS": 6082.92
         },
         "careful": {
-          "NANT-NAVA": 0.69,
-          "STRAS-MACH": 0.19
+          "WIEL-AGRI": 6142.82,
+          "DOLN-CONS": 6109.51
         },
         "thorough": {
-          "NANT-NAVA": 4.28,
-          "STRAS-MACH": 1.34
+          "WIEL-AGRI": 7271.9,
+          "DOLN-CONS": 4532.72
         }
       }
     },
     {
       "id": "R4",
-      "name": "Projected 2027 mandatory IoT endorsement machinery-breakdown savings (EUR M) via IV LATE and incremental compliance (Step 3)",
+      "name": "Projected 2027 ultimate third-party subrogation recovery offset per vehicle-year via competing-risks cumulative incidence (Step 3)",
       "graded_as": "Step 3 (Ask 3)",
       "step": "Step3",
-      "figure": "r4_step3_iot_eur_m",
+      "figure": "r4_step3_subrog_offset",
       "depends": [
         "R1"
       ],
       "precedent": [
-        "L23",
-        "N19",
-        "L40"
+        "L21",
+        "L14",
+        "L62"
       ],
       "golden": {
-        "TOUL-AERO": 7.26,
-        "GREN-ELEC": 2.06
+        "LODZ-TRAN": 828.79,
+        "MALO-COLD": 1403.85
       },
       "bands": {
-        "TOUL-AERO": [
-          6.13,
-          7.58
+        "LODZ-TRAN": [
+          773.41,
+          873.72
         ],
-        "GREN-ELEC": [
-          1.74,
-          2.29
+        "MALO-COLD": [
+          1193.61,
+          1445.98
         ]
       },
       "passes": {
         "quick": {
-          "TOUL-AERO": 1.03,
-          "GREN-ELEC": 0.29
+          "LODZ-TRAN": 1658.75,
+          "MALO-COLD": 1513.69
         },
         "careful": {
-          "TOUL-AERO": 2.15,
-          "GREN-ELEC": 0.61
+          "LODZ-TRAN": 2508.38,
+          "MALO-COLD": 1533.56
         },
         "thorough": {
-          "TOUL-AERO": 7.26,
-          "GREN-ELEC": 2.06
+          "LODZ-TRAN": 828.79,
+          "MALO-COLD": 1403.85
         }
       }
     },
     {
       "id": "R5",
-      "name": "Native-unit 2024-2026 held-out falsification composite error ratio (F1 cluster-density XoL, F2 parent-group captive, F3 2025 high-compliance trial)",
+      "name": "Native-unit 2025-2026 stratified falsification composite error ratio (F1 incremental paid, F2 multi-unit rate-quartile EVY, F3 open-case subrogation recovery)",
       "graded_as": "Step-by-Step",
       "figure": "r5_fal_composite",
       "depends": [
@@ -197,16 +189,16 @@
         2.5
       ],
       "passes": {
-        "quick": 4.1,
-        "careful": 3.53,
+        "quick": 10.81,
+        "careful": 6.16,
         "thorough": 1.0
       }
     },
     {
       "id": "R6",
-      "name": "Seven-branch 2027 Switch to Proposed Program versus Retain Existing Treaty renewal slate against the 0.00 EUR M threshold",
+      "name": "Priority-ranked 2027 commercial fleet growth capacity admission slate under the PLN 60.0 million economic capital cap",
       "graded_as": "Recommendation",
-      "figure": "r6_renewal_call",
+      "figure": "r6_admitted_slate",
       "depends": [
         "R2",
         "R3",
@@ -217,61 +209,45 @@
         "L60"
       ],
       "golden": [
-        "GREN-ELEC: Retain Existing Treaty",
-        "LILL-TEXT: Retain Existing Treaty",
-        "LYON-CHIM: Switch to Proposed Program",
-        "MARS-PORT: Switch to Proposed Program",
-        "NANT-NAVA: Switch to Proposed Program",
-        "STRAS-MACH: Retain Existing Treaty",
-        "TOUL-AERO: Switch to Proposed Program"
+        "#1 SLAS-HAUL",
+        "#2 POMO-PORT",
+        "#3 WIEL-AGRI"
       ],
       "exact": true,
       "passes": {
         "quick": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Switch to Proposed Program",
-          "LYON-CHIM: Retain Existing Treaty",
-          "MARS-PORT: Retain Existing Treaty",
-          "NANT-NAVA: Retain Existing Treaty",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Retain Existing Treaty"
+          "#1 MAZO-DIST",
+          "#2 POMO-PORT",
+          "#3 LODZ-TRAN"
         ],
         "careful": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Switch to Proposed Program",
-          "LYON-CHIM: Retain Existing Treaty",
-          "MARS-PORT: Retain Existing Treaty",
-          "NANT-NAVA: Retain Existing Treaty",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Retain Existing Treaty"
+          "#1 MAZO-DIST",
+          "#2 POMO-PORT",
+          "#3 LODZ-TRAN"
         ],
         "thorough": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       }
     }
   ],
   "hints": [
     {
-      "sentence": "72-hour industrial-corridor catastrophe events hit co-located insured sites simultaneously so per-occurrence XoL recoveries scale nonlinearly with 2027 cluster site concentration rather than linearly with branch TIV",
+      "sentence": "Regional claim disposal speed and case-reserve adequacy shifted in opposite directions in 2024-2026 so immature accident years must be developed on operational closure fraction rather than calendar lag",
       "rescues": [
         "R2"
       ]
     },
     {
-      "sentence": "Inuring captive stop-loss treaties attach above expected annual loss at the multi-branch parent holding group after 2027 M&A consolidations under correlated parent-group annual volatility",
+      "sentence": "Multi-unit commercial fleets respond to filed tariff revisions along the intensive margin by adding or shedding vehicles mid-term beyond policy-level renewal elasticity",
       "rescues": [
         "R3"
       ]
     },
     {
-      "sentence": "Mandatory 2027 IoT endorsement machinery-breakdown savings require randomized-voucher IV LATE applied strictly to each branch's incremental compliance jump above its 2026 baseline",
+      "sentence": "Fast counterparty-insolvency abandonments and the 36-month statutory bar act as competing exits against third-party subrogation recoveries so 2027 recovery requires competing-risks cumulative incidence",
       "rescues": [
         "R4"
       ]
@@ -281,582 +257,426 @@
     {
       "name": "golden",
       "answer": [
-        "GREN-ELEC: Retain Existing Treaty",
-        "LILL-TEXT: Retain Existing Treaty",
-        "LYON-CHIM: Switch to Proposed Program",
-        "MARS-PORT: Switch to Proposed Program",
-        "NANT-NAVA: Switch to Proposed Program",
-        "STRAS-MACH: Retain Existing Treaty",
-        "TOUL-AERO: Switch to Proposed Program"
+        "#1 SLAS-HAUL",
+        "#2 POMO-PORT",
+        "#3 WIEL-AGRI"
       ],
       "golden": true
     },
     {
       "name": "direct",
       "answer": [
-        "GREN-ELEC: Retain Existing Treaty",
-        "LILL-TEXT: Switch to Proposed Program",
-        "LYON-CHIM: Retain Existing Treaty",
-        "MARS-PORT: Retain Existing Treaty",
-        "NANT-NAVA: Retain Existing Treaty",
-        "STRAS-MACH: Retain Existing Treaty",
-        "TOUL-AERO: Retain Existing Treaty"
+        "#1 MAZO-DIST",
+        "#2 POMO-PORT",
+        "#3 LODZ-TRAN"
       ]
     },
     {
       "name": "rigorous",
       "answer": [
-        "GREN-ELEC: Retain Existing Treaty",
-        "LILL-TEXT: Switch to Proposed Program",
-        "LYON-CHIM: Retain Existing Treaty",
-        "MARS-PORT: Retain Existing Treaty",
-        "NANT-NAVA: Retain Existing Treaty",
-        "STRAS-MACH: Retain Existing Treaty",
-        "TOUL-AERO: Retain Existing Treaty"
+        "#1 MAZO-DIST",
+        "#2 POMO-PORT",
+        "#3 LODZ-TRAN"
+      ]
+    },
+    {
+      "name": "inc_cl_only",
+      "answer": [
+        "#1 MAZO-DIST",
+        "#2 POMO-PORT",
+        "#3 WIEL-AGRI"
       ]
     },
     {
       "name": "ofs_all",
       "answer": [
-        "GREN-ELEC: Retain Existing Treaty",
-        "LILL-TEXT: Retain Existing Treaty",
-        "LYON-CHIM: Retain Existing Treaty",
-        "MARS-PORT: Retain Existing Treaty",
-        "NANT-NAVA: Switch to Proposed Program",
-        "STRAS-MACH: Retain Existing Treaty",
-        "TOUL-AERO: Retain Existing Treaty"
+        "#1 MAZO-DIST",
+        "#2 MALO-COLD",
+        "#3 POMO-PORT"
       ]
     },
     {
       "name": "cutoff",
       "answer": [
-        "GREN-ELEC: Retain Existing Treaty",
-        "LILL-TEXT: Retain Existing Treaty",
-        "LYON-CHIM: Retain Existing Treaty",
-        "MARS-PORT: Retain Existing Treaty",
-        "NANT-NAVA: Switch to Proposed Program",
-        "STRAS-MACH: Retain Existing Treaty",
-        "TOUL-AERO: Retain Existing Treaty"
+        "#1 LODZ-TRAN",
+        "#2 POMO-PORT",
+        "#3 MAZO-DIST"
       ]
     },
     {
       "name": "generous",
-      "answer": [
-        "GREN-ELEC: Switch to Proposed Program",
-        "LILL-TEXT: Switch to Proposed Program",
-        "LYON-CHIM: Switch to Proposed Program",
-        "MARS-PORT: Switch to Proposed Program",
-        "NANT-NAVA: Switch to Proposed Program",
-        "STRAS-MACH: Switch to Proposed Program",
-        "TOUL-AERO: Switch to Proposed Program"
-      ]
+      "answer": []
     }
   ],
   "forcing": {
     "kind": "set",
     "golden_family": [
       {
-        "name": "V_S1_emp_bootstrap",
+        "name": "V_S1_power_nls",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_S1_gamma_mc",
+        "name": "V_S1_equal_ay_wt",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_S1_analytic_gamma_compound",
+        "name": "V_S1_ay_2526",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_S1_analytic_lognormal_compound",
+        "name": "V_S1_ay_2425",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_S1_window_48h",
+        "name": "V_S1_log_ols",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_S1_window_96h",
+        "name": "V_S1_lad_l1",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_S1_single_linkage_72h",
+        "name": "V_S1_poly_quad",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_S1_eb_cluster_lambda",
+        "name": "V_S1_beta_cdf",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_S1_recent_6y",
+        "name": "V_S1_piecewise_interp",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_S1_cat_peril_direct_mle",
+        "name": "V_S1_quad_log",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_S1_cat_peril_multi_mle",
+        "name": "V_S1_cal_2020_2023",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_S1_cutoff_n3_n2",
+        "name": "V_S1_evy_weighted_nls",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_S2_emp_ratio_boot",
+        "name": "V_S1_adequacy_adj_incurred",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_S2_emp_boot_unrescaled",
+        "name": "V_S2_two_part_hinge",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_S2_gamma_stoploss",
+        "name": "V_S2_no_smearing",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_S2_gamma_mom_emp_cv",
+        "name": "V_S2_quad_smooth",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_S2_exact_prorata_mc",
+        "name": "V_S2_cubic_phi",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_S2_pooled_lognormal",
+        "name": "V_S2_phi_k_1_0",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_S2_eb_branch_rate",
+        "name": "V_S2_phi_k_2_5",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_S2_eb_group_vol",
+        "name": "V_S2_log_u_inter",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_S2_recent_6y",
+        "name": "V_S2_tier_inter",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_S2_recent_3y",
+        "name": "V_S2_recent_2326",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_S2_t_heavy_tail_df12",
+        "name": "V_S2_wls_intensive",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_S2_ledger_direct_vol",
+        "name": "V_S2_level_nls",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_S3_wald_unadj",
+        "name": "V_S2_1step_wls",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_S3_wald_unweighted",
+        "name": "V_S2_bin2d_nonparam",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_S3_full_controls",
+        "name": "V_S2_365day_basis",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_S3_stratum_wald",
+        "name": "V_S3_weibull_cs",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_S3_multiplicative_pct_iv",
+        "name": "V_S3_aj_exact",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_S3_plant_quarter_2sls",
+        "name": "V_S3_aj_05m",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_S3_winsor_99",
+        "name": "V_S3_aj_10m",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_S3_plant_count_p2026",
+        "name": "V_S3_aj_025m",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_S3_include_2025_wave",
+        "name": "V_S3_book_payout",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_S3_twfe_iv_2025",
+        "name": "V_S3_weibull_pool_k",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_S3_twfe_plant_year",
+        "name": "V_S3_pwe6",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_S3_prop_log_2sls",
+        "name": "V_S3_pwe12",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_S3_unweighted_2sls_pcnt",
+        "name": "V_S3_rec2126_c1",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_S3_trial_2025_2sls",
+        "name": "V_S3_face_wt_aj",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_J1_boot_boot_wald",
+        "name": "V_S3_2526_c2",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_J2_gamma_gamma_ctrl",
+        "name": "V_S3_gamma_cs",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_J3_analytic_prorata_strat",
+        "name": "V_S3_lognorm_cs",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "name": "V_J4_eb_eb_mult",
+        "name": "V_S3_30day_month",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
+        ]
+      },
+      {
+        "name": "V_J1_adjInc_1step_ajExact",
+        "answer": [
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
+        ]
+      },
+      {
+        "name": "V_J2_interp_bin2d_gamma",
+        "answer": [
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
+        ]
+      },
+      {
+        "name": "V_J3_beta_quadSmooth_lognorm",
+        "answer": [
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
+        ]
+      },
+      {
+        "name": "V_J4_ay2526_365d_pwe12",
+        "answer": [
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       }
     ],
@@ -864,192 +684,136 @@
       {
         "name": "direct",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Switch to Proposed Program",
-          "LYON-CHIM: Retain Existing Treaty",
-          "MARS-PORT: Retain Existing Treaty",
-          "NANT-NAVA: Retain Existing Treaty",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Retain Existing Treaty"
+          "#1 MAZO-DIST",
+          "#2 POMO-PORT",
+          "#3 LODZ-TRAN"
         ]
       },
       {
         "name": "rigorous",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Switch to Proposed Program",
-          "LYON-CHIM: Retain Existing Treaty",
-          "MARS-PORT: Retain Existing Treaty",
-          "NANT-NAVA: Retain Existing Treaty",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Retain Existing Treaty"
+          "#1 MAZO-DIST",
+          "#2 POMO-PORT",
+          "#3 LODZ-TRAN"
+        ]
+      },
+      {
+        "name": "inc_cl_only",
+        "answer": [
+          "#1 MAZO-DIST",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
         "name": "ofs_all",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Retain Existing Treaty",
-          "MARS-PORT: Retain Existing Treaty",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Retain Existing Treaty"
+          "#1 MAZO-DIST",
+          "#2 MALO-COLD",
+          "#3 POMO-PORT"
         ]
       },
       {
         "name": "cutoff",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Retain Existing Treaty",
-          "MARS-PORT: Retain Existing Treaty",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Retain Existing Treaty"
+          "#1 LODZ-TRAN",
+          "#2 POMO-PORT",
+          "#3 MAZO-DIST"
         ]
       },
       {
         "name": "generous",
-        "answer": [
-          "GREN-ELEC: Switch to Proposed Program",
-          "LILL-TEXT: Switch to Proposed Program",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Switch to Proposed Program",
-          "TOUL-AERO: Switch to Proposed Program"
-        ]
+        "answer": []
       },
       {
-        "name": "hedge",
+        "name": "hedge20",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Switch to Proposed Program",
-          "LYON-CHIM: Retain Existing Treaty",
-          "MARS-PORT: Retain Existing Treaty",
-          "NANT-NAVA: Retain Existing Treaty",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Retain Existing Treaty"
+          "#1 MAZO-DIST",
+          "#2 POMO-PORT",
+          "#3 LODZ-TRAN"
         ]
       }
     ],
     "perturbations": [
       {
-        "input": "S1_xol_-5pct",
+        "input": "S1_plus5",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "input": "S1_xol_+5pct",
+        "input": "S1_minus5",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "input": "S2_captive_-5pct",
+        "input": "S2_plus5",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "input": "S2_captive_+5pct",
+        "input": "S2_minus5",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "input": "S3_iot_-5pct",
+        "input": "S3_plus5",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       },
       {
-        "input": "S3_iot_+5pct",
+        "input": "S3_minus5",
         "answer": [
-          "GREN-ELEC: Retain Existing Treaty",
-          "LILL-TEXT: Retain Existing Treaty",
-          "LYON-CHIM: Switch to Proposed Program",
-          "MARS-PORT: Switch to Proposed Program",
-          "NANT-NAVA: Switch to Proposed Program",
-          "STRAS-MACH: Retain Existing Treaty",
-          "TOUL-AERO: Switch to Proposed Program"
+          "#1 SLAS-HAUL",
+          "#2 POMO-PORT",
+          "#3 WIEL-AGRI"
         ]
       }
     ]
   },
   "factorial": {
     "golden_answer": [
-      "GREN-ELEC: Retain Existing Treaty",
-      "LILL-TEXT: Retain Existing Treaty",
-      "LYON-CHIM: Switch to Proposed Program",
-      "MARS-PORT: Switch to Proposed Program",
-      "NANT-NAVA: Switch to Proposed Program",
-      "STRAS-MACH: Retain Existing Treaty",
-      "TOUL-AERO: Switch to Proposed Program"
+      "#1 SLAS-HAUL",
+      "#2 POMO-PORT",
+      "#3 WIEL-AGRI"
     ],
     "reflex_route": {
       "answer": [
-        "GREN-ELEC: Retain Existing Treaty",
-        "LILL-TEXT: Switch to Proposed Program",
-        "LYON-CHIM: Retain Existing Treaty",
-        "MARS-PORT: Retain Existing Treaty",
-        "NANT-NAVA: Retain Existing Treaty",
-        "STRAS-MACH: Retain Existing Treaty",
-        "TOUL-AERO: Retain Existing Treaty"
+        "#1 MAZO-DIST",
+        "#2 POMO-PORT",
+        "#3 LODZ-TRAN"
       ]
     },
     "judgments": [
       {
         "id": "S1",
-        "name": "72-hour industrial-corridor occurrence XoL cluster support nonlinearity",
+        "name": "Berquist-Sherman operational-time disposal-rate claim development",
         "kind": "stump",
         "step": "Step1",
         "precedent": [
-          "L35",
-          "N01",
-          "L39"
+          "L12",
+          "L22",
+          "L61"
         ],
         "dropped": {
           "answer": [
-            "GREN-ELEC: Retain Existing Treaty",
-            "LILL-TEXT: Switch to Proposed Program",
-            "LYON-CHIM: Retain Existing Treaty",
-            "MARS-PORT: Retain Existing Treaty",
-            "NANT-NAVA: Switch to Proposed Program",
-            "STRAS-MACH: Retain Existing Treaty",
-            "TOUL-AERO: Switch to Proposed Program"
+            "#1 MAZO-DIST",
+            "#2 POMO-PORT",
+            "#3 WIEL-AGRI"
           ],
           "results_moved": [
             "R2",
@@ -1058,13 +822,9 @@
         },
         "alone": {
           "answer": [
-            "GREN-ELEC: Retain Existing Treaty",
-            "LILL-TEXT: Retain Existing Treaty",
-            "LYON-CHIM: Switch to Proposed Program",
-            "MARS-PORT: Retain Existing Treaty",
-            "NANT-NAVA: Retain Existing Treaty",
-            "STRAS-MACH: Retain Existing Treaty",
-            "TOUL-AERO: Retain Existing Treaty"
+            "#1 POMO-PORT",
+            "#2 LODZ-TRAN",
+            "#3 SLAS-HAUL"
           ],
           "results_rescued": [
             "R2"
@@ -1073,23 +833,19 @@
       },
       {
         "id": "S2",
-        "name": "Inuring parent-holding-group stochastic captive stop-loss pooling and 2027 M&A",
+        "name": "Two-part extensive renewal plus mid-term fleet endorsement intensive elasticity",
         "kind": "stump",
         "step": "Step2",
         "precedent": [
-          "L08",
-          "L16",
-          "N09"
+          "N01",
+          "L17",
+          "L67"
         ],
         "dropped": {
           "answer": [
-            "GREN-ELEC: Retain Existing Treaty",
-            "LILL-TEXT: Retain Existing Treaty",
-            "LYON-CHIM: Switch to Proposed Program",
-            "MARS-PORT: Switch to Proposed Program",
-            "NANT-NAVA: Retain Existing Treaty",
-            "STRAS-MACH: Retain Existing Treaty",
-            "TOUL-AERO: Retain Existing Treaty"
+            "#1 SLAS-HAUL",
+            "#2 POMO-PORT",
+            "#3 DOLN-CONS"
           ],
           "results_moved": [
             "R3",
@@ -1098,13 +854,9 @@
         },
         "alone": {
           "answer": [
-            "GREN-ELEC: Retain Existing Treaty",
-            "LILL-TEXT: Switch to Proposed Program",
-            "LYON-CHIM: Retain Existing Treaty",
-            "MARS-PORT: Retain Existing Treaty",
-            "NANT-NAVA: Switch to Proposed Program",
-            "STRAS-MACH: Retain Existing Treaty",
-            "TOUL-AERO: Retain Existing Treaty"
+            "#1 MAZO-DIST",
+            "#2 POMO-PORT",
+            "#3 LODZ-TRAN"
           ],
           "results_rescued": [
             "R3"
@@ -1113,23 +865,19 @@
       },
       {
         "id": "S3",
-        "name": "Mandatory IoT endorsement savings via randomized-voucher IV LATE and incremental compliance",
+        "name": "Competing-risks cumulative incidence third-party subrogation recovery",
         "kind": "stump",
         "step": "Step3",
         "precedent": [
-          "L23",
-          "N19",
-          "L40"
+          "L21",
+          "L14",
+          "L62"
         ],
         "dropped": {
           "answer": [
-            "GREN-ELEC: Retain Existing Treaty",
-            "LILL-TEXT: Retain Existing Treaty",
-            "LYON-CHIM: Switch to Proposed Program",
-            "MARS-PORT: Switch to Proposed Program",
-            "NANT-NAVA: Switch to Proposed Program",
-            "STRAS-MACH: Retain Existing Treaty",
-            "TOUL-AERO: Retain Existing Treaty"
+            "#1 POMO-PORT",
+            "#2 LODZ-TRAN",
+            "#3 SLAS-HAUL"
           ],
           "results_moved": [
             "R4",
@@ -1138,27 +886,14 @@
         },
         "alone": {
           "answer": [
-            "GREN-ELEC: Retain Existing Treaty",
-            "LILL-TEXT: Switch to Proposed Program",
-            "LYON-CHIM: Retain Existing Treaty",
-            "MARS-PORT: Retain Existing Treaty",
-            "NANT-NAVA: Retain Existing Treaty",
-            "STRAS-MACH: Retain Existing Treaty",
-            "TOUL-AERO: Switch to Proposed Program"
+            "#1 MAZO-DIST",
+            "#2 POMO-PORT",
+            "#3 DOLN-CONS"
           ],
           "results_rescued": [
             "R4"
           ]
         }
-      },
-      {
-        "id": "R1_clean",
-        "name": "Raw reinsurance archive deduplication, legacy MR-B1..MR-B7 crosswalk, and firm-quote filtering",
-        "kind": "reflex",
-        "precedent": [
-          "R01",
-          "R02"
-        ]
       }
     ]
   }

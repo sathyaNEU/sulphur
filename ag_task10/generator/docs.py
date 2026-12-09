@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Generate 3 authentic LibreOffice-exported PDFs for ag_task10 v3 via officepdf.build.
+"""Generate 3 authentic LibreOffice-exported PDFs for ag_task10 v4 via officepdf.build.
 
 Strict rules:
-- Pure reinsurance accounting and renewal scope WHAT only; ZERO structural equations or estimation hints.
-- ZERO data dictionary / extract note / file-list descriptions (H9 compliant).
-- ZERO distractor self-labelling; ZERO em/en dashes; distinct France CET timestamps before 2026-12-31.
+- Pure operational and Solvency II actuarial accounting WHAT only; ZERO equations beyond the literal margin identity.
+- ZERO method hints, ZERO H9 column catalogs, ZERO raw filter token quoting, ZERO distractor naming.
+- ZERO em/en dashes; distinct Poland CET timestamps before 2026-12-31.
 """
 import datetime as dt
 import os
@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "reduce-house-fixes",
 
 import officepdf  # noqa: E402
 
-CET = ZoneInfo("Europe/Paris")
+CET = ZoneInfo("Europe/Warsaw")
 
 
 def _styles():
@@ -52,244 +52,243 @@ def generate_docs(out_dir):
     os.makedirs(out_dir, exist_ok=True)
     body, h1, h2, cell, hdr = _styles()
 
-    # 1. Governing Reinsurance Capital & Renewal Standard (pure accounting WHAT only!)
+    # 1. Governing Solvency II Capital Allocation Standard (pure accounting WHAT, zero method hints)
     story1 = [
-        Paragraph("MUTUELLE D'ASSURANCE INDUSTRIELLE DU RHONE | STANDARD MAIR-RE-2027", h2),
-        Paragraph("2027 Treaty Renewal Accounting Standard and Program Surplus Rule", h1),
+        Paragraph("WISLA TRANSPORT INDEMNITY S.A. | CAPITAL STANDARD WTI-CAP-2027", h2),
+        Paragraph("2027 Commercial Fleet Growth Capacity Allocation and Solvency II Hurdle Standard", h1),
         Paragraph(
-            "Issued: 2026-12-16 | Authority: Alphonse Perret, Reinsurance Placement Director | Lyon, France",
+            "Issued: 2026-12-16 | Authority: Blanka Suchenek, Chief Pricing Actuary & Eryk Stypa, Solvency II Capital Officer | Warsaw, Poland",
             body,
         ),
         Spacer(1, 3.0),
-        Paragraph("1. Renewal Scope and Branch Net Program Surplus Accounting", h2),
+        Paragraph("1. Valuation Scope and Underwriting Margin Identity", h2),
         Paragraph(
-            "1.1 Ahead of the 1 January 2027 reinsurance placement slip before the Conseil d'Administration, "
-            "Mutuelle d'Assurance Industrielle du Rhone (MAIR) evaluates all seven active commercial-industrial "
-            "underwriting branches (LYON-CHIM, MARS-PORT, NANT-NAVA, TOUL-AERO, LILL-TEXT, STRAS-MACH, and "
-            "GREN-ELEC) for treaty year 2027 (1 January 2027 through 31 December 2027). Only binding 2027 "
-            "reinsurance program quotes (quote_status = FIRM_2027) and underwriting, claims, insured schedule, "
-            "corporate group, captive, and equipment-telemetry risk records enter the renewal valuation; earlier "
-            "indicative pricing drafts (INDICATIVE_2026) and general corporate administration records lie outside "
-            "underwriting valuation scope.",
+            "1.1 Ahead of the 2027 commercial motor underwriting cycle, Wisla Transport Indemnity S.A. evaluates all "
+            "seven Polish regional commercial road-freight fleet books (SLAS-HAUL, POMO-PORT, WIEL-AGRI, MALO-COLD, "
+            "MAZO-DIST, DOLN-CONS, and LODZ-TRAN) for underwriting year 2027 (1 January 2027 through 31 December 2027) "
+            "on an undiscounted Polish zloty (PLN) basis. Only formally approved 2027 underwriting-committee tariff and "
+            "capital filings enter valuation; superseded 2026 preliminary drafts are excluded. Corporate general "
+            "administration and office facilities lie outside Solvency II underwriting valuation scope.",
             body,
         ),
         Paragraph(
-            "1.2 All renewal figures are expressed in millions of euros (EUR M) on an expected annual treaty-year "
-            "2027 basis. For each underwriting branch b, projected 2027 Gross Program Benefit equals the sum of "
-            "three mutually exclusive benefit streams across separate policy perils, and Net Program Surplus "
-            "deducts the branch's binding 2027 net program cost:",
+            "1.2 Every per-unit premium, loss, and recovery rate is expressed per earned vehicle-year (EVY). For each "
+            "regional book b, projected 2027 Net Underwriting Margin (PLN millions) equals retained 2027 earned "
+            "vehicle-years times net per-vehicle underwriting contribution, less approved 2027 regional fixed overhead:",
             body,
         ),
         Paragraph(
-            "<b>Gross Program Benefit 2027 (b) = Catastrophe Occurrence XoL Recovery 2027 (b) + "
-            "Inuring Group Captive Credit 2027 (b) + Mandatory IoT Endorsement Savings 2027 (b)</b>",
+            "<b>Net Underwriting Margin_2027(b) [PLN M] = EVY_2027(b) * [Rate_2027(b) * (1 - Commission_Pct(b)) "
+            "- Ultimate_Indemnity_Loss_Cost_2027(b) + Subrogation_Recovery_Offset_2027(b)] / 1,000,000 "
+            "- Fixed_Overhead_2027(b) [PLN M]</b>",
             body,
         ),
         Paragraph(
-            "<b>Net Program Surplus 2027 (b) = Gross Program Benefit 2027 (b) - Firm Net Program Cost 2027 (b)</b>",
+            "where Rate_2027(b) = Avg_Rate_2026(b) * (1 + Filed_Rate_Change_2027(b)). The three actuarial components "
+            "are defined on strictly separate operational bases:",
             body,
         ),
         Paragraph(
-            "<b>(a) Catastrophe Occurrence XoL Recovery 2027:</b> Expected annual 2027 reinsurance recovery (EUR M) "
-            "for branch b under the proposed per-occurrence property catastrophe excess-of-loss layer of EUR 3.50M "
-            "excess of EUR 1.20M per 72-hour industrial-corridor occurrence (with unlimited free reinstatements), "
-            "evaluated across each branch's 2027 insured site schedule.",
+            "<b>(a) Projected 2027 Ultimate Indemnity Loss Cost per EVY:</b> Expected ultimate gross commercial motor "
+            "indemnity loss per earned vehicle-year targeting the post-2024 unified commercial fleet underwriting book "
+            "(accident years 2024 through 2026). Earlier accident years (2019 through 2023) serve solely as historical "
+            "claim development experience.",
             body,
         ),
         Paragraph(
-            "<b>(b) Inuring Group Captive Credit 2027:</b> Expected annual 2027 inuring aggregate captive stop-loss "
-            "credit (EUR M) accruing to branch b on working-layer general liability and operational claims "
-            "(claim_layer = WORKING_GL, capped at 250 kEUR per claim). Each corporate holding group's aggregate "
-            "stop-loss recovery attaches to the holding group's combined annual working-layer losses across all "
-            "affiliated subsidiaries under its effective 2027 corporate ownership structure. Each underwriting "
-            "branch's allocated credit from holding group g equals the holding group's expected 2027 aggregate "
-            "captive stop-loss recovery multiplied by that branch's share of holding group g's expected 2027 "
-            "working-layer losses.",
+            "<b>(b) Projected 2027 Retained Earned Vehicle-Years:</b> Expected 2027 earned vehicle-years retained from "
+            "each book's expiring December 2026 commercial fleet portfolio under its formally approved 2027 tariff "
+            "revision, incorporating both annual policy renewal and in-term fleet exposure adjustments.",
             body,
         ),
         Paragraph(
-            "<b>(c) Mandatory IoT Endorsement Savings 2027:</b> Expected annual 2027 incremental ceded "
-            "machinery-breakdown loss reduction (EUR M, stated as a positive benefit) for branch b resulting "
-            "solely from moving each branch from its actual 2026 baseline IoT sensor compliance share to its "
-            "2027 mandatory renewal compliance target across its 2027 insured machinery sum insured.",
+            "<b>(c) Projected 2027 Third-Party Subrogation Recovery Offset per EVY:</b> Expected ultimate third-party "
+            "subrogation recovery per earned vehicle-year under the current post-2024 counterparty recovery regime "
+            "(cases opened 2024 through 2026), measured through Poland's 36-month civil-code statutory limitation "
+            "window (Article 819 KC) and applied to each book's 2024 through 2026 subrogation claimable face per EVY. "
+            "Earlier 2021 through 2023 files provide historical benchmark context.",
+            body,
+        ),
+        Paragraph("2. Solvency II Economic Capital Cap and Priority Admission Rule", h2),
+        Paragraph(
+            "2.1 For underwriting year 2027, the Management Board has fixed a binding group growth economic capital cap "
+            "of exactly PLN 60.0 million and a minimum Return on Allocated Capital (RoAC) eligibility hurdle of 12.0% "
+            "(inclusive). Projected 2027 RoAC for book b is:",
             body,
         ),
         Paragraph(
-            "1.3 Underwriting records extracted across MAIR's policy administration migration retain legacy Q1-2024 "
-            "branch identifiers (MR-B1 through MR-B7) mapped one-to-one to current branch codes. Each unique "
-            "primary transaction identifier is counted once in valuation totals.",
+            "<b>RoAC_2027(b) [%] = 100 * Net Underwriting Margin_2027(b) [PLN M] / Required Economic Capital_2027(b) [PLN M]</b>",
             body,
         ),
-        Paragraph("2. Renewal Decision Threshold and Board Filing Requirements", h2),
         Paragraph(
-            "2.1 Under governance standard MAIR-RE-2027, an underwriting branch is designated to <b>Switch to "
-            "Proposed Program</b> if its projected 2027 Net Program Surplus is <b>0.00 EUR M or higher</b> "
-            "(inclusive break-even threshold). Branches with projected 2027 Net Program Surplus strictly below "
-            "0.00 EUR M <b>Retain Existing Treaty</b>.",
+            "Regional books are ranked strictly in descending order of projected 2027 RoAC (%). Books are admitted "
+            "sequentially from rank 1 downward while (i) projected 2027 RoAC is at least 12.0% inclusive and (ii) "
+            "cumulative required economic capital does not exceed PLN 60.0 million inclusive. No partial-book admission "
+            "is permitted; once admitting the next ranked book would breach PLN 60.0 million, admission stops and any "
+            "remaining unused capital stays as unallocated Solvency II headroom.",
             body,
         ),
+        Paragraph("2.2 Designation labels and required committee workbook contents:", h2),
         _grid([
-            ["2027 Renewal Decision", "Projected 2027 Net Program Surplus", "Placement Execution Action"],
-            ["Switch to Proposed Program", "At or above 0.00 EUR M (inclusive)", "Bind proposed 2027 XoL, captive, and endorsement slip"],
-            ["Retain Existing Treaty", "Strictly below 0.00 EUR M", "Roll expiring 2026 treaty terms for treaty year 2027"],
-        ], [56, 56, 64], cell, hdr),
+            ["Admission Status Label", "Governing Condition", "Underwriting Committee Action"],
+            [
+                "Admit to 2027 Growth Slate",
+                "RoAC_2027 >= 12.0% and fits sequentially within PLN 60.0M cap",
+                "Release full 2027 regional economic capital allocation and bind approved tariff",
+            ],
+            [
+                "Defer (Outside 2027 Cap)",
+                "Below 12.0% RoAC hurdle or exceeds remaining PLN 60.0M cap",
+                "Hold growth capacity allocation pending 2028 re-underwriting review",
+            ],
+        ], [50, 62, 68], cell, hdr),
         Spacer(1, 3.0),
         Paragraph(
-            "2.2 Placement execution requires a branch renewal CSV register listing each branch's 2027 renewal "
-            "decision alongside expected catastrophe occurrence XoL recovery, inuring group captive credit, "
-            "mandatory IoT endorsement savings, gross program benefit, binding 2027 net program cost, and net "
-            "program surplus in EUR M. The accompanying board renewal Excel workbook must reconcile every branch "
-            "figure dynamically via live formulas alongside historical experience exhibits and renewal assumptions.",
-            body,
-        ),
-        Spacer(1, 4.0),
-        Paragraph(
-            "Approved by the Reinsurance Placement Committee, Lyon, 16 December 2026. Signed: Alphonse Perret "
-            "(Reinsurance Placement Director) and Valentine Morvan (Chief Financial Officer).",
+            "The committee workbook must report, for every regional book, its approved 2027 tariff and capital inputs, "
+            "projected 2027 ultimate indemnity loss cost per EVY, projected 2027 retained earned vehicle-years, "
+            "projected 2027 third-party subrogation recovery per EVY, net underwriting margin (PLN M), projected RoAC (%), "
+            "priority rank, admission status, cumulative capital deployed, and remaining headroom against the PLN 60.0 million cap.",
             body,
         ),
     ]
+    t1 = dt.datetime(2026, 12, 16, 14, 24, 18, tzinfo=CET)
     officepdf.build(
-        os.path.join(out_dir, "MAIR_Reinsurance_Capital_Standard_2027.pdf"),
+        os.path.join(out_dir, "WTI_2027_Capital_Allocation_Standard.pdf"),
         story1,
-        title="MAIR-RE-2027 Treaty Renewal Accounting Standard and Program Surplus Rule",
-        author="Alphonse Perret",
-        subject="2027 Reinsurance Renewal Standard",
-        created=dt.datetime(2026, 12, 16, 9, 40, 0, tzinfo=CET),
-        modified=dt.datetime(2026, 12, 16, 14, 18, 0, tzinfo=CET),
-        header="Mutuelle d'Assurance Industrielle du Rhone | Standard MAIR-RE-2027",
-        footer="MAIR Lyon | Reinsurance Placement Committee | 2026-12-16",
-        producer="LibreOffice 24.2",
+        title="2027 Commercial Fleet Growth Capacity Allocation Standard WTI-CAP-2027",
+        author="Blanka Suchenek",
+        subject="Solvency II Commercial Fleet Capital Allocation Standard",
+        footer="Wisla Transport Indemnity S.A. | Standard WTI-CAP-2027 | Warsaw",
+        created=t1,
+        modified=t1,
     )
 
-    # 2. Underwriting Operations Charter (pure operational background, zero method hints!)
+    # 2. Underwriting & Claims Operations Charter (operational context only, ZERO method hints / ZERO H9 catalog)
     story2 = [
-        Paragraph("MUTUELLE D'ASSURANCE INDUSTRIELLE DU RHONE | OPERATIONS CHARTER MAIR-OPS-2026", h2),
-        Paragraph("Commercial-Industrial Underwriting Branches, Corporate Groupings, and Equipment Programs", h1),
+        Paragraph("WISLA TRANSPORT INDEMNITY S.A. | OPERATIONS CHARTER WTI-OPS-2026", h2),
+        Paragraph("Commercial Motor Fleet Administration, Claims Reserving, and Subrogation Charter", h1),
         Paragraph(
-            "Issued: 2026-12-14 | Authority: Laetitia Teixeira, Head of Industrial Underwriting | Lyon, France",
+            "Issued: 2026-12-11 | Authority: Roksana Tryc, Commercial Fleet Underwriting & Lidia Oczko, Claims Reserving | Warsaw, Poland",
             body,
         ),
         Spacer(1, 3.0),
-        Paragraph("1. Regional Underwriting Branch Footprint", h2),
+        Paragraph("1. Regional Book Organization and Core Platform Migration", h2),
         Paragraph(
-            "Mutuelle d'Assurance Industrielle du Rhone (MAIR) underwrites commercial property catastrophe, "
-            "working-layer industrial general liability, and machinery breakdown coverage for member industrial "
-            "enterprises across seven specialized French underwriting branches administered from Lyon. Following "
-            "the April 2024 policy-administration cutover, legacy regional branch codes MR-B1 through MR-B7 were "
-            "standardized to mnemonic underwriting branch identifiers reflecting each branch's primary industrial "
-            "basin.",
+            "1.1 Wisla Transport Indemnity operates seven dedicated Polish regional commercial road-freight underwriting "
+            "books administered out of regional offices in Katowice, Gdansk, Poznan, Krakow, Warsaw, Wroclaw, and Lodz. "
+            "On 1 April 2024 the company completed a core policy and claims platform migration unifying all regional "
+            "portfolios under canonical mnemonic book identifiers. Pre-2024 historical warehouse extracts were backfilled "
+            "to the canonical identifiers during cutover, whereas operational records timestamped in the first quarter "
+            "of 2024 retain the pre-cutover numeric regional identifiers mapped one-to-one in the regional crosswalk.",
+            body,
+        ),
+        Paragraph(
+            "1.2 Following the 2024 underwriting-platform unification, commercial fleet underwriting standards, policy "
+            "wording, and regional claims workflows operated under the unified post-2024 commercial motor framework. "
+            "Regional claims offices maintain autonomous settlement desks and adjust staffing in response to local "
+            "litigation workloads and adjuster turnover.",
+            body,
+        ),
+        Paragraph("2. Transaction Accounting and Fleet Endorsement Conventions", h2),
+        Paragraph(
+            "2.1 Nightly batch extracts from the claims ledger and fleet schedule register occasionally transmit "
+            "duplicate entries during network retries; each unique transaction identifier corresponds to one "
+            "underlying accounting posting.",
+            body,
+        ),
+        Paragraph(
+            "2.2 All commercial motor fleet master policies run on annual twelve-month calendar terms from 1 January "
+            "through 31 December. Single-vehicle owner-operators insure one scheduled vehicle for the full term, "
+            "whereas multi-unit commercial fleets routinely add or remove scheduled vehicles mid-term through formal "
+            "policy endorsements. Earned vehicle-years for each renewing fleet policy equal initial scheduled units "
+            "plus the calendar-day pro-rata exposure of all in-term vehicle additions and removals from effective "
+            "date through 31 December divided by total days in the policy year.",
+            body,
+        ),
+        Paragraph(
+            "2.3 Claim lifecycle entries post incrementally upon first notice of loss, reserve revisions, partial "
+            "payments, and final settlement closure. Upon final closure of a claim, any remaining open case reserve "
+            "is released to zero so cumulative paid equals cumulative incurred on fully closed claims. Full-book "
+            "claim portfolios reach statutory maturity by the close of the fourth development year.",
+            body,
+        ),
+        Paragraph("3. Third-Party Subrogation Administration", h2),
+        Paragraph(
+            "3.1 Where a third-party carrier or commercial counterparty bears legal fault in a commercial motor loss, "
+            "the recovery counsel opens a subrogation recovery file for the claimable indemnity amount. Files conclude "
+            "either upon cash recovery settlement, abandonment following counterparty insolvency or liquidation "
+            "proceedings in Polish commercial courts, or automatic closure upon reaching the 36-month statutory "
+            "limitation bar under Article 819 of the Polish Civil Code. Unresolved files remain open at year-end.",
             body,
         ),
         _grid([
-            ["Branch Code", "Legacy Code", "Primary Industrial Basin", "Core Member Sector"],
-            ["LYON-CHIM", "MR-B1", "Lyon / Rhone Valley", "Specialty chemicals and refining"],
-            ["MARS-PORT", "MR-B2", "Marseille / Fos-sur-Mer", "Petrochemical terminals and port logistics"],
-            ["NANT-NAVA", "MR-B3", "Nantes / Saint-Nazaire", "Shipbuilding and marine fabrication"],
-            ["TOUL-AERO", "MR-B4", "Toulouse / Occitanie", "Aerospace structures and propulsion"],
-            ["LILL-TEXT", "MR-B5", "Lille / Hauts-de-France", "Technical textiles and industrial warehousing"],
-            ["STRAS-MACH", "MR-B6", "Strasbourg / Grand Est", "Heavy mechanical engineering and turbines"],
-            ["GREN-ELEC", "MR-B7", "Grenoble / Isere", "Microelectronics and precision equipment"],
-        ], [30, 24, 52, 70], cell, hdr),
-        Spacer(1, 3.0),
-        Paragraph("2. Industrial Corridor Scheduling and 2027 Portfolio Movements", h2),
-        Paragraph(
-            "Member industrial facilities are mapped to designated industrial corridor zones for catastrophe "
-            "accumulation control. Effective 1 January 2027, member renewals include newly underwritten chemical "
-            "and petrochemical sites inside established Lyon and Marseille-Fos industrial parks alongside the "
-            "non-renewal of two legacy industrial park schedules in Lille replaced by standalone regional sites.",
-            body,
-        ),
-        Paragraph("3. Corporate Holding Groups and Inuring Captive Agreements", h2),
-        Paragraph(
-            "Many member industrial subsidiaries belong to multi-region French corporate holding groups that "
-            "maintain dedicated group captive insurers. Under MAIR's inuring captive stop-loss agreements, "
-            "working-layer operational and liability claims up to 250 kEUR per occurrence accumulate across all "
-            "subsidiaries under common corporate holding ownership. Corporate M&A transactions closing on 1 "
-            "January 2027 integrate several Nantes marine subsidiaries into pan-French industrial groups while "
-            "divesting select Strasbourg mechanical subsidiaries into independent mid-cap ownership.",
-            body,
-        ),
-        Paragraph("4. Industrial IoT Telemetry Endorsement History", h2),
-        Paragraph(
-            "From 2021 through 2024, MAIR offered randomized regional installation-subsidy vouchers encouraging "
-            "voluntary adoption of continuous vibration and thermal monitoring sensors on insured machinery. "
-            "During 2025, select inspection districts participated in a high-compliance prerequisite trial tying "
-            "sensor installation to expedited breakdown sub-limits. Under the proposed 2027 reinsurance renewal, "
-            "the IoT sensor endorsement transitions to mandatory compliance across all seven underwriting branches "
-            "effective 1 January 2027.",
-            body,
-        ),
-        Spacer(1, 3.0),
-        Paragraph(
-            "Prepared by Underwriting Operations (Isabelle Barre, Actuarial Data Steward; Lucas Voisin, Treaty "
-            "Administration) and approved by Laetitia Teixeira on 14 December 2026.",
-            body,
-        ),
+            ["Regional Office", "Canonical Book", "Voivodeship", "Primary Freight Mix"],
+            ["Katowice", "SLAS-HAUL", "Slaskie", "Heavy cross-border articulated tractor-trailers"],
+            ["Gdansk", "POMO-PORT", "Pomorskie", "Port and intermodal container chassis fleets"],
+            ["Poznan", "WIEL-AGRI", "Wielkopolskie", "Regional agri-logistics multi-unit hauliers"],
+            ["Krakow", "MALO-COLD", "Malopolskie", "Cold-chain and pharma temperature-controlled vans/reefers"],
+            ["Warsaw", "MAZO-DIST", "Mazowieckie", "Metro distribution rigid trucks and express vans"],
+            ["Wroclaw", "DOLN-CONS", "Dolnoslaskie", "Construction tippers and heavy quarry fleets"],
+            ["Lodz", "LODZ-TRAN", "Lodzkie", "Central Polish transit and charter haulage"],
+        ], [30, 32, 34, 84], cell, hdr),
     ]
+    t2 = dt.datetime(2026, 12, 11, 16, 48, 34, tzinfo=CET)
     officepdf.build(
-        os.path.join(out_dir, "MAIR_Underwriting_Operations_Charter_2026.pdf"),
+        os.path.join(out_dir, "WTI_Underwriting_Charter_2026.pdf"),
         story2,
-        title="MAIR-OPS-2026 Commercial-Industrial Underwriting Operations Charter",
-        author="Laetitia Teixeira",
-        subject="Underwriting Operations Charter 2026",
-        created=dt.datetime(2026, 12, 14, 10, 15, 0, tzinfo=CET),
-        modified=dt.datetime(2026, 12, 14, 16, 22, 0, tzinfo=CET),
-        header="Mutuelle d'Assurance Industrielle du Rhone | Operations Charter MAIR-OPS-2026",
-        footer="MAIR Lyon | Industrial Underwriting Operations | 2026-12-14",
-        producer="LibreOffice 24.2",
+        title="Wisla Transport Indemnity Commercial Motor Operations Charter WTI-OPS-2026",
+        author="Roksana Tryc",
+        subject="Commercial Fleet Underwriting, Claims, and Subrogation Charter",
+        footer="Wisla Transport Indemnity S.A. | Operations Charter WTI-OPS-2026 | Warsaw",
+        created=t2,
+        modified=t2,
     )
 
-    # 3. Unlabelled Corporate Distractor PDF (French ESG Employee Commuting Survey 2026)
+    # 3. DISTRACTOR #3: Corporate Office Sustainability Note (consistent with HQ utility meters & pool cars)
     story3 = [
-        Paragraph("MUTUELLE D'ASSURANCE INDUSTRIELLE DU RHONE | CORPORATE SUSTAINABILITY OFFICE", h2),
-        Paragraph("2026 Annual Employee Mobility and Commuting Emissions Survey (Lyon & Regional Agencies)", h1),
+        Paragraph("WISLA TRANSPORT INDEMNITY S.A. | CORPORATE FACILITIES BRIEF", h2),
+        Paragraph("2026 Warsaw Headquarters Energy Efficiency and Staff Pool-Car Sustainability Review", h1),
         Paragraph(
-            "Issued: 2026-12-18 | Prepared by: Guy Michaud, Workplace Services & ESG Coordinator | Lyon, France",
+            "Issued: 2026-12-31 | Prepared by: Dorota Siudek, Facilities & Fleet Administration Manager | Warsaw, Poland",
             body,
         ),
         Spacer(1, 3.0),
-        Paragraph("1. Survey Participation and Commute Mode Mix", h2),
+        Paragraph("1. Warsaw Headquarters Utility Consumption Summary", h2),
         Paragraph(
-            "In October 2026, MAIR Workplace Services surveyed 412 permanent employees across the Lyon Part-Dieu "
-            "headquarters and six regional agency offices regarding daily commuting distance, public transit "
-            "subscriptions (TCL, RTM, TAN, Tisseo, Ilevia, CTS, TAG), bicycle mileage reimbursement under the "
-            "Forfait Mobilites Durables, and remote-work days per week. Response rate reached 86.4% (356 completed "
-            "questionnaires).",
+            "1.1 During calendar year 2026, the Warsaw headquarters building at ul. Prosta 51 recorded total electricity "
+            "consumption of 516,100 kWh (516.1 MWh), municipal district heating usage of 1,068.1 GJ across the winter "
+            "heating months, and potable water usage of 3,268 cubic meters. LED occupancy-sensor retrofits completed "
+            "on floors four through six reduced summer cooling electricity demand by 4.2% relative to 2025.",
             body,
         ),
-        Spacer(1, 2.0),
-        _grid([
-            ["Primary Commute Mode", "2025 Share", "2026 Share", "Avg One-Way (km)", "Est. Scope 3 (tCO2e)"],
-            ["Urban Rail / Metro / Tram", "44.2%", "48.6%", "11.4", "18.2"],
-            ["Regional TER Rail", "18.5%", "19.8%", "34.8", "14.6"],
-            ["Bicycle / E-Bike / Walk", "13.1%", "14.9%", "5.2", "0.4"],
-            ["Private Vehicle (Solo)", "20.4%", "13.6%", "22.5", "61.8"],
-            ["Carpool / Hybrid Shuttle", "3.8%", "3.1%", "26.0", "5.9"],
-        ], [56, 26, 26, 34, 34], cell, hdr),
-        Spacer(1, 3.0),
+        Paragraph("2. Administrative Staff Pool-Car Transition", h2),
         Paragraph(
-            "Total estimated employee commuting emissions fell 14.2% year-over-year to 100.9 tCO2e in 2026, driven "
-            "by expanded employer reimbursement (75% of public transit passes) and secure bicycle parking added at "
-            "Part-Dieu in May 2026. Workplace Services recommends maintaining the EUR 600 annual sustainable mobility "
-            "stipend in the 2027 corporate overhead budget.",
+            "2.1 The nine corporate administrative pool vehicles stationed across Warsaw HQ and six regional branch "
+            "offices logged 222,230 km during 2026. Six of the nine vehicles already operate on petrol-electric hybrid "
+            "powertrains, while the remaining two diesel sedans and one petrol wagon are scheduled for standard lease "
+            "replacement in Q3 2027 under the corporate facilities procurement budget.",
+            body,
+        ),
+        Paragraph("3. Office Paperless Archiving Targets", h2),
+        Paragraph(
+            "3.1 Internal office printing across all seven administrative locations fell 31% year over year following "
+            "adoption of digital visitor logs and electronic courier receipts. Facilities targets an additional 15% "
+            "reduction in toner and paper procurement in 2027.",
             body,
         ),
     ]
+    t3 = dt.datetime(2026, 12, 31, 11, 15, 42, tzinfo=CET)
     officepdf.build(
-        os.path.join(out_dir, "MAIR_ESG_Commuting_Survey_2026.pdf"),
+        os.path.join(out_dir, "WTI_Office_Sustainability_Note_2026.pdf"),
         story3,
-        title="2026 MAIR Employee Mobility and Commuting Emissions Survey",
-        author="Guy Michaud",
-        subject="Corporate ESG Commuting Survey 2026",
-        created=dt.datetime(2026, 12, 18, 9, 10, 0, tzinfo=CET),
-        modified=dt.datetime(2026, 12, 18, 15, 5, 0, tzinfo=CET),
-        header="Mutuelle d'Assurance Industrielle du Rhone | Workplace Services & ESG",
-        footer="MAIR Corporate Sustainability | Lyon, France | 2026-12-18",
-        producer="LibreOffice 24.2",
+        title="2026 Warsaw HQ Energy and Pool-Car Sustainability Review",
+        author="Dorota Siudek",
+        subject="Corporate Facilities Sustainability Review",
+        footer="Wisla Transport Indemnity S.A. | Corporate Facilities | Warsaw",
+        created=t3,
+        modified=t3,
     )
-
-    print("Generated 3 ag_task10 v3 PDFs via officepdf.build.")
+    print(f"Generated 3 authentic LibreOffice PDFs in {out_dir}.")
 
 
 if __name__ == "__main__":

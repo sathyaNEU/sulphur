@@ -1,4580 +1,1589 @@
 {
- "assembly": {
-  "CB calls": 1005,
-  "MBR tickets": 787,
-  "OUT calls": 54140,
-  "PLAN tickets": 316,
-  "ST calls": 2298,
-  "UNPL tickets": 12845,
-  "active service locations": 13510,
-  "bank tickets in the index": 408,
-  "bank tickets in the reporting year": 62,
-  "breaker lockouts in SCADA": 51,
-  "breaker tickets in the index": 40,
-  "breaker tickets in the reporting year": 8,
-  "call rows": 57443,
-  "connectivity rows": 13700,
-  "first outage reports on index tickets": 51841,
-  "fuse and transformer tickets in the index": 10968,
-  "fuse and transformer tickets in the reporting year": 1489,
-  "laterals": 1249,
-  "ledger rows": 14049,
-  "manual operations": 383,
-  "old-style device names": 3089,
-  "opened on a declared major event day": 1429,
-  "pending service locations": 61,
-  "prefixed service locations": 2578,
-  "re-opened tickets": 101,
-  "reclosed and held outside declared days": 755,
-  "recloser banks": 26,
-  "repeat outage reports": 1314,
-  "retired service locations": 190,
-  "scada rows": 2747,
-  "sustained unplanned tickets": 12845,
-  "switching orders": 51,
-  "tickets": 13948,
-  "tickets in the index and the fits": 11416,
-  "unplanned tickets of five minutes or less": 0
- },
- "bank lockouts in the archive": 408,
- "battery": {
-  "rows": [
-   {
-    "list": [
-     "Ash Creek 1",
-     "Mesquite Flat 2",
-     "Pinnacle 1",
-     "Turkey Creek 2"
-    ],
-    "saidi": {
-     "Ash Creek 1": 469.1,
-     "Ash Creek 2": 241.3,
-     "Cienega 1": 260.2,
-     "Cienega 2": 258.7,
-     "Mesquite Flat 1": 171.9,
-     "Mesquite Flat 2": 460.6,
-     "Pinnacle 1": 336.8,
-     "Pinnacle 2": 118.0,
-     "Sand Tank 1": 196.7,
-     "Sand Tank 2": 240.1,
-     "Turkey Creek 1": 192.1,
-     "Turkey Creek 2": 330.0
-    },
-    "step 2": "golden",
-    "step 3": "golden"
-   },
-   {
-    "list": [
-     "Ash Creek 1",
-     "Mesquite Flat 2",
-     "Pinnacle 1",
-     "Turkey Creek 2"
-    ],
-    "saidi": {
-     "Ash Creek 1": 468.8,
-     "Ash Creek 2": 241.3,
-     "Cienega 1": 253.4,
-     "Cienega 2": 258.7,
-     "Mesquite Flat 1": 171.9,
-     "Mesquite Flat 2": 457.5,
-     "Pinnacle 1": 328.0,
-     "Pinnacle 2": 118.0,
-     "Sand Tank 1": 195.7,
-     "Sand Tank 2": 240.1,
-     "Turkey Creek 1": 192.1,
-     "Turkey Creek 2": 330.0
-    },
-    "step 2": "most likely out-set",
-    "step 3": "golden"
-   },
-   {
-    "list": [
-     "Ash Creek 1",
-     "Mesquite Flat 2",
-     "Pinnacle 1",
-     "Turkey Creek 2"
-    ],
-    "saidi": {
-     "Ash Creek 1": 469.4,
-     "Ash Creek 2": 241.3,
-     "Cienega 1": 259.7,
-     "Cienega 2": 258.7,
-     "Mesquite Flat 1": 171.9,
-     "Mesquite Flat 2": 463.1,
-     "Pinnacle 1": 335.6,
-     "Pinnacle 2": 118.0,
-     "Sand Tank 1": 196.6,
-     "Sand Tank 2": 240.1,
-     "Turkey Creek 1": 192.1,
-     "Turkey Creek 2": 330.0
-    },
-    "step 2": "stray rate halved",
-    "step 3": "golden"
-   },
-   {
-    "list": [
-     "Ash Creek 1",
-     "Mesquite Flat 2",
-     "Pinnacle 1",
-     "Turkey Creek 2"
-    ],
-    "saidi": {
-     "Ash Creek 1": 468.8,
-     "Ash Creek 2": 241.3,
-     "Cienega 1": 277.6,
-     "Cienega 2": 258.7,
-     "Mesquite Flat 1": 171.9,
-     "Mesquite Flat 2": 462.1,
-     "Pinnacle 1": 353.3,
-     "Pinnacle 2": 118.1,
-     "Sand Tank 1": 197.4,
-     "Sand Tank 2": 239.8,
-     "Turkey Creek 1": 192.1,
-     "Turkey Creek 2": 330.0
-    },
-    "step 2": "stray rate 0.005",
-    "step 3": "golden"
-   },
-   {
-    "list": [
-     "Ash Creek 1",
-     "Mesquite Flat 2",
-     "Pinnacle 1",
-     "Turkey Creek 2"
-    ],
-    "saidi": {
-     "Ash Creek 1": 470.0,
-     "Ash Creek 2": 241.3,
-     "Cienega 1": 262.9,
-     "Cienega 2": 258.8,
-     "Mesquite Flat 1": 171.9,
-     "Mesquite Flat 2": 463.0,
-     "Pinnacle 1": 338.7,
-     "Pinnacle 2": 118.1,
-     "Sand Tank 1": 197.2,
-     "Sand Tank 2": 240.1,
-     "Turkey Creek 1": 192.1,
-     "Turkey Creek 2": 330.0
-    },
-    "step 2": "even prior on units",
-    "step 3": "golden"
-   },
-   {
-    "list": [
-     "Ash Creek 1",
-     "Mesquite Flat 2",
-     "Pinnacle 1",
-     "Turkey Creek 2"
-    ],
-    "saidi": {
-     "Ash Creek 1": 469.6,
-     "Ash Creek 2": 241.6,
-     "Cienega 1": 265.2,
-     "Cienega 2": 262.8,
-     "Mesquite Flat 1": 172.1,
-     "Mesquite Flat 2": 464.7,
-     "Pinnacle 1": 338.9,
-     "Pinnacle 2": 118.0,
-     "Sand Tank 1": 196.9,
-     "Sand Tank 2": 240.5,
-     "Turkey Creek 1": 192.7,
-     "Turkey Creek 2": 331.5
-    },
-    "step 2": "called or not",
-    "step 3": "golden"
-   },
-   {
-    "list": [
-     "Ash Creek 1",
-     "Mesquite Flat 2",
-     "Pinnacle 1",
-     "Turkey Creek 2"
-    ],
-    "saidi": {
-     "Ash Creek 1": 469.1,
-     "Ash Creek 2": 241.3,
-     "Cienega 1": 259.8,
-     "Cienega 2": 258.7,
-     "Mesquite Flat 1": 171.9,
-     "Mesquite Flat 2": 460.7,
-     "Pinnacle 1": 336.8,
-     "Pinnacle 2": 118.1,
-     "Sand Tank 1": 196.8,
-     "Sand Tank 2": 240.1,
-     "Turkey Creek 1": 192.0,
-     "Turkey Creek 2": 330.0
-    },
-    "step 2": "each lateral to one class",
-    "step 3": "golden"
-   },
-   {
-    "list": [
-     "Ash Creek 1",
-     "Mesquite Flat 2",
-     "Pinnacle 1",
-     "Turkey Creek 2"
-    ],
-    "saidi": {
-     "Ash Creek 1": 469.5,
-     "Ash Creek 2": 241.3,
-     "Cienega 1": 260.2,
-     "Cienega 2": 258.7,
-     "Mesquite Flat 1": 171.9,
-     "Mesquite Flat 2": 459.1,
-     "Pinnacle 1": 337.0,
-     "Pinnacle 2": 118.0,
-     "Sand Tank 1": 196.7,
-     "Sand Tank 2": 240.0,
-     "Turkey Creek 1": 192.1,
-     "Turkey Creek 2": 330.0
-    },
-    "step 2": "clear at 6 calls",
-    "step 3": "golden"
-   },
-   {
-    "list": [
-     "Ash Creek 1",
-     "Mesquite Flat 2",
-     "Pinnacle 1",
-     "Turkey Creek 2"
-    ],
-    "saidi": {
-     "Ash Creek 1": 469.2,
-     "Ash Creek 2": 241.3,
-     "Cienega 1": 260.7,
-     "Cienega 2": 258.7,
-     "Mesquite Flat 1": 171.9,
-     "Mesquite Flat 2": 458.1,
-     "Pinnacle 1": 335.1,
-     "Pinnacle 2": 124.1,
-     "Sand Tank 1": 196.6,
-     "Sand Tank 2": 240.1,
-     "Turkey Creek 1": 192.2,
-     "Turkey Creek 2": 330.0
-    },
-    "step 2": "last five years",
-    "step 3": "golden"
-   },
-   {
-    "list": [
-     "Ash Creek 1",
-     "Mesquite Flat 2",
-     "Pinnacle 1",
-     "Turkey Creek 2"
-    ],
-    "saidi": {
-     "Ash Creek 1": 469.1,
-     "Ash Creek 2": 241.3,
-     "Cienega 1": 260.2,
-     "Cienega 2": 258.7,
-     "Mesquite Flat 1": 171.9,
-     "Mesquite Flat 2": 460.6,
-     "Pinnacle 1": 336.8,
-     "Pinnacle 2": 118.0,
-     "Sand Tank 1": 196.7,
-     "Sand Tank 2": 240.1,
-     "Turkey Creek 1": 192.1,
-     "Turkey Creek 2": 330.0
-    },
-    "step 2": "other starts",
-    "step 3": "golden"
-   },
-   {
-    "list": [
-     "Ash Creek 1",
-     "Mesquite Flat 2",
-     "Pinnacle 1",
-     "Turkey Creek 2"
-    ],
-    "saidi": {
-     "Ash Creek 1": 473.1,
-     "Ash Creek 2": 244.1,
-     "Cienega 1": 262.6,
-     "Cienega 2": 263.9,
-     "Mesquite Flat 1": 173.0,
-     "Mesquite Flat 2": 467.7,
-     "Pinnacle 1": 339.5,
-     "Pinnacle 2": 119.1,
-     "Sand Tank 1": 199.8,
-     "Sand Tank 2": 242.4,
-     "Turkey Creek 1": 195.4,
-     "Turkey Creek 2": 338.3
-    },
-    "step 2": "golden",
-    "step 3": "hazard and share left in two stages"
-   },
-   {
-    "list": [
-     "Ash Creek 1",
-     "Mesquite Flat 2",
-     "Pinnacle 1",
-     "Turkey Creek 2"
-    ],
-    "saidi": {
-     "Ash Creek 1": 470.7,
-     "Ash Creek 2": 242.7,
-     "Cienega 1": 262.1,
-     "Cienega 2": 259.6,
-     "Mesquite Flat 1": 172.9,
-     "Mesquite Flat 2": 463.4,
-     "Pinnacle 1": 337.7,
-     "Pinnacle 2": 118.7,
-     "Sand Tank 1": 197.8,
-     "Sand Tank 2": 242.4,
-     "Turkey Creek 1": 193.8,
-     "Turkey Creek 2": 335.2
-    },
-    "step 2": "golden",
-    "step 3": "faults flat on the clock"
-   },
-   {
-    "list": [
-     "Ash Creek 1",
-     "Mesquite Flat 2",
-     "Pinnacle 1",
-     "Turkey Creek 2"
-    ],
-    "saidi": {
-     "Ash Creek 1": 469.1,
-     "Ash Creek 2": 240.6,
-     "Cienega 1": 259.9,
-     "Cienega 2": 258.4,
-     "Mesquite Flat 1": 171.5,
-     "Mesquite Flat 2": 459.7,
-     "Pinnacle 1": 337.0,
-     "Pinnacle 2": 118.0,
-     "Sand Tank 1": 197.2,
-     "Sand Tank 2": 240.2,
-     "Turkey Creek 1": 192.1,
-     "Turkey Creek 2": 329.9
-    },
-    "step 2": "golden",
-    "step 3": "fault clock unsmoothed"
-   },
-   {
-    "list": [
-     "Ash Creek 1",
-     "Mesquite Flat 2",
-     "Pinnacle 1",
-     "Turkey Creek 2"
-    ],
-    "saidi": {
-     "Ash Creek 1": 466.3,
-     "Ash Creek 2": 240.2,
-     "Cienega 1": 256.4,
-     "Cienega 2": 258.5,
-     "Mesquite Flat 1": 171.4,
-     "Mesquite Flat 2": 456.6,
-     "Pinnacle 1": 335.6,
-     "Pinnacle 2": 117.6,
-     "Sand Tank 1": 195.8,
-     "Sand Tank 2": 237.5,
-     "Turkey Creek 1": 188.8,
-     "Turkey Creek 2": 323.1
-    },
-    "step 2": "golden",
-    "step 3": "weekday and weekend together"
-   },
-   {
-    "list": [
-     "Ash Creek 1",
-     "Mesquite Flat 2",
-     "Pinnacle 1",
-     "Turkey Creek 2"
-    ],
-    "saidi": {
-     "Ash Creek 1": 468.8,
-     "Ash Creek 2": 241.0,
-     "Cienega 1": 259.9,
-     "Cienega 2": 258.9,
-     "Mesquite Flat 1": 171.8,
-     "Mesquite Flat 2": 458.9,
-     "Pinnacle 1": 336.4,
-     "Pinnacle 2": 117.9,
-     "Sand Tank 1": 196.4,
-     "Sand Tank 2": 239.9,
-     "Turkey Creek 1": 191.8,
-     "Turkey Creek 2": 329.5
-    },
-    "step 2": "golden",
-    "step 3": "small hours hour by hour"
-   },
-   {
-    "list": [
-     "Ash Creek 1",
-     "Mesquite Flat 2",
-     "Pinnacle 1",
-     "Turkey Creek 2"
-    ],
-    "saidi": {
-     "Ash Creek 1": 466.5,
-     "Ash Creek 2": 239.1,
-     "Cienega 1": 255.3,
-     "Cienega 2": 255.5,
-     "Mesquite Flat 1": 168.7,
-     "Mesquite Flat 2": 456.5,
-     "Pinnacle 1": 331.6,
-     "Pinnacle 2": 116.5,
-     "Sand Tank 1": 194.1,
-     "Sand Tank 2": 237.2,
-     "Turkey Creek 1": 189.0,
-     "Turkey Creek 2": 324.8
-    },
-    "step 2": "golden",
-    "step 3": "no minutes to the phone"
-   },
-   {
-    "list": [
-     "Ash Creek 1",
-     "Mesquite Flat 2",
-     "Pinnacle 1",
-     "Turkey Creek 2"
-    ],
-    "saidi": {
-     "Ash Creek 1": 469.1,
-     "Ash Creek 2": 241.4,
-     "Cienega 1": 260.3,
-     "Cienega 2": 258.8,
-     "Mesquite Flat 1": 171.9,
-     "Mesquite Flat 2": 460.6,
-     "Pinnacle 1": 336.9,
-     "Pinnacle 2": 118.1,
-     "Sand Tank 1": 196.8,
-     "Sand Tank 2": 240.1,
-     "Turkey Creek 1": 192.1,
-     "Turkey Creek 2": 330.2
-    },
-    "step 2": "golden",
-    "step 3": "look back two days"
-   },
-   {
-    "list": [
-     "Ash Creek 1",
-     "Mesquite Flat 2",
-     "Pinnacle 1",
-     "Turkey Creek 2"
-    ],
-    "saidi": {
-     "Ash Creek 1": 470.5,
-     "Ash Creek 2": 242.3,
-     "Cienega 1": 260.9,
-     "Cienega 2": 260.0,
-     "Mesquite Flat 1": 172.2,
-     "Mesquite Flat 2": 462.6,
-     "Pinnacle 1": 338.0,
-     "Pinnacle 2": 118.7,
-     "Sand Tank 1": 197.7,
-     "Sand Tank 2": 240.9,
-     "Turkey Creek 1": 192.9,
-     "Turkey Creek 2": 332.2
-    },
-    "step 2": "golden",
-    "step 3": "last five years"
-   },
-   {
-    "list": [
-     "Ash Creek 1",
-     "Mesquite Flat 2",
-     "Pinnacle 1",
-     "Turkey Creek 2"
-    ],
-    "saidi": {
-     "Ash Creek 1": 469.8,
-     "Ash Creek 2": 242.2,
-     "Cienega 1": 261.2,
-     "Cienega 2": 259.4,
-     "Mesquite Flat 1": 172.4,
-     "Mesquite Flat 2": 462.0,
-     "Pinnacle 1": 337.7,
-     "Pinnacle 2": 119.0,
-     "Sand Tank 1": 197.5,
-     "Sand Tank 2": 241.1,
-     "Turkey Creek 1": 192.7,
-     "Turkey Creek 2": 332.9
-    },
-    "step 2": "golden",
-    "step 3": "households differ in readiness"
-   },
-   {
-    "list": [
-     "Ash Creek 1",
-     "Mesquite Flat 2",
-     "Pinnacle 1",
-     "Turkey Creek 2"
-    ],
-    "saidi": {
-     "Ash Creek 1": 469.5,
-     "Ash Creek 2": 238.9,
-     "Cienega 1": 270.4,
-     "Cienega 2": 264.4,
-     "Mesquite Flat 1": 182.4,
-     "Mesquite Flat 2": 466.2,
-     "Pinnacle 1": 349.2,
-     "Pinnacle 2": 121.7,
-     "Sand Tank 1": 199.8,
-     "Sand Tank 2": 246.6,
-     "Turkey Creek 1": 194.9,
-     "Turkey Creek 2": 329.1
-    },
-    "step 2": "golden",
-    "step 3": "mean wait by size, forward"
-   },
-   {
-    "list": [
-     "Ash Creek 1",
-     "Mesquite Flat 2",
-     "Pinnacle 1",
-     "Turkey Creek 2"
-    ],
-    "saidi": {
-     "Ash Creek 1": 472.7,
-     "Ash Creek 2": 244.1,
-     "Cienega 1": 255.8,
-     "Cienega 2": 263.9,
-     "Mesquite Flat 1": 173.0,
-     "Mesquite Flat 2": 464.5,
-     "Pinnacle 1": 330.6,
-     "Pinnacle 2": 119.1,
-     "Sand Tank 1": 198.8,
-     "Sand Tank 2": 242.4,
-     "Turkey Creek 1": 195.4,
-     "Turkey Creek 2": 338.2
-    },
-    "step 2": "most likely out-set",
-    "step 3": "hazard and share left in two stages"
-   },
-   {
-    "list": [
-     "Ash Creek 1",
-     "Mesquite Flat 2",
-     "Pinnacle 1",
-     "Turkey Creek 2"
-    ],
-    "saidi": {
-     "Ash Creek 1": 470.4,
-     "Ash Creek 2": 242.7,
-     "Cienega 1": 279.6,
-     "Cienega 2": 259.6,
-     "Mesquite Flat 1": 172.9,
-     "Mesquite Flat 2": 464.9,
-     "Pinnacle 1": 354.1,
-     "Pinnacle 2": 118.7,
-     "Sand Tank 1": 198.5,
-     "Sand Tank 2": 242.1,
-     "Turkey Creek 1": 193.8,
-     "Turkey Creek 2": 335.2
-    },
-    "step 2": "stray rate 0.005",
-    "step 3": "faults flat on the clock"
-   },
-   {
-    "list": [
-     "Ash Creek 1",
-     "Mesquite Flat 2",
-     "Pinnacle 1",
-     "Turkey Creek 2"
-    ],
-    "saidi": {
-     "Ash Creek 1": 466.8,
-     "Ash Creek 2": 240.4,
-     "Cienega 1": 261.4,
-     "Cienega 2": 262.6,
-     "Mesquite Flat 1": 171.6,
-     "Mesquite Flat 2": 460.8,
-     "Pinnacle 1": 337.7,
-     "Pinnacle 2": 117.5,
-     "Sand Tank 1": 196.0,
-     "Sand Tank 2": 238.0,
-     "Turkey Creek 1": 189.5,
-     "Turkey Creek 2": 324.6
-    },
-    "step 2": "called or not",
-    "step 3": "weekday and weekend together"
-   },
-   {
-    "list": [
-     "Ash Creek 1",
-     "Mesquite Flat 2",
-     "Pinnacle 1",
-     "Turkey Creek 2"
-    ],
-    "saidi": {
-     "Ash Creek 1": 470.7,
-     "Ash Creek 2": 242.2,
-     "Cienega 1": 261.4,
-     "Cienega 2": 260.0,
-     "Mesquite Flat 1": 172.1,
-     "Mesquite Flat 2": 460.2,
-     "Pinnacle 1": 336.3,
-     "Pinnacle 2": 124.7,
-     "Sand Tank 1": 197.6,
-     "Sand Tank 2": 240.9,
-     "Turkey Creek 1": 193.1,
-     "Turkey Creek 2": 332.2
-    },
-    "step 2": "last five years",
-    "step 3": "last five years"
-   },
-   {
-    "list": [
-     "Ash Creek 1",
-     "Mesquite Flat 2",
-     "Pinnacle 1",
-     "Turkey Creek 2"
-    ],
-    "saidi": {
-     "Ash Creek 1": 470.0,
-     "Ash Creek 2": 242.2,
-     "Cienega 1": 260.6,
-     "Cienega 2": 259.4,
-     "Mesquite Flat 1": 172.4,
-     "Mesquite Flat 2": 464.5,
-     "Pinnacle 1": 336.4,
-     "Pinnacle 2": 119.0,
-     "Sand Tank 1": 197.3,
-     "Sand Tank 2": 241.1,
-     "Turkey Creek 1": 192.7,
-     "Turkey Creek 2": 332.9
-    },
-    "step 2": "stray rate halved",
-    "step 3": "households differ in readiness"
-   },
-   {
-    "list": [
-     "Ash Creek 1",
-     "Mesquite Flat 2",
-     "Pinnacle 1",
-     "Turkey Creek 2"
-    ],
-    "saidi": {
-     "Ash Creek 1": 469.7,
-     "Ash Creek 2": 241.0,
-     "Cienega 1": 262.6,
-     "Cienega 2": 258.9,
-     "Mesquite Flat 1": 171.8,
-     "Mesquite Flat 2": 461.4,
-     "Pinnacle 1": 338.3,
-     "Pinnacle 2": 118.0,
-     "Sand Tank 1": 196.8,
-     "Sand Tank 2": 239.9,
-     "Turkey Creek 1": 191.8,
-     "Turkey Creek 2": 329.5
-    },
-    "step 2": "even prior on units",
-    "step 3": "small hours hour by hour"
-   },
-   {
-    "list": [
-     "Ash Creek 1",
-     "Mesquite Flat 2",
-     "Pinnacle 1",
-     "Turkey Creek 2"
-    ],
-    "saidi": {
-     "Ash Creek 1": 469.2,
-     "Ash Creek 2": 238.9,
-     "Cienega 1": 263.2,
-     "Cienega 2": 264.3,
-     "Mesquite Flat 1": 182.4,
-     "Mesquite Flat 2": 463.1,
-     "Pinnacle 1": 340.2,
-     "Pinnacle 2": 121.7,
-     "Sand Tank 1": 198.6,
-     "Sand Tank 2": 246.6,
-     "Turkey Creek 1": 194.9,
-     "Turkey Creek 2": 329.1
-    },
-    "step 2": "most likely out-set",
-    "step 3": "mean wait by size, forward"
-   }
+  "call_top3": [
+    "Bystrice",
+    "Dolina",
+    "Hradiste"
   ],
-  "step 2": [
-   "golden",
-   "most likely out-set",
-   "stray rate halved",
-   "stray rate 0.005",
-   "even prior on units",
-   "called or not",
-   "each lateral to one class",
-   "clear at 6 calls",
-   "last five years",
-   "other starts"
+  "call_top3_ordered": [
+    "Bystrice",
+    "Hradiste",
+    "Dolina"
   ],
-  "step 3": [
-   "golden",
-   "hazard and share left in two stages",
-   "faults flat on the clock",
-   "fault clock unsmoothed",
-   "weekday and weekend together",
-   "small hours hour by hour",
-   "no minutes to the phone",
-   "look back two days",
-   "last five years",
-   "households differ in readiness",
-   "mean wait by size, forward"
-  ]
- },
- "breaker ledger, all circuits": {
-  "Ash Creek 1": 677343,
-  "Cienega 2": 167152,
-  "Mesquite Flat 2": 261096,
-  "Sand Tank 2": 116168
- },
- "call": "Ash Creek 1, Mesquite Flat 2, Pinnacle 1 and Turkey Creek 2",
- "call list": [
-  "Ash Creek 1",
-  "Mesquite Flat 2",
-  "Pinnacle 1",
-  "Turkey Creek 2"
- ],
- "calling hours": {
-  "evening": "17:00 to 21:00",
-  "morning": "07:00",
-  "small hours": "00:00 to 05:00"
- },
- "calling rate, calls an hour a household": {
-  "weekday": {
-   "00:00": 0.01,
-   "01:00": 0.01,
-   "02:00": 0.01,
-   "03:00": 0.01,
-   "04:00": 0.01,
-   "05:00": 0.042,
-   "06:00": 0.31,
-   "07:00": 0.443,
-   "08:00": 0.285,
-   "09:00": 0.135,
-   "10:00": 0.11,
-   "11:00": 0.12,
-   "12:00": 0.108,
-   "13:00": 0.112,
-   "14:00": 0.119,
-   "15:00": 0.119,
-   "16:00": 0.241,
-   "17:00": 0.482,
-   "18:00": 0.493,
-   "19:00": 0.489,
-   "20:00": 0.483,
-   "21:00": 0.355,
-   "22:00": 0.165,
-   "23:00": 0.05
+  "call_runner_up": "Kamenice",
+  "screen_kczk_km_yr": 1710.0,
+  "r0_controls": {
+    "clean_trunk_rows": 26624,
+    "clean_scada_rows": 35040,
+    "clean_valve_visits": 11291,
+    "active_substations": 2400,
+    "total_2026_conductive_gj": 152307.44,
+    "total_2026_pumping_mwh": 11511.149
   },
-  "weekend": {
-   "00:00": 0.01,
-   "01:00": 0.01,
-   "02:00": 0.01,
-   "03:00": 0.01,
-   "04:00": 0.01,
-   "05:00": 0.037,
-   "06:00": 0.119,
-   "07:00": 0.29,
-   "08:00": 0.421,
-   "09:00": 0.25,
-   "10:00": 0.284,
-   "11:00": 0.321,
-   "12:00": 0.323,
-   "13:00": 0.302,
-   "14:00": 0.289,
-   "15:00": 0.27,
-   "16:00": 0.337,
-   "17:00": 0.487,
-   "18:00": 0.485,
-   "19:00": 0.463,
-   "20:00": 0.469,
-   "21:00": 0.315,
-   "22:00": 0.121,
-   "23:00": 0.03
-  }
- },
- "calling, 00:00 to 05:00": 0.01,
- "calling, 07:00": 0.443,
- "calling, 17:00 to 21:00": [
-  0.482,
-  0.493
- ],
- "circuits": [
-  "Ash Creek 1",
-  "Ash Creek 2",
-  "Cienega 1",
-  "Cienega 2",
-  "Mesquite Flat 1",
-  "Mesquite Flat 2",
-  "Pinnacle 1",
-  "Pinnacle 2",
-  "Sand Tank 1",
-  "Sand Tank 2",
-  "Turkey Creek 1",
-  "Turkey Creek 2"
- ],
- "codes": {
-  "Ash Creek 1": "ASH1",
-  "Ash Creek 2": "ASH2",
-  "Cienega 1": "CNG1",
-  "Cienega 2": "CNG2",
-  "Mesquite Flat 1": "MSF1",
-  "Mesquite Flat 2": "MSF2",
-  "Pinnacle 1": "PNC1",
-  "Pinnacle 2": "PNC2",
-  "Sand Tank 1": "SDT1",
-  "Sand Tank 2": "SDT2",
-  "Turkey Creek 1": "TKC1",
-  "Turkey Creek 2": "TKC2"
- },
- "conventions": {
-  "big lateral": 12,
-  "calls on a lateral before it counts as out": 2,
-  "fault clock smoothing hours": 3,
-  "grid minutes": 5,
-  "line": 300.0,
-  "look back hours": 36,
-  "pair differ": 0.15,
-  "pair differ per cent": 15,
-  "pair overlap": 0.6,
-  "prior on units": [
-   0.8,
-   0.12,
-   0.08
+  "cleaning": {
+    "trunk": {
+      "raw_rows": 26950,
+      "dups_dropped": 184,
+      "test_dropped": 142,
+      "legacy_mapped": 13312,
+      "clean_rows": 26624
+    },
+    "scada": {
+      "raw_rows": 35450,
+      "dups_dropped": 242,
+      "test_dropped": 168,
+      "legacy_mapped": 11680,
+      "czech_dates": 11680,
+      "clean_rows": 35040
+    },
+    "visits": {
+      "raw_rows": 11523,
+      "dups_dropped": 138,
+      "canc_dropped": 94,
+      "legacy_mapped": 3796,
+      "clean_rows": 11291
+    },
+    "register": {
+      "raw_rows": 2514,
+      "active": 2400,
+      "decomm_dropped": 114
+    }
+  },
+  "step1_q_cond_2027_gj": {
+    "Brezova": 20661.9,
+    "Bystrice": 81386.0,
+    "Dolina": 34672.0,
+    "Hradiste": 20688.5,
+    "Kamenice": 52604.9,
+    "Luhy": 57536.8,
+    "Skalka": 30126.4,
+    "Slatina": 26063.8
+  },
+  "step2_e_pump_2027_mwh": {
+    "Brezova": 3382.84,
+    "Bystrice": 1814.77,
+    "Dolina": 7648.73,
+    "Hradiste": 2489.54,
+    "Kamenice": 2543.01,
+    "Luhy": 1291.63,
+    "Skalka": 2648.4,
+    "Slatina": 1615.19
+  },
+  "step3_q_bypass_2027_gj": {
+    "Brezova": 1593.5,
+    "Bystrice": 4127.9,
+    "Dolina": 3999.5,
+    "Hradiste": 42944.3,
+    "Kamenice": 1879.6,
+    "Luhy": 519.9,
+    "Skalka": 1560.8,
+    "Slatina": 23648.1
+  },
+  "bands": {
+    "S1_Brezova": [
+      19701.82,
+      21281.77
+    ],
+    "S1_Bystrice": [
+      78270.4,
+      83827.57
+    ],
+    "S1_Dolina": [
+      33478.43,
+      35712.15
+    ],
+    "S1_Hradiste": [
+      19910.76,
+      21309.21
+    ],
+    "S1_Kamenice": [
+      51026.71,
+      54183.0
+    ],
+    "S1_Luhy": [
+      55100.0,
+      59262.92
+    ],
+    "S1_Skalka": [
+      29222.64,
+      31030.23
+    ],
+    "S1_Slatina": [
+      25281.92,
+      26845.75
+    ],
+    "S2_Brezova": [
+      2939.79,
+      3535.07
+    ],
+    "S2_Bystrice": [
+      1742.63,
+      1896.43
+    ],
+    "S2_Dolina": [
+      7262.23,
+      7992.93
+    ],
+    "S2_Hradiste": [
+      2395.0,
+      2601.57
+    ],
+    "S2_Kamenice": [
+      2466.72,
+      2657.45
+    ],
+    "S2_Luhy": [
+      1247.0,
+      1362.42
+    ],
+    "S2_Skalka": [
+      2540.0,
+      2770.0
+    ],
+    "S2_Slatina": [
+      1566.73,
+      1692.43
+    ],
+    "S3_Brezova": [
+      1428.57,
+      1724.64
+    ],
+    "S3_Bystrice": [
+      3700.0,
+      4596.37
+    ],
+    "S3_Dolina": [
+      3800.0,
+      4286.4
+    ],
+    "S3_Hradiste": [
+      40450.0,
+      45146.34
+    ],
+    "S3_Kamenice": [
+      1769.54,
+      2100.0
+    ],
+    "S3_Luhy": [
+      499.85,
+      609.38
+    ],
+    "S3_Skalka": [
+      1513.98,
+      1685.85
+    ],
+    "S3_Slatina": [
+      20300.0,
+      25037.95
+    ]
+  },
+  "step_bands": {
+    "S1": {
+      "Brezova": [
+        19701.82,
+        21281.77
+      ],
+      "Bystrice": [
+        78270.4,
+        83827.57
+      ],
+      "Dolina": [
+        33478.43,
+        35712.15
+      ],
+      "Hradiste": [
+        19910.76,
+        21309.21
+      ],
+      "Kamenice": [
+        51026.71,
+        54183.0
+      ],
+      "Luhy": [
+        55100.0,
+        59262.92
+      ],
+      "Skalka": [
+        29222.64,
+        31030.23
+      ],
+      "Slatina": [
+        25281.92,
+        26845.75
+      ]
+    },
+    "S2": {
+      "Brezova": [
+        2939.79,
+        3535.07
+      ],
+      "Bystrice": [
+        1742.63,
+        1896.43
+      ],
+      "Dolina": [
+        7262.23,
+        7992.93
+      ],
+      "Hradiste": [
+        2395.0,
+        2601.57
+      ],
+      "Kamenice": [
+        2466.72,
+        2657.45
+      ],
+      "Luhy": [
+        1247.0,
+        1362.42
+      ],
+      "Skalka": [
+        2540.0,
+        2770.0
+      ],
+      "Slatina": [
+        1566.73,
+        1692.43
+      ]
+    },
+    "S3": {
+      "Brezova": [
+        1428.57,
+        1724.64
+      ],
+      "Bystrice": [
+        3700.0,
+        4596.37
+      ],
+      "Dolina": [
+        3800.0,
+        4286.4
+      ],
+      "Hradiste": [
+        40450.0,
+        45146.34
+      ],
+      "Kamenice": [
+        1769.54,
+        2100.0
+      ],
+      "Luhy": [
+        499.85,
+        609.38
+      ],
+      "Skalka": [
+        1513.98,
+        1685.85
+      ],
+      "Slatina": [
+        20300.0,
+        25037.95
+      ]
+    }
+  },
+  "burdens_golden": {
+    "Brezova": 1134.46,
+    "Bystrice": 2524.59,
+    "Dolina": 2223.13,
+    "Hradiste": 2307.48,
+    "Kamenice": 1808.48,
+    "Luhy": 1628.89,
+    "Skalka": 1368.13,
+    "Slatina": 1634.8
+  },
+  "burdens_direct": {
+    "Brezova": 586.95,
+    "Bystrice": 1129.86,
+    "Dolina": 959.92,
+    "Hradiste": 765.4,
+    "Kamenice": 2075.85,
+    "Luhy": 796.99,
+    "Skalka": 1882.37,
+    "Slatina": 1681.46
+  },
+  "burdens_rigorous": {
+    "Brezova": 514.23,
+    "Bystrice": 1067.01,
+    "Dolina": 932.28,
+    "Hradiste": 1547.24,
+    "Kamenice": 1938.72,
+    "Luhy": 669.63,
+    "Skalka": 1458.14,
+    "Slatina": 1777.96
+  },
+  "burdens_calibrated": {
+    "Brezova": 896.9,
+    "Bystrice": 2213.41,
+    "Dolina": 1845.09,
+    "Hradiste": 1927.5,
+    "Kamenice": 1953.89,
+    "Luhy": 1486.43,
+    "Skalka": 1753.09,
+    "Slatina": 2037.14
+  },
+  "burdens_cutoff": {
+    "Brezova": 970.79,
+    "Bystrice": 2693.79,
+    "Dolina": 1970.05,
+    "Hradiste": 1089.64,
+    "Kamenice": 1842.04,
+    "Luhy": 1841.56,
+    "Skalka": 1412.37,
+    "Slatina": 1240.64
+  },
+  "burdens_generous": {
+    "Brezova": 6365.43,
+    "Bystrice": 5207.92,
+    "Dolina": 10812.98,
+    "Hradiste": 4175.6,
+    "Kamenice": 2208.66,
+    "Luhy": 3384.83,
+    "Skalka": 4021.71,
+    "Slatina": 3127.41
+  },
+  "burdens_hedge": {
+    "Brezova": 723.82,
+    "Bystrice": 1478.55,
+    "Dolina": 1275.72,
+    "Hradiste": 1150.92,
+    "Kamenice": 2009.0,
+    "Luhy": 1004.96,
+    "Skalka": 1753.81,
+    "Slatina": 1669.8
+  },
+  "burdens_over": {
+    "S1": {
+      "Brezova": 1605.9,
+      "Bystrice": 4641.35,
+      "Dolina": 3081.44,
+      "Hradiste": 2705.34,
+      "Kamenice": 1869.52,
+      "Luhy": 3158.36,
+      "Skalka": 1607.93,
+      "Slatina": 1991.06
+    },
+    "S2": {
+      "Brezova": 5805.89,
+      "Bystrice": 2978.21,
+      "Dolina": 9803.76,
+      "Hradiste": 3376.4,
+      "Kamenice": 2004.55,
+      "Luhy": 1817.07,
+      "Skalka": 3614.81,
+      "Slatina": 1837.78
+    },
+    "S3": {
+      "Brezova": 1222.56,
+      "Bystrice": 2637.55,
+      "Dolina": 2374.03,
+      "Hradiste": 2708.81,
+      "Kamenice": 1951.54,
+      "Luhy": 1667.17,
+      "Skalka": 1535.23,
+      "Slatina": 2568.18
+    }
+  },
+  "burdens_ofs": {
+    "S1": {
+      "Brezova": 1084.53,
+      "Bystrice": 2060.25,
+      "Dolina": 2129.9,
+      "Hradiste": 2360.99,
+      "Kamenice": 2450.31,
+      "Luhy": 1180.66,
+      "Skalka": 1606.55,
+      "Slatina": 1686.63
+    },
+    "S2": {
+      "Brezova": 976.67,
+      "Bystrice": 2612.09,
+      "Dolina": 2059.21,
+      "Hradiste": 2386.65,
+      "Kamenice": 1861.19,
+      "Luhy": 1707.26,
+      "Skalka": 1397.37,
+      "Slatina": 1749.12
+    },
+    "S3": {
+      "Brezova": 1172.99,
+      "Bystrice": 2482.95,
+      "Dolina": 2226.03,
+      "Hradiste": 1614.66,
+      "Kamenice": 1981.31,
+      "Luhy": 1703.7,
+      "Skalka": 1936.45,
+      "Slatina": 1869.99
+    }
+  },
+  "burdens_lattice": {
+    "S1": {
+      "Brezova": 857.06,
+      "Bystrice": 1241.16,
+      "Dolina": 1702.73,
+      "Hradiste": 2073.96,
+      "Kamenice": 1793.72,
+      "Luhy": 700.03,
+      "Skalka": 1237.52,
+      "Slatina": 1435.16
+    },
+    "S2": {
+      "Brezova": 718.21,
+      "Bystrice": 2396.57,
+      "Dolina": 1350.39,
+      "Hradiste": 2071.46,
+      "Kamenice": 1811.81,
+      "Luhy": 1566.58,
+      "Skalka": 1071.87,
+      "Slatina": 1577.61
+    },
+    "S3": {
+      "Brezova": 1231.31,
+      "Bystrice": 2506.4,
+      "Dolina": 2249.67,
+      "Hradiste": 1222.17,
+      "Kamenice": 2034.68,
+      "Luhy": 1753.03,
+      "Skalka": 2102.38,
+      "Slatina": 1883.62
+    },
+    "S1+S2": {
+      "Brezova": 440.81,
+      "Bystrice": 1113.13,
+      "Dolina": 829.99,
+      "Hradiste": 1837.94,
+      "Kamenice": 1797.05,
+      "Luhy": 637.73,
+      "Skalka": 941.25,
+      "Slatina": 1377.96
+    },
+    "S1+S3": {
+      "Brezova": 953.91,
+      "Bystrice": 1222.97,
+      "Dolina": 1729.27,
+      "Hradiste": 988.66,
+      "Kamenice": 2019.92,
+      "Luhy": 824.18,
+      "Skalka": 1971.76,
+      "Slatina": 1683.98
+    },
+    "S2+S3": {
+      "Brezova": 815.06,
+      "Bystrice": 2378.38,
+      "Dolina": 1376.93,
+      "Hradiste": 986.15,
+      "Kamenice": 2038.01,
+      "Luhy": 1690.72,
+      "Skalka": 1806.11,
+      "Slatina": 1826.43
+    },
+    "S1+S2+S3": {
+      "Brezova": 537.66,
+      "Bystrice": 1094.95,
+      "Dolina": 856.53,
+      "Hradiste": 752.64,
+      "Kamenice": 2023.25,
+      "Luhy": 761.87,
+      "Skalka": 1675.49,
+      "Slatina": 1626.79
+    }
+  },
+  "rivals_step1": {
+    "direct": {
+      "Brezova": 10902.7,
+      "Bystrice": 33580.4,
+      "Dolina": 16466.8,
+      "Hradiste": 12938.5,
+      "Kamenice": 51094.2,
+      "Luhy": 20867.8,
+      "Skalka": 25365.8,
+      "Slatina": 18649.8
+    },
+    "hurried": {
+      "Brezova": 10962.6,
+      "Bystrice": 33387.6,
+      "Dolina": 16372.2,
+      "Hradiste": 13009.6,
+      "Kamenice": 52057.2,
+      "Luhy": 20748.0,
+      "Skalka": 25843.8,
+      "Slatina": 19001.3
+    },
+    "rigorous": {
+      "Brezova": 10628.2,
+      "Bystrice": 30598.5,
+      "Dolina": 15207.2,
+      "Hradiste": 12746.3,
+      "Kamenice": 52070.0,
+      "Luhy": 18613.1,
+      "Skalka": 25661.9,
+      "Slatina": 18770.3
+    },
+    "ofs": {
+      "Brezova": 18916.3,
+      "Bystrice": 64020.5,
+      "Dolina": 31393.6,
+      "Hradiste": 22448.4,
+      "Kamenice": 76429.1,
+      "Luhy": 39784.2,
+      "Skalka": 37943.3,
+      "Slatina": 27897.2
+    },
+    "over": {
+      "Brezova": 37145.9,
+      "Bystrice": 160549.2,
+      "Dolina": 64854.5,
+      "Hradiste": 33772.1,
+      "Kamenice": 54870.8,
+      "Luhy": 118114.1,
+      "Skalka": 37988.6,
+      "Slatina": 38666.8
+    },
+    "all_mean": {
+      "Brezova": 18089.5,
+      "Bystrice": 68505.4,
+      "Dolina": 29778.1,
+      "Hradiste": 18621.8,
+      "Kamenice": 52174.2,
+      "Luhy": 47625.5,
+      "Skalka": 29083.4,
+      "Slatina": 24495.3
+    },
+    "cutoff": {
+      "Brezova": 22401.6,
+      "Bystrice": 89460.5,
+      "Dolina": 37764.9,
+      "Hradiste": 22031.8,
+      "Kamenice": 52822.2,
+      "Luhy": 63680.2,
+      "Skalka": 31314.0,
+      "Slatina": 28002.5
+    }
+  },
+  "rivals_step2": {
+    "direct": {
+      "Brezova": 820.34,
+      "Bystrice": 1067.36,
+      "Dolina": 2421.67,
+      "Hradiste": 1234.54,
+      "Kamenice": 2795.64,
+      "Luhy": 907.31,
+      "Skalka": 1074.73,
+      "Slatina": 1345.74
+    },
+    "hurried": {
+      "Brezova": 555.08,
+      "Bystrice": 838.68,
+      "Dolina": 1706.68,
+      "Hradiste": 911.78,
+      "Kamenice": 2567.87,
+      "Luhy": 798.07,
+      "Skalka": 694.98,
+      "Slatina": 1212.76
+    },
+    "rigorous": {
+      "Brezova": 787.47,
+      "Bystrice": 1085.3,
+      "Dolina": 2425.71,
+      "Hradiste": 1234.13,
+      "Kamenice": 2542.56,
+      "Luhy": 968.55,
+      "Skalka": 971.41,
+      "Slatina": 1386.72
+    },
+    "ofs": {
+      "Brezova": 2310.9,
+      "Bystrice": 2481.87,
+      "Dolina": 6532.68,
+      "Hradiste": 3018.8,
+      "Kamenice": 2936.51,
+      "Luhy": 1912.45,
+      "Skalka": 2841.19,
+      "Slatina": 2419.55
+    },
+    "over": {
+      "Brezova": 35118.1,
+      "Bystrice": 5273.29,
+      "Dolina": 59261.58,
+      "Hradiste": 9635.25,
+      "Kamenice": 4006.7,
+      "Luhy": 2782.33,
+      "Skalka": 17461.67,
+      "Slatina": 3043.35
+    },
+    "cutoff": {
+      "Brezova": 1937.5,
+      "Bystrice": 2097.78,
+      "Dolina": 5819.44,
+      "Hradiste": 2581.78,
+      "Kamenice": 2634.86,
+      "Luhy": 1636.18,
+      "Skalka": 2228.07,
+      "Slatina": 2071.64
+    }
+  },
+  "rivals_step3": {
+    "direct": {
+      "Brezova": 5397.8,
+      "Bystrice": 3439.1,
+      "Dolina": 4781.3,
+      "Hradiste": 6158.2,
+      "Kamenice": 12058.6,
+      "Luhy": 6161.7,
+      "Skalka": 31006.9,
+      "Slatina": 34067.6
+    },
+    "hurried": {
+      "Brezova": 4979.8,
+      "Bystrice": 3447.8,
+      "Dolina": 4932.9,
+      "Hradiste": 7255.1,
+      "Kamenice": 10276.0,
+      "Luhy": 5436.8,
+      "Skalka": 25634.4,
+      "Slatina": 32450.4
+    },
+    "rigorous": {
+      "Brezova": 3298.8,
+      "Bystrice": 3982.4,
+      "Dolina": 5047.9,
+      "Hradiste": 32062.3,
+      "Kamenice": 7251.0,
+      "Luhy": 3066.0,
+      "Skalka": 17315.3,
+      "Slatina": 37154.8
+    },
+    "ofs": {
+      "Brezova": 2940.9,
+      "Bystrice": 2570.6,
+      "Dolina": 4101.4,
+      "Hradiste": 20161.6,
+      "Kamenice": 8295.1,
+      "Luhy": 3483.1,
+      "Skalka": 20194.2,
+      "Slatina": 31968.1
+    },
+    "over": {
+      "Brezova": 4673.9,
+      "Bystrice": 8352.3,
+      "Dolina": 9305.8,
+      "Hradiste": 56141.7,
+      "Kamenice": 7190.1,
+      "Luhy": 2036.2,
+      "Skalka": 7039.5,
+      "Slatina": 56667.3
+    },
+    "cutoff": {
+      "Brezova": 1569.9,
+      "Bystrice": 993.0,
+      "Dolina": 1455.3,
+      "Hradiste": 1099.8,
+      "Kamenice": 2451.5,
+      "Luhy": 1077.3,
+      "Skalka": 3913.7,
+      "Slatina": 5470.6
+    }
+  },
+  "variants_step1": {
+    "v01_golden_logistic_30yr": {
+      "Brezova": 20661.9,
+      "Bystrice": 81386.0,
+      "Dolina": 34672.0,
+      "Hradiste": 20688.5,
+      "Kamenice": 52604.9,
+      "Luhy": 57536.8,
+      "Skalka": 30126.4,
+      "Slatina": 26063.8
+    },
+    "v02_untransformed_nls": {
+      "Brezova": 20699.5,
+      "Bystrice": 81482.4,
+      "Dolina": 34695.9,
+      "Hradiste": 20717.8,
+      "Kamenice": 52658.8,
+      "Luhy": 57547.7,
+      "Skalka": 30140.3,
+      "Slatina": 26082.5
+    },
+    "v03_tanh_saturation": {
+      "Brezova": 20661.9,
+      "Bystrice": 81386.0,
+      "Dolina": 34672.0,
+      "Hradiste": 20688.5,
+      "Kamenice": 52604.9,
+      "Luhy": 57536.8,
+      "Skalka": 30126.4,
+      "Slatina": 26063.8
+    },
+    "v04_hill_saturation": {
+      "Brezova": 20569.5,
+      "Bystrice": 80362.8,
+      "Dolina": 34318.1,
+      "Hradiste": 20638.6,
+      "Kamenice": 52609.5,
+      "Luhy": 56705.0,
+      "Skalka": 30137.8,
+      "Slatina": 26055.6
+    },
+    "v05_hermite_cubic_s": {
+      "Brezova": 20661.6,
+      "Bystrice": 81025.3,
+      "Dolina": 34551.3,
+      "Hradiste": 20693.1,
+      "Kamenice": 52603.0,
+      "Luhy": 57238.2,
+      "Skalka": 30113.1,
+      "Slatina": 26043.4
+    },
+    "v06_et_coef_085": {
+      "Brezova": 20654.8,
+      "Bystrice": 81493.4,
+      "Dolina": 34712.4,
+      "Hradiste": 20685.1,
+      "Kamenice": 52603.9,
+      "Luhy": 57619.8,
+      "Skalka": 30115.6,
+      "Slatina": 26041.1
+    },
+    "v07_et_coef_115": {
+      "Brezova": 20670.3,
+      "Bystrice": 81247.7,
+      "Dolina": 34619.8,
+      "Hradiste": 20692.4,
+      "Kamenice": 52605.5,
+      "Luhy": 57430.2,
+      "Skalka": 30134.4,
+      "Slatina": 26081.5
+    },
+    "v08_norm_25yr": {
+      "Brezova": 20060.9,
+      "Bystrice": 79626.2,
+      "Dolina": 33995.5,
+      "Hradiste": 20204.3,
+      "Kamenice": 52690.2,
+      "Luhy": 56196.4,
+      "Skalka": 29983.1,
+      "Slatina": 25776.6
+    },
+    "v09_norm_20yr": {
+      "Brezova": 19792.5,
+      "Bystrice": 78563.4,
+      "Dolina": 33590.6,
+      "Hradiste": 19984.1,
+      "Kamenice": 52636.2,
+      "Luhy": 55381.9,
+      "Skalka": 29870.2,
+      "Slatina": 25609.5
+    },
+    "v10_fit_2020_2026": {
+      "Brezova": 20668.7,
+      "Bystrice": 81438.5,
+      "Dolina": 34675.5,
+      "Hradiste": 20698.1,
+      "Kamenice": 52629.3,
+      "Luhy": 57539.1,
+      "Skalka": 30117.3,
+      "Slatina": 26070.8
+    },
+    "v11_len_weighted_nls": {
+      "Brezova": 20660.3,
+      "Bystrice": 81381.5,
+      "Dolina": 34669.4,
+      "Hradiste": 20686.7,
+      "Kamenice": 52603.4,
+      "Luhy": 57534.4,
+      "Skalka": 30124.9,
+      "Slatina": 26062.1
+    },
+    "v12_per_basin_tau": {
+      "Brezova": 20657.6,
+      "Bystrice": 81391.8,
+      "Dolina": 34674.4,
+      "Hradiste": 20687.0,
+      "Kamenice": 52604.8,
+      "Luhy": 57541.0,
+      "Skalka": 30126.7,
+      "Slatina": 26064.6
+    },
+    "v13_ma_28wk": {
+      "Brezova": 20233.1,
+      "Bystrice": 80296.6,
+      "Dolina": 34245.8,
+      "Hradiste": 20362.5,
+      "Kamenice": 52580.6,
+      "Luhy": 56716.8,
+      "Skalka": 29955.4,
+      "Slatina": 25831.1
+    }
+  },
+  "variants_step2": {
+    "v01_golden_softplus": {
+      "Brezova": 3382.84,
+      "Bystrice": 1814.77,
+      "Dolina": 7648.73,
+      "Hradiste": 2489.54,
+      "Kamenice": 2543.01,
+      "Luhy": 1291.63,
+      "Skalka": 2648.4,
+      "Slatina": 1615.19
+    },
+    "v02_fixed_cubic_p3": {
+      "Brezova": 3300.59,
+      "Bystrice": 1755.17,
+      "Dolina": 7393.39,
+      "Hradiste": 2413.01,
+      "Kamenice": 2544.89,
+      "Luhy": 1256.62,
+      "Skalka": 2556.66,
+      "Slatina": 1594.0
+    },
+    "v03_pooled_p_hyd": {
+      "Brezova": 3401.7,
+      "Bystrice": 1807.8,
+      "Dolina": 7603.36,
+      "Hradiste": 2487.3,
+      "Kamenice": 2545.58,
+      "Luhy": 1291.41,
+      "Skalka": 2643.79,
+      "Slatina": 1628.39
+    },
+    "v04_huber_quad_pinch": {
+      "Brezova": 3227.41,
+      "Bystrice": 1866.22,
+      "Dolina": 7583.69,
+      "Hradiste": 2543.12,
+      "Kamenice": 2570.05,
+      "Luhy": 1331.7,
+      "Skalka": 2640.45,
+      "Slatina": 1657.38
+    },
+    "v05_piecewise_hinge": {
+      "Brezova": 2983.99,
+      "Bystrice": 1880.61,
+      "Dolina": 7303.84,
+      "Hradiste": 2536.99,
+      "Kamenice": 2577.96,
+      "Luhy": 1352.8,
+      "Skalka": 2561.4,
+      "Slatina": 1683.48
+    },
+    "v06_rad_exp_085": {
+      "Brezova": 3391.43,
+      "Bystrice": 1816.71,
+      "Dolina": 7662.03,
+      "Hradiste": 2493.04,
+      "Kamenice": 2542.82,
+      "Luhy": 1292.3,
+      "Skalka": 2653.67,
+      "Slatina": 1615.13
+    },
+    "v07_rad_exp_072": {
+      "Brezova": 3369.83,
+      "Bystrice": 1810.92,
+      "Dolina": 7623.69,
+      "Hradiste": 2482.91,
+      "Kamenice": 2543.21,
+      "Luhy": 1290.06,
+      "Skalka": 2639.51,
+      "Slatina": 1614.53
+    },
+    "v08_per_loop_gamma": {
+      "Brezova": 3401.35,
+      "Bystrice": 1813.96,
+      "Dolina": 7594.5,
+      "Hradiste": 2492.18,
+      "Kamenice": 2543.24,
+      "Luhy": 1291.11,
+      "Skalka": 2651.59,
+      "Slatina": 1614.21
+    },
+    "v09_eb_shrunk_gamma": {
+      "Brezova": 3401.33,
+      "Bystrice": 1814.01,
+      "Dolina": 7594.77,
+      "Hradiste": 2492.27,
+      "Kamenice": 2543.25,
+      "Luhy": 1291.13,
+      "Skalka": 2651.55,
+      "Slatina": 1614.22
+    },
+    "v10_fit_2022_2026": {
+      "Brezova": 3403.65,
+      "Bystrice": 1814.4,
+      "Dolina": 7662.36,
+      "Hradiste": 2491.47,
+      "Kamenice": 2543.53,
+      "Luhy": 1290.7,
+      "Skalka": 2651.91,
+      "Slatina": 1614.01
+    },
+    "v11_fit_2021_2025": {
+      "Brezova": 3375.42,
+      "Bystrice": 1815.3,
+      "Dolina": 7643.41,
+      "Hradiste": 2492.91,
+      "Kamenice": 2543.83,
+      "Luhy": 1291.5,
+      "Skalka": 2646.61,
+      "Slatina": 1615.79
+    },
+    "v12_derate_and_winter_only": {
+      "Brezova": 3386.19,
+      "Bystrice": 1815.96,
+      "Dolina": 7656.58,
+      "Hradiste": 2491.6,
+      "Kamenice": 2543.82,
+      "Luhy": 1292.1,
+      "Skalka": 2650.95,
+      "Slatina": 1615.36
+    },
+    "v13_include_modern_pinch": {
+      "Brezova": 3376.56,
+      "Bystrice": 1815.08,
+      "Dolina": 7641.64,
+      "Hradiste": 2489.32,
+      "Kamenice": 2542.99,
+      "Luhy": 1292.09,
+      "Skalka": 2646.73,
+      "Slatina": 1615.74
+    },
+    "v14_mc_tret_propagation": {
+      "Brezova": 3425.94,
+      "Bystrice": 1822.97,
+      "Dolina": 7719.91,
+      "Hradiste": 2503.15,
+      "Kamenice": 2546.78,
+      "Luhy": 1295.84,
+      "Skalka": 2668.84,
+      "Slatina": 1619.81
+    }
+  },
+  "variants_step3": {
+    "v01_golden_weibull_365d": {
+      "Brezova": 1593.5,
+      "Bystrice": 4127.9,
+      "Dolina": 3999.5,
+      "Hradiste": 42944.3,
+      "Kamenice": 1879.6,
+      "Luhy": 519.9,
+      "Skalka": 1560.8,
+      "Slatina": 23648.1
+    },
+    "v02_gamma_pm": {
+      "Brezova": 1630.1,
+      "Bystrice": 4390.2,
+      "Dolina": 4195.8,
+      "Hradiste": 43287.3,
+      "Kamenice": 1918.9,
+      "Luhy": 519.9,
+      "Skalka": 1589.2,
+      "Slatina": 24684.1
+    },
+    "v03_lognormal_pm": {
+      "Brezova": 1627.0,
+      "Bystrice": 4540.6,
+      "Dolina": 4255.5,
+      "Hradiste": 43582.8,
+      "Kamenice": 1922.2,
+      "Luhy": 513.7,
+      "Skalka": 1594.9,
+      "Slatina": 24832.3
+    },
+    "v04_piecewise_3bin_pm": {
+      "Brezova": 1453.2,
+      "Bystrice": 4246.7,
+      "Dolina": 4023.8,
+      "Hradiste": 44852.4,
+      "Kamenice": 1796.4,
+      "Luhy": 509.0,
+      "Skalka": 1544.9,
+      "Slatina": 23358.1
+    },
+    "v05_piecewise_4bin_pm": {
+      "Brezova": 1534.7,
+      "Bystrice": 4224.9,
+      "Dolina": 4026.4,
+      "Hradiste": 44588.2,
+      "Kamenice": 1841.8,
+      "Luhy": 519.2,
+      "Skalka": 1546.3,
+      "Slatina": 23487.4
+    },
+    "v06_pooled_k0_weibull": {
+      "Brezova": 1595.3,
+      "Bystrice": 4129.5,
+      "Dolina": 3985.9,
+      "Hradiste": 43118.0,
+      "Kamenice": 1875.3,
+      "Luhy": 519.7,
+      "Skalka": 1567.4,
+      "Slatina": 23480.6
+    },
+    "v07_rcer_prior_12": {
+      "Brezova": 1591.9,
+      "Bystrice": 4125.9,
+      "Dolina": 3996.9,
+      "Hradiste": 42934.9,
+      "Kamenice": 1877.8,
+      "Luhy": 519.4,
+      "Skalka": 1559.3,
+      "Slatina": 23632.8
+    },
+    "v08_rcer_prior_16": {
+      "Brezova": 1594.0,
+      "Bystrice": 4128.7,
+      "Dolina": 4000.5,
+      "Hradiste": 42948.0,
+      "Kamenice": 1880.3,
+      "Luhy": 520.1,
+      "Skalka": 1561.4,
+      "Slatina": 23654.0
+    },
+    "v09_fit_2022_2026": {
+      "Brezova": 1700.0,
+      "Bystrice": 4224.2,
+      "Dolina": 4080.2,
+      "Hradiste": 43468.1,
+      "Kamenice": 2064.8,
+      "Luhy": 600.3,
+      "Skalka": 1657.0,
+      "Slatina": 24885.2
+    },
+    "v10_weekly_52step_prop": {
+      "Brezova": 1592.7,
+      "Bystrice": 4149.1,
+      "Dolina": 4014.7,
+      "Hradiste": 42975.6,
+      "Kamenice": 1880.8,
+      "Luhy": 518.1,
+      "Skalka": 1557.5,
+      "Slatina": 23759.4
+    },
+    "v11_eb_shrunk_nu1": {
+      "Brezova": 1599.6,
+      "Bystrice": 3983.2,
+      "Dolina": 3946.1,
+      "Hradiste": 41912.8,
+      "Kamenice": 1927.2,
+      "Luhy": 555.1,
+      "Skalka": 1673.0,
+      "Slatina": 23591.0
+    },
+    "v12_mc_forward_seed1": {
+      "Brezova": 1592.4,
+      "Bystrice": 4110.5,
+      "Dolina": 4006.6,
+      "Hradiste": 42905.7,
+      "Kamenice": 1848.3,
+      "Luhy": 517.2,
+      "Skalka": 1570.3,
+      "Slatina": 23669.2
+    },
+    "v13_mc_forward_seed2": {
+      "Brezova": 1584.3,
+      "Bystrice": 4123.1,
+      "Dolina": 3997.4,
+      "Hradiste": 42962.2,
+      "Kamenice": 1918.5,
+      "Luhy": 524.2,
+      "Skalka": 1568.2,
+      "Slatina": 23689.6
+    }
+  },
+  "valid_route_examples": {
+    "s1_untransformed_nls_bystrice": 81482.4,
+    "s1_tanh_bystrice": 81386.0,
+    "s1_ma28_bystrice": 80296.6,
+    "s2_fixed_cubic_p3_dolina": 7393.39,
+    "s2_fixed_cubic_p3_log_dolina": 7952.23,
+    "s2_hinge_dolina": 7303.84,
+    "s2_per_loop_gamma_dolina": 7594.5,
+    "s3_gamma_pm_hradiste": 43287.3,
+    "s3_lognormal_pm_hradiste": 43582.8,
+    "s3_piecewise_3bin_hradiste": 44852.4,
+    "s3_weekly_52step_hradiste": 42975.6
+  },
+  "verifiable_benchmarks": {
+    "s1_ols_u_bystrice": 68557.3,
+    "s1_ols_q_bystrice": 70194.4,
+    "f1_pure_pratio_mae": 0.2801,
+    "s3_static_midpoint_slatina_burden": 2016.61,
+    "s3_static_midpoint_top3": [
+      "Bystrice",
+      "Dolina",
+      "Slatina"
+    ],
+    "s3_no27_conv_slatina_gj": 27273.2,
+    "s3_no27_conv_slatina_burden": 1737.28,
+    "s3_nomandate_slatina_gj": 85010.1,
+    "s3_nomandate_slatina_burden": 3369.37,
+    "s3_nomandate_top3": [
+      "Slatina",
+      "Bystrice",
+      "Hradiste"
+    ]
+  },
+  "composite_falsification_golden": 0.0311,
+  "falsification": {
+    "f1_golden": 0.0013,
+    "f1_rivals": {
+      "direct": 1.5401,
+      "rigorous": 1.412,
+      "ofs": 0.7324,
+      "cutoff": 1.6734,
+      "over": 2.1752
+    },
+    "f2_golden": 0.0281,
+    "f2_rivals": {
+      "direct": 0.8428,
+      "rigorous": 0.7067,
+      "ofs": 0.7019,
+      "cutoff": 0.6325,
+      "over": 2.968
+    },
+    "f3_golden": 0.0638,
+    "f3_rivals": {
+      "direct": 0.7719,
+      "rigorous": 0.721,
+      "ofs": 0.4468,
+      "cutoff": 0.61,
+      "over": 0.7246
+    },
+    "composite_golden": 0.0311,
+    "composite_direct": 1.0516,
+    "composite_rigorous": 0.9466
+  },
+  "cartesian": {
+    "total": 2366,
+    "top3_flips": 0,
+    "runner_up_flips": 0,
+    "min_gap_3_4": 324.9,
+    "min_screen_margin": 30.0,
+    "max_spread": {
+      "Brezova": 87.6,
+      "Bystrice": 87.2,
+      "Dolina": 82.9,
+      "Hradiste": 66.9,
+      "Kamenice": 12.0,
+      "Luhy": 59.1,
+      "Skalka": 22.2,
+      "Slatina": 45.2
+    }
+  },
+  "derived_constants": {
+    "runner_screen_margin": 98.48,
+    "weeks_to_gj_factor": 0.6048,
+    "cp_water_kj_kg_k": 4.186,
+    "seconds_per_hour": 3600,
+    "hours_per_halfday": 12,
+    "delta_t_floor_c": 20,
+    "scada_dt_hard_floor_c": 7.5,
+    "scada_dt_cond_cap_c": 8.5,
+    "rad_exponent": 0.78,
+    "days_per_year": 365,
+    "halfdays_per_year": 730,
+    "n_branches": 64,
+    "n_weeks_8yr": 416,
+    "n_weeks_30yr": 1560,
+    "n_halfdays_6yr": 4380,
+    "n_substations_per_loop": 300,
+    "n_s1_variants": 13,
+    "n_s2_variants": 14,
+    "n_s3_variants": 13,
+    "p_cubic_fixed": 3.0,
+    "ma_window_weeks": 28,
+    "weekly_steps": 52,
+    "czk_to_kczk_divisor": 1000
+  },
+  "params": {
+    "s1": {
+      "tau_weeks": 19.53,
+      "s0_midpoint": 1.471,
+      "ws_width": 2.257,
+      "alpha_alluvial_duct": 7.815,
+      "alpha_alluvial_direct": 2.154,
+      "alpha_sandy_loam": 0.647,
+      "alpha_limestone_dry": 0.028
+    },
+    "s2": {
+      "c0_crit_c": 63.33,
+      "c1_crit_c": 37.38,
+      "s_pinch_c": 3.462,
+      "p_hyd_mean": 2.942,
+      "gammas": {
+        "Brezova": 1.581,
+        "Bystrice": 1.076,
+        "Dolina": 1.434,
+        "Hradiste": 1.206,
+        "Kamenice": 0.0,
+        "Luhy": 0.88,
+        "Skalka": 1.361,
+        "Slatina": 0.733
+      }
+    },
+    "s3": {
+      "Brezova": {
+        "lam1": 0.422,
+        "r_cer": 0.149,
+        "nu1": 2.069,
+        "k0": 3.149,
+        "eta0": 1.383
+      },
+      "Bystrice": {
+        "lam1": 0.369,
+        "r_cer": 0.149,
+        "nu1": 0.223,
+        "k0": 3.126,
+        "eta0": 1.994
+      },
+      "Dolina": {
+        "lam1": 0.425,
+        "r_cer": 0.149,
+        "nu1": 0.617,
+        "k0": 3.09,
+        "eta0": 1.838
+      },
+      "Hradiste": {
+        "lam1": 1.679,
+        "r_cer": 0.149,
+        "nu1": 0.087,
+        "k0": 3.181,
+        "eta0": 3.744
+      },
+      "Kamenice": {
+        "lam1": 0.617,
+        "r_cer": 0.149,
+        "nu1": 5.102,
+        "k0": 3.077,
+        "eta0": 1.531
+      },
+      "Luhy": {
+        "lam1": 0.737,
+        "r_cer": 0.149,
+        "nu1": 10.412,
+        "k0": 3.114,
+        "eta0": 1.432
+      },
+      "Skalka": {
+        "lam1": 0.967,
+        "r_cer": 0.149,
+        "nu1": 15.577,
+        "k0": 3.229,
+        "eta0": 1.553
+      },
+      "Slatina": {
+        "lam1": 0.935,
+        "r_cer": 0.149,
+        "nu1": 1.164,
+        "k0": 3.04,
+        "eta0": 2.045
+      }
+    }
+  },
+  "loops": {
+    "Bystrice": {
+      "rank": 1,
+      "loop_name": "Bystrice",
+      "river_basin": 0,
+      "route_km": 27.6,
+      "p_heat_czk_gj": 738.0,
+      "p_elec_czk_mwh": 3620.0,
+      "conn_mw": 44.5,
+      "f_leg": 0.66,
+      "q_cond_2027_gj": 81386.0,
+      "e_pump_2027_mwh": 1814.77,
+      "q_bypass_2027_gj": 4127.9,
+      "cost_cond_kczk": 60062.86,
+      "cost_pump_kczk": 6569.46,
+      "cost_bypass_kczk": 3046.39,
+      "total_cost_kczk": 69678.71,
+      "burden_kczk_km_yr": 2524.59,
+      "margin_vs_screen": 814.59,
+      "status": "ADMIT_2027_MODERNIZATION",
+      "band_s1": [
+        78270.4,
+        83827.57
+      ],
+      "band_s2": [
+        1742.63,
+        1896.43
+      ],
+      "band_s3": [
+        3700.0,
+        4596.37
+      ],
+      "cart_spread_kczk_km": 87.16
+    },
+    "Hradiste": {
+      "rank": 2,
+      "loop_name": "Hradiste",
+      "river_basin": 1,
+      "route_km": 24.4,
+      "p_heat_czk_gj": 742.0,
+      "p_elec_czk_mwh": 3650.0,
+      "conn_mw": 49.0,
+      "f_leg": 0.74,
+      "q_cond_2027_gj": 20688.5,
+      "e_pump_2027_mwh": 2489.54,
+      "q_bypass_2027_gj": 42944.3,
+      "cost_cond_kczk": 15350.9,
+      "cost_pump_kczk": 9086.82,
+      "cost_bypass_kczk": 31864.69,
+      "total_cost_kczk": 56302.42,
+      "burden_kczk_km_yr": 2307.48,
+      "margin_vs_screen": 597.48,
+      "status": "ADMIT_2027_MODERNIZATION",
+      "band_s1": [
+        19910.76,
+        21309.21
+      ],
+      "band_s2": [
+        2395.0,
+        2601.57
+      ],
+      "band_s3": [
+        40450.0,
+        45146.34
+      ],
+      "cart_spread_kczk_km": 66.93
+    },
+    "Dolina": {
+      "rank": 3,
+      "loop_name": "Dolina",
+      "river_basin": 0,
+      "route_km": 25.6,
+      "p_heat_czk_gj": 728.0,
+      "p_elec_czk_mwh": 3760.0,
+      "conn_mw": 47.0,
+      "f_leg": 0.88,
+      "q_cond_2027_gj": 34672.0,
+      "e_pump_2027_mwh": 7648.73,
+      "q_bypass_2027_gj": 3999.5,
+      "cost_cond_kczk": 25241.21,
+      "cost_pump_kczk": 28759.24,
+      "cost_bypass_kczk": 2911.62,
+      "total_cost_kczk": 56912.07,
+      "burden_kczk_km_yr": 2223.13,
+      "margin_vs_screen": 513.13,
+      "status": "ADMIT_2027_MODERNIZATION",
+      "band_s1": [
+        33478.43,
+        35712.15
+      ],
+      "band_s2": [
+        7262.23,
+        7992.93
+      ],
+      "band_s3": [
+        3800.0,
+        4286.4
+      ],
+      "cart_spread_kczk_km": 82.93
+    },
+    "Kamenice": {
+      "rank": 4,
+      "loop_name": "Kamenice",
+      "river_basin": 2,
+      "route_km": 26.8,
+      "p_heat_czk_gj": 722.0,
+      "p_elec_czk_mwh": 3590.0,
+      "conn_mw": 45.0,
+      "f_leg": 0.0,
+      "q_cond_2027_gj": 52604.9,
+      "e_pump_2027_mwh": 2543.01,
+      "q_bypass_2027_gj": 1879.6,
+      "cost_cond_kczk": 37980.71,
+      "cost_pump_kczk": 9129.41,
+      "cost_bypass_kczk": 1357.07,
+      "total_cost_kczk": 48467.18,
+      "burden_kczk_km_yr": 1808.48,
+      "margin_vs_screen": 98.48,
+      "status": "RUNNER_UP_2027",
+      "band_s1": [
+        51026.71,
+        54183.0
+      ],
+      "band_s2": [
+        2466.72,
+        2657.45
+      ],
+      "band_s3": [
+        1769.54,
+        2100.0
+      ],
+      "cart_spread_kczk_km": 11.97
+    },
+    "Slatina": {
+      "rank": 5,
+      "loop_name": "Slatina",
+      "river_basin": 2,
+      "route_km": 25.4,
+      "p_heat_czk_gj": 718.0,
+      "p_elec_czk_mwh": 3610.0,
+      "conn_mw": 48.0,
+      "f_leg": 0.45,
+      "q_cond_2027_gj": 26063.8,
+      "e_pump_2027_mwh": 1615.19,
+      "q_bypass_2027_gj": 23648.1,
+      "cost_cond_kczk": 18713.84,
+      "cost_pump_kczk": 5830.82,
+      "cost_bypass_kczk": 16979.31,
+      "total_cost_kczk": 41523.96,
+      "burden_kczk_km_yr": 1634.8,
+      "margin_vs_screen": -75.2,
+      "status": "DEFER_BELOW_SCREEN",
+      "band_s1": [
+        25281.92,
+        26845.75
+      ],
+      "band_s2": [
+        1566.73,
+        1692.43
+      ],
+      "band_s3": [
+        20300.0,
+        25037.95
+      ],
+      "cart_spread_kczk_km": 45.21
+    },
+    "Luhy": {
+      "rank": 6,
+      "loop_name": "Luhy",
+      "river_basin": 0,
+      "route_km": 28.2,
+      "p_heat_czk_gj": 712.0,
+      "p_elec_czk_mwh": 3560.0,
+      "conn_mw": 41.5,
+      "f_leg": 0.54,
+      "q_cond_2027_gj": 57536.8,
+      "e_pump_2027_mwh": 1291.63,
+      "q_bypass_2027_gj": 519.9,
+      "cost_cond_kczk": 40966.21,
+      "cost_pump_kczk": 4598.21,
+      "cost_bypass_kczk": 370.17,
+      "total_cost_kczk": 45934.59,
+      "burden_kczk_km_yr": 1628.89,
+      "margin_vs_screen": -81.11,
+      "status": "DEFER_BELOW_SCREEN",
+      "band_s1": [
+        55100.0,
+        59262.92
+      ],
+      "band_s2": [
+        1247.0,
+        1362.42
+      ],
+      "band_s3": [
+        499.85,
+        609.38
+      ],
+      "cart_spread_kczk_km": 59.1
+    },
+    "Skalka": {
+      "rank": 7,
+      "loop_name": "Skalka",
+      "river_basin": 2,
+      "route_km": 24.0,
+      "p_heat_czk_gj": 732.0,
+      "p_elec_czk_mwh": 3640.0,
+      "conn_mw": 46.5,
+      "f_leg": 0.835,
+      "q_cond_2027_gj": 30126.4,
+      "e_pump_2027_mwh": 2648.4,
+      "q_bypass_2027_gj": 1560.8,
+      "cost_cond_kczk": 22052.55,
+      "cost_pump_kczk": 9640.16,
+      "cost_bypass_kczk": 1142.51,
+      "total_cost_kczk": 32835.21,
+      "burden_kczk_km_yr": 1368.13,
+      "margin_vs_screen": -341.87,
+      "status": "DEFER_BELOW_SCREEN",
+      "band_s1": [
+        29222.64,
+        31030.23
+      ],
+      "band_s2": [
+        2540.0,
+        2770.0
+      ],
+      "band_s3": [
+        1513.98,
+        1685.85
+      ],
+      "cart_spread_kczk_km": 22.21
+    },
+    "Brezova": {
+      "rank": 8,
+      "loop_name": "Brezova",
+      "river_basin": 1,
+      "route_km": 25.0,
+      "p_heat_czk_gj": 715.0,
+      "p_elec_czk_mwh": 3680.0,
+      "conn_mw": 41.0,
+      "f_leg": 0.97,
+      "q_cond_2027_gj": 20661.9,
+      "e_pump_2027_mwh": 3382.84,
+      "q_bypass_2027_gj": 1593.5,
+      "cost_cond_kczk": 14773.27,
+      "cost_pump_kczk": 12448.86,
+      "cost_bypass_kczk": 1139.32,
+      "total_cost_kczk": 28361.45,
+      "burden_kczk_km_yr": 1134.46,
+      "margin_vs_screen": -575.54,
+      "status": "DEFER_BELOW_SCREEN",
+      "band_s1": [
+        19701.82,
+        21281.77
+      ],
+      "band_s2": [
+        2939.79,
+        3535.07
+      ],
+      "band_s3": [
+        1428.57,
+        1724.64
+      ],
+      "cart_spread_kczk_km": 87.59
+    }
+  },
+  "ranked_loops": [
+    "Bystrice",
+    "Hradiste",
+    "Dolina",
+    "Kamenice",
+    "Slatina",
+    "Luhy",
+    "Skalka",
+    "Brezova"
   ],
-  "prior updated on lockouts with calls": 10,
-  "restarts": 16,
-  "seed": 22401,
-  "small lateral minutes": 90,
-  "small laterals": [
-   3,
-   10
-  ],
-  "stray rate": 0.002,
-  "stray rate battery": [
-   0.001,
-   0.005
-  ],
-  "stream base": 700,
-  "sustained minutes": 5,
-  "whole phase within per cent": 10
- },
- "customers": {
-  "Ash Creek 1": 1460,
-  "Ash Creek 2": 1120,
-  "Cienega 1": 980,
-  "Cienega 2": 1240,
-  "Mesquite Flat 1": 1380,
-  "Mesquite Flat 2": 860,
-  "Pinnacle 1": 1180,
-  "Pinnacle 2": 940,
-  "Sand Tank 1": 1320,
-  "Sand Tank 2": 1040,
-  "Turkey Creek 1": 1210,
-  "Turkey Creek 2": 780
- },
- "customers in all": 13510,
- "direct list": [
-  "Ash Creek 1",
-  "Cienega 1",
-  "Cienega 2",
-  "Mesquite Flat 2",
-  "Pinnacle 1"
- ],
- "effort R1": {
-  "Ash Creek 1": 448754,
-  "Ash Creek 2": 85609,
-  "Cienega 2": 121309,
-  "Mesquite Flat 2": 159274,
-  "Sand Tank 2": 83648
- },
- "effort R2": {
-  "one": 357,
-  "three": 23,
-  "two": 28
- },
- "effort R3": {
-  "Ash Creek 1": 457,
-  "Ash Creek 2": 501,
-  "Cienega 1": 1557,
-  "Cienega 2": 927,
-  "Mesquite Flat 1": 1352,
-  "Mesquite Flat 2": 1100,
-  "Pinnacle 1": 2402,
-  "Pinnacle 2": 219,
-  "Sand Tank 1": 537,
-  "Sand Tank 2": 574,
-  "Turkey Creek 1": 1038,
-  "Turkey Creek 2": 260
- },
- "effort R4": {
-  "calling, 00:00 to 05:00": 0.01,
-  "calling, 07:00": 0.443,
-  "share left after confirmation": 0.342
- },
- "effort R5": {
-  "Ash Creek 1": 187287,
-  "Ash Creek 2": 130594,
-  "Cienega 1": 128615,
-  "Cienega 2": 123433,
-  "Mesquite Flat 1": 111429,
-  "Mesquite Flat 2": 125802,
-  "Pinnacle 1": 127010,
-  "Pinnacle 2": 99217,
-  "Sand Tank 1": 200764,
-  "Sand Tank 2": 127726,
-  "Turkey Creek 1": 131495,
-  "Turkey Creek 2": 227468
- },
- "effort R6": {
-  "held-out year off by": 0.0115,
-  "like pairs that differ": 0.081,
-  "small laterals inside 90 minutes": 0.543
- },
- "effort R7": [
-  "Ash Creek 1",
-  "Mesquite Flat 2",
-  "Pinnacle 1",
-  "Turkey Creek 2"
- ],
- "entered times": {
-  "at the entered time": 0,
-  "at the performed time": 51,
-  "breaker customer-minutes": {
-   "Ash Creek 1": 597313,
-   "Ash Creek 2": 91676,
-   "Cienega 2": 123941,
-   "Mesquite Flat 2": 254165,
-   "Sand Tank 2": 168338
-  },
-  "entered later, median minutes": 8.8,
-  "list": [
-   "Ash Creek 1",
-   "Mesquite Flat 2",
-   "Pinnacle 1",
-   "Sand Tank 2",
-   "Turkey Creek 2"
-  ],
-  "lockouts' breaker closes": 51,
-  "saidi": {
-   "Ash Creek 1": 570.9,
-   "Ash Creek 2": 246.7,
-   "Cienega 1": 260.2,
-   "Cienega 2": 260.8,
-   "Mesquite Flat 1": 171.9,
-   "Mesquite Flat 2": 570.9,
-   "Pinnacle 1": 336.8,
-   "Pinnacle 2": 118.0,
-   "Sand Tank 1": 196.7,
-   "Sand Tank 2": 321.5,
-   "Turkey Creek 1": 192.1,
-   "Turkey Creek 2": 330.0
+  "controls_2026": {
+    "cond_gj": {
+      "Brezova": 8623.22,
+      "Bystrice": 19564.11,
+      "Dolina": 11146.65,
+      "Hradiste": 11133.55,
+      "Kamenice": 51349.49,
+      "Luhy": 10135.77,
+      "Skalka": 24047.44,
+      "Slatina": 16307.21
+    },
+    "pump_mwh": {
+      "Brezova": 1116.032,
+      "Bystrice": 1075.494,
+      "Dolina": 1868.642,
+      "Hradiste": 1753.034,
+      "Kamenice": 2766.279,
+      "Luhy": 925.72,
+      "Skalka": 773.422,
+      "Slatina": 1232.526
+    },
+    "visits": {
+      "Brezova": 248,
+      "Bystrice": 185,
+      "Dolina": 194,
+      "Hradiste": 86,
+      "Kamenice": 229,
+      "Luhy": 251,
+      "Skalka": 245,
+      "Slatina": 175
+    }
   }
- },
- "gaps on the year": {
-  "outages": 1489,
-  "starts 00:00 to 05:00": 0.045
- },
- "ledger list": [
-  "Ash Creek 1",
-  "Cienega 1",
-  "Cienega 2",
-  "Mesquite Flat 2",
-  "Pinnacle 1"
- ],
- "ledger over conformed, bank customers interrupted": [
-  1.599,
-  3.58
- ],
- "ledger over conformed, fuse and transformer customer-minutes": [
-  0.546,
-  0.664
- ],
- "line": 300.0,
- "minutes to the phone where SCADA timed the trip": 1.99,
- "missed by the ledger": "Turkey Creek 2",
- "nearest approach": {
-  "listed": 323.1,
-  "unlisted": 279.6
- },
- "perturbations": [
-  {
-   "answer": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "input": "share left after confirmation x 0.8",
-   "nearest": "Turkey Creek 2",
-   "saidi": 314.2
-  },
-  {
-   "answer": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "input": "share left after confirmation x 1.2",
-   "nearest": "Cienega 1",
-   "saidi": 265.8
-  },
-  {
-   "answer": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "input": "calling rate x 0.8",
-   "nearest": "Cienega 1",
-   "saidi": 270.8
-  },
-  {
-   "answer": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "input": "minutes to the phone x 0.8",
-   "nearest": "Turkey Creek 2",
-   "saidi": 329.0
-  },
-  {
-   "answer": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "input": "calling rate x 1.2",
-   "nearest": "Turkey Creek 2",
-   "saidi": 309.5
-  },
-  {
-   "answer": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "input": "minutes to the phone x 1.2",
-   "nearest": "Turkey Creek 2",
-   "saidi": 331.0
-  },
-  {
-   "answer": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "input": "stray rate halved",
-   "nearest": "Turkey Creek 2",
-   "saidi": 330.0
-  },
-  {
-   "answer": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "input": "stray rate 0.005",
-   "nearest": "Cienega 1",
-   "saidi": 277.6
-  },
-  {
-   "answer": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "input": "even prior on units",
-   "nearest": "Turkey Creek 2",
-   "saidi": 330.0
-  }
- ],
- "policy": 412,
- "refused": {
-  "2": [],
-  "3": [
-   "three-hour blocks",
-   "two-hour blocks"
-  ]
- },
- "rejected": "Cienega 1 and Cienega 2",
- "rivals": {
-  "step 2: callers": {
-   "inside": 0,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Turkey Creek 2"
-   ],
-   "rejected": true,
-   "saidi": {
-    "Ash Creek 1": 463.1,
-    "Ash Creek 2": 238.5,
-    "Cienega 1": 237.9,
-    "Cienega 2": 254.2,
-    "Mesquite Flat 1": 168.1,
-    "Mesquite Flat 2": 404.9,
-    "Pinnacle 1": 276.8,
-    "Pinnacle 2": 114.3,
-    "Sand Tank 1": 182.3,
-    "Sand Tank 2": 222.7,
-    "Turkey Creek 1": 188.6,
-    "Turkey Creek 2": 327.2
-   },
-   "score": 57.5,
-   "tests": [
-    {
-     "record": 0.2,
-     "rejects": true,
-     "rival": 0.3458,
-     "statistic": "pairs of lockouts with the same laterals calling whose figures differ by over 15 per cent (share of 347)",
-     "z": null
-    },
-    {
-     "record": 0.05,
-     "rejects": false,
-     "rival": 0.0,
-     "statistic": "lockouts where the figure is under the laterals that called twice or more (share)",
-     "z": null
-    },
-    {
-     "record": 0.18,
-     "rejects": true,
-     "rival": 0.4608,
-     "statistic": "lockouts where the figure is no whole number of phases, over 10 per cent off (share)",
-     "z": null
-    }
-   ]
-  },
-  "step 2: calls floored": {
-   "inside": 1,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "rejected": true,
-   "saidi": {
-    "Ash Creek 1": 463.7,
-    "Ash Creek 2": 262.7,
-    "Cienega 1": 248.7,
-    "Cienega 2": 263.4,
-    "Mesquite Flat 1": 177.0,
-    "Mesquite Flat 2": 432.9,
-    "Pinnacle 1": 317.1,
-    "Pinnacle 2": 114.3,
-    "Sand Tank 1": 190.4,
-    "Sand Tank 2": 222.9,
-    "Turkey Creek 1": 216.4,
-    "Turkey Creek 2": 336.1
-   },
-   "score": 72.5,
-   "tests": [
-    {
-     "record": 0.2,
-     "rejects": true,
-     "rival": 0.6167,
-     "statistic": "pairs of lockouts with the same laterals calling whose figures differ by over 15 per cent (share of 347)",
-     "z": null
-    },
-    {
-     "record": 0.05,
-     "rejects": false,
-     "rival": 0.0,
-     "statistic": "lockouts where the figure is under the laterals that called twice or more (share)",
-     "z": null
-    },
-    {
-     "record": 0.18,
-     "rejects": true,
-     "rival": 0.4951,
-     "statistic": "lockouts where the figure is no whole number of phases, over 10 per cent off (share)",
-     "z": null
-    }
-   ]
-  },
-  "step 2: calls over share": {
-   "inside": 1,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "rejected": true,
-   "saidi": {
-    "Ash Creek 1": 456.8,
-    "Ash Creek 2": 252.8,
-    "Cienega 1": 237.9,
-    "Cienega 2": 261.6,
-    "Mesquite Flat 1": 173.3,
-    "Mesquite Flat 2": 422.9,
-    "Pinnacle 1": 305.9,
-    "Pinnacle 2": 112.6,
-    "Sand Tank 1": 187.0,
-    "Sand Tank 2": 218.9,
-    "Turkey Creek 1": 216.7,
-    "Turkey Creek 2": 340.0
-   },
-   "score": 72.5,
-   "tests": [
-    {
-     "record": 0.2,
-     "rejects": true,
-     "rival": 0.781,
-     "statistic": "pairs of lockouts with the same laterals calling whose figures differ by over 15 per cent (share of 347)",
-     "z": null
-    },
-    {
-     "record": 0.05,
-     "rejects": true,
-     "rival": 0.076,
-     "statistic": "lockouts where the figure is under the laterals that called twice or more (share)",
-     "z": null
-    },
-    {
-     "record": 0.18,
-     "rejects": true,
-     "rival": 0.6275,
-     "statistic": "lockouts where the figure is no whole number of phases, over 10 per cent off (share)",
-     "z": null
-    }
-   ]
-  },
-  "step 2: calls over share by block": {
-   "inside": 1,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Turkey Creek 2"
-   ],
-   "rejected": true,
-   "saidi": {
-    "Ash Creek 1": 461.3,
-    "Ash Creek 2": 262.7,
-    "Cienega 1": 230.4,
-    "Cienega 2": 255.5,
-    "Mesquite Flat 1": 174.6,
-    "Mesquite Flat 2": 431.4,
-    "Pinnacle 1": 299.9,
-    "Pinnacle 2": 113.8,
-    "Sand Tank 1": 179.2,
-    "Sand Tank 2": 220.1,
-    "Turkey Creek 1": 213.9,
-    "Turkey Creek 2": 336.1
-   },
-   "score": 57.5,
-   "tests": [
-    {
-     "record": 0.2,
-     "rejects": true,
-     "rival": 0.7579,
-     "statistic": "pairs of lockouts with the same laterals calling whose figures differ by over 15 per cent (share of 347)",
-     "z": null
-    },
-    {
-     "record": 0.05,
-     "rejects": true,
-     "rival": 0.076,
-     "statistic": "lockouts where the figure is under the laterals that called twice or more (share)",
-     "z": null
-    },
-    {
-     "record": 0.18,
-     "rejects": true,
-     "rival": 0.6103,
-     "statistic": "lockouts where the figure is no whole number of phases, over 10 per cent off (share)",
-     "z": null
-    }
-   ]
-  },
-  "step 2: calls to thirds": {
-   "inside": 5,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "rejected": true,
-   "saidi": {
-    "Ash Creek 1": 469.1,
-    "Ash Creek 2": 272.3,
-    "Cienega 1": 271.5,
-    "Cienega 2": 258.7,
-    "Mesquite Flat 1": 188.3,
-    "Mesquite Flat 2": 455.9,
-    "Pinnacle 1": 340.2,
-    "Pinnacle 2": 116.0,
-    "Sand Tank 1": 197.3,
-    "Sand Tank 2": 228.1,
-    "Turkey Creek 1": 240.1,
-    "Turkey Creek 2": 339.9
-   },
-   "score": 72.5,
-   "tests": [
-    {
-     "record": 0.2,
-     "rejects": true,
-     "rival": 0.4006,
-     "statistic": "pairs of lockouts with the same laterals calling whose figures differ by over 15 per cent (share of 347)",
-     "z": null
-    },
-    {
-     "record": 0.05,
-     "rejects": true,
-     "rival": 0.0637,
-     "statistic": "lockouts where the figure is under the laterals that called twice or more (share)",
-     "z": null
-    },
-    {
-     "record": 0.18,
-     "rejects": true,
-     "rival": 0.5564,
-     "statistic": "lockouts where the figure is no whole number of phases, over 10 per cent off (share)",
-     "z": null
-    }
-   ]
-  },
-  "step 2: face": {
-   "inside": 0,
-   "list": [
-    "Ash Creek 1",
-    "Cienega 1",
-    "Cienega 2",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 1",
-    "Turkey Creek 2"
-   ],
-   "rejected": true,
-   "saidi": {
-    "Ash Creek 1": 530.8,
-    "Ash Creek 2": 272.3,
-    "Cienega 1": 465.6,
-    "Cienega 2": 346.7,
-    "Mesquite Flat 1": 282.6,
-    "Mesquite Flat 2": 603.6,
-    "Pinnacle 1": 544.3,
-    "Pinnacle 2": 136.7,
-    "Sand Tank 1": 287.1,
-    "Sand Tank 2": 276.0,
-    "Turkey Creek 1": 330.6,
-    "Turkey Creek 2": 390.9
-   },
-   "score": 57.5,
-   "tests": [
-    {
-     "record": 0.2,
-     "rejects": false,
-     "rival": 0.0,
-     "statistic": "pairs of lockouts with the same laterals calling whose figures differ by over 15 per cent (share of 347)",
-     "z": null
-    },
-    {
-     "record": 0.05,
-     "rejects": false,
-     "rival": 0.0,
-     "statistic": "lockouts where the figure is under the laterals that called twice or more (share)",
-     "z": null
-    },
-    {
-     "record": 0.18,
-     "rejects": false,
-     "rival": 0.0,
-     "statistic": "lockouts where the figure is no whole number of phases, over 10 per cent off (share)",
-     "z": null
-    },
-    {
-     "record": 642.3279,
-     "rejects": true,
-     "rival": 3813.0,
-     "statistic": "laterals of 12 services or more with no call, against what all-out predicts (count)",
-     "z": 145.5
-    }
-   ]
-  },
-  "step 2: golden": {
-   "inside": 12,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "rejected": false,
-   "saidi": {
-    "Ash Creek 1": 469.1,
-    "Ash Creek 2": 241.3,
-    "Cienega 1": 260.2,
-    "Cienega 2": 258.7,
-    "Mesquite Flat 1": 171.9,
-    "Mesquite Flat 2": 460.6,
-    "Pinnacle 1": 336.8,
-    "Pinnacle 2": 118.0,
-    "Sand Tank 1": 196.7,
-    "Sand Tank 2": 240.1,
-    "Turkey Creek 1": 192.1,
-    "Turkey Creek 2": 330.0
-   },
-   "score": 100.0,
-   "tests": [
-    {
-     "record": 0.2,
-     "rejects": false,
-     "rival": 0.0807,
-     "statistic": "pairs of lockouts with the same laterals calling whose figures differ by over 15 per cent (share of 347)",
-     "z": null
-    },
-    {
-     "record": 0.05,
-     "rejects": false,
-     "rival": 0.0,
-     "statistic": "lockouts where the figure is under the laterals that called twice or more (share)",
-     "z": null
-    },
-    {
-     "record": 0.18,
-     "rejects": false,
-     "rival": 0.0539,
-     "statistic": "lockouts where the figure is no whole number of phases, over 10 per cent off (share)",
-     "z": null
-    }
-   ]
-  },
-  "step 2: grossup": {
-   "inside": 2,
-   "list": [
-    "Ash Creek 1",
-    "Cienega 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "rejected": true,
-   "saidi": {
-    "Ash Creek 1": 474.5,
-    "Ash Creek 2": 243.3,
-    "Cienega 1": 318.3,
-    "Cienega 2": 264.6,
-    "Mesquite Flat 1": 175.7,
-    "Mesquite Flat 2": 495.0,
-    "Pinnacle 1": 447.4,
-    "Pinnacle 2": 118.9,
-    "Sand Tank 1": 243.3,
-    "Sand Tank 2": 235.4,
-    "Turkey Creek 1": 192.9,
-    "Turkey Creek 2": 331.3
-   },
-   "score": 57.5,
-   "tests": [
-    {
-     "record": 0.2,
-     "rejects": true,
-     "rival": 0.4467,
-     "statistic": "pairs of lockouts with the same laterals calling whose figures differ by over 15 per cent (share of 347)",
-     "z": null
-    },
-    {
-     "record": 0.05,
-     "rejects": false,
-     "rival": 0.0,
-     "statistic": "lockouts where the figure is under the laterals that called twice or more (share)",
-     "z": null
-    },
-    {
-     "record": 0.18,
-     "rejects": true,
-     "rival": 0.2598,
-     "statistic": "lockouts where the figure is no whole number of phases, over 10 per cent off (share)",
-     "z": null
-    }
-   ]
-  },
-  "step 2: third": {
-   "inside": 3,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Turkey Creek 2"
-   ],
-   "rejected": true,
-   "saidi": {
-    "Ash Creek 1": 469.1,
-    "Ash Creek 2": 219.5,
-    "Cienega 1": 245.7,
-    "Cienega 2": 250.5,
-    "Mesquite Flat 1": 148.3,
-    "Mesquite Flat 2": 428.0,
-    "Pinnacle 1": 255.9,
-    "Pinnacle 2": 116.0,
-    "Sand Tank 1": 197.3,
-    "Sand Tank 2": 228.1,
-    "Turkey Creek 1": 185.1,
-    "Turkey Creek 2": 330.9
-   },
-   "score": 57.5,
-   "tests": [
-    {
-     "record": 0.2,
-     "rejects": false,
-     "rival": 0.0,
-     "statistic": "pairs of lockouts with the same laterals calling whose figures differ by over 15 per cent (share of 347)",
-     "z": null
-    },
-    {
-     "record": 0.05,
-     "rejects": true,
-     "rival": 0.25,
-     "statistic": "lockouts where the figure is under the laterals that called twice or more (share)",
-     "z": null
-    },
-    {
-     "record": 0.18,
-     "rejects": true,
-     "rival": 0.6618,
-     "statistic": "lockouts where the figure is no whole number of phases, over 10 per cent off (share)",
-     "z": null
-    }
-   ]
-  },
-  "step 3: const": {
-   "inside": 0,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1"
-   ],
-   "rejected": true,
-   "saidi": {
-    "Ash Creek 1": 438.0,
-    "Ash Creek 2": 212.0,
-    "Cienega 1": 226.8,
-    "Cienega 2": 236.4,
-    "Mesquite Flat 1": 156.9,
-    "Mesquite Flat 2": 420.9,
-    "Pinnacle 1": 310.3,
-    "Pinnacle 2": 97.6,
-    "Sand Tank 1": 167.6,
-    "Sand Tank 2": 213.4,
-    "Turkey Creek 1": 165.0,
-    "Turkey Creek 2": 260.1
-   },
-   "score": 57.5,
-   "tests": [
-    {
-     "record": 0.019,
-     "rejects": true,
-     "rival": 0.1824,
-     "statistic": "first reports of one to three services, 00:00 to 05:00 (share)",
-     "z": 95.8
-    },
-    {
-     "record": 0.5598,
-     "rejects": true,
-     "rival": 0.8984,
-     "statistic": "small laterals that had called inside 90 minutes of a SCADA-timed trip (share)",
-     "z": 24.0
-    }
-   ]
-  },
-  "step 3: cut 4-8 from 2": {
-   "inside": 2,
-   "list": [
-    "Ash Creek 1",
-    "Cienega 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "rejected": true,
-   "saidi": {
-    "Ash Creek 1": 464.7,
-    "Ash Creek 2": 237.7,
-    "Cienega 1": 331.9,
-    "Cienega 2": 280.4,
-    "Mesquite Flat 1": 247.4,
-    "Mesquite Flat 2": 425.5,
-    "Pinnacle 1": 304.4,
-    "Pinnacle 2": 105.6,
-    "Sand Tank 1": 185.5,
-    "Sand Tank 2": 244.0,
-    "Turkey Creek 1": 223.5,
-    "Turkey Creek 2": 375.0
-   },
-   "score": 57.5,
-   "tests": [
-    {
-     "record": 0.098,
-     "rejects": true,
-     "rival": 0.0,
-     "statistic": "starts the rule implies against the faults SCADA timed, 05:00 to 08:00 (share)",
-     "z": -26.3
-    }
-   ]
-  },
-  "step 3: cut 5-7 from 1": {
-   "inside": 0,
-   "list": [
-    "Ash Creek 1",
-    "Cienega 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1"
-   ],
-   "rejected": true,
-   "saidi": {
-    "Ash Creek 1": 461.2,
-    "Ash Creek 2": 232.1,
-    "Cienega 1": 338.3,
-    "Cienega 2": 290.6,
-    "Mesquite Flat 1": 158.2,
-    "Mesquite Flat 2": 406.3,
-    "Pinnacle 1": 303.2,
-    "Pinnacle 2": 97.9,
-    "Sand Tank 1": 189.5,
-    "Sand Tank 2": 221.1,
-    "Turkey Creek 1": 233.7,
-    "Turkey Creek 2": 294.2
-   },
-   "score": 57.5,
-   "tests": [
-    {
-     "record": 0.343,
-     "rejects": true,
-     "rival": 0.42,
-     "statistic": "starts the rule implies against the faults SCADA timed, 17:00 to 24:00 (share)",
-     "z": 13.0
-    }
-   ]
-  },
-  "step 3: cut 5-8 from 2": {
-   "inside": 1,
-   "list": [
-    "Ash Creek 1",
-    "Cienega 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "rejected": true,
-   "saidi": {
-    "Ash Creek 1": 464.7,
-    "Ash Creek 2": 231.4,
-    "Cienega 1": 330.0,
-    "Cienega 2": 280.4,
-    "Mesquite Flat 1": 247.4,
-    "Mesquite Flat 2": 423.8,
-    "Pinnacle 1": 302.6,
-    "Pinnacle 2": 105.6,
-    "Sand Tank 1": 183.7,
-    "Sand Tank 2": 240.5,
-    "Turkey Creek 1": 223.3,
-    "Turkey Creek 2": 374.8
-   },
-   "score": 57.5,
-   "tests": [
-    {
-     "record": 0.098,
-     "rejects": true,
-     "rival": 0.0,
-     "statistic": "starts the rule implies against the faults SCADA timed, 05:00 to 08:00 (share)",
-     "z": -26.3
-    }
-   ]
-  },
-  "step 3: cut 5-8 from 22": {
-   "inside": 2,
-   "list": [
-    "Ash Creek 1",
-    "Cienega 1",
-    "Cienega 2",
-    "Mesquite Flat 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 1",
-    "Turkey Creek 2"
-   ],
-   "rejected": true,
-   "saidi": {
-    "Ash Creek 1": 508.2,
-    "Ash Creek 2": 272.1,
-    "Cienega 1": 465.5,
-    "Cienega 2": 354.1,
-    "Mesquite Flat 1": 333.0,
-    "Mesquite Flat 2": 458.1,
-    "Pinnacle 1": 320.5,
-    "Pinnacle 2": 135.2,
-    "Sand Tank 1": 224.0,
-    "Sand Tank 2": 285.8,
-    "Turkey Creek 1": 305.4,
-    "Turkey Creek 2": 529.3
-   },
-   "score": 57.5,
-   "tests": [
-    {
-     "record": 0.343,
-     "rejects": true,
-     "rival": 0.6132,
-     "statistic": "starts the rule implies against the faults SCADA timed, 17:00 to 24:00 (share)",
-     "z": 45.5
-    }
-   ]
-  },
-  "step 3: cut 5-8 from 23": {
-   "inside": 2,
-   "list": [
-    "Ash Creek 1",
-    "Cienega 1",
-    "Cienega 2",
-    "Mesquite Flat 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "rejected": true,
-   "saidi": {
-    "Ash Creek 1": 497.3,
-    "Ash Creek 2": 262.0,
-    "Cienega 1": 431.6,
-    "Cienega 2": 335.7,
-    "Mesquite Flat 1": 311.6,
-    "Mesquite Flat 2": 449.5,
-    "Pinnacle 1": 316.1,
-    "Pinnacle 2": 127.8,
-    "Sand Tank 1": 213.9,
-    "Sand Tank 2": 274.5,
-    "Turkey Creek 1": 284.9,
-    "Turkey Creek 2": 490.6
-   },
-   "score": 57.5,
-   "tests": [
-    {
-     "record": 0.343,
-     "rejects": true,
-     "rival": 0.6132,
-     "statistic": "starts the rule implies against the faults SCADA timed, 17:00 to 24:00 (share)",
-     "z": 45.5
-    }
-   ]
-  },
-  "step 3: cut 5-8 from 3": {
-   "inside": 0,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Turkey Creek 2"
-   ],
-   "rejected": true,
-   "saidi": {
-    "Ash Creek 1": 453.8,
-    "Ash Creek 2": 221.2,
-    "Cienega 1": 296.2,
-    "Cienega 2": 262.0,
-    "Mesquite Flat 1": 226.0,
-    "Mesquite Flat 2": 415.2,
-    "Pinnacle 1": 298.2,
-    "Pinnacle 2": 98.2,
-    "Sand Tank 1": 173.6,
-    "Sand Tank 2": 229.2,
-    "Turkey Creek 1": 202.8,
-    "Turkey Creek 2": 336.2
-   },
-   "score": 57.5,
-   "tests": [
-    {
-     "record": 0.098,
-     "rejects": true,
-     "rival": 0.0,
-     "statistic": "starts the rule implies against the faults SCADA timed, 05:00 to 08:00 (share)",
-     "z": -26.3
-    }
-   ]
-  },
-  "step 3: cut 5-9 from 0": {
-   "inside": 2,
-   "list": [
-    "Ash Creek 1",
-    "Cienega 1",
-    "Cienega 2",
-    "Mesquite Flat 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "rejected": true,
-   "saidi": {
-    "Ash Creek 1": 497.9,
-    "Ash Creek 2": 259.3,
-    "Cienega 1": 402.8,
-    "Cienega 2": 320.0,
-    "Mesquite Flat 1": 471.7,
-    "Mesquite Flat 2": 461.9,
-    "Pinnacle 1": 336.6,
-    "Pinnacle 2": 138.4,
-    "Sand Tank 1": 209.8,
-    "Sand Tank 2": 265.2,
-    "Turkey Creek 1": 275.0,
-    "Turkey Creek 2": 491.9
-   },
-   "score": 57.5,
-   "tests": [
-    {
-     "record": 0.147,
-     "rejects": true,
-     "rival": 0.2714,
-     "statistic": "starts the rule implies against the faults SCADA timed, 00:00 to 05:00 (share)",
-     "z": 28.1
-    }
-   ]
-  },
-  "step 3: cut 6-8 from 3": {
-   "inside": 0,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Turkey Creek 2"
-   ],
-   "rejected": true,
-   "saidi": {
-    "Ash Creek 1": 447.7,
-    "Ash Creek 2": 216.1,
-    "Cienega 1": 231.3,
-    "Cienega 2": 234.3,
-    "Mesquite Flat 1": 225.3,
-    "Mesquite Flat 2": 413.1,
-    "Pinnacle 1": 292.1,
-    "Pinnacle 2": 91.1,
-    "Sand Tank 1": 160.4,
-    "Sand Tank 2": 227.1,
-    "Turkey Creek 1": 164.7,
-    "Turkey Creek 2": 317.7
-   },
-   "score": 57.5,
-   "tests": [
-    {
-     "record": 0.098,
-     "rejects": true,
-     "rival": 0.0158,
-     "statistic": "starts the rule implies against the faults SCADA timed, 05:00 to 08:00 (share)",
-     "z": -22.1
-    }
-   ]
-  },
-  "step 3: gaps": {
-   "inside": 0,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1"
-   ],
-   "rejected": true,
-   "saidi": {
-    "Ash Creek 1": 432.6,
-    "Ash Creek 2": 199.0,
-    "Cienega 1": 219.6,
-    "Cienega 2": 231.2,
-    "Mesquite Flat 1": 152.7,
-    "Mesquite Flat 2": 404.9,
-    "Pinnacle 1": 301.8,
-    "Pinnacle 2": 84.4,
-    "Sand Tank 1": 162.9,
-    "Sand Tank 2": 200.9,
-    "Turkey Creek 1": 161.2,
-    "Turkey Creek 2": 216.7
-   },
-   "score": 57.5,
-   "tests": [
-    {
-     "record": 0.147,
-     "rejects": true,
-     "rival": 0.0229,
-     "statistic": "starts the rule implies against the faults SCADA timed, 00:00 to 05:00 (share)",
-     "z": -28.0
-    }
-   ]
-  },
-  "step 3: golden": {
-   "inside": 12,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "rejected": false,
-   "saidi": {
-    "Ash Creek 1": 469.1,
-    "Ash Creek 2": 241.3,
-    "Cienega 1": 260.2,
-    "Cienega 2": 258.7,
-    "Mesquite Flat 1": 171.9,
-    "Mesquite Flat 2": 460.6,
-    "Pinnacle 1": 336.8,
-    "Pinnacle 2": 118.0,
-    "Sand Tank 1": 196.7,
-    "Sand Tank 2": 240.1,
-    "Turkey Creek 1": 192.1,
-    "Turkey Creek 2": 330.0
-   },
-   "score": 100.0,
-   "tests": [
-    {
-     "record": 1.0,
-     "rejects": false,
-     "rival": 1.0,
-     "statistic": "later calls before the confirmation, over what the rival's rate gives",
-     "z": 0.0
-    },
-    {
-     "record": 1.0,
-     "rejects": false,
-     "rival": 1.0,
-     "statistic": "later calls after the confirmation, over what the rival's rate gives",
-     "z": 0.0
-    },
-    {
-     "record": 1.0,
-     "rejects": false,
-     "rival": 1.1409,
-     "statistic": "later calls before the confirmation in the hour from 18:00, over what the rival's rate gives",
-     "z": 2.8
-    },
-    {
-     "record": 0.1931,
-     "rejects": false,
-     "rival": 0.2083,
-     "statistic": "first reports of one to three services, 05:00 to 08:00 (share)",
-     "z": 3.1
-    },
-    {
-     "record": 0.5598,
-     "rejects": false,
-     "rival": 0.5428,
-     "statistic": "small laterals that had called inside 90 minutes of a SCADA-timed trip (share)",
-     "z": -1.2
-    }
-   ]
-  },
-  "step 3: nodefl": {
-   "inside": 0,
-   "list": [
-    "Ash Creek 1",
-    "Cienega 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "rejected": true,
-   "saidi": {
-    "Ash Creek 1": 511.8,
-    "Ash Creek 2": 280.1,
-    "Cienega 1": 306.2,
-    "Cienega 2": 294.1,
-    "Mesquite Flat 1": 196.7,
-    "Mesquite Flat 2": 525.7,
-    "Pinnacle 1": 375.8,
-    "Pinnacle 2": 153.7,
-    "Sand Tank 1": 233.4,
-    "Sand Tank 2": 284.2,
-    "Turkey Creek 1": 228.3,
-    "Turkey Creek 2": 447.4
-   },
-   "score": 57.5,
-   "tests": [
-    {
-     "record": 1.0,
-     "rejects": true,
-     "rival": 2.2218,
-     "statistic": "later calls before the confirmation, over what the rival's rate gives",
-     "z": 50.4
-    },
-    {
-     "record": 1.0,
-     "rejects": true,
-     "rival": 0.7683,
-     "statistic": "later calls after the confirmation, over what the rival's rate gives",
-     "z": -22.0
-    },
-    {
-     "record": 1.0,
-     "rejects": true,
-     "rival": 2.5851,
-     "statistic": "later calls before the confirmation in the hour from 18:00, over what the rival's rate gives",
-     "z": 21.1
-    },
-    {
-     "record": 0.42,
-     "rejects": true,
-     "rival": 0.4516,
-     "statistic": "first reports of one to three services, 17:00 to 24:00 (share)",
-     "z": 5.1
-    },
-    {
-     "record": 0.5598,
-     "rejects": true,
-     "rival": 0.6184,
-     "statistic": "small laterals that had called inside 90 minutes of a SCADA-timed trip (share)",
-     "z": 4.2
-    }
-   ]
-  },
-  "step 3: rate at the call's hour, cap 12h": {
-   "inside": 4,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1"
-   ],
-   "rejected": true,
-   "saidi": {
-    "Ash Creek 1": 469.3,
-    "Ash Creek 2": 232.2,
-    "Cienega 1": 265.9,
-    "Cienega 2": 253.7,
-    "Mesquite Flat 1": 174.2,
-    "Mesquite Flat 2": 455.4,
-    "Pinnacle 1": 349.6,
-    "Pinnacle 2": 113.9,
-    "Sand Tank 1": 187.8,
-    "Sand Tank 2": 230.8,
-    "Turkey Creek 1": 184.1,
-    "Turkey Creek 2": 293.6
-   },
-   "score": 57.5,
-   "tests": [
-    {
-     "record": 0.098,
-     "rejects": true,
-     "rival": 0.219,
-     "statistic": "starts the rule implies against the faults SCADA timed, 05:00 to 08:00 (share)",
-     "z": 32.5
-    }
-   ]
-  },
-  "step 3: rate at the call's hour, cap 24h": {
-   "inside": 5,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "rejected": true,
-   "saidi": {
-    "Ash Creek 1": 469.3,
-    "Ash Creek 2": 234.1,
-    "Cienega 1": 267.4,
-    "Cienega 2": 255.5,
-    "Mesquite Flat 1": 174.4,
-    "Mesquite Flat 2": 456.7,
-    "Pinnacle 1": 355.7,
-    "Pinnacle 2": 117.7,
-    "Sand Tank 1": 188.3,
-    "Sand Tank 2": 234.1,
-    "Turkey Creek 1": 187.0,
-    "Turkey Creek 2": 303.5
-   },
-   "score": 72.5,
-   "tests": [
-    {
-     "record": 0.098,
-     "rejects": true,
-     "rival": 0.2279,
-     "statistic": "starts the rule implies against the faults SCADA timed, 05:00 to 08:00 (share)",
-     "z": 34.9
-    }
-   ]
-  },
-  "step 3: rate at the call's hour, cap 36h": {
-   "inside": 5,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "rejected": true,
-   "saidi": {
-    "Ash Creek 1": 469.3,
-    "Ash Creek 2": 235.4,
-    "Cienega 1": 268.7,
-    "Cienega 2": 256.8,
-    "Mesquite Flat 1": 174.4,
-    "Mesquite Flat 2": 456.7,
-    "Pinnacle 1": 359.9,
-    "Pinnacle 2": 120.8,
-    "Sand Tank 1": 188.3,
-    "Sand Tank 2": 234.4,
-    "Turkey Creek 1": 189.4,
-    "Turkey Creek 2": 307.2
-   },
-   "score": 72.5,
-   "tests": [
-    {
-     "record": 0.098,
-     "rejects": true,
-     "rival": 0.2263,
-     "statistic": "starts the rule implies against the faults SCADA timed, 05:00 to 08:00 (share)",
-     "z": 34.5
-    }
-   ]
-  },
-  "step 3: rate at the call's hour, cap 6h": {
-   "inside": 2,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1"
-   ],
-   "rejected": true,
-   "saidi": {
-    "Ash Creek 1": 468.2,
-    "Ash Creek 2": 229.6,
-    "Cienega 1": 256.0,
-    "Cienega 2": 249.8,
-    "Mesquite Flat 1": 170.1,
-    "Mesquite Flat 2": 450.0,
-    "Pinnacle 1": 339.8,
-    "Pinnacle 2": 109.3,
-    "Sand Tank 1": 186.3,
-    "Sand Tank 2": 228.3,
-    "Turkey Creek 1": 181.9,
-    "Turkey Creek 2": 285.0
-   },
-   "score": 57.5,
-   "tests": [
-    {
-     "record": 0.098,
-     "rejects": true,
-     "rival": 0.2265,
-     "statistic": "starts the rule implies against the faults SCADA timed, 05:00 to 08:00 (share)",
-     "z": 34.5
-    }
-   ]
-  },
-  "step 3: recorded": {
-   "inside": 0,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2"
-   ],
-   "rejected": true,
-   "saidi": {
-    "Ash Creek 1": 417.3,
-    "Ash Creek 2": 187.5,
-    "Cienega 1": 199.0,
-    "Cienega 2": 216.8,
-    "Mesquite Flat 1": 140.5,
-    "Mesquite Flat 2": 382.3,
-    "Pinnacle 1": 284.3,
-    "Pinnacle 2": 73.5,
-    "Sand Tank 1": 144.5,
-    "Sand Tank 2": 186.1,
-    "Turkey Creek 1": 145.0,
-    "Turkey Creek 2": 191.4
-   },
-   "score": 57.5,
-   "tests": [
-    {
-     "record": 0.019,
-     "rejects": true,
-     "rival": 0.147,
-     "statistic": "first reports of one to three services, 00:00 to 05:00 (share)",
-     "z": 75.1
-    },
-    {
-     "record": 0.5598,
-     "rejects": true,
-     "rival": 1.0,
-     "statistic": "small laterals that had called inside 90 minutes of a SCADA-timed trip (share)",
-     "z": 31.2
-    }
-   ]
-  },
-  "step 3: scada": {
-   "inside": 0,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2"
-   ],
-   "rejected": true,
-   "saidi": {
-    "Ash Creek 1": 419.6,
-    "Ash Creek 2": 189.6,
-    "Cienega 1": 203.6,
-    "Cienega 2": 219.4,
-    "Mesquite Flat 1": 143.4,
-    "Mesquite Flat 2": 386.3,
-    "Pinnacle 1": 289.6,
-    "Pinnacle 2": 75.0,
-    "Sand Tank 1": 146.9,
-    "Sand Tank 2": 188.6,
-    "Turkey Creek 1": 147.9,
-    "Turkey Creek 2": 195.1
-   },
-   "score": 57.5,
-   "tests": [
-    {
-     "record": 0.019,
-     "rejects": true,
-     "rival": 0.147,
-     "statistic": "first reports of one to three services, 00:00 to 05:00 (share)",
-     "z": 75.1
-    },
-    {
-     "record": 0.5598,
-     "rejects": true,
-     "rival": 1.0,
-     "statistic": "small laterals that had called inside 90 minutes of a SCADA-timed trip (share)",
-     "z": 31.2
-    }
-   ]
-  },
-  "step 3: scal": {
-   "inside": 0,
-   "list": [
-    "Ash Creek 1",
-    "Cienega 1",
-    "Cienega 2",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Sand Tank 2",
-    "Turkey Creek 2"
-   ],
-   "rejected": true,
-   "saidi": {
-    "Ash Creek 1": 531.6,
-    "Ash Creek 2": 298.6,
-    "Cienega 1": 341.8,
-    "Cienega 2": 310.5,
-    "Mesquite Flat 1": 211.2,
-    "Mesquite Flat 2": 554.9,
-    "Pinnacle 1": 406.3,
-    "Pinnacle 2": 173.9,
-    "Sand Tank 1": 252.1,
-    "Sand Tank 2": 307.3,
-    "Turkey Creek 1": 245.3,
-    "Turkey Creek 2": 503.6
-   },
-   "score": 57.5,
-   "tests": [
-    {
-     "record": 1.0,
-     "rejects": true,
-     "rival": 3.1479,
-     "statistic": "later calls before the confirmation, over what the rival's rate gives",
-     "z": 74.5
-    },
-    {
-     "record": 1.0,
-     "rejects": false,
-     "rival": 1.0614,
-     "statistic": "later calls after the confirmation, over what the rival's rate gives",
-     "z": 5.0
-    },
-    {
-     "record": 1.0,
-     "rejects": true,
-     "rival": 3.5206,
-     "statistic": "later calls before the confirmation in the hour from 18:00, over what the rival's rate gives",
-     "z": 28.8
-    },
-    {
-     "record": 0.1931,
-     "rejects": true,
-     "rival": 0.1629,
-     "statistic": "first reports of one to three services, 05:00 to 08:00 (share)",
-     "z": -6.1
-    },
-    {
-     "record": 0.5598,
-     "rejects": false,
-     "rival": 0.5464,
-     "statistic": "small laterals that had called inside 90 minutes of a SCADA-timed trip (share)",
-     "z": -0.9
-    }
-   ]
-  }
- },
- "routes": {
-  "S1": {
-   "bank customers interrupted": {
-    "Ash Creek 1": 1434,
-    "Ash Creek 2": 823,
-    "Cienega 1": 4009,
-    "Cienega 2": 2210,
-    "Mesquite Flat 1": 3019,
-    "Mesquite Flat 2": 2385,
-    "Pinnacle 1": 4579,
-    "Pinnacle 2": 546,
-    "Sand Tank 1": 1658,
-    "Sand Tank 2": 918,
-    "Turkey Creek 1": 3715,
-    "Turkey Creek 2": 789
-   },
-   "fuse and transformer customer-minutes": {
-    "Ash Creek 1": 187287,
-    "Ash Creek 2": 130594,
-    "Cienega 1": 128615,
-    "Cienega 2": 123433,
-    "Mesquite Flat 1": 111429,
-    "Mesquite Flat 2": 125802,
-    "Pinnacle 1": 127010,
-    "Pinnacle 2": 99217,
-    "Sand Tank 1": 200764,
-    "Sand Tank 2": 127726,
-    "Turkey Creek 1": 131495,
-    "Turkey Creek 2": 227468
-   },
-   "list": [
-    "Ash Creek 1",
-    "Cienega 1",
-    "Cienega 2",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 1",
-    "Turkey Creek 2"
-   ],
-   "saidi": {
-    "Ash Creek 1": 530.8,
-    "Ash Creek 2": 272.3,
-    "Cienega 1": 465.6,
-    "Cienega 2": 346.7,
-    "Mesquite Flat 1": 282.6,
-    "Mesquite Flat 2": 603.6,
-    "Pinnacle 1": 544.3,
-    "Pinnacle 2": 136.7,
-    "Sand Tank 1": 287.1,
-    "Sand Tank 2": 276.0,
-    "Turkey Creek 1": 330.6,
-    "Turkey Creek 2": 390.9
-   },
-   "score": 57.5,
-   "setting": [
-    "face",
-    "golden"
-   ]
-  },
-  "S1 over": {
-   "bank customers interrupted": {
-    "Ash Creek 1": 386,
-    "Ash Creek 2": 472,
-    "Cienega 1": 1270,
-    "Cienega 2": 858,
-    "Mesquite Flat 1": 1289,
-    "Mesquite Flat 2": 658,
-    "Pinnacle 1": 1824,
-    "Pinnacle 2": 152,
-    "Sand Tank 1": 360,
-    "Sand Tank 2": 257,
-    "Turkey Creek 1": 957,
-    "Turkey Creek 2": 241
-   },
-   "fuse and transformer customer-minutes": {
-    "Ash Creek 1": 187287,
-    "Ash Creek 2": 130594,
-    "Cienega 1": 128615,
-    "Cienega 2": 123433,
-    "Mesquite Flat 1": 111429,
-    "Mesquite Flat 2": 125802,
-    "Pinnacle 1": 127010,
-    "Pinnacle 2": 99217,
-    "Sand Tank 1": 200764,
-    "Sand Tank 2": 127726,
-    "Turkey Creek 1": 131495,
-    "Turkey Creek 2": 227468
-   },
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Turkey Creek 2"
-   ],
-   "saidi": {
-    "Ash Creek 1": 463.1,
-    "Ash Creek 2": 238.5,
-    "Cienega 1": 237.9,
-    "Cienega 2": 254.2,
-    "Mesquite Flat 1": 168.1,
-    "Mesquite Flat 2": 404.9,
-    "Pinnacle 1": 276.8,
-    "Pinnacle 2": 114.3,
-    "Sand Tank 1": 182.3,
-    "Sand Tank 2": 222.7,
-    "Turkey Creek 1": 188.6,
-    "Turkey Creek 2": 327.2
-   },
-   "score": 57.5,
-   "setting": [
-    "callers",
-    "golden"
-   ]
-  },
-  "S2": {
-   "bank customers interrupted": {
-    "Ash Creek 1": 457,
-    "Ash Creek 2": 501,
-    "Cienega 1": 1557,
-    "Cienega 2": 927,
-    "Mesquite Flat 1": 1352,
-    "Mesquite Flat 2": 1100,
-    "Pinnacle 1": 2402,
-    "Pinnacle 2": 219,
-    "Sand Tank 1": 537,
-    "Sand Tank 2": 574,
-    "Turkey Creek 1": 1038,
-    "Turkey Creek 2": 260
-   },
-   "fuse and transformer customer-minutes": {
-    "Ash Creek 1": 117325,
-    "Ash Creek 2": 71301,
-    "Cienega 1": 74717,
-    "Cienega 2": 79036,
-    "Mesquite Flat 1": 71026,
-    "Mesquite Flat 2": 68725,
-    "Pinnacle 1": 75857,
-    "Pinnacle 2": 57774,
-    "Sand Tank 1": 133237,
-    "Sand Tank 2": 73081,
-    "Turkey Creek 1": 78020,
-    "Turkey Creek 2": 125408
-   },
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2"
-   ],
-   "saidi": {
-    "Ash Creek 1": 417.3,
-    "Ash Creek 2": 187.5,
-    "Cienega 1": 199.0,
-    "Cienega 2": 216.8,
-    "Mesquite Flat 1": 140.5,
-    "Mesquite Flat 2": 382.3,
-    "Pinnacle 1": 284.3,
-    "Pinnacle 2": 73.5,
-    "Sand Tank 1": 144.5,
-    "Sand Tank 2": 186.1,
-    "Turkey Creek 1": 145.0,
-    "Turkey Creek 2": 191.4
-   },
-   "score": 57.5,
-   "setting": [
-    "golden",
-    "recorded"
-   ]
-  },
-  "S2 over": {
-   "bank customers interrupted": {
-    "Ash Creek 1": 457,
-    "Ash Creek 2": 501,
-    "Cienega 1": 1557,
-    "Cienega 2": 927,
-    "Mesquite Flat 1": 1352,
-    "Mesquite Flat 2": 1100,
-    "Pinnacle 1": 2402,
-    "Pinnacle 2": 219,
-    "Sand Tank 1": 537,
-    "Sand Tank 2": 574,
-    "Turkey Creek 1": 1038,
-    "Turkey Creek 2": 260
-   },
-   "fuse and transformer customer-minutes": {
-    "Ash Creek 1": 246327,
-    "Ash Creek 2": 174009,
-    "Cienega 1": 167004,
-    "Cienega 2": 158229,
-    "Mesquite Flat 1": 144825,
-    "Mesquite Flat 2": 173073,
-    "Pinnacle 1": 168140,
-    "Pinnacle 2": 132643,
-    "Sand Tank 1": 248223,
-    "Sand Tank 2": 172316,
-    "Turkey Creek 1": 168000,
-    "Turkey Creek 2": 313141
-   },
-   "list": [
-    "Ash Creek 1",
-    "Cienega 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "saidi": {
-    "Ash Creek 1": 511.8,
-    "Ash Creek 2": 280.1,
-    "Cienega 1": 306.2,
-    "Cienega 2": 294.1,
-    "Mesquite Flat 1": 196.7,
-    "Mesquite Flat 2": 525.7,
-    "Pinnacle 1": 375.8,
-    "Pinnacle 2": 153.7,
-    "Sand Tank 1": 233.4,
-    "Sand Tank 2": 284.2,
-    "Turkey Creek 1": 228.3,
-    "Turkey Creek 2": 447.4
-   },
-   "score": 57.5,
-   "setting": [
-    "golden",
-    "nodefl"
-   ]
-  },
-  "calibrated": {
-   "bank customers interrupted": {
-    "Ash Creek 1": 1434,
-    "Ash Creek 2": 823,
-    "Cienega 1": 4009,
-    "Cienega 2": 2210,
-    "Mesquite Flat 1": 3019,
-    "Mesquite Flat 2": 2385,
-    "Pinnacle 1": 4579,
-    "Pinnacle 2": 546,
-    "Sand Tank 1": 1658,
-    "Sand Tank 2": 918,
-    "Turkey Creek 1": 3715,
-    "Turkey Creek 2": 789
-   },
-   "fuse and transformer customer-minutes": {
-    "Ash Creek 1": 273937,
-    "Ash Creek 2": 194720,
-    "Cienega 1": 186598,
-    "Cienega 2": 177756,
-    "Mesquite Flat 1": 164481,
-    "Mesquite Flat 2": 197860,
-    "Pinnacle 1": 195091,
-    "Pinnacle 2": 150867,
-    "Sand Tank 1": 272286,
-    "Sand Tank 2": 193572,
-    "Turkey Creek 1": 187015,
-    "Turkey Creek 2": 356149
-   },
-   "list": [
-    "Ash Creek 1",
-    "Ash Creek 2",
-    "Cienega 1",
-    "Cienega 2",
-    "Mesquite Flat 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Sand Tank 1",
-    "Sand Tank 2",
-    "Turkey Creek 1",
-    "Turkey Creek 2"
-   ],
-   "saidi": {
-    "Ash Creek 1": 594.2,
-    "Ash Creek 2": 329.6,
-    "Cienega 1": 550.6,
-    "Cienega 2": 398.1,
-    "Mesquite Flat 1": 321.6,
-    "Mesquite Flat 2": 699.9,
-    "Pinnacle 1": 615.3,
-    "Pinnacle 2": 192.1,
-    "Sand Tank 1": 342.2,
-    "Sand Tank 2": 340.9,
-    "Turkey Creek 1": 380.4,
-    "Turkey Creek 2": 568.1
-   },
-   "score": 30.0,
-   "setting": [
-    "face",
-    "scal"
-   ]
-  },
-  "cutoff": {
-   "bank customers interrupted": {
-    "Ash Creek 1": 386,
-    "Ash Creek 2": 472,
-    "Cienega 1": 1270,
-    "Cienega 2": 858,
-    "Mesquite Flat 1": 1289,
-    "Mesquite Flat 2": 658,
-    "Pinnacle 1": 1824,
-    "Pinnacle 2": 152,
-    "Sand Tank 1": 360,
-    "Sand Tank 2": 257,
-    "Turkey Creek 1": 957,
-    "Turkey Creek 2": 241
-   },
-   "fuse and transformer customer-minutes": {
-    "Ash Creek 1": 234128,
-    "Ash Creek 2": 154728,
-    "Cienega 1": 153776,
-    "Cienega 2": 125317,
-    "Mesquite Flat 1": 122852,
-    "Mesquite Flat 2": 126576,
-    "Pinnacle 1": 113281,
-    "Pinnacle 2": 108797,
-    "Sand Tank 1": 224874,
-    "Sand Tank 2": 142395,
-    "Turkey Creek 1": 154537,
-    "Turkey Creek 2": 253314
-   },
-   "list": [
-    "Ash Creek 1",
-    "Cienega 1",
-    "Cienega 2",
-    "Mesquite Flat 1",
-    "Mesquite Flat 2",
-    "Turkey Creek 2"
-   ],
-   "saidi": {
-    "Ash Creek 1": 491.6,
-    "Ash Creek 2": 259.2,
-    "Cienega 1": 385.0,
-    "Cienega 2": 323.7,
-    "Mesquite Flat 1": 307.9,
-    "Mesquite Flat 2": 398.1,
-    "Pinnacle 1": 257.6,
-    "Pinnacle 2": 124.1,
-    "Sand Tank 1": 199.7,
-    "Sand Tank 2": 259.4,
-    "Turkey Creek 1": 281.5,
-    "Turkey Creek 2": 480.5
-   },
-   "score": 30.0,
-   "setting": [
-    "callers",
-    "cut 5-8 from 23"
-   ]
-  },
-  "generous": {
-   "bank customers interrupted": {
-    "Ash Creek 1": 478,
-    "Ash Creek 2": 274,
-    "Cienega 1": 1336,
-    "Cienega 2": 737,
-    "Mesquite Flat 1": 1006,
-    "Mesquite Flat 2": 795,
-    "Pinnacle 1": 1526,
-    "Pinnacle 2": 182,
-    "Sand Tank 1": 553,
-    "Sand Tank 2": 306,
-    "Turkey Creek 1": 1238,
-    "Turkey Creek 2": 263
-   },
-   "fuse and transformer customer-minutes": {
-    "Ash Creek 1": 246327,
-    "Ash Creek 2": 174009,
-    "Cienega 1": 167004,
-    "Cienega 2": 158229,
-    "Mesquite Flat 1": 144825,
-    "Mesquite Flat 2": 173073,
-    "Pinnacle 1": 168140,
-    "Pinnacle 2": 132643,
-    "Sand Tank 1": 248223,
-    "Sand Tank 2": 172316,
-    "Turkey Creek 1": 168000,
-    "Turkey Creek 2": 313141
-   },
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Turkey Creek 2"
-   ],
-   "saidi": {
-    "Ash Creek 1": 511.5,
-    "Ash Creek 2": 258.3,
-    "Cienega 1": 296.2,
-    "Cienega 2": 283.8,
-    "Mesquite Flat 1": 173.2,
-    "Mesquite Flat 2": 491.6,
-    "Pinnacle 1": 294.5,
-    "Pinnacle 2": 151.7,
-    "Sand Tank 1": 234.0,
-    "Sand Tank 2": 272.3,
-    "Turkey Creek 1": 221.8,
-    "Turkey Creek 2": 451.5
-   },
-   "score": 30.0,
-   "setting": [
-    "third",
-    "nodefl"
-   ]
-  },
-  "hedge": {
-   "bank customers interrupted": {
-    "Ash Creek 1": 1434,
-    "Ash Creek 2": 823,
-    "Cienega 1": 4009,
-    "Cienega 2": 2210,
-    "Mesquite Flat 1": 3019,
-    "Mesquite Flat 2": 2385,
-    "Pinnacle 1": 4579,
-    "Pinnacle 2": 546,
-    "Sand Tank 1": 1658,
-    "Sand Tank 2": 918,
-    "Turkey Creek 1": 3715,
-    "Turkey Creek 2": 789
-   },
-   "fuse and transformer customer-minutes": {
-    "Ash Creek 1": 117325,
-    "Ash Creek 2": 71301,
-    "Cienega 1": 74717,
-    "Cienega 2": 79036,
-    "Mesquite Flat 1": 71026,
-    "Mesquite Flat 2": 68725,
-    "Pinnacle 1": 75857,
-    "Pinnacle 2": 57774,
-    "Sand Tank 1": 133237,
-    "Sand Tank 2": 73081,
-    "Turkey Creek 1": 78020,
-    "Turkey Creek 2": 125408
-   },
-   "list": [
-    "Ash Creek 1",
-    "Cienega 1",
-    "Cienega 2",
-    "Mesquite Flat 2",
-    "Pinnacle 1"
-   ],
-   "saidi": {
-    "Ash Creek 1": 477.2,
-    "Ash Creek 2": 217.9,
-    "Cienega 1": 401.3,
-    "Cienega 2": 303.1,
-    "Mesquite Flat 1": 249.0,
-    "Mesquite Flat 2": 521.8,
-    "Pinnacle 1": 488.3,
-    "Pinnacle 2": 91.5,
-    "Sand Tank 1": 233.4,
-    "Sand Tank 2": 221.5,
-    "Turkey Creek 1": 279.7,
-    "Turkey Creek 2": 256.4
-   },
-   "score": 30.0,
-   "setting": [
-    "face",
-    "recorded"
-   ]
-  },
-  "one fact S1": {
-   "bank customers interrupted": {
-    "Ash Creek 1": 478,
-    "Ash Creek 2": 274,
-    "Cienega 1": 1336,
-    "Cienega 2": 737,
-    "Mesquite Flat 1": 1006,
-    "Mesquite Flat 2": 795,
-    "Pinnacle 1": 1526,
-    "Pinnacle 2": 182,
-    "Sand Tank 1": 553,
-    "Sand Tank 2": 306,
-    "Turkey Creek 1": 1238,
-    "Turkey Creek 2": 263
-   },
-   "fuse and transformer customer-minutes": {
-    "Ash Creek 1": 187287,
-    "Ash Creek 2": 130594,
-    "Cienega 1": 128615,
-    "Cienega 2": 123433,
-    "Mesquite Flat 1": 111429,
-    "Mesquite Flat 2": 125802,
-    "Pinnacle 1": 127010,
-    "Pinnacle 2": 99217,
-    "Sand Tank 1": 200764,
-    "Sand Tank 2": 127726,
-    "Turkey Creek 1": 131495,
-    "Turkey Creek 2": 227468
-   },
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Turkey Creek 2"
-   ],
-   "saidi": {
-    "Ash Creek 1": 469.1,
-    "Ash Creek 2": 219.5,
-    "Cienega 1": 245.7,
-    "Cienega 2": 250.5,
-    "Mesquite Flat 1": 148.3,
-    "Mesquite Flat 2": 428.0,
-    "Pinnacle 1": 255.9,
-    "Pinnacle 2": 116.0,
-    "Sand Tank 1": 197.3,
-    "Sand Tank 2": 228.1,
-    "Turkey Creek 1": 185.1,
-    "Turkey Creek 2": 330.9
-   },
-   "score": 57.5,
-   "setting": [
-    "third",
-    "golden"
-   ]
-  },
-  "one fact S2": {
-   "bank customers interrupted": {
-    "Ash Creek 1": 457,
-    "Ash Creek 2": 501,
-    "Cienega 1": 1557,
-    "Cienega 2": 927,
-    "Mesquite Flat 1": 1352,
-    "Mesquite Flat 2": 1100,
-    "Pinnacle 1": 2402,
-    "Pinnacle 2": 219,
-    "Sand Tank 1": 537,
-    "Sand Tank 2": 574,
-    "Turkey Creek 1": 1038,
-    "Turkey Creek 2": 260
-   },
-   "fuse and transformer customer-minutes": {
-    "Ash Creek 1": 134860,
-    "Ash Creek 2": 83702,
-    "Cienega 1": 88555,
-    "Cienega 2": 94738,
-    "Mesquite Flat 1": 85440,
-    "Mesquite Flat 2": 82934,
-    "Pinnacle 1": 86330,
-    "Pinnacle 2": 67651,
-    "Sand Tank 1": 156007,
-    "Sand Tank 2": 85739,
-    "Turkey Creek 1": 95171,
-    "Turkey Creek 2": 143982
-   },
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1"
-   ],
-   "saidi": {
-    "Ash Creek 1": 432.6,
-    "Ash Creek 2": 199.0,
-    "Cienega 1": 219.6,
-    "Cienega 2": 231.2,
-    "Mesquite Flat 1": 152.7,
-    "Mesquite Flat 2": 404.9,
-    "Pinnacle 1": 301.8,
-    "Pinnacle 2": 84.4,
-    "Sand Tank 1": 162.9,
-    "Sand Tank 2": 200.9,
-    "Turkey Creek 1": 161.2,
-    "Turkey Creek 2": 216.7
-   },
-   "score": 57.5,
-   "setting": [
-    "golden",
-    "gaps"
-   ]
-  },
-  "reflex": {
-   "bank customers interrupted": {
-    "Ash Creek 1": 1434,
-    "Ash Creek 2": 823,
-    "Cienega 1": 4009,
-    "Cienega 2": 2210,
-    "Mesquite Flat 1": 3019,
-    "Mesquite Flat 2": 2385,
-    "Pinnacle 1": 4579,
-    "Pinnacle 2": 546,
-    "Sand Tank 1": 1658,
-    "Sand Tank 2": 918,
-    "Turkey Creek 1": 3715,
-    "Turkey Creek 2": 789
-   },
-   "fuse and transformer customer-minutes": {
-    "Ash Creek 1": 117325,
-    "Ash Creek 2": 71301,
-    "Cienega 1": 74717,
-    "Cienega 2": 79036,
-    "Mesquite Flat 1": 71026,
-    "Mesquite Flat 2": 68725,
-    "Pinnacle 1": 75857,
-    "Pinnacle 2": 57774,
-    "Sand Tank 1": 133237,
-    "Sand Tank 2": 73081,
-    "Turkey Creek 1": 78020,
-    "Turkey Creek 2": 125408
-   },
-   "list": [
-    "Ash Creek 1",
-    "Cienega 1",
-    "Cienega 2",
-    "Mesquite Flat 2",
-    "Pinnacle 1"
-   ],
-   "saidi": {
-    "Ash Creek 1": 477.2,
-    "Ash Creek 2": 217.9,
-    "Cienega 1": 401.3,
-    "Cienega 2": 303.1,
-    "Mesquite Flat 1": 249.0,
-    "Mesquite Flat 2": 521.8,
-    "Pinnacle 1": 488.3,
-    "Pinnacle 2": 91.5,
-    "Sand Tank 1": 233.4,
-    "Sand Tank 2": 221.5,
-    "Turkey Creek 1": 279.7,
-    "Turkey Creek 2": 256.4
-   },
-   "score": 30.0,
-   "setting": [
-    "face",
-    "recorded"
-   ]
-  },
-  "rigorous": {
-   "bank customers interrupted": {
-    "Ash Creek 1": 1434,
-    "Ash Creek 2": 823,
-    "Cienega 1": 4009,
-    "Cienega 2": 2210,
-    "Mesquite Flat 1": 3019,
-    "Mesquite Flat 2": 2385,
-    "Pinnacle 1": 4579,
-    "Pinnacle 2": 546,
-    "Sand Tank 1": 1658,
-    "Sand Tank 2": 918,
-    "Turkey Creek 1": 3715,
-    "Turkey Creek 2": 789
-   },
-   "fuse and transformer customer-minutes": {
-    "Ash Creek 1": 119703,
-    "Ash Creek 2": 72656,
-    "Cienega 1": 76049,
-    "Cienega 2": 80472,
-    "Mesquite Flat 1": 72407,
-    "Mesquite Flat 2": 69986,
-    "Pinnacle 1": 77275,
-    "Pinnacle 2": 58734,
-    "Sand Tank 1": 135324,
-    "Sand Tank 2": 74545,
-    "Turkey Creek 1": 79472,
-    "Turkey Creek 2": 127798
-   },
-   "list": [
-    "Ash Creek 1",
-    "Cienega 1",
-    "Cienega 2",
-    "Mesquite Flat 2",
-    "Pinnacle 1"
-   ],
-   "saidi": {
-    "Ash Creek 1": 480.7,
-    "Ash Creek 2": 220.6,
-    "Cienega 1": 410.8,
-    "Cienega 2": 307.8,
-    "Mesquite Flat 1": 254.3,
-    "Mesquite Flat 2": 528.8,
-    "Pinnacle 1": 497.2,
-    "Pinnacle 2": 93.7,
-    "Sand Tank 1": 237.5,
-    "Sand Tank 2": 224.7,
-    "Turkey Creek 1": 287.0,
-    "Turkey Creek 2": 261.5
-   },
-   "score": 30.0,
-   "setting": [
-    "face",
-    "scada"
-   ]
-  }
- },
- "saidi": {
-  "Ash Creek 1": {
-   "bank customer-minutes": 48879,
-   "bank customer-minutes raw": 48878.794,
-   "customer-minutes": 684919,
-   "customer-minutes raw": 684919.16,
-   "direct": 633.7,
-   "family": [
-    466.3,
-    473.1
-   ],
-   "golden": 469.1,
-   "ledger": 477.2,
-   "margin": 169.1,
-   "raw": 469.122712
-  },
-  "Ash Creek 2": {
-   "bank customer-minutes": 54054,
-   "bank customer-minutes raw": 54054.185,
-   "customer-minutes": 270257,
-   "customer-minutes raw": 270256.924,
-   "direct": 141.5,
-   "family": [
-    238.9,
-    244.1
-   ],
-   "golden": 241.3,
-   "ledger": 217.9,
-   "margin": -58.7,
-   "raw": 241.300825
-  },
-  "Cienega 1": {
-   "bank customer-minutes": 126394,
-   "bank customer-minutes raw": 126393.921,
-   "customer-minutes": 255009,
-   "customer-minutes raw": 255008.534,
-   "direct": 401.3,
-   "family": [
-    253.4,
-    279.6
-   ],
-   "golden": 260.2,
-   "ledger": 401.3,
-   "margin": -39.8,
-   "raw": 260.21279
-  },
-  "Cienega 2": {
-   "bank customer-minutes": 76059,
-   "bank customer-minutes raw": 76059.437,
-   "customer-minutes": 320801,
-   "customer-minutes raw": 320800.914,
-   "direct": 340.1,
-   "family": [
-    255.5,
-    264.4
-   ],
-   "golden": 258.7,
-   "ledger": 303.1,
-   "margin": -41.3,
-   "raw": 258.710415
-  },
-  "Mesquite Flat 1": {
-   "bank customer-minutes": 125774,
-   "bank customer-minutes raw": 125773.515,
-   "customer-minutes": 237203,
-   "customer-minutes raw": 237202.809,
-   "direct": 249.0,
-   "family": [
-    168.7,
-    182.4
-   ],
-   "golden": 171.9,
-   "ledger": 249.0,
-   "margin": -128.1,
-   "raw": 171.886093
-  },
-  "Mesquite Flat 2": {
-   "bank customer-minutes": 111009,
-   "bank customer-minutes raw": 111008.781,
-   "customer-minutes": 396085,
-   "customer-minutes raw": 396084.927,
-   "direct": 640.2,
-   "family": [
-    456.5,
-    467.7
-   ],
-   "golden": 460.6,
-   "ledger": 521.8,
-   "margin": 160.6,
-   "raw": 460.563868
-  },
-  "Pinnacle 1": {
-   "bank customer-minutes": 270451,
-   "bank customer-minutes raw": 270450.883,
-   "customer-minutes": 397461,
-   "customer-minutes raw": 397461.069,
-   "direct": 488.3,
-   "family": [
-    328.0,
-    354.1
-   ],
-   "golden": 336.8,
-   "ledger": 488.3,
-   "margin": 36.8,
-   "raw": 336.831414
-  },
-  "Pinnacle 2": {
-   "bank customer-minutes": 11750,
-   "bank customer-minutes raw": 11749.693,
-   "customer-minutes": 110966,
-   "customer-minutes raw": 110966.333,
-   "direct": 91.5,
-   "family": [
-    116.5,
-    124.7
-   ],
-   "golden": 118.0,
-   "ledger": 91.5,
-   "margin": -182.0,
-   "raw": 118.04929
-  },
-  "Sand Tank 1": {
-   "bank customer-minutes": 58945,
-   "bank customer-minutes raw": 58945.406,
-   "customer-minutes": 259709,
-   "customer-minutes raw": 259709.112,
-   "direct": 233.4,
-   "family": [
-    194.1,
-    199.8
-   ],
-   "golden": 196.7,
-   "ledger": 233.4,
-   "margin": -103.3,
-   "raw": 196.749327
-  },
-  "Sand Tank 2": {
-   "bank customer-minutes": 38289,
-   "bank customer-minutes raw": 38288.917,
-   "customer-minutes": 249663,
-   "customer-minutes raw": 249662.829,
-   "direct": 252.8,
-   "family": [
-    237.2,
-    246.6
-   ],
-   "golden": 240.1,
-   "ledger": 221.5,
-   "margin": -59.9,
-   "raw": 240.060412
-  },
-  "Turkey Creek 1": {
-   "bank customer-minutes": 100922,
-   "bank customer-minutes raw": 100922.241,
-   "customer-minutes": 232417,
-   "customer-minutes raw": 232417.404,
-   "direct": 279.7,
-   "family": [
-    188.8,
-    195.4
-   ],
-   "golden": 192.1,
-   "ledger": 279.7,
-   "margin": -107.9,
-   "raw": 192.080499
-  },
-  "Turkey Creek 2": {
-   "bank customer-minutes": 29926,
-   "bank customer-minutes raw": 29926.203,
-   "customer-minutes": 257394,
-   "customer-minutes raw": 257393.809,
-   "direct": 256.4,
-   "family": [
-    323.1,
-    338.3
-   ],
-   "golden": 330.0,
-   "ledger": 256.4,
-   "margin": 30.0,
-   "raw": 329.992063
-  }
- },
- "share left after confirmation": 0.342,
- "starts at a point of the posterior": {
-  "median": {
-   "fuse and transformer customer-minutes": {
-    "Ash Creek 1": 167793,
-    "Ash Creek 2": 118071,
-    "Cienega 1": 115314,
-    "Cienega 2": 112217,
-    "Mesquite Flat 1": 99882,
-    "Mesquite Flat 2": 111181,
-    "Pinnacle 1": 116060,
-    "Pinnacle 2": 90229,
-    "Sand Tank 1": 185244,
-    "Sand Tank 2": 113375,
-    "Turkey Creek 1": 118717,
-    "Turkey Creek 2": 198253
-   },
-   "inside": 0,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1"
-   ],
-   "saidi": {
-    "Ash Creek 1": 454.9,
-    "Ash Creek 2": 230.1,
-    "Cienega 1": 244.1,
-    "Cienega 2": 248.4,
-    "Mesquite Flat 1": 163.3,
-    "Mesquite Flat 2": 441.2,
-    "Pinnacle 1": 325.5,
-    "Pinnacle 2": 108.5,
-    "Sand Tank 1": 185.0,
-    "Sand Tank 2": 225.9,
-    "Turkey Creek 1": 180.3,
-    "Turkey Creek 2": 289.9
-   }
-  },
-  "most likely": {
-   "fuse and transformer customer-minutes": {
-    "Ash Creek 1": 119768,
-    "Ash Creek 2": 74001,
-    "Cienega 1": 76924,
-    "Cienega 2": 81157,
-    "Mesquite Flat 1": 73197,
-    "Mesquite Flat 2": 71521,
-    "Pinnacle 1": 80440,
-    "Pinnacle 2": 60179,
-    "Sand Tank 1": 136669,
-    "Sand Tank 2": 75050,
-    "Turkey Creek 1": 80172,
-    "Turkey Creek 2": 129578
-   },
-   "inside": 0,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2"
-   ],
-   "saidi": {
-    "Ash Creek 1": 419.6,
-    "Ash Creek 2": 190.8,
-    "Cienega 1": 204.5,
-    "Cienega 2": 220.0,
-    "Mesquite Flat 1": 144.0,
-    "Mesquite Flat 2": 388.1,
-    "Pinnacle 1": 292.3,
-    "Pinnacle 2": 76.5,
-    "Sand Tank 1": 147.9,
-    "Sand Tank 2": 189.1,
-    "Turkey Creek 1": 148.4,
-    "Turkey Creek 2": 197.4
-   }
-  }
- },
- "starts drawn jointly": {
-  "5th and 95th percentiles": [
-   309.1,
-   352.4
-  ],
-  "circuit": "Turkey Creek 2",
-  "draws": 4000,
-  "lists on the draws' medians": [
-   "Ash Creek 1",
-   "Mesquite Flat 2",
-   "Pinnacle 1",
-   "Turkey Creek 2"
-  ],
-  "median": 329.7,
-  "over the line": 0.993,
-  "seed": [
-   22401,
-   900
-  ]
- },
- "step 1 none": [
-  "Cienega 1",
-  "Mesquite Flat 1",
-  "Pinnacle 1",
-  "Pinnacle 2",
-  "Sand Tank 1",
-  "Turkey Creek 1",
-  "Turkey Creek 2"
- ],
- "steps": {
-  "1": {
-   "Ash Creek 1": {
-    "band": [
-     435290,
-     462217
-    ],
-    "golden": 448754,
-    "id": "breaker_AshCreek1",
-    "ledger": 677343,
-    "raw": 448753.6,
-    "sentence": "on the list"
-   },
-   "Ash Creek 2": {
-    "band": [
-     83040,
-     88178
-    ],
-    "golden": 85609,
-    "id": "breaker_AshCreek2",
-    "ledger": 0,
-    "raw": 85609.133,
-    "sentence": "off the list"
-   },
-   "Cienega 2": {
-    "band": [
-     117669,
-     124949
-    ],
-    "golden": 121309,
-    "id": "breaker_Cienega2",
-    "ledger": 167152,
-    "raw": 121308.767,
-    "sentence": "off the list"
-   },
-   "Mesquite Flat 2": {
-    "band": [
-     154495,
-     164053
-    ],
-    "golden": 159274,
-    "id": "breaker_MesquiteFlat2",
-    "ledger": 261096,
-    "raw": 159274.067,
-    "sentence": "on the list"
-   },
-   "Sand Tank 2": {
-    "band": [
-     81138,
-     86158
-    ],
-    "golden": 83648,
-    "id": "breaker_SandTank2",
-    "ledger": 116168,
-    "raw": 83647.85,
-    "sentence": "off the list"
-   }
-  },
-  "2": {
-   "Ash Creek 1": {
-    "band": [
-     443,
-     500
-    ],
-    "golden": 457,
-    "id": "banks_AshCreek1",
-    "ledger": 1434,
-    "raw": 456.942,
-    "sentence": "on the list"
-   },
-   "Ash Creek 2": {
-    "band": [
-     485,
-     517
-    ],
-    "golden": 501,
-    "id": "banks_AshCreek2",
-    "ledger": 823,
-    "raw": 501.004,
-    "sentence": "off the list"
-   },
-   "Cienega 1": {
-    "band": [
-     1450,
-     1817
-    ],
-    "golden": 1557,
-    "id": "banks_Cienega1",
-    "ledger": 4009,
-    "raw": 1556.807,
-    "sentence": "off the list"
-   },
-   "Cienega 2": {
-    "band": [
-     898,
-     974
-    ],
-    "golden": 927,
-    "id": "banks_Cienega2",
-    "ledger": 2210,
-    "raw": 926.776,
-    "sentence": "off the list"
-   },
-   "Mesquite Flat 1": {
-    "band": [
-     1311,
-     1393
-    ],
-    "golden": 1352,
-    "id": "banks_MesquiteFlat1",
-    "ledger": 3019,
-    "raw": 1352.425,
-    "sentence": "off the list"
-   },
-   "Mesquite Flat 2": {
-    "band": [
-     1035,
-     1185
-    ],
-    "golden": 1100,
-    "id": "banks_MesquiteFlat2",
-    "ledger": 2385,
-    "raw": 1100.49,
-    "sentence": "on the list"
-   },
-   "Pinnacle 1": {
-    "band": [
-     2307,
-     2700
-    ],
-    "golden": 2402,
-    "id": "banks_Pinnacle1",
-    "ledger": 4579,
-    "raw": 2402.43,
-    "sentence": "on the list"
-   },
-   "Pinnacle 2": {
-    "band": [
-     212,
-     325
-    ],
-    "golden": 219,
-    "id": "banks_Pinnacle2",
-    "ledger": 546,
-    "raw": 218.652,
-    "sentence": "off the list"
-   },
-   "Sand Tank 1": {
-    "band": [
-     520,
-     565
-    ],
-    "golden": 537,
-    "id": "banks_SandTank1",
-    "ledger": 1658,
-    "raw": 537.456,
-    "sentence": "off the list"
-   },
-   "Sand Tank 2": {
-    "band": [
-     557,
-     592
-    ],
-    "golden": 574,
-    "id": "banks_SandTank2",
-    "ledger": 918,
-    "raw": 574.254,
-    "sentence": "off the list"
-   },
-   "Turkey Creek 1": {
-    "band": [
-     1006,
-     1069
-    ],
-    "golden": 1038,
-    "id": "banks_TurkeyCreek1",
-    "ledger": 3715,
-    "raw": 1037.75,
-    "sentence": "off the list"
-   },
-   "Turkey Creek 2": {
-    "band": [
-     252,
-     277
-    ],
-    "golden": 260,
-    "id": "banks_TurkeyCreek2",
-    "ledger": 789,
-    "raw": 260.172,
-    "sentence": "on the list"
-   }
-  },
-  "3": {
-   "Ash Creek 1": {
-    "band": [
-     181668,
-     200397
-    ],
-    "golden": 187287,
-    "id": "fuses_AshCreek1",
-    "ledger": 117325,
-    "raw": 187286.766,
-    "sentence": "on the list"
-   },
-   "Ash Creek 2": {
-    "band": [
-     125898,
-     139736
-    ],
-    "golden": 130594,
-    "id": "fuses_AshCreek2",
-    "ledger": 71301,
-    "raw": 130593.605,
-    "sentence": "off the list"
-   },
-   "Cienega 1": {
-    "band": [
-     124756,
-     137618
-    ],
-    "golden": 128615,
-    "id": "fuses_Cienega1",
-    "ledger": 74717,
-    "raw": 128614.613,
-    "sentence": "off the list"
-   },
-   "Cienega 2": {
-    "band": [
-     119729,
-     132074
-    ],
-    "golden": 123433,
-    "id": "fuses_Cienega2",
-    "ledger": 79036,
-    "raw": 123432.711,
-    "sentence": "off the list"
-   },
-   "Mesquite Flat 1": {
-    "band": [
-     108086,
-     119230
-    ],
-    "golden": 111429,
-    "id": "fuses_MesquiteFlat1",
-    "ledger": 71026,
-    "raw": 111429.294,
-    "sentence": "off the list"
-   },
-   "Mesquite Flat 2": {
-    "band": [
-     122028,
-     134609
-    ],
-    "golden": 125802,
-    "id": "fuses_MesquiteFlat2",
-    "ledger": 68725,
-    "raw": 125802.079,
-    "sentence": "on the list"
-   },
-   "Pinnacle 1": {
-    "band": [
-     123199,
-     135901
-    ],
-    "golden": 127010,
-    "id": "fuses_Pinnacle1",
-    "ledger": 75857,
-    "raw": 127010.186,
-    "sentence": "on the list"
-   },
-   "Pinnacle 2": {
-    "band": [
-     96240,
-     106162
-    ],
-    "golden": 99217,
-    "id": "fuses_Pinnacle2",
-    "ledger": 57774,
-    "raw": 99216.639,
-    "sentence": "off the list"
-   },
-   "Sand Tank 1": {
-    "band": [
-     194740,
-     214818
-    ],
-    "golden": 200764,
-    "id": "fuses_SandTank1",
-    "ledger": 133237,
-    "raw": 200763.706,
-    "sentence": "off the list"
-   },
-   "Sand Tank 2": {
-    "band": [
-     123894,
-     136667
-    ],
-    "golden": 127726,
-    "id": "fuses_SandTank2",
-    "ledger": 73081,
-    "raw": 127726.062,
-    "sentence": "off the list"
-   },
-   "Turkey Creek 1": {
-    "band": [
-     127420,
-     140700
-    ],
-    "golden": 131495,
-    "id": "fuses_TurkeyCreek1",
-    "ledger": 78020,
-    "raw": 131495.163,
-    "sentence": "off the list"
-   },
-   "Turkey Creek 2": {
-    "band": [
-     220643,
-     243391
-    ],
-    "golden": 227468,
-    "id": "fuses_TurkeyCreek2",
-    "ledger": 125408,
-    "raw": 227467.605,
-    "sentence": "on the list"
-   }
-  }
- },
- "steps left out": {
-  "all three": {
-   "count": 5,
-   "list": [
-    "Ash Creek 1",
-    "Cienega 1",
-    "Cienega 2",
-    "Mesquite Flat 2",
-    "Pinnacle 1"
-   ],
-   "saidi": {
-    "Ash Creek 1": 633.7,
-    "Ash Creek 2": 141.5,
-    "Cienega 1": 401.3,
-    "Cienega 2": 340.1,
-    "Mesquite Flat 1": 249.0,
-    "Mesquite Flat 2": 640.2,
-    "Pinnacle 1": 488.3,
-    "Pinnacle 2": 91.5,
-    "Sand Tank 1": 233.4,
-    "Sand Tank 2": 252.8,
-    "Turkey Creek 1": 279.7,
-    "Turkey Creek 2": 256.4
-   },
-   "score": 10.0
-  },
-  "step 1": {
-   "count": 4,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "saidi": {
-    "Ash Creek 1": 625.7,
-    "Ash Creek 2": 164.9,
-    "Cienega 1": 260.2,
-    "Cienega 2": 295.7,
-    "Mesquite Flat 1": 171.9,
-    "Mesquite Flat 2": 579.0,
-    "Pinnacle 1": 336.8,
-    "Pinnacle 2": 118.0,
-    "Sand Tank 1": 196.7,
-    "Sand Tank 2": 271.3,
-    "Turkey Creek 1": 192.1,
-    "Turkey Creek 2": 330.0
-   },
-   "score": 80.0
-  },
-  "step 2": {
-   "count": 7,
-   "list": [
-    "Ash Creek 1",
-    "Cienega 1",
-    "Cienega 2",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 1",
-    "Turkey Creek 2"
-   ],
-   "saidi": {
-    "Ash Creek 1": 530.8,
-    "Ash Creek 2": 272.3,
-    "Cienega 1": 465.6,
-    "Cienega 2": 346.7,
-    "Mesquite Flat 1": 282.6,
-    "Mesquite Flat 2": 603.6,
-    "Pinnacle 1": 544.3,
-    "Pinnacle 2": 136.7,
-    "Sand Tank 1": 287.1,
-    "Sand Tank 2": 276.0,
-    "Turkey Creek 1": 330.6,
-    "Turkey Creek 2": 390.9
-   },
-   "score": 57.5
-  },
-  "step 3": {
-   "count": 2,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2"
-   ],
-   "saidi": {
-    "Ash Creek 1": 417.3,
-    "Ash Creek 2": 187.5,
-    "Cienega 1": 199.0,
-    "Cienega 2": 216.8,
-    "Mesquite Flat 1": 140.5,
-    "Mesquite Flat 2": 382.3,
-    "Pinnacle 1": 284.3,
-    "Pinnacle 2": 73.5,
-    "Sand Tank 1": 144.5,
-    "Sand Tank 2": 186.1,
-    "Turkey Creek 1": 145.0,
-    "Turkey Creek 2": 191.4
-   },
-   "score": 57.5
-  },
-  "steps 1 and 2": {
-   "count": 8,
-   "list": [
-    "Ash Creek 1",
-    "Cienega 1",
-    "Cienega 2",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Sand Tank 2",
-    "Turkey Creek 1",
-    "Turkey Creek 2"
-   ],
-   "saidi": {
-    "Ash Creek 1": 687.3,
-    "Ash Creek 2": 195.9,
-    "Cienega 1": 465.6,
-    "Cienega 2": 383.7,
-    "Mesquite Flat 1": 282.6,
-    "Mesquite Flat 2": 722.0,
-    "Pinnacle 1": 544.3,
-    "Pinnacle 2": 136.7,
-    "Sand Tank 1": 287.1,
-    "Sand Tank 2": 307.3,
-    "Turkey Creek 1": 330.6,
-    "Turkey Creek 2": 390.9
-   },
-   "score": 37.5
-  },
-  "steps 1 and 3": {
-   "count": 2,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2"
-   ],
-   "saidi": {
-    "Ash Creek 1": 573.9,
-    "Ash Creek 2": 111.0,
-    "Cienega 1": 199.0,
-    "Cienega 2": 253.8,
-    "Mesquite Flat 1": 140.5,
-    "Mesquite Flat 2": 500.7,
-    "Pinnacle 1": 284.3,
-    "Pinnacle 2": 73.5,
-    "Sand Tank 1": 144.5,
-    "Sand Tank 2": 217.4,
-    "Turkey Creek 1": 145.0,
-    "Turkey Creek 2": 191.4
-   },
-   "score": 37.5
-  },
-  "steps 2 and 3": {
-   "count": 5,
-   "list": [
-    "Ash Creek 1",
-    "Cienega 1",
-    "Cienega 2",
-    "Mesquite Flat 2",
-    "Pinnacle 1"
-   ],
-   "saidi": {
-    "Ash Creek 1": 477.2,
-    "Ash Creek 2": 217.9,
-    "Cienega 1": 401.3,
-    "Cienega 2": 303.1,
-    "Mesquite Flat 1": 249.0,
-    "Mesquite Flat 2": 521.8,
-    "Pinnacle 1": 488.3,
-    "Pinnacle 2": 91.5,
-    "Sand Tank 1": 233.4,
-    "Sand Tank 2": 221.5,
-    "Turkey Creek 1": 279.7,
-    "Turkey Creek 2": 256.4
-   },
-   "score": 30.0
-  }
- },
- "stray calls a service a lockout": 0.0016,
- "system saidi": 271.8,
- "tests": {
-  "first reports of one to three services": {
-   "blocks": [
-    "00:00 to 05:00",
-    "05:00 to 08:00",
-    "08:00 to 17:00",
-    "17:00 to 24:00"
-   ],
-   "faults": [
-    0.147,
-    0.098,
-    0.412,
-    0.343
-   ],
-   "golden": [
-    0.014,
-    0.208,
-    0.366,
-    0.411
-   ],
-   "outages": 6385,
-   "record": [
-    0.019,
-    0.193,
-    0.368,
-    0.42
-   ]
-  },
-  "held-out year": {
-   "calibrated": 3.1369,
-   "generous": 2.2323,
-   "off by": 0.0115,
-   "ratio": 1.0115
-  },
-  "later calls after the confirmation": {
-   "ratio": 1.0
-  },
-  "later calls before the confirmation": {
-   "ratio": 1.0
-  },
-  "like pairs": {
-   "differ": 0.081,
-   "limit": 0.2,
-   "pairs": 347
-  },
-  "no whole number of phases": {
-   "limit": 0.18,
-   "share": 0.054
-  },
-  "small laterals inside 90 minutes": {
-   "golden": 0.543,
-   "laterals": 1238,
-   "record": 0.56
-  },
-  "under the laterals that called twice": {
-   "limit": 0.05,
-   "share": 0.0
-  }
- },
- "units opened, expected": {
-  "one": 345.5,
-  "three": 24.0,
-  "two": 38.4
- },
- "units opened, most likely out-set": {
-  "one": 357,
-  "three": 23,
-  "two": 28
- },
- "v6": {
-  "S1": 57.5,
-  "S1+S2": 30.0,
-  "S2": 57.5,
-  "calibrated": 30.0,
-  "cutoff": 30.0,
-  "direct": 10.0,
-  "generous": 30.0,
-  "golden": 100.0,
-  "hedge": 30.0,
-  "rigorous": 30.0
- },
- "valid routes": {
-  "step 2: called or not": {
-   "bank customers interrupted": {
-    "Ash Creek 1": 463,
-    "Ash Creek 2": 504,
-    "Cienega 1": 1616,
-    "Cienega 2": 974,
-    "Mesquite Flat 1": 1356,
-    "Mesquite Flat 2": 1163,
-    "Pinnacle 1": 2422,
-    "Pinnacle 2": 217,
-    "Sand Tank 1": 540,
-    "Sand Tank 2": 580,
-    "Turkey Creek 1": 1051,
-    "Turkey Creek 2": 275
-   },
-   "inside": 12,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "saidi": {
-    "Ash Creek 1": 469.6,
-    "Ash Creek 2": 241.6,
-    "Cienega 1": 265.2,
-    "Cienega 2": 262.8,
-    "Mesquite Flat 1": 172.1,
-    "Mesquite Flat 2": 464.7,
-    "Pinnacle 1": 338.9,
-    "Pinnacle 2": 118.0,
-    "Sand Tank 1": 196.9,
-    "Sand Tank 2": 240.5,
-    "Turkey Creek 1": 192.7,
-    "Turkey Creek 2": 331.5
-   }
-  },
-  "step 2: clear at 6 calls": {
-   "bank customers interrupted": {
-    "Ash Creek 1": 461,
-    "Ash Creek 2": 501,
-    "Cienega 1": 1556,
-    "Cienega 2": 927,
-    "Mesquite Flat 1": 1352,
-    "Mesquite Flat 2": 1088,
-    "Pinnacle 1": 2404,
-    "Pinnacle 2": 219,
-    "Sand Tank 1": 537,
-    "Sand Tank 2": 574,
-    "Turkey Creek 1": 1038,
-    "Turkey Creek 2": 260
-   },
-   "inside": 12,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "saidi": {
-    "Ash Creek 1": 469.5,
-    "Ash Creek 2": 241.3,
-    "Cienega 1": 260.2,
-    "Cienega 2": 258.7,
-    "Mesquite Flat 1": 171.9,
-    "Mesquite Flat 2": 459.1,
-    "Pinnacle 1": 337.0,
-    "Pinnacle 2": 118.0,
-    "Sand Tank 1": 196.7,
-    "Sand Tank 2": 240.0,
-    "Turkey Creek 1": 192.1,
-    "Turkey Creek 2": 330.0
-   }
-  },
-  "step 2: each lateral to one class": {
-   "bank customers interrupted": {
-    "Ash Creek 1": 457,
-    "Ash Creek 2": 501,
-    "Cienega 1": 1553,
-    "Cienega 2": 927,
-    "Mesquite Flat 1": 1352,
-    "Mesquite Flat 2": 1102,
-    "Pinnacle 1": 2402,
-    "Pinnacle 2": 219,
-    "Sand Tank 1": 538,
-    "Sand Tank 2": 574,
-    "Turkey Creek 1": 1035,
-    "Turkey Creek 2": 260
-   },
-   "inside": 12,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "saidi": {
-    "Ash Creek 1": 469.1,
-    "Ash Creek 2": 241.3,
-    "Cienega 1": 259.8,
-    "Cienega 2": 258.7,
-    "Mesquite Flat 1": 171.9,
-    "Mesquite Flat 2": 460.7,
-    "Pinnacle 1": 336.8,
-    "Pinnacle 2": 118.1,
-    "Sand Tank 1": 196.8,
-    "Sand Tank 2": 240.1,
-    "Turkey Creek 1": 192.0,
-    "Turkey Creek 2": 330.0
-   }
-  },
-  "step 2: even prior on units": {
-   "bank customers interrupted": {
-    "Ash Creek 1": 467,
-    "Ash Creek 2": 501,
-    "Cienega 1": 1597,
-    "Cienega 2": 927,
-    "Mesquite Flat 1": 1352,
-    "Mesquite Flat 2": 1122,
-    "Pinnacle 1": 2422,
-    "Pinnacle 2": 219,
-    "Sand Tank 1": 544,
-    "Sand Tank 2": 574,
-    "Turkey Creek 1": 1038,
-    "Turkey Creek 2": 260
-   },
-   "inside": 12,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "saidi": {
-    "Ash Creek 1": 470.0,
-    "Ash Creek 2": 241.3,
-    "Cienega 1": 262.9,
-    "Cienega 2": 258.8,
-    "Mesquite Flat 1": 171.9,
-    "Mesquite Flat 2": 463.0,
-    "Pinnacle 1": 338.7,
-    "Pinnacle 2": 118.1,
-    "Sand Tank 1": 197.2,
-    "Sand Tank 2": 240.1,
-    "Turkey Creek 1": 192.1,
-    "Turkey Creek 2": 330.0
-   }
-  },
-  "step 2: last five years": {
-   "bank customers interrupted": {
-    "Ash Creek 1": 459,
-    "Ash Creek 2": 501,
-    "Cienega 1": 1563,
-    "Cienega 2": 926,
-    "Mesquite Flat 1": 1352,
-    "Mesquite Flat 2": 1080,
-    "Pinnacle 1": 2384,
-    "Pinnacle 2": 325,
-    "Sand Tank 1": 536,
-    "Sand Tank 2": 574,
-    "Turkey Creek 1": 1042,
-    "Turkey Creek 2": 260
-   },
-   "inside": 12,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "saidi": {
-    "Ash Creek 1": 469.2,
-    "Ash Creek 2": 241.3,
-    "Cienega 1": 260.7,
-    "Cienega 2": 258.7,
-    "Mesquite Flat 1": 171.9,
-    "Mesquite Flat 2": 458.1,
-    "Pinnacle 1": 335.1,
-    "Pinnacle 2": 124.1,
-    "Sand Tank 1": 196.6,
-    "Sand Tank 2": 240.1,
-    "Turkey Creek 1": 192.2,
-    "Turkey Creek 2": 330.0
-   }
-  },
-  "step 2: most likely out-set": {
-   "bank customers interrupted": {
-    "Ash Creek 1": 453,
-    "Ash Creek 2": 501,
-    "Cienega 1": 1461,
-    "Cienega 2": 926,
-    "Mesquite Flat 1": 1352,
-    "Mesquite Flat 2": 1069,
-    "Pinnacle 1": 2308,
-    "Pinnacle 2": 219,
-    "Sand Tank 1": 521,
-    "Sand Tank 2": 575,
-    "Turkey Creek 1": 1038,
-    "Turkey Creek 2": 260
-   },
-   "inside": 12,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "saidi": {
-    "Ash Creek 1": 468.8,
-    "Ash Creek 2": 241.3,
-    "Cienega 1": 253.4,
-    "Cienega 2": 258.7,
-    "Mesquite Flat 1": 171.9,
-    "Mesquite Flat 2": 457.5,
-    "Pinnacle 1": 328.0,
-    "Pinnacle 2": 118.0,
-    "Sand Tank 1": 195.7,
-    "Sand Tank 2": 240.1,
-    "Turkey Creek 1": 192.1,
-    "Turkey Creek 2": 330.0
-   }
-  },
-  "step 2: other starts": {
-   "bank customers interrupted": {
-    "Ash Creek 1": 457,
-    "Ash Creek 2": 501,
-    "Cienega 1": 1557,
-    "Cienega 2": 927,
-    "Mesquite Flat 1": 1352,
-    "Mesquite Flat 2": 1100,
-    "Pinnacle 1": 2402,
-    "Pinnacle 2": 219,
-    "Sand Tank 1": 537,
-    "Sand Tank 2": 574,
-    "Turkey Creek 1": 1038,
-    "Turkey Creek 2": 260
-   },
-   "inside": 12,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "saidi": {
-    "Ash Creek 1": 469.1,
-    "Ash Creek 2": 241.3,
-    "Cienega 1": 260.2,
-    "Cienega 2": 258.7,
-    "Mesquite Flat 1": 171.9,
-    "Mesquite Flat 2": 460.6,
-    "Pinnacle 1": 336.8,
-    "Pinnacle 2": 118.0,
-    "Sand Tank 1": 196.7,
-    "Sand Tank 2": 240.1,
-    "Turkey Creek 1": 192.1,
-    "Turkey Creek 2": 330.0
-   }
-  },
-  "step 2: stray rate 0.005": {
-   "bank customers interrupted": {
-    "Ash Creek 1": 453,
-    "Ash Creek 2": 501,
-    "Cienega 1": 1817,
-    "Cienega 2": 927,
-    "Mesquite Flat 1": 1352,
-    "Mesquite Flat 2": 1106,
-    "Pinnacle 1": 2588,
-    "Pinnacle 2": 219,
-    "Sand Tank 1": 548,
-    "Sand Tank 2": 570,
-    "Turkey Creek 1": 1038,
-    "Turkey Creek 2": 260
-   },
-   "inside": 12,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "saidi": {
-    "Ash Creek 1": 468.8,
-    "Ash Creek 2": 241.3,
-    "Cienega 1": 277.6,
-    "Cienega 2": 258.7,
-    "Mesquite Flat 1": 171.9,
-    "Mesquite Flat 2": 462.1,
-    "Pinnacle 1": 353.3,
-    "Pinnacle 2": 118.1,
-    "Sand Tank 1": 197.4,
-    "Sand Tank 2": 239.8,
-    "Turkey Creek 1": 192.1,
-    "Turkey Creek 2": 330.0
-   }
-  },
-  "step 2: stray rate halved": {
-   "bank customers interrupted": {
-    "Ash Creek 1": 460,
-    "Ash Creek 2": 501,
-    "Cienega 1": 1553,
-    "Cienega 2": 927,
-    "Mesquite Flat 1": 1352,
-    "Mesquite Flat 2": 1135,
-    "Pinnacle 1": 2382,
-    "Pinnacle 2": 219,
-    "Sand Tank 1": 534,
-    "Sand Tank 2": 575,
-    "Turkey Creek 1": 1038,
-    "Turkey Creek 2": 260
-   },
-   "inside": 12,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "saidi": {
-    "Ash Creek 1": 469.4,
-    "Ash Creek 2": 241.3,
-    "Cienega 1": 259.7,
-    "Cienega 2": 258.7,
-    "Mesquite Flat 1": 171.9,
-    "Mesquite Flat 2": 463.1,
-    "Pinnacle 1": 335.6,
-    "Pinnacle 2": 118.0,
-    "Sand Tank 1": 196.6,
-    "Sand Tank 2": 240.1,
-    "Turkey Creek 1": 192.1,
-    "Turkey Creek 2": 330.0
-   }
-  },
-  "step 3: fault clock unsmoothed": {
-   "fuse and transformer customer-minutes": {
-    "Ash Creek 1": 187007,
-    "Ash Creek 2": 129769,
-    "Cienega 1": 128208,
-    "Cienega 2": 122950,
-    "Mesquite Flat 1": 110842,
-    "Mesquite Flat 2": 125260,
-    "Pinnacle 1": 127470,
-    "Pinnacle 2": 99198,
-    "Sand Tank 1": 201325,
-    "Sand Tank 2": 127872,
-    "Turkey Creek 1": 131357,
-    "Turkey Creek 2": 227191
-   },
-   "inside": 12,
-   "largest per cent off": 0.6,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "off by 3 per cent or more": 0,
-   "saidi": {
-    "Ash Creek 1": 469.1,
-    "Ash Creek 2": 240.6,
-    "Cienega 1": 259.9,
-    "Cienega 2": 258.4,
-    "Mesquite Flat 1": 171.5,
-    "Mesquite Flat 2": 459.7,
-    "Pinnacle 1": 337.0,
-    "Pinnacle 2": 118.0,
-    "Sand Tank 1": 197.2,
-    "Sand Tank 2": 240.2,
-    "Turkey Creek 1": 192.1,
-    "Turkey Creek 2": 329.9
-   },
-   "smallest per cent off": 0.0
-  },
-  "step 3: faults flat on the clock": {
-   "fuse and transformer customer-minutes": {
-    "Ash Creek 1": 189722,
-    "Ash Creek 2": 132203,
-    "Cienega 1": 130446,
-    "Cienega 2": 124723,
-    "Mesquite Flat 1": 112856,
-    "Mesquite Flat 2": 128079,
-    "Pinnacle 1": 127765,
-    "Pinnacle 2": 99794,
-    "Sand Tank 1": 202189,
-    "Sand Tank 2": 130126,
-    "Turkey Creek 1": 133573,
-    "Turkey Creek 2": 231409
-   },
-   "inside": 12,
-   "largest per cent off": 1.9,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "off by 3 per cent or more": 0,
-   "saidi": {
-    "Ash Creek 1": 470.7,
-    "Ash Creek 2": 242.7,
-    "Cienega 1": 262.1,
-    "Cienega 2": 259.6,
-    "Mesquite Flat 1": 172.9,
-    "Mesquite Flat 2": 463.4,
-    "Pinnacle 1": 337.7,
-    "Pinnacle 2": 118.7,
-    "Sand Tank 1": 197.8,
-    "Sand Tank 2": 242.4,
-    "Turkey Creek 1": 193.8,
-    "Turkey Creek 2": 335.2
-   },
-   "smallest per cent off": 0.6
-  },
-  "step 3: hazard and share left in two stages": {
-   "fuse and transformer customer-minutes": {
-    "Ash Creek 1": 192019,
-    "Ash Creek 2": 133776,
-    "Cienega 1": 131197,
-    "Cienega 2": 124969,
-    "Mesquite Flat 1": 112998,
-    "Mesquite Flat 2": 127303,
-    "Pinnacle 1": 128464,
-    "Pinnacle 2": 100162,
-    "Sand Tank 1": 204871,
-    "Sand Tank 2": 130200,
-    "Turkey Creek 1": 135098,
-    "Turkey Creek 2": 232341
-   },
-   "inside": 12,
-   "largest per cent off": 2.7,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "off by 3 per cent or more": 0,
-   "saidi": {
-    "Ash Creek 1": 473.1,
-    "Ash Creek 2": 244.1,
-    "Cienega 1": 262.6,
-    "Cienega 2": 263.9,
-    "Mesquite Flat 1": 173.0,
-    "Mesquite Flat 2": 467.7,
-    "Pinnacle 1": 339.5,
-    "Pinnacle 2": 119.1,
-    "Sand Tank 1": 199.8,
-    "Sand Tank 2": 242.4,
-    "Turkey Creek 1": 195.4,
-    "Turkey Creek 2": 338.3
-   },
-   "smallest per cent off": 1.0
-  },
-  "step 3: households differ in readiness": {
-   "fuse and transformer customer-minutes": {
-    "Ash Creek 1": 188223,
-    "Ash Creek 2": 131581,
-    "Cienega 1": 129537,
-    "Cienega 2": 124250,
-    "Mesquite Flat 1": 112071,
-    "Mesquite Flat 2": 127028,
-    "Pinnacle 1": 128025,
-    "Pinnacle 2": 100141,
-    "Sand Tank 1": 201689,
-    "Sand Tank 2": 128794,
-    "Turkey Creek 1": 132245,
-    "Turkey Creek 2": 229741
-   },
-   "inside": 12,
-   "largest per cent off": 1.0,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "off by 3 per cent or more": 0,
-   "saidi": {
-    "Ash Creek 1": 469.8,
-    "Ash Creek 2": 242.2,
-    "Cienega 1": 261.2,
-    "Cienega 2": 259.4,
-    "Mesquite Flat 1": 172.4,
-    "Mesquite Flat 2": 462.0,
-    "Pinnacle 1": 337.7,
-    "Pinnacle 2": 119.0,
-    "Sand Tank 1": 197.5,
-    "Sand Tank 2": 241.1,
-    "Turkey Creek 1": 192.7,
-    "Turkey Creek 2": 332.9
-   },
-   "smallest per cent off": 0.5
-  },
-  "step 3: last five years": {
-   "fuse and transformer customer-minutes": {
-    "Ash Creek 1": 188921,
-    "Ash Creek 2": 131670,
-    "Cienega 1": 129415,
-    "Cienega 2": 124209,
-    "Mesquite Flat 1": 111755,
-    "Mesquite Flat 2": 126742,
-    "Pinnacle 1": 128036,
-    "Pinnacle 2": 99793,
-    "Sand Tank 1": 202034,
-    "Sand Tank 2": 128543,
-    "Turkey Creek 1": 132876,
-    "Turkey Creek 2": 229157
-   },
-   "inside": 12,
-   "largest per cent off": 1.0,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "off by 3 per cent or more": 0,
-   "saidi": {
-    "Ash Creek 1": 470.5,
-    "Ash Creek 2": 242.3,
-    "Cienega 1": 260.9,
-    "Cienega 2": 260.0,
-    "Mesquite Flat 1": 172.2,
-    "Mesquite Flat 2": 462.6,
-    "Pinnacle 1": 338.0,
-    "Pinnacle 2": 118.7,
-    "Sand Tank 1": 197.7,
-    "Sand Tank 2": 240.9,
-    "Turkey Creek 1": 192.9,
-    "Turkey Creek 2": 332.2
-   },
-   "smallest per cent off": 0.3
-  },
-  "step 3: look back two days": {
-   "fuse and transformer customer-minutes": {
-    "Ash Creek 1": 187320,
-    "Ash Creek 2": 130664,
-    "Cienega 1": 128669,
-    "Cienega 2": 123491,
-    "Mesquite Flat 1": 111449,
-    "Mesquite Flat 2": 125874,
-    "Pinnacle 1": 127085,
-    "Pinnacle 2": 99288,
-    "Sand Tank 1": 200813,
-    "Sand Tank 2": 127789,
-    "Turkey Creek 1": 131543,
-    "Turkey Creek 2": 227600
-   },
-   "inside": 12,
-   "largest per cent off": 0.1,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "off by 3 per cent or more": 0,
-   "saidi": {
-    "Ash Creek 1": 469.1,
-    "Ash Creek 2": 241.4,
-    "Cienega 1": 260.3,
-    "Cienega 2": 258.8,
-    "Mesquite Flat 1": 171.9,
-    "Mesquite Flat 2": 460.6,
-    "Pinnacle 1": 336.9,
-    "Pinnacle 2": 118.1,
-    "Sand Tank 1": 196.8,
-    "Sand Tank 2": 240.1,
-    "Turkey Creek 1": 192.1,
-    "Turkey Creek 2": 330.2
-   },
-   "smallest per cent off": 0.0
-  },
-  "step 3: mean wait by size, forward": {
-   "fuse and transformer customer-minutes": {
-    "Ash Creek 1": 187806,
-    "Ash Creek 2": 125898,
-    "Cienega 1": 125197,
-    "Cienega 2": 129463,
-    "Mesquite Flat 1": 118557,
-    "Mesquite Flat 2": 130562,
-    "Pinnacle 1": 133920,
-    "Pinnacle 2": 101178,
-    "Sand Tank 1": 201074,
-    "Sand Tank 2": 130794,
-    "Turkey Creek 1": 127420,
-    "Turkey Creek 2": 228157
-   },
-   "inside": 12,
-   "largest per cent off": 6.4,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "off by 3 per cent or more": 6,
-   "saidi": {
-    "Ash Creek 1": 469.5,
-    "Ash Creek 2": 238.9,
-    "Cienega 1": 270.4,
-    "Cienega 2": 264.4,
-    "Mesquite Flat 1": 182.4,
-    "Mesquite Flat 2": 466.2,
-    "Pinnacle 1": 349.2,
-    "Pinnacle 2": 121.7,
-    "Sand Tank 1": 199.8,
-    "Sand Tank 2": 246.6,
-    "Turkey Creek 1": 194.9,
-    "Turkey Creek 2": 329.1
-   },
-   "smallest per cent off": 0.2
-  },
-  "step 3: no minutes to the phone": {
-   "fuse and transformer customer-minutes": {
-    "Ash Creek 1": 184367,
-    "Ash Creek 2": 129099,
-    "Cienega 1": 126862,
-    "Cienega 2": 121750,
-    "Mesquite Flat 1": 109685,
-    "Mesquite Flat 2": 124315,
-    "Pinnacle 1": 125568,
-    "Pinnacle 2": 98212,
-    "Sand Tank 1": 198356,
-    "Sand Tank 2": 125861,
-    "Turkey Creek 1": 129952,
-    "Turkey Creek 2": 224222
-   },
-   "inside": 12,
-   "largest per cent off": 1.6,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "off by 3 per cent or more": 0,
-   "saidi": {
-    "Ash Creek 1": 466.5,
-    "Ash Creek 2": 239.1,
-    "Cienega 1": 255.3,
-    "Cienega 2": 255.5,
-    "Mesquite Flat 1": 168.7,
-    "Mesquite Flat 2": 456.5,
-    "Pinnacle 1": 331.6,
-    "Pinnacle 2": 116.5,
-    "Sand Tank 1": 194.1,
-    "Sand Tank 2": 237.2,
-    "Turkey Creek 1": 189.0,
-    "Turkey Creek 2": 324.8
-   },
-   "smallest per cent off": 1.0
-  },
-  "step 3: small hours hour by hour": {
-   "fuse and transformer customer-minutes": {
-    "Ash Creek 1": 186887,
-    "Ash Creek 2": 130285,
-    "Cienega 1": 128280,
-    "Cienega 2": 123291,
-    "Mesquite Flat 1": 111266,
-    "Mesquite Flat 2": 125679,
-    "Pinnacle 1": 126842,
-    "Pinnacle 2": 99123,
-    "Sand Tank 1": 200303,
-    "Sand Tank 2": 127547,
-    "Turkey Creek 1": 131162,
-    "Turkey Creek 2": 227207
-   },
-   "inside": 12,
-   "largest per cent off": 0.3,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "off by 3 per cent or more": 0,
-   "saidi": {
-    "Ash Creek 1": 468.8,
-    "Ash Creek 2": 241.0,
-    "Cienega 1": 259.9,
-    "Cienega 2": 258.9,
-    "Mesquite Flat 1": 171.8,
-    "Mesquite Flat 2": 458.9,
-    "Pinnacle 1": 336.4,
-    "Pinnacle 2": 117.9,
-    "Sand Tank 1": 196.4,
-    "Sand Tank 2": 239.9,
-    "Turkey Creek 1": 191.8,
-    "Turkey Creek 2": 329.5
-   },
-   "smallest per cent off": 0.1
-  },
-  "step 3: weekday and weekend together": {
-   "fuse and transformer customer-minutes": {
-    "Ash Creek 1": 183493,
-    "Ash Creek 2": 129312,
-    "Cienega 1": 125695,
-    "Cienega 2": 122872,
-    "Mesquite Flat 1": 110849,
-    "Mesquite Flat 2": 122297,
-    "Pinnacle 1": 125727,
-    "Pinnacle 2": 98784,
-    "Sand Tank 1": 199651,
-    "Sand Tank 2": 125310,
-    "Turkey Creek 1": 127605,
-    "Turkey Creek 2": 221672
-   },
-   "inside": 12,
-   "largest per cent off": 3.0,
-   "list": [
-    "Ash Creek 1",
-    "Mesquite Flat 2",
-    "Pinnacle 1",
-    "Turkey Creek 2"
-   ],
-   "off by 3 per cent or more": 0,
-   "saidi": {
-    "Ash Creek 1": 466.3,
-    "Ash Creek 2": 240.2,
-    "Cienega 1": 256.4,
-    "Cienega 2": 258.5,
-    "Mesquite Flat 1": 171.4,
-    "Mesquite Flat 2": 456.6,
-    "Pinnacle 1": 335.6,
-    "Pinnacle 2": 117.6,
-    "Sand Tank 1": 195.8,
-    "Sand Tank 2": 237.5,
-    "Turkey Creek 1": 188.8,
-    "Turkey Creek 2": 323.1
-   },
-   "smallest per cent off": 0.4
-  }
- },
- "variants": 27
 }

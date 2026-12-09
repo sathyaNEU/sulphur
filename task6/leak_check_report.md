@@ -1,10 +1,10 @@
 # leak check, task6
 
-**Verdict: REVIEW.** 12 files read, 54 golden figures and 4 candidate names taken from submission.md, 25 stump terms taken from the design note.
+**Verdict: REVIEW.** 12 files read, 53 golden figures and 4 candidate names taken from submission.md, 25 stump terms taken from the design note.
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: service, boiler, rejected, register, architecture, golden, record, missed, glan-y-don, standard, december, services, graded, points, reading, journey-search, removals, survey, reflex, checked, recorded, gullhaven, accounts, partner-gateway, export
+Stump terms swept: service, boiler, rejected, register, glan-y-don, architecture, golden, record, missed, standard, december, removals, recorded, services, graded, points, reading, journey-search, survey, reflex, checked, gullhaven, accounts, partner-gateway, export
 
 ## 4 design-note vocabulary (REVIEW 3)
 - **REVIEW** `heat_lease_notice_of_expiry.pdf`: 5 of 25 stump-paragraph terms appear (service, boiler, register, december, services); read whether the document names the move
