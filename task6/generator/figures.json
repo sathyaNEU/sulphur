@@ -1,0 +1,1241 @@
+{
+ "bands": {
+  "1": {
+   "Bryn Heulog": [
+    23.8,
+    27.2
+   ],
+   "Cwm Tawel": [
+    19.9,
+    22.9
+   ],
+   "Glan-y-Don": [
+    97.0,
+    110.7
+   ],
+   "Maes Derw": [
+    38.5,
+    44.6
+   ],
+   "Pen-y-Bryn": [
+    17.5,
+    19.8
+   ],
+   "Tan-y-Coed": [
+    21.1,
+    24.6
+   ]
+  },
+  "2": {
+   "Bryn Heulog": [
+    939.9,
+    1026.4
+   ],
+   "Cwm Tawel": [
+    753.4,
+    816.9
+   ],
+   "Glan-y-Don": [
+    644.9,
+    699.7
+   ],
+   "Maes Derw": [
+    438.5,
+    474.7
+   ],
+   "Pen-y-Bryn": [
+    915.5,
+    1011.5
+   ],
+   "Tan-y-Coed": [
+    1181.3,
+    1316.3
+   ]
+  },
+  "3": {
+   "Bryn Heulog": [
+    157.2,
+    175.5
+   ],
+   "Cwm Tawel": [
+    200.4,
+    212.9
+   ],
+   "Glan-y-Don": [
+    177.6,
+    225.2
+   ],
+   "Maes Derw": [
+    508.1,
+    545.0
+   ],
+   "Pen-y-Bryn": [
+    388.5,
+    445.6
+   ],
+   "Tan-y-Coed": [
+    522.0,
+    567.5
+   ]
+  }
+ },
+ "battery": {
+  "every variant files the call": true,
+  "hours range": {
+   "Bryn Heulog": [
+    2700.0,
+    2783.0
+   ],
+   "Cwm Tawel": [
+    2343.0,
+    2413.0
+   ],
+   "Glan-y-Don": [
+    3255.0,
+    3354.0
+   ],
+   "Maes Derw": [
+    2777.0,
+    2823.0
+   ],
+   "Pen-y-Bryn": [
+    3175.0,
+    3308.0
+   ],
+   "Tan-y-Coed": [
+    4095.0,
+    4223.0
+   ]
+  },
+  "variants": 24
+ },
+ "boiler-years": 282236,
+ "call": {
+  "Bryn Heulog": 2,
+  "Cwm Tawel": 2,
+  "Glan-y-Don": 3,
+  "Maes Derw": 2,
+  "Pen-y-Bryn": 3,
+  "Tan-y-Coed": 3
+ },
+ "call list": {
+  "Bryn Heulog": 2,
+  "Cwm Tawel": 2,
+  "Glan-y-Don": 3,
+  "Maes Derw": 2,
+  "Pen-y-Bryn": 3,
+  "Tan-y-Coed": 3
+ },
+ "engineer-days": 17409,
+ "engineers in all": 15,
+ "flatness": 1.028,
+ "forms": {
+  "step1": {
+   "age_only": {
+    "Bryn Heulog": 15.9,
+    "Cwm Tawel": 14.2,
+    "Glan-y-Don": 60.1,
+    "Maes Derw": 23.0,
+    "Pen-y-Bryn": 12.4,
+    "Tan-y-Coed": 12.4
+   },
+   "area_fx": {
+    "Bryn Heulog": 16.0,
+    "Cwm Tawel": 11.4,
+    "Glan-y-Don": 73.3,
+    "Maes Derw": 24.3,
+    "Pen-y-Bryn": 11.0,
+    "Tan-y-Coed": 13.3
+   },
+   "band2": {
+    "Bryn Heulog": 25.2,
+    "Cwm Tawel": 21.3,
+    "Glan-y-Don": 102.2,
+    "Maes Derw": 41.0,
+    "Pen-y-Bryn": 18.6,
+    "Tan-y-Coed": 22.4
+   },
+   "band3": {
+    "Bryn Heulog": 24.8,
+    "Cwm Tawel": 20.8,
+    "Glan-y-Don": 100.8,
+    "Maes Derw": 40.2,
+    "Pen-y-Bryn": 18.2,
+    "Tan-y-Coed": 22.1
+   },
+   "cutoff": {
+    "Bryn Heulog": 20.3,
+    "Cwm Tawel": 17.7,
+    "Glan-y-Don": 81.2,
+    "Maes Derw": 31.9,
+    "Pen-y-Bryn": 15.5,
+    "Tan-y-Coed": 17.1
+   },
+   "deciles": {
+    "Bryn Heulog": 24.8,
+    "Cwm Tawel": 20.8,
+    "Glan-y-Don": 98.9,
+    "Maes Derw": 39.4,
+    "Pen-y-Bryn": 18.2,
+    "Tan-y-Coed": 21.4
+   },
+   "effective": {
+    "Bryn Heulog": 46.3,
+    "Cwm Tawel": 38.3,
+    "Glan-y-Don": 195.5,
+    "Maes Derw": 81.0,
+    "Pen-y-Bryn": 33.7,
+    "Tan-y-Coed": 43.9
+   },
+   "fitting": {
+    "Bryn Heulog": 10.9,
+    "Cwm Tawel": 9.7,
+    "Glan-y-Don": 41.0,
+    "Maes Derw": 15.7,
+    "Pen-y-Bryn": 8.5,
+    "Tan-y-Coed": 8.4
+   },
+   "from2018": {
+    "Bryn Heulog": 25.5,
+    "Cwm Tawel": 21.5,
+    "Glan-y-Don": 103.3,
+    "Maes Derw": 41.4,
+    "Pen-y-Bryn": 18.7,
+    "Tan-y-Coed": 22.7
+   },
+   "from2018b2": {
+    "Bryn Heulog": 25.0,
+    "Cwm Tawel": 21.1,
+    "Glan-y-Don": 101.2,
+    "Maes Derw": 40.6,
+    "Pen-y-Bryn": 18.4,
+    "Tan-y-Coed": 22.2
+   },
+   "golden": {
+    "Bryn Heulog": 25.6,
+    "Cwm Tawel": 21.6,
+    "Glan-y-Don": 103.8,
+    "Maes Derw": 41.6,
+    "Pen-y-Bryn": 18.8,
+    "Tan-y-Coed": 22.8
+   },
+   "over": {
+    "Bryn Heulog": 46.3,
+    "Cwm Tawel": 38.3,
+    "Glan-y-Don": 195.5,
+    "Maes Derw": 81.0,
+    "Pen-y-Bryn": 33.7,
+    "Tan-y-Coed": 43.9
+   },
+   "proportional": {
+    "Bryn Heulog": 20.6,
+    "Cwm Tawel": 17.8,
+    "Glan-y-Don": 80.6,
+    "Maes Derw": 31.7,
+    "Pen-y-Bryn": 15.5,
+    "Tan-y-Coed": 17.1
+   },
+   "prorata": {
+    "Bryn Heulog": 28.6,
+    "Cwm Tawel": 18.5,
+    "Glan-y-Don": 65.7,
+    "Maes Derw": 45.0,
+    "Pen-y-Bryn": 11.5,
+    "Tan-y-Coed": 20.2
+   },
+   "quadratic": {
+    "Bryn Heulog": 25.7,
+    "Cwm Tawel": 21.7,
+    "Glan-y-Don": 104.6,
+    "Maes Derw": 42.0,
+    "Pen-y-Bryn": 18.9,
+    "Tan-y-Coed": 23.1
+   },
+   "truth": {
+    "Bryn Heulog": 26.2,
+    "Cwm Tawel": 22.1,
+    "Glan-y-Don": 106.3,
+    "Maes Derw": 42.6,
+    "Pen-y-Bryn": 19.2,
+    "Tan-y-Coed": 23.4
+   },
+   "twentieths": {
+    "Bryn Heulog": 25.3,
+    "Cwm Tawel": 21.4,
+    "Glan-y-Don": 102.0,
+    "Maes Derw": 40.8,
+    "Pen-y-Bryn": 18.8,
+    "Tan-y-Coed": 22.2
+   }
+  },
+  "step2": {
+   "bands": {
+    "Bryn Heulog": 999.6,
+    "Cwm Tawel": 796.7,
+    "Glan-y-Don": 682.2,
+    "Maes Derw": 463.2,
+    "Pen-y-Bryn": 983.5,
+    "Tan-y-Coed": 1278.2
+   },
+   "bands_logit": {
+    "Bryn Heulog": 981.7,
+    "Cwm Tawel": 790.9,
+    "Glan-y-Don": 682.1,
+    "Maes Derw": 457.0,
+    "Pen-y-Bryn": 960.3,
+    "Tan-y-Coed": 1243.0
+   },
+   "clean": {
+    "Bryn Heulog": 741.7,
+    "Cwm Tawel": 596.7,
+    "Glan-y-Don": 659.1,
+    "Maes Derw": 547.1,
+    "Pen-y-Bryn": 725.4,
+    "Tan-y-Coed": 959.4
+   },
+   "cutoff": {
+    "Bryn Heulog": 751.2,
+    "Cwm Tawel": 602.8,
+    "Glan-y-Don": 735.4,
+    "Maes Derw": 378.8,
+    "Pen-y-Bryn": 731.9,
+    "Tan-y-Coed": 962.4
+   },
+   "double": {
+    "Bryn Heulog": 1331.1,
+    "Cwm Tawel": 1061.2,
+    "Glan-y-Don": 756.8,
+    "Maes Derw": 601.4,
+    "Pen-y-Bryn": 1310.3,
+    "Tan-y-Coed": 1703.2
+   },
+   "face": {
+    "Bryn Heulog": 650.6,
+    "Cwm Tawel": 517.7,
+    "Glan-y-Don": 625.9,
+    "Maes Derw": 314.8,
+    "Pen-y-Bryn": 640.7,
+    "Tan-y-Coed": 833.2
+   },
+   "golden": {
+    "Bryn Heulog": 974.9,
+    "Cwm Tawel": 777.6,
+    "Glan-y-Don": 665.5,
+    "Maes Derw": 452.3,
+    "Pen-y-Bryn": 959.6,
+    "Tan-y-Coed": 1247.1
+   },
+   "interaction": {
+    "Bryn Heulog": 995.9,
+    "Cwm Tawel": 794.3,
+    "Glan-y-Don": 679.8,
+    "Maes Derw": 462.1,
+    "Pen-y-Bryn": 980.2,
+    "Tan-y-Coed": 1273.9
+   },
+   "load_only": {
+    "Bryn Heulog": 785.9,
+    "Cwm Tawel": 627.1,
+    "Glan-y-Don": 598.7,
+    "Maes Derw": 369.7,
+    "Pen-y-Bryn": 773.4,
+    "Tan-y-Coed": 1005.0
+   },
+   "logit": {
+    "Bryn Heulog": 961.2,
+    "Cwm Tawel": 774.4,
+    "Glan-y-Don": 667.2,
+    "Maes Derw": 447.9,
+    "Pen-y-Bryn": 940.9,
+    "Tan-y-Coed": 1218.3
+   },
+   "quadratic": {
+    "Bryn Heulog": 963.7,
+    "Cwm Tawel": 768.6,
+    "Glan-y-Don": 657.9,
+    "Maes Derw": 447.1,
+    "Pen-y-Bryn": 948.5,
+    "Tan-y-Coed": 1232.7
+   },
+   "stratified": {
+    "Bryn Heulog": 984.4,
+    "Cwm Tawel": 791.9,
+    "Glan-y-Don": 659.1,
+    "Maes Derw": 455.5,
+    "Pen-y-Bryn": 962.7,
+    "Tan-y-Coed": 1273.3
+   },
+   "truth": {
+    "Bryn Heulog": 960.0,
+    "Cwm Tawel": 743.4,
+    "Glan-y-Don": 662.4,
+    "Maes Derw": 437.1,
+    "Pen-y-Bryn": 957.6,
+    "Tan-y-Coed": 1223.2
+   },
+   "type_only": {
+    "Bryn Heulog": 1181.2,
+    "Cwm Tawel": 940.0,
+    "Glan-y-Don": 806.7,
+    "Maes Derw": 549.1,
+    "Pen-y-Bryn": 1163.2,
+    "Tan-y-Coed": 1512.6
+   }
+  },
+  "step3": {
+   "bf": {
+    "Bryn Heulog": 170.0,
+    "Cwm Tawel": 206.3,
+    "Glan-y-Don": 210.3,
+    "Maes Derw": 522.8,
+    "Pen-y-Bryn": 429.7,
+    "Tan-y-Coed": 537.7
+   },
+   "by_area": {
+    "Bryn Heulog": 170.6,
+    "Cwm Tawel": 205.8,
+    "Glan-y-Don": 211.1,
+    "Maes Derw": 534.2,
+    "Pen-y-Bryn": 409.0,
+    "Tan-y-Coed": 552.8
+   },
+   "calibrated": {
+    "Bryn Heulog": 302.5,
+    "Cwm Tawel": 210.8,
+    "Glan-y-Don": 317.1,
+    "Maes Derw": 1505.4,
+    "Pen-y-Bryn": 634.5,
+    "Tan-y-Coed": 803.7
+   },
+   "cutoff": {
+    "Bryn Heulog": 125.1,
+    "Cwm Tawel": 151.7,
+    "Glan-y-Don": 155.5,
+    "Maes Derw": 385.4,
+    "Pen-y-Bryn": 315.7,
+    "Tan-y-Coed": 395.8
+   },
+   "drift": {
+    "Bryn Heulog": 230.6,
+    "Cwm Tawel": 277.3,
+    "Glan-y-Don": 301.3,
+    "Maes Derw": 715.0,
+    "Pen-y-Bryn": 581.4,
+    "Tan-y-Coed": 728.9
+   },
+   "golden": {
+    "Bryn Heulog": 170.2,
+    "Cwm Tawel": 206.6,
+    "Glan-y-Don": 211.3,
+    "Maes Derw": 523.9,
+    "Pen-y-Bryn": 430.9,
+    "Tan-y-Coed": 538.7
+   },
+   "last_year": {
+    "Bryn Heulog": 261.0,
+    "Cwm Tawel": 385.0,
+    "Glan-y-Don": 111.0,
+    "Maes Derw": 740.0,
+    "Pen-y-Bryn": 660.0,
+    "Tan-y-Coed": 847.0
+   },
+   "mature20": {
+    "Bryn Heulog": 171.0,
+    "Cwm Tawel": 207.7,
+    "Glan-y-Don": 212.6,
+    "Maes Derw": 527.1,
+    "Pen-y-Bryn": 433.1,
+    "Tan-y-Coed": 541.6
+   },
+   "mature22": {
+    "Bryn Heulog": 169.4,
+    "Cwm Tawel": 205.5,
+    "Glan-y-Don": 211.4,
+    "Maes Derw": 521.9,
+    "Pen-y-Bryn": 428.9,
+    "Tan-y-Coed": 536.3
+   },
+   "over": {
+    "Bryn Heulog": 58.2,
+    "Cwm Tawel": 237.6,
+    "Glan-y-Don": 260.3,
+    "Maes Derw": 17.9,
+    "Pen-y-Bryn": 242.3,
+    "Tan-y-Coed": 206.8
+   },
+   "own1": {
+    "Bryn Heulog": 171.7,
+    "Cwm Tawel": 208.1,
+    "Glan-y-Don": 215.3,
+    "Maes Derw": 527.4,
+    "Pen-y-Bryn": 434.3,
+    "Tan-y-Coed": 543.0
+   },
+   "own3": {
+    "Bryn Heulog": 169.4,
+    "Cwm Tawel": 205.5,
+    "Glan-y-Don": 209.8,
+    "Maes Derw": 520.0,
+    "Pen-y-Bryn": 428.2,
+    "Tan-y-Coed": 535.6
+   },
+   "pooled": {
+    "Bryn Heulog": 130.8,
+    "Cwm Tawel": 158.1,
+    "Glan-y-Don": 165.5,
+    "Maes Derw": 403.2,
+    "Pen-y-Bryn": 329.7,
+    "Tan-y-Coed": 413.3
+   },
+   "recent24": {
+    "Bryn Heulog": 170.3,
+    "Cwm Tawel": 206.7,
+    "Glan-y-Don": 211.6,
+    "Maes Derw": 524.2,
+    "Pen-y-Bryn": 431.2,
+    "Tan-y-Coed": 539.1
+   },
+   "trend12": {
+    "Bryn Heulog": 254.1,
+    "Cwm Tawel": 170.0,
+    "Glan-y-Don": 127.0,
+    "Maes Derw": 884.8,
+    "Pen-y-Bryn": 636.4,
+    "Tan-y-Coed": 895.8
+   },
+   "trend8": {
+    "Bryn Heulog": 282.1,
+    "Cwm Tawel": 175.6,
+    "Glan-y-Don": 162.2,
+    "Maes Derw": 1029.9,
+    "Pen-y-Bryn": 619.5,
+    "Tan-y-Coed": 870.6
+   },
+   "truth": {
+    "Bryn Heulog": 172.5,
+    "Cwm Tawel": 209.0,
+    "Glan-y-Don": 213.6,
+    "Maes Derw": 532.2,
+    "Pen-y-Bryn": 435.0,
+    "Tan-y-Coed": 545.5
+   }
+  }
+ },
+ "hours": {
+  "Bryn Heulog": 2733.0,
+  "Cwm Tawel": 2374.0,
+  "Glan-y-Don": 3312.0,
+  "Maes Derw": 2797.0,
+  "Pen-y-Bryn": 3260.0,
+  "Tan-y-Coed": 4160.0
+ },
+ "hours exact": {
+  "Bryn Heulog": 2733.5,
+  "Cwm Tawel": 2374.3,
+  "Glan-y-Don": 3312.0,
+  "Maes Derw": 2797.0,
+  "Pen-y-Bryn": 3259.7,
+  "Tan-y-Coed": 4160.3
+ },
+ "hours over 1,480": {
+  "Bryn Heulog": 1.85,
+  "Cwm Tawel": 1.6,
+  "Glan-y-Don": 2.24,
+  "Maes Derw": 1.89,
+  "Pen-y-Bryn": 2.2,
+  "Tan-y-Coed": 2.81
+ },
+ "lattice": {
+  "S1": {
+   "call list": {
+    "Bryn Heulog": 2,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 2,
+    "Maes Derw": 2,
+    "Pen-y-Bryn": 3,
+    "Tan-y-Coed": 3
+   },
+   "engineers": {
+    "Bryn Heulog": 2,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 2,
+    "Maes Derw": 2,
+    "Pen-y-Bryn": 3,
+    "Tan-y-Coed": 3
+   },
+   "engineers in all": 14,
+   "hours": {
+    "Bryn Heulog": 2598.0,
+    "Cwm Tawel": 2271.0,
+    "Glan-y-Don": 2701.0,
+    "Maes Derw": 2537.0,
+    "Pen-y-Bryn": 3170.0,
+    "Tan-y-Coed": 4014.0
+   }
+  },
+  "S1+S2": {
+   "call list": {
+    "Bryn Heulog": 2,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 2,
+    "Maes Derw": 2,
+    "Pen-y-Bryn": 2,
+    "Tan-y-Coed": 3
+   },
+   "engineers": {
+    "Bryn Heulog": 2,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 2,
+    "Maes Derw": 2,
+    "Pen-y-Bryn": 2,
+    "Tan-y-Coed": 3
+   },
+   "engineers in all": 13,
+   "hours": {
+    "Bryn Heulog": 1950.0,
+    "Cwm Tawel": 1751.0,
+    "Glan-y-Don": 2621.0,
+    "Maes Derw": 2262.0,
+    "Pen-y-Bryn": 2532.0,
+    "Tan-y-Coed": 3186.0
+   }
+  },
+  "S1+S2+S3": {
+   "call list": {
+    "Bryn Heulog": 2,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 2,
+    "Maes Derw": 3,
+    "Pen-y-Bryn": 3,
+    "Tan-y-Coed": 3
+   },
+   "engineers": {
+    "Bryn Heulog": 2,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 2,
+    "Maes Derw": 3,
+    "Pen-y-Bryn": 3,
+    "Tan-y-Coed": 3
+   },
+   "engineers in all": 15,
+   "hours": {
+    "Bryn Heulog": 2229.0,
+    "Cwm Tawel": 1674.0,
+    "Glan-y-Don": 2499.0,
+    "Maes Derw": 3527.0,
+    "Pen-y-Bryn": 3004.0,
+    "Tan-y-Coed": 4016.0
+   }
+  },
+  "S1+S3": {
+   "call list": {
+    "Bryn Heulog": 2,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 2,
+    "Maes Derw": 3,
+    "Pen-y-Bryn": 3,
+    "Tan-y-Coed": 4
+   },
+   "engineers": {
+    "Bryn Heulog": 2,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 2,
+    "Maes Derw": 3,
+    "Pen-y-Bryn": 3,
+    "Tan-y-Coed": 4
+   },
+   "engineers in all": 16,
+   "hours": {
+    "Bryn Heulog": 2878.0,
+    "Cwm Tawel": 2194.0,
+    "Glan-y-Don": 2578.0,
+    "Maes Derw": 3802.0,
+    "Pen-y-Bryn": 3642.0,
+    "Tan-y-Coed": 4844.0
+   }
+  },
+  "S2": {
+   "call list": {
+    "Bryn Heulog": 2,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 3,
+    "Maes Derw": 2,
+    "Pen-y-Bryn": 2,
+    "Tan-y-Coed": 3
+   },
+   "engineers": {
+    "Bryn Heulog": 2,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 3,
+    "Maes Derw": 2,
+    "Pen-y-Bryn": 2,
+    "Tan-y-Coed": 3
+   },
+   "engineers in all": 14,
+   "hours": {
+    "Bryn Heulog": 2085.0,
+    "Cwm Tawel": 1855.0,
+    "Glan-y-Don": 3233.0,
+    "Maes Derw": 2522.0,
+    "Pen-y-Bryn": 2622.0,
+    "Tan-y-Coed": 3332.0
+   }
+  },
+  "S2+S3": {
+   "call list": {
+    "Bryn Heulog": 2,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 3,
+    "Maes Derw": 3,
+    "Pen-y-Bryn": 3,
+    "Tan-y-Coed": 3
+   },
+   "engineers": {
+    "Bryn Heulog": 2,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 3,
+    "Maes Derw": 3,
+    "Pen-y-Bryn": 3,
+    "Tan-y-Coed": 3
+   },
+   "engineers in all": 16,
+   "hours": {
+    "Bryn Heulog": 2365.0,
+    "Cwm Tawel": 1777.0,
+    "Glan-y-Don": 3110.0,
+    "Maes Derw": 3787.0,
+    "Pen-y-Bryn": 3093.0,
+    "Tan-y-Coed": 4162.0
+   }
+  },
+  "S3": {
+   "call list": {
+    "Bryn Heulog": 3,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 3,
+    "Maes Derw": 3,
+    "Pen-y-Bryn": 3,
+    "Tan-y-Coed": 4
+   },
+   "engineers": {
+    "Bryn Heulog": 3,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 3,
+    "Maes Derw": 3,
+    "Pen-y-Bryn": 3,
+    "Tan-y-Coed": 4
+   },
+   "engineers in all": 18,
+   "hours": {
+    "Bryn Heulog": 3013.0,
+    "Cwm Tawel": 2297.0,
+    "Glan-y-Don": 3189.0,
+    "Maes Derw": 4062.0,
+    "Pen-y-Bryn": 3731.0,
+    "Tan-y-Coed": 4990.0
+   }
+  }
+ },
+ "margins": {
+  "battery spread": {
+   "Bryn Heulog": 50.0,
+   "Cwm Tawel": 38.0,
+   "Glan-y-Don": 57.0,
+   "Maes Derw": 26.0,
+   "Pen-y-Bryn": 85.0,
+   "Tan-y-Coed": 65.0
+  },
+  "room over spread": {
+   "Bryn Heulog": 4.6,
+   "Cwm Tawel": 15.3,
+   "Glan-y-Don": 6.1,
+   "Maes Derw": 6.3,
+   "Pen-y-Bryn": 3.5,
+   "Tan-y-Coed": 4.3
+  },
+  "room to the line": {
+   "Bryn Heulog": 227.0,
+   "Cwm Tawel": 586.0,
+   "Glan-y-Don": 352.0,
+   "Maes Derw": 163.0,
+   "Pen-y-Bryn": 300.0,
+   "Tan-y-Coed": 280.0
+  }
+ },
+ "rivals": {
+  "1": {
+   "continuous time on one-year age bands": {
+    "Bryn Heulog": 26.3,
+    "Cwm Tawel": 22.1,
+    "Glan-y-Don": 106.9,
+    "Maes Derw": 42.9,
+    "Pen-y-Bryn": 19.2,
+    "Tan-y-Coed": 23.6
+   }
+  },
+  "2": {},
+  "3": {
+   "monthly cohorts, own level from six months": {
+    "Bryn Heulog": 168.9,
+    "Cwm Tawel": 207.0,
+    "Glan-y-Don": 206.4,
+    "Maes Derw": 520.4,
+    "Pen-y-Bryn": 428.7,
+    "Tan-y-Coed": 536.3
+   },
+   "monthly cohorts, own level from three months": {
+    "Bryn Heulog": 163.6,
+    "Cwm Tawel": 205.8,
+    "Glan-y-Don": 194.1,
+    "Maes Derw": 519.3,
+    "Pen-y-Bryn": 425.2,
+    "Tan-y-Coed": 532.7
+   }
+  },
+  "call under each": {
+   "1 continuous time on one-year age bands": {
+    "Bryn Heulog": 2,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 3,
+    "Maes Derw": 2,
+    "Pen-y-Bryn": 3,
+    "Tan-y-Coed": 3
+   },
+   "3 monthly cohorts, own level from six months": {
+    "Bryn Heulog": 2,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 3,
+    "Maes Derw": 2,
+    "Pen-y-Bryn": 3,
+    "Tan-y-Coed": 3
+   },
+   "3 monthly cohorts, own level from three months": {
+    "Bryn Heulog": 2,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 3,
+    "Maes Derw": 2,
+    "Pen-y-Bryn": 3,
+    "Tan-y-Coed": 3
+   }
+  },
+  "continuous theta": 2.017
+ },
+ "routes": {
+  "calibrated": {
+   "call list": {
+    "Bryn Heulog": 3,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 3,
+    "Maes Derw": 4,
+    "Pen-y-Bryn": 3,
+    "Tan-y-Coed": 4
+   },
+   "engineers": {
+    "Bryn Heulog": 3,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 3,
+    "Maes Derw": 4,
+    "Pen-y-Bryn": 3,
+    "Tan-y-Coed": 4
+   },
+   "engineers in all": 19,
+   "forms": [
+    "area_fx",
+    "type_only",
+    "calibrated"
+   ],
+   "hours": {
+    "Bryn Heulog": 3343.0,
+    "Cwm Tawel": 2566.0,
+    "Glan-y-Don": 3432.0,
+    "Maes Derw": 5202.0,
+    "Pen-y-Bryn": 4066.0,
+    "Tan-y-Coed": 5221.0
+   }
+  },
+  "cutoff": {
+   "call list": {
+    "Bryn Heulog": 2,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 3,
+    "Maes Derw": 2,
+    "Pen-y-Bryn": 2,
+    "Tan-y-Coed": 3
+   },
+   "engineers": {
+    "Bryn Heulog": 2,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 3,
+    "Maes Derw": 2,
+    "Pen-y-Bryn": 2,
+    "Tan-y-Coed": 3
+   },
+   "engineers in all": 14,
+   "forms": [
+    "cutoff",
+    "cutoff",
+    "cutoff"
+   ],
+   "hours": {
+    "Bryn Heulog": 2099.0,
+    "Cwm Tawel": 1833.0,
+    "Glan-y-Don": 2996.0,
+    "Maes Derw": 2167.0,
+    "Pen-y-Bryn": 2471.0,
+    "Tan-y-Coed": 3153.0
+   }
+  },
+  "direct": {
+   "call list": {
+    "Bryn Heulog": 2,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 2,
+    "Maes Derw": 3,
+    "Pen-y-Bryn": 3,
+    "Tan-y-Coed": 3
+   },
+   "engineers": {
+    "Bryn Heulog": 2,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 2,
+    "Maes Derw": 3,
+    "Pen-y-Bryn": 3,
+    "Tan-y-Coed": 3
+   },
+   "engineers in all": 15,
+   "forms": [
+    "prorata",
+    "face",
+    "last_year"
+   ],
+   "hours": {
+    "Bryn Heulog": 2354.0,
+    "Cwm Tawel": 2257.0,
+    "Glan-y-Don": 2449.0,
+    "Maes Derw": 3110.0,
+    "Pen-y-Bryn": 3093.0,
+    "Tan-y-Coed": 4067.0
+   }
+  },
+  "generous": {
+   "call list": {
+    "Bryn Heulog": 3,
+    "Cwm Tawel": 3,
+    "Glan-y-Don": 4,
+    "Maes Derw": 3,
+    "Pen-y-Bryn": 4,
+    "Tan-y-Coed": 4
+   },
+   "engineers": {
+    "Bryn Heulog": 3,
+    "Cwm Tawel": 3,
+    "Glan-y-Don": 4,
+    "Maes Derw": 3,
+    "Pen-y-Bryn": 4,
+    "Tan-y-Coed": 4
+   },
+   "engineers in all": 21,
+   "forms": [
+    "effective",
+    "double",
+    "drift"
+   ],
+   "hours": {
+    "Bryn Heulog": 3886.0,
+    "Cwm Tawel": 3352.0,
+    "Glan-y-Don": 5004.0,
+    "Maes Derw": 4125.0,
+    "Pen-y-Bryn": 4546.0,
+    "Tan-y-Coed": 5843.0
+   }
+  },
+  "hedge": {
+   "call list": {
+    "Bryn Heulog": 2,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 2,
+    "Maes Derw": 2,
+    "Pen-y-Bryn": 3,
+    "Tan-y-Coed": 3
+   },
+   "engineers": {
+    "Bryn Heulog": 2,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 2,
+    "Maes Derw": 2,
+    "Pen-y-Bryn": 3,
+    "Tan-y-Coed": 3
+   },
+   "engineers in all": 14,
+   "forms": [
+    "age_only",
+    "face",
+    "last_year"
+   ],
+   "hours": {
+    "Bryn Heulog": 2177.0,
+    "Cwm Tawel": 2197.0,
+    "Glan-y-Don": 2371.0,
+    "Maes Derw": 2802.0,
+    "Pen-y-Bryn": 3105.0,
+    "Tan-y-Coed": 3957.0
+   }
+  },
+  "rigorous": {
+   "call list": {
+    "Bryn Heulog": 3,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 2,
+    "Maes Derw": 3,
+    "Pen-y-Bryn": 3,
+    "Tan-y-Coed": 4
+   },
+   "engineers": {
+    "Bryn Heulog": 3,
+    "Cwm Tawel": 2,
+    "Glan-y-Don": 2,
+    "Maes Derw": 3,
+    "Pen-y-Bryn": 3,
+    "Tan-y-Coed": 4
+   },
+   "engineers in all": 17,
+   "forms": [
+    "area_fx",
+    "type_only",
+    "trend12"
+   ],
+   "hours": {
+    "Bryn Heulog": 3222.0,
+    "Cwm Tawel": 2464.0,
+    "Glan-y-Don": 2957.0,
+    "Maes Derw": 3651.0,
+    "Pen-y-Bryn": 4071.0,
+    "Tan-y-Coed": 5452.0
+   }
+  }
+ },
+ "standard": {
+  "call-out hours": 2.5,
+  "engineer year": 1480,
+  "list": 9,
+  "repair hours": 2,
+  "replacement hours": 14
+ },
+ "step1 replacements": {
+  "Bryn Heulog": 25.6,
+  "Cwm Tawel": 21.6,
+  "Glan-y-Don": 103.8,
+  "Maes Derw": 41.6,
+  "Pen-y-Bryn": 18.8,
+  "Tan-y-Coed": 22.8
+ },
+ "step1 working": {
+  "boiler-years": 282236,
+  "fleet kWh": 12603,
+  "homes with gas": 35350,
+  "owned in service": 27550,
+  "register rows": 35105,
+  "removals 2016 to 2026": 7555,
+  "removals by fifth chi-square": {
+   "age_only": 1741.4,
+   "band2": 2.1,
+   "band3": 2.1,
+   "deciles": 0.0,
+   "effective": 537.6,
+   "fitting": 5362.0,
+   "from2018": 3.3,
+   "from2018b2": 3.3,
+   "golden": 2.1,
+   "proportional": 339.7,
+   "quadratic": 2.1,
+   "twentieths": 0.0
+  },
+  "removals by fifth of gas use": {
+   "age_only": [
+    2257.2,
+    1772.8,
+    1486.4,
+    1210.7,
+    828.0
+   ],
+   "golden": [
+    1215.8,
+    1426.0,
+    1539.5,
+    1610.5,
+    1763.2
+   ],
+   "observed": [
+    1217,
+    1431,
+    1565,
+    1564,
+    1778
+   ],
+   "proportional": [
+    1647.4,
+    1618.1,
+    1557.9,
+    1456.2,
+    1275.4
+   ]
+  },
+  "removals in the fit": 7555,
+  "removals in the top fifth chi-square": {
+   "age_only": 1347.6,
+   "band2": 1.2,
+   "band3": 1.2,
+   "deciles": 50.0,
+   "effective": 153.3,
+   "fitting": 4345.2,
+   "from2018": 1.1,
+   "from2018b2": 1.1,
+   "golden": 1.2,
+   "proportional": 236.4,
+   "quadratic": 1.2,
+   "twentieths": 0.0
+  },
+  "returning boilers": 7800,
+  "returning boilers by area": {
+   "Bryn Heulog": 900,
+   "Cwm Tawel": 800,
+   "Glan-y-Don": 3400,
+   "Maes Derw": 1300,
+   "Pen-y-Bryn": 700,
+   "Tan-y-Coed": 700
+  },
+  "returning boilers' 2027 age": {
+   "max": 18,
+   "min": 14
+  },
+  "returning homes' gas use over the fleet's": 1.21,
+  "returning homes' gas use over the owned boilers' homes": 1.28,
+  "returning kWh": 15232,
+  "theta": 1.887
+ },
+ "step2 repairs": {
+  "Bryn Heulog": 974.9,
+  "Cwm Tawel": 777.6,
+  "Glan-y-Don": 665.5,
+  "Maes Derw": 452.3,
+  "Pen-y-Bryn": 959.6,
+  "Tan-y-Coed": 1247.1
+ },
+ "step2 working": {
+  "checks in 2027": {
+   "Bryn Heulog": 6400,
+   "Cwm Tawel": 6300,
+   "Glan-y-Don": 6900,
+   "Maes Derw": 3100,
+   "Pen-y-Bryn": 5700,
+   "Tan-y-Coed": 6950
+  },
+  "completed checks": 177242,
+  "contractor": 0.782,
+  "defects recorded": 17961,
+  "duplicate rows": 634,
+  "engineer-days": 17409,
+  "flatness": {
+   "double": 1.25,
+   "face": 0.55,
+   "golden": 1.028,
+   "type_only": 0.883
+  },
+  "in-house share of checks": {
+   "Bryn Heulog": 0.0,
+   "Cwm Tawel": 0.0,
+   "Glan-y-Don": 50.1,
+   "Maes Derw": 5.0,
+   "Pen-y-Bryn": 0.0,
+   "Tan-y-Coed": 0.0
+  },
+  "mean list": {
+   "contractor": 11.06,
+   "in-house": 6.0
+  },
+  "no-access visits": 3714,
+  "per check on the day": -0.0713,
+  "rate at the 2027 standard": {
+   "Bryn Heulog": 0.1523,
+   "Cwm Tawel": 0.1234,
+   "Glan-y-Don": 0.0965,
+   "Maes Derw": 0.1459,
+   "Pen-y-Bryn": 0.1683,
+   "Tan-y-Coed": 0.1794
+  },
+  "recorded rate": {
+   "Bryn Heulog": 0.1017,
+   "Cwm Tawel": 0.0822,
+   "Glan-y-Don": 0.0907,
+   "Maes Derw": 0.1015,
+   "Pen-y-Bryn": 0.1124,
+   "Tan-y-Coed": 0.1199
+  },
+  "visit rows": 181590
+ },
+ "step3 call-outs": {
+  "Bryn Heulog": 170.2,
+  "Cwm Tawel": 206.6,
+  "Glan-y-Don": 211.3,
+  "Maes Derw": 523.9,
+  "Pen-y-Bryn": 430.9,
+  "Tan-y-Coed": 538.7
+ },
+ "step3 working": {
+  "call-outs on file": 16636,
+  "first-year call-outs per unit": {
+   "2019": 0.386,
+   "2020": 0.371,
+   "2021": 0.405,
+   "2022": 0.579,
+   "2023": 0.687,
+   "2024": 0.73,
+   "2025": 0.741,
+   "2026": 0.723
+  },
+  "first-year range": [
+   0.371,
+   0.741
+  ],
+  "lag profile": [
+   0.093,
+   0.199,
+   0.192,
+   0.147,
+   0.107,
+   0.082,
+   0.058,
+   0.044,
+   0.032,
+   0.019,
+   0.016,
+   0.011
+  ],
+  "last year's call-outs": {
+   "Bryn Heulog": 261.0,
+   "Cwm Tawel": 385.0,
+   "Glan-y-Don": 111.0,
+   "Maes Derw": 740.0,
+   "Pen-y-Bryn": 660.0,
+   "Tan-y-Coed": 847.0
+  },
+  "tickets re-opened": 589,
+  "units": 21063,
+  "units by area": {
+   "Bryn Heulog": 1982,
+   "Cwm Tawel": 5126,
+   "Glan-y-Don": 748,
+   "Maes Derw": 3263,
+   "Pen-y-Bryn": 4860,
+   "Tan-y-Coed": 5084
+  },
+  "units commissioned in 2026": {
+   "Bryn Heulog": 238,
+   "Cwm Tawel": 291,
+   "Glan-y-Don": 294,
+   "Maes Derw": 817,
+   "Pen-y-Bryn": 586,
+   "Tan-y-Coed": 769
+  }
+ }
+}
