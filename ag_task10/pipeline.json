@@ -3,8 +3,8 @@
   "domain": "actuarial-science-insurance",
   "subdomain": "pricing-ratemaking-credibility",
   "analysis_type": "opportunity-sizing-decision",
-  "stage": "READY",
-  "status": "READY",
+  "stage": "RUNS",
+  "status": "RUNS",
   "approved": "2026-12-09",
   "architecture": "v4",
   "spec": "2026-12-07",
@@ -15,6 +15,94 @@
   ],
   "card": ".claude/skills/fingerprint/cards/ag_task10.json",
   "core": "ag_task10/generator/core.py",
+  "runs": {
+    "date": "2026-12-09",
+    "single_response": true,
+    "files": [
+      "runs/run1.md"
+    ],
+    "triage_report": "runs/triage.md",
+    "rubric_file": null,
+    "scores_owed": true,
+    "verdict": "SUBMIT",
+    "estimated_run1": 0.35,
+    "counterfactual_run1": 0.35,
+    "hard_steps_missed": 2,
+    "hard_steps_made": [
+      "Independent step 3"
+    ],
+    "hard_steps_lost": [
+      "Independent step 1",
+      "Independent step 2"
+    ],
+    "reflex_candidates": [
+      "S3 (competing-risks Aalen-Johansen 1,096-day CIF)"
+    ],
+    "note": "Platform now produces Response 1 only; judged solely on runs/run1.md.",
+    "history": [
+      {
+        "date": "2026-12-09",
+        "architecture": "v4",
+        "single_response": true,
+        "files": [
+          "runs/run1.md"
+        ],
+        "spread": "Run 1 missed 2 of 3 hard steps (Step 1, Step 2) and Rec (OFF_CALL: SLAS-HAUL, POMO-PORT, MAZO-DIST) while making Step 3 (Aalen-Johansen CIF, 7/7 books in band) and IF",
+        "classes": [
+          "method_shortcut",
+          "dismissed_own_evidence",
+          "self_confirming_check"
+        ],
+        "first_break_v6": "method_shortcut",
+        "scores": {
+          "platform": "owed",
+          "triage_estimated": 0.35,
+          "holistic_v6": 0.4,
+          "counterfactual": 0.35
+        },
+        "route": "SUBMIT",
+        "lesson": "S3 (competing-risks Aalen-Johansen CIF) solved unprompted as reflex candidate; S1 (operational-time disposal development vs hybrid post-2024 Incurred CL with hist f2-3) and S2 (rate-responsive intensive-margin mid-term fleet endorsements vs flat pooled segment factor) remain strictly necessary and insufficient (level 4), independently flipping the slate and holding Run 1 to 0.35-0.40 (<0.50)."
+      }
+    ]
+  },
+  "holistic": [
+    {
+      "date": "2026-12-09",
+      "mode": "holistic",
+      "single_response": true,
+      "report": "ag_task10/runs/holistic_check_v6.md",
+      "verdict": "passed",
+      "score": 5,
+      "failed_checks": [],
+      "rubric": {
+        "run1": 0.4,
+        "run2": null,
+        "mean": 0.4,
+        "stumped": true
+      },
+      "correctness": "passed",
+      "determinism": "pinned",
+      "steps": {
+        "independent": 3,
+        "hard": 3,
+        "labels": "present",
+        "heaviest_share": 25,
+        "largest_item": 15
+      },
+      "first_break": {
+        "run1": "method_shortcut",
+        "run2": null
+      },
+      "must_fix": [
+        "Tighten the 'Tempting wrong approaches' section of the Alternatives box in submission.md: replace backtest-only pins with field standard-practice, claim-level data-identity, and Capital Standard Section 1.2(a)-(c) pins, and add Run 1's two answer-changing hybrid shortcuts (post-2024 Incurred CL spliced with historical f2-3 = 0.9991, and rate-invariant pooled segment endorsement factors) along with what rules each out."
+      ],
+      "md5": {
+        "prompt.txt": "4c32a2d7b0bb9e08a523569c6ec28c0c",
+        "target.zip": "b2571e749762f29939f444ae7d9cbffa",
+        "submission.md": "f92c0df20d417366828a8adee07c801d"
+      }
+    }
+  ],
   "judge": {
     "date": "2026-12-09",
     "mode": "determinism",

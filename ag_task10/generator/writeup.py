@@ -7,16 +7,76 @@ Rules enforced by construction:
 - Supplementary Questions grouped under ### wisla_2027_fleet_capacity_allocation.xlsx with 3 single-step asks.
 - Step-by-Step: Independent step 1, Independent step 2, Independent step 3 (zero cross-step references
   and zero R1/R2/R3 tokens inside steps), each ending on a Result: line, followed by Combine.
-- Alternative Answers / Paths: 6 valid blind routes + 3 tempting wrong approaches on plain numbered lines.
-- No Critical Components, no pre-run stump block, zero em/en dashes.
+- Alternative Answers / Paths: 6 valid blind routes + 2 tempting wrong approaches on plain numbered lines.
+- No Critical Components, zero em/en dashes; emits '## How is each model stumped?' directly after Final
+  Recommendation once runs/run1.md is saved, asserting every quote verbatim against runs/run1.md.
 """
 import json
 import os
+import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
 FIGURES_PATH = os.path.join(HERE, "figures.json")
 SUB_PATH = os.path.join(TASK_DIR, "submission.md")
+RUN1_PATH = os.path.join(TASK_DIR, "runs", "run1.md")
+
+
+def _norm(s):
+    return re.sub(r"\s+", " ", s.replace("\u2019", "'").replace("\u2018", "'")).strip()
+
+
+def _stump_block(fig):
+    """Build '## How is each model stumped?' from figures.json and verified quotes in runs/run1.md."""
+    if not os.path.exists(RUN1_PATH):
+        return ""
+    run1_norm = _norm(open(RUN1_PATH, encoding="utf-8").read())
+
+    books = fig["books"]
+    fp = fig["fitted_params"]
+    fal = fig["falsification"]
+    ctrl = fig["controls"]
+
+    quotes = [
+        "selecting post-2024 factors for ages 0-1 and 1-2 (AY24-25 for 0-1, AY24 for 1-2) and the 2019-2023 factor for 2-3 because no post-2024 year reaches age 3.",
+        "for SLAS-HAUL, year-0 closure moved from 35.3047% historically to 76.3687% post-2024 while FTE went 19 to 31",
+        "MAZO-DIST moved the opposite way, 55.5556% to 23.9579%, FTE 25 to 13",
+        "Pooled renewed-fleet factors: large 5+ 0.953601 (94,577 units, -4,388.267 EVY), small 2-4 0.976065 (13,602, -325.560), single 1.000000.",
+        "Expected retained EVY = roster units x P(renew | filed 2027 change) x segment factor, computed per roster segment and summed",
+        "pooled midterm factors across 2021-2026; book-specific factors differ by only about 1 percentage point and do not change RoAC decisions.",
+    ]
+    for q in quotes:
+        assert _norm(q) in run1_norm, f"Stump quote not found verbatim in {RUN1_PATH}: {q!r}"
+
+    slas = books["SLAS-HAUL"]
+    mazo = books["MAZO-DIST"]
+    doln = books["DOLN-CONS"]
+    wiel = books["WIEL-AGRI"]
+    malo = books["MALO-COLD"]
+    pomo = books["POMO-PORT"]
+    lodz = books["LODZ-TRAN"]
+
+    return f"""
+## How is each model stumped?
+
+### Independent step 1: Projected 2027 ultimate gross indemnity loss cost per earned vehicle-year
+
+**Where it fails.** Response 1 missed Independent step 1 by staying inside a calendar-lag case-incurred Chain-Ladder framework rather than developing immature accident years on operational disposal time. After observing the 2024-2026 operational break, Response 1 bridged immature cohorts by "{quotes[0]}" That hybrid calendar-lag factor choice pushed `SLAS-HAUL` up to 3,634.29 PLN/EVY (versus golden {slas['s1_ult_lc_pln']:,.2f}, band {slas['s1_band'][0]:,.2f} to {slas['s1_band'][1]:,.2f}), pulled `MAZO-DIST` down to 4,341.87 PLN/EVY (versus golden {mazo['s1_ult_lc_pln']:,.2f}, band {mazo['s1_band'][0]:,.2f} to {mazo['s1_band'][1]:,.2f}, a -26.0% miss), and pulled `DOLN-CONS` down to 4,022.81 PLN/EVY (versus golden {doln['s1_ult_lc_pln']:,.2f}, band {doln['s1_band'][0]:,.2f} to {doln['s1_band'][1]:,.2f}). Understating `MAZO-DIST` by 1,524.04 PLN/EVY turned an unprofitable {mazo['roac_2027_pct']:+.2f}% RoAC book into a false #3 admission at +29.19% RoAC.
+
+**Why it's fair.** Every piece of evidence sits across the raw operational ledgers and operates uniformly across all seven regional books rather than in any planted row. Comparing closed-claim counts, paid losses, and open case reserves in `claim_lifecycle_transactions_2019_2026.csv` against `claims_office_staffing_2019_2026.csv` and `historical_earned_exposure_2019_2026.csv` shows that mature 2019-2023 cohorts across every book follow one universal convex payout curve `G(c) = c^gamma` (`gamma = {fp['s1']['gamma_op']:.4f}`) because smaller claims close first, while 2024-2026 staffing shifts caused opposing disposal-speed and reserve-adequacy breaks in Katowice (`SLAS-HAUL` age-0 closure jumped from 35.3% to 76.4%, FTE 19 to 31) and Warsaw (`MAZO-DIST` age-0 closure fell from 55.6% to 24.0%, FTE 25 to 13). Response 1 itself documented both shifts ("{quotes[1]}" and "{quotes[2]}"), confirming the evidence is directly observable to a careful analyst reading the files as written.
+
+**Why it takes reasoning.** Recognizing the 2024 regime shift is not enough, because both obvious repairs still fail. Switching from Paid Chain-Ladder to Response 1's post-2024 Incurred Chain-Ladder with historical `f2-3` still files `MAZO-DIST` at 4,341.87 and `SLAS-HAUL` at 3,634.29, directly refuted by the raw age-2 reserve runoff: in `MAZO-DIST` AY 2024 at 2026-12-31, 235 claims (29.94%, versus 7.71% historically) remain open carrying only 30,567 PLN per open claim after 191 claims closed in 2025-2026 at 48,819 PLN each, and applying Response 1's rule out-of-time across 2025-2026 misses `MAZO-DIST` AY 2024 age 1-2 by -816.9 PLN/EVY (overall MAE 163.79 PLN/EVY versus {fal['f1_mae_pln_evy']['golden']:.2f} PLN/EVY operational-time F1 MAE). Similarly, adjusting for disposal speed via linear closed-claim completion (`CumPaid / c`, ignoring severity convexity) still files `SLAS-HAUL` at 3,048.08 and `MAZO-DIST` at 3,015.18 (F1 MAE {fal['f1_mae_pln_evy']['ofs']:.2f} PLN/EVY). Landing Step 1 requires fitting the nonlinear mature operational-time payout curve `G(c)` (or Berquist-Sherman adequacy-adjusted open case reserves) so `MAZO-DIST`'s 70.06%-closed age-2 cohort is developed at its observed closure fraction without extrapolating pre-shift calendar factors.
+
+### Independent step 2: Projected 2027 retained earned vehicle-years under filed tariff revisions
+
+**Where it fails.** Response 1 missed Independent step 2 by pooling mid-term vehicle endorsements into a single rate-invariant constant per fleet segment instead of modeling rate-responsive intensive-margin vehicle additions and removals. After fitting segment renewal logits and pro-rating all {ctrl['clean_endorsement_rows']:,} mid-term endorsements, Response 1 applied "{quotes[3]}" via "{quotes[4]}". That shortcut understated `WIEL-AGRI` (-12.0% tariff cut) at 5,858.45 EVY (versus golden {wiel['s2_evy_2027']:,.2f}, band {wiel['s2_band'][0]:,.2f} to {wiel['s2_band'][1]:,.2f}, -19.4%), overstated `DOLN-CONS` (+16.0% tariff hike) at 5,803.96 EVY (versus golden {doln['s2_evy_2027']:,.2f}, band {doln['s2_band'][0]:,.2f} to {doln['s2_band'][1]:,.2f}, +28.0%), and missed both `MALO-COLD` (5,722.11 versus golden {malo['s2_evy_2027']:,.2f}) and `POMO-PORT` (5,310.44 versus golden {pomo['s2_evy_2027']:,.2f}).
+
+**Why it's fair.** The governing standard (`WTI_2027_Capital_Allocation_Standard.pdf` Section 1.2(b)) defines retained 2027 EVY under the approved tariff revisions as incorporating both annual policy renewal and in-term fleet exposure adjustments, and the operational charter (`WTI_Underwriting_Charter_2026.pdf` Section 2.2) explains that multi-unit fleets add or remove scheduled vehicles mid-term whereas single-vehicle operators cannot. Joining `policy_renewal_panel_2021_2026.csv` to `midterm_endorsement_ledger_2021_2026.csv` and `expiring_fleet_roster_2026.csv` reveals across all seven books and all six years that renewing `LARGE_FLEET_5_PLUS` policies expand mid-term to 1.1537 EVY/unit (+15.37%) when offered [-12%, -8%) rate cuts and shrink to 0.7266 EVY/unit (-27.34%) when offered [+14%, +19%] hikes (a 42.71 percentage-point swing), `SMALL_FLEET_2_4` swings from 1.0837 to 0.8422, and `SINGLE_UNIT` stays identically 1.0000. Meanwhile, 96.1% of `WIEL-AGRI` units and 96.0% of `DOLN-CONS` units sit in `LARGE_FLEET_5_PLUS`, compared with 46.4% `SINGLE_UNIT` in `MALO-COLD`.
+
+**Why it takes reasoning.** Including the endorsement ledger is not enough, because checking unconditional book averages hides the rate response. Response 1 checked book-level pooling and wrote "{quotes[5]}" Because historical 2021-2026 rate offers averaged +3.13% to +4.06% in every book, unconditional book averages all collapsed to 0.9405 to 0.9595, masking the intensive slope; on held-out 2025-2026 `LARGE_FLEET_5_PLUS` policies stratified by rate-change quartiles, Response 1's flat factor suffers an out-of-time MAE of 0.1110 (8.22x golden {fal['f2_mae_evy_ratio']['golden']:.4f}), missing the bottom rate quartile by -0.1738 and the top quartile by +0.1805 (and correcting Response 1's minor all-units denominator slip to renewed units leaves MAE at 0.1111, `WIEL-AGRI` at 5,830.64, and `DOLN-CONS` at 5,776.38, rescuing zero books). Even fitting an un-interacted linear rate slope across all renewers still misses `WIEL-AGRI` (6,873.75), `DOLN-CONS` (5,253.13), and `MALO-COLD` (6,411.48), and linear multi-unit regression without fleet-size scaling and steep-hike convexity still misses `DOLN-CONS` (4,897.31). Landing Step 2 requires separating extensive renewal from mid-term intensive adjustment and jointly modeling the nonlinear interaction between offered rate change and fleet size on policy-level expiring units.
+
+Evaluated strictly on Response 1 (single-response mode: the platform produced Response 1 only), Response 1 made Independent step 3 (competing-risks Aalen-Johansen CIF at 1,096 days, landing all seven books in band including `LODZ-TRAN` 818.12 versus golden {lodz['s3_subrog_pln']:,.2f} and `MALO-COLD` 1,377.42 versus golden {malo['s3_subrog_pln']:,.2f}) and missed two independent hard steps, Independent step 1 and Independent step 2, pulling its committed call off the golden #1 `SLAS-HAUL`, #2 `POMO-PORT`, #3 `WIEL-AGRI` slate (PLN {fig['capital_deployed_pln_m']:.1f}M deployed) to #1 `SLAS-HAUL`, #2 `POMO-PORT`, #3 `MAZO-DIST` (PLN 57.7M deployed, deferring `WIEL-AGRI` at #6). Independent step rebuilds confirm zero cross-step leakage: Response 1's Step 1 alone flips the golden slate to `POMO-PORT`, `SLAS-HAUL`, `MAZO-DIST`; Response 1's Step 2 alone flips the golden slate to `SLAS-HAUL`, `POMO-PORT`, `DOLN-CONS`; and Response 1's Step 3 alone preserves the exact golden slate. Both misses are analytical method shortcuts rather than misreads or planted details.
+"""
 
 
 def write_submission():
@@ -71,6 +131,8 @@ def write_submission():
     r_inc = routes["inc_cl_only"]
     r_dir = routes["direct"]
 
+    stump_section = _stump_block(fig)
+
     text = f"""## Tags
 
 **Domain:** Actuarial Science & Insurance, pricing ratemaking and credibility.
@@ -79,7 +141,7 @@ def write_submission():
 ## Final Recommendation
 
 Admit three Polish regional commercial fleet books to the 2027 growth capacity slate in strict priority order: SLAS-HAUL first, POMO-PORT second, and WIEL-AGRI third, while deferring MALO-COLD, LODZ-TRAN, DOLN-CONS, and MAZO-DIST outside the group economic capital cap. Relying on calendar-lag Paid or Incurred Chain-Ladder triangles, extensive-only policy retention models, or single-event Kaplan-Meier and closed-case subrogation ratios misranks the regional books and admits lower-return portfolios under the binding capital cap.
-
+{stump_section}
 ## Supplementary Questions
 
 ### wisla_2027_fleet_capacity_allocation.xlsx
