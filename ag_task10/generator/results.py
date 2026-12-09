@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Compute ag_task10 v3 figures.json and v6-compliant effort.json directly from blind analysis.py."""
+"""Compute ag_task10 v4 figures.json and v6-compliant effort.json directly from blind analysis.py."""
 import json
 import math
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+TASK_DIR = os.path.dirname(HERE)
+TARGET_DIR = os.path.join(TASK_DIR, "target")
 sys.path.insert(0, HERE)
 import analysis  # noqa: E402
 
@@ -13,325 +15,249 @@ FIGURES_PATH = os.path.join(HERE, "figures.json")
 EFFORT_PATH = os.path.join(HERE, "effort.json")
 
 
-def _call_label(surp):
-    return "Switch to Proposed Program" if surp >= analysis.THRESHOLD_SURPLUS else "Retain Existing Treaty"
-
-
-def _slate_list(surp_dict, branches):
-    return [f"{b}: {_call_label(surp_dict[b])}" for b in sorted(branches)]
-
-
-def _band_with_floor(gold_val, vmin, vmax, floor_frac=0.03, nonneg=False, pad_lo=0.0, pad_hi=0.0):
+def _band_2dp(gold_val, vmin, vmax, floor_frac=0.03):
     fl = abs(gold_val) * floor_frac
-    lo = min(vmin, gold_val - fl) - pad_lo
-    hi = max(vmax, gold_val + fl) + pad_hi
-    if nonneg:
-        lo = max(0.0, lo)
-    lo_r = math.floor(float(lo) * 100.0) / 100.0
-    hi_r = math.ceil(float(hi) * 100.0) / 100.0
-    if nonneg and lo_r < 0.0:
-        lo_r = 0.0
-    return [lo_r, hi_r]
+    lo = min(vmin, gold_val - fl)
+    hi = max(vmax, gold_val + fl)
+    return [math.floor(float(lo) * 100.0) / 100.0, math.ceil(float(hi) * 100.0) / 100.0]
+
+
+def _slate_str_list(admitted_list):
+    return [f"#{i} {b}" for i, b in enumerate(admitted_list, 1)]
 
 
 def compute_all(target_dir=None):
-    res = analysis.run_all(target_dir or analysis.TARGET_DIR)
-    data = res["data"]
-    branches = data["branches"]
-    costs = data["firm_costs"]
-    s1_g, s2_g, s3_g, surp_g = res["s1_gold"], res["s2_gold"], res["s3_gold"], res["gold_surp"]
-    g_slate = _slate_list(surp_g, branches)
+    res = analysis.run_blind_analysis(target_dir or TARGET_DIR)
+    books = res["books"]
+    plan = res["plan"]
+    s1_g = res["s1"]["gold"]
+    s2_g = res["s2"]["gold"]
+    s3_g = res["s3"]["gold"]
+    roac_g = res["roac_gold"]
+    margin_g = res["margin_gold"]
+    admitted_g = res["admitted_gold"]
+    rank_order = res["rank_order"]
+    g_slate = _slate_str_list(admitted_g)
 
-    s1_bands, s2_bands, s3_bands, surp_bands = {}, {}, {}, {}
-    for b in branches:
-        v1 = [v["s1"][b] for v in res["variants"].values()] + [s1_g[b]]
-        v2 = [v["s2"][b] for v in res["variants"].values()] + [s2_g[b]]
-        v3 = [v["s3"][b] for v in res["variants"].values()] + [s3_g[b]]
-        vt = [v["surp"][b] for v in res["variants"].values()] + [surp_g[b]]
-        s1_bands[b] = _band_with_floor(s1_g[b], min(v1), max(v1), nonneg=True, pad_lo=0.0, pad_hi=0.03 if s1_g[b] > 2.0 else 0.0)
-        s2_bands[b] = _band_with_floor(s2_g[b], min(v2), max(v2), nonneg=True, pad_lo=0.0, pad_hi=0.01)
-        s3_bands[b] = _band_with_floor(s3_g[b], min(v3), max(v3), nonneg=True, pad_lo=0.0, pad_hi=0.01)
-        surp_bands[b] = _band_with_floor(surp_g[b], min(vt), max(vt), nonneg=False)
-
-    # 6 +/-5% component perturbations (0/6 call flips!)
-    perturbations = {}
-    pert_rows = []
-    for pname, mult in [
-        ("S1_xol_-5pct", 0.95), ("S1_xol_+5pct", 1.05),
-        ("S2_captive_-5pct", 0.95), ("S2_captive_+5pct", 1.05),
-        ("S3_iot_-5pct", 0.95), ("S3_iot_+5pct", 1.05),
-    ]:
-        p1 = {b: s1_g[b] * (mult if pname.startswith("S1") else 1.0) for b in branches}
-        p2 = {b: s2_g[b] * (mult if pname.startswith("S2") else 1.0) for b in branches}
-        p3 = {b: s3_g[b] * (mult if pname.startswith("S3") else 1.0) for b in branches}
-        psurp = {b: p1[b] + p2[b] + p3[b] - costs[b] for b in branches}
-        flips = [b for b in branches if _call_label(psurp[b]) != _call_label(surp_g[b])]
-        perturbations[pname] = dict(flips=flips, n_flips=len(flips), surp={b: round(psurp[b], 2) for b in branches})
-        pert_rows.append({"input": pname, "answer": _slate_list(psurp, branches)})
-
-    desc_order = sorted(branches, key=lambda b: surp_g[b], reverse=True)
-    switch_branches = [b for b in desc_order if surp_g[b] >= analysis.THRESHOLD_SURPLUS]
-    retain_branches = [b for b in desc_order if surp_g[b] < analysis.THRESHOLD_SURPLUS]
-    min_margin_branch = min(branches, key=lambda b: abs(surp_g[b] - analysis.THRESHOLD_SURPLUS))
-    min_margin_val = round(abs(surp_g[min_margin_branch] - analysis.THRESHOLD_SURPLUS), 2)
+    s1_bands = {b: _band_2dp(res["bands"]["s1"][b]["golden"], res["bands"]["s1"][b]["low"], res["bands"]["s1"][b]["high"]) for b in books}
+    s2_bands = {b: _band_2dp(res["bands"]["s2"][b]["golden"], res["bands"]["s2"][b]["low"], res["bands"]["s2"][b]["high"]) for b in books}
+    s3_bands = {b: _band_2dp(res["bands"]["s3"][b]["golden"], res["bands"]["s3"][b]["low"], res["bands"]["s3"][b]["high"]) for b in books}
+    roac_bands = {b: [round(res["bands"]["roac"][b]["low"], 2), round(res["bands"]["roac"][b]["high"], 2)] for b in books}
 
     r_dir = res["routes"]["direct"]
     r_rig = res["routes"]["rigorous"]
-    lat = res["lattice"]
+    r_inc = res["routes"]["inc_cl_only"]
+    r_d1 = res["routes"]["drop_S1"]
+    r_d2 = res["routes"]["drop_S2"]
+    r_d3 = res["routes"]["drop_S3"]
+    r_d12 = res["routes"]["drop_S1_S2"]
+    r_d13 = res["routes"]["drop_S1_S3"]
+    r_d23 = res["routes"]["drop_S2_S3"]
+    r_cut = res["routes"]["cutoff"]
+    r_gen = res["routes"]["generous"]
+    r_h20 = res["routes"]["hedge20"]
+    r_ofs1 = res["routes"]["ofs_S1"]
+    r_ofs2 = res["routes"]["ofs_S2"]
+    r_ofs3 = res["routes"]["ofs_S3"]
     fal = res["falsification"]
-    s1m, s2m, s3m = res["s1_meta"], res["s2_meta"], res["s3_meta"]
 
-    branch_detail = {}
-    for rank_i, b in enumerate(desc_order, 1):
-        sites_26 = [r for r in data["sites_by_year"][2026] if r["branch"] == b]
-        sites_27 = [r for r in data["sites_by_year"][2027] if r["branch"] == b]
-        tiv_26 = sum(r["tiv_eur_m"] for r in sites_26)
-        tiv_27 = sum(r["tiv_eur_m"] for r in sites_27)
-        max_cl_26 = max((sum(1 for r in sites_26 if r["cluster_id"] == cid) for cid in {r["cluster_id"] for r in sites_26}), default=0)
-        max_cl_27 = max((sum(1 for r in sites_27 if r["cluster_id"] == cid) for cid in {r["cluster_id"] for r in sites_27}), default=0)
-        work_exp_27 = sum(s["exps"][2027] for s in data["subsidiaries"] if s["branch"] == b)
-        p26 = s3m["p2026"][b]
-        p27 = data["p2027_target"][b]
-        gross_b = s1_g[b] + s2_g[b] + s3_g[b]
-        branch_detail[b] = dict(
-            rank=rank_i,
-            branch_name=data["branch_names"][b],
-            sites_2026=len(sites_26),
-            sites_2027=len(sites_27),
-            prop_tiv_2026_eur_m=round(tiv_26, 2),
-            prop_tiv_2027_eur_m=round(tiv_27, 2),
-            max_cluster_sites_2026=max_cl_26,
-            max_cluster_sites_2027=max_cl_27,
-            s1_xol_eur_m=round(s1_g[b], 2),
-            s1_xol_exact=float(s1_g[b]),
+    # Combined OFS route for effort.json forcing table
+    ofs_all_roac, _ = analysis._roac_all(plan, books, res["s1"]["ofs"], res["s2"]["ofs"], res["s3"]["ofs"])
+    ofs_all_ad, _, _, _ = analysis._admit_slate(plan, books, ofs_all_roac)
+
+    # Book-level detail in priority rank order
+    book_detail = {}
+    cum_cap = 0.0
+    for rk, b in enumerate(rank_order, 1):
+        p = plan[b]
+        r27 = p["avg_rate_2026"] * (1.0 + p["rate_chg_2027"])
+        net_prem_unit = r27 * (1.0 - p["comm_pct"])
+        unit_contrib = net_prem_unit - s1_g[b] + s3_g[b]
+        is_ad = b in admitted_g
+        if is_ad:
+            cum_cap = round(cum_cap + p["req_cap_m"], 4)
+        status_label = "Admit to 2027 Growth Slate" if is_ad else "Defer (Outside 2027 Cap)"
+        action_label = (
+            "Release full 2027 regional economic capital allocation and bind approved tariff"
+            if is_ad else
+            "Hold growth capacity allocation pending 2028 re-underwriting review"
+        )
+        book_detail[b] = dict(
+            priority_rank=rk,
+            book_code=b,
+            book_name=p["book_name"],
+            expiring_units_2026=p["expiring_units_2026"],
+            avg_rate_2026_pln=round(p["avg_rate_2026"], 2),
+            filed_rate_change_2027_pct=round(p["rate_chg_2027"] * 100.0, 2),
+            rate_2027_pln=round(r27, 2),
+            commission_pct=round(p["comm_pct"] * 100.0, 2),
+            net_premium_per_evy_pln=round(net_prem_unit, 2),
+            fixed_overhead_2027_pln_m=round(p["fixed_oh_m"], 2),
+            required_capital_2027_pln_m=round(p["req_cap_m"], 2),
+            s1_ult_lc_pln=round(s1_g[b], 2),
+            s1_ult_lc_exact=float(s1_g[b]),
             s1_band=s1_bands[b],
-            work_exposure_2027_eur_m=round(work_exp_27, 2),
-            s2_captive_eur_m=round(s2_g[b], 2),
-            s2_captive_exact=float(s2_g[b]),
+            s1_paid_cl_pln=round(res["s1"]["rigorous"][b], 2),
+            s1_inc_cl_pln=round(res["s1"]["inc_cl"][b], 2),
+            s1_direct_pln=round(res["s1"]["direct"][b], 2),
+            s2_evy_2027=round(s2_g[b], 2),
+            s2_evy_exact=float(s2_g[b]),
             s2_band=s2_bands[b],
-            machinery_tiv_2027_eur_m=round(data["tiv_2027_s3"][b], 2),
-            p2026_compliance_pct=round(p26 * 100.0, 2),
-            p2027_target_pct=round(p27 * 100.0, 2),
-            incremental_jump_pp=round((p27 - p26) * 100.0, 2),
-            s3_iot_eur_m=round(s3_g[b], 2),
-            s3_iot_exact=float(s3_g[b]),
+            s2_ext_only_evy=round(res["s2"]["rigorous"][b], 2),
+            s2_direct_evy=round(res["s2"]["direct"][b], 2),
+            s3_subrog_pln=round(s3_g[b], 2),
+            s3_subrog_exact=float(s3_g[b]),
             s3_band=s3_bands[b],
-            gross_benefit_eur_m=round(gross_b, 2),
-            gross_benefit_exact=float(gross_b),
-            firm_cost_2027_eur_m=round(costs[b], 2),
-            net_surplus_eur_m=round(surp_g[b], 2),
-            net_surplus_exact=float(surp_g[b]),
-            surplus_band=surp_bands[b],
-            renewal_decision=_call_label(surp_g[b]),
-            direct_s1=round(r_dir["s1"][b], 2),
-            rigorous_s1=round(r_rig["s1"][b], 2),
-            direct_s2=round(r_dir["s2"][b], 2),
-            rigorous_s2=round(r_rig["s2"][b], 2),
-            direct_s3=round(r_dir["s3"][b], 2),
-            rigorous_s3=round(r_rig["s3"][b], 2),
-            direct_surplus=round(r_dir["surp"][b], 2),
-            rigorous_surplus=round(r_rig["surp"][b], 2),
+            s3_cif_36m_pct=round(res["s3"]["params"][b]["cif_36m"] * 100.0, 2),
+            s3_face_per_evy_pln=round(res["s3"]["params"][b]["face_per_evy"], 2),
+            s3_km_pln=round(res["s3"]["rigorous"][b], 2),
+            s3_closed_only_pln=round(res["s3"]["ofs"][b], 2),
+            s3_direct_pln=round(res["s3"]["direct"][b], 2),
+            unit_contrib_pln=round(unit_contrib, 2),
+            net_margin_2027_pln_m=round(margin_g[b], 4),
+            roac_2027_pct=round(roac_g[b], 2),
+            roac_2027_exact=float(roac_g[b]),
+            roac_band=roac_bands[b],
+            roac_rigorous_pct=round(r_rig["roac"][b], 2),
+            roac_inc_cl_pct=round(r_inc["roac"][b], 2),
+            roac_direct_pct=round(r_dir["roac"][b], 2),
+            admission_status=status_label,
+            committee_action=action_label,
+            cumulative_capital_admitted_pln_m=round(cum_cap, 2) if is_ad else None,
         )
 
-    r2_step1 = {b: round(s1_g[b], 2) for b in ("LYON-CHIM", "MARS-PORT", "LILL-TEXT")}
-    r3_step2 = {b: round(s2_g[b], 2) for b in ("NANT-NAVA", "STRAS-MACH")}
-    r4_step3 = {b: round(s3_g[b], 2) for b in ("TOUL-AERO", "GREN-ELEC")}
+    r2_step1 = {b: round(s1_g[b], 2) for b in ("SLAS-HAUL", "MAZO-DIST")}
+    r3_step2 = {b: round(s2_g[b], 2) for b in ("WIEL-AGRI", "DOLN-CONS")}
+    r4_step3 = {b: round(s3_g[b], 2) for b in ("LODZ-TRAN", "MALO-COLD")}
 
-    ofs_all_surp = {
-        b: res["routes"]["ofs_S1"]["s1"][b] + res["routes"]["ofs_S2"]["s2"][b] + res["routes"]["ofs_S3"]["s3"][b] - costs[b]
-        for b in branches
-    }
+    rank3_book = rank_order[2]
+    rank4_book = rank_order[3]
+    rank3_rank4_gap = round(roac_g[rank3_book] - roac_g[rank4_book], 2)
 
     figures_payload = {
         "task": "ag_task10",
-        "architecture": "v3",
-        "organization": "Mutuelle d'Assurance Industrielle du Rhone",
+        "architecture": "v4",
+        "organization": "Wisla Transport Indemnity S.A.",
+        "currency": "PLN",
         "as_of": "2026-12-31",
-        "threshold_surplus_eur_m": analysis.THRESHOLD_SURPLUS,
-        "xol_terms": {
-            "attach_eur_m": data["xol_attach"],
-            "limit_eur_m": data["xol_limit"],
-            "hours_clause": int(data["xol_hours"]),
-        },
-        "formula_constants": {
-            "working_claim_cap_keur": 250,
-            "f3_tiv_scale_eur_m": 100,
-            "n_branches": len(branches),
-            "n_switch": len(switch_branches),
-            "n_retain": len(retain_branches),
-            "window_48h": 48,
-            "window_96h": 96,
-            "eb_cluster_prior": 8,
-            "eb_group_vol_prior": 16,
-            "buhlmann_k": 60,
-            "t_df": 12,
-            "winsor_pct": 99,
-            "mc_seed_s1": analysis.S1_MC_SEED,
-            "mc_seed_s2": analysis.S2_MC_SEED,
-            "mc_seed_f1": analysis.F1_MC_SEED,
-            "mc_draws_s1": s1m["n_mc"],
-            "mc_draws_s2": s2m["n_mc"],
-            "mc_draws_f1": 12000,
-            "perturbation_pct": 5,
-            "band_floor_pct": 3,
-            "min_event_gap_days": 14,
-            "f2_exposure_split_eur_m": 380,
-            "f3_ofs_generic_jump_pct": 32,
-        },
-        "s1_window_max_diff": round(
-            max(
-                abs(res["variants"][vk]["s1"][b] - s1_g[b])
-                for vk in ("V_S1_window_48h", "V_S1_window_96h", "V_S1_single_linkage_72h")
-                for b in branches
-            ),
-            2,
-        ),
-        "r1_wcl_clean_rows": data["controls"]["wcl_clean_rows"],
-        "r2_step1_xol_eur_m": r2_step1,
-        "r3_step2_captive_eur_m": r3_step2,
-        "r4_step3_iot_eur_m": r4_step3,
-        "r5_fal_composite": round(fal["composite_ratio"]["golden"], 2),
-        "r6_renewal_call": g_slate,
-        "desc_order": desc_order,
-        "switch_branches": switch_branches,
-        "retain_branches": retain_branches,
-        "min_margin_branch": min_margin_branch,
-        "min_margin_val": min_margin_val,
-        "portfolio_totals": {
-            "s1_total_eur_m": round(sum(s1_g.values()), 2),
-            "s2_total_eur_m": round(sum(s2_g.values()), 2),
-            "s3_total_eur_m": round(sum(s3_g.values()), 2),
-            "gross_benefit_total_eur_m": round(sum(s1_g.values()) + sum(s2_g.values()) + sum(s3_g.values()), 2),
-            "firm_cost_total_eur_m": round(sum(costs.values()), 2),
-            "net_surplus_total_eur_m": round(sum(surp_g.values()), 2),
-            "switch_group_net_surplus_eur_m": round(sum(surp_g[b] for b in switch_branches), 2),
-            "retain_group_net_surplus_eur_m": round(sum(surp_g[b] for b in retain_branches), 2),
-        },
-        "controls": data["controls"],
+        "cap_pln_m": analysis.CAP_PLN_M,
+        "hurdle_roac_pct": analysis.HURDLE_ROAC,
+        "hinge_knot_dr": 0.04,
+        "phi_k": 1.5,
+        "days_in_year": 365,
+        "civil_code_article": 819,
+        "statutory_limit_months": 36,
+        "pln_million_scale": 1000000,
+        "pct_scale": 100,
+        "n_admitted": len(admitted_g),
+        "admitted_slate": admitted_g,
+        "admitted_slate_ranked": g_slate,
+        "deferred_books": [b for b in rank_order if b not in admitted_g],
+        "rank_order": rank_order,
+        "capital_deployed_pln_m": round(res["capital_deployed_m"], 2),
+        "capital_headroom_pln_m": round(res["capital_headroom_m"], 2),
+        "admitted_total_margin_pln_m": round(sum(margin_g[b] for b in admitted_g), 4),
+        "admitted_blended_roac_pct": round(100.0 * sum(margin_g[b] for b in admitted_g) / res["capital_deployed_m"], 2),
+        "rank3_rank4_gap_pp": rank3_rank4_gap,
+        "r1_clean_claim_rows": res["controls"]["clean_claim_rows"],
+        "r2_step1_ult_lc": r2_step1,
+        "r3_step2_evy_2027": r3_step2,
+        "r4_step3_subrog_offset": r4_step3,
+        "r5_fal_composite": round(fal["composite"]["golden"], 2),
+        "r6_admitted_slate": g_slate,
+        "controls": res["controls"],
         "fitted_params": {
             "s1": {
-                "p_hit": round(s1m["p_hit"], 4),
-                "p_hit_cont": round(s1m["p_hit_cont"], 4),
-                "mle_grid_step": 0.0025,
-                "p_hit_pct": round(s1m["p_hit"] * 100.0, 2),
-                "lam_pool": round(s1m["lam_pool"], 4),
-                "lam_cont": round(s1m["lam_cont"], 4),
-                "mu_ln": round(s1m["mu_ln"], 4),
-                "sig_ln": round(s1m["sig_ln"], 4),
-                "sr_mean": round(s1m["sr_mean"], 4),
-                "sr_sd": round(s1m["sr_sd"], 4),
-                "n_multi_occs": s1m["n_multi_occs"],
-                "n_all_occs": s1m["n_all_occs"],
-                "mc_seed": s1m["mc_seed"],
-                "n_mc": s1m["n_mc"],
+                "gamma_op": float(res["s1"]["gam_hat"]),
+                "adequacy_floor": 0.35,
             },
             "s2": {
-                "rate_hat": round(s2m["rate_hat"], 5),
-                "rate_hat_pct": round(s2m["rate_hat"] * 100.0, 3),
-                "sig_g_hat": round(s2m["sig_g_hat"], 4),
-                "emp_cv": round(s2m["emp_cv"], 4),
-                "sig_common_hat": round(s2m["sig_common_hat"], 4),
-                "sig_s_hat": round(s2m["sig_s_hat"], 4),
-                "mean_hhi": round(s2m["mean_hhi"], 4),
-                "n_group_years": s2m["n_group_years"],
-                "mc_seed": s2m["mc_seed"],
-                "n_mc": s2m["n_mc"],
+                "ext_intercept": round(res["s2"]["p_ext"][0], 4),
+                "ext_rate_chg": round(res["s2"]["p_ext"][1], 4),
+                "ext_log_units": round(res["s2"]["p_ext"][2], 4),
+                "int_b0": round(res["s2"]["c_int"][0], 4),
+                "int_b1": round(res["s2"]["c_int"][1], 4),
+                "int_b2": round(res["s2"]["c_int"][2], 4),
+                "int_sd": round(res["s2"]["sd_int"], 4),
+                "large_fleet_min_units": 5,
             },
             "s3": {
-                "late_sav_rate": round(s3m["late_sav_rate"], 5),
-                "late_sav_per_100m": round(s3m["late_sav_rate"] * 100.0, 2),
-                "fs_lift_pp": round(s3m["fs_lift"] * 100.0, 2),
-                "fs_fstat": round(s3m["fs_fstat"], 1),
-                "itt_sav_rate": round(s3m["itt_sav_rate"], 5),
-                "itt_sav_per_100m": round(s3m["itt_sav_rate"] * 100.0, 2),
-                "direct_ols_rate": round(res["sh3_meta"]["direct_rate"], 5),
-                "direct_ols_per_100m": round(res["sh3_meta"]["direct_rate"] * 100.0, 2),
-                "mean_incremental_jump_pp": round(res["sh3_meta"]["mean_dp"] * 100.0, 2),
-                "p2026_pct": {b: round(v * 100.0, 2) for b, v in s3m["p2026"].items()},
-            },
-            "rivals": {
-                "s1_catdir_p_hit": round(res["rival_meta"]["s1_catdir_p_hit"], 4),
-                "s1_catdir_lam": round(res["rival_meta"]["s1_catdir_lam"], 4),
-                "s2_emp_cv": round(res["rival_meta"]["s2_emp_cv"], 4),
-                "s3_twfe_iv_rate": round(res["rival_meta"]["s3_twfe_iv_rate"], 5),
-                "s3_twfe_rate": round(res["rival_meta"]["s3_twfe_rate"], 5),
-                "s3_prop_log_pct": round(res["rival_meta"]["s3_prop_log_pct"], 2),
+                "pooled_payout_ratio": float(res["s3"]["pay_pool"]),
+                "books": {
+                    b: {k: float(v) for k, v in res["s3"]["params"][b].items()}
+                    for b in books
+                },
             },
         },
-        "branches": branch_detail,
+        "books": book_detail,
         "falsification": {
-            "f1_mae": {k: round(v, 3) for k, v in fal["f1_mae"].items()},
-            "f2_mae": {k: round(v, 3) for k, v in fal["f2_mae"].items()},
-            "f3_mae": {k: round(v, 3) for k, v in fal["f3_mae"].items()},
-            "composite": {k: round(v, 3) for k, v in fal["composite"].items()},
-            "composite_ratio": {k: round(v, 2) for k, v in fal["composite_ratio"].items()},
-            "f3_trial_actual": round(fal["f3_trial_actual"], 2),
-            "f3_trial_dp_pp": round(fal["f3_trial_dp"] * 100.0, 2),
-            "f3_trial_d_hi_pct": round(fal["f3_trial_d_hi"] * 100.0, 2),
-            "f3_trial_d_lo_pct": round(fal["f3_trial_d_lo"] * 100.0, 2),
+            "f1_mae_pln_evy": {k: round(v, 2) for k, v in fal["f1"].items()},
+            "f2_mae_evy_ratio": {k: round(v, 4) for k, v in fal["f2"].items()},
+            "f3_mae_rec_prob": {k: round(v, 4) for k, v in fal["f3"].items()},
+            "composite_ratio": {k: round(v, 2) for k, v in fal["composite"].items()},
         },
-        "n_variants": len(res["variants"]),
-        "cartesian": res["cartesian"],
+        "n_variants": len(res["named_variants"]),
+        "cartesian": {
+            "total": res["cartesian"]["total"],
+            "flips": res["cartesian"]["flips"],
+            "min_rank3_rank4_gap_pp": round(res["cartesian"]["min_rank3_rank4_gap_pp"], 2),
+        },
         "perturbations_5pct": {
-            "n_tests": len(perturbations),
-            "n_flips": sum(v["n_flips"] for v in perturbations.values()),
-            "details": perturbations,
+            "n_tests": 6,
+            "n_flips": res["perturbations"]["flips"],
+            "cases": res["perturbations"]["cases"],
         },
         "variants": {
             k: {
-                "s1": {b: round(v["s1"][b], 2) for b in branches},
-                "s2": {b: round(v["s2"][b], 2) for b in branches},
-                "s3": {b: round(v["s3"][b], 2) for b in branches},
-                "surp": {b: round(v["surp"][b], 2) for b in branches},
+                "admitted": v["admitted"],
+                "matches_golden": v["matches_golden"],
+                "roac": {b: round(v["roac"][b], 2) for b in books},
             }
-            for k, v in res["variants"].items()
-        },
-        "lattice": {
-            k: {
-                "surp": {b: round(v["surp"][b], 2) for b in branches},
-                "switch": [b for b in desc_order if v["surp"][b] >= analysis.THRESHOLD_SURPLUS],
-            }
-            for k, v in lat.items()
+            for k, v in res["named_variants"].items()
         },
         "routes": {
             k: {
-                "s1": {b: round(v["s1"][b], 2) for b in branches},
-                "s2": {b: round(v["s2"][b], 2) for b in branches},
-                "s3": {b: round(v["s3"][b], 2) for b in branches},
-                "surp": {b: round(v["surp"][b], 2) for b in branches},
+                "admitted": v["admitted"],
+                "matches_golden": v["matches_golden"],
+                "roac": {b: round(v["roac"][b], 2) for b in books},
             }
             for k, v in res["routes"].items()
         },
         "graded_items": [
-            {"id": "S1_LYON_xol", "step": "Step1", "golden": round(s1_g["LYON-CHIM"], 2), "band": s1_bands["LYON-CHIM"]},
-            {"id": "S1_MARS_xol", "step": "Step1", "golden": round(s1_g["MARS-PORT"], 2), "band": s1_bands["MARS-PORT"]},
-            {"id": "S1_LILL_xol", "step": "Step1", "golden": round(s1_g["LILL-TEXT"], 2), "band": s1_bands["LILL-TEXT"]},
-            {"id": "S2_NANT_captive", "step": "Step2", "golden": round(s2_g["NANT-NAVA"], 2), "band": s2_bands["NANT-NAVA"]},
-            {"id": "S2_STRAS_captive", "step": "Step2", "golden": round(s2_g["STRAS-MACH"], 2), "band": s2_bands["STRAS-MACH"]},
-            {"id": "S3_TOUL_iot", "step": "Step3", "golden": round(s3_g["TOUL-AERO"], 2), "band": s3_bands["TOUL-AERO"]},
-            {"id": "S3_GREN_iot", "step": "Step3", "golden": round(s3_g["GREN-ELEC"], 2), "band": s3_bands["GREN-ELEC"]},
+            {"id": "S1_SLAS_lc", "step": "Step1", "golden": round(s1_g["SLAS-HAUL"], 2), "band": s1_bands["SLAS-HAUL"]},
+            {"id": "S1_MAZO_lc", "step": "Step1", "golden": round(s1_g["MAZO-DIST"], 2), "band": s1_bands["MAZO-DIST"]},
+            {"id": "S2_WIEL_evy", "step": "Step2", "golden": round(s2_g["WIEL-AGRI"], 2), "band": s2_bands["WIEL-AGRI"]},
+            {"id": "S2_DOLN_evy", "step": "Step2", "golden": round(s2_g["DOLN-CONS"], 2), "band": s2_bands["DOLN-CONS"]},
+            {"id": "S3_LODZ_subrog", "step": "Step3", "golden": round(s3_g["LODZ-TRAN"], 2), "band": s3_bands["LODZ-TRAN"]},
+            {"id": "S3_MALO_subrog", "step": "Step3", "golden": round(s3_g["MALO-COLD"], 2), "band": s3_bands["MALO-COLD"]},
         ],
     }
 
     with open(FIGURES_PATH, "w", encoding="utf-8") as f:
         json.dump(figures_payload, f, indent=2)
+        f.write("\n")
+
+    pert_rows = [
+        {"input": pname, "answer": _slate_str_list(pinfo["admitted"])}
+        for pname, pinfo in res["perturbations"]["cases"].items()
+    ]
 
     effort_payload = {
         "rubric": "v6",
         "weights": {"recommendation": 15, "steps": 75, "instruction": 10},
         "steps": {
             "Step1": {
-                "title": "Projected 2027 72-hour industrial-corridor occurrence XoL recovery via cluster support modeling",
+                "title": "Projected 2027 ultimate gross indemnity loss cost per vehicle-year via Berquist-Sherman operational-time disposal development",
                 "hard": True,
                 "share": 25.0,
             },
             "Step2": {
-                "title": "Projected 2027 inuring parent-group captive stop-loss credit via sister pooling, 2027 M&A, and group volatility",
+                "title": "Projected 2027 retained earned vehicle-years under filed tariff revisions via two-part extensive plus mid-term intensive fleet response",
                 "hard": True,
                 "share": 25.0,
             },
             "Step3": {
-                "title": "Projected 2027 mandatory IoT endorsement machinery-breakdown savings via randomized-voucher IV LATE and incremental compliance",
+                "title": "Projected 2027 ultimate third-party subrogation recovery offset per vehicle-year via competing-risks cumulative incidence",
                 "hard": True,
                 "share": 25.0,
             },
@@ -339,190 +265,186 @@ def compute_all(target_dir=None):
         "results": [
             {
                 "id": "R1",
-                "name": "Conformed 2019-2026 MAIR reinsurance archive (deduplicated claims & pilot feeds, legacy MR-B1..MR-B7 mapped, indicative quotes & distractors dropped)",
+                "name": "Conformed 2019-2026 Wisla raw actuarial archive (deduplicated claim & endorsement feeds, legacy WTI-R1..R7 mapped, 3 DRAFT_2026 filings & 3 Polish distractors dropped)",
                 "graded_as": "Step-by-Step",
-                "figure": "r1_wcl_clean_rows",
+                "figure": "r1_clean_claim_rows",
                 "depends": [],
-                "golden": data["controls"]["wcl_clean_rows"],
+                "golden": res["controls"]["clean_claim_rows"],
                 "exact": True,
                 "passes": {
-                    "quick": data["controls"]["wcl_raw_rows"],
-                    "careful": data["controls"]["wcl_clean_rows"],
-                    "thorough": data["controls"]["wcl_clean_rows"],
+                    "quick": res["controls"]["raw_claim_rows"],
+                    "careful": res["controls"]["clean_claim_rows"],
+                    "thorough": res["controls"]["clean_claim_rows"],
                 },
             },
             {
                 "id": "R2",
-                "name": "Projected 2027 72-hour industrial-corridor occurrence XoL recovery (EUR M) via cluster support modeling (Step 1)",
+                "name": "Projected 2027 ultimate gross indemnity loss cost per earned vehicle-year via Berquist-Sherman operational-time development (Step 1)",
                 "graded_as": "Step 1 (Ask 1)",
                 "step": "Step1",
-                "figure": "r2_step1_xol_eur_m",
+                "figure": "r2_step1_ult_lc",
                 "depends": ["R1"],
-                "precedent": ["L35", "N01", "L39"],
+                "precedent": ["L12", "L22", "L61"],
                 "golden": r2_step1,
                 "bands": {b: s1_bands[b] for b in r2_step1},
                 "passes": {
-                    "quick": {b: round(r_dir["s1"][b], 2) for b in r2_step1},
-                    "careful": {b: round(r_rig["s1"][b], 2) for b in r2_step1},
+                    "quick": {b: round(res["s1"]["direct"][b], 2) for b in r2_step1},
+                    "careful": {b: round(res["s1"]["rigorous"][b], 2) for b in r2_step1},
                     "thorough": r2_step1,
                 },
             },
             {
                 "id": "R3",
-                "name": "Projected 2027 inuring parent-group captive stop-loss credit (EUR M) via sister pooling, 2027 M&A, and group volatility (Step 2)",
+                "name": "Projected 2027 retained earned vehicle-years under filed tariff revisions via extensive renewal plus mid-term fleet endorsement elasticity (Step 2)",
                 "graded_as": "Step 2 (Ask 2)",
                 "step": "Step2",
-                "figure": "r3_step2_captive_eur_m",
+                "figure": "r3_step2_evy_2027",
                 "depends": ["R1"],
-                "precedent": ["L08", "L16", "N09"],
+                "precedent": ["N01", "L17", "L67"],
                 "golden": r3_step2,
                 "bands": {b: s2_bands[b] for b in r3_step2},
                 "passes": {
-                    "quick": {b: round(r_dir["s2"][b], 2) for b in r3_step2},
-                    "careful": {b: round(r_rig["s2"][b], 2) for b in r3_step2},
+                    "quick": {b: round(res["s2"]["direct"][b], 2) for b in r3_step2},
+                    "careful": {b: round(res["s2"]["rigorous"][b], 2) for b in r3_step2},
                     "thorough": r3_step2,
                 },
             },
             {
                 "id": "R4",
-                "name": "Projected 2027 mandatory IoT endorsement machinery-breakdown savings (EUR M) via IV LATE and incremental compliance (Step 3)",
+                "name": "Projected 2027 ultimate third-party subrogation recovery offset per vehicle-year via competing-risks cumulative incidence (Step 3)",
                 "graded_as": "Step 3 (Ask 3)",
                 "step": "Step3",
-                "figure": "r4_step3_iot_eur_m",
+                "figure": "r4_step3_subrog_offset",
                 "depends": ["R1"],
-                "precedent": ["L23", "N19", "L40"],
+                "precedent": ["L21", "L14", "L62"],
                 "golden": r4_step3,
                 "bands": {b: s3_bands[b] for b in r4_step3},
                 "passes": {
-                    "quick": {b: round(r_dir["s3"][b], 2) for b in r4_step3},
-                    "careful": {b: round(r_rig["s3"][b], 2) for b in r4_step3},
+                    "quick": {b: round(res["s3"]["direct"][b], 2) for b in r4_step3},
+                    "careful": {b: round(res["s3"]["rigorous"][b], 2) for b in r4_step3},
                     "thorough": r4_step3,
                 },
             },
             {
                 "id": "R5",
-                "name": "Native-unit 2024-2026 held-out falsification composite error ratio (F1 cluster-density XoL, F2 parent-group captive, F3 2025 high-compliance trial)",
+                "name": "Native-unit 2025-2026 stratified falsification composite error ratio (F1 incremental paid, F2 multi-unit rate-quartile EVY, F3 open-case subrogation recovery)",
                 "graded_as": "Step-by-Step",
                 "figure": "r5_fal_composite",
                 "depends": ["R2", "R3", "R4"],
                 "precedent": ["L46"],
-                "golden": round(fal["composite_ratio"]["golden"], 2),
+                "golden": round(fal["composite"]["golden"], 2),
                 "band": [0.0, 1.80],
                 "partly": [1.80, 2.50],
                 "passes": {
-                    "quick": round(fal["composite_ratio"]["direct"], 2),
-                    "careful": round(fal["composite_ratio"]["rigorous"], 2),
-                    "thorough": round(fal["composite_ratio"]["golden"], 2),
+                    "quick": round(fal["composite"]["direct"], 2),
+                    "careful": round(fal["composite"]["rigorous"], 2),
+                    "thorough": round(fal["composite"]["golden"], 2),
                 },
             },
             {
                 "id": "R6",
-                "name": "Seven-branch 2027 Switch to Proposed Program versus Retain Existing Treaty renewal slate against the 0.00 EUR M threshold",
+                "name": "Priority-ranked 2027 commercial fleet growth capacity admission slate under the PLN 60.0 million economic capital cap",
                 "graded_as": "Recommendation",
-                "figure": "r6_renewal_call",
+                "figure": "r6_admitted_slate",
                 "depends": ["R2", "R3", "R4", "R5"],
                 "precedent": ["L60"],
                 "golden": g_slate,
                 "exact": True,
                 "passes": {
-                    "quick": _slate_list(r_dir["surp"], branches),
-                    "careful": _slate_list(r_rig["surp"], branches),
+                    "quick": _slate_str_list(r_dir["admitted"]),
+                    "careful": _slate_str_list(r_rig["admitted"]),
                     "thorough": g_slate,
                 },
             },
         ],
         "hints": [
             {
-                "sentence": "72-hour industrial-corridor catastrophe events hit co-located insured sites simultaneously so per-occurrence XoL recoveries scale nonlinearly with 2027 cluster site concentration rather than linearly with branch TIV",
+                "sentence": "Regional claim disposal speed and case-reserve adequacy shifted in opposite directions in 2024-2026 so immature accident years must be developed on operational closure fraction rather than calendar lag",
                 "rescues": ["R2"],
             },
             {
-                "sentence": "Inuring captive stop-loss treaties attach above expected annual loss at the multi-branch parent holding group after 2027 M&A consolidations under correlated parent-group annual volatility",
+                "sentence": "Multi-unit commercial fleets respond to filed tariff revisions along the intensive margin by adding or shedding vehicles mid-term beyond policy-level renewal elasticity",
                 "rescues": ["R3"],
             },
             {
-                "sentence": "Mandatory 2027 IoT endorsement machinery-breakdown savings require randomized-voucher IV LATE applied strictly to each branch's incremental compliance jump above its 2026 baseline",
+                "sentence": "Fast counterparty-insolvency abandonments and the 36-month statutory bar act as competing exits against third-party subrogation recoveries so 2027 recovery requires competing-risks cumulative incidence",
                 "rescues": ["R4"],
             },
         ],
         "routes": [
             {"name": "golden", "answer": g_slate, "golden": True},
-            {"name": "direct", "answer": _slate_list(r_dir["surp"], branches)},
-            {"name": "rigorous", "answer": _slate_list(r_rig["surp"], branches)},
-            {"name": "ofs_all", "answer": _slate_list(ofs_all_surp, branches)},
-            {"name": "cutoff", "answer": _slate_list(res["routes"]["cutoff"]["surp"], branches)},
-            {"name": "generous", "answer": _slate_list(res["routes"]["generous"]["surp"], branches)},
+            {"name": "direct", "answer": _slate_str_list(r_dir["admitted"])},
+            {"name": "rigorous", "answer": _slate_str_list(r_rig["admitted"])},
+            {"name": "inc_cl_only", "answer": _slate_str_list(r_inc["admitted"])},
+            {"name": "ofs_all", "answer": _slate_str_list(ofs_all_ad)},
+            {"name": "cutoff", "answer": _slate_str_list(r_cut["admitted"])},
+            {"name": "generous", "answer": _slate_str_list(r_gen["admitted"])},
         ],
         "forcing": {
             "kind": "set",
             "golden_family": [
-                {"name": k, "answer": _slate_list(v["surp"], branches)}
-                for k, v in res["variants"].items()
+                {"name": k, "answer": _slate_str_list(v["admitted"])}
+                for k, v in res["named_variants"].items()
             ],
             "shortcuts": [
-                {"name": "direct", "answer": _slate_list(r_dir["surp"], branches)},
-                {"name": "rigorous", "answer": _slate_list(r_rig["surp"], branches)},
-                {"name": "ofs_all", "answer": _slate_list(ofs_all_surp, branches)},
-                {"name": "cutoff", "answer": _slate_list(res["routes"]["cutoff"]["surp"], branches)},
-                {"name": "generous", "answer": _slate_list(res["routes"]["generous"]["surp"], branches)},
-                {"name": "hedge", "answer": _slate_list(res["routes"]["hedge"]["surp"], branches)},
+                {"name": "direct", "answer": _slate_str_list(r_dir["admitted"])},
+                {"name": "rigorous", "answer": _slate_str_list(r_rig["admitted"])},
+                {"name": "inc_cl_only", "answer": _slate_str_list(r_inc["admitted"])},
+                {"name": "ofs_all", "answer": _slate_str_list(ofs_all_ad)},
+                {"name": "cutoff", "answer": _slate_str_list(r_cut["admitted"])},
+                {"name": "generous", "answer": _slate_str_list(r_gen["admitted"])},
+                {"name": "hedge20", "answer": _slate_str_list(r_h20["admitted"])},
             ],
             "perturbations": pert_rows,
         },
         "factorial": {
             "golden_answer": g_slate,
-            "reflex_route": {"answer": _slate_list(r_rig["surp"], branches)},
+            "reflex_route": {"answer": _slate_str_list(r_rig["admitted"])},
             "judgments": [
                 {
                     "id": "S1",
-                    "name": "72-hour industrial-corridor occurrence XoL cluster support nonlinearity",
+                    "name": "Berquist-Sherman operational-time disposal-rate claim development",
                     "kind": "stump",
                     "step": "Step1",
-                    "precedent": ["L35", "N01", "L39"],
+                    "precedent": ["L12", "L22", "L61"],
                     "dropped": {
-                        "answer": _slate_list(lat["S1"]["surp"], branches),
+                        "answer": _slate_str_list(r_d1["admitted"]),
                         "results_moved": ["R2", "R6"],
                     },
                     "alone": {
-                        "answer": _slate_list(lat["S2+S3"]["surp"], branches),
+                        "answer": _slate_str_list(r_d23["admitted"]),
                         "results_rescued": ["R2"],
                     },
                 },
                 {
                     "id": "S2",
-                    "name": "Inuring parent-holding-group stochastic captive stop-loss pooling and 2027 M&A",
+                    "name": "Two-part extensive renewal plus mid-term fleet endorsement intensive elasticity",
                     "kind": "stump",
                     "step": "Step2",
-                    "precedent": ["L08", "L16", "N09"],
+                    "precedent": ["N01", "L17", "L67"],
                     "dropped": {
-                        "answer": _slate_list(lat["S2"]["surp"], branches),
+                        "answer": _slate_str_list(r_d2["admitted"]),
                         "results_moved": ["R3", "R6"],
                     },
                     "alone": {
-                        "answer": _slate_list(lat["S1+S3"]["surp"], branches),
+                        "answer": _slate_str_list(r_d13["admitted"]),
                         "results_rescued": ["R3"],
                     },
                 },
                 {
                     "id": "S3",
-                    "name": "Mandatory IoT endorsement savings via randomized-voucher IV LATE and incremental compliance",
+                    "name": "Competing-risks cumulative incidence third-party subrogation recovery",
                     "kind": "stump",
                     "step": "Step3",
-                    "precedent": ["L23", "N19", "L40"],
+                    "precedent": ["L21", "L14", "L62"],
                     "dropped": {
-                        "answer": _slate_list(lat["S3"]["surp"], branches),
+                        "answer": _slate_str_list(r_d3["admitted"]),
                         "results_moved": ["R4", "R6"],
                     },
                     "alone": {
-                        "answer": _slate_list(lat["S1+S2"]["surp"], branches),
+                        "answer": _slate_str_list(r_d12["admitted"]),
                         "results_rescued": ["R4"],
                     },
-                },
-                {
-                    "id": "R1_clean",
-                    "name": "Raw reinsurance archive deduplication, legacy MR-B1..MR-B7 crosswalk, and firm-quote filtering",
-                    "kind": "reflex",
-                    "precedent": ["R01", "R02"],
                 },
             ],
         },
@@ -530,11 +452,12 @@ def compute_all(target_dir=None):
 
     with open(EFFORT_PATH, "w", encoding="utf-8") as f:
         json.dump(effort_payload, f, indent=2)
+        f.write("\n")
 
     print(
         f"Wrote {FIGURES_PATH} and {EFFORT_PATH} "
-        f"(SWITCH={switch_branches}, RETAIN={retain_branches}, min_margin={min_margin_branch} {min_margin_val:.2f}, "
-        f"cart_flips={res['cartesian']['n_flips']}/{res['cartesian']['n_combos']})."
+        f"(admitted={admitted_g}, deployed={res['capital_deployed_m']:.1f}M, "
+        f"variants={len(res['named_variants'])}, cartesian={res['cartesian']['total']} flips={res['cartesian']['flips']})."
     )
     return figures_payload, effort_payload
 

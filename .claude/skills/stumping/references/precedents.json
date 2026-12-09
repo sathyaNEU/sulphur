@@ -2200,6 +2200,22 @@
    "move": "fitted the right seasonal form, saw it point to the other call, and set it aside on a reading of a prompt sentence that governs a different quantity",
    "source": "the client's reviewer guide of 2026-12-08, example 2 (guidelines/client/review-guide-2026-12-08.md, retail media, three volume estimates against a margin, accepted with both runs at 18); the quote is the page's record of the runs",
    "quote": "It tried a seasonal version of the club that pointed to signing, then set it aside on a reading of the coupon sentence. \"the prompt-directed basis\""
+  },
+  {
+   "id": "R113",
+   "kind": "reflex",
+   "class": "modeling",
+   "move": "72-hour industrial-corridor zone claim clustering followed by zero-hit thinned Poisson-Binomial joint MLE (lambda * (1 - (1 - p)^N)), lognormal claim-to-TIV severity fitting, and 400k-600k Monte Carlo layer simulation when zone_cluster_id and treaty layer terms ship directly",
+   "source": "ag_task10/runs/arch3_run1.md and arch3_run2.md (platform runs pasted 2026-12-08)",
+   "quote": "For a zone with N sites, each true occurrence is thinned to a positive occurrence with probability q_N = 1 - (1-p)^N... Joint maximum likelihood over all zone-years gave lambda = 3.559893 occurrences per zone-year and p = 0.658772 site participation... For every 2027 zone, 400,000 occurrences were simulated"
+  },
+  {
+   "id": "R114",
+   "kind": "reflex",
+   "class": "modeling",
+   "move": "randomized voucher 2SLS / Wald LATE instrumental-variable estimation dropping a non-random prerequisite trial wave when an explicit voucher offer column and wave_code ship in the pilot table",
+   "source": "ag_task10/runs/arch3_run1.md and arch3_run2.md (platform runs pasted 2026-12-08)",
+   "quote": "Reduced-form voucher ITT = -0.008364 (SE 0.001004)... first stage = +0.297859 sensor share per voucher (F = 302.24); Wald/2SLS LATE = -0.028082 EUR M loss rate per year per EUR M TIV at full compliance... PREREQ_TRIAL_2025 was excluded"
   }
  ]
 }
