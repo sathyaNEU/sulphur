@@ -1,49 +1,50 @@
 {
   "task": "ag_task5",
-  "architecture": "v3",
+  "architecture": "v4",
   "organization": "Lindholmen Precision Assembly AB",
   "as_of": "2026-12-31",
+  "forecast_year": 2027,
   "threshold_rate": 20.0,
   "rate_scale_hours": 1000,
   "days_in_2027": 365,
-  "r1_mes_clean_rows": 172352,
+  "r1_imu_clean_rows": 128918,
   "r2_step1_msd_rate": {
-    "PUMP-02": 12.47,
-    "VALV-01": 13.1,
-    "GEAR-04": 5.87
+    "PUMP-02": 15.82,
+    "VALV-01": 15.63,
+    "GEAR-04": 4.56
   },
   "r3_step2_cog_rate": {
-    "ACTU-03": 17.82,
-    "SEAL-07": 12.35,
-    "GEAR-04": 6.67
+    "ACTU-03": 16.12,
+    "SEAL-07": 11.91,
+    "GEAR-04": 5.61
   },
   "r4_step3_vib_rate": {
-    "SEAL-07": 6.44,
-    "SENS-05": 5.13
+    "SEAL-07": 7.07,
+    "SENS-05": 4.76
   },
   "r5_fal_composite": 1.0,
   "r6_designation_call": [
-    "ACTU-03: Mandatory Workstation Redesign",
+    "ACTU-03: Mandatory Workstation Redesign (Cognitive Assembly Error)",
     "GEAR-04: Routine Ergonomic Monitoring",
     "HYDR-06: Routine Ergonomic Monitoring",
-    "PUMP-02: Mandatory Workstation Redesign",
-    "SEAL-07: Mandatory Workstation Redesign",
+    "PUMP-02: Mandatory Workstation Redesign (Musculoskeletal Overexertion)",
+    "SEAL-07: Mandatory Workstation Redesign (Cognitive Assembly Error)",
     "SENS-05: Routine Ergonomic Monitoring",
-    "VALV-01: Mandatory Workstation Redesign"
+    "VALV-01: Mandatory Workstation Redesign (Musculoskeletal Overexertion)"
   ],
   "desc_order": [
-    "SEAL-07",
-    "VALV-01",
     "PUMP-02",
+    "VALV-01",
+    "SEAL-07",
     "ACTU-03",
     "SENS-05",
     "GEAR-04",
     "HYDR-06"
   ],
   "redesign_cells": [
-    "SEAL-07",
-    "VALV-01",
     "PUMP-02",
+    "VALV-01",
+    "SEAL-07",
     "ACTU-03"
   ],
   "monitoring_cells": [
@@ -51,521 +52,609 @@
     "GEAR-04",
     "HYDR-06"
   ],
-  "min_margin_cell": "ACTU-03",
-  "min_margin_val": 2.09,
+  "redesign_primary_channels": {
+    "PUMP-02": "Musculoskeletal Overexertion",
+    "VALV-01": "Musculoskeletal Overexertion",
+    "SEAL-07": "Cognitive Assembly Error",
+    "ACTU-03": "Cognitive Assembly Error"
+  },
+  "min_margin_cell": "SENS-05",
+  "min_margin_val": 1.53,
+  "min_channel_lead": 4.84,
   "controls": {
     "cells_count": 7,
-    "sku_count": 42,
-    "cert_count": 425,
-    "mes_raw_rows": 172542,
-    "mes_dups_dropped": 190,
-    "mes_clean_rows": 172352,
-    "badge_raw_rows": 119068,
+    "total_planned_hours_2027": 447360.0,
+    "workstation_count": 84,
+    "imu_raw_rows": 129113,
+    "imu_clean_rows": 128918,
+    "imu_dups_dropped": 195,
+    "imu_sessions_clean": 104010,
+    "imu_dual_sessions": 24908,
+    "ehs_incident_rows": 5410,
+    "badge_raw_rows": 130791,
+    "badge_clean_rows": 130576,
     "badge_dups_dropped": 215,
-    "badge_clean_rows": 118853,
-    "ehs_incident_rows": 6062,
-    "qa_defect_rows": 7995,
-    "fleet_active_tools": 560,
-    "fleet_legacy_tools": 256,
-    "fleet_dc_tools": 304,
-    "tool_removal_rows": 75,
+    "cert_count": 383,
+    "qa_defect_rows": 7238,
+    "fleet_total_tools": 517,
+    "fleet_legacy_tools": 236,
+    "fleet_dc_tools": 281,
+    "tool_removal_rows": 358,
     "tool_exposure_rows": 252,
-    "vib_incident_rows": 5935,
+    "vib_incident_rows": 6271,
     "draft_projects_dropped": 3,
-    "total_planned_hours_2027": 448480.0,
-    "tooling_to_badge_hours_ratio": 1.0,
-    "max_daily_mes_hours": 8.75
+    "tooling_to_badge_hours_ratio": 0.9999999999999972
   },
   "fitted_params": {
     "s1": {
-      "tau_days": 2.8,
-      "beta_0": 1.9795,
-      "beta_w": 2.2877,
-      "beta_f2": 15.6981,
-      "f1_med_r5": 0.8716
+      "beta_rc": 0.9663416684587485,
+      "beta_gh": 0.9579498953099804,
+      "beta_gh_quad": 0.9525861650286033,
+      "beta_simex_rat": 0.9300559469647115,
+      "simex_b": 50,
+      "simex_seed": 20270517,
+      "beta_rep_iv": 0.9845839270221912,
+      "beta_cy_wald": 0.9473942930483725,
+      "beta_naive": 0.35556427441328725,
+      "beta_avg_raw": 0.3794501943020394,
+      "beta_dual_only": 0.5282074955773288,
+      "sig_eps": 0.8521,
+      "sig_x": 0.6501,
+      "lam_cell": 0.3679,
+      "lam_within": 0.343
     },
     "s2": {
-      "err_asym": 3.3928,
-      "err_nov": 28.3793,
-      "tau_shifts": 158.67,
-      "q_pool_pct": 21.7,
+      "err_asym": 3.4733,
+      "err_nov": 27.3857,
+      "tau_shifts": 151.6,
+      "q_pool_pct": 18.29,
       "q_cell_pct": {
-        "VALV-01": 7.75,
-        "PUMP-02": 7.13,
-        "ACTU-03": 62.47,
-        "GEAR-04": 17.62,
-        "SENS-05": 9.96,
-        "HYDR-06": 5.22,
-        "SEAL-07": 36.6
+        "VALV-01": 6.21,
+        "PUMP-02": 10.18,
+        "ACTU-03": 57.81,
+        "GEAR-04": 9.96,
+        "SENS-05": 7.89,
+        "HYDR-06": 3.09,
+        "SEAL-07": 26.61
       },
       "cell_spm_hist": {
-        "VALV-01": 15.12,
-        "PUMP-02": 15.13,
-        "ACTU-03": 19.14,
-        "GEAR-04": 21.33,
-        "SENS-05": 19.01,
-        "HYDR-06": 20.42,
-        "SEAL-07": 14.56
+        "VALV-01": 20.03,
+        "PUMP-02": 19.99,
+        "ACTU-03": 19.98,
+        "GEAR-04": 20.04,
+        "SENS-05": 20.03,
+        "HYDR-06": 19.97,
+        "SEAL-07": 20.03
       }
     },
     "s3": {
-      "r_legacy": 10.046,
-      "r_dc": 1.203,
-      "weibull_k": 3.92,
-      "weibull_eta": 3424.7,
-      "const_lam_per_1k": 0.1173,
-      "uncensored_k": 2.849,
-      "uncensored_eta": 2705.1,
-      "uncensored_mean_fail_h": 2408.1,
-      "f3_fleet25_n": 192
+      "r_legacy": 10.828872156557512,
+      "r_dc": 1.1996154353830393,
+      "k_lt": 1.983,
+      "eta_lt": 2.04,
+      "k_nolt_c": 1.945,
+      "eta_nolt_c": 2.87,
+      "eta_nolt_inflation_pct": 40.7,
+      "k_r116": 1.692,
+      "eta_r116": 4996.8,
+      "k_lth": 1.763,
+      "eta_lth": 3432.2,
+      "f3_fleet25_n": 237
     }
   },
   "cells": {
-    "SEAL-07": {
+    "PUMP-02": {
       "rank": 1,
-      "cell_name": "High-Pressure Seal Press Cell",
-      "planned_hours_2027": 56224.0,
-      "active_seats_dec_2026": 22,
-      "planned_seats_2027": 28,
-      "planned_rotation_2027": "ROT_5_2",
-      "planned_workdays_2027": 251,
-      "daily_tonnes_2027": 0.2101,
-      "mean_f_pre_2027": 0.3283,
-      "mean_f_pre_sq_2027": 0.11427,
-      "s1_msd_rate": 4.25,
-      "s1_msd_exact": 4.253829165957432,
+      "cell_name": "Axial Piston Pump Cell",
+      "planned_hours_2027": 61440.0,
+      "active_seats_dec_2026": 30,
+      "planned_seats_2027": 32,
+      "s1_fixture_program": "FIX-2027-02",
+      "s1_fixture_scope": "High-displacement twin-barrel housing introduction without overhead assist",
+      "s1_delta_2027": 1.0,
+      "s1_base26_exact": 6.019233387709929,
+      "s1_base26": 6.02,
+      "s1_obs26": 6.38,
+      "s1_msd_rate": 15.82,
+      "s1_msd_exact": 15.820421024793323,
       "s1_band": [
-        4.12,
-        4.44
+        15.06,
+        17.97
       ],
-      "s1_events_2027": 239.17,
-      "s2_attrition_pct": 36.6,
-      "s2_cog_rate": 12.35,
-      "s2_cog_exact": 12.349845329731119,
+      "s1_events_2027": 972.01,
+      "s2_attrition_pct": 10.18,
+      "s2_cog_rate": 5.67,
+      "s2_cog_exact": 5.669736339797815,
       "s2_band": [
-        11.74,
-        12.73
+        5.35,
+        5.86
       ],
-      "s2_events_2027": 694.36,
+      "s2_events_2027": 348.35,
       "s3_policy": "REPLACE_ON_REMOVAL",
-      "s3_duty_2027": 1850.0,
-      "s3_legacy_tools_dec26": 38,
-      "s3_dc_tools_dec26": 12,
-      "s3_mean_legacy_u0_dec26": 1435.6,
-      "s3_legacy_share_2027": 0.5927,
-      "s3_legacy_share_2027_pct": 59.27,
-      "s3_vib_rate": 6.44,
-      "s3_vib_exact": 6.443958938628478,
+      "s3_duty_h_2027": 1600.0,
+      "s3_cph_2027": 0.64,
+      "s3_duty_c_2027": 1.024,
+      "s3_legacy_tools_dec26": 36,
+      "s3_dc_tools_dec26": 48,
+      "s3_mean_legacy_c0_dec26": 1.222,
+      "s3_mean_legacy_h0_dec26": 1910.1,
+      "s3_legacy_share_2027": 0.30643023550351045,
+      "s3_legacy_share_2027_pct": 30.64,
+      "s3_vib_rate": 4.15,
+      "s3_vib_exact": 4.150310840176294,
       "s3_band": [
-        6.25,
-        6.64
+        4.02,
+        4.28
       ],
-      "s3_events_2027": 362.31,
-      "total_risk_rate": 23.05,
-      "total_risk_exact": 23.047633434317028,
+      "s3_events_2027": 255.0,
+      "total_risk_rate": 25.64,
+      "total_risk_exact": 25.64046820476743,
       "total_band": [
-        22.35,
-        23.74
+        24.78,
+        27.79
       ],
-      "total_events_2027": 1295.83,
-      "margin_vs_threshold": 3.05,
+      "total_events_2027": 1575.35,
+      "margin_vs_threshold": 5.64,
       "designation": "Mandatory Workstation Redesign",
-      "direct_s1": 2.64,
-      "rigorous_s1": 4.42,
-      "direct_s2": 11.62,
-      "rigorous_s2": 9.51,
-      "direct_s3": 7.41,
-      "rigorous_s3": 7.24,
-      "direct_total": 21.68,
-      "rigorous_total": 21.18
+      "primary_channel": "Musculoskeletal Overexertion",
+      "channel_lead": 10.15,
+      "direct_s1": 6.38,
+      "rigorous_s1": 7.09,
+      "direct_s2": 5.2,
+      "rigorous_s2": 4.77,
+      "direct_s3": 5.2,
+      "rigorous_s3": 4.74,
+      "direct_total": 16.77,
+      "rigorous_total": 16.6
     },
     "VALV-01": {
       "rank": 2,
       "cell_name": "Hydraulic Valve Block Cell",
-      "planned_hours_2027": 63840.0,
+      "planned_hours_2027": 57600.0,
       "active_seats_dec_2026": 28,
       "planned_seats_2027": 30,
-      "planned_rotation_2027": "ROT_3_1",
-      "planned_workdays_2027": 266,
-      "daily_tonnes_2027": 0.4885,
-      "mean_f_pre_2027": 0.7896,
-      "mean_f_pre_sq_2027": 0.63726,
-      "s1_msd_rate": 13.1,
-      "s1_msd_exact": 13.100662158815517,
+      "s1_fixture_program": "FIX-2027-01",
+      "s1_fixture_scope": "Heavy cast-iron manifold series migration on existing manual clamp stands",
+      "s1_delta_2027": 1.06,
+      "s1_base26_exact": 5.612010667453823,
+      "s1_base26": 5.61,
+      "s1_obs26": 4.93,
+      "s1_msd_rate": 15.63,
+      "s1_msd_exact": 15.630610944884719,
       "s1_band": [
-        12.08,
-        13.5
+        13.45,
+        17.03
       ],
-      "s1_events_2027": 836.35,
-      "s2_attrition_pct": 7.75,
-      "s2_cog_rate": 5.83,
-      "s2_cog_exact": 5.834350492173239,
+      "s1_events_2027": 900.32,
+      "s2_attrition_pct": 6.21,
+      "s2_cog_rate": 5.11,
+      "s2_cog_exact": 5.113818514766343,
       "s2_band": [
-        5.65,
-        6.17
+        4.64,
+        5.37
       ],
-      "s2_events_2027": 372.46,
+      "s2_events_2027": 294.56,
       "s3_policy": "REPLACE_ON_REMOVAL",
-      "s3_duty_2027": 1550.0,
-      "s3_legacy_tools_dec26": 32,
-      "s3_dc_tools_dec26": 64,
-      "s3_mean_legacy_u0_dec26": 2019.7,
-      "s3_legacy_share_2027": 0.23265,
-      "s3_legacy_share_2027_pct": 23.27,
-      "s3_vib_rate": 3.26,
-      "s3_vib_exact": 3.260052943576415,
+      "s3_duty_h_2027": 1550.0,
+      "s3_cph_2027": 0.58,
+      "s3_duty_c_2027": 0.899,
+      "s3_legacy_tools_dec26": 27,
+      "s3_dc_tools_dec26": 56,
+      "s3_mean_legacy_c0_dec26": 1.198,
+      "s3_mean_legacy_h0_dec26": 2064.7,
+      "s3_legacy_share_2027": 0.24360290575213883,
+      "s3_legacy_share_2027_pct": 24.36,
+      "s3_vib_rate": 3.55,
+      "s3_vib_exact": 3.545330352894454,
       "s3_band": [
-        3.16,
-        3.43
+        3.43,
+        3.68
       ],
-      "s3_events_2027": 208.12,
-      "total_risk_rate": 22.2,
-      "total_risk_exact": 22.195065594565172,
+      "s3_events_2027": 204.21,
+      "total_risk_rate": 24.29,
+      "total_risk_exact": 24.289759812545515,
       "total_band": [
-        21.18,
-        22.87
+        22.11,
+        25.69
       ],
-      "total_events_2027": 1416.93,
-      "margin_vs_threshold": 2.2,
+      "total_events_2027": 1399.09,
+      "margin_vs_threshold": 4.29,
       "designation": "Mandatory Workstation Redesign",
-      "direct_s1": 8.31,
-      "rigorous_s1": 9.2,
-      "direct_s2": 5.29,
-      "rigorous_s2": 5.16,
-      "direct_s3": 4.08,
-      "rigorous_s3": 3.9,
-      "direct_total": 17.67,
-      "rigorous_total": 18.26
+      "primary_channel": "Musculoskeletal Overexertion",
+      "channel_lead": 10.52,
+      "direct_s1": 4.93,
+      "rigorous_s1": 6.85,
+      "direct_s2": 4.11,
+      "rigorous_s2": 4.56,
+      "direct_s3": 4.54,
+      "rigorous_s3": 3.88,
+      "direct_total": 13.58,
+      "rigorous_total": 15.29
     },
-    "PUMP-02": {
+    "SEAL-07": {
       "rank": 3,
-      "cell_name": "Axial Piston Pump Cell",
-      "planned_hours_2027": 68608.0,
-      "active_seats_dec_2026": 30,
-      "planned_seats_2027": 32,
-      "planned_rotation_2027": "ROT_6_2",
-      "planned_workdays_2027": 268,
-      "daily_tonnes_2027": 0.4516,
-      "mean_f_pre_2027": 0.7576,
-      "mean_f_pre_sq_2027": 0.60268,
-      "s1_msd_rate": 12.47,
-      "s1_msd_exact": 12.473592231618019,
+      "cell_name": "High-Pressure Seal Press Cell",
+      "planned_hours_2027": 53760.0,
+      "active_seats_dec_2026": 18,
+      "planned_seats_2027": 28,
+      "s1_fixture_program": "FIX-2027-07",
+      "s1_fixture_scope": "Reinforced high-pressure flange adapter loading on press alignment bed",
+      "s1_delta_2027": 0.34,
+      "s1_base26_exact": 2.951285217716398,
+      "s1_base26": 2.95,
+      "s1_obs26": 2.76,
+      "s1_msd_rate": 4.1,
+      "s1_msd_exact": 4.099220811915091,
       "s1_band": [
-        11.51,
-        12.85
+        3.8,
+        4.23
       ],
-      "s1_events_2027": 855.79,
-      "s2_attrition_pct": 7.13,
-      "s2_cog_rate": 5.45,
-      "s2_cog_exact": 5.450892043509442,
+      "s1_events_2027": 220.37,
+      "s2_attrition_pct": 26.61,
+      "s2_cog_rate": 11.91,
+      "s2_cog_exact": 11.910612260123193,
       "s2_band": [
-        5.28,
-        5.77
+        11.13,
+        13.11
       ],
-      "s2_events_2027": 373.97,
+      "s2_events_2027": 640.31,
       "s3_policy": "REPLACE_ON_REMOVAL",
-      "s3_duty_2027": 1600.0,
-      "s3_legacy_tools_dec26": 46,
-      "s3_dc_tools_dec26": 54,
-      "s3_mean_legacy_u0_dec26": 1726.7,
-      "s3_legacy_share_2027": 0.34184,
-      "s3_legacy_share_2027_pct": 34.18,
-      "s3_vib_rate": 4.23,
-      "s3_vib_exact": 4.2255999744557355,
+      "s3_duty_h_2027": 3200.0,
+      "s3_cph_2027": 0.28,
+      "s3_duty_c_2027": 0.896,
+      "s3_legacy_tools_dec26": 43,
+      "s3_dc_tools_dec26": 11,
+      "s3_mean_legacy_c0_dec26": 1.057,
+      "s3_mean_legacy_h0_dec26": 2936.3,
+      "s3_legacy_share_2027": 0.6099999183611837,
+      "s3_legacy_share_2027_pct": 61.0,
+      "s3_vib_rate": 7.07,
+      "s3_vib_exact": 7.073461249178347,
       "s3_band": [
-        4.09,
-        4.4
+        6.71,
+        7.29
       ],
-      "s3_events_2027": 289.91,
-      "total_risk_rate": 22.15,
-      "total_risk_exact": 22.150084249583198,
+      "s3_events_2027": 380.27,
+      "total_risk_rate": 23.08,
+      "total_risk_exact": 23.08329432121663,
       "total_band": [
-        21.18,
-        22.82
+        22.3,
+        24.28
       ],
-      "total_events_2027": 1519.67,
-      "margin_vs_threshold": 2.15,
+      "total_events_2027": 1240.96,
+      "margin_vs_threshold": 3.08,
       "designation": "Mandatory Workstation Redesign",
-      "direct_s1": 6.64,
-      "rigorous_s1": 8.57,
-      "direct_s2": 5.95,
-      "rigorous_s2": 4.82,
-      "direct_s3": 5.05,
-      "rigorous_s3": 4.91,
-      "direct_total": 17.64,
-      "rigorous_total": 18.3
+      "primary_channel": "Cognitive Assembly Error",
+      "channel_lead": 4.84,
+      "direct_s1": 2.76,
+      "rigorous_s1": 3.21,
+      "direct_s2": 8.17,
+      "rigorous_s2": 10.07,
+      "direct_s3": 8.73,
+      "rigorous_s3": 6.3,
+      "direct_total": 19.66,
+      "rigorous_total": 19.58
     },
     "ACTU-03": {
       "rank": 4,
       "cell_name": "Linear Actuator Assembly Cell",
-      "planned_hours_2027": 94800.0,
+      "planned_hours_2027": 96000.0,
       "active_seats_dec_2026": 26,
       "planned_seats_2027": 50,
-      "planned_rotation_2027": "ROT_4_2",
-      "planned_workdays_2027": 237,
-      "daily_tonnes_2027": 0.095,
-      "mean_f_pre_2027": 0.1369,
-      "mean_f_pre_sq_2027": 0.01985,
-      "s1_msd_rate": 2.51,
-      "s1_msd_exact": 2.5084438215010305,
+      "s1_fixture_program": "FIX-2027-03",
+      "s1_fixture_scope": "Minor actuator bracket gauge update on linear bench track",
+      "s1_delta_2027": 0.05,
+      "s1_base26_exact": 3.6107054273870105,
+      "s1_base26": 3.61,
+      "s1_obs26": 3.51,
+      "s1_msd_rate": 3.79,
+      "s1_msd_exact": 3.7894475599596156,
       "s1_band": [
-        2.43,
-        2.64
+        3.67,
+        3.91
       ],
-      "s1_events_2027": 237.8,
-      "s2_attrition_pct": 62.47,
-      "s2_cog_rate": 17.82,
-      "s2_cog_exact": 17.82333453950474,
+      "s1_events_2027": 363.79,
+      "s2_attrition_pct": 57.81,
+      "s2_cog_rate": 16.12,
+      "s2_cog_exact": 16.11944236349238,
       "s2_band": [
-        17.23,
-        18.36
+        15.02,
+        16.61
       ],
-      "s2_events_2027": 1689.65,
+      "s2_events_2027": 1547.47,
       "s3_policy": "REPLACE_ON_REMOVAL",
-      "s3_duty_2027": 1550.0,
-      "s3_legacy_tools_dec26": 8,
-      "s3_dc_tools_dec26": 82,
-      "s3_mean_legacy_u0_dec26": 1942.4,
-      "s3_legacy_share_2027": 0.06287,
-      "s3_legacy_share_2027_pct": 6.29,
-      "s3_vib_rate": 1.76,
-      "s3_vib_exact": 1.7586680586057093,
+      "s3_duty_h_2027": 1550.0,
+      "s3_cph_2027": 0.88,
+      "s3_duty_c_2027": 1.364,
+      "s3_legacy_tools_dec26": 10,
+      "s3_dc_tools_dec26": 78,
+      "s3_mean_legacy_c0_dec26": 1.205,
+      "s3_mean_legacy_h0_dec26": 1369.5,
+      "s3_legacy_share_2027": 0.07151329167468062,
+      "s3_legacy_share_2027_pct": 7.15,
+      "s3_vib_rate": 1.89,
+      "s3_vib_exact": 1.8882352798947681,
       "s3_band": [
-        1.7,
-        1.82
+        1.83,
+        1.97
       ],
-      "s3_events_2027": 166.72,
-      "total_risk_rate": 22.09,
-      "total_risk_exact": 22.090446419611478,
+      "s3_events_2027": 181.27,
+      "total_risk_rate": 21.8,
+      "total_risk_exact": 21.797125203346763,
       "total_band": [
-        21.42,
-        22.76
+        20.69,
+        22.46
       ],
-      "total_events_2027": 2094.17,
-      "margin_vs_threshold": 2.09,
+      "total_events_2027": 2092.52,
+      "margin_vs_threshold": 1.8,
       "designation": "Mandatory Workstation Redesign",
-      "direct_s1": 2.15,
-      "rigorous_s1": 2.45,
-      "direct_s2": 15.6,
-      "rigorous_s2": 13.55,
-      "direct_s3": 2.01,
-      "rigorous_s3": 1.92,
-      "direct_total": 19.76,
-      "rigorous_total": 17.92
+      "primary_channel": "Cognitive Assembly Error",
+      "channel_lead": 12.33,
+      "direct_s1": 3.51,
+      "rigorous_s1": 4.05,
+      "direct_s2": 12.39,
+      "rigorous_s2": 12.19,
+      "direct_s3": 1.99,
+      "rigorous_s3": 2.16,
+      "direct_total": 17.89,
+      "rigorous_total": 18.4
     },
     "SENS-05": {
       "rank": 5,
       "cell_name": "Torque Sensor Harness Cell",
-      "planned_hours_2027": 53088.0,
+      "planned_hours_2027": 53760.0,
       "active_seats_dec_2026": 28,
       "planned_seats_2027": 28,
-      "planned_rotation_2027": "ROT_4_2",
-      "planned_workdays_2027": 237,
-      "daily_tonnes_2027": 0.3681,
-      "mean_f_pre_2027": 0.5302,
-      "mean_f_pre_sq_2027": 0.29768,
-      "s1_msd_rate": 7.49,
-      "s1_msd_exact": 7.49464764520517,
+      "s1_fixture_program": "FIX-2027-05",
+      "s1_fixture_scope": "Extended shielded cable drum tray upgrade on rotary harness board",
+      "s1_delta_2027": 0.06,
+      "s1_base26_exact": 7.910280644708583,
+      "s1_base26": 7.91,
+      "s1_obs26": 8.43,
+      "s1_msd_rate": 8.38,
+      "s1_msd_exact": 8.38247956043071,
       "s1_band": [
-        7.23,
-        7.93
+        8.13,
+        8.95
       ],
-      "s1_events_2027": 397.88,
-      "s2_attrition_pct": 9.96,
-      "s2_cog_rate": 5.02,
-      "s2_cog_exact": 5.0216262876882745,
+      "s1_events_2027": 450.64,
+      "s2_attrition_pct": 7.89,
+      "s2_cog_rate": 5.33,
+      "s2_cog_exact": 5.3331131104405465,
       "s2_band": [
-        4.75,
-        5.4
+        5.04,
+        5.81
       ],
-      "s2_events_2027": 266.59,
+      "s2_events_2027": 286.71,
       "s3_policy": "REPLACE_ON_REMOVAL",
-      "s3_duty_2027": 3150.0,
-      "s3_legacy_tools_dec26": 40,
+      "s3_duty_h_2027": 1650.0,
+      "s3_cph_2027": 1.75,
+      "s3_duty_c_2027": 2.8875,
+      "s3_legacy_tools_dec26": 48,
       "s3_dc_tools_dec26": 0,
-      "s3_mean_legacy_u0_dec26": 1927.1,
-      "s3_legacy_share_2027": 0.44449,
-      "s3_legacy_share_2027_pct": 44.45,
-      "s3_vib_rate": 5.13,
-      "s3_vib_exact": 5.133281579430334,
+      "s3_mean_legacy_c0_dec26": 1.269,
+      "s3_mean_legacy_h0_dec26": 3021.3,
+      "s3_legacy_share_2027": 0.3693758778848337,
+      "s3_legacy_share_2027_pct": 36.94,
+      "s3_vib_rate": 4.76,
+      "s3_vib_exact": 4.756430590145296,
       "s3_band": [
-        4.97,
-        6.23
+        4.61,
+        4.92
       ],
-      "s3_events_2027": 272.52,
-      "total_risk_rate": 17.65,
-      "total_risk_exact": 17.64955551232378,
+      "s3_events_2027": 255.71,
+      "total_risk_rate": 18.47,
+      "total_risk_exact": 18.472023261016552,
       "total_band": [
-        17.12,
-        18.75
+        17.91,
+        19.04
       ],
-      "total_events_2027": 936.98,
-      "margin_vs_threshold": -2.35,
+      "total_events_2027": 993.06,
+      "margin_vs_threshold": -1.53,
       "designation": "Routine Ergonomic Monitoring",
-      "direct_s1": 7.64,
-      "rigorous_s1": 7.14,
-      "direct_s2": 5.71,
-      "rigorous_s2": 4.06,
-      "direct_s3": 9.64,
-      "rigorous_s3": 8.6,
-      "direct_total": 22.98,
-      "rigorous_total": 19.79
+      "primary_channel": "Not Applicable",
+      "channel_lead": 3.05,
+      "direct_s1": 8.43,
+      "rigorous_s1": 6.7,
+      "direct_s2": 5.22,
+      "rigorous_s2": 4.63,
+      "direct_s3": 11.6,
+      "rigorous_s3": 9.07,
+      "direct_total": 25.25,
+      "rigorous_total": 20.4
     },
     "GEAR-04": {
       "rank": 6,
       "cell_name": "Planetary Gearbox Cell",
-      "planned_hours_2027": 43648.0,
+      "planned_hours_2027": 59520.0,
       "active_seats_dec_2026": 30,
       "planned_seats_2027": 31,
-      "planned_rotation_2027": "ROT_2_2",
-      "planned_workdays_2027": 176,
-      "daily_tonnes_2027": 0.4303,
-      "mean_f_pre_2027": 0.4159,
-      "mean_f_pre_sq_2027": 0.18519,
-      "s1_msd_rate": 5.87,
-      "s1_msd_exact": 5.870849018742541,
+      "s1_fixture_program": "FIX-2027-04",
+      "s1_fixture_scope": "Approved zero-gravity overhead hoist balancer and tilted planetary ring fixture",
+      "s1_delta_2027": -1.1,
+      "s1_base26_exact": 13.206150300863168,
+      "s1_base26": 13.21,
+      "s1_obs26": 13.33,
+      "s1_msd_rate": 4.56,
+      "s1_msd_exact": 4.561752261826662,
       "s1_band": [
-        5.69,
-        6.12
+        4.14,
+        4.83
       ],
-      "s1_events_2027": 256.25,
-      "s2_attrition_pct": 17.62,
-      "s2_cog_rate": 6.67,
-      "s2_cog_exact": 6.673210809115856,
+      "s1_events_2027": 271.52,
+      "s2_attrition_pct": 9.96,
+      "s2_cog_rate": 5.61,
+      "s2_cog_exact": 5.605620303011212,
       "s2_band": [
-        6.25,
-        7.05
+        5.23,
+        6.21
       ],
-      "s2_events_2027": 291.27,
+      "s2_events_2027": 333.65,
       "s3_policy": "REPLACE_ON_REMOVAL",
-      "s3_duty_2027": 1550.0,
-      "s3_legacy_tools_dec26": 40,
-      "s3_dc_tools_dec26": 48,
-      "s3_mean_legacy_u0_dec26": 1937.7,
-      "s3_legacy_share_2027": 0.32235,
-      "s3_legacy_share_2027_pct": 32.23,
-      "s3_vib_rate": 4.05,
-      "s3_vib_exact": 4.053211147636765,
+      "s3_duty_h_2027": 1550.0,
+      "s3_cph_2027": 0.68,
+      "s3_duty_c_2027": 1.054,
+      "s3_legacy_tools_dec26": 34,
+      "s3_dc_tools_dec26": 46,
+      "s3_mean_legacy_c0_dec26": 1.177,
+      "s3_mean_legacy_h0_dec26": 1730.7,
+      "s3_legacy_share_2027": 0.30345526893165664,
+      "s3_legacy_share_2027_pct": 30.35,
+      "s3_vib_rate": 4.12,
+      "s3_vib_exact": 4.121664123319001,
       "s3_band": [
-        3.83,
-        4.28
+        3.99,
+        4.26
       ],
-      "s3_events_2027": 176.91,
-      "total_risk_rate": 16.6,
-      "total_risk_exact": 16.597270975495164,
+      "s3_events_2027": 245.32,
+      "total_risk_rate": 14.29,
+      "total_risk_exact": 14.289036688156873,
       "total_band": [
-        16.09,
-        17.1
+        13.86,
+        14.9
       ],
-      "total_events_2027": 724.44,
-      "margin_vs_threshold": -3.4,
+      "total_events_2027": 850.48,
+      "margin_vs_threshold": -5.71,
       "designation": "Routine Ergonomic Monitoring",
-      "direct_s1": 10.83,
-      "rigorous_s1": 8.2,
-      "direct_s2": 7.3,
-      "rigorous_s2": 4.8,
-      "direct_s3": 5.8,
-      "rigorous_s3": 4.88,
-      "direct_total": 23.92,
-      "rigorous_total": 17.88
+      "primary_channel": "Not Applicable",
+      "channel_lead": 1.04,
+      "direct_s1": 13.33,
+      "rigorous_s1": 11.33,
+      "direct_s2": 5.58,
+      "rigorous_s2": 4.72,
+      "direct_s3": 5.58,
+      "rigorous_s3": 4.76,
+      "direct_total": 24.5,
+      "rigorous_total": 20.81
     },
     "HYDR-06": {
       "rank": 7,
       "cell_name": "Manifold Sub-Assembly Cell",
-      "planned_hours_2027": 68272.0,
+      "planned_hours_2027": 65280.0,
       "active_seats_dec_2026": 34,
       "planned_seats_2027": 34,
-      "planned_rotation_2027": "ROT_5_2",
-      "planned_workdays_2027": 251,
-      "daily_tonnes_2027": 0.1649,
-      "mean_f_pre_2027": 0.2577,
-      "mean_f_pre_sq_2027": 0.07038,
-      "s1_msd_rate": 3.46,
-      "s1_msd_exact": 3.4615525979621142,
+      "s1_fixture_program": "FIX-2027-06",
+      "s1_fixture_scope": "Standard sub-assembly jig refresh on indexing table",
+      "s1_delta_2027": 0.04,
+      "s1_base26_exact": 4.214977948103401,
+      "s1_base26": 4.21,
+      "s1_obs26": 4.35,
+      "s1_msd_rate": 4.38,
+      "s1_msd_exact": 4.381092078985754,
       "s1_band": [
-        3.35,
-        3.62
+        4.24,
+        4.53
       ],
-      "s1_events_2027": 236.33,
-      "s2_attrition_pct": 5.22,
-      "s2_cog_rate": 6.28,
-      "s2_cog_exact": 6.277123259014703,
+      "s1_events_2027": 286.0,
+      "s2_attrition_pct": 3.09,
+      "s2_cog_rate": 5.82,
+      "s2_cog_exact": 5.817683303851439,
       "s2_band": [
-        5.98,
-        6.58
+        5.5,
+        6.0
       ],
-      "s2_events_2027": 428.55,
+      "s2_events_2027": 379.78,
       "s3_policy": "REPLACE_ON_REMOVAL",
-      "s3_duty_2027": 1600.0,
-      "s3_legacy_tools_dec26": 52,
-      "s3_dc_tools_dec26": 44,
-      "s3_mean_legacy_u0_dec26": 1735.9,
-      "s3_legacy_share_2027": 0.40155,
-      "s3_legacy_share_2027_pct": 40.16,
-      "s3_vib_rate": 4.75,
-      "s3_vib_exact": 4.753636902595865,
+      "s3_duty_h_2027": 1600.0,
+      "s3_cph_2027": 0.82,
+      "s3_duty_c_2027": 1.312,
+      "s3_legacy_tools_dec26": 38,
+      "s3_dc_tools_dec26": 42,
+      "s3_mean_legacy_c0_dec26": 1.509,
+      "s3_mean_legacy_h0_dec26": 1839.7,
+      "s3_legacy_share_2027": 0.2891804644853175,
+      "s3_legacy_share_2027_pct": 28.92,
+      "s3_vib_rate": 3.98,
+      "s3_vib_exact": 3.9842083666606385,
       "s3_band": [
-        4.61,
-        4.95
+        3.86,
+        4.11
       ],
-      "s3_events_2027": 324.54,
-      "total_risk_rate": 14.49,
-      "total_risk_exact": 14.492312759572682,
+      "s3_events_2027": 260.09,
+      "total_risk_rate": 14.18,
+      "total_risk_exact": 14.182983749497831,
       "total_band": [
-        14.05,
-        14.93
+        13.75,
+        14.61
       ],
-      "total_events_2027": 989.42,
-      "margin_vs_threshold": -5.51,
+      "total_events_2027": 925.87,
+      "margin_vs_threshold": -5.82,
       "designation": "Routine Ergonomic Monitoring",
-      "direct_s1": 3.88,
-      "rigorous_s1": 3.65,
-      "direct_s2": 11.36,
-      "rigorous_s2": 5.83,
-      "direct_s3": 5.7,
-      "rigorous_s3": 5.57,
-      "direct_total": 20.94,
-      "rigorous_total": 15.05
+      "primary_channel": "Not Applicable",
+      "channel_lead": 1.44,
+      "direct_s1": 4.35,
+      "rigorous_s1": 5.44,
+      "direct_s2": 11.33,
+      "rigorous_s2": 5.56,
+      "direct_s3": 5.83,
+      "rigorous_s3": 5.14,
+      "direct_total": 21.51,
+      "rigorous_total": 16.13
     }
   },
   "falsification": {
+    "f1_mse": {
+      "golden": 0.461,
+      "direct": 15.3,
+      "rigorous": 6.442,
+      "ofs": 5.95,
+      "cutoff": 3.491,
+      "over": 3.002
+    },
+    "f2_mse": {
+      "golden": 0.0072,
+      "direct": 0.0453,
+      "rigorous": 0.0453,
+      "ofs": 0.0251,
+      "cutoff": 0.0232,
+      "over": 0.0639
+    },
+    "f3_mse": {
+      "golden": 0.0085,
+      "direct": 0.1978,
+      "rigorous": 0.0649,
+      "ofs": 0.0373,
+      "cutoff": 0.0408,
+      "over": 0.3538
+    },
     "f1_mae": {
-      "golden": 0.44,
-      "direct": 1.64,
-      "rigorous": 1.92,
-      "ofs": 1.99,
-      "over": 5.19,
-      "cutoff": 2.24
+      "golden": 0.525,
+      "direct": 2.898,
+      "rigorous": 1.922,
+      "ofs": 1.848,
+      "cutoff": 1.408,
+      "over": 1.394
     },
     "f2_mae": {
-      "golden": 0.54,
-      "direct": 1.86,
-      "rigorous": 2.2,
-      "ofs": 1.73,
-      "over": 3.81,
-      "cutoff": 2.39
+      "golden": 0.055,
+      "direct": 0.15,
+      "rigorous": 0.15,
+      "ofs": 0.146,
+      "cutoff": 0.118,
+      "over": 0.242
     },
     "f3_rmse": {
-      "golden": 0.094,
-      "direct": 0.24,
-      "rigorous": 0.119,
-      "ofs": 0.197,
-      "over": 0.794,
-      "cutoff": 0.295
+      "golden": 0.092,
+      "direct": 0.445,
+      "rigorous": 0.255,
+      "ofs": 0.193,
+      "cutoff": 0.202,
+      "over": 0.595
     },
     "composite_ratio": {
       "golden": 1.0,
-      "direct": 3.25,
-      "rigorous": 3.24,
-      "ofs": 3.28,
-      "over": 9.13,
-      "cutoff": 4.23
+      "direct": 20.94,
+      "rigorous": 9.3,
+      "ofs": 6.93,
+      "cutoff": 5.2,
+      "over": 19.03
     }
   },
   "cartesian": {
-    "n_combos": 2550,
+    "n_combos": 2856,
     "n_flips": 0,
-    "worst_margin": 0.46
+    "n_channel_flips": 0,
+    "min_margin": 0.3349568927547075
   },
   "perturbations_5pct": {
     "n_tests": 6,
@@ -575,64 +664,64 @@
         "flips": [],
         "n_flips": 0,
         "tot": {
-          "VALV-01": 21.54,
-          "PUMP-02": 21.53,
-          "ACTU-03": 21.97,
-          "GEAR-04": 16.3,
-          "SENS-05": 17.27,
-          "HYDR-06": 14.32,
-          "SEAL-07": 22.83
+          "VALV-01": 23.51,
+          "PUMP-02": 24.85,
+          "ACTU-03": 21.61,
+          "GEAR-04": 14.06,
+          "SENS-05": 18.05,
+          "HYDR-06": 13.96,
+          "SEAL-07": 22.88
         }
       },
       "S1_msd_+5pct": {
         "flips": [],
         "n_flips": 0,
         "tot": {
-          "VALV-01": 22.85,
-          "PUMP-02": 22.77,
-          "ACTU-03": 22.22,
-          "GEAR-04": 16.89,
-          "SENS-05": 18.02,
-          "HYDR-06": 14.67,
-          "SEAL-07": 23.26
+          "VALV-01": 25.07,
+          "PUMP-02": 26.43,
+          "ACTU-03": 21.99,
+          "GEAR-04": 14.52,
+          "SENS-05": 18.89,
+          "HYDR-06": 14.4,
+          "SEAL-07": 23.29
         }
       },
       "S2_cog_-5pct": {
         "flips": [],
         "n_flips": 0,
         "tot": {
-          "VALV-01": 21.9,
-          "PUMP-02": 21.88,
-          "ACTU-03": 21.2,
-          "GEAR-04": 16.26,
-          "SENS-05": 17.4,
-          "HYDR-06": 14.18,
-          "SEAL-07": 22.43
+          "VALV-01": 24.03,
+          "PUMP-02": 25.36,
+          "ACTU-03": 20.99,
+          "GEAR-04": 14.01,
+          "SENS-05": 18.21,
+          "HYDR-06": 13.89,
+          "SEAL-07": 22.49
         }
       },
       "S2_cog_+5pct": {
         "flips": [],
         "n_flips": 0,
         "tot": {
-          "VALV-01": 22.49,
-          "PUMP-02": 22.42,
-          "ACTU-03": 22.98,
-          "GEAR-04": 16.93,
-          "SENS-05": 17.9,
-          "HYDR-06": 14.81,
-          "SEAL-07": 23.67
+          "VALV-01": 24.55,
+          "PUMP-02": 25.92,
+          "ACTU-03": 22.6,
+          "GEAR-04": 14.57,
+          "SENS-05": 18.74,
+          "HYDR-06": 14.47,
+          "SEAL-07": 23.68
         }
       },
       "S3_vib_-5pct": {
         "flips": [],
         "n_flips": 0,
         "tot": {
-          "VALV-01": 22.03,
-          "PUMP-02": 21.94,
-          "ACTU-03": 22.0,
-          "GEAR-04": 16.39,
-          "SENS-05": 17.39,
-          "HYDR-06": 14.25,
+          "VALV-01": 24.11,
+          "PUMP-02": 25.43,
+          "ACTU-03": 21.7,
+          "GEAR-04": 14.08,
+          "SENS-05": 18.23,
+          "HYDR-06": 13.98,
           "SEAL-07": 22.73
         }
       },
@@ -640,2150 +729,2112 @@
         "flips": [],
         "n_flips": 0,
         "tot": {
-          "VALV-01": 22.36,
-          "PUMP-02": 22.36,
-          "ACTU-03": 22.18,
-          "GEAR-04": 16.8,
-          "SENS-05": 17.91,
-          "HYDR-06": 14.73,
-          "SEAL-07": 23.37
+          "VALV-01": 24.47,
+          "PUMP-02": 25.85,
+          "ACTU-03": 21.89,
+          "GEAR-04": 14.5,
+          "SENS-05": 18.71,
+          "HYDR-06": 14.38,
+          "SEAL-07": 23.44
         }
       }
     }
   },
-  "n_variants": 43,
+  "n_variants": 45,
   "variants": {
-    "V_S1_init_zero_2027": {
+    "V_S1_rc_poisson": {
       "s1": {
-        "VALV-01": 13.07,
-        "PUMP-02": 12.41,
-        "ACTU-03": 2.51,
-        "GEAR-04": 5.87,
-        "SENS-05": 7.45,
-        "HYDR-06": 3.46,
-        "SEAL-07": 4.25
+        "VALV-01": 15.63,
+        "PUMP-02": 15.82,
+        "ACTU-03": 3.79,
+        "GEAR-04": 4.56,
+        "SENS-05": 8.38,
+        "HYDR-06": 4.38,
+        "SEAL-07": 4.1
       },
       "s2": {
-        "VALV-01": 5.83,
-        "PUMP-02": 5.45,
-        "ACTU-03": 17.82,
-        "GEAR-04": 6.67,
-        "SENS-05": 5.02,
-        "HYDR-06": 6.28,
-        "SEAL-07": 12.35
+        "VALV-01": 5.11,
+        "PUMP-02": 5.67,
+        "ACTU-03": 16.12,
+        "GEAR-04": 5.61,
+        "SENS-05": 5.33,
+        "HYDR-06": 5.82,
+        "SEAL-07": 11.91
       },
       "s3": {
-        "VALV-01": 3.26,
-        "PUMP-02": 4.23,
-        "ACTU-03": 1.76,
-        "GEAR-04": 4.05,
-        "SENS-05": 5.13,
-        "HYDR-06": 4.75,
-        "SEAL-07": 6.44
+        "VALV-01": 3.55,
+        "PUMP-02": 4.15,
+        "ACTU-03": 1.89,
+        "GEAR-04": 4.12,
+        "SENS-05": 4.76,
+        "HYDR-06": 3.98,
+        "SEAL-07": 7.07
       },
       "tot": {
-        "VALV-01": 22.17,
-        "PUMP-02": 22.09,
-        "ACTU-03": 22.09,
-        "GEAR-04": 16.59,
-        "SENS-05": 17.61,
-        "HYDR-06": 14.49,
-        "SEAL-07": 23.04
+        "VALV-01": 24.29,
+        "PUMP-02": 25.64,
+        "ACTU-03": 21.8,
+        "GEAR-04": 14.29,
+        "SENS-05": 18.47,
+        "HYDR-06": 14.18,
+        "SEAL-07": 23.08
       }
     },
-    "V_S1_nb_mle": {
+    "V_S1_gh_eiv_mle": {
       "s1": {
-        "VALV-01": 13.09,
-        "PUMP-02": 12.46,
-        "ACTU-03": 2.49,
-        "GEAR-04": 5.89,
-        "SENS-05": 7.5,
-        "HYDR-06": 3.45,
-        "SEAL-07": 4.25
+        "VALV-01": 15.46,
+        "PUMP-02": 15.65,
+        "ACTU-03": 3.79,
+        "GEAR-04": 4.62,
+        "SENS-05": 8.36,
+        "HYDR-06": 4.39,
+        "SEAL-07": 4.09
       },
       "s2": {
-        "VALV-01": 5.83,
-        "PUMP-02": 5.45,
-        "ACTU-03": 17.82,
-        "GEAR-04": 6.67,
-        "SENS-05": 5.02,
-        "HYDR-06": 6.28,
-        "SEAL-07": 12.35
+        "VALV-01": 5.11,
+        "PUMP-02": 5.67,
+        "ACTU-03": 16.12,
+        "GEAR-04": 5.61,
+        "SENS-05": 5.33,
+        "HYDR-06": 5.82,
+        "SEAL-07": 11.91
       },
       "s3": {
-        "VALV-01": 3.26,
-        "PUMP-02": 4.23,
-        "ACTU-03": 1.76,
-        "GEAR-04": 4.05,
-        "SENS-05": 5.13,
-        "HYDR-06": 4.75,
-        "SEAL-07": 6.44
+        "VALV-01": 3.55,
+        "PUMP-02": 4.15,
+        "ACTU-03": 1.89,
+        "GEAR-04": 4.12,
+        "SENS-05": 4.76,
+        "HYDR-06": 3.98,
+        "SEAL-07": 7.07
       },
       "tot": {
-        "VALV-01": 22.18,
-        "PUMP-02": 22.14,
-        "ACTU-03": 22.08,
-        "GEAR-04": 16.62,
-        "SENS-05": 17.65,
-        "HYDR-06": 14.48,
-        "SEAL-07": 23.04
-      }
-    },
-    "V_S1_log_poisson": {
-      "s1": {
-        "VALV-01": 12.96,
-        "PUMP-02": 12.28,
-        "ACTU-03": 2.51,
-        "GEAR-04": 5.89,
-        "SENS-05": 7.58,
-        "HYDR-06": 3.62,
-        "SEAL-07": 4.43
-      },
-      "s2": {
-        "VALV-01": 5.83,
-        "PUMP-02": 5.45,
-        "ACTU-03": 17.82,
-        "GEAR-04": 6.67,
-        "SENS-05": 5.02,
-        "HYDR-06": 6.28,
-        "SEAL-07": 12.35
-      },
-      "s3": {
-        "VALV-01": 3.26,
-        "PUMP-02": 4.23,
-        "ACTU-03": 1.76,
-        "GEAR-04": 4.05,
-        "SENS-05": 5.13,
-        "HYDR-06": 4.75,
-        "SEAL-07": 6.44
-      },
-      "tot": {
-        "VALV-01": 22.05,
-        "PUMP-02": 21.96,
-        "ACTU-03": 22.09,
-        "GEAR-04": 16.62,
-        "SENS-05": 17.74,
-        "HYDR-06": 14.65,
-        "SEAL-07": 23.23
-      }
-    },
-    "V_S1_add_lin_quad": {
-      "s1": {
-        "VALV-01": 12.88,
-        "PUMP-02": 12.29,
-        "ACTU-03": 2.47,
-        "GEAR-04": 5.92,
-        "SENS-05": 7.6,
-        "HYDR-06": 3.58,
-        "SEAL-07": 4.42
-      },
-      "s2": {
-        "VALV-01": 5.83,
-        "PUMP-02": 5.45,
-        "ACTU-03": 17.82,
-        "GEAR-04": 6.67,
-        "SENS-05": 5.02,
-        "HYDR-06": 6.28,
-        "SEAL-07": 12.35
-      },
-      "s3": {
-        "VALV-01": 3.26,
-        "PUMP-02": 4.23,
-        "ACTU-03": 1.76,
-        "GEAR-04": 4.05,
-        "SENS-05": 5.13,
-        "HYDR-06": 4.75,
-        "SEAL-07": 6.44
-      },
-      "tot": {
-        "VALV-01": 21.98,
-        "PUMP-02": 21.97,
-        "ACTU-03": 22.05,
-        "GEAR-04": 16.64,
-        "SENS-05": 17.76,
-        "HYDR-06": 14.61,
-        "SEAL-07": 23.22
-      }
-    },
-    "V_S1_log_lin_f": {
-      "s1": {
-        "VALV-01": 13.4,
-        "PUMP-02": 12.67,
-        "ACTU-03": 2.63,
-        "GEAR-04": 5.82,
-        "SENS-05": 7.28,
-        "HYDR-06": 3.56,
-        "SEAL-07": 4.26
-      },
-      "s2": {
-        "VALV-01": 5.83,
-        "PUMP-02": 5.45,
-        "ACTU-03": 17.82,
-        "GEAR-04": 6.67,
-        "SENS-05": 5.02,
-        "HYDR-06": 6.28,
-        "SEAL-07": 12.35
-      },
-      "s3": {
-        "VALV-01": 3.26,
-        "PUMP-02": 4.23,
-        "ACTU-03": 1.76,
-        "GEAR-04": 4.05,
-        "SENS-05": 5.13,
-        "HYDR-06": 4.75,
-        "SEAL-07": 6.44
-      },
-      "tot": {
-        "VALV-01": 22.49,
-        "PUMP-02": 22.35,
-        "ACTU-03": 22.21,
-        "GEAR-04": 16.55,
-        "SENS-05": 17.43,
-        "HYDR-06": 14.59,
-        "SEAL-07": 23.05
-      }
-    },
-    "V_S1_log_lin_f_init0": {
-      "s1": {
-        "VALV-01": 13.37,
-        "PUMP-02": 12.6,
-        "ACTU-03": 2.63,
-        "GEAR-04": 5.81,
-        "SENS-05": 7.23,
-        "HYDR-06": 3.55,
-        "SEAL-07": 4.25
-      },
-      "s2": {
-        "VALV-01": 5.83,
-        "PUMP-02": 5.45,
-        "ACTU-03": 17.82,
-        "GEAR-04": 6.67,
-        "SENS-05": 5.02,
-        "HYDR-06": 6.28,
-        "SEAL-07": 12.35
-      },
-      "s3": {
-        "VALV-01": 3.26,
-        "PUMP-02": 4.23,
-        "ACTU-03": 1.76,
-        "GEAR-04": 4.05,
-        "SENS-05": 5.13,
-        "HYDR-06": 4.75,
-        "SEAL-07": 6.44
-      },
-      "tot": {
-        "VALV-01": 22.46,
-        "PUMP-02": 22.28,
-        "ACTU-03": 22.21,
-        "GEAR-04": 16.54,
-        "SENS-05": 17.39,
-        "HYDR-06": 14.58,
-        "SEAL-07": 23.05
-      }
-    },
-    "V_S1_dlag7_log": {
-      "s1": {
-        "VALV-01": 13.37,
-        "PUMP-02": 12.4,
-        "ACTU-03": 2.62,
-        "GEAR-04": 5.76,
-        "SENS-05": 7.57,
-        "HYDR-06": 3.53,
-        "SEAL-07": 4.24
-      },
-      "s2": {
-        "VALV-01": 5.83,
-        "PUMP-02": 5.45,
-        "ACTU-03": 17.82,
-        "GEAR-04": 6.67,
-        "SENS-05": 5.02,
-        "HYDR-06": 6.28,
-        "SEAL-07": 12.35
-      },
-      "s3": {
-        "VALV-01": 3.26,
-        "PUMP-02": 4.23,
-        "ACTU-03": 1.76,
-        "GEAR-04": 4.05,
-        "SENS-05": 5.13,
-        "HYDR-06": 4.75,
-        "SEAL-07": 6.44
-      },
-      "tot": {
-        "VALV-01": 22.46,
-        "PUMP-02": 22.07,
-        "ACTU-03": 22.2,
-        "GEAR-04": 16.49,
-        "SENS-05": 17.72,
-        "HYDR-06": 14.56,
-        "SEAL-07": 23.03
-      }
-    },
-    "V_S1_power_free": {
-      "s1": {
-        "VALV-01": 12.86,
-        "PUMP-02": 12.26,
-        "ACTU-03": 2.47,
-        "GEAR-04": 5.92,
-        "SENS-05": 7.62,
-        "HYDR-06": 3.56,
-        "SEAL-07": 4.41
-      },
-      "s2": {
-        "VALV-01": 5.83,
-        "PUMP-02": 5.45,
-        "ACTU-03": 17.82,
-        "GEAR-04": 6.67,
-        "SENS-05": 5.02,
-        "HYDR-06": 6.28,
-        "SEAL-07": 12.35
-      },
-      "s3": {
-        "VALV-01": 3.26,
-        "PUMP-02": 4.23,
-        "ACTU-03": 1.76,
-        "GEAR-04": 4.05,
-        "SENS-05": 5.13,
-        "HYDR-06": 4.75,
-        "SEAL-07": 6.44
-      },
-      "tot": {
-        "VALV-01": 21.96,
-        "PUMP-02": 21.94,
-        "ACTU-03": 22.05,
-        "GEAR-04": 16.65,
-        "SENS-05": 17.77,
-        "HYDR-06": 14.59,
-        "SEAL-07": 23.2
-      }
-    },
-    "V_S1_dist_lag_7d": {
-      "s1": {
-        "VALV-01": 12.98,
-        "PUMP-02": 12.18,
-        "ACTU-03": 2.5,
-        "GEAR-04": 5.85,
-        "SENS-05": 7.75,
-        "HYDR-06": 3.44,
-        "SEAL-07": 4.24
-      },
-      "s2": {
-        "VALV-01": 5.83,
-        "PUMP-02": 5.45,
-        "ACTU-03": 17.82,
-        "GEAR-04": 6.67,
-        "SENS-05": 5.02,
-        "HYDR-06": 6.28,
-        "SEAL-07": 12.35
-      },
-      "s3": {
-        "VALV-01": 3.26,
-        "PUMP-02": 4.23,
-        "ACTU-03": 1.76,
-        "GEAR-04": 4.05,
-        "SENS-05": 5.13,
-        "HYDR-06": 4.75,
-        "SEAL-07": 6.44
-      },
-      "tot": {
-        "VALV-01": 22.08,
-        "PUMP-02": 21.86,
-        "ACTU-03": 22.08,
-        "GEAR-04": 16.57,
-        "SENS-05": 17.9,
-        "HYDR-06": 14.47,
-        "SEAL-07": 23.03
-      }
-    },
-    "V_S1_wls": {
-      "s1": {
-        "VALV-01": 13.0,
-        "PUMP-02": 12.38,
-        "ACTU-03": 2.54,
-        "GEAR-04": 5.9,
-        "SENS-05": 7.48,
-        "HYDR-06": 3.49,
-        "SEAL-07": 4.27
-      },
-      "s2": {
-        "VALV-01": 5.83,
-        "PUMP-02": 5.45,
-        "ACTU-03": 17.82,
-        "GEAR-04": 6.67,
-        "SENS-05": 5.02,
-        "HYDR-06": 6.28,
-        "SEAL-07": 12.35
-      },
-      "s3": {
-        "VALV-01": 3.26,
-        "PUMP-02": 4.23,
-        "ACTU-03": 1.76,
-        "GEAR-04": 4.05,
-        "SENS-05": 5.13,
-        "HYDR-06": 4.75,
-        "SEAL-07": 6.44
-      },
-      "tot": {
-        "VALV-01": 22.09,
-        "PUMP-02": 22.05,
-        "ACTU-03": 22.12,
-        "GEAR-04": 16.63,
-        "SENS-05": 17.64,
-        "HYDR-06": 14.52,
+        "VALV-01": 24.12,
+        "PUMP-02": 25.47,
+        "ACTU-03": 21.8,
+        "GEAR-04": 14.35,
+        "SENS-05": 18.45,
+        "HYDR-06": 14.2,
         "SEAL-07": 23.07
       }
     },
-    "V_S1_huber": {
+    "V_S1_gh_quad_mle": {
       "s1": {
-        "VALV-01": 12.98,
-        "PUMP-02": 12.36,
-        "ACTU-03": 2.52,
-        "GEAR-04": 5.9,
-        "SENS-05": 7.47,
-        "HYDR-06": 3.48,
-        "SEAL-07": 4.26
+        "VALV-01": 15.35,
+        "PUMP-02": 15.54,
+        "ACTU-03": 3.8,
+        "GEAR-04": 4.66,
+        "SENS-05": 8.34,
+        "HYDR-06": 4.4,
+        "SEAL-07": 4.08
       },
       "s2": {
-        "VALV-01": 5.83,
-        "PUMP-02": 5.45,
-        "ACTU-03": 17.82,
-        "GEAR-04": 6.67,
-        "SENS-05": 5.02,
-        "HYDR-06": 6.28,
-        "SEAL-07": 12.35
+        "VALV-01": 5.11,
+        "PUMP-02": 5.67,
+        "ACTU-03": 16.12,
+        "GEAR-04": 5.61,
+        "SENS-05": 5.33,
+        "HYDR-06": 5.82,
+        "SEAL-07": 11.91
       },
       "s3": {
-        "VALV-01": 3.26,
-        "PUMP-02": 4.23,
-        "ACTU-03": 1.76,
-        "GEAR-04": 4.05,
-        "SENS-05": 5.13,
-        "HYDR-06": 4.75,
-        "SEAL-07": 6.44
+        "VALV-01": 3.55,
+        "PUMP-02": 4.15,
+        "ACTU-03": 1.89,
+        "GEAR-04": 4.12,
+        "SENS-05": 4.76,
+        "HYDR-06": 3.98,
+        "SEAL-07": 7.07
       },
       "tot": {
-        "VALV-01": 22.08,
-        "PUMP-02": 22.03,
-        "ACTU-03": 22.11,
-        "GEAR-04": 16.63,
-        "SENS-05": 17.63,
-        "HYDR-06": 14.51,
+        "VALV-01": 24.01,
+        "PUMP-02": 25.36,
+        "ACTU-03": 21.8,
+        "GEAR-04": 14.38,
+        "SENS-05": 18.43,
+        "HYDR-06": 14.21,
         "SEAL-07": 23.06
       }
     },
-    "V_S1_lad_l1": {
+    "V_S1_simex_rat": {
       "s1": {
-        "VALV-01": 12.84,
-        "PUMP-02": 12.21,
-        "ACTU-03": 2.5,
-        "GEAR-04": 6.04,
-        "SENS-05": 7.47,
-        "HYDR-06": 3.47,
-        "SEAL-07": 4.26
+        "VALV-01": 14.89,
+        "PUMP-02": 15.1,
+        "ACTU-03": 3.8,
+        "GEAR-04": 4.82,
+        "SENS-05": 8.28,
+        "HYDR-06": 4.44,
+        "SEAL-07": 4.04
       },
       "s2": {
-        "VALV-01": 5.83,
-        "PUMP-02": 5.45,
-        "ACTU-03": 17.82,
-        "GEAR-04": 6.67,
-        "SENS-05": 5.02,
-        "HYDR-06": 6.28,
-        "SEAL-07": 12.35
+        "VALV-01": 5.11,
+        "PUMP-02": 5.67,
+        "ACTU-03": 16.12,
+        "GEAR-04": 5.61,
+        "SENS-05": 5.33,
+        "HYDR-06": 5.82,
+        "SEAL-07": 11.91
       },
       "s3": {
-        "VALV-01": 3.26,
-        "PUMP-02": 4.23,
-        "ACTU-03": 1.76,
-        "GEAR-04": 4.05,
-        "SENS-05": 5.13,
-        "HYDR-06": 4.75,
-        "SEAL-07": 6.44
+        "VALV-01": 3.55,
+        "PUMP-02": 4.15,
+        "ACTU-03": 1.89,
+        "GEAR-04": 4.12,
+        "SENS-05": 4.76,
+        "HYDR-06": 3.98,
+        "SEAL-07": 7.07
       },
       "tot": {
-        "VALV-01": 21.93,
-        "PUMP-02": 21.88,
-        "ACTU-03": 22.08,
-        "GEAR-04": 16.76,
-        "SENS-05": 17.63,
-        "HYDR-06": 14.5,
-        "SEAL-07": 23.06
+        "VALV-01": 23.55,
+        "PUMP-02": 24.92,
+        "ACTU-03": 21.81,
+        "GEAR-04": 14.54,
+        "SENS-05": 18.37,
+        "HYDR-06": 14.24,
+        "SEAL-07": 23.02
       }
     },
-    "V_S1_binned_2d": {
+    "V_S1_rep_iv": {
       "s1": {
-        "VALV-01": 12.09,
-        "PUMP-02": 11.51,
-        "ACTU-03": 2.52,
-        "GEAR-04": 6.12,
-        "SENS-05": 7.92,
-        "HYDR-06": 3.51,
-        "SEAL-07": 4.35
+        "VALV-01": 16.02,
+        "PUMP-02": 16.2,
+        "ACTU-03": 3.78,
+        "GEAR-04": 4.44,
+        "SENS-05": 8.44,
+        "HYDR-06": 4.35,
+        "SEAL-07": 4.13
       },
       "s2": {
-        "VALV-01": 5.83,
-        "PUMP-02": 5.45,
-        "ACTU-03": 17.82,
-        "GEAR-04": 6.67,
-        "SENS-05": 5.02,
-        "HYDR-06": 6.28,
-        "SEAL-07": 12.35
+        "VALV-01": 5.11,
+        "PUMP-02": 5.67,
+        "ACTU-03": 16.12,
+        "GEAR-04": 5.61,
+        "SENS-05": 5.33,
+        "HYDR-06": 5.82,
+        "SEAL-07": 11.91
       },
       "s3": {
-        "VALV-01": 3.26,
-        "PUMP-02": 4.23,
-        "ACTU-03": 1.76,
-        "GEAR-04": 4.05,
-        "SENS-05": 5.13,
-        "HYDR-06": 4.75,
-        "SEAL-07": 6.44
+        "VALV-01": 3.55,
+        "PUMP-02": 4.15,
+        "ACTU-03": 1.89,
+        "GEAR-04": 4.12,
+        "SENS-05": 4.76,
+        "HYDR-06": 3.98,
+        "SEAL-07": 7.07
       },
       "tot": {
-        "VALV-01": 21.18,
-        "PUMP-02": 21.19,
-        "ACTU-03": 22.11,
-        "GEAR-04": 16.84,
-        "SENS-05": 18.08,
-        "HYDR-06": 14.54,
-        "SEAL-07": 23.14
-      }
-    },
-    "V_S1_recent_24m": {
-      "s1": {
-        "VALV-01": 13.38,
-        "PUMP-02": 12.74,
-        "ACTU-03": 2.54,
-        "GEAR-04": 5.94,
-        "SENS-05": 7.63,
-        "HYDR-06": 3.51,
-        "SEAL-07": 4.32
-      },
-      "s2": {
-        "VALV-01": 5.83,
-        "PUMP-02": 5.45,
-        "ACTU-03": 17.82,
-        "GEAR-04": 6.67,
-        "SENS-05": 5.02,
-        "HYDR-06": 6.28,
-        "SEAL-07": 12.35
-      },
-      "s3": {
-        "VALV-01": 3.26,
-        "PUMP-02": 4.23,
-        "ACTU-03": 1.76,
-        "GEAR-04": 4.05,
-        "SENS-05": 5.13,
-        "HYDR-06": 4.75,
-        "SEAL-07": 6.44
-      },
-      "tot": {
-        "VALV-01": 22.48,
-        "PUMP-02": 22.42,
-        "ACTU-03": 22.13,
-        "GEAR-04": 16.67,
-        "SENS-05": 17.78,
-        "HYDR-06": 14.54,
+        "VALV-01": 24.67,
+        "PUMP-02": 26.02,
+        "ACTU-03": 21.79,
+        "GEAR-04": 14.17,
+        "SENS-05": 18.53,
+        "HYDR-06": 14.15,
         "SEAL-07": 23.11
+      }
+    },
+    "V_S1_cell_yr_wald": {
+      "s1": {
+        "VALV-01": 15.24,
+        "PUMP-02": 15.44,
+        "ACTU-03": 3.8,
+        "GEAR-04": 4.69,
+        "SENS-05": 8.33,
+        "HYDR-06": 4.41,
+        "SEAL-07": 4.07
+      },
+      "s2": {
+        "VALV-01": 5.11,
+        "PUMP-02": 5.67,
+        "ACTU-03": 16.12,
+        "GEAR-04": 5.61,
+        "SENS-05": 5.33,
+        "HYDR-06": 5.82,
+        "SEAL-07": 11.91
+      },
+      "s3": {
+        "VALV-01": 3.55,
+        "PUMP-02": 4.15,
+        "ACTU-03": 1.89,
+        "GEAR-04": 4.12,
+        "SENS-05": 4.76,
+        "HYDR-06": 3.98,
+        "SEAL-07": 7.07
+      },
+      "tot": {
+        "VALV-01": 23.9,
+        "PUMP-02": 25.26,
+        "ACTU-03": 21.81,
+        "GEAR-04": 14.42,
+        "SENS-05": 18.42,
+        "HYDR-06": 14.21,
+        "SEAL-07": 23.05
+      }
+    },
+    "V_S1_per_cell_lam": {
+      "s1": {
+        "VALV-01": 15.59,
+        "PUMP-02": 15.78,
+        "ACTU-03": 3.79,
+        "GEAR-04": 4.57,
+        "SENS-05": 8.38,
+        "HYDR-06": 4.38,
+        "SEAL-07": 4.1
+      },
+      "s2": {
+        "VALV-01": 5.11,
+        "PUMP-02": 5.67,
+        "ACTU-03": 16.12,
+        "GEAR-04": 5.61,
+        "SENS-05": 5.33,
+        "HYDR-06": 5.82,
+        "SEAL-07": 11.91
+      },
+      "s3": {
+        "VALV-01": 3.55,
+        "PUMP-02": 4.15,
+        "ACTU-03": 1.89,
+        "GEAR-04": 4.12,
+        "SENS-05": 4.76,
+        "HYDR-06": 3.98,
+        "SEAL-07": 7.07
+      },
+      "tot": {
+        "VALV-01": 24.25,
+        "PUMP-02": 25.6,
+        "ACTU-03": 21.8,
+        "GEAR-04": 14.3,
+        "SENS-05": 18.47,
+        "HYDR-06": 14.19,
+        "SEAL-07": 23.08
+      }
+    },
+    "V_S1_emp26_base": {
+      "s1": {
+        "VALV-01": 13.73,
+        "PUMP-02": 16.77,
+        "ACTU-03": 3.69,
+        "GEAR-04": 4.61,
+        "SENS-05": 8.94,
+        "HYDR-06": 4.52,
+        "SEAL-07": 3.83
+      },
+      "s2": {
+        "VALV-01": 5.11,
+        "PUMP-02": 5.67,
+        "ACTU-03": 16.12,
+        "GEAR-04": 5.61,
+        "SENS-05": 5.33,
+        "HYDR-06": 5.82,
+        "SEAL-07": 11.91
+      },
+      "s3": {
+        "VALV-01": 3.55,
+        "PUMP-02": 4.15,
+        "ACTU-03": 1.89,
+        "GEAR-04": 4.12,
+        "SENS-05": 4.76,
+        "HYDR-06": 3.98,
+        "SEAL-07": 7.07
+      },
+      "tot": {
+        "VALV-01": 22.39,
+        "PUMP-02": 26.59,
+        "ACTU-03": 21.69,
+        "GEAR-04": 14.33,
+        "SENS-05": 19.02,
+        "HYDR-06": 14.32,
+        "SEAL-07": 22.82
+      }
+    },
+    "V_S1_rc_avg_bar": {
+      "s1": {
+        "VALV-01": 14.86,
+        "PUMP-02": 15.07,
+        "ACTU-03": 3.81,
+        "GEAR-04": 4.83,
+        "SENS-05": 8.27,
+        "HYDR-06": 4.44,
+        "SEAL-07": 4.04
+      },
+      "s2": {
+        "VALV-01": 5.11,
+        "PUMP-02": 5.67,
+        "ACTU-03": 16.12,
+        "GEAR-04": 5.61,
+        "SENS-05": 5.33,
+        "HYDR-06": 5.82,
+        "SEAL-07": 11.91
+      },
+      "s3": {
+        "VALV-01": 3.55,
+        "PUMP-02": 4.15,
+        "ACTU-03": 1.89,
+        "GEAR-04": 4.12,
+        "SENS-05": 4.76,
+        "HYDR-06": 3.98,
+        "SEAL-07": 7.07
+      },
+      "tot": {
+        "VALV-01": 23.52,
+        "PUMP-02": 24.89,
+        "ACTU-03": 21.81,
+        "GEAR-04": 14.56,
+        "SENS-05": 18.36,
+        "HYDR-06": 14.24,
+        "SEAL-07": 23.02
+      }
+    },
+    "V_S1_rc_within_yr": {
+      "s1": {
+        "VALV-01": 15.52,
+        "PUMP-02": 15.71,
+        "ACTU-03": 3.79,
+        "GEAR-04": 4.6,
+        "SENS-05": 8.37,
+        "HYDR-06": 4.39,
+        "SEAL-07": 4.09
+      },
+      "s2": {
+        "VALV-01": 5.11,
+        "PUMP-02": 5.67,
+        "ACTU-03": 16.12,
+        "GEAR-04": 5.61,
+        "SENS-05": 5.33,
+        "HYDR-06": 5.82,
+        "SEAL-07": 11.91
+      },
+      "s3": {
+        "VALV-01": 3.55,
+        "PUMP-02": 4.15,
+        "ACTU-03": 1.89,
+        "GEAR-04": 4.12,
+        "SENS-05": 4.76,
+        "HYDR-06": 3.98,
+        "SEAL-07": 7.07
+      },
+      "tot": {
+        "VALV-01": 24.18,
+        "PUMP-02": 25.53,
+        "ACTU-03": 21.8,
+        "GEAR-04": 14.33,
+        "SENS-05": 18.46,
+        "HYDR-06": 14.19,
+        "SEAL-07": 23.07
+      }
+    },
+    "V_S1_recent_2526": {
+      "s1": {
+        "VALV-01": 17.03,
+        "PUMP-02": 17.19,
+        "ACTU-03": 3.76,
+        "GEAR-04": 4.14,
+        "SENS-05": 8.57,
+        "HYDR-06": 4.28,
+        "SEAL-07": 4.21
+      },
+      "s2": {
+        "VALV-01": 5.11,
+        "PUMP-02": 5.67,
+        "ACTU-03": 16.12,
+        "GEAR-04": 5.61,
+        "SENS-05": 5.33,
+        "HYDR-06": 5.82,
+        "SEAL-07": 11.91
+      },
+      "s3": {
+        "VALV-01": 3.55,
+        "PUMP-02": 4.15,
+        "ACTU-03": 1.89,
+        "GEAR-04": 4.12,
+        "SENS-05": 4.76,
+        "HYDR-06": 3.98,
+        "SEAL-07": 7.07
+      },
+      "tot": {
+        "VALV-01": 25.68,
+        "PUMP-02": 27.01,
+        "ACTU-03": 21.77,
+        "GEAR-04": 13.87,
+        "SENS-05": 18.66,
+        "HYDR-06": 14.08,
+        "SEAL-07": 23.19
+      }
+    },
+    "V_S1_rec2526_base2526": {
+      "s1": {
+        "VALV-01": 16.24,
+        "PUMP-02": 17.96,
+        "ACTU-03": 3.87,
+        "GEAR-04": 4.33,
+        "SENS-05": 8.8,
+        "HYDR-06": 4.43,
+        "SEAL-07": 4.11
+      },
+      "s2": {
+        "VALV-01": 5.11,
+        "PUMP-02": 5.67,
+        "ACTU-03": 16.12,
+        "GEAR-04": 5.61,
+        "SENS-05": 5.33,
+        "HYDR-06": 5.82,
+        "SEAL-07": 11.91
+      },
+      "s3": {
+        "VALV-01": 3.55,
+        "PUMP-02": 4.15,
+        "ACTU-03": 1.89,
+        "GEAR-04": 4.12,
+        "SENS-05": 4.76,
+        "HYDR-06": 3.98,
+        "SEAL-07": 7.07
+      },
+      "tot": {
+        "VALV-01": 24.9,
+        "PUMP-02": 27.78,
+        "ACTU-03": 21.88,
+        "GEAR-04": 14.05,
+        "SENS-05": 18.89,
+        "HYDR-06": 14.23,
+        "SEAL-07": 23.09
+      }
+    },
+    "V_S1_emp26_wald": {
+      "s1": {
+        "VALV-01": 13.45,
+        "PUMP-02": 16.45,
+        "ACTU-03": 3.68,
+        "GEAR-04": 4.7,
+        "SENS-05": 8.93,
+        "HYDR-06": 4.52,
+        "SEAL-07": 3.81
+      },
+      "s2": {
+        "VALV-01": 5.11,
+        "PUMP-02": 5.67,
+        "ACTU-03": 16.12,
+        "GEAR-04": 5.61,
+        "SENS-05": 5.33,
+        "HYDR-06": 5.82,
+        "SEAL-07": 11.91
+      },
+      "s3": {
+        "VALV-01": 3.55,
+        "PUMP-02": 4.15,
+        "ACTU-03": 1.89,
+        "GEAR-04": 4.12,
+        "SENS-05": 4.76,
+        "HYDR-06": 3.98,
+        "SEAL-07": 7.07
+      },
+      "tot": {
+        "VALV-01": 22.11,
+        "PUMP-02": 26.27,
+        "ACTU-03": 21.69,
+        "GEAR-04": 14.43,
+        "SENS-05": 19.01,
+        "HYDR-06": 14.32,
+        "SEAL-07": 22.79
+      }
+    },
+    "V_S1_emp26_repiv": {
+      "s1": {
+        "VALV-01": 13.99,
+        "PUMP-02": 17.07,
+        "ACTU-03": 3.69,
+        "GEAR-04": 4.51,
+        "SENS-05": 8.94,
+        "HYDR-06": 4.52,
+        "SEAL-07": 3.86
+      },
+      "s2": {
+        "VALV-01": 5.11,
+        "PUMP-02": 5.67,
+        "ACTU-03": 16.12,
+        "GEAR-04": 5.61,
+        "SENS-05": 5.33,
+        "HYDR-06": 5.82,
+        "SEAL-07": 11.91
+      },
+      "s3": {
+        "VALV-01": 3.55,
+        "PUMP-02": 4.15,
+        "ACTU-03": 1.89,
+        "GEAR-04": 4.12,
+        "SENS-05": 4.76,
+        "HYDR-06": 3.98,
+        "SEAL-07": 7.07
+      },
+      "tot": {
+        "VALV-01": 22.65,
+        "PUMP-02": 26.89,
+        "ACTU-03": 21.7,
+        "GEAR-04": 14.24,
+        "SENS-05": 19.03,
+        "HYDR-06": 14.33,
+        "SEAL-07": 22.84
       }
     },
     "V_S2_badge_exit_km": {
       "s1": {
-        "VALV-01": 13.1,
-        "PUMP-02": 12.47,
-        "ACTU-03": 2.51,
-        "GEAR-04": 5.87,
-        "SENS-05": 7.49,
-        "HYDR-06": 3.46,
-        "SEAL-07": 4.25
+        "VALV-01": 15.63,
+        "PUMP-02": 15.82,
+        "ACTU-03": 3.79,
+        "GEAR-04": 4.56,
+        "SENS-05": 8.38,
+        "HYDR-06": 4.38,
+        "SEAL-07": 4.1
       },
       "s2": {
-        "VALV-01": 5.88,
-        "PUMP-02": 5.41,
-        "ACTU-03": 17.81,
-        "GEAR-04": 7.01,
-        "SENS-05": 5.18,
-        "HYDR-06": 6.1,
-        "SEAL-07": 12.11
+        "VALV-01": 4.99,
+        "PUMP-02": 5.64,
+        "ACTU-03": 16.32,
+        "GEAR-04": 5.31,
+        "SENS-05": 5.37,
+        "HYDR-06": 5.69,
+        "SEAL-07": 12.01
       },
       "s3": {
-        "VALV-01": 3.26,
-        "PUMP-02": 4.23,
-        "ACTU-03": 1.76,
-        "GEAR-04": 4.05,
-        "SENS-05": 5.13,
-        "HYDR-06": 4.75,
-        "SEAL-07": 6.44
+        "VALV-01": 3.55,
+        "PUMP-02": 4.15,
+        "ACTU-03": 1.89,
+        "GEAR-04": 4.12,
+        "SENS-05": 4.76,
+        "HYDR-06": 3.98,
+        "SEAL-07": 7.07
       },
       "tot": {
-        "VALV-01": 22.24,
-        "PUMP-02": 22.11,
-        "ACTU-03": 22.07,
-        "GEAR-04": 16.93,
-        "SENS-05": 17.81,
-        "HYDR-06": 14.32,
-        "SEAL-07": 22.8
-      }
-    },
-    "V_S2_badge_km_35": {
-      "s1": {
-        "VALV-01": 13.1,
-        "PUMP-02": 12.47,
-        "ACTU-03": 2.51,
-        "GEAR-04": 5.87,
-        "SENS-05": 7.49,
-        "HYDR-06": 3.46,
-        "SEAL-07": 4.25
-      },
-      "s2": {
-        "VALV-01": 5.89,
-        "PUMP-02": 5.42,
-        "ACTU-03": 17.86,
-        "GEAR-04": 7.04,
-        "SENS-05": 5.21,
-        "HYDR-06": 6.0,
-        "SEAL-07": 12.15
-      },
-      "s3": {
-        "VALV-01": 3.26,
-        "PUMP-02": 4.23,
-        "ACTU-03": 1.76,
-        "GEAR-04": 4.05,
-        "SENS-05": 5.13,
-        "HYDR-06": 4.75,
-        "SEAL-07": 6.44
-      },
-      "tot": {
-        "VALV-01": 22.25,
-        "PUMP-02": 22.12,
-        "ACTU-03": 22.13,
-        "GEAR-04": 16.97,
-        "SENS-05": 17.83,
-        "HYDR-06": 14.22,
-        "SEAL-07": 22.84
-      }
-    },
-    "V_S2_badge_km_35_eom": {
-      "s1": {
-        "VALV-01": 13.1,
-        "PUMP-02": 12.47,
-        "ACTU-03": 2.51,
-        "GEAR-04": 5.87,
-        "SENS-05": 7.49,
-        "HYDR-06": 3.46,
-        "SEAL-07": 4.25
-      },
-      "s2": {
-        "VALV-01": 5.8,
-        "PUMP-02": 5.35,
-        "ACTU-03": 17.6,
-        "GEAR-04": 6.76,
-        "SENS-05": 5.07,
-        "HYDR-06": 5.98,
-        "SEAL-07": 11.9
-      },
-      "s3": {
-        "VALV-01": 3.26,
-        "PUMP-02": 4.23,
-        "ACTU-03": 1.76,
-        "GEAR-04": 4.05,
-        "SENS-05": 5.13,
-        "HYDR-06": 4.75,
-        "SEAL-07": 6.44
-      },
-      "tot": {
-        "VALV-01": 22.16,
-        "PUMP-02": 22.05,
-        "ACTU-03": 21.86,
-        "GEAR-04": 16.69,
-        "SENS-05": 17.69,
-        "HYDR-06": 14.2,
-        "SEAL-07": 22.6
-      }
-    },
-    "V_S2_badge_cont_eom": {
-      "s1": {
-        "VALV-01": 13.1,
-        "PUMP-02": 12.47,
-        "ACTU-03": 2.51,
-        "GEAR-04": 5.87,
-        "SENS-05": 7.49,
-        "HYDR-06": 3.46,
-        "SEAL-07": 4.25
-      },
-      "s2": {
-        "VALV-01": 5.77,
-        "PUMP-02": 5.32,
-        "ACTU-03": 17.24,
-        "GEAR-04": 6.65,
-        "SENS-05": 5.01,
-        "HYDR-06": 6.06,
-        "SEAL-07": 11.75
-      },
-      "s3": {
-        "VALV-01": 3.26,
-        "PUMP-02": 4.23,
-        "ACTU-03": 1.76,
-        "GEAR-04": 4.05,
-        "SENS-05": 5.13,
-        "HYDR-06": 4.75,
-        "SEAL-07": 6.44
-      },
-      "tot": {
-        "VALV-01": 22.14,
-        "PUMP-02": 22.02,
-        "ACTU-03": 21.5,
-        "GEAR-04": 16.58,
-        "SENS-05": 17.64,
-        "HYDR-06": 14.28,
-        "SEAL-07": 22.45
-      }
-    },
-    "V_S2_joint_surv_exit": {
-      "s1": {
-        "VALV-01": 13.1,
-        "PUMP-02": 12.47,
-        "ACTU-03": 2.51,
-        "GEAR-04": 5.87,
-        "SENS-05": 7.49,
-        "HYDR-06": 3.46,
-        "SEAL-07": 4.25
-      },
-      "s2": {
-        "VALV-01": 5.85,
-        "PUMP-02": 5.43,
-        "ACTU-03": 17.81,
-        "GEAR-04": 6.81,
-        "SENS-05": 5.08,
-        "HYDR-06": 6.21,
-        "SEAL-07": 12.24
-      },
-      "s3": {
-        "VALV-01": 3.26,
-        "PUMP-02": 4.23,
-        "ACTU-03": 1.76,
-        "GEAR-04": 4.05,
-        "SENS-05": 5.13,
-        "HYDR-06": 4.75,
-        "SEAL-07": 6.44
-      },
-      "tot": {
-        "VALV-01": 22.21,
-        "PUMP-02": 22.13,
-        "ACTU-03": 22.08,
-        "GEAR-04": 16.73,
-        "SENS-05": 17.71,
-        "HYDR-06": 14.42,
-        "SEAL-07": 22.94
-      }
-    },
-    "V_S2_joint_surv_eom": {
-      "s1": {
-        "VALV-01": 13.1,
-        "PUMP-02": 12.47,
-        "ACTU-03": 2.51,
-        "GEAR-04": 5.87,
-        "SENS-05": 7.49,
-        "HYDR-06": 3.46,
-        "SEAL-07": 4.25
-      },
-      "s2": {
-        "VALV-01": 5.77,
-        "PUMP-02": 5.36,
-        "ACTU-03": 17.55,
-        "GEAR-04": 6.56,
-        "SENS-05": 4.96,
-        "HYDR-06": 6.17,
-        "SEAL-07": 11.99
-      },
-      "s3": {
-        "VALV-01": 3.26,
-        "PUMP-02": 4.23,
-        "ACTU-03": 1.76,
-        "GEAR-04": 4.05,
-        "SENS-05": 5.13,
-        "HYDR-06": 4.75,
-        "SEAL-07": 6.44
-      },
-      "tot": {
-        "VALV-01": 22.13,
-        "PUMP-02": 22.06,
-        "ACTU-03": 21.82,
-        "GEAR-04": 16.48,
-        "SENS-05": 17.59,
-        "HYDR-06": 14.38,
-        "SEAL-07": 22.68
-      }
-    },
-    "V_S2_joint_exact_eom": {
-      "s1": {
-        "VALV-01": 13.1,
-        "PUMP-02": 12.47,
-        "ACTU-03": 2.51,
-        "GEAR-04": 5.87,
-        "SENS-05": 7.49,
-        "HYDR-06": 3.46,
-        "SEAL-07": 4.25
-      },
-      "s2": {
-        "VALV-01": 5.75,
-        "PUMP-02": 5.39,
-        "ACTU-03": 17.43,
-        "GEAR-04": 6.36,
-        "SENS-05": 4.88,
-        "HYDR-06": 6.23,
-        "SEAL-07": 11.93
-      },
-      "s3": {
-        "VALV-01": 3.26,
-        "PUMP-02": 4.23,
-        "ACTU-03": 1.76,
-        "GEAR-04": 4.05,
-        "SENS-05": 5.13,
-        "HYDR-06": 4.75,
-        "SEAL-07": 6.44
-      },
-      "tot": {
-        "VALV-01": 22.11,
-        "PUMP-02": 22.09,
-        "ACTU-03": 21.7,
-        "GEAR-04": 16.29,
-        "SENS-05": 17.51,
-        "HYDR-06": 14.45,
-        "SEAL-07": 22.63
-      }
-    },
-    "V_S2_joint_exact_day_cspline_eom": {
-      "s1": {
-        "VALV-01": 13.1,
-        "PUMP-02": 12.47,
-        "ACTU-03": 2.51,
-        "GEAR-04": 5.87,
-        "SENS-05": 7.49,
-        "HYDR-06": 3.46,
-        "SEAL-07": 4.25
-      },
-      "s2": {
-        "VALV-01": 5.68,
-        "PUMP-02": 5.3,
-        "ACTU-03": 17.26,
-        "GEAR-04": 6.26,
-        "SENS-05": 4.75,
-        "HYDR-06": 6.11,
-        "SEAL-07": 11.86
-      },
-      "s3": {
-        "VALV-01": 3.26,
-        "PUMP-02": 4.23,
-        "ACTU-03": 1.76,
-        "GEAR-04": 4.05,
-        "SENS-05": 5.13,
-        "HYDR-06": 4.75,
-        "SEAL-07": 6.44
-      },
-      "tot": {
-        "VALV-01": 22.04,
-        "PUMP-02": 22.0,
-        "ACTU-03": 21.53,
-        "GEAR-04": 16.18,
-        "SENS-05": 17.38,
-        "HYDR-06": 14.32,
-        "SEAL-07": 22.56
-      }
-    },
-    "V_S2_power_curve": {
-      "s1": {
-        "VALV-01": 13.1,
-        "PUMP-02": 12.47,
-        "ACTU-03": 2.51,
-        "GEAR-04": 5.87,
-        "SENS-05": 7.49,
-        "HYDR-06": 3.46,
-        "SEAL-07": 4.25
-      },
-      "s2": {
-        "VALV-01": 5.72,
-        "PUMP-02": 5.32,
-        "ACTU-03": 17.82,
-        "GEAR-04": 6.63,
-        "SENS-05": 4.89,
-        "HYDR-06": 6.17,
-        "SEAL-07": 12.33
-      },
-      "s3": {
-        "VALV-01": 3.26,
-        "PUMP-02": 4.23,
-        "ACTU-03": 1.76,
-        "GEAR-04": 4.05,
-        "SENS-05": 5.13,
-        "HYDR-06": 4.75,
-        "SEAL-07": 6.44
-      },
-      "tot": {
-        "VALV-01": 22.08,
-        "PUMP-02": 22.02,
-        "ACTU-03": 22.09,
-        "GEAR-04": 16.55,
-        "SENS-05": 17.52,
-        "HYDR-06": 14.39,
-        "SEAL-07": 23.02
-      }
-    },
-    "V_S2_step_bins": {
-      "s1": {
-        "VALV-01": 13.1,
-        "PUMP-02": 12.47,
-        "ACTU-03": 2.51,
-        "GEAR-04": 5.87,
-        "SENS-05": 7.49,
-        "HYDR-06": 3.46,
-        "SEAL-07": 4.25
-      },
-      "s2": {
-        "VALV-01": 5.95,
-        "PUMP-02": 5.61,
-        "ACTU-03": 17.85,
-        "GEAR-04": 6.85,
-        "SENS-05": 5.24,
-        "HYDR-06": 6.38,
-        "SEAL-07": 12.25
-      },
-      "s3": {
-        "VALV-01": 3.26,
-        "PUMP-02": 4.23,
-        "ACTU-03": 1.76,
-        "GEAR-04": 4.05,
-        "SENS-05": 5.13,
-        "HYDR-06": 4.75,
-        "SEAL-07": 6.44
-      },
-      "tot": {
-        "VALV-01": 22.31,
-        "PUMP-02": 22.31,
-        "ACTU-03": 22.12,
-        "GEAR-04": 16.77,
-        "SENS-05": 17.87,
-        "HYDR-06": 14.59,
-        "SEAL-07": 22.95
-      }
-    },
-    "V_S2_spline_curve": {
-      "s1": {
-        "VALV-01": 13.1,
-        "PUMP-02": 12.47,
-        "ACTU-03": 2.51,
-        "GEAR-04": 5.87,
-        "SENS-05": 7.49,
-        "HYDR-06": 3.46,
-        "SEAL-07": 4.25
-      },
-      "s2": {
-        "VALV-01": 6.17,
-        "PUMP-02": 5.77,
-        "ACTU-03": 18.04,
-        "GEAR-04": 7.01,
-        "SENS-05": 5.39,
-        "HYDR-06": 6.57,
-        "SEAL-07": 12.6
-      },
-      "s3": {
-        "VALV-01": 3.26,
-        "PUMP-02": 4.23,
-        "ACTU-03": 1.76,
-        "GEAR-04": 4.05,
-        "SENS-05": 5.13,
-        "HYDR-06": 4.75,
-        "SEAL-07": 6.44
-      },
-      "tot": {
-        "VALV-01": 22.53,
-        "PUMP-02": 22.47,
-        "ACTU-03": 22.31,
-        "GEAR-04": 16.93,
-        "SENS-05": 18.02,
-        "HYDR-06": 14.79,
-        "SEAL-07": 23.3
-      }
-    },
-    "V_S2_huber_curve": {
-      "s1": {
-        "VALV-01": 13.1,
-        "PUMP-02": 12.47,
-        "ACTU-03": 2.51,
-        "GEAR-04": 5.87,
-        "SENS-05": 7.49,
-        "HYDR-06": 3.46,
-        "SEAL-07": 4.25
-      },
-      "s2": {
-        "VALV-01": 5.84,
-        "PUMP-02": 5.46,
-        "ACTU-03": 17.85,
-        "GEAR-04": 6.69,
-        "SENS-05": 5.03,
-        "HYDR-06": 6.3,
-        "SEAL-07": 12.38
-      },
-      "s3": {
-        "VALV-01": 3.26,
-        "PUMP-02": 4.23,
-        "ACTU-03": 1.76,
-        "GEAR-04": 4.05,
-        "SENS-05": 5.13,
-        "HYDR-06": 4.75,
-        "SEAL-07": 6.44
-      },
-      "tot": {
-        "VALV-01": 22.2,
-        "PUMP-02": 22.16,
-        "ACTU-03": 22.12,
-        "GEAR-04": 16.61,
-        "SENS-05": 17.66,
-        "HYDR-06": 14.52,
-        "SEAL-07": 23.08
-      }
-    },
-    "V_S2_lad_l1_curve": {
-      "s1": {
-        "VALV-01": 13.1,
-        "PUMP-02": 12.47,
-        "ACTU-03": 2.51,
-        "GEAR-04": 5.87,
-        "SENS-05": 7.49,
-        "HYDR-06": 3.46,
-        "SEAL-07": 4.25
-      },
-      "s2": {
-        "VALV-01": 5.89,
-        "PUMP-02": 5.5,
-        "ACTU-03": 18.06,
-        "GEAR-04": 6.74,
-        "SENS-05": 5.06,
-        "HYDR-06": 6.35,
-        "SEAL-07": 12.52
-      },
-      "s3": {
-        "VALV-01": 3.26,
-        "PUMP-02": 4.23,
-        "ACTU-03": 1.76,
-        "GEAR-04": 4.05,
-        "SENS-05": 5.13,
-        "HYDR-06": 4.75,
-        "SEAL-07": 6.44
-      },
-      "tot": {
-        "VALV-01": 22.25,
-        "PUMP-02": 22.19,
-        "ACTU-03": 22.33,
-        "GEAR-04": 16.66,
-        "SENS-05": 17.69,
-        "HYDR-06": 14.57,
-        "SEAL-07": 23.21
-      }
-    },
-    "V_S2_recent_24m": {
-      "s1": {
-        "VALV-01": 13.1,
-        "PUMP-02": 12.47,
-        "ACTU-03": 2.51,
-        "GEAR-04": 5.87,
-        "SENS-05": 7.49,
-        "HYDR-06": 3.46,
-        "SEAL-07": 4.25
-      },
-      "s2": {
-        "VALV-01": 5.84,
-        "PUMP-02": 5.46,
-        "ACTU-03": 17.68,
-        "GEAR-04": 6.67,
-        "SENS-05": 5.04,
-        "HYDR-06": 6.31,
-        "SEAL-07": 12.31
-      },
-      "s3": {
-        "VALV-01": 3.26,
-        "PUMP-02": 4.23,
-        "ACTU-03": 1.76,
-        "GEAR-04": 4.05,
-        "SENS-05": 5.13,
-        "HYDR-06": 4.75,
-        "SEAL-07": 6.44
-      },
-      "tot": {
-        "VALV-01": 22.2,
-        "PUMP-02": 22.16,
-        "ACTU-03": 21.95,
-        "GEAR-04": 16.6,
-        "SENS-05": 17.67,
-        "HYDR-06": 14.53,
-        "SEAL-07": 23.01
-      }
-    },
-    "V_S2_end_of_month_exit": {
-      "s1": {
-        "VALV-01": 13.1,
-        "PUMP-02": 12.47,
-        "ACTU-03": 2.51,
-        "GEAR-04": 5.87,
-        "SENS-05": 7.49,
-        "HYDR-06": 3.46,
-        "SEAL-07": 4.25
-      },
-      "s2": {
-        "VALV-01": 5.76,
-        "PUMP-02": 5.38,
-        "ACTU-03": 17.56,
-        "GEAR-04": 6.44,
-        "SENS-05": 4.9,
-        "HYDR-06": 6.23,
-        "SEAL-07": 12.09
-      },
-      "s3": {
-        "VALV-01": 3.26,
-        "PUMP-02": 4.23,
-        "ACTU-03": 1.76,
-        "GEAR-04": 4.05,
-        "SENS-05": 5.13,
-        "HYDR-06": 4.75,
-        "SEAL-07": 6.44
-      },
-      "tot": {
-        "VALV-01": 22.12,
-        "PUMP-02": 22.08,
-        "ACTU-03": 21.82,
-        "GEAR-04": 16.36,
-        "SENS-05": 17.53,
-        "HYDR-06": 14.44,
-        "SEAL-07": 22.79
+        "VALV-01": 24.16,
+        "PUMP-02": 25.61,
+        "ACTU-03": 22.0,
+        "GEAR-04": 13.99,
+        "SENS-05": 18.5,
+        "HYDR-06": 14.06,
+        "SEAL-07": 23.19
       }
     },
     "V_S2_badge_km_eom": {
       "s1": {
-        "VALV-01": 13.1,
-        "PUMP-02": 12.47,
-        "ACTU-03": 2.51,
-        "GEAR-04": 5.87,
-        "SENS-05": 7.49,
-        "HYDR-06": 3.46,
-        "SEAL-07": 4.25
+        "VALV-01": 15.63,
+        "PUMP-02": 15.82,
+        "ACTU-03": 3.79,
+        "GEAR-04": 4.56,
+        "SENS-05": 8.38,
+        "HYDR-06": 4.38,
+        "SEAL-07": 4.1
       },
       "s2": {
-        "VALV-01": 5.79,
-        "PUMP-02": 5.34,
-        "ACTU-03": 17.54,
-        "GEAR-04": 6.73,
-        "SENS-05": 5.05,
-        "HYDR-06": 6.07,
-        "SEAL-07": 11.86
+        "VALV-01": 4.94,
+        "PUMP-02": 5.53,
+        "ACTU-03": 16.04,
+        "GEAR-04": 5.24,
+        "SENS-05": 5.28,
+        "HYDR-06": 5.68,
+        "SEAL-07": 11.84
       },
       "s3": {
-        "VALV-01": 3.26,
-        "PUMP-02": 4.23,
-        "ACTU-03": 1.76,
-        "GEAR-04": 4.05,
-        "SENS-05": 5.13,
-        "HYDR-06": 4.75,
-        "SEAL-07": 6.44
+        "VALV-01": 3.55,
+        "PUMP-02": 4.15,
+        "ACTU-03": 1.89,
+        "GEAR-04": 4.12,
+        "SENS-05": 4.76,
+        "HYDR-06": 3.98,
+        "SEAL-07": 7.07
       },
       "tot": {
-        "VALV-01": 22.16,
-        "PUMP-02": 22.04,
-        "ACTU-03": 21.81,
-        "GEAR-04": 16.66,
-        "SENS-05": 17.67,
-        "HYDR-06": 14.29,
-        "SEAL-07": 22.56
-      }
-    },
-    "V_S3_gamma_surv": {
-      "s1": {
-        "VALV-01": 13.1,
-        "PUMP-02": 12.47,
-        "ACTU-03": 2.51,
-        "GEAR-04": 5.87,
-        "SENS-05": 7.49,
-        "HYDR-06": 3.46,
-        "SEAL-07": 4.25
-      },
-      "s2": {
-        "VALV-01": 5.83,
-        "PUMP-02": 5.45,
-        "ACTU-03": 17.82,
-        "GEAR-04": 6.67,
-        "SENS-05": 5.02,
-        "HYDR-06": 6.28,
-        "SEAL-07": 12.35
-      },
-      "s3": {
-        "VALV-01": 3.35,
-        "PUMP-02": 4.32,
-        "ACTU-03": 1.79,
-        "GEAR-04": 4.18,
-        "SENS-05": 5.76,
-        "HYDR-06": 4.86,
-        "SEAL-07": 6.41
-      },
-      "tot": {
-        "VALV-01": 22.29,
-        "PUMP-02": 22.24,
-        "ACTU-03": 22.12,
-        "GEAR-04": 16.72,
-        "SENS-05": 18.28,
-        "HYDR-06": 14.6,
+        "VALV-01": 24.11,
+        "PUMP-02": 25.5,
+        "ACTU-03": 21.72,
+        "GEAR-04": 13.92,
+        "SENS-05": 18.42,
+        "HYDR-06": 14.04,
         "SEAL-07": 23.01
       }
     },
-    "V_S3_lognormal_surv": {
+    "V_S2_badge_km_24m": {
       "s1": {
-        "VALV-01": 13.1,
-        "PUMP-02": 12.47,
-        "ACTU-03": 2.51,
-        "GEAR-04": 5.87,
-        "SENS-05": 7.49,
-        "HYDR-06": 3.46,
-        "SEAL-07": 4.25
+        "VALV-01": 15.63,
+        "PUMP-02": 15.82,
+        "ACTU-03": 3.79,
+        "GEAR-04": 4.56,
+        "SENS-05": 8.38,
+        "HYDR-06": 4.38,
+        "SEAL-07": 4.1
       },
       "s2": {
-        "VALV-01": 5.83,
-        "PUMP-02": 5.45,
-        "ACTU-03": 17.82,
-        "GEAR-04": 6.67,
-        "SENS-05": 5.02,
-        "HYDR-06": 6.28,
-        "SEAL-07": 12.35
+        "VALV-01": 4.89,
+        "PUMP-02": 5.5,
+        "ACTU-03": 15.75,
+        "GEAR-04": 5.6,
+        "SENS-05": 5.58,
+        "HYDR-06": 5.74,
+        "SEAL-07": 12.31
       },
       "s3": {
-        "VALV-01": 3.42,
-        "PUMP-02": 4.39,
-        "ACTU-03": 1.81,
-        "GEAR-04": 4.27,
-        "SENS-05": 6.23,
-        "HYDR-06": 4.94,
-        "SEAL-07": 6.43
+        "VALV-01": 3.55,
+        "PUMP-02": 4.15,
+        "ACTU-03": 1.89,
+        "GEAR-04": 4.12,
+        "SENS-05": 4.76,
+        "HYDR-06": 3.98,
+        "SEAL-07": 7.07
       },
       "tot": {
-        "VALV-01": 22.36,
-        "PUMP-02": 22.31,
-        "ACTU-03": 22.14,
-        "GEAR-04": 16.82,
-        "SENS-05": 18.74,
-        "HYDR-06": 14.68,
-        "SEAL-07": 23.03
+        "VALV-01": 24.06,
+        "PUMP-02": 25.48,
+        "ACTU-03": 21.43,
+        "GEAR-04": 14.29,
+        "SENS-05": 18.72,
+        "HYDR-06": 14.11,
+        "SEAL-07": 23.48
       }
     },
-    "V_S3_loglogistic_surv": {
+    "V_S2_joint_surv_exit": {
       "s1": {
-        "VALV-01": 13.1,
-        "PUMP-02": 12.47,
-        "ACTU-03": 2.51,
-        "GEAR-04": 5.87,
-        "SENS-05": 7.49,
-        "HYDR-06": 3.46,
-        "SEAL-07": 4.25
+        "VALV-01": 15.63,
+        "PUMP-02": 15.82,
+        "ACTU-03": 3.79,
+        "GEAR-04": 4.56,
+        "SENS-05": 8.38,
+        "HYDR-06": 4.38,
+        "SEAL-07": 4.1
       },
       "s2": {
-        "VALV-01": 5.83,
-        "PUMP-02": 5.45,
-        "ACTU-03": 17.82,
-        "GEAR-04": 6.67,
-        "SENS-05": 5.02,
-        "HYDR-06": 6.28,
-        "SEAL-07": 12.35
+        "VALV-01": 5.05,
+        "PUMP-02": 5.65,
+        "ACTU-03": 16.22,
+        "GEAR-04": 5.46,
+        "SENS-05": 5.35,
+        "HYDR-06": 5.76,
+        "SEAL-07": 11.96
       },
       "s3": {
-        "VALV-01": 3.34,
-        "PUMP-02": 4.31,
-        "ACTU-03": 1.79,
-        "GEAR-04": 4.15,
-        "SENS-05": 5.74,
-        "HYDR-06": 4.84,
-        "SEAL-07": 6.43
+        "VALV-01": 3.55,
+        "PUMP-02": 4.15,
+        "ACTU-03": 1.89,
+        "GEAR-04": 4.12,
+        "SENS-05": 4.76,
+        "HYDR-06": 3.98,
+        "SEAL-07": 7.07
       },
       "tot": {
-        "VALV-01": 22.27,
-        "PUMP-02": 22.23,
-        "ACTU-03": 22.13,
-        "GEAR-04": 16.7,
-        "SENS-05": 18.26,
-        "HYDR-06": 14.58,
-        "SEAL-07": 23.03
+        "VALV-01": 24.23,
+        "PUMP-02": 25.62,
+        "ACTU-03": 21.9,
+        "GEAR-04": 14.14,
+        "SENS-05": 18.49,
+        "HYDR-06": 14.12,
+        "SEAL-07": 23.14
       }
     },
-    "V_S3_kaplan_meier": {
+    "V_S2_joint_surv_eom": {
       "s1": {
-        "VALV-01": 13.1,
-        "PUMP-02": 12.47,
-        "ACTU-03": 2.51,
-        "GEAR-04": 5.87,
-        "SENS-05": 7.49,
-        "HYDR-06": 3.46,
-        "SEAL-07": 4.25
+        "VALV-01": 15.63,
+        "PUMP-02": 15.82,
+        "ACTU-03": 3.79,
+        "GEAR-04": 4.56,
+        "SENS-05": 8.38,
+        "HYDR-06": 4.38,
+        "SEAL-07": 4.1
       },
       "s2": {
-        "VALV-01": 5.83,
-        "PUMP-02": 5.45,
-        "ACTU-03": 17.82,
-        "GEAR-04": 6.67,
-        "SENS-05": 5.02,
-        "HYDR-06": 6.28,
-        "SEAL-07": 12.35
+        "VALV-01": 4.99,
+        "PUMP-02": 5.55,
+        "ACTU-03": 15.94,
+        "GEAR-04": 5.37,
+        "SENS-05": 5.26,
+        "HYDR-06": 5.73,
+        "SEAL-07": 11.79
       },
       "s3": {
-        "VALV-01": 3.29,
-        "PUMP-02": 4.25,
-        "ACTU-03": 1.76,
-        "GEAR-04": 4.08,
+        "VALV-01": 3.55,
+        "PUMP-02": 4.15,
+        "ACTU-03": 1.89,
+        "GEAR-04": 4.12,
+        "SENS-05": 4.76,
+        "HYDR-06": 3.98,
+        "SEAL-07": 7.07
+      },
+      "tot": {
+        "VALV-01": 24.17,
+        "PUMP-02": 25.52,
+        "ACTU-03": 21.62,
+        "GEAR-04": 14.05,
+        "SENS-05": 18.4,
+        "HYDR-06": 14.1,
+        "SEAL-07": 22.97
+      }
+    },
+    "V_S2_power_curve": {
+      "s1": {
+        "VALV-01": 15.63,
+        "PUMP-02": 15.82,
+        "ACTU-03": 3.79,
+        "GEAR-04": 4.56,
+        "SENS-05": 8.38,
+        "HYDR-06": 4.38,
+        "SEAL-07": 4.1
+      },
+      "s2": {
+        "VALV-01": 5.11,
+        "PUMP-02": 5.67,
+        "ACTU-03": 16.12,
+        "GEAR-04": 5.61,
+        "SENS-05": 5.33,
+        "HYDR-06": 5.82,
+        "SEAL-07": 11.91
+      },
+      "s3": {
+        "VALV-01": 3.55,
+        "PUMP-02": 4.15,
+        "ACTU-03": 1.89,
+        "GEAR-04": 4.12,
+        "SENS-05": 4.76,
+        "HYDR-06": 3.98,
+        "SEAL-07": 7.07
+      },
+      "tot": {
+        "VALV-01": 24.29,
+        "PUMP-02": 25.64,
+        "ACTU-03": 21.8,
+        "GEAR-04": 14.29,
+        "SENS-05": 18.47,
+        "HYDR-06": 14.18,
+        "SEAL-07": 23.08
+      }
+    },
+    "V_S2_spline_curve": {
+      "s1": {
+        "VALV-01": 15.63,
+        "PUMP-02": 15.82,
+        "ACTU-03": 3.79,
+        "GEAR-04": 4.56,
+        "SENS-05": 8.38,
+        "HYDR-06": 4.38,
+        "SEAL-07": 4.1
+      },
+      "s2": {
+        "VALV-01": 5.37,
+        "PUMP-02": 5.86,
+        "ACTU-03": 16.08,
+        "GEAR-04": 5.85,
+        "SENS-05": 5.59,
+        "HYDR-06": 5.96,
+        "SEAL-07": 11.97
+      },
+      "s3": {
+        "VALV-01": 3.55,
+        "PUMP-02": 4.15,
+        "ACTU-03": 1.89,
+        "GEAR-04": 4.12,
+        "SENS-05": 4.76,
+        "HYDR-06": 3.98,
+        "SEAL-07": 7.07
+      },
+      "tot": {
+        "VALV-01": 24.54,
+        "PUMP-02": 25.83,
+        "ACTU-03": 21.75,
+        "GEAR-04": 14.53,
+        "SENS-05": 18.73,
+        "HYDR-06": 14.32,
+        "SEAL-07": 23.14
+      }
+    },
+    "V_S2_mono_spline": {
+      "s1": {
+        "VALV-01": 15.63,
+        "PUMP-02": 15.82,
+        "ACTU-03": 3.79,
+        "GEAR-04": 4.56,
+        "SENS-05": 8.38,
+        "HYDR-06": 4.38,
+        "SEAL-07": 4.1
+      },
+      "s2": {
+        "VALV-01": 5.16,
+        "PUMP-02": 5.71,
+        "ACTU-03": 16.07,
+        "GEAR-04": 5.66,
+        "SENS-05": 5.4,
+        "HYDR-06": 5.81,
+        "SEAL-07": 11.92
+      },
+      "s3": {
+        "VALV-01": 3.55,
+        "PUMP-02": 4.15,
+        "ACTU-03": 1.89,
+        "GEAR-04": 4.12,
+        "SENS-05": 4.76,
+        "HYDR-06": 3.98,
+        "SEAL-07": 7.07
+      },
+      "tot": {
+        "VALV-01": 24.34,
+        "PUMP-02": 25.68,
+        "ACTU-03": 21.75,
+        "GEAR-04": 14.35,
+        "SENS-05": 18.54,
+        "HYDR-06": 14.17,
+        "SEAL-07": 23.1
+      }
+    },
+    "V_S2_clamped_spline": {
+      "s1": {
+        "VALV-01": 15.63,
+        "PUMP-02": 15.82,
+        "ACTU-03": 3.79,
+        "GEAR-04": 4.56,
+        "SENS-05": 8.38,
+        "HYDR-06": 4.38,
+        "SEAL-07": 4.1
+      },
+      "s2": {
+        "VALV-01": 5.21,
+        "PUMP-02": 5.74,
+        "ACTU-03": 16.08,
+        "GEAR-04": 5.71,
+        "SENS-05": 5.42,
+        "HYDR-06": 5.95,
+        "SEAL-07": 11.9
+      },
+      "s3": {
+        "VALV-01": 3.55,
+        "PUMP-02": 4.15,
+        "ACTU-03": 1.89,
+        "GEAR-04": 4.12,
+        "SENS-05": 4.76,
+        "HYDR-06": 3.98,
+        "SEAL-07": 7.07
+      },
+      "tot": {
+        "VALV-01": 24.38,
+        "PUMP-02": 25.71,
+        "ACTU-03": 21.76,
+        "GEAR-04": 14.39,
+        "SENS-05": 18.56,
+        "HYDR-06": 14.32,
+        "SEAL-07": 23.08
+      }
+    },
+    "V_S2_step_bins": {
+      "s1": {
+        "VALV-01": 15.63,
+        "PUMP-02": 15.82,
+        "ACTU-03": 3.79,
+        "GEAR-04": 4.56,
+        "SENS-05": 8.38,
+        "HYDR-06": 4.38,
+        "SEAL-07": 4.1
+      },
+      "s2": {
+        "VALV-01": 5.2,
+        "PUMP-02": 5.72,
+        "ACTU-03": 15.83,
+        "GEAR-04": 5.7,
+        "SENS-05": 5.42,
+        "HYDR-06": 5.99,
+        "SEAL-07": 11.79
+      },
+      "s3": {
+        "VALV-01": 3.55,
+        "PUMP-02": 4.15,
+        "ACTU-03": 1.89,
+        "GEAR-04": 4.12,
+        "SENS-05": 4.76,
+        "HYDR-06": 3.98,
+        "SEAL-07": 7.07
+      },
+      "tot": {
+        "VALV-01": 24.37,
+        "PUMP-02": 25.69,
+        "ACTU-03": 21.51,
+        "GEAR-04": 14.38,
+        "SENS-05": 18.56,
+        "HYDR-06": 14.35,
+        "SEAL-07": 22.97
+      }
+    },
+    "V_S2_huber_curve": {
+      "s1": {
+        "VALV-01": 15.63,
+        "PUMP-02": 15.82,
+        "ACTU-03": 3.79,
+        "GEAR-04": 4.56,
+        "SENS-05": 8.38,
+        "HYDR-06": 4.38,
+        "SEAL-07": 4.1
+      },
+      "s2": {
+        "VALV-01": 4.84,
+        "PUMP-02": 5.36,
+        "ACTU-03": 15.02,
+        "GEAR-04": 5.3,
         "SENS-05": 5.05,
-        "HYDR-06": 4.8,
-        "SEAL-07": 6.56
-      },
-      "tot": {
-        "VALV-01": 22.22,
-        "PUMP-02": 22.17,
-        "ACTU-03": 22.09,
-        "GEAR-04": 16.63,
-        "SENS-05": 17.56,
-        "HYDR-06": 14.54,
-        "SEAL-07": 23.17
-      }
-    },
-    "V_S3_nelson_aalen": {
-      "s1": {
-        "VALV-01": 13.1,
-        "PUMP-02": 12.47,
-        "ACTU-03": 2.51,
-        "GEAR-04": 5.87,
-        "SENS-05": 7.49,
-        "HYDR-06": 3.46,
-        "SEAL-07": 4.25
-      },
-      "s2": {
-        "VALV-01": 5.83,
-        "PUMP-02": 5.45,
-        "ACTU-03": 17.82,
-        "GEAR-04": 6.67,
-        "SENS-05": 5.02,
-        "HYDR-06": 6.28,
-        "SEAL-07": 12.35
+        "HYDR-06": 5.5,
+        "SEAL-07": 11.13
       },
       "s3": {
-        "VALV-01": 3.3,
-        "PUMP-02": 4.26,
-        "ACTU-03": 1.76,
-        "GEAR-04": 4.1,
-        "SENS-05": 5.11,
-        "HYDR-06": 4.81,
-        "SEAL-07": 6.57
+        "VALV-01": 3.55,
+        "PUMP-02": 4.15,
+        "ACTU-03": 1.89,
+        "GEAR-04": 4.12,
+        "SENS-05": 4.76,
+        "HYDR-06": 3.98,
+        "SEAL-07": 7.07
       },
       "tot": {
-        "VALV-01": 22.24,
-        "PUMP-02": 22.18,
-        "ACTU-03": 22.1,
-        "GEAR-04": 16.64,
-        "SENS-05": 17.63,
-        "HYDR-06": 14.55,
-        "SEAL-07": 23.17
+        "VALV-01": 24.02,
+        "PUMP-02": 25.33,
+        "ACTU-03": 20.7,
+        "GEAR-04": 13.98,
+        "SENS-05": 18.18,
+        "HYDR-06": 13.87,
+        "SEAL-07": 22.3
       }
     },
-    "V_S3_piecewise_exp": {
+    "V_S2_end_of_month_exit": {
       "s1": {
-        "VALV-01": 13.1,
-        "PUMP-02": 12.47,
-        "ACTU-03": 2.51,
-        "GEAR-04": 5.87,
-        "SENS-05": 7.49,
-        "HYDR-06": 3.46,
-        "SEAL-07": 4.25
+        "VALV-01": 15.63,
+        "PUMP-02": 15.82,
+        "ACTU-03": 3.79,
+        "GEAR-04": 4.56,
+        "SENS-05": 8.38,
+        "HYDR-06": 4.38,
+        "SEAL-07": 4.1
       },
       "s2": {
-        "VALV-01": 5.83,
-        "PUMP-02": 5.45,
-        "ACTU-03": 17.82,
-        "GEAR-04": 6.67,
-        "SENS-05": 5.02,
-        "HYDR-06": 6.28,
-        "SEAL-07": 12.35
+        "VALV-01": 5.05,
+        "PUMP-02": 5.56,
+        "ACTU-03": 15.85,
+        "GEAR-04": 5.5,
+        "SENS-05": 5.25,
+        "HYDR-06": 5.79,
+        "SEAL-07": 11.75
       },
       "s3": {
-        "VALV-01": 3.31,
-        "PUMP-02": 4.27,
-        "ACTU-03": 1.77,
-        "GEAR-04": 4.1,
-        "SENS-05": 5.17,
-        "HYDR-06": 4.81,
-        "SEAL-07": 6.57
+        "VALV-01": 3.55,
+        "PUMP-02": 4.15,
+        "ACTU-03": 1.89,
+        "GEAR-04": 4.12,
+        "SENS-05": 4.76,
+        "HYDR-06": 3.98,
+        "SEAL-07": 7.07
       },
       "tot": {
-        "VALV-01": 22.24,
-        "PUMP-02": 22.2,
-        "ACTU-03": 22.1,
-        "GEAR-04": 16.65,
-        "SENS-05": 17.69,
-        "HYDR-06": 14.55,
-        "SEAL-07": 23.17
+        "VALV-01": 24.22,
+        "PUMP-02": 25.53,
+        "ACTU-03": 21.53,
+        "GEAR-04": 14.18,
+        "SENS-05": 18.39,
+        "HYDR-06": 14.15,
+        "SEAL-07": 22.92
+      }
+    },
+    "V_S2_recent_24m": {
+      "s1": {
+        "VALV-01": 15.63,
+        "PUMP-02": 15.82,
+        "ACTU-03": 3.79,
+        "GEAR-04": 4.56,
+        "SENS-05": 8.38,
+        "HYDR-06": 4.38,
+        "SEAL-07": 4.1
+      },
+      "s2": {
+        "VALV-01": 5.19,
+        "PUMP-02": 5.75,
+        "ACTU-03": 16.48,
+        "GEAR-04": 5.69,
+        "SENS-05": 5.41,
+        "HYDR-06": 5.86,
+        "SEAL-07": 12.15
+      },
+      "s3": {
+        "VALV-01": 3.55,
+        "PUMP-02": 4.15,
+        "ACTU-03": 1.89,
+        "GEAR-04": 4.12,
+        "SENS-05": 4.76,
+        "HYDR-06": 3.98,
+        "SEAL-07": 7.07
+      },
+      "tot": {
+        "VALV-01": 24.36,
+        "PUMP-02": 25.72,
+        "ACTU-03": 22.16,
+        "GEAR-04": 14.37,
+        "SENS-05": 18.54,
+        "HYDR-06": 14.23,
+        "SEAL-07": 23.32
+      }
+    },
+    "V_S2_rec24_consistent": {
+      "s1": {
+        "VALV-01": 15.63,
+        "PUMP-02": 15.82,
+        "ACTU-03": 3.79,
+        "GEAR-04": 4.56,
+        "SENS-05": 8.38,
+        "HYDR-06": 4.38,
+        "SEAL-07": 4.1
+      },
+      "s2": {
+        "VALV-01": 4.95,
+        "PUMP-02": 5.58,
+        "ACTU-03": 16.1,
+        "GEAR-04": 5.69,
+        "SENS-05": 5.66,
+        "HYDR-06": 5.78,
+        "SEAL-07": 12.56
+      },
+      "s3": {
+        "VALV-01": 3.55,
+        "PUMP-02": 4.15,
+        "ACTU-03": 1.89,
+        "GEAR-04": 4.12,
+        "SENS-05": 4.76,
+        "HYDR-06": 3.98,
+        "SEAL-07": 7.07
+      },
+      "tot": {
+        "VALV-01": 24.13,
+        "PUMP-02": 25.55,
+        "ACTU-03": 21.77,
+        "GEAR-04": 14.37,
+        "SENS-05": 18.8,
+        "HYDR-06": 14.15,
+        "SEAL-07": 23.73
+      }
+    },
+    "V_S2_cell_fe_exp": {
+      "s1": {
+        "VALV-01": 15.63,
+        "PUMP-02": 15.82,
+        "ACTU-03": 3.79,
+        "GEAR-04": 4.56,
+        "SENS-05": 8.38,
+        "HYDR-06": 4.38,
+        "SEAL-07": 4.1
+      },
+      "s2": {
+        "VALV-01": 4.87,
+        "PUMP-02": 5.58,
+        "ACTU-03": 15.38,
+        "GEAR-04": 6.21,
+        "SENS-05": 5.53,
+        "HYDR-06": 5.74,
+        "SEAL-07": 12.67
+      },
+      "s3": {
+        "VALV-01": 3.55,
+        "PUMP-02": 4.15,
+        "ACTU-03": 1.89,
+        "GEAR-04": 4.12,
+        "SENS-05": 4.76,
+        "HYDR-06": 3.98,
+        "SEAL-07": 7.07
+      },
+      "tot": {
+        "VALV-01": 24.05,
+        "PUMP-02": 25.55,
+        "ACTU-03": 21.05,
+        "GEAR-04": 14.89,
+        "SENS-05": 18.67,
+        "HYDR-06": 14.11,
+        "SEAL-07": 23.84
+      }
+    },
+    "V_S2_km24_cell_fe": {
+      "s1": {
+        "VALV-01": 15.63,
+        "PUMP-02": 15.82,
+        "ACTU-03": 3.79,
+        "GEAR-04": 4.56,
+        "SENS-05": 8.38,
+        "HYDR-06": 4.38,
+        "SEAL-07": 4.1
+      },
+      "s2": {
+        "VALV-01": 4.65,
+        "PUMP-02": 5.41,
+        "ACTU-03": 15.02,
+        "GEAR-04": 6.21,
+        "SENS-05": 5.8,
+        "HYDR-06": 5.67,
+        "SEAL-07": 13.1
+      },
+      "s3": {
+        "VALV-01": 3.55,
+        "PUMP-02": 4.15,
+        "ACTU-03": 1.89,
+        "GEAR-04": 4.12,
+        "SENS-05": 4.76,
+        "HYDR-06": 3.98,
+        "SEAL-07": 7.07
+      },
+      "tot": {
+        "VALV-01": 23.82,
+        "PUMP-02": 25.38,
+        "ACTU-03": 20.7,
+        "GEAR-04": 14.89,
+        "SENS-05": 18.94,
+        "HYDR-06": 14.03,
+        "SEAL-07": 24.28
+      }
+    },
+    "V_S3_lt_gamma_cyc": {
+      "s1": {
+        "VALV-01": 15.63,
+        "PUMP-02": 15.82,
+        "ACTU-03": 3.79,
+        "GEAR-04": 4.56,
+        "SENS-05": 8.38,
+        "HYDR-06": 4.38,
+        "SEAL-07": 4.1
+      },
+      "s2": {
+        "VALV-01": 5.11,
+        "PUMP-02": 5.67,
+        "ACTU-03": 16.12,
+        "GEAR-04": 5.61,
+        "SENS-05": 5.33,
+        "HYDR-06": 5.82,
+        "SEAL-07": 11.91
+      },
+      "s3": {
+        "VALV-01": 3.48,
+        "PUMP-02": 4.07,
+        "ACTU-03": 1.86,
+        "GEAR-04": 4.03,
+        "SENS-05": 4.61,
+        "HYDR-06": 3.93,
+        "SEAL-07": 6.86
+      },
+      "tot": {
+        "VALV-01": 24.23,
+        "PUMP-02": 25.56,
+        "ACTU-03": 21.77,
+        "GEAR-04": 14.2,
+        "SENS-05": 18.33,
+        "HYDR-06": 14.13,
+        "SEAL-07": 22.87
+      }
+    },
+    "V_S3_lt_lognorm_cyc": {
+      "s1": {
+        "VALV-01": 15.63,
+        "PUMP-02": 15.82,
+        "ACTU-03": 3.79,
+        "GEAR-04": 4.56,
+        "SENS-05": 8.38,
+        "HYDR-06": 4.38,
+        "SEAL-07": 4.1
+      },
+      "s2": {
+        "VALV-01": 5.11,
+        "PUMP-02": 5.67,
+        "ACTU-03": 16.12,
+        "GEAR-04": 5.61,
+        "SENS-05": 5.33,
+        "HYDR-06": 5.82,
+        "SEAL-07": 11.91
+      },
+      "s3": {
+        "VALV-01": 3.46,
+        "PUMP-02": 4.04,
+        "ACTU-03": 1.85,
+        "GEAR-04": 4.0,
+        "SENS-05": 4.74,
+        "HYDR-06": 3.99,
+        "SEAL-07": 6.71
+      },
+      "tot": {
+        "VALV-01": 24.21,
+        "PUMP-02": 25.53,
+        "ACTU-03": 21.76,
+        "GEAR-04": 14.17,
+        "SENS-05": 18.45,
+        "HYDR-06": 14.19,
+        "SEAL-07": 22.72
+      }
+    },
+    "V_S3_lt_loglogis_cyc": {
+      "s1": {
+        "VALV-01": 15.63,
+        "PUMP-02": 15.82,
+        "ACTU-03": 3.79,
+        "GEAR-04": 4.56,
+        "SENS-05": 8.38,
+        "HYDR-06": 4.38,
+        "SEAL-07": 4.1
+      },
+      "s2": {
+        "VALV-01": 5.11,
+        "PUMP-02": 5.67,
+        "ACTU-03": 16.12,
+        "GEAR-04": 5.61,
+        "SENS-05": 5.33,
+        "HYDR-06": 5.82,
+        "SEAL-07": 11.91
+      },
+      "s3": {
+        "VALV-01": 3.5,
+        "PUMP-02": 4.09,
+        "ACTU-03": 1.86,
+        "GEAR-04": 4.06,
+        "SENS-05": 4.78,
+        "HYDR-06": 4.05,
+        "SEAL-07": 6.81
+      },
+      "tot": {
+        "VALV-01": 24.24,
+        "PUMP-02": 25.58,
+        "ACTU-03": 21.76,
+        "GEAR-04": 14.23,
+        "SENS-05": 18.5,
+        "HYDR-06": 14.25,
+        "SEAL-07": 22.82
+      }
+    },
+    "V_S3_lt_pwe_cyc": {
+      "s1": {
+        "VALV-01": 15.63,
+        "PUMP-02": 15.82,
+        "ACTU-03": 3.79,
+        "GEAR-04": 4.56,
+        "SENS-05": 8.38,
+        "HYDR-06": 4.38,
+        "SEAL-07": 4.1
+      },
+      "s2": {
+        "VALV-01": 5.11,
+        "PUMP-02": 5.67,
+        "ACTU-03": 16.12,
+        "GEAR-04": 5.61,
+        "SENS-05": 5.33,
+        "HYDR-06": 5.82,
+        "SEAL-07": 11.91
+      },
+      "s3": {
+        "VALV-01": 3.57,
+        "PUMP-02": 4.2,
+        "ACTU-03": 1.9,
+        "GEAR-04": 4.18,
+        "SENS-05": 4.86,
+        "HYDR-06": 4.04,
+        "SEAL-07": 7.21
+      },
+      "tot": {
+        "VALV-01": 24.31,
+        "PUMP-02": 25.69,
+        "ACTU-03": 21.81,
+        "GEAR-04": 14.35,
+        "SENS-05": 18.58,
+        "HYDR-06": 14.24,
+        "SEAL-07": 23.21
+      }
+    },
+    "V_S3_lt_km_cyc": {
+      "s1": {
+        "VALV-01": 15.63,
+        "PUMP-02": 15.82,
+        "ACTU-03": 3.79,
+        "GEAR-04": 4.56,
+        "SENS-05": 8.38,
+        "HYDR-06": 4.38,
+        "SEAL-07": 4.1
+      },
+      "s2": {
+        "VALV-01": 5.11,
+        "PUMP-02": 5.67,
+        "ACTU-03": 16.12,
+        "GEAR-04": 5.61,
+        "SENS-05": 5.33,
+        "HYDR-06": 5.82,
+        "SEAL-07": 11.91
+      },
+      "s3": {
+        "VALV-01": 3.53,
+        "PUMP-02": 4.14,
+        "ACTU-03": 1.88,
+        "GEAR-04": 4.12,
+        "SENS-05": 4.74,
+        "HYDR-06": 3.96,
+        "SEAL-07": 7.07
+      },
+      "tot": {
+        "VALV-01": 24.27,
+        "PUMP-02": 25.63,
+        "ACTU-03": 21.79,
+        "GEAR-04": 14.28,
+        "SENS-05": 18.46,
+        "HYDR-06": 14.15,
+        "SEAL-07": 23.08
+      }
+    },
+    "V_S3_lt_km_flat": {
+      "s1": {
+        "VALV-01": 15.63,
+        "PUMP-02": 15.82,
+        "ACTU-03": 3.79,
+        "GEAR-04": 4.56,
+        "SENS-05": 8.38,
+        "HYDR-06": 4.38,
+        "SEAL-07": 4.1
+      },
+      "s2": {
+        "VALV-01": 5.11,
+        "PUMP-02": 5.67,
+        "ACTU-03": 16.12,
+        "GEAR-04": 5.61,
+        "SENS-05": 5.33,
+        "HYDR-06": 5.82,
+        "SEAL-07": 11.91
+      },
+      "s3": {
+        "VALV-01": 3.53,
+        "PUMP-02": 4.14,
+        "ACTU-03": 1.88,
+        "GEAR-04": 4.12,
+        "SENS-05": 4.92,
+        "HYDR-06": 3.96,
+        "SEAL-07": 7.07
+      },
+      "tot": {
+        "VALV-01": 24.27,
+        "PUMP-02": 25.63,
+        "ACTU-03": 21.79,
+        "GEAR-04": 14.28,
+        "SENS-05": 18.63,
+        "HYDR-06": 14.15,
+        "SEAL-07": 23.08
+      }
+    },
+    "V_S3_lt_na_cyc": {
+      "s1": {
+        "VALV-01": 15.63,
+        "PUMP-02": 15.82,
+        "ACTU-03": 3.79,
+        "GEAR-04": 4.56,
+        "SENS-05": 8.38,
+        "HYDR-06": 4.38,
+        "SEAL-07": 4.1
+      },
+      "s2": {
+        "VALV-01": 5.11,
+        "PUMP-02": 5.67,
+        "ACTU-03": 16.12,
+        "GEAR-04": 5.61,
+        "SENS-05": 5.33,
+        "HYDR-06": 5.82,
+        "SEAL-07": 11.91
+      },
+      "s3": {
+        "VALV-01": 3.53,
+        "PUMP-02": 4.14,
+        "ACTU-03": 1.88,
+        "GEAR-04": 4.12,
+        "SENS-05": 4.76,
+        "HYDR-06": 3.96,
+        "SEAL-07": 7.08
+      },
+      "tot": {
+        "VALV-01": 24.28,
+        "PUMP-02": 25.63,
+        "ACTU-03": 21.79,
+        "GEAR-04": 14.29,
+        "SENS-05": 18.48,
+        "HYDR-06": 14.16,
+        "SEAL-07": 23.09
       }
     },
     "V_S3_eb_cell_rates": {
       "s1": {
-        "VALV-01": 13.1,
-        "PUMP-02": 12.47,
-        "ACTU-03": 2.51,
-        "GEAR-04": 5.87,
-        "SENS-05": 7.49,
-        "HYDR-06": 3.46,
-        "SEAL-07": 4.25
+        "VALV-01": 15.63,
+        "PUMP-02": 15.82,
+        "ACTU-03": 3.79,
+        "GEAR-04": 4.56,
+        "SENS-05": 8.38,
+        "HYDR-06": 4.38,
+        "SEAL-07": 4.1
       },
       "s2": {
-        "VALV-01": 5.83,
-        "PUMP-02": 5.45,
-        "ACTU-03": 17.82,
-        "GEAR-04": 6.67,
-        "SENS-05": 5.02,
-        "HYDR-06": 6.28,
-        "SEAL-07": 12.35
+        "VALV-01": 5.11,
+        "PUMP-02": 5.67,
+        "ACTU-03": 16.12,
+        "GEAR-04": 5.61,
+        "SENS-05": 5.33,
+        "HYDR-06": 5.82,
+        "SEAL-07": 11.91
       },
       "s3": {
-        "VALV-01": 3.28,
-        "PUMP-02": 4.13,
-        "ACTU-03": 1.81,
-        "GEAR-04": 3.96,
-        "SENS-05": 5.19,
-        "HYDR-06": 4.78,
-        "SEAL-07": 6.51
+        "VALV-01": 3.67,
+        "PUMP-02": 4.08,
+        "ACTU-03": 1.85,
+        "GEAR-04": 4.26,
+        "SENS-05": 4.7,
+        "HYDR-06": 3.93,
+        "SEAL-07": 7.04
       },
       "tot": {
-        "VALV-01": 22.22,
-        "PUMP-02": 22.05,
-        "ACTU-03": 22.14,
-        "GEAR-04": 16.5,
-        "SENS-05": 17.71,
-        "HYDR-06": 14.52,
-        "SEAL-07": 23.11
+        "VALV-01": 24.41,
+        "PUMP-02": 25.57,
+        "ACTU-03": 21.76,
+        "GEAR-04": 14.42,
+        "SENS-05": 18.41,
+        "HYDR-06": 14.13,
+        "SEAL-07": 23.05
       }
     },
     "V_S3_cell_fe_poisson": {
       "s1": {
-        "VALV-01": 13.1,
-        "PUMP-02": 12.47,
-        "ACTU-03": 2.51,
-        "GEAR-04": 5.87,
-        "SENS-05": 7.49,
-        "HYDR-06": 3.46,
-        "SEAL-07": 4.25
+        "VALV-01": 15.63,
+        "PUMP-02": 15.82,
+        "ACTU-03": 3.79,
+        "GEAR-04": 4.56,
+        "SENS-05": 8.38,
+        "HYDR-06": 4.38,
+        "SEAL-07": 4.1
       },
       "s2": {
-        "VALV-01": 5.83,
-        "PUMP-02": 5.45,
-        "ACTU-03": 17.82,
-        "GEAR-04": 6.67,
-        "SENS-05": 5.02,
-        "HYDR-06": 6.28,
-        "SEAL-07": 12.35
+        "VALV-01": 5.11,
+        "PUMP-02": 5.67,
+        "ACTU-03": 16.12,
+        "GEAR-04": 5.61,
+        "SENS-05": 5.33,
+        "HYDR-06": 5.82,
+        "SEAL-07": 11.91
       },
       "s3": {
-        "VALV-01": 3.37,
-        "PUMP-02": 4.12,
-        "ACTU-03": 1.81,
-        "GEAR-04": 3.83,
-        "SENS-05": 5.22,
-        "HYDR-06": 4.78,
-        "SEAL-07": 6.57
+        "VALV-01": 3.67,
+        "PUMP-02": 4.08,
+        "ACTU-03": 1.85,
+        "GEAR-04": 4.26,
+        "SENS-05": 4.7,
+        "HYDR-06": 3.93,
+        "SEAL-07": 7.04
       },
       "tot": {
-        "VALV-01": 22.31,
-        "PUMP-02": 22.05,
-        "ACTU-03": 22.14,
-        "GEAR-04": 16.38,
-        "SENS-05": 17.74,
-        "HYDR-06": 14.52,
-        "SEAL-07": 23.17
+        "VALV-01": 24.41,
+        "PUMP-02": 25.57,
+        "ACTU-03": 21.76,
+        "GEAR-04": 14.42,
+        "SENS-05": 18.41,
+        "HYDR-06": 14.13,
+        "SEAL-07": 23.05
       }
     },
-    "V_S3_recent_36m": {
+    "V_S3_vib_rates_2026": {
       "s1": {
-        "VALV-01": 13.1,
-        "PUMP-02": 12.47,
-        "ACTU-03": 2.51,
-        "GEAR-04": 5.87,
-        "SENS-05": 7.49,
-        "HYDR-06": 3.46,
-        "SEAL-07": 4.25
+        "VALV-01": 15.63,
+        "PUMP-02": 15.82,
+        "ACTU-03": 3.79,
+        "GEAR-04": 4.56,
+        "SENS-05": 8.38,
+        "HYDR-06": 4.38,
+        "SEAL-07": 4.1
       },
       "s2": {
-        "VALV-01": 5.83,
-        "PUMP-02": 5.45,
-        "ACTU-03": 17.82,
-        "GEAR-04": 6.67,
-        "SENS-05": 5.02,
-        "HYDR-06": 6.28,
-        "SEAL-07": 12.35
+        "VALV-01": 5.11,
+        "PUMP-02": 5.67,
+        "ACTU-03": 16.12,
+        "GEAR-04": 5.61,
+        "SENS-05": 5.33,
+        "HYDR-06": 5.82,
+        "SEAL-07": 11.91
       },
       "s3": {
-        "VALV-01": 3.26,
-        "PUMP-02": 4.23,
-        "ACTU-03": 1.76,
-        "GEAR-04": 4.05,
-        "SENS-05": 5.13,
-        "HYDR-06": 4.76,
-        "SEAL-07": 6.46
+        "VALV-01": 3.63,
+        "PUMP-02": 4.24,
+        "ACTU-03": 1.96,
+        "GEAR-04": 4.21,
+        "SENS-05": 4.85,
+        "HYDR-06": 4.07,
+        "SEAL-07": 7.19
       },
       "tot": {
-        "VALV-01": 22.2,
-        "PUMP-02": 22.15,
-        "ACTU-03": 22.09,
-        "GEAR-04": 16.6,
-        "SENS-05": 17.64,
-        "HYDR-06": 14.5,
-        "SEAL-07": 23.06
+        "VALV-01": 24.38,
+        "PUMP-02": 25.73,
+        "ACTU-03": 21.87,
+        "GEAR-04": 14.38,
+        "SENS-05": 18.57,
+        "HYDR-06": 14.27,
+        "SEAL-07": 23.2
       }
     },
-    "V_J1_dlag_km_gamma": {
+    "V_S3_recent_2526": {
       "s1": {
-        "VALV-01": 12.98,
-        "PUMP-02": 12.18,
-        "ACTU-03": 2.5,
-        "GEAR-04": 5.85,
-        "SENS-05": 7.75,
-        "HYDR-06": 3.44,
-        "SEAL-07": 4.24
+        "VALV-01": 15.63,
+        "PUMP-02": 15.82,
+        "ACTU-03": 3.79,
+        "GEAR-04": 4.56,
+        "SENS-05": 8.38,
+        "HYDR-06": 4.38,
+        "SEAL-07": 4.1
       },
       "s2": {
-        "VALV-01": 5.88,
-        "PUMP-02": 5.41,
-        "ACTU-03": 17.81,
-        "GEAR-04": 7.01,
-        "SENS-05": 5.18,
-        "HYDR-06": 6.1,
-        "SEAL-07": 12.11
+        "VALV-01": 5.11,
+        "PUMP-02": 5.67,
+        "ACTU-03": 16.12,
+        "GEAR-04": 5.61,
+        "SENS-05": 5.33,
+        "HYDR-06": 5.82,
+        "SEAL-07": 11.91
       },
       "s3": {
-        "VALV-01": 3.35,
-        "PUMP-02": 4.32,
-        "ACTU-03": 1.79,
-        "GEAR-04": 4.18,
-        "SENS-05": 5.76,
-        "HYDR-06": 4.86,
-        "SEAL-07": 6.41
+        "VALV-01": 3.58,
+        "PUMP-02": 4.2,
+        "ACTU-03": 1.9,
+        "GEAR-04": 4.17,
+        "SENS-05": 4.87,
+        "HYDR-06": 4.04,
+        "SEAL-07": 7.15
       },
       "tot": {
-        "VALV-01": 22.22,
-        "PUMP-02": 21.91,
-        "ACTU-03": 22.1,
-        "GEAR-04": 17.04,
-        "SENS-05": 18.69,
-        "HYDR-06": 14.41,
-        "SEAL-07": 22.75
-      }
-    },
-    "V_J2_huber_power_lnorm": {
-      "s1": {
-        "VALV-01": 12.98,
-        "PUMP-02": 12.36,
-        "ACTU-03": 2.52,
-        "GEAR-04": 5.9,
-        "SENS-05": 7.47,
-        "HYDR-06": 3.48,
-        "SEAL-07": 4.26
-      },
-      "s2": {
-        "VALV-01": 5.72,
-        "PUMP-02": 5.32,
-        "ACTU-03": 17.82,
-        "GEAR-04": 6.63,
-        "SENS-05": 4.89,
-        "HYDR-06": 6.17,
-        "SEAL-07": 12.33
-      },
-      "s3": {
-        "VALV-01": 3.42,
-        "PUMP-02": 4.39,
-        "ACTU-03": 1.81,
-        "GEAR-04": 4.27,
-        "SENS-05": 6.23,
-        "HYDR-06": 4.94,
-        "SEAL-07": 6.43
-      },
-      "tot": {
-        "VALV-01": 22.13,
-        "PUMP-02": 22.07,
-        "ACTU-03": 22.16,
-        "GEAR-04": 16.8,
-        "SENS-05": 18.59,
-        "HYDR-06": 14.59,
-        "SEAL-07": 23.02
-      }
-    },
-    "V_J3_lad_lad_km": {
-      "s1": {
-        "VALV-01": 12.84,
-        "PUMP-02": 12.21,
-        "ACTU-03": 2.5,
-        "GEAR-04": 6.04,
-        "SENS-05": 7.47,
-        "HYDR-06": 3.47,
-        "SEAL-07": 4.26
-      },
-      "s2": {
-        "VALV-01": 5.89,
-        "PUMP-02": 5.5,
-        "ACTU-03": 18.06,
-        "GEAR-04": 6.74,
-        "SENS-05": 5.06,
-        "HYDR-06": 6.35,
-        "SEAL-07": 12.52
-      },
-      "s3": {
-        "VALV-01": 3.29,
-        "PUMP-02": 4.25,
-        "ACTU-03": 1.76,
-        "GEAR-04": 4.08,
-        "SENS-05": 5.05,
-        "HYDR-06": 4.8,
-        "SEAL-07": 6.56
-      },
-      "tot": {
-        "VALV-01": 22.01,
-        "PUMP-02": 21.95,
-        "ACTU-03": 22.32,
-        "GEAR-04": 16.86,
-        "SENS-05": 17.58,
-        "HYDR-06": 14.62,
-        "SEAL-07": 23.34
-      }
-    },
-    "V_J4_init0_bkeom_pwe": {
-      "s1": {
-        "VALV-01": 13.07,
-        "PUMP-02": 12.41,
-        "ACTU-03": 2.51,
-        "GEAR-04": 5.87,
-        "SENS-05": 7.45,
-        "HYDR-06": 3.46,
-        "SEAL-07": 4.25
-      },
-      "s2": {
-        "VALV-01": 5.79,
-        "PUMP-02": 5.34,
-        "ACTU-03": 17.54,
-        "GEAR-04": 6.73,
-        "SENS-05": 5.05,
-        "HYDR-06": 6.07,
-        "SEAL-07": 11.86
-      },
-      "s3": {
-        "VALV-01": 3.31,
-        "PUMP-02": 4.27,
-        "ACTU-03": 1.77,
-        "GEAR-04": 4.1,
-        "SENS-05": 5.17,
-        "HYDR-06": 4.81,
-        "SEAL-07": 6.57
-      },
-      "tot": {
-        "VALV-01": 22.17,
-        "PUMP-02": 22.02,
+        "VALV-01": 24.32,
+        "PUMP-02": 25.69,
         "ACTU-03": 21.81,
-        "GEAR-04": 16.7,
-        "SENS-05": 17.67,
-        "HYDR-06": 14.34,
-        "SEAL-07": 22.68
+        "GEAR-04": 14.33,
+        "SENS-05": 18.59,
+        "HYDR-06": 14.24,
+        "SEAL-07": 23.16
+      }
+    },
+    "V_J1_gh_km_gamma": {
+      "s1": {
+        "VALV-01": 15.46,
+        "PUMP-02": 15.65,
+        "ACTU-03": 3.79,
+        "GEAR-04": 4.62,
+        "SENS-05": 8.36,
+        "HYDR-06": 4.39,
+        "SEAL-07": 4.09
+      },
+      "s2": {
+        "VALV-01": 4.94,
+        "PUMP-02": 5.53,
+        "ACTU-03": 16.04,
+        "GEAR-04": 5.24,
+        "SENS-05": 5.28,
+        "HYDR-06": 5.68,
+        "SEAL-07": 11.84
+      },
+      "s3": {
+        "VALV-01": 3.48,
+        "PUMP-02": 4.07,
+        "ACTU-03": 1.86,
+        "GEAR-04": 4.03,
+        "SENS-05": 4.61,
+        "HYDR-06": 3.93,
+        "SEAL-07": 6.86
+      },
+      "tot": {
+        "VALV-01": 23.87,
+        "PUMP-02": 25.25,
+        "ACTU-03": 21.69,
+        "GEAR-04": 13.89,
+        "SENS-05": 18.25,
+        "HYDR-06": 14.01,
+        "SEAL-07": 22.78
+      }
+    },
+    "V_J2_simex_joint_km": {
+      "s1": {
+        "VALV-01": 14.89,
+        "PUMP-02": 15.1,
+        "ACTU-03": 3.8,
+        "GEAR-04": 4.82,
+        "SENS-05": 8.28,
+        "HYDR-06": 4.44,
+        "SEAL-07": 4.04
+      },
+      "s2": {
+        "VALV-01": 4.99,
+        "PUMP-02": 5.55,
+        "ACTU-03": 15.94,
+        "GEAR-04": 5.37,
+        "SENS-05": 5.26,
+        "HYDR-06": 5.73,
+        "SEAL-07": 11.79
+      },
+      "s3": {
+        "VALV-01": 3.53,
+        "PUMP-02": 4.14,
+        "ACTU-03": 1.88,
+        "GEAR-04": 4.12,
+        "SENS-05": 4.74,
+        "HYDR-06": 3.96,
+        "SEAL-07": 7.07
+      },
+      "tot": {
+        "VALV-01": 23.41,
+        "PUMP-02": 24.78,
+        "ACTU-03": 21.63,
+        "GEAR-04": 14.3,
+        "SENS-05": 18.28,
+        "HYDR-06": 14.13,
+        "SEAL-07": 22.91
+      }
+    },
+    "V_J3_wald_power_ln": {
+      "s1": {
+        "VALV-01": 15.24,
+        "PUMP-02": 15.44,
+        "ACTU-03": 3.8,
+        "GEAR-04": 4.69,
+        "SENS-05": 8.33,
+        "HYDR-06": 4.41,
+        "SEAL-07": 4.07
+      },
+      "s2": {
+        "VALV-01": 5.11,
+        "PUMP-02": 5.67,
+        "ACTU-03": 16.12,
+        "GEAR-04": 5.61,
+        "SENS-05": 5.33,
+        "HYDR-06": 5.82,
+        "SEAL-07": 11.91
+      },
+      "s3": {
+        "VALV-01": 3.46,
+        "PUMP-02": 4.04,
+        "ACTU-03": 1.85,
+        "GEAR-04": 4.0,
+        "SENS-05": 4.74,
+        "HYDR-06": 3.99,
+        "SEAL-07": 6.71
+      },
+      "tot": {
+        "VALV-01": 23.82,
+        "PUMP-02": 25.15,
+        "ACTU-03": 21.77,
+        "GEAR-04": 14.3,
+        "SENS-05": 18.4,
+        "HYDR-06": 14.22,
+        "SEAL-07": 22.69
+      }
+    },
+    "V_J4_repiv_rec_pwe": {
+      "s1": {
+        "VALV-01": 16.02,
+        "PUMP-02": 16.2,
+        "ACTU-03": 3.78,
+        "GEAR-04": 4.44,
+        "SENS-05": 8.44,
+        "HYDR-06": 4.35,
+        "SEAL-07": 4.13
+      },
+      "s2": {
+        "VALV-01": 5.19,
+        "PUMP-02": 5.75,
+        "ACTU-03": 16.48,
+        "GEAR-04": 5.69,
+        "SENS-05": 5.41,
+        "HYDR-06": 5.86,
+        "SEAL-07": 12.15
+      },
+      "s3": {
+        "VALV-01": 3.57,
+        "PUMP-02": 4.2,
+        "ACTU-03": 1.9,
+        "GEAR-04": 4.18,
+        "SENS-05": 4.86,
+        "HYDR-06": 4.04,
+        "SEAL-07": 7.21
+      },
+      "tot": {
+        "VALV-01": 24.77,
+        "PUMP-02": 26.14,
+        "ACTU-03": 22.16,
+        "GEAR-04": 14.31,
+        "SENS-05": 18.7,
+        "HYDR-06": 14.25,
+        "SEAL-07": 23.48
       }
     }
   },
   "lattice": {
     "S1": {
       "tot": {
-        "VALV-01": 18.3,
-        "PUMP-02": 18.25,
-        "ACTU-03": 22.03,
-        "GEAR-04": 18.93,
-        "SENS-05": 17.29,
-        "HYDR-06": 14.68,
-        "SEAL-07": 23.22
+        "VALV-01": 15.5,
+        "PUMP-02": 16.91,
+        "ACTU-03": 22.06,
+        "GEAR-04": 21.06,
+        "SENS-05": 16.79,
+        "HYDR-06": 15.24,
+        "SEAL-07": 22.19
       }
     },
     "S2": {
       "tot": {
-        "VALV-01": 21.52,
-        "PUMP-02": 21.52,
-        "ACTU-03": 17.82,
-        "GEAR-04": 14.73,
-        "SENS-05": 16.69,
-        "HYDR-06": 14.04,
-        "SEAL-07": 20.21
+        "VALV-01": 23.74,
+        "PUMP-02": 24.74,
+        "ACTU-03": 17.86,
+        "GEAR-04": 13.41,
+        "SENS-05": 17.77,
+        "HYDR-06": 13.92,
+        "SEAL-07": 21.24
       }
     },
     "S3": {
       "tot": {
-        "VALV-01": 22.83,
-        "PUMP-02": 22.84,
-        "ACTU-03": 22.25,
-        "GEAR-04": 17.42,
-        "SENS-05": 21.11,
-        "HYDR-06": 15.31,
-        "SEAL-07": 23.85
+        "VALV-01": 24.63,
+        "PUMP-02": 26.23,
+        "ACTU-03": 22.07,
+        "GEAR-04": 14.92,
+        "SENS-05": 22.78,
+        "HYDR-06": 15.33,
+        "SEAL-07": 22.31
       }
     },
     "S1+S2": {
       "tot": {
-        "VALV-01": 17.62,
-        "PUMP-02": 17.62,
-        "ACTU-03": 17.76,
-        "GEAR-04": 17.06,
-        "SENS-05": 16.33,
-        "HYDR-06": 14.23,
-        "SEAL-07": 20.38
+        "VALV-01": 14.96,
+        "PUMP-02": 16.01,
+        "ACTU-03": 18.12,
+        "GEAR-04": 20.17,
+        "SENS-05": 16.09,
+        "HYDR-06": 14.98,
+        "SEAL-07": 20.35
       }
     },
     "S1+S3": {
       "tot": {
-        "VALV-01": 18.93,
-        "PUMP-02": 18.93,
-        "ACTU-03": 22.2,
-        "GEAR-04": 19.75,
-        "SENS-05": 20.75,
-        "HYDR-06": 15.5,
-        "SEAL-07": 24.02
+        "VALV-01": 15.84,
+        "PUMP-02": 17.5,
+        "ACTU-03": 22.33,
+        "GEAR-04": 21.69,
+        "SENS-05": 21.1,
+        "HYDR-06": 16.39,
+        "SEAL-07": 21.42
       }
     },
     "S2+S3": {
       "tot": {
-        "VALV-01": 22.16,
-        "PUMP-02": 22.21,
-        "ACTU-03": 17.98,
-        "GEAR-04": 15.55,
-        "SENS-05": 20.15,
-        "HYDR-06": 14.86,
-        "SEAL-07": 21.01
+        "VALV-01": 24.08,
+        "PUMP-02": 25.33,
+        "ACTU-03": 18.14,
+        "GEAR-04": 14.04,
+        "SENS-05": 22.08,
+        "HYDR-06": 15.08,
+        "SEAL-07": 20.47
       }
     },
     "S1+S2+S3": {
       "tot": {
-        "VALV-01": 18.26,
-        "PUMP-02": 18.3,
-        "ACTU-03": 17.92,
-        "GEAR-04": 17.88,
-        "SENS-05": 19.79,
-        "HYDR-06": 15.05,
-        "SEAL-07": 21.18
+        "VALV-01": 15.29,
+        "PUMP-02": 16.6,
+        "ACTU-03": 18.4,
+        "GEAR-04": 20.81,
+        "SENS-05": 20.4,
+        "HYDR-06": 16.13,
+        "SEAL-07": 19.58
       }
     }
   },
   "routes": {
     "direct": {
       "s1": {
-        "VALV-01": 8.31,
-        "PUMP-02": 6.64,
-        "ACTU-03": 2.15,
-        "GEAR-04": 10.83,
-        "SENS-05": 7.64,
-        "HYDR-06": 3.88,
-        "SEAL-07": 2.64
+        "VALV-01": 4.93,
+        "PUMP-02": 6.38,
+        "ACTU-03": 3.51,
+        "GEAR-04": 13.33,
+        "SENS-05": 8.43,
+        "HYDR-06": 4.35,
+        "SEAL-07": 2.76
       },
       "s2": {
-        "VALV-01": 5.29,
-        "PUMP-02": 5.95,
-        "ACTU-03": 15.6,
-        "GEAR-04": 7.3,
-        "SENS-05": 5.71,
-        "HYDR-06": 11.36,
-        "SEAL-07": 11.62
+        "VALV-01": 4.11,
+        "PUMP-02": 5.2,
+        "ACTU-03": 12.39,
+        "GEAR-04": 5.58,
+        "SENS-05": 5.22,
+        "HYDR-06": 11.33,
+        "SEAL-07": 8.17
       },
       "s3": {
-        "VALV-01": 4.08,
-        "PUMP-02": 5.05,
-        "ACTU-03": 2.01,
-        "GEAR-04": 5.8,
-        "SENS-05": 9.64,
-        "HYDR-06": 5.7,
-        "SEAL-07": 7.41
+        "VALV-01": 4.54,
+        "PUMP-02": 5.2,
+        "ACTU-03": 1.99,
+        "GEAR-04": 5.58,
+        "SENS-05": 11.6,
+        "HYDR-06": 5.83,
+        "SEAL-07": 8.73
       },
       "tot": {
-        "VALV-01": 17.67,
-        "PUMP-02": 17.64,
-        "ACTU-03": 19.76,
-        "GEAR-04": 23.92,
-        "SENS-05": 22.98,
-        "HYDR-06": 20.94,
-        "SEAL-07": 21.68
+        "VALV-01": 13.58,
+        "PUMP-02": 16.77,
+        "ACTU-03": 17.89,
+        "GEAR-04": 24.5,
+        "SENS-05": 25.25,
+        "HYDR-06": 21.51,
+        "SEAL-07": 19.66
       }
     },
     "rigorous": {
       "s1": {
-        "VALV-01": 9.2,
-        "PUMP-02": 8.57,
-        "ACTU-03": 2.45,
-        "GEAR-04": 8.2,
-        "SENS-05": 7.14,
-        "HYDR-06": 3.65,
-        "SEAL-07": 4.42
+        "VALV-01": 6.85,
+        "PUMP-02": 7.09,
+        "ACTU-03": 4.05,
+        "GEAR-04": 11.33,
+        "SENS-05": 6.7,
+        "HYDR-06": 5.44,
+        "SEAL-07": 3.21
       },
       "s2": {
-        "VALV-01": 5.16,
-        "PUMP-02": 4.82,
-        "ACTU-03": 13.55,
-        "GEAR-04": 4.8,
-        "SENS-05": 4.06,
-        "HYDR-06": 5.83,
-        "SEAL-07": 9.51
+        "VALV-01": 4.56,
+        "PUMP-02": 4.77,
+        "ACTU-03": 12.19,
+        "GEAR-04": 4.72,
+        "SENS-05": 4.63,
+        "HYDR-06": 5.56,
+        "SEAL-07": 10.07
       },
       "s3": {
-        "VALV-01": 3.9,
-        "PUMP-02": 4.91,
-        "ACTU-03": 1.92,
-        "GEAR-04": 4.88,
-        "SENS-05": 8.6,
-        "HYDR-06": 5.57,
-        "SEAL-07": 7.24
+        "VALV-01": 3.88,
+        "PUMP-02": 4.74,
+        "ACTU-03": 2.16,
+        "GEAR-04": 4.76,
+        "SENS-05": 9.07,
+        "HYDR-06": 5.14,
+        "SEAL-07": 6.3
       },
       "tot": {
-        "VALV-01": 18.26,
-        "PUMP-02": 18.3,
-        "ACTU-03": 17.92,
-        "GEAR-04": 17.88,
-        "SENS-05": 19.79,
-        "HYDR-06": 15.05,
-        "SEAL-07": 21.18
+        "VALV-01": 15.29,
+        "PUMP-02": 16.6,
+        "ACTU-03": 18.4,
+        "GEAR-04": 20.81,
+        "SENS-05": 20.4,
+        "HYDR-06": 16.13,
+        "SEAL-07": 19.58
       }
     },
     "cutoff": {
       "s1": {
-        "VALV-01": 5.67,
-        "PUMP-02": 7.43,
-        "ACTU-03": 6.52,
-        "GEAR-04": 5.67,
-        "SENS-05": 6.52,
-        "HYDR-06": 7.05,
-        "SEAL-07": 7.05
+        "VALV-01": 8.66,
+        "PUMP-02": 8.92,
+        "ACTU-03": 3.98,
+        "GEAR-04": 8.78,
+        "SENS-05": 7.15,
+        "HYDR-06": 5.13,
+        "SEAL-07": 3.44
       },
       "s2": {
-        "VALV-01": 6.35,
-        "PUMP-02": 6.12,
-        "ACTU-03": 10.98,
-        "GEAR-04": 6.04,
-        "SENS-05": 5.65,
-        "HYDR-06": 5.87,
-        "SEAL-07": 8.13
+        "VALV-01": 4.56,
+        "PUMP-02": 4.77,
+        "ACTU-03": 13.48,
+        "GEAR-04": 4.72,
+        "SENS-05": 4.63,
+        "HYDR-06": 5.56,
+        "SEAL-07": 10.07
       },
       "s3": {
-        "VALV-01": 2.08,
-        "PUMP-02": 2.95,
-        "ACTU-03": 1.51,
-        "GEAR-04": 2.49,
-        "SENS-05": 2.73,
-        "HYDR-06": 3.19,
-        "SEAL-07": 4.69
+        "VALV-01": 3.55,
+        "PUMP-02": 4.31,
+        "ACTU-03": 2.07,
+        "GEAR-04": 4.36,
+        "SENS-05": 7.81,
+        "HYDR-06": 4.67,
+        "SEAL-07": 4.92
       },
       "tot": {
-        "VALV-01": 14.1,
-        "PUMP-02": 16.5,
-        "ACTU-03": 19.02,
-        "GEAR-04": 14.2,
-        "SENS-05": 14.9,
-        "HYDR-06": 16.12,
-        "SEAL-07": 19.87
+        "VALV-01": 16.78,
+        "PUMP-02": 18.0,
+        "ACTU-03": 19.53,
+        "GEAR-04": 17.86,
+        "SENS-05": 19.6,
+        "HYDR-06": 15.35,
+        "SEAL-07": 18.42
       }
     },
     "generous": {
       "s1": {
-        "VALV-01": 14.25,
-        "PUMP-02": 14.25,
-        "ACTU-03": 2.15,
-        "GEAR-04": 14.25,
-        "SENS-05": 14.25,
-        "HYDR-06": 3.88,
-        "SEAL-07": 2.64
+        "VALV-01": 33.52,
+        "PUMP-02": 33.05,
+        "ACTU-03": 3.55,
+        "GEAR-04": 1.89,
+        "SENS-05": 10.13,
+        "HYDR-06": 3.51,
+        "SEAL-07": 5.17
       },
       "s2": {
-        "VALV-01": 10.41,
-        "PUMP-02": 10.14,
-        "ACTU-03": 16.92,
-        "GEAR-04": 10.95,
-        "SENS-05": 9.82,
-        "HYDR-06": 11.03,
-        "SEAL-07": 13.8
+        "VALV-01": 6.82,
+        "PUMP-02": 7.66,
+        "ACTU-03": 19.24,
+        "GEAR-04": 7.58,
+        "SENS-05": 7.16,
+        "HYDR-06": 7.23,
+        "SEAL-07": 14.61
       },
       "s3": {
-        "VALV-01": 1.2,
-        "PUMP-02": 1.2,
-        "ACTU-03": 1.2,
-        "GEAR-04": 1.2,
-        "SENS-05": 1.2,
-        "HYDR-06": 1.2,
-        "SEAL-07": 1.2
+        "VALV-01": 4.54,
+        "PUMP-02": 5.2,
+        "ACTU-03": 1.99,
+        "GEAR-04": 5.58,
+        "SENS-05": 11.6,
+        "HYDR-06": 5.83,
+        "SEAL-07": 8.73
       },
       "tot": {
-        "VALV-01": 25.87,
-        "PUMP-02": 25.6,
-        "ACTU-03": 20.28,
-        "GEAR-04": 26.4,
-        "SENS-05": 25.28,
-        "HYDR-06": 16.11,
-        "SEAL-07": 17.65
-      }
-    },
-    "hedge": {
-      "s1": {
-        "VALV-01": 9.98,
-        "PUMP-02": 9.35,
-        "ACTU-03": 2.46,
-        "GEAR-04": 7.74,
-        "SENS-05": 7.21,
-        "HYDR-06": 3.61,
-        "SEAL-07": 4.39
-      },
-      "s2": {
-        "VALV-01": 5.29,
-        "PUMP-02": 4.95,
-        "ACTU-03": 14.41,
-        "GEAR-04": 5.18,
-        "SENS-05": 4.25,
-        "HYDR-06": 5.92,
-        "SEAL-07": 10.08
-      },
-      "s3": {
-        "VALV-01": 3.77,
-        "PUMP-02": 4.77,
-        "ACTU-03": 1.89,
-        "GEAR-04": 4.71,
-        "SENS-05": 7.9,
-        "HYDR-06": 5.41,
-        "SEAL-07": 7.08
-      },
-      "tot": {
-        "VALV-01": 19.05,
-        "PUMP-02": 19.07,
-        "ACTU-03": 18.76,
-        "GEAR-04": 17.63,
-        "SENS-05": 19.36,
-        "HYDR-06": 14.94,
-        "SEAL-07": 21.55
+        "VALV-01": 44.87,
+        "PUMP-02": 45.91,
+        "ACTU-03": 24.78,
+        "GEAR-04": 15.06,
+        "SENS-05": 28.89,
+        "HYDR-06": 16.56,
+        "SEAL-07": 28.5
       }
     },
     "ofs_S1": {
       "s1": {
-        "VALV-01": 5.96,
-        "PUMP-02": 8.21,
-        "ACTU-03": 6.47,
-        "GEAR-04": 5.36,
-        "SENS-05": 6.47,
-        "HYDR-06": 6.97,
-        "SEAL-07": 6.97
+        "VALV-01": 7.07,
+        "PUMP-02": 7.32,
+        "ACTU-03": 4.04,
+        "GEAR-04": 10.94,
+        "SENS-05": 6.76,
+        "HYDR-06": 5.39,
+        "SEAL-07": 3.24
       },
       "s2": {
-        "VALV-01": 5.83,
-        "PUMP-02": 5.45,
-        "ACTU-03": 17.82,
-        "GEAR-04": 6.67,
-        "SENS-05": 5.02,
-        "HYDR-06": 6.28,
-        "SEAL-07": 12.35
+        "VALV-01": 5.11,
+        "PUMP-02": 5.67,
+        "ACTU-03": 16.12,
+        "GEAR-04": 5.61,
+        "SENS-05": 5.33,
+        "HYDR-06": 5.82,
+        "SEAL-07": 11.91
       },
       "s3": {
-        "VALV-01": 3.26,
-        "PUMP-02": 4.23,
-        "ACTU-03": 1.76,
-        "GEAR-04": 4.05,
-        "SENS-05": 5.13,
-        "HYDR-06": 4.75,
-        "SEAL-07": 6.44
+        "VALV-01": 3.55,
+        "PUMP-02": 4.15,
+        "ACTU-03": 1.89,
+        "GEAR-04": 4.12,
+        "SENS-05": 4.76,
+        "HYDR-06": 3.98,
+        "SEAL-07": 7.07
       },
       "tot": {
-        "VALV-01": 15.06,
-        "PUMP-02": 17.88,
-        "ACTU-03": 26.05,
-        "GEAR-04": 16.08,
-        "SENS-05": 16.62,
-        "HYDR-06": 18.0,
-        "SEAL-07": 25.76
+        "VALV-01": 15.73,
+        "PUMP-02": 17.14,
+        "ACTU-03": 22.05,
+        "GEAR-04": 20.66,
+        "SENS-05": 16.85,
+        "HYDR-06": 15.19,
+        "SEAL-07": 22.22
       }
     },
     "ofs_S2": {
       "s1": {
-        "VALV-01": 13.1,
-        "PUMP-02": 12.47,
-        "ACTU-03": 2.51,
-        "GEAR-04": 5.87,
-        "SENS-05": 7.49,
-        "HYDR-06": 3.46,
-        "SEAL-07": 4.25
+        "VALV-01": 15.63,
+        "PUMP-02": 15.82,
+        "ACTU-03": 3.79,
+        "GEAR-04": 4.56,
+        "SENS-05": 8.38,
+        "HYDR-06": 4.38,
+        "SEAL-07": 4.1
       },
       "s2": {
-        "VALV-01": 7.12,
-        "PUMP-02": 6.81,
-        "ACTU-03": 14.81,
-        "GEAR-04": 7.13,
-        "SENS-05": 6.23,
-        "HYDR-06": 7.78,
-        "SEAL-07": 11.11
+        "VALV-01": 6.24,
+        "PUMP-02": 6.42,
+        "ACTU-03": 13.25,
+        "GEAR-04": 6.38,
+        "SENS-05": 6.3,
+        "HYDR-06": 7.15,
+        "SEAL-07": 11.3
       },
       "s3": {
-        "VALV-01": 3.26,
-        "PUMP-02": 4.23,
-        "ACTU-03": 1.76,
-        "GEAR-04": 4.05,
-        "SENS-05": 5.13,
-        "HYDR-06": 4.75,
-        "SEAL-07": 6.44
+        "VALV-01": 3.55,
+        "PUMP-02": 4.15,
+        "ACTU-03": 1.89,
+        "GEAR-04": 4.12,
+        "SENS-05": 4.76,
+        "HYDR-06": 3.98,
+        "SEAL-07": 7.07
       },
       "tot": {
-        "VALV-01": 23.49,
-        "PUMP-02": 23.51,
-        "ACTU-03": 19.07,
-        "GEAR-04": 17.06,
-        "SENS-05": 18.85,
-        "HYDR-06": 15.99,
-        "SEAL-07": 21.81
+        "VALV-01": 25.41,
+        "PUMP-02": 26.39,
+        "ACTU-03": 18.93,
+        "GEAR-04": 15.06,
+        "SENS-05": 19.44,
+        "HYDR-06": 15.52,
+        "SEAL-07": 22.48
       }
     },
     "ofs_S3": {
       "s1": {
-        "VALV-01": 13.1,
-        "PUMP-02": 12.47,
-        "ACTU-03": 2.51,
-        "GEAR-04": 5.87,
-        "SENS-05": 7.49,
-        "HYDR-06": 3.46,
-        "SEAL-07": 4.25
+        "VALV-01": 15.63,
+        "PUMP-02": 15.82,
+        "ACTU-03": 3.79,
+        "GEAR-04": 4.56,
+        "SENS-05": 8.38,
+        "HYDR-06": 4.38,
+        "SEAL-07": 4.1
       },
       "s2": {
-        "VALV-01": 5.83,
-        "PUMP-02": 5.45,
-        "ACTU-03": 17.82,
-        "GEAR-04": 6.67,
-        "SENS-05": 5.02,
-        "HYDR-06": 6.28,
-        "SEAL-07": 12.35
+        "VALV-01": 5.11,
+        "PUMP-02": 5.67,
+        "ACTU-03": 16.12,
+        "GEAR-04": 5.61,
+        "SENS-05": 5.33,
+        "HYDR-06": 5.82,
+        "SEAL-07": 11.91
       },
       "s3": {
-        "VALV-01": 2.82,
-        "PUMP-02": 3.63,
-        "ACTU-03": 1.65,
-        "GEAR-04": 3.47,
-        "SENS-05": 4.2,
-        "HYDR-06": 4.05,
-        "SEAL-07": 5.24
+        "VALV-01": 3.88,
+        "PUMP-02": 4.64,
+        "ACTU-03": 2.05,
+        "GEAR-04": 4.61,
+        "SENS-05": 6.44,
+        "HYDR-06": 4.67,
+        "SEAL-07": 7.85
       },
       "tot": {
-        "VALV-01": 21.75,
-        "PUMP-02": 21.56,
-        "ACTU-03": 21.99,
-        "GEAR-04": 16.01,
-        "SENS-05": 16.71,
-        "HYDR-06": 13.79,
-        "SEAL-07": 21.84
+        "VALV-01": 24.63,
+        "PUMP-02": 26.13,
+        "ACTU-03": 21.96,
+        "GEAR-04": 14.78,
+        "SENS-05": 20.15,
+        "HYDR-06": 14.87,
+        "SEAL-07": 23.86
       }
     },
-    "over_S1": {
+    "hedge": {
       "s1": {
-        "VALV-01": 14.25,
-        "PUMP-02": 14.25,
-        "ACTU-03": 2.15,
-        "GEAR-04": 14.25,
-        "SENS-05": 14.25,
-        "HYDR-06": 3.88,
-        "SEAL-07": 2.64
+        "VALV-01": 9.92,
+        "PUMP-02": 10.15,
+        "ACTU-03": 3.96,
+        "GEAR-04": 8.96,
+        "SENS-05": 7.29,
+        "HYDR-06": 5.07,
+        "SEAL-07": 3.52
       },
       "s2": {
-        "VALV-01": 5.83,
-        "PUMP-02": 5.45,
-        "ACTU-03": 17.82,
-        "GEAR-04": 6.67,
-        "SENS-05": 5.02,
-        "HYDR-06": 6.28,
-        "SEAL-07": 12.35
+        "VALV-01": 4.76,
+        "PUMP-02": 5.08,
+        "ACTU-03": 13.56,
+        "GEAR-04": 5.03,
+        "SENS-05": 4.88,
+        "HYDR-06": 5.65,
+        "SEAL-07": 10.71
       },
       "s3": {
-        "VALV-01": 3.26,
-        "PUMP-02": 4.23,
-        "ACTU-03": 1.76,
-        "GEAR-04": 4.05,
-        "SENS-05": 5.13,
-        "HYDR-06": 4.75,
-        "SEAL-07": 6.44
+        "VALV-01": 3.76,
+        "PUMP-02": 4.53,
+        "ACTU-03": 2.07,
+        "GEAR-04": 4.53,
+        "SENS-05": 7.56,
+        "HYDR-06": 4.73,
+        "SEAL-07": 6.57
       },
       "tot": {
-        "VALV-01": 23.35,
-        "PUMP-02": 23.93,
-        "ACTU-03": 21.73,
-        "GEAR-04": 24.98,
-        "SENS-05": 24.41,
-        "HYDR-06": 14.91,
-        "SEAL-07": 21.44
-      }
-    },
-    "over_S2": {
-      "s1": {
-        "VALV-01": 13.1,
-        "PUMP-02": 12.47,
-        "ACTU-03": 2.51,
-        "GEAR-04": 5.87,
-        "SENS-05": 7.49,
-        "HYDR-06": 3.46,
-        "SEAL-07": 4.25
-      },
-      "s2": {
-        "VALV-01": 10.41,
-        "PUMP-02": 10.14,
-        "ACTU-03": 16.92,
-        "GEAR-04": 10.95,
-        "SENS-05": 9.82,
-        "HYDR-06": 11.03,
-        "SEAL-07": 13.8
-      },
-      "s3": {
-        "VALV-01": 3.26,
-        "PUMP-02": 4.23,
-        "ACTU-03": 1.76,
-        "GEAR-04": 4.05,
-        "SENS-05": 5.13,
-        "HYDR-06": 4.75,
-        "SEAL-07": 6.44
-      },
-      "tot": {
-        "VALV-01": 26.77,
-        "PUMP-02": 26.84,
-        "ACTU-03": 21.19,
-        "GEAR-04": 20.87,
-        "SENS-05": 22.45,
-        "HYDR-06": 19.25,
-        "SEAL-07": 24.5
-      }
-    },
-    "over_S3": {
-      "s1": {
-        "VALV-01": 13.1,
-        "PUMP-02": 12.47,
-        "ACTU-03": 2.51,
-        "GEAR-04": 5.87,
-        "SENS-05": 7.49,
-        "HYDR-06": 3.46,
-        "SEAL-07": 4.25
-      },
-      "s2": {
-        "VALV-01": 5.83,
-        "PUMP-02": 5.45,
-        "ACTU-03": 17.82,
-        "GEAR-04": 6.67,
-        "SENS-05": 5.02,
-        "HYDR-06": 6.28,
-        "SEAL-07": 12.35
-      },
-      "s3": {
-        "VALV-01": 1.2,
-        "PUMP-02": 1.2,
-        "ACTU-03": 1.2,
-        "GEAR-04": 1.2,
-        "SENS-05": 1.2,
-        "HYDR-06": 1.2,
-        "SEAL-07": 1.2
-      },
-      "tot": {
-        "VALV-01": 20.14,
-        "PUMP-02": 19.13,
-        "ACTU-03": 21.53,
-        "GEAR-04": 13.75,
-        "SENS-05": 13.72,
-        "HYDR-06": 10.94,
-        "SEAL-07": 17.81
+        "VALV-01": 18.44,
+        "PUMP-02": 19.76,
+        "ACTU-03": 19.59,
+        "GEAR-04": 18.53,
+        "SENS-05": 19.72,
+        "HYDR-06": 15.45,
+        "SEAL-07": 20.81
       }
     }
   },
@@ -2791,73 +2842,73 @@
     {
       "id": "S1_PUMP_msd_rate",
       "step": "Step1",
-      "golden": 12.47,
+      "golden": 15.82,
       "band": [
-        11.51,
-        12.85
+        15.06,
+        17.97
       ]
     },
     {
       "id": "S1_VALV_msd_rate",
       "step": "Step1",
-      "golden": 13.1,
+      "golden": 15.63,
       "band": [
-        12.08,
-        13.5
+        13.45,
+        17.03
       ]
     },
     {
       "id": "S1_GEAR_msd_rate",
       "step": "Step1",
-      "golden": 5.87,
+      "golden": 4.56,
       "band": [
-        5.69,
-        6.12
+        4.14,
+        4.83
       ]
     },
     {
       "id": "S2_ACTU_cog_rate",
       "step": "Step2",
-      "golden": 17.82,
+      "golden": 16.12,
       "band": [
-        17.23,
-        18.36
+        15.02,
+        16.61
       ]
     },
     {
       "id": "S2_SEAL_cog_rate",
       "step": "Step2",
-      "golden": 12.35,
+      "golden": 11.91,
       "band": [
-        11.74,
-        12.73
+        11.13,
+        13.11
       ]
     },
     {
       "id": "S2_GEAR_cog_rate",
       "step": "Step2",
-      "golden": 6.67,
+      "golden": 5.61,
       "band": [
-        6.25,
-        7.05
+        5.23,
+        6.21
       ]
     },
     {
       "id": "S3_SEAL_vib_rate",
       "step": "Step3",
-      "golden": 6.44,
+      "golden": 7.07,
       "band": [
-        6.25,
-        6.64
+        6.71,
+        7.29
       ]
     },
     {
       "id": "S3_SENS_vib_rate",
       "step": "Step3",
-      "golden": 5.13,
+      "golden": 4.76,
       "band": [
-        4.97,
-        6.23
+        4.61,
+        4.92
       ]
     }
   ]

@@ -2216,6 +2216,22 @@
    "move": "randomized voucher 2SLS / Wald LATE instrumental-variable estimation dropping a non-random prerequisite trial wave when an explicit voucher offer column and wave_code ship in the pilot table",
    "source": "ag_task10/runs/arch3_run1.md and arch3_run2.md (platform runs pasted 2026-12-08)",
    "quote": "Reduced-form voucher ITT = -0.008364 (SE 0.001004)... first stage = +0.297859 sensor share per voucher (F = 302.24); Wald/2SLS LATE = -0.028082 EUR M loss rate per year per EUR M TIV at full compliance... PREREQ_TRIAL_2025 was excluded"
+  },
+  {
+   "id": "R115",
+   "kind": "reflex",
+   "class": "modeling",
+   "move": "dynamic multi-day work-block fatigue accumulation with exponential rest-gap recovery Poisson MLE (F = F_start + K[1 - exp(-(d-1)/tau)], next-block F_start = 1 + rho^g(F_end - 1)) propagated day-by-day over the 2027 shift calendar, cracking 5 of 7 cells including all 3 compressed-schedule movers when daily SKU tonnage stays near flat",
+   "source": "ag_task5/runs/run1.md (v3 platform response pasted 2026-12-08)",
+   "quote": "I fit a dynamic Poisson fatigue model: at work-day d of a block, F = F_start + K [1 - exp(-(d-1)/tau)]; at a rest gap of g days between blocks, next-block F_start = 1 + rho^g (F_end - 1); rate per 1,000 hours = f + a(cell) F... VALV-01 12.685, PUMP-02 12.470, GEAR-04 5.960"
+  },
+  {
+   "id": "R116",
+   "kind": "reflex",
+   "class": "forecasting",
+   "move": "right-censored Weibull wear-out MLE combining completed tool removals with active right-censored fleet operating hours and integrating conditional survival S(u0+u)/S(u0) across 2027 planned station duty hours, matching 7 of 7 cells to 3 decimal places",
+   "source": "ag_task5/runs/run1.md (v3 platform response pasted 2026-12-08)",
+   "quote": "I treated all 75 removals as events and all 256 active legacy tools as right-censored at December 2026 cumulative hours. Maximum likelihood gave shape k = 3.9200524796, scale lambda = 3424.6589322471 duty-hours... integrated conditional survival over the year (20-panel midpoint rule)"
   }
  ]
 }

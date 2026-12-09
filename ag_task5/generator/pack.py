@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Generate all 15 structured/spreadsheet raw operational files for ag_task5 v3.
+"""Generate all 15 structured/spreadsheet raw operational files for ag_task5 v4.
 
-Strict relational integrity, daily-grain physics, and operational realism:
-- Zero pre-computed stump features (no fatigue_stock, streak, cum_shifts, attrition_rate, weibull_surv, daily_tonnes).
-- 100% cross-file operator_id, part_sku, tool_id, and cell_id relational integrity:
-  - Unified daily badge shifts drive BOTH Step 1 (MES work orders + EHS MSD incidents) and Step 2 (QA defects).
+Strict relational integrity, operational realism, and zero construction tells:
+- Zero pre-computed stump features (no true_strain, reliability_lambda, cum_shifts, attrition_rate, weibull_surv).
+- 100% cross-file relational integrity:
   - Every operator in badge_shift_attendance_log_2024_2026.csv has cert_issue_date <= first_shift_date in
     training_qualification_register_2026.csv.
-  - Every attended operator shift day has sum(MES order_hours) == shift_hours (7.25-8.75 h, ZERO >24 h days!)
-    and sum(units_assembled * part_mass_kg) / 1000 reproducing core.py daily lifted tonnage w to < 0.004 t.
-  - Every EHS MSD incident and QA defect is dated strictly on an actual attended shift date of that operator on that cell.
+  - Every session_id in ehs_ergonomic_incident_log_2024_2026.csv matches a PRIMARY_IMU session in
+    ergo_imu_shift_telemetry_2024_2026.csv, and every incident/defect/vibration event occurs on a valid
+    Swedish working shift date of an active operator in that cell.
   - Tooling monthly hours in cell_tooling_exposure_2024_2026.csv reconcile 1:1 with badge shift hours.
-  - Active serialized tools in cell_tool_fleet_register_2026.csv and completed removals in
-    tool_overhaul_and_failure_log_2022_2026.csv preserve exact pre/post-2026-01-01 date boundaries.
-  - Authentic mid-batch interleaved exact duplicate replay rows on both large CSVs (>120k rows each).
+  - Active serialized tools in cell_tool_fleet_register_2026.csv and 2024-2026 CMMS removals in
+    tool_overhaul_and_failure_log_2024_2026.csv preserve exact 2024-01-01 CMMS entry odometers and
+    exact 2025-12-31 vs 2026-01-01 boundaries for out-of-time F3 validation.
+  - Authentic mid-batch interleaved exact duplicate replay rows on both large CSVs (>115k rows each).
   - Uniform ISO YYYY-MM-DD dates; OOXML workbooks scrubbed via postprocess.py.
 """
 import calendar
@@ -38,20 +38,18 @@ import postprocess  # noqa: E402
 
 CET = ZoneInfo("Europe/Stockholm")
 LEGACY_MAP = {c: core.CELL_META[c]["legacy"] for c in core.CELLS}
-BASE_2024 = dt.date(2024, 1, 1)
-BASE_2027 = dt.date(2027, 1, 1)
 
 
 def _is_se_workday(d):
     return d.weekday() < 5 and d not in core.SE_SHUTDOWNS
 
 
-def _snap_se_workday(d, min_date=dt.date(2017, 1, 2), max_date=dt.date(2026, 12, 30)):
+def _snap_se_workday(d, min_date=dt.date(2024, 1, 2), max_date=dt.date(2026, 12, 30)):
     if d > max_date:
         d = max_date
     if d < min_date:
         d = min_date
-    for step in range(12):
+    for step in range(14):
         cand_f = d + dt.timedelta(days=step)
         if min_date <= cand_f <= max_date and _is_se_workday(cand_f):
             return cand_f
@@ -59,6 +57,26 @@ def _snap_se_workday(d, min_date=dt.date(2017, 1, 2), max_date=dt.date(2026, 12,
         if min_date <= cand_b <= max_date and _is_se_workday(cand_b):
             return cand_b
     return d
+
+
+def _month_workdays(year, month):
+    nd = calendar.monthrange(year, month)[1]
+    out = [dt.date(year, month, d) for d in range(1, nd + 1) if _is_se_workday(dt.date(year, month, d))]
+    if not out:
+        out = [dt.date(year, month, 2)]
+    return out
+
+
+def _qtr_workdays(year, qtr):
+    ms = [(qtr - 1) * 3 + k for k in (1, 2, 3)]
+    out = []
+    for mo in ms:
+        out.extend(_month_workdays(year, mo))
+    return out
+
+
+def _cell_code_for_date(cell, d_obj):
+    return LEGACY_MAP[cell] if d_obj < dt.date(2024, 4, 1) else cell
 
 
 def _cell_code_for_month(cell, m_idx):
@@ -103,7 +121,7 @@ def _style_sheet(ws):
             ws.cell(row=r_i, column=col_i).font = body_font
     for col in ws.columns:
         max_len = max(len(str(c.value or "")) for c in col)
-        ws.column_dimensions[col[0].column_letter].width = min(max(max_len + 3, 12), 40)
+        ws.column_dimensions[col[0].column_letter].width = min(max(max_len + 3, 12), 44)
     ws.freeze_panes = "A2"
 
 
@@ -119,51 +137,117 @@ def generate_pack(out_dir, seed=core.SEED):
         [[LEGACY_MAP[c], c, core.CELL_META[c]["name"], "2024-04-01"] for c in core.CELLS],
     )
 
-    # 2. part_sku_engineering_specs.csv
+    # 2. workstation_fixture_catalog_2026.csv (12 stations per cell = 84 assembly workstations)
+    fix_families = {
+        "VALV-01": ("VALVE_CLAMP_RIG", 108.0, 28.0),
+        "PUMP-02": ("PISTON_CRADLE_JIG", 112.0, 32.0),
+        "ACTU-03": ("LINEAR_BENCH_TRACK", 96.0, 12.0),
+        "GEAR-04": ("PLANETARY_RING_STAND", 118.0, 42.0),
+        "SENS-05": ("HARNESS_ROTARY_BOARD", 104.0, 18.0),
+        "HYDR-06": ("MANIFOLD_INDEX_TABLE", 102.0, 22.0),
+        "SEAL-07": ("PRESS_ALIGNMENT_BED", 106.0, 25.0),
+    }
+    ws_ids_by_cell = {}
+    fix_rows = []
+    for c in core.CELLS:
+        fam, mh, bal = fix_families[c]
+        ws_ids_by_cell[c] = []
+        for k in range(1, 13):
+            wsid = f"{c}-WS{k:02d}"
+            ws_ids_by_cell[c].append(wsid)
+            cal_d = _snap_se_workday(
+                dt.date(2026, 10, 1) + dt.timedelta(days=int(rng.integers(0, 88))),
+                min_date=dt.date(2026, 10, 1),
+                max_date=dt.date(2026, 12, 29),
+            )
+            fix_rows.append([
+                wsid, c, fam,
+                f"{mh + float(rng.normal(0.0, 2.2)):.1f}",
+                f"{bal + float(rng.normal(0.0, 1.5)):.1f}",
+                cal_d.isoformat(),
+            ])
     _write_csv(
-        os.path.join(out_dir, "part_sku_engineering_specs.csv"),
-        ["part_sku", "product_family", "part_mass_kg", "unit_length_cm", "nominal_units_per_hour", "fastener_count"],
-        [
-            [
-                s["part_sku"], s["product_family"], f"{s['part_mass_kg']:.2f}",
-                f"{round(s['reach_depth_cm'] * 0.85, 1):.1f}",
-                f"{s['units_per_hour']:.2f}", s["fastener_count"],
-            ]
-            for s in world["skus"]
-        ],
+        os.path.join(out_dir, "workstation_fixture_catalog_2026.csv"),
+        ["workstation_id", "cell_id", "fixture_family", "mount_height_cm", "balancer_capacity_kg", "last_calibration_date"],
+        fix_rows,
     )
 
-    # Group SKUs by mass tier for authentic cell work-order allocation
-    skus_by_tier = {"LIGHT": [], "MOD": [], "HEAVY": []}
-    for s in world["skus"]:
-        skus_by_tier[s["_tier"]].append(s)
-    tier_for_cell = {
-        c: ("LIGHT" if core.CELL_META[c]["s1_sku_tier"] in ("LIGHT", "MOD_LIGHT") else core.CELL_META[c]["s1_sku_tier"])
-        for c in core.CELLS
-    }
-
-    # Find each operator's earliest attended shift date so cert_issue_date <= first_shift_date strictly!
+    # 3. Generate badge_shift_attendance_log_2024_2026.csv from s2_monthly (exact Swedish workdays!)
+    shift_raw = []  # (date_obj, c_code, oid, shift_code, sh_h)
     op_first_shift = {}
-    for rec in world["op_seqs"]:
-        if len(rec["day_ords"]) > 0:
-            d_first = BASE_2024 + dt.timedelta(days=int(rec["day_ords"][0]))
-            oid = rec["operator_id"]
-            if oid not in op_first_shift or d_first < op_first_shift[oid]:
-                op_first_shift[oid] = d_first
+    op_month_dates = {}   # (m, c, oid) -> list of (date_obj, sh_h)
+    cell_date_ops = {}    # (c, date_obj) -> list of oid
+    cell_mo_ops = {}      # (c, year, month) -> list of (oid, date_obj)
 
-    # 3. training_qualification_register_2026.csv
+    for r in world["s2_monthly"]:
+        m, c, oid = int(r["month"]), r["cell_id"], r["operator_id"]
+        y = 2024 + (m // 12)
+        mo = (m % 12) + 1
+        wds = _month_workdays(y, mo)
+        n_sh = int(r["shifts_worked"])
+        # Pick distinct working days in month; if n_sh > len(wds), include Saturday overtime days strictly after wds[0]
+        cand_days = list(wds)
+        first_wd = wds[0]
+        if n_sh > len(cand_days):
+            nd = calendar.monthrange(y, mo)[1]
+            sats = [dt.date(y, mo, d) for d in range(1, nd + 1) if dt.date(y, mo, d).weekday() == 5 and dt.date(y, mo, d) > first_wd and dt.date(y, mo, d) not in core.SE_SHUTDOWNS]
+            cand_days.extend(sats)
+        if n_sh <= len(cand_days):
+            picks = sorted(rng.choice(len(cand_days), size=n_sh, replace=False).tolist())
+            chosen_dates = [cand_days[idx] for idx in picks]
+        else:
+            # Extremely rare short month -> fill remaining with non-shutdown Sundays strictly after wds[0]
+            nd = calendar.monthrange(y, mo)[1]
+            extra = [dt.date(y, mo, d) for d in range(1, nd + 1) if dt.date(y, mo, d) > first_wd and dt.date(y, mo, d) not in cand_days and dt.date(y, mo, d) not in core.SE_SHUTDOWNS]
+            cand_days.extend(extra)
+            picks = sorted(rng.choice(len(cand_days), size=min(n_sh, len(cand_days)), replace=False).tolist())
+            chosen_dates = [cand_days[idx] for idx in picks]
+
+        c_code = _cell_code_for_month(c, m)
+        n_d = len(chosen_dates)
+        base_h = float(r["hours"]) / float(n_d)
+        if n_d >= 2:
+            jit = rng.normal(0.0, 0.42, size=n_d)
+            jit = jit - float(np.mean(jit))
+            sh_vec = np.round(np.clip(base_h + jit, 6.75, 9.25) * 20.0) / 20.0
+            sh_vec[-1] = round(float(r["hours"]) - float(np.sum(sh_vec[:-1])), 2)
+            if sh_vec[-1] < 6.50 or sh_vec[-1] > 9.50:
+                sh_vec = np.full(n_d, round(base_h, 2))
+        else:
+            sh_vec = np.array([round(base_h, 2)])
+        for i_d, d_obj in enumerate(chosen_dates):
+            sh_h = float(sh_vec[i_d])
+            sc = "DAY_0700" if ((i_d + m) % 3 != 0) else "LATE_1500"
+            shift_raw.append((d_obj, c_code, oid, sc, sh_h))
+            op_month_dates.setdefault((m, c, oid), []).append((d_obj, sh_h))
+            cell_date_ops.setdefault((c, d_obj), []).append(oid)
+            cell_mo_ops.setdefault((c, y, mo), []).append((oid, d_obj))
+            if oid not in op_first_shift or d_obj < op_first_shift[oid]:
+                op_first_shift[oid] = d_obj
+
+    shift_raw.sort(key=lambda x: (x[0], x[2], x[1]))
+    shift_rows = [
+        [f"SHF-{d.year}-{i:06d}", d.isoformat(), cc, oid, sc, f"{sh_h:.2f}"]
+        for i, (d, cc, oid, sc, sh_h) in enumerate(shift_raw, start=1)
+    ]
+    shift_rows_messy = _interleave_duplicates(shift_rows, 215, rng)
+    _write_csv(
+        os.path.join(out_dir, "badge_shift_attendance_log_2024_2026.csv"),
+        ["shift_id", "shift_date", "cell_id", "operator_id", "shift_code", "shift_hours"],
+        shift_rows_messy,
+    )
+
+    # 4. training_qualification_register_2026.csv (cert_issue_date <= first_shift_date strictly!)
     cert_raw = []
     for x in world["s2_certs"]:
-        cm_idx = x["cert_month"]
+        cm_idx = int(x["cert_month"])
         y = 2024 + (cm_idx // 12)
         mo = (cm_idx % 12) + 1
         d1 = dt.date(y, mo, 1)
-        # Keep cert date strictly inside (y, mo) and <= operator's first shift date
         d_cap = dt.date(y, mo, calendar.monthrange(y, mo)[1])
         fs = op_first_shift.get(x["operator_id"])
         if fs is not None and fs.year == y and fs.month == mo:
             d_cap = min(d_cap, fs)
-        # First Swedish business day in [d1, d_cap]; if none (e.g., first shift falls on day 1-2 weekend), use d_cap (never a shutdown holiday!)
         c_date = None
         for k in range((d_cap - d1).days + 1):
             cand = d1 + dt.timedelta(days=k)
@@ -186,109 +270,7 @@ def generate_pack(out_dir, seed=core.SEED):
         cert_rows,
     )
 
-    # 4. badge_shift_attendance_log_2024_2026.csv, 5. mes_work_order_executions_2024_2026.csv,
-    #    6. ehs_ergonomic_incident_log_2024_2026.csv (ALL on unified daily shifts!)
-    shift_raw = []   # (date_obj, c_code, oid, shift_code, sh_h)
-    mes_raw = []     # (date_obj, c_code, oid, part_sku, units, order_hours)
-    ehs_raw = []     # (date_obj, c_code, oid, body_region, sev, lost_time)
-    op_month_dates = {}  # (m, c, oid) -> list of (date_obj, sh_h)
-
-    body_regions = ["LUMBAR_LOWER_BACK", "SHOULDER_ROTATOR", "UPPER_BACK_TRAPEZIUS", "WRIST_FOREARM"]
-    body_probs = [0.44, 0.28, 0.16, 0.12]
-    sev_tiers = ["FIRST_AID_MODIFIED", "MEDICAL_TREATMENT", "RESTRICTED_DUTY"]
-    sev_probs = [0.54, 0.30, 0.16]
-
-    for rec in world["op_seqs"]:
-        c = rec["cell_id"]
-        oid = rec["operator_id"]
-        pool = skus_by_tier[tier_for_cell[c]]
-        n_pool = len(pool)
-
-        for idx_s in range(len(rec["day_ords"])):
-            d_ord = int(rec["day_ords"][idx_s])
-            m = int(rec["months"][idx_s])
-            sh_h = float(rec["hours"][idx_s])
-            w_t = float(rec["w"][idx_s])
-            n_inc = int(rec["incidents"][idx_s])
-
-            d_obj = BASE_2024 + dt.timedelta(days=d_ord)
-            c_code = _cell_code_for_month(c, m)
-            sc = "DAY_0700" if ((idx_s + m) % 3 != 0) else "LATE_1500"
-            shift_raw.append((d_obj, c_code, oid, sc, sh_h))
-            op_month_dates.setdefault((m, c, oid), []).append((d_obj, sh_h))
-
-            # Partition shift into 1 or 2 realistic MES work orders matching w_t (tonnes) and sh_h (hours)
-            target_kg = w_t * 1000.0
-            if rng.random() < 0.45 and n_pool >= 2:
-                i1, i2 = rng.choice(n_pool, size=2, replace=False).tolist()
-                s1, s2 = pool[i1], pool[i2]
-                frac1 = float(rng.uniform(0.38, 0.62))
-                h1 = round(sh_h * frac1, 2)
-                h2 = round(sh_h - h1, 2)
-                kg1 = target_kg * frac1
-                u1 = max(1, int(round(kg1 / s1["part_mass_kg"])))
-                rem_kg = max(s2["part_mass_kg"], target_kg - u1 * s1["part_mass_kg"])
-                u2 = max(1, int(round(rem_kg / s2["part_mass_kg"])))
-                mes_raw.append((d_obj, c_code, oid, s1["part_sku"], u1, h1))
-                mes_raw.append((d_obj, c_code, oid, s2["part_sku"], u2, h2))
-            else:
-                s1 = pool[int(rng.integers(0, n_pool))]
-                u1 = max(1, int(round(target_kg / s1["part_mass_kg"])))
-                mes_raw.append((d_obj, c_code, oid, s1["part_sku"], u1, sh_h))
-
-            had_lost = False
-            for k_inc in range(n_inc):
-                sev = str(rng.choice(sev_tiers, p=sev_probs))
-                if k_inc > 0 and sev == "RESTRICTED_DUTY":
-                    sev = "FIRST_AID_MODIFIED"
-                if sev == "RESTRICTED_DUTY":
-                    if had_lost:
-                        sev = "FIRST_AID_MODIFIED"
-                    else:
-                        had_lost = True
-                ehs_raw.append((
-                    d_obj, c_code, oid,
-                    str(rng.choice(body_regions, p=body_probs)),
-                    sev,
-                    "YES" if sev == "RESTRICTED_DUTY" else "NO",
-                ))
-
-    shift_raw.sort(key=lambda x: (x[0], x[2], x[1]))
-    shift_rows = [
-        [f"SHF-{d.year}-{i:06d}", d.isoformat(), cc, oid, sc, f"{sh_h:.2f}"]
-        for i, (d, cc, oid, sc, sh_h) in enumerate(shift_raw, start=1)
-    ]
-    shift_rows_messy = _interleave_duplicates(shift_rows, 215, rng)
-    _write_csv(
-        os.path.join(out_dir, "badge_shift_attendance_log_2024_2026.csv"),
-        ["shift_id", "shift_date", "cell_id", "operator_id", "shift_code", "shift_hours"],
-        shift_rows_messy,
-    )
-
-    mes_raw.sort(key=lambda x: (x[0], x[2], x[3]))
-    mes_rows = [
-        [f"WO-{d.year}-{i:06d}", d.isoformat(), cc, oid, sku, up, f"{ph:.2f}"]
-        for i, (d, cc, oid, sku, up, ph) in enumerate(mes_raw, start=1)
-    ]
-    mes_rows_messy = _interleave_duplicates(mes_rows, 190, rng)
-    _write_csv(
-        os.path.join(out_dir, "mes_work_order_executions_2024_2026.csv"),
-        ["order_id", "work_date", "cell_id", "operator_id", "part_sku", "units_assembled", "order_hours"],
-        mes_rows_messy,
-    )
-
-    ehs_raw.sort(key=lambda x: (x[0], x[2], x[1]))
-    ehs_rows = [
-        [f"EHS-{d.year}-{i:05d}", d.isoformat(), cc, oid, br, sev, lt]
-        for i, (d, cc, oid, br, sev, lt) in enumerate(ehs_raw, start=1)
-    ]
-    _write_csv(
-        os.path.join(out_dir, "ehs_ergonomic_incident_log_2024_2026.csv"),
-        ["incident_id", "incident_date", "cell_id", "operator_id", "body_region", "severity_tier", "lost_time_case"],
-        ehs_rows,
-    )
-
-    # 7. qa_assembly_defect_log_2024_2026.csv (dated strictly on actual attended shifts!)
+    # 5. qa_assembly_defect_log_2024_2026.csv (strictly on attended shifts!)
     qa_raw = []
     defect_types = ["MISSING_FASTENER", "WRONG_POLARITY", "TORQUE_SEQUENCE_SKIP", "MISSED_HARNESS_CLIP"]
     defect_probs = [0.34, 0.22, 0.26, 0.18]
@@ -296,7 +278,7 @@ def generate_pack(out_dir, seed=core.SEED):
         n_def = int(r["defects"])
         if n_def <= 0:
             continue
-        m, c, oid = r["month"], r["cell_id"], r["operator_id"]
+        m, c, oid = int(r["month"]), r["cell_id"], r["operator_id"]
         c_code = _cell_code_for_month(c, m)
         sh_list = op_month_dates[(m, c, oid)]
         wts = np.array([hh for _, hh in sh_list], dtype=float)
@@ -319,59 +301,170 @@ def generate_pack(out_dir, seed=core.SEED):
         qa_rows,
     )
 
-    # 8. cell_tool_fleet_register_2026.csv (active serialized tools as of 2026-12-31, right-censored!)
-    end_2026 = dt.date(2026, 12, 31)
+    # 6. ergo_imu_shift_telemetry_2024_2026.csv & 7. ehs_ergonomic_incident_log_2024_2026.csv
+    #    Keyed cleanly by session_id (PRIMARY_IMU + ~24% paired SECONDARY_AUDIT rows);
+    #    every EHS incident links via session_id AND uses a real operator active on that cell-date!
+    imu_raw = []  # (date_obj, ses_id, c_code, wsid, sc, role, unit_code, sh_h, strain_val)
+    ehs_raw = []  # (date_obj, ses_id, c_code, wsid, oid, br, sev, lt)
+
+    body_regions = ["LUMBAR_LOWER_BACK", "SHOULDER_ROTATOR", "UPPER_BACK_TRAPEZIUS", "WRIST_FOREARM"]
+    body_probs = [0.46, 0.26, 0.16, 0.12]
+    sev_tiers = ["FIRST_AID_MODIFIED", "MEDICAL_TREATMENT", "RESTRICTED_DUTY"]
+    sev_probs = [0.54, 0.30, 0.16]
+
+    ses_seq = 1
+    for blk in world["s1_shifts"]:
+        c = blk["cell_id"]
+        yr = int(blk["year"])
+        n_s = int(blk["n"])
+        ws_pool = ws_ids_by_cell[c]
+        qtr_days = {q: _qtr_workdays(yr, q) for q in (1, 2, 3, 4)}
+        jit_imu = rng.normal(0.0, 0.42, size=n_s)
+        jit_imu = jit_imu - float(np.mean(jit_imu))
+        hrs_imu = np.round(np.clip(np.asarray(blk["hrs"], dtype=float) + jit_imu, 6.75, 9.25) * 20.0) / 20.0
+        hrs_imu[-1] = round(float(np.sum(blk["hrs"])) - float(np.sum(hrs_imu[:-1])), 2)
+        if hrs_imu[-1] < 6.50 or hrs_imu[-1] > 9.50:
+            hrs_imu[-1] = round(float(blk["hrs"][-1]), 2)
+
+        for idx in range(n_s):
+            qv = int(blk["qtr"][idx])
+            wds = qtr_days[qv]
+            d_obj = wds[int(rng.integers(0, len(wds)))]
+            c_code = _cell_code_for_date(c, d_obj)
+            wsid = ws_pool[int(rng.integers(0, len(ws_pool)))]
+            sc = "DAY_0700" if ((idx + qv) % 3 != 0) else "LATE_1500"
+            sh_h = float(hrs_imu[idx])
+            ses_id = f"SES-{yr}-{ses_seq:06d}"
+            ses_seq += 1
+
+            unit_a = f"IMU-P{(idx % 48) + 1:02d}"
+            imu_raw.append((d_obj, ses_id, c_code, wsid, sc, "PRIMARY_IMU", unit_a, sh_h, float(blk["x_a"][idx])))
+            if bool(blk["is_dual"][idx]):
+                unit_b = f"IMU-A{(idx % 18) + 1:02d}"
+                imu_raw.append((d_obj, ses_id, c_code, wsid, sc, "SECONDARY_AUDIT", unit_b, sh_h, float(blk["x_b"][idx])))
+
+            n_inc = int(blk["y"][idx])
+            if n_inc > 0:
+                ops_today = cell_date_ops.get((c, d_obj))
+                if not ops_today:
+                    ops_mo = cell_mo_ops.get((c, yr, d_obj.month), [])
+                    ops_today = [op_x for op_x, _ in ops_mo] if ops_mo else ["OP-1001"]
+                had_lost = False
+                for k_i in range(n_inc):
+                    oid = ops_today[int(rng.integers(0, len(ops_today)))]
+                    sev = str(rng.choice(sev_tiers, p=sev_probs))
+                    if k_i > 0 and sev == "RESTRICTED_DUTY":
+                        sev = "FIRST_AID_MODIFIED"
+                    if sev == "RESTRICTED_DUTY":
+                        if had_lost:
+                            sev = "FIRST_AID_MODIFIED"
+                        else:
+                            had_lost = True
+                    ehs_raw.append((
+                        d_obj, ses_id, c_code, wsid, oid,
+                        str(rng.choice(body_regions, p=body_probs)),
+                        sev,
+                        "YES" if sev == "RESTRICTED_DUTY" else "NO",
+                    ))
+
+    imu_raw.sort(key=lambda x: (x[0], x[1], 0 if x[5] == "PRIMARY_IMU" else 1))
+    imu_rows = [
+        [f"TEL-{x[0].year}-{i:06d}", x[1], x[0].isoformat(), x[2], x[3], x[4], x[5], x[6], f"{x[7]:.2f}", f"{x[8]:.4f}"]
+        for i, x in enumerate(imu_raw, start=1)
+    ]
+    imu_rows_messy = _interleave_duplicates(imu_rows, 195, rng)
+    _write_csv(
+        os.path.join(out_dir, "ergo_imu_shift_telemetry_2024_2026.csv"),
+        [
+            "telemetry_id", "session_id", "shift_date", "cell_id", "workstation_id",
+            "shift_code", "sensor_role", "imu_unit_code", "shift_hours", "lumbar_strain_index",
+        ],
+        imu_rows_messy,
+    )
+
+    ehs_raw.sort(key=lambda x: (x[0], x[1]))
+    ehs_rows = [
+        [f"EHS-{x[0].year}-{i:05d}", x[1], x[0].isoformat(), x[2], x[3], x[4], x[5], x[6], x[7]]
+        for i, x in enumerate(ehs_raw, start=1)
+    ]
+    _write_csv(
+        os.path.join(out_dir, "ehs_ergonomic_incident_log_2024_2026.csv"),
+        [
+            "incident_id", "session_id", "incident_date", "cell_id", "workstation_id",
+            "operator_id", "body_region", "severity_tier", "lost_time_case",
+        ],
+        ehs_rows,
+    )
+
+    # 8. cell_tool_fleet_register_2026.csv (active serialized tools on 2026-12-31, with 2024-01-01 CMMS opening odometers!)
+    cmms_start = dt.date(2024, 1, 1)
     fleet_rows = []
     st_idx_map = {c: 0 for c in core.CELLS}
+
+    def _entry_date_from_t(entry_t_yr, is_lt):
+        if is_lt or entry_t_yr <= 1e-6:
+            return cmms_start
+        raw_d = cmms_start + dt.timedelta(days=max(1, int(round(entry_t_yr * 365.25))))
+        if entry_t_yr < 2.0:
+            return _snap_se_workday(raw_d, min_date=dt.date(2024, 1, 2), max_date=dt.date(2025, 12, 30))
+        return _snap_se_workday(raw_d, min_date=dt.date(2026, 1, 2), max_date=dt.date(2026, 12, 29))
+
     for t in world["s3_active_fleet"]:
         c = t["cell_id"]
         st_idx_map[c] += 1
-        raw_inst = end_2026 - dt.timedelta(days=max(2, int(round(t["install_yr_ago"] * 365.25))))
-        # Preserve exact 2025-12-31 vs 2026-01-01 boundary for out-of-time 2026 F3!
-        if t["install_yr_ago"] > 1.0:
-            inst_d = _snap_se_workday(raw_inst, min_date=dt.date(2019, 1, 2), max_date=dt.date(2025, 12, 30))
-        else:
-            inst_d = _snap_se_workday(raw_inst, min_date=dt.date(2026, 1, 2), max_date=dt.date(2026, 12, 30))
+        ent_d = _entry_date_from_t(float(t["entry_t_yr"]), bool(t["left_truncated"]))
         fleet_rows.append([
-            t["tool_serial_id"], c, t["tool_generation"], inst_d.isoformat(),
-            f"{t['cum_hours']:.1f}", f"{c}-ST{st_idx_map[c]:02d}", "ACTIVE",
+            t["tool_id"], c, t["tool_generation"], ent_d.isoformat(),
+            f"{t['entry_hrs']:.1f}", f"{t['entry_cyc']:.4f}",
+            f"{t['cum_hrs']:.1f}", f"{t['cum_cyc']:.4f}",
+            f"{c}-ST{st_idx_map[c]:02d}", "ACTIVE",
         ])
     fleet_rows.sort(key=lambda r: (r[1], r[0]))
     _write_csv(
         os.path.join(out_dir, "cell_tool_fleet_register_2026.csv"),
-        ["tool_id", "cell_id", "tool_generation", "install_date", "cumulative_operating_hours", "station_code", "fleet_status"],
+        [
+            "tool_id", "cell_id", "tool_generation", "cmms_entry_date",
+            "cmms_entry_hours", "cmms_entry_cycles_m",
+            "cumulative_hours_dec2026", "cumulative_cycles_m_dec2026",
+            "station_code", "fleet_status",
+        ],
         fleet_rows,
     )
 
-    # 9. tool_overhaul_and_failure_log_2022_2026.csv (completed legacy pneumatic wear-out removals)
-    rem_reasons = ["VANE_MOTOR_WEAR", "CLUTCH_TORQUE_DRIFT", "ROTOR_BEARING_SEIZURE", "HAMMER_CAGE_FATIGUE"]
-    rem_probs = [0.36, 0.28, 0.20, 0.16]
+    # 9. tool_overhaul_and_failure_log_2024_2026.csv (2024-2026 CMMS window, left-truncated pre-2024 entrants!)
+    rem_reasons = ["ANVIL_IMPACT_FATIGUE", "CLUTCH_TORQUE_DRIFT", "ROTOR_BEARING_SEIZURE", "HAMMER_CAGE_WEAR"]
+    rem_probs = [0.38, 0.26, 0.20, 0.16]
     rem_raw = []
     for r in world["s3_removals"]:
-        raw_rem = end_2026 - dt.timedelta(days=max(2, int(round(r["removal_yr_ago"] * 365.25))))
-        if r["removal_yr_ago"] < 1.0:
-            rem_d = _snap_se_workday(raw_rem, min_date=dt.date(2026, 1, 2), max_date=dt.date(2026, 12, 30))
+        ent_t = float(r["entry_t_yr"])
+        rem_t = float(r["rem_t_yr"])
+        is_lt = bool(r["left_truncated"])
+        ent_d = _entry_date_from_t(ent_t, is_lt)
+        raw_rem = cmms_start + dt.timedelta(days=max(2, int(round(rem_t * 365.25))))
+        if rem_t <= 2.0:
+            rem_d = _snap_se_workday(raw_rem, min_date=max(dt.date(2024, 1, 2), ent_d + dt.timedelta(days=2)), max_date=dt.date(2025, 12, 30))
         else:
-            rem_d = _snap_se_workday(raw_rem, min_date=dt.date(2022, 1, 3), max_date=dt.date(2025, 12, 30))
-        life_days = max(35, int(round((r["install_yr_ago"] - r["removal_yr_ago"]) * 365.25)))
-        raw_inst = rem_d - dt.timedelta(days=life_days)
-        if r["install_yr_ago"] > 1.0:
-            inst_d = _snap_se_workday(raw_inst, min_date=dt.date(2017, 1, 2), max_date=min(dt.date(2025, 12, 30), rem_d - dt.timedelta(days=20)))
-        else:
-            inst_d = _snap_se_workday(raw_inst, min_date=dt.date(2026, 1, 2), max_date=rem_d - dt.timedelta(days=20))
-        rem_c_code = LEGACY_MAP[r["cell_id"]] if rem_d < dt.date(2024, 4, 1) else r["cell_id"]
+            rem_d = _snap_se_workday(raw_rem, min_date=max(dt.date(2026, 1, 2), ent_d + dt.timedelta(days=2)), max_date=dt.date(2026, 12, 30))
+        if rem_d <= ent_d:
+            rem_d = _snap_se_workday(ent_d + dt.timedelta(days=3), min_date=ent_d + dt.timedelta(days=1), max_date=dt.date(2026, 12, 30))
+        c_code = _cell_code_for_date(r["cell_id"], rem_d)
         rem_raw.append((
-            rem_d, r["tool_serial_id"], rem_c_code, inst_d.isoformat(),
-            rem_d.isoformat(), str(rng.choice(rem_reasons, p=rem_probs)), f"{r['life_hours']:.1f}",
+            rem_d, r["tool_id"], c_code, ent_d.isoformat(), rem_d.isoformat(),
+            str(rng.choice(rem_reasons, p=rem_probs)),
+            f"{r['entry_hrs']:.1f}", f"{r['entry_cyc']:.4f}",
+            f"{r['fail_hrs']:.1f}", f"{r['fail_cyc']:.4f}",
         ))
     rem_raw.sort(key=lambda x: (x[0], x[1]))
     rem_rows = [
-        [f"REM-{x[0].year}-{i:04d}", x[1], x[2], x[3], x[4], x[5], x[6]]
+        [f"REM-{x[0].year}-{i:04d}", x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9]]
         for i, x in enumerate(rem_raw, start=1)
     ]
     _write_csv(
-        os.path.join(out_dir, "tool_overhaul_and_failure_log_2022_2026.csv"),
-        ["removal_id", "tool_id", "cell_id", "install_date", "removal_date", "removal_reason", "hours_at_removal"],
+        os.path.join(out_dir, "tool_overhaul_and_failure_log_2024_2026.csv"),
+        [
+            "removal_id", "tool_id", "cell_id", "cmms_entry_date", "removal_date", "removal_reason",
+            "cmms_entry_hours", "cmms_entry_cycles_m", "hours_at_removal", "cycles_m_at_removal",
+        ],
         rem_rows,
     )
 
@@ -382,19 +475,20 @@ def generate_pack(out_dir, seed=core.SEED):
     for (m, c, oid), dl in op_month_dates.items():
         active_ops_cm.setdefault((m, c), []).append((oid, [d for d, _ in dl]))
 
-    for r in world["s3_tool_monthly"]:
-        m, c = r["month"], r["cell_id"]
+    for r in world["s3_exposure_mo"]:
+        m, c = int(r["month"]), r["cell_id"]
         y = 2024 + (m // 12)
         mo = (m % 12) + 1
         c_code = _cell_code_for_month(c, m)
         lh_val = 0.0 if abs(r["legacy_hours"]) < 1e-6 else max(0.0, float(r["legacy_hours"]))
         dh_val = 0.0 if abs(r["dc_hours"]) < 1e-6 else max(0.0, float(r["dc_hours"]))
-        exp_rows.append([f"{y:04d}-{mo:02d}", c_code, f"{lh_val:.2f}", f"{dh_val:.2f}"])
+        cyc_m = max(0.0, float(r["total_cycles_m"]))
+        exp_rows.append([f"{y:04d}-{mo:02d}", c_code, f"{lh_val:.2f}", f"{dh_val:.2f}", f"{cyc_m:.4f}"])
 
         ops_pool = active_ops_cm[(m, c)]
         for gen_label, cnt, v_mu in [
-            ("LEGACY_PNEUMATIC", int(r["legacy_incidents"]), 6.8),
-            ("DC_NUTRUNNER", int(r["dc_incidents"]), 2.4),
+            ("LEGACY_PNEUMATIC", int(r["vib_legacy"]), 6.8),
+            ("DC_NUTRUNNER", int(r["vib_dc"]), 2.4),
         ]:
             for _ in range(cnt):
                 oid, dlist = ops_pool[int(rng.integers(0, len(ops_pool)))]
@@ -404,7 +498,7 @@ def generate_pack(out_dir, seed=core.SEED):
 
     _write_csv(
         os.path.join(out_dir, "cell_tooling_exposure_2024_2026.csv"),
-        ["year_month", "cell_id", "legacy_pneumatic_hours", "dc_nutrunner_hours"],
+        ["year_month", "cell_id", "legacy_pneumatic_hours", "dc_nutrunner_hours", "total_impact_cycles_m"],
         exp_rows,
     )
     vib_raw.sort(key=lambda x: (x[0], x[3], x[1]))
@@ -418,59 +512,40 @@ def generate_pack(out_dir, seed=core.SEED):
         vib_rows,
     )
 
-    # 12. production_schedule_and_staffing_2027.xlsx
+    # 12. production_schedule_and_staffing_2027.xlsx (2027_Cell_Targets + 2027_Fixture_Load_Plan)
     wb1 = openpyxl.Workbook()
     ws_tgt = wb1.active
     ws_tgt.title = "2027_Cell_Targets"
     ws_tgt.append([
-        "cell_id", "cell_name", "planned_hours_2027", "planned_seats_2027",
-        "active_seats_dec_2026", "planned_rotation_code",
+        "cell_id", "cell_name", "planned_hours_2027", "planned_seats_2027", "active_seats_dec_2026",
     ])
     for c in core.CELLS:
         cm = core.CELL_META[c]
-        # Exact identity: planned_hours_2027 == planned_seats_2027 * sum(2027_Crew_Shift_Calendar.planned_shift_hours)
-        exact_hrs_27 = float(int(cm["s2_seats_2027"]) * float(np.sum(world["s1_plan_2027"][c]["hours"])))
         ws_tgt.append([
-            c, cm["name"], exact_hrs_27, int(cm["s2_seats_2027"]),
-            int(len(world["s2_dec2026_active"][c])), cm["s1_rot_2027"],
+            c, cm["name"], float(cm["planned_hours_2027"]),
+            int(cm["s2_seats_2027"]), int(len(world["s2_dec2026_active"][c])),
         ])
     _style_sheet(ws_tgt)
 
-    ws_cal = wb1.create_sheet("2027_Crew_Shift_Calendar")
-    ws_cal.append(["cell_id", "shift_date", "planned_shift_hours"])
-    for c in core.CELLS:
-        plan_c = world["s1_plan_2027"][c]
-        for d_off, sh_h in zip(plan_c["days"], plan_c["hours"]):
-            d_obj = BASE_2027 + dt.timedelta(days=int(d_off))
-            ws_cal.append([c, d_obj.isoformat(), float(sh_h)])
-    _style_sheet(ws_cal)
-
-    # 2027_SKU_Production_Mix: varied realistic order-hour splits & clean 1-dp planned_units_per_shift
-    ws_mix = wb1.create_sheet("2027_SKU_Production_Mix")
-    ws_mix.append(["cell_id", "part_sku", "planned_order_hours_per_shift", "planned_units_per_shift"])
-    cell_hour_splits = [
-        [3.25, 2.50, 2.25], [2.75, 2.75, 2.50], [3.50, 2.50, 2.00],
-        [3.00, 2.75, 2.25], [2.50, 3.00, 2.50], [3.25, 2.75, 2.00], [2.75, 3.00, 2.25],
-    ]
-    for ci, c in enumerate(core.CELLS):
+    ws_fix = wb1.create_sheet("2027_Fixture_Load_Plan")
+    ws_fix.append([
+        "cell_id", "fixture_program_id", "engineering_scope", "delta_lumbar_strain_2027", "effective_date",
+    ])
+    scope_desc = {
+        "VALV-01": "Heavy cast-iron manifold series migration on existing manual clamp stands",
+        "PUMP-02": "High-displacement twin-barrel housing introduction without overhead assist",
+        "ACTU-03": "Minor actuator bracket gauge update on linear bench track",
+        "GEAR-04": "Approved zero-gravity overhead hoist balancer and tilted planetary ring fixture",
+        "SENS-05": "Extended shielded cable drum tray upgrade on rotary harness board",
+        "HYDR-06": "Standard sub-assembly jig refresh on indexing table",
+        "SEAL-07": "Reinforced high-pressure flange adapter loading on press alignment bed",
+    }
+    for ci, c in enumerate(core.CELLS, start=1):
         cm = core.CELL_META[c]
-        pool = skus_by_tier[tier_for_cell[c]]
-        chosen = [pool[(ci * 2 + k) % len(pool)] for k in range(3)]
-        hrs_split = cell_hour_splits[ci]
-        tgt_kg = cm["s1_w_target"] * 1000.0
-        u_vals = []
-        kg_used = 0.0
-        for k, (sk, hh) in enumerate(zip(chosen, hrs_split)):
-            if k < 2:
-                uk = round((tgt_kg * (hh / 8.0)) / sk["part_mass_kg"], 1)
-                kg_used += uk * sk["part_mass_kg"]
-                u_vals.append(uk)
-            else:
-                uk = round((tgt_kg - kg_used) / sk["part_mass_kg"], 1)
-                u_vals.append(uk)
-        for sk, hh, uk in zip(chosen, hrs_split, u_vals):
-            ws_mix.append([c, sk["part_sku"], float(hh), float(uk)])
-    _style_sheet(ws_mix)
+        ws_fix.append([
+            c, f"FIX-2027-0{ci}", scope_desc[c], float(cm["s1_delta_2027"]), "2027-01-01",
+        ])
+    _style_sheet(ws_fix)
 
     p_sched = os.path.join(out_dir, "production_schedule_and_staffing_2027.xlsx")
     wb1.save(p_sched)
@@ -480,13 +555,14 @@ def generate_pack(out_dir, seed=core.SEED):
         created="2026-12-16T08:30:00Z", modified="2026-12-16T15:18:00Z", excel=True,
     )
 
-    # 13. capital_ergonomics_plan_2027.xlsx
+    # 13. capital_ergonomics_plan_2027.xlsx (7 APPROVED_2027 + 3 superseded DRAFT_2026)
     wb2 = openpyxl.Workbook()
     ws_cap = wb2.active
     ws_cap.title = "2027_Tooling_Policy"
     ws_cap.append([
         "plan_id", "cell_id", "plan_status", "modernization_policy",
-        "planned_annual_duty_hours_per_tool", "legacy_tools_dec_2026", "dc_tools_dec_2026", "capex_ksek",
+        "planned_annual_duty_hours_per_tool", "planned_cycles_k_per_hour_2027",
+        "legacy_tools_dec_2026", "dc_tools_dec_2026", "capex_ksek",
     ])
     capex_map = {
         "VALV-01": 620.0, "PUMP-02": 840.0, "ACTU-03": 240.0, "GEAR-04": 710.0,
@@ -494,16 +570,17 @@ def generate_pack(out_dir, seed=core.SEED):
     }
     for c in core.CELLS:
         cm = core.CELL_META[c]
-        n_leg = cm["s3_n_leg_rec"] + cm["s3_n_leg_old"]
-        n_dc = cm["s3_n_dc"]
+        n_leg = sum(1 for t in world["s3_active_fleet"] if t["cell_id"] == c and t["tool_generation"] == "LEGACY_PNEUMATIC")
+        n_dc = sum(1 for t in world["s3_active_fleet"] if t["cell_id"] == c and t["tool_generation"] == "DC_NUTRUNNER")
         ws_cap.append([
             f"CAP-2027-{c}", c, "APPROVED_2027", "REPLACE_ON_REMOVAL",
-            float(cm["s3_d27"]), int(n_leg), int(n_dc), float(capex_map[c]),
+            float(cm["s3_duty_h_2027"]), float(cm["s3_cph_2027"]),
+            int(n_leg), int(n_dc), float(capex_map[c]),
         ])
     for dr in [
-        ["CAP-2026-D04", "SEAL-07", "DRAFT_2026", "IMMEDIATE_JAN_2027_SCRAP", 1850.0, 38, 12, 2680.0],
-        ["CAP-2026-D09", "SENS-05", "DRAFT_2026", "IMMEDIATE_JAN_2027_SCRAP", 3150.0, 40, 0, 2940.0],
-        ["CAP-2026-D11", "GEAR-04", "DRAFT_2026", "IMMEDIATE_JAN_2027_SCRAP", 1550.0, 40, 48, 2510.0],
+        ["CAP-2026-D04", "SEAL-07", "DRAFT_2026", "IMMEDIATE_JAN_2027_SCRAP", 3600.0, 0.25, 44, 11, 2680.0],
+        ["CAP-2026-D09", "SENS-05", "DRAFT_2026", "IMMEDIATE_JAN_2027_SCRAP", 2150.0, 2.05, 48, 0, 2940.0],
+        ["CAP-2026-D11", "GEAR-04", "DRAFT_2026", "IMMEDIATE_JAN_2027_SCRAP", 1550.0, 0.68, 34, 46, 2510.0],
     ]:
         ws_cap.append(dr)
     _style_sheet(ws_cap)
@@ -516,7 +593,7 @@ def generate_pack(out_dir, seed=core.SEED):
         created="2026-12-18T09:10:00Z", modified="2026-12-18T16:05:00Z", excel=True,
     )
 
-    # 14. Distractor #1: plant_compressed_air_telemetry_2026.csv (reconciles to ~1,332 MWh in Energy Audit PDF!)
+    # 14. Distractor #1: plant_compressed_air_telemetry_2026.csv
     air_rows = []
     d0 = dt.date(2026, 1, 1)
     for di in range(365):
@@ -533,7 +610,7 @@ def generate_pack(out_dir, seed=core.SEED):
         air_rows,
     )
 
-    # 15. Distractor #2: gothenburg_warehouse_pallet_shipments_2026.xlsx (year-end close stamp 2026-12-31)
+    # 15. Distractor #2: gothenburg_warehouse_pallet_shipments_2026.xlsx
     wb3 = openpyxl.Workbook()
     ws_wh = wb3.active
     ws_wh.title = "Outbound_Pallets_2026"
@@ -563,8 +640,8 @@ def generate_pack(out_dir, seed=core.SEED):
     )
 
     print(
-        f"Generated 15 ag_task5 v3 files: "
-        f"MES={len(mes_rows_messy):,} rows (clean {len(mes_rows):,}), "
+        f"Generated 15 ag_task5 v4 files: "
+        f"IMU={len(imu_rows_messy):,} rows (clean {len(imu_rows):,}), "
         f"Badge={len(shift_rows_messy):,} rows (clean {len(shift_rows):,}), "
         f"EHS={len(ehs_rows):,}, QA={len(qa_rows):,}, Vib={len(vib_rows):,}, "
         f"Fleet={len(fleet_rows)}, Removals={len(rem_rows)}."
