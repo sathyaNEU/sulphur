@@ -8,10 +8,11 @@ effort: high
 
 # /fix-rubric
 
-The build in `$ARGUMENTS` came back from `/triage-runs` with `FIX_ASKS`: analytical losses, yet the average or the
-stronger run reached 50, because the runs earned steps whose only difficulty was a reflex, a hard step carried too
-small a share, or the losses sat on one hard step. A run that misses one step keeps 60 to 75 on the v6 shape, so each
-run must miss two or more hard steps and the call. Steps both runs lost as the chain predicts stay; boxed at one hour.
+The build in `$ARGUMENTS` came back from `/triage-runs` with `FIX_ASKS`: analytical losses, yet the average reached
+50, because the runs earned steps whose only difficulty was a reflex, a hard step carried too small a share, or the
+losses sat on one hard step. A run that misses one step keeps 60 to 75 on the v6 shape, so the pair averages under 50
+only when its runs miss two or more hard steps and the call: rework so a careful run does (one run above 50 is fine
+when the average holds). Steps both runs lost as the chain predicts stay; boxed at one hour.
 
 **The core is the architect's.** Spawn one `stump-architect` with `runs/triage.md` (the stronger run's earned results
 first) to rework `generator/core.py`, the note's `## Stump core` and `## Build brief`; this thread executes the brief

@@ -82,7 +82,8 @@ repaired (pipeline status DRAWING, DESIGN, BUILD, PAUSED, RETURNED), WARN on bui
 Builds whose card was registered before skeleton.RULE_FROM meet both as WARN; every later build meets them as FAIL.
 `--precedents` prints the catalogue.
 
-The rubric lines (the review reads its strongest run, which loses fewer stumps than the platform's two). From the
+The rubric lines (built against the strongest careful run, which loses fewer stumps than the platform's two; the bar
+is the pair's average under 50). From the
 factorial: a run that loses one stump and nothing else keeps the thorough score less the results that stump moves
 (and the recommendation where the call moves), and that has to be 50 or under for every stump; the careful but
 hurried pass, which is the reflex route, earns 30 or under. FAIL for a build in flight whose card was registered
@@ -545,7 +546,7 @@ def core_contract(task_dir):
 
 
 def rubric_rows(task_dir, E, table, score, scale):
-    """The review reads its strongest run: what a run that loses one stump and nothing else still earns on the cut
+    """Built against the strongest careful run: what a run that loses one stump and nothing else still earns on the cut
     pack (the thorough score less the results that stump moves and, where the call moves, the recommendation), and
     what the reflex route earns. FAIL for a build in flight under the core contract, WARN otherwise."""
     rows = []

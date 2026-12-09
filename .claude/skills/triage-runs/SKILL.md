@@ -20,8 +20,9 @@ here: the platform's two runs are the only evidence.
    `runs/triage.md`) and the `determinism-judge` in holistic mode (writes `runs/holistic_check_v6.md`). This command
    licenses both. First `python3 .claude/skills/determinism-check/holistic.py taskNN --check` must exit 0.
 4. **Read both against the design note.** Losses where the `## Effort test` priced them are the design working; a
-   result a run earned that was priced lost is a reflex (its line goes to `precedents.json`). Each run should miss two
-   or more hard steps and the call. Record the audit in `pipeline.json` `holistic` (the entry `/holistic-check` gives)
+   result a run earned that was priced lost is a reflex (its line goes to `precedents.json`). The pair should average
+   under 50 with both runs missing the call for analytical reasons; one run above 50 is fine when the average holds
+   (the review guide's FX pair ran 52 and 34). Record the audit in `pipeline.json` `holistic` (the entry `/holistic-check` gives)
    and say in one line each where it and the triage disagree. Nothing is fixed on the in-house audit: a failed one
    goes on top of the hand-over with its must_fix list and `Routes:` line, and the author decides.
 5. **Write the stump answer into `submission.md` now**, mandatory, before the scores and whatever the route:

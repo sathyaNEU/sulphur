@@ -46,11 +46,15 @@ Pinning-list conventions (never the golden's values) to vary the field's ways; a
    Across the line it counts unless a figure you compute from the shipped files refutes it (quote file and figure).
    A constant no file holds is a fork, whatever the blocks say.
 3. **The box and the seeds**: every valid route run in code (it reaches the call inside its step's band), every wrong
-   approach's pin checked; every random step states its seed and holds its call at two other seeds.
-4. **No runs yet**: a rival counts when a competent analyst would plausibly adopt it from the prompt as written.
-5. **The blocks rebuild on their own**: a rule you had to guess, or a figure that reads two ways, is a FIX_NOW
+   approach's pin checked and its figure and call recomputed, every Step-by-Step sub-step's hurried figure recomputed
+   (the review checks claims about what a shortcut gives; one that does not reproduce is a FIX_NOW naming it); every
+   random step states its seed and holds its call at two other seeds.
+4. **The population as named**: price the population the prompt literally names by the blocks' own steps; a call that
+   differs from the golden's there is NOT_DETERMINISTIC (the review guide's "prices a group you recount yourself").
+5. **No runs yet**: a rival counts when a competent analyst would plausibly adopt it from the prompt as written.
+6. **The blocks rebuild on their own**: a rule you had to guess, or a figure that reads two ways, is a FIX_NOW
    naming the missing sentence or both places.
-6. **Never price difficulty**: Part C, Part D and stump power belong to the build's own gates before the runs.
+7. **Never price difficulty**: Part C, Part D and stump power belong to the build's own gates before the runs.
 
 **Report**, short where a step passes: **Verdict** DETERMINISTIC or NOT_DETERMINISTIC (DETERMINISTIC with
 SOLUTION_WRONG when the call is forced and only the blocks need repair; not_pinned is NOT_DETERMINISTIC).
@@ -64,7 +68,7 @@ answer, and **Fix**: where (prompt, input_files, solution or none) and the exact
 ## Holistic mode: Step 0 to Output, every part in order (about 90 tool calls)
 
 Part B reads both runs (the convention check where both reached one alternative); Part C's rubric comes from your own
-reproduction, internal and frozen before each run is graded once on every content criterion. Rules 1 to 3 hold.
+reproduction, internal and frozen before each run is graded once on every content criterion. Rules 1 to 4 hold.
 - Reconstruct each run's figures in code where its response does not say how, and name the route that reproduces
   them; a rival that reproduces a run's figures with nothing quoted against it is not_pinned.
 - Part D runs in code on the shipped data: the obvious shortcut on every hard step (inside the band with the same

@@ -1,23 +1,29 @@
-# The stump library: the client's 17 end-to-end examples, read as moves
+# The stump library: the client's 19 accepted examples, read as moves
 
 Source: `guidelines/client/examples-and-prompts-2026-12-08.md` (the 17 end-to-end examples, and example prompts by
-domain group). Real tasks that stumped frontier runs at depth 4 or 5, two-run means of about 0.03 to 0.55. Where
-their runs lost is in `precedents.json` (L56 to L67, L72 to L113, N49 to N51), so a step built on one of these moves
-cites a loss of the right class.
+domain group) and `guidelines/client/review-guide-2026-12-08.md` (the reviewer guide's two examples accepted under the
+December 7 standard, G1 and G2 below). Real tasks that stumped frontier runs at depth 4 or 5, two-run means of about
+0.03 to 0.55. Where their runs lost is in `precedents.json` (L56 to L67, L72 to L113, N49 to N51, L114 to L119), so a
+step built on one of these moves cites a loss of the right class.
 
 **A generator, not a list.** Learn the move, never the task: no example's chain, question template, answer shape or
-file roles comes back (`skeleton.py check` holds all 17). Each move below is a pattern of three parts (the default a
+file roles comes back (`skeleton.py check` holds all 19). Each move below is a pattern of three parts (the default a
 run takes, the estimator the golden builds, the check only the golden passes); the recipe at the end turns patterns
 into new stumps from this dataset's own process.
 
-## What all 17 share
+## What all 19 share
 1. **One threshold decision, several layers**: a budget, tier, ceiling, rung, hurdle or limit, and an estimate built
    from two to four multiplied or added layers. Each hard step owns one layer.
 2. **Each hard step is a quantity the obvious source gets wrong**, fixed by a fitted or rebuilt estimate from a
    different file (a joint fit, a history rebuilt unit by unit, an effect identified and carried), never a flag.
-3. **Each shortcut moves the call alone, or any two do**, and the leave-one-out and the pairs are stated as figures.
+3. **Each shortcut moves the call alone, or any two do**, and the leave-one-out and the pairs are stated as figures:
+   `corelib.py` profile `each` (G1: a run that does one step well and the other badly lands on a different call) or
+   `pairs` (G2: any one short route still says sign, any two flip it).
 4. **A shallow step every run gets is allowed** (a decliner rule, a signposted delay), as the demanding step.
 5. **The prompt pins the measure and the rule** ("yes if the central estimate is lower at all"); only analysis decides.
+   G1 and G2 pin the decision rule and its test, the basis, the population, how the results combine, the conventions
+   and how a method is chosen, in business words ("as tight as the record can honestly support"), and leave every
+   estimator open.
 6. **Every sound variant stays on the golden side**, the margin stated with its flip point.
 7. **The runs notice and do not fit**: the signal kept as a sensitivity, a threshold cut, one arm picked, the
    counter-evidence set aside. A stump that still needs a fitted model once named holds.
@@ -43,6 +49,8 @@ into new stumps from this dataset's own process.
 | 15 | Transition claims (health finance) | Counterfactual from untreated trusts line by line; a timing objection answered from the annual wage excess; placebo ranking against the comparison group | Deficits paid; prorated to live days; point estimate paid; one channel priced | The comparison group sets both the expected path and the bar for what counts |
 | 16 | Pilot vs five teams (justice statistics) | Comparable basis across a reporting-standard change; extra-Poisson spread from adjacent-year replay; ranking by the weaker of two periods | Published rate as comparable; counting noise as all of it; one window carrying the pick | A basis restated through a recorded change; uncertainty measured from the record's own history |
 | 17 | Bird trend call (ecology) | Observer held fixed within route-observer pairs (conditional Poisson); taxonomic crosswalk by the plan's names; one-sided family-wise test with route dependence | Route held, observer not; synonym chain followed literally; wrong window for the test | Hold fixed who measured as well as where; a test shaped to the question asked |
+| G1 | Resize currency hedges against a confidence range (quant finance; runs 52 and 34) | The right hedge from returns with the old hedge added back, timed against the rate the returns react to; its precision from a lead-lag window the data choose with autocorrelation-robust errors; the cut's cost at the rolling tenor's forward premium (the lighter step) | A coarser grain defended as the honest record (ranges three times too wide, nothing flagged); a same-day clock (one hedge nearly doubled) | An estimate and its precision each needing their own work: a policy stripped from the outcome, and a timing and dependence structure read from the data |
+| G2 | Sign a retail media package against its charges (marketing; runs 18 and 18) | Screen lift against the only untreated stores, each on its own trend; club lift fitted as a fixed part plus a share of buying and carried to a full year; a cross-price matrix from one-at-a-time price moves applied to a joint rise | Plain controls; the low-season trial carried flat; incumbent own-price elasticities; the right seasonal fit set aside on a prompt sentence about coupons | Several volumes, each estimated from the file that identifies it, with the margin set so one shortcut alone keeps the call and any two flip it |
 
 ## The menu of moves (domain-free)
 
@@ -61,6 +69,11 @@ Each line: the move (example), the shortcut a run takes, the check only the gold
   rate as comparable. Check: the fall tracks the recorded reclassification across units.
 - Who measured held fixed as well as where (17). Shortcut: each site against itself. Check: within measurer-site pairs
   the trend differs.
+- A policy already inside the outcome (a hedge, a rule, a treatment that was on) added back before the response is
+  measured (G1). Shortcut: the reported series' slope plus today's level. Check: the add-back regressed both ways, only
+  one timing significant.
+- The clock an outcome reacts to, when a published rate is struck on the previous day's trading (G1). Shortcut: the
+  same day. Check: the lead and lag slopes.
 
 **Histories and populations rebuilt**
 - A mix shift traced to unit histories rebuilt across systems, each unit carried forward (2). Shortcut: hold the mix
@@ -86,6 +99,12 @@ Each line: the move (example), the shortcut a run takes, the check only the gold
   stood. Check: the input differs by arm in the new setting.
 - A counterfactual from a comparison group that also sets the bar for what counts (15). Shortcut: the deficit or the
   point estimate. Check: a placebo ranking against untreated units.
+- The only untreated units already on their own trend, each given its trend (G2). Shortcut: a plain before-and-after
+  or difference. Check: the pre-period trends are not parallel.
+- A trial lift fitted as a fixed part plus a share of buying and carried to a full year of buying (G2). Shortcut: the
+  trial months carried flat, or the trial percentage applied. Check: the lift by buyer decile and by month.
+- A joint change across substitutes priced through a cross-price matrix identified from one-at-a-time moves (G2).
+  Shortcut: the incumbent own-price elasticities. Check: every price step in the history moved one item.
 
 **Dynamics, feedback and omitted terms**
 - Behavioural feedbacks fitted and replayed (10). Shortcut: each transaction alone, or one feedback found and stopped.
@@ -105,6 +124,11 @@ Each line: the move (example), the shortcut a run takes, the check only the gold
 - Uncertainty beyond counting noise, from replaying adjacent periods (16). Shortcut: Poisson noise alone. Check: large
   units move twice as far as counting noise predicts.
 - A ranking that has to hold in two periods, taken on the weaker (16). Shortcut: one window, or the largest figure.
+- Precision as tight as the record honestly supports: the full grain, a lead-lag window the data choose, errors robust
+  to the dependence left over (G1). Shortcut: a coarser grain for safety. Check: the window's outer slopes jointly
+  zero, the residuals' autocorrelation.
+- A cost priced at today's market terms on the book's rolling tenor (G1). Shortcut: the cost read off realized
+  history. Check: the forward premium on the as-of book.
 
 ## The recipe: a new stump from this dataset
 1. **The layers.** Write the threshold and its estimate as two to four layers, each owned by a different file. For
@@ -124,7 +148,8 @@ Each line: the move (example), the shortcut a run takes, the check only the gold
 6. **Screen and prove**: `stump-screen.md`, then `generator/core.py`.
 
 **Speed, from the examples.** Two hard steps on different moves plus a demanding step is enough (examples 4, 7, 11,
-12, 13 and 14 have two; 1, 9, 10 and 15 have three). Put the call's nearest approach beyond twice the spread of every
+12, 13, 14 and G1 have two; 1, 9, 10, 15 and G2 have three). Every step, the lighter one too, carries its own short
+route with a figure (G1's cost step). Put the call's nearest approach beyond twice the spread of every
 fitted step's defensible forms; a figure read at a condition no row observes is the commonest determinism return
 (task3's step 2). State the independence as figures, each hard step left out alone and in pairs; a shortcut a careful
 analyst could defend needs a quoted pin or a check only the golden passes.

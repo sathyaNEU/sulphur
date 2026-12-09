@@ -1,6 +1,6 @@
 ---
 name: draw
-description: Design the core of one Sulfur task in this thread on the strongest model (the stump architect's contract, stages 0 to 2): find the analytical stumps the review's strongest run loses, prove them in generator/core.py, register the card, write the design note to precut.py exit 0 and draft the prompt, then stop for /build. Also re-draws the core of a returned build.
+description: Design the core of one Sulfur task in this thread on the strongest model (the stump architect's contract, stages 0 to 2): find the analytical stumps the strongest careful run loses, prove them in generator/core.py, register the card, write the design note to precut.py exit 0 and draft the prompt, then stop for /build. Also re-draws the core of a returned build.
 argument-hint: taskNN <domain> <analysis type> [starter kit path] | new <domain> <analysis type> | taskNN from 1 | taskNN repair <the send-back or the triage finding>
 model: fable
 effort: xhigh

@@ -12,7 +12,9 @@ under a reading the author supplies while the literal text supports another. So 
 ## 0. Per result (every independent step's result, not only the call)
 
 - **Pinned.** Each result's estimand (population, including members not yet observed at the as-of date; outcome;
-  window; unit; comparison) is filed so its literal execution is the golden. The method stays open.
+  window; unit; comparison) is filed so its literal execution is the golden. The method stays open. The population
+  the prompt names is the one the golden prices: on it the golden's own steps give the golden's call, and a golden
+  that recounts or redefines a group names that group in the prompt (the review guide's Fix and resubmit example).
 - **Banded.** Where reasonable methods differ, run every defensible rival on the clean truth and state the band they
   span beside the figure in the answer blocks (the prompt sets no rounding, so the band is what the rubric grades).
   The band is at least 3 per cent of the value each side or the spread of the defensible variants, whichever is
@@ -62,6 +64,9 @@ under a reading the author supplies while the literal text supports another. So 
   new pin's literal execution against every graded quantity, not only the fork it was written for. Before a repair,
   the fork-is-the-stump test: a pin that tells the reader the one question the hurried route was not asking hands
   the step over. After a pin, list the reflexes for what remains: a reflex that reaches the golden spends the step.
+  The unpinned definition trap (the review guide): if the runs missed only because they took the other reading of a
+  definition never pinned, pinning it removes exactly what made them miss, so the repair pins it and adds or
+  strengthens a genuinely hard independent step; with nothing else hard, the verdict is Rebuild.
 
 ## 2. The literal reader and the fork table
 
@@ -134,8 +139,10 @@ holistic mode, both responses with their files. It reads nothing else and is nev
 - **Determinism mode**, once at stage 4 beside the leak reader (both under one hour): Step 0, Part A and Part B, with
   Gates A to E of `guidelines/determinism_judge_system_prompt.md` beside them. Each deciding figure is derived from
   the files before it is compared; a fork list of twelve or more is run in code; the box's valid routes are run and
-  its wrong approaches' pins checked; the seeds are checked; a pin is quoted for every decision point that could move
-  the call, or NO PIN FOUND. It never prices difficulty (`precut.py`, `effort.py` and the skeleton guard hold that).
+  its wrong approaches' pins checked; every figure the blocks claim for a short route (each wrong approach's figure
+  and call, each Step-by-Step sub-step's hurried figure) is recomputed from the fresh unzip, since the review checks
+  claims about what a shortcut gives; the population the prompt names is priced and gives the golden's call; the
+  seeds are checked; a pin is quoted for every decision point that could move the call, or NO PIN FOUND. It never prices difficulty (`precut.py`, `effort.py` and the skeleton guard hold that).
   It writes `determinism_check_report.md`: DETERMINISTIC or NOT_DETERMINISTIC, APPROVE, FIX_NOW or SEND_BACK, fixes.
 - **Holistic mode**, from `/triage-runs` and `/holistic-check` once both responses are saved: the whole audit, written
   to `runs/holistic_check_v6.md` with the rubric table, recorded and flagged, never fixed on.

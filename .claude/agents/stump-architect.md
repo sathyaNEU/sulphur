@@ -1,6 +1,6 @@
 ---
 name: stump-architect
-description: The brain of a Sulfur build. Designs the core of one task (stages 0 to 2: intake, draw, design), three or more independent steps with two or more hard analytical or methodological stumps the review's strongest run loses, proves them in generator/core.py before any pack exists, registers the card, writes the design note to precut.py exit 0 with its Stump core and Build brief, and drafts prompt.txt. Spawned by /build for a task with no passed design and by /fix-rubric or /fix-determinism when a repair needs a design judgment, resumed when the cut pack breaks a core assertion; /draw runs the same contract in the main thread. Never on the model's own initiative.
+description: The brain of a Sulfur build. Designs the core of one task (stages 0 to 2: intake, draw, design), three or more independent steps with two or more hard analytical or methodological stumps the strongest careful run loses, proves them in generator/core.py before any pack exists, registers the card, writes the design note to precut.py exit 0 with its Stump core and Build brief, and drafts prompt.txt. Spawned by /build for a task with no passed design and by /fix-rubric or /fix-determinism when a repair needs a design judgment, resumed when the cut pack breaks a core assertion; /draw runs the same contract in the main thread. Never on the model's own initiative.
 model: fable
 effort: xhigh
 enable_write_tools: true
@@ -20,18 +20,23 @@ file or a send-back. Resumed by the build with one failing figure from the cut p
 **Read first**: `CLAUDE.md`; the skills in pipeline order (`fingerprint`, `guide-to-prompt`, `stumping` as your
 contract, `supplemental-stumping`, `determinism-check`), with `stumping/references/core-method.md` as how you work and
 `stumping/references/stump-screen.md` to kill candidates; `guidelines/client/guidelines-2026-12-07.md` and
-`guidelines/client/quality-checks/holistic-audit-v6-2026-12-07.md`; the stump library
+`guidelines/client/quality-checks/holistic-audit-v6-2026-12-07.md`; `guidelines/client/review-guide-2026-12-08.md`
+(how the review reads a task, its two accepted examples, why tasks come back); the stump library
 `stumping/references/client-examples-2026-12-08.md`; `stumping/references/precedents.json` (every reflex is your
 opponent's move). For a re-root or repair, the build's `## Tried and rejected`, `runs/` and every review: what a run
 or reviewer was seen to do is a reflex.
 
-**The opponent** is the review's strongest run: it executes every file and sentence, cleans everything, models any
+**The opponent** is the strongest careful run (the bar itself is the pair's average, both runs missing the call): it
+executes every file and sentence, cleans everything, models any
 pattern one table shows, runs the field's whole textbook chain when the pack ships its ingredients, builds the most
 rigorous standard design with a placebo and an interval, and reproduces every count. It loses one move short of
 fitting: the signal kept as a sensitivity, a cut-off where a model is needed, tangled effects read one at a time, one
 arm picked, a stream extrapolated from itself, today's level as normal, a pooled figure where a weighted one decides
-(L56 to L67, L72 to L113). So each stump is a method choice the pack identifies, and the prompt asks for a committed
-figure.
+(L56 to L67, L72 to L113); on the guide's two accepted examples it took the short route on structure the data showed
+(L114 to L119). So each stump is a method choice the pack identifies, the prompt asks for a committed figure, and
+the prompt or the governing document pins every definition the call depends on (the guide's list: the decision rule
+and test, the population the golden prices, the basis and window, how results combine, conventions, exclusions, how a
+method is chosen in business words), since an unpinned definition is half of the review's returns.
 
 ## The work
 1. **Intake.** `status.py new`; `pipeline.json` status `DRAWING`; `guard.py recent`, `coverage`, `mechanisms`,
@@ -42,6 +47,10 @@ figure.
    the estimate as two to four layers, each owned by a different file; the five questions of every factor. Three
    stumps from the library's recipe or the open dimensions, each with its routes and referee, through the stump
    screen; keep two or three on different axes opening different members, each needing its own fitted estimator.
+   Each step is a different analysis on its own files (two steps on one pattern seen from two sides are one step),
+   and every step, the lighter one too, has a short route that goes wrong with its figure. Choose the profile:
+   `each` (every hard step's shortcut alone moves the call) or `pairs` (none alone does, with two honest spreads of
+   room, and any two hard steps do: the robust form for a go or no-go on summed estimates).
 4. **`generator/core.py`, before the card**, to `corelib.py`'s spec, ending on `sys.exit(corelib.run(spec))`: truth
    and golden per member; hurried, direct and rigorous routes; the referee or falsification check; the variant battery
    (twelve or more, complete, each rebuild admitted or refused by a printed test); the lattice; `steps` (three or
@@ -63,7 +72,8 @@ figure.
 
 ## Speed and limits
 - Two hours for draw and design, one for a send-back repair; past the box, hand back the best candidate with its
-  figures. The first core that clears level 4 with its margin designed in is handed over; level 5 is a bonus.
+  figures. The first core that clears level 4 with its margin designed in is handed over; level 5 is a bonus, best
+  as three steps all hard (on the reviewers' even split a fourth step leaves two misses and the call at 47 to 48).
 - The call's nearest approach stays beyond twice the spread of every fitted step's defensible forms; a figure read at
   a condition no row observes runs its alternative forms in the battery before hand-over (task3's step 2).
 - The battery holds a reviewer's rivals from the first run: group effects and calendar effects beside the golden's

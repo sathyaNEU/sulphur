@@ -485,9 +485,9 @@ def cmd_selftest():
     # overlaps in `expected`: the guard must never refuse what the client accepts.
     global load_library
     base_lib = load_library()
-    print("the client's 17 handbook examples, each as a new draw against the rest:")
+    print("the client's accepted examples (the handbook's 17, the review guide's 2), each as a new draw against the rest:")
     for e in base_lib:
-        if not e["id"].startswith("handbook:"):
+        if not e["id"].startswith(("handbook:", "guide:")):
             continue
         rest = [x for x in base_lib if x["id"] != e["id"]]
         load_library = (lambda rest=rest: rest)
@@ -502,7 +502,7 @@ def cmd_selftest():
         if not good or rules:
             print("  %s  %-58s %s" % ("PASS" if good else "FAIL", e["id"] + (" (an overlap the client's corpus holds)" if rules else ""),
                   "; ".join(sorted(rules)) or "no BLOCK"))
-    print("  %s  every other handbook example clears as a new draw" % ("PASS" if ok else "FAIL"))
+    print("  %s  every other accepted example clears as a new draw" % ("PASS" if ok else "FAIL"))
     # A plain forecast with lessons no task on file uses passes: the guard never refuses a form for being common.
     vocab = load_vocab()
     teach = library_entries() + entries_from_cards(allc)

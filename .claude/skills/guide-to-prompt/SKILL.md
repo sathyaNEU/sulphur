@@ -57,7 +57,8 @@ rate, the gap to a published total, the analysis on top) before any world is dra
 Write it last, against the golden: one plain paragraph under 1,000 characters (aim for 55 to 120 words), a direct
 question in the first two sentences, then the asks and the files wanted back.
 
-**It pins** only three things, in plain words:
+**It pins** three things in plain words, and with the governing document every definition the call depends on (an
+unpinned definition or a figure that does not reproduce is 49 per cent of the review guide's returns):
 - **the question**: the decision, its threshold where there is one, and the hold option on the same footing ("or none
   this cycle"); the forcing fact once (a date, cut-over or stop rule that bounds the answer). The opening carries the
   domain fit in one bare sentence: the answer has to be an estimate, and why in calendar terms where the calendar is
@@ -70,6 +71,15 @@ question in the first two sentences, then the asks and the files wanted back.
   base) is never asked for by name; no ask needs two steps' results together; "none" stays a grammatical answer
   ("whether any and, if so, how many"). A person may ask once to see the working ("show how you got from the data to
   each figure");
+- **the decision's terms**, as both of the review guide's accepted prompts pin them: the decision rule and its test
+  ("only if its current hedge falls outside a 95% two-sided confidence range"); the population the golden prices,
+  never a group it recounts; the basis and window ("treat 2027 like the 52 weeks to 28 November 2026"); how the
+  results combine where the call needs a rule ("the package's extra units move with the price rise by the same
+  percentage"); cost and price conventions and exclusions; and how a method is chosen where several are valid, in
+  business words naming no method ("as tight as the record can honestly support"). Each sits in the prompt or the
+  governing document; the decision rule, the population and the selection criterion stay in the prompt. A pin
+  outranks the length: what does not fit moves to the governing document, never out of the pack (the guide's two
+  prompts run to about 1,900 characters to carry theirs);
 - **the deliverables by type**, as a person asks for them ("a spreadsheet with a before-and-after chart"), each in its
   own sentence with the reason its reader uses it, never a closing list of documents.
 
@@ -92,7 +102,9 @@ question in the first two sentences, then the asks and the files wanted back.
 **Read it against the answer.** Follow each sentence literally to a figure (a window, a population, a unit, an "as
 of", a "for each"); if it lands anywhere but the golden, rewrite it or file the convention. Every hard step is
 reachable from the prompt, the data and the documents, and every business definition a graded figure needs (what
-"active" means, which denominator, which window) is pinned in an input document or the prompt, never the method.
+"active" means, which denominator, which window) is pinned in an input document or the prompt, never the method. The
+population the prompt names is the one the golden prices: on it, the golden's own steps must give the golden's call
+(the guide's Fix and resubmit example priced a group the author recounted, and the call flipped between the two).
 
 **Vary the shell with the world**: the question's form from the decision (how many, which, whether, how much, when),
 the second sentence led by the deliverable, the rule, the date or the use. The platform's templating checker counts

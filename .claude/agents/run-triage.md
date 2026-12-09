@@ -76,9 +76,10 @@ than two stumps then stay necessary and insufficient, the route is `REDESIGN` wh
 `FIX_DETERMINISM` first (a `defensible_alternative` on a graded result: `/fix-determinism`); then `SURFACE_RISK`
 (name the trigger: row, factor, field or sentence) when a run's first wrong step is a surface class, a result is lost
 as `missed_planted_defect` or `missed_shallow_hidden_factor`, or the counterfactual average reaches 50. Otherwise:
-- `SUBMIT`: the average and the counterfactual average under 50, the higher-scoring run itself under 50 (the review
-  reads its strongest run), two or more hard steps missed for analytical reasons; say if the losses are spread.
-- `FIX_ASKS`: deep losses on hard steps, yet the average or stronger run at 50 or more on reflex points (`/fix-rubric`).
+- `SUBMIT`: the average and the counterfactual average under 50 (exactly 50 fails), both runs missing the call for
+  analytical reasons; one run above 50 is fine when the average holds (the review guide's accepted FX pair ran 52 and
+  34); say if the losses are spread and how many hard steps each run missed.
+- `FIX_ASKS`: deep losses on hard steps, yet the average at 50 or more on reflex points (`/fix-rubric`).
 - `REDESIGN`: the average at 50 or more with the losses on one step, only surface losses, both runs making every hard
   step but one, or fewer than three steps independent on the runs' evidence (`/build taskNN from 2`).
 - `RUBRIC_EDIT`: only when a listed criterion is clearly wrong or missing and fixing it moves the verdict.

@@ -40,7 +40,11 @@ Every hard step is a method or estimator choice.
 - **One recommendation fed by three or more independent steps, two or more of them hard.** The pair test: for every
   pair of steps a realistic solver gets one wrong and the other right. A step that needs another step's result is part
   of it; two steps that follow from one insight, reading or method choice are one step; a constructed factor is one
-  hard step at most, and two catches side by side are not two hard steps.
+  hard step at most, and two catches side by side are not two hard steps. Each step is a different analysis on
+  different evidence, starting from its own files: two steps that look at one pattern from two sides are one step
+  (the guide's Rebuild example), and lookups, counts and stated procedures are not steps at all. Every step, the
+  lighter one included, has a short route that goes wrong with its own figure (FX's cost step: realized hedge losses
+  read as the cost of the cut).
 - **The v6 rubric.** The recommendation 15 (the call only); the steps about 75, each 20 to 30 (a demanding step at the
   low end); instruction following and small asks about 10; no item at 20 or more; nothing graded across steps (a
   Combine figure needs two steps right and is not graded); no follow-through or own-basis credit. Each step owns two
@@ -48,13 +52,16 @@ Every hard step is a method or estimator choice.
 - **The paper gates** (`corelib.py` at design, `effort.py` on the cut pack): any two hard steps lost earn 45 or under,
   aimed at 35; the reflex route 35 or under; the rigorous standard route and every run route 45 or under; a stump
   fixed alone earns something and a third at most.
-- **The level.** Three independent steps with two hard is level 4, the target; four or more, or three all hard, is
-  level 5, a bonus. One hard step is level 3 and goes back.
+- **The level.** Three independent steps with two hard is level 4, the target; three all hard is level 5 and the
+  better bonus. The reviewers' calculator splits the 75 evenly (three steps 25 each; four 19, 19, 19, 18, so two
+  misses and the call earn 47 to 48; five 15 each, so they earn 55, too easy), so a fourth step helps only where the
+  declared shares carry the hard steps. One hard step is level 3 and goes back.
 
 ## 3. The opponent, and where it loses
 
-The review reads its strongest run (`guidelines/client/approved-reviews-2026-11-14.md`). It reads every file and
-document and executes any sentence that names a step; runs the hygiene battery; runs the field's textbook method (the
+The opponent is the strongest careful run, though the bar is the pair's average and both runs missing the call (the
+review guide's accepted FX pair ran 52 and 34). It reads every file and document and executes any sentence that names
+a step; runs the hygiene battery; runs the field's textbook method (the
 whole chain when the pack ships its ingredients); models any pattern one plot or group-by of one file shows; holds
 out, back-tests and bootstraps; builds the most rigorous standard design the pack affords with a placebo and an
 interval; and reproduces every count. A result whose only difficulty is one of those moves is earned by the runs.
@@ -69,7 +76,11 @@ interval; and reproduces every count. A result whose only difficulty is one of t
 6. A shallow path that passes its own checks, refuted only by a check of another kind (L26 to L31, L37).
 Two more recorded losses: a constant held where the target leaves the data's support (L39 to L42), and the retreat,
 deferring where a bridge has to be built (L43, L44, L53); so the prompt asks for a committed figure. On the client's
-17 examples the runs lost one move short of fitting (L56 to L67, L72 to L113).
+17 examples the runs lost one move short of fitting (L56 to L67, L72 to L113). On the review guide's two accepted
+examples they took the short route on structure the data showed (L114 to L119): a comparison already trending used
+as plain controls, a low-season trial carried flat to a year, own-price elasticities on a joint price rise, a coarser
+grain defended as the honest record, a same-day clock, and a right seasonal fit set aside on a prompt sentence that
+governs another quantity.
 
 **Open dimensions**, the freshest ground (`skeleton.py open` lists lessons no accepted task teaches):
 - conservation and balance: an account that must close, whose residual is the quantity wanted;
@@ -111,7 +122,10 @@ architect. The core holds:
   the same as another group, independence, a pro-rata split, the face value) the world's process makes false across
   every unit, identified only through a covariate built from another file or a joint fit.
 - **No validation handle**: no shipped file scores a stump's own quantity or the target (a total beside a tally, a
-  collocated pair, a slice that observes the target, a confirming log, a filed recording law).
+  collocated pair, a slice that observes the target, a confirming log, a filed recording law). That is not
+  identification: ship the variation that identifies each estimate and lets a data check rule out each wrong route
+  (the pre-period trend, the trial's season and its lift by buyer, prices that moved one at a time), as the guide's
+  retail example does ("ship the ... that make each estimate checkable").
 - **A referee or a falsification check** rules between estimators without covering the target. A referee is a
   calibration set first, shipped only where the calibrated route on it files the wrong call; otherwise a
   falsification check (a statistic of the members' own records the golden reproduces and each rival misses) forces the
@@ -119,6 +133,12 @@ architect. The core holds:
 - **Forcing on both sides**: every defensible rival on the golden's side, every shortcut across the line, each stump
   worth three times the honest family's spread on its member, and the call holding when each fitted input moves by its
   spread (20 per cent when none is known); `effort.json` records it as `forcing`.
+- **The profile** (`spec["profile"]`): `each` (the default), every stump dropped alone moves its member's call; or
+  `pairs` (v6 steps only), no stump dropped alone moves any member, each single shortcut leaves every member it moves
+  two honest spreads from its line, and every pair of hard steps lost files a wrong call (the guide's retail example:
+  any one short route still says sign, any two flip it). `pairs` is the robust form for a go or no-go on summed
+  estimates, since no single step's defensible variant can reach the line; under it a run that misses one hard step
+  keeps the call and 75, so both runs must miss two.
 - **The margin designed in**: the call's nearest approach stays beyond twice the spread of the defensible forms of
   every fitted step. A figure read at a condition no row observes is an extrapolation: run its alternative forms (by
   group, curved, logged, interacted) in core.py before hand-over (what sent task3's step 2 back on 2026-12-08).
@@ -139,8 +159,9 @@ architect. The core holds:
   or under. `effort.py` measures it on the generator's own passes in `generator/effort.json`.
 - **The factorial.** Every judgment the call turns on is a reflex (a run makes it unprompted, or a file spells it
   out) or a stump (a run has been seen to lose it). The reflex route sets every reflex right and every stump hurried,
-  at full strength on the shipped fields, and misses the call. Each stump dropped alone from the golden moves the
-  call; none fixed alone on the reflex route reaches it. Every stump sits in exactly one independent step.
+  at full strength on the shipped fields, and misses the call. Under `each`, each stump dropped alone from the golden
+  moves the call; under `pairs`, none alone does and every pair of hard steps does; under both, none fixed alone on
+  the reflex route reaches it. Every stump sits in exactly one independent step.
 
 ## 6. The results chain
 
@@ -186,11 +207,15 @@ python3 .claude/skills/stumping/construction_tells.py taskNN      # on the cut p
 ## 9. Diagnosis and re-root
 
 The platform's runs and the judge diagnose; nothing in-house solves. After `/triage-runs`:
-- two or more hard steps lost per run, analytical classes, average under 50: submit;
+- average under 50 (exactly 50 fails), both runs missing the call for analytical reasons: submit (one run may sit
+  above 50);
 - average 50 or more with analytical losses: `/fix-rubric` (the weight onto hard steps; never harden by planting);
 - a result lost to a surface class: rebuild it as analysis, or make its trigger texture off every graded path;
 - most of the lost weight on one step: thin, so add an independent hard step;
-- a defensible alternative on a result: `/fix-determinism`.
+- a defensible alternative on a result: `/fix-determinism`, and if the runs' only miss rested on it, a hard step
+  added or strengthened with the pin (the guide's unpinned definition trap);
+- RETURNED: route on the verdict, Fix and resubmit (one targeted fix per problem, each with its check) or Rebuild (the
+  core redrawn, keeping what the feedback names); never resubmit unchanged.
 
 **Re-root rules.** A landed scaffold is never re-pointed: when both runs land an architecture, the next changes the
 deciding lessons and the decision form, never one correction inside the same chain (the skeleton guard checks the

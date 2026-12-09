@@ -24,7 +24,11 @@ first. A finding not in `$ARGUMENTS` is read from `runs/triage.md` or `pipeline.
    the fork: stop, add the `## Tried and rejected` line, set `status` `DESIGN`, report the step for `/build taskNN from
    2`. Where the only closure would name what the step recognises, spawn one `stump-architect` with the finding to
    give the step a referee slice or redraw it in `generator/core.py`, then rebuild. A band widened to what the honest
-   family spans is re-run through `effort.py`; one that now holds the hurried figure means redesign.
+   family spans is re-run through `effort.py`; one that now holds the hurried figure means redesign. The unpinned
+   definition trap (`guidelines/client/review-guide-2026-12-08.md`): if the runs missed only because they took the
+   other reading of this fork, the pin removes exactly what made them miss, so the repair also adds or strengthens a
+   genuinely hard independent step through the `stump-architect`; with nothing else hard, it is a Rebuild (`status`
+   `DESIGN`, `/build taskNN from 2`).
 4. **Close it with the strongest move that holds** (the closure moves in `determinism-check`): C1 converge (every
    reading selects the same rows and figure, asserted on figure and counts; preferred, as it adds no sentence), then C2,
    C3, C4; or one pin at authority in the governing document, never the prompt, fixing the WHAT in business wording,
