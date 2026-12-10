@@ -1,0 +1,13 @@
+{
+  "task": "task38",
+  "domain": "banking-credit-financial-risk",
+  "subdomain": "fraud-aml-detection",
+  "objective": "anomaly-detection",
+  "status": "DESIGN",
+  "stage": 2,
+  "architecture": 1,
+  "doctrine": "independent-steps-2026-12-07",
+  "depth_level": 5,
+  "call": "Schedule ODE-FYN (57.34 bps), AAR-OST (56.15 bps), and ESB-VST (55.17 bps) for Finanstilsynet's three mandatory 2027 onsite AML and payment-fraud examinations under KPR-AML-2027; leave ROS-SJL (46.50 bps), KOL-SYD (41.11 bps), CPH-MTR (39.27 bps), and AAL-NRD (28.60 bps) on routine monitoring.",
+  "resume": "Stage 3 BUILD: execute Build brief in task38/DESIGN_NOTE.md (target/ pack including Layer-1 ETL script & a1-b5/b7/b8 staging drops, golden deliverables, figures.json, checks.py, effort.json, verify.py, submission.md)"
+}
