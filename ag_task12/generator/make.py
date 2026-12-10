@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Master end-to-end build and byte-identical rebuild runner for ag_task12 v4."""
+"""Master end-to-end build and byte-identical rebuild runner for ag_task12 v5."""
 import hashlib
 import os
 import sys

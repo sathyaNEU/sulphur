@@ -1,9 +1,9 @@
 {
   "task": "ag_task12",
   "architecture": 5,
-  "stage": 2,
-  "stage_name": "design",
-  "status": "DESIGN",
+  "stage": 5,
+  "stage_name": "ready",
+  "status": "READY",
   "domain": "banking-credit-financial-risk",
   "subdomain": "collections-recovery",
   "analysis_type": "opportunity-sizing-decision",
@@ -12,7 +12,7 @@
   "level_target": 5,
   "score_target_max": 40,
   "updated": "2026-12-10",
-  "call": "Convert 3 regional SME portfolios clearing EUR 1.80M annual net conversion hurdle (BORD-NAQ +6.01M, LYON-ARA +5.98M, TOUL-OCC +4.18M); retain external DCA on 3 portfolios (NANT-PDL +0.07M, STRA-GES -2.74M, LILL-HDF -3.05M).",
+  "call": "Convert 3 regional SME portfolios clearing EUR 1.80M annual net conversion hurdle (BORD-NAQ +6.024M, LYON-ARA +5.984M, TOUL-OCC +4.163M; total +16.171M); retain external DCA on 3 portfolios (NANT-PDL +0.055M, STRA-GES -2.743M, LILL-HDF -3.031M).",
   "chain": [
     "missingness-measurement",
     "modeling",
@@ -20,11 +20,44 @@
     "decomposition-attribution",
     "synthesis"
   ],
-  "core": "CORE PASS level 5 (AUDIT PASS: 0/2,744 Cartesian flips, min_clearance/spread=2.91x, zero_leak=PASS 0/6 across all 3 steps, ae23e84=PASS 15/15; reflex/rigorous/cutoff/generous/hedge=10/100; any 2 hard steps lost=35/100; F1-F3 composite rivals 3.41x-21.39x)",
+  "core": "CORE PASS level 5 (AUDIT PASS: 0/2,744 Cartesian flips, min_clearance/spread=2.85x blind / 2.91x core, zero_leak=PASS 0/6 across all 3 steps, ae23e84=PASS 15/15; reflex/rigorous/cutoff/generous/hedge=10/100; any 2 hard steps lost=35/100; F1-F3 composite rivals 3.50x-21.72x)",
   "precut": "PASS (exit 0)",
-  "duplicate_check": "PASS (guard.py check 0 BLOCK 0 WARN, nearest driver 0.05; skeleton.py check 0 BLOCK 0 WARN, severity none against entire corpus and client library)",
-  "voice_check": "PASS (exit 0, 29/29 PASS, 0 FAIL, 0 WARN, 480 chars, 67 words, 3 sentences, how-many | conversion | csv+xlsx)",
-  "resume": "/build ag_task12 from 3",
+  "effort": "PASS (25/25 PASS, Level 5, quick 10.0, careful 10.0, thorough 100.0, 5 distinct wrong answers over 14 shortcuts)",
+  "duplicate_check": "PASS (guard.py heart 0 BLOCK; guard.py surface PASS; skeleton.py check 0 BLOCK 0 WARN, severity none)",
+  "voice_check": "PASS (exit 0, 29/29 PASS, 0 FAIL, 0 WARN, 481 bytes, 67 words, 3 sentences, how-many | conversion | csv+xlsx)",
+  "containers": "PASS (0 FAIL, 0 WARN across target/, target.zip, golden/, golden.zip)",
+  "leak_check": "CLEAR (0 LEAK; 1 benign REVIEW in Valois_Collections_Operations_Manual_2026.pdf ruled harmless by isolated leak-reader)",
+  "determinism_judge": {
+    "report": "determinism_check_report.md",
+    "verdict": "DETERMINISTIC",
+    "disposition": "APPROVE",
+    "audit_correctness": "correct",
+    "audit_determinism": "pinned",
+    "unpinned_forks": 0,
+    "graded_mismatches": 0,
+    "independent_cartesian_flips": "0/504"
+  },
+  "artifacts": {
+    "prompt.txt": {
+      "size_bytes": 481,
+      "md5": "374312431ae1943fa6917718ddec5340"
+    },
+    "target.zip": {
+      "size_bytes": 4130016,
+      "members": 13,
+      "md5": "e58ee8648364b3eeaf9dcca67986cd2e"
+    },
+    "golden.zip": {
+      "size_bytes": 29343,
+      "members": 2,
+      "md5": "048a634f9ea4c9586badea85d1954f28"
+    },
+    "submission.md": {
+      "size_bytes": 18340,
+      "md5": "25ba5e1e23e4c916b08eda5eebf5c784"
+    }
+  },
+  "resume": "Upload prompt.txt, target.zip, golden.zip, and submission.md to platform; then run /triage-runs ag_task12 once Response 1 arrives.",
   "v4_archived": {
     "date": "2026-12-10",
     "subdomain": "expected-credit-loss-provisioning",

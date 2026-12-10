@@ -1,7 +1,7 @@
 {
   "task": "ag_task12",
   "architecture": 5,
-  "status": "DESIGN",
+  "status": "READY",
   "registered": "2026-12-10T07:33:58Z",
   "domain": "banking-credit-financial-risk",
   "client_domain": "banking-credit-financial-risk",
@@ -29,9 +29,9 @@
     "none"
   ],
   "generators": [
-    "G7",
+    "G4",
     "G12",
-    "G1"
+    "G6"
   ],
   "gate_g": "decomposition_attribution",
   "calibration_form": "none",
@@ -40,8 +40,8 @@
   "layer2_pattern": "own:immortal-time-survivor-plan-and-court-tariff-restatement",
   "stump_class": "analytical",
   "context_artifact": "monitoring_export",
-  "role_family": "operations_director",
-  "stakeholder_role": "Operations Director, Regional Workout Conversion",
+  "role_family": "portfolio_manager",
+  "stakeholder_role": "Head of Commercial Workout Portfolios",
   "forum": "executive_team",
   "forcing_event": "purchase_order_or_contract",
   "org_family": "professional_services",
@@ -284,7 +284,7 @@
   "official_decoy": false,
   "validated_decoy": false,
   "niche": "Valois Credit Recouvrement SAS (France, EUR): sizing 2027 regional SME workout mandate conversion across six French commercial-court jurisdictions",
-  "stump": "A careful analyst who balances workout covariates via static AIPW on restructured_flag, fits nonlinear age/tier/season payment-ratio curves on the Dec-2026 live survivor tape, and runs a pooled 2021-2026 Gamma GLM with global year FE on legal enforcement costs converts LILL-HDF, NANT-PDL, and STRA-GES (+13.10M, +16.64M, +16.94M) and rejects BORD-NAQ, LYON-ARA, and TOUL-OCC (-0.66M, -1.29M, -4.13M), inverting all six regions and earning 10/100 on v6.",
+  "stump": "A careful analyst who balances workout covariates via static AIPW on workout_track, fits nonlinear age/tier/season payment-ratio curves on the Dec-2026 live survivor tape, and runs a pooled 2021-2026 Gamma GLM with global year FE on legal enforcement costs converts STRA-GES, NANT-PDL, and LILL-HDF (+16.90M, +16.61M, +13.15M) and rejects BORD-NAQ, LYON-ARA, and TOUL-OCC (-0.67M, -1.31M, -4.12M), inverting all six regions and earning 10/100 on v6.",
   "differentiation": {
     "task10": "task10 sizes winter electric-network primary reinforcement on cold-weather extrapolation, customer additions, and project commissioning slippage; ag_task12 v5 sizes French commercial SME collections mandate conversion on immortal pre-approval waiting time in restructuring workouts, unmatured payment-plan current-status breakage from an origination register, and opposite-signed late-2025 regional commercial-tribunal tariff reforms masked by litigation-duration right-censoring."
   }

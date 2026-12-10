@@ -1,814 +1,747 @@
 #!/usr/bin/env python3
-"""Generate both golden deliverables for ag_task12 v4 under ag_task12/golden/ and bundle golden.zip.
-
-Deliverables (requested by type in prompt.txt):
-  1. waitemata_sme_expansion_2027.xlsx: Linked 7-tab NZ IFRS 9 credit valuation model with live formulas,
-     frozen headers, print setup, native bar chart, and authentic Waitemata Mutual Bank credit-committee prose.
-  2. waitemata_flagship_credit_decision_2027.pptx: 5-slide widescreen executive briefing opening on the
-     recommended WAIK-DAIRY NZD 120.0M flagship allocation on Slide 1, with finding-sentence titles,
-     comparative charts, clean tables, and source/page-number footer strips.
-
-Both files pass through postprocess.normalize_ooxml / normalize_pptx with distinct NZDT timestamps
-and are zipped deterministically into ag_task12/golden.zip.
+"""Build golden deliverables for ag_task12 v5 (valois_mandate_conversion_2027.xlsx + valois_conversion_schedule_2027.csv)
+purely from generator/figures.json, normalized through postprocess.py with distinct post-as-of Europe/Paris timestamps.
 """
+import csv
 import datetime as dt
-import io
 import json
 import os
 import shutil
 import sys
 from zoneinfo import ZoneInfo
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-import numpy as np
 import openpyxl
 from openpyxl.chart import BarChart, Reference
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
-from pptx import Presentation
-from pptx.dml.color import RGBColor
-from pptx.enum.shapes import MSO_SHAPE
-from pptx.util import Inches, Pt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
 REPO = os.path.dirname(TASK_DIR)
-sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "reduce-house-fixes", "scripts", "writers"))
 
 import postprocess  # noqa: E402
 
+ORG = "Valois Credit Recouvrement SAS"
+PARIS = ZoneInfo("Europe/Paris")
 FIGURES_PATH = os.path.join(HERE, "figures.json")
 GOLDEN_DIR = os.path.join(TASK_DIR, "golden")
 GOLDEN_ZIP = os.path.join(TASK_DIR, "golden.zip")
-XLSX_NAME = "waitemata_sme_expansion_2027.xlsx"
-PPTX_NAME = "waitemata_flagship_credit_decision_2027.pptx"
-ORG = "Waitemata Mutual Bank Ltd"
-NZDT = ZoneInfo("Pacific/Auckland")
+XLSX_NAME = "valois_mandate_conversion_2027.xlsx"
+CSV_NAME = "valois_conversion_schedule_2027.csv"
 
 NAVY = "1B365D"
-SLATE = "345270"
-TEAL = "1E6F73"
-AWARD_BG = "D9EFE3"
-DEFER_BG = "F3F4F6"
-SUBTOTAL = "E6EEF6"
-BORDER_THIN = Side(style="thin", color="C5CFD9")
-BORDER_MED = Side(style="medium", color=NAVY)
-BORDER = Border(left=BORDER_THIN, right=BORDER_THIN, top=BORDER_THIN, bottom=BORDER_THIN)
-TOT_BORDER = Border(top=BORDER_THIN, bottom=BORDER_MED, left=BORDER_THIN, right=BORDER_THIN)
+SLATE = "334E68"
+ICE = "EBF2F7"
+ZEBRA = "F8FAFC"
+GREEN_BG = "E6F4EA"
+GREEN_FG = "137333"
+GRAY_FG = "475569"
+BORDER_CLR = "CBD5E1"
+
+THIN = Side(style="thin", color=BORDER_CLR)
+MED_NAVY = Side(style="medium", color=NAVY)
+BOX_BORDER = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
+TOT_BORDER = Border(top=THIN, bottom=MED_NAVY, left=THIN, right=THIN)
 
 
-def _setup_sheet(ws, title, sub, freeze_cell="A5"):
+def _font(size=10, bold=False, italic=False, color="111827"):
+    return Font(name="Calibri", size=size, bold=bold, italic=italic, color=color)
+
+
+def _setup_sheet(ws, title, subtitle, landscape=True):
     ws.views.sheetView[0].showGridLines = True
-    ws.freeze_panes = freeze_cell
-    ws.page_setup.orientation = ws.ORIENTATION_LANDSCAPE
-    ws.page_setup.fitToWidth = 1
-    ws.page_setup.fitToHeight = 0
-    ws.sheet_properties.pageSetUpPr.fitToPage = True
-    ws.cell(1, 1, title).font = Font(name="Calibri", size=13, bold=True, color=NAVY)
-    ws.cell(2, 1, sub).font = Font(name="Calibri", size=10, italic=True, color="4A5568")
+    ws["A1"] = title
+    ws["A1"].font = _font(13, bold=True, color=NAVY)
+    ws["A2"] = subtitle
+    ws["A2"].font = _font(9.5, italic=True, color=SLATE)
     ws.row_dimensions[1].height = 22
     ws.row_dimensions[2].height = 17
+    ws.page_setup.orientation = ws.ORIENTATION_LANDSCAPE if landscape else ws.ORIENTATION_PORTRAIT
+    ws.page_setup.paperSize = ws.PAPERSIZE_A4
+    ws.sheet_properties.pageSetUpPr.fitToPage = True
+    ws.page_setup.fitToWidth = 1
+    ws.page_setup.fitToHeight = 0
 
 
-def _hdr(ws, row, headers, widths=None, color=NAVY):
-    ws.row_dimensions[row].height = 24
-    for ci, h in enumerate(headers, start=1):
-        c = ws.cell(row, ci, h)
-        c.font = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
-        c.fill = PatternFill("solid", fgColor=color)
-        c.alignment = Alignment(horizontal="center", vertical="center")
-        c.border = BORDER
-        if widths:
-            ws.column_dimensions[get_column_letter(ci)].width = widths[ci - 1]
+def _write_header_row(ws, row_idx, headers, bg=NAVY, start_col=1):
+    fill = PatternFill("solid", fgColor=bg)
+    for offset, h in enumerate(headers):
+        cell = ws.cell(row=row_idx, column=start_col + offset, value=h)
+        cell.fill = fill
+        cell.font = _font(9.5, bold=True, color="FFFFFF")
+        cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+        cell.border = BOX_BORDER
+    ws.row_dimensions[row_idx].height = 28
+
+
+def _style_merged(ws, row_idx, c1, c2, value, font, fill=None, align=None, border=BOX_BORDER, num_fmt=None):
+    if c2 > c1:
+        ws.merge_cells(start_row=row_idx, start_column=c1, end_row=row_idx, end_column=c2)
+    for c in range(c1, c2 + 1):
+        cell = ws.cell(row=row_idx, column=c)
+        if fill is not None:
+            cell.fill = fill
+        cell.border = border
+    top_c = ws.cell(row=row_idx, column=c1, value=value)
+    top_c.font = font
+    if align is not None:
+        top_c.alignment = align
+    if num_fmt is not None:
+        top_c.number_format = num_fmt
+    return top_c
+
+
+def _set_widths(ws, widths):
+    for col_idx, w in enumerate(widths, start=1):
+        ws.column_dimensions[get_column_letter(col_idx)].width = w
 
 
 def _write_xlsx(fig):
     wb = openpyxl.Workbook()
-    order = fig["ranked_books"]
-    books = fig["books"]
+    order = fig["ranked_regions"]
+    regs = fig["regions"]
     fp = fig["fitted_params"]
     fal = fig["falsification"]
-    rt = fig["routes"]
-    vr = fig["variants"]
     ctrl = fig["controls"]
-    winner = fig["call_winner"]
-    others = [b for b in order if b != winner]
+    rt = fig["routes"]
+    lat = fig["lattice"]
+    vr = fig["variants"]
+    cart = fig["cartesian"]
+    qual = fig["call_qualifying_ranked"]
+    ret = fig["call_retained"]
 
-    # ------------------------------------------------------------------
-    # TAB 1: Allocation_Recommendation (opens directly on one-sentence call)
-    # ------------------------------------------------------------------
+    # ==========================================================================
+    # SHEET 1: Conversion_Recommendation
+    # ==========================================================================
     ws1 = wb.active
-    ws1.title = "Allocation_Recommendation"
+    ws1.title = "Conversion_Recommendation"
     _setup_sheet(
         ws1,
-        "Waitemata Mutual Bank Ltd: 2027 Flagship Regional SME Expansion Recommendation",
-        "Indivisible NZD 120.0M Primary Revolving-Limit Allocation | Policy WMB-CAP-2027 | Valuation As of 31 December 2026",
-        freeze_cell="A6",
+        "Valois Credit Recouvrement SAS: 2027 Regional SME Workout Mandate Conversion Decision",
+        "Valuation As-Of: 2026-12-31 CET | Authority: Charter VCR-MC-2027 & Operations Manual VCR-OPS-2026 | Currency: EUR",
     )
-    call_cell = ws1.cell(
-        3, 1,
-        f"Recommendation: Allocate Waitemata Mutual Bank's entire NZD 120.0M 2027 flagship SME revolving credit-line expansion to "
-        f"{winner} ({books[winner]['book_name']}), deferring {', '.join(others[:-1])}, and {others[-1]} and rejecting holding funds unallocated.",
+
+    _style_merged(
+        ws1, 4, 1, 17,
+        f"Recommendation: Convert {len(qual)} regional SME default portfolios ({qual[0]}, {qual[1]}, and {qual[2]}) "
+        f"to Valois in-house workout servicing for FY 2027 under the EUR 1.80M net hurdle and 3-region cap, "
+        f"retaining external DCA servicing on {ret[0]}, {ret[1]}, and {ret[2]}.",
+        font=_font(10.5, bold=True, color=GREEN_FG),
+        fill=PatternFill("solid", fgColor=GREEN_BG),
+        align=Alignment(horizontal="left", vertical="center", wrap_text=True),
     )
-    call_cell.font = Font(name="Calibri", size=10.5, bold=True, color=NAVY)
-    ws1.row_dimensions[3].height = 22
+    ws1.row_dimensions[4].height = 28
+
+    ice_fill = PatternFill("solid", fgColor=ICE)
+    kpi_specs = [
+        (1, 2, "Annual Surplus Hurdle (EUR M)", 3, fig["hurdle_eur_m"], "0.00"),
+        (5, 6, "2027 Onboarding Cap (Regions)", 7, fig["cap_regions"], "0"),
+        (9, 10, "Qualifying Conversions", 11, '=COUNTIF(Q10:Q15,"CONVERT_IN_HOUSE")', "0"),
+        (13, 14, "Converted Surplus (EUR M)", 15, '=SUMIF(Q10:Q15,"CONVERT_IN_HOUSE",N10:N15)', "+#,##0.000;(#,##0.000);0.000"),
+    ]
+    for lc1, lc2, ltxt, vc, vval, vfmt in kpi_specs:
+        _style_merged(ws1, 6, lc1, lc2, ltxt, _font(9.5, bold=True, color=SLATE), ice_fill, Alignment(horizontal="left", vertical="center"))
+        c_val = ws1.cell(row=6, column=vc, value=vval)
+        c_val.font = _font(11, bold=True, color=NAVY)
+        c_val.fill = ice_fill
+        c_val.border = BOX_BORDER
+        c_val.number_format = vfmt
+        c_val.alignment = Alignment(horizontal="right", vertical="center")
+    ws1.row_dimensions[6].height = 22
 
     hdr1 = [
-        "Rank", "Book Code", "Regional SME Book", "2027 Spread (bps)", "Pre-ECL Margin (%)",
-        "2027 Taker PD (%)", "2027 Obligor EAD (%)", "2027 Post-Buyout LGD (%)",
-        "2027 ECL Rate (%)", "Net Margin (%)", "Net Return (NZD M)", "2027 Committee Action",
+        "Region", "Jurisdiction", "Mandate ID",
+        "Flow Vol (EUR M)", "S1 Lift (pp)",
+        "Plan Vol (EUR M)", "S2 Yield (%)", "DCA Bench (%)",
+        "Enf Vol (EUR M)", "S3 Cost (%)",
+        "S1 Flow Value (EUR M)", "S2 Plan Excess (EUR M)", "S3 Enf Cost (EUR M)",
+        "Net Surplus (EUR M)", "Margin vs Hurdle (EUR M)", "Rank", "2027 Conversion Call",
     ]
-    _hdr(ws1, 5, hdr1, [7, 14, 30, 17, 17, 17, 19, 21, 16, 15, 18, 22])
+    _write_header_row(ws1, 9, hdr1)
 
-    for i, bk in enumerate(order):
-        r = 6 + i
-        src_r = 5 + i
-        b = books[bk]
-        ws1.cell(r, 1, f"=RANK(K{r},$K$6:$K$11)").number_format = "0"
-        ws1.cell(r, 2, bk).font = Font(name="Calibri", size=10, bold=True)
-        ws1.cell(r, 3, b["book_name"])
-        ws1.cell(r, 4, f"='Flagship_Allocation_2027'!D{src_r}").number_format = "0.0"
-        ws1.cell(r, 5, f"='Flagship_Allocation_2027'!E{src_r}").number_format = "0.00"
-        ws1.cell(r, 6, f"='Flagship_Allocation_2027'!F{src_r}").number_format = "0.00"
-        ws1.cell(r, 7, f"='Flagship_Allocation_2027'!G{src_r}").number_format = "0.00"
-        ws1.cell(r, 8, f"='Flagship_Allocation_2027'!H{src_r}").number_format = "0.00"
-        ws1.cell(r, 9, f"='Flagship_Allocation_2027'!I{src_r}").number_format = "0.00"
-        ws1.cell(r, 10, f"='Flagship_Allocation_2027'!J{src_r}").number_format = "0.00"
-        ws1.cell(r, 11, f"='Flagship_Allocation_2027'!K{src_r}").number_format = "0.000"
-        ws1.cell(r, 11).font = Font(name="Calibri", size=10, bold=True)
-        ws1.cell(r, 12, f'=IF(AND(K{r}=MAX($K$6:$K$11),K{r}>0),"Award NZD 120.0M","Defer")')
-        fill_c = AWARD_BG if i == 0 else DEFER_BG
-        for ci in range(1, 13):
-            ws1.cell(r, ci).border = BORDER
-            if ci in (1, 2, 11, 12):
-                ws1.cell(r, ci).fill = PatternFill("solid", fgColor=fill_c)
-            if i == 0 and ci in (2, 11, 12):
-                ws1.cell(r, ci).font = Font(name="Calibri", size=10, bold=True, color=NAVY)
+    for idx, rc in enumerate(order):
+        r = 10 + idx
+        rec = regs[rc]
+        row_bg = GREEN_BG if rec["conversion_call"] == "CONVERT_IN_HOUSE" else (ZEBRA if idx % 2 else "FFFFFF")
+        fill = PatternFill("solid", fgColor=row_bg)
 
-    ws1.cell(13, 3, "Committee Allocation Summary").font = Font(name="Calibri", size=11, bold=True, color=NAVY)
-    ws1.row_dimensions[14].height = 22
-    for ci, h in [(3, "Metric"), (4, "Value"), (5, "Units"), (6, "Policy Reference / Basis")]:
-        c = ws1.cell(14, ci, h)
-        c.font = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
-        c.fill = PatternFill("solid", fgColor=SLATE)
-        c.alignment = Alignment(horizontal="center", vertical="center")
-        c.border = BORDER
-    ws1.merge_cells("F14:G14")
-    ws1.cell(14, 7).border = BORDER
-    ws1.cell(14, 7).fill = PatternFill("solid", fgColor=SLATE)
+        vals = [
+            rc,
+            rec["jurisdiction_name"],
+            rec["mandate_id"],
+            rec["w1_flow_m"],
+            f"=Step1_Restructuring_Lift!C{6 + idx}",
+            rec["w2_plan_m"],
+            f"=Step2_Plan_Yield!C{6 + idx}",
+            rec["dca_bench_pct"],
+            rec["w3_enf_m"],
+            f"=Step3_Enforcement_Cost!C{6 + idx}",
+            f"=D{r}*E{r}/100",
+            f"=F{r}*(G{r}-H{r})/100",
+            f"=I{r}*J{r}/100",
+            f"=K{r}+L{r}-M{r}",
+            f"=N{r}-$C$6",
+            f"=RANK(N{r},$N$10:$N$15,0)",
+            f'=IF(AND(N{r}>=$C$6,P{r}<=$G$6),"CONVERT_IN_HOUSE","RETAIN_EXTERNAL_DCA")',
+        ]
+        fmts = [
+            "@", "@", "@",
+            "#,##0.0", "0.00",
+            "#,##0.0", "0.00", "0.00",
+            "#,##0.0", "0.00",
+            "+#,##0.000;(#,##0.000);0.000", "+#,##0.000;(#,##0.000);0.000", "#,##0.000",
+            "+#,##0.000;(#,##0.000);0.000", "+#,##0.000;(#,##0.000);0.000", "0", "@",
+        ]
+        for c_i, (v, nf) in enumerate(zip(vals, fmts), start=1):
+            cell = ws1.cell(row=r, column=c_i, value=v)
+            cell.fill = fill
+            cell.border = BOX_BORDER
+            cell.number_format = nf
+            if c_i == 17:
+                cell.font = _font(9.5, bold=True, color=GREEN_FG if rec["conversion_call"] == "CONVERT_IN_HOUSE" else GRAY_FG)
+                cell.alignment = Alignment(horizontal="center")
+            elif c_i in (1, 3, 16):
+                cell.font = _font(9.5, bold=(c_i == 1))
+                cell.alignment = Alignment(horizontal="center")
+            elif c_i == 2:
+                cell.font = _font(9.5)
+                cell.alignment = Alignment(horizontal="left")
+            else:
+                cell.font = _font(9.5, bold=(c_i == 14))
+                cell.alignment = Alignment(horizontal="right")
+        ws1.row_dimensions[r].height = 20
 
-    sum_items = [
-        ("Recommended Flagship Book", '=INDEX(B6:B11,MATCH(MAX(K6:K11),K6:K11,0))', "Book Code", "Single indivisible NZD 120.0M award (WMB-CAP-2027 Sec 1.1)", "@"),
-        ("Awarded Primary Limit Envelope", "=IF(MAX(K6:K11)>0,120,0)", "NZD M", "Hold at NZD 0.0M only if all six binding books project <= 0", "0.0"),
-        ("Top-Ranked 2027 Net Return", "=MAX(K6:K11)", "NZD M", "Pre-tax NZ IFRS 9 net risk-adjusted return on NZD 120.0M limit", "0.000"),
-        ("Runner-Up 2027 Net Return", "=LARGE(K6:K11,2)", "NZD M", "Second-highest binding 2027 regional expansion proposal", "0.000"),
-        ("Lead Over Runner-Up", "=MAX(K6:K11)-LARGE(K6:K11,2)", "NZD M", "Lead holds across alternative PD, EAD, and LGD estimators", "0.000"),
-        ("Hold Unallocated Option", 0.0, "NZD M", "Rejected because WAIK-DAIRY exceeds the NZD 0.0M hurdle", "0.000"),
-    ]
-    for idx, (m_lbl, formula, unit, note, nfmt) in enumerate(sum_items):
-        rr = 15 + idx
-        ws1.row_dimensions[rr].height = 24
-        ws1.cell(rr, 3, m_lbl).font = Font(name="Calibri", size=10, bold=True)
-        ws1.cell(rr, 3).alignment = Alignment(vertical="center")
-        c_v = ws1.cell(rr, 4, formula)
-        c_v.number_format = nfmt
-        c_v.font = Font(name="Calibri", size=10, bold=True, color=NAVY)
-        c_v.alignment = Alignment(horizontal="right", vertical="center")
-        ws1.cell(rr, 5, unit).alignment = Alignment(horizontal="center", vertical="center")
-        ws1.merge_cells(start_row=rr, start_column=6, end_row=rr, end_column=7)
-        c_n = ws1.cell(rr, 6, note)
-        c_n.alignment = Alignment(wrap_text=True, vertical="center")
-        for ci in range(3, 8):
-            ws1.cell(rr, ci).border = BORDER
+    ws1.cell(row=16, column=1, value="CONVERTED").font = _font(9.5, bold=True, color=NAVY)
+    ws1.cell(row=16, column=2, value="Total Converted Portfolios (Top 3 >= EUR 1.80M)").font = _font(9.5, bold=True, color=NAVY)
+    tot_formulas = {
+        4: '=SUMIF(Q10:Q15,"CONVERT_IN_HOUSE",D10:D15)',
+        6: '=SUMIF(Q10:Q15,"CONVERT_IN_HOUSE",F10:F15)',
+        9: '=SUMIF(Q10:Q15,"CONVERT_IN_HOUSE",I10:I15)',
+        11: '=SUMIF(Q10:Q15,"CONVERT_IN_HOUSE",K10:K15)',
+        12: '=SUMIF(Q10:Q15,"CONVERT_IN_HOUSE",L10:L15)',
+        13: '=SUMIF(Q10:Q15,"CONVERT_IN_HOUSE",M10:M15)',
+        14: '=SUMIF(Q10:Q15,"CONVERT_IN_HOUSE",N10:N15)',
+        15: '=N16-($C$6*K6)',
+        17: '=K6&" of 6 Converted"',
+    }
+    for c_i in range(1, 18):
+        cell = ws1.cell(row=16, column=c_i)
+        cell.fill = ice_fill
+        cell.border = TOT_BORDER
+        if c_i in tot_formulas:
+            cell.value = tot_formulas[c_i]
+            cell.font = _font(9.5, bold=True, color=NAVY)
+            if c_i in (4, 6, 9):
+                cell.number_format = "#,##0.0"
+                cell.alignment = Alignment(horizontal="right")
+            elif c_i in (11, 12, 14, 15):
+                cell.number_format = "+#,##0.000;(#,##0.000);0.000"
+                cell.alignment = Alignment(horizontal="right")
+            elif c_i == 13:
+                cell.number_format = "#,##0.000"
+                cell.alignment = Alignment(horizontal="right")
+            else:
+                cell.alignment = Alignment(horizontal="center")
+    ws1.row_dimensions[16].height = 22
+
+    ws1["A18"] = (
+        f"Notes: All regional rates link live from Step1_Restructuring_Lift, Step2_Plan_Yield, and Step3_Enforcement_Cost. "
+        f"Worst-case hurdle clearance across all {cart['total_combos']:,} blind cross-specification combinations is EUR {cart['min_clearance_eur_m']:.3f}M (0 flips). "
+        f"Superseded DRAFT_2026 schedule rows ({ctrl['drafts_dropped']}) and corporate HQ/macro/call-center files are excluded per Charter VCR-MC-2027 Sec 1.2-1.3."
+    )
+    ws1["A18"].font = _font(8.5, italic=True, color=SLATE)
 
     chart1 = BarChart()
     chart1.type = "col"
-    chart1.title = "Projected 2027 Net Risk-Adjusted Return by Regional Book (NZD M)"
-    chart1.y_axis.title = "Net Return (NZD M)"
-    chart1.x_axis.title = "Regional SME Book"
-    chart1.add_data(Reference(ws1, min_col=11, min_row=5, max_row=11), titles_from_data=True)
-    chart1.set_categories(Reference(ws1, min_col=2, min_row=6, max_row=11))
+    chart1.style = 10
+    chart1.title = "Projected 2027 Net Conversion Surplus by Region (EUR M vs EUR 1.80M Hurdle)"
+    chart1.y_axis.title = "Net Conversion Surplus (EUR M)"
+    chart1.x_axis.title = "Regional Jurisdiction"
+    chart1.x_axis.tickLblPos = "low"
+    data_ref1 = Reference(ws1, min_col=14, min_row=9, max_row=15)
+    cats_ref1 = Reference(ws1, min_col=1, min_row=10, max_row=15)
+    chart1.add_data(data_ref1, titles_from_data=True)
+    chart1.set_categories(cats_ref1)
     chart1.legend = None
-    chart1.width = 16.0
-    chart1.height = 9.0
-    ws1.add_chart(chart1, "I13")
+    chart1.width = 22.0
+    chart1.height = 10.5
+    ws1.add_chart(chart1, "A20")
 
-    # ------------------------------------------------------------------
-    # TAB 2: Flagship_Allocation_2027 (live NZ IFRS 9 valuation model)
-    # ------------------------------------------------------------------
-    ws2 = wb.create_sheet("Flagship_Allocation_2027")
+    ws1.freeze_panes = "D10"
+    _set_widths(ws1, [12, 28, 13, 12, 11, 12, 11, 12, 12, 11, 14, 15, 13, 14, 16, 7, 23])
+
+    # ==========================================================================
+    # SHEET 2: Step1_Restructuring_Lift
+    # ==========================================================================
+    ws2 = wb.create_sheet("Step1_Restructuring_Lift")
     _setup_sheet(
         ws2,
-        "2027 Flagship Capital Allocation Model (NZ IFRS 9 Net Risk-Adjusted Return)",
-        "Links independent 2027 Taker PD, Obligor EAD Multiple, and Post-Buyout LGD schedules into Policy WMB-CAP-2027 Net Return",
-        freeze_cell="A5",
+        "Independent Step 1: 2027 Consensual Restructuring 24-Month Recovery Lift",
+        "Sources: sme_workout_outcomes_2021_2026.csv (27,000 deduplicated accounts) + restructuring_committee_dockets_2021_2026.csv (14,099 approved dockets)",
     )
     hdr2 = [
-        "Proposal ID", "Book Code", "Regional Book", "2027 Spread (bps)", "Pre-ECL Margin (%)",
-        "Taker PD (%)", "Obligor EAD (%)", "Post-Buyout LGD (%)",
-        "ECL Rate (%)", "Net Margin (%)", "Net Return (NZD M)", "Gap vs #1 (NZD M)", "Allocation",
+        "Region", "Jurisdiction", "Golden Lift (pp)", "Band Low (pp)", "Band High (pp)",
+        "Cure HR (exp b_c)", "Write-Off HR (exp b_w)", "Median Approval Lag (m)",
+        "Early <4m Cure (%)", "Early <4m Write-Off (%)",
+        "Raw Static Lift (pp)", "Static AIPW Lift (pp)", "Static AIPW Bias (pp)",
     ]
-    _hdr(ws2, 4, hdr2, [14, 14, 29, 17, 17, 15, 16, 19, 14, 15, 18, 17, 16])
-    ws2.cell(12, 3, "Capital Envelope (NZD M)").font = Font(name="Calibri", size=10, bold=True)
-    ws2.cell(12, 4, 120.0).number_format = "0.0"
+    _write_header_row(ws2, 5, hdr2)
+    for idx, rc in enumerate(order):
+        r = 6 + idx
+        rec = regs[rc]
+        p1 = fp["s1"][rc]
+        fill = PatternFill("solid", fgColor=ZEBRA if idx % 2 else "FFFFFF")
+        vals = [
+            rc, rec["jurisdiction_name"], rec["s1_lift_pp"], rec["s1_band"][0], rec["s1_band"][1],
+            p1["hr_cure"], p1["hr_wo"], p1["median_enroll_m"],
+            p1["early_cure_share_pct"], p1["early_wo_share_pct"],
+            rec["hist_raw_s1_lift_pp"], rec["hist_aipw_s1_lift_pp"], f"=L{r}-C{r}",
+        ]
+        fmts = ["@", "@", "0.00", "0.00", "0.00", "0.000", "0.000", "0.00", "0.00", "0.00", "+0.00;-0.00;0.00", "+0.00;-0.00;0.00", "+0.00;-0.00;0.00"]
+        for c_i, (v, nf) in enumerate(zip(vals, fmts), start=1):
+            c = ws2.cell(row=r, column=c_i, value=v)
+            c.fill = fill
+            c.border = BOX_BORDER
+            c.font = _font(9.5, bold=(c_i in (1, 3)))
+            c.number_format = nf
+            c.alignment = Alignment(horizontal="center" if c_i == 1 else ("left" if c_i == 2 else "right"))
+        ws2.row_dimensions[r].height = 20
 
-    for i, bk in enumerate(order):
-        r = 5 + i
-        b = books[bk]
-        ws2.cell(r, 1, b["proposal_id"])
-        ws2.cell(r, 2, bk).font = Font(name="Calibri", size=10, bold=True)
-        ws2.cell(r, 3, b["book_name"])
-        ws2.cell(r, 4, b["offer_spread_2027_bps"]).number_format = "0.0"
-        ws2.cell(r, 5, b["pre_ecl_margin_pct"]).number_format = "0.00"
-        ws2.cell(r, 6, f"='Taker_PD_Model'!F{r}").number_format = "0.00"
-        ws2.cell(r, 7, f"='Obligor_EAD_Model'!G{r}").number_format = "0.00"
-        ws2.cell(r, 8, f"='Post_Buyout_LGD_Model'!G{r}").number_format = "0.00"
-        ws2.cell(r, 9, f"=F{r}*(G{r}/100)*(H{r}/100)").number_format = "0.00"
-        ws2.cell(r, 10, f"=E{r}-I{r}").number_format = "0.00"
-        ws2.cell(r, 11, f"=$D$12*J{r}/100").number_format = "0.000"
-        ws2.cell(r, 12, f"=K{r}-MAX($K$5:$K$10)").number_format = "0.000"
-        ws2.cell(r, 13, f'=IF(AND(K{r}=MAX($K$5:$K$10),K{r}>0),"AWARD","DEFER")')
-        for ci in range(1, 14):
-            ws2.cell(r, ci).border = BORDER
+    # Severity Table (cols A-G merged cleanly, zero clipping)
+    slate_fill = PatternFill("solid", fgColor=SLATE)
+    ws2["A14"] = "Empirical 24-Month Conditional Recovery Severities (Pooled Sample)"
+    ws2["A14"].font = _font(10.5, bold=True, color=NAVY)
+    _style_merged(ws2, 15, 1, 2, "Outcome Class", _font(9.5, bold=True, color="FFFFFF"), slate_fill, Alignment(horizontal="center", vertical="center"))
+    _style_merged(ws2, 15, 3, 4, "Baseline Severity (% Principal)", _font(9.5, bold=True, color="FFFFFF"), slate_fill, Alignment(horizontal="center", vertical="center"))
+    _style_merged(ws2, 15, 5, 8, "Operational Basis", _font(9.5, bold=True, color="FFFFFF"), slate_fill, Alignment(horizontal="center", vertical="center"))
+    ws2.row_dimensions[15].height = 22
+    sev1 = fp["s1_sev"]
+    for i, (lbl, val, note) in enumerate([
+        ("Cured Account (CURED)", sev1["cure_base_pct"], f"Collateral slope +{sev1['coll_slope_cure']:.2f} pp per SD"),
+        ("Written-Off Account (WRITTEN_OFF)", sev1["wo_base_pct"], "Realized gross recovery on post-default write-off"),
+        ("Unresolved at Month 24 (OPEN >= 24m)", sev1["open_24m_base_pct"], "Cumulative recovery realized by month 24 per Charter Sec 2.1"),
+    ], start=16):
+        _style_merged(ws2, i, 1, 2, lbl, _font(9.5), align=Alignment(horizontal="left", vertical="center"))
+        _style_merged(ws2, i, 3, 4, val, _font(9.5, bold=True), align=Alignment(horizontal="right", vertical="center"), num_fmt="0.00")
+        _style_merged(ws2, i, 5, 8, note, _font(9.5), align=Alignment(horizontal="left", vertical="center"))
+        ws2.row_dimensions[i].height = 19
 
-    # ------------------------------------------------------------------
-    # TAB 3: Taker_PD_Model
-    # ------------------------------------------------------------------
-    ws3 = wb.create_sheet("Taker_PD_Model")
+    # F1 Diagnostic stacked cleanly below (rows 20-27, cols A-E merged for wide labels)
+    ws2["A20"] = "F1 Out-of-Time Falsification (Held-Out 2024-2025 Active-Risk-Set Exits, Months 2-18)"
+    ws2["A20"].font = _font(10.5, bold=True, color=NAVY)
+    _style_merged(ws2, 21, 1, 3, "Estimator", _font(9.5, bold=True, color="FFFFFF"), slate_fill, Alignment(horizontal="center", vertical="center"))
+    ws2.cell(row=21, column=4, value="F1 MAE (pp)").fill = slate_fill
+    ws2.cell(row=21, column=4).font = _font(9.5, bold=True, color="FFFFFF")
+    ws2.cell(row=21, column=4).alignment = Alignment(horizontal="center", vertical="center")
+    ws2.cell(row=21, column=4).border = BOX_BORDER
+    ws2.cell(row=21, column=5, value="Ratio vs Golden").fill = slate_fill
+    ws2.cell(row=21, column=5).font = _font(9.5, bold=True, color="FFFFFF")
+    ws2.cell(row=21, column=5).alignment = Alignment(horizontal="center", vertical="center")
+    ws2.cell(row=21, column=5).border = BOX_BORDER
+    ws2.row_dimensions[21].height = 22
+    f1_rows = [
+        ("Golden Time-Varying PWE (1m)", fal["f1"]["golden"]),
+        ("Cutoff Static AIPW (Drop <4m)", fal["f1"]["cutoff"]),
+        ("Rigorous Static AIPW (All Matured)", fal["f1"]["rigorous"]),
+        ("One-Step Drop (<3m Raw Contrast)", fal["f1"]["ofs"]),
+        ("Direct Raw Static Contrast", fal["f1"]["direct"]),
+        ("Over-Correction (Drop Unrestructured Early Cures)", fal["f1"]["over"]),
+    ]
+    for i, (nm, v) in enumerate(f1_rows, start=22):
+        g_bg = PatternFill("solid", fgColor=GREEN_BG) if i == 22 else None
+        g_fn = _font(9.5, bold=(i == 22), color=GREEN_FG if i == 22 else "111827")
+        _style_merged(ws2, i, 1, 3, nm, g_fn, fill=g_bg, align=Alignment(horizontal="left", vertical="center"))
+        cv = ws2.cell(row=i, column=4, value=v)
+        cv.font, cv.number_format, cv.alignment, cv.border = g_fn, "0.000", Alignment(horizontal="right"), BOX_BORDER
+        cr = ws2.cell(row=i, column=5, value=f"=D{i}/$D$22")
+        cr.font, cr.number_format, cr.alignment, cr.border = g_fn, '0.00"x"', Alignment(horizontal="right"), BOX_BORDER
+        if g_bg:
+            cv.fill = g_bg
+            cr.fill = g_bg
+        ws2.row_dimensions[i].height = 19
+
+    ws2.freeze_panes = "C6"
+    _set_widths(ws2, [12, 28, 14, 14, 14, 14, 15, 16, 14, 15, 14, 14, 15])
+
+    # ==========================================================================
+    # SHEET 3: Step2_Plan_Yield
+    # ==========================================================================
+    ws3 = wb.create_sheet("Step2_Plan_Yield")
     _setup_sheet(
         ws3,
-        "2027 Marginal 12-Month Taker Default Rate Schedule",
-        "Joint bivariate probit offer-acceptance and default model fitted on 36,000 deduplicated 2021-2025 SME credit offers",
-        freeze_cell="A5",
+        "Independent Step 2: 2027 Active Payment-Plan Realizable Collection Yield",
+        "Sources: arrangement_origination_register_2021_2026.csv (15,000 plans) + active_arrangement_payments_2024_2026.csv (108,386 deduplicated monthly receipts)",
     )
     hdr3 = [
-        "Book Code", "Regional Book", "2027 Spread (bps)", "Hist Offered PD (%)",
-        "Hist Taker PD (%)", "2027 Taker PD (%)", "IMR Logit Sensitivity (%)",
-        "Quadratic Spread Logit (%)", "Raw-Rate Scorecard (%)", "Shift vs Scorecard (pp)",
+        "Region", "Jurisdiction", "Golden Yield (%)", "Band Low (%)", "Band High (%)",
+        "Weibull Shape k", "Weibull Scale (m)", "Unmatured Plans", "Naturally Matured",
+        "Active Dec-2026", "Unmatured Survival (%)", "Raw Active / All (%)",
+        "Zero-Breakage Yield (%)", "Zero-Breakage Bias (pp)",
     ]
-    _hdr(ws3, 4, hdr3, [14, 29, 17, 19, 17, 18, 22, 23, 21, 20])
-    for i, bk in enumerate(order):
-        r = 5 + i
-        b = books[bk]
-        ws3.cell(r, 1, bk).font = Font(name="Calibri", size=10, bold=True)
-        ws3.cell(r, 2, b["book_name"])
-        ws3.cell(r, 3, b["offer_spread_2027_bps"]).number_format = "0.0"
-        ws3.cell(r, 4, b["hist_offered_pd_pct"]).number_format = "0.00"
-        ws3.cell(r, 5, b["hist_taker_pd_pct"]).number_format = "0.00"
-        ws3.cell(r, 6, b["s1_pd_pct"]).number_format = "0.00"
-        ws3.cell(r, 6).font = Font(name="Calibri", size=10, bold=True)
-        ws3.cell(r, 7, vr["V_S1_cf_imr_logit"]["s1"][bk]).number_format = "0.00"
-        ws3.cell(r, 8, vr["V_S1_rf_quad_logit"]["s1"][bk]).number_format = "0.00"
-        ws3.cell(r, 9, rt["rigorous"]["s1"][bk]).number_format = "0.00"
-        ws3.cell(r, 10, f"=F{r}-I{r}").number_format = "+0.00;-0.00;0.00"
-        for ci in range(1, 11):
-            ws3.cell(r, ci).border = BORDER
-    ws3.cell(12, 1, "Fitted Selection Model Parameters").font = Font(name="Calibri", size=10, bold=True, color=NAVY)
-    ws3.cell(13, 1, "Unobserved offer-to-default correlation (rho)")
-    ws3.cell(13, 2, round(fp["s1"]["rho"], 4)).number_format = "0.0000"
-    ws3.cell(14, 1, "Offer acceptance spread slope (per 100 bps)")
-    ws3.cell(14, 2, round(fp["s1"]["alpha_s"], 4)).number_format = "0.0000"
-    ws3.cell(15, 1, "Deduplicated 2021-2025 matured offers / accepted takers")
-    ws3.cell(15, 2, f"{ctrl['s1_clean_rows']:,} / {ctrl['s1_takers']:,}")
+    _write_header_row(ws3, 5, hdr3)
+    for idx, rc in enumerate(order):
+        r = 6 + idx
+        rec = regs[rc]
+        p2 = fp["s2"][rc]
+        fill = PatternFill("solid", fgColor=ZEBRA if idx % 2 else "FFFFFF")
+        vals = [
+            rc, rec["jurisdiction_name"], rec["s2_yield_pct"], rec["s2_band"][0], rec["s2_band"][1],
+            p2["weibull_k"], p2["weibull_lam_m"], p2["unmatured_n"], p2["matured_n"],
+            p2["active_dec26_n"], p2["unmatured_survival_pct"], p2["raw_active_over_all_pct"],
+            rec["hist_zero_break_s2_yield_pct"], f"=M{r}-C{r}",
+        ]
+        fmts = ["@", "@", "0.00", "0.00", "0.00", "0.000", "0.00", "#,##0", "#,##0", "#,##0", "0.00", "0.00", "0.00", "+0.00;-0.00;0.00"]
+        for c_i, (v, nf) in enumerate(zip(vals, fmts), start=1):
+            c = ws3.cell(row=r, column=c_i, value=v)
+            c.fill = fill
+            c.border = BOX_BORDER
+            c.font = _font(9.5, bold=(c_i in (1, 3)))
+            c.number_format = nf
+            c.alignment = Alignment(horizontal="center" if c_i == 1 else ("left" if c_i == 2 else "right"))
+        ws3.row_dimensions[r].height = 20
 
-    # ------------------------------------------------------------------
-    # TAB 4: Obligor_EAD_Model
-    # ------------------------------------------------------------------
-    ws4 = wb.create_sheet("Obligor_EAD_Model")
+    ws3["A14"] = "F2 Out-of-Time Falsification (Held-Out Even-Month Unmatured Originations Across 4 Age Bins)"
+    ws3["A14"].font = _font(10.5, bold=True, color=NAVY)
+    _style_merged(ws3, 15, 1, 3, "Estimator", _font(9.5, bold=True, color="FFFFFF"), slate_fill, Alignment(horizontal="center", vertical="center"))
+    _style_merged(ws3, 15, 4, 5, "F2 Age-Bin Survival MAE (pp)", _font(9.5, bold=True, color="FFFFFF"), slate_fill, Alignment(horizontal="center", vertical="center"))
+    ws3.cell(row=15, column=6, value="Ratio vs Golden").fill = slate_fill
+    ws3.cell(row=15, column=6).font = _font(9.5, bold=True, color="FFFFFF")
+    ws3.cell(row=15, column=6).alignment = Alignment(horizontal="center", vertical="center")
+    ws3.cell(row=15, column=6).border = BOX_BORDER
+    ws3.row_dimensions[15].height = 22
+    f2_rows = [
+        ("Golden Regional Tier-Specific Weibull Current-Status", fal["f2"]["golden"]),
+        ("Cutoff Pooled National Breakage Curve", fal["f2"]["cutoff"]),
+        ("Rigorous Zero-Breakage Live-Tape Curve", fal["f2"]["rigorous"]),
+        ("Direct Live-Tape Raw Mean", fal["f2"]["direct"]),
+        ("One-Step Raw Active / All Originated (Includes Matured)", fal["f2"]["ofs"]),
+        ("Over-Correction Accelerated Raw Active / All", fal["f2"]["over"]),
+    ]
+    for i, (nm, v) in enumerate(f2_rows, start=16):
+        g_bg = PatternFill("solid", fgColor=GREEN_BG) if i == 16 else None
+        g_fn = _font(9.5, bold=(i == 16), color=GREEN_FG if i == 16 else "111827")
+        _style_merged(ws3, i, 1, 3, nm, g_fn, fill=g_bg, align=Alignment(horizontal="left", vertical="center"))
+        _style_merged(ws3, i, 4, 5, v, g_fn, fill=g_bg, align=Alignment(horizontal="right", vertical="center"), num_fmt="0.000")
+        cr = ws3.cell(row=i, column=6, value=f"=D{i}/$D$16")
+        cr.font, cr.number_format, cr.alignment, cr.border = g_fn, '0.00"x"', Alignment(horizontal="right"), BOX_BORDER
+        if g_bg:
+            cr.fill = g_bg
+        ws3.row_dimensions[i].height = 19
+
+    ws3.freeze_panes = "C6"
+    _set_widths(ws3, [12, 28, 14, 13, 13, 14, 15, 14, 15, 14, 16, 15, 16, 16])
+
+    # ==========================================================================
+    # SHEET 4: Step3_Enforcement_Cost
+    # ==========================================================================
+    ws4 = wb.create_sheet("Step3_Enforcement_Cost")
     _setup_sheet(
         ws4,
-        "2027 Total Obligor Exposure-at-Default Multiple Schedule (% of Primary Limit)",
-        "Capped primary overdraft plus post-plateau linked sub-facility spillover fitted on 7,200 defaulted SME revolving obligors",
-        freeze_cell="A5",
+        "Independent Step 3: 2027 Direct Judicial & Bailiff Enforcement Cost Rate",
+        "Sources: judicial_enforcement_costs_2021_2026.csv (21,600 cases), regional_court_registry_log_2021_2026.csv (54 notices), target_2027_enforcement_roster.csv (3,600 cases)",
     )
     hdr4 = [
-        "Book Code", "Regional Book", "2027 Mean Util (u0)", "2027 Sub-Limit Ratio",
-        "Hist Primary EAD (%)", "Hist Combined EAD (%)", "2027 Obligor EAD (%)",
-        "Cubic Surface (%)", "Nonparam 8x4 Grid (%)", "Additive OLS (%)", "Shift vs Book Mean (pp)",
+        "Region", "Jurisdiction", "Golden Cost (%)", "Band Low (%)", "Band High (%)",
+        "Reform Effective Date", "Fitted Post-Reform Multiplier", "Raw 2021-2026 Closed (%)",
+        "Pooled Gamma GLM (%)", "2026 Closed-Year (%)", "Unstratified Post-Reform (%)", "Pooled GLM Bias (pp)",
     ]
-    _hdr(ws4, 4, hdr4, [14, 29, 19, 19, 19, 20, 20, 17, 20, 16, 21])
-    for i, bk in enumerate(order):
-        r = 5 + i
-        b = books[bk]
-        ws4.cell(r, 1, bk).font = Font(name="Calibri", size=10, bold=True)
-        ws4.cell(r, 2, b["book_name"])
-        ws4.cell(r, 3, b["target_2027_u0_mean"]).number_format = "0.000"
-        ws4.cell(r, 4, b["target_2027_rsub_mean"]).number_format = "0.000"
-        ws4.cell(r, 5, b["hist_primary_ead_pct"]).number_format = "0.00"
-        ws4.cell(r, 6, b["hist_combined_ead_pct"]).number_format = "0.00"
-        ws4.cell(r, 7, b["s2_ead_pct"]).number_format = "0.00"
-        ws4.cell(r, 7).font = Font(name="Calibri", size=10, bold=True)
-        ws4.cell(r, 8, vr["V_S2_cubic_inter"]["s2"][bk]).number_format = "0.00"
-        ws4.cell(r, 9, vr["V_S2_nonparam_8x4"]["s2"][bk]).number_format = "0.00"
-        ws4.cell(r, 10, rt["cutoff_s2_only"]["s2"][bk]).number_format = "0.00"
-        ws4.cell(r, 11, f"=G{r}-F{r}").number_format = "+0.00;-0.00;0.00"
-        for ci in range(1, 12):
-            ws4.cell(r, ci).border = BORDER
-    s2p = fp["s2"]
-    ws4.cell(12, 1, "Fitted Dual-Channel Drawdown Parameters").font = Font(name="Calibri", size=10, bold=True, color=NAVY)
-    for k_i, (lbl, val) in enumerate([
-        ("Primary overdraft operational cap (cap1)", s2p["cap1"]),
-        ("Spillover activation threshold (tau)", s2p["tau"]),
-        ("Mean pre-default liquidity shock (mu_z)", s2p["mu_z"]),
-        ("Liquidity shock standard deviation (sd_z)", s2p["sd_z"]),
-        ("Linked sub-facility spillover slope (kappa)", s2p["kappa"]),
-    ], start=13):
-        ws4.cell(k_i, 1, lbl)
-        ws4.cell(k_i, 2, round(val, 4)).number_format = "0.0000"
+    _write_header_row(ws4, 5, hdr4)
+    for idx, rc in enumerate(order):
+        r = 6 + idx
+        rec = regs[rc]
+        fill = PatternFill("solid", fgColor=ZEBRA if idx % 2 else "FFFFFF")
+        vals = [
+            rc, rec["jurisdiction_name"], rec["s3_cost_pct"], rec["s3_band"][0], rec["s3_band"][1],
+            rec["reform_date"], fp["s3"]["post_multipliers"][rc], rec["hist_raw_s3_cost_pct"],
+            rec["hist_pooled_glm_s3_cost_pct"], rt["ofs_S3"]["s3"][rc], rt["cutoff_s3_only"]["s3"][rc], f"=I{r}-C{r}",
+        ]
+        fmts = ["@", "@", "0.00", "0.00", "0.00", "@", '0.000"x"', "0.00", "0.00", "0.00", "0.00", "+0.00;-0.00;0.00"]
+        for c_i, (v, nf) in enumerate(zip(vals, fmts), start=1):
+            c = ws4.cell(row=r, column=c_i, value=v)
+            c.fill = fill
+            c.border = BOX_BORDER
+            c.font = _font(9.5, bold=(c_i in (1, 3)))
+            c.number_format = nf
+            c.alignment = Alignment(horizontal="center" if c_i in (1, 6) else ("left" if c_i == 2 else "right"))
+        ws4.row_dimensions[r].height = 20
 
-    # ------------------------------------------------------------------
-    # TAB 5: Post_Buyout_LGD_Model
-    # ------------------------------------------------------------------
-    ws5 = wb.create_sheet("Post_Buyout_LGD_Model")
+    ws4["A14"] = "Raw Closed Cost Rate (%) by Filing Year (Censoring & Opposite-Sign Camouflage)"
+    ws4["A14"].font = _font(10.5, bold=True, color=NAVY)
+    _write_header_row(ws4, 15, ["Filing Year", "National Closed (%)", "NANT-PDL Closed (%)", "TOUL-OCC Closed (%)"], bg=SLATE)
+    for i, yr in enumerate(range(2021, 2027), start=16):
+        ws4.cell(row=i, column=1, value=yr).alignment = Alignment(horizontal="center")
+        ws4.cell(row=i, column=1).border = BOX_BORDER
+        for c_i, key in [(2, "nat_by_fy"), (3, "nant_by_fy"), (4, "toul_by_fy")]:
+            c = ws4.cell(row=i, column=c_i, value=fp["s3"][key][str(yr)])
+            c.number_format = "0.00"
+            c.alignment = Alignment(horizontal="right")
+            c.border = BOX_BORDER
+        ws4.row_dimensions[i].height = 19
+
+    # F3 Diagnostic using wide merged cols F:H (width ~50) for Estimator, I for MAE, J for Ratio
+    ws4["F14"] = "F3 Out-of-Time Falsification (Held-Out 2026 Closed Filings by Region x Case Type)"
+    ws4["F14"].font = _font(10.5, bold=True, color=NAVY)
+    _style_merged(ws4, 15, 6, 8, "Estimator", _font(9.5, bold=True, color="FFFFFF"), slate_fill, Alignment(horizontal="center", vertical="center"))
+    for c_i, h in [(9, "F3 MAE (pp)"), (10, "Ratio vs Golden")]:
+        cell = ws4.cell(row=15, column=c_i, value=h)
+        cell.fill = slate_fill
+        cell.font = _font(9.5, bold=True, color="FFFFFF")
+        cell.alignment = Alignment(horizontal="center", vertical="center")
+        cell.border = BOX_BORDER
+    f3_rows = [
+        ("Golden Post-Reform Stratified Gamma GLM", fal["f3"]["golden"]),
+        ("Rigorous Pooled 2021-2026 Gamma GLM + Year FE", fal["f3"]["rigorous"]),
+        ("Direct Raw 2021-2026 Closed Mean", fal["f3"]["direct"]),
+        ("One-Step 2026 Closed-Year Mean", fal["f3"]["ofs"]),
+        ("Cutoff Unstratified Post-Reform Closed Mean", fal["f3"]["cutoff"]),
+        ("Over-Correction Contested-Court Ceiling", fal["f3"]["over"]),
+    ]
+    for i, (nm, v) in enumerate(f3_rows, start=16):
+        g_bg = PatternFill("solid", fgColor=GREEN_BG) if i == 16 else None
+        g_fn = _font(9.5, bold=(i == 16), color=GREEN_FG if i == 16 else "111827")
+        _style_merged(ws4, i, 6, 8, nm, g_fn, fill=g_bg, align=Alignment(horizontal="left", vertical="center"))
+        cv = ws4.cell(row=i, column=9, value=v)
+        cv.font, cv.number_format, cv.alignment, cv.border = g_fn, "0.000", Alignment(horizontal="right"), BOX_BORDER
+        cr = ws4.cell(row=i, column=10, value=f"=I{i}/$I$16")
+        cr.font, cr.number_format, cr.alignment, cr.border = g_fn, '0.00"x"', Alignment(horizontal="right"), BOX_BORDER
+        if g_bg:
+            cv.fill = g_bg
+            cr.fill = g_bg
+
+    ws4.freeze_panes = "C6"
+    _set_widths(ws4, [12, 28, 14, 13, 13, 18, 16, 16, 16, 16, 17, 15])
+
+    # ==========================================================================
+    # SHEET 5: Sensitivity_and_Variants
+    # ==========================================================================
+    ws5 = wb.create_sheet("Sensitivity_and_Variants")
     _setup_sheet(
         ws5,
-        "2027 Post-Buyout Economic Loss Given Default Schedule (% of EAD)",
-        "Cause-specific Weibull workout hazards over 36 months with the discontinued Crown buyout hazard set to zero (13,200 workouts)",
-        freeze_cell="A5",
+        "Defensible Estimator Family (43 Specifications) & Perturbation Stability",
+        f"Full Cartesian cross-product: {cart['total_combos']:,} combinations (14 x 14 x 14), {cart['flips']} call flips, worst-case hurdle clearance EUR {cart['min_clearance_eur_m']:.3f}M",
     )
-    hdr5 = [
-        "Book Code", "Regional Book", "Hist Buyout Share (%)", "All-Closed LGD (%)",
-        "Non-Buyout Closed LGD (%)", "Post-Buyout Liq Share (%)", "2027 Post-Buyout LGD (%)",
-        "Nelson-Aalen LGD (%)", "LogNormal Hazard (%)", "Shift vs Non-Buyout (pp)", "Cure / Liq Shape (k1/k2)",
-    ]
-    _hdr(ws5, 4, hdr5, [14, 29, 20, 18, 22, 22, 22, 19, 19, 21, 21])
-    for i, bk in enumerate(order):
-        r = 5 + i
-        b = books[bk]
-        bp = fp["s3_books"][bk]
-        ws5.cell(r, 1, bk).font = Font(name="Calibri", size=10, bold=True)
-        ws5.cell(r, 2, b["book_name"])
-        ws5.cell(r, 3, b["hist_buyout_share_pct"]).number_format = "0.00"
-        ws5.cell(r, 4, b["hist_allclosed_lgd_pct"]).number_format = "0.00"
-        ws5.cell(r, 5, b["hist_nonbuyout_lgd_pct"]).number_format = "0.00"
-        ws5.cell(r, 6, round(100.0 * bp["p_liq_post"], 2)).number_format = "0.00"
-        ws5.cell(r, 7, b["s3_lgd_pct"]).number_format = "0.00"
-        ws5.cell(r, 7).font = Font(name="Calibri", size=10, bold=True)
-        ws5.cell(r, 8, vr["V_S3_na_exact"]["s3"][bk]).number_format = "0.00"
-        ws5.cell(r, 9, vr["V_S3_lognormal_cs"]["s3"][bk]).number_format = "0.00"
-        ws5.cell(r, 10, f"=G{r}-E{r}").number_format = "+0.00;-0.00;0.00"
-        ws5.cell(r, 11, f"{bp['k1']:.2f} / {bp['k2']:.2f}")
-        for ci in range(1, 12):
-            ws5.cell(r, ci).border = BORDER
-    ws5.cell(12, 1, "Empirical Conditional Workout Severities (2020-2026)").font = Font(name="Calibri", size=10, bold=True, color=NAVY)
-    ws5.cell(13, 1, "Mean LGD given CURED (%)")
-    ws5.cell(13, 2, round(fp["s3_sev"]["lgd_cure_mean"], 2)).number_format = "0.00"
-    ws5.cell(14, 1, "Mean LGD given RECEIVERSHIP_LIQ (%)")
-    ws5.cell(14, 2, round(fp["s3_sev"]["lgd_liq_mean"], 2)).number_format = "0.00"
-    ws5.cell(15, 1, "Historical CROWN_BUYOUT LGD (closed 31 Dec 2026, %)")
-    ws5.cell(15, 2, round(fp["s3_sev"]["lgd_buyout_mean"], 2)).number_format = "0.00"
+    hdr5 = ["Step", "Variant Specification", "Count", "Qualifying Regions", "Min Clearance (EUR M)"] + [f"{r} (EUR M)" for r in order]
+    _write_header_row(ws5, 5, hdr5)
+    row_i = 6
+    for vn, vv in vr.items():
+        fill = PatternFill("solid", fgColor=ZEBRA if row_i % 2 else "FFFFFF")
+        vals = [vv["step"], vn, vv["count"], ", ".join(vv["qualifying"]), vv["min_clearance_eur_m"]] + [vv["surplus"][r] for r in order]
+        for c_i, v in enumerate(vals, start=1):
+            c = ws5.cell(row=row_i, column=c_i, value=v)
+            c.fill = fill
+            c.border = BOX_BORDER
+            c.font = _font(9)
+            if c_i in (1, 3):
+                c.alignment = Alignment(horizontal="center")
+            elif c_i in (2, 4):
+                c.alignment = Alignment(horizontal="left")
+            else:
+                c.number_format = "+#,##0.000;(#,##0.000);0.000" if c_i >= 6 else "0.000"
+                c.alignment = Alignment(horizontal="right")
+        ws5.row_dimensions[row_i].height = 18
+        row_i += 1
 
-    # ------------------------------------------------------------------
-    # TAB 6: Model_Validation_Controls
-    # ------------------------------------------------------------------
-    ws6 = wb.create_sheet("Model_Validation_Controls")
+    # Perturbation block aligned directly under matching wide columns (B=Perturbation, C=Count, D=Qualifying, E=Clearance, F=Flipped?)
+    p_start = row_i + 2
+    ws5.cell(row=p_start, column=1, value="Single-Stream +/-10% Sensitivity Perturbations").font = _font(10.5, bold=True, color=NAVY)
+    _write_header_row(ws5, p_start + 1, ["Scope", "Perturbation", "Count", "Qualifying Regions", "Min Clearance (EUR M)", "Flipped?"], bg=SLATE)
+    for k_i, (pk, pv) in enumerate(fig["perturbations"].items(), start=p_start + 2):
+        step_tag = pk.split("_")[0]
+        for c_i, val, al, nf in [
+            (1, step_tag, "center", "@"),
+            (2, pk, "left", "@"),
+            (3, pv["count"], "center", "0"),
+            (4, ", ".join(pv["qualifying"]), "left", "@"),
+            (5, pv["min_clearance_m"], "right", "0.000"),
+            (6, "YES" if pv["flipped"] else "NO", "center", "@"),
+        ]:
+            c = ws5.cell(row=k_i, column=c_i, value=val)
+            c.font = _font(9.5)
+            c.alignment = Alignment(horizontal=al)
+            c.number_format = nf
+            c.border = BOX_BORDER
+        ws5.row_dimensions[k_i].height = 19
+
+    ws5.freeze_panes = "C6"
+    _set_widths(ws5, [10, 28, 8, 30, 16, 13, 13, 13, 13, 13, 13])
+
+    # ==========================================================================
+    # SHEET 6: Routes_and_Independence
+    # ==========================================================================
+    ws6 = wb.create_sheet("Routes_and_Independence")
     _setup_sheet(
         ws6,
-        "Out-of-Time Historical Model Validation & Core-Banking Archive Reconciliation",
-        "Chronological holdout tests separating primary 2027 credit models from historical averages and standard benchmarks",
-        freeze_cell="A5",
+        "Shortcut Routes & Step-Drop Independence Lattice",
+        "Shows why omitting any single analytical adjustment flips the conversion decision across regions.",
     )
-    _hdr(ws6, 4, ["Holdout Diagnostic", "Primary Model", "Standard Benchmark", "Historical Summary", "Single-Factor Benchmark", "Ratio (Std / Primary)", "Holdout Period"],
-         [40, 16, 19, 19, 22, 20, 22])
-    f_rows = [
-        ("Spread-Tercile Taker PD MAE (pp)", fal["f1"]["golden"], fal["f1"]["rigorous"], fal["f1"]["direct"], fal["f1"]["ofs"], "2024-2025 Offers"),
-        ("Utilization x Sub-Limit Quadrant EAD MAE (pp)", fal["f2"]["golden"], fal["f2"]["rigorous"], fal["f2"]["direct"], fal["f2"]["ofs"], "2025-2026 Defaults"),
-        ("Time-Window Conditional Receivership Share MAE (pp)", fal["f3"]["golden"], fal["f3"]["rigorous"], fal["f3"]["direct"], fal["f3"]["ofs"], "2024-2026 Workouts"),
+    hdr6 = ["Route / Lattice Key", "Count", "Qualifying Set (Capped at 3)"] + [f"{r} (EUR M)" for r in order]
+    _write_header_row(ws6, 5, hdr6)
+    route_display = [
+        ("Golden (All 3 Steps Adjusted)", len(qual), qual, {r: regs[r]["net_surplus_eur_m"] for r in order}),
+        ("Rigorous Standard (Static AIPW + Zero Breakage + Pooled GLM)", rt["rigorous"]["count"], rt["rigorous"]["qualifying"], rt["rigorous"]["surplus"]),
+        ("Direct Raw (Raw Averages Across All 3 Archives)", rt["direct"]["count"], rt["direct"]["qualifying"], rt["direct"]["surplus"]),
+        ("Cutoff Combined (Drop <4m + Pooled Breakage + Unstratified Post)", rt["cutoff"]["count"], rt["cutoff"]["qualifying"], rt["cutoff"]["surplus"]),
+        ("Hedge 70/30 Blend (70% Raw + 30% Golden)", rt["hedge"]["count"], rt["hedge"]["qualifying"], rt["hedge"]["surplus"]),
+        ("Generous Over-Correction (All 3 Over-Corrected)", rt["generous"]["count"], rt["generous"]["qualifying"], rt["generous"]["surplus"]),
+        ("One-Step Shortcut S1 Only (Drop <3m Raw)", rt["ofs_S1"]["count"], rt["ofs_S1"]["qualifying"], rt["ofs_S1"]["surplus"]),
+        ("One-Step Shortcut S2 Only (Raw Active / All Originated)", rt["ofs_S2"]["count"], rt["ofs_S2"]["qualifying"], rt["ofs_S2"]["surplus"]),
+        ("One-Step Shortcut S3 Only (2026 Closed-Year Mean)", rt["ofs_S3"]["count"], rt["ofs_S3"]["qualifying"], rt["ofs_S3"]["surplus"]),
+        ("Lattice Drop S1 Alone (Step 1 Hurried)", lat["S1"]["count"], lat["S1"]["qualifying"], lat["S1"]["surplus"]),
+        ("Lattice Drop S2 Alone (Step 2 Hurried)", lat["S2"]["count"], lat["S2"]["qualifying"], lat["S2"]["surplus"]),
+        ("Lattice Drop S3 Alone (Step 3 Hurried)", lat["S3"]["count"], lat["S3"]["qualifying"], lat["S3"]["surplus"]),
+        ("Lattice Drop S1 + S2 (Only Step 3 Fixed)", lat["S1+S2"]["count"], lat["S1+S2"]["qualifying"], lat["S1+S2"]["surplus"]),
+        ("Lattice Drop S1 + S3 (Only Step 2 Fixed)", lat["S1+S3"]["count"], lat["S1+S3"]["qualifying"], lat["S1+S3"]["surplus"]),
+        ("Lattice Drop S2 + S3 (Only Step 1 Fixed)", lat["S2+S3"]["count"], lat["S2+S3"]["qualifying"], lat["S2+S3"]["surplus"]),
     ]
-    for i, (nm, g_v, r_v, d_v, o_v, win) in enumerate(f_rows, start=5):
-        ws6.cell(i, 1, nm)
-        ws6.cell(i, 2, g_v).number_format = "0.000"
-        ws6.cell(i, 3, r_v).number_format = "0.000"
-        ws6.cell(i, 4, d_v).number_format = "0.000"
-        ws6.cell(i, 5, o_v).number_format = "0.000"
-        ws6.cell(i, 6, f"=C{i}/B{i}").number_format = '0.00"x"'
-        ws6.cell(i, 7, win)
-        for ci in range(1, 8):
-            ws6.cell(i, ci).border = BORDER
-    ws6.cell(8, 1, "Composite Holdout Error Ratio (Mean Across Tests)").font = Font(name="Calibri", size=10, bold=True)
-    ws6.cell(8, 2, 1.00).number_format = '0.00"x"'
-    ws6.cell(8, 3, "=AVERAGE(C5/B5,C6/B6,C7/B7)").number_format = '0.00"x"'
-    ws6.cell(8, 4, "=AVERAGE(D5/B5,D6/B6,D7/B7)").number_format = '0.00"x"'
-    ws6.cell(8, 5, "=AVERAGE(E5/B5,E6/B6,E7/B7)").number_format = '0.00"x"'
-    ws6.cell(8, 6, "=C8/B8").number_format = '0.00"x"'
-    ws6.cell(8, 7, "All 3 Holdouts")
-    for ci in range(1, 8):
-        ws6.cell(8, ci).fill = PatternFill("solid", fgColor=SUBTOTAL)
-        ws6.cell(8, ci).border = TOT_BORDER
+    for i, (lbl, cnt, qset, smap) in enumerate(route_display, start=6):
+        is_gold = (i == 6)
+        fill = PatternFill("solid", fgColor=GREEN_BG if is_gold else (ZEBRA if i % 2 else "FFFFFF"))
+        vals = [lbl, cnt, ", ".join(qset) if qset else "NONE"] + [smap[r] for r in order]
+        for c_i, v in enumerate(vals, start=1):
+            c = ws6.cell(row=i, column=c_i, value=v)
+            c.fill = fill
+            c.border = BOX_BORDER
+            c.font = _font(9.2, bold=is_gold, color=GREEN_FG if is_gold else "111827")
+            if c_i == 2:
+                c.alignment = Alignment(horizontal="center")
+            elif c_i in (1, 3):
+                c.alignment = Alignment(horizontal="left")
+            else:
+                c.number_format = "+#,##0.000;(#,##0.000);0.000"
+                c.alignment = Alignment(horizontal="right")
+        ws6.row_dimensions[i].height = 19
 
-    ws6.cell(10, 1, "Core-Banking Extract Reconciliation Controls").font = Font(name="Calibri", size=11, bold=True, color=NAVY)
-    _hdr(ws6, 11, ["Archive Ledger", "Raw Rows", "Duplicates Removed", "Clean Rows", "Legacy WMB-R Mapped", "Max Control Diff", "Status"], color=SLATE)
-    c_rows = [
-        ("SME Credit Offer Outcomes (2021-2025)", ctrl["s1_raw_rows"], ctrl["s1_dups_dropped"], ctrl["s1_clean_rows"], ctrl["s1_legacy_mapped"], ctrl["max_ctrl_diff"], "RECONCILED"),
-        ("Primary & Linked Sub-Facility Drawdowns (2022-2026)", ctrl["s2_raw_rows"], ctrl["s2_dups_dropped"], ctrl["s2_clean_obligors"], ctrl["s2_legacy_mapped"], ctrl["max_ctrl_diff"], "RECONCILED"),
-        ("Defaulted SME Workout Resolutions (2020-2026)", ctrl["s3_workouts"], 0, ctrl["s3_workouts"], ctrl["s3_legacy_mapped"], ctrl["max_ctrl_diff"], "RECONCILED"),
-    ]
-    for i, row in enumerate(c_rows, start=12):
-        for ci, v in enumerate(row, start=1):
-            c = ws6.cell(i, ci, v)
-            c.border = BORDER
-            if ci in (2, 3, 4, 5):
-                c.number_format = "#,##0"
-            elif ci == 6:
-                c.number_format = "0.0000"
+    # Helper comparison table placed in wide cols A (Region), C (Golden EUR M), D (Rigorous Standard EUR M) -> zero clipping!
+    ws6["A23"] = "Region"
+    ws6["C23"] = "Golden (EUR M)"
+    ws6["D23"] = "Rigorous Standard (EUR M)"
+    for c_i in (1, 3, 4):
+        cell = ws6.cell(row=23, column=c_i)
+        cell.font = _font(9.2, bold=True, color="FFFFFF")
+        cell.fill = slate_fill
+        cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+        cell.border = BOX_BORDER
+    ws6.row_dimensions[23].height = 24
+    for idx, rc in enumerate(order):
+        rr = 24 + idx
+        col_let = get_column_letter(4 + idx)
+        ca = ws6.cell(row=rr, column=1, value=rc)
+        ca.font, ca.border, ca.alignment = _font(9.2, bold=True), BOX_BORDER, Alignment(horizontal="left")
+        cg = ws6.cell(row=rr, column=3, value=f"={col_let}6")
+        cg.font, cg.number_format, cg.border, cg.alignment = _font(9.2), "+#,##0.000;(#,##0.000);0.000", BOX_BORDER, Alignment(horizontal="right")
+        cr = ws6.cell(row=rr, column=4, value=f"={col_let}7")
+        cr.font, cr.number_format, cr.border, cr.alignment = _font(9.2), "+#,##0.000;(#,##0.000);0.000", BOX_BORDER, Alignment(horizontal="right")
+        ws6.row_dimensions[rr].height = 19
 
-    # ------------------------------------------------------------------
-    # TAB 7: Methodology_and_Notes (alternative specifications + governance notes)
-    # ------------------------------------------------------------------
-    ws7 = wb.create_sheet("Methodology_and_Notes")
+    chart2 = BarChart()
+    chart2.type = "col"
+    chart2.style = 10
+    chart2.title = "Regional Net Conversion Surplus: Golden vs Rigorous Standard (EUR M)"
+    chart2.y_axis.title = "Net Conversion Surplus (EUR M)"
+    chart2.x_axis.tickLblPos = "low"
+    data_ref2 = Reference(ws6, min_col=3, max_col=4, min_row=23, max_row=29)
+    cats_ref2 = Reference(ws6, min_col=1, min_row=24, max_row=29)
+    chart2.add_data(data_ref2, titles_from_data=True)
+    chart2.set_categories(cats_ref2)
+    chart2.width = 19.5
+    chart2.height = 10.0
+    ws6.add_chart(chart2, "F23")
+
+    ws6.freeze_panes = "D6"
+    _set_widths(ws6, [54, 8, 30, 18, 14, 14, 14, 14, 14])
+
+    # ==========================================================================
+    # SHEET 7: Scope_and_Notes
+    # ==========================================================================
+    ws7 = wb.create_sheet("Scope_and_Notes")
     _setup_sheet(
         ws7,
-        "Alternative Estimator Sensitivity & Governance Notes (Policy WMB-CAP-2027)",
-        "Comparison of net risk-adjusted returns across alternative credit estimators and unadjusted historical benchmarks (NZD M)",
-        freeze_cell="A5",
+        "Data Reconciliation Controls, Governance Scope, and Exclusions",
+        "Audit trail reconciling raw operational extracts under target/ to modeled populations.",
     )
-    _hdr(ws7, 4, ["Valuation Specification", "Basis", "Top Book", "Lead vs #2 (NZD M)",
-                  "WAIK-DAIRY", "BOPL-HORT", "AUCK-TECH", "HAWK-FOOD", "TARA-ENERGY", "CANT-LOGI"],
-         [40, 16, 15, 17, 13, 13, 13, 13, 14, 13])
-    spec_rows = [
-        ("Primary Model (Biprobit + GH9 + Weibull CS)", "Primary", fig["call_winner"], fig["gap_1_2_nzd_m"],
-         {bk: books[bk]["net_return_nzd_m"] for bk in order}),
-        ("PD Alt: Heckman IMR Control-Function Logit", "Alternative", vr["V_S1_cf_imr_logit"]["winner"], vr["V_S1_cf_imr_logit"]["gap_nzd_m"], vr["V_S1_cf_imr_logit"]["net"]),
-        ("PD Alt: Reduced-Form Quadratic Spread Logit", "Alternative", vr["V_S1_rf_quad_logit"]["winner"], vr["V_S1_rf_quad_logit"]["gap_nzd_m"], vr["V_S1_rf_quad_logit"]["net"]),
-        ("EAD Alt: Cubic Interaction Surface", "Alternative", vr["V_S2_cubic_inter"]["winner"], vr["V_S2_cubic_inter"]["gap_nzd_m"], vr["V_S2_cubic_inter"]["net"]),
-        ("EAD Alt: Nonparametric 8x4 Binned Surface", "Alternative", vr["V_S2_nonparam_8x4"]["winner"], vr["V_S2_nonparam_8x4"]["gap_nzd_m"], vr["V_S2_nonparam_8x4"]["net"]),
-        ("LGD Alt: Nonparametric Nelson-Aalen Hazard", "Alternative", vr["V_S3_na_exact"]["winner"], vr["V_S3_na_exact"]["gap_nzd_m"], vr["V_S3_na_exact"]["net"]),
-        ("Joint Nonparametric / Reduced-Form Suite", "Alternative", vr["V_JOINT_robust"]["winner"], vr["V_JOINT_robust"]["gap_nzd_m"], vr["V_JOINT_robust"]["net"]),
-        ("Unadjusted Benchmark: Raw-Rate + Book EAD + Non-Buyout LGD", "Unadjusted", rt["rigorous"]["winner"],
-         round(rt["rigorous"]["net"][rt["rigorous"]["winner"]] - sorted(rt["rigorous"]["net"].values(), reverse=True)[1], 3), rt["rigorous"]["net"]),
-        ("Historical Summary Averages (Offered PD + Primary EAD + All LGD)", "Unadjusted", rt["direct"]["winner"],
-         round(rt["direct"]["net"][rt["direct"]["winner"]] - sorted(rt["direct"]["net"].values(), reverse=True)[1], 3), rt["direct"]["net"]),
-        ("Additive Linear EAD OLS (Primary PD & LGD)", "Unadjusted", rt["cutoff_s2_only"]["winner"],
-         round(rt["cutoff_s2_only"]["net"][rt["cutoff_s2_only"]["winner"]] - sorted(rt["cutoff_s2_only"]["net"].values(), reverse=True)[1], 3), rt["cutoff_s2_only"]["net"]),
+    _write_header_row(ws7, 5, ["Control Item", "Value", "Source / Authority"])
+    note_rows = [
+        ("Valuation As-Of Date", "2026-12-31 (CET)", "Charter VCR-MC-2027 Sec 1.1", 22),
+        ("Annual Net Surplus Hurdle & Capacity Cap", "EUR 1.80M inclusive; max 3 regions", "Charter VCR-MC-2027 Sec 1.1", 22),
+        ("Eligible Mandate Schedule Rows", f"{ctrl['active_regions']} BINDING_2027 rows ({ctrl['drafts_dropped']} DRAFT_2026 excluded)", "mandate_conversion_schedule_2027.xlsx", 22),
+        ("Archive 1 Workout Outcomes (Deduplicated)", f"{ctrl['s1_clean_rows']:,} unique accounts ({ctrl['s1_dups_dropped']:,} duplicates removed; {ctrl['s1_legacy_mapped']:,} legacy VCR-R* mapped)", "sme_workout_outcomes_2021_2026.csv", 26),
+        ("Archive 1 Committee Dockets", f"{ctrl['s1_dockets_approved']:,} APPROVED matched 1-to-1; {ctrl['s1_dockets_nonapproved']:,} REJECTED/WITHDRAWN excluded; {ctrl['s1_dockets_dups']:,} duplicates removed", "restructuring_committee_dockets_2021_2026.csv", 32),
+        ("Archive 2 Permanent Origination Register", f"{ctrl['s2_orig_clean']:,} unique plans ({ctrl['s2_orig_dups']:,} duplicates removed; {ctrl['s2_unmatured']:,} unmatured, {ctrl['s2_matured']:,} naturally matured)", "arrangement_origination_register_2021_2026.csv", 26),
+        ("Archive 2 Active Dec-2026 Payment Tape", f"{ctrl['s2_pay_clean']:,} monthly receipts across {ctrl['s2_active_dec26']:,} active plans ({ctrl['s2_pay_dups']:,} duplicates removed)", "active_arrangement_payments_2024_2026.csv", 26),
+        ("Archive 3 Judicial Enforcement Ledger", f"{ctrl['s3_clean_rows']:,} unique cases ({ctrl['s3_dups_dropped']:,} duplicates removed; {ctrl['s3_closed']:,} CLOSED, {ctrl['s3_open']:,} IN_LITIGATION)", "judicial_enforcement_costs_2021_2026.csv", 26),
+        ("Archive 3 Tribunal Registry & 2027 Roster", f"{ctrl['s3_registry_notices']} tribunal notices (6 late-2025 tariff circulars); {ctrl['s3_target_cases']:,} target 2027 cases", "regional_court_registry_log_2021_2026.csv; target_2027_enforcement_roster.csv", 32),
+        ("Excluded Out-of-Scope Corporate & Context Files", "paris_headquarters_it_licensing_budget_2027.xlsx; france_banque_sme_insolvency_index_2019_2026.csv; external_dca_call_center_sla_2024_2026.csv", "Charter VCR-MC-2027 Sec 1.3", 46),
+        ("Rounding Convention", "Rates displayed to 2 decimals; EUR M surpluses to 3 decimals; live formulas compute from full precision", "Valois Commercial Risk Reporting standard", 30),
     ]
-    for i, (nm, cat, win, gp, nmap) in enumerate(spec_rows, start=5):
-        ws7.cell(i, 1, nm)
-        ws7.cell(i, 2, cat)
-        ws7.cell(i, 3, win).font = Font(name="Calibri", size=10, bold=True)
-        ws7.cell(i, 4, gp).number_format = "0.000"
-        for ci, bk in enumerate(["WAIK-DAIRY", "BOPL-HORT", "AUCK-TECH", "HAWK-FOOD", "TARA-ENERGY", "CANT-LOGI"], start=5):
-            ws7.cell(i, ci, nmap[bk]).number_format = "0.000"
-        for ci in range(1, 11):
-            ws7.cell(i, ci).border = BORDER
+    for i, (k, v, s, rh) in enumerate(note_rows, start=6):
+        fill = PatternFill("solid", fgColor=ZEBRA if i % 2 else "FFFFFF")
+        for c_i, val in enumerate((k, v, s), start=1):
+            c = ws7.cell(row=i, column=c_i, value=val)
+            c.fill = fill
+            c.border = BOX_BORDER
+            c.font = _font(9.5, bold=(c_i == 1))
+            c.alignment = Alignment(horizontal="left", vertical="center", wrap_text=True)
+        ws7.row_dimensions[i].height = rh
 
-    ws7.cell(17, 1, "Valuation Conventions & Scope Exclusions").font = Font(name="Calibri", size=11, bold=True, color=NAVY)
-    notes = [
-        ("As-Of Date & Horizon", "Balances and historical archives close 31 December 2026 (Pacific/Auckland); 2027 net returns are 12-month undiscounted pre-tax NZ IFRS 9 projections."),
-        ("Eligible Proposal Scope", "Six BINDING_2027 regional proposals in expansion_proposals_2027.xlsx; two superseded DRAFT_2026 rows excluded per Policy WMB-CAP-2027 Sec 1.1."),
-        ("Excluded Retail Files", "Retail term-deposit rollovers, branch ATM cash replenishments, and residential mortgage escrow reviews fall outside SME commercial lending scope (Policy Sec 1.2)."),
-        ("Crown Buyout Wind-Down", "Per MBIE-NZ-2026-44 / WMB-GOV-2026-19, 2027 defaults are ineligible for Crown Co-Guarantee Buyout claims; 2027 LGD integrates cure and receivership hazards over 36 months."),
-        ("Rounding Convention", "All intermediate PD, EAD multiple, LGD, ECL, and NZD net-return calculations execute at full floating-point precision; display rounding applies in presentation tables only."),
-    ]
-    for idx, (k, v) in enumerate(notes, start=18):
-        ws7.cell(idx, 1, k).font = Font(name="Calibri", size=10, bold=True)
-        ws7.cell(idx, 2, v)
+    ws7.freeze_panes = "A6"
+    _set_widths(ws7, [40, 76, 48])
 
     out_xlsx = os.path.join(GOLDEN_DIR, XLSX_NAME)
     wb.save(out_xlsx)
     return out_xlsx
 
 
-def _make_return_chart(fig):
-    order = fig["ranked_books"]
-    books = fig["books"]
-    rt = fig["routes"]
-    fig_m, ax = plt.subplots(figsize=(6.4, 3.65), dpi=180)
-    x = np.arange(len(order))
-    w = 0.36
-    prim = [books[b]["net_return_nzd_m"] for b in order]
-    std = [rt["rigorous"]["net"][b] for b in order]
-    bar_colors = ["#1E6F73" if i == 0 else "#1B365D" for i in range(len(order))]
-    ax.bar(x - w / 2, prim, w, label="2027 Adjusted Valuation", color=bar_colors)
-    ax.bar(x + w / 2, std, w, label="Unadjusted Standard Benchmark", color="#C4CDD6")
-    ax.axhline(0.0, color="#4A5568", linewidth=0.9, linestyle="--")
-    ax.text(-0.45, -0.78, "Dashed line: NZD 0.0M hold hurdle", fontsize=7.5, color="#4A5568", ha="left")
-    ax.set_ylim(-0.95, max(max(prim), max(std)) * 1.12)
-    ax.set_xticks(x)
-    ax.set_xticklabels(order, fontsize=8.3, fontweight="bold")
-    ax.set_ylabel("Projected 2027 Net Return (NZD M)", fontsize=9)
-    ax.set_title("WAIK-DAIRY Tops 2027 Net Return (+NZD 0.74M Lead)", fontsize=10, fontweight="bold", color="#1B365D")
-    ax.legend(fontsize=8, frameon=False, loc="upper right")
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
-    fig_m.tight_layout()
-    buf = io.BytesIO()
-    fig_m.savefig(buf, format="png", dpi=180)
-    plt.close(fig_m)
-    buf.seek(0)
-    return buf
-
-
-def _make_drivers_chart(fig):
-    books = fig["books"]
-    rt = fig["routes"]
-    fig_m, axes = plt.subplots(1, 3, figsize=(11.8, 3.05), dpi=180)
-    specs = [
-        ("2027 Taker PD (%)", ["WAIK-DAIRY", "CANT-LOGI"],
-         [books["WAIK-DAIRY"]["s1_pd_pct"], books["CANT-LOGI"]["s1_pd_pct"]],
-         [rt["rigorous"]["s1"]["WAIK-DAIRY"], rt["rigorous"]["s1"]["CANT-LOGI"]],
-         "Raw-Rate Scorecard"),
-        ("2027 Obligor EAD (%)", ["WAIK-DAIRY", "AUCK-TECH"],
-         [books["WAIK-DAIRY"]["s2_ead_pct"], books["AUCK-TECH"]["s2_ead_pct"]],
-         [rt["rigorous"]["s2"]["WAIK-DAIRY"], rt["rigorous"]["s2"]["AUCK-TECH"]],
-         "Book Historical Mean"),
-        ("2027 Post-Buyout LGD (%)", ["WAIK-DAIRY", "TARA-ENERGY"],
-         [books["WAIK-DAIRY"]["s3_lgd_pct"], books["TARA-ENERGY"]["s3_lgd_pct"]],
-         [rt["rigorous"]["s3"]["WAIK-DAIRY"], rt["rigorous"]["s3"]["TARA-ENERGY"]],
-         "Non-Buyout Closed Avg"),
+def _write_csv_schedule(fig):
+    order = fig["ranked_regions"]
+    regs = fig["regions"]
+    out_csv = os.path.join(GOLDEN_DIR, CSV_NAME)
+    fieldnames = [
+        "rank",
+        "mandate_id",
+        "region_code",
+        "jurisdiction_name",
+        "conversion_call",
+        "restructuring_lift_pp",
+        "restructuring_lift_band_low_pp",
+        "restructuring_lift_band_high_pp",
+        "active_plan_yield_pct",
+        "active_plan_yield_band_low_pct",
+        "active_plan_yield_band_high_pct",
+        "dca_benchmark_yield_pct",
+        "enforcement_cost_rate_pct",
+        "enforcement_cost_band_low_pct",
+        "enforcement_cost_band_high_pct",
+        "net_conversion_surplus_eur_m",
+        "margin_vs_hurdle_eur_m",
     ]
-    for ax, (title, lbls, adj, unadj, unadj_lbl) in zip(axes, specs):
-        x = np.arange(2)
-        w = 0.34
-        b1 = ax.bar(x - w / 2, adj, w, label="2027 Adjusted", color="#1B365D")
-        b2 = ax.bar(x + w / 2, unadj, w, label=unadj_lbl, color="#C4CDD6")
-        ymax = max(max(adj), max(unadj))
-        for bars in (b1, b2):
-            for bar in bars:
-                h = bar.get_height()
-                ax.text(bar.get_x() + bar.get_width() / 2, h + ymax * 0.025, f"{h:.1f}%", ha="center", va="bottom", fontsize=7.8)
-        ax.set_xticks(x)
-        ax.set_xticklabels(lbls, fontsize=8.5, fontweight="bold")
-        ax.set_title(title, fontsize=9.5, fontweight="bold", color="#1B365D")
-        ax.set_ylim(0, ymax * 1.40)
-        ax.legend(fontsize=7.3, frameon=False, loc="upper left")
-        ax.spines["top"].set_visible(False)
-        ax.spines["right"].set_visible(False)
-    fig_m.tight_layout()
-    buf = io.BytesIO()
-    fig_m.savefig(buf, format="png", dpi=180)
-    plt.close(fig_m)
-    buf.seek(0)
-    return buf
-
-
-def _write_pptx(fig):
-    prs = Presentation()
-    prs.slide_width = Inches(13.333)
-    prs.slide_height = Inches(7.5)
-    blank = prs.slide_layouts[6]
-
-    c_navy = RGBColor(0x1B, 0x36, 0x5D)
-    c_teal = RGBColor(0x1E, 0x6F, 0x73)
-    c_slate = RGBColor(0x34, 0x52, 0x70)
-    c_dark = RGBColor(0x1F, 0x29, 0x37)
-    c_muted = RGBColor(0x64, 0x74, 0x8B)
-    c_white = RGBColor(0xFF, 0xFF, 0xFF)
-
-    order = fig["ranked_books"]
-    books = fig["books"]
-    fal = fig["falsification"]
-    rt = fig["routes"]
-    vr = fig["variants"]
-    w = books[fig["call_winner"]]
-    ru = books[order[1]]
-
-    def _chrome(sl, title_txt, sub_txt, page_num, total_pages=5):
-        bar = sl.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(1.10))
-        bar.fill.solid()
-        bar.fill.fore_color.rgb = c_navy
-        bar.line.fill.background()
-        tb = sl.shapes.add_textbox(Inches(0.55), Inches(0.16), Inches(12.25), Inches(0.84))
-        tf = tb.text_frame
-        tf.word_wrap = True
-        p1 = tf.paragraphs[0]
-        p1.space_after = Pt(4)
-        r1 = p1.add_run()
-        r1.text = title_txt
-        r1.font.name, r1.font.size, r1.font.bold, r1.font.color.rgb = "Calibri", Pt(18.5), True, c_white
-        p2 = tf.add_paragraph()
-        r2 = p2.add_run()
-        r2.text = sub_txt
-        r2.font.name, r2.font.size, r2.font.color.rgb = "Calibri", Pt(11.5), RGBColor(0xD9, 0xE2, 0xEC)
-
-        # Source and slide-number footer strip
-        ft = sl.shapes.add_textbox(Inches(0.55), Inches(7.05), Inches(12.25), Inches(0.32))
-        ftf = ft.text_frame
-        fp_l = ftf.paragraphs[0]
-        fr = fp_l.add_run()
-        fr.text = f"Source: Waitemata Mutual Bank Credit Risk & Capital Committee (Policy WMB-CAP-2027, As of 31 Dec 2026)        |        Slide {page_num} of {total_pages}"
-        fr.font.name, fr.font.size, fr.font.color.rgb = "Calibri", Pt(9.5), c_muted
-
-    # SLIDE 1: Recommendation & Chart (Call on Slide 1!)
-    s1 = prs.slides.add_slide(blank)
-    _chrome(
-        s1,
-        f"Allocate the NZD 120.0M 2027 Flagship SME Expansion to {w['book_code']}",
-        "Board Credit Committee Recommendation | Policy WMB-CAP-2027 | Valuation As of 31 December 2026",
-        1,
-    )
-    box = s1.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.55), Inches(1.36), Inches(5.85), Inches(1.45))
-    box.fill.solid()
-    box.fill.fore_color.rgb = RGBColor(0xE6, 0xF4, 0xEA)
-    box.line.color.rgb = c_teal
-    t1 = box.text_frame
-    t1.word_wrap = True
-    t1.margin_left = Inches(0.18)
-    t1.margin_right = Inches(0.16)
-    t1.margin_top = Inches(0.12)
-    t1.margin_bottom = Inches(0.10)
-    p_call = t1.paragraphs[0]
-    p_call.space_after = Pt(4)
-    rc1 = p_call.add_run()
-    rc1.text = f"AWARD NZD 120.0M: {w['book_code']} ({w['book_name']})"
-    rc1.font.name, rc1.font.size, rc1.font.bold, rc1.font.color.rgb = "Calibri", Pt(14.5), True, c_navy
-    p_call2 = t1.add_paragraph()
-    rc2 = p_call2.add_run()
-    rc2.text = (
-        f"Projected 2027 Net Return: NZD {w['net_return_nzd_m']:.3f}M (+NZD {fig['gap_1_2_nzd_m']:.3f}M over #2 {ru['book_code']}). "
-        f"Defer {', '.join(order[1:])}; reject holding capital unallocated."
-    )
-    rc2.font.name, rc2.font.size, rc2.font.color.rgb = "Calibri", Pt(11.5), c_dark
-
-    tb_b1 = s1.shapes.add_textbox(Inches(0.55), Inches(2.98), Inches(5.85), Inches(3.85))
-    tf1 = tb_b1.text_frame
-    tf1.word_wrap = True
-    bullets1 = [
-        ("Disciplined Pricing Contains Taker PD:", f"At 15.0 bps excess spread, {w['book_code']} projects {w['s1_pd_pct']:.2f}% marginal taker PD (vs 13.74% historical taker mean), while {books['CANT-LOGI']['book_code']} at 118.0 bps climbs to {books['CANT-LOGI']['s1_pd_pct']:.2f}%."),
-        ("Low Overdraft Saturation Limits EAD:", f"Baseline utilization of 0.280 keeps {w['book_code']} total obligor EAD at {w['s2_ead_pct']:.2f}% of primary limit, while {books['AUCK-TECH']['book_code']} (0.870 utilization) spills into linked facilities at {books['AUCK-TECH']['s2_ead_pct']:.2f}%."),
-        ("Post-Buyout Workouts Favor Dairy Cures:", f"Ending the Crown buyout lowers {w['book_code']} economic LGD to {w['s3_lgd_pct']:.2f}% (vs 44.07% non-buyout closed average), while {books['TARA-ENERGY']['book_code']} rises to {books['TARA-ENERGY']['s3_lgd_pct']:.2f}%."),
-        ("Consistent Across Credit Estimators:", f"Alternative PD, EAD, and LGD estimators (IMR logit, nonparametric grid, Nelson-Aalen hazard) confirm {w['book_code']} #1 with at least NZD {fig['cartesian']['min_gap_nzd_m']:.3f}M lead."),
-    ]
-    for i, (lead, txt) in enumerate(bullets1):
-        p = tf1.paragraphs[0] if i == 0 else tf1.add_paragraph()
-        p.space_after = Pt(10)
-        r_a = p.add_run()
-        r_a.text = lead + " "
-        r_a.font.name, r_a.font.size, r_a.font.bold, r_a.font.color.rgb = "Calibri", Pt(11.5), True, c_navy
-        r_b = p.add_run()
-        r_b.text = txt
-        r_b.font.name, r_b.font.size, r_b.font.color.rgb = "Calibri", Pt(11), c_dark
-
-    s1.shapes.add_picture(_make_return_chart(fig), Inches(6.55), Inches(1.42), width=Inches(6.25))
-
-    # SLIDE 2: Six-Book Valuation & Ranking Table
-    s2 = prs.slides.add_slide(blank)
-    _chrome(
-        s2,
-        f"{w['book_code']} Leads All Six Binding 2027 Proposals at NZD {w['net_return_nzd_m']:.3f}M",
-        "NZ IFRS 9 Net Return = 120.0 * (Pre-ECL Margin - PD * EAD * LGD) / 100 | Six BINDING_2027 proposals (two DRAFT_2026 rows excluded)",
-        2,
-    )
-    tbl = s2.shapes.add_table(7, 9, Inches(0.45), Inches(1.45), Inches(12.43), Inches(4.55)).table
-    col_widths = [0.75, 1.65, 1.45, 1.25, 1.35, 1.45, 1.60, 1.58, 1.35]
-    for ci, cw in enumerate(col_widths):
-        tbl.columns[ci].width = Inches(cw)
-    cols2 = ["Rank", "Book Code", "2027 Spread (bps)", "Pre-ECL (%)", "Taker PD (%)", "Obligor EAD (%)", "Post-Buyout LGD (%)", "Net Return (NZD M)", "Action"]
-    for ci, ch in enumerate(cols2):
-        cell = tbl.cell(0, ci)
-        cell.text = ch
-        cell.fill.solid()
-        cell.fill.fore_color.rgb = c_navy
-        p = cell.text_frame.paragraphs[0]
-        p.font.name, p.font.size, p.font.bold, p.font.color.rgb = "Calibri", Pt(11), True, c_white
-    for ri, bk in enumerate(order, start=1):
-        b = books[bk]
-        vals = [
-            f"#{ri}", bk, f"{b['offer_spread_2027_bps']:.1f}", f"{b['pre_ecl_margin_pct']:.2f}%",
-            f"{b['s1_pd_pct']:.2f}%", f"{b['s2_ead_pct']:.2f}%", f"{b['s3_lgd_pct']:.2f}%",
-            f"NZD {b['net_return_nzd_m']:.3f}M",
-            "AWARD 120M" if ri == 1 else "Defer",
-        ]
-        for ci, val in enumerate(vals):
-            cell = tbl.cell(ri, ci)
-            cell.text = val
-            if ri == 1:
-                cell.fill.solid()
-                cell.fill.fore_color.rgb = RGBColor(0xE6, 0xF4, 0xEA)
-            p = cell.text_frame.paragraphs[0]
-            p.font.name, p.font.size, p.font.bold = "Calibri", Pt(11), (ci in (0, 1, 7, 8))
-            p.font.color.rgb = c_navy if ri == 1 else c_dark
-
-    note2 = s2.shapes.add_textbox(Inches(0.45), Inches(6.18), Inches(12.4), Inches(0.68))
-    ntf2 = note2.text_frame
-    ntf2.word_wrap = True
-    np2 = ntf2.paragraphs[0]
-    nr2 = np2.add_run()
-    nr2.text = (
-        f"Note: Displayed figures tie at full floating-point precision to waitemata_sme_expansion_2027.xlsx (Flagship_Allocation_2027). "
-        f"Holding the NZD 120.0M envelope unallocated yields NZD 0.000M and is rejected because all six binding books project positive net returns."
-    )
-    nr2.font.name, nr2.font.size, nr2.font.color.rgb = "Calibri", Pt(10.5), c_slate
-
-    # SLIDE 3: Visual Comparison of Three Credit Risk Drivers
-    s3 = prs.slides.add_slide(blank)
-    _chrome(
-        s3,
-        "Pricing Selection, Overdraft Spillover, and Buyout Wind-Down Drive 2027 Risk",
-        "2027 adjusted credit parameters versus unadjusted historical benchmarks across decisive regional SME books",
-        3,
-    )
-    s3.shapes.add_picture(_make_drivers_chart(fig), Inches(0.65), Inches(1.28), width=Inches(12.0))
-
-    tb3 = s3.shapes.add_textbox(Inches(0.55), Inches(4.52), Inches(12.25), Inches(2.40))
-    tf3 = tb3.text_frame
-    tf3.word_wrap = True
-    items3 = [
-        ("Offer Pricing & Taker Selection:",
-         f"Separating excess spread from 2021-2025 RBNZ wholesale benchmark swings exposes strong adverse selection (rho = {fig['fitted_params']['s1']['rho']:.2f}). Tight pricing pulls WAIK-DAIRY down to {w['s1_pd_pct']:.2f}% PD while pushing CANT-LOGI (118 bps) to {books['CANT-LOGI']['s1_pd_pct']:.2f}%."),
-        ("Primary Overdraft Cap & Linked Sub-Facility Spillover:",
-         f"Primary draws cap near {fig['fitted_params']['s2']['cap1']:.2f} of limit, pushing liquidity stress past {fig['fitted_params']['s2']['tau']:.2f} into trade-finance and card lines. High-utilization AUCK-TECH (u0 = 0.870) jumps to {books['AUCK-TECH']['s2_ead_pct']:.2f}% total obligor EAD vs {w['s2_ead_pct']:.2f}% for WAIK-DAIRY."),
-        ("Crown Co-Guarantee Buyout Termination (1 Jan 2027):",
-         f"Closing the finite-window Crown buyout lets slow TARA-ENERGY receiverships mature (lifting LGD to {books['TARA-ENERGY']['s3_lgd_pct']:.2f}%) while allowing late seasonal WAIK-DAIRY cures to finish (cutting LGD to {w['s3_lgd_pct']:.2f}%)."),
-    ]
-    for i, (lead, txt) in enumerate(items3):
-        p = tf3.paragraphs[0] if i == 0 else tf3.add_paragraph()
-        p.space_after = Pt(9)
-        r1 = p.add_run()
-        r1.text = lead + " "
-        r1.font.name, r1.font.size, r1.font.bold, r1.font.color.rgb = "Calibri", Pt(11.5), True, c_navy
-        r2 = p.add_run()
-        r2.text = txt
-        r2.font.name, r2.font.size, r2.font.color.rgb = "Calibri", Pt(11), c_dark
-
-    # SLIDE 4: Out-of-Time Holdout Validation & Estimator Sensitivity
-    s4 = prs.slides.add_slide(blank)
-    _chrome(
-        s4,
-        f"Out-of-Time Holdouts and Alternative Estimators Confirm the {w['book_code']} Call",
-        f"Composite chronological holdout error: 1.00x primary model vs {fal['composite']['rigorous']:.2f}x standard benchmark and {fal['composite']['direct']:.2f}x historical averages",
-        4,
-    )
-    tbl4 = s4.shapes.add_table(5, 5, Inches(0.55), Inches(1.42), Inches(12.2), Inches(2.55)).table
-    for ci, ch in enumerate(["Holdout Check (Out of Time)", "Primary Model", "Standard Benchmark", "Historical Summary", "Holdout Window"]):
-        cell = tbl4.cell(0, ci)
-        cell.text = ch
-        cell.fill.solid()
-        cell.fill.fore_color.rgb = c_navy
-        p = cell.text_frame.paragraphs[0]
-        p.font.name, p.font.size, p.font.bold, p.font.color.rgb = "Calibri", Pt(11), True, c_white
-    hrows = [
-        ("Spread-Tercile Taker PD MAE (pp)", f"{fal['f1']['golden']:.3f}", f"{fal['f1']['rigorous']:.3f}", f"{fal['f1']['direct']:.3f}", "2024-2025 Offers"),
-        ("Utilization x Sub-Limit Quadrant EAD MAE (pp)", f"{fal['f2']['golden']:.3f}", f"{fal['f2']['rigorous']:.3f}", f"{fal['f2']['direct']:.3f}", "2025-2026 Defaults"),
-        ("Time-Window Conditional Receivership MAE (pp)", f"{fal['f3']['golden']:.3f}", f"{fal['f3']['rigorous']:.3f}", f"{fal['f3']['direct']:.3f}", "2024-2026 Workouts"),
-        ("Composite Holdout Error Ratio", "1.00x", f"{fal['composite']['rigorous']:.2f}x", f"{fal['composite']['direct']:.2f}x", "All Three Archives"),
-    ]
-    for ri, row in enumerate(hrows, start=1):
-        for ci, val in enumerate(row):
-            cell = tbl4.cell(ri, ci)
-            cell.text = val
-            if ri == 4:
-                cell.fill.solid()
-                cell.fill.fore_color.rgb = RGBColor(0xE6, 0xEE, 0xF6)
-            p = cell.text_frame.paragraphs[0]
-            p.font.name, p.font.size, p.font.bold = "Calibri", Pt(10.5), (ri == 4 or ci == 1)
-            p.font.color.rgb = c_navy if ci == 1 else c_dark
-
-    tb4 = s4.shapes.add_textbox(Inches(0.55), Inches(4.22), Inches(12.2), Inches(2.65))
-    tf4 = tb4.text_frame
-    tf4.word_wrap = True
-    items4 = [
-        ("Estimator Sensitivity:",
-         f"Replacing bivariate probit with Heckman IMR logit ({vr['V_S1_cf_imr_logit']['s1']['CANT-LOGI']:.2f}% / {vr['V_S1_cf_imr_logit']['s1']['WAIK-DAIRY']:.2f}% PD), replacing Gauss-Hermite EAD with an 8x4 nonparametric surface ({vr['V_S2_nonparam_8x4']['s2']['AUCK-TECH']:.2f}% / {vr['V_S2_nonparam_8x4']['s2']['WAIK-DAIRY']:.2f}% EAD), or using Nelson-Aalen competing-risk hazards ({vr['V_S3_na_exact']['s3']['TARA-ENERGY']:.2f}% / {vr['V_S3_na_exact']['s3']['WAIK-DAIRY']:.2f}% LGD) preserves {w['book_code']} #1 (joint nonparametric net NZD {vr['V_JOINT_robust']['waik_net_nzd_m']:.3f}M, +NZD {vr['V_JOINT_robust']['gap_nzd_m']:.3f}M lead)."),
-        ("Why Unadjusted Benchmarks Mis-Allocate:",
-         f"A raw-rate taker scorecard combined with historical book EAD and non-buyout closed LGD wrongly awards AUCK-TECH (NZD {rt['rigorous']['net']['AUCK-TECH']:.3f}M) while ranking WAIK-DAIRY last (NZD {rt['rigorous']['net']['WAIK-DAIRY']:.3f}M). Omitting any single risk adjustment flips the winner to CANT-LOGI, AUCK-TECH, or TARA-ENERGY."),
-    ]
-    for i, (lead, txt) in enumerate(items4):
-        p = tf4.paragraphs[0] if i == 0 else tf4.add_paragraph()
-        p.space_after = Pt(12)
-        r1 = p.add_run()
-        r1.text = lead + " "
-        r1.font.name, r1.font.size, r1.font.bold, r1.font.color.rgb = "Calibri", Pt(12), True, c_navy
-        r2 = p.add_run()
-        r2.text = txt
-        r2.font.name, r2.font.size, r2.font.color.rgb = "Calibri", Pt(11.5), c_dark
-
-    # SLIDE 5: Deployment & Portfolio Credit Governance
-    s5 = prs.slides.add_slide(blank)
-    _chrome(
-        s5,
-        f"Deploy {w['book_code']} at 15 bps While Tightening Controls on Deferred Books",
-        "2027 Flagship Rollout Conditions and Credit-Risk Re-Underwriting Priorities",
-        5,
-    )
-    tb5 = s5.shapes.add_textbox(Inches(0.55), Inches(1.48), Inches(12.2), Inches(5.2))
-    tf5 = tb5.text_frame
-    tf5.word_wrap = True
-    items5 = [
-        (f"1. Execute {w['book_code']} NZD 120.0M Rollout Under Binding 15.0 bps Pricing:",
-         f"Hold the filed 15.0 bps excess spread above the Waikato dairy wholesale benchmark and Waitemata's risk-tier credit schedule so offer acceptance stays broad across prime dairy borrowers and 2027 marginal taker PD remains near {w['s1_pd_pct']:.2f}%."),
-        ("2. Institute Combined-Facility Exposure Triggers on Auckland Commercial Services:",
-         f"Before reconsidering AUCK-TECH in 2028, introduce aggregate primary overdraft plus trade-finance and purchasing-card covenant limits so liquidity stress above 90% primary utilization cannot drive total obligor EAD to {books['AUCK-TECH']['s2_ead_pct']:.2f}%."),
-        ("3. Re-Price Deferred Regional Books for Post-Buyout Workout Loss Reality:",
-         f"Reset 2028 pricing hurdles for TARA-ENERGY ({books['TARA-ENERGY']['s3_lgd_pct']:.2f}% post-buyout LGD) and CANT-LOGI ({books['CANT-LOGI']['s1_pd_pct']:.2f}% taker PD at 118 bps), and retain BOPL-HORT (NZD {ru['net_return_nzd_m']:.3f}M) as contingency runner-up."),
-        ("4. Quarterly 2027 Monitoring Triggers:",
-         "Track quarterly Waikato offer take-up rates, excess-spread realization against RBNZ OCR shifts, linked sub-facility utilization among borrowers above 75% overdraft draw, and first-year post-buyout workout cure speed."),
-    ]
-    for i, (lead, txt) in enumerate(items5):
-        p = tf5.paragraphs[0] if i == 0 else tf5.add_paragraph()
-        p.space_after = Pt(16)
-        r1 = p.add_run()
-        r1.text = lead + " "
-        r1.font.name, r1.font.size, r1.font.bold, r1.font.color.rgb = "Calibri", Pt(13), True, c_navy
-        r2 = p.add_run()
-        r2.text = txt
-        r2.font.name, r2.font.size, r2.font.color.rgb = "Calibri", Pt(12), c_dark
-
-    out_pptx = os.path.join(GOLDEN_DIR, PPTX_NAME)
-    prs.save(out_pptx)
-    return out_pptx
+    rows = []
+    for rc in order:
+        rec = regs[rc]
+        rows.append({
+            "rank": rec["rank"],
+            "mandate_id": rec["mandate_id"],
+            "region_code": rc,
+            "jurisdiction_name": rec["jurisdiction_name"],
+            "conversion_call": rec["conversion_call"],
+            "restructuring_lift_pp": f"{rec['s1_lift_pp']:.2f}",
+            "restructuring_lift_band_low_pp": f"{rec['s1_band'][0]:.2f}",
+            "restructuring_lift_band_high_pp": f"{rec['s1_band'][1]:.2f}",
+            "active_plan_yield_pct": f"{rec['s2_yield_pct']:.2f}",
+            "active_plan_yield_band_low_pct": f"{rec['s2_band'][0]:.2f}",
+            "active_plan_yield_band_high_pct": f"{rec['s2_band'][1]:.2f}",
+            "dca_benchmark_yield_pct": f"{rec['dca_bench_pct']:.2f}",
+            "enforcement_cost_rate_pct": f"{rec['s3_cost_pct']:.2f}",
+            "enforcement_cost_band_low_pct": f"{rec['s3_band'][0]:.2f}",
+            "enforcement_cost_band_high_pct": f"{rec['s3_band'][1]:.2f}",
+            "net_conversion_surplus_eur_m": f"{rec['net_surplus_eur_m']:.3f}",
+            "margin_vs_hurdle_eur_m": f"{rec['margin_vs_hurdle_eur_m']:.3f}",
+        })
+    with open(out_csv, "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=fieldnames)
+        w.writeheader()
+        w.writerows(rows)
+    return out_csv
 
 
 def build_golden():
@@ -818,25 +751,22 @@ def build_golden():
     fig = json.load(open(FIGURES_PATH, encoding="utf-8"))
 
     out_xlsx = _write_xlsx(fig)
-    out_pptx = _write_pptx(fig)
+    _write_csv_schedule(fig)
 
     postprocess.normalize_ooxml(
-        out_xlsx, "Tanya Fairhall", "Jessica Francis",
-        "2027-01-04T21:15:00Z", "2027-01-05T02:28:12Z",
-        excel=True, company=ORG,
-    )
-    postprocess.normalize_pptx(
-        out_pptx, "Tanya Fairhall", "Jessica Francis",
-        "2027-01-04T23:10:00Z", "2027-01-05T03:44:26Z",
-        title="Waitemata Mutual Bank 2027 Flagship Regional SME Expansion Decision",
-        company=ORG, revision=5, total_time=74,
+        out_xlsx,
+        creator="Sylvie Morin",
+        last_by="Louis Guilbert",
+        created="2027-01-04T09:18:00Z",
+        modified="2027-01-05T14:24:18Z",
+        excel=True,
+        company=ORG,
     )
     postprocess.own_mtimes(GOLDEN_DIR, {
-        XLSX_NAME: dt.datetime(2027, 1, 5, 15, 28, 12, tzinfo=NZDT),
-        PPTX_NAME: dt.datetime(2027, 1, 5, 16, 44, 26, tzinfo=NZDT),
+        CSV_NAME: dt.datetime(2027, 1, 5, 16, 12, 44, tzinfo=PARIS),
     })
-    postprocess.zip_folder(GOLDEN_DIR, GOLDEN_ZIP, zone="Pacific/Auckland")
-    print(f"Built {XLSX_NAME} and {PPTX_NAME} in {GOLDEN_DIR} and zipped {GOLDEN_ZIP}.")
+    postprocess.zip_folder(GOLDEN_DIR, GOLDEN_ZIP, zone="Europe/Paris")
+    print(f"Built {XLSX_NAME} and {CSV_NAME} in {GOLDEN_DIR} and zipped {GOLDEN_ZIP}.")
 
 
 if __name__ == "__main__":

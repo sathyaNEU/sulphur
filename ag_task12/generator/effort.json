@@ -1,0 +1,1152 @@
+{
+  "rubric": "v6",
+  "core_prices": {
+    "golden": 100.0,
+    "S1": 60.0,
+    "S2": 60.0,
+    "S3": 60.0,
+    "S1+S2": 35.0,
+    "S1+S3": 35.0,
+    "S2+S3": 35.0,
+    "reflex": 10.0,
+    "rigorous": 10.0,
+    "cutoff": 10.0,
+    "generous": 10.0,
+    "hedge": 10.0
+  },
+  "steps": {
+    "step1": {
+      "title": "2027 Consensual Restructuring Recovery Lift (pp)",
+      "hard": true,
+      "share": 25.0
+    },
+    "step2": {
+      "title": "2027 Active Payment-Plan Realizable Collection Yield (%)",
+      "hard": true,
+      "share": 25.0
+    },
+    "step3": {
+      "title": "2027 Direct Judicial & Bailiff Enforcement Cost Rate (%)",
+      "hard": true,
+      "share": 25.0
+    }
+  },
+  "results": [
+    {
+      "id": "R1",
+      "name": "Clean reconciled operational archives and binding 2027 mandate schedule controls",
+      "graded_as": "Step-by-Step",
+      "figure": "r1_controls",
+      "depends": [],
+      "independent": "raw workout, docket, origination, payment, enforcement, and schedule files",
+      "golden": {
+        "clean_workouts": 27000,
+        "clean_dockets_approved": 14099,
+        "drafts_dropped": 2,
+        "active_regions": 6,
+        "active_plans_dec26": 6022,
+        "target_2027_cases": 3600
+      },
+      "bands": {
+        "clean_workouts": [
+          26997.3,
+          27002.7
+        ],
+        "clean_dockets_approved": [
+          14097.5901,
+          14100.4099
+        ],
+        "drafts_dropped": [
+          1.9998,
+          2.0002
+        ],
+        "active_regions": [
+          5.9994,
+          6.0006
+        ],
+        "active_plans_dec26": [
+          6021.3978,
+          6022.6022
+        ],
+        "target_2027_cases": [
+          3599.64,
+          3600.36
+        ]
+      },
+      "partly_share": 0.5,
+      "passes": {
+        "quick": {
+          "clean_workouts": 27312,
+          "clean_dockets_approved": 18599,
+          "drafts_dropped": 0,
+          "active_regions": 6,
+          "active_plans_dec26": 6022,
+          "target_2027_cases": 3600
+        },
+        "careful": {
+          "clean_workouts": 27000,
+          "clean_dockets_approved": 14099,
+          "drafts_dropped": 2,
+          "active_regions": 6,
+          "active_plans_dec26": 6022,
+          "target_2027_cases": 3600
+        },
+        "thorough": {
+          "clean_workouts": 27000,
+          "clean_dockets_approved": 14099,
+          "drafts_dropped": 2,
+          "active_regions": 6,
+          "active_plans_dec26": 6022,
+          "target_2027_cases": 3600
+        }
+      }
+    },
+    {
+      "id": "R2",
+      "name": "Projected 2027 regional consensual restructuring 24-month recovery lift (pp)",
+      "graded_as": "Step 1 (Ask 1)",
+      "step": "step1",
+      "figure": "step1_lift_pp",
+      "depends": [
+        "R1"
+      ],
+      "independent": "sme_workout_outcomes_2021_2026.csv and restructuring_committee_dockets_2021_2026.csv",
+      "golden": {
+        "BORD-NAQ": 13.52,
+        "LILL-HDF": 6.02,
+        "LYON-ARA": 14.15,
+        "NANT-PDL": 6.87,
+        "STRA-GES": 8.1,
+        "TOUL-OCC": 12.39
+      },
+      "bands": {
+        "BORD-NAQ": [
+          11.65,
+          14.29
+        ],
+        "LILL-HDF": [
+          4.45,
+          8.19
+        ],
+        "LYON-ARA": [
+          11.21,
+          15.39
+        ],
+        "NANT-PDL": [
+          5.84,
+          8.5
+        ],
+        "STRA-GES": [
+          6.69,
+          10.03
+        ],
+        "TOUL-OCC": [
+          9.53,
+          14.28
+        ]
+      },
+      "partly_share": 0.5,
+      "precedent": [
+        "L23",
+        "L14",
+        "L121"
+      ],
+      "passes": {
+        "quick": {
+          "BORD-NAQ": -3.88,
+          "LILL-HDF": 30.99,
+          "LYON-ARA": -4.46,
+          "NANT-PDL": 28.98,
+          "STRA-GES": 29.52,
+          "TOUL-OCC": -4.77
+        },
+        "careful": {
+          "BORD-NAQ": -3.65,
+          "LILL-HDF": 26.45,
+          "LYON-ARA": -3.18,
+          "NANT-PDL": 25.31,
+          "STRA-GES": 24.74,
+          "TOUL-OCC": -4.57
+        },
+        "thorough": {
+          "BORD-NAQ": 13.52,
+          "LILL-HDF": 6.02,
+          "LYON-ARA": 14.15,
+          "NANT-PDL": 6.87,
+          "STRA-GES": 8.1,
+          "TOUL-OCC": 12.39
+        }
+      }
+    },
+    {
+      "id": "R3",
+      "name": "Projected 2027 active payment-plan book gross realizable collection yield (%)",
+      "graded_as": "Step 2 (Ask 2)",
+      "step": "step2",
+      "figure": "step2_yield_pct",
+      "depends": [],
+      "independent": "active_arrangement_payments_2024_2026.csv and arrangement_origination_register_2021_2026.csv",
+      "golden": {
+        "BORD-NAQ": 78.77,
+        "LILL-HDF": 73.56,
+        "LYON-ARA": 77.68,
+        "NANT-PDL": 73.96,
+        "STRA-GES": 65.67,
+        "TOUL-OCC": 77.04
+      },
+      "bands": {
+        "BORD-NAQ": [
+          76.4,
+          81.14
+        ],
+        "LILL-HDF": [
+          71.34,
+          75.77
+        ],
+        "LYON-ARA": [
+          75.35,
+          80.02
+        ],
+        "NANT-PDL": [
+          71.74,
+          76.18
+        ],
+        "STRA-GES": [
+          63.14,
+          67.65
+        ],
+        "TOUL-OCC": [
+          74.73,
+          79.36
+        ]
+      },
+      "partly_share": 0.5,
+      "precedent": [
+        "L03",
+        "L70",
+        "L14",
+        "L21",
+        "L97"
+      ],
+      "passes": {
+        "quick": {
+          "BORD-NAQ": 83.46,
+          "LILL-HDF": 88.24,
+          "LYON-ARA": 82.49,
+          "NANT-PDL": 87.87,
+          "STRA-GES": 90.58,
+          "TOUL-OCC": 82.01
+        },
+        "careful": {
+          "BORD-NAQ": 82.53,
+          "LILL-HDF": 87.02,
+          "LYON-ARA": 81.35,
+          "NANT-PDL": 86.63,
+          "STRA-GES": 89.38,
+          "TOUL-OCC": 80.89
+        },
+        "thorough": {
+          "BORD-NAQ": 78.77,
+          "LILL-HDF": 73.56,
+          "LYON-ARA": 77.68,
+          "NANT-PDL": 73.96,
+          "STRA-GES": 65.67,
+          "TOUL-OCC": 77.04
+        }
+      }
+    },
+    {
+      "id": "R4",
+      "name": "Projected 2027 direct judicial & bailiff enforcement cost rate (%)",
+      "graded_as": "Step 3 (Ask 3)",
+      "step": "step3",
+      "figure": "step3_cost_pct",
+      "depends": [],
+      "independent": "judicial_enforcement_costs_2021_2026.csv, regional_court_registry_log_2021_2026.csv, and target_2027_enforcement_roster.csv",
+      "golden": {
+        "BORD-NAQ": 4.22,
+        "LILL-HDF": 12.87,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 14.99,
+        "STRA-GES": 13.72,
+        "TOUL-OCC": 4.58
+      },
+      "bands": {
+        "BORD-NAQ": [
+          4.09,
+          4.39
+        ],
+        "LILL-HDF": [
+          12.48,
+          13.26
+        ],
+        "LYON-ARA": [
+          3.75,
+          4.37
+        ],
+        "NANT-PDL": [
+          14.54,
+          15.45
+        ],
+        "STRA-GES": [
+          12.97,
+          14.14
+        ],
+        "TOUL-OCC": [
+          4.44,
+          4.73
+        ]
+      },
+      "partly_share": 0.5,
+      "precedent": [
+        "L28",
+        "L93",
+        "L10",
+        "L100",
+        "L120"
+      ],
+      "passes": {
+        "quick": {
+          "BORD-NAQ": 7.17,
+          "LILL-HDF": 7.66,
+          "LYON-ARA": 6.64,
+          "NANT-PDL": 6.93,
+          "STRA-GES": 7.53,
+          "TOUL-OCC": 10.29
+        },
+        "careful": {
+          "BORD-NAQ": 7.37,
+          "LILL-HDF": 8.14,
+          "LYON-ARA": 6.94,
+          "NANT-PDL": 7.63,
+          "STRA-GES": 8.34,
+          "TOUL-OCC": 10.74
+        },
+        "thorough": {
+          "BORD-NAQ": 4.22,
+          "LILL-HDF": 12.87,
+          "LYON-ARA": 4.1,
+          "NANT-PDL": 14.99,
+          "STRA-GES": 13.72,
+          "TOUL-OCC": 4.58
+        }
+      }
+    },
+    {
+      "id": "R5",
+      "name": "Native-unit out-of-time falsification diagnostics F1-F3 (composite error ratio)",
+      "graded_as": "Step-by-Step",
+      "figure": "composite_falsification_golden",
+      "depends": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "independent": "",
+      "golden": 1.0,
+      "band": [
+        0.0,
+        1.8
+      ],
+      "precedent": [
+        "L28"
+      ],
+      "passes": {
+        "quick": 13.59,
+        "careful": 12.75,
+        "thorough": 1.0
+      }
+    },
+    {
+      "id": "R6",
+      "name": "Final 2027 regional SME mandate conversion call (3 qualifying portfolios)",
+      "graded_as": "Recommendation",
+      "figure": "call_qualifying",
+      "depends": [
+        "R2",
+        "R3",
+        "R4",
+        "R5"
+      ],
+      "independent": "",
+      "golden": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "precedent": [
+        "L11"
+      ],
+      "passes": {
+        "quick": [
+          "LILL-HDF",
+          "NANT-PDL",
+          "STRA-GES"
+        ],
+        "careful": [
+          "LILL-HDF",
+          "NANT-PDL",
+          "STRA-GES"
+        ],
+        "thorough": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      }
+    }
+  ],
+  "hints": [
+    {
+      "sentence": "Accounts enter consensual restructuring only if they survive in default until regional committee approval, so static ever-restructured comparisons absorb opposite-signed early self-cures and early write-offs into immortal pre-approval time.",
+      "rescues": [
+        "R2"
+      ]
+    },
+    {
+      "sentence": "The live 2024-2026 active payment-plan tape retains only December 2026 survivors, so 2027 cash yield requires modeling age- and tier-specific breakage hazards from unmatured originations in the permanent origination register excluding naturally matured plans.",
+      "rescues": [
+        "R3"
+      ]
+    },
+    {
+      "sentence": "Late-2025 regional commercial-court tariff reforms moved filing-date enforcement costs sharply in opposite directions across jurisdictions while right-censoring of slow contested cases and carryover closures conceal the shift on pooled averages.",
+      "rescues": [
+        "R4"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "name": "golden",
+      "answer": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "golden": true
+    },
+    {
+      "name": "direct",
+      "answer": [
+        "LILL-HDF",
+        "NANT-PDL",
+        "STRA-GES"
+      ]
+    },
+    {
+      "name": "rigorous",
+      "answer": [
+        "LILL-HDF",
+        "NANT-PDL",
+        "STRA-GES"
+      ]
+    },
+    {
+      "name": "cutoff",
+      "answer": [
+        "LILL-HDF",
+        "NANT-PDL",
+        "STRA-GES"
+      ]
+    },
+    {
+      "name": "cutoff_s1_only",
+      "answer": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "NANT-PDL"
+      ]
+    },
+    {
+      "name": "cutoff_s2_only",
+      "answer": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "STRA-GES"
+      ]
+    },
+    {
+      "name": "cutoff_s3_only",
+      "answer": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ]
+    },
+    {
+      "name": "generous",
+      "answer": []
+    },
+    {
+      "name": "hedge",
+      "answer": [
+        "LILL-HDF",
+        "NANT-PDL",
+        "STRA-GES"
+      ]
+    },
+    {
+      "name": "ofs_S1",
+      "answer": [
+        "LILL-HDF",
+        "NANT-PDL",
+        "STRA-GES"
+      ]
+    },
+    {
+      "name": "ofs_S2",
+      "answer": []
+    },
+    {
+      "name": "ofs_S3",
+      "answer": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "NANT-PDL"
+      ]
+    },
+    {
+      "name": "over_S1",
+      "answer": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "NANT-PDL"
+      ]
+    },
+    {
+      "name": "over_S2",
+      "answer": []
+    },
+    {
+      "name": "over_S3",
+      "answer": [
+        "BORD-NAQ",
+        "LYON-ARA"
+      ]
+    }
+  ],
+  "forcing": {
+    "kind": "set",
+    "golden_answer": [
+      "BORD-NAQ",
+      "LYON-ARA",
+      "TOUL-OCC"
+    ],
+    "golden_family": [
+      {
+        "name": "V_S1_pwe_1m_gold",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S1_pwe_0p5m_breslow",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S1_pwe_1p5m",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S1_pwe_2m",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S1_pwe_3m",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S1_weibull_tv",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S1_disc_logit",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S1_disc_cloglog",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S1_principal_wt",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S1_quad_cov_tv",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S1_sector_fe_tv",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S1_recent_2022",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S1_mature_2024",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S1_trimmed_sev",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S2_weibull_tier_gold",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S2_weibull_notier",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S2_loglogistic",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S2_gompertz",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S2_pwe_6m",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S2_pwe_12m",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S2_cloglog_quad",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S2_isotonic_pava",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S2_bal_weighted",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S2_recent_2022",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S2_recent_2023",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S2_pay_noseas",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S2_pay_quad",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S2_end_month_step",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S3_gamma_post_gold",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S3_logols_post",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S3_prin_wt_gamma",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S3_huber_post",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S3_post_only_gamma",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S3_post_only_logols",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S3_nonparam_cell_post",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S3_ipcw_post_gamma",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S3_uniform_2025Q4",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S3_uniform_2026",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S3_uniform_Sep25",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S3_nocoll_post",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S3_cubic_prin_post",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_S3_trimmed_post",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "V_JOINT_robust",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      }
+    ],
+    "shortcuts": [
+      {
+        "name": "direct",
+        "answer": [
+          "LILL-HDF",
+          "NANT-PDL",
+          "STRA-GES"
+        ]
+      },
+      {
+        "name": "rigorous",
+        "answer": [
+          "LILL-HDF",
+          "NANT-PDL",
+          "STRA-GES"
+        ]
+      },
+      {
+        "name": "cutoff",
+        "answer": [
+          "LILL-HDF",
+          "NANT-PDL",
+          "STRA-GES"
+        ]
+      },
+      {
+        "name": "cutoff_s1_only",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "NANT-PDL"
+        ]
+      },
+      {
+        "name": "cutoff_s2_only",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "STRA-GES"
+        ]
+      },
+      {
+        "name": "cutoff_s3_only",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "generous",
+        "answer": []
+      },
+      {
+        "name": "hedge",
+        "answer": [
+          "LILL-HDF",
+          "NANT-PDL",
+          "STRA-GES"
+        ]
+      },
+      {
+        "name": "ofs_S1",
+        "answer": [
+          "LILL-HDF",
+          "NANT-PDL",
+          "STRA-GES"
+        ]
+      },
+      {
+        "name": "ofs_S2",
+        "answer": []
+      },
+      {
+        "name": "ofs_S3",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "NANT-PDL"
+        ]
+      },
+      {
+        "name": "over_S1",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "NANT-PDL"
+        ]
+      },
+      {
+        "name": "over_S2",
+        "answer": []
+      },
+      {
+        "name": "over_S3",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA"
+        ]
+      }
+    ],
+    "perturbations": [
+      {
+        "name": "S1_lift_plus_10pct",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "S1_lift_minus_10pct",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "S2_spread_plus_10pct",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "S2_spread_minus_10pct",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "S3_cost_plus_10pct",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      },
+      {
+        "name": "S3_cost_minus_10pct",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
+      }
+    ]
+  },
+  "factorial": {
+    "golden_answer": [
+      "BORD-NAQ",
+      "LYON-ARA",
+      "TOUL-OCC"
+    ],
+    "reflex_route": {
+      "answer": [
+        "LILL-HDF",
+        "NANT-PDL",
+        "STRA-GES"
+      ]
+    },
+    "judgments": [
+      {
+        "id": "S1",
+        "kind": "stump",
+        "step": "step1",
+        "name": "time-varying cause-specific hazard modeling of restructuring approval timing (immortal_time_exposure)",
+        "precedent": [
+          "L23",
+          "L14",
+          "L121"
+        ],
+        "dropped": {
+          "answer": [
+            "LILL-HDF",
+            "NANT-PDL",
+            "STRA-GES"
+          ],
+          "results_moved": [
+            "R2"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "BORD-NAQ",
+            "NANT-PDL",
+            "STRA-GES"
+          ],
+          "results_rescued": [
+            "R2"
+          ]
+        }
+      },
+      {
+        "id": "S2",
+        "kind": "stump",
+        "step": "step2",
+        "name": "unmatured current-status breakage survival modeling against permanent origination register (survivor_selected_sample)",
+        "precedent": [
+          "L14",
+          "L21",
+          "L97"
+        ],
+        "dropped": {
+          "answer": [
+            "BORD-NAQ",
+            "LYON-ARA",
+            "STRA-GES"
+          ],
+          "results_moved": [
+            "R3"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "LILL-HDF",
+            "NANT-PDL",
+            "STRA-GES"
+          ],
+          "results_rescued": [
+            "R3"
+          ]
+        }
+      },
+      {
+        "id": "S3",
+        "kind": "stump",
+        "step": "step3",
+        "name": "filing-date post-reform case-type-stratified enforcement cost modeling under right-censoring (old_basis_restated_to_target)",
+        "precedent": [
+          "L10",
+          "L100",
+          "L120"
+        ],
+        "dropped": {
+          "answer": [
+            "BORD-NAQ",
+            "LYON-ARA",
+            "NANT-PDL"
+          ],
+          "results_moved": [
+            "R4"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "LILL-HDF",
+            "NANT-PDL",
+            "STRA-GES"
+          ],
+          "results_rescued": [
+            "R4"
+          ]
+        }
+      },
+      {
+        "id": "R1",
+        "kind": "reflex",
+        "name": "extract deduplication, legacy VCR-R1..R6 crosswalk mapping, DRAFT_2026 and distractor exclusion",
+        "precedent": [
+          "R01",
+          "R06"
+        ]
+      }
+    ]
+  }
+}

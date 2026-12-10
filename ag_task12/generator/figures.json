@@ -1,2884 +1,3244 @@
 {
   "task": "ag_task12",
-  "architecture": "v4",
-  "seed": 4127,
-  "organization": "Waitemata Mutual Bank Ltd",
-  "currency": "NZD",
-  "budget_nzd_m": 120.0,
+  "architecture": "v5",
+  "seed": 5127,
+  "organization": "Valois Credit Recouvrement SAS",
+  "country": "France",
+  "currency": "EUR",
   "as_of": "2026-12-31",
-  "call_winner": "WAIK-DAIRY",
-  "call_runner_up": "BOPL-HORT",
-  "ranked_books": [
-    "WAIK-DAIRY",
-    "BOPL-HORT",
-    "AUCK-TECH",
-    "HAWK-FOOD",
-    "TARA-ENERGY",
-    "CANT-LOGI"
+  "hurdle_eur_m": 1.8,
+  "cap_regions": 3,
+  "call_count": 3,
+  "call_qualifying": [
+    "BORD-NAQ",
+    "LYON-ARA",
+    "TOUL-OCC"
   ],
-  "gap_1_2_nzd_m": 0.7375,
-  "top2_max_spread_nzd_m": 0.1737,
-  "gap_over_top2_spread": 4.25,
-  "family_spread_nzd_m": {
-    "WAIK-DAIRY": 0.1737,
-    "BOPL-HORT": 0.0471,
-    "HAWK-FOOD": 0.0399,
-    "CANT-LOGI": 0.5021,
-    "AUCK-TECH": 0.2901,
-    "TARA-ENERGY": 0.2727
+  "call_qualifying_ranked": [
+    "BORD-NAQ",
+    "LYON-ARA",
+    "TOUL-OCC"
+  ],
+  "call_retained": [
+    "NANT-PDL",
+    "STRA-GES",
+    "LILL-HDF"
+  ],
+  "ranked_regions": [
+    "BORD-NAQ",
+    "LYON-ARA",
+    "TOUL-OCC",
+    "NANT-PDL",
+    "STRA-GES",
+    "LILL-HDF"
+  ],
+  "total_converted_surplus_eur_m": 16.171,
+  "min_hurdle_clearance_eur_m": 1.745,
+  "min_clearance_over_spread": 2.85,
+  "family_spread_eur_m": {
+    "BORD-NAQ": 0.5931,
+    "LILL-HDF": 0.6791,
+    "LYON-ARA": 0.995,
+    "NANT-PDL": 0.502,
+    "STRA-GES": 0.8908,
+    "TOUL-OCC": 0.8302
   },
   "cartesian": {
     "total_combos": 2744,
     "flips": 0,
-    "min_gap_nzd_m": 0.3586
+    "min_clearance_eur_m": 0.898
   },
   "controls": {
-    "active_books": 6,
-    "budget_nzd_m": 120.0,
+    "active_regions": 6,
     "drafts_dropped": 2,
-    "s1_raw_rows": 36240,
-    "s1_clean_rows": 36000,
-    "s1_dups_dropped": 240,
-    "s1_legacy_mapped": 21529,
-    "s1_takers": 20422,
-    "s1_target_applicants": 9600,
-    "s2_raw_rows": 7380,
-    "s2_clean_obligors": 7200,
-    "s2_dups_dropped": 180,
-    "s2_legacy_mapped": 2938,
-    "s2_target_accounts": 3000,
-    "s3_workouts": 13200,
-    "s3_legacy_mapped": 7646,
-    "s3_cured": 7005,
-    "s3_liq": 3015,
-    "s3_buyout": 2555,
-    "s3_open": 625,
-    "max_ctrl_diff": 0.0001417158823784348
-  },
-  "r1_controls": {
-    "clean_offers": 36000,
-    "clean_obligors": 7200,
-    "workouts": 13200,
-    "active_books": 6,
-    "drafts_dropped": 2
-  },
-  "books": {
-    "WAIK-DAIRY": {
-      "rank": 1,
-      "proposal_id": "PROP-2027-01",
-      "book_code": "WAIK-DAIRY",
-      "book_name": "Waikato Dairy & Pastoral",
-      "nz_region": "Waikato",
-      "allocation_nzd_m": 120.0,
-      "pre_ecl_margin_pct": 3.74,
-      "offer_spread_2027_bps": 15.0,
-      "s1_pd_pct": 6.2036,
-      "s1_band": [
-        5.85,
-        7.76
-      ],
-      "s2_ead_pct": 57.1685,
-      "s2_band": [
-        52.44,
-        59.6
-      ],
-      "s3_lgd_pct": 30.5549,
-      "s3_band": [
-        28.09,
-        32.32
-      ],
-      "ecl_pct": 1.0836,
-      "net_margin_pct": 2.6564,
-      "net_return_nzd_m": 3.1877,
-      "allocation_status": "AWARD_FLAGSHIP_120M",
-      "hist_offered_pd_pct": 5.13,
-      "hist_taker_pd_pct": 13.74,
-      "hist_primary_ead_pct": 80.57,
-      "hist_combined_ead_pct": 86.45,
-      "hist_buyout_share_pct": 53.27,
-      "hist_nonbuyout_lgd_pct": 44.07,
-      "hist_allclosed_lgd_pct": 26.9,
-      "target_2027_u0_mean": 0.2778,
-      "target_2027_rsub_mean": 0.5579,
-      "closed_workouts_n": 2107,
-      "nonbuyout_workouts_n": 935
-    },
-    "BOPL-HORT": {
-      "rank": 2,
-      "proposal_id": "PROP-2027-02",
-      "book_code": "BOPL-HORT",
-      "book_name": "Bay of Plenty Horticulture",
-      "nz_region": "Bay of Plenty",
-      "allocation_nzd_m": 120.0,
-      "pre_ecl_margin_pct": 2.54,
-      "offer_spread_2027_bps": 38.0,
-      "s1_pd_pct": 3.7592,
-      "s1_band": [
-        3.45,
-        4.01
-      ],
-      "s2_ead_pct": 69.481,
-      "s2_band": [
-        67.4,
-        71.57
-      ],
-      "s3_lgd_pct": 19.0746,
-      "s3_band": [
-        18.39,
-        21.92
-      ],
-      "ecl_pct": 0.4982,
-      "net_margin_pct": 2.0418,
-      "net_return_nzd_m": 2.4501,
-      "allocation_status": "DEFER",
-      "hist_offered_pd_pct": 2.78,
-      "hist_taker_pd_pct": 4.66,
-      "hist_primary_ead_pct": 72.11,
-      "hist_combined_ead_pct": 75.13,
-      "hist_buyout_share_pct": 2.86,
-      "hist_nonbuyout_lgd_pct": 18.9,
-      "hist_allclosed_lgd_pct": 18.48,
-      "target_2027_u0_mean": 0.4221,
-      "target_2027_rsub_mean": 0.0604,
-      "closed_workouts_n": 2103,
-      "nonbuyout_workouts_n": 2040
-    },
-    "AUCK-TECH": {
-      "rank": 3,
-      "proposal_id": "PROP-2027-05",
-      "book_code": "AUCK-TECH",
-      "book_name": "Auckland Commercial Services",
-      "nz_region": "Auckland",
-      "allocation_nzd_m": 120.0,
-      "pre_ecl_margin_pct": 7.7,
-      "offer_spread_2027_bps": 70.0,
-      "s1_pd_pct": 10.9809,
-      "s1_band": [
-        10.0,
-        11.67
-      ],
-      "s2_ead_pct": 143.7526,
-      "s2_band": [
-        139.44,
-        148.07
-      ],
-      "s3_lgd_pct": 35.9729,
-      "s3_band": [
-        34.89,
-        37.83
-      ],
-      "ecl_pct": 5.6784,
-      "net_margin_pct": 2.0216,
-      "net_return_nzd_m": 2.4259,
-      "allocation_status": "DEFER",
-      "hist_offered_pd_pct": 6.42,
-      "hist_taker_pd_pct": 11.4,
-      "hist_primary_ead_pct": 70.49,
-      "hist_combined_ead_pct": 72.99,
-      "hist_buyout_share_pct": 6.41,
-      "hist_nonbuyout_lgd_pct": 34.83,
-      "hist_allclosed_lgd_pct": 33.17,
-      "target_2027_u0_mean": 0.8673,
-      "target_2027_rsub_mean": 0.5483,
-      "closed_workouts_n": 2072,
-      "nonbuyout_workouts_n": 1931
-    },
-    "HAWK-FOOD": {
-      "rank": 4,
-      "proposal_id": "PROP-2027-03",
-      "book_code": "HAWK-FOOD",
-      "book_name": "Hawke Bay Food Processing",
-      "nz_region": "Hawke's Bay",
-      "allocation_nzd_m": 120.0,
-      "pre_ecl_margin_pct": 2.36,
-      "offer_spread_2027_bps": 30.0,
-      "s1_pd_pct": 2.8055,
-      "s1_band": [
-        2.6,
-        3.09
-      ],
-      "s2_ead_pct": 72.2014,
-      "s2_band": [
-        70.04,
-        74.37
-      ],
-      "s3_lgd_pct": 17.7743,
-      "s3_band": [
-        17.05,
-        20.9
-      ],
-      "ecl_pct": 0.36,
-      "net_margin_pct": 2.0,
-      "net_return_nzd_m": 2.3999,
-      "allocation_status": "DEFER",
-      "hist_offered_pd_pct": 2.13,
-      "hist_taker_pd_pct": 3.43,
-      "hist_primary_ead_pct": 71.89,
-      "hist_combined_ead_pct": 74.94,
-      "hist_buyout_share_pct": 1.82,
-      "hist_nonbuyout_lgd_pct": 17.42,
-      "hist_allclosed_lgd_pct": 17.31,
-      "target_2027_u0_mean": 0.4513,
-      "target_2027_rsub_mean": 0.0207,
-      "closed_workouts_n": 2097,
-      "nonbuyout_workouts_n": 2057
-    },
-    "TARA-ENERGY": {
-      "rank": 5,
-      "proposal_id": "PROP-2027-06",
-      "book_code": "TARA-ENERGY",
-      "book_name": "Taranaki Energy & Engineering",
-      "nz_region": "Taranaki",
-      "allocation_nzd_m": 120.0,
-      "pre_ecl_margin_pct": 5.45,
-      "offer_spread_2027_bps": 62.0,
-      "s1_pd_pct": 9.7524,
-      "s1_band": [
-        9.19,
-        10.42
-      ],
-      "s2_ead_pct": 80.2648,
-      "s2_band": [
-        77.86,
-        82.67
-      ],
-      "s3_lgd_pct": 45.1733,
-      "s3_band": [
-        43.19,
-        48.4
-      ],
-      "ecl_pct": 3.5361,
-      "net_margin_pct": 1.9139,
-      "net_return_nzd_m": 2.2967,
-      "allocation_status": "DEFER",
-      "hist_offered_pd_pct": 6.13,
-      "hist_taker_pd_pct": 10.47,
-      "hist_primary_ead_pct": 75.83,
-      "hist_combined_ead_pct": 79.45,
-      "hist_buyout_share_pct": 45.09,
-      "hist_nonbuyout_lgd_pct": 31.17,
-      "hist_allclosed_lgd_pct": 22.58,
-      "target_2027_u0_mean": 0.5185,
-      "target_2027_rsub_mean": 0.1819,
-      "closed_workouts_n": 2117,
-      "nonbuyout_workouts_n": 1125
-    },
-    "CANT-LOGI": {
-      "rank": 6,
-      "proposal_id": "PROP-2027-04",
-      "book_code": "CANT-LOGI",
-      "book_name": "Canterbury Freight & Logistics",
-      "nz_region": "Canterbury",
-      "allocation_nzd_m": 120.0,
-      "pre_ecl_margin_pct": 5.3,
-      "offer_spread_2027_bps": 118.0,
-      "s1_pd_pct": 16.4234,
-      "s1_band": [
-        13.07,
-        17.24
-      ],
-      "s2_ead_pct": 80.5851,
-      "s2_band": [
-        78.17,
-        83.0
-      ],
-      "s3_lgd_pct": 29.2984,
-      "s3_band": [
-        28.07,
-        31.45
-      ],
-      "ecl_pct": 3.8776,
-      "net_margin_pct": 1.4224,
-      "net_return_nzd_m": 1.7069,
-      "allocation_status": "DEFER",
-      "hist_offered_pd_pct": 5.95,
-      "hist_taker_pd_pct": 8.57,
-      "hist_primary_ead_pct": 75.82,
-      "hist_combined_ead_pct": 79.13,
-      "hist_buyout_share_pct": 6.68,
-      "hist_nonbuyout_lgd_pct": 27.74,
-      "hist_allclosed_lgd_pct": 26.97,
-      "target_2027_u0_mean": 0.5225,
-      "target_2027_rsub_mean": 0.1409,
-      "closed_workouts_n": 2079,
-      "nonbuyout_workouts_n": 1932
+    "s1_raw_rows": 27312,
+    "s1_dups_dropped": 312,
+    "s1_clean_rows": 27000,
+    "s1_legacy_mapped": 9831,
+    "s1_restructured": 14099,
+    "s1_dockets_raw": 18793,
+    "s1_dockets_dups": 194,
+    "s1_dockets_approved": 14099,
+    "s1_dockets_nonapproved": 4500,
+    "s1_dockets_legacy_mapped": 5827,
+    "s2_orig_raw": 15128,
+    "s2_orig_dups": 128,
+    "s2_orig_clean": 15000,
+    "s2_orig_legacy_mapped": 4998,
+    "s2_unmatured": 9228,
+    "s2_matured": 5772,
+    "s2_active_dec26": 6022,
+    "s2_pay_raw": 108851,
+    "s2_pay_dups": 465,
+    "s2_pay_clean": 108386,
+    "s3_raw_rows": 21824,
+    "s3_dups_dropped": 224,
+    "s3_clean_rows": 21600,
+    "s3_legacy_mapped": 7315,
+    "s3_closed": 19442,
+    "s3_open": 2158,
+    "s3_post_ref": 4438,
+    "s3_post_closed": 2672,
+    "s3_registry_notices": 54,
+    "s3_target_cases": 3600,
+    "reform_dates": {
+      "BORD-NAQ": "2025-09-01",
+      "LILL-HDF": "2025-09-01",
+      "LYON-ARA": "2025-09-01",
+      "NANT-PDL": "2025-09-01",
+      "STRA-GES": "2025-10-01",
+      "TOUL-OCC": "2025-08-01"
     }
   },
-  "step1_pd_pct": {
-    "WAIK-DAIRY": 6.2,
-    "BOPL-HORT": 3.76,
-    "HAWK-FOOD": 2.81,
-    "CANT-LOGI": 16.42,
-    "AUCK-TECH": 10.98,
-    "TARA-ENERGY": 9.75
+  "r1_controls": {
+    "clean_workouts": 27000,
+    "clean_dockets_approved": 14099,
+    "drafts_dropped": 2,
+    "active_regions": 6,
+    "active_plans_dec26": 6022,
+    "target_2027_cases": 3600
   },
-  "step2_ead_pct": {
-    "WAIK-DAIRY": 57.17,
-    "BOPL-HORT": 69.48,
-    "HAWK-FOOD": 72.2,
-    "CANT-LOGI": 80.59,
-    "AUCK-TECH": 143.75,
-    "TARA-ENERGY": 80.26
+  "regions": {
+    "BORD-NAQ": {
+      "rank": 1,
+      "mandate_id": "MND-2027-01",
+      "region_code": "BORD-NAQ",
+      "jurisdiction_name": "Bordeaux / Nouvelle-Aquitaine",
+      "tribunal_name": "Tribunal de Commerce de Bordeaux",
+      "w1_flow_m": 41.6,
+      "w2_plan_m": 44.2,
+      "dca_bench_pct": 74.2,
+      "w3_enf_m": 38.4,
+      "s1_lift_pp": 13.5208,
+      "s1_band": [
+        11.65,
+        14.29
+      ],
+      "s2_yield_pct": 78.77,
+      "s2_band": [
+        76.4,
+        81.14
+      ],
+      "s3_cost_pct": 4.2202,
+      "s3_band": [
+        4.09,
+        4.39
+      ],
+      "comp1_restruct_eur_m": 5.6247,
+      "comp2_plan_eur_m": 2.02,
+      "comp3_enf_eur_m": 1.6206,
+      "net_surplus_eur_m": 6.0241,
+      "margin_vs_hurdle_eur_m": 4.2241,
+      "conversion_call": "CONVERT_IN_HOUSE",
+      "hist_raw_s1_lift_pp": -3.88,
+      "hist_aipw_s1_lift_pp": -3.65,
+      "hist_raw_s2_yield_pct": 83.46,
+      "hist_zero_break_s2_yield_pct": 82.53,
+      "hist_raw_s3_cost_pct": 7.17,
+      "hist_pooled_glm_s3_cost_pct": 7.37,
+      "reform_date": "2025-09-01"
+    },
+    "LYON-ARA": {
+      "rank": 2,
+      "mandate_id": "MND-2027-03",
+      "region_code": "LYON-ARA",
+      "jurisdiction_name": "Lyon / Auvergne-Rhone-Alpes",
+      "tribunal_name": "Tribunal de Commerce de Lyon",
+      "w1_flow_m": 44.5,
+      "w2_plan_m": 41.8,
+      "dca_bench_pct": 74.6,
+      "w3_enf_m": 39.1,
+      "s1_lift_pp": 14.1498,
+      "s1_band": [
+        11.21,
+        15.39
+      ],
+      "s2_yield_pct": 77.6834,
+      "s2_band": [
+        75.35,
+        80.02
+      ],
+      "s3_cost_pct": 4.0959,
+      "s3_band": [
+        3.75,
+        4.37
+      ],
+      "comp1_restruct_eur_m": 6.2967,
+      "comp2_plan_eur_m": 1.2889,
+      "comp3_enf_eur_m": 1.6015,
+      "net_surplus_eur_m": 5.984,
+      "margin_vs_hurdle_eur_m": 4.184,
+      "conversion_call": "CONVERT_IN_HOUSE",
+      "hist_raw_s1_lift_pp": -4.46,
+      "hist_aipw_s1_lift_pp": -3.18,
+      "hist_raw_s2_yield_pct": 82.49,
+      "hist_zero_break_s2_yield_pct": 81.35,
+      "hist_raw_s3_cost_pct": 6.64,
+      "hist_pooled_glm_s3_cost_pct": 6.94,
+      "reform_date": "2025-09-01"
+    },
+    "TOUL-OCC": {
+      "rank": 3,
+      "mandate_id": "MND-2027-06",
+      "region_code": "TOUL-OCC",
+      "jurisdiction_name": "Toulouse / Occitanie",
+      "tribunal_name": "Tribunal de Commerce de Toulouse",
+      "w1_flow_m": 40.2,
+      "w2_plan_m": 39.2,
+      "dca_bench_pct": 73.5,
+      "w3_enf_m": 48.2,
+      "s1_lift_pp": 12.3948,
+      "s1_band": [
+        9.53,
+        14.28
+      ],
+      "s2_yield_pct": 77.0442,
+      "s2_band": [
+        74.73,
+        79.36
+      ],
+      "s3_cost_pct": 4.5825,
+      "s3_band": [
+        4.44,
+        4.73
+      ],
+      "comp1_restruct_eur_m": 4.9827,
+      "comp2_plan_eur_m": 1.3893,
+      "comp3_enf_eur_m": 2.2088,
+      "net_surplus_eur_m": 4.1632,
+      "margin_vs_hurdle_eur_m": 2.3632,
+      "conversion_call": "CONVERT_IN_HOUSE",
+      "hist_raw_s1_lift_pp": -4.77,
+      "hist_aipw_s1_lift_pp": -4.57,
+      "hist_raw_s2_yield_pct": 82.01,
+      "hist_zero_break_s2_yield_pct": 80.89,
+      "hist_raw_s3_cost_pct": 10.29,
+      "hist_pooled_glm_s3_cost_pct": 10.74,
+      "reform_date": "2025-08-01"
+    },
+    "NANT-PDL": {
+      "rank": 4,
+      "mandate_id": "MND-2027-04",
+      "region_code": "NANT-PDL",
+      "jurisdiction_name": "Nantes / Pays de la Loire",
+      "tribunal_name": "Tribunal de Commerce de Nantes",
+      "w1_flow_m": 42.4,
+      "w2_plan_m": 41.2,
+      "dca_bench_pct": 63.5,
+      "w3_enf_m": 47.8,
+      "s1_lift_pp": 6.8706,
+      "s1_band": [
+        5.84,
+        8.5
+      ],
+      "s2_yield_pct": 73.9592,
+      "s2_band": [
+        71.74,
+        76.18
+      ],
+      "s3_cost_pct": 14.9943,
+      "s3_band": [
+        14.54,
+        15.45
+      ],
+      "comp1_restruct_eur_m": 2.9131,
+      "comp2_plan_eur_m": 4.3092,
+      "comp3_enf_eur_m": 7.1673,
+      "net_surplus_eur_m": 0.055,
+      "margin_vs_hurdle_eur_m": -1.745,
+      "conversion_call": "RETAIN_EXTERNAL_DCA",
+      "hist_raw_s1_lift_pp": 28.98,
+      "hist_aipw_s1_lift_pp": 25.31,
+      "hist_raw_s2_yield_pct": 87.87,
+      "hist_zero_break_s2_yield_pct": 86.63,
+      "hist_raw_s3_cost_pct": 6.93,
+      "hist_pooled_glm_s3_cost_pct": 7.63,
+      "reform_date": "2025-09-01"
+    },
+    "STRA-GES": {
+      "rank": 5,
+      "mandate_id": "MND-2027-05",
+      "region_code": "STRA-GES",
+      "jurisdiction_name": "Strasbourg / Grand Est",
+      "tribunal_name": "Tribunal Judiciaire de Strasbourg (Chambre Commerciale)",
+      "w1_flow_m": 39.4,
+      "w2_plan_m": 45.8,
+      "dca_bench_pct": 66.2,
+      "w3_enf_m": 41.5,
+      "s1_lift_pp": 8.1016,
+      "s1_band": [
+        6.69,
+        10.03
+      ],
+      "s2_yield_pct": 65.673,
+      "s2_band": [
+        63.14,
+        67.65
+      ],
+      "s3_cost_pct": 13.7201,
+      "s3_band": [
+        12.97,
+        14.14
+      ],
+      "comp1_restruct_eur_m": 3.192,
+      "comp2_plan_eur_m": -0.2414,
+      "comp3_enf_eur_m": 5.6939,
+      "net_surplus_eur_m": -2.7432,
+      "margin_vs_hurdle_eur_m": -4.5432,
+      "conversion_call": "RETAIN_EXTERNAL_DCA",
+      "hist_raw_s1_lift_pp": 29.52,
+      "hist_aipw_s1_lift_pp": 24.74,
+      "hist_raw_s2_yield_pct": 90.58,
+      "hist_zero_break_s2_yield_pct": 89.38,
+      "hist_raw_s3_cost_pct": 7.53,
+      "hist_pooled_glm_s3_cost_pct": 8.34,
+      "reform_date": "2025-10-01"
+    },
+    "LILL-HDF": {
+      "rank": 6,
+      "mandate_id": "MND-2027-02",
+      "region_code": "LILL-HDF",
+      "jurisdiction_name": "Lille / Hauts-de-France",
+      "tribunal_name": "Tribunal de Commerce de Lille Metropole",
+      "w1_flow_m": 43.8,
+      "w2_plan_m": 39.6,
+      "dca_bench_pct": 74.8,
+      "w3_enf_m": 40.2,
+      "s1_lift_pp": 6.016,
+      "s1_band": [
+        4.45,
+        8.19
+      ],
+      "s2_yield_pct": 73.5554,
+      "s2_band": [
+        71.34,
+        75.77
+      ],
+      "s3_cost_pct": 12.8688,
+      "s3_band": [
+        12.48,
+        13.26
+      ],
+      "comp1_restruct_eur_m": 2.635,
+      "comp2_plan_eur_m": -0.4929,
+      "comp3_enf_eur_m": 5.1733,
+      "net_surplus_eur_m": -3.0311,
+      "margin_vs_hurdle_eur_m": -4.8311,
+      "conversion_call": "RETAIN_EXTERNAL_DCA",
+      "hist_raw_s1_lift_pp": 30.99,
+      "hist_aipw_s1_lift_pp": 26.45,
+      "hist_raw_s2_yield_pct": 88.24,
+      "hist_zero_break_s2_yield_pct": 87.02,
+      "hist_raw_s3_cost_pct": 7.66,
+      "hist_pooled_glm_s3_cost_pct": 8.14,
+      "reform_date": "2025-09-01"
+    }
   },
-  "step3_lgd_pct": {
-    "WAIK-DAIRY": 30.55,
-    "BOPL-HORT": 19.07,
-    "HAWK-FOOD": 17.77,
-    "CANT-LOGI": 29.3,
-    "AUCK-TECH": 35.97,
-    "TARA-ENERGY": 45.17
+  "step1_lift_pp": {
+    "BORD-NAQ": 13.52,
+    "LILL-HDF": 6.02,
+    "LYON-ARA": 14.15,
+    "NANT-PDL": 6.87,
+    "STRA-GES": 8.1,
+    "TOUL-OCC": 12.39
   },
-  "step1_open_pd_pct": {
-    "CANT-LOGI": 16.42,
-    "WAIK-DAIRY": 6.2
+  "step2_yield_pct": {
+    "BORD-NAQ": 78.77,
+    "LILL-HDF": 73.56,
+    "LYON-ARA": 77.68,
+    "NANT-PDL": 73.96,
+    "STRA-GES": 65.67,
+    "TOUL-OCC": 77.04
   },
-  "step2_open_ead_pct": {
-    "AUCK-TECH": 143.75,
-    "WAIK-DAIRY": 57.17
-  },
-  "step3_open_lgd_pct": {
-    "TARA-ENERGY": 45.17,
-    "WAIK-DAIRY": 30.55
+  "step3_cost_pct": {
+    "BORD-NAQ": 4.22,
+    "LILL-HDF": 12.87,
+    "LYON-ARA": 4.1,
+    "NANT-PDL": 14.99,
+    "STRA-GES": 13.72,
+    "TOUL-OCC": 4.58
   },
   "step_bands": {
     "S1": {
-      "WAIK-DAIRY": [
-        5.85,
-        7.76
+      "BORD-NAQ": [
+        11.65,
+        14.29
       ],
-      "BOPL-HORT": [
-        3.45,
-        4.01
+      "LILL-HDF": [
+        4.45,
+        8.19
       ],
-      "HAWK-FOOD": [
-        2.6,
-        3.09
+      "LYON-ARA": [
+        11.21,
+        15.39
       ],
-      "CANT-LOGI": [
-        13.07,
-        17.24
+      "NANT-PDL": [
+        5.84,
+        8.5
       ],
-      "AUCK-TECH": [
-        10.0,
-        11.67
+      "STRA-GES": [
+        6.69,
+        10.03
       ],
-      "TARA-ENERGY": [
-        9.19,
-        10.42
+      "TOUL-OCC": [
+        9.53,
+        14.28
       ]
     },
     "S2": {
-      "WAIK-DAIRY": [
-        52.44,
-        59.6
+      "BORD-NAQ": [
+        76.4,
+        81.14
       ],
-      "BOPL-HORT": [
-        67.4,
-        71.57
+      "LILL-HDF": [
+        71.34,
+        75.77
       ],
-      "HAWK-FOOD": [
-        70.04,
-        74.37
+      "LYON-ARA": [
+        75.35,
+        80.02
       ],
-      "CANT-LOGI": [
-        78.17,
-        83.0
+      "NANT-PDL": [
+        71.74,
+        76.18
       ],
-      "AUCK-TECH": [
-        139.44,
-        148.07
+      "STRA-GES": [
+        63.14,
+        67.65
       ],
-      "TARA-ENERGY": [
-        77.86,
-        82.67
+      "TOUL-OCC": [
+        74.73,
+        79.36
       ]
     },
     "S3": {
-      "WAIK-DAIRY": [
-        28.09,
-        32.32
+      "BORD-NAQ": [
+        4.09,
+        4.39
       ],
-      "BOPL-HORT": [
-        18.39,
-        21.92
+      "LILL-HDF": [
+        12.48,
+        13.26
       ],
-      "HAWK-FOOD": [
-        17.05,
-        20.9
+      "LYON-ARA": [
+        3.75,
+        4.37
       ],
-      "CANT-LOGI": [
-        28.07,
-        31.45
+      "NANT-PDL": [
+        14.54,
+        15.45
       ],
-      "AUCK-TECH": [
-        34.89,
-        37.83
+      "STRA-GES": [
+        12.97,
+        14.14
       ],
-      "TARA-ENERGY": [
-        43.19,
-        48.4
+      "TOUL-OCC": [
+        4.44,
+        4.73
       ]
     }
   },
   "fitted_params": {
     "s1": {
-      "rho": 0.8267470456928038,
-      "alpha_s": 1.2198884108570929
+      "BORD-NAQ": {
+        "bz_c": 0.6468,
+        "bz_w": -0.4659,
+        "hr_cure": 1.909,
+        "hr_wo": 0.628,
+        "median_enroll_m": 3.85,
+        "early_cure_share_pct": 38.73,
+        "early_wo_share_pct": 3.27
+      },
+      "LILL-HDF": {
+        "bz_c": 0.2911,
+        "bz_w": -0.199,
+        "hr_cure": 1.338,
+        "hr_wo": 0.82,
+        "median_enroll_m": 3.75,
+        "early_cure_share_pct": 2.82,
+        "early_wo_share_pct": 40.24
+      },
+      "LYON-ARA": {
+        "bz_c": 0.7226,
+        "bz_w": -0.6749,
+        "hr_cure": 2.06,
+        "hr_wo": 0.509,
+        "median_enroll_m": 3.85,
+        "early_cure_share_pct": 44.93,
+        "early_wo_share_pct": 2.31
+      },
+      "NANT-PDL": {
+        "bz_c": 0.314,
+        "bz_w": -0.2189,
+        "hr_cure": 1.369,
+        "hr_wo": 0.803,
+        "median_enroll_m": 3.78,
+        "early_cure_share_pct": 3.91,
+        "early_wo_share_pct": 35.36
+      },
+      "STRA-GES": {
+        "bz_c": 0.246,
+        "bz_w": -0.3113,
+        "hr_cure": 1.279,
+        "hr_wo": 0.732,
+        "median_enroll_m": 3.72,
+        "early_cure_share_pct": 4.16,
+        "early_wo_share_pct": 34.13
+      },
+      "TOUL-OCC": {
+        "bz_c": 0.503,
+        "bz_w": -0.5853,
+        "hr_cure": 1.654,
+        "hr_wo": 0.557,
+        "median_enroll_m": 3.91,
+        "early_cure_share_pct": 36.27,
+        "early_wo_share_pct": 3.27
+      }
+    },
+    "s1_sev": {
+      "cure_base_pct": 83.95,
+      "wo_base_pct": 17.88,
+      "open_24m_base_pct": 44.04,
+      "coll_slope_cure": 4.42
     },
     "s2": {
-      "cap1": 0.9595522271767084,
-      "tau": 0.9114110546145834,
-      "mu_z": 0.2695654805546172,
-      "sd_z": 0.07045400868840061,
-      "base_c2": 0.04361052314979876,
-      "kappa": 2.5338818242579424,
-      "cap2": 0.9653053721226703
+      "BORD-NAQ": {
+        "weibull_k": 1.021,
+        "weibull_lam_m": 138.62,
+        "unmatured_n": 1303,
+        "matured_n": 1197,
+        "active_dec26_n": 1091,
+        "unmatured_survival_pct": 83.73,
+        "raw_active_over_all_pct": 43.64
+      },
+      "LILL-HDF": {
+        "weibull_k": 1.519,
+        "weibull_lam_m": 44.1,
+        "unmatured_n": 1769,
+        "matured_n": 731,
+        "active_dec26_n": 999,
+        "unmatured_survival_pct": 56.47,
+        "raw_active_over_all_pct": 39.96
+      },
+      "LYON-ARA": {
+        "weibull_k": 1.077,
+        "weibull_lam_m": 165.1,
+        "unmatured_n": 1313,
+        "matured_n": 1187,
+        "active_dec26_n": 1106,
+        "unmatured_survival_pct": 84.23,
+        "raw_active_over_all_pct": 44.24
+      },
+      "NANT-PDL": {
+        "weibull_k": 1.502,
+        "weibull_lam_m": 44.59,
+        "unmatured_n": 1704,
+        "matured_n": 796,
+        "active_dec26_n": 1005,
+        "unmatured_survival_pct": 58.98,
+        "raw_active_over_all_pct": 40.2
+      },
+      "STRA-GES": {
+        "weibull_k": 1.619,
+        "weibull_lam_m": 25.56,
+        "unmatured_n": 1755,
+        "matured_n": 745,
+        "active_dec26_n": 666,
+        "unmatured_survival_pct": 37.95,
+        "raw_active_over_all_pct": 26.64
+      },
+      "TOUL-OCC": {
+        "weibull_k": 1.1,
+        "weibull_lam_m": 138.59,
+        "unmatured_n": 1384,
+        "matured_n": 1116,
+        "active_dec26_n": 1155,
+        "unmatured_survival_pct": 83.45,
+        "raw_active_over_all_pct": 46.2
+      }
     },
-    "s3_sev": {
-      "lgd_cure_mean": 8.501070663811563,
-      "lgd_liq_mean": 70.23104477611939,
-      "lgd_buyout_mean": 12.971620352250488
-    },
-    "s3_books": {
-      "WAIK-DAIRY": {
-        "k1": 3.1231706683646374,
-        "lam1": 13.38210329900762,
-        "k2": 0.731075069001516,
-        "lam2": 35.37876041365699,
-        "p_cure_post": 0.6427365018652125,
-        "p_liq_post": 0.3572634981347875,
-        "p_open_post": 1.0209718048018047e-10,
-        "p_cure_post_pct": 64.3,
-        "p_liq_post_pct": 35.7,
-        "hist_buyout_share_pct": 53.27272727272727
+    "s3": {
+      "post_multipliers": {
+        "BORD-NAQ": 0.536,
+        "LILL-HDF": 1.737,
+        "LYON-ARA": 0.554,
+        "NANT-PDL": 2.237,
+        "STRA-GES": 1.794,
+        "TOUL-OCC": 0.383
       },
-      "BOPL-HORT": {
-        "k1": 1.149169094471036,
-        "lam1": 7.304716369538153,
-        "k2": 1.9806503378423355,
-        "lam2": 18.38899285457689,
-        "p_cure_post": 0.8287138694142469,
-        "p_liq_post": 0.17128613058575315,
-        "p_open_post": 4.382953030152553e-05,
-        "p_cure_post_pct": 82.9,
-        "p_liq_post_pct": 17.1,
-        "hist_buyout_share_pct": 2.8636363636363638
+      "nat_by_fy": {
+        "2021": 8.17,
+        "2022": 8.11,
+        "2023": 8.3,
+        "2024": 7.89,
+        "2025": 7.22,
+        "2026": 5.2
       },
-      "HAWK-FOOD": {
-        "k1": 1.1127592107170738,
-        "lam1": 6.670112643328379,
-        "k2": 1.9826840736256026,
-        "lam2": 18.64433835894634,
-        "p_cure_post": 0.8497778349535456,
-        "p_liq_post": 0.15022216504645433,
-        "p_open_post": 3.667984107015e-05,
-        "p_cure_post_pct": 85.0,
-        "p_liq_post_pct": 15.0,
-        "hist_buyout_share_pct": 1.8181818181818181
+      "nant_by_fy": {
+        "2021": 6.79,
+        "2022": 6.84,
+        "2023": 6.49,
+        "2024": 6.5,
+        "2025": 7.88,
+        "2026": 7.82
       },
-      "CANT-LOGI": {
-        "k1": 1.0470392904815966,
-        "lam1": 9.859454455831083,
-        "k2": 1.9836467789949888,
-        "lam2": 14.261754445966181,
-        "p_cure_post": 0.6630917575146541,
-        "p_liq_post": 0.33690824248534584,
-        "p_open_post": 3.881624064310285e-05,
-        "p_cure_post_pct": 66.3,
-        "p_liq_post_pct": 33.7,
-        "hist_buyout_share_pct": 6.681818181818182
-      },
-      "AUCK-TECH": {
-        "k1": 1.0358435148889995,
-        "lam1": 11.670357739435872,
-        "k2": 2.056153734953265,
-        "lam2": 12.024522489451538,
-        "p_cure_post": 0.5549678406935734,
-        "p_liq_post": 0.4450321593064266,
-        "p_open_post": 2.9184882189737723e-06,
-        "p_cure_post_pct": 55.5,
-        "p_liq_post_pct": 44.5,
-        "hist_buyout_share_pct": 6.409090909090908
-      },
-      "TARA-ENERGY": {
-        "k1": 0.5703040876380003,
-        "lam1": 28.86835210671024,
-        "k2": 3.7399307668464017,
-        "lam2": 10.075408559544274,
-        "p_cure_post": 0.4059246678063761,
-        "p_liq_post": 0.5940753321936239,
-        "p_open_post": 4.7646433258685124e-52,
-        "p_cure_post_pct": 40.6,
-        "p_liq_post_pct": 59.4,
-        "hist_buyout_share_pct": 45.09090909090909
+      "toul_by_fy": {
+        "2021": 11.48,
+        "2022": 11.29,
+        "2023": 12.34,
+        "2024": 11.91,
+        "2025": 8.26,
+        "2026": 3.22
       }
     }
   },
   "falsification": {
     "f1": {
-      "golden": 0.399,
-      "direct": 4.958,
-      "rigorous": 2.591,
-      "ofs": 2.891,
-      "over": 7.592
+      "golden": 1.18,
+      "direct": 9.035,
+      "rigorous": 6.443,
+      "ofs": 2.16,
+      "cutoff": 3.322,
+      "over": 15.169
     },
     "f2": {
-      "golden": 0.97,
-      "direct": 20.833,
-      "rigorous": 20.755,
-      "ofs": 9.63,
-      "cutoff": 2.596,
-      "over": 18.207
+      "golden": 2.714,
+      "direct": 31.719,
+      "rigorous": 31.719,
+      "ofs": 33.581,
+      "cutoff": 14.463,
+      "over": 43.917
     },
     "f3": {
-      "golden": 3.105,
-      "direct": 33.67,
-      "rigorous": 36.922,
-      "ofs": 36.922,
-      "over": 39.579
+      "golden": 0.171,
+      "direct": 3.656,
+      "rigorous": 3.599,
+      "ofs": 3.78,
+      "cutoff": 0.4,
+      "over": 6.159
     },
     "composite": {
       "golden": 1.0,
-      "direct": 14.92,
-      "rigorous": 13.26,
-      "ofs": 9.69,
-      "over": 16.85
+      "direct": 13.59,
+      "rigorous": 12.75,
+      "ofs": 12.12,
+      "cutoff": 3.5,
+      "over": 21.72
     }
   },
   "composite_falsification_golden": 1.0,
   "routes": {
-    "golden": {
-      "winner": "WAIK-DAIRY",
-      "s1": {
-        "WAIK-DAIRY": 6.2,
-        "BOPL-HORT": 3.76,
-        "HAWK-FOOD": 2.81,
-        "CANT-LOGI": 16.42,
-        "AUCK-TECH": 10.98,
-        "TARA-ENERGY": 9.75
-      },
-      "s2": {
-        "WAIK-DAIRY": 57.17,
-        "BOPL-HORT": 69.48,
-        "HAWK-FOOD": 72.2,
-        "CANT-LOGI": 80.59,
-        "AUCK-TECH": 143.75,
-        "TARA-ENERGY": 80.26
-      },
-      "s3": {
-        "WAIK-DAIRY": 30.55,
-        "BOPL-HORT": 19.07,
-        "HAWK-FOOD": 17.77,
-        "CANT-LOGI": 29.3,
-        "AUCK-TECH": 35.97,
-        "TARA-ENERGY": 45.17
-      },
-      "net": {
-        "WAIK-DAIRY": 3.188,
-        "BOPL-HORT": 2.45,
-        "HAWK-FOOD": 2.4,
-        "CANT-LOGI": 1.707,
-        "AUCK-TECH": 2.426,
-        "TARA-ENERGY": 2.297
-      }
-    },
     "direct": {
-      "winner": "AUCK-TECH",
+      "qualifying": [
+        "LILL-HDF",
+        "NANT-PDL",
+        "STRA-GES"
+      ],
+      "count": 3,
       "s1": {
-        "WAIK-DAIRY": 5.13,
-        "BOPL-HORT": 2.78,
-        "HAWK-FOOD": 2.13,
-        "CANT-LOGI": 5.95,
-        "AUCK-TECH": 6.42,
-        "TARA-ENERGY": 6.13
+        "BORD-NAQ": -3.88,
+        "LILL-HDF": 30.99,
+        "LYON-ARA": -4.46,
+        "NANT-PDL": 28.98,
+        "STRA-GES": 29.52,
+        "TOUL-OCC": -4.77
       },
       "s2": {
-        "WAIK-DAIRY": 80.57,
-        "BOPL-HORT": 72.11,
-        "HAWK-FOOD": 71.89,
-        "CANT-LOGI": 75.82,
-        "AUCK-TECH": 70.49,
-        "TARA-ENERGY": 75.83
+        "BORD-NAQ": 83.46,
+        "LILL-HDF": 88.24,
+        "LYON-ARA": 82.49,
+        "NANT-PDL": 87.87,
+        "STRA-GES": 90.58,
+        "TOUL-OCC": 82.01
       },
       "s3": {
-        "WAIK-DAIRY": 26.9,
-        "BOPL-HORT": 18.48,
-        "HAWK-FOOD": 17.31,
-        "CANT-LOGI": 26.97,
-        "AUCK-TECH": 33.17,
-        "TARA-ENERGY": 22.58
+        "BORD-NAQ": 7.17,
+        "LILL-HDF": 7.66,
+        "LYON-ARA": 6.64,
+        "NANT-PDL": 6.93,
+        "STRA-GES": 7.53,
+        "TOUL-OCC": 10.29
       },
-      "net": {
-        "WAIK-DAIRY": 3.153,
-        "BOPL-HORT": 2.603,
-        "HAWK-FOOD": 2.513,
-        "CANT-LOGI": 4.9,
-        "AUCK-TECH": 7.44,
-        "TARA-ENERGY": 5.28
+      "surplus": {
+        "BORD-NAQ": -0.272,
+        "LILL-HDF": 15.813,
+        "LYON-ARA": -1.282,
+        "NANT-PDL": 19.014,
+        "STRA-GES": 19.669,
+        "TOUL-OCC": -3.538
       }
     },
     "rigorous": {
-      "winner": "AUCK-TECH",
+      "qualifying": [
+        "LILL-HDF",
+        "NANT-PDL",
+        "STRA-GES"
+      ],
+      "count": 3,
       "s1": {
-        "WAIK-DAIRY": 10.78,
-        "BOPL-HORT": 3.88,
-        "HAWK-FOOD": 2.95,
-        "CANT-LOGI": 7.76,
-        "AUCK-TECH": 9.75,
-        "TARA-ENERGY": 8.92
+        "BORD-NAQ": -3.65,
+        "LILL-HDF": 26.45,
+        "LYON-ARA": -3.18,
+        "NANT-PDL": 25.31,
+        "STRA-GES": 24.74,
+        "TOUL-OCC": -4.57
       },
       "s2": {
-        "WAIK-DAIRY": 86.45,
-        "BOPL-HORT": 75.13,
-        "HAWK-FOOD": 74.94,
-        "CANT-LOGI": 79.13,
-        "AUCK-TECH": 72.99,
-        "TARA-ENERGY": 79.45
+        "BORD-NAQ": 82.53,
+        "LILL-HDF": 87.02,
+        "LYON-ARA": 81.35,
+        "NANT-PDL": 86.63,
+        "STRA-GES": 89.38,
+        "TOUL-OCC": 80.89
       },
       "s3": {
-        "WAIK-DAIRY": 44.07,
-        "BOPL-HORT": 18.9,
-        "HAWK-FOOD": 17.42,
-        "CANT-LOGI": 27.74,
-        "AUCK-TECH": 34.83,
-        "TARA-ENERGY": 31.17
+        "BORD-NAQ": 7.37,
+        "LILL-HDF": 8.14,
+        "LYON-ARA": 6.94,
+        "NANT-PDL": 7.63,
+        "STRA-GES": 8.34,
+        "TOUL-OCC": 10.74
       },
-      "net": {
-        "WAIK-DAIRY": -0.443,
-        "BOPL-HORT": 2.386,
-        "HAWK-FOOD": 2.37,
-        "CANT-LOGI": 4.315,
-        "AUCK-TECH": 6.265,
-        "TARA-ENERGY": 3.888
+      "surplus": {
+        "BORD-NAQ": -0.666,
+        "LILL-HDF": 13.154,
+        "LYON-ARA": -1.307,
+        "NANT-PDL": 16.614,
+        "STRA-GES": 16.903,
+        "TOUL-OCC": -4.117
       }
     },
     "cutoff": {
-      "winner": "AUCK-TECH",
+      "qualifying": [
+        "LILL-HDF",
+        "NANT-PDL",
+        "STRA-GES"
+      ],
+      "count": 3,
       "s1": {
-        "WAIK-DAIRY": 8.9,
-        "BOPL-HORT": 3.91,
-        "HAWK-FOOD": 3.24,
-        "CANT-LOGI": 7.83,
-        "AUCK-TECH": 9.75,
-        "TARA-ENERGY": 8.96
+        "BORD-NAQ": 5.06,
+        "LILL-HDF": 18.01,
+        "LYON-ARA": 6.16,
+        "NANT-PDL": 15.84,
+        "STRA-GES": 16.45,
+        "TOUL-OCC": 4.86
       },
       "s2": {
-        "WAIK-DAIRY": 59.9,
-        "BOPL-HORT": 68.65,
-        "HAWK-FOOD": 71.35,
-        "CANT-LOGI": 81.25,
-        "AUCK-TECH": 126.55,
-        "TARA-ENERGY": 81.42
+        "BORD-NAQ": 73.1,
+        "LILL-HDF": 76.46,
+        "LYON-ARA": 71.81,
+        "NANT-PDL": 76.26,
+        "STRA-GES": 79.06,
+        "TOUL-OCC": 71.39
       },
       "s3": {
-        "WAIK-DAIRY": 52.08,
-        "BOPL-HORT": 17.0,
-        "HAWK-FOOD": 15.95,
-        "CANT-LOGI": 24.56,
-        "AUCK-TECH": 31.78,
-        "TARA-ENERGY": 28.14
+        "BORD-NAQ": 3.08,
+        "LILL-HDF": 9.34,
+        "LYON-ARA": 2.8,
+        "NANT-PDL": 9.92,
+        "STRA-GES": 9.53,
+        "TOUL-OCC": 3.43
       },
-      "net": {
-        "WAIK-DAIRY": 1.158,
-        "BOPL-HORT": 2.5,
-        "HAWK-FOOD": 2.389,
-        "CANT-LOGI": 4.484,
-        "AUCK-TECH": 4.532,
-        "TARA-ENERGY": 4.077
+      "surplus": {
+        "BORD-NAQ": 0.438,
+        "LILL-HDF": 4.795,
+        "LYON-ARA": 0.479,
+        "NANT-PDL": 7.232,
+        "STRA-GES": 8.416,
+        "TOUL-OCC": -0.529
+      }
+    },
+    "cutoff_s1_only": {
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "NANT-PDL"
+      ],
+      "count": 3,
+      "s1": {
+        "BORD-NAQ": 5.06,
+        "LILL-HDF": 18.01,
+        "LYON-ARA": 6.16,
+        "NANT-PDL": 15.84,
+        "STRA-GES": 16.45,
+        "TOUL-OCC": 4.86
+      },
+      "s2": {
+        "BORD-NAQ": 78.77,
+        "LILL-HDF": 73.56,
+        "LYON-ARA": 77.68,
+        "NANT-PDL": 73.96,
+        "STRA-GES": 65.67,
+        "TOUL-OCC": 77.04
+      },
+      "s3": {
+        "BORD-NAQ": 4.22,
+        "LILL-HDF": 12.87,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 14.99,
+        "STRA-GES": 13.72,
+        "TOUL-OCC": 4.58
+      },
+      "surplus": {
+        "BORD-NAQ": 2.505,
+        "LILL-HDF": 2.223,
+        "LYON-ARA": 2.427,
+        "NANT-PDL": 3.859,
+        "STRA-GES": 0.547,
+        "TOUL-OCC": 1.134
       }
     },
     "cutoff_s2_only": {
-      "winner": "AUCK-TECH",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "STRA-GES"
+      ],
+      "count": 3,
       "s1": {
-        "WAIK-DAIRY": 6.2,
-        "BOPL-HORT": 3.76,
-        "HAWK-FOOD": 2.81,
-        "CANT-LOGI": 16.42,
-        "AUCK-TECH": 10.98,
-        "TARA-ENERGY": 9.75
+        "BORD-NAQ": 13.52,
+        "LILL-HDF": 6.02,
+        "LYON-ARA": 14.15,
+        "NANT-PDL": 6.87,
+        "STRA-GES": 8.1,
+        "TOUL-OCC": 12.39
       },
       "s2": {
-        "WAIK-DAIRY": 59.9,
-        "BOPL-HORT": 68.65,
-        "HAWK-FOOD": 71.35,
-        "CANT-LOGI": 81.25,
-        "AUCK-TECH": 126.55,
-        "TARA-ENERGY": 81.42
+        "BORD-NAQ": 73.1,
+        "LILL-HDF": 76.46,
+        "LYON-ARA": 71.81,
+        "NANT-PDL": 76.26,
+        "STRA-GES": 79.06,
+        "TOUL-OCC": 71.39
       },
       "s3": {
-        "WAIK-DAIRY": 30.55,
-        "BOPL-HORT": 19.07,
-        "HAWK-FOOD": 17.77,
-        "CANT-LOGI": 29.3,
-        "AUCK-TECH": 35.97,
-        "TARA-ENERGY": 45.17
+        "BORD-NAQ": 4.22,
+        "LILL-HDF": 12.87,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 14.99,
+        "STRA-GES": 13.72,
+        "TOUL-OCC": 4.58
       },
-      "net": {
-        "WAIK-DAIRY": 3.126,
-        "BOPL-HORT": 2.457,
-        "HAWK-FOOD": 2.405,
-        "CANT-LOGI": 1.668,
-        "AUCK-TECH": 3.241,
-        "TARA-ENERGY": 2.236
+      "surplus": {
+        "BORD-NAQ": 3.518,
+        "LILL-HDF": -1.88,
+        "LYON-ARA": 3.528,
+        "NANT-PDL": 1.004,
+        "STRA-GES": 3.388,
+        "TOUL-OCC": 1.947
+      }
+    },
+    "cutoff_s3_only": {
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "s1": {
+        "BORD-NAQ": 13.52,
+        "LILL-HDF": 6.02,
+        "LYON-ARA": 14.15,
+        "NANT-PDL": 6.87,
+        "STRA-GES": 8.1,
+        "TOUL-OCC": 12.39
+      },
+      "s2": {
+        "BORD-NAQ": 78.77,
+        "LILL-HDF": 73.56,
+        "LYON-ARA": 77.68,
+        "NANT-PDL": 73.96,
+        "STRA-GES": 65.67,
+        "TOUL-OCC": 77.04
+      },
+      "s3": {
+        "BORD-NAQ": 3.08,
+        "LILL-HDF": 9.34,
+        "LYON-ARA": 2.8,
+        "NANT-PDL": 9.92,
+        "STRA-GES": 9.53,
+        "TOUL-OCC": 3.43
+      },
+      "surplus": {
+        "BORD-NAQ": 6.464,
+        "LILL-HDF": -1.611,
+        "LYON-ARA": 6.492,
+        "NANT-PDL": 2.479,
+        "STRA-GES": -1.006,
+        "TOUL-OCC": 4.717
       }
     },
     "generous": {
-      "winner": "HAWK-FOOD",
+      "qualifying": [],
+      "count": 0,
       "s1": {
-        "WAIK-DAIRY": 18.3,
-        "BOPL-HORT": 9.92,
-        "HAWK-FOOD": 7.61,
-        "CANT-LOGI": 21.22,
-        "AUCK-TECH": 22.88,
-        "TARA-ENERGY": 21.87
+        "BORD-NAQ": 23.57,
+        "LILL-HDF": 34.46,
+        "LYON-ARA": 22.81,
+        "NANT-PDL": 33.31,
+        "STRA-GES": 34.65,
+        "TOUL-OCC": 21.65
       },
       "s2": {
-        "WAIK-DAIRY": 114.57,
-        "BOPL-HORT": 83.02,
-        "HAWK-FOOD": 82.27,
-        "CANT-LOGI": 100.25,
-        "AUCK-TECH": 146.66,
-        "TARA-ENERGY": 103.68
+        "BORD-NAQ": 57.66,
+        "LILL-HDF": 57.56,
+        "LYON-ARA": 56.97,
+        "NANT-PDL": 57.48,
+        "STRA-GES": 50.01,
+        "TOUL-OCC": 57.6
       },
       "s3": {
-        "WAIK-DAIRY": 58.72,
-        "BOPL-HORT": 20.15,
-        "HAWK-FOOD": 18.39,
-        "CANT-LOGI": 31.07,
-        "AUCK-TECH": 36.98,
-        "TARA-ENERGY": 49.53
+        "BORD-NAQ": 9.12,
+        "LILL-HDF": 23.85,
+        "LYON-ARA": 8.3,
+        "NANT-PDL": 23.14,
+        "STRA-GES": 24.26,
+        "TOUL-OCC": 11.85
       },
-      "net": {
-        "WAIK-DAIRY": -10.288,
-        "BOPL-HORT": 1.055,
-        "HAWK-FOOD": 1.451,
-        "CANT-LOGI": -1.569,
-        "AUCK-TECH": -5.652,
-        "TARA-ENERGY": -6.937
+      "surplus": {
+        "BORD-NAQ": -1.009,
+        "LILL-HDF": -1.32,
+        "LYON-ARA": -0.467,
+        "NANT-PDL": 0.581,
+        "STRA-GES": -3.827,
+        "TOUL-OCC": -3.238
       }
     },
     "hedge": {
-      "winner": "AUCK-TECH",
+      "qualifying": [
+        "LILL-HDF",
+        "NANT-PDL",
+        "STRA-GES"
+      ],
+      "count": 3,
       "s1": {
-        "WAIK-DAIRY": 5.4,
-        "BOPL-HORT": 3.03,
-        "HAWK-FOOD": 2.3,
-        "CANT-LOGI": 8.57,
-        "AUCK-TECH": 7.56,
-        "TARA-ENERGY": 7.04
+        "BORD-NAQ": 1.34,
+        "LILL-HDF": 23.49,
+        "LYON-ARA": 1.12,
+        "NANT-PDL": 22.34,
+        "STRA-GES": 23.09,
+        "TOUL-OCC": 0.38
       },
       "s2": {
-        "WAIK-DAIRY": 74.72,
-        "BOPL-HORT": 71.46,
-        "HAWK-FOOD": 71.97,
-        "CANT-LOGI": 77.01,
-        "AUCK-TECH": 88.81,
-        "TARA-ENERGY": 76.94
+        "BORD-NAQ": 82.05,
+        "LILL-HDF": 83.83,
+        "LYON-ARA": 81.05,
+        "NANT-PDL": 83.69,
+        "STRA-GES": 83.11,
+        "TOUL-OCC": 80.52
       },
       "s3": {
-        "WAIK-DAIRY": 27.81,
-        "BOPL-HORT": 18.63,
-        "HAWK-FOOD": 17.43,
-        "CANT-LOGI": 27.56,
-        "AUCK-TECH": 33.87,
-        "TARA-ENERGY": 28.23
+        "BORD-NAQ": 6.28,
+        "LILL-HDF": 9.22,
+        "LYON-ARA": 5.87,
+        "NANT-PDL": 9.35,
+        "STRA-GES": 9.39,
+        "TOUL-OCC": 8.57
       },
-      "net": {
-        "WAIK-DAIRY": 3.141,
-        "BOPL-HORT": 2.564,
-        "HAWK-FOOD": 2.486,
-        "CANT-LOGI": 4.178,
-        "AUCK-TECH": 6.512,
-        "TARA-ENERGY": 4.706
+      "surplus": {
+        "BORD-NAQ": 1.617,
+        "LILL-HDF": 10.16,
+        "LYON-ARA": 0.898,
+        "NANT-PDL": 13.326,
+        "STRA-GES": 12.946,
+        "TOUL-OCC": -1.228
       }
     },
     "ofs_S1": {
-      "winner": "CANT-LOGI",
+      "qualifying": [
+        "LILL-HDF",
+        "NANT-PDL",
+        "STRA-GES"
+      ],
+      "count": 3,
       "s1": {
-        "WAIK-DAIRY": 13.74,
-        "BOPL-HORT": 4.66,
-        "HAWK-FOOD": 3.43,
-        "CANT-LOGI": 8.57,
-        "AUCK-TECH": 11.4,
-        "TARA-ENERGY": 10.47
+        "BORD-NAQ": 6.57,
+        "LILL-HDF": 23.51,
+        "LYON-ARA": 6.48,
+        "NANT-PDL": 22.59,
+        "STRA-GES": 23.14,
+        "TOUL-OCC": 6.68
       },
       "s2": {
-        "WAIK-DAIRY": 57.17,
-        "BOPL-HORT": 69.48,
-        "HAWK-FOOD": 72.2,
-        "CANT-LOGI": 80.59,
-        "AUCK-TECH": 143.75,
-        "TARA-ENERGY": 80.26
+        "BORD-NAQ": 78.77,
+        "LILL-HDF": 73.56,
+        "LYON-ARA": 77.68,
+        "NANT-PDL": 73.96,
+        "STRA-GES": 65.67,
+        "TOUL-OCC": 77.04
       },
       "s3": {
-        "WAIK-DAIRY": 30.55,
-        "BOPL-HORT": 19.07,
-        "HAWK-FOOD": 17.77,
-        "CANT-LOGI": 29.3,
-        "AUCK-TECH": 35.97,
-        "TARA-ENERGY": 45.17
+        "BORD-NAQ": 4.22,
+        "LILL-HDF": 12.87,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 14.99,
+        "STRA-GES": 13.72,
+        "TOUL-OCC": 4.58
       },
-      "net": {
-        "WAIK-DAIRY": 1.607,
-        "BOPL-HORT": 2.307,
-        "HAWK-FOOD": 2.303,
-        "CANT-LOGI": 3.931,
-        "AUCK-TECH": 2.163,
-        "TARA-ENERGY": 1.986
+      "surplus": {
+        "BORD-NAQ": 3.135,
+        "LILL-HDF": 4.631,
+        "LYON-ARA": 2.57,
+        "NANT-PDL": 6.72,
+        "STRA-GES": 3.182,
+        "TOUL-OCC": 1.866
       }
     },
     "ofs_S2": {
-      "winner": "AUCK-TECH",
+      "qualifying": [],
+      "count": 0,
       "s1": {
-        "WAIK-DAIRY": 6.2,
-        "BOPL-HORT": 3.76,
-        "HAWK-FOOD": 2.81,
-        "CANT-LOGI": 16.42,
-        "AUCK-TECH": 10.98,
-        "TARA-ENERGY": 9.75
+        "BORD-NAQ": 13.52,
+        "LILL-HDF": 6.02,
+        "LYON-ARA": 14.15,
+        "NANT-PDL": 6.87,
+        "STRA-GES": 8.1,
+        "TOUL-OCC": 12.39
       },
       "s2": {
-        "WAIK-DAIRY": 64.63,
-        "BOPL-HORT": 70.09,
-        "HAWK-FOOD": 72.46,
-        "CANT-LOGI": 81.26,
-        "AUCK-TECH": 105.12,
-        "TARA-ENERGY": 81.6
+        "BORD-NAQ": 64.59,
+        "LILL-HDF": 65.57,
+        "LYON-ARA": 63.77,
+        "NANT-PDL": 65.42,
+        "STRA-GES": 59.76,
+        "TOUL-OCC": 64.16
       },
       "s3": {
-        "WAIK-DAIRY": 30.55,
-        "BOPL-HORT": 19.07,
-        "HAWK-FOOD": 17.77,
-        "CANT-LOGI": 29.3,
-        "AUCK-TECH": 35.97,
-        "TARA-ENERGY": 45.17
+        "BORD-NAQ": 4.22,
+        "LILL-HDF": 12.87,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 14.99,
+        "STRA-GES": 13.72,
+        "TOUL-OCC": 4.58
       },
-      "net": {
-        "WAIK-DAIRY": 3.018,
-        "BOPL-HORT": 2.445,
-        "HAWK-FOOD": 2.398,
-        "CANT-LOGI": 1.668,
-        "AUCK-TECH": 4.257,
-        "TARA-ENERGY": 2.226
+      "surplus": {
+        "BORD-NAQ": -0.245,
+        "LILL-HDF": -6.194,
+        "LYON-ARA": 0.17,
+        "NANT-PDL": -3.465,
+        "STRA-GES": -5.452,
+        "TOUL-OCC": -0.886
       }
     },
     "ofs_S3": {
-      "winner": "TARA-ENERGY",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "NANT-PDL"
+      ],
+      "count": 3,
       "s1": {
-        "WAIK-DAIRY": 6.2,
-        "BOPL-HORT": 3.76,
-        "HAWK-FOOD": 2.81,
-        "CANT-LOGI": 16.42,
-        "AUCK-TECH": 10.98,
-        "TARA-ENERGY": 9.75
+        "BORD-NAQ": 13.52,
+        "LILL-HDF": 6.02,
+        "LYON-ARA": 14.15,
+        "NANT-PDL": 6.87,
+        "STRA-GES": 8.1,
+        "TOUL-OCC": 12.39
       },
       "s2": {
-        "WAIK-DAIRY": 57.17,
-        "BOPL-HORT": 69.48,
-        "HAWK-FOOD": 72.2,
-        "CANT-LOGI": 80.59,
-        "AUCK-TECH": 143.75,
-        "TARA-ENERGY": 80.26
+        "BORD-NAQ": 78.77,
+        "LILL-HDF": 73.56,
+        "LYON-ARA": 77.68,
+        "NANT-PDL": 73.96,
+        "STRA-GES": 65.67,
+        "TOUL-OCC": 77.04
       },
       "s3": {
-        "WAIK-DAIRY": 44.25,
-        "BOPL-HORT": 18.66,
-        "HAWK-FOOD": 17.38,
-        "CANT-LOGI": 28.07,
-        "AUCK-TECH": 34.65,
-        "TARA-ENERGY": 31.08
+        "BORD-NAQ": 5.99,
+        "LILL-HDF": 10.27,
+        "LYON-ARA": 5.54,
+        "NANT-PDL": 9.26,
+        "STRA-GES": 10.09,
+        "TOUL-OCC": 7.64
       },
-      "net": {
-        "WAIK-DAIRY": 2.605,
-        "BOPL-HORT": 2.463,
-        "HAWK-FOOD": 2.41,
-        "CANT-LOGI": 1.902,
-        "AUCK-TECH": 2.676,
-        "TARA-ENERGY": 3.621
+      "surplus": {
+        "BORD-NAQ": 5.344,
+        "LILL-HDF": -1.988,
+        "LYON-ARA": 5.419,
+        "NANT-PDL": 2.794,
+        "STRA-GES": -1.236,
+        "TOUL-OCC": 2.689
       }
     },
     "over_S1": {
-      "winner": "HAWK-FOOD",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "NANT-PDL"
+      ],
+      "count": 3,
       "s1": {
-        "WAIK-DAIRY": 18.3,
-        "BOPL-HORT": 9.92,
-        "HAWK-FOOD": 7.61,
-        "CANT-LOGI": 21.22,
-        "AUCK-TECH": 22.88,
-        "TARA-ENERGY": 21.87
+        "BORD-NAQ": 23.57,
+        "LILL-HDF": 34.46,
+        "LYON-ARA": 22.81,
+        "NANT-PDL": 33.31,
+        "STRA-GES": 34.65,
+        "TOUL-OCC": 21.65
       },
       "s2": {
-        "WAIK-DAIRY": 57.17,
-        "BOPL-HORT": 69.48,
-        "HAWK-FOOD": 72.2,
-        "CANT-LOGI": 80.59,
-        "AUCK-TECH": 143.75,
-        "TARA-ENERGY": 80.26
+        "BORD-NAQ": 78.77,
+        "LILL-HDF": 73.56,
+        "LYON-ARA": 77.68,
+        "NANT-PDL": 73.96,
+        "STRA-GES": 65.67,
+        "TOUL-OCC": 77.04
       },
       "s3": {
-        "WAIK-DAIRY": 30.55,
-        "BOPL-HORT": 19.07,
-        "HAWK-FOOD": 17.77,
-        "CANT-LOGI": 29.3,
-        "AUCK-TECH": 35.97,
-        "TARA-ENERGY": 45.17
+        "BORD-NAQ": 4.22,
+        "LILL-HDF": 12.87,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 14.99,
+        "STRA-GES": 13.72,
+        "TOUL-OCC": 4.58
       },
-      "net": {
-        "WAIK-DAIRY": 0.651,
-        "BOPL-HORT": 1.47,
-        "HAWK-FOOD": 1.661,
-        "CANT-LOGI": 0.349,
-        "AUCK-TECH": -4.958,
-        "TARA-ENERGY": -2.976
+      "surplus": {
+        "BORD-NAQ": 10.205,
+        "LILL-HDF": 9.428,
+        "LYON-ARA": 9.837,
+        "NANT-PDL": 11.266,
+        "STRA-GES": 7.718,
+        "TOUL-OCC": 7.885
       }
     },
     "over_S2": {
-      "winner": "HAWK-FOOD",
+      "qualifying": [],
+      "count": 0,
       "s1": {
-        "WAIK-DAIRY": 6.2,
-        "BOPL-HORT": 3.76,
-        "HAWK-FOOD": 2.81,
-        "CANT-LOGI": 16.42,
-        "AUCK-TECH": 10.98,
-        "TARA-ENERGY": 9.75
+        "BORD-NAQ": 13.52,
+        "LILL-HDF": 6.02,
+        "LYON-ARA": 14.15,
+        "NANT-PDL": 6.87,
+        "STRA-GES": 8.1,
+        "TOUL-OCC": 12.39
       },
       "s2": {
-        "WAIK-DAIRY": 114.57,
-        "BOPL-HORT": 83.02,
-        "HAWK-FOOD": 82.27,
-        "CANT-LOGI": 100.25,
-        "AUCK-TECH": 146.66,
-        "TARA-ENERGY": 103.68
+        "BORD-NAQ": 57.66,
+        "LILL-HDF": 57.56,
+        "LYON-ARA": 56.97,
+        "NANT-PDL": 57.48,
+        "STRA-GES": 50.01,
+        "TOUL-OCC": 57.6
       },
       "s3": {
-        "WAIK-DAIRY": 30.55,
-        "BOPL-HORT": 19.07,
-        "HAWK-FOOD": 17.77,
-        "CANT-LOGI": 29.3,
-        "AUCK-TECH": 35.97,
-        "TARA-ENERGY": 45.17
+        "BORD-NAQ": 4.22,
+        "LILL-HDF": 12.87,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 14.99,
+        "STRA-GES": 13.72,
+        "TOUL-OCC": 4.58
       },
-      "net": {
-        "WAIK-DAIRY": 1.882,
-        "BOPL-HORT": 2.334,
-        "HAWK-FOOD": 2.34,
-        "CANT-LOGI": 0.572,
-        "AUCK-TECH": 2.288,
-        "TARA-ENERGY": 1.059
+      "surplus": {
+        "BORD-NAQ": -3.308,
+        "LILL-HDF": -9.364,
+        "LYON-ARA": -2.676,
+        "NANT-PDL": -6.734,
+        "STRA-GES": -9.916,
+        "TOUL-OCC": -3.458
       }
     },
     "over_S3": {
-      "winner": "BOPL-HORT",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA"
+      ],
+      "count": 2,
       "s1": {
-        "WAIK-DAIRY": 6.2,
-        "BOPL-HORT": 3.76,
-        "HAWK-FOOD": 2.81,
-        "CANT-LOGI": 16.42,
-        "AUCK-TECH": 10.98,
-        "TARA-ENERGY": 9.75
+        "BORD-NAQ": 13.52,
+        "LILL-HDF": 6.02,
+        "LYON-ARA": 14.15,
+        "NANT-PDL": 6.87,
+        "STRA-GES": 8.1,
+        "TOUL-OCC": 12.39
       },
       "s2": {
-        "WAIK-DAIRY": 57.17,
-        "BOPL-HORT": 69.48,
-        "HAWK-FOOD": 72.2,
-        "CANT-LOGI": 80.59,
-        "AUCK-TECH": 143.75,
-        "TARA-ENERGY": 80.26
+        "BORD-NAQ": 78.77,
+        "LILL-HDF": 73.56,
+        "LYON-ARA": 77.68,
+        "NANT-PDL": 73.96,
+        "STRA-GES": 65.67,
+        "TOUL-OCC": 77.04
       },
       "s3": {
-        "WAIK-DAIRY": 58.72,
-        "BOPL-HORT": 20.15,
-        "HAWK-FOOD": 18.39,
-        "CANT-LOGI": 31.07,
-        "AUCK-TECH": 36.98,
-        "TARA-ENERGY": 49.53
+        "BORD-NAQ": 9.12,
+        "LILL-HDF": 23.85,
+        "LYON-ARA": 8.3,
+        "NANT-PDL": 23.14,
+        "STRA-GES": 24.26,
+        "TOUL-OCC": 11.85
       },
-      "net": {
-        "WAIK-DAIRY": 1.989,
-        "BOPL-HORT": 2.416,
-        "HAWK-FOOD": 2.385,
-        "CANT-LOGI": 1.426,
-        "AUCK-TECH": 2.235,
-        "TARA-ENERGY": 1.888
+      "surplus": {
+        "BORD-NAQ": 4.141,
+        "LILL-HDF": -7.445,
+        "LYON-ARA": 4.34,
+        "NANT-PDL": -3.841,
+        "STRA-GES": -7.116,
+        "TOUL-OCC": 0.662
       }
-    }
-  },
-  "excel_direct_controls": {
-    "s3_ead_wt": {
-      "WAIK-DAIRY": 27.16,
-      "BOPL-HORT": 18.72,
-      "HAWK-FOOD": 17.34,
-      "CANT-LOGI": 26.63,
-      "AUCK-TECH": 33.34,
-      "TARA-ENERGY": 22.89
-    },
-    "net": {
-      "WAIK-DAIRY": 3.14,
-      "BOPL-HORT": 2.597,
-      "HAWK-FOOD": 2.513,
-      "CANT-LOGI": 4.919,
-      "AUCK-TECH": 7.431,
-      "TARA-ENERGY": 5.263
     }
   },
   "lattice": {
     "S1": {
-      "winner": "CANT-LOGI",
-      "net": {
-        "WAIK-DAIRY": 2.227,
-        "BOPL-HORT": 2.43,
-        "HAWK-FOOD": 2.378,
-        "CANT-LOGI": 4.161,
-        "AUCK-TECH": 3.189,
-        "TARA-ENERGY": 2.657
+      "qualifying": [
+        "LILL-HDF",
+        "NANT-PDL",
+        "STRA-GES"
+      ],
+      "count": 3,
+      "surplus": {
+        "BORD-NAQ": -1.12,
+        "LILL-HDF": 5.921,
+        "LYON-ARA": -1.727,
+        "NANT-PDL": 7.874,
+        "STRA-GES": 3.813,
+        "TOUL-OCC": -2.657
       }
     },
     "S2": {
-      "winner": "AUCK-TECH",
-      "net": {
-        "WAIK-DAIRY": 2.522,
-        "BOPL-HORT": 2.402,
-        "HAWK-FOOD": 2.384,
-        "CANT-LOGI": 1.791,
-        "AUCK-TECH": 5.78,
-        "TARA-ENERGY": 2.34
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "STRA-GES"
+      ],
+      "count": 3,
+      "surplus": {
+        "BORD-NAQ": 7.686,
+        "LILL-HDF": 2.302,
+        "LYON-ARA": 7.515,
+        "NANT-PDL": 5.277,
+        "STRA-GES": 8.115,
+        "TOUL-OCC": 5.669
       }
     },
     "S3": {
-      "winner": "TARA-ENERGY",
-      "net": {
-        "WAIK-DAIRY": 2.612,
-        "BOPL-HORT": 2.456,
-        "HAWK-FOOD": 2.409,
-        "CANT-LOGI": 1.954,
-        "AUCK-TECH": 2.642,
-        "TARA-ENERGY": 3.612
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "NANT-PDL"
+      ],
+      "count": 3,
+      "surplus": {
+        "BORD-NAQ": 4.816,
+        "LILL-HDF": -1.13,
+        "LYON-ARA": 4.873,
+        "NANT-PDL": 3.574,
+        "STRA-GES": -0.511,
+        "TOUL-OCC": 1.197
       }
     },
     "S1+S2": {
-      "winner": "AUCK-TECH",
-      "net": {
-        "WAIK-DAIRY": 1.069,
-        "BOPL-HORT": 2.38,
-        "HAWK-FOOD": 2.361,
-        "CANT-LOGI": 4.201,
-        "AUCK-TECH": 6.168,
-        "TARA-ENERGY": 2.697
+      "qualifying": [
+        "LILL-HDF",
+        "NANT-PDL",
+        "STRA-GES"
+      ],
+      "count": 3,
+      "surplus": {
+        "BORD-NAQ": 0.543,
+        "LILL-HDF": 11.253,
+        "LYON-ARA": -0.196,
+        "NANT-PDL": 13.096,
+        "STRA-GES": 14.671,
+        "TOUL-OCC": -1.151
       }
     },
     "S1+S3": {
-      "winner": "CANT-LOGI",
-      "net": {
-        "WAIK-DAIRY": 1.227,
-        "BOPL-HORT": 2.436,
-        "HAWK-FOOD": 2.387,
-        "CANT-LOGI": 4.278,
-        "AUCK-TECH": 3.381,
-        "TARA-ENERGY": 3.861
+      "qualifying": [
+        "LILL-HDF",
+        "NANT-PDL",
+        "STRA-GES"
+      ],
+      "count": 3,
+      "surplus": {
+        "BORD-NAQ": -2.328,
+        "LILL-HDF": 7.822,
+        "LYON-ARA": -2.838,
+        "NANT-PDL": 11.392,
+        "STRA-GES": 6.045,
+        "TOUL-OCC": -5.623
       }
     },
     "S2+S3": {
-      "winner": "AUCK-TECH",
-      "net": {
-        "WAIK-DAIRY": 1.652,
-        "BOPL-HORT": 2.408,
-        "HAWK-FOOD": 2.392,
-        "CANT-LOGI": 2.034,
-        "AUCK-TECH": 5.89,
-        "TARA-ENERGY": 3.641
+      "qualifying": [
+        "BORD-NAQ",
+        "NANT-PDL",
+        "STRA-GES"
+      ],
+      "count": 3,
+      "surplus": {
+        "BORD-NAQ": 6.478,
+        "LILL-HDF": 4.203,
+        "LYON-ARA": 6.404,
+        "NANT-PDL": 8.795,
+        "STRA-GES": 10.347,
+        "TOUL-OCC": 2.703
       }
     },
     "S1+S2+S3": {
-      "winner": "AUCK-TECH",
-      "net": {
-        "WAIK-DAIRY": -0.443,
-        "BOPL-HORT": 2.386,
-        "HAWK-FOOD": 2.37,
-        "CANT-LOGI": 4.315,
-        "AUCK-TECH": 6.265,
-        "TARA-ENERGY": 3.888
+      "qualifying": [
+        "LILL-HDF",
+        "NANT-PDL",
+        "STRA-GES"
+      ],
+      "count": 3,
+      "surplus": {
+        "BORD-NAQ": -0.666,
+        "LILL-HDF": 13.154,
+        "LYON-ARA": -1.307,
+        "NANT-PDL": 16.614,
+        "STRA-GES": 16.903,
+        "TOUL-OCC": -4.117
       }
     }
   },
   "variants": {
-    "V_S1_biprobit_gold": {
+    "V_S1_pwe_1m_gold": {
       "step": "Step1",
-      "name": "V_S1_biprobit_gold",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "BOPL-HORT",
-      "gap_nzd_m": 0.738,
-      "waik_net_nzd_m": 3.188,
+      "name": "V_S1_pwe_1m_gold",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.745,
       "s1": {
-        "WAIK-DAIRY": 6.2,
-        "BOPL-HORT": 3.76,
-        "HAWK-FOOD": 2.81,
-        "CANT-LOGI": 16.42,
-        "AUCK-TECH": 10.98,
-        "TARA-ENERGY": 9.75
+        "BORD-NAQ": 13.52,
+        "LILL-HDF": 6.02,
+        "LYON-ARA": 14.15,
+        "NANT-PDL": 6.87,
+        "STRA-GES": 8.1,
+        "TOUL-OCC": 12.39
       },
       "s2": {
-        "WAIK-DAIRY": 57.17,
-        "BOPL-HORT": 69.48,
-        "HAWK-FOOD": 72.2,
-        "CANT-LOGI": 80.59,
-        "AUCK-TECH": 143.75,
-        "TARA-ENERGY": 80.26
+        "BORD-NAQ": 78.77,
+        "LILL-HDF": 73.56,
+        "LYON-ARA": 77.68,
+        "NANT-PDL": 73.96,
+        "STRA-GES": 65.67,
+        "TOUL-OCC": 77.04
       },
       "s3": {
-        "WAIK-DAIRY": 30.55,
-        "BOPL-HORT": 19.07,
-        "HAWK-FOOD": 17.77,
-        "CANT-LOGI": 29.3,
-        "AUCK-TECH": 35.97,
-        "TARA-ENERGY": 45.17
+        "BORD-NAQ": 4.22,
+        "LILL-HDF": 12.87,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 14.99,
+        "STRA-GES": 13.72,
+        "TOUL-OCC": 4.58
       },
-      "net": {
-        "WAIK-DAIRY": 3.188,
-        "BOPL-HORT": 2.45,
-        "HAWK-FOOD": 2.4,
-        "CANT-LOGI": 1.707,
-        "AUCK-TECH": 2.426,
-        "TARA-ENERGY": 2.297
+      "surplus": {
+        "BORD-NAQ": 6.024,
+        "LILL-HDF": -3.031,
+        "LYON-ARA": 5.984,
+        "NANT-PDL": 0.055,
+        "STRA-GES": -2.743,
+        "TOUL-OCC": 4.163
       }
     },
-    "V_S1_biprobit_recent23": {
+    "V_S1_pwe_0p5m_breslow": {
       "step": "Step1",
-      "name": "V_S1_biprobit_recent23",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "AUCK-TECH",
-      "gap_nzd_m": 0.436,
-      "waik_net_nzd_m": 3.152,
+      "name": "V_S1_pwe_0p5m_breslow",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.764,
       "s1": {
-        "WAIK-DAIRY": 6.37,
-        "BOPL-HORT": 3.61,
-        "HAWK-FOOD": 2.94,
-        "CANT-LOGI": 16.5,
-        "AUCK-TECH": 10.51,
-        "TARA-ENERGY": 9.63
+        "BORD-NAQ": 13.63,
+        "LILL-HDF": 5.79,
+        "LYON-ARA": 14.3,
+        "NANT-PDL": 6.83,
+        "STRA-GES": 7.93,
+        "TOUL-OCC": 12.44
       },
       "s2": {
-        "WAIK-DAIRY": 57.17,
-        "BOPL-HORT": 69.48,
-        "HAWK-FOOD": 72.2,
-        "CANT-LOGI": 80.59,
-        "AUCK-TECH": 143.75,
-        "TARA-ENERGY": 80.26
+        "BORD-NAQ": 78.77,
+        "LILL-HDF": 73.56,
+        "LYON-ARA": 77.68,
+        "NANT-PDL": 73.96,
+        "STRA-GES": 65.67,
+        "TOUL-OCC": 77.04
       },
       "s3": {
-        "WAIK-DAIRY": 30.55,
-        "BOPL-HORT": 19.07,
-        "HAWK-FOOD": 17.77,
-        "CANT-LOGI": 29.3,
-        "AUCK-TECH": 35.97,
-        "TARA-ENERGY": 45.17
+        "BORD-NAQ": 4.22,
+        "LILL-HDF": 12.87,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 14.99,
+        "STRA-GES": 13.72,
+        "TOUL-OCC": 4.58
       },
-      "net": {
-        "WAIK-DAIRY": 3.152,
-        "BOPL-HORT": 2.473,
-        "HAWK-FOOD": 2.379,
-        "CANT-LOGI": 1.684,
-        "AUCK-TECH": 2.716,
-        "TARA-ENERGY": 2.349
+      "surplus": {
+        "BORD-NAQ": 6.07,
+        "LILL-HDF": -3.128,
+        "LYON-ARA": 6.052,
+        "NANT-PDL": 0.036,
+        "STRA-GES": -2.81,
+        "TOUL-OCC": 4.181
       }
     },
-    "V_S1_biprobit_ex26": {
+    "V_S1_pwe_1p5m": {
       "step": "Step1",
-      "name": "V_S1_biprobit_ex26",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "BOPL-HORT",
-      "gap_nzd_m": 0.756,
-      "waik_net_nzd_m": 3.192,
+      "name": "V_S1_pwe_1p5m",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.591,
       "s1": {
-        "WAIK-DAIRY": 6.18,
-        "BOPL-HORT": 3.85,
-        "HAWK-FOOD": 2.94,
-        "CANT-LOGI": 16.24,
-        "AUCK-TECH": 11.05,
-        "TARA-ENERGY": 9.51
+        "BORD-NAQ": 13.4,
+        "LILL-HDF": 6.12,
+        "LYON-ARA": 13.86,
+        "NANT-PDL": 7.23,
+        "STRA-GES": 8.39,
+        "TOUL-OCC": 12.11
       },
       "s2": {
-        "WAIK-DAIRY": 57.17,
-        "BOPL-HORT": 69.48,
-        "HAWK-FOOD": 72.2,
-        "CANT-LOGI": 80.59,
-        "AUCK-TECH": 143.75,
-        "TARA-ENERGY": 80.26
+        "BORD-NAQ": 78.77,
+        "LILL-HDF": 73.56,
+        "LYON-ARA": 77.68,
+        "NANT-PDL": 73.96,
+        "STRA-GES": 65.67,
+        "TOUL-OCC": 77.04
       },
       "s3": {
-        "WAIK-DAIRY": 30.55,
-        "BOPL-HORT": 19.07,
-        "HAWK-FOOD": 17.77,
-        "CANT-LOGI": 29.3,
-        "AUCK-TECH": 35.97,
-        "TARA-ENERGY": 45.17
+        "BORD-NAQ": 4.22,
+        "LILL-HDF": 12.87,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 14.99,
+        "STRA-GES": 13.72,
+        "TOUL-OCC": 4.58
       },
-      "net": {
-        "WAIK-DAIRY": 3.192,
-        "BOPL-HORT": 2.436,
-        "HAWK-FOOD": 2.379,
-        "CANT-LOGI": 1.758,
-        "AUCK-TECH": 2.382,
-        "TARA-ENERGY": 2.401
+      "surplus": {
+        "BORD-NAQ": 5.973,
+        "LILL-HDF": -2.987,
+        "LYON-ARA": 5.855,
+        "NANT-PDL": 0.209,
+        "STRA-GES": -2.631,
+        "TOUL-OCC": 4.05
       }
     },
-    "V_S1_cf_imr_probit": {
+    "V_S1_pwe_2m": {
       "step": "Step1",
-      "name": "V_S1_cf_imr_probit",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "BOPL-HORT",
-      "gap_nzd_m": 0.666,
-      "waik_net_nzd_m": 3.128,
+      "name": "V_S1_pwe_2m",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.661,
       "s1": {
-        "WAIK-DAIRY": 6.49,
-        "BOPL-HORT": 3.68,
-        "HAWK-FOOD": 2.72,
-        "CANT-LOGI": 15.9,
-        "AUCK-TECH": 11.26,
-        "TARA-ENERGY": 10.06
+        "BORD-NAQ": 12.91,
+        "LILL-HDF": 6.4,
+        "LYON-ARA": 13.53,
+        "NANT-PDL": 7.07,
+        "STRA-GES": 8.76,
+        "TOUL-OCC": 12.27
       },
       "s2": {
-        "WAIK-DAIRY": 57.17,
-        "BOPL-HORT": 69.48,
-        "HAWK-FOOD": 72.2,
-        "CANT-LOGI": 80.59,
-        "AUCK-TECH": 143.75,
-        "TARA-ENERGY": 80.26
+        "BORD-NAQ": 78.77,
+        "LILL-HDF": 73.56,
+        "LYON-ARA": 77.68,
+        "NANT-PDL": 73.96,
+        "STRA-GES": 65.67,
+        "TOUL-OCC": 77.04
       },
       "s3": {
-        "WAIK-DAIRY": 30.55,
-        "BOPL-HORT": 19.07,
-        "HAWK-FOOD": 17.77,
-        "CANT-LOGI": 29.3,
-        "AUCK-TECH": 35.97,
-        "TARA-ENERGY": 45.17
+        "BORD-NAQ": 4.22,
+        "LILL-HDF": 12.87,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 14.99,
+        "STRA-GES": 13.72,
+        "TOUL-OCC": 4.58
       },
-      "net": {
-        "WAIK-DAIRY": 3.128,
-        "BOPL-HORT": 2.462,
-        "HAWK-FOOD": 2.413,
-        "CANT-LOGI": 1.854,
-        "AUCK-TECH": 2.256,
-        "TARA-ENERGY": 2.162
+      "surplus": {
+        "BORD-NAQ": 5.768,
+        "LILL-HDF": -2.861,
+        "LYON-ARA": 5.709,
+        "NANT-PDL": 0.139,
+        "STRA-GES": -2.484,
+        "TOUL-OCC": 4.113
       }
     },
-    "V_S1_cf_imr_logit": {
+    "V_S1_pwe_3m": {
       "step": "Step1",
-      "name": "V_S1_cf_imr_logit",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "BOPL-HORT",
-      "gap_nzd_m": 0.717,
-      "waik_net_nzd_m": 3.168,
+      "name": "V_S1_pwe_3m",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.243,
       "s1": {
-        "WAIK-DAIRY": 6.3,
-        "BOPL-HORT": 3.75,
-        "HAWK-FOOD": 2.79,
-        "CANT-LOGI": 16.12,
-        "AUCK-TECH": 11.26,
-        "TARA-ENERGY": 10.03
+        "BORD-NAQ": 12.67,
+        "LILL-HDF": 7.57,
+        "LYON-ARA": 12.99,
+        "NANT-PDL": 8.06,
+        "STRA-GES": 9.47,
+        "TOUL-OCC": 11.59
       },
       "s2": {
-        "WAIK-DAIRY": 57.17,
-        "BOPL-HORT": 69.48,
-        "HAWK-FOOD": 72.2,
-        "CANT-LOGI": 80.59,
-        "AUCK-TECH": 143.75,
-        "TARA-ENERGY": 80.26
+        "BORD-NAQ": 78.77,
+        "LILL-HDF": 73.56,
+        "LYON-ARA": 77.68,
+        "NANT-PDL": 73.96,
+        "STRA-GES": 65.67,
+        "TOUL-OCC": 77.04
       },
       "s3": {
-        "WAIK-DAIRY": 30.55,
-        "BOPL-HORT": 19.07,
-        "HAWK-FOOD": 17.77,
-        "CANT-LOGI": 29.3,
-        "AUCK-TECH": 35.97,
-        "TARA-ENERGY": 45.17
+        "BORD-NAQ": 4.22,
+        "LILL-HDF": 12.87,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 14.99,
+        "STRA-GES": 13.72,
+        "TOUL-OCC": 4.58
       },
-      "net": {
-        "WAIK-DAIRY": 3.168,
-        "BOPL-HORT": 2.451,
-        "HAWK-FOOD": 2.402,
-        "CANT-LOGI": 1.793,
-        "AUCK-TECH": 2.255,
-        "TARA-ENERGY": 2.177
+      "surplus": {
+        "BORD-NAQ": 5.668,
+        "LILL-HDF": -2.352,
+        "LYON-ARA": 5.467,
+        "NANT-PDL": 0.557,
+        "STRA-GES": -2.203,
+        "TOUL-OCC": 3.84
       }
     },
-    "V_S1_cf_imr_cloglog": {
+    "V_S1_weibull_tv": {
       "step": "Step1",
-      "name": "V_S1_cf_imr_cloglog",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "BOPL-HORT",
-      "gap_nzd_m": 0.737,
-      "waik_net_nzd_m": 3.182,
+      "name": "V_S1_weibull_tv",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.709,
       "s1": {
-        "WAIK-DAIRY": 6.23,
-        "BOPL-HORT": 3.79,
-        "HAWK-FOOD": 2.82,
-        "CANT-LOGI": 16.15,
-        "AUCK-TECH": 11.24,
-        "TARA-ENERGY": 9.99
+        "BORD-NAQ": 13.17,
+        "LILL-HDF": 6.36,
+        "LYON-ARA": 13.55,
+        "NANT-PDL": 6.96,
+        "STRA-GES": 7.3,
+        "TOUL-OCC": 11.39
       },
       "s2": {
-        "WAIK-DAIRY": 57.17,
-        "BOPL-HORT": 69.48,
-        "HAWK-FOOD": 72.2,
-        "CANT-LOGI": 80.59,
-        "AUCK-TECH": 143.75,
-        "TARA-ENERGY": 80.26
+        "BORD-NAQ": 78.77,
+        "LILL-HDF": 73.56,
+        "LYON-ARA": 77.68,
+        "NANT-PDL": 73.96,
+        "STRA-GES": 65.67,
+        "TOUL-OCC": 77.04
       },
       "s3": {
-        "WAIK-DAIRY": 30.55,
-        "BOPL-HORT": 19.07,
-        "HAWK-FOOD": 17.77,
-        "CANT-LOGI": 29.3,
-        "AUCK-TECH": 35.97,
-        "TARA-ENERGY": 45.17
+        "BORD-NAQ": 4.22,
+        "LILL-HDF": 12.87,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 14.99,
+        "STRA-GES": 13.72,
+        "TOUL-OCC": 4.58
       },
-      "net": {
-        "WAIK-DAIRY": 3.182,
-        "BOPL-HORT": 2.445,
-        "HAWK-FOOD": 2.398,
-        "CANT-LOGI": 1.784,
-        "AUCK-TECH": 2.268,
-        "TARA-ENERGY": 2.195
+      "surplus": {
+        "BORD-NAQ": 5.878,
+        "LILL-HDF": -2.879,
+        "LYON-ARA": 5.719,
+        "NANT-PDL": 0.091,
+        "STRA-GES": -3.057,
+        "TOUL-OCC": 3.758
       }
     },
-    "V_S1_cf_imr_quad_logit": {
+    "V_S1_disc_logit": {
       "step": "Step1",
-      "name": "V_S1_cf_imr_quad_logit",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "BOPL-HORT",
-      "gap_nzd_m": 0.68,
-      "waik_net_nzd_m": 3.122,
+      "name": "V_S1_disc_logit",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.555,
       "s1": {
-        "WAIK-DAIRY": 6.52,
-        "BOPL-HORT": 3.81,
-        "HAWK-FOOD": 2.85,
-        "CANT-LOGI": 15.64,
-        "AUCK-TECH": 11.1,
-        "TARA-ENERGY": 9.91
+        "BORD-NAQ": 12.19,
+        "LILL-HDF": 6.83,
+        "LYON-ARA": 12.04,
+        "NANT-PDL": 6.99,
+        "STRA-GES": 8.0,
+        "TOUL-OCC": 10.39
       },
       "s2": {
-        "WAIK-DAIRY": 57.17,
-        "BOPL-HORT": 69.48,
-        "HAWK-FOOD": 72.2,
-        "CANT-LOGI": 80.59,
-        "AUCK-TECH": 143.75,
-        "TARA-ENERGY": 80.26
+        "BORD-NAQ": 78.77,
+        "LILL-HDF": 73.56,
+        "LYON-ARA": 77.68,
+        "NANT-PDL": 73.96,
+        "STRA-GES": 65.67,
+        "TOUL-OCC": 77.04
       },
       "s3": {
-        "WAIK-DAIRY": 30.55,
-        "BOPL-HORT": 19.07,
-        "HAWK-FOOD": 17.77,
-        "CANT-LOGI": 29.3,
-        "AUCK-TECH": 35.97,
-        "TARA-ENERGY": 45.17
+        "BORD-NAQ": 4.22,
+        "LILL-HDF": 12.87,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 14.99,
+        "STRA-GES": 13.72,
+        "TOUL-OCC": 4.58
       },
-      "net": {
-        "WAIK-DAIRY": 3.122,
-        "BOPL-HORT": 2.442,
-        "HAWK-FOOD": 2.392,
-        "CANT-LOGI": 1.929,
-        "AUCK-TECH": 2.354,
-        "TARA-ENERGY": 2.227
+      "surplus": {
+        "BORD-NAQ": 5.471,
+        "LILL-HDF": -2.676,
+        "LYON-ARA": 5.044,
+        "NANT-PDL": 0.105,
+        "STRA-GES": -2.783,
+        "TOUL-OCC": 3.355
       }
     },
-    "V_S1_cf_imr_quad_probit": {
+    "V_S1_disc_cloglog": {
       "step": "Step1",
-      "name": "V_S1_cf_imr_quad_probit",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "BOPL-HORT",
-      "gap_nzd_m": 0.635,
-      "waik_net_nzd_m": 3.089,
+      "name": "V_S1_disc_cloglog",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.533,
       "s1": {
-        "WAIK-DAIRY": 6.67,
-        "BOPL-HORT": 3.74,
-        "HAWK-FOOD": 2.79,
-        "CANT-LOGI": 15.55,
-        "AUCK-TECH": 11.12,
-        "TARA-ENERGY": 9.96
+        "BORD-NAQ": 12.1,
+        "LILL-HDF": 6.91,
+        "LYON-ARA": 11.91,
+        "NANT-PDL": 7.05,
+        "STRA-GES": 8.05,
+        "TOUL-OCC": 10.33
       },
       "s2": {
-        "WAIK-DAIRY": 57.17,
-        "BOPL-HORT": 69.48,
-        "HAWK-FOOD": 72.2,
-        "CANT-LOGI": 80.59,
-        "AUCK-TECH": 143.75,
-        "TARA-ENERGY": 80.26
+        "BORD-NAQ": 78.77,
+        "LILL-HDF": 73.56,
+        "LYON-ARA": 77.68,
+        "NANT-PDL": 73.96,
+        "STRA-GES": 65.67,
+        "TOUL-OCC": 77.04
       },
       "s3": {
-        "WAIK-DAIRY": 30.55,
-        "BOPL-HORT": 19.07,
-        "HAWK-FOOD": 17.77,
-        "CANT-LOGI": 29.3,
-        "AUCK-TECH": 35.97,
-        "TARA-ENERGY": 45.17
+        "BORD-NAQ": 4.22,
+        "LILL-HDF": 12.87,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 14.99,
+        "STRA-GES": 13.72,
+        "TOUL-OCC": 4.58
       },
-      "net": {
-        "WAIK-DAIRY": 3.089,
-        "BOPL-HORT": 2.454,
-        "HAWK-FOOD": 2.403,
-        "CANT-LOGI": 1.953,
-        "AUCK-TECH": 2.342,
-        "TARA-ENERGY": 2.208
+      "surplus": {
+        "BORD-NAQ": 5.431,
+        "LILL-HDF": -2.64,
+        "LYON-ARA": 4.989,
+        "NANT-PDL": 0.13,
+        "STRA-GES": -2.764,
+        "TOUL-OCC": 3.333
       }
     },
-    "V_S1_rf_quad_logit": {
+    "V_S1_principal_wt": {
       "step": "Step1",
-      "name": "V_S1_rf_quad_logit",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "AUCK-TECH",
-      "gap_nzd_m": 0.631,
-      "waik_net_nzd_m": 3.084,
+      "name": "V_S1_principal_wt",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.994,
       "s1": {
-        "WAIK-DAIRY": 6.7,
-        "BOPL-HORT": 3.82,
-        "HAWK-FOOD": 2.88,
-        "CANT-LOGI": 15.43,
-        "AUCK-TECH": 10.94,
-        "TARA-ENERGY": 9.77
+        "BORD-NAQ": 13.85,
+        "LILL-HDF": 6.61,
+        "LYON-ARA": 14.69,
+        "NANT-PDL": 6.28,
+        "STRA-GES": 7.99,
+        "TOUL-OCC": 13.49
       },
       "s2": {
-        "WAIK-DAIRY": 57.17,
-        "BOPL-HORT": 69.48,
-        "HAWK-FOOD": 72.2,
-        "CANT-LOGI": 80.59,
-        "AUCK-TECH": 143.75,
-        "TARA-ENERGY": 80.26
+        "BORD-NAQ": 78.77,
+        "LILL-HDF": 73.56,
+        "LYON-ARA": 77.68,
+        "NANT-PDL": 73.96,
+        "STRA-GES": 65.67,
+        "TOUL-OCC": 77.04
       },
       "s3": {
-        "WAIK-DAIRY": 30.55,
-        "BOPL-HORT": 19.07,
-        "HAWK-FOOD": 17.77,
-        "CANT-LOGI": 29.3,
-        "AUCK-TECH": 35.97,
-        "TARA-ENERGY": 45.17
+        "BORD-NAQ": 4.22,
+        "LILL-HDF": 12.87,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 14.99,
+        "STRA-GES": 13.72,
+        "TOUL-OCC": 4.58
       },
-      "net": {
-        "WAIK-DAIRY": 3.084,
-        "BOPL-HORT": 2.441,
-        "HAWK-FOOD": 2.389,
-        "CANT-LOGI": 1.988,
-        "AUCK-TECH": 2.453,
-        "TARA-ENERGY": 2.291
+      "surplus": {
+        "BORD-NAQ": 6.16,
+        "LILL-HDF": -2.771,
+        "LYON-ARA": 6.226,
+        "NANT-PDL": -0.194,
+        "STRA-GES": -2.788,
+        "TOUL-OCC": 4.603
       }
     },
-    "V_S1_rf_quad_probit": {
+    "V_S1_quad_cov_tv": {
       "step": "Step1",
-      "name": "V_S1_rf_quad_probit",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "AUCK-TECH",
-      "gap_nzd_m": 0.568,
-      "waik_net_nzd_m": 3.047,
+      "name": "V_S1_quad_cov_tv",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.761,
       "s1": {
-        "WAIK-DAIRY": 6.87,
-        "BOPL-HORT": 3.73,
-        "HAWK-FOOD": 2.81,
-        "CANT-LOGI": 15.35,
-        "AUCK-TECH": 10.9,
-        "TARA-ENERGY": 9.75
+        "BORD-NAQ": 13.51,
+        "LILL-HDF": 6.02,
+        "LYON-ARA": 14.22,
+        "NANT-PDL": 6.83,
+        "STRA-GES": 8.06,
+        "TOUL-OCC": 12.47
       },
       "s2": {
-        "WAIK-DAIRY": 57.17,
-        "BOPL-HORT": 69.48,
-        "HAWK-FOOD": 72.2,
-        "CANT-LOGI": 80.59,
-        "AUCK-TECH": 143.75,
-        "TARA-ENERGY": 80.26
+        "BORD-NAQ": 78.77,
+        "LILL-HDF": 73.56,
+        "LYON-ARA": 77.68,
+        "NANT-PDL": 73.96,
+        "STRA-GES": 65.67,
+        "TOUL-OCC": 77.04
       },
       "s3": {
-        "WAIK-DAIRY": 30.55,
-        "BOPL-HORT": 19.07,
-        "HAWK-FOOD": 17.77,
-        "CANT-LOGI": 29.3,
-        "AUCK-TECH": 35.97,
-        "TARA-ENERGY": 45.17
+        "BORD-NAQ": 4.22,
+        "LILL-HDF": 12.87,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 14.99,
+        "STRA-GES": 13.72,
+        "TOUL-OCC": 4.58
       },
-      "net": {
-        "WAIK-DAIRY": 3.047,
-        "BOPL-HORT": 2.454,
-        "HAWK-FOOD": 2.399,
-        "CANT-LOGI": 2.011,
-        "AUCK-TECH": 2.479,
-        "TARA-ENERGY": 2.298
+      "surplus": {
+        "BORD-NAQ": 6.021,
+        "LILL-HDF": -3.028,
+        "LYON-ARA": 6.014,
+        "NANT-PDL": 0.039,
+        "STRA-GES": -2.761,
+        "TOUL-OCC": 4.193
       }
     },
-    "V_S1_rf_quad_cloglog": {
+    "V_S1_sector_fe_tv": {
       "step": "Step1",
-      "name": "V_S1_rf_quad_cloglog",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "AUCK-TECH",
-      "gap_nzd_m": 0.646,
-      "waik_net_nzd_m": 3.098,
+      "name": "V_S1_sector_fe_tv",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.743,
       "s1": {
-        "WAIK-DAIRY": 6.63,
-        "BOPL-HORT": 3.87,
-        "HAWK-FOOD": 2.9,
-        "CANT-LOGI": 15.39,
-        "AUCK-TECH": 10.94,
-        "TARA-ENERGY": 9.75
+        "BORD-NAQ": 13.53,
+        "LILL-HDF": 5.96,
+        "LYON-ARA": 14.16,
+        "NANT-PDL": 6.87,
+        "STRA-GES": 8.12,
+        "TOUL-OCC": 12.37
       },
       "s2": {
-        "WAIK-DAIRY": 57.17,
-        "BOPL-HORT": 69.48,
-        "HAWK-FOOD": 72.2,
-        "CANT-LOGI": 80.59,
-        "AUCK-TECH": 143.75,
-        "TARA-ENERGY": 80.26
+        "BORD-NAQ": 78.77,
+        "LILL-HDF": 73.56,
+        "LYON-ARA": 77.68,
+        "NANT-PDL": 73.96,
+        "STRA-GES": 65.67,
+        "TOUL-OCC": 77.04
       },
       "s3": {
-        "WAIK-DAIRY": 30.55,
-        "BOPL-HORT": 19.07,
-        "HAWK-FOOD": 17.77,
-        "CANT-LOGI": 29.3,
-        "AUCK-TECH": 35.97,
-        "TARA-ENERGY": 45.17
+        "BORD-NAQ": 4.22,
+        "LILL-HDF": 12.87,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 14.99,
+        "STRA-GES": 13.72,
+        "TOUL-OCC": 4.58
       },
-      "net": {
-        "WAIK-DAIRY": 3.098,
-        "BOPL-HORT": 2.433,
-        "HAWK-FOOD": 2.385,
-        "CANT-LOGI": 2.0,
-        "AUCK-TECH": 2.452,
-        "TARA-ENERGY": 2.296
+      "surplus": {
+        "BORD-NAQ": 6.028,
+        "LILL-HDF": -3.055,
+        "LYON-ARA": 5.987,
+        "NANT-PDL": 0.057,
+        "STRA-GES": -2.735,
+        "TOUL-OCC": 4.154
       }
     },
-    "V_S1_rf_cubic_logit": {
+    "V_S1_recent_2022": {
       "step": "Step1",
-      "name": "V_S1_rf_cubic_logit",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "AUCK-TECH",
-      "gap_nzd_m": 0.609,
-      "waik_net_nzd_m": 3.077,
+      "name": "V_S1_recent_2022",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.527,
       "s1": {
-        "WAIK-DAIRY": 6.73,
-        "BOPL-HORT": 3.8,
-        "HAWK-FOOD": 2.87,
-        "CANT-LOGI": 15.56,
-        "AUCK-TECH": 10.91,
-        "TARA-ENERGY": 9.73
+        "BORD-NAQ": 13.3,
+        "LILL-HDF": 5.84,
+        "LYON-ARA": 14.0,
+        "NANT-PDL": 7.39,
+        "STRA-GES": 7.65,
+        "TOUL-OCC": 11.87
       },
       "s2": {
-        "WAIK-DAIRY": 57.17,
-        "BOPL-HORT": 69.48,
-        "HAWK-FOOD": 72.2,
-        "CANT-LOGI": 80.59,
-        "AUCK-TECH": 143.75,
-        "TARA-ENERGY": 80.26
+        "BORD-NAQ": 78.77,
+        "LILL-HDF": 73.56,
+        "LYON-ARA": 77.68,
+        "NANT-PDL": 73.96,
+        "STRA-GES": 65.67,
+        "TOUL-OCC": 77.04
       },
       "s3": {
-        "WAIK-DAIRY": 30.55,
-        "BOPL-HORT": 19.07,
-        "HAWK-FOOD": 17.77,
-        "CANT-LOGI": 29.3,
-        "AUCK-TECH": 35.97,
-        "TARA-ENERGY": 45.17
+        "BORD-NAQ": 4.22,
+        "LILL-HDF": 12.87,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 14.99,
+        "STRA-GES": 13.72,
+        "TOUL-OCC": 4.58
       },
-      "net": {
-        "WAIK-DAIRY": 3.077,
-        "BOPL-HORT": 2.444,
-        "HAWK-FOOD": 2.39,
-        "CANT-LOGI": 1.952,
-        "AUCK-TECH": 2.468,
-        "TARA-ENERGY": 2.308
+      "surplus": {
+        "BORD-NAQ": 5.933,
+        "LILL-HDF": -3.108,
+        "LYON-ARA": 5.916,
+        "NANT-PDL": 0.273,
+        "STRA-GES": -2.921,
+        "TOUL-OCC": 3.953
       }
     },
-    "V_S1_rf_spline_logit": {
+    "V_S1_mature_2024": {
       "step": "Step1",
-      "name": "V_S1_rf_spline_logit",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "BOPL-HORT",
-      "gap_nzd_m": 0.554,
-      "waik_net_nzd_m": 3.014,
+      "name": "V_S1_mature_2024",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.79,
       "s1": {
-        "WAIK-DAIRY": 7.03,
-        "BOPL-HORT": 3.7,
-        "HAWK-FOOD": 2.88,
-        "CANT-LOGI": 14.65,
-        "AUCK-TECH": 11.12,
-        "TARA-ENERGY": 9.62
+        "BORD-NAQ": 13.09,
+        "LILL-HDF": 5.07,
+        "LYON-ARA": 13.92,
+        "NANT-PDL": 6.76,
+        "STRA-GES": 7.25,
+        "TOUL-OCC": 12.84
       },
       "s2": {
-        "WAIK-DAIRY": 57.17,
-        "BOPL-HORT": 69.48,
-        "HAWK-FOOD": 72.2,
-        "CANT-LOGI": 80.59,
-        "AUCK-TECH": 143.75,
-        "TARA-ENERGY": 80.26
+        "BORD-NAQ": 78.77,
+        "LILL-HDF": 73.56,
+        "LYON-ARA": 77.68,
+        "NANT-PDL": 73.96,
+        "STRA-GES": 65.67,
+        "TOUL-OCC": 77.04
       },
       "s3": {
-        "WAIK-DAIRY": 30.55,
-        "BOPL-HORT": 19.07,
-        "HAWK-FOOD": 17.77,
-        "CANT-LOGI": 29.3,
-        "AUCK-TECH": 35.97,
-        "TARA-ENERGY": 45.17
+        "BORD-NAQ": 4.22,
+        "LILL-HDF": 12.87,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 14.99,
+        "STRA-GES": 13.72,
+        "TOUL-OCC": 4.58
       },
-      "net": {
-        "WAIK-DAIRY": 3.014,
-        "BOPL-HORT": 2.46,
-        "HAWK-FOOD": 2.389,
-        "CANT-LOGI": 2.209,
-        "AUCK-TECH": 2.341,
-        "TARA-ENERGY": 2.356
+      "surplus": {
+        "BORD-NAQ": 5.847,
+        "LILL-HDF": -3.443,
+        "LYON-ARA": 5.881,
+        "NANT-PDL": 0.01,
+        "STRA-GES": -3.078,
+        "TOUL-OCC": 4.34
       }
     },
-    "V_S1_rf_ridge_quad": {
+    "V_S1_trimmed_sev": {
       "step": "Step1",
-      "name": "V_S1_rf_ridge_quad",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "AUCK-TECH",
-      "gap_nzd_m": 0.644,
-      "waik_net_nzd_m": 3.095,
+      "name": "V_S1_trimmed_sev",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.744,
       "s1": {
-        "WAIK-DAIRY": 6.64,
-        "BOPL-HORT": 3.83,
-        "HAWK-FOOD": 2.89,
-        "CANT-LOGI": 15.47,
-        "AUCK-TECH": 10.94,
-        "TARA-ENERGY": 9.77
+        "BORD-NAQ": 13.53,
+        "LILL-HDF": 6.02,
+        "LYON-ARA": 14.16,
+        "NANT-PDL": 6.87,
+        "STRA-GES": 8.11,
+        "TOUL-OCC": 12.4
       },
       "s2": {
-        "WAIK-DAIRY": 57.17,
-        "BOPL-HORT": 69.48,
-        "HAWK-FOOD": 72.2,
-        "CANT-LOGI": 80.59,
-        "AUCK-TECH": 143.75,
-        "TARA-ENERGY": 80.26
+        "BORD-NAQ": 78.77,
+        "LILL-HDF": 73.56,
+        "LYON-ARA": 77.68,
+        "NANT-PDL": 73.96,
+        "STRA-GES": 65.67,
+        "TOUL-OCC": 77.04
       },
       "s3": {
-        "WAIK-DAIRY": 30.55,
-        "BOPL-HORT": 19.07,
-        "HAWK-FOOD": 17.77,
-        "CANT-LOGI": 29.3,
-        "AUCK-TECH": 35.97,
-        "TARA-ENERGY": 45.17
+        "BORD-NAQ": 4.22,
+        "LILL-HDF": 12.87,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 14.99,
+        "STRA-GES": 13.72,
+        "TOUL-OCC": 4.58
       },
-      "net": {
-        "WAIK-DAIRY": 3.095,
-        "BOPL-HORT": 2.439,
-        "HAWK-FOOD": 2.387,
-        "CANT-LOGI": 1.977,
-        "AUCK-TECH": 2.451,
-        "TARA-ENERGY": 2.29
+      "surplus": {
+        "BORD-NAQ": 6.027,
+        "LILL-HDF": -3.03,
+        "LYON-ARA": 5.987,
+        "NANT-PDL": 0.056,
+        "STRA-GES": -2.742,
+        "TOUL-OCC": 4.165
       }
     },
-    "V_S2_struct_gh9_gold": {
+    "V_S2_weibull_tier_gold": {
       "step": "Step2",
-      "name": "V_S2_struct_gh9_gold",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "BOPL-HORT",
-      "gap_nzd_m": 0.738,
-      "waik_net_nzd_m": 3.188,
+      "name": "V_S2_weibull_tier_gold",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.745,
       "s1": {
-        "WAIK-DAIRY": 6.2,
-        "BOPL-HORT": 3.76,
-        "HAWK-FOOD": 2.81,
-        "CANT-LOGI": 16.42,
-        "AUCK-TECH": 10.98,
-        "TARA-ENERGY": 9.75
+        "BORD-NAQ": 13.52,
+        "LILL-HDF": 6.02,
+        "LYON-ARA": 14.15,
+        "NANT-PDL": 6.87,
+        "STRA-GES": 8.1,
+        "TOUL-OCC": 12.39
       },
       "s2": {
-        "WAIK-DAIRY": 57.17,
-        "BOPL-HORT": 69.48,
-        "HAWK-FOOD": 72.2,
-        "CANT-LOGI": 80.59,
-        "AUCK-TECH": 143.75,
-        "TARA-ENERGY": 80.26
+        "BORD-NAQ": 78.77,
+        "LILL-HDF": 73.56,
+        "LYON-ARA": 77.68,
+        "NANT-PDL": 73.96,
+        "STRA-GES": 65.67,
+        "TOUL-OCC": 77.04
       },
       "s3": {
-        "WAIK-DAIRY": 30.55,
-        "BOPL-HORT": 19.07,
-        "HAWK-FOOD": 17.77,
-        "CANT-LOGI": 29.3,
-        "AUCK-TECH": 35.97,
-        "TARA-ENERGY": 45.17
+        "BORD-NAQ": 4.22,
+        "LILL-HDF": 12.87,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 14.99,
+        "STRA-GES": 13.72,
+        "TOUL-OCC": 4.58
       },
-      "net": {
-        "WAIK-DAIRY": 3.188,
-        "BOPL-HORT": 2.45,
-        "HAWK-FOOD": 2.4,
-        "CANT-LOGI": 1.707,
-        "AUCK-TECH": 2.426,
-        "TARA-ENERGY": 2.297
+      "surplus": {
+        "BORD-NAQ": 6.024,
+        "LILL-HDF": -3.031,
+        "LYON-ARA": 5.984,
+        "NANT-PDL": 0.055,
+        "STRA-GES": -2.743,
+        "TOUL-OCC": 4.163
       }
     },
-    "V_S2_struct_gh5": {
+    "V_S2_weibull_notier": {
       "step": "Step2",
-      "name": "V_S2_struct_gh5",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "BOPL-HORT",
-      "gap_nzd_m": 0.738,
-      "waik_net_nzd_m": 3.188,
+      "name": "V_S2_weibull_notier",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.779,
       "s1": {
-        "WAIK-DAIRY": 6.2,
-        "BOPL-HORT": 3.76,
-        "HAWK-FOOD": 2.81,
-        "CANT-LOGI": 16.42,
-        "AUCK-TECH": 10.98,
-        "TARA-ENERGY": 9.75
+        "BORD-NAQ": 13.52,
+        "LILL-HDF": 6.02,
+        "LYON-ARA": 14.15,
+        "NANT-PDL": 6.87,
+        "STRA-GES": 8.1,
+        "TOUL-OCC": 12.39
       },
       "s2": {
-        "WAIK-DAIRY": 57.16,
-        "BOPL-HORT": 69.46,
-        "HAWK-FOOD": 72.18,
-        "CANT-LOGI": 80.61,
-        "AUCK-TECH": 143.65,
-        "TARA-ENERGY": 80.26
+        "BORD-NAQ": 78.76,
+        "LILL-HDF": 73.35,
+        "LYON-ARA": 77.77,
+        "NANT-PDL": 73.88,
+        "STRA-GES": 65.62,
+        "TOUL-OCC": 77.05
       },
       "s3": {
-        "WAIK-DAIRY": 30.55,
-        "BOPL-HORT": 19.07,
-        "HAWK-FOOD": 17.77,
-        "CANT-LOGI": 29.3,
-        "AUCK-TECH": 35.97,
-        "TARA-ENERGY": 45.17
+        "BORD-NAQ": 4.22,
+        "LILL-HDF": 12.87,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 14.99,
+        "STRA-GES": 13.72,
+        "TOUL-OCC": 4.58
       },
-      "net": {
-        "WAIK-DAIRY": 3.188,
-        "BOPL-HORT": 2.45,
-        "HAWK-FOOD": 2.4,
-        "CANT-LOGI": 1.705,
-        "AUCK-TECH": 2.431,
-        "TARA-ENERGY": 2.297
+      "surplus": {
+        "BORD-NAQ": 6.022,
+        "LILL-HDF": -3.112,
+        "LYON-ARA": 6.021,
+        "NANT-PDL": 0.021,
+        "STRA-GES": -2.768,
+        "TOUL-OCC": 4.167
       }
     },
-    "V_S2_struct_wls": {
+    "V_S2_loglogistic": {
       "step": "Step2",
-      "name": "V_S2_struct_wls",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "BOPL-HORT",
-      "gap_nzd_m": 0.738,
-      "waik_net_nzd_m": 3.188,
+      "name": "V_S2_loglogistic",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.807,
       "s1": {
-        "WAIK-DAIRY": 6.2,
-        "BOPL-HORT": 3.76,
-        "HAWK-FOOD": 2.81,
-        "CANT-LOGI": 16.42,
-        "AUCK-TECH": 10.98,
-        "TARA-ENERGY": 9.75
+        "BORD-NAQ": 13.52,
+        "LILL-HDF": 6.02,
+        "LYON-ARA": 14.15,
+        "NANT-PDL": 6.87,
+        "STRA-GES": 8.1,
+        "TOUL-OCC": 12.39
       },
       "s2": {
-        "WAIK-DAIRY": 57.16,
-        "BOPL-HORT": 69.51,
-        "HAWK-FOOD": 72.23,
-        "CANT-LOGI": 80.61,
-        "AUCK-TECH": 143.8,
-        "TARA-ENERGY": 80.29
+        "BORD-NAQ": 78.74,
+        "LILL-HDF": 73.7,
+        "LYON-ARA": 77.69,
+        "NANT-PDL": 73.81,
+        "STRA-GES": 65.16,
+        "TOUL-OCC": 77.01
       },
       "s3": {
-        "WAIK-DAIRY": 30.55,
-        "BOPL-HORT": 19.07,
-        "HAWK-FOOD": 17.77,
-        "CANT-LOGI": 29.3,
-        "AUCK-TECH": 35.97,
-        "TARA-ENERGY": 45.17
+        "BORD-NAQ": 4.22,
+        "LILL-HDF": 12.87,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 14.99,
+        "STRA-GES": 13.72,
+        "TOUL-OCC": 4.58
       },
-      "net": {
-        "WAIK-DAIRY": 3.188,
-        "BOPL-HORT": 2.45,
-        "HAWK-FOOD": 2.4,
-        "CANT-LOGI": 1.705,
-        "AUCK-TECH": 2.423,
-        "TARA-ENERGY": 2.296
+      "surplus": {
+        "BORD-NAQ": 6.011,
+        "LILL-HDF": -2.975,
+        "LYON-ARA": 5.987,
+        "NANT-PDL": -0.007,
+        "STRA-GES": -2.977,
+        "TOUL-OCC": 4.148
       }
     },
-    "V_S2_struct_recent24": {
+    "V_S2_gompertz": {
       "step": "Step2",
-      "name": "V_S2_struct_recent24",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "BOPL-HORT",
-      "gap_nzd_m": 0.738,
-      "waik_net_nzd_m": 3.188,
+      "name": "V_S2_gompertz",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.537,
       "s1": {
-        "WAIK-DAIRY": 6.2,
-        "BOPL-HORT": 3.76,
-        "HAWK-FOOD": 2.81,
-        "CANT-LOGI": 16.42,
-        "AUCK-TECH": 10.98,
-        "TARA-ENERGY": 9.75
+        "BORD-NAQ": 13.52,
+        "LILL-HDF": 6.02,
+        "LYON-ARA": 14.15,
+        "NANT-PDL": 6.87,
+        "STRA-GES": 8.1,
+        "TOUL-OCC": 12.39
       },
       "s2": {
-        "WAIK-DAIRY": 57.15,
-        "BOPL-HORT": 69.5,
-        "HAWK-FOOD": 72.22,
-        "CANT-LOGI": 80.65,
-        "AUCK-TECH": 143.36,
-        "TARA-ENERGY": 80.34
+        "BORD-NAQ": 79.53,
+        "LILL-HDF": 73.89,
+        "LYON-ARA": 78.58,
+        "NANT-PDL": 74.46,
+        "STRA-GES": 66.07,
+        "TOUL-OCC": 77.99
       },
       "s3": {
-        "WAIK-DAIRY": 30.55,
-        "BOPL-HORT": 19.07,
-        "HAWK-FOOD": 17.77,
-        "CANT-LOGI": 29.3,
-        "AUCK-TECH": 35.97,
-        "TARA-ENERGY": 45.17
+        "BORD-NAQ": 4.22,
+        "LILL-HDF": 12.87,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 14.99,
+        "STRA-GES": 13.72,
+        "TOUL-OCC": 4.58
       },
-      "net": {
-        "WAIK-DAIRY": 3.188,
-        "BOPL-HORT": 2.45,
-        "HAWK-FOOD": 2.4,
-        "CANT-LOGI": 1.703,
-        "AUCK-TECH": 2.444,
-        "TARA-ENERGY": 2.293
+      "surplus": {
+        "BORD-NAQ": 6.359,
+        "LILL-HDF": -2.899,
+        "LYON-ARA": 6.36,
+        "NANT-PDL": 0.263,
+        "STRA-GES": -2.563,
+        "TOUL-OCC": 4.534
       }
     },
-    "V_S2_struct_recent23": {
+    "V_S2_pwe_6m": {
       "step": "Step2",
-      "name": "V_S2_struct_recent23",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "AUCK-TECH",
-      "gap_nzd_m": 0.737,
-      "waik_net_nzd_m": 3.189,
+      "name": "V_S2_pwe_6m",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.782,
       "s1": {
-        "WAIK-DAIRY": 6.2,
-        "BOPL-HORT": 3.76,
-        "HAWK-FOOD": 2.81,
-        "CANT-LOGI": 16.42,
-        "AUCK-TECH": 10.98,
-        "TARA-ENERGY": 9.75
+        "BORD-NAQ": 13.52,
+        "LILL-HDF": 6.02,
+        "LYON-ARA": 14.15,
+        "NANT-PDL": 6.87,
+        "STRA-GES": 8.1,
+        "TOUL-OCC": 12.39
       },
       "s2": {
-        "WAIK-DAIRY": 57.12,
-        "BOPL-HORT": 69.44,
-        "HAWK-FOOD": 72.16,
-        "CANT-LOGI": 80.54,
-        "AUCK-TECH": 143.2,
-        "TARA-ENERGY": 80.22
+        "BORD-NAQ": 78.7,
+        "LILL-HDF": 73.73,
+        "LYON-ARA": 77.55,
+        "NANT-PDL": 73.87,
+        "STRA-GES": 65.42,
+        "TOUL-OCC": 76.99
       },
       "s3": {
-        "WAIK-DAIRY": 30.55,
-        "BOPL-HORT": 19.07,
-        "HAWK-FOOD": 17.77,
-        "CANT-LOGI": 29.3,
-        "AUCK-TECH": 35.97,
-        "TARA-ENERGY": 45.17
+        "BORD-NAQ": 4.22,
+        "LILL-HDF": 12.87,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 14.99,
+        "STRA-GES": 13.72,
+        "TOUL-OCC": 4.58
       },
-      "net": {
-        "WAIK-DAIRY": 3.189,
-        "BOPL-HORT": 2.45,
-        "HAWK-FOOD": 2.4,
-        "CANT-LOGI": 1.709,
-        "AUCK-TECH": 2.452,
-        "TARA-ENERGY": 2.299
+      "surplus": {
+        "BORD-NAQ": 5.995,
+        "LILL-HDF": -2.961,
+        "LYON-ARA": 5.928,
+        "NANT-PDL": 0.018,
+        "STRA-GES": -2.861,
+        "TOUL-OCC": 4.144
       }
     },
-    "V_S2_cubic_inter": {
+    "V_S2_pwe_12m": {
       "step": "Step2",
-      "name": "V_S2_cubic_inter",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "BOPL-HORT",
-      "gap_nzd_m": 0.782,
-      "waik_net_nzd_m": 3.228,
+      "name": "V_S2_pwe_12m",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.608,
       "s1": {
-        "WAIK-DAIRY": 6.2,
-        "BOPL-HORT": 3.76,
-        "HAWK-FOOD": 2.81,
-        "CANT-LOGI": 16.42,
-        "AUCK-TECH": 10.98,
-        "TARA-ENERGY": 9.75
+        "BORD-NAQ": 13.52,
+        "LILL-HDF": 6.02,
+        "LYON-ARA": 14.15,
+        "NANT-PDL": 6.87,
+        "STRA-GES": 8.1,
+        "TOUL-OCC": 12.39
       },
       "s2": {
-        "WAIK-DAIRY": 55.38,
-        "BOPL-HORT": 69.87,
-        "HAWK-FOOD": 72.97,
-        "CANT-LOGI": 81.12,
-        "AUCK-TECH": 143.76,
-        "TARA-ENERGY": 80.92
+        "BORD-NAQ": 78.79,
+        "LILL-HDF": 73.78,
+        "LYON-ARA": 77.74,
+        "NANT-PDL": 74.29,
+        "STRA-GES": 66.06,
+        "TOUL-OCC": 77.07
       },
       "s3": {
-        "WAIK-DAIRY": 30.55,
-        "BOPL-HORT": 19.07,
-        "HAWK-FOOD": 17.77,
-        "CANT-LOGI": 29.3,
-        "AUCK-TECH": 35.97,
-        "TARA-ENERGY": 45.17
+        "BORD-NAQ": 4.22,
+        "LILL-HDF": 12.87,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 14.99,
+        "STRA-GES": 13.72,
+        "TOUL-OCC": 4.58
       },
-      "net": {
-        "WAIK-DAIRY": 3.228,
-        "BOPL-HORT": 2.447,
-        "HAWK-FOOD": 2.395,
-        "CANT-LOGI": 1.676,
-        "AUCK-TECH": 2.426,
-        "TARA-ENERGY": 2.262
+      "surplus": {
+        "BORD-NAQ": 6.033,
+        "LILL-HDF": -2.941,
+        "LYON-ARA": 6.008,
+        "NANT-PDL": 0.192,
+        "STRA-GES": -2.565,
+        "TOUL-OCC": 4.173
       }
     },
-    "V_S2_cubic_inter_bkfe": {
+    "V_S2_cloglog_quad": {
       "step": "Step2",
-      "name": "V_S2_cubic_inter_bkfe",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "BOPL-HORT",
-      "gap_nzd_m": 0.785,
-      "waik_net_nzd_m": 3.234,
+      "name": "V_S2_cloglog_quad",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.805,
       "s1": {
-        "WAIK-DAIRY": 6.2,
-        "BOPL-HORT": 3.76,
-        "HAWK-FOOD": 2.81,
-        "CANT-LOGI": 16.42,
-        "AUCK-TECH": 10.98,
-        "TARA-ENERGY": 9.75
+        "BORD-NAQ": 13.52,
+        "LILL-HDF": 6.02,
+        "LYON-ARA": 14.15,
+        "NANT-PDL": 6.87,
+        "STRA-GES": 8.1,
+        "TOUL-OCC": 12.39
       },
       "s2": {
-        "WAIK-DAIRY": 55.12,
-        "BOPL-HORT": 69.57,
-        "HAWK-FOOD": 72.86,
-        "CANT-LOGI": 81.43,
-        "AUCK-TECH": 143.92,
-        "TARA-ENERGY": 80.95
+        "BORD-NAQ": 78.79,
+        "LILL-HDF": 73.66,
+        "LYON-ARA": 77.66,
+        "NANT-PDL": 73.81,
+        "STRA-GES": 65.69,
+        "TOUL-OCC": 76.97
       },
       "s3": {
-        "WAIK-DAIRY": 30.55,
-        "BOPL-HORT": 19.07,
-        "HAWK-FOOD": 17.77,
-        "CANT-LOGI": 29.3,
-        "AUCK-TECH": 35.97,
-        "TARA-ENERGY": 45.17
+        "BORD-NAQ": 4.22,
+        "LILL-HDF": 12.87,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 14.99,
+        "STRA-GES": 13.72,
+        "TOUL-OCC": 4.58
       },
-      "net": {
-        "WAIK-DAIRY": 3.234,
-        "BOPL-HORT": 2.449,
-        "HAWK-FOOD": 2.396,
-        "CANT-LOGI": 1.658,
-        "AUCK-TECH": 2.418,
-        "TARA-ENERGY": 2.26
+      "surplus": {
+        "BORD-NAQ": 6.032,
+        "LILL-HDF": -2.991,
+        "LYON-ARA": 5.973,
+        "NANT-PDL": -0.005,
+        "STRA-GES": -2.736,
+        "TOUL-OCC": 4.132
       }
     },
-    "V_S2_quartic_inter": {
+    "V_S2_isotonic_pava": {
       "step": "Step2",
-      "name": "V_S2_quartic_inter",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "AUCK-TECH",
-      "gap_nzd_m": 0.721,
-      "waik_net_nzd_m": 3.169,
+      "name": "V_S2_isotonic_pava",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.896,
       "s1": {
-        "WAIK-DAIRY": 6.2,
-        "BOPL-HORT": 3.76,
-        "HAWK-FOOD": 2.81,
-        "CANT-LOGI": 16.42,
-        "AUCK-TECH": 10.98,
-        "TARA-ENERGY": 9.75
+        "BORD-NAQ": 13.52,
+        "LILL-HDF": 6.02,
+        "LYON-ARA": 14.15,
+        "NANT-PDL": 6.87,
+        "STRA-GES": 8.1,
+        "TOUL-OCC": 12.39
       },
       "s2": {
-        "WAIK-DAIRY": 58.0,
-        "BOPL-HORT": 69.85,
-        "HAWK-FOOD": 72.85,
-        "CANT-LOGI": 80.82,
-        "AUCK-TECH": 143.28,
-        "TARA-ENERGY": 80.42
+        "BORD-NAQ": 78.7,
+        "LILL-HDF": 73.47,
+        "LYON-ARA": 77.49,
+        "NANT-PDL": 73.59,
+        "STRA-GES": 65.5,
+        "TOUL-OCC": 76.95
       },
       "s3": {
-        "WAIK-DAIRY": 30.55,
-        "BOPL-HORT": 19.07,
-        "HAWK-FOOD": 17.77,
-        "CANT-LOGI": 29.3,
-        "AUCK-TECH": 35.97,
-        "TARA-ENERGY": 45.17
+        "BORD-NAQ": 4.22,
+        "LILL-HDF": 12.87,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 14.99,
+        "STRA-GES": 13.72,
+        "TOUL-OCC": 4.58
       },
-      "net": {
-        "WAIK-DAIRY": 3.169,
-        "BOPL-HORT": 2.447,
-        "HAWK-FOOD": 2.396,
-        "CANT-LOGI": 1.693,
-        "AUCK-TECH": 2.448,
-        "TARA-ENERGY": 2.289
+      "surplus": {
+        "BORD-NAQ": 5.991,
+        "LILL-HDF": -3.066,
+        "LYON-ARA": 5.904,
+        "NANT-PDL": -0.096,
+        "STRA-GES": -2.823,
+        "TOUL-OCC": 4.128
       }
     },
-    "V_S2_huber_cubic": {
+    "V_S2_bal_weighted": {
       "step": "Step2",
-      "name": "V_S2_huber_cubic",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "BOPL-HORT",
-      "gap_nzd_m": 0.781,
-      "waik_net_nzd_m": 3.229,
+      "name": "V_S2_bal_weighted",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.823,
       "s1": {
-        "WAIK-DAIRY": 6.2,
-        "BOPL-HORT": 3.76,
-        "HAWK-FOOD": 2.81,
-        "CANT-LOGI": 16.42,
-        "AUCK-TECH": 10.98,
-        "TARA-ENERGY": 9.75
+        "BORD-NAQ": 13.52,
+        "LILL-HDF": 6.02,
+        "LYON-ARA": 14.15,
+        "NANT-PDL": 6.87,
+        "STRA-GES": 8.1,
+        "TOUL-OCC": 12.39
       },
       "s2": {
-        "WAIK-DAIRY": 55.37,
-        "BOPL-HORT": 69.82,
-        "HAWK-FOOD": 72.94,
-        "CANT-LOGI": 80.85,
-        "AUCK-TECH": 143.45,
-        "TARA-ENERGY": 80.59
+        "BORD-NAQ": 78.92,
+        "LILL-HDF": 73.53,
+        "LYON-ARA": 77.8,
+        "NANT-PDL": 73.77,
+        "STRA-GES": 65.38,
+        "TOUL-OCC": 77.05
       },
       "s3": {
-        "WAIK-DAIRY": 30.55,
-        "BOPL-HORT": 19.07,
-        "HAWK-FOOD": 17.77,
-        "CANT-LOGI": 29.3,
-        "AUCK-TECH": 35.97,
-        "TARA-ENERGY": 45.17
+        "BORD-NAQ": 4.22,
+        "LILL-HDF": 12.87,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 14.99,
+        "STRA-GES": 13.72,
+        "TOUL-OCC": 4.58
       },
-      "net": {
-        "WAIK-DAIRY": 3.229,
-        "BOPL-HORT": 2.447,
-        "HAWK-FOOD": 2.396,
-        "CANT-LOGI": 1.692,
-        "AUCK-TECH": 2.44,
-        "TARA-ENERGY": 2.279
+      "surplus": {
+        "BORD-NAQ": 6.09,
+        "LILL-HDF": -3.042,
+        "LYON-ARA": 6.031,
+        "NANT-PDL": -0.023,
+        "STRA-GES": -2.879,
+        "TOUL-OCC": 4.164
       }
     },
-    "V_S2_wls_cubic_inter": {
+    "V_S2_recent_2022": {
       "step": "Step2",
-      "name": "V_S2_wls_cubic_inter",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "BOPL-HORT",
-      "gap_nzd_m": 0.794,
-      "waik_net_nzd_m": 3.241,
+      "name": "V_S2_recent_2022",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.745,
       "s1": {
-        "WAIK-DAIRY": 6.2,
-        "BOPL-HORT": 3.76,
-        "HAWK-FOOD": 2.81,
-        "CANT-LOGI": 16.42,
-        "AUCK-TECH": 10.98,
-        "TARA-ENERGY": 9.75
+        "BORD-NAQ": 13.52,
+        "LILL-HDF": 6.02,
+        "LYON-ARA": 14.15,
+        "NANT-PDL": 6.87,
+        "STRA-GES": 8.1,
+        "TOUL-OCC": 12.39
       },
       "s2": {
-        "WAIK-DAIRY": 54.81,
-        "BOPL-HORT": 69.84,
-        "HAWK-FOOD": 72.81,
-        "CANT-LOGI": 81.18,
-        "AUCK-TECH": 143.92,
-        "TARA-ENERGY": 81.04
+        "BORD-NAQ": 78.77,
+        "LILL-HDF": 73.56,
+        "LYON-ARA": 77.68,
+        "NANT-PDL": 73.96,
+        "STRA-GES": 65.67,
+        "TOUL-OCC": 77.04
       },
       "s3": {
-        "WAIK-DAIRY": 30.55,
-        "BOPL-HORT": 19.07,
-        "HAWK-FOOD": 17.77,
-        "CANT-LOGI": 29.3,
-        "AUCK-TECH": 35.97,
-        "TARA-ENERGY": 45.17
+        "BORD-NAQ": 4.22,
+        "LILL-HDF": 12.87,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 14.99,
+        "STRA-GES": 13.72,
+        "TOUL-OCC": 4.58
       },
-      "net": {
-        "WAIK-DAIRY": 3.241,
-        "BOPL-HORT": 2.447,
-        "HAWK-FOOD": 2.396,
-        "CANT-LOGI": 1.672,
-        "AUCK-TECH": 2.418,
-        "TARA-ENERGY": 2.256
+      "surplus": {
+        "BORD-NAQ": 6.024,
+        "LILL-HDF": -3.031,
+        "LYON-ARA": 5.984,
+        "NANT-PDL": 0.055,
+        "STRA-GES": -2.743,
+        "TOUL-OCC": 4.163
       }
     },
-    "V_S2_c1emp_c2logitgate": {
+    "V_S2_recent_2023": {
       "step": "Step2",
-      "name": "V_S2_c1emp_c2logitgate",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "BOPL-HORT",
-      "gap_nzd_m": 0.735,
-      "waik_net_nzd_m": 3.187,
+      "name": "V_S2_recent_2023",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.858,
       "s1": {
-        "WAIK-DAIRY": 6.2,
-        "BOPL-HORT": 3.76,
-        "HAWK-FOOD": 2.81,
-        "CANT-LOGI": 16.42,
-        "AUCK-TECH": 10.98,
-        "TARA-ENERGY": 9.75
+        "BORD-NAQ": 13.52,
+        "LILL-HDF": 6.02,
+        "LYON-ARA": 14.15,
+        "NANT-PDL": 6.87,
+        "STRA-GES": 8.1,
+        "TOUL-OCC": 12.39
       },
       "s2": {
-        "WAIK-DAIRY": 57.22,
-        "BOPL-HORT": 69.34,
-        "HAWK-FOOD": 72.22,
-        "CANT-LOGI": 80.08,
-        "AUCK-TECH": 144.94,
-        "TARA-ENERGY": 79.92
+        "BORD-NAQ": 78.47,
+        "LILL-HDF": 73.66,
+        "LYON-ARA": 77.93,
+        "NANT-PDL": 73.68,
+        "STRA-GES": 65.98,
+        "TOUL-OCC": 76.97
       },
       "s3": {
-        "WAIK-DAIRY": 30.55,
-        "BOPL-HORT": 19.07,
-        "HAWK-FOOD": 17.77,
-        "CANT-LOGI": 29.3,
-        "AUCK-TECH": 35.97,
-        "TARA-ENERGY": 45.17
+        "BORD-NAQ": 4.22,
+        "LILL-HDF": 12.87,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 14.99,
+        "STRA-GES": 13.72,
+        "TOUL-OCC": 4.58
       },
-      "net": {
-        "WAIK-DAIRY": 3.187,
-        "BOPL-HORT": 2.451,
-        "HAWK-FOOD": 2.4,
-        "CANT-LOGI": 1.736,
-        "AUCK-TECH": 2.37,
-        "TARA-ENERGY": 2.315
+      "surplus": {
+        "BORD-NAQ": 5.891,
+        "LILL-HDF": -2.989,
+        "LYON-ARA": 6.086,
+        "NANT-PDL": -0.058,
+        "STRA-GES": -2.604,
+        "TOUL-OCC": 4.133
       }
     },
-    "V_S2_nonparam_8x4": {
+    "V_S2_pay_noseas": {
       "step": "Step2",
-      "name": "V_S2_nonparam_8x4",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "BOPL-HORT",
-      "gap_nzd_m": 0.729,
-      "waik_net_nzd_m": 3.176,
+      "name": "V_S2_pay_noseas",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.822,
       "s1": {
-        "WAIK-DAIRY": 6.2,
-        "BOPL-HORT": 3.76,
-        "HAWK-FOOD": 2.81,
-        "CANT-LOGI": 16.42,
-        "AUCK-TECH": 10.98,
-        "TARA-ENERGY": 9.75
+        "BORD-NAQ": 13.52,
+        "LILL-HDF": 6.02,
+        "LYON-ARA": 14.15,
+        "NANT-PDL": 6.87,
+        "STRA-GES": 8.1,
+        "TOUL-OCC": 12.39
       },
       "s2": {
-        "WAIK-DAIRY": 57.69,
-        "BOPL-HORT": 69.85,
-        "HAWK-FOOD": 72.2,
-        "CANT-LOGI": 80.68,
-        "AUCK-TECH": 143.94,
-        "TARA-ENERGY": 80.29
+        "BORD-NAQ": 78.57,
+        "LILL-HDF": 73.37,
+        "LYON-ARA": 77.49,
+        "NANT-PDL": 73.77,
+        "STRA-GES": 65.46,
+        "TOUL-OCC": 76.85
       },
       "s3": {
-        "WAIK-DAIRY": 30.55,
-        "BOPL-HORT": 19.07,
-        "HAWK-FOOD": 17.77,
-        "CANT-LOGI": 29.3,
-        "AUCK-TECH": 35.97,
-        "TARA-ENERGY": 45.17
+        "BORD-NAQ": 4.22,
+        "LILL-HDF": 12.87,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 14.99,
+        "STRA-GES": 13.72,
+        "TOUL-OCC": 4.58
       },
-      "net": {
-        "WAIK-DAIRY": 3.176,
-        "BOPL-HORT": 2.447,
-        "HAWK-FOOD": 2.4,
-        "CANT-LOGI": 1.701,
-        "AUCK-TECH": 2.417,
-        "TARA-ENERGY": 2.295
+      "surplus": {
+        "BORD-NAQ": 5.934,
+        "LILL-HDF": -3.105,
+        "LYON-ARA": 5.904,
+        "NANT-PDL": -0.022,
+        "STRA-GES": -2.843,
+        "TOUL-OCC": 4.087
       }
     },
-    "V_S2_nonparam_10x4": {
+    "V_S2_pay_quad": {
       "step": "Step2",
-      "name": "V_S2_nonparam_10x4",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "AUCK-TECH",
-      "gap_nzd_m": 0.725,
-      "waik_net_nzd_m": 3.178,
+      "name": "V_S2_pay_quad",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.745,
       "s1": {
-        "WAIK-DAIRY": 6.2,
-        "BOPL-HORT": 3.76,
-        "HAWK-FOOD": 2.81,
-        "CANT-LOGI": 16.42,
-        "AUCK-TECH": 10.98,
-        "TARA-ENERGY": 9.75
+        "BORD-NAQ": 13.52,
+        "LILL-HDF": 6.02,
+        "LYON-ARA": 14.15,
+        "NANT-PDL": 6.87,
+        "STRA-GES": 8.1,
+        "TOUL-OCC": 12.39
       },
       "s2": {
-        "WAIK-DAIRY": 57.58,
-        "BOPL-HORT": 69.61,
-        "HAWK-FOOD": 72.28,
-        "CANT-LOGI": 80.65,
-        "AUCK-TECH": 143.18,
-        "TARA-ENERGY": 80.26
+        "BORD-NAQ": 78.77,
+        "LILL-HDF": 73.56,
+        "LYON-ARA": 77.68,
+        "NANT-PDL": 73.96,
+        "STRA-GES": 65.68,
+        "TOUL-OCC": 77.04
       },
       "s3": {
-        "WAIK-DAIRY": 30.55,
-        "BOPL-HORT": 19.07,
-        "HAWK-FOOD": 17.77,
-        "CANT-LOGI": 29.3,
-        "AUCK-TECH": 35.97,
-        "TARA-ENERGY": 45.17
+        "BORD-NAQ": 4.22,
+        "LILL-HDF": 12.87,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 14.99,
+        "STRA-GES": 13.72,
+        "TOUL-OCC": 4.58
       },
-      "net": {
-        "WAIK-DAIRY": 3.178,
-        "BOPL-HORT": 2.449,
-        "HAWK-FOOD": 2.399,
-        "CANT-LOGI": 1.703,
-        "AUCK-TECH": 2.453,
-        "TARA-ENERGY": 2.297
+      "surplus": {
+        "BORD-NAQ": 6.024,
+        "LILL-HDF": -3.031,
+        "LYON-ARA": 5.983,
+        "NANT-PDL": 0.055,
+        "STRA-GES": -2.742,
+        "TOUL-OCC": 4.163
       }
     },
-    "V_S2_recent24_cubic": {
+    "V_S2_end_month_step": {
       "step": "Step2",
-      "name": "V_S2_recent24_cubic",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "BOPL-HORT",
-      "gap_nzd_m": 0.792,
-      "waik_net_nzd_m": 3.241,
+      "name": "V_S2_end_month_step",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 2.204,
       "s1": {
-        "WAIK-DAIRY": 6.2,
-        "BOPL-HORT": 3.76,
-        "HAWK-FOOD": 2.81,
-        "CANT-LOGI": 16.42,
-        "AUCK-TECH": 10.98,
-        "TARA-ENERGY": 9.75
+        "BORD-NAQ": 13.52,
+        "LILL-HDF": 6.02,
+        "LYON-ARA": 14.15,
+        "NANT-PDL": 6.87,
+        "STRA-GES": 8.1,
+        "TOUL-OCC": 12.39
       },
       "s2": {
-        "WAIK-DAIRY": 54.84,
-        "BOPL-HORT": 69.72,
-        "HAWK-FOOD": 72.75,
-        "CANT-LOGI": 81.22,
-        "AUCK-TECH": 143.33,
-        "TARA-ENERGY": 81.07
+        "BORD-NAQ": 78.37,
+        "LILL-HDF": 72.36,
+        "LYON-ARA": 77.29,
+        "NANT-PDL": 72.82,
+        "STRA-GES": 63.73,
+        "TOUL-OCC": 76.64
       },
       "s3": {
-        "WAIK-DAIRY": 30.55,
-        "BOPL-HORT": 19.07,
-        "HAWK-FOOD": 17.77,
-        "CANT-LOGI": 29.3,
-        "AUCK-TECH": 35.97,
-        "TARA-ENERGY": 45.17
+        "BORD-NAQ": 4.22,
+        "LILL-HDF": 12.87,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 14.99,
+        "STRA-GES": 13.72,
+        "TOUL-OCC": 4.58
       },
-      "net": {
-        "WAIK-DAIRY": 3.241,
-        "BOPL-HORT": 2.448,
-        "HAWK-FOOD": 2.397,
-        "CANT-LOGI": 1.67,
-        "AUCK-TECH": 2.446,
-        "TARA-ENERGY": 2.254
+      "surplus": {
+        "BORD-NAQ": 5.848,
+        "LILL-HDF": -3.504,
+        "LYON-ARA": 5.821,
+        "NANT-PDL": -0.413,
+        "STRA-GES": -3.634,
+        "TOUL-OCC": 4.004
       }
     },
-    "V_S3_weibull_36m_gold": {
+    "V_S3_gamma_post_gold": {
       "step": "Step3",
-      "name": "V_S3_weibull_36m_gold",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "BOPL-HORT",
-      "gap_nzd_m": 0.738,
-      "waik_net_nzd_m": 3.188,
+      "name": "V_S3_gamma_post_gold",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.745,
       "s1": {
-        "WAIK-DAIRY": 6.2,
-        "BOPL-HORT": 3.76,
-        "HAWK-FOOD": 2.81,
-        "CANT-LOGI": 16.42,
-        "AUCK-TECH": 10.98,
-        "TARA-ENERGY": 9.75
+        "BORD-NAQ": 13.52,
+        "LILL-HDF": 6.02,
+        "LYON-ARA": 14.15,
+        "NANT-PDL": 6.87,
+        "STRA-GES": 8.1,
+        "TOUL-OCC": 12.39
       },
       "s2": {
-        "WAIK-DAIRY": 57.17,
-        "BOPL-HORT": 69.48,
-        "HAWK-FOOD": 72.2,
-        "CANT-LOGI": 80.59,
-        "AUCK-TECH": 143.75,
-        "TARA-ENERGY": 80.26
+        "BORD-NAQ": 78.77,
+        "LILL-HDF": 73.56,
+        "LYON-ARA": 77.68,
+        "NANT-PDL": 73.96,
+        "STRA-GES": 65.67,
+        "TOUL-OCC": 77.04
       },
       "s3": {
-        "WAIK-DAIRY": 30.55,
-        "BOPL-HORT": 19.07,
-        "HAWK-FOOD": 17.77,
-        "CANT-LOGI": 29.3,
-        "AUCK-TECH": 35.97,
-        "TARA-ENERGY": 45.17
+        "BORD-NAQ": 4.22,
+        "LILL-HDF": 12.87,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 14.99,
+        "STRA-GES": 13.72,
+        "TOUL-OCC": 4.58
       },
-      "net": {
-        "WAIK-DAIRY": 3.188,
-        "BOPL-HORT": 2.45,
-        "HAWK-FOOD": 2.4,
-        "CANT-LOGI": 1.707,
-        "AUCK-TECH": 2.426,
-        "TARA-ENERGY": 2.297
+      "surplus": {
+        "BORD-NAQ": 6.024,
+        "LILL-HDF": -3.031,
+        "LYON-ARA": 5.984,
+        "NANT-PDL": 0.055,
+        "STRA-GES": -2.743,
+        "TOUL-OCC": 4.163
       }
     },
-    "V_S3_na_exact": {
+    "V_S3_logols_post": {
       "step": "Step3",
-      "name": "V_S3_na_exact",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "BOPL-HORT",
-      "gap_nzd_m": 0.741,
-      "waik_net_nzd_m": 3.19,
+      "name": "V_S3_logols_post",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.754,
       "s1": {
-        "WAIK-DAIRY": 6.2,
-        "BOPL-HORT": 3.76,
-        "HAWK-FOOD": 2.81,
-        "CANT-LOGI": 16.42,
-        "AUCK-TECH": 10.98,
-        "TARA-ENERGY": 9.75
+        "BORD-NAQ": 13.52,
+        "LILL-HDF": 6.02,
+        "LYON-ARA": 14.15,
+        "NANT-PDL": 6.87,
+        "STRA-GES": 8.1,
+        "TOUL-OCC": 12.39
       },
       "s2": {
-        "WAIK-DAIRY": 57.17,
-        "BOPL-HORT": 69.48,
-        "HAWK-FOOD": 72.2,
-        "CANT-LOGI": 80.59,
-        "AUCK-TECH": 143.75,
-        "TARA-ENERGY": 80.26
+        "BORD-NAQ": 78.77,
+        "LILL-HDF": 73.56,
+        "LYON-ARA": 77.68,
+        "NANT-PDL": 73.96,
+        "STRA-GES": 65.67,
+        "TOUL-OCC": 77.04
       },
       "s3": {
-        "WAIK-DAIRY": 30.5,
-        "BOPL-HORT": 19.1,
-        "HAWK-FOOD": 17.78,
-        "CANT-LOGI": 29.36,
-        "AUCK-TECH": 35.93,
-        "TARA-ENERGY": 46.75
+        "BORD-NAQ": 4.22,
+        "LILL-HDF": 12.88,
+        "LYON-ARA": 4.09,
+        "NANT-PDL": 15.01,
+        "STRA-GES": 13.72,
+        "TOUL-OCC": 4.58
       },
-      "net": {
-        "WAIK-DAIRY": 3.19,
-        "BOPL-HORT": 2.449,
-        "HAWK-FOOD": 2.4,
-        "CANT-LOGI": 1.697,
-        "AUCK-TECH": 2.434,
-        "TARA-ENERGY": 2.149
+      "surplus": {
+        "BORD-NAQ": 6.026,
+        "LILL-HDF": -3.037,
+        "LYON-ARA": 5.987,
+        "NANT-PDL": 0.046,
+        "STRA-GES": -2.742,
+        "TOUL-OCC": 4.164
       }
     },
-    "V_S3_pwe_1m": {
+    "V_S3_prin_wt_gamma": {
       "step": "Step3",
-      "name": "V_S3_pwe_1m",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "BOPL-HORT",
-      "gap_nzd_m": 0.738,
-      "waik_net_nzd_m": 3.187,
+      "name": "V_S3_prin_wt_gamma",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.717,
       "s1": {
-        "WAIK-DAIRY": 6.2,
-        "BOPL-HORT": 3.76,
-        "HAWK-FOOD": 2.81,
-        "CANT-LOGI": 16.42,
-        "AUCK-TECH": 10.98,
-        "TARA-ENERGY": 9.75
+        "BORD-NAQ": 13.52,
+        "LILL-HDF": 6.02,
+        "LYON-ARA": 14.15,
+        "NANT-PDL": 6.87,
+        "STRA-GES": 8.1,
+        "TOUL-OCC": 12.39
       },
       "s2": {
-        "WAIK-DAIRY": 57.17,
-        "BOPL-HORT": 69.48,
-        "HAWK-FOOD": 72.2,
-        "CANT-LOGI": 80.59,
-        "AUCK-TECH": 143.75,
-        "TARA-ENERGY": 80.26
+        "BORD-NAQ": 78.77,
+        "LILL-HDF": 73.56,
+        "LYON-ARA": 77.68,
+        "NANT-PDL": 73.96,
+        "STRA-GES": 65.67,
+        "TOUL-OCC": 77.04
       },
       "s3": {
-        "WAIK-DAIRY": 30.57,
-        "BOPL-HORT": 19.11,
-        "HAWK-FOOD": 17.78,
-        "CANT-LOGI": 29.37,
-        "AUCK-TECH": 35.91,
-        "TARA-ENERGY": 46.57
+        "BORD-NAQ": 4.21,
+        "LILL-HDF": 12.8,
+        "LYON-ARA": 4.07,
+        "NANT-PDL": 14.94,
+        "STRA-GES": 13.7,
+        "TOUL-OCC": 4.56
       },
-      "net": {
-        "WAIK-DAIRY": 3.187,
-        "BOPL-HORT": 2.449,
-        "HAWK-FOOD": 2.4,
-        "CANT-LOGI": 1.695,
-        "AUCK-TECH": 2.438,
-        "TARA-ENERGY": 2.165
+      "surplus": {
+        "BORD-NAQ": 6.026,
+        "LILL-HDF": -3.005,
+        "LYON-ARA": 5.994,
+        "NANT-PDL": 0.083,
+        "STRA-GES": -2.736,
+        "TOUL-OCC": 4.173
       }
     },
-    "V_S3_pwe_2m": {
+    "V_S3_huber_post": {
       "step": "Step3",
-      "name": "V_S3_pwe_2m",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "BOPL-HORT",
-      "gap_nzd_m": 0.737,
-      "waik_net_nzd_m": 3.185,
+      "name": "V_S3_huber_post",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.744,
       "s1": {
-        "WAIK-DAIRY": 6.2,
-        "BOPL-HORT": 3.76,
-        "HAWK-FOOD": 2.81,
-        "CANT-LOGI": 16.42,
-        "AUCK-TECH": 10.98,
-        "TARA-ENERGY": 9.75
+        "BORD-NAQ": 13.52,
+        "LILL-HDF": 6.02,
+        "LYON-ARA": 14.15,
+        "NANT-PDL": 6.87,
+        "STRA-GES": 8.1,
+        "TOUL-OCC": 12.39
       },
       "s2": {
-        "WAIK-DAIRY": 57.17,
-        "BOPL-HORT": 69.48,
-        "HAWK-FOOD": 72.2,
-        "CANT-LOGI": 80.59,
-        "AUCK-TECH": 143.75,
-        "TARA-ENERGY": 80.26
+        "BORD-NAQ": 78.77,
+        "LILL-HDF": 73.56,
+        "LYON-ARA": 77.68,
+        "NANT-PDL": 73.96,
+        "STRA-GES": 65.67,
+        "TOUL-OCC": 77.04
       },
       "s3": {
-        "WAIK-DAIRY": 30.61,
-        "BOPL-HORT": 19.13,
-        "HAWK-FOOD": 17.78,
-        "CANT-LOGI": 29.41,
-        "AUCK-TECH": 35.92,
-        "TARA-ENERGY": 46.26
+        "BORD-NAQ": 4.23,
+        "LILL-HDF": 12.88,
+        "LYON-ARA": 4.08,
+        "NANT-PDL": 14.99,
+        "STRA-GES": 13.67,
+        "TOUL-OCC": 4.57
       },
-      "net": {
-        "WAIK-DAIRY": 3.185,
-        "BOPL-HORT": 2.448,
-        "HAWK-FOOD": 2.4,
-        "CANT-LOGI": 1.69,
-        "AUCK-TECH": 2.437,
-        "TARA-ENERGY": 2.194
+      "surplus": {
+        "BORD-NAQ": 6.021,
+        "LILL-HDF": -3.037,
+        "LYON-ARA": 5.99,
+        "NANT-PDL": 0.056,
+        "STRA-GES": -2.722,
+        "TOUL-OCC": 4.17
       }
     },
-    "V_S3_pwe_3m": {
+    "V_S3_post_only_gamma": {
       "step": "Step3",
-      "name": "V_S3_pwe_3m",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "BOPL-HORT",
-      "gap_nzd_m": 0.729,
-      "waik_net_nzd_m": 3.177,
+      "name": "V_S3_post_only_gamma",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.721,
       "s1": {
-        "WAIK-DAIRY": 6.2,
-        "BOPL-HORT": 3.76,
-        "HAWK-FOOD": 2.81,
-        "CANT-LOGI": 16.42,
-        "AUCK-TECH": 10.98,
-        "TARA-ENERGY": 9.75
+        "BORD-NAQ": 13.52,
+        "LILL-HDF": 6.02,
+        "LYON-ARA": 14.15,
+        "NANT-PDL": 6.87,
+        "STRA-GES": 8.1,
+        "TOUL-OCC": 12.39
       },
       "s2": {
-        "WAIK-DAIRY": 57.17,
-        "BOPL-HORT": 69.48,
-        "HAWK-FOOD": 72.2,
-        "CANT-LOGI": 80.59,
-        "AUCK-TECH": 143.75,
-        "TARA-ENERGY": 80.26
+        "BORD-NAQ": 78.77,
+        "LILL-HDF": 73.56,
+        "LYON-ARA": 77.68,
+        "NANT-PDL": 73.96,
+        "STRA-GES": 65.67,
+        "TOUL-OCC": 77.04
       },
       "s3": {
-        "WAIK-DAIRY": 30.81,
-        "BOPL-HORT": 19.13,
-        "HAWK-FOOD": 17.8,
-        "CANT-LOGI": 29.41,
-        "AUCK-TECH": 35.92,
-        "TARA-ENERGY": 46.13
+        "BORD-NAQ": 4.21,
+        "LILL-HDF": 12.84,
+        "LYON-ARA": 4.09,
+        "NANT-PDL": 14.94,
+        "STRA-GES": 13.69,
+        "TOUL-OCC": 4.58
       },
-      "net": {
-        "WAIK-DAIRY": 3.177,
-        "BOPL-HORT": 2.448,
-        "HAWK-FOOD": 2.399,
-        "CANT-LOGI": 1.689,
-        "AUCK-TECH": 2.437,
-        "TARA-ENERGY": 2.207
+      "surplus": {
+        "BORD-NAQ": 6.029,
+        "LILL-HDF": -3.019,
+        "LYON-ARA": 5.987,
+        "NANT-PDL": 0.079,
+        "STRA-GES": -2.73,
+        "TOUL-OCC": 4.165
       }
     },
-    "V_S3_pwe_6m": {
+    "V_S3_post_only_logols": {
       "step": "Step3",
-      "name": "V_S3_pwe_6m",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "BOPL-HORT",
-      "gap_nzd_m": 0.711,
-      "waik_net_nzd_m": 3.158,
+      "name": "V_S3_post_only_logols",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.74,
       "s1": {
-        "WAIK-DAIRY": 6.2,
-        "BOPL-HORT": 3.76,
-        "HAWK-FOOD": 2.81,
-        "CANT-LOGI": 16.42,
-        "AUCK-TECH": 10.98,
-        "TARA-ENERGY": 9.75
+        "BORD-NAQ": 13.52,
+        "LILL-HDF": 6.02,
+        "LYON-ARA": 14.15,
+        "NANT-PDL": 6.87,
+        "STRA-GES": 8.1,
+        "TOUL-OCC": 12.39
       },
       "s2": {
-        "WAIK-DAIRY": 57.17,
-        "BOPL-HORT": 69.48,
-        "HAWK-FOOD": 72.2,
-        "CANT-LOGI": 80.59,
-        "AUCK-TECH": 143.75,
-        "TARA-ENERGY": 80.26
+        "BORD-NAQ": 78.77,
+        "LILL-HDF": 73.56,
+        "LYON-ARA": 77.68,
+        "NANT-PDL": 73.96,
+        "STRA-GES": 65.67,
+        "TOUL-OCC": 77.04
       },
       "s3": {
-        "WAIK-DAIRY": 31.26,
-        "BOPL-HORT": 19.2,
-        "HAWK-FOOD": 17.85,
-        "CANT-LOGI": 29.58,
-        "AUCK-TECH": 36.04,
-        "TARA-ENERGY": 44.95
+        "BORD-NAQ": 4.21,
+        "LILL-HDF": 12.87,
+        "LYON-ARA": 4.09,
+        "NANT-PDL": 14.98,
+        "STRA-GES": 13.7,
+        "TOUL-OCC": 4.58
       },
-      "net": {
-        "WAIK-DAIRY": 3.158,
-        "BOPL-HORT": 2.446,
-        "HAWK-FOOD": 2.398,
-        "CANT-LOGI": 1.662,
-        "AUCK-TECH": 2.414,
-        "TARA-ENERGY": 2.318
+      "surplus": {
+        "BORD-NAQ": 6.027,
+        "LILL-HDF": -3.032,
+        "LYON-ARA": 5.988,
+        "NANT-PDL": 0.06,
+        "STRA-GES": -2.736,
+        "TOUL-OCC": 4.164
       }
     },
-    "V_S3_ead_weighted_pwe1m": {
+    "V_S3_nonparam_cell_post": {
       "step": "Step3",
-      "name": "V_S3_ead_weighted_pwe1m",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "BOPL-HORT",
-      "gap_nzd_m": 0.733,
-      "waik_net_nzd_m": 3.174,
+      "name": "V_S3_nonparam_cell_post",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.785,
       "s1": {
-        "WAIK-DAIRY": 6.2,
-        "BOPL-HORT": 3.76,
-        "HAWK-FOOD": 2.81,
-        "CANT-LOGI": 16.42,
-        "AUCK-TECH": 10.98,
-        "TARA-ENERGY": 9.75
+        "BORD-NAQ": 13.52,
+        "LILL-HDF": 6.02,
+        "LYON-ARA": 14.15,
+        "NANT-PDL": 6.87,
+        "STRA-GES": 8.1,
+        "TOUL-OCC": 12.39
       },
       "s2": {
-        "WAIK-DAIRY": 57.17,
-        "BOPL-HORT": 69.48,
-        "HAWK-FOOD": 72.2,
-        "CANT-LOGI": 80.59,
-        "AUCK-TECH": 143.75,
-        "TARA-ENERGY": 80.26
+        "BORD-NAQ": 78.77,
+        "LILL-HDF": 73.56,
+        "LYON-ARA": 77.68,
+        "NANT-PDL": 73.96,
+        "STRA-GES": 65.67,
+        "TOUL-OCC": 77.04
       },
       "s3": {
-        "WAIK-DAIRY": 30.86,
-        "BOPL-HORT": 19.34,
-        "HAWK-FOOD": 17.81,
-        "CANT-LOGI": 29.16,
-        "AUCK-TECH": 36.13,
-        "TARA-ENERGY": 45.98
+        "BORD-NAQ": 4.16,
+        "LILL-HDF": 12.77,
+        "LYON-ARA": 3.85,
+        "NANT-PDL": 15.08,
+        "STRA-GES": 13.75,
+        "TOUL-OCC": 4.65
       },
-      "net": {
-        "WAIK-DAIRY": 3.174,
-        "BOPL-HORT": 2.442,
-        "HAWK-FOOD": 2.399,
-        "CANT-LOGI": 1.728,
-        "AUCK-TECH": 2.396,
-        "TARA-ENERGY": 2.221
+      "surplus": {
+        "BORD-NAQ": 6.046,
+        "LILL-HDF": -2.993,
+        "LYON-ARA": 6.078,
+        "NANT-PDL": 0.015,
+        "STRA-GES": -2.756,
+        "TOUL-OCC": 4.133
       }
     },
-    "V_S3_lognormal_cs": {
+    "V_S3_ipcw_post_gamma": {
       "step": "Step3",
-      "name": "V_S3_lognormal_cs",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "BOPL-HORT",
-      "gap_nzd_m": 0.822,
-      "waik_net_nzd_m": 3.238,
+      "name": "V_S3_ipcw_post_gamma",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.704,
       "s1": {
-        "WAIK-DAIRY": 6.2,
-        "BOPL-HORT": 3.76,
-        "HAWK-FOOD": 2.81,
-        "CANT-LOGI": 16.42,
-        "AUCK-TECH": 10.98,
-        "TARA-ENERGY": 9.75
+        "BORD-NAQ": 13.52,
+        "LILL-HDF": 6.02,
+        "LYON-ARA": 14.15,
+        "NANT-PDL": 6.87,
+        "STRA-GES": 8.1,
+        "TOUL-OCC": 12.39
       },
       "s2": {
-        "WAIK-DAIRY": 57.17,
-        "BOPL-HORT": 69.48,
-        "HAWK-FOOD": 72.2,
-        "CANT-LOGI": 80.59,
-        "AUCK-TECH": 143.75,
-        "TARA-ENERGY": 80.26
+        "BORD-NAQ": 78.77,
+        "LILL-HDF": 73.56,
+        "LYON-ARA": 77.68,
+        "NANT-PDL": 73.96,
+        "STRA-GES": 65.67,
+        "TOUL-OCC": 77.04
       },
       "s3": {
-        "WAIK-DAIRY": 29.38,
-        "BOPL-HORT": 20.18,
-        "HAWK-FOOD": 18.9,
-        "CANT-LOGI": 30.36,
-        "AUCK-TECH": 36.94,
-        "TARA-ENERGY": 46.0
+        "BORD-NAQ": 4.21,
+        "LILL-HDF": 12.92,
+        "LYON-ARA": 4.07,
+        "NANT-PDL": 14.91,
+        "STRA-GES": 13.86,
+        "TOUL-OCC": 4.62
       },
-      "net": {
-        "WAIK-DAIRY": 3.238,
-        "BOPL-HORT": 2.416,
-        "HAWK-FOOD": 2.373,
-        "CANT-LOGI": 1.539,
-        "AUCK-TECH": 2.242,
-        "TARA-ENERGY": 2.219
+      "surplus": {
+        "BORD-NAQ": 6.029,
+        "LILL-HDF": -3.05,
+        "LYON-ARA": 5.995,
+        "NANT-PDL": 0.096,
+        "STRA-GES": -2.8,
+        "TOUL-OCC": 4.144
       }
     },
-    "V_S3_loglogistic_cs": {
+    "V_S3_uniform_2025Q4": {
       "step": "Step3",
-      "name": "V_S3_loglogistic_cs",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "BOPL-HORT",
-      "gap_nzd_m": 0.794,
-      "waik_net_nzd_m": 3.197,
+      "name": "V_S3_uniform_2025Q4",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.762,
       "s1": {
-        "WAIK-DAIRY": 6.2,
-        "BOPL-HORT": 3.76,
-        "HAWK-FOOD": 2.81,
-        "CANT-LOGI": 16.42,
-        "AUCK-TECH": 10.98,
-        "TARA-ENERGY": 9.75
+        "BORD-NAQ": 13.52,
+        "LILL-HDF": 6.02,
+        "LYON-ARA": 14.15,
+        "NANT-PDL": 6.87,
+        "STRA-GES": 8.1,
+        "TOUL-OCC": 12.39
       },
       "s2": {
-        "WAIK-DAIRY": 57.17,
-        "BOPL-HORT": 69.48,
-        "HAWK-FOOD": 72.2,
-        "CANT-LOGI": 80.59,
-        "AUCK-TECH": 143.75,
-        "TARA-ENERGY": 80.26
+        "BORD-NAQ": 78.77,
+        "LILL-HDF": 73.56,
+        "LYON-ARA": 77.68,
+        "NANT-PDL": 73.96,
+        "STRA-GES": 65.67,
+        "TOUL-OCC": 77.04
       },
       "s3": {
-        "WAIK-DAIRY": 30.34,
-        "BOPL-HORT": 20.58,
-        "HAWK-FOOD": 19.43,
-        "CANT-LOGI": 29.96,
-        "AUCK-TECH": 36.43,
-        "TARA-ENERGY": 45.13
+        "BORD-NAQ": 4.21,
+        "LILL-HDF": 12.89,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 15.03,
+        "STRA-GES": 13.73,
+        "TOUL-OCC": 4.59
       },
-      "net": {
-        "WAIK-DAIRY": 3.197,
-        "BOPL-HORT": 2.403,
-        "HAWK-FOOD": 2.36,
-        "CANT-LOGI": 1.602,
-        "AUCK-TECH": 2.339,
-        "TARA-ENERGY": 2.301
+      "surplus": {
+        "BORD-NAQ": 6.026,
+        "LILL-HDF": -3.039,
+        "LYON-ARA": 5.982,
+        "NANT-PDL": 0.038,
+        "STRA-GES": -2.748,
+        "TOUL-OCC": 4.159
       }
     },
-    "V_S3_gamma_cs": {
+    "V_S3_uniform_2026": {
       "step": "Step3",
-      "name": "V_S3_gamma_cs",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "BOPL-HORT",
-      "gap_nzd_m": 0.717,
-      "waik_net_nzd_m": 3.167,
+      "name": "V_S3_uniform_2026",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.608,
       "s1": {
-        "WAIK-DAIRY": 6.2,
-        "BOPL-HORT": 3.76,
-        "HAWK-FOOD": 2.81,
-        "CANT-LOGI": 16.42,
-        "AUCK-TECH": 10.98,
-        "TARA-ENERGY": 9.75
+        "BORD-NAQ": 13.52,
+        "LILL-HDF": 6.02,
+        "LYON-ARA": 14.15,
+        "NANT-PDL": 6.87,
+        "STRA-GES": 8.1,
+        "TOUL-OCC": 12.39
       },
       "s2": {
-        "WAIK-DAIRY": 57.17,
-        "BOPL-HORT": 69.48,
-        "HAWK-FOOD": 72.2,
-        "CANT-LOGI": 80.59,
-        "AUCK-TECH": 143.75,
-        "TARA-ENERGY": 80.26
+        "BORD-NAQ": 78.77,
+        "LILL-HDF": 73.56,
+        "LYON-ARA": 77.68,
+        "NANT-PDL": 73.96,
+        "STRA-GES": 65.67,
+        "TOUL-OCC": 77.04
       },
       "s3": {
-        "WAIK-DAIRY": 31.03,
-        "BOPL-HORT": 19.06,
-        "HAWK-FOOD": 17.76,
-        "CANT-LOGI": 29.16,
-        "AUCK-TECH": 35.89,
-        "TARA-ENERGY": 44.43
+        "BORD-NAQ": 4.19,
+        "LILL-HDF": 12.71,
+        "LYON-ARA": 4.06,
+        "NANT-PDL": 14.71,
+        "STRA-GES": 13.72,
+        "TOUL-OCC": 4.62
       },
-      "net": {
-        "WAIK-DAIRY": 3.167,
-        "BOPL-HORT": 2.45,
-        "HAWK-FOOD": 2.4,
-        "CANT-LOGI": 1.729,
-        "AUCK-TECH": 2.442,
-        "TARA-ENERGY": 2.366
+      "surplus": {
+        "BORD-NAQ": 6.035,
+        "LILL-HDF": -2.967,
+        "LYON-ARA": 5.999,
+        "NANT-PDL": 0.192,
+        "STRA-GES": -2.744,
+        "TOUL-OCC": 4.145
       }
     },
-    "V_S3_weibull_24m": {
+    "V_S3_uniform_Sep25": {
       "step": "Step3",
-      "name": "V_S3_weibull_24m",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "BOPL-HORT",
-      "gap_nzd_m": 0.736,
-      "waik_net_nzd_m": 3.189,
+      "name": "V_S3_uniform_Sep25",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.744,
       "s1": {
-        "WAIK-DAIRY": 6.2,
-        "BOPL-HORT": 3.76,
-        "HAWK-FOOD": 2.81,
-        "CANT-LOGI": 16.42,
-        "AUCK-TECH": 10.98,
-        "TARA-ENERGY": 9.75
+        "BORD-NAQ": 13.52,
+        "LILL-HDF": 6.02,
+        "LYON-ARA": 14.15,
+        "NANT-PDL": 6.87,
+        "STRA-GES": 8.1,
+        "TOUL-OCC": 12.39
       },
       "s2": {
-        "WAIK-DAIRY": 57.17,
-        "BOPL-HORT": 69.48,
-        "HAWK-FOOD": 72.2,
-        "CANT-LOGI": 80.59,
-        "AUCK-TECH": 143.75,
-        "TARA-ENERGY": 80.26
+        "BORD-NAQ": 78.77,
+        "LILL-HDF": 73.56,
+        "LYON-ARA": 77.68,
+        "NANT-PDL": 73.96,
+        "STRA-GES": 65.67,
+        "TOUL-OCC": 77.04
       },
       "s3": {
-        "WAIK-DAIRY": 30.53,
-        "BOPL-HORT": 19.01,
-        "HAWK-FOOD": 17.72,
-        "CANT-LOGI": 29.19,
-        "AUCK-TECH": 35.93,
-        "TARA-ENERGY": 45.42
+        "BORD-NAQ": 4.22,
+        "LILL-HDF": 12.87,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 14.99,
+        "STRA-GES": 13.16,
+        "TOUL-OCC": 4.58
       },
-      "net": {
-        "WAIK-DAIRY": 3.189,
-        "BOPL-HORT": 2.452,
-        "HAWK-FOOD": 2.401,
-        "CANT-LOGI": 1.724,
-        "AUCK-TECH": 2.434,
-        "TARA-ENERGY": 2.274
+      "surplus": {
+        "BORD-NAQ": 6.025,
+        "LILL-HDF": -3.03,
+        "LYON-ARA": 5.984,
+        "NANT-PDL": 0.056,
+        "STRA-GES": -2.509,
+        "TOUL-OCC": 4.166
       }
     },
-    "V_S3_weibull_48m": {
+    "V_S3_nocoll_post": {
       "step": "Step3",
-      "name": "V_S3_weibull_48m",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "BOPL-HORT",
-      "gap_nzd_m": 0.736,
-      "waik_net_nzd_m": 3.186,
+      "name": "V_S3_nocoll_post",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.703,
       "s1": {
-        "WAIK-DAIRY": 6.2,
-        "BOPL-HORT": 3.76,
-        "HAWK-FOOD": 2.81,
-        "CANT-LOGI": 16.42,
-        "AUCK-TECH": 10.98,
-        "TARA-ENERGY": 9.75
+        "BORD-NAQ": 13.52,
+        "LILL-HDF": 6.02,
+        "LYON-ARA": 14.15,
+        "NANT-PDL": 6.87,
+        "STRA-GES": 8.1,
+        "TOUL-OCC": 12.39
       },
       "s2": {
-        "WAIK-DAIRY": 57.17,
-        "BOPL-HORT": 69.48,
-        "HAWK-FOOD": 72.2,
-        "CANT-LOGI": 80.59,
-        "AUCK-TECH": 143.75,
-        "TARA-ENERGY": 80.26
+        "BORD-NAQ": 78.77,
+        "LILL-HDF": 73.56,
+        "LYON-ARA": 77.68,
+        "NANT-PDL": 73.96,
+        "STRA-GES": 65.67,
+        "TOUL-OCC": 77.04
       },
       "s3": {
-        "WAIK-DAIRY": 30.6,
-        "BOPL-HORT": 19.08,
-        "HAWK-FOOD": 17.78,
-        "CANT-LOGI": 29.3,
-        "AUCK-TECH": 35.97,
-        "TARA-ENERGY": 44.92
+        "BORD-NAQ": 4.23,
+        "LILL-HDF": 12.84,
+        "LYON-ARA": 4.06,
+        "NANT-PDL": 14.91,
+        "STRA-GES": 13.65,
+        "TOUL-OCC": 4.6
       },
-      "net": {
-        "WAIK-DAIRY": 3.186,
-        "BOPL-HORT": 2.45,
-        "HAWK-FOOD": 2.4,
-        "CANT-LOGI": 1.707,
-        "AUCK-TECH": 2.426,
-        "TARA-ENERGY": 2.321
+      "surplus": {
+        "BORD-NAQ": 6.019,
+        "LILL-HDF": -3.018,
+        "LYON-ARA": 5.998,
+        "NANT-PDL": 0.097,
+        "STRA-GES": -2.714,
+        "TOUL-OCC": 4.156
       }
     },
-    "V_S3_recent22_weibull": {
+    "V_S3_cubic_prin_post": {
       "step": "Step3",
-      "name": "V_S3_recent22_weibull",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "BOPL-HORT",
-      "gap_nzd_m": 0.755,
-      "waik_net_nzd_m": 3.203,
+      "name": "V_S3_cubic_prin_post",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.722,
       "s1": {
-        "WAIK-DAIRY": 6.2,
-        "BOPL-HORT": 3.76,
-        "HAWK-FOOD": 2.81,
-        "CANT-LOGI": 16.42,
-        "AUCK-TECH": 10.98,
-        "TARA-ENERGY": 9.75
+        "BORD-NAQ": 13.52,
+        "LILL-HDF": 6.02,
+        "LYON-ARA": 14.15,
+        "NANT-PDL": 6.87,
+        "STRA-GES": 8.1,
+        "TOUL-OCC": 12.39
       },
       "s2": {
-        "WAIK-DAIRY": 57.17,
-        "BOPL-HORT": 69.48,
-        "HAWK-FOOD": 72.2,
-        "CANT-LOGI": 80.59,
-        "AUCK-TECH": 143.75,
-        "TARA-ENERGY": 80.26
+        "BORD-NAQ": 78.77,
+        "LILL-HDF": 73.56,
+        "LYON-ARA": 77.68,
+        "NANT-PDL": 73.96,
+        "STRA-GES": 65.67,
+        "TOUL-OCC": 77.04
       },
       "s3": {
-        "WAIK-DAIRY": 30.19,
-        "BOPL-HORT": 19.14,
-        "HAWK-FOOD": 17.86,
-        "CANT-LOGI": 28.86,
-        "AUCK-TECH": 36.68,
-        "TARA-ENERGY": 45.34
+        "BORD-NAQ": 4.21,
+        "LILL-HDF": 12.84,
+        "LYON-ARA": 4.09,
+        "NANT-PDL": 14.95,
+        "STRA-GES": 13.69,
+        "TOUL-OCC": 4.56
       },
-      "net": {
-        "WAIK-DAIRY": 3.203,
-        "BOPL-HORT": 2.448,
-        "HAWK-FOOD": 2.398,
-        "CANT-LOGI": 1.777,
-        "AUCK-TECH": 2.292,
-        "TARA-ENERGY": 2.281
+      "surplus": {
+        "BORD-NAQ": 6.029,
+        "LILL-HDF": -3.021,
+        "LYON-ARA": 5.986,
+        "NANT-PDL": 0.078,
+        "STRA-GES": -2.73,
+        "TOUL-OCC": 4.173
       }
     },
-    "V_S3_trimmed_sev": {
+    "V_S3_trimmed_post": {
       "step": "Step3",
-      "name": "V_S3_trimmed_sev",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "BOPL-HORT",
-      "gap_nzd_m": 0.738,
-      "waik_net_nzd_m": 3.188,
+      "name": "V_S3_trimmed_post",
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.624,
       "s1": {
-        "WAIK-DAIRY": 6.2,
-        "BOPL-HORT": 3.76,
-        "HAWK-FOOD": 2.81,
-        "CANT-LOGI": 16.42,
-        "AUCK-TECH": 10.98,
-        "TARA-ENERGY": 9.75
+        "BORD-NAQ": 13.52,
+        "LILL-HDF": 6.02,
+        "LYON-ARA": 14.15,
+        "NANT-PDL": 6.87,
+        "STRA-GES": 8.1,
+        "TOUL-OCC": 12.39
       },
       "s2": {
-        "WAIK-DAIRY": 57.17,
-        "BOPL-HORT": 69.48,
-        "HAWK-FOOD": 72.2,
-        "CANT-LOGI": 80.59,
-        "AUCK-TECH": 143.75,
-        "TARA-ENERGY": 80.26
+        "BORD-NAQ": 78.77,
+        "LILL-HDF": 73.56,
+        "LYON-ARA": 77.68,
+        "NANT-PDL": 73.96,
+        "STRA-GES": 65.67,
+        "TOUL-OCC": 77.04
       },
       "s3": {
-        "WAIK-DAIRY": 30.54,
-        "BOPL-HORT": 19.06,
-        "HAWK-FOOD": 17.76,
-        "CANT-LOGI": 29.28,
-        "AUCK-TECH": 35.96,
-        "TARA-ENERGY": 45.15
+        "BORD-NAQ": 4.34,
+        "LILL-HDF": 12.69,
+        "LYON-ARA": 4.26,
+        "NANT-PDL": 14.74,
+        "STRA-GES": 13.51,
+        "TOUL-OCC": 4.61
       },
-      "net": {
-        "WAIK-DAIRY": 3.188,
-        "BOPL-HORT": 2.451,
-        "HAWK-FOOD": 2.4,
-        "CANT-LOGI": 1.709,
-        "AUCK-TECH": 2.429,
-        "TARA-ENERGY": 2.298
+      "surplus": {
+        "BORD-NAQ": 5.978,
+        "LILL-HDF": -2.96,
+        "LYON-ARA": 5.919,
+        "NANT-PDL": 0.176,
+        "STRA-GES": -2.658,
+        "TOUL-OCC": 4.152
       }
     },
     "V_JOINT_robust": {
       "step": "Joint",
       "name": "V_JOINT_robust",
-      "winner": "WAIK-DAIRY",
-      "runner_up": "BOPL-HORT",
-      "gap_nzd_m": 0.711,
-      "waik_net_nzd_m": 3.158,
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
+      "min_clearance_eur_m": 1.877,
       "s1": {
-        "WAIK-DAIRY": 6.3,
-        "BOPL-HORT": 3.75,
-        "HAWK-FOOD": 2.79,
-        "CANT-LOGI": 16.12,
-        "AUCK-TECH": 11.26,
-        "TARA-ENERGY": 10.03
+        "BORD-NAQ": 13.17,
+        "LILL-HDF": 6.36,
+        "LYON-ARA": 13.55,
+        "NANT-PDL": 6.96,
+        "STRA-GES": 7.3,
+        "TOUL-OCC": 11.39
       },
       "s2": {
-        "WAIK-DAIRY": 57.69,
-        "BOPL-HORT": 69.85,
-        "HAWK-FOOD": 72.2,
-        "CANT-LOGI": 80.68,
-        "AUCK-TECH": 143.94,
-        "TARA-ENERGY": 80.29
+        "BORD-NAQ": 78.7,
+        "LILL-HDF": 73.47,
+        "LYON-ARA": 77.49,
+        "NANT-PDL": 73.59,
+        "STRA-GES": 65.5,
+        "TOUL-OCC": 76.95
       },
       "s3": {
-        "WAIK-DAIRY": 30.5,
-        "BOPL-HORT": 19.1,
-        "HAWK-FOOD": 17.78,
-        "CANT-LOGI": 29.36,
-        "AUCK-TECH": 35.93,
-        "TARA-ENERGY": 46.75
+        "BORD-NAQ": 4.21,
+        "LILL-HDF": 12.89,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 15.03,
+        "STRA-GES": 13.73,
+        "TOUL-OCC": 4.59
       },
-      "net": {
-        "WAIK-DAIRY": 3.158,
-        "BOPL-HORT": 2.447,
-        "HAWK-FOOD": 2.402,
-        "CANT-LOGI": 1.777,
-        "AUCK-TECH": 2.255,
-        "TARA-ENERGY": 2.024
+      "surplus": {
+        "BORD-NAQ": 5.847,
+        "LILL-HDF": -2.921,
+        "LYON-ARA": 5.637,
+        "NANT-PDL": -0.077,
+        "STRA-GES": -3.141,
+        "TOUL-OCC": 3.718
       }
     }
   },
   "perturbations": {
-    "S1_plus_10pct": {
-      "winner": "WAIK-DAIRY",
+    "S1_lift_plus_10pct": {
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
       "flipped": false,
-      "waik_net_nzd_m": 3.058
+      "min_clearance_m": 1.454
     },
-    "S1_minus_10pct": {
-      "winner": "WAIK-DAIRY",
+    "S1_lift_minus_10pct": {
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
       "flipped": false,
-      "waik_net_nzd_m": 3.318
+      "min_clearance_m": 1.865
     },
-    "S2_plus_10pct": {
-      "winner": "WAIK-DAIRY",
+    "S2_spread_plus_10pct": {
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
       "flipped": false,
-      "waik_net_nzd_m": 3.058
+      "min_clearance_m": 1.314
     },
-    "S2_minus_10pct": {
-      "winner": "WAIK-DAIRY",
+    "S2_spread_minus_10pct": {
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
       "flipped": false,
-      "waik_net_nzd_m": 3.318
+      "min_clearance_m": 2.176
     },
-    "S3_plus_10pct": {
-      "winner": "WAIK-DAIRY",
+    "S3_cost_plus_10pct": {
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
       "flipped": false,
-      "waik_net_nzd_m": 3.058
+      "min_clearance_m": 2.142
     },
-    "S3_minus_10pct": {
-      "winner": "WAIK-DAIRY",
+    "S3_cost_minus_10pct": {
+      "qualifying": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
+      "count": 3,
       "flipped": false,
-      "waik_net_nzd_m": 3.318
+      "min_clearance_m": 1.028
     }
   },
   "n_flips_perturbations": 0,
-  "dedup_neutral_winner": "WAIK-DAIRY",
+  "dedup_neutral_qualifying": [
+    "BORD-NAQ",
+    "LYON-ARA",
+    "TOUL-OCC"
+  ],
   "unit_constants": {
-    "budget_nzd_m": 120.0,
-    "horizon_months": 36.0,
-    "risk_tier_slope_pct_per_100": 0.85,
-    "risk_tier_cutoff_score": 700.0,
-    "bps_per_pct": 100.0,
-    "monthly_benchmark_rows": 432,
-    "s1_target_per_book": 1600,
-    "s2_target_per_book": 500,
-    "days_per_month": 30.4375,
-    "s3_duration_floor_m": 0.05,
-    "s3_trapz_points": 1000,
-    "s3_trapz_lo": 0.001,
-    "f1_cut_lo_bps": 50.0,
-    "f1_cut_hi_bps": 100.0,
-    "f2_cut_u0": 0.68,
-    "f2_cut_rsub": 0.28,
-    "f3_win_cuts": [
-      0,
-      4,
-      8,
-      14,
-      36
-    ]
+    "hurdle_eur_m": 1.8,
+    "cap_regions": 3,
+    "pct_scale": 100,
+    "eur_per_k": 1000,
+    "s1_horizon_months": 24.0,
+    "days_per_month": 30.416667,
+    "s1_bin_width_m": 1.0,
+    "s1_f1_lo_m": 2.0,
+    "s1_f1_hi_m": 18.0,
+    "s2_age_bins": [
+      [
+        0,
+        12
+      ],
+      [
+        12,
+        24
+      ],
+      [
+        24,
+        36
+      ],
+      [
+        36,
+        60
+      ]
+    ],
+    "s3_f3_train_max_yr": 2025,
+    "s3_f3_test_yr": 2026,
+    "s3_inv_prin_scale": 85.0
   }
 }

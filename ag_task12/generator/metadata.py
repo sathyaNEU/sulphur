@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write ag_task12/metadata.json recording exact provenance, pull dates, licenses, and neutral file roles."""
+"""Write ag_task12/metadata.json recording provenance, pull dates, licenses, and neutral file descriptions."""
 import hashlib
 import json
 import os
@@ -10,69 +10,57 @@ TARGET_DIR = os.path.join(TASK_DIR, "target")
 META_PATH = os.path.join(TASK_DIR, "metadata.json")
 
 DESCS = {
-    "Waitemata_Capital_Allocation_Policy_2027.pdf": (
+    "Valois_2027_Mandate_Conversion_Charter.pdf": (
         "governing_standard",
-        "Board capital-allocation standard WMB-CAP-2027 governing the indivisible NZD 120.0M 2027 regional SME expansion decision, NZ IFRS 9 return identity, and reporting horizon.",
+        "Corporate governance charter VCR-MC-2027 specifying the 2027 regional SME workout mandate conversion rules, annual net surplus threshold, onboarding capacity limit, and accounting definitions.",
     ),
-    "Waitemata_SME_Facility_Operations_Guide_2026.pdf": (
+    "Valois_Collections_Operations_Manual_2026.pdf": (
         "governing_standard",
-        "Operations guide WMB-OPS-2026 documenting pre-2024 WMB-R1..R6 desk migration, risk-tier pricing schedule, commercial bureau monitoring, ancillary facilities, and recovery statuses.",
+        "Operational servicing manual VCR-OPS-2026 describing regional commercial jurisdictions, legacy branch code migration, extract hygiene, committee docket outcomes, installment tenors, and tribunal billing tracks.",
     ),
-    "crown_buyout_winddown_notice_2026.pdf": (
-        "governing_standard",
-        "Operational bulletin WMB-GOV-2026-19 confirming permanent termination of the 2020-2026 Crown SME Co-Guarantee Buyout programme effective 1 January 2027.",
-    ),
-    "expansion_proposals_2027.xlsx": (
+    "mandate_conversion_schedule_2027.xlsx": (
         "schedule_or_plan",
-        "2027 regional SME expansion proposal schedule holding six BINDING_2027 regional proposals, two superseded DRAFT_2026 entries, and the published risk-tier pricing table.",
+        "Regional SME mandate schedule listing binding 2027 contract volumes and contracted external-DCA yield benchmarks, superseded 2026 drafts, and the legacy-to-canonical regional branch crosswalk.",
     ),
-    "historical_book_credit_summary_2020_2026.xlsx": (
-        "incumbent_figure_or_method",
-        "Financial Control 2020-2026 regional SME operating summary reconciling matured 2021-2025 offer counts, taker default rates, primary and combined exposure ratios, and EAD-weighted settled recovery averages.",
-    ),
-    "regional_book_crosswalk.csv": (
-        "reference_register",
-        "Core-banking migration crosswalk mapping pre-2024 legacy regional book identifiers WMB-R1 through WMB-R6 to canonical regional book codes.",
-    ),
-    "rbnz_sector_wholesale_benchmarks_2021_2026.csv": (
-        "second_grain_source",
-        "Monthly RBNZ OCR base rates, regional sector funding margins, and combined wholesale SME funding benchmarks across six New Zealand lending books from January 2021 through December 2026.",
-    ),
-    "sme_credit_offer_outcomes_2021_2025.csv": (
+    "sme_workout_outcomes_2021_2026.csv": (
         "primary_record",
-        "Matured SME revolving offer register from January 2021 through December 2025 recording bureau scores, debt-to-EBITDA leverage, quoted interest rates, acceptance statuses, and matured 12-month commercial bureau outcomes.",
+        "Defaulted SME commercial workout ledger from January 2021 through December 2026 recording default dates, settlement dates, statuses, defaulted principal, cumulative recoveries, borrower scores, collateral ratios, sectors, and workout tracks.",
     ),
-    "target_cohort_applicants_2027.csv": (
-        "reference_register",
-        "Pre-qualified 2027 regional SME expansion applicant roster across six New Zealand lending books carrying bureau scores and debt-to-EBITDA leverage.",
-    ),
-    "primary_overdraft_drawdowns_2022_2026.csv": (
-        "primary_record",
-        "Historical defaulted SME primary revolving overdraft ledger from 2022 through 2026 recording primary committed limits, 12-month prior utilization, and primary balances drawn at default.",
-    ),
-    "linked_subfacility_drawdowns_2022_2026.csv": (
-        "second_grain_source",
-        "Historical linked SME trade-finance and commercial purchasing-card sub-facility ledger matched on obligor_id recording sub-facility limits and default-date balances drawn.",
-    ),
-    "target_cohort_facility_profile_2027.csv": (
-        "reference_register",
-        "Target 2027 SME revolving facility profile roster across six regional books recording primary revolving limits, 12-month baseline utilization, and linked sub-facility limits.",
-    ),
-    "sme_workout_resolutions_2020_2026.csv": (
+    "restructuring_committee_dockets_2021_2026.csv": (
         "event_timeline",
-        "Defaulted SME workout resolution register from January 2020 through December 2026 recording default dates, resolution dates, resolution statuses, exposure at default, and realized economic LGD.",
+        "Regional consensual restructuring committee register recording application dates, committee review dates, approved tenors, and docket decision outcomes across 2021 through 2026.",
     ),
-    "retail_term_deposit_rollovers_2026.csv": (
-        "unused_distractor",
-        "2026 New Zealand retail branch term-deposit monthly maturity and rollover volume log across six retail deposit tiers.",
+    "active_arrangement_payments_2024_2026.csv": (
+        "primary_record",
+        "Monthly installment payment extract from January 2024 through December 2026 for SME payment plans active on 31 December 2026, recording scheduled monthly installments, collected cash, borrower tiers, and sectors.",
     ),
-    "branch_atm_cash_replenishments_2026.xlsx": (
-        "unused_distractor",
-        "2026 quarterly New Zealand retail branch ATM armoured-carrier cassette loads and terminal availability summary.",
+    "arrangement_origination_register_2021_2026.csv": (
+        "reference_register",
+        "Permanent historical SME installment arrangement origination register from 2021 through 2026 recording origination dates, contractual tenors, initial balances, monthly installments, borrower tiers, and sectors.",
     ),
-    "Waitemata_Retail_Mortgage_Escrow_Review_2026.pdf": (
+    "judicial_enforcement_costs_2021_2026.csv": (
+        "primary_record",
+        "Historical French commercial tribunal judicial enforcement ledger from 2021 through 2026 recording filing dates, resolution dates, case statuses, defaulted principal, statutory enforcement tracks, collateral status, and billed legal disbursements.",
+    ),
+    "regional_court_registry_log_2021_2026.csv": (
+        "event_timeline",
+        "Administrative commercial tribunal registry log covering clerk recesses, e-filing portal maintenance, counter hours, bailiff rotations, and published regional procedural circulars from 2021 through 2026.",
+    ),
+    "target_2027_enforcement_roster.csv": (
+        "reference_register",
+        "Projected 2027 regional SME judicial enforcement caseload listing case identifiers, jurisdictions, defaulted principal, statutory enforcement tracks, collateral status, and industry sectors.",
+    ),
+    "france_banque_sme_insolvency_index_2019_2026.csv": (
         "unused_distractor",
-        "2026 retail residential home-loan council-rates and dwelling-insurance escrow internal audit review.",
+        "Monthly national French SME insolvency filing counts, 3-month Euribor rates, corporate credit spreads, and manufacturing PMI readings from 2019 through 2026.",
+    ),
+    "external_dca_call_center_sla_2024_2026.csv": (
+        "unused_distractor",
+        "Monthly regional external call-center outbound dialer attempts, right-party contact rates, average handle times, and call abandonment telemetry from 2024 through 2026.",
+    ),
+    "paris_headquarters_it_licensing_budget_2027.xlsx": (
+        "unused_distractor",
+        "FY 2027 Paris corporate headquarters enterprise software licensing, cloud hosting, office lease, facilities, and corporate insurance overhead schedule.",
     ),
 }
 
@@ -88,19 +76,33 @@ def write_metadata():
             "role": role,
             "size_bytes": len(raw),
             "sha256": hashlib.sha256(raw).hexdigest(),
-            "source": "Synthetic deterministic simulation (ag_task12 v4 generator, seed 4127, no external data)",
+            "source": "Deterministic operational simulation (ag_task12 v5 generator, seed 5127, no external downloads)",
             "pull_date": "2026-12-31",
-            "license": "Proprietary fictional organisation (CC0-1.0 synthetic)",
+            "license": "CC0-1.0 (synthetic corporate archive)",
             "description": desc,
         })
     payload = {
         "task": "ag_task12",
-        "architecture": "v4",
-        "organization": "Waitemata Mutual Bank Ltd",
-        "country": "New Zealand",
-        "currency": "NZD",
+        "architecture": "v5",
+        "organization": "Valois Credit Recouvrement SAS",
+        "country": "France",
+        "currency": "EUR",
         "as_of": "2026-12-31",
         "reporting_cutoff": "2026-12-31",
+        "stated_inputs": {
+            "annual_net_surplus_hurdle_eur_m": 1.80,
+            "onboarding_capacity_cap_regions": 3,
+            "valuation_as_of_date": "2026-12-31",
+            "operating_year": 2027,
+        },
+        "field_terms": [
+            "consensual restructuring",
+            "external DCA",
+            "installment payment plan",
+            "Tribunal de Commerce",
+            "commissaires de justice",
+            "mandate conversion surplus",
+        ],
         "file_count": len(files),
         "usable_file_count": sum(1 for f in files if f["role"] != "unused_distractor"),
         "distractor_count": sum(1 for f in files if f["role"] == "unused_distractor"),
