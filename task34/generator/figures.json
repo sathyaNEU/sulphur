@@ -171,6 +171,36 @@
   "Eastern district": 5.34627779434075,
   "Northern district": 3.1642892240393063
  },
+ "forks": {
+  "SF9 at the balance held at default": {
+   "Agri services": 3.0970267257003568,
+   "Eastern district": 4.861865489743417,
+   "Green": 2.9407550376695895,
+   "Northern district": 2.9385774924596424,
+   "Online personal": 3.550030814532577,
+   "Trade business": 3.573745059473021
+  },
+  "SF9 at the scheduled balance in the month of default": {
+   "Agri services": 2.8556308098701546,
+   "Eastern district": 4.47614072223282,
+   "Green": 2.7865854321056305,
+   "Northern district": 2.7160742370568607,
+   "Online personal": 3.345866299917494,
+   "Trade business": 3.298355412180545
+  },
+  "SF9 calls": {
+   "at default": [
+    "Eastern district",
+    "Agri services",
+    "Online personal"
+   ],
+   "held at default": [
+    "Eastern district",
+    "Agri services",
+    "Online personal"
+   ]
+  }
+ },
  "graded": {
   "pd_agri": {
    "band": [

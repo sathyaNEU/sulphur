@@ -96,6 +96,22 @@ def prices_of(out):
     return prices
 
 
+def rate_at_default(W, b, h27, q, back):
+    """Fork SF9's other reading: the 2027 rate with each default counted at its scheduled balance `back` months before
+    the month it defaults (0, the month itself; 3, about where the ledger holds a defaulted loan's balance), over the
+    balance owed on 31 December 2026."""
+    w = W[b]
+    pf = w["perf"]
+    h, o, amt, bal = h27[pf], w["o"][pf], w["amount"][pf], w["bal"][pf]
+    s = np.ones(len(bal))
+    num = 0.0
+    for k in range(h.shape[1]):
+        a = C.T_OBS + k - back - o
+        num += float(np.sum(np.where(a < C.TERM, WD.annuity_balance(amt, a), 0.0) * s * h[:, k]))
+        s *= np.clip(1.0 - h[:, k] - q * (h[:, k] > 0), 0, 1)
+    return 100.0 * num / float(np.sum(bal))
+
+
 def compute(R):
     W0, _ = WD.world()
     Wp = pack_world(R)
@@ -135,6 +151,8 @@ def compute(R):
             assert abs(C.book_rate(W, b, H[b], q) - gold[b]) < 1e-9, b
         o["no_payout"] = {b: C.book_rate(W, b, H[b], 0.0) for b in BOOKS}
         o["payout_x2"] = {b: C.book_rate(W, b, H[b], 2 * q) for b in BOOKS}
+        o["at_default"] = {b: rate_at_default(W, b, H[b], q, 0) for b in BOOKS}
+        o["at_default_held"] = {b: rate_at_default(W, b, H[b], q, 3) for b in BOOKS}
         o["flood"] = {"On": On, "En": En, "Oe": Oe, "Ee": Ee, "A": float(A), "half": float(-np.log(2) / sl),
                       "halves": [float(v) for v in C.flood_forms.halves], "rn": rn,
                       "east_mult27": (1.0 + A * rn[np.clip(m27e, 0, len(rn) - 1)]).tolist(),
@@ -231,6 +249,10 @@ def figures(o):
                   "summary last quarter": o["R"]["flow_quarters"][1]},
         "battery": battery(Cc, lines, gold, fam, call),
         "windows": win,
+        "forks": {"SF9 at the scheduled balance in the month of default": {NAME[b]: o["at_default"][b] for b in BOOKS},
+                  "SF9 at the balance held at default": {NAME[b]: o["at_default_held"][b] for b in BOOKS},
+                  "SF9 calls": {"at default": names(call_of(o["at_default"], lines)),
+                                "held at default": names(call_of(o["at_default_held"], lines))}},
         "conventions": {"default days past due": 90, "staging multiple of the approval rate": C.THRESH,
                         "term months": C.TERM},
         "district books": {NAME[b]: gold[b] for b in ("east", "north")},

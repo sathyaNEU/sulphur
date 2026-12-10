@@ -32,9 +32,9 @@ COVERS = {
                "2026-11-03"),
     "anzsic": ("ANZSIC 2006 classes used on the business loan register", "2026-08-19"),
     "policy": ("Credit Risk Policy CRP-07, version 4.2, approved by the Board Risk Committee on 24 November 2026",
-               "2026-11-24"),
+               "2026-11-25"),
     "rates": ("Treasury, official cash rate decisions and the bank's base rates, 2019 to 2026", "2026-12-11"),
-    "staff": ("People and Culture, branch and centre staffing at 30 November 2026", "2026-11-26"),
+    "staff": ("People and Culture, branch and centre staffing at 30 November 2026", "2026-12-01"),
     "mkt": ("Marketing, campaign calendar for 2025 and 2026", "2026-12-02"),
 }
 

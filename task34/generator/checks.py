@@ -157,6 +157,11 @@ def main():
         "loans moved to a new number"] and R["n_moved"] > 0, "%d moved" % R["n_moved"])
     wbt = xlsx_text(os.path.join(GOLD, "lifetime_staging_review_2026-12-31.xlsx"))
     ok("SF8 the golden states the range's basis", "spread of the defensible ways to estimate it" in wbt)
+    sf9 = FIG["forks"]["SF9 calls"]
+    ok("SF9 each default counted at its balance on the balance date (filed in the policy's rate definition); at the "
+       "balance at default the set is the same", "each counted at the balance it owed on the balance date" in
+       docs.LITERAL["rate"] and sf9["at default"] == FIG["call"] and sf9["held at default"] == FIG["call"],
+       "; ".join("%s %s" % (k, v) for k, v in sf9.items()))
     # ------------------------------------------------------------------ never filed (positive control first)
     corpus = pol + " " + " ".join(xlsx_text(os.path.join(TGT, n)) for n in names if n.endswith(".xlsx"))
     ok("N0 positive control: a filed sentence is found through the same extractor", "lifetime measurement" in corpus)

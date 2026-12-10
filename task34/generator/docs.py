@@ -33,7 +33,7 @@ UTC = dt.timezone.utc
 # (file, creator, last saved by, created, modified)
 OFFICE = [
     (F["rates"], "Treasury", "Treasury", "2019-02-14T01:12:00Z", "2026-12-11T03:40:52Z"),
-    (F["staff"], "People and Culture", "People and Culture", "2025-12-08T20:31:00Z", "2026-11-26T22:05:13Z"),
+    (F["staff"], "People and Culture", "People and Culture", "2025-12-08T20:31:00Z", "2026-12-01T21:05:13Z"),
 ]
 # the filed sentences the design note's pinning list homes, held verbatim for checks.py and verify.py
 LITERAL = {
@@ -47,8 +47,9 @@ LITERAL = {
     "performing": "A loan is performing at a balance date if it is on the books at that date and not in default; a "
                   "loan in arrears of less than 90 days is performing.",
     "rate": "A book's twelve-month default rate for a year is the share of the balance its performing loans owe at the "
-            "balance date that is owed by loans reaching default during the year, whether or not they later cure. A "
-            "loan repaid during the year, or reaching the end of its term, stops counting in the month it does so.",
+            "balance date that is owed by loans reaching default during the year, each counted at the balance it owed "
+            "on the balance date, whether or not it later cures. A loan repaid during the year, or reaching the end of "
+            "its term, stops counting in the month it does so.",
     "estimate": "The default rate for the year ahead is the bank's best estimate from its own record, as close to "
                 "what the year will bring as the record honestly supports.",
     "settings": "Interest rates, the trade-weighted exchange rate index and price indices are held where they stood "
@@ -140,7 +141,7 @@ def policy(out):
     O.build(os.path.join(out, F["policy"]), s, title="CRP-07 Expected credit loss allowance: lending books and staging",
             author=P["cro"], subject="Credit risk policy CRP-07, version 4.2",
             footer="Kowhai Mutual Bank | CRP-07 version 4.2", header=WD.ORG + " | Credit Risk Policy",
-            created=dt.datetime(2026, 10, 29, 22, 14, 0, tzinfo=UTC),
+            created=dt.datetime(2026, 11, 25, 3, 26, 0, tzinfo=UTC),
             modified=dt.datetime(2026, 11, 24, 3, 52, 0, tzinfo=UTC))
 
 

@@ -166,6 +166,7 @@ Ten minutes: each book's own 2026 rate against its line, the set Northern alone.
 | SF6 | Loans that mature in 2027 | carried to December; stopped at maturity | stopped at maturity | the policy's performing definition and the term on the register |
 | SF7 | Loans refinanced inside the bank | a new loan; the old loan continued | the old loan continued under its new number | the register's former number column |
 | SF8 | The range | a sampling interval; the spread of defensible forms | the spread of defensible forms, never under 3 per cent each side | the answer blocks state the range's basis; same call |
+| SF9 | The balance a default counts at | the balance owed on 31 December 2026; the balance at default | the balance owed on 31 December 2026 | the policy's rate definition (each defaulting loan counted at the balance it owed on the balance date); same call either way (at the scheduled balance in the month of default Agri 2.86 against 2.82 and Online 3.35 against 3.32, at the balance the ledger holds at default 3.10 and 3.55) |
 
 ## Pinning list
 
