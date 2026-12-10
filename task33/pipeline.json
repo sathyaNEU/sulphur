@@ -1,16 +1,15 @@
 {
  "task": "task33",
- "status": "DRAWING",
+ "status": "DESIGN",
  "domain": "physical-environmental-sciences",
- "subdomain": "reliability-life-data",
+ "subdomain": "environmental-monitoring-exceedance",
  "objective": "data-quality-monitoring",
- "stage": 1,
- "stage_name": "draw",
+ "stage": 2,
+ "stage_name": "design",
  "updated": "2026-12-10",
  "doctrine": "throughout",
  "architecture": 3,
- "loops": 0,
- "resume": "re-root to architecture 3 at the author's word (2026-12-10): architecture 2 (Corran lantern retrofit) spent, S1 a reflex (R124) and no second hard step under the top-two call; the stump-architect (on Opus 5.5, the author's choice while Fable is limited) draws a new world in physical-environmental-sciences / Data Quality, Monitoring & Alerting to CORE PASS, the card registered with v2 in lineage, precut exit 0; then /build task33 from 3",
+ "resume": "/build task33 from 3: architecture 3 (Lorne Firth Council's 2027 frequent-alert list: coastal tides on the redredged firth, river floods at the young town gauges, surface-water storms from wearing tipping buckets), core.py CORE PASS level 5 (profile pairs); execute DESIGN_NOTE.md ## Build brief; rewrite every architecture 2 generator file (build.py, checks.py, deliver.py, docs.py, effort.json, figures.json, metadata.py, pack.py, reader.py, results.py, verify.py, world.py, writeup.py) around core.py; nothing in ## Stump core moves",
  "history": [
   {
    "date": "2026-12-07",
@@ -99,69 +98,32 @@
   {
    "date": "2026-12-10",
    "event": "architecture 2 declared spent at the author's word after the redesign pass (no second hard step under the top-two call; run 1 made S1, R124); re-rooted to architecture 3, status DRAWING"
+  },
+  {
+   "date": "2026-12-10",
+   "event": "architecture 3 drawn and designed (stump-architect on Opus 5.5): card v3 registered with v1 and v2 in lineage (guard WARN, skeleton WARN); core.py CORE PASS level 5, profile pairs, seed 33; DESIGN_NOTE.md rewritten (Tried and rejected kept and extended); prompt.txt drafted, voice-check PASS; precut exit 1 in place on two rows reading architecture 2's checks.py and effort.json (0 FAIL without them); status DESIGN, resume /build task33 from 3"
   }
  ],
  "analysis_type": "Data Quality, Monitoring & Alerting",
- "level": 4,
- "call": "East Passage (1.43 percentage points over its Category 2 target) and North Arm (3.71 over its Category 3 target) take the 2027-28 lantern retrofit, rejecting Harbour Entrance and Main Channel, which the logged return ranks first; the Combine is not graded, only the call",
+ "level": 5,
+ "call": "Arnmouth, Brackley Quay, Carran, Elmsford and Hallowmoss go on the 2027 frequent-alert list (12.1, 11.2, 11.2, 11.1 and 9.0 expected alerts against the 8.0 line), rejecting Arnmouth and Hallowmoss alone (the office's tide tables, the upstream regression and the tips as logged) and the four-town lists that drop Brackley Quay, Carran or Elmsford; the town totals are a Combine and not graded, only the call",
  "core": {
   "file": "generator/core.py",
-  "seed": 12,
+  "seed": 33,
   "exit": 0,
-  "last_line": "CORE PASS level 4  task33",
+  "last_line": "CORE PASS level 5  task33",
   "date": "2026-12-10",
-  "seconds": 105,
+  "seconds": 3,
   "rubric": "v6",
-  "prices": "golden 100; S1 lost 58; S2 lost 58; reflex (S1 and S2 lost) 30; rigorous 30; generous, calibrated, hedge and cut-off 30 each; K5 44; each stump fixed alone 58; halfway routes 58, two halfway routes 71; graded district by district: rigorous 42, calibrated 48, cut-off 41, K5 51, reflex 33",
-  "sweep": "seeds 11 to 18 (report): level 4 and East Passage with North Arm on all 8 (the truth's call the same); every row on 2 of 8 (12, 17); K halfway fails on 11, 13, 14, 16, 18, K6 on 13, 15, 16, K3 and K5 on 18; nearest approach 0.061 (seed 15) to 0.330 (seed 14)",
-  "nearest_approach": 0.14,
-  "solar": "top-of-atmosphere irradiation at 42.1 S times a clearness index bounded at 0.77 (logistic, cloud persistence 0.62)",
-  "repair": "passes 1 and 2 of the determinism judge (2026-12-08): 3,173 admitted variants (S1 132, S2 24, 5 counts; pass 2 added the 183 lanterns never under 12.30 V at their depot's median fitted pair); the call holds under every one, nearest approach 0.140; the sweep not re-run",
-  "redesign_2026_12_10": "no new stump; step 3 counts banded at the rates' band corners (cnt_corners) and graded on 8 of 9 (GRADE); every other figure, band and price unchanged; run 1's route (S1 by R124, S2 at the maker's pair) prices 58 in core.py's K halfway row"
+  "profile": "pairs",
+  "prices": "golden 100; each hard step lost alone 75 (call right); any two lost 35; reflex 10; rigorous 10; calibrated 10, cut-off 10, generous 35, hedge 10; each stump fixed alone 35",
+  "nearest_approach": "Hallowmoss 1.04 over the line (4.9 spreads); Dunlin Bay 1.34 under (2.25 spreads); open members 3.06 to 3.22 over; tightest single-shortcut room Brackley Quay with S1 lost, 1.19 against 1.10 needed",
+  "battery": "45 variants, one call; refusals printed (ordinary regression, constant amplitude, constant loss, half-year analyses, a November-to-February season, a compounding wear)"
  },
  "precut": {
-  "exit": 0,
   "date": "2026-12-10",
-  "last_line": "PASS  task33: 124 checks, 0 FAIL, 0 WARN"
- },
- "guard": {
-  "check": "card unchanged but for its differentiation line against task34, not re-registered",
-  "heart": "WARN: test.same_driver_older cleared by the card's differentiation line against task34; ban.strategy (informative_censoring against ag_task12 v3) a WARN since the author's ruling of 2026-12-08",
-  "date": "2026-12-08"
- },
- "voice_check": {
-  "exit": 0,
-  "date": "2026-12-10",
-  "words": 131,
-  "characters": 749,
-  "note": "the 79-word ask sentence split into three (the run-on rule), asks and contract phrases unchanged"
- },
- "thin": [
-  "S1 is a reflex (R124, run 1): the build has one hard step the runs miss (S2), so a run that makes S2 lands the call and about 100; no second hard step clears under the top-two call (redesign pass 2026-12-10)",
-  "level 4, not 5: two hard steps (S1 when, S2 what) and a demanding third; no third stump survived the screen",
-  "step 3 is earned by the reflex route (about 20 points): it is demanding, not hard, so a run that loses both hard steps keeps it and lands 30",
-  "the halfway route 'S1 won, S2's pair right but the record's battery-save level carried forward' lands the call on 6 of 8 seeds (K halfway fails on 11, 13, 14, 16, 17, 18); it has both stumps' core right and misses only the 62-season replay",
-  "K6: a truth falls outside its band on seeds 13, 14 and 16 (seed 13 the beacon rate, seed 14 step 2's year just ended in 6 of 9 districts); on seed 12 Inner Basin's step 1 hours are outside (8 of 9 inside)",
-  "graded per district one criterion each (not as 'at least 7 of 9'), the calibrated route would earn 47 and the rigorous 42, close to the 45 gate",
-  "step 2's year-just-ended bands are narrow (North Arm 335.5 to 358.2; Main Channel 1,136.5 to 1,211.8), and the truth lands 7 of 9 there on seed 12 (Main Channel and Inner Basin outside)",
-  "the call's nearest approach under the admitted family is 0.140 points on seed 12 (the step 1 district factor with the median-ratio yield at the low end of its interval), under twice step 2's family spread on East Passage (0.192); one pooled report chance (refused, LR 59.65) ties East Passage and Main Channel at 1.411",
-  "the maker's pair (the S2 one-fact shortcut) lands 5 of 9 districts on step 2's 2027-28 hours and 1 of 9 on the year just ended; it misses the set and the call"
- ],
- "steps": {
-  "1": "hard (S1, when): average hours dark an unmonitored outage beginning in 2027-28 (North Arm 586.0, band 541.0 to 631.2) and unmonitored dark hours Oct 2026 to Sep 2027 (North Arm 48,179, band 44,508 to 51,951); each set graded as at least 7 of 9 districts in band",
-  "2": "hard (S2, what): monitored unavailable hours 2027-28 (East Passage 3,073, band 2,741 to 3,743; Main Channel 1,456, band 1,200 to 1,897; North Arm 540, band 276 to 868) and Oct 2026 to Sep 2027 (East Passage 2,324, band 2,109 to 2,493; North Arm 354, band 335 to 365); an hour of darkness counted once; the 183 lanterns never under 12.30 V at the maker's pair",
-  "3": "demanding: expected unmonitored outages 2027-28 with the works programme (Outer Banks 20.2, band 18.3 to 21.8; North Arm 89.3, band 80.1 to 96.1; graded on at least 8 of 9 districts, the bands holding the counts at the corners of the rates' bands) and the outage rate per lit year (beacon 0.456, band 0.417 to 0.497; buoy 0.646, band 0.582 to 0.690)"
- },
- "effort": {
-  "exit": 0,
-  "date": "2026-12-08",
-  "pair_estimate": 30.0,
-  "prices": "one hard step lost 58 (each), both 30, reflex 30, rigorous and the four run routes 30, K5 44; 1541 variants agree, 1472 perturbations hold"
- },
- "leak": {
-  "verdict": "REVIEW",
-  "date": "2026-12-08",
-  "note": "no LEAK; 13 REVIEW lines ruled harmless in the note's Leak review"
+  "exit": 1,
+  "note": "in place: 104 checks, 2 FAIL, both read architecture 2 files the caller told the architect to leave (generator/checks.py asserts SF12 to SF27; generator/effort.json fails effort.py); on a copy without those two files: 105 checks, 0 FAIL, 2 WARN (checks.py and effort.json not written yet). The build's rewrite of checks.py and effort.json, or removing the two stale files, clears both rows."
  },
  "runs": {
   "run1": {
@@ -178,5 +140,62 @@
   },
   "run2": null,
   "rubric": null
+ },
+ "loops": 0,
+ "architecture_2_record": {
+  "guard": {
+   "check": "card unchanged but for its differentiation line against task34, not re-registered",
+   "heart": "WARN: test.same_driver_older cleared by the card's differentiation line against task34; ban.strategy (informative_censoring against ag_task12 v3) a WARN since the author's ruling of 2026-12-08",
+   "date": "2026-12-08"
+  },
+  "voice_check": {
+   "exit": 0,
+   "date": "2026-12-10",
+   "words": 131,
+   "characters": 749,
+   "note": "the 79-word ask sentence split into three (the run-on rule), asks and contract phrases unchanged"
+  },
+  "thin": [
+   "S1 is a reflex (R124, run 1): the build has one hard step the runs miss (S2), so a run that makes S2 lands the call and about 100; no second hard step clears under the top-two call (redesign pass 2026-12-10)",
+   "level 4, not 5: two hard steps (S1 when, S2 what) and a demanding third; no third stump survived the screen",
+   "step 3 is earned by the reflex route (about 20 points): it is demanding, not hard, so a run that loses both hard steps keeps it and lands 30",
+   "the halfway route 'S1 won, S2's pair right but the record's battery-save level carried forward' lands the call on 6 of 8 seeds (K halfway fails on 11, 13, 14, 16, 17, 18); it has both stumps' core right and misses only the 62-season replay",
+   "K6: a truth falls outside its band on seeds 13, 14 and 16 (seed 13 the beacon rate, seed 14 step 2's year just ended in 6 of 9 districts); on seed 12 Inner Basin's step 1 hours are outside (8 of 9 inside)",
+   "graded per district one criterion each (not as 'at least 7 of 9'), the calibrated route would earn 47 and the rigorous 42, close to the 45 gate",
+   "step 2's year-just-ended bands are narrow (North Arm 335.5 to 358.2; Main Channel 1,136.5 to 1,211.8), and the truth lands 7 of 9 there on seed 12 (Main Channel and Inner Basin outside)",
+   "the call's nearest approach under the admitted family is 0.140 points on seed 12 (the step 1 district factor with the median-ratio yield at the low end of its interval), under twice step 2's family spread on East Passage (0.192); one pooled report chance (refused, LR 59.65) ties East Passage and Main Channel at 1.411",
+   "the maker's pair (the S2 one-fact shortcut) lands 5 of 9 districts on step 2's 2027-28 hours and 1 of 9 on the year just ended; it misses the set and the call"
+  ],
+  "steps": {
+   "1": "hard (S1, when): average hours dark an unmonitored outage beginning in 2027-28 (North Arm 586.0, band 541.0 to 631.2) and unmonitored dark hours Oct 2026 to Sep 2027 (North Arm 48,179, band 44,508 to 51,951); each set graded as at least 7 of 9 districts in band",
+   "2": "hard (S2, what): monitored unavailable hours 2027-28 (East Passage 3,073, band 2,741 to 3,743; Main Channel 1,456, band 1,200 to 1,897; North Arm 540, band 276 to 868) and Oct 2026 to Sep 2027 (East Passage 2,324, band 2,109 to 2,493; North Arm 354, band 335 to 365); an hour of darkness counted once; the 183 lanterns never under 12.30 V at the maker's pair",
+   "3": "demanding: expected unmonitored outages 2027-28 with the works programme (Outer Banks 20.2, band 18.3 to 21.8; North Arm 89.3, band 80.1 to 96.1; graded on at least 8 of 9 districts, the bands holding the counts at the corners of the rates' bands) and the outage rate per lit year (beacon 0.456, band 0.417 to 0.497; buoy 0.646, band 0.582 to 0.690)"
+  },
+  "effort": {
+   "exit": 0,
+   "date": "2026-12-08",
+   "pair_estimate": 30.0,
+   "prices": "one hard step lost 58 (each), both 30, reflex 30, rigorous and the four run routes 30, K5 44; 1541 variants agree, 1472 perturbations hold"
+  },
+  "leak": {
+   "verdict": "REVIEW",
+   "date": "2026-12-08",
+   "note": "no LEAK; 13 REVIEW lines ruled harmless in the note's Leak review"
+  }
+ },
+ "guard": {
+  "registered": "2026-12-10",
+  "architecture": "v3",
+  "guard": "WARN (chain_near task3, overuse.weight and repeat.deliverables task34, house_shell set_over_threshold); differentiation against task5, task7, task20",
+  "skeleton": "WARN house_shell only"
+ },
+ "voice_check": {
+  "date": "2026-12-10",
+  "voice_check": "PASS (exit 0), one WARN: question form 'which' at 32 per cent of 37 prompts"
+ },
+ "steps": {
+  "1": "hard (S1, against): expected 2027 coastal alert tides per town (Brackley Quay 5.19, band 4.98 to 5.54; Carran 5.49, band 5.06 to 5.66), share 25",
+  "2": "hard (S2, who): expected 2027 river alert floods per town (Brackley Quay 4.50, band 3.90 to 4.77; Elmsford 6.27, band 6.08 to 6.46), share 25",
+  "3": "hard (S3, what): expected 2027 surface-water alert storms per town (Carran 5.73, band 5.56 to 6.17; Elmsford 4.79, band 4.56 to 5.09), share 25"
  }
 }

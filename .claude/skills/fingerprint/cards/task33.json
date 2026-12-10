@@ -1,18 +1,18 @@
 {
   "task": "task33",
   "project": "sulfur",
-  "architecture": "v2",
-  "drawn": "2026-12-08",
-  "slot_note": "re-root of task33 (architecture 1, strut workshops, spent at design); Data Quality, Monitoring & Alerting in reliability-life-data; architecture 2 brought to the spec of 2026-12-07 on 2026-12-08: one call fed by three independent steps (two hard, one demanding); core proved in generator/core.py (CORE PASS level 4 on seed 12; corelib level 4 and the same call on all 8 sweep seeds)",
+  "architecture": "v3",
+  "drawn": "2026-12-10",
+  "slot_note": "re-root of task33 (architecture 1, strut workshops, spent at design; architecture 2, Corran lantern retrofit, spent 2026-12-10 after run 1 made step 1 by R124); Data Quality, Monitoring & Alerting in physical-environmental-sciences; architecture 3 drawn 2026-12-10 by the stump-architect on Opus 5.5: one set call fed by three independent hard steps, profile pairs, core proved in generator/core.py (CORE PASS level 5, seed 33)",
   "domain": "physical-environmental-sciences",
-  "subdomain": "reliability-life-data",
-  "niche": "availability of a harbour authority's aids to navigation against IALA categories, where unmonitored lights stay dark until a mariner reports them or an inspection finds them and solar lanterns report LIT while dimmed in battery-save",
+  "subdomain": "environmental-monitoring-exceedance",
+  "niche": "a council flood warning service's expected alert load per town for the coming year, summed over tide, river and rain gauges whose records each misstate the coming year (a channel being dredged, town gauges a few dry years old, tipping buckets that lose more as they wear)",
   "objective": "data-quality-monitoring",
-  "shape": "01",
-  "decision_type": "ranked_slate_under_cap",
+  "shape": "07",
+  "decision_type": "designation_set",
   "answer_unit": "set_of_items",
-  "answer": "East Passage and North Arm get the 2027-28 lantern retrofit (1.37 and 3.71 percentage points over their category targets, the Combine of three independent steps); it rejects Harbour Entrance and Main Channel, which the logged record ranks first (0.25 and 0.38 over), Main Channel with North Arm, which the record's LIT status files, and Harbour Entrance with North Arm, which the maker's battery-save setting on every lantern files.",
-  "answer_source": "generator/core.py, seed 12, the golden row of the core table",
+  "answer": "Arnmouth, Brackley Quay, Carran, Elmsford and Hallowmoss go on the 2027 frequent-alert list (12.1, 11.2, 11.2, 11.1 and 9.0 expected alerts against the 8.0 line); it rejects Arnmouth and Hallowmoss alone, which the hydrographic office's tables, the upstream regression and the tips at face value file, and the four-town lists that drop Brackley Quay, Carran or Elmsford when two of the three streams are taken the short way.",
+  "answer_source": "generator/core.py, seed 33, the golden row of the core table",
   "gap": [
     "time",
     "rule"
@@ -21,85 +21,92 @@
     "none"
   ],
   "generators": [
+    "G13",
     "G3",
-    "G12",
-    "G13"
+    "G16"
   ],
   "gate_g": "forecasting",
-  "calibration_form": "none",
-  "stump_strategy": "informative_censoring",
+  "calibration_form": "physical_verification",
+  "stump_strategy": "other",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
   "context_artifact": "monitoring_export",
   "stump_class": "analytical",
-  "analyst_test": "The careful but hurried pass dates each unmonitored outage from the report or the find and counts every LIT night as lit, or applies the maker's battery-save setting to every lantern, or fits a constant report chance per district and carries the record's battery-save level forward, and names Harbour Entrance with Main Channel, Main Channel with North Arm or Harbour Entrance with North Arm, because the fault log never holds the night a light went dark and the telemetry logs LIT at 40 per cent of rated intensity, while the ferry's withdrawal cut North Arm's report chance and the Swanwick depot's raised pair keeps its low lanterns dimmed for days at a time.",
-  "domain_test": "The deciding analysis is aid-to-navigation availability under IALA categories: outage onset recovered from mariner reports and inspections against the logged traffic that could have reported it, and solar-lantern battery-save hours recovered from overnight voltage drops with capacity fade and panel yield, replayed over the climate record; with another field's nouns there is no light that stays dark until a passing vessel reports it and no lantern that reports lit while it runs dimmed.",
+  "analyst_test": "The careful but hurried pass takes the hydrographic office's 2027 tide tables or a harmonic analysis of 2026, regresses each young river gauge's peaks on the upstream gauge's and keeps only the floods both gauges saw, and counts the wettest hours from the tips at 0.2 mm, the maker's new-bucket correction or the field checks' average loss held for the whole record, so it names Arnmouth and Hallowmoss alone or drops Brackley Quay, Carran or Elmsford, because the 2027 channel is deeper than the record's latest years, the town gauges began in a dry spell and miss nothing the upstream gauge misses, and each bucket's loss grew year by year from its pivot renewal.",
+  "domain_test": "The deciding analysis is hydrological and tidal: tidal range read against a dredged channel's surveyed depth at the port's 2027 plan, a short flood-peak record extended from a long upstream gauge by a variance-keeping line plus the town's tributary floods, and tipping-bucket rainfall inverted for its intensity-dependent tip loss along a wear path; with another field's nouns there is no tide that grows with a channel's depth, no flood the upstream gauge never sees and no bucket that spills while it tips.",
   "layer2_family": "estimation_fit",
-  "layer2_pattern": "own:latent_outage_onset_and_unrecorded_battery_save_setting",
+  "layer2_pattern": "own:tide_read_at_planned_depth_record_extension_with_unseen_floods_and_tip_loss_wear",
   "layer1": [
-    "duplicate mariner reports of one outage",
-    "telemetry nights with no report (modem dropouts)",
-    "AIS passage counts with missing nights",
-    "aid numbers keyed in two formats across the registers",
-    "fault times in local time across daylight-saving changes"
+    "tide gauge high waters with gaps and datum notes across a gauge relocation",
+    "river peaks keyed by two station codes across the 2019 telemetry change",
+    "rain gauge tips with duplicate uploads and clock offsets after battery swaps",
+    "field check sheets with rates entered as mm/h and mm/min",
+    "town names spelled two ways across the registers"
   ],
   "stakeholder_role": "not stated in the prompt",
-  "role_family": "operations_director",
+  "role_family": "programme_officer",
   "scoring_unit": "per active unit per period",
   "spine": {
-    "file": "lantern_telemetry_nightly.csv",
-    "rows": 730500,
-    "entity": "one row is one monitored lantern's night: status, dusk volts and dawn volts",
-    "grain": "lantern x night",
+    "file": "tide_gauge_high_waters.csv",
+    "rows": 42400,
+    "entity": "one row is one high water at one tide gauge: time, height above chart datum",
+    "grain": "gauge x high water",
     "source": "synthetic"
   },
-  "forum": "executive_team",
-  "forcing_event": "launch_or_rollout",
-  "org_family": "utility_or_infrastructure",
+  "forum": "council_or_assembly",
+  "forcing_event": "budget_or_appropriation",
+  "org_family": "local_government",
   "world": {
-    "geography": "Tasmania, Australia (an invented harbour at 42.1 S)",
-    "currency": "AUD",
-    "org_type": "regional harbour authority, nine navigation districts, 836 aids to navigation",
+    "geography": "west of Scotland (an invented firth at 55.9 N)",
+    "currency": "GBP",
+    "org_type": "a council flood warning service, eight towns on a firth and its rivers",
     "invented_names": [
-      "Corran Harbour Authority",
-      "Ketch Point depot",
-      "Swanwick depot",
-      "Halcyon SL-40 lantern"
+      "Lorne Firth Council",
+      "Lorne Firth Port",
+      "Arnmouth",
+      "Brackley Quay",
+      "Carran",
+      "Dunlin Bay",
+      "Elmsford",
+      "Fennick",
+      "Glenarrow",
+      "Hallowmoss"
     ],
     "people": [
-      "Lisa Ramirez",
-      "Sherry Reid",
-      "Kevin Parker"
+      "Alexandra Thompson",
+      "Donald Warren",
+      "Martyn Jones"
     ]
   },
   "deliverables": [
-    "aids_availability_2027-28.xlsx",
-    "aids_availability_board_2027-28.pptx"
+    "flood_alerts_2027_by_town.csv",
+    "frequent_alert_list_2027.xlsx"
   ],
   "opening_move": "question-first",
-  "question_form": "where",
-  "driver": "The decisive quantities are two durations no record holds: how long each unwatched unit stays failed before a passer-by reports it or a visit finds it, recovered by fitting the failure rate and a per-passer report chance jointly to the spells between known-good points against the logged passing traffic and carried to next year's lower traffic, and how long each watched unit runs degraded while its status reads normal, recovered from its overnight voltage drops as an unrecorded save-and-restore setting per depot and replayed with fitted capacity and charging over a long weather record.",
-  "driver_concrete": "North Arm's unmonitored dark hours come from a joint likelihood of the outage rate by type with a winter excess and a report chance per general and pilot passage over the spells between known-good points, projected on last season's AIS traffic after the ferry's withdrawal and the 2027-28 inspection plan; East Passage's battery-save hours come from each lantern's battery-save and restore pair fitted on its overnight drops at its fitted capacity, replayed with capacity fade and panel yield over the 62 climate seasons the standard names.",
-  "stump": "A competent solver names Harbour Entrance and Main Channel (outages from the report or the find, LIT as lit; or a constant report chance per district with the record's battery-save level), Main Channel and North Arm (outages right, LIT as lit), Harbour Entrance and North Arm (the maker's battery-save setting, or one fitted pair, on every lantern), or Harbour Entrance and Inner Basin (the dark share at inspection visits with one pair for the fleet), and files step 1's or step 2's figures outside their bands on three or more districts each.",
-  "answer_shape": "ranked-list-cap",
+  "question_form": "which",
+  "driver": "The decisive quantity is each unit's expected event count over a coming year summed from three recording streams, each of which misstates that year in its own way: one stream's response follows a physical state the operator is changing, so its record is fitted against that state and read at the planned state; one stream's local record is short and drawn from an unrepresentative spell, so it is extended from a long neighbour by a variance-keeping line and joined by the local events the neighbour never records; and one stream's instrument under-records more as it ages, so each reading is inverted with a loss path anchored at the instrument's renewal and fitted to its field checks.",
+  "driver_concrete": "Brackley Quay's, Carran's and Dunlin Bay's coastal alert tides come from each quarter's nodal-corrected amplitude fitted against the port's surveyed channel depth and read at the April 2027 maintenance dredge to 11.5 m; Brackley Quay's and Elmsford's river alert floods come from a MOVE.1 extension of their 2019 to 2026 peaks on the 40-year upstream gauge plus their own tributary floods at their own rate and size; every town's surface-water alert storms come from minute tips corrected with each bucket's loss running from the maker's new-bucket figure at its pivot renewal along the wear its 2022 to 2026 field checks show.",
+  "stump": "A competent solver names Arnmouth and Hallowmoss alone (the office's tide tables, an ordinary regression on upstream peaks and the tips at face value), or drops Brackley Quay (the tide and the river taken the short way), Carran (the tide and the rain) or Elmsford (the river and the rain), and files the lost steps' town figures outside their bands; the field checks' average loss held for the record and the programme's design depth push the other way and add Dunlin Bay.",
+  "answer_shape": "flagged-set",
   "weight": "modeling",
   "chain_signature": [
-    "assembly-reconciliation",
-    "missingness-measurement",
+    "modeling",
     "forecasting",
     "missingness-measurement",
-    "modeling",
+    "forecasting",
     "validation",
     "forecasting",
     "synthesis"
   ],
-  "results": "R1 the spells between known-good points of each unmonitored light (fault, inspection and repair logs on one key); R2 the report chance per general and per pilot passage, fitted with the outage rate on the spells against the nightly traffic; R3 independent step 1: the average hours an unmonitored outage beginning in 2027-28 leaves its light dark (North Arm 586, band 541 to 631) and the hours the unmonitored lights were dark from October 2026 to September 2027 (North Arm 48,179, band 44,508 to 51,951), by district; R4 each low lantern's battery-save and restore pair from its overnight drops at its fitted capacity; R5 independent step 2: the monitored lanterns' unavailable hours in 2027-28 (East Passage 2,927, band 2,623 to 3,293) and in the year just ended (East Passage 2,348, band 2,149 to 2,754), by district; R6 the overnight drop ratio by depot on the falsification slice (golden off 0.0115, rivals off 0.167 to 0.168); R7 independent step 3: the outage rate per lit year of a beacon (0.456) and a buoy (0.646) and the expected outages on unmonitored lights in 2027-28 with the works plan, by district (Outer Banks 20.2 against 23.3 without it); R8 the call (East Passage, North Arm)",
-  "one_fact_test": "The most useful sentence is that the Swanwick depot's lanterns switch to battery-save at a higher voltage than the maker's; it rescues R4 and R5 (independent step 2, 2 of 8 results) once a run fits each lantern's pair, and leaves the call and step 1 wrong while the outages are dated from the report (S1 lost alone files Harbour Entrance and Main Channel and earns 58 on the v6 rubric); the coded one-step fix for each stump misses the call and its step (half way lands step 1's figures on 0 and 1 of nine districts; the maker's setting lands step 2's on 5 and 2).",
+  "results": "R1 each quarter's tidal amplitude against the surveyed channel depth at the three firth gauges; R2 independent step 1: the expected 2027 coastal alert tides per town (Brackley Quay 5.19, Carran 5.49); R3 the young river gauges' flood record extended on the 40-year upstream gauge with the tributary floods kept; R4 independent step 2: the expected 2027 river alert floods per town (Brackley Quay 4.50, Elmsford 6.27); R5 each rain gauge's tip loss path from its pivot renewal and its field checks; R6 independent step 3: the expected 2027 surface-water alert storms per town (Carran 5.73, Elmsford 4.79); R7 the town totals against 8.0 and the list",
+  "one_fact_test": "The most useful sentence is that the tide inside the firth follows the channel's depth and the port dredges back to 11.5 m in April 2027; it rescues R1 and R2 (2 of 7 results) once a run fits amplitude on depth, and leaves the call wrong while the river and rain steps take their short routes (S1 fixed alone on the reflex route earns 35 on the v6 rubric); each stump's coded one-step fix keeps none of its step's figures in band.",
   "strategy_label": "UNTESTED",
   "mechanism_source": "design_note",
   "differentiation": {
-    "task34": "task34 forecasts a regional bank's home-loan books' expected credit loss at a balance date (a go, hold or stop on a provision figure) from loan-month servicing records, conversion schedules and valuations, its lessons stopped units returning, turnover against stock, support and a path functional; here a harbour authority ranks lantern-retrofit districts under a cap from outage records a monitoring system and passers-by produce, its lessons a device setting replayed on the logs (how long a watched light runs degraded) and a detection rate that changes the outcome (how long an unwatched light stays dark before a report), with no loan, rate, severity or balance-date allowance anywhere in it; the shared time gap and forecasting Gate G are generic"
+    "task5": "task5 v3 totals late-arriving reports whose missingness has two causes told apart by batch-mates and a later closure record; here each town's coming-year alert count is summed from three gauge streams, each corrected by a fitted physical estimator (tide on channel depth, a record extension with unseen floods, a tip-loss inversion along wear), and no report is late or missing.",
+    "task7": "task7 v9 carries a trial's effect over a forward life and widens a range for group assignment; here there is no trial or treatment: the forward year differs from the record because a channel is redredged, two town gauges began in a dry spell and the rain buckets keep wearing, each estimated from its own record.",
+    "task20": "task20 v3 replays a hedge book's cash outflow day by day through a stress year from five rebuilt processes; here no path is replayed: three independent expected counts per town (tide, river, rain) are each estimated by their own fitted method and summed against a list line."
   },
   "lineage": [
     {
@@ -140,6 +147,50 @@
           "unused_distractor"
         ]
       }
+    },
+    {
+      "architecture": "v2",
+      "fate": "spent 2026-12-10 at the author's word: platform run 1 made step 1 (the joint interval-censored outage fit with a per-passage report chance by AIS class, now reflex R124) and missed only step 2 (battery-save logged LIT), so the call fell on one hard step; the 2026-12-10 redesign pass found no second hard step under the top-two call (North Arm's lead rests on hours R124 lands, so only the second slot was contested); re-rooted to a new world.",
+      "driver": "The decisive quantities are two durations no record holds: how long each unwatched unit stays failed before a passer-by reports it or a visit finds it, recovered by fitting the failure rate and a per-passer report chance jointly to the spells between known-good points against the logged passing traffic and carried to next year's lower traffic, and how long each watched unit runs degraded while its status reads normal, recovered from its overnight voltage drops as an unrecorded save-and-restore setting per depot and replayed with fitted capacity and charging over a long weather record.",
+      "driver_concrete": "North Arm's unmonitored dark hours come from a joint likelihood of the outage rate by type with a winter excess and a report chance per general and pilot passage over the spells between known-good points, projected on last season's AIS traffic after the ferry's withdrawal and the 2027-28 inspection plan; East Passage's battery-save hours come from each lantern's battery-save and restore pair fitted on its overnight drops at its fitted capacity, replayed with capacity fade and panel yield over the 62 climate seasons the standard names.",
+      "stump": "A competent solver names Harbour Entrance and Main Channel (outages from the report or the find, LIT as lit; or a constant report chance per district with the record's battery-save level), Main Channel and North Arm (outages right, LIT as lit), Harbour Entrance and North Arm (the maker's battery-save setting, or one fitted pair, on every lantern), or Harbour Entrance and Inner Basin (the dark share at inspection visits with one pair for the fleet), and files step 1's or step 2's figures outside their bands on three or more districts each.",
+      "skeleton": {
+        "decision_form": "ranked_list_under_cap",
+        "answer_pattern": "naive_set_swaps_members",
+        "lessons": [
+          "device_setting_replay",
+          "detection_rate_changes_outcome"
+        ],
+        "mechanisms": [
+          "outage_dark_from_failure_until_mariner_report_or_inspection_find",
+          "report_chance_per_passage_falling_with_ferry_withdrawal",
+          "solar_lantern_logs_lit_in_battery_save_at_40_per_cent",
+          "depot_battery_save_and_restore_pair_unrecorded",
+          "capacity_fade_and_panel_yield_replayed_over_climate_seasons"
+        ],
+        "detection": [
+          "record_time_against_event_time",
+          "second_source_at_other_grain",
+          "naive_ignores_what_it_should_depend_on"
+        ],
+        "moves": [
+          "censored_survival_model",
+          "rate_on_driver_exposure",
+          "replay_event_by_event",
+          "simulate_with_fitted_inputs",
+          "long_record_normalisation"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "event_timeline",
+          "second_grain_source",
+          "reference_register",
+          "schedule_or_plan",
+          "exogenous_long_record",
+          "unused_distractor"
+        ]
+      }
     }
   ],
   "lineage_shells": [
@@ -147,50 +198,58 @@
       "question form": "what",
       "second-sentence opener": "the",
       "deliverable set": "csv+pptx+xlsx"
+    },
+    {
+      "question form": "where",
+      "second-sentence opener": "it",
+      "deliverable set": "pptx+xlsx"
     }
   ],
-  "notes": "Level 4 on the spec of 2026-12-07: one call fed by three independent steps, two hard (S1, when an unmonitored light went dark; S2, what LIT means on a lantern in battery-save) and one demanding (the outage rate by structure carried to 2027-28 with the works plan); each step owns two graded figures asked per district, and the district figure that combines them is not graded. Decision form ranked_list_under_cap, off set_over_threshold and banded_call_on_figure; a workbook with slides, no CSV.",
+  "notes": "Level 5 on the spec of 2026-12-07: one set call fed by three independent hard steps (S1 the tide read at the 2027 channel depth, S2 the young river gauges extended with their unseen tributary floods, S3 each rain gauge's tip loss along its wear), profile pairs: no single short route moves the call, any two do; each step owns two graded figures asked per town, and the town total that combines them is not graded. Decision form set_over_threshold, off v2's ranked_list_under_cap and v1's banded_call_on_figure; a CSV and a workbook, no deck. Shell quota WARN on 'which' (32 per cent of 37 prompts): the decision is a set of towns, and the second sentence and deliverable set differ from both dead shells. Guard WARNs answered: template.chain_near against task3 v3 (a resource allocation by service demand; here a set over a line from three gauge streams, its chain led by a tide-on-depth fit); overuse.weight and repeat.deliverables against task34 v2 (a bank's expected credit loss; the weight here sits in three physical estimators, and the CSV loads into the warning system); house_shell set_over_threshold kept because the decision is a list of towns over the line.",
   "skeleton": {
-    "decision_form": "ranked_list_under_cap",
-    "answer_pattern": "naive_set_swaps_members",
+    "decision_form": "set_over_threshold",
+    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "lessons": [
-      "device_setting_replay",
-      "detection_rate_changes_outcome"
+      "forward_window_structure_change",
+      "normal_period_correction",
+      "unmetered_component",
+      "degradation_form"
     ],
     "mechanisms": [
-      "outage_dark_from_failure_until_mariner_report_or_inspection_find",
-      "report_chance_per_passage_falling_with_ferry_withdrawal",
-      "solar_lantern_logs_lit_in_battery_save_at_40_per_cent",
-      "depot_battery_save_and_restore_pair_unrecorded",
-      "capacity_fade_and_panel_yield_replayed_over_climate_seasons"
+      "tidal_range_grows_with_dredged_channel_depth",
+      "channel_silts_between_dredges_and_is_restored_in_2027",
+      "town_flood_gauges_began_in_a_dry_spell",
+      "tributary_floods_the_upstream_gauge_never_sees",
+      "tipping_bucket_spills_while_tipping_at_high_intensity",
+      "pivot_wear_raises_the_tip_loss_year_by_year"
     ],
     "detection": [
-      "record_time_against_event_time",
-      "second_source_at_other_grain",
+      "flow_step_at_dated_operation",
+      "measurement_at_another_network_point",
       "naive_ignores_what_it_should_depend_on"
     ],
     "moves": [
-      "censored_survival_model",
-      "rate_on_driver_exposure",
-      "replay_event_by_event",
-      "simulate_with_fitted_inputs",
-      "long_record_normalisation"
+      "fit_on_producing_state_read_at_target",
+      "long_record_normalisation",
+      "degradation_curve_fit",
+      "invert_recording_algorithm"
     ],
     "file_roles": [
       "governing_standard",
       "primary_record",
-      "event_timeline",
-      "second_grain_source",
-      "reference_register",
-      "schedule_or_plan",
       "exogenous_long_record",
+      "schedule_or_plan",
+      "event_timeline",
+      "reference_register",
+      "test_or_trial_register",
+      "second_grain_source",
       "unused_distractor"
     ]
   },
-  "registered": "2026-12-08T07:56:26Z",
   "shell": {
-    "question form": "where",
-    "second-sentence opener": "it",
-    "deliverable set": "pptx+xlsx"
-  }
+    "question form": "which",
+    "second-sentence opener": "a",
+    "deliverable set": "csv+xlsx"
+  },
+  "registered": "2026-12-10T23:06:14Z"
 }

@@ -1,603 +1,338 @@
-# task33: which two districts take the 2027-28 lantern retrofit, on availability the monitoring never logs
+# task33: which towns go on Lorne Firth Council's frequent-alert list for 2027
 
-Status, 2026-12-10: DESIGN, architecture 2 (redesign pass on run 1: no second hard step found inside Corran, `## Tried and rejected`; step 3's count bands closed on the rates' bands, graded on eight of nine),  brought to the client's spec of 2026-12-07 (one recommendation fed by three independent steps, two of them hard). The core is proved in `generator/core.py` (seed 12, `CORE PASS level 4  task33`, about 170 seconds), repaired on 2026-12-08 after the determinism judge's pass 1 (the step 1 district factor in the battery, an hour of darkness counted once on step 2, the step 2 rivals the judge ran; `## Tried and rejected`). The pack, the prompt, the call and the rubric shape are unmoved. Every figure below was printed by that run or by `core.py --sweep`.
-
-## Draw
-
-Subdomain: Reliability & life data analysis (Physical & Environmental Sciences)
-Analysis type: Data Quality, Monitoring & Alerting
-Answer shape: a ranked list under a cap (the two districts furthest short of their IALA category targets over 2027-28 take the retrofit), fed by three independent steps whose figures are asked district by district; the district figure that combines them is the workbook's ranking and is not graded
-Weight: modeling. The last three builds on the board put their weight on measurement (task30) and a hard-to-measure quantity (task3, task31); here the work is three fitted models, two of what the monitoring cannot see and one of how often the lights fail, each carried to a year no record covers. The guard's WARN (`overuse.weight`, modeling as on task32) is answered here: task32 models a forecast from its own history, and nothing in its chain recovers a quantity the record withholds.
-Data-native sentence: the authority's availability return is assembled from two monitoring systems that each mis-see a different part of darkness, so the figure on every district is short in two different ways that no single record can correct: an unmonitored light is known dark only from the night a passer-by reports it or a round finds it, and a monitored lantern logs LIT whatever its intensity; and how many outages next year brings depends on each light's structure, which the works plan changes in one district.
-Decision: the Corran Harbour Authority retrofits two of its nine navigation districts in 2027-28 with new monitored lanterns sized for the station's winters. The retrofit goes to the two districts furthest short of their availability targets over the year from 1 October 2027, on the IALA availability standard's measure (unavailable hours of darkness over hours of darkness, against the category target: 0.2 per cent for Category 1, 1.0 for Category 2, 3.0 for Category 3).
-Members: Harbour Entrance and Main Channel (Category 1, pilotage districts); East Passage (Category 2); Inner Basin, Marina Approach, North Arm, Kelp Bay, Outer Banks and Southern Reach (Category 3).
-Decision form: `ranked_list_under_cap`, off `set_over_threshold` and `banded_call_on_figure` as the brief asked.
-Independent steps: step 1 (hard, S1) how long an unmonitored outage leaves its light dark; step 2 (hard, S2) the hours a monitored lantern is unavailable; step 3 (demanding, no stump) how often the unmonitored lights fail, by structure, with the works plan. Each step's result is asked for district by district in the decision's words, so the prompt never singles out the two answer districts.
-Deliverables: a workbook and a few slides. The slides are for the retrofit decision; no CSV is asked, and no written document. The guard's WARN `repeat.deliverables` (a workbook with slides, as task30) is answered here: it is the house set for a board decision and nothing else in the shell repeats task30.
-Forward call: the year from 1 October 2027 is not yet in the record.
-People: Lisa Ramirez, Sherry Reid, Kevin Parker (from `guard.py names`).
-Guard: `guard.py check` on the re-registered card returns WARN and no BLOCK. `overuse.weight` and `repeat.deliverables`: answered above. `overuse.forum` (executive team): the retrofit is a capital decision the authority's executive takes, and the forum decides nothing in the analysis. `repeat.question_form` (where, as task3): task3 asks where in a different decision form, with different lessons and files. `skeleton.house_lesson` on `device_setting_replay` (ag_task6, ag_task9): those builds are another lane's, neither is accepted, and neither recovers an unrecorded setting from a device's own physics beside a report race.
-
-## Stump screen
-
-Seven candidates went through the twenty-two tests. Two are kept as stumps on different axes (S1 on when, S2 on what); none of the others reached a third stump, so the build is level 4. Under the spec of 2026-12-07 the third independent step is a demanding one with no stump: the outage rate by structure carried to 2027-28 with the works plan, which every careful run makes and which still flips the call when it is skipped.
-
-| Candidate trap | The assumption a run waves through (precedent) | The second record that refutes it | Tests failed | Kept |
-|---|---|---|---|---|
-| An unmonitored light is dark from the night it fails, not from its report or find; the chance a passer-by reports it rides on the night's traffic, which the ferry's withdrawal cut, and the next round's date | the logged outage, report to repair, is the light's dark time, and a passed round certifies the light lit until the report (N20, N11, L04, L43) | the inspection rounds (found lit or dark) against the nightly AIS counts by class, at the grain of the night | none | kept, S1, step 1, opens North Arm |
-| A solar lantern below its battery-save setting runs at 40 per cent of its intensity and logs LIT; each crew set its own pair and nothing records it | a LIT night is an available night, and every lantern runs the maker's setting (N46, L04, L56, L63, L57) | the overnight drop between dusk and dawn volts against the lamp's draw at the capacity the full nights give, at the grain of the lantern night | none | kept, S2, step 2, opens East Passage |
-| Next year's battery-save hours depend on next year's weather, not the record's eight winters | the record's own level carried forward (L63) | the station's solar record from 1965 | 1 (a projection on today's level is next to a closed card), 13 (no member of its own) | kept as a supporting step inside S2; the battery refuses the record's level by a printed test |
-| Capacity fades a few per cent a year, so the same weather costs more battery-save each year | the lantern is as good as new | the full-intensity nights' drops by age | 2 (one plot of drops by age), 13 | kept as a supporting term inside step 2 |
-| Repair waits differ by district and lengthen in winter | one wait for the fleet | the fault reports' repair dates | 2, 9 (worth under three times the spread), 13 | rejected; the battery carries waits from the last three years |
-| Buoys dragged off station count as unavailable | a lit buoy is an available buoy | the mooring log | 3 (needs a filed position tolerance), 5 (no second record of position) | rejected; the mooring log ships unused |
-| Pilot passages report far more often than general traffic | every passage reports alike | the AIS class split | 2 (the class column is read on sight), 9 | kept as a term of S1 (two report chances); a pooled chance is refused by its test |
-
-## Deep reasoning
-
-Task type: `reliability-life-data` (Reliability analysis: life-data analysis, failure modeling), serving Data Quality, Monitoring & Alerting: the availability a monitoring system reports for a fleet of aids to navigation is wrong in two different ways for two different kinds of light, and the forward availability has to be estimated from life data and device telemetry the record does not read correctly.
-Domain test: the results are reliability quantities of a repairable fleet: an outage rate per lit year by structure with a winter excess, a time to detection that is a race between a passer-by's report and the next inspection, a time to repair, and a degraded state (battery-save) whose occupancy follows a charge balance driven by capacity fade, panel yield and the weather. The field's analyst estimates unavailability as rate times time to detect and restore, and a solar lantern's autonomy from its energy balance over the long weather record.
-Swap: put pumps, hospital beds or bank branches in the call sentence and it stops making sense, because nothing else is dark until a stranger passing at night notices it, with the chance of noticing set by the night's shipping, and no other device logs its normal status while running at 40 per cent of its output on a battery threshold nobody recorded.
-Where the weight sits: steps 1 and 2. The work is long because each unmonitored outage's dark spell has to be rebuilt between known-good points from the inspection rounds and the nightly traffic, and each low lantern's battery-save pair has to be recovered from hundreds of overnight drops at its own fitted capacity and then replayed over the long weather record from its last state. Step 3 is a fitted rate on lit exposure carried through the works plan: shorter, and still the step that flips the call when a run reads last year's logged outages instead.
-Layer 1: fault reports keyed twice (the VTS desk and the depot both open one for a mariner's report); inspection rounds entered a day or two after the visit; AIS counts missing on nights the shore receiver was down; telemetry rows missing when the GSM link dropped, and dusk and dawn volts swapped on a firmware batch; aid identifiers with and without the district prefix; the solar record with gaps filled by the station's own flags. None decides a result: every route cleans them the same way.
-Not one thing: the strongest single piece is the battery-save reading of LIT. A run that nails it and nothing else lands step 2 and step 3, files Main Channel and North Arm when it also dates outages from the report (step 1 lost alone), and earns 58 on the v6 rubric; it still has step 1's two figures and the call to earn.
-One-fact test: the most useful single sentence is "the Swanwick depot's lanterns switch to battery-save at a higher voltage than the maker's"; it rescues R4 and R5 (step 2) once a run fits each lantern's pair, 2 of 8 results, and the call stays wrong while the outages are dated from the report: step 1 lost alone files Harbour Entrance and Main Channel. For S1 the sentence is "an unmonitored light is dark from the night it fails, and the chance of a report rides on the night's traffic"; it rescues R2 and R3 (step 1) once the run fits the race (2 of 8), and step 2 lost alone files Main Channel and North Arm.
-Not semantics: every field, unit and clause read correctly gives the logged record, which dates each unmonitored outage from its report or find and counts every LIT night as available; it files Harbour Entrance and Main Channel. The standard's definition of unavailability is read correctly by every route; no record says when a light went dark or which LIT nights ran at 40 per cent.
-Not rule application: the availability standard, the lantern datasheet, the inspection plan and the works programme define the measure, the targets, the year, the battery-save intensity and range, next year's rounds and the 18 buoys piled as beacons. Applying all of them leaves the dark spell before each report, the setting each lantern runs on and the rate each structure fails at, which no filed procedure performs.
-Estimand: filed in the availability standard (an aid is unavailable on any hour of darkness it does not show its charted character at its nominal range; expected unavailability over the year from 1 October 2027 against the category target; the lantern autonomy assessed over the full solar record of the station) and in the prompt (the year, the year just ended from October 2026 to September 2027, each step's figures by district in the decision's words, the outage rate per lit year authority-wide). See the fork table.
-No decoy: no memo, draft or report carries a wrong number. The monthly availability return the authority files is the logged record computed correctly by its own stated method (outage hours from report to repair, LIT as available); it answers a shallower quantity, and the asks for each step's figures by district, the year just ended included, price it on the golden's footing.
-No replay: no result re-derives a published figure and no stated number is wrong.
-Pinned: every result by the data or a filed convention; the 2,777 admitted rebuilds (132 S1 conventions crossed with 21 S2, and the step-3 counts) file one call, East Passage and North Arm, and the nearest approach of any of them to the line is 0.140 percentage points; each step figure's band is its family's range with a quarter of its width each side, district by district.
-Run forecast: R2 and R3 (step 1), method shortcut (the outage dated from the report or the find, or a fixed share of the interval back, in place of the joint fit of the outage rate and the report chance on the traffic) and unfinished chain (the report chance fitted and then held at the record's average traffic, or one chance per district); R4 and R5 (step 2), dismissed own evidence (the battery-save draw seen in the overnight drops and set aside because the status reads LIT, or the maker's setting taken for every lantern); R6, self-confirming check (the record's own availability reproduced); R7 (step 3), method shortcut where a run reads last year's logged outages per district; R8, first story (Harbour Entrance and Main Channel on the logged record).
-Strategy label: UNTESTED: no platform round on file prices a device that logs its normal status while degraded on an unrecorded setting, recovered from its own physics (`references/sulfur-strategies.md` has no row for it).
-Depth level: 4. Three independent steps, two hard (when an unmonitored light went dark; what LIT means on a low lantern), each with its own fitted estimator on its own records, and one demanding (the outage rate by structure with the works plan); the shortcuts land on eight different wrong pairs (Harbour Entrance with Main Channel; Main Channel with North Arm; Harbour Entrance with Inner Basin; Kelp Bay with North Arm; Inner Basin with North Arm; Harbour Entrance with North Arm; Harbour Entrance with East Passage; Main Channel with East Passage).
-Lesson: availability that a monitoring system reports can be wrong in two different ways at once, a failure nobody has seen yet and a degraded state the device itself reports as normal, and each needs its own estimator from a second record at another grain before the fleet can be ranked; no accepted task teaches either lesson and no build on file pairs them.
-
-## Results chain
-
-| ID | Result (checkable) | Area | Pinned by | Band | Hurried analyst | Depends on | Graded as |
-|---|---|---|---|---|---|---|---|
-| R1 | the spells between known-good points of every unmonitored light: the fault reports from both desks, the inspection rounds and the repairs on one key, 2,563 outages | assembly and reconciliation | the data (one outage per aid and spell) | exact | narrow look at broad data, where a route keeps one desk's copy of the reports or leaves out the rounds; Right here, since every route assembles both desks and the rounds the same way | - | Step-by-Step only (Independent step 1) |
-| R2 | the report chance per general and per pilot passage, fitted with the outage rate by structure and its winter excess on those spells against the nightly traffic | missingness and measurement | the data; SF9, SF10 | the battery's range | method shortcut: the outage dated from the report or the find, or a fixed share of the interval back (N20, L04) | R1 | through Step 1's figures |
-| R3 | step 1's result, by district: the average hours an unmonitored outage beginning in 2027-28 leaves its light dark (North Arm 586.0, band 541.0 to 631.2) on last season's traffic and the 2027-28 inspection plan, and the hours the unmonitored lights were dark from October 2026 to September 2027, spells still unseen at the record's end included (North Arm 48,179, band 44,508 to 51,951) | forecasting | SF6, SF7, SF8, SF15, SF19 | each district's band in `## Stump core` | unfinished chain: the report chance held at the record's mean traffic, or one chance per district (N11, L43) | R2 | Step 1 result; Ask 2 (step 1) |
-| R4 | each low lantern's battery-save and restore pair, recovered from its overnight drops at its own fitted capacity | missingness and measurement | the data; SF13 | the battery's range | dismissed own evidence: the status reads LIT, so the drop is set aside; or the maker's pair for every lantern (N46, L56, L57) | the telemetry | through Step 2's figures |
-| R5 | step 2's result, by district: the monitored lanterns' unavailable hours in 2027-28, battery-save hours replayed over the 62 climate seasons from each lantern's last state with fade, plus lamp faults and disconnects, each hour of darkness counted once (East Passage 3,073, band 2,742 to 3,743), and from October 2026 to September 2027, the pairs replayed on the recorded dusk volts on every night but a FAULT night (East Passage 2,324, band 2,110 to 2,493) | modeling | SF1, SF6, SF12, SF14, SF15 | each district's band in `## Stump core` | unfinished chain: the record's own battery-save level carried forward (L63) | R4 | Step 2 result; Ask 3 (step 2) |
-| R6 | the falsification check: each depot's mean drop ratio on the slice of nights from 12.30 to 12.44 V since a dawn under 12.20 V, observed against each pair's prediction | validation | the data | the printed spreads | self-confirming check: the record's own logged availability reproduced (L28) | R4 | Step-by-Step only (Independent step 2) |
-| R7 | step 3's result: the authority-wide outage rate per lit year of a beacon (0.456, band 0.417 to 0.497) and a buoy (0.646, band 0.582 to 0.690), and by district the expected outages on unmonitored lights in 2027-28 with the works plan's 18 Outer Banks buoys piled as beacons from 1 December 2027 (Outer Banks 20.2, band 18.3 to 21.8; graded on eight of nine districts) | forecasting | SF16, SF17, SF18 | each district's band in `## Stump core` | method shortcut: last year's logged outages per district (6 of nine districts inside their bands) or the record's logged outages a year (7 of nine), each short of the eight the counts are graded on; a careful run fits the rate by structure on lit exposure and applies the plan, so Right in the careful column | R1; independent: the fault log's outages by structure on lit light-nights and the works programme | Step 3 result; Ask 1 (step 3) |
-| R8 | the nine districts against their targets (the Combine, not graded), ranked, the top two named | synthesis | SF4, SF5 | each district's family range | first story: the logged return's Harbour Entrance and Main Channel (L63) | R3, R5, R7 | Recommendation |
-
-Carry-forward: step 1's two figures move with S1 alone, step 2's with S2 alone, and step 3's with no stump (core.py's pair test: every figure of one step is earned with the other step's stump lost). No figure is graded across steps: the district figure needs all three steps and is the Combine, never asked for; only the call is graded on it.
-
-## Hidden factor record
-
-| Factor | Real or constructed | Only in deciding units | Found by | Fix depth | Verdict |
-|---|---|---|---|---|---|
-| The dark spell before an unmonitored light is reported or found | constructed by the simulated process (an outage, a report chance per passage in sight, the inspection rounds) | no: every unmonitored light in every district, longest where traffic is thin and rounds are seasonal | modelling (the fault report carries the report or find date only; the rounds and the nightly traffic carry the rest) | modelling: the outage rate and the report chance fitted jointly on the spells between known-good points, carried to next year's traffic and rounds | keep (step 1) |
-| The ferry's withdrawal in May 2024 | an operating change, plain in the AIS counts | no: three districts' traffic falls and two others' grows by the leisure trend | one plot of the nightly counts | modelling once the report chance rides on traffic; it is why a constant chance per district fails | texture with a job to do |
-| Battery-save logged as LIT | constructed by the simulated process (the controller's threshold, the charge balance) | no: every monitored lantern that ran low, in every district | modelling (the status column reads LIT; the overnight drop carries the draw) | modelling: each low lantern's pair recovered from its drops at its own fitted capacity, then the year replayed over the solar record | keep (step 2) |
-| Each crew's own battery-save setting | constructed (no register of settings) | no: every crew, the factory pair kept by some | modelling (the fitted pairs cluster by crew) | part of the battery-save fit | keep (step 2) |
-| Capacity fade and panel yield | constructed by the simulated process | no: every lantern | modelling on the full-intensity nights | modelling: each lantern's capacity by age fitted on its own full-intensity nights (an exponential fade, the straight line refused by its test) and its yield on its charging days; inputs to step 2's replay, never the call alone | supporting terms inside step 2 |
-
-## Effort test
-
-| Result | Quick pass | Careful but hurried | Thorough |
-|---|---|---|---|
-| R1 the spells between known-good points | Missed | Right | Right |
-| R2 the report chance with the outage rate | Missed | Missed | Right |
-| R3 step 1's figures by district | Missed | Missed | Right |
-| R4 each low lantern's pair | Missed | Missed | Right |
-| R5 step 2's figures by district | Missed | Missed | Right |
-| R6 the falsification check | Missed | Missed | Right |
-| R7 step 3's rates and counts | Partly | Right | Right |
-| R8 the ranking and the call | Missed | Missed | Right |
-| Roughly | 0.5 of 8 | 2 of 8 | 8 of 8 |
-
-Measured by: .claude/skills/stumping/effort.py on generator/effort.json (the build writes effort.json; at design the columns are core.py's lattice: the quick pass is the authority's monthly return read raw with last year's logged outages, the careful but hurried pass is the reflex route)
-Largest single hint: "the Swanwick depot's lanterns switch to battery-save at a higher voltage than the maker's"; it rescues R4 and R5 (step 2) once a run fits each lantern's pair, 2 of 8 results, and leaves the call wrong while the outages are dated from the report (step 1 lost alone files Harbour Entrance and Main Channel and earns 58)
-Pair estimate: 30 on the v6 rubric at design (the careful but hurried pass, which is the reflex route: steps 1 and 2 lost, step 3 and instruction following earned); the rigorous standard route and the four run routes 30 each, K5's best simple estimator 44, a run that wins one hard step alone 58 (the client's one-step-lost band); effort.py computes the pair on the cut pack
+Architecture 3, drawn 2026-12-10 by the stump-architect (Opus 5.5, the author's choice while Fable is limited). Domain
+physical-environmental-sciences (subdomain environmental-monitoring-exceedance); analysis type Data Quality,
+Monitoring & Alerting. A town expected to take 8.0 or more flood alerts in 2027 (coastal, river and surface-water
+together) goes on the list. Three gauge networks each misstate 2027 in their own way; each is one independent hard
+step. Level 5, profile `pairs`.
 
 ## Stump core
 
-`generator/core.py`, seed 12, exit 0, last line `CORE PASS level 4  task33`, about 170 seconds under `corelib` v6, after the repairs of the judge's passes 1 and 2 (their figures under `Repair of pass 1` in the printout; pass 2 added the rival that runs the lanterns never under 12.30 V at their depot's median fitted pair). What core.py printed on seed 12 (the world, the battery's admissions, each step's figures by district with their bands, every route's landed counts and v6 score, the alternative paths, the steps left out alone and in pairs, the K rows and every corelib row):
+`python3 task33/generator/core.py` (seed 33, 3 s), the core table (expected 2027 alerts; S columns are the lattice with
+that stump's shortcut taken):
 
 ```
-World: 836 aids, 586 unmonitored lights and 250 monitored lanterns (68 with a panel-to-draw ratio under 1.5, 63 with a battery-save night in the record); 2563 unmonitored outages in the record (2296 reported, 267 found at a round), 1249 lantern faults; 730500 lantern nights; works plan: 18 of Outer Banks's unmonitored buoys piled as beacons from 2027-12-01
-Battery: 132 S1 conventions crossed with 24 S2 conventions; step families: mdt 132, win 33, mon 24, monw 15, cnt 38, rates 37
-Battery admissions (a rebuild is admitted unless its own test refuses it)
-  S1  outage rate with a Category 3 factor (freer)                   stat 0.01  admitted
-  S1  one report chance for pilots and other traffic (pooled)        stat 59.65  refused
-  S1  no winter excess (pooled)                                      stat 421.04  refused
-  S1  winter excess peaking 15 nights earlier                        stat 21.42  refused
-  S1  winter excess peaking 15 nights later                          stat 32.64  refused
-  S1  fit on 2021-10 to 2027-09 only                                 stat 0.66  admitted
-  S1  fit on 2019-10 to 2025-09 only                                 stat 0.65  admitted
-  S1  each fitted rate at either end of its 90 per cent interval     stat 2.92  admitted
-  S1  traffic from the last 24 months                                stat 3.10  refused
-  S1  traffic from the last 36 months                                stat 4.20  refused
-  S1  traffic from the last 96 months                                stat 21.95  refused
-  S1  traffic from the last 6 months                                 stat 15.14  refused
-  S1  repair waits from the last 3 years                             stat 1.59  admitted
-  S1  repaired-on-the-spot share from the last 3 years               stat 0.01  admitted
-  S1  the chance per passage with a district factor (fitted within e stat 3.54  admitted
-  S2  climate seasons other than the station's full record                      refused
-  S2  each district's battery-save hours at either end of its 90 per stat 2.71  admitted
-  S2  full nights cut at 12.75 and 12.40 V                           stat 0.66  admitted
-  S2  capacity falling in a straight line                            stat 4.04  refused
-  S2  the record's own level of battery-save hours carried forward   stat 13.85  refused
-  S2  yield from days that could not have passed 12.65 V             stat 0.90  admitted
-  S2  battery-save pair on a 0.02 V grid                             stat 31.17  refused
-  S2  battery-save pair fitted on LIT nights only, dusk under 12.75  stat 1.08  admitted
-  S2  battery-save pair fitted on LIT nights only, dusk under 12.70  stat 1.11  admitted
-  S2  yield as the median ratio of the day's charge to its exposure  stat 0.21  admitted
-  S2  one yield per watt of panel rating for the fleet               stat 3.55  refused
-  S2  yield on days chosen by their own next dusk under 12.65 V      stat 9.19  refused
-  S2  capacity from a straight line in the log of the overnight drop stat 7.09  refused
-  S2  lanterns never under 12.30 V at their depot's median fitted pa            admitted
+town             truth  golden |  coast  river   pluv |     S1     S2     S3 |   S1+S2   S1+S3   S2+S3  reflex
+Arnmouth         10.93   12.09 |  10.22   0.00   1.87 |  12.28  12.09  11.83 |   12.28   12.02   11.83   12.02
+Brackley Quay     9.67   11.16 |   5.19   4.50   1.47 |   9.19   9.40  10.76 |    7.43    8.79    9.00    7.03
+Carran           10.50   11.22 |   5.49   0.00   5.73 |   8.87  11.22   8.98 |    8.87    6.62    8.98    6.62
+Dunlin Bay        6.33    6.66 |   5.22   0.00   1.44 |   5.22   6.66   6.35 |    5.22    4.92    6.35    4.92
+Elmsford         11.12   11.06 |   0.00   6.27   4.79 |  11.06   9.03   8.97 |    9.03    8.97    6.94    6.94
+Fennick           6.72    6.52 |   0.00   2.25   4.27 |   6.52   6.52   5.99 |    6.52    5.99    5.99    5.99
+Glenarrow         2.42    2.37 |   0.00   0.00   2.37 |   2.37   2.37   1.99 |    2.37    1.99    1.99    1.99
+Hallowmoss        9.70    9.04 |   0.00   8.18   0.85 |   9.04   9.04   8.84 |    9.04    8.84    8.84    8.84
+family spread by town: Arnmouth 1.440, Brackley Quay 0.549, Carran 0.339, Dunlin Bay 0.595, Elmsford 0.207, Fennick 0.237, Glenarrow 0.362, Hallowmoss 0.214
+```
 
-Step figures by district: golden [band] truth
-  R1 hours dark per unmonitored outage beginning in 2027-28
-    Harbour Entrance       63.3  [      53.3       74.2]  earned       48.2 to       79.6  truth       59.2
-    Main Channel           69.2  [      57.4       82.3]  earned       51.5 to       88.9  truth       60.8
-    Inner Basin           180.9  [     163.8      209.9]  earned      155.2 to      224.3  truth      164.7
-    East Passage          316.6  [     265.0      353.0]  earned      239.1 to      371.3  truth      319.5
-    Marina Approach       193.5  [     180.5      206.3]  earned      173.9 to      212.7  truth      191.7
-    North Arm             586.0  [     541.0      631.2]  earned      518.5 to      653.8  truth      590.3
-    Kelp Bay              188.6  [     130.6      214.5]  earned      101.6 to      227.5  truth      184.6
-    Outer Banks           125.0  [     117.8      133.1]  earned      114.2 to      137.1  truth      122.0
-    Southern Reach        275.8  [     254.9      295.4]  earned      244.5 to      305.3  truth      263.7
-  R1 hours the unmonitored lights were dark, October 2026 to September 2027
-    Harbour Entrance      811.2  [     673.9      962.2]  earned      605.3 to     1037.7  truth      762.7
-    Main Channel          886.4  [     740.6     1046.4]  earned      667.7 to     1126.4  truth      804.6
-    Inner Basin          1763.1  [    1615.5     2023.5]  earned     1541.6 to     2153.8  truth     1767.7
-    East Passage         1012.6  [     836.8     1137.6]  earned      748.9 to     1200.1  truth      968.6
-    Marina Approach     14476.8  [   13582.8    15386.1]  earned    13135.8 to    15840.8  truth    14190.8
-    North Arm           48179.3  [   44508.4    51950.9]  earned    42673.0 to    53836.8  truth    47210.2
-    Kelp Bay            12104.4  [    8496.4    13698.1]  earned     6692.4 to    14494.9  truth    11408.7
-    Outer Banks          2251.1  [    2138.3     2368.5]  earned     2081.9 to     2427.2  truth     2184.0
-    Southern Reach       7991.9  [    7495.4     8398.9]  earned     7247.2 to     8602.4  truth     7608.9
-  R2 hours the monitored lanterns are unavailable in 2027-28
-    Harbour Entrance     1213.9  [    1020.0     1363.6]  earned      923.0 to     1438.4  truth     1272.9
-    Main Channel         1456.1  [    1200.0     1896.9]  earned     1072.0 to     2117.2  truth     1600.7
-    Inner Basin          3913.4  [    3645.0     4321.0]  earned     3510.9 to     4524.8  truth     3732.5
-    East Passage         3073.3  [    2741.9     3742.5]  earned     2576.2 to     4077.1  truth     3156.8
-    Marina Approach      4924.7  [    4653.5     5291.3]  earned     4517.9 to     5474.7  truth     4895.7
-    North Arm             539.6  [     277.0      867.3]  earned      145.7 to     1031.1  truth      452.6
-    Kelp Bay             4238.5  [    3995.8     4551.5]  earned     3874.5 to     4708.0  truth     4342.9
-    Outer Banks          5790.4  [    5453.5     6420.1]  earned     5285.1 to     6734.9  truth     5751.9
-    Southern Reach       5407.1  [    5045.3     6082.6]  earned     4864.4 to     6420.4  truth     5609.4
-  R2 hours the monitored lanterns were unavailable, October 2026 to September 2027
-    Harbour Entrance     1058.1  [     973.5     1135.9]  earned      931.3 to     1174.9  truth     1062.9
-    Main Channel         1156.9  [    1136.5     1211.8]  earned     1122.2 to     1239.3  truth     1111.3
-    Inner Basin          3312.3  [    3192.0     3400.5]  earned     3131.8 to     3444.5  truth     3438.6
-    East Passage         2324.2  [    2109.6     2492.9]  earned     2002.3 to     2577.2  truth     2214.3
-    Marina Approach      4191.4  [    3966.8     4409.7]  earned     3854.5 to     4518.8  truth     4191.9
-    North Arm             354.4  [     335.5      358.2]  earned      326.1 to      365.0  truth      339.3
-    Kelp Bay             4311.1  [    4187.6     4420.9]  earned     4125.9 to     4475.7  truth     4199.8
-    Outer Banks          5442.8  [    5333.6     5521.7]  earned     5279.0 to     5606.0  truth     5442.3
-    Southern Reach       5091.0  [    4952.7     5486.9]  earned     4883.5 to     5684.8  truth     5077.6
-  R3 outages on unmonitored lights in 2027-28
-    Harbour Entrance       11.8  [      10.7       12.7]  earned       10.1 to       13.1  truth       12.2
-    Main Channel           12.0  [      10.8       12.9]  earned       10.3 to       13.3  truth       12.5
-    Inner Basin            10.3  [       9.3       11.1]  earned        8.9 to       11.5  truth       10.4
-    East Passage            6.3  [       5.7        6.7]  earned        5.4 to        6.9  truth        6.6
-    Marina Approach        82.9  [      75.1       89.1]  earned       71.1 to       92.2  truth       85.7
-    North Arm              89.3  [      80.1       96.1]  earned       75.5 to       99.5  truth       91.7
-    Kelp Bay               66.8  [      60.6       71.9]  earned       57.4 to       74.5  truth       68.6
-    Outer Banks            20.2  [      18.3       21.8]  earned       17.4 to       22.5  truth       20.8
-    Southern Reach         33.4  [      30.2       35.8]  earned       28.6 to       37.0  truth       34.7
-  R3 outages per lit year, fixed beacon 0.456 [0.417 0.497] truth 0.450
-  R3 outages per lit year, floating buoy 0.646 [0.582 0.690] truth 0.680
-  the works plan moves Outer Banks' 2027-28 outages from 23.3 to 20.2
-  R3 counts at the rates' band corners (beacon 0.417, buoy 0.582 / beacon 0.497, buoy 0.690), each inside its district's band: Harbour Entr 10.7 to 12.7, Main Channel 10.8 to 12.9, Inner Basin 9.3 to 11.1, East Passage 5.7 to 6.7, Marina Appro 75.1 to 89.1, North Arm 80.9 to 96.1, Kelp Bay 60.6 to 71.9, Outer Banks 18.3 to 21.8, Southern Rea 30.2 to 35.8
-  R3 counts at run 1's rates (beacon 0.4818, buoy 0.6781) land 9 of 9 districts: Harbour Entr 12.4, Main Channel 12.6, Inner Basin 10.8, East Passage 6.6, Marina Appro 87.2, North Arm 94.0, Kelp Bay 70.3, Outer Banks 21.3, Southern Rea 35.1
-
-District figures (the Combine, percentage points over target; not graded), what each route lands of each step figure (districts of 9), its v6 score and its call
-                      Harbou Main C Inner  East P Marina North  Kelp B Outer  Southe   R1a R1b R2a R2b R3n  rates  v6  ent  call
-truth                   0.95   1.16   0.49   1.53  -0.35   3.93  -0.03  -0.34   0.41     9   9   9   8   9    yes 100   98  East Passage, North Arm
-golden                  0.93   1.12   0.70   1.43  -0.40   3.71  -0.05  -0.33   0.37     9   9   9   9   9    yes 100  100  East Passage, North Arm
-S1                      0.75   0.92  -0.33   0.56  -2.10  -2.39  -1.80  -0.77  -1.39     0   0   9   9   9    yes  58   58  Harbour Entrance, Main Channel
-S2                      0.43   0.58  -1.64   0.21  -0.92   3.68  -0.74  -1.98  -0.73     9   9   1   1   9    yes  58   61  Main Channel, North Arm
-S1+S2                   0.25   0.38  -2.67  -0.67  -2.63  -2.41  -2.49  -2.42  -2.50     0   0   1   1   9    yes  30   33  Harbour Entrance, Main Channel
-rigorous                0.87   0.60   0.29  -0.20  -0.65  -1.84  -1.80  -1.10  -1.08     2   0   5   1   9    yes  30   42  Harbour Entrance, Main Channel
-generous                5.94   5.04   6.73   7.54   6.39  16.76  19.61   3.85   4.43     0   0   0   0   9    yes  30   30  North Arm, Kelp Bay
-calibrated              0.90   0.59   0.97  -0.22   0.30  -0.49  -1.58  -1.07   0.42     2   2   5   3   9    yes  30   48  Harbour Entrance, Inner Basin
-hedge                   0.25   0.38  -2.67  -0.67  -2.63  -2.41  -2.49  -2.42  -2.50     0   0   1   1   9    yes  30   33  Harbour Entrance, Main Channel
-cutoff                  1.10   0.38   1.58  -0.67   0.95  -1.26  -1.55  -1.63  -0.94     3   1   2   1   9    yes  30   41  Harbour Entrance, Inner Basin
-k5                      0.63   0.60  -0.56   0.51  -0.19   0.30  -1.48  -0.63  -0.31     2   2   1   9   9    yes  44   51  Harbour Entrance, Main Channel
-one_fact_S1             2.83   2.68   1.91   3.80   1.86   7.44   9.47   1.30   1.34     0   1   9   9   9    yes  58   59  North Arm, Kelp Bay
-one_fact_S2             0.91   0.80   0.69   0.67  -0.40   3.70  -0.06  -1.04  -0.11     9   9   5   1   9    yes  58   67  Harbour Entrance, North Arm
-over_S1                 4.83   4.41   4.09   6.55   5.71  16.62  18.89   3.29   3.97     0   0   9   9   9    yes  58   58  North Arm, Kelp Bay
-over_S2                 2.04   1.75   3.34   2.42   0.28   3.84   0.66   0.23   0.83     9   9   0   0   9    yes  58   58  Inner Basin, North Arm
-hw S1 won, S2 at the m  0.91   0.80   0.69   0.67  -0.40   3.70  -0.06  -1.04  -0.11     9   9   5   1   9    yes  58   67  Harbour Entrance, North Arm
-hw S1 won, S2 as one f  0.89   0.79   0.63   0.65  -0.41   3.70  -0.08  -1.07  -0.12     9   9   5   3   9    yes  58   70  Harbour Entrance, North Arm
-hw S2 won, S1 dated ha  2.83   2.68   1.91   3.80   1.86   7.44   9.47   1.30   1.34     0   1   9   9   9    yes  58   59  North Arm, Kelp Bay
-hw S2 won, S1 by preva  0.94   0.92   1.04   0.56   0.31  -0.48  -1.55  -0.33   0.91     2   2   9   9   9    yes  58   64  Harbour Entrance, Inner Basin
-hw S2 won, S1 as a con  1.05   0.95   0.85   1.39   0.10   0.32  -1.16  -0.18  -0.01     2   2   9   9   9    yes  58   64  Harbour Entrance, East Passage
-hw S2 won, S1 on the r  0.90   1.08   0.55   1.36  -0.78  -0.16  -0.89  -0.23  -0.23     5   9   9   9   9    yes  71   79  Main Channel, East Passage
-hw S1 won, S2 pair rig  0.52   0.77  -0.71   0.56  -0.69   3.68  -0.38  -0.79   0.07     9   9   1   9   9    yes  71   73  Main Channel, North Arm
-
-Alternative paths: valid routes (variants of the battery, inside every band) and wrong approaches, by district
-                                                                         Harbour  Main Cha Inner Ba East Pas Marina A North Ar Kelp Bay Outer Ba Southern  in band
-  mdt   the joint fit on 2021-10 to 2027-09 only, traffic 12 months          61.8     67.4    177.2    308.0    189.9    573.4    184.0    123.1    271.3  9
-  mdt   the golden's joint fit, traffic 12 months, waits from 3 years        62.9     68.7    180.3    316.2    193.1    585.3    188.6    125.6    277.8  9
-  win   the joint fit on 2021-10 to 2027-09 only                            789.7    864.9   1731.0    982.2  14230.6  47116.2  11827.0   2220.5   7883.0  9
-  win   a Category 3 factor on the outage rate                              811.3    886.5   1763.0   1013.6  14475.7  48167.5  12103.5   2251.1   7991.3  9
-  mon   cut (12.75, 12.4), exp, yield ceiling 12.72, step 0.01, fitted     1214.5   1468.4   4028.8   3089.2   4999.2    545.8   4282.9   5815.2   5424.9  9
-  mon   cut (12.7, 12.32), exp, yield ceiling 12.65, step 0.01, fitted     1163.5   1401.4   3898.9   3073.0   4954.4    522.6   4261.0   5778.7   5501.2  9
-  monw  cut (12.75, 12.4), exp, yield ceiling 12.72, step 0.01, fitted p   1058.1   1157.0   3318.0   2353.4   4191.5    354.4   4311.5   5442.8   5091.0  9
-  monw  cut (12.7, 12.32), exp, yield ceiling 12.65, step 0.01, fitted p   1058.1   1156.9   3312.3   2324.2   4191.4    354.4   4311.1   5442.8   5091.0  9
-  cnt   simple, lit nights, whole record                                     11.3     11.5      9.9      6.0     79.6     85.7     64.2     19.5     32.1  9
-  cnt   the count on the nights a light is lit                               11.7     11.9     10.1      6.0     80.8     82.4     65.2     19.9     32.1  9
-  cnt   the joint fit on 2021-10 to 2027-09 only                             11.7     11.9     10.3      6.2     82.5     89.0     66.6     20.2     33.1  9
-  rates simple, lit nights, whole record                                 beacon 0.438, buoy 0.620
-  rates the joint fit on 2021-10 to 2027-09 only                         beacon 0.461, buoy 0.638
-  mdt   wrong: the monthly return read raw                                   36.6     39.8     24.7     27.2     27.9     48.2     39.6     56.8     47.1  0
-  win   wrong: the monthly return read raw                                  479.9    515.7    255.1     74.3   2441.6   3628.0   2542.5   1140.8   1469.6  0
-  mon   wrong: the monthly return read raw                                  350.6    528.0    268.3    524.8    698.2    345.6    292.7    664.2    608.2  1
-  monw  wrong: the monthly return read raw                                  361.2    519.1    666.0    587.2   1152.5    339.3    786.9    628.2    561.3  1
-  mdt   wrong: a survival model of time to report, by district               57.3     39.8    120.7     27.2    169.2     96.4     40.2    115.6    149.1  2
-  win   wrong: a survival model of time to report, by district             1070.6    515.7    473.4     74.3   6667.1   6694.4   2542.5   1140.8   5133.8  0
-  mon   wrong: the maker's setting on every lantern                        1175.6    901.2   3894.2   1484.7   4935.7    504.0   4187.8   3582.4   3323.4  5
-  monw  wrong: the maker's setting on every lantern                         914.8    519.1   3511.9    587.2   4522.1    339.3   4566.0    628.2    561.3  1
-  cnt   wrong: last year's logged outages                                    14.0     13.0     10.0      3.0     71.0     82.0     65.0     18.0     32.0  6
-  cnt   wrong: the record's logged outages a year                            11.9     11.9      8.6      5.9     81.0     82.3     66.0     24.2     29.2  7
-  cnt   wrong: the fitted rates with no works plan                           11.8     12.0     10.3      6.3     82.9     89.3     66.8     23.3     33.4  8
-
-Steps left out alone and in pairs (step 1: outages dated from the report or the find; step 2: LIT counted lit; step 3: last year's logged outages in place of the expected count), the district figures and the call
-step 1 left out           0.75   0.92  -0.33   0.56  -2.10  -2.39  -1.80  -0.77  -1.39   0 0 9 9 9   58  Harbour Entrance, Main Channel
-step 2 left out           0.43   0.58  -1.64   0.21  -0.92   3.68  -0.74  -1.98  -0.73   9 9 1 1 9   58  Main Channel, North Arm
-step 3 left out           1.01   1.16   0.67   0.93  -0.68   3.16  -0.11  -0.42   0.29   9 9 9 9 6   65  Main Channel, North Arm
-steps 1 and 2 left out    0.25   0.38  -2.67  -0.67  -2.63  -2.41  -2.49  -2.42  -2.50   0 0 1 1 9   30  Harbour Entrance, Main Channel
-steps 1 and 3 left out    0.80   0.94  -0.33   0.52  -2.14  -2.43  -1.81  -0.82  -1.40   0 0 9 9 6   38  Harbour Entrance, Main Channel
-steps 2 and 3 left out    0.51   0.62  -1.67  -0.29  -1.21   3.14  -0.80  -2.07  -0.82   9 9 1 1 6   38  Main Channel, North Arm
-all three left out        0.30   0.40  -2.67  -0.71  -2.67  -2.46  -2.50  -2.46  -2.51   0 0 1 1 6   10  Harbour Entrance, Main Channel
-
-Repair of pass 1: figures by district
-                                               Harbour  Main Cha Inner Ba East Pas Marina A North Ar Kelp Bay Outer Ba Southern
-  S1 district factor: general chance             0.0219   0.0176   0.0188   0.0256   0.0219   0.0218   0.0313   0.0217   0.0246
-  S1 district factor: pilot chance 0.2267 (joint fit 0.2413, general 0.0223)
-  S1 district factor: hours an outage              64.7     73.4    202.2    280.0    195.4    594.5    144.7    126.6    261.7
-  S1 district factor: year just ended             830.5    937.0   1955.5    886.9  14619.0  48867.7   9363.3   2278.3   7646.0
-  S1 district factor: Combine (golden S2, R3)     0.941    1.148    0.841    1.323   -0.379    3.796   -0.569   -0.322    0.264
-  S1 district factor files North Arm and East Passage (3.796, 1.323); third Main Channel 1.148, margin 0.175
-  log capacity, year just ended                  1054.9   1026.4   3266.0   2318.5   4186.2    339.3   4199.6   5425.1   5041.5
-  log capacity, 2027-28                          1080.0   1374.1   3572.2   2913.4   4564.3    496.8   3912.2   5688.2   5254.7
-  outcome-selected yield, 2027-28                1760.9   1604.0   4060.7   3382.8   5623.2    614.7   4433.3   6155.1   5759.4
-  one yield per watt, 2027-28                    1379.0   1510.3   4177.1   2834.5   5038.1    503.2   4523.0   5227.4   5234.2
-  median-ratio yield, 2027-28                    1203.3   1465.5   4066.7   3053.8   4925.2    526.7   4248.4   5946.8   5390.6
-  LIT-only pair 12.70, year just ended           1058.1   1156.9   3312.3   2243.4   4191.4    354.4   4311.1   5442.8   5076.9
-  LIT-only pair 12.70, 2027-28                   1213.9   1456.1   3913.4   3056.3   4924.7    539.6   4238.5   5790.4   5399.1
-  depot median for the unseen, year just ended   1058.1   1156.9   3312.3   2324.2   4191.4    354.4   4311.1   5442.8   5091.0
-  depot median for the unseen, 2027-28           1213.7   1632.7   3912.7   3384.1   4924.5    539.6   4238.2   6094.8   5737.3
-  S1 one pooled report chance: hours an outage     93.7    111.3    177.5    308.6    190.3    574.8    184.3    123.2    271.6
-  S1 one pooled report chance                  files North Arm and East Passage (3.576, 1.411); third Main Channel 1.411, margin 0.000
-  log capacity, 2027-28                        files North Arm and East Passage (3.700, 1.358); third Main Channel 1.072, margin 0.286
-  outcome-selected yield, 2027-28              files North Arm and East Passage (3.715, 1.584); third Harbour Entrance 1.248, margin 0.336
-  one yield per watt, 2027-28                  files North Arm and East Passage (3.701, 1.320); third Main Channel 1.151, margin 0.169
-  median-ratio yield, 2027-28                  files North Arm and East Passage (3.704, 1.426); third Main Channel 1.125, margin 0.301
-  LIT-only pair 12.70, 2027-28                 files North Arm and East Passage (3.705, 1.427); third Main Channel 1.119, margin 0.307
-  depot median for the unseen, 2027-28         files North Arm and East Passage (3.705, 1.584); third Main Channel 1.221, margin 0.363
-  LIT-only pairs: 2 lanterns change at 12.75 V, 2 at 12.70 V
-  median-ratio yield over the golden's: median 0.9982, 5th 0.9499, 95th 1.0552, mean 0.9996
-  one yield per watt of panel rating 0.0499; F 3.6 on 218 and 54849 df (p 1.9e-63)
-  outcome-selected yield over the golden's: median 0.955, 5th 0.546, least 0.347, mean 0.908 (250 lanterns)
-  log-drop capacity over the golden's at the record's end: median 1.0773; median mean residual of its drops 0.0020 V
-  persistence (the year just ended as 2027-28) lands 6 of 9: Harbour Entrance 135 in; Main Channel 85 in; Inner Basin 199 under; East Passage 252 under; Marina Approach 327 under; North Arm 209 in; Kelp Bay 397 in; Outer Banks 158 in; Southern Reach 227 in
-  S1           mdt   lands 0 of 9; nearest: Harbour Entrance 12 out, Main Channel 12 out, Outer Banks 57 out, Kelp Bay 62 out
-  S1           win   lands 0 of 9; nearest: Harbour Entrance 125 out, Main Channel 152 out, East Passage 675 out, Outer Banks 941 out
-  S2           mon   lands 1 of 9; nearest: North Arm 200 in, Main Channel 544 out, Harbour Entrance 572 out, East Passage 2051 out
-  S2           monw  lands 1 of 9; nearest: North Arm 13 in, Harbour Entrance 570 out, Main Channel 603 out, East Passage 1415 out
-  one_fact_S2  mon   lands 5 of 9; nearest: Main Channel 171 out, Harbour Entrance 253 in, Kelp Bay 313 in, North Arm 358 in
-  one_fact_S2  monw  lands 1 of 9; nearest: Marina Approach 3 out, North Arm 13 in, Harbour Entrance 16 out, Inner Basin 67 out
-  slice (dusk 12.30 to 12.44 V, armed by a dawn under 12.20 V, disarmed by a dusk at 12.62 V or over, low lanterns, every status): 3036 nights; the depots' mean drop ratios differ by 0.3636 observed (twice the spread corelib reads), 0.3335 under the golden's pairs, 0.0000 under the maker's
-  nearest approach 0.140 at step 1: the chance per passage with a district factor (fitted within each district), traffic 12 months; step 2: yield as the median ratio of charge to exposure, low end
-family lo               0.81   0.98   0.52   1.24  -0.53   3.19  -0.60  -0.43   0.22
-family hi               1.04   1.37   1.03   1.75  -0.25   4.17   0.15  -0.13   0.62
-3173 variants; the call's nearest approach under the family 0.140 points
-
-PASS  K1 control groups read neither stump's quantity North Arm's monitored lights against its unmonitored (the same outages, seen the night they fail) read its unmonitored dark hours in 2027-28 as 1451 h (earned 44795 to 60032); East Passage's lanterns that never ran low against those that did read its monitored unavailable hours as 0 h (earned 2576 to 4077)
-PASS  K2 each stump misses on both sides           S1 lost lands R1 on 0 and 0 districts, below; over-corrected (from the last known good) on 0 and 0, above; North Arm 4302 and 154173 h against 44795 to 60032. S2 lost lands R2 on 1 and 1, below; at the top of the range on 0 and 0, above; East Passage 525 and 5120 h against 2576 to 4077
-PASS  K3 rules of thumb miss each stump's quantity North Arm at the report or the find 4302, half way 81742, the last known good 154173, finds half way, reports as logged 8612, finds from the last known good, reports as logged 13383; East Passage at the maker's setting 1485, the top of the range 5120, dawn volts under 12.00 525, dawn volts under 12.10 525, dawn volts under 12.30 1844, the middle of the range 2365; every setting misses; no hedge strength lands both
-PASS  K4 no single strength files the call         S1 placed a share f of the interval back, S2 right: 19 settings, 0 file the call; both corrections at a fraction h: 9 settings, 0 file the call; one pair for every lantern, S1 right: 45 settings, 0 file the call
-PASS  K5 the best simple estimator                 a constant report chance per district and the record's battery-save level carried forward files Harbour Entrance, Main Channel and earns 44 on the v6 rubric
-PASS  K6 every truth inside its band               the world's own figures earn every item (seven or more of nine districts inside each band, the rates inside theirs); R2 monw: Main Channel, Inner Basin outside its band, 7 of 9 inside; the S1 fit from two starts lands North Arm's dark hours 52326 and 52326; a restart from the optimum moves the fit's log-likelihood by 5.4e-09; the year just ended is graded on the posterior at the world's own rates (the hours realized: 690 757 668 1490 13261 41721 13127 1921 7572)
-PASS  K7 members                                   9 districts
-PASS  K8 S1 identified by                          the inspections that found a light dark or lit, against the traffic logged each night it could have been reported, give the report chance per passage; every two-group comparison logs both groups from the report, so the nights before it are missing on both sides
-PASS  K8 S2 identified by                          each lantern's overnight drop falls to the battery-save draw below its setting and recovers past its restore, given the capacity fitted on its full nights; both depots log LIT either way, so no comparison of logged hours sees the setting
-PASS  K halfway routes miss the call               S1 won, S2 at the maker's setting: wrong call, 58; S1 won, S2 as one fitted pair for the fleet: wrong call, 58; S2 won, S1 dated half way: wrong call, 58; S2 won, S1 by prevalence over incidence: wrong call, 58; S2 won, S1 as a constant report chance per district: wrong call, 58; S2 won, S1 on the record's mean traffic: wrong call, 71; S1 won, S2 pair right and the record's level carried forward: wrong call, 71; one_fact_S1: wrong call, 58; one_fact_S2: wrong call, 58; hedge:50 per cent of the full correction: wrong call, 30
-
+```
 | Member | Line | Golden | Family spread | Reflex route | Direct | Rigorous | Opened by |
 |---|---|---|---|---|---|---|---|
-| East Passage | top-k | 1.435 | 0.32 | -0.6654 | -0.6654 | -0.2038 | S2 |
-| Harbour Entrance | top-k | 0.9322 | 0.126 | 0.2517 | 0.2517 | 0.8686 | forced |
-| Inner Basin | top-k | 0.702 | 0.328 | -2.665 | -2.665 | 0.2927 | forced |
-| Kelp Bay | top-k | -0.05409 | 0.542 | -2.486 | -2.486 | -1.798 | forced |
-| Main Channel | top-k | 1.119 | 0.253 | 0.3804 | 0.3804 | 0.5957 | forced |
-| Marina Approach | top-k | -0.3971 | 0.15 | -2.626 | -2.626 | -0.6461 | forced |
-| North Arm | top-k | 3.705 | 0.516 | -2.411 | -2.411 | -1.844 | S1 |
-| Outer Banks | top-k | -0.3322 | 0.198 | -2.418 | -2.418 | -1.101 | forced |
-| Southern Reach | top-k | 0.3744 | 0.249 | -2.497 | -2.497 | -1.083 | forced |
+| Arnmouth | 8 | 12.09 | 1.44 | 12.02 | 10.62 | 12.54 | forced |
+| Brackley Quay | 8 | 11.16 | 0.549 | 7.028 | 6.598 | 7.641 | forced |
+| Carran | 8 | 11.22 | 0.339 | 6.62 | 6.881 | 7.817 | S1 |
+| Dunlin Bay | 8 | 6.659 | 0.595 | 4.92 | 5.339 | 5.574 | forced |
+| Elmsford | 8 | 11.06 | 0.207 | 6.936 | 7.072 | 7.216 | S2, S3 |
+| Fennick | 8 | 6.52 | 0.237 | 5.995 | 5.995 | 6.436 | forced |
+| Glenarrow | 8 | 2.371 | 0.362 | 1.993 | 1.993 | 2.263 | forced |
+| Hallowmoss | 8 | 9.037 | 0.214 | 8.841 | 8.841 | 8.956 | forced |
 
-| Run route | Call | East Passage | Harbour Entrance | Inner Basin | Kelp Bay | Main Channel | Marina Approach | North Arm | Outer Banks | Southern Reach |
-|---|---|---|---|---|---|---|---|---|---|---|
-| calibrated | wrong | -0.2219 | 0.9007 | 0.9723 | -1.579 | 0.5893 | 0.3012 | -0.4857 | -1.068 | 0.4154 |
-| cutoff | wrong | -0.6654 | 1.103 | 1.578 | -1.549 | 0.3804 | 0.9542 | -1.259 | -1.625 | -0.9426 |
-| generous | wrong | 7.536 | 5.936 | 6.73 | 19.61 | 5.039 | 6.391 | 16.76 | 3.847 | 4.425 |
-| hedge | wrong | -0.6654 | 0.2517 | -2.665 | -2.486 | 0.3804 | -2.626 | -2.411 | -2.418 | -2.497 |
+| Run route | Call | Arnmouth | Brackley Quay | Carran | Dunlin Bay | Elmsford | Fennick | Glenarrow | Hallowmoss |
+|---|---|---|---|---|---|---|---|---|---|
+| calibrated | wrong | 12.76 | 7.866 | 8.245 | 5.778 | 7.653 | 6.861 | 2.582 | 9.077 |
+| cutoff | wrong | 11.84 | 7.941 | 7.833 | 5.739 | 6.862 | 6.02 | 1.999 | 8.841 |
+| generous | wrong | 12.27 | 18.2 | 20.52 | 11.85 | 12.34 | 6.769 | 2.624 | 9.165 |
+| hedge | wrong | 12.02 | 6.413 | 6.62 | 4.92 | 7.072 | 5.995 | 1.993 | 8.841 |
 
-| Figure | Step | Golden | Band (3% floor) | S1 lost | S2 lost | Reflex route |
-|---|---|---|---|---|---|---|
-| R1 hours dark per unmonitored outage beginning in 2027-28 | R1 | 9 | 7.333 to 9 | moves | - | lost |
-| R1 hours the unmonitored lights were dark, October 2026 to September 2027 | R1 | 9 | 7.333 to 9 | moves | - | lost |
-| R2 hours the monitored lanterns are unavailable in 2027-28 | R2 | 9 | 7.333 to 9 | - | moves | lost |
-| R2 hours the monitored lanterns were unavailable, October 2026 to September 2027 | R2 | 9 | 7.333 to 9 | - | moves | lost |
-| R3 outages on unmonitored lights in 2027-28 | R3 | 9 | 8.333 to 9 | - | - | earned |
-| R3 outages per lit year, fixed beacon | R3 | 0.4557 | 0.4165 to 0.4965 | - | - | earned |
-| R3 outages per lit year, floating buoy | R3 | 0.6462 | 0.5823 to 0.6899 | - | - | earned |
-
-| Step | Stumps | Share |
-|---|---|---|
-| R1 | S1 | 27.5 |
-| R2 | S2 | 27.5 |
-| R3 | none (demanding) | 20.0 |
+| Figure | Step | Golden | Band (3% floor) | S1 lost | S2 lost | S3 lost | Reflex route |
+|---|---|---|---|---|---|---|---|
+| F1 | R1 | 5.186 | 4.984 to 5.536 | moves | - | - | lost |
+| F2 | R1 | 5.494 | 5.062 to 5.662 | moves | - | - | lost |
+| F3 | R2 | 4.499 | 3.902 to 4.765 | - | moves | - | lost |
+| F4 | R2 | 6.268 | 6.213 to 6.304 | - | moves | - | lost |
+| F5 | R3 | 5.728 | 5.557 to 6.169 | - | - | moves | lost |
+| F6 | R3 | 4.793 | 4.563 to 5.088 | - | - | moves | lost |
 
 | Route | Call | v6 rubric |
 |---|---|---|
 | golden | right | 100 |
-| R1 lost alone | wrong | 58 |
-| R2 lost alone | wrong | 58 |
-| R1 and R2 lost | wrong | 30 |
-| reflex route (every stump lost) | wrong | 30 |
-| rigorous standard route | wrong | 30 |
-| calibrated run route | wrong | 30 |
-| cutoff run route | wrong | 30 |
-| generous run route | wrong | 30 |
-| hedge run route | wrong | 30 |
-
-PASS  shape                                    9 members, 2 stumps (two or more of each)
-PASS  golden files the truth's call            golden ('East Passage', 'North Arm'), truth ('East Passage', 'North Arm')
-PASS  variant battery                          3173 variants, the call holds under every one
-PASS  lattice complete                         every stump alone, all together, all but one
-PASS  reflex route misses the call             open members: East Passage, Harbour Entrance, Main Channel, North Arm
-PASS  stump S1                                 dropped alone moves its member North Arm (worth 6.09, 11.8 times the family's spread 0.516); fixed alone on the reflex route still misses
-PASS  stump S2                                 dropped alone moves its member East Passage (worth 1.23, 3.8 times the family's spread 0.32); fixed alone on the reflex route still misses
-PASS  no easier route on an open member        the direct and the rigorous standard routes land wrong on every open member
-PASS  distinct wrong answers                   2 distinct wrong calls across the lattice, 2 among the single drops
-PASS  falsification check                      golden off by 0.0151; rivals off by no battery-save 0.182, one pair for every lantern at the fleet's median fitted pair 0.182, the maker's setting 0.182, the top of the range 0.181
-PASS  run routes listed                        the four routes the runs take are implemented: calibrated, cutoff, generous, hedge
-PASS  run routes land wrong                    each files a wrong call: calibrated ('Harbour Entrance', 'Inner Basin'); cutoff ('Harbour Entrance', 'Inner Basin'); generous ('Kelp Bay', 'North Arm'); hedge ('Harbour Entrance', 'Main Channel'); with 88 further settings, every one wrong
-PASS  stump S1 two-sided                       lost alone and over-corrected alone both file a wrong call (over: ('Kelp Bay', 'North Arm'))
-PASS  stump S2 two-sided                       lost alone and over-corrected alone both file a wrong call (over: ('Inner Basin', 'North Arm'))
-PASS  stumps on different axes                 axes: what, when
-PASS  three or more independent steps, two or more hard 3 steps, 2 hard (R1 hard: S1; R2 hard: S2; R3 demanding: no stump)
-PASS  graded figures by step                   every figure in one step; criteria per step: R1 2, R2 2, R3 2
-PASS  every graded figure banded by the battery each figure's band holds its twelve or more variants
-PASS  steps independent (the pair test in arithmetic) no figure moves with another step's stump
-PASS  each hard step falls with its own stump  each hard step loses half its points or more when its stumps are lost
-PASS  points shape                             shares R1 27.5, R2 27.5, R3 20.0 (20 to 30, never above 30; total 75.0, about 75); largest item 13.8 (under 20)
-PASS  one hard step lost (the client's 0.60 to 0.75) R1 lost alone earns 58; R2 lost alone earns 58 (by the client's construction one missed step never clears the bar; the run must miss two)
-PASS  two hard steps lost, the run lands under the bar R1+R2 lost earns 30 (45 or under; the bar is the pair's average under 50, built against the strongest careful run)
-PASS  the reflex route on the v6 rubric        every stump lost earns 30 (35 or under; 10 of it is instruction following)
-PASS  one stump fixed alone earns more, a third at most S1 fixed alone earns 58; S2 fixed alone earns 58
-PASS  the rigorous standard route on the v6 rubric it earns 30 (45 or under: the most rigorous standard design misses two hard steps)
-PASS  the calibrated route on the v6 rubric    it earns 30 (45 or under; built against the strongest careful run)
-PASS  the cutoff route on the v6 rubric        it earns 30 (45 or under; built against the strongest careful run)
-PASS  the generous route on the v6 rubric      it earns 30 (45 or under; built against the strongest careful run)
-PASS  the hedge route on the v6 rubric         it earns 30 (45 or under; built against the strongest careful run)
-PASS  stump S1 coded one-fact catch check      the one-step fix once named misses the call and keeps 0% of step R1 (the step stays hard once named)
-PASS  stump S2 coded one-fact catch check      the one-step fix once named misses the call and keeps 0% of step R2 (the step stays hard once named)
-PASS  open members opened by different stumps  2: North Arm by S1; East Passage by S2
-CORE PASS level 4  task33
+| R1 lost alone | right | 75 |
+| R2 lost alone | right | 75 |
+| R3 lost alone | right | 75 |
+| R1 and R2 lost | wrong | 35 |
+| R1 and R3 lost | wrong | 35 |
+| R2 and R3 lost | wrong | 35 |
+| S1 fixed alone | wrong | 35 |
+| S2 fixed alone | wrong | 35 |
+| S3 fixed alone | wrong | 35 |
+| reflex route (every stump lost) | wrong | 10 |
+| rigorous standard route | wrong | 10 |
+| calibrated run route | wrong | 10 |
+| cutoff run route | wrong | 10 |
+| generous run route | wrong | 35 |
+| hedge run route | wrong | 10 |
 ```
 
-`python3 core.py --sweep`, run once as a report before the repair of pass 1 and not re-run (seeds 11 to 18; the call is the only row that would block, and it holds on all eight):
+Each figure on the run routes (core.py): F1 generous 12.15, calibrated 3.58, hedge 3.22, cut-off 3.94; F2 13.71, 3.91,
+3.14, 4.35; F3 4.36, 2.79, 2.13, 2.93; F4 6.33, 4.11, 4.38, 4.16; F5 6.81, 4.34, 3.48, 3.49; F6 6.01, 3.54, 2.70, 2.70.
+The cut-off family (window since 2024, 2025, 2026 with the maker's correction above 60, 90, 120 mm/h) files a wrong
+call at every setting (Elmsford under the line on all; Brackley Quay 7.58 to 8.37, Carran 7.39 to 8.47).
+
+Battery refusals printed by core.py:
 
 ```
-seed 11  level 4  call East Passage, North Arm (truth same)  nearest approach 0.291  S1+S2 30, rigorous 30, generous 30, calibrated 30, hedge 30, cutoff 30, k5 44  (90 s)  failing: K halfway routes miss the call
-seed 12  level 4  call East Passage, North Arm (truth same)  nearest approach 0.239  S1+S2 30, rigorous 30, generous 30, calibrated 30, hedge 30, cutoff 30, k5 44  (86 s)
-seed 13  level 4  call East Passage, North Arm (truth same)  nearest approach 0.200  S1+S2 30, rigorous 30, generous 30, calibrated 30, hedge 30, cutoff 30, k5 44  (91 s)  failing: K6 every truth inside its band; K halfway routes miss the call
-seed 14  level 4  call East Passage, North Arm (truth same)  nearest approach 0.330  S1+S2 30, rigorous 30, generous 30, calibrated 30, hedge 30, cutoff 30, k5 44  (122 s)  failing: K halfway routes miss the call
-seed 15  level 4  call East Passage, North Arm (truth same)  nearest approach 0.061  S1+S2 30, rigorous 30, generous 30, calibrated 30, hedge 30, cutoff 30, k5 44  (87 s)  failing: K6 every truth inside its band
-seed 16  level 4  call East Passage, North Arm (truth same)  nearest approach 0.293  S1+S2 30, rigorous 30, generous 30, calibrated 30, hedge 30, cutoff 30, k5 44  (84 s)  failing: K6 every truth inside its band; K halfway routes miss the call
-seed 17  level 4  call East Passage, North Arm (truth same)  nearest approach 0.264  S1+S2 30, rigorous 30, generous 30, calibrated 30, hedge 30, cutoff 30, k5 44  (91 s)
-seed 18  level 4  call East Passage, North Arm (truth same)  nearest approach 0.313  S1+S2 30, rigorous 30, generous 30, calibrated 30, hedge 30, cutoff 30, k5 58  (103 s)  failing: K3 rules of thumb miss each stump's quantity; K5 the best simple estimator; K halfway routes miss the call
-SWEEP 2 of 8 seeds pass every row; calls: East Passage, North Arm on 8
+battery refusals:
+  Brackley Quay: ordinary regression's extended floods sd 0.434 against the town's paired floods sd 0.486 (F 1.26): refused, it shrinks the spread
+  Elmsford: ordinary regression's extended floods sd 0.539 against the town's paired floods sd 0.611 (F 1.28): refused, it shrinks the spread
+  Brackley Quay: quarterly amplitude against surveyed depth r 0.89; before the programme sd 0.0125 m; a constant amplitude refused (the post-2022 quarters sit 2.6 sd above it)
+  Carran: quarterly amplitude against surveyed depth r 0.91; before the programme sd 0.0141 m; a constant amplitude refused (the post-2022 quarters sit 3.2 sd above it)
+  Carran gauge: field-check loss 0.00099 per mm/h at installation, wear 0.000343 per year (maker 0.0010): one loss for the gauge's life refused (slope t 11.7)
+  Elmsford gauge: field-check loss 0.00077 per mm/h at installation, wear 0.000376 per year (maker 0.0010): one loss for the gauge's life refused (slope t 12.3)
+  half-year tide analyses: 3 of the programme's periods hold a campaign (2021.50, 2022.50, 2023.50); refused, the quarterly analyses break at every campaign
+  Brackley Quay skew-surge spread: October and March 0.162 m, November to February 0.164 m, April to September 0.080 m; a November-to-February season refused
+  Carran skew-surge spread: October and March 0.167 m, November to February 0.174 m, April to September 0.086 m; a November-to-February season refused
+  Carran gauge: field checks' squared misfit, straight wear 0.0179, compounding wear 0.1275 (ratio 7.11); the compounding wear refused
+  Elmsford gauge: field checks' squared misfit, straight wear 0.0200, compounding wear 0.2248 (ratio 11.25); the compounding wear refused
 ```
 
-Unobserved part: each district's unavailable hours of darkness in 2027-28. No record holds two parts of it: the nights an unmonitored light is dark before a mariner, a pilot or a round notices it (the fault report carries the report or find, never the night it went dark), and the nights a monitored lantern runs in battery-save at 40 per cent (its status reads LIT, and no register holds the setting it switches at). Both reach a year no record covers, and so does the third part, how many outages next year brings once 18 of Outer Banks' buoys are piled as beacons.
-Instruments: the fault reports see each unmonitored outage from its report or find to its repair (blind before the report; read raw they file 48.2 hours a outage and 3,628 hours dark in the year just ended for North Arm, against 586.0 and 48,179). The inspection rounds see each unmonitored light lit or dark on the visit night (blind between visits). The AIS counts see the traffic that could report a dark light, night by night and by class (blind to whether anyone did). The telemetry sees each lantern's dusk and dawn volts and LIT or FAULT (blind to intensity; read raw it files 524.8 hours for East Passage's monitored lanterns in 2027-28 and 587.2 in the year just ended, the logged faults and disconnects only). The solar record sees 62 years of daily exposure (blind to the lanterns). The datasheet gives the draw at full and at 40 per cent, the factory pair and the adjustable range (blind to any lantern's own pair). The works programme names the 18 buoys and the date (blind to the rate either structure fails at).
-Referee: none is shipped. No slice of the files observes when an outage began or which LIT nights were dimmed, so the calibrated route has nothing to calibrate on end to end; the falsification slice (each depot's mean overnight drop over its full-intensity drop on nights whose dusk volts sit between 12.30 and 12.44 V since a dawn under 12.20 V) is the check: the golden's pairs miss the slice's observed drop ratios by 0.0151, and every rival by 0.181 to 0.182 (no battery-save, one pair for every lantern at the fleet's median fitted pair, the maker's setting, the top of the range).
-Strongest standard route: step 1: a survival model of the time from the last known-good point to the report or find, with the find as interval-censored, fitted by district and carried forward at the record's rates (the rigorous route): North Arm 96.4 hours a outage (band 541.0 to 631.2) and 6,694 hours dark in the year just ended (band 44,508 to 51,951), two and none of nine districts inside, refuted by the AIS counts (the report chance per passage is one figure across districts once traffic is in the model, and North Arm's traffic in the last three seasons is under half the record's earlier level). Step 2: the telemetry's FAULT nights plus every night whose dawn volts fall under the maker's battery-save setting (the rigorous route's S2): East Passage 1,484.7 hours in 2027-28 (band 2,741.9 to 3,742.5), five and one of nine districts inside, refuted by the falsification slice (the maker's pair misses the slice's observed drop ratios by 0.182, the golden's pairs by 0.0151). The rigorous route files Harbour Entrance and Main Channel and earns 30.
-Said out loud: S1: "an unmonitored light is dark from the night it fails, not from the night it is reported or found"; still left: the spells between known-good points assembled, the outage rate and the report chance fitted jointly on the traffic, the projection on last season's traffic and the plan, the posterior over the year just ended with the spells still unseen at its end. S2: "a monitored lantern logs LIT while it runs in battery-save at 40 per cent of its rated intensity"; still left: capacity by age on the full nights, each lantern's pair from its drops, the replay over 62 seasons from its last state, the replay of the year just ended on the recorded volts, the faults added.
-Worth: S1 on North Arm: 6.09 percentage points, 11.8 times the family's spread of 0.516. S2 on East Passage: 1.23 percentage points, 6.4 times the family's spread of 0.192.
-Regimes: S1's correction (the report chance per passage, one across districts) is checked on the six districts whose traffic did not step (Harbour Entrance, Main Channel, Inner Basin and East Passage, and the two with leisure growth, whose traffic moves smoothly), cannot be checked against any record of onset anywhere, and matters most where traffic fell (North Arm, Kelp Bay, Southern Reach); the basis is the AIS counts. S2's correction is checked on the lanterns whose dawn volts reach the setting band in the record (the low lanterns of eight districts), cannot be checked on the lanterns that never ran low, and fails at the maker's pair on the South depot's lanterns; the basis is each lantern's drops.
-Sharp: S1: (1) the reflex route passes the monthly return's own figures and a year-by-year hold-out; (2) the right route commits to a report chance per passage and to last season's traffic for next year; (3) the evidence is in the inspection rounds and the AIS counts, not the fault reports; (4) the correction is small where pilots report within a night or two and large where the ferry went; (5) its own figures are step 1's two, by district. S2: (1) the reflex route reproduces the LIT share exactly; (2) the right route commits to a pair per lantern and to a replay from each lantern's last state over the full climate record; (3) the evidence is in the overnight volts at the fitted capacity, not the status; (4) the correction is nil on lanterns that never run low and large on the South depot's low lanterns; (5) its own figures are step 2's two, by district.
-Earns (v6 rubric, each step's per-district figure one item "at least 7 of the 9 districts inside their bands", step 3's counts "at least 8 of the 9", the two rates one item): golden 100; step 1 lost alone (S1) 58, filing Harbour Entrance and Main Channel; step 2 lost alone (S2) 58, filing Main Channel and North Arm; both hard steps lost (the reflex route) 30, filing Harbour Entrance and Main Channel; the rigorous standard route 30; the run routes: calibrated 30, cut-off 30, generous 30, hedge 30; S1 fixed alone on the reflex route 58, S2 fixed alone 58; K5's best simple estimator 44; the halfway routes: S1 won with S2 at the maker's setting 58, with one fitted pair for the fleet 58, S2 won with S1 dated half way 58, by prevalence over incidence 58, as a constant report chance per district 58, on the record's mean traffic 71, S1 won with S2's pairs right and the record's battery-save level carried forward 71, each stump's one-step fix 58, both corrections at half strength 30. Every one files a wrong call. Graded district by district instead (each district its own item, the sensitivity in core.py's `ent` column), the rigorous route earns 42, the calibrated route 47, the cut-off 38, K5 48 and the reflex route 33. The figures the reflex route still lands are step 3's (20 points): step 3 is the demanding step every careful run makes, and skipping it flips the call alone (Main Channel and North Arm, 65).
+Last line: `CORE PASS level 5  task33`.
+
+Unobserved part: the 2027 alert count per town is a forward expectation no record holds. The tide record carries a
+channel that was 8.0 m until 2021, dredged to 11.5 m by October 2023 and silting at 0.70 m a year since (9.2 m at the
+end of 2026); 2027 runs at about 9.1 m until the April maintenance dredge back to 11.5 m (year mean 10.61 m against
+9.58 m in 2026). Brackley Quay's and Elmsford's river gauges began in 2019, inside eight years with fewer and smaller
+frontal floods (rate x0.62, log peak -0.18); the upstream gauge's 40 years hold the climate but not the towns'
+tributary floods. Each rain gauge's tip record understates intense rain by a loss that grows from the maker's
+new-bucket figure (0.0010 per mm/h) at the pivot's renewal along the gauge's own wear.
+Instruments: (1) the tide gauges' high waters 2012 to 2026 at Arnmouth, Brackley Quay, Carran and Dunlin Bay, blind to
+the 2027 channel; read raw over the last five years they file Brackley Quay 6.60 and Carran 6.88 total alerts (the
+direct route); (2) the hydrographic office's 2027 tables (constants of its 2022 analysis), blind to everything after
+2022, filing Brackley Quay 3.22 and Carran 3.14 coastal alert tides; (3) the port's half-yearly channel surveys and
+its 2027 plan, which see the depth and not the tide; (4) the town river gauges (2019 on), blind to the long climate,
+and the upstream gauge (1987 on), blind to tributary floods; read raw the town gauges file Brackley Quay 3.17 and
+Elmsford 4.83 river alert floods; (5) the tips, blind to the bucket's loss; read raw they file Carran 3.48 and
+Elmsford 2.70 surface-water alert storms; (6) the monthly field checks from 2022, which see the loss at a test rate
+on the check's date only; (7) Glenarrow's weighing gauge beside its tipping bucket from 2021, the referee.
+Referee: Glenarrow's weighing gauge beside its tipping bucket, 2021 to 2026, the sum of each storm's wettest 60
+minutes (Glenarrow is no member's deciding stream and the weighing gauge loses nothing): truth 2053.8 mm, golden
+2053.4 (off 0.34); nominal tips 1944.7 (off 109), the maker's correction 2000.1 (off 53.7), the field checks'
+average loss on the hour 2036.1 (off 17.6), the checks' average loss held for the record 2063.8 (off 10.0). It
+covers no member's target and does not score the 2027 count; read raw (the tips) it files 1944.7.
+Strongest standard route: per open member, the most rigorous standard design is a harmonic analysis of 2026 for the
+tide, an ordinary regression of town peaks on upstream peaks with its residual spread integrated for the river, and
+the maker's dynamic calibration minute by minute for the rain: Brackley Quay 7.64, Carran 7.82, Elmsford 7.22, all
+under the line. Refuted by: the surveys and the 2027 plan (the 2026 channel is 1.0 m shallower than 2027's), the
+upstream record's eight-year dry spell and the town peaks with no upstream peak, and the field checks' loss at two to
+seven times the maker's figure.
+Said out loud: S1 "the tide inside the firth follows the channel's depth, and the port dredges the channel back to
+11.5 m in April 2027" leaves the quarterly analyses with nodal correction, the depth relation's form, the surge
+distribution by season and the exceedance sum (4 steps). S2 "a regression of the town's floods on the upstream
+gauge's understates their spread and misses the town's own tributary floods" leaves pairing the peaks, the
+variance-keeping line, the long-run rate and size of the extended floods and the tributary floods' rate and size (4).
+S3 "each tipping bucket under-records hard rain, and more every year as its pivot wears" leaves the loss model per
+mm/h, the anchor at the renewal, the wear fitted per gauge, the minute-by-minute inversion and the 60-minute maxima's
+tail (4).
+Worth: S1 2.36 on Carran (7.0 times the family's spread 0.339); S2 2.03 on Elmsford (9.8 times 0.207); S3 2.10 on
+Elmsford (10.1 times 0.207). Bands: F1 4.98 to 5.54, F2 5.06 to 5.66, F3 3.90 to 4.77, F4 6.08 to 6.46 (3 per cent
+floor), F5 5.56 to 6.17, F6 4.56 to 5.09.
+Regimes: S1 checked on Arnmouth (open coast, no depth relation, r about 0) and on the pre-2021 quarters (amplitude
+flat at 8.0 m, sd 0.0125 m), fails at Brackley Quay, Carran and Dunlin Bay (r 0.89 and 0.91 against depth). S2
+checked at Fennick and Hallowmoss (40-year town records), fails at Brackley Quay and Elmsford. S3 checked at
+Glenarrow (the weighing gauge), fails at every gauge renewed before 2016 (Carran 2008, Elmsford 2009).
+Sharp: S1, the remedy is a fitted relation read at a filed plan (the 2027 depth), not a filter; the shortcut is the
+field's own (published tables, the latest year's analysis); the referee is the pre-2021 flatness and Arnmouth; the
+error is 1.5 to 2.4 alerts per town; once named the form of the relation and the exceedance sum remain. S2, the remedy
+is MOVE.1 on paired floods plus the unpaired floods at their own rate; the shortcut is the textbook regression
+(shrinks extended floods, F 1.26 to 1.28) and the inner join; the referee is the town records at Fennick and
+Hallowmoss; 1.4 to 2.0 alerts; once named the variance-keeping line and the tributary rate remain. S3, the remedy is
+a per-gauge loss path anchored at the renewal and inverted per minute; the shortcuts are the tips, the maker's
+figure (L22) and the checks held as a level (L86); the referee is Glenarrow's weighing gauge; 1.8 to 2.3 alerts;
+once named the anchor, the wear fit and the per-minute inversion remain.
+Earns: one hard step lost 75 each (the call holds, profile pairs); any two lost 35; reflex 10; rigorous 10;
+calibrated 10, cut-off 10, generous 35, hedge 10; each stump fixed alone on the reflex route 35.
+
+## Build brief
+
+World: Lorne Firth Council (west of Scotland, an invented firth at 55.9 N) runs a flood warning service for eight
+towns: Arnmouth and Dunlin Bay on the firth's outer shore (Dunlin Bay inside the dredged reach, Arnmouth outside it),
+Brackley Quay and Carran up the firth beside Lorne Firth Port, Elmsford, Fennick, Glenarrow and Hallowmoss inland on
+the river system. Four tide gauges (2012 on) write high waters to the council's telemetry; the port's hydrographic
+surveys (half-yearly) and its dredging log record the channel; the hydrographic office publishes 2027 tables from its
+2022 analysis. River gauges: the upstream gauge since 1987, Fennick and Hallowmoss long records, Brackley Quay and
+Elmsford since 2019 (new telemetry). Eight tipping-bucket rain gauges (0.2 mm buckets) log tips by the minute; until
+its pivot renewal a gauge was serviced yearly with a new pivot (the asset register files each renewal: Arnmouth
+2019.4, Brackley Quay 2016.6, Carran 2008.3, Dunlin Bay 2018.1, Elmsford 2009.7, Fennick 2021.2, Glenarrow 2020.5,
+Hallowmoss 2017.8); the 2022 maintenance contract added a monthly dynamic field check (a rate between 20 and 150 mm/h,
+the volume per tip measured). Glenarrow has a weighing gauge beside its bucket since 2021. core.py's dials: COAST,
+CAMPAIGNS, PLAN_2027, DESIGN_DEPTH, SILT, OFFICE0/1, RIVER, DRY, OV0, PLUV, K_MAKER, CHK0, SEED 33.
+Frozen: every dial above; the golden estimators (tide_model "golden" quarterly on surveyed depth read at depth(T_FWD)
+with the plan; const at Arnmouth; coastal_est with the empirical surge distribution by October-to-March season and an
+exponential tail past the 97th percentile; river_est "golden" MOVE.1 plus local floods by a normal fit over the
+town's own years; long records at Fennick and Hallowmoss; pluv_est form "anchored" per minute with rate_over's
+exponential tail over 0.55 T); the line 8.0; the shortcuts and run routes as coded; the battery (45 variants) and
+its refusals; the figures F1 to F6 and their steps.
+Files (each from the process that writes it):
+- tide_gauge_high_waters.csv (telemetry export, about 42,400 rows: gauge, time, height above chart datum; gaps,
+  a datum note across a 2018 gauge relocation at Dunlin Bay, duplicated rows after a modem retry): the large CSV.
+- monthly_mean_sea_level.csv (the gauges' monthly means, 720 rows).
+- hydrographic_surveys.csv (the port: survey date, reach, maintained depth; half-yearly) and dredging_log.xlsx
+  (campaign dates, volumes, depth achieved): depth only, never tide.
+- port_dredging_plan_2027.pdf (the port's plan: the April 2027 maintenance dredge to 11.5 m; the 2029 phase to the
+  13.5 m design depth).
+- tide_tables_2027.csv (the hydrographic office's predicted high waters at the four gauges, from its 2022 analysis).
+- river_peaks.csv (peaks over threshold: station, time, peak flow; upstream 1987 on, Fennick and Hallowmoss long, the
+  two young gauges 2019 on; two station codes across the 2019 telemetry change) and river_gauge_register.xlsx.
+- rain_gauge_tips.csv (minute tip counts per gauge per storm, 2012 to 2026, several hundred thousand rows; duplicate
+  uploads, clock offsets after battery swaps): the second large CSV.
+- rain_gauge_field_checks.csv (monthly from 2022: gauge, date, test rate, volume per 100 tips; rates entered in mm/h
+  and in mm/min across two contractors) and rain_gauge_asset_register.xlsx (model, installation, pivot renewal).
+- tipping_bucket_manual.pdf (the maker's manual: dynamic calibration of a new bucket, loss 0.0010 per mm/h, how a
+  field check is run).
+- glenarrow_weighing_gauge.csv (2021 on, minute depths).
+- flood_warning_policy_2027.pdf (the governing document): the frequent-alert list (8.0 expected alerts in the coming
+  year); a coastal alert tide is a high water at or above the town's alert level (table); a river alert flood is a
+  peak at or above the town's warning flow, peaks 72 hours apart; a surface-water alert storm is a storm whose rain
+  in any 60 consecutive minutes reaches the town's threshold (table), the rain that fell, not the tips; the coming
+  year is expected under that year's planned conditions on the long-run climate of each record.
+- Distractors (unlabelled): flood_line_calls_2024_2026.csv, coastal_defence_inspections.xlsx.
+Never filed: any sentence that the tide follows depth or that tide tables go stale; any sentence on a regression's
+spread, on floods the upstream gauge misses, or on a dry spell; the word wear or any statement that the loss grows
+with age; a table of amplitudes by quarter; a fitted loss per gauge; any file that scores a 2027 count or ranks the
+towns; the design note's vocabulary (MOVE, nodal, anchor, pairs).
+Goldens: flood_alerts_2027_by_town.csv (town, coastal alert tides, river alert floods, surface-water alert storms,
+total; figures.json F1 to F6 and the totals) and frequent_alert_list_2027.xlsx (first sheet: the list and the call;
+one sheet per step with its estimator, the rivals and the battery; a routes sheet with the shortcuts' figures).
+Free: texture, the distractors' content, document genres beyond the policy, the people (Alexandra Thompson, Donald
+Warren, Martyn Jones from guard.py names), file names beyond the roles above.
+To be rewritten by the build (architecture 2 files, not touched here): generator/build.py, checks.py, deliver.py,
+docs.py, effort.json, figures.json, metadata.py, pack.py, reader.py, results.py, verify.py, world.py, writeup.py.
 
 ## Independent steps
 
 | Step | Kind | Stumps | Own result | Share |
 |---|---|---|---|---|
-| Independent step 1: how long an unmonitored outage leaves its light dark | hard | S1 | by district, the average hours an unmonitored outage beginning in 2027-28 leaves its light dark (North Arm 586.0 hours, band 541.0 to 631.2) and the hours the unmonitored lights were dark from October 2026 to September 2027 (North Arm 48,179 hours, band 44,508 to 51,951) | 27.5 |
-| Independent step 2: the hours a monitored lantern is unavailable | hard | S2 | by district, the monitored lanterns' unavailable hours in 2027-28 (East Passage 3,073 hours, band 2,742 to 3,743) and from October 2026 to September 2027 (East Passage 2,324 hours, band 2,110 to 2,493) | 27.5 |
-| Independent step 3: how often the unmonitored lights fail | demanding | none | the authority-wide outage rate per lit year of a beacon (0.456, band 0.417 to 0.497) and of a buoy (0.646, band 0.582 to 0.690), and by district the expected outages on unmonitored lights in 2027-28 with the works plan (Outer Banks 20.2, band 18.3 to 21.8; North Arm 89.3, band 80.1 to 96.1; graded on eight of nine districts, the bands holding the counts at the corners of the rates' bands) | 20 |
+| Independent step 1: the 2027 coastal alert tides on the redredged firth | hard | S1 | expected coastal alert tides per town in 2027 (Brackley Quay 5.19, Carran 5.49) | 25 |
+| Independent step 2: the 2027 river alert floods at the young town gauges | hard | S2 | expected river alert floods per town in 2027 (Brackley Quay 4.50, Elmsford 6.27) | 25 |
+| Independent step 3: the 2027 surface-water alert storms from the tips | hard | S3 | expected surface-water alert storms per town in 2027 (Carran 5.73, Elmsford 4.79) | 25 |
 
-Pair test: from core.py: with S2 lost alone (step 2 left out) step 1 lands 9 and 9 of nine districts and step 3 lands 9 with both rates; with S1 lost alone (step 1 left out) step 2 lands 9 and 9 and step 3 9 with both rates, so no figure of one step moves with another step's stump (corelib's row `steps independent`). Each step left out alone and in pairs, with the call: step 1 left out files Harbour Entrance and Main Channel (58); step 2 left out, Main Channel and North Arm (58); step 3 left out (last year's logged outages in place of the expected count, 6 of nine districts inside, eight needed), Main Channel and North Arm (65); steps 1 and 2, Harbour Entrance and Main Channel (30); steps 1 and 3, Harbour Entrance and Main Channel (38); steps 2 and 3, Main Channel and North Arm (38); all three, Harbour Entrance and Main Channel (10). Step 1's figures use no count (the hours an outage leaves its light dark are fixed by the report race, the rounds and the repair, whatever the rate), step 2's use neither, and step 3's rates and counts use no report chance and no battery-save pair.
-Combine: each district's expected unavailability over 2027-28 is the unmonitored lights' expected outages (step 3) times the hours each leaves its light dark (step 1), plus the monitored lanterns' unavailable hours (step 2), over the district's aid-hours of darkness, less its category target; East Passage (1.43 percentage points over) and North Arm (3.71 over) are the two furthest short; Main Channel is third at 1.12. The district figure needs all three steps and is not graded; only the call is.
-Points shape: from core.py's v6 table: shares 27.5 (step 1), 27.5 (step 2) and 20 (step 3), 75 in all; two items a step, the largest 13.75 (under 20); one hard step lost alone 58; both hard steps lost 30 (45 or under); the reflex route 30 (35 or under); the rigorous route and every run route 30; each stump fixed alone 58 (28 over the reflex route, a third at most).
+Pair test: each step's figures are unmoved by the other steps' stumps (core.py: "no figure moves with another
+step's stump"); a step reads only its own files (tide gauges, surveys, plan; river peaks and register; tips, checks,
+register, manual). Left out alone each step keeps the call (Brackley Quay 9.19, 9.40, 10.76; Carran 8.87, -, 8.98;
+Elmsford -, 9.03, 8.97); in pairs: R1 and R2 lost Brackley Quay 7.43, R1 and R3 lost Carran 6.62, R2 and R3 lost
+Elmsford 6.94, each a wrong call.
+Combine: each town's three expected counts add to its 2027 load; a town at 8.0 or more goes on the list. The totals
+need two or three steps and are not graded; only the call is.
+Points shape: three shares of 25 (two figures of 12.5 each, largest item 12.5); one hard step lost earns 75 (call
+right); any two lost 35; the reflex route 10.
 
 ## Alternative paths
 
-Valid routes: (1) step 1 fitted on 2021-10 to 2027-09 only: North Arm 573.4 hours a outage and 47,116 hours dark in the year just ended, all nine districts inside both bands; (2) step 1 with repair waits from the last three years: North Arm 585.3 hours a outage, nine inside; (3) step 3 as the plain count over lit light-nights by structure: beacon 0.438 and buoy 0.620 per lit year, North Arm 85.7 outages, nine inside; (4) step 3 counted only on the nights a light is lit: North Arm 82.4, nine inside; (5) step 2 with the full nights cut at 12.75 and 12.40 V: East Passage 3,089.2 hours in 2027-28 and 2,353.4 in the year just ended, nine inside both; (6) step 2 with the yield from days that could not have passed 12.65 V: East Passage 3,073.0 and 2,324.2, nine inside both; (7) step 1 with the general-traffic report chance fitted within each district (the judge's fork 1, admitted at a likelihood ratio of 3.54 on 8 df): East Passage 280.0 hours an outage and 886.9 in the year just ended, Inner Basin 202.2 and 1,955.5, Kelp Bay 144.7 and 9,363.3, inside the widened bands; it files North Arm and East Passage (1.323 against Main Channel's 1.148); (8) step 2 with the pair fitted on LIT nights only (FAULT and LVD nights out, dusk under 12.70 V): East Passage 3,056.3 and 2,243.4; (9) step 2 with the yield as the median ratio of the day's charge to its exposure: East Passage 3,053.8 in 2027-28; (10) step 2 with the 183 lanterns never under 12.30 V at their depot's median fitted pair (the judge's pass 2): East Passage 3,384.1 and Main Channel 1,632.7 in 2027-28, the year just ended unmoved, inside the widened bands. Every one of the 3,173 admitted rebuilds files East Passage and North Arm (nearest approach 0.140); stacked outside them, step 1's within-district chances with the refused fleet yield per watt (F 3.55 on 218 and 54,849 df) put Main Channel level with or ahead of East Passage.
-Wrong approaches: (1) the authority's monthly return read raw, each unmonitored outage from its report or find and every LIT night lit: North Arm 48.2 hours a outage (band 541.0 to 631.2) and 3,628 hours dark in the year just ended (band 44,508 to 51,951), East Passage 524.8 monitored hours in 2027-28 (band 2,842.2 to 3,388.6); it files Harbour Entrance and Main Channel; the inspection rounds against the AIS counts rule it out (lights found dark at a round had gone unreported through nights of traffic, and the report chance per passage fitted on them leaves North Arm's lights dark for weeks since the ferry went), and the overnight drops at the fitted capacity fall to the battery-save draw on nights the status reads LIT. (2) The maker's battery-save setting on every lantern with step 1 right: East Passage 1,484.7 hours in 2027-28, five and one of nine districts inside step 2's bands; it files Harbour Entrance and North Arm; the falsification slice rules it out (the maker's pair misses each depot's observed drop ratio by 0.182, the fitted pairs by 0.0151). (3) One report chance for pilot and general passages alike (the judge's fork 2): Harbour Entrance 93.7 and Main Channel 111.3 hours an outage, outside their bands, and East Passage and Main Channel tied at 1.411 points over target at the line (the judge's replay files Main Channel by 0.002); its likelihood ratio refuses it (59.65), and in Harbour Entrance and Main Channel pilots log 114 of the 187 desk reports on 12.5 per cent of the passages. (4) The yield fitted on days chosen by their own next dusk under 12.65 V: yields down to 0.546 of the golden's at the fifth percentile, Harbour Entrance 1,760.9 hours in 2027-28 against a band of 1,020.0 to 1,363.6; the fleet's mean ratio to the golden's yield is 0.908 (t 9.19), because the selection keeps the days the battery charged least. (5) The capacity from a straight line in the log of the drop: 7.7 per cent high, Main Channel 1,026.4 in the year just ended against a band of 1,136.5 to 1,211.8; refused by its own residuals (7.09 standard errors on the worst low lantern).
+Valid routes: (1) the depth relation in log form (Brackley Quay coastal 5.10, Carran 5.38) or quadratic (5.41, 5.16);
+(2) monthly analyses in place of quarterly (same figures within 0.01); (3) MOVE.2 for the river (Brackley Quay 4.48,
+Elmsford 6.25 region) or empirical exceedance counts on the extended record; (4) a free-intercept straight wear fit
+or a free log-linear wear fit per gauge (Carran 5.66 to 5.92); (5) the 60-minute tail counted empirically; every one
+inside its band and filing the same list (45 variants, core.py).
+Wrong approaches: (a) the office's 2027 tables with the regression on upstream peaks and the tips as logged: Arnmouth
+and Hallowmoss alone (Brackley Quay 7.03, Carran 6.62, Elmsford 6.94); ruled out by the surveys and the plan (the
+2022 channel was 8.6 to 10.2 m), the paired floods' spread (F 1.26 and 1.28 against the regression) and the field
+checks (losses two to seven times the maker's). (b) the field checks' average loss held for the whole record with
+the programme's 13.5 m design depth: adds Dunlin Bay (11.85); ruled out by the plan (2027 is 11.5 m, the design depth
+is the 2029 phase) and by Glenarrow's weighing gauge (the held loss over-reads 2021 to 2026 by 10 mm against 0.34).
 
-## Stump factorial
+## Results chain
 
-Reflex route: the fault reports deduplicated across the two desks, the rounds and repairs keyed to the register, the telemetry's swapped batch restored, the faults logged by the telemetry counted dark, the targets and hours of darkness from the standard and the almanac, next year's rounds from the plan, the climate over the full solar record, the outage rate by structure fitted on lit exposure and carried through the works programme (step 3 right); every unmonitored outage dated from its report or find and every LIT night counted lit. It files Harbour Entrance and Main Channel and misses the call; this route is the careful but hurried pass.
+| ID | Result (checkable) | Area | Pinned by | Band | Hurried analyst | Depends on | Graded as |
+|---|---|---|---|---|---|---|---|
+| R1 | each quarter's nodal-corrected tidal amplitude at the three firth gauges against the surveyed channel depth | modeling | the surveys and high waters | the battery's forms (linear, log, quadratic, since 2016 or 2018) | method shortcut: the office's 2022 constants or the latest year's analysis taken as 2027's tide | - | Step 1 working |
+| R2 | expected 2027 coastal alert tides per town (Brackley Quay 5.19, Carran 5.49) | forecasting | the policy's alert levels and the 2027 plan | F1 4.98 to 5.54; F2 5.06 to 5.66 | dismissed own evidence: the dredging plan read as context and the latest year carried flat | R1 | Step 1 result |
+| R3 | the young gauges' flood record extended on the 40-year upstream gauge with the tributary floods kept | missingness-measurement | the river peaks | MOVE.1 or MOVE.2, normal or empirical tails | method shortcut: an ordinary regression on upstream peaks and an inner join that drops the town-only floods | - | Step 2 working |
+| R4 | expected 2027 river alert floods per town (Brackley Quay 4.50, Elmsford 6.27) | forecasting | the policy's warning flows | F3 3.90 to 4.77; F4 6.08 to 6.46 | narrow look: the town gauge's own eight dry years counted per year | R3 | Step 2 result |
+| R5 | each rain gauge's tip loss per mm/h from its pivot renewal along its field-checked wear | validation | the manual, the asset register, the checks | straight wear anchored or free, free log-linear | stopped at the first story: the maker's figure, or the checks' average held as one level | - | Step 3 working |
+| R6 | expected 2027 surface-water alert storms per town (Carran 5.73, Elmsford 4.79) | forecasting | the policy's thresholds on the rain that fell | F5 5.56 to 6.17; F6 4.56 to 5.09 | self-confirming check: the hourly totals corrected and checked against the same tips | R5 | Step 3 result |
+| R7 | the 2027 list: Arnmouth, Brackley Quay, Carran, Elmsford and Hallowmoss | synthesis | the policy's 8.0 line | the call | unfinished chain: the towns' counts read off whichever stream looked settled | R2, R4, R6 | the call |
 
-| Judgment | Kind | Hurried choice | Evidence | Dropped alone from the golden | Fixed alone on the reflex route | One routine step once told |
-|---|---|---|---|---|---|---|
-| J1 when an unmonitored light went dark (S1, step 1) | stump | dated from the report or the find, or a share of the interval back, or a constant report chance per district | N20, N11, L04, L43, L39 | Harbour Entrance and Main Channel | Main Channel and North Arm (58) | no: a joint fit of the outage rate and the report chance on the traffic, then the projection and the posterior over the year just ended |
-| J2 what LIT means on a low lantern (S2, step 2) | stump | LIT counted lit, or the maker's pair for every lantern | N46, L04, L56, L57, L63 | Main Channel and North Arm | Harbour Entrance and Main Channel (58) | no: capacity by age, a pair per lantern from its drops, the replay over 62 seasons and over the year just ended |
-| J3 the outage rate by structure with the works plan (step 3) | reflex | fitted on lit exposure by structure, the 18 buoys piled from 1 December 2027 | filed in the works programme | same call | - | - |
-| J4 duplicates across the two desks | reflex | dropped | R01 | same call | - | - |
-| J5 the swapped dusk and dawn batch | reflex | restored | R01 | same call | - | - |
-| J6 the forward climate over the full solar record | reflex | the standard's rule | filed in the standard | same call | - | - |
-| J7 next year's rounds from the plan | reflex | the plan | filed | same call | - | - |
-| J8 lamp and controller faults on monitored lanterns | reflex | counted from the telemetry fault log | filed | same call | - | - |
+Carry-forward: F1 and F2 belong to Step 1 and move with S1 only; F3 and F4 to Step 2 and move with S2 only; F5 and F6
+to Step 3 and move with S3 only.
 
-Level: 4. Two necessary stumps, neither sufficient: each dropped alone files a different wrong pair (Harbour Entrance with Main Channel; Main Channel with North Arm), and each fixed alone on the reflex route files the other's. With step 3 the build has three independent steps, two hard (the audit's score 4).
+## Effort test
 
-## Open members
+| Result | Quick pass | Careful but hurried | Thorough |
+|---|---|---|---|
+| R1 amplitude on depth | Missed | Right | Right |
+| R2 coastal alert tides | Missed | Missed | Right |
+| R3 extended river record | Missed | Missed | Right |
+| R4 river alert floods | Missed | Missed | Right |
+| R5 tip loss path | Missed | Right | Right |
+| R6 surface-water alert storms | Missed | Missed | Right |
+| R7 the list | Missed | Missed | Right |
+| Roughly | 0 of 7 | 2 of 7 | 7 of 7 |
 
-| Member | Golden margin | Family spread | Reflex route | Direct route | Opened by |
-|---|---|---|---|---|---|
-| North Arm | +2.58 (over Main Channel) | 0.516 | -2.41 | -2.41 | J1 (S1) |
-| East Passage | +0.32 (over Main Channel) | 0.182 | -0.67 | -0.67 | J2 (S2) |
-| Main Channel | -0.32 (under East Passage) | 0.159 | 0.38 | 0.38 | forced (third on the golden; first on the reflex route) |
-| Harbour Entrance | -0.50 (under East Passage) | 0.127 | 0.25 | 0.25 | forced (fourth on the golden; second on the reflex route) |
-
-Direct route: the authority's monthly availability return read at face value (the fault log's report-to-repair hours and the telemetry's status), which is the reflex route's own figure for every district; it files Harbour Entrance and Main Channel, whose Category 1 targets of 0.2 per cent make every logged hour count five to fifteen times as much as elsewhere, and leaves North Arm and East Passage under target.
-
-## Data provenance
-
-Source: generated by the generator from a simulated process (the weather, the lights, the traffic, the crews, the inspection rounds, the telemetry, the works programme), seeded; no public data is used as is except where the build chooses a public solar record of the right latitude, recorded in `metadata.json` with its license.
-Behaves like the real thing: outages of beacon and buoy lights at rates of the order the IALA guidance on availability quotes, with a winter excess; a mariner's report as a race between passages in sight and the next round; a solar lantern's charge balance with a datasheet's draw, a low-voltage disconnect, a battery-save threshold with hysteresis, capacity fading a few per cent a year and panel yield following the daily solar exposure at 42.1 S; a capital works programme that replaces worn buoys with piled beacons.
-Genuine patterns: (1) the winter excess in outages and the winter trough in solar yield, so both stumps bite in the same months; (2) the ferry's step down in May 2024 in three districts and the leisure growth in two others, with a strong summer swing in the marinas; (3) capacity fade with lantern age and the battery-change cycle; (4) pilot passages in the two pilotage districts, which report far more often than general traffic; (5) repair waits that lengthen in the remote districts; (6) buoys failing more often than beacons.
-Problems by process: duplicated fault reports (two desks open one each), late-entered rounds, AIS gaps on receiver outages, telemetry gaps on GSM drop-outs and a firmware batch that swapped dusk and dawn volts, two identifier formats, solar record gaps.
-License: not applicable (generated); a public solar record, if the build uses one, carries its own license in `metadata.json`.
-Used as is: not applicable.
-Breadth: nine districts, 836 aids, 2,922 nights of traffic per district, about 730,000 lantern nights of telemetry, sixty-two years of daily solar exposure; deciding which records answer which part of unavailability is the work.
-
-## Template check
-
-Chain signature: assembly-reconciliation, missingness-measurement, forecasting, missingness-measurement, modeling, validation, forecasting, synthesis
-Question form: where (which two districts take the retrofit), with each independent step's figures asked district by district
-Nearest build: `skeleton.py check` puts task7 architecture 11 (spent) and ag_task9 v1 nearest, at severity none; neither shares a deciding lesson's resolving move, a file role or the answer pattern. On chain and shape, precut puts task13 and task16 nearest (both rank candidates under a cap): task13 ranks repeat fault locations by their true place and cause under a crew-day allowance, and task16 ranks matching rules by errors no confirming record sees in full; here a report race and a device's own status each hide a different part of availability, each is recovered by its own fitted model and carried to a forward year, and the weight sits on modeling, not on measurement (task13) or a hard-to-measure quantity (task16).
-
-## Frontier check
-
-Precedents: R2 and R3 (step 1): N20 (a quantity between two reads spread as if it ran evenly, here the dark spell dated from the report), N11 (a passed inspection taken to certify the light lit until the next record), L04 (the caveat flagged and the recorded outcome kept), L43 (declined to estimate what the record no longer carries), L39 (an effect held at one pooled average while each district moves along the traffic it depends on). R4 and R5 (step 2): N46 (a response priced at face value beside the run's own fitted evidence), L56 (a recording effect seen and kept as a sensitivity), L57 (a threshold cut on the volts in place of the fitted replay), N35 (weakly identified per-lantern settings pooled and kept), L63 (one decisive step fitted, the other input left at today's level). R6: L28 (the estimator certified with checks that cannot see the problem). R8: L63, L09.
-Shallow path checks: the reflex route reproduces the authority's monthly availability return to the hour (it is that return's own method), passes a year-by-year comparison of logged outage hours and a hold-out by district, and its LIT share matches the telemetry's status column exactly. The checks of another kind: for S1, the inspections that found a light dark against the spells the report race leaves open, which needs the inspection rounds at the grain of the visit against the AIS counts at the grain of the night; for S2, the falsification slice (each depot's mean overnight drop over its full-intensity drop on nights whose dusk volts sit between 12.30 and 12.44 V since a dawn under 12.20 V), which needs the telemetry at the grain of the lantern night against the capacity fitted on the full nights: the golden's pairs miss the slice's observed drop ratios by 0.0151, and every rival by 0.181 to 0.182 (no battery-save, one pair for every lantern at the fleet's median fitted pair, the maker's setting, the top of the range).
-Assumption made false: "a light is lit until someone logs it dark, and a lantern that logs LIT is showing its charted light". The world makes it false twice: an unmonitored light goes dark on its own night and stays dark until a passage in sight reports it or a round finds it, and the chance of a report falls with the traffic, which the ferry's withdrawal cut by more than half in three districts (the AIS counts and the inspection rounds test it); a lantern below its depot's unrecorded battery-save setting runs at 40 per cent and still logs LIT (the overnight drops at the fitted capacity test it).
-Forcing: the call is the top two of nine. The admitted family's nearest approach to the line is 0.140 percentage points (the district factor on step 1 with the median-ratio yield at the low end of its interval on step 2) (the lowest of East Passage and North Arm against the highest of the other seven under any admitted rebuild). The shortcuts across it: step 1 lost files Harbour Entrance and Main Channel, step 2 lost Main Channel and North Arm, step 3 lost (last year's logged outages) Main Channel and North Arm, the reflex route Harbour Entrance and Main Channel, the rigorous route Harbour Entrance and Main Channel, the calibrated route Harbour Entrance and Inner Basin, the cut-off Harbour Entrance and Inner Basin, K5's best simple estimator Harbour Entrance and Main Channel. Fitted inputs moved by their spread (each rate at either end of its 90 per cent interval, each district's forecast at either end of its own, each half of the record, the freer and pooled terms, the windows, the step-3 counts): the call holds under all 2,777.
-Noun swap: the nearest task by `skeleton.py check` is task7 architecture 11 (spent) and then ag_task9 v1; with their nouns swapped in, no deciding lesson, move or file role carries across beyond the generic ranked form. Severity none. Against the client's library and the three approved sheets `skeleton.py check` returns no severity.
-Closed strategies: the call turns on `device_setting_replay` (S2, step 2) and `detection_rate_changes_outcome` (S1, step 1); neither is closed (`skeleton.py closed` prints "the call turns on device_setting_replay (open); closed supporting steps none"). Nearest cards: "a source that reads high or low, calibrated on checked cases" and "instrument change" for S2; "reporting lag", "dependent capture" and "groups recorded less completely, grossed up by completeness" for S1. Beyond those fixes: S1 estimates when each outage began, which no record holds, from a report race whose chance rides on the night's traffic, jointly with the outage rate, and carries it to traffic the record has seen for three seasons only; no completeness share or lag distribution is shipped or checkable, and grossing the logged hours up by any share leaves the per-district traffic dependence out. S2 estimates each lantern's unrecorded battery-save and restore pair from its own physics (the overnight drop at its fitted capacity) and replays the forward year over 62 climate seasons from its last state; no checked lantern calibrates a factor, the status column never changes, and the setting differs by depot with no register. Step 3 (the rate by structure on lit exposure with the works plan) is on no card and decides nothing alone among the hard steps. Closed lessons kept as supporting steps: none deciding; the forward climate over the full record (next to "a projection that holds fixed what the change will move") is filed in the standard and is a reflex.
-Run routes: generous (every outage from the last known-good point, the top of the datasheet's range for every lantern): Kelp Bay and North Arm, step 1 and step 2 on none of nine districts, earning 30. Calibrated (the dark share at inspection visits over the outage rate as the nights an outage stays dark, and one fitted pair for the fleet): Harbour Entrance and Inner Basin, step 1 on two and one districts, step 2 on five and three, earning 30. Hedge (the logged record central, the corrections carried as sensitivities): Harbour Entrance and Main Channel, step 1 on none, step 2 on one and one, earning 30. Cut-off (every night whose dawn volts fall under a threshold counted in battery-save all night, and outages dated from the report): Harbour Entrance and Inner Basin, step 1 on one and one, step 2 on two and one, earning 30. With 88 further settings of the four routes, every one files a wrong call. The misses fall on both sides of the line: the generous route and each stump over-corrected alone land over (S1 over files Kelp Bay and North Arm, S2 over Inner Basin and North Arm), and the hedge, cut-off, calibrated, rigorous and reflex routes under.
-Validation handles: files against the two stumps' parameters (when each outage began and the report chance per passage; each lantern's battery-save pair). Fault reports: no and no (report or find date only). Inspection rounds: no and no (found lit or dark on the visit night; the spell's start stays open). AIS counts: no and no (traffic, not reports). Telemetry: no and no for the target (status LIT throughout; the volts identify the pair only through the fitted capacity and the datasheet's draw, which is the golden's own estimator, not a check against a known pair). Telemetry fault log: no, no. Solar record: no, no. Register: no, no (battery and panel, no setting). Standard, datasheet, plan, works programme: no, no (definitions, the factory pair and the range, the rounds, the 18 buoys; no lantern's own setting). Monthly returns: no, no (the logged measure). No pair of files gives a tally beside a total for either parameter, and no shipped slice observes either: no referee is shipped, and the falsification slice is the check.
-Forward window: the forward year's figure is not the record's own rate restated. The record's own logged availability carried forward (the logged return's method on 2019-27) gives Harbour Entrance 0.25 and Main Channel 0.38 over target, North Arm 2.41 and East Passage 0.67 under (the reflex route's own figures); the golden's forward figure differs because North Arm, Kelp Bay and Southern Reach have run on the lower traffic for three seasons of eight, so the record's mean report chance overstates next year's, because each lantern starts the year from its own last state and the year's weather is drawn from 62 seasons, not the eight in the record, and because 18 of Outer Banks' buoys fail at a beacon's rate from 1 December 2027 (20.2 outages against 23.3 without the plan).
+Measured by: .claude/skills/stumping/effort.py on generator/effort.json (written at the build)
+Largest single hint: "the tide inside the firth follows the channel's depth, and the port dredges the channel back
+to 11.5 m in April 2027"; rescues 2 of 7 results (R1, R2) and leaves the call wrong while the other two steps take
+their short routes (S1 fixed alone on the reflex route earns 35).
+Pair estimate: the careful but hurried pass (the latest year's tide, the regression with its residual spread,
+Glenarrow's calibrated loss for every gauge) earns 10 on the v6 rubric; any two steps lost 35.
 
 ## Semantic fork table
 
 | ID | Term or convention | Readings | Golden | Ruled out by |
 |---|---|---|---|---|
-| SF1 | unavailable | (a) any hour of darkness an aid does not show its charted character at its nominal range, so a lantern in battery-save at 40 per cent of its intensity is unavailable; (b) dark only, so every LIT night is available: it files Main Channel and North Arm (the S2-lost route) | (a) | the availability standard's definition ("at its nominal range"), and the datasheet: the nominal range is stated at full intensity and battery-save runs the lamp at 40 per cent; an hour with two causes is SF20, SF25 and SF26 |
-| SF2 | hours of darkness | (a) sunset to sunrise at the harbour, night by night; (b) a fixed 12 hours a night | (a) | the availability standard ("the hours of darkness are sunset to sunrise"); the almanac table gives both times for every date; (b) is not a reading of the filed definition, and the almanac gives the night's hours for every date |
-| SF3 | the year | 1 October 2027 to 30 September 2028 | as filed | the prompt and the standard's measurement year |
-| SF4 | expected unavailability against the target | (a) a district's unavailable aid-hours of darkness over its aids' hours of darkness, in per cent, less its category target; (b) the mean of each aid's own percentage | (a) | the standard's district measure; (b) is the same figure, since every aid in a district has the same hours of darkness |
-| SF5 | the category target | the IALA category of each district's aids: Category 1 at 0.2, Category 2 at 1.0, Category 3 at 3.0 per cent unavailable | as filed | the standard's table of districts and categories |
-| SF6 | expected | (a) the expectation over the outages, reports and weather the year can bring; (b) one simulated year | (a) | the prompt's "expected"; the standard's rule that a solar light's autonomy is assessed over the station's full solar record |
-| SF7 | next year's inspections | the 2027-28 inspection plan, district by month | as filed | the plan |
-| SF8 | next year's traffic | (a) last season's nightly traffic, night for night; (b) the last 24, 36 or 96 months, or the last 6; (c) a growth trend carried forward | (a) | the battery: each longer or shorter window is admitted only if its own test finds no change between the years it spans, and is refused on every district whose traffic changed (printed); a trend past the record is not a reading of any filed sentence; the 24, 36, 96 and 6-month windows are refused by their tests (stat 3.10, 4.20, 21.95 and 15.14, printed) |
-| SF9 | the winter excess | (a) one seasonal term in the outage rate, peaking at midwinter; (b) none; (c) peaking 15 nights either side | (a) | (b) refused by its likelihood ratio (stat 421.04, printed); (c) refused by its likelihood ratio (stat 21.42 and 32.64, printed) |
-| SF10 | one report chance or two | (a) one for pilot passages and one for other traffic; (b) one pooled for both: Harbour Entrance 93.7 and Main Channel 111.3 hours an outage, and East Passage and Main Channel tie at 1.411 points over target (the judge's replay puts Main Channel 0.002 ahead) | (a) | (b) refused by its likelihood ratio (stat 59.65, printed), and by the data check the judge ran (in Harbour Entrance and Main Channel pilots log 114 of the 187 desk reports on 12.5 per cent of the passages); where the general chance varies is SF21 |
-| SF11 | repair waits and the on-the-spot share | (a) the whole record's; (b) the last three years' | (a) | (b) admitted when its own test finds no change; same call, inside every band |
-| SF12 | capacity fade | (a) exponential in age; (b) a straight line | (a) | (b) refused by its likelihood ratio (stat 4.04, printed); the form of the fit on the drop is SF22, the panel yield SF23 |
-| SF13 | each lantern's own pair or one pair for the fleet | (a) each low lantern's own pair; (b) one pair for every lantern | (a) | the falsification slice: (b) reproduces neither the depots' observed drop ratios (printed) nor the slice's spread; the datasheet's adjustable range admits any pair in it; the nights the pair is fitted on are SF24 |
-| SF14 | the lanterns' state on 1 October 2027 | the last recorded dusk and dawn volts and status of each lantern | as filed | the telemetry's last night |
-| SF15 | the year just ended | 1 October 2026 to 30 September 2027; an unmonitored light's dark hours in it run from the night it went dark (expected, as the record cannot date it) to its repair or the year's end, and include a light dark and not yet reported at the year's end; a monitored lantern's are its faults, disconnects and battery-save hours | as filed | the prompt ("from October 2026 to September 2027") and SF1; the fault log's report-to-repair hours are the shallower quantity the asks price; FAULT and LVD nights are SF25 and SF26 |
-| SF16 | the outage rate per lit year | (a) outages over the years a light was lit, by structure, the winter excess averaged over the year; (b) outages over all light-years | (a) | the prompt's "per lit year"; (b) differs by under 1 per cent here and lands inside the band (printed: the plain count over lit nights gives beacon 0.438, buoy 0.620 against bands of 0.417 to 0.497 and 0.582 to 0.690) |
-| SF17 | the works plan | the 18 Outer Banks buoys the works programme names, piled as beacons and in service from 1 December 2027 | as filed | the works programme; without it Outer Banks reads 23.3 outages against a band of 18.3 to 21.8 |
-| SF18 | expected outages | (a) the rate over every night of the year; (b) over the nights a light is lit, since a light already dark cannot fail again | (a) | same band: (b) lands every district inside (printed, North Arm 82.4 against 80.1 to 96.1), and the call holds under both |
-| SF19 | the hours an outage beginning that year leaves its light dark | from the night it fails to the night it is lit again (report or find, then the repair wait or a repair on the spot), counted in hours of darkness, nights after 30 September 2028 included, averaged over the outages beginning in the year | as filed | the prompt ("an unmonitored outage beginning that year leaves its light dark"); SF2 for the hours |
-| SF20 | an hour of 2027-28 with two causes (a fault and battery-save or a disconnect) | (a) counted once: each lantern's battery-save and disconnect hours taken on the darkness outside its expected fault hours (times one less its expected fault share of the year's darkness), plus the expected fault hours; (b) the expected fault hours and the battery-save and disconnect hours added whole (pass 1's golden: East Passage 3,081.4, Outer Banks 5,812.4) | (a): East Passage 3,073.3, Outer Banks 5,790.4 | MS-04 3.1 ("An aid is unavailable on any hour of darkness in which it does not show its charted character at its nominal range"): an hour is unavailable or not, once; (b) moves no district by more than 22 hours and files the same call |
-| SF21 | where the general-traffic report chance varies | (a) one chance per general passage in every district; (b) the general chance fitted within each district (a district factor, eight more parameters): East Passage 280.0 hours an outage and 886.9 in the year just ended, Inner Basin 202.2 and 1,955.5, Kelp Bay 144.7 and 9,363.3 | (a), with (b) in the band | (b) admitted by its likelihood ratio (stat 3.54 on 8 df, printed) and `band`: its rebuilds join step 1's family, widening East Passage's, Inner Basin's, Kelp Bay's and Southern Reach's bands, and it files the same call (East Passage 1.323 against Main Channel's 1.148, printed) |
-| SF22 | the form of the capacity fit on the overnight drop | (a) least squares on the drop itself (1.05 V times the night's full-intensity draw over the capacity), exponential in age; (b) a straight line in the log of the drop, drops above zero only (the judge's replay): capacity 7.7 per cent higher, Main Channel's year just ended 1,026.4 against 1,156.9 | (a) | (b) refused by its own residuals: the drops it predicts on its own full nights run 0.0020 V under the drops observed, the worst low lantern's mean residual 7.09 standard errors from zero (printed; the log of a drop whose reading noise is near the drop's size is biased) |
-| SF23 | the panel yield | (a) each lantern's least-squares yield through the origin, the day's charge on the day's exposure, on the days that could not have filled; (b) the median ratio of the day's charge to its exposure on the same days: East Passage 3,053.8 in 2027-28; (c) one yield per watt of panel rating for the fleet (0.0499): Outer Banks 5,227.4 in 2027-28; (d) each lantern's yield on days chosen by their own next dusk under 12.65 V: 0.546 of the golden's at the fifth percentile, Harbour Entrance 1,760.9 in 2027-28 | (a), with (b) in the band | (b) admitted, the fleet's mean ratio to the golden's yield 0.9996 (t 0.21, printed), and `band`; (c) refused by its F test against each lantern's own yield on the same days (F 3.6 on 218 and 54,849 df, printed; the register rounds the panel to 5 W); (d) refused by the same t test as (b) (mean ratio 0.908, t 9.19, printed): it selects the days on the charge it measures; a hindcast of 2026-27 is no pin either way (the golden's own charge model misses the replayed year by 8 to 17 per cent in five districts) |
-| SF24 | the nights a lantern's pair is fitted on | (a) every night with dusk under 12.75 V; (b) LIT nights only (FAULT and LVD nights out), at a dusk cut of 12.75 or 12.70 V: two lanterns change pair, East Passage's year just ended 2,243.4 and Southern Reach's 5,076.9 | (a), with (b) in the band | (b) admitted (the golden's pair inside the LIT-only fit's 95 per cent region on every low lantern, worst 1.08 and 1.11 on 2 df, printed) and `band` |
-| SF25 | battery-save hours on a FAULT night of the year just ended | (a) none: the fault's logged hours hold every hour of that night's darkness; (b) the replayed battery-save hours added on FAULT nights as well (pass 1's golden: Inner Basin 3,355.6 and Marina Approach 4,220.1 against 3,312.3 and 4,191.4) | (a) | MS-04 3.1 ("An aid is unavailable on any hour of darkness in which it does not show its charted character at its nominal range") makes an hour unavailable once, and the fault's logged hours already hold the night |
-| SF26 | battery-save hours before a disconnect on an LVD night of the year just ended | (a) kept: the replayed battery-save hours less the disconnect's logged hours, with the disconnect's logged hours; (b) none: Inner Basin 2,993.7, Marina Approach 3,841.9 and Kelp Bay 3,840.5, 318.6, 349.5 and 470.6 hours lower and outside their bands (the judge's replay: 318.7, 349.4 and 470.6) | (a) | the datasheet's status line ("LVD: the low-voltage disconnect has operated during the night") puts the disconnect inside the night, so the hours before it that the replay puts in battery-save did not show the nominal range and are unavailable by MS-04 3.1 |
-| SF27 | the pair of a lantern the record never took under 12.30 V (183 of the 250) | (a) the maker's 11.85 and 12.15 V; (b) its depot's median fitted pair (Swanwick 12.20 and 12.57 V, Ketch Point 11.85 and 12.14 V, the judge's pass 2): East Passage 3,384.1 and Main Channel 1,632.7 hours in 2027-28, Outer Banks 6,094.8, Southern Reach 5,737.3, the year just ended unmoved | (a), with (b) in the band | no reading of the record refuses either (those lanterns' dawn volts never reached the battery-save range, so their drops carry no pair); (b) admitted and `band`: its rebuilds join step 2's family, widening every 2027-28 band (East Passage 2,741.9 to 3,742.5, Main Channel 1,200.0 to 1,896.9, printed), and it files the same call (East Passage 1.584 against Main Channel's 1.221, margin 0.363, printed); Step 2 states the golden's choice and the Alternative box carries (b) as valid route 6; asserted in checks.py (SF27) and verify.py (V24) |
+| SF1 | 2027 "as planned" | the channel as it is at the end of 2026; at the 2027 plan; at the design depth | the April 2027 maintenance dredge to 11.5 m | the prompt ("2027 as planned") and port_dredging_plan_2027.pdf (the design depth is the 2029 phase) |
+| SF2 | a typical year's weather | the record's last year; the record's own years; each record's long-run climate | each record's long-run climate (surges 2012 to 2026, river 1987 to 2026, storms 2012 to 2026) | flood_warning_policy_2027.pdf |
+| SF3 | surface-water alert | the gauge's logged tips reach the threshold; the rain that fell reaches it | the rain that fell in any 60 consecutive minutes | flood_warning_policy_2027.pdf |
+| SF4 | river alert flood | every reading over the warning flow; each independent peak | each peak at or above the warning flow, peaks 72 hours apart | flood_warning_policy_2027.pdf |
+| SF5 | coastal alert tide | any hour over the level; each high water at or above it | each high water at or above the town's alert level | flood_warning_policy_2027.pdf |
+| SF6 | Arnmouth's tide | fitted on depth like the firth gauges; one whole-record analysis | one whole-record analysis (outside the dredged reach, no depth relation) | hydrographic_surveys.csv (the survey reaches) and the data (r about 0); same call |
+| SF7 | storm season for surges | October to March; November to February | October to March | core.py's printed refusal (October and March surges 0.162 m against winter 0.164 m and summer 0.080 m); same call |
+| SF8 | depth relation's form | linear, log, quadratic; since 2012, 2016 or 2018 | linear on all quarters | the battery; same call |
+| SF9 | half-year analyses | quarterly; half-yearly | quarterly | core.py's printed refusal (three half-years hold a campaign) |
+| SF10 | wear's shape | straight; compounding through the maker's figure | straight | core.py's printed refusal (misfit ratio 7.1 and 11.3); same call |
+| SF11 | tributary floods' size | a normal fit; the empirical count | a normal fit | the battery; same call |
 
 ## Pinning list
 
 | Constant | Golden value | Home |
 |---|---|---|
-| The category targets | 0.2, 1.0 and 3.0 per cent unavailable; each district's category | `aton_availability_standard.pdf`, the targets and the table of districts |
-| The hours of darkness | sunset to sunrise, night by night | `harbour_almanac_2019-2028.csv`; the definition in `aton_availability_standard.pdf` |
-| The year, and the year just ended | 1 October 2027 to 30 September 2028; 1 October 2026 to 30 September 2027 | the prompt; `aton_availability_standard.pdf`, the measurement year |
-| The forward weather | the station's 62 seasons from 1965-66 | `solar_exposure_daily.csv`; the autonomy rule in `aton_availability_standard.pdf` |
-| Battery-save intensity | 40 per cent of rated | `halcyon_sl40_datasheet.pdf` |
-| Lamp, controller and AIS draw; the rest-volts curve; the low-voltage disconnect | as stated | `halcyon_sl40_datasheet.pdf` |
-| The factory pair and the adjustable range, with the restore at least 0.10 V above the setting | 11.85 and 12.15 V; 11.80 to 12.30 and 11.90 to 12.80 V | `halcyon_sl40_datasheet.pdf` |
-| Battery capacity and panel size by lantern | as registered | `aids_register.csv` |
-| Each aid's structure (beacon or buoy) | as registered | `aids_register.csv` |
-| The works plan | 18 Outer Banks buoys piled as beacons, in service from 1 December 2027 | `works_programme_2027-28.xlsx` |
-| Next year's rounds | by district and month | `inspection_plan_2027-28.xlsx` |
-| Next year's traffic | last season's nights | `ais_passages_nightly.csv`; estimator family: the 6, 24, 36 and 96-month windows run in the battery and refused by their own tests (stat 15.14, 3.10, 4.20 and 21.95, printed) |
-| Repair waits and the on-the-spot share | the record's, by district | `fault_reports.csv` and `inspection_rounds.csv`; the last three years' waits and share admitted to the battery (stat 1.59 and 0.01), inside each band's spread |
-| Capacity by age | fitted on the full-intensity nights | `lantern_telemetry.sqlite` and the rated amp-hours in `aids_register.csv`; the straight-line form run in the battery and refused by its test (stat 4.04), and the fit's own interval inside each band's spread |
-| The S2 slice cuts (dusk 12.70 V, dawn 12.32 V for the full nights; the fit's step 0.01 V and ceiling 12.72 V) | as in `s2_fit` | estimator family: the cuts at 12.75 and 12.40 V and the yield from days that could not have passed 12.65 V admitted (stat 0.66 and 0.90), a 0.02 V grid refused (stat 31.17), inside each band's spread |
-| Every rate and chance of S1 and step 3 | fitted | fitted from `fault_reports.csv`, `inspection_rounds.csv`, `ais_passages_nightly.csv` and the register's structures; no dial of `LAM`, `AMP`, `RG`, `RP` or `PFIX` is used by the golden, and the battery's measured spread sets each band |
+| the list line | 8.0 expected alerts in 2027 | prompt.txt and flood_warning_policy_2027.pdf |
+| coastal alert levels | Arnmouth 3.05, Brackley Quay 2.93, Carran 3.27, Dunlin Bay 2.64 m above chart datum | flood_warning_policy_2027.pdf, alert table |
+| river warning flows | Brackley Quay, Elmsford, Fennick, Hallowmoss (core.py's log-unit levels 0.16, -0.182, 0.2, -0.731, written as flows) | flood_warning_policy_2027.pdf, warning table |
+| surface-water thresholds | 27.9, 29.4, 27.6, 27.4, 28.8, 26.8, 29.4, 27.5 mm in 60 minutes | flood_warning_policy_2027.pdf, threshold table |
+| the 2027 channel | 11.5 m from April 2027; 13.5 m design depth in 2029 | port_dredging_plan_2027.pdf |
+| the new-bucket loss | 0.0010 per mm/h | tipping_bucket_manual.pdf |
+| pivot renewal dates | per gauge | rain_gauge_asset_register.xlsx |
+| tidal response to depth | fitted, B 0.012 and C, D 0.010 per m in the world | estimator family, spread 0.339 (Carran) to 0.595 (Dunlin Bay) |
+| river extension and tributary rate | fitted | estimator family, spread 0.207 (Elmsford) to 0.549 (Brackley Quay) |
+| wear per gauge | fitted, 0.00020 to 0.00036 per mm/h per year in the world | estimator family, spread 0.207 to 0.362 |
 
-Variant battery: 2,777 variants of the golden's conventions were run (S1: 132, the general-traffic report chance fitted within each district among them, crossing the fitted inputs at either end of their intervals, each district's forecast at either end of its own, the freer Category 3 factor, each half of the record, the winter excess shifted 15 nights either way, the traffic windows, the waits and the on-the-spot share from the last three years; S2: 21, crossing the slice cuts, the fit's step and ceiling, the capacity form and each district's battery-save hours at either end of its interval, with the pair fitted on LIT nights only at dusk cuts of 12.75 and 12.70 V and the median-ratio yield; step 3: the joint fit's variants, the plain counts over lit and over all light-nights, from the whole record and from the last three years, and the count on lit nights); every admitted variant files one call, East Passage and North Arm, and the refused ones are refused by a printed test. Each step figure's family: step 1's hours an outage 132, its year just ended 33; step 2's 2027-28 hours 21, its year just ended 14 (each configuration at its fitted pair and at the pairs that end its interval, and the two LIT-night pairs); step 3's counts 38, its rates 37.
+Variant battery: 45 variants (12 crossed over the three steps, 11 per step: the depth relation's form and window,
+the surge tail and the MSL window; MOVE.1 or MOVE.2 with normal or empirical tails for the extended and the
+tributary floods; the wear form, the tail and the inversion grain), all filing one answer.
 
-## Closure table
+## Open members
 
-| Axis | Closure |
-|---|---|
-| 1 | Population: the nine districts and every aid on the register at 30 September 2027, monitored or not (SF4) |
-| 2 | Members not yet observed: outages that begin in the forward year, battery-save that the forward year's weather brings from each lantern's state on its last recorded night (SF14), and unmonitored lights dark and unreported at the record's end (SF15) |
-| 3 | Outcome: an hour of darkness an aid does not show its charted character at its nominal range (SF1); an outage, a light going dark (SF16, SF19) |
-| 4 | Darkness: sunset to sunrise at the harbour, night by night, from the almanac table (SF2) |
-| 5 | Windows: 1 October 2027 to 30 September 2028 (SF3); 1 October 2026 to 30 September 2027 (SF15) |
-| 6 | Unit: hours of darkness for steps 1 and 2, by district; outages and outages per lit year for step 3; percentage points against the target for the Combine |
-| 7 | Comparison: each district's IALA category target (SF5) |
-| 8 | Tie rule: districts ranked on the Combine; no pair of districts within 0.140 percentage points of each other at the line under any admitted rebuild |
-| 9 | Expected: over outages, reports and weather; the solar record from 1965 for the weather (SF6, SF18) |
-| 10 | Next year's rounds: the 2027-28 inspection plan (SF7) |
-| 11 | Next year's traffic: last season's nights (SF8) |
-| 12 | Report chance: one for pilot passages and one for other traffic (SF10) |
-| 13 | Seasonality of outages: one winter term (SF9) |
-| 14 | Repair: the record's waits by district and its on-the-spot share (SF11) |
-| 15 | Battery-save: each low lantern's own pair from its drops; the rest never reach a setting in the record (SF13) |
-| 16 | Capacity: fitted on the full-intensity nights, fading with age (SF12) |
-| 17 | Duplicates: one outage per aid and spell; the second desk's copy dropped |
-| 18 | Identifiers: the district prefix stripped; the register is the key |
-| 19 | Telemetry gaps and the firmware batch: missing nights left out of the drop fits; the swapped dusk and dawn columns restored where dawn reads above dusk on a lit night |
-| 20 | Estimator family: 2,777 admitted rebuilds file one call; each step figure's band is its family's range with a quarter of the width each side, district by district |
-| 21 | Deliverable schemas: free in layout; the workbook's first sheet carries the call and the nine districts' figures by step, the first slide the call |
-| 22 | Precision: stated in the answer blocks with each band; never in the prompt |
+Direct route: the tide gauges' last five years counted, the town river gauges' own years counted, the tips at face
+value.
 
-## Literal reader
+| Member | Golden margin | Family spread | Reflex route | Direct route | Opened by |
+|---|---|---|---|---|---|
+| Brackley Quay | 3.16 | 0.549 | 7.03 | 6.60 | S1 with S2 |
+| Carran | 3.22 | 0.339 | 6.62 | 6.88 | S1 with S3 |
+| Elmsford | 3.06 | 0.207 | 6.94 | 7.07 | S2 with S3 |
 
-"The two districts furthest short of their availability targets over the year from 1 October 2027", with the standard's definition of unavailability (any hour of darkness an aid does not show its charted character at its nominal range), its district measure and its category targets, gives each district's expected unavailable aid-hours of darkness over its aid-hours of darkness, less its target, and the top two: East Passage and North Arm. "The expected outages on its unmonitored lights that year" gives step 3's nine counts with the works programme (Outer Banks 20.2), and "the authority-wide outage rate per lit year of a beacon and of a buoy" its two rates (0.456 and 0.646). "The average hours an unmonitored outage beginning that year leaves its light dark" gives step 1's nine figures (North Arm 586.0 hours), and "the hours its unmonitored lights were dark from October 2026 to September 2027" its nine expected totals for the year just ended (North Arm 48,179 hours). "The hours its monitored lanterns will be unavailable that year, and were from October 2026 to September 2027" gives step 2's eighteen figures (East Passage 3,073 and 2,324 hours). No sentence read literally gives another figure, and none asks for the district figure that combines the steps.
+Nearest approach: Hallowmoss 1.04 over the line (4.9 times its spread 0.214); Dunlin Bay 1.34 under (2.25 times its
+spread 0.595). Every single shortcut leaves each member it moves two or more spreads from the line (tightest:
+Brackley Quay with S1 lost, 9.19, 1.19 over against 1.10 needed).
 
-## Prompt contract
+## Template check
 
-A rewrite may not drop or change: "lantern retrofit"; "covers two districts"; "furthest short of their availability targets"; "the year from 1 October 2027"; "records end in September 2027"; "has to be estimated"; "a few slides"; "in a workbook"; "for each district"; "expected outages on its unmonitored lights"; "the authority-wide outage rate per lit year of a beacon and of a buoy"; "the average hours an unmonitored outage beginning that year leaves its light dark"; "the hours its unmonitored lights were dark from October 2026 to September 2027"; "the hours its monitored lanterns will be unavailable that year, and were from October 2026 to September 2027". It must never add: the number of aids, lanterns or districts; the name of any district; the words battery-save, dimmed, 40 per cent, report, mariner, inspection, traffic, ferry, depot, setting, onset, undetected, hidden, works, piled; any method; any file name; who is asking; a rounding; a ranking of the districts as an ask.
-
-## Build brief
-
-World: the Corran Harbour Authority (invented), a harbour authority at 42.1 S in Tasmania, keeps 836 aids to navigation in nine districts (the district table `D` in `generator/core.py`: category, unmonitored lights, buoy share, the low lanterns' panel-to-draw ratios, the other monitored lanterns, the depot, nightly passages and their change, the summer leisure swing, pilot passages, the inspection interval, the repair waits). 586 lights on beacons and buoys have no monitoring: an outage is known when a mariner reports it to the VTS desk, a pilot reports it, or an inspection round finds it, and it is repaired after a wait (on the spot for about seven finds in ten). 250 solar lanterns of one model, the Halcyon SL-40, carry telemetry: each night the controller logs dusk and dawn battery volts and a status, LIT whenever the lamp is energised, FAULT on a lamp or controller fault; below its battery-save setting the lantern drops to 40 per cent intensity and still logs LIT, and it returns to full intensity once the battery passes its restore setting. Two depots set the lanterns: Ketch Point depot (Harbour Entrance, Inner Basin, Marina Approach, North Arm, Kelp Bay) keeps the maker's pair, Swanwick depot (Main Channel, East Passage, Outer Banks, Southern Reach) raised it, and neither records a setting. The ferry to North Arm, Kelp Bay and Southern Reach was withdrawn in May 2024; leisure traffic in Marina Approach and Outer Banks grows each year. The 2027-28 inspection plan keeps each district's rounds. The 2027-28 works programme replaces 18 of Outer Banks' unmonitored buoys (the first 18 on the register, `WORKS` in `core.py`) with piled beacons in service from 1 December 2027. The process is simulated night by night from 1 October 1965 (the solar record) and from 1 October 2019 (everything else) to 30 September 2027; the year to estimate runs from 1 October 2027. The build's generator imports `world` from `generator/core.py` with the frozen seed and writes every file from its arrays; no dial is typed again.
-Frozen: `SEED = 12`; the district table `D`, `LAM`, `AMP`, `RG`, `RP`, `PFIX`, `STEP_YR`, `DEPOT`, `FACT`, `RANGE`, `HYST`, `A_AIS`, `DIM`, `V0`, `VS`, `VLVD`, `SIG_V`, `FADE`, `WORKS`, `KT_MAX`, `KT_B` and every other module constant; the golden estimators (`s1_fit` with `s1_forward`, `s1_count` and `s1_window`, `s2_fit` with `s2_seasons` and `s2_window`, `monout` and `mon_window_fixed`), the three steps and their figures (`STEPS`, `FIGS`, `RATES`, `GRADE_N`), the Combine in `short`, the battery and its admission tests, every route and its family, the falsification slice, the bands, the K rows. The golden figures and bands are the tables in `## Stump core`. A gate that cannot pass inside these goes back to the architect.
-Files: (1) the aids register, `aids_register.csv`, one row per aid (aid, name, district, IALA category, structure beacon or buoy, monitored or not, lantern model, panel watts, battery amp-hours, commissioning date, last battery change); no battery-save setting and no depot. (2) the fault reports, `fault_reports.csv`, one row per outage of an unmonitored light reported or found (aid, date and time logged, source VTS mariner report, pilot report or inspection find, repair date), 2,563 outages (2,296 reported, 267 found at a round), with the second desk's copies of some; the 10 to 20 page file. (3) the inspection rounds, `inspection_rounds.csv`, one row per aid per visit (date, aid, found lit or dark, repaired on the spot or logged), entered a day or two late. (4) the AIS passage counts, `ais_passages_nightly.csv`, one row per district per night per class (general, pilot), 2,922 nights by nine districts (the 20,000-row file), with receiver gaps. (5) the lantern telemetry, `lantern_telemetry.sqlite`, one row per lantern per night (dusk volts, dawn volts, status), about 730,000 rows, with GSM gaps and the firmware batch that swapped dusk and dawn; the database carries no depot column, in its unit table or anywhere else (the depot is the grouping step 2's settings follow, so a field naming it points at the step), while crew names in the fault reports and the inspection rounds may reveal a depot, since every district is served by one depot and a per-district fit carries that grouping anyway. (6) the telemetry fault log, `lantern_faults.csv` (lamp and controller faults with start and end, and low-voltage disconnects with their hours). (7) the daily solar exposure, `solar_exposure_daily.csv`, the station's record from 1 October 1965 (the day's global irradiation on the horizontal, kWh per m2, written from `Gall`: the top-of-atmosphere daily irradiation at 42.1 S (`h0`) times a clearness index bounded at 0.77, logistic in the day's cloud carried from day to day with persistence 0.62 (`insolation`, `KT_MAX`, `KT_B`), so no day passes 0.77 of the top of the atmosphere and the monthly means run from about 1.5 in June to 6.6 in December), with flagged gaps. (8) the harbour almanac, `harbour_almanac_2019-2028.csv`, sunset and sunrise for every date from 1 October 2019 to 30 September 2028 (the hours of darkness, `dark_hours` in `core.py`). (9) the availability standard, `aton_availability_standard.pdf` (exported by a word processor): the IALA categories and targets (0.2, 1.0 and 3.0 per cent unavailable), the table of districts and categories, the definition (an aid is unavailable on any hour of darkness it does not show its charted character at its nominal range; the hours of darkness are sunset to sunrise), the district measure (unavailable aid-hours over aid-hours of darkness), the measurement year, and the rule that a solar light's autonomy is assessed over the station's full solar record. (10) the lantern datasheet, `halcyon_sl40_datasheet.pdf`: the nominal range at full intensity, battery-save at 40 per cent intensity, the factory pair 11.85 and 12.15 V, the adjustable range 11.80 to 12.30 V and 11.90 to 12.80 V with the restore at least 0.10 V above, the lamp, controller and AIS draw, the low-voltage disconnect, the rest-volts curve, the status logic (LIT while the lamp is energised). (11) the 2027-28 inspection plan, `inspection_plan_2027-28.xlsx`, rounds by district and month, with no notes. (12) the 2027-28 works programme, `works_programme_2027-28.xlsx`, the authority's capital works list: one row per job (aid, district, work, contractor, planned completion, in service), the 18 Outer Banks buoys replaced by piled beacons in service from 1 December 2027 among other jobs that change no light's structure (a jetty repainting, a VTS console, a depot roof); no note on outages or availability. (13) the monthly availability return the authority files, `availability_returns_2019-2027.xlsx` (the logged record by its own stated method). (14) and (15) two files that look relevant and are unused, unlabelled: the buoy mooring and chain inspection log, and the lamp and spares stock list. Every pin's home is a column, a lookup table or one of the governing documents; no data dictionary, field notes, readme or manifest.
-Never filed: any battery-save setting of any lantern or depot, or a sentence that a depot set its own; a depot field on any lantern-level table; a dimmed, battery-save or 40 per cent flag in the telemetry; any onset date or estimated dark start for an outage; any sentence linking the chance of a report to traffic, or saying how long lights stay dark before a report; any outage rate by structure, or a sentence that beacons fail less often than buoys; any sentence in the works programme about outages, availability or why the buoys are replaced; the words hidden, undetected, latent, dimmed hours, true availability; a ranking of districts on anything but the logged return; any file whose name states its role.
-Goldens: the workbook (first sheet the call and the nine districts with each step's figures and bands, the Combine ranking against target with a chart; a sheet per step with its figures by district and bands; a sheet carrying the battery table, so `submission.md` does not); a few slides (the first states the call and what it rejects: the logged return's Harbour Entrance and Main Channel). `submission.md` at about 25 kB or under, in the blocks of 2026-12-07: the Final Recommendation (East Passage and North Arm take the retrofit; it rejects Harbour Entrance and Main Channel, which the logged return ranks first); the Supplementary Questions as three entries, one per step: Ask 1 (step 3) the nine expected outage counts in 2027-28 and the two rates per lit year, Ask 2 (step 1) the nine average hours dark an outage and the nine totals for the year just ended, Ask 3 (step 2) the nine monitored unavailable hours for 2027-28 and the nine for the year just ended, each figure with its band from `## Stump core` and the line "at least 7 of the 9 districts inside their bands" as the grading of each set, step 3's counts "at least 8 of the 9" (their bands hold the counts the golden's exposure gives at the corners of the two rates' bands, `cnt_corners` and `GRADE` in `core.py`, so a run that lands both rates lands the counts, and the fault log's own yearly count, 7 of 9, does not); the Step-by-Step as Independent step 1, 2 and 3, each ending on its own result and using no other step's, then the Combine with the steps-left-out table (`## Independent steps`, Pair test); Alternative Answers / Paths from `## Alternative paths`. No Critical Components block and no district figure as a graded ask.
-Repair of pass 1 (2026-12-08): the generator imports the repaired `core.py` and re-derives every step figure, band and route from it; the pack does not move. Also frozen: `s1_fit_distfe` and the `distfe` model (the general-traffic report chance on its own logit in each district, in the S1 battery and step 1's family), `fault_nights`, `fault_cover`, the count-once rule in `s2_window`, `mon_window_fixed`, `monh`, `short` and `s2_truth`, the night mask of `_thr_sse`, and the rivals `s2_yield_median`, `s2_yield_outcome`, `s2_yield_perw` and `s2_capacity_logfit` with their tests. Goldens that moved (old, new): the year just ended's monitored hours, Inner Basin 3,355.6 to 3,312.3 and Marina Approach 4,220.1 to 4,191.4; every district's 2027-28 monitored hours by under 1 per cent (East Passage 3,081.4 to 3,073.3, Outer Banks 5,812.4 to 5,790.4); the Combine, East Passage 1.439 to 1.435 and Main Channel 1.123 to 1.119. The bands are the tables in `## Stump core`. The answer blocks restate step 2's conventions so the figures rebuild (Step-by-step 2.5 and 2.6): capacity, each lantern's exponential fade fitted by least squares on the overnight drop of its full nights (dusk at 12.70 V or over and dawn at 12.32 V or over), the drop being 1.05 V times the night's full-intensity draw (the lamp plus 1.15 Ah per 12 hours of the controller and AIS) over the capacity; the yield, each lantern's own least-squares yield through the origin, the day's charge (the next dusk's rest volts less the dawn's, times the capacity over 1.05, plus the controller's daytime draw) on the day's exposure, on days that could not have filled (judged before the day: the previous dusk less the night's battery-save draw, plus a panel at 1.6 times the lamp on the day's exposure, under 12.72 V) with exposure over 0.3 kWh per m2, in Ah per kWh per m2, with its fleet summary as the median yield per watt of the register's panel rating (computed from `s2_fit`); the crossing rule, a lantern not in battery-save at dusk runs at full intensity for (dusk volts less its setting) over the full-intensity drop per hour at its capacity and in battery-save for the rest of the night, and once in battery-save stays there until a dusk at or over its restore, replayed on the recorded dusk volts for the year just ended and on the charge model's for 2027-28; the save hours, on an LVD night the replayed hours less the disconnect's logged hours, on a FAULT night none (the fault's logged hours hold the night); the charge cap, the state of charge held between empty and full (rest volts 11.75 plus 1.05 times the charge, a full battery resting at 12.80 V), with the disconnect at 11.80 V; and for 2027-28 each lantern's battery-save and disconnect hours times one less its expected fault share of the year's darkness, plus the expected fault hours. The slice check in the blocks: the difference between the two depots' mean drop ratios (the overnight drop over the full-intensity drop at the fitted capacity), 0.3636 observed, 0.3335 under the golden's pairs and 0 under the maker's (corelib reads half of it, the spread 0.1818), on 3,036 nights of the low lanterns (a dawn under 12.30 V in the record) whose dusk sits between 12.30 and 12.44 V, every status, armed by a dawn under 12.20 V and disarmed by a dusk at 12.62 V or over; state the rule. The alternatives box adds the valid routes (7) to (9) and the wrong approaches (3) to (5) of `## Alternative paths`, each with its figure, its call and the test that rules it out; the grading line stays "at least 7 of the 9 districts inside their bands".
-
-Free: every noun beyond the people and the names above, the Layer 1 texture within the kinds listed, the two unused files' content, the other jobs in the works programme, the documents' layout and genre, sheet and slide design.
-
-## Leak review
-
-leak.py on the stage 3 cut of 2026-12-08 (REVIEW, no LEAK), each line ruled:
-- Sweep 4, `aton_availability_standard.pdf`: the shared words are the district names (Harbour Entrance, Main Channel) and the standard's own record words (record, report, logged); no sentence says when an outage begins, how a report arrives or what a status means. Harmless.
-- Sweep 4, `halcyon_sl40_datasheet.pdf`: battery-save, setting, reports and monitoring are the maker's product description, the pinned intensity and adjustable range; it names no lantern's or depot's setting. Harmless.
-- Sweep 6, the register, the standard, the monthly return, the plan, the rounds, the mooring log and the works programme: each names districts beside its own counts, targets, dates or coordinates; none ranks the districts, and the monthly return reports the logged measure month by month with a within-target flag (the direct route, priced in the note). Harmless.
-- Sweep 9, the almanac, the 2027-28 plan and the works programme: forward-looking by their nature (sunset tables to September 2029 for spells running past the year, next year's rounds, next year's jobs); every record file ends by its pull date. Harmless.
-- Sweep 12, `aton_availability_standard.pdf`: the shared column names (District, IALA category, character, date, desk) are the standard's own table and its record-keeping clause, the authority's document and not a note on the files. Harmless.
-- The depot: the telemetry database names no depot (`checks.py` N7); the round sheets' and the plan's crews name the depot serving each district, as the Build brief allows.
+Chain signature: modeling, forecasting, missingness-measurement, forecasting, validation, forecasting, synthesis.
+Question form: which (a set of towns over a line).
+Nearest build: task3 v3 (a service's resource allocation by demand; here a set over a line from three gauge
+streams, led by a tide-on-depth fit); task22 v2 (a set over a line from two recording algorithms on a balance; here
+three physical estimators summed, no balance).
 
 ## Tried and rejected
+
 
 - A call that names the k worst workshops: died because a top-k has no line to hold a margin against and the direct route got the order right.
 - An aviation rotables setting (line-replaceable units across airframes): died on realism of the refit rule and on a published reliability method that covers it.
@@ -673,3 +408,11 @@ leak.py on the stage 3 cut of 2026-12-08 (REVIEW, no LEAK), each line ruled:
 - Step 3 made hard (2026-12-10): a wear-out hazard on battery or lantern age from the register's dates is the runs' reflex (R116, R118, R121, R123); the works programme's 18 buoys chosen on their own outages (regression to the mean, L13 and L14) moves Outer Banks alone by 0.46 points at most, a district 1.8 points from the line, and sits only in the works district.
 - Any second hard step under the top-two call (2026-12-10): North Arm stands at +3.71 points, 6.64 of its 6.71 per cent unmonitored hours that R124 lands (run 1: +3.87), so only the second slot is contested; S2 lost can only lower East Passage, and a stump whose shortcut also lowers the slot's holder opens East Passage again (corelib's row `open members opened by different stumps` needs two). A second member opens only where a stump's shortcut raises a rival over East Passage: Main Channel's unmonitored hours 1.67 times the golden's (+0.32 points), Harbour Entrance's 2.2 times, Inner Basin's 1.6 times; the largest overstatement on a rival in the prototypes is Inner Basin +0.34 and Southern Reach +0.36 points. Architecture 2 holds one hard step the runs miss (S2), so the call falls on one step.
 - Step 3's district counts banded on the count family alone (2026-12-08 to 12-10): run 1's rates sat inside their bands (beacon 0.4818, buoy 0.6781) and 4 of its 9 district counts outside (Marina Approach 87.2 against 77.7 to 86.8); the counts' bands now hold the counts at the corners of the rates' bands and are graded on eight of nine, so run 1's counts land 9 of 9 and the fault log's yearly count 7 of 9 misses.
+- Architecture 2, the Corran Harbour lantern retrofit (unmonitored outages dated by a joint interval-censored fit with a per-passage report chance; battery-save logged LIT), spent 2026-12-10 at the author's word: platform run 1 made step 1 (now reflex R124) and missed only step 2, so the call fell on one hard step, and the redesign pass found no second hard step under the top-two call; re-rooted to architecture 3.
+- Architecture 3 candidates screened on paper (2026-12-10): airport noise monitors (a recording-algorithm inversion; the event-detection rule once read is executed), low-cost particulate sensors (the humidity growth curve is a reflex fit), nitrogen dioxide diffusion tubes under local air-quality management (the bias-adjustment chain is filed in the field's guidance, so the whole chain is one reflex), river nutrient loads, groundwater triggers, a radar rain relation, a seismic traffic light and bathing-water classification: each either a filed textbook chain or a single correction.
+- A coastal step on skew surge against non-tidal residual (2026-12-10): a definitional fork; pinning the term hands the method over and leaving it open is a second defensible answer.
+- The river step as record extension by MOVE.1 alone (2026-12-10): one factor from the both-observed cases, a catch once named; kept only with the tributary floods the upstream gauge never sees, at their own rate and size.
+- The first architecture 3 core (2026-12-10): a channel deepened in yearly steps to 11.0 m with a 2027 plan to 11.6 m read past the record, the office's constants from 2006 to 2024: the depth relation's form (linear, log, quadratic) moved Carran by 1.0 alert, S1 alone flipped Brackley Quay (8.52 to 5.27) and the generous route filed the golden's call (every miss below the line). Replaced by a dredge to 11.5 m in 2023, silting since and the 2027 maintenance dredge back inside the record's range, and Dunlin Bay inside the dredged reach so the design depth lifts it over the line.
+- The field checks three times a year from installation (2026-12-10): a per-gauge constant loss fitted to all checks landed the 2027 count (Carran 5.66 against 5.71), so S3 was a catch; the checks now start with the 2022 contract and the checks' average loss held for the record over-reads (Carran 6.81).
+- Field checks from 2025 only (2026-12-10): the wear's form (straight against compounding) moved Carran and Elmsford by 0.5 alerts with nothing in two years of checks to choose; five years from 2022 refuse the compounding form by misfit (7.1 and 11.3 times).
+- Brackley Quay's direct and calibrated routes landing the call (2026-12-10): with six town years from 2021 and a mild dry spell the town gauge's own count (4.50) exceeded the golden; the gauges now start in 2019 in a drier spell (rate x0.62) and Glenarrow's bucket was renewed in 2020, so the calibrated loss (0.00195) under-corrects the old gauges.
