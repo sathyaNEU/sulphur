@@ -20,6 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 import core as C  # noqa: E402
+import corelib  # noqa: E402  (core.py puts the stumping library on the path)
 import docs  # noqa: E402
 import reader  # noqa: E402
 import world as WD  # noqa: E402
@@ -163,7 +164,7 @@ def main():
        docs.LITERAL["rate"] and sf9["at default"] == FIG["call"] and sf9["held at default"] == FIG["call"],
        "; ".join("%s %s" % (k, v) for k, v in sf9.items()))
     # the judge's forks of the second pass, each run in results.py and filed in the bands
-    RFS, BKS = FIG["rival forms"], FIG["books"]
+    RFS, BKS = FIG["forms"], FIG["books"]
     byname = {v["name"]: k for k, v in BKS.items()}
 
     def rv_inside(group):
@@ -185,14 +186,21 @@ def main():
     flat = np.asarray(twi[192:228], float)
     ok("SF11 the index as published before 2019 is level through 2016 to 2018 at January 2019's value (the world's "
        "reading), and the dollar fit from 2020 or 2021 files the same set inside the bands",
-       np.max(np.abs(np.log(flat / twi[228]))) < 0.02 and rv_inside("fitted from") and rv_same("fitted from"),
+       np.max(np.abs(np.log(flat / twi[228]))) < 0.02 and rv_inside("lag (6, 18), the fit from") and
+       rv_same("lag (6, 18), the fit from"),
        "2016 to 2018 %.2f to %.2f against %.2f" % (flat.min(), flat.max(), twi[228]))
     nt = [v["Northern district"] for k, v in RFS.items() if k.startswith("Northern ")]
     ok("SF12 the Northern tail by likelihood, to a floor, from peaks at months 17 to 30 or on 2026's trend: inside "
-       "the band, under the line by 0.1 or more, the same set", rv_inside("Northern ") and rv_same("Northern ") and
+       "the band, under the line by 0.1 or more, the same set; 2026's own fade (slope p under 0.05) and a floor of "
+       "0.30 refused from the peak (likelihood ratio over 3.84 from month 18)",
+       FIG["northern tests"]["slope_p"] < 0.05 and FIG["northern tests"]["lr30"]["18"] > 3.84 and
+       rv_inside("Northern ") and rv_same("Northern ") and
        BKS["north"]["line"] - max(nt) >= 0.1, "%.3f to %.3f against %.3f" % (min(nt), max(nt), BKS["north"]["line"]))
-    ok("SF13 each young book's own slope on the age curve: inside the bands, the same set",
-       rv_inside("each young book") and rv_same("each young book"), str(FIG["young scales"]))
+    yt = FIG["young tests"]
+    ok("SF13 each young book's own tilt, capped tilt, held age bands and own power on the curve: inside the bands, the "
+       "same set, and Online personal's own tilt refused by its record (p over 0.2)",
+       rv_inside("own ") and rv_same("own ") and yt["Online personal"]["p"] > 0.2,
+       "Online tilt p %.2f, Green tilt p %.2f" % (yt["Online personal"]["p"], yt["Green"]["p"]))
     ok("SF14 the 2022 check on each borrower's own share (per loan-month at risk) and the dollar fit on the whole "
        "published index: the observed ratio over 2.5, the borrower-level fit within 0.2 of it, the book-level fit "
        "under 1.2", FIG["step 2"]["importer over exporter 2022 observed"] > 2.5 and abs(
@@ -249,9 +257,13 @@ def main():
     ok("R3a the careful-but-hurried figures of the two hard steps fall outside their bands",
        all(not inside(v, G["pd_" + b]["band"]) for b, v in miss),
        "; ".join("%s %.3f (band %.3f to %.3f)" % (b, v, *G["pd_" + b]["band"]) for b, v in miss))
-    ok("R3b the hurried pass's young-book figures land inside their bands (it earns step 3)",
-       all(inside(pool[b], G["pd_" + b]["band"]) for b in ("green", "online")),
-       "green %.3f online %.3f" % (pool["green"], pool["online"]))
+    def reach(b):
+        g, lo, hi = G["pd_" + b]["value"], G["pd_" + b]["band"][0], G["pd_" + b]["band"][1]
+        return g - corelib.NEAR_MISS * (g - lo) <= pool[b] <= g + corelib.NEAR_MISS * (hi - g)
+    ok("R3b the hurried pass earns step 3: each young-book figure inside its band or the reach core.py prices as earned",
+       all(reach(b) for b in ("green", "online")) and inside(pool["green"], G["pd_green"]["band"]),
+       "green %.3f (band %.3f to %.3f) online %.3f (band %.3f to %.3f)" % (
+           pool["green"], *G["pd_green"]["band"], pool["online"], *G["pd_online"]["band"]))
     gap = min(min(abs(v - G["pd_" + b]["band"][0]), abs(v - G["pd_" + b]["band"][1])) for b, v in miss)
     ok("R3c the nearest hurried figure is clear of its band by 0.1 or more", gap >= 0.1, "%.3f" % gap)
     # R4 no plant

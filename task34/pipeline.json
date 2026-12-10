@@ -9,7 +9,7 @@
  "updated": "2026-12-10",
  "doctrine": "throughout",
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the mutual bank's loan servicing, business accounts, emergency declarations and the exchange-rate series from core.py build_world()",
- "call": "At 31 December 2026 move the Eastern district, Agri services and Online personal books to lifetime measurement and keep the Northern district, Trade business and Green books on twelve months (each book's 2027 default rate against one and a half times its balance-weighted approval rate: Eastern 5.343 against 4.141, Agri 3.314 against 2.822, Online 3.777 against 3.322; Northern 3.164 against 3.684, Trade 3.835 against 4.297, Green 3.118 against 4.255; recomputed on the cut pack)",
+ "call": "At 31 December 2026 move the Eastern district, Agri services and Online personal books to lifetime measurement and keep the Northern district, Trade business and Green books on twelve months (each book's 2027 default rate against one and a half times its balance-weighted approval rate: Eastern 5.417 against 4.141, Agri 3.320 against 2.821, Online 3.654 against 3.196; Northern 3.352 against 3.984, Trade 3.864 against 4.321, Green 3.219 against 4.255; recomputed on the cut pack)",
  "chain": "R1 the loan-month panel rebuilt from the ledger and the register (reflex, Step-by-Step only); R2 the 2027 default rate of the two district books (step 1, hard, S1: the Northern flood's whole profile by months since the event, scaled on the Eastern flood's first eleven months and read at months 11 to 22; the Northern book's fading excess fitted and carried); R3 the 2027 default rate of the two business books (step 2, hard, S2: each borrower's net foreign-currency share rebuilt from its account flows and a multiplicative response to the dollar's lagged move fitted on it, at the lag the likelihood test admits); R4 the 2027 default rate of the two young books (step 3, demanding: the seasoning curve at their 2027 ages); R5 the importer-over-exporter check after the 2021 fall in the dollar; R6 the set moved to lifetime measurement",
  "architecture": 2,
  "loops": 0,
@@ -89,9 +89,13 @@
   {
    "date": "2026-12-10",
    "event": "judge pass 3 NOT_DETERMINISTIC SEND_BACK: the Northern excess to a floor from late peaks (3.70 to 3.73) and flat holds cross the Northern line; Online personal's own age tilt (3.25) falls under its line; both reproduced on the cut pack; to the stump-architect for a core repair"
+  },
+  {
+   "date": "2026-12-10",
+   "event": "core repaired by the stump-architect (CORE PASS level 4; precut 103/0/0): the Northern record now identifies its fade (a floor of 0.30 refused from the peak, likelihood ratio 12.7; 2026's slope p 0.003) and Online personal sits on the bank-wide age curve (own tilt p 0.66); pack, goldens and blocks regenerated: Eastern 5.417, Northern 3.352 (line 3.984), Trade 3.864, Agri 3.320 (line 2.821), Green 3.219, Online 3.654 (line 3.196); 114 forms, one set; the careful pass's pooled Online 3.486 sits 0.03 under its range, graded earned as core.py prices it; gates --full 15/0 FAIL/3 WARN"
   }
  ],
- "resume": "stage 4: judge pass 3 SEND_BACK on two core findings (the Northern excess's fade not identified; Online personal's own age tilt crosses its line); reproduced in the build; the stump-architect repairs the world in core.py, then /build task34 from 3 (regenerate, the FIX_NOW block edits, gates --full, re-judge)",
+ "resume": "stage 4: judge pass 4 (determinism mode) on the regenerated build; on DETERMINISTIC go to stage 5 (gates.py task34 on the final cut, re-cut both zips, audit_containers.py task34, READY commit with target.zip, the golden ZIP and golden/ force-added); on findings fix in one generator pass (core findings to the stump-architect)",
  "precut": {
   "exit": 0,
   "date": "2026-12-10",

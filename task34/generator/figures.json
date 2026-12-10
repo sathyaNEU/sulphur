@@ -1,160 +1,160 @@
 {
  "battery": {
-  "forms": 83,
+  "forms": 114,
   "gap golden": {
-   "Agri services": 0.4920578236012165,
-   "Eastern district": 1.2020740740396967,
-   "Green": 1.137252712495401,
-   "Northern district": 0.5197578737829742,
-   "Online personal": 0.4546974650691933,
-   "Trade business": 0.46257441438022306
+   "Agri services": 0.49884422526663563,
+   "Eastern district": 1.2759241734133981,
+   "Green": 1.0360684507130276,
+   "Northern district": 0.6320697400244728,
+   "Online personal": 0.4580916962060244,
+   "Trade business": 0.4563918493613883
   },
   "nearest": {
-   "book": "Northern district",
-   "form": "Northern decay to a floor by likelihood from month 24",
-   "gap": 0.1311370282715285,
-   "line": 3.684202659065423,
-   "value": 3.5530656307938946
+   "book": "Trade business",
+   "form": "lag (6, 18), e24, simple, age bins 2",
+   "gap": 0.3063510554600368,
+   "line": 4.320566122621199,
+   "value": 4.014215067161162
   },
-  "same set": 83
+  "same set": 114
  },
  "books": {
   "agri": {
-   "approval": 1.8813333064905327,
-   "balance_m": 119.55881106999999,
+   "approval": 1.8807041097715391,
+   "balance_m": 178.41937831,
    "band": [
-    3.2146360498369053,
-    3.5107033745596627
+    3.1740623243479877,
+    3.516393500176032
    ],
    "code": "AS",
    "family": [
-    3.278490983197943,
-    3.5107033745596627
+    3.1740623243479877,
+    3.516393500176032
    ],
-   "forms": 26,
-   "line": 2.821999959735799,
-   "loans": 6956,
+   "forms": 16,
+   "line": 2.8210561646573087,
+   "loans": 10398,
    "moves": true,
    "name": "Agri services",
-   "over_line": 1.1743649293486467,
-   "rate": 3.3140577833370157,
+   "over_line": 1.1768288882427242,
+   "rate": 3.3199003899239443,
    "step": "step2",
-   "truth": 3.4035947814189846
+   "truth": 3.3984835067576595
   },
   "east": {
-   "approval": 2.760483103140137,
+   "approval": 2.7604831031401367,
    "balance_m": 122.73475201,
    "band": [
-    5.054744573256623,
-    5.784747721235116
+    5.103387661991656,
+    5.664668512728619
    ],
    "code": "ED",
    "family": [
-    5.054744573256623,
-    5.784747721235116
+    5.103387661991656,
+    5.664668512728619
    ],
-   "forms": 24,
-   "line": 4.140724654710206,
+   "forms": 81,
+   "line": 4.140724654710205,
    "loans": 10796,
    "moves": true,
    "name": "Eastern district",
-   "over_line": 1.2903052422653363,
-   "rate": 5.342798728749902,
+   "over_line": 1.308140308716735,
+   "rate": 5.416648828123603,
    "step": "step1",
-   "truth": 5.664065327940375
+   "truth": 5.664065327940373
   },
   "green": {
    "approval": 2.8367767819041823,
-   "balance_m": 126.10629446000002,
+   "balance_m": 126.10629445999999,
    "band": [
-    2.9830048863362024,
-    3.4259880691318445
+    3.0571400224241083,
+    3.8793777899143254
    ],
    "code": "GR",
    "family": [
-    2.9830048863362024,
-    3.4259880691318445
+    3.0571400224241083,
+    3.8793777899143254
    ],
-   "forms": 14,
-   "line": 4.255165172856274,
+   "forms": 17,
+   "line": 4.255165172856273,
    "loans": 7443,
    "moves": false,
    "name": "Green",
-   "over_line": 0.7327359417796651,
-   "rate": 3.117912460360873,
+   "over_line": 0.7565151037327258,
+   "rate": 3.2190967221432456,
    "step": "step3",
-   "truth": 3.5045323259642367
+   "truth": 3.504532325964236
   },
   "north": {
-   "approval": 2.4561351060436154,
-   "balance_m": 125.68906694000002,
+   "approval": 2.656108548859662,
+   "balance_m": 373.08507437000003,
    "band": [
-    3.0695114417239755,
-    3.5530656307938946
+    3.0685005994132415,
+    3.547504363394792
    ],
    "code": "ND",
    "family": [
-    3.1129672224910716,
-    3.5530656307938946
+    3.0685005994132415,
+    3.547504363394792
    ],
-   "forms": 42,
-   "line": 3.684202659065423,
-   "loans": 10783,
+   "forms": 81,
+   "line": 3.984162823289494,
+   "loans": 31852,
    "moves": false,
    "name": "Northern district",
-   "over_line": 0.8589225615740633,
-   "rate": 3.164444785282449,
+   "over_line": 0.8413544405540612,
+   "rate": 3.352093083265021,
    "step": "step1",
-   "truth": 3.2848970399551805
+   "truth": 3.395632528444358
   },
   "online": {
-   "approval": 2.214856454161996,
-   "balance_m": 131.87845439,
+   "approval": 2.130922341171032,
+   "balance_m": 398.88082528999996,
    "band": [
-    3.5952849662133906,
-    3.890291610701554
+    3.516336219627356,
+    3.7641094642014497
    ],
    "code": "OP",
    "family": [
-    3.5952849662133906,
-    3.8342391061809913
+    3.516336219627356,
+    3.6695149859874423
    ],
-   "forms": 14,
-   "line": 3.322284681242995,
-   "loans": 8492,
+   "forms": 17,
+   "line": 3.196383511756548,
+   "loans": 25349,
    "moves": true,
    "name": "Online personal",
-   "over_line": 1.1368628846396973,
-   "rate": 3.7769821463121884,
+   "over_line": 1.1433156235855702,
+   "rate": 3.654475207962572,
    "step": "step3",
-   "truth": 3.7381781556234235
+   "truth": 3.7514078021034223
   },
   "trade": {
-   "approval": 2.8649569152107834,
-   "balance_m": 123.39259623999999,
+   "approval": 2.8803774150807993,
+   "balance_m": 184.34216368,
    "band": [
-    3.719815129682872,
-    3.9890075205828666
+    3.7437404849852465,
+    4.014215067161162
    ],
    "code": "TB",
    "family": [
-    3.8034765421138337,
-    3.9890075205828666
+    3.7437404849852465,
+    4.014215067161162
    ],
-   "forms": 26,
-   "line": 4.297435372816174,
-   "loans": 7015,
+   "forms": 16,
+   "line": 4.320566122621199,
+   "loans": 10582,
    "moves": false,
    "name": "Trade business",
-   "over_line": 0.8923603558284365,
-   "rate": 3.8348609584359505,
+   "over_line": 0.8943675813750758,
+   "rate": 3.8641742732598106,
    "step": "step2",
-   "truth": 3.7686769737788444
+   "truth": 3.786508970828733
   }
  },
  "business books": {
-  "Agri services": 3.3140577833370157,
-  "Trade business": 3.8348609584359505
+  "Agri services": 3.3199003899239443,
+  "Trade business": 3.8641742732598106
  },
  "call": [
   "Eastern district",
@@ -165,30 +165,31 @@
   "default days past due": 90,
   "exporter net share over": 0.4,
   "importer net share under": -0.4,
+  "northern floor tested": 0.3,
   "staging multiple of the approval rate": 1.5,
   "term months": 60
  },
  "core exit": 0,
  "district books": {
-  "Eastern district": 5.342798728749902,
-  "Northern district": 3.164444785282449
+  "Eastern district": 5.416648828123603,
+  "Northern district": 3.352093083265021
  },
  "forks": {
   "SF9 at the balance held at default": {
-   "Agri services": 3.0790536657505663,
-   "Eastern district": 4.858734755993885,
-   "Green": 2.9407379282345985,
-   "Northern district": 2.93872223315417,
-   "Online personal": 3.5501359579133993,
-   "Trade business": 3.5601732972049946
+   "Agri services": 3.0830181420483407,
+   "Eastern district": 4.933104978193229,
+   "Green": 3.0344146354447665,
+   "Northern district": 3.1152491815866012,
+   "Online personal": 3.4346812550743873,
+   "Trade business": 3.5868470200190408
   },
   "SF9 at the scheduled balance in the month of default": {
-   "Agri services": 2.8390464016764803,
-   "Eastern district": 4.4732601311905285,
-   "Green": 2.786569509137154,
-   "Northern district": 2.7162079521276983,
-   "Online personal": 3.345965909883486,
-   "Trade business": 3.2857852207090357
+   "Agri services": 2.840786833720889,
+   "Eastern district": 4.542895426614014,
+   "Green": 2.8749313946943866,
+   "Northern district": 2.8803743000683357,
+   "Online personal": 3.237503390245302,
+   "Trade business": 3.3097445339283826
   },
   "SF9 calls": {
    "at default": [
@@ -203,219 +204,588 @@
    ]
   }
  },
+ "forms": {
+  "Northern observed over expected on 2026's own straight line": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.0685005994132415
+  },
+  "Northern tail by likelihood from month 17": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.4485307013010678
+  },
+  "Northern tail by likelihood from month 18": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.44278373431961
+  },
+  "Northern tail by likelihood from month 19": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.436629374763469
+  },
+  "Northern tail by likelihood from month 20": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.423076548539043
+  },
+  "Northern tail by likelihood from month 21": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.3902978885917925
+  },
+  "Northern tail by likelihood from month 22": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.4038159903440905
+  },
+  "Northern tail by likelihood from month 23": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.3521558134506004
+  },
+  "Northern tail by likelihood from month 24": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.344719193223885
+  },
+  "Northern tail by likelihood from month 25": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.3207018305504725
+  },
+  "Northern tail by likelihood from month 26": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.289476924212123
+  },
+  "Northern tail by likelihood from month 27": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.31948096388241
+  },
+  "Northern tail by likelihood from month 28": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.322306836028531
+  },
+  "Northern tail by likelihood from month 29": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.330699080837465
+  },
+  "Northern tail by likelihood from month 30": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.344571589048431
+  },
+  "Northern tail by weighted least squares on logged means from month 17": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.3639753709122755
+  },
+  "Northern tail by weighted least squares on logged means from month 18": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.352093083265021
+  },
+  "Northern tail by weighted least squares on logged means from month 19": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.3469401424480183
+  },
+  "Northern tail by weighted least squares on logged means from month 20": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.3397826745962997
+  },
+  "Northern tail by weighted least squares on logged means from month 21": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.3339636000513546
+  },
+  "Northern tail by weighted least squares on logged means from month 22": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.3253717542775356
+  },
+  "Northern tail by weighted least squares on logged means from month 23": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.3193532671606047
+  },
+  "Northern tail by weighted least squares on logged means from month 24": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.309772199384227
+  },
+  "Northern tail by weighted least squares on logged means from month 25": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.3040059938763666
+  },
+  "Northern tail by weighted least squares on logged means from month 26": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.3010958023484958
+  },
+  "Northern tail by weighted least squares on logged means from month 27": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.300916096833423
+  },
+  "Northern tail by weighted least squares on logged means from month 28": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.3048164122065167
+  },
+  "Northern tail by weighted least squares on logged means from month 29": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.3064250643396798
+  },
+  "Northern tail by weighted least squares on logged means from month 30": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.3087011943898603
+  },
+  "Northern tail to a floor by likelihood from month 17": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.4485307611084024
+  },
+  "Northern tail to a floor by likelihood from month 18": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.4427837867720434
+  },
+  "Northern tail to a floor by likelihood from month 19": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.436629345319512
+  },
+  "Northern tail to a floor by likelihood from month 20": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.423076414633794
+  },
+  "Northern tail to a floor by likelihood from month 21": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.3902978441624034
+  },
+  "Northern tail to a floor by likelihood from month 22": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.4038160119725194
+  },
+  "Northern tail to a floor by likelihood from month 23": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.352155846711053
+  },
+  "Northern tail to a floor by likelihood from month 24": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.344719301072331
+  },
+  "Northern tail to a floor by likelihood from month 25": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.3624413948343346
+  },
+  "Northern tail to a floor by likelihood from month 26": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.50725609257974
+  },
+  "Northern tail to a floor by likelihood from month 27": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.4128622306598113
+  },
+  "Northern tail to a floor by likelihood from month 28": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.4181016242491853
+  },
+  "Northern tail to a floor by likelihood from month 29": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.3975147271164152
+  },
+  "Northern tail to a floor by likelihood from month 30": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.344571589687285
+  },
+  "Northern tail to a floor by weighted least squares from month 17": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.4765820162481162
+  },
+  "Northern tail to a floor by weighted least squares from month 18": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.472515728973179
+  },
+  "Northern tail to a floor by weighted least squares from month 19": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.4683720170143206
+  },
+  "Northern tail to a floor by weighted least squares from month 20": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.4533181510018647
+  },
+  "Northern tail to a floor by weighted least squares from month 21": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.408674492000897
+  },
+  "Northern tail to a floor by weighted least squares from month 22": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.4330612908170783
+  },
+  "Northern tail to a floor by weighted least squares from month 23": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.3626249238987915
+  },
+  "Northern tail to a floor by weighted least squares from month 24": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.3541630950857972
+  },
+  "Northern tail to a floor by weighted least squares from month 25": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.3415773324858393
+  },
+  "Northern tail to a floor by weighted least squares from month 26": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.547504363394792
+  },
+  "Northern tail to a floor by weighted least squares from month 27": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.426628858478553
+  },
+  "Northern tail to a floor by weighted least squares from month 28": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.439335322456071
+  },
+  "Northern tail to a floor by weighted least squares from month 29": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.419464373749994
+  },
+  "Northern tail to a floor by weighted least squares from month 30": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.351688030577782
+  },
+  "age bins 2, year (6, 7)": {
+   "Green": 3.184043651214407,
+   "Online personal": 3.609252716081763
+  },
+  "age bins 2, year 7": {
+   "Green": 3.2275238381134495,
+   "Online personal": 3.6583990562663558
+  },
+  "age bins 3, year (6, 7)": {
+   "Green": 3.173432509443688,
+   "Online personal": 3.602782057180473
+  },
+  "age bins 3, year (6, 7), consumer books only": {
+   "Green": 3.194958225363067,
+   "Online personal": 3.602848471969998
+  },
+  "age bins 3, year 7": {
+   "Green": 3.2190967221432456,
+   "Online personal": 3.654475207962572
+  },
+  "age bins 3, year 7, consumer books only": {
+   "Green": 3.254238824194474,
+   "Online personal": 3.6695149859874423
+  },
+  "age bins 4, year (6, 7)": {
+   "Green": 3.139701198483886,
+   "Online personal": 3.5864956628969673
+  },
+  "age bins 4, year 7": {
+   "Green": 3.191396683758855,
+   "Online personal": 3.6453708956944033
+  },
+  "age bins 6, year (6, 7)": {
+   "Green": 3.0584267093964312,
+   "Online personal": 3.5341382637895187
+  },
+  "age bins 6, year (6, 7), consumer books only": {
+   "Green": 3.0571400224241083,
+   "Online personal": 3.516336219627356
+  },
+  "age bins 6, year 7": {
+   "Green": 3.11988348395584,
+   "Online personal": 3.6049272676477764
+  },
+  "age bins 6, year 7, consumer books only": {
+   "Green": 3.157590247655869,
+   "Online personal": 3.6315165501266367
+  },
+  "lag (5, 18), e12, log, age bins 3": {
+   "Agri services": 3.1740623243479877,
+   "Trade business": 3.7437404849852465
+  },
+  "lag (5, 18), e24, simple, age bins 6": {
+   "Agri services": 3.3260584657635643,
+   "Trade business": 3.856568970555473
+  },
+  "lag (6, 18), e12, log, age bins 2": {
+   "Agri services": 3.3216052972473458,
+   "Trade business": 3.865287760881321
+  },
+  "lag (6, 18), e12, log, age bins 3": {
+   "Agri services": 3.3199003899239443,
+   "Trade business": 3.8641742732598106
+  },
+  "lag (6, 18), e12, log, age bins 6": {
+   "Agri services": 3.3187466184738854,
+   "Trade business": 3.862021873847426
+  },
+  "lag (6, 18), e12, simple, age bins 2": {
+   "Agri services": 3.4723461703544145,
+   "Trade business": 3.9844180431121945
+  },
+  "lag (6, 18), e12, simple, age bins 3": {
+   "Agri services": 3.4703426809965703,
+   "Trade business": 3.983010468640131
+  },
+  "lag (6, 18), e12, simple, age bins 6": {
+   "Agri services": 3.468780629178097,
+   "Trade business": 3.980529157581661
+  },
+  "lag (6, 18), e24, log, age bins 2": {
+   "Agri services": 3.3593466661969282,
+   "Trade business": 3.889870594487941
+  },
+  "lag (6, 18), e24, log, age bins 3": {
+   "Agri services": 3.3475990253274155,
+   "Trade business": 3.881154219926382
+  },
+  "lag (6, 18), e24, log, age bins 6": {
+   "Agri services": 3.354548251053275,
+   "Trade business": 3.885116372159632
+  },
+  "lag (6, 18), e24, simple, age bins 2": {
+   "Agri services": 3.516393500176032,
+   "Trade business": 4.014215067161162
+  },
+  "lag (6, 18), e24, simple, age bins 3": {
+   "Agri services": 3.5024186141770026,
+   "Trade business": 4.003607505089274
+  },
+  "lag (6, 18), e24, simple, age bins 6": {
+   "Agri services": 3.5102975318199086,
+   "Trade business": 4.008349923342638
+  },
+  "lag (6, 18), the fit from January 2020": {
+   "Agri services": 3.332999308393246,
+   "Trade business": 3.8781643029067068
+  },
+  "lag (6, 18), the fit from January 2021": {
+   "Agri services": 3.2902354552668425,
+   "Trade business": 3.9104749457044514
+  },
+  "no dollar term in the base, smooth 1, lsq, from month 0": {
+   "Eastern district": 5.3016455190589955,
+   "Northern district": 3.2866878546638687
+  },
+  "no dollar term in the base, smooth 1, lsq, from month 3": {
+   "Eastern district": 5.425343589516345,
+   "Northern district": 3.2277313299624466
+  },
+  "no dollar term in the base, smooth 1, ratio, from month 0": {
+   "Eastern district": 5.2519384786650924,
+   "Northern district": 3.290047831924782
+  },
+  "no dollar term in the base, smooth 1, ratio, from month 3": {
+   "Eastern district": 5.266950296137193,
+   "Northern district": 3.2268747167053915
+  },
+  "no dollar term in the base, smooth 3, lsq, from month 0": {
+   "Eastern district": 5.38926972479024,
+   "Northern district": 3.374014813760046
+  },
+  "no dollar term in the base, smooth 3, lsq, from month 3": {
+   "Eastern district": 5.373479652357725,
+   "Northern district": 3.318842413202043
+  },
+  "no dollar term in the base, smooth 3, ratio, from month 0": {
+   "Eastern district": 5.192753503700265,
+   "Northern district": 3.377523985488494
+  },
+  "no dollar term in the base, smooth 3, ratio, from month 3": {
+   "Eastern district": 5.21439331131137,
+   "Northern district": 3.318558837603473
+  },
+  "no dollar term in the base, smooth 5, lsq, from month 0": {
+   "Eastern district": 5.252396718867044,
+   "Northern district": 3.425783478349171
+  },
+  "no dollar term in the base, smooth 5, lsq, from month 3": {
+   "Eastern district": 5.337013415884794,
+   "Northern district": 3.3750538900033766
+  },
+  "no dollar term in the base, smooth 5, ratio, from month 0": {
+   "Eastern district": 5.103387661991656,
+   "Northern district": 3.4296186901311985
+  },
+  "no dollar term in the base, smooth 5, ratio, from month 3": {
+   "Eastern district": 5.178222386490096,
+   "Northern district": 3.375531520412333
+  },
+  "own age tilt, capped at the last observed age": {
+   "Green": 3.5918089402213957,
+   "Online personal": 3.590036627923977
+  },
+  "own age tilt, extrapolated": {
+   "Green": 3.701125775247107,
+   "Online personal": 3.5829132996974162
+  },
+  "own observed over expected by age band, held": {
+   "Green": 3.8793777899143254,
+   "Online personal": 3.5761785869361815
+  },
+  "own power on the bank curve": {
+   "Green": 3.4231474490657545,
+   "Online personal": 3.606253294809017
+  },
+  "own power on the bank curve and own level": {
+   "Green": 3.5088798154643017,
+   "Online personal": 3.5991637903252856
+  },
+  "smooth 1, lsq, from month 0": {
+   "Eastern district": 5.529496317084708,
+   "Northern district": 3.272118530113223
+  },
+  "smooth 1, lsq, from month 3": {
+   "Eastern district": 5.664668512728619,
+   "Northern district": 3.226544949014136
+  },
+  "smooth 1, ratio, from month 0": {
+   "Eastern district": 5.479972809398149,
+   "Northern district": 3.2740560775817253
+  },
+  "smooth 1, ratio, from month 3": {
+   "Eastern district": 5.495902346252907,
+   "Northern district": 3.2259638085162523
+  },
+  "smooth 3, lsq, from month 0": {
+   "Eastern district": 5.626170802705472,
+   "Northern district": 3.350098739557076
+  },
+  "smooth 3, lsq, from month 3": {
+   "Eastern district": 5.609511890179937,
+   "Northern district": 3.3099048543182374
+  },
+  "smooth 3, ratio, from month 0": {
+   "Eastern district": 5.416648828123603,
+   "Northern district": 3.352093083265021
+  },
+  "smooth 3, ratio, from month 3": {
+   "Eastern district": 5.43975643558388,
+   "Northern district": 3.309772199384227
+  },
+  "smooth 5, lsq, from month 0": {
+   "Eastern district": 5.467421283242685,
+   "Northern district": 3.4002856112608772
+  },
+  "smooth 5, lsq, from month 3": {
+   "Eastern district": 5.555334171209646,
+   "Northern district": 3.3651488488114842
+  },
+  "smooth 5, ratio, from month 0": {
+   "Eastern district": 5.3094032300990355,
+   "Northern district": 3.402616968377857
+  },
+  "smooth 5, ratio, from month 3": {
+   "Eastern district": 5.387695850948791,
+   "Northern district": 3.365734546712753
+  }
+ },
  "graded": {
   "pd_agri": {
    "band": [
-    3.2146360498369053,
-    3.5107033745596627
+    3.1740623243479877,
+    3.516393500176032
    ],
    "step": "step2",
-   "value": 3.3140577833370157
+   "value": 3.3199003899239443
   },
   "pd_east": {
    "band": [
-    5.054744573256623,
-    5.784747721235116
+    5.103387661991656,
+    5.664668512728619
    ],
    "step": "step1",
-   "value": 5.342798728749902
+   "value": 5.416648828123603
   },
   "pd_green": {
    "band": [
-    2.9830048863362024,
-    3.4259880691318445
+    3.0571400224241083,
+    3.8793777899143254
    ],
    "step": "step3",
-   "value": 3.117912460360873
+   "value": 3.2190967221432456
   },
   "pd_north": {
    "band": [
-    3.0695114417239755,
-    3.5530656307938946
+    3.0685005994132415,
+    3.547504363394792
    ],
    "step": "step1",
-   "value": 3.164444785282449
+   "value": 3.352093083265021
   },
   "pd_online": {
    "band": [
-    3.5952849662133906,
-    3.890291610701554
+    3.516336219627356,
+    3.7641094642014497
    ],
    "step": "step3",
-   "value": 3.7769821463121884
+   "value": 3.654475207962572
   },
   "pd_trade": {
    "band": [
-    3.719815129682872,
-    3.9890075205828666
+    3.7437404849852465,
+    4.014215067161162
    ],
    "step": "step2",
-   "value": 3.8348609584359505
+   "value": 3.8641742732598106
   }
  },
  "importer check": {
-  "golden fit": 2.93,
-  "observed": 2.783
+  "golden fit": 2.987,
+  "observed": 2.924
+ },
+ "northern tests": {
+  "holds": {
+   "2026's level": 4.09804210688742,
+   "the last six months": 3.8045459827297083,
+   "the last three months": 3.83419615507983
+  },
+  "levels": {
+   "2026's level": 1.4289671804613722,
+   "the last six months": 1.3240380367740652,
+   "the last three months": 1.3346197141436151
+  },
+  "lr30": {
+   "17": 13.492001768529008,
+   "18": 12.747433390490187,
+   "19": 12.04781962245761,
+   "20": 10.971918799717969,
+   "21": 8.749287141359673,
+   "22": 9.165883159203077,
+   "23": 6.119981271316647,
+   "24": 5.255093347848742,
+   "25": 3.4746252543809533,
+   "26": 1.493370009404316,
+   "27": 2.1164491586350778,
+   "28": 1.778166567441076,
+   "29": 1.657315867338184,
+   "30": 1.7476844101147435
+  },
+  "quarters": [
+   1.5475964029588156,
+   1.5239751501119332,
+   1.3133473392849173,
+   1.3346197141436151
+  ],
+  "slope": -0.023999158063399348,
+  "slope_lr": 8.92438427910929,
+  "slope_p": 0.0028138820613082907,
+  "wls_floor": {
+   "17": 1.6765481116501364e-16,
+   "18": 2.722444844505969e-16,
+   "19": 2.914034056384852e-16,
+   "20": 2.700400688631149e-20,
+   "21": 5.778564205847543e-21,
+   "22": 1.74638971192963e-19,
+   "23": 8.342108722779041e-20,
+   "24": 3.149021662026824e-22,
+   "25": 0.015197814550627065,
+   "26": 0.1719092923252924,
+   "27": 0.08393947957779124,
+   "28": 0.09455582194307505,
+   "29": 0.0771941672030086,
+   "30": 0.007516968902331244
+  }
  },
  "panel": {
-  "defaults 2019 to 2026": 9475,
-  "early payout a month pct": 1.1000923056351728,
-  "ledger rows": 3763868,
-  "loan-months at risk": 3709416,
-  "loans moved to a new number": 1321,
-  "performing balance NZD m": 749.35997511,
-  "performing loans": 51485,
-  "re-run rows": 7668,
-  "summary customers": 48666,
+  "defaults 2019 to 2026": 19782,
+  "early payout a month pct": 1.1002114148602538,
+  "ledger rows": 6855817,
+  "loan-months at risk": 6743613,
+  "loans moved to a new number": 2403,
+  "performing balance NZD m": 1383.56848812,
+  "performing loans": 96420,
+  "re-run rows": 14223,
+  "summary customers": 72624,
   "summary first quarter": "2016-Q4",
   "summary last quarter": "2026-Q4",
-  "summary rows": 875842
+  "summary rows": 1306937
  },
  "performing book": {
-  "performing balance NZD m": 749.4,
-  "performing loans": 51485
- },
- "rival forms": {
-  "Northern decay by likelihood from month 17": {
-   "Eastern district": 5.342798728749902,
-   "Northern district": 3.296988802061844
-  },
-  "Northern decay by likelihood from month 18": {
-   "Eastern district": 5.342798728749902,
-   "Northern district": 3.273696239380979
-  },
-  "Northern decay by likelihood from month 20": {
-   "Eastern district": 5.342798728749902,
-   "Northern district": 3.2706008855759814
-  },
-  "Northern decay by likelihood from month 22": {
-   "Eastern district": 5.342798728749902,
-   "Northern district": 3.294781958733311
-  },
-  "Northern decay by likelihood from month 24": {
-   "Eastern district": 5.342798728749902,
-   "Northern district": 3.2005825864196744
-  },
-  "Northern decay by likelihood from month 26": {
-   "Eastern district": 5.342798728749902,
-   "Northern district": 3.212629623812566
-  },
-  "Northern decay by likelihood from month 28": {
-   "Eastern district": 5.342798728749902,
-   "Northern district": 3.3404775046214077
-  },
-  "Northern decay by likelihood from month 30": {
-   "Eastern district": 5.342798728749902,
-   "Northern district": 3.350681785245895
-  },
-  "Northern decay by weighted least squares from month 17": {
-   "Eastern district": 5.342798728749902,
-   "Northern district": 3.1746104697247133
-  },
-  "Northern decay by weighted least squares from month 18": {
-   "Eastern district": 5.342798728749902,
-   "Northern district": 3.164444785282449
-  },
-  "Northern decay by weighted least squares from month 20": {
-   "Eastern district": 5.342798728749902,
-   "Northern district": 3.1554527760367144
-  },
-  "Northern decay by weighted least squares from month 22": {
-   "Eastern district": 5.342798728749902,
-   "Northern district": 3.142399158478838
-  },
-  "Northern decay by weighted least squares from month 24": {
-   "Eastern district": 5.342798728749902,
-   "Northern district": 3.1222544337481404
-  },
-  "Northern decay by weighted least squares from month 26": {
-   "Eastern district": 5.342798728749902,
-   "Northern district": 3.1221474613284848
-  },
-  "Northern decay by weighted least squares from month 28": {
-   "Eastern district": 5.342798728749902,
-   "Northern district": 3.124690960346364
-  },
-  "Northern decay by weighted least squares from month 30": {
-   "Eastern district": 5.342798728749902,
-   "Northern district": 3.1129672224910716
-  },
-  "Northern decay to a floor by likelihood from month 18": {
-   "Eastern district": 5.342798728749902,
-   "Northern district": 3.2789981166676836
-  },
-  "Northern decay to a floor by likelihood from month 24": {
-   "Eastern district": 5.342798728749902,
-   "Northern district": 3.5530656307938946
-  },
-  "Northern observed over expected on 2026's straight-line trend": {
-   "Eastern district": 5.342798728749902,
-   "Northern district": 3.206499474367132
-  },
-  "each young book's own age slope": {
-   "Green": 3.3453476836577614,
-   "Online personal": 3.613900068977621
-  },
-  "each young book's own age slope and level": {
-   "Green": 3.4259880691318445,
-   "Online personal": 3.5952849662133906
-  },
-  "fitted from January 2020": {
-   "Agri services": 3.333088205821091,
-   "Trade business": 3.8546067491646734
-  },
-  "fitted from January 2021": {
-   "Agri services": 3.2919313370390455,
-   "Trade business": 3.8810042394240845
-  },
-  "no dollar term in the base, smooth 1, lsq, from month 0": {
-   "Eastern district": 5.054744573256623,
-   "Northern district": 3.295736489724134
-  },
-  "no dollar term in the base, smooth 1, lsq, from month 3": {
-   "Eastern district": 5.55439918003253,
-   "Northern district": 3.2758927594157794
-  },
-  "no dollar term in the base, smooth 1, ratio, from month 0": {
-   "Eastern district": 5.2133620796794355,
-   "Northern district": 3.2988112372958014
-  },
-  "no dollar term in the base, smooth 1, ratio, from month 3": {
-   "Eastern district": 5.503231637775704,
-   "Northern district": 3.2791084473163328
-  },
-  "no dollar term in the base, smooth 3, lsq, from month 0": {
-   "Eastern district": 5.288208957365654,
-   "Northern district": 3.1677826247979843
-  },
-  "no dollar term in the base, smooth 3, lsq, from month 3": {
-   "Eastern district": 5.471390697019788,
-   "Northern district": 3.1165393055980326
-  },
-  "no dollar term in the base, smooth 3, ratio, from month 0": {
-   "Eastern district": 5.14023589760893,
-   "Northern district": 3.1705839529226343
-  },
-  "no dollar term in the base, smooth 3, ratio, from month 3": {
-   "Eastern district": 5.349921040848539,
-   "Northern district": 3.115331401857972
-  },
-  "no dollar term in the base, smooth 5, lsq, from month 0": {
-   "Eastern district": 5.169947352830976,
-   "Northern district": 3.354824203916631
-  },
-  "no dollar term in the base, smooth 5, lsq, from month 3": {
-   "Eastern district": 5.44777349066005,
-   "Northern district": 3.335022882384687
-  },
-  "no dollar term in the base, smooth 5, ratio, from month 0": {
-   "Eastern district": 5.091505036725855,
-   "Northern district": 3.357538247518538
-  },
-  "no dollar term in the base, smooth 5, ratio, from month 3": {
-   "Eastern district": 5.298265051663004,
-   "Northern district": 3.336815645726748
-  }
+  "performing balance NZD m": 1383.6,
+  "performing loans": 96420
  },
  "route calls": {
   "both hard steps lost": [
@@ -447,11 +817,9 @@
    "Online personal"
   ],
   "run route generous": [
-   "Northern district",
    "Online personal"
   ],
   "run route generous:one notch short on both hard steps": [
-   "Northern district",
    "Online personal"
   ],
   "run route hedge": [
@@ -459,12 +827,17 @@
    "Online personal"
   ],
   "run route hedge:one notch short, step 1 (flood as a level shift held at its latest level)": [
-   "Northern district",
    "Agri services",
    "Online personal"
   ],
   "run route hedge:one notch short, step 2 (book-level exchange-rate sensitivity)": [
    "Eastern district",
+   "Online personal"
+  ],
+  "run route hedge:the Northern excess held at 2026's level": [
+   "Eastern district",
+   "Northern district",
+   "Agri services",
    "Online personal"
   ],
   "step 1 lost": [
@@ -477,164 +850,165 @@
    "Online personal"
   ],
   "the book's own 2026 rate": [
-   "Northern district"
+   "Northern district",
+   "Online personal"
   ]
  },
  "route ranges": {
   "business": {
    "Agri services": [
-    3.278490983197943,
-    3.5107033745596627
+    3.1740623243479877,
+    3.516393500176032
    ],
    "Trade business": [
-    3.8034765421138337,
-    3.9890075205828666
+    3.7437404849852465,
+    4.014215067161162
    ],
-   "forms": 26
+   "forms": 16
   },
   "business fit start": {
    "Agri services": [
-    3.2919313370390455,
-    3.333088205821091
+    3.2902354552668425,
+    3.332999308393246
    ],
    "Trade business": [
-    3.8546067491646734,
-    3.8810042394240845
+    3.8781643029067068,
+    3.9104749457044514
    ],
    "forms": 2
   },
   "district profile": {
    "Eastern district": [
-    5.054744573256623,
-    5.784747721235116
+    5.103387661991656,
+    5.664668512728619
    ],
    "Northern district": [
-    3.115331401857972,
-    3.357538247518538
+    3.2259638085162523,
+    3.4296186901311985
    ],
    "forms": 24
   },
   "no dollar term in the base": {
    "Eastern district": [
-    5.054744573256623,
-    5.55439918003253
+    5.103387661991656,
+    5.425343589516345
    ],
    "Northern district": [
-    3.115331401857972,
-    3.357538247518538
+    3.2268747167053915,
+    3.4296186901311985
    ],
    "forms": 12
   },
   "northern tail": {
    "Northern district": [
-    3.1129672224910716,
-    3.5530656307938946
+    3.0685005994132415,
+    3.547504363394792
    ],
-   "forms": 19
+   "forms": 57
   },
   "young": {
    "Green": [
-    2.9830048863362024,
-    3.4259880691318445
+    3.0571400224241083,
+    3.8793777899143254
    ],
    "Online personal": [
-    3.5952849662133906,
-    3.8342391061809913
+    3.516336219627356,
+    3.6695149859874423
    ],
-   "forms": 14
+   "forms": 17
   },
-  "young own slope": {
+  "young own": {
    "Green": [
-    3.3453476836577614,
-    3.4259880691318445
+    3.4231474490657545,
+    3.8793777899143254
    ],
    "Online personal": [
-    3.5952849662133906,
-    3.613900068977621
+    3.5761785869361815,
+    3.606253294809017
    ],
-   "forms": 2
+   "forms": 5
   }
  },
  "routes": {
   "a hump read from the Eastern flood's own months": {
-   "east": 2.659991620950615,
-   "north": 3.7507431542248795
+   "east": 2.662284806224592,
+   "north": 3.83419615507983
   },
   "a trend on the Eastern flood's own months": {
-   "east": 2.7820565813656937,
-   "north": 3.7507431542248795
+   "east": 2.7935352492173338,
+   "north": 3.83419615507983
   },
   "early payout doubled": {
-   "agri": 3.1304603781488827,
-   "east": 4.998445653728947,
-   "green": 2.9330921265799272,
-   "north": 2.9860583818848294,
-   "online": 3.5570994614053615,
-   "trade": 3.619973774269985
+   "agri": 3.1358999995085437,
+   "east": 5.070206826749749,
+   "green": 3.02722579917447,
+   "north": 3.16358761840274,
+   "online": 3.4410344603739964,
+   "trade": 3.6473326583698262
   },
   "exporter and importer flags from the industry code": {
-   "agri": 2.6055663673291916,
-   "trade": 3.4670010638717006
+   "agri": 2.5755226375682354,
+   "trade": 3.4351028829845434
   },
   "flood as a level shift over all its months": {
-   "east": 3.9097345902561496,
-   "north": 5.239138134542773
+   "east": 3.92868532044831,
+   "north": 5.901372156500175
   },
   "flood held at its latest three months": {
-   "east": 3.065976465047261,
-   "north": 3.7507431542248795
+   "east": 3.081300342228558,
+   "north": 3.83419615507983
   },
   "floods left out": {
-   "east": 2.355154837446307,
-   "north": 2.814653578525888
+   "east": 2.34869719151971,
+   "north": 2.8908669538433274
   },
   "golden": {
-   "agri": 3.3140577833370157,
-   "east": 5.342798728749902,
-   "green": 3.117912460360873,
-   "north": 3.164444785282449,
-   "online": 3.7769821463121884,
-   "trade": 3.8348609584359505
+   "agri": 3.3199003899239443,
+   "east": 5.416648828123603,
+   "green": 3.2190967221432456,
+   "north": 3.352093083265021,
+   "online": 3.654475207962572,
+   "trade": 3.8641742732598106
   },
   "no early payout": {
-   "agri": 3.5108794493742796,
-   "east": 5.7141861131856135,
-   "green": 3.3169167879759183,
-   "north": 3.356217003212389,
-   "online": 4.013627375555805,
-   "trade": 4.065505128232381
+   "agri": 3.5171461187514796,
+   "east": 5.790142922760252,
+   "green": 3.425728735038757,
+   "north": 3.554728136438195,
+   "online": 3.884207834330618,
+   "trade": 4.096920626845775
   },
   "no exchange-rate term": {
-   "agri": 2.3305417883521433,
-   "trade": 3.2366807822830386
+   "agri": 2.3131601126323935,
+   "trade": 3.2427918290436795
   },
   "one pooled hazard, 2026 held": {
-   "agri": 2.5767452625410665,
-   "east": 2.8102311106200943,
-   "green": 3.1486670616771404,
-   "north": 4.559045676414667,
-   "online": 3.789257316456572,
-   "trade": 3.578190626773028
+   "agri": 2.3601288695103166,
+   "east": 2.5872496152203226,
+   "green": 3.156678663698558,
+   "north": 4.599473068949489,
+   "online": 3.486092919913447,
+   "trade": 3.31323599098661
   },
   "one sensitivity to the dollar per book": {
-   "agri": 2.4283472000185036,
-   "trade": 3.26486539093431
+   "agri": 2.248549861922468,
+   "trade": 3.2981267526623066
   },
   "the Northern peak held all year": {
-   "east": 7.018162290246793,
-   "north": 8.451772741625128
+   "east": 6.962380023227589,
+   "north": 9.812776382829577
   },
   "the book's own 2026 rate": {
-   "agri": 2.219328250759427,
+   "agri": 2.0994616624680265,
    "east": 3.862761962404848,
    "green": 2.815083442134693,
-   "north": 3.9446188837237135,
-   "online": 3.152752980026785,
-   "trade": 3.256049355618519
+   "north": 4.186207722260084,
+   "online": 3.373597064198066,
+   "trade": 3.263575425110216
   },
   "the response doubled": {
-   "agri": 6.512743833956236,
-   "trade": 6.306224839823872
+   "agri": 6.609924745476045,
+   "trade": 6.416384118097359
   }
  },
  "stay": [
@@ -643,78 +1017,122 @@
   "Green"
  ],
  "step 1": {
-  "eastern 2027 multiplier hi": 3.073690430265005,
-  "eastern 2027 multiplier lo": 1.6094474677690163,
-  "eastern oe 0 to 10": 1.677061243078802,
-  "eastern oe 0 to 2": 1.6499590304207188,
-  "eastern oe 8 to 10": 1.307865269905622,
+  "eastern 2027 multiplier hi": 3.0570417200928546,
+  "eastern 2027 multiplier lo": 1.6287254897800505,
+  "eastern oe 0 to 10": 1.6901837833123023,
+  "eastern oe 0 to 2": 1.66255176262543,
+  "eastern oe 8 to 10": 1.3182314547466032,
   "eastern oe by month": [
-   0.9538516447071056,
-   1.8586313836775437,
-   2.1376266030786324,
-   2.3159325551910426,
-   1.9587051492329772,
-   2.0193943302842206,
-   1.7443994332102997,
-   1.5207167686719665,
-   1.386088031820313,
-   1.2912871390263017,
-   1.2463091769576156
+   0.9612169450377552,
+   1.8725414412848223,
+   2.1540674597059497,
+   2.3335432108081107,
+   1.9738529947270154,
+   2.0356390601572936,
+   1.7584469832311753,
+   1.532843405394615,
+   1.396881881477328,
+   1.301360520678345,
+   1.2565162939411432
   ],
-  "half-life": 8.20618557992262,
-  "half-life hi": 10.032619600902505,
-  "half-life lo": 7.375837468978877,
-  "northern 2027 multiplier hi": 1.1917997599235,
-  "northern 2027 multiplier lo": 1.075741119758644,
-  "northern oe 0 to 10": 1.667569422594218,
-  "northern oe 0 to 2": 1.8089954984869914,
-  "northern oe 11 to 22": 2.3395403170196607,
-  "northern oe 18 to 20": 3.0836113974306762,
-  "northern oe 45 to 47": 1.340816860067033,
+  "half-life": 8.498956142090151,
+  "half-life hi": 8.953485591016872,
+  "half-life lo": 7.06702793263573,
+  "northern 2027 multiplier hi": 1.243607980530122,
+  "northern 2027 multiplier lo": 1.0993288561756231,
+  "northern oe 0 to 10": 1.8383512715112342,
+  "northern oe 0 to 2": 1.8168176680966004,
+  "northern oe 11 to 22": 2.685915176711064,
+  "northern oe 18 to 20": 3.315955794566974,
+  "northern oe 45 to 47": 1.3346197141436151,
   "northern oe by quarter": [
-   1.8089954984869914,
-   1.8107783640128483,
-   1.4561604792575167,
-   1.6239407093288707,
-   1.6513688777188016,
-   2.412538010302488,
-   3.0836113974306762,
-   2.5394058992720336,
-   2.6000619943603342,
-   2.0749725711739275,
-   1.7662863721722646,
-   1.6776040627929738,
-   1.4404242143781367,
-   1.4868761322554518,
-   1.3142712372508356,
-   1.340816860067033
+   1.8168176680966004,
+   2.114849109420917,
+   1.7350948240506214,
+   1.6896455967735111,
+   1.889413232690901,
+   2.955460005201486,
+   3.315955794566974,
+   2.9818640406256627,
+   2.701778440779185,
+   2.383394007512755,
+   2.032270401002507,
+   1.7875959595250317,
+   1.5475964029588156,
+   1.5239751501119332,
+   1.3133473392849173,
+   1.3346197141436151
   ],
-  "scale": 0.9786474595469928
+  "scale": 0.8040825723620624
  },
  "step 2": {
   "admitted": [
    "(6, 18)",
-   "(6, 19)"
+   "(5, 18)"
   ],
-  "coefficient": 8.5957874459809,
-  "importer over exporter 2022 book-level fit": 1.0537770626343168,
-  "importer over exporter 2022 golden fit": 2.9297649396225762,
-  "importer over exporter 2022 observed": 2.782562090582708,
+  "coefficient": 8.721746603010011,
+  "importer over exporter 2022 book-level fit": 1.0462652779708537,
+  "importer over exporter 2022 golden fit": 2.987463687227392,
+  "importer over exporter 2022 observed": 2.9244005550070984,
   "lag test": {
+   "(0, 12)": [
+    -59.77672372475354,
+    false
+   ],
+   "(12, 24)": [
+    -54.40934626532908,
+    false
+   ],
+   "(3, 15)": [
+    -23.653635866714467,
+    false
+   ],
    "(4, 16)": [
-    -6.305118415712059,
+    -12.218967612298002,
+    false
+   ],
+   "(4, 18)": [
+    -3.913196554112801,
+    false
+   ],
+   "(4, 19)": [
+    -4.418720365498302,
+    false
+   ],
+   "(4, 20)": [
+    -3.960621025235014,
+    false
+   ],
+   "(4, 21)": [
+    -5.43924803608752,
     false
    ],
    "(5, 17)": [
-    -2.7087783713723184,
+    -4.186943748685735,
+    false
+   ],
+   "(5, 18)": [
+    -0.8286584496054274,
+    true
+   ],
+   "(5, 19)": [
+    -2.306104975992639,
+    false
+   ],
+   "(5, 20)": [
+    -2.425389724161505,
+    false
+   ],
+   "(5, 21)": [
+    -4.652954941604548,
     false
    ],
    "(6, 12)": [
-    -15.488804944117874,
+    -27.798971866443026,
     false
    ],
    "(6, 17)": [
-    -1.9587639524179394,
+    -2.625928212193685,
     false
    ],
    "(6, 18)": [
@@ -722,42 +1140,52 @@
     true
    ],
    "(6, 19)": [
-    -0.7617812893840892,
-    true
+    -2.4299215453393117,
+    false
+   ],
+   "(6, 20)": [
+    -3.3951631989293674,
+    false
+   ],
+   "(6, 21)": [
+    -6.198764896227658,
+    false
    ],
    "(6, 24)": [
-    -9.04182425122417,
+    -14.447536315532489,
     false
    ],
    "(7, 19)": [
-    -4.513858507685654,
+    -8.515059251789353,
     false
    ],
    "(8, 20)": [
-    -8.829770516982535,
+    -15.710204110266204,
     false
    ]
   },
+  "lag windows refused": 20,
+  "lag windows tried": 22,
   "log move 2027 hi": 0.15960141835223446,
   "log move 2027 lo": 0.06798859210625002,
-  "refused gap hi": 15.488804944117874,
-  "refused gap lo": 1.9587639524179394,
+  "refused gap hi": 59.77672372475354,
+  "refused gap lo": 2.306104975992639,
   "shares": {
    "agri": {
-    "customers": 23786,
-    "exporters": 9171,
-    "importers": 4776,
-    "mean12": 0.1603454487926328,
-    "perf_mean12": 0.15575743555302787,
-    "sd12": 0.5913266055237073
+    "customers": 35479,
+    "exporters": 13764,
+    "importers": 7045,
+    "mean12": 0.16329829971307044,
+    "perf_mean12": 0.15779584368557012,
+    "sd12": 0.5914674891448808
    },
    "trade": {
-    "customers": 24880,
-    "exporters": 6525,
-    "importers": 6391,
-    "mean12": 0.0046262767988838665,
-    "perf_mean12": 0.003747737953496782,
-    "sd12": 0.5590908579931096
+    "customers": 37145,
+    "exporters": 9776,
+    "importers": 9573,
+    "mean12": 0.004846696937834891,
+    "perf_mean12": 0.0077839589948963004,
+    "sd12": 0.5606363745090612
    }
   },
   "twi december 2026": 80.33,
@@ -767,7 +1195,7 @@
  "step 3": {
   "own 2026": {
    "green": 2.815083442134693,
-   "online": 3.152752980026785
+   "online": 3.373597064198066
   },
   "record ages": {
    "green": 15,
@@ -775,29 +1203,29 @@
   },
   "season": [
    1.0,
-   1.418699144996453,
-   1.6377819109940783,
-   1.966101128318949,
-   2.027292048509105,
-   2.0174243061222374,
-   2.0161188840487188,
-   1.886166429781702,
-   1.8484221261146703,
-   1.691874773920078,
-   1.7302175635262438,
-   1.619637647147879,
-   1.5771959381471268,
-   1.4566237598773746,
-   1.5055259087934114,
-   1.32206468120009,
-   1.3474950063101507,
-   1.2263466950162403,
-   1.1997016768351147,
-   1.1273896648541137
+   1.4277709226859863,
+   1.7046778489433156,
+   2.033951229392692,
+   2.0701029761966456,
+   2.223765313494019,
+   2.1848574998449273,
+   2.020579859008526,
+   1.9458442972951147,
+   1.7521904410541207,
+   1.7833111928273278,
+   1.6723902500659389,
+   1.7073429403896974,
+   1.4547041619237178,
+   1.5284053694691802,
+   1.3315739580021584,
+   1.3613214174003625,
+   1.320609169498119,
+   1.2822856095858959,
+   1.1919031698967246
   ],
   "season peak months": [
-   12,
-   14
+   15,
+   17
   ],
   "young ages 2027": {
    "green": [
@@ -815,8 +1243,8 @@
   "S1": 58,
   "S1+S2": 30,
   "S2": 58,
-  "calibrated": 20,
-  "cutoff": 30,
+  "calibrated": 30,
+  "cutoff": 44,
   "generous": 30,
   "golden": 100,
   "hedge": 30,
@@ -858,13 +1286,25 @@
   ]
  },
  "young books": {
-  "Green": 3.117912460360873,
-  "Online personal": 3.7769821463121884
+  "Green": 3.2190967221432456,
+  "Online personal": 3.654475207962572
  },
- "young scales": {
-  "green slope alone": 1.1128374107880288,
-  "green slope with its own level": 1.3909459990113981,
-  "online slope alone": 0.9278624905870977,
-  "online slope with its own level": 0.6768382326895906
+ "young tests": {
+  "Green": {
+   "last_age": 15.0,
+   "lr": 0.6760024921699141,
+   "oe_old": 1.3511447677477224,
+   "oe_young": 0.9647732073711175,
+   "p": 0.41096665966170065,
+   "tilt": 0.017818991559005695
+  },
+  "Online personal": {
+   "last_age": 23.0,
+   "lr": 0.19073098011631373,
+   "oe_old": 0.9640185132241258,
+   "oe_young": 1.0158472306043924,
+   "p": 0.662308924275196,
+   "tilt": -0.0025661554899453973
+  }
  }
 }

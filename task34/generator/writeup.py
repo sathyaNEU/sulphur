@@ -16,6 +16,7 @@ BK = FIG["books"]
 RT = FIG["routes"]
 RC = FIG["route calls"]
 S1, S2, S3 = FIG["step 1"], FIG["step 2"], FIG["step 3"]
+NT, YT = FIG["northern tests"], FIG["young tests"]
 PN = FIG["panel"]
 ORDER = ["east", "north", "trade", "agri", "green", "online"]
 
@@ -116,16 +117,20 @@ def step1():
         "its line of %s, and %s, over its %s. The Northern flood's own months refute it: observed over expected in "
         "months 11 to 22 (%s) stands well above months 0 to 10 (%s) and then fades, so a level read on "
         "the Eastern flood's first eleven months understates the months 11 to 22 that 2027 holds, and a level over "
-        "all of the Northern flood's months overstates its months 48 to 59."
+        "all of the Northern flood's months overstates its months 48 to 59. Holding the Northern excess at its 2026 "
+        "level instead gives %s, over its line, and 2026's own quarters refute that too, falling from %s to %s "
+        "(the slope's p %s)."
         % (vs(lv, "east"), p2(BK["east"]["line"]), vs(lv, "north"), p2(BK["north"]["line"]),
-           p2(S1["northern oe 11 to 22"]), p2(S1["northern oe 0 to 10"])),
+           p2(S1["northern oe 11 to 22"]), p2(S1["northern oe 0 to 10"]), p2(NT["holds"]["2026's level"]),
+           p2(NT["quarters"][0]), p2(NT["quarters"][-1]), p3(NT["slope_p"])),
         "4. Took the Northern profile by months since its flood, smoothed over three months, scaled on the Eastern "
         "flood's months 0 to 10 by the ratio of excess defaults to the profile's (%s), and carried it through each "
-        "Eastern loan's months in 2027 (hazard %s to %s times the base); the Northern excess was fitted log-linearly "
-        "from its peak (half-life %s months) and carried a year, with early repayment competing and maturity ending "
-        "each loan's exposure."
+        "Eastern loan's months in 2027 (hazard %s to %s times the base). The Northern excess, smoothed over three "
+        "months, was fitted as an exponential decay from month 18 by least squares on its log, each month weighted by "
+        "its expected defaults (half-life %s months; a floor of 0.30 under it is refused from the peak, likelihood "
+        "ratio %s), and carried a year, with early repayment competing and maturity ending each loan's exposure."
         % (p3(S1["scale"]), p2(S1["eastern 2027 multiplier lo"]), p2(S1["eastern 2027 multiplier hi"]),
-           "%.1f" % S1["half-life"]),
+           "%.1f" % S1["half-life"], "%.1f" % NT["lr30"]["18"]),
         "5. Result: 2027 default rate, %s; %s." % (rate("east"), rate("north")),
     ])
 
@@ -155,12 +160,12 @@ def step2():
            p3(S2["importer over exporter 2022 book-level fit"]), p3(S2["importer over exporter 2022 golden fit"])),
         "4. Fitted the hazard on book, grade, three-month age bins and calendar year with each borrower's share times "
         "the index's log move from 18 to 6 months back (%s per unit; loan-month cells by book, grade, age bin, month and "
-        "share to the nearest tenth, each cell at its loans' mean share); a likelihood-ratio test admits the moves "
-        "from %s months back and refuses the other windows tried by %s to %s in log-likelihood. Each borrower "
+        "share to the nearest tenth, each cell at its loans' mean share); a likelihood-ratio test over %d windows admits "
+        "the moves from %s months back and refuses the other %d by %s to %s in log-likelihood. Each borrower "
         "carried through its months in 2027 with the index held at December 2026, early repayment competing, maturity "
         "ending exposure."
-        % (p2(S2["coefficient"]), lst(["%s to %s" % (a[1], a[0]) for a in adm]), "%.1f" % S2["refused gap lo"],
-           "%.1f" % S2["refused gap hi"]),
+        % (p2(S2["coefficient"]), S2["lag windows tried"], lst(["%s to %s" % (a[1], a[0]) for a in adm]),
+           S2["lag windows refused"], "%.1f" % S2["refused gap lo"], "%.1f" % S2["refused gap hi"]),
         "5. Result: 2027 default rate, %s; %s." % (rate("trade"), rate("agri")),
     ])
 
@@ -185,7 +190,8 @@ def step3():
         "3. Took the age curve from a Poisson hazard on book, grade, three-month age bins and calendar year over "
         "every loan-month outside the two district floods (the bank-wide model, the business borrowers' dollar term "
         "included), and carried each young loan through its own 2027 ages "
-        "with 2026's calendar conditions held, early repayment competing.",
+        "with 2026's calendar conditions held, early repayment competing; Online personal's own months sit on that "
+        "curve (an age tilt of its own adds nothing, likelihood-ratio p %s)." % p2(YT["Online personal"]["p"]),
         "4. Result: 2027 default rate, %s; %s." % (rate("green"), rate("online")),
     ])
 
@@ -234,14 +240,17 @@ def box():
         "simple moves, age bins of two, three or six months, the fit from 2019, 2020 or 2021: %s, %s per cent; the "
         "same books move." % (rr("business", "trade"), rr("business", "agri")),
         "4. The young books with age bins of two to six months, 2026 or the mean of 2025 and 2026 held, the curve "
-        "from every book or from the consumer books alone, or each young book's own slope on the age curve fitted on "
-        "its own months: %s, %s per cent; the same books move." % (rr("young", "green"), rr("young", "online")),
+        "from every book or from the consumer books alone, or each young book's own age tilt, age bands or power on "
+        "the curve fitted on its own months: %s, %s per cent; the same books move." % (rr("young", "green"), rr("young", "online")),
         "Tempting wrong approaches:",
         "1. Each flood as a level shift from its month, held through 2027: %s per cent (stays) and %s (moves); the "
-        "set becomes %s. Ruled out by the Northern flood's own months in the ledger: observed over expected in months "
-        "11 to 22 (%s) stands well above months 0 to 10 (%s) and falls to %s by months 45 to 47."
-        % (vs(lv, "east"), vs(lv, "north"), lst(RC["step 1 lost"]), p2(S1["northern oe 11 to 22"]),
-           p2(S1["northern oe 0 to 10"]), p2(S1["northern oe 45 to 47"])),
+        "set becomes %s; holding only the Northern excess at its 2026 level gives %s (moves). Ruled out by the "
+        "Northern flood's own months in the ledger: observed over expected in months 11 to 22 (%s) stands well above "
+        "months 0 to 10 (%s) and falls to %s by months 45 to 47, and 2026's quarters fall from %s to %s (the slope's "
+        "p %s)."
+        % (vs(lv, "east"), vs(lv, "north"), lst(RC["step 1 lost"]), p2(NT["holds"]["2026's level"]),
+           p2(S1["northern oe 11 to 22"]), p2(S1["northern oe 0 to 10"]), p2(S1["northern oe 45 to 47"]),
+           p2(NT["quarters"][0]), p2(NT["quarters"][-1]), p3(NT["slope_p"])),
         "2. One sensitivity to the dollar per book: %s per cent (stays), %s; the set becomes %s. Ruled out by the "
         "2022 data check: importers defaulted at %s times exporters after the 2021 fall, where the book-level fit "
         "predicts %s and the borrower-level fit %s."

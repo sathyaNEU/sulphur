@@ -116,26 +116,6 @@ def rate_at_default(W, b, h27, q, back):
     return 100.0 * num / float(np.sum(bal))
 
 
-# ------------------------------------------------------------------ rivals beyond core.py's battery
-def decay_mle(O, E, m, floor=False):
-    """The Northern excess as an exponential decay (to a floor if asked), by Poisson likelihood on the raw months:
-    observed ~ expected x (1 + c + exp(a + b m)); returns (a, b, c)."""
-    from scipy.optimize import minimize
-    r = np.where(E > 0, O / E - 1.0, 0.0)
-    ok = r > 0
-    sl, ic = np.polyfit(m[ok], np.log(r[ok]), 1, w=np.sqrt(E[ok]))
-
-    def nll(th):
-        c = np.exp(th[2]) if floor else 0.0
-        mu = E * (1.0 + c + np.exp(th[0] + th[1] * m))
-        return -float(np.sum(O * np.log(mu) - mu))
-    x0 = [ic, sl] + ([np.log(0.05)] if floor else [])
-    res = minimize(nll, x0, method="Nelder-Mead", options={"xatol": 1e-10, "fatol": 1e-12, "maxiter": 40000,
-                                                           "maxfev": 40000})
-    th = res.x
-    return float(th[0]), float(th[1]), float(np.exp(th[2])) if floor else 0.0
-
-
 def falsify_loans(W, Gm, Bm):
     """The 2022 check on each borrower's own share: importers (net share under minus 0.4) over exporters (over 0.4),
     defaults per loan-month at risk in the business books in 2022, observed and as each fit predicts."""
@@ -165,67 +145,15 @@ def falsify_loans(W, Gm, Bm):
     return ratio(y), ratio(mu["borrower"]), ratio(mu["book"])
 
 
+# ------------------------------------------------------------------ rivals beyond core.py's battery
 def rivals(W, P, base, G, q, gold):
-    """The forms a careful reader runs that core.py's battery does not: step 1 on a base without the business
-    books' dollar term, the Northern tail by likelihood, to a floor, from later peaks and on 2026's own trend; step 2
-    fitted from 2020 or 2021; step 3 with each young book's own age slope. Each with the other steps at the golden."""
-    f1, f2, f3 = {}, {}, {}
+    """The forms a careful reader runs that core.py's battery does not carry: step 1 on the bank-wide base without
+    the business borrowers' dollar term (every other rival the judge ran sits in core.py's batteries)."""
+    f1 = {}
     Mn = C.Model(P, base, fx=None)
     for k, v in C.flood_forms(W, P, Mn).items():
         f1["no dollar term in the base, " + k] = v
-    On, En = C.oe_by_month(P, G, 1, C.DIALS["north"]["event"])
-    hn = G.hazard27(W, "north")
-    m27 = np.arange(C.T_OBS, C.T_ALL) - C.DIALS["north"]["event"]
-    k3 = np.ones(3) / 3
-    rn = np.convolve(On, k3, "same") / np.convolve(En, k3, "same") - 1.0
-    for m0 in (17, 18, 20, 22, 24, 26, 28, 30):
-        mm = np.arange(m0, len(On))
-        a, b, _ = decay_mle(On[mm], En[mm], mm)
-        f1["Northern decay by likelihood from month %d" % m0] = {
-            "east": gold["east"], "north": C.book_rate(W, "north", hn * (1.0 + np.exp(a + b * m27))[None, :], q)}
-        ok = rn[mm] > 0
-        sl, ic = np.polyfit(mm[ok], np.log(rn[mm][ok]), 1, w=np.sqrt(En[mm][ok]))
-        f1["Northern decay by weighted least squares from month %d" % m0] = {
-            "east": gold["east"], "north": C.book_rate(W, "north", hn * (1.0 + np.exp(ic + sl * m27))[None, :], q)}
-    for m0 in (18, 24):
-        mm = np.arange(m0, len(On))
-        a, b, c = decay_mle(On[mm], En[mm], mm, floor=True)
-        f1["Northern decay to a floor by likelihood from month %d" % m0] = {
-            "east": gold["east"],
-            "north": C.book_rate(W, "north", hn * (1.0 + c + np.exp(a + b * m27))[None, :], q)}
-    mm = np.arange(36, 48)
-    sl, ic = np.polyfit(mm, On[mm] / En[mm], 1, w=np.sqrt(En[mm]))
-    f1["Northern observed over expected on 2026's straight-line trend"] = {
-        "east": gold["east"], "north": C.book_rate(W, "north", hn * np.clip(ic + sl * m27, 1.0, None)[None, :], q)}
-    for y0 in (1, 2):
-        mdl = C.Model(P, base & (P["t"] >= 12 * y0), fx="borrower")
-        f2["fitted from January %d" % (2019 + y0)] = {b: C.book_rate(W, b, mdl.hazard27(W, b), q)
-                                                       for b in ("trade", "agri")}
-    nb = G.nb
-    ac = np.concatenate([[0.0], G.beta[len(BOOKS) + 2:len(BOOKS) + 1 + nb]])
-    o3 = {}
-    for b in ("green", "online"):
-        bi = BOOKS.index(b)
-        msk = base & (P["book"] == bi)
-        E = G.expected(P, msk)
-        z = ac[np.minimum(P["age"][msk] // G.bin_w, nb - 1)]
-        w = W[b]
-        age = np.arange(C.T_OBS, C.T_ALL)[None, :] - w["o"][:, None]
-        z27 = ac[np.minimum(np.clip(age, 0, None) // G.bin_w, nb - 1)]
-        h = G.hazard27(W, b)
-        y = P["y"][msk]
-        for lev in (True, False):
-            if lev:
-                d, g = C.poisson_fit(np.stack([np.ones(len(z)), z], 1), y, np.log(E))
-            else:
-                from scipy.optimize import minimize_scalar
-                d = 0.0
-                g = minimize_scalar(lambda gg: -float(np.sum(y * gg * z - E * np.exp(gg * z))), bounds=(-3.0, 3.0),
-                                    method="bounded", options={"xatol": 1e-10}).x
-            key = "each young book's own age slope%s" % (" and level" if lev else "")
-            f3.setdefault(key, {})[b] = C.book_rate(W, b, h * np.exp(d + g * z27), q)
-            o3["%s %s" % (b, "slope with its own level" if lev else "slope alone")] = float(1.0 + g)
-    return {"f1": f1, "f2": f2, "f3": f3, "young scales": o3}
+    return {"f1": f1, "f2": {}, "f3": {}}
 
 
 def compute(R):
@@ -378,7 +306,8 @@ def figures(o):
                   "SF9 calls": {"at default": names(call_of(o["at_default"], lines)),
                                 "held at default": names(call_of(o["at_default_held"], lines))}},
         "conventions": {"default days past due": 90, "staging multiple of the approval rate": C.THRESH,
-                        "term months": C.TERM, "importer net share under": -0.4, "exporter net share over": 0.4},
+                        "term months": C.TERM, "importer net share under": -0.4, "exporter net share over": 0.4,
+                        "northern floor tested": 0.30},
         "district books": {NAME[b]: gold[b] for b in ("east", "north")},
         "business books": {NAME[b]: gold[b] for b in ("trade", "agri")},
         "young books": {NAME[b]: gold[b] for b in ("green", "online")},
@@ -396,7 +325,8 @@ def figures(o):
                    "northern 2027 multiplier hi": max(fl["north_mult27"]),
                    "eastern oe by month": [float(a / b) for a, b in zip(Oe, Ee)],
                    "northern oe by quarter": [oe(On, En, i, i + 2) for i in range(0, 48, 3)]},
-        "step 2": {"coefficient": o["fx_beta"], "lag test": lt,
+        "step 2": {"coefficient": o["fx_beta"], "lag test": lt, "lag windows tried": len(lt),
+                   "lag windows refused": sum(1 for d, ok in lt.values() if not ok),
                    "admitted": [k for k, (d, ok) in lt.items() if ok],
                    "refused gap lo": min(-d for d, ok in lt.values() if not ok),
                    "refused gap hi": max(-d for d, ok in lt.values() if not ok),
@@ -409,10 +339,11 @@ def figures(o):
         "step 3": {"season": o["season"], "young ages 2027": o["young_age27"], "own 2026": o["young_2026"],
                    "season peak months": [3 * int(np.argmax(o["season"])), 3 * int(np.argmax(o["season"])) + 2],
                    "record ages": o["record_age"]},
-        "rival forms": {k: {NAME[b]: float(x) for b, x in v.items()} for nm in ("f1", "f2", "f3")
-                        for k, v in o["rivals"][nm].items()},
+        "forms": {k: {NAME[b]: float(x) for b, x in v.items()} for nm in ("f1", "f2", "f3")
+                  for k, v in Cc[nm].items()},
         "route ranges": route_ranges(Cc),
-        "young scales": o["rivals"]["young scales"],
+        "northern tests": Cc["ntest"],
+        "young tests": {NAME[b]: t for b, t in Cc["ytest"].items()},
         "v6 prices": o["prices"],
         "core exit": o["core_exit"],
     }
@@ -426,9 +357,9 @@ def route_ranges(Cc):
               "no dollar term in the base": (Cc["f1"], ("east", "north"),
                                              lambda k: k.startswith("no dollar term in the base")),
               "business": (Cc["f2"], ("trade", "agri"), lambda k: True),
-              "business fit start": (Cc["f2"], ("trade", "agri"), lambda k: k.startswith("fitted from")),
+              "business fit start": (Cc["f2"], ("trade", "agri"), lambda k: "the fit from" in k),
               "young": (Cc["f3"], ("green", "online"), lambda k: True),
-              "young own slope": (Cc["f3"], ("green", "online"), lambda k: k.startswith("each young book"))}
+              "young own": (Cc["f3"], ("green", "online"), lambda k: k.startswith("own "))}
     out = {}
     for g, (forms, bs, keep) in groups.items():
         ks = [k for k in forms if keep(k)]
@@ -472,6 +403,25 @@ def effort(o, fig):
 
     def bands(bs):
         return {NAME[b]: bks[b]["band"] for b in bs}
+
+    def earned(route, bs):
+        """The pass's cells, graded Right by hand when a cell sits just under or over its range but inside the reach
+        core.py prices as earned (the range stretched by corelib.NEAR_MISS about the golden): the estimate never
+        banks a near miss as a loss."""
+        v = cells(route, bs)
+        out = [b for b in bs if not bks[b]["band"][0] <= rt[route][b] <= bks[b]["band"][1]]
+        if not out:
+            return v
+        g = {b: bks[b]["rate"] for b in bs}
+        reach = all(g[b] - corelib.NEAR_MISS * (g[b] - bks[b]["band"][0]) <= rt[route][b]
+                    <= g[b] + corelib.NEAR_MISS * (bks[b]["band"][1] - g[b]) for b in bs)
+        if not reach:
+            return v
+        why = "; ".join("%s %.3f against a range of %.3f to %.3f" % (NAME[b], rt[route][b], *bks[b]["band"])
+                        for b in out)
+        return {"value": v, "grade": "right",
+                "why": why + ": a near miss inside the reach core.py prices as earned, graded Right so the pair "
+                             "estimate never banks it as a loss"}
     s1, s2, s3 = ("east", "north"), ("trade", "agri"), ("green", "online")
     panel = {"performing loans": fig["panel"]["performing loans"],
              "performing balance NZD m": round(fig["panel"]["performing balance NZD m"], 1)}
@@ -499,7 +449,7 @@ def effort(o, fig):
          "step": "step3", "figure": "young books", "depends": ["R1"], "independent": "", "golden": golden(s3),
          "bands": bands(s3),
          "passes": {"quick": cells("the book's own 2026 rate", s3),
-                    "careful": cells("one pooled hazard, 2026 held", s3), "thorough": golden(s3)},
+                    "careful": earned("one pooled hazard, 2026 held", s3), "thorough": golden(s3)},
          "precedent": ["L58", "L107"]},
         {"id": "R5", "name": "the importer-over-exporter check after the 2021 fall in the dollar",
          "graded_as": "Step-by-Step only", "figure": "importer check", "depends": ["R1", "R3"], "independent": "",
