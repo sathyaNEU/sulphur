@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Generate all 12 tabular/spreadsheet files in ag_task12/target/ for Waitemata Mutual Bank (v4, Seed 4127).
+"""Generate the 11 tabular/spreadsheet data files for ag_task12 v5 (Valois Credit Recouvrement SAS).
 
-All simulated micro-records come directly from frozen core.simulate_world(core.SEED).
-Zero structural model parameters, zero pre-computed spread/spillover/pre-emption flags,
-zero 2027 forecasts, and zero method hints are ever written into any shipped file.
+Every core record is emitted verbatim from `core.py`'s frozen SEED=5127 simulation arrays so
+the blind analysis on `target/` reproduces `core.py` with zero structural drift.
+Neutral Layer-1 mess (~1% duplicate extract replays, legacy VCR-R1..R6 codes on 2021-2022 rows,
+incidental whitespace/case drift, mixed EUR/comma string formatting, 2 superseded DRAFT_2026 rows,
+and 3 unlabelled corporate distractors) is drawn from an independent seed stream.
 """
+import calendar
 import csv
 import datetime as dt
 import math
@@ -25,593 +28,783 @@ sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "reduce-house-fixes",
 import core  # noqa: E402
 import postprocess  # noqa: E402
 
-ORG = "Waitemata Mutual Bank Ltd"
-AS_OF_DATE = dt.date(2026, 12, 31)
+ORG = "Valois Credit Recouvrement SAS"
+BASE_DATE = dt.date(2021, 1, 1)
+AS_OF = dt.date(2026, 12, 31)
+DAYS_PER_MONTH = (AS_OF - BASE_DATE).days / 72.0  # exactly 2190 / 72 = 30.4166666667
 
-# Non-alphabetical, non-ranked legacy pre-2024 core-banking regional codes (migrated 2024-01-01)
-LEGACY_MAP = {
-    "CANT-LOGI": "WMB-R1",
-    "AUCK-TECH": "WMB-R2",
-    "BOPL-HORT": "WMB-R3",
-    "TARA-ENERGY": "WMB-R4",
-    "HAWK-FOOD": "WMB-R5",
-    "WAIK-DAIRY": "WMB-R6",
+LEGACY_BY_REGION = {
+    "BORD-NAQ": "VCR-R1",
+    "LILL-HDF": "VCR-R2",
+    "LYON-ARA": "VCR-R3",
+    "NANT-PDL": "VCR-R4",
+    "STRA-GES": "VCR-R5",
+    "TOUL-OCC": "VCR-R6",
 }
 
-REGION_NZ = {
-    "WAIK-DAIRY": "Waikato",
-    "BOPL-HORT": "Bay of Plenty",
-    "HAWK-FOOD": "Hawke's Bay",
-    "CANT-LOGI": "Canterbury",
-    "AUCK-TECH": "Auckland",
-    "TARA-ENERGY": "Taranaki",
+REGION_META = {
+    "BORD-NAQ": ("Bordeaux / Nouvelle-Aquitaine", "Tribunal de Commerce de Bordeaux", dt.date(2025, 9, 1)),
+    "LILL-HDF": ("Lille / Hauts-de-France", "Tribunal de Commerce de Lille Metropole", dt.date(2025, 9, 1)),
+    "LYON-ARA": ("Lyon / Auvergne-Rhone-Alpes", "Tribunal de Commerce de Lyon", dt.date(2025, 9, 1)),
+    "NANT-PDL": ("Nantes / Pays de la Loire", "Tribunal de Commerce de Nantes", dt.date(2025, 9, 1)),
+    "STRA-GES": ("Strasbourg / Grand Est", "Tribunal Judiciaire de Strasbourg (Chambre Commerciale)", dt.date(2025, 10, 1)),
+    "TOUL-OCC": ("Toulouse / Occitanie", "Tribunal de Commerce de Toulouse", dt.date(2025, 8, 1)),
 }
 
-NZ_HOLIDAYS = {(1, 1), (1, 2), (2, 6), (4, 25), (12, 25), (12, 26)}
-
-NAVY = "1B365D"
-SLATE = "3B5978"
-SUBTOTAL = "E8EEF5"
-BORDER_THIN = Side(style="thin", color="C5CFD9")
-BORDER = Border(left=BORDER_THIN, right=BORDER_THIN, top=BORDER_THIN, bottom=BORDER_THIN)
+SECTORS = ["MANUFACTURING", "WHOLESALE", "CONSTRUCTION", "SERVICES"]
+TIERS = ["TIER_A", "TIER_B", "TIER_C"]
+CASE_TYPES = ["ORDER_TO_PAY", "ASSET_SEIZURE", "CONTESTED_COURT"]
+FINAL_STATUS = {0: "OPEN", 1: "CURED", 2: "WRITTEN_OFF"}
 
 
-def _is_nz_bday(d):
-    return d.weekday() < 5 and (d.month, d.day) not in NZ_HOLIDAYS
+def _add_months(d, months):
+    y = d.year + (d.month - 1 + months) // 12
+    m = (d.month - 1 + months) % 12 + 1
+    day = min(d.day, calendar.monthrange(y, m)[1])
+    return dt.date(y, m, day)
 
 
-def _month_bdays(year, month):
-    d = dt.date(year, month, 1)
-    out = []
-    while d.month == month:
-        if _is_nz_bday(d):
-            out.append(d)
-        d += dt.timedelta(days=1)
-    return out
+def _sub_months(d, months):
+    return _add_months(d, -months)
 
 
-def _year_bdays(year):
-    out = []
-    for m in range(1, 13):
-        out.extend(_month_bdays(year, m))
-    return out
+def _month_to_date(m_val):
+    days = int(round(float(m_val) * DAYS_PER_MONTH))
+    d = BASE_DATE + dt.timedelta(days=max(0, days))
+    return min(d, AS_OF)
 
 
-def _nearest_bday(d, cap_date=AS_OF_DATE):
-    if d > cap_date:
-        d = cap_date
-    cur = d
-    while not _is_nz_bday(cur):
-        cur -= dt.timedelta(days=1)
-    return cur
+def _nonconst_ids(rng, prefix, n, start=104200):
+    steps = rng.integers(3, 19, size=n)
+    nums = start + np.cumsum(steps)
+    perm = rng.permutation(n)
+    return [f"{prefix}-{int(nums[p])}" for p in perm]
+
+
+def _fmt_region(rng, rname, rec_date):
+    if rec_date.year <= 2022:
+        code = LEGACY_BY_REGION[rname]
+        u = rng.uniform()
+        if u < 0.004:
+            return f" {code.lower()} "
+        if u < 0.009:
+            return f"{code} "
+        return code
+    if rng.uniform() < 0.004:
+        return f" {rname}"
+    return rname
+
+
+def _fmt_money(rng, val, nd=2):
+    u = rng.uniform()
+    if u < 0.012:
+        return f"EUR {val:,.{nd}f}"
+    if u < 0.022 and abs(val) >= 1000.0:
+        return f"{val:,.{nd}f}"
+    return f"{val:.{nd}f}"
+
+
+def _style_header(ws, row_idx, ncols):
+    fill = PatternFill("solid", fgColor="1B365D")
+    font = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
+    thin = Side(style="thin", color="D0D7DE")
+    border = Border(left=thin, right=thin, top=thin, bottom=thin)
+    for c in range(1, ncols + 1):
+        cell = ws.cell(row=row_idx, column=c)
+        cell.fill = fill
+        cell.font = font
+        cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+        cell.border = border
+    ws.row_dimensions[row_idx].height = 24
+
+
+def _autofit(ws, min_w=11, max_w=42):
+    for col in ws.columns:
+        col_letter = get_column_letter(col[0].column)
+        best = min_w
+        for cell in col:
+            if cell.value is not None:
+                best = max(best, len(str(cell.value)) + 3)
+        ws.column_dimensions[col_letter].width = min(max_w, best)
 
 
 def _write_csv(path, fieldnames, rows):
-    with open(path, "w", newline="", encoding="utf-8") as f:
+    with open(path, "w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=fieldnames)
         w.writeheader()
         w.writerows(rows)
 
 
-def _style_sheet(ws, title, subtitle, headers, col_widths, n_rows):
+def _write_mandate_schedule_xlsx(out_dir):
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "Mandate_Schedule_2027"
     ws.views.sheetView[0].showGridLines = True
-    ws.cell(1, 1, title).font = Font(name="Calibri", size=13, bold=True, color=NAVY)
-    ws.cell(2, 1, subtitle).font = Font(name="Calibri", size=10, italic=True, color="4A5568")
-    for ci, h in enumerate(headers, start=1):
-        c = ws.cell(4, ci, h)
-        c.font = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
-        c.fill = PatternFill("solid", fgColor=NAVY)
-        c.alignment = Alignment(horizontal="center", vertical="center")
-        c.border = BORDER
-        ws.column_dimensions[get_column_letter(ci)].width = col_widths[ci - 1]
-    for ri in range(5, 5 + n_rows):
-        for ci in range(1, len(headers) + 1):
-            ws.cell(ri, ci).border = BORDER
-            ws.cell(ri, ci).font = Font(name="Calibri", size=10)
 
+    ws["A1"] = "VALOIS CREDIT RECOUVREMENT SAS - 2027 REGIONAL SME MANDATE CONVERSION SCHEDULE"
+    ws["A1"].font = Font(name="Calibri", size=12, bold=True, color="1B365D")
+    ws["A2"] = "Prepared by Syndicate Mandate Control (Benjamin Chevalier) | As-of: 2026-12-31 | Currency: EUR"
+    ws["A2"].font = Font(name="Calibri", size=9.5, italic=True, color="4B5563")
 
-def generate_pack(target_dir):
-    os.makedirs(target_dir, exist_ok=True)
-    s1_data, s1_2027, s2_data, s2_2027, s3_data = core.simulate_world(core.SEED)
-    rng = np.random.default_rng(core.SEED + 991)
+    headers = [
+        "mandate_id",
+        "region_code",
+        "jurisdiction_name",
+        "schedule_status",
+        "submission_date",
+        "workout_flow_volume_eur_m",
+        "active_plan_volume_eur_m",
+        "external_dca_plan_yield_pct",
+        "judicial_enforcement_volume_eur_m",
+    ]
+    ws.append([])
+    ws.append(headers)
+    _style_header(ws, 4, len(headers))
 
-    # Precompute NZ business-day calendars (m_idx 0..59 -> 2021-01..2025-12 matured 12m cohorts)
-    m_bdays = {}
-    for m_idx in range(60):
-        yr = 2021 + m_idx // 12
-        mo = 1 + m_idx % 12
-        m_bdays[m_idx] = _month_bdays(yr, mo)
-    y_bdays = {yr: _year_bdays(yr) for yr in range(2020, 2027)}
+    rows = [
+        ("MND-2027-01", "BORD-NAQ", REGION_META["BORD-NAQ"][0], "BINDING_2027", "2026-12-08", 41.6, 44.2, 74.20, 38.4),
+        ("MND-2027-02", "LILL-HDF", REGION_META["LILL-HDF"][0], "BINDING_2027", "2026-12-08", 43.8, 39.6, 74.80, 40.2),
+        ("MND-2027-03", "LYON-ARA", REGION_META["LYON-ARA"][0], "BINDING_2027", "2026-12-09", 44.5, 41.8, 74.60, 39.1),
+        ("MND-2027-04", "NANT-PDL", REGION_META["NANT-PDL"][0], "BINDING_2027", "2026-12-09", 42.4, 41.2, 63.50, 47.8),
+        ("MND-2027-05", "STRA-GES", REGION_META["STRA-GES"][0], "BINDING_2027", "2026-12-10", 39.4, 45.8, 66.20, 41.5),
+        ("MND-2027-06", "TOUL-OCC", REGION_META["TOUL-OCC"][0], "BINDING_2027", "2026-12-10", 40.2, 39.2, 73.50, 48.2),
+        ("MND-2026-D1", "LILL-HDF", REGION_META["LILL-HDF"][0], "DRAFT_2026", "2026-10-14", 46.5, 42.0, 71.10, 37.8),
+        ("MND-2026-D2", "BORD-NAQ", REGION_META["BORD-NAQ"][0], "DRAFT_2026", "2026-10-19", 37.2, 40.5, 76.40, 42.6),
+    ]
+    thin = Side(style="thin", color="D0D7DE")
+    border = Border(left=thin, right=thin, top=thin, bottom=thin)
+    draft_fill = PatternFill("solid", fgColor="F3F4F6")
 
-    # ------------------------------------------------------------------
-    # 1. regional_book_crosswalk.csv
-    # ------------------------------------------------------------------
-    cw_rows = []
-    for bk in sorted(core.BOOKS, key=lambda b: LEGACY_MAP[b]):
-        cw_rows.append({
-            "legacy_book_code": LEGACY_MAP[bk],
-            "canonical_book_code": bk,
-            "book_name": core.PROPOSAL_META[bk]["name"],
-            "nz_region": REGION_NZ[bk],
-            "migration_effective_date": "2024-01-01",
-            "status": "ACTIVE",
-        })
-    _write_csv(
-        os.path.join(target_dir, "regional_book_crosswalk.csv"),
-        ["legacy_book_code", "canonical_book_code", "book_name", "nz_region", "migration_effective_date", "status"],
-        cw_rows,
+    for r_i, row in enumerate(rows, start=5):
+        for c_i, val in enumerate(row, start=1):
+            cell = ws.cell(row=r_i, column=c_i, value=val)
+            cell.font = Font(name="Calibri", size=10, color="6B7280" if row[3] == "DRAFT_2026" else "111827")
+            cell.border = border
+            if row[3] == "DRAFT_2026":
+                cell.fill = draft_fill
+            if c_i in (6, 7, 9):
+                cell.number_format = "#,##0.0"
+                cell.alignment = Alignment(horizontal="right")
+            elif c_i == 8:
+                cell.number_format = "0.00"
+                cell.alignment = Alignment(horizontal="right")
+            elif c_i in (1, 2, 4, 5):
+                cell.alignment = Alignment(horizontal="center")
+
+    ws.freeze_panes = "A5"
+    _autofit(ws)
+
+    ws2 = wb.create_sheet("Regional_Crosswalk")
+    ws2["A1"] = "LEGACY CORE-SERVICING REGIONAL CODE CROSSWALK (PRE-2023 MIGRATION)"
+    ws2["A1"].font = Font(name="Calibri", size=11, bold=True, color="1B365D")
+    cw_headers = ["legacy_region_code", "canonical_region_code", "jurisdiction_name", "commercial_tribunal", "migration_effective_date"]
+    ws2.append([])
+    ws2.append(cw_headers)
+    _style_header(ws2, 3, len(cw_headers))
+    for r_i, rname in enumerate(core.REGIONS, start=4):
+        row = [LEGACY_BY_REGION[rname], rname, REGION_META[rname][0], REGION_META[rname][1], "2023-01-01"]
+        for c_i, val in enumerate(row, start=1):
+            cell = ws2.cell(row=r_i, column=c_i, value=val)
+            cell.font = Font(name="Calibri", size=10, color="111827")
+            cell.border = border
+            if c_i in (1, 2, 5):
+                cell.alignment = Alignment(horizontal="center")
+    ws2.freeze_panes = "A4"
+    _autofit(ws2, max_w=54)
+
+    out_path = os.path.join(out_dir, "mandate_conversion_schedule_2027.xlsx")
+    wb.save(out_path)
+    postprocess.normalize_ooxml(
+        out_path,
+        creator="Benjamin Chevalier",
+        last_by="Louis Guilbert",
+        created="2026-12-08T10:15:00Z",
+        modified="2026-12-10T16:48:00Z",
+        excel=True,
+        company=ORG,
     )
 
-    # ------------------------------------------------------------------
-    # 2. rbnz_sector_wholesale_benchmarks_2021_2026.csv (432 rows: 72 months x 6 books)
-    # ------------------------------------------------------------------
-    sector_adds = [0.25, 0.35, 0.30, 0.55, 0.45, 0.65]
-    bm_rows = []
-    ocr_59 = 4.60 + 3.65 * math.exp(-0.5 * ((59.0 - 24.0) / 14.0) ** 2) + 0.55
-    for m_idx in range(72):
-        yr = 2021 + m_idx // 12
-        mo = 1 + m_idx % 12
-        ym = f"{yr:04d}-{mo:02d}"
-        if m_idx < 60:
-            ocr = 4.60 + 3.65 * math.exp(-0.5 * ((m_idx - 24.0) / 14.0) ** 2) + 0.55 * (m_idx / 59.0)
+
+def _write_archive1(out_dir, s1, rng_pack):
+    n = len(s1["region"])
+    acct_ids = _nonconst_ids(rng_pack, "WKT", n, start=201400)
+
+    workout_rows = []
+    docket_rows = []
+    rej_candidates = []
+
+    for i in range(n):
+        rname = core.REGIONS[int(s1["region"][i])]
+        mo = float(s1["max_obs"][i])
+        st = int(s1["status"][i])
+        rf = int(s1["restruct_flag"][i])
+        ex_m = float(s1["exit_m"][i])
+        enr_m = float(s1["enroll_m"][i]) if rf == 1 else float("nan")
+        rec_pct = float(s1["recov_pct"][i])
+        prin_k = round(float(s1["principal_k"][i]), 2)
+
+        # Keep def_date 100% consistent with 24m maturity boundary (2024-12-31)
+        def_date = _month_to_date(s1["def_m"][i])
+        if mo >= core.S1_HORIZON - 1e-6:
+            if def_date > dt.date(2024, 12, 31):
+                def_date = dt.date(2024, 12, 31)
         else:
-            # 2026 calendar-year path converging to Dec-2026 benchmark
-            ocr = ocr_59 + 0.14 * math.sin(math.pi * (mo / 12.0))
-        for bi, bk in enumerate(core.BOOKS):
-            sec = sector_adds[bi]
-            bm_rows.append({
-                "year_month": ym,
-                "book_code": bk,
-                "rbnz_ocr_base_pct": f"{ocr:.4f}",
-                "sector_funding_margin_pct": f"{sec:.4f}",
-                "wholesale_benchmark_pct": f"{ocr + sec:.4f}",
-            })
-    _write_csv(
-        os.path.join(target_dir, "rbnz_sector_wholesale_benchmarks_2021_2026.csv"),
-        ["year_month", "book_code", "rbnz_ocr_base_pct", "sector_funding_margin_pct", "wholesale_benchmark_pct"],
-        bm_rows,
-    )
+            if def_date <= dt.date(2024, 12, 31):
+                def_date = dt.date(2025, 1, 2)
 
-    # ------------------------------------------------------------------
-    # 3. sme_credit_offer_outcomes_2021_2025.csv (36,000 clean + 240 exact dups; all 12m windows matured by 2026-12-31)
-    # ------------------------------------------------------------------
-    n_s1 = len(s1_data["book"])
-    s1_order = rng.permutation(n_s1)
-    s1_clean_rows = []
-    s1_annual_ctrl = {yr: {"offers": 0, "takers": 0, "defaults_all": 0, "defaults_tk": 0} for yr in range(2021, 2026)}
-    for seq_i, idx in enumerate(s1_order, start=1):
-        bi = int(s1_data["book"][idx])
-        bk = core.BOOKS[bi]
-        m_idx = int(s1_data["month"][idx])
-        yr = 2021 + m_idx // 12
-        bdays = m_bdays[m_idx]
-        odate = bdays[int(rng.integers(0, len(bdays)))]
-        bk_out = LEGACY_MAP[bk] if yr < 2024 else bk
-        acc = int(s1_data["accepted"][idx])
-        dft = int(s1_data["default"][idx])
-        s1_annual_ctrl[yr]["offers"] += 1
-        s1_annual_ctrl[yr]["takers"] += acc
-        s1_annual_ctrl[yr]["defaults_all"] += dft
-        if acc == 1:
-            s1_annual_ctrl[yr]["defaults_tk"] += dft
-        s1_clean_rows.append({
-            "offer_id": f"OFF-{yr}-{seq_i:06d}",
-            "book_code": bk_out,
-            "offer_date": odate.isoformat(),
-            "bureau_score": f"{float(s1_data['score'][idx]):.2f}",
-            "debt_ebitda": f"{float(s1_data['dscr_lev'][idx]):.3f}",
-            "offered_rate_pct": f"{float(s1_data['offered_rate'][idx]):.4f}",
-            "offer_status": "ACCEPTED" if acc == 1 else "DECLINED",
-            "bureau_12m_outcome": "DEFAULT" if dft == 1 else "PERFORMING",
-        })
-    # Sort chronologically by offer_date then offer_id, then interleave 240 exact replay duplicates
-    s1_clean_rows.sort(key=lambda r: (r["offer_date"], r["offer_id"]))
-    dup_idx_s1 = np.sort(rng.choice(len(s1_clean_rows), size=240, replace=False))
-    s1_out_rows = []
-    dup_set_s1 = set(int(k) for k in dup_idx_s1)
-    for i, row in enumerate(s1_clean_rows):
-        s1_out_rows.append(row)
-        if i in dup_set_s1:
-            s1_out_rows.append(dict(row))
-    _write_csv(
-        os.path.join(target_dir, "sme_credit_offer_outcomes_2021_2025.csv"),
-        ["offer_id", "book_code", "offer_date", "bureau_score", "debt_ebitda",
-         "offered_rate_pct", "offer_status", "bureau_12m_outcome"],
-        s1_out_rows,
-    )
+        close_date = None
+        if st in (1, 2):
+            ex_days = max(2, int(round(ex_m * DAYS_PER_MONTH)))
+            close_date = min(AS_OF, def_date + dt.timedelta(days=ex_days))
+            if close_date <= def_date:
+                close_date = min(AS_OF, def_date + dt.timedelta(days=2))
+            if rf == 1 and close_date <= def_date + dt.timedelta(days=1):
+                if def_date > BASE_DATE + dt.timedelta(days=2):
+                    def_date = def_date - dt.timedelta(days=2)
+                else:
+                    close_date = def_date + dt.timedelta(days=2)
 
-    # ------------------------------------------------------------------
-    # 4. target_cohort_applicants_2027.csv (9,600 rows, 1,600 per book)
-    # ------------------------------------------------------------------
-    t1_rows = []
-    app_seq = 1
-    for bk in core.BOOKS:
-        c = s1_2027[bk]
-        for j in range(len(c["score"])):
-            t1_rows.append({
-                "applicant_id": f"APP-2027-{app_seq:05d}",
-                "book_code": bk,
-                "bureau_score": f"{float(c['score'][j]):.2f}",
-                "debt_ebitda": f"{float(c['dscr_lev'][j]):.3f}",
-            })
-            app_seq += 1
-    _write_csv(
-        os.path.join(target_dir, "target_cohort_applicants_2027.csv"),
-        ["applicant_id", "book_code", "bureau_score", "debt_ebitda"],
-        t1_rows,
-    )
+        comm_date = None
+        if rf == 1:
+            enr_days = max(1, int(round(enr_m * DAYS_PER_MONTH)))
+            max_comm = (close_date - dt.timedelta(days=1)) if close_date is not None else AS_OF
+            comm_date = def_date + dt.timedelta(days=enr_days)
+            if comm_date > max_comm:
+                comm_date = max_comm
+            if comm_date <= def_date:
+                comm_date = min(max_comm, def_date + dt.timedelta(days=1))
 
-    # ------------------------------------------------------------------
-    # 5 & 6. primary_overdraft_drawdowns_2022_2026.csv (7,200 + 180 dups)
-    #        linked_subfacility_drawdowns_2022_2026.csv (7,200 rows)
-    # ------------------------------------------------------------------
-    n_s2 = len(s2_data["book"])
-    s2_order = rng.permutation(n_s2)
-    od_clean_rows = []
-    sub_rows = []
-    fac_types_rng = rng.random(n_s2)
-    for seq_i, idx in enumerate(s2_order, start=1):
-        bi = int(s2_data["book"][idx])
-        bk = core.BOOKS[bi]
-        yr = int(s2_data["year"][idx])
-        bdays = y_bdays[yr]
-        ddate = bdays[int(rng.integers(0, len(bdays)))]
-        bk_out = LEGACY_MAP[bk] if yr < 2024 else bk
-        ob_id = f"OBL-{yr}-{seq_i:05d}"
-        lod = float(s2_data["lod_k"][idx])
-        u0 = float(s2_data["u0"][idx])
-        od_drawn = lod * float(s2_data["od_ratio"][idx])
-        rsub = float(s2_data["rsub"][idx])
-        sub_lim = lod * rsub
-        sub_drawn = lod * float(s2_data["anc_ratio"][idx])
-        if sub_lim <= 1e-4:
-            ftype = "NONE"
-        elif fac_types_rng[idx] < 0.62:
-            ftype = "TRADE_FINANCE"
+        if math.isfinite(rec_pct):
+            gross_rec_k = round(prin_k * rec_pct / 100.0, 3)
+            rec_str = _fmt_money(rng_pack, gross_rec_k, 3)
         else:
-            ftype = "COMMERCIAL_CARD"
+            rec_str = ""
 
-        od_clean_rows.append({
-            "drawdown_record_id": f"OD-{yr}-{seq_i:06d}",
-            "obligor_id": ob_id,
-            "book_code": bk_out,
-            "default_date": ddate.isoformat(),
-            "primary_limit_nzd_k": f"{lod:.3f}",
-            "baseline_util_12m": f"{u0:.5f}",
-            "primary_drawn_at_default_nzd_k": f"{od_drawn:.3f}",
-        })
-        sub_rows.append({
-            "subfacility_id": f"SUB-{yr}-{seq_i:06d}",
-            "obligor_id": ob_id,
-            "facility_type": ftype,
-            "subfacility_limit_nzd_k": f"{sub_lim:.3f}",
-            "subfacility_drawn_at_default_nzd_k": f"{sub_drawn:.3f}",
-        })
-
-    od_clean_rows.sort(key=lambda r: (r["default_date"], r["drawdown_record_id"]))
-    sub_rows.sort(key=lambda r: r["subfacility_id"])
-    dup_idx_s2 = set(int(k) for k in np.sort(rng.choice(len(od_clean_rows), size=180, replace=False)))
-    od_out_rows = []
-    for i, row in enumerate(od_clean_rows):
-        od_out_rows.append(row)
-        if i in dup_idx_s2:
-            od_out_rows.append(dict(row))
-    _write_csv(
-        os.path.join(target_dir, "primary_overdraft_drawdowns_2022_2026.csv"),
-        ["drawdown_record_id", "obligor_id", "book_code", "default_date",
-         "primary_limit_nzd_k", "baseline_util_12m", "primary_drawn_at_default_nzd_k"],
-        od_out_rows,
-    )
-    _write_csv(
-        os.path.join(target_dir, "linked_subfacility_drawdowns_2022_2026.csv"),
-        ["subfacility_id", "obligor_id", "facility_type", "subfacility_limit_nzd_k", "subfacility_drawn_at_default_nzd_k"],
-        sub_rows,
-    )
-
-    # ------------------------------------------------------------------
-    # 7. target_cohort_facility_profile_2027.csv (3,000 rows, 500 per book)
-    # ------------------------------------------------------------------
-    t2_rows = []
-    acc_seq = 1
-    for bk in core.BOOKS:
-        c = s2_2027[bk]
-        for j in range(len(c["u0"])):
-            lod = float(c["lod_k"][j])
-            sub_lim = lod * float(c["rsub"][j])
-            t2_rows.append({
-                "account_id": f"FAC-2027-{acc_seq:05d}",
-                "book_code": bk,
-                "primary_limit_nzd_k": f"{lod:.3f}",
-                "baseline_util_12m": f"{float(c['u0'][j]):.5f}",
-                "subfacility_limit_nzd_k": f"{sub_lim:.3f}",
-            })
-            acc_seq += 1
-    _write_csv(
-        os.path.join(target_dir, "target_cohort_facility_profile_2027.csv"),
-        ["account_id", "book_code", "primary_limit_nzd_k", "baseline_util_12m", "subfacility_limit_nzd_k"],
-        t2_rows,
-    )
-
-    # ------------------------------------------------------------------
-    # 8. sme_workout_resolutions_2020_2026.csv (13,200 rows; large messy CSV #2)
-    # ------------------------------------------------------------------
-    n_s3 = len(s3_data["book"])
-    s3_order = rng.permutation(n_s3)
-    ev_label = {0: "IN_WORKOUT", 1: "CURED", 2: "RECEIVERSHIP_LIQ", 3: "CROWN_BUYOUT"}
-    epoch_s3 = dt.date(2020, 1, 1)
-    wk_rows = []
-    for seq_i, idx in enumerate(s3_order, start=1):
-        bi = int(s3_data["book"][idx])
-        bk = core.BOOKS[bi]
-        def_m = float(s3_data["def_month"][idx])
-        tm = float(s3_data["time_m"][idx])
-        ev = int(s3_data["event"][idx])
-        ead_k = float(s3_data["ead_k"][idx])
-        lgd_val = float(s3_data["lgd_pct"][idx])
-
-        d_days = int(round(def_m * 30.4375))
-        def_date = _nearest_bday(epoch_s3 + dt.timedelta(days=d_days), cap_date=dt.date(2026, 11, 20))
-        if def_date < dt.date(2020, 1, 3):
-            def_date = dt.date(2020, 1, 3)
-        bk_out = LEGACY_MAP[bk] if def_date.year < 2024 else bk
-
-        if ev == 0:
-            res_str = ""
-            lgd_str = ""
-        else:
-            dur_days = max(1, int(round(tm * 30.4375)))
-            res_date = def_date + dt.timedelta(days=dur_days)
-            if res_date > AS_OF_DATE:
-                res_date = AS_OF_DATE
-            res_date = _nearest_bday(res_date, cap_date=AS_OF_DATE)
-            if res_date <= def_date:
-                res_date = def_date + dt.timedelta(days=1)
-                while not _is_nz_bday(res_date) and res_date < AS_OF_DATE:
-                    res_date += dt.timedelta(days=1)
-                if res_date > AS_OF_DATE:
-                    res_date = AS_OF_DATE
-            res_str = res_date.isoformat()
-            lgd_str = f"{lgd_val:.2f}"
-
-        wk_rows.append({
-            "workout_id": f"WKT-{def_date.year}-{seq_i:06d}",
-            "book_code": bk_out,
+        row = {
+            "workout_account_id": acct_ids[i],
+            "region_code": _fmt_region(rng_pack, rname, def_date),
             "default_date": def_date.isoformat(),
-            "resolution_date": res_str,
-            "status": ev_label[ev],
-            "ead_nzd_k": f"{ead_k:.2f}",
-            "realized_lgd_pct": lgd_str,
+            "close_date": close_date.isoformat() if close_date is not None else "",
+            "final_status": FINAL_STATUS[st],
+            "principal_eur_k": _fmt_money(rng_pack, prin_k, 2),
+            "gross_recovery_eur_k": rec_str,
+            "bureau_score": f"{float(s1['bureau_score'][i]):.1f}",
+            "collateral_ratio": f"{float(s1['coll_ratio'][i]):.4f}",
+            "sector": SECTORS[int(s1["sector"][i])],
+            "workout_track": "CONSENSUAL_RESTRUCTURING" if rf == 1 else "STANDARD_RECOVERY",
+        }
+        workout_rows.append(row)
+
+        if rf == 1:
+            lead = int(rng_pack.integers(4, 19))
+            app_date = max(def_date, comm_date - dt.timedelta(days=lead))
+            tenor = int(rng_pack.choice([24, 36, 48, 60], p=[0.28, 0.36, 0.22, 0.14]))
+            docket_rows.append({
+                "docket_id": "",
+                "workout_account_id": acct_ids[i],
+                "region_code": _fmt_region(rng_pack, rname, app_date),
+                "application_date": app_date.isoformat(),
+                "committee_date": comm_date.isoformat(),
+                "decision_status": "APPROVED",
+                "plan_tenor_months": str(tenor),
+            })
+        else:
+            # Eligible for realistic REJECTED or WITHDRAWN committee docket
+            cap_end = (close_date - dt.timedelta(days=5)) if close_date is not None else AS_OF
+            span_days = (cap_end - def_date).days
+            if span_days >= 28:
+                rej_candidates.append((i, acct_ids[i], rname, def_date, cap_end, span_days))
+
+    # Sample realistic REJECTED (~2,650) and WITHDRAWN (~1,850) committee dockets on STANDARD_RECOVERY accounts
+    n_nonapp = min(len(rej_candidates), 4500)
+    pick_idx = rng_pack.choice(len(rej_candidates), size=n_nonapp, replace=False)
+    for k_i, ci in enumerate(pick_idx):
+        _, aid, rname, def_date, cap_end, span_days = rej_candidates[int(ci)]
+        max_wait = min(span_days - 2, 240)
+        wait_days = int(rng_pack.integers(14, max(15, max_wait)))
+        c_dt = min(cap_end, def_date + dt.timedelta(days=wait_days))
+        lead = int(rng_pack.integers(5, 22))
+        a_dt = max(def_date, c_dt - dt.timedelta(days=lead))
+        d_stat = "REJECTED" if k_i < 2650 else "WITHDRAWN"
+        docket_rows.append({
+            "docket_id": "",
+            "workout_account_id": aid,
+            "region_code": _fmt_region(rng_pack, rname, a_dt),
+            "application_date": a_dt.isoformat(),
+            "committee_date": c_dt.isoformat(),
+            "decision_status": d_stat,
+            "plan_tenor_months": "",
         })
-    wk_rows.sort(key=lambda r: (r["default_date"], r["workout_id"]))
+
+    # Assign non-constant docket IDs
+    d_ids = _nonconst_ids(rng_pack, "DCK", len(docket_rows), start=410800)
+    for row, did in zip(docket_rows, d_ids):
+        row["docket_id"] = did
+
+    # Inject exact full-row duplicate extract replays (~1.15% workouts, ~1.05% dockets)
+    dup_w_idx = rng_pack.choice(len(workout_rows), size=312, replace=False)
+    for idx in dup_w_idx:
+        workout_rows.append(dict(workout_rows[int(idx)]))
+
+    dup_d_idx = rng_pack.choice(len(docket_rows), size=194, replace=False)
+    for idx in dup_d_idx:
+        docket_rows.append(dict(docket_rows[int(idx)]))
+
+    workout_rows.sort(key=lambda r: (r["default_date"], r["workout_account_id"]))
+    docket_rows.sort(key=lambda r: (r["committee_date"], r["docket_id"]))
+
     _write_csv(
-        os.path.join(target_dir, "sme_workout_resolutions_2020_2026.csv"),
-        ["workout_id", "book_code", "default_date", "resolution_date", "status", "ead_nzd_k", "realized_lgd_pct"],
-        wk_rows,
+        os.path.join(out_dir, "sme_workout_outcomes_2021_2026.csv"),
+        [
+            "workout_account_id", "region_code", "default_date", "close_date", "final_status",
+            "principal_eur_k", "gross_recovery_eur_k", "bureau_score", "collateral_ratio",
+            "sector", "workout_track",
+        ],
+        workout_rows,
+    )
+    _write_csv(
+        os.path.join(out_dir, "restructuring_committee_dockets_2021_2026.csv"),
+        [
+            "docket_id", "workout_account_id", "region_code", "application_date",
+            "committee_date", "decision_status", "plan_tenor_months",
+        ],
+        docket_rows,
     )
 
-    # ------------------------------------------------------------------
-    # 9. retail_term_deposit_rollovers_2026.csv (Distractor #1, 576 rows)
-    # ------------------------------------------------------------------
-    td_rows = []
-    td_tiers = ["TD_3M_RETAIL", "TD_6M_RETAIL", "TD_12M_RETAIL", "TD_18M_RETAIL", "TD_24M_RETAIL", "PIE_12M_RETAIL"]
-    td_branches = ["AUCK-CBD", "AUCK-NORTH", "HAMILTON", "TAURANGA", "NAPIER", "CHRISTCHURCH", "NEW-PLYMOUTH", "DUNEDIN"]
-    td_seq = 1
-    for mo in range(1, 13):
-        ym = f"2026-{mo:02d}"
-        for br in td_branches:
-            for tier in td_tiers:
-                mat_nzd = float(rng.uniform(420.0, 2900.0))
-                roll_share = float(rng.uniform(0.58, 0.84))
-                rate = float(rng.uniform(4.45, 5.85))
-                td_rows.append({
-                    "rollover_batch_id": f"RTD-2026-{td_seq:04d}",
-                    "year_month": ym,
-                    "retail_branch_hub": br,
-                    "deposit_product_tier": tier,
-                    "maturing_balance_nzd_k": f"{mat_nzd:.2f}",
-                    "rolled_balance_nzd_k": f"{mat_nzd * roll_share:.2f}",
-                    "rollover_rate_pct": f"{rate:.2f}",
+
+def _write_archive2(out_dir, s2, rng_pack):
+    n = len(s2["region"])
+    plan_ids = _nonconst_ids(rng_pack, "ARR", n, start=512000)
+    sectors_arr = rng_pack.choice(SECTORS, size=n, p=[0.27, 0.25, 0.23, 0.25])
+
+    orig_dates = []
+    orig_rows = []
+
+    for i in range(n):
+        rname = core.REGIONS[int(s2["region"][i])]
+        tn = int(s2["tenor"][i])
+        unm = int(s2["unmatured"][i])
+        od = _month_to_date(s2["orig_m"][i])
+        if od > dt.date(2026, 12, 1):
+            od = dt.date(2026, 12, 1)
+
+        # Guarantee 100% calendar-month maturity parity with core.py unmatured flag (eliminates boundary fork!)
+        mat_d = _add_months(od, tn)
+        if unm == 1 and mat_d <= AS_OF:
+            od = _sub_months(AS_OF, tn) + dt.timedelta(days=3)
+        elif unm == 0 and mat_d > AS_OF:
+            od = _sub_months(AS_OF, tn) - dt.timedelta(days=3)
+        orig_dates.append(od)
+
+        sched_eur = round(float(s2["sched_mo"][i]) * 1000.0, 2)
+        init_bal = round(sched_eur * tn * float(rng_pack.uniform(0.955, 1.045)), 2)
+
+        orig_rows.append({
+            "arrangement_plan_id": plan_ids[i],
+            "region_code": _fmt_region(rng_pack, rname, od),
+            "origination_date": od.isoformat(),
+            "plan_tenor_months": str(tn),
+            "initial_balance_eur": _fmt_money(rng_pack, init_bal, 2),
+            "monthly_installment_eur": _fmt_money(rng_pack, sched_eur, 2),
+            "borrower_tier": TIERS[int(s2["tier"][i])],
+            "sector": str(sectors_arr[i]),
+        })
+
+    # Reconstruct active Dec-2026 survivor payment tape spanning 2024-01 through 2026-12:
+    # For 2026-01..2026-12 reuse core.py's exact pay_ratio draws; for 2024-01..2025-12 draw from the
+    # exact same stationary core.py paying-ratio equation so every active plan carries full 2024-2026 history.
+    act_all = np.where(s2["active_dec26"] == 1)[0]
+    pay_rows = []
+    core_ptr = 0
+    for ai in act_all:
+        ri = int(s2["region"][ai])
+        rname = core.REGIONS[ri]
+        p = core.S2_PARAMS[rname]
+        ti = int(s2["tier"][ai])
+        a0 = float(s2["age_dec26"][ai])
+        od = orig_dates[ai]
+        sched_eur = round(float(s2["sched_mo"][ai]) * 1000.0, 2)
+
+        n_core = min(12, max(1, int(math.floor(a0))))
+        core_ratios = s2["pay_ratio"][core_ptr:core_ptr + n_core]
+        core_ptr += n_core
+
+        # Determine earliest eligible snapshot month >= 2024-01 and >= month after origination (or 2026-12 if Dec-2026)
+        n_full = min(36, max(1, int(math.floor(a0))))
+        for k_back in range(n_full):
+            snap_idx = 71 - k_back  # 71 -> 2026-12, 36 -> 2024-01
+            sy = 2021 + (snap_idx // 12)
+            sm = (snap_idx % 12) + 1
+            if sy < 2024:
+                continue
+            snap_month_end = dt.date(sy, sm, calendar.monthrange(sy, sm)[1])
+            if snap_month_end <= od and k_back > 0:
+                continue
+
+            if k_back < n_core:
+                obs_r = float(core_ratios[k_back])
+            else:
+                a_pt = max(0.5, a0 - k_back - 0.5)
+                cal_mo = (11 - k_back) % 12
+                mu_r = (
+                    p["pay_base"]
+                    + core.S2_PAY_AGE_SLOPE * a_pt
+                    + core.S2_PAY_TIER_EFF[ti]
+                    + core.S2_MONTH_SEAS[cal_mo]
+                )
+                obs_r = float(np.clip(mu_r + rng_pack.normal(0.0, 0.048), 0.35, 1.0))
+
+            cash_eur = round(sched_eur * obs_r, 2)
+            pay_rows.append({
+                "payment_id": "",
+                "arrangement_plan_id": plan_ids[ai],
+                "region_code": rname,
+                "plan_start_date": od.isoformat(),
+                "snapshot_month": f"{sy:04d}-{sm:02d}",
+                "scheduled_installment_eur": _fmt_money(rng_pack, sched_eur, 2),
+                "cash_collected_eur": _fmt_money(rng_pack, cash_eur, 2),
+                "borrower_tier": TIERS[ti],
+                "sector": str(sectors_arr[ai]),
+            })
+
+    assert core_ptr == len(s2["pay_ratio"]), "core pay_ratio pointer mismatch"
+
+    p_ids = _nonconst_ids(rng_pack, "PMT", len(pay_rows), start=700500)
+    for row, pid in zip(pay_rows, p_ids):
+        row["payment_id"] = pid
+
+    # Layer-1 exact duplicate extract replays
+    dup_o_idx = rng_pack.choice(len(orig_rows), size=128, replace=False)
+    for idx in dup_o_idx:
+        orig_rows.append(dict(orig_rows[int(idx)]))
+
+    dup_p_idx = rng_pack.choice(len(pay_rows), size=465, replace=False)
+    for idx in dup_p_idx:
+        pay_rows.append(dict(pay_rows[int(idx)]))
+
+    orig_rows.sort(key=lambda r: (r["origination_date"], r["arrangement_plan_id"]))
+    pay_rows.sort(key=lambda r: (r["snapshot_month"], r["payment_id"]))
+
+    _write_csv(
+        os.path.join(out_dir, "arrangement_origination_register_2021_2026.csv"),
+        [
+            "arrangement_plan_id", "region_code", "origination_date", "plan_tenor_months",
+            "initial_balance_eur", "monthly_installment_eur", "borrower_tier", "sector",
+        ],
+        orig_rows,
+    )
+    _write_csv(
+        os.path.join(out_dir, "active_arrangement_payments_2024_2026.csv"),
+        [
+            "payment_id", "arrangement_plan_id", "region_code", "plan_start_date",
+            "snapshot_month", "scheduled_installment_eur", "cash_collected_eur",
+            "borrower_tier", "sector",
+        ],
+        pay_rows,
+    )
+
+
+def _write_archive3(out_dir, s3, rng_pack):
+    n = len(s3["region"])
+    case_ids = _nonconst_ids(rng_pack, "LIT", n, start=603100)
+    enf_rows = []
+
+    for i in range(n):
+        ri = int(s3["region"][i])
+        rname = core.REGIONS[ri]
+        ref_dt = REGION_META[rname][2]
+        fm = float(s3["file_m"][i])
+        post_ref = bool(s3["post_ref"][i])
+        is_cl = bool(s3["is_closed"][i])
+
+        f_dt = _month_to_date(fm)
+        # Keep exact reform-date and 2026-01-01 boundary alignment with core.py
+        if post_ref and f_dt < ref_dt:
+            f_dt = ref_dt
+        elif (not post_ref) and f_dt >= ref_dt:
+            f_dt = ref_dt - dt.timedelta(days=1)
+
+        if fm >= 60.0 and f_dt < dt.date(2026, 1, 1):
+            f_dt = dt.date(2026, 1, 2)
+        elif fm < 60.0 and f_dt >= dt.date(2026, 1, 1):
+            f_dt = dt.date(2025, 12, 30)
+
+        c_dt = None
+        if is_cl:
+            c_dt = _month_to_date(float(s3["close_m"][i]))
+            if c_dt <= f_dt:
+                c_dt = min(AS_OF, f_dt + dt.timedelta(days=5))
+            cy_core = int(s3["close_year"][i])
+            if cy_core == 2026 and c_dt < dt.date(2026, 1, 1):
+                c_dt = max(dt.date(2026, 1, 2), f_dt + dt.timedelta(days=3))
+            elif cy_core == 2025 and c_dt >= dt.date(2026, 1, 1):
+                c_dt = dt.date(2025, 12, 30)
+
+        prin_k = round(float(s3["principal_k"][i]), 2)
+        cost_eur = round(prin_k * 1000.0 * float(s3["billed_cost_pct"][i]) / 100.0, 2)
+
+        enf_rows.append({
+            "litigation_case_id": case_ids[i],
+            "region_code": _fmt_region(rng_pack, rname, f_dt),
+            "filing_date": f_dt.isoformat(),
+            "close_date": c_dt.isoformat() if c_dt is not None else "",
+            "case_status": "CLOSED" if is_cl else "IN_LITIGATION",
+            "principal_eur_k": _fmt_money(rng_pack, prin_k, 2),
+            "case_type": CASE_TYPES[int(s3["ctype"][i])],
+            "collateral_status": "SECURED" if int(s3["coll"][i]) == 1 else "UNSECURED",
+            "billed_legal_cost_eur": _fmt_money(rng_pack, cost_eur, 2),
+        })
+
+    dup_e_idx = rng_pack.choice(len(enf_rows), size=224, replace=False)
+    for idx in dup_e_idx:
+        enf_rows.append(dict(enf_rows[int(idx)]))
+    enf_rows.sort(key=lambda r: (r["filing_date"], r["litigation_case_id"]))
+
+    _write_csv(
+        os.path.join(out_dir, "judicial_enforcement_costs_2021_2026.csv"),
+        [
+            "litigation_case_id", "region_code", "filing_date", "close_date", "case_status",
+            "principal_eur_k", "case_type", "collateral_status", "billed_legal_cost_eur",
+        ],
+        enf_rows,
+    )
+
+    # Regional commercial tribunal administrative registry log (54 neutral entries; zero multipliers/direction words)
+    routine_templates = [
+        ("CLERK_RECESS", "Summer judicial vacation scheduling for commercial registry chambers"),
+        ("EFILING_MAINTENANCE", "Scheduled weekend upgrade of Infogreffe electronic writ submission portal"),
+        ("REGISTRY_HOURS", "Updated counter intake hours for physical bailiff enforcement filings"),
+        ("BAILIFF_ASSIGNMENT", "Annual territorial roster rotation for regional commissaires de justice"),
+        ("ARCHIVE_RETENTION", "Updated electronic dossier retention format for commercial tribunal writs"),
+        ("CHAMBER_CALENDAR", "Published semi-annual hearing calendar for commercial insolvency chambers"),
+        ("PORTAL_SECURITY", "Two-factor certificate renewal notice for accredited syndicate filing agents"),
+        ("STAMP_PROCEDURE", "Procedural circular on electronic registry receipt numbering for new writs"),
+    ]
+    reg_log = []
+    # Routine notices across 2021-2026 (8 per region = 48 + 6 late-2025 tariff circulars = 54)
+    routine_dates = [
+        dt.date(2021, 7, 12), dt.date(2022, 3, 18), dt.date(2022, 11, 7),
+        dt.date(2023, 5, 15), dt.date(2024, 2, 19), dt.date(2024, 9, 9),
+        dt.date(2025, 4, 14), dt.date(2026, 6, 8),
+    ]
+    for ri, rname in enumerate(core.REGIONS):
+        trib = REGION_META[rname][1]
+        for j, base_d in enumerate(routine_dates):
+            eff_d = base_d + dt.timedelta(days=int(rng_pack.integers(0, 14)))
+            cat, note = routine_templates[(ri + j) % len(routine_templates)]
+            reg_log.append({
+                "notice_id": "",
+                "region_code": _fmt_region(rng_pack, rname, eff_d),
+                "tribunal_name": trib,
+                "effective_date": eff_d.isoformat(),
+                "notice_category": cat,
+                "circular_reference": f"TC-{rname[:4]}-{eff_d.year}-{104 + 7 * j + ri}",
+                "summary_note": note,
+            })
+        # Exact late-2025 regional filing-date tariff circular (neutral administrative wording only)
+        ref_dt = REGION_META[rname][2]
+        reg_log.append({
+            "notice_id": "",
+            "region_code": rname,
+            "tribunal_name": trib,
+            "effective_date": ref_dt.isoformat(),
+            "notice_category": "TARIFF_SCHEDULE_UPDATE",
+            "circular_reference": f"TC-{rname[:4]}-2025-TARIFF-{ri + 1:02d}",
+            "summary_note": (
+                "Revised regional commercial tribunal clerk fee and court-appointed appraisal tariff "
+                "schedule governing new judicial enforcement filings submitted on or after effective date"
+            ),
+        })
+
+    reg_log.sort(key=lambda r: (r["effective_date"], r["tribunal_name"]))
+    n_ids = _nonconst_ids(rng_pack, "REG", len(reg_log), start=11200)
+    for row, nid in zip(reg_log, n_ids):
+        row["notice_id"] = nid
+
+    _write_csv(
+        os.path.join(out_dir, "regional_court_registry_log_2021_2026.csv"),
+        [
+            "notice_id", "region_code", "tribunal_name", "effective_date",
+            "notice_category", "circular_reference", "summary_note",
+        ],
+        reg_log,
+    )
+
+    # Target 2027 enforcement roster (3,600 projected cases from core.py)
+    nt = len(s3["t_reg"])
+    t_ids = _nonconst_ids(rng_pack, "TGT", nt, start=820100)
+    t_secs = rng_pack.choice(SECTORS, size=nt, p=[0.26, 0.25, 0.24, 0.25])
+    t_perm = rng_pack.permutation(nt)
+    tgt_rows = []
+    for pos in t_perm:
+        i = int(pos)
+        rname = core.REGIONS[int(s3["t_reg"][i])]
+        tgt_rows.append({
+            "target_case_id": t_ids[i],
+            "region_code": rname,
+            "principal_eur_k": f"{float(s3['t_prin'][i]):.2f}",
+            "case_type": CASE_TYPES[int(s3["t_ctype"][i])],
+            "collateral_status": "SECURED" if int(s3["t_coll"][i]) == 1 else "UNSECURED",
+            "sector": str(t_secs[i]),
+        })
+
+    _write_csv(
+        os.path.join(out_dir, "target_2027_enforcement_roster.csv"),
+        ["target_case_id", "region_code", "principal_eur_k", "case_type", "collateral_status", "sector"],
+        tgt_rows,
+    )
+
+
+def _write_distractors(out_dir, rng_pack):
+    # 1. National France SME insolvency macro series (2019-01 to 2026-12)
+    macro_rows = []
+    insolv = 4150.0
+    euribor = -0.32
+    for y in range(2019, 2027):
+        for m in range(1, 13):
+            if y == 2020:
+                target_ins = 2850.0
+            elif y == 2021:
+                target_ins = 2950.0
+            elif y == 2022:
+                target_ins = 3720.0
+            elif y == 2023:
+                target_ins = 4680.0
+            elif y == 2024:
+                target_ins = 5390.0
+            elif y == 2025:
+                target_ins = 5520.0
+            else:
+                target_ins = 5410.0
+            seas = 1.0 + 0.08 * math.sin(2.0 * math.pi * (m - 3) / 12.0) - (0.14 if m == 8 else 0.0)
+            insolv = 0.65 * insolv + 0.35 * (target_ins * seas) + float(rng_pack.normal(0.0, 95.0))
+            if y <= 2021:
+                eur_t = -0.45
+            elif y == 2022:
+                eur_t = -0.30 + 2.35 * (m / 12.0)
+            elif y == 2023:
+                eur_t = 2.40 + 1.55 * (m / 12.0)
+            elif y == 2024:
+                eur_t = 3.92 - 0.95 * (m / 12.0)
+            elif y == 2025:
+                eur_t = 2.85 - 0.60 * (m / 12.0)
+            else:
+                eur_t = 2.25 + 0.05 * math.sin(m / 2.0)
+            euribor = 0.4 * euribor + 0.6 * eur_t + float(rng_pack.normal(0.0, 0.04))
+            spread = 2.15 + 0.18 * (insolv - 4200.0) / 1000.0 + float(rng_pack.normal(0.0, 0.07))
+            macro_rows.append({
+                "observation_month": f"{y:04d}-{m:02d}",
+                "france_sme_insolvency_filings": str(int(round(max(1800.0, insolv)))),
+                "euribor_3m_pct": f"{euribor:.2f}",
+                "bdf_sme_credit_spread_pct": f"{max(1.20, spread):.2f}",
+                "manufacturing_pmi": f"{np.clip(49.2 + rng_pack.normal(0.0, 2.3), 41.5, 57.8):.1f}",
+            })
+    _write_csv(
+        os.path.join(out_dir, "france_banque_sme_insolvency_index_2019_2026.csv"),
+        ["observation_month", "france_sme_insolvency_filings", "euribor_3m_pct", "bdf_sme_credit_spread_pct", "manufacturing_pmi"],
+        macro_rows,
+    )
+
+    # 2. External DCA call-center SLA telemetry (2024-01 to 2026-12 across 6 regions)
+    sla_rows = []
+    reg_base_rpc = {"BORD-NAQ": 26.4, "LILL-HDF": 27.1, "LYON-ARA": 25.8, "NANT-PDL": 26.9, "STRA-GES": 26.1, "TOUL-OCC": 25.5}
+    for y in range(2024, 2027):
+        for m in range(1, 13):
+            for rname in core.REGIONS:
+                attempts = int(round(rng_pack.normal(14800, 1150)))
+                rpc = float(np.clip(reg_base_rpc[rname] + rng_pack.normal(0.0, 1.4) - (2.1 if m == 8 else 0.0), 18.0, 34.0))
+                aht = float(np.clip(284.0 + rng_pack.normal(0.0, 18.5), 210.0, 360.0))
+                aband = float(np.clip(4.15 + rng_pack.normal(0.0, 0.65), 1.8, 7.5))
+                sla_rows.append({
+                    "reporting_month": f"{y:04d}-{m:02d}",
+                    "region_code": rname,
+                    "outbound_dial_attempts": str(max(9500, attempts)),
+                    "right_party_contact_pct": f"{rpc:.2f}",
+                    "avg_handle_seconds": f"{aht:.1f}",
+                    "call_abandonment_pct": f"{aband:.2f}",
                 })
-                td_seq += 1
     _write_csv(
-        os.path.join(target_dir, "retail_term_deposit_rollovers_2026.csv"),
-        ["rollover_batch_id", "year_month", "retail_branch_hub", "deposit_product_tier",
-         "maturing_balance_nzd_k", "rolled_balance_nzd_k", "rollover_rate_pct"],
-        td_rows,
+        os.path.join(out_dir, "external_dca_call_center_sla_2024_2026.csv"),
+        [
+            "reporting_month", "region_code", "outbound_dial_attempts",
+            "right_party_contact_pct", "avg_handle_seconds", "call_abandonment_pct",
+        ],
+        sla_rows,
     )
 
-    # ------------------------------------------------------------------
-    # 10. expansion_proposals_2027.xlsx (6 BINDING_2027 + 2 DRAFT_2026 + Pricing Grid)
-    # ------------------------------------------------------------------
-    wb_p = openpyxl.Workbook()
-    ws_p1 = wb_p.active
-    ws_p1.title = "Binding_2027_Proposals"
-    prop_rows = [
-        ("PROP-2027-01", "WAIK-DAIRY", core.PROPOSAL_META["WAIK-DAIRY"]["name"], "Waikato", 120.0, 3.74, 15.0, "BINDING_2027", "2026-12-16"),
-        ("PROP-2027-02", "BOPL-HORT", core.PROPOSAL_META["BOPL-HORT"]["name"], "Bay of Plenty", 120.0, 2.54, 38.0, "BINDING_2027", "2026-12-16"),
-        ("PROP-2027-03", "HAWK-FOOD", core.PROPOSAL_META["HAWK-FOOD"]["name"], "Hawke's Bay", 120.0, 2.36, 30.0, "BINDING_2027", "2026-12-16"),
-        ("PROP-2027-04", "CANT-LOGI", core.PROPOSAL_META["CANT-LOGI"]["name"], "Canterbury", 120.0, 5.30, 118.0, "BINDING_2027", "2026-12-16"),
-        ("PROP-2027-05", "AUCK-TECH", core.PROPOSAL_META["AUCK-TECH"]["name"], "Auckland", 120.0, 7.70, 70.0, "BINDING_2027", "2026-12-16"),
-        ("PROP-2027-06", "TARA-ENERGY", core.PROPOSAL_META["TARA-ENERGY"]["name"], "Taranaki", 120.0, 5.45, 62.0, "BINDING_2027", "2026-12-16"),
-        ("PROP-2026-D1", "CANT-LOGI", core.PROPOSAL_META["CANT-LOGI"]["name"], "Canterbury", 120.0, 6.10, 92.0, "DRAFT_2026", "2026-10-14"),
-        ("PROP-2026-D2", "AUCK-TECH", core.PROPOSAL_META["AUCK-TECH"]["name"], "Auckland", 120.0, 8.25, 55.0, "DRAFT_2026", "2026-10-14"),
-    ]
-    p_hdr = [
-        "proposal_id", "book_code", "book_name", "nz_region",
-        "allocation_nzd_m", "pre_ecl_margin_pct", "offer_spread_2027_bps",
-        "schedule_status", "filing_date",
-    ]
-    _style_sheet(
-        ws_p1,
-        "Waitemata Mutual Bank Ltd - 2027 Flagship Regional SME Expansion Proposals",
-        "Indivisible NZD 120.0M primary revolving-limit allocation schedule | Policy WMB-CAP-2027 (Active rows: BINDING_2027)",
-        p_hdr, [15, 14, 30, 16, 17, 19, 21, 16, 13], len(prop_rows),
-    )
-    for ri, row in enumerate(prop_rows, start=5):
-        for ci, val in enumerate(row, start=1):
-            c = ws_p1.cell(ri, ci, val)
-            if ci == 5:
-                c.number_format = "0.0"
-            elif ci == 6:
-                c.number_format = "0.00"
-            elif ci == 7:
-                c.number_format = "0.0"
+    # 3. Corporate HQ IT Licensing & Office Lease Budget 2027 (XLSX; zero ISO 2027 dates)
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "HQ_Corporate_Budget_2027"
+    ws["A1"] = "VALOIS CREDIT RECOUVREMENT SAS - PARIS HEADQUARTERS IT LICENSING & FACILITIES BUDGET (FY 2027)"
+    ws["A1"].font = Font(name="Calibri", size=11.5, bold=True, color="1B365D")
+    ws["A2"] = "Corporate Services & Facilities Office, 48 Rue de la Victoire, 75009 Paris | Budget Year: FY 2027"
+    ws["A2"].font = Font(name="Calibri", size=9.5, italic=True, color="4B5563")
 
-    ws_p2 = wb_p.create_sheet("Pricing_Grid_Schedule")
-    grid_rows = [
-        ("Prime Tier (700+)", 700, 850, 0.00, "Zero risk-tier add-on above RBNZ sector benchmark"),
-        ("Standard Tier (650-699)", 650, 699, 0.425, "Continuous linear schedule: 0.85% per 100 bureau points below 700"),
-        ("Near-Prime Tier (600-649)", 600, 649, 0.850, "Continuous linear schedule: 0.85% per 100 bureau points below 700"),
-        ("Sub-Core Tier (550-599)", 550, 599, 1.275, "Continuous linear schedule: 0.85% per 100 bureau points below 700"),
-        ("Watch Tier (510-549)", 510, 549, 1.615, "Continuous linear schedule: 0.85% per 100 bureau points below 700"),
+    hdrs = ["cost_center_code", "expense_category", "vendor_or_landlord", "budget_year", "annual_budget_eur_k", "allocation_basis"]
+    ws.append([])
+    ws.append(hdrs)
+    _style_header(ws, 4, len(hdrs))
+    hq_rows = [
+        ("HQ-IT-101", "Core ERP & General Ledger Licenses", "Cegid Entreprise SA", 2027, 412.5, "Corporate HQ Fixed"),
+        ("HQ-IT-104", "Cloud Storage & Disaster Recovery", "OVHcloud SAS", 2027, 298.0, "Corporate HQ Fixed"),
+        ("HQ-IT-108", "Enterprise Cybersecurity & SOC Monitoring", "Orange Cyberdefense", 2027, 244.8, "Corporate HQ Fixed"),
+        ("HQ-IT-112", "Office Productivity & Collaboration Suite", "Microsoft France SAS", 2027, 186.4, "Headcount Seat Pool"),
+        ("HQ-FAC-201", "Paris Head Office Commercial Lease", "Gecina Fonciere SA", 2027, 1140.0, "Corporate HQ Fixed"),
+        ("HQ-FAC-205", "Building Utilities, Cleaning & Security", "Samsic Facility Paris", 2027, 218.6, "Corporate HQ Fixed"),
+        ("HQ-CORP-302", "Statutory Audit & Corporate Insurance", "Mazars / AXA Corporate", 2027, 365.0, "Corporate HQ Fixed"),
     ]
-    _style_sheet(
-        ws_p2,
-        "Waitemata Mutual Bank Ltd - Published SME Risk-Tier Pricing Add-On Schedule",
-        "Exact pricing rule: risk_tier_addon_pct = 0.85 * max(0, (700 - bureau_score) / 100); offered_rate_pct = wholesale_benchmark_pct + risk_tier_addon_pct + spread_bps / 100",
-        ["risk_tier_band", "bureau_score_min", "bureau_score_max", "illustrative_floor_addon_pct", "published_pricing_rule"],
-        [26, 18, 18, 26, 62], len(grid_rows),
-    )
-    for ri, row in enumerate(grid_rows, start=5):
-        for ci, val in enumerate(row, start=1):
-            c = ws_p2.cell(ri, ci, val)
-            if ci == 4:
-                c.number_format = "0.000"
+    thin = Side(style="thin", color="D0D7DE")
+    border = Border(left=thin, right=thin, top=thin, bottom=thin)
+    for r_i, row in enumerate(hq_rows, start=5):
+        for c_i, val in enumerate(row, start=1):
+            cell = ws.cell(row=r_i, column=c_i, value=val)
+            cell.font = Font(name="Calibri", size=10, color="111827")
+            cell.border = border
+            if c_i == 5:
+                cell.number_format = "#,##0.0"
+                cell.alignment = Alignment(horizontal="right")
+            elif c_i in (1, 4):
+                cell.alignment = Alignment(horizontal="center")
+    tot_r = 5 + len(hq_rows)
+    ws.cell(row=tot_r, column=1, value="TOTAL").font = Font(name="Calibri", size=10, bold=True)
+    ws.cell(row=tot_r, column=2, value="Paris HQ Corporate Overhead (FY 2027)").font = Font(name="Calibri", size=10, bold=True)
+    c_tot = ws.cell(row=tot_r, column=5, value=f"=SUM(E5:E{tot_r - 1})")
+    c_tot.font = Font(name="Calibri", size=10, bold=True)
+    c_tot.number_format = "#,##0.0"
+    for c_i in range(1, 7):
+        ws.cell(row=tot_r, column=c_i).border = border
+    ws.freeze_panes = "A5"
+    _autofit(ws, max_w=46)
 
-    p_path = os.path.join(target_dir, "expansion_proposals_2027.xlsx")
-    wb_p.save(p_path)
+    out_path = os.path.join(out_dir, "paris_headquarters_it_licensing_budget_2027.xlsx")
+    wb.save(out_path)
     postprocess.normalize_ooxml(
-        p_path, "Tanya Fairhall", "Jessica Francis",
-        "2026-12-16T02:14:00Z", "2026-12-17T03:40:00Z",
-        excel=True, company=ORG,
+        out_path,
+        creator="Sylvie Morin",
+        last_by="Sylvie Morin",
+        created="2026-12-14T11:20:00Z",
+        modified="2026-12-16T15:08:00Z",
+        excel=True,
+        company=ORG,
     )
 
-    # ------------------------------------------------------------------
-    # 11. historical_book_credit_summary_2020_2026.xlsx (exact historical controls)
-    # ------------------------------------------------------------------
-    wb_h = openpyxl.Workbook()
-    ws_h1 = wb_h.active
-    ws_h1.title = "Book_Historical_Controls"
-    h_hdr = [
-        "book_code", "book_name", "offers_2021_2025", "takers_2021_2025",
-        "offered_pool_12m_default_pct", "taker_12m_default_pct",
-        "defaulted_obligors_2022_2026", "hist_primary_ead_pct", "hist_combined_ead_pct",
-        "closed_workouts_2020_2026", "non_buyout_closed_lgd_pct", "all_closed_lgd_pct",
-    ]
-    h_rows = []
-    for bi, bk in enumerate(core.BOOKS):
-        m1 = s1_data["book"] == bi
-        m1_tk = m1 & (s1_data["accepted"] == 1)
-        m2 = s2_data["book"] == bi
-        m3 = s3_data["book"] == bi
-        m3_cl = m3 & (s3_data["event"] > 0)
-        m3_nb = m3 & ((s3_data["event"] == 1) | (s3_data["event"] == 2))
-        nb_lgd = float(np.sum(s3_data["lgd_pct"][m3_nb] * s3_data["ead_k"][m3_nb]) / np.sum(s3_data["ead_k"][m3_nb]))
-        all_lgd = float(np.sum(s3_data["lgd_pct"][m3_cl] * s3_data["ead_k"][m3_cl]) / np.sum(s3_data["ead_k"][m3_cl]))
-        h_rows.append((
-            bk, core.PROPOSAL_META[bk]["name"],
-            int(m1.sum()), int(m1_tk.sum()),
-            round(100.0 * float(s1_data["default"][m1].mean()), 4),
-            round(100.0 * float(s1_data["default"][m1_tk].mean()), 4),
-            int(m2.sum()),
-            round(100.0 * float(s2_data["od_ratio"][m2].mean()), 4),
-            round(float(s2_data["ead_mult_pct"][m2].mean()), 4),
-            int(m3_cl.sum()),
-            round(nb_lgd, 4),
-            round(all_lgd, 4),
-        ))
-    _style_sheet(
-        ws_h1,
-        "Waitemata Mutual Bank Ltd - Historical Regional SME Credit Control Summary (2020-2026)",
-        "Financial Control reconciliation of deduplicated credit archives through 31 Dec 2026 (matured 2021-2025 offers; closed LGDs EAD-weighted)",
-        h_hdr, [14, 30, 17, 17, 24, 21, 24, 20, 21, 22, 23, 19], len(h_rows),
-    )
-    for ri, row in enumerate(h_rows, start=5):
-        for ci, val in enumerate(row, start=1):
-            c = ws_h1.cell(ri, ci, val)
-            if ci in (3, 4, 7, 10):
-                c.number_format = "#,##0"
-            elif ci in (5, 6, 8, 9, 11, 12):
-                c.number_format = "0.00"
 
-    ws_h2 = wb_h.create_sheet("Annual_Offer_Controls")
-    ann_rows = []
-    for yr in range(2021, 2026):
-        d = s1_annual_ctrl[yr]
-        ann_rows.append((
-            yr, d["offers"], d["takers"],
-            round(100.0 * d["takers"] / d["offers"], 2),
-            d["defaults_all"], d["defaults_tk"],
-        ))
-    _style_sheet(
-        ws_h2,
-        "Annual SME Credit-Line Offer & Matured 12-Month Bureau Default Controls (2021-2025)",
-        "Deduplicated matured offer cohorts reconciled to Waitemata Credit Administration General Ledger (12-month windows closed by 31 Dec 2026)",
-        ["offer_year", "dedup_offers", "accepted_takers", "acceptance_rate_pct", "bureau_defaults_all", "bureau_defaults_takers"],
-        [13, 16, 17, 20, 21, 23], len(ann_rows),
-    )
-    for ri, row in enumerate(ann_rows, start=5):
-        for ci, val in enumerate(row, start=1):
-            c = ws_h2.cell(ri, ci, val)
-            if ci in (2, 3, 5, 6):
-                c.number_format = "#,##0"
-            elif ci == 4:
-                c.number_format = "0.00"
+def generate_pack(out_dir):
+    os.makedirs(out_dir, exist_ok=True)
+    rng_core = np.random.default_rng(core.SEED)
+    s1 = core.simulate_step1(rng_core)
+    s2 = core.simulate_step2(rng_core)
+    s3 = core.simulate_step3(rng_core)
 
-    h_path = os.path.join(target_dir, "historical_book_credit_summary_2020_2026.xlsx")
-    wb_h.save(h_path)
-    postprocess.normalize_ooxml(
-        h_path, "Tanya Fairhall", "Philip O'Brien",
-        "2026-12-28T20:10:00Z", "2026-12-29T01:42:00Z",
-        excel=True, company=ORG,
-    )
-
-    # ------------------------------------------------------------------
-    # 12. branch_atm_cash_replenishments_2026.xlsx (Distractor #2)
-    # ------------------------------------------------------------------
-    wb_a = openpyxl.Workbook()
-    ws_a = wb_a.active
-    ws_a.title = "ATM_Replenishment_2026"
-    atm_towns = [
-        ("ATM-AKL-01", "Auckland Queen St"), ("ATM-AKL-02", "Takapuna"), ("ATM-HAM-01", "Hamilton Victoria St"),
-        ("ATM-TGA-01", "Tauranga Strand"), ("ATM-ROT-01", "Rotorua Central"), ("ATM-NAP-01", "Napier Emerson St"),
-        ("ATM-NPL-01", "New Plymouth Devon St"), ("ATM-CHC-01", "Christchurch Riccarton"),
-        ("ATM-CHC-02", "Christchurch Cashel"), ("ATM-TIM-01", "Timaru Stafford St"),
-        ("ATM-DUN-01", "Dunedin George St"), ("ATM-INV-01", "Invercargill Dee St"),
-    ]
-    atm_rows = []
-    for tid, loc in atm_towns:
-        for q in ("2026-Q1", "2026-Q2", "2026-Q3", "2026-Q4"):
-            fills = int(rng.integers(14, 38))
-            cash_k = round(float(rng.uniform(310.0, 1480.0)), 1)
-            uptime = round(float(rng.uniform(98.4, 99.95)), 2)
-            atm_rows.append((tid, loc, q, fills, cash_k, uptime))
-    _style_sheet(
-        ws_a,
-        "Waitemata Mutual Bank Ltd - Retail Branch ATM Cash Replenishment Log (2026)",
-        "Quarterly armoured-carrier cassette loads and ATM terminal availability (Retail Branch Operations)",
-        ["terminal_id", "branch_location", "quarter", "cassette_loads", "cash_loaded_nzd_k", "terminal_uptime_pct"],
-        [14, 24, 12, 16, 19, 20], len(atm_rows),
-    )
-    for ri, row in enumerate(atm_rows, start=5):
-        for ci, val in enumerate(row, start=1):
-            c = ws_a.cell(ri, ci, val)
-            if ci == 4:
-                c.number_format = "#,##0"
-            elif ci == 5:
-                c.number_format = "#,##0.0"
-            elif ci == 6:
-                c.number_format = "0.00"
-    a_path = os.path.join(target_dir, "branch_atm_cash_replenishments_2026.xlsx")
-    wb_a.save(a_path)
-    postprocess.normalize_ooxml(
-        a_path, "James Coley", "James Coley",
-        "2026-12-27T21:15:00Z", "2026-12-28T00:50:00Z",
-        excel=True, company=ORG,
-    )
-
-    print(f"Generated 12 tabular/spreadsheet files in {target_dir}.")
+    rng_pack = np.random.default_rng(core.SEED + 701)
+    _write_mandate_schedule_xlsx(out_dir)
+    _write_archive1(out_dir, s1, rng_pack)
+    _write_archive2(out_dir, s2, rng_pack)
+    _write_archive3(out_dir, s3, rng_pack)
+    _write_distractors(out_dir, rng_pack)
 
 
 if __name__ == "__main__":
     generate_pack(os.path.join(TASK_DIR, "target"))
+    print("PACK OK: 11 tabular/workbook files generated in target/.")

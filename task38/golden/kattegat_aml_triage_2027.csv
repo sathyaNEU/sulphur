@@ -1,0 +1,8 @@
+hub_code,hub_name,cleared_vol_2027_dkk_bn,ch1_structuring_bps,ch2_app_fraud_bps,ch3_pkyc_mule_bps,total_unmitigated_illicit_bps,rank_2027,examination_designation
+ODE-FYN,Odense Funen Clearing Hub,38.00,14.17,11.68,31.49,57.34,1,MANDATORY_ONSITE_EXAM
+AAR-OST,Aarhus East Jutland Hub,58.00,15.20,30.34,10.62,56.15,2,MANDATORY_ONSITE_EXAM
+ESB-VST,Esbjerg West Jutland Hub,44.00,34.74,7.80,12.62,55.16,3,MANDATORY_ONSITE_EXAM
+ROS-SJL,Roskilde Zealand Clearing Hub,48.00,22.96,13.79,9.75,46.50,4,ROUTINE_MONITORING
+KOL-SYD,Kolding South Jutland Hub,40.00,15.22,14.53,11.36,41.11,5,ROUTINE_MONITORING
+CPH-MTR,Copenhagen Metro Clearing Hub,86.00,12.61,15.74,10.94,39.28,6,ROUTINE_MONITORING
+AAL-NRD,Aalborg North Jutland Hub,34.00,12.34,8.61,7.64,28.59,7,ROUTINE_MONITORING

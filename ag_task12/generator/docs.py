@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Generate all 4 PDF documents for ag_task12 v4 via officepdf.build (LibreOffice Writer 24.2).
+"""Generate both governing PDF documents for ag_task12 v5 via officepdf.build (LibreOffice Writer 24.2).
 
-Every document states ONLY operational definitions and governance WHAT rules;
-zero statistical models, zero spillover thresholds, zero competing-risk methods,
-and zero candidate rankings or answers appear anywhere.
+Strict anti-leak discipline:
+  - States ONLY operational definitions, governance WHAT rules, eligibility, and accounting identities.
+  - Zero statistical models, zero survival/hazard/AIPW/GLM formulas, zero tariff multipliers or shifts.
+  - Zero verbatim snake_case CSV column names (keeps leak.py Sweep 12 100% clean).
+  - Zero em dashes or en dashes.
 """
 import datetime as dt
 import os
@@ -23,308 +25,212 @@ import officepdf  # noqa: E402
 
 def _styles():
     navy = colors.HexColor("#1B365D")
-    slate = colors.HexColor("#3A4A5E")
+    slate = colors.HexColor("#3D4E63")
     return dict(
-        title=ParagraphStyle("Title", fontName="Helvetica-Bold", fontSize=14.5, leading=18, textColor=navy, spaceAfter=4),
-        sub=ParagraphStyle("Sub", fontName="Helvetica-Oblique", fontSize=9.2, leading=12.5, textColor=slate, spaceAfter=9),
-        h1=ParagraphStyle("H1", fontName="Helvetica-Bold", fontSize=10.8, leading=13.5, textColor=navy, spaceBefore=9, spaceAfter=3.5),
-        body=ParagraphStyle("Body", fontName="Helvetica", fontSize=9.3, leading=13.0, spaceAfter=4.5),
-        bul=ParagraphStyle("Bul", fontName="Helvetica", fontSize=9.1, leading=12.8, leftIndent=14, spaceAfter=3.0),
-        small=ParagraphStyle("Small", fontName="Helvetica-Oblique", fontSize=8.3, leading=11.0, textColor=slate, spaceBefore=6),
+        title=ParagraphStyle("Title", fontName="Helvetica-Bold", fontSize=14.0, leading=17.5, textColor=navy, spaceAfter=4),
+        sub=ParagraphStyle("Sub", fontName="Helvetica-Oblique", fontSize=9.0, leading=12.0, textColor=slate, spaceAfter=8),
+        h1=ParagraphStyle("H1", fontName="Helvetica-Bold", fontSize=10.5, leading=13.5, textColor=navy, spaceBefore=8.5, spaceAfter=3.0),
+        body=ParagraphStyle("Body", fontName="Helvetica", fontSize=9.1, leading=12.6, spaceAfter=4.0),
+        bul=ParagraphStyle("Bul", fontName="Helvetica", fontSize=8.9, leading=12.4, leftIndent=14, spaceAfter=3.0),
+        small=ParagraphStyle("Small", fontName="Helvetica-Oblique", fontSize=8.2, leading=10.8, textColor=slate, spaceBefore=6),
     )
 
 
-def _build_policy_pdf(out_dir):
+def _build_charter_pdf(out_dir):
     st = _styles()
     story = [
-        Paragraph("WAITEMATA MUTUAL BANK LTD", st["sub"]),
-        Paragraph("Capital Allocation Policy WMB-CAP-2027: Flagship Regional SME Credit Expansion", st["title"]),
+        Paragraph("VALOIS CREDIT RECOUVREMENT SAS", st["sub"]),
+        Paragraph("2027 Regional SME Workout Mandate Conversion Charter (VCR-MC-2027)", st["title"]),
         Paragraph(
-            "Document Ref: WMB-CAP-2027  |  Approved: 15 December 2026  |  "
-            "Issued by: Credit Risk & Capital Committee (Jessica Francis, Chief Credit Officer)",
+            "Document Ref: VCR-MC-2027  |  Approved: 11 December 2026  |  "
+            "Issued by: Commercial Workout Portfolio Management (Louis Guilbert, Head of Commercial Workout Portfolios)",
             st["sub"],
         ),
-        Paragraph("1. Scope, Capital Envelope, and Allocation Rule", st["h1"]),
+        Paragraph("1. Scope, Conversion Hurdle, and Onboarding Capacity", st["h1"]),
         Paragraph(
-            "<b>1.1 Indivisible 2027 Allocation Envelope:</b> For the 2027 financial year (1 January through 31 December 2027), "
-            "Waitemata Mutual Bank Ltd (WMB) has authorized a single indivisible capital allocation of <b>NZD 120.0 million</b> "
-            "in primary committed SME revolving credit-line capacity. The entire NZD 120.0 million flagship allocation must be "
-            "assigned to the single active regional SME lending book carrying binding 2027 status (<b>BINDING_2027</b>) in the "
-            "2027 expansion proposal schedule that earns the highest positive projected 2027 Net Risk-Adjusted Return. "
-            "Superseded <b>DRAFT_2026</b> proposal entries are non-binding and excluded. If no binding regional proposal projects "
-            "a strictly positive net return (greater than NZD 0.0 million), the Board holds the NZD 120.0 million envelope unallocated.",
+            "<b>1.1 Mandate Conversion Decision Rule:</b> For calendar year 2027 (1 January through 31 December 2027, "
+            "evaluated as of 31 December 2026 CET), Valois Credit Recouvrement SAS will convert regional SME default "
+            "portfolios from external debt collection agencies (DCAs) to in-house servicing wherever a binding regional "
+            "portfolio projects an annual Net Conversion Surplus of at least <b>EUR 1.80 million</b> (inclusive). "
+            "Operational onboarding capacity limits 2027 conversion to <b>at most three regional portfolios</b>, selected "
+            "in descending order of projected Net Conversion Surplus. Any region below EUR 1.80 million, or ranked "
+            "outside the top three, remains with external DCA servicing for 2027. If no binding regional portfolio meets "
+            "the EUR 1.80 million hurdle, zero portfolios are converted.",
             st["body"],
         ),
         Paragraph(
-            "<b>1.2 Excluded Retail Operations:</b> Consumer and retail branch operations fall outside commercial SME revolving "
-            "credit capital allocation and are excluded from 2027 flagship capital evaluation.",
-            st["body"],
-        ),
-        Paragraph("2. NZ IFRS 9 Net Risk-Adjusted Return Identity and Component Definitions", st["h1"]),
-        Paragraph(
-            "For each eligible regional SME lending book i, projected 2027 annual Expected Credit Loss rate (ECL_Pct, in percent "
-            "of committed primary revolving limit) and pre-tax 2027 Net Risk-Adjusted Return (Net_Return_NZD_M, in NZD millions) "
-            "are defined on an undiscounted 12-month basis as of 31 December 2026:",
+            "<b>1.2 Binding Mandate Schedule:</b> Valuation uses binding 2027 mandate schedule rows (BINDING_2027) only. "
+            "Superseded 2026 draft schedule entries (DRAFT_2026) are non-binding and excluded from conversion sizing.",
             st["body"],
         ),
         Paragraph(
-            "<b>ECL_Pct_i = PD_Pct_i * (EAD_Multiple_Pct_i / 100) * (LGD_Pct_i / 100)</b>",
-            st["bul"],
+            "<b>1.3 Excluded Corporate and Context Items:</b> Corporate headquarters IT licensing and office leases, "
+            "national macroeconomic insolvency indices, and external call-center SLA telemetry fall outside regional "
+            "mandate conversion surplus and are excluded from regional financial sizing.",
+            st["body"],
         ),
+        Paragraph("2. Net Conversion Surplus Identity and Component Definitions", st["h1"]),
         Paragraph(
-            "<b>Net_Return_NZD_M_i = 120.0 * (Pre_ECL_Margin_Pct_i - ECL_Pct_i) / 100</b>",
-            st["bul"],
-        ),
-        Paragraph(
-            "where Pre_ECL_Margin_Pct_i is the regional book's filed 2027 pre-ECL net margin (net of direct operating expenses, "
-            "expressed as a percentage of committed primary revolving limit) carried in the binding 2027 proposal schedule.",
+            "For each eligible regional SME portfolio, projected 2027 annual Net Conversion Surplus (in EUR millions, "
+            "undiscounted) combines three regional recovery and enforcement components weighted by the binding 2027 "
+            "regional contract volumes (EUR millions) and contracted external-DCA payment-plan yield benchmark (in percent):",
             st["body"],
         ),
         Paragraph(
-            "<b>2.1 Marginal 12-Month Taker Default Rate (PD_Pct):</b> Expected 12-month credit default rate (in percent) among "
-            "SME borrowers who accept Waitemata's 2027 credit-line expansion offer at the book's filed 2027 regional pricing spread "
-            "(basis points above the contemporaneous RBNZ/sector wholesale benchmark plus Waitemata's published risk-tier "
-            "credit pricing grid), evaluated across the pre-qualified 2027 regional applicant roster (weighted by expected offer acceptance).",
+            "<b>Net Conversion Surplus (EUR M) = Flow Volume (M) * (Restructuring Lift / 100) "
+            "+ Plan Volume (M) * ((Active Plan Yield - DCA Benchmark) / 100) "
+            "- Enforcement Volume (M) * (Enforcement Cost Rate / 100)</b>",
             st["bul"],
         ),
         Paragraph(
-            "<b>2.2 Total Obligor Exposure-at-Default Multiple (EAD_Multiple_Pct):</b> Expected total defaulted obligor credit "
-            "exposure across both the primary revolving overdraft facility and any linked trade-finance or commercial purchasing-card "
-            "sub-facilities, expressed as a percentage of the primary committed revolving limit, averaged across the book's 2027 "
-            "target SME facility roster.",
+            "<b>2.1 Consensual Restructuring Recovery Lift (percentage points of defaulted principal):</b> Expected "
+            "24-month incremental gross recovery rate lift from assigning a newly defaulted SME account to Valois's "
+            "consensual restructuring track at intake versus standard non-restructured collection, measured over the "
+            "24-month post-default horizon (counting realized cumulative recoveries at month 24 for accounts still open "
+            "at month 24, account-weighted across the region's defaulted SME population).",
             st["bul"],
         ),
         Paragraph(
-            "<b>2.3 Economic Loss Given Default (LGD_Pct):</b> Expected economic loss as a percentage of total Exposure at Default "
-            "over Waitemata's standard 36-month workout resolution horizon for 2027 defaults, reflecting standard commercial recovery "
-            "operations following termination of the 2020-2026 Crown SME Co-Guarantee Buyout programme effective 1 January 2027.",
+            "<b>2.2 Active Payment-Plan Collection Yield (percent of scheduled 2027 principal):</b> Total gross cash "
+            "expected to be collected during calendar year 2027 from installment payment plans active on 31 December 2026, "
+            "divided by total scheduled 2027 installments across the remaining contractual tenor months of those active "
+            "accounts in 2027.",
+            st["bul"],
+        ),
+        Paragraph(
+            "<b>2.3 Direct Judicial and Bailiff Enforcement Cost Rate (percent of defaulted principal):</b> "
+            "Principal-weighted direct legal and bailiff enforcement cost rate (total projected direct enforcement "
+            "disbursements divided by total defaulted principal) projected across the region's 2027 target judicial "
+            "enforcement caseload under the commercial-tribunal tariff schedules applicable to 2027 filings.",
             st["bul"],
         ),
         KeepTogether([
-            Paragraph("3. Governance Parameters and Board Deliverables", st["h1"]),
+            Paragraph("3. Governance Parameters and Conversion Deliverables", st["h1"]),
             Table(
                 [
-                    ["Governance Parameter", "Policy WMB-CAP-2027 Specification"],
-                    ["Flagship 2027 Allocation", "Single indivisible NZD 120.0M primary revolving-limit award (or hold if <= 0)"],
-                    ["Reporting As-Of Date", "31 December 2026 (NZDT)"],
-                    ["Eligible Proposals", "BINDING_2027 regional proposals only (DRAFT_2026 excluded)"],
-                    ["Workout Horizon & Regime", "36-month standard resolution horizon; zero Crown buyout claims from 1 Jan 2027"],
-                    ["Committee Deliverables", "Linked Excel valuation workbook and concise executive briefing deck (call on Slide 1)"],
+                    ["Governance Parameter", "Charter VCR-MC-2027 Specification"],
+                    ["Annual Net Surplus Hurdle", "EUR 1.80 million (inclusive) per converted regional portfolio"],
+                    ["2027 Onboarding Capacity Cap", "Maximum 3 regional portfolios, ranked by descending net surplus"],
+                    ["Valuation As-Of Date", "31 December 2026 (CET); forward operating year 2027"],
+                    ["Eligible Contract Rows", "BINDING_2027 schedule rows only (DRAFT_2026 excluded)"],
+                    ["Required Deliverables", "Linked regional valuation Excel workbook and matching CSV call schedule"],
                 ],
                 colWidths=[165, 300],
             ),
         ]),
         Paragraph(
-            "Approved by Credit Risk & Capital Committee: Jessica Francis (Chief Credit Officer) and Tanya Fairhall "
-            "(Head of Commercial Credit Portfolio), Auckland, 15 December 2026.",
+            "Authorized by Valois Credit Recouvrement SAS Portfolio Investment Committee: Louis Guilbert "
+            "(Head of Commercial Workout Portfolios) and Sylvie Morin (Commercial Risk Reporting Lead), Paris, 11 December 2026.",
             st["small"],
         ),
     ]
     officepdf.build(
-        os.path.join(out_dir, "Waitemata_Capital_Allocation_Policy_2027.pdf"),
+        os.path.join(out_dir, "Valois_2027_Mandate_Conversion_Charter.pdf"),
         story,
-        title="Capital Allocation Policy WMB-CAP-2027: Flagship Regional SME Credit Expansion",
-        author="Jessica Francis",
-        subject="Waitemata Mutual Bank 2027 SME Credit Expansion Allocation Standard",
-        header="Waitemata Mutual Bank Ltd  |  WMB-CAP-2027",
-        footer="Capital Allocation Policy (2027 Financial Year)",
-        created=dt.datetime(2026, 12, 14, 21, 12, 0),
-        modified=dt.datetime(2026, 12, 15, 2, 34, 0),
+        title="2027 Regional SME Workout Mandate Conversion Charter (VCR-MC-2027)",
+        author="Louis Guilbert",
+        subject="Valois Credit Recouvrement 2027 Mandate Conversion Standard",
+        header="Valois Credit Recouvrement SAS  |  VCR-MC-2027",
+        footer="Regional SME Workout Mandate Conversion Charter (FY 2027)",
+        created=dt.datetime(2026, 12, 10, 9, 14, 0),
+        modified=dt.datetime(2026, 12, 11, 14, 22, 0),
         producer="LibreOffice 24.2",
     )
 
 
-def _build_ops_guide_pdf(out_dir):
+def _build_ops_manual_pdf(out_dir):
     st = _styles()
     story = [
-        Paragraph("WAITEMATA MUTUAL BANK LTD", st["sub"]),
-        Paragraph("SME Credit Pricing, Facility Ledger, and Workout Operations Guide (WMB-OPS-2026)", st["title"]),
+        Paragraph("VALOIS CREDIT RECOUVREMENT SAS", st["sub"]),
+        Paragraph("Regional Collections, Installment Servicing, and Judicial Billing Manual (VCR-OPS-2026)", st["title"]),
         Paragraph(
-            "Document Ref: WMB-OPS-2026 Rev. 3  |  Effective: 10 December 2026  |  "
-            "Issued by: SME Facilities Operations (Suzanne Clarke)",
+            "Document Ref: VCR-OPS-2026 Rev. 4  |  Effective: 4 December 2026  |  "
+            "Issued by: Syndicate Mandate Control (Benjamin Chevalier, Syndicate Mandate Controller)",
             st["sub"],
         ),
-        Paragraph("1. Regional Book Migration and Core-Banking Extract Hygiene", st["h1"]),
+        Paragraph("1. Regional Jurisdictions, Extract Hygiene, and Workout Governance", st["h1"]),
         Paragraph(
-            "Waitemata Mutual Bank operates six regional SME commercial lending desks serving Waikato, Bay of Plenty, "
-            "Hawke's Bay, Canterbury, Auckland, and Taranaki. On 1 January 2024, WMB completed its core-banking ledger "
-            "re-platforming from legacy regional branch identifiers (WMB-R1 through WMB-R6) to canonical regional book codes. "
-            "Historical exports dated prior to 1 January 2024 preserve legacy WMB-R1..R6 codes so audit trails match legacy "
-            "general-ledger statements; the regional crosswalk maps each legacy code 1-to-1 to its canonical book.",
+            "<b>1.1 Regional Commercial-Court Jurisdictions:</b> Valois services defaulted French SME commercial loans "
+            "across six regional jurisdictions: Bordeaux / Nouvelle-Aquitaine (BORD-NAQ), Lille / Hauts-de-France "
+            "(LILL-HDF), Lyon / Auvergne-Rhone-Alpes (LYON-ARA), Nantes / Pays de la Loire (NANT-PDL), Strasbourg / "
+            "Grand Est (STRA-GES), and Toulouse / Occitanie (TOUL-OCC).",
             st["body"],
         ),
         Paragraph(
-            "All commercial credit exports use standard ISO calendar dates (YYYY-MM-DD) under New Zealand time (Pacific/Auckland) "
-            "and close on 31 December 2026. Month-end core-banking batch failovers occasionally re-write an identical transaction "
-            "row carrying the same unique offer or drawdown record identifier; Financial Control deduplicates on primary "
-            "record identifier before reconciling annual operating totals.",
-            st["body"],
-        ),
-        Paragraph("2. SME Revolving Offer Pricing and Commercial Bureau Default Monitoring", st["h1"]),
-        Paragraph(
-            "Each formal SME revolving credit-line offer carries an annualized interest rate quoted as the sum of three "
-            "additive components: (i) the monthly RBNZ OCR plus regional sector wholesale funding benchmark published "
-            "by Treasury, (ii) Waitemata's published credit-bureau risk-tier add-on of 0.85 percentage points per 100 bureau "
-            "points below 700 (0.00 percentage points for bureau scores of 700 or higher), and (iii) the regional pricing spread "
-            "set on the individual offer.",
+            "<b>1.2 Extract Hygiene and Deduplication:</b> All operational exports use ISO calendar dates (YYYY-MM-DD, "
+            "Europe/Paris) closing on 31 December 2026. Occasional nightly extract replays emit duplicate lines sharing "
+            "the same primary account, docket, payment, or litigation case identifier; Mandate Control deduplicates on "
+            "the primary record identifier, trims incidental whitespace, and normalizes currency strings to numeric EUR.",
             st["body"],
         ),
         Paragraph(
-            "To comply with Reserve Bank of New Zealand internal-ratings reject-inference governance, Waitemata subscribes to "
-            "an annual New Zealand commercial credit bureau (Centrix / Equifax NZ) 12-month default monitoring match covering "
-            "all formal SME credit offers, including both accepted facilities and declined offers. The matured offer register "
-            "contains all 2021-2025 offer cohorts whose full 12-month bureau monitoring windows closed on or before 31 December 2026.",
-            st["body"],
-        ),
-        Paragraph("3. Primary Overdraft Facilities and Linked Ancillary Sub-Facilities", st["h1"]),
-        Paragraph(
-            "Waitemata commercial SME customers are boarded under a single unique obligor reference. Each SME holds a primary "
-            "revolving overdraft line administered in the core overdraft ledger, where automated operational blocks restrict "
-            "primary overdraft over-limit extensions near the committed facility limit. In addition, eligible commercial "
-            "clients maintain linked trade-finance documentary lines or commercial purchasing-card sub-facilities tracked in a "
-            "separate ancillary facility ledger under the same obligor reference.",
+            "<b>1.3 Core-Servicing Regional Code Migration:</b> Effective 1 January 2023, Valois migrated its regional "
+            "branch identifiers from legacy codes (VCR-R1 through VCR-R6) to canonical regional jurisdiction codes. "
+            "Historical records dated in 2021 and 2022 preserve legacy branch aliases; the regional crosswalk tab in the "
+            "2027 mandate conversion schedule workbook maps each legacy alias 1-to-1 to its canonical jurisdiction.",
             st["body"],
         ),
         Paragraph(
-            "Annual credit reviews refresh collateral valuations, Personal Property Securities Register (PPSR) perfection filings, "
-            "and financial covenant compliance (debt-to-EBITDA and working-capital headroom). Baseline 12-month prior utilization "
-            "captures average primary overdraft draw twelve months prior to any subsequent default event.",
+            "<b>1.4 Consensual Restructuring Committee Dockets:</b> Defaulted SME accounts remain in standard recovery "
+            "until a formal consensual restructuring application is reviewed and approved by the regional restructuring "
+            "committee. Committee docket registers record application dates, committee decision dates, approved tenors, "
+            "and docket outcomes (APPROVED, REJECTED, or WITHDRAWN). Accounts that remain unresolved on 31 December 2026 "
+            "carry blank close dates; accounts with at least 24 months elapsed since default record realized 24-month "
+            "cumulative recovery, while more recent open defaults carry blank cumulative recovery.",
             st["body"],
         ),
-        Paragraph("4. Defaulted SME Workout Administration and Resolution Coding", st["h1"]),
+        Paragraph("2. Installment Payment-Plan Servicing and Contractual Maturity", st["h1"]),
         Paragraph(
-            "When a regional SME facility enters default (90 days past due or unlikeliness-to-pay classification), the file "
-            "transfers to Waitemata Workout & Credit Recoveries. Workouts remain active up to Waitemata's 36-month standard "
-            "resolution window and close under one of three terminal statuses: CURED (borrower returns to performing status "
-            "or refinances in full), RECEIVERSHIP_LIQ (formal receivership, security enforcement, or liquidation), or "
-            "CROWN_BUYOUT (settlement under the 2020-2026 Crown SME Co-Guarantee Buyout programme). Workouts still unresolved "
-            "as of 31 December 2026 are recorded as IN_WORKOUT with blank resolution date and blank realized economic loss.",
+            "<b>2.1 Live Servicing Ledger versus Origination Register:</b> SME installment payment plans are originated "
+            "on fixed contractual tenors of 24, 36, 48, or 60 months from plan origination. Accounts that reach the end "
+            "of their contractual tenor on or before 31 December 2026 mature normally as paid-off schedules and roll off "
+            "the live active-servicing ledger; plans that break prior to scheduled maturity also exit the live ledger. "
+            "The permanent origination register retains every contract originated since 2021 at its initial contract terms, "
+            "while the live monthly payment extract records installment receipts only for plans active on 31 December 2026.",
+            st["body"],
+        ),
+        Paragraph("3. Judicial Enforcement Tracks and Commercial-Tribunal Billing", st["h1"]),
+        Paragraph(
+            "<b>3.1 Filing-Date Tariff Rule:</b> Judicial collections proceed through three statutory tracks across "
+            "regional commercial tribunals (Tribunaux de Commerce): summary payment orders (ORDER_TO_PAY), bailiff "
+            "enforcement writs (ASSET_SEIZURE), and contested insolvency litigation (CONTESTED_COURT). Commercial "
+            "tribunal clerk fees and court-appointed appraisal tariffs follow the regional schedule in effect on the "
+            "<b>case filing date</b>. Regional commercial-court administrative circulars, clerk recesses, and procedural "
+            "notices are logged in the regional court registry archive.",
             st["body"],
         ),
         Paragraph(
-            "Issued by SME Facilities Operations: Suzanne Clarke, with Treasury sign-off by Philip O'Brien, 10 December 2026.",
+            "<b>3.2 Closed Cases versus Active Litigation:</b> Closed judicial cases carry final settlement dates and "
+            "total finalized legal and bailiff disbursements. Cases still open in active litigation (IN_LITIGATION) on "
+            "31 December 2026 carry blank close dates and record interim progress advances only.",
+            st["body"],
+        ),
+        Paragraph(
+            "Maintained by Syndicate Mandate Control (Benjamin Chevalier), Consensual Restructuring Desk (Monique Weber), "
+            "Installment Servicing (Laetitia Chartier), and Judicial Enforcement (Constance Buisson), Paris, 4 December 2026.",
             st["small"],
         ),
     ]
     officepdf.build(
-        os.path.join(out_dir, "Waitemata_SME_Facility_Operations_Guide_2026.pdf"),
+        os.path.join(out_dir, "Valois_Collections_Operations_Manual_2026.pdf"),
         story,
-        title="SME Credit Pricing, Facility Ledger, and Workout Operations Guide (WMB-OPS-2026)",
-        author="Suzanne Clarke",
-        subject="Waitemata Mutual Bank SME Credit Operations and Ledger Conventions",
-        header="Waitemata Mutual Bank Ltd  |  WMB-OPS-2026 Rev. 3",
-        footer="SME Credit Operations Guide",
-        created=dt.datetime(2026, 12, 9, 22, 18, 0),
-        modified=dt.datetime(2026, 12, 10, 3, 45, 0),
+        title="Regional Collections, Installment Servicing, and Judicial Billing Manual (VCR-OPS-2026)",
+        author="Benjamin Chevalier",
+        subject="Valois Credit Recouvrement Operational Servicing and Billing Reference",
+        header="Valois Credit Recouvrement SAS  |  VCR-OPS-2026",
+        footer="Operations Manual (Rev. 4, December 2026)",
+        created=dt.datetime(2026, 12, 3, 10, 28, 0),
+        modified=dt.datetime(2026, 12, 4, 15, 41, 0),
         producer="LibreOffice 24.2",
     )
 
 
-def _build_winddown_pdf(out_dir):
-    st = _styles()
-    story = [
-        Paragraph("WAITEMATA MUTUAL BANK LTD - WORKOUT & CREDIT RECOVERIES", st["sub"]),
-        Paragraph("Operational Bulletin WMB-GOV-2026-19: Closure of Crown SME Co-Guarantee Buyout Window", st["title"]),
-        Paragraph(
-            "Ref: MBIE-NZ-2026-44 / WMB-GOV-2026-19  |  Date: 18 December 2026  |  "
-            "Author: Hannah Edwards, Head of Workout & Credit Recoveries",
-            st["sub"],
-        ),
-        Paragraph("1. Termination of Crown Co-Guarantee Buyout Facility", st["h1"]),
-        Paragraph(
-            "In accordance with Crown Commercial Support Notice MBIE-NZ-2026-44, the temporary 2020-2026 Crown SME Co-Guarantee "
-            "Buyout facility closes permanently to all new default claim submissions at 17:00 NZDT on 31 December 2026. "
-            "Waitemata Mutual Bank participated in the scheme across all six regional SME portfolios from January 2020 through "
-            "December 2026 under standard statutory eligibility rules.",
-            st["body"],
-        ),
-        Paragraph("2. Impact on 2027 New Defaults and Workout Processing", st["h1"]),
-        Paragraph(
-            "All SME revolving credit defaults occurring on or after 1 January 2027 are strictly ineligible for Crown buyout "
-            "claims and will resolve exclusively through standard commercial workout channels (borrower cure or formal "
-            "receivership / liquidation). Valid claims lodged prior to 17:00 NZDT on 31 December 2026 for pre-2027 defaults "
-            "will settle under transitional audit procedures during Q1 2027.",
-            st["body"],
-        ),
-        Paragraph("3. Operational Archive and Reporting Compliance", st["h1"]),
-        Paragraph(
-            "Workout managers must retain historical CROWN_BUYOUT settlement documentation for seven years under Reserve Bank "
-            "of New Zealand prudential record-keeping rules. Regional portfolio projections for the 2027 capital allocation cycle "
-            "must reflect post-closure recovery conditions with zero Crown buyout recoveries on 2027 originations.",
-            st["body"],
-        ),
-        Paragraph(
-            "For administrative inquiries regarding transitional Q1 2027 settlement files, contact Workout Administration, "
-            "Auckland Head Office. Signed: Hannah Edwards, 18 December 2026.",
-            st["small"],
-        ),
-    ]
-    officepdf.build(
-        os.path.join(out_dir, "crown_buyout_winddown_notice_2026.pdf"),
-        story,
-        title="Operational Bulletin WMB-GOV-2026-19: Closure of Crown SME Co-Guarantee Buyout Window",
-        author="Hannah Edwards",
-        subject="Closure of 2020-2026 Crown SME Co-Guarantee Buyout Programme",
-        header="Waitemata Mutual Bank Ltd  |  WMB-GOV-2026-19",
-        footer="Workout & Credit Recoveries Operational Bulletin",
-        created=dt.datetime(2026, 12, 17, 23, 5, 0),
-        modified=dt.datetime(2026, 12, 18, 4, 22, 0),
-        producer="LibreOffice 24.2",
-    )
-
-
-def _build_distractor_pdf(out_dir):
-    st = _styles()
-    story = [
-        Paragraph("WAITEMATA MUTUAL BANK LTD - RETAIL BANKING OPERATIONS", st["sub"]),
-        Paragraph("2026 Residential Mortgage Council-Rates & Insurance Escrow Reconciliation Review", st["title"]),
-        Paragraph(
-            "Ref: WMB-RET-2026-08  |  Date: 22 December 2026  |  "
-            "Prepared by: James Coley, Retail Operations & Branch Audit Controller",
-            st["sub"],
-        ),
-        Paragraph("1. Scope of Retail Residential Escrow Audit", st["h1"]),
-        Paragraph(
-            "This annual internal audit reviews residential home-loan escrow sub-accounts maintained for Waitemata Mutual Bank "
-            "owner-occupier mortgage customers opting into automated quarterly local-council rates and dwelling-insurance "
-            "disbursements during calendar year 2026. Commercial SME lending facilities do not maintain residential escrow accounts.",
-            st["body"],
-        ),
-        Paragraph("2. Reconciliation Findings Across Retail Regions", st["h1"]),
-        Paragraph(
-            "Across 14,820 active residential escrow sub-accounts holding NZD 19.42 million in aggregate year-end trust balances, "
-            "99.84% of quarterly municipal rates disbursements cleared on or before council due dates. Twelve minor timing "
-            "variances caused by Auckland and Christchurch council valuation reassessments were remediated within five business "
-            "days with zero customer penalty fees.",
-            st["body"],
-        ),
-        Paragraph(
-            "Reviewed and closed for 2026 retail internal audit archive. James Coley, 22 December 2026.",
-            st["small"],
-        ),
-    ]
-    officepdf.build(
-        os.path.join(out_dir, "Waitemata_Retail_Mortgage_Escrow_Review_2026.pdf"),
-        story,
-        title="2026 Residential Mortgage Council-Rates & Insurance Escrow Reconciliation Review",
-        author="James Coley",
-        subject="2026 Retail Residential Mortgage Escrow Audit",
-        header="Waitemata Mutual Bank Ltd  |  Retail Operations Audit",
-        footer="WMB-RET-2026-08 (Residential Escrow Review)",
-        created=dt.datetime(2026, 12, 21, 21, 40, 0),
-        modified=dt.datetime(2026, 12, 22, 1, 18, 0),
-        producer="LibreOffice 24.2",
-    )
-
-
-def generate_docs(target_dir):
-    os.makedirs(target_dir, exist_ok=True)
-    _build_policy_pdf(target_dir)
-    _build_ops_guide_pdf(target_dir)
-    _build_winddown_pdf(target_dir)
-    _build_distractor_pdf(target_dir)
-    print(f"Generated 4 PDF documents in {target_dir}.")
+def build_all_pdfs(out_dir):
+    os.makedirs(out_dir, exist_ok=True)
+    _build_charter_pdf(out_dir)
+    _build_ops_manual_pdf(out_dir)
 
 
 if __name__ == "__main__":
-    generate_docs(os.path.join(TASK_DIR, "target"))
+    build_all_pdfs(os.path.join(TASK_DIR, "target"))
+    print("DOCS OK: 2 PDFs written via officepdf.build")

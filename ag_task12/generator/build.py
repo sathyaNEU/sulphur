@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build ag_task12 v4 target/ directory and deterministic target.zip with distinct NZDT timestamps."""
+"""Build ag_task12 v5 target/ directory and deterministic target.zip with distinct Europe/Paris timestamps."""
 import argparse
 import datetime as dt
 import os
@@ -17,25 +17,20 @@ import docs  # noqa: E402
 import pack  # noqa: E402
 import postprocess  # noqa: E402
 
-NZDT = ZoneInfo("Pacific/Auckland")
+PARIS = ZoneInfo("Europe/Paris")
 
-MTIMES = {
-    "Waitemata_SME_Facility_Operations_Guide_2026.pdf": dt.datetime(2026, 12, 10, 16, 45, 12, tzinfo=NZDT),
-    "Waitemata_Capital_Allocation_Policy_2027.pdf": dt.datetime(2026, 12, 15, 15, 34, 20, tzinfo=NZDT),
-    "expansion_proposals_2027.xlsx": dt.datetime(2026, 12, 17, 16, 40, 8, tzinfo=NZDT),
-    "crown_buyout_winddown_notice_2026.pdf": dt.datetime(2026, 12, 18, 17, 22, 16, tzinfo=NZDT),
-    "regional_book_crosswalk.csv": dt.datetime(2026, 12, 21, 10, 18, 34, tzinfo=NZDT),
-    "Waitemata_Retail_Mortgage_Escrow_Review_2026.pdf": dt.datetime(2026, 12, 22, 14, 18, 42, tzinfo=NZDT),
-    "branch_atm_cash_replenishments_2026.xlsx": dt.datetime(2026, 12, 28, 13, 50, 14, tzinfo=NZDT),
-    "historical_book_credit_summary_2020_2026.xlsx": dt.datetime(2026, 12, 29, 14, 42, 26, tzinfo=NZDT),
-    "retail_term_deposit_rollovers_2026.csv": dt.datetime(2026, 12, 30, 11, 24, 52, tzinfo=NZDT),
-    "rbnz_sector_wholesale_benchmarks_2021_2026.csv": dt.datetime(2026, 12, 31, 9, 12, 18, tzinfo=NZDT),
-    "sme_credit_offer_outcomes_2021_2025.csv": dt.datetime(2026, 12, 31, 9, 44, 6, tzinfo=NZDT),
-    "target_cohort_applicants_2027.csv": dt.datetime(2026, 12, 31, 10, 8, 30, tzinfo=NZDT),
-    "primary_overdraft_drawdowns_2022_2026.csv": dt.datetime(2026, 12, 31, 10, 32, 48, tzinfo=NZDT),
-    "linked_subfacility_drawdowns_2022_2026.csv": dt.datetime(2026, 12, 31, 10, 56, 14, tzinfo=NZDT),
-    "target_cohort_facility_profile_2027.csv": dt.datetime(2026, 12, 31, 11, 19, 40, tzinfo=NZDT),
-    "sme_workout_resolutions_2020_2026.csv": dt.datetime(2026, 12, 31, 11, 47, 22, tzinfo=NZDT),
+# Container files (.pdf, .xlsx) inherit their exact internal CreationDate/ModDate/dcterms:modified stamps;
+# CSV operational extracts take distinct Europe/Paris pull timestamps <= 2026-12-31.
+CSV_MTIMES = {
+    "france_banque_sme_insolvency_index_2019_2026.csv": dt.datetime(2026, 12, 28, 11, 14, 22, tzinfo=PARIS),
+    "external_dca_call_center_sla_2024_2026.csv": dt.datetime(2026, 12, 29, 15, 36, 48, tzinfo=PARIS),
+    "regional_court_registry_log_2021_2026.csv": dt.datetime(2026, 12, 30, 10, 42, 16, tzinfo=PARIS),
+    "target_2027_enforcement_roster.csv": dt.datetime(2026, 12, 30, 16, 18, 4, tzinfo=PARIS),
+    "sme_workout_outcomes_2021_2026.csv": dt.datetime(2026, 12, 31, 9, 12, 34, tzinfo=PARIS),
+    "restructuring_committee_dockets_2021_2026.csv": dt.datetime(2026, 12, 31, 9, 48, 10, tzinfo=PARIS),
+    "arrangement_origination_register_2021_2026.csv": dt.datetime(2026, 12, 31, 10, 26, 52, tzinfo=PARIS),
+    "active_arrangement_payments_2024_2026.csv": dt.datetime(2026, 12, 31, 11, 19, 28, tzinfo=PARIS),
+    "judicial_enforcement_costs_2021_2026.csv": dt.datetime(2026, 12, 31, 12, 5, 44, tzinfo=PARIS),
 }
 
 
@@ -45,13 +40,13 @@ def build_pack(out_dir=None, zip_path=None):
         shutil.rmtree(target_dir)
     os.makedirs(target_dir, exist_ok=True)
     pack.generate_pack(target_dir)
-    docs.generate_docs(target_dir)
-    postprocess.own_mtimes(target_dir, MTIMES)
+    docs.build_all_pdfs(target_dir)
+    stamps = postprocess.own_mtimes(target_dir, CSV_MTIMES)
     if zip_path:
-        postprocess.zip_folder(target_dir, zip_path, zone="Pacific/Auckland")
-        print(f"Built {zip_path} with {len(MTIMES)} files.")
+        postprocess.zip_folder(target_dir, zip_path, zone="Europe/Paris")
+        print(f"Built {zip_path} with {len(stamps)} files.")
     else:
-        print(f"Built scratch pack in {target_dir} with {len(MTIMES)} files.")
+        print(f"Built scratch pack in {target_dir} with {len(stamps)} files.")
 
 
 if __name__ == "__main__":

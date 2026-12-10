@@ -1,0 +1,56 @@
+{
+  "task": "task38",
+  "domain": "banking-credit-financial-risk",
+  "subdomain": "fraud-aml-detection",
+  "objective": "anomaly-detection",
+  "status": "READY",
+  "stage": 5,
+  "architecture": 1,
+  "doctrine": "independent-steps-2026-12-07",
+  "depth_level": 5,
+  "call": "Schedule ODE-FYN (57.34 bps), AAR-OST (56.15 bps), and ESB-VST (55.16 bps) for Group Internal Audit's three mandatory 2027 onsite AML and payment-fraud examinations for the 1 January 2027 cutover under KPR-AML-2027; leave ROS-SJL (46.50 bps), KOL-SYD (41.11 bps), CPH-MTR (39.28 bps), and AAL-NRD (28.59 bps) on routine monitoring.",
+  "precut": {
+    "verdict": "PASS",
+    "date": "2026-12-10"
+  },
+  "effort": {
+    "verdict": "PASS",
+    "pair_estimate": 10.0,
+    "date": "2026-12-10"
+  },
+  "leak": {
+    "verdict": "PASS",
+    "mechanical": "REVIEW (3 REVIEW lines: Sweep 1 clearing_etl_ingest_pipeline.py, Sweep 4 KPR_AML_2027_audit_standard.pdf, Sweep 9 clearing_hub_crosswalk_and_2027_plan.xlsx; 0 LEAK)",
+    "reader_pass": 2,
+    "reader_verdict": "0 leaks; all 3 REVIEW lines ruled harmless",
+    "report": "task38/leak_check_report.md",
+    "date": "2026-12-10"
+  },
+  "duplicate_check": {
+    "heart_verdict": "WARN (0 BLOCK; 1 non-blocking skeleton.house_shell WARN; max driver similarity 0.08 vs ag_task12)",
+    "surface_verdict": "PASS",
+    "date": "2026-12-10"
+  },
+  "containers": {
+    "verdict": "PASS (0 FAIL, 0 WARN)",
+    "date": "2026-12-10"
+  },
+  "judge": {
+    "mode": "determinism",
+    "pass": 2,
+    "verdict": "DETERMINISTIC",
+    "disposition": "APPROVE",
+    "report": "task38/determinism_check_report_pass2.md",
+    "figures_checked": 98,
+    "mismatches": 0,
+    "rivals_checked": "1,224/1,224 defensible combinations hold exact Top-3 (min #3-#4 margin 3.86 bps)",
+    "md5": {
+      "prompt.txt": "190229a66ed6733d1bdefe60e92b65c5",
+      "target.zip": "0075ead04e3ff1bcc790c20328c15f27",
+      "submission.md": "31f3771a08fff052a1cf6d855c8ab0bb"
+    },
+    "date": "2026-12-10"
+  },
+  "prompt_rewritten": false,
+  "resume": "Author rewrites prompt.txt in own voice (python3 .claude/skills/guide-to-prompt/references/voice-check.py task38 --rewrite), uploads prompt.txt + task38/target.zip to the platform, saves runs, then invokes /triage-runs task38."
+}

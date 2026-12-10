@@ -1,94 +1,75 @@
 {
   "task": "ag_task12",
-  "architecture": 4,
+  "architecture": 5,
   "stage": 5,
   "stage_name": "ready",
   "status": "READY",
   "domain": "banking-credit-financial-risk",
-  "subdomain": "expected-credit-loss-provisioning",
+  "subdomain": "collections-recovery",
   "analysis_type": "opportunity-sizing-decision",
   "rubric": "v6",
-  "v4_hardened": true,
   "level": 5,
-  "seed": 4127,
-  "call": "Allocate the single NZD 120.0M 2027 flagship SME revolving credit-line expansion to WAIK-DAIRY (NZD 3.188M net return vs #2 BOPL-HORT NZD 2.450M, gap NZD 0.738M = 4.25x top-2 spread, 0/2,744 Cartesian flips)",
+  "level_target": 5,
+  "score_target_max": 40,
+  "updated": "2026-12-10",
+  "call": "Convert 3 regional SME portfolios clearing EUR 1.80M annual net conversion hurdle (BORD-NAQ +6.024M, LYON-ARA +5.984M, TOUL-OCC +4.163M; total +16.171M); retain external DCA on 3 portfolios (NANT-PDL +0.055M, STRA-GES -2.743M, LILL-HDF -3.031M).",
   "chain": [
-    "assembly-reconciliation",
-    "causal-reasoning",
-    "modeling",
     "missingness-measurement",
+    "modeling",
     "validation",
+    "decomposition-attribution",
     "synthesis"
   ],
-  "core": "CORE PASS level 5; AUDIT PASS (0/2,744 Cartesian flips, 4.25x top-2 spread, 12/12 ae23e84 PASS, composite F1-F3 9.69x-16.85x)",
-  "precut": "exit 0",
-  "effort": "PASS (reflex 10.0, two hard steps lost 35.0, single step lost 60.0, largest single hint 25.0)",
-  "duplicate_check": "pre-rebase guard.py check/heart PASS (0 BLOCK, 0 WARN); post-rebase H31 (2026-12-10): skeleton.py PASS (severity none), guard.py surface PASS (0.106 vs ag_task10, 0.100 vs task34), guard.py heart BLOCK on label-only ban.subdomain against concurrent task34 v2 (registered 23:57Z, merged 00:07Z after ag_task12 v4 pushed at 00:01Z; driver similarity 0.03; honest subdomain kept; author override owed before /approve)",
-  "guard_heart": {
-    "date": "2026-12-10",
-    "verdict": "BLOCK",
-    "against": {
-      "task34": "ban.subdomain (concurrent 2026-12-09/10 draw in banking-credit-financial-risk / expected-credit-loss-provisioning; driver similarity 0.03, skeleton severity none, surface 0.100 not promoted)"
-    },
-    "ruling": "ag_task12 v4 pushed first to origin/main (764c203 at 00:01:19Z) before task34 v2 merged (4cc542e at 00:07:59Z); expected-credit-loss-provisioning is the only remaining unused client task type for opportunity-sizing-decision after collections-recovery was spent in v2/v3; honest labels kept without relabelling; author override owed before /approve"
-  },
-  "voice_check": "29/29 PASS (0 FAIL, 0 WARN, 413 chars, 68 words, 3 sentences; Signal 4 wordiness and Signal 6 stacked question eliminated)",
-  "containers": "audit_containers.py PASS (0 FAIL, 0 WARN)",
-  "leak_check": {
-    "pass1": "CLEAR (0 LEAK, 6 REVIEW harmless)",
-    "pass2": "CLEAR (0 LEAK, 6 REVIEW harmless; matured 2021-2025 offers, weekday dates, IN_WORKOUT, unlabelled retail distractors verified)",
-    "report": "ag_task12/leak_check_report.md"
-  },
-  "determinism_check": {
-    "pass1": {
-      "verdict": "DETERMINISTIC / PINNED",
-      "disposition": "FIX_NOW",
-      "note": "submission.md prose/provenance items only; closed in single post-audit polish pass",
-      "report": "ag_task12/determinism_check_report.md"
-    },
-    "pass2": {
-      "verdict": "DETERMINISTIC / PINNED",
-      "disposition": "APPROVE",
-      "must_fix": [],
-      "gates": "Step 0 PASS, Part A CORRECT, Part B PINNED, Gates A-E PASS",
-      "fork_battery": "37/37 defensible variants inside all 18 bands; 1,760/1,760 Cartesian combinations pick WAIK-DAIRY (min margin NZD 0.468M)",
-      "report": "ag_task12/determinism_check_report_pass2.md"
-    },
-    "pass3": {
-      "verdict": "DETERMINISTIC / PINNED",
-      "disposition": "APPROVE",
-      "must_fix": [],
-      "gates": "Step 0 PASS, Part A CORRECT, Part B PINNED, Gates A-E PASS on tightened 413-char prompt.txt (0 new forks, 0 method hints)",
-      "fork_battery": "28/28 independent variants inside all 18 bands (168/168); 810/810 Cartesian combinations pick WAIK-DAIRY",
-      "report": "ag_task12/determinism_check_report_pass3.md"
-    }
+  "core": "CORE PASS level 5 (AUDIT PASS: 0/2,744 Cartesian flips, min_clearance/spread=2.85x blind / 2.91x core, zero_leak=PASS 0/6 across all 3 steps, ae23e84=PASS 15/15; reflex/rigorous/cutoff/generous/hedge=10/100; any 2 hard steps lost=35/100; F1-F3 composite rivals 3.50x-21.72x)",
+  "precut": "PASS (exit 0)",
+  "effort": "PASS (25/25 PASS, Level 5, quick 10.0, careful 10.0, thorough 100.0, 5 distinct wrong answers over 14 shortcuts)",
+  "duplicate_check": "PASS (guard.py heart 0 BLOCK; guard.py surface PASS; skeleton.py check 0 BLOCK 0 WARN, severity none)",
+  "voice_check": "PASS (exit 0, 29/29 PASS, 0 FAIL, 0 WARN, 481 bytes, 67 words, 3 sentences, how-many | conversion | csv+xlsx)",
+  "containers": "PASS (0 FAIL, 0 WARN across target/, target.zip, golden/, golden.zip)",
+  "leak_check": "CLEAR (0 LEAK; 1 benign REVIEW in Valois_Collections_Operations_Manual_2026.pdf ruled harmless by isolated leak-reader)",
+  "determinism_judge": {
+    "report": "determinism_check_report.md",
+    "verdict": "DETERMINISTIC",
+    "disposition": "APPROVE",
+    "audit_correctness": "correct",
+    "audit_determinism": "pinned",
+    "unpinned_forks": 0,
+    "graded_mismatches": 0,
+    "independent_cartesian_flips": "0/504"
   },
   "artifacts": {
-    "prompt_txt": {
-      "path": "ag_task12/prompt.txt",
-      "bytes": 414,
-      "md5": "e99c745f2ef9b6b0d32d4e223d691629"
+    "prompt.txt": {
+      "size_bytes": 481,
+      "md5": "374312431ae1943fa6917718ddec5340"
     },
-    "target_zip": {
-      "path": "ag_task12/target.zip",
-      "members": 16,
-      "bytes": 1362342,
-      "md5": "9e6abd318c867a9f9f3aa2b15a3181ed"
+    "target.zip": {
+      "size_bytes": 4130016,
+      "members": 13,
+      "md5": "e58ee8648364b3eeaf9dcca67986cd2e"
     },
-    "golden_zip": {
-      "path": "ag_task12/golden.zip",
+    "golden.zip": {
+      "size_bytes": 29343,
       "members": 2,
-      "bytes": 190664,
-      "md5": "569bf796f513923d5a5550cae2a0a77c"
+      "md5": "048a634f9ea4c9586badea85d1954f28"
     },
-    "submission_md": {
-      "path": "ag_task12/submission.md",
-      "bytes": 17612,
-      "md5": "24d55b0d568ad8a563991105aa299492"
+    "submission.md": {
+      "size_bytes": 18340,
+      "md5": "25ba5e1e23e4c916b08eda5eebf5c784"
     }
   },
-  "updated": "2026-12-09",
-  "resume": "Upload prompt.txt, target.zip, golden.zip, and submission.md; run /triage-runs ag_task12 once platform run is saved",
+  "resume": "Upload prompt.txt, target.zip, golden.zip, and submission.md to platform; then run /triage-runs ag_task12 once Response 1 arrives.",
+  "v4_archived": {
+    "date": "2026-12-10",
+    "subdomain": "expected-credit-loss-provisioning",
+    "runs": [
+      "runs/arch4_run1.md"
+    ],
+    "triage": "runs/arch4_triage.md",
+    "holistic": "runs/arch4_holistic_check_v6.md",
+    "holistic_mean": 0.60,
+    "verdict": "REDESIGN",
+    "note": "v4 (Waitemata Mutual Bank NZ SME expansion) passed correctness and determinism (pinned), but Run 1 (1h 43m, 230 resources) scored 0.60 >= 0.50 by cracking Step 1 via benchmark/grid stripping + 15-param 2-class mixture MLE in JAX (R126, 6/6 in band) and Step 2 via min_smooth primary + logistic-ramp sub-facility NLS (R127, 6/6 in band), missing only Step 3 (route_pre_emption competing-risks Crown buyout pre-emption, L121, 0/25) and Rec (0/15). Spent NZ SME world; re-rooted to fresh v5 world."
+  },
   "v3_archived": {
     "date": "2026-12-09",
     "subdomain": "collections-recovery",
@@ -99,7 +80,7 @@
     "holistic": "runs/arch3_reship_holistic_check_v6.md",
     "holistic_mean": 0.60,
     "verdict": "REDESIGN",
-    "note": "v3 reship (single-response mode) passed correctness and determinism (pinned), but Run 1 solved Step 2 (7/7 in band after SF13 pin, reflex) and cracked Step 1 core reactivation (120-state Markov, 0/7 flips), losing only Step 3 + Rec (0.60 >= 0.50). Spent Belgian distressed-credit world; re-rooted to fresh v4 world."
+    "note": "v3 reship (single-response mode) passed correctness and determinism (pinned), but Run 1 solved Step 2 (7/7 in band after SF13 pin, reflex) and cracked Step 1 core reactivation (120-state Markov, 0/7 flips), losing only Step 3 + Rec (0.60 >= 0.50). Spent Belgian distressed-credit world."
   },
   "v2_archived": {
     "date": "2026-12-08",

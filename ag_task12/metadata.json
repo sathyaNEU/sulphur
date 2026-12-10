@@ -1,179 +1,163 @@
 {
   "task": "ag_task12",
-  "architecture": "v4",
-  "organization": "Waitemata Mutual Bank Ltd",
-  "country": "New Zealand",
-  "currency": "NZD",
+  "architecture": "v5",
+  "organization": "Valois Credit Recouvrement SAS",
+  "country": "France",
+  "currency": "EUR",
   "as_of": "2026-12-31",
   "reporting_cutoff": "2026-12-31",
-  "file_count": 16,
-  "usable_file_count": 13,
+  "stated_inputs": {
+    "annual_net_surplus_hurdle_eur_m": 1.8,
+    "onboarding_capacity_cap_regions": 3,
+    "valuation_as_of_date": "2026-12-31",
+    "operating_year": 2027
+  },
+  "field_terms": [
+    "consensual restructuring",
+    "external DCA",
+    "installment payment plan",
+    "Tribunal de Commerce",
+    "commissaires de justice",
+    "mandate conversion surplus"
+  ],
+  "file_count": 13,
+  "usable_file_count": 10,
   "distractor_count": 3,
   "distractor_files": [
-    "Waitemata_Retail_Mortgage_Escrow_Review_2026.pdf",
-    "branch_atm_cash_replenishments_2026.xlsx",
-    "retail_term_deposit_rollovers_2026.csv"
+    "external_dca_call_center_sla_2024_2026.csv",
+    "france_banque_sme_insolvency_index_2019_2026.csv",
+    "paris_headquarters_it_licensing_budget_2027.xlsx"
   ],
   "files": [
     {
-      "filename": "Waitemata_Capital_Allocation_Policy_2027.pdf",
+      "filename": "Valois_2027_Mandate_Conversion_Charter.pdf",
       "role": "governing_standard",
-      "size_bytes": 53980,
-      "sha256": "a19f224cda12e4c4050dce20b30c3aff4bab011d5e5a4b9112e5ec96d281a345",
-      "source": "Synthetic deterministic simulation (ag_task12 v4 generator, seed 4127, no external data)",
+      "size_bytes": 54225,
+      "sha256": "595a15dbc06ea25b71deae36b90a84b4d2f2bf73c781bb44c081edf65b098124",
+      "source": "Deterministic operational simulation (ag_task12 v5 generator, seed 5127, no external downloads)",
       "pull_date": "2026-12-31",
-      "license": "Proprietary fictional organisation (CC0-1.0 synthetic)",
-      "description": "Board capital-allocation standard WMB-CAP-2027 governing the indivisible NZD 120.0M 2027 regional SME expansion decision, NZ IFRS 9 return identity, and reporting horizon."
+      "license": "CC0-1.0 (synthetic corporate archive)",
+      "description": "Corporate governance charter VCR-MC-2027 specifying the 2027 regional SME workout mandate conversion rules, annual net surplus threshold, onboarding capacity limit, and accounting definitions."
     },
     {
-      "filename": "Waitemata_Retail_Mortgage_Escrow_Review_2026.pdf",
+      "filename": "Valois_Collections_Operations_Manual_2026.pdf",
+      "role": "governing_standard",
+      "size_bytes": 47933,
+      "sha256": "3d2c1826ec824936b8c07699414664889dd841539beff8551b9028fca83c5912",
+      "source": "Deterministic operational simulation (ag_task12 v5 generator, seed 5127, no external downloads)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic corporate archive)",
+      "description": "Operational servicing manual VCR-OPS-2026 describing regional commercial jurisdictions, legacy branch code migration, extract hygiene, committee docket outcomes, installment tenors, and tribunal billing tracks."
+    },
+    {
+      "filename": "active_arrangement_payments_2024_2026.csv",
+      "role": "primary_record",
+      "size_bytes": 9413974,
+      "sha256": "f56426f2dc72e8e875f35d42b9143d7235e588178bb53930a3363d8d14fd91a3",
+      "source": "Deterministic operational simulation (ag_task12 v5 generator, seed 5127, no external downloads)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic corporate archive)",
+      "description": "Monthly installment payment extract from January 2024 through December 2026 for SME payment plans active on 31 December 2026, recording scheduled monthly installments, collected cash, borrower tiers, and sectors."
+    },
+    {
+      "filename": "arrangement_origination_register_2021_2026.csv",
+      "role": "reference_register",
+      "size_bytes": 1068362,
+      "sha256": "e1734f92b013515d581fe6960473a739a5bd1ead84050493af88235f434e88ed",
+      "source": "Deterministic operational simulation (ag_task12 v5 generator, seed 5127, no external downloads)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic corporate archive)",
+      "description": "Permanent historical SME installment arrangement origination register from 2021 through 2026 recording origination dates, contractual tenors, initial balances, monthly installments, borrower tiers, and sectors."
+    },
+    {
+      "filename": "external_dca_call_center_sla_2024_2026.csv",
       "role": "unused_distractor",
-      "size_bytes": 40266,
-      "sha256": "3ebd5c17e89b3a83369cafe7f87cc77ca45b147c7b4bc2426a5a9fa9b2a4e3cb",
-      "source": "Synthetic deterministic simulation (ag_task12 v4 generator, seed 4127, no external data)",
+      "size_bytes": 8972,
+      "sha256": "ae410da91e8cd1290926e0da88b13a0e392fd315138087ed8624ba8a0fd5c42e",
+      "source": "Deterministic operational simulation (ag_task12 v5 generator, seed 5127, no external downloads)",
       "pull_date": "2026-12-31",
-      "license": "Proprietary fictional organisation (CC0-1.0 synthetic)",
-      "description": "2026 retail residential home-loan council-rates and dwelling-insurance escrow internal audit review."
+      "license": "CC0-1.0 (synthetic corporate archive)",
+      "description": "Monthly regional external call-center outbound dialer attempts, right-party contact rates, average handle times, and call abandonment telemetry from 2024 through 2026."
     },
     {
-      "filename": "Waitemata_SME_Facility_Operations_Guide_2026.pdf",
-      "role": "governing_standard",
-      "size_bytes": 48712,
-      "sha256": "c57fd7687dcf4b849793c3ded73ec981f24dc0491a4e9dab6b2db6051a12a404",
-      "source": "Synthetic deterministic simulation (ag_task12 v4 generator, seed 4127, no external data)",
-      "pull_date": "2026-12-31",
-      "license": "Proprietary fictional organisation (CC0-1.0 synthetic)",
-      "description": "Operations guide WMB-OPS-2026 documenting pre-2024 WMB-R1..R6 desk migration, risk-tier pricing schedule, commercial bureau monitoring, ancillary facilities, and recovery statuses."
-    },
-    {
-      "filename": "branch_atm_cash_replenishments_2026.xlsx",
+      "filename": "france_banque_sme_insolvency_index_2019_2026.csv",
       "role": "unused_distractor",
-      "size_bytes": 8480,
-      "sha256": "11f25a94dbb98df609c7e99d2ee4ac226f361a3d6e3a0713c85242592dd1666e",
-      "source": "Synthetic deterministic simulation (ag_task12 v4 generator, seed 4127, no external data)",
+      "size_bytes": 2930,
+      "sha256": "7bf60621f06c548613a29ff9792f09c450994ab5d9f06aa04a1f764481782b3d",
+      "source": "Deterministic operational simulation (ag_task12 v5 generator, seed 5127, no external downloads)",
       "pull_date": "2026-12-31",
-      "license": "Proprietary fictional organisation (CC0-1.0 synthetic)",
-      "description": "2026 quarterly New Zealand retail branch ATM armoured-carrier cassette loads and terminal availability summary."
+      "license": "CC0-1.0 (synthetic corporate archive)",
+      "description": "Monthly national French SME insolvency filing counts, 3-month Euribor rates, corporate credit spreads, and manufacturing PMI readings from 2019 through 2026."
     },
     {
-      "filename": "crown_buyout_winddown_notice_2026.pdf",
-      "role": "governing_standard",
-      "size_bytes": 46452,
-      "sha256": "07b8cc8db0b37bcb0a30cc97946c6b05468eb8214d45929ace9a7417f83df5ef",
-      "source": "Synthetic deterministic simulation (ag_task12 v4 generator, seed 4127, no external data)",
+      "filename": "judicial_enforcement_costs_2021_2026.csv",
+      "role": "primary_record",
+      "size_bytes": 1899117,
+      "sha256": "3d6e68e05033d61af3e3c8c022893a31b0b1af74672a99c8b843ba0207d67908",
+      "source": "Deterministic operational simulation (ag_task12 v5 generator, seed 5127, no external downloads)",
       "pull_date": "2026-12-31",
-      "license": "Proprietary fictional organisation (CC0-1.0 synthetic)",
-      "description": "Operational bulletin WMB-GOV-2026-19 confirming permanent termination of the 2020-2026 Crown SME Co-Guarantee Buyout programme effective 1 January 2027."
+      "license": "CC0-1.0 (synthetic corporate archive)",
+      "description": "Historical French commercial tribunal judicial enforcement ledger from 2021 through 2026 recording filing dates, resolution dates, case statuses, defaulted principal, statutory enforcement tracks, collateral status, and billed legal disbursements."
     },
     {
-      "filename": "expansion_proposals_2027.xlsx",
+      "filename": "mandate_conversion_schedule_2027.xlsx",
       "role": "schedule_or_plan",
-      "size_bytes": 8623,
-      "sha256": "b0d8b15c75c946b12a45b6cd2fb272efb141f980fea286739e568c28af5a7088",
-      "source": "Synthetic deterministic simulation (ag_task12 v4 generator, seed 4127, no external data)",
+      "size_bytes": 8785,
+      "sha256": "1bff6fd8ef3c087af77f27e7ee9f2486503335e3c14247868ae775a91919ba24",
+      "source": "Deterministic operational simulation (ag_task12 v5 generator, seed 5127, no external downloads)",
       "pull_date": "2026-12-31",
-      "license": "Proprietary fictional organisation (CC0-1.0 synthetic)",
-      "description": "2027 regional SME expansion proposal schedule holding six BINDING_2027 regional proposals, two superseded DRAFT_2026 entries, and the published risk-tier pricing table."
+      "license": "CC0-1.0 (synthetic corporate archive)",
+      "description": "Regional SME mandate schedule listing binding 2027 contract volumes and contracted external-DCA yield benchmarks, superseded 2026 drafts, and the legacy-to-canonical regional branch crosswalk."
     },
     {
-      "filename": "historical_book_credit_summary_2020_2026.xlsx",
-      "role": "incumbent_figure_or_method",
-      "size_bytes": 8614,
-      "sha256": "8bcc0ebd21ed4eb310b4538fd677410bdc2d7f0322bc83a59638711efdc61022",
-      "source": "Synthetic deterministic simulation (ag_task12 v4 generator, seed 4127, no external data)",
-      "pull_date": "2026-12-31",
-      "license": "Proprietary fictional organisation (CC0-1.0 synthetic)",
-      "description": "Financial Control 2020-2026 regional SME operating summary reconciling matured 2021-2025 offer counts, taker default rates, primary and combined exposure ratios, and EAD-weighted settled recovery averages."
-    },
-    {
-      "filename": "linked_subfacility_drawdowns_2022_2026.csv",
-      "role": "second_grain_source",
-      "size_bytes": 430294,
-      "sha256": "fdd5a4bc83f9752e7a0636c2aa1114a63cd3060d76973c586052d3c27dee74c5",
-      "source": "Synthetic deterministic simulation (ag_task12 v4 generator, seed 4127, no external data)",
-      "pull_date": "2026-12-31",
-      "license": "Proprietary fictional organisation (CC0-1.0 synthetic)",
-      "description": "Historical linked SME trade-finance and commercial purchasing-card sub-facility ledger matched on obligor_id recording sub-facility limits and default-date balances drawn."
-    },
-    {
-      "filename": "primary_overdraft_drawdowns_2022_2026.csv",
-      "role": "primary_record",
-      "size_bytes": 553547,
-      "sha256": "c341f2c3a0e9c529c214e2e227de66ce64d9a49ef0a08fa6a5f6b40e792a2729",
-      "source": "Synthetic deterministic simulation (ag_task12 v4 generator, seed 4127, no external data)",
-      "pull_date": "2026-12-31",
-      "license": "Proprietary fictional organisation (CC0-1.0 synthetic)",
-      "description": "Historical defaulted SME primary revolving overdraft ledger from 2022 through 2026 recording primary committed limits, 12-month prior utilization, and primary balances drawn at default."
-    },
-    {
-      "filename": "rbnz_sector_wholesale_benchmarks_2021_2026.csv",
-      "role": "second_grain_source",
-      "size_bytes": 17586,
-      "sha256": "f7386fbc5ca868c8aa2549020cf5809c869d18ed3b139b085802da73c4c89cf2",
-      "source": "Synthetic deterministic simulation (ag_task12 v4 generator, seed 4127, no external data)",
-      "pull_date": "2026-12-31",
-      "license": "Proprietary fictional organisation (CC0-1.0 synthetic)",
-      "description": "Monthly RBNZ OCR base rates, regional sector funding margins, and combined wholesale SME funding benchmarks across six New Zealand lending books from January 2021 through December 2026."
-    },
-    {
-      "filename": "regional_book_crosswalk.csv",
-      "role": "reference_register",
-      "size_bytes": 540,
-      "sha256": "e79b298758ca1eaf4938d2e1579d2ef6e688c511555d3b0e736f2ba27b9e352f",
-      "source": "Synthetic deterministic simulation (ag_task12 v4 generator, seed 4127, no external data)",
-      "pull_date": "2026-12-31",
-      "license": "Proprietary fictional organisation (CC0-1.0 synthetic)",
-      "description": "Core-banking migration crosswalk mapping pre-2024 legacy regional book identifiers WMB-R1 through WMB-R6 to canonical regional book codes."
-    },
-    {
-      "filename": "retail_term_deposit_rollovers_2026.csv",
+      "filename": "paris_headquarters_it_licensing_budget_2027.xlsx",
       "role": "unused_distractor",
-      "size_bytes": 38747,
-      "sha256": "75b94da7ac83edfed184813eb8ad9cf60727a788248c3be33e35ee9db70455bd",
-      "source": "Synthetic deterministic simulation (ag_task12 v4 generator, seed 4127, no external data)",
+      "size_bytes": 7377,
+      "sha256": "b9005f5a25f9f48b676aaece575921bda08d4ce34828d2e108674a97d419968c",
+      "source": "Deterministic operational simulation (ag_task12 v5 generator, seed 5127, no external downloads)",
       "pull_date": "2026-12-31",
-      "license": "Proprietary fictional organisation (CC0-1.0 synthetic)",
-      "description": "2026 New Zealand retail branch term-deposit monthly maturity and rollover volume log across six retail deposit tiers."
+      "license": "CC0-1.0 (synthetic corporate archive)",
+      "description": "FY 2027 Paris corporate headquarters enterprise software licensing, cloud hosting, office lease, facilities, and corporate insurance overhead schedule."
     },
     {
-      "filename": "sme_credit_offer_outcomes_2021_2025.csv",
-      "role": "primary_record",
-      "size_bytes": 2767145,
-      "sha256": "d01a0b2122504e8852fcfe10fed26c5ffa6bb4b2cc6d556b4f12218428fe3240",
-      "source": "Synthetic deterministic simulation (ag_task12 v4 generator, seed 4127, no external data)",
-      "pull_date": "2026-12-31",
-      "license": "Proprietary fictional organisation (CC0-1.0 synthetic)",
-      "description": "Matured SME revolving offer register from January 2021 through December 2025 recording bureau scores, debt-to-EBITDA leverage, quoted interest rates, acceptance statuses, and matured 12-month commercial bureau outcomes."
-    },
-    {
-      "filename": "sme_workout_resolutions_2020_2026.csv",
+      "filename": "regional_court_registry_log_2021_2026.csv",
       "role": "event_timeline",
-      "size_bytes": 916581,
-      "sha256": "05a6c159b335a4ac6933eaf483db51232ba10f67d817491222a8276b818abd44",
-      "source": "Synthetic deterministic simulation (ag_task12 v4 generator, seed 4127, no external data)",
+      "size_bytes": 10180,
+      "sha256": "3955465eeecfc9990c4128b1cbf26cba210dc0b2201c44ec49ac5de5a230112a",
+      "source": "Deterministic operational simulation (ag_task12 v5 generator, seed 5127, no external downloads)",
       "pull_date": "2026-12-31",
-      "license": "Proprietary fictional organisation (CC0-1.0 synthetic)",
-      "description": "Defaulted SME workout resolution register from January 2020 through December 2026 recording default dates, resolution dates, resolution statuses, exposure at default, and realized economic LGD."
+      "license": "CC0-1.0 (synthetic corporate archive)",
+      "description": "Administrative commercial tribunal registry log covering clerk recesses, e-filing portal maintenance, counter hours, bailiff rotations, and published regional procedural circulars from 2021 through 2026."
     },
     {
-      "filename": "target_cohort_applicants_2027.csv",
-      "role": "reference_register",
-      "size_bytes": 379249,
-      "sha256": "4ab1950111b04fe58cae4e2cfa67c908243659842821f65289ac9efc6d82d48f",
-      "source": "Synthetic deterministic simulation (ag_task12 v4 generator, seed 4127, no external data)",
+      "filename": "restructuring_committee_dockets_2021_2026.csv",
+      "role": "event_timeline",
+      "size_bytes": 1221555,
+      "sha256": "fba88cabc3032ee67fca6ea2ff67bda9d57cdc35c0751c7f28abc92138278de3",
+      "source": "Deterministic operational simulation (ag_task12 v5 generator, seed 5127, no external downloads)",
       "pull_date": "2026-12-31",
-      "license": "Proprietary fictional organisation (CC0-1.0 synthetic)",
-      "description": "Pre-qualified 2027 regional SME expansion applicant roster across six New Zealand lending books carrying bureau scores and debt-to-EBITDA leverage."
+      "license": "CC0-1.0 (synthetic corporate archive)",
+      "description": "Regional consensual restructuring committee register recording application dates, committee review dates, approved tenors, and docket decision outcomes across 2021 through 2026."
     },
     {
-      "filename": "target_cohort_facility_profile_2027.csv",
-      "role": "reference_register",
-      "size_bytes": 148939,
-      "sha256": "9ff15c393ec861bc76f0b592a229d9b3b018b8c58a20e9ad7384eac3a32bed0c",
-      "source": "Synthetic deterministic simulation (ag_task12 v4 generator, seed 4127, no external data)",
+      "filename": "sme_workout_outcomes_2021_2026.csv",
+      "role": "primary_record",
+      "size_bytes": 3000625,
+      "sha256": "2d529b6c8b33709e8ffe240b6b0421031f0e8adb14f9a117280c04718fe10b15",
+      "source": "Deterministic operational simulation (ag_task12 v5 generator, seed 5127, no external downloads)",
       "pull_date": "2026-12-31",
-      "license": "Proprietary fictional organisation (CC0-1.0 synthetic)",
-      "description": "Target 2027 SME revolving facility profile roster across six regional books recording primary revolving limits, 12-month baseline utilization, and linked sub-facility limits."
+      "license": "CC0-1.0 (synthetic corporate archive)",
+      "description": "Defaulted SME commercial workout ledger from January 2021 through December 2026 recording default dates, settlement dates, statuses, defaulted principal, cumulative recoveries, borrower scores, collateral ratios, sectors, and workout tracks."
+    },
+    {
+      "filename": "target_2027_enforcement_roster.csv",
+      "role": "reference_register",
+      "size_bytes": 223651,
+      "sha256": "d50a925253d4b96fc5015ae9e41c98bb87fdf843dc39013cd6917a4f6f615b87",
+      "source": "Deterministic operational simulation (ag_task12 v5 generator, seed 5127, no external downloads)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic corporate archive)",
+      "description": "Projected 2027 regional SME judicial enforcement caseload listing case identifiers, jurisdictions, defaulted principal, statutory enforcement tracks, collateral status, and industry sectors."
     }
   ]
 }

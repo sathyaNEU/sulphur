@@ -1,12 +1,12 @@
 {
  "task": "task22",
- "status": "READY",
+ "status": "DESIGN",
  "domain": "energy-systems-utilities",
  "subdomain": "distribution-losses-energy-balance",
  "objective": "etl",
- "stage": 5,
- "stage_name": "ready",
- "updated": "2026-12-09",
+ "stage": 2,
+ "stage_name": "design",
+ "updated": "2026-12-10",
  "doctrine": "throughout",
  "call": "Direct the three 2027 Schedule DH-7 thermal modernization slots to Bystrice, Hradiste, and Dolina (projected 2027 burden 2,524.6, 2,307.5, and 2,223.1 kCZK/km-yr against the 1,710.0 kCZK/km-yr screen), with Kamenice #4 runner-up (1,808.5 kCZK/km-yr)",
  "chain": "R0 conformed historical telemetry and loop registers; R1 independent step 1 (Hard, S1, 25 pts): 2027 normal-climate trunk conductive heat loss (GJ/yr); R2 independent step 2 (Hard, S2, 25 pts): 2027 low-temperature hydraulic pumping electricity (MWh/yr); R3 independent step 3 (Hard, S3, 25 pts): 2027 substation primary control-valve bypass thermal loss (GJ/yr); R4 held-out 2025-2026 falsification checks F1/F2/F3; R5 Combine (15 pts REC, call only): Schedule DH-7 burden per route km and Top-3 + #4 runner-up slate",
@@ -59,6 +59,20 @@
   "triage": null,
   "recorded": null,
   "history": [
+   {
+    "architecture": 5,
+    "recorded": "2026-12-10",
+    "single_response": true,
+    "file": "runs/v5_run1.md",
+    "triage_file": "runs/v5_triage.md",
+    "run1": null,
+    "run2": null,
+    "average": null,
+    "first_wrong_step": {
+     "run1": "R3 (Step 3, S3) Slatina's 2027 valve bypass: burden 2,090.27 against the golden 1,634.80 (+455.47 kCZK/km-yr, about +16,100 GJ of heat), flat across the response's three hydraulic variants (2,090.27 to 2,092.86), so the bypass figure sits near 38,600 to 39,800 GJ against the 20,300 to 25,038 band; Slatina filed runner-up over Kamenice; the class is not readable from the text, which never discusses valve bypass"
+    },
+    "triage": "REDESIGN at the author's word (one hard step missed): the response awarded the golden's three loops and named Slatina runner-up over Kamenice; it made Step 1 (long-run climate normal, Bystrice 2,599.42) and Step 2 (low-temperature return pinch, Dolina 7,956.40 MWh in band), both checkable on the shipped held-out years, and missed Step 3 on Slatina and very likely Hradiste; score not supplied, about 60 on core.py's pricing; steps 1 and 2 recorded as reflexes R130 and R131; the response called its files working outputs, not a completed final submission"
+   },
    {
     "architecture": 4,
     "recorded": "2026-12-09",
@@ -192,9 +206,16 @@
    "repair": "redraw",
    "commit": "",
    "note": "architecture 4 drawn on a new world (a rural electric cooperative's outage records conformed to SAIDI by circuit): CORE PASS level 4 and AUDIT PASS at seed 22401; DESIGN_NOTE.md rewritten, card v4 registered, prompt.txt drafted"
+  },
+  {
+   "date": "2026-12-10",
+   "source": "triage",
+   "repair": "design",
+   "commit": "",
+   "note": "architecture 5 response 1 made two of three hard steps (Steps 1 and 2); the author asked for a level-up; runs/v5_triage.md"
   }
  ],
- "resume": "READY (v5): upload task22/prompt.txt, task22/target.zip, task22/golden.zip, and task22/submission.md to the platform for Response 1 rollout, then save response and run /triage-runs",
+ "resume": "DESIGN: /build task22 from 2. The stump-architect redraws the core from runs/v5_triage.md: Steps 1 and 2 landed (R130, R131) and Step 3's forward conversion-wave lesson held on Slatina; a level-up in the same world changes the deciding lessons and the decision form, and each replacement step's correction is one nothing shipped can score",
  "approved": null,
  "submitted": null,
  "portal": {

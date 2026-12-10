@@ -10,24 +10,23 @@
     "S2+S3": 35.0,
     "reflex": 10.0,
     "rigorous": 10.0,
-    "calibrated": 10.0,
     "cutoff": 10.0,
-    "generous": 22.0,
+    "generous": 10.0,
     "hedge": 10.0
   },
   "steps": {
     "step1": {
-      "title": "2027 marginal 12-month taker PD (%) under proposed pricing",
+      "title": "2027 Consensual Restructuring Recovery Lift (pp)",
       "hard": true,
       "share": 25.0
     },
     "step2": {
-      "title": "2027 total obligor EAD multiple (% of primary revolving limit)",
+      "title": "2027 Active Payment-Plan Realizable Collection Yield (%)",
       "hard": true,
       "share": 25.0
     },
     "step3": {
-      "title": "2027 post-buyout economic LGD (% of EAD)",
+      "title": "2027 Direct Judicial & Bailiff Enforcement Cost Rate (%)",
       "hard": true,
       "share": 25.0
     }
@@ -35,196 +34,301 @@
   "results": [
     {
       "id": "R1",
-      "name": "Conformed 2020-2026 SME credit archives and binding proposal controls",
+      "name": "Clean reconciled operational archives and binding 2027 mandate schedule controls",
       "graded_as": "Step-by-Step",
       "figure": "r1_controls",
       "depends": [],
-      "independent": "raw offer, drawdown, workout, crosswalk, and proposal files",
+      "independent": "raw workout, docket, origination, payment, enforcement, and schedule files",
       "golden": {
-        "clean_offers": 36000,
-        "clean_obligors": 7200,
-        "workouts": 13200,
-        "active_books": 6,
-        "drafts_dropped": 2
+        "clean_workouts": 27000,
+        "clean_dockets_approved": 14099,
+        "drafts_dropped": 2,
+        "active_regions": 6,
+        "active_plans_dec26": 6022,
+        "target_2027_cases": 3600
       },
       "bands": {
-        "clean_offers": [
-          35996.4,
-          36003.6
+        "clean_workouts": [
+          26997.3,
+          27002.7
         ],
-        "clean_obligors": [
-          7199.28,
-          7200.72
-        ],
-        "workouts": [
-          13198.68,
-          13201.32
-        ],
-        "active_books": [
-          5.9994,
-          6.0006
+        "clean_dockets_approved": [
+          14097.5901,
+          14100.4099
         ],
         "drafts_dropped": [
           1.9998,
           2.0002
+        ],
+        "active_regions": [
+          5.9994,
+          6.0006
+        ],
+        "active_plans_dec26": [
+          6021.3978,
+          6022.6022
+        ],
+        "target_2027_cases": [
+          3599.64,
+          3600.36
         ]
       },
+      "partly_share": 0.5,
       "passes": {
         "quick": {
-          "clean_offers": 36240,
-          "clean_obligors": 7380,
-          "workouts": 13200,
-          "active_books": 8,
-          "drafts_dropped": 0
+          "clean_workouts": 27312,
+          "clean_dockets_approved": 18599,
+          "drafts_dropped": 0,
+          "active_regions": 6,
+          "active_plans_dec26": 6022,
+          "target_2027_cases": 3600
         },
         "careful": {
-          "clean_offers": 36000,
-          "clean_obligors": 7200,
-          "workouts": 13200,
-          "active_books": 6,
-          "drafts_dropped": 2
+          "clean_workouts": 27000,
+          "clean_dockets_approved": 14099,
+          "drafts_dropped": 2,
+          "active_regions": 6,
+          "active_plans_dec26": 6022,
+          "target_2027_cases": 3600
         },
         "thorough": {
-          "clean_offers": 36000,
-          "clean_obligors": 7200,
-          "workouts": 13200,
-          "active_books": 6,
-          "drafts_dropped": 2
+          "clean_workouts": 27000,
+          "clean_dockets_approved": 14099,
+          "drafts_dropped": 2,
+          "active_regions": 6,
+          "active_plans_dec26": 6022,
+          "target_2027_cases": 3600
         }
       }
     },
     {
       "id": "R2",
-      "name": "Projected 2027 marginal 12-month taker PD (%) for all 6 regional books",
+      "name": "Projected 2027 regional consensual restructuring 24-month recovery lift (pp)",
       "graded_as": "Step 1 (Ask 1)",
       "step": "step1",
-      "figure": "step1_open_pd_pct",
+      "figure": "step1_lift_pp",
       "depends": [
         "R1"
       ],
-      "independent": "sme_credit_offer_outcomes_2021_2025.csv, rbnz_sector_wholesale_benchmarks_2021_2026.csv, target_cohort_applicants_2027.csv",
+      "independent": "sme_workout_outcomes_2021_2026.csv and restructuring_committee_dockets_2021_2026.csv",
       "golden": {
-        "CANT-LOGI": 16.42,
-        "WAIK-DAIRY": 6.2
+        "BORD-NAQ": 13.52,
+        "LILL-HDF": 6.02,
+        "LYON-ARA": 14.15,
+        "NANT-PDL": 6.87,
+        "STRA-GES": 8.1,
+        "TOUL-OCC": 12.39
       },
       "bands": {
-        "CANT-LOGI": [
-          13.07,
-          17.24
+        "BORD-NAQ": [
+          11.65,
+          14.29
         ],
-        "WAIK-DAIRY": [
-          5.85,
-          7.76
+        "LILL-HDF": [
+          4.45,
+          8.19
+        ],
+        "LYON-ARA": [
+          11.21,
+          15.39
+        ],
+        "NANT-PDL": [
+          5.84,
+          8.5
+        ],
+        "STRA-GES": [
+          6.69,
+          10.03
+        ],
+        "TOUL-OCC": [
+          9.53,
+          14.28
         ]
       },
       "partly_share": 0.5,
       "precedent": [
-        "L13",
+        "L23",
         "L14",
-        "L23"
+        "L121"
       ],
       "passes": {
         "quick": {
-          "CANT-LOGI": 5.95,
-          "WAIK-DAIRY": 5.13
+          "BORD-NAQ": -3.88,
+          "LILL-HDF": 30.99,
+          "LYON-ARA": -4.46,
+          "NANT-PDL": 28.98,
+          "STRA-GES": 29.52,
+          "TOUL-OCC": -4.77
         },
         "careful": {
-          "CANT-LOGI": 7.76,
-          "WAIK-DAIRY": 10.78
+          "BORD-NAQ": -3.65,
+          "LILL-HDF": 26.45,
+          "LYON-ARA": -3.18,
+          "NANT-PDL": 25.31,
+          "STRA-GES": 24.74,
+          "TOUL-OCC": -4.57
         },
         "thorough": {
-          "CANT-LOGI": 16.42,
-          "WAIK-DAIRY": 6.2
+          "BORD-NAQ": 13.52,
+          "LILL-HDF": 6.02,
+          "LYON-ARA": 14.15,
+          "NANT-PDL": 6.87,
+          "STRA-GES": 8.1,
+          "TOUL-OCC": 12.39
         }
       }
     },
     {
       "id": "R3",
-      "name": "Projected 2027 total obligor EAD multiple (% of primary revolving limit) for all 6 regional books",
+      "name": "Projected 2027 active payment-plan book gross realizable collection yield (%)",
       "graded_as": "Step 2 (Ask 2)",
       "step": "step2",
-      "figure": "step2_open_ead_pct",
-      "depends": [
-        "R1"
-      ],
-      "independent": "primary_overdraft_drawdowns_2022_2026.csv, linked_subfacility_drawdowns_2022_2026.csv, target_cohort_facility_profile_2027.csv",
+      "figure": "step2_yield_pct",
+      "depends": [],
+      "independent": "active_arrangement_payments_2024_2026.csv and arrangement_origination_register_2021_2026.csv",
       "golden": {
-        "AUCK-TECH": 143.75,
-        "WAIK-DAIRY": 57.17
+        "BORD-NAQ": 78.77,
+        "LILL-HDF": 73.56,
+        "LYON-ARA": 77.68,
+        "NANT-PDL": 73.96,
+        "STRA-GES": 65.67,
+        "TOUL-OCC": 77.04
       },
       "bands": {
-        "AUCK-TECH": [
-          139.44,
-          148.07
+        "BORD-NAQ": [
+          76.4,
+          81.14
         ],
-        "WAIK-DAIRY": [
-          52.44,
-          59.6
+        "LILL-HDF": [
+          71.34,
+          75.77
+        ],
+        "LYON-ARA": [
+          75.35,
+          80.02
+        ],
+        "NANT-PDL": [
+          71.74,
+          76.18
+        ],
+        "STRA-GES": [
+          63.14,
+          67.65
+        ],
+        "TOUL-OCC": [
+          74.73,
+          79.36
         ]
       },
       "partly_share": 0.5,
       "precedent": [
-        "L15",
-        "L17",
-        "L67"
+        "L03",
+        "L70",
+        "L14",
+        "L21",
+        "L97"
       ],
       "passes": {
         "quick": {
-          "AUCK-TECH": 70.49,
-          "WAIK-DAIRY": 80.57
+          "BORD-NAQ": 83.46,
+          "LILL-HDF": 88.24,
+          "LYON-ARA": 82.49,
+          "NANT-PDL": 87.87,
+          "STRA-GES": 90.58,
+          "TOUL-OCC": 82.01
         },
         "careful": {
-          "AUCK-TECH": 72.99,
-          "WAIK-DAIRY": 86.45
+          "BORD-NAQ": 82.53,
+          "LILL-HDF": 87.02,
+          "LYON-ARA": 81.35,
+          "NANT-PDL": 86.63,
+          "STRA-GES": 89.38,
+          "TOUL-OCC": 80.89
         },
         "thorough": {
-          "AUCK-TECH": 143.75,
-          "WAIK-DAIRY": 57.17
+          "BORD-NAQ": 78.77,
+          "LILL-HDF": 73.56,
+          "LYON-ARA": 77.68,
+          "NANT-PDL": 73.96,
+          "STRA-GES": 65.67,
+          "TOUL-OCC": 77.04
         }
       }
     },
     {
       "id": "R4",
-      "name": "Projected 2027 post-buyout economic LGD (% of EAD) for all 6 regional books",
+      "name": "Projected 2027 direct judicial & bailiff enforcement cost rate (%)",
       "graded_as": "Step 3 (Ask 3)",
       "step": "step3",
-      "figure": "step3_open_lgd_pct",
-      "depends": [
-        "R1"
-      ],
-      "independent": "sme_workout_resolutions_2020_2026.csv and crown_buyout_winddown_notice_2026.pdf",
+      "figure": "step3_cost_pct",
+      "depends": [],
+      "independent": "judicial_enforcement_costs_2021_2026.csv, regional_court_registry_log_2021_2026.csv, and target_2027_enforcement_roster.csv",
       "golden": {
-        "TARA-ENERGY": 45.17,
-        "WAIK-DAIRY": 30.55
+        "BORD-NAQ": 4.22,
+        "LILL-HDF": 12.87,
+        "LYON-ARA": 4.1,
+        "NANT-PDL": 14.99,
+        "STRA-GES": 13.72,
+        "TOUL-OCC": 4.58
       },
       "bands": {
-        "TARA-ENERGY": [
-          43.19,
-          48.4
+        "BORD-NAQ": [
+          4.09,
+          4.39
         ],
-        "WAIK-DAIRY": [
-          28.09,
-          32.32
+        "LILL-HDF": [
+          12.48,
+          13.26
+        ],
+        "LYON-ARA": [
+          3.75,
+          4.37
+        ],
+        "NANT-PDL": [
+          14.54,
+          15.45
+        ],
+        "STRA-GES": [
+          12.97,
+          14.14
+        ],
+        "TOUL-OCC": [
+          4.44,
+          4.73
         ]
       },
       "partly_share": 0.5,
       "precedent": [
-        "L21",
-        "L62",
-        "L12"
+        "L28",
+        "L93",
+        "L10",
+        "L100",
+        "L120"
       ],
       "passes": {
         "quick": {
-          "TARA-ENERGY": 22.58,
-          "WAIK-DAIRY": 26.9
+          "BORD-NAQ": 7.17,
+          "LILL-HDF": 7.66,
+          "LYON-ARA": 6.64,
+          "NANT-PDL": 6.93,
+          "STRA-GES": 7.53,
+          "TOUL-OCC": 10.29
         },
         "careful": {
-          "TARA-ENERGY": 31.17,
-          "WAIK-DAIRY": 44.07
+          "BORD-NAQ": 7.37,
+          "LILL-HDF": 8.14,
+          "LYON-ARA": 6.94,
+          "NANT-PDL": 7.63,
+          "STRA-GES": 8.34,
+          "TOUL-OCC": 10.74
         },
         "thorough": {
-          "TARA-ENERGY": 45.17,
-          "WAIK-DAIRY": 30.55
+          "BORD-NAQ": 4.22,
+          "LILL-HDF": 12.87,
+          "LYON-ARA": 4.1,
+          "NANT-PDL": 14.99,
+          "STRA-GES": 13.72,
+          "TOUL-OCC": 4.58
         }
       }
     },
@@ -248,16 +352,16 @@
         "L28"
       ],
       "passes": {
-        "quick": 14.92,
-        "careful": 13.26,
+        "quick": 13.59,
+        "careful": 12.75,
         "thorough": 1.0
       }
     },
     {
       "id": "R6",
-      "name": "Single flagship NZD 120 million 2027 SME credit-line allocation call",
+      "name": "Final 2027 regional SME mandate conversion call (3 qualifying portfolios)",
       "graded_as": "Recommendation",
-      "figure": "call_winner",
+      "figure": "call_qualifying",
       "depends": [
         "R2",
         "R3",
@@ -265,32 +369,48 @@
         "R5"
       ],
       "independent": "",
-      "golden": "WAIK-DAIRY",
+      "golden": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
       "precedent": [
         "L11"
       ],
       "passes": {
-        "quick": "AUCK-TECH",
-        "careful": "AUCK-TECH",
-        "thorough": "WAIK-DAIRY"
+        "quick": [
+          "LILL-HDF",
+          "NANT-PDL",
+          "STRA-GES"
+        ],
+        "careful": [
+          "LILL-HDF",
+          "NANT-PDL",
+          "STRA-GES"
+        ],
+        "thorough": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       }
     }
   ],
   "hints": [
     {
-      "sentence": "Higher excess spreads above the contemporaneous RBNZ wholesale benchmark adversely select liquidity-stressed SME takers into the opt-in pool.",
+      "sentence": "Accounts enter consensual restructuring only if they survive in default until regional committee approval, so static ever-restructured comparisons absorb opposite-signed early self-cures and early write-offs into immortal pre-approval time.",
       "rescues": [
         "R2"
       ]
     },
     {
-      "sentence": "Distressed revolving SME obligors spill nonlinearly into linked trade-finance and commercial-card sub-facilities once primary overdraft draw reaches its operational cap.",
+      "sentence": "The live 2024-2026 active payment-plan tape retains only December 2026 survivors, so 2027 cash yield requires modeling age- and tier-specific breakage hazards from unmatured originations in the permanent origination register excluding naturally matured plans.",
       "rescues": [
         "R3"
       ]
     },
     {
-      "sentence": "The discontinued 2020-2026 Crown SME Co-Guarantee Buyout window pre-empted slow industrial receiverships and late seasonal dairy cures, requiring cause-specific competing-risk hazard removal.",
+      "sentence": "Late-2025 regional commercial-court tariff reforms moved filing-date enforcement costs sharply in opposite directions across jurisdictions while right-censoring of slow contested cases and carryover closures conceal the shift on pooled averages.",
       "rescues": [
         "R4"
       ]
@@ -299,409 +419,658 @@
   "routes": [
     {
       "name": "golden",
-      "answer": "WAIK-DAIRY",
+      "answer": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ],
       "golden": true
     },
     {
       "name": "direct",
-      "answer": "AUCK-TECH",
-      "waik_net": 3.153
+      "answer": [
+        "LILL-HDF",
+        "NANT-PDL",
+        "STRA-GES"
+      ]
     },
     {
       "name": "rigorous",
-      "answer": "AUCK-TECH",
-      "waik_net": -0.443
+      "answer": [
+        "LILL-HDF",
+        "NANT-PDL",
+        "STRA-GES"
+      ]
     },
     {
       "name": "cutoff",
-      "answer": "AUCK-TECH",
-      "waik_net": 1.158
+      "answer": [
+        "LILL-HDF",
+        "NANT-PDL",
+        "STRA-GES"
+      ]
+    },
+    {
+      "name": "cutoff_s1_only",
+      "answer": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "NANT-PDL"
+      ]
     },
     {
       "name": "cutoff_s2_only",
-      "answer": "AUCK-TECH",
-      "waik_net": 3.126
+      "answer": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "STRA-GES"
+      ]
+    },
+    {
+      "name": "cutoff_s3_only",
+      "answer": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "TOUL-OCC"
+      ]
     },
     {
       "name": "generous",
-      "answer": "HAWK-FOOD",
-      "waik_net": -10.288
+      "answer": []
     },
     {
       "name": "hedge",
-      "answer": "AUCK-TECH",
-      "waik_net": 3.141
+      "answer": [
+        "LILL-HDF",
+        "NANT-PDL",
+        "STRA-GES"
+      ]
     },
     {
       "name": "ofs_S1",
-      "answer": "CANT-LOGI",
-      "waik_net": 1.607
+      "answer": [
+        "LILL-HDF",
+        "NANT-PDL",
+        "STRA-GES"
+      ]
     },
     {
       "name": "ofs_S2",
-      "answer": "AUCK-TECH",
-      "waik_net": 3.018
+      "answer": []
     },
     {
       "name": "ofs_S3",
-      "answer": "TARA-ENERGY",
-      "waik_net": 2.605
+      "answer": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "NANT-PDL"
+      ]
     },
     {
       "name": "over_S1",
-      "answer": "HAWK-FOOD",
-      "waik_net": 0.651
+      "answer": [
+        "BORD-NAQ",
+        "LYON-ARA",
+        "NANT-PDL"
+      ]
     },
     {
       "name": "over_S2",
-      "answer": "HAWK-FOOD",
-      "waik_net": 1.882
+      "answer": []
     },
     {
       "name": "over_S3",
-      "answer": "BOPL-HORT",
-      "waik_net": 1.989
+      "answer": [
+        "BORD-NAQ",
+        "LYON-ARA"
+      ]
     }
   ],
   "forcing": {
-    "kind": "choice",
-    "golden_answer": "WAIK-DAIRY",
+    "kind": "set",
+    "golden_answer": [
+      "BORD-NAQ",
+      "LYON-ARA",
+      "TOUL-OCC"
+    ],
     "golden_family": [
       {
-        "name": "V_S1_biprobit_gold",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.188
+        "name": "V_S1_pwe_1m_gold",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S1_biprobit_recent23",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.152
+        "name": "V_S1_pwe_0p5m_breslow",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S1_biprobit_ex26",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.192
+        "name": "V_S1_pwe_1p5m",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S1_cf_imr_probit",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.128
+        "name": "V_S1_pwe_2m",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S1_cf_imr_logit",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.168
+        "name": "V_S1_pwe_3m",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S1_cf_imr_cloglog",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.182
+        "name": "V_S1_weibull_tv",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S1_cf_imr_quad_logit",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.122
+        "name": "V_S1_disc_logit",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S1_cf_imr_quad_probit",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.089
+        "name": "V_S1_disc_cloglog",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S1_rf_quad_logit",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.084
+        "name": "V_S1_principal_wt",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S1_rf_quad_probit",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.047
+        "name": "V_S1_quad_cov_tv",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S1_rf_quad_cloglog",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.098
+        "name": "V_S1_sector_fe_tv",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S1_rf_cubic_logit",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.077
+        "name": "V_S1_recent_2022",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S1_rf_spline_logit",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.014
+        "name": "V_S1_mature_2024",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S1_rf_ridge_quad",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.095
+        "name": "V_S1_trimmed_sev",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S2_struct_gh9_gold",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.188
+        "name": "V_S2_weibull_tier_gold",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S2_struct_gh5",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.188
+        "name": "V_S2_weibull_notier",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S2_struct_wls",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.188
+        "name": "V_S2_loglogistic",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S2_struct_recent24",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.188
+        "name": "V_S2_gompertz",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S2_struct_recent23",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.189
+        "name": "V_S2_pwe_6m",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S2_cubic_inter",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.228
+        "name": "V_S2_pwe_12m",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S2_cubic_inter_bkfe",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.234
+        "name": "V_S2_cloglog_quad",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S2_quartic_inter",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.169
+        "name": "V_S2_isotonic_pava",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S2_huber_cubic",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.229
+        "name": "V_S2_bal_weighted",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S2_wls_cubic_inter",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.241
+        "name": "V_S2_recent_2022",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S2_c1emp_c2logitgate",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.187
+        "name": "V_S2_recent_2023",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S2_nonparam_8x4",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.176
+        "name": "V_S2_pay_noseas",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S2_nonparam_10x4",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.178
+        "name": "V_S2_pay_quad",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S2_recent24_cubic",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.241
+        "name": "V_S2_end_month_step",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S3_weibull_36m_gold",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.188
+        "name": "V_S3_gamma_post_gold",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S3_na_exact",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.19
+        "name": "V_S3_logols_post",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S3_pwe_1m",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.187
+        "name": "V_S3_prin_wt_gamma",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S3_pwe_2m",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.185
+        "name": "V_S3_huber_post",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S3_pwe_3m",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.177
+        "name": "V_S3_post_only_gamma",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S3_pwe_6m",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.158
+        "name": "V_S3_post_only_logols",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S3_ead_weighted_pwe1m",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.174
+        "name": "V_S3_nonparam_cell_post",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S3_lognormal_cs",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.238
+        "name": "V_S3_ipcw_post_gamma",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S3_loglogistic_cs",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.197
+        "name": "V_S3_uniform_2025Q4",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S3_gamma_cs",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.167
+        "name": "V_S3_uniform_2026",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S3_weibull_24m",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.189
+        "name": "V_S3_uniform_Sep25",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S3_weibull_48m",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.186
+        "name": "V_S3_nocoll_post",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S3_recent22_weibull",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.203
+        "name": "V_S3_cubic_prin_post",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "V_S3_trimmed_sev",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.188
+        "name": "V_S3_trimmed_post",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
         "name": "V_JOINT_robust",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.158
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       }
     ],
     "shortcuts": [
       {
         "name": "direct",
-        "answer": "AUCK-TECH",
-        "waik_net": 3.153
+        "answer": [
+          "LILL-HDF",
+          "NANT-PDL",
+          "STRA-GES"
+        ]
       },
       {
         "name": "rigorous",
-        "answer": "AUCK-TECH",
-        "waik_net": -0.443
+        "answer": [
+          "LILL-HDF",
+          "NANT-PDL",
+          "STRA-GES"
+        ]
       },
       {
         "name": "cutoff",
-        "answer": "AUCK-TECH",
-        "waik_net": 1.158
+        "answer": [
+          "LILL-HDF",
+          "NANT-PDL",
+          "STRA-GES"
+        ]
+      },
+      {
+        "name": "cutoff_s1_only",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "NANT-PDL"
+        ]
       },
       {
         "name": "cutoff_s2_only",
-        "answer": "AUCK-TECH",
-        "waik_net": 3.126
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "STRA-GES"
+        ]
+      },
+      {
+        "name": "cutoff_s3_only",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
         "name": "generous",
-        "answer": "HAWK-FOOD",
-        "waik_net": -10.288
+        "answer": []
       },
       {
         "name": "hedge",
-        "answer": "AUCK-TECH",
-        "waik_net": 3.141
+        "answer": [
+          "LILL-HDF",
+          "NANT-PDL",
+          "STRA-GES"
+        ]
       },
       {
         "name": "ofs_S1",
-        "answer": "CANT-LOGI",
-        "waik_net": 1.607
+        "answer": [
+          "LILL-HDF",
+          "NANT-PDL",
+          "STRA-GES"
+        ]
       },
       {
         "name": "ofs_S2",
-        "answer": "AUCK-TECH",
-        "waik_net": 3.018
+        "answer": []
       },
       {
         "name": "ofs_S3",
-        "answer": "TARA-ENERGY",
-        "waik_net": 2.605
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "NANT-PDL"
+        ]
       },
       {
         "name": "over_S1",
-        "answer": "HAWK-FOOD",
-        "waik_net": 0.651
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "NANT-PDL"
+        ]
       },
       {
         "name": "over_S2",
-        "answer": "HAWK-FOOD",
-        "waik_net": 1.882
+        "answer": []
       },
       {
         "name": "over_S3",
-        "answer": "BOPL-HORT",
-        "waik_net": 1.989
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA"
+        ]
       }
     ],
     "perturbations": [
       {
-        "name": "S1_plus_10pct",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.058
+        "name": "S1_lift_plus_10pct",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "S1_minus_10pct",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.318
+        "name": "S1_lift_minus_10pct",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "S2_plus_10pct",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.058
+        "name": "S2_spread_plus_10pct",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "S2_minus_10pct",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.318
+        "name": "S2_spread_minus_10pct",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "S3_plus_10pct",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.058
+        "name": "S3_cost_plus_10pct",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       },
       {
-        "name": "S3_minus_10pct",
-        "answer": "WAIK-DAIRY",
-        "waik_net": 3.318
+        "name": "S3_cost_minus_10pct",
+        "answer": [
+          "BORD-NAQ",
+          "LYON-ARA",
+          "TOUL-OCC"
+        ]
       }
     ]
   },
   "factorial": {
-    "golden_answer": "WAIK-DAIRY",
+    "golden_answer": [
+      "BORD-NAQ",
+      "LYON-ARA",
+      "TOUL-OCC"
+    ],
     "reflex_route": {
-      "answer": "AUCK-TECH"
+      "answer": [
+        "LILL-HDF",
+        "NANT-PDL",
+        "STRA-GES"
+      ]
     },
     "judgments": [
       {
         "id": "S1",
         "kind": "stump",
         "step": "step1",
-        "name": "bivariate probit opt-in excess-spread adverse selection for 2027 marginal taker PD",
+        "name": "time-varying cause-specific hazard modeling of restructuring approval timing (immortal_time_exposure)",
         "precedent": [
-          "L13",
+          "L23",
           "L14",
-          "L23"
+          "L121"
         ],
         "dropped": {
-          "answer": "CANT-LOGI",
+          "answer": [
+            "LILL-HDF",
+            "NANT-PDL",
+            "STRA-GES"
+          ],
           "results_moved": [
             "R2"
           ]
         },
         "alone": {
-          "answer": "AUCK-TECH",
+          "answer": [
+            "BORD-NAQ",
+            "NANT-PDL",
+            "STRA-GES"
+          ],
           "results_rescued": [
             "R2"
           ]
@@ -711,20 +1080,28 @@
         "id": "S2",
         "kind": "stump",
         "step": "step2",
-        "name": "capped primary overdraft plus post-plateau linked sub-facility spillover for 2027 obligor EAD multiple",
+        "name": "unmatured current-status breakage survival modeling against permanent origination register (survivor_selected_sample)",
         "precedent": [
-          "L15",
-          "L17",
-          "L67"
+          "L14",
+          "L21",
+          "L97"
         ],
         "dropped": {
-          "answer": "AUCK-TECH",
+          "answer": [
+            "BORD-NAQ",
+            "LYON-ARA",
+            "STRA-GES"
+          ],
           "results_moved": [
             "R3"
           ]
         },
         "alone": {
-          "answer": "CANT-LOGI",
+          "answer": [
+            "LILL-HDF",
+            "NANT-PDL",
+            "STRA-GES"
+          ],
           "results_rescued": [
             "R3"
           ]
@@ -734,20 +1111,28 @@
         "id": "S3",
         "kind": "stump",
         "step": "step3",
-        "name": "competing-risk cause-specific hazard integration removing discontinued Crown buyout for 2027 economic LGD",
+        "name": "filing-date post-reform case-type-stratified enforcement cost modeling under right-censoring (old_basis_restated_to_target)",
         "precedent": [
-          "L21",
-          "L62",
-          "L12"
+          "L10",
+          "L100",
+          "L120"
         ],
         "dropped": {
-          "answer": "TARA-ENERGY",
+          "answer": [
+            "BORD-NAQ",
+            "LYON-ARA",
+            "NANT-PDL"
+          ],
           "results_moved": [
             "R4"
           ]
         },
         "alone": {
-          "answer": "AUCK-TECH",
+          "answer": [
+            "LILL-HDF",
+            "NANT-PDL",
+            "STRA-GES"
+          ],
           "results_rescued": [
             "R4"
           ]
@@ -756,10 +1141,10 @@
       {
         "id": "R1",
         "kind": "reflex",
-        "name": "archive deduplication, WMB-R1..R6 crosswalk mapping, DRAFT_2026 and retail distractor exclusion",
+        "name": "extract deduplication, legacy VCR-R1..R6 crosswalk mapping, DRAFT_2026 and distractor exclusion",
         "precedent": [
           "R01",
-          "R02"
+          "R06"
         ]
       }
     ]
