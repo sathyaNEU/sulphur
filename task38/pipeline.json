@@ -37,20 +37,20 @@
   },
   "judge": {
     "mode": "determinism",
-    "pass": 2,
+    "pass": 3,
     "verdict": "DETERMINISTIC",
     "disposition": "APPROVE",
-    "report": "task38/determinism_check_report_pass2.md",
-    "figures_checked": 98,
+    "report": "task38/determinism_check_report_pass3.md",
+    "figures_checked": 96,
     "mismatches": 0,
-    "rivals_checked": "1,224/1,224 defensible combinations hold exact Top-3 (min #3-#4 margin 3.86 bps)",
+    "rivals_checked": "24 adversarial forks + 64 Cartesian combinations hold exact Top-3 {ODE-FYN, AAR-OST, ESB-VST} (min #3-#4 margin 3.92 bps; 0 unpinned forks on tightened prompt.txt)",
     "md5": {
-      "prompt.txt": "190229a66ed6733d1bdefe60e92b65c5",
+      "prompt.txt": "51d512e8086e99045d04f98a9337ee1d",
       "target.zip": "0075ead04e3ff1bcc790c20328c15f27",
-      "submission.md": "31f3771a08fff052a1cf6d855c8ab0bb"
+      "submission.md": "6f6f0debc601f7dde09d1505eea34322"
     },
     "date": "2026-12-10"
   },
   "prompt_rewritten": false,
-  "resume": "Author rewrites prompt.txt in own voice (python3 .claude/skills/guide-to-prompt/references/voice-check.py task38 --rewrite), uploads prompt.txt + task38/target.zip to the platform, saves runs, then invokes /triage-runs task38."
+  "resume": "Author rewrites prompt.txt in own voice if desired (python3 .claude/skills/guide-to-prompt/references/voice-check.py task38 --rewrite), uploads prompt.txt + task38/target.zip to the platform, saves runs, then invokes /triage-runs task38."
 }

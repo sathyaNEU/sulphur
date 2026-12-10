@@ -315,7 +315,7 @@ def build_submission(fig):
             f"disputes, and raw pKYC review-row ILLICIT_MULE share): files KOL-SYD ({rt['direct']['totals']['KOL-SYD']:.2f} bps), "
             f"ROS-SJL ({rt['direct']['totals']['ROS-SJL']:.2f} bps), and CPH-MTR ({rt['direct']['totals']['CPH-MTR']:.2f} bps), "
             f"leaving ESB-VST ({rt['direct']['totals']['ESB-VST']:.2f}), ODE-FYN ({rt['direct']['totals']['ODE-FYN']:.2f}), and "
-            f"AAR-OST ({rt['direct']['totals']['AAR-OST']:.2f} bps) outside the Top 3. Ruled out by the prompt and KPR-AML-2027 "
+            f"AAR-OST ({rt['direct']['totals']['AAR-OST']:.2f} bps) outside the Top 3. Ruled out by KPR-AML-2027 "
             f"Section 4.1 ('estimates as accurate as the historical clearing record supports'), Section 3.1 (unobserved dual-channel "
             f"leakage), Section 3.2 (bilateral clawback pilot sunset on 31 December 2026), and Section 3.3 (continuous active "
             f"time share rather than event-triggered review counts), confirmed by F1, F2, and F3."
