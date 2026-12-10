@@ -26,17 +26,23 @@ contract, `supplemental-stumping`, `determinism-check`), with `stumping/referenc
 opponent's move). For a re-root or repair, the build's `## Tried and rejected`, `runs/` and every review: what a run
 or reviewer was seen to do is a reflex.
 
-**The opponent** is the strongest careful run (the bar itself is the pair's average, both runs missing the call): it
-executes every file and sentence, cleans everything, models any
-pattern one table shows, runs the field's whole textbook chain when the pack ships its ingredients, builds the most
-rigorous standard design with a placebo and an interval, and reproduces every count. It loses one move short of
-fitting: the signal kept as a sensitivity, a cut-off where a model is needed, tangled effects read one at a time, one
-arm picked, a stream extrapolated from itself, today's level as normal, a pooled figure where a weighted one decides
-(L56 to L67, L72 to L113); on the guide's two accepted examples it took the short route on structure the data showed
-(L114 to L119). So each stump is a method choice the pack identifies, the prompt asks for a committed figure, and
-the prompt or the governing document pins every definition the call depends on (the guide's list: the decision rule
-and test, the population the golden prices, the basis and window, how results combine, conventions, exclusions, how a
-method is chosen in business words), since an unpinned definition is half of the review's returns.
+**The opponent** is a frontier agentic solver running 1.5 to 2 hours (`200+` resources) with JAX, SciPy, statsmodels,
+scikit-learn, and PyMuPDF (under single-response platform grading, the bar is `< 50` on Response 1 alone, and **our
+house target is strictly under 40**, meaning every build must aim for Response 1 to miss at least two hard steps and
+the call for `<= 35` with zero partial-credit leaks). It executes every file and sentence, cleans everything, and
+**cracks on sight** any clean single-table or 1-to-1 parametric fit (`R113-R127`): nonlinear saturation/hinge/spline
+NLS (`R105-R108`, `R127`), explicit-formula benchmark stripping + 15-parameter two-class latent mixture MLE (`R126`),
+left-truncated or interval-censored Weibull/NHPP (`R116`, `R118`, `R121`, `R123`, `R124`), Gauss-Hermite EIV (`R117`),
+and 120-state duration Markov chains (`ag_task12 v3`). It STILL loses (`L120`, `L121`, `ag_task12 v3` Step 3, `L82-L119`)
+when a **sophisticated in-file model passes its own diagnostics while resting on a false structural assumption**
+refuted only by a non-obvious axis or cross-file record: non-proportional competing-risk duration hazards invalidated by
+naive row deletion (`L121`), an operational calendar/audit-lock/regime schedule dismissed as non-parameter context
+(`L120`), a calendar-time structural break hidden inside a high-AIC pooled parametric fit (`ag_task12 v3` Step 3), or
+wrong conditioning / reverse-Bayes / length-bias / joint-move cross-elasticity / clock-alignment traps (`L82-L119`).
+So every hard step must defeat a 90-minute JAX/SciPy solver (never relying on curve-fitting complexity alone), the
+prompt asks for a committed figure, and the prompt or governing document pins every WHAT definition the call depends on
+(the guide's list: decision rule and test, population priced, basis and window, combination identity, conventions,
+exclusions, and business selection criterion), since an unpinned definition is half of the review's returns.
 
 ## The work
 1. **Intake.** `status.py new`; `pipeline.json` status `DRAWING`; `guard.py recent`, `coverage`, `mechanisms`,
@@ -72,8 +78,10 @@ method is chosen in business words), since an unpinned definition is half of the
 
 ## Speed and limits
 - Two hours for draw and design, one for a send-back repair; past the box, hand back the best candidate with its
-  figures. The first core that clears level 4 with its margin designed in is handed over; level 5 is a bonus, best
-  as three steps all hard (on the reviewers' even split a fourth step leaves two misses and the call at 47 to 48).
+  figures. **Default to Level 5 (three independent ALL-HARD steps at 25 / 25 / 25 + 15 REC + 10 IF)** aiming for
+  Response 1 **strictly under 40** (`<= 35` when two hard steps and the call are missed; `<= 10` when all three are
+  missed), so even if a 90-minute JAX/SciPy solver cracks one hard step unprompted the build still passes cleanly. Do
+  not stop at Level 4 (only two hard steps) where one cracked step lands at `60 >= 50`.
 - The call's nearest approach stays beyond twice the spread of every fitted step's defensible forms; a figure read at
   a condition no row observes runs its alternative forms in the battery before hand-over (task3's step 2).
 - The battery holds a reviewer's rivals from the first run: group effects and calendar effects beside the golden's

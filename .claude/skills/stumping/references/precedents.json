@@ -2312,6 +2312,30 @@
    "move": "fitted severity- and officer-stratified EHS x Clinic capture-recapture while dismissing the safety-KPI audit lock calendar on an untested policy-filter assumption without checking temporal capture homogeneity, collapsing high-capture officer detection across quarter-end crunch weeks and flipping two mix-shifting redesign cells below threshold",
    "source": "ag_task5/runs/arch5_run1.md (v5 platform response 1 pasted 2026-12-09)",
    "quote": "Safety calendar audit locks specified no 2027 forecast filter or risk parameter and were not used... first-aid EHS capture 0.354251 for Officers 01-06 versus 0.717729 for 07-12, with clinic capture 0.440354... PUMP-02 Routine Ergonomic Monitoring 18.068 (MSD 10.767)... VALV-01 Routine Ergonomic Monitoring 19.433 (MSD 12.233)"
+  },
+  {
+   "id": "R126",
+   "kind": "reflex",
+   "class": "causal-reasoning",
+   "move": "benchmark- and pricing-grid stripping to recover exact excess spread (<2e-15 pp) followed by a 15-parameter two-class latent offer-selection mixture MLE (price-sensitive vs spread-insensitive/adverse classes) in JAX/SciPy projected acceptance-weighted onto the target applicant roster when matured accept/decline offers, monthly macro benchmarks, and an exact linear risk-tier pricing rule ship",
+   "source": "ag_task12/runs/run1.md (v4 platform response 1 pasted 2026-12-10)",
+   "quote": "Historical spread was recovered as (offered_rate_pct - wholesale_benchmark_pct - 0.85 * max(0,(700-bureau_score)/100)) * 100, reconciling the offered rate to <2.0e-15 percentage points on all 36,000 rows... Fit a two-class offer-selection mixture by maximum likelihood rather than a single accepted-only default regression. Class 0 is price-sensitive; class 1 is spread-insensitive/adverse... negative joint log-likelihood 27,066.270609... WAIK-DAIRY 7.267099%, CANT-LOGI 14.797896%"
+  },
+  {
+   "id": "R127",
+   "kind": "reflex",
+   "class": "modeling",
+   "move": "detecting historical-vs-target covariate shift in baseline utilization and fitting a softly saturated smooth-min primary drawdown curve paired with a logistic-ramp linked sub-facility spillover NLS (cross-checked by cubic spline) when 1-to-1 primary and sub-facility default ledgers and target facility profiles ship cleanly",
+   "source": "ag_task12/runs/run1.md (v4 platform response 1 pasted 2026-12-10)",
+   "quote": "Fit primary draw as a softly saturated function of utilisation, r_P = min_smooth(a + b*x, c; k), via non-linear least squares on all 7,200 obligors... residual RMSE 0.066234... Linked draw was fit only on positive-limit lines as a logistic ramp in baseline utilisation, r_S = floor + (ceil - floor)/(1 + exp(-k(x - x0))), residual RMSE 0.177432... Auckland 145.368218%; Waikato 57.707694%"
+  },
+  {
+   "id": "L121",
+   "kind": "loss",
+   "class": "method shortcut",
+   "move": "deleted discontinued competing-exit (CROWN_BUYOUT) rows from mature 2020-2023 workout cohorts and assumed independent buyout participation allowed naive row exclusion after checking only calendar-year and EAD balance while omitting workout durations, missing opposite-signed non-proportional cure vs receivership duration hazards (p = 7.96e-85 / 7.00e-58) and flipping TARA-ENERGY to #1 (+NZD 3.517M, 31.75% vs 45.17% LGD) and WAIK-DAIRY to #5 (+NZD 2.262M, 44.24% vs 30.55% LGD)",
+   "source": "ag_task12/runs/run1.md (v4 platform response 1 pasted 2026-12-10)",
+   "quote": "Crown settlements are removed outright. Economic LGD is EAD-weighted loss divided by EAD over the remaining CURED/RECEIVERSHIP_LIQ files... I assume participation is book-specific and approximately independent of latent standard outcome within book after reviewing year (lowest chi2 p 0.031, Canterbury; otherwise >=0.275) and EAD distributions; the archive contains no post-closure counterfactual."
   }
  ]
 }

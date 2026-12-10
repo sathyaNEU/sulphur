@@ -1,9 +1,9 @@
 {
   "task": "ag_task12",
   "architecture": 4,
-  "stage": 5,
-  "stage_name": "ready",
-  "status": "READY",
+  "stage": 6,
+  "stage_name": "runs",
+  "status": "RUNS",
   "domain": "banking-credit-financial-risk",
   "subdomain": "expected-credit-loss-provisioning",
   "analysis_type": "opportunity-sizing-decision",
@@ -87,8 +87,50 @@
       "md5": "24d55b0d568ad8a563991105aa299492"
     }
   },
-  "updated": "2026-12-09",
-  "resume": "Upload prompt.txt, target.zip, golden.zip, and submission.md; run /triage-runs ag_task12 once platform run is saved",
+  "updated": "2026-12-10",
+  "resume": "v4 Run 1 scored 0.60 >= 0.50 (Holistic Audit v6 failed, score 2, too easy; Step 3 route_pre_emption stumped cleanly as L121, Steps 1 and 2 cracked as R126/R127); route REDESIGN, awaiting author go-ahead to re-root to v5",
+  "runs": {
+    "single_response": true,
+    "cut": "4587678",
+    "files": [
+      "runs/run1.md"
+    ],
+    "triage": "runs/triage.md",
+    "holistic": "runs/holistic_check_v6.md",
+    "saved": "2026-12-10",
+    "scores": "owed",
+    "triage_verdict": "REDESIGN",
+    "triage_score": 0.60,
+    "triage_counterfactual": 0.60,
+    "history": [
+      {
+        "date": "2026-12-10",
+        "event": "v4 Run 1 saved verbatim to runs/run1.md (single-response mode, 1h 43m, 230 resources); recommended TARA-ENERGY (+NZD 3.517M) vs golden WAIK-DAIRY (+NZD 3.188M), missing Step 3 (competing-risks Crown buyout pre-emption, L121) while landing Step 1 (6/6 in band via two-class mixture MLE, R126) and Step 2 (6/6 in band via smooth-min primary + logistic-ramp sub-facility NLS, R127). Both run-triage and Holistic Audit v6 score Run 1 at 0.60 >= 0.50 (correctness passed, determinism pinned, verdict failed / too easy, route REDESIGN)."
+      }
+    ]
+  },
+  "holistic": {
+    "date": "2026-12-10",
+    "mode": "holistic",
+    "single_response": true,
+    "cut": "4587678",
+    "report": "runs/holistic_check_v6.md",
+    "correctness": "passed",
+    "determinism": "pinned",
+    "run1_score": 0.60,
+    "run2_score": null,
+    "mean_score": 0.60,
+    "verdict": "failed",
+    "score": 2,
+    "failed_checks": [
+      "too easy: Run 1 scored 0.60 on the fair rubric (at or above the 0.50 gate; single-response mode), cracking Step 1 (25/25) and Step 2 (25/25) and missing only Step 3 (0/25) and Rec (0/15)"
+    ],
+    "must_fix": [
+      "Harden the task so strong platform runs miss at least two independent hard steps and average strictly below 0.50 (re-root / redesign core; Step 1 and Step 2 logged as R126/R127)",
+      "Record prompt_rewritten status and save platform delivered files under runs/run1_files/ on next rollout"
+    ],
+    "route": "REDESIGN"
+  },
   "v3_archived": {
     "date": "2026-12-09",
     "subdomain": "collections-recovery",

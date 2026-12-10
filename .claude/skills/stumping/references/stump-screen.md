@@ -57,14 +57,37 @@ Every kept candidate answers yes to each line:
   deterministic count inequality, near-noiseless fit or high-SNR step cliff; realistic noise, overlapping rivals.
 - [ ] 22. **The coded one-fact shortcut fails**: the obvious one-step fix once the mechanism is named
   (`one_fact_shortcut` in core.py) misses the call or its step's band.
+- [ ] 23. **Survives a 90-minute JAX/SciPy frontier solver (`R113-R127` screen)**: ask explicitly *"If a solver runs
+  for 90 minutes with JAX/SciPy/statsmodels, plots every column of each file against the outcome, and fits nonlinear
+  splines, saturation/hinge NLS, latent mixtures, left-truncated/interval-censored Weibulls, or 120-state Markov chains,
+  WHY does it still miss this step?"* A candidate passes ONLY if a sophisticated in-file model passes its own AIC/RMSE
+  checks while relying on a false structural assumption refuted by a non-obvious axis or cross-file record (e.g.
+  non-proportional competing-risk duration hazards under `route_pre_emption` `L121`, an operational calendar/audit-lock
+  timeline actively dismissed as non-parameter context `L120`, a calendar-time structural break hidden inside a high-AIC
+  pooled model, or wrong conditioning / reverse-Bayes / length-bias / joint-move cross-elasticity / clock-alignment
+  traps `L82-L119`). Never rely on curve-fitting complexity alone, and never leave low-exposure control units earning
+  free partial credit inside naive bands.
 
-**Measured dead**, refused at the screen: a hidden operational cutoff with a dead zone and step cliffs (tests 21, 22);
-the field's textbook chain with its ingredients shipped, such as a trial carried to every unit by survey makeup (2); a
-record to be found, merged or re-keyed (4); dated works at the organisation's own record of slips (2); a device step
-size one value count shows (8); a response from natural step events too loose to pin (11); a split of flows that a
-gateway's net balance or a clock slice gives with no model (12).
+**Measured dead (`R105-R127`)**, refused at the screen:
+- pure 1D/2D nonlinear saturation, hinge, cubic-spline, or logistic-ramp spillover NLS on cleanly joined explicit
+  covariates (`R105-R108`, `R127`);
+- explicit linear pricing-grid stripping + latent two-class offer-selection mixture MLE when offers, macro benchmarks,
+  and the exact pricing rule ship together (`R126`);
+- single-table survival / Weibull / NHPP / left-truncated / interval-censored / Gauss-Hermite EIV / 120-state duration
+  Markov fits when the truncation column, audit-sensor role, inspection rounds, or shift chain ship explicitly
+  (`R110-R125`);
+- a hidden operational cutoff with a dead zone and step cliffs (tests 21, 22);
+- the field's textbook chain with its ingredients shipped, such as a trial carried to every unit by survey makeup (2);
+- a record to be found, merged or re-keyed (4); dated works at the organisation's own record of slips (2); a device step
+  size one value count shows (8); a response from natural step events too loose to pin (11); a split of flows that a
+  gateway's net balance or a clock slice gives with no model (12).
 
-**Where to look first**: instruments with different blind spots (which part each sees, which none sees, which slice
-referees); the record against the event (a recorded change that is the instrument's own error, selection or timing);
-the comparison a rigorous run will take and why it differs from the target; the constant a run will hold where the
-target sits (an effect over time, an uplift near a bound, a response past a plateau).
+**Where to look first (proven to hold against frontier runs, aiming for score `< 40`):**
+- **Competing-risk / route pre-emption traps (`L121`)**: discontinued exit route where naive row deletion passes
+  year/EAD balance checks while opposite-signed non-proportional duration hazards flip the ranking;
+- **Cross-file operational timelines dismissed as "context" (`L120`)**: audit locks, shift/policy calendars, staffing or
+  inspection-intensity regimes that silently modulate capture, reporting, or hazard homogeneity across time;
+- **Structural breaks hidden inside high-AIC pooled parametric fits (`ag_task12 v3` Step 3, `L100`)**: pooled models
+  that beat simpler baselines on overall AIC while missing a sharp subgroup x calendar-time regime shift;
+- **Instruments with different blind spots, wrong conditioning / reverse-Bayes (`L86`), length-biased counts (`L97`),
+  joint-move cross-elasticities (`L118`), and lagged vs same-day clocks (`L115`)**.

@@ -49,13 +49,17 @@ Every hard step is a method or estimator choice.
   low end); instruction following and small asks about 10; no item at 20 or more; nothing graded across steps (a
   Combine figure needs two steps right and is not graded); no follow-through or own-basis credit. Each step owns two
   or more asked figures that move with its own stumps only (`supplemental-stumping` prices the asks).
-- **The paper gates** (`corelib.py` at design, `effort.py` on the cut pack): any two hard steps lost earn 45 or under,
-  aimed at 35; the reflex route 35 or under; the rigorous standard route and every run route 45 or under; a stump
-  fixed alone earns something and a third at most.
-- **The level.** Three independent steps with two hard is level 4, the target; three all hard is level 5 and the
-  better bonus. The reviewers' calculator splits the 75 evenly (three steps 25 each; four 19, 19, 19, 18, so two
-  misses and the call earn 47 to 48; five 15 each, so they earn 55, too easy), so a fourth step helps only where the
-  declared shares carry the hard steps. One hard step is level 3 and goes back.
+- **The paper gates** (`corelib.py` at design, `effort.py` on the cut pack): **house target strictly under 40**
+  (platform gate `< 50`, single-response mode gives no second run to average down). Any two hard steps lost plus the
+  call must land at **35 or under** (never 45 to 48); the reflex route **35 or under** (aimed at 10 to 25); the
+  rigorous standard route and every run route **35 or under**; a stump fixed alone earns at most 25 and leaves the call
+  wrong. Never award standalone partial credit to low-exposure control units where naive shortcuts land inside band.
+- **The level.** **Default to Level 5 (three independent ALL-HARD steps at 25 / 25 / 25 + 15 REC + 10 IF)** so even if
+  a frontier 90-minute JAX/SciPy run cracks one hard step unprompted, missing the other two plus the call still lands at
+  **35 (< 40 PASS)**. Level 4 (only two hard steps) leaves zero safety margin if one hard step is cracked (`60 >= 50`
+  FAIL). Every hard step must pass the 90-minute JAX/SciPy solver test (`references/stump-screen.md`): pure 1D/2D
+  curve-fitting, saturation NLS, explicit-formula mixture MLE, or clean single-table survival MLE (`R113-R127`) are
+  **reflexes**, not hard steps. One hard step is level 3 and goes back.
 
 ## 3. The opponent, and where it loses
 
@@ -186,8 +190,9 @@ and it runs across the data the way the process makes it; a constructed factor o
 2. **The library.** Write the decision as a threshold and its estimate as two to four layers (a product or a sum),
    each owned by a different file; take two or three hard steps from the library's menu or the open dimensions, each
    where this world's process produces it, from different families (the library's generator recipe).
-3. **Screen three candidates** through `references/stump-screen.md`, and build the first core that clears level 4
-   with its margin designed in; never screen a fourth to look for level 5.
+3. **Screen three candidates** through `references/stump-screen.md` (including the 90-minute JAX/SciPy solver test, item
+   23), and build a **Level 5** core (three independent ALL-HARD steps, target score `< 40`, `<= 35` with two missed +
+   call) with its margin designed in.
 4. **Time boxes**: the draw and design two hours; the build one and a half; the leak reader and the judge together
    under one; a judge send-back repair one. Past the box, hand back the best candidate with its figures.
 5. **The domain is used**: swap the call sentence's nouns for another field's; if it still reads, the domain is a
