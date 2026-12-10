@@ -75,6 +75,10 @@
   {
    "date": "2026-12-08",
    "event": "READY: the leak reader clean (no LEAK); the determinism judge pass 1 DETERMINISTIC with SOLUTION_WRONG (FIX_NOW), repaired in the core (within-district report chance banded, an hour counted once, the LIT-only pair and median-ratio yield banded, per-watt and outcome-selected yields refused) and the blocks; pass 2 DETERMINISTIC, FIX_NOW (the depot-median pair for the 183 unseen lanterns banded, four wordings), applied with no golden moved. gates.py --full 14 gates 0 FAIL 2 WARN (leak REVIEW, heart), audit_containers PASS, two builds byte-identical; freeze.py lists only the results chain's R5 row (its refreshed figures and band). target.zip adc3073beedd2d115589c1a31670e553, task33_golden.zip eca7706076cb49726abad0702ec9740b. Known thin margin: nearest approach 0.140 over 3,173 rebuilds; refused readings stacked come closer (district chances with one yield per watt, 0.029; the pooled report chance ties)"
+  },
+  {
+   "date": "2026-12-10",
+   "event": "run 1 saved (runs/run1.md): files North Arm and Harbour Entrance, missing the call; step 1 made, step 2 missed on the maker's pair (East Passage 964.7 against 3,073), step 3 rates in band but 5 of 9 district outages out (a band issue on the ~5 per cent rate level); one hard step lost, not two; run 2, the rubric and the scores owed; status stays READY until both runs are saved"
   }
  ],
  "analysis_type": "Data Quality, Monitoring & Alerting",
@@ -135,5 +139,21 @@
   "verdict": "REVIEW",
   "date": "2026-12-08",
   "note": "no LEAK; 13 REVIEW lines ruled harmless in the note's Leak review"
+ },
+ "runs": {
+  "run1": {
+   "file": "runs/run1.md",
+   "saved": "2026-12-10",
+   "score": null,
+   "call": "North Arm and Harbour Entrance (missed: golden East Passage and North Arm)",
+   "steps": {
+    "1": "made (hard): avg dark hours 9/9 in band on full spell (8/9 on in-year share, North Arm 518.5 under 541.0); year just ended 9/9",
+    "2": "missed (hard): maker's pair 11.85/12.15 V on every lantern and the year just ended's logged union hours; 2027-28 2/9 in band (East Passage 964.7 against 2,741 to 3,743), year just ended 2/9 (East Passage 587.2, the hurried read's 587)",
+    "3": "rates in band (beacon 0.482, buoy 0.678) but district outages 5/9 (Marina 87.2, North Arm 94.0, Kelp 70.3, Outer Banks 21.3 above band): a band inconsistency, not an analytical miss"
+   },
+   "verdict": "stumped on the call by one hard step (step 2) alone; does not show two hard steps lost"
+  },
+  "run2": null,
+  "rubric": null
  }
 }
