@@ -530,3 +530,11 @@ Pen-y-Bryn at 640.7 repairs, and last year's call-outs put Maes Derw at 740.
   step 1's fifths instead (employer by list length, 26.9 in logs against 16.4, the 5 per cent point 23.7). The 2025
   and 2026 checks (Bryn Heulog 929.9) come into the bands at 3 per cent of their own value with the room stopping
   halfway to the step's wrong forms, since a plain 3 per cent would hold the recorded rate in Glan-y-Don (625.9).
+- **Architecture 8 (Brynmor heating engineers, seed 60801), spent 2026-12-09 on platform run 1:** the sole platform run
+  (`runs/arch8_round1_run1.md`, `runs/arch8_round1_triage.md`) landed the exact 15-engineer call (`2, 2, 3, 2, 3, 3`),
+  cracked Step 1 (6 of 6 areas in band via left-truncated two-Weibull + `q^2` MLE, R121), cracked Step 2 (6 of 6 areas
+  in band via joint employer + rebuilt list-length thinning evaluated at `L = 9`, R122), and cracked Step 3's cohort-by-age
+  decay and grant closure (R123, missing 4 of 6 areas slightly high solely from a post-1,080-day tail floor
+  `lambda_inf = 0.01155/yr`), earning ~83 to 92/100 (hard floor 75). Re-rooting to architecture 9 on a new world,
+  decision form, and zero-build open lessons where 1D plots and standard single-layer regressions are genuinely masked.
+
