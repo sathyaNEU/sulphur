@@ -183,6 +183,13 @@ Ten minutes: each book's own 2026 rate against its line, the set Northern alone.
 
 Variant battery: 48 variants (step 1 twelve, step 2 twenty-four, step 3 twelve), each step's figures over its own forms with the other steps at golden, all filing one set; refused by a printed test: the lags (5, 17), (7, 19), (6, 17), (4, 16), (8, 20), (6, 12) and (6, 24) (log-likelihood 2.1 to 16.2 below the best, against 1.92).
 
+## Leak rulings
+
+- Sweep 4, `credit_risk_policy_CRP-07_allowance.pdf` (months, northern, eastern, district, business, online): harmless. The policy's section 2 has to name its six books and their districts, and its definitions count month ends and term months; it names no flood, profile, exposure share, lag, window or estimator.
+- Sweep 11, `prompt.txt` "weighted": harmless. It is the policy's own staging basis (4.2: the rate and the approval rate weighted by the balances of loans performing at the balance date), a pin on the population and the weight, not a step.
+- Sweep 11, `prompt.txt` shell quota ("which" at 31 per cent of the corpus's prompts): harmless. It is a corpus-level wording quota; the author's voice rewrite may open at the role level.
+- Sweep 13, `metadata.json` covers line for the ledger (business, online, january): harmless. It names the products the servicing extract holds and its window; nothing in it says how the task is done.
+
 ## Tried and rejected
 
 - Recency replay of last year's allowance model: a replay of a filed figure, banned as rule application and replay.
