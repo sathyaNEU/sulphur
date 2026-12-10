@@ -1,19 +1,18 @@
-"""The authority's documents and working files in target/, beside the system exports pack.py writes:
+"""The documents and workbooks in target/, beside the exports pack.py writes:
 
-  aton_availability_standard.pdf      Marine Services: the IALA categories and targets, the districts' categories, what
-                                      unavailable and the hours of darkness mean, the district measure, the measurement
-                                      year, and how a solar light's autonomy is assessed
-  halcyon_sl40_datasheet.pdf          the lantern maker's technical data for the SL-40
-  inspection_plan_2027-28.xlsx        the depots' rounds for 2027-28, with the first rounds of 2028-29, and the visit
-                                      schedule light by light
-  works_programme_2027-28.xlsx        Engineering's capital works list for 2027-28
-  availability_returns_2019-2027.xlsx the monthly availability return Marine Services files, by its own stated method
-  lamp_spares_stock_2027-09.xlsx      the two depots' lamp and spares stock count
+  flood_warning_policy_2027.pdf     the council's flood warning policy for 2027 (the governing document)
+  port_dredging_plan_2027.pdf       the port's channel programme and its 2027 maintenance dredge
+  tipping_bucket_manual.pdf         the rain gauge maker's manual
+  dredging_log.xlsx                 the port's dredging campaigns
+  river_gauge_register.xlsx         the river stations
+  rain_gauge_asset_register.xlsx    the rain gauges
+  coastal_defence_inspections.xlsx  the council's sea defence inspections
 
-Each document says what a thing is, never how a figure is estimated. Both PDFs are exported by a word processor
+Each document says what a thing is, never how a figure is estimated. The PDFs are exported by a word processor
 (officepdf.build); every workbook passes through postprocess.normalize_ooxml in build.py.
 """
 import datetime as dt
+import math
 import os
 import sys
 
@@ -34,38 +33,33 @@ import officepdf as O  # noqa: E402
 import world as WD  # noqa: E402
 
 F = WD.FILES
-ORG = WD.ORG
-PEOPLE = WD.PEOPLE
-AEDT = dt.timezone(dt.timedelta(hours=11))
-AEST = dt.timezone(dt.timedelta(hours=10))
-T = C.T
-# (file, creator, last saved by, created, modified)
+P = WD.PEOPLE
+GMT = dt.timezone.utc
+BST = dt.timezone(dt.timedelta(hours=1))
 OFFICE = [
-    (F["plan"], PEOPLE["marine_services"], "Ketch Point depot", "2027-07-19T00:12:00Z", "2027-08-26T05:41:17Z"),
-    (F["works"], PEOPLE["engineering"], PEOPLE["engineering"], "2027-05-03T23:30:00Z", "2027-09-14T06:02:48Z"),
-    (F["returns"], PEOPLE["marine_services"], PEOPLE["marine_services"], "2019-11-06T22:15:00Z", "2027-10-06T03:27:55Z"),
-    (F["spares"], "Swanwick depot", "Swanwick depot", "2024-02-12T21:40:00Z", "2027-10-01T01:16:39Z"),
+    (F["dredge"], "LFPA Hydrographic", P["harbour"], "2012-11-14T09:20:00Z", "2026-10-07T15:41:26Z"),
+    (F["rreg"], P["hydrometry"], P["hydrometry"], "2019-02-04T10:05:00Z", "2026-12-15T11:22:47Z"),
+    (F["assets"], P["hydrometry"], "Burnfoot Environmental", "2016-08-23T13:40:00Z", "2026-12-18T09:03:12Z"),
+    (F["defence"], "Coastal Engineering", "Coastal Engineering", "2023-04-03T08:55:00Z", "2026-11-27T16:14:05Z"),
 ]
 # the filed sentences the design note's pinning list homes, held verbatim for checks.py and verify.py
 LITERAL = {
-    "unavailable": "An aid is unavailable on any hour of darkness in which it does not show its charted character at "
-                   "its nominal range.",
-    "darkness": "The hours of darkness are sunset to sunrise at the harbour, night by night, as the harbour almanac "
-                "gives them.",
-    "measure": "A district's unavailability over a period is the unavailable aid-hours of darkness of all its aids on "
-               "the register, over the aid-hours of darkness of those aids, in per cent; it falls short of its target "
-               "by the amount it exceeds the target for its category.",
-    "year": "The measurement year runs from 1 October to 30 September.",
-    "autonomy": "The autonomy of a solar-powered aid, and any figure for a solar-powered aid that depends on the "
-                "weather, is assessed over the full daily solar record of the Corran Point climate station, from 1 "
-                "October 1965.",
-    "range": "Nominal range 4 nautical miles at rated intensity (meteorological visibility 10 nautical miles).",
-    "save": "In battery-save the lamp runs at 40 per cent of its rated intensity and of its rated draw.",
-    "factory": "Factory settings: battery-save 11.85 V, restore 12.15 V.",
-    "adjust": "Adjustable: battery-save 11.80 to 12.30 V; restore 11.90 to 12.80 V, and at least 0.10 V above the "
-              "battery-save setting.",
-    "status": "LIT: the lamp is energised. FAULT: lamp or controller fault. LVD: the low-voltage disconnect has "
-              "operated during the night.",
+    "list": "Each December the council lists the towns expected to receive 8.0 or more flood alerts in the coming "
+            "year, coastal, river and surface-water alerts counted together.",
+    "coming": "A town's expected alerts for the coming year are the alerts it can expect in that year as planned (the "
+              "channel, the defences and the gauges as they will stand in that year), on the long-run climate of "
+              "each record the council and its partners hold, taken over the full period of the record.",
+    "coastal": "A coastal alert tide is a high water at the town's tide gauge at or above the town's coastal alert "
+               "level in Table 1; every high water that reaches the level is an alert.",
+    "river": "A river alert flood is a peak flow at the town's river gauge at or above the town's warning flow in "
+             "Table 2; peaks less than 72 hours apart are one flood.",
+    "storm": "A storm is rain at a gauge separated from other rain by at least six hours without a tip.",
+    "pluvial": "A surface-water alert storm is a storm in which the rain that fell in any 60 consecutive minutes at "
+               "the town's rain gauge reaches the town's threshold in Table 3. The threshold is a depth of rain that "
+               "fell, not a count of the gauge's tips.",
+    "plan": "The channel will be declared at its maintained depth of 11.5 m below chart datum from 20 April 2027.",
+    "design": "Phase 3 (2029) deepens the channel to the programme's design depth of 13.5 m below chart datum.",
+    "maker": "For a new bucket k is 0.0010 per mm/h.",
 }
 
 
@@ -78,8 +72,7 @@ def _styles():
                         spaceBefore=8, spaceAfter=3, keepWithNext=1)
     cell = ParagraphStyle("cell", fontName="Helvetica", fontSize=8.6, leading=10.6)
     hdr = ParagraphStyle("hdr", fontName="Helvetica-Bold", fontSize=8.6, leading=10.6)
-    small = ParagraphStyle("small", parent=body, fontSize=8.2, leading=10.4)
-    return body, h1, h2, cell, hdr, small
+    return body, h1, h2, cell, hdr
 
 
 def _grid(rows, widths, cell, hdr):
@@ -90,302 +83,278 @@ def _grid(rows, widths, cell, hdr):
     return t
 
 
-# --------------------------------------------------------------------------------------------- the standard
-def standard(out):
-    body, h1, h2, cell, hdr, small = _styles()
+# ---------------------------------------------------------------------------------------------- the policy
+def policy(out):
+    body, h1, h2, cell, hdr = _styles()
     p = lambda t: Paragraph(t, body)
-    dist = [["District", "Code", "IALA category", "Unavailability target"]]
-    for g, n in enumerate(C.NAMES):
-        cat = WD.CATEGORY[float(C.D[g][1])]
-        dist.append([n, WD.CODE[n], "Category %d" % cat, "%.1f per cent" % C.D[g][1]])
+    t1 = [["Town", "Tide gauge", "Coastal alert level (m above chart datum)"]]
+    for k in ("A", "B", "C", "D"):
+        t1.append([WD.NAMES[k], "%s %s" % (WD.TIDE[k][0], WD.TIDE[k][1]), "%.2f" % WD.coastal_alert_cd(k)])
+    t2 = [["Town", "River gauge", "Warning flow (m3/s)"]]
+    for k in ("B", "E", "F", "H"):
+        tc = WD.RIVERS[k][2]
+        t2.append([WD.NAMES[k], "%s %s" % (tc[0], tc[1]), "%.1f" % WD.warn_flow(k)])
+    t3 = [["Town", "Rain gauge", "Threshold (mm of rain in 60 minutes)"]]
+    for k in WD.TOWNS:
+        t3.append([WD.NAMES[k], "%s %s" % (WD.RAIN[k][0], WD.RAIN[k][1]), "%.1f" % WD.LEVELS()["TL"][k]])
     s = [
-        Paragraph(ORG.upper() + " | MARINE SERVICES", h2),
-        Paragraph("MS-04 Aids to Navigation Availability Standard", h1),
-        p("Issue 3, approved by the Harbour Master on 18 March 2025 | Owner: " + PEOPLE["marine_services"] +
-          ", Manager, Marine Services"),
+        Paragraph(WD.ORG.upper() + " | ROADS AND INFRASTRUCTURE | FLOOD RISK MANAGEMENT", h2),
+        Paragraph("Flood Warning Policy 2027", h1),
+        p("Approved by the Environment and Infrastructure Committee on 26 November 2026; applies from 1 January 2027. "
+          "Owner: %s, Flood Risk Manager." % P["flood"]),
         Spacer(1, 4),
-        Paragraph("1. Purpose and scope", h2),
-        p("1.1 This standard sets the availability the Authority's aids to navigation are to achieve, and how "
-          "availability is measured, for every lit aid on the aids to navigation register in the nine navigation "
-          "districts of the port of Corran."),
-        p("1.2 It follows the IALA categories of availability for aids to navigation. A district takes the category of "
-          "the traffic it serves; every aid in a district is held to the district's category."),
-        Paragraph("2. Categories and targets", h2),
-        _grid([["IALA category", "Serves", "Availability", "Unavailability target"],
-               ["Category 1", "aids of vital navigational significance", "99.8 per cent", "0.2 per cent"],
-               ["Category 2", "aids of important navigational significance", "99.0 per cent", "1.0 per cent"],
-               ["Category 3", "aids of necessary navigational significance", "97.0 per cent", "3.0 per cent"]],
-              [24, 66, 30, 40], cell, hdr),
+        Paragraph("1. The service", h2),
+        p("1.1 The council's flood warning service issues flood alerts to residents and businesses in eight towns: "
+          "Arnmouth, Brackley Quay, Carran, Dunlin Bay, Elmsford, Fennick, Glenarrow and Hallowmoss. Alerts go out by "
+          "text, telephone and the council's website."),
+        p("1.2 Coastal alerts are issued to the four towns in Table 1, river alerts to the four towns in Table 2 and "
+          "surface-water alerts to all eight towns."),
+        Paragraph("2. Flood alerts", h2),
+        p("2.1 " + LITERAL["coastal"]),
+        _grid(t1, [36, 62, 62], cell, hdr),
         Spacer(1, 6),
-        _grid(dist, [44, 18, 34, 40], cell, hdr),
-        Paragraph("3. Definitions", h2),
-        p("3.1 " + LITERAL["unavailable"] + " The charted character and nominal range are those on the register."),
-        p("3.2 " + LITERAL["darkness"]),
-        p("3.3 " + LITERAL["measure"]),
-        p("3.4 " + LITERAL["year"]),
-        Paragraph("4. Solar-powered aids", h2),
-        p("4.1 " + LITERAL["autonomy"]),
-        p("4.2 A solar-powered aid is sized at installation for the station's record at that time. Panels are cleaned "
-          "at each depot visit."),
-        Paragraph("5. Monitoring and records", h2),
-        p("5.1 Aids fitted with telemetry report to the lantern monitoring system each night. Aids without telemetry "
-          "are visited on the depots' inspection rounds under the year's inspection plan."),
-        p("5.2 A fault on any aid, however it comes to notice, is logged by the VTS desk or by the depot that "
-          "maintains the aid, and the repair date is entered when the aid is restored."),
-        p("5.3 Marine Services files a monthly availability return with the Harbour Master."),
+        p("2.2 " + LITERAL["river"]),
+        _grid(t2, [36, 78, 46], cell, hdr),
+        Spacer(1, 6),
+        p("2.3 " + LITERAL["storm"] + " " + LITERAL["pluvial"]),
+        _grid(t3, [36, 78, 46], cell, hdr),
+        Spacer(1, 6),
+        p("2.4 Levels, flows and thresholds are reviewed every three years with the towns' community councils. Those "
+          "above apply from 1 January 2027."),
+        Paragraph("3. The Frequent Alert Programme", h2),
+        p("3.1 " + LITERAL["list"] + " A listed town receives trained flood wardens and the property flood protection "
+          "grant for that year."),
+        p("3.2 " + LITERAL["coming"]),
+        p("3.3 The list is approved by the Flood Risk Manager and reported to the committee in January."),
+        Paragraph("4. Gauges", h2),
+        p("4.1 The council's tide gauges, river stations and rain gauges are run by Hydrometry (%s, Hydrometry "
+          "Officer). Channel depths are the port's (Lorne Firth Port Authority, the Harbour Master); tidal "
+          "predictions are the hydrographic office's." % P["hydrometry"]),
+        p("4.2 A gauge that is out of service for more than 48 hours is reported to the duty officer, who issues "
+          "alerts for that town from the neighbouring gauge or from forecasts until it returns."),
+        Paragraph("5. Review", h2),
+        p("5.1 This policy is reviewed each autumn. Comments to the Flood Risk Manager, Lorne Firth Council, "
+          "Roads and Infrastructure, Council Offices, Carran."),
     ]
-    O.build(os.path.join(out, F["standard"]), s, title="MS-04 Aids to Navigation Availability Standard",
-            author=PEOPLE["marine_services"], subject="Availability categories, targets and measurement",
-            footer="MS-04 issue 3 | Marine Services", created=dt.datetime(2025, 3, 18, 10, 24, 0, tzinfo=AEDT),
-            modified=dt.datetime(2025, 3, 18, 16, 7, 0, tzinfo=AEDT),
-            header=ORG + " | MS-04 Aids to Navigation Availability Standard")
+    O.build(os.path.join(out, F["policy"]), s, title="Flood Warning Policy 2027", author=P["flood"],
+            subject="Flood alerts and the Frequent Alert Programme", footer="Flood Warning Policy 2027 | Lorne Firth "
+            "Council", created=dt.datetime(2026, 11, 12, 14, 18, 0, tzinfo=GMT),
+            modified=dt.datetime(2026, 11, 27, 10, 41, 0, tzinfo=GMT), header=WD.ORG + " | Flood Warning Policy 2027")
 
 
-# ---------------------------------------------------------------------------------------------- the datasheet
-def datasheet(out):
-    body, h1, h2, cell, hdr, small = _styles()
+# ---------------------------------------------------------------------------------------------- the port's plan
+def plan(out):
+    body, h1, h2, cell, hdr = _styles()
     p = lambda t: Paragraph(t, body)
-    volts = [["State of charge", "Rest voltage"]]
-    for q in range(0, 101, 10):
-        volts.append(["%d per cent" % q, "%.3f V" % (C.V0 + C.VS * q / 100.0)])
+    reach = [["Reach", "Chainage (km)", "Width (m)", "Maintained depth from 20 April 2027 (m below CD)"]]
+    for code, name, a, b in WD.REACHES:
+        reach.append(["%s %s" % (code, name), "%.1f to %.1f" % (a, b), "200", "11.5"])
     s = [
-        Paragraph("HALCYON MARINE PTY LTD | TECHNICAL DATA", h2),
-        Paragraph("SL-40 Self-Contained Solar Marine Lantern", h1),
-        p("Document TD-SL40, revision D, May 2024"),
+        Paragraph(WD.PORT.upper(), h2),
+        Paragraph("Approach Channel Programme: Plan for 2027", h1),
+        p("Issued by %s, Harbour Master, 14 October 2026" % P["harbour"]),
         Spacer(1, 4),
-        Paragraph("1. Optical", h2),
-        p("LED light source, 360 degree horizontal output, IALA colours red, green, white and yellow. " +
-          LITERAL["range"] + " Programmable flash character from the IALA list."),
-        Paragraph("2. Power", h2),
-        p("12 V valve-regulated lead-acid battery, 100, 120 or 140 Ah. Solar panel 30 to 90 W on the lantern's own "
-          "mount. Charge controller with temperature compensation."),
-        _grid([["Load", "Draw"],
-               ["Controller and AIS transponder (continuous)", "%.2f Ah per 12 hours" % C.A_AIS],
-               ["Lamp at rated intensity", "as programmed for the installation's character and range, stated in Ah "
-                                           "per 12 hours at commissioning"],
-               ["Lamp in battery-save", "40 per cent of the lamp's rated draw"]], [80, 90], cell, hdr),
+        Paragraph("1. The channel", h2),
+        p("1.1 The maintained approach channel runs 19.5 km from Dunlin Bay to the berths at Brackley Quay in three "
+          "reaches. Arnmouth lies on the open coast west of the firth's mouth, outside the maintained channel."),
+        _grid(reach, [70, 26, 20, 46], cell, hdr),
         Spacer(1, 6),
-        p("Battery rest voltage is linear in state of charge between %.2f V (empty) and %.2f V (full):" % (
-            C.V0, C.V0 + C.VS)),
-        _grid(volts, [40, 40], cell, hdr),
-        Paragraph("3. Battery management", h2),
-        p("3.1 Low-voltage disconnect: the lamp is switched off when the battery falls to %.2f V; the controller and "
-          "the AIS transponder stay on. The lamp returns at the next dusk at which the battery stands above that "
-          "voltage." % C.VLVD),
-        p("3.2 Battery-save: the lamp drops to battery-save when the battery falls below the battery-save voltage, "
-          "and returns to rated intensity at a dusk at which the battery stands at or above the restore voltage. " +
-          LITERAL["save"]),
-        p("3.3 " + LITERAL["factory"] + " " + LITERAL["adjust"] + " Settings are made at the service port."),
-        Paragraph("4. Monitoring", h2),
-        p("4.1 The unit reports once a night over GSM: the battery voltage at dusk (lamp switch-on) and at dawn "
-          "(lamp switch-off), to 0.01 V, and a status. Reports that cannot be sent are held and sent when the link "
-          "returns."),
-        p("4.2 Status: " + LITERAL["status"]),
-        Paragraph("5. Environmental", h2),
-        p("Operating temperature minus 20 to plus 60 degrees C. Ingress protection IP68. Design life 12 years for the "
-          "lantern, 5 to 8 years for the battery at sea-level temperatures."),
+        Paragraph("2. The programme", h2),
+        p("2.1 Phase 1 (2021 to 2023) deepened the channel from its long-standing 8.0 m in three capital campaigns, "
+          "completed each October and recorded in the dredging log. Phase 2 (2024 to 2028) holds the channel at "
+          "11.5 m by maintenance dredging. " + LITERAL["design"]),
+        p("2.2 No maintenance dredging took place in 2024, 2025 or 2026 while the disposal licence was renewed. The "
+          "renewed licence was granted in August 2026."),
+        Paragraph("3. The 2027 maintenance dredge", h2),
+        p("3.1 A trailing suction hopper dredger works the three reaches from 22 March 2027, inner reach first. "
+          + LITERAL["plan"]),
+        p("3.2 Estimated volume 9.6 million cubic metres, to the licensed disposal site at Ardnish Deep. A notice to "
+          "mariners will be issued before work starts."),
+        p("3.3 No further dredging is planned for 2027. The half-yearly hydrographic surveys continue in March and "
+          "September."),
+        Paragraph("4. Phase 3", h2),
+        p("4.1 Phase 3 is subject to the Harbour Revision Order now in preparation. Its consents, design and "
+          "disposal arrangements will be set out in the plan for 2028."),
     ]
-    O.build(os.path.join(out, F["datasheet"]), s, title="SL-40 Technical Data", author="Halcyon Marine",
-            subject="SL-40 self-contained solar marine lantern", footer="TD-SL40 rev D | Halcyon Marine Pty Ltd",
-            created=dt.datetime(2024, 5, 21, 11, 3, 0, tzinfo=AEST),
-            modified=dt.datetime(2024, 5, 21, 14, 48, 0, tzinfo=AEST))
+    O.build(os.path.join(out, F["plan"]), s, title="Approach Channel Programme: Plan for 2027", author=P["harbour"],
+            subject="Channel maintenance and deepening", footer="LFPA approach channel plan 2027",
+            created=dt.datetime(2026, 10, 9, 11, 2, 0, tzinfo=BST),
+            modified=dt.datetime(2026, 10, 14, 9, 37, 0, tzinfo=BST))
 
 
-# ------------------------------------------------------------------------------------------ workbooks: shared bits
+# ---------------------------------------------------------------------------------------------- the maker's manual
+def manual(out):
+    body, h1, h2, cell, hdr = _styles()
+    p = lambda t: Paragraph(t, body)
+    spec = [["Item", "TB-200", "TB-200S"],
+            ["Collecting area", "400 cm2", "400 cm2"],
+            ["Bucket", "0.2 mm of rain per tip", "0.2 mm of rain per tip"],
+            ["Output", "reed switch, one contact closure per tip", "reed switch, one contact closure per tip"],
+            ["Body", "aluminium, powder coated", "stainless steel"],
+            ["Pivot", "stainless steel spindle in twin bearings, part TB-P2", "as TB-200, part TB-P2"]]
+    s = [
+        Paragraph("CORVALE INSTRUMENTS LTD", h2),
+        Paragraph("TB-200 and TB-200S Tipping Bucket Rain Gauges: Installation, Calibration and Maintenance", h1),
+        p("Manual M-TB200, issue 4, March 2018"),
+        Spacer(1, 4),
+        Paragraph("1. Specification", h2),
+        _grid(spec, [36, 62, 62], cell, hdr),
+        Spacer(1, 6),
+        Paragraph("2. Installation", h2),
+        p("2.1 Mount the gauge level on a firm base, the rim 0.5 m above the ground or on a roof clear of walls, trees "
+          "and overhangs. Check the level with the built-in bubble after fixing."),
+        p("2.2 Connect the reed switch to a logger counting closures. A logger that records tips by the minute keeps "
+          "the timing of intense rain."),
+        Paragraph("3. Dynamic calibration", h2),
+        p("3.1 Rain keeps entering the bucket while it tips, so the depth of rain behind each tip rises with the "
+          "rainfall intensity. Each gauge leaves the factory with a dynamic calibration: the depth per tip is "
+          "0.2 (1 + kI) mm, where I is the rainfall intensity in mm/h. " + LITERAL["maker"]),
+        p("3.2 At 50 mm/h a new bucket therefore delivers 0.210 mm per tip, and at 150 mm/h 0.230 mm per tip."),
+        Paragraph("4. Field checks", h2),
+        p("4.1 A field check is run with a constant-head field calibrator on the gauge in place. Set the calibrator "
+          "to a test rate between 20 and 150 mm/h, deliver at least 100 tips' worth of water, and record the test "
+          "rate and the depth of water delivered per 100 tips."),
+        p("4.2 Clean the funnel and filter before a check. A check at the factory figure gives 20 (1 + kI) mm per 100 "
+          "tips."),
+        Paragraph("5. Maintenance", h2),
+        p("5.1 Clean the funnel, filter and bucket at every visit. Check that the bucket tips freely and that the "
+          "gauge is level."),
+        p("5.2 Replace the pivot assembly (part TB-P2) at service. Record each replacement in the site's asset record."),
+        p("5.3 Replace the logger battery when its voltage falls below 3.4 V and set the logger clock to UTC."),
+    ]
+    O.build(os.path.join(out, F["manual"]), s, title="TB-200 and TB-200S Tipping Bucket Rain Gauges",
+            author="Corvale Instruments", subject="Installation, calibration and maintenance",
+            footer="M-TB200 issue 4 | Corvale Instruments Ltd", created=dt.datetime(2018, 3, 5, 9, 12, 0, tzinfo=GMT),
+            modified=dt.datetime(2018, 3, 9, 16, 30, 0, tzinfo=GMT))
+
+
+# ------------------------------------------------------------------------------------------ workbooks
 HEAD = Font(name="Calibri", bold=True, size=10, color="FFFFFF")
 FILL = PatternFill("solid", fgColor="1F4E79")
 TITLE = Font(name="Calibri", bold=True, size=12)
-NOTE = Font(name="Calibri", italic=True, size=9, color="595959")
 
 
-def _sheet(ws, title, sub, header, rows, widths, start=4):
-    ws["A1"] = title
-    ws["A1"].font = TITLE
-    if sub:
-        ws["A2"] = sub
-        ws["A2"].font = NOTE
+def _sheet(ws, title, header, rows, widths, fmts=None, top=3):
+    ws.cell(row=1, column=1, value=title).font = TITLE
     for j, h in enumerate(header, 1):
-        c = ws.cell(row=start, column=j, value=h)
+        c = ws.cell(row=top, column=j, value=h)
         c.font, c.fill = HEAD, FILL
         c.alignment = Alignment(wrap_text=True, vertical="center")
-    for i, r in enumerate(rows, start + 1):
+    for i, r in enumerate(rows, top + 1):
         for j, v in enumerate(r, 1):
-            ws.cell(row=i, column=j, value=v)
+            c = ws.cell(row=i, column=j, value=v)
+            if fmts and fmts[j - 1]:
+                c.number_format = fmts[j - 1]
     for j, w in enumerate(widths):
         ws.column_dimensions[chr(65 + j)].width = w
-    ws.freeze_panes = ws.cell(row=start + 1, column=1)
+    ws.freeze_panes = ws.cell(row=top + 1, column=1).coordinate
 
 
-# ---------------------------------------------------------------------------------------------- the inspection plan
-def plan(out):
-    W = WD.world()
-    A = WD.aids()
-    r = np.random.default_rng([C.SEED, 821])
-    vis = []
-    for k in np.where(~W["mon"])[0]:
-        for t in np.where(W["insp"][k, T:])[0]:
-            vis.append((A[k]["g"], int(T + t), int(k)))
-    vis.sort()
-    rounds, sched, last = [], [], {}
-    for g, t, k in vis:
-        a = A[k]
-        if g not in last or t - last[g]["end"] > 7:
-            season = "2027-28" if t < T + C.FW else "2028-29"
-            n = sum(1 for x in rounds if x["g"] == g and x["season"] == season) + 1
-            last[g] = dict(g=g, season=season, ref="%s-%s-%d" % (a["code"], season, n), start=t, end=t,
-                           crew="%s crew %s" % (a["depot"], "AB"[int(r.integers(0, 2))]), n=0)
-            rounds.append(last[g])
-        last[g]["end"] = t
-        last[g]["n"] += 1
-        sched.append([last[g]["ref"], WD.night_date(t), a["no"], a["name"], a["district"]])
+def dredging_log(out):
+    r = np.random.default_rng([C.SEED, 1001])
     wb = Workbook()
     ws = wb.active
-    ws.title = "Rounds"
-    rows = [[x["ref"], C.NAMES[x["g"]], x["season"] + (" (provisional)" if x["season"] == "2028-29" else ""),
-             WD.night_date(x["start"]), WD.night_date(x["end"]), x["n"], x["crew"]] for x in
-            sorted(rounds, key=lambda x: (x["start"], x["g"]))]
-    _sheet(ws, "Inspection plan 2027-28: rounds of the lights without telemetry",
-           "Ketch Point and Swanwick depots. 2028-29 rounds to April 2029 are provisional.",
-           ["Round", "District", "Season", "Planned start", "Planned finish", "Lights", "Crew"], rows,
-           [16, 18, 22, 14, 14, 8, 18])
-    for row in ws.iter_rows(min_row=5, min_col=4, max_col=5):
-        for c in row:
-            c.number_format = "dd/mm/yyyy"
-    ws2 = wb.create_sheet("Visit schedule")
-    _sheet(ws2, "Visit schedule by light", None, ["Round", "Planned date", "Aid no", "Aid name", "District"],
-           sorted(sched, key=lambda x: (x[1], x[2])), [16, 14, 9, 30, 18], start=3)
-    for row in ws2.iter_rows(min_row=4, min_col=2, max_col=2):
-        for c in row:
-            c.number_format = "dd/mm/yyyy"
-    wb.save(os.path.join(out, F["plan"]))
-
-
-# ------------------------------------------------------------------------------------------- the works programme
-def works(out):
-    W = WD.world()
-    A = WD.aids()
-    r = np.random.default_rng([C.SEED, 822])
-    conv = [A[k] for k in np.where(W["conv"])[0]]
-    insvc = dt.date.fromisoformat(C.WORKS[2])
+    ws.title = "Campaigns"
     rows = []
-    jn = 2700 + int(r.integers(10, 60))
-    for a in conv:
-        jn += 1 + int(r.integers(0, 3))
-        done = insvc - dt.timedelta(days=int(r.integers(2, 19)))
-        rows.append(["CW%d" % jn, a["no"], a["name"], a["district"], "Replace buoy with piled beacon",
-                     "Tasman Piling", done, insvc, int(r.integers(118, 171)) * 1000, "contracted"])
-    other = [("", "Ketch Point depot", "Ketch Point", "Depot workshop roof replacement", "Huon Building", 2028, 2, 214000),
-             ("", "VTS Corran", "Harbour Entrance", "VTS console replacement, second operator position",
-              "Maritime Systems Tasmania", 2028, 5, 386000),
-             ("", "Main Channel", "Main Channel", "Channel marker jetty repainting", "Derwent Coatings", 2027, 11, 58000),
-             ("", "Swanwick depot", "Swanwick", "Workboat Kestrel engine overhaul", "Southern Marine Engineering", 2028,
-              3, 97000),
-             ("", "Inner Basin", "Inner Basin", "Berth 4 fender replacement", "Tasman Piling", 2028, 1, 142000),
-             ("", "Corran Hill", "Harbour Entrance", "AIS shore station antenna mast renewal", "Maritime Systems Tasmania",
-              2028, 4, 71000),
-             ("", "Marina Approach", "Marina Approach", "Public pontoon lighting upgrade", "Huon Electrical", 2027, 12,
-              33000)]
-    for aid, nm, dist, work, con, y, m, cost in other:
-        jn += 1 + int(r.integers(0, 3))
-        rows.append(["CW%d" % jn, aid, nm, dist, work, con, dt.date(y, m, int(r.integers(5, 26))), None, cost,
-                     ["contracted", "tendered", "approved"][int(r.integers(0, 3))]])
-    rows.sort(key=lambda x: x[0])
+    for y in range(2012, 2021):
+        end = dt.date(y, 10, 1) + dt.timedelta(days=int(r.integers(-12, 20)))
+        start = end - dt.timedelta(days=int(r.integers(9, 18)))
+        rows.append(("M%d" % y, "maintenance", "Ardnish" if y < 2017 else "Corrie Bank", "R1 to R3", start, end,
+                     int(round(r.uniform(0.55, 0.95) * 1e6, -3)), 8.0))
+    vol = {2021: 4.21e6, 2022: 7.62e6, 2023: 8.05e6}
+    for (tc, dc), ref in zip(C.CAMPAIGNS, ("C1", "C2", "C3")):
+        end = WD.from_dyear(tc).date()
+        start = end - dt.timedelta(days=int(r.integers(48, 66)))
+        rows.append(("%s-%d" % (ref, end.year), "capital", "Gerardus Mercator" if ref != "C2" else "Leiv Eiriksson",
+                     "R1 to R3", start, end, int(round(vol[end.year] * r.uniform(0.98, 1.02), -3)), dc))
+    _sheet(ws, "Lorne Firth Port Authority: approach channel dredging campaigns",
+           ["Campaign", "Type", "Dredger", "Reaches", "Started", "Completed", "Volume (m3)",
+            "Declared depth (m below CD)"], rows, [12, 13, 19, 10, 12, 12, 13, 16],
+           [None, None, None, None, "dd/mm/yyyy", "dd/mm/yyyy", "#,##0", "0.0"])
+    ws2 = wb.create_sheet("Disposal")
+    drows = []
+    for ref, typ, dredger, _, s_, e_, v, _d in rows:
+        share = r.uniform(0.55, 0.8)
+        drows.append((ref, "Ardnish Deep", int(round(v * share, -3))))
+        drows.append((ref, "Corrie Bank spoil ground", int(round(v * (1 - share), -3))))
+    _sheet(ws2, "Disposal by licensed site", ["Campaign", "Site", "Volume (m3)"], drows, [12, 26, 13],
+           [None, None, "#,##0"])
+    wb.save(os.path.join(out, F["dredge"]))
+
+
+def river_register(out):
+    _, RW, _ = WD.WORLD()
+    import pack
+    peaks = pack.peak_rows()
     wb = Workbook()
     ws = wb.active
-    ws.title = "Programme"
-    _sheet(ws, "Capital works programme 2027-28", "Engineering. Budget figures in AUD, excluding GST.",
-           ["Job", "Aid no", "Asset", "District", "Work", "Contractor", "Planned completion", "In service", "Budget AUD",
-            "Status"], rows, [10, 8, 32, 17, 44, 26, 14, 12, 12, 11])
-    for row in ws.iter_rows(min_row=5, min_col=7, max_col=8):
-        for c in row:
-            c.number_format = "dd/mm/yyyy"
-    for row in ws.iter_rows(min_row=5, min_col=9, max_col=9):
-        for c in row:
-            c.number_format = "#,##0"
-    wb.save(os.path.join(out, F["works"]))
-
-
-# ------------------------------------------------------------------------------------- the monthly availability return
-def return_rows():
-    """the monthly return by its own stated method: an unmonitored light unavailable from the night its fault was
-    logged (reported or found) to its repair, a monitored lantern on its FAULT and LVD events."""
-    W = WD.world()
-    ga = W["ga"]
-    ev = W["ev"]
-    dates = [WD.night_date(t) for t in range(T)]
-    month = np.array([d.year * 12 + d.month - 1 for d in dates])
-    hrs = np.zeros((C.ND, T))
-    for k, s, d, kind, rep in ev:
-        e = min(int(rep), T)
-        if kind < 2:
-            hrs[ga[k], int(d):e] += C.HD[int(d):e]
-        else:
-            hrs[ga[k], int(d):e] += C.HD[int(d):e]
-    for i, k in enumerate(W["mk"]):
-        hrs[ga[k]] += W["off"][i]
-    n = np.array([(ga == g).sum() for g in range(C.ND)])
+    ws.title = "Stations"
+    area = {"234118": 142.6, "234131": 211.3, "235207": 188.9, "235224": 276.4, "236102": 61.7, "236115": 93.2,
+            "237009": 402.5, "237020": 488.1}
+    grid = {"234118": "NS 2418 8732", "234131": "NS 2077 8251", "235207": "NS 3360 9015", "235224": "NS 3012 8566",
+            "236102": "NS 4172 9488", "236115": "NS 3854 9107", "237009": "NN 4609 0233", "237020": "NS 4311 9792"}
     rows = []
-    for m in sorted(set(month)):
-        sel = month == m
-        y, mo = divmod(int(m), 12)
-        for g in range(C.ND):
-            ah = n[g] * C.HD[:T][sel].sum()
-            u = hrs[g, sel].sum()
-            pct = 100.0 * u / ah
-            tgt = float(C.D[g][1])
-            rows.append([dt.date(y, mo + 1, 1), C.NAMES[g], WD.CATEGORY[tgt], int(n[g]), round(float(ah), 1),
-                         round(float(u), 1), round(pct, 3), tgt, "yes" if pct <= tgt else "no"])
-    return rows
+    for k in sorted(WD.RIVERS):
+        river, (uc, un, _um), (tc, tn, _tm, old) = WD.RIVERS[k]
+        for code, name, former, opened in ((uc, un, None, dt.date(1986, 10, 1)),
+                                           (tc, tn, old, dt.date(1986, 10, 1) if old else dt.date(2019, 1, 1))):
+            vals = [v for s, t, v in peaks if s in (code, former)]
+            thr = math.floor(min(vals) * 0.9 * 10) / 10.0
+            rows.append((code, former or "", name, river, grid[code], area[code], opened,
+                         dt.date(2019, 1, 1), thr))
+    _sheet(ws, "Lorne Firth Council hydrometry: river stations",
+           ["Station", "Former code", "Name", "River", "Grid reference", "Catchment area (km2)", "Record from",
+            "Telemetry from", "Peaks over threshold above (m3/s)"], rows, [10, 11, 32, 14, 15, 12, 12, 12, 16],
+           [None, None, None, None, None, "0.0", "dd/mm/yyyy", "dd/mm/yyyy", "0.0"])
+    wb.save(os.path.join(out, F["rreg"]))
 
 
-def returns(out):
+def asset_register(out):
     wb = Workbook()
     ws = wb.active
-    ws.title = "Monthly return"
-    _sheet(ws, "Aids to navigation availability: monthly return to the Harbour Master",
-           "Unavailable aid-hours: lights without telemetry from the logged report or round find to the repair; "
-           "lanterns with telemetry on their FAULT and LVD events. Hours of darkness from the harbour almanac.",
-           ["Month", "District", "IALA category", "Aids", "Aid-hours of darkness", "Unavailable aid-hours",
-            "Unavailability %", "Target %", "Within target"], return_rows(), [12, 18, 10, 7, 14, 14, 13, 9, 10])
-    for row in ws.iter_rows(min_row=5, min_col=1, max_col=1):
-        for c in row:
-            c.number_format = "mmm yyyy"
-    wb.save(os.path.join(out, F["returns"]))
-
-
-# ------------------------------------------------------------------------------------------- the spares stock count
-def spares(out):
-    r = np.random.default_rng([C.SEED, 823])
-    items = [("HM-4021", "SL-40 lamp module, red"), ("HM-4022", "SL-40 lamp module, green"),
-             ("HM-4023", "SL-40 lamp module, white"), ("HM-4030", "SL-40 controller board"),
-             ("HM-4044", "SL-40 GSM modem"), ("HM-4051", "SL-40 solar panel 50 W"), ("HM-4052", "SL-40 solar panel 70 W"),
-             ("BT-120V", "VRLA battery 12 V 120 Ah"), ("BT-100V", "VRLA battery 12 V 100 Ah"),
-             ("BT-140V", "VRLA battery 12 V 140 Ah"), ("TM-T3L", "Tidemark T3 lantern, complete"),
-             ("TM-T5L", "Tidemark T5 lantern, complete"), ("BL-2F", "Brightline BL-2 flasher unit"),
-             ("BL-2P", "Brightline BL-2 primary cell pack"), ("GN-CBL", "Lantern cable tail 2 m"),
-             ("GN-GSK", "Lantern lens gasket set"), ("GN-BRD", "Bird spike kit")]
+    ws.title = "Rain gauges"
     rows = []
-    for depot in ("Ketch Point", "Swanwick"):
-        for code, desc in items:
-            hand = int(r.integers(0, 24))
-            rows.append([depot, code, desc, hand, int(r.integers(2, 8)), round(float(r.uniform(40, 1900)), 2),
-                         dt.date(2027, 9, int(r.integers(22, 30)))])
+    for k in sorted(WD.RAIN):
+        gid, site, model, serial, inst = WD.RAIN[k]
+        rows.append((gid, WD.NAMES[k], site, model, serial, inst, WD.renewal_date(k), "Corvale CL-4 minute logger"))
+    rows.append(("WG-GLN", "Glenarrow", "Glenarrow reservoir, beside RG-GLN", "weighing gauge WG-10", "W10-0093",
+                 dt.date(2020, 12, 9), None, "Corvale CL-4 minute logger"))
+    _sheet(ws, "Lorne Firth Council hydrometry: rain gauge assets",
+           ["Gauge", "Town", "Site", "Model", "Serial", "Installed", "Pivot assembly last replaced", "Logger"],
+           rows, [9, 14, 34, 19, 10, 12, 16, 26], [None, None, None, None, None, "dd/mm/yyyy", "dd/mm/yyyy", None])
+    wb.save(os.path.join(out, F["assets"]))
+
+
+def defence_inspections(out):
+    r = np.random.default_rng([C.SEED, 1011])
     wb = Workbook()
     ws = wb.active
-    ws.title = "Stock"
-    _sheet(ws, "Lamp and spares stock count, September 2027", "Depot stores. Unit costs AUD excluding GST.",
-           ["Depot", "Part no", "Description", "On hand", "Reorder at", "Unit cost AUD", "Counted"], rows,
-           [13, 10, 34, 9, 10, 13, 12])
-    for row in ws.iter_rows(min_row=5, min_col=7, max_col=7):
-        for c in row:
-            c.number_format = "dd/mm/yyyy"
-    wb.save(os.path.join(out, F["spares"]))
+    ws.title = "Inspections"
+    kinds = ["sea wall", "rock revetment", "flood gate", "outfall flap valve", "embankment"]
+    assets = []
+    for k, n in (("A", 9), ("B", 7), ("C", 8), ("D", 6)):
+        for i in range(n):
+            assets.append(("%s-%02d" % (WD.NAMES[k][:3].upper(), i + 1), WD.NAMES[k], kinds[int(r.integers(0, 5))],
+                           round(float(r.uniform(5.2, 7.4)), 2)))
+    rows = []
+    for a in assets:
+        g = int(r.integers(1, 4))
+        for y in (2023, 2024, 2025, 2026):
+            d = dt.date(y, int(r.integers(3, 7)), int(r.integers(1, 28)))
+            g = min(5, max(1, g + int(r.choice([-1, 0, 0, 0, 1]))))
+            rows.append((a[0], a[1], a[2], a[3], d, g, ["", "repoint joints", "clear debris", "replace flap",
+                                                         "monitor", ""][int(r.integers(0, 6))]))
+    _sheet(ws, "Coastal defence asset inspections 2023 to 2026",
+           ["Asset", "Town", "Type", "Crest level (m above CD)", "Inspected", "Condition grade (1 to 5)", "Action"],
+           rows, [10, 14, 18, 13, 12, 13, 18], [None, None, None, "0.00", "dd/mm/yyyy", "0", None])
+    wb.save(os.path.join(out, F["defence"]))
 
 
 def write_all(out):
-    standard(out)
-    datasheet(out)
+    policy(out)
     plan(out)
-    works(out)
-    returns(out)
-    spares(out)
+    manual(out)
+    dredging_log(out)
+    river_register(out)
+    asset_register(out)
+    defence_inspections(out)
