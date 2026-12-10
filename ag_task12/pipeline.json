@@ -32,7 +32,7 @@
     },
     "ruling": "ag_task12 v4 pushed first to origin/main (764c203 at 00:01:19Z) before task34 v2 merged (4cc542e at 00:07:59Z); expected-credit-loss-provisioning is the only remaining unused client task type for opportunity-sizing-decision after collections-recovery was spent in v2/v3; honest labels kept without relabelling; author override owed before /approve"
   },
-  "voice_check": "29/29 PASS (0 FAIL, 0 WARN, 678 chars, 110 words)",
+  "voice_check": "29/29 PASS (0 FAIL, 0 WARN, 413 chars, 68 words, 3 sentences; Signal 4 wordiness and Signal 6 stacked question eliminated)",
   "containers": "audit_containers.py PASS (0 FAIL, 0 WARN)",
   "leak_check": {
     "pass1": "CLEAR (0 LEAK, 6 REVIEW harmless)",
@@ -53,13 +53,21 @@
       "gates": "Step 0 PASS, Part A CORRECT, Part B PINNED, Gates A-E PASS",
       "fork_battery": "37/37 defensible variants inside all 18 bands; 1,760/1,760 Cartesian combinations pick WAIK-DAIRY (min margin NZD 0.468M)",
       "report": "ag_task12/determinism_check_report_pass2.md"
+    },
+    "pass3": {
+      "verdict": "DETERMINISTIC / PINNED",
+      "disposition": "APPROVE",
+      "must_fix": [],
+      "gates": "Step 0 PASS, Part A CORRECT, Part B PINNED, Gates A-E PASS on tightened 413-char prompt.txt (0 new forks, 0 method hints)",
+      "fork_battery": "28/28 independent variants inside all 18 bands (168/168); 810/810 Cartesian combinations pick WAIK-DAIRY",
+      "report": "ag_task12/determinism_check_report_pass3.md"
     }
   },
   "artifacts": {
     "prompt_txt": {
       "path": "ag_task12/prompt.txt",
-      "bytes": 679,
-      "md5": "5c81243352a92695bdf38c3034372f98"
+      "bytes": 414,
+      "md5": "e99c745f2ef9b6b0d32d4e223d691629"
     },
     "target_zip": {
       "path": "ag_task12/target.zip",
