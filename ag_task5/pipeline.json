@@ -1,8 +1,8 @@
 {
   "task": "ag_task5",
   "architecture": "v4",
-  "stage": "READY",
-  "status": "READY",
+  "stage": "RUNS",
+  "status": "REDESIGN",
   "ready_date": "2026-12-08",
   "domain": "human-factors-ergonomics",
   "subdomain": "safety-incident-error-analysis",
@@ -41,7 +41,10 @@
     }
   },
   "runs": {
-    "files": [],
+    "files": [
+      "runs/arch4_run1.md"
+    ],
+    "triage": "REDESIGN (Run 1 ~57-60/100; only 1 of 3 independent steps stumped: Step 2 attrition_from_age_structure_of_survivors stumped 0/25 [4-for-4 undefeated] and flipped ACTU-03 out of Redesign [0/15 Rec], while Step 1 EIV was cracked via Q=24 GH Poisson [R117, 6/7 in band, 7th within 0.03] and Step 3 left-truncated impact-cycle Weibull was cracked 7/7 exact [R118])",
     "void": [
       "runs/arch1_run1.md",
       "runs/arch2_run1.md",
