@@ -1,6 +1,6 @@
 {
  "task": "task33",
- "status": "PAUSED",
+ "status": "DESIGN",
  "domain": "physical-environmental-sciences",
  "subdomain": "reliability-life-data",
  "objective": "data-quality-monitoring",
@@ -10,7 +10,7 @@
  "doctrine": "throughout",
  "architecture": 2,
  "loops": 1,
- "resume": "stage 2 redesign (architecture 2): the stump-architect stopped on the Fable 5.2 usage limit (resets 2026-12-11 13:00 UTC) before writing anything; resume it on the brief in the 2026-12-10 history line (keep S2, deepen or replace step 1 past reflex R124, close step 3's band inconsistency, CORE PASS and precut exit 0), then /build task33 from 3",
+ "resume": "stage 2 redesign (architecture 2): the stump-architect re-spawned on Opus 5.5 at the author's word (Fable limit); run it on the brief in the 2026-12-10 history line (keep S2, deepen or replace step 1 past reflex R124, close step 3's band inconsistency, CORE PASS and precut exit 0), then /build task33 from 3",
  "history": [
   {
    "date": "2026-12-07",
@@ -87,6 +87,10 @@
   {
    "date": "2026-12-10",
    "event": "PAUSED: the architect hit the Fable usage limit before any edit; core, note, card and prompt unchanged"
+  },
+  {
+   "date": "2026-12-10",
+   "event": "resumed DESIGN: the author chose to run the architect on Opus 5.5 rather than wait for the Fable reset"
   }
  ],
  "analysis_type": "Data Quality, Monitoring & Alerting",
