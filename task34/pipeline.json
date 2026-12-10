@@ -93,9 +93,13 @@
   {
    "date": "2026-12-10",
    "event": "core repaired by the stump-architect (CORE PASS level 4; precut 103/0/0): the Northern record now identifies its fade (a floor of 0.30 refused from the peak, likelihood ratio 12.7; 2026's slope p 0.003) and Online personal sits on the bank-wide age curve (own tilt p 0.66); pack, goldens and blocks regenerated: Eastern 5.417, Northern 3.352 (line 3.984), Trade 3.864, Agri 3.320 (line 2.821), Green 3.219, Online 3.654 (line 3.196); 114 forms, one set; the careful pass's pooled Online 3.486 sits 0.03 under its range, graded earned as core.py prices it; gates --full 15/0 FAIL/3 WARN"
+  },
+  {
+   "date": "2026-12-10",
+   "event": "judge pass 4 DETERMINISTIC (FIX_NOW block edits); the author asks for a stronger build: to the stump-architect for wider margins (Northern, Online) and a step 3 whose shortcut moves a call, the judge's rivals carried in the core's family"
   }
  ],
- "resume": "stage 4: judge pass 4 (determinism mode) on the regenerated build; on DETERMINISTIC go to stage 5 (gates.py task34 on the final cut, re-cut both zips, audit_containers.py task34, READY commit with target.zip, the golden ZIP and golden/ force-added); on findings fix in one generator pass (core findings to the stump-architect)",
+ "resume": "stage 4: the stump-architect strengthens the core (margins at twice the defensible spread on Northern and Online, step 3's shortcut moving a call, the pass-4 rivals in the family); then /build task34 from 3: regenerate, the pass-4 FIX_NOW block edits, gates --full, judge pass 5",
  "precut": {
   "exit": 0,
   "date": "2026-12-10",
@@ -139,14 +143,19 @@
   "note": "architecture 1's platform run, kept as arch1_run1.md and arch1_triage.md; the new cut's runs go to run1.md and run2.md"
  },
  "judge": {
-  "pass": 3,
-  "verdict": "NOT_DETERMINISTIC",
-  "disposition": "SEND_BACK",
-  "report": "determinism_check_report_pass3.md",
+  "pass": 4,
+  "verdict": "DETERMINISTIC",
+  "disposition": "FIX_NOW",
+  "report": "determinism_check_report_pass4.md",
   "findings": [
-   "SEND_BACK: the Northern excess in 2027 not identified (a floor by weighted least squares from months 26 or 29 gives 3.73 or 3.70 against the line 3.684; flat holds 3.72 to 3.90; a floor of 0.30 costs 2.07 in likelihood ratio, 2026's slope p 0.28)",
-   "SEND_BACK: Online personal's own age tilt (3.25), capped (3.30) or its ages 12 to 23 held (O/E 0.797) under the line 3.322; deviation p 0.058",
-   "FIX_NOW: ten dollar windows within 1.92 of the best (18 to 21 back to 4 to 6 back): Trade 3.58 to 3.90, Agri 3.01 to 3.39; bands, step 2.4, step 1.4's weighting, routes 2 and 4 and Combine 3, the borrower-fit specification"
+   "closed: the Northern fade (fitted forms 3.06 to 3.61 under 3.98; holds refuted by 2026's slope, p 0.003, and a 2025 back-test)",
+   "closed: Online personal's own age curve (own forms 3.58 to 3.89, none significant, all over 3.20)",
+   "FIX_NOW: step 3.2 says Online's own 2026 rate 3.37 is under its line 3.20 (it is over); step 3's shortcut moves no call",
+   "FIX_NOW: the tilt's p 0.66 (0.63 linear, 0.54 log age): name the form",
+   "FIX_NOW: Northern band top 3.55 against the log-link decay 3.55 to 3.61",
+   "FIX_NOW: Online six-month own bands 3.80 over the band top 3.76; Green 3.886 over 3.88",
+   "FIX_NOW: name the 22 windows and the 1.92 rule; (19,5) and (20,5) give Agri 3.14 to 3.15, Trade 3.71 to 3.72",
+   "note: margins thin, Northern room 0.63 against spread 0.55, Online 0.32 against 0.37"
   ]
  }
 }
