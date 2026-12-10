@@ -1,16 +1,16 @@
 {
  "task": "task33",
- "status": "DESIGN",
+ "status": "DRAWING",
  "domain": "physical-environmental-sciences",
  "subdomain": "reliability-life-data",
  "objective": "data-quality-monitoring",
- "stage": 2,
- "stage_name": "design",
+ "stage": 1,
+ "stage_name": "draw",
  "updated": "2026-12-10",
  "doctrine": "throughout",
- "architecture": 2,
- "loops": 1,
- "resume": "the author's ruling on the redesign pass of 2026-12-10: no second hard step clears inside Corran under the top-two call (S1 is reflex R124, so S2 alone decides the call and a run that makes S2 earns about 100; three candidates killed, ## Tried and rejected); the architect recommends declaring architecture 2 spent and re-rooting (new world, dataset and shell; status.py new, then /draw or /build from 0); if the author keeps it for run 2's verdict, /build task33 from 3 refreshes results.py, figures.json and submission.md for step 3's new count bands (graded on eight of nine) and the re-split prompt",
+ "architecture": 3,
+ "loops": 0,
+ "resume": "re-root to architecture 3 at the author's word (2026-12-10): architecture 2 (Corran lantern retrofit) spent, S1 a reflex (R124) and no second hard step under the top-two call; the stump-architect (on Opus 5.5, the author's choice while Fable is limited) draws a new world in physical-environmental-sciences / Data Quality, Monitoring & Alerting to CORE PASS, the card registered with v2 in lineage, precut exit 0; then /build task33 from 3",
  "history": [
   {
    "date": "2026-12-07",
@@ -95,6 +95,10 @@
   {
    "date": "2026-12-10",
    "event": "redesign pass (architect on Opus 5.5, two-hour box): no replacement or deepening of step 1 clears; three candidates screened and two prototyped on seed 12 (each light's own sighting share as a per-light frailty on the report chance: two-sided errors under R124, Kelp Bay +1.07 and North Arm -0.98 points, but the truth's and R124's top two agree, and with the share set by district one report chance per district, LR 52.9 on 8 df, files the truth's call; the ferry as a regular reporter: one-directional, opens the slot S2 already opens, and its remedy is a fit-window filter; step 3 made hard: age hazards are reflexes R116, R118, R121, R123 and the works plan's selection moves Outer Banks alone); the structural reason: under the top-two call North Arm's +3.71 rests on unmonitored hours R124 lands, so only the second slot is contested and any stump whose shortcut lowers its holder opens East Passage again; step 3's count bands now hold the counts at the corners of the rates' bands and are graded on eight of nine (run 1's counts land 9 of 9, the fault log's yearly count 7 of 9 misses); the prompt's long ask sentence split for the tightened voice check (asks and contract phrases unchanged); core.py seed 12 CORE PASS level 4 (105 s), precut exit 0, voice-check PASS; card unchanged (no new draw registered); recommendation: architecture 2 spent, re-root"
+  },
+  {
+   "date": "2026-12-10",
+   "event": "architecture 2 declared spent at the author's word after the redesign pass (no second hard step under the top-two call; run 1 made S1, R124); re-rooted to architecture 3, status DRAWING"
   }
  ],
  "analysis_type": "Data Quality, Monitoring & Alerting",
