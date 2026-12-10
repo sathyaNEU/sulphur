@@ -84,8 +84,8 @@
   "deliverables": [
     "lpa_ergonomic_redesign_2027.xlsx"
   ],
-  "opening_move": "question-first",
-  "question_form": "whether",
+  "opening_move": "calendar-first",
+  "question_form": "which",
   "driver": "Forward ergonomic compliance ratings hinge on three unobserved physical quantities: true lumbar load sensitivity masked by classical wearable-sensor error whose variance dual-strap checks pin down, ongoing cell-level staff exit rates deduced from surviving badge rosters against permanent certification records, and pneumatic-wrench Miner impact-cycle fatigue observed only inside a left-truncated post-launch CMMS window.",
   "driver_concrete": "Each Lindholmen Precision Assembly Gothenburg cell is evaluated against the 20.00 Mandatory Workstation Redesign line by summing three independent 2027 risk channels: musculoskeletal overexertion projected via fixed-effects classical errors-in-variables Poisson deconvolution of wearable IMU lumbar-strain logs (with dual-strap audit readings identifying sensor noise variance) applied to 2027 CAD fixture load deltas; cognitive assembly error projected via a cumulative-shift learning curve with cell-specific operator attrition inferred from surviving badge cohorts against the training register; and hand-arm tooling vibration hazard projected via left-truncated right-censored Miner impact-cycle survival across serialized pneumatic wrenches entering the 2024-2026 CMMS window.",
   "stump": "Hurried and standard-rigorous passes fit naive shift-level FE-Poisson on noisy wearable IMU readings (attenuating the load slope by two-thirds), age the Dec-2026 roster without cell-specific survivor attrition, and fit right-censored Weibull survival on operating hours ignoring both pre-2024 CMMS left-truncation and 2027 fastener-cycle duty decoupling.",
@@ -612,8 +612,8 @@
     ]
   },
   "shell": {
-    "question form": "whether",
-    "second-sentence opener": "report",
+    "question form": "which",
+    "second-sentence opener": "which",
     "deliverable set": "xlsx"
   }
 }
