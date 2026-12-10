@@ -133,18 +133,17 @@ def world():
     bb = np.concatenate(allb)
     ii = np.concatenate(alli)
     day = rng.integers(1, 29, len(o))                         # the day of the month each loan was written
-    order = np.lexsort((rng.random(len(o)), day, o))
-    nums = 30184000 + np.cumsum(rng.integers(1, 7, len(o)))
-    loan_no = np.empty(len(o), np.int64)
-    loan_no[order] = nums
+    tie = rng.random(len(o))                                  # the order of the loans written on one day
+    order = np.lexsort((tie, day, o))
+    gap = np.empty(len(o), np.int64)                          # the numbers other products take before each loan
+    gap[order] = rng.integers(1, 7, len(o))
     cust = np.empty(len(o), np.int64)
     cust[order] = 4207000 + np.cumsum(rng.integers(1, 5, len(o)))
     for bi, b in enumerate(C.BOOKS):
         m = bb == bi
         w = W[b]
         n = w["n"]
-        x = {"loan_no": loan_no[m][np.argsort(ii[m])], "day": day[m][np.argsort(ii[m])],
-             "cust": cust[m][np.argsort(ii[m])]}
+        x = {"day": day[m][np.argsort(ii[m])], "cust": cust[m][np.argsort(ii[m])]}
         br = BOOK_BRANCHES[b]
         p = np.array([q[6] for q in br])
         x["branch"] = rng.choice(len(br), n, p=p / p.sum())
@@ -178,7 +177,7 @@ def world():
         X[b]["d27"] = np.where(w["perf"] & is_d, C.T_OBS + first, -1)
     # loans moved to a new number inside the bank (a restructure): the month of the move, on the register
     rk = np.random.default_rng(TEX + 2)
-    nxt = int(nums.max()) + 1000
+    mv_gap = {}
     for b in C.BOOKS:
         w = W[b]
         x = X[b]
@@ -187,15 +186,45 @@ def world():
         # a move never falls in the months of arrears before a default, in 2019 to 2026 or early 2027
         td = np.where(w["defaulted"] & (w["exit_t"] < C.T_OBS), w["exit_t"], np.where(x["d27"] >= 0, x["d27"], 10 ** 6))
         t1 = np.minimum(t1, td - 5)
+        # and a loan is moved with a year or more of its term to run
+        t1 = np.minimum(t1, w["o"] + C.TERM - 13)
         span = t1 - t0
         pick = (rk.random(w["n"]) < (0.013 if b in ("east", "north", "trade", "agri") else 0.004)) & (span >= 6)
         tm = np.where(pick, t0 + 3 + (rk.random(w["n"]) * np.maximum(span - 4, 1)).astype(int), -1)
+        # with NZD 1,000 or more outstanding: a smaller balance is paid down where it stands
+        small = pick & (annuity_balance(w["amount"], tm - w["o"] - 1) < 1000.0)
+        pick = pick & ~small
+        tm = np.where(pick, tm, -1)
         x["rekey_t"] = tm
-        newno = np.full(w["n"], -1, np.int64)
-        k = np.nonzero(pick)[0]
-        newno[k] = nxt + np.cumsum(rk.integers(1, 9, len(k)))
-        nxt = int(newno.max()) + 1000 if len(k) else nxt
-        x["new_no"] = newno
+        mv_gap[b] = rk.integers(1, 9, int(pick.sum()))
+    # loan numbers from the one sequence the bank's system issues, in the order loans were written or moved: a moved
+    # loan's new number comes from the sequence on the day of the move
+    tie_mv = np.random.default_rng(TEX + 5)
+    ev_t, ev_d, ev_tie, ev_gap, ev_who = [o], [day], [tie], [gap], [np.arange(len(o))]
+    first_mv = len(o)
+    mv_of = {}
+    for b in C.BOOKS:
+        x = X[b]
+        k = np.nonzero(x["rekey_t"] >= 0)[0]
+        mv_of[b] = (first_mv, k)
+        ev_t.append(x["rekey_t"][k])
+        ev_d.append(x["day"][k])
+        ev_tie.append(tie_mv.random(len(k)))
+        ev_gap.append(mv_gap[b])
+        ev_who.append(first_mv + np.arange(len(k)))
+        first_mv += len(k)
+    ev_t, ev_d, ev_tie = np.concatenate(ev_t), np.concatenate(ev_d), np.concatenate(ev_tie)
+    ev_gap, ev_who = np.concatenate(ev_gap), np.concatenate(ev_who)
+    seq = np.lexsort((ev_tie, ev_d, ev_t))
+    number = np.empty(first_mv, np.int64)
+    number[ev_who[seq]] = 30184000 + np.cumsum(ev_gap[seq])
+    for bi, b in enumerate(C.BOOKS):
+        m = bb == bi
+        X[b]["loan_no"] = number[:len(o)][m][np.argsort(ii[m])]
+        a, k = mv_of[b]
+        newno = np.full(W[b]["n"], -1, np.int64)
+        newno[k] = number[a:a + len(k)]
+        X[b]["new_no"] = newno
     # business relationships: the quarterly summaries by currency, the last four quarters on the observed twelve-month
     # share and the last eight on the twenty-four-month share
     fl = np.random.default_rng(TEX + 3)
@@ -269,21 +298,13 @@ def _split(tot, share, rng):
 
 
 def twi_series():
-    """The trade-weighted index as published, monthly January 2000 to December 2026: the world's path from 2019 in
-    index points, with the month-to-month movement every published monthly average carries, and its history before."""
+    """The trade-weighted index as published, monthly January 2000 to December 2026: its history before 2019, then
+    the published monthly averages from January 2019 as core.py's fx_points gives them."""
     rng = np.random.default_rng(TEX + 4)
-    lvl = 71.0
-    pre = np.zeros(228)
-    x = 0.0
     walk = np.cumsum(rng.normal(0, 0.021, 228))
     walk = walk - walk[-1]
-    pre = lvl * np.exp(walk + 0.06 * np.sin(np.arange(228) / 19.0) - 0.06 * np.sin(227 / 19.0))
-    wig = np.zeros(C.T_OBS)
-    for t in range(C.T_OBS):
-        x = 0.55 * x + rng.normal(0, 0.0032)
-        wig[t] = x
-    post = lvl * C.FX[:C.T_OBS] * np.exp(wig)
-    return np.round(np.concatenate([pre, post]), 2)
+    pre = 71.0 * np.exp(walk + 0.06 * np.sin(np.arange(228) / 19.0) - 0.06 * np.sin(227 / 19.0))
+    return np.concatenate([np.round(pre, 2), C.fx_points()])
 
 
 def fx_for_core(twi):

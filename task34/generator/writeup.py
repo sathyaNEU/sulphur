@@ -97,9 +97,9 @@ def step1():
         "**Independent step 1: the 2027 default rate of the two district books**",
         "1. From `loan_month_ledger_2019_2026.csv` (%s rows; dates in day-month-year and one-letter statuses before "
         "the April 2021 migration; the %s reversal re-run rows set aside, the month-end row kept) joined to "
-        "`loan_register.csv` (the %s loans moved to a new number followed under their first number, CRP-07 3.5): "
+        "`loan_register.csv` (the %s loans moved to a new number followed under their first number, CRP-07 section 3.5): "
         "%s loans performing at 31 December 2026, NZD %s million, and %s loan-months at risk from January 2019 with "
-        "%s defaults (90 days past due or written off, CRP-07 3.1)."
+        "%s defaults (90 days past due or written off, CRP-07 section 3.1)."
         % (n0(PN["ledger rows"]), n0(PN["re-run rows"]), n0(PN["loans moved to a new number"]),
            n0(PN["performing loans"]), "%.1f" % PN["performing balance NZD m"], n0(PN["loan-months at risk"]),
            n0(PN["defaults 2019 to 2026"])),
@@ -112,15 +112,15 @@ def step1():
         % (p2(S1["northern oe 0 to 2"]), p2(S1["northern oe 18 to 20"]), p2(S1["northern oe 45 to 47"]),
            p2(S1["eastern oe 0 to 10"])),
         "3. The quick read takes each flood as a level shift from its month, held through 2027: %s per cent, under "
-        "its line of %s, and %s, over its %s. The Northern flood's own months refute it: its excess in months 11 to "
-        "22 (%s observed over expected) is half again that of months 0 to 10 (%s) and then fades, so a level read on "
+        "its line of %s, and %s, over its %s. The Northern flood's own months refute it: observed over expected in "
+        "months 11 to 22 (%s) stands well above months 0 to 10 (%s) and then fades, so a level read on "
         "the Eastern flood's first eleven months understates the months 11 to 22 that 2027 holds, and a level over "
         "all of the Northern flood's months overstates its months 48 to 59."
         % (vs(lv, "east"), p2(BK["east"]["line"]), vs(lv, "north"), p2(BK["north"]["line"]),
            p2(S1["northern oe 11 to 22"]), p2(S1["northern oe 0 to 10"])),
         "4. Took the Northern profile by months since its flood, smoothed over three months, scaled on the Eastern "
         "flood's months 0 to 10 by the ratio of excess defaults to the profile's (%s), and carried it through each "
-        "Eastern loan's 2027 months (hazard %s to %s times the base); the Northern excess was fitted log-linearly "
+        "Eastern loan's months in 2027 (hazard %s to %s times the base); the Northern excess was fitted log-linearly "
         "from its peak (half-life %s months) and carried a year, with early repayment competing and maturity ending "
         "each loan's exposure."
         % (p3(S1["scale"]), p2(S1["eastern 2027 multiplier lo"]), p2(S1["eastern 2027 multiplier hi"]),
@@ -145,7 +145,7 @@ def step2():
            PN["summary last quarter"], p3(sh["agri"]["perf_mean12"]), p3(sh["trade"]["perf_mean12"])),
         "2. `trade_weighted_index_2000_2026.csv` falls about a tenth through 2021, recovers part of it in 2023 and "
         "rises %s per cent between February and September 2026, to %s in December, where the policy holds it "
-        "(CRP-07 4.4)." % ("%.1f" % S2["twi rise 2026 pct"], p2(S2["twi december 2026"])),
+        "(CRP-07 section 4.4)." % ("%.1f" % S2["twi rise 2026 pct"], p2(S2["twi december 2026"])),
         "3. The quick read fits one sensitivity to the index's move per book: %s per cent and %s, both under their "
         "lines. The 2022 record refutes it: in the year after the 2021 fall, importers (net share under minus 0.4) "
         "defaulted at %s times the rate of exporters (over 0.4); one book-wide sensitivity predicts %s, a fit on "
@@ -155,7 +155,7 @@ def step2():
         "4. Fitted the hazard on book, grade, three-month age bins and calendar year with each borrower's share times "
         "the index's log move from 18 to 6 months back (%s per unit); a likelihood-ratio test admits the moves "
         "from %s months back and refuses the other windows tried by %s to %s in log-likelihood. Each borrower "
-        "carried through its 2027 months with the index held at December 2026, early repayment competing, maturity "
+        "carried through its months in 2027 with the index held at December 2026, early repayment competing, maturity "
         "ending exposure."
         % (p2(S2["coefficient"]), lst(["%s to %s" % (a[1], a[0]) for a in adm]), "%.1f" % S2["refused gap lo"],
            "%.1f" % S2["refused gap hi"]),
@@ -173,13 +173,13 @@ def step3():
         "1. `loan_register.csv` shows Green first written in September 2025 and Online personal in January 2025, so "
         "the loans performing at 31 December 2026 reach %s months of age in 2027 in Green and %s in Online personal, "
         "while their own record stops at %s and %s months (the ledger and the register read as the policy defines "
-        "default and performing, CRP-07 3.1 and 3.2)."
+        "default and performing, CRP-07 sections 3.1 and 3.2)."
         % (ag["green"][1], ag["online"][1], S3["record ages"]["green"], S3["record ages"]["online"]),
         "2. The quick read takes each book's own 2026 default rate on its December 2025 balance: Green %s per cent, "
         "Online personal %s, under its line of %s. In 2026 these loans were mostly under a year old, and the "
         "bank's other books show the hazard rising with age to %s times its first three months at %d to %d months "
         "before it settles."
-        % (p2(own["green"]), p2(own["online"]), p2(BK["online"]["line"]), p2(se[peak]), 3 * peak, 3 * peak + 2),
+        % (p2(own["green"]), p2(own["online"]), p2(BK["online"]["line"]), p2(se[peak]), *S3["season peak months"]),
         "3. Took the age curve from a Poisson hazard on book, grade, three-month age bins and calendar year over "
         "every loan-month outside the two district floods, and carried each young loan through its own 2027 ages "
         "with 2026's calendar conditions held, early repayment competing.",
@@ -197,7 +197,7 @@ def combine():
                                               "moves" if v["moves"] else "stays"))
     return "\n".join([
         "**Combine**",
-        "1. Each book against one and a half times its balance-weighted approval rate (CRP-07 4.2): %s." % "; ".join(
+        "1. Each book against one and a half times its balance-weighted approval rate (CRP-07 section 4.2): %s." % "; ".join(
             rows),
         "2. With the district books read as level shifts the set is %s; with one sensitivity to the dollar per book, "
         "%s; with both, %s; with each book's own 2026 rate, %s."
@@ -227,8 +227,8 @@ def box():
         % (rng("green"), rng("online")),
         "Tempting wrong approaches:",
         "1. Each flood as a level shift from its month, held through 2027: %s per cent (stays) and %s (moves); the "
-        "set becomes %s. Ruled out by the Northern flood's own months in the ledger, whose excess in months 11 to "
-        "22 (%s observed over expected) is half again months 0 to 10 (%s) and fades to %s by months 45 to 47."
+        "set becomes %s. Ruled out by the Northern flood's own months in the ledger: observed over expected in months "
+        "11 to 22 (%s) stands well above months 0 to 10 (%s) and falls to %s by months 45 to 47."
         % (vs(lv, "east"), vs(lv, "north"), lst(RC["step 1 lost"]), p2(S1["northern oe 11 to 22"]),
            p2(S1["northern oe 0 to 10"]), p2(S1["northern oe 45 to 47"])),
         "2. One sensitivity to the dollar per book: %s per cent (stays), %s; the set becomes %s. Ruled out by the "

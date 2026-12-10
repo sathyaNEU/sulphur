@@ -202,6 +202,9 @@ def figures(o):
 
     def oe(O, E, a, b):
         return float(O[a:b + 1].sum() / E[a:b + 1].sum())
+    win = {"northern months early": [0, 10], "northern months wave": [11, 22], "northern months peak": [18, 20],
+           "northern months late": [45, 47], "northern months in 2027": [48, 59], "eastern months in 2027": [11, 22],
+           "eastern months observed": [0, 10]}
     books = {}
     for b in BOOKS:
         bd = band(gold[b], fam[b])
@@ -227,6 +230,15 @@ def figures(o):
                   "summary first quarter": o["R"]["flow_quarters"][0],
                   "summary last quarter": o["R"]["flow_quarters"][1]},
         "battery": battery(Cc, lines, gold, fam, call),
+        "windows": win,
+        "conventions": {"default days past due": 90, "staging multiple of the approval rate": C.THRESH,
+                        "term months": C.TERM},
+        "district books": {NAME[b]: gold[b] for b in ("east", "north")},
+        "business books": {NAME[b]: gold[b] for b in ("trade", "agri")},
+        "young books": {NAME[b]: gold[b] for b in ("green", "online")},
+        "performing book": {"performing loans": sum(o["perf"][b]["loans"] for b in BOOKS),
+                            "performing balance NZD m": round(sum(o["perf"][b]["balance"] for b in BOOKS) / 1e6, 1)},
+        "importer check": {"observed": round(o["fal"][0], 3), "golden fit": round(o["fal"][1], 3)},
         "step 1": {"northern oe 0 to 10": oe(On, En, 0, 10), "northern oe 11 to 22": oe(On, En, 11, 22),
                    "northern oe 18 to 20": oe(On, En, 18, 20), "northern oe 45 to 47": oe(On, En, 45, 47),
                    "eastern oe 0 to 10": oe(Oe, Ee, 0, 10), "eastern oe 8 to 10": oe(Oe, Ee, 8, 10),
@@ -249,6 +261,7 @@ def figures(o):
                    "twi december 2026": float(o["R"]["twi"][-1]), "twi march 2026": float(o["R"]["twi"][-10]),
                    "twi rise 2026 pct": 100.0 * (float(o["R"]["twi"][-4]) / float(o["R"]["twi"][-11]) - 1.0)},
         "step 3": {"season": o["season"], "young ages 2027": o["young_age27"], "own 2026": o["young_2026"],
+                   "season peak months": [3 * int(np.argmax(o["season"])), 3 * int(np.argmax(o["season"])) + 2],
                    "record ages": o["record_age"]},
         "v6 prices": o["prices"],
         "core exit": o["core_exit"],
@@ -294,38 +307,38 @@ def effort(o, fig):
              "performing balance NZD m": round(fig["panel"]["performing balance NZD m"], 1)}
     res = [
         {"id": "R1", "name": "the loans performing at 31 December 2026 and their balance, rebuilt from the ledger and "
-                             "the register", "graded_as": "Step-by-Step only", "figure": "panel", "depends": [],
+                             "the register", "graded_as": "Step-by-Step only", "figure": "performing book", "depends": [],
          "independent": "", "golden": panel,
          "passes": {"quick": {"value": None, "grade": "partly",
                               "why": "the quick pass reads the December 2026 rows but counts loans in arrears as "
                                      "defaulted and leaves moved loans under their old numbers"},
                     "careful": dict(panel), "thorough": dict(panel)}},
         {"id": "R2", "name": "the 2027 default rate of the two district books", "graded_as": "Step 1 result",
-         "step": "step1", "figure": "routes golden", "depends": ["R1"], "independent": "", "golden": golden(s1),
+         "step": "step1", "figure": "district books", "depends": ["R1"], "independent": "", "golden": golden(s1),
          "bands": bands(s1),
          "passes": {"quick": cells("the book's own 2026 rate", s1),
                     "careful": cells("flood as a level shift over all its months", s1),
-                    "thorough": golden(s1)}, "precedent": ["L59", "L65"]},
+                    "thorough": golden(s1)}, "precedent": ["L99", "L61"]},
         {"id": "R3", "name": "the 2027 default rate of the two business books", "graded_as": "Step 2 result",
-         "step": "step2", "figure": "routes golden", "depends": ["R1"], "independent": "", "golden": golden(s2),
+         "step": "step2", "figure": "business books", "depends": ["R1"], "independent": "", "golden": golden(s2),
          "bands": bands(s2),
          "passes": {"quick": cells("the book's own 2026 rate", s2),
                     "careful": cells("one sensitivity to the dollar per book", s2),
                     "thorough": golden(s2)}, "precedent": ["L85", "L75"]},
         {"id": "R4", "name": "the 2027 default rate of the two young books", "graded_as": "Step 3 result",
-         "step": "step3", "figure": "routes golden", "depends": ["R1"], "independent": "", "golden": golden(s3),
+         "step": "step3", "figure": "young books", "depends": ["R1"], "independent": "", "golden": golden(s3),
          "bands": bands(s3),
          "passes": {"quick": cells("the book's own 2026 rate", s3),
                     "careful": cells("one pooled hazard, 2026 held", s3), "thorough": golden(s3)},
          "precedent": ["L58", "L107"]},
         {"id": "R5", "name": "the importer-over-exporter check after the 2021 fall in the dollar",
-         "graded_as": "Step-by-Step only", "figure": "step 2", "depends": ["R1", "R3"], "independent": "",
+         "graded_as": "Step-by-Step only", "figure": "importer check", "depends": ["R1", "R3"], "independent": "",
          "golden": {"observed": round(fig["step 2"]["importer over exporter 2022 observed"], 3),
                     "golden fit": round(fig["step 2"]["importer over exporter 2022 golden fit"], 3)},
          "passes": {"quick": None, "careful": None,
                     "thorough": {"observed": round(fig["step 2"]["importer over exporter 2022 observed"], 3),
                                  "golden fit": round(fig["step 2"]["importer over exporter 2022 golden fit"], 3)}},
-         "precedent": ["L85", "L90"]},
+         "precedent": ["L93", "L37"]},
         {"id": "R6", "name": "the books that move to lifetime measurement", "graded_as": "Recommendation",
          "figure": "call", "depends": ["R2", "R3", "R4"], "independent": "", "golden": gc,
          "passes": {"quick": {"value": fig["route calls"]["the book's own 2026 rate"], "grade": "missed",
@@ -334,7 +347,7 @@ def effort(o, fig):
                     "careful": {"value": fig["route calls"]["both hard steps lost"], "grade": "missed",
                                 "why": "the recommendation item grades the set whole; with both hard steps short the "
                                        "set differs from the golden's"},
-                    "thorough": gc}, "precedent": ["L46", "L56"]},
+                    "thorough": gc}, "precedent": ["L63", "L76"]},
     ]
     lines = Cc["lines"]
     gold = Cc["gold"]

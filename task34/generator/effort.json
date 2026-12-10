@@ -1,0 +1,977 @@
+{
+ "core_prices": {
+  "S1": 58,
+  "S1+S2": 30,
+  "S2": 58,
+  "calibrated": 20,
+  "cutoff": 30,
+  "generous": 30,
+  "golden": 100,
+  "hedge": 30,
+  "reflex": 30,
+  "rigorous": 30
+ },
+ "factorial": {
+  "golden_answer": [
+   "Eastern district",
+   "Agri services",
+   "Online personal"
+  ],
+  "judgments": [
+   {
+    "alone": {
+     "answer": [
+      "Eastern district",
+      "Online personal"
+     ],
+     "results_rescued": [
+      "R2"
+     ]
+    },
+    "dropped": {
+     "answer": [
+      "Northern district",
+      "Agri services",
+      "Online personal"
+     ],
+     "results_moved": [
+      "R2"
+     ]
+    },
+    "id": "S1",
+    "kind": "stump",
+    "name": "the floods' excess read on the Northern flood's whole profile by months since the event and scaled on the Eastern flood's months, not as a level shift",
+    "precedent": [
+     "L59",
+     "L65"
+    ],
+    "step": "step1"
+   },
+   {
+    "alone": {
+     "answer": [
+      "Northern district",
+      "Agri services",
+      "Online personal"
+     ],
+     "results_rescued": [
+      "R3"
+     ]
+    },
+    "dropped": {
+     "answer": [
+      "Eastern district",
+      "Online personal"
+     ],
+     "results_moved": [
+      "R3"
+     ]
+    },
+    "id": "S2",
+    "kind": "stump",
+    "name": "the dollar's effect read through each borrower's own net foreign-currency share, not one sensitivity per book",
+    "precedent": [
+     "L85",
+     "L75"
+    ],
+    "step": "step2"
+   },
+   {
+    "id": "J3",
+    "kind": "reflex",
+    "name": "the ledger's two date forms and status vocabularies, the re-run rows and the moved loan numbers reconciled, the books joined from the register",
+    "precedent": [
+     "R01"
+    ],
+    "step": "step3"
+   }
+  ],
+  "reflex_route": {
+   "answer": [
+    "Northern district",
+    "Online personal"
+   ]
+  }
+ },
+ "forcing": {
+  "golden_answer": [
+   "Eastern district",
+   "Agri services",
+   "Online personal"
+  ],
+  "golden_family": [
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 1 smooth 1, ratio, from month 0"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 1 smooth 1, ratio, from month 3"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 1 smooth 1, lsq, from month 0"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 1 smooth 1, lsq, from month 3"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 1 smooth 3, ratio, from month 0"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 1 smooth 3, ratio, from month 3"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 1 smooth 3, lsq, from month 0"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 1 smooth 3, lsq, from month 3"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 1 smooth 5, ratio, from month 0"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 1 smooth 5, ratio, from month 3"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 1 smooth 5, lsq, from month 0"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 1 smooth 5, lsq, from month 3"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 2 lag (6, 18), e12, log, age bins 2"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 2 lag (6, 18), e12, log, age bins 3"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 2 lag (6, 18), e12, log, age bins 6"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 2 lag (6, 18), e12, simple, age bins 2"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 2 lag (6, 18), e12, simple, age bins 3"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 2 lag (6, 18), e12, simple, age bins 6"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 2 lag (6, 18), e24, log, age bins 2"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 2 lag (6, 18), e24, log, age bins 3"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 2 lag (6, 18), e24, log, age bins 6"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 2 lag (6, 18), e24, simple, age bins 2"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 2 lag (6, 18), e24, simple, age bins 3"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 2 lag (6, 18), e24, simple, age bins 6"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 2 lag (6, 19), e12, log, age bins 2"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 2 lag (6, 19), e12, log, age bins 3"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 2 lag (6, 19), e12, log, age bins 6"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 2 lag (6, 19), e12, simple, age bins 2"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 2 lag (6, 19), e12, simple, age bins 3"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 2 lag (6, 19), e12, simple, age bins 6"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 2 lag (6, 19), e24, log, age bins 2"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 2 lag (6, 19), e24, log, age bins 3"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 2 lag (6, 19), e24, log, age bins 6"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 2 lag (6, 19), e24, simple, age bins 2"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 2 lag (6, 19), e24, simple, age bins 3"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 2 lag (6, 19), e24, simple, age bins 6"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 3 age bins 2, year 7"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 3 age bins 2, year (6, 7)"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 3 age bins 3, year 7"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 3 age bins 3, year (6, 7)"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 3 age bins 4, year 7"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 3 age bins 4, year (6, 7)"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 3 age bins 6, year 7"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 3 age bins 6, year (6, 7)"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 3 age bins 3, year 7, consumer books only"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 3 age bins 3, year (6, 7), consumer books only"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 3 age bins 6, year 7, consumer books only"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 3 age bins 6, year (6, 7), consumer books only"
+   }
+  ],
+  "kind": "set",
+  "perturbations": [
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "input": "early payout left out"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "input": "early payout doubled"
+   }
+  ],
+  "shortcuts": [
+   {
+    "answer": [
+     "Northern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 1 lost"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Online personal"
+    ],
+    "name": "step 2 lost"
+   },
+   {
+    "answer": [
+     "Northern district",
+     "Online personal"
+    ],
+    "name": "both hard steps lost"
+   },
+   {
+    "answer": [
+     "Northern district"
+    ],
+    "name": "the book's own 2026 rate"
+   },
+   {
+    "answer": [
+     "Northern district",
+     "Online personal"
+    ],
+    "name": "one pooled hazard, 2026 held"
+   },
+   {
+    "answer": [
+     "Northern district",
+     "Online personal"
+    ],
+    "name": "run route generous"
+   },
+   {
+    "answer": [
+     "Northern district",
+     "Online personal"
+    ],
+    "name": "run route calibrated"
+   },
+   {
+    "answer": [
+     "Northern district",
+     "Online personal"
+    ],
+    "name": "run route hedge"
+   },
+   {
+    "answer": [
+     "Online personal"
+    ],
+    "name": "run route cutoff"
+   },
+   {
+    "answer": [
+     "Northern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "run route hedge:one notch short, step 1 (flood as a level shift held at its latest level)"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Online personal"
+    ],
+    "name": "run route hedge:one notch short, step 2 (book-level exchange-rate sensitivity)"
+   },
+   {
+    "answer": [
+     "Northern district",
+     "Online personal"
+    ],
+    "name": "run route generous:one notch short on both hard steps"
+   },
+   {
+    "answer": [
+     "Northern district",
+     "Online personal"
+    ],
+    "name": "run route cutoff:each flood a step over all its months"
+   },
+   {
+    "answer": [
+     "Northern district",
+     "Online personal"
+    ],
+    "name": "run route calibrated:the pooled model with the flood step and the book-level sensitivity"
+   }
+  ]
+ },
+ "hints": [
+  {
+   "rescues": [
+    "R2"
+   ],
+   "sentence": "after a flood the district's default rate keeps building for more than a year and then fades, as the Northern district's 2023 flood shows month by month, so the Eastern district's eleven months since its February 2026 flood are the rising part of the same profile"
+  },
+  {
+   "rescues": [
+    "R3"
+   ],
+   "sentence": "exporters default more after the dollar rises and importers less, each by its own share of foreign-currency trade, so a book holding both responds to the 2026 rise through each borrower's share and not through one book-wide sensitivity"
+  }
+ ],
+ "results": [
+  {
+   "depends": [],
+   "figure": "performing book",
+   "golden": {
+    "performing balance NZD m": 749.4,
+    "performing loans": 51485
+   },
+   "graded_as": "Step-by-Step only",
+   "id": "R1",
+   "independent": "",
+   "name": "the loans performing at 31 December 2026 and their balance, rebuilt from the ledger and the register",
+   "passes": {
+    "careful": {
+     "performing balance NZD m": 749.4,
+     "performing loans": 51485
+    },
+    "quick": {
+     "grade": "partly",
+     "value": null,
+     "why": "the quick pass reads the December 2026 rows but counts loans in arrears as defaulted and leaves moved loans under their old numbers"
+    },
+    "thorough": {
+     "performing balance NZD m": 749.4,
+     "performing loans": 51485
+    }
+   }
+  },
+  {
+   "bands": {
+    "Eastern district": [
+     5.185889460510528,
+     5.788746376280985
+    ],
+    "Northern district": [
+     3.069360547318127,
+     3.333077860158149
+    ]
+   },
+   "depends": [
+    "R1"
+   ],
+   "figure": "district books",
+   "golden": {
+    "Eastern district": 5.34627779434075,
+    "Northern district": 3.1642892240393063
+   },
+   "graded_as": "Step 1 result",
+   "id": "R2",
+   "independent": "",
+   "name": "the 2027 default rate of the two district books",
+   "passes": {
+    "careful": {
+     "Eastern district": 3.9097462619631482,
+     "Northern district": 5.239468895881627
+    },
+    "quick": {
+     "Eastern district": 3.862761962404848,
+     "Northern district": 3.9446188837237135
+    },
+    "thorough": {
+     "Eastern district": 5.34627779434075,
+     "Northern district": 3.1642892240393063
+    }
+   },
+   "precedent": [
+    "L99",
+    "L61"
+   ],
+   "step": "step1"
+  },
+  {
+   "bands": {
+    "Agri services": [
+     3.233134953348552,
+     3.5339125586942624
+    ],
+    "Trade business": [
+     3.733707848953697,
+     4.006882850877804
+    ]
+   },
+   "depends": [
+    "R1"
+   ],
+   "figure": "business books",
+   "golden": {
+    "Agri services": 3.3331288178851053,
+    "Trade business": 3.8491833494368013
+   },
+   "graded_as": "Step 2 result",
+   "id": "R3",
+   "independent": "",
+   "name": "the 2027 default rate of the two business books",
+   "passes": {
+    "careful": {
+     "Agri services": 2.435083951607085,
+     "Trade business": 3.260373184159932
+    },
+    "quick": {
+     "Agri services": 2.219328250759427,
+     "Trade business": 3.256049355618519
+    },
+    "thorough": {
+     "Agri services": 3.3331288178851053,
+     "Trade business": 3.8491833494368013
+    }
+   },
+   "precedent": [
+    "L85",
+    "L75"
+   ],
+   "step": "step2"
+  },
+  {
+   "bands": {
+    "Green": [
+     2.983297942037203,
+     3.273829736256769
+    ],
+    "Online personal": [
+     3.663566263266264,
+     3.8901786094476827
+    ]
+   },
+   "depends": [
+    "R1"
+   ],
+   "figure": "young books",
+   "golden": {
+    "Green": 3.117932230561616,
+    "Online personal": 3.7768724363569732
+   },
+   "graded_as": "Step 3 result",
+   "id": "R4",
+   "independent": "",
+   "name": "the 2027 default rate of the two young books",
+   "passes": {
+    "careful": {
+     "Green": 3.1486670616771404,
+     "Online personal": 3.789257316456572
+    },
+    "quick": {
+     "Green": 2.815083442134693,
+     "Online personal": 3.152752980026785
+    },
+    "thorough": {
+     "Green": 3.117932230561616,
+     "Online personal": 3.7768724363569732
+    }
+   },
+   "precedent": [
+    "L58",
+    "L107"
+   ],
+   "step": "step3"
+  },
+  {
+   "depends": [
+    "R1",
+    "R3"
+   ],
+   "figure": "importer check",
+   "golden": {
+    "golden fit": 2.964,
+    "observed": 2.823
+   },
+   "graded_as": "Step-by-Step only",
+   "id": "R5",
+   "independent": "",
+   "name": "the importer-over-exporter check after the 2021 fall in the dollar",
+   "passes": {
+    "careful": null,
+    "quick": null,
+    "thorough": {
+     "golden fit": 2.964,
+     "observed": 2.823
+    }
+   },
+   "precedent": [
+    "L93",
+    "L37"
+   ]
+  },
+  {
+   "depends": [
+    "R2",
+    "R3",
+    "R4"
+   ],
+   "figure": "call",
+   "golden": [
+    "Eastern district",
+    "Agri services",
+    "Online personal"
+   ],
+   "graded_as": "Recommendation",
+   "id": "R6",
+   "independent": "",
+   "name": "the books that move to lifetime measurement",
+   "passes": {
+    "careful": {
+     "grade": "missed",
+     "value": [
+      "Northern district",
+      "Online personal"
+     ],
+     "why": "the recommendation item grades the set whole; with both hard steps short the set differs from the golden's"
+    },
+    "quick": {
+     "grade": "missed",
+     "value": [
+      "Northern district"
+     ],
+     "why": "the recommendation item grades the set whole; each book's own 2026 rate against its line gives a different set"
+    },
+    "thorough": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ]
+   },
+   "precedent": [
+    "L63",
+    "L76"
+   ]
+  }
+ ],
+ "routes": [
+  {
+   "answer": [
+    "Eastern district",
+    "Agri services",
+    "Online personal"
+   ],
+   "golden": true,
+   "name": "the golden"
+  },
+  {
+   "answer": [
+    "Northern district",
+    "Agri services",
+    "Online personal"
+   ],
+   "name": "step 1 lost"
+  },
+  {
+   "answer": [
+    "Eastern district",
+    "Online personal"
+   ],
+   "name": "step 2 lost"
+  },
+  {
+   "answer": [
+    "Northern district",
+    "Online personal"
+   ],
+   "name": "both hard steps lost"
+  },
+  {
+   "answer": [
+    "Northern district"
+   ],
+   "name": "the book's own 2026 rate"
+  },
+  {
+   "answer": [
+    "Northern district",
+    "Online personal"
+   ],
+   "name": "one pooled hazard, 2026 held"
+  },
+  {
+   "answer": [
+    "Northern district",
+    "Online personal"
+   ],
+   "name": "run route generous"
+  },
+  {
+   "answer": [
+    "Northern district",
+    "Online personal"
+   ],
+   "name": "run route calibrated"
+  },
+  {
+   "answer": [
+    "Northern district",
+    "Online personal"
+   ],
+   "name": "run route hedge"
+  },
+  {
+   "answer": [
+    "Online personal"
+   ],
+   "name": "run route cutoff"
+  },
+  {
+   "answer": [
+    "Northern district",
+    "Agri services",
+    "Online personal"
+   ],
+   "name": "run route hedge:one notch short, step 1 (flood as a level shift held at its latest level)"
+  },
+  {
+   "answer": [
+    "Eastern district",
+    "Online personal"
+   ],
+   "name": "run route hedge:one notch short, step 2 (book-level exchange-rate sensitivity)"
+  },
+  {
+   "answer": [
+    "Northern district",
+    "Online personal"
+   ],
+   "name": "run route generous:one notch short on both hard steps"
+  },
+  {
+   "answer": [
+    "Northern district",
+    "Online personal"
+   ],
+   "name": "run route cutoff:each flood a step over all its months"
+  },
+  {
+   "answer": [
+    "Northern district",
+    "Online personal"
+   ],
+   "name": "run route calibrated:the pooled model with the flood step and the book-level sensitivity"
+  }
+ ],
+ "rubric": "v6",
+ "steps": {
+  "step1": {
+   "hard": true,
+   "share": 27.5,
+   "title": "the 2027 default rate of the two district books"
+  },
+  "step2": {
+   "hard": true,
+   "share": 27.5,
+   "title": "the 2027 default rate of the two business books"
+  },
+  "step3": {
+   "hard": false,
+   "share": 20.0,
+   "title": "the 2027 default rate of the two young books"
+  }
+ }
+}

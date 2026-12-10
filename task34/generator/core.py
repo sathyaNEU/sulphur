@@ -47,9 +47,9 @@ TITLE = {"east": "Eastern district", "north": "Northern district", "trade": "Tra
 # per book: loans on book at January 2019, new loans a month, first month written, base monthly hazard, region event
 DIALS = {
     "east":   dict(n0=11000, inflow=270, start=0,  base=0.00160, event=85, amp=2.2, sc=1.33),
-    "north":  dict(n0=11500, inflow=280, start=0,  base=0.00195, event=48, amp=2.0, sc=1.07),
+    "north":  dict(n0=11500, inflow=280, start=0,  base=0.00195, event=48, amp=2.0, sc=0.98),
     "trade":  dict(n0=7600,  inflow=180, start=0,  base=0.00205, emean=0.0, esd=0.62, sc=1.08),
-    "agri":   dict(n0=7200,  inflow=170, start=0,  base=0.00150, emean=0.35, esd=0.60, sc=1.10),
+    "agri":   dict(n0=7200,  inflow=170, start=0,  base=0.00150, emean=0.20, esd=0.70, sc=0.96),
     "green":  dict(n0=0,     inflow=520, start=80, base=0.00220, sc=1.0),
     "online": dict(n0=0,     inflow=420, start=72, base=0.00235, sc=0.73),
 }
@@ -82,8 +82,34 @@ def flood(m):
     return np.where(m < 0, 0.0, SPIKE * spike + wave)
 
 
+FX_SEED = SEED + 61     # the index's month-to-month movement: its own stream, never the main one
+FX_LEVEL = 71.0         # the published index's points at the path's 1.00
+FX_AR, FX_SD = 0.55, 0.0032
+
+
+def fx_points():
+    """The trade-weighted index as published, index points, monthly January 2019 to December 2026: the path below
+    times the month-to-month movement every published monthly average carries (an AR(1) in logs, coefficient 0.55,
+    innovation sd 0.0032, on its own stream), at two decimals. The pack publishes these 96 values as they are."""
+    rng = np.random.default_rng(FX_SEED)
+    wig = np.zeros(T_OBS)
+    x = 0.0
+    for t in range(T_OBS):
+        x = FX_AR * x + rng.normal(0, FX_SD)
+        wig[t] = x
+    raw = FX_LEVEL * fx_trend()[:T_OBS] * np.exp(wig)
+    return np.array([float("%.2f" % v) for v in raw])
+
+
 def fx_path():
-    """The trade-weighted exchange rate index, monthly, January 2019 to December 2027 (held from December 2026)."""
+    """The index as core.py reads it: the published points over 71, January 2019 to December 2026, held at December
+    2026 through 2027 (the policy's 2027 setting). The world's hazards and every estimator read this one array."""
+    pts = fx_points()
+    return np.concatenate([pts, np.full(T_ALL - T_OBS, pts[-1])]) / FX_LEVEL
+
+
+def fx_trend():
+    """The index's path under the monthly movement, January 2019 to December 2027 (held from December 2026)."""
     x = np.ones(T_ALL)
     for t in range(T_ALL):
         if t < 24:
@@ -468,12 +494,16 @@ def young_forms(W, P, mask):
 
 
 def own_2026(W, b):
-    """The book's own default rate over 2026, by balance at December 2025 (the short route for every book)."""
+    """The book's own default rate over 2026 (the short route for every book): the loans performing at December 2025
+    (on the books by then, and neither defaulted, paid out nor past their last instalment by its end) that defaulted
+    in 2026, by their scheduled balance at December 2025 (the annuity at the book rate, as the ledger carries it)."""
     w = W[b]
-    on = w["at_risk"][:, 84]
-    d26 = w["defaulted"] & (w["exit_t"] >= 84) & (w["exit_t"] < 96)
-    a84 = 83 - w["o"]
-    bal = w["amount"] * np.clip(1 - np.clip(a84, 0, TERM) / TERM, 0, 1)
+    o, ex = w["o"], w["exit_t"]
+    t83 = T_OBS - 13
+    on = (o <= t83) & (ex > t83) & (o + TERM - 1 > t83)
+    r = 0.089 / 12
+    bal = w["amount"] * ((1 + r) ** TERM - (1 + r) ** np.clip(t83 - o + 1, 0, TERM)) / ((1 + r) ** TERM - 1)
+    d26 = w["defaulted"] & (ex >= t83 + 1) & (ex < T_OBS)
     return 100.0 * float(np.sum(bal[on] * d26[on]) / max(np.sum(bal[on]), 1.0))
 
 

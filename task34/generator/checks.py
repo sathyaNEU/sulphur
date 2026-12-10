@@ -214,9 +214,24 @@ def main():
     ok("R4a the declarations hold minor events in other districts and years beside the two floods",
        len(dec) >= 15 and len({r["declared"][:4] for r in dec}) >= 7, "%d declarations" % len(dec))
     fl = pd.read_csv(os.path.join(TGT, F["flows"]), dtype={"customer_no": str, "receipts_nzd": float})
-    sig = fl[fl["currency"] == "NZD"].groupby("customer_no")["receipts_nzd"].apply(lambda v: round(float(v.sum()), 2))
-    ok("R4b no copied block: no two business customers share their NZD receipts", sig.is_unique,
-       "%d customers" % len(sig))
+    nzd = fl[fl["currency"] == "NZD"]
+    sig = nzd.groupby("customer_no")["receipts_nzd"].apply(lambda v: round(float(v.sum()), 2))
+    # a copied block is the same run of quarterly amounts under two customers (two totals can meet by chance at
+    # forty-eight thousand customers, two runs of eight or more quarters cannot)
+    seq = nzd[nzd["receipts_nzd"] > 0].groupby("customer_no")["receipts_nzd"].apply(
+        lambda v: tuple(round(float(a), 2) for a in v))
+    paid = seq
+    # the customers with no NZD receipts at all are the pure exporters: every receipt in foreign currency in every
+    # quarter, the shares the process clips at one; positive control, that group is the exporters at the clip
+    pure = set(sig.index[sig == 0])
+    clip = set()
+    for b in ("trade", "agri"):
+        w, x = WD.world()[0][b], WD.world()[1][b]
+        at1 = (w["e_obs12"] >= 1.0) & (w["e_obs24"] >= 1.0)
+        clip |= {str(c) for c in x["cust"][at1]}
+    ok("R4b no copied block: no two business customers with NZD receipts share their run of quarterly receipts, and "
+       "the customers with none are the pure exporters", paid.is_unique and pure <= clip and len(pure) > 0,
+       "%d customers with NZD receipts, %d pure exporters" % (len(paid), len(pure)))
     del fl
     # R5 no one thing
     ok("R5a each flood shows in its own district; the dollar's effect in both business books",
@@ -297,7 +312,7 @@ def main():
     ok("S4 the index runs to December 2026 and no further", tw[-1]["month"] == "2026-12")
     ok("S5 no declaration dated after the as-of", max(r["terminated"] for r in dec) < meta["as_of"])
     amts = reg["amount_nzd"].astype(float)
-    ok("S6 loan amounts at a physical scale (NZD 1,000 to 500,000)", amts.min() >= 500 and amts.max() <= 500000,
+    ok("S6 loan amounts at a physical scale (NZD 1,000 to 500,000)", amts.min() >= 1000 and amts.max() <= 500000,
        "%.0f to %.0f" % (amts.min(), amts.max()))
     people = set(WD.PEOPLE.values()) | set(WD.OTHERS)
     ok("S7 personas from guard.py names, no placeholders", not [p for p in people if re.search(
