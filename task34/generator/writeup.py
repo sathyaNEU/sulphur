@@ -96,7 +96,7 @@ def step1():
     return "\n".join([
         "**Independent step 1: the 2027 default rate of the two district books**",
         "1. From `loan_month_ledger_2019_2026.csv` (%s rows; dates in day-month-year and one-letter statuses before "
-        "the April 2021 migration; the %s reversal re-run rows set aside, the month-end row kept) joined to "
+        "the April 2021 migration; the first row of each loan-month kept and the %s reversal re-run rows that repeat it set aside, the two never differing on default) joined to "
         "`loan_register.csv` (the %s loans moved to a new number followed under their first number, CRP-07 section 3.5): "
         "%s loans performing at 31 December 2026, NZD %s million, and %s loan-months at risk from January 2019 with "
         "%s defaults (90 days past due or written off, CRP-07 section 3.1)."
@@ -154,7 +154,8 @@ def step2():
         % (vs(bl, "trade"), vs(bl, "agri"), p3(S2["importer over exporter 2022 observed"]),
            p3(S2["importer over exporter 2022 book-level fit"]), p3(S2["importer over exporter 2022 golden fit"])),
         "4. Fitted the hazard on book, grade, three-month age bins and calendar year with each borrower's share times "
-        "the index's log move from 18 to 6 months back (%s per unit); a likelihood-ratio test admits the moves "
+        "the index's log move from 18 to 6 months back (%s per unit; loan-month cells by book, grade, age bin, month and "
+        "share to the nearest tenth, each cell at its loans' mean share); a likelihood-ratio test admits the moves "
         "from %s months back and refuses the other windows tried by %s to %s in log-likelihood. Each borrower "
         "carried through its months in 2027 with the index held at December 2026, early repayment competing, maturity "
         "ending exposure."
