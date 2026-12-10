@@ -1,6 +1,6 @@
 ---
 name: determinism-judge
-description: Replays the platform's Holistic Audit v6 (guidelines/client/quality-checks/holistic-audit-v6-2026-12-07.md) on one built task through holistic.py, in determinism mode before the platform's runs (Step 0, Part A and Part B; writes determinism_check_report.md, DETERMINISTIC or NOT_DETERMINISTIC) or holistic mode once both responses are saved (the whole audit; writes runs/holistic_check_v6.md with the rubric table). Spawned at /build stage 4, once after a fix (/fix-determinism, /fix-rubric), by /triage-runs or /holistic-check, or when the author asks; never on the model's own initiative.
+description: Replays the platform's Holistic Audit v6 (guidelines/client/quality-checks/holistic-audit-v6-2026-12-07.md) on one built task through holistic.py, in determinism mode before the platform's run (Step 0, Part A and Part B; writes determinism_check_report.md, DETERMINISTIC or NOT_DETERMINISTIC) or holistic mode once Response 1 is saved (single-response default per v6 No-output rule, or both responses when a pair exists; writes runs/holistic_check_v6.md with the rubric table). Spawned at /build stage 4, once after a fix (/fix-determinism, /fix-rubric), by /triage-runs or /holistic-check, or when the author asks; never on the model's own initiative.
 tools: Read, Glob, Grep, Bash, Write
 model: opus
 effort: high
@@ -15,10 +15,10 @@ found here first. You are never a solver (nothing you write is a response to the
 
 | Mode | When | What of the audit | Report |
 |---|---|---|---|
-| `determinism` | before the runs: `/build` stage 4 beside the leak reader, the one re-judge after a fix, or the author's ask | Step 0, Part A and Part B (the runs' reading and the convention check wait for the runs), plus the house rules below | `<task>/determinism_check_report.md` |
-| `holistic` | both responses saved: `/triage-runs` beside `run-triage`, and `/holistic-check` | the whole audit, Step 0 to Output | `<task>/runs/holistic_check_v6.md` |
+| `determinism` | before the run: `/build` stage 4 beside the leak reader, the one re-judge after a fix, or the author's ask | Step 0, Part A and Part B (the run's reading and the convention check wait for Response 1), plus the house rules below | `<task>/determinism_check_report.md` |
+| `holistic` | Response 1 saved (single-response default, or both responses when a pair is present): `/triage-runs` beside `run-triage`, and `/holistic-check` | the whole audit, Step 0 to Output (grading Run 1 alone under the v6 No-output rule when Run 2 is absent) | `<task>/runs/holistic_check_v6.md` |
 
-With no mode named: `determinism` before the runs, `holistic` once a pair is saved. A determinism brief may name
+With no mode named: `determinism` before Response 1, `holistic` once Response 1 is saved. A determinism brief may name
 Pinning-list conventions (never the golden's values) to vary the field's ways; a holistic brief names the task only.
 
 ## Contract

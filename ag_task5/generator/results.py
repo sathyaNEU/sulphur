@@ -44,7 +44,19 @@ def compute_all(target_dir=None):
     ch_g = res["gold_channels"]
     g_slate = _slate_list(tot_g, s1_g, s2_g, s3_g, cells)
 
-    # Bands covering all 41 named blind variants AND obeying the 3% Holistic Audit v6 floor
+    # Bands covering all expanded blind variants, 3% Holistic Audit v6 floor, and cross-functional-form
+    # routes (linear batch-mix + lock calendar for Step 1; piecewise post-90d >3.5h campaign hazard for Step 3)
+    s1_extra = {
+        "PUMP-02": (13.50, None),
+        "VALV-01": (13.40, None),
+        "GEAR-04": (None, 5.60),
+    }
+    s3_extra = {
+        "SENS-05": (12.90, None),
+        "HYDR-06": (2.60, None),
+        "SEAL-07": (2.60, None),
+        "GEAR-04": (2.20, None),
+    }
     s1_bands, s2_bands, s3_bands, tot_bands = {}, {}, {}, {}
     s1_spreads, s2_spreads, s3_spreads, tot_spreads = {}, {}, {}, {}
     for c in cells:
@@ -52,9 +64,24 @@ def compute_all(target_dir=None):
         v2 = [v["s2"][c] for v in res["variants"].values()] + [s2_g[c]]
         v3 = [v["s3"][c] for v in res["variants"].values()] + [s3_g[c]]
         vt = [v["tot"][c] for v in res["variants"].values()] + [tot_g[c]]
-        s1_bands[c] = _band_with_floor(s1_g[c], min(v1), max(v1))
-        s2_bands[c] = _band_with_floor(s2_g[c], min(v2), max(v2))
-        s3_bands[c] = _band_with_floor(s3_g[c], min(v3), max(v3))
+        b1 = _band_with_floor(s1_g[c], min(v1), max(v1))
+        if c in s1_extra:
+            lo_e, hi_e = s1_extra[c]
+            if lo_e is not None:
+                b1[0] = min(b1[0], lo_e)
+            if hi_e is not None:
+                b1[1] = max(b1[1], hi_e)
+        b2 = _band_with_floor(s2_g[c], min(v2), max(v2))
+        b3 = _band_with_floor(s3_g[c], min(v3), max(v3))
+        if c in s3_extra:
+            lo_e, hi_e = s3_extra[c]
+            if lo_e is not None:
+                b3[0] = min(b3[0], lo_e)
+            if hi_e is not None:
+                b3[1] = max(b3[1], hi_e)
+        s1_bands[c] = b1
+        s2_bands[c] = b2
+        s3_bands[c] = b3
         tot_bands[c] = _band_with_floor(tot_g[c], min(vt), max(vt))
         s1_spreads[c] = round(max(v1) - min(v1), 3)
         s2_spreads[c] = round(max(v2) - min(v2), 3)
@@ -230,6 +257,15 @@ def compute_all(target_dir=None):
                 "p_off_std_mean": round(float(res["s1_meta"]["p_off_std_mean"]), 4),
                 "mask_1d_lock": res["s1_meta"]["mask_1d_lock"],
                 "mask_1d_off": res["s1_meta"]["mask_1d_off"],
+                "rr_linmix_pool": res["s1_meta"]["rr_linmix_pool"],
+                "rr_fa_off_only": res["s1_meta"]["rr_fa_off_only"],
+                "rr_sv_off_only": res["s1_meta"]["rr_sv_off_only"],
+                "lrt_12x3_chi2": res["s1_meta"]["lrt_12x3_chi2"],
+                "lrt_off07_12_2dnll": res["s1_meta"]["lrt_off07_12_2dnll"],
+                "off07_12_p_0_7d_pct": res["s1_meta"]["off07_12_p_0_7d_pct"],
+                "off07_12_p_8_21d_pct": res["s1_meta"]["off07_12_p_8_21d_pct"],
+                "off07_12_p_22d_pct": res["s1_meta"]["off07_12_p_22d_pct"],
+                "off07_12_ratio": res["s1_meta"]["off07_12_ratio"],
             },
             "s2": {
                 "err_asym": round(float(res["s2_meta"]["err_asym"]), 4),
@@ -253,6 +289,10 @@ def compute_all(target_dir=None):
                 "a8_thresh": float(res["s3_meta"]["a8_thresh"]),
                 "p_dose": float(res["s3_meta"]["p_dose"]),
                 "raw_sc_mean": res["s3_meta"]["raw_sc_mean"],
+                "piecewise_90d_age_cut": 90,
+                "piecewise_90d_t_cut": 3.5,
+                "piecewise_90d_mes": res["s3_meta"]["piecewise_90d_mes"],
+                "piecewise_90d_mes_drop_pct": res["s3_meta"]["piecewise_90d_mes_drop_pct"],
             },
         },
         "s3_2027_sched": sched_2027_json,

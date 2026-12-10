@@ -58,16 +58,16 @@
       },
       "bands": {
         "PUMP-02": [
-          17.35,
+          13.5,
           20.99
         ],
         "VALV-01": [
-          16.26,
+          13.4,
           18.91
         ],
         "GEAR-04": [
           3.53,
-          4.78
+          5.6
         ]
       },
       "passes": {
@@ -159,11 +159,11 @@
       },
       "bands": {
         "SENS-05": [
-          13.32,
+          12.9,
           14.33
         ],
         "HYDR-06": [
-          2.77,
+          2.6,
           3.29
         ]
       },
@@ -497,6 +497,30 @@
         ]
       },
       {
+        "name": "V_S1_linear_mix_cr",
+        "answer": [
+          "ACTU-03: Mandatory Workstation Redesign (Cognitive Assembly Error)",
+          "GEAR-04: Routine Ergonomic Monitoring",
+          "HYDR-06: Routine Ergonomic Monitoring",
+          "PUMP-02: Mandatory Workstation Redesign (Musculoskeletal Overexertion)",
+          "SEAL-07: Routine Ergonomic Monitoring",
+          "SENS-05: Mandatory Workstation Redesign (Hand-Arm Tooling)",
+          "VALV-01: Mandatory Workstation Redesign (Musculoskeletal Overexertion)"
+        ]
+      },
+      {
+        "name": "V_S1_linear_mix_sep",
+        "answer": [
+          "ACTU-03: Mandatory Workstation Redesign (Cognitive Assembly Error)",
+          "GEAR-04: Routine Ergonomic Monitoring",
+          "HYDR-06: Routine Ergonomic Monitoring",
+          "PUMP-02: Mandatory Workstation Redesign (Musculoskeletal Overexertion)",
+          "SEAL-07: Routine Ergonomic Monitoring",
+          "SENS-05: Mandatory Workstation Redesign (Hand-Arm Tooling)",
+          "VALV-01: Mandatory Workstation Redesign (Musculoskeletal Overexertion)"
+        ]
+      },
+      {
         "name": "V_S2_badge_exit_km",
         "answer": [
           "ACTU-03: Mandatory Workstation Redesign (Cognitive Assembly Error)",
@@ -798,6 +822,18 @@
       },
       {
         "name": "V_S3_daily_eval",
+        "answer": [
+          "ACTU-03: Mandatory Workstation Redesign (Cognitive Assembly Error)",
+          "GEAR-04: Routine Ergonomic Monitoring",
+          "HYDR-06: Routine Ergonomic Monitoring",
+          "PUMP-02: Mandatory Workstation Redesign (Musculoskeletal Overexertion)",
+          "SEAL-07: Routine Ergonomic Monitoring",
+          "SENS-05: Mandatory Workstation Redesign (Hand-Arm Tooling)",
+          "VALV-01: Mandatory Workstation Redesign (Musculoskeletal Overexertion)"
+        ]
+      },
+      {
+        "name": "V_S3_piecewise_90d",
         "answer": [
           "ACTU-03: Mandatory Workstation Redesign (Cognitive Assembly Error)",
           "GEAR-04: Routine Ergonomic Monitoring",

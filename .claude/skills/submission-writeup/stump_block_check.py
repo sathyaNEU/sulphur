@@ -62,29 +62,47 @@ def norm(s):
 
 def find_runs(d):
     rdir = os.path.join(d, "runs")
+    try:
+        pj = json.load(open(os.path.join(d, "pipeline.json"), encoding="utf-8"))
+        rj = pj.get("runs") or {}
+        files = rj.get("files") or []
+        if isinstance(files, list) and files:
+            paths = [os.path.join(d, f) for f in files[:2]]
+            have = [os.path.exists(p) for p in paths]
+            if len(paths) == 1:
+                return paths, have, True
+            return paths, have, False
+    except Exception:
+        pass
     for a, b in PAIRS:
         pa, pb = os.path.join(rdir, a), os.path.join(rdir, b)
-        if os.path.exists(pa) or os.path.exists(pb):
-            return [pa, pb], [os.path.exists(pa), os.path.exists(pb)]
-    return [os.path.join(rdir, "run1.md"), os.path.join(rdir, "run2.md")], [False, False]
+        if os.path.exists(pa) and os.path.exists(pb):
+            return [pa, pb], [True, True], False
+        if os.path.exists(pa):
+            return [pa], [True], True
+        if os.path.exists(pb):
+            return [pa, pb], [False, True], False
+    return [os.path.join(rdir, "run1.md")], [False], True
 
 
 def check(d):
-    runs, have = find_runs(d)
+    runs, have, single = find_runs(d)
     if not any(have):
-        return "PASS", "no response on file yet; the block is written once both are saved"
-    status, void, single = "", None, False
+        return "PASS", "no response on file yet; the block is written once Response 1 is saved"
+    status, void, has_active_files = "", None, False
     try:
         pj = json.load(open(os.path.join(d, "pipeline.json"), encoding="utf-8"))
         rj = pj.get("runs") or {}
         status, void = str(pj.get("status", "")).upper(), rj.get("void")
-        single = bool(rj.get("single_response")) or (isinstance(rj.get("files"), list) and len(rj["files"]) == 1)
+        has_active_files = bool(rj.get("files"))
+        if rj.get("single_response") is True:
+            single = True
     except Exception:
         pass
-    if void:
-        return "PASS", "the pair on file is recorded void in pipeline.json (%s)" % str(void)[:90]
+    if void and not has_active_files:
+        return "PASS", "the run(s) on file are recorded void in pipeline.json (%s)" % str(void)[:90]
     if status not in BOUND + AFTER:
-        return "WARN", ("responses are on file at status %s: if they are the current pack's pair, set status RUNS "
+        return "WARN", ("response(s) are on file at status %s: if they are the current pack's run(s), set status RUNS "
                         "and write the block now; if an earlier cut's, archive them or record runs.void"
                         % (status or "unknown"))
     level, msg = content(d, runs, have, single=single)

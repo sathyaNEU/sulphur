@@ -1,9 +1,10 @@
 {
   "task": "ag_task5",
   "architecture": "v5",
-  "stage": "READY",
-  "status": "READY",
+  "stage": "RUNS",
+  "status": "RUNS",
   "ready_date": "2026-12-09",
+  "prompt_rewritten": true,
   "domain": "human-factors-ergonomics",
   "subdomain": "safety-incident-error-analysis",
   "analysis_type": "root-cause",
@@ -36,14 +37,25 @@
     "manifest_md5": {
       "prompt.txt": "ca44c9c81ac40be877b01dbf0394688d",
       "target.zip": "7a9c03163907849254c4c6f865255729",
-      "golden.zip": "a2f091e1999db474c771f8e724e1db87",
-      "golden_xlsx": "59158a342b281a88b5bb880672b3e0f9",
-      "submission.md": "f1ce222911913a4613c99f885ca85478"
+      "golden.zip": "122f0135ad4c90a071c4cbe0a857aca7",
+      "golden_xlsx": "0e5b87bb85b338b8bc3f519ac01a4682",
+      "submission.md": "a749b3a0308bba80336329cd54617c94"
     }
   },
   "runs": {
-    "files": [],
-    "triage": null,
+    "single_response": true,
+    "files": [
+      "runs/arch5_run1.md"
+    ],
+    "triage": "SUBMIT (single-response mode on runs/arch5_run1.md; OFF_CALL 0/15 [only designated SENS-05, missed PUMP-02, VALV-01, ACTU-03]; stumped 2 of 3 independent hard steps: Step 1 0/25 [dismissed plant_safety_calendar_2024_2026.csv, chi2=605.4 p=1.76e-112, PUMP-02 10.77 vs 18.44, VALV-01 12.23 vs 16.77, GEAR-04 7.69 vs 4.25] and Step 2 0/25 [5-for-5 undefeated zero-attrition miss across all 7 cells, ACTU-03 12.38 vs 15.50]; cracked Step 3 SENS-05 13.44 via piecewise post-90d >3.5h gate [R125]; How is each model stumped? pasted directly after Final Recommendation in submission.md)",
+    "scores": {
+      "run1_v6_pred": 0.42,
+      "run1_v6_strict_no_files": 0.10,
+      "triage_strict": 22.5,
+      "triage_generous": 35.0,
+      "run2": null
+    },
+    "triage_report": "runs/triage.md",
     "void": [
       "runs/arch1_run1.md",
       "runs/arch2_run1.md",
@@ -52,6 +64,52 @@
       "runs/arch4_run1.md"
     ]
   },
+  "holistic": [
+    {
+      "date": "2026-12-09",
+      "mode": "holistic",
+      "single_response": true,
+      "report": "runs/holistic_check_v6.md",
+      "verdict": "passed",
+      "score": 5,
+      "failed_checks": [],
+      "correctness": "passed",
+      "determinism": "pinned",
+      "rubric": {
+        "run1": 0.42,
+        "run2": null,
+        "mean": 0.42,
+        "stumped": [
+          "Item 1 (Rec, 15 pts)",
+          "Item 2 (Step 1 PUMP-02 & VALV-01, 18 pts)",
+          "Item 4 (Step 2 ACTU-03 & SEAL-07, 18 pts)",
+          "Item 5 (Step 2 remaining 5 cells, 7 pts)"
+        ]
+      },
+      "steps": {
+        "independent": 3,
+        "hard": 3,
+        "labels": true,
+        "heaviest_share": 25,
+        "largest_item": 18
+      },
+      "first_break": {
+        "run1": "unfinished_or_dismissed",
+        "run2": null
+      },
+      "must_fix": [
+        "Resolved in refreshed submission.md (a749b3a0308bba80336329cd54617c94) and golden.zip (122f0135ad4c90a071c4cbe0a857aca7): added linear additive batch-mix CR + lock valid route and widened Step 1 bands (PUMP-02 13.50, VALV-01 13.40, GEAR-04 5.60).",
+        "Resolved: added officer-only capture-recapture omitting plant_safety_calendar_2024_2026.csv to Tempting wrong approaches pinned by 3.94x Officer 07-12 pre-lock capture drop (2*dNLL=562.6, 12x3 LRT chi2=605.4) and F1 MSE 2.911 vs 1.707.",
+        "Resolved: added piecewise post-90d >3.5h campaign tooling hazard valid route and widened Step 3 lower bounds (SENS-05 12.90, HYDR-06 2.60, SEAL-07 2.60, GEAR-04 2.20)."
+      ],
+      "md5": {
+        "prompt.txt": "ca44c9c81ac40be877b01dbf0394688d",
+        "target.zip": "7a9c03163907849254c4c6f865255729",
+        "submission.md_audited": "f1ce222911913a4613c99f885ca85478",
+        "submission.md_refreshed": "a749b3a0308bba80336329cd54617c94"
+      }
+    }
+  ],
   "v1_archived": {
     "date": "2026-12-08",
     "runs": [

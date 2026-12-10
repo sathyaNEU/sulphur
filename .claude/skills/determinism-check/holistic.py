@@ -130,10 +130,8 @@ def strip_house_header(text):
 
 def find_pair(d):
     runs = os.path.join(d, "runs")
-    single = False
     try:
         rj = json.load(open(os.path.join(d, "pipeline.json"))).get("runs") or {}
-        single = bool(rj.get("single_response"))
         files = rj.get("files") or []
         if len(files) == 2 and all(os.path.isfile(os.path.join(d, f)) for f in files):
             return [os.path.join(d, f) for f in files], "pipeline.json runs.files"
@@ -145,7 +143,7 @@ def find_pair(d):
         pa, pb = os.path.join(runs, a), os.path.join(runs, b)
         if os.path.isfile(pa) and os.path.isfile(pb):
             return [pa, pb], "runs/%s and runs/%s" % (a, b)
-        if single and os.path.isfile(pa):
+        if os.path.isfile(pa):
             return [pa], "runs/%s (single response)" % a
     return None, None
 

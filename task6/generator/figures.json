@@ -1,1444 +1,1337 @@
 {
- "bands": {
-  "1": {
-   "Bryn Heulog": [
-    22.8,
-    27.2
-   ],
-   "Cwm Tawel": [
-    19.3,
-    22.9
-   ],
-   "Glan-y-Don": [
-    92.4,
-    119.8
-   ],
-   "Maes Derw": [
-    36.9,
-    44.6
-   ],
-   "Pen-y-Bryn": [
-    16.7,
-    19.9
-   ],
-   "Tan-y-Coed": [
-    20.2,
-    24.6
-   ]
-  },
-  "2": {
-   "Bryn Heulog": [
-    901.9,
-    1026.4
-   ],
-   "Cwm Tawel": [
-    705.8,
-    843.5
-   ],
-   "Glan-y-Don": [
-    630.7,
-    699.7
-   ],
-   "Maes Derw": [
-    431.4,
-    474.7
-   ],
-   "Pen-y-Bryn": [
-    910.6,
-    1033.3
-   ],
-   "Tan-y-Coed": [
-    1154.0,
-    1316.3
-   ]
-  },
-  "3": {
-   "Bryn Heulog": [
-    157.2,
-    181.3
-   ],
-   "Cwm Tawel": [
-    195.7,
-    212.9
-   ],
-   "Glan-y-Don": [
-    177.6,
-    225.2
-   ],
-   "Maes Derw": [
-    508.1,
-    559.1
-   ],
-   "Pen-y-Bryn": [
-    388.5,
-    445.6
-   ],
-   "Tan-y-Coed": [
-    522.0,
-    574.4
-   ]
-  }
- },
- "battery": {
-  "every variant files the call": true,
-  "hours range": {
-   "Bryn Heulog": [
-    2700.0,
-    2783.0
-   ],
-   "Cwm Tawel": [
-    2343.0,
-    2413.0
-   ],
-   "Glan-y-Don": [
-    3255.0,
-    3354.0
-   ],
-   "Maes Derw": [
-    2777.0,
-    2823.0
-   ],
-   "Pen-y-Bryn": [
-    3175.0,
-    3308.0
-   ],
-   "Tan-y-Coed": [
-    4095.0,
-    4223.0
-   ]
-  },
-  "variants": 24
- },
- "boiler-years": 282236,
- "call": {
-  "Bryn Heulog": 2,
-  "Cwm Tawel": 2,
-  "Glan-y-Don": 3,
-  "Maes Derw": 2,
-  "Pen-y-Bryn": 3,
-  "Tan-y-Coed": 3
- },
- "call list": {
-  "Bryn Heulog": 2,
-  "Cwm Tawel": 2,
-  "Glan-y-Don": 3,
-  "Maes Derw": 2,
-  "Pen-y-Bryn": 3,
-  "Tan-y-Coed": 3
- },
- "engineer-days": 17409,
- "engineers in all": 15,
- "flatness": 1.028,
- "forms": {
-  "step1": {
-   "age_only": {
-    "Bryn Heulog": 15.9,
-    "Cwm Tawel": 14.2,
-    "Glan-y-Don": 60.1,
-    "Maes Derw": 23.0,
-    "Pen-y-Bryn": 12.4,
-    "Tan-y-Coed": 12.4
-   },
-   "area_fx": {
-    "Bryn Heulog": 16.0,
-    "Cwm Tawel": 11.4,
-    "Glan-y-Don": 73.3,
-    "Maes Derw": 24.3,
-    "Pen-y-Bryn": 11.0,
-    "Tan-y-Coed": 13.3
-   },
-   "band2": {
-    "Bryn Heulog": 25.2,
-    "Cwm Tawel": 21.3,
-    "Glan-y-Don": 102.2,
-    "Maes Derw": 41.0,
-    "Pen-y-Bryn": 18.6,
-    "Tan-y-Coed": 22.4
-   },
-   "band3": {
-    "Bryn Heulog": 24.8,
-    "Cwm Tawel": 20.8,
-    "Glan-y-Don": 100.8,
-    "Maes Derw": 40.2,
-    "Pen-y-Bryn": 18.2,
-    "Tan-y-Coed": 22.1
-   },
-   "cutoff": {
-    "Bryn Heulog": 20.3,
-    "Cwm Tawel": 17.7,
-    "Glan-y-Don": 81.2,
-    "Maes Derw": 31.9,
-    "Pen-y-Bryn": 15.5,
-    "Tan-y-Coed": 17.1
-   },
-   "deciles": {
-    "Bryn Heulog": 24.8,
-    "Cwm Tawel": 20.8,
-    "Glan-y-Don": 98.9,
-    "Maes Derw": 39.4,
-    "Pen-y-Bryn": 18.2,
-    "Tan-y-Coed": 21.4
-   },
-   "effective": {
-    "Bryn Heulog": 46.3,
-    "Cwm Tawel": 38.3,
-    "Glan-y-Don": 195.5,
-    "Maes Derw": 81.0,
-    "Pen-y-Bryn": 33.7,
-    "Tan-y-Coed": 43.9
-   },
-   "fitting": {
-    "Bryn Heulog": 10.9,
-    "Cwm Tawel": 9.7,
-    "Glan-y-Don": 41.0,
-    "Maes Derw": 15.7,
-    "Pen-y-Bryn": 8.5,
-    "Tan-y-Coed": 8.4
-   },
-   "from2018": {
-    "Bryn Heulog": 25.5,
-    "Cwm Tawel": 21.5,
-    "Glan-y-Don": 103.3,
-    "Maes Derw": 41.4,
-    "Pen-y-Bryn": 18.7,
-    "Tan-y-Coed": 22.7
-   },
-   "from2018b2": {
-    "Bryn Heulog": 25.0,
-    "Cwm Tawel": 21.1,
-    "Glan-y-Don": 101.2,
-    "Maes Derw": 40.6,
-    "Pen-y-Bryn": 18.4,
-    "Tan-y-Coed": 22.2
-   },
-   "golden": {
-    "Bryn Heulog": 25.6,
-    "Cwm Tawel": 21.6,
-    "Glan-y-Don": 103.8,
-    "Maes Derw": 41.6,
-    "Pen-y-Bryn": 18.8,
-    "Tan-y-Coed": 22.8
-   },
-   "over": {
-    "Bryn Heulog": 46.3,
-    "Cwm Tawel": 38.3,
-    "Glan-y-Don": 195.5,
-    "Maes Derw": 81.0,
-    "Pen-y-Bryn": 33.7,
-    "Tan-y-Coed": 43.9
-   },
-   "proportional": {
-    "Bryn Heulog": 20.6,
-    "Cwm Tawel": 17.8,
-    "Glan-y-Don": 80.6,
-    "Maes Derw": 31.7,
-    "Pen-y-Bryn": 15.5,
-    "Tan-y-Coed": 17.1
-   },
-   "prorata": {
-    "Bryn Heulog": 28.6,
-    "Cwm Tawel": 18.5,
-    "Glan-y-Don": 65.7,
-    "Maes Derw": 45.0,
-    "Pen-y-Bryn": 11.5,
-    "Tan-y-Coed": 20.2
-   },
-   "quadratic": {
-    "Bryn Heulog": 25.7,
-    "Cwm Tawel": 21.7,
-    "Glan-y-Don": 104.6,
-    "Maes Derw": 42.0,
-    "Pen-y-Bryn": 18.9,
-    "Tan-y-Coed": 23.1
-   },
-   "truth": {
-    "Bryn Heulog": 26.2,
-    "Cwm Tawel": 22.1,
-    "Glan-y-Don": 106.3,
-    "Maes Derw": 42.6,
-    "Pen-y-Bryn": 19.2,
-    "Tan-y-Coed": 23.4
-   },
-   "twentieths": {
-    "Bryn Heulog": 25.3,
-    "Cwm Tawel": 21.4,
-    "Glan-y-Don": 102.0,
-    "Maes Derw": 40.8,
-    "Pen-y-Bryn": 18.8,
-    "Tan-y-Coed": 22.2
-   }
-  },
-  "step2": {
-   "bands": {
-    "Bryn Heulog": 999.6,
-    "Cwm Tawel": 796.7,
-    "Glan-y-Don": 682.2,
-    "Maes Derw": 463.2,
-    "Pen-y-Bryn": 983.5,
-    "Tan-y-Coed": 1278.2
-   },
-   "bands_logit": {
-    "Bryn Heulog": 981.7,
-    "Cwm Tawel": 790.9,
-    "Glan-y-Don": 682.1,
-    "Maes Derw": 457.0,
-    "Pen-y-Bryn": 960.3,
-    "Tan-y-Coed": 1243.0
-   },
-   "clean": {
-    "Bryn Heulog": 741.7,
-    "Cwm Tawel": 596.7,
-    "Glan-y-Don": 659.1,
-    "Maes Derw": 547.1,
-    "Pen-y-Bryn": 725.4,
-    "Tan-y-Coed": 959.4
-   },
-   "cutoff": {
-    "Bryn Heulog": 751.2,
-    "Cwm Tawel": 602.8,
-    "Glan-y-Don": 735.4,
-    "Maes Derw": 378.8,
-    "Pen-y-Bryn": 731.9,
-    "Tan-y-Coed": 962.4
-   },
-   "double": {
-    "Bryn Heulog": 1331.1,
-    "Cwm Tawel": 1061.2,
-    "Glan-y-Don": 756.8,
-    "Maes Derw": 601.4,
-    "Pen-y-Bryn": 1310.3,
-    "Tan-y-Coed": 1703.2
-   },
-   "face": {
-    "Bryn Heulog": 650.6,
-    "Cwm Tawel": 517.7,
-    "Glan-y-Don": 625.9,
-    "Maes Derw": 314.8,
-    "Pen-y-Bryn": 640.7,
-    "Tan-y-Coed": 833.2
-   },
-   "golden": {
-    "Bryn Heulog": 974.9,
-    "Cwm Tawel": 777.6,
-    "Glan-y-Don": 665.5,
-    "Maes Derw": 452.3,
-    "Pen-y-Bryn": 959.6,
-    "Tan-y-Coed": 1247.1
-   },
-   "interaction": {
-    "Bryn Heulog": 995.9,
-    "Cwm Tawel": 794.3,
-    "Glan-y-Don": 679.8,
-    "Maes Derw": 462.1,
-    "Pen-y-Bryn": 980.2,
-    "Tan-y-Coed": 1273.9
-   },
-   "load_only": {
-    "Bryn Heulog": 785.9,
-    "Cwm Tawel": 627.1,
-    "Glan-y-Don": 598.7,
-    "Maes Derw": 369.7,
-    "Pen-y-Bryn": 773.4,
-    "Tan-y-Coed": 1005.0
-   },
-   "logit": {
-    "Bryn Heulog": 961.2,
-    "Cwm Tawel": 774.4,
-    "Glan-y-Don": 667.2,
-    "Maes Derw": 447.9,
-    "Pen-y-Bryn": 940.9,
-    "Tan-y-Coed": 1218.3
-   },
-   "quadratic": {
-    "Bryn Heulog": 963.7,
-    "Cwm Tawel": 768.6,
-    "Glan-y-Don": 657.9,
-    "Maes Derw": 447.1,
-    "Pen-y-Bryn": 948.5,
-    "Tan-y-Coed": 1232.7
-   },
-   "stratified": {
-    "Bryn Heulog": 984.4,
-    "Cwm Tawel": 791.9,
-    "Glan-y-Don": 659.1,
-    "Maes Derw": 455.5,
-    "Pen-y-Bryn": 962.7,
-    "Tan-y-Coed": 1273.3
-   },
-   "truth": {
-    "Bryn Heulog": 960.0,
-    "Cwm Tawel": 743.4,
-    "Glan-y-Don": 662.4,
-    "Maes Derw": 437.1,
-    "Pen-y-Bryn": 957.6,
-    "Tan-y-Coed": 1223.2
-   },
-   "type_only": {
-    "Bryn Heulog": 1181.2,
-    "Cwm Tawel": 940.0,
-    "Glan-y-Don": 806.7,
-    "Maes Derw": 549.1,
-    "Pen-y-Bryn": 1163.2,
-    "Tan-y-Coed": 1512.6
-   }
-  },
-  "step3": {
-   "bf": {
-    "Bryn Heulog": 170.0,
-    "Cwm Tawel": 206.3,
-    "Glan-y-Don": 210.3,
-    "Maes Derw": 522.8,
-    "Pen-y-Bryn": 429.7,
-    "Tan-y-Coed": 537.7
-   },
-   "by_area": {
-    "Bryn Heulog": 170.6,
-    "Cwm Tawel": 205.8,
-    "Glan-y-Don": 211.1,
-    "Maes Derw": 534.2,
-    "Pen-y-Bryn": 409.0,
-    "Tan-y-Coed": 552.8
-   },
-   "calibrated": {
-    "Bryn Heulog": 302.5,
-    "Cwm Tawel": 210.8,
-    "Glan-y-Don": 317.1,
-    "Maes Derw": 1505.4,
-    "Pen-y-Bryn": 634.5,
-    "Tan-y-Coed": 803.7
-   },
-   "cutoff": {
-    "Bryn Heulog": 125.1,
-    "Cwm Tawel": 151.7,
-    "Glan-y-Don": 155.5,
-    "Maes Derw": 385.4,
-    "Pen-y-Bryn": 315.7,
-    "Tan-y-Coed": 395.8
-   },
-   "drift": {
-    "Bryn Heulog": 230.6,
-    "Cwm Tawel": 277.3,
-    "Glan-y-Don": 301.3,
-    "Maes Derw": 715.0,
-    "Pen-y-Bryn": 581.4,
-    "Tan-y-Coed": 728.9
-   },
-   "golden": {
-    "Bryn Heulog": 170.2,
-    "Cwm Tawel": 206.6,
-    "Glan-y-Don": 211.3,
-    "Maes Derw": 523.9,
-    "Pen-y-Bryn": 430.9,
-    "Tan-y-Coed": 538.7
-   },
-   "last_year": {
-    "Bryn Heulog": 261.0,
-    "Cwm Tawel": 385.0,
-    "Glan-y-Don": 111.0,
-    "Maes Derw": 740.0,
-    "Pen-y-Bryn": 660.0,
-    "Tan-y-Coed": 847.0
-   },
-   "mature20": {
-    "Bryn Heulog": 171.0,
-    "Cwm Tawel": 207.7,
-    "Glan-y-Don": 212.6,
-    "Maes Derw": 527.1,
-    "Pen-y-Bryn": 433.1,
-    "Tan-y-Coed": 541.6
-   },
-   "mature22": {
-    "Bryn Heulog": 169.4,
-    "Cwm Tawel": 205.5,
-    "Glan-y-Don": 211.4,
-    "Maes Derw": 521.9,
-    "Pen-y-Bryn": 428.9,
-    "Tan-y-Coed": 536.3
-   },
-   "over": {
-    "Bryn Heulog": 58.2,
-    "Cwm Tawel": 237.6,
-    "Glan-y-Don": 260.3,
-    "Maes Derw": 17.9,
-    "Pen-y-Bryn": 242.3,
-    "Tan-y-Coed": 206.8
-   },
-   "own1": {
-    "Bryn Heulog": 171.7,
-    "Cwm Tawel": 208.1,
-    "Glan-y-Don": 215.3,
-    "Maes Derw": 527.4,
-    "Pen-y-Bryn": 434.3,
-    "Tan-y-Coed": 543.0
-   },
-   "own3": {
-    "Bryn Heulog": 169.4,
-    "Cwm Tawel": 205.5,
-    "Glan-y-Don": 209.8,
-    "Maes Derw": 520.0,
-    "Pen-y-Bryn": 428.2,
-    "Tan-y-Coed": 535.6
-   },
-   "pooled": {
-    "Bryn Heulog": 130.8,
-    "Cwm Tawel": 158.1,
-    "Glan-y-Don": 165.5,
-    "Maes Derw": 403.2,
-    "Pen-y-Bryn": 329.7,
-    "Tan-y-Coed": 413.3
-   },
-   "recent24": {
-    "Bryn Heulog": 170.3,
-    "Cwm Tawel": 206.7,
-    "Glan-y-Don": 211.6,
-    "Maes Derw": 524.2,
-    "Pen-y-Bryn": 431.2,
-    "Tan-y-Coed": 539.1
-   },
-   "trend12": {
-    "Bryn Heulog": 254.1,
-    "Cwm Tawel": 170.0,
-    "Glan-y-Don": 127.0,
-    "Maes Derw": 884.8,
-    "Pen-y-Bryn": 636.4,
-    "Tan-y-Coed": 895.8
-   },
-   "trend8": {
-    "Bryn Heulog": 282.1,
-    "Cwm Tawel": 175.6,
-    "Glan-y-Don": 162.2,
-    "Maes Derw": 1029.9,
-    "Pen-y-Bryn": 619.5,
-    "Tan-y-Coed": 870.6
-   },
-   "truth": {
-    "Bryn Heulog": 172.5,
-    "Cwm Tawel": 209.0,
-    "Glan-y-Don": 213.6,
-    "Maes Derw": 532.2,
-    "Pen-y-Bryn": 435.0,
-    "Tan-y-Coed": 545.5
-   }
-  }
- },
- "hours": {
-  "Bryn Heulog": 2734,
-  "Cwm Tawel": 2374,
-  "Glan-y-Don": 3312,
-  "Maes Derw": 2797,
-  "Pen-y-Bryn": 3260,
-  "Tan-y-Coed": 4160
- },
- "hours exact": {
-  "Bryn Heulog": 2733.5,
-  "Cwm Tawel": 2374.3,
-  "Glan-y-Don": 3312.0,
-  "Maes Derw": 2797.0,
-  "Pen-y-Bryn": 3259.7,
-  "Tan-y-Coed": 4160.3
- },
- "hours in all": 18637,
- "hours over 1,480": {
-  "Bryn Heulog": 1.85,
-  "Cwm Tawel": 1.6,
-  "Glan-y-Don": 2.24,
-  "Maes Derw": 1.89,
-  "Pen-y-Bryn": 2.2,
-  "Tan-y-Coed": 2.81
- },
- "lattice": {
-  "S1": {
-   "call list": {
-    "Bryn Heulog": 2,
-    "Cwm Tawel": 2,
-    "Glan-y-Don": 2,
-    "Maes Derw": 2,
-    "Pen-y-Bryn": 3,
-    "Tan-y-Coed": 3
-   },
-   "engineers": {
-    "Bryn Heulog": 2,
-    "Cwm Tawel": 2,
-    "Glan-y-Don": 2,
-    "Maes Derw": 2,
-    "Pen-y-Bryn": 3,
-    "Tan-y-Coed": 3
-   },
-   "engineers in all": 14,
-   "hours": {
-    "Bryn Heulog": 2598.0,
-    "Cwm Tawel": 2271.0,
-    "Glan-y-Don": 2701.0,
-    "Maes Derw": 2537.0,
-    "Pen-y-Bryn": 3170.0,
-    "Tan-y-Coed": 4014.0
-   }
-  },
-  "S1+S2": {
-   "call list": {
-    "Bryn Heulog": 2,
-    "Cwm Tawel": 2,
-    "Glan-y-Don": 2,
-    "Maes Derw": 2,
-    "Pen-y-Bryn": 2,
-    "Tan-y-Coed": 3
-   },
-   "engineers": {
-    "Bryn Heulog": 2,
-    "Cwm Tawel": 2,
-    "Glan-y-Don": 2,
-    "Maes Derw": 2,
-    "Pen-y-Bryn": 2,
-    "Tan-y-Coed": 3
-   },
-   "engineers in all": 13,
-   "hours": {
-    "Bryn Heulog": 1950.0,
-    "Cwm Tawel": 1751.0,
-    "Glan-y-Don": 2621.0,
-    "Maes Derw": 2262.0,
-    "Pen-y-Bryn": 2532.0,
-    "Tan-y-Coed": 3186.0
-   }
-  },
-  "S1+S2+S3": {
-   "call list": {
-    "Bryn Heulog": 2,
-    "Cwm Tawel": 2,
-    "Glan-y-Don": 2,
-    "Maes Derw": 3,
-    "Pen-y-Bryn": 3,
-    "Tan-y-Coed": 3
-   },
-   "engineers": {
-    "Bryn Heulog": 2,
-    "Cwm Tawel": 2,
-    "Glan-y-Don": 2,
-    "Maes Derw": 3,
-    "Pen-y-Bryn": 3,
-    "Tan-y-Coed": 3
-   },
-   "engineers in all": 15,
-   "hours": {
-    "Bryn Heulog": 2229.0,
-    "Cwm Tawel": 1674.0,
-    "Glan-y-Don": 2499.0,
-    "Maes Derw": 3527.0,
-    "Pen-y-Bryn": 3004.0,
-    "Tan-y-Coed": 4016.0
-   }
-  },
-  "S1+S3": {
-   "call list": {
-    "Bryn Heulog": 2,
-    "Cwm Tawel": 2,
-    "Glan-y-Don": 2,
-    "Maes Derw": 3,
-    "Pen-y-Bryn": 3,
-    "Tan-y-Coed": 4
-   },
-   "engineers": {
-    "Bryn Heulog": 2,
-    "Cwm Tawel": 2,
-    "Glan-y-Don": 2,
-    "Maes Derw": 3,
-    "Pen-y-Bryn": 3,
-    "Tan-y-Coed": 4
-   },
-   "engineers in all": 16,
-   "hours": {
-    "Bryn Heulog": 2878.0,
-    "Cwm Tawel": 2194.0,
-    "Glan-y-Don": 2578.0,
-    "Maes Derw": 3802.0,
-    "Pen-y-Bryn": 3642.0,
-    "Tan-y-Coed": 4844.0
-   }
-  },
-  "S2": {
-   "call list": {
-    "Bryn Heulog": 2,
-    "Cwm Tawel": 2,
-    "Glan-y-Don": 3,
-    "Maes Derw": 2,
-    "Pen-y-Bryn": 2,
-    "Tan-y-Coed": 3
-   },
-   "engineers": {
-    "Bryn Heulog": 2,
-    "Cwm Tawel": 2,
-    "Glan-y-Don": 3,
-    "Maes Derw": 2,
-    "Pen-y-Bryn": 2,
-    "Tan-y-Coed": 3
-   },
-   "engineers in all": 14,
-   "hours": {
-    "Bryn Heulog": 2085.0,
-    "Cwm Tawel": 1855.0,
-    "Glan-y-Don": 3233.0,
-    "Maes Derw": 2522.0,
-    "Pen-y-Bryn": 2622.0,
-    "Tan-y-Coed": 3332.0
-   }
-  },
-  "S2+S3": {
-   "call list": {
-    "Bryn Heulog": 2,
-    "Cwm Tawel": 2,
-    "Glan-y-Don": 3,
-    "Maes Derw": 3,
-    "Pen-y-Bryn": 3,
-    "Tan-y-Coed": 3
-   },
-   "engineers": {
-    "Bryn Heulog": 2,
-    "Cwm Tawel": 2,
-    "Glan-y-Don": 3,
-    "Maes Derw": 3,
-    "Pen-y-Bryn": 3,
-    "Tan-y-Coed": 3
-   },
-   "engineers in all": 16,
-   "hours": {
-    "Bryn Heulog": 2365.0,
-    "Cwm Tawel": 1777.0,
-    "Glan-y-Don": 3110.0,
-    "Maes Derw": 3787.0,
-    "Pen-y-Bryn": 3093.0,
-    "Tan-y-Coed": 4162.0
-   }
-  },
-  "S3": {
-   "call list": {
-    "Bryn Heulog": 3,
-    "Cwm Tawel": 2,
-    "Glan-y-Don": 3,
-    "Maes Derw": 3,
-    "Pen-y-Bryn": 3,
-    "Tan-y-Coed": 4
-   },
-   "engineers": {
-    "Bryn Heulog": 3,
-    "Cwm Tawel": 2,
-    "Glan-y-Don": 3,
-    "Maes Derw": 3,
-    "Pen-y-Bryn": 3,
-    "Tan-y-Coed": 4
-   },
-   "engineers in all": 18,
-   "hours": {
-    "Bryn Heulog": 3013.0,
-    "Cwm Tawel": 2297.0,
-    "Glan-y-Don": 3189.0,
-    "Maes Derw": 4062.0,
-    "Pen-y-Bryn": 3731.0,
-    "Tan-y-Coed": 4990.0
-   }
-  }
- },
- "margins": {
-  "battery spread": {
-   "Bryn Heulog": 50.0,
-   "Cwm Tawel": 38.0,
-   "Glan-y-Don": 57.0,
-   "Maes Derw": 26.0,
-   "Pen-y-Bryn": 85.0,
-   "Tan-y-Coed": 65.0
-  },
-  "room over spread": {
-   "Bryn Heulog": 4.6,
-   "Cwm Tawel": 15.3,
-   "Glan-y-Don": 6.1,
-   "Maes Derw": 6.3,
-   "Pen-y-Bryn": 3.5,
-   "Tan-y-Coed": 4.3
-  },
-  "room to the line": {
-   "Bryn Heulog": 227.0,
-   "Cwm Tawel": 586.0,
-   "Glan-y-Don": 352.0,
-   "Maes Derw": 163.0,
-   "Pen-y-Bryn": 300.0,
-   "Tan-y-Coed": 280.0
-  }
- },
- "nearest line": {
-  "area": "Maes Derw",
-  "by step": [
-   18,
-   22,
-   47
-  ],
-  "each step's furthest together": 87,
-  "engineers at the line": 3,
-  "furthest one step": 47,
-  "furthest one step's form": "each area's own cohorts and profile",
-  "furthest one step's step": 3,
-  "line": 2960,
-  "room": 163
- },
- "rivals": {
-  "1": {
-   "a level for each area fitted jointly": {
-    "Bryn Heulog": 26.0,
-    "Cwm Tawel": 19.9,
-    "Glan-y-Don": 116.3,
-    "Maes Derw": 40.9,
-    "Pen-y-Bryn": 19.3,
-    "Tan-y-Coed": 22.6
-   },
-   "continuous time on one-year age bands": {
-    "Bryn Heulog": 26.3,
-    "Cwm Tawel": 22.1,
-    "Glan-y-Don": 106.9,
-    "Maes Derw": 42.9,
-    "Pen-y-Bryn": 19.2,
-    "Tan-y-Coed": 23.6
-   },
-   "the returning boilers' makes only": {
-    "Bryn Heulog": 23.6,
-    "Cwm Tawel": 19.9,
-    "Glan-y-Don": 95.3,
-    "Maes Derw": 38.1,
-    "Pen-y-Bryn": 17.3,
-    "Tan-y-Coed": 20.9
-   }
-  },
-  "2": {
-   "the 2024 to 2026 checks": {
-    "Bryn Heulog": 967.3,
-    "Cwm Tawel": 749.3,
-    "Glan-y-Don": 652.9,
-    "Maes Derw": 457.8,
-    "Pen-y-Bryn": 951.4,
-    "Tan-y-Coed": 1235.8
-   },
-   "the 2025 to 2026 checks": {
-    "Bryn Heulog": 929.9,
-    "Cwm Tawel": 727.7,
-    "Glan-y-Don": 643.8,
-    "Maes Derw": 444.8,
-    "Pen-y-Bryn": 938.8,
-    "Tan-y-Coed": 1189.7
-   },
-   "the 2026 checks only": {
-    "Bryn Heulog": 985.7,
-    "Cwm Tawel": 818.9,
-    "Glan-y-Don": 650.2,
-    "Maes Derw": 460.0,
-    "Pen-y-Bryn": 1003.1,
-    "Tan-y-Coed": 1261.9
-   }
-  },
-  "3": {
-   "each area's own cohorts and profile": {
-    "Bryn Heulog": 176.0,
-    "Cwm Tawel": 201.8,
-    "Glan-y-Don": 199.7,
-    "Maes Derw": 542.7,
-    "Pen-y-Bryn": 405.8,
-    "Tan-y-Coed": 557.6
-   },
-   "monthly cohorts, own level from six months": {
-    "Bryn Heulog": 168.9,
-    "Cwm Tawel": 207.0,
-    "Glan-y-Don": 206.4,
-    "Maes Derw": 520.4,
-    "Pen-y-Bryn": 428.7,
-    "Tan-y-Coed": 536.3
-   },
-   "monthly cohorts, own level from three months": {
-    "Bryn Heulog": 163.6,
-    "Cwm Tawel": 205.8,
-    "Glan-y-Don": 194.1,
-    "Maes Derw": 519.3,
-    "Pen-y-Bryn": 425.2,
-    "Tan-y-Coed": 532.7
-   }
-  },
-  "call under each": {
-   "1 a level for each area fitted jointly": {
-    "Bryn Heulog": 2,
-    "Cwm Tawel": 2,
-    "Glan-y-Don": 3,
-    "Maes Derw": 2,
-    "Pen-y-Bryn": 3,
-    "Tan-y-Coed": 3
-   },
-   "1 continuous time on one-year age bands": {
-    "Bryn Heulog": 2,
-    "Cwm Tawel": 2,
-    "Glan-y-Don": 3,
-    "Maes Derw": 2,
-    "Pen-y-Bryn": 3,
-    "Tan-y-Coed": 3
-   },
-   "1 the returning boilers' makes only": {
-    "Bryn Heulog": 2,
-    "Cwm Tawel": 2,
-    "Glan-y-Don": 3,
-    "Maes Derw": 2,
-    "Pen-y-Bryn": 3,
-    "Tan-y-Coed": 3
-   },
-   "2 the 2024 to 2026 checks": {
-    "Bryn Heulog": 2,
-    "Cwm Tawel": 2,
-    "Glan-y-Don": 3,
-    "Maes Derw": 2,
-    "Pen-y-Bryn": 3,
-    "Tan-y-Coed": 3
-   },
-   "2 the 2025 to 2026 checks": {
-    "Bryn Heulog": 2,
-    "Cwm Tawel": 2,
-    "Glan-y-Don": 3,
-    "Maes Derw": 2,
-    "Pen-y-Bryn": 3,
-    "Tan-y-Coed": 3
-   },
-   "2 the 2026 checks only": {
-    "Bryn Heulog": 2,
-    "Cwm Tawel": 2,
-    "Glan-y-Don": 3,
-    "Maes Derw": 2,
-    "Pen-y-Bryn": 3,
-    "Tan-y-Coed": 3
-   },
-   "3 each area's own cohorts and profile": {
-    "Bryn Heulog": 2,
-    "Cwm Tawel": 2,
-    "Glan-y-Don": 3,
-    "Maes Derw": 2,
-    "Pen-y-Bryn": 3,
-    "Tan-y-Coed": 3
-   },
-   "3 monthly cohorts, own level from six months": {
-    "Bryn Heulog": 2,
-    "Cwm Tawel": 2,
-    "Glan-y-Don": 3,
-    "Maes Derw": 2,
-    "Pen-y-Bryn": 3,
-    "Tan-y-Coed": 3
-   },
-   "3 monthly cohorts, own level from three months": {
-    "Bryn Heulog": 2,
-    "Cwm Tawel": 2,
-    "Glan-y-Don": 3,
-    "Maes Derw": 2,
-    "Pen-y-Bryn": 3,
-    "Tan-y-Coed": 3
-   }
-  },
-  "continuous theta": 2.017,
-  "continuous top band from": 46,
-  "taken in at 3 per cent": {
-   "1": [
-    "a level for each area fitted jointly",
-    "the returning boilers' makes only"
-   ],
-   "2": [
-    "the 2024 to 2026 checks",
-    "the 2025 to 2026 checks",
-    "the 2026 checks only"
-   ],
-   "3": [
-    "each area's own cohorts and profile"
-   ]
-  }
- },
- "routes": {
-  "calibrated": {
-   "call list": {
-    "Bryn Heulog": 3,
-    "Cwm Tawel": 2,
-    "Glan-y-Don": 3,
-    "Maes Derw": 4,
-    "Pen-y-Bryn": 3,
-    "Tan-y-Coed": 4
-   },
-   "engineers": {
-    "Bryn Heulog": 3,
-    "Cwm Tawel": 2,
-    "Glan-y-Don": 3,
-    "Maes Derw": 4,
-    "Pen-y-Bryn": 3,
-    "Tan-y-Coed": 4
-   },
-   "engineers in all": 19,
-   "forms": [
-    "area_fx",
-    "type_only",
-    "calibrated"
-   ],
-   "hours": {
-    "Bryn Heulog": 3343.0,
-    "Cwm Tawel": 2566.0,
-    "Glan-y-Don": 3432.0,
-    "Maes Derw": 5202.0,
-    "Pen-y-Bryn": 4066.0,
-    "Tan-y-Coed": 5221.0
-   }
-  },
-  "cutoff": {
-   "call list": {
-    "Bryn Heulog": 2,
-    "Cwm Tawel": 2,
-    "Glan-y-Don": 3,
-    "Maes Derw": 2,
-    "Pen-y-Bryn": 2,
-    "Tan-y-Coed": 3
-   },
-   "engineers": {
-    "Bryn Heulog": 2,
-    "Cwm Tawel": 2,
-    "Glan-y-Don": 3,
-    "Maes Derw": 2,
-    "Pen-y-Bryn": 2,
-    "Tan-y-Coed": 3
-   },
-   "engineers in all": 14,
-   "forms": [
-    "cutoff",
-    "cutoff",
-    "cutoff"
-   ],
-   "hours": {
-    "Bryn Heulog": 2099.0,
-    "Cwm Tawel": 1833.0,
-    "Glan-y-Don": 2996.0,
-    "Maes Derw": 2167.0,
-    "Pen-y-Bryn": 2471.0,
-    "Tan-y-Coed": 3153.0
-   }
-  },
-  "direct": {
-   "call list": {
-    "Bryn Heulog": 2,
-    "Cwm Tawel": 2,
-    "Glan-y-Don": 2,
-    "Maes Derw": 3,
-    "Pen-y-Bryn": 3,
-    "Tan-y-Coed": 3
-   },
-   "engineers": {
-    "Bryn Heulog": 2,
-    "Cwm Tawel": 2,
-    "Glan-y-Don": 2,
-    "Maes Derw": 3,
-    "Pen-y-Bryn": 3,
-    "Tan-y-Coed": 3
-   },
-   "engineers in all": 15,
-   "forms": [
-    "prorata",
-    "face",
-    "last_year"
-   ],
-   "hours": {
-    "Bryn Heulog": 2354.0,
-    "Cwm Tawel": 2257.0,
-    "Glan-y-Don": 2449.0,
-    "Maes Derw": 3110.0,
-    "Pen-y-Bryn": 3093.0,
-    "Tan-y-Coed": 4067.0
-   }
-  },
-  "generous": {
-   "call list": {
-    "Bryn Heulog": 3,
-    "Cwm Tawel": 3,
-    "Glan-y-Don": 4,
-    "Maes Derw": 3,
-    "Pen-y-Bryn": 4,
-    "Tan-y-Coed": 4
-   },
-   "engineers": {
-    "Bryn Heulog": 3,
-    "Cwm Tawel": 3,
-    "Glan-y-Don": 4,
-    "Maes Derw": 3,
-    "Pen-y-Bryn": 4,
-    "Tan-y-Coed": 4
-   },
-   "engineers in all": 21,
-   "forms": [
-    "effective",
-    "double",
-    "drift"
-   ],
-   "hours": {
-    "Bryn Heulog": 3886.0,
-    "Cwm Tawel": 3352.0,
-    "Glan-y-Don": 5004.0,
-    "Maes Derw": 4125.0,
-    "Pen-y-Bryn": 4546.0,
-    "Tan-y-Coed": 5843.0
-   }
-  },
-  "hedge": {
-   "call list": {
-    "Bryn Heulog": 2,
-    "Cwm Tawel": 2,
-    "Glan-y-Don": 2,
-    "Maes Derw": 2,
-    "Pen-y-Bryn": 3,
-    "Tan-y-Coed": 3
-   },
-   "engineers": {
-    "Bryn Heulog": 2,
-    "Cwm Tawel": 2,
-    "Glan-y-Don": 2,
-    "Maes Derw": 2,
-    "Pen-y-Bryn": 3,
-    "Tan-y-Coed": 3
-   },
-   "engineers in all": 14,
-   "forms": [
-    "age_only",
-    "face",
-    "last_year"
-   ],
-   "hours": {
-    "Bryn Heulog": 2177.0,
-    "Cwm Tawel": 2197.0,
-    "Glan-y-Don": 2371.0,
-    "Maes Derw": 2802.0,
-    "Pen-y-Bryn": 3105.0,
-    "Tan-y-Coed": 3957.0
-   }
-  },
-  "rigorous": {
-   "call list": {
-    "Bryn Heulog": 3,
-    "Cwm Tawel": 2,
-    "Glan-y-Don": 2,
-    "Maes Derw": 3,
-    "Pen-y-Bryn": 3,
-    "Tan-y-Coed": 4
-   },
-   "engineers": {
-    "Bryn Heulog": 3,
-    "Cwm Tawel": 2,
-    "Glan-y-Don": 2,
-    "Maes Derw": 3,
-    "Pen-y-Bryn": 3,
-    "Tan-y-Coed": 4
-   },
-   "engineers in all": 17,
-   "forms": [
-    "area_fx",
-    "type_only",
-    "trend12"
-   ],
-   "hours": {
-    "Bryn Heulog": 3222.0,
-    "Cwm Tawel": 2464.0,
-    "Glan-y-Don": 2957.0,
-    "Maes Derw": 3651.0,
-    "Pen-y-Bryn": 4071.0,
-    "Tan-y-Coed": 5452.0
-   }
-  }
- },
- "standard": {
-  "call-out hours": 2.5,
-  "engineer year": 1480,
-  "list": 9,
-  "repair hours": 2,
-  "replacement hours": 14
- },
- "step1 replacements": {
-  "Bryn Heulog": 25.6,
-  "Cwm Tawel": 21.6,
-  "Glan-y-Don": 103.8,
-  "Maes Derw": 41.6,
-  "Pen-y-Bryn": 18.8,
-  "Tan-y-Coed": 22.8
- },
- "step1 working": {
-  "age bands": {
-   "one-year to": 37,
-   "reference kWh": 11500,
-   "top band from": 38
-  },
-  "boiler-years": 282236,
-  "chance at ages": [
-   [
-    14,
-    0.0133,
-    0.0226
-   ],
-   [
-    15,
-    0.015,
-    0.0255
-   ],
-   [
-    16,
-    0.0159,
-    0.027
-   ],
-   [
-    17,
-    0.0193,
-    0.0329
-   ],
-   [
-    18,
-    0.0196,
-    0.0332
-   ]
-  ],
-  "fleet kWh": 12603,
-  "from the fitting year": {
-   "age table": {
-    "Bryn Heulog": 10.9,
-    "Cwm Tawel": 9.7,
-    "Glan-y-Don": 41.0,
-    "Maes Derw": 15.7,
-    "Pen-y-Bryn": 8.5,
-    "Tan-y-Coed": 8.4
-   },
-   "gas-use fit": {
-    "Bryn Heulog": 19.8,
-    "Cwm Tawel": 16.6,
-    "Glan-y-Don": 81.8,
-    "Maes Derw": 33.1,
-    "Pen-y-Bryn": 14.5,
-    "Tan-y-Coed": 18.3
-   }
-  },
-  "homes with gas": 35350,
-  "owned in service": 27550,
-  "register rows": 35105,
-  "removals 2016 to 2026": 7555,
-  "removals by fifth chi-square": {
-   "age_only": 1742.8,
-   "exponential": 65.7,
-   "golden": 1.9,
-   "proportional": 340.4
-  },
-  "removals by fifth of gas use": {
-   "age_only": [
-    2261.8,
-    1768.6,
-    1485.9,
-    1210.7,
-    828.0
-   ],
-   "exponential": [
-    1472.4,
-    1421.2,
-    1428.4,
-    1448.7,
-    1784.2
-   ],
-   "golden": [
-    1219.7,
-    1422.5,
-    1539.1,
-    1610.5,
-    1763.2
-   ],
-   "observed": [
-    1219,
-    1430,
-    1564,
-    1564,
-    1778
-   ],
-   "observed over the age table": [
-    0.54,
-    0.81,
-    1.05,
-    1.29,
-    2.15
-   ],
-   "proportional": [
-    1651.6,
-    1614.2,
-    1557.5,
-    1456.2,
-    1275.4
-   ]
-  },
-  "removals in the fit": 7555,
-  "returning boilers": 7800,
-  "returning boilers by area": {
-   "Bryn Heulog": 900,
-   "Cwm Tawel": 800,
-   "Glan-y-Don": 3400,
-   "Maes Derw": 1300,
-   "Pen-y-Bryn": 700,
-   "Tan-y-Coed": 700
-  },
-  "returning boilers' 2027 age": {
-   "max": 18,
-   "min": 14
-  },
-  "returning homes' gas use over the fleet's": 1.21,
-  "returning homes' gas use over the owned boilers' homes": 1.28,
-  "returning kWh": 15232,
-  "theta": 1.887,
-  "year factor": {
-   "degrees of freedom": 10,
-   "likelihood ratio": 12.8,
-   "p": 0.24
-  }
- },
- "step2 repairs": {
-  "Bryn Heulog": 974.9,
-  "Cwm Tawel": 777.6,
-  "Glan-y-Don": 665.5,
-  "Maes Derw": 452.3,
-  "Pen-y-Bryn": 959.6,
-  "Tan-y-Coed": 1247.1
- },
- "step2 working": {
-  "checks in 2027": {
-   "Bryn Heulog": 6400,
-   "Cwm Tawel": 6300,
-   "Glan-y-Don": 6900,
-   "Maes Derw": 3100,
-   "Pen-y-Bryn": 5700,
-   "Tan-y-Coed": 6950
-  },
-  "completed checks": 177242,
-  "contractor": 0.782,
-  "defects recorded": 17961,
-  "duplicate rows": 634,
-  "engineer-days": 17409,
-  "flatness": {
-   "double": 1.167,
-   "face": 0.612,
-   "golden": 1.028,
-   "type_only": 0.883
-  },
-  "in-house share of checks": {
-   "Bryn Heulog": 0.0,
-   "Cwm Tawel": 0.0,
-   "Glan-y-Don": 50.1,
-   "Maes Derw": 5.0,
-   "Pen-y-Bryn": 0.0,
-   "Tan-y-Coed": 0.0
-  },
-  "list length in logs": {
-   "5 per cent point": 23.7,
-   "calibration": {
-    "count form": {
-     "chi-square": 16.4,
-     "in-house, lists of eight or more": 1.002,
-     "in-house, lists of five or fewer": 1.019,
-     "p": 0.29
+  "as_of": "2027-01-12",
+  "bands": {
+    "step1": {
+      "AMA-06": [
+        14.87,
+        18.39
+      ],
+      "HIM-04": [
+        28.67,
+        32.58
+      ],
+      "KOB-03": [
+        9.42,
+        10.47
+      ],
+      "KYO-02": [
+        11.29,
+        13.24
+      ],
+      "NAR-07": [
+        6.46,
+        8.63
+      ],
+      "OSA-01": [
+        10.5,
+        18.57
+      ],
+      "SAK-05": [
+        12.54,
+        15.15
+      ]
     },
-    "logs": {
-     "chi-square": 26.9,
-     "in-house, lists of eight or more": 1.078,
-     "in-house, lists of five or fewer": 0.951,
-     "p": 0.02
+    "step2": {
+      "AMA-06": [
+        13.81,
+        19.31
+      ],
+      "HIM-04": [
+        16.07,
+        17.07
+      ],
+      "KOB-03": [
+        14.35,
+        15.64
+      ],
+      "KYO-02": [
+        16.9,
+        23.01
+      ],
+      "NAR-07": [
+        15.91,
+        17.06
+      ],
+      "OSA-01": [
+        14.97,
+        17.37
+      ],
+      "SAK-05": [
+        40.84,
+        45.55
+      ]
+    },
+    "step3": {
+      "AMA-06": [
+        38.82,
+        44.6
+      ],
+      "HIM-04": [
+        18.92,
+        21.09
+      ],
+      "KOB-03": [
+        19.19,
+        21.7
+      ],
+      "KYO-02": [
+        16.47,
+        17.86
+      ],
+      "NAR-07": [
+        18.33,
+        23.64
+      ],
+      "OSA-01": [
+        13.9,
+        14.95
+      ],
+      "SAK-05": [
+        19.37,
+        22.44
+      ]
+    },
+    "total": {
+      "AMA-06": [
+        67.88,
+        81.97
+      ],
+      "HIM-04": [
+        63.78,
+        70.63
+      ],
+      "KOB-03": [
+        43.35,
+        47.39
+      ],
+      "KYO-02": [
+        44.67,
+        54.1
+      ],
+      "NAR-07": [
+        40.81,
+        48.85
+      ],
+      "OSA-01": [
+        39.79,
+        50.49
+      ],
+      "SAK-05": [
+        73.84,
+        83.14
+      ]
     }
-   },
-   "cells": 16,
-   "degrees of freedom": 14,
-   "per cent": 5,
-   "repairs": {
-    "Bryn Heulog": 902.1,
-    "Cwm Tawel": 719.0,
-    "Glan-y-Don": 615.6,
-    "Maes Derw": 418.7,
-    "Pen-y-Bryn": 887.6,
-    "Tan-y-Coed": 1153.5
-   }
   },
-  "mean list": {
-   "contractor": 11.06,
-   "in-house": 6.0
-  },
-  "no-access visits": 3714,
-  "per check on the day": -0.0713,
-  "rate at the 2027 standard": {
-   "Bryn Heulog": 0.1523,
-   "Cwm Tawel": 0.1234,
-   "Glan-y-Don": 0.0965,
-   "Maes Derw": 0.1459,
-   "Pen-y-Bryn": 0.1683,
-   "Tan-y-Coed": 0.1794
-  },
-  "recorded rate": {
-   "Bryn Heulog": 0.1017,
-   "Cwm Tawel": 0.0822,
-   "Glan-y-Don": 0.0907,
-   "Maes Derw": 0.1015,
-   "Pen-y-Bryn": 0.1124,
-   "Tan-y-Coed": 0.1199
-  },
-  "visit rows": 181590
- },
- "step3 call-outs": {
-  "Bryn Heulog": 170.2,
-  "Cwm Tawel": 206.6,
-  "Glan-y-Don": 211.3,
-  "Maes Derw": 523.9,
-  "Pen-y-Bryn": 430.9,
-  "Tan-y-Coed": 538.7
- },
- "step3 working": {
-  "call-outs on file": 16636,
-  "first-year call-outs per unit": {
-   "2019": 0.386,
-   "2020": 0.371,
-   "2021": 0.405,
-   "2022": 0.579,
-   "2023": 0.687,
-   "2024": 0.73,
-   "2025": 0.741,
-   "2026": 0.723
-  },
-  "first-year range": [
-   0.371,
-   0.741
+  "call_answer": "AMA-06,HIM-04,SAK-05",
+  "call_remediate": [
+    "AMA-06",
+    "HIM-04",
+    "SAK-05"
   ],
-  "lag profile": [
-   0.093,
-   0.199,
-   0.192,
-   0.147,
-   0.107,
-   0.082,
-   0.058,
-   0.044,
-   0.032,
-   0.019,
-   0.016,
-   0.011
+  "call_renew": [
+    "KOB-03",
+    "KYO-02",
+    "NAR-07",
+    "OSA-01"
   ],
-  "last year's call-outs": {
-   "Bryn Heulog": 261.0,
-   "Cwm Tawel": 385.0,
-   "Glan-y-Don": 111.0,
-   "Maes Derw": 740.0,
-   "Pen-y-Bryn": 660.0,
-   "Tan-y-Coed": 847.0
+  "cartesian_combos": 729,
+  "cartesian_flips": 0,
+  "cleaning": {
+    "ambient_hourly_rows": 184128,
+    "assay_clean_rows": 88106,
+    "assay_dups_dropped": 1322,
+    "assay_legacy_remapped": 7293,
+    "assay_raw_rows": 89428,
+    "assay_unique_lots": 29400,
+    "burnin_daily_rows": 7672,
+    "cal_non_reset_rows": 2506,
+    "cal_reset_epochs": 723,
+    "cal_total_rows": 3229,
+    "draft_plan_rows_excluded": 7,
+    "draft_sched_daily_excluded": 2555,
+    "draft_sched_hourly_excluded": 1176,
+    "insp_clean_rows": 21740,
+    "insp_dups_dropped": 217,
+    "insp_raw_rows": 21957,
+    "load_hourly_clean_rows": 184128,
+    "load_hourly_dups_dropped": 921,
+    "load_hourly_raw_rows": 185049,
+    "planned_lots_2027": {
+      "AMA-06": 8030,
+      "HIM-04": 7300,
+      "KOB-03": 8760,
+      "KYO-02": 7665,
+      "NAR-07": 7300,
+      "OSA-01": 8030,
+      "SAK-05": 8030
+    },
+    "ref_ambient_2027_rows": 61320,
+    "roster_legacy_remapped": 17409,
+    "roster_rows": 210000
   },
-  "tickets re-opened": 589,
-  "units": 21063,
-  "units by area": {
-   "Bryn Heulog": 1982,
-   "Cwm Tawel": 5126,
-   "Glan-y-Don": 748,
-   "Maes Derw": 3263,
-   "Pen-y-Bryn": 4860,
-   "Tan-y-Coed": 5084
+  "composite_gold": 1.0,
+  "falsification": {
+    "composite_direct": 9.91,
+    "composite_gold": 1.0,
+    "composite_ofs": 9.36,
+    "composite_rigor": 9.68,
+    "f1_gold_err": 0.0303,
+    "f1_gold_icc_2026": 0.2946,
+    "f1_obs_icc_2026": 0.3248,
+    "f1_ratio": 10.72,
+    "f1_rival_err": 0.3248,
+    "f1_rival_icc": 0.0,
+    "f2_gold_rmse": 0.0335,
+    "f2_ofs_rmse": 0.4808,
+    "f2_ratio": 15.96,
+    "f2_rigor_rmse": 0.5343,
+    "f3_direct_rmse": 4.6,
+    "f3_gold_rmse": 1.52,
+    "f3_ofs_rmse": 4.53,
+    "f3_quartiles_daily_glm": [
+      19.58,
+      28.36,
+      34.69,
+      40.54
+    ],
+    "f3_quartiles_gold": [
+      13.25,
+      25.52,
+      37.53,
+      44.22
+    ],
+    "f3_quartiles_obs": [
+      14.58,
+      25.33,
+      34.86,
+      44.7
+    ],
+    "f3_ratio_direct": 3.04,
+    "f3_ratio_rigor": 2.37,
+    "f3_rigor_rmse": 3.59
   },
-  "units commissioned in 2026": {
-   "Bryn Heulog": 238,
-   "Cwm Tawel": 291,
-   "Glan-y-Don": 294,
-   "Maes Derw": 817,
-   "Pen-y-Bryn": 586,
-   "Tan-y-Coed": 769
-  }
- }
+  "legacy_spec_ppm": 25.0,
+  "lines": {
+    "AMA-06": {
+      "abs_margin": 15.45,
+      "city": "Amagasaki",
+      "family_spread": 4.92,
+      "legacy_code": "AMA-F",
+      "margin_spread_ratio": 3.14,
+      "margin_to_60": 15.45,
+      "planned_lots_2027": 8030,
+      "s1_band": [
+        14.87,
+        18.39
+      ],
+      "s1_direct": 48.14,
+      "s1_exact": 15.342412,
+      "s1_golden": 15.34,
+      "s1_mu_hat": 2.3235,
+      "s1_ofs": 17.38,
+      "s1_over": 4.29,
+      "s1_rigorous": 35.54,
+      "s1_sigma_x_hat": 0.311,
+      "s2_band": [
+        13.81,
+        19.31
+      ],
+      "s2_direct": 30.08,
+      "s2_exact": 18.739792,
+      "s2_golden": 18.74,
+      "s2_ofs": 26.5,
+      "s2_over": 3.49,
+      "s2_rigorous": 30.57,
+      "s3_band": [
+        38.82,
+        44.6
+      ],
+      "s3_direct": 22.82,
+      "s3_exact": 41.367071,
+      "s3_golden": 41.37,
+      "s3_ofs": 53.68,
+      "s3_over": 115.14,
+      "s3_rigorous": 19.15,
+      "site_code": "SITE-AMA",
+      "status": "REMEDIATE",
+      "total_band": [
+        67.88,
+        81.97
+      ],
+      "total_direct": 101.04,
+      "total_exact": 75.449275,
+      "total_golden": 75.45,
+      "total_rigorous": 85.25,
+      "w_hd_2027": 0.5
+    },
+    "HIM-04": {
+      "abs_margin": 8.57,
+      "city": "Himeji",
+      "family_spread": 2.88,
+      "legacy_code": "HIM-D",
+      "margin_spread_ratio": 2.97,
+      "margin_to_60": 8.57,
+      "planned_lots_2027": 7300,
+      "s1_band": [
+        28.67,
+        32.58
+      ],
+      "s1_direct": 63.72,
+      "s1_exact": 31.532051,
+      "s1_golden": 31.53,
+      "s1_mu_hat": 2.325,
+      "s1_ofs": 30.95,
+      "s1_over": 15.48,
+      "s1_rigorous": 49.9,
+      "s1_sigma_x_hat": 0.3608,
+      "s2_band": [
+        16.07,
+        17.07
+      ],
+      "s2_direct": 18.69,
+      "s2_exact": 16.569924,
+      "s2_golden": 16.57,
+      "s2_ofs": 17.5,
+      "s2_over": 2.3,
+      "s2_rigorous": 18.67,
+      "s3_band": [
+        18.92,
+        21.09
+      ],
+      "s3_direct": 31.73,
+      "s3_exact": 20.467093,
+      "s3_golden": 20.47,
+      "s3_ofs": 13.41,
+      "s3_over": 9.32,
+      "s3_rigorous": 33.6,
+      "site_code": "SITE-HIM",
+      "status": "REMEDIATE",
+      "total_band": [
+        63.78,
+        70.63
+      ],
+      "total_direct": 114.13,
+      "total_exact": 68.569068,
+      "total_golden": 68.57,
+      "total_rigorous": 102.17,
+      "w_hd_2027": 0.48
+    },
+    "KOB-03": {
+      "abs_margin": 14.42,
+      "city": "Kobe",
+      "family_spread": 1.86,
+      "legacy_code": "KOB-C",
+      "margin_spread_ratio": 7.75,
+      "margin_to_60": -14.42,
+      "planned_lots_2027": 8760,
+      "s1_band": [
+        9.42,
+        10.47
+      ],
+      "s1_direct": 27.88,
+      "s1_exact": 9.719708,
+      "s1_golden": 9.72,
+      "s1_mu_hat": 2.0874,
+      "s1_ofs": 14.52,
+      "s1_over": 1.9,
+      "s1_rigorous": 20.4,
+      "s1_sigma_x_hat": 0.3887,
+      "s2_band": [
+        14.35,
+        15.64
+      ],
+      "s2_direct": 21.68,
+      "s2_exact": 14.797645,
+      "s2_golden": 14.8,
+      "s2_ofs": 18.68,
+      "s2_over": 2.37,
+      "s2_rigorous": 21.22,
+      "s3_band": [
+        19.19,
+        21.7
+      ],
+      "s3_direct": 55.67,
+      "s3_exact": 21.059145,
+      "s3_golden": 21.06,
+      "s3_ofs": 4.79,
+      "s3_over": 3.96,
+      "s3_rigorous": 48.8,
+      "site_code": "SITE-KOB",
+      "status": "RENEW",
+      "total_band": [
+        43.35,
+        47.39
+      ],
+      "total_direct": 105.23,
+      "total_exact": 45.576498,
+      "total_golden": 45.58,
+      "total_rigorous": 90.42,
+      "w_hd_2027": 0.4
+    },
+    "KYO-02": {
+      "abs_margin": 11.23,
+      "city": "Kyoto",
+      "family_spread": 3.26,
+      "legacy_code": "KYT-B",
+      "margin_spread_ratio": 3.44,
+      "margin_to_60": -11.23,
+      "planned_lots_2027": 7665,
+      "s1_band": [
+        11.29,
+        13.24
+      ],
+      "s1_direct": 27.95,
+      "s1_exact": 11.762571,
+      "s1_golden": 11.76,
+      "s1_mu_hat": 2.0364,
+      "s1_ofs": 17.62,
+      "s1_over": 4.76,
+      "s1_rigorous": 22.73,
+      "s1_sigma_x_hat": 0.4236,
+      "s2_band": [
+        16.9,
+        23.01
+      ],
+      "s2_direct": 115.09,
+      "s2_exact": 19.859444,
+      "s2_golden": 19.86,
+      "s2_ofs": 63.11,
+      "s2_over": 14.83,
+      "s2_rigorous": 114.21,
+      "s3_band": [
+        16.47,
+        17.86
+      ],
+      "s3_direct": 28.24,
+      "s3_exact": 17.150383,
+      "s3_golden": 17.15,
+      "s3_ofs": 7.71,
+      "s3_over": 7.72,
+      "s3_rigorous": 26.82,
+      "site_code": "SITE-KYT",
+      "status": "RENEW",
+      "total_band": [
+        44.67,
+        54.1
+      ],
+      "total_direct": 171.28,
+      "total_exact": 48.772398,
+      "total_golden": 48.77,
+      "total_rigorous": 163.76,
+      "w_hd_2027": 0.38
+    },
+    "NAR-07": {
+      "abs_margin": 16.7,
+      "city": "Nara",
+      "family_spread": 4.73,
+      "legacy_code": "NAR-G",
+      "margin_spread_ratio": 3.53,
+      "margin_to_60": -16.7,
+      "planned_lots_2027": 7300,
+      "s1_band": [
+        6.46,
+        8.63
+      ],
+      "s1_direct": 62.85,
+      "s1_exact": 7.836131,
+      "s1_golden": 7.84,
+      "s1_mu_hat": 2.4731,
+      "s1_ofs": 8.81,
+      "s1_over": 0.0,
+      "s1_rigorous": 39.39,
+      "s1_sigma_x_hat": 0.2163,
+      "s2_band": [
+        15.91,
+        17.06
+      ],
+      "s2_direct": 40.82,
+      "s2_exact": 16.561184,
+      "s2_golden": 16.56,
+      "s2_ofs": 31.08,
+      "s2_over": 4.91,
+      "s2_rigorous": 40.53,
+      "s3_band": [
+        18.33,
+        23.64
+      ],
+      "s3_direct": 8.02,
+      "s3_exact": 18.900958,
+      "s3_golden": 18.9,
+      "s3_ofs": 29.3,
+      "s3_over": 70.31,
+      "s3_rigorous": 7.75,
+      "site_code": "SITE-NAR",
+      "status": "RENEW",
+      "total_band": [
+        40.81,
+        48.85
+      ],
+      "total_direct": 111.68,
+      "total_exact": 43.298274,
+      "total_golden": 43.3,
+      "total_rigorous": 87.66,
+      "w_hd_2027": 0.4
+    },
+    "OSA-01": {
+      "abs_margin": 14.94,
+      "city": "Osaka",
+      "family_spread": 4.66,
+      "legacy_code": "OSK-A",
+      "margin_spread_ratio": 3.21,
+      "margin_to_60": -14.94,
+      "planned_lots_2027": 8030,
+      "s1_band": [
+        10.5,
+        18.57
+      ],
+      "s1_direct": 138.75,
+      "s1_exact": 15.108196,
+      "s1_golden": 15.11,
+      "s1_mu_hat": 2.6656,
+      "s1_ofs": 49.76,
+      "s1_over": 0.24,
+      "s1_rigorous": 100.45,
+      "s1_sigma_x_hat": 0.1523,
+      "s2_band": [
+        14.97,
+        17.37
+      ],
+      "s2_direct": 21.58,
+      "s2_exact": 15.444572,
+      "s2_golden": 15.44,
+      "s2_ofs": 19.82,
+      "s2_over": 2.41,
+      "s2_rigorous": 21.34,
+      "s3_band": [
+        13.9,
+        14.95
+      ],
+      "s3_direct": 25.37,
+      "s3_exact": 14.509293,
+      "s3_golden": 14.51,
+      "s3_ofs": 6.79,
+      "s3_over": 6.96,
+      "s3_rigorous": 22.52,
+      "site_code": "SITE-OSK",
+      "status": "RENEW",
+      "total_band": [
+        39.79,
+        50.49
+      ],
+      "total_direct": 185.69,
+      "total_exact": 45.062061,
+      "total_golden": 45.06,
+      "total_rigorous": 144.32,
+      "w_hd_2027": 0.4
+    },
+    "SAK-05": {
+      "abs_margin": 16.99,
+      "city": "Sakai",
+      "family_spread": 3.44,
+      "legacy_code": "SAK-E",
+      "margin_spread_ratio": 4.94,
+      "margin_to_60": 16.99,
+      "planned_lots_2027": 8030,
+      "s1_band": [
+        12.54,
+        15.15
+      ],
+      "s1_direct": 60.74,
+      "s1_exact": 14.549452,
+      "s1_golden": 14.55,
+      "s1_mu_hat": 2.4477,
+      "s1_ofs": 15.0,
+      "s1_over": 1.43,
+      "s1_rigorous": 43.09,
+      "s1_sigma_x_hat": 0.2511,
+      "s2_band": [
+        40.84,
+        45.55
+      ],
+      "s2_direct": 113.27,
+      "s2_exact": 42.108196,
+      "s2_golden": 42.11,
+      "s2_ofs": 91.21,
+      "s2_over": 18.93,
+      "s2_rigorous": 120.54,
+      "s3_band": [
+        19.37,
+        22.44
+      ],
+      "s3_direct": 34.62,
+      "s3_exact": 20.332441,
+      "s3_golden": 20.33,
+      "s3_ofs": 8.3,
+      "s3_over": 8.07,
+      "s3_rigorous": 35.65,
+      "site_code": "SITE-SAK",
+      "status": "REMEDIATE",
+      "total_band": [
+        73.84,
+        83.14
+      ],
+      "total_direct": 208.63,
+      "total_exact": 76.990089,
+      "total_golden": 76.99,
+      "total_rigorous": 199.28,
+      "w_hd_2027": 0.72
+    }
+  },
+  "n_input_files": 15,
+  "n_lines": 7,
+  "n_remediate": 3,
+  "n_renew": 4,
+  "named_variants_count": 36,
+  "nearest_margin": 8.57,
+  "nearest_margin_line": "HIM-04",
+  "nearest_margin_spread_ratio": 2.97,
+  "overcount_ratio_direct": 2.47,
+  "overcount_ratio_rigor": 2.16,
+  "perturbations": [
+    {
+      "answer": "AMA-06,HIM-04,SAK-05",
+      "max_ren": 49.95,
+      "min_rem": 71.72,
+      "name": "S1_plus_10pct"
+    },
+    {
+      "answer": "AMA-06,HIM-04,SAK-05",
+      "max_ren": 47.6,
+      "min_rem": 65.42,
+      "name": "S1_minus_10pct"
+    },
+    {
+      "answer": "AMA-06,HIM-04,SAK-05",
+      "max_ren": 50.76,
+      "min_rem": 70.23,
+      "name": "S2_plus_10pct"
+    },
+    {
+      "answer": "AMA-06,HIM-04,SAK-05",
+      "max_ren": 46.79,
+      "min_rem": 66.91,
+      "name": "S2_minus_10pct"
+    },
+    {
+      "answer": "AMA-06,HIM-04,SAK-05",
+      "max_ren": 50.49,
+      "min_rem": 70.62,
+      "name": "S3_plus_10pct"
+    },
+    {
+      "answer": "AMA-06,HIM-04,SAK-05",
+      "max_ren": 47.06,
+      "min_rem": 66.52,
+      "name": "S3_minus_10pct"
+    }
+  ],
+  "r1_controls": {
+    "assay_clean_rows": 88106,
+    "burnin_daily_rows": 7672,
+    "cal_reset_epochs": 723,
+    "insp_clean_rows": 21740,
+    "load_hourly_clean_rows": 184128,
+    "roster_rows": 210000
+  },
+  "rate_base": 1000,
+  "routes": {
+    "cutoff": {
+      "remediate": [
+        "AMA-06",
+        "HIM-04",
+        "NAR-07",
+        "OSA-01",
+        "SAK-05"
+      ],
+      "totals": {
+        "AMA-06": 97.58,
+        "HIM-04": 66.72,
+        "KOB-03": 38.45,
+        "KYO-02": 33.93,
+        "NAR-07": 65.15,
+        "OSA-01": 106.27,
+        "SAK-05": 74.81
+      }
+    },
+    "direct": {
+      "remediate": [
+        "AMA-06",
+        "HIM-04",
+        "KOB-03",
+        "KYO-02",
+        "NAR-07",
+        "OSA-01",
+        "SAK-05"
+      ],
+      "totals": {
+        "AMA-06": 101.04,
+        "HIM-04": 114.13,
+        "KOB-03": 105.23,
+        "KYO-02": 171.28,
+        "NAR-07": 111.68,
+        "OSA-01": 185.69,
+        "SAK-05": 208.63
+      }
+    },
+    "drop_S1": {
+      "remediate": [
+        "AMA-06",
+        "HIM-04",
+        "KYO-02",
+        "NAR-07",
+        "OSA-01",
+        "SAK-05"
+      ],
+      "totals": {
+        "AMA-06": 99.63,
+        "HIM-04": 90.85,
+        "KOB-03": 57.76,
+        "KYO-02": 61.3,
+        "NAR-07": 83.32,
+        "OSA-01": 145.19,
+        "SAK-05": 111.25
+      }
+    },
+    "drop_S1_S2": {
+      "remediate": [
+        "AMA-06",
+        "HIM-04",
+        "KOB-03",
+        "KYO-02",
+        "NAR-07",
+        "OSA-01",
+        "SAK-05"
+      ],
+      "totals": {
+        "AMA-06": 111.46,
+        "HIM-04": 92.95,
+        "KOB-03": 64.19,
+        "KYO-02": 155.65,
+        "NAR-07": 107.28,
+        "OSA-01": 151.09,
+        "SAK-05": 189.68
+      }
+    },
+    "drop_S1_S3": {
+      "remediate": [
+        "AMA-06",
+        "HIM-04",
+        "KOB-03",
+        "KYO-02",
+        "NAR-07",
+        "OSA-01",
+        "SAK-05"
+      ],
+      "totals": {
+        "AMA-06": 77.98,
+        "HIM-04": 105.85,
+        "KOB-03": 89.79,
+        "KYO-02": 73.31,
+        "NAR-07": 72.65,
+        "OSA-01": 154.5,
+        "SAK-05": 128.44
+      }
+    },
+    "drop_S2": {
+      "remediate": [
+        "AMA-06",
+        "HIM-04",
+        "KYO-02",
+        "NAR-07",
+        "SAK-05"
+      ],
+      "totals": {
+        "AMA-06": 87.28,
+        "HIM-04": 70.67,
+        "KOB-03": 52.0,
+        "KYO-02": 143.12,
+        "NAR-07": 67.26,
+        "OSA-01": 50.96,
+        "SAK-05": 155.42
+      }
+    },
+    "drop_S2_S3": {
+      "remediate": [
+        "AMA-06",
+        "HIM-04",
+        "KOB-03",
+        "KYO-02",
+        "OSA-01",
+        "SAK-05"
+      ],
+      "totals": {
+        "AMA-06": 65.62,
+        "HIM-04": 85.67,
+        "KOB-03": 84.03,
+        "KYO-02": 155.14,
+        "NAR-07": 56.6,
+        "OSA-01": 60.26,
+        "SAK-05": 172.61
+      }
+    },
+    "drop_S3": {
+      "remediate": [
+        "HIM-04",
+        "KOB-03",
+        "KYO-02",
+        "SAK-05"
+      ],
+      "totals": {
+        "AMA-06": 53.8,
+        "HIM-04": 83.57,
+        "KOB-03": 77.61,
+        "KYO-02": 60.78,
+        "NAR-07": 32.63,
+        "OSA-01": 54.37,
+        "SAK-05": 94.18
+      }
+    },
+    "generous": {
+      "remediate": [
+        "AMA-06",
+        "NAR-07"
+      ],
+      "totals": {
+        "AMA-06": 122.92,
+        "HIM-04": 27.1,
+        "KOB-03": 8.24,
+        "KYO-02": 27.31,
+        "NAR-07": 75.22,
+        "OSA-01": 9.6,
+        "SAK-05": 28.42
+      }
+    },
+    "golden": {
+      "remediate": [
+        "AMA-06",
+        "HIM-04",
+        "SAK-05"
+      ],
+      "totals": {
+        "AMA-06": 75.45,
+        "HIM-04": 68.57,
+        "KOB-03": 45.58,
+        "KYO-02": 48.77,
+        "NAR-07": 43.3,
+        "OSA-01": 45.06,
+        "SAK-05": 76.99
+      }
+    },
+    "hedge": {
+      "remediate": [
+        "AMA-06",
+        "HIM-04",
+        "KOB-03",
+        "KYO-02",
+        "NAR-07",
+        "OSA-01",
+        "SAK-05"
+      ],
+      "totals": {
+        "AMA-06": 94.64,
+        "HIM-04": 102.74,
+        "KOB-03": 90.31,
+        "KYO-02": 140.65,
+        "NAR-07": 94.59,
+        "OSA-01": 150.53,
+        "SAK-05": 175.72
+      }
+    },
+    "ofs_S1": {
+      "remediate": [
+        "AMA-06",
+        "HIM-04",
+        "OSA-01",
+        "SAK-05"
+      ],
+      "totals": {
+        "AMA-06": 77.49,
+        "HIM-04": 67.99,
+        "KOB-03": 50.38,
+        "KYO-02": 54.63,
+        "NAR-07": 44.27,
+        "OSA-01": 79.72,
+        "SAK-05": 77.44
+      }
+    },
+    "ofs_S2": {
+      "remediate": [
+        "AMA-06",
+        "HIM-04",
+        "KYO-02",
+        "SAK-05"
+      ],
+      "totals": {
+        "AMA-06": 83.2,
+        "HIM-04": 69.5,
+        "KOB-03": 49.46,
+        "KYO-02": 92.02,
+        "NAR-07": 57.82,
+        "OSA-01": 49.44,
+        "SAK-05": 126.09
+      }
+    },
+    "ofs_S3": {
+      "remediate": [
+        "AMA-06",
+        "HIM-04",
+        "SAK-05"
+      ],
+      "totals": {
+        "AMA-06": 87.77,
+        "HIM-04": 61.51,
+        "KOB-03": 29.31,
+        "KYO-02": 39.33,
+        "NAR-07": 53.69,
+        "OSA-01": 37.35,
+        "SAK-05": 64.96
+      }
+    },
+    "over_S1": {
+      "remediate": [
+        "AMA-06",
+        "SAK-05"
+      ],
+      "totals": {
+        "AMA-06": 64.39,
+        "HIM-04": 52.51,
+        "KOB-03": 37.76,
+        "KYO-02": 41.77,
+        "NAR-07": 35.46,
+        "OSA-01": 30.19,
+        "SAK-05": 63.87
+      }
+    },
+    "over_S2": {
+      "remediate": [
+        "AMA-06"
+      ],
+      "totals": {
+        "AMA-06": 60.2,
+        "HIM-04": 54.3,
+        "KOB-03": 33.15,
+        "KYO-02": 43.74,
+        "NAR-07": 31.65,
+        "OSA-01": 32.03,
+        "SAK-05": 53.81
+      }
+    },
+    "over_S3": {
+      "remediate": [
+        "AMA-06",
+        "NAR-07",
+        "SAK-05"
+      ],
+      "totals": {
+        "AMA-06": 149.22,
+        "HIM-04": 57.42,
+        "KOB-03": 28.48,
+        "KYO-02": 39.34,
+        "NAR-07": 94.71,
+        "OSA-01": 37.51,
+        "SAK-05": 64.72
+      }
+    },
+    "rigorous": {
+      "remediate": [
+        "AMA-06",
+        "HIM-04",
+        "KOB-03",
+        "KYO-02",
+        "NAR-07",
+        "OSA-01",
+        "SAK-05"
+      ],
+      "totals": {
+        "AMA-06": 85.25,
+        "HIM-04": 102.17,
+        "KOB-03": 90.42,
+        "KYO-02": 163.76,
+        "NAR-07": 87.66,
+        "OSA-01": 144.32,
+        "SAK-05": 199.28
+      }
+    }
+  },
+  "s1_model": {
+    "n_analyzers": 14,
+    "n_epochs": 723,
+    "same_epoch_lot_pct": 86.0,
+    "sigma_cal_hat": 0.2168,
+    "sigma_eps_hat": 0.1512,
+    "split_lot_pct": 14.0
+  },
+  "s2_model": {
+    "k_clear": 6,
+    "streak_summary": [
+      {
+        "inspected_lots": 1182,
+        "pi_hat": 0.8342,
+        "reject_rate_insp_per_1k": 372.25,
+        "streak": "0",
+        "total_lots": 1417
+      },
+      {
+        "inspected_lots": 742,
+        "pi_hat": 0.8346,
+        "reject_rate_insp_per_1k": 276.28,
+        "streak": "1",
+        "total_lots": 889
+      },
+      {
+        "inspected_lots": 537,
+        "pi_hat": 0.8313,
+        "reject_rate_insp_per_1k": 251.4,
+        "streak": "2",
+        "total_lots": 646
+      },
+      {
+        "inspected_lots": 402,
+        "pi_hat": 0.8306,
+        "reject_rate_insp_per_1k": 159.2,
+        "streak": "3",
+        "total_lots": 484
+      },
+      {
+        "inspected_lots": 338,
+        "pi_hat": 0.8284,
+        "reject_rate_insp_per_1k": 103.55,
+        "streak": "4",
+        "total_lots": 408
+      },
+      {
+        "inspected_lots": 303,
+        "pi_hat": 0.8145,
+        "reject_rate_insp_per_1k": 79.21,
+        "streak": "5",
+        "total_lots": 372
+      },
+      {
+        "inspected_lots": 18236,
+        "pi_hat": 0.0886,
+        "reject_rate_insp_per_1k": 15.3,
+        "streak": "6+",
+        "total_lots": 205784
+      }
+    ]
+  },
+  "s3_model": {
+    "alpha_hat": 0.1626,
+    "gamma_hat": 3.6903,
+    "load_ref": 0.55,
+    "n_2027_days": 365,
+    "n_2027_hours": 8760,
+    "n_hist_days": 1096,
+    "rho0_hat": 0.5625,
+    "temp_ref_c": 18.0
+  },
+  "seed": 60901,
+  "spec_2027_ppm": 20.0,
+  "step1_all": {
+    "AMA-06": 15.34,
+    "HIM-04": 31.53,
+    "KOB-03": 9.72,
+    "KYO-02": 11.76,
+    "NAR-07": 7.84,
+    "OSA-01": 15.11,
+    "SAK-05": 14.55
+  },
+  "step1_graded": {
+    "HIM-04": 31.53,
+    "OSA-01": 15.11,
+    "SAK-05": 14.55
+  },
+  "step2_all": {
+    "AMA-06": 18.74,
+    "HIM-04": 16.57,
+    "KOB-03": 14.8,
+    "KYO-02": 19.86,
+    "NAR-07": 16.56,
+    "OSA-01": 15.44,
+    "SAK-05": 42.11
+  },
+  "step2_graded": {
+    "KYO-02": 19.86,
+    "OSA-01": 15.44,
+    "SAK-05": 42.11
+  },
+  "step3_all": {
+    "AMA-06": 41.37,
+    "HIM-04": 20.47,
+    "KOB-03": 21.06,
+    "KYO-02": 17.15,
+    "NAR-07": 18.9,
+    "OSA-01": 14.51,
+    "SAK-05": 20.33
+  },
+  "step3_graded": {
+    "AMA-06": 41.37,
+    "KOB-03": 21.06,
+    "OSA-01": 14.51
+  },
+  "step_variants_count": 9,
+  "sum_direct_7lines": 997.68,
+  "sum_golden_7lines": 403.72,
+  "sum_rigor_7lines": 872.86,
+  "threshold": 60.0,
+  "total_all": {
+    "AMA-06": 75.45,
+    "HIM-04": 68.57,
+    "KOB-03": 45.58,
+    "KYO-02": 48.77,
+    "NAR-07": 43.3,
+    "OSA-01": 45.06,
+    "SAK-05": 76.99
+  },
+  "variants_s1": {
+    "S1_v1_reml_crossed": {
+      "AMA-06": 15.34,
+      "HIM-04": 31.53,
+      "KOB-03": 9.72,
+      "KYO-02": 11.76,
+      "NAR-07": 7.84,
+      "OSA-01": 15.11,
+      "SAK-05": 14.55
+    },
+    "S1_v2_blup_post_prob": {
+      "AMA-06": 16.43,
+      "HIM-04": 32.12,
+      "KOB-03": 9.64,
+      "KYO-02": 11.76,
+      "NAR-07": 6.7,
+      "OSA-01": 15.29,
+      "SAK-05": 12.69
+    },
+    "S1_v3_pair_cov_mom": {
+      "AMA-06": 15.52,
+      "HIM-04": 28.67,
+      "KOB-03": 10.47,
+      "KYO-02": 13.24,
+      "NAR-07": 7.38,
+      "OSA-01": 14.44,
+      "SAK-05": 13.06
+    },
+    "S1_v4_two_way_fe_dof": {
+      "AMA-06": 15.54,
+      "HIM-04": 31.5,
+      "KOB-03": 9.48,
+      "KYO-02": 11.29,
+      "NAR-07": 8.62,
+      "OSA-01": 18.56,
+      "SAK-05": 15.15
+    },
+    "S1_v5_cross_epoch_retest": {
+      "AMA-06": 16.17,
+      "HIM-04": 29.96,
+      "KOB-03": 10.46,
+      "KYO-02": 12.53,
+      "NAR-07": 7.35,
+      "OSA-01": 12.63,
+      "SAK-05": 13.98
+    },
+    "S1_v6_per_analyzer_cal": {
+      "AMA-06": 16.32,
+      "HIM-04": 30.14,
+      "KOB-03": 10.29,
+      "KYO-02": 12.31,
+      "NAR-07": 7.92,
+      "OSA-01": 10.51,
+      "SAK-05": 14.76
+    },
+    "S1_v7_recent_2526": {
+      "AMA-06": 15.24,
+      "HIM-04": 30.23,
+      "KOB-03": 10.34,
+      "KYO-02": 11.93,
+      "NAR-07": 6.46,
+      "OSA-01": 14.81,
+      "SAK-05": 12.55
+    },
+    "S1_v8_single_ep_lots": {
+      "AMA-06": 15.52,
+      "HIM-04": 31.63,
+      "KOB-03": 10.15,
+      "KYO-02": 12.45,
+      "NAR-07": 8.19,
+      "OSA-01": 16.18,
+      "SAK-05": 14.94
+    },
+    "S1_v9_nonparam_rescale": {
+      "AMA-06": 18.39,
+      "HIM-04": 32.57,
+      "KOB-03": 10.24,
+      "KYO-02": 12.45,
+      "NAR-07": 6.59,
+      "OSA-01": 16.53,
+      "SAK-05": 13.73
+    }
+  },
+  "variants_s2": {
+    "S2_v1_hajek_ipw": {
+      "AMA-06": 18.74,
+      "HIM-04": 16.57,
+      "KOB-03": 14.8,
+      "KYO-02": 19.86,
+      "NAR-07": 16.56,
+      "OSA-01": 15.44,
+      "SAK-05": 42.11
+    },
+    "S2_v2_ht_ipw": {
+      "AMA-06": 18.72,
+      "HIM-04": 16.56,
+      "KOB-03": 14.68,
+      "KYO-02": 19.85,
+      "NAR-07": 16.58,
+      "OSA-01": 15.44,
+      "SAK-05": 42.57
+    },
+    "S2_v3_pooled_pi_ipw": {
+      "AMA-06": 18.77,
+      "HIM-04": 16.56,
+      "KOB-03": 14.81,
+      "KYO-02": 19.9,
+      "NAR-07": 16.54,
+      "OSA-01": 15.46,
+      "SAK-05": 42.35
+    },
+    "S2_v4_rich_streak8": {
+      "AMA-06": 18.81,
+      "HIM-04": 16.58,
+      "KOB-03": 14.67,
+      "KYO-02": 19.72,
+      "NAR-07": 16.55,
+      "OSA-01": 15.38,
+      "SAK-05": 41.93
+    },
+    "S2_v5_recent_2526": {
+      "AMA-06": 13.82,
+      "HIM-04": 16.97,
+      "KOB-03": 15.63,
+      "KYO-02": 23.0,
+      "NAR-07": 15.92,
+      "OSA-01": 17.37,
+      "SAK-05": 45.54
+    },
+    "S2_v6_poststrat_seq": {
+      "AMA-06": 18.75,
+      "HIM-04": 16.57,
+      "KOB-03": 14.78,
+      "KYO-02": 19.9,
+      "NAR-07": 16.55,
+      "OSA-01": 15.46,
+      "SAK-05": 42.26
+    },
+    "S2_v7_logit_ipw": {
+      "AMA-06": 18.73,
+      "HIM-04": 16.59,
+      "KOB-03": 14.73,
+      "KYO-02": 19.8,
+      "NAR-07": 16.56,
+      "OSA-01": 15.44,
+      "SAK-05": 42.16
+    },
+    "S2_v8_doubly_robust_aipw": {
+      "AMA-06": 18.74,
+      "HIM-04": 16.59,
+      "KOB-03": 14.73,
+      "KYO-02": 19.86,
+      "NAR-07": 16.55,
+      "OSA-01": 15.46,
+      "SAK-05": 42.17
+    },
+    "S2_v9_mar_hmm_mle": {
+      "AMA-06": 18.98,
+      "HIM-04": 16.19,
+      "KOB-03": 14.84,
+      "KYO-02": 16.9,
+      "NAR-07": 16.54,
+      "OSA-01": 15.85,
+      "SAK-05": 43.6
+    }
+  },
+  "variants_s3": {
+    "S3_v1_hourly_exp_floor": {
+      "AMA-06": 41.37,
+      "HIM-04": 20.47,
+      "KOB-03": 21.06,
+      "KYO-02": 17.15,
+      "NAR-07": 18.9,
+      "OSA-01": 14.51,
+      "SAK-05": 20.33
+    },
+    "S3_v2_hourly_interact": {
+      "AMA-06": 40.82,
+      "HIM-04": 20.51,
+      "KOB-03": 21.04,
+      "KYO-02": 17.11,
+      "NAR-07": 18.63,
+      "OSA-01": 14.48,
+      "SAK-05": 20.3
+    },
+    "S3_v3_hourly_arrhenius": {
+      "AMA-06": 41.38,
+      "HIM-04": 20.45,
+      "KOB-03": 20.97,
+      "KYO-02": 17.1,
+      "NAR-07": 18.95,
+      "OSA-01": 14.45,
+      "SAK-05": 20.25
+    },
+    "S3_v4_hourly_quad": {
+      "AMA-06": 41.26,
+      "HIM-04": 20.51,
+      "KOB-03": 21.17,
+      "KYO-02": 17.2,
+      "NAR-07": 18.81,
+      "OSA-01": 14.56,
+      "SAK-05": 20.41
+    },
+    "S3_v5_hourly_power_load": {
+      "AMA-06": 44.59,
+      "HIM-04": 19.58,
+      "KOB-03": 19.2,
+      "KYO-02": 16.5,
+      "NAR-07": 20.86,
+      "OSA-01": 13.91,
+      "SAK-05": 19.37
+    },
+    "S3_v6_softplus_hinge": {
+      "AMA-06": 41.24,
+      "HIM-04": 20.44,
+      "KOB-03": 20.91,
+      "KYO-02": 17.08,
+      "NAR-07": 18.9,
+      "OSA-01": 14.43,
+      "SAK-05": 20.23
+    },
+    "S3_v7_2d_binned_nonparam": {
+      "AMA-06": 39.27,
+      "HIM-04": 20.39,
+      "KOB-03": 21.29,
+      "KYO-02": 16.77,
+      "NAR-07": 18.44,
+      "OSA-01": 14.34,
+      "SAK-05": 20.16
+    },
+    "S3_v8_recent_2526": {
+      "AMA-06": 43.22,
+      "HIM-04": 20.16,
+      "KOB-03": 20.47,
+      "KYO-02": 16.48,
+      "NAR-07": 18.81,
+      "OSA-01": 14.51,
+      "SAK-05": 20.67
+    },
+    "S3_v9_per_line_hourly": {
+      "AMA-06": 38.82,
+      "HIM-04": 18.92,
+      "KOB-03": 20.96,
+      "KYO-02": 17.85,
+      "NAR-07": 23.64,
+      "OSA-01": 13.93,
+      "SAK-05": 22.44
+    }
+  },
+  "worst_cartesian_line": "HIM-04",
+  "worst_cartesian_margin": 3.79
 }

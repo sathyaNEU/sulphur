@@ -11,9 +11,10 @@ analytical reasons. Keep this harness light: the rules below, the skills for pro
 No in-house solver runs on any build under any name (no scored reader, no probe, no "cold" reader that solves the
 prompt). Difficulty is argued on paper (`generator/core.py` on `corelib.py`, `precut.py`) and computed by `effort.py`
 from the generator's own golden and hurried methods (arithmetic, nothing reads the prompt); it is measured only by the
-platform's two runs. The leak reader reads the pack for leaks and never solves it. The determinism judge replays the
-client's Holistic Audit v6: determinism mode (Step 0, Parts A and B) before the runs, holistic mode once both platform
-responses are saved.
+platform's response (single-response default: Response 1 only; no Run 2). The leak reader reads the pack for leaks and
+never solves it. The determinism judge replays the client's Holistic Audit v6: determinism mode (Step 0, Parts A and B)
+before the platform run, holistic mode once Response 1 is saved (grading Run 1 alone under the v6 No-output rule when
+no Run 2 exists).
 
 ## The client's bar (the spec of 2026-12-07)
 
@@ -26,9 +27,9 @@ group) and the review guide's two accepted examples (FX hedges, retail media), l
 `.claude/skills/stumping/references/client-examples-2026-12-08.md` (the stump library: read it before every draw;
 learn the move, never the task).
 
-- **The bar:** the two runs average below 50 per cent (exactly 50 fails) and both miss the call for an analytical
-  reason, not a misread. The average decides: one run may sit above 50 (the guide's accepted FX pair ran 52 and 34).
-  Build to 35 on paper against the strongest careful run.
+- **The bar:** Response 1 scores below 50 per cent (or the pair average below 50 when two responses exist; exactly 50
+  fails) and misses the call for an analytical reason across two or more hard steps, not a misread. Build to 35 on
+  paper against the strongest careful run.
 - **Depth:** one main recommendation fed by three or more independent steps, two or more of them hard. Independent is
   the pair test: a realistic solver gets one wrong and the other right; a step that needs another's result is part of
   it. Each step is a different analysis on different evidence (its own files); two steps that look at one pattern
@@ -200,7 +201,7 @@ on Opus at medium. No isolated thread runs on the model's own initiative.
           one generator pass; re-judged once only when a fix moved a graded figure, the prompt or the pack
 5 READY   every gate on the final cut; target.zip and the golden ZIP from the final rebuild; the author rewrites
           the prompt for voice and uploads                                              COMMIT "READY (taskNN): <call>"
-6 RUNS    /triage-runs: both responses saved, the Valid Stump? answer written, scores recorded, routed
+6 RUNS    /triage-runs: Response 1 saved (single-response default), holistic audit + Valid Stump? answer written, routed
 7 SUBMIT  the guide's eight-item checklist (/approve), the paste in order; later APPROVED or RETURNED; a RETURNED
           build is routed on its verdict (Fix and resubmit, or Rebuild), never resubmitted unchanged
                                                                                         COMMIT "SUBMITTED"/"APPROVED"/"RETURNED"

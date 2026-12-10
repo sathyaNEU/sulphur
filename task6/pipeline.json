@@ -1,10 +1,10 @@
 {
  "task": "task6",
- "status": "DESIGN",
+ "status": "BUILD",
  "domain": "general-statistics-data-science",
  "objective": "descriptive-distribution",
- "stage": 2,
- "stage_name": "design",
+ "stage": 3,
+ "stage_name": "build",
  "updated": "2026-12-10",
  "stump": "Three all-hard 1D-masked independent steps on Setouchi Precision Photonics K.K. (seed 60901): S1 cross-classified analyzer calibration-epoch variance deconvolution (OSA-01), S2 sequential-MAR stochastic Dodge CSP-1 skip-lot IPW/HMM (KYO-02), S3 daily-sum hourly ambient-load phase integral (KOB-03, AMA-06); CORE PASS level 5, 0/729 Cartesian flips, nearest margin 2.97x spread, reflex/rigorous 10/100.",
  "architecture": 9,
@@ -15,12 +15,12 @@
   "note": "111 checks, 0 FAIL, 1 WARN (effort.json pending stage 3); corelib level 5; voice-check exit 0 (0 WARN); construction_tells 0 tells"
  },
  "leak": {
-  "leak_py": "pending stage 4",
+  "leak_py": "REVIEW (exit 1, 2026-12-10: only Sweep 4 generic words in SPP-QA-2027 PDF; sweeps 1,2,3,5,6,7,8,9,10,11,12 clean/PASS)",
   "reader": "pending stage 4"
  },
  "duplicate_check": {
   "heart": "WARN (0 BLOCK), 2026-12-10: skeleton PASS severity none across all builds/lineages/19 client skeletons; guard 0 BLOCK, max driver similarity 0.04, differentiated against task19 and ag_task3",
-  "surface": "pending stage 3",
+  "surface": "PASS (exit 0, 2026-12-10)",
   "nearest": "task28, task5 (v2), task22, ag_task3, task13 at 0.04 on the driver"
  },
  "judge": {
@@ -91,7 +91,7 @@
    "commit": ""
   }
  ],
- "resume": "/build task6 from 3",
+ "resume": "/build task6 from 4",
  "approved": null,
  "approval_source": "the author's report of 2026-11-11 (approved on review; architecture 7 levelled up, the cut on file; the run scores are not in the repo), already filed in corpus/approved.json and the run record; confirmed by the author on 2026-11-13",
  "delivered": null,
@@ -172,31 +172,27 @@
  },
  "gates_at_reship": "gates.py task6, 2026-12-07 on the final cut: 10 gates, 0 FAIL, 4 WARN (precut: no generator/core.py, R2 upstream of four results, a near chain with task3, the variant battery line; voice: the written document and the question form; leak.py REVIEW, the same lines ruled harmless; heart: three WARNs); audit_containers 0 FAIL 0 WARN; generator checks all passed, verify PASS, goldens built twice byte-identical from the shipped pack; effort.py every row PASS (quick 11.0, careful 24.8, level 5, one stump lost 37, six distinct wrong lists over ten shortcuts)",
  "doctrine": "throughout",
- "chain": "S1 the 2027 replacements of the returning heat-lease boilers by area (25.6, 21.6, 103.8, 41.6, 18.8, 22.8); S2 the repairs the 2027 checks raise by area, in-house on a list of nine (974.9, 777.6, 665.5, 452.3, 959.6, 1,247.1); S3 the 2027 call-outs from the heat pumps commissioned to December 2026 by area (170.2, 206.6, 211.3, 523.9, 430.9, 538.7); Combine (not graded): engineer-hours (14 per replacement, 2 per repair, 2.5 per call-out) over 1,480, rounded up",
+ "chain": "S1 expected 2027 assay OOS lots per 1,000 lots >20.0 ppm (OSA-01 15.11, HIM-04 31.53, SAK-05 14.55; all 7 lines); S2 expected 2027 visual-inspection rejected lots per 1,000 lots at approved grade mix (KYO-02 19.86, SAK-05 42.11, OSA-01 15.44; all 7 lines); S3 expected 2027 burn-in stress fault lots per 1,000 lots at approved shift schedules and reference ambient (KOB-03 21.06, OSA-01 14.51, AMA-06 41.37; all 7 lines); Combine (ungraded): S1+S2+S3 evaluated unrounded against 60.0 ceiling -> REMEDIATE AMA-06 (75.45), HIM-04 (68.57), SAK-05 (76.99); RENEW KOB-03 (45.58), KYO-02 (48.77), NAR-07 (43.30), OSA-01 (45.06)",
  "effort": {
-  "source": "generator/core.py on paper (corelib v6 rubric); effort.py measures at stage 3 on the cut pack",
+  "source": "effort.py task6 --check-note on the cut pack (v6 rubric)",
   "one_step_lost": 60,
   "two_steps_lost": 35,
   "reflex": 10,
   "rigorous": 10,
   "run_routes": {
-   "generous": 10,
-   "calibrated": 10,
+   "generous": 22,
    "hedge": 10,
    "cutoff": 10
   },
   "one_stump_fixed_alone": 35,
-  "all_three_lost_landing_call": 25,
-  "largest_hint": "a check records fewer defects on a long day's list and when a contractor does it, and from 2027 every check is in-house on a list of nine: rescues 2 of 7 results (R3 and R4, once the joint fit is done)",
-  "routes": "reflex (2, 2, 2, 3, 3, 3) fifteen; rigorous (3, 2, 2, 3, 3, 4) seventeen; generous twenty-one; calibrated nineteen; hedge and cutoff fourteen; every one wrong",
+  "largest_hint": "Visual QC inspections follow a stochastic continuous sampling schedule whose inspection probability surges after rejected lots during autocorrelated process excursions, inflating inspected defect rates across both product grades: rescues 1 of 6 results (R3 alone)",
   "measured": {
-   "date": "2026-12-09",
+   "date": "2026-12-10",
    "tool": "effort.py task6 --check-note on the cut pack",
-   "quick": 10,
-   "careful_but_hurried": 10,
-   "thorough": 100,
+   "quick": 10.0,
+   "careful_but_hurried": 10.0,
+   "thorough": 100.0,
    "level": 5,
-   "rows": "26 of 26",
    "note_agrees": true
   }
  },

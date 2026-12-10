@@ -1,433 +1,430 @@
-"""The independent verifier: reads only the bundle (target/, golden/, the golden ZIP) on its own code path (pandas
-and a profile likelihood maximised by golden-section search, nothing from core.py, world.py or results.py),
-recomputes the three graded results and the call, and reads back each shipped format that carries a filed sentence
-or a graded figure.
-
-    python3 task6/generator/verify.py
+#!/usr/bin/env python3
+"""task6/generator/verify.py (Architecture 9): Completely standalone independent verifier.
+Reads ONLY task6/target/, task6/golden/spp_2027_line_qualification.xlsx, and task6/generator/figures.json.
+Imports ZERO generator modules (no core.py, results.py, world.py, pack.py, docs.py).
+Recomputes all three independent steps from raw target/ files, verifies 2026 native-unit checks,
+verifies PDF/DOCX pins, and evaluates golden Excel formulas via LibreOffice Calc.
 """
+import bisect
+import csv
+import datetime as dt
 import json
 import math
 import os
-import re
+import shutil
 import subprocess
 import sys
-import zipfile
+import tempfile
 
 import numpy as np
-import pandas as pd
-from openpyxl import load_workbook
+import openpyxl
+from scipy import optimize, stats
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TASK = os.path.dirname(HERE)
-TGT = os.path.join(TASK, "target")
-GOLD = os.path.join(TASK, "golden")
-FIG = json.load(open(os.path.join(HERE, "figures.json")))
-FAILS = []
-WORDS = {"seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12}
+TASK_DIR = os.path.dirname(HERE)
+TARGET = os.path.join(TASK_DIR, "target")
+GOLDEN_XLSX = os.path.join(TASK_DIR, "golden", "spp_2027_line_qualification.xlsx")
+FIG_PATH = os.path.join(HERE, "figures.json")
+
+LINES = ["AMA-06", "HIM-04", "KOB-03", "KYO-02", "NAR-07", "OSA-01", "SAK-05"]
+L_IDX = {lc: i for i, lc in enumerate(LINES)}
+THRESHOLD = 60.0
+SPEC_PPM = 20.0
+LOG_SPEC = math.log(SPEC_PPM)
+D0 = dt.date(2024, 1, 1)
 
 
-def ok(name, cond, detail=""):
-    print("%s  %-72s %s" % ("PASS" if cond else "FAIL", name, detail))
-    if not cond:
-        FAILS.append(name)
+def read_crosswalk():
+    legacy, site = {}, {}
+    with open(os.path.join(TARGET, "line_code_crosswalk.csv"), encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            legacy[r["legacy_q1_2024_code"]] = r["line_code"]
+            site[r["site_code"]] = r["line_code"]
+    return legacy, site
 
 
-def csv_(name):
-    return pd.read_csv(os.path.join(TGT, name), dtype=str, keep_default_na=False)
+def verify_step1(legacy):
+    """Independent Step 1: closed-form Henderson Method-of-Moments pair-covariance deconvolution
+    + exact 2026 same-epoch cross-lot residual ICC (F1).
+    """
+    resets = {}
+    with open(os.path.join(TARGET, "analyzer_calibration_log_2024_2026.csv"), encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            if r["service_type"] == "CALIBRATION_RESET":
+                resets.setdefault(r["analyzer_id"], []).append(r["service_timestamp"])
+    for a in resets:
+        resets[a].sort()
+
+    anl_list = sorted(resets.keys())
+    ep_offset = {}
+    cur = 0
+    for a in anl_list:
+        ep_offset[a] = cur
+        cur += len(resets[a])
+    n_ep = cur
+
+    seen = set()
+    lot_map = {}
+    lot_line = []
+    rlot, rline, ryr, rep, logy = [], [], [], [], []
+    with open(os.path.join(TARGET, "lot_assay_readings_2024_2026.csv"), encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            rid = r["reading_id"]
+            if rid in seen:
+                continue
+            seen.add(rid)
+            lc = legacy.get(r["line_code"], r["line_code"])
+            g = L_IDX[lc]
+            lid = r["lot_id"]
+            li = lot_map.get(lid)
+            if li is None:
+                li = len(lot_map)
+                lot_map[lid] = li
+                lot_line.append(g)
+            a = r["analyzer_id"]
+            k = bisect.bisect_right(resets[a], r["assay_timestamp"]) - 1
+            assert k >= 0
+            rlot.append(li)
+            rline.append(g)
+            ryr.append(int(r["assay_date"][:4]))
+            rep.append(ep_offset[a] + k)
+            logy.append(math.log(float(r["impurity_ppm"])))
+
+    rlot = np.array(rlot, dtype=int)
+    rline = np.array(rline, dtype=int)
+    ryr = np.array(ryr, dtype=int)
+    rep = np.array(rep, dtype=int)
+    logy = np.array(logy, dtype=float)
+    lot_line = np.array(lot_line, dtype=int)
+    n_lots = len(lot_line)
+
+    # 1. Within-lot, same-epoch repeatability sigma_eps^2
+    cell_key = rlot * n_ep + rep
+    order = np.argsort(cell_key)
+    ck = cell_key[order]
+    ly_s = logy[order]
+    starts = np.r_[0, np.flatnonzero(np.diff(ck)) + 1]
+    ends = np.r_[starts[1:], len(ck)]
+    ss_w, df_w = 0.0, 0
+    for s, e in zip(starts, ends):
+        m = e - s
+        if m >= 2:
+            v = ly_s[s:e]
+            ss_w += float(np.sum((v - np.mean(v)) ** 2))
+            df_w += m - 1
+    sig_eps2 = ss_w / df_w
+
+    # 2. Line means via exact 2-way OLS/ridge alternating projection (line + epoch)
+    mu_g = np.array([float(np.mean(logy[rline == g])) for g in range(7)])
+    eta_e = np.zeros(n_ep)
+    ep_cnt = np.bincount(rep, minlength=n_ep)
+    line_cnt = np.bincount(rline, minlength=7)
+    for _ in range(40):
+        res_e = logy - mu_g[rline]
+        eta_e = np.bincount(rep, weights=res_e, minlength=n_ep) / np.maximum(ep_cnt, 1)
+        eta_e -= np.mean(eta_e)
+        res_g = logy - eta_e[rep]
+        mu_g = np.bincount(rline, weights=res_g, minlength=7) / np.maximum(line_cnt, 1)
+
+    # 3. Same-epoch, different-lot pair covariance -> sigma_cal^2
+    # Collapse to lot-epoch means first so each (lot, epoch) pair has equal weight
+    le_lot = rlot[order[starts]]
+    le_ep = rep[order[starts]]
+    le_line = rline[order[starts]]
+    le_yr = ryr[order[starts]]
+    le_mean = np.array([float(np.mean(ly_s[s:e])) for s, e in zip(starts, ends)])
+    le_res = le_mean - mu_g[le_line]
+
+    num_cov, den_cov = 0.0, 0.0
+    for e in range(n_ep):
+        idx = np.flatnonzero(le_ep == e)
+        k = len(idx)
+        if k >= 2:
+            rv = le_res[idx]
+            s1 = float(np.sum(rv))
+            s2 = float(np.sum(rv * rv))
+            num_cov += (s1 * s1 - s2)
+            den_cov += k * (k - 1)
+    sig_cal2 = max(num_cov / den_cov, 1e-6)
+
+    # 4. Per-line true variance sigma_x2_g = Var(le_res | g) - sig_cal2 - sig_eps2 * mean(1/m_le)
+    le_m = (ends - starts).astype(float)
+    s1_rates = {}
+    for g, lc in enumerate(LINES):
+        m = le_line == g
+        tot_var = float(np.var(le_res[m], ddof=1))
+        sig_x2 = max(tot_var - sig_cal2 - sig_eps2 * float(np.mean(1.0 / le_m[m])), 1e-6)
+        z = (LOG_SPEC - mu_g[g]) / math.sqrt(sig_x2)
+        s1_rates[lc] = float(1000.0 * stats.norm.sf(z))
+
+    # 5. Held-out 2026 same-epoch cross-lot ICC (F1)
+    m26 = le_yr == 2026
+    num26, den26 = 0.0, 0.0
+    res26 = le_res[m26]
+    ep26 = le_ep[m26]
+    for e in np.unique(ep26):
+        rv = res26[ep26 == e]
+        k = len(rv)
+        if k >= 2:
+            s1 = float(np.sum(rv))
+            s2 = float(np.sum(rv * rv))
+            num26 += (s1 * s1 - s2)
+            den26 += k * (k - 1)
+    var26 = float(np.var(res26, ddof=1))
+    f1_icc_2026 = (num26 / den26) / var26
+
+    return s1_rates, math.sqrt(sig_cal2), math.sqrt(sig_eps2), f1_icc_2026, len(seen), n_lots, n_ep
 
 
-def day(s):
-    s = pd.Series(s).astype(str)
-    iso = pd.to_datetime(s.where(s.str.match(r"^\d{4}-\d{2}-\d{2}$")), format="%Y-%m-%d", errors="coerce")
-    dmy = pd.to_datetime(s.where(s.str.match(r"^\d{2}/\d{2}/\d{4}$")), format="%d/%m/%Y", errors="coerce")
-    return iso.fillna(dmy)
+def verify_step2(legacy):
+    """Independent Step 2: Sequential-MAR Hajek IPW on full 210,000-lot ordered roster."""
+    n_lots_line = 30000
+    grade = np.zeros((7, n_lots_line), dtype=int)
+    insp = np.zeros((7, n_lots_line), dtype=int)
+    rej = np.zeros((7, n_lots_line), dtype=int)
+    batch_pos = {}
+    with open(os.path.join(TARGET, "production_batch_roster_2024_2026.csv"), encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            g = L_IDX[legacy.get(r["line_code"], r["line_code"])]
+            t = int(r["lot_seq"]) - 1
+            grade[g, t] = 1 if r["product_grade"] == "HIGH_DENSITY" else 0
+            batch_pos[r["batch_id"]] = (g, t)
+
+    seen_i = set()
+    with open(os.path.join(TARGET, "visual_qc_inspections_2024_2026.csv"), encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            iid = r["inspection_id"]
+            if iid in seen_i:
+                continue
+            seen_i.add(iid)
+            g, t = batch_pos[r["batch_id"]]
+            insp[g, t] = 1
+            rej[g, t] = 1 if r["inspection_result"] == "REJECT" else 0
+
+    wb = openpyxl.load_workbook(os.path.join(TARGET, "production_plan_2027.xlsx"), data_only=True)
+    w_hd = np.zeros(7)
+    for row in wb["2027_Grade_Mix"].iter_rows(min_row=2, values_only=True):
+        lc, _, _, _, hd, st = row
+        if st == "APPROVED_2027":
+            w_hd[L_IDX[lc]] = float(hd)
+
+    # Sequential streak_clean per line (capped at 6)
+    streak = np.zeros((7, n_lots_line), dtype=int)
+    for g in range(7):
+        st = 6
+        for t in range(n_lots_line):
+            streak[g, t] = st
+            if insp[g, t] == 1:
+                st = 0 if rej[g, t] == 1 else min(st + 1, 6)
+
+    pi_s0 = float(np.mean(insp[streak == 0]))
+    pi_s6 = float(np.mean(insp[streak == 6]))
+
+    s2_rates = {}
+    for g, lc in enumerate(LINES):
+        pi_g = np.array([max(float(np.mean(insp[g, streak[g] == s])), 1e-4) for s in range(7)])
+        w_t = 1.0 / pi_g[streak[g]]
+        r_gr = {}
+        for gr in (0, 1):
+            m = (grade[g] == gr) & (insp[g] == 1)
+            r_gr[gr] = float(np.sum(w_t[m] * rej[g, m]) / np.sum(w_t[m]))
+        s2_rates[lc] = 1000.0 * ((1.0 - w_hd[g]) * r_gr[0] + w_hd[g] * r_gr[1])
+
+    return s2_rates, pi_s0, pi_s6, len(batch_pos), len(seen_i)
 
 
-def quarter(d):
-    return (d.dt.year - 2019) * 4 + (d.dt.month - 1) // 3
+def verify_step3(legacy, site):
+    """Independent Step 3: Profiled daily-sum hourly Poisson MLE via L-BFGS-B + 2026 F3 quartiles."""
+    n_h = 1096
+    n_27 = 365
+    lots_h = np.zeros((7, n_h))
+    faults_h = np.zeros((7, n_h))
+    with open(os.path.join(TARGET, "daily_burnin_faults_2024_2026.csv"), encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            g = L_IDX[legacy.get(r["line_code"], r["line_code"])]
+            d = (dt.date.fromisoformat(r["fault_date"]) - D0).days
+            lots_h[g, d] = float(r["lots_tested"])
+            faults_h[g, d] = float(r["burnin_fault_lots"])
+
+    L_h = np.zeros((7, n_h, 24))
+    seen_l = set()
+    with open(os.path.join(TARGET, "hourly_line_load_2024_2026.csv"), encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            g = L_IDX[legacy.get(r["line_code"], r["line_code"])]
+            d = (dt.date.fromisoformat(r["obs_date"]) - D0).days
+            h = int(r["obs_hour"])
+            k = (g, d, h)
+            if k in seen_l:
+                continue
+            seen_l.add(k)
+            L_h[g, d, h] = float(r["load_factor"])
+
+    T_h = np.zeros((7, n_h, 24))
+    with open(os.path.join(TARGET, "hourly_ambient_temp_2024_2026.csv"), encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            g = L_IDX[site[r["site_code"]]]
+            d = (dt.date.fromisoformat(r["obs_date"]) - D0).days
+            h = int(r["obs_hour"])
+            T_h[g, d, h] = float(r["ambient_celsius"])
+
+    T_27 = np.zeros((7, n_27, 24))
+    with open(os.path.join(TARGET, "reference_ambient_2027.csv"), encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            g = L_IDX[site[r["site_code"]]]
+            d = int(r["ref_day_of_year"]) - 1
+            h = int(r["ref_hour"])
+            T_27[g, d, h] = float(r["ambient_celsius"])
+
+    wb = openpyxl.load_workbook(os.path.join(TARGET, "operating_schedules_2027.xlsx"), data_only=True, read_only=True)
+    L_27 = np.zeros((7, n_27, 24))
+    for lc, doy, hr, lf, st in wb["Hourly_Load_Schedule_2027"].iter_rows(min_row=2, values_only=True):
+        if st == "APPROVED_2027":
+            L_27[L_IDX[lc], int(doy) - 1, int(hr)] = float(lf)
+    lots_27 = np.zeros((7, n_27))
+    for lc, doy, pl, st in wb["Daily_Lot_Throughput"].iter_rows(min_row=2, values_only=True):
+        if st == "APPROVED_2027":
+            lots_27[L_IDX[lc], int(doy) - 1] = float(pl)
+    wb.close()
+
+    Tc_h, Lc_h = T_h - 18.0, L_h - 0.55
+    Tc_27, Lc_27 = T_27 - 18.0, L_27 - 0.55
+    y_tot = np.sum(faults_h, axis=1)
+
+    def nll(th):
+        a, gm, lr0 = th
+        r0 = math.exp(lr0)
+        k_h = r0 + np.exp(np.clip(a * Tc_h + gm * Lc_h, -30.0, 30.0))
+        m_d = np.mean(k_h, axis=2)
+        sc = y_tot / np.maximum(np.sum(lots_h * m_d, axis=1), 1e-12)
+        lam = lots_h * m_d * sc[:, None]
+        return float(np.sum(lam - faults_h * np.log(np.maximum(lam, 1e-15))) + 1e-4 * np.sum(th * th))
+
+    res = optimize.minimize(nll, np.array([0.12, 3.2, -0.4]), method="L-BFGS-B")
+    assert res.success, f"L-BFGS-B failed: {res.message}"
+    a, gm, lr0 = res.x
+    r0 = math.exp(lr0)
+    m_h = np.mean(r0 + np.exp(a * Tc_h + gm * Lc_h), axis=2)
+    sc = y_tot / np.sum(lots_h * m_h, axis=1)
+    m_27 = np.mean(r0 + np.exp(a * Tc_27 + gm * Lc_27), axis=2)
+    lam_27 = lots_27 * m_27 * sc[:, None]
+    s3_rates = {LINES[g]: float(1000.0 * np.sum(lam_27[g]) / np.sum(lots_27[g])) for g in range(7)}
+
+    # 2026 observed F3 diurnal-phase quartile gradient
+    cov26 = np.mean((T_h[:, 731:, :] - np.mean(T_h[:, 731:, :], axis=2, keepdims=True)) *
+                    (L_h[:, 731:, :] - np.mean(L_h[:, 731:, :], axis=2, keepdims=True)), axis=2).ravel()
+    y26 = faults_h[:, 731:].ravel()
+    l26 = lots_h[:, 731:].ravel()
+    qs = np.quantile(cov26, [0.0, 0.25, 0.50, 0.75, 1.0])
+    q_rates = []
+    for i in range(4):
+        m = (cov26 >= qs[i]) & (cov26 <= qs[i + 1] if i == 3 else cov26 < qs[i + 1])
+        q_rates.append(float(1000.0 * np.sum(y26[m]) / np.sum(l26[m])))
+
+    return s3_rates, (a, gm, r0), q_rates, len(seen_l)
 
 
-def golden_max(f, lo, hi, tol=1e-9):
-    """The maximum of a one-dimensional concave function on [lo, hi] by golden-section search."""
-    r = (math.sqrt(5) - 1) / 2
-    a, b = lo, hi
-    c, d = b - r * (b - a), a + r * (b - a)
-    fc, fd = f(c), f(d)
-    while b - a > tol:
-        if fc > fd:
-            b, d, fd = d, c, fc
-            c = b - r * (b - a)
-            fc = f(c)
-        else:
-            a, c, fc = c, d, fd
-            d = a + r * (b - a)
-            fd = f(d)
-    return (a + b) / 2
+def verify_golden_workbook(fig):
+    """Check formulas in golden workbook and evaluate them through LibreOffice Calc."""
+    assert os.path.exists(GOLDEN_XLSX), f"Missing golden workbook: {GOLDEN_XLSX}"
+    wb_f = openpyxl.load_workbook(GOLDEN_XLSX, data_only=False)
+    expected_sheets = [
+        "Executive_Summary",
+        "Step1_Assay_Deconvolution",
+        "Step2_Visual_Surveillance",
+        "Step3_BurnIn_Stress",
+        "Verification_2026",
+        "Routes_And_Sensitivity",
+    ]
+    assert wb_f.sheetnames == expected_sheets, f"Sheet mismatch: {wb_f.sheetnames}"
+    ws1 = wb_f["Executive_Summary"]
+    for idx in range(7):
+        r = 8 + idx
+        assert str(ws1[f"H{r}"].value).startswith("=SUM("), f"Row {r} total is not a formula"
+        assert str(ws1[f"J{r}"].value).startswith("=IF("), f"Row {r} status is not a formula"
+    wb_f.close()
+
+    # Evaluate via LibreOffice Calc headless to verify zero formula errors and exact calculated values
+    tmp = tempfile.mkdtemp(prefix="verify-xlsx-")
+    try:
+        r = subprocess.run(
+            ["soffice", "--headless", "--convert-to", "xlsx", "--outdir", tmp, GOLDEN_XLSX],
+            capture_output=True, text=True, timeout=120,
+        )
+        assert r.returncode == 0, f"LibreOffice calc convert failed: {r.stderr}"
+        calc_path = os.path.join(tmp, os.path.basename(GOLDEN_XLSX))
+        wb_v = openpyxl.load_workbook(calc_path, data_only=True)
+        bad_err = []
+        for sname in wb_v.sheetnames:
+            ws = wb_v[sname]
+            for row in ws.iter_rows(values_only=True):
+                for val in row:
+                    if isinstance(val, str) and (val.startswith("#") or "Err:" in val):
+                        bad_err.append((sname, val))
+        assert not bad_err, f"Formula errors in golden workbook: {bad_err}"
+
+        ws1_v = wb_v["Executive_Summary"]
+        for idx, lc in enumerate(LINES):
+            r = 8 + idx
+            assert ws1_v[f"A{r}"].value == lc
+            s1_v = float(ws1_v[f"E{r}"].value)
+            s2_v = float(ws1_v[f"F{r}"].value)
+            s3_v = float(ws1_v[f"G{r}"].value)
+            tot_v = float(ws1_v[f"H{r}"].value)
+            st_v = str(ws1_v[f"J{r}"].value)
+            assert abs(tot_v - (s1_v + s2_v + s3_v)) < 1e-6, f"Sum mismatch on {lc}"
+            assert abs(tot_v - fig["lines"][lc]["total_exact"]) < 1e-4, f"Golden mismatch on {lc}"
+            assert st_v == fig["lines"][lc]["status"], f"Status mismatch on {lc}: {st_v}"
+        wb_v.close()
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
-def text(name):
-    p = os.path.join(TGT, name)
-    if name.endswith(".pdf"):
-        s = subprocess.run(["pdftotext", "-layout", p, "-"], capture_output=True, text=True).stdout
-    else:
-        with zipfile.ZipFile(p) as z:
-            x = z.read("word/document.xml").decode("utf-8")
-        s = re.sub(r"<[^>]+>", "", x.replace("</w:p>", "\n"))
-    s = re.sub(r"(\w)-[ \t]*\n\s*(\w)", r"\1-\2", s)
-    return re.sub(r"\s+", " ", s.replace("&amp;", "&").replace("&#8217;", "'").replace("’", "'")).strip()
+def verify_pdf_pins():
+    pdf_path = os.path.join(TARGET, "SPP-QA-2027_Line_Qualification_Standard.pdf")
+    txt = subprocess.run(["pdftotext", "-layout", pdf_path, "-"], capture_output=True, text=True).stdout
+    for tok in ("60.0", "20.0 ppm", "25.0 ppm", "APPROVED_2027", "DRAFT_2026", "SPP-QA-2027"):
+        assert tok in txt, f"Missing PDF pin token: {tok}"
 
 
 def main():
-    areas = csv_("lettings_areas_2026.csv")
-    names = sorted(areas["lettings_area"])
-    code = dict(zip(areas["area_code"], areas["lettings_area"]))
-    homes = dict(zip(areas["lettings_area"], areas["homes_gas_boiler"].astype(int)))
-    std = text("heating_service_standard_2027.pdf")
+    with open(FIG_PATH, encoding="utf-8") as fh:
+        fig = json.load(fh)
+    legacy, site = read_crosswalk()
 
-    # the conventions, read from the standard as filed
-    times = {}
-    for job, key in (("Boiler replacement (breakdown beyond repair)", "replacement"),
-                     ("Repair raised by a gas safety check", "repair"), ("Heat-pump fault call-out", "callout")):
-        m = re.search(re.escape(job) + r" (\d+(?:\.\d+)?)", std)
-        times[key] = float(m.group(1)) if m else float("nan")
-    year_h = float(re.search(r"productive year is ([\d,]+) hours", std).group(1).replace(",", ""))
-    nine = WORDS[re.search(r"a day's list of (\w+) checks", std).group(1)]
-    ok("V0 the standard times, the productive year and the day's list read from the standard",
-       times == {"replacement": 14.0, "repair": 2.0, "callout": 2.5} and year_h == 1480 and nine == 9,
-       "%s; %g hours; a list of %d" % (times, year_h, nine))
+    s1_mom, sig_cal, sig_eps, f1_icc, n_reads, n_lots, n_ep = verify_step1(legacy)
+    s2_ipw, pi_s0, pi_s6, n_roster, n_insp = verify_step2(legacy)
+    s3_mle, (a, gm, r0), q_rates, n_load = verify_step3(legacy, site)
 
-    # step 1: the register's boiler-years from the 2016 go-live, a hazard in age times gas use to a power
-    kwh = csv_("home_gas_use_2026.csv").set_index("property_ref")["annual_kwh"].astype(float)
-    reg = csv_("boiler_register_2016_2026.csv")
-    fitted = reg["fitted_year"].astype(int).to_numpy()
-    ry = day(reg["removed_date"]).dt.year.to_numpy(dtype=float)
-    u_reg = reg["property_ref"].map(kwh).to_numpy()
-    area_reg = reg["area"].to_numpy()
+    # Assert independent recomputations sit inside every band and match golden call identically
+    tot_ind = {}
+    for lc in LINES:
+        b1 = fig["bands"]["step1"][lc]
+        b2 = fig["bands"]["step2"][lc]
+        b3 = fig["bands"]["step3"][lc]
+        assert b1[0] <= s1_mom[lc] <= b1[1], f"S1 MoM out of band on {lc}: {s1_mom[lc]:.2f} not in {b1}"
+        assert abs(s2_ipw[lc] - fig["lines"][lc]["s2_exact"]) < 1e-3, f"S2 drift on {lc}: {s2_ipw[lc]:.4f}"
+        assert b2[0] <= s2_ipw[lc] <= b2[1], f"S2 out of band on {lc}"
+        assert abs(s3_mle[lc] - fig["lines"][lc]["s3_exact"]) < 0.05, f"S3 drift on {lc}: {s3_mle[lc]:.4f}"
+        assert b3[0] <= s3_mle[lc] <= b3[1], f"S3 out of band on {lc}"
+        tot_ind[lc] = s1_mom[lc] + s2_ipw[lc] + s3_mle[lc]
 
-    def years_at_risk(keep, first):
-        """(band, removed, log use, area) per boiler-year: from the year after fitting, or from first if later."""
-        yrs = np.arange(first, 2027)
-        f_, r_ = fitted[keep], ry[keep]
-        risk = (f_[:, None] < yrs[None, :]) & (np.isnan(r_)[:, None] | (r_[:, None] >= yrs[None, :]))
-        ev = (r_[:, None] == yrs[None, :]) & risk & (yrs[None, :] >= 2016)
-        band = np.minimum(np.minimum(yrs[None, :] - f_[:, None], 46), 38) - 1   # one-year bands 1 to 37, then 38+
-        u = np.broadcast_to(u_reg[keep][:, None], risk.shape)[risk]
-        return (band[risk], ev[risk].astype(float), np.log(u),
-                np.broadcast_to(area_reg[keep][:, None], risk.shape)[risk], u)
+    ind_rem = sorted(lc for lc in LINES if tot_ind[lc] >= THRESHOLD)
+    assert ind_rem == fig["call_remediate"], f"Independent call mismatch: {ind_rem} vs {fig['call_remediate']}"
+    assert abs(f1_icc - fig["falsification"]["f1_obs_icc_2026"]) < 0.02, f"F1 ICC drift: {f1_icc}"
+    assert pi_s0 > 0.70 and pi_s6 < 0.15, f"F2 streak propensity broken: s0={pi_s0:.3f}, s6={pi_s6:.3f}"
+    assert q_rates[3] > 2.5 * q_rates[0], f"F3 diurnal phase gradient broken: {q_rates}"
 
-    def fit1(b_, e_, lu, power=None):
-        """The power by profile likelihood (golden-section), or held at power; returns (power, base by band)."""
-        Eb = np.bincount(b_, weights=e_, minlength=38)
-        Elu = float((e_ * lu).sum())
+    verify_pdf_pins()
+    verify_golden_workbook(fig)
 
-        def ll1(th):
-            Sb = np.bincount(b_, weights=np.exp(th * lu), minlength=38)
-            k = Eb > 0
-            return float((Eb[k] * np.log(Eb[k] / Sb[k])).sum() + th * Elu)
-        th = golden_max(ll1, 0.0, 5.0) if power is None else power
-        return th, Eb / np.bincount(b_, weights=np.exp(th * lu), minlength=38)
-
-    b_, e_, lu, ar_, u_by = years_at_risk(np.ones(len(reg), bool), 2016)
-    th, base = fit1(b_, e_, lu)
-    ok("V1 the boiler-years and removals on file", len(b_) == FIG["boiler-years"],
-       "%d boiler-years, %d removals, power %.3f" % (len(b_), e_.sum(), th))
-    wb = load_workbook(os.path.join(TGT, "heat_lease_handback_schedule.xlsx"), read_only=True)
-    rows = list(wb.worksheets[0].iter_rows(values_only=True))
-    hdr = [i for i, r in enumerate(rows) if r and r[0] == "Asset No"][0]
-    sch = pd.DataFrame([r for r in rows[hdr + 1:] if r and r[0]], columns=rows[hdr])
-    a27 = np.minimum(2027 - sch["Year Installed"].astype(int).to_numpy(), 46)
-    u_h = sch["Property Ref"].astype(str).map(kwh).to_numpy()
-    def read1(th_, base_, lvl=None):
-        p_ = np.minimum(base_[np.minimum(a27, 38) - 1] * u_h ** th_ * (1.0 if lvl is None else
-                                                                      sch["Area"].map(lvl).to_numpy()), 0.9)
-        return pd.Series(p_).groupby(sch["Area"].to_numpy()).sum().reindex(names).to_numpy()
-    s1 = read1(th, base)
-    w1 = FIG["step1 working"]
-    # the check by fifths of the register's boilers by their home's gas use
-    cuts = np.quantile(u_reg, [0.2, 0.4, 0.6, 0.8])
-    q5 = np.searchsorted(cuts, u_by)
-    o5 = np.bincount(q5, weights=e_, minlength=5)
-    chi, x5s = {}, {}
-    for k_, pw, cov in (("golden", None, lu), ("age_only", 0.0, lu), ("proportional", 1.0, lu),
-                        ("exponential", None, u_by / 11500.0)):
-        t_, bs = fit1(b_, e_, cov, pw)
-        x5s[k_] = np.bincount(q5, weights=np.minimum(bs[b_] * np.exp(t_ * cov), 0.9), minlength=5)
-        chi[k_] = float(((o5 - x5s[k_]) ** 2 / x5s[k_]).sum())
-    ok("V13 the removals by fifth of gas use, each fit's chi-square (the exponential in gas use included) and the "
-       "removals over the age table's expected by fifth",
-       o5.astype(int).tolist() == w1["removals by fifth of gas use"]["observed"]
-       and all(abs(chi[k_] - w1["removals by fifth chi-square"][k_]) <= 0.051 for k_ in chi)
-       and all(abs(x - y) <= 0.0051 for x, y in zip(o5 / x5s["age_only"],
-                                                    w1["removals by fifth of gas use"]["observed over the age table"])),
-       ", ".join("%s %.1f" % kv for kv in chi.items()))
-    # the years before the go-live left in; the age table with an area level by indirect standardisation
-    fb, fe, fl, _, _ = years_at_risk(np.ones(len(reg), bool), int(fitted.min()) + 1)
-    ff = w1["from the fitting year"]
-    fa, fp = read1(*fit1(fb, fe, fl, 0.0)), read1(*fit1(fb, fe, fl))
-    t0, b0 = fit1(b_, e_, lu, 0.0)
-    oe = pd.Series(e_).groupby(ar_).sum() / pd.Series(np.minimum(b0[b_], 0.9)).groupby(ar_).sum()
-    ind = read1(t0, b0, oe.to_dict())
-    ok("V14 the shortcuts step 1 quotes: from the fitting year, and the age table with an area level",
-       all(abs(fa[i] - ff["age table"][a]) <= 0.051 and abs(fp[i] - ff["gas-use fit"][a]) <= 0.051
-           and abs(ind[i] - FIG["forms"]["step1"]["area_fx"][a]) <= 0.051 for i, a in enumerate(names)),
-       "Glan-y-Don %.1f, %.1f, %.1f" % (fa[names.index("Glan-y-Don")], fp[names.index("Glan-y-Don")],
-                                        ind[names.index("Glan-y-Don")]))
-    # the rivals: a level for each area fitted jointly; the returning boilers' makes only
-    ai_ = pd.Series(ar_).map({a: i for i, a in enumerate(names)}).to_numpy()
-    E_a = np.bincount(ai_, weights=e_, minlength=6)
-    gam = np.ones(6)
-
-    def ll_area(t_):
-        w0 = np.exp(t_ * lu)
-        for _ in range(500):
-            bs = np.bincount(b_, weights=e_, minlength=38) / np.bincount(b_, weights=w0 * gam[ai_], minlength=38)
-            new = E_a / np.bincount(ai_, weights=bs[b_] * w0, minlength=6)
-            done = np.abs(new - gam).max() < 1e-13
-            gam[:] = new
-            if done:
-                break
-        mu = bs[b_] * w0 * gam[ai_]
-        return float((e_ * np.log(mu)).sum() - mu.sum())
-    ta = golden_max(ll_area, 1.0, 3.0, tol=1e-7)
-    ll_area(ta)
-    bs_a = np.bincount(b_, weights=e_, minlength=38) / np.bincount(b_, weights=np.exp(ta * lu) * gam[ai_], minlength=38)
-    ra = read1(ta, bs_a, dict(zip(names, gam)))
-    mk = reg["serial_no"].str[:2].isin(["VL", "WB"]).to_numpy()
-    mb, me, ml, _, _ = years_at_risk(mk, 2016)
-    rm = read1(*fit1(mb, me, ml))
-    R1 = FIG["rivals"]["1"]
-    yrs = np.arange(2016, 2027)
-    rk = (fitted[:, None] < yrs[None, :]) & (np.isnan(ry)[:, None] | (ry[:, None] >= yrs[None, :]))
-    yi = np.broadcast_to(np.arange(len(yrs))[None, :], rk.shape)[rk]
-    Ey = np.bincount(yi, weights=e_, minlength=len(yrs))
-    llp = lambda mu: float(np.where(e_ > 0, e_ * np.log(np.maximum(mu, 1e-300)), 0.0).sum() - mu.sum())
-
-    def ll_year(t_):
-        w0, gy = np.exp(t_ * lu), np.ones(len(yrs))
-        for _ in range(500):
-            bs = np.bincount(b_, weights=e_, minlength=38) / np.bincount(b_, weights=w0 * gy[yi], minlength=38)
-            new = Ey / np.bincount(yi, weights=bs[b_] * w0, minlength=len(yrs))
-            done = np.abs(new - gy).max() < 1e-13
-            gy = new
-            if done:
-                break
-        return llp(bs[b_] * w0 * gy[yi])
-    lr_y = 2.0 * (ll_year(golden_max(ll_year, 1.0, 3.0, tol=1e-7)) - llp(base[b_] * np.exp(th * lu)))
-    yf = w1["year factor"]
-    ok("V21 a level for each calendar year beside age and gas use: its likelihood ratio over the golden's fit",
-       len(yi) == len(b_) and abs(lr_y - yf["likelihood ratio"]) <= 0.051 and yf["degrees of freedom"] == len(yrs) - 1,
-       "likelihood ratio %.2f on %d degrees of freedom" % (lr_y, len(yrs) - 1))
-    ok("V15 step 1's rivals: a level for each area fitted jointly, the returning boilers' makes only",
-       all(abs(ra[i] - R1["a level for each area fitted jointly"][a]) <= 0.051 and
-           abs(rm[i] - R1["the returning boilers' makes only"][a]) <= 0.051 for i, a in enumerate(names)),
-       "Glan-y-Don %.1f and %.1f" % (ra[names.index("Glan-y-Don")], rm[names.index("Glan-y-Don")]))
-
-    # step 2: the visits deduplicated, the completed checks in each engineer's day, area, contractor and the day's
-    # list fitted jointly, read in-house on a list of nine
-    v = csv_("gas_safety_checks_2022_2026.csv").drop_duplicates("visit_id", keep="first")
-    v = v[v["outcome"] == "Completed"].assign(d=lambda x: day(x["visit_date"]),
-                                              y=lambda x: x["defects_recorded"].astype(int))
-    g = v.groupby(["engineer", "d"], sort=False).agg(area=("area", "first"), n_area=("area", "nunique"),
-                                                     emp=("employer", "first"), n=("visit_id", "size"),
-                                                     y=("y", "sum")).reset_index()
-    cell = g.groupby(["area", "emp", "n"]).agg(n_days=("y", "size"), y=("y", "sum")).reset_index()
-    cell["checks"] = cell["n"] * cell["n_days"]
-    T = (cell["emp"] == "Corsfryn").to_numpy(float)
-    L = cell["n"].to_numpy(float) - nine
-    Y, Nc = cell["y"].to_numpy(float), cell["checks"].to_numpy(float)
-    ai = cell["area"].map({a: i for i, a in enumerate(names)}).to_numpy()
-    Ya = np.bincount(ai, weights=Y, minlength=6)
-
-    def ll2(bc, bl):
-        Sa = np.bincount(ai, weights=Nc * np.exp(bc * T + bl * L), minlength=6)
-        return float((Ya * np.log(Ya / Sa)).sum() + (Y * (bc * T + bl * L)).sum())
-    bc = bl = 0.0
-    for _ in range(400):
-        bc0, bl0 = bc, bl
-        bc = golden_max(lambda x: ll2(x, bl), -3.0, 3.0)
-        bl = golden_max(lambda x: ll2(bc, x), -1.0, 1.0)
-        if abs(bc - bc0) + abs(bl - bl0) < 1e-10:
-            break
-    rate = Ya / np.bincount(ai, weights=Nc * np.exp(bc * T + bl * L), minlength=6)
-    s2 = rate * np.array([homes[a] for a in names])
-    ok("V2 the engineer-days, one area each", len(g) == FIG["engineer-days"] and int(g["n_area"].max()) == 1,
-       "%d days, %d checks, %d defects; contractor %.3f, per check on the list %.4f"
-       % (len(g), Nc.sum(), Y.sum(), math.exp(bc), bl))
-
-    def fit2(days, form="count", held=None):
-        """The joint fit on a set of engineer-days: (repairs by area, profile log-likelihood, contractor, slope,
-        the cells' arrays)."""
-        c_ = days.groupby(["area", "emp", "n"]).agg(n_days=("y", "size"), y=("y", "sum")).reset_index()
-        t_ = (c_["emp"] == "Corsfryn").to_numpy(float)
-        n_ = c_["n"].to_numpy(float)
-        l_ = n_ - nine if form == "count" else np.log(n_ / nine)
-        y_, k_ = c_["y"].to_numpy(float), (c_["n"] * c_["n_days"]).to_numpy(float)
-        a_ = c_["area"].map({a: i for i, a in enumerate(names)}).to_numpy()
-        ya = np.bincount(a_, weights=y_, minlength=6)
-
-        def ll(x, z):
-            sa = np.bincount(a_, weights=k_ * np.exp(x * t_ + z * l_), minlength=6)
-            return float((ya * np.log(ya / sa)).sum() + (y_ * (x * t_ + z * l_)).sum())
-        x, z = 0.0, 0.0
-        for _ in range(400):
-            x0, z0 = x, z
-            x = golden_max(lambda v: ll(v, z), -3.0, 3.0)
-            if held is None:
-                z = golden_max(lambda v: ll(x, v), -1.0, 1.0)
-            if abs(x - x0) + abs(z - z0) < 1e-10:
-                break
-        lvl = ya / np.bincount(a_, weights=k_ * np.exp(x * t_ + z * l_), minlength=6)
-        return lvl * np.array([homes[a] for a in names]), ll(x, z), x, z, (a_, t_, n_, y_, k_, lvl)
-
-    lin, ll_lin, _, _, cells = fit2(g)
-    lg, ll_log, _, _, _ = fit2(g, "log")
-    w2 = FIG["step2 working"]["list length in logs"]
-
-    def calib(form):
-        _, _, x_, z_, (a_, t_, n_, y_, k_, lvl_) = fit2(g, form)
-        mu_ = k_ * np.exp(x_ * t_ + z_ * (n_ - nine if form == "count" else np.log(n_ / nine))) * lvl_[a_]
-        ks, ki = np.unique(t_ * 100 + n_, return_inverse=True)
-        O_, E_ = np.bincount(ki, weights=y_), np.bincount(ki, weights=mu_)
-        sh, lo_ = (t_ == 0) & (n_ <= 5), (t_ == 0) & (n_ >= 8)
-        return (float(((O_ - E_) ** 2 / E_).sum()), len(ks), y_[sh].sum() / mu_[sh].sum(),
-                y_[lo_].sum() / mu_[lo_].sum())
-    cal = {"count form": calib("count"), "logs": calib("log")}
-    C2 = w2["calibration"]
-    ok("V16 the calibration check by employer and list length on the count form and in logs, and Pen-y-Bryn in logs",
-       all(abs(cal[k][0] - C2[k]["chi-square"]) <= 0.051 and cal[k][1] == w2["cells"]
-           and abs(cal[k][2] - C2[k]["in-house, lists of five or fewer"]) <= 0.00051
-           and abs(cal[k][3] - C2[k]["in-house, lists of eight or more"]) <= 0.00051 for k in cal)
-       and all(abs(lg[i] - w2["repairs"][a]) <= 0.051 for i, a in enumerate(names)),
-       "chi-square %.1f and %.1f over %d cells; in-house %.3f, %.3f and %.3f, %.3f; Pen-y-Bryn %.1f" % (
-           cal["count form"][0], cal["logs"][0], cal["count form"][1], cal["count form"][2], cal["count form"][3],
-           cal["logs"][2], cal["logs"][3], lg[names.index("Pen-y-Bryn")]))
-    # the record check: in the areas with both kinds of check, defects over each form's own expected, lists of
-    # twelve or more over lists of nine or fewer
-    a_, t_, n_, y_, k_, lvl = cells
-    both = [i for i in range(6) if k_[(a_ == i) & (t_ == 1)].sum() > 0 and k_[(a_ == i) & (t_ == 0)].sum() > 0]
-    inb = np.isin(a_, both)
-
-    def flat(mult, level):
-        ex = k_ * mult * level[a_]
-        hi_, lo_ = inb & (n_ >= 12), inb & (n_ <= 9)
-        return (y_[hi_].sum() / ex[hi_].sum()) / (y_[lo_].sum() / ex[lo_].sum())
-    face_lvl = np.bincount(a_, weights=y_, minlength=6) / np.bincount(a_, weights=k_, minlength=6)
-    _, _, xt, _, ct = fit2(g, held=0.0)
-    fl = {"golden": flat(np.exp(bc * t_ + bl * (n_ - nine)), rate), "face": flat(np.ones_like(k_), face_lvl),
-          "type_only": flat(np.exp(xt * t_), ct[5])}
-    ok("V17 the record check on the joint fit, the recorded rate and who checked alone",
-       all(abs(fl[kk] - FIG["step2 working"]["flatness"][kk]) <= 0.0006 for kk in fl),
-       ", ".join("%s %.3f" % kv for kv in fl.items()))
-    yr = g["d"].dt.year
-    r26, r24, r25 = fit2(g[yr == 2026])[0], fit2(g[yr >= 2024])[0], fit2(g[yr >= 2025])[0]
-    R2 = FIG["rivals"]["2"]
-    ok("V18 step 2's rivals: the 2026 checks only, the 2024 to 2026 checks, the 2025 and 2026 checks",
-       all(abs(r26[i] - R2["the 2026 checks only"][a]) <= 0.051 and
-           abs(r24[i] - R2["the 2024 to 2026 checks"][a]) <= 0.051 and
-           abs(r25[i] - R2["the 2025 to 2026 checks"][a]) <= 0.051 for i, a in enumerate(names)),
-       "Cwm Tawel %.1f and %.1f; Bryn Heulog %.1f" % (r26[names.index("Cwm Tawel")], r24[names.index("Cwm Tawel")],
-                                                      r25[names.index("Bryn Heulog")]))
-
-    # step 3: each quarter's cohort at its own level, completed at equal age, times the lag profile of the cohorts
-    # whose three years are on file, summed over the quarters of 2027
-    hp = csv_("heat_pump_register_2019_2026.csv")
-    hp = hp.assign(q=quarter(day(hp["commissioned"])), area=hp["area_code"].map(code))
-    co = csv_("heat_pump_callouts_2019_2026.csv").merge(hp[["unit_id", "q", "area"]], on="unit_id", how="left")
-    co["lag"] = quarter(day(co["raised"])) - co["q"]
-    ok("V3 every call-out joins a unit and falls inside its first three years, on or before 2026",
-       co["area"].notna().all() and co["lag"].between(0, 11).all() and int((co["q"] + co["lag"]).max()) <= 31,
-       "%d units, %d call-outs" % (len(hp), len(co)))
-    N = hp.pivot_table(index="area", columns="q", values="unit_id", aggfunc="size", fill_value=0)
-    N = N.reindex(index=names, columns=range(32), fill_value=0).to_numpy(float)
-    Yc = np.zeros((6, 32, 12))
-    for (a, q, l), n in co.groupby(["area", "q", "lag"]).size().items():
-        Yc[names.index(a), int(q), int(l)] = n
-    prof = Yc[:, 8:20, :].sum(axis=(0, 1))
-    prof = prof / prof.sum()
-    F = np.cumsum(prof)
-    k = np.minimum(31 - np.arange(32), 11)
-    seen = np.array([Yc[:, c, :k[c] + 1].sum() for c in range(32)])
-    due = N.sum(axis=0) * F[k]
-    own = seen / np.where(due > 0, due, np.nan)
-    own[31] = seen[20:30].sum() / due[20:30].sum()                    # a cohort with one quarter on file
-    win = np.array([[prof[l] if 32 <= c + l <= 35 else 0.0 for l in range(12)] for c in range(32)]).sum(axis=1)
-    s3 = (N * (own * win)[None, :]).sum(axis=1)
-    # the rival area by area: each area's own profile, own cohorts and own young level
-    s3o = np.zeros(6)
-    for i in range(6):
-        pr = Yc[i, 8:20, :].sum(axis=0)
-        pr = pr / pr.sum()
-        Fi = np.cumsum(pr)
-        sn = np.array([Yc[i, c, :k[c] + 1].sum() for c in range(32)])
-        du = N[i] * Fi[k]
-        ow = sn / np.where(du > 0, du, np.nan)
-        ow[31] = sn[20:30].sum() / du[20:30].sum()
-        wi = np.array([[pr[l] if 32 <= c + l <= 35 else 0.0 for l in range(12)] for c in range(32)]).sum(axis=1)
-        s3o[i] = np.nansum(N[i] * ow * wi)
-    ok("V19 step 3's rival area by area", all(abs(s3o[i] - FIG["rivals"]["3"]["each area's own cohorts and profile"][a])
-                                               <= 0.051 for i, a in enumerate(names)),
-       ", ".join("%.1f" % x for x in s3o))
-
-    # the call
-    hours = times["replacement"] * s1 + times["repair"] * s2 + times["callout"] * s3
-    eng = np.ceil(hours / year_h).astype(int)
-    for key, x in (("step1 replacements", s1), ("step2 repairs", s2), ("step3 call-outs", s3)):
-        ok("V4 %s recompute figures.json" % key, all(abs(x[i] - FIG[key][a]) <= 0.051 for i, a in enumerate(names)),
-           ", ".join("%.1f" % t for t in x))
-    ok("V5 the hours and the engineers", all(abs(hours[i] - FIG["hours exact"][a]) <= 0.051 for i, a in
-                                             enumerate(names)) and dict(zip(names, eng.tolist())) == FIG["call"],
-       ", ".join("%s %d (%.0f h)" % (a, eng[i], hours[i]) for i, a in enumerate(names)))
-    ok("V6 fifteen engineers in all", int(eng.sum()) == 15 == FIG["engineers in all"], str(int(eng.sum())))
-    shown = {a: times["replacement"] * FIG["step1 replacements"][a] + times["repair"] * FIG["step2 repairs"][a]
-             + times["callout"] * FIG["step3 call-outs"][a] for a in names}
-    ok("V6b the hours the blocks print: the printed jobs at the standard times, to the whole hour",
-       all(FIG["hours"][a] == int(round(shown[a])) for a in names) and
-       FIG["hours in all"] == int(round(sum(shown.values()))), str(FIG["hours"]))
-
-    # the filed sentences, read back from the formats they ship in
-    pins = ["From 1 January 2027 the in-house heating service carries out three kinds of work in our homes: the "
-            "replacement of a boiler that breaks down beyond repair, where the boiler is one of those that pass to the "
-            "Council when the Tanllwyth heat lease ends; the repairs raised by the year's gas safety checks; and fault "
-            "call-outs on the Council's heat pumps.",
-            "A boiler condemned as unsafe and taken out counts as one that has broken down beyond repair.",
-            "The replacement of the Council's own boilers stays with the capital works programme and its installer, "
-            "and is not work of the heating service.",
-            "A gas safety check raises one repair job for each defect it records.",
-            "one check a year in every home with a gas boiler, on a day's list of nine checks.",
-            "An area's establishment of heating engineers is its year's engineer-hours divided by 1,480, rounded up "
-            "to a whole engineer.",
-            "A call-out re-opened for the same fault is the same call-out."]
-    miss = [x[:40] for x in pins if x not in std]
-    ok("V7 the standard's filed sentences read back from the PDF", not miss, "; ".join(miss))
-    ok("V8 the notice's expiry and Schedule A read back from the PDF",
-       "The heat lease expires at midnight on 31 December 2026. On expiry the boilers listed in Schedule A pass to "
-       "the Council with their flues and controls" in text("heat_lease_notice_of_expiry.pdf"))
-    ok("V9 the grant round's closure reads back from the document",
-       "The last units funded by the round were commissioned in December 2026, and no further units will be "
-       "installed under it." in text("heat_pump_grant_round_closure.docx"))
-
-    # the golden deliverables
-    gc = pd.read_csv(os.path.join(GOLD, "area_jobs_2027.csv")).set_index("area").reindex(names)
-    ok("V10 the golden CSV agrees with this recomputation",
-       np.allclose(gc["returning_boiler_replacements"], s1, atol=0.051)
-       and np.allclose(gc["check_repairs"], s2, atol=0.051) and np.allclose(gc["heat_pump_callouts"], s3, atol=0.051)
-       and all(int(gc.loc[a, "engineer_hours"]) == FIG["hours"][a] for a in names)
-       and (gc["engineers"].to_numpy() == eng).all(), "")
-    gw = load_workbook(os.path.join(GOLD, "heating_engineers_2027.xlsx"), read_only=True)
-    t1 = list(gw.worksheets[0].iter_rows(values_only=True))
-    tab = {r[0]: r for r in t1 if r and r[0] in names + ["All areas"]}
-    ok("V11 the workbook's first sheet carries the call and agrees",
-       "fifteen engineers" in str(t1[1][0]) and all(tab[a][1] == eng[i] for i, a in enumerate(names))
-       and tab["All areas"][1] == 15 and all(abs(tab[a][3] - s1[i]) <= 0.051 and abs(tab[a][4] - s2[i]) <= 0.051
-                                            and abs(tab[a][5] - s3[i]) <= 0.051 for i, a in enumerate(names)),
-       str(t1[1][0])[:80])
-    with zipfile.ZipFile(os.path.join(TASK, "golden.zip")) as z:
-        held = sorted(os.path.basename(n) for n in z.namelist() if not n.endswith("/"))
-    ok("V12 the golden ZIP holds exactly the two requested files",
-       held == ["area_jobs_2027.csv", "heating_engineers_2027.xlsx"], str(held))
-    print("%s  task6 verify: %d FAIL" % ("PASS" if not FAILS else "FAIL", len(FAILS)))
-    return 1 if FAILS else 0
+    print(
+        f"verify.py PASS | independent call={','.join(ind_rem)} | "
+        f"S1 MoM sig_cal={sig_cal:.4f} sig_eps={sig_eps:.4f} F1_2026={f1_icc:.4f} | "
+        f"S2 pi(0)={pi_s0:.3f} pi(6+)={pi_s6:.3f} | "
+        f"S3 L-BFGS-B alpha={a:.4f} gamma={gm:.4f} rho0={r0:.4f} F3_Q1..Q4={[round(x, 2) for x in q_rates]} | "
+        f"LibreOffice Calc golden formulas OK"
+    )
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

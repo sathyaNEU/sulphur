@@ -1,16 +1,16 @@
 {
  "task": "task33",
- "status": "READY",
+ "status": "DESIGN",
  "domain": "physical-environmental-sciences",
  "subdomain": "reliability-life-data",
  "objective": "data-quality-monitoring",
- "stage": 5,
- "stage_name": "ready",
- "updated": "2026-12-08",
+ "stage": 2,
+ "stage_name": "design",
+ "updated": "2026-12-10",
  "doctrine": "throughout",
  "architecture": 2,
- "loops": 0,
- "resume": "upload: the author rewrites prompt.txt for voice (voice-check.py task33 --rewrite, then leak.py), uploads target.zip and takes the platform's two runs; then /triage-runs task33",
+ "loops": 1,
+ "resume": "stage 2 redesign (architecture 2): the stump-architect re-spawned on Opus 5.5 at the author's word (Fable limit); run it on the brief in the 2026-12-10 history line (keep S2, deepen or replace step 1 past reflex R124, close step 3's band inconsistency, CORE PASS and precut exit 0), then /build task33 from 3",
  "history": [
   {
    "date": "2026-12-07",
@@ -79,6 +79,18 @@
   {
    "date": "2026-12-10",
    "event": "run 1 saved (runs/run1.md): files North Arm and Harbour Entrance, missing the call; step 1 made, step 2 missed on the maker's pair (East Passage 964.7 against 3,073), step 3 rates in band but 5 of 9 district outages out (a band issue on the ~5 per cent rate level); one hard step lost, not two; run 2, the rubric and the scores owed; status stays READY until both runs are saved"
+  },
+  {
+   "date": "2026-12-10",
+   "event": "REDESIGN on run 1 at the author's request: step 1's joint report-race fit was made at full strength (R124 reflex), so the call fell on step 2 alone; step 3's district bands narrower than the rate bands (run 1's rates in band, 4 of 9 district counts out); status DESIGN, the stump-architect spawned on the core"
+  },
+  {
+   "date": "2026-12-10",
+   "event": "PAUSED: the architect hit the Fable usage limit before any edit; core, note, card and prompt unchanged"
+  },
+  {
+   "date": "2026-12-10",
+   "event": "resumed DESIGN: the author chose to run the architect on Opus 5.5 rather than wait for the Fable reset"
   }
  ],
  "analysis_type": "Data Quality, Monitoring & Alerting",
