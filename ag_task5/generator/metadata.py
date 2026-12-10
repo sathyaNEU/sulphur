@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write ag_task5/metadata.json recording exact provenance, checksums, and neutral file roles."""
+"""Write ag_task5/metadata.json recording exact provenance, checksums, and neutral file roles (v5)."""
 import hashlib
 import json
 import os
@@ -16,23 +16,31 @@ DESCS = {
     ),
     "LPA_Plant_Operations_Charter_2026.pdf": (
         "governing_standard",
-        "Operations Charter LPA-OPS-2026 describing Gothenburg assembly cell organization, Q1-2024 cell code migration, wearable lumbar-strain monitoring, qualification registry, and 2027 tooling fleet and CMMS governance.",
+        "Operations Charter LPA-OPS-2026 describing Gothenburg assembly cell organization, Q1-2024 cell code migration, independent EHS intake and occupational health clinic musculoskeletal records, qualification registry, and pneumatic tooling maintenance and accelerometer monitoring.",
     ),
     "cell_code_crosswalk.csv": (
         "crosswalk_or_migration_map",
         "Legacy Q1-2024 cell identifier crosswalk mapping LPA-C1 through LPA-C7 to canonical assembly cell codes VALV-01 through SEAL-07 effective 2024-04-01.",
     ),
-    "workstation_fixture_catalog_2026.csv": (
+    "plant_safety_calendar_2024_2026.csv": (
         "reference_register",
-        "Gothenburg assembly workstation and fixture register covering 84 stations across seven cells with fixture family, mounting height, balancer capacity, and calibration dates.",
+        "Quarterly Gothenburg plant safety-KPI reporting calendar from 2024 through 2026 listing reporting lock dates, audit scope, and review authorities.",
     ),
-    "ergo_imu_shift_telemetry_2024_2026.csv": (
+    "ehs_officer_roster_2024_2026.csv": (
+        "frame_or_roster",
+        "Weekly cell-level safety intake officer assignment roster across 2024 through 2026 mapping week start dates and assembly cells to assigned intake officers.",
+    ),
+    "mes_batch_run_log_2024_2026.csv": (
         "primary_record",
-        "Shop-floor ergonomic IMU sensor log from January 2024 through December 2026 recording sensor reading ID, session ID, shift date, cell, workstation, shift code, sensor role, unit code, shift hours, and strain index.",
+        "Manufacturing Execution System batch run log from January 2024 through December 2026 recording batch run ID, date, cell, shift code, housing class, operator hours, pneumatic tool trigger hours, and completed units.",
     ),
     "ehs_ergonomic_incident_log_2024_2026.csv": (
         "event_timeline",
-        "Environment, Health & Safety musculoskeletal overexertion incident register from January 2024 through December 2026 recording incident ID, session ID, incident date, cell, workstation, operator ID, body region, severity tier, and lost-time flag.",
+        "Environment, Health & Safety musculoskeletal overexertion intake register from January 2024 through December 2026 recording incident ID, date, cell, operator ID, intake officer, body region, severity tier, and lost-time flag.",
+    ),
+    "occupational_clinic_referrals_2024_2026.csv": (
+        "second_grain_source",
+        "Lindholmen Occupational Health Clinic triage and visit register from January 2024 through December 2026 recording visit ID, visit date, onset date, cell, operator ID, reason code, visit type, clinical severity, and disposition.",
     ),
     "training_qualification_register_2026.csv": (
         "reference_register",
@@ -46,29 +54,25 @@ DESCS = {
         "event_timeline",
         "End-of-line Quality Assurance cognitive assembly defect register from January 2024 through December 2026 recording defect date, cell, operator ID, defect type, and rework minutes.",
     ),
-    "cell_tool_fleet_register_2026.csv": (
-        "frame_or_roster",
-        "Serialized Gothenburg shop-floor torque tool fleet register as of 2026-12-31 recording tool ID, assembly cell, tool generation, CMMS entry date, entry hours and cycles, cumulative hours and impact cycles as of December 2026, station code, and active status.",
-    ),
-    "tool_overhaul_and_failure_log_2024_2026.csv": (
+    "tool_maintenance_work_orders_2024_2026.csv": (
         "event_timeline",
-        "Digital CMMS maintenance overhaul and removal log for pneumatic impact wrenches removed between January 2024 and December 2026 recording removal ID, tool ID, cell, CMMS entry date, removal date, removal reason, entry odometers, and cumulative hours and impact cycles at removal.",
+        "Plant Maintenance work-order archive for serialized pneumatic assembly tools from late 2023 through December 2026 recording preventive overhauls, routine lubrication, trigger-switch checks, technician ID, and downtime.",
     ),
-    "cell_tooling_exposure_2024_2026.csv": (
+    "tool_vibration_spot_checks_2024_2026.csv": (
         "second_grain_source",
-        "Monthly assembly cell equipment operating hours split between legacy pneumatic impact wrenches and zero-reaction DC nutrunners alongside total fastener impact cycles from January 2024 through December 2026.",
+        "Periodic handheld triaxial accelerometer spot-check register from January 2024 through December 2026 recording check date, cell, tool ID, measured vibration amplitude (m/s^2), and meter serial number.",
     ),
     "tool_vibration_incident_log_2024_2026.csv": (
         "event_timeline",
-        "Hand-arm vibration and torque-reaction tooling incident log from January 2024 through December 2026 recording event date, cell, tool generation, operator ID, and measured trigger vibration.",
+        "Hand-arm vibration and torque-reaction tooling incident log from January 2024 through December 2026 recording event date, cell, tool ID, operator ID, and reported symptom.",
     ),
     "production_schedule_and_staffing_2027.xlsx": (
         "schedule_or_plan",
-        "2027 Gothenburg plant production plan specifying cell planned working hours, 2027 staffing seat targets, and approved 2027 workstation engineering load adjustments.",
+        "2027 Gothenburg plant production plan specifying cell planned operator hours, 2027 staffing seat targets, active Dec-2026 seats, and approved 2027 heavy-housing production mix shares.",
     ),
     "capital_ergonomics_plan_2027.xlsx": (
         "schedule_or_plan",
-        "2027 capital ergonomics tooling modernization plan holding seven APPROVED_2027 cell tooling policy rows (planned annual duty hours and fastener-cycle rates) alongside three superseded DRAFT_2026 preliminary schedules.",
+        "2027 capital ergonomics tooling maintenance and campaign schedule holding seven APPROVED_2027 cell plans and weekly overhaul/trigger schedules alongside three superseded DRAFT_2026 preliminary schedules.",
     ),
     "plant_compressed_air_telemetry_2026.csv": (
         "unused_distractor",
@@ -96,14 +100,14 @@ def write_metadata():
             "role": role,
             "size_bytes": len(raw),
             "sha256": hashlib.sha256(raw).hexdigest(),
-            "source": "Synthetic deterministic simulation (ag_task5 v4 generator, seed 1759)",
+            "source": "Synthetic deterministic simulation (ag_task5 v5 generator, seed 2113)",
             "pull_date": "2026-12-31",
             "license": "Synthetic benchmark data (CC0-1.0)",
             "description": desc,
         })
     payload = {
         "task": "ag_task5",
-        "architecture": "v4",
+        "architecture": "v5",
         "organization": "Lindholmen Precision Assembly AB",
         "country": "Sweden",
         "currency": "SEK",

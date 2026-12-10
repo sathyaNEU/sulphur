@@ -12,8 +12,8 @@
   "shape": "09",
   "decision_type": "pick_one_of_n",
   "answer_unit": "named_option",
-  "answer": "Allocate the single NZD 120 million 2027 flagship SME revolving credit-line expansion to WAIK-DAIRY (Waikato Dairy & Pastoral, projected 2027 net risk-adjusted return NZD 3.190 million, clearing #2 BOPL-HORT at NZD 2.450 million by NZD 0.739 million across all 2,744 Cartesian cross-specification variants); reject AUCK-TECH (NZD 2.425 million), HAWK-FOOD (NZD 2.400 million), TARA-ENERGY (NZD 2.291 million), and CANT-LOGI (NZD 1.708 million), and reject holding capital.",
-  "answer_source": "ag_task12/generator/core.py, seed 4127, golden 2027 net return ranking",
+  "answer": "Allocate the single NZD 120 million 2027 flagship SME revolving credit-line expansion to WAIK-DAIRY (Waikato Dairy & Pastoral, projected 2027 net risk-adjusted return NZD 3.188 million, clearing #2 BOPL-HORT at NZD 2.450 million by NZD 0.738 million across all 2,744 Cartesian cross-specification variants); reject AUCK-TECH (NZD 2.426 million), HAWK-FOOD (NZD 2.400 million), TARA-ENERGY (NZD 2.297 million), and CANT-LOGI (NZD 1.707 million), and reject holding capital.",
+  "answer_source": "ag_task12/generator/results.py and figures.json from blind target/, seed 4127",
   "gap": [
     "objective",
     "population",
@@ -50,9 +50,9 @@
   "role_family": "portfolio_manager",
   "scoring_unit": "other",
   "spine": {
-    "file": "sme_credit_offer_outcomes_2022_2026.csv",
+    "file": "sme_credit_offer_outcomes_2021_2025.csv",
     "rows": 36000,
-    "entity": "one row is one SME revolving credit-line expansion offer with borrower bureau score, leverage, offered rate, acceptance indicator, and 12-month default outcome",
+    "entity": "one row is one matured SME revolving credit-line expansion offer (2021-2025) with borrower bureau score, leverage, offered rate, acceptance status, and matured 12-month bureau default outcome",
     "grain": "offer_id",
     "source": "synthetic"
   },
@@ -88,7 +88,7 @@
   "opening_move": "question-first",
   "question_form": "what",
   "driver": "Selecting a single candidate under a fixed capital envelope turns on the product of three separately estimated forward loss rates whose historical records are each distorted on a different axis: opt-in risk shifts nonlinearly with the offered spread above a moving market benchmark because unobservably stressed borrowers self-select into higher-priced offers; total drawn exposure at default surges through a secondary linked sub-facility only once primary headroom hits its operational cap; and removing a discontinued third-party buyout route alters the remaining cure-versus-liquidation mix in opposite directions depending on whether buyouts pre-empted slow liquidations or late seasonal cures.",
-  "driver_concrete": "WAIK-DAIRY wins the NZD 120 million 2027 allocation at NZD 3.190 million net return (#2 BOPL-HORT at NZD 2.450 million) because cutting its 2027 excess spread to 15 bps lowers marginal taker PD to 6.20% (vs 10.78% scorecard and 13.74% book taker average), its low baseline draw (0.28) keeps linked trade sub-facilities dormant at 57.16% total EAD multiple (vs 86.45% book average and 114.57% stressed CCF), and ending the Crown buyout window restores late seasonal milk-payout cures for 30.51% economic LGD (vs 44.07% non-buyout average); meanwhile CANT-LOGI jumps to 16.42% PD at 118 bps spread, AUCK-TECH spills past its overdraft cap to 143.75% EAD multiple, and TARA-ENERGY rises to 45.23% LGD once buyouts stop pre-empting slow receiverships.",
+  "driver_concrete": "WAIK-DAIRY wins the NZD 120 million 2027 allocation at NZD 3.188 million net return (#2 BOPL-HORT at NZD 2.450 million) because cutting its 2027 excess spread to 15 bps lowers marginal taker PD to 6.20% (vs 10.78% scorecard and 13.74% book taker average), its low baseline draw (0.28) keeps linked trade sub-facilities dormant at 57.17% total EAD multiple (vs 86.45% book average and 114.57% stressed CCF), and ending the Crown buyout window restores late seasonal milk-payout cures for 30.55% economic LGD (vs 44.07% non-buyout average); meanwhile CANT-LOGI jumps to 16.42% PD at 118 bps spread, AUCK-TECH spills past its overdraft cap to 143.75% EAD multiple, and TARA-ENERGY rises to 45.17% LGD once buyouts stop pre-empting slow receiverships.",
   "answer_shape": "scenarios-flip",
   "weight": "allocation",
   "chain_signature": [
@@ -99,7 +99,7 @@
     "validation",
     "synthesis"
   ],
-  "results": "R1 conformed 2020-2026 Waitemata SME lending archives (36,000 offers, 7,200 defaulted revolving obligors, 13,200 workouts, crosswalk & binding 2027 schedule); R2 Independent step 1 (Hard, S1, 25 pts): 2027 marginal 12-month taker PD (%) by book via bivariate probit excess-spread selection; R3 Independent step 2 (Hard, S2, 25 pts): 2027 total obligor EAD multiple (%) by book via capped primary plus post-plateau sub-facility spillover; R4 Independent step 3 (Hard, S3, 25 pts): 2027 economic LGD (%) by book via competing-risk cause-specific hazard integration with buyout hazard set to zero; R5 native-unit out-of-time falsification diagnostics F1-F3 (composite 1.00x vs 9.66x-16.82x rivals); R6 Combine (15 pts REC): NZD 120 million single flagship allocation to WAIK-DAIRY.",
+  "results": "R1 conformed 2020-2026 Waitemata SME lending archives (36,000 offers, 7,200 defaulted revolving obligors, 13,200 workouts, crosswalk & binding 2027 schedule); R2 Independent step 1 (Hard, S1, 25 pts): 2027 marginal 12-month taker PD (%) by book via bivariate probit excess-spread selection; R3 Independent step 2 (Hard, S2, 25 pts): 2027 total obligor EAD multiple (%) by book via capped primary plus post-plateau sub-facility spillover; R4 Independent step 3 (Hard, S3, 25 pts): 2027 economic LGD (%) by book via competing-risk cause-specific hazard integration with buyout hazard set to zero; R5 native-unit out-of-time falsification diagnostics F1-F3 (composite 1.00x vs 9.69x-16.85x rivals); R6 Combine (15 pts REC): NZD 120 million single flagship allocation to WAIK-DAIRY.",
   "one_fact_test": "No single fact rescues more than one step or lands the call: naming spread selection alone (ofs_S1 book taker average) keeps 0% of Step 1 and picks CANT-LOGI; naming linked sub-facility drawdowns alone (ofs_S2 constant average sub-facility CCF) keeps 0% of Step 2 and picks AUCK-TECH; naming discontinued Crown buyouts alone (ofs_S3 closed non-buyout LGD average) keeps 0% of Step 3 and picks TARA-ENERGY. Solving any single step completely on the reflex route lifts score from 10 to 35/100 and leaves the call wrong.",
   "strategy_label": "UNTESTED",
   "doctrine": "independent-steps-2026-12-07",
@@ -107,7 +107,7 @@
   "mechanism_source": "design_note",
   "differentiation": {
     "task13": "task13 v4 evaluated automated FLISR electric-distribution feeder re-batterying and avoided interruptions under cold-weather constraints; ag_task12 v4 sizes a single flagship NZD 120 million New Zealand SME revolving credit-line allocation via bivariate probit offer-spread adverse selection, dual-facility overdraft-to-trade spillover past cap, and competing-risk Crown buyout pre-emption.",
-    "task34": "task34 forecasts performing home-loan balance-date allowances via first-passage payments-in-advance, interest-only step-ups, and ageing collateral valuations; ag_task12 v4 sizes a single flagship NZD 120 million new SME revolving credit-line expansion via bivariate probit offer-spread adverse selection, dual-facility overdraft-to-trade spillover past cap, and competing-risk Crown buyout pre-emption.",
+    "task34": "task34 v2 forecasts existing-book lifetime staging decisions at Kowhai Mutual Bank from earlier-flood distress profiles, borrower-level FX trade shares, and loan seasoning curves (forecasting / designation_set); ag_task12 v4 sizes a single flagship NZD 120 million new SME revolving credit-line expansion at Waitemata Mutual Bank via bivariate probit excess-spread adverse selection, dual-facility overdraft-to-trade spillover past cap, and competing-risk Crown buyout pre-emption (opportunity-sizing-decision / pick_one_of_n; driver similarity 0.03, skeleton severity none).",
     "ag_task12": "Replaces v3 Belgian distressed-debt retain-vs-sell (dormant reactivation, shared-center turnover cost, stale certificate survival) and v2 Finnish parcel/garnishment/court workouts with a fresh New Zealand performing SME revolving credit expansion sizing across three zero-build open lessons (adverse_selection_into_option, second_channel_past_plateau, route_pre_emption)."
   },
   "skeleton": {
@@ -252,6 +252,6 @@
       }
     }
   ],
-  "notes": "Level 5 on the 2026-12-07 spec: three strictly independent all-hard steps (25/25/25 + 15 REC + 10 IF) across three zero-build open lessons (adverse_selection_into_option, second_channel_past_plateau, route_pre_emption) on three distinct axes (who, what, when) and three disjoint operational archives. CORE PASS level 5 and AUDIT PASS on seed 4127 (0/2,744 Cartesian flips, 4.27x top-2 margin, 12/12 ae23e84 scalar grid PASS, composite F1-F3 falsification 9.66x-16.82x).",
+  "notes": "Level 5 on the 2026-12-07 spec: three strictly independent all-hard steps (25/25/25 + 15 REC + 10 IF) across three zero-build open lessons (adverse_selection_into_option, second_channel_past_plateau, route_pre_emption) on three distinct axes (who, what, when) and three disjoint operational archives. CORE PASS level 5 and AUDIT PASS on seed 4127 (0/2,744 Cartesian flips, 4.25x top-2 margin, 12/12 ae23e84 scalar grid PASS, composite F1-F3 falsification 9.69x-16.85x). Pass 2 leak-reader CLEAR; Pass 2 determinism-judge DETERMINISTIC/PINNED APPROVE (0 must_fix, 37/37 variants in band, 1,760/1,760 judge Cartesian combinations pick WAIK-DAIRY).",
   "registered": "2026-12-10T00:01:04Z"
 }

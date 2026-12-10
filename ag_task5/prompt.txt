@@ -1,1 +1,1 @@
-We need to finalize the 2027 workplace ergonomics review for Lindholmen Precision Assembly Gothenburg. Which cells need workstation redesign rather than routine monitoring, and what is driving the risk in each? Pull it into a linked Excel workbook.
+Does each Lindholmen Precision Assembly Gothenburg cell need workstation redesign rather than routine monitoring for the 2027 workplace ergonomics review, and what is driving the risk in each? Pull it into a linked Excel workbook.

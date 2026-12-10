@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Build ag_task12 v3 target/ directory and deterministic target.zip with distinct CET timestamps."""
+"""Build ag_task12 v4 target/ directory and deterministic target.zip with distinct NZDT timestamps."""
 import argparse
 import datetime as dt
 import os
+import shutil
 import sys
 from zoneinfo import ZoneInfo
 
@@ -16,35 +17,38 @@ import docs  # noqa: E402
 import pack  # noqa: E402
 import postprocess  # noqa: E402
 
-CET = ZoneInfo("Europe/Brussels")
+NZDT = ZoneInfo("Pacific/Auckland")
 
 MTIMES = {
-    "BSK_Collections_Operations_Charter_2026.pdf": dt.datetime(2026, 12, 14, 16, 48, 12, tzinfo=CET),
-    "BSK_Credit_Recovery_Valuation_Policy_2027.pdf": dt.datetime(2026, 12, 18, 14, 26, 20, tzinfo=CET),
-    "BSK_Branch_Cash_Vault_Audit_2026.pdf": dt.datetime(2026, 12, 21, 13, 15, 8, tzinfo=CET),
-    "portfolio_bids_and_schedules_2027.xlsx": dt.datetime(2026, 12, 22, 15, 10, 34, tzinfo=CET),
-    "book_code_crosswalk.csv": dt.datetime(2026, 12, 23, 9, 22, 40, tzinfo=CET),
-    "collections_budget_allocation_2026.xlsx": dt.datetime(2026, 12, 28, 16, 42, 18, tzinfo=CET),
-    "mortgage_escrow_tax_disbursements_2026.xlsx": dt.datetime(2026, 12, 29, 11, 18, 44, tzinfo=CET),
-    "retail_branch_atm_uptime_2026.csv": dt.datetime(2026, 12, 30, 14, 5, 16, tzinfo=CET),
-    "borrower_credit_master_2026.csv": dt.datetime(2026, 12, 31, 6, 14, 22, tzinfo=CET),
-    "account_monthly_payment_tape_2024_2026.csv": dt.datetime(2026, 12, 31, 6, 48, 10, tzinfo=CET),
-    "monthly_book_cash_collections_2023_2026.csv": dt.datetime(2026, 12, 31, 7, 12, 36, tzinfo=CET),
-    "gl_collections_expense_2024_2026.csv": dt.datetime(2026, 12, 31, 7, 38, 50, tzinfo=CET),
-    "workflow_event_log_2024_2026.csv": dt.datetime(2026, 12, 31, 8, 6, 14, tzinfo=CET),
-    "loan_guarantee_register_2026.csv": dt.datetime(2026, 12, 31, 8, 29, 42, tzinfo=CET),
-    "facility_review_refresh_log_2024_2026.csv": dt.datetime(2026, 12, 31, 8, 51, 28, tzinfo=CET),
-    "guarantee_claims_settled_2024_2026.csv": dt.datetime(2026, 12, 31, 9, 17, 4, tzinfo=CET),
+    "Waitemata_SME_Facility_Operations_Guide_2026.pdf": dt.datetime(2026, 12, 10, 16, 45, 12, tzinfo=NZDT),
+    "Waitemata_Capital_Allocation_Policy_2027.pdf": dt.datetime(2026, 12, 15, 15, 34, 20, tzinfo=NZDT),
+    "expansion_proposals_2027.xlsx": dt.datetime(2026, 12, 17, 16, 40, 8, tzinfo=NZDT),
+    "crown_buyout_winddown_notice_2026.pdf": dt.datetime(2026, 12, 18, 17, 22, 16, tzinfo=NZDT),
+    "regional_book_crosswalk.csv": dt.datetime(2026, 12, 21, 10, 18, 34, tzinfo=NZDT),
+    "Waitemata_Retail_Mortgage_Escrow_Review_2026.pdf": dt.datetime(2026, 12, 22, 14, 18, 42, tzinfo=NZDT),
+    "branch_atm_cash_replenishments_2026.xlsx": dt.datetime(2026, 12, 28, 13, 50, 14, tzinfo=NZDT),
+    "historical_book_credit_summary_2020_2026.xlsx": dt.datetime(2026, 12, 29, 14, 42, 26, tzinfo=NZDT),
+    "retail_term_deposit_rollovers_2026.csv": dt.datetime(2026, 12, 30, 11, 24, 52, tzinfo=NZDT),
+    "rbnz_sector_wholesale_benchmarks_2021_2026.csv": dt.datetime(2026, 12, 31, 9, 12, 18, tzinfo=NZDT),
+    "sme_credit_offer_outcomes_2021_2025.csv": dt.datetime(2026, 12, 31, 9, 44, 6, tzinfo=NZDT),
+    "target_cohort_applicants_2027.csv": dt.datetime(2026, 12, 31, 10, 8, 30, tzinfo=NZDT),
+    "primary_overdraft_drawdowns_2022_2026.csv": dt.datetime(2026, 12, 31, 10, 32, 48, tzinfo=NZDT),
+    "linked_subfacility_drawdowns_2022_2026.csv": dt.datetime(2026, 12, 31, 10, 56, 14, tzinfo=NZDT),
+    "target_cohort_facility_profile_2027.csv": dt.datetime(2026, 12, 31, 11, 19, 40, tzinfo=NZDT),
+    "sme_workout_resolutions_2020_2026.csv": dt.datetime(2026, 12, 31, 11, 47, 22, tzinfo=NZDT),
 }
 
 
 def build_pack(out_dir=None, zip_path=None):
     target_dir = out_dir or os.path.join(TASK_DIR, "target")
+    if os.path.exists(target_dir):
+        shutil.rmtree(target_dir)
+    os.makedirs(target_dir, exist_ok=True)
     pack.generate_pack(target_dir)
     docs.generate_docs(target_dir)
     postprocess.own_mtimes(target_dir, MTIMES)
     if zip_path:
-        postprocess.zip_folder(target_dir, zip_path, zone="Europe/Brussels")
+        postprocess.zip_folder(target_dir, zip_path, zone="Pacific/Auckland")
         print(f"Built {zip_path} with {len(MTIMES)} files.")
     else:
         print(f"Built scratch pack in {target_dir} with {len(MTIMES)} files.")

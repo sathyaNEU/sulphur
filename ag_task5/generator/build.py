@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build ag_task5 v4 target/ directory and deterministic target.zip with distinct CET timestamps."""
+"""Build ag_task5 v5 target/ directory and deterministic target.zip with distinct CET timestamps."""
 import argparse
 import datetime as dt
 import os
@@ -24,20 +24,21 @@ MTIMES = {
     "production_schedule_and_staffing_2027.xlsx": dt.datetime(2026, 12, 16, 16, 18, 24, tzinfo=CET),
     "LPA_Ergonomic_Safety_Standard_2027.pdf": dt.datetime(2026, 12, 17, 14, 42, 16, tzinfo=CET),
     "capital_ergonomics_plan_2027.xlsx": dt.datetime(2026, 12, 18, 17, 5, 32, tzinfo=CET),
-    "LPA_Facility_Energy_Audit_2026.pdf": dt.datetime(2026, 12, 19, 13, 12, 8, tzinfo=CET),
-    "gothenburg_warehouse_pallet_shipments_2026.xlsx": dt.datetime(2026, 12, 31, 11, 22, 44, tzinfo=CET),
+    "LPA_Facility_Energy_Audit_2026.pdf": dt.datetime(2026, 12, 18, 13, 12, 8, tzinfo=CET),
+    "gothenburg_warehouse_pallet_shipments_2026.xlsx": dt.datetime(2026, 12, 30, 15, 22, 44, tzinfo=CET),
     "cell_code_crosswalk.csv": dt.datetime(2026, 12, 22, 9, 14, 18, tzinfo=CET),
-    "workstation_fixture_catalog_2026.csv": dt.datetime(2026, 12, 23, 10, 36, 40, tzinfo=CET),
-    "cell_tool_fleet_register_2026.csv": dt.datetime(2026, 12, 28, 11, 20, 52, tzinfo=CET),
+    "plant_safety_calendar_2024_2026.csv": dt.datetime(2026, 12, 22, 11, 26, 34, tzinfo=CET),
+    "ehs_officer_roster_2024_2026.csv": dt.datetime(2026, 12, 23, 10, 36, 40, tzinfo=CET),
     "training_qualification_register_2026.csv": dt.datetime(2026, 12, 29, 14, 12, 10, tzinfo=CET),
     "plant_compressed_air_telemetry_2026.csv": dt.datetime(2026, 12, 30, 16, 8, 28, tzinfo=CET),
-    "tool_overhaul_and_failure_log_2024_2026.csv": dt.datetime(2026, 12, 31, 6, 18, 14, tzinfo=CET),
-    "cell_tooling_exposure_2024_2026.csv": dt.datetime(2026, 12, 31, 6, 44, 36, tzinfo=CET),
-    "ergo_imu_shift_telemetry_2024_2026.csv": dt.datetime(2026, 12, 31, 7, 15, 22, tzinfo=CET),
-    "ehs_ergonomic_incident_log_2024_2026.csv": dt.datetime(2026, 12, 31, 7, 38, 48, tzinfo=CET),
-    "badge_shift_attendance_log_2024_2026.csv": dt.datetime(2026, 12, 31, 8, 12, 6, tzinfo=CET),
-    "qa_assembly_defect_log_2024_2026.csv": dt.datetime(2026, 12, 31, 8, 40, 30, tzinfo=CET),
-    "tool_vibration_incident_log_2024_2026.csv": dt.datetime(2026, 12, 31, 9, 5, 54, tzinfo=CET),
+    "tool_maintenance_work_orders_2024_2026.csv": dt.datetime(2026, 12, 30, 17, 18, 14, tzinfo=CET),
+    "tool_vibration_spot_checks_2024_2026.csv": dt.datetime(2026, 12, 30, 17, 44, 36, tzinfo=CET),
+    "mes_batch_run_log_2024_2026.csv": dt.datetime(2026, 12, 30, 18, 15, 22, tzinfo=CET),
+    "ehs_ergonomic_incident_log_2024_2026.csv": dt.datetime(2026, 12, 30, 18, 38, 48, tzinfo=CET),
+    "occupational_clinic_referrals_2024_2026.csv": dt.datetime(2026, 12, 30, 19, 4, 16, tzinfo=CET),
+    "badge_shift_attendance_log_2024_2026.csv": dt.datetime(2026, 12, 30, 19, 28, 6, tzinfo=CET),
+    "qa_assembly_defect_log_2024_2026.csv": dt.datetime(2026, 12, 30, 19, 52, 30, tzinfo=CET),
+    "tool_vibration_incident_log_2024_2026.csv": dt.datetime(2026, 12, 30, 20, 15, 54, tzinfo=CET),
 }
 
 

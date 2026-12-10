@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
-"""Emit ag_task12/submission.md strictly from figures.json in the 2026-12-07 approved house style.
+"""Emit ag_task12/submission.md strictly from figures.json in the 2026-12-07 house style.
 
 Rules enforced by construction:
+- ## Tags block at top (not pasted).
 - Zero markdown tables anywhere in submission.md.
-- Figure-free 2-sentence Final Recommendation naming call and rejected alternative only.
-- Supplementary Questions grouped under ### bsk_recovery_valuation_2027.xlsx with 3 single-step asks
-  (zero cross-step Combine figures graded in Supplementary Questions).
-- Step-by-Step: Independent step 1, Independent step 2, Independent step 3 (zero cross-step references
-  and zero R1/R2/R3/BSK-R* tokens inside steps), each ending on a Result: line, followed by Combine.
-- Alternative Answers / Paths: 6 valid blind routes + 2 tempting wrong approaches on plain numbered lines.
-- No Critical Components, no pre-run stump block, zero em/en dashes.
+- Final Recommendation: sentence 1 is the pure call + rejected options with zero figures; sentences 2-3 cite only
+  single-step result figures at identical rounding (zero Combine figures).
+- Supplementary Questions grouped by deliverable file with 3 single-step asks (zero Combine figures graded).
+- Step-by-Step: Independent step 1, Independent step 2, Independent step 3 (zero cross-step refs and zero R1-R6
+  tokens inside any step), naming hurried figures, exact OOT cell cuts, and exact implementation details, ending
+  on Result:, followed by Combine.
+- Alternative Answers / Paths: Valid routes: (6 blind routes, specifying fixed-width uniform 8x4 binning) and
+  Tempting wrong approaches: (2 routes with exact unweighted CSV vs EAD-weighted Excel provenance).
+- Zero Critical Components, zero pre-run stump block, zero em/en dashes, zero banned filler words.
 """
 import json
 import os
@@ -20,185 +23,131 @@ FIGURES_PATH = os.path.join(HERE, "figures.json")
 SUB_PATH = os.path.join(TASK_DIR, "submission.md")
 
 
-def write_submission():
-    fig = json.load(open(FIGURES_PATH, encoding="utf-8"))
-    order = fig["desc_order"]
+def write_submission(figures_path=None, out_path=None):
+    fig = json.load(open(figures_path or FIGURES_PATH, encoding="utf-8"))
+    out_path = out_path or SUB_PATH
+    order = fig["ranked_books"]
     books = fig["books"]
     ctrl = fig["controls"]
     fp = fig["fitted_params"]
     fal = fig["falsification"]
-    routes = fig["routes"]
+    rt = fig["routes"]
+    ex_dir = fig["excel_direct_controls"]
     lat = fig["lattice"]
-    vars_m = fig["variants"]
+    vr = fig["variants"]
+    cart = fig["cartesian"]
 
-    letters = "abcdefg"
+    winner = fig["call_winner"]
+    others = [b for b in order if b != winner]
+    letters = "abcdef"
 
-    def _s1_lines():
-        out = []
-        for ch, b in zip(letters, order):
-            rec = books[b]
-            out.append(
-                f"   {ch}. {b} ({rec['book_name']}): {rec['s1_cash_pct']:.2f}% of face "
-                f"(band {rec['s1_band'][0]:.2f}% to {rec['s1_band'][1]:.2f}%)."
+    def _fmt_step(key, band_key, unit):
+        lines = []
+        for ch, bk in zip(letters, order):
+            rec = books[bk]
+            lo, hi = rec[band_key]
+            lines.append(
+                f"   {ch}. {bk} ({rec['book_name']}): {rec[key]:.2f}{unit} (band {lo:.2f}{unit} to {hi:.2f}{unit})."
             )
-        return "\n".join(out)
+        return "\n".join(lines)
 
-    def _s2_lines():
-        out = []
-        for ch, b in zip(letters, order):
-            rec = books[b]
-            out.append(
-                f"   {ch}. {b} ({rec['book_name']}): {rec['s2_cost_pct']:.2f}% of face "
-                f"(band {rec['s2_band'][0]:.2f}% to {rec['s2_band'][1]:.2f}%)."
-            )
-        return "\n".join(out)
+    w_rec = books[winner]
+    ru_rec = books[order[1]]
+    cant = books["CANT-LOGI"]
+    auck = books["AUCK-TECH"]
+    tara = books["TARA-ENERGY"]
 
-    def _s3_lines():
-        out = []
-        for ch, b in zip(letters, order):
-            rec = books[b]
-            out.append(
-                f"   {ch}. {b} ({rec['book_name']}): {rec['s3_guar_pct']:.2f}% of face "
-                f"(band {rec['s3_band'][0]:.2f}% to {rec['s3_band'][1]:.2f}%)."
-            )
-        return "\n".join(out)
+    s3_tara = fp["s3_books"]["TARA-ENERGY"]
+    s3_waik = fp["s3_books"]["WAIK-DAIRY"]
+    s3_sev = fp["s3_sev"]
+    s2p = fp["s2"]
 
-    s1p = fp["s1"]
-    s2p = fp["s2_eur_per_unit"]
-    s3p = fp["s3"]
+    combine_rank_str = ", ".join(
+        f"{bk} NZD {books[bk]['net_return_nzd_m']:.3f}M (pre-ECL {books[bk]['pre_ecl_margin_pct']:.2f}% minus ECL {books[bk]['ecl_pct']:.2f}%)"
+        for bk in order
+    )
 
-    v_bins = vars_m["V_S1_empirical_bins"]
-    v_gam = vars_m["V_S1_gamma_kernel"]
-    v_hub = vars_m["V_S2_huber"]
-    v_jnt = vars_m["V_S3_joint_rev_clm"]
-    v_cl26 = vars_m["V_S3_claims_logit_2026"]
-    v_rl26 = vars_m["V_S3_reviews_logit_2026"]
-    v_re26 = vars_m["V_S3_reviews_exp_2026"]
+    body = f"""## Tags
 
-    r_rig = routes["rigorous"]
-    r_dir = routes["direct"]
-    r_ofs1 = routes["ofs_S1"]
-    r_ofs2 = routes["ofs_S2"]
-    r_ofs3 = routes["ofs_S3"]
-    r_over1 = routes["over_S1"]
-
-    run1_path = os.path.join(TASK_DIR, "runs", "run1.md")
-    run2_path = os.path.join(TASK_DIR, "runs", "run2.md")
-    stump_section = ""
-    if os.path.exists(run1_path) and os.path.exists(run2_path):
-        import re
-        r1_txt = re.sub(r"\s+", " ", open(run1_path, encoding="utf-8").read().replace("\u2019", "'").replace("\u2018", "'"))
-        r2_txt = re.sub(r"\s+", " ", open(run2_path, encoding="utf-8").read().replace("\u2019", "'").replace("\u2018", "'"))
-        tot_s2_eur = sum(books[b]["s2_eur"] for b in order)
-        tot_xfer_2027 = sum(books[b]["s2_xfer_2027"] for b in order)
-        stump_body = f"""## How is each model stumped?
-
-### Independent step 1: Projected 2027 external unsecured borrower cash collections
-
-**Where it fails:** Both responses fail to reconstruct completed silence duration since last payment and roll forward the non-monotonic reactivation curve for dormant accounts, causing both models to undervalue the two Wallonian portfolios (`LUIK-MAAS` and `CHAR-SAMB`) by 3.60 to 4.86 percentage points of face and flip both from Retain to Sell. Response 1 kept dormant accounts in scope ("Written-off-inactive ledger months were included in unsecured borrower cash.") but modeled cash using static tenure since transfer plus shrunk historical account errors ("Fitted face-weighted linear models separately for SALARIED and SELF_EMPLOYED: calendar-month base coefficients plus adjustments for tenure-since-first-tape/transfer phases" and "Added each account's historical residual as residual sum / (history months + K), K = 12"). Because recent late-2025 and 2026 silent entrants had little historical cash on file, negative shrunk residuals pulled their 2027 projections down, putting `LUIK-MAAS` at 10.80% (EUR 513,606.99) against the validated {books['LUIK-MAAS']['s1_cash_pct']:.2f}% (EUR {books['LUIK-MAAS']['s1_eur']:,.2f}), `CHAR-SAMB` at 10.74% (EUR 476,678.35) against {books['CHAR-SAMB']['s1_cash_pct']:.2f}% (EUR {books['CHAR-SAMB']['s1_eur']:,.2f}), and exhausted `ANTW-NOORD` at 6.35% (EUR 325,788.24) against {books['ANTW-NOORD']['s1_cash_pct']:.2f}% (EUR {books['ANTW-NOORD']['s1_eur']:,.2f}). Response 2 relied on trailing 2026 book-level monthly rates ("The 31 Dec 2026 face-normalized monthly rates were summed for 2026 and applied to December face: projected cash = December face x sum of twelve monthly rates."), projecting `LUIK-MAAS` at 9.766% (EUR 464,389.03), `CHAR-SAMB` at 9.596% (EUR 425,715.30), and `ANTW-NOORD` at 6.656% (EUR 341,415.96), while dismissing its own 2025-to-2026 backtest miss ("LUIK-MAAS -2.161 (Wallonia 2026 rate break; even full reversion to 2025 leaves LUIK-MAAS a Sell at -1.490 pp margin)") and setting aside a dynamic state check ("Dynamic state/segment 2026 collections model: also identical calls (e.g. CHAR-SAMB projection 11.915% still -1.798 pp; LUIK-MAAS 11.129% -2.289 pp; NAMU-ARDE -1.086 pp)."). Both responses missed the validated unsecured cash ranges on the deciding books and wrongly recommended selling `LUIK-MAAS` and `CHAR-SAMB`.
-
-**Why it's fair:** All evidence sits directly in `borrower_credit_master_2026.csv` ({ctrl['active_accounts']:,} active accounts, EUR {ctrl['total_face_eur']:,.2f} total face, employment segment, and pre-transfer last payment dates) and `account_monthly_payment_tape_2024_2026.csv` ({ctrl['tape_clean_rows']:,} deduplicated account-month records), reconciled to EUR {ctrl['max_cash_recon_diff_eur']:.2f} against `monthly_book_cash_collections_2023_2026.csv`. Nothing is hidden: the same universal payment and reactivation process operates across all seven regional books, and both responses independently verified exact tape-to-book reconciliation and confirmed that accounts labeled `WRITTEN_OFF_INACTIVE` continue generating lumpy external settlements in May-June and November-December. Comparing `borrower_credit_master_2026.csv` with `account_monthly_payment_tape_2024_2026.csv` shows directly that {books['LUIK-MAAS']['fresh_dormant_6_15_pct']:.2f}% of `LUIK-MAAS` and {books['CHAR-SAMB']['fresh_dormant_6_15_pct']:.2f}% of `CHAR-SAMB` sit at 6 to 15 months of silence as of December 2026 (against only {books['ANTW-NOORD']['fresh_dormant_6_15_pct']:.2f}% in `ANTW-NOORD`), right ahead of the {s1p['peak_d']:.2f}-month empirical reactivation peak where average lump-sum settlements reach {s1p['react_mu_pct']:.2f}% of face.
-
-**Why it takes reasoning:** Simply noticing that dormant accounts still pay does not solve the projection. Applying a flat duration-blind dormant return rate by employment segment puts `LUIK-MAAS` at {r_ofs1['s1']['LUIK-MAAS']:.2f}% and `CHAR-SAMB` at {r_ofs1['s1']['CHAR-SAMB']:.2f}% (still more than 2.50 percentage points low and wrongly Sell) while overstating aged `ANTW-NOORD` at {r_ofs1['s1']['ANTW-NOORD']:.2f}% (wrongly Retain), and applying the peak reactivation rate uniformly inflates `ANTW-NOORD` to {r_over1['s1']['ANTW-NOORD']:.2f}%. Getting the 2027 cash projection right requires reconstructing each account's 0-indexed completed silence duration from pre-transfer payment dates through 36 monthly tape records, fitting a non-monotonic duration-by-segment reactivation hazard with empirical calendar-month seasonality and separate active versus reactivation severities, proving the model out-of-time on 2026 full-book cash ({fal['f1_mae_pp']['golden']:.2f} pp MAE versus {fal['f1_mae_pp']['direct']:.2f} pp for trailing-12m cash and {fal['f1_mae_pp']['rigorous']:.2f} pp for an active-only absorbing Markov chain), and rolling each book's December 2026 silence-age distribution month-by-month across 2027.
-
-### Independent step 2: Projected 2027 direct servicing and legal handling costs
-
-**Where it fails:** Both responses rejected Finance's naive open-stock budget allocation yet failed on opposite sides of the validated 2027 servicing costs because neither reconstructed the complete set of chronological handler transfers across the {ctrl['gl_rows']} monthly shared-center GL observations. Response 1 aggregated workflow rows solely by event type ("fitted non-negative least squares of GL expense on case reviews, legal notices and promise-broken follow-ups"), omitted handler handoffs completely ("Panel transfers are disclosed but not separately priced because no historical panel-transfer counterpart exists"), and priced unscheduled case reviews at EUR 126.2388 per review alongside EUR 192.3056 per legal notice and EUR 99.1880 per broken promise. That underpriced `LEUV-BRAB`'s {books['LEUV-BRAB']['s2_xfer_2027']} scheduled 2027 panel transfers at EUR 0, putting `LEUV-BRAB` cost at 7.48% of face (EUR 349,521.14) against the validated {books['LEUV-BRAB']['s2_cost_pct']:.2f}% (EUR {books['LEUV-BRAB']['s2_eur']:,.2f}) and flipping `LEUV-BRAB` to Retain (+2.37 pp margin), while overpricing low-turnover `GENT-LEIE` at 2.62% (EUR 110,566.08) against {books['GENT-LEIE']['s2_cost_pct']:.2f}% (EUR {books['GENT-LEIE']['s2_eur']:,.2f}). Response 2 spotted handler changes in the workflow log but collapsed the {ctrl['gl_rows']} monthly GL invoices into annual totals ("aggregated twelve cost-center-years (four centers x three years), including both Antwerp portfolios.") and restricted transfers to one subset ("Panel transfers were identified as handler changes HND->BPN observed at case reviews (593 in 2024; 705 in 2025; 584 in 2026)."). Counting only 584 transfers across all eight books in 2026 while multiplying the resulting inflated rate into {tot_xfer_2027:,} scheduled 2027 transfers across seven books ("Fitted four activity rates by non-negative least squares, no intercept: case review 71.710312 EUR; legal notice 193.286318 EUR; promise-broken follow-up 120.409548 EUR; panel transfer 421.368720 EUR." and "Statements/stock fell to zero at the NNLS boundary because reviews scale with stock.") inflated every portfolio's cost by 37% to 71%, putting `LEUV-BRAB` at 14.431% (EUR 674,277.25) and `GENT-LEIE` at 2.387% (EUR 100,665.64), with total seven-book 2027 cost reaching EUR 2,108,683.77 against the validated EUR {tot_s2_eur:,.2f} (and exceeding historical spend across all eight books including `RUNOFF-KEM`).
-
-**Why it's fair:** Every required record sits in `workflow_event_log_2024_2026.csv` ({ctrl['wf_clean_rows']:,} deduplicated events with `account_id`, `event_date`, `event_id`, `event_type`, and `handler_id`), `gl_collections_expense_2024_2026.csv` ({ctrl['gl_rows']} monthly shared-center expense invoices), `collections_budget_allocation_2026.xlsx` (open stock and the `Operations_Schedule_2027` workload table), and `BSK_Collections_Operations_Charter_2026.pdf` (mapping all eight serviced books including `RUNOFF-KEM` to the four shared centers). Both responses cleaned the exact {ctrl['wf_clean_rows']:,} workflow rows, retained `RUNOFF-KEM` in historical `CC-ANTWERP` calibration, and recognized that Finance's stock-share allocation misprices `LEUV-BRAB`'s 2027 enforcement surge ({books['LEUV-BRAB']['s2_legal_2027']} legal notices, {books['LEUV-BRAB']['s2_break_2027']:,} broken promises, {books['LEUV-BRAB']['s2_xfer_2027']} panel transfers) and `GENT-LEIE`'s quiet schedule ({books['GENT-LEIE']['s2_legal_2027']} legal notices, {books['GENT-LEIE']['s2_break_2027']} broken promises, {books['GENT-LEIE']['s2_xfer_2027']} panel transfers). Comparing historical annual counts against `Operations_Schedule_2027` immediately exposes that a 584-per-year subset cannot match a {tot_xfer_2027:,}-per-year scheduled activity volume across normal books.
-
-**Why it takes reasoning:** Rejecting Finance's stock allocation is only the first step. Regressing GL cost on total raw workflow events still misprices `LEUV-BRAB` at {r_ofs2['s2']['LEUV-BRAB']:.2f}% (wrongly Retain) and `GENT-LEIE` at {r_ofs2['s2']['GENT-LEIE']:.2f}% (wrongly Sell) because routine monthly statements dominate event counts, while omitting chronological handler handoffs leaves `LEUV-BRAB` at 7.48% (wrongly Retain) and counting only one transition subset on 12 annual aggregates inflates transfer unit cost by more than 2.3x and drives open-stock hosting to zero. Recovering accurate unit economics (EUR {s2p['open_account_month']:.2f} per open account-month, EUR {s2p['legal_notice']:.2f} per legal notice, EUR {s2p['broken_promise']:.2f} per broken promise, and EUR {s2p['handler_handoff']:.2f} per handler handoff) requires sorting all {ctrl['wf_clean_rows']:,} events chronologically by account to detect every `handler_id` transition, separating true cost drivers from routine statements and unscheduled case reviews, estimating constrained non-negative cost rates on the full {ctrl['gl_rows']} monthly shared-center GL series (achieving {fal['f2_mape_pct']['golden']:.2f}% out-of-time 2026 monthly MAPE versus {fal['f2_mape_pct']['direct']:.2f}% for Finance stock allocation and {fal['f2_mape_pct']['rigorous']:.2f}% for stock-only OLS), and applying those rates to `Operations_Schedule_2027`.
-
-### Independent step 3: Projected 2027 third-party credit-guarantee recoveries
-
-**Where it fails:** Both responses missed the validated 2027 credit-guarantee recovery rates across all seven portfolios, with Response 1 missing the post-July-2025 regional scheme tightening entirely and Response 2 failing to split exposure intervals across the regime break or fit continuous survival. Response 1 pooled all three years of compliance reviews into a single stationary logistic fit ("scheme-specific logistic survival fitted to 6,800 refresh reviews with age/365") and checked only a similarly pooled three-year claims-days model ("Claims-days sensitivity lowers Bruges to €345,878.62 and margin to +0.83 pp but leaves Retain."). Averaging low pre-July-2025 lapse rates with heightened post-July-2025 enforcement overstated `BRUG-KUST` guarantee recovery at 8.10% of face (EUR 376,389.85) against the validated {books['BRUG-KUST']['s3_guar_pct']:.2f}% (EUR {books['BRUG-KUST']['s3_eur']:,.2f}) and `NAMU-ARDE` at 8.23% (EUR 353,471.53) against {books['NAMU-ARDE']['s3_guar_pct']:.2f}% (EUR {books['NAMU-ARDE']['s3_eur']:,.2f}), flipping both stale-certificate portfolios to Retain (+1.49 pp and +2.95 pp margins). Response 2 detected the sharp 2026 regional lapse drop in the review log ("2026 ACTIVE rates were FED 0.861671 (694 reviews), SOWALFIN 0.480601 (799), VLAIO 0.462670 (884), versus 2024 FED 0.864583 / SOWALFIN 0.845917 / VLAIO 0.805014"), yet discarded all {ctrl['review_rows']:,} review checks and 2024-2025 claims in its primary fit ("Filtered filings to 2026: FED-GARANTIE n=247, paid rate 0.923077; SOWALFIN-REG n=275, 0.581818; VLAIO-KMO n=319, 0.564263." and "Fit a separate unregularized logistic regression per scheme on 2026 claims only, P(paid) = logistic(intercept + coefficient x age days)"). Because stale 2026 claims carried substantial pre-July-2025 low-hazard exposure inside their refresh-to-filing intervals and a free-intercept logistic violates 100% survival at zero age while flattening tail decay, Response 2 overstated guarantee recovery on every single portfolio, putting `BRUG-KUST` at 4.570% (EUR 212,305.49, +21% high) and `NAMU-ARDE` at 4.323% (EUR 185,732.39, +35% high).
-
-**Why it's fair:** All data sit openly in `loan_guarantee_register_2026.csv` ({ctrl['active_accounts']:,} accounts with cached status, cover caps, last refresh dates, and scheduled 2027 filing dates), `facility_review_refresh_log_2024_2026.csv` ({ctrl['review_rows']:,} compliance checks spanning varying exposure intervals across 2024 to 2026), and `guarantee_claims_settled_2024_2026.csv` ({ctrl['claim_rows']:,} formal filings with {s3p['payout_severity_pct']:.1f}% settled payout severity on approved claims). The same scheme-level hazard laws govern all seven portfolios under `BSK_Collections_Operations_Charter_2026.pdf`, and both responses confirmed that `BRUG-KUST` ({books['BRUG-KUST']['s3_active_share_pct']:.2f}% active share, {books['BRUG-KUST']['s3_mean_staleness_mo']:.2f} months mean December 2026 staleness) and `NAMU-ARDE` ({books['NAMU-ARDE']['s3_active_share_pct']:.2f}% active share, {books['NAMU-ARDE']['s3_mean_staleness_mo']:.2f} months mean staleness) carry far staler regional certificates than historical filings (Response 1 explicitly noted "Certificates older than historical ~594-day support (Bruges/Namur up to ~820 days) are extrapolated.").
-
-**Why it takes reasoning:** Noticing certificate staleness or the 2026 regional drop is not sufficient to value the 2027 register. Multiplying cached active caps by settled payout severity yields {r_dir['s3']['BRUG-KUST']:.2f}% on `BRUG-KUST` and {r_dir['s3']['NAMU-ARDE']:.2f}% on `NAMU-ARDE` ({fal['f3_rmse_pp']['direct']:.2f} pp claim-approval RMSE across staleness bins); applying flat scheme review survival yields {r_rig['s3']['BRUG-KUST']:.2f}% and {r_rig['s3']['NAMU-ARDE']:.2f}% ({fal['f3_rmse_pp']['rigorous']:.2f} pp RMSE); even applying post-July-2025 raw scheme review survival without continuous staleness integration leaves `BRUG-KUST` at {r_ofs3['s3']['BRUG-KUST']:.2f}% and `NAMU-ARDE` at {r_ofs3['s3']['NAMU-ARDE']:.2f}% ({fal['f3_rmse_pp']['ofs']:.2f} pp RMSE, both still wrongly Retain); and truncating claims by filing year in a linear-in-age logistic leaves +21% to +35% upward bias because long 2026 intervals straddle the mid-2025 break. Accurate valuation requires measuring exact continuous refresh-to-event intervals, estimating a two-regime piecewise-constant interval-censored survival model per scheme (`VLAIO-KMO` hazard jumping from {s3p['lam_pre']['VLAIO-KMO']:.4f} to {s3p['lam_post']['VLAIO-KMO']:.4f} per month, `SOWALFIN-REG` from {s3p['lam_pre']['SOWALFIN-REG']:.4f} to {s3p['lam_post']['SOWALFIN-REG']:.4f} per month, `FED-GARANTIE` steady at {s3p['lam_pre']['FED-GARANTIE']:.4f} to {s3p['lam_post']['FED-GARANTIE']:.4f} per month), validating against 2026 formal claim approval rates across scheme-by-staleness bins ({fal['f3_rmse_pp']['golden']:.2f} pp RMSE), and integrating each December 2026 active certificate's full pre- and post-break exposure through its scheduled 2027 filing date (mean {s3p['mean_filing_lag_mo']:.2f} months into 2027).
-
-Both Response 1 and Response 2 completed archive conformance, deduplication, legacy-code mapping, binding-bid filtering, distractor exclusion, and linked workbook delivery; neither response landed the validated projection range on any of the three independent analytical steps, although Response 2 identified the directional cost drivers of Independent step 2 and the 2026 regional lapse shift of Independent step 3 without carrying either into calibrated 2027 figures.
-
-"""
-        for q in re.findall(r'"([^"\n]{12,}?)"', stump_body):
-            qn = re.sub(r"\s+", " ", q).strip()
-            assert qn in r1_txt or qn in r2_txt, f"Unverified quote in stump block: {qn}"
-        stump_section = "\n" + stump_body
-
-    text = f"""## Tags
-
-**Domain:** Banking, Credit & Financial Risk, collections and distressed-debt recovery.
-**Analytical objective:** Opportunity Sizing & Decision Support.
+Domain: Banking, Credit & Financial Risk (expected credit loss provisioning)
+Task type: Expected Credit Loss Provisioning
+Analysis type: Opportunity Sizing & Decision Support
 
 ## Final Recommendation
 
-Retain LUIK-MAAS, CHAR-SAMB, and GENT-LEIE for in-house collections in 2027 and accept the external buyer's binding bids to sell ANTW-NOORD, LEUV-BRAB, BRUG-KUST, and NAMU-ARDE. Selling the three retained portfolios or retaining the four sold books on trailing collections, stock-allocated center budgets, or cached active guarantee registers misprices true economic recovery net of direct servicing costs.
-{stump_section}
+Allocate Waitemata Mutual Bank's entire flagship regional SME revolving credit-line expansion to {winner} ({w_rec['book_name']}), deferring {', '.join(others[:-1])}, and {others[-1]} and rejecting holding the funds unallocated. Under Waitemata's binding regional pricing, facility-mix, and post-buyout schedules, {winner} projects a marginal taker default rate of {w_rec['s1_pd_pct']:.2f}% (versus {cant['s1_pd_pct']:.2f}% for `CANT-LOGI`), a total obligor exposure-at-default multiple of {w_rec['s2_ead_pct']:.2f}% of primary revolving limit (versus {auck['s2_ead_pct']:.2f}% for `AUCK-TECH`), and a post-buyout economic loss given default of {w_rec['s3_lgd_pct']:.2f}% (versus {tara['s3_lgd_pct']:.2f}% for `TARA-ENERGY`). Together these three independent credit-loss advantages put {winner} clearly above every rival regional book and the unallocated hold baseline.
+
 ## Supplementary Questions
 
-### bsk_recovery_valuation_2027.xlsx
+### waitemata_sme_expansion_2027.xlsx
 
-Seven linked sheets (`Executive_Summary`, `Portfolio_Valuation_2027`, `S1_Cash_Reactivation`, `S2_Servicing_Turnover`, `S3_Guarantee_Staleness`, `Falsification_2026`, `Sensitivity_Variants`) ordered descending by projected 2027 net economic recovery with live Excel formulas tying each portfolio's unsecured cash, direct servicing cost, credit-guarantee recovery, retain hurdle, and disposition.
+Linked seven-tab valuation workbook connecting independent regional schedules for marginal taker default rate, total obligor exposure-at-default multiple, and post-buyout economic loss given default into the flagship capital allocation table.
 
-1. Projected 2027 external unsecured borrower cash collections (% of Dec-2026 face) by regional portfolio:
-{_s1_lines()}
+1. **Projected 2027 marginal 12-month taker default rate (%) under proposed 2027 pricing across all six regional books:**
+{_fmt_step('s1_pd_pct', 's1_band', '%')}
 
-2. Projected 2027 direct servicing and legal handling cost (% of Dec-2026 face) by regional portfolio:
-{_s2_lines()}
+2. **Projected 2027 total obligor exposure-at-default multiple (% of primary committed revolving limit) across all six regional books:**
+{_fmt_step('s2_ead_pct', 's2_band', '%')}
 
-3. Projected 2027 third-party credit-guarantee payout recovery (% of Dec-2026 face) by regional portfolio:
-{_s3_lines()}
+3. **Projected 2027 post-buyout economic loss given default (% of EAD) across all six regional books:**
+{_fmt_step('s3_lgd_pct', 's3_band', '%')}
+
+### waitemata_flagship_credit_decision_2027.pptx
+
+Five-slide credit committee briefing opening on the recommended `{winner}` allocation on Slide 1 and presenting the same six-book taker PD, obligor EAD multiple, and post-buyout LGD schedules alongside out-of-time validations.
 
 ## Step-by-Step
 
-### Independent step 1: Projected 2027 external unsecured borrower cash collections
+### Independent step 1: Projected 2027 marginal 12-month taker default rate
 
-1. Conformed `borrower_credit_master_2026.csv` ({ctrl['active_accounts']:,} active accounts, EUR {ctrl['total_face_eur']:,.2f} face across {ctrl['active_books']} portfolios) with `account_monthly_payment_tape_2024_2026.csv` after removing {ctrl['tape_dups_dropped']} exact duplicate replay rows ({ctrl['tape_clean_rows']:,} clean records) and mapping legacy Q1-2024 codes via `book_code_crosswalk.csv`, matching `monthly_book_cash_collections_2023_2026.csv` to EUR {ctrl['max_cash_recon_diff_eur']:.2f}.
-2. Reconstructed each borrower's 0-indexed completed silence months (`d = 0` after payment, advancing +1 each unpaid month) from `last_payment_date_prior_transfer` and monthly receipts, rejecting the hurried active-only absorbing roll-rate (`LUIK-MAAS` {r_rig['s1']['LUIK-MAAS']:.2f}%, `CHAR-SAMB` {r_rig['s1']['CHAR-SAMB']:.2f}%) and trailing-12m cash (`LUIK-MAAS` {r_dir['s1']['LUIK-MAAS']:.2f}%, `CHAR-SAMB` {r_dir['s1']['CHAR-SAMB']:.2f}%) because `WRITTEN_OFF_INACTIVE` accounts (`d >= 6`) reactivate strongly in months 6 to 15.
-3. Fitted a log-normal silence-duration hump plus additive deep-silence tail floor (`{s1p['floor']:.4f}`/month, peak at `{s1p['peak_d']:.2f}` months, log-width `{s1p['log_w']:.4f}`, salaried base `{s1p['b_sal']:.4f}`, self-employed `{s1p['b_self']:.4f}`, reactivation lump-sum `{s1p['react_mu_pct']:.2f}%` of face) with full empirical calendar-month seasonality on dormant accounts and damped seasonality on active payers, validated out-of-time on 2026 full-book cash (MAE {fal['f1_mae_pp']['golden']:.2f} pp vs {fal['f1_mae_pp']['rigorous']:.2f} pp active-only and {fal['f1_mae_pp']['direct']:.2f} pp trailing-12m).
-4. Rolled each portfolio's Dec-2026 silence-age distribution (`d = 0` to `60`) forward across Jan-Dec 2027 via exact deterministic Markov expectation (zero simulation seed variance).
-5. Result: 2027 unsecured cash recovery (% of Dec-2026 face) is `LUIK-MAAS` {books['LUIK-MAAS']['s1_cash_pct']:.2f}% (band {books['LUIK-MAAS']['s1_band'][0]:.2f}% to {books['LUIK-MAAS']['s1_band'][1]:.2f}%), `CHAR-SAMB` {books['CHAR-SAMB']['s1_cash_pct']:.2f}% ({books['CHAR-SAMB']['s1_band'][0]:.2f}% to {books['CHAR-SAMB']['s1_band'][1]:.2f}%), `ANTW-NOORD` {books['ANTW-NOORD']['s1_cash_pct']:.2f}% ({books['ANTW-NOORD']['s1_band'][0]:.2f}% to {books['ANTW-NOORD']['s1_band'][1]:.2f}%), `BRUG-KUST` {books['BRUG-KUST']['s1_cash_pct']:.2f}% ({books['BRUG-KUST']['s1_band'][0]:.2f}% to {books['BRUG-KUST']['s1_band'][1]:.2f}%), `NAMU-ARDE` {books['NAMU-ARDE']['s1_cash_pct']:.2f}% ({books['NAMU-ARDE']['s1_band'][0]:.2f}% to {books['NAMU-ARDE']['s1_band'][1]:.2f}%), `LEUV-BRAB` {books['LEUV-BRAB']['s1_cash_pct']:.2f}% ({books['LEUV-BRAB']['s1_band'][0]:.2f}% to {books['LEUV-BRAB']['s1_band'][1]:.2f}%), and `GENT-LEIE` {books['GENT-LEIE']['s1_cash_pct']:.2f}% ({books['GENT-LEIE']['s1_band'][0]:.2f}% to {books['GENT-LEIE']['s1_band'][1]:.2f}%).
+1. Load `sme_credit_offer_outcomes_2021_2025.csv` ({ctrl['s1_raw_rows']:,} raw rows covering matured 2021-2025 offer cohorts whose 12-month bureau windows closed on or before 31 December 2026), drop {ctrl['s1_dups_dropped']:,} exact duplicate `offer_id` batch-replay records to retain {ctrl['s1_clean_rows']:,} unique offers ({ctrl['s1_takers']:,} accepted takers), and map {ctrl['s1_legacy_mapped']:,} pre-2024 legacy regional identifiers through `regional_book_crosswalk.csv`, reconciling exactly to `historical_book_credit_summary_2020_2026.xlsx`.
+2. Join each offer's calendar month and canonical book to `rbnz_sector_wholesale_benchmarks_2021_2026.csv` (432 monthly rows covering 2021-2026) and subtract both the contemporaneous RBNZ OCR plus regional sector wholesale benchmark and Waitemata's published risk-tier credit grid add-on (`0.85%` per 100 bureau points below 700, `0.00%` at 700 or higher, per `Waitemata_SME_Facility_Operations_Guide_2026.pdf` and `expansion_proposals_2027.xlsx`) from `offered_rate_pct` to recover each historical offer's exact excess pricing spread in basis points.
+3. Fit a joint bivariate probit selection model across all {ctrl['s1_clean_rows']:,} matured SME offers (offer acceptance on excess spread, bureau score, and debt-to-EBITDA leverage; 12-month commercial bureau default on book intercept, bureau score, and leverage, linked by unobserved selection correlation `rho = {fp['s1']['rho']:.3f}` and spread sensitivity `alpha_s = {fp['s1']['alpha_s']:.3f}` per 100 bps). By contrast, a hurried raw-rate Basel taker scorecard confounded by the 2021-2025 RBNZ OCR cycle and scored at the December 2026 wholesale benchmark projects `CANT-LOGI` at {rt['rigorous']['s1']['CANT-LOGI']:.2f}% and `WAIK-DAIRY` at {rt['rigorous']['s1']['WAIK-DAIRY']:.2f}% (or historical offered-pool averages {rt['direct']['s1']['CANT-LOGI']:.2f}% and {rt['direct']['s1']['WAIK-DAIRY']:.2f}%), which the out-of-time validation trained on 2021-2023 offers and evaluated on 2024-2025 book-standardized excess-spread bands (`<= 50`, `50-100`, `> 100` bps) rules out at {fal['f1']['rigorous']:.3f} pp MAE (and {fal['f1']['direct']:.3f} pp direct, {fal['f1']['ofs']:.3f} pp book taker average) against {fal['f1']['golden']:.3f} pp for the excess-spread selection model.
+4. Score all {ctrl['s1_target_applicants']:,} pre-qualified 2027 regional applicants in `target_cohort_applicants_2027.csv` (1,600 per book) at each book's filed `BINDING_2027` excess spread in `expansion_proposals_2027.xlsx` (`WAIK-DAIRY` 15.0 bps, `HAWK-FOOD` 30.0 bps, `BOPL-HORT` 38.0 bps, `TARA-ENERGY` 62.0 bps, `AUCK-TECH` 70.0 bps, `CANT-LOGI` 118.0 bps, excluding 2 superseded `DRAFT_2026` rows) and take each book's acceptance-weighted marginal taker PD `sum(P(accept=1, default=1)) / sum(P(accept=1))`.
 
-### Independent step 2: Projected 2027 direct servicing and legal handling costs
+Result: Projected 2027 marginal 12-month taker default rates are `WAIK-DAIRY` {w_rec['s1_pd_pct']:.2f}% (band {w_rec['s1_band'][0]:.2f}% to {w_rec['s1_band'][1]:.2f}%), `BOPL-HORT` {books['BOPL-HORT']['s1_pd_pct']:.2f}% (band {books['BOPL-HORT']['s1_band'][0]:.2f}% to {books['BOPL-HORT']['s1_band'][1]:.2f}%), `AUCK-TECH` {auck['s1_pd_pct']:.2f}% (band {auck['s1_band'][0]:.2f}% to {auck['s1_band'][1]:.2f}%), `HAWK-FOOD` {books['HAWK-FOOD']['s1_pd_pct']:.2f}% (band {books['HAWK-FOOD']['s1_band'][0]:.2f}% to {books['HAWK-FOOD']['s1_band'][1]:.2f}%), `TARA-ENERGY` {tara['s1_pd_pct']:.2f}% (band {tara['s1_band'][0]:.2f}% to {tara['s1_band'][1]:.2f}%), and `CANT-LOGI` {cant['s1_pd_pct']:.2f}% (band {cant['s1_band'][0]:.2f}% to {cant['s1_band'][1]:.2f}%).
 
-1. Deduplicated `workflow_event_log_2024_2026.csv` ({ctrl['wf_dups_dropped']} duplicate rows dropped, {ctrl['wf_clean_rows']:,} clean events across all eight serviced books including `RUNOFF-KEM` in `CC-ANTWERP` per `BSK_Collections_Operations_Charter_2026.pdf`) and mapped legacy Q1-2024 portfolio codes via `book_code_crosswalk.csv`.
-2. Sorted case events chronologically by `(account_id, event_date, event_id)` to detect actual `handler_id` transfers rather than counting routine file reviews or monthly statements, reconciling monthly open stock to `collections_budget_allocation_2026.xlsx` with zero discrepancy.
-3. Fitted non-negative relative-error least squares on the {ctrl['gl_rows']} monthly shared-center rows in `gl_collections_expense_2024_2026.csv`, recovering EUR {s2p['open_account_month']:.2f}/open account-month, EUR {s2p['legal_notice']:.2f}/legal notice, EUR {s2p['broken_promise']:.2f}/broken promise, and EUR {s2p['handler_handoff']:.2f}/handler handoff (2026 held-out center GL MAPE {fal['f2_mape_pct']['golden']:.2f}% vs {fal['f2_mape_pct']['direct']:.2f}% Finance stock-allocation and {fal['f2_mape_pct']['rigorous']:.2f}% stock-only OLS).
-4. Applied the fitted activity rates to each active portfolio's 2027 planned workload in `Operations_Schedule_2027` (`collections_budget_allocation_2026.xlsx`), rejecting Finance's stock-allocated cost (`LEUV-BRAB` {r_dir['s2']['LEUV-BRAB']:.2f}%, `GENT-LEIE` {r_dir['s2']['GENT-LEIE']:.2f}%) and stock-only OLS (`LEUV-BRAB` {r_rig['s2']['LEUV-BRAB']:.2f}%, `GENT-LEIE` {r_rig['s2']['GENT-LEIE']:.2f}%).
-5. Result: 2027 direct servicing and legal cost (% of Dec-2026 face) is `LEUV-BRAB` {books['LEUV-BRAB']['s2_cost_pct']:.2f}% (band {books['LEUV-BRAB']['s2_band'][0]:.2f}% to {books['LEUV-BRAB']['s2_band'][1]:.2f}%), `GENT-LEIE` {books['GENT-LEIE']['s2_cost_pct']:.2f}% ({books['GENT-LEIE']['s2_band'][0]:.2f}% to {books['GENT-LEIE']['s2_band'][1]:.2f}%), `CHAR-SAMB` {books['CHAR-SAMB']['s2_cost_pct']:.2f}% ({books['CHAR-SAMB']['s2_band'][0]:.2f}% to {books['CHAR-SAMB']['s2_band'][1]:.2f}%), `BRUG-KUST` {books['BRUG-KUST']['s2_cost_pct']:.2f}% ({books['BRUG-KUST']['s2_band'][0]:.2f}% to {books['BRUG-KUST']['s2_band'][1]:.2f}%), `LUIK-MAAS` {books['LUIK-MAAS']['s2_cost_pct']:.2f}% ({books['LUIK-MAAS']['s2_band'][0]:.2f}% to {books['LUIK-MAAS']['s2_band'][1]:.2f}%), `NAMU-ARDE` {books['NAMU-ARDE']['s2_cost_pct']:.2f}% ({books['NAMU-ARDE']['s2_band'][0]:.2f}% to {books['NAMU-ARDE']['s2_band'][1]:.2f}%), and `ANTW-NOORD` {books['ANTW-NOORD']['s2_cost_pct']:.2f}% ({books['ANTW-NOORD']['s2_band'][0]:.2f}% to {books['ANTW-NOORD']['s2_band'][1]:.2f}%).
+### Independent step 2: Projected 2027 total obligor exposure-at-default multiple
 
-### Independent step 3: Projected 2027 third-party credit-guarantee recoveries
+1. Load `primary_overdraft_drawdowns_2022_2026.csv` ({ctrl['s2_raw_rows']:,} raw rows), drop {ctrl['s2_dups_dropped']:,} exact duplicate `drawdown_record_id` replay rows, map {ctrl['s2_legacy_mapped']:,} pre-2024 legacy regional book codes via `regional_book_crosswalk.csv`, and join 1-to-1 on `obligor_id` to `linked_subfacility_drawdowns_2022_2026.csv` ({ctrl['s2_clean_obligors']:,} defaulted revolving obligors), confirming exact control totals against `historical_book_credit_summary_2020_2026.xlsx`.
+2. Express each defaulted obligor's primary overdraft draw (`primary_drawn_at_default_nzd_k / primary_limit_nzd_k`), linked sub-facility limit (`r_sub = subfacility_limit_nzd_k / primary_limit_nzd_k`), and linked sub-facility draw (`subfacility_drawn_at_default_nzd_k / primary_limit_nzd_k`) as multiples of primary committed revolving limit alongside 12-month prior utilization `baseline_util_12m`.
+3. Fit a joint two-channel capped drawdown and post-plateau spillover model via 9-point Gauss-Hermite quadrature across all {ctrl['s2_clean_obligors']:,} obligors, separating primary overdraft capping near `cap1 = {s2p['cap1']:.3f}` from distress overflow past `tau = {s2p['tau']:.3f}` (mean liquidity shock `mu_z = {s2p['mu_z']:.3f}`, SD `sd_z = {s2p['sd_z']:.3f}`) spilling at pass-through `kappa = {s2p['kappa']:.3f}` into linked trade-finance and commercial-card sub-facilities up to `cap2 = {s2p['cap2']:.3f}` of `r_sub`. Hurried historical book combined EAD averages put `AUCK-TECH` at {rt['rigorous']['s2']['AUCK-TECH']:.2f}% and `WAIK-DAIRY` at {rt['rigorous']['s2']['WAIK-DAIRY']:.2f}% (primary-only averages {rt['direct']['s2']['AUCK-TECH']:.2f}% and {rt['direct']['s2']['WAIK-DAIRY']:.2f}%; additive linear OLS {rt['cutoff_s2_only']['s2']['AUCK-TECH']:.2f}% and {rt['cutoff_s2_only']['s2']['WAIK-DAIRY']:.2f}%), all ruled out on the out-of-time check trained on 2022-2024 defaults and evaluated on 2025-2026 defaults across the four quadrants cut at `baseline_util_12m = 0.68` and `r_sub = 0.28` ({fal['f2']['rigorous']:.3f} pp book mean, {fal['f2']['direct']:.3f} pp primary-only, {fal['f2']['ofs']:.3f} pp flat CCF, {fal['f2']['cutoff']:.3f} pp additive OLS versus {fal['f2']['golden']:.3f} pp for the capped spillover model).
+4. Evaluate the fitted dual-channel expectation across all {ctrl['s2_target_accounts']:,} target 2027 SME accounts in `target_cohort_facility_profile_2027.csv` (500 per book, where `AUCK-TECH` averages `baseline_util_12m = {auck['target_2027_u0_mean']:.3f}` and `r_sub = {auck['target_2027_rsub_mean']:.3f}` versus `WAIK-DAIRY` `baseline_util_12m = {w_rec['target_2027_u0_mean']:.3f}` and `r_sub = {w_rec['target_2027_rsub_mean']:.3f}`).
 
-1. Extracted continuous refresh-to-review exposure intervals (`days / 30.4375`) across {ctrl['review_rows']:,} compliance checks in `facility_review_refresh_log_2024_2026.csv` and {ctrl['claim_rows']:,} formal filings in `guarantee_claims_settled_2024_2026.csv` (mean approved claim payout severity {s3p['payout_severity_pct']:.2f}% of cover cap).
-2. Fitted piecewise-constant two-regime interval-censored survival per scheme on the review log by profile log-likelihood over mid-2025 candidate month-ends (months 17 to 21 since Dec 2023; selected break month `{s3p['bm_sel']['VLAIO-KMO']}` for `VLAIO-KMO` with hazard rising from {s3p['lam_pre']['VLAIO-KMO']:.4f} to {s3p['lam_post']['VLAIO-KMO']:.4f}/month, month `{s3p['bm_sel']['SOWALFIN-REG']}` for `SOWALFIN-REG` rising from {s3p['lam_pre']['SOWALFIN-REG']:.4f} to {s3p['lam_post']['SOWALFIN-REG']:.4f}/month, and stable `FED-GARANTIE` from {s3p['lam_pre']['FED-GARANTIE']:.4f} to {s3p['lam_post']['FED-GARANTIE']:.4f}/month).
-3. Validated survival predictions against 2026 formal claim approval rates across scheme-by-staleness bins (RMSE {fal['f3_rmse_pp']['golden']:.2f} pp vs {fal['f3_rmse_pp']['direct']:.2f} pp nominal `ACTIVE` and {fal['f3_rmse_pp']['rigorous']:.2f} pp flat scheme review-lapse), rejecting nominal cached coverage (`BRUG-KUST` {r_dir['s3']['BRUG-KUST']:.2f}%, `NAMU-ARDE` {r_dir['s3']['NAMU-ARDE']:.2f}%) and flat review-lapse discounting (`BRUG-KUST` {r_rig['s3']['BRUG-KUST']:.2f}%, `NAMU-ARDE` {r_rig['s3']['NAMU-ARDE']:.2f}%).
-4. Integrated every Dec-2026 `ACTIVE` account's elapsed certificate staleness from `last_cert_refresh_date` through `scheduled_claim_filing_date_2027` in `loan_guarantee_register_2026.csv` (mean filing lag {s3p['mean_filing_lag_mo']:.2f} months into 2027, evaluating at the mid-2025 break boundary month 19; evaluating `SOWALFIN-REG` at its own month 20 break agrees closely inside the band).
-5. Result: 2027 third-party credit-guarantee recovery (% of Dec-2026 face) is `BRUG-KUST` {books['BRUG-KUST']['s3_guar_pct']:.2f}% (band {books['BRUG-KUST']['s3_band'][0]:.2f}% to {books['BRUG-KUST']['s3_band'][1]:.2f}%), `NAMU-ARDE` {books['NAMU-ARDE']['s3_guar_pct']:.2f}% ({books['NAMU-ARDE']['s3_band'][0]:.2f}% to {books['NAMU-ARDE']['s3_band'][1]:.2f}%), `LEUV-BRAB` {books['LEUV-BRAB']['s3_guar_pct']:.2f}% ({books['LEUV-BRAB']['s3_band'][0]:.2f}% to {books['LEUV-BRAB']['s3_band'][1]:.2f}%), `ANTW-NOORD` {books['ANTW-NOORD']['s3_guar_pct']:.2f}% ({books['ANTW-NOORD']['s3_band'][0]:.2f}% to {books['ANTW-NOORD']['s3_band'][1]:.2f}%), `GENT-LEIE` {books['GENT-LEIE']['s3_guar_pct']:.2f}% ({books['GENT-LEIE']['s3_band'][0]:.2f}% to {books['GENT-LEIE']['s3_band'][1]:.2f}%), `LUIK-MAAS` {books['LUIK-MAAS']['s3_guar_pct']:.2f}% ({books['LUIK-MAAS']['s3_band'][0]:.2f}% to {books['LUIK-MAAS']['s3_band'][1]:.2f}%), and `CHAR-SAMB` {books['CHAR-SAMB']['s3_guar_pct']:.2f}% ({books['CHAR-SAMB']['s3_band'][0]:.2f}% to {books['CHAR-SAMB']['s3_band'][1]:.2f}%).
+Result: Projected 2027 total obligor exposure-at-default multiples are `WAIK-DAIRY` {w_rec['s2_ead_pct']:.2f}% (band {w_rec['s2_band'][0]:.2f}% to {w_rec['s2_band'][1]:.2f}%), `BOPL-HORT` {books['BOPL-HORT']['s2_ead_pct']:.2f}% (band {books['BOPL-HORT']['s2_band'][0]:.2f}% to {books['BOPL-HORT']['s2_band'][1]:.2f}%), `AUCK-TECH` {auck['s2_ead_pct']:.2f}% (band {auck['s2_band'][0]:.2f}% to {auck['s2_band'][1]:.2f}%), `HAWK-FOOD` {books['HAWK-FOOD']['s2_ead_pct']:.2f}% (band {books['HAWK-FOOD']['s2_band'][0]:.2f}% to {books['HAWK-FOOD']['s2_band'][1]:.2f}%), `TARA-ENERGY` {tara['s2_ead_pct']:.2f}% (band {tara['s2_band'][0]:.2f}% to {tara['s2_band'][1]:.2f}%), and `CANT-LOGI` {cant['s2_ead_pct']:.2f}% (band {cant['s2_band'][0]:.2f}% to {cant['s2_band'][1]:.2f}%).
 
-### Combine
+### Independent step 3: Projected 2027 post-buyout economic loss given default
 
-1. Filtered `portfolio_bids_and_schedules_2027.xlsx` to `BINDING_2027` offers ({ctrl['draft_bids_dropped']} superseded `DRAFT_2026` rows excluded) and summed unrounded step figures under `BSK_Credit_Recovery_Valuation_Policy_2027.pdf` (`Net = Unsecured Cash + Guarantee Recovery - Servicing Cost`, Retain iff `Net >= Bid + {fig['hurdle_buffer_pp']:.2f} pp`; rounding to 2 decimals after summing): Retain `LUIK-MAAS` ({books['LUIK-MAAS']['net_recovery_pct']:.2f}% vs {books['LUIK-MAAS']['retain_hurdle_pct']:.2f}%), `CHAR-SAMB` ({books['CHAR-SAMB']['net_recovery_pct']:.2f}% vs {books['CHAR-SAMB']['retain_hurdle_pct']:.2f}%), and `GENT-LEIE` ({books['GENT-LEIE']['net_recovery_pct']:.2f}% vs {books['GENT-LEIE']['retain_hurdle_pct']:.2f}%); Sell `ANTW-NOORD` ({books['ANTW-NOORD']['net_recovery_pct']:.2f}% vs {books['ANTW-NOORD']['retain_hurdle_pct']:.2f}%), `BRUG-KUST` ({books['BRUG-KUST']['net_recovery_pct']:.2f}% vs {books['BRUG-KUST']['retain_hurdle_pct']:.2f}%), `NAMU-ARDE` ({books['NAMU-ARDE']['net_recovery_pct']:.2f}% vs {books['NAMU-ARDE']['retain_hurdle_pct']:.2f}%), and `LEUV-BRAB` ({books['LEUV-BRAB']['net_recovery_pct']:.2f}% vs {books['LEUV-BRAB']['retain_hurdle_pct']:.2f}%).
-2. Independence check across the step lattice: omitting Step 1 alone flips `LUIK-MAAS` to {lat['S1']['net']['LUIK-MAAS']:.2f}% (Sell) and `CHAR-SAMB` to {lat['S1']['net']['CHAR-SAMB']:.2f}% (Sell); omitting Step 2 alone flips `LEUV-BRAB` to {lat['S2']['net']['LEUV-BRAB']:.2f}% (Retain) and `GENT-LEIE` to {lat['S2']['net']['GENT-LEIE']:.2f}% (Sell); omitting Step 3 alone flips `BRUG-KUST` to {lat['S3']['net']['BRUG-KUST']:.2f}% (Retain) and `NAMU-ARDE` to {lat['S3']['net']['NAMU-ARDE']:.2f}% (Retain); omitting any pair flips four portfolios, and omitting all three misclassifies six of seven portfolios.
-3. Stability check: all {fig['cartesian']['n_combos']} Cartesian cross-specification combinations across the {fig['n_variants']} blind variants and all 6 component perturbations (+/-10%) produce {fig['cartesian']['n_flips']} disposition flips; the thinnest boundary clearance is `{fig['min_margin_book']}` at {fig['min_margin_pp']:.2f} pp below its {books[fig['min_margin_book']]['retain_hurdle_pct']:.2f}% hurdle.
-4. No competing valuation survives `BSK_Credit_Recovery_Valuation_Policy_2027.pdf` and the three 2026 native-unit checks (`F1` cash MAE {fal['f1_mae_pp']['golden']:.2f} pp, `F2` GL holdout MAPE {fal['f2_mape_pct']['golden']:.2f}%, `F3` claim-approval RMSE {fal['f3_rmse_pp']['golden']:.2f} pp; composite {fal['composite_ratio']['golden']:.2f}x against {fal['composite_ratio']['ofs']:.2f}x to {fal['composite_ratio']['over']:.2f}x across every shortcut route).
+1. Load `sme_workout_resolutions_2020_2026.csv` ({ctrl['s3_workouts']:,} workout spells across 2020-2026: {ctrl['s3_cured']:,} `CURED`, {ctrl['s3_liq']:,} `RECEIVERSHIP_LIQ`, {ctrl['s3_buyout']:,} `CROWN_BUYOUT`, and {ctrl['s3_open']:,} `IN_WORKOUT`), map {ctrl['s3_legacy_mapped']:,} pre-2024 legacy regional book codes via `regional_book_crosswalk.csv`, compute workout durations in months (`max(0.05, (resolution_date - default_date) / 30.4375)`, or right-censored at `min(36.0, max(0.05, (2026-12-31 - default_date) / 30.4375))` for `IN_WORKOUT` files), and reconcile EAD-weighted closed-workout LGD controls against `historical_book_credit_summary_2020_2026.xlsx`.
+2. Estimate cause-specific Weibull hazard parameters separately for borrower cure (`k1, lam1`) and forced receivership liquidation (`k2, lam2`) in each regional book while treating both `CROWN_BUYOUT` and `IN_WORKOUT` spells as right-censored competing exits at their observed exit times (`TARA-ENERGY` shows early cures `k1 = {s3_tara['k1']:.2f}` against steep late receiverships `k2 = {s3_tara['k2']:.2f}, lam2 = {s3_tara['lam2']:.2f}m`; `WAIK-DAIRY` shows early unviable-farm liquidations `k2 = {s3_waik['k2']:.2f}` against strong mid-workout seasonal cures `k1 = {s3_waik['k1']:.2f}, lam1 = {s3_waik['lam1']:.2f}m`). By contrast, hurried EAD-weighted closed non-buyout averages in `historical_book_credit_summary_2020_2026.xlsx` drop buyout rows and put `TARA-ENERGY` at {rt['rigorous']['s3']['TARA-ENERGY']:.2f}% and `WAIK-DAIRY` at {rt['rigorous']['s3']['WAIK-DAIRY']:.2f}% (EAD-weighted all-closed averages in that workbook are {ex_dir['s3_ead_wt']['TARA-ENERGY']:.2f}% and {ex_dir['s3_ead_wt']['WAIK-DAIRY']:.2f}%; unweighted all-closed CSV averages across `sme_workout_resolutions_2020_2026.csv` are {rt['direct']['s3']['TARA-ENERGY']:.2f}% and {rt['direct']['s3']['WAIK-DAIRY']:.2f}%), all ruled out on the out-of-time validation trained on 2020-2023 defaults and evaluated on 2024-2026 conditional receivership shares across four duration windows (`[0, 4]`, `(4, 8]`, `(8, 14]`, `(14, 36]` months on `WAIK-DAIRY` and `TARA-ENERGY`: {fal['f3']['rigorous']:.3f} pp MAE non-buyout and {fal['f3']['direct']:.3f} pp all-closed versus {fal['f3']['golden']:.3f} pp for cause-specific hazards).
+3. Set the discontinued Crown SME Co-Guarantee Buyout hazard to zero effective 1 January 2027 (per `crown_buyout_winddown_notice_2026.pdf` and `Waitemata_Capital_Allocation_Policy_2027.pdf` Section 2.3), integrate post-buyout 36-month cumulative cure and receivership exit shares on a 1,000-point trapezoid grid over `[0.001, 36.0]` months (`TARA-ENERGY` receivership {s3_tara['p_liq_post_pct']:.1f}% vs cure {s3_tara['p_cure_post_pct']:.1f}%; `WAIK-DAIRY` cure {s3_waik['p_cure_post_pct']:.1f}% vs receivership {s3_waik['p_liq_post_pct']:.1f}%), and weight by empirical conditional route severities (`CURED` {s3_sev['lgd_cure_mean']:.2f}%, `RECEIVERSHIP_LIQ` {s3_sev['lgd_liq_mean']:.2f}%).
+
+Result: Projected 2027 post-buyout economic loss given default rates are `WAIK-DAIRY` {w_rec['s3_lgd_pct']:.2f}% (band {w_rec['s3_band'][0]:.2f}% to {w_rec['s3_band'][1]:.2f}%), `BOPL-HORT` {books['BOPL-HORT']['s3_lgd_pct']:.2f}% (band {books['BOPL-HORT']['s3_band'][0]:.2f}% to {books['BOPL-HORT']['s3_band'][1]:.2f}%), `AUCK-TECH` {auck['s3_lgd_pct']:.2f}% (band {auck['s3_band'][0]:.2f}% to {auck['s3_band'][1]:.2f}%), `HAWK-FOOD` {books['HAWK-FOOD']['s3_lgd_pct']:.2f}% (band {books['HAWK-FOOD']['s3_band'][0]:.2f}% to {books['HAWK-FOOD']['s3_band'][1]:.2f}%), `TARA-ENERGY` {tara['s3_lgd_pct']:.2f}% (band {tara['s3_band'][0]:.2f}% to {tara['s3_band'][1]:.2f}%), and `CANT-LOGI` {cant['s3_lgd_pct']:.2f}% (band {cant['s3_band'][0]:.2f}% to {cant['s3_band'][1]:.2f}%).
+
+### Combine: 2027 Flagship NZD 120.0 Million Capital Allocation
+
+1. Filter `expansion_proposals_2027.xlsx` to `schedule_status = BINDING_2027` (6 active books, dropping 2 `DRAFT_2026` rows) and exclude all three non-SME retail files (`retail_term_deposit_rollovers_2026.csv`, `branch_atm_cash_replenishments_2026.xlsx`, `Waitemata_Retail_Mortgage_Escrow_Review_2026.pdf`) per `Waitemata_Capital_Allocation_Policy_2027.pdf` Sections 1.1 and 1.2.
+2. Combine each book's three independent 2027 loss parameters under Policy Section 2 (`ECL_Pct = PD_Pct * (EAD_Multiple_Pct / 100) * (LGD_Pct / 100)` and `Net_Return_NZD_M = 120.0 * (Pre_ECL_Margin_Pct - ECL_Pct) / 100`): {combine_rank_str}.
+3. Allocate the indivisible NZD 120.0 million flagship 2027 expansion to `{winner}` (NZD {w_rec['net_return_nzd_m']:.3f}M, beating runner-up `{order[1]}` at NZD {ru_rec['net_return_nzd_m']:.3f}M by NZD {fig['gap_1_2_nzd_m']:.3f}M, or {fig['gap_over_top2_spread']:.2f}x the top-2 family spread of NZD {fig['top2_max_spread_nzd_m']:.3f}M; note that deferred books `#2` through `#4` cluster closely between NZD {books['HAWK-FOOD']['net_return_nzd_m']:.3f}M and NZD {books['BOPL-HORT']['net_return_nzd_m']:.3f}M well behind `#1`, so the flagship decision turns strictly on `#1 {winner}` and the 18 regional loss schedules). Independence check: dropping Step 1 alone flips the call to `{lat['S1']['winner']}` (NZD {lat['S1']['net'][lat['S1']['winner']]:.3f}M vs `WAIK-DAIRY` NZD {lat['S1']['net']['WAIK-DAIRY']:.3f}M); dropping Step 2 alone flips to `{lat['S2']['winner']}` (NZD {lat['S2']['net'][lat['S2']['winner']]:.3f}M vs `WAIK-DAIRY` NZD {lat['S2']['net']['WAIK-DAIRY']:.3f}M); dropping Step 3 alone flips to `{lat['S3']['winner']}` (NZD {lat['S3']['net'][lat['S3']['winner']]:.3f}M vs `WAIK-DAIRY` NZD {lat['S3']['net']['WAIK-DAIRY']:.3f}M); dropping any two steps flips to `{lat['S1+S2']['winner']}` or `{lat['S1+S3']['winner']}`. Across all {cart['total_combos']:,} Cartesian cross-specification combinations (`14 x 14 x 14`), {cart['flips']} flips occur (thinnest #1-#2 margin NZD {cart['min_gap_nzd_m']:.3f}M), and all six +/-10% single-stream perturbations keep `{winner}` #1.
 
 ## Alternative Answers / Paths
 
-Valid routes.
-1. Non-parametric 8-bin silence-duration hazard (`V_S1_empirical_bins`): `LUIK-MAAS` cash {v_bins['s1']['LUIK-MAAS']:.2f}%, `CHAR-SAMB` {v_bins['s1']['CHAR-SAMB']:.2f}%, `ANTW-NOORD` {v_bins['s1']['ANTW-NOORD']:.2f}%; same 7-book Retain/Sell call.
-2. Gamma-kernel silence-duration hazard (`V_S1_gamma_kernel`): `LUIK-MAAS` cash {v_gam['s1']['LUIK-MAAS']:.2f}%, `CHAR-SAMB` {v_gam['s1']['CHAR-SAMB']:.2f}%, `ANTW-NOORD` {v_gam['s1']['ANTW-NOORD']:.2f}%; same 7-book Retain/Sell call.
-3. Huber-loss shared-center GL regression (`V_S2_huber`): `LEUV-BRAB` cost {v_hub['s2']['LEUV-BRAB']:.2f}%, `GENT-LEIE` {v_hub['s2']['GENT-LEIE']:.2f}%; same 7-book Retain/Sell call.
-4. Joint periodic-review plus settled-claims interval-censored MLE refitting per-scheme mid-2025 breaks (`V_S3_joint_rev_clm`): `BRUG-KUST` guarantee {v_jnt['s3']['BRUG-KUST']:.2f}%, `NAMU-ARDE` {v_jnt['s3']['NAMU-ARDE']:.2f}%; same 7-book Retain/Sell call.
-5. Regime-aware 2026-dated settled-claims logistic regression on elapsed staleness (`V_S3_claims_logit_2026`): `BRUG-KUST` guarantee {v_cl26['s3']['BRUG-KUST']:.2f}% (net {v_cl26['net']['BRUG-KUST']:.2f}% vs {books['BRUG-KUST']['retain_hurdle_pct']:.2f}% hurdle), `NAMU-ARDE` {v_cl26['s3']['NAMU-ARDE']:.2f}% (net {v_cl26['net']['NAMU-ARDE']:.2f}% vs {books['NAMU-ARDE']['retain_hurdle_pct']:.2f}% hurdle); same 7-book Retain/Sell call.
-6. Regime-aware 2026-dated review-log logistic (`V_S3_reviews_logit_2026`) and constant-hazard exponential (`V_S3_reviews_exp_2026`) models: `BRUG-KUST` guarantee {v_rl26['s3']['BRUG-KUST']:.2f}% to {v_re26['s3']['BRUG-KUST']:.2f}% (net {v_rl26['net']['BRUG-KUST']:.2f}% to {v_re26['net']['BRUG-KUST']:.2f}%), `NAMU-ARDE` {v_re26['s3']['NAMU-ARDE']:.2f}% to {v_rl26['s3']['NAMU-ARDE']:.2f}% (net {v_re26['net']['NAMU-ARDE']:.2f}% to {v_rl26['net']['NAMU-ARDE']:.2f}%); same 7-book Retain/Sell call.
+Valid routes:
+1. **Taker-only Heckman inverse Mills ratio control-function logit (`V_S1_cf_imr_logit`):** Fitting offer acceptance by probit and a taker-only logistic default model with the inverse Mills ratio yields `CANT-LOGI` {vr['V_S1_cf_imr_logit']['s1']['CANT-LOGI']:.2f}% and `WAIK-DAIRY` {vr['V_S1_cf_imr_logit']['s1']['WAIK-DAIRY']:.2f}% PD (`WAIK-DAIRY` net NZD {vr['V_S1_cf_imr_logit']['waik_net_nzd_m']:.3f}M, margin NZD {vr['V_S1_cf_imr_logit']['gap_nzd_m']:.3f}M), selecting `{winner}`.
+2. **Taker-only reduced-form quadratic excess-spread logit (`V_S1_rf_quad_logit`):** Regressing taker defaults directly on excess spread and squared excess spread with score, leverage, and book intercepts gives `CANT-LOGI` {vr['V_S1_rf_quad_logit']['s1']['CANT-LOGI']:.2f}% and `WAIK-DAIRY` {vr['V_S1_rf_quad_logit']['s1']['WAIK-DAIRY']:.2f}% PD (`WAIK-DAIRY` net NZD {vr['V_S1_rf_quad_logit']['waik_net_nzd_m']:.3f}M), selecting `{winner}`.
+3. **Cubic interaction regression on `(baseline_util_12m, r_sub)` (`V_S2_cubic_inter`):** Replacing the structural Gauss-Hermite model with a full cubic polynomial interaction surface gives `AUCK-TECH` {vr['V_S2_cubic_inter']['s2']['AUCK-TECH']:.2f}% and `WAIK-DAIRY` {vr['V_S2_cubic_inter']['s2']['WAIK-DAIRY']:.2f}% EAD (`WAIK-DAIRY` net NZD {vr['V_S2_cubic_inter']['waik_net_nzd_m']:.3f}M), selecting `{winner}`.
+4. **Nonparametric fixed-width uniform 8x4 binned `(baseline_util_12m, r_sub)` surface (`V_S2_nonparam_8x4`):** Averaging realized total obligor EAD inside fixed-width uniform utilization-by-sublimit grid cells (not coarse quantile bins, which pool high-utilization spillover accounts across the threshold) yields `AUCK-TECH` {vr['V_S2_nonparam_8x4']['s2']['AUCK-TECH']:.2f}% and `WAIK-DAIRY` {vr['V_S2_nonparam_8x4']['s2']['WAIK-DAIRY']:.2f}% EAD (`WAIK-DAIRY` net NZD {vr['V_S2_nonparam_8x4']['waik_net_nzd_m']:.3f}M), selecting `{winner}`.
+5. **Nonparametric Nelson-Aalen competing-risks cumulative hazard (`V_S3_na_exact`):** Replacing parametric Weibull hazards with exact nonparametric Nelson-Aalen cause-specific increments (with Crown buyout jumps removed) yields `TARA-ENERGY` {vr['V_S3_na_exact']['s3']['TARA-ENERGY']:.2f}% and `WAIK-DAIRY` {vr['V_S3_na_exact']['s3']['WAIK-DAIRY']:.2f}% LGD (`WAIK-DAIRY` net NZD {vr['V_S3_na_exact']['waik_net_nzd_m']:.3f}M), selecting `{winner}`.
+6. **Joint nonparametric and reduced-form specification (`V_JOINT_nonparam`):** Combining `V_S1_cf_imr_logit`, `V_S2_nonparam_8x4`, and `V_S3_na_exact` simultaneously yields `WAIK-DAIRY` net NZD {vr['V_JOINT_robust']['waik_net_nzd_m']:.3f}M (margin NZD {vr['V_JOINT_robust']['gap_nzd_m']:.3f}M over #2 `{vr['V_JOINT_robust']['runner_up']}`), confirming `{winner}` across all {cart['total_combos']:,} Cartesian combinations.
 
-Tempting wrong approaches.
-1. Active-only absorbing Markov chain + stock-only GL OLS + raw scheme review-lapse discount: puts `LUIK-MAAS` at {r_rig['net']['LUIK-MAAS']:.2f}% (Sell), `CHAR-SAMB` {r_rig['net']['CHAR-SAMB']:.2f}% (Sell), `GENT-LEIE` {r_rig['net']['GENT-LEIE']:.2f}% (Sell), `LEUV-BRAB` {r_rig['net']['LEUV-BRAB']:.2f}% (Retain), `BRUG-KUST` {r_rig['net']['BRUG-KUST']:.2f}% (Retain), and `NAMU-ARDE` {r_rig['net']['NAMU-ARDE']:.2f}% (Retain), misclassifying 6 of 7 portfolios; ruled out by 2026 native-unit data checks (`F1` MAE {fal['f1_mae_pp']['rigorous']:.2f} pp vs {fal['f1_mae_pp']['golden']:.2f} pp, `F2` GL MAPE {fal['f2_mape_pct']['rigorous']:.2f}% vs {fal['f2_mape_pct']['golden']:.2f}%, `F3` claim RMSE {fal['f3_rmse_pp']['rigorous']:.2f} pp vs {fal['f3_rmse_pp']['golden']:.2f} pp, composite {fal['composite_ratio']['rigorous']:.2f}x).
-2. Trailing-12m book cash + Finance stock-allocated center budget + nominal `ACTIVE` guarantee payout: puts `LUIK-MAAS` at {r_dir['net']['LUIK-MAAS']:.2f}% (Sell), `CHAR-SAMB` {r_dir['net']['CHAR-SAMB']:.2f}% (Sell), `GENT-LEIE` {r_dir['net']['GENT-LEIE']:.2f}% (Sell), `LEUV-BRAB` {r_dir['net']['LEUV-BRAB']:.2f}% (Retain), `BRUG-KUST` {r_dir['net']['BRUG-KUST']:.2f}% (Retain), and `NAMU-ARDE` {r_dir['net']['NAMU-ARDE']:.2f}% (Retain), misclassifying 6 of 7 portfolios; ruled out by 2026 native-unit data checks (`F1` MAE {fal['f1_mae_pp']['direct']:.2f} pp, `F2` GL MAPE {fal['f2_mape_pct']['direct']:.2f}%, `F3` claim RMSE {fal['f3_rmse_pp']['direct']:.2f} pp, composite {fal['composite_ratio']['direct']:.2f}x).
+Tempting wrong approaches:
+1. **Standard Basel raw-rate taker scorecard + historical book combined EAD average + EAD-weighted closed non-buyout workout LGD:** Fitting a taker logistic scorecard on raw `offered_rate_pct` (confounded by the 2021-2025 RBNZ OCR hump and scored at the December 2026 benchmark) puts `CANT-LOGI` PD at {rt['rigorous']['s1']['CANT-LOGI']:.2f}% and `WAIK-DAIRY` at {rt['rigorous']['s1']['WAIK-DAIRY']:.2f}%; taking historical book combined EAD puts `AUCK-TECH` at {rt['rigorous']['s2']['AUCK-TECH']:.2f}% and `WAIK-DAIRY` at {rt['rigorous']['s2']['WAIK-DAIRY']:.2f}%; dropping `CROWN_BUYOUT` rows and taking EAD-weighted closed non-buyout LGD from `historical_book_credit_summary_2020_2026.xlsx` puts `TARA-ENERGY` at {rt['rigorous']['s3']['TARA-ENERGY']:.2f}% and `WAIK-DAIRY` at {rt['rigorous']['s3']['WAIK-DAIRY']:.2f}%. This allocates NZD 120.0 million to `{rt['rigorous']['winner']}` (NZD {rt['rigorous']['net'][rt['rigorous']['winner']]:.3f}M) while ranking `WAIK-DAIRY` last at NZD {rt['rigorous']['net']['WAIK-DAIRY']:.3f}M. It is ruled out by commercial credit standard practice (macro funding rates cannot proxy borrower spread selection, primary overdraft caps force nonlinear sub-facility spillover, and dropping a finite-window competing exit biases residual cure/receivership ratios) and by out-of-time data checks (spread-band PD MAE {fal['f1']['rigorous']:.3f} vs {fal['f1']['golden']:.3f} pp, quadrant EAD MAE {fal['f2']['rigorous']:.3f} vs {fal['f2']['golden']:.3f} pp, time-window receivership share MAE {fal['f3']['rigorous']:.3f} vs {fal['f3']['golden']:.3f} pp; composite {fal['composite']['rigorous']:.2f}x).
+2. **Historical summary averages (offered-pool PD + primary-only EAD + all-closed LGD) or additive linear EAD OLS:** Reading EAD-weighted historical book controls directly from `historical_book_credit_summary_2020_2026.xlsx` puts `CANT-LOGI` PD at {rt['direct']['s1']['CANT-LOGI']:.2f}%, `AUCK-TECH` EAD at {rt['direct']['s2']['AUCK-TECH']:.2f}%, and `TARA-ENERGY` all-closed LGD at {ex_dir['s3_ead_wt']['TARA-ENERGY']:.2f}% (`WAIK-DAIRY` {ex_dir['s3_ead_wt']['WAIK-DAIRY']:.2f}%), awarding `AUCK-TECH` at NZD {ex_dir['net']['AUCK-TECH']:.3f}M (unweighted CSV all-closed averages across `sme_workout_resolutions_2020_2026.csv` put `TARA-ENERGY` at {rt['direct']['s3']['TARA-ENERGY']:.2f}% and `WAIK-DAIRY` at {rt['direct']['s3']['WAIK-DAIRY']:.2f}%, awarding `{rt['direct']['winner']}` at NZD {rt['direct']['net'][rt['direct']['winner']]:.3f}M; both ruled out by Policy Section 2 forward scope and out-of-time data checks at composite error {fal['composite']['direct']:.2f}x); similarly, using accurate PD and LGD estimates alongside an additive linear OLS on `(baseline_util_12m, r_sub)` puts `AUCK-TECH` EAD at {rt['cutoff_s2_only']['s2']['AUCK-TECH']:.2f}% (versus {auck['s2_ead_pct']:.2f}%) and still wrongly allocates NZD 120.0 million to `{rt['cutoff_s2_only']['winner']}` (NZD {rt['cutoff_s2_only']['net'][rt['cutoff_s2_only']['winner']]:.3f}M vs `WAIK-DAIRY` NZD {rt['cutoff_s2_only']['net']['WAIK-DAIRY']:.3f}M), ruled out by the 2025-2026 quadrant EAD data check ({fal['f2']['cutoff']:.3f} vs {fal['f2']['golden']:.3f} pp).
 """
-    with open(SUB_PATH, "w", encoding="utf-8") as f:
-        f.write(text.strip() + "\n")
-    print(f"Wrote {SUB_PATH} ({len(text)} chars).")
+
+    with open(out_path, "w", encoding="utf-8") as f:
+        f.write(body)
+    print(f"Wrote {out_path} ({len(body)} chars).")
 
 
 if __name__ == "__main__":

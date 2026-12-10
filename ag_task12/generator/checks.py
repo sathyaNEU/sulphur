@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Comprehensive end-to-end assertion suite for ag_task12 v3 (SF1-SF12, H9, H16, LibreOffice Calc, core match)."""
+"""Comprehensive end-to-end assertion suite for ag_task12 v4 (SF1-SF14, core match, Calc formulas, realism)."""
 import csv
+import datetime as dt
 import json
 import os
 import re
@@ -18,7 +19,8 @@ import analysis  # noqa: E402
 import core  # noqa: E402
 
 TARGET_DIR = os.path.join(TASK_DIR, "target")
-GOLDEN_XLSX = os.path.join(TASK_DIR, "golden", "bsk_recovery_valuation_2027.xlsx")
+GOLDEN_XLSX = os.path.join(TASK_DIR, "golden", "waitemata_sme_expansion_2027.xlsx")
+GOLDEN_PPTX = os.path.join(TASK_DIR, "golden", "waitemata_flagship_credit_decision_2027.pptx")
 FIGURES_PATH = os.path.join(HERE, "figures.json")
 SUB_PATH = os.path.join(TASK_DIR, "submission.md")
 PROMPT_PATH = os.path.join(TASK_DIR, "prompt.txt")
@@ -28,159 +30,106 @@ DESIGN_PATH = os.path.join(TASK_DIR, "DESIGN_NOTE.md")
 def run_checks():
     fig = json.load(open(FIGURES_PATH, encoding="utf-8"))
     res = analysis.solve_all(TARGET_DIR, dedup=True)
-    _, aux = core.build_spec(core.SEED)
 
-    # 1. Exact reproduction of core.py from blind target/ analysis
-    for b in core.BOOKS:
-        assert abs(res["s1_gold"][b] - aux["s1_gold"][b]) < 0.02, f"S1 drift {b}"
-        assert abs(res["s2_gold"][b] - aux["s2_gold"][b]) < 0.02, f"S2 drift {b}"
-        assert abs(res["s3_gold"][b] - aux["s3_gold"][b]) < 0.05, f"S3 drift {b}"
-        assert abs(res["gold_net"][b] - aux["gold_net"][b]) < 0.05, f"Net drift {b}"
-        core_call = "Retain" if aux["gold_net"][b] >= core.BOOK_META[b]["bid_pct"] + core.HURDLE_BUFFER_PP else "Sell"
-        assert res["gold_calls"][b] == core_call, f"Call drift {b}"
+    # 1. Exact reproduction of frozen core.py from blind target/ files
+    s1_d, s1_27, s2_d, s2_27, s3_d = core.simulate_world(core.SEED)
+    c1 = core.run_step1(s1_d, s1_27)["golden"]
+    c2 = core.run_step2(s2_d, s2_27)["golden"]
+    c3 = core.run_step3(s3_d)["golden"]
+    c_net = core.combine_nzd_m(c1, c2, c3)
+    c_win = max(core.BOOKS, key=lambda b: c_net[b])
 
-    # 2. SF1-SF12 semantic fork assertions
-    # SF1: 31 Dec 2026 face denominator matches master and guarantee register
+    for bk in core.BOOKS:
+        assert abs(res["s1_gold"][bk] - c1[bk]) < 0.05, f"S1 drift on {bk}: {res['s1_gold'][bk]} vs {c1[bk]}"
+        assert abs(res["s2_gold"][bk] - c2[bk]) < 0.05, f"S2 drift on {bk}: {res['s2_gold'][bk]} vs {c2[bk]}"
+        assert abs(res["s3_gold"][bk] - c3[bk]) < 0.15, f"S3 drift on {bk}: {res['s3_gold'][bk]} vs {c3[bk]}"
+        assert abs(res["gold_net"][bk] - c_net[bk]) < 0.05, f"Net drift on {bk}: {res['gold_net'][bk]} vs {c_net[bk]}"
+    assert res["winner"] == c_win == "WAIK-DAIRY", f"Winner mismatch: {res['winner']} vs {c_win}"
+
+    # 2. SF1-SF14 Semantic fork assertions (every SF token asserted explicitly)
     ctrl = res["data"]["controls"]
-    assert ctrl["active_books"] == 7 and ctrl["active_accounts"] == 4270  # SF1
-    assert ctrl["max_cash_recon_diff_eur"] < 0.01  # SF1 cash recon exact
-    # SF2: 3 DRAFT_2026 bid rows dropped
-    assert ctrl["draft_bids_dropped"] == 3  # SF2
-    # SF3: min boundary margin >= 1.00 pp (tie-break moot)
-    assert fig["min_margin_pp"] >= 1.00  # SF3
-    # SF4-SF6: Step 1 variants convergent within 0.35 pp and 0 flips
-    for vk in ("V_S1_empirical_bins", "V_S1_gamma_kernel", "V_S1_poly_logit", "V_S1_season_3tier", "V_S1_trimmed_sev", "V_S1_recent_24m"):
-        assert res["variants"][vk]["calls"] == res["gold_calls"], f"SF4-SF6 flip in {vk}"
-        assert abs(res["variants"][vk]["s1"]["LUIK-MAAS"] - res["s1_gold"]["LUIK-MAAS"]) < 0.35  # SF4, SF5, SF6
-    # SF7: Step 2 regression variants convergent within 0.25 pp and 0 flips
-    for vk in ("V_S2_ols_nnls", "V_S2_huber", "V_S2_soft_l1", "V_S2_log_nls", "V_S2_recent_24m"):
-        assert res["variants"][vk]["calls"] == res["gold_calls"], f"SF7 flip in {vk}"
-        assert abs(res["variants"][vk]["s2"]["LEUV-BRAB"] - res["s2_gold"]["LEUV-BRAB"]) < 0.25  # SF7
-    # SF8: RUNOFF-KEM included in CC-ANTWERP shared center and excluded from 7 bid books
-    assert "RUNOFF-KEM" in res["data"]["cc_to_books"]["CC-ANTWERP"] and "RUNOFF-KEM" not in res["data"]["books"]  # SF8
-    # SF9-SF10 & SF14: Step 3 variants convergent and 0 flips (incl. common Jul-2025 break, post-2026, and all 4 2026-dated regime-aware routes)
-    for vk in ("V_S3_joint_rev_clm", "V_S3_claims_only", "V_S3_post_break_only", "V_S3_post_2026_only",
-               "V_S3_common_jul25", "V_S3_joint_common_jul25", "V_S3_claims_common_jul25",
-               "V_S3_weibull_post", "V_S3_trimmed_sev", "V_S3_mean_lag",
-               "V_S3_claims_logit_2026", "V_S3_reviews_logit_2026", "V_S3_reviews_exp_2026", "V_S3_claims_exp_2026"):
-        assert res["variants"][vk]["calls"] == res["gold_calls"], f"SF9/SF10/SF14 flip in {vk}"  # SF9, SF10, SF14
-    # SF13: C1 convergence on panel transfers: 100% of workflow handler IDs are regional panel desks PNL-* (zero HND->HND ambiguity)
-    with open(os.path.join(TARGET_DIR, "workflow_event_log_2024_2026.csv"), encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            assert r["handler_id"].startswith("PNL-"), f"SF13 non-panel handler_id: {r['handler_id']}"
-    # SF11: Leaving exact duplicates in payment tape & workflow log does NOT flip any retain/sell call
-    res_raw = analysis.solve_all(TARGET_DIR, dedup=False)
-    assert res_raw["gold_calls"] == res["gold_calls"], "SF11 failed: duplicates flipped a call"  # SF11
-    assert ctrl["tape_dups_dropped"] == 180 and ctrl["wf_dups_dropped"] == 140  # SF11
-    # SF12: Exactly 3 unlabelled banking distractors present and excluded
+    assert ctrl["budget_nzd_m"] == 120.0 and res["winner"] == "WAIK-DAIRY"  # SF1
+    for bk in core.BOOKS:
+        b = fig["books"][bk]
+        calc_ecl = b["s1_pd_pct"] * (b["s2_ead_pct"] / 100.0) * (b["s3_lgd_pct"] / 100.0)
+        calc_net = 120.0 * (b["pre_ecl_margin_pct"] - calc_ecl) / 100.0
+        assert abs(calc_net - b["net_return_nzd_m"]) < 0.005, f"SF2 net identity drift on {bk}"  # SF2
+    assert ctrl["active_books"] == 6 and ctrl["drafts_dropped"] == 2  # SF3
+    assert fig["falsification"]["f1"]["rigorous"] / fig["falsification"]["f1"]["golden"] >= 5.0  # SF4
+    for vk in res["r1"]["variants"]:
+        assert fig["variants"][vk]["winner"] == "WAIK-DAIRY"  # SF5
+    assert ctrl["s1_target_applicants"] == 9600  # SF6
+    assert ctrl["s2_target_accounts"] == 3000  # SF7
+    for vk in res["r2"]["variants"]:
+        assert fig["variants"][vk]["winner"] == "WAIK-DAIRY"  # SF8
+    assert abs(fig["variants"]["V_S2_struct_wls"]["s2"]["AUCK-TECH"] - fig["step2_ead_pct"]["AUCK-TECH"]) < 0.80  # SF9
+    assert fig["variants"]["V_S3_weibull_24m"]["winner"] == "WAIK-DAIRY" and fig["variants"]["V_S3_weibull_48m"]["winner"] == "WAIK-DAIRY"  # SF10
+    for vk in res["r3"]["variants"]:
+        assert fig["variants"][vk]["winner"] == "WAIK-DAIRY"  # SF11
+    assert ctrl["s1_dups_dropped"] == 240 and ctrl["s2_dups_dropped"] == 180  # SF12
+    assert fig["dedup_neutral_winner"] == "WAIK-DAIRY"  # SF12 duplicate neutrality
+    assert ctrl["s1_legacy_mapped"] > 10000 and ctrl["s2_legacy_mapped"] > 2000 and ctrl["s3_legacy_mapped"] > 5000  # SF13
     distractors = {
-        "retail_branch_atm_uptime_2026.csv",
-        "mortgage_escrow_tax_disbursements_2026.xlsx",
-        "BSK_Branch_Cash_Vault_Audit_2026.pdf",
+        "retail_term_deposit_rollovers_2026.csv",
+        "branch_atm_cash_replenishments_2026.xlsx",
+        "Waitemata_Retail_Mortgage_Escrow_Review_2026.pdf",
     }
-    target_files = set(os.listdir(TARGET_DIR))
-    assert distractors.issubset(target_files) and len(target_files) == 16  # SF12
+    tfiles = set(os.listdir(TARGET_DIR))
+    assert distractors.issubset(tfiles) and len(tfiles) == 16  # SF14
+    assert ctrl["max_ctrl_diff"] < 0.01, f"Control diff too large: {ctrl['max_ctrl_diff']}"
 
-    # 3. Full Cartesian (945 combos incl. all 4 2026-dated guarantee routes) and +/-10% perturbations have zero flips
-    assert res["cart_n"] == 945 and res["cart_flips"] == 0
-    for pk, pv in fig["perturbations"].items():
-        assert pv["n_flips"] == 0, f"Perturbation {pk} flipped {pv['flips']}"
+    # 3. Full 2,744 Cartesian battery & +/-10% perturbations
+    assert res["cart_n"] == 2744 and res["cart_flips"] == 0, f"Cartesian flips: {res['cart_flips']}/{res['cart_n']}"
+    assert res["cart_min_gap"] >= 0.30, f"Cartesian min gap too thin: {res['cart_min_gap']}"
+    assert fig["gap_over_top2_spread"] >= 2.5, f"Gap/spread ratio too low: {fig['gap_over_top2_spread']}"
+    assert fig["n_flips_perturbations"] == 0
 
-    # 3b. Cross-file relational integrity & business-day realism checks
-    import datetime as dt
-    be_hol = {(1, 1), (5, 1), (7, 21), (8, 15), (11, 1), (11, 11), (12, 25)}
-    reg_ids = {r["loan_id"] for r in csv.DictReader(open(os.path.join(TARGET_DIR, "loan_guarantee_register_2026.csv")))}
-    rev_rows = list(csv.DictReader(open(os.path.join(TARGET_DIR, "facility_review_refresh_log_2024_2026.csv"))))
-    clm_rows = list(csv.DictReader(open(os.path.join(TARGET_DIR, "guarantee_claims_settled_2024_2026.csv"))))
-    rev_ids = {r["loan_id"] for r in rev_rows}
-    clm_ids = {r["loan_id"] for r in clm_rows}
-    assert reg_ids.isdisjoint(rev_ids) and reg_ids.isdisjoint(clm_ids) and rev_ids.isdisjoint(clm_ids), "Step 3 loan_id collision"
-    assert len(rev_ids) == len(rev_rows) and len(clm_ids) == len(clm_rows), "Duplicate historical facility/claim loan_id"
-    for r in rev_rows:
-        d = dt.date.fromisoformat(r["review_date"])
-        assert d.weekday() < 5 and (d.month, d.day) not in be_hol, f"Non-business review date: {d}"
-    for r in clm_rows:
-        d = dt.date.fromisoformat(r["claim_filing_date"])
-        assert d.weekday() < 5 and (d.month, d.day) not in be_hol, f"Non-business claim date: {d}"
-    master_ids = {r["account_id"] for r in csv.DictReader(open(os.path.join(TARGET_DIR, "borrower_credit_master_2026.csv")))}
-    wf_sample_ids = set()
-    with open(os.path.join(TARGET_DIR, "workflow_event_log_2024_2026.csv")) as f:
-        for r in csv.DictReader(f):
-            wf_sample_ids.add(r["account_id"])
-            d = dt.date.fromisoformat(r["event_date"])
-            assert d.weekday() < 5 and (d.month, d.day) not in be_hol, f"Non-business workflow date: {d}"
-    assert master_ids.isdisjoint(wf_sample_ids), "Workflow case ID collided with late-default borrower master"
+    # 4. Date bounds & matured 12m window realism
+    as_of = dt.date(2026, 12, 31)
+    for fn, dcol, max_d in [
+        ("sme_credit_offer_outcomes_2021_2025.csv", "offer_date", dt.date(2025, 12, 31)),
+        ("primary_overdraft_drawdowns_2022_2026.csv", "default_date", as_of),
+        ("sme_workout_resolutions_2020_2026.csv", "default_date", as_of),
+    ]:
+        with open(os.path.join(TARGET_DIR, fn), encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                d = dt.date.fromisoformat(r[dcol])
+                assert d <= max_d, f"Date after cap in {fn}: {d} > {max_d}"
+                if fn == "sme_workout_resolutions_2020_2026.csv" and r["resolution_date"]:
+                    rd = dt.date.fromisoformat(r["resolution_date"])
+                    assert d < rd <= as_of and rd.weekday() < 5, f"Bad resolution_date in {fn}: {d} -> {rd}"
 
-    # 4. Footprint outside deciding books: every mechanism runs across ALL 7 active books
-    for b in core.BOOKS:
-        rec = fig["books"][b]
-        assert rec["dormant_share_dec26_pct"] > 30.0
-        assert rec["s2_xfer_2027"] > 30
-        assert rec["s3_active_share_pct"] >= 20.0
-
-    # 5. H9 check: no readme, dictionary, manifest, extract_note in target/
-    banned_re = re.compile(r"(readme|dictionary|codebook|field_?note|manifest|extract_note|glossary)", re.I)
-    for fn in target_files:
-        assert not banned_re.search(fn), f"H9 banned file name: {fn}"
-
-    # 6. H16 check: every historical CSV has max ISO date <= 2026-12-31 (only forward schedules allow-listed)
-    hist_csvs = [
-        "borrower_credit_master_2026.csv",
-        "account_monthly_payment_tape_2024_2026.csv",
-        "monthly_book_cash_collections_2023_2026.csv",
-        "gl_collections_expense_2024_2026.csv",
-        "workflow_event_log_2024_2026.csv",
-        "facility_review_refresh_log_2024_2026.csv",
-        "guarantee_claims_settled_2024_2026.csv",
-        "retail_branch_atm_uptime_2026.csv",
-    ]
-    iso_re = re.compile(r"\b(20\d\d-\d\d-\d\d)\b")
-    for fn in hist_csvs:
-        txt = open(os.path.join(TARGET_DIR, fn), encoding="utf-8").read()
-        late = [d for d in iso_re.findall(txt) if d > "2026-12-31"]
-        assert not late, f"H16 late date in {fn}: {late[:5]}"
-
-    # 7. Zero em/en dashes across prompt.txt, submission.md, DESIGN_NOTE.md
-    for p in (PROMPT_PATH, SUB_PATH, DESIGN_PATH):
-        txt = open(p, encoding="utf-8").read()
-        assert "\u2014" not in txt and "\u2013" not in txt, f"Em/en dash found in {p}"
-
-    # 8. Golden workbook formula count + headless LibreOffice Calc recalculation + value verification
-    wb_f = openpyxl.load_workbook(GOLDEN_XLSX, data_only=False)
-    n_formulas = 0
-    for ws in wb_f.worksheets:
-        for row in ws.iter_rows():
-            for cell in row:
-                # Verify style indices resolve cleanly on every cell
-                _ = cell.font.color, cell.fill.fgColor, cell.border.top, cell.number_format
-                if isinstance(cell.value, str) and cell.value.startswith("="):
-                    n_formulas += 1
-    assert n_formulas >= 140, f"Too few live formulas: {n_formulas}"
-
+    # 5. Golden workbook LibreOffice Calc recalculation (zero formula errors!)
+    assert os.path.exists(GOLDEN_XLSX) and os.path.exists(GOLDEN_PPTX)
     with tempfile.TemporaryDirectory(prefix="calc_ag12_") as td:
         subprocess.run(
             ["libreoffice", "--headless", "--convert-to", "xlsx", "--outdir", td, GOLDEN_XLSX],
-            check=True, capture_output=True, text=True, timeout=120,
+            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         )
-        recalc_path = os.path.join(td, os.path.basename(GOLDEN_XLSX))
-        wb_v = openpyxl.load_workbook(recalc_path, data_only=True)
-        for ws in wb_v.worksheets:
-            for row in ws.iter_rows(values_only=True):
-                for val in row:
-                    if isinstance(val, str) and any(err in val for err in ("#REF!", "#NAME?", "#VALUE!", "#DIV/0!", "#N/A", "Err:")):
-                        raise AssertionError(f"Formula error in {ws.title}: {val}")
-        ws_es = wb_v["Executive_Summary"]
-        for i, b in enumerate(fig["desc_order"]):
-            r = 6 + i
-            assert ws_es.cell(r, 1).value == b
-            rec = fig["books"][b]
-            assert abs(float(ws_es.cell(r, 4).value) - rec["s1_cash_exact"]) < 0.02
-            assert abs(float(ws_es.cell(r, 5).value) - rec["s2_cost_exact"]) < 0.02
-            assert abs(float(ws_es.cell(r, 6).value) - rec["s3_guar_exact"]) < 0.02
-            assert abs(float(ws_es.cell(r, 7).value) - rec["net_recovery_exact"]) < 0.03
-            assert ws_es.cell(r, 11).value == rec["disposition"]
+        recalc = os.path.join(td, os.path.basename(GOLDEN_XLSX))
+        wb_v = openpyxl.load_workbook(recalc, data_only=True)
+        wb_f = openpyxl.load_workbook(GOLDEN_XLSX, data_only=False)
+        n_formulas = 0
+        for sname in wb_f.sheetnames:
+            ws_f, ws_v = wb_f[sname], wb_v[sname]
+            for row in ws_f.iter_rows():
+                for cell in row:
+                    if isinstance(cell.value, str) and cell.value.startswith("="):
+                        n_formulas += 1
+                        val = ws_v[cell.coordinate].value
+                        assert val is not None, f"Null formula result {sname}!{cell.coordinate}"
+                        if isinstance(val, str):
+                            assert not val.startswith("#"), f"Formula error {sname}!{cell.coordinate}={val}"
+        assert n_formulas >= 100, f"Too few live formulas: {n_formulas}"
+        assert wb_v["Allocation_Recommendation"]["D15"].value == "WAIK-DAIRY"
+        assert abs(float(wb_v["Allocation_Recommendation"]["D17"].value) - fig["books"]["WAIK-DAIRY"]["net_return_nzd_m"]) < 0.002
 
-    print(f"ALL CHECKS PASS (ag_task12 v3: SF1-SF12, 294/294 Cartesian, 0 flips, {n_formulas} live formulas verified via LibreOffice Calc).")
+    # 6. Zero em/en dashes across submission.md, prompt.txt, DESIGN_NOTE.md
+    for p in (SUB_PATH, PROMPT_PATH, DESIGN_PATH):
+        txt = open(p, encoding="utf-8").read()
+        assert "\u2014" not in txt and "\u2013" not in txt, f"Em/en dash found in {p}"
+
+    print(f"CHECKS PASS: all SF1-SF14 assertions, {res['cart_n']} Cartesian combos (0 flips), {n_formulas} Calc formulas verified.")
 
 
 if __name__ == "__main__":

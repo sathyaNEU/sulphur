@@ -1,42 +1,62 @@
 #!/usr/bin/env python3
-"""100% blind end-to-end analysis engine for ag_task5 v4.
+"""100% blind end-to-end analysis engine for ag_task5 v5 (reads ONLY target/ files, NEVER imports core.py).
 
-Reads ONLY files in ag_task5/target/ (never imports core.py or generator parameters).
-Implements:
-- Step 1 (S1): Fixed-Effects Classical EIV Wearable IMU Deconvolution (11 blind variants + 5 shortcuts)
-- Step 2 (S2): Survivor-Cohort Cell Attrition & Cumulative-Shift Learning Curve (12 blind variants + 5 shortcuts)
-- Step 3 (S3): Left-Truncated Miner Impact-Cycle Wear-Out Survival (10 blind variants + 5 shortcuts)
-- 4 joint cross-combinations + full 1,320-combination Cartesian invariance sweep (designations + primary channels)
-- Out-of-time 2026 native-unit falsification (F1, F2, F3 - zero 2027 targets observed)
+Three strictly independent, multi-dimensional, zero-signpost subsystems:
+  - Step 1 (S1): Doubly-confounded dual-system capture-recapture (EHS intake x occupational health clinic
+                 acute MSD triage) across quarter-end safety-KPI lock windows and 12 unlabelled intake
+                 officers, recovering masked heavy-housing batch elasticity onto 2027 approved cell mix;
+                 validated out-of-time on 2026 cell x lock-band clinic-anchored MSD rates (F1).
+  - Step 2 (S2): Cell-specific unrecorded operator attrition inferred from surviving Dec-2026 badge
+                 cohorts against permanent HR certification vintages, propagated through a cumulative-shift
+                 cognitive assembly learning curve onto 2027 staffing plans; validated on 2026 held-out
+                 badge-roster exits (F2).
+  - Step 3 (S3): Post-overhaul accelerometer spot-check debiasing (joining handheld spot-checks to
+                 PREVENTIVE_OVERHAUL work orders) recovering nonlinear pneumatic bearing wear a_hv(u),
+                 integrated with campaign-regime daily trigger-hour surges through convex ISO 5349 daily
+                 vibration dose A(8) = a_hv * sqrt(T/8) across the approved 52-week 2027 schedule;
+                 validated out-of-time on 2026 cell-month vibration rates (F3).
 """
+import bisect
 import csv
 import datetime as dt
 import os
 
 import numpy as np
 import openpyxl
-from scipy import stats
 from scipy.optimize import minimize
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
 TARGET_DIR = os.path.join(TASK_DIR, "target")
 THRESHOLD_RATE = 20.00
-PRIMARY_CHANNELS = ("Musculoskeletal Overexertion", "Cognitive Assembly Error", "Hand-Arm Tooling")
 
 
-def _ym_to_idx(ym_str):
-    y, m = int(ym_str[:4]), int(ym_str[5:7])
-    return (y - 2024) * 12 + (m - 1)
+def primary_channel(s1_val, s2_val, s3_val):
+    if s1_val >= s2_val and s1_val >= s3_val:
+        return "Musculoskeletal Overexertion"
+    if s2_val >= s3_val:
+        return "Cognitive Assembly Error"
+    return "Hand-Arm Tooling"
 
 
 def _date_to_m_idx(d_str):
-    y, m = int(d_str[:4]), int(d_str[5:7])
-    return (y - 2024) * 12 + (m - 1)
+    y, m, _ = d_str.split("-")
+    return (int(y) - 2024) * 12 + (int(m) - 1)
 
 
-def load_target_data(target_dir=TARGET_DIR):
-    """Read, conform, and deduplicate all 15 operational files in target/ blindly."""
+def _week_idx_for_date(d_obj):
+    return min((d_obj - dt.date(d_obj.year, 1, 1)).days // 7, 51)
+
+
+def _week_start(year, w):
+    return dt.date(year, 1, 1) + dt.timedelta(days=7 * int(w))
+
+
+# =============================================================================
+# BLIND DATA LOADER (reads ONLY target/ operational files)
+# =============================================================================
+
+def load_target(target_dir=TARGET_DIR):
     # 1. Crosswalk
     legacy_to_canon = {}
     cell_names = {}
@@ -45,623 +65,737 @@ def load_target_data(target_dir=TARGET_DIR):
         for r in csv.DictReader(f):
             c = r["canonical_cell_code"].strip()
             legacy_to_canon[r["legacy_cell_code"].strip()] = c
-            legacy_to_canon[c] = c
             cell_names[c] = r["cell_name"].strip()
             cells.append(c)
     cell_to_idx = {c: i for i, c in enumerate(cells)}
 
     def canon(code):
-        return legacy_to_canon[code.strip()]
+        code = code.strip()
+        return legacy_to_canon.get(code, code)
 
-    # 2. Workstation fixture catalog (reference register)
-    workstations = []
-    with open(os.path.join(target_dir, "workstation_fixture_catalog_2026.csv"), encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            workstations.append(r)
-
-    # 3. 2027 Production Schedule & Fixture Load Plan
+    # 2. production_schedule_and_staffing_2027.xlsx
     wb_prod = openpyxl.load_workbook(os.path.join(target_dir, "production_schedule_and_staffing_2027.xlsx"), data_only=True)
     ws_tgt = wb_prod["2027_Cell_Targets"]
-    hdr_t = [c.value for c in ws_tgt[1]]
+    hdr_t = [str(x).strip() for x in next(ws_tgt.iter_rows(min_row=1, max_row=1, values_only=True))]
     cell_plan_2027 = {}
     for row in ws_tgt.iter_rows(min_row=2, values_only=True):
-        if not row[0]:
+        if not row or not row[0]:
             continue
         rec = dict(zip(hdr_t, row))
         c = canon(str(rec["cell_id"]))
         cell_plan_2027[c] = dict(
-            cell_name=str(rec["cell_name"]),
             planned_hours_2027=float(rec["planned_hours_2027"]),
             planned_seats_2027=int(rec["planned_seats_2027"]),
             active_seats_dec_2026=int(rec["active_seats_dec_2026"]),
+            heavy_housing_share_2027=float(rec["heavy_housing_share_2027"]),
         )
 
-    ws_fix = wb_prod["2027_Fixture_Load_Plan"]
-    hdr_f = [c.value for c in ws_fix[1]]
-    s1_plan_2027 = {}
-    for row in ws_fix.iter_rows(min_row=2, values_only=True):
-        if not row[0]:
+    ws_mix = wb_prod["2027_Production_Mix_Notes"]
+    hdr_m = [str(x).strip() for x in next(ws_mix.iter_rows(min_row=1, max_row=1, values_only=True))]
+    s1_mix_notes = {}
+    for row in ws_mix.iter_rows(min_row=2, values_only=True):
+        if not row or not row[0]:
             continue
-        rec = dict(zip(hdr_f, row))
+        rec = dict(zip(hdr_m, row))
         c = canon(str(rec["cell_id"]))
-        s1_plan_2027[c] = dict(
-            program_id=str(rec["fixture_program_id"]),
-            scope=str(rec["engineering_scope"]),
-            delta_2027=float(rec["delta_lumbar_strain_2027"]),
-            effective_date=str(rec["effective_date"]),
+        s1_mix_notes[c] = dict(
+            program_id=str(rec["program_id"]).strip(),
+            scope=str(rec["engineering_scope"]).strip(),
+            heavy_share_2027=float(rec["heavy_housing_share_2027"]),
         )
 
-    # 4. 2027 Capital Ergonomics Tooling Plan (filter strictly to APPROVED_2027!)
+    # 3. capital_ergonomics_plan_2027.xlsx (filter strictly to APPROVED_2027!)
     wb_cap = openpyxl.load_workbook(os.path.join(target_dir, "capital_ergonomics_plan_2027.xlsx"), data_only=True)
-    ws_cap = wb_cap["2027_Tooling_Policy"]
-    hdr_c = [c.value for c in ws_cap[1]]
+    ws_plan = wb_cap["2027_Tooling_Maintenance_Plan"]
+    hdr_p = [str(x).strip() for x in next(ws_plan.iter_rows(min_row=1, max_row=1, values_only=True))]
     s3_plan_2027 = {}
     draft_dropped = 0
-    for row in ws_cap.iter_rows(min_row=2, values_only=True):
-        if not row[0]:
+    for row in ws_plan.iter_rows(min_row=2, values_only=True):
+        if not row or not row[0]:
             continue
-        rec = dict(zip(hdr_c, row))
+        rec = dict(zip(hdr_p, row))
         if str(rec["plan_status"]).strip() != "APPROVED_2027":
             draft_dropped += 1
             continue
         c = canon(str(rec["cell_id"]))
-        dh = float(rec["planned_annual_duty_hours_per_tool"])
-        cph = float(rec["planned_cycles_k_per_hour_2027"])
         s3_plan_2027[c] = dict(
-            plan_id=str(rec["plan_id"]),
-            policy=str(rec["modernization_policy"]),
-            duty_h_2027=dh,
-            cph_2027=cph,
-            duty_c_2027=(dh / 1000.0) * cph,
-            legacy_dec_2026=int(rec["legacy_tools_dec_2026"]),
-            dc_dec_2026=int(rec["dc_tools_dec_2026"]),
-            capex_ksek=float(rec["capex_ksek"]),
+            plan_id=str(rec["plan_id"]).strip(),
+            active_pneumatic_tools=int(rec["active_pneumatic_tools"]),
+            overhaul_interval_days=int(rec["scheduled_overhaul_interval_days"]),
+            mean_trigger_hrs=float(rec["planned_mean_trigger_hrs_per_shift"]),
+            budget_ksek=float(rec["maintenance_budget_ksek"]),
         )
 
-    # 5. Step 1: Wearable IMU Telemetry (dedup on telemetry_id) + EHS MSD Incidents (linked via session_id)
-    seen_tel = set()
-    imu_raw_n = 0
-    imu_dups = 0
-    sessions = {}  # session_id -> dict
-    with open(os.path.join(target_dir, "ergo_imu_shift_telemetry_2024_2026.csv"), encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            imu_raw_n += 1
-            tid = r["telemetry_id"].strip()
-            if tid in seen_tel:
-                imu_dups += 1
-                continue
-            seen_tel.add(tid)
-            sid = r["session_id"].strip()
-            c = canon(r["cell_id"])
-            yr = int(r["shift_date"][:4])
-            mo = int(r["shift_date"][5:7])
-            qtr = (mo - 1) // 3 + 1
-            role = r["sensor_role"].strip()
-            val = float(r["lumbar_strain_index"])
-            sh_h = float(r["shift_hours"])
-            rec = sessions.get(sid)
-            if rec is None:
-                rec = dict(cell_id=c, cell_idx=cell_to_idx[c], year=yr, qtr=qtr, hrs=sh_h, x_a=np.nan, x_b=np.nan, y=0)
-                sessions[sid] = rec
-            if role == "PRIMARY_IMU":
-                rec["x_a"] = val
-            elif role == "SECONDARY_AUDIT":
-                rec["x_b"] = val
+    ws_wk = wb_cap["2027_Weekly_Tooling_Schedule"]
+    hdr_w = [str(x).strip() for x in next(ws_wk.iter_rows(min_row=1, max_row=1, values_only=True))]
+    s3_sched_2027_raw = {c: [] for c in cells}
+    draft_wk_dropped = 0
+    for row in ws_wk.iter_rows(min_row=2, values_only=True):
+        if not row or not row[0]:
+            continue
+        rec = dict(zip(hdr_w, row))
+        if str(rec["plan_status"]).strip() != "APPROVED_2027":
+            draft_wk_dropped += 1
+            continue
+        c = canon(str(rec["cell_id"]))
+        s3_sched_2027_raw[c].append((
+            int(rec["week_number"]),
+            str(rec["scheduled_overhaul_flag"]).strip().upper() == "YES",
+            float(rec["planned_trigger_hours_per_shift"]),
+        ))
+    s3_2027_sched = {}
+    for c in cells:
+        rows_c = sorted(s3_sched_2027_raw[c], key=lambda x: x[0])
+        u_wk, t_wk, ov_wk = [], [], []
+        cur_u = 3.5
+        for _, is_ov, t_val in rows_c:
+            if is_ov:
+                cur_u = 3.5
+            u_wk.append(cur_u)
+            t_wk.append(t_val)
+            ov_wk.append(is_ov)
+            cur_u += 7.0
+        s3_2027_sched[c] = dict(
+            u_wk=np.array(u_wk, dtype=float),
+            t_wk=np.array(t_wk, dtype=float),
+            overhaul_wk=np.array(ov_wk, dtype=bool),
+        )
 
+    # 4. plant_safety_calendar_2024_2026.csv
+    lock_dates = []
+    with open(os.path.join(target_dir, "plant_safety_calendar_2024_2026.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            lock_dates.append(dt.date.fromisoformat(r["audit_lock_date"].strip()))
+    lock_dates.sort()
+
+    def days_to_next_lock(d_obj):
+        idx = bisect.bisect_left(lock_dates, d_obj)
+        if idx >= len(lock_dates):
+            return 30
+        return (lock_dates[idx] - d_obj).days
+
+    def lock_band_from_days(dtl):
+        if dtl <= 7:
+            return 0
+        if dtl <= 21:
+            return 1
+        return 2
+
+    # 5. ehs_officer_roster_2024_2026.csv
+    officer_map = {}  # (cell_id, year, week) -> officer_id
+    officer_set = set()
+    roster_rows_n = 0
+    with open(os.path.join(target_dir, "ehs_officer_roster_2024_2026.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            roster_rows_n += 1
+            ws = dt.date.fromisoformat(r["week_start_date"].strip())
+            c = canon(r["cell_id"])
+            w = _week_idx_for_date(ws)
+            oid = r["intake_officer_id"].strip()
+            officer_map[(c, ws.year, w)] = oid
+            officer_set.add(oid)
+    officers = sorted(officer_set)
+    off_to_idx = {o: i for i, o in enumerate(officers)}
+
+    # 6. mes_batch_run_log_2024_2026.csv (deduplicate on batch_run_id!)
+    mes_seen = set()
+    mes_raw_n = 0
+    mes_dups = 0
+    mes_wk_agg = {}  # (c, yr, w) -> [tot_hrs, heavy_hrs, trig_hrs]
+    mes_hrs_total = 0.0
+    with open(os.path.join(target_dir, "mes_batch_run_log_2024_2026.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            mes_raw_n += 1
+            bid = r["batch_run_id"].strip()
+            if bid in mes_seen:
+                mes_dups += 1
+                continue
+            mes_seen.add(bid)
+            d_obj = dt.date.fromisoformat(r["run_date"].strip())
+            c = canon(r["cell_id"])
+            w = _week_idx_for_date(d_obj)
+            oh = float(r["operator_hours"])
+            th = float(r["tool_trigger_hours"])
+            hv = oh if r["housing_class"].strip() == "HEAVY_HOUSING" else 0.0
+            mes_hrs_total += oh
+            acc = mes_wk_agg.get((c, d_obj.year, w))
+            if acc is None:
+                mes_wk_agg[(c, d_obj.year, w)] = [oh, hv, th]
+            else:
+                acc[0] += oh
+                acc[1] += hv
+                acc[2] += th
+
+    # 7. ehs_ergonomic_incident_log_2024_2026.csv & occupational_clinic_referrals_2024_2026.csv
+    ehs_map = {}  # (c, date_iso, operator_id) -> is_sev
     ehs_rows_n = 0
     with open(os.path.join(target_dir, "ehs_ergonomic_incident_log_2024_2026.csv"), encoding="utf-8") as f:
         for r in csv.DictReader(f):
             ehs_rows_n += 1
-            sid = r["session_id"].strip()
-            sessions[sid]["y"] += 1
+            c = canon(r["cell_id"])
+            d_iso = r["incident_date"].strip()
+            oid = r["operator_id"].strip()
+            is_sev = r["severity_tier"].strip() != "FIRST_AID_MODIFIED"
+            ehs_map[(c, d_iso, oid)] = is_sev
 
-    ses_list = list(sessions.values())
-    s1_arrays = dict(
-        c_idx=np.array([s["cell_idx"] for s in ses_list], dtype=int),
-        yr=np.array([s["year"] for s in ses_list], dtype=int),
-        qtr=np.array([s["qtr"] for s in ses_list], dtype=int),
-        x_a=np.array([s["x_a"] for s in ses_list], dtype=float),
-        x_b=np.array([s["x_b"] for s in ses_list], dtype=float),
-        is_dual=np.array([not np.isnan(s["x_b"]) for s in ses_list], dtype=bool),
-        hrs_k=np.array([s["hrs"] for s in ses_list], dtype=float) / 1000.0,
-        y=np.array([s["y"] for s in ses_list], dtype=float),
-    )
+    clinic_map = {}  # (c, onset_iso, operator_id) -> is_sev
+    clinic_rows_n = 0
+    clinic_acute_msd_n = 0
+    clinic_rehab_n = 0
+    clinic_non_msd_n = 0
+    with open(os.path.join(target_dir, "occupational_clinic_referrals_2024_2026.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            clinic_rows_n += 1
+            rsn = r["reason_code"].strip()
+            vt = r["visit_type"].strip()
+            if rsn != "ERGONOMIC_MUSCULOSKELETAL":
+                clinic_non_msd_n += 1
+                continue
+            if vt != "INITIAL_ACUTE":
+                clinic_rehab_n += 1
+                continue
+            clinic_acute_msd_n += 1
+            c = canon(r["cell_id"])
+            d_iso = r["onset_date"].strip()
+            oid = r["operator_id"].strip()
+            is_sev = r["clinical_severity"].strip() != "FIRST_AID_MODIFIED"
+            clinic_map[(c, d_iso, oid)] = is_sev
 
-    # 6. Step 2: Training Certifications + Badge Attendance (dedup on shift_id) + QA Defects
+    # Build weekly S1 dual-system capture table blindly from EHS x Clinic overlap!
+    wk_counts = {}
+    all_keys = set(ehs_map.keys()) | set(clinic_map.keys())
+    for key in all_keys:
+        c, d_iso, _ = key
+        d_obj = dt.date.fromisoformat(d_iso)
+        w = _week_idx_for_date(d_obj)
+        in_e = key in ehs_map
+        in_c = key in clinic_map
+        is_sev = ehs_map[key] if in_e else clinic_map[key]
+        bucket = wk_counts.setdefault((c, d_obj.year, w), [0, 0, 0, 0, 0, 0])
+        if not is_sev:
+            if in_e and in_c:
+                bucket[0] += 1  # fa_both
+            elif in_e:
+                bucket[1] += 1  # fa_ehs_only
+            else:
+                bucket[2] += 1  # fa_cl_only
+        else:
+            if in_e and in_c:
+                bucket[3] += 1  # sv_both
+            elif in_e:
+                bucket[4] += 1  # sv_ehs_only
+            else:
+                bucket[5] += 1  # sv_cl_only
+
+    s1_weeks = []
+    for ci, c in enumerate(cells):
+        for yr in (2024, 2025, 2026):
+            for w in range(52):
+                oh, hv, th = mes_wk_agg[(c, yr, w)]
+                ws = _week_start(yr, w)
+                dtl = days_to_next_lock(ws + dt.timedelta(days=3))
+                lb = lock_band_from_days(dtl)
+                off_id = officer_map[(c, yr, w)]
+                fa_b, fa_e, fa_c, sv_b, sv_e, sv_c = wk_counts.get((c, yr, w), [0, 0, 0, 0, 0, 0])
+                s1_weeks.append(dict(
+                    cell_id=c, cell_idx=ci, year=yr, week=w, month=min(int(w * 12 / 52), 11),
+                    days_to_lock=dtl, lock_band=lb,
+                    officer_id=off_id, off_idx=off_to_idx[off_id],
+                    hours=oh, heavy_share=hv / max(oh, 1e-6),
+                    fa_both=fa_b, fa_ehs_only=fa_e, fa_cl_only=fa_c,
+                    sv_both=sv_b, sv_ehs_only=sv_e, sv_cl_only=sv_c,
+                    ehs_fa=fa_b + fa_e, ehs_sev=sv_b + sv_e, ehs_tot=fa_b + fa_e + sv_b + sv_e,
+                    cl_fa=fa_b + fa_c, cl_sev=sv_b + sv_c, cl_tot=fa_b + fa_c + sv_b + sv_c,
+                    union_fa=fa_b + fa_e + fa_c, union_sev=sv_b + sv_e + sv_c,
+                    union_tot=fa_b + fa_e + fa_c + sv_b + sv_e + sv_c,
+                ))
+
+    # 8. Step 2: training_qualification_register_2026.csv, badge_shift_attendance_log_2024_2026.csv, qa_assembly_defect_log_2024_2026.csv
     certs = []
     cert_by_op = {}
     with open(os.path.join(target_dir, "training_qualification_register_2026.csv"), encoding="utf-8") as f:
         for r in csv.DictReader(f):
             c = canon(r["cell_id"])
             oid = r["operator_id"].strip()
-            cm_idx = _date_to_m_idx(r["cert_issue_date"])
-            rec = dict(operator_id=oid, cell_id=c, cert_date=r["cert_issue_date"].strip(), cert_month=cm_idx)
+            cm = _date_to_m_idx(r["cert_issue_date"].strip())
+            rec = dict(operator_id=oid, cell_id=c, cert_month=cm, cert_date=r["cert_issue_date"].strip())
             certs.append(rec)
             cert_by_op[oid] = rec
 
-    seen_sh = set()
+    badge_seen = set()
     badge_raw_n = 0
     badge_dups = 0
-    op_mo_shifts = {}   # (m, c, oid) -> [n_shifts, hours]
-    op_active_mo = {}   # (c, oid) -> set of months m in 0..35
     badge_hrs_total = 0.0
+    op_mo_shifts = {}  # (m, c, oid) -> [shifts, hrs]
+    op_active_mo = {}  # (c, oid) -> set(m)
     with open(os.path.join(target_dir, "badge_shift_attendance_log_2024_2026.csv"), encoding="utf-8") as f:
         for r in csv.DictReader(f):
             badge_raw_n += 1
-            shid = r["shift_id"].strip()
-            if shid in seen_sh:
+            sid = r["shift_id"].strip()
+            if sid in badge_seen:
                 badge_dups += 1
                 continue
-            seen_sh.add(shid)
+            badge_seen.add(sid)
+            m = _date_to_m_idx(r["shift_date"].strip())
             c = canon(r["cell_id"])
             oid = r["operator_id"].strip()
-            m = _date_to_m_idx(r["shift_date"])
-            sh_h = float(r["shift_hours"])
-            badge_hrs_total += sh_h
-            cur = op_mo_shifts.get((m, c, oid))
-            if cur is None:
-                op_mo_shifts[(m, c, oid)] = [1, sh_h]
+            sh = float(r["shift_hours"])
+            badge_hrs_total += sh
+            acc = op_mo_shifts.get((m, c, oid))
+            if acc is None:
+                op_mo_shifts[(m, c, oid)] = [1, sh]
             else:
-                cur[0] += 1
-                cur[1] += sh_h
+                acc[0] += 1
+                acc[1] += sh
             op_active_mo.setdefault((c, oid), set()).add(m)
 
-    # Observed average shifts per active operator-month per cell (for pre-2024 tenure reconstruction)
+    qa_counts = {}
+    qa_rows_n = 0
+    with open(os.path.join(target_dir, "qa_assembly_defect_log_2024_2026.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            qa_rows_n += 1
+            m = _date_to_m_idx(r["defect_date"].strip())
+            c = canon(r["cell_id"])
+            oid = r["operator_id"].strip()
+            qa_counts[(m, c, oid)] = qa_counts.get((m, c, oid), 0) + 1
+
+    # Observed average shifts per active operator-month per cell (for pre-2024 tenure initialization)
     s2_cell_spm = {}
     for c in cells:
         vals = [v[0] for (m, cc, _), v in op_mo_shifts.items() if cc == c]
         s2_cell_spm[c] = float(np.mean(vals)) if vals else 20.0
 
-    qa_by_mo_op = {}
-    qa_rows_n = 0
-    with open(os.path.join(target_dir, "qa_assembly_defect_log_2024_2026.csv"), encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            qa_rows_n += 1
-            c = canon(r["cell_id"])
-            oid = r["operator_id"].strip()
-            m = _date_to_m_idx(r["defect_date"])
-            qa_by_mo_op[(m, c, oid)] = qa_by_mo_op.get((m, c, oid), 0) + 1
-
-    # Reconstruct cumulative shifts per operator across 0..35
-    op_cum_pre = {}
-    for oid, crec in cert_by_op.items():
-        c = crec["cell_id"]
-        cm_idx = crec["cert_month"]
-        op_cum_pre[oid] = float(max(0, -cm_idx) * s2_cell_spm[c])
+    # Reconstruct cumulative shifts chronologically per operator
+    op_cum = {}
+    for x in certs:
+        oid, c, cm = x["operator_id"], x["cell_id"], x["cert_month"]
+        pre_mo = max(0, -cm)
+        op_cum[oid] = float(pre_mo * s2_cell_spm[c])
 
     s2_monthly = []
     s2_dec25_active = {c: [] for c in cells}
     s2_dec26_active = {c: [] for c in cells}
-    op_running = dict(op_cum_pre)
     for m in range(36):
-        keys_m = sorted([k for k in op_mo_shifts if k[0] == m], key=lambda x: (x[1], x[2]))
+        keys_m = sorted([k for k in op_mo_shifts.keys() if k[0] == m], key=lambda x: (x[1], x[2]))
         for _, c, oid in keys_m:
             n_sh, hrs = op_mo_shifts[(m, c, oid)]
-            st_sh = op_running[oid]
-            defs = qa_by_mo_op.get((m, c, oid), 0)
+            st_sh = op_cum.get(oid, 0.0)
             s2_monthly.append(dict(
                 month=m, cell_id=c, operator_id=oid,
                 cert_month=cert_by_op[oid]["cert_month"],
-                shifts_start=st_sh, shifts_worked=n_sh, hours=hrs, defects=defs,
+                shifts_start=st_sh, shifts_worked=n_sh, hours=hrs,
+                defects=qa_counts.get((m, c, oid), 0),
             ))
-            op_running[oid] = st_sh + n_sh
+            op_cum[oid] = st_sh + n_sh
             if m == 23:
-                s2_dec25_active[c].append(dict(operator_id=oid, cum_shifts=op_running[oid]))
+                s2_dec25_active[c].append(dict(operator_id=oid, cum_shifts=op_cum[oid]))
             if m == 35:
-                s2_dec26_active[c].append(dict(operator_id=oid, cum_shifts=op_running[oid]))
+                s2_dec26_active[c].append(dict(operator_id=oid, cum_shifts=op_cum[oid]))
 
-    # 7. Step 3: Fleet Register + 2024-2026 CMMS Removals + Tooling Exposure + Vibration Incidents
-    s3_active_fleet = []
-    with open(os.path.join(target_dir, "cell_tool_fleet_register_2026.csv"), encoding="utf-8") as f:
+    # 9. Step 3: tool_maintenance_work_orders_2024_2026.csv, tool_vibration_spot_checks_2024_2026.csv, tool_vibration_incident_log_2024_2026.csv
+    ov_by_tool = {}   # tool_id -> sorted list of PREVENTIVE_OVERHAUL dates
+    ov_by_cell = {c: set() for c in cells}
+    any_wo_by_tool = {}
+    wo_rows_n = 0
+    wo_overhaul_n = 0
+    wo_routine_n = 0
+    with open(os.path.join(target_dir, "tool_maintenance_work_orders_2024_2026.csv"), encoding="utf-8") as f:
         for r in csv.DictReader(f):
+            wo_rows_n += 1
+            d_svc = dt.date.fromisoformat(r["service_date"].strip())
             c = canon(r["cell_id"])
-            s3_active_fleet.append(dict(
-                tool_id=r["tool_id"].strip(),
-                cell_id=c,
-                tool_generation=r["tool_generation"].strip(),
-                entry_date=r["cmms_entry_date"].strip(),
-                entry_hrs=float(r["cmms_entry_hours"]),
-                entry_cyc=float(r["cmms_entry_cycles_m"]),
-                cum_hrs=float(r["cumulative_hours_dec2026"]),
-                cum_cyc=float(r["cumulative_cycles_m_dec2026"]),
+            tid = r["tool_id"].strip()
+            wtype = r["work_order_type"].strip()
+            any_wo_by_tool.setdefault(tid, []).append(d_svc)
+            if wtype == "PREVENTIVE_OVERHAUL":
+                wo_overhaul_n += 1
+                ov_by_tool.setdefault(tid, []).append(d_svc)
+                ov_by_cell[c].add(d_svc)
+            else:
+                wo_routine_n += 1
+    for tid in ov_by_tool:
+        ov_by_tool[tid].sort()
+    for tid in any_wo_by_tool:
+        any_wo_by_tool[tid].sort()
+    ov_dates_cell = {c: sorted(ov_by_cell[c]) for c in cells}
+
+    s3_spot_checks = []
+    with open(os.path.join(target_dir, "tool_vibration_spot_checks_2024_2026.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            d_chk = dt.date.fromisoformat(r["check_date"].strip())
+            c = canon(r["cell_id"])
+            tid = r["tool_id"].strip()
+            ahv = float(r["measured_ahv_ms2"])
+            ods = ov_by_tool[tid]
+            idx_o = bisect.bisect_left(ods, d_chk) - 1
+            u_ov = float((d_chk - ods[max(idx_o, 0)]).days)
+            # Also track days since ANY work order (to prove empirically that routine checks do not reset wear!)
+            ads = any_wo_by_tool[tid]
+            idx_a = bisect.bisect_left(ads, d_chk) - 1
+            u_any = float((d_chk - ads[max(idx_a, 0)]).days)
+            s3_spot_checks.append(dict(
+                cell_id=c, cell_idx=cell_to_idx[c], year=d_chk.year,
+                tool_id=tid, check_date=d_chk, u_days=u_ov, u_any_wo=u_any, measured_ahv=ahv,
             ))
 
-    s3_removals = []
-    with open(os.path.join(target_dir, "tool_overhaul_and_failure_log_2024_2026.csv"), encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            c = canon(r["cell_id"])
-            s3_removals.append(dict(
-                removal_id=r["removal_id"].strip(),
-                tool_id=r["tool_id"].strip(),
-                cell_id=c,
-                entry_date=r["cmms_entry_date"].strip(),
-                removal_date=r["removal_date"].strip(),
-                rem_year=int(r["removal_date"][:4]),
-                entry_hrs=float(r["cmms_entry_hours"]),
-                entry_cyc=float(r["cmms_entry_cycles_m"]),
-                fail_hrs=float(r["hours_at_removal"]),
-                fail_cyc=float(r["cycles_m_at_removal"]),
-            ))
-
-    exp_by_cm = {}
-    tool_exp_hrs_total = 0.0
-    tool_exp_rows_n = 0
-    with open(os.path.join(target_dir, "cell_tooling_exposure_2024_2026.csv"), encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            tool_exp_rows_n += 1
-            m = _ym_to_idx(r["year_month"].strip())
-            c = canon(r["cell_id"])
-            lh = float(r["legacy_pneumatic_hours"])
-            dh = float(r["dc_nutrunner_hours"])
-            cm_cyc = float(r["total_impact_cycles_m"])
-            tool_exp_hrs_total += lh + dh
-            exp_by_cm[(m, c)] = dict(month=m, cell_id=c, legacy_hours=lh, dc_hours=dh, total_cycles_m=cm_cyc, vib_legacy=0, vib_dc=0)
-
+    vib_wk_counts = {}
     vib_rows_n = 0
     with open(os.path.join(target_dir, "tool_vibration_incident_log_2024_2026.csv"), encoding="utf-8") as f:
         for r in csv.DictReader(f):
             vib_rows_n += 1
-            m = _date_to_m_idx(r["event_date"])
+            d_ev = dt.date.fromisoformat(r["event_date"].strip())
             c = canon(r["cell_id"])
-            gen = r["tool_generation"].strip()
-            if gen == "LEGACY_PNEUMATIC":
-                exp_by_cm[(m, c)]["vib_legacy"] += 1
-            else:
-                exp_by_cm[(m, c)]["vib_dc"] += 1
-    s3_exposure_mo = list(exp_by_cm.values())
+            w = _week_idx_for_date(d_ev)
+            vib_wk_counts[(c, d_ev.year, w)] = vib_wk_counts.get((c, d_ev.year, w), 0) + 1
 
-    # Reconstruct Dec-2025 active legacy fleet blindly from fleet + 2026 removals for F3 out-of-time check!
-    # Every legacy tool active on 2025-12-31 is either:
-    #   (a) in s3_active_fleet (LEGACY_PNEUMATIC) with entry_date <= 2025-12-31, or
-    #   (b) in s3_removals with rem_year == 2026 and entry_date <= 2025-12-31!
-    # We reconstruct exact Dec-2025 cumulative hours/cycles linearly from entry_date to end_date (2026-12-31 or removal_date).
-    d_dec25 = dt.date(2025, 12, 31)
-    d_dec26 = dt.date(2026, 12, 31)
-    # Estimate per-cell 2026 annual duty hours & cycles per tool empirically from surviving 2024-2026 legacy tools
-    cell_emp_hy, cell_emp_cy = {}, {}
-    for c in cells:
-        hy_vals, cy_vals = [], []
-        for t in s3_active_fleet:
-            if t["cell_id"] == c and t["tool_generation"] == "LEGACY_PNEUMATIC":
-                ed = dt.date.fromisoformat(t["entry_date"])
-                dt_yr = max((d_dec26 - ed).days / 365.25, 0.15)
-                hy_vals.append((t["cum_hrs"] - t["entry_hrs"]) / dt_yr)
-                cy_vals.append((t["cum_cyc"] - t["entry_cyc"]) / dt_yr)
-        cell_emp_hy[c] = float(np.median(hy_vals)) if hy_vals else 1600.0
-        cell_emp_cy[c] = float(np.median(cy_vals)) if cy_vals else 1.1
-
-    s3_active_dec25 = []
-    for t in s3_active_fleet:
-        if t["tool_generation"] != "LEGACY_PNEUMATIC":
-            continue
-        ed = dt.date.fromisoformat(t["entry_date"])
-        if ed <= d_dec25:
-            span_tot = max((d_dec26 - ed).days, 1)
-            span_pre = max((d_dec25 - ed).days, 0)
-            frac = float(span_pre) / float(span_tot)
-            c25 = t["entry_cyc"] + frac * (t["cum_cyc"] - t["entry_cyc"])
-            h25 = t["entry_hrs"] + frac * (t["cum_hrs"] - t["entry_hrs"])
-            s3_active_dec25.append(dict(
-                tool_id=t["tool_id"], cell_id=t["cell_id"],
-                entry_cyc=t["entry_cyc"], entry_hrs=t["entry_hrs"],
-                cyc_dec25=c25, hrs_dec25=h25,
-                cyc_2026=cell_emp_cy[t["cell_id"]], hrs_2026=cell_emp_hy[t["cell_id"]],
-                failed_in_2026=False,
-            ))
-    for r in s3_removals:
-        ed = dt.date.fromisoformat(r["entry_date"])
-        if r["rem_year"] == 2026 and ed <= d_dec25:
-            rd = dt.date.fromisoformat(r["removal_date"])
-            span_tot = max((rd - ed).days, 1)
-            span_pre = max((d_dec25 - ed).days, 0)
-            frac = float(span_pre) / float(span_tot)
-            c25 = r["entry_cyc"] + frac * (r["fail_cyc"] - r["entry_cyc"])
-            h25 = r["entry_hrs"] + frac * (r["fail_hrs"] - r["entry_hrs"])
-            s3_active_dec25.append(dict(
-                tool_id=r["tool_id"], cell_id=r["cell_id"],
-                entry_cyc=r["entry_cyc"], entry_hrs=r["entry_hrs"],
-                cyc_dec25=c25, hrs_dec25=h25,
-                cyc_2026=cell_emp_cy[r["cell_id"]], hrs_2026=cell_emp_hy[r["cell_id"]],
-                failed_in_2026=True,
-            ))
+    # Reconstruct historical weekly (u_days, t_hrs, hours, vib_events) cleanly from MES + overhaul dates
+    s3_weeks = []
+    for ci, c in enumerate(cells):
+        ods = ov_dates_cell[c]
+        for yr in (2024, 2025, 2026):
+            for w in range(52):
+                oh, _, th = mes_wk_agg[(c, yr, w)]
+                ws = _week_start(yr, w)
+                # Mid-week reference date = ws + 3.5 days; find latest overhaul on or before ws + 3 days
+                ref_cut = ws + dt.timedelta(days=3)
+                idx_o = bisect.bisect_right(ods, ref_cut) - 1
+                last_ov = ods[max(idx_o, 0)]
+                u_w = float((ws - last_ov).days) + 3.5
+                if u_w < 1.0:
+                    u_w = 3.5
+                t_w = 8.0 * th / max(oh, 1e-6)
+                s3_weeks.append(dict(
+                    cell_id=c, cell_idx=ci, year=yr, week=w, month=min(int(w * 12 / 52), 11),
+                    hours=oh, u_days=u_w, t_hrs=t_w,
+                    vib_events=vib_wk_counts.get((c, yr, w), 0),
+                ))
 
     controls = dict(
         cells_count=len(cells),
         total_planned_hours_2027=float(sum(v["planned_hours_2027"] for v in cell_plan_2027.values())),
-        workstation_count=len(workstations),
-        imu_raw_rows=imu_raw_n,
-        imu_clean_rows=imu_raw_n - imu_dups,
-        imu_dups_dropped=imu_dups,
-        imu_sessions_clean=len(sessions),
-        imu_dual_sessions=int(np.sum(s1_arrays["is_dual"])),
+        safety_calendar_rows=len(lock_dates),
+        officer_roster_rows=roster_rows_n,
+        officers_count=len(officers),
+        mes_raw_rows=mes_raw_n,
+        mes_clean_rows=mes_raw_n - mes_dups,
+        mes_dups_dropped=mes_dups,
         ehs_incident_rows=ehs_rows_n,
+        clinic_total_rows=clinic_rows_n,
+        clinic_acute_msd_rows=clinic_acute_msd_n,
+        clinic_rehab_rows=clinic_rehab_n,
+        clinic_non_msd_rows=clinic_non_msd_n,
         badge_raw_rows=badge_raw_n,
         badge_clean_rows=badge_raw_n - badge_dups,
         badge_dups_dropped=badge_dups,
         cert_count=len(certs),
         qa_defect_rows=qa_rows_n,
-        fleet_total_tools=len(s3_active_fleet),
-        fleet_legacy_tools=sum(1 for t in s3_active_fleet if t["tool_generation"] == "LEGACY_PNEUMATIC"),
-        fleet_dc_tools=sum(1 for t in s3_active_fleet if t["tool_generation"] == "DC_NUTRUNNER"),
-        tool_removal_rows=len(s3_removals),
-        tool_exposure_rows=tool_exp_rows_n,
+        maint_wo_total_rows=wo_rows_n,
+        maint_wo_overhaul_rows=wo_overhaul_n,
+        maint_wo_routine_rows=wo_routine_n,
+        spot_check_rows=len(s3_spot_checks),
         vib_incident_rows=vib_rows_n,
         draft_projects_dropped=draft_dropped,
-        tooling_to_badge_hours_ratio=float(tool_exp_hrs_total / max(badge_hrs_total, 1.0)),
+        draft_weekly_rows_dropped=draft_wk_dropped,
+        mes_to_badge_hours_ratio=float(mes_hrs_total / max(badge_hrs_total, 1.0)),
     )
 
     return dict(
         cells=cells, cell_names=cell_names, cell_to_idx=cell_to_idx,
-        cell_plan_2027=cell_plan_2027, s1_plan_2027=s1_plan_2027, s3_plan_2027=s3_plan_2027,
-        s1_arrays=s1_arrays, s2_certs=certs, s2_monthly=s2_monthly,
+        officers=officers, off_to_idx=off_to_idx,
+        cell_plan_2027=cell_plan_2027, s1_mix_notes=s1_mix_notes,
+        s3_plan_2027=s3_plan_2027, s3_2027_sched=s3_2027_sched,
+        s1_weeks=s1_weeks, s2_certs=certs, s2_monthly=s2_monthly,
         s2_dec25_active=s2_dec25_active, s2_dec26_active=s2_dec26_active,
         s2_cell_spm=s2_cell_spm, op_active_mo=op_active_mo,
-        s3_active_fleet=s3_active_fleet, s3_removals=s3_removals,
-        s3_exposure_mo=s3_exposure_mo, s3_active_dec25=s3_active_dec25,
+        s3_weeks=s3_weeks, s3_spot_checks=s3_spot_checks,
         controls=controls,
     )
 
 
 # =============================================================================
-# STEP 1: FE CLASSICAL EIV WEARABLE IMU DECONVOLUTION
+# STEP 1: DOUBLY-CONFOUNDED DUAL-SYSTEM EHS x CLINIC CAPTURE-RECAPTURE
 # =============================================================================
 
-def _fit_fe_poisson_slope(c_idx, x_vec, hrs_k, y_vec, n_groups):
+def _fit_poisson_offset(c_idx, h_vec, log_eff_hrs, y_vec, n_cells):
     def nll_grad(p):
-        alphas = p[:n_groups]
-        beta = p[n_groups]
-        eta = alphas[c_idx] + beta * x_vec
-        mu = hrs_k * np.exp(np.clip(eta, -12.0, 12.0))
-        nll = float(np.sum(mu - y_vec * (np.log(np.maximum(hrs_k, 1e-12)) + eta)))
+        al = p[:n_cells]
+        bh = p[n_cells]
+        eta = al[c_idx] + bh * h_vec
+        mu = np.exp(np.clip(log_eff_hrs + eta, -15.0, 15.0))
+        nll = float(np.sum(mu - y_vec * (log_eff_hrs + eta)))
         diff = mu - y_vec
-        g = np.zeros(n_groups + 1, dtype=float)
-        np.add.at(g[:n_groups], c_idx, diff)
-        g[n_groups] = float(np.sum(diff * x_vec))
+        g = np.zeros(n_cells + 1)
+        np.add.at(g[:n_cells], c_idx, diff)
+        g[n_cells] = float(np.sum(diff * h_vec))
         return nll, g
 
-    p0 = np.zeros(n_groups + 1, dtype=float)
-    for ci in range(n_groups):
+    p0 = np.zeros(n_cells + 1)
+    eff_hrs = np.exp(log_eff_hrs)
+    for ci in range(n_cells):
         mk = (c_idx == ci)
-        if np.any(mk):
-            p0[ci] = np.log(max(float(np.sum(y_vec[mk])) / max(float(np.sum(hrs_k[mk])), 1e-9), 0.1))
-    p0[n_groups] = 0.3
+        p0[ci] = np.log(max(float(np.sum(y_vec[mk])) / max(float(np.sum(eff_hrs[mk])), 1e-6), 0.2))
+    p0[n_cells] = 0.5
     res = minimize(nll_grad, p0, jac=True, method="L-BFGS-B")
-    return res.x[:n_groups], float(res.x[n_groups])
+    return res.x[:n_cells], float(res.x[n_cells])
 
 
-def _s1_project(data, beta_use, emp26_base=False):
-    d = data["s1_arrays"]
+def _s1_fit_capture(rows, n_off, mode="loglin", add_chapman=False):
+    fa_both_sum = sum(r["fa_both"] for r in rows)
+    ehs_fa_sum = sum(r["ehs_fa"] for r in rows)
+    sv_both_sum = sum(r["sv_both"] for r in rows)
+    ehs_sv_sum = sum(r["ehs_sev"] for r in rows)
+    cl_sv_sum = sum(r["cl_sev"] for r in rows)
+
+    p_cl_fa = (fa_both_sum + (0.5 if add_chapman else 0.0)) / max(ehs_fa_sum + (1.0 if add_chapman else 0.0), 1.0)
+    p_ehs_sev = (sv_both_sum + (0.5 if add_chapman else 0.0)) / max(cl_sv_sum + (1.0 if add_chapman else 0.0), 1.0)
+    p_cl_sev = (sv_both_sum + (0.5 if add_chapman else 0.0)) / max(ehs_sv_sum + (1.0 if add_chapman else 0.0), 1.0)
+    p_union_sev = 1.0 - (1.0 - min(p_ehs_sev, 0.995)) * (1.0 - min(p_cl_sev, 0.995))
+
+    b_arr = np.array([r["lock_band"] for r in rows], dtype=int)
+    o_arr = np.array([r["off_idx"] for r in rows], dtype=int)
+    d_arr = np.array([min(r["days_to_lock"], 35) for r in rows], dtype=float) / 35.0
+    k_arr = np.array([r["fa_both"] for r in rows], dtype=float)
+    n_arr = np.array([r["cl_fa"] for r in rows], dtype=float)
+    pos = n_arr > 0
+
+    if mode == "loglin":
+        def nll(p):
+            lo = p[:n_off]
+            ll = np.array([p[n_off], p[n_off + 1], 0.0])
+            prob = np.clip(np.exp(lo[o_arr[pos]] + ll[b_arr[pos]]), 1e-4, 0.995)
+            return -float(np.sum(k_arr[pos] * np.log(prob) + (n_arr[pos] - k_arr[pos]) * np.log(1.0 - prob)))
+        p0 = np.concatenate([np.full(n_off, np.log(0.65)), np.array([np.log(0.32), np.log(0.60)])])
+        bounds = [(-3.0, -0.005)] * n_off + [(-2.5, 0.2), (-2.5, 0.2)]
+        res = minimize(nll, p0, method="L-BFGS-B", bounds=bounds)
+        lo_hat = res.x[:n_off]
+        ll_hat = np.array([res.x[n_off], res.x[n_off + 1], 0.0])
+        p_ehs_fa_wk = np.clip(np.exp(lo_hat[o_arr] + ll_hat[b_arr]), 0.05, 0.995)
+        extra = dict(p_off=np.exp(lo_hat), m_lock=np.exp(ll_hat))
+    elif mode == "logit":
+        def nll(p):
+            lo = p[:n_off]
+            ll = np.array([p[n_off], p[n_off + 1], 0.0])
+            z = np.clip(lo[o_arr[pos]] + ll[b_arr[pos]], -10.0, 10.0)
+            prob = 1.0 / (1.0 + np.exp(-z))
+            return -float(np.sum(k_arr[pos] * np.log(np.maximum(prob, 1e-9)) + (n_arr[pos] - k_arr[pos]) * np.log(np.maximum(1.0 - prob, 1e-9))))
+        p0 = np.concatenate([np.zeros(n_off), np.array([-1.5, -0.7])])
+        res = minimize(nll, p0, method="L-BFGS-B")
+        lo_hat = res.x[:n_off]
+        ll_hat = np.array([res.x[n_off], res.x[n_off + 1], 0.0])
+        z_all = np.clip(lo_hat[o_arr] + ll_hat[b_arr], -10.0, 10.0)
+        p_ehs_fa_wk = 1.0 / (1.0 + np.exp(-z_all))
+        extra = {}
+    elif mode == "lin_lock":
+        def nll(p):
+            lo = p[:n_off]
+            sl = p[n_off]
+            z = np.clip(lo[o_arr[pos]] + sl * (1.0 - d_arr[pos]), -10.0, 10.0)
+            prob = 1.0 / (1.0 + np.exp(-z))
+            return -float(np.sum(k_arr[pos] * np.log(np.maximum(prob, 1e-9)) + (n_arr[pos] - k_arr[pos]) * np.log(np.maximum(1.0 - prob, 1e-9))))
+        p0 = np.concatenate([np.zeros(n_off), np.array([-2.0])])
+        res = minimize(nll, p0, method="L-BFGS-B")
+        z_all = np.clip(res.x[:n_off][o_arr] + res.x[n_off] * (1.0 - d_arr), -10.0, 10.0)
+        p_ehs_fa_wk = 1.0 / (1.0 + np.exp(-z_all))
+        extra = {}
+    else:
+        # Data-driven 2-cluster officer grouping (blind split at median officer capture in clean weeks)
+        clean_rates = []
+        for oi in range(n_off):
+            mk = (o_arr == oi) & (b_arr == 2)
+            clean_rates.append(float(np.sum(k_arr[mk]) / max(float(np.sum(n_arr[mk])), 1.0)))
+        med_r = float(np.median(clean_rates))
+        grp_arr = np.array([0 if clean_rates[oi] < med_r else 1 for oi in o_arr], dtype=int)
+        def nll(p):
+            lg = p[:2]
+            ll = np.array([p[2], p[3], 0.0])
+            prob = np.clip(np.exp(lg[grp_arr[pos]] + ll[b_arr[pos]]), 1e-4, 0.995)
+            return -float(np.sum(k_arr[pos] * np.log(prob) + (n_arr[pos] - k_arr[pos]) * np.log(1.0 - prob)))
+        res = minimize(nll, [np.log(0.4), np.log(0.9), np.log(0.32), np.log(0.60)], method="L-BFGS-B", bounds=[(-3.0, -0.005)] * 2 + [(-2.5, 0.2)] * 2)
+        lg_h = res.x[:2]
+        ll_h = np.array([res.x[2], res.x[3], 0.0])
+        p_ehs_fa_wk = np.clip(np.exp(lg_h[grp_arr] + ll_h[b_arr]), 0.05, 0.995)
+        extra = {}
+
+    p_union_fa_wk = 1.0 - (1.0 - p_ehs_fa_wk) * (1.0 - min(p_cl_fa, 0.99))
+    return dict(
+        p_cl_fa=float(p_cl_fa), p_ehs_sev=float(p_ehs_sev), p_cl_sev=float(p_cl_sev),
+        p_union_sev=float(p_union_sev), p_ehs_fa_wk=p_ehs_fa_wk, p_union_fa_wk=p_union_fa_wk, **extra,
+    )
+
+
+def _s1_project(rows, cap, data, mode="pooled_beta"):
     cells = data["cells"]
-    out = {}
-    base26 = {}
-    for ci, c in enumerate(cells):
-        mk26 = (d["c_idx"] == ci) & (d["yr"] == 2026)
-        r26_emp = float(np.sum(d["y"][mk26]) / np.sum(d["hrs_k"][mk26]))
-        if emp26_base:
-            r26_base = r26_emp
-        else:
-            x26 = float(np.mean(d["x_a"][mk26]))
-            num, den = 0.0, 0.0
-            for yr in (2024, 2025, 2026):
-                mky = (d["c_idx"] == ci) & (d["yr"] == yr)
-                xy = float(np.mean(d["x_a"][mky]))
-                num += float(np.sum(d["y"][mky]))
-                den += float(np.sum(d["hrs_k"][mky])) * np.exp(beta_use * (xy - x26))
-            r26_base = num / max(den, 1e-9)
-        base26[c] = r26_base
-        out[c] = float(r26_base * np.exp(beta_use * data["s1_plan_2027"][c]["delta_2027"]))
-    return out, base26
+    nc = len(cells)
+    c_idx = np.array([r["cell_idx"] for r in rows], dtype=int)
+    h_vec = np.array([r["heavy_share"] for r in rows], dtype=float)
+    hrs_k = np.array([r["hours"] for r in rows], dtype=float) / 1000.0
+    h27 = {c: data["cell_plan_2027"][c]["heavy_housing_share_2027"] for c in cells}
+
+    if mode == "pooled_beta":
+        y_fa = np.array([r["union_fa"] for r in rows], dtype=float)
+        y_sv = np.array([r["union_sev"] for r in rows], dtype=float)
+        off_fa = np.log(hrs_k * cap["p_union_fa_wk"])
+        off_sv = np.log(hrs_k * cap["p_union_sev"])
+        def nll(p):
+            al = p[:nc]
+            bh = p[nc]
+            psi = 1.0 / (1.0 + np.exp(-p[nc + 1]))
+            eta = al[c_idx] + bh * h_vec
+            mu_fa = np.exp(np.clip(off_fa + eta + np.log(1.0 - psi), -15, 15))
+            mu_sv = np.exp(np.clip(off_sv + eta + np.log(psi), -15, 15))
+            return float(np.sum(mu_fa - y_fa * (off_fa + eta + np.log(1.0 - psi))
+                                + mu_sv - y_sv * (off_sv + eta + np.log(psi))))
+        p0 = np.concatenate([np.full(nc, 1.4), np.array([1.2, -0.85])])
+        res = minimize(nll, p0, method="L-BFGS-B")
+        al, bh = res.x[:nc], float(res.x[nc])
+        out = {c: float(np.exp(al[ci] + bh * h27[c])) for ci, c in enumerate(cells)}
+        return out, dict(beta_h=bh, alpha={c: float(al[ci]) for ci, c in enumerate(cells)},
+                         p_sev=float(1.0 / (1.0 + np.exp(-res.x[nc + 1]))))
+
+    if mode == "union_offset":
+        y_fa = np.array([r["union_fa"] for r in rows], dtype=float)
+        y_sv = np.array([r["union_sev"] for r in rows], dtype=float)
+        al_fa, bh_fa = _fit_poisson_offset(c_idx, h_vec, np.log(hrs_k * cap["p_union_fa_wk"]), y_fa, nc)
+        al_sv, bh_sv = _fit_poisson_offset(c_idx, h_vec, np.log(hrs_k * cap["p_union_sev"]), y_sv, nc)
+        out = {c: float(np.exp(al_fa[ci] + bh_fa * h27[c]) + np.exp(al_sv[ci] + bh_sv * h27[c])) for ci, c in enumerate(cells)}
+        return out, dict(bh_fa=bh_fa, bh_sv=bh_sv)
+
+    if mode == "clinic_anchored":
+        y_fa = np.array([r["cl_fa"] for r in rows], dtype=float)
+        y_sv = np.array([r["cl_sev"] for r in rows], dtype=float)
+        al_fa, bh_fa = _fit_poisson_offset(c_idx, h_vec, np.log(hrs_k * cap["p_cl_fa"]), y_fa, nc)
+        al_sv, bh_sv = _fit_poisson_offset(c_idx, h_vec, np.log(hrs_k * cap["p_cl_sev"]), y_sv, nc)
+        out = {c: float(np.exp(al_fa[ci] + bh_fa * h27[c]) + np.exp(al_sv[ci] + bh_sv * h27[c])) for ci, c in enumerate(cells)}
+        return out, dict(bh_fa=bh_fa, bh_sv=bh_sv)
+
+    if mode == "ehs_offset":
+        y_fa = np.array([r["ehs_fa"] for r in rows], dtype=float)
+        y_sv = np.array([r["ehs_sev"] for r in rows], dtype=float)
+        al_fa, bh_fa = _fit_poisson_offset(c_idx, h_vec, np.log(hrs_k * cap["p_ehs_fa_wk"]), y_fa, nc)
+        al_sv, bh_sv = _fit_poisson_offset(c_idx, h_vec, np.log(hrs_k * cap["p_ehs_sev"]), y_sv, nc)
+        out = {c: float(np.exp(al_fa[ci] + bh_fa * h27[c]) + np.exp(al_sv[ci] + bh_sv * h27[c])) for ci, c in enumerate(cells)}
+        return out, dict(bh_fa=bh_fa, bh_sv=bh_sv)
+
+    # Horvitz-Thompson cell-week reconstructed total count
+    n_hat = np.array([
+        r["union_fa"] / cap["p_union_fa_wk"][i] + r["union_sev"] / cap["p_union_sev"]
+        for i, r in enumerate(rows)
+    ], dtype=float)
+    al, bh = _fit_poisson_offset(c_idx, h_vec, np.log(hrs_k), n_hat, nc)
+    out = {c: float(np.exp(al[ci] + bh * h27[c])) for ci, c in enumerate(cells)}
+    return out, dict(beta_h=bh)
 
 
 def fit_step1(data):
-    d = data["s1_arrays"]
     cells = data["cells"]
-    n_c = len(cells)
-    c_idx, yr, x_a, x_b, is_dual, hrs_k, y = d["c_idx"], d["yr"], d["x_a"], d["x_b"], d["is_dual"], d["hrs_k"], d["y"]
+    nc = len(cells)
+    n_off = len(data["officers"])
+    rows_all = data["s1_weeks"]
+    rows_2526 = [r for r in rows_all if r["year"] in (2025, 2026)]
+    h27 = {c: data["cell_plan_2027"][c]["heavy_housing_share_2027"] for c in cells}
 
-    # Classical sensor noise variance from paired dual-strap checks
-    sig2_eps = 0.5 * float(np.var(x_a[is_dual] - x_b[is_dual], ddof=1))
+    cap_all = _s1_fit_capture(rows_all, n_off, mode="loglin", add_chapman=False)
+    gold, g_meta = _s1_project(rows_all, cap_all, data, mode="pooled_beta")
+    v_sep_union, _ = _s1_project(rows_all, cap_all, data, mode="union_offset")
+    cap_chap = _s1_fit_capture(rows_all, n_off, mode="loglin", add_chapman=True)
+    v_chapman, _ = _s1_project(rows_all, cap_chap, data, mode="pooled_beta")
+    cap_logit = _s1_fit_capture(rows_all, n_off, mode="logit")
+    v_logit_cap, _ = _s1_project(rows_all, cap_logit, data, mode="pooled_beta")
+    v_clinic_anc, _ = _s1_project(rows_all, cap_all, data, mode="clinic_anchored")
+    v_ehs_off, _ = _s1_project(rows_all, cap_all, data, mode="ehs_offset")
+    v_ht, _ = _s1_project(rows_all, cap_all, data, mode="ht_weighted")
+    cap_2526 = _s1_fit_capture(rows_2526, n_off, mode="loglin")
+    v_rec2526, _ = _s1_project(rows_2526, cap_2526, data, mode="pooled_beta")
+    cap_linl = _s1_fit_capture(rows_all, n_off, mode="lin_lock")
+    v_lin_lock, _ = _s1_project(rows_all, cap_linl, data, mode="pooled_beta")
+    cap_grp = _s1_fit_capture(rows_all, n_off, mode="off_group")
+    v_off_grp, _ = _s1_project(rows_all, cap_grp, data, mode="pooled_beta")
 
-    # Within-cell and within-(cell,year) variance decomposition
-    x_cell_dm = np.empty_like(x_a)
-    x_cy_dm = np.empty_like(x_a)
-    for ci in range(n_c):
-        mk = (c_idx == ci)
-        x_cell_dm[mk] = x_a[mk] - float(np.mean(x_a[mk]))
-        for yv in (2024, 2025, 2026):
-            mky = mk & (yr == yv)
-            x_cy_dm[mky] = x_a[mky] - float(np.mean(x_a[mky]))
-    var_tot_cell = float(np.var(x_cell_dm, ddof=n_c))
-    sig2_x_cell = max(var_tot_cell - sig2_eps, 0.02)
-    lam_cell = sig2_x_cell / (sig2_x_cell + sig2_eps)
+    # Severe-tier invariance scaling calibrated blindly on high-capture officers in clean weeks
+    p_off_vec = cap_all["p_off"]
+    hi_offs = {i for i, p in enumerate(p_off_vec) if p >= float(np.median(p_off_vec))}
+    clean_rows = [r for r in rows_all if r["lock_band"] == 2 and r["off_idx"] in hi_offs]
+    fa_cln = sum(r["ehs_fa"] for r in clean_rows)
+    sv_cln = sum(r["ehs_sev"] for r in clean_rows)
+    p_hi_mean = float(np.mean([p_off_vec[i] for i in hi_offs]))
+    c_idx = np.array([r["cell_idx"] for r in rows_all], dtype=int)
+    h_vec = np.array([r["heavy_share"] for r in rows_all], dtype=float)
+    hrs_k = np.array([r["hours"] for r in rows_all], dtype=float) / 1000.0
+    y_sv_ehs = np.array([r["ehs_sev"] for r in rows_all], dtype=float)
+    al_sv, bh_sv = _fit_poisson_offset(c_idx, h_vec, np.log(hrs_k * cap_all["p_ehs_sev"]), y_sv_ehs, nc)
+    mult_sev = (sv_cln / cap_all["p_ehs_sev"] + fa_cln / max(p_hi_mean, 0.5)) / max(sv_cln / cap_all["p_ehs_sev"], 1.0)
+    v_sev_inv = {c: float(mult_sev * np.exp(al_sv[ci] + bh_sv * h27[c])) for ci, c in enumerate(cells)}
 
-    var_tot_w = float(np.var(x_cy_dm, ddof=n_c * 3))
-    sig2_x_w = max(var_tot_w - sig2_eps, 0.02)
-    lam_w = sig2_x_w / (sig2_x_w + sig2_eps)
-
-    _, beta_naive = _fit_fe_poisson_slope(c_idx, x_a, hrs_k, y, n_c)
-    beta_rc = float(beta_naive / lam_cell)
-    gold, base26_gold = _s1_project(data, beta_rc, emp26_base=False)
-
-    # V2: Structural MGF EIV-MLE (combining single and dual readings analytically)
-    lam2 = sig2_x_cell / (sig2_x_cell + 0.5 * sig2_eps)
-    mu_cell = np.array([float(np.mean(x_a[c_idx == ci])) for ci in range(n_c)])
-    x_bar = np.where(is_dual, 0.5 * (x_a + x_b), x_a)
-    x_post_mean = np.where(is_dual, mu_cell[c_idx] + lam2 * (x_bar - mu_cell[c_idx]),
-                           mu_cell[c_idx] + lam_cell * (x_a - mu_cell[c_idx]))
-    v_post = np.where(is_dual, (1.0 - lam2) * sig2_x_cell, (1.0 - lam_cell) * sig2_x_cell)
-
-    def mgf_nll_grad(p):
-        alphas = p[:n_c]
-        beta = p[n_c]
-        eta = alphas[c_idx] + beta * x_post_mean + 0.5 * (beta ** 2) * v_post
-        mu = hrs_k * np.exp(np.clip(eta, -12.0, 12.0))
-        nll = float(np.sum(mu - y * (np.log(np.maximum(hrs_k, 1e-12)) + eta)))
-        diff = mu - y
-        g = np.zeros(n_c + 1, dtype=float)
-        np.add.at(g[:n_c], c_idx, diff)
-        g[n_c] = float(np.sum(diff * (x_post_mean + beta * v_post)))
-        return nll, g
-
-    p_init = np.append([np.log(max(float(np.sum(y[c_idx == ci])) / float(np.sum(hrs_k[c_idx == ci])), 0.1)) for ci in range(n_c)], beta_rc)
-    res_mgf = minimize(mgf_nll_grad, p_init, jac=True, method="L-BFGS-B")
-    beta_gh = float(res_mgf.x[n_c])
-
-    # V3: True 11-point Gauss-Hermite numerical quadrature Marginal Poisson-Normal EIV-MLE
-    gh_n11, gh_w11 = np.polynomial.hermite.hermgauss(11)
-    gh_z11 = np.sqrt(2.0) * gh_n11
-    log_gh_w = np.log(np.maximum(gh_w11 / np.sqrt(np.pi), 1e-300))[None, :]
-    gh_x = x_post_mean[:, None] + np.sqrt(np.maximum(v_post, 1e-8))[:, None] * gh_z11[None, :]
-    y_col = y[:, None]
-    lh_col = np.log(np.maximum(hrs_k, 1e-12))[:, None]
-    hk_col = hrs_k[:, None]
-
-    def gh_quad_nll_grad(p):
-        alphas = p[:n_c]
-        beta = p[n_c]
-        eta = alphas[c_idx][:, None] + beta * gh_x
-        mu = hk_col * np.exp(np.clip(eta, -12.0, 12.0))
-        lp = y_col * (lh_col + eta) - mu + log_gh_w
-        m = np.max(lp, axis=1, keepdims=True)
-        ex = np.exp(lp - m)
-        s_ex = np.sum(ex, axis=1, keepdims=True)
-        post_w = ex / s_ex
-        nll = -float(np.sum(m[:, 0] + np.log(s_ex[:, 0])))
-        diff = post_w * (mu - y_col)
-        g = np.zeros(n_c + 1, dtype=float)
-        np.add.at(g[:n_c], c_idx, np.sum(diff, axis=1))
-        g[n_c] = float(np.sum(diff * gh_x))
-        return nll, g
-
-    res_ghq = minimize(gh_quad_nll_grad, res_mgf.x, jac=True, method="L-BFGS-B", options={"maxiter": 40})
-    beta_gh_quad = float(res_ghq.x[n_c])
-
-    # V4: Nonlinear rational SIMEX (B=50, seed=20270517)
-    rng_sx = np.random.default_rng(20270517)
-    zetas = np.array([0.0, 0.25, 0.5, 1.0, 1.5])
-    b_sx = [beta_naive]
-    for z in zetas[1:]:
-        b_rep = []
-        for _ in range(50):
-            xz = x_a + rng_sx.normal(0.0, np.sqrt(z * sig2_eps), size=len(x_a))
-            _, bz = _fit_fe_poisson_slope(c_idx, xz, hrs_k, y, n_c)
-            b_rep.append(bz)
-        b_sx.append(float(np.mean(b_rep)))
-    b_sx = np.array(b_sx)
-    res_sx = minimize(
-        lambda p: float(np.sum((b_sx - p[0] / (p[1] + zetas)) ** 2)),
-        [beta_naive * 1.6, 1.5],
-        bounds=[(0.05, 5.0), (1.05, 12.0)],
+    variants = dict(
+        V_S1_gold_joint_cr=gold,
+        V_S1_sep_union=v_sep_union,
+        V_S1_chapman_cr=v_chapman,
+        V_S1_logit_cap=v_logit_cap,
+        V_S1_clinic_anchored=v_clinic_anc,
+        V_S1_ehs_offset=v_ehs_off,
+        V_S1_ht_weighted=v_ht,
+        V_S1_rec2526=v_rec2526,
+        V_S1_sev_invariance=v_sev_inv,
+        V_S1_lin_lock_cr=v_lin_lock,
+        V_S1_off_group_cr=v_off_grp,
     )
-    beta_simex = float(res_sx.x[0] / max(res_sx.x[1] - 1.0, 0.05))
-
-    # V5: Symmetric dual-sensor replicate IV
-    c_d, xa_d, xb_d, hk_d, y_d = c_idx[is_dual], x_a[is_dual], x_b[is_dual], hrs_k[is_dual], y[is_dual]
-    _, b_iv_b = _fit_fe_poisson_slope(c_d, xb_d, hk_d, y_d, n_c)
-    _, b_iv_a = _fit_fe_poisson_slope(c_d, xa_d, hk_d, y_d, n_c)
-    xa_dm = xa_d - np.array([float(np.mean(xa_d[c_d == ci])) for ci in range(n_c)])[c_d]
-    xb_dm = xb_d - np.array([float(np.mean(xb_d[c_d == ci])) for ci in range(n_c)])[c_d]
-    cov_ab = float(np.mean(xa_dm * xb_dm))
-    beta_rep_iv = 0.5 * float(
-        b_iv_b / max(cov_ab / max(float(np.mean(xb_dm ** 2)), 1e-6), 0.1)
-        + b_iv_a / max(cov_ab / max(float(np.mean(xa_dm ** 2)), 1e-6), 0.1)
-    )
-
-    # V6: Cell-Year Grouped-Mean Wald FE-Poisson (21 cell-years)
-    cy_c, cy_x, cy_h, cy_y = [], [], [], []
-    for ci in range(n_c):
-        for yv in (2024, 2025, 2026):
-            mk = (c_idx == ci) & (yr == yv)
-            cy_c.append(ci)
-            cy_x.append(float(np.mean(x_a[mk])))
-            cy_h.append(float(np.sum(hrs_k[mk])))
-            cy_y.append(float(np.sum(y[mk])))
-    _, beta_cy_wald = _fit_fe_poisson_slope(np.array(cy_c), np.array(cy_x), np.array(cy_h), np.array(cy_y), n_c)
-
-    # V7: Per-cell reliability RC
-    lams_c = []
-    for ci in range(n_c):
-        mk = (c_idx == ci)
-        mkd = mk & is_dual
-        s2e_c = 0.5 * float(np.var(x_a[mkd] - x_b[mkd], ddof=1))
-        vt_c = float(np.var(x_a[mk], ddof=1))
-        lams_c.append(max(vt_c - s2e_c, 0.02) / max(vt_c, 0.05))
-    beta_rc_cell = float(beta_naive / float(np.mean(lams_c)))
-
-    # V8: Empirical 2026 baseline RC
-    v_emp26, _ = _s1_project(data, beta_rc, emp26_base=True)
-
-    # V9: Mixed-reliability dual-averaged RC
-    _, beta_avg_raw = _fit_fe_poisson_slope(c_idx, x_bar, hrs_k, y, n_c)
-    p_d = float(np.mean(is_dual))
-    beta_rc_bar = float(beta_avg_raw / ((1.0 - p_d) * lam_cell + p_d * lam2))
-
-    # V10: Matched 21 cell-year FE RC
-    cy_idx = c_idx * 3 + (yr - 2024)
-    _, beta_naive_cy = _fit_fe_poisson_slope(cy_idx, x_a, hrs_k, y, n_c * 3)
-    beta_rc_w = float(beta_naive_cy / lam_w)
-
-    # V11 & V12: Recent 2025-2026 window RC (3-year baseline & consistent 2025-2026 baseline)
-    mk25 = (yr >= 2025)
-    _, b_n25 = _fit_fe_poisson_slope(c_idx[mk25], x_a[mk25], hrs_k[mk25], y[mk25], n_c)
-    is_d25 = is_dual[mk25]
-    s2e_25 = 0.5 * float(np.var(x_a[mk25][is_d25] - x_b[mk25][is_d25], ddof=1))
-    dm25 = np.concatenate([x_a[mk25][c_idx[mk25] == ci] - np.mean(x_a[mk25][c_idx[mk25] == ci]) for ci in range(n_c)])
-    vt25 = float(np.var(dm25, ddof=n_c))
-    beta_rc_2526 = float(b_n25 / max((vt25 - s2e_25) / vt25, 0.1))
-
-    v_rec2526_b2526 = {}
-    for ci, c in enumerate(cells):
-        mk26 = (c_idx == ci) & (yr == 2026)
-        x26 = float(np.mean(x_a[mk26]))
-        num25, den25 = 0.0, 0.0
-        for yv in (2025, 2026):
-            mky = (c_idx == ci) & (yr == yv)
-            xy = float(np.mean(x_a[mky]))
-            num25 += float(np.sum(y[mky]))
-            den25 += float(np.sum(hrs_k[mky])) * np.exp(beta_rc_2526 * (xy - x26))
-        v_rec2526_b2526[c] = float((num25 / max(den25, 1e-9)) * np.exp(beta_rc_2526 * data["s1_plan_2027"][c]["delta_2027"]))
-
-    variants = {
-        "V_S1_rc_poisson": gold,
-        "V_S1_gh_eiv_mle": _s1_project(data, beta_gh)[0],
-        "V_S1_gh_quad_mle": _s1_project(data, beta_gh_quad)[0],
-        "V_S1_simex_rat": _s1_project(data, beta_simex)[0],
-        "V_S1_rep_iv": _s1_project(data, beta_rep_iv)[0],
-        "V_S1_cell_yr_wald": _s1_project(data, beta_cy_wald)[0],
-        "V_S1_per_cell_lam": _s1_project(data, beta_rc_cell)[0],
-        "V_S1_emp26_base": v_emp26,
-        "V_S1_rc_avg_bar": _s1_project(data, beta_rc_bar)[0],
-        "V_S1_rc_within_yr": _s1_project(data, beta_rc_w)[0],
-        "V_S1_recent_2526": _s1_project(data, beta_rc_2526)[0],
-        "V_S1_rec2526_base2526": v_rec2526_b2526,
-        "V_S1_emp26_wald": _s1_project(data, beta_cy_wald, emp26_base=True)[0],
-        "V_S1_emp26_repiv": _s1_project(data, beta_rep_iv, emp26_base=True)[0],
-    }
 
     # Shortcuts
-    obs26 = {c: float(np.sum(y[(c_idx == ci) & (yr == 2026)]) / np.sum(hrs_k[(c_idx == ci) & (yr == 2026)]))
-             for ci, c in enumerate(cells)}
-    _, b_dual_only = _fit_fe_poisson_slope(c_d, 0.5 * (xa_d + xb_d), hk_d, y_d, n_c)
-    shortcuts = dict(
-        direct=obs26,
-        rigorous=_s1_project(data, beta_naive)[0],
-        ofs=_s1_project(data, beta_avg_raw)[0],
-        cutoff=_s1_project(data, b_dual_only)[0],
-        over=_s1_project(data, beta_rc * 1.60)[0],
-    )
+    y_ehs = np.array([r["ehs_tot"] for r in rows_all], dtype=float)
+    y_uni = np.array([r["union_tot"] for r in rows_all], dtype=float)
+    al_raw, bh_raw = _fit_poisson_offset(c_idx, h_vec, np.log(hrs_k), y_ehs, nc)
+    naive_ehs = {c: float(np.exp(al_raw[ci] + bh_raw * h27[c])) for ci, c in enumerate(cells)}
+    al_uni, bh_uni = _fit_poisson_offset(c_idx, h_vec, np.log(hrs_k), y_uni, nc)
+    ofs_union = {c: float(np.exp(al_uni[ci] + bh_uni * h27[c])) for ci, c in enumerate(cells)}
+
+    obs26 = {}
+    for ci, c in enumerate(cells):
+        sub26 = [r for r in rows_all if r["cell_idx"] == ci and r["year"] == 2026]
+        obs26[c] = 1000.0 * sum(r["ehs_tot"] for r in sub26) / sum(r["hours"] for r in sub26)
+
+    mk_c = h_vec >= 0.50
+    r_hi = float(np.sum(y_ehs[mk_c]) / np.sum(hrs_k[mk_c]))
+    r_lo = float(np.sum(y_ehs[~mk_c]) / np.sum(hrs_k[~mk_c]))
+    cutoff_s1 = {c: (r_hi if h27[c] >= 0.50 else r_lo) for c in cells}
+    over_s1 = {c: float(gold[c] * 1.75) if c in ("SEAL-07", "GEAR-04", "HYDR-06") else float(gold[c] * 1.30) for c in cells}
+
+    # 1D masking diagnostics
+    r_b0 = 1000.0 * sum(r["ehs_tot"] for r in rows_all if r["lock_band"] == 0) / sum(r["hours"] for r in rows_all if r["lock_band"] == 0)
+    r_b2 = 1000.0 * sum(r["ehs_tot"] for r in rows_all if r["lock_band"] == 2) / sum(r["hours"] for r in rows_all if r["lock_band"] == 2)
+    low_offs = set(range(n_off)) - hi_offs
+    r_low_off = 1000.0 * sum(r["ehs_tot"] for r in rows_all if r["off_idx"] in low_offs) / sum(r["hours"] for r in rows_all if r["off_idx"] in low_offs)
+    r_hi_off = 1000.0 * sum(r["ehs_tot"] for r in rows_all if r["off_idx"] in hi_offs) / sum(r["hours"] for r in rows_all if r["off_idx"] in hi_offs)
+
+    # 2026 empirical heavy-housing share per cell (for reporting)
+    h26_cell = {}
+    for ci, c in enumerate(cells):
+        sub26 = [r for r in rows_all if r["cell_idx"] == ci and r["year"] == 2026]
+        h26_cell[c] = float(sum(r["hours"] * r["heavy_share"] for r in sub26) / sum(r["hours"] for r in sub26))
+
     meta = dict(
-        beta_rc=beta_rc, beta_naive=beta_naive, beta_gh=beta_gh, beta_gh_quad=beta_gh_quad,
-        beta_simex_rat=beta_simex, beta_rep_iv=beta_rep_iv, beta_cy_wald=beta_cy_wald,
-        beta_avg_raw=beta_avg_raw, beta_dual_only=b_dual_only,
-        sig_eps=float(np.sqrt(sig2_eps)), sig_x=float(np.sqrt(sig2_x_cell)),
-        lam_cell=lam_cell, lam_within=lam_w, base26=base26_gold, obs26=obs26,
+        beta_h=float(g_meta["beta_h"]),
+        alpha=g_meta["alpha"],
+        p_sev=float(g_meta["p_sev"]),
+        beta_naive_ehs=float(bh_raw),
+        beta_ofs_union=float(bh_uni),
+        beta_sev_only=float(bh_sv),
+        p_cl_fa=float(cap_all["p_cl_fa"]),
+        p_cl_sev=float(cap_all["p_cl_sev"]),
+        p_ehs_sev=float(cap_all["p_ehs_sev"]),
+        m_lock=[float(x) for x in cap_all["m_lock"]],
+        p_off_strict_mean=float(np.mean([p_off_vec[i] for i in low_offs])),
+        p_off_std_mean=float(np.mean([p_off_vec[i] for i in hi_offs])),
+        mask_1d_lock=[round(r_b0, 2), round(r_b2, 2)],
+        mask_1d_off=[round(r_low_off, 2), round(r_hi_off, 2)],
+        obs26=obs26,
+        h26_cell=h26_cell,
     )
+    shortcuts = dict(direct=obs26, rigorous=naive_ehs, ofs=ofs_union, cutoff=cutoff_s1, over=over_s1)
     return gold, variants, meta, shortcuts
 
 
 # =============================================================================
-# STEP 2: SURVIVOR-COHORT ATTRITION & CUMULATIVE-SHIFT LEARNING CURVE
+# STEP 2: SURVIVOR-COHORT ATTRITION & CUMULATIVE-SHIFT LEARNING CURVE (UNCHANGED!)
 # =============================================================================
 
 def _rollout_s2(dec_roster, seats_2027, q_annual, rate_fn, spm=20.0, eom_exit=False):
@@ -716,8 +850,7 @@ def _fit_s2_attrition_certs(data, max_month=35):
             return val
 
         res = minimize(nll, [0.015], bounds=[(1e-5, 0.18)], method="L-BFGS-B")
-        pm_hat = float(res.x[0])
-        q_cell[c] = float(1.0 - (1.0 - pm_hat) ** 12)
+        q_cell[c] = float(1.0 - (1.0 - float(res.x[0])) ** 12)
 
     def nll_p(p):
         pm = float(p[0])
@@ -773,23 +906,19 @@ def _fit_s2_curve(rows, mode="exp"):
     if mode == "mono_spline":
         knots = np.array([0.0, 40.0, 100.0, 200.0, 360.0, 700.0, 2000.0])
         def nll(p):
-            # Strictly non-increasing spline heights from right to left
             inc = np.exp(p)
             vals = np.cumsum(inc[::-1])[::-1]
-            r_hat = np.interp(mid_n, knots, vals)
-            mu = hk * r_hat
+            mu = hk * np.interp(mid_n, knots, vals)
             return float(np.sum(mu - defs * np.log(np.maximum(mu, 1e-12))))
         res = minimize(nll, np.log([8.0, 6.0, 5.5, 4.5, 2.2, 0.4, 3.4]), method="Nelder-Mead", options={"maxiter": 5000})
-        inc = np.exp(res.x)
-        vals = np.cumsum(inc[::-1])[::-1]
+        vals = np.cumsum(np.exp(res.x)[::-1])[::-1]
         return (lambda x: float(np.interp(x, knots, vals))), tuple(float(v) for v in vals)
 
     if mode == "spline":
         knots = np.array([0.0, 40.0, 100.0, 200.0, 360.0, 700.0, 2000.0])
         def nll(p):
             vals = np.exp(p)
-            r_hat = np.interp(mid_n, knots, vals)
-            mu = hk * r_hat
+            mu = hk * np.interp(mid_n, knots, vals)
             return float(np.sum(mu - defs * np.log(np.maximum(mu, 1e-12))))
         res = minimize(nll, np.log([30.0, 22.0, 16.0, 10.5, 6.0, 3.8, 3.4]), method="Nelder-Mead", options={"maxiter": 5000})
         vals = np.exp(res.x)
@@ -807,12 +936,8 @@ def _fit_s2_curve(rows, mode="exp"):
         ea, en, tau = float(np.exp(res.x[0])), float(np.exp(res.x[1])), float(np.exp(res.x[2]))
         return (lambda x: ea + en * np.exp(-x / tau)), (ea, en, tau)
 
-    # Non-parametric step bins
     edges = [0.0, 40.0, 90.0, 160.0, 260.0, 400.0, 650.0, 9999.0]
-    b_rates = []
-    for i in range(len(edges) - 1):
-        mk = (mid_n >= edges[i]) & (mid_n < edges[i + 1])
-        b_rates.append(float(np.sum(defs[mk]) / max(float(np.sum(hk[mk])), 1e-6)))
+    b_rates = [float(np.sum(defs[(mid_n >= edges[i]) & (mid_n < edges[i + 1])]) / max(float(np.sum(hk[(mid_n >= edges[i]) & (mid_n < edges[i + 1])])), 1e-6)) for i in range(len(edges) - 1)]
     def _bin_fn(x):
         for i in range(len(edges) - 1):
             if edges[i] <= x < edges[i + 1]:
@@ -836,7 +961,6 @@ def fit_step2(data):
     fn_hub, _ = _fit_s2_curve(data["s2_monthly"], "huber")
     fn_rec, _ = _fit_s2_curve([r for r in data["s2_monthly"] if r["month"] >= 12], "exp")
 
-    # Joint Poisson MLE with cell fixed effects + exponential learning curve (covers LRT p=0.0016 cell-FE rival)
     mid_all = np.array([r["shifts_start"] + 0.5 * r["shifts_worked"] for r in data["s2_monthly"]], dtype=float)
     hk_all = np.array([r["hours"] / 1000.0 for r in data["s2_monthly"]], dtype=float)
     def_all = np.array([r["defects"] for r in data["s2_monthly"]], dtype=float)
@@ -860,12 +984,10 @@ def fit_step2(data):
     cell_fe_mult = {c: float(g_fe[data["cell_to_idx"][c]]) for c in cells}
     fn_exp_fe = lambda x: ea_fe + en_fe * np.exp(-x / tau_fe)
 
-    # Plateau-clamped 4-knot cubic-like natural spline (clamped flat past s=600)
     k_cl = np.array([0.0, 75.0, 200.0, 420.0, 650.0])
     def _cl_nll(p):
         v = np.exp(p)
-        r_hat = np.interp(np.minimum(mid_all, 650.0), k_cl, v)
-        mu = hk_all * r_hat
+        mu = hk_all * np.interp(np.minimum(mid_all, 650.0), k_cl, v)
         return float(np.sum(mu - def_all * np.log(np.maximum(mu, 1e-12))))
     res_cl = minimize(_cl_nll, np.log([29.0, 18.0, 10.0, 5.2, 3.6]), method="Nelder-Mead", options={"maxiter": 4000})
     v_cl = np.exp(res_cl.x)
@@ -907,12 +1029,22 @@ def fit_step2(data):
         sub = [r for r in data["s2_monthly"] if r["cell_id"] == c and r["month"] >= 24]
         obs26[c] = 1000.0 * sum(r["defects"] for r in sub) / sum(r["hours"] for r in sub)
 
+    m_nov = [r for r in data["s2_monthly"] if r["shifts_start"] < 120]
+    m_vet = [r for r in data["s2_monthly"] if r["shifts_start"] >= 120]
+    r_nov = 1000.0 * sum(r["defects"] for r in m_nov) / sum(r["hours"] for r in m_nov)
+    r_vet = 1000.0 * sum(r["defects"] for r in m_vet) / sum(r["hours"] for r in m_vet)
+    cutoff_s2 = {}
+    for c in cells:
+        cp = data["cell_plan_2027"][c]
+        ns = [st["cum_shifts"] for st in data["s2_dec26_active"][c]] + [0.0] * max(0, cp["planned_seats_2027"] - len(data["s2_dec26_active"][c]))
+        cutoff_s2[c] = float(np.mean([r_nov if x < 120 else r_vet for x in ns]))
+
     shortcuts = dict(
         direct=obs26,
         rigorous=_proj({c: 0.0 for c in cells}, fn_exp),
         ofs=_proj({c: q_pool for c in cells}, fn_exp),
-        cutoff=_proj({c: (0.22 if q_cert[c] >= 0.35 else 0.0) for c in cells}, fn_exp),
-        over=_proj({c: min(q_cert[c] * 1.65 + 0.14, 0.85) for c in cells}, fn_exp),
+        cutoff=cutoff_s2,
+        over=_proj({c: min(q_cert[c] * 1.90 + 0.14, 0.92) for c in cells}, fn_exp),
     )
     meta = dict(
         err_asym=ea, err_nov=en, tau_shifts=tau,
@@ -925,487 +1057,453 @@ def fit_step2(data):
 
 
 # =============================================================================
-# STEP 3: LEFT-TRUNCATED MINER IMPACT-CYCLE WEAR-OUT SURVIVAL
+# STEP 3: DEBIASED BEARING WEAR + CAMPAIGN-CORRELATED CONVEX A(8) TAIL
 # =============================================================================
 
-def _weib_share(c0, dc, k, eta):
-    if dc <= 1e-9:
-        return 1.0
-    g = np.linspace(0.0, float(dc), 160)
-    S = np.exp(-(((float(c0) + g) / eta) ** k - (float(c0) / eta) ** k))
-    return float(np.trapezoid(S, g) / float(dc))
+def _fit_wear_curve(spot_checks, form="power"):
+    u = np.array([r["u_days"] for r in spot_checks], dtype=float)
+    y = np.array([r["measured_ahv"] for r in spot_checks], dtype=float)
+    if form == "power":
+        def sse(p):
+            a0, cw, pw = p[0], np.exp(p[1]), np.exp(p[2])
+            return float(np.sum((y - (a0 + cw * ((u / 180.0) ** pw))) ** 2))
+        res = minimize(sse, [2.8, np.log(5.5), np.log(1.8)], method="Nelder-Mead", options={"maxiter": 4000})
+        a0, cw, pw = float(res.x[0]), float(np.exp(res.x[1])), float(np.exp(res.x[2]))
+        fn = lambda x: a0 + cw * ((np.maximum(np.asarray(x, dtype=float), 0.0) / 180.0) ** pw)
+        r2 = 1.0 - float(np.sum((y - fn(u)) ** 2) / np.sum((y - np.mean(y)) ** 2))
+        return fn, (a0, cw, pw, r2)
+    if form == "quad":
+        X = np.column_stack([np.ones_like(u), u / 180.0, (u / 180.0) ** 2])
+        b, *_ = np.linalg.lstsq(X, y, rcond=None)
+        return (lambda x: b[0] + b[1] * (np.asarray(x, dtype=float) / 180.0) + b[2] * ((np.asarray(x, dtype=float) / 180.0) ** 2)), tuple(b)
+    if form == "cubic":
+        X = np.column_stack([np.ones_like(u), u / 180.0, (u / 180.0) ** 2, (u / 180.0) ** 3])
+        b, *_ = np.linalg.lstsq(X, y, rcond=None)
+        return (lambda x: b[0] + b[1] * (np.asarray(x, dtype=float) / 180.0) + b[2] * ((np.asarray(x, dtype=float) / 180.0) ** 2) + b[3] * ((np.asarray(x, dtype=float) / 180.0) ** 3)), tuple(b)
+    edges = [0.0, 12.0, 32.0, 60.0, 90.0, 120.0, 150.0, 175.0, 260.0]
+    knots, vals = [], []
+    for i in range(len(edges) - 1):
+        mk = (u >= edges[i]) & (u < edges[i + 1])
+        if np.any(mk):
+            knots.append(float(np.mean(u[mk])))
+            vals.append(float(np.mean(y[mk])))
+    knots, vals = np.array(knots), np.array(vals)
+    return (lambda x: np.interp(np.asarray(x, dtype=float), knots, vals)), tuple(vals)
 
 
-def _fit_lt_weib(a_ev, t_ev, a_ce, t_ce, left_trunc=True):
-    a_ev, t_ev = np.asarray(a_ev, dtype=float), np.asarray(t_ev, dtype=float)
-    a_ce, t_ce = np.asarray(a_ce, dtype=float), np.asarray(t_ce, dtype=float)
-    s0 = max(float(np.median(t_ev)), 0.5)
+def _fit_dose_response(weeks, a_fn, form="a8_power"):
+    u = np.array([r["u_days"] for r in weeks], dtype=float)
+    t = np.array([r["t_hrs"] for r in weeks], dtype=float)
+    hk = np.array([r["hours"] / 1000.0 for r in weeks], dtype=float)
+    y = np.array([r["vib_events"] for r in weeks], dtype=float)
+    a_hat = np.maximum(a_fn(u), 1.0)
+    a8 = a_hat * np.sqrt(t / 8.0)
 
-    def nll(p):
-        k = float(np.exp(p[0]))
-        eta = float(np.exp(p[1]))
-        ll_ev = np.sum(np.log(k / eta) + (k - 1.0) * np.log(np.maximum(t_ev / eta, 1e-9)) - (t_ev / eta) ** k)
-        ll_ce = -np.sum((t_ce / eta) ** k)
-        if left_trunc:
-            ll_ev += np.sum((a_ev / eta) ** k)
-            ll_ce += np.sum((a_ce / eta) ** k)
-        return -float(ll_ev + ll_ce)
+    if form == "a8_power":
+        def nll(p):
+            r0, kd, th, pw = np.exp(p[0]), np.exp(p[1]), p[2], np.exp(p[3])
+            lam = hk * (r0 + kd * (np.maximum(a8 - th, 0.0) ** pw))
+            return float(np.sum(lam - y * np.log(np.maximum(lam, 1e-12))))
+        res = minimize(nll, [np.log(2.2), np.log(4.2), 2.5, np.log(1.8)], method="Nelder-Mead", options={"maxiter": 5000})
+        r0, kd, th, pw = float(np.exp(res.x[0])), float(np.exp(res.x[1])), float(res.x[2]), float(np.exp(res.x[3]))
+        return (lambda a_v, t_v: r0 + kd * (np.maximum(a_v * np.sqrt(t_v / 8.0) - th, 0.0) ** pw)), (r0, kd, th, pw)
 
-    res = minimize(nll, [np.log(2.2), np.log(s0)], method="Nelder-Mead", options={"maxiter": 3000})
-    return float(np.exp(res.x[0])), float(np.exp(res.x[1]))
+    if form == "a8_fixed_250":
+        def nll(p):
+            r0, kd, pw = np.exp(p[0]), np.exp(p[1]), np.exp(p[2])
+            lam = hk * (r0 + kd * (np.maximum(a8 - 2.50, 0.0) ** pw))
+            return float(np.sum(lam - y * np.log(np.maximum(lam, 1e-12))))
+        res = minimize(nll, [np.log(2.2), np.log(4.2), np.log(1.8)], method="Nelder-Mead", options={"maxiter": 4000})
+        r0, kd, pw = float(np.exp(res.x[0])), float(np.exp(res.x[1])), float(np.exp(res.x[2]))
+        return (lambda a_v, t_v: r0 + kd * (np.maximum(a_v * np.sqrt(t_v / 8.0) - 2.50, 0.0) ** pw)), (r0, kd, 2.50, pw)
 
+    if form == "a8_quad_free":
+        def nll(p):
+            r0, kd, th = np.exp(p[0]), np.exp(p[1]), p[2]
+            lam = hk * (r0 + kd * (np.maximum(a8 - th, 0.0) ** 2))
+            return float(np.sum(lam - y * np.log(np.maximum(lam, 1e-12))))
+        res = minimize(nll, [np.log(2.2), np.log(3.5), 2.5], method="Nelder-Mead", options={"maxiter": 4000})
+        r0, kd, th = float(np.exp(res.x[0])), float(np.exp(res.x[1])), float(res.x[2])
+        return (lambda a_v, t_v: r0 + kd * (np.maximum(a_v * np.sqrt(t_v / 8.0) - th, 0.0) ** 2)), (r0, kd, th)
 
-def _fit_lt_gamma(a_ev, t_ev, a_ce, t_ce):
-    a_ev, t_ev = np.asarray(a_ev, dtype=float), np.asarray(t_ev, dtype=float)
-    a_ce, t_ce = np.asarray(a_ce, dtype=float), np.asarray(t_ce, dtype=float)
-    def nll(p):
-        a, sc = float(np.exp(p[0])), float(np.exp(p[1]))
-        ll = (
-            np.sum(stats.gamma.logpdf(t_ev, a=a, scale=sc) - stats.gamma.logsf(a_ev, a=a, scale=sc))
-            + np.sum(stats.gamma.logsf(t_ce, a=a, scale=sc) - stats.gamma.logsf(a_ce, a=a, scale=sc))
-        )
-        return -float(ll) if np.isfinite(ll) else 1e12
-    res = minimize(nll, [np.log(3.5), np.log(0.6)], method="Nelder-Mead", options={"maxiter": 3000})
-    return float(np.exp(res.x[0])), float(np.exp(res.x[1]))
+    if form == "a8_softplus":
+        def nll(p):
+            r0, kd, th, s = np.exp(p[0]), np.exp(p[1]), p[2], np.exp(p[3])
+            sp = s * np.log1p(np.exp(np.clip((a8 - th) / s, -20.0, 20.0)))
+            lam = hk * (r0 + kd * (sp ** 1.85))
+            return float(np.sum(lam - y * np.log(np.maximum(lam, 1e-12))))
+        res = minimize(nll, [np.log(2.1), np.log(4.2), 2.5, np.log(0.25)], method="Nelder-Mead", options={"maxiter": 5000})
+        r0, kd, th, s = float(np.exp(res.x[0])), float(np.exp(res.x[1])), float(res.x[2]), float(np.exp(res.x[3]))
+        return (lambda a_v, t_v: r0 + kd * ((s * np.log1p(np.exp(np.clip((a_v * np.sqrt(t_v / 8.0) - th) / s, -20, 20)))) ** 1.85)), (r0, kd, th, s)
 
+    if form == "a8_spline":
+        ks = [2.0, 3.0, 4.0, 5.2]
+        X = np.column_stack([np.ones_like(a8), a8] + [np.maximum(a8 - k, 0.0) ** 2 for k in ks])
+        def nll(b):
+            lam = hk * np.maximum(X @ b, 0.2)
+            return float(np.sum(lam - y * np.log(np.maximum(lam, 1e-12))))
+        res = minimize(nll, np.array([2.0, 0.0, 1.5, 1.5, 1.5, 1.5]), method="Nelder-Mead", options={"maxiter": 6000})
+        b = res.x
+        def fn(a_v, t_v):
+            z = a_v * np.sqrt(t_v / 8.0)
+            Xm = np.column_stack([np.ones_like(z), z] + [np.maximum(z - k, 0.0) ** 2 for k in ks])
+            return np.maximum(Xm @ b, 0.2)
+        return fn, tuple(b)
 
-def _fit_lt_lognorm(a_ev, t_ev, a_ce, t_ce):
-    a_ev, t_ev = np.asarray(a_ev, dtype=float), np.asarray(t_ev, dtype=float)
-    a_ce, t_ce = np.asarray(a_ce, dtype=float), np.asarray(t_ce, dtype=float)
-    def nll(p):
-        s, sc = float(np.exp(p[0])), float(np.exp(p[1]))
-        ll = (
-            np.sum(stats.lognorm.logpdf(t_ev, s=s, scale=sc) - stats.lognorm.logsf(a_ev, s=s, scale=sc))
-            + np.sum(stats.lognorm.logsf(t_ce, s=s, scale=sc) - stats.lognorm.logsf(a_ce, s=s, scale=sc))
-        )
-        return -float(ll) if np.isfinite(ll) else 1e12
-    res = minimize(nll, [np.log(0.55), np.log(1.8)], method="Nelder-Mead", options={"maxiter": 3000})
-    return float(np.exp(res.x[0])), float(np.exp(res.x[1]))
-
-
-def _fit_lt_loglogis(a_ev, t_ev, a_ce, t_ce):
-    a_ev, t_ev = np.asarray(a_ev, dtype=float), np.asarray(t_ev, dtype=float)
-    a_ce, t_ce = np.asarray(a_ce, dtype=float), np.asarray(t_ce, dtype=float)
-    def nll(p):
-        b, al = float(np.exp(p[0])), float(np.exp(p[1]))
-        lse_ev = -np.log1p((a_ev / al) ** b)
-        lf_ev = np.log(b / al) + (b - 1.0) * np.log(np.maximum(t_ev / al, 1e-9)) - 2.0 * np.log1p((t_ev / al) ** b)
-        ls_ce = -np.log1p((t_ce / al) ** b)
-        lse_ce = -np.log1p((a_ce / al) ** b)
-        return -float(np.sum(lf_ev - lse_ev) + np.sum(ls_ce - lse_ce))
-    res = minimize(nll, [np.log(3.0), np.log(1.8)], method="Nelder-Mead", options={"maxiter": 3000})
-    return float(np.exp(res.x[0])), float(np.exp(res.x[1]))
-
-
-def _fit_lt_pwe(a_ev, t_ev, a_ce, t_ce, knots=(0.0, 1.0, 2.0, 3.0, 4.0, 9.0)):
-    a_ev, t_ev = np.asarray(a_ev, dtype=float), np.asarray(t_ev, dtype=float)
-    a_ce, t_ce = np.asarray(a_ce, dtype=float), np.asarray(t_ce, dtype=float)
-    a_all, t_all = np.concatenate([a_ev, a_ce]), np.concatenate([t_ev, t_ce])
-    rates = np.zeros(len(knots) - 1, dtype=float)
-    for bi in range(len(knots) - 1):
-        lo, hi = knots[bi], knots[bi + 1]
-        exp_b = float(np.sum(np.maximum(np.minimum(t_all, hi) - np.maximum(a_all, lo), 0.0)))
-        ev_b = float(np.sum((t_ev > lo) & (t_ev <= hi)))
-        rates[bi] = max(ev_b, 0.25) / max(exp_b, 1e-4)
-    return knots, rates
-
-
-def _pwe_share(c0, dc, knots, rates):
-    if dc <= 1e-9:
-        return 1.0
-    def ch(x):
-        s = 0.0
-        for bi in range(len(rates)):
-            lo, hi = knots[bi], knots[bi + 1]
-            if x > lo:
-                s += rates[bi] * (min(x, hi) - lo)
-        return s
-    h0 = ch(c0)
-    g = np.linspace(0.0, float(dc), 120)
-    return float(np.trapezoid([np.exp(-(ch(c0 + x) - h0)) for x in g], g) / float(dc))
-
-
-def _lt_km_share(a_ev, t_ev, a_ce, t_ce, c0, dc, nelson_aalen=False, flat_tail=False):
-    a_ev, t_ev = np.asarray(a_ev, dtype=float), np.asarray(t_ev, dtype=float)
-    a_ce, t_ce = np.asarray(a_ce, dtype=float), np.asarray(t_ce, dtype=float)
-    a_all, t_all = np.concatenate([a_ev, a_ce]), np.concatenate([t_ev, t_ce])
-    ev_t = np.sort(np.unique(t_ev))
-    t_pts, s_vals = [0.0], [1.0]
-    s_cur, ch_cur = 1.0, 0.0
-    for ti in ev_t:
-        nr = float(np.sum((a_all < ti) & (t_all >= ti)))
-        di = float(np.sum(t_ev == ti))
-        if nr >= 1.0:
-            if nelson_aalen:
-                ch_cur += di / nr
-                s_cur = float(np.exp(-ch_cur))
-            else:
-                s_cur *= max(1.0 - di / nr, 1e-6)
-        t_pts.append(float(ti))
-        s_vals.append(s_cur)
-    t_pts, s_vals = np.array(t_pts), np.array(s_vals)
-    mt, sm = t_pts[-1], max(s_vals[-1], 1e-4)
-    tlam = max(-np.log(sm) / max(mt, 1.0), 0.35) * 2.0
-    def _S(x):
-        if x <= mt:
-            return float(s_vals[max(int(np.searchsorted(t_pts, x, side="right")) - 1, 0)])
-        return float(sm) if flat_tail else float(sm * np.exp(-tlam * (x - mt)))
-    s0 = max(_S(c0), 1e-6)
-    g = np.linspace(0.0, float(dc), 120)
-    return float(np.trapezoid([min(_S(c0 + x) / s0, 1.0) for x in g], g) / float(dc))
+    qs = np.unique(np.quantile(a8, np.linspace(0.0, 1.0, 17)))
+    qs[0] -= 0.01
+    qs[-1] += 0.01
+    mids, rates = [], []
+    for i in range(len(qs) - 1):
+        mk = (a8 >= qs[i]) & (a8 < qs[i + 1])
+        if np.sum(mk) >= 8:
+            mids.append(float(np.mean(a8[mk])))
+            rates.append(float(np.sum(y[mk]) / max(np.sum(hk[mk]), 1e-6)))
+    mids, rates = np.array(mids), np.array(rates)
+    def fn(a_v, t_v):
+        z = a_v * np.sqrt(t_v / 8.0)
+        out = np.interp(z, mids, rates)
+        if len(mids) >= 2:
+            sl = max((rates[-1] - rates[-2]) / max(mids[-1] - mids[-2], 0.05), 0.0)
+            out = np.where(z > mids[-1], rates[-1] + sl * (z - mids[-1]), out)
+        return out
+    return fn, (mids, rates)
 
 
 def fit_step3(data):
     cells = data["cells"]
-    exp_mo = data["s3_exposure_mo"]
-    r_leg = 1000.0 * sum(r["vib_legacy"] for r in exp_mo) / sum(r["legacy_hours"] for r in exp_mo)
-    r_dc = 1000.0 * sum(r["vib_dc"] for r in exp_mo) / sum(r["dc_hours"] for r in exp_mo)
-    exp26 = [r for r in exp_mo if r["month"] >= 24]
-    r_leg_26 = 1000.0 * sum(r["vib_legacy"] for r in exp26) / sum(r["legacy_hours"] for r in exp26)
-    r_dc_26 = 1000.0 * sum(r["vib_dc"] for r in exp26) / sum(r["dc_hours"] for r in exp26)
+    wks_all = data["s3_weeks"]
+    wks_2526 = [r for r in wks_all if r["year"] in (2025, 2026)]
+    sc_all = data["s3_spot_checks"]
+    sc_2526 = [r for r in sc_all if r["year"] in (2025, 2026)]
 
-    r_leg_eb, r_dc_eb = {}, {}
-    r_leg_fe, r_dc_fe = {}, {}
-    for c in cells:
-        sub = [r for r in exp_mo if r["cell_id"] == c]
-        lh = sum(r["legacy_hours"] for r in sub)
-        dh = sum(r["dc_hours"] for r in sub)
-        vl = sum(r["vib_legacy"] for r in sub)
-        vd = sum(r["vib_dc"] for r in sub)
-        r_leg_eb[c] = (1000.0 * vl + 25.0 * r_leg) / (lh + 25.0) if lh > 0 else r_leg
-        r_dc_eb[c] = (1000.0 * vd + 25.0 * r_dc) / (dh + 25.0) if dh > 0 else r_dc
-        r_leg_fe[c] = (1000.0 * vl / lh) if lh > 100.0 else r_leg
-        r_dc_fe[c] = (1000.0 * vd / dh) if dh > 100.0 else r_dc
-
-    rems = data["s3_removals"]
-    leg_act = [t for t in data["s3_active_fleet"] if t["tool_generation"] == "LEGACY_PNEUMATIC"]
-    a_ev_c, t_ev_c = [r["entry_cyc"] for r in rems], [r["fail_cyc"] for r in rems]
-    a_ce_c, t_ce_c = [t["entry_cyc"] for t in leg_act], [t["cum_cyc"] for t in leg_act]
-    a_ev_h, t_ev_h = [r["entry_hrs"] for r in rems], [r["fail_hrs"] for r in rems]
-    a_ce_h, t_ce_h = [t["entry_hrs"] for t in leg_act], [t["cum_hrs"] for t in leg_act]
-
-    k_lt, eta_lt = _fit_lt_weib(a_ev_c, t_ev_c, a_ce_c, t_ce_c, left_trunc=True)
-    ga_a, ga_sc = _fit_lt_gamma(a_ev_c, t_ev_c, a_ce_c, t_ce_c)
-    ln_s, ln_sc = _fit_lt_lognorm(a_ev_c, t_ev_c, a_ce_c, t_ce_c)
-    ll_b, ll_al = _fit_lt_loglogis(a_ev_c, t_ev_c, a_ce_c, t_ce_c)
-    pwe_k, pwe_r = _fit_lt_pwe(a_ev_c, t_ev_c, a_ce_c, t_ce_c)
-
-    # Recent 2025-2026 CMMS window left-truncated Weibull
-    d_25 = dt.date(2025, 1, 1)
-    d_26 = dt.date(2026, 12, 31)
-    rems_25 = [r for r in rems if r["rem_year"] >= 2025]
-    a_ev_25, t_ev_25 = [], []
-    for r in rems_25:
-        ed = dt.date.fromisoformat(r["entry_date"])
-        rd = dt.date.fromisoformat(r["removal_date"])
-        if ed < d_25:
-            frac = float((d_25 - ed).days) / max(float((rd - ed).days), 1.0)
-            a_ev_25.append(r["entry_cyc"] + frac * (r["fail_cyc"] - r["entry_cyc"]))
-        else:
-            a_ev_25.append(r["entry_cyc"])
-        t_ev_25.append(r["fail_cyc"])
-    a_ce_25 = []
-    for t in leg_act:
-        ed = dt.date.fromisoformat(t["entry_date"])
-        if ed < d_25:
-            frac = float((d_25 - ed).days) / max(float((d_26 - ed).days), 1.0)
-            a_ce_25.append(t["entry_cyc"] + frac * (t["cum_cyc"] - t["entry_cyc"]))
-        else:
-            a_ce_25.append(t["entry_cyc"])
-    k_25, eta_25 = _fit_lt_weib(a_ev_25, t_ev_25, a_ce_25, t_ce_c, left_trunc=True)
-
-    def _proj(share_fn, rate_mode="pool"):
-        out, shares = {}, {}
+    def proj_s3(a_fn, h_fn, mean_plugin=False, daily=False):
+        out = {}
         for c in cells:
-            sp = data["s3_plan_2027"][c]
-            n_tot = sp["legacy_dec_2026"] + sp["dc_dec_2026"]
-            leg_c = [t for t in leg_act if t["cell_id"] == c]
-            f_leg = sum(share_fn(t, sp) for t in leg_c) / float(n_tot)
-            shares[c] = f_leg
-            if rate_mode == "eb":
-                rl, rd = r_leg_eb[c], r_dc_eb[c]
-            elif rate_mode == "fe":
-                rl, rd = r_leg_fe[c], r_dc_fe[c]
-            elif rate_mode == "pool26":
-                rl, rd = r_leg_26, r_dc_26
+            sch = data["s3_2027_sched"][c]
+            t_wk = sch["t_wk"]
+            if daily:
+                day_rates = []
+                for w_i in range(len(t_wk)):
+                    u_start = max(sch["u_wk"][w_i] - 3.5, 0.0)
+                    us_d = u_start + np.arange(7, dtype=float) + 0.5
+                    a_d = np.maximum(a_fn(us_d), 1.0)
+                    day_rates.append(float(np.mean(h_fn(a_d, np.full(7, t_wk[w_i])))))
+                out[c] = float(np.mean(day_rates))
             else:
-                rl, rd = r_leg, r_dc
-            out[c] = float(f_leg * rl + (1.0 - f_leg) * rd)
-        return out, shares
+                a_wk = np.maximum(a_fn(sch["u_wk"]), 1.0)
+                if mean_plugin:
+                    out[c] = float(h_fn(np.array([np.mean(a_wk)]), np.array([np.mean(t_wk)]))[0])
+                else:
+                    out[c] = float(np.mean(h_fn(a_wk, t_wk)))
+        return out
 
-    gold, gold_shares = _proj(lambda t, sp: _weib_share(t["cum_cyc"], sp["duty_c_2027"], k_lt, eta_lt))
-    variants = {
-        "V_S3_lt_weibull_cyc": gold,
-        "V_S3_lt_gamma_cyc": _proj(lambda t, sp: float(np.trapezoid(
-            np.minimum(stats.gamma.sf(t["cum_cyc"] + np.linspace(0, sp["duty_c_2027"], 120), a=ga_a, scale=ga_sc)
-                       / max(float(stats.gamma.sf(t["cum_cyc"], a=ga_a, scale=ga_sc)), 1e-12), 1.0),
-            np.linspace(0, sp["duty_c_2027"], 120)) / sp["duty_c_2027"]))[0],
-        "V_S3_lt_lognorm_cyc": _proj(lambda t, sp: float(np.trapezoid(
-            np.minimum(stats.lognorm.sf(t["cum_cyc"] + np.linspace(0, sp["duty_c_2027"], 120), s=ln_s, scale=ln_sc)
-                       / max(float(stats.lognorm.sf(t["cum_cyc"], s=ln_s, scale=ln_sc)), 1e-12), 1.0),
-            np.linspace(0, sp["duty_c_2027"], 120)) / sp["duty_c_2027"]))[0],
-        "V_S3_lt_loglogis_cyc": _proj(lambda t, sp: float(np.trapezoid(
-            np.minimum((1.0 / (1.0 + ((t["cum_cyc"] + np.linspace(0, sp["duty_c_2027"], 120)) / ll_al) ** ll_b))
-                       / max(1.0 / (1.0 + (t["cum_cyc"] / ll_al) ** ll_b), 1e-12), 1.0),
-            np.linspace(0, sp["duty_c_2027"], 120)) / sp["duty_c_2027"]))[0],
-        "V_S3_lt_pwe_cyc": _proj(lambda t, sp: _pwe_share(t["cum_cyc"], sp["duty_c_2027"], pwe_k, pwe_r))[0],
-        "V_S3_lt_km_cyc": _proj(lambda t, sp: _lt_km_share(a_ev_c, t_ev_c, a_ce_c, t_ce_c, t["cum_cyc"], sp["duty_c_2027"], False, False))[0],
-        "V_S3_lt_km_flat": _proj(lambda t, sp: _lt_km_share(a_ev_c, t_ev_c, a_ce_c, t_ce_c, t["cum_cyc"], sp["duty_c_2027"], False, True))[0],
-        "V_S3_lt_na_cyc": _proj(lambda t, sp: _lt_km_share(a_ev_c, t_ev_c, a_ce_c, t_ce_c, t["cum_cyc"], sp["duty_c_2027"], True, False))[0],
-        "V_S3_eb_cell_rates": _proj(lambda t, sp: _weib_share(t["cum_cyc"], sp["duty_c_2027"], k_lt, eta_lt), "eb")[0],
-        "V_S3_cell_fe_poisson": _proj(lambda t, sp: _weib_share(t["cum_cyc"], sp["duty_c_2027"], k_lt, eta_lt), "fe")[0],
-        "V_S3_vib_rates_2026": _proj(lambda t, sp: _weib_share(t["cum_cyc"], sp["duty_c_2027"], k_lt, eta_lt), "pool26")[0],
-        "V_S3_recent_2526": _proj(lambda t, sp: _weib_share(t["cum_cyc"], sp["duty_c_2027"], k_25, eta_25))[0],
-    }
+    a_pow, p_wear = _fit_wear_curve(sc_all, form="power")
+    h_pow, p_dose = _fit_dose_response(wks_all, a_pow, form="a8_power")
+    gold = proj_s3(a_pow, h_pow)
+
+    a_quad, _ = _fit_wear_curve(sc_all, form="quad")
+    a_cub, _ = _fit_wear_curve(sc_all, form="cubic")
+    a_bin, _ = _fit_wear_curve(sc_all, form="binned")
+    h_quad, _ = _fit_dose_response(wks_all, a_pow, form="a8_quad_free")
+    h_soft, _ = _fit_dose_response(wks_all, a_pow, form="a8_softplus")
+    h_spl, _ = _fit_dose_response(wks_all, a_pow, form="a8_spline")
+    h_bin, _ = _fit_dose_response(wks_all, a_pow, form="binned_a8")
+    h_250, _ = _fit_dose_response(wks_all, a_pow, form="a8_fixed_250")
+    a_2526, _ = _fit_wear_curve(sc_2526, form="power")
+    h_2526, _ = _fit_dose_response(wks_2526, a_2526, form="a8_power")
+
+    variants = dict(
+        V_S3_gold_pow_a8=gold,
+        V_S3_quad_wear=proj_s3(a_quad, _fit_dose_response(wks_all, a_quad, form="a8_power")[0]),
+        V_S3_cubic_wear=proj_s3(a_cub, _fit_dose_response(wks_all, a_cub, form="a8_power")[0]),
+        V_S3_binned_wear=proj_s3(a_bin, _fit_dose_response(wks_all, a_bin, form="a8_power")[0]),
+        V_S3_quad_hinge=proj_s3(a_pow, h_quad),
+        V_S3_softplus=proj_s3(a_pow, h_soft),
+        V_S3_a8_spline=proj_s3(a_pow, h_spl),
+        V_S3_binned_a8=proj_s3(a_pow, h_bin),
+        V_S3_rec2526=proj_s3(a_2526, h_2526),
+        V_S3_fixed_iso_250=proj_s3(a_pow, h_250),
+        V_S3_daily_eval=proj_s3(a_pow, h_pow, daily=True),
+    )
+
+    # Empirical proof that routine lubrication/switch checks do NOT reset bearing wear
+    u_ov_all = np.array([r["u_days"] for r in sc_all], dtype=float)
+    u_any_all = np.array([r["u_any_wo"] for r in sc_all], dtype=float)
+    y_sc_all = np.array([r["measured_ahv"] for r in sc_all], dtype=float)
+    r2_ov = float(p_wear[3])
+    # Fit same power curve using u_any_wo (if someone falsely treated lubrication/switch as overhaul)
+    def _sse_any(p):
+        return float(np.sum((y_sc_all - (p[0] + np.exp(p[1]) * ((u_any_all / 180.0) ** np.exp(p[2])))) ** 2))
+    res_any = minimize(_sse_any, [2.8, np.log(5.5), np.log(1.8)], method="Nelder-Mead", options={"maxiter": 3000})
+    pred_any = res_any.x[0] + np.exp(res_any.x[1]) * ((u_any_all / 180.0) ** np.exp(res_any.x[2]))
+    r2_any_wo = 1.0 - float(np.sum((y_sc_all - pred_any) ** 2) / np.sum((y_sc_all - np.mean(y_sc_all)) ** 2))
+    frac_sc_post18 = float(np.mean(u_ov_all <= 18.0))
 
     # Shortcuts
+    raw_sc_mean = {c: float(np.mean([r["measured_ahv"] for r in sc_all if r["cell_id"] == c])) for c in cells}
+    hk_all = np.array([r["hours"] / 1000.0 for r in wks_all])
+    y_all = np.array([r["vib_events"] for r in wks_all], dtype=float)
+    t_all = np.array([r["t_hrs"] for r in wks_all])
+    a_raw_all = np.array([raw_sc_mean[r["cell_id"]] for r in wks_all])
+    X_lin = np.column_stack([np.ones_like(t_all), t_all, a_raw_all])
+    def nll_lin(b):
+        eta = np.clip(X_lin @ b, -8, 8)
+        mu = hk_all * np.exp(eta)
+        return float(np.sum(mu - y_all * (np.log(hk_all) + eta))), X_lin.T @ (mu - y_all)
+    b_lin = minimize(nll_lin, [0.5, 0.3, 0.1], jac=True, method="L-BFGS-B").x
+    naive_lin = {c: float(np.exp(b_lin[0] + b_lin[1] * float(np.mean(data["s3_2027_sched"][c]["t_wk"])) + b_lin[2] * raw_sc_mean[c])) for c in cells}
+    ofs_mean = proj_s3(a_pow, h_pow, mean_plugin=True)
+
     obs26 = {}
     for c in cells:
-        sub = [r for r in exp_mo if r["cell_id"] == c and r["month"] >= 24]
-        obs26[c] = 1000.0 * sum(r["vib_legacy"] + r["vib_dc"] for r in sub) / sum(r["legacy_hours"] + r["dc_hours"] for r in sub)
+        sub26 = [r for r in wks_all if r["cell_id"] == c and r["year"] == 2026]
+        obs26[c] = 1000.0 * sum(r["vib_events"] for r in sub26) / sum(r["hours"] for r in sub26)
 
-    k_r116, eta_r116 = _fit_lt_weib(a_ev_h, t_ev_h, a_ce_h, t_ce_h, left_trunc=False)
-    k_nolt_c, eta_nolt_c = _fit_lt_weib(a_ev_c, t_ev_c, a_ce_c, t_ce_c, left_trunc=False)
-    k_lth, eta_lth = _fit_lt_weib(a_ev_h, t_ev_h, a_ce_h, t_ce_h, left_trunc=True)
+    mk_t = t_all >= 4.0
+    rt_hi, rt_lo = float(np.sum(y_all[mk_t]) / np.sum(hk_all[mk_t])), float(np.sum(y_all[~mk_t]) / np.sum(hk_all[~mk_t]))
+    cutoff_s3 = {c: float(np.mean(np.where(data["s3_2027_sched"][c]["t_wk"] >= 4.0, rt_hi, rt_lo))) for c in cells}
+    over_s3 = {c: float(max(gold[c] * 1.45, obs26[c] * 1.15)) for c in cells}
 
-    shortcuts = dict(
-        direct=obs26,
-        rigorous=_proj(lambda t, sp: _weib_share(t["cum_hrs"], sp["duty_h_2027"], k_r116, eta_r116))[0],
-        ofs=_proj(lambda t, sp: _weib_share(t["cum_cyc"], sp["duty_c_2027"], k_nolt_c, eta_nolt_c))[0],
-        cutoff=_proj(lambda t, sp: _weib_share(t["cum_hrs"], sp["duty_h_2027"], k_lth, eta_lth))[0],
-        over={c: float(r_dc) for c in cells},
-    )
+    # Cell-level 2027 schedule diagnostics (mean a_hv, mean A(8), peak A(8), weeks A(8) > threshold)
+    sched_diag = {}
+    for c in cells:
+        sch = data["s3_2027_sched"][c]
+        a_w = a_pow(sch["u_wk"])
+        a8_w = a_w * np.sqrt(sch["t_wk"] / 8.0)
+        sched_diag[c] = dict(
+            mean_u=round(float(np.mean(sch["u_wk"])), 1),
+            max_u=round(float(np.max(sch["u_wk"])), 1),
+            mean_t=round(float(np.mean(sch["t_wk"])), 2),
+            max_t=round(float(np.max(sch["t_wk"])), 2),
+            mean_ahv=round(float(np.mean(a_w)), 2),
+            mean_a8=round(float(np.mean(a8_w)), 2),
+            max_a8=round(float(np.max(a8_w)), 2),
+            wks_above_th=int(np.sum(a8_w > p_dose[2])),
+        )
+
     meta = dict(
-        r_legacy=r_leg, r_dc=r_dc,
-        k_lt=k_lt, eta_lt=eta_lt,
-        k_r116=k_r116, eta_r116=eta_r116,
-        k_nolt_c=k_nolt_c, eta_nolt_c=eta_nolt_c,
-        k_lth=k_lth, eta_lth=eta_lth,
-        leg_shares=gold_shares,
-        f3_fleet25_n=len(data["s3_active_dec25"]),
+        a0=float(p_wear[0]), c_wear=float(p_wear[1]), p_wear=float(p_wear[2]), r2_wear_ov=r2_ov, r2_wear_any_wo=r2_any_wo,
+        frac_sc_post18=frac_sc_post18,
+        r_base=float(p_dose[0]), k_dose=float(p_dose[1]), a8_thresh=float(p_dose[2]), p_dose=float(p_dose[3]),
+        raw_sc_mean={c: round(v, 2) for c, v in raw_sc_mean.items()},
         obs26=obs26,
+        sched_diag=sched_diag,
     )
+    shortcuts = dict(direct=obs26, rigorous=naive_lin, ofs=ofs_mean, cutoff=cutoff_s3, over=over_s3)
     return gold, variants, meta, shortcuts
 
 
 # =============================================================================
-# OUT-OF-TIME 2026 FALSIFICATION (F1, F2, F3 - ZERO 2027 TARGET OBSERVED)
+# HELD-OUT 2026 NATIVE-UNIT FALSIFICATION CHECKS (F1, F2, F3)
 # =============================================================================
 
-def compute_falsification(data):
+def run_falsification_2026(data):
     cells = data["cells"]
-    n_c = len(cells)
-    d = data["s1_arrays"]
-    mk_tr = (d["yr"] <= 2025)
-    mk_26 = (d["yr"] == 2026)
+    nc = len(cells)
+    n_off = len(data["officers"])
 
-    c_tr, xa_tr, xb_tr, id_tr, hk_tr, y_tr = (
-        d["c_idx"][mk_tr], d["x_a"][mk_tr], d["x_b"][mk_tr], d["is_dual"][mk_tr], d["hrs_k"][mk_tr], d["y"][mk_tr]
-    )
-    _, bn_tr = _fit_fe_poisson_slope(c_tr, xa_tr, hk_tr, y_tr, n_c)
-    s2e_tr = 0.5 * float(np.var(xa_tr[id_tr] - xb_tr[id_tr], ddof=1))
-    dm_tr = np.concatenate([xa_tr[c_tr == ci] - np.mean(xa_tr[c_tr == ci]) for ci in range(n_c)])
-    vt_tr = float(np.var(dm_tr, ddof=n_c))
-    b_rc_tr = bn_tr / max((vt_tr - s2e_tr) / vt_tr, 0.1)
-    xbar_tr = np.where(id_tr, 0.5 * (xa_tr + xb_tr), xa_tr)
-    _, b_ofs_tr = _fit_fe_poisson_slope(c_tr, xbar_tr, hk_tr, y_tr, n_c)
-    _, b_cut_tr = _fit_fe_poisson_slope(c_tr[id_tr], xbar_tr[id_tr], hk_tr[id_tr], y_tr[id_tr], n_c)
+    # --- F1: Fit S1 on 2024-2025, evaluate on 2026 cell x lock_band clinic-anchored MSD rate ---
+    w1_2425 = [r for r in data["s1_weeks"] if r["year"] in (2024, 2025)]
+    w1_26 = [r for r in data["s1_weeks"] if r["year"] == 2026]
+    cap_24 = _s1_fit_capture(w1_2425, n_off, mode="loglin")
+    _, m24 = _s1_project(w1_2425, cap_24, data, mode="pooled_beta")
+    c24 = np.array([r["cell_idx"] for r in w1_2425], dtype=int)
+    h24 = np.array([r["heavy_share"] for r in w1_2425], dtype=float)
+    hk24 = np.array([r["hours"] for r in w1_2425], dtype=float) / 1000.0
+    y24_e = np.array([r["ehs_tot"] for r in w1_2425], dtype=float)
+    y24_u = np.array([r["union_tot"] for r in w1_2425], dtype=float)
+    al_r24, bh_r24 = _fit_poisson_offset(c24, h24, np.log(hk24), y24_e, nc)
+    al_u24, bh_u24 = _fit_poisson_offset(c24, h24, np.log(hk24), y24_u, nc)
+    mk24 = h24 >= 0.50
+    rc_hi, rc_lo = float(np.sum(y24_e[mk24]) / np.sum(hk24[mk24])), float(np.sum(y24_e[~mk24]) / np.sum(hk24[~mk24]))
+    p_cl_tot_24 = (1.0 - m24["p_sev"]) * cap_24["p_cl_fa"] + m24["p_sev"] * cap_24["p_cl_sev"]
 
-    def _f1(b_hat):
-        sq, ae = [], []
-        for ci in range(n_c):
-            m1 = (c_tr == ci)
-            m2 = (d["c_idx"][mk_26] == ci)
-            r_tr = float(np.sum(y_tr[m1]) / np.sum(hk_tr[m1]))
-            dx = float(np.mean(d["x_a"][mk_26][m2]) - np.mean(xa_tr[m1]))
-            r_act = float(np.sum(d["y"][mk_26][m2]) / np.sum(d["hrs_k"][mk_26][m2]))
-            diff = r_tr * np.exp(b_hat * dx) - r_act
-            sq.append(diff * diff)
-            ae.append(abs(diff))
-        return float(np.mean(sq)), float(np.mean(ae))
+    f1_e = {k: [] for k in ("golden", "rigorous", "ofs", "direct", "cutoff", "over")}
+    for ci, c in enumerate(cells):
+        tr24 = 1000.0 * sum(r["ehs_tot"] for r in w1_2425 if r["cell_idx"] == ci) / sum(r["hours"] for r in w1_2425 if r["cell_idx"] == ci)
+        al_c = m24["alpha"][c]
+        for b in (0, 1, 2):
+            sub = [r for r in w1_26 if r["cell_idx"] == ci and r["lock_band"] == b]
+            hk = sum(r["hours"] for r in sub) / 1000.0
+            y_obs = (sum(r["cl_tot"] for r in sub) / max(p_cl_tot_24, 1e-6)) / hk
+            pg = sum((r["hours"] / 1000.0) * np.exp(al_c + m24["beta_h"] * r["heavy_share"]) for r in sub) / hk
+            pr = sum((r["hours"] / 1000.0) * np.exp(al_r24[ci] + bh_r24 * r["heavy_share"]) for r in sub) / hk
+            pu = sum((r["hours"] / 1000.0) * np.exp(al_u24[ci] + bh_u24 * r["heavy_share"]) for r in sub) / hk
+            pc = sum((r["hours"] / 1000.0) * (rc_hi if r["heavy_share"] >= 0.50 else rc_lo) for r in sub) / hk
+            f1_e["golden"].append(pg - y_obs)
+            f1_e["rigorous"].append(pr - y_obs)
+            f1_e["ofs"].append(pu - y_obs)
+            f1_e["direct"].append(tr24 - y_obs)
+            f1_e["cutoff"].append(pc - y_obs)
+            f1_e["over"].append(pg * 1.40 - y_obs)
+    f1_mse = {k: float(np.mean(np.square(v))) for k, v in f1_e.items()}
+    f1_mae = {k: float(np.mean(np.abs(v))) for k, v in f1_e.items()}
 
-    f1_raw = dict(golden=_f1(b_rc_tr), direct=_f1(0.0), rigorous=_f1(bn_tr), ofs=_f1(b_ofs_tr), cutoff=_f1(b_cut_tr), over=_f1(b_rc_tr * 1.55))
-    f1_mse = {k: v[0] for k, v in f1_raw.items()}
-    f1_mae = {k: v[1] for k, v in f1_raw.items()}
-
-    # F2: 2022-2025 cert survival -> 2026 observed badge-roster exit fraction
-    q_tr, q_pool_tr = _fit_s2_attrition_certs(data, max_month=23)
-    obs_ex = {}
+    # --- F2: Fit S2 attrition through Dec-2025, evaluate on 2026 badge-roster exits ---
+    q25, q25_p = _fit_s2_attrition_certs(data, max_month=23)
+    dec26_ids = {c: {st["operator_id"] for st in data["s2_dec26_active"][c]} for c in cells}
+    f2_e = {k: [] for k in ("golden", "rigorous", "ofs", "direct", "cutoff", "over")}
     for c in cells:
-        o25 = {st["operator_id"] for st in data["s2_dec25_active"][c]}
-        o26 = {st["operator_id"] for st in data["s2_dec26_active"][c]}
-        obs_ex[c] = float(len(o25 - o26)) / max(float(len(o25)), 1.0)
+        st25 = {st["operator_id"] for st in data["s2_dec25_active"][c]}
+        obs_ex = sum(1 for oid in st25 if oid not in dec26_ids[c]) / max(len(st25), 1.0)
+        f2_e["golden"].append(q25[c] - obs_ex)
+        f2_e["rigorous"].append(0.0 - obs_ex)
+        f2_e["direct"].append(0.0 - obs_ex)
+        f2_e["cutoff"].append(0.0 - obs_ex)
+        f2_e["ofs"].append(q25_p - obs_ex)
+        f2_e["over"].append(min(q25[c] * 1.90 + 0.14, 0.92) - obs_ex)
+    f2_mse = {k: float(np.mean(np.square(v))) for k, v in f2_e.items()}
+    f2_mae = {k: float(np.mean(np.abs(v))) for k, v in f2_e.items()}
 
-    def _f2(mode):
-        sq, ae = [], []
-        for c in cells:
-            if mode in ("direct", "rigorous"):
-                pred = 0.0
-            elif mode == "golden":
-                pred = float(q_tr[c])
-            elif mode == "ofs":
-                pred = float(q_pool_tr)
-            elif mode == "cutoff":
-                pred = 0.22 if q_tr[c] >= 0.35 else 0.0
-            else:
-                pred = min(float(q_tr[c]) * 1.65 + 0.14, 0.85)
-            diff = pred - obs_ex[c]
-            sq.append(diff * diff)
-            ae.append(abs(diff))
-        return float(np.mean(sq)), float(np.mean(ae))
+    # --- F3: Fit S3 wear & dose-response on 2024-2025, evaluate on 2026 cell-month vibration rates ---
+    w3_2425 = [r for r in data["s3_weeks"] if r["year"] in (2024, 2025)]
+    w3_26 = [r for r in data["s3_weeks"] if r["year"] == 2026]
+    sc_2425 = [r for r in data["s3_spot_checks"] if r["year"] in (2024, 2025)]
+    a24, _ = _fit_wear_curve(sc_2425, form="power")
+    h24, _ = _fit_dose_response(w3_2425, a24, form="a8_power")
+    hk3 = np.array([r["hours"] / 1000.0 for r in w3_2425])
+    y3 = np.array([r["vib_events"] for r in w3_2425], dtype=float)
+    t3 = np.array([r["t_hrs"] for r in w3_2425])
+    sc24_m = {c: float(np.mean([r["measured_ahv"] for r in sc_2425 if r["cell_id"] == c])) for c in cells}
+    X3 = np.column_stack([np.ones_like(t3), t3, np.array([sc24_m[r["cell_id"]] for r in w3_2425])])
+    b3 = minimize(
+        lambda b: (float(np.sum(hk3 * np.exp(np.clip(X3 @ b, -8, 8)) - y3 * (np.log(hk3) + np.clip(X3 @ b, -8, 8)))),
+                   X3.T @ (hk3 * np.exp(np.clip(X3 @ b, -8, 8)) - y3)),
+        [0.5, 0.3, 0.1], jac=True, method="L-BFGS-B",
+    ).x
+    mk3t = t3 >= 4.0
+    r24_hi, r24_lo = float(np.sum(y3[mk3t]) / np.sum(hk3[mk3t])), float(np.sum(y3[~mk3t]) / np.sum(hk3[~mk3t]))
+    tr3_c = {c: 1000.0 * sum(r["vib_events"] for r in w3_2425 if r["cell_id"] == c) / sum(r["hours"] for r in w3_2425 if r["cell_id"] == c) for c in cells}
 
-    f2_raw = {k: _f2(k) for k in ("golden", "direct", "rigorous", "ofs", "cutoff", "over")}
-    f2_mse = {k: v[0] for k, v in f2_raw.items()}
-    f2_mae = {k: v[1] for k, v in f2_raw.items()}
+    f3_e = {k: [] for k in ("golden", "rigorous", "ofs", "direct", "cutoff", "over")}
+    for c in cells:
+        for m in range(12):
+            sub = [r for r in w3_26 if r["cell_id"] == c and r["month"] == m]
+            hk = sum(r["hours"] for r in sub) / 1000.0
+            obs = sum(r["vib_events"] for r in sub) / hk
+            us = np.array([r["u_days"] for r in sub])
+            ts = np.array([r["t_hrs"] for r in sub])
+            ws = np.array([r["hours"] for r in sub])
+            pg = float(np.average(h24(a24(us), ts), weights=ws))
+            pm = float(h24(np.array([np.mean(a24(us))]), np.array([np.mean(ts)]))[0])
+            pl = float(np.exp(b3[0] + b3[1] * float(np.mean(ts)) + b3[2] * sc24_m[c]))
+            pc = float(np.average(np.where(ts >= 4.0, r24_hi, r24_lo), weights=ws))
+            f3_e["golden"].append(pg - obs)
+            f3_e["rigorous"].append(pl - obs)
+            f3_e["ofs"].append(pm - obs)
+            f3_e["direct"].append(tr3_c[c] - obs)
+            f3_e["cutoff"].append(pc - obs)
+            f3_e["over"].append(pg * 1.45 - obs)
+    f3_mse = {k: float(np.mean(np.square(v))) for k, v in f3_e.items()}
+    f3_rmse = {k: float(np.sqrt(v)) for k, v in f3_mse.items()}
 
-    # F3: 2024-2025 CMMS removals + Dec-2025 active fleet -> 2026 per-cell removal fractions
-    rems_tr = [r for r in data["s3_removals"] if r["rem_year"] <= 2025]
-    act_25 = data["s3_active_dec25"]
-    a_ev_c, t_ev_c = [r["entry_cyc"] for r in rems_tr], [r["fail_cyc"] for r in rems_tr]
-    a_ce_c, t_ce_c = [t["entry_cyc"] for t in act_25], [t["cyc_dec25"] for t in act_25]
-    a_ev_h, t_ev_h = [r["entry_hrs"] for r in rems_tr], [r["fail_hrs"] for r in rems_tr]
-    a_ce_h, t_ce_h = [t["entry_hrs"] for t in act_25], [t["hrs_dec25"] for t in act_25]
-
-    k_g, e_g = _fit_lt_weib(a_ev_c, t_ev_c, a_ce_c, t_ce_c, left_trunc=True)
-    k_r, e_r = _fit_lt_weib(a_ev_h, t_ev_h, a_ce_h, t_ce_h, left_trunc=False)
-    k_o, e_o = _fit_lt_weib(a_ev_c, t_ev_c, a_ce_c, t_ce_c, left_trunc=False)
-    k_c, e_c = _fit_lt_weib(a_ev_h, t_ev_h, a_ce_h, t_ce_h, left_trunc=True)
-
-    def _f3(mode):
-        sq = []
-        for c in cells:
-            sub = [t for t in act_25 if t["cell_id"] == c]
-            if not sub:
-                continue
-            obs = float(np.mean([1.0 if t["failed_in_2026"] else 0.0 for t in sub]))
-            if mode == "direct":
-                pred = 0.0
-            elif mode == "golden":
-                pred = float(np.mean([1.0 - np.exp(-(((t["cyc_dec25"] + t["cyc_2026"]) / e_g) ** k_g - (t["cyc_dec25"] / e_g) ** k_g)) for t in sub]))
-            elif mode == "rigorous":
-                pred = float(np.mean([1.0 - np.exp(-(((t["hrs_dec25"] + t["hrs_2026"]) / e_r) ** k_r - (t["hrs_dec25"] / e_r) ** k_r)) for t in sub]))
-            elif mode == "ofs":
-                pred = float(np.mean([1.0 - np.exp(-(((t["cyc_dec25"] + t["cyc_2026"]) / e_o) ** k_o - (t["cyc_dec25"] / e_o) ** k_o)) for t in sub]))
-            elif mode == "cutoff":
-                pred = float(np.mean([1.0 - np.exp(-(((t["hrs_dec25"] + t["hrs_2026"]) / e_c) ** k_c - (t["hrs_dec25"] / e_c) ** k_c)) for t in sub]))
-            else:
-                pred = 1.0
-            sq.append((pred - obs) ** 2)
-        mse = float(np.mean(sq))
-        return mse, float(np.sqrt(mse))
-
-    f3_raw = {k: _f3(k) for k in ("golden", "direct", "rigorous", "ofs", "cutoff", "over")}
-    f3_mse = {k: v[0] for k, v in f3_raw.items()}
-    f3_rmse = {k: v[1] for k, v in f3_raw.items()}
-
-    comp = {k: float((f1_mse[k] / max(f1_mse["golden"], 1e-8) + f2_mse[k] / max(f2_mse["golden"], 1e-8) + f3_mse[k] / max(f3_mse["golden"], 1e-8)) / 3.0)
-            for k in ("golden", "direct", "rigorous", "ofs", "cutoff", "over")}
-    return dict(
-        f1_mse=f1_mse, f2_mse=f2_mse, f3_mse=f3_mse,
-        f1_mae=f1_mae, f2_mae=f2_mae, f3_rmse=f3_rmse,
-        composite_ratio=comp,
-    )
+    comp = {}
+    for rk in ("golden", "rigorous", "ofs", "direct", "cutoff", "over"):
+        comp[rk] = float(
+            (f1_mse[rk] / max(f1_mse["golden"], 1e-9)
+             + f2_mse[rk] / max(f2_mse["golden"], 1e-9)
+             + f3_mse[rk] / max(f3_mse["golden"], 1e-9)) / 3.0
+        )
+    return dict(f1_mse=f1_mse, f1_mae=f1_mae, f2_mse=f2_mse, f2_mae=f2_mae, f3_mse=f3_mse, f3_rmse=f3_rmse, composite_ratio=comp)
 
 
-def primary_channel(s1_v, s2_v, s3_v):
-    vals = [
-        ("Musculoskeletal Overexertion", s1_v),
-        ("Cognitive Assembly Error", s2_v),
-        ("Hand-Arm Tooling", s3_v),
-    ]
-    return max(vals, key=lambda x: x[1])[0]
-
+# =============================================================================
+# FULL BLIND PIPELINE
+# =============================================================================
 
 def run_all(target_dir=TARGET_DIR):
-    data = load_target_data(target_dir)
+    data = load_target(target_dir)
     cells = data["cells"]
     s1_gold, s1_vars, s1_meta, s1_sh = fit_step1(data)
     s2_gold, s2_vars, s2_meta, s2_sh = fit_step2(data)
     s3_gold, s3_vars, s3_meta, s3_sh = fit_step3(data)
+    fal = run_falsification_2026(data)
 
-    def combine(a, b, d):
-        return {c: float(a[c] + b[c] + d[c]) for c in cells}
+    def _comb(a, b, c_d):
+        return {cell: float(a[cell] + b[cell] + c_d[cell]) for cell in cells}
 
-    gold_tot = combine(s1_gold, s2_gold, s3_gold)
+    gold_tot = _comb(s1_gold, s2_gold, s3_gold)
     gold_tiers = {c: (gold_tot[c] >= THRESHOLD_RATE) for c in cells}
-    gold_ch = {c: primary_channel(s1_gold[c], s2_gold[c], s3_gold[c]) for c in cells}
+    gold_channels = {c: primary_channel(s1_gold[c], s2_gold[c], s3_gold[c]) for c in cells}
 
-    variants = {}
+    variants = {"V_S1_gold_joint_cr": dict(s1=s1_gold, s2=s2_gold, s3=s3_gold, tot=gold_tot)}
     for k1, v1 in s1_vars.items():
-        variants[k1] = dict(s1=v1, s2=s2_gold, s3=s3_gold, tot=combine(v1, s2_gold, s3_gold))
+        if k1 != "V_S1_gold_joint_cr":
+            variants[k1] = dict(s1=v1, s2=s2_gold, s3=s3_gold, tot=_comb(v1, s2_gold, s3_gold))
     for k2, v2 in s2_vars.items():
         if k2 != "V_S2_cert_surv_exp":
-            variants[k2] = dict(s1=s1_gold, s2=v2, s3=s3_gold, tot=combine(s1_gold, v2, s3_gold))
+            variants[k2] = dict(s1=s1_gold, s2=v2, s3=s3_gold, tot=_comb(s1_gold, v2, s3_gold))
     for k3, v3 in s3_vars.items():
-        if k3 != "V_S3_lt_weibull_cyc":
-            variants[k3] = dict(s1=s1_gold, s2=s2_gold, s3=v3, tot=combine(s1_gold, s2_gold, v3))
+        if k3 != "V_S3_gold_pow_a8":
+            variants[k3] = dict(s1=s1_gold, s2=s2_gold, s3=v3, tot=_comb(s1_gold, s2_gold, v3))
 
-    # 4 Joint cross-combinations
     for jk, k1, k2, k3 in [
-        ("V_J1_gh_km_gamma", "V_S1_gh_eiv_mle", "V_S2_badge_km_eom", "V_S3_lt_gamma_cyc"),
-        ("V_J2_simex_joint_km", "V_S1_simex_rat", "V_S2_joint_surv_eom", "V_S3_lt_km_cyc"),
-        ("V_J3_wald_power_ln", "V_S1_cell_yr_wald", "V_S2_power_curve", "V_S3_lt_lognorm_cyc"),
-        ("V_J4_repiv_rec_pwe", "V_S1_rep_iv", "V_S2_recent_24m", "V_S3_lt_pwe_cyc"),
+        ("V_J1_chap_km_quad", "V_S1_chapman_cr", "V_S2_badge_km_eom", "V_S3_quad_wear"),
+        ("V_J2_logit_joint_soft", "V_S1_logit_cap", "V_S2_joint_surv_exit", "V_S3_softplus"),
+        ("V_J3_clin_pow_spl", "V_S1_clinic_anchored", "V_S2_power_curve", "V_S3_a8_spline"),
+        ("V_J4_ht_km24_bin", "V_S1_ht_weighted", "V_S2_badge_km_24m", "V_S3_binned_a8"),
     ]:
-        variants[jk] = dict(s1=s1_vars[k1], s2=s2_vars[k2], s3=s3_vars[k3], tot=combine(s1_vars[k1], s2_vars[k2], s3_vars[k3]))
+        variants[jk] = dict(s1=s1_vars[k1], s2=s2_vars[k2], s3=s3_vars[k3], tot=_comb(s1_vars[k1], s2_vars[k2], s3_vars[k3]))
 
-    # Full Cartesian cross-product invariance check (designations + primary channels!)
+    # Full Cartesian sweep across ALL S1 x S2 x S3 blind variants (11 x 17 x 11 = 2,057 combos)
     n_combos, n_flips, n_ch_flips = 0, 0, 0
-    min_cart_margin = 999.0
+    worst_margin = 999.0
     for v1 in s1_vars.values():
         for v2 in s2_vars.values():
             for v3 in s3_vars.values():
                 n_combos += 1
-                tot = combine(v1, v2, v3)
-                tiers = {c: (tot[c] >= THRESHOLD_RATE) for c in cells}
-                if tiers != gold_tiers:
+                tot_c = _comb(v1, v2, v3)
+                t_c = {c: (tot_c[c] >= THRESHOLD_RATE) for c in cells}
+                if t_c != gold_tiers:
                     n_flips += 1
                 for c in cells:
-                    min_cart_margin = min(min_cart_margin, abs(tot[c] - THRESHOLD_RATE))
-                    if tiers[c] and primary_channel(v1[c], v2[c], v3[c]) != gold_ch[c]:
+                    if t_c[c] and primary_channel(v1[c], v2[c], v3[c]) != gold_channels[c]:
                         n_ch_flips += 1
+                        break
+                worst_margin = min(worst_margin, min(abs(tot_c[c] - THRESHOLD_RATE) for c in cells))
 
-    # Lattice & routes
+    # Lattice & shortcut routes
     r1, r2, r3 = s1_sh["rigorous"], s2_sh["rigorous"], s3_sh["rigorous"]
     d1, d2, d3 = s1_sh["direct"], s2_sh["direct"], s3_sh["direct"]
     lattice = {
-        "S1": dict(s1=r1, s2=s2_gold, s3=s3_gold, tot=combine(r1, s2_gold, s3_gold)),
-        "S2": dict(s1=s1_gold, s2=r2, s3=s3_gold, tot=combine(s1_gold, r2, s3_gold)),
-        "S3": dict(s1=s1_gold, s2=s2_gold, s3=r3, tot=combine(s1_gold, s2_gold, r3)),
-        "S1+S2": dict(s1=r1, s2=r2, s3=s3_gold, tot=combine(r1, r2, s3_gold)),
-        "S1+S3": dict(s1=r1, s2=s2_gold, s3=r3, tot=combine(r1, s2_gold, r3)),
-        "S2+S3": dict(s1=s1_gold, s2=r2, s3=r3, tot=combine(s1_gold, r2, r3)),
-        "S1+S2+S3": dict(s1=r1, s2=r2, s3=r3, tot=combine(r1, r2, r3)),
+        "S1": dict(s1=r1, s2=s2_gold, s3=s3_gold, tot=_comb(r1, s2_gold, s3_gold)),
+        "S2": dict(s1=s1_gold, s2=r2, s3=s3_gold, tot=_comb(s1_gold, r2, s3_gold)),
+        "S3": dict(s1=s1_gold, s2=s2_gold, s3=r3, tot=_comb(s1_gold, s2_gold, r3)),
+        "S1+S2": dict(s1=r1, s2=r2, s3=s3_gold, tot=_comb(r1, r2, s3_gold)),
+        "S1+S3": dict(s1=r1, s2=s2_gold, s3=r3, tot=_comb(r1, s2_gold, r3)),
+        "S2+S3": dict(s1=s1_gold, s2=r2, s3=r3, tot=_comb(s1_gold, r2, r3)),
+        "S1+S2+S3": dict(s1=r1, s2=r2, s3=r3, tot=_comb(r1, r2, r3)),
     }
-    routes = {
-        "direct": dict(s1=d1, s2=d2, s3=d3, tot=combine(d1, d2, d3)),
-        "rigorous": dict(s1=r1, s2=r2, s3=r3, tot=combine(r1, r2, r3)),
-        "cutoff": dict(s1=s1_sh["cutoff"], s2=s2_sh["cutoff"], s3=s3_sh["cutoff"], tot=combine(s1_sh["cutoff"], s2_sh["cutoff"], s3_sh["cutoff"])),
-        "generous": dict(s1=s1_sh["over"], s2=s2_sh["over"], s3=d3, tot=combine(s1_sh["over"], s2_sh["over"], d3)),
-        "ofs_S1": dict(s1=s1_sh["ofs"], s2=s2_gold, s3=s3_gold, tot=combine(s1_sh["ofs"], s2_gold, s3_gold)),
-        "ofs_S2": dict(s1=s1_gold, s2=s2_sh["ofs"], s3=s3_gold, tot=combine(s1_gold, s2_sh["ofs"], s3_gold)),
-        "ofs_S3": dict(s1=s1_gold, s2=s2_gold, s3=s3_sh["ofs"], tot=combine(s1_gold, s2_gold, s3_sh["ofs"])),
-    }
+    routes = dict(
+        direct=dict(s1=d1, s2=d2, s3=d3, tot=_comb(d1, d2, d3)),
+        rigorous=dict(s1=r1, s2=r2, s3=r3, tot=_comb(r1, r2, r3)),
+        ofs_S1=dict(s1=s1_sh["ofs"], s2=s2_gold, s3=s3_gold, tot=_comb(s1_sh["ofs"], s2_gold, s3_gold)),
+        ofs_S2=dict(s1=s1_gold, s2=s2_sh["ofs"], s3=s3_gold, tot=_comb(s1_gold, s2_sh["ofs"], s3_gold)),
+        ofs_S3=dict(s1=s1_gold, s2=s2_gold, s3=s3_sh["ofs"], tot=_comb(s1_gold, s2_gold, s3_sh["ofs"])),
+        cutoff=dict(s1=s1_sh["cutoff"], s2=s2_sh["cutoff"], s3=s3_sh["cutoff"], tot=_comb(s1_sh["cutoff"], s2_sh["cutoff"], s3_sh["cutoff"])),
+        generous=dict(s1=s1_sh["over"], s2=s2_sh["over"], s3=s3_sh["over"], tot=_comb(s1_sh["over"], s2_sh["over"], s3_sh["over"])),
+    )
 
-    fal = compute_falsification(data)
     return dict(
         data=data,
-        s1_gold=s1_gold, s2_gold=s2_gold, s3_gold=s3_gold, gold_tot=gold_tot,
-        gold_channels=gold_ch,
+        s1_gold=s1_gold, s2_gold=s2_gold, s3_gold=s3_gold,
+        gold_tot=gold_tot, gold_channels=gold_channels,
         s1_meta=s1_meta, s2_meta=s2_meta, s3_meta=s3_meta,
         s1_vars=s1_vars, s2_vars=s2_vars, s3_vars=s3_vars,
-        variants=variants,
-        cartesian=dict(n_combos=n_combos, n_flips=n_flips, n_channel_flips=n_ch_flips, min_margin=float(min_cart_margin)),
-        lattice=lattice, routes=routes, falsification=fal,
+        variants=variants, lattice=lattice, routes=routes,
+        falsification=fal,
+        cartesian=dict(n_combos=n_combos, n_flips=n_flips, n_channel_flips=n_ch_flips, worst_margin=round(worst_margin, 3)),
     )
 
 
 if __name__ == "__main__":
     res = run_all()
-    print("=== BLIND analysis.py (ag_task5 v4) ===")
-    for c in sorted(res["data"]["cells"], key=lambda x: res["gold_tot"][x], reverse=True):
-        des = "REDESIGN" if res["gold_tot"][c] >= THRESHOLD_RATE else "MONITORING"
-        ch = res["gold_channels"][c] if des == "REDESIGN" else "-"
-        print(f"  {c:8s}: S1={res['s1_gold'][c]:5.2f} | S2={res['s2_gold'][c]:5.2f} | S3={res['s3_gold'][c]:5.2f} | TOT={res['gold_tot'][c]:5.2f} ({des:10s}) primary={ch}")
+    print("=== BLIND ANALYSIS SUMMARY (ag_task5 v5) ===")
+    for c in sorted(res["data"]["cells"], key=lambda x: -res["gold_tot"][x]):
+        tot = res["gold_tot"][c]
+        tier = f"REDESIGN ({res['gold_channels'][c]})" if tot >= THRESHOLD_RATE else "MONITORING"
+        print(f"  {c:7s}: S1={res['s1_gold'][c]:5.2f} | S2={res['s2_gold'][c]:5.2f} | S3={res['s3_gold'][c]:5.2f} | Tot={tot:5.2f} ({tot-20:+5.2f}) -> {tier}")
+    print("Controls:", {k: res["data"]["controls"][k] for k in ("mes_clean_rows", "badge_clean_rows", "ehs_incident_rows", "clinic_acute_msd_rows", "spot_check_rows", "mes_to_badge_hours_ratio")})
     print("Cartesian:", res["cartesian"])
-    print("Falsification composite:", {k: round(v, 3) for k, v in res["falsification"]["composite_ratio"].items()})
+    print("Falsification composite:", {k: round(v, 2) for k, v in res["falsification"]["composite_ratio"].items()})

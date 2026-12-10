@@ -1,3965 +1,2884 @@
 {
   "task": "ag_task12",
-  "architecture": "v3",
-  "organization": "Brabant-Schelde Kredietbank NV",
+  "architecture": "v4",
+  "seed": 4127,
+  "organization": "Waitemata Mutual Bank Ltd",
+  "currency": "NZD",
+  "budget_nzd_m": 120.0,
   "as_of": "2026-12-31",
-  "r1_tape_clean_rows": 111543,
-  "r2_step1_cash_pct": {
-    "LUIK-MAAS": 14.4,
-    "CHAR-SAMB": 14.46,
-    "ANTW-NOORD": 5.96
+  "call_winner": "WAIK-DAIRY",
+  "call_runner_up": "BOPL-HORT",
+  "ranked_books": [
+    "WAIK-DAIRY",
+    "BOPL-HORT",
+    "AUCK-TECH",
+    "HAWK-FOOD",
+    "TARA-ENERGY",
+    "CANT-LOGI"
+  ],
+  "gap_1_2_nzd_m": 0.7375,
+  "top2_max_spread_nzd_m": 0.1737,
+  "gap_over_top2_spread": 4.25,
+  "family_spread_nzd_m": {
+    "WAIK-DAIRY": 0.1737,
+    "BOPL-HORT": 0.0471,
+    "HAWK-FOOD": 0.0399,
+    "CANT-LOGI": 0.5021,
+    "AUCK-TECH": 0.2901,
+    "TARA-ENERGY": 0.2727
   },
-  "r3_step2_cost_pct": {
-    "LEUV-BRAB": 10.54,
-    "GENT-LEIE": 1.4
+  "cartesian": {
+    "total_combos": 2744,
+    "flips": 0,
+    "min_gap_nzd_m": 0.3586
   },
-  "r4_step3_guar_pct": {
-    "BRUG-KUST": 3.77,
-    "NAMU-ARDE": 3.2
-  },
-  "r5_fal_composite": 1.0,
-  "r6_retain_sell_call": [
-    "ANTW-NOORD: Sell",
-    "BRUG-KUST: Sell",
-    "CHAR-SAMB: Retain",
-    "GENT-LEIE: Retain",
-    "LEUV-BRAB: Sell",
-    "LUIK-MAAS: Retain",
-    "NAMU-ARDE: Sell"
-  ],
-  "desc_order": [
-    "LUIK-MAAS",
-    "CHAR-SAMB",
-    "GENT-LEIE",
-    "BRUG-KUST",
-    "NAMU-ARDE",
-    "ANTW-NOORD",
-    "LEUV-BRAB"
-  ],
-  "retain_books": [
-    "LUIK-MAAS",
-    "CHAR-SAMB",
-    "GENT-LEIE"
-  ],
-  "sell_books": [
-    "BRUG-KUST",
-    "NAMU-ARDE",
-    "ANTW-NOORD",
-    "LEUV-BRAB"
-  ],
-  "min_margin_book": "BRUG-KUST",
-  "min_margin_pp": 1.48,
-  "hurdle_buffer_pp": 2.5,
-  "days_per_month": 30.4375,
   "controls": {
-    "active_books": 7,
-    "active_accounts": 4270,
-    "total_face_eur": 32152275.22,
-    "draft_bids_dropped": 3,
-    "tape_raw_rows": 111723,
-    "tape_dups_dropped": 180,
-    "tape_clean_rows": 111543,
-    "tape_legacy_mapped": 7059,
-    "max_cash_recon_diff_eur": 0.0,
-    "wf_raw_rows": 226773,
-    "wf_dups_dropped": 140,
-    "wf_clean_rows": 226633,
-    "wf_legacy_mapped": 18683,
-    "max_stock_wf_diff": 0,
-    "gl_rows": 144,
-    "review_rows": 6800,
-    "claim_rows": 2400
+    "active_books": 6,
+    "budget_nzd_m": 120.0,
+    "drafts_dropped": 2,
+    "s1_raw_rows": 36240,
+    "s1_clean_rows": 36000,
+    "s1_dups_dropped": 240,
+    "s1_legacy_mapped": 21529,
+    "s1_takers": 20422,
+    "s1_target_applicants": 9600,
+    "s2_raw_rows": 7380,
+    "s2_clean_obligors": 7200,
+    "s2_dups_dropped": 180,
+    "s2_legacy_mapped": 2938,
+    "s2_target_accounts": 3000,
+    "s3_workouts": 13200,
+    "s3_legacy_mapped": 7646,
+    "s3_cured": 7005,
+    "s3_liq": 3015,
+    "s3_buyout": 2555,
+    "s3_open": 625,
+    "max_ctrl_diff": 0.0001417158823784348
   },
-  "fitted_params": {
-    "s1": {
-      "act_p": [
-        0.6788966014603804,
-        0.4495063469675599,
-        0.28860759493670884,
-        0.1748211731044349,
-        0.11699910687704675,
-        0.07323395981853532
-      ],
-      "act_mu": 0.023856545635361843,
-      "react_mu": 0.20595639569568663,
-      "season_vec": [
-        0.5717132554543711,
-        0.6241476481161582,
-        0.6137173268653616,
-        0.6862219279794339,
-        2.0237534486975193,
-        1.7934826049357935,
-        0.5855180107638878,
-        0.42874967500568023,
-        0.6285292210863948,
-        0.6835449075935756,
-        1.8074472884828308,
-        1.5531746850189951
-      ],
-      "b_self": 0.027031900300302926,
-      "b_sal": 0.1210832993028256,
-      "peak_d": 12.592788824343922,
-      "log_w": 0.40532225830818636,
-      "floor": 0.002187615614018652,
-      "act_mu_pct": 2.39,
-      "react_mu_pct": 20.6
-    },
-    "s2_eur_per_unit": {
-      "open_account_month": 2.11,
-      "legal_notice": 194.16,
-      "broken_promise": 143.41,
-      "handler_handoff": 178.2
-    },
-    "s3": {
-      "lam_pre": {
-        "VLAIO-KMO": 0.0213,
-        "SOWALFIN-REG": 0.0173,
-        "FED-GARANTIE": 0.0139
-      },
-      "lam_post": {
-        "VLAIO-KMO": 0.095,
-        "SOWALFIN-REG": 0.1016,
-        "FED-GARANTIE": 0.015
-      },
-      "bm_sel": {
-        "VLAIO-KMO": 19,
-        "SOWALFIN-REG": 20,
-        "FED-GARANTIE": 17
-      },
-      "payout_severity_pct": 83.0,
-      "mean_filing_lag_mo": 5.6
-    }
-  },
-  "n_variants": 32,
-  "step1_all_pct": {
-    "LUIK-MAAS": 14.4,
-    "CHAR-SAMB": 14.46,
-    "GENT-LEIE": 9.03,
-    "ANTW-NOORD": 5.96,
-    "LEUV-BRAB": 9.62,
-    "BRUG-KUST": 10.2,
-    "NAMU-ARDE": 9.67
-  },
-  "step2_all_pct": {
-    "LUIK-MAAS": 3.7,
-    "CHAR-SAMB": 4.06,
-    "GENT-LEIE": 1.4,
-    "ANTW-NOORD": 3.34,
-    "LEUV-BRAB": 10.54,
-    "BRUG-KUST": 3.75,
-    "NAMU-ARDE": 3.7
-  },
-  "step3_all_pct": {
-    "LUIK-MAAS": 3.08,
-    "CHAR-SAMB": 2.92,
-    "GENT-LEIE": 4.87,
-    "ANTW-NOORD": 6.02,
-    "LEUV-BRAB": 7.36,
-    "BRUG-KUST": 3.77,
-    "NAMU-ARDE": 3.2
-  },
-  "s1_bands": {
-    "LUIK-MAAS": [
-      13.96,
-      14.83
-    ],
-    "CHAR-SAMB": [
-      14.02,
-      14.9
-    ],
-    "GENT-LEIE": [
-      8.76,
-      9.31
-    ],
-    "ANTW-NOORD": [
-      5.71,
-      6.15
-    ],
-    "LEUV-BRAB": [
-      9.32,
-      9.91
-    ],
-    "BRUG-KUST": [
-      9.89,
-      10.51
-    ],
-    "NAMU-ARDE": [
-      9.37,
-      9.96
-    ]
-  },
-  "s2_bands": {
-    "LUIK-MAAS": [
-      3.59,
-      3.82
-    ],
-    "CHAR-SAMB": [
-      3.93,
-      4.19
-    ],
-    "GENT-LEIE": [
-      1.31,
-      1.68
-    ],
-    "ANTW-NOORD": [
-      3.24,
-      3.45
-    ],
-    "LEUV-BRAB": [
-      10.22,
-      10.87
-    ],
-    "BRUG-KUST": [
-      3.64,
-      3.87
-    ],
-    "NAMU-ARDE": [
-      3.58,
-      3.82
-    ]
-  },
-  "s3_bands": {
-    "LUIK-MAAS": [
-      2.99,
-      3.33
-    ],
-    "CHAR-SAMB": [
-      2.82,
-      3.12
-    ],
-    "GENT-LEIE": [
-      4.72,
-      5.15
-    ],
-    "ANTW-NOORD": [
-      5.83,
-      6.83
-    ],
-    "LEUV-BRAB": [
-      7.13,
-      8.2
-    ],
-    "BRUG-KUST": [
-      3.48,
-      4.62
-    ],
-    "NAMU-ARDE": [
-      2.86,
-      4.44
-    ]
-  },
-  "net_bands": {
-    "LUIK-MAAS": [
-      13.36,
-      14.2
-    ],
-    "CHAR-SAMB": [
-      12.91,
-      13.72
-    ],
-    "GENT-LEIE": [
-      12.12,
-      12.88
-    ],
-    "ANTW-NOORD": [
-      8.37,
-      9.45
-    ],
-    "LEUV-BRAB": [
-      6.23,
-      7.27
-    ],
-    "BRUG-KUST": [
-      9.9,
-      11.06
-    ],
-    "NAMU-ARDE": [
-      8.83,
-      10.4
-    ]
+  "r1_controls": {
+    "clean_offers": 36000,
+    "clean_obligors": 7200,
+    "workouts": 13200,
+    "active_books": 6,
+    "drafts_dropped": 2
   },
   "books": {
-    "LUIK-MAAS": {
+    "WAIK-DAIRY": {
       "rank": 1,
-      "book_name": "Liege & Meuse Valley",
-      "cost_center": "CC-WALLONIA",
-      "active_accounts": 610,
-      "face_balance_eur": 4755261.33,
-      "salaried_share_pct": 79.18,
-      "dormant_share_dec26_pct": 60.49,
-      "fresh_dormant_6_15_pct": 49.18,
-      "trailing_2026_cash_pct": 8.43,
-      "s1_cash_pct": 14.4,
-      "s1_cash_exact": 14.395409336673607,
+      "proposal_id": "PROP-2027-01",
+      "book_code": "WAIK-DAIRY",
+      "book_name": "Waikato Dairy & Pastoral",
+      "nz_region": "Waikato",
+      "allocation_nzd_m": 120.0,
+      "pre_ecl_margin_pct": 3.74,
+      "offer_spread_2027_bps": 15.0,
+      "s1_pd_pct": 6.2036,
       "s1_band": [
-        13.96,
-        14.83
+        5.85,
+        7.76
       ],
-      "s1_eur": 684539.33,
-      "s2_cost_pct": 3.7,
-      "s2_cost_exact": 3.7014767880226573,
+      "s2_ead_pct": 57.1685,
       "s2_band": [
-        3.59,
-        3.82
+        52.44,
+        59.6
       ],
-      "s2_eur": 176014.89,
-      "s2_stock_2027": 7320,
-      "s2_legal_2027": 281,
-      "s2_break_2027": 451,
-      "s2_xfer_2027": 232,
-      "finance_alloc_2026_eur": 235369.57,
-      "s3_guar_pct": 3.08,
-      "s3_guar_exact": 3.083154364349495,
+      "s3_lgd_pct": 30.5549,
       "s3_band": [
-        2.99,
-        3.33
+        28.09,
+        32.32
       ],
-      "s3_eur": 146612.05,
-      "s3_active_share_pct": 25.74,
-      "s3_mean_staleness_mo": 1.97,
-      "s3_nom_cap_pct": 4.96,
-      "net_recovery_pct": 13.78,
-      "net_recovery_exact": 13.777086913000446,
-      "net_band": [
-        13.36,
-        14.2
-      ],
-      "net_eur": 655136.49,
-      "external_bid_pct": 8.8,
-      "retain_hurdle_pct": 11.3,
-      "margin_vs_hurdle_pp": 2.48,
-      "disposition": "Retain",
-      "direct_net_pct": 7.57,
-      "rigorous_net_pct": 3.18,
-      "direct_s1_pct": 8.43,
-      "rigorous_s1_pct": 4.7,
-      "direct_s2_pct": 4.98,
-      "rigorous_s2_pct": 4.79,
-      "direct_s3_pct": 4.12,
-      "rigorous_s3_pct": 3.28
+      "ecl_pct": 1.0836,
+      "net_margin_pct": 2.6564,
+      "net_return_nzd_m": 3.1877,
+      "allocation_status": "AWARD_FLAGSHIP_120M",
+      "hist_offered_pd_pct": 5.13,
+      "hist_taker_pd_pct": 13.74,
+      "hist_primary_ead_pct": 80.57,
+      "hist_combined_ead_pct": 86.45,
+      "hist_buyout_share_pct": 53.27,
+      "hist_nonbuyout_lgd_pct": 44.07,
+      "hist_allclosed_lgd_pct": 26.9,
+      "target_2027_u0_mean": 0.2778,
+      "target_2027_rsub_mean": 0.5579,
+      "closed_workouts_n": 2107,
+      "nonbuyout_workouts_n": 935
     },
-    "CHAR-SAMB": {
+    "BOPL-HORT": {
       "rank": 2,
-      "book_name": "Charleroi & Sambre Basin",
-      "cost_center": "CC-WALLONIA",
-      "active_accounts": 590,
-      "face_balance_eur": 4436469.94,
-      "salaried_share_pct": 82.03,
-      "dormant_share_dec26_pct": 60.0,
-      "fresh_dormant_6_15_pct": 50.34,
-      "trailing_2026_cash_pct": 8.3,
-      "s1_cash_pct": 14.46,
-      "s1_cash_exact": 14.45905108322851,
+      "proposal_id": "PROP-2027-02",
+      "book_code": "BOPL-HORT",
+      "book_name": "Bay of Plenty Horticulture",
+      "nz_region": "Bay of Plenty",
+      "allocation_nzd_m": 120.0,
+      "pre_ecl_margin_pct": 2.54,
+      "offer_spread_2027_bps": 38.0,
+      "s1_pd_pct": 3.7592,
       "s1_band": [
-        14.02,
-        14.9
+        3.45,
+        4.01
       ],
-      "s1_eur": 641471.45,
-      "s2_cost_pct": 4.06,
-      "s2_cost_exact": 4.060317109775333,
+      "s2_ead_pct": 69.481,
       "s2_band": [
-        3.93,
-        4.19
+        67.4,
+        71.57
       ],
-      "s2_eur": 180134.75,
-      "s2_stock_2027": 7080,
-      "s2_legal_2027": 289,
-      "s2_break_2027": 460,
-      "s2_xfer_2027": 242,
-      "finance_alloc_2026_eur": 228870.15,
-      "s3_guar_pct": 2.92,
-      "s3_guar_exact": 2.915511144990066,
+      "s3_lgd_pct": 19.0746,
       "s3_band": [
-        2.82,
-        3.12
+        18.39,
+        21.92
       ],
-      "s3_eur": 129345.78,
-      "s3_active_share_pct": 24.58,
-      "s3_mean_staleness_mo": 2.18,
-      "s3_nom_cap_pct": 4.4,
-      "net_recovery_pct": 13.31,
-      "net_recovery_exact": 13.314245118443242,
-      "net_band": [
-        12.91,
-        13.72
-      ],
-      "net_eur": 590682.48,
-      "external_bid_pct": 8.4,
-      "retain_hurdle_pct": 10.9,
-      "margin_vs_hurdle_pp": 2.41,
-      "disposition": "Retain",
-      "direct_net_pct": 6.79,
-      "rigorous_net_pct": 2.57,
-      "direct_s1_pct": 8.3,
-      "rigorous_s1_pct": 4.54,
-      "direct_s2_pct": 5.16,
-      "rigorous_s2_pct": 4.97,
-      "direct_s3_pct": 3.65,
-      "rigorous_s3_pct": 3.0
+      "ecl_pct": 0.4982,
+      "net_margin_pct": 2.0418,
+      "net_return_nzd_m": 2.4501,
+      "allocation_status": "DEFER",
+      "hist_offered_pd_pct": 2.78,
+      "hist_taker_pd_pct": 4.66,
+      "hist_primary_ead_pct": 72.11,
+      "hist_combined_ead_pct": 75.13,
+      "hist_buyout_share_pct": 2.86,
+      "hist_nonbuyout_lgd_pct": 18.9,
+      "hist_allclosed_lgd_pct": 18.48,
+      "target_2027_u0_mean": 0.4221,
+      "target_2027_rsub_mean": 0.0604,
+      "closed_workouts_n": 2103,
+      "nonbuyout_workouts_n": 2040
     },
-    "GENT-LEIE": {
+    "AUCK-TECH": {
       "rank": 3,
-      "book_name": "Ghent & Lys Corridor",
-      "cost_center": "CC-FLANDERS-W",
-      "active_accounts": 720,
-      "face_balance_eur": 4216768.08,
-      "salaried_share_pct": 60.42,
-      "dormant_share_dec26_pct": 58.19,
-      "fresh_dormant_6_15_pct": 13.75,
-      "trailing_2026_cash_pct": 9.47,
-      "s1_cash_pct": 9.03,
-      "s1_cash_exact": 9.032869947156815,
+      "proposal_id": "PROP-2027-05",
+      "book_code": "AUCK-TECH",
+      "book_name": "Auckland Commercial Services",
+      "nz_region": "Auckland",
+      "allocation_nzd_m": 120.0,
+      "pre_ecl_margin_pct": 7.7,
+      "offer_spread_2027_bps": 70.0,
+      "s1_pd_pct": 10.9809,
       "s1_band": [
-        8.76,
-        9.31
+        10.0,
+        11.67
       ],
-      "s1_eur": 380895.18,
-      "s2_cost_pct": 1.4,
-      "s2_cost_exact": 1.3998142593525655,
+      "s2_ead_pct": 143.7526,
       "s2_band": [
-        1.31,
-        1.68
+        139.44,
+        148.07
       ],
-      "s2_eur": 59026.92,
-      "s2_stock_2027": 8640,
-      "s2_legal_2027": 72,
-      "s2_break_2027": 115,
-      "s2_xfer_2027": 58,
-      "finance_alloc_2026_eur": 207909.68,
-      "s3_guar_pct": 4.87,
-      "s3_guar_exact": 4.868980069860427,
+      "s3_lgd_pct": 35.9729,
       "s3_band": [
-        4.72,
-        5.15
+        34.89,
+        37.83
       ],
-      "s3_eur": 205313.6,
-      "s3_active_share_pct": 34.72,
-      "s3_mean_staleness_mo": 1.7,
-      "s3_nom_cap_pct": 7.12,
-      "net_recovery_pct": 12.5,
-      "net_recovery_exact": 12.502035757664677,
-      "net_band": [
-        12.12,
-        12.88
-      ],
-      "net_eur": 527181.85,
-      "external_bid_pct": 8.1,
-      "retain_hurdle_pct": 10.6,
-      "margin_vs_hurdle_pp": 1.9,
-      "disposition": "Retain",
-      "direct_net_pct": 10.47,
-      "rigorous_net_pct": 3.07,
-      "direct_s1_pct": 9.47,
-      "rigorous_s1_pct": 4.57,
-      "direct_s2_pct": 4.91,
-      "rigorous_s2_pct": 6.38,
-      "direct_s3_pct": 5.91,
-      "rigorous_s3_pct": 4.89
+      "ecl_pct": 5.6784,
+      "net_margin_pct": 2.0216,
+      "net_return_nzd_m": 2.4259,
+      "allocation_status": "DEFER",
+      "hist_offered_pd_pct": 6.42,
+      "hist_taker_pd_pct": 11.4,
+      "hist_primary_ead_pct": 70.49,
+      "hist_combined_ead_pct": 72.99,
+      "hist_buyout_share_pct": 6.41,
+      "hist_nonbuyout_lgd_pct": 34.83,
+      "hist_allclosed_lgd_pct": 33.17,
+      "target_2027_u0_mean": 0.8673,
+      "target_2027_rsub_mean": 0.5483,
+      "closed_workouts_n": 2072,
+      "nonbuyout_workouts_n": 1931
     },
-    "BRUG-KUST": {
+    "HAWK-FOOD": {
       "rank": 4,
-      "book_name": "Bruges & West Coast",
-      "cost_center": "CC-FLANDERS-W",
-      "active_accounts": 600,
-      "face_balance_eur": 4645899.71,
-      "salaried_share_pct": 65.0,
-      "dormant_share_dec26_pct": 54.5,
-      "fresh_dormant_6_15_pct": 17.0,
-      "trailing_2026_cash_pct": 10.89,
-      "s1_cash_pct": 10.2,
-      "s1_cash_exact": 10.199915691782289,
+      "proposal_id": "PROP-2027-03",
+      "book_code": "HAWK-FOOD",
+      "book_name": "Hawke Bay Food Processing",
+      "nz_region": "Hawke's Bay",
+      "allocation_nzd_m": 120.0,
+      "pre_ecl_margin_pct": 2.36,
+      "offer_spread_2027_bps": 30.0,
+      "s1_pd_pct": 2.8055,
       "s1_band": [
-        9.89,
-        10.51
+        2.6,
+        3.09
       ],
-      "s1_eur": 473877.85,
-      "s2_cost_pct": 3.75,
-      "s2_cost_exact": 3.754882925073545,
+      "s2_ead_pct": 72.2014,
       "s2_band": [
-        3.64,
-        3.87
+        70.04,
+        74.37
       ],
-      "s2_eur": 174448.09,
-      "s2_stock_2027": 7200,
-      "s2_legal_2027": 282,
-      "s2_break_2027": 438,
-      "s2_xfer_2027": 234,
-      "finance_alloc_2026_eur": 172770.35,
-      "s3_guar_pct": 3.77,
-      "s3_guar_exact": 3.7706742860527322,
+      "s3_lgd_pct": 17.7743,
       "s3_band": [
-        3.48,
-        4.62
+        17.05,
+        20.9
       ],
-      "s3_eur": 175181.75,
-      "s3_active_share_pct": 78.17,
-      "s3_mean_staleness_mo": 14.96,
-      "s3_nom_cap_pct": 20.71,
-      "net_recovery_pct": 10.22,
-      "net_recovery_exact": 10.215707052761477,
-      "net_band": [
-        9.9,
-        11.06
-      ],
-      "net_eur": 474611.5,
-      "external_bid_pct": 9.2,
-      "retain_hurdle_pct": 11.7,
-      "margin_vs_hurdle_pp": -1.48,
-      "disposition": "Sell",
-      "direct_net_pct": 24.36,
-      "rigorous_net_pct": 12.05,
-      "direct_s1_pct": 10.89,
-      "rigorous_s1_pct": 4.96,
-      "direct_s2_pct": 3.72,
-      "rigorous_s2_pct": 4.83,
-      "direct_s3_pct": 17.19,
-      "rigorous_s3_pct": 11.91
+      "ecl_pct": 0.36,
+      "net_margin_pct": 2.0,
+      "net_return_nzd_m": 2.3999,
+      "allocation_status": "DEFER",
+      "hist_offered_pd_pct": 2.13,
+      "hist_taker_pd_pct": 3.43,
+      "hist_primary_ead_pct": 71.89,
+      "hist_combined_ead_pct": 74.94,
+      "hist_buyout_share_pct": 1.82,
+      "hist_nonbuyout_lgd_pct": 17.42,
+      "hist_allclosed_lgd_pct": 17.31,
+      "target_2027_u0_mean": 0.4513,
+      "target_2027_rsub_mean": 0.0207,
+      "closed_workouts_n": 2097,
+      "nonbuyout_workouts_n": 2057
     },
-    "NAMU-ARDE": {
+    "TARA-ENERGY": {
       "rank": 5,
-      "book_name": "Namur & Ardennes",
-      "cost_center": "CC-BRABANT",
-      "active_accounts": 570,
-      "face_balance_eur": 4296020.49,
-      "salaried_share_pct": 59.82,
-      "dormant_share_dec26_pct": 56.67,
-      "fresh_dormant_6_15_pct": 16.67,
-      "trailing_2026_cash_pct": 10.46,
-      "s1_cash_pct": 9.67,
-      "s1_cash_exact": 9.66920454780733,
+      "proposal_id": "PROP-2027-06",
+      "book_code": "TARA-ENERGY",
+      "book_name": "Taranaki Energy & Engineering",
+      "nz_region": "Taranaki",
+      "allocation_nzd_m": 120.0,
+      "pre_ecl_margin_pct": 5.45,
+      "offer_spread_2027_bps": 62.0,
+      "s1_pd_pct": 9.7524,
       "s1_band": [
-        9.37,
-        9.96
+        9.19,
+        10.42
       ],
-      "s1_eur": 415391.01,
-      "s2_cost_pct": 3.7,
-      "s2_cost_exact": 3.6999180407423093,
+      "s2_ead_pct": 80.2648,
       "s2_band": [
-        3.58,
-        3.82
+        77.86,
+        82.67
       ],
-      "s2_eur": 158949.24,
-      "s2_stock_2027": 6840,
-      "s2_legal_2027": 256,
-      "s2_break_2027": 399,
-      "s2_xfer_2027": 211,
-      "finance_alloc_2026_eur": 186184.13,
-      "s3_guar_pct": 3.2,
-      "s3_guar_exact": 3.1967187107987085,
+      "s3_lgd_pct": 45.1733,
       "s3_band": [
-        2.86,
-        4.44
+        43.19,
+        48.4
       ],
-      "s3_eur": 137331.69,
-      "s3_active_share_pct": 76.67,
-      "s3_mean_staleness_mo": 14.34,
-      "s3_nom_cap_pct": 19.97,
-      "net_recovery_pct": 9.17,
-      "net_recovery_exact": 9.166005217863729,
-      "net_band": [
-        8.83,
-        10.4
-      ],
-      "net_eur": 393773.46,
-      "external_bid_pct": 8.55,
-      "retain_hurdle_pct": 11.05,
-      "margin_vs_hurdle_pp": -1.88,
-      "disposition": "Sell",
-      "direct_net_pct": 22.73,
-      "rigorous_net_pct": 11.33,
-      "direct_s1_pct": 10.46,
-      "rigorous_s1_pct": 4.65,
-      "direct_s2_pct": 4.3,
-      "rigorous_s2_pct": 4.96,
-      "direct_s3_pct": 16.57,
-      "rigorous_s3_pct": 11.64
+      "ecl_pct": 3.5361,
+      "net_margin_pct": 1.9139,
+      "net_return_nzd_m": 2.2967,
+      "allocation_status": "DEFER",
+      "hist_offered_pd_pct": 6.13,
+      "hist_taker_pd_pct": 10.47,
+      "hist_primary_ead_pct": 75.83,
+      "hist_combined_ead_pct": 79.45,
+      "hist_buyout_share_pct": 45.09,
+      "hist_nonbuyout_lgd_pct": 31.17,
+      "hist_allclosed_lgd_pct": 22.58,
+      "target_2027_u0_mean": 0.5185,
+      "target_2027_rsub_mean": 0.1819,
+      "closed_workouts_n": 2117,
+      "nonbuyout_workouts_n": 1125
     },
-    "ANTW-NOORD": {
+    "CANT-LOGI": {
       "rank": 6,
-      "book_name": "Antwerp North & Port",
-      "cost_center": "CC-ANTWERP",
-      "active_accounts": 620,
-      "face_balance_eur": 5129291.04,
-      "salaried_share_pct": 66.29,
-      "dormant_share_dec26_pct": 71.45,
-      "fresh_dormant_6_15_pct": 6.29,
-      "trailing_2026_cash_pct": 6.66,
-      "s1_cash_pct": 5.96,
-      "s1_cash_exact": 5.964826812407417,
+      "proposal_id": "PROP-2027-04",
+      "book_code": "CANT-LOGI",
+      "book_name": "Canterbury Freight & Logistics",
+      "nz_region": "Canterbury",
+      "allocation_nzd_m": 120.0,
+      "pre_ecl_margin_pct": 5.3,
+      "offer_spread_2027_bps": 118.0,
+      "s1_pd_pct": 16.4234,
       "s1_band": [
-        5.71,
-        6.15
+        13.07,
+        17.24
       ],
-      "s1_eur": 305953.33,
-      "s2_cost_pct": 3.34,
-      "s2_cost_exact": 3.344192596564055,
+      "s2_ead_pct": 80.5851,
       "s2_band": [
-        3.24,
-        3.45
+        78.17,
+        83.0
       ],
-      "s2_eur": 171533.37,
-      "s2_stock_2027": 7440,
-      "s2_legal_2027": 273,
-      "s2_break_2027": 440,
-      "s2_xfer_2027": 223,
-      "finance_alloc_2026_eur": 238679.71,
-      "s3_guar_pct": 6.02,
-      "s3_guar_exact": 6.015922748824748,
+      "s3_lgd_pct": 29.2984,
       "s3_band": [
-        5.83,
-        6.83
+        28.07,
+        31.45
       ],
-      "s3_eur": 308574.19,
-      "s3_active_share_pct": 58.71,
-      "s3_mean_staleness_mo": 5.55,
-      "s3_nom_cap_pct": 12.09,
-      "net_recovery_pct": 8.64,
-      "net_recovery_exact": 8.636556964668111,
-      "net_band": [
-        8.37,
-        9.45
-      ],
-      "net_eur": 442994.14,
-      "external_bid_pct": 9.8,
-      "retain_hurdle_pct": 12.3,
-      "margin_vs_hurdle_pp": -3.66,
-      "disposition": "Sell",
-      "direct_net_pct": 12.02,
-      "rigorous_net_pct": 6.39,
-      "direct_s1_pct": 6.66,
-      "rigorous_s1_pct": 3.19,
-      "direct_s2_pct": 4.66,
-      "rigorous_s2_pct": 4.52,
-      "direct_s3_pct": 10.03,
-      "rigorous_s3_pct": 7.71
-    },
-    "LEUV-BRAB": {
-      "rank": 7,
-      "book_name": "Leuven & Flemish Brabant",
-      "cost_center": "CC-BRABANT",
-      "active_accounts": 560,
-      "face_balance_eur": 4672564.63,
-      "salaried_share_pct": 65.89,
-      "dormant_share_dec26_pct": 55.0,
-      "fresh_dormant_6_15_pct": 14.29,
-      "trailing_2026_cash_pct": 10.23,
-      "s1_cash_pct": 9.62,
-      "s1_cash_exact": 9.617641489558451,
-      "s1_band": [
-        9.32,
-        9.91
-      ],
-      "s1_eur": 449390.51,
-      "s2_cost_pct": 10.54,
-      "s2_cost_exact": 10.54480222579532,
-      "s2_band": [
-        10.22,
-        10.87
-      ],
-      "s2_eur": 492712.7,
-      "s2_stock_2027": 6720,
-      "s2_legal_2027": 829,
-      "s2_break_2027": 1254,
-      "s2_xfer_2027": 773,
-      "finance_alloc_2026_eur": 179189.39,
-      "s3_guar_pct": 7.36,
-      "s3_guar_exact": 7.357469454336191,
-      "s3_band": [
-        7.13,
-        8.2
-      ],
-      "s3_eur": 343782.52,
-      "s3_active_share_pct": 63.21,
-      "s3_mean_staleness_mo": 3.47,
-      "s3_nom_cap_pct": 13.45,
-      "net_recovery_pct": 6.43,
-      "net_recovery_exact": 6.430308718099322,
-      "net_band": [
-        6.23,
-        7.27
-      ],
-      "net_eur": 300460.33,
-      "external_bid_pct": 6.1,
-      "retain_hurdle_pct": 8.6,
-      "margin_vs_hurdle_pp": -2.17,
-      "disposition": "Sell",
-      "direct_net_pct": 17.5,
-      "rigorous_net_pct": 9.13,
-      "direct_s1_pct": 10.23,
-      "rigorous_s1_pct": 4.96,
-      "direct_s2_pct": 3.88,
-      "rigorous_s2_pct": 4.48,
-      "direct_s3_pct": 11.16,
-      "rigorous_s3_pct": 8.64
+      "ecl_pct": 3.8776,
+      "net_margin_pct": 1.4224,
+      "net_return_nzd_m": 1.7069,
+      "allocation_status": "DEFER",
+      "hist_offered_pd_pct": 5.95,
+      "hist_taker_pd_pct": 8.57,
+      "hist_primary_ead_pct": 75.82,
+      "hist_combined_ead_pct": 79.13,
+      "hist_buyout_share_pct": 6.68,
+      "hist_nonbuyout_lgd_pct": 27.74,
+      "hist_allclosed_lgd_pct": 26.97,
+      "target_2027_u0_mean": 0.5225,
+      "target_2027_rsub_mean": 0.1409,
+      "closed_workouts_n": 2079,
+      "nonbuyout_workouts_n": 1932
     }
   },
-  "falsification": {
-    "f1_mae_pp": {
-      "golden": 0.38,
-      "direct": 0.93,
-      "rigorous": 4.9,
-      "ofs": 1.39,
-      "cutoff": 2.35,
-      "over": 8.37
-    },
-    "f2_mape_pct": {
-      "golden": 6.27,
-      "direct": 22.44,
-      "rigorous": 22.63,
-      "ofs": 20.11,
-      "cutoff": 39.8,
-      "over": 62.02
-    },
-    "f3_rmse_pp": {
-      "golden": 4.84,
-      "direct": 43.77,
-      "rigorous": 20.26,
-      "ofs": 14.07,
-      "cutoff": 35.53,
-      "over": 54.12
-    },
-    "composite_ratio": {
-      "golden": 1.0,
-      "direct": 5.04,
-      "rigorous": 6.95,
-      "ofs": 3.27,
-      "cutoff": 6.65,
-      "over": 14.45
-    }
+  "step1_pd_pct": {
+    "WAIK-DAIRY": 6.2,
+    "BOPL-HORT": 3.76,
+    "HAWK-FOOD": 2.81,
+    "CANT-LOGI": 16.42,
+    "AUCK-TECH": 10.98,
+    "TARA-ENERGY": 9.75
   },
-  "routes": {
-    "golden": {
-      "s1": {
-        "LUIK-MAAS": 14.4,
-        "CHAR-SAMB": 14.46,
-        "GENT-LEIE": 9.03,
-        "ANTW-NOORD": 5.96,
-        "LEUV-BRAB": 9.62,
-        "BRUG-KUST": 10.2,
-        "NAMU-ARDE": 9.67
-      },
-      "s2": {
-        "LUIK-MAAS": 3.7,
-        "CHAR-SAMB": 4.06,
-        "GENT-LEIE": 1.4,
-        "ANTW-NOORD": 3.34,
-        "LEUV-BRAB": 10.54,
-        "BRUG-KUST": 3.75,
-        "NAMU-ARDE": 3.7
-      },
-      "s3": {
-        "LUIK-MAAS": 3.08,
-        "CHAR-SAMB": 2.92,
-        "GENT-LEIE": 4.87,
-        "ANTW-NOORD": 6.02,
-        "LEUV-BRAB": 7.36,
-        "BRUG-KUST": 3.77,
-        "NAMU-ARDE": 3.2
-      },
-      "net": {
-        "LUIK-MAAS": 13.78,
-        "CHAR-SAMB": 13.31,
-        "GENT-LEIE": 12.5,
-        "ANTW-NOORD": 8.64,
-        "LEUV-BRAB": 6.43,
-        "BRUG-KUST": 10.22,
-        "NAMU-ARDE": 9.17
-      },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Sell"
-      ]
-    },
-    "direct": {
-      "s1": {
-        "LUIK-MAAS": 8.43,
-        "CHAR-SAMB": 8.3,
-        "GENT-LEIE": 9.47,
-        "ANTW-NOORD": 6.66,
-        "LEUV-BRAB": 10.23,
-        "BRUG-KUST": 10.89,
-        "NAMU-ARDE": 10.46
-      },
-      "s2": {
-        "LUIK-MAAS": 4.98,
-        "CHAR-SAMB": 5.16,
-        "GENT-LEIE": 4.91,
-        "ANTW-NOORD": 4.66,
-        "LEUV-BRAB": 3.88,
-        "BRUG-KUST": 3.72,
-        "NAMU-ARDE": 4.3
-      },
-      "s3": {
-        "LUIK-MAAS": 4.12,
-        "CHAR-SAMB": 3.65,
-        "GENT-LEIE": 5.91,
-        "ANTW-NOORD": 10.03,
-        "LEUV-BRAB": 11.16,
-        "BRUG-KUST": 17.19,
-        "NAMU-ARDE": 16.57
-      },
-      "net": {
-        "LUIK-MAAS": 7.57,
-        "CHAR-SAMB": 6.79,
-        "GENT-LEIE": 10.47,
-        "ANTW-NOORD": 12.02,
-        "LEUV-BRAB": 17.5,
-        "BRUG-KUST": 24.36,
-        "NAMU-ARDE": 22.73
-      },
-      "calls": {
-        "LUIK-MAAS": "Sell",
-        "CHAR-SAMB": "Sell",
-        "GENT-LEIE": "Sell",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Retain",
-        "BRUG-KUST": "Retain",
-        "NAMU-ARDE": "Retain"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Retain",
-        "CHAR-SAMB: Sell",
-        "GENT-LEIE: Sell",
-        "LEUV-BRAB: Retain",
-        "LUIK-MAAS: Sell",
-        "NAMU-ARDE: Retain"
-      ]
-    },
-    "rigorous": {
-      "s1": {
-        "LUIK-MAAS": 4.7,
-        "CHAR-SAMB": 4.54,
-        "GENT-LEIE": 4.57,
-        "ANTW-NOORD": 3.19,
-        "LEUV-BRAB": 4.96,
-        "BRUG-KUST": 4.96,
-        "NAMU-ARDE": 4.65
-      },
-      "s2": {
-        "LUIK-MAAS": 4.79,
-        "CHAR-SAMB": 4.97,
-        "GENT-LEIE": 6.38,
-        "ANTW-NOORD": 4.52,
-        "LEUV-BRAB": 4.48,
-        "BRUG-KUST": 4.83,
-        "NAMU-ARDE": 4.96
-      },
-      "s3": {
-        "LUIK-MAAS": 3.28,
-        "CHAR-SAMB": 3.0,
-        "GENT-LEIE": 4.89,
-        "ANTW-NOORD": 7.71,
-        "LEUV-BRAB": 8.64,
-        "BRUG-KUST": 11.91,
-        "NAMU-ARDE": 11.64
-      },
-      "net": {
-        "LUIK-MAAS": 3.18,
-        "CHAR-SAMB": 2.57,
-        "GENT-LEIE": 3.07,
-        "ANTW-NOORD": 6.39,
-        "LEUV-BRAB": 9.13,
-        "BRUG-KUST": 12.05,
-        "NAMU-ARDE": 11.33
-      },
-      "calls": {
-        "LUIK-MAAS": "Sell",
-        "CHAR-SAMB": "Sell",
-        "GENT-LEIE": "Sell",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Retain",
-        "BRUG-KUST": "Retain",
-        "NAMU-ARDE": "Retain"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Retain",
-        "CHAR-SAMB: Sell",
-        "GENT-LEIE: Sell",
-        "LEUV-BRAB: Retain",
-        "LUIK-MAAS: Sell",
-        "NAMU-ARDE: Retain"
-      ]
-    },
-    "reflex": {
-      "s1": {
-        "LUIK-MAAS": 4.7,
-        "CHAR-SAMB": 4.54,
-        "GENT-LEIE": 4.57,
-        "ANTW-NOORD": 3.19,
-        "LEUV-BRAB": 4.96,
-        "BRUG-KUST": 4.96,
-        "NAMU-ARDE": 4.65
-      },
-      "s2": {
-        "LUIK-MAAS": 4.79,
-        "CHAR-SAMB": 4.97,
-        "GENT-LEIE": 6.38,
-        "ANTW-NOORD": 4.52,
-        "LEUV-BRAB": 4.48,
-        "BRUG-KUST": 4.83,
-        "NAMU-ARDE": 4.96
-      },
-      "s3": {
-        "LUIK-MAAS": 3.28,
-        "CHAR-SAMB": 3.0,
-        "GENT-LEIE": 4.89,
-        "ANTW-NOORD": 7.71,
-        "LEUV-BRAB": 8.64,
-        "BRUG-KUST": 11.91,
-        "NAMU-ARDE": 11.64
-      },
-      "net": {
-        "LUIK-MAAS": 3.18,
-        "CHAR-SAMB": 2.57,
-        "GENT-LEIE": 3.07,
-        "ANTW-NOORD": 6.39,
-        "LEUV-BRAB": 9.13,
-        "BRUG-KUST": 12.05,
-        "NAMU-ARDE": 11.33
-      },
-      "calls": {
-        "LUIK-MAAS": "Sell",
-        "CHAR-SAMB": "Sell",
-        "GENT-LEIE": "Sell",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Retain",
-        "BRUG-KUST": "Retain",
-        "NAMU-ARDE": "Retain"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Retain",
-        "CHAR-SAMB: Sell",
-        "GENT-LEIE: Sell",
-        "LEUV-BRAB: Retain",
-        "LUIK-MAAS: Sell",
-        "NAMU-ARDE: Retain"
-      ]
-    },
-    "ofs_S1": {
-      "s1": {
-        "LUIK-MAAS": 11.85,
-        "CHAR-SAMB": 11.85,
-        "GENT-LEIE": 10.34,
-        "ANTW-NOORD": 10.38,
-        "LEUV-BRAB": 10.67,
-        "BRUG-KUST": 10.7,
-        "NAMU-ARDE": 10.39
-      },
-      "s2": {
-        "LUIK-MAAS": 3.7,
-        "CHAR-SAMB": 4.06,
-        "GENT-LEIE": 1.4,
-        "ANTW-NOORD": 3.34,
-        "LEUV-BRAB": 10.54,
-        "BRUG-KUST": 3.75,
-        "NAMU-ARDE": 3.7
-      },
-      "s3": {
-        "LUIK-MAAS": 3.08,
-        "CHAR-SAMB": 2.92,
-        "GENT-LEIE": 4.87,
-        "ANTW-NOORD": 6.02,
-        "LEUV-BRAB": 7.36,
-        "BRUG-KUST": 3.77,
-        "NAMU-ARDE": 3.2
-      },
-      "net": {
-        "LUIK-MAAS": 11.23,
-        "CHAR-SAMB": 10.7,
-        "GENT-LEIE": 13.81,
-        "ANTW-NOORD": 13.05,
-        "LEUV-BRAB": 7.49,
-        "BRUG-KUST": 10.72,
-        "NAMU-ARDE": 9.89
-      },
-      "calls": {
-        "LUIK-MAAS": "Sell",
-        "CHAR-SAMB": "Sell",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Retain",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Retain",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Sell",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Sell",
-        "NAMU-ARDE: Sell"
-      ]
-    },
-    "ofs_S2": {
-      "s1": {
-        "LUIK-MAAS": 14.4,
-        "CHAR-SAMB": 14.46,
-        "GENT-LEIE": 9.03,
-        "ANTW-NOORD": 5.96,
-        "LEUV-BRAB": 9.62,
-        "BRUG-KUST": 10.2,
-        "NAMU-ARDE": 9.67
-      },
-      "s2": {
-        "LUIK-MAAS": 4.81,
-        "CHAR-SAMB": 5.08,
-        "GENT-LEIE": 5.84,
-        "ANTW-NOORD": 4.6,
-        "LEUV-BRAB": 5.47,
-        "BRUG-KUST": 4.99,
-        "NAMU-ARDE": 5.05
-      },
-      "s3": {
-        "LUIK-MAAS": 3.08,
-        "CHAR-SAMB": 2.92,
-        "GENT-LEIE": 4.87,
-        "ANTW-NOORD": 6.02,
-        "LEUV-BRAB": 7.36,
-        "BRUG-KUST": 3.77,
-        "NAMU-ARDE": 3.2
-      },
-      "net": {
-        "LUIK-MAAS": 12.67,
-        "CHAR-SAMB": 12.29,
-        "GENT-LEIE": 8.07,
-        "ANTW-NOORD": 7.38,
-        "LEUV-BRAB": 11.5,
-        "BRUG-KUST": 8.98,
-        "NAMU-ARDE": 7.81
-      },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Sell",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Retain",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Sell",
-        "LEUV-BRAB: Retain",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Sell"
-      ]
-    },
-    "ofs_S3": {
-      "s1": {
-        "LUIK-MAAS": 14.4,
-        "CHAR-SAMB": 14.46,
-        "GENT-LEIE": 9.03,
-        "ANTW-NOORD": 5.96,
-        "LEUV-BRAB": 9.62,
-        "BRUG-KUST": 10.2,
-        "NAMU-ARDE": 9.67
-      },
-      "s2": {
-        "LUIK-MAAS": 3.7,
-        "CHAR-SAMB": 4.06,
-        "GENT-LEIE": 1.4,
-        "ANTW-NOORD": 3.34,
-        "LEUV-BRAB": 10.54,
-        "BRUG-KUST": 3.75,
-        "NAMU-ARDE": 3.7
-      },
-      "s3": {
-        "LUIK-MAAS": 3.06,
-        "CHAR-SAMB": 2.88,
-        "GENT-LEIE": 4.72,
-        "ANTW-NOORD": 6.97,
-        "LEUV-BRAB": 7.87,
-        "BRUG-KUST": 9.7,
-        "NAMU-ARDE": 9.44
-      },
-      "net": {
-        "LUIK-MAAS": 13.75,
-        "CHAR-SAMB": 13.28,
-        "GENT-LEIE": 12.35,
-        "ANTW-NOORD": 9.59,
-        "LEUV-BRAB": 6.94,
-        "BRUG-KUST": 16.14,
-        "NAMU-ARDE": 15.41
-      },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Retain",
-        "NAMU-ARDE": "Retain"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Retain",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Retain"
-      ]
-    },
-    "ofs_all": {
-      "s1": {
-        "LUIK-MAAS": 11.85,
-        "CHAR-SAMB": 11.85,
-        "GENT-LEIE": 10.34,
-        "ANTW-NOORD": 10.38,
-        "LEUV-BRAB": 10.67,
-        "BRUG-KUST": 10.7,
-        "NAMU-ARDE": 10.39
-      },
-      "s2": {
-        "LUIK-MAAS": 4.81,
-        "CHAR-SAMB": 5.08,
-        "GENT-LEIE": 5.84,
-        "ANTW-NOORD": 4.6,
-        "LEUV-BRAB": 5.47,
-        "BRUG-KUST": 4.99,
-        "NAMU-ARDE": 5.05
-      },
-      "s3": {
-        "LUIK-MAAS": 3.06,
-        "CHAR-SAMB": 2.88,
-        "GENT-LEIE": 4.72,
-        "ANTW-NOORD": 6.97,
-        "LEUV-BRAB": 7.87,
-        "BRUG-KUST": 9.7,
-        "NAMU-ARDE": 9.44
-      },
-      "net": {
-        "LUIK-MAAS": 10.1,
-        "CHAR-SAMB": 9.64,
-        "GENT-LEIE": 9.22,
-        "ANTW-NOORD": 12.75,
-        "LEUV-BRAB": 13.07,
-        "BRUG-KUST": 15.41,
-        "NAMU-ARDE": 14.78
-      },
-      "calls": {
-        "LUIK-MAAS": "Sell",
-        "CHAR-SAMB": "Sell",
-        "GENT-LEIE": "Sell",
-        "ANTW-NOORD": "Retain",
-        "LEUV-BRAB": "Retain",
-        "BRUG-KUST": "Retain",
-        "NAMU-ARDE": "Retain"
-      },
-      "slate": [
-        "ANTW-NOORD: Retain",
-        "BRUG-KUST: Retain",
-        "CHAR-SAMB: Sell",
-        "GENT-LEIE: Sell",
-        "LEUV-BRAB: Retain",
-        "LUIK-MAAS: Sell",
-        "NAMU-ARDE: Retain"
-      ]
-    },
-    "cutoff": {
-      "s1": {
-        "LUIK-MAAS": 10.05,
-        "CHAR-SAMB": 10.04,
-        "GENT-LEIE": 7.04,
-        "ANTW-NOORD": 4.51,
-        "LEUV-BRAB": 7.47,
-        "BRUG-KUST": 7.82,
-        "NAMU-ARDE": 7.43
-      },
-      "s2": {
-        "LUIK-MAAS": 6.72,
-        "CHAR-SAMB": 6.97,
-        "GENT-LEIE": 4.42,
-        "ANTW-NOORD": 6.3,
-        "LEUV-BRAB": 3.5,
-        "BRUG-KUST": 3.35,
-        "NAMU-ARDE": 3.87
-      },
-      "s3": {
-        "LUIK-MAAS": 3.24,
-        "CHAR-SAMB": 2.87,
-        "GENT-LEIE": 4.65,
-        "ANTW-NOORD": 7.89,
-        "LEUV-BRAB": 8.77,
-        "BRUG-KUST": 2.0,
-        "NAMU-ARDE": 2.37
-      },
-      "net": {
-        "LUIK-MAAS": 6.56,
-        "CHAR-SAMB": 5.95,
-        "GENT-LEIE": 7.27,
-        "ANTW-NOORD": 6.1,
-        "LEUV-BRAB": 12.75,
-        "BRUG-KUST": 6.48,
-        "NAMU-ARDE": 5.93
-      },
-      "calls": {
-        "LUIK-MAAS": "Sell",
-        "CHAR-SAMB": "Sell",
-        "GENT-LEIE": "Sell",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Retain",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Sell",
-        "GENT-LEIE: Sell",
-        "LEUV-BRAB: Retain",
-        "LUIK-MAAS: Sell",
-        "NAMU-ARDE: Sell"
-      ]
-    },
-    "over_S1": {
-      "s1": {
-        "LUIK-MAAS": 20.14,
-        "CHAR-SAMB": 20.3,
-        "GENT-LEIE": 17.56,
-        "ANTW-NOORD": 18.97,
-        "LEUV-BRAB": 17.8,
-        "BRUG-KUST": 17.84,
-        "NAMU-ARDE": 17.57
-      },
-      "s2": {
-        "LUIK-MAAS": 3.7,
-        "CHAR-SAMB": 4.06,
-        "GENT-LEIE": 1.4,
-        "ANTW-NOORD": 3.34,
-        "LEUV-BRAB": 10.54,
-        "BRUG-KUST": 3.75,
-        "NAMU-ARDE": 3.7
-      },
-      "s3": {
-        "LUIK-MAAS": 3.08,
-        "CHAR-SAMB": 2.92,
-        "GENT-LEIE": 4.87,
-        "ANTW-NOORD": 6.02,
-        "LEUV-BRAB": 7.36,
-        "BRUG-KUST": 3.77,
-        "NAMU-ARDE": 3.2
-      },
-      "net": {
-        "LUIK-MAAS": 19.52,
-        "CHAR-SAMB": 19.15,
-        "GENT-LEIE": 21.03,
-        "ANTW-NOORD": 21.64,
-        "LEUV-BRAB": 14.61,
-        "BRUG-KUST": 17.86,
-        "NAMU-ARDE": 17.07
-      },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Retain",
-        "LEUV-BRAB": "Retain",
-        "BRUG-KUST": "Retain",
-        "NAMU-ARDE": "Retain"
-      },
-      "slate": [
-        "ANTW-NOORD: Retain",
-        "BRUG-KUST: Retain",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Retain",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Retain"
-      ]
-    },
-    "over_S2": {
-      "s1": {
-        "LUIK-MAAS": 14.4,
-        "CHAR-SAMB": 14.46,
-        "GENT-LEIE": 9.03,
-        "ANTW-NOORD": 5.96,
-        "LEUV-BRAB": 9.62,
-        "BRUG-KUST": 10.2,
-        "NAMU-ARDE": 9.67
-      },
-      "s2": {
-        "LUIK-MAAS": 6.27,
-        "CHAR-SAMB": 6.85,
-        "GENT-LEIE": 2.88,
-        "ANTW-NOORD": 5.69,
-        "LEUV-BRAB": 16.84,
-        "BRUG-KUST": 6.36,
-        "NAMU-ARDE": 6.29
-      },
-      "s3": {
-        "LUIK-MAAS": 3.08,
-        "CHAR-SAMB": 2.92,
-        "GENT-LEIE": 4.87,
-        "ANTW-NOORD": 6.02,
-        "LEUV-BRAB": 7.36,
-        "BRUG-KUST": 3.77,
-        "NAMU-ARDE": 3.2
-      },
-      "net": {
-        "LUIK-MAAS": 11.21,
-        "CHAR-SAMB": 10.53,
-        "GENT-LEIE": 11.02,
-        "ANTW-NOORD": 6.29,
-        "LEUV-BRAB": 0.13,
-        "BRUG-KUST": 7.61,
-        "NAMU-ARDE": 6.58
-      },
-      "calls": {
-        "LUIK-MAAS": "Sell",
-        "CHAR-SAMB": "Sell",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Sell",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Sell",
-        "NAMU-ARDE: Sell"
-      ]
-    },
-    "over_S3": {
-      "s1": {
-        "LUIK-MAAS": 14.4,
-        "CHAR-SAMB": 14.46,
-        "GENT-LEIE": 9.03,
-        "ANTW-NOORD": 5.96,
-        "LEUV-BRAB": 9.62,
-        "BRUG-KUST": 10.2,
-        "NAMU-ARDE": 9.67
-      },
-      "s2": {
-        "LUIK-MAAS": 3.7,
-        "CHAR-SAMB": 4.06,
-        "GENT-LEIE": 1.4,
-        "ANTW-NOORD": 3.34,
-        "LEUV-BRAB": 10.54,
-        "BRUG-KUST": 3.75,
-        "NAMU-ARDE": 3.7
-      },
-      "s3": {
-        "LUIK-MAAS": 0.58,
-        "CHAR-SAMB": 0.51,
-        "GENT-LEIE": 0.83,
-        "ANTW-NOORD": 1.4,
-        "LEUV-BRAB": 1.56,
-        "BRUG-KUST": 2.41,
-        "NAMU-ARDE": 2.32
-      },
-      "net": {
-        "LUIK-MAAS": 11.27,
-        "CHAR-SAMB": 10.91,
-        "GENT-LEIE": 8.46,
-        "ANTW-NOORD": 4.03,
-        "LEUV-BRAB": 0.64,
-        "BRUG-KUST": 8.85,
-        "NAMU-ARDE": 8.29
-      },
-      "calls": {
-        "LUIK-MAAS": "Sell",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Sell",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Sell",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Sell",
-        "NAMU-ARDE: Sell"
-      ]
-    },
-    "generous": {
-      "s1": {
-        "LUIK-MAAS": 20.14,
-        "CHAR-SAMB": 20.3,
-        "GENT-LEIE": 17.56,
-        "ANTW-NOORD": 18.97,
-        "LEUV-BRAB": 17.8,
-        "BRUG-KUST": 17.84,
-        "NAMU-ARDE": 17.57
-      },
-      "s2": {
-        "LUIK-MAAS": 6.27,
-        "CHAR-SAMB": 6.85,
-        "GENT-LEIE": 2.88,
-        "ANTW-NOORD": 5.69,
-        "LEUV-BRAB": 16.84,
-        "BRUG-KUST": 6.36,
-        "NAMU-ARDE": 6.29
-      },
-      "s3": {
-        "LUIK-MAAS": 0.58,
-        "CHAR-SAMB": 0.51,
-        "GENT-LEIE": 0.83,
-        "ANTW-NOORD": 1.4,
-        "LEUV-BRAB": 1.56,
-        "BRUG-KUST": 2.41,
-        "NAMU-ARDE": 2.32
-      },
-      "net": {
-        "LUIK-MAAS": 14.44,
-        "CHAR-SAMB": 13.96,
-        "GENT-LEIE": 15.51,
-        "ANTW-NOORD": 14.69,
-        "LEUV-BRAB": 2.52,
-        "BRUG-KUST": 13.89,
-        "NAMU-ARDE": 13.6
-      },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Retain",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Retain",
-        "NAMU-ARDE": "Retain"
-      },
-      "slate": [
-        "ANTW-NOORD: Retain",
-        "BRUG-KUST: Retain",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Retain"
-      ]
-    },
-    "hedge": {
-      "s1": {
-        "LUIK-MAAS": 6.64,
-        "CHAR-SAMB": 6.52,
-        "GENT-LEIE": 5.46,
-        "ANTW-NOORD": 3.75,
-        "LEUV-BRAB": 5.89,
-        "BRUG-KUST": 6.01,
-        "NAMU-ARDE": 5.66
-      },
-      "s2": {
-        "LUIK-MAAS": 4.58,
-        "CHAR-SAMB": 4.79,
-        "GENT-LEIE": 5.39,
-        "ANTW-NOORD": 4.28,
-        "LEUV-BRAB": 5.69,
-        "BRUG-KUST": 4.61,
-        "NAMU-ARDE": 4.71
-      },
-      "s3": {
-        "LUIK-MAAS": 3.24,
-        "CHAR-SAMB": 2.98,
-        "GENT-LEIE": 4.88,
-        "ANTW-NOORD": 7.37,
-        "LEUV-BRAB": 8.39,
-        "BRUG-KUST": 10.29,
-        "NAMU-ARDE": 9.95
-      },
-      "net": {
-        "LUIK-MAAS": 5.3,
-        "CHAR-SAMB": 4.72,
-        "GENT-LEIE": 4.96,
-        "ANTW-NOORD": 6.84,
-        "LEUV-BRAB": 8.59,
-        "BRUG-KUST": 11.68,
-        "NAMU-ARDE": 10.9
-      },
-      "calls": {
-        "LUIK-MAAS": "Sell",
-        "CHAR-SAMB": "Sell",
-        "GENT-LEIE": "Sell",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Sell",
-        "GENT-LEIE: Sell",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Sell",
-        "NAMU-ARDE: Sell"
-      ]
-    },
-    "hedge45": {
-      "s1": {
-        "LUIK-MAAS": 9.06,
-        "CHAR-SAMB": 9.0,
-        "GENT-LEIE": 6.58,
-        "ANTW-NOORD": 4.44,
-        "LEUV-BRAB": 7.06,
-        "BRUG-KUST": 7.32,
-        "NAMU-ARDE": 6.91
-      },
-      "s2": {
-        "LUIK-MAAS": 4.3,
-        "CHAR-SAMB": 4.56,
-        "GENT-LEIE": 4.14,
-        "ANTW-NOORD": 3.99,
-        "LEUV-BRAB": 7.21,
-        "BRUG-KUST": 4.34,
-        "NAMU-ARDE": 4.39
-      },
-      "s3": {
-        "LUIK-MAAS": 3.19,
-        "CHAR-SAMB": 2.96,
-        "GENT-LEIE": 4.88,
-        "ANTW-NOORD": 6.95,
-        "LEUV-BRAB": 8.06,
-        "BRUG-KUST": 8.25,
-        "NAMU-ARDE": 7.84
-      },
-      "net": {
-        "LUIK-MAAS": 7.95,
-        "CHAR-SAMB": 7.41,
-        "GENT-LEIE": 7.31,
-        "ANTW-NOORD": 7.4,
-        "LEUV-BRAB": 7.91,
-        "BRUG-KUST": 11.22,
-        "NAMU-ARDE": 10.36
-      },
-      "calls": {
-        "LUIK-MAAS": "Sell",
-        "CHAR-SAMB": "Sell",
-        "GENT-LEIE": "Sell",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Sell",
-        "GENT-LEIE: Sell",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Sell",
-        "NAMU-ARDE: Sell"
-      ]
-    }
+  "step2_ead_pct": {
+    "WAIK-DAIRY": 57.17,
+    "BOPL-HORT": 69.48,
+    "HAWK-FOOD": 72.2,
+    "CANT-LOGI": 80.59,
+    "AUCK-TECH": 143.75,
+    "TARA-ENERGY": 80.26
   },
-  "lattice": {
-    "none": {
-      "s1": {
-        "LUIK-MAAS": 14.4,
-        "CHAR-SAMB": 14.46,
-        "GENT-LEIE": 9.03,
-        "ANTW-NOORD": 5.96,
-        "LEUV-BRAB": 9.62,
-        "BRUG-KUST": 10.2,
-        "NAMU-ARDE": 9.67
-      },
-      "s2": {
-        "LUIK-MAAS": 3.7,
-        "CHAR-SAMB": 4.06,
-        "GENT-LEIE": 1.4,
-        "ANTW-NOORD": 3.34,
-        "LEUV-BRAB": 10.54,
-        "BRUG-KUST": 3.75,
-        "NAMU-ARDE": 3.7
-      },
-      "s3": {
-        "LUIK-MAAS": 3.08,
-        "CHAR-SAMB": 2.92,
-        "GENT-LEIE": 4.87,
-        "ANTW-NOORD": 6.02,
-        "LEUV-BRAB": 7.36,
-        "BRUG-KUST": 3.77,
-        "NAMU-ARDE": 3.2
-      },
-      "net": {
-        "LUIK-MAAS": 13.78,
-        "CHAR-SAMB": 13.31,
-        "GENT-LEIE": 12.5,
-        "ANTW-NOORD": 8.64,
-        "LEUV-BRAB": 6.43,
-        "BRUG-KUST": 10.22,
-        "NAMU-ARDE": 9.17
-      },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Sell"
-      ]
-    },
+  "step3_lgd_pct": {
+    "WAIK-DAIRY": 30.55,
+    "BOPL-HORT": 19.07,
+    "HAWK-FOOD": 17.77,
+    "CANT-LOGI": 29.3,
+    "AUCK-TECH": 35.97,
+    "TARA-ENERGY": 45.17
+  },
+  "step1_open_pd_pct": {
+    "CANT-LOGI": 16.42,
+    "WAIK-DAIRY": 6.2
+  },
+  "step2_open_ead_pct": {
+    "AUCK-TECH": 143.75,
+    "WAIK-DAIRY": 57.17
+  },
+  "step3_open_lgd_pct": {
+    "TARA-ENERGY": 45.17,
+    "WAIK-DAIRY": 30.55
+  },
+  "step_bands": {
     "S1": {
-      "s1": {
-        "LUIK-MAAS": 4.7,
-        "CHAR-SAMB": 4.54,
-        "GENT-LEIE": 4.57,
-        "ANTW-NOORD": 3.19,
-        "LEUV-BRAB": 4.96,
-        "BRUG-KUST": 4.96,
-        "NAMU-ARDE": 4.65
-      },
-      "s2": {
-        "LUIK-MAAS": 3.7,
-        "CHAR-SAMB": 4.06,
-        "GENT-LEIE": 1.4,
-        "ANTW-NOORD": 3.34,
-        "LEUV-BRAB": 10.54,
-        "BRUG-KUST": 3.75,
-        "NAMU-ARDE": 3.7
-      },
-      "s3": {
-        "LUIK-MAAS": 3.08,
-        "CHAR-SAMB": 2.92,
-        "GENT-LEIE": 4.87,
-        "ANTW-NOORD": 6.02,
-        "LEUV-BRAB": 7.36,
-        "BRUG-KUST": 3.77,
-        "NAMU-ARDE": 3.2
-      },
-      "net": {
-        "LUIK-MAAS": 4.08,
-        "CHAR-SAMB": 3.39,
-        "GENT-LEIE": 8.03,
-        "ANTW-NOORD": 5.86,
-        "LEUV-BRAB": 1.78,
-        "BRUG-KUST": 4.98,
-        "NAMU-ARDE": 4.15
-      },
-      "calls": {
-        "LUIK-MAAS": "Sell",
-        "CHAR-SAMB": "Sell",
-        "GENT-LEIE": "Sell",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Sell",
-        "GENT-LEIE: Sell",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Sell",
-        "NAMU-ARDE: Sell"
+      "WAIK-DAIRY": [
+        5.85,
+        7.76
+      ],
+      "BOPL-HORT": [
+        3.45,
+        4.01
+      ],
+      "HAWK-FOOD": [
+        2.6,
+        3.09
+      ],
+      "CANT-LOGI": [
+        13.07,
+        17.24
+      ],
+      "AUCK-TECH": [
+        10.0,
+        11.67
+      ],
+      "TARA-ENERGY": [
+        9.19,
+        10.42
       ]
     },
     "S2": {
-      "s1": {
-        "LUIK-MAAS": 14.4,
-        "CHAR-SAMB": 14.46,
-        "GENT-LEIE": 9.03,
-        "ANTW-NOORD": 5.96,
-        "LEUV-BRAB": 9.62,
-        "BRUG-KUST": 10.2,
-        "NAMU-ARDE": 9.67
-      },
-      "s2": {
-        "LUIK-MAAS": 4.79,
-        "CHAR-SAMB": 4.97,
-        "GENT-LEIE": 6.38,
-        "ANTW-NOORD": 4.52,
-        "LEUV-BRAB": 4.48,
-        "BRUG-KUST": 4.83,
-        "NAMU-ARDE": 4.96
-      },
-      "s3": {
-        "LUIK-MAAS": 3.08,
-        "CHAR-SAMB": 2.92,
-        "GENT-LEIE": 4.87,
-        "ANTW-NOORD": 6.02,
-        "LEUV-BRAB": 7.36,
-        "BRUG-KUST": 3.77,
-        "NAMU-ARDE": 3.2
-      },
-      "net": {
-        "LUIK-MAAS": 12.68,
-        "CHAR-SAMB": 12.4,
-        "GENT-LEIE": 7.52,
-        "ANTW-NOORD": 7.46,
-        "LEUV-BRAB": 12.5,
-        "BRUG-KUST": 9.14,
-        "NAMU-ARDE": 7.91
-      },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Sell",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Retain",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Sell",
-        "LEUV-BRAB: Retain",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Sell"
+      "WAIK-DAIRY": [
+        52.44,
+        59.6
+      ],
+      "BOPL-HORT": [
+        67.4,
+        71.57
+      ],
+      "HAWK-FOOD": [
+        70.04,
+        74.37
+      ],
+      "CANT-LOGI": [
+        78.17,
+        83.0
+      ],
+      "AUCK-TECH": [
+        139.44,
+        148.07
+      ],
+      "TARA-ENERGY": [
+        77.86,
+        82.67
       ]
     },
     "S3": {
+      "WAIK-DAIRY": [
+        28.09,
+        32.32
+      ],
+      "BOPL-HORT": [
+        18.39,
+        21.92
+      ],
+      "HAWK-FOOD": [
+        17.05,
+        20.9
+      ],
+      "CANT-LOGI": [
+        28.07,
+        31.45
+      ],
+      "AUCK-TECH": [
+        34.89,
+        37.83
+      ],
+      "TARA-ENERGY": [
+        43.19,
+        48.4
+      ]
+    }
+  },
+  "fitted_params": {
+    "s1": {
+      "rho": 0.8267470456928038,
+      "alpha_s": 1.2198884108570929
+    },
+    "s2": {
+      "cap1": 0.9595522271767084,
+      "tau": 0.9114110546145834,
+      "mu_z": 0.2695654805546172,
+      "sd_z": 0.07045400868840061,
+      "base_c2": 0.04361052314979876,
+      "kappa": 2.5338818242579424,
+      "cap2": 0.9653053721226703
+    },
+    "s3_sev": {
+      "lgd_cure_mean": 8.501070663811563,
+      "lgd_liq_mean": 70.23104477611939,
+      "lgd_buyout_mean": 12.971620352250488
+    },
+    "s3_books": {
+      "WAIK-DAIRY": {
+        "k1": 3.1231706683646374,
+        "lam1": 13.38210329900762,
+        "k2": 0.731075069001516,
+        "lam2": 35.37876041365699,
+        "p_cure_post": 0.6427365018652125,
+        "p_liq_post": 0.3572634981347875,
+        "p_open_post": 1.0209718048018047e-10,
+        "p_cure_post_pct": 64.3,
+        "p_liq_post_pct": 35.7,
+        "hist_buyout_share_pct": 53.27272727272727
+      },
+      "BOPL-HORT": {
+        "k1": 1.149169094471036,
+        "lam1": 7.304716369538153,
+        "k2": 1.9806503378423355,
+        "lam2": 18.38899285457689,
+        "p_cure_post": 0.8287138694142469,
+        "p_liq_post": 0.17128613058575315,
+        "p_open_post": 4.382953030152553e-05,
+        "p_cure_post_pct": 82.9,
+        "p_liq_post_pct": 17.1,
+        "hist_buyout_share_pct": 2.8636363636363638
+      },
+      "HAWK-FOOD": {
+        "k1": 1.1127592107170738,
+        "lam1": 6.670112643328379,
+        "k2": 1.9826840736256026,
+        "lam2": 18.64433835894634,
+        "p_cure_post": 0.8497778349535456,
+        "p_liq_post": 0.15022216504645433,
+        "p_open_post": 3.667984107015e-05,
+        "p_cure_post_pct": 85.0,
+        "p_liq_post_pct": 15.0,
+        "hist_buyout_share_pct": 1.8181818181818181
+      },
+      "CANT-LOGI": {
+        "k1": 1.0470392904815966,
+        "lam1": 9.859454455831083,
+        "k2": 1.9836467789949888,
+        "lam2": 14.261754445966181,
+        "p_cure_post": 0.6630917575146541,
+        "p_liq_post": 0.33690824248534584,
+        "p_open_post": 3.881624064310285e-05,
+        "p_cure_post_pct": 66.3,
+        "p_liq_post_pct": 33.7,
+        "hist_buyout_share_pct": 6.681818181818182
+      },
+      "AUCK-TECH": {
+        "k1": 1.0358435148889995,
+        "lam1": 11.670357739435872,
+        "k2": 2.056153734953265,
+        "lam2": 12.024522489451538,
+        "p_cure_post": 0.5549678406935734,
+        "p_liq_post": 0.4450321593064266,
+        "p_open_post": 2.9184882189737723e-06,
+        "p_cure_post_pct": 55.5,
+        "p_liq_post_pct": 44.5,
+        "hist_buyout_share_pct": 6.409090909090908
+      },
+      "TARA-ENERGY": {
+        "k1": 0.5703040876380003,
+        "lam1": 28.86835210671024,
+        "k2": 3.7399307668464017,
+        "lam2": 10.075408559544274,
+        "p_cure_post": 0.4059246678063761,
+        "p_liq_post": 0.5940753321936239,
+        "p_open_post": 4.7646433258685124e-52,
+        "p_cure_post_pct": 40.6,
+        "p_liq_post_pct": 59.4,
+        "hist_buyout_share_pct": 45.09090909090909
+      }
+    }
+  },
+  "falsification": {
+    "f1": {
+      "golden": 0.399,
+      "direct": 4.958,
+      "rigorous": 2.591,
+      "ofs": 2.891,
+      "over": 7.592
+    },
+    "f2": {
+      "golden": 0.97,
+      "direct": 20.833,
+      "rigorous": 20.755,
+      "ofs": 9.63,
+      "cutoff": 2.596,
+      "over": 18.207
+    },
+    "f3": {
+      "golden": 3.105,
+      "direct": 33.67,
+      "rigorous": 36.922,
+      "ofs": 36.922,
+      "over": 39.579
+    },
+    "composite": {
+      "golden": 1.0,
+      "direct": 14.92,
+      "rigorous": 13.26,
+      "ofs": 9.69,
+      "over": 16.85
+    }
+  },
+  "composite_falsification_golden": 1.0,
+  "routes": {
+    "golden": {
+      "winner": "WAIK-DAIRY",
       "s1": {
-        "LUIK-MAAS": 14.4,
-        "CHAR-SAMB": 14.46,
-        "GENT-LEIE": 9.03,
-        "ANTW-NOORD": 5.96,
-        "LEUV-BRAB": 9.62,
-        "BRUG-KUST": 10.2,
-        "NAMU-ARDE": 9.67
+        "WAIK-DAIRY": 6.2,
+        "BOPL-HORT": 3.76,
+        "HAWK-FOOD": 2.81,
+        "CANT-LOGI": 16.42,
+        "AUCK-TECH": 10.98,
+        "TARA-ENERGY": 9.75
       },
       "s2": {
-        "LUIK-MAAS": 3.7,
-        "CHAR-SAMB": 4.06,
-        "GENT-LEIE": 1.4,
-        "ANTW-NOORD": 3.34,
-        "LEUV-BRAB": 10.54,
-        "BRUG-KUST": 3.75,
-        "NAMU-ARDE": 3.7
+        "WAIK-DAIRY": 57.17,
+        "BOPL-HORT": 69.48,
+        "HAWK-FOOD": 72.2,
+        "CANT-LOGI": 80.59,
+        "AUCK-TECH": 143.75,
+        "TARA-ENERGY": 80.26
       },
       "s3": {
-        "LUIK-MAAS": 3.28,
-        "CHAR-SAMB": 3.0,
-        "GENT-LEIE": 4.89,
-        "ANTW-NOORD": 7.71,
-        "LEUV-BRAB": 8.64,
-        "BRUG-KUST": 11.91,
-        "NAMU-ARDE": 11.64
+        "WAIK-DAIRY": 30.55,
+        "BOPL-HORT": 19.07,
+        "HAWK-FOOD": 17.77,
+        "CANT-LOGI": 29.3,
+        "AUCK-TECH": 35.97,
+        "TARA-ENERGY": 45.17
       },
       "net": {
-        "LUIK-MAAS": 13.97,
-        "CHAR-SAMB": 13.4,
-        "GENT-LEIE": 12.52,
-        "ANTW-NOORD": 10.33,
-        "LEUV-BRAB": 7.72,
-        "BRUG-KUST": 18.36,
-        "NAMU-ARDE": 17.6
+        "WAIK-DAIRY": 3.188,
+        "BOPL-HORT": 2.45,
+        "HAWK-FOOD": 2.4,
+        "CANT-LOGI": 1.707,
+        "AUCK-TECH": 2.426,
+        "TARA-ENERGY": 2.297
+      }
+    },
+    "direct": {
+      "winner": "AUCK-TECH",
+      "s1": {
+        "WAIK-DAIRY": 5.13,
+        "BOPL-HORT": 2.78,
+        "HAWK-FOOD": 2.13,
+        "CANT-LOGI": 5.95,
+        "AUCK-TECH": 6.42,
+        "TARA-ENERGY": 6.13
       },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Retain",
-        "NAMU-ARDE": "Retain"
+      "s2": {
+        "WAIK-DAIRY": 80.57,
+        "BOPL-HORT": 72.11,
+        "HAWK-FOOD": 71.89,
+        "CANT-LOGI": 75.82,
+        "AUCK-TECH": 70.49,
+        "TARA-ENERGY": 75.83
       },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Retain",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Retain"
-      ]
+      "s3": {
+        "WAIK-DAIRY": 26.9,
+        "BOPL-HORT": 18.48,
+        "HAWK-FOOD": 17.31,
+        "CANT-LOGI": 26.97,
+        "AUCK-TECH": 33.17,
+        "TARA-ENERGY": 22.58
+      },
+      "net": {
+        "WAIK-DAIRY": 3.153,
+        "BOPL-HORT": 2.603,
+        "HAWK-FOOD": 2.513,
+        "CANT-LOGI": 4.9,
+        "AUCK-TECH": 7.44,
+        "TARA-ENERGY": 5.28
+      }
+    },
+    "rigorous": {
+      "winner": "AUCK-TECH",
+      "s1": {
+        "WAIK-DAIRY": 10.78,
+        "BOPL-HORT": 3.88,
+        "HAWK-FOOD": 2.95,
+        "CANT-LOGI": 7.76,
+        "AUCK-TECH": 9.75,
+        "TARA-ENERGY": 8.92
+      },
+      "s2": {
+        "WAIK-DAIRY": 86.45,
+        "BOPL-HORT": 75.13,
+        "HAWK-FOOD": 74.94,
+        "CANT-LOGI": 79.13,
+        "AUCK-TECH": 72.99,
+        "TARA-ENERGY": 79.45
+      },
+      "s3": {
+        "WAIK-DAIRY": 44.07,
+        "BOPL-HORT": 18.9,
+        "HAWK-FOOD": 17.42,
+        "CANT-LOGI": 27.74,
+        "AUCK-TECH": 34.83,
+        "TARA-ENERGY": 31.17
+      },
+      "net": {
+        "WAIK-DAIRY": -0.443,
+        "BOPL-HORT": 2.386,
+        "HAWK-FOOD": 2.37,
+        "CANT-LOGI": 4.315,
+        "AUCK-TECH": 6.265,
+        "TARA-ENERGY": 3.888
+      }
+    },
+    "cutoff": {
+      "winner": "AUCK-TECH",
+      "s1": {
+        "WAIK-DAIRY": 8.9,
+        "BOPL-HORT": 3.91,
+        "HAWK-FOOD": 3.24,
+        "CANT-LOGI": 7.83,
+        "AUCK-TECH": 9.75,
+        "TARA-ENERGY": 8.96
+      },
+      "s2": {
+        "WAIK-DAIRY": 59.9,
+        "BOPL-HORT": 68.65,
+        "HAWK-FOOD": 71.35,
+        "CANT-LOGI": 81.25,
+        "AUCK-TECH": 126.55,
+        "TARA-ENERGY": 81.42
+      },
+      "s3": {
+        "WAIK-DAIRY": 52.08,
+        "BOPL-HORT": 17.0,
+        "HAWK-FOOD": 15.95,
+        "CANT-LOGI": 24.56,
+        "AUCK-TECH": 31.78,
+        "TARA-ENERGY": 28.14
+      },
+      "net": {
+        "WAIK-DAIRY": 1.158,
+        "BOPL-HORT": 2.5,
+        "HAWK-FOOD": 2.389,
+        "CANT-LOGI": 4.484,
+        "AUCK-TECH": 4.532,
+        "TARA-ENERGY": 4.077
+      }
+    },
+    "cutoff_s2_only": {
+      "winner": "AUCK-TECH",
+      "s1": {
+        "WAIK-DAIRY": 6.2,
+        "BOPL-HORT": 3.76,
+        "HAWK-FOOD": 2.81,
+        "CANT-LOGI": 16.42,
+        "AUCK-TECH": 10.98,
+        "TARA-ENERGY": 9.75
+      },
+      "s2": {
+        "WAIK-DAIRY": 59.9,
+        "BOPL-HORT": 68.65,
+        "HAWK-FOOD": 71.35,
+        "CANT-LOGI": 81.25,
+        "AUCK-TECH": 126.55,
+        "TARA-ENERGY": 81.42
+      },
+      "s3": {
+        "WAIK-DAIRY": 30.55,
+        "BOPL-HORT": 19.07,
+        "HAWK-FOOD": 17.77,
+        "CANT-LOGI": 29.3,
+        "AUCK-TECH": 35.97,
+        "TARA-ENERGY": 45.17
+      },
+      "net": {
+        "WAIK-DAIRY": 3.126,
+        "BOPL-HORT": 2.457,
+        "HAWK-FOOD": 2.405,
+        "CANT-LOGI": 1.668,
+        "AUCK-TECH": 3.241,
+        "TARA-ENERGY": 2.236
+      }
+    },
+    "generous": {
+      "winner": "HAWK-FOOD",
+      "s1": {
+        "WAIK-DAIRY": 18.3,
+        "BOPL-HORT": 9.92,
+        "HAWK-FOOD": 7.61,
+        "CANT-LOGI": 21.22,
+        "AUCK-TECH": 22.88,
+        "TARA-ENERGY": 21.87
+      },
+      "s2": {
+        "WAIK-DAIRY": 114.57,
+        "BOPL-HORT": 83.02,
+        "HAWK-FOOD": 82.27,
+        "CANT-LOGI": 100.25,
+        "AUCK-TECH": 146.66,
+        "TARA-ENERGY": 103.68
+      },
+      "s3": {
+        "WAIK-DAIRY": 58.72,
+        "BOPL-HORT": 20.15,
+        "HAWK-FOOD": 18.39,
+        "CANT-LOGI": 31.07,
+        "AUCK-TECH": 36.98,
+        "TARA-ENERGY": 49.53
+      },
+      "net": {
+        "WAIK-DAIRY": -10.288,
+        "BOPL-HORT": 1.055,
+        "HAWK-FOOD": 1.451,
+        "CANT-LOGI": -1.569,
+        "AUCK-TECH": -5.652,
+        "TARA-ENERGY": -6.937
+      }
+    },
+    "hedge": {
+      "winner": "AUCK-TECH",
+      "s1": {
+        "WAIK-DAIRY": 5.4,
+        "BOPL-HORT": 3.03,
+        "HAWK-FOOD": 2.3,
+        "CANT-LOGI": 8.57,
+        "AUCK-TECH": 7.56,
+        "TARA-ENERGY": 7.04
+      },
+      "s2": {
+        "WAIK-DAIRY": 74.72,
+        "BOPL-HORT": 71.46,
+        "HAWK-FOOD": 71.97,
+        "CANT-LOGI": 77.01,
+        "AUCK-TECH": 88.81,
+        "TARA-ENERGY": 76.94
+      },
+      "s3": {
+        "WAIK-DAIRY": 27.81,
+        "BOPL-HORT": 18.63,
+        "HAWK-FOOD": 17.43,
+        "CANT-LOGI": 27.56,
+        "AUCK-TECH": 33.87,
+        "TARA-ENERGY": 28.23
+      },
+      "net": {
+        "WAIK-DAIRY": 3.141,
+        "BOPL-HORT": 2.564,
+        "HAWK-FOOD": 2.486,
+        "CANT-LOGI": 4.178,
+        "AUCK-TECH": 6.512,
+        "TARA-ENERGY": 4.706
+      }
+    },
+    "ofs_S1": {
+      "winner": "CANT-LOGI",
+      "s1": {
+        "WAIK-DAIRY": 13.74,
+        "BOPL-HORT": 4.66,
+        "HAWK-FOOD": 3.43,
+        "CANT-LOGI": 8.57,
+        "AUCK-TECH": 11.4,
+        "TARA-ENERGY": 10.47
+      },
+      "s2": {
+        "WAIK-DAIRY": 57.17,
+        "BOPL-HORT": 69.48,
+        "HAWK-FOOD": 72.2,
+        "CANT-LOGI": 80.59,
+        "AUCK-TECH": 143.75,
+        "TARA-ENERGY": 80.26
+      },
+      "s3": {
+        "WAIK-DAIRY": 30.55,
+        "BOPL-HORT": 19.07,
+        "HAWK-FOOD": 17.77,
+        "CANT-LOGI": 29.3,
+        "AUCK-TECH": 35.97,
+        "TARA-ENERGY": 45.17
+      },
+      "net": {
+        "WAIK-DAIRY": 1.607,
+        "BOPL-HORT": 2.307,
+        "HAWK-FOOD": 2.303,
+        "CANT-LOGI": 3.931,
+        "AUCK-TECH": 2.163,
+        "TARA-ENERGY": 1.986
+      }
+    },
+    "ofs_S2": {
+      "winner": "AUCK-TECH",
+      "s1": {
+        "WAIK-DAIRY": 6.2,
+        "BOPL-HORT": 3.76,
+        "HAWK-FOOD": 2.81,
+        "CANT-LOGI": 16.42,
+        "AUCK-TECH": 10.98,
+        "TARA-ENERGY": 9.75
+      },
+      "s2": {
+        "WAIK-DAIRY": 64.63,
+        "BOPL-HORT": 70.09,
+        "HAWK-FOOD": 72.46,
+        "CANT-LOGI": 81.26,
+        "AUCK-TECH": 105.12,
+        "TARA-ENERGY": 81.6
+      },
+      "s3": {
+        "WAIK-DAIRY": 30.55,
+        "BOPL-HORT": 19.07,
+        "HAWK-FOOD": 17.77,
+        "CANT-LOGI": 29.3,
+        "AUCK-TECH": 35.97,
+        "TARA-ENERGY": 45.17
+      },
+      "net": {
+        "WAIK-DAIRY": 3.018,
+        "BOPL-HORT": 2.445,
+        "HAWK-FOOD": 2.398,
+        "CANT-LOGI": 1.668,
+        "AUCK-TECH": 4.257,
+        "TARA-ENERGY": 2.226
+      }
+    },
+    "ofs_S3": {
+      "winner": "TARA-ENERGY",
+      "s1": {
+        "WAIK-DAIRY": 6.2,
+        "BOPL-HORT": 3.76,
+        "HAWK-FOOD": 2.81,
+        "CANT-LOGI": 16.42,
+        "AUCK-TECH": 10.98,
+        "TARA-ENERGY": 9.75
+      },
+      "s2": {
+        "WAIK-DAIRY": 57.17,
+        "BOPL-HORT": 69.48,
+        "HAWK-FOOD": 72.2,
+        "CANT-LOGI": 80.59,
+        "AUCK-TECH": 143.75,
+        "TARA-ENERGY": 80.26
+      },
+      "s3": {
+        "WAIK-DAIRY": 44.25,
+        "BOPL-HORT": 18.66,
+        "HAWK-FOOD": 17.38,
+        "CANT-LOGI": 28.07,
+        "AUCK-TECH": 34.65,
+        "TARA-ENERGY": 31.08
+      },
+      "net": {
+        "WAIK-DAIRY": 2.605,
+        "BOPL-HORT": 2.463,
+        "HAWK-FOOD": 2.41,
+        "CANT-LOGI": 1.902,
+        "AUCK-TECH": 2.676,
+        "TARA-ENERGY": 3.621
+      }
+    },
+    "over_S1": {
+      "winner": "HAWK-FOOD",
+      "s1": {
+        "WAIK-DAIRY": 18.3,
+        "BOPL-HORT": 9.92,
+        "HAWK-FOOD": 7.61,
+        "CANT-LOGI": 21.22,
+        "AUCK-TECH": 22.88,
+        "TARA-ENERGY": 21.87
+      },
+      "s2": {
+        "WAIK-DAIRY": 57.17,
+        "BOPL-HORT": 69.48,
+        "HAWK-FOOD": 72.2,
+        "CANT-LOGI": 80.59,
+        "AUCK-TECH": 143.75,
+        "TARA-ENERGY": 80.26
+      },
+      "s3": {
+        "WAIK-DAIRY": 30.55,
+        "BOPL-HORT": 19.07,
+        "HAWK-FOOD": 17.77,
+        "CANT-LOGI": 29.3,
+        "AUCK-TECH": 35.97,
+        "TARA-ENERGY": 45.17
+      },
+      "net": {
+        "WAIK-DAIRY": 0.651,
+        "BOPL-HORT": 1.47,
+        "HAWK-FOOD": 1.661,
+        "CANT-LOGI": 0.349,
+        "AUCK-TECH": -4.958,
+        "TARA-ENERGY": -2.976
+      }
+    },
+    "over_S2": {
+      "winner": "HAWK-FOOD",
+      "s1": {
+        "WAIK-DAIRY": 6.2,
+        "BOPL-HORT": 3.76,
+        "HAWK-FOOD": 2.81,
+        "CANT-LOGI": 16.42,
+        "AUCK-TECH": 10.98,
+        "TARA-ENERGY": 9.75
+      },
+      "s2": {
+        "WAIK-DAIRY": 114.57,
+        "BOPL-HORT": 83.02,
+        "HAWK-FOOD": 82.27,
+        "CANT-LOGI": 100.25,
+        "AUCK-TECH": 146.66,
+        "TARA-ENERGY": 103.68
+      },
+      "s3": {
+        "WAIK-DAIRY": 30.55,
+        "BOPL-HORT": 19.07,
+        "HAWK-FOOD": 17.77,
+        "CANT-LOGI": 29.3,
+        "AUCK-TECH": 35.97,
+        "TARA-ENERGY": 45.17
+      },
+      "net": {
+        "WAIK-DAIRY": 1.882,
+        "BOPL-HORT": 2.334,
+        "HAWK-FOOD": 2.34,
+        "CANT-LOGI": 0.572,
+        "AUCK-TECH": 2.288,
+        "TARA-ENERGY": 1.059
+      }
+    },
+    "over_S3": {
+      "winner": "BOPL-HORT",
+      "s1": {
+        "WAIK-DAIRY": 6.2,
+        "BOPL-HORT": 3.76,
+        "HAWK-FOOD": 2.81,
+        "CANT-LOGI": 16.42,
+        "AUCK-TECH": 10.98,
+        "TARA-ENERGY": 9.75
+      },
+      "s2": {
+        "WAIK-DAIRY": 57.17,
+        "BOPL-HORT": 69.48,
+        "HAWK-FOOD": 72.2,
+        "CANT-LOGI": 80.59,
+        "AUCK-TECH": 143.75,
+        "TARA-ENERGY": 80.26
+      },
+      "s3": {
+        "WAIK-DAIRY": 58.72,
+        "BOPL-HORT": 20.15,
+        "HAWK-FOOD": 18.39,
+        "CANT-LOGI": 31.07,
+        "AUCK-TECH": 36.98,
+        "TARA-ENERGY": 49.53
+      },
+      "net": {
+        "WAIK-DAIRY": 1.989,
+        "BOPL-HORT": 2.416,
+        "HAWK-FOOD": 2.385,
+        "CANT-LOGI": 1.426,
+        "AUCK-TECH": 2.235,
+        "TARA-ENERGY": 1.888
+      }
+    }
+  },
+  "excel_direct_controls": {
+    "s3_ead_wt": {
+      "WAIK-DAIRY": 27.16,
+      "BOPL-HORT": 18.72,
+      "HAWK-FOOD": 17.34,
+      "CANT-LOGI": 26.63,
+      "AUCK-TECH": 33.34,
+      "TARA-ENERGY": 22.89
+    },
+    "net": {
+      "WAIK-DAIRY": 3.14,
+      "BOPL-HORT": 2.597,
+      "HAWK-FOOD": 2.513,
+      "CANT-LOGI": 4.919,
+      "AUCK-TECH": 7.431,
+      "TARA-ENERGY": 5.263
+    }
+  },
+  "lattice": {
+    "S1": {
+      "winner": "CANT-LOGI",
+      "net": {
+        "WAIK-DAIRY": 2.227,
+        "BOPL-HORT": 2.43,
+        "HAWK-FOOD": 2.378,
+        "CANT-LOGI": 4.161,
+        "AUCK-TECH": 3.189,
+        "TARA-ENERGY": 2.657
+      }
+    },
+    "S2": {
+      "winner": "AUCK-TECH",
+      "net": {
+        "WAIK-DAIRY": 2.522,
+        "BOPL-HORT": 2.402,
+        "HAWK-FOOD": 2.384,
+        "CANT-LOGI": 1.791,
+        "AUCK-TECH": 5.78,
+        "TARA-ENERGY": 2.34
+      }
+    },
+    "S3": {
+      "winner": "TARA-ENERGY",
+      "net": {
+        "WAIK-DAIRY": 2.612,
+        "BOPL-HORT": 2.456,
+        "HAWK-FOOD": 2.409,
+        "CANT-LOGI": 1.954,
+        "AUCK-TECH": 2.642,
+        "TARA-ENERGY": 3.612
+      }
     },
     "S1+S2": {
-      "s1": {
-        "LUIK-MAAS": 4.7,
-        "CHAR-SAMB": 4.54,
-        "GENT-LEIE": 4.57,
-        "ANTW-NOORD": 3.19,
-        "LEUV-BRAB": 4.96,
-        "BRUG-KUST": 4.96,
-        "NAMU-ARDE": 4.65
-      },
-      "s2": {
-        "LUIK-MAAS": 4.79,
-        "CHAR-SAMB": 4.97,
-        "GENT-LEIE": 6.38,
-        "ANTW-NOORD": 4.52,
-        "LEUV-BRAB": 4.48,
-        "BRUG-KUST": 4.83,
-        "NAMU-ARDE": 4.96
-      },
-      "s3": {
-        "LUIK-MAAS": 3.08,
-        "CHAR-SAMB": 2.92,
-        "GENT-LEIE": 4.87,
-        "ANTW-NOORD": 6.02,
-        "LEUV-BRAB": 7.36,
-        "BRUG-KUST": 3.77,
-        "NAMU-ARDE": 3.2
-      },
+      "winner": "AUCK-TECH",
       "net": {
-        "LUIK-MAAS": 2.99,
-        "CHAR-SAMB": 2.48,
-        "GENT-LEIE": 3.05,
-        "ANTW-NOORD": 4.69,
-        "LEUV-BRAB": 7.84,
-        "BRUG-KUST": 3.91,
-        "NAMU-ARDE": 2.89
-      },
-      "calls": {
-        "LUIK-MAAS": "Sell",
-        "CHAR-SAMB": "Sell",
-        "GENT-LEIE": "Sell",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Sell",
-        "GENT-LEIE: Sell",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Sell",
-        "NAMU-ARDE: Sell"
-      ]
+        "WAIK-DAIRY": 1.069,
+        "BOPL-HORT": 2.38,
+        "HAWK-FOOD": 2.361,
+        "CANT-LOGI": 4.201,
+        "AUCK-TECH": 6.168,
+        "TARA-ENERGY": 2.697
+      }
     },
     "S1+S3": {
-      "s1": {
-        "LUIK-MAAS": 4.7,
-        "CHAR-SAMB": 4.54,
-        "GENT-LEIE": 4.57,
-        "ANTW-NOORD": 3.19,
-        "LEUV-BRAB": 4.96,
-        "BRUG-KUST": 4.96,
-        "NAMU-ARDE": 4.65
-      },
-      "s2": {
-        "LUIK-MAAS": 3.7,
-        "CHAR-SAMB": 4.06,
-        "GENT-LEIE": 1.4,
-        "ANTW-NOORD": 3.34,
-        "LEUV-BRAB": 10.54,
-        "BRUG-KUST": 3.75,
-        "NAMU-ARDE": 3.7
-      },
-      "s3": {
-        "LUIK-MAAS": 3.28,
-        "CHAR-SAMB": 3.0,
-        "GENT-LEIE": 4.89,
-        "ANTW-NOORD": 7.71,
-        "LEUV-BRAB": 8.64,
-        "BRUG-KUST": 11.91,
-        "NAMU-ARDE": 11.64
-      },
+      "winner": "CANT-LOGI",
       "net": {
-        "LUIK-MAAS": 4.27,
-        "CHAR-SAMB": 3.48,
-        "GENT-LEIE": 8.05,
-        "ANTW-NOORD": 7.56,
-        "LEUV-BRAB": 3.06,
-        "BRUG-KUST": 13.12,
-        "NAMU-ARDE": 12.59
-      },
-      "calls": {
-        "LUIK-MAAS": "Sell",
-        "CHAR-SAMB": "Sell",
-        "GENT-LEIE": "Sell",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Retain",
-        "NAMU-ARDE": "Retain"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Retain",
-        "CHAR-SAMB: Sell",
-        "GENT-LEIE: Sell",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Sell",
-        "NAMU-ARDE: Retain"
-      ]
+        "WAIK-DAIRY": 1.227,
+        "BOPL-HORT": 2.436,
+        "HAWK-FOOD": 2.387,
+        "CANT-LOGI": 4.278,
+        "AUCK-TECH": 3.381,
+        "TARA-ENERGY": 3.861
+      }
     },
     "S2+S3": {
-      "s1": {
-        "LUIK-MAAS": 14.4,
-        "CHAR-SAMB": 14.46,
-        "GENT-LEIE": 9.03,
-        "ANTW-NOORD": 5.96,
-        "LEUV-BRAB": 9.62,
-        "BRUG-KUST": 10.2,
-        "NAMU-ARDE": 9.67
-      },
-      "s2": {
-        "LUIK-MAAS": 4.79,
-        "CHAR-SAMB": 4.97,
-        "GENT-LEIE": 6.38,
-        "ANTW-NOORD": 4.52,
-        "LEUV-BRAB": 4.48,
-        "BRUG-KUST": 4.83,
-        "NAMU-ARDE": 4.96
-      },
-      "s3": {
-        "LUIK-MAAS": 3.28,
-        "CHAR-SAMB": 3.0,
-        "GENT-LEIE": 4.89,
-        "ANTW-NOORD": 7.71,
-        "LEUV-BRAB": 8.64,
-        "BRUG-KUST": 11.91,
-        "NAMU-ARDE": 11.64
-      },
+      "winner": "AUCK-TECH",
       "net": {
-        "LUIK-MAAS": 12.88,
-        "CHAR-SAMB": 12.49,
-        "GENT-LEIE": 7.54,
-        "ANTW-NOORD": 9.16,
-        "LEUV-BRAB": 13.78,
-        "BRUG-KUST": 17.29,
-        "NAMU-ARDE": 16.35
-      },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Sell",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Retain",
-        "BRUG-KUST": "Retain",
-        "NAMU-ARDE": "Retain"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Retain",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Sell",
-        "LEUV-BRAB: Retain",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Retain"
-      ]
+        "WAIK-DAIRY": 1.652,
+        "BOPL-HORT": 2.408,
+        "HAWK-FOOD": 2.392,
+        "CANT-LOGI": 2.034,
+        "AUCK-TECH": 5.89,
+        "TARA-ENERGY": 3.641
+      }
     },
     "S1+S2+S3": {
-      "s1": {
-        "LUIK-MAAS": 4.7,
-        "CHAR-SAMB": 4.54,
-        "GENT-LEIE": 4.57,
-        "ANTW-NOORD": 3.19,
-        "LEUV-BRAB": 4.96,
-        "BRUG-KUST": 4.96,
-        "NAMU-ARDE": 4.65
-      },
-      "s2": {
-        "LUIK-MAAS": 4.79,
-        "CHAR-SAMB": 4.97,
-        "GENT-LEIE": 6.38,
-        "ANTW-NOORD": 4.52,
-        "LEUV-BRAB": 4.48,
-        "BRUG-KUST": 4.83,
-        "NAMU-ARDE": 4.96
-      },
-      "s3": {
-        "LUIK-MAAS": 3.28,
-        "CHAR-SAMB": 3.0,
-        "GENT-LEIE": 4.89,
-        "ANTW-NOORD": 7.71,
-        "LEUV-BRAB": 8.64,
-        "BRUG-KUST": 11.91,
-        "NAMU-ARDE": 11.64
-      },
+      "winner": "AUCK-TECH",
       "net": {
-        "LUIK-MAAS": 3.18,
-        "CHAR-SAMB": 2.57,
-        "GENT-LEIE": 3.07,
-        "ANTW-NOORD": 6.39,
-        "LEUV-BRAB": 9.13,
-        "BRUG-KUST": 12.05,
-        "NAMU-ARDE": 11.33
-      },
-      "calls": {
-        "LUIK-MAAS": "Sell",
-        "CHAR-SAMB": "Sell",
-        "GENT-LEIE": "Sell",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Retain",
-        "BRUG-KUST": "Retain",
-        "NAMU-ARDE": "Retain"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Retain",
-        "CHAR-SAMB: Sell",
-        "GENT-LEIE: Sell",
-        "LEUV-BRAB: Retain",
-        "LUIK-MAAS: Sell",
-        "NAMU-ARDE: Retain"
-      ]
+        "WAIK-DAIRY": -0.443,
+        "BOPL-HORT": 2.386,
+        "HAWK-FOOD": 2.37,
+        "CANT-LOGI": 4.315,
+        "AUCK-TECH": 6.265,
+        "TARA-ENERGY": 3.888
+      }
     }
   },
   "variants": {
-    "V_S1_season_3tier": {
+    "V_S1_biprobit_gold": {
+      "step": "Step1",
+      "name": "V_S1_biprobit_gold",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "BOPL-HORT",
+      "gap_nzd_m": 0.738,
+      "waik_net_nzd_m": 3.188,
       "s1": {
-        "LUIK-MAAS": 14.4,
-        "CHAR-SAMB": 14.47,
-        "GENT-LEIE": 9.04,
-        "ANTW-NOORD": 5.97,
-        "LEUV-BRAB": 9.63,
-        "BRUG-KUST": 10.21,
-        "NAMU-ARDE": 9.68
+        "WAIK-DAIRY": 6.2,
+        "BOPL-HORT": 3.76,
+        "HAWK-FOOD": 2.81,
+        "CANT-LOGI": 16.42,
+        "AUCK-TECH": 10.98,
+        "TARA-ENERGY": 9.75
       },
       "s2": {
-        "LUIK-MAAS": 3.7,
-        "CHAR-SAMB": 4.06,
-        "GENT-LEIE": 1.4,
-        "ANTW-NOORD": 3.34,
-        "LEUV-BRAB": 10.54,
-        "BRUG-KUST": 3.75,
-        "NAMU-ARDE": 3.7
+        "WAIK-DAIRY": 57.17,
+        "BOPL-HORT": 69.48,
+        "HAWK-FOOD": 72.2,
+        "CANT-LOGI": 80.59,
+        "AUCK-TECH": 143.75,
+        "TARA-ENERGY": 80.26
       },
       "s3": {
-        "LUIK-MAAS": 3.08,
-        "CHAR-SAMB": 2.92,
-        "GENT-LEIE": 4.87,
-        "ANTW-NOORD": 6.02,
-        "LEUV-BRAB": 7.36,
-        "BRUG-KUST": 3.77,
-        "NAMU-ARDE": 3.2
+        "WAIK-DAIRY": 30.55,
+        "BOPL-HORT": 19.07,
+        "HAWK-FOOD": 17.77,
+        "CANT-LOGI": 29.3,
+        "AUCK-TECH": 35.97,
+        "TARA-ENERGY": 45.17
       },
       "net": {
-        "LUIK-MAAS": 13.78,
-        "CHAR-SAMB": 13.32,
-        "GENT-LEIE": 12.51,
-        "ANTW-NOORD": 8.64,
-        "LEUV-BRAB": 6.44,
-        "BRUG-KUST": 10.23,
-        "NAMU-ARDE": 9.18
-      },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Sell"
-      ]
+        "WAIK-DAIRY": 3.188,
+        "BOPL-HORT": 2.45,
+        "HAWK-FOOD": 2.4,
+        "CANT-LOGI": 1.707,
+        "AUCK-TECH": 2.426,
+        "TARA-ENERGY": 2.297
+      }
     },
-    "V_S1_empirical_bins": {
+    "V_S1_biprobit_recent23": {
+      "step": "Step1",
+      "name": "V_S1_biprobit_recent23",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "AUCK-TECH",
+      "gap_nzd_m": 0.436,
+      "waik_net_nzd_m": 3.152,
       "s1": {
-        "LUIK-MAAS": 14.4,
-        "CHAR-SAMB": 14.43,
-        "GENT-LEIE": 9.09,
-        "ANTW-NOORD": 6.1,
-        "LEUV-BRAB": 9.67,
-        "BRUG-KUST": 10.25,
-        "NAMU-ARDE": 9.73
+        "WAIK-DAIRY": 6.37,
+        "BOPL-HORT": 3.61,
+        "HAWK-FOOD": 2.94,
+        "CANT-LOGI": 16.5,
+        "AUCK-TECH": 10.51,
+        "TARA-ENERGY": 9.63
       },
       "s2": {
-        "LUIK-MAAS": 3.7,
-        "CHAR-SAMB": 4.06,
-        "GENT-LEIE": 1.4,
-        "ANTW-NOORD": 3.34,
-        "LEUV-BRAB": 10.54,
-        "BRUG-KUST": 3.75,
-        "NAMU-ARDE": 3.7
+        "WAIK-DAIRY": 57.17,
+        "BOPL-HORT": 69.48,
+        "HAWK-FOOD": 72.2,
+        "CANT-LOGI": 80.59,
+        "AUCK-TECH": 143.75,
+        "TARA-ENERGY": 80.26
       },
       "s3": {
-        "LUIK-MAAS": 3.08,
-        "CHAR-SAMB": 2.92,
-        "GENT-LEIE": 4.87,
-        "ANTW-NOORD": 6.02,
-        "LEUV-BRAB": 7.36,
-        "BRUG-KUST": 3.77,
-        "NAMU-ARDE": 3.2
+        "WAIK-DAIRY": 30.55,
+        "BOPL-HORT": 19.07,
+        "HAWK-FOOD": 17.77,
+        "CANT-LOGI": 29.3,
+        "AUCK-TECH": 35.97,
+        "TARA-ENERGY": 45.17
       },
       "net": {
-        "LUIK-MAAS": 13.78,
-        "CHAR-SAMB": 13.28,
-        "GENT-LEIE": 12.56,
-        "ANTW-NOORD": 8.77,
-        "LEUV-BRAB": 6.48,
-        "BRUG-KUST": 10.26,
-        "NAMU-ARDE": 9.23
-      },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Sell"
-      ]
+        "WAIK-DAIRY": 3.152,
+        "BOPL-HORT": 2.473,
+        "HAWK-FOOD": 2.379,
+        "CANT-LOGI": 1.684,
+        "AUCK-TECH": 2.716,
+        "TARA-ENERGY": 2.349
+      }
     },
-    "V_S1_gamma_kernel": {
+    "V_S1_biprobit_ex26": {
+      "step": "Step1",
+      "name": "V_S1_biprobit_ex26",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "BOPL-HORT",
+      "gap_nzd_m": 0.756,
+      "waik_net_nzd_m": 3.192,
       "s1": {
-        "LUIK-MAAS": 14.52,
-        "CHAR-SAMB": 14.56,
-        "GENT-LEIE": 9.12,
-        "ANTW-NOORD": 6.12,
-        "LEUV-BRAB": 9.69,
-        "BRUG-KUST": 10.28,
-        "NAMU-ARDE": 9.75
+        "WAIK-DAIRY": 6.18,
+        "BOPL-HORT": 3.85,
+        "HAWK-FOOD": 2.94,
+        "CANT-LOGI": 16.24,
+        "AUCK-TECH": 11.05,
+        "TARA-ENERGY": 9.51
       },
       "s2": {
-        "LUIK-MAAS": 3.7,
-        "CHAR-SAMB": 4.06,
-        "GENT-LEIE": 1.4,
-        "ANTW-NOORD": 3.34,
-        "LEUV-BRAB": 10.54,
-        "BRUG-KUST": 3.75,
-        "NAMU-ARDE": 3.7
+        "WAIK-DAIRY": 57.17,
+        "BOPL-HORT": 69.48,
+        "HAWK-FOOD": 72.2,
+        "CANT-LOGI": 80.59,
+        "AUCK-TECH": 143.75,
+        "TARA-ENERGY": 80.26
       },
       "s3": {
-        "LUIK-MAAS": 3.08,
-        "CHAR-SAMB": 2.92,
-        "GENT-LEIE": 4.87,
-        "ANTW-NOORD": 6.02,
-        "LEUV-BRAB": 7.36,
-        "BRUG-KUST": 3.77,
-        "NAMU-ARDE": 3.2
+        "WAIK-DAIRY": 30.55,
+        "BOPL-HORT": 19.07,
+        "HAWK-FOOD": 17.77,
+        "CANT-LOGI": 29.3,
+        "AUCK-TECH": 35.97,
+        "TARA-ENERGY": 45.17
       },
       "net": {
-        "LUIK-MAAS": 13.9,
-        "CHAR-SAMB": 13.42,
-        "GENT-LEIE": 12.59,
-        "ANTW-NOORD": 8.79,
-        "LEUV-BRAB": 6.5,
-        "BRUG-KUST": 10.3,
-        "NAMU-ARDE": 9.25
-      },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Sell"
-      ]
+        "WAIK-DAIRY": 3.192,
+        "BOPL-HORT": 2.436,
+        "HAWK-FOOD": 2.379,
+        "CANT-LOGI": 1.758,
+        "AUCK-TECH": 2.382,
+        "TARA-ENERGY": 2.401
+      }
     },
-    "V_S1_poly_logit": {
+    "V_S1_cf_imr_probit": {
+      "step": "Step1",
+      "name": "V_S1_cf_imr_probit",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "BOPL-HORT",
+      "gap_nzd_m": 0.666,
+      "waik_net_nzd_m": 3.128,
       "s1": {
-        "LUIK-MAAS": 14.34,
-        "CHAR-SAMB": 14.41,
-        "GENT-LEIE": 8.94,
-        "ANTW-NOORD": 5.71,
-        "LEUV-BRAB": 9.54,
-        "BRUG-KUST": 10.12,
-        "NAMU-ARDE": 9.59
+        "WAIK-DAIRY": 6.49,
+        "BOPL-HORT": 3.68,
+        "HAWK-FOOD": 2.72,
+        "CANT-LOGI": 15.9,
+        "AUCK-TECH": 11.26,
+        "TARA-ENERGY": 10.06
       },
       "s2": {
-        "LUIK-MAAS": 3.7,
-        "CHAR-SAMB": 4.06,
-        "GENT-LEIE": 1.4,
-        "ANTW-NOORD": 3.34,
-        "LEUV-BRAB": 10.54,
-        "BRUG-KUST": 3.75,
-        "NAMU-ARDE": 3.7
+        "WAIK-DAIRY": 57.17,
+        "BOPL-HORT": 69.48,
+        "HAWK-FOOD": 72.2,
+        "CANT-LOGI": 80.59,
+        "AUCK-TECH": 143.75,
+        "TARA-ENERGY": 80.26
       },
       "s3": {
-        "LUIK-MAAS": 3.08,
-        "CHAR-SAMB": 2.92,
-        "GENT-LEIE": 4.87,
-        "ANTW-NOORD": 6.02,
-        "LEUV-BRAB": 7.36,
-        "BRUG-KUST": 3.77,
-        "NAMU-ARDE": 3.2
+        "WAIK-DAIRY": 30.55,
+        "BOPL-HORT": 19.07,
+        "HAWK-FOOD": 17.77,
+        "CANT-LOGI": 29.3,
+        "AUCK-TECH": 35.97,
+        "TARA-ENERGY": 45.17
       },
       "net": {
-        "LUIK-MAAS": 13.72,
-        "CHAR-SAMB": 13.27,
-        "GENT-LEIE": 12.41,
-        "ANTW-NOORD": 8.39,
-        "LEUV-BRAB": 6.35,
-        "BRUG-KUST": 10.13,
-        "NAMU-ARDE": 9.09
-      },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Sell"
-      ]
+        "WAIK-DAIRY": 3.128,
+        "BOPL-HORT": 2.462,
+        "HAWK-FOOD": 2.413,
+        "CANT-LOGI": 1.854,
+        "AUCK-TECH": 2.256,
+        "TARA-ENERGY": 2.162
+      }
     },
-    "V_S1_recent_24m": {
+    "V_S1_cf_imr_logit": {
+      "step": "Step1",
+      "name": "V_S1_cf_imr_logit",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "BOPL-HORT",
+      "gap_nzd_m": 0.717,
+      "waik_net_nzd_m": 3.168,
       "s1": {
-        "LUIK-MAAS": 14.41,
-        "CHAR-SAMB": 14.48,
-        "GENT-LEIE": 9.08,
-        "ANTW-NOORD": 6.0,
-        "LEUV-BRAB": 9.66,
-        "BRUG-KUST": 10.24,
-        "NAMU-ARDE": 9.71
+        "WAIK-DAIRY": 6.3,
+        "BOPL-HORT": 3.75,
+        "HAWK-FOOD": 2.79,
+        "CANT-LOGI": 16.12,
+        "AUCK-TECH": 11.26,
+        "TARA-ENERGY": 10.03
       },
       "s2": {
-        "LUIK-MAAS": 3.7,
-        "CHAR-SAMB": 4.06,
-        "GENT-LEIE": 1.4,
-        "ANTW-NOORD": 3.34,
-        "LEUV-BRAB": 10.54,
-        "BRUG-KUST": 3.75,
-        "NAMU-ARDE": 3.7
+        "WAIK-DAIRY": 57.17,
+        "BOPL-HORT": 69.48,
+        "HAWK-FOOD": 72.2,
+        "CANT-LOGI": 80.59,
+        "AUCK-TECH": 143.75,
+        "TARA-ENERGY": 80.26
       },
       "s3": {
-        "LUIK-MAAS": 3.08,
-        "CHAR-SAMB": 2.92,
-        "GENT-LEIE": 4.87,
-        "ANTW-NOORD": 6.02,
-        "LEUV-BRAB": 7.36,
-        "BRUG-KUST": 3.77,
-        "NAMU-ARDE": 3.2
+        "WAIK-DAIRY": 30.55,
+        "BOPL-HORT": 19.07,
+        "HAWK-FOOD": 17.77,
+        "CANT-LOGI": 29.3,
+        "AUCK-TECH": 35.97,
+        "TARA-ENERGY": 45.17
       },
       "net": {
-        "LUIK-MAAS": 13.8,
-        "CHAR-SAMB": 13.33,
-        "GENT-LEIE": 12.54,
-        "ANTW-NOORD": 8.67,
-        "LEUV-BRAB": 6.47,
-        "BRUG-KUST": 10.26,
-        "NAMU-ARDE": 9.21
-      },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Sell"
-      ]
+        "WAIK-DAIRY": 3.168,
+        "BOPL-HORT": 2.451,
+        "HAWK-FOOD": 2.402,
+        "CANT-LOGI": 1.793,
+        "AUCK-TECH": 2.255,
+        "TARA-ENERGY": 2.177
+      }
     },
-    "V_S1_trimmed_sev": {
+    "V_S1_cf_imr_cloglog": {
+      "step": "Step1",
+      "name": "V_S1_cf_imr_cloglog",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "BOPL-HORT",
+      "gap_nzd_m": 0.737,
+      "waik_net_nzd_m": 3.182,
       "s1": {
-        "LUIK-MAAS": 14.18,
-        "CHAR-SAMB": 14.24,
-        "GENT-LEIE": 8.93,
-        "ANTW-NOORD": 5.9,
-        "LEUV-BRAB": 9.51,
-        "BRUG-KUST": 10.08,
-        "NAMU-ARDE": 9.55
+        "WAIK-DAIRY": 6.23,
+        "BOPL-HORT": 3.79,
+        "HAWK-FOOD": 2.82,
+        "CANT-LOGI": 16.15,
+        "AUCK-TECH": 11.24,
+        "TARA-ENERGY": 9.99
       },
       "s2": {
-        "LUIK-MAAS": 3.7,
-        "CHAR-SAMB": 4.06,
-        "GENT-LEIE": 1.4,
-        "ANTW-NOORD": 3.34,
-        "LEUV-BRAB": 10.54,
-        "BRUG-KUST": 3.75,
-        "NAMU-ARDE": 3.7
+        "WAIK-DAIRY": 57.17,
+        "BOPL-HORT": 69.48,
+        "HAWK-FOOD": 72.2,
+        "CANT-LOGI": 80.59,
+        "AUCK-TECH": 143.75,
+        "TARA-ENERGY": 80.26
       },
       "s3": {
-        "LUIK-MAAS": 3.08,
-        "CHAR-SAMB": 2.92,
-        "GENT-LEIE": 4.87,
-        "ANTW-NOORD": 6.02,
-        "LEUV-BRAB": 7.36,
-        "BRUG-KUST": 3.77,
-        "NAMU-ARDE": 3.2
+        "WAIK-DAIRY": 30.55,
+        "BOPL-HORT": 19.07,
+        "HAWK-FOOD": 17.77,
+        "CANT-LOGI": 29.3,
+        "AUCK-TECH": 35.97,
+        "TARA-ENERGY": 45.17
       },
       "net": {
-        "LUIK-MAAS": 13.57,
-        "CHAR-SAMB": 13.1,
-        "GENT-LEIE": 12.4,
-        "ANTW-NOORD": 8.57,
-        "LEUV-BRAB": 6.32,
-        "BRUG-KUST": 10.1,
-        "NAMU-ARDE": 9.05
-      },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Sell"
-      ]
+        "WAIK-DAIRY": 3.182,
+        "BOPL-HORT": 2.445,
+        "HAWK-FOOD": 2.398,
+        "CANT-LOGI": 1.784,
+        "AUCK-TECH": 2.268,
+        "TARA-ENERGY": 2.195
+      }
     },
-    "V_S2_ols_nnls": {
+    "V_S1_cf_imr_quad_logit": {
+      "step": "Step1",
+      "name": "V_S1_cf_imr_quad_logit",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "BOPL-HORT",
+      "gap_nzd_m": 0.68,
+      "waik_net_nzd_m": 3.122,
       "s1": {
-        "LUIK-MAAS": 14.4,
-        "CHAR-SAMB": 14.46,
-        "GENT-LEIE": 9.03,
-        "ANTW-NOORD": 5.96,
-        "LEUV-BRAB": 9.62,
-        "BRUG-KUST": 10.2,
-        "NAMU-ARDE": 9.67
+        "WAIK-DAIRY": 6.52,
+        "BOPL-HORT": 3.81,
+        "HAWK-FOOD": 2.85,
+        "CANT-LOGI": 15.64,
+        "AUCK-TECH": 11.1,
+        "TARA-ENERGY": 9.91
       },
       "s2": {
-        "LUIK-MAAS": 3.75,
-        "CHAR-SAMB": 4.12,
-        "GENT-LEIE": 1.45,
-        "ANTW-NOORD": 3.39,
-        "LEUV-BRAB": 10.66,
-        "BRUG-KUST": 3.81,
-        "NAMU-ARDE": 3.75
+        "WAIK-DAIRY": 57.17,
+        "BOPL-HORT": 69.48,
+        "HAWK-FOOD": 72.2,
+        "CANT-LOGI": 80.59,
+        "AUCK-TECH": 143.75,
+        "TARA-ENERGY": 80.26
       },
       "s3": {
-        "LUIK-MAAS": 3.08,
-        "CHAR-SAMB": 2.92,
-        "GENT-LEIE": 4.87,
-        "ANTW-NOORD": 6.02,
-        "LEUV-BRAB": 7.36,
-        "BRUG-KUST": 3.77,
-        "NAMU-ARDE": 3.2
+        "WAIK-DAIRY": 30.55,
+        "BOPL-HORT": 19.07,
+        "HAWK-FOOD": 17.77,
+        "CANT-LOGI": 29.3,
+        "AUCK-TECH": 35.97,
+        "TARA-ENERGY": 45.17
       },
       "net": {
-        "LUIK-MAAS": 13.72,
-        "CHAR-SAMB": 13.26,
-        "GENT-LEIE": 12.46,
-        "ANTW-NOORD": 8.59,
-        "LEUV-BRAB": 6.32,
-        "BRUG-KUST": 10.16,
-        "NAMU-ARDE": 9.11
-      },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Sell"
-      ]
+        "WAIK-DAIRY": 3.122,
+        "BOPL-HORT": 2.442,
+        "HAWK-FOOD": 2.392,
+        "CANT-LOGI": 1.929,
+        "AUCK-TECH": 2.354,
+        "TARA-ENERGY": 2.227
+      }
     },
-    "V_S2_huber": {
+    "V_S1_cf_imr_quad_probit": {
+      "step": "Step1",
+      "name": "V_S1_cf_imr_quad_probit",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "BOPL-HORT",
+      "gap_nzd_m": 0.635,
+      "waik_net_nzd_m": 3.089,
       "s1": {
-        "LUIK-MAAS": 14.4,
-        "CHAR-SAMB": 14.46,
-        "GENT-LEIE": 9.03,
-        "ANTW-NOORD": 5.96,
-        "LEUV-BRAB": 9.62,
-        "BRUG-KUST": 10.2,
-        "NAMU-ARDE": 9.67
+        "WAIK-DAIRY": 6.67,
+        "BOPL-HORT": 3.74,
+        "HAWK-FOOD": 2.79,
+        "CANT-LOGI": 15.55,
+        "AUCK-TECH": 11.12,
+        "TARA-ENERGY": 9.96
       },
       "s2": {
-        "LUIK-MAAS": 3.72,
-        "CHAR-SAMB": 4.07,
-        "GENT-LEIE": 1.51,
-        "ANTW-NOORD": 3.36,
-        "LEUV-BRAB": 10.41,
-        "BRUG-KUST": 3.77,
-        "NAMU-ARDE": 3.72
+        "WAIK-DAIRY": 57.17,
+        "BOPL-HORT": 69.48,
+        "HAWK-FOOD": 72.2,
+        "CANT-LOGI": 80.59,
+        "AUCK-TECH": 143.75,
+        "TARA-ENERGY": 80.26
       },
       "s3": {
-        "LUIK-MAAS": 3.08,
-        "CHAR-SAMB": 2.92,
-        "GENT-LEIE": 4.87,
-        "ANTW-NOORD": 6.02,
-        "LEUV-BRAB": 7.36,
-        "BRUG-KUST": 3.77,
-        "NAMU-ARDE": 3.2
+        "WAIK-DAIRY": 30.55,
+        "BOPL-HORT": 19.07,
+        "HAWK-FOOD": 17.77,
+        "CANT-LOGI": 29.3,
+        "AUCK-TECH": 35.97,
+        "TARA-ENERGY": 45.17
       },
       "net": {
-        "LUIK-MAAS": 13.76,
-        "CHAR-SAMB": 13.3,
-        "GENT-LEIE": 12.39,
-        "ANTW-NOORD": 8.62,
-        "LEUV-BRAB": 6.57,
-        "BRUG-KUST": 10.2,
-        "NAMU-ARDE": 9.15
-      },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Sell"
-      ]
+        "WAIK-DAIRY": 3.089,
+        "BOPL-HORT": 2.454,
+        "HAWK-FOOD": 2.403,
+        "CANT-LOGI": 1.953,
+        "AUCK-TECH": 2.342,
+        "TARA-ENERGY": 2.208
+      }
     },
-    "V_S2_soft_l1": {
+    "V_S1_rf_quad_logit": {
+      "step": "Step1",
+      "name": "V_S1_rf_quad_logit",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "AUCK-TECH",
+      "gap_nzd_m": 0.631,
+      "waik_net_nzd_m": 3.084,
       "s1": {
-        "LUIK-MAAS": 14.4,
-        "CHAR-SAMB": 14.46,
-        "GENT-LEIE": 9.03,
-        "ANTW-NOORD": 5.96,
-        "LEUV-BRAB": 9.62,
-        "BRUG-KUST": 10.2,
-        "NAMU-ARDE": 9.67
+        "WAIK-DAIRY": 6.7,
+        "BOPL-HORT": 3.82,
+        "HAWK-FOOD": 2.88,
+        "CANT-LOGI": 15.43,
+        "AUCK-TECH": 10.94,
+        "TARA-ENERGY": 9.77
       },
       "s2": {
-        "LUIK-MAAS": 3.72,
-        "CHAR-SAMB": 4.07,
-        "GENT-LEIE": 1.5,
-        "ANTW-NOORD": 3.36,
-        "LEUV-BRAB": 10.42,
-        "BRUG-KUST": 3.77,
-        "NAMU-ARDE": 3.72
+        "WAIK-DAIRY": 57.17,
+        "BOPL-HORT": 69.48,
+        "HAWK-FOOD": 72.2,
+        "CANT-LOGI": 80.59,
+        "AUCK-TECH": 143.75,
+        "TARA-ENERGY": 80.26
       },
       "s3": {
-        "LUIK-MAAS": 3.08,
-        "CHAR-SAMB": 2.92,
-        "GENT-LEIE": 4.87,
-        "ANTW-NOORD": 6.02,
-        "LEUV-BRAB": 7.36,
-        "BRUG-KUST": 3.77,
-        "NAMU-ARDE": 3.2
+        "WAIK-DAIRY": 30.55,
+        "BOPL-HORT": 19.07,
+        "HAWK-FOOD": 17.77,
+        "CANT-LOGI": 29.3,
+        "AUCK-TECH": 35.97,
+        "TARA-ENERGY": 45.17
       },
       "net": {
-        "LUIK-MAAS": 13.76,
-        "CHAR-SAMB": 13.3,
-        "GENT-LEIE": 12.4,
-        "ANTW-NOORD": 8.62,
-        "LEUV-BRAB": 6.55,
-        "BRUG-KUST": 10.2,
-        "NAMU-ARDE": 9.15
-      },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Sell"
-      ]
+        "WAIK-DAIRY": 3.084,
+        "BOPL-HORT": 2.441,
+        "HAWK-FOOD": 2.389,
+        "CANT-LOGI": 1.988,
+        "AUCK-TECH": 2.453,
+        "TARA-ENERGY": 2.291
+      }
     },
-    "V_S2_log_nls": {
+    "V_S1_rf_quad_probit": {
+      "step": "Step1",
+      "name": "V_S1_rf_quad_probit",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "AUCK-TECH",
+      "gap_nzd_m": 0.568,
+      "waik_net_nzd_m": 3.047,
       "s1": {
-        "LUIK-MAAS": 14.4,
-        "CHAR-SAMB": 14.46,
-        "GENT-LEIE": 9.03,
-        "ANTW-NOORD": 5.96,
-        "LEUV-BRAB": 9.62,
-        "BRUG-KUST": 10.2,
-        "NAMU-ARDE": 9.67
+        "WAIK-DAIRY": 6.87,
+        "BOPL-HORT": 3.73,
+        "HAWK-FOOD": 2.81,
+        "CANT-LOGI": 15.35,
+        "AUCK-TECH": 10.9,
+        "TARA-ENERGY": 9.75
       },
       "s2": {
-        "LUIK-MAAS": 3.74,
-        "CHAR-SAMB": 4.1,
-        "GENT-LEIE": 1.46,
-        "ANTW-NOORD": 3.38,
-        "LEUV-BRAB": 10.58,
-        "BRUG-KUST": 3.8,
-        "NAMU-ARDE": 3.74
+        "WAIK-DAIRY": 57.17,
+        "BOPL-HORT": 69.48,
+        "HAWK-FOOD": 72.2,
+        "CANT-LOGI": 80.59,
+        "AUCK-TECH": 143.75,
+        "TARA-ENERGY": 80.26
       },
       "s3": {
-        "LUIK-MAAS": 3.08,
-        "CHAR-SAMB": 2.92,
-        "GENT-LEIE": 4.87,
-        "ANTW-NOORD": 6.02,
-        "LEUV-BRAB": 7.36,
-        "BRUG-KUST": 3.77,
-        "NAMU-ARDE": 3.2
+        "WAIK-DAIRY": 30.55,
+        "BOPL-HORT": 19.07,
+        "HAWK-FOOD": 17.77,
+        "CANT-LOGI": 29.3,
+        "AUCK-TECH": 35.97,
+        "TARA-ENERGY": 45.17
       },
       "net": {
-        "LUIK-MAAS": 13.74,
-        "CHAR-SAMB": 13.27,
-        "GENT-LEIE": 12.44,
-        "ANTW-NOORD": 8.6,
-        "LEUV-BRAB": 6.4,
-        "BRUG-KUST": 10.17,
-        "NAMU-ARDE": 9.12
-      },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Sell"
-      ]
+        "WAIK-DAIRY": 3.047,
+        "BOPL-HORT": 2.454,
+        "HAWK-FOOD": 2.399,
+        "CANT-LOGI": 2.011,
+        "AUCK-TECH": 2.479,
+        "TARA-ENERGY": 2.298
+      }
     },
-    "V_S2_recent_24m": {
+    "V_S1_rf_quad_cloglog": {
+      "step": "Step1",
+      "name": "V_S1_rf_quad_cloglog",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "AUCK-TECH",
+      "gap_nzd_m": 0.646,
+      "waik_net_nzd_m": 3.098,
       "s1": {
-        "LUIK-MAAS": 14.4,
-        "CHAR-SAMB": 14.46,
-        "GENT-LEIE": 9.03,
-        "ANTW-NOORD": 5.96,
-        "LEUV-BRAB": 9.62,
-        "BRUG-KUST": 10.2,
-        "NAMU-ARDE": 9.67
+        "WAIK-DAIRY": 6.63,
+        "BOPL-HORT": 3.87,
+        "HAWK-FOOD": 2.9,
+        "CANT-LOGI": 15.39,
+        "AUCK-TECH": 10.94,
+        "TARA-ENERGY": 9.75
       },
       "s2": {
-        "LUIK-MAAS": 3.69,
-        "CHAR-SAMB": 4.05,
-        "GENT-LEIE": 1.32,
-        "ANTW-NOORD": 3.33,
-        "LEUV-BRAB": 10.66,
-        "BRUG-KUST": 3.74,
-        "NAMU-ARDE": 3.68
+        "WAIK-DAIRY": 57.17,
+        "BOPL-HORT": 69.48,
+        "HAWK-FOOD": 72.2,
+        "CANT-LOGI": 80.59,
+        "AUCK-TECH": 143.75,
+        "TARA-ENERGY": 80.26
       },
       "s3": {
-        "LUIK-MAAS": 3.08,
-        "CHAR-SAMB": 2.92,
-        "GENT-LEIE": 4.87,
-        "ANTW-NOORD": 6.02,
-        "LEUV-BRAB": 7.36,
-        "BRUG-KUST": 3.77,
-        "NAMU-ARDE": 3.2
+        "WAIK-DAIRY": 30.55,
+        "BOPL-HORT": 19.07,
+        "HAWK-FOOD": 17.77,
+        "CANT-LOGI": 29.3,
+        "AUCK-TECH": 35.97,
+        "TARA-ENERGY": 45.17
       },
       "net": {
-        "LUIK-MAAS": 13.79,
-        "CHAR-SAMB": 13.33,
-        "GENT-LEIE": 12.59,
-        "ANTW-NOORD": 8.65,
-        "LEUV-BRAB": 6.31,
-        "BRUG-KUST": 10.23,
-        "NAMU-ARDE": 9.18
-      },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Sell"
-      ]
+        "WAIK-DAIRY": 3.098,
+        "BOPL-HORT": 2.433,
+        "HAWK-FOOD": 2.385,
+        "CANT-LOGI": 2.0,
+        "AUCK-TECH": 2.452,
+        "TARA-ENERGY": 2.296
+      }
     },
-    "V_S2_recent_12m": {
+    "V_S1_rf_cubic_logit": {
+      "step": "Step1",
+      "name": "V_S1_rf_cubic_logit",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "AUCK-TECH",
+      "gap_nzd_m": 0.609,
+      "waik_net_nzd_m": 3.077,
       "s1": {
-        "LUIK-MAAS": 14.4,
-        "CHAR-SAMB": 14.46,
-        "GENT-LEIE": 9.03,
-        "ANTW-NOORD": 5.96,
-        "LEUV-BRAB": 9.62,
-        "BRUG-KUST": 10.2,
-        "NAMU-ARDE": 9.67
+        "WAIK-DAIRY": 6.73,
+        "BOPL-HORT": 3.8,
+        "HAWK-FOOD": 2.87,
+        "CANT-LOGI": 15.56,
+        "AUCK-TECH": 10.91,
+        "TARA-ENERGY": 9.73
       },
       "s2": {
-        "LUIK-MAAS": 3.71,
-        "CHAR-SAMB": 4.06,
-        "GENT-LEIE": 1.57,
-        "ANTW-NOORD": 3.36,
-        "LEUV-BRAB": 10.25,
-        "BRUG-KUST": 3.76,
-        "NAMU-ARDE": 3.72
+        "WAIK-DAIRY": 57.17,
+        "BOPL-HORT": 69.48,
+        "HAWK-FOOD": 72.2,
+        "CANT-LOGI": 80.59,
+        "AUCK-TECH": 143.75,
+        "TARA-ENERGY": 80.26
       },
       "s3": {
-        "LUIK-MAAS": 3.08,
-        "CHAR-SAMB": 2.92,
-        "GENT-LEIE": 4.87,
-        "ANTW-NOORD": 6.02,
-        "LEUV-BRAB": 7.36,
-        "BRUG-KUST": 3.77,
-        "NAMU-ARDE": 3.2
+        "WAIK-DAIRY": 30.55,
+        "BOPL-HORT": 19.07,
+        "HAWK-FOOD": 17.77,
+        "CANT-LOGI": 29.3,
+        "AUCK-TECH": 35.97,
+        "TARA-ENERGY": 45.17
       },
       "net": {
-        "LUIK-MAAS": 13.77,
-        "CHAR-SAMB": 13.32,
-        "GENT-LEIE": 12.33,
-        "ANTW-NOORD": 8.63,
-        "LEUV-BRAB": 6.72,
-        "BRUG-KUST": 10.21,
-        "NAMU-ARDE": 9.15
-      },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Sell"
-      ]
+        "WAIK-DAIRY": 3.077,
+        "BOPL-HORT": 2.444,
+        "HAWK-FOOD": 2.39,
+        "CANT-LOGI": 1.952,
+        "AUCK-TECH": 2.468,
+        "TARA-ENERGY": 2.308
+      }
     },
-    "V_S2_lad_rel": {
+    "V_S1_rf_spline_logit": {
+      "step": "Step1",
+      "name": "V_S1_rf_spline_logit",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "BOPL-HORT",
+      "gap_nzd_m": 0.554,
+      "waik_net_nzd_m": 3.014,
       "s1": {
-        "LUIK-MAAS": 14.4,
-        "CHAR-SAMB": 14.46,
-        "GENT-LEIE": 9.03,
-        "ANTW-NOORD": 5.96,
-        "LEUV-BRAB": 9.62,
-        "BRUG-KUST": 10.2,
-        "NAMU-ARDE": 9.67
+        "WAIK-DAIRY": 7.03,
+        "BOPL-HORT": 3.7,
+        "HAWK-FOOD": 2.88,
+        "CANT-LOGI": 14.65,
+        "AUCK-TECH": 11.12,
+        "TARA-ENERGY": 9.62
       },
       "s2": {
-        "LUIK-MAAS": 3.74,
-        "CHAR-SAMB": 4.1,
-        "GENT-LEIE": 1.63,
-        "ANTW-NOORD": 3.39,
-        "LEUV-BRAB": 10.29,
-        "BRUG-KUST": 3.8,
-        "NAMU-ARDE": 3.76
+        "WAIK-DAIRY": 57.17,
+        "BOPL-HORT": 69.48,
+        "HAWK-FOOD": 72.2,
+        "CANT-LOGI": 80.59,
+        "AUCK-TECH": 143.75,
+        "TARA-ENERGY": 80.26
       },
       "s3": {
-        "LUIK-MAAS": 3.08,
-        "CHAR-SAMB": 2.92,
-        "GENT-LEIE": 4.87,
-        "ANTW-NOORD": 6.02,
-        "LEUV-BRAB": 7.36,
-        "BRUG-KUST": 3.77,
-        "NAMU-ARDE": 3.2
+        "WAIK-DAIRY": 30.55,
+        "BOPL-HORT": 19.07,
+        "HAWK-FOOD": 17.77,
+        "CANT-LOGI": 29.3,
+        "AUCK-TECH": 35.97,
+        "TARA-ENERGY": 45.17
       },
       "net": {
-        "LUIK-MAAS": 13.73,
-        "CHAR-SAMB": 13.28,
-        "GENT-LEIE": 12.28,
-        "ANTW-NOORD": 8.59,
-        "LEUV-BRAB": 6.69,
-        "BRUG-KUST": 10.17,
-        "NAMU-ARDE": 9.11
-      },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Sell"
-      ]
+        "WAIK-DAIRY": 3.014,
+        "BOPL-HORT": 2.46,
+        "HAWK-FOOD": 2.389,
+        "CANT-LOGI": 2.209,
+        "AUCK-TECH": 2.341,
+        "TARA-ENERGY": 2.356
+      }
     },
-    "V_S2_lad_mae": {
+    "V_S1_rf_ridge_quad": {
+      "step": "Step1",
+      "name": "V_S1_rf_ridge_quad",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "AUCK-TECH",
+      "gap_nzd_m": 0.644,
+      "waik_net_nzd_m": 3.095,
       "s1": {
-        "LUIK-MAAS": 14.4,
-        "CHAR-SAMB": 14.46,
-        "GENT-LEIE": 9.03,
-        "ANTW-NOORD": 5.96,
-        "LEUV-BRAB": 9.62,
-        "BRUG-KUST": 10.2,
-        "NAMU-ARDE": 9.67
+        "WAIK-DAIRY": 6.64,
+        "BOPL-HORT": 3.83,
+        "HAWK-FOOD": 2.89,
+        "CANT-LOGI": 15.47,
+        "AUCK-TECH": 10.94,
+        "TARA-ENERGY": 9.77
       },
       "s2": {
-        "LUIK-MAAS": 3.78,
-        "CHAR-SAMB": 4.13,
-        "GENT-LEIE": 1.67,
-        "ANTW-NOORD": 3.42,
-        "LEUV-BRAB": 10.3,
-        "BRUG-KUST": 3.83,
-        "NAMU-ARDE": 3.79
+        "WAIK-DAIRY": 57.17,
+        "BOPL-HORT": 69.48,
+        "HAWK-FOOD": 72.2,
+        "CANT-LOGI": 80.59,
+        "AUCK-TECH": 143.75,
+        "TARA-ENERGY": 80.26
       },
       "s3": {
-        "LUIK-MAAS": 3.08,
-        "CHAR-SAMB": 2.92,
-        "GENT-LEIE": 4.87,
-        "ANTW-NOORD": 6.02,
-        "LEUV-BRAB": 7.36,
-        "BRUG-KUST": 3.77,
-        "NAMU-ARDE": 3.2
+        "WAIK-DAIRY": 30.55,
+        "BOPL-HORT": 19.07,
+        "HAWK-FOOD": 17.77,
+        "CANT-LOGI": 29.3,
+        "AUCK-TECH": 35.97,
+        "TARA-ENERGY": 45.17
       },
       "net": {
-        "LUIK-MAAS": 13.7,
-        "CHAR-SAMB": 13.25,
-        "GENT-LEIE": 12.23,
-        "ANTW-NOORD": 8.56,
-        "LEUV-BRAB": 6.68,
-        "BRUG-KUST": 10.14,
-        "NAMU-ARDE": 9.08
-      },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Sell"
-      ]
+        "WAIK-DAIRY": 3.095,
+        "BOPL-HORT": 2.439,
+        "HAWK-FOOD": 2.387,
+        "CANT-LOGI": 1.977,
+        "AUCK-TECH": 2.451,
+        "TARA-ENERGY": 2.29
+      }
     },
-    "V_S3_joint_rev_clm": {
+    "V_S2_struct_gh9_gold": {
+      "step": "Step2",
+      "name": "V_S2_struct_gh9_gold",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "BOPL-HORT",
+      "gap_nzd_m": 0.738,
+      "waik_net_nzd_m": 3.188,
       "s1": {
-        "LUIK-MAAS": 14.4,
-        "CHAR-SAMB": 14.46,
-        "GENT-LEIE": 9.03,
-        "ANTW-NOORD": 5.96,
-        "LEUV-BRAB": 9.62,
-        "BRUG-KUST": 10.2,
-        "NAMU-ARDE": 9.67
+        "WAIK-DAIRY": 6.2,
+        "BOPL-HORT": 3.76,
+        "HAWK-FOOD": 2.81,
+        "CANT-LOGI": 16.42,
+        "AUCK-TECH": 10.98,
+        "TARA-ENERGY": 9.75
       },
       "s2": {
-        "LUIK-MAAS": 3.7,
-        "CHAR-SAMB": 4.06,
-        "GENT-LEIE": 1.4,
-        "ANTW-NOORD": 3.34,
-        "LEUV-BRAB": 10.54,
-        "BRUG-KUST": 3.75,
-        "NAMU-ARDE": 3.7
+        "WAIK-DAIRY": 57.17,
+        "BOPL-HORT": 69.48,
+        "HAWK-FOOD": 72.2,
+        "CANT-LOGI": 80.59,
+        "AUCK-TECH": 143.75,
+        "TARA-ENERGY": 80.26
       },
       "s3": {
-        "LUIK-MAAS": 3.12,
-        "CHAR-SAMB": 2.95,
-        "GENT-LEIE": 4.92,
-        "ANTW-NOORD": 6.11,
-        "LEUV-BRAB": 7.46,
-        "BRUG-KUST": 3.89,
-        "NAMU-ARDE": 3.29
+        "WAIK-DAIRY": 30.55,
+        "BOPL-HORT": 19.07,
+        "HAWK-FOOD": 17.77,
+        "CANT-LOGI": 29.3,
+        "AUCK-TECH": 35.97,
+        "TARA-ENERGY": 45.17
       },
       "net": {
-        "LUIK-MAAS": 13.81,
-        "CHAR-SAMB": 13.35,
-        "GENT-LEIE": 12.55,
-        "ANTW-NOORD": 8.73,
-        "LEUV-BRAB": 6.53,
-        "BRUG-KUST": 10.33,
-        "NAMU-ARDE": 9.26
-      },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Sell"
-      ]
+        "WAIK-DAIRY": 3.188,
+        "BOPL-HORT": 2.45,
+        "HAWK-FOOD": 2.4,
+        "CANT-LOGI": 1.707,
+        "AUCK-TECH": 2.426,
+        "TARA-ENERGY": 2.297
+      }
     },
-    "V_S3_claims_only": {
+    "V_S2_struct_gh5": {
+      "step": "Step2",
+      "name": "V_S2_struct_gh5",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "BOPL-HORT",
+      "gap_nzd_m": 0.738,
+      "waik_net_nzd_m": 3.188,
       "s1": {
-        "LUIK-MAAS": 14.4,
-        "CHAR-SAMB": 14.46,
-        "GENT-LEIE": 9.03,
-        "ANTW-NOORD": 5.96,
-        "LEUV-BRAB": 9.62,
-        "BRUG-KUST": 10.2,
-        "NAMU-ARDE": 9.67
+        "WAIK-DAIRY": 6.2,
+        "BOPL-HORT": 3.76,
+        "HAWK-FOOD": 2.81,
+        "CANT-LOGI": 16.42,
+        "AUCK-TECH": 10.98,
+        "TARA-ENERGY": 9.75
       },
       "s2": {
-        "LUIK-MAAS": 3.7,
-        "CHAR-SAMB": 4.06,
-        "GENT-LEIE": 1.4,
-        "ANTW-NOORD": 3.34,
-        "LEUV-BRAB": 10.54,
-        "BRUG-KUST": 3.75,
-        "NAMU-ARDE": 3.7
+        "WAIK-DAIRY": 57.16,
+        "BOPL-HORT": 69.46,
+        "HAWK-FOOD": 72.18,
+        "CANT-LOGI": 80.61,
+        "AUCK-TECH": 143.65,
+        "TARA-ENERGY": 80.26
       },
       "s3": {
-        "LUIK-MAAS": 3.19,
-        "CHAR-SAMB": 3.01,
-        "GENT-LEIE": 5.01,
-        "ANTW-NOORD": 6.33,
-        "LEUV-BRAB": 7.68,
-        "BRUG-KUST": 4.19,
-        "NAMU-ARDE": 3.69
+        "WAIK-DAIRY": 30.55,
+        "BOPL-HORT": 19.07,
+        "HAWK-FOOD": 17.77,
+        "CANT-LOGI": 29.3,
+        "AUCK-TECH": 35.97,
+        "TARA-ENERGY": 45.17
       },
       "net": {
-        "LUIK-MAAS": 13.88,
-        "CHAR-SAMB": 13.41,
-        "GENT-LEIE": 12.64,
-        "ANTW-NOORD": 8.95,
-        "LEUV-BRAB": 6.75,
-        "BRUG-KUST": 10.63,
-        "NAMU-ARDE": 9.66
-      },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Sell"
-      ]
+        "WAIK-DAIRY": 3.188,
+        "BOPL-HORT": 2.45,
+        "HAWK-FOOD": 2.4,
+        "CANT-LOGI": 1.705,
+        "AUCK-TECH": 2.431,
+        "TARA-ENERGY": 2.297
+      }
     },
-    "V_S3_post_break_only": {
+    "V_S2_struct_wls": {
+      "step": "Step2",
+      "name": "V_S2_struct_wls",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "BOPL-HORT",
+      "gap_nzd_m": 0.738,
+      "waik_net_nzd_m": 3.188,
       "s1": {
-        "LUIK-MAAS": 14.4,
-        "CHAR-SAMB": 14.46,
-        "GENT-LEIE": 9.03,
-        "ANTW-NOORD": 5.96,
-        "LEUV-BRAB": 9.62,
-        "BRUG-KUST": 10.2,
-        "NAMU-ARDE": 9.67
+        "WAIK-DAIRY": 6.2,
+        "BOPL-HORT": 3.76,
+        "HAWK-FOOD": 2.81,
+        "CANT-LOGI": 16.42,
+        "AUCK-TECH": 10.98,
+        "TARA-ENERGY": 9.75
       },
       "s2": {
-        "LUIK-MAAS": 3.7,
-        "CHAR-SAMB": 4.06,
-        "GENT-LEIE": 1.4,
-        "ANTW-NOORD": 3.34,
-        "LEUV-BRAB": 10.54,
-        "BRUG-KUST": 3.75,
-        "NAMU-ARDE": 3.7
+        "WAIK-DAIRY": 57.16,
+        "BOPL-HORT": 69.51,
+        "HAWK-FOOD": 72.23,
+        "CANT-LOGI": 80.61,
+        "AUCK-TECH": 143.8,
+        "TARA-ENERGY": 80.29
       },
       "s3": {
-        "LUIK-MAAS": 3.17,
-        "CHAR-SAMB": 2.99,
-        "GENT-LEIE": 4.98,
-        "ANTW-NOORD": 6.27,
-        "LEUV-BRAB": 7.62,
-        "BRUG-KUST": 4.17,
-        "NAMU-ARDE": 3.53
+        "WAIK-DAIRY": 30.55,
+        "BOPL-HORT": 19.07,
+        "HAWK-FOOD": 17.77,
+        "CANT-LOGI": 29.3,
+        "AUCK-TECH": 35.97,
+        "TARA-ENERGY": 45.17
       },
       "net": {
-        "LUIK-MAAS": 13.86,
-        "CHAR-SAMB": 13.39,
-        "GENT-LEIE": 12.61,
-        "ANTW-NOORD": 8.89,
-        "LEUV-BRAB": 6.69,
-        "BRUG-KUST": 10.62,
-        "NAMU-ARDE": 9.5
-      },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Sell"
-      ]
+        "WAIK-DAIRY": 3.188,
+        "BOPL-HORT": 2.45,
+        "HAWK-FOOD": 2.4,
+        "CANT-LOGI": 1.705,
+        "AUCK-TECH": 2.423,
+        "TARA-ENERGY": 2.296
+      }
     },
-    "V_S3_post_2026_only": {
+    "V_S2_struct_recent24": {
+      "step": "Step2",
+      "name": "V_S2_struct_recent24",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "BOPL-HORT",
+      "gap_nzd_m": 0.738,
+      "waik_net_nzd_m": 3.188,
       "s1": {
-        "LUIK-MAAS": 14.4,
-        "CHAR-SAMB": 14.46,
-        "GENT-LEIE": 9.03,
-        "ANTW-NOORD": 5.96,
-        "LEUV-BRAB": 9.62,
-        "BRUG-KUST": 10.2,
-        "NAMU-ARDE": 9.67
+        "WAIK-DAIRY": 6.2,
+        "BOPL-HORT": 3.76,
+        "HAWK-FOOD": 2.81,
+        "CANT-LOGI": 16.42,
+        "AUCK-TECH": 10.98,
+        "TARA-ENERGY": 9.75
       },
       "s2": {
-        "LUIK-MAAS": 3.7,
-        "CHAR-SAMB": 4.06,
-        "GENT-LEIE": 1.4,
-        "ANTW-NOORD": 3.34,
-        "LEUV-BRAB": 10.54,
-        "BRUG-KUST": 3.75,
-        "NAMU-ARDE": 3.7
+        "WAIK-DAIRY": 57.15,
+        "BOPL-HORT": 69.5,
+        "HAWK-FOOD": 72.22,
+        "CANT-LOGI": 80.65,
+        "AUCK-TECH": 143.36,
+        "TARA-ENERGY": 80.34
       },
       "s3": {
-        "LUIK-MAAS": 3.03,
-        "CHAR-SAMB": 2.87,
-        "GENT-LEIE": 4.81,
-        "ANTW-NOORD": 5.9,
-        "LEUV-BRAB": 7.23,
-        "BRUG-KUST": 3.69,
-        "NAMU-ARDE": 2.87
+        "WAIK-DAIRY": 30.55,
+        "BOPL-HORT": 19.07,
+        "HAWK-FOOD": 17.77,
+        "CANT-LOGI": 29.3,
+        "AUCK-TECH": 35.97,
+        "TARA-ENERGY": 45.17
       },
       "net": {
-        "LUIK-MAAS": 13.73,
-        "CHAR-SAMB": 13.27,
-        "GENT-LEIE": 12.45,
-        "ANTW-NOORD": 8.52,
-        "LEUV-BRAB": 6.3,
-        "BRUG-KUST": 10.14,
-        "NAMU-ARDE": 8.84
-      },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Sell"
-      ]
+        "WAIK-DAIRY": 3.188,
+        "BOPL-HORT": 2.45,
+        "HAWK-FOOD": 2.4,
+        "CANT-LOGI": 1.703,
+        "AUCK-TECH": 2.444,
+        "TARA-ENERGY": 2.293
+      }
     },
-    "V_S3_common_jul25": {
+    "V_S2_struct_recent23": {
+      "step": "Step2",
+      "name": "V_S2_struct_recent23",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "AUCK-TECH",
+      "gap_nzd_m": 0.737,
+      "waik_net_nzd_m": 3.189,
       "s1": {
-        "LUIK-MAAS": 14.4,
-        "CHAR-SAMB": 14.46,
-        "GENT-LEIE": 9.03,
-        "ANTW-NOORD": 5.96,
-        "LEUV-BRAB": 9.62,
-        "BRUG-KUST": 10.2,
-        "NAMU-ARDE": 9.67
+        "WAIK-DAIRY": 6.2,
+        "BOPL-HORT": 3.76,
+        "HAWK-FOOD": 2.81,
+        "CANT-LOGI": 16.42,
+        "AUCK-TECH": 10.98,
+        "TARA-ENERGY": 9.75
       },
       "s2": {
-        "LUIK-MAAS": 3.7,
-        "CHAR-SAMB": 4.06,
-        "GENT-LEIE": 1.4,
-        "ANTW-NOORD": 3.34,
-        "LEUV-BRAB": 10.54,
-        "BRUG-KUST": 3.75,
-        "NAMU-ARDE": 3.7
+        "WAIK-DAIRY": 57.12,
+        "BOPL-HORT": 69.44,
+        "HAWK-FOOD": 72.16,
+        "CANT-LOGI": 80.54,
+        "AUCK-TECH": 143.2,
+        "TARA-ENERGY": 80.22
       },
       "s3": {
-        "LUIK-MAAS": 3.14,
-        "CHAR-SAMB": 2.95,
-        "GENT-LEIE": 4.9,
-        "ANTW-NOORD": 6.19,
-        "LEUV-BRAB": 7.54,
-        "BRUG-KUST": 4.06,
-        "NAMU-ARDE": 3.78
+        "WAIK-DAIRY": 30.55,
+        "BOPL-HORT": 19.07,
+        "HAWK-FOOD": 17.77,
+        "CANT-LOGI": 29.3,
+        "AUCK-TECH": 35.97,
+        "TARA-ENERGY": 45.17
       },
       "net": {
-        "LUIK-MAAS": 13.83,
-        "CHAR-SAMB": 13.35,
-        "GENT-LEIE": 12.54,
-        "ANTW-NOORD": 8.81,
-        "LEUV-BRAB": 6.62,
-        "BRUG-KUST": 10.5,
-        "NAMU-ARDE": 9.75
-      },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Sell"
-      ]
+        "WAIK-DAIRY": 3.189,
+        "BOPL-HORT": 2.45,
+        "HAWK-FOOD": 2.4,
+        "CANT-LOGI": 1.709,
+        "AUCK-TECH": 2.452,
+        "TARA-ENERGY": 2.299
+      }
     },
-    "V_S3_joint_common_jul25": {
+    "V_S2_cubic_inter": {
+      "step": "Step2",
+      "name": "V_S2_cubic_inter",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "BOPL-HORT",
+      "gap_nzd_m": 0.782,
+      "waik_net_nzd_m": 3.228,
       "s1": {
-        "LUIK-MAAS": 14.4,
-        "CHAR-SAMB": 14.46,
-        "GENT-LEIE": 9.03,
-        "ANTW-NOORD": 5.96,
-        "LEUV-BRAB": 9.62,
-        "BRUG-KUST": 10.2,
-        "NAMU-ARDE": 9.67
+        "WAIK-DAIRY": 6.2,
+        "BOPL-HORT": 3.76,
+        "HAWK-FOOD": 2.81,
+        "CANT-LOGI": 16.42,
+        "AUCK-TECH": 10.98,
+        "TARA-ENERGY": 9.75
       },
       "s2": {
-        "LUIK-MAAS": 3.7,
-        "CHAR-SAMB": 4.06,
-        "GENT-LEIE": 1.4,
-        "ANTW-NOORD": 3.34,
-        "LEUV-BRAB": 10.54,
-        "BRUG-KUST": 3.75,
-        "NAMU-ARDE": 3.7
+        "WAIK-DAIRY": 55.38,
+        "BOPL-HORT": 69.87,
+        "HAWK-FOOD": 72.97,
+        "CANT-LOGI": 81.12,
+        "AUCK-TECH": 143.76,
+        "TARA-ENERGY": 80.92
       },
       "s3": {
-        "LUIK-MAAS": 3.16,
-        "CHAR-SAMB": 2.97,
-        "GENT-LEIE": 4.94,
-        "ANTW-NOORD": 6.25,
-        "LEUV-BRAB": 7.6,
-        "BRUG-KUST": 4.14,
-        "NAMU-ARDE": 3.83
+        "WAIK-DAIRY": 30.55,
+        "BOPL-HORT": 19.07,
+        "HAWK-FOOD": 17.77,
+        "CANT-LOGI": 29.3,
+        "AUCK-TECH": 35.97,
+        "TARA-ENERGY": 45.17
       },
       "net": {
-        "LUIK-MAAS": 13.85,
-        "CHAR-SAMB": 13.37,
-        "GENT-LEIE": 12.57,
-        "ANTW-NOORD": 8.87,
-        "LEUV-BRAB": 6.68,
-        "BRUG-KUST": 10.58,
-        "NAMU-ARDE": 9.8
-      },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Sell"
-      ]
+        "WAIK-DAIRY": 3.228,
+        "BOPL-HORT": 2.447,
+        "HAWK-FOOD": 2.395,
+        "CANT-LOGI": 1.676,
+        "AUCK-TECH": 2.426,
+        "TARA-ENERGY": 2.262
+      }
     },
-    "V_S3_claims_common_jul25": {
+    "V_S2_cubic_inter_bkfe": {
+      "step": "Step2",
+      "name": "V_S2_cubic_inter_bkfe",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "BOPL-HORT",
+      "gap_nzd_m": 0.785,
+      "waik_net_nzd_m": 3.234,
       "s1": {
-        "LUIK-MAAS": 14.4,
-        "CHAR-SAMB": 14.46,
-        "GENT-LEIE": 9.03,
-        "ANTW-NOORD": 5.96,
-        "LEUV-BRAB": 9.62,
-        "BRUG-KUST": 10.2,
-        "NAMU-ARDE": 9.67
+        "WAIK-DAIRY": 6.2,
+        "BOPL-HORT": 3.76,
+        "HAWK-FOOD": 2.81,
+        "CANT-LOGI": 16.42,
+        "AUCK-TECH": 10.98,
+        "TARA-ENERGY": 9.75
       },
       "s2": {
-        "LUIK-MAAS": 3.7,
-        "CHAR-SAMB": 4.06,
-        "GENT-LEIE": 1.4,
-        "ANTW-NOORD": 3.34,
-        "LEUV-BRAB": 10.54,
-        "BRUG-KUST": 3.75,
-        "NAMU-ARDE": 3.7
+        "WAIK-DAIRY": 55.12,
+        "BOPL-HORT": 69.57,
+        "HAWK-FOOD": 72.86,
+        "CANT-LOGI": 81.43,
+        "AUCK-TECH": 143.92,
+        "TARA-ENERGY": 80.95
       },
       "s3": {
-        "LUIK-MAAS": 3.22,
-        "CHAR-SAMB": 3.03,
-        "GENT-LEIE": 5.03,
-        "ANTW-NOORD": 6.43,
-        "LEUV-BRAB": 7.79,
-        "BRUG-KUST": 4.4,
-        "NAMU-ARDE": 3.98
+        "WAIK-DAIRY": 30.55,
+        "BOPL-HORT": 19.07,
+        "HAWK-FOOD": 17.77,
+        "CANT-LOGI": 29.3,
+        "AUCK-TECH": 35.97,
+        "TARA-ENERGY": 45.17
       },
       "net": {
-        "LUIK-MAAS": 13.92,
-        "CHAR-SAMB": 13.43,
-        "GENT-LEIE": 12.67,
-        "ANTW-NOORD": 9.05,
-        "LEUV-BRAB": 6.86,
-        "BRUG-KUST": 10.84,
-        "NAMU-ARDE": 9.95
-      },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Sell"
-      ]
+        "WAIK-DAIRY": 3.234,
+        "BOPL-HORT": 2.449,
+        "HAWK-FOOD": 2.396,
+        "CANT-LOGI": 1.658,
+        "AUCK-TECH": 2.418,
+        "TARA-ENERGY": 2.26
+      }
     },
-    "V_S3_weibull_post": {
+    "V_S2_quartic_inter": {
+      "step": "Step2",
+      "name": "V_S2_quartic_inter",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "AUCK-TECH",
+      "gap_nzd_m": 0.721,
+      "waik_net_nzd_m": 3.169,
       "s1": {
-        "LUIK-MAAS": 14.4,
-        "CHAR-SAMB": 14.46,
-        "GENT-LEIE": 9.03,
-        "ANTW-NOORD": 5.96,
-        "LEUV-BRAB": 9.62,
-        "BRUG-KUST": 10.2,
-        "NAMU-ARDE": 9.67
+        "WAIK-DAIRY": 6.2,
+        "BOPL-HORT": 3.76,
+        "HAWK-FOOD": 2.81,
+        "CANT-LOGI": 16.42,
+        "AUCK-TECH": 10.98,
+        "TARA-ENERGY": 9.75
       },
       "s2": {
-        "LUIK-MAAS": 3.7,
-        "CHAR-SAMB": 4.06,
-        "GENT-LEIE": 1.4,
-        "ANTW-NOORD": 3.34,
-        "LEUV-BRAB": 10.54,
-        "BRUG-KUST": 3.75,
-        "NAMU-ARDE": 3.7
+        "WAIK-DAIRY": 58.0,
+        "BOPL-HORT": 69.85,
+        "HAWK-FOOD": 72.85,
+        "CANT-LOGI": 80.82,
+        "AUCK-TECH": 143.28,
+        "TARA-ENERGY": 80.42
       },
       "s3": {
-        "LUIK-MAAS": 3.11,
-        "CHAR-SAMB": 2.93,
-        "GENT-LEIE": 4.9,
-        "ANTW-NOORD": 5.99,
-        "LEUV-BRAB": 7.39,
-        "BRUG-KUST": 3.49,
-        "NAMU-ARDE": 3.01
+        "WAIK-DAIRY": 30.55,
+        "BOPL-HORT": 19.07,
+        "HAWK-FOOD": 17.77,
+        "CANT-LOGI": 29.3,
+        "AUCK-TECH": 35.97,
+        "TARA-ENERGY": 45.17
       },
       "net": {
-        "LUIK-MAAS": 13.81,
-        "CHAR-SAMB": 13.33,
-        "GENT-LEIE": 12.53,
-        "ANTW-NOORD": 8.61,
-        "LEUV-BRAB": 6.47,
-        "BRUG-KUST": 9.93,
-        "NAMU-ARDE": 8.98
+        "WAIK-DAIRY": 3.169,
+        "BOPL-HORT": 2.447,
+        "HAWK-FOOD": 2.396,
+        "CANT-LOGI": 1.693,
+        "AUCK-TECH": 2.448,
+        "TARA-ENERGY": 2.289
+      }
+    },
+    "V_S2_huber_cubic": {
+      "step": "Step2",
+      "name": "V_S2_huber_cubic",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "BOPL-HORT",
+      "gap_nzd_m": 0.781,
+      "waik_net_nzd_m": 3.229,
+      "s1": {
+        "WAIK-DAIRY": 6.2,
+        "BOPL-HORT": 3.76,
+        "HAWK-FOOD": 2.81,
+        "CANT-LOGI": 16.42,
+        "AUCK-TECH": 10.98,
+        "TARA-ENERGY": 9.75
       },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
+      "s2": {
+        "WAIK-DAIRY": 55.37,
+        "BOPL-HORT": 69.82,
+        "HAWK-FOOD": 72.94,
+        "CANT-LOGI": 80.85,
+        "AUCK-TECH": 143.45,
+        "TARA-ENERGY": 80.59
       },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Sell"
-      ]
+      "s3": {
+        "WAIK-DAIRY": 30.55,
+        "BOPL-HORT": 19.07,
+        "HAWK-FOOD": 17.77,
+        "CANT-LOGI": 29.3,
+        "AUCK-TECH": 35.97,
+        "TARA-ENERGY": 45.17
+      },
+      "net": {
+        "WAIK-DAIRY": 3.229,
+        "BOPL-HORT": 2.447,
+        "HAWK-FOOD": 2.396,
+        "CANT-LOGI": 1.692,
+        "AUCK-TECH": 2.44,
+        "TARA-ENERGY": 2.279
+      }
+    },
+    "V_S2_wls_cubic_inter": {
+      "step": "Step2",
+      "name": "V_S2_wls_cubic_inter",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "BOPL-HORT",
+      "gap_nzd_m": 0.794,
+      "waik_net_nzd_m": 3.241,
+      "s1": {
+        "WAIK-DAIRY": 6.2,
+        "BOPL-HORT": 3.76,
+        "HAWK-FOOD": 2.81,
+        "CANT-LOGI": 16.42,
+        "AUCK-TECH": 10.98,
+        "TARA-ENERGY": 9.75
+      },
+      "s2": {
+        "WAIK-DAIRY": 54.81,
+        "BOPL-HORT": 69.84,
+        "HAWK-FOOD": 72.81,
+        "CANT-LOGI": 81.18,
+        "AUCK-TECH": 143.92,
+        "TARA-ENERGY": 81.04
+      },
+      "s3": {
+        "WAIK-DAIRY": 30.55,
+        "BOPL-HORT": 19.07,
+        "HAWK-FOOD": 17.77,
+        "CANT-LOGI": 29.3,
+        "AUCK-TECH": 35.97,
+        "TARA-ENERGY": 45.17
+      },
+      "net": {
+        "WAIK-DAIRY": 3.241,
+        "BOPL-HORT": 2.447,
+        "HAWK-FOOD": 2.396,
+        "CANT-LOGI": 1.672,
+        "AUCK-TECH": 2.418,
+        "TARA-ENERGY": 2.256
+      }
+    },
+    "V_S2_c1emp_c2logitgate": {
+      "step": "Step2",
+      "name": "V_S2_c1emp_c2logitgate",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "BOPL-HORT",
+      "gap_nzd_m": 0.735,
+      "waik_net_nzd_m": 3.187,
+      "s1": {
+        "WAIK-DAIRY": 6.2,
+        "BOPL-HORT": 3.76,
+        "HAWK-FOOD": 2.81,
+        "CANT-LOGI": 16.42,
+        "AUCK-TECH": 10.98,
+        "TARA-ENERGY": 9.75
+      },
+      "s2": {
+        "WAIK-DAIRY": 57.22,
+        "BOPL-HORT": 69.34,
+        "HAWK-FOOD": 72.22,
+        "CANT-LOGI": 80.08,
+        "AUCK-TECH": 144.94,
+        "TARA-ENERGY": 79.92
+      },
+      "s3": {
+        "WAIK-DAIRY": 30.55,
+        "BOPL-HORT": 19.07,
+        "HAWK-FOOD": 17.77,
+        "CANT-LOGI": 29.3,
+        "AUCK-TECH": 35.97,
+        "TARA-ENERGY": 45.17
+      },
+      "net": {
+        "WAIK-DAIRY": 3.187,
+        "BOPL-HORT": 2.451,
+        "HAWK-FOOD": 2.4,
+        "CANT-LOGI": 1.736,
+        "AUCK-TECH": 2.37,
+        "TARA-ENERGY": 2.315
+      }
+    },
+    "V_S2_nonparam_8x4": {
+      "step": "Step2",
+      "name": "V_S2_nonparam_8x4",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "BOPL-HORT",
+      "gap_nzd_m": 0.729,
+      "waik_net_nzd_m": 3.176,
+      "s1": {
+        "WAIK-DAIRY": 6.2,
+        "BOPL-HORT": 3.76,
+        "HAWK-FOOD": 2.81,
+        "CANT-LOGI": 16.42,
+        "AUCK-TECH": 10.98,
+        "TARA-ENERGY": 9.75
+      },
+      "s2": {
+        "WAIK-DAIRY": 57.69,
+        "BOPL-HORT": 69.85,
+        "HAWK-FOOD": 72.2,
+        "CANT-LOGI": 80.68,
+        "AUCK-TECH": 143.94,
+        "TARA-ENERGY": 80.29
+      },
+      "s3": {
+        "WAIK-DAIRY": 30.55,
+        "BOPL-HORT": 19.07,
+        "HAWK-FOOD": 17.77,
+        "CANT-LOGI": 29.3,
+        "AUCK-TECH": 35.97,
+        "TARA-ENERGY": 45.17
+      },
+      "net": {
+        "WAIK-DAIRY": 3.176,
+        "BOPL-HORT": 2.447,
+        "HAWK-FOOD": 2.4,
+        "CANT-LOGI": 1.701,
+        "AUCK-TECH": 2.417,
+        "TARA-ENERGY": 2.295
+      }
+    },
+    "V_S2_nonparam_10x4": {
+      "step": "Step2",
+      "name": "V_S2_nonparam_10x4",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "AUCK-TECH",
+      "gap_nzd_m": 0.725,
+      "waik_net_nzd_m": 3.178,
+      "s1": {
+        "WAIK-DAIRY": 6.2,
+        "BOPL-HORT": 3.76,
+        "HAWK-FOOD": 2.81,
+        "CANT-LOGI": 16.42,
+        "AUCK-TECH": 10.98,
+        "TARA-ENERGY": 9.75
+      },
+      "s2": {
+        "WAIK-DAIRY": 57.58,
+        "BOPL-HORT": 69.61,
+        "HAWK-FOOD": 72.28,
+        "CANT-LOGI": 80.65,
+        "AUCK-TECH": 143.18,
+        "TARA-ENERGY": 80.26
+      },
+      "s3": {
+        "WAIK-DAIRY": 30.55,
+        "BOPL-HORT": 19.07,
+        "HAWK-FOOD": 17.77,
+        "CANT-LOGI": 29.3,
+        "AUCK-TECH": 35.97,
+        "TARA-ENERGY": 45.17
+      },
+      "net": {
+        "WAIK-DAIRY": 3.178,
+        "BOPL-HORT": 2.449,
+        "HAWK-FOOD": 2.399,
+        "CANT-LOGI": 1.703,
+        "AUCK-TECH": 2.453,
+        "TARA-ENERGY": 2.297
+      }
+    },
+    "V_S2_recent24_cubic": {
+      "step": "Step2",
+      "name": "V_S2_recent24_cubic",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "BOPL-HORT",
+      "gap_nzd_m": 0.792,
+      "waik_net_nzd_m": 3.241,
+      "s1": {
+        "WAIK-DAIRY": 6.2,
+        "BOPL-HORT": 3.76,
+        "HAWK-FOOD": 2.81,
+        "CANT-LOGI": 16.42,
+        "AUCK-TECH": 10.98,
+        "TARA-ENERGY": 9.75
+      },
+      "s2": {
+        "WAIK-DAIRY": 54.84,
+        "BOPL-HORT": 69.72,
+        "HAWK-FOOD": 72.75,
+        "CANT-LOGI": 81.22,
+        "AUCK-TECH": 143.33,
+        "TARA-ENERGY": 81.07
+      },
+      "s3": {
+        "WAIK-DAIRY": 30.55,
+        "BOPL-HORT": 19.07,
+        "HAWK-FOOD": 17.77,
+        "CANT-LOGI": 29.3,
+        "AUCK-TECH": 35.97,
+        "TARA-ENERGY": 45.17
+      },
+      "net": {
+        "WAIK-DAIRY": 3.241,
+        "BOPL-HORT": 2.448,
+        "HAWK-FOOD": 2.397,
+        "CANT-LOGI": 1.67,
+        "AUCK-TECH": 2.446,
+        "TARA-ENERGY": 2.254
+      }
+    },
+    "V_S3_weibull_36m_gold": {
+      "step": "Step3",
+      "name": "V_S3_weibull_36m_gold",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "BOPL-HORT",
+      "gap_nzd_m": 0.738,
+      "waik_net_nzd_m": 3.188,
+      "s1": {
+        "WAIK-DAIRY": 6.2,
+        "BOPL-HORT": 3.76,
+        "HAWK-FOOD": 2.81,
+        "CANT-LOGI": 16.42,
+        "AUCK-TECH": 10.98,
+        "TARA-ENERGY": 9.75
+      },
+      "s2": {
+        "WAIK-DAIRY": 57.17,
+        "BOPL-HORT": 69.48,
+        "HAWK-FOOD": 72.2,
+        "CANT-LOGI": 80.59,
+        "AUCK-TECH": 143.75,
+        "TARA-ENERGY": 80.26
+      },
+      "s3": {
+        "WAIK-DAIRY": 30.55,
+        "BOPL-HORT": 19.07,
+        "HAWK-FOOD": 17.77,
+        "CANT-LOGI": 29.3,
+        "AUCK-TECH": 35.97,
+        "TARA-ENERGY": 45.17
+      },
+      "net": {
+        "WAIK-DAIRY": 3.188,
+        "BOPL-HORT": 2.45,
+        "HAWK-FOOD": 2.4,
+        "CANT-LOGI": 1.707,
+        "AUCK-TECH": 2.426,
+        "TARA-ENERGY": 2.297
+      }
+    },
+    "V_S3_na_exact": {
+      "step": "Step3",
+      "name": "V_S3_na_exact",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "BOPL-HORT",
+      "gap_nzd_m": 0.741,
+      "waik_net_nzd_m": 3.19,
+      "s1": {
+        "WAIK-DAIRY": 6.2,
+        "BOPL-HORT": 3.76,
+        "HAWK-FOOD": 2.81,
+        "CANT-LOGI": 16.42,
+        "AUCK-TECH": 10.98,
+        "TARA-ENERGY": 9.75
+      },
+      "s2": {
+        "WAIK-DAIRY": 57.17,
+        "BOPL-HORT": 69.48,
+        "HAWK-FOOD": 72.2,
+        "CANT-LOGI": 80.59,
+        "AUCK-TECH": 143.75,
+        "TARA-ENERGY": 80.26
+      },
+      "s3": {
+        "WAIK-DAIRY": 30.5,
+        "BOPL-HORT": 19.1,
+        "HAWK-FOOD": 17.78,
+        "CANT-LOGI": 29.36,
+        "AUCK-TECH": 35.93,
+        "TARA-ENERGY": 46.75
+      },
+      "net": {
+        "WAIK-DAIRY": 3.19,
+        "BOPL-HORT": 2.449,
+        "HAWK-FOOD": 2.4,
+        "CANT-LOGI": 1.697,
+        "AUCK-TECH": 2.434,
+        "TARA-ENERGY": 2.149
+      }
+    },
+    "V_S3_pwe_1m": {
+      "step": "Step3",
+      "name": "V_S3_pwe_1m",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "BOPL-HORT",
+      "gap_nzd_m": 0.738,
+      "waik_net_nzd_m": 3.187,
+      "s1": {
+        "WAIK-DAIRY": 6.2,
+        "BOPL-HORT": 3.76,
+        "HAWK-FOOD": 2.81,
+        "CANT-LOGI": 16.42,
+        "AUCK-TECH": 10.98,
+        "TARA-ENERGY": 9.75
+      },
+      "s2": {
+        "WAIK-DAIRY": 57.17,
+        "BOPL-HORT": 69.48,
+        "HAWK-FOOD": 72.2,
+        "CANT-LOGI": 80.59,
+        "AUCK-TECH": 143.75,
+        "TARA-ENERGY": 80.26
+      },
+      "s3": {
+        "WAIK-DAIRY": 30.57,
+        "BOPL-HORT": 19.11,
+        "HAWK-FOOD": 17.78,
+        "CANT-LOGI": 29.37,
+        "AUCK-TECH": 35.91,
+        "TARA-ENERGY": 46.57
+      },
+      "net": {
+        "WAIK-DAIRY": 3.187,
+        "BOPL-HORT": 2.449,
+        "HAWK-FOOD": 2.4,
+        "CANT-LOGI": 1.695,
+        "AUCK-TECH": 2.438,
+        "TARA-ENERGY": 2.165
+      }
+    },
+    "V_S3_pwe_2m": {
+      "step": "Step3",
+      "name": "V_S3_pwe_2m",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "BOPL-HORT",
+      "gap_nzd_m": 0.737,
+      "waik_net_nzd_m": 3.185,
+      "s1": {
+        "WAIK-DAIRY": 6.2,
+        "BOPL-HORT": 3.76,
+        "HAWK-FOOD": 2.81,
+        "CANT-LOGI": 16.42,
+        "AUCK-TECH": 10.98,
+        "TARA-ENERGY": 9.75
+      },
+      "s2": {
+        "WAIK-DAIRY": 57.17,
+        "BOPL-HORT": 69.48,
+        "HAWK-FOOD": 72.2,
+        "CANT-LOGI": 80.59,
+        "AUCK-TECH": 143.75,
+        "TARA-ENERGY": 80.26
+      },
+      "s3": {
+        "WAIK-DAIRY": 30.61,
+        "BOPL-HORT": 19.13,
+        "HAWK-FOOD": 17.78,
+        "CANT-LOGI": 29.41,
+        "AUCK-TECH": 35.92,
+        "TARA-ENERGY": 46.26
+      },
+      "net": {
+        "WAIK-DAIRY": 3.185,
+        "BOPL-HORT": 2.448,
+        "HAWK-FOOD": 2.4,
+        "CANT-LOGI": 1.69,
+        "AUCK-TECH": 2.437,
+        "TARA-ENERGY": 2.194
+      }
+    },
+    "V_S3_pwe_3m": {
+      "step": "Step3",
+      "name": "V_S3_pwe_3m",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "BOPL-HORT",
+      "gap_nzd_m": 0.729,
+      "waik_net_nzd_m": 3.177,
+      "s1": {
+        "WAIK-DAIRY": 6.2,
+        "BOPL-HORT": 3.76,
+        "HAWK-FOOD": 2.81,
+        "CANT-LOGI": 16.42,
+        "AUCK-TECH": 10.98,
+        "TARA-ENERGY": 9.75
+      },
+      "s2": {
+        "WAIK-DAIRY": 57.17,
+        "BOPL-HORT": 69.48,
+        "HAWK-FOOD": 72.2,
+        "CANT-LOGI": 80.59,
+        "AUCK-TECH": 143.75,
+        "TARA-ENERGY": 80.26
+      },
+      "s3": {
+        "WAIK-DAIRY": 30.81,
+        "BOPL-HORT": 19.13,
+        "HAWK-FOOD": 17.8,
+        "CANT-LOGI": 29.41,
+        "AUCK-TECH": 35.92,
+        "TARA-ENERGY": 46.13
+      },
+      "net": {
+        "WAIK-DAIRY": 3.177,
+        "BOPL-HORT": 2.448,
+        "HAWK-FOOD": 2.399,
+        "CANT-LOGI": 1.689,
+        "AUCK-TECH": 2.437,
+        "TARA-ENERGY": 2.207
+      }
+    },
+    "V_S3_pwe_6m": {
+      "step": "Step3",
+      "name": "V_S3_pwe_6m",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "BOPL-HORT",
+      "gap_nzd_m": 0.711,
+      "waik_net_nzd_m": 3.158,
+      "s1": {
+        "WAIK-DAIRY": 6.2,
+        "BOPL-HORT": 3.76,
+        "HAWK-FOOD": 2.81,
+        "CANT-LOGI": 16.42,
+        "AUCK-TECH": 10.98,
+        "TARA-ENERGY": 9.75
+      },
+      "s2": {
+        "WAIK-DAIRY": 57.17,
+        "BOPL-HORT": 69.48,
+        "HAWK-FOOD": 72.2,
+        "CANT-LOGI": 80.59,
+        "AUCK-TECH": 143.75,
+        "TARA-ENERGY": 80.26
+      },
+      "s3": {
+        "WAIK-DAIRY": 31.26,
+        "BOPL-HORT": 19.2,
+        "HAWK-FOOD": 17.85,
+        "CANT-LOGI": 29.58,
+        "AUCK-TECH": 36.04,
+        "TARA-ENERGY": 44.95
+      },
+      "net": {
+        "WAIK-DAIRY": 3.158,
+        "BOPL-HORT": 2.446,
+        "HAWK-FOOD": 2.398,
+        "CANT-LOGI": 1.662,
+        "AUCK-TECH": 2.414,
+        "TARA-ENERGY": 2.318
+      }
+    },
+    "V_S3_ead_weighted_pwe1m": {
+      "step": "Step3",
+      "name": "V_S3_ead_weighted_pwe1m",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "BOPL-HORT",
+      "gap_nzd_m": 0.733,
+      "waik_net_nzd_m": 3.174,
+      "s1": {
+        "WAIK-DAIRY": 6.2,
+        "BOPL-HORT": 3.76,
+        "HAWK-FOOD": 2.81,
+        "CANT-LOGI": 16.42,
+        "AUCK-TECH": 10.98,
+        "TARA-ENERGY": 9.75
+      },
+      "s2": {
+        "WAIK-DAIRY": 57.17,
+        "BOPL-HORT": 69.48,
+        "HAWK-FOOD": 72.2,
+        "CANT-LOGI": 80.59,
+        "AUCK-TECH": 143.75,
+        "TARA-ENERGY": 80.26
+      },
+      "s3": {
+        "WAIK-DAIRY": 30.86,
+        "BOPL-HORT": 19.34,
+        "HAWK-FOOD": 17.81,
+        "CANT-LOGI": 29.16,
+        "AUCK-TECH": 36.13,
+        "TARA-ENERGY": 45.98
+      },
+      "net": {
+        "WAIK-DAIRY": 3.174,
+        "BOPL-HORT": 2.442,
+        "HAWK-FOOD": 2.399,
+        "CANT-LOGI": 1.728,
+        "AUCK-TECH": 2.396,
+        "TARA-ENERGY": 2.221
+      }
+    },
+    "V_S3_lognormal_cs": {
+      "step": "Step3",
+      "name": "V_S3_lognormal_cs",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "BOPL-HORT",
+      "gap_nzd_m": 0.822,
+      "waik_net_nzd_m": 3.238,
+      "s1": {
+        "WAIK-DAIRY": 6.2,
+        "BOPL-HORT": 3.76,
+        "HAWK-FOOD": 2.81,
+        "CANT-LOGI": 16.42,
+        "AUCK-TECH": 10.98,
+        "TARA-ENERGY": 9.75
+      },
+      "s2": {
+        "WAIK-DAIRY": 57.17,
+        "BOPL-HORT": 69.48,
+        "HAWK-FOOD": 72.2,
+        "CANT-LOGI": 80.59,
+        "AUCK-TECH": 143.75,
+        "TARA-ENERGY": 80.26
+      },
+      "s3": {
+        "WAIK-DAIRY": 29.38,
+        "BOPL-HORT": 20.18,
+        "HAWK-FOOD": 18.9,
+        "CANT-LOGI": 30.36,
+        "AUCK-TECH": 36.94,
+        "TARA-ENERGY": 46.0
+      },
+      "net": {
+        "WAIK-DAIRY": 3.238,
+        "BOPL-HORT": 2.416,
+        "HAWK-FOOD": 2.373,
+        "CANT-LOGI": 1.539,
+        "AUCK-TECH": 2.242,
+        "TARA-ENERGY": 2.219
+      }
+    },
+    "V_S3_loglogistic_cs": {
+      "step": "Step3",
+      "name": "V_S3_loglogistic_cs",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "BOPL-HORT",
+      "gap_nzd_m": 0.794,
+      "waik_net_nzd_m": 3.197,
+      "s1": {
+        "WAIK-DAIRY": 6.2,
+        "BOPL-HORT": 3.76,
+        "HAWK-FOOD": 2.81,
+        "CANT-LOGI": 16.42,
+        "AUCK-TECH": 10.98,
+        "TARA-ENERGY": 9.75
+      },
+      "s2": {
+        "WAIK-DAIRY": 57.17,
+        "BOPL-HORT": 69.48,
+        "HAWK-FOOD": 72.2,
+        "CANT-LOGI": 80.59,
+        "AUCK-TECH": 143.75,
+        "TARA-ENERGY": 80.26
+      },
+      "s3": {
+        "WAIK-DAIRY": 30.34,
+        "BOPL-HORT": 20.58,
+        "HAWK-FOOD": 19.43,
+        "CANT-LOGI": 29.96,
+        "AUCK-TECH": 36.43,
+        "TARA-ENERGY": 45.13
+      },
+      "net": {
+        "WAIK-DAIRY": 3.197,
+        "BOPL-HORT": 2.403,
+        "HAWK-FOOD": 2.36,
+        "CANT-LOGI": 1.602,
+        "AUCK-TECH": 2.339,
+        "TARA-ENERGY": 2.301
+      }
+    },
+    "V_S3_gamma_cs": {
+      "step": "Step3",
+      "name": "V_S3_gamma_cs",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "BOPL-HORT",
+      "gap_nzd_m": 0.717,
+      "waik_net_nzd_m": 3.167,
+      "s1": {
+        "WAIK-DAIRY": 6.2,
+        "BOPL-HORT": 3.76,
+        "HAWK-FOOD": 2.81,
+        "CANT-LOGI": 16.42,
+        "AUCK-TECH": 10.98,
+        "TARA-ENERGY": 9.75
+      },
+      "s2": {
+        "WAIK-DAIRY": 57.17,
+        "BOPL-HORT": 69.48,
+        "HAWK-FOOD": 72.2,
+        "CANT-LOGI": 80.59,
+        "AUCK-TECH": 143.75,
+        "TARA-ENERGY": 80.26
+      },
+      "s3": {
+        "WAIK-DAIRY": 31.03,
+        "BOPL-HORT": 19.06,
+        "HAWK-FOOD": 17.76,
+        "CANT-LOGI": 29.16,
+        "AUCK-TECH": 35.89,
+        "TARA-ENERGY": 44.43
+      },
+      "net": {
+        "WAIK-DAIRY": 3.167,
+        "BOPL-HORT": 2.45,
+        "HAWK-FOOD": 2.4,
+        "CANT-LOGI": 1.729,
+        "AUCK-TECH": 2.442,
+        "TARA-ENERGY": 2.366
+      }
+    },
+    "V_S3_weibull_24m": {
+      "step": "Step3",
+      "name": "V_S3_weibull_24m",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "BOPL-HORT",
+      "gap_nzd_m": 0.736,
+      "waik_net_nzd_m": 3.189,
+      "s1": {
+        "WAIK-DAIRY": 6.2,
+        "BOPL-HORT": 3.76,
+        "HAWK-FOOD": 2.81,
+        "CANT-LOGI": 16.42,
+        "AUCK-TECH": 10.98,
+        "TARA-ENERGY": 9.75
+      },
+      "s2": {
+        "WAIK-DAIRY": 57.17,
+        "BOPL-HORT": 69.48,
+        "HAWK-FOOD": 72.2,
+        "CANT-LOGI": 80.59,
+        "AUCK-TECH": 143.75,
+        "TARA-ENERGY": 80.26
+      },
+      "s3": {
+        "WAIK-DAIRY": 30.53,
+        "BOPL-HORT": 19.01,
+        "HAWK-FOOD": 17.72,
+        "CANT-LOGI": 29.19,
+        "AUCK-TECH": 35.93,
+        "TARA-ENERGY": 45.42
+      },
+      "net": {
+        "WAIK-DAIRY": 3.189,
+        "BOPL-HORT": 2.452,
+        "HAWK-FOOD": 2.401,
+        "CANT-LOGI": 1.724,
+        "AUCK-TECH": 2.434,
+        "TARA-ENERGY": 2.274
+      }
+    },
+    "V_S3_weibull_48m": {
+      "step": "Step3",
+      "name": "V_S3_weibull_48m",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "BOPL-HORT",
+      "gap_nzd_m": 0.736,
+      "waik_net_nzd_m": 3.186,
+      "s1": {
+        "WAIK-DAIRY": 6.2,
+        "BOPL-HORT": 3.76,
+        "HAWK-FOOD": 2.81,
+        "CANT-LOGI": 16.42,
+        "AUCK-TECH": 10.98,
+        "TARA-ENERGY": 9.75
+      },
+      "s2": {
+        "WAIK-DAIRY": 57.17,
+        "BOPL-HORT": 69.48,
+        "HAWK-FOOD": 72.2,
+        "CANT-LOGI": 80.59,
+        "AUCK-TECH": 143.75,
+        "TARA-ENERGY": 80.26
+      },
+      "s3": {
+        "WAIK-DAIRY": 30.6,
+        "BOPL-HORT": 19.08,
+        "HAWK-FOOD": 17.78,
+        "CANT-LOGI": 29.3,
+        "AUCK-TECH": 35.97,
+        "TARA-ENERGY": 44.92
+      },
+      "net": {
+        "WAIK-DAIRY": 3.186,
+        "BOPL-HORT": 2.45,
+        "HAWK-FOOD": 2.4,
+        "CANT-LOGI": 1.707,
+        "AUCK-TECH": 2.426,
+        "TARA-ENERGY": 2.321
+      }
+    },
+    "V_S3_recent22_weibull": {
+      "step": "Step3",
+      "name": "V_S3_recent22_weibull",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "BOPL-HORT",
+      "gap_nzd_m": 0.755,
+      "waik_net_nzd_m": 3.203,
+      "s1": {
+        "WAIK-DAIRY": 6.2,
+        "BOPL-HORT": 3.76,
+        "HAWK-FOOD": 2.81,
+        "CANT-LOGI": 16.42,
+        "AUCK-TECH": 10.98,
+        "TARA-ENERGY": 9.75
+      },
+      "s2": {
+        "WAIK-DAIRY": 57.17,
+        "BOPL-HORT": 69.48,
+        "HAWK-FOOD": 72.2,
+        "CANT-LOGI": 80.59,
+        "AUCK-TECH": 143.75,
+        "TARA-ENERGY": 80.26
+      },
+      "s3": {
+        "WAIK-DAIRY": 30.19,
+        "BOPL-HORT": 19.14,
+        "HAWK-FOOD": 17.86,
+        "CANT-LOGI": 28.86,
+        "AUCK-TECH": 36.68,
+        "TARA-ENERGY": 45.34
+      },
+      "net": {
+        "WAIK-DAIRY": 3.203,
+        "BOPL-HORT": 2.448,
+        "HAWK-FOOD": 2.398,
+        "CANT-LOGI": 1.777,
+        "AUCK-TECH": 2.292,
+        "TARA-ENERGY": 2.281
+      }
     },
     "V_S3_trimmed_sev": {
+      "step": "Step3",
+      "name": "V_S3_trimmed_sev",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "BOPL-HORT",
+      "gap_nzd_m": 0.738,
+      "waik_net_nzd_m": 3.188,
       "s1": {
-        "LUIK-MAAS": 14.4,
-        "CHAR-SAMB": 14.46,
-        "GENT-LEIE": 9.03,
-        "ANTW-NOORD": 5.96,
-        "LEUV-BRAB": 9.62,
-        "BRUG-KUST": 10.2,
-        "NAMU-ARDE": 9.67
+        "WAIK-DAIRY": 6.2,
+        "BOPL-HORT": 3.76,
+        "HAWK-FOOD": 2.81,
+        "CANT-LOGI": 16.42,
+        "AUCK-TECH": 10.98,
+        "TARA-ENERGY": 9.75
       },
       "s2": {
-        "LUIK-MAAS": 3.7,
-        "CHAR-SAMB": 4.06,
-        "GENT-LEIE": 1.4,
-        "ANTW-NOORD": 3.34,
-        "LEUV-BRAB": 10.54,
-        "BRUG-KUST": 3.75,
-        "NAMU-ARDE": 3.7
+        "WAIK-DAIRY": 57.17,
+        "BOPL-HORT": 69.48,
+        "HAWK-FOOD": 72.2,
+        "CANT-LOGI": 80.59,
+        "AUCK-TECH": 143.75,
+        "TARA-ENERGY": 80.26
       },
       "s3": {
-        "LUIK-MAAS": 3.1,
-        "CHAR-SAMB": 2.93,
-        "GENT-LEIE": 4.89,
-        "ANTW-NOORD": 6.05,
-        "LEUV-BRAB": 7.4,
-        "BRUG-KUST": 3.79,
-        "NAMU-ARDE": 3.21
+        "WAIK-DAIRY": 30.54,
+        "BOPL-HORT": 19.06,
+        "HAWK-FOOD": 17.76,
+        "CANT-LOGI": 29.28,
+        "AUCK-TECH": 35.96,
+        "TARA-ENERGY": 45.15
       },
       "net": {
-        "LUIK-MAAS": 13.79,
-        "CHAR-SAMB": 13.33,
-        "GENT-LEIE": 12.53,
-        "ANTW-NOORD": 8.67,
-        "LEUV-BRAB": 6.47,
-        "BRUG-KUST": 10.24,
-        "NAMU-ARDE": 9.18
-      },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Sell"
-      ]
+        "WAIK-DAIRY": 3.188,
+        "BOPL-HORT": 2.451,
+        "HAWK-FOOD": 2.4,
+        "CANT-LOGI": 1.709,
+        "AUCK-TECH": 2.429,
+        "TARA-ENERGY": 2.298
+      }
     },
-    "V_S3_mean_lag": {
+    "V_JOINT_robust": {
+      "step": "Joint",
+      "name": "V_JOINT_robust",
+      "winner": "WAIK-DAIRY",
+      "runner_up": "BOPL-HORT",
+      "gap_nzd_m": 0.711,
+      "waik_net_nzd_m": 3.158,
       "s1": {
-        "LUIK-MAAS": 14.4,
-        "CHAR-SAMB": 14.46,
-        "GENT-LEIE": 9.03,
-        "ANTW-NOORD": 5.96,
-        "LEUV-BRAB": 9.62,
-        "BRUG-KUST": 10.2,
-        "NAMU-ARDE": 9.67
+        "WAIK-DAIRY": 6.3,
+        "BOPL-HORT": 3.75,
+        "HAWK-FOOD": 2.79,
+        "CANT-LOGI": 16.12,
+        "AUCK-TECH": 11.26,
+        "TARA-ENERGY": 10.03
       },
       "s2": {
-        "LUIK-MAAS": 3.7,
-        "CHAR-SAMB": 4.06,
-        "GENT-LEIE": 1.4,
-        "ANTW-NOORD": 3.34,
-        "LEUV-BRAB": 10.54,
-        "BRUG-KUST": 3.75,
-        "NAMU-ARDE": 3.7
+        "WAIK-DAIRY": 57.69,
+        "BOPL-HORT": 69.85,
+        "HAWK-FOOD": 72.2,
+        "CANT-LOGI": 80.68,
+        "AUCK-TECH": 143.94,
+        "TARA-ENERGY": 80.29
       },
       "s3": {
-        "LUIK-MAAS": 3.09,
-        "CHAR-SAMB": 2.93,
-        "GENT-LEIE": 4.87,
-        "ANTW-NOORD": 6.03,
-        "LEUV-BRAB": 7.41,
-        "BRUG-KUST": 3.82,
-        "NAMU-ARDE": 3.44
+        "WAIK-DAIRY": 30.5,
+        "BOPL-HORT": 19.1,
+        "HAWK-FOOD": 17.78,
+        "CANT-LOGI": 29.36,
+        "AUCK-TECH": 35.93,
+        "TARA-ENERGY": 46.75
       },
       "net": {
-        "LUIK-MAAS": 13.78,
-        "CHAR-SAMB": 13.32,
-        "GENT-LEIE": 12.5,
-        "ANTW-NOORD": 8.65,
-        "LEUV-BRAB": 6.49,
-        "BRUG-KUST": 10.27,
-        "NAMU-ARDE": 9.41
-      },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Sell"
-      ]
-    },
-    "V_S3_claims_logit_2026": {
-      "s1": {
-        "LUIK-MAAS": 14.4,
-        "CHAR-SAMB": 14.46,
-        "GENT-LEIE": 9.03,
-        "ANTW-NOORD": 5.96,
-        "LEUV-BRAB": 9.62,
-        "BRUG-KUST": 10.2,
-        "NAMU-ARDE": 9.67
-      },
-      "s2": {
-        "LUIK-MAAS": 3.7,
-        "CHAR-SAMB": 4.06,
-        "GENT-LEIE": 1.4,
-        "ANTW-NOORD": 3.34,
-        "LEUV-BRAB": 10.54,
-        "BRUG-KUST": 3.75,
-        "NAMU-ARDE": 3.7
-      },
-      "s3": {
-        "LUIK-MAAS": 3.32,
-        "CHAR-SAMB": 3.11,
-        "GENT-LEIE": 5.15,
-        "ANTW-NOORD": 6.82,
-        "LEUV-BRAB": 8.19,
-        "BRUG-KUST": 4.54,
-        "NAMU-ARDE": 4.24
-      },
-      "net": {
-        "LUIK-MAAS": 14.02,
-        "CHAR-SAMB": 13.51,
-        "GENT-LEIE": 12.78,
-        "ANTW-NOORD": 9.44,
-        "LEUV-BRAB": 7.26,
-        "BRUG-KUST": 10.99,
-        "NAMU-ARDE": 10.21
-      },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Sell"
-      ]
-    },
-    "V_S3_reviews_logit_2026": {
-      "s1": {
-        "LUIK-MAAS": 14.4,
-        "CHAR-SAMB": 14.46,
-        "GENT-LEIE": 9.03,
-        "ANTW-NOORD": 5.96,
-        "LEUV-BRAB": 9.62,
-        "BRUG-KUST": 10.2,
-        "NAMU-ARDE": 9.67
-      },
-      "s2": {
-        "LUIK-MAAS": 3.7,
-        "CHAR-SAMB": 4.06,
-        "GENT-LEIE": 1.4,
-        "ANTW-NOORD": 3.34,
-        "LEUV-BRAB": 10.54,
-        "BRUG-KUST": 3.75,
-        "NAMU-ARDE": 3.7
-      },
-      "s3": {
-        "LUIK-MAAS": 3.25,
-        "CHAR-SAMB": 3.04,
-        "GENT-LEIE": 5.03,
-        "ANTW-NOORD": 6.62,
-        "LEUV-BRAB": 7.99,
-        "BRUG-KUST": 4.11,
-        "NAMU-ARDE": 4.43
-      },
-      "net": {
-        "LUIK-MAAS": 13.94,
-        "CHAR-SAMB": 13.44,
-        "GENT-LEIE": 12.66,
-        "ANTW-NOORD": 9.24,
-        "LEUV-BRAB": 7.07,
-        "BRUG-KUST": 10.56,
-        "NAMU-ARDE": 10.4
-      },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Sell"
-      ]
-    },
-    "V_S3_reviews_exp_2026": {
-      "s1": {
-        "LUIK-MAAS": 14.4,
-        "CHAR-SAMB": 14.46,
-        "GENT-LEIE": 9.03,
-        "ANTW-NOORD": 5.96,
-        "LEUV-BRAB": 9.62,
-        "BRUG-KUST": 10.2,
-        "NAMU-ARDE": 9.67
-      },
-      "s2": {
-        "LUIK-MAAS": 3.7,
-        "CHAR-SAMB": 4.06,
-        "GENT-LEIE": 1.4,
-        "ANTW-NOORD": 3.34,
-        "LEUV-BRAB": 10.54,
-        "BRUG-KUST": 3.75,
-        "NAMU-ARDE": 3.7
-      },
-      "s3": {
-        "LUIK-MAAS": 3.21,
-        "CHAR-SAMB": 2.99,
-        "GENT-LEIE": 4.97,
-        "ANTW-NOORD": 6.43,
-        "LEUV-BRAB": 7.8,
-        "BRUG-KUST": 4.61,
-        "NAMU-ARDE": 4.4
-      },
-      "net": {
-        "LUIK-MAAS": 13.9,
-        "CHAR-SAMB": 13.39,
-        "GENT-LEIE": 12.6,
-        "ANTW-NOORD": 9.05,
-        "LEUV-BRAB": 6.87,
-        "BRUG-KUST": 11.06,
-        "NAMU-ARDE": 10.37
-      },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Sell"
-      ]
-    },
-    "V_S3_claims_exp_2026": {
-      "s1": {
-        "LUIK-MAAS": 14.4,
-        "CHAR-SAMB": 14.46,
-        "GENT-LEIE": 9.03,
-        "ANTW-NOORD": 5.96,
-        "LEUV-BRAB": 9.62,
-        "BRUG-KUST": 10.2,
-        "NAMU-ARDE": 9.67
-      },
-      "s2": {
-        "LUIK-MAAS": 3.7,
-        "CHAR-SAMB": 4.06,
-        "GENT-LEIE": 1.4,
-        "ANTW-NOORD": 3.34,
-        "LEUV-BRAB": 10.54,
-        "BRUG-KUST": 3.75,
-        "NAMU-ARDE": 3.7
-      },
-      "s3": {
-        "LUIK-MAAS": 3.24,
-        "CHAR-SAMB": 3.05,
-        "GENT-LEIE": 5.06,
-        "ANTW-NOORD": 6.5,
-        "LEUV-BRAB": 7.86,
-        "BRUG-KUST": 4.49,
-        "NAMU-ARDE": 4.1
-      },
-      "net": {
-        "LUIK-MAAS": 13.94,
-        "CHAR-SAMB": 13.45,
-        "GENT-LEIE": 12.7,
-        "ANTW-NOORD": 9.12,
-        "LEUV-BRAB": 6.93,
-        "BRUG-KUST": 10.94,
-        "NAMU-ARDE": 10.07
-      },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Sell"
-      ]
-    },
-    "V_J1_bins_huber_joint": {
-      "s1": {
-        "LUIK-MAAS": 14.4,
-        "CHAR-SAMB": 14.43,
-        "GENT-LEIE": 9.09,
-        "ANTW-NOORD": 6.1,
-        "LEUV-BRAB": 9.67,
-        "BRUG-KUST": 10.25,
-        "NAMU-ARDE": 9.73
-      },
-      "s2": {
-        "LUIK-MAAS": 3.72,
-        "CHAR-SAMB": 4.07,
-        "GENT-LEIE": 1.51,
-        "ANTW-NOORD": 3.36,
-        "LEUV-BRAB": 10.41,
-        "BRUG-KUST": 3.77,
-        "NAMU-ARDE": 3.72
-      },
-      "s3": {
-        "LUIK-MAAS": 3.12,
-        "CHAR-SAMB": 2.95,
-        "GENT-LEIE": 4.92,
-        "ANTW-NOORD": 6.11,
-        "LEUV-BRAB": 7.46,
-        "BRUG-KUST": 3.89,
-        "NAMU-ARDE": 3.29
-      },
-      "net": {
-        "LUIK-MAAS": 13.8,
-        "CHAR-SAMB": 13.3,
-        "GENT-LEIE": 12.5,
-        "ANTW-NOORD": 8.85,
-        "LEUV-BRAB": 6.72,
-        "BRUG-KUST": 10.36,
-        "NAMU-ARDE": 9.3
-      },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Sell"
-      ]
-    },
-    "V_J2_gamma_ols_post": {
-      "s1": {
-        "LUIK-MAAS": 14.52,
-        "CHAR-SAMB": 14.56,
-        "GENT-LEIE": 9.12,
-        "ANTW-NOORD": 6.12,
-        "LEUV-BRAB": 9.69,
-        "BRUG-KUST": 10.28,
-        "NAMU-ARDE": 9.75
-      },
-      "s2": {
-        "LUIK-MAAS": 3.75,
-        "CHAR-SAMB": 4.12,
-        "GENT-LEIE": 1.45,
-        "ANTW-NOORD": 3.39,
-        "LEUV-BRAB": 10.66,
-        "BRUG-KUST": 3.81,
-        "NAMU-ARDE": 3.75
-      },
-      "s3": {
-        "LUIK-MAAS": 3.17,
-        "CHAR-SAMB": 2.99,
-        "GENT-LEIE": 4.98,
-        "ANTW-NOORD": 6.27,
-        "LEUV-BRAB": 7.62,
-        "BRUG-KUST": 4.17,
-        "NAMU-ARDE": 3.53
-      },
-      "net": {
-        "LUIK-MAAS": 13.93,
-        "CHAR-SAMB": 13.43,
-        "GENT-LEIE": 12.65,
-        "ANTW-NOORD": 9.0,
-        "LEUV-BRAB": 6.65,
-        "BRUG-KUST": 10.64,
-        "NAMU-ARDE": 9.53
-      },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Sell"
-      ]
-    },
-    "V_J3_s3t_soft_weib": {
-      "s1": {
-        "LUIK-MAAS": 14.4,
-        "CHAR-SAMB": 14.47,
-        "GENT-LEIE": 9.04,
-        "ANTW-NOORD": 5.97,
-        "LEUV-BRAB": 9.63,
-        "BRUG-KUST": 10.21,
-        "NAMU-ARDE": 9.68
-      },
-      "s2": {
-        "LUIK-MAAS": 3.72,
-        "CHAR-SAMB": 4.07,
-        "GENT-LEIE": 1.5,
-        "ANTW-NOORD": 3.36,
-        "LEUV-BRAB": 10.42,
-        "BRUG-KUST": 3.77,
-        "NAMU-ARDE": 3.72
-      },
-      "s3": {
-        "LUIK-MAAS": 3.11,
-        "CHAR-SAMB": 2.93,
-        "GENT-LEIE": 4.9,
-        "ANTW-NOORD": 5.99,
-        "LEUV-BRAB": 7.39,
-        "BRUG-KUST": 3.49,
-        "NAMU-ARDE": 3.01
-      },
-      "net": {
-        "LUIK-MAAS": 13.8,
-        "CHAR-SAMB": 13.33,
-        "GENT-LEIE": 12.44,
-        "ANTW-NOORD": 8.61,
-        "LEUV-BRAB": 6.6,
-        "BRUG-KUST": 9.93,
-        "NAMU-ARDE": 8.97
-      },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Sell"
-      ]
-    },
-    "V_J4_poly_log_trim": {
-      "s1": {
-        "LUIK-MAAS": 14.34,
-        "CHAR-SAMB": 14.41,
-        "GENT-LEIE": 8.94,
-        "ANTW-NOORD": 5.71,
-        "LEUV-BRAB": 9.54,
-        "BRUG-KUST": 10.12,
-        "NAMU-ARDE": 9.59
-      },
-      "s2": {
-        "LUIK-MAAS": 3.74,
-        "CHAR-SAMB": 4.1,
-        "GENT-LEIE": 1.46,
-        "ANTW-NOORD": 3.38,
-        "LEUV-BRAB": 10.58,
-        "BRUG-KUST": 3.8,
-        "NAMU-ARDE": 3.74
-      },
-      "s3": {
-        "LUIK-MAAS": 3.1,
-        "CHAR-SAMB": 2.93,
-        "GENT-LEIE": 4.89,
-        "ANTW-NOORD": 6.05,
-        "LEUV-BRAB": 7.4,
-        "BRUG-KUST": 3.79,
-        "NAMU-ARDE": 3.21
-      },
-      "net": {
-        "LUIK-MAAS": 13.7,
-        "CHAR-SAMB": 13.24,
-        "GENT-LEIE": 12.37,
-        "ANTW-NOORD": 8.38,
-        "LEUV-BRAB": 6.36,
-        "BRUG-KUST": 10.11,
-        "NAMU-ARDE": 9.06
-      },
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      },
-      "slate": [
-        "ANTW-NOORD: Sell",
-        "BRUG-KUST: Sell",
-        "CHAR-SAMB: Retain",
-        "GENT-LEIE: Retain",
-        "LEUV-BRAB: Sell",
-        "LUIK-MAAS: Retain",
-        "NAMU-ARDE: Sell"
-      ]
+        "WAIK-DAIRY": 3.158,
+        "BOPL-HORT": 2.447,
+        "HAWK-FOOD": 2.402,
+        "CANT-LOGI": 1.777,
+        "AUCK-TECH": 2.255,
+        "TARA-ENERGY": 2.024
+      }
     }
-  },
-  "cartesian": {
-    "n_combos": 945,
-    "n_flips": 0
   },
   "perturbations": {
-    "S1_cash_-10pct": {
-      "n_flips": 0,
-      "flips": [],
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      }
+    "S1_plus_10pct": {
+      "winner": "WAIK-DAIRY",
+      "flipped": false,
+      "waik_net_nzd_m": 3.058
     },
-    "S1_cash_+10pct": {
-      "n_flips": 0,
-      "flips": [],
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      }
+    "S1_minus_10pct": {
+      "winner": "WAIK-DAIRY",
+      "flipped": false,
+      "waik_net_nzd_m": 3.318
     },
-    "S2_cost_-10pct": {
-      "n_flips": 0,
-      "flips": [],
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      }
+    "S2_plus_10pct": {
+      "winner": "WAIK-DAIRY",
+      "flipped": false,
+      "waik_net_nzd_m": 3.058
     },
-    "S2_cost_+10pct": {
-      "n_flips": 0,
-      "flips": [],
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      }
+    "S2_minus_10pct": {
+      "winner": "WAIK-DAIRY",
+      "flipped": false,
+      "waik_net_nzd_m": 3.318
     },
-    "S3_guar_-10pct": {
-      "n_flips": 0,
-      "flips": [],
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      }
+    "S3_plus_10pct": {
+      "winner": "WAIK-DAIRY",
+      "flipped": false,
+      "waik_net_nzd_m": 3.058
     },
-    "S3_guar_+10pct": {
-      "n_flips": 0,
-      "flips": [],
-      "calls": {
-        "LUIK-MAAS": "Retain",
-        "CHAR-SAMB": "Retain",
-        "GENT-LEIE": "Retain",
-        "ANTW-NOORD": "Sell",
-        "LEUV-BRAB": "Sell",
-        "BRUG-KUST": "Sell",
-        "NAMU-ARDE": "Sell"
-      }
+    "S3_minus_10pct": {
+      "winner": "WAIK-DAIRY",
+      "flipped": false,
+      "waik_net_nzd_m": 3.318
     }
   },
-  "figures": [
-    {
-      "id": "S1_LUIK_cash_pct",
-      "step": "Step1",
-      "golden": 14.4,
-      "band": [
-        13.96,
-        14.83
-      ]
-    },
-    {
-      "id": "S1_CHAR_cash_pct",
-      "step": "Step1",
-      "golden": 14.46,
-      "band": [
-        14.02,
-        14.9
-      ]
-    },
-    {
-      "id": "S1_ANTW_cash_pct",
-      "step": "Step1",
-      "golden": 5.96,
-      "band": [
-        5.71,
-        6.15
-      ]
-    },
-    {
-      "id": "S2_LEUV_cost_pct",
-      "step": "Step2",
-      "golden": 10.54,
-      "band": [
-        10.22,
-        10.87
-      ]
-    },
-    {
-      "id": "S2_GENT_cost_pct",
-      "step": "Step2",
-      "golden": 1.4,
-      "band": [
-        1.31,
-        1.68
-      ]
-    },
-    {
-      "id": "S3_BRUG_guar_pct",
-      "step": "Step3",
-      "golden": 3.77,
-      "band": [
-        3.48,
-        4.62
-      ]
-    },
-    {
-      "id": "S3_NAMU_guar_pct",
-      "step": "Step3",
-      "golden": 3.2,
-      "band": [
-        2.86,
-        4.44
-      ]
-    }
-  ]
+  "n_flips_perturbations": 0,
+  "dedup_neutral_winner": "WAIK-DAIRY",
+  "unit_constants": {
+    "budget_nzd_m": 120.0,
+    "horizon_months": 36.0,
+    "risk_tier_slope_pct_per_100": 0.85,
+    "risk_tier_cutoff_score": 700.0,
+    "bps_per_pct": 100.0,
+    "monthly_benchmark_rows": 432,
+    "s1_target_per_book": 1600,
+    "s2_target_per_book": 500,
+    "days_per_month": 30.4375,
+    "s3_duration_floor_m": 0.05,
+    "s3_trapz_points": 1000,
+    "s3_trapz_lo": 0.001,
+    "f1_cut_lo_bps": 50.0,
+    "f1_cut_hi_bps": 100.0,
+    "f2_cut_u0": 0.68,
+    "f2_cut_rsub": 0.28,
+    "f3_win_cuts": [
+      0,
+      4,
+      8,
+      14,
+      36
+    ]
+  }
 }

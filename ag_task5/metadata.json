@@ -1,21 +1,21 @@
 {
   "task": "ag_task5",
-  "architecture": "v4",
+  "architecture": "v5",
   "organization": "Lindholmen Precision Assembly AB",
   "country": "Sweden",
   "currency": "SEK",
   "as_of": "2026-12-31",
   "reporting_cutoff": "2026-12-31",
-  "file_count": 18,
-  "usable_file_count": 15,
+  "file_count": 19,
+  "usable_file_count": 16,
   "distractor_count": 3,
   "files": [
     {
       "filename": "LPA_Ergonomic_Safety_Standard_2027.pdf",
       "role": "governing_standard",
-      "size_bytes": 39408,
-      "sha256": "c31dc13cb7b311a966fca6867416ba0b84ecb5de07ccb38478369d9dec5475c1",
-      "source": "Synthetic deterministic simulation (ag_task5 v4 generator, seed 1759)",
+      "size_bytes": 39433,
+      "sha256": "efab02d5d389a52790b2597ae440a4b1f41fd2d1bb43bb26fc96d4250bf39381",
+      "source": "Synthetic deterministic simulation (ag_task5 v5 generator, seed 2113)",
       "pull_date": "2026-12-31",
       "license": "Synthetic benchmark data (CC0-1.0)",
       "description": "Safety Standard LPA-ERG-2027 defining 2027 cell scope, additive ergonomic risk rate per 1,000 planned 2027 operator-hours, 20.00 Mandatory Workstation Redesign line, primary risk channel definition, and workbook filing requirements."
@@ -23,9 +23,9 @@
     {
       "filename": "LPA_Facility_Energy_Audit_2026.pdf",
       "role": "unused_distractor",
-      "size_bytes": 42908,
-      "sha256": "0bef105765704d9ef0abc3d4a2e0437ec009e5c60df3b7526d1a43d4887f607e",
-      "source": "Synthetic deterministic simulation (ag_task5 v4 generator, seed 1759)",
+      "size_bytes": 42885,
+      "sha256": "bb835da9a63064802dd4b82aca36f69c4dc9f3eaffec353bf1221554e0872f37",
+      "source": "Synthetic deterministic simulation (ag_task5 v5 generator, seed 2113)",
       "pull_date": "2026-12-31",
       "license": "Synthetic benchmark data (CC0-1.0)",
       "description": "2026 ISO 50001 Gothenburg plant compressed-air, rooftop HVAC heat-recovery, and high-bay LED lighting energy audit."
@@ -33,19 +33,19 @@
     {
       "filename": "LPA_Plant_Operations_Charter_2026.pdf",
       "role": "governing_standard",
-      "size_bytes": 47098,
-      "sha256": "d0dcd4b5fe27b5d40eb871ff5e7075275aa0ca6f0f78d7eb6f6505905baf7319",
-      "source": "Synthetic deterministic simulation (ag_task5 v4 generator, seed 1759)",
+      "size_bytes": 46644,
+      "sha256": "44ebb7447414c2d6389b045fbebdedcaa99558b2e11e9635185bae775c16aa24",
+      "source": "Synthetic deterministic simulation (ag_task5 v5 generator, seed 2113)",
       "pull_date": "2026-12-31",
       "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "Operations Charter LPA-OPS-2026 describing Gothenburg assembly cell organization, Q1-2024 cell code migration, wearable lumbar-strain monitoring, qualification registry, and 2027 tooling fleet and CMMS governance."
+      "description": "Operations Charter LPA-OPS-2026 describing Gothenburg assembly cell organization, Q1-2024 cell code migration, independent EHS intake and occupational health clinic musculoskeletal records, qualification registry, and pneumatic tooling maintenance and accelerometer monitoring."
     },
     {
       "filename": "badge_shift_attendance_log_2024_2026.csv",
       "role": "second_grain_source",
-      "size_bytes": 7618979,
-      "sha256": "d26c93b6844e3b5e345cdb598df14c1f2b3b01a7ba1352bb0b3ca9447c5ecfc6",
-      "source": "Synthetic deterministic simulation (ag_task5 v4 generator, seed 1759)",
+      "size_bytes": 7777376,
+      "sha256": "b39aa0a9b52645911c29c3927ddd7bf3b8a1ddc80df2428661c1a9909c520973",
+      "source": "Synthetic deterministic simulation (ag_task5 v5 generator, seed 2113)",
       "pull_date": "2026-12-31",
       "license": "Synthetic benchmark data (CC0-1.0)",
       "description": "Daily shop-floor turnstile badge shift-attendance log from January 2024 through December 2026 recording shift ID, shift date, assembly cell, operator ID, shift code, and shift hours."
@@ -53,142 +53,152 @@
     {
       "filename": "capital_ergonomics_plan_2027.xlsx",
       "role": "schedule_or_plan",
-      "size_bytes": 7067,
-      "sha256": "a77c31b7ee0e3954116c28b8089aed45970ae9f68d37c112b956a2d7cb61e65f",
-      "source": "Synthetic deterministic simulation (ag_task5 v4 generator, seed 1759)",
+      "size_bytes": 23130,
+      "sha256": "13921c011aa5db26f0687e0c3850caa6dc7079f3593c184f52f4bba0d686580c",
+      "source": "Synthetic deterministic simulation (ag_task5 v5 generator, seed 2113)",
       "pull_date": "2026-12-31",
       "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "2027 capital ergonomics tooling modernization plan holding seven APPROVED_2027 cell tooling policy rows (planned annual duty hours and fastener-cycle rates) alongside three superseded DRAFT_2026 preliminary schedules."
+      "description": "2027 capital ergonomics tooling maintenance and campaign schedule holding seven APPROVED_2027 cell plans and weekly overhaul/trigger schedules alongside three superseded DRAFT_2026 preliminary schedules."
     },
     {
       "filename": "cell_code_crosswalk.csv",
       "role": "crosswalk_or_migration_map",
       "size_bytes": 447,
       "sha256": "93cbc46f770f13db430ef2af8cb3a84b17a4f7250f3da7431abb64bb1ed235fd",
-      "source": "Synthetic deterministic simulation (ag_task5 v4 generator, seed 1759)",
+      "source": "Synthetic deterministic simulation (ag_task5 v5 generator, seed 2113)",
       "pull_date": "2026-12-31",
       "license": "Synthetic benchmark data (CC0-1.0)",
       "description": "Legacy Q1-2024 cell identifier crosswalk mapping LPA-C1 through LPA-C7 to canonical assembly cell codes VALV-01 through SEAL-07 effective 2024-04-01."
     },
     {
-      "filename": "cell_tool_fleet_register_2026.csv",
-      "role": "frame_or_roster",
-      "size_bytes": 45502,
-      "sha256": "e624c58e70abe56fc21d8156be66429223c323f718f863b237543af53d51e676",
-      "source": "Synthetic deterministic simulation (ag_task5 v4 generator, seed 1759)",
-      "pull_date": "2026-12-31",
-      "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "Serialized Gothenburg shop-floor torque tool fleet register as of 2026-12-31 recording tool ID, assembly cell, tool generation, CMMS entry date, entry hours and cycles, cumulative hours and impact cycles as of December 2026, station code, and active status."
-    },
-    {
-      "filename": "cell_tooling_exposure_2024_2026.csv",
-      "role": "second_grain_source",
-      "size_bytes": 9963,
-      "sha256": "a192dc587f25ed117bb35a68c8182ad49f24f13a6451b19e4ea6692bab9e989f",
-      "source": "Synthetic deterministic simulation (ag_task5 v4 generator, seed 1759)",
-      "pull_date": "2026-12-31",
-      "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "Monthly assembly cell equipment operating hours split between legacy pneumatic impact wrenches and zero-reaction DC nutrunners alongside total fastener impact cycles from January 2024 through December 2026."
-    },
-    {
       "filename": "ehs_ergonomic_incident_log_2024_2026.csv",
       "role": "event_timeline",
-      "size_bytes": 600892,
-      "sha256": "6929900a5b6899b9727a653328882675785b7da5bd79d9bbc2885f13681a6f01",
-      "source": "Synthetic deterministic simulation (ag_task5 v4 generator, seed 1759)",
+      "size_bytes": 476384,
+      "sha256": "8a7c84cd8ee96fcda5c71f3596d1219ac07600acf3bc9b4e26c21b6549e6d20e",
+      "source": "Synthetic deterministic simulation (ag_task5 v5 generator, seed 2113)",
       "pull_date": "2026-12-31",
       "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "Environment, Health & Safety musculoskeletal overexertion incident register from January 2024 through December 2026 recording incident ID, session ID, incident date, cell, workstation, operator ID, body region, severity tier, and lost-time flag."
+      "description": "Environment, Health & Safety musculoskeletal overexertion intake register from January 2024 through December 2026 recording incident ID, date, cell, operator ID, intake officer, body region, severity tier, and lost-time flag."
     },
     {
-      "filename": "ergo_imu_shift_telemetry_2024_2026.csv",
-      "role": "primary_record",
-      "size_bytes": 13862684,
-      "sha256": "78f2df20b5624e4f941a35a89d08b53579ce58f23f5f379b887446bab370fead",
-      "source": "Synthetic deterministic simulation (ag_task5 v4 generator, seed 1759)",
+      "filename": "ehs_officer_roster_2024_2026.csv",
+      "role": "frame_or_roster",
+      "size_bytes": 56761,
+      "sha256": "f2521fe59e021e9517b667f68075154d097d9f6ea684579f86e5719009e26084",
+      "source": "Synthetic deterministic simulation (ag_task5 v5 generator, seed 2113)",
       "pull_date": "2026-12-31",
       "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "Shop-floor ergonomic IMU sensor log from January 2024 through December 2026 recording sensor reading ID, session ID, shift date, cell, workstation, shift code, sensor role, unit code, shift hours, and strain index."
+      "description": "Weekly cell-level safety intake officer assignment roster across 2024 through 2026 mapping week start dates and assembly cells to assigned intake officers."
     },
     {
       "filename": "gothenburg_warehouse_pallet_shipments_2026.xlsx",
       "role": "unused_distractor",
-      "size_bytes": 8505,
-      "sha256": "f3b01ec953901cbba34d903abdce26b20313150c0cfa7ada759cc25265eab191",
-      "source": "Synthetic deterministic simulation (ag_task5 v4 generator, seed 1759)",
+      "size_bytes": 8519,
+      "sha256": "dfc6ab74dc1cf0721627c99be471f10c3022f2eb46f40c684eb78e4f6eb8f81d",
+      "source": "Synthetic deterministic simulation (ag_task5 v5 generator, seed 2113)",
       "pull_date": "2026-12-31",
       "license": "Synthetic benchmark data (CC0-1.0)",
       "description": "2026 monthly outbound Nordic warehouse pallet shipments, gross weight, and road freight expenditure."
     },
     {
+      "filename": "mes_batch_run_log_2024_2026.csv",
+      "role": "primary_record",
+      "size_bytes": 8012377,
+      "sha256": "af7d5c407e2a7641e1556858fb7dd8b5eab26cf53b9ccb90439372c528ec23ea",
+      "source": "Synthetic deterministic simulation (ag_task5 v5 generator, seed 2113)",
+      "pull_date": "2026-12-31",
+      "license": "Synthetic benchmark data (CC0-1.0)",
+      "description": "Manufacturing Execution System batch run log from January 2024 through December 2026 recording batch run ID, date, cell, shift code, housing class, operator hours, pneumatic tool trigger hours, and completed units."
+    },
+    {
+      "filename": "occupational_clinic_referrals_2024_2026.csv",
+      "role": "second_grain_source",
+      "size_bytes": 1015965,
+      "sha256": "4a02dbf6e40699876537d8e3b9dc2d023ef41ffaf9121aed49a92a779b61359c",
+      "source": "Synthetic deterministic simulation (ag_task5 v5 generator, seed 2113)",
+      "pull_date": "2026-12-31",
+      "license": "Synthetic benchmark data (CC0-1.0)",
+      "description": "Lindholmen Occupational Health Clinic triage and visit register from January 2024 through December 2026 recording visit ID, visit date, onset date, cell, operator ID, reason code, visit type, clinical severity, and disposition."
+    },
+    {
       "filename": "plant_compressed_air_telemetry_2026.csv",
       "role": "unused_distractor",
-      "size_bytes": 18338,
-      "sha256": "c02f6de0a3c1f8a7ff928688a178b128bb5b2c374ec7aec18d6e5923b91ef749",
-      "source": "Synthetic deterministic simulation (ag_task5 v4 generator, seed 1759)",
+      "size_bytes": 18288,
+      "sha256": "e6f66e6e716ae472611950ffb6f53aaa5a33ada0da5f558e33626ecc02753e1e",
+      "source": "Synthetic deterministic simulation (ag_task5 v5 generator, seed 2113)",
       "pull_date": "2026-12-31",
       "license": "Synthetic benchmark data (CC0-1.0)",
       "description": "2026 daily Gothenburg compressed-air ring main pressure, flow, dew point, and compressor electricity log (plant utilities telemetry)."
     },
     {
-      "filename": "production_schedule_and_staffing_2027.xlsx",
-      "role": "schedule_or_plan",
-      "size_bytes": 8087,
-      "sha256": "1ce97bb044f913d74d261e7db6ab4329ad021e2eaec88c49b76d1406b96ee388",
-      "source": "Synthetic deterministic simulation (ag_task5 v4 generator, seed 1759)",
+      "filename": "plant_safety_calendar_2024_2026.csv",
+      "role": "reference_register",
+      "size_bytes": 950,
+      "sha256": "00c775c12a14254d9c0a89a7e337d698bfd6400cc23753975463462828066343",
+      "source": "Synthetic deterministic simulation (ag_task5 v5 generator, seed 2113)",
       "pull_date": "2026-12-31",
       "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "2027 Gothenburg plant production plan specifying cell planned working hours, 2027 staffing seat targets, and approved 2027 workstation engineering load adjustments."
+      "description": "Quarterly Gothenburg plant safety-KPI reporting calendar from 2024 through 2026 listing reporting lock dates, audit scope, and review authorities."
+    },
+    {
+      "filename": "production_schedule_and_staffing_2027.xlsx",
+      "role": "schedule_or_plan",
+      "size_bytes": 8169,
+      "sha256": "85f99b8097461fff7313b03af2c20b17395761905bee11f847f4a822c36398e2",
+      "source": "Synthetic deterministic simulation (ag_task5 v5 generator, seed 2113)",
+      "pull_date": "2026-12-31",
+      "license": "Synthetic benchmark data (CC0-1.0)",
+      "description": "2027 Gothenburg plant production plan specifying cell planned operator hours, 2027 staffing seat targets, active Dec-2026 seats, and approved 2027 heavy-housing production mix shares."
     },
     {
       "filename": "qa_assembly_defect_log_2024_2026.csv",
       "role": "event_timeline",
-      "size_bytes": 463371,
-      "sha256": "77fe7d9467b7a114106246ddff9c4239c023add0935a722eb341b7a4e4f5609f",
-      "source": "Synthetic deterministic simulation (ag_task5 v4 generator, seed 1759)",
+      "size_bytes": 466547,
+      "sha256": "c3895aee4413904cd012aae1af80c481f737913dac91738320a3e382ee4edf6c",
+      "source": "Synthetic deterministic simulation (ag_task5 v5 generator, seed 2113)",
       "pull_date": "2026-12-31",
       "license": "Synthetic benchmark data (CC0-1.0)",
       "description": "End-of-line Quality Assurance cognitive assembly defect register from January 2024 through December 2026 recording defect date, cell, operator ID, defect type, and rework minutes."
     },
     {
-      "filename": "tool_overhaul_and_failure_log_2024_2026.csv",
+      "filename": "tool_maintenance_work_orders_2024_2026.csv",
       "role": "event_timeline",
-      "size_bytes": 35809,
-      "sha256": "eedcb1f9759c56f2b229357a173bca7c754d5af679f9e4fcdba99253653cce14",
-      "source": "Synthetic deterministic simulation (ag_task5 v4 generator, seed 1759)",
+      "size_bytes": 417966,
+      "sha256": "09018e58176079e83654ab3fe552d3013b6d61777b39f13d0aafdb8dad59e62f",
+      "source": "Synthetic deterministic simulation (ag_task5 v5 generator, seed 2113)",
       "pull_date": "2026-12-31",
       "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "Digital CMMS maintenance overhaul and removal log for pneumatic impact wrenches removed between January 2024 and December 2026 recording removal ID, tool ID, cell, CMMS entry date, removal date, removal reason, entry odometers, and cumulative hours and impact cycles at removal."
+      "description": "Plant Maintenance work-order archive for serialized pneumatic assembly tools from late 2023 through December 2026 recording preventive overhauls, routine lubrication, trigger-switch checks, technician ID, and downtime."
     },
     {
       "filename": "tool_vibration_incident_log_2024_2026.csv",
       "role": "event_timeline",
-      "size_bytes": 404751,
-      "sha256": "636e959bd7c1c0c752dab997d6ef0d36136f8f167166c4f1a3e7cd461c60ee38",
-      "source": "Synthetic deterministic simulation (ag_task5 v4 generator, seed 1759)",
+      "size_bytes": 369425,
+      "sha256": "28c90ed536368b991312b0480b707bf59e268c2a7f4ccd008a2bd43c581270ef",
+      "source": "Synthetic deterministic simulation (ag_task5 v5 generator, seed 2113)",
       "pull_date": "2026-12-31",
       "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "Hand-arm vibration and torque-reaction tooling incident log from January 2024 through December 2026 recording event date, cell, tool generation, operator ID, and measured trigger vibration."
+      "description": "Hand-arm vibration and torque-reaction tooling incident log from January 2024 through December 2026 recording event date, cell, tool ID, operator ID, and reported symptom."
+    },
+    {
+      "filename": "tool_vibration_spot_checks_2024_2026.csv",
+      "role": "second_grain_source",
+      "size_bytes": 182062,
+      "sha256": "1725590ef348f736556f2c8fe064c39e0bc8178fed2b810aa52a8d78637930f8",
+      "source": "Synthetic deterministic simulation (ag_task5 v5 generator, seed 2113)",
+      "pull_date": "2026-12-31",
+      "license": "Synthetic benchmark data (CC0-1.0)",
+      "description": "Periodic handheld triaxial accelerometer spot-check register from January 2024 through December 2026 recording check date, cell, tool ID, measured vibration amplitude (m/s^2), and meter serial number."
     },
     {
       "filename": "training_qualification_register_2026.csv",
       "role": "reference_register",
-      "size_bytes": 20356,
-      "sha256": "657525872f19de1b6c16c61cebd4ed35092a96352517f3730afc2f6f39278412",
-      "source": "Synthetic deterministic simulation (ag_task5 v4 generator, seed 1759)",
+      "size_bytes": 19879,
+      "sha256": "fbe2f17679710a48d23f3704a3cc08a288f451df9829b2447cc9612c8b9ad6c4",
+      "source": "Synthetic deterministic simulation (ag_task5 v5 generator, seed 2113)",
       "pull_date": "2026-12-31",
       "license": "Synthetic benchmark data (CC0-1.0)",
       "description": "Cumulative HR training qualification register recording permanent initial cell certification dates from 2022 through 2026 for all assembly technicians."
-    },
-    {
-      "filename": "workstation_fixture_catalog_2026.csv",
-      "role": "reference_register",
-      "size_bytes": 5407,
-      "sha256": "b3e18311c9868628cf74a5f176db5a7be39e08cde159f931fc6b6f200a53989b",
-      "source": "Synthetic deterministic simulation (ag_task5 v4 generator, seed 1759)",
-      "pull_date": "2026-12-31",
-      "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "Gothenburg assembly workstation and fixture register covering 84 stations across seven cells with fixture family, mounting height, balancer capacity, and calibration dates."
     }
   ]
 }
