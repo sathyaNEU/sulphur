@@ -1,11 +1,11 @@
 {
  "task": "task22",
- "status": "RUNS",
+ "status": "DESIGN",
  "domain": "energy-systems-utilities",
  "subdomain": "distribution-losses-energy-balance",
  "objective": "etl",
- "stage": 6,
- "stage_name": "runs",
+ "stage": 2,
+ "stage_name": "design",
  "updated": "2026-12-10",
  "doctrine": "throughout",
  "call": "Direct the three 2027 Schedule DH-7 thermal modernization slots to Bystrice, Hradiste, and Dolina (projected 2027 burden 2,524.6, 2,307.5, and 2,223.1 kCZK/km-yr against the 1,710.0 kCZK/km-yr screen), with Kamenice #4 runner-up (1,808.5 kCZK/km-yr)",
@@ -55,12 +55,24 @@
   "run2": null,
   "average": null,
   "counterfactual_average": null,
-  "first_wrong_step": {
-   "run1": "R3 (Step 3, S3) Slatina's 2027 valve bypass: burden 2,090.27 against the golden 1,634.80 (+455.47 kCZK/km-yr, about +16,100 GJ of heat), flat across the response's three hydraulic variants (2,090.27 to 2,092.86), so the bypass figure sits near 38,600 to 39,800 GJ against the 20,300 to 25,038 band; Slatina filed runner-up over Kamenice; the class is not readable from the text, which never discusses valve bypass"
-  },
-  "triage": "PROVISIONAL (main-thread read 2026-12-10, no score, no CSV): step 1 made on the figures shown (Bystrice 2,599.42 against about 1,246 on the 2024-2026 trunk level; the Kamenice, Luhy and Dolina heat terms fit inside their trunk bands), step 2 made on its deciding loop (Dolina 7,956.40 MWh inside 7,262.23 to 7,992.93; the response's first draft missed it and it repaired it), step 3 missed on Slatina and very likely Hradiste (+154.93 kCZK/km-yr leaves at least one Hradiste step figure out of band, most likely the bypass near 46,900 to 48,000 GJ against the 45,146 top); the three slots right, the runner-up wrong; one hard step missed, priced at about 60 by core.py; the response calls its files working outputs, not a completed final submission; watch: its uncapped mean-water variant implies Dolina near 6,890 MWh, under step 2's 7,262 floor (call unchanged). Formal /triage-runs owed once the score is in; expected route REDESIGN (one hard step left)",
-  "recorded": "2026-12-10",
+  "first_wrong_step": null,
+  "triage": null,
+  "recorded": null,
   "history": [
+   {
+    "architecture": 5,
+    "recorded": "2026-12-10",
+    "single_response": true,
+    "file": "runs/v5_run1.md",
+    "triage_file": "runs/v5_triage.md",
+    "run1": null,
+    "run2": null,
+    "average": null,
+    "first_wrong_step": {
+     "run1": "R3 (Step 3, S3) Slatina's 2027 valve bypass: burden 2,090.27 against the golden 1,634.80 (+455.47 kCZK/km-yr, about +16,100 GJ of heat), flat across the response's three hydraulic variants (2,090.27 to 2,092.86), so the bypass figure sits near 38,600 to 39,800 GJ against the 20,300 to 25,038 band; Slatina filed runner-up over Kamenice; the class is not readable from the text, which never discusses valve bypass"
+    },
+    "triage": "REDESIGN at the author's word (one hard step missed): the response awarded the golden's three loops and named Slatina runner-up over Kamenice; it made Step 1 (long-run climate normal, Bystrice 2,599.42) and Step 2 (low-temperature return pinch, Dolina 7,956.40 MWh in band), both checkable on the shipped held-out years, and missed Step 3 on Slatina and very likely Hradiste; score not supplied, about 60 on core.py's pricing; steps 1 and 2 recorded as reflexes R130 and R131; the response called its files working outputs, not a completed final submission"
+   },
    {
     "architecture": 4,
     "recorded": "2026-12-09",
@@ -158,11 +170,7 @@
      }
     }
    }
-  ],
-  "single_response": true,
-  "files": {
-   "run1": "runs/v5_run1.md"
-  }
+  ]
  },
  "returned": [
   {
@@ -198,9 +206,16 @@
    "repair": "redraw",
    "commit": "",
    "note": "architecture 4 drawn on a new world (a rural electric cooperative's outage records conformed to SAIDI by circuit): CORE PASS level 4 and AUDIT PASS at seed 22401; DESIGN_NOTE.md rewritten, card v4 registered, prompt.txt drafted"
+  },
+  {
+   "date": "2026-12-10",
+   "source": "triage",
+   "repair": "design",
+   "commit": "",
+   "note": "architecture 5 response 1 made two of three hard steps (Steps 1 and 2); the author asked for a level-up; runs/v5_triage.md"
   }
  ],
- "resume": "RUNS (v5): response 1 saved as runs/v5_run1.md (single response, 2026-12-10), score not yet given; next /triage-runs task22 with the platform's score (and the response's CSV if it can be downloaded): run-triage and the holistic replay, the stump block for step 3, the route (expected REDESIGN, since the response made steps 1 and 2)",
+ "resume": "DESIGN: /build task22 from 2. The stump-architect redraws the core from runs/v5_triage.md: Steps 1 and 2 landed (R130, R131) and Step 3's forward conversion-wave lesson held on Slatina; a level-up in the same world changes the deciding lessons and the decision form, and each replacement step's correction is one nothing shipped can score",
  "approved": null,
  "submitted": null,
  "portal": {

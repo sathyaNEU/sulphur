@@ -2360,6 +2360,22 @@
       "move": "aggregated sequential lot-level Dodge CSP-1 adaptive QC inspections to production-day grain in a 2- or 3-state exchangeable Binomial-emission day HMM corroborated by a nonparametric day-weighted average, confusing within-day post-reject tightened inspection bursts with whole-day latent regimes and halving defect rates across six of seven lines",
       "source": "task6/runs/run1.md (arch 9 platform response 1 pasted 2026-12-10)",
       "quote": "I fitted separate 2- and 3-state hidden Markov models per line with Binomial(N, q_state) count emissions... I also ran independent mixtures and a nonparametric production-day weighted check; they broadly corroborated the HMM rates... HIM-04: Full Grade-1 Renewal; total 59.587227... visual 8.247288... OSA-01 visual 7.393570... SAK-05 visual 28.041120."
+    },
+    {
+      "id": "R130",
+      "kind": "reflex",
+      "class": "forecasting",
+      "move": "buried trunk conductive loss carried to the long-run climate normal rather than the 2024-2026 drought level when a 30-year river-basin hydrology archive and eight years of branch telemetry spanning the drought ship (read from the burdens: Bystrice 2,599.42 kCZK/km-yr against the golden 2,524.59 and about 1,246 on the drought-year trunk level; Kamenice, Luhy and Dolina inside their trunk bands)",
+      "source": "task22/runs/v5_run1.md (v5 platform response 1 pasted 2026-12-10)",
+      "quote": "Bystrice: burden 2,599.42 kCZK/km-yr, rank 1, Award ... Kamenice: 1,845.48, rank 5, Defer to 2028 ... Luhy: 1,668.79, rank 6, 41.21 below the screen"
+    },
+    {
+      "id": "R131",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "a low-temperature return-temperature pinch carried into a filed lower 2027 supply schedule from a supply and load return model fitted on normal-duty SCADA half-days and checked on a 2021-24 to 2025-26 split, with the plant-derate intervals fitted separately (capped, piecewise, Tobit and tree models) as a sensitivity, after a first draft on a simple load-fraction law had missed it; Dolina's pumping 7,956.40 MWh inside the golden's 7,262 to 7,993 band",
+      "source": "task22/runs/v5_run1.md (v5 platform response 1 pasted 2026-12-10)",
+      "quote": "The earlier provisional deliverables were built on a flawed normal-duty return model and are not trustworthy as final ... A supply/load model with a fixed 66.6666667 \u00b0C denominator fits N records much better ... Dolina\u2019s low-temperature hydraulic burden displaces Slatina ... Dolina: 2,287.77, burden resting on 7,956.40 MWh pumping electricity, rank 3, Award"
     }
   ]
 }
