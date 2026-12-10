@@ -165,13 +165,16 @@ def step2():
         "the index's log move from 18 to 6 months back (%s per unit; loan-month cells by book, grade, age bin, month and "
         "share to the nearest tenth, each cell at its loans' mean share); a likelihood-ratio test over %d windows (%s "
         "months back) admits a window within %s of the best fit's log-likelihood (a likelihood ratio of %s on one "
-        "degree of freedom): the moves from %s months back, refusing the other %d by %s to %s. Each borrower "
+        "degree of freedom): the moves from %s months back, refusing the other %d by %s to %s. The estimate reads 18 "
+        "to 6; the best fit, 18 to 5, sits %s higher in log-likelihood and gives Trade business %s and Agri services "
+        "%s, inside the ranges. Each borrower "
         "carried through its months in 2027 with the index held at December 2026, early repayment competing, maturity "
         "ending exposure."
         % (p2(S2["coefficient"]), S2["lag windows tried"],
            lst(["%s to %s" % (b, a) for a, b in sorted(eval(k) for k in S2["lag test"])]),
            "%.2f" % FIG["conventions"]["lag admission gap"], "%.2f" % FIG["conventions"]["lag admission ratio"],
-           lst(["%s to %s" % (a[1], a[0]) for a in adm]), S2["lag windows refused"], "%.1f" % S2["refused gap lo"], "%.1f" % S2["refused gap hi"]),
+           lst(["%s to %s" % (a[1], a[0]) for a in adm]), S2["lag windows refused"], "%.1f" % S2["refused gap lo"], "%.1f" % S2["refused gap hi"],
+           "%.2f" % -S2["lag test"]["(6, 18)"][0], p2(W518["Trade business"]), p2(W518["Agri services"])),
         "5. Result: 2027 default rate, %s; %s." % (rate("trade"), rate("agri")),
     ])
 
@@ -179,6 +182,11 @@ def step2():
 def yp(book):
     ps = [f["p"] for f in YT[book]["forms"].values()]
     return p2(min(ps)), p2(max(ps))
+
+
+GQ = {"extrapolated": FIG["refused"]["young own"]["own quadratic age tilt, extrapolated"]["green"],
+      "capped": FIG["refused"]["young own"]["own quadratic age tilt, capped at the last observed age"]["green"]}
+W518 = FIG["forms"]["lag (5, 18), e12, log, age bins 3"]
 
 
 def step3():
@@ -203,11 +211,15 @@ def step3():
         "every loan-month outside the two district floods (the bank-wide model, the business borrowers' dollar term "
         "included), and carried each young loan through its own 2027 ages "
         "with 2026's calendar conditions held, early repayment competing. Three-month age bins stand against single "
-        "months (likelihood-ratio p %s), where two-, four- and six-month bins are refused. Each young book's own forms "
+        "months (likelihood-ratio p %s), where two-, four- and six-month bins, each a restriction of single months, "
+        "are refused. Each young book's own forms "
         "on that curve, fitted with its own level on the bank-wide model's expected defaults per loan-month (a "
         "log-linear, log-age or quadratic age tilt, its own observed over expected by twelve- or six-month age band, "
         "its own power on the curve), are refused, none rejecting the curve at 5 per cent: p %s to %s for Green and "
-        "%s to %s for Online personal." % ((p2(FIG["refused"]["age grids"]["3"][3]),) + yp("Green") + yp("Online personal")),
+        "%s to %s for Online personal. Green's own quadratic tilt carried past its oldest loan would give %s, over "
+        "its line, but it is refused (p %s) and capped at its oldest loan gives %s." % (
+            (p2(FIG["refused"]["age grids"]["3"][3]),) + yp("Green") + yp("Online personal") + (
+                p2(GQ["extrapolated"][0]), p2(GQ["extrapolated"][1]), p2(GQ["capped"][0]))),
         "4. Result: 2027 default rate, %s; %s." % (rate("green"), rate("online")),
     ])
 
@@ -241,6 +253,7 @@ def box():
         lo, hi = RR[g][nm(b)]
         return "%s %s to %s" % (nm(b), p2(lo), p2(hi))
     lv, bl = "flood as a level shift over all its months", "one sensitivity to the dollar per book"
+    ic = "exporter and importer flags from the industry code"
     return "\n".join([
         "Valid routes:",
         "1. The district books with the Northern profile smoothed over one, three or five months, scaled on the "
@@ -268,10 +281,12 @@ def box():
         % (vs(lv, "east"), vs(lv, "north"), lst(RC["step 1 lost"]), p2(NT["holds"]["2026's level"]),
            p2(S1["northern oe 11 to 22"]), p2(S1["northern oe 0 to 10"]), p2(S1["northern oe 45 to 47"]),
            "%.1f" % abs(HB["z"])),
-        "2. One sensitivity to the dollar per book: %s per cent (stays), %s; the set becomes %s. Ruled out by the "
-        "2022 data check: importers defaulted at %s times exporters after the 2021 fall, where the book-level fit "
-        "predicts %s and the borrower-level fit %s."
-        % (vs(bl, "agri"), vs(bl, "trade"), lst(RC["step 2 lost"]), p3(S2["importer over exporter 2022 observed"]),
+        "2. One sensitivity to the dollar per book: %s per cent (stays), %s; the set becomes %s; exporter and importer "
+        "flags from the register's industry code instead give %s (stays) and %s. Ruled out by the 2022 data check: "
+        "importers defaulted at %s times exporters after the 2021 fall, where the book-level fit predicts %s and the "
+        "borrower-level fit %s."
+        % (vs(bl, "agri"), vs(bl, "trade"), lst(RC["step 2 lost"]), vs(ic, "agri"), vs(ic, "trade"),
+           p3(S2["importer over exporter 2022 observed"]),
            p3(S2["importer over exporter 2022 book-level fit"]), p3(S2["importer over exporter 2022 golden fit"])),
     ])
 

@@ -1,11 +1,11 @@
 {
  "task": "task34",
- "status": "BUILD",
+ "status": "READY",
  "domain": "banking-credit-financial-risk",
  "subdomain": "expected-credit-loss-provisioning",
  "objective": "forecasting",
- "stage": 4,
- "stage_name": "check",
+ "stage": 5,
+ "stage_name": "ready",
  "updated": "2026-12-10",
  "doctrine": "throughout",
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the mutual bank's loan servicing, business accounts, emergency declarations and the exchange-rate series from core.py build_world()",
@@ -105,9 +105,13 @@
   {
    "date": "2026-12-10",
    "event": "regenerated on the strengthened core: Eastern 5.275, Northern 3.107 (line 3.617), Trade 3.822, Agri 3.317 (line 2.643), Green 3.343, Online 3.669 (line 3.436); 94 admitted forms, one set, nearest Online 3.613 against 3.436; step 3's own-2026 shortcut files Online under its line; v6: S1 58, S2 58, both 30, reflex 30, rigorous 20, cutoff 30; the balance-at-default rival now moves Online and is closed by the policy's quoted pin (SF9); gates --full 15/0 FAIL/3 WARN"
+  },
+  {
+   "date": "2026-12-10",
+   "event": "judge pass 5 DETERMINISTIC; the judge's SOLUTION_WRONG on the Eastern chain withdrawn (a year-reference bug in its scoring); FIX_NOW block edits applied; gates 0 FAIL, audit_containers PASS; READY"
   }
  ],
- "resume": "stage 4: judge pass 5 (determinism mode) on the strengthened build; on DETERMINISTIC stage 5 (gates.py, re-cut both zips, audit_containers.py, READY with -f adds); FIX_NOW in one generator pass",
+ "resume": "READY: the author rewrites the prompt for voice (voice-check.py task34 --rewrite, avoiding a 'Which' opening), uploads it with target.zip, generates the runs, then /triage-runs task34",
  "precut": {
   "exit": 0,
   "date": "2026-12-10",
@@ -151,19 +155,16 @@
   "note": "architecture 1's platform run, kept as arch1_run1.md and arch1_triage.md; the new cut's runs go to run1.md and run2.md"
  },
  "judge": {
-  "pass": 4,
+  "pass": 5,
   "verdict": "DETERMINISTIC",
-  "disposition": "FIX_NOW",
-  "report": "determinism_check_report_pass4.md",
+  "disposition": "FIX_NOW (applied)",
+  "report": "determinism_check_report_pass5.md",
   "findings": [
-   "closed: the Northern fade (fitted forms 3.06 to 3.61 under 3.98; holds refuted by 2026's slope, p 0.003, and a 2025 back-test)",
-   "closed: Online personal's own age curve (own forms 3.58 to 3.89, none significant, all over 3.20)",
-   "FIX_NOW: step 3.2 says Online's own 2026 rate 3.37 is under its line 3.20 (it is over); step 3's shortcut moves no call",
-   "FIX_NOW: the tilt's p 0.66 (0.63 linear, 0.54 log age): name the form",
-   "FIX_NOW: Northern band top 3.55 against the log-link decay 3.55 to 3.61",
-   "FIX_NOW: Online six-month own bands 3.80 over the band top 3.76; Green 3.886 over 3.88",
-   "FIX_NOW: name the 22 windows and the 1.92 rule; (19,5) and (20,5) give Agri 3.14 to 3.15, Trade 3.71 to 3.72",
-   "note: margins thin, Northern room 0.63 against spread 0.55, Online 0.32 against 0.37"
+   "withdrawn by the judge: the Eastern chain and level-shift figures (its own expected() dropped the first calendar year of the scored rows; corrected figures match the blocks, Eastern 5.265 against 5.28)",
+   "applied: step 2.4 states the estimate reads 18 to 6 and the best fit 18 to 5 (0.44 higher; Trade 3.70, Agri 3.17, inside the ranges)",
+   "applied: Green's own quadratic tilt extrapolated (4.84, refused at p 0.25; capped 3.36) named; grid refusals stated as restrictions of single months",
+   "applied: the industry-code flags (Agri 2.53, Trade 3.36) named among the wrong approaches, ruled out by the 2022 check",
+   "minor, left: Green's own 2026 rate 2.307 against the blocks' 2.30 (rounding of 2.305 on the pack), the own-form p ranges and the refused-window gaps differ in the judge's narrower battery"
   ]
  }
 }
