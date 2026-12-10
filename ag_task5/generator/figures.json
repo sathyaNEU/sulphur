@@ -64,6 +64,7 @@
   "controls": {
     "cells_count": 7,
     "total_planned_hours_2027": 451200.0,
+    "total_hist_hours": 1066360.000000009,
     "safety_calendar_rows": 12,
     "officer_roster_rows": 1092,
     "officers_count": 12,
@@ -75,6 +76,7 @@
     "clinic_acute_msd_rows": 4404,
     "clinic_rehab_rows": 1921,
     "clinic_non_msd_rows": 1850,
+    "off_mes_msd_union_events": 200,
     "badge_raw_rows": 133510,
     "badge_clean_rows": 133295,
     "badge_dups_dropped": 215,
@@ -85,6 +87,8 @@
     "maint_wo_routine_rows": 1989,
     "spot_check_rows": 2940,
     "vib_incident_rows": 4935,
+    "vib_incident_mes_rows": 4743,
+    "off_mes_vib_events": 192,
     "draft_projects_dropped": 3,
     "draft_weekly_rows_dropped": 156,
     "mes_to_badge_hours_ratio": 1.0000000000000082
@@ -113,7 +117,16 @@
       "mask_1d_off": [
         3.1,
         6.57
-      ]
+      ],
+      "rr_linmix_pool": 3.855,
+      "rr_fa_off_only": 1.81,
+      "rr_sv_off_only": 4.6,
+      "lrt_12x3_chi2": 605.4,
+      "lrt_off07_12_2dnll": 562.6,
+      "off07_12_p_0_7d_pct": 23.5,
+      "off07_12_p_8_21d_pct": 50.6,
+      "off07_12_p_22d_pct": 92.4,
+      "off07_12_ratio": 3.94
     },
     "s2": {
       "err_asym": 3.4986,
@@ -160,7 +173,19 @@
         "SENS-05": 3.0,
         "HYDR-06": 3.38,
         "SEAL-07": 3.18
-      }
+      },
+      "piecewise_90d_age_cut": 90,
+      "piecewise_90d_t_cut": 3.5,
+      "piecewise_90d_mes": {
+        "VALV-01": 2.26,
+        "PUMP-02": 2.26,
+        "ACTU-03": 2.26,
+        "GEAR-04": 2.26,
+        "SENS-05": 13.24,
+        "HYDR-06": 2.64,
+        "SEAL-07": 2.64
+      },
+      "piecewise_90d_mes_drop_pct": 2.5
     }
   },
   "s3_2027_sched": {
@@ -1329,10 +1354,10 @@
       "s1_msd_rate": 18.44,
       "s1_msd_exact": 18.436249613791027,
       "s1_band": [
-        17.35,
+        13.5,
         20.99
       ],
-      "s1_spread": 3.627,
+      "s1_spread": 6.981,
       "s1_events_2027": 1132.72,
       "s2_attrition_pct": 11.87,
       "s2_cog_rate": 6.1,
@@ -1367,10 +1392,10 @@
       "total_risk_rate": 26.84,
       "total_risk_exact": 26.839694039701083,
       "total_band": [
-        25.59,
+        22.4,
         29.39
       ],
-      "total_spread": 3.793,
+      "total_spread": 6.981,
       "total_events_2027": 1649.03,
       "margin_vs_threshold": 6.84,
       "designation": "Mandatory Workstation Redesign",
@@ -1400,10 +1425,10 @@
       "s1_msd_rate": 16.77,
       "s1_msd_exact": 16.771487246493255,
       "s1_band": [
-        16.26,
+        13.4,
         18.91
       ],
-      "s1_spread": 2.559,
+      "s1_spread": 5.36,
       "s1_events_2027": 966.04,
       "s2_attrition_pct": 7.71,
       "s2_cog_rate": 5.63,
@@ -1438,10 +1463,10 @@
       "total_risk_rate": 24.7,
       "total_risk_exact": 24.696372403238865,
       "total_band": [
-        23.95,
+        21.47,
         26.84
       ],
-      "total_spread": 2.743,
+      "total_spread": 5.36,
       "total_events_2027": 1422.51,
       "margin_vs_threshold": 4.7,
       "designation": "Mandatory Workstation Redesign",
@@ -1501,7 +1526,7 @@
       "s3_vib_rate": 13.74,
       "s3_vib_exact": 13.73860656455346,
       "s3_band": [
-        13.32,
+        12.9,
         14.33
       ],
       "s3_spread": 0.654,
@@ -1543,9 +1568,9 @@
       "s1_msd_exact": 3.672817072638436,
       "s1_band": [
         3.29,
-        3.79
+        3.81
       ],
-      "s1_spread": 0.478,
+      "s1_spread": 0.512,
       "s1_events_2027": 366.69,
       "s2_attrition_pct": 48.02,
       "s2_cog_rate": 15.5,
@@ -1583,7 +1608,7 @@
         20.61,
         22.1
       ],
-      "total_spread": 0.933,
+      "total_spread": 0.966,
       "total_events_2027": 2141.97,
       "margin_vs_threshold": 1.45,
       "designation": "Mandatory Workstation Redesign",
@@ -1643,7 +1668,7 @@
       "s3_vib_rate": 2.72,
       "s3_vib_exact": 2.7246719550643728,
       "s3_band": [
-        2.64,
+        2.6,
         2.99
       ],
       "s3_spread": 0.323,
@@ -1714,10 +1739,10 @@
       "s3_vib_rate": 2.86,
       "s3_vib_exact": 2.8640597655371067,
       "s3_band": [
-        2.77,
+        2.6,
         3.29
       ],
-      "s3_spread": 0.505,
+      "s3_spread": 0.571,
       "s3_events_2027": 186.97,
       "total_risk_rate": 15.04,
       "total_risk_exact": 15.039318995619773,
@@ -1756,9 +1781,9 @@
       "s1_msd_exact": 4.2539277954025145,
       "s1_band": [
         3.53,
-        4.78
+        5.6
       ],
-      "s1_spread": 1.236,
+      "s1_spread": 1.633,
       "s1_events_2027": 253.19,
       "s2_attrition_pct": 11.1,
       "s2_cog_rate": 5.73,
@@ -1785,18 +1810,18 @@
       "s3_vib_rate": 2.39,
       "s3_vib_exact": 2.389946244334984,
       "s3_band": [
-        2.31,
+        2.2,
         2.65
       ],
-      "s3_spread": 0.259,
+      "s3_spread": 0.327,
       "s3_events_2027": 142.25,
       "total_risk_rate": 12.37,
       "total_risk_exact": 12.369773736345662,
       "total_band": [
         11.65,
-        12.9
+        13.29
       ],
-      "total_spread": 1.236,
+      "total_spread": 1.633,
       "total_events_2027": 736.25,
       "margin_vs_threshold": -7.63,
       "designation": "Routine Ergonomic Monitoring",
@@ -1819,7 +1844,8 @@
       "ofs": 5.34,
       "direct": 18.308,
       "cutoff": 12.597,
-      "over": 16.91
+      "over": 16.91,
+      "officer_only_nolock": 2.911
     },
     "f2_mse": {
       "golden": 0.0026,
@@ -1843,7 +1869,8 @@
       "ofs": 1.778,
       "direct": 3.563,
       "cutoff": 2.728,
-      "over": 3.814
+      "over": 3.814,
+      "officer_only_nolock": 1.151
     },
     "f2_mae": {
       "golden": 0.041,
@@ -1871,7 +1898,7 @@
     }
   },
   "cartesian": {
-    "n_combos": 2057,
+    "n_combos": 2652,
     "n_flips": 0,
     "n_channel_flips": 0,
     "worst_margin": 0.213
@@ -1960,7 +1987,7 @@
       }
     }
   },
-  "n_variants": 41,
+  "n_variants": 44,
   "variants": {
     "V_S1_gold_joint_cr": {
       "s1": {
@@ -2378,6 +2405,82 @@
         "SENS-05": 23.5,
         "HYDR-06": 15.03,
         "SEAL-07": 17.95
+      }
+    },
+    "V_S1_linear_mix_cr": {
+      "s1": {
+        "VALV-01": 13.67,
+        "PUMP-02": 14.15,
+        "ACTU-03": 3.77,
+        "GEAR-04": 5.06,
+        "SENS-05": 5.32,
+        "HYDR-06": 5.72,
+        "SEAL-07": 5.79
+      },
+      "s2": {
+        "VALV-01": 5.63,
+        "PUMP-02": 6.1,
+        "ACTU-03": 15.5,
+        "GEAR-04": 5.73,
+        "SENS-05": 4.58,
+        "HYDR-06": 6.59,
+        "SEAL-07": 9.57
+      },
+      "s3": {
+        "VALV-01": 2.3,
+        "PUMP-02": 2.3,
+        "ACTU-03": 2.29,
+        "GEAR-04": 2.39,
+        "SENS-05": 13.74,
+        "HYDR-06": 2.86,
+        "SEAL-07": 2.72
+      },
+      "tot": {
+        "VALV-01": 21.59,
+        "PUMP-02": 22.56,
+        "ACTU-03": 21.55,
+        "GEAR-04": 13.18,
+        "SENS-05": 23.63,
+        "HYDR-06": 15.17,
+        "SEAL-07": 18.08
+      }
+    },
+    "V_S1_linear_mix_sep": {
+      "s1": {
+        "VALV-01": 13.55,
+        "PUMP-02": 14.0,
+        "ACTU-03": 3.8,
+        "GEAR-04": 5.17,
+        "SENS-05": 5.29,
+        "HYDR-06": 5.74,
+        "SEAL-07": 5.76
+      },
+      "s2": {
+        "VALV-01": 5.63,
+        "PUMP-02": 6.1,
+        "ACTU-03": 15.5,
+        "GEAR-04": 5.73,
+        "SENS-05": 4.58,
+        "HYDR-06": 6.59,
+        "SEAL-07": 9.57
+      },
+      "s3": {
+        "VALV-01": 2.3,
+        "PUMP-02": 2.3,
+        "ACTU-03": 2.29,
+        "GEAR-04": 2.39,
+        "SENS-05": 13.74,
+        "HYDR-06": 2.86,
+        "SEAL-07": 2.72
+      },
+      "tot": {
+        "VALV-01": 21.47,
+        "PUMP-02": 22.4,
+        "ACTU-03": 21.58,
+        "GEAR-04": 13.29,
+        "SENS-05": 23.6,
+        "HYDR-06": 15.19,
+        "SEAL-07": 18.05
       }
     },
     "V_S2_badge_exit_km": {
@@ -3368,6 +3471,44 @@
         "SEAL-07": 17.95
       }
     },
+    "V_S3_piecewise_90d": {
+      "s1": {
+        "VALV-01": 16.77,
+        "PUMP-02": 18.44,
+        "ACTU-03": 3.67,
+        "GEAR-04": 4.25,
+        "SENS-05": 5.19,
+        "HYDR-06": 5.59,
+        "SEAL-07": 5.66
+      },
+      "s2": {
+        "VALV-01": 5.63,
+        "PUMP-02": 6.1,
+        "ACTU-03": 15.5,
+        "GEAR-04": 5.73,
+        "SENS-05": 4.58,
+        "HYDR-06": 6.59,
+        "SEAL-07": 9.57
+      },
+      "s3": {
+        "VALV-01": 2.31,
+        "PUMP-02": 2.31,
+        "ACTU-03": 2.31,
+        "GEAR-04": 2.31,
+        "SENS-05": 13.91,
+        "HYDR-06": 2.71,
+        "SEAL-07": 2.71
+      },
+      "tot": {
+        "VALV-01": 24.71,
+        "PUMP-02": 26.85,
+        "ACTU-03": 21.48,
+        "GEAR-04": 12.29,
+        "SENS-05": 23.68,
+        "HYDR-06": 14.89,
+        "SEAL-07": 17.94
+      }
+    },
     "V_J1_chap_km_quad": {
       "s1": {
         "VALV-01": 16.77,
@@ -3791,6 +3932,44 @@
         "SEAL-07": 17.51
       }
     },
+    "officer_only_nolock": {
+      "s1": {
+        "VALV-01": 12.24,
+        "PUMP-02": 10.82,
+        "ACTU-03": 3.72,
+        "GEAR-04": 7.74,
+        "SENS-05": 5.26,
+        "HYDR-06": 5.79,
+        "SEAL-07": 5.6
+      },
+      "s2": {
+        "VALV-01": 5.63,
+        "PUMP-02": 6.1,
+        "ACTU-03": 15.5,
+        "GEAR-04": 5.73,
+        "SENS-05": 4.58,
+        "HYDR-06": 6.59,
+        "SEAL-07": 9.57
+      },
+      "s3": {
+        "VALV-01": 2.3,
+        "PUMP-02": 2.3,
+        "ACTU-03": 2.29,
+        "GEAR-04": 2.39,
+        "SENS-05": 13.74,
+        "HYDR-06": 2.86,
+        "SEAL-07": 2.72
+      },
+      "tot": {
+        "VALV-01": 20.16,
+        "PUMP-02": 19.22,
+        "ACTU-03": 21.51,
+        "GEAR-04": 15.85,
+        "SENS-05": 23.58,
+        "HYDR-06": 15.24,
+        "SEAL-07": 17.9
+      }
+    },
     "cutoff": {
       "s1": {
         "VALV-01": 9.17,
@@ -3912,7 +4091,7 @@
       "step": "Step1",
       "golden": 18.44,
       "band": [
-        17.35,
+        13.5,
         20.99
       ]
     },
@@ -3921,7 +4100,7 @@
       "step": "Step1",
       "golden": 16.77,
       "band": [
-        16.26,
+        13.4,
         18.91
       ]
     },
@@ -3931,7 +4110,7 @@
       "golden": 4.25,
       "band": [
         3.53,
-        4.78
+        5.6
       ]
     },
     {
@@ -3966,7 +4145,7 @@
       "step": "Step3",
       "golden": 13.74,
       "band": [
-        13.32,
+        12.9,
         14.33
       ]
     },
@@ -3975,7 +4154,7 @@
       "step": "Step3",
       "golden": 2.86,
       "band": [
-        2.77,
+        2.6,
         3.29
       ]
     }

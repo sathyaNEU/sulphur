@@ -36,7 +36,7 @@ the labels, the result lines and the box.
    does, one to three sentences giving the deciding figures, each from one step's result line as `figures.json`
    states it (the guide's FX: which portfolios move, to what, and what the cuts cost a year), never a Combine figure.
    No band, condition or "subject to"; a hold is a call.
-2. `## How is each model stumped?`: once both responses are saved, directly after the Final Recommendation (below).
+2. `## How is each model stumped?`: once Response 1 is saved (single-response default, or both responses when a pair exists), directly after the Final Recommendation (below).
 3. `## Supplementary Questions`: one numbered entry per ask, one to four, in the prompt's order.
 4. `## Step-by-Step`: `Independent step 1` to `Independent step N`, three or more, then an optional `Combine`.
 5. `## Alternative Answers / Paths`: the valid routes, then the tempting wrong approaches.
@@ -92,30 +92,30 @@ one numbered line per route under a `Valid routes:` line and a `Tempting wrong a
 
 ## How is each model stumped?
 
-The form's Valid Stump? question, mandatory once both responses are saved as `runs/run1.md` and `runs/run2.md`:
-`/triage-runs` saves them, sets `status` `RUNS` and writes this block in the same pass, before the scores and
-whatever the route. It is never written before the runs. Its gate is
+The form's Valid Stump? question, mandatory once Response 1 is saved (single-response default: `runs/run1.md` or the
+file listed in `pipeline.json` `runs.files`, plus `runs/run2.md` only when a second response exists):
+`/triage-runs` saves Response 1, sets `status` `RUNS` and writes this block in the same pass, before the scores and
+whatever the route. It is never written before Response 1 arrives. Its gate is
 `python3 .claude/skills/submission-writeup/stump_block_check.py taskNN` (gates.py's `stump` gate).
 - Exactly one `## How is each model stumped?`, directly after `## Final Recommendation`, 250 words or more, taking
-  `Response 1` and `Response 2` by name.
-- One section per hard step the runs missed, in step order, headed by its Step-by-Step label, with three labelled
-  paragraphs:
-  - **Where it fails.** What each response filed for the step (its figure beside the golden's and the band) and
-    what it did instead, quoted where it names the choice (a sensitivity kept, counter-evidence set aside). A
-    response that made the step is said to have made it.
+  `Response 1` by name (and `Response 2` as well only when a second response is on file).
+- One section per hard step missed, in step order, headed by its Step-by-Step label, with three labelled paragraphs:
+  - **Where it fails.** What `Response 1` (and `Response 2` if present) filed for the step (its figure beside the
+    golden's and the band) and what it did instead, quoted verbatim where it names the choice (a sensitivity kept,
+    counter-evidence set aside). A response that made the step is said to have made it.
   - **Why it's fair.** Where the evidence sits (the files and the figure), that the definitions were read as
     written, and why a careful analyst would find it: not a planted defect (its footprint outside the deciding
     units) and not one sentence buried in the files.
   - **Why it takes reasoning.** The obvious repair, the wrong figure it still files and the fact that refutes it;
     then what the estimate takes instead, and why it stays hard once you know where to look.
-- A closing line on the independence: which steps each response made and lost, what each filed (its figure and its
-  call), and that both missed for an analytical reason, not a misread or a planted detail (the guide's "How the test
-  responses missed").
-- Every quote is verbatim from a saved response (the gate fails one it cannot find); every golden-side figure comes
-  from `figures.json`. A route a response defends is ruled on with a figure; if it moves the call with the other
+- A closing line on the independence: which steps `Response 1` made and lost, what it filed (its figure and its call),
+  and that it missed for an analytical reason, not a misread or a planted detail (the guide's "How the test responses
+  missed").
+- Every quote is verbatim from the saved response(s) (the gate fails one it cannot find); every golden-side figure
+  comes from `figures.json`. A route a response defends is ruled on with a figure; if it moves the call with the other
   steps right, it is a fork for `/fix-determinism` before submission.
-- A hard step both responses landed gets no section. Whether the pair is submitted is the triage's call on the
-  average with both runs missing the call (`build-pipeline`), never this block's.
+- A hard step landed cleanly gets no section. Whether the build is submitted is the triage's call on the score under 50
+  with the call missed (`build-pipeline`), never this block's.
 
 ## The golden ZIP
 

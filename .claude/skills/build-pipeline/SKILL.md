@@ -27,8 +27,8 @@ fork whose closure would name a result's work, a task found not hard enough) goe
 | 3 | build (this thread) | `gates.py taskNN --full` green (every fork and the bar block asserted, `verify`, two byte-identical builds, `effort.py` agreeing with the note, `figures_check.py`, `construction_tells.py`, `leak.py` not LEAK, `audit_containers.py`, `guard.py surface` clean, `heart` not BLOCK); the realism sweep; the house-fix register | under `BUILD` |
 | 4 | check | the leak reader and the determinism judge together, one fix pass (below); the judge DETERMINISTIC | under `BUILD` |
 | 5 | ready | `gates.py taskNN` on the final cut; `target.zip` and the golden ZIP (exactly the requested files, each at its own save time) from the final rebuild; `audit_containers.py taskNN` exit 0 on them as the last command; the card current; the author handed the prompt, the pack, the golden ZIP and the answer blocks | `READY (taskNN): <call>` |
-| 6 | runs | both responses and the rubric under `runs/`, `status` `RUNS` the moment both are saved; `/triage-runs` done (below); the stump answer in `submission.md`, `stump_block_check.py` exit 0 | `RUNS (taskNN): ...` |
-| 7 | submit | triage `SUBMIT`; the Reward block filled from `pipeline.json`; the paste in order (Final Recommendation, How is each model stumped?, Supplementary Questions, Step-by-Step, Alternative Answers / Paths); the `stump` and `steps` gates green | `SUBMITTED (taskNN): <call>, runs <x> and <y>, average <z>`; later `APPROVED` or `RETURNED` |
+| 6 | runs | Response 1 saved under `runs/` (single-response default; no Run 2 required), `status` `RUNS` immediately; `/triage-runs` + holistic audit done (below); the stump answer in `submission.md`, `stump_block_check.py` exit 0 | `RUNS (taskNN): ...` |
+| 7 | submit | triage `SUBMIT`; the Reward block filled from `pipeline.json`; the paste in order (Final Recommendation, How is each model stumped?, Supplementary Questions, Step-by-Step, Alternative Answers / Paths); the `stump` and `steps` gates green | `SUBMITTED (taskNN): <call>, run 1 <x>`; later `APPROVED` or `RETURNED` |
 
 **Required note sections** (`stumping/references/design-note-template.md`): Stump core, Build brief, Independent
 steps, Alternative paths, Results chain, Effort test, Semantic fork table, Pinning list, Tried and rejected; the rest
@@ -70,23 +70,25 @@ prompt changed. The judge settles what a sentence licenses. A SEND_BACK goes to 
 
 ## Stage 6: reading the runs
 
-The platform makes two runs (two rollouts of one submission) and a rubric; the bar is in `CLAUDE.md`. An unchanged
-submission is re-run only for a reason written into `runs.history` (a rollout failed, stopped early or was cut short),
-never spammed and never to draw a lower average. `/triage-runs` saves the runs and spawns `run-triage`: the loss map
-result by result, each run's first wrong step classed (`guidelines/client/deep-reasoning-2026-12-07.md`, Reading the
-run), each independent step made or missed, the stump answer drafted. Beside it the judge replays the audit on the
-pair (`runs/holistic_check_v6.md`); its verdict goes to `pipeline.json` `holistic`, flagged, and fixes nothing alone.
+The platform produces Response 1 only (single-response default; no Run 2 required); if two responses exist, both are
+read. The bar is in `CLAUDE.md`. An unchanged submission is re-run only for a reason written into `runs.history` (a
+rollout failed, stopped early or was cut short), never spammed and never to draw a lower score. `/triage-runs` saves
+Response 1 and spawns `run-triage`: the loss map result by result, Response 1's first wrong step classed
+(`guidelines/client/deep-reasoning-2026-12-07.md`, Reading the run), each independent step made or missed, and the
+stump answer drafted. Beside it the judge replays Holistic Audit v6 on Response 1 (`runs/holistic_check_v6.md`,
+omitting Run 2 under the v6 No-output rule); its verdict goes to `pipeline.json` `holistic`, flagged, and fixes nothing
+alone.
 
 | Verdict | When | Route |
 |---|---|---|
-| `SUBMIT` | the average and the counterfactual average under 50 (exactly 50 fails); no first wrong step a surface class; both runs missed the call for analytical reasons (one run may sit above 50: the review guide's accepted FX pair ran 52 and 34) | the guide's eight-item checklist (`/approve`), fill the Reward block, submit |
-| `FIX_DETERMINISM` | a run took a sound method the prompt allows to another answer | `/fix-determinism`, new runs |
-| `SURFACE_RISK` | a first wrong step is a missed plant, a misread field or clause, a misapplied written procedure or a formatting slip | the trigger made texture in the generator, new runs |
-| `FIX_ASKS` | losses analytical, but the average 50 or more on figures no stump touches or a step that carries too little | `/fix-rubric`, new runs |
-| `REDESIGN` | 50 or more with the losses on one step, only surface losses, or both runs made every hard step but one | a `## Tried and rejected` line, `DESIGN`, `/build taskNN from 2` |
+| `SUBMIT` | Response 1 score (or pair average when two exist) and counterfactual score under 50 (exactly 50 fails); no first wrong step a surface class; missed the call for analytical reasons across two or more hard steps | refresh `submission.md` with `## How is each model stumped?`, run `/approve`, submit |
+| `FIX_DETERMINISM` | a run took a sound method the prompt allows to another answer | `/fix-determinism`, new run |
+| `SURFACE_RISK` | a first wrong step is a missed plant, a misread field or clause, a misapplied written procedure or a formatting slip | the trigger made texture in the generator, new run |
+| `FIX_ASKS` | losses analytical, but score 50 or more on figures no stump touches or a step that carries too little | `/fix-rubric`, new run |
+| `REDESIGN` | 50 or more with the losses on one step, only surface losses, or missed fewer than two hard steps | a `## Tried and rejected` line, `DESIGN`, `/build taskNN from 2` |
 | `RUBRIC_EDIT` | a generated criterion clearly wrong or missing, and fixing it moves the verdict | the author edits it and re-runs the evaluation |
 
-Each step is read on its own figure on the run's own inputs, never on a band. A result both runs earned was a reflex:
+Each step is read on its own figure on the run's own inputs, never on a band. A result Response 1 earned was a reflex:
 it goes to `stumping/references/precedents.json` and is rebuilt around a move beyond it.
 
 ## Commits and returns

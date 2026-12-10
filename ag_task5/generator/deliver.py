@@ -347,6 +347,8 @@ def build_golden():
         ("Clinic-Anchored Poisson Incidence Scaling", "Valid CR Family", vmap["V_S1_clinic_anchored"]["s1"]),
         ("Horvitz-Thompson Cell-Week Reconstructed Poisson", "Valid CR Family", vmap["V_S1_ht_weighted"]["s1"]),
         ("Severe-Tier Invariance Scaling (EHS Severe Anchor)", "Valid CR Family", vmap["V_S1_sev_invariance"]["s1"]),
+        ("Linear Additive Batch-Mix CR with Lock Calendar", "Valid CR Family", vmap["V_S1_linear_mix_cr"]["s1"]),
+        ("Officer-Only CR Omitting Lock Calendar (Biased)", "Rejected (Biased)", rmap["officer_only_nolock"]["s1"]),
         ("Naive Deduplicated EHS U Clinic Union (No Missed-by-Both)", "Rejected (Biased)", rmap["ofs_S1"]["s1"]),
         ("Naive Raw EHS Cell-FE Poisson (Ignores Suppression)", "Rejected (Biased)", rmap["rigorous"]["s1"]),
         ("Trailing 2026 Raw EHS Rate Carried Flat", "Rejected (Biased)", rmap["direct"]["s1"]),

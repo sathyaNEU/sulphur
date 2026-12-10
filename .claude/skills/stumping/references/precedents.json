@@ -2296,6 +2296,22 @@
    "move": "interval-censored outage likelihood between known-good points (inspection rounds) with a per-passage report chance by AIS class (general and pilot) fitted jointly with a seasonal hazard on the nightly traffic, dating each unmonitored outage from its failure night rather than its report, plus never-reported spells open at year end, when the rounds, the nightly AIS counts by class and the fault reports all ship",
    "source": "task33/runs/run1.md (architecture 2 platform run 1 pasted 2026-12-10)",
    "quote": "Fit a detection-corrected interval likelihood rather than raw reported outage counts, because North Arm's low traffic makes observed frequency detection-driven... per-passage report probabilities 0.023177 general and 0.174739 pilot... average dark hours were start-to-repair, not report-to-repair... filtered lights with no later event to 30 September to add expected never-reported failures"
+  },
+  {
+   "id": "R125",
+   "kind": "reflex",
+   "class": "modeling",
+   "move": "preventive-overhaul-only wear-clock filtering corroborated on triaxial accelerometer spot-checks, paired with a profiled piecewise post-90d overdue-day x >3.5 h/shift campaign Poisson gate and DRAFT_2026 exclusion when work-order types, spot-checks, and weekly 2027 schedules ship",
+   "source": "ag_task5/runs/arch5_run1.md (v5 platform response 1 pasted 2026-12-09)",
+   "quote": "Only preventive overhauls reset the risk clock; lubrication and trigger-switch checks do not... A profiled Poisson fit selected a constant 2.254061 events per 1,000 operator-hours plus 0.580365 per 1,000 per overdue day beyond 90 days, but only in high-load campaign weeks... The campaign gate is greater than 3.5 planned trigger hours per operator-shift... SENS-05 Primary Risk Channel: Hand-Arm Tooling, at 13.437 per 1,000."
+  },
+  {
+   "id": "L120",
+   "kind": "loss",
+   "class": "dismissed own evidence",
+   "move": "fitted severity- and officer-stratified EHS x Clinic capture-recapture while dismissing the safety-KPI audit lock calendar on an untested policy-filter assumption without checking temporal capture homogeneity, collapsing high-capture officer detection across quarter-end crunch weeks and flipping two mix-shifting redesign cells below threshold",
+   "source": "ag_task5/runs/arch5_run1.md (v5 platform response 1 pasted 2026-12-09)",
+   "quote": "Safety calendar audit locks specified no 2027 forecast filter or risk parameter and were not used... first-aid EHS capture 0.354251 for Officers 01-06 versus 0.717729 for 07-12, with clinic capture 0.440354... PUMP-02 Routine Ergonomic Monitoring 18.068 (MSD 10.767)... VALV-01 Routine Ergonomic Monitoring 19.433 (MSD 12.233)"
   }
  ]
 }

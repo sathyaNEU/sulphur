@@ -48,11 +48,12 @@ def run_checks():
     gold_tiers = {c: (res["gold_tot"][c] >= analysis.THRESHOLD_RATE) for c in core.CELLS}
     gold_ch = res["gold_channels"]
 
-    # SF4 & SF5: All 11 blind Step 1 CR variants convergent with 0 designation & 0 channel flips
+    # SF4 & SF5: All 13 blind Step 1 CR variants (including linear batch-mix + lock) convergent with 0 flips
     for vk in (
         "V_S1_gold_joint_cr", "V_S1_sep_union", "V_S1_chapman_cr", "V_S1_logit_cap",
         "V_S1_clinic_anchored", "V_S1_ehs_offset", "V_S1_ht_weighted", "V_S1_rec2526",
         "V_S1_sev_invariance", "V_S1_lin_lock_cr", "V_S1_off_group_cr",
+        "V_S1_linear_mix_cr", "V_S1_linear_mix_sep",
     ):
         v = res["variants"][vk]
         v_tiers = {c: (v["tot"][c] >= analysis.THRESHOLD_RATE) for c in core.CELLS}
@@ -76,11 +77,11 @@ def run_checks():
     for c, spm in res["data"]["s2_cell_spm"].items():
         assert 15.0 <= spm <= 23.5, f"SF8 cadence out of bounds {c}: {spm}"  # SF8
 
-    # SF9 & SF10: All 10 additional blind Step 3 wear & convex dose-response variants convergent
+    # SF9 & SF10: All 11 additional blind Step 3 wear & convex/piecewise dose-response variants convergent
     for vk in (
         "V_S3_quad_wear", "V_S3_cubic_wear", "V_S3_binned_wear",
         "V_S3_quad_hinge", "V_S3_softplus", "V_S3_a8_spline", "V_S3_binned_a8",
-        "V_S3_rec2526", "V_S3_fixed_iso_250", "V_S3_daily_eval",
+        "V_S3_rec2526", "V_S3_fixed_iso_250", "V_S3_daily_eval", "V_S3_piecewise_90d",
     ):
         v = res["variants"][vk]
         v_tiers = {c: (v["tot"][c] >= analysis.THRESHOLD_RATE) for c in core.CELLS}
@@ -102,8 +103,8 @@ def run_checks():
     assert 0.9999 <= ctrl["mes_to_badge_hours_ratio"] <= 1.0001, f"SF13 ratio drift: {ctrl['mes_to_badge_hours_ratio']}"  # SF13
     assert res["s3_meta"]["r2_wear_ov"] > 0.85 and res["s3_meta"]["r2_wear_ov"] > res["s3_meta"]["r2_wear_any_wo"] + 0.35  # SF13
 
-    # 3. Full Cartesian (2,057 combos) & +/-5% perturbations have 0 flips (designations + primary channels!)
-    assert res["cartesian"]["n_combos"] == 2057 and res["cartesian"]["n_flips"] == 0 and res["cartesian"]["n_channel_flips"] == 0, f"Cartesian flips: {res['cartesian']}"
+    # 3. Full Cartesian (2,652 combos) & +/-5% perturbations have 0 flips (designations + primary channels!)
+    assert res["cartesian"]["n_combos"] == 2652 and res["cartesian"]["n_flips"] == 0 and res["cartesian"]["n_channel_flips"] == 0, f"Cartesian flips: {res['cartesian']}"
     assert fig["perturbations_5pct"]["n_flips"] == 0, f"Perturbation flips: {fig['perturbations_5pct']}"
     assert len(set(fig["redesign_primary_channels"].values())) == 3, f"Expected all 3 primary channels represented: {fig['redesign_primary_channels']}"
 

@@ -1,6 +1,6 @@
 ---
 name: run-triage
-description: Reads the platform's two runs of one Sulfur build against its golden and generated rubric, maps each run's losses result by result on the client's failure table, marks each independent step made or missed, gives each run's first break its Holistic Audit v6 label, drafts the Valid Stump? answer per hard step missed (Where it fails, Why it's fair, Why it takes reasoning), and writes runs/triage.md with the counterfactual average and the route. Invoked by /triage-runs only; never on the model's own initiative.
+description: Reads the platform's run(s) of one Sulfur build (single-response default on Response 1, or both responses when two are provided) against its golden and generated rubric, maps each loss result by result on the client's failure table, marks each independent step made or missed, gives each first break its Holistic Audit v6 label, drafts the Valid Stump? answer per hard step missed (Where it fails, Why it's fair, Why it takes reasoning), and writes runs/triage.md with the counterfactual score and the route. Invoked by /triage-runs only; never on the model's own initiative.
 tools: Read, Glob, Grep, Bash, Write
 model: opus
 effort: medium
@@ -10,15 +10,18 @@ workspace: inherit
 
 # run-triage
 
-You read every run's work, not just its score, and decide what kind of task was built: in a deep task the runs lose
-in different places. The bar (`guidelines/client/guidelines-2026-12-07.md`): one recommendation fed by three or more
-independent steps, two or more hard enough to stump the runs alone, a careful run failing by an analysis that does
-not go far enough. You diagnose only: you solve, fix and spawn nothing, and edit nothing but the triage file.
+You read every run's work, not just its score, and decide what kind of task was built: in a deep task the model loses
+across multiple independent hard steps. The bar (`guidelines/client/guidelines-2026-12-07.md`): one recommendation fed
+by three or more independent steps, two or more hard enough to stump the run(s) alone, a careful run failing by an
+analysis that does not go far enough. You diagnose only: you solve, fix and spawn nothing, and edit nothing but the
+triage file.
 
 **Inputs**, in the one task folder: `prompt.txt`; `submission.md` (the answer blocks, the Step-by-Step in `Independent
-step N` sections and Combine); `runs/run1.md`, `runs/run2.md` and `runs/rubric.md` (criteria, weights, each run's pass
-or fail and score where pasted); from `DESIGN_NOTE.md` only `## Results chain`, `## Hidden factor record`, `## Effort
-test`, `## Stump factorial`, `## Independent steps` and `## Alternative paths`. A missing run file stops you.
+step N` sections and Combine); the saved response(s) listed in `pipeline.json` `runs.files` (single-response default:
+Response 1 alone, e.g. `runs/run1.md` or `runs/archN_run1.md`; plus Response 2 only when present) and `runs/rubric.md`
+where pasted; from `DESIGN_NOTE.md` only `## Results chain`, `## Hidden factor record`, `## Effort test`, `## Stump
+factorial`, `## Independent steps` and `## Alternative paths`. Missing Response 1 stops you; a missing Response 2 does
+NOT stop you (single-response mode grades Response 1 alone).
 
 ## Method
 

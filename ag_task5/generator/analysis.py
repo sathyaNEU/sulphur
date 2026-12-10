@@ -199,6 +199,7 @@ def load_target(target_dir=TARGET_DIR):
 
     # 6. mes_batch_run_log_2024_2026.csv (deduplicate on batch_run_id!)
     mes_seen = set()
+    mes_dates = set()
     mes_raw_n = 0
     mes_dups = 0
     mes_wk_agg = {}  # (c, yr, w) -> [tot_hrs, heavy_hrs, trig_hrs]
@@ -211,7 +212,9 @@ def load_target(target_dir=TARGET_DIR):
                 mes_dups += 1
                 continue
             mes_seen.add(bid)
-            d_obj = dt.date.fromisoformat(r["run_date"].strip())
+            d_str = r["run_date"].strip()
+            mes_dates.add(d_str)
+            d_obj = dt.date.fromisoformat(d_str)
             c = canon(r["cell_id"])
             w = _week_idx_for_date(d_obj)
             oh = float(r["operator_hours"])
@@ -439,14 +442,23 @@ def load_target(target_dir=TARGET_DIR):
             ))
 
     vib_wk_counts = {}
+    vib_wk_mes_counts = {}
     vib_rows_n = 0
+    off_mes_vib_n = 0
     with open(os.path.join(target_dir, "tool_vibration_incident_log_2024_2026.csv"), encoding="utf-8") as f:
         for r in csv.DictReader(f):
             vib_rows_n += 1
-            d_ev = dt.date.fromisoformat(r["event_date"].strip())
+            d_str = r["event_date"].strip()
+            d_ev = dt.date.fromisoformat(d_str)
             c = canon(r["cell_id"])
             w = _week_idx_for_date(d_ev)
             vib_wk_counts[(c, d_ev.year, w)] = vib_wk_counts.get((c, d_ev.year, w), 0) + 1
+            if d_str in mes_dates:
+                vib_wk_mes_counts[(c, d_ev.year, w)] = vib_wk_mes_counts.get((c, d_ev.year, w), 0) + 1
+            else:
+                off_mes_vib_n += 1
+
+    off_mes_msd_union_n = sum(1 for (_, d_iso, _) in all_keys if d_iso not in mes_dates)
 
     # Reconstruct historical weekly (u_days, t_hrs, hours, vib_events) cleanly from MES + overhaul dates
     s3_weeks = []
@@ -468,11 +480,13 @@ def load_target(target_dir=TARGET_DIR):
                     cell_id=c, cell_idx=ci, year=yr, week=w, month=min(int(w * 12 / 52), 11),
                     hours=oh, u_days=u_w, t_hrs=t_w,
                     vib_events=vib_wk_counts.get((c, yr, w), 0),
+                    vib_events_mes=vib_wk_mes_counts.get((c, yr, w), 0),
                 ))
 
     controls = dict(
         cells_count=len(cells),
         total_planned_hours_2027=float(sum(v["planned_hours_2027"] for v in cell_plan_2027.values())),
+        total_hist_hours=float(mes_hrs_total),
         safety_calendar_rows=len(lock_dates),
         officer_roster_rows=roster_rows_n,
         officers_count=len(officers),
@@ -484,6 +498,7 @@ def load_target(target_dir=TARGET_DIR):
         clinic_acute_msd_rows=clinic_acute_msd_n,
         clinic_rehab_rows=clinic_rehab_n,
         clinic_non_msd_rows=clinic_non_msd_n,
+        off_mes_msd_union_events=off_mes_msd_union_n,
         badge_raw_rows=badge_raw_n,
         badge_clean_rows=badge_raw_n - badge_dups,
         badge_dups_dropped=badge_dups,
@@ -494,6 +509,8 @@ def load_target(target_dir=TARGET_DIR):
         maint_wo_routine_rows=wo_routine_n,
         spot_check_rows=len(s3_spot_checks),
         vib_incident_rows=vib_rows_n,
+        vib_incident_mes_rows=vib_rows_n - off_mes_vib_n,
+        off_mes_vib_events=off_mes_vib_n,
         draft_projects_dropped=draft_dropped,
         draft_weekly_rows_dropped=draft_wk_dropped,
         mes_to_badge_hours_ratio=float(mes_hrs_total / max(badge_hrs_total, 1.0)),
@@ -726,6 +743,44 @@ def fit_step1(data):
     mult_sev = (sv_cln / cap_all["p_ehs_sev"] + fa_cln / max(p_hi_mean, 0.5)) / max(sv_cln / cap_all["p_ehs_sev"], 1.0)
     v_sev_inv = {c: float(mult_sev * np.exp(al_sv[ci] + bh_sv * h27[c])) for ci, c in enumerate(cells)}
 
+    # Linear additive batch-mix CR WITH lock calendar: rate(c, h) = r_c * ((1 - h) + RR * h)
+    y_fa_u = np.array([r["union_fa"] for r in rows_all], dtype=float)
+    y_sv_u = np.array([r["union_sev"] for r in rows_all], dtype=float)
+    p_fa_u = cap_all["p_union_fa_wk"]
+    p_sv_u = cap_all["p_union_sev"]
+
+    def _fit_linmix_pooled():
+        def fn(p):
+            rc = np.exp(p[:nc])
+            rr = np.exp(p[nc])
+            psi = 1.0 / (1.0 + np.exp(-p[nc + 1]))
+            lam = rc[c_idx] * ((1.0 - h_vec) + rr * h_vec)
+            mf = hrs_k * p_fa_u * (1.0 - psi) * lam
+            ms = hrs_k * p_sv_u * psi * lam
+            return float(np.sum(mf - y_fa_u * np.log(np.maximum(mf, 1e-12))
+                                + ms - y_sv_u * np.log(np.maximum(ms, 1e-12))))
+        r_opt = minimize(fn, np.concatenate([np.full(nc, 1.4), [np.log(4.5), -0.85]]), method="L-BFGS-B")
+        rc, rr = np.exp(r_opt.x[:nc]), float(np.exp(r_opt.x[nc]))
+        return {c: float(rc[ci] * ((1.0 - h27[c]) + rr * h27[c])) for ci, c in enumerate(cells)}, rr
+
+    def _fit_linmix_tier(y_v, p_cap, ci_a=c_idx, hv_a=h_vec, hk_a=hrs_k):
+        def fn(p):
+            rc = np.exp(p[:nc])
+            rr = np.exp(p[nc])
+            mu = hk_a * p_cap * rc[ci_a] * ((1.0 - hv_a) + rr * hv_a)
+            return float(np.sum(mu - y_v * np.log(np.maximum(mu, 1e-12))))
+        r_opt = minimize(fn, np.concatenate([np.full(nc, 0.5), [np.log(4.5)]]), method="L-BFGS-B")
+        return np.exp(r_opt.x[:nc]), float(np.exp(r_opt.x[nc]))
+
+    v_linmix_pool, rr_linmix_pool = _fit_linmix_pooled()
+    rc_fa_lm, rr_fa_lm = _fit_linmix_tier(y_fa_u, p_fa_u)
+    rc_sv_lm, rr_sv_lm = _fit_linmix_tier(y_sv_u, p_sv_u)
+    v_linmix_sep = {
+        c: float(rc_fa_lm[ci] * ((1.0 - h27[c]) + rr_fa_lm * h27[c])
+                 + rc_sv_lm[ci] * ((1.0 - h27[c]) + rr_sv_lm * h27[c]))
+        for ci, c in enumerate(cells)
+    }
+
     variants = dict(
         V_S1_gold_joint_cr=gold,
         V_S1_sep_union=v_sep_union,
@@ -738,6 +793,8 @@ def fit_step1(data):
         V_S1_sev_invariance=v_sev_inv,
         V_S1_lin_lock_cr=v_lin_lock,
         V_S1_off_group_cr=v_off_grp,
+        V_S1_linear_mix_cr=v_linmix_pool,
+        V_S1_linear_mix_sep=v_linmix_sep,
     )
 
     # Shortcuts
@@ -747,6 +804,51 @@ def fit_step1(data):
     naive_ehs = {c: float(np.exp(al_raw[ci] + bh_raw * h27[c])) for ci, c in enumerate(cells)}
     al_uni, bh_uni = _fit_poisson_offset(c_idx, h_vec, np.log(hrs_k), y_uni, nc)
     ofs_union = {c: float(np.exp(al_uni[ci] + bh_uni * h27[c])) for ci, c in enumerate(cells)}
+
+    # Officer-only capture-recapture omitting plant_safety_calendar_2024_2026.csv (tier-stratified linear batch mix)
+    o_arr = np.array([r["off_idx"] for r in rows_all], dtype=int)
+    b_arr = np.array([r["lock_band"] for r in rows_all], dtype=int)
+    k_arr = np.array([r["fa_both"] for r in rows_all], dtype=float)
+    n_arr = np.array([r["cl_fa"] for r in rows_all], dtype=float)
+    p_off_nolock = np.array([float(np.sum(k_arr[o_arr == oi]) / max(float(np.sum(n_arr[o_arr == oi])), 1.0)) for oi in range(n_off)])
+    p_uni_nolock = 1.0 - (1.0 - p_off_nolock[o_arr]) * (1.0 - cap_all["p_cl_fa"])
+    rc_fa_nl, rr_fa_nl = _fit_linmix_tier(y_fa_u, p_uni_nolock)
+    rc_sv_nl, rr_sv_nl = _fit_linmix_tier(y_sv_u, p_sv_u)
+    off_only_nolock = {
+        c: float(rc_fa_nl[ci] * ((1.0 - h27[c]) + rr_fa_nl * h27[c])
+                 + rc_sv_nl[ci] * ((1.0 - h27[c]) + rr_sv_nl * h27[c]))
+        for ci, c in enumerate(cells)
+    }
+
+    # Exact lock-window capture heterogeneity LRT across 12 officers x 3 lock bands and standard officers (hi_offs)
+    ll_off_only = 0.0
+    ll_off_lock = 0.0
+    for oi in range(n_off):
+        mk = (o_arr == oi)
+        k0, n0 = float(np.sum(k_arr[mk])), float(np.sum(n_arr[mk]))
+        p0 = min(max(k0 / max(n0, 1.0), 1e-9), 1.0 - 1e-9)
+        ll_off_only += k0 * np.log(p0) + (n0 - k0) * np.log(1.0 - p0)
+        for b in (0, 1, 2):
+            mb = mk & (b_arr == b)
+            kb, nb = float(np.sum(k_arr[mb])), float(np.sum(n_arr[mb]))
+            if nb > 0:
+                pb = min(max(kb / nb, 1e-9), 1.0 - 1e-9)
+                ll_off_lock += kb * np.log(pb) + (nb - kb) * np.log(1.0 - pb)
+    lrt_12x3_chi2 = 2.0 * (ll_off_lock - ll_off_only)
+
+    hi_mask = np.isin(o_arr, sorted(hi_offs))
+    k_hi_all, n_hi_all = float(np.sum(k_arr[hi_mask])), float(np.sum(n_arr[hi_mask]))
+    p_hi_pool = k_hi_all / max(n_hi_all, 1.0)
+    ll_hi_0 = k_hi_all * np.log(p_hi_pool) + (n_hi_all - k_hi_all) * np.log(1.0 - p_hi_pool)
+    ll_hi_1 = 0.0
+    hi_band_p = {}
+    for b in (0, 1, 2):
+        mb = hi_mask & (b_arr == b)
+        kb, nb = float(np.sum(k_arr[mb])), float(np.sum(n_arr[mb]))
+        pb = kb / max(nb, 1.0)
+        hi_band_p[b] = pb
+        ll_hi_1 += kb * np.log(pb) + (nb - kb) * np.log(1.0 - pb)
+    lrt_hi_2dnll = 2.0 * (ll_hi_1 - ll_hi_0)
 
     obs26 = {}
     for ci, c in enumerate(cells):
@@ -787,10 +889,22 @@ def fit_step1(data):
         p_off_std_mean=float(np.mean([p_off_vec[i] for i in hi_offs])),
         mask_1d_lock=[round(r_b0, 2), round(r_b2, 2)],
         mask_1d_off=[round(r_low_off, 2), round(r_hi_off, 2)],
+        rr_linmix_pool=round(rr_linmix_pool, 3),
+        rr_fa_off_only=round(rr_fa_nl, 2),
+        rr_sv_off_only=round(rr_sv_nl, 2),
+        lrt_12x3_chi2=round(lrt_12x3_chi2, 1),
+        lrt_off07_12_2dnll=round(lrt_hi_2dnll, 1),
+        off07_12_p_0_7d_pct=round(100.0 * hi_band_p[0], 1),
+        off07_12_p_8_21d_pct=round(100.0 * hi_band_p[1], 1),
+        off07_12_p_22d_pct=round(100.0 * hi_band_p[2], 1),
+        off07_12_ratio=round(hi_band_p[2] / max(hi_band_p[0], 1e-6), 2),
         obs26=obs26,
         h26_cell=h26_cell,
     )
-    shortcuts = dict(direct=obs26, rigorous=naive_ehs, ofs=ofs_union, cutoff=cutoff_s1, over=over_s1)
+    shortcuts = dict(
+        direct=obs26, rigorous=naive_ehs, ofs=ofs_union,
+        cutoff=cutoff_s1, over=over_s1, officer_only_nolock=off_only_nolock,
+    )
     return gold, variants, meta, shortcuts
 
 
@@ -1213,6 +1327,30 @@ def fit_step3(data):
     a_2526, _ = _fit_wear_curve(sc_2526, form="power")
     h_2526, _ = _fit_dose_response(wks_2526, a_2526, form="a8_power")
 
+    # Piecewise post-90d overdue-day / >3.5 h/shift campaign tooling hazard (all 4,935 events + MES-dated 4,743 check)
+    u3_all = np.array([r["u_days"] for r in wks_all], dtype=float)
+    t3_all = np.array([r["t_hrs"] for r in wks_all], dtype=float)
+    hk3_all = np.array([r["hours"] / 1000.0 for r in wks_all], dtype=float)
+    y3_all = np.array([r["vib_events"] for r in wks_all], dtype=float)
+    y3_mes = np.array([r["vib_events_mes"] for r in wks_all], dtype=float)
+    over90_all = np.maximum(u3_all - 90.0, 0.0) * (t3_all > 3.5)
+
+    def _fit_pw90(y_vec):
+        def nll(p):
+            lam = hk3_all * (np.exp(p[0]) + np.exp(p[1]) * over90_all)
+            return float(np.sum(lam - y_vec * np.log(np.maximum(lam, 1e-12))))
+        r_opt = minimize(nll, [np.log(2.3), np.log(0.55)], method="Nelder-Mead", options={"maxiter": 4000})
+        r0, sl = float(np.exp(r_opt.x[0])), float(np.exp(r_opt.x[1]))
+        proj = {
+            c: float(np.mean(r0 + sl * np.maximum(data["s3_2027_sched"][c]["u_wk"] - 90.0, 0.0)
+                             * (data["s3_2027_sched"][c]["t_wk"] > 3.5)))
+            for c in cells
+        }
+        return proj, r0, sl
+
+    v_pw90_all, r0_pw_all, sl_pw_all = _fit_pw90(y3_all)
+    v_pw90_mes, r0_pw_mes, sl_pw_mes = _fit_pw90(y3_mes)
+
     variants = dict(
         V_S3_gold_pow_a8=gold,
         V_S3_quad_wear=proj_s3(a_quad, _fit_dose_response(wks_all, a_quad, form="a8_power")[0]),
@@ -1225,6 +1363,7 @@ def fit_step3(data):
         V_S3_rec2526=proj_s3(a_2526, h_2526),
         V_S3_fixed_iso_250=proj_s3(a_pow, h_250),
         V_S3_daily_eval=proj_s3(a_pow, h_pow, daily=True),
+        V_S3_piecewise_90d=v_pw90_all,
     )
 
     # Empirical proof that routine lubrication/switch checks do NOT reset bearing wear
@@ -1287,6 +1426,8 @@ def fit_step3(data):
         frac_sc_post18=frac_sc_post18,
         r_base=float(p_dose[0]), k_dose=float(p_dose[1]), a8_thresh=float(p_dose[2]), p_dose=float(p_dose[3]),
         raw_sc_mean={c: round(v, 2) for c, v in raw_sc_mean.items()},
+        piecewise_90d_mes={c: round(v, 2) for c, v in v_pw90_mes.items()},
+        piecewise_90d_mes_drop_pct=round(100.0 * (r0_pw_all - r0_pw_mes) / max(r0_pw_all, 1e-6), 1),
         obs26=obs26,
         sched_diag=sched_diag,
     )
@@ -1319,7 +1460,28 @@ def run_falsification_2026(data):
     rc_hi, rc_lo = float(np.sum(y24_e[mk24]) / np.sum(hk24[mk24])), float(np.sum(y24_e[~mk24]) / np.sum(hk24[~mk24]))
     p_cl_tot_24 = (1.0 - m24["p_sev"]) * cap_24["p_cl_fa"] + m24["p_sev"] * cap_24["p_cl_sev"]
 
-    f1_e = {k: [] for k in ("golden", "rigorous", "ofs", "direct", "cutoff", "over")}
+    # Officer-only no-lock CR trained on 2024-2025 for 2026 held-out F1 check
+    o24 = np.array([r["off_idx"] for r in w1_2425], dtype=int)
+    k24 = np.array([r["fa_both"] for r in w1_2425], dtype=float)
+    n24 = np.array([r["cl_fa"] for r in w1_2425], dtype=float)
+    po24 = np.array([float(np.sum(k24[o24 == oi]) / max(float(np.sum(n24[o24 == oi])), 1.0)) for oi in range(n_off)])
+    pu24_nl = 1.0 - (1.0 - po24[o24]) * (1.0 - cap_24["p_cl_fa"])
+    yf24 = np.array([r["union_fa"] for r in w1_2425], dtype=float)
+    ys24 = np.array([r["union_sev"] for r in w1_2425], dtype=float)
+
+    def _fit_lt24(y_v, p_cap):
+        def fn(p):
+            rc = np.exp(p[:nc])
+            rr = np.exp(p[nc])
+            mu = hk24 * p_cap * rc[c24] * ((1.0 - h24) + rr * h24)
+            return float(np.sum(mu - y_v * np.log(np.maximum(mu, 1e-12))))
+        ro = minimize(fn, np.concatenate([np.full(nc, 0.5), [np.log(4.5)]]), method="L-BFGS-B")
+        return np.exp(ro.x[:nc]), float(np.exp(ro.x[nc]))
+
+    rc_fa24_nl, rr_fa24_nl = _fit_lt24(yf24, pu24_nl)
+    rc_sv24_nl, rr_sv24_nl = _fit_lt24(ys24, cap_24["p_union_sev"])
+
+    f1_e = {k: [] for k in ("golden", "rigorous", "ofs", "direct", "cutoff", "over", "officer_only_nolock")}
     for ci, c in enumerate(cells):
         tr24 = 1000.0 * sum(r["ehs_tot"] for r in w1_2425 if r["cell_idx"] == ci) / sum(r["hours"] for r in w1_2425 if r["cell_idx"] == ci)
         al_c = m24["alpha"][c]
@@ -1331,12 +1493,20 @@ def run_falsification_2026(data):
             pr = sum((r["hours"] / 1000.0) * np.exp(al_r24[ci] + bh_r24 * r["heavy_share"]) for r in sub) / hk
             pu = sum((r["hours"] / 1000.0) * np.exp(al_u24[ci] + bh_u24 * r["heavy_share"]) for r in sub) / hk
             pc = sum((r["hours"] / 1000.0) * (rc_hi if r["heavy_share"] >= 0.50 else rc_lo) for r in sub) / hk
+            poff = sum(
+                (r["hours"] / 1000.0) * (
+                    rc_fa24_nl[ci] * ((1.0 - r["heavy_share"]) + rr_fa24_nl * r["heavy_share"])
+                    + rc_sv24_nl[ci] * ((1.0 - r["heavy_share"]) + rr_sv24_nl * r["heavy_share"])
+                )
+                for r in sub
+            ) / hk
             f1_e["golden"].append(pg - y_obs)
             f1_e["rigorous"].append(pr - y_obs)
             f1_e["ofs"].append(pu - y_obs)
             f1_e["direct"].append(tr24 - y_obs)
             f1_e["cutoff"].append(pc - y_obs)
             f1_e["over"].append(pg * 1.40 - y_obs)
+            f1_e["officer_only_nolock"].append(poff - y_obs)
     f1_mse = {k: float(np.mean(np.square(v))) for k, v in f1_e.items()}
     f1_mae = {k: float(np.mean(np.abs(v))) for k, v in f1_e.items()}
 
@@ -1446,7 +1616,7 @@ def run_all(target_dir=TARGET_DIR):
     ]:
         variants[jk] = dict(s1=s1_vars[k1], s2=s2_vars[k2], s3=s3_vars[k3], tot=_comb(s1_vars[k1], s2_vars[k2], s3_vars[k3]))
 
-    # Full Cartesian sweep across ALL S1 x S2 x S3 blind variants (11 x 17 x 11 = 2,057 combos)
+    # Full Cartesian sweep across ALL S1 x S2 x S3 blind variants (13 x 17 x 12 = 2,652 combos)
     n_combos, n_flips, n_ch_flips = 0, 0, 0
     worst_margin = 999.0
     for v1 in s1_vars.values():
@@ -1481,6 +1651,7 @@ def run_all(target_dir=TARGET_DIR):
         ofs_S1=dict(s1=s1_sh["ofs"], s2=s2_gold, s3=s3_gold, tot=_comb(s1_sh["ofs"], s2_gold, s3_gold)),
         ofs_S2=dict(s1=s1_gold, s2=s2_sh["ofs"], s3=s3_gold, tot=_comb(s1_gold, s2_sh["ofs"], s3_gold)),
         ofs_S3=dict(s1=s1_gold, s2=s2_gold, s3=s3_sh["ofs"], tot=_comb(s1_gold, s2_gold, s3_sh["ofs"])),
+        officer_only_nolock=dict(s1=s1_sh["officer_only_nolock"], s2=s2_gold, s3=s3_gold, tot=_comb(s1_sh["officer_only_nolock"], s2_gold, s3_gold)),
         cutoff=dict(s1=s1_sh["cutoff"], s2=s2_sh["cutoff"], s3=s3_sh["cutoff"], tot=_comb(s1_sh["cutoff"], s2_sh["cutoff"], s3_sh["cutoff"])),
         generous=dict(s1=s1_sh["over"], s2=s2_sh["over"], s3=s3_sh["over"], tot=_comb(s1_sh["over"], s2_sh["over"], s3_sh["over"])),
     )
