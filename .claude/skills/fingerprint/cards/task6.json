@@ -1,151 +1,155 @@
 {
   "task": "task6",
   "project": "sulfur",
-  "architecture": "v9",
+  "architecture": "v10",
   "drawn": "2026-12-10",
   "domain": "general-statistics-data-science",
-  "subdomain": "exploratory-data-analysis-distribution-assessment",
+  "subdomain": "robustness-analysis",
   "client_domain": "general-statistics-data-science",
-  "niche": "Setouchi Precision Photonics K.K. 2027 Automotive Grade-1 qualification across seven Kansai optoelectronic wafer lines",
+  "niche": "Consorcio Acuicola Austral S.A. 2027 statutory biosecurity reserve allocation across seven southern Chilean marine salmonid fjord zones",
   "objective": "descriptive-distribution",
-  "shape": "10",
-  "answer_shape": "flagged-set",
+  "shape": "05",
+  "answer_shape": "allocation-sensitivity",
   "weight": "hard-to-measure",
-  "decision_type": "renew_replace_lapse",
-  "answer_unit": "set_of_items",
-  "scoring_unit": "other",
-  "answer": "Place AMA-06 (75.45/1k), HIM-04 (68.57/1k), and SAK-05 (76.99/1k) on Mandatory Line Remediation and grant Full Grade-1 Renewal to KOB-03 (45.58/1k), KYO-02 (48.77/1k), NAR-07 (43.30/1k), and OSA-01 (45.06/1k) against the 60.0 per 1,000 lots ceiling.",
-  "answer_source": "task6/generator/core.py, seed 60901",
+  "decision_type": "allocation_to_total",
+  "answer_unit": "currency",
+  "scoring_unit": "per active unit per period",
+  "answer": "Allocate USD 15.2M in total 2027 statutory biosecurity reserves across the seven fjord zones: Standard Tier (USD 0.8M each, <USD 75/cage) for CAL-01 (USD 62.16) and CIS-06 (USD 50.73); Enhanced Tier (USD 2.0M each, USD 75 to <USD 125/cage) for ANC-02 (USD 87.58), QUE-03 (USD 90.26), and MEL-05 (USD 109.33); and Intensive Tier (USD 3.8M each, >=USD 125/cage) for CHA-04 (USD 137.23) and AYS-07 (USD 153.22).",
+  "answer_source": "task6/generator/core.py, seed 60999",
   "gap": [
     "population",
-    "time"
+    "objective"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G17",
-    "G14",
-    "G2"
+    "G9",
+    "G6",
+    "G14"
   ],
   "gate_g": "method_or_model_selection",
-  "calibration_form": "none",
-  "stump_strategy": "classification_error",
+  "calibration_form": "gold_standard_subsample",
+  "stump_strategy": "composition_mix",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "close_out_summary",
+  "context_artifact": "filed_standard",
   "stump_class": "analytical",
-  "analyst_test": "A careful hurried pass counts raw or 1-way Empirical Bayes lot assay exceedances without cross-classified calibration-epoch variance deconvolution (OSA-01 jumps 15.11 to 100.45/1k), computes grade-stratified visual reject rates without sequential-MAR skip-lot inverse-propensity weighting (KYO-02 jumps 19.86 to 114.21/1k), and fits a daily summary Poisson GLM to burn-in faults without hourly ambient-load phase alignment (KOB-03 jumps 21.06 to 48.80/1k while AMA-06 drops 41.37 to 19.15/1k); it over-counts every open line 2.0x to 3.4x and falsely places all seven lines on Mandatory Remediation instead of three.",
-  "domain_test": "Every graded estimate is a core statistical distribution assessment quantity: upper-tail probability under cross-classified multiplicative calibration-epoch measurement error, population defect rate under sequential missing-at-random adaptive continuous sampling, and integrated nonlinear hazard under fine-grain joint bivariate exposure phase.",
+  "analyst_test": "A careful hurried pass trains a calibrated discriminative classifier P_ref(D | Z, C) on the sentinel qPCR reference archive (AUC ~0.81, ECE <0.005) and predicts mean posterior risk onto commercial zones without conditional label-shift prior adaptation (inflating CAL-01 from 4.47% to 17.79% and compressing CHA-04 from 36.28% to 22.09%), takes strain-stratified visual bio-audit rates or a day-level 2-state Binomial HMM without sequential-MAR lot-level IPW (inflating ANC-02 from 41.20/1k to 107.10/1k under GLM or collapsing CHA-04 from 23.95/1k to 10.22/1k and all graded zones by 25%-61% under day-HMM), and deletes discontinued wellboat-diversion rows after verifying covariate balance across biomass, depth, and year without non-proportional competing-risks hazard integration (collapsing Late-Loss QUE-03 from 39.41% to 17.67% and inflating Early-Loss MEL-05 from 38.48% to 59.04%); every route mis-tiers 3 to 4 zones and earns 10/100.",
+  "domain_test": "Every graded step is a core robustness-analysis and distribution-shift judgment: conditional label-shift deconvolution P(Z|D,C) versus discriminative covariate-shift shrinkage, sequential-MAR response-dependent sampling weighting versus post-outcome block-level HMM collider bias, and non-proportional competing-risks cause-specific hazard integration under route pre-emption.",
   "layer2_family": "estimation_fit",
-  "layer2_pattern": "own:cross_classified_calibration_epoch_deconvolution_with_sequential_mar_skip_lot_ipw_and_hourly_diurnal_joint_stress_integral",
+  "layer2_pattern": "own:conditional_label_shift_deconvolution_with_sequential_mar_bioaudit_ipw_and_nonproportional_competing_risks_preemption",
   "layer1": [
-    "legacy Q1-2024 line codes mapped through line_code_crosswalk.csv",
-    "exact duplicate assay ingestion and hourly telemetry export rows",
-    "non-calibration analyzer service rows (OPTICS_CLEAN, REAGENT_REFILL, FIRMWARE_CHECK) mixed with CALIBRATION_RESET rows",
-    "superseded DRAFT_2026 operating schedules alongside APPROVED_2027 schedules in operating_schedules_2027.xlsx"
+    "legacy 2024 zone codes mapped through zone_code_crosswalk.csv",
+    "exact duplicate ingestion rows in cage_bioscreening_2024_2026.csv and harvest_batch_roster_2024_2026.csv",
+    "non-terminal interim monitoring rows (MONITORING_HOLD) mixed with terminal exits in stress_episode_ledger_2024_2026.csv",
+    "superseded DRAFT_2026 deployment plans alongside APPROVED_2027 schedules in deployment_plan_2027.xlsx"
   ],
   "stakeholder_role": "not stated in the prompt",
-  "role_family": "research_desk",
-  "forum": "board_of_directors",
-  "forcing_event": "audit_or_inspection",
-  "org_family": "manufacturer",
+  "role_family": "statistical_office_head",
+  "forum": "trustees_or_governors",
+  "forcing_event": "budget_or_appropriation",
+  "org_family": "agriculture_or_food_producer",
   "world": {
-    "geography": "Japan (Kansai region: Osaka, Kyoto, Kobe, Himeji, Sakai, Amagasaki, Nara)",
-    "currency": "JPY",
-    "org_type": "optoelectronic wafer and micro-sensor manufacturer operating seven fabrication lines",
+    "geography": "Chile (Los Lagos and Aysen fjord regions: Calbuco, Ancud, Quellon, Chaiten, Melinka, Cisnes, Aysen)",
+    "currency": "USD",
+    "org_type": "marine salmonid aquaculture and biosecurity cooperative operating seven Patagonian fjord production zones",
     "invented_names": [
-      "Setouchi Precision Photonics K.K.",
-      "SPP-QA-2027",
-      "OSA-01",
-      "KYO-02",
-      "KOB-03",
-      "HIM-04",
-      "SAK-05",
-      "AMA-06",
-      "NAR-07"
+      "Consorcio Acuicola Austral S.A.",
+      "CAA-BIO-2027",
+      "Valdivia Reference Pathology Institute",
+      "CAL-01",
+      "ANC-02",
+      "QUE-03",
+      "CHA-04",
+      "MEL-05",
+      "CIS-06",
+      "AYS-07",
+      "SENT-NOR",
+      "SENT-CEN",
+      "SENT-SUR"
     ],
     "people": [
-      "Kenji Takahashi",
-      "Haruka Sato",
-      "Daiki Watanabe",
-      "Yumi Kobayashi",
-      "Takashi Nakamura"
+      "Rodrigo Fuentes",
+      "Camila Paredes",
+      "Matias Contreras",
+      "Valentina Rojas",
+      "Ignacio Valenzuela"
     ]
   },
   "spine": {
-    "file": "production_batch_roster_2024_2026.csv",
-    "rows": 210000,
-    "entity": "one row is one produced wafer lot on one fabrication line",
-    "grain": "wafer lot",
+    "file": "harvest_batch_roster_2024_2026.csv",
+    "rows": 199472,
+    "entity": "one row is one sequentially harvested or transferred production batch in one fjord zone",
+    "grain": "production batch",
     "source": "synthetic"
   },
   "deliverables": [
-    "spp_2027_line_qualification.xlsx"
+    "caa_2027_reserve_allocation.csv",
+    "caa_2027_biosecurity_reserve_model.xlsx"
   ],
   "opening_move": "question-first",
-  "question_form": "whether",
+  "question_form": "how-much",
   "shell": {
-    "question form": "whether",
-    "second-sentence opener": "commit",
-    "deliverable set": "xlsx"
+    "question form": "how-much",
+    "second-sentence opener": "report",
+    "deliverable set": "csv+xlsx"
   },
-  "driver": "Three independent exception rates per thousand units are each inflated by a distinct 1D-masked statistical distortion in disjoint operational records and summed against a qualification ceiling. First, repeated lot measurements share zero-mean random gain offsets reset at equipment calibrations logged in a separate maintenance register, so within-lot variance cancels the shared offset and both raw tail counts and one-way variance deconvolution over-count true upper-tail exceedances while plug-in shrunken point estimates under-count them. Second, stochastic continuous sampling raises inspection probability sharply after a rejected lot during autocorrelated excursions, so both raw and grade-stratified inspected rates over-count true defect rates until corrected by sequential missing-at-random inverse-propensity weighting or ignorable-missingness state-space estimation. Third, daily fault counts follow an hourly nonlinear joint exposure to ambient temperature and operating load whose diurnal correlation reverses under approved forward shift schedules with identical daily marginal distributions, so daily and additive-marginal regressions over-count night-shifted lines.",
-  "driver_concrete": "Setouchi Precision Photonics K.K. qualifies seven Kansai wafer lines against a 60.0 per 1,000 lots 2027 exception ceiling summing three disjoint streams: (S1) assay out-of-spec lots >20.0 ppm after cross-classified analyzer calibration-epoch gain deconvolution (OSA-01 15.11 vs rigorous 1-way EB 100.45), (S2) visual-inspection rejected lots under 2027 grade mix after sequential-MAR stochastic Dodge CSP-1 IPW (KYO-02 19.86 vs grade GLM 114.21), and (S3) burn-in stress fault lots under 2027 hourly shift schedules and reference ambient profiles deconvolved from daily faults (KOB-03 21.06 vs daily GLM 48.80; AMA-06 41.37 vs daily GLM 19.15). Golden places 3 lines on Remediation (AMA-06 75.45, HIM-04 68.57, SAK-05 76.99) and renews 4 (KOB-03 45.58, KYO-02 48.77, NAR-07 43.30, OSA-01 45.06); both direct and rigorous-standard routes falsely flag all 7 lines.",
-  "stump": "Three all-hard independent steps (S1 cross-classified calibration-epoch variance deconvolution opening OSA-01, S2 sequential-MAR stochastic Dodge CSP-1 skip-lot IPW/HMM opening KYO-02, S3 daily-sum hourly ambient-load joint phase integral opening KOB-03 and AMA-06); reflex and rigorous earn 10/100, any two hard steps lost earn 35/100, and all 729 Cartesian variants hold the exact 3-line Remediation call with nearest margin 2.97x spread.",
+  "driver": "Three independent 2027 biological-loss risk distributions sit behind disjoint observation distortions across seven fjord zones and sum into statutory per-cohort reserve burdens placed into three reserve tiers. First, non-destructive multi-channel optical and eDNA screenings reflect latent pathogen status plus local water-column hydrography while destructive qPCR confirmation exists only at three disjoint sentinel stations with different baseline prevalences, so calibrated discriminative classifiers suffer Bayes prior shrinkage in both directions while unconditional prior-shift adjustment mistakes hydrographic mix differences for prevalence shifts. Second, sequential visual bio-audit sampling surges after any rejected batch for six clean checks during autocorrelated excursions on top of substantial baseline rates, inflating strain-stratified rates while causing day-level exchangeable Binomial HMMs to collapse every graded zone downward. Third, an emergency live-wellboat diversion program permanently closing before 2027 was covariate-balanced across biomass, depth, and year yet pre-empted open stress episodes mid-spell while recovery and mortality hazards follow opposite-signed non-proportional Weibull shapes reversing across zones, so complete-case deletion understates Late-Loss zones and overstates Early-Loss zones.",
+  "driver_concrete": "Consorcio Acuicola Austral S.A. allocates USD 15.2M in 2027 statutory biosecurity reserves across seven Los Lagos and Aysen fjord zones against USD 75 and USD 125 per stocked cohort tier lines by summing three disjoint streams: (S1) 2027 subclinical qPCR-positive prevalence (%) via conditional label-shift deconvolution per hydrographic regime (CAL-01 4.47% vs discriminative 17.79%; CHA-04 36.28% vs discriminative 22.09%), (S2) 2027 visual bio-audit rejection rate (/1k) via sequential-MAR lot-level IPW/AIPW/HMM (ANC-02 41.20/1k vs strain GLM 107.10/1k and day-HMM 31.03/1k; MEL-05 30.97/1k vs day-HMM 12.06/1k; AYS-07 44.58/1k vs day-HMM 25.21/1k), and (S3) 2027 post-closure acute-stress mortality probability (%) via competing-risks cause-specific hazard integration after wellboat diversion expiry (QUE-03 39.41% vs deletion 17.67%; MEL-05 38.48% vs deletion 59.04%). Golden places CAL-01 and CIS-06 in Standard (USD 0.8M), ANC-02, QUE-03, and MEL-05 in Enhanced (USD 2.0M), and CHA-04 and AYS-07 in Intensive (USD 3.8M).",
+  "stump": "Three all-hard independent distribution-shift steps (S1 conditional label-shift deconvolution opening CAL-01, S2 hardened sequential-MAR adaptive bio-audit IPW/HMM opening ANC-02 and crushing day-HMM 0/3, S3 non-proportional competing-risks cause-specific hazards opening QUE-03); reflex, rigorous, and frontier combined (discriminative + day-HMM + deletion) each earn 10/100, any two hard steps lost earn 35/100, and all 1,728 Cartesian variants hold the exact tier allocation with nearest margin 3.23x spread.",
   "differentiation": {
-    "task19": "task19 rebuilds an unrecorded population count via dual-system capture-recapture and verified linkage miss rates; task6 v9 estimates three independent fabrication-line exception rates per 1,000 lots via cross-classified calibration-epoch deconvolution, sequential-MAR stochastic Dodge CSP-1 IPW, and daily-sum hourly ambient-load phase integration."
+    "task19": "task19 estimates an unrecorded population size via dual-system capture-recapture and linkage miss rates; task6 v10 estimates three independent biological-loss distributions via conditional label-shift deconvolution, hardened sequential-MAR adaptive sampling, and non-proportional competing-risks hazard integration.",
+    "ag_task12": "ag_task12 prices SME credit recoveries for a French servicer via offer-selection mixture MLE and utilization drawdown curves; task6 v10 sets Chilean aquaculture biosecurity reserves via conditional multivariate sensor label-shift deconvolution, sequential-MAR bio-audit sampling, and opposite-signed Weibull competing risks under discontinued live-wellboat diversion."
   },
   "chain_signature": [
     "assembly-reconciliation",
     "missingness-measurement",
-    "investigation-loops",
     "modeling",
     "validation",
+    "uncertainty",
     "synthesis"
   ],
-  "results": "R1 archive conformance; R2 Step 1 deconvolved assay OOS rate (OSA-01, HIM-04, SAK-05); R3 Step 2 sequential-MAR visual reject rate (KYO-02, SAK-05, OSA-01); R4 Step 3 hourly coincident burn-in fault rate (KOB-03, OSA-01, AMA-06); R5 2026 native-unit falsification (F1, F2, F3); R6 2027 Grade-1 qualification recommendation",
-  "one_fact_test": "Once told each mechanism in one sentence, the obvious one-step fix still fails both the step bands and the call: raw epoch-mean subtraction on S1 (hub-composition confounding leaves OSA-01 at 49.76 vs 15.11 and flips OSA-01 to Remediation), 1-step prev-reject IPW on S2 (ignores clearing streaks 1..5, leaves KYO-02 at 63.11 vs 19.86 and flips KYO-02 to Remediation), and binary coincident peak-hour counts T>24 & L>0.70 on S3 (ignores baseline floor and continuous exponential ramp, loses 0/3 S3 graded figures).",
+  "results": "R1 archive conformance; R2 Step 1 conditional label-shift qPCR prevalence (CAL-01, QUE-03, CHA-04); R3 Step 2 sequential-MAR visual bio-audit rejection rate (ANC-02, MEL-05, AYS-07); R4 Step 3 post-closure competing-risks stress mortality probability (QUE-03, CAL-01, MEL-05); R5 2026 native-unit falsification (F1, F2, F3); R6 2027 biosecurity reserve tier allocation (USD 15.2M total)",
+  "one_fact_test": "Once told each mechanism in one sentence, the obvious one-step fix still misses the call and keeps 0% of its step: unconditional label-shift SLD-EM ignoring hydrography on S1 (misreads oceanic/estuarine baseline shift, placing CAL-01 at 19.81% and CHA-04 at 18.32%), 1-step prev-reject IPW on S2 (ignores clearing streaks 1..5, placing ANC-02 at 82.73/1k and AYS-07 at 68.82/1k), and coarse 2-bin median-duration splitting on S3 (misses continuous Weibull hazard crossover, placing QUE-03 at 21.92% and MEL-05 at 57.55%).",
   "doctrine": "independent-steps-2026-12-07",
   "depth_level": 5,
   "skeleton": {
-    "decision_form": "certify_figure_against_line",
-    "answer_pattern": "naive_set_overfunds",
+    "decision_form": "allocation_under_budget",
+    "answer_pattern": "each_correction_alone_flips",
     "lessons": [
-      "measurement_error_attenuation",
-      "assignment_odds_by_group",
-      "selection_on_peak_baseline",
-      "exposure_basis_decoupled",
-      "repeated_exposure_response"
+      "route_pre_emption",
+      "competing_risks",
+      "source_bias_calibrated_on_checked_cases",
+      "label_observed_by_outcome"
     ],
     "mechanisms": [
-      "random_zero_mean_calibration_epoch_gain_offsets",
-      "within_lot_replicates_cancel_shared_epoch_offset",
-      "stochastic_dodge_csp1_heightened_surveillance_on_autocorrelated_excursions",
-      "sequential_mar_inspection_propensity_by_clean_streak",
-      "hourly_joint_ambient_load_stress_deconvolved_from_daily_faults",
-      "diurnal_phase_reversal_under_identical_daily_marginals"
+      "hydrographic_conditional_label_shift_optical_edna_sensors",
+      "sentinel_prior_shrinkage_on_commercial_fjord_zones",
+      "non_zero_calm_baseline_csp1_bioaudit_collider_bias",
+      "opposite_signed_weibull_recovery_vs_mortality_hazards",
+      "covariate_balanced_discontinued_wellboat_diversion_preemption"
     ],
     "detection": [
-      "second_source_at_other_grain",
-      "units_move_together",
-      "residual_by_subgroup",
+      "naive_depends_on_what_it_should_not",
+      "record_time_against_event_time",
       "back_test_on_held_out_period"
     ],
     "moves": [
-      "variance_components",
-      "inverse_inclusion_weights",
-      "rate_on_driver_exposure",
+      "prior_shift_reestimate_on_unlabelled",
+      "competing_risks_estimator",
+      "censored_survival_model",
+      "stratify_by_mix_and_reweight_to_target",
       "variant_sweep_holds_call"
     ],
     "file_roles": [
       "governing_standard",
       "primary_record",
-      "second_grain_source",
-      "event_timeline",
+      "panel_or_survey_sample",
+      "sampling_dispositions",
       "schedule_or_plan",
-      "frame_or_roster",
+      "crosswalk_or_migration_map",
       "unused_distractor"
     ]
   },
@@ -453,6 +457,78 @@
       },
       "architecture": "v8 (Brynmor County Borough Council 2027 heating-engineer establishment: lease-boiler hazard in age and gas use, check-raised repairs on an in-house list of nine, heat-pump call-outs from commissioned cohorts)",
       "fate": "spent 2026-12-09 on platform run 1 (~83 to 92/100, exact 15-engineer call landed; reflexes R121-R123 logged)"
+    },
+    {
+      "architecture": "v9 (Setouchi Precision Photonics K.K. 2027 Automotive Grade-1 wafer-line qualification: calibration-epoch lognormal assay deconvolution, sequential-MAR Dodge CSP-1 visual QC, hourly ambient-load burn-in stress integral)",
+      "drawn": "2026-12-10",
+      "domain": "general-statistics-data-science",
+      "subdomain": "exploratory-data-analysis-distribution-assessment",
+      "objective": "descriptive-distribution",
+      "shape": "10",
+      "decision_type": "renew_replace_lapse",
+      "answer_unit": "set_of_items",
+      "gap": [
+        "population",
+        "time"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G17",
+        "G14",
+        "G2"
+      ],
+      "gate_g": "method_or_model_selection",
+      "stump_strategy": "classification_error",
+      "role_family": "research_desk",
+      "forum": "board_of_directors",
+      "forcing_event": "audit_or_inspection",
+      "org_family": "manufacturer",
+      "driver": "Three independent exception rates per thousand units are each inflated by a distinct 1D-masked statistical distortion in disjoint operational records and summed against a qualification ceiling. First, repeated lot measurements share zero-mean random gain offsets reset at equipment calibrations logged in a separate maintenance register, so within-lot variance cancels the shared offset and both raw tail counts and one-way variance deconvolution over-count true upper-tail exceedances while plug-in shrunken point estimates under-count them. Second, stochastic continuous sampling raises inspection probability sharply after a rejected lot during autocorrelated excursions, so both raw and grade-stratified inspected rates over-count true defect rates until corrected by sequential missing-at-random inverse-propensity weighting or ignorable-missingness state-space estimation. Third, daily fault counts follow an hourly nonlinear joint exposure to ambient temperature and operating load whose diurnal correlation reverses under approved forward shift schedules with identical daily marginal distributions, so daily and additive-marginal regressions over-count night-shifted lines.",
+      "driver_concrete": "Setouchi Precision Photonics K.K. qualifies seven Kansai wafer lines against a 60.0 per 1,000 lots 2027 exception ceiling summing three disjoint streams: (S1) assay out-of-spec lots >20.0 ppm after cross-classified analyzer calibration-epoch gain deconvolution (OSA-01 15.11 vs rigorous 1-way EB 100.45), (S2) visual-inspection rejected lots under 2027 grade mix after sequential-MAR stochastic Dodge CSP-1 IPW (KYO-02 19.86 vs grade GLM 114.21), and (S3) burn-in stress fault lots under 2027 hourly shift schedules and reference ambient profiles deconvolved from daily faults (KOB-03 21.06 vs daily GLM 48.80; AMA-06 41.37 vs daily GLM 19.15). Golden places 3 lines on Remediation (AMA-06 75.45, HIM-04 68.57, SAK-05 76.99) and renews 4 (KOB-03 45.58, KYO-02 48.77, NAR-07 43.30, OSA-01 45.06); both direct and rigorous-standard routes falsely flag all 7 lines.",
+      "stump": "Three all-hard independent steps (S1 cross-classified calibration-epoch variance deconvolution opening OSA-01, S2 sequential-MAR stochastic Dodge CSP-1 skip-lot IPW/HMM opening KYO-02, S3 daily-sum hourly ambient-load joint phase integral opening KOB-03 and AMA-06); reflex and rigorous earn 10/100, any two hard steps lost earn 35/100, and all 729 Cartesian variants hold the exact 3-line Remediation call with nearest margin 2.97x spread.",
+      "skeleton": {
+        "decision_form": "certify_figure_against_line",
+        "answer_pattern": "naive_set_overfunds",
+        "lessons": [
+          "measurement_error_attenuation",
+          "assignment_odds_by_group",
+          "selection_on_peak_baseline",
+          "exposure_basis_decoupled",
+          "repeated_exposure_response"
+        ],
+        "mechanisms": [
+          "random_zero_mean_calibration_epoch_gain_offsets",
+          "within_lot_replicates_cancel_shared_epoch_offset",
+          "stochastic_dodge_csp1_heightened_surveillance_on_autocorrelated_excursions",
+          "sequential_mar_inspection_propensity_by_clean_streak",
+          "hourly_joint_ambient_load_stress_deconvolved_from_daily_faults",
+          "diurnal_phase_reversal_under_identical_daily_marginals"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "units_move_together",
+          "residual_by_subgroup",
+          "back_test_on_held_out_period"
+        ],
+        "moves": [
+          "variance_components",
+          "inverse_inclusion_weights",
+          "rate_on_driver_exposure",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "event_timeline",
+          "schedule_or_plan",
+          "frame_or_roster",
+          "unused_distractor"
+        ]
+      },
+      "fate": "spent 2026-12-10 on platform run 1 (0.60/100: solver cracked Step 1 cross-classified calibration-reset EM R128 and Step 3 hourly load-temperature threshold logit R129, failed Step 2 sequential-MAR CSP-1 via day-level Binomial HMM L122; KYO-02 near-zero calm rate also masked day-HMM attenuation)"
     }
   ],
   "lineage_shells": [
@@ -484,7 +560,12 @@
       "question form": "how-many",
       "second-sentence opener": "on",
       "deliverable set": "csv+xlsx"
+    },
+    {
+      "question form": "whether",
+      "second-sentence opener": "commit",
+      "deliverable set": "xlsx"
     }
   ],
-  "registered": "2026-12-10T04:14:47Z"
+  "registered": "2026-12-10T23:42:07Z"
 }

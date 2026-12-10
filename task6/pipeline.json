@@ -1,39 +1,13 @@
 {
  "task": "task6",
- "status": "RUNS",
+ "status": "DESIGN",
  "domain": "general-statistics-data-science",
  "objective": "descriptive-distribution",
- "stage": 6,
- "stage_name": "runs",
+ "stage": 2,
+ "stage_name": "design",
  "updated": "2026-12-10",
- "stump": "Three all-hard 1D-masked independent steps on Setouchi Precision Photonics K.K. (seed 60901): S1 cross-classified analyzer calibration-epoch variance deconvolution (OSA-01), S2 sequential-MAR stochastic Dodge CSP-1 skip-lot IPW/HMM (KYO-02), S3 daily-sum hourly ambient-load phase integral (KOB-03, AMA-06); CORE PASS level 5, 0/729 Cartesian flips, nearest margin 2.97x spread, reflex/rigorous 10/100.",
- "architecture": 9,
+ "architecture": 10,
  "loops": 0,
- "precut": {
-  "exit": 0,
-  "date": "2026-12-10",
-  "note": "111 checks, 0 FAIL, 1 WARN (effort.json pending stage 3); corelib level 5; voice-check exit 0 (0 WARN); construction_tells 0 tells"
- },
- "leak": {
-  "leak_py": "REVIEW (exit 1, 2026-12-10: only Sweep 4 generic words in SPP-QA-2027 PDF; sweeps 1,2,3,5,6,7,8,9,10,11,12 clean/PASS)",
-  "reader": "CLEAN (2026-12-10: Q1-Q6 zero leaks, zero method announcements, zero ranking artifacts, zero one-thing shortcuts; Sweep 4 ruled harmless)",
-  "verdict": "REVIEW (harmless, reader clean)"
- },
- "duplicate_check": {
-  "heart": "WARN (0 BLOCK), 2026-12-10: skeleton PASS severity none across all builds/lineages/19 client skeletons; guard 0 BLOCK, max driver similarity 0.04, differentiated against task19 and ag_task3",
-  "surface": "PASS (exit 0, 2026-12-10)",
-  "nearest": "task28, task5 (v2), task22, ag_task3, task13 at 0.04 on the driver"
- },
- "judge": {
-  "verdict": "DETERMINISTIC",
-  "disposition": "APPROVE-equivalent after pass-2 prose consistency polish (pass-2 returned DETERMINISTIC, correctness=correct, decision_reproduces=yes, determinism=pinned, unpinned_forks=none, giveaways=none, 0/1188 Cartesian flips)",
-  "mode": "determinism",
-  "date": "2026-12-10",
-  "reports": [
-   "task6/determinism_check_report.md",
-   "task6/determinism_check_report_pass2.md"
-  ]
- },
  "returned": [
   {
    "date": "2026-10-28",
@@ -95,9 +69,16 @@
    "portal": "Architecture 8 (Brynmor heating engineers, seed 60801) platform run 1 landed the exact 15-engineer call (~83 to 92/100; R121-R123 logged)",
    "repair": "design (re-rooted to architecture 9: Setouchi Precision Photonics K.K.)",
    "commit": ""
+  },
+  {
+   "date": "2026-12-10",
+   "source": "runs",
+   "portal": "Architecture 9 (Setouchi Precision Photonics K.K., seed 60901) platform Response 1 failed Holistic Audit v6 at 0.60 (score 2): missed call (HIM-04 59.59 RENEW vs 68.57 REMEDIATE) and genuinely stumped on Step 2 sequential-MAR CSP-1 (0/25, L122), but cracked Step 1 calibration-epoch EM (25/25, R128) and Step 3 hourly load-temperature logit (25/25, R129).",
+   "repair": "design (re-root to architecture 10: three all-hard HLE-caliber analytical stumps, zero 1-to-1 curve/EM reflexes)",
+   "commit": "fc0310a"
   }
  ],
- "resume": "REDESIGN (arch 9 failed difficulty bar at 0.60: S2 stumped cold [L122], S1/S3 cracked [R128/R129]); keep/adapt validated S2 CSP-1 core and draw 2 fresh hard stumps in arch 10 via /build task6 from 2",
+ "resume": "/build task6 from 3",
  "approved": null,
  "approval_source": "the author's report of 2026-11-11 (approved on review; architecture 7 levelled up, the cut on file; the run scores are not in the repo), already filed in corpus/approved.json and the run record; confirmed by the author on 2026-11-13",
  "delivered": null,
@@ -113,10 +94,7 @@
  "portal_status": "RETURNED",
  "portal_status_date": "2026-11-22",
  "seed": "analytical_tasks/03_descriptive_distribution/DA18_quick-commerce-pilot-service-hours-population.md (header and Situation only)",
- "seed_world": 60901,
- "precut_exit": 0,
  "shipped": "2026-12-07",
- "call": "Place AMA-06 (75.45/1k), HIM-04 (68.57/1k), and SAK-05 (76.99/1k) on Mandatory Line Remediation and grant Full Grade-1 Renewal to KOB-03 (45.58/1k), KYO-02 (48.77/1k), NAR-07 (43.30/1k), and OSA-01 (45.06/1k) against the 60.0 per 1,000 lots ceiling; direct and rigorous standard routes over-count 2.2x-2.5x and falsely flag all seven lines.",
  "gates_at_ship": "checks 0 failures; verify PASS; rebuild byte-identical; figures_check 117 of 117; precut 61 checks 0 FAIL; voice-check exit 0; leak.py REVIEW (ruled harmless); leak reader clean on the shipped cut; determinism judge DETERMINISTIC, APPROVE; heart exit 0 (WARN gate_g repeat and overuse); surface exit 0, no promoted pair",
  "migrated_from": {
   "project": "Mark",
@@ -125,20 +103,18 @@
   "date": "2026-11-08",
   "note": "moved from Project Mark at the author's word: architecture 5 landed on the Mark portal and architecture 6 shipped there on 2026-11-07, pending; carried on here for the Sulfur bar"
  },
- "golden_zip_md5": "b25f08bd49eb76b0d111149e6d79cb51",
- "paper_pair": 10.0,
  "runs": {
-  "run1": 60,
+  "run1": null,
   "run2": null,
-  "average": 60.0,
-  "counterfactual_average": 60.0,
+  "average": null,
+  "counterfactual_average": null,
   "first_wrong_step": {
    "run1": "method_shortcut (v6: method_shortcut): aggregated sequential lot-level CSP-1 visual QC to production-day Binomial HMM + nonparametric day-weighted check, halving HIM-04 (8.25 vs 16.57) and OSA-01 (7.39 vs 15.44) and wrongly renewing HIM-04 at 59.59",
    "run2": ""
   },
-  "triage": "REDESIGN",
+  "triage": null,
   "recorded": "2026-12-10",
-  "note": "architecture 9 platform Response 1 (single-response mode) missed the call (HIM-04 59.59 RENEW vs 68.57 REMEDIATE) and was genuinely stumped on Step 2 (0/25 holistic v6; L122), but cracked Step 1 (25/25; R128) and Step 3 (25/25; R129) unprompted -> Holistic Audit v6 FAILED at 0.60 (>= 0.50); route REDESIGN",
+  "note": "archived arch 9 runs; architecture 10 in DRAWING",
   "history": [
    {
     "architecture": 6,
@@ -186,47 +162,22 @@
    "runs/arch6_round1_rubric.csv",
    "runs/arch6_round1_triage.md",
    "runs/arch8_round1_run1.md",
-   "runs/arch8_round1_triage.md"
+   "runs/arch8_round1_triage.md",
+   "runs/arch9_round1_run1.md",
+   "runs/arch9_round1_triage.md",
+   "runs/arch9_round1_holistic_v6.md"
   ],
   "single_response": true,
-  "files": [
-   "runs/run1.md"
-  ]
+  "files": []
  },
  "gates_at_reship": "gates.py task6, 2026-12-07 on the final cut: 10 gates, 0 FAIL, 4 WARN (precut: no generator/core.py, R2 upstream of four results, a near chain with task3, the variant battery line; voice: the written document and the question form; leak.py REVIEW, the same lines ruled harmless; heart: three WARNs); audit_containers 0 FAIL 0 WARN; generator checks all passed, verify PASS, goldens built twice byte-identical from the shipped pack; effort.py every row PASS (quick 11.0, careful 24.8, level 5, one stump lost 37, six distinct wrong lists over ten shortcuts)",
  "doctrine": "throughout",
- "chain": "S1 expected 2027 assay OOS lots per 1,000 lots >20.0 ppm (OSA-01 15.11, HIM-04 31.53, SAK-05 14.55; all 7 lines); S2 expected 2027 visual-inspection rejected lots per 1,000 lots at approved grade mix (KYO-02 19.86, SAK-05 42.11, OSA-01 15.44; all 7 lines); S3 expected 2027 burn-in stress fault lots per 1,000 lots at approved shift schedules and reference ambient (KOB-03 21.06, OSA-01 14.51, AMA-06 41.37; all 7 lines); Combine (ungraded): S1+S2+S3 evaluated unrounded against 60.0 ceiling -> REMEDIATE AMA-06 (75.45), HIM-04 (68.57), SAK-05 (76.99); RENEW KOB-03 (45.58), KYO-02 (48.77), NAR-07 (43.30), OSA-01 (45.06)",
- "effort": {
-  "source": "effort.py task6 --check-note on the cut pack (v6 rubric)",
-  "one_step_lost": 60,
-  "two_steps_lost": 35,
-  "reflex": 10,
-  "rigorous": 10,
-  "run_routes": {
-   "generous": 22,
-   "hedge": 10,
-   "cutoff": 10
-  },
-  "one_stump_fixed_alone": 35,
-  "largest_hint": "Visual QC inspections follow a stochastic continuous sampling schedule whose inspection probability surges after rejected lots during autocorrelated process excursions, inflating inspected defect rates across both product grades: rescues 1 of 6 results (R3 alone)",
-  "measured": {
-   "date": "2026-12-10",
-   "tool": "effort.py task6 --check-note on the cut pack",
-   "quick": 10.0,
-   "careful_but_hurried": 10.0,
-   "thorough": 100.0,
-   "level": 5,
-   "note_agrees": true
-  }
- },
  "level_up": {
   "date": "2026-11-09",
   "backup": "~/Documents/task6_arch7_backup_2026-11-09.zip",
   "why": "the shipped cut measured level 3 against the strong run (the weighting sentence rescued 3 to 4 of 6 on the run-calibrated pass)",
   "added": "the store's 31-day retention: the export begins at 12 December 10:00 and the dropped hours are counted at their load; 60 kept traces an hour; the getaway push moved to 16 December; a New Year sale on the evening of 28 December"
  },
- "prompt_md5": "6873f8138eed6e106bdb9cd6d9e15d5e",
- "submission_md5": "1250988fd99716c8e5fbcd907880f8e5",
  "freeze": {
   "date": "2026-12-07",
   "snapshot": "taken before the first edit of 2026-12-07",
@@ -346,16 +297,27 @@
   }
  ],
  "prompt_rewritten": false,
- "core": {
+ "precut": {
   "exit": 0,
-  "date": "2026-12-09",
-  "seed": 60801,
-  "level": 5,
-  "verdict": "CORE PASS level 5 task6 architecture 8 (seed 60801)",
-  "own_gates": "setting grid: 72 settings, none lands two of a step's figures (at most 1); strong-run grid: of 20 wrong forms only one-step fixes land the call alone (S1 proportional, S1 cutoff, S3 pooled, S3 cutoff), 0 of 133 pairs of two steps lost land it, 6 of 294 triples land it by offsetting errors (earning 25)",
-  "margins": "nearest approach 163 hours at Maes Derw (6.3 times its family spread 25.8); every member 3.5 times its spread or more"
+  "date": "2026-12-10",
+  "summary": "PASS  task6: 118 checks, 0 FAIL, 2 WARN (checks.py and effort.json owed at stage 3)"
  },
- "gates_at_build": "gates.py task6 --full, 2026-12-09: 14 gates, 0 FAIL, 3 WARN (leak REVIEW for the reader; heart WARN, no BLOCK; checks 100 assertions with one WARN, the round stock by area frozen in core.py); verify PASS on its own code path; two byte-identical rebuilds; containers 0 FAIL",
- "gates_at_ready": "gates.py task6 --full (2026-12-10): 15 gates, 0 FAIL, 2 WARN (precut PASS, effort PASS 10/100 level 5, tells PASS, voice PASS, leak WARN/REVIEW ruled harmless + reader clean, figures PASS 100%, stump PASS, steps PASS, containers PASS 0 FAIL 0 WARN, heart WARN 0 BLOCK, surface PASS, checks PASS 64/64, verify PASS + LibreOffice Calc formulas OK, rebuild PASS byte-identical, cut PASS); audit_containers.py task6 PASS 0 FAIL 0 WARN; guard.py validate 50 cards 0 invalid",
- "target_zip_md5": "febf5ea3452dedb171193487ecd765fe"
+ "core": {
+  "seed": 60999,
+  "level": 5,
+  "profile": "each",
+  "cartesian_variants": 1728,
+  "cartesian_flips": 0,
+  "worst_cartesian_margin": 7.46,
+  "nearest_margin_over_spread": 3.23,
+  "frontier_combined_v6": 10,
+  "frontier_day_hmm_graded_hits": 0,
+  "setting_grids": {
+   "S1_mult": 1,
+   "S2_gapK": 1,
+   "S2_mult": 1,
+   "S3_tcut": 0,
+   "S3_mult": 1
+  }
+ }
 }
