@@ -1,155 +1,257 @@
 {
   "task": "ag_task12",
   "project": "sulfur",
-  "architecture": "v3",
-  "drawn": "2026-12-08",
+  "architecture": "v4",
+  "drawn": "2026-12-09",
+  "slot_note": "re-root of ag_task12 after v3 reship single-response run scored 0.60 >= 0.50 (solving Step 2 unprompted via OLS and cracking Step 1 reactivation via 120-state Markov); fresh New Zealand mutual bank SME revolving credit-line expansion world under banking-credit-financial-risk / expected-credit-loss-provisioning and opportunity-sizing-decision; Level 5 core proved in generator/core.py (3 all-hard independent steps on zero-build open lessons, CORE PASS level 5 and AUDIT PASS on seed 4127)",
   "domain": "banking-credit-financial-risk",
   "client_domain": "banking-credit-financial-risk",
-  "subdomain": "collections-recovery",
-  "niche": "2027 retain-versus-sell valuation across seven Belgian regional distressed installment-credit portfolios combining dormant-payer reactivation cash inflows, transition-turnover servicing costs, and interval-censored stale credit-guarantee coverage",
+  "subdomain": "expected-credit-loss-provisioning",
+  "niche": "2027 flagship regional SME revolving credit-line expansion opportunity sizing across six New Zealand regional books under a single NZD 120 million capital allocation, estimating NZ IFRS 9 expected credit loss from opt-in excess-spread adverse selection (PD), post-plateau spillover into linked trade-finance and commercial-card sub-facilities (EAD multiple), and competing-risk economic LGD after discontinuing the 2020-2026 Crown SME Co-Guarantee Buyout route",
   "objective": "opportunity-sizing-decision",
-  "shape": "14",
-  "decision_type": "ranked_slate_under_cap",
-  "answer_unit": "rate_or_share",
+  "shape": "09",
+  "decision_type": "pick_one_of_n",
+  "answer_unit": "named_option",
+  "answer": "Allocate the single NZD 120 million 2027 flagship SME revolving credit-line expansion to WAIK-DAIRY (Waikato Dairy & Pastoral, projected 2027 net risk-adjusted return NZD 3.190 million, clearing #2 BOPL-HORT at NZD 2.450 million by NZD 0.739 million across all 2,744 Cartesian cross-specification variants); reject AUCK-TECH (NZD 2.425 million), HAWK-FOOD (NZD 2.400 million), TARA-ENERGY (NZD 2.291 million), and CANT-LOGI (NZD 1.708 million), and reject holding capital.",
+  "answer_source": "ag_task12/generator/core.py, seed 4127, golden 2027 net return ranking",
   "gap": [
     "objective",
+    "population",
     "time"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G13",
-    "G18",
-    "G15"
+    "G9",
+    "G14",
+    "G12"
   ],
-  "gate_g": "method_or_model_selection",
-  "calibration_form": "realised_outcome_roster",
-  "stump_strategy": "informative_censoring",
+  "gate_g": "binding_constraint",
+  "calibration_form": "none",
+  "stump_strategy": "composition_mix",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "close_out_summary",
+  "context_artifact": "operations_log",
   "stump_class": "analytical",
-  "analyst_test": "After cleaning all operational logs and reading the valuation policy literally, a careful analyst computes trailing-12m active-payer cash recovery with silent accounts treated as absorbed, uses Finance stock-allocated center servicing cost, and multiplies nominal ACTIVE guarantee balances by settled claim payout rates, wrongly selling LUIK-MAAS, CHAR-SAMB, and GENT-LEIE while retaining ANTW-NOORD, LEUV-BRAB, BRUG-KUST, and NAMU-ARDE.",
-  "domain_test": "Every decisive quantity is distressed-credit recovery economics in EUR and % of face: Belgian seasonal bailiff-intercept reactivation of dormant delinquent borrowers, collections-center workflow transition and bailiff-handoff cost accounting, and interval-censored staleness decay of cached third-party credit-guarantee certificates; swapping nouns to retail or software breaks every banking and enforcement relationship.",
-  "stump": "The standard active-payer roll-rate, stock-allocated center expense, and nominal ACTIVE-guarantee valuation misclassifies all seven portfolios against their external debt-buyer bids.",
-  "layer2_family": "field_method",
-  "layer2_pattern": "own:dormant_return_hazard_workflow_turnover_cost_stale_guarantee_interval_censoring",
+  "analyst_test": "After cleaning all operational logs, crosswalks, duplicates, and distractors and reading the NZ IFRS 9 capital policy literally, a careful but hurried analyst prices 2027 PD from a Basel borrower scorecard on raw offered rates, 2027 EAD from historical book-mean total drawdown ratios, and 2027 LGD from closed non-buyout workout averages; that rigorous standard pass ranks AUCK-TECH first (NZD 6.265 million), CANT-LOGI second (NZD 4.315 million), TARA-ENERGY third (NZD 3.888 million), and WAIK-DAIRY last (-NZD 0.443 million), earning 10/100 on the v6 rubric.",
+  "domain_test": "Every decisive quantity is commercial banking NZ IFRS 9 expected credit loss economics in NZD and percent: opt-in SME credit-line adverse selection over contemporaneous RBNZ OCR and sector wholesale funding benchmarks (PD), primary overdraft limit exhaustion spilling into linked trade-finance and commercial-card sub-facilities prior to default (EAD multiple), and competing-risk cure versus receivership workout hazards after termination of the 2020-2026 Crown SME Co-Guarantee Buyout window (LGD). Swapping nouns to retail, energy, or software breaks the OCR benchmark spread, dual-facility revolving credit drawdown physics, and sovereign guarantee buyout pre-emption.",
+  "stump": "The direct historical averages, Basel raw-rate scorecard, additive linear EAD regression, and naive post-buyout residual LGD routes each miss at least two independent hard steps and mis-allocate the NZD 120 million flagship envelope to AUCK-TECH, CANT-LOGI, TARA-ENERGY, HAWK-FOOD, or BOPL-HORT instead of WAIK-DAIRY (earning 10 to 22 on the v6 rubric).",
+  "layer2_family": "estimand_identification",
+  "layer2_pattern": "own:biprobit_spread_selection_post_plateau_subfacility_spillover_and_buyout_preemption_lgd",
   "layer1": [
-    "re_keyed_identifiers",
-    "duplicate_rows",
-    "superseded_versions"
+    "legacy pre-2024 regional book codes mapped through the commercial lending crosswalk",
+    "duplicate month-end core-banking batch extract rows in the offer and drawdown ledgers",
+    "superseded draft 2027 expansion proposal rows marked DRAFT_2026 beside BINDING_2027 terms",
+    "unlabelled non-SME retail banking distractors (residential term deposits, branch ATM cash replenishments, retail mortgage escrow)"
   ],
-  "stakeholder_role": "Head of Credit Recovery Operations",
-  "role_family": "compliance_or_audit",
-  "scoring_unit": "per active unit per period",
+  "stakeholder_role": "not stated in the prompt",
+  "role_family": "portfolio_manager",
+  "scoring_unit": "other",
   "spine": {
-    "file": "account_monthly_payment_tape_2024_2026.csv",
-    "rows": 160000,
-    "entity": "distressed borrower monthly payment record",
-    "grain": "account_month_id",
+    "file": "sme_credit_offer_outcomes_2022_2026.csv",
+    "rows": 36000,
+    "entity": "one row is one SME revolving credit-line expansion offer with borrower bureau score, leverage, offered rate, acceptance indicator, and 12-month default outcome",
+    "grain": "offer_id",
     "source": "synthetic"
   },
-  "forum": "operations_desk",
-  "forcing_event": "other",
-  "org_family": "financial_institution",
+  "forum": "trustees_or_governors",
+  "forcing_event": "budget_or_appropriation",
+  "org_family": "cooperative_or_member_body",
   "world": {
-    "geography": "Belgium (Antwerp, Ghent, Bruges, Leuven, Liege, Charleroi, Namur; fictional Brabant-Schelde Kredietbank NV)",
-    "currency": "EUR",
-    "org_type": "regional retail and micro-SME commercial bank",
+    "geography": "New Zealand (Waikato, Bay of Plenty, Hawke Bay, Canterbury, Auckland, Taranaki; fictional Waitemata Mutual Bank Ltd)",
+    "currency": "NZD",
+    "org_type": "member-owned regional mutual commercial bank operating six regional SME lending books",
     "invented_names": [
-      "Brabant-Schelde Kredietbank NV",
-      "ANTW-NOORD",
-      "GENT-LEIE",
-      "BRUG-KUST",
-      "LEUV-BRAB",
-      "LUIK-MAAS",
-      "CHAR-SAMB",
-      "NAMU-ARDE"
+      "Waitemata Mutual Bank Ltd",
+      "WAIK-DAIRY",
+      "BOPL-HORT",
+      "HAWK-FOOD",
+      "CANT-LOGI",
+      "AUCK-TECH",
+      "TARA-ENERGY"
     ],
     "people": [
-      "Martine Martens",
-      "Anne Janssens",
-      "Wouter Maertens",
-      "Magda Verbist",
-      "Nathalie Deckers",
-      "Thomas Devos"
+      "Jessica Francis",
+      "Tanya Fairhall",
+      "Suzanne Clarke",
+      "Philip O'Brien",
+      "Hannah Edwards",
+      "James Coley"
     ]
   },
   "deliverables": [
-    "bsk_recovery_valuation_2027.xlsx"
+    "waitemata_sme_expansion_2027.xlsx",
+    "waitemata_flagship_credit_decision_2027.pptx"
   ],
   "opening_move": "question-first",
-  "question_form": "whether",
-  "driver": "Official trailing cash tables, stock-allocated center costs, and cached ACTIVE guarantee registers misprice seven distressed credit portfolios because silent accounts reactivate on seasonal bailiff-intercept cycles, servicing expense scales with legal-entry and handler-handoff turnover rather than open account stock, and unrefreshed guarantee certificates decay silently between periodic credit reviews.",
-  "answer_shape": "allocation-sensitivity",
-  "weight": "validation",
+  "question_form": "what",
+  "driver": "Selecting a single candidate under a fixed capital envelope turns on the product of three separately estimated forward loss rates whose historical records are each distorted on a different axis: opt-in risk shifts nonlinearly with the offered spread above a moving market benchmark because unobservably stressed borrowers self-select into higher-priced offers; total drawn exposure at default surges through a secondary linked sub-facility only once primary headroom hits its operational cap; and removing a discontinued third-party buyout route alters the remaining cure-versus-liquidation mix in opposite directions depending on whether buyouts pre-empted slow liquidations or late seasonal cures.",
+  "driver_concrete": "WAIK-DAIRY wins the NZD 120 million 2027 allocation at NZD 3.190 million net return (#2 BOPL-HORT at NZD 2.450 million) because cutting its 2027 excess spread to 15 bps lowers marginal taker PD to 6.20% (vs 10.78% scorecard and 13.74% book taker average), its low baseline draw (0.28) keeps linked trade sub-facilities dormant at 57.16% total EAD multiple (vs 86.45% book average and 114.57% stressed CCF), and ending the Crown buyout window restores late seasonal milk-payout cures for 30.51% economic LGD (vs 44.07% non-buyout average); meanwhile CANT-LOGI jumps to 16.42% PD at 118 bps spread, AUCK-TECH spills past its overdraft cap to 143.75% EAD multiple, and TARA-ENERGY rises to 45.23% LGD once buyouts stop pre-empting slow receiverships.",
+  "answer_shape": "scenarios-flip",
+  "weight": "allocation",
   "chain_signature": [
     "assembly-reconciliation",
+    "causal-reasoning",
     "modeling",
     "missingness-measurement",
     "validation",
     "synthesis"
   ],
+  "results": "R1 conformed 2020-2026 Waitemata SME lending archives (36,000 offers, 7,200 defaulted revolving obligors, 13,200 workouts, crosswalk & binding 2027 schedule); R2 Independent step 1 (Hard, S1, 25 pts): 2027 marginal 12-month taker PD (%) by book via bivariate probit excess-spread selection; R3 Independent step 2 (Hard, S2, 25 pts): 2027 total obligor EAD multiple (%) by book via capped primary plus post-plateau sub-facility spillover; R4 Independent step 3 (Hard, S3, 25 pts): 2027 economic LGD (%) by book via competing-risk cause-specific hazard integration with buyout hazard set to zero; R5 native-unit out-of-time falsification diagnostics F1-F3 (composite 1.00x vs 9.66x-16.82x rivals); R6 Combine (15 pts REC): NZD 120 million single flagship allocation to WAIK-DAIRY.",
+  "one_fact_test": "No single fact rescues more than one step or lands the call: naming spread selection alone (ofs_S1 book taker average) keeps 0% of Step 1 and picks CANT-LOGI; naming linked sub-facility drawdowns alone (ofs_S2 constant average sub-facility CCF) keeps 0% of Step 2 and picks AUCK-TECH; naming discontinued Crown buyouts alone (ofs_S3 closed non-buyout LGD average) keeps 0% of Step 3 and picks TARA-ENERGY. Solving any single step completely on the reflex route lifts score from 10 to 35/100 and leaves the call wrong.",
+  "strategy_label": "UNTESTED",
+  "doctrine": "independent-steps-2026-12-07",
+  "depth_level": 5,
+  "mechanism_source": "design_note",
   "differentiation": {
-    "task2": "Evaluates three independent banking recovery/cost/guarantee streams on a retain-versus-sell bid decision rather than speech-correction deployment ceilings across hospitals.",
-    "ag_task12": "Replaces v2 parcel-deed waterfall, employer garnishment, and two-stage court queue deconvolutions (all cracked by frontier runs as R107-R109) with dormant-payer reactivation hazards, workflow-turnover shared-center GL cost modeling, and interval-censored stale guarantee survival."
+    "task13": "task13 v4 evaluated automated FLISR electric-distribution feeder re-batterying and avoided interruptions under cold-weather constraints; ag_task12 v4 sizes a single flagship NZD 120 million New Zealand SME revolving credit-line allocation via bivariate probit offer-spread adverse selection, dual-facility overdraft-to-trade spillover past cap, and competing-risk Crown buyout pre-emption.",
+    "task34": "task34 forecasts performing home-loan balance-date allowances via first-passage payments-in-advance, interest-only step-ups, and ageing collateral valuations; ag_task12 v4 sizes a single flagship NZD 120 million new SME revolving credit-line expansion via bivariate probit offer-spread adverse selection, dual-facility overdraft-to-trade spillover past cap, and competing-risk Crown buyout pre-emption.",
+    "ag_task12": "Replaces v3 Belgian distressed-debt retain-vs-sell (dormant reactivation, shared-center turnover cost, stale certificate survival) and v2 Finnish parcel/garnishment/court workouts with a fresh New Zealand performing SME revolving credit expansion sizing across three zero-build open lessons (adverse_selection_into_option, second_channel_past_plateau, route_pre_emption)."
   },
   "skeleton": {
-    "decision_form": "allocation_under_budget",
+    "decision_form": "rank_n_name_one",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "lessons": [
-      "stopped_units_return",
-      "turnover_not_stock_driver",
-      "served_state_outlives_source_failure"
+      "adverse_selection_into_option",
+      "second_channel_past_plateau",
+      "route_pre_emption"
     ],
-    "deciding_lessons": [
-      "stopped_units_return",
-      "turnover_not_stock_driver",
-      "served_state_outlives_source_failure"
+    "mechanisms": [
+      "excess_spread_adverse_selection_into_sme_credit_offer",
+      "primary_overdraft_cap_spillover_into_linked_trade_subfacilities",
+      "crown_coguarantee_buyout_window_preempting_late_receiverships_and_dairy_cures"
+    ],
+    "detection": [
+      "naive_ignores_what_it_should_depend_on",
+      "residual_by_subgroup",
+      "back_test_on_held_out_period",
+      "second_source_at_other_grain"
     ],
     "moves": [
-      "censored_survival_model",
-      "rate_on_driver_exposure",
-      "fit_on_producing_state_read_at_target"
+      "survival_model_with_score",
+      "capped_ceiling_model",
+      "competing_risks_estimator",
+      "variant_sweep_holds_call"
     ],
     "file_roles": [
       "governing_standard",
       "primary_record",
       "second_grain_source",
-      "event_timeline",
       "reference_register",
       "schedule_or_plan",
+      "exogenous_long_record",
       "incumbent_figure_or_method",
       "unused_distractor"
-    ],
-    "detection": [
-      "second_source_at_other_grain",
-      "back_test_on_held_out_period",
-      "residual_by_subgroup"
-    ],
-    "mechanisms": [
-      "non_monotonic_silence_duration_seasonal_reactivation_hazard",
-      "shared_center_gl_workflow_turnover_and_handoff_cost_deconvolution",
-      "interval_censored_stale_certificate_lapse_survival_integration"
     ]
   },
-  "answer": "RETAIN: LUIK-MAAS (13.78% vs 11.30%), CHAR-SAMB (13.31% vs 10.90%), GENT-LEIE (12.50% vs 10.60%); SELL: ANTW-NOORD (8.64% vs 12.30%), LEUV-BRAB (6.43% vs 8.60%), BRUG-KUST (10.22% vs 11.70%), NAMU-ARDE (9.17% vs 11.05%)",
-  "answer_source": "ag_task12/generator/figures.json",
-  "results": "R1 multi-table payment/GL/workflow/guarantee conformance; R2 2027 unsecured cash recovery via silence-duration reactivation (Step 1); R3 2027 direct servicing cost via shared-center workflow turnover (Step 2); R4 2027 third-party guarantee recovery via interval-censored staleness survival (Step 3); R5 native-unit 2026 out-of-time and staleness falsification F1-F3; R6 seven-book retain-or-sell valuation call.",
-  "one_fact_test": "Flat duration-blind silent return (ofs_S1), total-event GL regression including routine statements (ofs_S2), and post-Jul-2025 raw scheme lapse without exposure-duration integration (ofs_S3) each keep 0% of their step and miss the call.",
-  "registered": "2026-12-08T06:11:22Z",
   "shell": {
-    "question form": "whether",
-    "second-sentence opener": "back",
-    "deliverable set": "xlsx"
+    "question form": "what",
+    "second-sentence opener": "the",
+    "deliverable set": "pptx+xlsx"
   },
   "lineage_shells": [
     {
       "question form": "what",
       "second-sentence opener": "load",
       "deliverable set": "csv+xlsx"
+    },
+    {
+      "question form": "whether",
+      "second-sentence opener": "back",
+      "deliverable set": "xlsx"
     }
-  ]
+  ],
+  "lineage": [
+    {
+      "architecture": "v2",
+      "drawn": "2026-12-08",
+      "fate": "spent 2026-12-08 on platform runs (runs/arch2_run1.md, runs/arch2_run2.md): Holistic Audit v6 mean 0.68 (Run 1 0.50, Run 2 0.86); both runs nailed parcel-deed waterfall NLS, employer-batch super-priority ETUOIK NLS, and two-stage district-court stock-flow conservation (logged as reflexes R107-R109); re-rooted to v3",
+      "domain": "banking-credit-financial-risk",
+      "subdomain": "collections-recovery",
+      "objective": "opportunity-sizing-decision",
+      "decision_type": "ranked_slate_under_cap",
+      "gap": [
+        "objective",
+        "time"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "gate_g": "method_or_model_selection",
+      "driver": "Pooled distressed-credit settlement tapes, employer garnishment remittances, and district-court enforcement dockets hide per-channel workout recoveries until deconvolved via parcel-deed waterfall NLS, statutory super-priority shares, and two-stage court stock-flow queues."
+    },
+    {
+      "architecture": "v3",
+      "drawn": "2026-12-08",
+      "fate": "spent 2026-12-09 on single-response reship platform run (runs/arch3_reship_run1.md, runs/arch3_reship_triage.md, runs/arch3_reship_holistic_check_v6.md): passed correctness and determinism after SF13/SF14 closure, but Run 1 scored 0.60 >= 0.50 by solving Step 2 shared-center GL turnover via 144-row OLS (25/25) and cracking Step 1 dormant reactivation via 120-state Markov (25/25), losing only Step 3 stale guarantee survival and Rec; re-rooted to fresh v4 New Zealand SME credit-line expansion world",
+      "domain": "banking-credit-financial-risk",
+      "subdomain": "collections-recovery",
+      "objective": "opportunity-sizing-decision",
+      "shape": "14",
+      "decision_type": "ranked_slate_under_cap",
+      "answer_unit": "rate_or_share",
+      "gap": [
+        "objective",
+        "time"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G13",
+        "G18",
+        "G15"
+      ],
+      "gate_g": "method_or_model_selection",
+      "stump_strategy": "informative_censoring",
+      "driver": "Official trailing cash tables, stock-allocated center costs, and cached ACTIVE guarantee registers misprice seven distressed credit portfolios because silent accounts reactivate on seasonal bailiff-intercept cycles, servicing expense scales with legal-entry and handler-handoff turnover rather than open account stock, and unrefreshed guarantee certificates decay silently between periodic credit reviews.",
+      "answer_shape": "allocation-sensitivity",
+      "weight": "validation",
+      "chain_signature": [
+        "assembly-reconciliation",
+        "modeling",
+        "missingness-measurement",
+        "validation",
+        "synthesis"
+      ],
+      "skeleton": {
+        "decision_form": "allocation_under_budget",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "stopped_units_return",
+          "turnover_not_stock_driver",
+          "served_state_outlives_source_failure"
+        ],
+        "mechanisms": [
+          "non_monotonic_silence_duration_seasonal_reactivation_hazard",
+          "shared_center_gl_workflow_turnover_and_handoff_cost_deconvolution",
+          "interval_censored_stale_certificate_lapse_survival_integration"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "back_test_on_held_out_period",
+          "residual_by_subgroup"
+        ],
+        "moves": [
+          "censored_survival_model",
+          "rate_on_driver_exposure",
+          "fit_on_producing_state_read_at_target"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "event_timeline",
+          "reference_register",
+          "schedule_or_plan",
+          "incumbent_figure_or_method",
+          "unused_distractor"
+        ]
+      }
+    }
+  ],
+  "notes": "Level 5 on the 2026-12-07 spec: three strictly independent all-hard steps (25/25/25 + 15 REC + 10 IF) across three zero-build open lessons (adverse_selection_into_option, second_channel_past_plateau, route_pre_emption) on three distinct axes (who, what, when) and three disjoint operational archives. CORE PASS level 5 and AUDIT PASS on seed 4127 (0/2,744 Cartesian flips, 4.27x top-2 margin, 12/12 ae23e84 scalar grid PASS, composite F1-F3 falsification 9.66x-16.82x).",
+  "registered": "2026-12-10T00:01:04Z"
 }

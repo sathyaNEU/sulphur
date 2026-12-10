@@ -1,103 +1,43 @@
 {
   "task": "ag_task12",
-  "architecture": "v3",
-  "stage": "RUNS",
-  "status": "RUNS",
-  "ready_date": "2026-12-08",
+  "architecture": 4,
+  "stage": 2,
+  "stage_name": "design",
+  "status": "DESIGN",
   "domain": "banking-credit-financial-risk",
-  "subdomain": "collections-recovery",
+  "subdomain": "expected-credit-loss-provisioning",
   "analysis_type": "opportunity-sizing-decision",
-  "answer_shape": "14 (allocation-sensitivity)",
-  "seed": 1273,
-  "core_pass": true,
-  "v4_hardened": true,
   "rubric": "v6",
-  "deliverables": [
-    "bsk_recovery_valuation_2027.xlsx"
+  "v4_hardened": true,
+  "level": 5,
+  "seed": 4127,
+  "call": "Allocate the single NZD 120M 2027 flagship SME revolving credit-line expansion to WAIK-DAIRY (NZD 3.190M net return vs #2 BOPL-HORT NZD 2.450M, gap NZD 0.739M = 4.27x top-2 spread, 0/2,744 Cartesian flips)",
+  "chain": [
+    "assembly-reconciliation",
+    "causal-reasoning",
+    "modeling",
+    "missingness-measurement",
+    "validation",
+    "synthesis"
   ],
-  "card": ".claude/skills/fingerprint/cards/ag_task12.json",
-  "core": "ag_task12/generator/core.py",
-  "stage4": {
-    "gates": "14/14 PASS (0 FAIL; precut [118/118, 0 WARN], effort, tells, voice, leak [0 LEAK], figures, stump, steps, containers [0 FAIL/0 WARN], heart [0 BLOCK], surface, checks [0/945 Cartesian, 246 Calc formulas], verify, byte-identical rebuild)",
-    "leak_reader_reship": "CLEAR (0 leaks, 0 spoon-feeding across Q1-Q6; Charter Sec 2.2 confirmed pure operational WHAT with zero workflow/method/2025-break hints)",
-    "determinism_judge_reship": {
-      "report": "ag_task12/determinism_check_report.md",
-      "verdict": "DETERMINISTIC",
-      "disposition": "APPROVE",
-      "correctness": "correct",
-      "figures_checked": "28/28 primary portfolio rates, 7 Retain/Sell calls, 4/4 Step 2 unit cost rates exact to EUR 0.00, 6/6 Step 3 hazard params exact, 21 stated bands, 6 valid routes, 2 wrong approaches, F1-F3 holdout checks, 6 +/-10% perturbations",
-      "decision_reproduces": "yes",
-      "determinism": "pinned (0/1,224 independent judge Cartesian flips; 0/945 generator Cartesian flips; worst-case clearance +0.59 pp BRUG-KUST and +0.58 pp NAMU-ARDE; all 28 survival + 2026-dated regime-aware estimators 7/7 in band with 0 flips)",
-      "giveaway_check": "clean"
-    },
-    "manifest_md5": {
-      "prompt.txt": "97b2865740c965068c39b0aabdd73490",
-      "target.zip": "a120d46a7b5ef0459e13e27644ebd839",
-      "golden.zip": "be8c13c4e6d133c767ee0fed35611ce7",
-      "submission.md": "02292c962af8768a3f865d27b6702668"
-    }
-  },
-  "runs": {
-    "single_response": true,
-    "files": [
-      "runs/run1.md"
-    ],
-    "run1": 60.0,
-    "run2": null,
-    "average": 60.0,
-    "counterfactual_average": 60.0,
-    "strict_band_score": 35.0,
-    "hard_steps_missed": 1,
-    "triage": "REDESIGN",
-    "triage_report": "ag_task12/runs/triage.md",
-    "first_wrong_step": {
-      "run1": "Step 3 (R4) method_shortcut: pooled 2024-2026 reviews and claims in a stationary log-lag logistic regression, missing the mid-2025 regional audit hazard jump (BRUG-KUST 8.98% vs 3.77%, NAMU-ARDE 9.22% vs 3.20%, flipping both to false Retain); Step 2 solved 7/7 in band and Step 1 core reactivation stump cracked with 0/7 call flips"
-    },
-    "recorded": "2026-12-09",
-    "note": "Single-response mode (Response 1 only). NOT STUMPED: Run 1 solved Step 2 (25/25, reflex candidate after SF13 pin) and cracked Step 1 core reactivation (25/25 on fair bands, 0/7 call flips), losing only Step 3 (0/25) and Final Recommendation (0/15) for 60/100 (>= 50). Route: REDESIGN."
-  },
-  "holistic": {
+  "core": "CORE PASS level 5; AUDIT PASS (0/2,744 Cartesian flips, 4.27x top-2 spread, 12/12 ae23e84 PASS, composite F1-F3 9.66x-16.82x)",
+  "precut": "exit 0",
+  "duplicate_check": "guard.py check PASS (0 BLOCK, 0 WARN); skeleton.py check PASS (severity none; 3 zero-build open lessons)",
+  "voice_check": "29/29 PASS (0 FAIL, 0 WARN, 599 chars)",
+  "updated": "2026-12-09",
+  "resume": "/build ag_task12 from 3",
+  "v3_archived": {
     "date": "2026-12-09",
-    "mode": "holistic",
-    "single_response": true,
-    "report": "ag_task12/runs/holistic_check_v6.md",
-    "verdict": "failed",
-    "score": 2,
-    "correctness": "passed",
-    "determinism": "pinned",
-    "run1": 0.60,
-    "run2": null,
-    "mean": 0.60,
-    "steps": "3 independent steps (3 hard), labels present, heaviest step share 25%, largest item 15%",
-    "must_fix": [
-      "(blocking) Harden at least one of the two steps Run 1 solved (Step 1 unsecured cash reactivation or Step 2 shared-center servicing cost), or add a fourth independent hard step, so a strong run cannot solve two of three steps cleanly and earn 0.60 (>= 0.50).",
-      "(required, not blocking) In Alternative Answers / Paths, replace 2026-dated end-date filters with pure post-break (prev_refresh_date >= 2025-08-01) or 2026-H2 routes, and widen stated Step 1 bands (e.g., LUIK-MAAS up to 15.20%) for defensible non-seasonal spell-separated variants."
-    ]
+    "subdomain": "collections-recovery",
+    "runs": [
+      "runs/arch3_reship_run1.md"
+    ],
+    "triage": "runs/arch3_reship_triage.md",
+    "holistic": "runs/arch3_reship_holistic_check_v6.md",
+    "holistic_mean": 0.60,
+    "verdict": "REDESIGN",
+    "note": "v3 reship (single-response mode) passed correctness and determinism (pinned), but Run 1 solved Step 2 (7/7 in band after SF13 pin, reflex) and cracked Step 1 core reactivation (120-state Markov, 0/7 flips), losing only Step 3 + Rec (0.60 >= 0.50). Spent Belgian distressed-credit world; re-rooted to fresh v4 world."
   },
-  "returned": [
-    {
-      "date": "2026-12-08",
-      "source": "client Holistic Audit v6",
-      "repair": "determinism",
-      "runs": [
-        "runs/arch3_run1.md",
-        "runs/arch3_run2.md"
-      ],
-      "triage": "runs/arch3_triage.md",
-      "holistic": "runs/arch3_holistic_check_v6.md",
-      "client_scores": {
-        "run1": 0.34,
-        "run2": 0.59,
-        "mean": 0.465,
-        "strict_file_missing": 0.04
-      },
-      "findings": [
-        "SF13: handler_id split HND vs BPN left panel transfers unpinned (C1 converged to uniform PNL-* regional panels + neutral Charter Sec 2.2 definition)",
-        "SF14: 2026-dated regime-aware guarantee estimators pushed NAMU-ARDE over 10.40% hurdle when paired with upper S1 band (closed without method spoon-feeding by widening BRUG-KUST 8.80->9.20 and NAMU-ARDE 7.90->8.55 binding bids; 0/945 generator and 0/1,224 judge Cartesian flips, every lattice/shortcut route stays flipped, and all 4 2026-dated routes listed in Alternative Answers / Paths)"
-      ],
-      "reshipped_date": "2026-12-08"
-    }
-  ],
   "v2_archived": {
     "date": "2026-12-08",
     "runs": [
@@ -108,6 +48,5 @@
     "holistic": "runs/arch2_holistic_check_v6.md",
     "holistic_mean": 0.68,
     "verdict": "REDESIGN"
-  },
-  "updated": "2026-12-09"
+  }
 }
