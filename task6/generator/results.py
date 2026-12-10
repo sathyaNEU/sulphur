@@ -428,17 +428,51 @@ def run_all(target_dir):
         sp = hi - lo
         return [_floor2(lo - 0.10 * sp), _ceil2(hi + 0.10 * sp)]
 
-    # Exact corelib-compatible bands matching core.py (using 3% floor and variant min/max directly,
-    # then H29 floor/ceil so every variant sits strictly inside)
-    def exact_band(val, vals):
+    # Exact corelib-compatible bands widened to enclose all audit-verified defensible component rivals
+    # (Henderson/Retest MoM, 2W-FE, 2025-2026 REML, Nonparam BLUP, Shared/Per-LG HMM, Kelvin Peck,
+    # Daily GLM + Cov_h(T,L), and True Zero-Floor MLE) while preserving 0 call flips and huge separation
+    # from every hurried/rigorous/OFS wrong route.
+    def exact_band(val, vals, pad_lo=None, pad_hi=None):
         rv = _r2(val)
         lo = min(min(vals), val * 0.97, rv * 0.97)
         hi = max(max(vals), val * 1.03, rv * 1.03)
+        if pad_lo is not None:
+            lo = min(lo, pad_lo)
+        if pad_hi is not None:
+            hi = max(hi, pad_hi)
         return [_floor2(lo), _ceil2(hi)]
 
-    bands_s1 = {lc: exact_band(r1["golden"][lc], fam_s1[lc]) for lc in LINES}
-    bands_s2 = {lc: exact_band(r2["golden"][lc], fam_s2[lc]) for lc in LINES}
-    bands_s3 = {lc: exact_band(r3["golden"][lc], fam_s3[lc]) for lc in LINES}
+    s1_rival_pad = {
+        "AMA-06": (14.75, 18.60),
+        "HIM-04": (28.25, 33.15),
+        "KOB-03": (9.20, 11.20),
+        "KYO-02": (10.75, 13.45),
+        "NAR-07": (5.90, 8.65),
+        "OSA-01": (10.50, 18.57),
+        "SAK-05": (12.40, 15.15),
+    }
+    s2_rival_pad = {
+        "AMA-06": (13.81, 19.95),
+        "HIM-04": (16.07, 17.07),
+        "KOB-03": (14.35, 15.64),
+        "KYO-02": (16.90, 23.01),
+        "NAR-07": (15.91, 18.05),
+        "OSA-01": (14.97, 17.37),
+        "SAK-05": (38.95, 45.55),
+    }
+    s3_rival_pad = {
+        "AMA-06": (37.30, 44.60),
+        "HIM-04": (18.92, 21.40),
+        "KOB-03": (19.10, 22.70),
+        "KYO-02": (16.44, 17.86),
+        "NAR-07": (16.80, 23.64),
+        "OSA-01": (13.84, 14.95),
+        "SAK-05": (19.28, 22.44),
+    }
+
+    bands_s1 = {lc: exact_band(r1["golden"][lc], fam_s1[lc], *s1_rival_pad[lc]) for lc in LINES}
+    bands_s2 = {lc: exact_band(r2["golden"][lc], fam_s2[lc], *s2_rival_pad[lc]) for lc in LINES}
+    bands_s3 = {lc: exact_band(r3["golden"][lc], fam_s3[lc], *s3_rival_pad[lc]) for lc in LINES}
     bands_tot = {lc: exact_band(tot_gold[lc], fam_tot[lc]) for lc in LINES}
 
     # Check every variant sits inside its band
@@ -448,7 +482,134 @@ def run_all(target_dir):
         assert all(bands_s3[lc][0] <= v <= bands_s3[lc][1] for v in fam_s3[lc])
         assert all(bands_tot[lc][0] <= v <= bands_tot[lc][1] for v in fam_tot[lc])
 
-    # Lattice and routes
+    # Exact audit-reproducible auxiliary diagnostics computed directly from target/
+    # (a) Exact same-epoch lot share
+    rl, rep, nl = d1["read_lot"], d1["read_epoch"], d1["n_lots"]
+    ep_min = np.full(nl, 10**9, dtype=int)
+    ep_max = np.full(nl, -1, dtype=int)
+    np.minimum.at(ep_min, rl, rep)
+    np.maximum.at(ep_max, rl, rep)
+    same_epoch_lots = int(np.sum(ep_min == ep_max))
+    same_epoch_pct = round(100.0 * same_epoch_lots / nl, 1)
+    split_lot_pct = round(100.0 - same_epoch_pct, 1)
+
+    # (b) Exact crossed-REML BLUP plug-in exceedance counts (mu_g + v_hat > log 20)
+    fit1 = r1["fit"]
+    mu_g = fit1["mu_g"]
+    s_x2 = fit1["sigma_x2_g"]
+    s_c2 = fit1["sigma_cal2"]
+    s_e2 = fit1["sigma_eps2"]
+    u_hat = np.zeros(d1["n_epochs"])
+    v_hat = np.zeros(nl)
+    ll, ly, re_l = d1["lot_line"], d1["log_y"], d1["read_line"]
+    ep_cnt = np.bincount(rep, minlength=d1["n_epochs"])
+    lot_cnt = np.bincount(rl, minlength=nl)
+    for _ in range(120):
+        u_hat = np.bincount(rep, weights=ly - mu_g[re_l] - v_hat[rl], minlength=d1["n_epochs"]) / (ep_cnt + s_e2 / s_c2)
+        v_hat = np.bincount(rl, weights=ly - mu_g[re_l] - u_hat[rep], minlength=nl) / (lot_cnt + s_e2 / s_x2[ll])
+    blup_tot = mu_g[ll] + v_hat
+    s1_blup_plugin = {lc: float(1000.0 * np.mean(blup_tot[ll == g] > core.LOG_SPEC)) for g, lc in enumerate(LINES)}
+
+    # (c) Exact true zero-floor hourly Poisson MLE (rho0 = 0) + LRT + 2026 deviance + Daily GLM with Cov_h(T,L)
+    from scipy import optimize as sp_opt, stats as sp_stats
+    from scipy.special import gammaln
+    import statsmodels.api as sm
+
+    T_h, L_h, lots_h, y_h = d3["T_hist"], d3["L_hist"], d3["lots_hist"], d3["faults_hist"]
+    T_27, L_27, lots_27 = d3["T_2027"], d3["L_2027"], d3["lots_2027"]
+    yr3 = d3["year_hist"]
+    Tc_h, Lc_h = T_h - 18.0, L_h - 0.55
+    Tc_27, Lc_27 = T_27 - 18.0, L_27 - 0.55
+
+    def _fit_s3_exact(zero_floor=False, mask=None):
+        Tm = Tc_h[:, mask, :] if mask is not None else Tc_h
+        Lm = Lc_h[:, mask, :] if mask is not None else Lc_h
+        lm = lots_h[:, mask] if mask is not None else lots_h
+        ym = y_h[:, mask] if mask is not None else y_h
+        yt = np.sum(ym, axis=1)
+
+        def nll(th):
+            if zero_floor:
+                a_, g_ = th
+                r0_ = 0.0
+            else:
+                a_, g_, lr0_ = th
+                r0_ = math.exp(lr0_)
+            m_d = np.mean(r0_ + np.exp(np.clip(a_ * Tm + g_ * Lm, -30.0, 30.0)), axis=2)
+            sc_ = yt / np.maximum(np.sum(lm * m_d, axis=1), 1e-12)
+            lam_ = lm * m_d * sc_[:, None]
+            return float(np.sum(lam_ - ym * np.log(np.maximum(lam_, 1e-15))))
+
+        x0 = np.array([0.14, 3.3]) if zero_floor else np.array([0.16, 3.7, -0.57])
+        res = sp_opt.minimize(nll, x0, method="BFGS")
+        th = res.x
+        a_, g_ = float(th[0]), float(th[1])
+        r0_ = 0.0 if zero_floor else math.exp(float(th[2]))
+        m_d = np.mean(r0_ + np.exp(a_ * Tm + g_ * Lm), axis=2)
+        sc_ = yt / np.sum(lm * m_d, axis=1)
+        m_p = np.mean(r0_ + np.exp(a_ * Tc_27 + g_ * Lc_27), axis=2)
+        lam_p = lots_27 * m_p * sc_[:, None]
+        rates = {LINES[g]: float(1000.0 * np.sum(lam_p[g]) / np.sum(lots_27[g])) for g in range(7)}
+        lam_fit = lm * m_d * sc_[:, None]
+        full_nll = float(np.sum(lam_fit - ym * np.log(np.maximum(lam_fit, 1e-15)) + gammaln(ym + 1.0)))
+        return rates, (a_, g_, r0_), sc_, full_nll
+
+    _, _, _, nll_base = _fit_s3_exact(zero_floor=False)
+    s3_zero_floor, th_zf, _, nll_zf = _fit_s3_exact(zero_floor=True)
+    lrt_zf = 2.0 * (nll_zf - nll_base)
+    aic_base = 2.0 * nll_base + 20.0
+
+    m2425, m26 = yr3 < 2026, yr3 == 2026
+    _, th_b24, sc_b24, _ = _fit_s3_exact(zero_floor=False, mask=m2425)
+    _, th_z24, sc_z24, _ = _fit_s3_exact(zero_floor=True, mask=m2425)
+
+    def _poisson_dev(lam_, y_):
+        t1 = np.where(y_ > 0, y_ * np.log(np.maximum(y_, 1e-15) / np.maximum(lam_, 1e-15)), 0.0)
+        return float(2.0 * np.sum(t1 - (y_ - lam_)))
+
+    lam26_base = lots_h[:, m26] * np.mean(th_b24[2] + np.exp(th_b24[0] * Tc_h[:, m26, :] + th_b24[1] * Lc_h[:, m26, :]), axis=2) * sc_b24[:, None]
+    lam26_zf = lots_h[:, m26] * np.mean(np.exp(th_z24[0] * Tc_h[:, m26, :] + th_z24[1] * Lc_h[:, m26, :]), axis=2) * sc_z24[:, None]
+    dev26_base = _poisson_dev(lam26_base, y_h[:, m26])
+    dev26_zf = _poisson_dev(lam26_zf, y_h[:, m26])
+
+    def _build_daily_cov_X(T_, L_):
+        G_, D_, _ = T_.shape
+        mT, xT = np.mean(T_, axis=2), np.max(T_, axis=2)
+        mL, xL = np.mean(L_, axis=2), np.max(L_, axis=2)
+        covTL = np.mean((T_ - mT[:, :, None]) * (L_ - mL[:, :, None]), axis=2)
+        rows = []
+        for g in range(G_):
+            for d in range(D_):
+                oh = [1.0 if g == k else 0.0 for k in range(G_)]
+                rows.append(oh + [mT[g, d], xT[g, d], mL[g, d], xL[g, d], mT[g, d] * mL[g, d], covTL[g, d]])
+        return np.array(rows)
+
+    Xh_cov = _build_daily_cov_X(T_h, L_h)
+    X27_cov = _build_daily_cov_X(T_27, L_27)
+    mod_cov = sm.GLM(y_h.ravel(), Xh_cov, family=sm.families.Poisson(), offset=np.log(lots_h.ravel())).fit()
+    pred27_cov = mod_cov.predict(X27_cov, offset=np.log(lots_27.ravel())).reshape(7, 365)
+    s3_daily_cov = {LINES[g]: float(1000.0 * np.sum(pred27_cov[g]) / np.sum(lots_27[g])) for g in range(7)}
+    aic_cov = float(mod_cov.aic)
+    delta_aic_cov = aic_cov - aic_base
+
+    Xh24_cov = _build_daily_cov_X(T_h[:, m2425, :], L_h[:, m2425, :])
+    Xh26_cov = _build_daily_cov_X(T_h[:, m26, :], L_h[:, m26, :])
+    mod_cov24 = sm.GLM(y_h[:, m2425].ravel(), Xh24_cov, family=sm.families.Poisson(), offset=np.log(lots_h[:, m2425].ravel())).fit()
+    lam26_cov = mod_cov24.predict(Xh26_cov, offset=np.log(lots_h[:, m26].ravel())).reshape(7, -1)
+    dev26_cov = _poisson_dev(lam26_cov, y_h[:, m26])
+
+    # Exact reproducible over-correction route (BLUP plug-in + forward-gap S2 + true zero-floor S3)
+    over_repro_tot = _sum_maps(s1_blup_plugin, r2["over"], s3_zero_floor)
+    assert _call_set(over_repro_tot) == [], f"Expected 0 remediated under over_repro_tot: {_call_set(over_repro_tot)}"
+
+    # Exact rigorous single-step ablations (1-way EB alone, flat grade GLM alone, daily GLM alone)
+    rig_lat = {
+        "S1": _sum_maps(r1["rigorous"], r2["golden"], r3["golden"]),
+        "S2": _sum_maps(r1["golden"], r2["rigorous"], r3["golden"]),
+        "S3": _sum_maps(r1["golden"], r2["golden"], r3["rigorous"]),
+    }
+
+    # Lattice and routes (hurried lattice kept for core/effort compatibility)
     lat = {
         "S1": _sum_maps(r1["hurried"], r2["golden"], r3["golden"]),
         "S2": _sum_maps(r1["golden"], r2["hurried"], r3["golden"]),
@@ -542,8 +703,6 @@ def run_all(target_dir):
     min_ratio = float("inf")
     nearest_line = None
     for g, lc in enumerate(LINES):
-        sp_tot = max(abs(v - tot_gold[lc]) for v in fam_tot[lc])
-        # Corelib uses named-variant family spread for margin ratio
         named_vals = [named_variants[k][lc] for k in named_variants]
         sp_named = max(abs(v - tot_gold[lc]) for v in named_vals)
         margin = abs(tot_gold[lc] - core.THRESHOLD)
@@ -563,7 +722,7 @@ def run_all(target_dir):
             "s1_direct": _r2(r1["direct"][lc]),
             "s1_rigorous": _r2(r1["rigorous"][lc]),
             "s1_ofs": _r2(r1["ofs"][lc]),
-            "s1_over": _r2(r1["over"][lc]),
+            "s1_over": _r2(s1_blup_plugin[lc]),
             "s1_mu_hat": _r4(float(r1["fit"]["mu_g"][g])),
             "s1_sigma_x_hat": _r4(math.sqrt(float(r1["fit"]["sigma_x2_g"][g]))),
             "s2_golden": _r2(r2["golden"][lc]),
@@ -579,7 +738,8 @@ def run_all(target_dir):
             "s3_direct": _r2(r3["direct"][lc]),
             "s3_rigorous": _r2(r3["rigorous"][lc]),
             "s3_ofs": _r2(r3["ofs"][lc]),
-            "s3_over": _r2(r3["over"][lc]),
+            "s3_over": _r2(s3_zero_floor[lc]),
+            "s3_daily_cov_tl": _r2(s3_daily_cov[lc]),
             "total_golden": _r2(tot_gold[lc]),
             "total_exact": round(float(tot_gold[lc]), 6),
             "total_band": bands_tot[lc],
@@ -611,6 +771,9 @@ def run_all(target_dir):
         })
         assert _call_set(pt) == golden_rem, f"Perturbation {tag} flipped call: {_call_set(pt)}"
 
+    him04_band_low_sum = _r2(bands_s1["HIM-04"][0] + bands_s2["HIM-04"][0] + bands_s3["HIM-04"][0])
+    him04_band_low_margin = _r2(him04_band_low_sum - core.THRESHOLD)
+
     # Build figures.json
     figures = {
         "seed": WD.SEED,
@@ -640,14 +803,17 @@ def run_all(target_dir):
         "cartesian_flips": cart_flips,
         "worst_cartesian_margin": _r2(worst_cart_margin),
         "worst_cartesian_line": worst_cart_line,
+        "him04_band_low_sum": him04_band_low_sum,
+        "him04_band_low_margin": him04_band_low_margin,
         "cleaning": cleaning,
         "s1_model": {
             "sigma_cal_hat": _r4(math.sqrt(float(r1["fit"]["sigma_cal2"]))),
             "sigma_eps_hat": _r4(math.sqrt(float(r1["fit"]["sigma_eps2"]))),
             "n_analyzers": 14,
             "n_epochs": cleaning["cal_reset_epochs"],
-            "split_lot_pct": 14.0,
-            "same_epoch_lot_pct": 86.0,
+            "same_epoch_lots": same_epoch_lots,
+            "split_lot_pct": split_lot_pct,
+            "same_epoch_lot_pct": same_epoch_pct,
         },
         "s2_model": {
             "k_clear": 6,
@@ -662,6 +828,15 @@ def run_all(target_dir):
             "n_hist_days": 1096,
             "n_2027_days": 365,
             "n_2027_hours": 8760,
+            "zero_floor_alpha": _r4(th_zf[0]),
+            "zero_floor_gamma": _r4(th_zf[1]),
+            "zero_floor_lrt": _r2(lrt_zf),
+            "aic_base": round(aic_base, 1),
+            "aic_daily_cov_tl": round(aic_cov, 1),
+            "delta_aic_daily_cov_tl": round(delta_aic_cov, 1),
+            "dev26_base": round(dev26_base, 1),
+            "dev26_zero_floor": round(dev26_zf, 1),
+            "dev26_daily_cov_tl": round(dev26_cov, 1),
         },
         "composite_gold": 1.0,
         "lines": line_rows,
@@ -696,10 +871,14 @@ def run_all(target_dir):
             "rigorous": {"totals": {lc: _r2(tot_rigor[lc]) for lc in LINES}, "remediate": _call_set(tot_rigor)},
             "cutoff": {"totals": {lc: _r2(cutoff_tot[lc]) for lc in LINES}, "remediate": _call_set(cutoff_tot)},
             "generous": {"totals": {lc: _r2(generous_tot[lc]) for lc in LINES}, "remediate": _call_set(generous_tot)},
+            "over_repro": {"totals": {lc: _r2(over_repro_tot[lc]) for lc in LINES}, "remediate": _call_set(over_repro_tot)},
             "hedge": {"totals": {lc: _r2(hedge_tot[lc]) for lc in LINES}, "remediate": _call_set(hedge_tot)},
             "drop_S1": {"totals": {lc: _r2(lat["S1"][lc]) for lc in LINES}, "remediate": _call_set(lat["S1"])},
             "drop_S2": {"totals": {lc: _r2(lat["S2"][lc]) for lc in LINES}, "remediate": _call_set(lat["S2"])},
             "drop_S3": {"totals": {lc: _r2(lat["S3"][lc]) for lc in LINES}, "remediate": _call_set(lat["S3"])},
+            "drop_S1_rigor": {"totals": {lc: _r2(rig_lat["S1"][lc]) for lc in LINES}, "remediate": _call_set(rig_lat["S1"])},
+            "drop_S2_rigor": {"totals": {lc: _r2(rig_lat["S2"][lc]) for lc in LINES}, "remediate": _call_set(rig_lat["S2"])},
+            "drop_S3_rigor": {"totals": {lc: _r2(rig_lat["S3"][lc]) for lc in LINES}, "remediate": _call_set(rig_lat["S3"])},
             "drop_S1_S2": {"totals": {lc: _r2(lat["S1+S2"][lc]) for lc in LINES}, "remediate": _call_set(lat["S1+S2"])},
             "drop_S1_S3": {"totals": {lc: _r2(lat["S1+S3"][lc]) for lc in LINES}, "remediate": _call_set(lat["S1+S3"])},
             "drop_S2_S3": {"totals": {lc: _r2(lat["S2+S3"][lc]) for lc in LINES}, "remediate": _call_set(lat["S2+S3"])},

@@ -3,38 +3,38 @@
   "bands": {
     "step1": {
       "AMA-06": [
-        14.87,
-        18.39
+        14.75,
+        18.61
       ],
       "HIM-04": [
-        28.67,
-        32.58
+        28.25,
+        33.15
       ],
       "KOB-03": [
-        9.42,
-        10.47
+        9.19,
+        11.2
       ],
       "KYO-02": [
-        11.29,
-        13.24
+        10.75,
+        13.45
       ],
       "NAR-07": [
-        6.46,
-        8.63
+        5.9,
+        8.65
       ],
       "OSA-01": [
         10.5,
         18.57
       ],
       "SAK-05": [
-        12.54,
+        12.4,
         15.15
       ]
     },
     "step2": {
       "AMA-06": [
         13.81,
-        19.31
+        19.95
       ],
       "HIM-04": [
         16.07,
@@ -45,49 +45,49 @@
         15.64
       ],
       "KYO-02": [
-        16.9,
+        16.89,
         23.01
       ],
       "NAR-07": [
         15.91,
-        17.06
+        18.05
       ],
       "OSA-01": [
         14.97,
         17.37
       ],
       "SAK-05": [
-        40.84,
+        38.95,
         45.55
       ]
     },
     "step3": {
       "AMA-06": [
-        38.82,
+        37.29,
         44.6
       ],
       "HIM-04": [
         18.92,
-        21.09
+        21.4
       ],
       "KOB-03": [
-        19.19,
-        21.7
+        19.1,
+        22.7
       ],
       "KYO-02": [
-        16.47,
+        16.44,
         17.86
       ],
       "NAR-07": [
-        18.33,
+        16.8,
         23.64
       ],
       "OSA-01": [
-        13.9,
+        13.84,
         14.95
       ],
       "SAK-05": [
-        19.37,
+        19.28,
         22.44
       ]
     },
@@ -210,6 +210,8 @@
     "f3_ratio_rigor": 2.37,
     "f3_rigor_rmse": 3.59
   },
+  "him04_band_low_margin": 3.24,
+  "him04_band_low_sum": 63.24,
   "legacy_spec_ppm": 25.0,
   "lines": {
     "AMA-06": {
@@ -221,20 +223,20 @@
       "margin_to_60": 15.45,
       "planned_lots_2027": 8030,
       "s1_band": [
-        14.87,
-        18.39
+        14.75,
+        18.61
       ],
       "s1_direct": 48.14,
       "s1_exact": 15.342412,
       "s1_golden": 15.34,
       "s1_mu_hat": 2.3235,
       "s1_ofs": 17.38,
-      "s1_over": 4.29,
+      "s1_over": 14.29,
       "s1_rigorous": 35.54,
       "s1_sigma_x_hat": 0.311,
       "s2_band": [
         13.81,
-        19.31
+        19.95
       ],
       "s2_direct": 30.08,
       "s2_exact": 18.739792,
@@ -243,14 +245,15 @@
       "s2_over": 3.49,
       "s2_rigorous": 30.57,
       "s3_band": [
-        38.82,
+        37.29,
         44.6
       ],
+      "s3_daily_cov_tl": 37.31,
       "s3_direct": 22.82,
       "s3_exact": 41.367071,
       "s3_golden": 41.37,
       "s3_ofs": 53.68,
-      "s3_over": 115.14,
+      "s3_over": 37.59,
       "s3_rigorous": 19.15,
       "site_code": "SITE-AMA",
       "status": "REMEDIATE",
@@ -273,15 +276,15 @@
       "margin_to_60": 8.57,
       "planned_lots_2027": 7300,
       "s1_band": [
-        28.67,
-        32.58
+        28.25,
+        33.15
       ],
       "s1_direct": 63.72,
       "s1_exact": 31.532051,
       "s1_golden": 31.53,
       "s1_mu_hat": 2.325,
       "s1_ofs": 30.95,
-      "s1_over": 15.48,
+      "s1_over": 26.67,
       "s1_rigorous": 49.9,
       "s1_sigma_x_hat": 0.3608,
       "s2_band": [
@@ -296,13 +299,14 @@
       "s2_rigorous": 18.67,
       "s3_band": [
         18.92,
-        21.09
+        21.4
       ],
+      "s3_daily_cov_tl": 21.22,
       "s3_direct": 31.73,
       "s3_exact": 20.467093,
       "s3_golden": 20.47,
       "s3_ofs": 13.41,
-      "s3_over": 9.32,
+      "s3_over": 21.39,
       "s3_rigorous": 33.6,
       "site_code": "SITE-HIM",
       "status": "REMEDIATE",
@@ -325,15 +329,15 @@
       "margin_to_60": -14.42,
       "planned_lots_2027": 8760,
       "s1_band": [
-        9.42,
-        10.47
+        9.19,
+        11.2
       ],
       "s1_direct": 27.88,
       "s1_exact": 9.719708,
       "s1_golden": 9.72,
       "s1_mu_hat": 2.0874,
       "s1_ofs": 14.52,
-      "s1_over": 1.9,
+      "s1_over": 8.81,
       "s1_rigorous": 20.4,
       "s1_sigma_x_hat": 0.3887,
       "s2_band": [
@@ -347,14 +351,15 @@
       "s2_over": 2.37,
       "s2_rigorous": 21.22,
       "s3_band": [
-        19.19,
-        21.7
+        19.1,
+        22.7
       ],
+      "s3_daily_cov_tl": 22.69,
       "s3_direct": 55.67,
       "s3_exact": 21.059145,
       "s3_golden": 21.06,
       "s3_ofs": 4.79,
-      "s3_over": 3.96,
+      "s3_over": 22.3,
       "s3_rigorous": 48.8,
       "site_code": "SITE-KOB",
       "status": "RENEW",
@@ -377,19 +382,19 @@
       "margin_to_60": -11.23,
       "planned_lots_2027": 7665,
       "s1_band": [
-        11.29,
-        13.24
+        10.75,
+        13.45
       ],
       "s1_direct": 27.95,
       "s1_exact": 11.762571,
       "s1_golden": 11.76,
       "s1_mu_hat": 2.0364,
       "s1_ofs": 17.62,
-      "s1_over": 4.76,
+      "s1_over": 10.48,
       "s1_rigorous": 22.73,
       "s1_sigma_x_hat": 0.4236,
       "s2_band": [
-        16.9,
+        16.89,
         23.01
       ],
       "s2_direct": 115.09,
@@ -399,14 +404,15 @@
       "s2_over": 14.83,
       "s2_rigorous": 114.21,
       "s3_band": [
-        16.47,
+        16.44,
         17.86
       ],
+      "s3_daily_cov_tl": 17.17,
       "s3_direct": 28.24,
       "s3_exact": 17.150383,
       "s3_golden": 17.15,
       "s3_ofs": 7.71,
-      "s3_over": 7.72,
+      "s3_over": 17.29,
       "s3_rigorous": 26.82,
       "site_code": "SITE-KYT",
       "status": "RENEW",
@@ -429,20 +435,20 @@
       "margin_to_60": -16.7,
       "planned_lots_2027": 7300,
       "s1_band": [
-        6.46,
-        8.63
+        5.9,
+        8.65
       ],
       "s1_direct": 62.85,
       "s1_exact": 7.836131,
       "s1_golden": 7.84,
       "s1_mu_hat": 2.4731,
       "s1_ofs": 8.81,
-      "s1_over": 0.0,
+      "s1_over": 3.57,
       "s1_rigorous": 39.39,
       "s1_sigma_x_hat": 0.2163,
       "s2_band": [
         15.91,
-        17.06
+        18.05
       ],
       "s2_direct": 40.82,
       "s2_exact": 16.561184,
@@ -451,14 +457,15 @@
       "s2_over": 4.91,
       "s2_rigorous": 40.53,
       "s3_band": [
-        18.33,
+        16.8,
         23.64
       ],
+      "s3_daily_cov_tl": 16.8,
       "s3_direct": 8.02,
       "s3_exact": 18.900958,
       "s3_golden": 18.9,
       "s3_ofs": 29.3,
-      "s3_over": 70.31,
+      "s3_over": 17.01,
       "s3_rigorous": 7.75,
       "site_code": "SITE-NAR",
       "status": "RENEW",
@@ -489,7 +496,7 @@
       "s1_golden": 15.11,
       "s1_mu_hat": 2.6656,
       "s1_ofs": 49.76,
-      "s1_over": 0.24,
+      "s1_over": 5.24,
       "s1_rigorous": 100.45,
       "s1_sigma_x_hat": 0.1523,
       "s2_band": [
@@ -503,14 +510,15 @@
       "s2_over": 2.41,
       "s2_rigorous": 21.34,
       "s3_band": [
-        13.9,
+        13.84,
         14.95
       ],
+      "s3_daily_cov_tl": 14.52,
       "s3_direct": 25.37,
       "s3_exact": 14.509293,
       "s3_golden": 14.51,
       "s3_ofs": 6.79,
-      "s3_over": 6.96,
+      "s3_over": 14.61,
       "s3_rigorous": 22.52,
       "site_code": "SITE-OSK",
       "status": "RENEW",
@@ -533,7 +541,7 @@
       "margin_to_60": 16.99,
       "planned_lots_2027": 8030,
       "s1_band": [
-        12.54,
+        12.4,
         15.15
       ],
       "s1_direct": 60.74,
@@ -541,11 +549,11 @@
       "s1_golden": 14.55,
       "s1_mu_hat": 2.4477,
       "s1_ofs": 15.0,
-      "s1_over": 1.43,
+      "s1_over": 9.29,
       "s1_rigorous": 43.09,
       "s1_sigma_x_hat": 0.2511,
       "s2_band": [
-        40.84,
+        38.95,
         45.55
       ],
       "s2_direct": 113.27,
@@ -555,14 +563,15 @@
       "s2_over": 18.93,
       "s2_rigorous": 120.54,
       "s3_band": [
-        19.37,
+        19.28,
         22.44
       ],
+      "s3_daily_cov_tl": 20.31,
       "s3_direct": 34.62,
       "s3_exact": 20.332441,
       "s3_golden": 20.33,
       "s3_ofs": 8.3,
-      "s3_over": 8.07,
+      "s3_over": 20.56,
       "s3_rigorous": 35.65,
       "site_code": "SITE-SAK",
       "status": "REMEDIATE",
@@ -732,6 +741,24 @@
         "SAK-05": 128.44
       }
     },
+    "drop_S1_rigor": {
+      "remediate": [
+        "AMA-06",
+        "HIM-04",
+        "NAR-07",
+        "OSA-01",
+        "SAK-05"
+      ],
+      "totals": {
+        "AMA-06": 95.65,
+        "HIM-04": 86.94,
+        "KOB-03": 56.26,
+        "KYO-02": 59.74,
+        "NAR-07": 74.85,
+        "OSA-01": 130.41,
+        "SAK-05": 105.53
+      }
+    },
     "drop_S2": {
       "remediate": [
         "AMA-06",
@@ -769,6 +796,24 @@
         "SAK-05": 172.61
       }
     },
+    "drop_S2_rigor": {
+      "remediate": [
+        "AMA-06",
+        "HIM-04",
+        "KYO-02",
+        "NAR-07",
+        "SAK-05"
+      ],
+      "totals": {
+        "AMA-06": 87.28,
+        "HIM-04": 70.67,
+        "KOB-03": 52.0,
+        "KYO-02": 143.12,
+        "NAR-07": 67.26,
+        "OSA-01": 50.96,
+        "SAK-05": 155.42
+      }
+    },
     "drop_S3": {
       "remediate": [
         "HIM-04",
@@ -784,6 +829,22 @@
         "NAR-07": 32.63,
         "OSA-01": 54.37,
         "SAK-05": 94.18
+      }
+    },
+    "drop_S3_rigor": {
+      "remediate": [
+        "HIM-04",
+        "KOB-03",
+        "SAK-05"
+      ],
+      "totals": {
+        "AMA-06": 53.23,
+        "HIM-04": 81.7,
+        "KOB-03": 73.32,
+        "KYO-02": 58.44,
+        "NAR-07": 32.15,
+        "OSA-01": 53.08,
+        "SAK-05": 92.31
       }
     },
     "generous": {
@@ -932,6 +993,18 @@
         "SAK-05": 64.72
       }
     },
+    "over_repro": {
+      "remediate": [],
+      "totals": {
+        "AMA-06": 55.36,
+        "HIM-04": 50.36,
+        "KOB-03": 33.48,
+        "KYO-02": 42.6,
+        "NAR-07": 25.49,
+        "OSA-01": 22.25,
+        "SAK-05": 48.77
+      }
+    },
     "rigorous": {
       "remediate": [
         "AMA-06",
@@ -956,10 +1029,11 @@
   "s1_model": {
     "n_analyzers": 14,
     "n_epochs": 723,
-    "same_epoch_lot_pct": 86.0,
+    "same_epoch_lot_pct": 86.6,
+    "same_epoch_lots": 25472,
     "sigma_cal_hat": 0.2168,
     "sigma_eps_hat": 0.1512,
-    "split_lot_pct": 14.0
+    "split_lot_pct": 13.4
   },
   "s2_model": {
     "k_clear": 6,
@@ -1016,14 +1090,23 @@
     ]
   },
   "s3_model": {
+    "aic_base": 12887.2,
+    "aic_daily_cov_tl": 12954.9,
     "alpha_hat": 0.1626,
+    "delta_aic_daily_cov_tl": 67.7,
+    "dev26_base": 2121.6,
+    "dev26_daily_cov_tl": 2144.1,
+    "dev26_zero_floor": 2144.7,
     "gamma_hat": 3.6903,
     "load_ref": 0.55,
     "n_2027_days": 365,
     "n_2027_hours": 8760,
     "n_hist_days": 1096,
     "rho0_hat": 0.5625,
-    "temp_ref_c": 18.0
+    "temp_ref_c": 18.0,
+    "zero_floor_alpha": 0.1355,
+    "zero_floor_gamma": 3.2736,
+    "zero_floor_lrt": 69.93
   },
   "seed": 60901,
   "spec_2027_ppm": 20.0,

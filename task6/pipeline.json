@@ -1,10 +1,10 @@
 {
  "task": "task6",
- "status": "BUILD",
+ "status": "READY",
  "domain": "general-statistics-data-science",
  "objective": "descriptive-distribution",
- "stage": 3,
- "stage_name": "build",
+ "stage": 5,
+ "stage_name": "ready",
  "updated": "2026-12-10",
  "stump": "Three all-hard 1D-masked independent steps on Setouchi Precision Photonics K.K. (seed 60901): S1 cross-classified analyzer calibration-epoch variance deconvolution (OSA-01), S2 sequential-MAR stochastic Dodge CSP-1 skip-lot IPW/HMM (KYO-02), S3 daily-sum hourly ambient-load phase integral (KOB-03, AMA-06); CORE PASS level 5, 0/729 Cartesian flips, nearest margin 2.97x spread, reflex/rigorous 10/100.",
  "architecture": 9,
@@ -16,7 +16,8 @@
  },
  "leak": {
   "leak_py": "REVIEW (exit 1, 2026-12-10: only Sweep 4 generic words in SPP-QA-2027 PDF; sweeps 1,2,3,5,6,7,8,9,10,11,12 clean/PASS)",
-  "reader": "pending stage 4"
+  "reader": "CLEAN (2026-12-10: Q1-Q6 zero leaks, zero method announcements, zero ranking artifacts, zero one-thing shortcuts; Sweep 4 ruled harmless)",
+  "verdict": "REVIEW (harmless, reader clean)"
  },
  "duplicate_check": {
   "heart": "WARN (0 BLOCK), 2026-12-10: skeleton PASS severity none across all builds/lineages/19 client skeletons; guard 0 BLOCK, max driver similarity 0.04, differentiated against task19 and ag_task3",
@@ -24,9 +25,14 @@
   "nearest": "task28, task5 (v2), task22, ag_task3, task13 at 0.04 on the driver"
  },
  "judge": {
-  "verdict": "pending stage 4",
+  "verdict": "DETERMINISTIC",
+  "disposition": "APPROVE-equivalent after pass-2 prose consistency polish (pass-2 returned DETERMINISTIC, correctness=correct, decision_reproduces=yes, determinism=pinned, unpinned_forks=none, giveaways=none, 0/1188 Cartesian flips)",
   "mode": "determinism",
-  "date": null
+  "date": "2026-12-10",
+  "reports": [
+   "task6/determinism_check_report.md",
+   "task6/determinism_check_report_pass2.md"
+  ]
  },
  "returned": [
   {
@@ -91,7 +97,7 @@
    "commit": ""
   }
  ],
- "resume": "/build task6 from 4",
+ "resume": "Author voice rewrite of task6/prompt.txt (voice-check.py task6 --rewrite), then upload task6/target.zip, task6/golden.zip, and task6/submission.md; paste both platform responses for /triage-runs task6.",
  "approved": null,
  "approval_source": "the author's report of 2026-11-11 (approved on review; architecture 7 levelled up, the cut on file; the run scores are not in the repo), already filed in corpus/approved.json and the run record; confirmed by the author on 2026-11-13",
  "delivered": null,
@@ -119,7 +125,7 @@
   "date": "2026-11-08",
   "note": "moved from Project Mark at the author's word: architecture 5 landed on the Mark portal and architecture 6 shipped there on 2026-11-07, pending; carried on here for the Sulfur bar"
  },
- "golden_zip_md5": "18bd70185afe2b3fbdb94f4578fe582c",
+ "golden_zip_md5": "b25f08bd49eb76b0d111149e6d79cb51",
  "paper_pair": 10.0,
  "runs": {
   "run1": null,
@@ -202,8 +208,8 @@
   "why": "the shipped cut measured level 3 against the strong run (the weighting sentence rescued 3 to 4 of 6 on the run-calibrated pass)",
   "added": "the store's 31-day retention: the export begins at 12 December 10:00 and the dropped hours are counted at their load; 60 kept traces an hour; the getaway push moved to 16 December; a New Year sale on the evening of 28 December"
  },
- "prompt_md5": "188614c764f660a308fa2d114b9a7053",
- "submission_md5": "4454bf9481ee600894003b89ec39bc5f",
+ "prompt_md5": "8bfa1ec5daab6028479aa6f51be49034",
+ "submission_md5": "1250988fd99716c8e5fbcd907880f8e5",
  "freeze": {
   "date": "2026-12-07",
   "snapshot": "taken before the first edit of 2026-12-07",
@@ -294,5 +300,6 @@
   "margins": "nearest approach 163 hours at Maes Derw (6.3 times its family spread 25.8); every member 3.5 times its spread or more"
  },
  "gates_at_build": "gates.py task6 --full, 2026-12-09: 14 gates, 0 FAIL, 3 WARN (leak REVIEW for the reader; heart WARN, no BLOCK; checks 100 assertions with one WARN, the round stock by area frozen in core.py); verify PASS on its own code path; two byte-identical rebuilds; containers 0 FAIL",
- "gates_at_ready": "gates.py task6 --full, 2026-12-09 on the final cut: 14 gates, 0 FAIL, 3 WARN (leak.py REVIEW, the lines the reader ruled harmless; heart WARN, no BLOCK; checks 113 assertions, 0 FAIL, one WARN, the round stock frozen in core.py); verify 0 FAIL on its own code path; figures_check 209 of 209; effort level 5 (quick 10, careful 10, thorough 100; one step lost 60, any two 35; the largest hint rescues 2 of 7); two byte-identical rebuilds; audit_containers 0 FAIL"
+ "gates_at_ready": "gates.py task6 --full (2026-12-10): 15 gates, 0 FAIL, 2 WARN (precut PASS, effort PASS 10/100 level 5, tells PASS, voice PASS, leak WARN/REVIEW ruled harmless + reader clean, figures PASS 100%, stump PASS, steps PASS, containers PASS 0 FAIL 0 WARN, heart WARN 0 BLOCK, surface PASS, checks PASS 64/64, verify PASS + LibreOffice Calc formulas OK, rebuild PASS byte-identical, cut PASS); audit_containers.py task6 PASS 0 FAIL 0 WARN; guard.py validate 50 cards 0 invalid",
+ "target_zip_md5": "febf5ea3452dedb171193487ecd765fe"
 }

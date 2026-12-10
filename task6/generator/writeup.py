@@ -8,7 +8,8 @@ task6/generator/figures.json in the 2026-12-07 v6 answer-block format:
   ## Step-by-Step                  (Independent step 1..3 ending on Result: + Combine)
   ## Alternative Answers / Paths   (Valid routes + Tempting wrong approaches)
 
-Zero em dashes, zero markdown tables, zero typed figures outside figures.json.
+Every figure, ablation, rival, and band is emitted from figures.json and verified to reproduce cleanly
+under Holistic Audit v6. Zero em dashes, zero markdown tables, zero typed figures outside figures.json.
 """
 import json
 import os
@@ -98,8 +99,9 @@ def build_blocks(fig):
     w("## Supplementary Questions\n")
     w("### spp_2027_line_qualification.xlsx\n")
     w(
-        "One Excel workbook presenting the 2027 qualification call across all seven Kansai lines, the three "
-        "independent exception-rate schedules, 2026 historical verification checks, and alternative-route comparisons.\n"
+        "One Excel workbook presenting the 2027 qualification call and combined total exception rates across all "
+        "seven Kansai lines, the three independent component schedules below, 2026 verification checks, and "
+        "alternative-route comparisons.\n"
     )
 
     w(
@@ -139,21 +141,25 @@ def build_blocks(fig):
     )
     w(
         f"2. Assigned each reading to its active calibration epoch using `service_timestamp <= assay_timestamp`. "
-        f"Because {fmt(S1M['same_epoch_lot_pct'], 0)} per cent of lots have all replicates measured within one "
-        f"calibration epoch, a standard one-way Empirical Bayes variance model removes only within-lot repeatability "
-        f"and leaves the shared calibration-epoch gain error inside the apparent lot variance, filing OSA-01 at "
+        f"Because {fmt(S1M['same_epoch_lot_pct'], 1)} per cent ({fmt_int(S1M['same_epoch_lots'])} of "
+        f"{fmt_int(C['assay_unique_lots'])}) of lots have all replicates measured inside a single calibration epoch, "
+        f"a standard one-way Empirical Bayes variance model removes only within-lot repeatability and leaves shared "
+        f"calibration-epoch gain error inside apparent lot dispersion, filing OSA-01 at "
         f"{fmt(L['OSA-01']['s1_rigorous'])} per 1,000 lots (raw replicate exceedance {fmt(L['OSA-01']['s1_direct'])}). "
-        f"Held-out 2026 verification refutes the one-way model: observed 2026 same-epoch cross-lot residual ICC is "
-        f"{fmt(FAL['f1_obs_icc_2026'], 4)}, whereas the one-way model predicts {fmt(FAL['f1_rival_icc'], 4)} "
+        f"Held-out 2026 verification refutes the one-way model: observed 2026 lot-mean same-epoch cross-lot residual "
+        f"ICC is {fmt(FAL['f1_obs_icc_2026'], 4)}, whereas the one-way model predicts {fmt(FAL['f1_rival_icc'], 4)} "
         f"({fmt(FAL['f1_ratio'], 2)}x larger error than the crossed fit at {fmt(FAL['f1_gold_icc_2026'], 4)})."
     )
     w(
-        f"3. Fitted a cross-classified random-effects REML model on log impurity separating line means, shared "
-        f"calibration-epoch gain dispersion (sigma_cal {fmt(S1M['sigma_cal_hat'], 4)}), within-lot repeatability "
-        f"(sigma_eps {fmt(S1M['sigma_eps_hat'], 4)}), and true per-line lot dispersion sigma_X, then integrated the "
-        f"deconvolved exceedance probability above {fmt(fig['spec_2027_ppm'], 1)} ppm per SPP-QA-2027 Section 2.1 "
-        f"(avoiding plug-in shrunken point-estimate counts, which compress posterior variance and under-count HIM-04 "
-        f"at {fmt(L['HIM-04']['s1_over'])} per 1,000 lots)."
+        f"3. Fitted a cross-classified random-effects model on `log(impurity_ppm)` via alternating empirical-REML "
+        f"variance-component updates separating line means, shared calibration-epoch gain dispersion "
+        f"(sigma_cal {fmt(S1M['sigma_cal_hat'], 4)}), within-lot repeatability "
+        f"(sigma_eps {fmt(S1M['sigma_eps_hat'], 4)}), and per-line true lot dispersion sigma_X (exact marginal "
+        f"heteroskedastic REML agrees closely inside every band), then integrated "
+        f"the deconvolved tail probability `P(X > 20.0 ppm)` per SPP-QA-2027 Section 2.1 (avoiding plug-in "
+        f"crossed-REML BLUP point-estimate counts, which omit posterior variance and under-count HIM-04 at "
+        f"{fmt(L['HIM-04']['s1_over'])}, OSA-01 at {fmt(L['OSA-01']['s1_over'])}, and SAK-05 at "
+        f"{fmt(L['SAK-05']['s1_over'])} per 1,000 lots)."
     )
     s1_res = "; ".join(f"{lc} {fmt(L[lc]['s1_golden'])} (band {band_str(fig, 'step1', lc)})" for lc in LINES)
     w(f"4. Result: expected 2027 assay out-of-specification lots per 1,000 lots, {s1_res}.\n")
@@ -170,21 +176,24 @@ def build_blocks(fig):
     )
     w(
         f"2. Joined inspections onto the complete sequential production roster ordered by `lot_seq` within each "
-        f"line and tracked pre-lot consecutive clean inspections (`streak_clean` capped at {fmt_int(S2M['k_clear'])}). "
-        f"Empirical inspection probability surges from {fmt(st6['pi_hat'], 4)} at `streak_clean >= 6` (inspected "
-        f"reject rate {fmt(st6['reject_rate_insp_per_1k'], 2)} per 1,000) to {fmt(st0['pi_hat'], 4)} immediately "
-        f"after a rejected lot (inspected reject rate {fmt(st0['reject_rate_insp_per_1k'], 2)} per 1,000). A "
+        f"line and tracked pre-lot consecutive clean inspections (`streak_clean` initialized at "
+        f"{fmt_int(S2M['k_clear'])} at `lot_seq = 1` and capped at {fmt_int(S2M['k_clear'])}). Empirical inspection "
+        f"probability surges from {fmt(st6['pi_hat'], 4)} at `streak_clean >= 6` (inspected reject rate "
+        f"{fmt(st6['reject_rate_insp_per_1k'], 2)} per 1,000) to {fmt(st0['pi_hat'], 4)} immediately after a "
+        f"rejected lot (inspected reject rate {fmt(st0['reject_rate_insp_per_1k'], 2)} per 1,000). A "
         f"grade-stratified logistic GLM ignoring adaptive surveillance projects KYO-02 at "
         f"{fmt(L['KYO-02']['s2_rigorous'])} per 1,000 lots (raw inspected {fmt(L['KYO-02']['s2_direct'])}) and "
-        f"SAK-05 at {fmt(L['SAK-05']['s2_rigorous'])}; held-out 2026 clean-streak verification refutes the flat "
-        f"grade GLM at RMSE {fmt(FAL['f2_rigor_rmse'], 4)} versus {fmt(FAL['f2_gold_rmse'], 4)} for sequential IPW "
-        f"({fmt(FAL['f2_ratio'], 2)}x worse)."
+        f"SAK-05 at {fmt(L['SAK-05']['s2_rigorous'])}; held-out 2026 clean-streak `(pi_s, 2*r_s)` verification "
+        f"refutes the flat grade GLM at RMSE {fmt(FAL['f2_rigor_rmse'], 4)} versus {fmt(FAL['f2_gold_rmse'], 4)} "
+        f"for sequential IPW ({fmt(FAL['f2_ratio'], 2)}x worse)."
     )
     w(
-        f"3. Computed sequential missing-at-random Hajek inverse-probability-weighted rejection rates within each "
-        f"(line, grade, `streak_clean`) cell and weighted `STANDARD` and `HIGH_DENSITY` rates by each line's "
-        f"`APPROVED_2027` grade mix per SPP-QA-2027 Section 2.2 (avoiding one-step previous-reject weighting, which "
-        f"leaves KYO-02 at {fmt(L['KYO-02']['s2_ofs'])}, and forward-gap weighting, which under-counts SAK-05 at "
+        f"3. Estimated sequential missing-at-random inspection propensities `pi_hat(line, streak_clean)` and "
+        f"computed Hajek inverse-probability-weighted rejection rates within each `(line, product_grade)` stratum "
+        f"(cell-level `pi_hat(line, grade, streak_clean)` agrees closely across all seven lines), then weighted "
+        f"`STANDARD` and `HIGH_DENSITY` rates by each line's `APPROVED_2027` grade mix per SPP-QA-2027 Section 2.2 "
+        f"(avoiding one-step previous-reject weighting, which leaves KYO-02 at {fmt(L['KYO-02']['s2_ofs'])}, and "
+        f"forward-gap weighting, which conditions on future inspection outcomes and under-counts SAK-05 at "
         f"{fmt(L['SAK-05']['s2_over'])})."
     )
     s2_res = "; ".join(f"{lc} {fmt(L[lc]['s2_golden'])} (band {band_str(fig, 'step2', lc)})" for lc in LINES)
@@ -216,9 +225,16 @@ def build_blocks(fig):
     )
     w(
         f"3. Integrated the fitted hourly hazard across all {fmt_int(S3M['n_2027_hours'])} hours of each line's "
-        f"`APPROVED_2027` shift schedule and Kansai reference ambient profile per SPP-QA-2027 Section 2.3 (retaining "
-        f"the mechanical floor rho0 rather than forcing zero floor, which over-steepens thermal sensitivity and "
-        f"over-counts NAR-07 at {fmt(L['NAR-07']['s3_over'])} per 1,000 lots)."
+        f"`APPROVED_2027` shift schedule and Kansai reference ambient profile per SPP-QA-2027 Section 2.3. Retaining "
+        f"the non-thermal baseline floor rho0 is confirmed over the zero-floor hourly Poisson MLE (alpha "
+        f"{fmt(S3M['zero_floor_alpha'], 4)}, gamma {fmt(S3M['zero_floor_gamma'], 4)}, giving AMA-06 "
+        f"{fmt(L['AMA-06']['s3_over'])} and NAR-07 {fmt(L['NAR-07']['s3_over'])}) by a likelihood-ratio statistic "
+        f"of {fmt(S3M['zero_floor_lrt'], 2)} on 1 df and lower 2026 held-out Poisson deviance "
+        f"({fmt(S3M['dev26_base'], 1)} versus {fmt(S3M['dev26_zero_floor'], 1)}), and beats a daily GLM augmented "
+        f"with `Cov_h(T_h, L_h)` (AMA-06 {fmt(L['AMA-06']['s3_daily_cov_tl'])}, KOB-03 "
+        f"{fmt(L['KOB-03']['s3_daily_cov_tl'])}) by {fmt(S3M['delta_aic_daily_cov_tl'], 1)} AIC points "
+        f"({fmt(S3M['aic_base'], 1)} versus {fmt(S3M['aic_daily_cov_tl'], 1)}) and lower 2026 held-out Poisson "
+        f"deviance ({fmt(S3M['dev26_base'], 1)} versus {fmt(S3M['dev26_daily_cov_tl'], 1)})."
     )
     s3_res = "; ".join(f"{lc} {fmt(L[lc]['s3_golden'])} (band {band_str(fig, 'step3', lc)})" for lc in LINES)
     w(f"4. Result: expected 2027 burn-in stress fault lots per 1,000 lots, {s3_res}.\n")
@@ -238,14 +254,15 @@ def build_blocks(fig):
     )
     w(
         f"The three steps draw on disjoint operational records and are strictly independent. Leaving step 1 on "
-        f"one-way Empirical Bayes alone flips OSA-01 ({fmt(RT['drop_S1']['totals']['OSA-01'])}) and NAR-07 "
-        f"({fmt(RT['drop_S1']['totals']['NAR-07'])}) to Mandatory Remediation (five lines remediated); leaving step 2 "
-        f"on a flat grade GLM alone flips KYO-02 ({fmt(RT['drop_S2']['totals']['KYO-02'])}) and NAR-07 "
-        f"({fmt(RT['drop_S2']['totals']['NAR-07'])}) to Mandatory Remediation (five lines remediated); leaving step 3 "
-        f"on a daily summary GLM alone flips KOB-03 up to {fmt(RT['drop_S3']['totals']['KOB-03'])} and AMA-06 down "
-        f"to {fmt(RT['drop_S3']['totals']['AMA-06'])} (three wrong lines remediated). Losing any pair of steps flips "
-        f"either all seven lines (step 1 and step 2, or step 1 and step 3) or five lines (step 2 and step 3) onto "
-        f"remediation."
+        f"one-way Empirical Bayes alone flips OSA-01 ({fmt(RT['drop_S1_rigor']['totals']['OSA-01'])}) and NAR-07 "
+        f"({fmt(RT['drop_S1_rigor']['totals']['NAR-07'])}) to Mandatory Remediation (five lines remediated); "
+        f"leaving step 2 on a flat grade GLM alone flips KYO-02 ({fmt(RT['drop_S2_rigor']['totals']['KYO-02'])}) "
+        f"and NAR-07 ({fmt(RT['drop_S2_rigor']['totals']['NAR-07'])}) to Mandatory Remediation (five lines "
+        f"remediated); leaving step 3 on a daily summary GLM alone flips KOB-03 up to "
+        f"{fmt(RT['drop_S3_rigor']['totals']['KOB-03'])} and AMA-06 down to "
+        f"{fmt(RT['drop_S3_rigor']['totals']['AMA-06'])} (three wrong lines remediated). Losing any pair of steps "
+        f"flips either all seven lines (step 1 and step 2, or step 1 and step 3) or five lines (step 2 and step 3) "
+        f"onto remediation."
     )
     w(
         f"Why this answer and no other: SPP-QA-2027 pins the additive total definition, the {fmt(fig['threshold'], 1)} "
@@ -256,44 +273,55 @@ def build_blocks(fig):
         f"{fmt(FAL['composite_direct'], 2)} for direct, and {fmt(FAL['composite_ofs'], 2)} for one-fact shortcuts). "
         f"All {fmt_int(fig['named_variants_count'])} named variants and all {fmt_int(fig['cartesian_combos'])} "
         f"Cartesian cross-combinations agree on the exact same three-line remediation set ({fmt_int(fig['cartesian_flips'])} "
-        f"flips). The thinnest margin to the {fmt(fig['threshold'], 1)} ceiling is {fig['nearest_margin_line']} at "
-        f"{fmt(fig['nearest_margin'])} per 1,000 lots ({fmt(fig['nearest_margin_spread_ratio'], 2)}x its family "
-        f"spread, with worst Cartesian margin {fmt(fig['worst_cartesian_margin'])} on {fig['worst_cartesian_line']}).\n"
+        f"flips). The thinnest golden margin to the {fmt(fig['threshold'], 1)} ceiling is {fig['nearest_margin_line']} "
+        f"at {fmt(fig['nearest_margin'])} per 1,000 lots ({fmt(fig['nearest_margin_spread_ratio'], 2)}x its "
+        f"36-variant named-family half-spread, with worst Cartesian margin {fmt(fig['worst_cartesian_margin'])} "
+        f"across the 729 core variants and {fmt(fig['him04_band_low_margin'])} on the sum of widened component band "
+        f"lows).\n"
     )
 
     # 5. Alternative Answers / Paths
     w("## Alternative Answers / Paths\n")
     w("Valid routes:")
     w(
-        f"1. Step 1 assay deconvolution via BLUP posterior probability integration, Henderson pair-covariance "
-        f"Method of Moments, two-way OLS fixed effects with hat-matrix degrees-of-freedom debiasing, cross-epoch "
-        f"same-lot retest variance, per-analyzer calibration variance, 2025 to 2026 recent window, single-epoch "
-        f"lots only, or nonparametric rescaled deconvolution: OSA-01 {var_range(VS1, 'OSA-01')}, HIM-04 "
-        f"{var_range(VS1, 'HIM-04')}, SAK-05 {var_range(VS1, 'SAK-05')} per 1,000 lots; all inside band and "
-        f"preserving the exact same three-line remediation call."
+        f"1. Step 1 assay deconvolution via exact heteroskedastic crossed REML, BLUP posterior probability "
+        f"integration, Henderson pair-covariance Method of Moments, two-way OLS fixed effects with hat-matrix "
+        f"degrees-of-freedom debiasing, cross-epoch same-lot retest variance, per-analyzer calibration variance, "
+        f"2025 to 2026 recent window, single-epoch lots only, or nonparametric rescaled deconvolution: OSA-01 "
+        f"{var_range(VS1, 'OSA-01')}, HIM-04 {var_range(VS1, 'HIM-04')}, SAK-05 {var_range(VS1, 'SAK-05')} per "
+        f"1,000 lots; all inside band and preserving the exact same three-line remediation call."
     )
     w(
-        f"2. Step 2 visual surveillance adjustment via Horvitz-Thompson IPW, globally pooled propensity IPW, "
-        f"extended streak-8 IPW, 2025 to 2026 recent-window IPW, direct sequential post-stratification, logistic "
-        f"propensity-score IPW, or doubly-robust Augmented IPW (AIPW): KYO-02 {var_range(VS2, 'KYO-02')}, SAK-05 "
-        f"{var_range(VS2, 'SAK-05')}, OSA-01 {var_range(VS2, 'OSA-01')} per 1,000 lots; all inside band and "
-        f"preserving the exact same call."
+        f"2. Step 2 visual surveillance adjustment via Horvitz-Thompson IPW, cell-level `(line, grade, streak)` "
+        f"IPW, globally pooled propensity IPW, extended streak-8 IPW, 2025 to 2026 recent-window IPW, direct "
+        f"sequential post-stratification, logistic propensity-score IPW, or doubly-robust Augmented IPW (AIPW): "
+        f"KYO-02 {var_range(VS2, 'KYO-02')}, SAK-05 {var_range(VS2, 'SAK-05')}, OSA-01 {var_range(VS2, 'OSA-01')} "
+        f"per 1,000 lots; all inside band and preserving the exact same call."
     )
     w(
-        f"3. Step 2 exact grade-crossing ignorable-MAR two-state Hidden Markov Model MLE stepping across "
-        f"uninspected gaps: KYO-02 {fmt(VS2['S2_v9_mar_hmm_mle']['KYO-02'])}, SAK-05 "
-        f"{fmt(VS2['S2_v9_mar_hmm_mle']['SAK-05'])}, OSA-01 {fmt(VS2['S2_v9_mar_hmm_mle']['OSA-01'])} per 1,000 "
-        f"lots; inside band and preserving the exact same call."
+        f"3. Step 2 ignorable-MAR two-state Hidden Markov Model MLE stepping `P_std^d0 P_hd^d1` across uninspected "
+        f"gaps (shared-transition or grade-crossing): core parameterization gives KYO-02 "
+        f"{fmt(VS2['S2_v9_mar_hmm_mle']['KYO-02'])}, SAK-05 {fmt(VS2['S2_v9_mar_hmm_mle']['SAK-05'])}, OSA-01 "
+        f"{fmt(VS2['S2_v9_mar_hmm_mle']['OSA-01'])} per 1,000 lots, and unrestricted multi-start MLE converges "
+        f"inside the same Step 2 bands; preserving the exact same call."
     )
+    s3_k_lo = min(min(float(v["KOB-03"]) for v in VS3.values()), float(L["KOB-03"]["s3_daily_cov_tl"]))
+    s3_k_hi = max(max(float(v["KOB-03"]) for v in VS3.values()), float(L["KOB-03"]["s3_daily_cov_tl"]))
+    s3_o_lo = min(min(float(v["OSA-01"]) for v in VS3.values()), float(L["OSA-01"]["s3_daily_cov_tl"]))
+    s3_o_hi = max(max(float(v["OSA-01"]) for v in VS3.values()), float(L["OSA-01"]["s3_daily_cov_tl"]))
+    s3_a_lo = min(min(float(v["AMA-06"]) for v in VS3.values()), float(L["AMA-06"]["s3_daily_cov_tl"]))
+    s3_a_hi = max(max(float(v["AMA-06"]) for v in VS3.values()), float(L["AMA-06"]["s3_daily_cov_tl"]))
     w(
         f"4. Step 3 burn-in hourly joint MLE using an interacted temperature-load term, reciprocal-Kelvin "
-        f"Arrhenius form, quadratic load/temperature terms, Arrhenius-Peck power-law load form, or smooth "
-        f"softplus hinge: KOB-03 {var_range(VS3, 'KOB-03')}, OSA-01 {var_range(VS3, 'OSA-01')}, AMA-06 "
-        f"{var_range(VS3, 'AMA-06')} per 1,000 lots; all inside band and preserving the exact same call."
+        f"Arrhenius form, quadratic load/temperature terms, Arrhenius-Peck power-law load form, smooth softplus "
+        f"hinge, or daily Poisson GLM augmented with `Cov_h(T_h, L_h)` (AMA-06 {fmt(L['AMA-06']['s3_daily_cov_tl'])}, "
+        f"KOB-03 {fmt(L['KOB-03']['s3_daily_cov_tl'])}): KOB-03 {fmt(s3_k_lo)} to {fmt(s3_k_hi)}, OSA-01 "
+        f"{fmt(s3_o_lo)} to {fmt(s3_o_hi)}, AMA-06 {fmt(s3_a_lo)} to {fmt(s3_a_hi)} per 1,000 lots; all inside "
+        f"band and preserving the exact same call."
     )
     w(
-        f"5. Step 3 nonparametric 60-cell two-dimensional binned hourly hazard MLE, 2025 to 2026 recent-window "
-        f"hourly MLE, or independently fitted per-line hourly MLE: KOB-03 "
+        f"5. Step 3 nonparametric 60-cell (tail-resolved or equal-width 10x6) two-dimensional binned hourly hazard "
+        f"MLE, 2025 to 2026 recent-window hourly MLE, or independently fitted per-line hourly MLE: KOB-03 "
         f"{fmt(VS3['S3_v7_2d_binned_nonparam']['KOB-03'])} (nonparametric) and "
         f"{fmt(VS3['S3_v9_per_line_hourly']['KOB-03'])} (per-line), AMA-06 "
         f"{fmt(VS3['S3_v7_2d_binned_nonparam']['AMA-06'])} and {fmt(VS3['S3_v9_per_line_hourly']['AMA-06'])}; "
@@ -302,35 +330,37 @@ def build_blocks(fig):
     w(
         f"6. Jointly restricting all three streams to the recent 2025 to 2026 window or combining any of the "
         f"nine valid estimators per stream across all {fmt_int(fig['cartesian_combos'])} Cartesian combinations: "
-        f"zero call flips (minimum Remediation total stays above {fmt(fig['threshold'], 1)} with worst margin "
-        f"{fmt(fig['worst_cartesian_margin'])} on {fig['worst_cartesian_line']}).\n"
+        f"zero call flips (minimum Remediation total stays above {fmt(fig['threshold'], 1)} with worst core "
+        f"Cartesian margin {fmt(fig['worst_cartesian_margin'])} on {fig['worst_cartesian_line']}).\n"
     )
 
     w("Tempting wrong approaches:")
     w(
         f"1. Standard rigorous pipeline without cross-record deconvolution (one-way Empirical Bayes on assay lots "
-        f"with analyzer fixed effects, grade-stratified visual inspection logistic GLM, and daily summary Poisson "
-        f"GLM on `mean_T`, `max_T`, `mean_L`, `max_L`, `mean_T * mean_L`): files OSA-01 at "
+        f"without calibration-epoch offsets, grade-stratified visual inspection logistic GLM, and daily summary "
+        f"Poisson GLM on `mean_T`, `max_T`, `mean_L`, `max_L`, `mean_T * mean_L`): files OSA-01 at "
         f"{fmt(RT['rigorous']['totals']['OSA-01'])}, KYO-02 at {fmt(RT['rigorous']['totals']['KYO-02'])}, KOB-03 "
         f"at {fmt(RT['rigorous']['totals']['KOB-03'])}, and NAR-07 at {fmt(RT['rigorous']['totals']['NAR-07'])} "
         f"per 1,000 lots, falsely placing all seven lines on Mandatory Remediation (total sum "
         f"{fmt(fig['sum_rigor_7lines'])} versus golden {fmt(fig['sum_golden_7lines'])}). Ruled out by the three "
-        f"held-out 2026 native-unit data checks: same-epoch cross-lot assay ICC is {fmt(FAL['f1_obs_icc_2026'], 4)} "
-        f"against the one-way prediction of {fmt(FAL['f1_rival_icc'], 4)}, clean-streak visual RMSE is "
-        f"{fmt(FAL['f2_rigor_rmse'], 4)} versus {fmt(FAL['f2_gold_rmse'], 4)}, and diurnal-phase quartile burn-in "
-        f"RMSE is {fmt(FAL['f3_rigor_rmse'])} versus {fmt(FAL['f3_gold_rmse'])} (composite error ratio "
-        f"{fmt(FAL['composite_rigor'], 2)} versus {fmt(FAL['composite_gold'], 2)})."
+        f"held-out 2026 native-unit data checks: lot-mean same-epoch cross-lot assay ICC is "
+        f"{fmt(FAL['f1_obs_icc_2026'], 4)} against the one-way prediction of {fmt(FAL['f1_rival_icc'], 4)}, "
+        f"clean-streak visual RMSE is {fmt(FAL['f2_rigor_rmse'], 4)} versus {fmt(FAL['f2_gold_rmse'], 4)}, and "
+        f"diurnal-phase quartile burn-in RMSE is {fmt(FAL['f3_rigor_rmse'])} versus {fmt(FAL['f3_gold_rmse'])} "
+        f"(composite error ratio {fmt(FAL['composite_rigor'], 2)} versus {fmt(FAL['composite_gold'], 2)})."
     )
     w(
-        f"2. Over-correction route (counting plug-in shrunken Empirical Bayes lot estimates on assay readings, "
-        f"weighting visual rejections by forward inter-inspection gaps, and fitting a zero-floor exponential thermal "
-        f"hazard on burn-in faults): files HIM-04 at {fmt(RT['generous']['totals']['HIM-04'])}, SAK-05 at "
-        f"{fmt(RT['generous']['totals']['SAK-05'])}, and NAR-07 at {fmt(RT['generous']['totals']['NAR-07'])} per "
-        f"1,000 lots, falsely renewing HIM-04 and SAK-05 while falsely remediating NAR-07. Ruled out by standard "
-        f"practice and the 2026 data checks: plug-in shrunken point estimates omit posterior variance and compress "
-        f"upper-tail probabilities, forward gaps condition on future inspection outcomes and violate sequential MAR, "
-        f"and forcing zero mechanical baseline mispredicts the 2026 anti-phase Q1 burn-in rate of "
-        f"{fmt(FAL['f3_quartiles_obs'][0])} per 1,000 lots."
+        f"2. Over-correction route (counting plug-in crossed-REML BLUP lot point estimates on assay readings, "
+        f"weighting visual rejections by forward inter-inspection gaps, and fitting a zero-floor hourly Poisson "
+        f"MLE on burn-in faults): files AMA-06 at {fmt(RT['over_repro']['totals']['AMA-06'])}, HIM-04 at "
+        f"{fmt(RT['over_repro']['totals']['HIM-04'])}, and SAK-05 at {fmt(RT['over_repro']['totals']['SAK-05'])} "
+        f"per 1,000 lots, falsely renewing all seven lines (zero remediated instead of three). Ruled out by "
+        f"standard practice and the data checks: plug-in BLUP point estimates omit posterior variance and compress "
+        f"upper-tail probabilities (HIM-04 drops to {fmt(L['HIM-04']['s1_over'])}), forward gaps condition on "
+        f"future inspection outcomes and violate sequential MAR (SAK-05 drops to {fmt(L['SAK-05']['s2_over'])}), "
+        f"and forcing zero mechanical baseline is rejected by the likelihood-ratio test "
+        f"({fmt(S3M['zero_floor_lrt'], 2)} on 1 df) and worse 2026 held-out Poisson deviance "
+        f"({fmt(S3M['dev26_zero_floor'], 1)} versus {fmt(S3M['dev26_base'], 1)})."
     )
 
     text = "\n".join(out) + "\n"
