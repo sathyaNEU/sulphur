@@ -85,9 +85,13 @@
   {
    "date": "2026-12-10",
    "event": "judge pass 2 (architecture 2) NOT_DETERMINISTIC SEND_BACK: the dollar fit on the whole published record read a 2018 rise the world never applied (Agri crossed its line). Fixed in the pack and the golden; goldens now on the shipped index: Eastern 5.343, Trade 3.835, Agri 3.314; bands widened to the judge's rivals; call unchanged."
+  },
+  {
+   "date": "2026-12-10",
+   "event": "judge pass 3 NOT_DETERMINISTIC SEND_BACK: the Northern excess to a floor from late peaks (3.70 to 3.73) and flat holds cross the Northern line; Online personal's own age tilt (3.25) falls under its line; both reproduced on the cut pack; to the stump-architect for a core repair"
   }
  ],
- "resume": "stage 4: judge pass 2 SEND_BACK fixed in one generator pass (index before 2019, golden on the shipped index, step 1 base and Northern tail and young slope rivals in the bands, 2022 check on each borrower's share); gates --full green; next the judge's re-run in determinism mode",
+ "resume": "stage 4: judge pass 3 SEND_BACK on two core findings (the Northern excess's fade not identified; Online personal's own age tilt crosses its line); reproduced in the build; the stump-architect repairs the world in core.py, then /build task34 from 3 (regenerate, the FIX_NOW block edits, gates --full, re-judge)",
  "precut": {
   "exit": 0,
   "date": "2026-12-10",
@@ -129,5 +133,16 @@
    ]
   },
   "note": "architecture 1's platform run, kept as arch1_run1.md and arch1_triage.md; the new cut's runs go to run1.md and run2.md"
+ },
+ "judge": {
+  "pass": 3,
+  "verdict": "NOT_DETERMINISTIC",
+  "disposition": "SEND_BACK",
+  "report": "determinism_check_report_pass3.md",
+  "findings": [
+   "SEND_BACK: the Northern excess in 2027 not identified (a floor by weighted least squares from months 26 or 29 gives 3.73 or 3.70 against the line 3.684; flat holds 3.72 to 3.90; a floor of 0.30 costs 2.07 in likelihood ratio, 2026's slope p 0.28)",
+   "SEND_BACK: Online personal's own age tilt (3.25), capped (3.30) or its ages 12 to 23 held (O/E 0.797) under the line 3.322; deviation p 0.058",
+   "FIX_NOW: ten dollar windows within 1.92 of the best (18 to 21 back to 4 to 6 back): Trade 3.58 to 3.90, Agri 3.01 to 3.39; bands, step 2.4, step 1.4's weighting, routes 2 and 4 and Combine 3, the borrower-fit specification"
+  ]
  }
 }
