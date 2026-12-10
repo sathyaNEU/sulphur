@@ -140,10 +140,12 @@ def main():
         lit = norm(docs.LITERAL[key])
         ok("%s the policy files its sentence (%s), read back by two extractors" % (sf, key),
            lit in pol and lit in norm(pol2), lit[:60])
-    ok("SF1 the prompt asks for the balance-weighted rate", "weighted by the balances" in PROMPT)
+    ok("SF1 the balance-weighted rate is filed in the policy's staging test, read back from the shipped PDF",
+       "weighted by the balances of its loans performing at the balance date" in norm(pol2) and
+       "weighted by the balances" in docs.LITERAL["test"])
     ok("SF2 the register carries the approval rate per loan", "approval_rate_pct" in head(F["register"]))
-    ok("SF3 the prompt holds interest rates, the exchange rate and prices",
-       "Hold interest rates, the exchange rate and prices" in PROMPT)
+    ok("SF3 the policy holds interest rates, the exchange rate index and prices at the balance date, read back from "
+       "the shipped PDF", norm(docs.LITERAL["settings"]) in norm(pol2))
     ledger_head = head(F["ledger"])
     ok("SF4 default is read from the ledger's days past due and status", {"days_past_due", "status"} <= set(
         ledger_head), str(ledger_head))

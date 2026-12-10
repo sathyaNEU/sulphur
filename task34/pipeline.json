@@ -109,6 +109,10 @@
   {
    "date": "2026-12-10",
    "event": "judge pass 5 DETERMINISTIC; the judge's SOLUTION_WRONG on the Eastern chain withdrawn (a year-reference bug in its scoring); FIX_NOW block edits applied; gates 0 FAIL, audit_containers PASS; READY"
+  },
+  {
+   "date": "2026-12-10",
+   "event": "prompt rewritten on the platform's prompt checker (NATURAL, 1 of 9 signals; difficulty 8 of 14 capped by a suspected rule-application ban read from the prompt alone): the weighting and the held settings dropped from the prompt (both filed in CRP-07's staging test and settings clause; SF1 and SF3 now assert them in the shipped PDF), the asks folded into the two deliverables, no 'Which' opening; voice-check --rewrite PASS with no warning; gates 0 FAIL; leak reader and judge re-run on the prompt change"
   }
  ],
  "resume": "READY: the author rewrites the prompt for voice (voice-check.py task34 --rewrite, avoiding a 'Which' opening), uploads it with target.zip, generates the runs, then /triage-runs task34",

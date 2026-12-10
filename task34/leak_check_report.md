@@ -12,10 +12,6 @@ Stump terms swept: months, northern, eastern, district, online, refused, family,
 ## 10 container metadata (INFO 1)
 - **INFO** `-`: container gate PASS (PASS: 0 FAIL, 0 WARN)
 
-## 11 prompt gate (REVIEW 2)
-- **REVIEW** `prompt.txt`: no method hint: carries weighted: keep only if it is the organisation's own word for a thing, not a pointer to the step
-- **REVIEW** `prompt.txt`: shell quota: question form 'which' at 31% of 36 prompts (cap 30%); reword at the role level, not the verb
-
 ## 12 client quality check (INFO 2)
 - **INFO** `-`: 11 usable files (10 or more required)
 - **INFO** `-`: 2 file categories: document, spreadsheet (2 or more required)
@@ -38,6 +34,8 @@ Stump terms swept: months, northern, eastern, district, online, refused, family,
 ## 8 column names (clean)
 
 ## 9 dates after the setting (clean)
+
+## 11 prompt gate (clean)
 
 
 ## Solver's-eye read
