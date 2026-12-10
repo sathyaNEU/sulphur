@@ -1,10 +1,10 @@
 {
  "task": "task6",
- "status": "READY",
+ "status": "RUNS",
  "domain": "general-statistics-data-science",
  "objective": "descriptive-distribution",
- "stage": 5,
- "stage_name": "ready",
+ "stage": 6,
+ "stage_name": "runs",
  "updated": "2026-12-10",
  "stump": "Three all-hard 1D-masked independent steps on Setouchi Precision Photonics K.K. (seed 60901): S1 cross-classified analyzer calibration-epoch variance deconvolution (OSA-01), S2 sequential-MAR stochastic Dodge CSP-1 skip-lot IPW/HMM (KYO-02), S3 daily-sum hourly ambient-load phase integral (KOB-03, AMA-06); CORE PASS level 5, 0/729 Cartesian flips, nearest margin 2.97x spread, reflex/rigorous 10/100.",
  "architecture": 9,
@@ -97,7 +97,7 @@
    "commit": ""
   }
  ],
- "resume": "Author voice rewrite of task6/prompt.txt (voice-check.py task6 --rewrite), then upload task6/target.zip, task6/golden.zip, and task6/submission.md; paste both platform responses for /triage-runs task6.",
+ "resume": "REDESIGN (arch 9 failed difficulty bar at 0.60: S2 stumped cold [L122], S1/S3 cracked [R128/R129]); keep/adapt validated S2 CSP-1 core and draw 2 fresh hard stumps in arch 10 via /build task6 from 2",
  "approved": null,
  "approval_source": "the author's report of 2026-11-11 (approved on review; architecture 7 levelled up, the cut on file; the run scores are not in the repo), already filed in corpus/approved.json and the run record; confirmed by the author on 2026-11-13",
  "delivered": null,
@@ -128,17 +128,17 @@
  "golden_zip_md5": "b25f08bd49eb76b0d111149e6d79cb51",
  "paper_pair": 10.0,
  "runs": {
-  "run1": null,
+  "run1": 60,
   "run2": null,
-  "average": null,
-  "counterfactual_average": null,
+  "average": 60.0,
+  "counterfactual_average": 60.0,
   "first_wrong_step": {
-   "run1": "",
+   "run1": "method_shortcut (v6: method_shortcut): aggregated sequential lot-level CSP-1 visual QC to production-day Binomial HMM + nonparametric day-weighted check, halving HIM-04 (8.25 vs 16.57) and OSA-01 (7.39 vs 15.44) and wrongly renewing HIM-04 at 59.59",
    "run2": ""
   },
-  "triage": "",
-  "recorded": "",
-  "note": "architecture 8 sole platform run 1 (2026-12-09) landed the exact 15-engineer call (~83 to 92/100, cracking S1, S2, and S3 core; reflexes R121-R123 logged) and is archived as runs/arch8_round1_*; re-rooting to architecture 9",
+  "triage": "REDESIGN",
+  "recorded": "2026-12-10",
+  "note": "architecture 9 platform Response 1 (single-response mode) missed the call (HIM-04 59.59 RENEW vs 68.57 REMEDIATE) and was genuinely stumped on Step 2 (0/25 holistic v6; L122), but cracked Step 1 (25/25; R128) and Step 3 (25/25; R129) unprompted -> Holistic Audit v6 FAILED at 0.60 (>= 0.50); route REDESIGN",
   "history": [
    {
     "architecture": 6,
@@ -165,6 +165,19 @@
      "run2": "none (no second rollout)"
     },
     "triage": "REDESIGN"
+   },
+   {
+    "architecture": 9,
+    "date": "2026-12-10",
+    "run1": 60,
+    "run2": null,
+    "average": 60.0,
+    "counterfactual_average": 60.0,
+    "first_wrong_step": {
+     "run1": "Step 2 Visual QC (method_shortcut): day-level exchangeable 2/3-state Binomial HMM collapsed 6/7 lines by -33% to -54% and flipped HIM-04 to RENEW (59.59); S1 (R128) and S3 (R129) cracked unprompted",
+     "run2": "none (single-response mode)"
+    },
+    "triage": "REDESIGN"
    }
   ],
   "archived": [
@@ -174,6 +187,10 @@
    "runs/arch6_round1_triage.md",
    "runs/arch8_round1_run1.md",
    "runs/arch8_round1_triage.md"
+  ],
+  "single_response": true,
+  "files": [
+   "runs/run1.md"
   ]
  },
  "gates_at_reship": "gates.py task6, 2026-12-07 on the final cut: 10 gates, 0 FAIL, 4 WARN (precut: no generator/core.py, R2 upstream of four results, a near chain with task3, the variant battery line; voice: the written document and the question form; leak.py REVIEW, the same lines ruled harmless; heart: three WARNs); audit_containers 0 FAIL 0 WARN; generator checks all passed, verify PASS, goldens built twice byte-identical from the shipped pack; effort.py every row PASS (quick 11.0, careful 24.8, level 5, one stump lost 37, six distinct wrong lists over ten shortcuts)",
@@ -287,6 +304,45 @@
     "Tan-y-Coed's step 1 band against an exponential in gas use"
    ],
    "fixed": "2026-12-09, in the generator (blocks, bands and checks; no graded figure moved)"
+  },
+  {
+   "date": "2026-12-10",
+   "mode": "holistic",
+   "report": "runs/holistic_check_v6.md",
+   "verdict": "failed",
+   "score": 2,
+   "failed_checks": [
+    "too easy: Run 1 scored 0.60 (0.50 or above; solved Independent step 1 and Independent step 3 cleanly, missing only Independent step 2 and the final recommendation)"
+   ],
+   "rubric": {
+    "run1": 0.6,
+    "run2": null,
+    "mean": 0.6,
+    "stumped": false
+   },
+   "correctness": "passed",
+   "determinism": "pinned",
+   "steps": {
+    "independent": 3,
+    "hard": 3,
+    "labels": true,
+    "heaviest_share": 25,
+    "largest_item": 15
+   },
+   "first_break": {
+    "run1": "Step 2 Visual QC (method_shortcut): production-day exchangeable 2/3-state Binomial HMM",
+    "run2": null
+   },
+   "must_fix": [
+    "(blocking) Increase analytical difficulty so a strong model cannot score 0.50 or above by missing only Step 2: harden Step 1 or Step 3 against fixed-effect EM and peak-plus-mean hourly stress logit, or add a fourth independent hard step so a strong solver has to miss at least two hard steps to land below 0.50.",
+    "(required, not blocking) Widen the Step 1 AMA-06 band lower edge from 14.75 to 14.50 per 1,000 lots and add Run 1's two valid routes and tempting wrong Step 2 route to the Alternatives box.",
+    "(required, not blocking) List all seven combined projected 2027 total quality-exception rates explicitly in the Supplementary Questions block."
+   ],
+   "md5s": {
+    "prompt.txt": "6873f8138eed6e106bdb9cd6d9e15d5e",
+    "target.zip": "febf5ea3452dedb171193487ecd765fe",
+    "submission.md": "1250988fd99716c8e5fbcd907880f8e5"
+   }
   }
  ],
  "prompt_rewritten": false,
