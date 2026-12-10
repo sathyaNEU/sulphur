@@ -31,8 +31,11 @@ IMPORT = ("F3491", "F3494", "F3712", "F3501", "F3731", "F3411", "C1831", "F3323"
 
 
 def band(g, fam):
-    """The range the answer stands behind: the defensible forms' spread, never under 3 per cent each side."""
-    return [min(min(fam), g * 0.97), max(max(fam), g * 1.03)]
+    """The range the answer stands behind: the defensible forms' spread and a quarter of its width each side
+    (corelib.BAND_ROOM), never under 3 per cent of the figure each side."""
+    lo, hi = min(list(fam) + [g]), max(list(fam) + [g])
+    w = corelib.BAND_ROOM * (hi - lo)
+    return [min(lo - w, g * (1 - corelib.BAND_FLOOR)), max(hi + w, g * (1 + corelib.BAND_FLOOR))]
 
 
 def call_of(rates, lines):
@@ -307,7 +310,8 @@ def figures(o):
                                 "held at default": names(call_of(o["at_default_held"], lines))}},
         "conventions": {"default days past due": 90, "staging multiple of the approval rate": C.THRESH,
                         "term months": C.TERM, "importer net share under": -0.4, "exporter net share over": 0.4,
-                        "northern floor tested": 0.30, "lag admission gap": 1.92, "lag admission ratio": 3.84},
+                        "northern floor tested": 0.30, "lag admission gap": C.ADMIT, "lag admission ratio": 2 * C.ADMIT,
+                        "northern back-test standard errors": C.BACKTEST_Z},
         "district books": {NAME[b]: gold[b] for b in ("east", "north")},
         "business books": {NAME[b]: gold[b] for b in ("trade", "agri")},
         "young books": {NAME[b]: gold[b] for b in ("green", "online")},
@@ -336,13 +340,15 @@ def figures(o):
                    "shares": o["shares"], "log move 2027 lo": min(o["fx27"]), "log move 2027 hi": max(o["fx27"]),
                    "twi december 2026": float(o["R"]["twi"][-1]), "twi march 2026": float(o["R"]["twi"][-10]),
                    "twi rise 2026 pct": 100.0 * (float(o["R"]["twi"][-4]) / float(o["R"]["twi"][-11]) - 1.0)},
-        "step 3": {"season": o["season"], "young ages 2027": o["young_age27"], "own 2026": o["young_2026"],
+        "step 3": {"season": o["season"], "season peak over months 3 to 5": max(o["season"]) / o["season"][1], "young ages 2027": o["young_age27"], "own 2026": o["young_2026"],
                    "season peak months": [3 * int(np.argmax(o["season"])), 3 * int(np.argmax(o["season"])) + 2],
                    "record ages": o["record_age"]},
         "forms": {k: {NAME[b]: float(x) for b, x in v.items()} for nm in ("f1", "f2", "f3")
                   for k, v in Cc[nm].items()},
         "route ranges": route_ranges(Cc),
         "northern tests": Cc["ntest"],
+        "refused": {"northern tail": Cc["ntest"]["refused"], "dollar windows": Cc["f2_refused"],
+                    "young own": Cc["y_refused"], "age grids": Cc["bintest"]},
         "young tests": {NAME[b]: t for b, t in Cc["ytest"].items()},
         "v6 prices": o["prices"],
         "core exit": o["core_exit"],
@@ -363,6 +369,8 @@ def route_ranges(Cc):
     out = {}
     for g, (forms, bs, keep) in groups.items():
         ks = [k for k in forms if keep(k)]
+        if not ks:
+            continue
         out[g] = {"forms": len(ks)}
         for b in bs:
             vals = [forms[k][b] for k in ks]
@@ -420,7 +428,7 @@ def effort(o, fig):
         why = "; ".join("%s %.3f against a range of %.3f to %.3f" % (NAME[b], rt[route][b], *bks[b]["band"])
                         for b in out)
         return {"value": v, "grade": "right",
-                "why": why + ": a near miss inside the reach core.py prices as earned, graded Right so the pair "
+                "why": why + ": a near miss within half the range again of the golden, graded Right so the pair "
                              "estimate never banks it as a loss"}
     s1, s2, s3 = ("east", "north"), ("trade", "agri"), ("green", "online")
     panel = {"performing loans": fig["panel"]["performing loans"],

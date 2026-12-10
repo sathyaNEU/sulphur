@@ -159,9 +159,10 @@ def main():
     wbt = xlsx_text(os.path.join(GOLD, "lifetime_staging_review_2026-12-31.xlsx"))
     ok("SF8 the golden states the range's basis", "spread of the defensible ways to estimate it" in wbt)
     sf9 = FIG["forks"]["SF9 calls"]
-    ok("SF9 each default counted at its balance on the balance date (filed in the policy's rate definition); at the "
-       "balance at default the set is the same", "each counted at the balance it owed on the balance date" in
-       docs.LITERAL["rate"] and sf9["at default"] == FIG["call"] and sf9["held at default"] == FIG["call"],
+    pin9 = "each counted at the balance it owed on the balance date"
+    ok("SF9 each default counted at its balance on the balance date: the sentence is in the policy as shipped (the "
+       "rival readings at default are closed by that pin, not by the same call; their sets are reported)",
+       pin9 in docs.LITERAL["rate"] and pin9 in " ".join(pdf_text(F["policy"], tool="pypdf").split()),
        "; ".join("%s %s" % (k, v) for k, v in sf9.items()))
     # the judge's forks of the second pass, each run in results.py and filed in the bands
     RFS, BKS = FIG["forms"], FIG["books"]
@@ -197,10 +198,15 @@ def main():
        rv_inside("Northern ") and rv_same("Northern ") and
        BKS["north"]["line"] - max(nt) >= 0.1, "%.3f to %.3f against %.3f" % (min(nt), max(nt), BKS["north"]["line"]))
     yt = FIG["young tests"]
-    ok("SF13 each young book's own tilt, capped tilt, held age bands and own power on the curve: inside the bands, the "
-       "same set, and Online personal's own tilt refused by its record (p over 0.2)",
-       rv_inside("own ") and rv_same("own ") and yt["Online personal"]["p"] > 0.2,
-       "Online tilt p %.2f, Green tilt p %.2f" % (yt["Online personal"]["p"], yt["Green"]["p"]))
+    yo = FIG["refused"]["young own"]
+    yp = [v[1] for f in yo.values() for v in f.values()]
+    grids = FIG["refused"]["age grids"]
+    ok("SF13 each young book's own forms on the bank-wide curve refused at 5 per cent, the two-, four- and six-month "
+       "age grids refused against single months and the three-month grid admitted; the admitted step 3 forms inside "
+       "the bands, the same set", len(yo) >= 5 and min(yp) > 0.05 and all(not grids[k][2] for k in ("2", "4", "6"))
+       and grids["3"][2] and rv_inside("age bins ") and rv_same("age bins "),
+       "%d own forms, p %.2f to %.2f; grids %s" % (len(yo), min(yp), max(yp),
+                                                   " ".join("%s %s" % (k, v[2]) for k, v in grids.items())))
     ok("SF14 the 2022 check on each borrower's own share (per loan-month at risk) and the dollar fit on the whole "
        "published index: the observed ratio over 2.5, the borrower-level fit within 0.2 of it, the book-level fit "
        "under 1.2", FIG["step 2"]["importer over exporter 2022 observed"] > 2.5 and abs(

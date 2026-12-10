@@ -3,13 +3,13 @@
   "S1": 58,
   "S1+S2": 30,
   "S2": 58,
-  "calibrated": 30,
-  "cutoff": 44,
+  "calibrated": 10,
+  "cutoff": 30,
   "generous": 30,
   "golden": 100,
-  "hedge": 30,
+  "hedge": 20,
   "reflex": 30,
-  "rigorous": 30
+  "rigorous": 20
  },
  "factorial": {
   "golden_answer": [
@@ -210,22 +210,6 @@
      "Agri services",
      "Online personal"
     ],
-    "name": "step 1 Northern tail to a floor by likelihood from month 17"
-   },
-   {
-    "answer": [
-     "Eastern district",
-     "Agri services",
-     "Online personal"
-    ],
-    "name": "step 1 Northern tail to a floor by weighted least squares from month 17"
-   },
-   {
-    "answer": [
-     "Eastern district",
-     "Agri services",
-     "Online personal"
-    ],
     "name": "step 1 Northern tail by weighted least squares on logged means from month 17"
    },
    {
@@ -235,22 +219,6 @@
      "Online personal"
     ],
     "name": "step 1 Northern tail by likelihood from month 18"
-   },
-   {
-    "answer": [
-     "Eastern district",
-     "Agri services",
-     "Online personal"
-    ],
-    "name": "step 1 Northern tail to a floor by likelihood from month 18"
-   },
-   {
-    "answer": [
-     "Eastern district",
-     "Agri services",
-     "Online personal"
-    ],
-    "name": "step 1 Northern tail to a floor by weighted least squares from month 18"
    },
    {
     "answer": [
@@ -274,22 +242,6 @@
      "Agri services",
      "Online personal"
     ],
-    "name": "step 1 Northern tail to a floor by likelihood from month 19"
-   },
-   {
-    "answer": [
-     "Eastern district",
-     "Agri services",
-     "Online personal"
-    ],
-    "name": "step 1 Northern tail to a floor by weighted least squares from month 19"
-   },
-   {
-    "answer": [
-     "Eastern district",
-     "Agri services",
-     "Online personal"
-    ],
     "name": "step 1 Northern tail by weighted least squares on logged means from month 19"
    },
    {
@@ -299,22 +251,6 @@
      "Online personal"
     ],
     "name": "step 1 Northern tail by likelihood from month 20"
-   },
-   {
-    "answer": [
-     "Eastern district",
-     "Agri services",
-     "Online personal"
-    ],
-    "name": "step 1 Northern tail to a floor by likelihood from month 20"
-   },
-   {
-    "answer": [
-     "Eastern district",
-     "Agri services",
-     "Online personal"
-    ],
-    "name": "step 1 Northern tail to a floor by weighted least squares from month 20"
    },
    {
     "answer": [
@@ -338,22 +274,6 @@
      "Agri services",
      "Online personal"
     ],
-    "name": "step 1 Northern tail to a floor by likelihood from month 21"
-   },
-   {
-    "answer": [
-     "Eastern district",
-     "Agri services",
-     "Online personal"
-    ],
-    "name": "step 1 Northern tail to a floor by weighted least squares from month 21"
-   },
-   {
-    "answer": [
-     "Eastern district",
-     "Agri services",
-     "Online personal"
-    ],
     "name": "step 1 Northern tail by weighted least squares on logged means from month 21"
    },
    {
@@ -363,22 +283,6 @@
      "Online personal"
     ],
     "name": "step 1 Northern tail by likelihood from month 22"
-   },
-   {
-    "answer": [
-     "Eastern district",
-     "Agri services",
-     "Online personal"
-    ],
-    "name": "step 1 Northern tail to a floor by likelihood from month 22"
-   },
-   {
-    "answer": [
-     "Eastern district",
-     "Agri services",
-     "Online personal"
-    ],
-    "name": "step 1 Northern tail to a floor by weighted least squares from month 22"
    },
    {
     "answer": [
@@ -402,23 +306,15 @@
      "Agri services",
      "Online personal"
     ],
-    "name": "step 1 Northern tail to a floor by likelihood from month 23"
-   },
-   {
-    "answer": [
-     "Eastern district",
-     "Agri services",
-     "Online personal"
-    ],
-    "name": "step 1 Northern tail to a floor by weighted least squares from month 23"
-   },
-   {
-    "answer": [
-     "Eastern district",
-     "Agri services",
-     "Online personal"
-    ],
     "name": "step 1 Northern tail by weighted least squares on logged means from month 23"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 1 Northern log hazard ratio decaying, by likelihood from month 23"
    },
    {
     "answer": [
@@ -434,23 +330,15 @@
      "Agri services",
      "Online personal"
     ],
-    "name": "step 1 Northern tail to a floor by likelihood from month 24"
-   },
-   {
-    "answer": [
-     "Eastern district",
-     "Agri services",
-     "Online personal"
-    ],
-    "name": "step 1 Northern tail to a floor by weighted least squares from month 24"
-   },
-   {
-    "answer": [
-     "Eastern district",
-     "Agri services",
-     "Online personal"
-    ],
     "name": "step 1 Northern tail by weighted least squares on logged means from month 24"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 1 Northern log hazard ratio decaying, by likelihood from month 24"
    },
    {
     "answer": [
@@ -466,23 +354,15 @@
      "Agri services",
      "Online personal"
     ],
-    "name": "step 1 Northern tail to a floor by likelihood from month 25"
-   },
-   {
-    "answer": [
-     "Eastern district",
-     "Agri services",
-     "Online personal"
-    ],
-    "name": "step 1 Northern tail to a floor by weighted least squares from month 25"
-   },
-   {
-    "answer": [
-     "Eastern district",
-     "Agri services",
-     "Online personal"
-    ],
     "name": "step 1 Northern tail by weighted least squares on logged means from month 25"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 1 Northern log hazard ratio decaying, by likelihood from month 25"
    },
    {
     "answer": [
@@ -498,23 +378,15 @@
      "Agri services",
      "Online personal"
     ],
-    "name": "step 1 Northern tail to a floor by likelihood from month 26"
-   },
-   {
-    "answer": [
-     "Eastern district",
-     "Agri services",
-     "Online personal"
-    ],
-    "name": "step 1 Northern tail to a floor by weighted least squares from month 26"
-   },
-   {
-    "answer": [
-     "Eastern district",
-     "Agri services",
-     "Online personal"
-    ],
     "name": "step 1 Northern tail by weighted least squares on logged means from month 26"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 1 Northern log hazard ratio decaying, by likelihood from month 26"
    },
    {
     "answer": [
@@ -530,23 +402,15 @@
      "Agri services",
      "Online personal"
     ],
-    "name": "step 1 Northern tail to a floor by likelihood from month 27"
-   },
-   {
-    "answer": [
-     "Eastern district",
-     "Agri services",
-     "Online personal"
-    ],
-    "name": "step 1 Northern tail to a floor by weighted least squares from month 27"
-   },
-   {
-    "answer": [
-     "Eastern district",
-     "Agri services",
-     "Online personal"
-    ],
     "name": "step 1 Northern tail by weighted least squares on logged means from month 27"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 1 Northern log hazard ratio decaying, by likelihood from month 27"
    },
    {
     "answer": [
@@ -562,23 +426,15 @@
      "Agri services",
      "Online personal"
     ],
-    "name": "step 1 Northern tail to a floor by likelihood from month 28"
-   },
-   {
-    "answer": [
-     "Eastern district",
-     "Agri services",
-     "Online personal"
-    ],
-    "name": "step 1 Northern tail to a floor by weighted least squares from month 28"
-   },
-   {
-    "answer": [
-     "Eastern district",
-     "Agri services",
-     "Online personal"
-    ],
     "name": "step 1 Northern tail by weighted least squares on logged means from month 28"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 1 Northern log hazard ratio decaying, by likelihood from month 28"
    },
    {
     "answer": [
@@ -594,23 +450,15 @@
      "Agri services",
      "Online personal"
     ],
-    "name": "step 1 Northern tail to a floor by likelihood from month 29"
-   },
-   {
-    "answer": [
-     "Eastern district",
-     "Agri services",
-     "Online personal"
-    ],
-    "name": "step 1 Northern tail to a floor by weighted least squares from month 29"
-   },
-   {
-    "answer": [
-     "Eastern district",
-     "Agri services",
-     "Online personal"
-    ],
     "name": "step 1 Northern tail by weighted least squares on logged means from month 29"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 1 Northern log hazard ratio decaying, by likelihood from month 29"
    },
    {
     "answer": [
@@ -626,22 +474,6 @@
      "Agri services",
      "Online personal"
     ],
-    "name": "step 1 Northern tail to a floor by likelihood from month 30"
-   },
-   {
-    "answer": [
-     "Eastern district",
-     "Agri services",
-     "Online personal"
-    ],
-    "name": "step 1 Northern tail to a floor by weighted least squares from month 30"
-   },
-   {
-    "answer": [
-     "Eastern district",
-     "Agri services",
-     "Online personal"
-    ],
     "name": "step 1 Northern tail by weighted least squares on logged means from month 30"
    },
    {
@@ -650,7 +482,7 @@
      "Agri services",
      "Online personal"
     ],
-    "name": "step 1 Northern observed over expected on 2026's own straight line"
+    "name": "step 1 Northern log hazard ratio decaying, by likelihood from month 30"
    },
    {
     "answer": [
@@ -754,7 +586,7 @@
      "Agri services",
      "Online personal"
     ],
-    "name": "step 2 lag (6, 18), e12, log, age bins 2"
+    "name": "step 2 lag (6, 18), e12, log, age bins 1"
    },
    {
     "answer": [
@@ -770,15 +602,7 @@
      "Agri services",
      "Online personal"
     ],
-    "name": "step 2 lag (6, 18), e12, log, age bins 6"
-   },
-   {
-    "answer": [
-     "Eastern district",
-     "Agri services",
-     "Online personal"
-    ],
-    "name": "step 2 lag (6, 18), e12, simple, age bins 2"
+    "name": "step 2 lag (6, 18), e12, simple, age bins 1"
    },
    {
     "answer": [
@@ -794,15 +618,7 @@
      "Agri services",
      "Online personal"
     ],
-    "name": "step 2 lag (6, 18), e12, simple, age bins 6"
-   },
-   {
-    "answer": [
-     "Eastern district",
-     "Agri services",
-     "Online personal"
-    ],
-    "name": "step 2 lag (6, 18), e24, log, age bins 2"
+    "name": "step 2 lag (6, 18), e24, log, age bins 1"
    },
    {
     "answer": [
@@ -818,15 +634,7 @@
      "Agri services",
      "Online personal"
     ],
-    "name": "step 2 lag (6, 18), e24, log, age bins 6"
-   },
-   {
-    "answer": [
-     "Eastern district",
-     "Agri services",
-     "Online personal"
-    ],
-    "name": "step 2 lag (6, 18), e24, simple, age bins 2"
+    "name": "step 2 lag (6, 18), e24, simple, age bins 1"
    },
    {
     "answer": [
@@ -842,7 +650,7 @@
      "Agri services",
      "Online personal"
     ],
-    "name": "step 2 lag (6, 18), e24, simple, age bins 6"
+    "name": "step 2 lag (5, 18), e12, log, age bins 1"
    },
    {
     "answer": [
@@ -858,7 +666,79 @@
      "Agri services",
      "Online personal"
     ],
-    "name": "step 2 lag (5, 18), e24, simple, age bins 6"
+    "name": "step 2 lag (5, 18), e12, simple, age bins 1"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 2 lag (5, 18), e12, simple, age bins 3"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 2 lag (5, 18), e24, log, age bins 1"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 2 lag (5, 18), e24, log, age bins 3"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 2 lag (5, 18), e24, simple, age bins 1"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 2 lag (5, 18), e24, simple, age bins 3"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 2 lag (5, 19), e12, log, age bins 3"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 2 lag (5, 19), e24, simple, age bins 1"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 2 lag (4, 18), e12, log, age bins 3"
+   },
+   {
+    "answer": [
+     "Eastern district",
+     "Agri services",
+     "Online personal"
+    ],
+    "name": "step 2 lag (4, 18), e24, simple, age bins 1"
    },
    {
     "answer": [
@@ -882,7 +762,7 @@
      "Agri services",
      "Online personal"
     ],
-    "name": "step 3 age bins 2, year 7"
+    "name": "step 3 age bins 1, year 7"
    },
    {
     "answer": [
@@ -890,7 +770,7 @@
      "Agri services",
      "Online personal"
     ],
-    "name": "step 3 age bins 2, year (6, 7)"
+    "name": "step 3 age bins 1, year (6, 7)"
    },
    {
     "answer": [
@@ -914,7 +794,7 @@
      "Agri services",
      "Online personal"
     ],
-    "name": "step 3 age bins 4, year 7"
+    "name": "step 3 age bins 1, year 7, consumer books only"
    },
    {
     "answer": [
@@ -922,23 +802,7 @@
      "Agri services",
      "Online personal"
     ],
-    "name": "step 3 age bins 4, year (6, 7)"
-   },
-   {
-    "answer": [
-     "Eastern district",
-     "Agri services",
-     "Online personal"
-    ],
-    "name": "step 3 age bins 6, year 7"
-   },
-   {
-    "answer": [
-     "Eastern district",
-     "Agri services",
-     "Online personal"
-    ],
-    "name": "step 3 age bins 6, year (6, 7)"
+    "name": "step 3 age bins 1, year (6, 7), consumer books only"
    },
    {
     "answer": [
@@ -962,7 +826,7 @@
      "Agri services",
      "Online personal"
     ],
-    "name": "step 3 age bins 6, year 7, consumer books only"
+    "name": "step 3 age bins 1, year 7, no dollar term"
    },
    {
     "answer": [
@@ -970,7 +834,7 @@
      "Agri services",
      "Online personal"
     ],
-    "name": "step 3 age bins 6, year (6, 7), consumer books only"
+    "name": "step 3 age bins 3, year 7, no dollar term"
    },
    {
     "answer": [
@@ -978,7 +842,7 @@
      "Agri services",
      "Online personal"
     ],
-    "name": "step 3 own age tilt, extrapolated"
+    "name": "step 3 age bins 3, year 7, the fit from January 2020"
    },
    {
     "answer": [
@@ -986,31 +850,7 @@
      "Agri services",
      "Online personal"
     ],
-    "name": "step 3 own age tilt, capped at the last observed age"
-   },
-   {
-    "answer": [
-     "Eastern district",
-     "Agri services",
-     "Online personal"
-    ],
-    "name": "step 3 own observed over expected by age band, held"
-   },
-   {
-    "answer": [
-     "Eastern district",
-     "Agri services",
-     "Online personal"
-    ],
-    "name": "step 3 own power on the bank curve and own level"
-   },
-   {
-    "answer": [
-     "Eastern district",
-     "Agri services",
-     "Online personal"
-    ],
-    "name": "step 3 own power on the bank curve"
+    "name": "step 3 age bins 3, year 7, the fit from January 2021"
    }
   ],
   "kind": "set",
@@ -1057,8 +897,7 @@
    },
    {
     "answer": [
-     "Northern district",
-     "Online personal"
+     "Northern district"
     ],
     "name": "the book's own 2026 rate"
    },
@@ -1071,14 +910,14 @@
    },
    {
     "answer": [
+     "Northern district",
      "Online personal"
     ],
     "name": "run route generous"
    },
    {
     "answer": [
-     "Northern district",
-     "Online personal"
+     "Northern district"
     ],
     "name": "run route calibrated"
    },
@@ -1097,6 +936,7 @@
    },
    {
     "answer": [
+     "Northern district",
      "Agri services",
      "Online personal"
     ],
@@ -1111,6 +951,7 @@
    },
    {
     "answer": [
+     "Northern district",
      "Online personal"
     ],
     "name": "run route generous:one notch short on both hard steps"
@@ -1159,8 +1000,8 @@
    "depends": [],
    "figure": "performing book",
    "golden": {
-    "performing balance NZD m": 1383.6,
-    "performing loans": 96420
+    "performing balance NZD m": 1369.3,
+    "performing loans": 95475
    },
    "graded_as": "Step-by-Step only",
    "id": "R1",
@@ -1168,8 +1009,8 @@
    "name": "the loans performing at 31 December 2026 and their balance, rebuilt from the ledger and the register",
    "passes": {
     "careful": {
-     "performing balance NZD m": 1383.6,
-     "performing loans": 96420
+     "performing balance NZD m": 1369.3,
+     "performing loans": 95475
     },
     "quick": {
      "grade": "partly",
@@ -1177,20 +1018,20 @@
      "why": "the quick pass reads the December 2026 rows but counts loans in arrears as defaulted and leaves moved loans under their old numbers"
     },
     "thorough": {
-     "performing balance NZD m": 1383.6,
-     "performing loans": 96420
+     "performing balance NZD m": 1369.3,
+     "performing loans": 95475
     }
    }
   },
   {
    "bands": {
     "Eastern district": [
-     5.103387661991656,
-     5.664668512728619
+     4.814241506253772,
+     5.788879711484374
     ],
     "Northern district": [
-     3.0685005994132415,
-     3.547504363394792
+     2.9905836022854855,
+     3.2337128952714904
     ]
    },
    "depends": [
@@ -1198,8 +1039,8 @@
    ],
    "figure": "district books",
    "golden": {
-    "Eastern district": 5.416648828123603,
-    "Northern district": 3.352093083265021
+    "Eastern district": 5.275300247947724,
+    "Northern district": 3.106981716341527
    },
    "graded_as": "Step 1 result",
    "id": "R2",
@@ -1207,16 +1048,16 @@
    "name": "the 2027 default rate of the two district books",
    "passes": {
     "careful": {
-     "Eastern district": 3.92868532044831,
-     "Northern district": 5.901372156500175
+     "Eastern district": 3.8353127229454302,
+     "Northern district": 6.20227955865582
     },
     "quick": {
-     "Eastern district": 3.862761962404848,
-     "Northern district": 4.186207722260084
+     "Eastern district": 3.7085491520643927,
+     "Northern district": 3.7895246603577943
     },
     "thorough": {
-     "Eastern district": 5.416648828123603,
-     "Northern district": 3.352093083265021
+     "Eastern district": 5.275300247947724,
+     "Northern district": 3.106981716341527
     }
    },
    "precedent": [
@@ -1228,12 +1069,12 @@
   {
    "bands": {
     "Agri services": [
-     3.1740623243479877,
-     3.516393500176032
+     2.8750600639054187,
+     3.646603432118639
     ],
     "Trade business": [
-     3.7437404849852465,
-     4.014215067161162
+     3.4590108029578674,
+     4.079874783549616
     ]
    },
    "depends": [
@@ -1241,8 +1082,8 @@
    ],
    "figure": "business books",
    "golden": {
-    "Agri services": 3.3199003899239443,
-    "Trade business": 3.8641742732598106
+    "Agri services": 3.3167210880394156,
+    "Trade business": 3.822080808903535
    },
    "graded_as": "Step 2 result",
    "id": "R3",
@@ -1250,16 +1091,16 @@
    "name": "the 2027 default rate of the two business books",
    "passes": {
     "careful": {
-     "Agri services": 2.248549861922468,
-     "Trade business": 3.2981267526623066
+     "Agri services": 2.2678532423023827,
+     "Trade business": 3.270492095329019
     },
     "quick": {
-     "Agri services": 2.0994616624680265,
-     "Trade business": 3.263575425110216
+     "Agri services": 2.13265959760933,
+     "Trade business": 3.266293106641837
     },
     "thorough": {
-     "Agri services": 3.3199003899239443,
-     "Trade business": 3.8641742732598106
+     "Agri services": 3.3167210880394156,
+     "Trade business": 3.822080808903535
     }
    },
    "precedent": [
@@ -1271,12 +1112,12 @@
   {
    "bands": {
     "Green": [
-     3.0571400224241083,
-     3.8793777899143254
+     3.2428533801540347,
+     3.443442249029542
     ],
     "Online personal": [
-     3.516336219627356,
-     3.7641094642014497
+     3.5594035486115345,
+     3.7795728402782274
     ]
    },
    "depends": [
@@ -1284,8 +1125,8 @@
    ],
    "figure": "young books",
    "golden": {
-    "Green": 3.2190967221432456,
-    "Online personal": 3.654475207962572
+    "Green": 3.3431478145917883,
+    "Online personal": 3.669488194444881
    },
    "graded_as": "Step 3 result",
    "id": "R4",
@@ -1295,18 +1136,18 @@
     "careful": {
      "grade": "right",
      "value": {
-      "Green": 3.156678663698558,
-      "Online personal": 3.486092919913447
+      "Green": 3.265671814345238,
+      "Online personal": 3.521969115760451
      },
-     "why": "Online personal 3.486 against a range of 3.516 to 3.764: a near miss inside the reach core.py prices as earned, graded Right so the pair estimate never banks it as a loss"
+     "why": "Online personal 3.522 against a range of 3.559 to 3.780: a near miss within half the range again of the golden, graded Right so the pair estimate never banks it as a loss"
     },
     "quick": {
-     "Green": 2.815083442134693,
-     "Online personal": 3.373597064198066
+     "Green": 2.3047777029700867,
+     "Online personal": 3.271477177798379
     },
     "thorough": {
-     "Green": 3.2190967221432456,
-     "Online personal": 3.654475207962572
+     "Green": 3.3431478145917883,
+     "Online personal": 3.669488194444881
     }
    },
    "precedent": [
@@ -1322,8 +1163,8 @@
    ],
    "figure": "importer check",
    "golden": {
-    "golden fit": 2.987,
-    "observed": 2.924
+    "golden fit": 3.027,
+    "observed": 2.987
    },
    "graded_as": "Step-by-Step only",
    "id": "R5",
@@ -1333,8 +1174,8 @@
     "careful": null,
     "quick": null,
     "thorough": {
-     "golden fit": 2.987,
-     "observed": 2.924
+     "golden fit": 3.027,
+     "observed": 2.987
     }
    },
    "precedent": [
@@ -1370,8 +1211,7 @@
     "quick": {
      "grade": "missed",
      "value": [
-      "Northern district",
-      "Online personal"
+      "Northern district"
      ],
      "why": "the recommendation item grades the set whole; each book's own 2026 rate against its line gives a different set"
     },
@@ -1421,8 +1261,7 @@
   },
   {
    "answer": [
-    "Northern district",
-    "Online personal"
+    "Northern district"
    ],
    "name": "the book's own 2026 rate"
   },
@@ -1435,14 +1274,14 @@
   },
   {
    "answer": [
+    "Northern district",
     "Online personal"
    ],
    "name": "run route generous"
   },
   {
    "answer": [
-    "Northern district",
-    "Online personal"
+    "Northern district"
    ],
    "name": "run route calibrated"
   },
@@ -1461,6 +1300,7 @@
   },
   {
    "answer": [
+    "Northern district",
     "Agri services",
     "Online personal"
    ],
@@ -1475,6 +1315,7 @@
   },
   {
    "answer": [
+    "Northern district",
     "Online personal"
    ],
    "name": "run route generous:one notch short on both hard steps"

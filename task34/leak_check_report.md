@@ -1,13 +1,13 @@
 # leak check, task34
 
-**Verdict: REVIEW.** 11 files read, 20 golden figures and 0 candidate names taken from submission.md, 25 stump terms taken from the design note.
+**Verdict: REVIEW.** 11 files read, 21 golden figures and 0 candidate names taken from submission.md, 25 stump terms taken from the design note.
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: months, northern, district, eastern, business, online, dollar, profile, family, sensitivity, points, personal, services, borrower, golden, january, hazard, ledger, fitted, floods, account, observed, exposure, exchange-rate, register
+Stump terms swept: months, northern, eastern, district, online, refused, family, business, spread, january, personal, admitted, eastlake, golden, points, profile, services, carried, hazard, stream, ledger, dollar, investor, borrower, register
 
 ## 4 design-note vocabulary (REVIEW 1)
-- **REVIEW** `credit_risk_policy_CRP-07_allowance.pdf`: 12 of 25 stump-paragraph terms appear (months, northern, district, eastern, business, online); read whether the document names the move
+- **REVIEW** `credit_risk_policy_CRP-07_allowance.pdf`: 12 of 25 stump-paragraph terms appear (months, northern, eastern, district, online, business); read whether the document names the move
 
 ## 10 container metadata (INFO 1)
 - **INFO** `-`: container gate PASS (PASS: 0 FAIL, 0 WARN)
@@ -21,7 +21,7 @@ Stump terms swept: months, northern, district, eastern, business, online, dollar
 - **INFO** `-`: 2 file categories: document, spreadsheet (2 or more required)
 
 ## 13 task metadata (REVIEW 1)
-- **REVIEW** `metadata.json`: files.loan_month_ledger_2019_2026.csv.covers shares the design note's stump vocabulary (business, online, personal, january): say what the task decides, not how
+- **REVIEW** `metadata.json`: files.loan_month_ledger_2019_2026.csv.covers shares the design note's stump vocabulary (online, business, january, personal): say what the task decides, not how
 
 ## 1 file names (clean)
 

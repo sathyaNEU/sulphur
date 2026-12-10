@@ -1,160 +1,160 @@
 {
  "battery": {
-  "forms": 114,
+  "forms": 94,
   "gap golden": {
-   "Agri services": 0.49884422526663563,
-   "Eastern district": 1.2759241734133981,
-   "Green": 1.0360684507130276,
-   "Northern district": 0.6320697400244728,
-   "Online personal": 0.4580916962060244,
-   "Trade business": 0.4563918493613883
+   "Agri services": 0.6734976237273553,
+   "Eastern district": 1.1332453923614239,
+   "Green": 0.9056186545863985,
+   "Northern district": 0.510432572069901,
+   "Online personal": 0.23377583111815392,
+   "Trade business": 0.8874978194425296
   },
   "nearest": {
-   "book": "Trade business",
-   "form": "lag (6, 18), e24, simple, age bins 2",
-   "gap": 0.3063510554600368,
-   "line": 4.320566122621199,
-   "value": 4.014215067161162
+   "book": "Online personal",
+   "form": "age bins 3, year (6, 7)",
+   "gap": 0.17740831228203957,
+   "line": 3.435712363326727,
+   "value": 3.6131206756087666
   },
-  "same set": 114
+  "same set": 94
  },
  "books": {
   "agri": {
-   "approval": 1.8807041097715391,
-   "balance_m": 178.41937831,
+   "approval": 1.76214897620804,
+   "balance_m": 179.41033989000002,
    "band": [
-    3.1740623243479877,
-    3.516393500176032
+    2.8750600639054187,
+    3.646603432118639
    ],
    "code": "AS",
    "family": [
-    3.1740623243479877,
-    3.516393500176032
+    3.0036506252742887,
+    3.518012870749769
    ],
-   "forms": 16,
-   "line": 2.8210561646573087,
-   "loans": 10398,
+   "forms": 22,
+   "line": 2.6432234643120602,
+   "loans": 10458,
    "moves": true,
    "name": "Agri services",
-   "over_line": 1.1768288882427242,
-   "rate": 3.3199003899239443,
+   "over_line": 1.2548016211344595,
+   "rate": 3.3167210880394156,
    "step": "step2",
-   "truth": 3.3984835067576595
+   "truth": 3.333942977455144
   },
   "east": {
-   "approval": 2.7604831031401367,
-   "balance_m": 122.73475201,
+   "approval": 2.7613699037242,
+   "balance_m": 123.49962031,
    "band": [
-    5.103387661991656,
-    5.664668512728619
+    4.814241506253772,
+    5.788879711484374
    ],
    "code": "ED",
    "family": [
-    5.103387661991656,
-    5.664668512728619
+    4.976681207125539,
+    5.626440010612607
    ],
-   "forms": 81,
-   "line": 4.140724654710205,
-   "loans": 10796,
+   "forms": 60,
+   "line": 4.1420548555863,
+   "loans": 10857,
    "moves": true,
    "name": "Eastern district",
-   "over_line": 1.308140308716735,
-   "rate": 5.416648828123603,
+   "over_line": 1.2735949744443968,
+   "rate": 5.275300247947724,
    "step": "step1",
-   "truth": 5.664065327940373
+   "truth": 5.528742168305868
   },
   "green": {
-   "approval": 2.8367767819041823,
-   "balance_m": 126.10629445999999,
+   "approval": 2.8325109794521244,
+   "balance_m": 126.68378250999999,
    "band": [
-    3.0571400224241083,
-    3.8793777899143254
+    3.2428533801540347,
+    3.443442249029542
    ],
    "code": "GR",
    "family": [
-    3.0571400224241083,
-    3.8793777899143254
+    3.291688438541942,
+    3.3711423998329404
    ],
-   "forms": 17,
-   "line": 4.255165172856273,
-   "loans": 7443,
+   "forms": 12,
+   "line": 4.248766469178187,
+   "loans": 7480,
    "moves": false,
    "name": "Green",
-   "over_line": 0.7565151037327258,
-   "rate": 3.2190967221432456,
+   "over_line": 0.7868513929499245,
+   "rate": 3.3431478145917883,
    "step": "step3",
-   "truth": 3.504532325964236
+   "truth": 3.2473152331194384
   },
   "north": {
-   "approval": 2.656108548859662,
-   "balance_m": 373.08507437000003,
+   "approval": 2.4116095256076187,
+   "balance_m": 378.12539926,
    "band": [
-    3.0685005994132415,
-    3.547504363394792
+    2.9905836022854855,
+    3.2337128952714904
    ],
    "code": "ND",
    "family": [
-    3.0685005994132415,
-    3.547504363394792
+    3.031105151116486,
+    3.1931913464404897
    ],
-   "forms": 81,
-   "line": 3.984162823289494,
-   "loans": 31852,
+   "forms": 60,
+   "line": 3.617414288411428,
+   "loans": 32172,
    "moves": false,
    "name": "Northern district",
-   "over_line": 0.8413544405540612,
-   "rate": 3.352093083265021,
+   "over_line": 0.8588957383993595,
+   "rate": 3.106981716341527,
    "step": "step1",
-   "truth": 3.395632528444358
+   "truth": 3.12399681404029
   },
   "online": {
-   "approval": 2.130922341171032,
-   "balance_m": 398.88082528999996,
+   "approval": 2.2904749088844856,
+   "balance_m": 375.92135508999996,
    "band": [
-    3.516336219627356,
-    3.7641094642014497
+    3.5594035486115345,
+    3.7795728402782274
    ],
    "code": "OP",
    "family": [
-    3.516336219627356,
-    3.6695149859874423
+    3.6131206756087666,
+    3.6936417428300143
    ],
-   "forms": 17,
-   "line": 3.196383511756548,
-   "loans": 25349,
+   "forms": 12,
+   "line": 3.435712363326727,
+   "loans": 23850,
    "moves": true,
    "name": "Online personal",
-   "over_line": 1.1433156235855702,
-   "rate": 3.654475207962572,
+   "over_line": 1.0680428995202014,
+   "rate": 3.669488194444881,
    "step": "step3",
-   "truth": 3.7514078021034223
+   "truth": 3.6251110366798933
   },
   "trade": {
-   "approval": 2.8803774150807993,
-   "balance_m": 184.34216368,
+   "approval": 3.1397190855640433,
+   "balance_m": 185.62623463,
    "band": [
-    3.7437404849852465,
-    4.014215067161162
+    3.4590108029578674,
+    4.079874783549616
    ],
    "code": "TB",
    "family": [
-    3.7437404849852465,
-    4.014215067161162
+    3.562488133056492,
+    3.976397453450991
    ],
-   "forms": 16,
-   "line": 4.320566122621199,
-   "loans": 10582,
+   "forms": 22,
+   "line": 4.7095786283460646,
+   "loans": 10658,
    "moves": false,
    "name": "Trade business",
-   "over_line": 0.8943675813750758,
-   "rate": 3.8641742732598106,
+   "over_line": 0.8115547293125445,
+   "rate": 3.822080808903535,
    "step": "step2",
-   "truth": 3.786508970828733
+   "truth": 3.7169430252509073
   }
  },
  "business books": {
-  "Agri services": 3.3199003899239443,
-  "Trade business": 3.8641742732598106
+  "Agri services": 3.3167210880394156,
+  "Trade business": 3.822080808903535
  },
  "call": [
   "Eastern district",
@@ -165,37 +165,39 @@
   "default days past due": 90,
   "exporter net share over": 0.4,
   "importer net share under": -0.4,
+  "lag admission gap": 1.92,
+  "lag admission ratio": 3.84,
+  "northern back-test standard errors": 2.58,
   "northern floor tested": 0.3,
   "staging multiple of the approval rate": 1.5,
   "term months": 60
  },
  "core exit": 0,
  "district books": {
-  "Eastern district": 5.416648828123603,
-  "Northern district": 3.352093083265021
+  "Eastern district": 5.275300247947724,
+  "Northern district": 3.106981716341527
  },
  "forks": {
   "SF9 at the balance held at default": {
-   "Agri services": 3.0830181420483407,
-   "Eastern district": 4.933104978193229,
-   "Green": 3.0344146354447665,
-   "Northern district": 3.1152491815866012,
-   "Online personal": 3.4346812550743873,
-   "Trade business": 3.5868470200190408
+   "Agri services": 3.0704139223267553,
+   "Eastern district": 4.788866427863899,
+   "Green": 3.1390278645701915,
+   "Northern district": 2.8750391490882237,
+   "Online personal": 3.440119011332532,
+   "Trade business": 3.5363149623033117
   },
   "SF9 at the scheduled balance in the month of default": {
-   "Agri services": 2.840786833720889,
-   "Eastern district": 4.542895426614014,
-   "Green": 2.8749313946943866,
-   "Northern district": 2.8803743000683357,
-   "Online personal": 3.237503390245302,
-   "Trade business": 3.3097445339283826
+   "Agri services": 2.8225176720083747,
+   "Eastern district": 4.401044637273193,
+   "Green": 2.9716321114873825,
+   "Northern district": 2.6525491501996616,
+   "Online personal": 3.2407732569317647,
+   "Trade business": 3.2556878570516954
   },
   "SF9 calls": {
    "at default": [
     "Eastern district",
-    "Agri services",
-    "Online personal"
+    "Agri services"
    ],
    "held at default": [
     "Eastern district",
@@ -205,587 +207,2237 @@
   }
  },
  "forms": {
-  "Northern observed over expected on 2026's own straight line": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.0685005994132415
+  "Northern log hazard ratio decaying, by likelihood from month 23": {
+   "Eastern district": 5.275300247947724,
+   "Northern district": 3.1931913464404897
+  },
+  "Northern log hazard ratio decaying, by likelihood from month 24": {
+   "Eastern district": 5.275300247947724,
+   "Northern district": 3.168410909023487
+  },
+  "Northern log hazard ratio decaying, by likelihood from month 25": {
+   "Eastern district": 5.275300247947724,
+   "Northern district": 3.1405401343705117
+  },
+  "Northern log hazard ratio decaying, by likelihood from month 26": {
+   "Eastern district": 5.275300247947724,
+   "Northern district": 3.095459242913743
+  },
+  "Northern log hazard ratio decaying, by likelihood from month 27": {
+   "Eastern district": 5.275300247947724,
+   "Northern district": 3.0940694264661746
+  },
+  "Northern log hazard ratio decaying, by likelihood from month 28": {
+   "Eastern district": 5.275300247947724,
+   "Northern district": 3.103843049364786
+  },
+  "Northern log hazard ratio decaying, by likelihood from month 29": {
+   "Eastern district": 5.275300247947724,
+   "Northern district": 3.121251884238779
+  },
+  "Northern log hazard ratio decaying, by likelihood from month 30": {
+   "Eastern district": 5.275300247947724,
+   "Northern district": 3.116843326423059
   },
   "Northern tail by likelihood from month 17": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.4485307013010678
+   "Eastern district": 5.275300247947724,
+   "Northern district": 3.1718007747990016
   },
   "Northern tail by likelihood from month 18": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.44278373431961
+   "Eastern district": 5.275300247947724,
+   "Northern district": 3.1534836943527886
   },
   "Northern tail by likelihood from month 19": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.436629374763469
+   "Eastern district": 5.275300247947724,
+   "Northern district": 3.1443655526578254
   },
   "Northern tail by likelihood from month 20": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.423076548539043
+   "Eastern district": 5.275300247947724,
+   "Northern district": 3.1397738775810273
   },
   "Northern tail by likelihood from month 21": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.3902978885917925
+   "Eastern district": 5.275300247947724,
+   "Northern district": 3.114389441541355
   },
   "Northern tail by likelihood from month 22": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.4038159903440905
+   "Eastern district": 5.275300247947724,
+   "Northern district": 3.1292655628990493
   },
   "Northern tail by likelihood from month 23": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.3521558134506004
+   "Eastern district": 5.275300247947724,
+   "Northern district": 3.0900600270705567
   },
   "Northern tail by likelihood from month 24": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.344719193223885
+   "Eastern district": 5.275300247947724,
+   "Northern district": 3.0775147657511273
   },
   "Northern tail by likelihood from month 25": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.3207018305504725
+   "Eastern district": 5.275300247947724,
+   "Northern district": 3.0613215914708123
   },
   "Northern tail by likelihood from month 26": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.289476924212123
+   "Eastern district": 5.275300247947724,
+   "Northern district": 3.031105151116486
   },
   "Northern tail by likelihood from month 27": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.31948096388241
+   "Eastern district": 5.275300247947724,
+   "Northern district": 3.0398182751891287
   },
   "Northern tail by likelihood from month 28": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.322306836028531
+   "Eastern district": 5.275300247947724,
+   "Northern district": 3.057634593582224
   },
   "Northern tail by likelihood from month 29": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.330699080837465
+   "Eastern district": 5.275300247947724,
+   "Northern district": 3.0812920123975225
   },
   "Northern tail by likelihood from month 30": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.344571589048431
+   "Eastern district": 5.275300247947724,
+   "Northern district": 3.0838237359604954
   },
   "Northern tail by weighted least squares on logged means from month 17": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.3639753709122755
+   "Eastern district": 5.275300247947724,
+   "Northern district": 3.11421226739702
   },
   "Northern tail by weighted least squares on logged means from month 18": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.352093083265021
+   "Eastern district": 5.275300247947724,
+   "Northern district": 3.106981716341527
   },
   "Northern tail by weighted least squares on logged means from month 19": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.3469401424480183
+   "Eastern district": 5.275300247947724,
+   "Northern district": 3.1041787149974174
   },
   "Northern tail by weighted least squares on logged means from month 20": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.3397826745962997
+   "Eastern district": 5.275300247947724,
+   "Northern district": 3.101315078148523
   },
   "Northern tail by weighted least squares on logged means from month 21": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.3339636000513546
+   "Eastern district": 5.275300247947724,
+   "Northern district": 3.0997525688636633
   },
   "Northern tail by weighted least squares on logged means from month 22": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.3253717542775356
+   "Eastern district": 5.275300247947724,
+   "Northern district": 3.096619674959546
   },
   "Northern tail by weighted least squares on logged means from month 23": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.3193532671606047
+   "Eastern district": 5.275300247947724,
+   "Northern district": 3.0948154859702606
   },
   "Northern tail by weighted least squares on logged means from month 24": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.309772199384227
+   "Eastern district": 5.275300247947724,
+   "Northern district": 3.09121963613515
   },
   "Northern tail by weighted least squares on logged means from month 25": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.3040059938763666
+   "Eastern district": 5.275300247947724,
+   "Northern district": 3.0895717791171995
   },
   "Northern tail by weighted least squares on logged means from month 26": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.3010958023484958
+   "Eastern district": 5.275300247947724,
+   "Northern district": 3.0896820417647555
   },
   "Northern tail by weighted least squares on logged means from month 27": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.300916096833423
+   "Eastern district": 5.275300247947724,
+   "Northern district": 3.0926143207523062
   },
   "Northern tail by weighted least squares on logged means from month 28": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.3048164122065167
+   "Eastern district": 5.275300247947724,
+   "Northern district": 3.0999220292707066
   },
   "Northern tail by weighted least squares on logged means from month 29": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.3064250643396798
+   "Eastern district": 5.275300247947724,
+   "Northern district": 3.1071919311344
   },
   "Northern tail by weighted least squares on logged means from month 30": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.3087011943898603
+   "Eastern district": 5.275300247947724,
+   "Northern district": 3.115544961111634
   },
-  "Northern tail to a floor by likelihood from month 17": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.4485307611084024
+  "age bins 1, year (6, 7)": {
+   "Green": 3.3245401277214746,
+   "Online personal": 3.6309448799786876
   },
-  "Northern tail to a floor by likelihood from month 18": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.4427837867720434
+  "age bins 1, year (6, 7), consumer books only": {
+   "Green": 3.3369593858595468,
+   "Online personal": 3.640008152000994
   },
-  "Northern tail to a floor by likelihood from month 19": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.436629345319512
+  "age bins 1, year 7": {
+   "Green": 3.3711423998329404,
+   "Online personal": 3.6817424570740456
   },
-  "Northern tail to a floor by likelihood from month 20": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.423076414633794
+  "age bins 1, year 7, consumer books only": {
+   "Green": 3.3703099044709854,
+   "Online personal": 3.6763182065351554
   },
-  "Northern tail to a floor by likelihood from month 21": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.3902978441624034
-  },
-  "Northern tail to a floor by likelihood from month 22": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.4038160119725194
-  },
-  "Northern tail to a floor by likelihood from month 23": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.352155846711053
-  },
-  "Northern tail to a floor by likelihood from month 24": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.344719301072331
-  },
-  "Northern tail to a floor by likelihood from month 25": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.3624413948343346
-  },
-  "Northern tail to a floor by likelihood from month 26": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.50725609257974
-  },
-  "Northern tail to a floor by likelihood from month 27": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.4128622306598113
-  },
-  "Northern tail to a floor by likelihood from month 28": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.4181016242491853
-  },
-  "Northern tail to a floor by likelihood from month 29": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.3975147271164152
-  },
-  "Northern tail to a floor by likelihood from month 30": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.344571589687285
-  },
-  "Northern tail to a floor by weighted least squares from month 17": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.4765820162481162
-  },
-  "Northern tail to a floor by weighted least squares from month 18": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.472515728973179
-  },
-  "Northern tail to a floor by weighted least squares from month 19": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.4683720170143206
-  },
-  "Northern tail to a floor by weighted least squares from month 20": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.4533181510018647
-  },
-  "Northern tail to a floor by weighted least squares from month 21": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.408674492000897
-  },
-  "Northern tail to a floor by weighted least squares from month 22": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.4330612908170783
-  },
-  "Northern tail to a floor by weighted least squares from month 23": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.3626249238987915
-  },
-  "Northern tail to a floor by weighted least squares from month 24": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.3541630950857972
-  },
-  "Northern tail to a floor by weighted least squares from month 25": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.3415773324858393
-  },
-  "Northern tail to a floor by weighted least squares from month 26": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.547504363394792
-  },
-  "Northern tail to a floor by weighted least squares from month 27": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.426628858478553
-  },
-  "Northern tail to a floor by weighted least squares from month 28": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.439335322456071
-  },
-  "Northern tail to a floor by weighted least squares from month 29": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.419464373749994
-  },
-  "Northern tail to a floor by weighted least squares from month 30": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.351688030577782
-  },
-  "age bins 2, year (6, 7)": {
-   "Green": 3.184043651214407,
-   "Online personal": 3.609252716081763
-  },
-  "age bins 2, year 7": {
-   "Green": 3.2275238381134495,
-   "Online personal": 3.6583990562663558
+  "age bins 1, year 7, no dollar term": {
+   "Green": 3.3704611068306494,
+   "Online personal": 3.687891281451172
   },
   "age bins 3, year (6, 7)": {
-   "Green": 3.173432509443688,
-   "Online personal": 3.602782057180473
+   "Green": 3.291688438541942,
+   "Online personal": 3.6131206756087666
   },
   "age bins 3, year (6, 7), consumer books only": {
-   "Green": 3.194958225363067,
-   "Online personal": 3.602848471969998
+   "Green": 3.3067617069676896,
+   "Online personal": 3.6180301457433006
   },
   "age bins 3, year 7": {
-   "Green": 3.2190967221432456,
-   "Online personal": 3.654475207962572
+   "Green": 3.3431478145917883,
+   "Online personal": 3.669488194444881
   },
   "age bins 3, year 7, consumer books only": {
-   "Green": 3.254238824194474,
-   "Online personal": 3.6695149859874423
+   "Green": 3.3518854356967624,
+   "Online personal": 3.667304225998938
   },
-  "age bins 4, year (6, 7)": {
-   "Green": 3.139701198483886,
-   "Online personal": 3.5864956628969673
+  "age bins 3, year 7, no dollar term": {
+   "Green": 3.342534765438828,
+   "Online personal": 3.67568163114398
   },
-  "age bins 4, year 7": {
-   "Green": 3.191396683758855,
-   "Online personal": 3.6453708956944033
+  "age bins 3, year 7, the fit from January 2020": {
+   "Green": 3.343578395802168,
+   "Online personal": 3.674948612513291
   },
-  "age bins 6, year (6, 7)": {
-   "Green": 3.0584267093964312,
-   "Online personal": 3.5341382637895187
+  "age bins 3, year 7, the fit from January 2021": {
+   "Green": 3.354433031147071,
+   "Online personal": 3.6936417428300143
   },
-  "age bins 6, year (6, 7), consumer books only": {
-   "Green": 3.0571400224241083,
-   "Online personal": 3.516336219627356
+  "lag (4, 18), e12, log, age bins 3": {
+   "Agri services": 3.0036506252742887,
+   "Trade business": 3.562488133056492
   },
-  "age bins 6, year 7": {
-   "Green": 3.11988348395584,
-   "Online personal": 3.6049272676477764
+  "lag (4, 18), e24, simple, age bins 1": {
+   "Agri services": 3.1200026867767243,
+   "Trade business": 3.64630420617294
   },
-  "age bins 6, year 7, consumer books only": {
-   "Green": 3.157590247655869,
-   "Online personal": 3.6315165501266367
+  "lag (5, 18), e12, log, age bins 1": {
+   "Agri services": 3.1693046678164505,
+   "Trade business": 3.698572581943533
   },
   "lag (5, 18), e12, log, age bins 3": {
-   "Agri services": 3.1740623243479877,
-   "Trade business": 3.7437404849852465
+   "Agri services": 3.1708047737172276,
+   "Trade business": 3.7002565762167094
   },
-  "lag (5, 18), e24, simple, age bins 6": {
-   "Agri services": 3.3260584657635643,
-   "Trade business": 3.856568970555473
+  "lag (5, 18), e12, simple, age bins 1": {
+   "Agri services": 3.290860795301029,
+   "Trade business": 3.792999073272643
   },
-  "lag (6, 18), e12, log, age bins 2": {
-   "Agri services": 3.3216052972473458,
-   "Trade business": 3.865287760881321
+  "lag (5, 18), e12, simple, age bins 3": {
+   "Agri services": 3.292407487268472,
+   "Trade business": 3.7947302663794895
+  },
+  "lag (5, 18), e24, log, age bins 1": {
+   "Agri services": 3.204394293471019,
+   "Trade business": 3.721751099065328
+  },
+  "lag (5, 18), e24, log, age bins 3": {
+   "Agri services": 3.196189554032216,
+   "Trade business": 3.7165517416878235
+  },
+  "lag (5, 18), e24, simple, age bins 1": {
+   "Agri services": 3.3310644826871565,
+   "Trade business": 3.8205255780277088
+  },
+  "lag (5, 18), e24, simple, age bins 3": {
+   "Agri services": 3.321404905738136,
+   "Trade business": 3.814132687495915
+  },
+  "lag (5, 19), e12, log, age bins 3": {
+   "Agri services": 3.151457559989032,
+   "Trade business": 3.6842745840754247
+  },
+  "lag (5, 19), e24, simple, age bins 1": {
+   "Agri services": 3.309264256953391,
+   "Trade business": 3.8020690117998366
+  },
+  "lag (6, 18), e12, log, age bins 1": {
+   "Agri services": 3.3153433238349765,
+   "Trade business": 3.8206516701741697
   },
   "lag (6, 18), e12, log, age bins 3": {
-   "Agri services": 3.3199003899239443,
-   "Trade business": 3.8641742732598106
+   "Agri services": 3.3167210880394156,
+   "Trade business": 3.822080808903535
   },
-  "lag (6, 18), e12, log, age bins 6": {
-   "Agri services": 3.3187466184738854,
-   "Trade business": 3.862021873847426
-  },
-  "lag (6, 18), e12, simple, age bins 2": {
-   "Agri services": 3.4723461703544145,
-   "Trade business": 3.9844180431121945
+  "lag (6, 18), e12, simple, age bins 1": {
+   "Agri services": 3.4681016437015946,
+   "Trade business": 3.940870064239834
   },
   "lag (6, 18), e12, simple, age bins 3": {
-   "Agri services": 3.4703426809965703,
-   "Trade business": 3.983010468640131
+   "Agri services": 3.4695026693473836,
+   "Trade business": 3.9422849858396267
   },
-  "lag (6, 18), e12, simple, age bins 6": {
-   "Agri services": 3.468780629178097,
-   "Trade business": 3.980529157581661
-  },
-  "lag (6, 18), e24, log, age bins 2": {
-   "Agri services": 3.3593466661969282,
-   "Trade business": 3.889870594487941
+  "lag (6, 18), e24, log, age bins 1": {
+   "Agri services": 3.358292189104601,
+   "Trade business": 3.850278743983481
   },
   "lag (6, 18), e24, log, age bins 3": {
-   "Agri services": 3.3475990253274155,
-   "Trade business": 3.881154219926382
+   "Agri services": 3.346512605491446,
+   "Trade business": 3.841927996298875
   },
-  "lag (6, 18), e24, log, age bins 6": {
-   "Agri services": 3.354548251053275,
-   "Trade business": 3.885116372159632
-  },
-  "lag (6, 18), e24, simple, age bins 2": {
-   "Agri services": 3.516393500176032,
-   "Trade business": 4.014215067161162
+  "lag (6, 18), e24, simple, age bins 1": {
+   "Agri services": 3.518012870749769,
+   "Trade business": 3.976397453450991
   },
   "lag (6, 18), e24, simple, age bins 3": {
-   "Agri services": 3.5024186141770026,
-   "Trade business": 4.003607505089274
-  },
-  "lag (6, 18), e24, simple, age bins 6": {
-   "Agri services": 3.5102975318199086,
-   "Trade business": 4.008349923342638
+   "Agri services": 3.5039799070163773,
+   "Trade business": 3.9661521178363994
   },
   "lag (6, 18), the fit from January 2020": {
-   "Agri services": 3.332999308393246,
-   "Trade business": 3.8781643029067068
+   "Agri services": 3.3252988340912393,
+   "Trade business": 3.8381040920285354
   },
   "lag (6, 18), the fit from January 2021": {
-   "Agri services": 3.2902354552668425,
-   "Trade business": 3.9104749457044514
+   "Agri services": 3.272513258194349,
+   "Trade business": 3.8842384704076576
   },
   "no dollar term in the base, smooth 1, lsq, from month 0": {
-   "Eastern district": 5.3016455190589955,
-   "Northern district": 3.2866878546638687
+   "Eastern district": 5.1900827880127345,
+   "Northern district": 3.079413581226405
   },
   "no dollar term in the base, smooth 1, lsq, from month 3": {
-   "Eastern district": 5.425343589516345,
-   "Northern district": 3.2277313299624466
+   "Eastern district": 5.39568010645658,
+   "Northern district": 3.053143663962484
   },
   "no dollar term in the base, smooth 1, ratio, from month 0": {
-   "Eastern district": 5.2519384786650924,
-   "Northern district": 3.290047831924782
+   "Eastern district": 5.110221664570561,
+   "Northern district": 3.0812151940650803
   },
   "no dollar term in the base, smooth 1, ratio, from month 3": {
-   "Eastern district": 5.266950296137193,
-   "Northern district": 3.2268747167053915
+   "Eastern district": 5.2243923498202225,
+   "Northern district": 3.0534699916818457
   },
   "no dollar term in the base, smooth 3, lsq, from month 0": {
-   "Eastern district": 5.38926972479024,
-   "Northern district": 3.374014813760046
+   "Eastern district": 5.29121734635921,
+   "Northern district": 3.1312898773094853
   },
   "no dollar term in the base, smooth 3, lsq, from month 3": {
-   "Eastern district": 5.373479652357725,
-   "Northern district": 3.318842413202043
+   "Eastern district": 5.353975196790119,
+   "Northern district": 3.1070529564929106
   },
   "no dollar term in the base, smooth 3, ratio, from month 0": {
-   "Eastern district": 5.192753503700265,
-   "Northern district": 3.377523985488494
+   "Eastern district": 5.066030086193985,
+   "Northern district": 3.1333164961228186
   },
   "no dollar term in the base, smooth 3, ratio, from month 3": {
-   "Eastern district": 5.21439331131137,
-   "Northern district": 3.318558837603473
+   "Eastern district": 5.1730259543330215,
+   "Northern district": 3.1078614257789945
   },
   "no dollar term in the base, smooth 5, lsq, from month 0": {
-   "Eastern district": 5.252396718867044,
-   "Northern district": 3.425783478349171
+   "Eastern district": 5.145388096243322,
+   "Northern district": 3.1588623711038126
   },
   "no dollar term in the base, smooth 5, lsq, from month 3": {
-   "Eastern district": 5.337013415884794,
-   "Northern district": 3.3750538900033766
+   "Eastern district": 5.330250371033669,
+   "Northern district": 3.1361925886835915
   },
   "no dollar term in the base, smooth 5, ratio, from month 0": {
-   "Eastern district": 5.103387661991656,
-   "Northern district": 3.4296186901311985
+   "Eastern district": 4.976681207125539,
+   "Northern district": 3.161231540127064
   },
   "no dollar term in the base, smooth 5, ratio, from month 3": {
-   "Eastern district": 5.178222386490096,
-   "Northern district": 3.375531520412333
-  },
-  "own age tilt, capped at the last observed age": {
-   "Green": 3.5918089402213957,
-   "Online personal": 3.590036627923977
-  },
-  "own age tilt, extrapolated": {
-   "Green": 3.701125775247107,
-   "Online personal": 3.5829132996974162
-  },
-  "own observed over expected by age band, held": {
-   "Green": 3.8793777899143254,
-   "Online personal": 3.5761785869361815
-  },
-  "own power on the bank curve": {
-   "Green": 3.4231474490657545,
-   "Online personal": 3.606253294809017
-  },
-  "own power on the bank curve and own level": {
-   "Green": 3.5088798154643017,
-   "Online personal": 3.5991637903252856
+   "Eastern district": 5.141345249859602,
+   "Northern district": 3.1375671411425983
   },
   "smooth 1, lsq, from month 0": {
-   "Eastern district": 5.529496317084708,
-   "Northern district": 3.272118530113223
+   "Eastern district": 5.403214908867819,
+   "Northern district": 3.0594306757313423
   },
   "smooth 1, lsq, from month 3": {
-   "Eastern district": 5.664668512728619,
-   "Northern district": 3.226544949014136
+   "Eastern district": 5.626440010612607,
+   "Northern district": 3.0409516222434014
   },
   "smooth 1, ratio, from month 0": {
-   "Eastern district": 5.479972809398149,
-   "Northern district": 3.2740560775817253
+   "Eastern district": 5.323000250368562,
+   "Northern district": 3.060657741174512
   },
   "smooth 1, ratio, from month 3": {
-   "Eastern district": 5.495902346252907,
-   "Northern district": 3.2259638085162523
+   "Eastern district": 5.445173263024639,
+   "Northern district": 3.0415151229175104
   },
   "smooth 3, lsq, from month 0": {
-   "Eastern district": 5.626170802705472,
-   "Northern district": 3.350098739557076
+   "Eastern district": 5.513969938032099,
+   "Northern district": 3.1056314424609486
   },
   "smooth 3, lsq, from month 3": {
-   "Eastern district": 5.609511890179937,
-   "Northern district": 3.3099048543182374
+   "Eastern district": 5.581435922481939,
+   "Northern district": 3.090300663578832
   },
   "smooth 3, ratio, from month 0": {
-   "Eastern district": 5.416648828123603,
-   "Northern district": 3.352093083265021
+   "Eastern district": 5.275300247947724,
+   "Northern district": 3.106981716341527
   },
   "smooth 3, ratio, from month 3": {
-   "Eastern district": 5.43975643558388,
-   "Northern district": 3.309772199384227
+   "Eastern district": 5.3897511114591,
+   "Northern district": 3.09121963613515
   },
   "smooth 5, lsq, from month 0": {
-   "Eastern district": 5.467421283242685,
-   "Northern district": 3.4002856112608772
+   "Eastern district": 5.34804162530693,
+   "Northern district": 3.132545935157703
   },
   "smooth 5, lsq, from month 3": {
-   "Eastern district": 5.555334171209646,
-   "Northern district": 3.3651488488114842
+   "Eastern district": 5.542995103460508,
+   "Northern district": 3.1191408500932596
   },
   "smooth 5, ratio, from month 0": {
-   "Eastern district": 5.3094032300990355,
-   "Northern district": 3.402616968377857
+   "Eastern district": 5.1694172767710205,
+   "Northern district": 3.1342362322354793
   },
   "smooth 5, ratio, from month 3": {
-   "Eastern district": 5.387695850948791,
-   "Northern district": 3.365734546712753
+   "Eastern district": 5.343764801855425,
+   "Northern district": 3.1206066477607832
   }
  },
  "graded": {
   "pd_agri": {
    "band": [
-    3.1740623243479877,
-    3.516393500176032
+    2.8750600639054187,
+    3.646603432118639
    ],
    "step": "step2",
-   "value": 3.3199003899239443
+   "value": 3.3167210880394156
   },
   "pd_east": {
    "band": [
-    5.103387661991656,
-    5.664668512728619
+    4.814241506253772,
+    5.788879711484374
    ],
    "step": "step1",
-   "value": 5.416648828123603
+   "value": 5.275300247947724
   },
   "pd_green": {
    "band": [
-    3.0571400224241083,
-    3.8793777899143254
+    3.2428533801540347,
+    3.443442249029542
    ],
    "step": "step3",
-   "value": 3.2190967221432456
+   "value": 3.3431478145917883
   },
   "pd_north": {
    "band": [
-    3.0685005994132415,
-    3.547504363394792
+    2.9905836022854855,
+    3.2337128952714904
    ],
    "step": "step1",
-   "value": 3.352093083265021
+   "value": 3.106981716341527
   },
   "pd_online": {
    "band": [
-    3.516336219627356,
-    3.7641094642014497
+    3.5594035486115345,
+    3.7795728402782274
    ],
    "step": "step3",
-   "value": 3.654475207962572
+   "value": 3.669488194444881
   },
   "pd_trade": {
    "band": [
-    3.7437404849852465,
-    4.014215067161162
+    3.4590108029578674,
+    4.079874783549616
    ],
    "step": "step2",
-   "value": 3.8641742732598106
+   "value": 3.822080808903535
   }
  },
  "importer check": {
-  "golden fit": 2.987,
-  "observed": 2.924
+  "golden fit": 3.027,
+  "observed": 2.987
  },
  "northern tests": {
+  "backtest": {
+   "Northern excess held at the last six months' level": {
+    "kind": "hold",
+    "mean27": 1.225329602943802,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.7863017892484068,
+    "rate": 3.4857551210730815,
+    "z": -10.466549133439432
+   },
+   "Northern excess held at the last three months' level": {
+    "kind": "hold",
+    "mean27": 1.2743905040466843,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.5996542206008004,
+    "rate": 3.622033551117517,
+    "z": -6.71636897580839
+   },
+   "Northern excess held at the last year's level": {
+    "kind": "hold",
+    "mean27": 1.3110707192310795,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 2.2204287876302122,
+    "rate": 3.7237594984550864,
+    "z": -17.963568170788896
+   },
+   "Northern hazard ratio decaying to nothing, by likelihood from month 17": {
+    "kind": "below base",
+    "mean27": 0.7034123754630714,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.09409616972244,
+    "rate": 2.018978822883423,
+    "z": 6.10600496519924
+   },
+   "Northern hazard ratio decaying to nothing, by likelihood from month 18": {
+    "kind": "below base",
+    "mean27": 0.7081294326407569,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.084343960359314,
+    "rate": 2.032355953098837,
+    "z": 6.409075000985594
+   },
+   "Northern hazard ratio decaying to nothing, by likelihood from month 19": {
+    "kind": "below base",
+    "mean27": 0.7194770721373155,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.0890253671930732,
+    "rate": 2.064528501464154,
+    "z": 6.263236273521888
+   },
+   "Northern hazard ratio decaying to nothing, by likelihood from month 20": {
+    "kind": "below base",
+    "mean27": 0.734070920479302,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.1009872955907338,
+    "rate": 2.105886526464249,
+    "z": 5.8935468342907225
+   },
+   "Northern hazard ratio decaying to nothing, by likelihood from month 21": {
+    "kind": "below base",
+    "mean27": 0.7343369148623609,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.0723023032274726,
+    "rate": 2.106640160673844,
+    "z": 6.7872581157555505
+   },
+   "Northern hazard ratio decaying to nothing, by likelihood from month 22": {
+    "kind": "below base",
+    "mean27": 0.7642998778359398,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.121942197656672,
+    "rate": 2.1914895984838476,
+    "z": 5.255909673004917
+   },
+   "Northern hazard ratio decaying to nothing, by likelihood from month 23": {
+    "kind": "below base",
+    "mean27": 0.7550212212763708,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.0569069293412099,
+    "rate": 2.1652231582110657,
+    "z": 7.27731898540369
+   },
+   "Northern hazard ratio decaying to nothing, by likelihood from month 24": {
+    "kind": "below base",
+    "mean27": 0.7686023928739406,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.0453350281942977,
+    "rate": 2.2036678378244394,
+    "z": 7.650648396771827
+   },
+   "Northern hazard ratio decaying to nothing, by likelihood from month 25": {
+    "kind": "below base",
+    "mean27": 0.7778124804311356,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.0184595114511652,
+    "rate": 2.229729240544057,
+    "z": 8.534835974484757
+   },
+   "Northern hazard ratio decaying to nothing, by likelihood from month 26": {
+    "kind": "below base",
+    "mean27": 0.7777243281714351,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 0.947843612991507,
+    "rate": 2.2294798314156976,
+    "z": 10.982115663919211
+   },
+   "Northern hazard ratio decaying to nothing, by likelihood from month 27": {
+    "kind": "below base",
+    "mean27": 0.8103858500453137,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 0.9707945751725503,
+    "rate": 2.321837335010537,
+    "z": 10.165855658347812
+   },
+   "Northern hazard ratio decaying to nothing, by likelihood from month 28": {
+    "kind": "below base",
+    "mean27": 0.8480784343964705,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.0177031517350414,
+    "rate": 2.428286709314752,
+    "z": 8.56007651526615
+   },
+   "Northern hazard ratio decaying to nothing, by likelihood from month 29": {
+    "kind": "below base",
+    "mean27": 0.8867745790220298,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.0896161352254685,
+    "rate": 2.537419387129335,
+    "z": 6.244878858776716
+   },
+   "Northern hazard ratio decaying to nothing, by likelihood from month 30": {
+    "kind": "below base",
+    "mean27": 0.9075801076818159,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.0861867637268088,
+    "rate": 2.5960332767114616,
+    "z": 6.3515880802111235
+   },
+   "Northern log hazard ratio decaying, by likelihood from month 17": {
+    "dll": -7.188652851833467,
+    "kind": "shape",
+    "mean27": 1.1795938206124041,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.5014781976498923,
+    "rate": 3.3578941481895197,
+    "z": -4.574046686727185
+   },
+   "Northern log hazard ratio decaying, by likelihood from month 18": {
+    "dll": -5.367037549149245,
+    "kind": "shape",
+    "mean27": 1.1666634151255406,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.477087120802917,
+    "rate": 3.3218852955044604,
+    "z": -4.02090717359491
+   },
+   "Northern log hazard ratio decaying, by likelihood from month 19": {
+    "dll": -4.387192637466796,
+    "kind": "shape",
+    "mean27": 1.1580334581190372,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.463777288303081,
+    "rate": 3.297842972879868,
+    "z": -3.7153208444422186
+   },
+   "Northern log hazard ratio decaying, by likelihood from month 20": {
+    "dll": -3.855524206055634,
+    "kind": "shape",
+    "mean27": 1.1518708025165598,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.4572253898605076,
+    "rate": 3.280669437435666,
+    "z": -3.5638994319774344
+   },
+   "Northern log hazard ratio decaying, by likelihood from month 21": {
+    "dll": -2.3696574918503757,
+    "kind": "shape",
+    "mean27": 1.137200939290734,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.4226895454808017,
+    "rate": 3.23977343364897,
+    "z": -2.754599649015723
+   },
+   "Northern log hazard ratio decaying, by likelihood from month 22": {
+    "dll": -2.786133207308012,
+    "kind": "shape",
+    "mean27": 1.1397646709685587,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.4432813014424397,
+    "rate": 3.246922253939413,
+    "z": -3.2394168118677746
+   },
+   "Northern log hazard ratio decaying, by likelihood from month 23": {
+    "dll": -1.3652480275814014,
+    "kind": "shape",
+    "mean27": 1.1205014552711055,
+    "observed": 1.3110707192310798,
+    "ok": true,
+    "predicted": 1.3890974443824864,
+    "rate": 3.1931913464404897,
+    "z": -1.9487365467445195
+   },
+   "Northern log hazard ratio decaying, by likelihood from month 24": {
+    "dll": -0.8059888514562772,
+    "kind": "shape",
+    "mean27": 1.1116214620377611,
+    "observed": 1.3110707192310798,
+    "ok": true,
+    "predicted": 1.366919744681388,
+    "rate": 3.168410909023487,
+    "z": -1.4061129156220336
+   },
+   "Northern log hazard ratio decaying, by likelihood from month 25": {
+    "dll": -0.208465316451111,
+    "kind": "shape",
+    "mean27": 1.1016372526495302,
+    "observed": 1.3110707192310798,
+    "ok": true,
+    "predicted": 1.3359333538570055,
+    "rate": 3.1405401343705117,
+    "z": -0.6331853497919576
+   },
+   "Northern log hazard ratio decaying, by likelihood from month 26": {
+    "dll": 0.8384815648714721,
+    "kind": "shape",
+    "mean27": 1.0854941460104437,
+    "observed": 1.3110707192310798,
+    "ok": true,
+    "predicted": 1.2748251266185937,
+    "rate": 3.095459242913743,
+    "z": 0.9449438526023592
+   },
+   "Northern log hazard ratio decaying, by likelihood from month 27": {
+    "dll": 0.734165210476931,
+    "kind": "shape",
+    "mean27": 1.0849965975750384,
+    "observed": 1.3110707192310798,
+    "ok": true,
+    "predicted": 1.264130660700588,
+    "rate": 3.0940694264661746,
+    "z": 1.2289203924759613
+   },
+   "Northern log hazard ratio decaying, by likelihood from month 28": {
+    "dll": 0.47732119260217587,
+    "kind": "shape",
+    "mean27": 1.0884953030280877,
+    "observed": 1.3110707192310798,
+    "ok": true,
+    "predicted": 1.2667916910374153,
+    "rate": 3.103843049364786,
+    "z": 1.158034729857912
+   },
+   "Northern log hazard ratio decaying, by likelihood from month 29": {
+    "dll": 0.23536239047371055,
+    "kind": "shape",
+    "mean27": 1.0947272342700707,
+    "observed": 1.3110707192310798,
+    "ok": true,
+    "predicted": 1.2852583131729107,
+    "rate": 3.121251884238779,
+    "z": 0.6702076553877583
+   },
+   "Northern log hazard ratio decaying, by likelihood from month 30": {
+    "dll": 0.2418930824051131,
+    "kind": "shape",
+    "mean27": 1.0931491632307604,
+    "observed": 1.3110707192310798,
+    "ok": true,
+    "predicted": 1.2590218859393718,
+    "rate": 3.116843326423059,
+    "z": 1.3654332232125104
+   },
+   "Northern observed over expected on the last year's quarterly straight line": {
+    "kind": "line",
+    "mean27": 1.0711213397986654,
+    "observed": 1.3110707192310798,
+    "predicted": 1.0403530931616574,
+    "rate": 3.05479179899166,
+    "z": 7.812719970148821
+   },
+   "Northern observed over expected on the last year's straight line": {
+    "kind": "line",
+    "mean27": 1.0393126140384226,
+    "observed": 1.3110707192310798,
+    "predicted": 1.0463567245902905,
+    "rate": 2.965105616902882,
+    "z": 7.617511586901623
+   },
+   "Northern tail by likelihood from month 17": {
+    "kind": "decay",
+    "mean27": 1.1128651421798603,
+    "observed": 1.3110707192310798,
+    "predicted": 1.402829489434397,
+    "rate": 3.1718007747990016,
+    "z": -2.2804536386005303
+   },
+   "Northern tail by likelihood from month 18": {
+    "kind": "decay",
+    "mean27": 1.1063009212101882,
+    "observed": 1.3110707192310798,
+    "predicted": 1.3865848131174996,
+    "rate": 3.1534836943527886,
+    "z": -1.8876909883566955
+   },
+   "Northern tail by likelihood from month 19": {
+    "kind": "decay",
+    "mean27": 1.1030338664696067,
+    "observed": 1.3110707192310798,
+    "predicted": 1.3805592746790258,
+    "rate": 3.1443655526578254,
+    "z": -1.7408520415436346
+   },
+   "Northern tail by likelihood from month 20": {
+    "kind": "decay",
+    "mean27": 1.1013888467434276,
+    "observed": 1.3110707192310798,
+    "predicted": 1.3800696375703587,
+    "rate": 3.1397738775810273,
+    "z": -1.728892094904259
+   },
+   "Northern tail by likelihood from month 21": {
+    "kind": "decay",
+    "mean27": 1.092296265438965,
+    "observed": 1.3110707192310798,
+    "predicted": 1.3520438937371144,
+    "rate": 3.114389441541355,
+    "z": -1.0372425505711909
+   },
+   "Northern tail by likelihood from month 22": {
+    "kind": "decay",
+    "mean27": 1.0976242468486077,
+    "observed": 1.3110707192310798,
+    "predicted": 1.3769213069925579,
+    "rate": 3.1292655628990493,
+    "z": -1.6518902965438091
+   },
+   "Northern tail by likelihood from month 23": {
+    "kind": "decay",
+    "mean27": 1.0835847358886428,
+    "observed": 1.3110707192310798,
+    "predicted": 1.3268301596113903,
+    "rate": 3.0900600270705567,
+    "z": -0.402725594053338
+   },
+   "Northern tail by likelihood from month 24": {
+    "kind": "decay",
+    "mean27": 1.0790934194691886,
+    "observed": 1.3110707192310798,
+    "predicted": 1.3096249313047066,
+    "rate": 3.0775147657511273,
+    "z": 0.03718837770193117
+   },
+   "Northern tail by likelihood from month 25": {
+    "kind": "decay",
+    "mean27": 1.0732970406255276,
+    "observed": 1.3110707192310798,
+    "predicted": 1.283348155602813,
+    "rate": 3.0613215914708123,
+    "z": 0.7203395332613816
+   },
+   "Northern tail by likelihood from month 26": {
+    "kind": "decay",
+    "mean27": 1.0624830612406202,
+    "observed": 1.3110707192310798,
+    "predicted": 1.229743648652732,
+    "rate": 3.031105151116486,
+    "z": 2.158757908897629
+   },
+   "Northern tail by likelihood from month 27": {
+    "kind": "decay",
+    "mean27": 1.0656009522655434,
+    "observed": 1.3110707192310798,
+    "predicted": 1.2266965664668907,
+    "rate": 3.0398182751891287,
+    "z": 2.242419992083368
+   },
+   "Northern tail by likelihood from month 28": {
+    "kind": "decay",
+    "mean27": 1.0719760587271276,
+    "observed": 1.3110707192310798,
+    "predicted": 1.2362513860745181,
+    "rate": 3.057634593582224,
+    "z": 1.9807813759593769
+   },
+   "Northern tail by likelihood from month 29": {
+    "kind": "decay",
+    "mean27": 1.0804412265130423,
+    "observed": 1.3110707192310798,
+    "predicted": 1.260768671530202,
+    "rate": 3.0812920123975225,
+    "z": 1.318694111824332
+   },
+   "Northern tail by likelihood from month 30": {
+    "kind": "decay",
+    "mean27": 1.081347105943317,
+    "observed": 1.3110707192310798,
+    "predicted": 1.24101817841866,
+    "rate": 3.0838237359604954,
+    "z": 1.851019214032178
+   },
+   "Northern tail by weighted least squares on logged means from month 17": {
+    "kind": "decay",
+    "mean27": 1.0922260673845503,
+    "observed": 1.3110707192310798,
+    "predicted": 1.3613890780720566,
+    "rate": 3.11421226739702,
+    "z": -1.269437850668788
+   },
+   "Northern tail by weighted least squares on logged means from month 18": {
+    "kind": "decay",
+    "mean27": 1.0896383039789501,
+    "observed": 1.3110707192310798,
+    "predicted": 1.343373987240377,
+    "rate": 3.106981716341527,
+    "z": -0.8203970687328704
+   },
+   "Northern tail by weighted least squares on logged means from month 19": {
+    "kind": "decay",
+    "mean27": 1.0886352252925484,
+    "observed": 1.3110707192310798,
+    "predicted": 1.336605316687819,
+    "rate": 3.1041787149974174,
+    "z": -0.6501349749923957
+   },
+   "Northern tail by weighted least squares on logged means from month 20": {
+    "kind": "decay",
+    "mean27": 1.087610528636109,
+    "observed": 1.3110707192310798,
+    "predicted": 1.3286437641045818,
+    "rate": 3.101315078148523,
+    "z": -0.44876486535352916
+   },
+   "Northern tail by weighted least squares on logged means from month 21": {
+    "kind": "decay",
+    "mean27": 1.0870514577200565,
+    "observed": 1.3110707192310798,
+    "predicted": 1.3234863019755376,
+    "rate": 3.0997525688636633,
+    "z": -0.3176753300993514
+   },
+   "Northern tail by weighted least squares on logged means from month 22": {
+    "kind": "decay",
+    "mean27": 1.085930587057794,
+    "observed": 1.3110707192310798,
+    "predicted": 1.3119470371353614,
+    "rate": 3.096619674959546,
+    "z": -0.022520583566931554
+   },
+   "Northern tail by weighted least squares on logged means from month 23": {
+    "kind": "decay",
+    "mean27": 1.0852851469783902,
+    "observed": 1.3110707192310798,
+    "predicted": 1.3023956086275374,
+    "rate": 3.0948154859702606,
+    "z": 0.22375856364123792
+   },
+   "Northern tail by weighted least squares on logged means from month 24": {
+    "kind": "decay",
+    "mean27": 1.083998859973258,
+    "observed": 1.3110707192310798,
+    "predicted": 1.283484895139784,
+    "rate": 3.09121963613515,
+    "z": 0.7167483272799963
+   },
+   "Northern tail by weighted least squares on logged means from month 25": {
+    "kind": "decay",
+    "mean27": 1.0834094497578144,
+    "observed": 1.3110707192310798,
+    "predicted": 1.2681048467820075,
+    "rate": 3.0895717791171995,
+    "z": 1.1231096536004366
+   },
+   "Northern tail by weighted least squares on logged means from month 26": {
+    "kind": "decay",
+    "mean27": 1.0834488857640994,
+    "observed": 1.3110707192310798,
+    "predicted": 1.2549297021627308,
+    "rate": 3.0896820417647555,
+    "z": 1.4751856651127044
+   },
+   "Northern tail by weighted least squares on logged means from month 27": {
+    "kind": "decay",
+    "mean27": 1.0844975638654255,
+    "observed": 1.3110707192310798,
+    "predicted": 1.248071883740596,
+    "rate": 3.0926143207523062,
+    "z": 1.6599263862189488
+   },
+   "Northern tail by weighted least squares on logged means from month 28": {
+    "kind": "decay",
+    "mean27": 1.0871109384240796,
+    "observed": 1.3110707192310798,
+    "predicted": 1.256640253244285,
+    "rate": 3.0999220292707066,
+    "z": 1.4292647256455098
+   },
+   "Northern tail by weighted least squares on logged means from month 29": {
+    "kind": "decay",
+    "mean27": 1.0897107389682266,
+    "observed": 1.3110707192310798,
+    "predicted": 1.2673602855303903,
+    "rate": 3.1071919311344,
+    "z": 1.1429077438953554
+   },
+   "Northern tail by weighted least squares on logged means from month 30": {
+    "kind": "decay",
+    "mean27": 1.0926978325565353,
+    "observed": 1.3110707192310798,
+    "predicted": 1.290739732041806,
+    "rate": 3.115544961111634,
+    "z": 0.526762965408135
+   },
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 17": {
+    "c": 3.513214401679666e-13,
+    "kind": "fixed floor",
+    "lr": -1.4551915228366852e-11,
+    "lr30": 25.041028631982044,
+    "mean27": 1.341400042165964,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.5483180033782942,
+    "rate": 3.80744428772216,
+    "z": -5.6123826626164215
+   },
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 18": {
+    "c": 4.4400781715899483e-13,
+    "kind": "fixed floor",
+    "lr": -7.275957614183426e-12,
+    "lr30": 21.98653338312579,
+    "mean27": 1.3358436658238244,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.5316148869350132,
+    "rate": 3.792083691223136,
+    "z": -5.245620820893494
+   },
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 19": {
+    "c": 5.404300658804253e-13,
+    "kind": "fixed floor",
+    "lr": -7.275957614183426e-12,
+    "lr30": 20.164919808885315,
+    "mean27": 1.3322038703505348,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.5232393663114585,
+    "rate": 3.7820209018997213,
+    "z": -5.060264711376866
+   },
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 20": {
+    "c": 4.928292772336876e-14,
+    "kind": "fixed floor",
+    "lr": -3.637978807091713e-12,
+    "lr30": 19.01147636468886,
+    "mean27": 1.3295163954122258,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.519527067351466,
+    "rate": 3.7745906285782587,
+    "z": -4.977795050403935
+   },
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 21": {
+    "c": 1.384038526180759e-13,
+    "kind": "fixed floor",
+    "lr": 3.637978807091713e-12,
+    "lr30": 15.442612078095408,
+    "mean27": 1.3234441045515501,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.4944092512746396,
+    "rate": 3.757802150608787,
+    "z": -4.414637850911716
+   },
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 22": {
+    "c": 1.2372039181599352e-13,
+    "kind": "fixed floor",
+    "lr": 0.0,
+    "lr30": 16.396531528287596,
+    "mean27": 1.3239738105188414,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.510397457315793,
+    "rate": 3.759266686434349,
+    "z": -4.774149816770602
+   },
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 23": {
+    "c": 1.1365848206024506e-11,
+    "kind": "fixed floor",
+    "lr": 0.0,
+    "lr30": 11.890948066367855,
+    "mean27": 1.3165785597527728,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.4701580199009017,
+    "rate": 3.7388216323398207,
+    "z": -3.862154213088159
+   },
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 24": {
+    "c": 0.03345493606153494,
+    "kind": "fixed floor",
+    "lr": 0.08037212811905192,
+    "lr30": 9.737702625752718,
+    "mean27": 1.3130535515244697,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.4540540234637453,
+    "rate": 3.7290789752724733,
+    "z": -3.490367566540474
+   },
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 25": {
+    "c": 0.08001823856683922,
+    "kind": "fixed floor",
+    "lr": 0.48644474665707094,
+    "lr30": 7.402113362921227,
+    "mean27": 1.309504743432978,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.4319953402191214,
+    "rate": 3.7192736233875054,
+    "z": -2.974541545275249
+   },
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 26": {
+    "c": 0.1580771313674471,
+    "kind": "fixed floor",
+    "lr": 2.3895401589252288,
+    "lr30": 4.002610746305436,
+    "mean27": 1.3050579524066546,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.391632435718845,
+    "rate": 3.70699592492173,
+    "z": -2.0102151708604024
+   },
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 27": {
+    "c": 0.16736627394473752,
+    "kind": "fixed floor",
+    "lr": 2.2498844721230853,
+    "lr30": 3.3085760261383257,
+    "mean27": 1.3038926372793318,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.3828072413916666,
+    "rate": 3.703781235781277,
+    "z": -1.7957075223512904
+   },
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 28": {
+    "c": 0.16262974351218873,
+    "kind": "fixed floor",
+    "lr": 1.5897543935479916,
+    "lr30": 3.1023193517976324,
+    "mean27": 1.3032733131949532,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.3806636665744765,
+    "rate": 3.702073386928359,
+    "z": -1.7434013915167001
+   },
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 29": {
+    "c": 0.14479972641126743,
+    "kind": "fixed floor",
+    "lr": 0.8441199367516674,
+    "lr30": 3.200302297678718,
+    "mean27": 1.3029904367192748,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.38641808153261,
+    "rate": 3.7012934667628867,
+    "z": -1.8836363084864216
+   },
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 30": {
+    "c": 0.16773542045959655,
+    "kind": "fixed floor",
+    "lr": 1.020094457851883,
+    "lr30": 2.401832493253096,
+    "mean27": 1.3017299521175427,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.365201025846139,
+    "rate": 3.6978204375107806,
+    "z": -1.3636982736993983
+   },
+   "Northern tail to a floor by likelihood from month 17": {
+    "c": 3.513214401679666e-13,
+    "kind": "floor",
+    "lr": -1.4551915228366852e-11,
+    "mean27": 1.1128651563581111,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.4028294436925863,
+    "rate": 3.1718008143473657,
+    "z": -2.2804525389719643
+   },
+   "Northern tail to a floor by likelihood from month 18": {
+    "c": 4.4400781715899483e-13,
+    "kind": "floor",
+    "lr": -7.275957614183426e-12,
+    "mean27": 1.106300915413733,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.3865848260643208,
+    "rate": 3.153483678196404,
+    "z": -1.8876913031866802
+   },
+   "Northern tail to a floor by likelihood from month 19": {
+    "c": 5.404300658804253e-13,
+    "kind": "floor",
+    "lr": -7.275957614183426e-12,
+    "mean27": 1.1030338513084075,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.3805592508854807,
+    "rate": 3.1443655103539907,
+    "z": -1.7408514604608096
+   },
+   "Northern tail to a floor by likelihood from month 20": {
+    "c": 4.928292772336876e-14,
+    "kind": "floor",
+    "lr": -3.637978807091713e-12,
+    "mean27": 1.1013888367984426,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.3800696223282458,
+    "rate": 3.1397738498294303,
+    "z": -1.728891722533016
+   },
+   "Northern tail to a floor by likelihood from month 21": {
+    "c": 1.384038526180759e-13,
+    "kind": "floor",
+    "lr": 3.637978807091713e-12,
+    "mean27": 1.092296277296816,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.3520438589099297,
+    "rate": 3.1143894746385863,
+    "z": -1.037241682274477
+   },
+   "Northern tail to a floor by likelihood from month 22": {
+    "c": 1.2372039181599352e-13,
+    "kind": "floor",
+    "lr": 0.0,
+    "mean27": 1.0976242649802428,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.3769211961562078,
+    "rate": 3.129265613496858,
+    "z": -1.6518875826513162
+   },
+   "Northern tail to a floor by likelihood from month 23": {
+    "c": 1.1365848206024506e-11,
+    "kind": "floor",
+    "lr": 0.0,
+    "mean27": 1.0835847549127369,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.326830214206129,
+    "rate": 3.0900600801697884,
+    "z": -0.4027269809125141
+   },
+   "Northern tail to a floor by likelihood from month 24": {
+    "c": 0.03345493606153494,
+    "kind": "floor",
+    "lr": 0.08037212811905192,
+    "mean27": 1.1007245780660526,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.3096249106308464,
+    "rate": 3.1380076844785285,
+    "z": 0.03718890976593213
+   },
+   "Northern tail to a floor by likelihood from month 25": {
+    "c": 0.08001823856683922,
+    "kind": "floor",
+    "lr": 0.48644474665707094,
+    "mean27": 1.1268691341599453,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.283348148115809,
+    "rate": 3.211085761443265,
+    "z": 0.7203397299039436
+   },
+   "Northern tail to a floor by likelihood from month 26": {
+    "c": 0.1580771313674471,
+    "kind": "floor",
+    "lr": 2.3895401589252288,
+    "mean27": 1.177941704716419,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.3905898412036455,
+    "rate": 3.3536305224810223,
+    "z": -1.984943532327771
+   },
+   "Northern tail to a floor by likelihood from month 27": {
+    "c": 0.16736627394473752,
+    "kind": "floor",
+    "lr": 2.2498844721230853,
+    "mean27": 1.1846919369506401,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.4597721302137998,
+    "rate": 3.372449354826818,
+    "z": -3.6228358949871167
+   },
+   "Northern tail to a floor by likelihood from month 28": {
+    "c": 0.16262974351218873,
+    "kind": "floor",
+    "lr": 1.5897543935479916,
+    "mean27": 1.181301926044145,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.5018763076037438,
+    "rate": 3.3629984743437835,
+    "z": -4.583002706978944
+   },
+   "Northern tail to a floor by likelihood from month 29": {
+    "c": 0.14479972641126743,
+    "kind": "floor",
+    "lr": 0.8441199367516674,
+    "mean27": 1.1693659688403555,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.5138923310498158,
+    "rate": 3.329709746785354,
+    "z": -4.85224634790347
+   },
+   "Northern tail to a floor by likelihood from month 30": {
+    "c": 0.16773542045959655,
+    "kind": "floor",
+    "lr": 1.020094457851883,
+    "mean27": 1.1845191940643447,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.5998274877005458,
+    "rate": 3.3719712450677566,
+    "z": -6.720037588434442
+   },
+   "Northern tail to a floor by weighted least squares from month 17": {
+    "c": 1.2254781756742038e-19,
+    "kind": "floor",
+    "lr": -1.4551915228366852e-11,
+    "mean27": 1.1249023075320008,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.4219732544286716,
+    "rate": 3.205371602567449,
+    "z": -2.737611816246985
+   },
+   "Northern tail to a floor by weighted least squares from month 18": {
+    "c": 3.3814427481612483e-18,
+    "kind": "floor",
+    "lr": -7.275957614183426e-12,
+    "mean27": 1.1153857750849825,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.4009925600891002,
+    "rate": 3.1788273056358936,
+    "z": -2.236265589681337
+   },
+   "Northern tail to a floor by weighted least squares from month 19": {
+    "c": 1.8690852759198945e-17,
+    "kind": "floor",
+    "lr": -7.275957614183426e-12,
+    "mean27": 1.1116569365116986,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.3956743932904248,
+    "rate": 3.168424105082007,
+    "z": -2.1080129512660015
+   },
+   "Northern tail to a floor by weighted least squares from month 20": {
+    "c": 5.914245054571816e-17,
+    "kind": "floor",
+    "lr": -3.637978807091713e-12,
+    "mean27": 1.110937716878069,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.3994609441814414,
+    "rate": 3.1664173016086123,
+    "z": -2.199378393990665
+   },
+   "Northern tail to a floor by weighted least squares from month 21": {
+    "c": 8.023409603694285e-21,
+    "kind": "floor",
+    "lr": 3.637978807091713e-12,
+    "mean27": 1.0975481575654242,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.3635264766053765,
+    "rate": 3.129048162285712,
+    "z": -1.322322783353317
+   },
+   "Northern tail to a floor by weighted least squares from month 22": {
+    "c": 3.904810241793661e-15,
+    "kind": "floor",
+    "lr": 0.0,
+    "mean27": 1.1079402877079523,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.4029750090805642,
+    "rate": 3.1580547845411324,
+    "z": -2.2839517379672842
+   },
+   "Northern tail to a floor by weighted least squares from month 23": {
+    "c": 1.4219852641378162e-19,
+    "kind": "floor",
+    "lr": 0.0,
+    "mean27": 1.0879690397104693,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.342537572489786,
+    "rate": 3.1023008206141753,
+    "z": -0.7994037791967034
+   },
+   "Northern tail to a floor by weighted least squares from month 24": {
+    "c": 1.7740184841809855e-18,
+    "kind": "floor",
+    "lr": 0.08037212811905192,
+    "mean27": 1.0821013925127378,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.3250718299318267,
+    "rate": 3.085914238097411,
+    "z": -0.35802956046032547
+   },
+   "Northern tail to a floor by weighted least squares from month 25": {
+    "c": 0.043397356784168534,
+    "kind": "floor",
+    "lr": 0.48644474665707094,
+    "mean27": 1.1033010351869206,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.295355345262789,
+    "rate": 3.1452274305977213,
+    "z": 0.4064492868713581
+   },
+   "Northern tail to a floor by weighted least squares from month 26": {
+    "c": 0.15791060725131717,
+    "kind": "floor",
+    "lr": 2.3895401589252288,
+    "mean27": 1.1777981221971106,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.3555300825454528,
+    "rate": 3.353230411315379,
+    "z": -1.124047762840835
+   },
+   "Northern tail to a floor by weighted least squares from month 27": {
+    "c": 0.17267709050817212,
+    "kind": "floor",
+    "lr": 2.2498844721230853,
+    "mean27": 1.188836237660869,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.4395848488429306,
+    "rate": 3.383998587089569,
+    "z": -3.1528866107120015
+   },
+   "Northern tail to a floor by weighted least squares from month 28": {
+    "c": 0.16870767422665997,
+    "kind": "floor",
+    "lr": 1.5897543935479916,
+    "mean27": 1.1858951864038672,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.486705128225417,
+    "rate": 3.3758013527371347,
+    "z": -4.240072577755626
+   },
+   "Northern tail to a floor by weighted least squares from month 29": {
+    "c": 0.14659350308715793,
+    "kind": "floor",
+    "lr": 0.8441199367516674,
+    "mean27": 1.1706138933722512,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.489744510142042,
+    "rate": 3.3331902484740152,
+    "z": -4.309045318900583
+   },
+   "Northern tail to a floor by weighted least squares from month 30": {
+    "c": 0.17970996566482197,
+    "kind": "floor",
+    "lr": 1.020094457851883,
+    "mean27": 1.1934435944681432,
+    "observed": 1.3110707192310798,
+    "ok": false,
+    "predicted": 1.5962945442704677,
+    "rate": 3.3968441846057003,
+    "z": -6.6451592269334
+   }
+  },
   "holds": {
-   "2026's level": 4.09804210688742,
-   "the last six months": 3.8045459827297083,
-   "the last three months": 3.83419615507983
+   "2026's level": 3.7237594984550864,
+   "the last six months": 3.4857551210730815,
+   "the last three months": 3.622033551117517
   },
   "levels": {
-   "2026's level": 1.4289671804613722,
-   "the last six months": 1.3240380367740652,
-   "the last three months": 1.3346197141436151
+   "2026's level": 1.3110707192310798,
+   "the last six months": 1.225329602943802,
+   "the last three months": 1.2743905040466845
   },
   "lr30": {
-   "17": 13.492001768529008,
-   "18": 12.747433390490187,
-   "19": 12.04781962245761,
-   "20": 10.971918799717969,
-   "21": 8.749287141359673,
-   "22": 9.165883159203077,
-   "23": 6.119981271316647,
-   "24": 5.255093347848742,
-   "25": 3.4746252543809533,
-   "26": 1.493370009404316,
-   "27": 2.1164491586350778,
-   "28": 1.778166567441076,
-   "29": 1.657315867338184,
-   "30": 1.7476844101147435
+   "17": 25.041028631982044,
+   "18": 21.98653338312579,
+   "19": 20.164919808885315,
+   "20": 19.01147636468886,
+   "21": 15.442612078095408,
+   "22": 16.396531528287596,
+   "23": 11.890948066367855,
+   "24": 9.737702625752718,
+   "25": 7.402113362921227,
+   "26": 4.002610746305436,
+   "27": 3.3085760261383257,
+   "28": 3.1023193517976324,
+   "29": 3.200302297678718,
+   "30": 2.401832493253096
   },
+  "profile_backtest": {
+   "smooth 1, lsq, from month 0": -0.5295444651153128,
+   "smooth 1, lsq, from month 3": 0.9087792218042359,
+   "smooth 1, ratio, from month 0": -0.5829629710023381,
+   "smooth 1, ratio, from month 3": 0.9046316536942648,
+   "smooth 3, lsq, from month 0": -0.7648816030279183,
+   "smooth 3, lsq, from month 3": 0.719327082338176,
+   "smooth 3, ratio, from month 0": -0.8203970687328704,
+   "smooth 3, ratio, from month 3": 0.7167483272799963,
+   "smooth 5, lsq, from month 0": -1.142223101025173,
+   "smooth 5, lsq, from month 3": 0.447698638790572,
+   "smooth 5, ratio, from month 0": -1.2119088612661342,
+   "smooth 5, ratio, from month 3": 0.4469771607676446
+  },
+  "quarter_low": 1.1756500789615005,
   "quarters": [
-   1.5475964029588156,
-   1.5239751501119332,
-   1.3133473392849173,
-   1.3346197141436151
+   1.4122536181277108,
+   1.3855089375452159,
+   1.1756500789615005,
+   1.2743905040466845
   ],
-  "slope": -0.023999158063399348,
-  "slope_lr": 8.92438427910929,
-  "slope_p": 0.0028138820613082907,
-  "wls_floor": {
-   "17": 1.6765481116501364e-16,
-   "18": 2.722444844505969e-16,
-   "19": 2.914034056384852e-16,
-   "20": 2.700400688631149e-20,
-   "21": 5.778564205847543e-21,
-   "22": 1.74638971192963e-19,
-   "23": 8.342108722779041e-20,
-   "24": 3.149021662026824e-22,
-   "25": 0.015197814550627065,
-   "26": 0.1719092923252924,
-   "27": 0.08393947957779124,
-   "28": 0.09455582194307505,
-   "29": 0.0771941672030086,
-   "30": 0.007516968902331244
-  }
+  "refused": {
+   "Northern excess held at the last six months' level": [
+    3.4857551210730815,
+    "a hold; its 2026 back-test -10.47 standard errors off"
+   ],
+   "Northern excess held at the last three months' level": [
+    3.622033551117517,
+    "a hold; its 2026 back-test -6.72 standard errors off"
+   ],
+   "Northern excess held at the last year's level": [
+    3.7237594984550864,
+    "a hold; its 2026 back-test -17.96 standard errors off"
+   ],
+   "Northern hazard ratio decaying to nothing, by likelihood from month 17": [
+    2.018978822883423,
+    "its 2027 ratio 0.703 under one; its 2026 back-test 6.11 standard errors off"
+   ],
+   "Northern hazard ratio decaying to nothing, by likelihood from month 18": [
+    2.032355953098837,
+    "its 2027 ratio 0.708 under one; its 2026 back-test 6.41 standard errors off"
+   ],
+   "Northern hazard ratio decaying to nothing, by likelihood from month 19": [
+    2.064528501464154,
+    "its 2027 ratio 0.719 under one; its 2026 back-test 6.26 standard errors off"
+   ],
+   "Northern hazard ratio decaying to nothing, by likelihood from month 20": [
+    2.105886526464249,
+    "its 2027 ratio 0.734 under one; its 2026 back-test 5.89 standard errors off"
+   ],
+   "Northern hazard ratio decaying to nothing, by likelihood from month 21": [
+    2.106640160673844,
+    "its 2027 ratio 0.734 under one; its 2026 back-test 6.79 standard errors off"
+   ],
+   "Northern hazard ratio decaying to nothing, by likelihood from month 22": [
+    2.1914895984838476,
+    "its 2027 ratio 0.764 under one; its 2026 back-test 5.26 standard errors off"
+   ],
+   "Northern hazard ratio decaying to nothing, by likelihood from month 23": [
+    2.1652231582110657,
+    "its 2027 ratio 0.755 under one; its 2026 back-test 7.28 standard errors off"
+   ],
+   "Northern hazard ratio decaying to nothing, by likelihood from month 24": [
+    2.2036678378244394,
+    "its 2027 ratio 0.769 under one; its 2026 back-test 7.65 standard errors off"
+   ],
+   "Northern hazard ratio decaying to nothing, by likelihood from month 25": [
+    2.229729240544057,
+    "its 2027 ratio 0.778 under one; its 2026 back-test 8.53 standard errors off"
+   ],
+   "Northern hazard ratio decaying to nothing, by likelihood from month 26": [
+    2.2294798314156976,
+    "its 2027 ratio 0.778 under one; its 2026 back-test 10.98 standard errors off"
+   ],
+   "Northern hazard ratio decaying to nothing, by likelihood from month 27": [
+    2.321837335010537,
+    "its 2027 ratio 0.810 under one; its 2026 back-test 10.17 standard errors off"
+   ],
+   "Northern hazard ratio decaying to nothing, by likelihood from month 28": [
+    2.428286709314752,
+    "its 2027 ratio 0.848 under one; its 2026 back-test 8.56 standard errors off"
+   ],
+   "Northern hazard ratio decaying to nothing, by likelihood from month 29": [
+    2.537419387129335,
+    "its 2027 ratio 0.887 under one; its 2026 back-test 6.24 standard errors off"
+   ],
+   "Northern hazard ratio decaying to nothing, by likelihood from month 30": [
+    2.5960332767114616,
+    "its 2027 ratio 0.908 under one; its 2026 back-test 6.35 standard errors off"
+   ],
+   "Northern log hazard ratio decaying, by likelihood from month 17": [
+    3.3578941481895197,
+    "log-likelihood 7.19 below the excess decay's; its 2026 back-test -4.57 standard errors off"
+   ],
+   "Northern log hazard ratio decaying, by likelihood from month 18": [
+    3.3218852955044604,
+    "log-likelihood 5.37 below the excess decay's; its 2026 back-test -4.02 standard errors off"
+   ],
+   "Northern log hazard ratio decaying, by likelihood from month 19": [
+    3.297842972879868,
+    "log-likelihood 4.39 below the excess decay's; its 2026 back-test -3.72 standard errors off"
+   ],
+   "Northern log hazard ratio decaying, by likelihood from month 20": [
+    3.280669437435666,
+    "log-likelihood 3.86 below the excess decay's; its 2026 back-test -3.56 standard errors off"
+   ],
+   "Northern log hazard ratio decaying, by likelihood from month 21": [
+    3.23977343364897,
+    "log-likelihood 2.37 below the excess decay's; its 2026 back-test -2.75 standard errors off"
+   ],
+   "Northern log hazard ratio decaying, by likelihood from month 22": [
+    3.246922253939413,
+    "log-likelihood 2.79 below the excess decay's; its 2026 back-test -3.24 standard errors off"
+   ],
+   "Northern observed over expected on the last year's quarterly straight line": [
+    3.05479179899166,
+    "its 2026 back-test 7.81 standard errors off"
+   ],
+   "Northern observed over expected on the last year's straight line": [
+    2.965105616902882,
+    "its 2026 back-test 7.62 standard errors off"
+   ],
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 17": [
+    3.80744428772216,
+    "a floor the record does not estimate (its free floor 0.00, likelihood ratio -0.00 over none, under 3.84; the 0.30 floor against the free fit 25.04); its 2026 back-test -5.61 standard errors off"
+   ],
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 18": [
+    3.792083691223136,
+    "a floor the record does not estimate (its free floor 0.00, likelihood ratio -0.00 over none, under 3.84; the 0.30 floor against the free fit 21.99); its 2026 back-test -5.25 standard errors off"
+   ],
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 19": [
+    3.7820209018997213,
+    "a floor the record does not estimate (its free floor 0.00, likelihood ratio -0.00 over none, under 3.84; the 0.30 floor against the free fit 20.16); its 2026 back-test -5.06 standard errors off"
+   ],
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 20": [
+    3.7745906285782587,
+    "a floor the record does not estimate (its free floor 0.00, likelihood ratio -0.00 over none, under 3.84; the 0.30 floor against the free fit 19.01); its 2026 back-test -4.98 standard errors off"
+   ],
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 21": [
+    3.757802150608787,
+    "a floor the record does not estimate (its free floor 0.00, likelihood ratio 0.00 over none, under 3.84; the 0.30 floor against the free fit 15.44); its 2026 back-test -4.41 standard errors off"
+   ],
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 22": [
+    3.759266686434349,
+    "a floor the record does not estimate (its free floor 0.00, likelihood ratio 0.00 over none, under 3.84; the 0.30 floor against the free fit 16.40); its 2026 back-test -4.77 standard errors off"
+   ],
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 23": [
+    3.7388216323398207,
+    "a floor the record does not estimate (its free floor 0.00, likelihood ratio 0.00 over none, under 3.84; the 0.30 floor against the free fit 11.89); its 2026 back-test -3.86 standard errors off"
+   ],
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 24": [
+    3.7290789752724733,
+    "a floor the record does not estimate (its free floor 0.03, likelihood ratio 0.08 over none, under 3.84; the 0.30 floor against the free fit 9.74); its 2026 back-test -3.49 standard errors off"
+   ],
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 25": [
+    3.7192736233875054,
+    "a floor the record does not estimate (its free floor 0.08, likelihood ratio 0.49 over none, under 3.84; the 0.30 floor against the free fit 7.40); its 2026 back-test -2.97 standard errors off"
+   ],
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 26": [
+    3.70699592492173,
+    "a floor the record does not estimate (its free floor 0.16, likelihood ratio 2.39 over none, under 3.84; the 0.30 floor against the free fit 4.00)"
+   ],
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 27": [
+    3.703781235781277,
+    "a floor the record does not estimate (its free floor 0.17, likelihood ratio 2.25 over none, under 3.84; the 0.30 floor against the free fit 3.31)"
+   ],
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 28": [
+    3.702073386928359,
+    "a floor the record does not estimate (its free floor 0.16, likelihood ratio 1.59 over none, under 3.84; the 0.30 floor against the free fit 3.10)"
+   ],
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 29": [
+    3.7012934667628867,
+    "a floor the record does not estimate (its free floor 0.14, likelihood ratio 0.84 over none, under 3.84; the 0.30 floor against the free fit 3.20)"
+   ],
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 30": [
+    3.6978204375107806,
+    "a floor the record does not estimate (its free floor 0.17, likelihood ratio 1.02 over none, under 3.84; the 0.30 floor against the free fit 2.40)"
+   ],
+   "Northern tail to a floor by likelihood from month 17": [
+    3.1718008143473657,
+    "the floor's likelihood ratio -0.00 under 3.84"
+   ],
+   "Northern tail to a floor by likelihood from month 18": [
+    3.153483678196404,
+    "the floor's likelihood ratio -0.00 under 3.84"
+   ],
+   "Northern tail to a floor by likelihood from month 19": [
+    3.1443655103539907,
+    "the floor's likelihood ratio -0.00 under 3.84"
+   ],
+   "Northern tail to a floor by likelihood from month 20": [
+    3.1397738498294303,
+    "the floor's likelihood ratio -0.00 under 3.84"
+   ],
+   "Northern tail to a floor by likelihood from month 21": [
+    3.1143894746385863,
+    "the floor's likelihood ratio 0.00 under 3.84"
+   ],
+   "Northern tail to a floor by likelihood from month 22": [
+    3.129265613496858,
+    "the floor's likelihood ratio 0.00 under 3.84"
+   ],
+   "Northern tail to a floor by likelihood from month 23": [
+    3.0900600801697884,
+    "the floor's likelihood ratio 0.00 under 3.84"
+   ],
+   "Northern tail to a floor by likelihood from month 24": [
+    3.1380076844785285,
+    "the floor's likelihood ratio 0.08 under 3.84"
+   ],
+   "Northern tail to a floor by likelihood from month 25": [
+    3.211085761443265,
+    "the floor's likelihood ratio 0.49 under 3.84"
+   ],
+   "Northern tail to a floor by likelihood from month 26": [
+    3.3536305224810223,
+    "the floor's likelihood ratio 2.39 under 3.84"
+   ],
+   "Northern tail to a floor by likelihood from month 27": [
+    3.372449354826818,
+    "the floor's likelihood ratio 2.25 under 3.84; its 2026 back-test -3.62 standard errors off"
+   ],
+   "Northern tail to a floor by likelihood from month 28": [
+    3.3629984743437835,
+    "the floor's likelihood ratio 1.59 under 3.84; its 2026 back-test -4.58 standard errors off"
+   ],
+   "Northern tail to a floor by likelihood from month 29": [
+    3.329709746785354,
+    "the floor's likelihood ratio 0.84 under 3.84; its 2026 back-test -4.85 standard errors off"
+   ],
+   "Northern tail to a floor by likelihood from month 30": [
+    3.3719712450677566,
+    "the floor's likelihood ratio 1.02 under 3.84; its 2026 back-test -6.72 standard errors off"
+   ],
+   "Northern tail to a floor by weighted least squares from month 17": [
+    3.205371602567449,
+    "the floor's likelihood ratio -0.00 under 3.84; its 2026 back-test -2.74 standard errors off"
+   ],
+   "Northern tail to a floor by weighted least squares from month 18": [
+    3.1788273056358936,
+    "the floor's likelihood ratio -0.00 under 3.84"
+   ],
+   "Northern tail to a floor by weighted least squares from month 19": [
+    3.168424105082007,
+    "the floor's likelihood ratio -0.00 under 3.84"
+   ],
+   "Northern tail to a floor by weighted least squares from month 20": [
+    3.1664173016086123,
+    "the floor's likelihood ratio -0.00 under 3.84"
+   ],
+   "Northern tail to a floor by weighted least squares from month 21": [
+    3.129048162285712,
+    "the floor's likelihood ratio 0.00 under 3.84"
+   ],
+   "Northern tail to a floor by weighted least squares from month 22": [
+    3.1580547845411324,
+    "the floor's likelihood ratio 0.00 under 3.84"
+   ],
+   "Northern tail to a floor by weighted least squares from month 23": [
+    3.1023008206141753,
+    "the floor's likelihood ratio 0.00 under 3.84"
+   ],
+   "Northern tail to a floor by weighted least squares from month 24": [
+    3.085914238097411,
+    "the floor's likelihood ratio 0.08 under 3.84"
+   ],
+   "Northern tail to a floor by weighted least squares from month 25": [
+    3.1452274305977213,
+    "the floor's likelihood ratio 0.49 under 3.84"
+   ],
+   "Northern tail to a floor by weighted least squares from month 26": [
+    3.353230411315379,
+    "the floor's likelihood ratio 2.39 under 3.84"
+   ],
+   "Northern tail to a floor by weighted least squares from month 27": [
+    3.383998587089569,
+    "the floor's likelihood ratio 2.25 under 3.84; its 2026 back-test -3.15 standard errors off"
+   ],
+   "Northern tail to a floor by weighted least squares from month 28": [
+    3.3758013527371347,
+    "the floor's likelihood ratio 1.59 under 3.84; its 2026 back-test -4.24 standard errors off"
+   ],
+   "Northern tail to a floor by weighted least squares from month 29": [
+    3.3331902484740152,
+    "the floor's likelihood ratio 0.84 under 3.84; its 2026 back-test -4.31 standard errors off"
+   ],
+   "Northern tail to a floor by weighted least squares from month 30": [
+    3.3968441846057003,
+    "the floor's likelihood ratio 1.02 under 3.84; its 2026 back-test -6.65 standard errors off"
+   ]
+  },
+  "slope": -0.01980642965076431,
+  "slope_lr": 5.311715022508906,
+  "slope_p": 0.02118249415534723
  },
  "panel": {
-  "defaults 2019 to 2026": 19782,
-  "early payout a month pct": 1.1002114148602538,
-  "ledger rows": 6855817,
-  "loan-months at risk": 6743613,
-  "loans moved to a new number": 2403,
-  "performing balance NZD m": 1383.56848812,
-  "performing loans": 96420,
-  "re-run rows": 14223,
+  "defaults 2019 to 2026": 19021,
+  "early payout a month pct": 1.1002858047157482,
+  "ledger rows": 6849657,
+  "loan-months at risk": 6736068,
+  "loans moved to a new number": 2435,
+  "performing balance NZD m": 1369.2667316900001,
+  "performing loans": 95475,
+  "re-run rows": 14209,
   "summary customers": 72624,
   "summary first quarter": "2016-Q4",
   "summary last quarter": "2026-Q4",
   "summary rows": 1306937
  },
  "performing book": {
-  "performing balance NZD m": 1383.6,
-  "performing loans": 96420
+  "performing balance NZD m": 1369.3,
+  "performing loans": 95475
+ },
+ "refused": {
+  "age grids": {
+   "1": [
+    -37780.77490147945,
+    60,
+    true,
+    1.0
+   ],
+   "2": [
+    -37854.05937176573,
+    30,
+    false,
+    2.7110010552498653e-17
+   ],
+   "3": [
+    -37806.46188123268,
+    20,
+    true,
+    0.10732929992865407
+   ],
+   "4": [
+    -37920.28454317589,
+    15,
+    false,
+    1.6431042222008805e-35
+   ],
+   "6": [
+    -38043.05300270681,
+    10,
+    false,
+    2.360138468003623e-95
+   ]
+  },
+  "dollar windows": {
+   "(4, 19)": [
+    -2.3549001192004653,
+    {
+     "agri": 3.0044287468168,
+     "trade": 3.562042338769393
+    }
+   ],
+   "(4, 20)": [
+    -2.196471190356533,
+    {
+     "agri": 3.0073289109624146,
+     "trade": 3.5642384458327556
+    }
+   ],
+   "(5, 17)": [
+    -2.721537803477986,
+    {
+     "agri": 3.138998907676437,
+     "trade": 3.679604023186119
+    }
+   ],
+   "(5, 20)": [
+    -2.1838631616883504,
+    {
+     "agri": 3.140498264999131,
+     "trade": 3.6756396213194327
+    }
+   ],
+   "(6, 17)": [
+    -2.4272006720784702,
+    {
+     "agri": 3.302908806935998,
+     "trade": 3.815120404604031
+    }
+   ],
+   "(6, 19)": [
+    -3.136475508872536,
+    {
+     "agri": 3.272590834714418,
+     "trade": 3.7868652050431932
+    }
+   ]
+  },
+  "northern tail": {
+   "Northern excess held at the last six months' level": [
+    3.4857551210730815,
+    "a hold; its 2026 back-test -10.47 standard errors off"
+   ],
+   "Northern excess held at the last three months' level": [
+    3.622033551117517,
+    "a hold; its 2026 back-test -6.72 standard errors off"
+   ],
+   "Northern excess held at the last year's level": [
+    3.7237594984550864,
+    "a hold; its 2026 back-test -17.96 standard errors off"
+   ],
+   "Northern hazard ratio decaying to nothing, by likelihood from month 17": [
+    2.018978822883423,
+    "its 2027 ratio 0.703 under one; its 2026 back-test 6.11 standard errors off"
+   ],
+   "Northern hazard ratio decaying to nothing, by likelihood from month 18": [
+    2.032355953098837,
+    "its 2027 ratio 0.708 under one; its 2026 back-test 6.41 standard errors off"
+   ],
+   "Northern hazard ratio decaying to nothing, by likelihood from month 19": [
+    2.064528501464154,
+    "its 2027 ratio 0.719 under one; its 2026 back-test 6.26 standard errors off"
+   ],
+   "Northern hazard ratio decaying to nothing, by likelihood from month 20": [
+    2.105886526464249,
+    "its 2027 ratio 0.734 under one; its 2026 back-test 5.89 standard errors off"
+   ],
+   "Northern hazard ratio decaying to nothing, by likelihood from month 21": [
+    2.106640160673844,
+    "its 2027 ratio 0.734 under one; its 2026 back-test 6.79 standard errors off"
+   ],
+   "Northern hazard ratio decaying to nothing, by likelihood from month 22": [
+    2.1914895984838476,
+    "its 2027 ratio 0.764 under one; its 2026 back-test 5.26 standard errors off"
+   ],
+   "Northern hazard ratio decaying to nothing, by likelihood from month 23": [
+    2.1652231582110657,
+    "its 2027 ratio 0.755 under one; its 2026 back-test 7.28 standard errors off"
+   ],
+   "Northern hazard ratio decaying to nothing, by likelihood from month 24": [
+    2.2036678378244394,
+    "its 2027 ratio 0.769 under one; its 2026 back-test 7.65 standard errors off"
+   ],
+   "Northern hazard ratio decaying to nothing, by likelihood from month 25": [
+    2.229729240544057,
+    "its 2027 ratio 0.778 under one; its 2026 back-test 8.53 standard errors off"
+   ],
+   "Northern hazard ratio decaying to nothing, by likelihood from month 26": [
+    2.2294798314156976,
+    "its 2027 ratio 0.778 under one; its 2026 back-test 10.98 standard errors off"
+   ],
+   "Northern hazard ratio decaying to nothing, by likelihood from month 27": [
+    2.321837335010537,
+    "its 2027 ratio 0.810 under one; its 2026 back-test 10.17 standard errors off"
+   ],
+   "Northern hazard ratio decaying to nothing, by likelihood from month 28": [
+    2.428286709314752,
+    "its 2027 ratio 0.848 under one; its 2026 back-test 8.56 standard errors off"
+   ],
+   "Northern hazard ratio decaying to nothing, by likelihood from month 29": [
+    2.537419387129335,
+    "its 2027 ratio 0.887 under one; its 2026 back-test 6.24 standard errors off"
+   ],
+   "Northern hazard ratio decaying to nothing, by likelihood from month 30": [
+    2.5960332767114616,
+    "its 2027 ratio 0.908 under one; its 2026 back-test 6.35 standard errors off"
+   ],
+   "Northern log hazard ratio decaying, by likelihood from month 17": [
+    3.3578941481895197,
+    "log-likelihood 7.19 below the excess decay's; its 2026 back-test -4.57 standard errors off"
+   ],
+   "Northern log hazard ratio decaying, by likelihood from month 18": [
+    3.3218852955044604,
+    "log-likelihood 5.37 below the excess decay's; its 2026 back-test -4.02 standard errors off"
+   ],
+   "Northern log hazard ratio decaying, by likelihood from month 19": [
+    3.297842972879868,
+    "log-likelihood 4.39 below the excess decay's; its 2026 back-test -3.72 standard errors off"
+   ],
+   "Northern log hazard ratio decaying, by likelihood from month 20": [
+    3.280669437435666,
+    "log-likelihood 3.86 below the excess decay's; its 2026 back-test -3.56 standard errors off"
+   ],
+   "Northern log hazard ratio decaying, by likelihood from month 21": [
+    3.23977343364897,
+    "log-likelihood 2.37 below the excess decay's; its 2026 back-test -2.75 standard errors off"
+   ],
+   "Northern log hazard ratio decaying, by likelihood from month 22": [
+    3.246922253939413,
+    "log-likelihood 2.79 below the excess decay's; its 2026 back-test -3.24 standard errors off"
+   ],
+   "Northern observed over expected on the last year's quarterly straight line": [
+    3.05479179899166,
+    "its 2026 back-test 7.81 standard errors off"
+   ],
+   "Northern observed over expected on the last year's straight line": [
+    2.965105616902882,
+    "its 2026 back-test 7.62 standard errors off"
+   ],
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 17": [
+    3.80744428772216,
+    "a floor the record does not estimate (its free floor 0.00, likelihood ratio -0.00 over none, under 3.84; the 0.30 floor against the free fit 25.04); its 2026 back-test -5.61 standard errors off"
+   ],
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 18": [
+    3.792083691223136,
+    "a floor the record does not estimate (its free floor 0.00, likelihood ratio -0.00 over none, under 3.84; the 0.30 floor against the free fit 21.99); its 2026 back-test -5.25 standard errors off"
+   ],
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 19": [
+    3.7820209018997213,
+    "a floor the record does not estimate (its free floor 0.00, likelihood ratio -0.00 over none, under 3.84; the 0.30 floor against the free fit 20.16); its 2026 back-test -5.06 standard errors off"
+   ],
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 20": [
+    3.7745906285782587,
+    "a floor the record does not estimate (its free floor 0.00, likelihood ratio -0.00 over none, under 3.84; the 0.30 floor against the free fit 19.01); its 2026 back-test -4.98 standard errors off"
+   ],
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 21": [
+    3.757802150608787,
+    "a floor the record does not estimate (its free floor 0.00, likelihood ratio 0.00 over none, under 3.84; the 0.30 floor against the free fit 15.44); its 2026 back-test -4.41 standard errors off"
+   ],
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 22": [
+    3.759266686434349,
+    "a floor the record does not estimate (its free floor 0.00, likelihood ratio 0.00 over none, under 3.84; the 0.30 floor against the free fit 16.40); its 2026 back-test -4.77 standard errors off"
+   ],
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 23": [
+    3.7388216323398207,
+    "a floor the record does not estimate (its free floor 0.00, likelihood ratio 0.00 over none, under 3.84; the 0.30 floor against the free fit 11.89); its 2026 back-test -3.86 standard errors off"
+   ],
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 24": [
+    3.7290789752724733,
+    "a floor the record does not estimate (its free floor 0.03, likelihood ratio 0.08 over none, under 3.84; the 0.30 floor against the free fit 9.74); its 2026 back-test -3.49 standard errors off"
+   ],
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 25": [
+    3.7192736233875054,
+    "a floor the record does not estimate (its free floor 0.08, likelihood ratio 0.49 over none, under 3.84; the 0.30 floor against the free fit 7.40); its 2026 back-test -2.97 standard errors off"
+   ],
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 26": [
+    3.70699592492173,
+    "a floor the record does not estimate (its free floor 0.16, likelihood ratio 2.39 over none, under 3.84; the 0.30 floor against the free fit 4.00)"
+   ],
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 27": [
+    3.703781235781277,
+    "a floor the record does not estimate (its free floor 0.17, likelihood ratio 2.25 over none, under 3.84; the 0.30 floor against the free fit 3.31)"
+   ],
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 28": [
+    3.702073386928359,
+    "a floor the record does not estimate (its free floor 0.16, likelihood ratio 1.59 over none, under 3.84; the 0.30 floor against the free fit 3.10)"
+   ],
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 29": [
+    3.7012934667628867,
+    "a floor the record does not estimate (its free floor 0.14, likelihood ratio 0.84 over none, under 3.84; the 0.30 floor against the free fit 3.20)"
+   ],
+   "Northern tail to a fixed floor of 0.30 by likelihood from month 30": [
+    3.6978204375107806,
+    "a floor the record does not estimate (its free floor 0.17, likelihood ratio 1.02 over none, under 3.84; the 0.30 floor against the free fit 2.40)"
+   ],
+   "Northern tail to a floor by likelihood from month 17": [
+    3.1718008143473657,
+    "the floor's likelihood ratio -0.00 under 3.84"
+   ],
+   "Northern tail to a floor by likelihood from month 18": [
+    3.153483678196404,
+    "the floor's likelihood ratio -0.00 under 3.84"
+   ],
+   "Northern tail to a floor by likelihood from month 19": [
+    3.1443655103539907,
+    "the floor's likelihood ratio -0.00 under 3.84"
+   ],
+   "Northern tail to a floor by likelihood from month 20": [
+    3.1397738498294303,
+    "the floor's likelihood ratio -0.00 under 3.84"
+   ],
+   "Northern tail to a floor by likelihood from month 21": [
+    3.1143894746385863,
+    "the floor's likelihood ratio 0.00 under 3.84"
+   ],
+   "Northern tail to a floor by likelihood from month 22": [
+    3.129265613496858,
+    "the floor's likelihood ratio 0.00 under 3.84"
+   ],
+   "Northern tail to a floor by likelihood from month 23": [
+    3.0900600801697884,
+    "the floor's likelihood ratio 0.00 under 3.84"
+   ],
+   "Northern tail to a floor by likelihood from month 24": [
+    3.1380076844785285,
+    "the floor's likelihood ratio 0.08 under 3.84"
+   ],
+   "Northern tail to a floor by likelihood from month 25": [
+    3.211085761443265,
+    "the floor's likelihood ratio 0.49 under 3.84"
+   ],
+   "Northern tail to a floor by likelihood from month 26": [
+    3.3536305224810223,
+    "the floor's likelihood ratio 2.39 under 3.84"
+   ],
+   "Northern tail to a floor by likelihood from month 27": [
+    3.372449354826818,
+    "the floor's likelihood ratio 2.25 under 3.84; its 2026 back-test -3.62 standard errors off"
+   ],
+   "Northern tail to a floor by likelihood from month 28": [
+    3.3629984743437835,
+    "the floor's likelihood ratio 1.59 under 3.84; its 2026 back-test -4.58 standard errors off"
+   ],
+   "Northern tail to a floor by likelihood from month 29": [
+    3.329709746785354,
+    "the floor's likelihood ratio 0.84 under 3.84; its 2026 back-test -4.85 standard errors off"
+   ],
+   "Northern tail to a floor by likelihood from month 30": [
+    3.3719712450677566,
+    "the floor's likelihood ratio 1.02 under 3.84; its 2026 back-test -6.72 standard errors off"
+   ],
+   "Northern tail to a floor by weighted least squares from month 17": [
+    3.205371602567449,
+    "the floor's likelihood ratio -0.00 under 3.84; its 2026 back-test -2.74 standard errors off"
+   ],
+   "Northern tail to a floor by weighted least squares from month 18": [
+    3.1788273056358936,
+    "the floor's likelihood ratio -0.00 under 3.84"
+   ],
+   "Northern tail to a floor by weighted least squares from month 19": [
+    3.168424105082007,
+    "the floor's likelihood ratio -0.00 under 3.84"
+   ],
+   "Northern tail to a floor by weighted least squares from month 20": [
+    3.1664173016086123,
+    "the floor's likelihood ratio -0.00 under 3.84"
+   ],
+   "Northern tail to a floor by weighted least squares from month 21": [
+    3.129048162285712,
+    "the floor's likelihood ratio 0.00 under 3.84"
+   ],
+   "Northern tail to a floor by weighted least squares from month 22": [
+    3.1580547845411324,
+    "the floor's likelihood ratio 0.00 under 3.84"
+   ],
+   "Northern tail to a floor by weighted least squares from month 23": [
+    3.1023008206141753,
+    "the floor's likelihood ratio 0.00 under 3.84"
+   ],
+   "Northern tail to a floor by weighted least squares from month 24": [
+    3.085914238097411,
+    "the floor's likelihood ratio 0.08 under 3.84"
+   ],
+   "Northern tail to a floor by weighted least squares from month 25": [
+    3.1452274305977213,
+    "the floor's likelihood ratio 0.49 under 3.84"
+   ],
+   "Northern tail to a floor by weighted least squares from month 26": [
+    3.353230411315379,
+    "the floor's likelihood ratio 2.39 under 3.84"
+   ],
+   "Northern tail to a floor by weighted least squares from month 27": [
+    3.383998587089569,
+    "the floor's likelihood ratio 2.25 under 3.84; its 2026 back-test -3.15 standard errors off"
+   ],
+   "Northern tail to a floor by weighted least squares from month 28": [
+    3.3758013527371347,
+    "the floor's likelihood ratio 1.59 under 3.84; its 2026 back-test -4.24 standard errors off"
+   ],
+   "Northern tail to a floor by weighted least squares from month 29": [
+    3.3331902484740152,
+    "the floor's likelihood ratio 0.84 under 3.84; its 2026 back-test -4.31 standard errors off"
+   ],
+   "Northern tail to a floor by weighted least squares from month 30": [
+    3.3968441846057003,
+    "the floor's likelihood ratio 1.02 under 3.84; its 2026 back-test -6.65 standard errors off"
+   ]
+  },
+  "young own": {
+   "own age tilt, capped at the last observed age": {
+    "green": [
+     2.7974162116063668,
+     0.2235264480911787
+    ],
+    "online": [
+     3.5716970837322197,
+     0.6115453260218173
+    ]
+   },
+   "own age tilt, extrapolated": {
+    "green": [
+     2.6592958627743006,
+     0.2235264480911787
+    ],
+    "online": [
+     3.5623720017456195,
+     0.6115453260218173
+    ]
+   },
+   "own log-age tilt, capped at the last observed age": {
+    "green": [
+     2.8585267110940022,
+     0.1260920662069503
+    ],
+    "online": [
+     3.6252788682317107,
+     0.7509287819700504
+    ]
+   },
+   "own log-age tilt, extrapolated": {
+    "green": [
+     2.794031621702165,
+     0.1260920662069503
+    ],
+    "online": [
+     3.6232600325680027,
+     0.7509287819700504
+    ]
+   },
+   "own observed over expected by age band, held": {
+    "green": [
+     3.674177717857821,
+     0.5276062601247051
+    ],
+    "online": [
+     3.611250087686977,
+     0.6454187911718283
+    ]
+   },
+   "own observed over expected by six-month age band, held": {
+    "green": [
+     3.60989681953063,
+     0.4411182009251896
+    ],
+    "online": [
+     3.6662990890683167,
+     0.6623519996263159
+    ]
+   },
+   "own power on the bank curve": {
+    "green": [
+     3.158601427802127,
+     0.6284465934572384
+    ],
+    "online": [
+     3.6504785684217214,
+     0.9033713753881358
+    ]
+   },
+   "own power on the bank curve and own level": {
+    "green": [
+     2.9705583084168525,
+     0.08239563784389164
+    ],
+    "online": [
+     3.6274912590666855,
+     0.5623684349390097
+    ]
+   },
+   "own quadratic age tilt, capped at the last observed age": {
+    "green": [
+     3.363032224900571,
+     0.25190689825192525
+    ],
+    "online": [
+     3.720722597199181,
+     0.7006250474007312
+    ]
+   },
+   "own quadratic age tilt, extrapolated": {
+    "green": [
+     4.837472209207423,
+     0.25190689825192525
+    ],
+    "online": [
+     3.7923486156368202,
+     0.7006250474007312
+    ]
+   }
+  }
  },
  "route calls": {
   "both hard steps lost": [
@@ -802,8 +2454,7 @@
    "Online personal"
   ],
   "run route calibrated": [
-   "Northern district",
-   "Online personal"
+   "Northern district"
   ],
   "run route calibrated:the pooled model with the flood step and the book-level sensitivity": [
    "Northern district",
@@ -817,9 +2468,11 @@
    "Online personal"
   ],
   "run route generous": [
+   "Northern district",
    "Online personal"
   ],
   "run route generous:one notch short on both hard steps": [
+   "Northern district",
    "Online personal"
   ],
   "run route hedge": [
@@ -827,6 +2480,7 @@
    "Online personal"
   ],
   "run route hedge:one notch short, step 1 (flood as a level shift held at its latest level)": [
+   "Northern district",
    "Agri services",
    "Online personal"
   ],
@@ -850,165 +2504,153 @@
    "Online personal"
   ],
   "the book's own 2026 rate": [
-   "Northern district",
-   "Online personal"
+   "Northern district"
   ]
  },
  "route ranges": {
   "business": {
    "Agri services": [
-    3.1740623243479877,
-    3.516393500176032
+    3.0036506252742887,
+    3.518012870749769
    ],
    "Trade business": [
-    3.7437404849852465,
-    4.014215067161162
+    3.562488133056492,
+    3.976397453450991
    ],
-   "forms": 16
+   "forms": 22
   },
   "business fit start": {
    "Agri services": [
-    3.2902354552668425,
-    3.332999308393246
+    3.272513258194349,
+    3.3252988340912393
    ],
    "Trade business": [
-    3.8781643029067068,
-    3.9104749457044514
+    3.8381040920285354,
+    3.8842384704076576
    ],
    "forms": 2
   },
   "district profile": {
    "Eastern district": [
-    5.103387661991656,
-    5.664668512728619
+    4.976681207125539,
+    5.626440010612607
    ],
    "Northern district": [
-    3.2259638085162523,
-    3.4296186901311985
+    3.0409516222434014,
+    3.161231540127064
    ],
    "forms": 24
   },
   "no dollar term in the base": {
    "Eastern district": [
-    5.103387661991656,
-    5.425343589516345
+    4.976681207125539,
+    5.39568010645658
    ],
    "Northern district": [
-    3.2268747167053915,
-    3.4296186901311985
+    3.053143663962484,
+    3.161231540127064
    ],
    "forms": 12
   },
   "northern tail": {
    "Northern district": [
-    3.0685005994132415,
-    3.547504363394792
+    3.031105151116486,
+    3.1931913464404897
    ],
-   "forms": 57
+   "forms": 36
   },
   "young": {
    "Green": [
-    3.0571400224241083,
-    3.8793777899143254
+    3.291688438541942,
+    3.3711423998329404
    ],
    "Online personal": [
-    3.516336219627356,
-    3.6695149859874423
+    3.6131206756087666,
+    3.6936417428300143
    ],
-   "forms": 17
-  },
-  "young own": {
-   "Green": [
-    3.4231474490657545,
-    3.8793777899143254
-   ],
-   "Online personal": [
-    3.5761785869361815,
-    3.606253294809017
-   ],
-   "forms": 5
+   "forms": 12
   }
  },
  "routes": {
   "a hump read from the Eastern flood's own months": {
-   "east": 2.662284806224592,
-   "north": 3.83419615507983
+   "east": 2.603620013008687,
+   "north": 3.622033551117517
   },
   "a trend on the Eastern flood's own months": {
-   "east": 2.7935352492173338,
-   "north": 3.83419615507983
+   "east": 2.805957954625877,
+   "north": 3.622033551117517
   },
   "early payout doubled": {
-   "agri": 3.1358999995085437,
-   "east": 5.070206826749749,
-   "green": 3.02722579917447,
-   "north": 3.16358761840274,
-   "online": 3.4410344603739964,
-   "trade": 3.6473326583698262
+   "agri": 3.129599167473205,
+   "east": 4.9330282002238945,
+   "green": 3.1361817666222342,
+   "north": 2.9273667338866787,
+   "online": 3.4500095453018638,
+   "trade": 3.603536732635076
   },
   "exporter and importer flags from the industry code": {
-   "agri": 2.5755226375682354,
-   "trade": 3.4351028829845434
+   "agri": 2.5295412408694746,
+   "trade": 3.3615600843235596
   },
   "flood as a level shift over all its months": {
-   "east": 3.92868532044831,
-   "north": 5.901372156500175
+   "east": 3.8353127229454302,
+   "north": 6.20227955865582
   },
   "flood held at its latest three months": {
-   "east": 3.081300342228558,
-   "north": 3.83419615507983
+   "east": 2.9920300671468194,
+   "north": 3.622033551117517
   },
   "floods left out": {
-   "east": 2.34869719151971,
-   "north": 2.8908669538433274
+   "east": 2.3242441337884414,
+   "north": 2.8566454033107957
   },
   "golden": {
-   "agri": 3.3199003899239443,
-   "east": 5.416648828123603,
-   "green": 3.2190967221432456,
-   "north": 3.352093083265021,
-   "online": 3.654475207962572,
-   "trade": 3.8641742732598106
+   "agri": 3.3167210880394156,
+   "east": 5.275300247947724,
+   "green": 3.3431478145917883,
+   "north": 3.106981716341527,
+   "online": 3.669488194444881,
+   "trade": 3.822080808903535
   },
   "no early payout": {
-   "agri": 3.5171461187514796,
-   "east": 5.790142922760252,
-   "green": 3.425728735038757,
-   "north": 3.554728136438195,
-   "online": 3.884207834330618,
-   "trade": 4.096920626845775
+   "agri": 3.517413116564288,
+   "east": 5.644399385104509,
+   "green": 3.5662818162647465,
+   "north": 3.3002261278141494,
+   "online": 3.9058749713630783,
+   "trade": 4.056778234209061
   },
   "no exchange-rate term": {
-   "agri": 2.3131601126323935,
-   "trade": 3.2427918290436795
+   "agri": 2.29585718221144,
+   "trade": 3.1932435421840406
   },
   "one pooled hazard, 2026 held": {
-   "agri": 2.3601288695103166,
-   "east": 2.5872496152203226,
-   "green": 3.156678663698558,
-   "north": 4.599473068949489,
-   "online": 3.486092919913447,
-   "trade": 3.31323599098661
+   "agri": 2.15384847595122,
+   "east": 2.352417579556561,
+   "green": 3.265671814345238,
+   "north": 4.380328984489572,
+   "online": 3.521969115760451,
+   "trade": 3.003256964968654
   },
   "one sensitivity to the dollar per book": {
-   "agri": 2.248549861922468,
-   "trade": 3.2981267526623066
+   "agri": 2.2678532423023827,
+   "trade": 3.270492095329019
   },
   "the Northern peak held all year": {
-   "east": 6.962380023227589,
-   "north": 9.812776382829577
+   "east": 6.807437405562408,
+   "north": 11.442372490225752
   },
   "the book's own 2026 rate": {
-   "agri": 2.0994616624680265,
-   "east": 3.862761962404848,
-   "green": 2.815083442134693,
-   "north": 4.186207722260084,
-   "online": 3.373597064198066,
-   "trade": 3.263575425110216
+   "agri": 2.13265959760933,
+   "east": 3.7085491520643927,
+   "green": 2.3047777029700867,
+   "north": 3.7895246603577943,
+   "online": 3.271477177798379,
+   "trade": 3.266293106641837
   },
   "the response doubled": {
-   "agri": 6.609924745476045,
-   "trade": 6.416384118097359
+   "agri": 6.707197295257042,
+   "trade": 6.4391555621260546
   }
  },
  "stay": [
@@ -1017,175 +2659,177 @@
   "Green"
  ],
  "step 1": {
-  "eastern 2027 multiplier hi": 3.0570417200928546,
-  "eastern 2027 multiplier lo": 1.6287254897800505,
-  "eastern oe 0 to 10": 1.6901837833123023,
-  "eastern oe 0 to 2": 1.66255176262543,
-  "eastern oe 8 to 10": 1.3182314547466032,
+  "eastern 2027 multiplier hi": 3.018062073103554,
+  "eastern 2027 multiplier lo": 1.5900753466514157,
+  "eastern oe 0 to 10": 1.6666644919836935,
+  "eastern oe 0 to 2": 1.589285164020583,
+  "eastern oe 8 to 10": 1.2929742457339795,
   "eastern oe by month": [
-   0.9612169450377552,
-   1.8725414412848223,
-   2.1540674597059497,
-   2.3335432108081107,
-   1.9738529947270154,
-   2.0356390601572936,
-   1.7584469832311753,
-   1.532843405394615,
-   1.396881881477328,
-   1.301360520678345,
-   1.2565162939411432
+   0.8581367164966877,
+   1.855506848734047,
+   2.0547445433022355,
+   2.3394907465563506,
+   2.1573772523756767,
+   1.8856052141094921,
+   1.6911961346122522,
+   1.6000571323573027,
+   1.3610182639718968,
+   1.2582539670236308,
+   1.2599058948212833
   ],
-  "half-life": 8.498956142090151,
-  "half-life hi": 8.953485591016872,
-  "half-life lo": 7.06702793263573,
-  "northern 2027 multiplier hi": 1.243607980530122,
-  "northern 2027 multiplier lo": 1.0993288561756231,
-  "northern oe 0 to 10": 1.8383512715112342,
-  "northern oe 0 to 2": 1.8168176680966004,
-  "northern oe 11 to 22": 2.685915176711064,
-  "northern oe 18 to 20": 3.315955794566974,
-  "northern oe 45 to 47": 1.3346197141436151,
+  "half-life": 6.557062755362886,
+  "half-life hi": 6.817784193177455,
+  "half-life lo": 5.754995569546988,
+  "northern 2027 multiplier hi": 1.1501271351256825,
+  "northern 2027 multiplier lo": 1.046930715413761,
+  "northern oe 0 to 10": 2.053451598738128,
+  "northern oe 0 to 2": 2.047017295966318,
+  "northern oe 11 to 22": 3.0939184626304943,
+  "northern oe 18 to 20": 3.9711128600859356,
+  "northern oe 45 to 47": 1.2743905040466845,
   "northern oe by quarter": [
-   1.8168176680966004,
-   2.114849109420917,
-   1.7350948240506214,
-   1.6896455967735111,
-   1.889413232690901,
-   2.955460005201486,
-   3.315955794566974,
-   2.9818640406256627,
-   2.701778440779185,
-   2.383394007512755,
-   2.032270401002507,
-   1.7875959595250317,
-   1.5475964029588156,
-   1.5239751501119332,
-   1.3133473392849173,
-   1.3346197141436151
+   2.047017295966318,
+   2.435441656498263,
+   1.8661771789249433,
+   1.830432356943206,
+   2.0864483736961517,
+   3.4365690404650953,
+   3.9711128600859356,
+   3.3398079696413467,
+   2.844666335295886,
+   2.465187541594799,
+   1.9737384888181708,
+   1.5996542206008009,
+   1.4122536181277108,
+   1.3855089375452159,
+   1.1756500789615005,
+   1.2743905040466845
   ],
-  "scale": 0.8040825723620624
+  "scale": 0.6209930376315146
  },
  "step 2": {
   "admitted": [
    "(6, 18)",
-   "(5, 18)"
+   "(5, 18)",
+   "(5, 19)",
+   "(4, 18)"
   ],
-  "coefficient": 8.721746603010011,
-  "importer over exporter 2022 book-level fit": 1.0462652779708537,
-  "importer over exporter 2022 golden fit": 2.987463687227392,
-  "importer over exporter 2022 observed": 2.9244005550070984,
+  "coefficient": 8.87028951758142,
+  "importer over exporter 2022 book-level fit": 1.0416444307951598,
+  "importer over exporter 2022 golden fit": 3.026502884170868,
+  "importer over exporter 2022 observed": 2.9868161116458523,
   "lag test": {
    "(0, 12)": [
-    -59.77672372475354,
+    -52.38819280243115,
     false
    ],
    "(12, 24)": [
-    -54.40934626532908,
+    -59.729357323929435,
     false
    ],
    "(3, 15)": [
-    -23.653635866714467,
+    -17.05553005823458,
     false
    ],
    "(4, 16)": [
-    -12.218967612298002,
+    -7.7333217136038,
     false
    ],
    "(4, 18)": [
-    -3.913196554112801,
-    false
+    -1.486892530512705,
+    true
    ],
    "(4, 19)": [
-    -4.418720365498302,
+    -2.3549001192004653,
     false
    ],
    "(4, 20)": [
-    -3.960621025235014,
+    -2.196471190356533,
     false
    ],
    "(4, 21)": [
-    -5.43924803608752,
+    -4.749962884121487,
     false
    ],
    "(5, 17)": [
-    -4.186943748685735,
+    -2.721537803477986,
     false
    ],
    "(5, 18)": [
-    -0.8286584496054274,
-    true
-   ],
-   "(5, 19)": [
-    -2.306104975992639,
-    false
-   ],
-   "(5, 20)": [
-    -2.425389724161505,
-    false
-   ],
-   "(5, 21)": [
-    -4.652954941604548,
-    false
-   ],
-   "(6, 12)": [
-    -27.798971866443026,
-    false
-   ],
-   "(6, 17)": [
-    -2.625928212193685,
-    false
-   ],
-   "(6, 18)": [
     0.0,
     true
    ],
+   "(5, 19)": [
+    -1.798188614910032,
+    true
+   ],
+   "(5, 20)": [
+    -2.1838631616883504,
+    false
+   ],
+   "(5, 21)": [
+    -5.489585449613514,
+    false
+   ],
+   "(6, 12)": [
+    -22.936356663223705,
+    false
+   ],
+   "(6, 17)": [
+    -2.4272006720784702,
+    false
+   ],
+   "(6, 18)": [
+    -0.4447976705923793,
+    true
+   ],
    "(6, 19)": [
-    -2.4299215453393117,
+    -3.136475508872536,
     false
    ],
    "(6, 20)": [
-    -3.3951631989293674,
+    -4.318412294069276,
     false
    ],
    "(6, 21)": [
-    -6.198764896227658,
+    -8.188475245849986,
     false
    ],
    "(6, 24)": [
-    -14.447536315532489,
+    -18.01373435097048,
     false
    ],
    "(7, 19)": [
-    -8.515059251789353,
+    -9.482015256697196,
     false
    ],
    "(8, 20)": [
-    -15.710204110266204,
+    -17.321714519843226,
     false
    ]
   },
-  "lag windows refused": 20,
+  "lag windows refused": 18,
   "lag windows tried": 22,
   "log move 2027 hi": 0.15960141835223446,
   "log move 2027 lo": 0.06798859210625002,
-  "refused gap hi": 59.77672372475354,
-  "refused gap lo": 2.306104975992639,
+  "refused gap hi": 59.729357323929435,
+  "refused gap lo": 2.1838631616883504,
   "shares": {
    "agri": {
     "customers": 35479,
     "exporters": 13764,
     "importers": 7045,
-    "mean12": 0.16329829971307044,
-    "perf_mean12": 0.15779584368557012,
-    "sd12": 0.5914674891448808
+    "mean12": 0.1632982997165836,
+    "perf_mean12": 0.1580184893134082,
+    "sd12": 0.5914674891480672
    },
    "trade": {
     "customers": 37145,
     "exporters": 9776,
     "importers": 9573,
-    "mean12": 0.004846696937834891,
-    "perf_mean12": 0.0077839589948963004,
-    "sd12": 0.5606363745090612
+    "mean12": 0.004846696936918852,
+    "perf_mean12": 0.008682440136897184,
+    "sd12": 0.5606363745100232
    }
   },
   "twi december 2026": 80.33,
@@ -1194,8 +2838,8 @@
  },
  "step 3": {
   "own 2026": {
-   "green": 2.815083442134693,
-   "online": 3.373597064198066
+   "green": 2.3047777029700867,
+   "online": 3.271477177798379
   },
   "record ages": {
    "green": 15,
@@ -1203,30 +2847,31 @@
   },
   "season": [
    1.0,
-   1.4277709226859863,
-   1.7046778489433156,
-   2.033951229392692,
-   2.0701029761966456,
-   2.223765313494019,
-   2.1848574998449273,
-   2.020579859008526,
-   1.9458442972951147,
-   1.7521904410541207,
-   1.7833111928273278,
-   1.6723902500659389,
-   1.7073429403896974,
-   1.4547041619237178,
-   1.5284053694691802,
-   1.3315739580021584,
-   1.3613214174003625,
-   1.320609169498119,
-   1.2822856095858959,
-   1.1919031698967246
+   6.985530871126043,
+   10.234806920813647,
+   13.449059314002184,
+   14.67231576736289,
+   16.298591346382025,
+   16.005661435882526,
+   15.301895890833018,
+   14.888219855709654,
+   13.158575309747402,
+   13.827699564538875,
+   12.883446607984819,
+   13.230213900290336,
+   11.1133041049485,
+   11.819864089085186,
+   10.107446852387495,
+   10.33800479480683,
+   10.18144346753964,
+   9.721801417719023,
+   9.071165655202803
   ],
   "season peak months": [
    15,
    17
   ],
+  "season peak over months 3 to 5": 2.3331929451132396,
   "young ages 2027": {
    "green": [
     1,
@@ -1243,13 +2888,13 @@
   "S1": 58,
   "S1+S2": 30,
   "S2": 58,
-  "calibrated": 30,
-  "cutoff": 44,
+  "calibrated": 10,
+  "cutoff": 30,
   "generous": 30,
   "golden": 100,
-  "hedge": 30,
+  "hedge": 20,
   "reflex": 30,
-  "rigorous": 30
+  "rigorous": 20
  },
  "windows": {
   "eastern months in 2027": [
@@ -1286,25 +2931,169 @@
   ]
  },
  "young books": {
-  "Green": 3.2190967221432456,
-  "Online personal": 3.654475207962572
+  "Green": 3.3431478145917883,
+  "Online personal": 3.669488194444881
  },
  "young tests": {
   "Green": {
+   "forms": {
+    "own age tilt, capped at the last observed age": {
+     "admitted": false,
+     "df": 1,
+     "lr": 1.4815866053403397,
+     "p": 0.2235264480911787,
+     "rate": 2.7974162116063668
+    },
+    "own age tilt, extrapolated": {
+     "admitted": false,
+     "df": 1,
+     "lr": 1.4815866053403397,
+     "p": 0.2235264480911787,
+     "rate": 2.6592958627743006
+    },
+    "own log-age tilt, capped at the last observed age": {
+     "admitted": false,
+     "df": 1,
+     "lr": 2.339968962895,
+     "p": 0.1260920662069503,
+     "rate": 2.8585267110940022
+    },
+    "own log-age tilt, extrapolated": {
+     "admitted": false,
+     "df": 1,
+     "lr": 2.339968962895,
+     "p": 0.1260920662069503,
+     "rate": 2.794031621702165
+    },
+    "own observed over expected by age band, held": {
+     "admitted": false,
+     "df": 1,
+     "lr": 0.3989997887453569,
+     "p": 0.5276062601247051,
+     "rate": 3.674177717857821
+    },
+    "own observed over expected by six-month age band, held": {
+     "admitted": false,
+     "df": 2,
+     "lr": 1.6368848202798176,
+     "p": 0.4411182009251896,
+     "rate": 3.60989681953063
+    },
+    "own power on the bank curve": {
+     "admitted": false,
+     "df": 1,
+     "lr": 0.23417318314523072,
+     "p": 0.6284465934572384,
+     "rate": 3.158601427802127
+    },
+    "own power on the bank curve and own level": {
+     "admitted": false,
+     "df": 1,
+     "lr": 3.017002365925805,
+     "p": 0.08239563784389164,
+     "rate": 2.9705583084168525
+    },
+    "own quadratic age tilt, capped at the last observed age": {
+     "admitted": false,
+     "df": 2,
+     "lr": 2.7573914222318763,
+     "p": 0.25190689825192525,
+     "rate": 3.363032224900571
+    },
+    "own quadratic age tilt, extrapolated": {
+     "admitted": false,
+     "df": 2,
+     "lr": 2.7573914222318763,
+     "p": 0.25190689825192525,
+     "rate": 4.837472209207423
+    }
+   },
    "last_age": 15.0,
-   "lr": 0.6760024921699141,
-   "oe_old": 1.3511447677477224,
-   "oe_young": 0.9647732073711175,
-   "p": 0.41096665966170065,
-   "tilt": 0.017818991559005695
+   "lr": 1.4815866053403397,
+   "oe_old": 1.1612841587809895,
+   "oe_young": 0.9739252164658672,
+   "p": 0.2235264480911787,
+   "tilt": -0.0353699232273944
   },
   "Online personal": {
+   "forms": {
+    "own age tilt, capped at the last observed age": {
+     "admitted": false,
+     "df": 1,
+     "lr": 0.25793076213494714,
+     "p": 0.6115453260218173,
+     "rate": 3.5716970837322197
+    },
+    "own age tilt, extrapolated": {
+     "admitted": false,
+     "df": 1,
+     "lr": 0.25793076213494714,
+     "p": 0.6115453260218173,
+     "rate": 3.5623720017456195
+    },
+    "own log-age tilt, capped at the last observed age": {
+     "admitted": false,
+     "df": 1,
+     "lr": 0.10075223614421702,
+     "p": 0.7509287819700504,
+     "rate": 3.6252788682317107
+    },
+    "own log-age tilt, extrapolated": {
+     "admitted": false,
+     "df": 1,
+     "lr": 0.10075223614421702,
+     "p": 0.7509287819700504,
+     "rate": 3.6232600325680027
+    },
+    "own observed over expected by age band, held": {
+     "admitted": false,
+     "df": 1,
+     "lr": 0.2117249002956214,
+     "p": 0.6454187911718283,
+     "rate": 3.611250087686977
+    },
+    "own observed over expected by six-month age band, held": {
+     "admitted": false,
+     "df": 3,
+     "lr": 1.586951877799038,
+     "p": 0.6623519996263159,
+     "rate": 3.6662990890683167
+    },
+    "own power on the bank curve": {
+     "admitted": false,
+     "df": 1,
+     "lr": 0.014738831087925064,
+     "p": 0.9033713753881358,
+     "rate": 3.6504785684217214
+    },
+    "own power on the bank curve and own level": {
+     "admitted": false,
+     "df": 1,
+     "lr": 0.33561997149854506,
+     "p": 0.5623684349390097,
+     "rate": 3.6274912590666855
+    },
+    "own quadratic age tilt, capped at the last observed age": {
+     "admitted": false,
+     "df": 2,
+     "lr": 0.7115648350015817,
+     "p": 0.7006250474007312,
+     "rate": 3.720722597199181
+    },
+    "own quadratic age tilt, extrapolated": {
+     "admitted": false,
+     "df": 2,
+     "lr": 0.7115648350015817,
+     "p": 0.7006250474007312,
+     "rate": 3.7923486156368202
+    }
+   },
    "last_age": 23.0,
-   "lr": 0.19073098011631373,
-   "oe_old": 0.9640185132241258,
-   "oe_young": 1.0158472306043924,
-   "p": 0.662308924275196,
-   "tilt": -0.0025661554899453973
+   "lr": 0.25793076213494714,
+   "oe_old": 0.9756626277323673,
+   "oe_young": 1.0135859928654078,
+   "p": 0.6115453260218173,
+   "tilt": -0.004219141379110157
   }
  }
 }
