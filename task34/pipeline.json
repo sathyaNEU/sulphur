@@ -4,12 +4,12 @@
  "domain": "banking-credit-financial-risk",
  "subdomain": "expected-credit-loss-provisioning",
  "objective": "forecasting",
- "stage": 3,
+ "stage": 4,
  "stage_name": "build",
  "updated": "2026-12-10",
  "doctrine": "throughout",
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the mutual bank's loan servicing, business accounts, emergency declarations and the exchange-rate series from core.py build_world()",
- "call": "At 31 December 2026 move the Eastern district, Agri services and Online personal books to lifetime measurement and keep the Northern district, Trade business and Green books on twelve months (each book's 2027 default rate against one and a half times its balance-weighted approval rate: Eastern 5.346 against 4.141, Agri 3.333 against 2.822, Online 3.777 against 3.322; Northern 3.164 against 3.684, Trade 3.849 against 4.297, Green 3.118 against 4.255; core.py figures, recomputed on the cut pack)",
+ "call": "At 31 December 2026 move the Eastern district, Agri services and Online personal books to lifetime measurement and keep the Northern district, Trade business and Green books on twelve months (each book's 2027 default rate against one and a half times its balance-weighted approval rate: Eastern 5.343 against 4.141, Agri 3.314 against 2.822, Online 3.777 against 3.322; Northern 3.164 against 3.684, Trade 3.835 against 4.297, Green 3.118 against 4.255; recomputed on the cut pack)",
  "chain": "R1 the loan-month panel rebuilt from the ledger and the register (reflex, Step-by-Step only); R2 the 2027 default rate of the two district books (step 1, hard, S1: the Northern flood's whole profile by months since the event, scaled on the Eastern flood's first eleven months and read at months 11 to 22; the Northern book's fading excess fitted and carried); R3 the 2027 default rate of the two business books (step 2, hard, S2: each borrower's net foreign-currency share rebuilt from its account flows and a multiplicative response to the dollar's lagged move fitted on it, at the lag the likelihood test admits); R4 the 2027 default rate of the two young books (step 3, demanding: the seasoning curve at their 2027 ages); R5 the importer-over-exporter check after the 2021 fall in the dollar; R6 the set moved to lifetime measurement",
  "architecture": 2,
  "loops": 0,
@@ -81,9 +81,13 @@
   {
    "date": "2026-12-10",
    "event": "build: the architect repaired core.py for the cut pack (the published index is core's own fx_points, the exact December 2025 balance in own_2026, four dials re-margined: agri shares mean 0.20 spread 0.70, agri and northern calibrations 0.96 and 0.98); world.py publishes core's index, one loan-number sequence for new and moved loans, moves only with a year and NZD 1,000 or more to run; results.py on the cut pack: CORE PASS level 4, the same set, S1 worth 3.2 and S2 4.5 times their spreads; gates.py --full green (checks 68, verify, two byte-identical builds, effort 30 on the careful pass with class-matched precedents, figures, precut 103/0/0)"
+  },
+  {
+   "date": "2026-12-10",
+   "event": "judge pass 2 (architecture 2) NOT_DETERMINISTIC SEND_BACK: the dollar fit on the whole published record read a 2018 rise the world never applied (Agri crossed its line). Fixed in the pack and the golden; goldens now on the shipped index: Eastern 5.343, Trade 3.835, Agri 3.314; bands widened to the judge's rivals; call unchanged."
   }
  ],
- "resume": "stage 3 gates green on the repaired core; next stage 4: leak-reader and determinism-judge together",
+ "resume": "stage 4: judge pass 2 SEND_BACK fixed in one generator pass (index before 2019, golden on the shipped index, step 1 base and Northern tail and young slope rivals in the bands, 2022 check on each borrower's share); gates --full green; next the judge's re-run in determinism mode",
  "precut": {
   "exit": 0,
   "date": "2026-12-10",

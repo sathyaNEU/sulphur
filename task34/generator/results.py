@@ -73,15 +73,19 @@ def own_2026(W, b):
 
 
 @contextlib.contextmanager
-def on_pack(Wp, fx):
-    saved = (C.build_world, C.FX, C.own_2026)
+def on_pack(Wp, fx, fd=None):
+    """core.py's estimators on the cut pack: its arrays, its index (fd reads the index as shipped, before 2019
+    included)."""
+    saved = (C.build_world, C.FX, C.own_2026, C.fx_delta)
     C.build_world = lambda seed=C.SEED: Wp
     C.FX = fx
     C.own_2026 = own_2026
+    if fd is not None:
+        C.fx_delta = fd
     try:
         yield
     finally:
-        C.build_world, C.FX, C.own_2026 = saved
+        C.build_world, C.FX, C.own_2026, C.fx_delta = saved
 
 
 def prices_of(out):
@@ -112,13 +116,125 @@ def rate_at_default(W, b, h27, q, back):
     return 100.0 * num / float(np.sum(bal))
 
 
+# ------------------------------------------------------------------ rivals beyond core.py's battery
+def decay_mle(O, E, m, floor=False):
+    """The Northern excess as an exponential decay (to a floor if asked), by Poisson likelihood on the raw months:
+    observed ~ expected x (1 + c + exp(a + b m)); returns (a, b, c)."""
+    from scipy.optimize import minimize
+    r = np.where(E > 0, O / E - 1.0, 0.0)
+    ok = r > 0
+    sl, ic = np.polyfit(m[ok], np.log(r[ok]), 1, w=np.sqrt(E[ok]))
+
+    def nll(th):
+        c = np.exp(th[2]) if floor else 0.0
+        mu = E * (1.0 + c + np.exp(th[0] + th[1] * m))
+        return -float(np.sum(O * np.log(mu) - mu))
+    x0 = [ic, sl] + ([np.log(0.05)] if floor else [])
+    res = minimize(nll, x0, method="Nelder-Mead", options={"xatol": 1e-10, "fatol": 1e-12, "maxiter": 40000,
+                                                           "maxfev": 40000})
+    th = res.x
+    return float(th[0]), float(th[1]), float(np.exp(th[2])) if floor else 0.0
+
+
+def falsify_loans(W, Gm, Bm):
+    """The 2022 check on each borrower's own share: importers (net share under minus 0.4) over exporters (over 0.4),
+    defaults per loan-month at risk in the business books in 2022, observed and as each fit predicts."""
+    n = {"imp": 0.0, "exp": 0.0}
+    y = {"imp": 0.0, "exp": 0.0}
+    mu = {m: {"imp": 0.0, "exp": 0.0} for m in ("borrower", "book")}
+    for b in ("trade", "agri"):
+        bi = BOOKS.index(b)
+        w = W[b]
+        ii, tt = np.nonzero(w["at_risk"][:, 36:48])
+        tt = tt + 36
+        e = w["e_obs12"][ii]
+        dy = w["dflt"][ii, tt].astype(float)
+        age = tt - w["o"][ii]
+        gr = w["grade"][ii]
+        for side, sel in (("imp", e < -0.4), ("exp", e > 0.4)):
+            n[side] += float(sel.sum())
+            y[side] += float(dy[sel].sum())
+            for nm, M in (("borrower", Gm), ("book", Bm)):
+                ab = np.minimum(age[sel] // M.bin_w, M.nb - 1)
+                xs = e[sel] * C.fx_delta(tt[sel]) if M.fx == "borrower" else C.fx_delta(tt[sel])
+                X = M.design(np.full(int(sel.sum()), bi), gr[sel], ab, tt[sel] // 12, xs)
+                mu[nm][side] += float(np.exp(X @ M.beta).sum())
+
+    def ratio(d):
+        return (d["imp"] / n["imp"]) / (d["exp"] / n["exp"])
+    return ratio(y), ratio(mu["borrower"]), ratio(mu["book"])
+
+
+def rivals(W, P, base, G, q, gold):
+    """The forms a careful reader runs that core.py's battery does not: step 1 on a base without the business
+    books' dollar term, the Northern tail by likelihood, to a floor, from later peaks and on 2026's own trend; step 2
+    fitted from 2020 or 2021; step 3 with each young book's own age slope. Each with the other steps at the golden."""
+    f1, f2, f3 = {}, {}, {}
+    Mn = C.Model(P, base, fx=None)
+    for k, v in C.flood_forms(W, P, Mn).items():
+        f1["no dollar term in the base, " + k] = v
+    On, En = C.oe_by_month(P, G, 1, C.DIALS["north"]["event"])
+    hn = G.hazard27(W, "north")
+    m27 = np.arange(C.T_OBS, C.T_ALL) - C.DIALS["north"]["event"]
+    k3 = np.ones(3) / 3
+    rn = np.convolve(On, k3, "same") / np.convolve(En, k3, "same") - 1.0
+    for m0 in (17, 18, 20, 22, 24, 26, 28, 30):
+        mm = np.arange(m0, len(On))
+        a, b, _ = decay_mle(On[mm], En[mm], mm)
+        f1["Northern decay by likelihood from month %d" % m0] = {
+            "east": gold["east"], "north": C.book_rate(W, "north", hn * (1.0 + np.exp(a + b * m27))[None, :], q)}
+        ok = rn[mm] > 0
+        sl, ic = np.polyfit(mm[ok], np.log(rn[mm][ok]), 1, w=np.sqrt(En[mm][ok]))
+        f1["Northern decay by weighted least squares from month %d" % m0] = {
+            "east": gold["east"], "north": C.book_rate(W, "north", hn * (1.0 + np.exp(ic + sl * m27))[None, :], q)}
+    for m0 in (18, 24):
+        mm = np.arange(m0, len(On))
+        a, b, c = decay_mle(On[mm], En[mm], mm, floor=True)
+        f1["Northern decay to a floor by likelihood from month %d" % m0] = {
+            "east": gold["east"],
+            "north": C.book_rate(W, "north", hn * (1.0 + c + np.exp(a + b * m27))[None, :], q)}
+    mm = np.arange(36, 48)
+    sl, ic = np.polyfit(mm, On[mm] / En[mm], 1, w=np.sqrt(En[mm]))
+    f1["Northern observed over expected on 2026's straight-line trend"] = {
+        "east": gold["east"], "north": C.book_rate(W, "north", hn * np.clip(ic + sl * m27, 1.0, None)[None, :], q)}
+    for y0 in (1, 2):
+        mdl = C.Model(P, base & (P["t"] >= 12 * y0), fx="borrower")
+        f2["fitted from January %d" % (2019 + y0)] = {b: C.book_rate(W, b, mdl.hazard27(W, b), q)
+                                                       for b in ("trade", "agri")}
+    nb = G.nb
+    ac = np.concatenate([[0.0], G.beta[len(BOOKS) + 2:len(BOOKS) + 1 + nb]])
+    o3 = {}
+    for b in ("green", "online"):
+        bi = BOOKS.index(b)
+        msk = base & (P["book"] == bi)
+        E = G.expected(P, msk)
+        z = ac[np.minimum(P["age"][msk] // G.bin_w, nb - 1)]
+        w = W[b]
+        age = np.arange(C.T_OBS, C.T_ALL)[None, :] - w["o"][:, None]
+        z27 = ac[np.minimum(np.clip(age, 0, None) // G.bin_w, nb - 1)]
+        h = G.hazard27(W, b)
+        y = P["y"][msk]
+        for lev in (True, False):
+            if lev:
+                d, g = C.poisson_fit(np.stack([np.ones(len(z)), z], 1), y, np.log(E))
+            else:
+                from scipy.optimize import minimize_scalar
+                d = 0.0
+                g = minimize_scalar(lambda gg: -float(np.sum(y * gg * z - E * np.exp(gg * z))), bounds=(-3.0, 3.0),
+                                    method="bounded", options={"xatol": 1e-10}).x
+            key = "each young book's own age slope%s" % (" and level" if lev else "")
+            f3.setdefault(key, {})[b] = C.book_rate(W, b, h * np.exp(d + g * z27), q)
+            o3["%s %s" % (b, "slope with its own level" if lev else "slope alone")] = float(1.0 + g)
+    return {"f1": f1, "f2": f2, "f3": f3, "young scales": o3}
+
+
 def compute(R):
     W0, _ = WD.world()
     Wp = pack_world(R)
     fx = WD.fx_for_core(R["twi"])
     o = {"R": R}
     buf = io.StringIO()
-    with on_pack(Wp, fx):
+    with on_pack(Wp, fx, WD.fx_delta_on(R["twi"])):
         with contextlib.redirect_stdout(buf):
             Cc = C.core()
             C.report(Cc)
@@ -157,9 +273,17 @@ def compute(R):
                       "halves": [float(v) for v in C.flood_forms.halves], "rn": rn,
                       "east_mult27": (1.0 + A * rn[np.clip(m27e, 0, len(rn) - 1)]).tolist(),
                       "north_mult27": (1.0 + np.exp(ic + sl * m27n)).tolist()}
+        o["rivals"] = rivals(W, P, base, G, q, Cc["gold"])
+        for nm in ("f1", "f2", "f3"):
+            for k, v in o["rivals"][nm].items():
+                assert k not in Cc[nm], k
+                Cc[nm][k] = v
+                for b, x in v.items():
+                    if x != Cc["gold"][b]:
+                        Cc["spec"]["members"][b]["family"].append(x)
         o["fx_beta"] = float(G.beta[-1])
         o["lagtest"] = {str(k): (float(d), bool(okk)) for k, (d, okk) in Cc["lagtest"].items()}
-        o["fal"] = tuple(float(v) for v in Cc["fal"])
+        o["fal"] = falsify_loans(W, G, C.Model(P, base, fx="book"))
         # the borrower shares the flows give, and the spread of the dollar's move the 2027 months read
         o["shares"] = {b: {"customers": int(W[b]["n"]), "mean12": float(np.mean(W[b]["e_obs12"])),
                            "sd12": float(np.std(W[b]["e_obs12"])),
@@ -220,7 +344,7 @@ def figures(o):
 
     def oe(O, E, a, b):
         return float(O[a:b + 1].sum() / E[a:b + 1].sum())
-    win = {"northern months early": [0, 10], "northern months wave": [11, 22], "northern months peak": [18, 20],
+    win = {"northern tail peak months": [17, 30], "northern months early": [0, 10], "northern months wave": [11, 22], "northern months peak": [18, 20],
            "northern months late": [45, 47], "northern months in 2027": [48, 59], "eastern months in 2027": [11, 22],
            "eastern months observed": [0, 10]}
     books = {}
@@ -254,7 +378,7 @@ def figures(o):
                   "SF9 calls": {"at default": names(call_of(o["at_default"], lines)),
                                 "held at default": names(call_of(o["at_default_held"], lines))}},
         "conventions": {"default days past due": 90, "staging multiple of the approval rate": C.THRESH,
-                        "term months": C.TERM},
+                        "term months": C.TERM, "importer net share under": -0.4, "exporter net share over": 0.4},
         "district books": {NAME[b]: gold[b] for b in ("east", "north")},
         "business books": {NAME[b]: gold[b] for b in ("trade", "agri")},
         "young books": {NAME[b]: gold[b] for b in ("green", "online")},
@@ -285,10 +409,34 @@ def figures(o):
         "step 3": {"season": o["season"], "young ages 2027": o["young_age27"], "own 2026": o["young_2026"],
                    "season peak months": [3 * int(np.argmax(o["season"])), 3 * int(np.argmax(o["season"])) + 2],
                    "record ages": o["record_age"]},
+        "rival forms": {k: {NAME[b]: float(x) for b, x in v.items()} for nm in ("f1", "f2", "f3")
+                        for k, v in o["rivals"][nm].items()},
+        "route ranges": route_ranges(Cc),
+        "young scales": o["rivals"]["young scales"],
         "v6 prices": o["prices"],
         "core exit": o["core_exit"],
     }
     return fig
+
+
+def route_ranges(Cc):
+    """Each valid route's range in the box: the forms grouped as the box names them."""
+    groups = {"district profile": (Cc["f1"], ("east", "north"), lambda k: not k.startswith("Northern ")),
+              "northern tail": (Cc["f1"], ("north",), lambda k: k.startswith("Northern ")),
+              "no dollar term in the base": (Cc["f1"], ("east", "north"),
+                                             lambda k: k.startswith("no dollar term in the base")),
+              "business": (Cc["f2"], ("trade", "agri"), lambda k: True),
+              "business fit start": (Cc["f2"], ("trade", "agri"), lambda k: k.startswith("fitted from")),
+              "young": (Cc["f3"], ("green", "online"), lambda k: True),
+              "young own slope": (Cc["f3"], ("green", "online"), lambda k: k.startswith("each young book"))}
+    out = {}
+    for g, (forms, bs, keep) in groups.items():
+        ks = [k for k in forms if keep(k)]
+        out[g] = {"forms": len(ks)}
+        for b in bs:
+            vals = [forms[k][b] for k in ks]
+            out[g][NAME[b]] = [float(min(vals)), float(max(vals))]
+    return out
 
 
 def battery(Cc, lines, gold, fam, call):

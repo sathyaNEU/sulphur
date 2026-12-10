@@ -1,5 +1,5 @@
 """The build's assertions on the cut pack: the input gates, the pack read back to core.py's world, every row of the
-semantic fork table (SF1 to SF8), the pins in their homes, the never-filed list with a positive control, the bar block
+semantic fork table (SF1 to SF14), the pins in their homes, the never-filed list with a positive control, the bar block
 (R1 to R7), the distractors, the goldens against figures.json, and the realism sweep. Reads target/, golden/,
 figures.json and effort.json as results.py wrote them.
 
@@ -162,6 +162,46 @@ def main():
        "balance at default the set is the same", "each counted at the balance it owed on the balance date" in
        docs.LITERAL["rate"] and sf9["at default"] == FIG["call"] and sf9["held at default"] == FIG["call"],
        "; ".join("%s %s" % (k, v) for k, v in sf9.items()))
+    # the judge's forks of the second pass, each run in results.py and filed in the bands
+    RFS, BKS = FIG["rival forms"], FIG["books"]
+    byname = {v["name"]: k for k, v in BKS.items()}
+
+    def rv_inside(group):
+        return all(BKS[byname[n]]["band"][0] - 1e-9 <= x <= BKS[byname[n]]["band"][1] + 1e-9
+                   for k, v in RFS.items() if k.startswith(group) for n, x in v.items())
+
+    def rv_same(group):
+        out = []
+        for k, v in RFS.items():
+            if k.startswith(group):
+                r = {n: BKS[byname[n]]["rate"] for n in byname}
+                r.update(v)
+                out.append(sorted(n for n in r if r[n] > BKS[byname[n]]["line"]) == sorted(FIG["call"]))
+        return bool(out) and all(out)
+    ok("SF10 step 1 on the bank-wide base without the business borrowers' dollar term: every form inside the bands, "
+       "the same set", rv_inside("no dollar term in the base") and rv_same("no dollar term in the base"),
+       "Eastern %.3f to %.3f" % tuple(FIG["route ranges"]["no dollar term in the base"]["Eastern district"]))
+    twi = R["twi"]
+    flat = np.asarray(twi[192:228], float)
+    ok("SF11 the index as published before 2019 is level through 2016 to 2018 at January 2019's value (the world's "
+       "reading), and the dollar fit from 2020 or 2021 files the same set inside the bands",
+       np.max(np.abs(np.log(flat / twi[228]))) < 0.02 and rv_inside("fitted from") and rv_same("fitted from"),
+       "2016 to 2018 %.2f to %.2f against %.2f" % (flat.min(), flat.max(), twi[228]))
+    nt = [v["Northern district"] for k, v in RFS.items() if k.startswith("Northern ")]
+    ok("SF12 the Northern tail by likelihood, to a floor, from peaks at months 17 to 30 or on 2026's trend: inside "
+       "the band, under the line by 0.1 or more, the same set", rv_inside("Northern ") and rv_same("Northern ") and
+       BKS["north"]["line"] - max(nt) >= 0.1, "%.3f to %.3f against %.3f" % (min(nt), max(nt), BKS["north"]["line"]))
+    ok("SF13 each young book's own slope on the age curve: inside the bands, the same set",
+       rv_inside("each young book") and rv_same("each young book"), str(FIG["young scales"]))
+    ok("SF14 the 2022 check on each borrower's own share (per loan-month at risk) and the dollar fit on the whole "
+       "published index: the observed ratio over 2.5, the borrower-level fit within 0.2 of it, the book-level fit "
+       "under 1.2", FIG["step 2"]["importer over exporter 2022 observed"] > 2.5 and abs(
+           FIG["step 2"]["importer over exporter 2022 golden fit"] - FIG["step 2"]["importer over exporter 2022 "
+                                                                                 "observed"]) < 0.2 and
+       FIG["step 2"]["importer over exporter 2022 book-level fit"] < 1.2,
+       "%.3f, %.3f, %.3f" % (FIG["step 2"]["importer over exporter 2022 observed"],
+                             FIG["step 2"]["importer over exporter 2022 golden fit"],
+                             FIG["step 2"]["importer over exporter 2022 book-level fit"]))
     # ------------------------------------------------------------------ never filed (positive control first)
     corpus = pol + " " + " ".join(xlsx_text(os.path.join(TGT, n)) for n in names if n.endswith(".xlsx"))
     ok("N0 positive control: a filed sentence is found through the same extractor", "lifetime measurement" in corpus)

@@ -76,14 +76,15 @@ def load():
     g = fl.assign(fr=fl["receipts_nzd"].where(fx, 0.0), fp=fl["payments_nzd"].where(fx, 0.0)).groupby("customer_no")[
         ["receipts_nzd", "payments_nzd", "fr", "fp"]].sum()
     share = (g["fr"] / g["receipts_nzd"] - g["fp"] / g["payments_nzd"]).to_dict()
-    twi = pd.read_csv(os.path.join(TGT, "trade_weighted_index_2000_2026.csv"))["twi_index"].to_numpy()[-96:]
-    FX = np.concatenate([twi, np.full(12, twi[-1])])
+    twi = pd.read_csv(os.path.join(TGT, "trade_weighted_index_2000_2026.csv"))["twi_index"].to_numpy()
+    FX = np.concatenate([twi, np.full(12, twi[-1])])          # the whole published history, 2027 held
     return lm, perf, pay, share, FX
 
 
 def fxd(FX, t):
-    t = np.asarray(t)
-    return np.log(FX[np.clip(t - 6, 0, 107)] / FX[np.clip(t - 18, 0, 107)])
+    """The index's log move from 18 to 6 months back, read on the published history (month 0 is January 2019)."""
+    t = np.asarray(t) + (len(FX) - 108)
+    return np.log(FX[t - 6] / FX[t - 18])
 
 
 def design(bk, gr, ab, yr, x, nb):
@@ -171,7 +172,7 @@ def main():
     imp, exp_ = d[d["e"] < -0.4], d[d["e"] > 0.4]
     obs = (imp["y"].sum() / len(imp)) / (exp_["y"].sum() / len(exp_))
     ok("V8 importers over exporters, 2022, observed (loan-month grain)",
-       abs(obs - FIG["step 2"]["importer over exporter 2022 observed"]) < 0.05, "%.3f" % obs)
+       abs(obs - FIG["step 2"]["importer over exporter 2022 observed"]) < 0.0005, "%.3f" % obs)
     # the goldens read back
     with open(os.path.join(GOLD, "book_staging_2026-12-31.csv"), newline="") as f:
         rows = list(csv.DictReader(f))

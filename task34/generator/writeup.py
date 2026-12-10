@@ -106,7 +106,8 @@ def step1():
         "2. `civil_defence_declarations_2019_2026.csv` with `branch_network.csv` places the Northern district's flood "
         "in January 2023 (Whangarei, Far North and Kaipara declared on 10 and 11 January) and the Eastern district's "
         "in February 2026 (all five of its areas declared on 5 and 6 February). A Poisson hazard on book, grade, three-month age bins "
-        "and calendar year, fitted on every loan-month outside both floods, gives each month's expected defaults; "
+        "and calendar year, fitted on every loan-month outside both floods (the bank-wide model, which also carries "
+        "the business borrowers' dollar term), gives each month's expected defaults; "
         "observed over expected by months since the Northern flood runs %s in months 0 to 2, peaks at %s in months 18 "
         "to 20 and is back to %s by months 45 to 47, while the Eastern flood's months 0 to 10 run %s."
         % (p2(S1["northern oe 0 to 2"]), p2(S1["northern oe 18 to 20"]), p2(S1["northern oe 45 to 47"]),
@@ -148,8 +149,8 @@ def step2():
         "(CRP-07 section 4.4)." % ("%.1f" % S2["twi rise 2026 pct"], p2(S2["twi december 2026"])),
         "3. The quick read fits one sensitivity to the index's move per book: %s per cent and %s, both under their "
         "lines. The 2022 record refutes it: in the year after the 2021 fall, importers (net share under minus 0.4) "
-        "defaulted at %s times the rate of exporters (over 0.4); one book-wide sensitivity predicts %s, a fit on "
-        "each borrower's share %s."
+        "defaulted at %s times the rate of exporters (over 0.4) per loan-month at risk in 2022; one book-wide "
+        "sensitivity predicts %s, a fit on each borrower's share %s."
         % (vs(bl, "trade"), vs(bl, "agri"), p3(S2["importer over exporter 2022 observed"]),
            p3(S2["importer over exporter 2022 book-level fit"]), p3(S2["importer over exporter 2022 golden fit"])),
         "4. Fitted the hazard on book, grade, three-month age bins and calendar year with each borrower's share times "
@@ -181,7 +182,8 @@ def step3():
         "before it settles."
         % (p2(own["green"]), p2(own["online"]), p2(BK["online"]["line"]), p2(se[peak]), *S3["season peak months"]),
         "3. Took the age curve from a Poisson hazard on book, grade, three-month age bins and calendar year over "
-        "every loan-month outside the two district floods, and carried each young loan through its own 2027 ages "
+        "every loan-month outside the two district floods (the bank-wide model, the business borrowers' dollar term "
+        "included), and carried each young loan through its own 2027 ages "
         "with 2026's calendar conditions held, early repayment competing.",
         "4. Result: 2027 default rate, %s; %s." % (rate("green"), rate("online")),
     ])
@@ -210,21 +212,29 @@ def combine():
 
 
 def box():
-    def rng(b):
-        return "%s %s to %s" % (nm(b), p2(BK[b]["family"][0]), p2(BK[b]["family"][1]))
+    RR = FIG["route ranges"]
+
+    def rr(g, b):
+        lo, hi = RR[g][nm(b)]
+        return "%s %s to %s" % (nm(b), p2(lo), p2(hi))
     lv, bl = "flood as a level shift over all its months", "one sensitivity to the dollar per book"
     return "\n".join([
         "Valid routes:",
         "1. The district books with the Northern profile smoothed over one, three or five months, scaled on the "
         "Eastern months by ratio of sums or least squares, from month 0 or 3, the Northern excess fitted from month "
-        "18 or 24 (half-lives %s to %s months): %s, %s per cent; the same books move."
-        % ("%.1f" % S1["half-life lo"], "%.1f" % S1["half-life hi"], rng("east"), rng("north")),
-        "2. The business books at any window the likelihood test admits, shares over four or eight quarters, log or "
-        "simple moves, age bins of two, three or six months: %s, %s per cent; the same books move."
-        % (rng("trade"), rng("agri")),
-        "3. The young books with age bins of two to six months, 2026 or the mean of 2025 and 2026 held, the curve "
-        "from every book or from the consumer books alone: %s, %s per cent; the same books move."
-        % (rng("green"), rng("online")),
+        "18 or 24 (half-lives %s to %s months), on the bank-wide base with or without the business borrowers' dollar "
+        "term: %s, %s per cent; the same books move."
+        % ("%.1f" % S1["half-life lo"], "%.1f" % S1["half-life hi"], rr("district profile", "east"),
+           rr("district profile", "north")),
+        "2. The Northern excess as an exponential decay fitted by likelihood or weighted least squares from any peak "
+        "month from 17 to 30, decaying to a floor, or carried on 2026's straight-line trend in observed over "
+        "expected: %s per cent; the Northern district stays." % rr("northern tail", "north"),
+        "3. The business books at any window the likelihood test admits, shares over four or eight quarters, log or "
+        "simple moves, age bins of two, three or six months, the fit from 2019, 2020 or 2021: %s, %s per cent; the "
+        "same books move." % (rr("business", "trade"), rr("business", "agri")),
+        "4. The young books with age bins of two to six months, 2026 or the mean of 2025 and 2026 held, the curve "
+        "from every book or from the consumer books alone, or each young book's own slope on the age curve fitted on "
+        "its own months: %s, %s per cent; the same books move." % (rr("young", "green"), rr("young", "online")),
         "Tempting wrong approaches:",
         "1. Each flood as a level shift from its month, held through 2027: %s per cent (stays) and %s (moves); the "
         "set becomes %s. Ruled out by the Northern flood's own months in the ledger: observed over expected in months "

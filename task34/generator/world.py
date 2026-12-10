@@ -298,13 +298,48 @@ def _split(tot, share, rng):
 
 
 def twi_series():
-    """The trade-weighted index as published, monthly January 2000 to December 2026: its history before 2019, then
-    the published monthly averages from January 2019 as core.py's fx_points gives them."""
+    """The trade-weighted index as published, monthly January 2000 to December 2026: its history before 2019 in the
+    published path's own manner (holds and moves under the same month-to-month movement), level through 2016 to 2018
+    at January 2019's published value (the value core.py's world reads for every month before 2019), then the
+    published monthly averages from January 2019 as core.py's fx_points gives them."""
     rng = np.random.default_rng(TEX + 4)
-    walk = np.cumsum(rng.normal(0, 0.021, 228))
-    walk = walk - walk[-1]
-    pre = 71.0 * np.exp(walk + 0.06 * np.sin(np.arange(228) / 19.0) - 0.06 * np.sin(227 / 19.0))
-    return np.concatenate([np.round(pre, 2), C.fx_points()])
+    pts = C.fx_points()
+    n_pre, flat = 228, 36
+    lead = n_pre - flat
+    kt, kl = [lead], [0.0]
+    hold, lvl, t = False, 0.0, lead
+    while t > 0:
+        t -= int(rng.integers(10, 26)) if hold else int(rng.integers(5, 15))
+        if not hold:
+            mv = rng.normal(0, 0.08)
+            while abs(mv) < 0.035:
+                mv = rng.normal(0, 0.08)
+            lvl = 0.6 * lvl + mv
+        kt.append(t)
+        kl.append(lvl)
+        hold = not hold
+    path = np.interp(np.arange(lead), kt[::-1], kl[::-1])
+    wig = np.zeros(n_pre)
+    x = 0.0
+    for i in range(n_pre):
+        x = C.FX_AR * x + rng.normal(0, C.FX_SD)
+        wig[i] = x
+    pre = pts[0] * np.exp(np.concatenate([path, np.zeros(flat)]) + wig)
+    return np.concatenate([np.round(pre, 2), pts])
+
+
+def fx_delta_on(twi):
+    """core.py's fx_delta read on the index as shipped, its history before 2019 included (core.py's own array starts
+    at January 2019 and reads that month's value for every earlier one); 2027 held at December 2026."""
+    full = np.concatenate([np.asarray(twi, float), np.full(C.T_ALL - C.T_OBS, float(twi[-1]))]) / C.FX_LEVEL
+    off = len(twi) - C.T_OBS
+
+    def fd(t, lag=C.LAG, form="log"):
+        t = np.asarray(t)
+        a = full[off + t - lag[0]]
+        b = full[off + t - lag[1]]
+        return np.log(a / b) if form == "log" else a / b - 1.0
+    return fd
 
 
 def fx_for_core(twi):
