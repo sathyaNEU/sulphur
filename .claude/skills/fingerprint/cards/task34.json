@@ -1,149 +1,205 @@
 {
- "task": "task34",
- "project": "sulfur",
- "architecture": "v1",
- "drawn": "2026-12-08",
- "slot_note": "",
- "domain": "banking-credit-financial-risk",
- "subdomain": "expected-credit-loss-provisioning",
- "niche": "the twelve-month expected credit loss of a regional bank's six home-loan books at the balance date, built from loan-month servicing records: default as a first passage through each borrower's own payments in advance, the interest-only conversions followed loan by loan at each loan's step-up, and loss severity priced on how far each security's value has strayed from an ageing valuation",
- "objective": "forecasting",
- "shape": "07",
- "decision_type": "go_hold_or_stop",
- "answer_unit": "currency",
- "answer": "At 31 December 2026 top up First home (2027 expected credit loss AUD 2.626 million against 1.250 million carried) and Construction and land (0.781 against 0.470), release on Rural and lifestyle (1.983 against 3.200), and hold Variable owner-occupier (0.635 against 0.640), Investor (5.140 against 5.300) and Eastlake legacy (0.357 against 0.380), each inside the policy's 20 per cent tolerance; read straight off the books' default history, 2027 would top up Variable owner-occupier and release Investor, and loss given default read off the loss record instead of on the policy's filed basis would release Eastlake legacy as well.",
- "answer_source": "task34/submission.md, Final Recommendation; the figures from task34/generator/figures.json, recomputed on the cut pack",
- "gap": [
-  "time",
-  "population"
- ],
- "pattern": [
-  "none"
- ],
- "generators": [
-  "G3",
-  "G13",
-  "G16"
- ],
- "gate_g": "forecasting",
- "calibration_form": "none",
- "stump_strategy": "forecast_method_backtest",
- "decisive_rule_filed": false,
- "official_decoy": false,
- "validated_decoy": false,
- "context_artifact": "close_out_summary",
- "stump_class": "analytical",
- "analyst_test": "The careful but hurried pass builds twelve-month cohort default rates by book, grade and arrears status (or by months-in-advance band, or by conversion flag and step-up band) and back-tests them on the December 2025 cohort; it files a top-up on Variable owner-occupier and a release on Investor, because the cohorts were formed before the rate cuts built payments in advance on ordinary borrowers and before the refinancing wave reached its conversion at a step-up the cohort windows cut short; pricing loss given default off the loss record as well, off the policy's filed basis, it also releases Eastlake legacy.",
- "domain_test": "The deciding analysis is the allowance measure itself: a default rate built from stop and resume hazards and each loan's contractual position (months in advance, the end of its interest-only term and the instalment it steps to), and a loss given default priced as the expected shortfall of sale proceeds on a mortgaged security against the debt; with another field's nouns there is no instalment a reserve can meet, no contractual date at which a payment steps up by a known amount, and no pledged asset whose value is known only from an old valuation, so none of the three estimators exists.",
- "layer2_family": "field_method",
- "layer2_pattern": "own:first_passage_default_and_shortfall_on_an_ageing_valuation",
- "layer1": [
-  "status codes and the date format that changed at a servicing platform migration",
-  "a second, earlier-stamped tape row for a loan-month when a rate change is processed mid-month",
-  "reversed and re-presented direct debits in the payment ledger, posting dates trailing value dates",
-  "several valuations per security with the type and date of each, and same-day repeats under a new reference",
-  "recovery cash flows spread over many rows per defaulted loan, the final costs invoice after the proceeds",
-  "legacy loans re-numbered at the platform migration, the old numbers mapped on the register"
- ],
- "stakeholder_role": "not stated in the prompt",
- "role_family": "research_desk",
- "scoring_unit": "other",
- "spine": {
-  "file": "servicing_tape_2022_2026.csv",
-  "rows": 2302435,
-  "entity": "one row is one home loan in one month of the servicing tape, with its balance, rate, scheduled instalment and status code",
-  "grain": "loan x month",
-  "source": "synthetic"
- },
- "forum": "executive_team",
- "forcing_event": "statutory_or_regulatory_filing",
- "org_family": "financial_institution",
- "world": {
-  "geography": "Australia (Victoria and southern New South Wales); an invented regional bank, its books and its people are fictional",
-  "currency": "AUD",
-  "org_type": "regional bank, six home-loan books, about 24,800 performing loans and AUD 12.7 billion",
-  "invented_names": [
-   "Murray Plains Bank",
-   "Eastlake Building Society"
+  "task": "task34",
+  "project": "sulfur",
+  "architecture": "v2",
+  "drawn": "2026-12-09",
+  "slot_note": "",
+  "domain": "banking-credit-financial-risk",
+  "subdomain": "expected-credit-loss-provisioning",
+  "niche": "which of a New Zealand mutual bank's six lending books move to lifetime expected-loss measurement at 31 December 2026, each book's 2027 twelve-month default rate against one and a half times the rate its loans were approved at: two district books after floods, read at the months the latest flood has not reached on the earlier flood's whole profile; two business books after the 2026 rise in the dollar, read borrower by borrower through each one's own share of foreign-currency trade in its business accounts; and two young books read on the bank's seasoning curve",
+  "objective": "forecasting",
+  "shape": "07",
+  "decision_type": "designation_set",
+  "answer_unit": "set_of_items",
+  "answer": "At 31 December 2026 move the Eastern district, Agri services and Online personal books to lifetime measurement and keep the Northern district, Trade business and Green books on twelve months: the Eastern flood's excess is still building into 2027 on the Northern flood's profile, and Agri services' exporters outweigh its importers after the dollar's 2026 rise; read as a level shift held flat, the floods would move the Northern book and keep the Eastern, and read through one book-wide sensitivity to the dollar, Agri services would stay on twelve months.",
+  "answer_source": "task34/generator/core.py (architecture 2, seed 3434), to be recomputed on the cut pack",
+  "gap": [
+    "time",
+    "population"
   ],
-  "people": [
-   "Melanie Sanchez",
-   "Richard Green",
-   "Julia Wilson",
-   "Melissa Stewart",
-   "Tina Williams"
+  "pattern": [
+    "none"
+  ],
+  "generators": [
+    "G2",
+    "G13",
+    "G16"
+  ],
+  "gate_g": "forecasting",
+  "calibration_form": "none",
+  "stump_strategy": "forecast_method_backtest",
+  "decisive_rule_filed": false,
+  "official_decoy": false,
+  "validated_decoy": false,
+  "context_artifact": "register",
+  "stump_class": "analytical",
+  "analyst_test": "The careful but hurried pass fits one pooled default hazard on book, grade, loan age and calendar year, puts each flood in as a level shift from its month and the dollar in as one sensitivity per book, holds the reporting-date conditions for 2027 and back-tests on 2025 and 2026; it moves the Northern district (its 2023 flood still counted in) and keeps the Eastern district on twelve months (its flood held at a level that is still rising), and keeps Agri services on twelve months because a book-wide linear sensitivity averages its exporters' rise and its importers' fall to a small net.",
+  "domain_test": "The deciding analysis is the staging test of the expected-loss standard itself: each book's forward twelve-month default rate set against the rate its loans were approved at, built from a disaster's default profile by months since the event and from each business borrower's foreign-currency exposure; with another field's nouns there is no approval rate to compare against, no loan whose distress follows a flood through insurance and relief, and no borrower whose repayment capacity moves with the exchange rate through its own trade, so the call sentence stops meaning anything.",
+  "layer2_family": "forecast_uncertainty",
+  "layer2_pattern": "own:earlier_event_profile_scaled_on_current_event_and_borrower_level_exposure_response",
+  "layer1": [
+    "a second loan-month row when a payment reversal is re-run after month end, the month-end row standing",
+    "district names re-coded at the 2024 regional boundary change, the old codes mapped on the register",
+    "business account flows posted in the transaction currency with a separate conversion row, some on the next business day",
+    "dishonoured and re-presented direct debits in the repayment ledger, posting dates trailing value dates",
+    "loans refinanced inside the bank closed and re-opened under a new number, the old number on the new loan's record"
+  ],
+  "stakeholder_role": "not stated in the prompt",
+  "role_family": "compliance_or_audit",
+  "scoring_unit": "other",
+  "spine": {
+    "file": "loan_month_ledger_2019_2026.csv",
+    "rows": 2800000,
+    "entity": "one row is one loan in one month: book, district, balance, instalment, days past due, status",
+    "grain": "loan x month",
+    "source": "synthetic"
+  },
+  "forum": "committee_or_panel",
+  "forcing_event": "period_close",
+  "org_family": "financial_institution",
+  "world": {
+    "geography": "New Zealand; an invented mutual bank, its books and its people are fictional",
+    "currency": "NZD",
+    "org_type": "mutual bank, six lending books, about 52,000 performing loans and NZD 750 million",
+    "invented_names": [
+      "Kowhai Mutual Bank"
+    ],
+    "people": [
+      "Mackenzie Duncan",
+      "Philip Fowler",
+      "Lisa Bird",
+      "Trevor McGrath"
+    ]
+  },
+  "deliverables": [
+    "lifetime_staging_review_2026-12-31.xlsx",
+    "book_staging_2026-12-31.csv"
+  ],
+  "opening_move": "question-first",
+  "question_form": "which",
+  "driver": "Each member's forward event rate is a base rate on a shared age curve times a forward factor no history of the member itself shows. For two members a shock's excess builds for more than a year and then fades, so the window's rate is read at months the latest shock has not reached on an earlier shock's whole profile, scaled on the latest shock's first months; a level shift held at its latest value keeps the rising member out and the faded one in. For two others a driver's move acts on each unit in proportion to its own signed exposure, recorded only in a linked transaction record, and multiplicatively, so a member-level linear sensitivity averages the opposite responses to a small net while the member's rate rises.",
+  "driver_concrete": "The Eastern district's February 2026 flood is read on the Northern district's January 2023 flood by months since the event (a spike, then a wave of distress peaking about eighteen months in and halving every nine months), scaled on the Eastern flood's first eleven months: 5.26 per cent for 2027 against a line of 4.14, where the flood as a level shift gives 3.91; the Northern book's own fading excess gives 3.17 against 4.02, where the level shift gives 5.28. Agri services' 2027 rate from each borrower's net foreign-currency share in its business accounts and a response fitted on it is 3.74 against a line of 3.23, where one book-wide sensitivity to the dollar gives 3.00.",
+  "stump": "A competent solver keeps the Eastern district on twelve months (3.91 per cent against a 4.14 line) and moves the Northern district (5.28 against 4.02) by putting each flood into a pooled hazard as a level shift held at the reporting date, and keeps Agri services on twelve months (3.00 against 3.23) with one sensitivity to the dollar per book.",
+  "answer_shape": "forecast-bands-drivers",
+  "weight": "modeling",
+  "chain_signature": [
+    "assembly-reconciliation",
+    "forecasting",
+    "modeling",
+    "forecasting",
+    "validation",
+    "synthesis"
+  ],
+  "results": "R1 the loan-month panel rebuilt from the ledger and the register; R2 the 2027 default rate of the two district books (step 1, hard, S1: the earlier flood's profile by months since the event, scaled on the latest flood's months); R3 the 2027 default rate of the two business books (step 2, hard, S2: each borrower's foreign-currency share from the account flows, the response fitted on it); R4 the 2027 default rate of the two young books (step 3, the seasoning curve at their 2027 ages); R5 the importer-over-exporter check after the 2021 fall in the dollar; R6 the set of books moved to lifetime measurement",
+  "one_fact_test": "The most useful sentence is that a missed repayment is first met from payments in advance, so a borrower can stop without the tape showing arrears; it rescues none of the six results on its own (the coded one-step fix, default rates by months-in-advance band, files Variable owner-occupier at 2.66 per cent against 1.60 and keeps none of step 1), and the fitted first passage rescues R2 only, 1 of 6, leaving steps 2 and 3 and the call wrong.",
+  "strategy_label": "UNTESTED",
+  "mechanism_source": "design_note",
+  "differentiation": {
+    "ag_task12": "ag_task12 sizes workout recoveries on already-defaulted pools from pooled settlements, employer remittances and court dockets; here the loans are performing and the call is each book's forward default rate against its approval rate, read from a flood profile by months since the event and from borrowers' foreign-currency exposure.",
+    "task29": "task29 forecasts origination channels' default rates for new lending under a changed standard from declined referrals and income evidence; here the existing books' staging at a balance date turns on a disaster's default profile and an exchange-rate response by borrower, with no application or underwriter in the record.",
+    "task4": "task4 v12 forecasts spare-part demand from fault streams whose exposures moved together in the record and a fix embodied part by part; here each lending book's 2027 default rate against its approval rate turns on a flood's default profile read on an earlier flood by months since the event and on each business borrower's foreign-currency exposure in its accounts, with no host fault, swap stream or embodied fix."
+  },
+  "lineage": [
+    {
+      "architecture": "v1",
+      "fate": "spent 2026-12-09: platform run 1 of the cut at 7af4d80 filed the golden's six release, hold and top-up actions; it built both stumps on sight (payments in advance as a first passage, R117; the interest-only conversion wave on months since expiry and the reset shock, R118), missed steps 2 and 3 on their figures and still held the call, because the lines were priced against the hurried cohort route and a structural model one notch short landed between the band edge and the line",
+      "driver": "Each unit's forward loss is a rate times a severity, and two of the rate's inputs sit in states the history never held for a full window: an event that counts only after a per-unit reserve is exhausted, so it is a first passage through that reserve at a return rate that falls with the time stopped; and a shock that starts at each unit's own scheduled changeover and scales with the size of its step, so the window's rate follows the changeover schedule and not the stock; the severity is a kinked payoff on a value whose spread around its last measurement widens with the measurement's age, priced on the basis the governing standard files.",
+      "skeleton": {
+        "decision_form": "go_hold_stop_on_figure",
+        "answer_pattern": "naive_set_overfunds",
+        "lessons": [
+          "stopped_units_return",
+          "turnover_not_stock_driver",
+          "support_effect",
+          "nonlinear_functional_of_path"
+        ],
+        "mechanisms": [
+          "payments_in_advance_absorb_missed_repayments",
+          "resume_hazard_falls_with_months_stopped",
+          "interest_only_conversion_wave_at_a_larger_step_up",
+          "value_strays_from_an_ageing_valuation",
+          "shortfall_kinked_in_sale_proceeds"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "naive_ignores_what_it_should_depend_on",
+          "residual_by_subgroup"
+        ],
+        "moves": [
+          "simulate_with_fitted_inputs",
+          "censored_survival_model",
+          "measure_response_shape_from_events",
+          "compute_on_joint_path",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "exogenous_long_record",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "whether",
+        "second-sentence opener": "the",
+        "deliverable set": "csv+xlsx"
+      },
+      "answer": "At 31 December 2026 top up First home (2027 expected credit loss AUD 2.626 million against 1.250 million carried) and Construction and land (0.781 against 0.470), release on Rural and lifestyle (1.983 against 3.200), and hold Variable owner-occupier (0.635 against 0.640), Investor (5.140 against 5.300) and Eastlake legacy (0.357 against 0.380), each inside the policy's 20 per cent tolerance; read straight off the books' default history, 2027 would top up Variable owner-occupier and release Investor, and loss given default read off the loss record instead of on the policy's filed basis would release Eastlake legacy as well."
+    }
+  ],
+  "notes": "Architecture 2 (re-root 2026-12-09, the v1 core spent on platform run 1, R117 and R118): level 4, three steps, two hard (S1 the earlier flood's profile read at months the latest flood has not reached; S2 each business borrower's foreign-currency share driving a multiplicative response to the dollar); step 3 the young books on the seasoning curve. Decision form: the set of books whose 2027 default rate exceeds one and a half times their approval rate (lifetime measurement).",
+  "skeleton": {
+    "decision_form": "set_over_threshold",
+    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "lessons": [
+      "analog_event_calibration",
+      "customer_specific_response",
+      "exposure_seen_only_in_linked_record",
+      "effect_fade_with_time"
+    ],
+    "mechanisms": [
+      "flood_excess_builds_then_fades_by_months_since_event",
+      "earlier_flood_profile_scaled_on_latest_flood_months",
+      "exporters_and_importers_respond_oppositely_to_the_exchange_rate",
+      "borrower_foreign_currency_share_from_account_flows",
+      "seasoning_curve_read_at_forward_ages"
+    ],
+    "detection": [
+      "natural_experiment_in_record",
+      "residual_by_subgroup",
+      "second_source_at_other_grain"
+    ],
+    "moves": [
+      "excess_hazard_on_base_table",
+      "measure_response_shape_from_events",
+      "rate_on_driver_exposure",
+      "fit_on_producing_state_read_at_target",
+      "variant_sweep_holds_call"
+    ],
+    "file_roles": [
+      "governing_standard",
+      "primary_record",
+      "second_grain_source",
+      "reference_register",
+      "exogenous_long_record",
+      "event_timeline",
+      "unused_distractor"
+    ]
+  },
+  "shell": {
+    "question form": "which",
+    "second-sentence opener": "under",
+    "deliverable set": "csv+xlsx"
+  },
+  "architecture_spent": null,
+  "registered": "2026-12-09T23:57:34Z",
+  "lineage_shells": [
+    {
+      "question form": "whether",
+      "second-sentence opener": "the",
+      "deliverable set": "csv+xlsx"
+    }
   ]
- },
- "deliverables": [
-  "allowance_review_2026-12-31.xlsx",
-  "book_allowance_2026-12-31.csv"
- ],
- "opening_move": "question-first",
- "question_form": "whether",
- "driver": "Each unit's forward loss is a rate times a severity, and two of the rate's inputs sit in states the history never held for a full window: an event that counts only after a per-unit reserve is exhausted, so it is a first passage through that reserve at a return rate that falls with the time stopped; and a shock that starts at each unit's own scheduled changeover and scales with the size of its step, so the window's rate follows the changeover schedule and not the stock; the severity is a kinked payoff on a value whose spread around its last measurement widens with the measurement's age, priced on the basis the governing standard files.",
- "driver_concrete": "A variable-rate borrower who stops paying is carried by the payments in advance built since the 2026 rate cuts, so default in 2027 is a first passage through each loan's own months in advance with a resume hazard by months stopped (Variable owner-occupier 1.497 per cent against 2.488 from the tape's arrears history); interest-only loans rolled in the 2021 to 2022 refinancing wave convert through 2027 at a step-up near 0.53, and the excess stop hazard is fitted jointly on step-up and months since conversion (Investor 5.745 per cent against 2.590); loss given default is the expected shortfall the allowance policy files (6.4), its spread growing with each valuation's age as the repeat valuations show (Eastlake legacy 2.906 per cent of balance).",
- "stump": "A competent solver files a top-up on Variable owner-occupier (AUD 1.057 million against a 0.768 line) by reading default off cohorts by arrears status or months-in-advance band, and a release on Investor (2.487 million against a 4.240 line) by carrying the interest-only book's own default history by conversion flag or step-up band; read off the loss record, off the basis the allowance policy files (6.4), loss given default also releases Eastlake legacy (0.204 million against 0.304).",
- "answer_shape": "forecast-bands-drivers",
- "weight": "modeling",
- "chain_signature": [
-  "assembly-reconciliation",
-  "modeling",
-  "forecasting",
-  "uncertainty",
-  "validation",
-  "synthesis"
- ],
- "results": "R1 the loan-month panel with each loan's months in advance and paying state rebuilt from the ledger; R2 the 2027 default rate of principal-and-interest loans by book; R3 the 2027 default rate of interest-only loans by book; R4 the loss severity on a default by book; R5 the first-miss check on borrowers holding payments in advance and the two refused rebuilds; R6 each book's 2027 expected credit loss against its carried allowance and the call",
- "one_fact_test": "The most useful sentence is that a missed repayment is first met from payments in advance, so a borrower can stop without the tape showing arrears; it rescues none of the six results on its own (the coded one-step fix, default rates by months-in-advance band, files Variable owner-occupier at 2.66 per cent against 1.60 and keeps none of step 1), and the fitted first passage rescues R2 only, 1 of 6, leaving steps 2 and 3 and the call wrong.",
- "strategy_label": "UNTESTED",
- "mechanism_source": "design_note",
- "differentiation": {
-  "task29": "task29 forecasts origination channels' default rates for new lending under a changed standard, from declined referrals, unlabelled fraud and income evidence on applications; here the existing book's allowance at a balance date is built from loan-month servicing behaviour, a contractual conversion schedule and collateral valuations, with no application, underwriter or gatekeeper in the record.",
-  "ag_task12": "ag_task12 sizes workout recoveries on already-defaulted pools from pooled settlements, employer remittances and court dockets; here the loans are performing, the default rates are two of the three results, and severity is an expected shortfall on performing loans' securities priced from repeat valuations, with no pooled record to deconvolve."
- },
- "lineage": [],
- "notes": "Level 4: three steps, two hard (S1, payments in advance carrying stopped borrowers; S2, the 2027 conversion wave by step-up); step 3, loss given default, is made on the basis the allowance policy files in 6.4 (judge pass 3, 2026-12-08). Decision form: each book's forecast against a tolerance either side of its own carried allowance (release, hold, top up).",
- "skeleton": {
-  "decision_form": "go_hold_stop_on_figure",
-  "answer_pattern": "naive_set_overfunds",
-  "lessons": [
-   "stopped_units_return",
-   "turnover_not_stock_driver",
-   "support_effect",
-   "nonlinear_functional_of_path"
-  ],
-  "mechanisms": [
-   "payments_in_advance_absorb_missed_repayments",
-   "resume_hazard_falls_with_months_stopped",
-   "interest_only_conversion_wave_at_a_larger_step_up",
-   "value_strays_from_an_ageing_valuation",
-   "shortfall_kinked_in_sale_proceeds"
-  ],
-  "detection": [
-   "second_source_at_other_grain",
-   "naive_ignores_what_it_should_depend_on",
-   "residual_by_subgroup"
-  ],
-  "moves": [
-   "simulate_with_fitted_inputs",
-   "censored_survival_model",
-   "measure_response_shape_from_events",
-   "compute_on_joint_path",
-   "variant_sweep_holds_call"
-  ],
-  "file_roles": [
-   "governing_standard",
-   "primary_record",
-   "second_grain_source",
-   "reference_register",
-   "exogenous_long_record",
-   "unused_distractor"
-  ]
- },
- "registered": "2026-12-08T09:41:44Z",
- "shell": {
-  "question form": "whether",
-  "second-sentence opener": "the",
-  "deliverable set": "csv+xlsx"
- }
 }

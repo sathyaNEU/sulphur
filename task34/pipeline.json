@@ -6,13 +6,13 @@
  "objective": "forecasting",
  "stage": 2,
  "stage_name": "design",
- "updated": "2026-12-09",
+ "updated": "2026-12-10",
  "doctrine": "throughout",
- "data_route": "simulated process (dataset-generation section 2): the generator simulates the lender's servicing, collections and recovery systems and the world's process",
- "call": "At 31 December 2026 top up First-home and Construction and land, release on Rural and lifestyle, and hold Variable owner-occupier, Investor and Eastlake legacy, each of the three inside the policy's 20 per cent tolerance of the allowance carried",
- "chain": "R1 the loan-month panel rebuilt from the tape and the ledger (reflex, Step-by-Step only); R2 the 2027 default rate of principal-and-interest loans by book (step 1, hard, S1: a first passage through each loan's instalments in advance with a resume rate by months stopped); R3 the 2027 default rate of interest-only loans by book (step 2, hard, S2: the conversion effect fitted jointly on step-up and months since conversion, each conversion followed through 2027); R4 loss given default by book (step 3, an independent step on the basis the policy files in 6.4: an expected shortfall under a spread that grows with each valuation's age); R5 the first-miss check that rules between step 1's routes; R6 the six calls against the carried allowances",
- "architecture": 1,
- "loops": 1,
+ "data_route": "simulated process (dataset-generation section 2): the generator simulates the mutual bank's loan servicing, business accounts, emergency declarations and the exchange-rate series from core.py build_world()",
+ "call": "At 31 December 2026 move the Eastern district, Agri services and Online personal books to lifetime measurement and keep the Northern district, Trade business and Green books on twelve months (each book's 2027 default rate against one and a half times its balance-weighted approval rate: Eastern 5.257 against 4.141, Agri 3.741 against 3.233, Online 3.798 against 3.322; Northern 3.166 against 4.023, Trade 3.851 against 4.298, Green 3.128 against 4.255; core.py figures, recomputed on the cut pack)",
+ "chain": "R1 the loan-month panel rebuilt from the ledger and the register (reflex, Step-by-Step only); R2 the 2027 default rate of the two district books (step 1, hard, S1: the Northern flood's whole profile by months since the event, scaled on the Eastern flood's first eleven months and read at months 11 to 22; the Northern book's fading excess fitted and carried); R3 the 2027 default rate of the two business books (step 2, hard, S2: each borrower's net foreign-currency share rebuilt from its account flows and a multiplicative response to the dollar's lagged move fitted on it, at the lag the likelihood test admits); R4 the 2027 default rate of the two young books (step 3, demanding: the seasoning curve at their 2027 ages); R5 the importer-over-exporter check after the 2021 fall in the dollar; R6 the set moved to lifetime measurement",
+ "architecture": 2,
+ "loops": 0,
  "history": [
   {
    "date": "2026-12-08",
@@ -73,57 +73,53 @@
   {
    "date": "2026-12-09",
    "event": "RUNS: platform run 1 of the cut at 7af4d80 filed the golden's six actions (step 1 made, steps 2 and 3 off their bands on the call's safe side); route REDESIGN, status DESIGN, stage 2, loop 1"
+  },
+  {
+   "date": "2026-12-10",
+   "event": "re-root to architecture 2 by the stump-architect on run 1's evidence (R117, R118): a stage-2 redesign in the v1 world was refused (its step families spanned 10 to 16 per cent, so a structural route one notch short, 8 to 14 per cent off, could not be put across a line by twice the spread, and the redesign would re-point a landed scaffold). New world Kowhai Mutual Bank (New Zealand, NZD), decision form the staging set (a book moves to lifetime measurement where its 2027 default rate exceeds 1.5 times its approval rate). Steps: S1 the district books after floods (the earlier flood's profile by months since the event), S2 the business books after the dollar's 2026 rise (each borrower's own foreign-currency share), step 3 the young books on the seasoning curve. core.py exit 0 (CORE PASS level 4, seed 3434, profile each; one hard step lost 58, both 30, reflex 30, rigorous 44, run routes 20 to 44, every one-notch-short structural route a wrong set); card v2 registered (guard check WARN, heart WARN, no --force; v1 in lineage); DESIGN_NOTE rewritten, precut.py exit 0 (103 checks, 0 FAIL, 2 WARN); prompt.txt drafted, voice-check PASS with WARNs. The v1 generator files (render, results, checks, verify, writeup and the rest) removed; the v1 target.zip, golden ZIP, golden/ and submission.md are the spent cut's and are replaced at stage 3."
   }
  ],
- "resume": "/build task34 from 2: the stump-architect redesigns the core on the run evidence (runs/run1.md, runs/triage.md, precedents R117 and R118), deciding between a stage-2 redesign of this world and a re-root; the heart BLOCK on the card is open either way. Run 2 and the rubric of the old cut are owed by the author and change nothing in the route.",
+ "resume": "/build task34 from 3",
  "precut": {
   "exit": 0,
-  "date": "2026-12-08",
-  "last_line": "PASS  task34: 122 checks, 0 FAIL, 0 WARN"
+  "date": "2026-12-10",
+  "last_line": "PASS  task34: 103 checks, 0 FAIL, 2 WARN"
  },
  "core": {
   "exit": 0,
-  "date": "2026-12-08",
+  "date": "2026-12-10",
   "last_line": "CORE PASS level 4  task34",
-  "seed": 3407
+  "seed": 3434
  },
  "level": 4,
  "guard_heart": {
-  "date": "2026-12-08",
-  "verdict": "BLOCK",
-  "against": {
-   "task33 v2": [
-    "ban.weight",
-    "ban.pattern",
-    "test.same_driver",
-    "ban.forum"
-   ],
-   "ag_task12 v3": [
-    "ban.org_family",
-    "ban.artifact"
-   ]
-  },
-  "ruling": "owed: the author's override (guard.py register --force with the reason in the card's notes) or a redraw of the core, before /approve; honest labels kept"
+  "date": "2026-12-10",
+  "verdict": "WARN",
+  "against": {},
+  "ruling": "architecture 2 registered without --force (guard.py check WARN, heart WARN); the v1 BLOCK against task33 v2 and ag_task12 v3 cleared by the redraw, no override"
  },
  "runs": {
-  "run1": {
-   "saved": "runs/run1.md",
-   "date": "2026-12-09",
-   "cut": "7af4d80",
-   "call": "the golden's six actions",
-   "steps": {
-    "1": "made (five of six in band)",
-    "2": "missed on all four figures, structure landed",
-    "3": "missed on five of six figures, basis landed"
-   }
-  },
-  "run2": "owed",
-  "rubric": "owed",
-  "history": [
-   {
+  "arch1": {
+   "run1": {
+    "saved": "runs/arch1_run1.md",
     "date": "2026-12-09",
-    "event": "run 1 pasted by the author and saved; it reached the call, so the bar fails whatever run 2 files; triage REDESIGN (runs/triage.md); reflexes R117 and R118 added to precedents.json"
-   }
-  ]
+    "cut": "7af4d80",
+    "call": "the golden's six actions",
+    "steps": {
+     "1": "made (five of six in band)",
+     "2": "missed on all four figures, structure landed",
+     "3": "missed on five of six figures, basis landed"
+    }
+   },
+   "run2": "owed",
+   "rubric": "owed",
+   "history": [
+    {
+     "date": "2026-12-09",
+     "event": "run 1 pasted by the author and saved; it reached the call, so the bar fails whatever run 2 files; triage REDESIGN (runs/arch1_triage.md); reflexes R117 and R118 added to precedents.json"
+    }
+   ]
+  },
+  "note": "architecture 1's platform run, kept as arch1_run1.md and arch1_triage.md; the new cut's runs go to run1.md and run2.md"
  }
 }
