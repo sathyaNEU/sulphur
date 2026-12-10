@@ -7,8 +7,9 @@
             campaign, the plan's 2027 dredge and the design depth
   levels    the policy's coastal alert levels, warning flows and surface-water thresholds
   rivers    each town's peaks paired with its river's upstream peaks (log flows), the former station codes mapped
-  rain      each gauge's storms (six hours without a tip), minute depths of 0.2 mm a tip on UTC (the loggers' UTC+1
-            spells put back, re-uploaded minutes dropped), the field checks (rates in mm/min put in mm/h), each
+  rain      each gauge's storms (six hours without a tip) from the tip times on UTC (the loggers' UTC+1 spells put
+            back, re-uploaded tips dropped), each storm's minutes rebuilt with core.minutes_from_tips (and binned by the
+            minute, core.minutes_binned, the referee's rival), the field checks (rates in mm/min put in mm/h), each
             gauge's pivot renewal, and Glenarrow's weighing gauge storm by storm
 """
 import csv
@@ -207,16 +208,15 @@ def rain(tgt=TGT):
             for r in assets if r["Gauge"].startswith("RG-")}
     tips, dups, shifted = {}, 0, 0
     for r in _rows("rain_gauge_tips.csv", tgt):
-        t = _t(r["logged_at"])
+        t = dt.datetime.strptime(r["tipped_at"], "%Y-%m-%d %H:%M:%S").replace(tzinfo=UTC)
         if r["logger_clock"] != "UTC":
             t -= dt.timedelta(hours=int(r["logger_clock"].replace("UTC", "")))
             shifted += 1
-        g = town_of[r["gauge_id"]]
-        d = tips.setdefault(g, {})
+        d = tips.setdefault(town_of[r["gauge_id"]], set())
         if t in d:
             dups += 1
             continue
-        d[t] = int(r["tips"])
+        d.add(t)
     chk = {}
     for r in _rows("rain_gauge_field_checks.csv", tgt):
         rate = float(r["test_rate"])
@@ -229,15 +229,17 @@ def rain(tgt=TGT):
     wst = _storms(wmin)
     out = {}
     for g, d in tips.items():
-        st = _storms(d)
-        L = max(len(range(int((s[-1] - s[0]).total_seconds() // 60) + 1)) for s in st)
-        rec = np.zeros((len(st), max(L, 60)))
+        st = _storms({t: 1 for t in d})
+        recs, bins = [], []
         t = np.zeros(len(st))
         true60 = np.full(len(st), np.nan)
         for i, s in enumerate(st):
+            m0 = s[0].replace(second=0)
+            tt = np.array([(x - m0).total_seconds() / 60.0 for x in s])
+            nmin = int(math.ceil(tt[-1])) + 60
+            recs.append(C.minutes_from_tips(tt, nmin))
+            bins.append(C.minutes_binned(tt, nmin))
             t[i] = dyear(s[0])
-            for m in s:
-                rec[i, int((m - s[0]).total_seconds() // 60)] = 0.2 * d[m]
             if g == "G" and wst:
                 lo, hi = s[0] - dt.timedelta(hours=6), s[-1] + dt.timedelta(hours=6)
                 hit = [ws for ws in wst if ws[-1] >= lo and ws[0] <= hi]
@@ -247,8 +249,14 @@ def rain(tgt=TGT):
                     for m in mins:
                         a[int((m - mins[0]).total_seconds() // 60)] = wmin[m]
                     true60[i] = float(C.max60(a[None, :])[0])
+        L = max(len(x) for x in recs)
+        rec = np.zeros((len(st), L))
+        rec_bin = np.zeros((len(st), L))
+        for i, (a, b) in enumerate(zip(recs, bins)):
+            rec[i, :a.size] = a
+            rec_bin[i, :b.size] = b
         c = sorted(chk[g])
-        out[g] = {"t": t, "rec": rec, "true60": true60, "inst": inst[g],
+        out[g] = {"t": t, "rec": rec, "rec_bin": rec_bin, "true60": true60, "inst": inst[g],
                   "chk_t": np.array([a for a, _, _ in c]), "chk_i": np.array([b for _, b, _ in c]),
                   "chk_v": np.array([v for _, _, v in c])}
     return out, {"duplicates": dups, "shifted": shifted, "weighing_storms": len(wst)}

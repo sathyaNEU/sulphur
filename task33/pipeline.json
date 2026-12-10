@@ -9,7 +9,7 @@
  "updated": "2026-12-10",
  "doctrine": "throughout",
  "architecture": 3,
- "resume": "/build task33 from 3 (architecture 3), blocked on the coordinator's ruling: core.py on the cut pack fails corelib's referee row (Glenarrow's weighing gauge, 2021 to 2026: truth 2046.0, golden 2058.2 off 12.2, the mean loss on the hour 2035.3 off 10.7) and the F6 battery member 'free log-linear wear, empirical tail' reads 5.267 against core's band top 5.088, both from the 0.2 mm tips binned per minute (the per-minute inversion over-corrects lumpy minutes); tested option: log each tip's time and spread each 0.2 mm over its inter-tip interval (world figures restored: F5 5.725, F6 4.790, referee 2052.9 against 2053.8). Written for architecture 3: world.py, pack.py, docs.py, build.py, reader.py, results.py (the core-on-pack runner); owed: checks.py, verify.py, deliver.py, writeup.py, metadata.py, figures.json, effort.json, submission.md, metadata.json, golden/",
+ "resume": "stage 4: leak reader and determinism judge (architecture 3 built; flag for the judge: the coastal counts are read on core's exact high-water pattern, and the verifier's own harmonic fit carried to 2027 puts Brackley Quay at 4.945 and Carran at 4.988, under F1's and F2's floors 5.005 and 5.089, while the office's tables rescaled give 5.159 and 5.167 inside; list unchanged on both)",
  "history": [
   {
    "date": "2026-12-07",
@@ -106,6 +106,10 @@
   {
    "date": "2026-12-10",
    "event": "stage 3 opened (build thread, Opus 5.5): architecture 2's target/, golden/, target.zip and task33_golden.zip removed; world.py, pack.py, docs.py, build.py, reader.py and results.py rewritten; the pack built (17 files, tides 41,865 rows, rain tips 194,954 rows); core.main() run on the pack through reader.py: the call, the lattice and every price hold (F1 5.21, F2 5.51, F3 4.50, F4 6.27, F5 5.85, F6 4.91, each inside core's band), but corelib's referee row FAILS on the pack (golden off 12.2 against the mean loss on the hour off 10.7) and F6's battery member V3[11] lands 5.267 over core's band top 5.088, both from the minute-binned 0.2 mm tips; stopped and reported to the coordinator per the brief, nothing adjusted"
+  },
+  {
+   "date": "2026-12-10",
+   "event": "stage 3 built on the tip-time ruling (7acb46e): pack.py ships one row per tip, reader.py rebuilds minutes with minutes_from_tips, results.py carries rec_bin; core.py on the pack CORE PASS level 5, referee golden off 0.52 mm (rivals 9.69 to 109.95), the checks' average loss on the hour outside F5 and F6 (Carran 6.08, Elmsford 5.23); F1 5.21, F2 5.51, F3 4.50, F4 6.27, F5 5.73, F6 4.80, list Arnmouth, Brackley Quay, Carran, Elmsford and Hallowmoss; checks.py 80 assertions (1 WARN S5 worn-bucket scale), verify.py independent (F3 to F6 exact, F1 5.159 and F2 5.167 on the tables route; WARN on the own-fit route), deliver.py, writeup.py, metadata.py written; effort.py --check-note exit 0 (reflex 10, two steps lost 35); gates.py --full 0 FAIL, 5 WARN (leak REVIEW, stump run1.md of architecture 2 on file, heart card WARNs, checks S5, verify coastal own-fit); audit_containers PASS; zips not cut"
   }
  ],
  "analysis_type": "Data Quality, Monitoring & Alerting",
@@ -130,20 +134,22 @@
   "note": "in place: 104 checks, 2 FAIL, both read architecture 2 files the caller told the architect to leave (generator/checks.py asserts SF12 to SF27; generator/effort.json fails effort.py); on a copy without those two files: 105 checks, 0 FAIL, 2 WARN (checks.py and effort.json not written yet). The build's rewrite of checks.py and effort.json, or removing the two stale files, clears both rows."
  },
  "runs": {
-  "run1": {
-   "file": "runs/run1.md",
-   "saved": "2026-12-10",
-   "score": null,
-   "call": "North Arm and Harbour Entrance (missed: golden East Passage and North Arm)",
-   "steps": {
-    "1": "made (hard): avg dark hours 9/9 in band on full spell (8/9 on in-year share, North Arm 518.5 under 541.0); year just ended 9/9",
-    "2": "missed (hard): maker's pair 11.85/12.15 V on every lantern and the year just ended's logged union hours; 2027-28 2/9 in band (East Passage 964.7 against 2,741 to 3,743), year just ended 2/9 (East Passage 587.2, the hurried read's 587)",
-    "3": "rates in band (beacon 0.482, buoy 0.678) but district outages 5/9 (Marina 87.2, North Arm 94.0, Kelp 70.3, Outer Banks 21.3 above band): a band inconsistency, not an analytical miss"
+  "architecture_2": {
+   "run1": {
+    "file": "runs/arch2/run1.md",
+    "saved": "2026-12-10",
+    "score": null,
+    "call": "North Arm and Harbour Entrance (missed: golden East Passage and North Arm)",
+    "steps": {
+     "1": "made (hard): avg dark hours 9/9 in band on full spell (8/9 on in-year share, North Arm 518.5 under 541.0); year just ended 9/9",
+     "2": "missed (hard): maker's pair 11.85/12.15 V on every lantern and the year just ended's logged union hours; 2027-28 2/9 in band (East Passage 964.7 against 2,741 to 3,743), year just ended 2/9 (East Passage 587.2, the hurried read's 587)",
+     "3": "rates in band (beacon 0.482, buoy 0.678) but district outages 5/9 (Marina 87.2, North Arm 94.0, Kelp 70.3, Outer Banks 21.3 above band): a band inconsistency, not an analytical miss"
+    },
+    "verdict": "stumped on the call by one hard step (step 2) alone; does not show two hard steps lost"
    },
-   "verdict": "stumped on the call by one hard step (step 2) alone; does not show two hard steps lost"
-  },
-  "run2": null,
-  "rubric": null
+   "run2": null,
+   "rubric": null
+  }
  },
  "loops": 0,
  "architecture_2_record": {

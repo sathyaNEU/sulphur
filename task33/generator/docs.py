@@ -37,7 +37,7 @@ P = WD.PEOPLE
 GMT = dt.timezone.utc
 BST = dt.timezone(dt.timedelta(hours=1))
 OFFICE = [
-    (F["dredge"], "LFPA Hydrographic", P["harbour"], "2012-11-14T09:20:00Z", "2026-10-07T15:41:26Z"),
+    (F["dredge"], "LFPA Hydrographic", P["harbour"], "2015-02-03T09:20:00Z", "2026-10-07T15:41:26Z"),
     (F["rreg"], P["hydrometry"], P["hydrometry"], "2019-02-04T10:05:00Z", "2026-12-15T11:22:47Z"),
     (F["assets"], P["hydrometry"], "Burnfoot Environmental", "2016-08-23T13:40:00Z", "2026-12-18T09:03:12Z"),
     (F["defence"], "Coastal Engineering", "Coastal Engineering", "2023-04-03T08:55:00Z", "2026-11-27T16:14:05Z"),
@@ -195,7 +195,7 @@ def manual(out):
     s = [
         Paragraph("CORVALE INSTRUMENTS LTD", h2),
         Paragraph("TB-200 and TB-200S Tipping Bucket Rain Gauges: Installation, Calibration and Maintenance", h1),
-        p("Manual M-TB200, issue 4, March 2018"),
+        p("Manual M-TB200, issue 5, May 2024"),
         Spacer(1, 4),
         Paragraph("1. Specification", h2),
         _grid(spec, [36, 62, 62], cell, hdr),
@@ -224,8 +224,8 @@ def manual(out):
     ]
     O.build(os.path.join(out, F["manual"]), s, title="TB-200 and TB-200S Tipping Bucket Rain Gauges",
             author="Corvale Instruments", subject="Installation, calibration and maintenance",
-            footer="M-TB200 issue 4 | Corvale Instruments Ltd", created=dt.datetime(2018, 3, 5, 9, 12, 0, tzinfo=GMT),
-            modified=dt.datetime(2018, 3, 9, 16, 30, 0, tzinfo=GMT))
+            footer="M-TB200 issue 5 | Corvale Instruments Ltd", created=dt.datetime(2024, 5, 13, 9, 12, 0, tzinfo=BST),
+            modified=dt.datetime(2024, 5, 20, 15, 30, 0, tzinfo=BST))
 
 
 # ------------------------------------------------------------------------------------------ workbooks

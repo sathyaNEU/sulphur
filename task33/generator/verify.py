@@ -1,213 +1,344 @@
-"""An independent recompute from the shipped files alone, with pandas and none of the generator's code: the assembly
-counts, the authority's own reading of the record (each unmonitored outage from its logged report or round find to
-its repair, each monitored lantern on its logged faults and disconnects) by district, the plain outage rates by
-structure, the monthly return's year against that reading, and the golden workbook's figures against figures.json.
+"""The independent verifier: reads only the bundle (target/, golden/, submission.md) with pandas, on its own code path
+(no import of core.py, reader.py or results.py), recomputes F1 to F6 and every town's three expected counts, and
+reads back the golden CSV and workbook and the filed sentences the pinning list homes.
 
-    python3 task33/generator/verify.py
+    python3 task33/generator/verify.py      -> exit 0 when every graded figure lands in its band and the list agrees
+
+Its own estimators, written from the policy's definitions and the field's methods:
+  coastal   a harmonic analysis of the high waters on the astronomical periods (the M2 nodal factor, spring-neap,
+            anomalistic and declinational months), each calendar quarter's amplitude scale
+            regressed on the channel depth the dredging log and surveys give, read at the 2027 plan; skew surges by
+            October-to-March season with an exponential tail past the 97th percentile, summed over 2027's high waters:
+            the office's 2027 tables rescaled from its 2022 amplitude to the 2027 amplitude (the harmonic fit's own
+            pattern carried forward is printed as a second form, WARN when it leaves a band)
+  river     the town peaks (72-hour rule) paired with the upstream peaks 0 to 48 hours before, the town record carried
+            back by the line of organic correlation, the town-only floods by a normal fit over the town's own years
+  rain      the tips on UTC, re-sent rows dropped, storms at six hours, minutes rebuilt by spreading each tip over its
+            interval, the loss anchored at the manual's figure at the pivot renewal and growing straight to the
+            checks, inverted minute by minute, the 60-minute maxima with an exponential tail over 0.55 of the threshold
 """
 import json
+import math
 import os
-import sqlite3
+import re
+import subprocess
 import sys
 
 import numpy as np
 import pandas as pd
-from openpyxl import load_workbook
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK = os.path.dirname(HERE)
 TGT = os.path.join(TASK, "target")
 GOLD = os.path.join(TASK, "golden")
-FIG = json.load(open(os.path.join(HERE, "figures.json")))
-REC0, FWD0, Y0 = pd.Timestamp("2019-10-01"), pd.Timestamp("2027-10-01"), pd.Timestamp("2026-10-01")
+BASE = pd.Timestamp("2000-01-01")
+YEARDAYS = 365.2425
+M2_H = 12.4206012
 FAILS = []
 
 
-def ok(name, cond, detail=""):
-    print("%s  %-62s %s" % ("PASS" if cond else "FAIL", name, detail))
+def ok(cond, msg):
+    print("%s  %s" % ("PASS" if cond else "FAIL", msg))
     if not cond:
-        FAILS.append(name)
+        FAILS.append(msg)
 
 
-def close(a, b, tol):
-    return all(abs(a[k] - b[k]) <= tol for k in b)
+def dec(ts):
+    return 2000.0 + (pd.to_datetime(ts) - BASE).dt.total_seconds().to_numpy() / 86400.0 / YEARDAYS \
+        if isinstance(ts, pd.Series) else 2000.0 + (pd.Timestamp(ts) - BASE).total_seconds() / 86400.0 / YEARDAYS
+
+
+def pdf(name):
+    return " ".join(subprocess.run(["pdftotext", "-layout", os.path.join(TGT, name), "-"], capture_output=True,
+                                   text=True).stdout.split())
+
+
+def sheet(name, header_first):
+    raw = pd.read_excel(os.path.join(TGT, name), sheet_name=0, header=None)
+    i = int(raw.index[raw[0] == header_first][0])
+    df = raw.iloc[i + 1:].copy()
+    df.columns = raw.iloc[i].tolist()
+    return df[df[header_first].notna()]
+
+
+# ----------------------------------------------------------------------------------------------- the policy
+POL = pdf("flood_warning_policy_2027.pdf")
+LINE = float(re.search(r"(\d+\.\d) or more flood alerts", POL).group(1))
+TOWNS = ["Arnmouth", "Brackley Quay", "Carran", "Dunlin Bay", "Elmsford", "Fennick", "Glenarrow", "Hallowmoss"]
+AL = {t: float(v) for t, v in re.findall(r"(%s) LF-TG\d+ [A-Za-z ]+? (\d\.\d\d)" % "|".join(TOWNS), POL)}
+WF = {t: float(v) for t, v in re.findall(r"(%s) \d{6} [A-Za-z ]+? (\d+\.\d)\b" % "|".join(TOWNS), POL)}
+TH = {t: float(v) for t, v in re.findall(r"(%s) RG-[A-Z]{3} [A-Za-z ]+? (\d+\.\d)\b" % "|".join(TOWNS), POL)}
+
+
+# ----------------------------------------------------------------------------------------------- coastal
+def node_factor(t):
+    """the M2 nodal factor f = 1.0004 - 0.0373 cos N, N the longitude of the moon's ascending node (Meeus)."""
+    T = (np.asarray(t, float) - 2000.0) / 100.0
+    N = np.radians(125.04452 - 1934.136261 * T)
+    return 1.0004 - 0.0373 * np.cos(N)
+
+
+def basis(t, parity):
+    """the high-water pattern within a quarter: spring-neap, anomalistic month, the declinational inequality."""
+    days = (t - 2000.0) * YEARDAYS
+    sn = 2 * np.pi * days / 14.7653
+    pg = 2 * np.pi * days / 27.5546
+    dc = 2 * np.pi * days / 13.6608
+    cols = [np.ones_like(t), np.cos(sn), np.sin(sn), np.cos(pg), np.sin(pg), parity * np.cos(dc), parity * np.sin(dc)]
+    return np.stack(cols, 1)
+
+
+def coastal():
+    reg = pd.read_csv(os.path.join(TGT, "tide_gauge_register.csv"))
+    off = {(r.station_id, r.datum): r.datum_above_chart_datum_m for r in reg.itertuples()}
+    site = {r.station_id: r.site for r in reg.itertuples()}
+    town_of = {s: next(t for t in TOWNS if n.startswith(t)) for s, n in site.items()}
+    hw = pd.read_csv(os.path.join(TGT, "tide_gauge_high_waters.csv"))
+    n0 = len(hw)
+    hw = hw.drop_duplicates(["station_id", "high_water_utc"])
+    hw["h"] = hw["height_m"] + [off[(a, b)] for a, b in zip(hw.station_id, hw.datum)]
+    ts = pd.to_datetime(hw["high_water_utc"])
+    hw["t"] = dec(ts)
+    hours = (ts - BASE).dt.total_seconds().to_numpy() / 3600.0
+    hw["par"] = np.where(np.round(hours / M2_H).astype(np.int64) % 2 == 0, 1.0, -1.0)
+    hw["q"] = ts.dt.year.to_numpy() * 4 + (ts.dt.month.to_numpy() - 1) // 3
+    hw["winter"] = ts.dt.month.isin([10, 11, 12, 1, 2, 3]).to_numpy()
+    mm = pd.read_csv(os.path.join(TGT, "monthly_mean_sea_level.csv"))
+    mm["h"] = mm["mean_sea_level_m"] + [off[(a, b)] for a, b in zip(mm.station_id, mm.datum)]
+    mm["t"] = dec(pd.to_datetime(mm["month"] + "-15"))
+    # the channel: the declared depths after each capital campaign, silting at the surveys' rate
+    log = sheet("dredging_log.xlsx", "Campaign")
+    cap = log[log["Type"] == "capital"].sort_values("Completed")
+    camp = [(dec(pd.Timestamp(d)), float(v)) for d, v in zip(cap["Completed"], cap["Declared depth (m below CD)"])]
+    base = float(log[log["Type"] == "maintenance"]["Declared depth (m below CD)"].iloc[-1])
+    sv = pd.read_csv(os.path.join(TGT, "hydrographic_surveys.csv"))
+    sv["t"] = dec(pd.to_datetime(sv["survey_date"]))
+    el, lost = [], []
+    for t, d in zip(sv["t"], sv["mean_depth_below_cd_m"]):
+        prev = [c for c in camp if c[0] <= t]
+        if prev:
+            el.append(t - prev[-1][0])
+            lost.append(prev[-1][1] - d)
+    el, lost = np.array(el), np.array(lost)
+    silt = float(np.dot(el, lost) / np.dot(el, el))
+    m = re.search(r"maintained depth of ([\d.]+) m below chart datum from (\d+ \w+ \d{4})", pdf(
+        "port_dredging_plan_2027.pdf"))
+    plan = (dec(pd.Timestamp(m.group(2))), float(m.group(1)))
+
+    def depth(t, with_plan):
+        t = np.atleast_1d(np.asarray(t, float))
+        out = np.full(t.shape, base)
+        for tc, dc in camp + ([plan] if with_plan else []):
+            out = np.where(t >= tc, dc - silt * (t - tc), out)
+        return out
+
+    tab = pd.read_csv(os.path.join(TGT, "tide_tables_2027.csv"))
+    tab["ts"] = pd.to_datetime(tab["Date"] + " " + tab["Time (GMT)"].astype(str).str.zfill(4), format="%d/%m/%Y %H%M")
+    tab = tab[(tab["ts"] >= "2027-01-01") & (tab["ts"] < "2028-01-01")]
+    out, alt = {}, {}
+    for sid, g in hw.groupby("station_id"):
+        town = town_of[sid]
+        mg = mm[mm.station_id == sid]
+        b1, b0 = np.polyfit(mg["t"] - 2020.0, mg["h"], 1)
+        msl = lambda t: b0 + b1 * (np.asarray(t) - 2020.0)
+        nf = node_factor(g["t"].to_numpy())
+        y = (g["h"].to_numpy() - msl(g["t"].to_numpy())) / nf
+        X = basis(g["t"].to_numpy(), g["par"].to_numpy())
+        q = g["q"].to_numpy()
+        uq, inv = np.unique(q, return_inverse=True)
+        A = np.array([y[inv == i].mean() for i in range(uq.size)])
+        for _ in range(4):                                   # alternate the shape and each quarter's scale
+            cf, *_ = np.linalg.lstsq(X, y / A[inv], rcond=None)
+            shp = X @ cf
+            A = np.array([np.dot(y[inv == i], shp[inv == i]) / np.dot(shp[inv == i], shp[inv == i])
+                          for i in range(uq.size)])
+        qmid = (uq // 4) + ((uq % 4) * 3 + 1.5) / 12.0
+        tb = tab[tab["Port"] == town]
+        tf = dec(tb["ts"])
+        hf = np.round((tb["ts"] - BASE).dt.total_seconds().to_numpy() / 3600.0 / M2_H).astype(np.int64)
+        shp_f = (basis(tf, np.where(hf % 2 == 0, 1.0, -1.0)) @ cf) * node_factor(tf)
+        wf = tb["ts"].dt.month.isin([10, 11, 12, 1, 2, 3]).to_numpy()
+        if town == "Arnmouth":                              # outside the dredged reach: one analysis of the record
+            arec = np.full(y.size, A.mean())
+            afwd = np.full(tf.size, A.mean())
+        else:
+            dq = depth(qmid, False)
+            sl, ic = np.polyfit(dq, A, 1)
+            arec = ic + sl * depth(g["t"].to_numpy(), False)
+            afwd = ic + sl * depth(tf, True)
+        s = (y - arec * shp) * nf
+        # 2027's high waters: the office's 2027 predictions (its 2022 amplitude) rescaled to the 2027 amplitude; and,
+        # as a second form, the pattern of this harmonic fit carried forward
+        a_off = A[(qmid >= 2022) & (qmid < 2023)].mean()
+        th = tb["HW (m)"].to_numpy()
+        forms = {"tables": AL[town] - msl(tf) - (afwd / a_off) * (th - msl(tf)),
+                 "own fit": AL[town] - msl(tf) - afwd * shp_f}
+        for form, x in forms.items():
+            e = 0.0
+            for season in (True, False):
+                ss = np.sort(s[g["winter"].to_numpy() == season])
+                qv = ss[int(0.97 * ss.size)]
+                beta = float(np.mean(ss[ss > qv] - qv))
+                xx = x[wf == season]
+                emp = 1.0 - np.searchsorted(ss, xx, side="left") / ss.size
+                e += float(np.sum(np.where(xx > qv, 0.03 * np.exp(-(xx - qv) / beta), emp)))
+            (out if form == "tables" else alt)[town] = e
+    return out, {"rows": n0, "dropped": n0 - len(hw), "silt": silt, "plan": plan, "own fit": alt}
+
+
+# ----------------------------------------------------------------------------------------------- river
+def rivers():
+    reg = sheet("river_gauge_register.xlsx", "Station")
+    reg["Station"] = reg["Station"].astype(str)
+    alias = {str(f): s for f, s in zip(reg["Former code"], reg["Station"]) if isinstance(f, str)}
+    pk = pd.read_csv(os.path.join(TGT, "river_peaks.csv"), dtype={"station": str})
+    pk["station"] = pk["station"].map(lambda s: alias.get(s, s))
+    pk["ts"] = pd.to_datetime(pk["peak_time_utc"])
+    out = {}
+    for town, wq in WF.items():
+        tcode = re.search(r"%s (\d{6})" % town, POL).group(1)
+        river = reg.loc[reg["Station"] == tcode, "River"].iloc[0]
+        ucode = reg.loc[(reg["River"] == river) & (reg["Station"] != tcode), "Station"].iloc[0]
+        tp = pk[pk.station == tcode].sort_values("ts")[["ts", "peak_flow_m3s"]].to_numpy()
+        merged = []
+        for t, q in tp:
+            if merged and (t - merged[-1][0]) < pd.Timedelta(hours=72):
+                if q > merged[-1][1]:
+                    merged[-1] = [t, q]
+            else:
+                merged.append([t, q])
+        up = pk[pk.station == ucode].sort_values("ts")
+        ut, uq = up["ts"].to_numpy(), up["peak_flow_m3s"].to_numpy()
+        pairs, alone, used = [], [], set()
+        for t, q in merged:
+            lag = (np.datetime64(t) - ut) / np.timedelta64(1, "h")
+            j = np.where((lag > 0) & (lag <= 48))[0]
+            if j.size:
+                used.add(int(j[-1]))
+                pairs.append((math.log(uq[j[-1]]), math.log(q), pd.Timestamp(ut[j[-1]]).year))
+            else:
+                alone.append((math.log(q), pd.Timestamp(t).year))
+        start = pd.Timestamp(reg.loc[reg["Station"] == tcode, "Record from"].iloc[0]).year
+        y0 = pd.Timestamp(reg.loc[reg["Station"] == ucode, "Record from"].iloc[0]).year + 1
+        years = 2027 - y0
+        wl = math.log(wq)
+        sf = lambda w, m, s: 0.5 * math.erfc((w - m) / s / math.sqrt(2))
+        P = np.array([(a, b) for a, b, _ in pairs])
+        yc = np.array([a for a, _ in alone])
+        if start <= y0:                                     # a long town record: its own 40 years
+            ye = P[:, 1]
+            nyr_c = years
+        else:
+            x0, y0_ = P[:, 0], P[:, 1]
+            xl = np.array([math.log(uq[i]) for i in range(ut.size) if i not in used
+                           and pd.Timestamp(ut[i]).year < start])
+            yl = y0_.mean() + y0_.std(ddof=1) / x0.std(ddof=1) * (xl - x0.mean())
+            ye = np.concatenate([y0_, yl])
+            nyr_c = 2027 - start
+        e = ye.size / years * sf(wl, ye.mean(), ye.std(ddof=1)) + yc.size / nyr_c * sf(wl, yc.mean(), yc.std(ddof=1))
+        out[town] = e
+    return out
+
+
+# ----------------------------------------------------------------------------------------------- rain
+def rain():
+    assets = sheet("rain_gauge_asset_register.xlsx", "Gauge")
+    assets = assets[assets["Gauge"].str.startswith("RG-")]
+    town_of = dict(zip(assets["Gauge"], assets["Town"]))
+    renewal = {t: dec(pd.Timestamp(d)) for t, d in zip(assets["Town"], assets["Pivot assembly last replaced"])}
+    tips = pd.read_csv(os.path.join(TGT, "rain_gauge_tips.csv"))
+    shift = tips["logger_clock"].str.replace("UTC", "").replace("", "0").astype(int)
+    tips["ts"] = pd.to_datetime(tips["tipped_at"]) - pd.to_timedelta(shift, unit="h")
+    n0 = len(tips)
+    tips = tips.drop_duplicates(["gauge_id", "ts"]).sort_values(["gauge_id", "ts"])
+    chk = pd.read_csv(os.path.join(TGT, "rain_gauge_field_checks.csv"))
+    chk["rate"] = np.where(chk["test_rate"] < 10, chk["test_rate"] * 60.0, chk["test_rate"])
+    chk["t"] = dec(pd.to_datetime(chk["check_date"]) + pd.Timedelta(hours=12))
+    out = {}
+    for gid, g in tips.groupby("gauge_id"):
+        town = town_of[gid]
+        c = chk[chk.gauge_id == gid]
+        age = np.maximum(c["t"].to_numpy() - renewal[town], 0.0)
+        i = c["rate"].to_numpy()
+        z = (c["depth_per_100_tips_mm"].to_numpy() / 100.0) / 0.2 - 1.0 - 0.001 * i
+        wr = float(np.dot(z, i * age) / np.dot(i * age, i * age))
+        ts = g["ts"].reset_index(drop=True)
+        gap = ts.diff().dt.total_seconds().fillna(1e9) > 360 * 60
+        sid = gap.cumsum()
+        peaks = []
+        for _, s in ts.groupby(sid):
+            m0 = s.iloc[0].floor("min")
+            tt = (s - m0).dt.total_seconds().to_numpy() / 60.0
+            nmin = int(math.ceil(tt[-1])) + 60
+            rec = np.zeros(nmin)
+            rec[int(min(np.floor(tt[0]), nmin - 1))] += 0.2
+            if tt.size > 1:
+                rec += np.diff(np.interp(np.arange(nmin + 1, dtype=float), tt, 0.2 * np.arange(1, tt.size + 1)))
+            k = 0.001 + wr * max(dec(s.iloc[0]) - renewal[town], 0.0)
+            d = rec / np.maximum(1.0 - 60.0 * k * rec, 0.2)
+            cs = np.concatenate([[0.0], np.cumsum(d)])
+            peaks.append(float(np.max(cs[60:] - cs[:-60])) if cs.size > 60 else float(cs[-1]))
+        v = np.array(peaks)
+        T = TH[town]
+        u = 0.55 * T
+        ex = v[v >= u] - u
+        out[town] = ex.size / 15.0 * math.exp(-(T - u) / float(np.mean(ex)))
+    return out, {"rows": n0, "dropped": n0 - len(tips)}
 
 
 def main():
-    reg = pd.read_csv(os.path.join(TGT, "aids_register.csv"))
-    fr = pd.read_csv(os.path.join(TGT, "fault_reports.csv"), dtype={"aid": str})
-    rr = pd.read_csv(os.path.join(TGT, "inspection_rounds.csv"))
-    ais = pd.read_csv(os.path.join(TGT, "ais_passages_nightly.csv"))
-    alm = pd.read_csv(os.path.join(TGT, "harbour_almanac_2019-2029.csv"), parse_dates=["date"])
-    lf = pd.read_csv(os.path.join(TGT, "lantern_faults.csv"), parse_dates=["night_of", "cleared_date"])
-    con = sqlite3.connect(os.path.join(TGT, "lantern_telemetry.sqlite"))
-    tel = pd.read_sql("SELECT unit_serial, status, fw FROM nightly", con)
-    con.close()
-    A = FIG["assembly"]
-
-    # the hours of darkness, cumulated night by night from 1 October 2019
-    alm = alm[alm["date"] >= REC0].reset_index(drop=True)
-    cum = np.concatenate([[0.0], np.cumsum(alm["darkness_hours"].values)])
-    night = lambda ts: ((pd.to_datetime(ts) - REC0).dt.days).values  # noqa: E731
-    T, T0 = (FWD0 - REC0).days, (Y0 - REC0).days
-
-    # ---------------------------------------------------------------- the fault log, deduplicated
-    fr["aid_no"] = fr["aid"].str.split("/").str[-1].astype(int)
-    fr["logged"] = pd.to_datetime(fr["logged_local"])
-    fr = fr.sort_values("logged")
-    out = fr.drop_duplicates(["aid_no", "repaired_date"], keep="first").copy()
-    ok("V1 fault tickets, desks, second copies, outages", len(fr) == A["fault tickets"]
-       and (fr["desk"] == "VTS Corran").sum() == A["VTS tickets"] and len(fr) - len(out) == A["second desk copies"]
-       and len(out) == FIG["outages logged"], "%d tickets, %d outages" % (len(fr), len(out)))
-    ok("V2 outages reported and found", (out["source"] == "inspection round").sum() == FIG["outages found"]
-       and (out["source"] != "inspection round").sum() == FIG["outages reported"])
-    ok("V3 aid numbers carried with the district prefix", fr["aid"].str.contains("/").sum() == A["prefixed aid numbers"])
-    out = out.merge(reg[["aid_no", "district", "structure", "monitoring"]], on="aid_no", how="left")
-    ok("V4 every outage on an unmonitored light of the register", out["monitoring"].eq("none").all())
-    out["d"] = night(out["logged"].dt.normalize())
-    out["r"] = night(out["repaired_date"])
-    out["h"] = cum[out["r"]] - cum[out["d"]]
-    a, b = np.maximum(out["d"], T0), np.minimum(out["r"], T)
-    out["hw"] = np.where(b > a, cum[np.clip(b, 0, None)] - cum[np.clip(a, 0, None)], 0.0)
-
-    # ---------------------------------------------------------------- rounds, traffic, telemetry
-    ok("V5 round visits and visits found unlit", len(rr) == A["round visits"]
-       and int((rr["found"] == "unlit").sum()) == A["visits found unlit"], "%d visits" % len(rr))
-    ok("V6 AIS rows and nights on the backup receiver", len(ais) == A["AIS rows"]
-       and ais.loc[ais["receiver"] != "Corran Hill", "night_of"].nunique() == A["AIS nights on the backup receiver"])
-    fw = tel[tel["fw"] == "3.2.0"]
-    ok("V7 telemetry nights, LIT nights, the firmware batch", len(tel) == A["telemetry nights"]
-       and (tel["status"] == "LIT").sum() == A["telemetry nights logged LIT"]
-       and len(fw) == A["telemetry nights on firmware 3.2.0"] and fw["unit_serial"].nunique() == A["lanterns on firmware 3.2.0"])
-    lv = lf["event"] == "low-voltage disconnect"
-    ok("V8 lamp and controller faults, low-voltage disconnects", (~lv).sum() == A["lamp and controller faults"]
-       and lv.sum() == A["low-voltage disconnects"])
-
-    # ---------------------------------------------------------------- the authority's reading, by district
-    R = FIG["routes"]["S1+S2"]["figures"]
-    mdt = out.groupby("district")["h"].mean().round(1).to_dict()
-    ok("V9 hours dark per logged outage, from report or find to repair", close(mdt, R["mdt"], 0.15),
-       "North Arm %.1f against %.1f" % (mdt["North Arm"], R["mdt"]["North Arm"]))
-    win = out.groupby("district")["hw"].sum().to_dict()
-    ok("V10 logged dark hours of unmonitored lights in the year just ended", close(win, R["win"], 1.5),
-       "North Arm %.0f against %d" % (win["North Arm"], R["win"]["North Arm"]))
-    last = out[(out["d"] >= T0) & (out["d"] < T)].groupby("district").size().to_dict()
-    ok("V11 last year's logged outages", close(last, FIG["wrong counts"]["last year's logged outages"], 0))
-    lf = lf.merge(reg[["aid_no", "district"]], on="aid_no", how="left")
-    s, r = night(lf["night_of"]), night(lf["cleared_date"])
-    lf["h"] = np.where(lv, lf["dark_hours"], cum[r] - cum[s])
-    a, b = np.maximum(s, T0), np.minimum(r, T)
-    lf["hw"] = np.where(lv, np.where((s >= T0) & (s < T), lf["dark_hours"], 0.0),
-                        np.where(b > a, cum[np.clip(b, 0, None)] - cum[np.clip(a, 0, None)], 0.0))
-    mon = (lf.groupby("district")["h"].sum() / 8.0 * 366 / 365.25).to_dict()
-    ok("V12 the record's logged monitored hours a year, carried to 2027-28", close(mon, R["mon"], 1.5),
-       "East Passage %.0f against %d" % (mon["East Passage"], R["mon"]["East Passage"]))
-    monw = lf.groupby("district")["hw"].sum().to_dict()
-    ok("V13 logged monitored hours in the year just ended", close(monw, R["monw"], 1.5),
-       "East Passage %.0f against %d" % (monw["East Passage"], R["monw"]["East Passage"]))
-
-    # ---------------------------------------------------------------- the plain rates by structure
-    um = reg[reg["monitoring"] == "none"]
-    lit = {}
-    for st in ("beacon", "buoy"):
-        o = out[out["structure"] == st]
-        dark = (np.minimum(o["r"], T) - o["d"]).clip(lower=0).sum()
-        n = (um["structure"] == st).sum()
-        lit[st] = round(len(o) / (n * T - dark) * 365.25, 3)
-    vr = FIG["valid routes"]["rates"]["simple, lit nights, whole record"]
-    ok("V14 outages per lit year by structure, counted plainly", abs(lit["beacon"] - vr[0]) <= 0.001
-       and abs(lit["buoy"] - vr[1]) <= 0.001, "%.3f and %.3f" % (lit["beacon"], lit["buoy"]))
-
-    # ---------------------------------------------------------------- the monthly return against that reading
-    wb = load_workbook(os.path.join(TGT, "availability_returns_2019-2027.xlsx"), read_only=True)
-    ret = pd.DataFrame(list(wb["Monthly return"].iter_rows(min_row=5, values_only=True)),
-                       columns=["month", "district", "cat", "aids", "ah", "u", "pct", "tgt", "within"])
-    ret = ret[ret["month"].notna()]
-    yr = ret[pd.to_datetime(ret["month"]) >= Y0].groupby("district")["u"].sum()
-    mine = {k: win[k] + monw[k] for k in win}
-    ok("V15 the monthly return's year just ended equals the logged reading", all(
-        abs(yr[k] - mine[k]) <= max(2.0, 0.001 * mine[k]) for k in mine),
-       "North Arm %.1f against %.1f" % (yr["North Arm"], mine["North Arm"]))
-
-    # ---------------------------------------------------------------- the fork table's rows from SF20, on the pack
-    RP = FIG["repair"]
-    two = ["Harbour Entrance", "Main Channel"]
-    v2 = fr[fr["desk"] == "VTS Corran"].merge(reg[["aid_no", "district"]], on="aid_no")
-    v2 = v2[v2["district"].isin(two)]
-    code = {"Harbour Entrance": "HEN", "Main Channel": "MCH"}
-    a2 = ais[ais["district"].isin([code[n] for n in two])]
-    pc = RP["pooled report chance"]["pilot check"]
-    ok("V17 SF10 and SF21: pilots' share of the desk reports and of the passages in Harbour Entrance and Main Channel",
-       len(v2) == pc["desk reports"] and (v2["source"] == "pilot report").sum() == pc["pilot reports"]
-       and a2.loc[a2["class"] == "pilot", "passages"].sum() == pc["pilot passages"]
-       and a2["passages"].sum() == pc["passages"],
-       "%d of %d reports, %d of %d passages" % ((v2["source"] == "pilot report").sum(), len(v2),
-                                                 a2.loc[a2["class"] == "pilot", "passages"].sum(), a2["passages"].sum()))
-    fl = lf[~lv]
-    tl = reg[reg["monitoring"] == "telemetry"].groupby("district").size()
-    den = alm.loc[(alm["date"] >= FWD0) & (alm["date"] < FWD0 + pd.Timedelta(days=366)), "darkness_hours"].sum()
-    fh = fl.groupby("district")["h"].sum()
-    mo = {n: fh.get(n, 0.0) / (tl[n] * 8.0) * 366 / 365.25 for n in tl.index}
-    once = {n: tl[n] * mo[n] + RP["2027-28 save and disconnect hours"][n] * (1 - mo[n] / den) for n in tl.index}
-    S2 = FIG["steps"]["mon"]
-    ok("V18 SF20: 2027-28 monitored hours are the expected fault hours plus the save and disconnect hours outside them",
-       all(abs(once[n] - S2[n]["golden"]) <= 1.0 for n in tl.index),
-       "East Passage %.1f against %d" % (once["East Passage"], S2["East Passage"]["golden"]))
-    s, r = night(fl["night_of"]), night(fl["cleared_date"])
-    a, b = np.maximum(s, T0), np.minimum(r, T)
-    fn_h = pd.Series(np.where(b > a, cum[np.clip(b, 0, None)] - cum[np.clip(a, 0, None)], 0.0),
-                     index=fl.index).groupby(fl["district"]).sum()
-    yj = {n: FIG["steps"]["monw"][n]["golden"] for n in tl.index}
-    fs = RP["year just ended with FAULT-night save hours"]
-    ok("V19 SF25: the save hours a FAULT night would add sit inside the year's FAULT-night darkness",
-       all(-1.0 <= fs[n] - yj[n] <= fn_h.get(n, 0.0) + 1.0 for n in tl.index),
-       "Inner Basin %.1f added, %.1f FAULT-night hours" % (fs["Inner Basin"] - yj["Inner Basin"], fn_h.get("Inner Basin", 0.0)))
-    lvd = lf[lv].copy()
-    t = night(lvd["night_of"])
-    lvd = lvd[(t >= T0) & (t < T)]
-    room = ((cum[night(lvd["night_of"]) + 1] - cum[night(lvd["night_of"])]) - lvd["dark_hours"]).groupby(lvd["district"]).sum()
-    nl = RP["year just ended without LVD-night save hours"]
-    ok("V20 SF26: the save hours before a disconnect sit inside the LVD nights' lit hours of the year just ended",
-       all(-1.0 <= yj[n] - nl[n] <= room.get(n, 0.0) + 1.0 for n in tl.index) and yj["Kelp Bay"] - nl["Kelp Bay"] > 100,
-       "Kelp Bay %.1f kept, %.1f lit hours on LVD nights" % (yj["Kelp Bay"] - nl["Kelp Bay"], room.get("Kelp Bay", 0.0)))
-    con = sqlite3.connect(os.path.join(TGT, "lantern_telemetry.sqlite"))
-    nt = pd.read_sql("SELECT unit_serial, night_of, dusk_v, dawn_v, status, fw FROM nightly", con)
-    con.close()
-    sw = nt["fw"] == "3.2.0"
-    nt.loc[sw, ["dusk_v", "dawn_v"]] = nt.loc[sw, ["dawn_v", "dusk_v"]].values
-    full = nt[(nt["dusk_v"] >= 12.70) & (nt["dawn_v"] >= 12.32) & (nt["status"] == "LIT")]
-    ok("V21 SF22: full nights whose recorded drop is nil or negative, which a fit in the log of the drop must drop",
-       ((full["dusk_v"] - full["dawn_v"]) <= 0).sum() > 0,
-       "%d of %d full nights" % (((full["dusk_v"] - full["dawn_v"]) <= 0).sum(), len(full)))
-    tlr = reg[reg["monitoring"] == "telemetry"]
-    ok("V22 SF23: the register rates every lantern's panel to the nearest 5 W",
-       (tlr["panel_w"] % 5 == 0).all(), "%d lanterns" % len(tlr))
-    lowu = nt.groupby("unit_serial")["dawn_v"].min()
-    lowu = set(lowu[lowu < 12.30].index)
-    drop = nt[nt["unit_serial"].isin(lowu) & (nt["dusk_v"] < 12.75) & (nt["status"] != "LIT")]
-    ok("V23 SF24: the low lanterns' fitting nights include FAULT and LVD nights, which the LIT-only fit drops",
-       len(lowu) == FIG["step 2 fit"]["lanterns whose dawn volts went under 12.30"] and len(drop) > 0,
-       "%d low lanterns, %d such nights" % (len(lowu), len(drop)))
-    un = RP["unseen lanterns"]
-    units = set(nt["unit_serial"])
-    S2 = FIG["steps"]["mon"]
-    ok("V24 SF27: the lanterns never under 12.30 V counted from the telemetry; their depot-median 2027-28 hours inside "
-       "every band", len(units - lowu) == un["count"] and un["pair in the golden"] == [11.85, 12.15]
-       and all(S2[n]["band"][0] <= un["2027-28"][n] <= S2[n]["band"][1] for n in S2),
-       "%d of %d lanterns; East Passage %.1f in %s" % (len(units - lowu), len(units), un["2027-28"]["East Passage"],
-                                                      S2["East Passage"]["band"]))
-
-    # ---------------------------------------------------------------- the golden workbook
-    gw = load_workbook(os.path.join(GOLD, "aton_availability_2027-28_by_district.xlsx"), data_only=True)
-    first = gw.worksheets[0]
-    S = FIG["steps"]
-    rows = {r[0]: r for r in first.iter_rows(min_row=1, values_only=True) if r and r[0] in S["cnt"]}
-    ok("V16 the golden workbook's call sheet carries figures.json", len(rows) == 9 and all(
-        rows[n][3] == S["cnt"][n]["golden"] and rows[n][5] == S["mdt"][n]["golden"] for n in rows))
-    print()
-    print("%d FAIL" % len(FAILS))
-    sys.exit(1 if FAILS else 0)
+    F = json.load(open(os.path.join(HERE, "figures.json")))
+    G = F["figures"]
+    ok(LINE == 8.0 and len(AL) == 4 and len(WF) == 4 and len(TH) == 8,
+       "policy read back: line %.1f, %d alert levels, %d warning flows, %d thresholds" % (LINE, len(AL), len(WF), len(TH)))
+    co, cmeta = coastal()
+    rv = rivers()
+    rn, rmeta = rain()
+    ok(abs(cmeta["silt"] - F["tide"]["siltation m per year"]) < 0.01 and cmeta["plan"][1] == 11.5,
+       "channel: silt %.3f m a year, plan %.1f m" % (cmeta["silt"], cmeta["plan"][1]))
+    ok(cmeta["dropped"] == F["tide"]["duplicate rows"], "tide rows re-sent and dropped: %d" % cmeta["dropped"])
+    ok(rmeta["dropped"] == F["rain"]["duplicate tips"], "tip rows re-sent and dropped: %d" % rmeta["dropped"])
+    mine = {"F1": co["Brackley Quay"], "F2": co["Carran"], "F3": rv["Brackley Quay"], "F4": rv["Elmsford"],
+            "F5": rn["Carran"], "F6": rn["Elmsford"]}
+    for fid, v in mine.items():
+        lo, hi = G[fid]["band"]
+        ok(lo <= v <= hi, "%s independent %.3f, golden %.3f, band %.3f to %.3f" % (fid, v, G[fid]["golden"], lo, hi))
+    for fid, t in (("F1", "Brackley Quay"), ("F2", "Carran")):
+        v = cmeta["own fit"][t]
+        lo, hi = G[fid]["band"]
+        if not lo <= v <= hi:
+            print("WARN  %s with the 2027 pattern from this harmonic fit instead of the office's tables: %.3f, outside "
+                  "%.3f to %.3f (the coastal count moves about 10 per cent with 0.002 of spring-neap ratio)" % (fid, v, lo, hi))
+    tot = {t: co.get(t, 0.0) + rv.get(t, 0.0) + rn.get(t, 0.0) for t in TOWNS}
+    for t in TOWNS:
+        print("      %-14s coastal %.2f river %.2f surface %.2f total %.2f (golden %.2f)" % (
+            t, co.get(t, 0.0), rv.get(t, 0.0), rn.get(t, 0.0), tot[t], sum(F["towns raw"][t])))
+    call = sorted(t for t in TOWNS if tot[t] >= LINE)
+    ok(call == sorted(F["call"]), "independent list: %s" % ", ".join(call))
+    # read back the golden files
+    gc = pd.read_csv(os.path.join(GOLD, "flood_alerts_2027_by_town.csv"))
+    ok(list(gc["town"]) == TOWNS, "golden CSV: one row per town in the council's order")
+    for t, row in zip(gc["town"], gc.itertuples()):
+        raw = F["towns raw"][t]
+        ok(all(abs(a - round(b, 2)) < 1e-9 for a, b in zip(row[2:5], raw)) and abs(row[5] - round(sum(raw), 2)) < 1e-9,
+           "golden CSV row %s matches figures.json" % t)
+    wb = pd.read_excel(os.path.join(GOLD, "frequent_alert_list_2027.xlsx"), sheet_name=None, header=None)
+    first = list(wb)[0]
+    txt = " ".join(str(v) for v in wb[first].fillna("").to_numpy().ravel())
+    ok(first == "List 2027" and F["call sentence"] in txt, "workbook first sheet names the list")
+    ok(all(("%.2f" % G[f]["golden"]) in " ".join("%.2f" % v if isinstance(v, float) else str(v) for v in
+                                                 np.concatenate([w.to_numpy().ravel() for w in wb.values()]))
+           for f in G), "workbook carries F1 to F6 at two decimals")
+    plan_txt = pdf("port_dredging_plan_2027.pdf")
+    ok("design depth of 13.5 m" in plan_txt and "11.5 m below chart datum from 20 April 2027" in plan_txt,
+       "plan read back: 11.5 m from 20 April 2027, design depth 13.5 m")
+    man = pdf("tipping_bucket_manual.pdf")
+    ok("0.0010" in man and "wear" not in man.lower(), "manual read back: new-bucket loss 0.0010, no word wear")
+    sub = open(os.path.join(TASK, "submission.md"), encoding="utf-8").read()
+    ok(F["call sentence"] in sub, "submission.md states the list")
+    print("%s  verify: %d failure(s)" % ("PASS" if not FAILS else "FAIL", len(FAILS)))
+    return 1 if FAILS else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

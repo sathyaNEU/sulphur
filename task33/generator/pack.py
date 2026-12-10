@@ -6,7 +6,7 @@
   tide_tables_2027.csv         the hydrographic office's predicted high waters for 2027
   hydrographic_surveys.csv     the port's half-yearly channel surveys
   river_peaks.csv              peaks over threshold at the eight river stations
-  rain_gauge_tips.csv          the tipping-bucket loggers' minutes with tips, storm by storm
+  rain_gauge_tips.csv          the tipping-bucket event loggers' tips, one row a tip
   rain_gauge_field_checks.csv  the monthly dynamic field checks since the 2022 maintenance contract
   glenarrow_weighing_gauge.csv the weighing gauge beside Glenarrow's bucket, minute depths since 2021
   flood_line_calls_2024_2026.csv  the council's flood line
@@ -236,9 +236,9 @@ def write_peaks(out):
 
 
 # =============================================================================================== rain
-def rain_minutes(k, field="rec", since=None):
+def rain_minutes(k, field="rec_true", since=None):
     """{UTC minute: mm} for one gauge: each storm's minutes from core's world laid on the clock (storms that overlap
-    add), field 'rec' the bucket's record or 'd' the rain that fell."""
+    add), field 'rec_true' what the bucket catches or 'd' the rain that fell."""
     _, _, PW = WD.WORLD()
     w = PW[k]
     acc = {}
@@ -266,24 +266,24 @@ def episodes(minutes, gap_min=360):
 
 
 def tip_rows(k):
-    """(UTC minute, tips) with the 0.2 mm carried from minute to minute within each storm."""
+    """each tip's UTC time to the second, storm episode by storm episode as core.tip_times records it: the bucket
+    empty at the episode's first minute, the caught depth even within a minute, a tip at each 0.2 mm."""
     acc = rain_minutes(k)
     rows = []
     for ep in episodes(acc):
-        cum = 0.0
-        prev = 0
+        m0 = ep[0]
+        n = int((ep[-1] - m0).total_seconds() // 60) + 1
+        caught = np.zeros(n)
         for m in ep:
-            cum += acc[m]
-            n = int(math.floor(cum / 0.2 + 1e-9))
-            if n > prev:
-                rows.append((m, n - prev))
-            prev = n
+            caught[int((m - m0).total_seconds() // 60)] = acc[m]
+        for x in C.tip_times(caught):
+            rows.append(m0 + dt.timedelta(seconds=int(round(float(x) * 60.0))))
     return rows
 
 
 def write_tips(out):
     r = np.random.default_rng([C.SEED, 961])
-    body, nrow = [], 0
+    body = []
     for k in sorted(WD.RAIN):
         gid = WD.RAIN[k][0]
         rows = tip_rows(k)
@@ -294,14 +294,14 @@ def write_tips(out):
             a = dt.datetime(2012, 1, 1, tzinfo=UTC) + dt.timedelta(days=float(r.uniform(30, 5400)))
             shifts.append((a, a + dt.timedelta(days=float(r.uniform(18, 34)))))
         logged = []
-        for m, n in rows:
+        for m in rows:
             off = any(a <= m < b for a, b in shifts)
-            logged.append((gid, _hm(m + dt.timedelta(hours=1)) if off else _hm(m), n, "UTC+1" if off else "UTC"))
-        # duplicate uploads: a storm's minutes sent twice after a failed acknowledgement
-        eps = []
-        cur = [0]
+            t = m + dt.timedelta(hours=1) if off else m
+            logged.append((gid, t.strftime("%Y-%m-%d %H:%M:%S"), "UTC+1" if off else "UTC"))
+        # duplicate uploads: a storm's tips sent twice after a failed acknowledgement
+        eps, cur = [], [0]
         for i in range(1, len(rows)):
-            if (rows[i][0] - rows[i - 1][0]).total_seconds() > 6 * 3600:
+            if (rows[i] - rows[i - 1]).total_seconds() > 6 * 3600:
                 eps.append(cur)
                 cur = []
             cur.append(i)
@@ -312,7 +312,7 @@ def write_tips(out):
             body.extend(block)
             if e in again:
                 body.extend(block)
-    _csv(os.path.join(out, F["tips"]), ["gauge_id", "logged_at", "tips", "logger_clock"], body)
+    _csv(os.path.join(out, F["tips"]), ["gauge_id", "tipped_at", "logger_clock"], body)
     return len(body)
 
 

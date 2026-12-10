@@ -1,2436 +1,1329 @@
 {
- "aids": {
-  "East Passage": 48,
-  "Harbour Entrance": 40,
-  "Inner Basin": 36,
-  "Kelp Bay": 132,
-  "Main Channel": 40,
-  "Marina Approach": 186,
-  "North Arm": 182,
-  "Outer Banks": 72,
-  "Southern Reach": 100
- },
- "assembly": {
-  "AIS nights on the backup receiver": 82,
-  "AIS rows": 52596,
-  "VTS tickets": 2296,
-  "depot tickets": 1046,
-  "fault tickets": 3342,
-  "lamp and controller faults": 1249,
-  "lanterns on firmware 3.2.0": 46,
-  "low-voltage disconnects": 231,
-  "outages": 2563,
-  "prefixed aid numbers": 2296,
-  "round visits": 13092,
-  "second desk copies": 779,
-  "telemetry nights": 730500,
-  "telemetry nights logged LIT": 727727,
-  "telemetry nights on firmware 3.2.0": 6989,
-  "visits found unlit": 325,
-  "visits with a defect already open": 58
- },
  "battery": {
-  "nearest at": {
-   "step 1": "the chance per passage with a district factor (fitted within each district), traffic 12 months",
-   "step 2": "yield as the median ratio of charge to exposure, low end",
-   "third": "Main Channel"
+  "calls agreeing": 45,
+  "spread by town": {
+   "Arnmouth": 1.42,
+   "Brackley Quay": 0.56,
+   "Carran": 0.33,
+   "Dunlin Bay": 0.56,
+   "Elmsford": 0.17,
+   "Fennick": 0.33,
+   "Glenarrow": 0.29,
+   "Hallowmoss": 0.22
   },
-  "step 1 readings": 132,
-  "step 2 readings": 24,
-  "step 3 counts": 5
+  "variants": 45
  },
- "call": "East Passage and North Arm",
- "combine": {
-  "East Passage": 1.43,
-  "Harbour Entrance": 0.93,
-  "Inner Basin": 0.7,
-  "Kelp Bay": -0.05,
-  "Main Channel": 1.12,
-  "Marina Approach": -0.4,
-  "North Arm": 3.71,
-  "Outer Banks": -0.33,
-  "Southern Reach": 0.37
- },
- "combine family": {
-  "East Passage": [
-   1.24,
-   1.75
+ "battery calls": [
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
   ],
-  "Harbour Entrance": [
-   0.81,
-   1.04
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
   ],
-  "Inner Basin": [
-   0.52,
-   1.03
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
   ],
-  "Kelp Bay": [
-   -0.6,
-   0.15
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
   ],
-  "Main Channel": [
-   0.98,
-   1.37
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
   ],
-  "Marina Approach": [
-   -0.53,
-   -0.25
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
   ],
-  "North Arm": [
-   3.19,
-   4.17
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
   ],
-  "Outer Banks": [
-   -0.43,
-   -0.13
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
   ],
-  "Southern Reach": [
-   0.22,
-   0.62
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
   ]
- },
- "conventions": {
-  "battery-save intensity per cent": 40,
-  "battery-save range": [
-   11.8,
-   12.3
-  ],
-  "check slice dawn": 12.2,
-  "check slice dusk": [
-   12.3,
-   12.44
-  ],
-  "check slice reset": 12.62,
-  "climate first season": 1965,
-  "controller and AIS draw": 1.15,
-  "cut-off dawn": 12.1,
-  "disconnect volts": 11.8,
-  "factory pair": [
-   11.85,
-   12.15
-  ],
-  "full nights dawn": 12.32,
-  "full nights dusk": 12.7,
-  "full nights strict": [
-   12.75,
-   12.4
-  ],
-  "low lantern dawn": 12.3,
-  "pair fit dusk": 12.75,
-  "pair grid": 0.01,
-  "piled buoys": 18,
-  "recent years tested": 3,
-  "rest volts empty": 11.75,
-  "rest volts full": 12.8,
-  "restore margin": 0.1,
-  "restore range": [
-   11.9,
-   12.8
-  ],
-  "share test limit": 1.96,
-  "six-month window nights": [
-   183,
-   182
-  ],
-  "traffic windows months": [
-   6,
-   24,
-   36,
-   96
-  ],
-  "volts per unit charge": 1.05,
-  "window test limit": 2.77,
-  "works in service": "1 December 2027",
-  "yield ceiling": [
-   12.72,
-   12.65
-  ],
-  "yield exposure floor": 0.3,
-  "yield panel factor": 1.6
- },
- "darkness hours 2027-28": 4331.9,
- "districts": [
-  "Harbour Entrance",
-  "Main Channel",
-  "Inner Basin",
-  "East Passage",
-  "Marina Approach",
-  "North Arm",
-  "Kelp Bay",
-  "Outer Banks",
-  "Southern Reach"
  ],
+ "call": [
+  "Arnmouth",
+  "Brackley Quay",
+  "Carran",
+  "Elmsford",
+  "Hallowmoss"
+ ],
+ "call sentence": "Arnmouth, Brackley Quay, Carran, Elmsford and Hallowmoss",
+ "conventions": {
+  "capital campaigns": 3,
+  "first upstream year": 1987,
+  "flood separation hours": 72,
+  "mm a tip": 0.2,
+  "pairing window hours": 48,
+  "storm gap hours": 6,
+  "surge tail percentile": 97,
+  "tail from share of threshold": 0.55,
+  "the list line": 8.0
+ },
  "effort R1": {
-  "outages": 2563,
-  "round visits": 13092,
-  "spells": 15896
+  "Brackley Quay": 0.02105,
+  "Carran": 0.02411
  },
  "effort R2": {
-  "report chance per general passage": 0.0223,
-  "report chance per pilot passage": 0.2413
+  "Brackley Quay": 5.2105,
+  "Carran": 5.5148
  },
  "effort R3": {
-  "East Passage mdt": 316.58440249411717,
-  "East Passage win": 1012.6316134846554,
-  "Harbour Entrance mdt": 63.34413218094481,
-  "Harbour Entrance win": 811.2058747684227,
-  "Inner Basin mdt": 180.9293626883775,
-  "Inner Basin win": 1763.1129794890855,
-  "Kelp Bay mdt": 188.6402191364385,
-  "Kelp Bay win": 12104.382625851562,
-  "Main Channel mdt": 69.1790143488003,
-  "Main Channel win": 886.4139653964734,
-  "Marina Approach mdt": 193.48452041897093,
-  "Marina Approach win": 14476.756608144851,
-  "North Arm mdt": 585.98973856764,
-  "North Arm win": 48179.26741411498,
-  "Outer Banks mdt": 124.96777108244369,
-  "Outer Banks win": 2251.1323335027096,
-  "Southern Reach mdt": 275.7564626142897,
-  "Southern Reach win": 7991.912350645551
+  "Brackley Quay mean": 4.0758,
+  "Brackley Quay sd": 0.5084,
+  "Elmsford mean": 4.5058,
+  "Elmsford sd": 0.6191
  },
  "effort R4": {
-  "Ketch Point battery-save median": 11.85,
-  "Ketch Point restore median": 12.14,
-  "Swanwick battery-save median": 12.2,
-  "Swanwick restore median": 12.57
+  "Brackley Quay": 4.5023,
+  "Elmsford": 6.2696
  },
  "effort R5": {
-  "East Passage mon": 3073.2502724447777,
-  "East Passage monw": 2324.233159883288,
-  "Harbour Entrance mon": 1213.9363026285598,
-  "Harbour Entrance monw": 1058.1001299201157,
-  "Inner Basin mon": 3913.3736334423147,
-  "Inner Basin monw": 3312.344135825494,
-  "Kelp Bay mon": 4238.482657870847,
-  "Kelp Bay monw": 4311.143047226423,
-  "Main Channel mon": 1456.1364364838073,
-  "Main Channel monw": 1156.9283382289073,
-  "Marina Approach mon": 4924.693632013605,
-  "Marina Approach monw": 4191.351722738356,
-  "North Arm mon": 539.5917372881414,
-  "North Arm monw": 354.3811841585099,
-  "Outer Banks mon": 5790.445978652981,
-  "Outer Banks monw": 5442.752515478023,
-  "Southern Reach mon": 5407.118321214887,
-  "Southern Reach monw": 5090.963081660733
+  "Carran": 0.00034,
+  "Elmsford": 0.000365
  },
  "effort R6": {
-  "miss": 0.0151
+  "Carran": 5.7268,
+  "Elmsford": 4.8042
  },
- "effort R7": {
-  "East Passage cnt": 6.284731353216896,
-  "Harbour Entrance cnt": 11.806087427585581,
-  "Inner Basin cnt": 10.279336869889153,
-  "Kelp Bay cnt": 66.82880435156035,
-  "Main Channel cnt": 11.996931247297635,
-  "Marina Approach cnt": 82.94271622572599,
-  "North Arm cnt": 89.29591628845918,
-  "Outer Banks cnt": 20.247213886440854,
-  "Southern Reach cnt": 33.40056367272131,
-  "beacon": 0.4557329679403967,
-  "buoy": 0.6461669768854889
- },
- "effort R8": [
-  "East Passage",
-  "North Arm"
+ "effort R7": [
+  "Arnmouth",
+  "Brackley Quay",
+  "Carran",
+  "Elmsford",
+  "Hallowmoss"
  ],
- "falsification": {
-  "golden": {
-   "miss": 0.0151,
-   "nights": 3036,
-   "observed spread": 0.1818,
-   "predicted spread": 0.1667
-  },
-  "no battery-save": {
-   "miss": 0.1818,
-   "nights": 3036,
-   "observed spread": 0.1818,
-   "predicted spread": 0.0
-  },
-  "one pair for every lantern at the fleet's median fitted pair": {
-   "miss": 0.1818,
-   "nights": 3036,
-   "observed spread": 0.1818,
-   "predicted spread": 0.0
-  },
-  "the maker's setting": {
-   "miss": 0.1818,
-   "nights": 3036,
-   "observed spread": 0.1818,
-   "predicted spread": 0.0
-  },
-  "the top of the range": {
-   "miss": 0.1814,
-   "nights": 3036,
-   "observed spread": 0.1818,
-   "predicted spread": 0.0004
-  }
- },
- "monitored lanterns": 250,
- "nearest approach": 0.14,
- "outages found": 267,
- "outages logged": 2563,
- "outages reported": 2296,
- "outer banks without the works plan": 23.3,
- "rates": {
-  "beacon": {
+ "figures": {
+  "F1": {
    "band": [
-    0.416,
-    0.497
+    5.005,
+    5.5682
    ],
-   "golden": 0.456,
-   "raw": 0.4557329679403967
-  },
-  "buoy": {
-   "band": [
-    0.582,
-    0.69
+   "band shown": "5.00 to 5.57",
+   "family range": [
+    5.1,
+    5.47
    ],
-   "golden": 0.646,
-   "raw": 0.6461669768854889
-  }
- },
- "rejected": "Harbour Entrance and Main Channel",
- "repair": {
-  "2027-28 added whole": {
-   "East Passage": 3081.4,
-   "Harbour Entrance": 1217.4,
-   "Inner Basin": 3924.8,
-   "Kelp Bay": 4254.5,
-   "Main Channel": 1461.8,
-   "Marina Approach": 4939.3,
-   "North Arm": 540.3,
-   "Outer Banks": 5812.4,
-   "Southern Reach": 5422.5
-  },
-  "2027-28 expected fault hours": {
-   "East Passage": 524.8,
-   "Harbour Entrance": 350.6,
-   "Inner Basin": 213.5,
-   "Kelp Bay": 205.5,
-   "Main Channel": 528.0,
-   "Marina Approach": 616.5,
-   "North Arm": 345.6,
-   "Outer Banks": 664.2,
-   "Southern Reach": 608.2
-  },
-  "2027-28 save and disconnect hours": {
-   "East Passage": 2556.6,
-   "Harbour Entrance": 866.8,
-   "Inner Basin": 3711.3,
-   "Kelp Bay": 4049.0,
-   "Main Channel": 933.8,
-   "Marina Approach": 4322.8,
-   "North Arm": 194.7,
-   "Outer Banks": 5148.1,
-   "Southern Reach": 4814.3
-  },
-  "LIT-only pair lanterns": [
-   {
-    "LIT-only pair": [
-     12.22,
-     12.53
-    ],
-    "aid": 2442,
-    "district": "East Passage",
-    "golden pair": [
-     12.2,
-     12.62
-    ],
-    "unit": "SL40-504737",
-    "year just ended, LIT-only": 152.5,
-    "year just ended, golden": 233.3
+   "golden": 5.2105,
+   "own stump lost": 3.2609,
+   "own stump lost shown": 3.26,
+   "routes": {
+    "calibrated": 3.62,
+    "cutoff": 3.98,
+    "generous": 12.08,
+    "hedge": 3.26,
+    "rigorous": 3.62
    },
-   {
-    "LIT-only pair": [
-     12.2,
-     12.56
-    ],
-    "aid": 9438,
-    "district": "Southern Reach",
-    "golden pair": [
-     12.2,
-     12.58
-    ],
-    "unit": "SL40-247234",
-    "year just ended, LIT-only": 651.6,
-    "year just ended, golden": 665.7
-   }
+   "shown": 5.21,
+   "step": "R1"
+  },
+  "F2": {
+   "band": [
+    5.0887,
+    5.6802
+   ],
+   "band shown": "5.08 to 5.69",
+   "family range": [
+    5.19,
+    5.58
+   ],
+   "golden": 5.5148,
+   "own stump lost": 3.1635,
+   "own stump lost shown": 3.16,
+   "routes": {
+    "calibrated": 3.93,
+    "cutoff": 4.37,
+    "generous": 13.67,
+    "hedge": 3.16,
+    "rigorous": 3.93
+   },
+   "shown": 5.51,
+   "step": "R1"
+  },
+  "F3": {
+   "band": [
+    3.9042,
+    4.7663
+   ],
+   "band shown": "3.90 to 4.77",
+   "family range": [
+    4.05,
+    4.62
+   ],
+   "golden": 4.5023,
+   "own stump lost": 2.7419,
+   "own stump lost shown": 2.74,
+   "routes": {
+    "calibrated": 2.79,
+    "cutoff": 2.93,
+    "generous": 4.36,
+    "hedge": 2.12,
+    "rigorous": 2.79
+   },
+   "shown": 4.5,
+   "step": "R2"
+  },
+  "F4": {
+   "band": [
+    6.0815,
+    6.4577
+   ],
+   "band shown": "6.08 to 6.46",
+   "family range": [
+    6.23,
+    6.29
+   ],
+   "golden": 6.2696,
+   "own stump lost": 4.2395,
+   "own stump lost shown": 4.24,
+   "routes": {
+    "calibrated": 4.11,
+    "cutoff": 4.17,
+    "generous": 6.34,
+    "hedge": 4.38,
+    "rigorous": 4.11
+   },
+   "shown": 6.27,
+   "step": "R2"
+  },
+  "F5": {
+   "band": [
+    5.555,
+    5.8986
+   ],
+   "band shown": "5.55 to 5.90",
+   "family range": [
+    5.66,
+    5.75
+   ],
+   "golden": 5.7268,
+   "own stump lost": 3.496,
+   "own stump lost shown": 3.5,
+   "routes": {
+    "calibrated": 4.35,
+    "cutoff": 3.5,
+    "generous": 6.78,
+    "hedge": 3.5,
+    "rigorous": 3.92
+   },
+   "shown": 5.73,
+   "step": "R3"
+  },
+  "F6": {
+   "band": [
+    4.6246,
+    4.9484
+   ],
+   "band shown": "4.62 to 4.95",
+   "family range": [
+    4.68,
+    4.88
+   ],
+   "golden": 4.8042,
+   "own stump lost": 2.7377,
+   "own stump lost shown": 2.74,
+   "routes": {
+    "calibrated": 3.58,
+    "cutoff": 2.74,
+    "generous": 6.0,
+    "hedge": 2.74,
+    "rigorous": 3.14
+   },
+   "shown": 4.8,
+   "step": "R3"
+  }
+ },
+ "hourly": {
+  "Carran": 6.08,
+  "Elmsford": 5.23
+ },
+ "lattice calls": {
+  "S1": [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
   ],
-  "LIT-only pairs changed": {
-   "12.70": 2,
-   "12.75": 2
+  "S1+S2": [
+   "Arnmouth",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  "S1+S2+S3": [
+   "Arnmouth",
+   "Hallowmoss"
+  ],
+  "S1+S3": [
+   "Arnmouth",
+   "Brackley Quay",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  "S2": [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  "S2+S3": [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Hallowmoss"
+  ],
+  "S3": [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Elmsford",
+   "Hallowmoss"
+  ]
+ },
+ "lattice totals": {
+  "S1": {
+   "Arnmouth": 12.36,
+   "Brackley Quay": 9.24,
+   "Carran": 8.89,
+   "Dunlin Bay": 5.21,
+   "Elmsford": 11.07,
+   "Fennick": 6.49,
+   "Glenarrow": 2.38,
+   "Hallowmoss": 9.03
   },
-  "district factor": {
-   "call": "East Passage and North Arm",
-   "combine": {
-    "East Passage": 1.323,
-    "Harbour Entrance": 0.941,
-    "Inner Basin": 0.841,
-    "Kelp Bay": -0.569,
-    "Main Channel": 1.148,
-    "Marina Approach": -0.379,
-    "North Arm": 3.796,
-    "Outer Banks": -0.322,
-    "Southern Reach": 0.264
-   },
-   "general chance": {
-    "East Passage": 0.0256,
-    "Harbour Entrance": 0.0219,
-    "Inner Basin": 0.0188,
-    "Kelp Bay": 0.0313,
-    "Main Channel": 0.0176,
-    "Marina Approach": 0.0219,
-    "North Arm": 0.0218,
-    "Outer Banks": 0.0217,
-    "Southern Reach": 0.0246
-   },
-   "hours an outage": {
-    "East Passage": 280.0,
-    "Harbour Entrance": 64.7,
-    "Inner Basin": 202.2,
-    "Kelp Bay": 144.7,
-    "Main Channel": 73.4,
-    "Marina Approach": 195.4,
-    "North Arm": 594.5,
-    "Outer Banks": 126.6,
-    "Southern Reach": 261.7
-   },
-   "inside": {
-    "mdt": 9,
-    "win": 9
-   },
-   "margin": 0.175,
-   "pilot chance": 0.2267,
-   "third": "Main Channel",
-   "year just ended": {
-    "East Passage": 886.9,
-    "Harbour Entrance": 830.5,
-    "Inner Basin": 1955.5,
-    "Kelp Bay": 9363.3,
-    "Main Channel": 937.0,
-    "Marina Approach": 14619.0,
-    "North Arm": 48867.7,
-    "Outer Banks": 2278.3,
-    "Southern Reach": 7646.0
-   }
+  "S1+S2": {
+   "Arnmouth": 12.36,
+   "Brackley Quay": 7.48,
+   "Carran": 8.89,
+   "Dunlin Bay": 5.21,
+   "Elmsford": 9.04,
+   "Fennick": 6.49,
+   "Glenarrow": 2.38,
+   "Hallowmoss": 9.03
   },
-  "log-drop capacity over the golden's": 1.0773,
-  "median-ratio yield over the golden's": {
-   "mean": 0.9996,
-   "median": 0.9982
+  "S1+S2+S3": {
+   "Arnmouth": 12.11,
+   "Brackley Quay": 7.09,
+   "Carran": 6.66,
+   "Dunlin Bay": 4.91,
+   "Elmsford": 6.98,
+   "Fennick": 5.97,
+   "Glenarrow": 2.0,
+   "Hallowmoss": 8.84
   },
-  "one yield per watt": {
-   "F": 3.55,
-   "df": [
-    218,
-    54849
-   ],
-   "yield": 0.0499
+  "S1+S3": {
+   "Arnmouth": 12.11,
+   "Brackley Quay": 8.85,
+   "Carran": 6.66,
+   "Dunlin Bay": 4.91,
+   "Elmsford": 9.01,
+   "Fennick": 5.97,
+   "Glenarrow": 2.0,
+   "Hallowmoss": 8.84
   },
-  "outcome-selected yield over the golden's": {
-   "5th": 0.546,
-   "mean": 0.908,
-   "median": 0.955
+  "S2": {
+   "Arnmouth": 12.18,
+   "Brackley Quay": 9.43,
+   "Carran": 11.24,
+   "Dunlin Bay": 6.64,
+   "Elmsford": 9.04,
+   "Fennick": 6.49,
+   "Glenarrow": 2.38,
+   "Hallowmoss": 9.03
   },
-  "pooled report chance": {
-   "call": "East Passage and North Arm",
-   "combine": {
-    "East Passage": 1.411,
-    "Harbour Entrance": 1.139,
-    "Inner Basin": 0.679,
-    "Kelp Bay": -0.106,
-    "Main Channel": 1.411,
-    "Marina Approach": -0.43,
-    "North Arm": 3.576,
-    "Outer Banks": -0.344,
-    "Southern Reach": 0.342
-   },
-   "hours an outage": {
-    "East Passage": 308.6,
-    "Harbour Entrance": 93.7,
-    "Inner Basin": 177.5,
-    "Kelp Bay": 184.3,
-    "Main Channel": 111.3,
-    "Marina Approach": 190.3,
-    "North Arm": 574.8,
-    "Outer Banks": 123.2,
-    "Southern Reach": 271.6
-   },
-   "inside": {
-    "mdt": 7
-   },
-   "margin": 0.0,
-   "pilot check": {
-    "desk reports": 187,
-    "passages": 46891,
-    "pilot passages": 5867,
-    "pilot reports": 114,
-    "pilot share of passages": 0.1251
-   },
-   "third": "Main Channel"
+  "S2+S3": {
+   "Arnmouth": 11.93,
+   "Brackley Quay": 9.04,
+   "Carran": 9.01,
+   "Dunlin Bay": 6.34,
+   "Elmsford": 6.98,
+   "Fennick": 5.97,
+   "Glenarrow": 2.0,
+   "Hallowmoss": 8.84
   },
-  "stacked: district chances with one yield per watt": {
-   "call": "East Passage and North Arm",
-   "combine": {
-    "East Passage": 1.209,
-    "Harbour Entrance": 1.036,
-    "Inner Basin": 1.01,
-    "Kelp Bay": -0.52,
-    "Main Channel": 1.179,
-    "Marina Approach": -0.365,
-    "North Arm": 3.791,
-    "Outer Banks": -0.503,
-    "Southern Reach": 0.224
-   },
-   "margin": 0.029,
-   "third": "Main Channel"
-  },
-  "step 2 rival calls": {
-   "LIT-only pair 12.70, 2027-28": {
-    "call": "East Passage and North Arm",
-    "margin": 0.307,
-    "third": "Main Channel"
-   },
-   "depot median for the unseen, 2027-28": {
-    "call": "East Passage and North Arm",
-    "margin": 0.363,
-    "third": "Main Channel"
-   },
-   "log capacity, 2027-28": {
-    "call": "East Passage and North Arm",
-    "margin": 0.286,
-    "third": "Main Channel"
-   },
-   "median-ratio yield, 2027-28": {
-    "call": "East Passage and North Arm",
-    "margin": 0.301,
-    "third": "Main Channel"
-   },
-   "one yield per watt, 2027-28": {
-    "call": "East Passage and North Arm",
-    "margin": 0.169,
-    "third": "Main Channel"
-   },
-   "outcome-selected yield, 2027-28": {
-    "call": "East Passage and North Arm",
-    "margin": 0.336,
-    "third": "Harbour Entrance"
-   }
-  },
-  "step 2 rivals": {
-   "LIT-only pair 12.70, 2027-28": {
-    "East Passage": 3056.3,
-    "Harbour Entrance": 1213.9,
-    "Inner Basin": 3913.4,
-    "Kelp Bay": 4238.5,
-    "Main Channel": 1456.1,
-    "Marina Approach": 4924.7,
-    "North Arm": 539.6,
-    "Outer Banks": 5790.4,
-    "Southern Reach": 5399.1
-   },
-   "LIT-only pair 12.70, year just ended": {
-    "East Passage": 2243.4,
-    "Harbour Entrance": 1058.1,
-    "Inner Basin": 3312.3,
-    "Kelp Bay": 4311.1,
-    "Main Channel": 1156.9,
-    "Marina Approach": 4191.4,
-    "North Arm": 354.4,
-    "Outer Banks": 5442.8,
-    "Southern Reach": 5076.9
-   },
-   "depot median for the unseen, 2027-28": {
-    "East Passage": 3384.1,
-    "Harbour Entrance": 1213.7,
-    "Inner Basin": 3912.7,
-    "Kelp Bay": 4238.2,
-    "Main Channel": 1632.7,
-    "Marina Approach": 4924.5,
-    "North Arm": 539.6,
-    "Outer Banks": 6094.8,
-    "Southern Reach": 5737.3
-   },
-   "depot median for the unseen, year just ended": {
-    "East Passage": 2324.2,
-    "Harbour Entrance": 1058.1,
-    "Inner Basin": 3312.3,
-    "Kelp Bay": 4311.1,
-    "Main Channel": 1156.9,
-    "Marina Approach": 4191.4,
-    "North Arm": 354.4,
-    "Outer Banks": 5442.8,
-    "Southern Reach": 5091.0
-   },
-   "log capacity, 2027-28": {
-    "East Passage": 2913.4,
-    "Harbour Entrance": 1080.0,
-    "Inner Basin": 3572.2,
-    "Kelp Bay": 3912.2,
-    "Main Channel": 1374.1,
-    "Marina Approach": 4564.3,
-    "North Arm": 496.8,
-    "Outer Banks": 5688.2,
-    "Southern Reach": 5254.7
-   },
-   "log capacity, year just ended": {
-    "East Passage": 2318.5,
-    "Harbour Entrance": 1054.9,
-    "Inner Basin": 3266.0,
-    "Kelp Bay": 4199.6,
-    "Main Channel": 1026.4,
-    "Marina Approach": 4186.2,
-    "North Arm": 339.3,
-    "Outer Banks": 5425.1,
-    "Southern Reach": 5041.5
-   },
-   "median-ratio yield, 2027-28": {
-    "East Passage": 3053.8,
-    "Harbour Entrance": 1203.3,
-    "Inner Basin": 4066.7,
-    "Kelp Bay": 4248.4,
-    "Main Channel": 1465.5,
-    "Marina Approach": 4925.2,
-    "North Arm": 526.7,
-    "Outer Banks": 5946.8,
-    "Southern Reach": 5390.6
-   },
-   "one yield per watt, 2027-28": {
-    "East Passage": 2834.5,
-    "Harbour Entrance": 1379.0,
-    "Inner Basin": 4177.1,
-    "Kelp Bay": 4523.0,
-    "Main Channel": 1510.3,
-    "Marina Approach": 5038.1,
-    "North Arm": 503.2,
-    "Outer Banks": 5227.4,
-    "Southern Reach": 5234.2
-   },
-   "outcome-selected yield, 2027-28": {
-    "East Passage": 3382.8,
-    "Harbour Entrance": 1760.9,
-    "Inner Basin": 4060.7,
-    "Kelp Bay": 4433.3,
-    "Main Channel": 1604.0,
-    "Marina Approach": 5623.2,
-    "North Arm": 614.7,
-    "Outer Banks": 6155.1,
-    "Southern Reach": 5759.4
-   }
-  },
-  "unseen lanterns": {
-   "2027-28": {
-    "East Passage": 3384.1,
-    "Harbour Entrance": 1213.7,
-    "Inner Basin": 3912.7,
-    "Kelp Bay": 4238.2,
-    "Main Channel": 1632.7,
-    "Marina Approach": 4924.5,
-    "North Arm": 539.6,
-    "Outer Banks": 6094.8,
-    "Southern Reach": 5737.3
-   },
-   "combine": {
-    "call": "East Passage and North Arm",
-    "margin": 0.363,
-    "third": "Main Channel",
-    "values": {
-     "East Passage": 1.584,
-     "Harbour Entrance": 0.932,
-     "Inner Basin": 0.702,
-     "Kelp Bay": -0.054,
-     "Main Channel": 1.221,
-     "Marina Approach": -0.397,
-     "North Arm": 3.705,
-     "Outer Banks": -0.235,
-     "Southern Reach": 0.451
-    }
-   },
-   "count": 183,
-   "depot median pairs": {
-    "N": [
-     11.85,
-     12.14
-    ],
-    "S": [
-     12.2,
-     12.57
-    ]
-   },
-   "inside": {
-    "mon": 9,
-    "monw": 9
-   },
-   "low": 67,
-   "pair in the golden": [
-    11.85,
-    12.15
-   ],
-   "year just ended": {
-    "East Passage": 2324.2,
-    "Harbour Entrance": 1058.1,
-    "Inner Basin": 3312.3,
-    "Kelp Bay": 4311.1,
-    "Main Channel": 1156.9,
-    "Marina Approach": 4191.4,
-    "North Arm": 354.4,
-    "Outer Banks": 5442.8,
-    "Southern Reach": 5091.0
-   }
-  },
-  "year just ended inside": {
-   "FAULT-night save hours": 9,
-   "no LVD-night save hours": 6
-  },
-  "year just ended with FAULT-night save hours": {
-   "East Passage": 2324.2,
-   "Harbour Entrance": 1058.1,
-   "Inner Basin": 3355.6,
-   "Kelp Bay": 4311.1,
-   "Main Channel": 1156.9,
-   "Marina Approach": 4220.1,
-   "North Arm": 354.4,
-   "Outer Banks": 5442.8,
-   "Southern Reach": 5091.0
-  },
-  "year just ended without LVD-night save hours": {
-   "East Passage": 2324.2,
-   "Harbour Entrance": 1058.1,
-   "Inner Basin": 2993.7,
-   "Kelp Bay": 3840.5,
-   "Main Channel": 1156.9,
-   "Marina Approach": 3841.9,
-   "North Arm": 354.4,
-   "Outer Banks": 5442.8,
-   "Southern Reach": 5091.0
-  },
-  "yield": {
-   "fleet median Ah per kWh/m2": 3.43,
-   "fleet median Ah per kWh/m2 per W": 0.0501
+  "S3": {
+   "Arnmouth": 11.93,
+   "Brackley Quay": 10.8,
+   "Carran": 9.01,
+   "Dunlin Bay": 6.34,
+   "Elmsford": 9.01,
+   "Fennick": 5.97,
+   "Glenarrow": 2.0,
+   "Hallowmoss": 8.84
   }
  },
- "repair waits": {
-  "East Passage": 1.13,
-  "Harbour Entrance": 2.01,
-  "Inner Basin": 1.44,
-  "Kelp Bay": 2.09,
-  "Main Channel": 2.18,
-  "Marina Approach": 1.8,
-  "North Arm": 3.11,
-  "Outer Banks": 3.9,
-  "Southern Reach": 3.42
+ "line": 8.0,
+ "nearest approach": {
+  "Arnmouth": 4.18,
+  "Brackley Quay": 3.19,
+  "Carran": 3.24,
+  "Dunlin Bay": -1.36,
+  "Elmsford": 3.07,
+  "Fennick": -1.51,
+  "Glenarrow": -5.62,
+  "Hallowmoss": 1.03
  },
- "repaired on the spot share": 0.715,
- "routes": {
-  "S1+S2": {
-   "call": "Harbour Entrance and Main Channel",
-   "combine": {
-    "East Passage": -0.67,
-    "Harbour Entrance": 0.25,
-    "Inner Basin": -2.67,
-    "Kelp Bay": -2.49,
-    "Main Channel": 0.38,
-    "Marina Approach": -2.63,
-    "North Arm": -2.41,
-    "Outer Banks": -2.42,
-    "Southern Reach": -2.5
-   },
-   "figures": {
-    "cnt": {
-     "East Passage": 6.3,
-     "Harbour Entrance": 11.8,
-     "Inner Basin": 10.3,
-     "Kelp Bay": 66.8,
-     "Main Channel": 12.0,
-     "Marina Approach": 82.9,
-     "North Arm": 89.3,
-     "Outer Banks": 20.2,
-     "Southern Reach": 33.4
-    },
-    "mdt": {
-     "East Passage": 27.2,
-     "Harbour Entrance": 36.6,
-     "Inner Basin": 24.7,
-     "Kelp Bay": 39.6,
-     "Main Channel": 39.8,
-     "Marina Approach": 27.9,
-     "North Arm": 48.2,
-     "Outer Banks": 56.8,
-     "Southern Reach": 47.1
-    },
-    "mon": {
-     "East Passage": 525,
-     "Harbour Entrance": 351,
-     "Inner Basin": 268,
-     "Kelp Bay": 293,
-     "Main Channel": 528,
-     "Marina Approach": 698,
-     "North Arm": 346,
-     "Outer Banks": 664,
-     "Southern Reach": 608
-    },
-    "monw": {
-     "East Passage": 587,
-     "Harbour Entrance": 361,
-     "Inner Basin": 666,
-     "Kelp Bay": 787,
-     "Main Channel": 519,
-     "Marina Approach": 1153,
-     "North Arm": 339,
-     "Outer Banks": 628,
-     "Southern Reach": 561
-    },
-    "win": {
-     "East Passage": 74,
-     "Harbour Entrance": 480,
-     "Inner Basin": 255,
-     "Kelp Bay": 2543,
-     "Main Channel": 516,
-     "Marina Approach": 2442,
-     "North Arm": 3628,
-     "Outer Banks": 1141,
-     "Southern Reach": 1470
-    }
-   },
-   "inside": {
-    "cnt": 9,
-    "mdt": 0,
-    "mon": 1,
-    "monw": 1,
-    "win": 0
-   },
-   "rates": [
-    0.456,
-    0.646
+ "off the list": [
+  "Dunlin Bay",
+  "Fennick",
+  "Glenarrow"
+ ],
+ "perturbations": [
+  {
+   "answer": [
+    "Arnmouth",
+    "Brackley Quay",
+    "Carran",
+    "Elmsford",
+    "Hallowmoss"
    ],
-   "score": 30
+   "input": "siltation rate -20%",
+   "totals": {
+    "Arnmouth": 12.18,
+    "Brackley Quay": 11.11,
+    "Carran": 11.18,
+    "Dunlin Bay": 6.6,
+    "Elmsford": 11.07,
+    "Fennick": 6.49,
+    "Glenarrow": 2.38,
+    "Hallowmoss": 9.03
+   }
   },
-  "calibrated": {
-   "call": "Harbour Entrance and Inner Basin",
-   "combine": {
-    "East Passage": -0.22,
-    "Harbour Entrance": 0.9,
-    "Inner Basin": 0.97,
-    "Kelp Bay": -1.58,
-    "Main Channel": 0.59,
-    "Marina Approach": 0.3,
-    "North Arm": -0.49,
-    "Outer Banks": -1.07,
-    "Southern Reach": 0.42
-   },
-   "figures": {
-    "cnt": {
-     "East Passage": 6.3,
-     "Harbour Entrance": 11.8,
-     "Inner Basin": 10.3,
-     "Kelp Bay": 66.8,
-     "Main Channel": 12.0,
-     "Marina Approach": 82.9,
-     "North Arm": 89.3,
-     "Outer Banks": 20.2,
-     "Southern Reach": 33.4
-    },
-    "mdt": {
-     "East Passage": 27.2,
-     "Harbour Entrance": 65.0,
-     "Inner Basin": 232.4,
-     "Kelp Bay": 60.5,
-     "Main Channel": 39.8,
-     "Marina Approach": 262.5,
-     "North Arm": 216.4,
-     "Outer Banks": 125.1,
-     "Southern Reach": 345.8
-    },
-    "mon": {
-     "East Passage": 1447,
-     "Harbour Entrance": 1140,
-     "Inner Basin": 3806,
-     "Kelp Bay": 4083,
-     "Main Channel": 890,
-     "Marina Approach": 4823,
-     "North Arm": 502,
-     "Outer Banks": 3492,
-     "Southern Reach": 3245
-    },
-    "monw": {
-     "East Passage": 587,
-     "Harbour Entrance": 851,
-     "Inner Basin": 3042,
-     "Kelp Bay": 4197,
-     "Main Channel": 519,
-     "Marina Approach": 4038,
-     "North Arm": 339,
-     "Outer Banks": 628,
-     "Southern Reach": 561
-    },
-    "win": {
-     "East Passage": 74,
-     "Harbour Entrance": 840,
-     "Inner Basin": 2055,
-     "Kelp Bay": 3983,
-     "Main Channel": 516,
-     "Marina Approach": 20509,
-     "North Arm": 17310,
-     "Outer Banks": 2712,
-     "Southern Reach": 10831
-    }
-   },
-   "inside": {
-    "cnt": 9,
-    "mdt": 2,
-    "mon": 5,
-    "monw": 3,
-    "win": 2
-   },
-   "rates": [
-    0.456,
-    0.646
+  {
+   "answer": [
+    "Arnmouth",
+    "Brackley Quay",
+    "Carran",
+    "Elmsford",
+    "Hallowmoss"
    ],
-   "score": 30
+   "input": "siltation rate +20%",
+   "totals": {
+    "Arnmouth": 12.18,
+    "Brackley Quay": 11.28,
+    "Carran": 11.3,
+    "Dunlin Bay": 6.65,
+    "Elmsford": 11.07,
+    "Fennick": 6.49,
+    "Glenarrow": 2.38,
+    "Hallowmoss": 9.03
+   }
+  },
+  {
+   "answer": [
+    "Arnmouth",
+    "Brackley Quay",
+    "Carran",
+    "Elmsford",
+    "Hallowmoss"
+   ],
+   "input": "new-bucket loss -20%",
+   "totals": {
+    "Arnmouth": 12.15,
+    "Brackley Quay": 11.17,
+    "Carran": 11.21,
+    "Dunlin Bay": 6.61,
+    "Elmsford": 11.03,
+    "Fennick": 6.44,
+    "Glenarrow": 2.34,
+    "Hallowmoss": 9.02
+   }
+  },
+  {
+   "answer": [
+    "Arnmouth",
+    "Brackley Quay",
+    "Carran",
+    "Elmsford",
+    "Hallowmoss"
+   ],
+   "input": "new-bucket loss +20%",
+   "totals": {
+    "Arnmouth": 12.22,
+    "Brackley Quay": 11.22,
+    "Carran": 11.28,
+    "Dunlin Bay": 6.66,
+    "Elmsford": 11.11,
+    "Fennick": 6.56,
+    "Glenarrow": 2.43,
+    "Hallowmoss": 9.04
+   }
+  }
+ ],
+ "prices": {
+  "golden": 100,
+  "one hard step lost": 75,
+  "reflex": 10,
+  "two hard steps lost": 35
+ },
+ "rain": {
+  "duplicate tips": 5565,
+  "maker loss": 0.001,
+  "thresholds": {
+   "Arnmouth": 27.9,
+   "Brackley Quay": 29.4,
+   "Carran": 27.6,
+   "Dunlin Bay": 27.4,
+   "Elmsford": 28.8,
+   "Fennick": 26.8,
+   "Glenarrow": 29.4,
+   "Hallowmoss": 27.5
+  },
+  "tips on UTC+1": 3912,
+  "wear": {
+   "Arnmouth": {
+    "checks": 60,
+    "checks' average loss": 0.002111,
+    "free renewal loss": 0.001009,
+    "free wear per year": 0.000208,
+    "loss end 2026": 0.002595,
+    "renewal": 2019.398071,
+    "storms": 209,
+    "wear per year": 0.00021
+   },
+   "Brackley Quay": {
+    "checks": 60,
+    "checks' average loss": 0.002648,
+    "free renewal loss": 0.00083,
+    "free wear per year": 0.000238,
+    "loss end 2026": 0.003252,
+    "renewal": 2016.59993,
+    "storms": 246,
+    "wear per year": 0.000217
+   },
+   "Carran": {
+    "checks": 60,
+    "checks' average loss": 0.006477,
+    "free renewal loss": 0.000579,
+    "free wear per year": 0.000366,
+    "loss end 2026": 0.007361,
+    "renewal": 2008.298596,
+    "storms": 327,
+    "wear per year": 0.00034
+   },
+   "Dunlin Bay": {
+    "checks": 60,
+    "checks' average loss": 0.002261,
+    "free renewal loss": 0.001046,
+    "free wear per year": 0.000195,
+    "loss end 2026": 0.002797,
+    "renewal": 2018.097565,
+    "storms": 208,
+    "wear per year": 0.000202
+   },
+   "Elmsford": {
+    "checks": 60,
+    "checks' average loss": 0.006422,
+    "free renewal loss": 0.000825,
+    "free wear per year": 0.000377,
+    "loss end 2026": 0.007317,
+    "renewal": 2009.697667,
+    "storms": 346,
+    "wear per year": 0.000365
+   },
+   "Fennick": {
+    "checks": 60,
+    "checks' average loss": 0.00177,
+    "free renewal loss": 0.000993,
+    "free wear per year": 0.000233,
+    "loss end 2026": 0.002342,
+    "renewal": 2021.199614,
+    "storms": 300,
+    "wear per year": 0.000231
+   },
+   "Glenarrow": {
+    "checks": 60,
+    "checks' average loss": 0.002062,
+    "free renewal loss": 0.000964,
+    "free wear per year": 0.000269,
+    "loss end 2026": 0.002698,
+    "renewal": 2020.49871,
+    "storms": 273,
+    "wear per year": 0.000261
+   },
+   "Hallowmoss": {
+    "checks": 60,
+    "checks' average loss": 0.00246,
+    "free renewal loss": 0.000871,
+    "free wear per year": 0.000237,
+    "loss end 2026": 0.003008,
+    "renewal": 2017.799133,
+    "storms": 189,
+    "wear per year": 0.000218
+   }
+  }
+ },
+ "referee": {
+  "golden": 2045.52,
+  "golden error": 0.52,
+  "rival errors": {
+   "maker's correction": 54.34,
+   "mean loss on the hour": 17.9,
+   "nominal tips": 109.95,
+   "the checks' average loss held": 9.69,
+   "the tips binned by the minute": 12.22
+  },
+  "rivals": {
+   "maker's correction": 1991.7,
+   "mean loss on the hour": 2028.14,
+   "nominal tips": 1936.09,
+   "the checks' average loss held": 2055.73,
+   "the tips binned by the minute": 2058.26
+  },
+  "storms": 104,
+  "truth": 2046.04
+ },
+ "refusals": [
+  "Brackley Quay: ordinary regression's extended floods sd 0.434 against the town's paired floods sd 0.486 (F 1.26): refused, it shrinks the spread",
+  "Elmsford: ordinary regression's extended floods sd 0.539 against the town's paired floods sd 0.611 (F 1.28): refused, it shrinks the spread",
+  "Brackley Quay: quarterly amplitude against surveyed depth r 0.88; before the programme sd 0.0126 m; a constant amplitude refused (the post-2022 quarters sit 2.5 sd above it)",
+  "Carran: quarterly amplitude against surveyed depth r 0.91; before the programme sd 0.0140 m; a constant amplitude refused (the post-2022 quarters sit 3.3 sd above it)",
+  "Carran gauge: field-check loss 0.00098 per mm/h at installation, wear 0.000344 per year (maker 0.0010): one loss for the gauge's life refused (slope t 11.7)",
+  "Elmsford gauge: field-check loss 0.00077 per mm/h at installation, wear 0.000376 per year (maker 0.0010): one loss for the gauge's life refused (slope t 12.3)",
+  "half-year tide analyses: 3 of the programme's periods hold a campaign (2021.50, 2022.50, 2023.50); refused, the quarterly analyses break at every campaign",
+  "Brackley Quay skew-surge spread: October and March 0.163 m, November to February 0.165 m, April to September 0.080 m; a November-to-February season refused",
+  "Carran skew-surge spread: October and March 0.168 m, November to February 0.175 m, April to September 0.086 m; a November-to-February season refused",
+  "Carran gauge: field checks' squared misfit, straight wear 0.0179, compounding wear through the manual's new-bucket loss 0.1274 (ratio 7.11); refused",
+  "Elmsford gauge: field checks' squared misfit, straight wear 0.0199, compounding wear through the manual's new-bucket loss 0.2246 (ratio 11.28); refused",
+  "the wear fitted free at each gauge, the new-bucket loss it implies at the pivot's renewal against the manual's 0.0010: straight Carran 0.00058, Elmsford 0.00082 (within 1.4 standard errors at every gauge); compounding Carran 0.00276 (13.3 standard errors above), Elmsford 0.00261 (13.1 standard errors above); the compounding wear refused"
+ ],
+ "river": {
+  "extension": {
+   "Brackley Quay": {
+    "correlation": 0.8561,
+    "extended floods": 222,
+    "frontal per year": 6.2,
+    "move mean": 4.0758,
+    "move sd": 0.5084,
+    "ols mean": 4.0466,
+    "ols sd": 0.4425,
+    "ols town-only kept": 0,
+    "paired floods": 26,
+    "town own mean": 3.8726,
+    "town own sd": 0.486,
+    "town-only floods": 31,
+    "town-only per year": 3.875
+   },
+   "Elmsford": {
+    "correlation": 0.8687,
+    "extended floods": 224,
+    "frontal per year": 6.3,
+    "move mean": 4.5058,
+    "move sd": 0.6191,
+    "ols mean": 4.4935,
+    "ols sd": 0.5469,
+    "ols town-only kept": 0,
+    "paired floods": 28,
+    "town own mean": 4.4122,
+    "town own sd": 0.6109,
+    "town-only floods": 22,
+    "town-only per year": 2.75
+   }
+  },
+  "record years": 40,
+  "town years": 8,
+  "warning flows": {
+   "Brackley Quay": 61.0,
+   "Elmsford": 70.0,
+   "Fennick": 40.3,
+   "Hallowmoss": 57.8
+  }
+ },
+ "run route calls": {
+  "calibrated": [
+   "Arnmouth",
+   "Carran",
+   "Hallowmoss"
+  ],
+  "cutoff": [
+   "Arnmouth",
+   "Hallowmoss"
+  ],
+  "cutoff:2024 and 60 mm/h": [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Hallowmoss"
+  ],
+  "cutoff:2025 and 120 mm/h": [
+   "Arnmouth",
+   "Hallowmoss"
+  ],
+  "cutoff:2026 and 90 mm/h": [
+   "Arnmouth",
+   "Hallowmoss"
+  ],
+  "generous": [
+   "Arnmouth",
+   "Brackley Quay",
+   "Carran",
+   "Dunlin Bay",
+   "Elmsford",
+   "Hallowmoss"
+  ],
+  "hedge": [
+   "Arnmouth",
+   "Hallowmoss"
+  ],
+  "hedge:latest year": [
+   "Arnmouth",
+   "Hallowmoss"
+  ],
+  "hedge:office tables": [
+   "Arnmouth",
+   "Hallowmoss"
+  ]
+ },
+ "run routes": {
+  "calibrated": {
+   "Arnmouth": 12.84,
+   "Brackley Quay": 7.91,
+   "Carran": 8.28,
+   "Dunlin Bay": 5.75,
+   "Elmsford": 7.69,
+   "Fennick": 6.83,
+   "Glenarrow": 2.59,
+   "Hallowmoss": 9.07
   },
   "cutoff": {
-   "call": "Harbour Entrance and Inner Basin",
-   "combine": {
-    "East Passage": -0.67,
-    "Harbour Entrance": 1.1,
-    "Inner Basin": 1.58,
-    "Kelp Bay": -1.55,
-    "Main Channel": 0.38,
-    "Marina Approach": 0.95,
-    "North Arm": -1.26,
-    "Outer Banks": -1.63,
-    "Southern Reach": -0.94
-   },
-   "figures": {
-    "cnt": {
-     "East Passage": 6.3,
-     "Harbour Entrance": 11.8,
-     "Inner Basin": 10.3,
-     "Kelp Bay": 66.8,
-     "Main Channel": 12.0,
-     "Marina Approach": 82.9,
-     "North Arm": 89.3,
-     "Outer Banks": 20.2,
-     "Southern Reach": 33.4
-    },
-    "mdt": {
-     "East Passage": 27.2,
-     "Harbour Entrance": 75.6,
-     "Inner Basin": 214.5,
-     "Kelp Bay": 40.8,
-     "Main Channel": 39.8,
-     "Marina Approach": 306.4,
-     "North Arm": 149.9,
-     "Outer Banks": 171.6,
-     "Southern Reach": 246.5
-    },
-    "mon": {
-     "East Passage": 525,
-     "Harbour Entrance": 1366,
-     "Inner Basin": 4935,
-     "Kelp Bay": 5568,
-     "Main Channel": 528,
-     "Marina Approach": 6448,
-     "North Arm": 346,
-     "Outer Banks": 812,
-     "Southern Reach": 679
-    },
-    "monw": {
-     "East Passage": 587,
-     "Harbour Entrance": 1831,
-     "Inner Basin": 7153,
-     "Kelp Bay": 8382,
-     "Main Channel": 519,
-     "Marina Approach": 9743,
-     "North Arm": 339,
-     "Outer Banks": 1184,
-     "Southern Reach": 824
-    },
-    "win": {
-     "East Passage": 74,
-     "Harbour Entrance": 1561,
-     "Inner Basin": 696,
-     "Kelp Bay": 2543,
-     "Main Channel": 516,
-     "Marina Approach": 10403,
-     "North Arm": 7185,
-     "Outer Banks": 1141,
-     "Southern Reach": 8441
-    }
-   },
-   "inside": {
-    "cnt": 9,
-    "mdt": 3,
-    "mon": 2,
-    "monw": 1,
-    "win": 1
-   },
-   "rates": [
-    0.456,
-    0.646
-   ],
-   "score": 30
+   "Arnmouth": 11.92,
+   "Brackley Quay": 7.99,
+   "Carran": 7.87,
+   "Dunlin Bay": 5.7,
+   "Elmsford": 6.9,
+   "Fennick": 6.0,
+   "Glenarrow": 2.01,
+   "Hallowmoss": 8.84
+  },
+  "cutoff:2024 and 60 mm/h": {
+   "Arnmouth": 11.9,
+   "Brackley Quay": 8.42,
+   "Carran": 8.5,
+   "Dunlin Bay": 5.86,
+   "Elmsford": 6.95,
+   "Fennick": 6.08,
+   "Glenarrow": 2.05,
+   "Hallowmoss": 8.85
+  },
+  "cutoff:2025 and 120 mm/h": {
+   "Arnmouth": 11.91,
+   "Brackley Quay": 7.99,
+   "Carran": 7.87,
+   "Dunlin Bay": 5.7,
+   "Elmsford": 6.9,
+   "Fennick": 5.98,
+   "Glenarrow": 2.0,
+   "Hallowmoss": 8.84
+  },
+  "cutoff:2026 and 90 mm/h": {
+   "Arnmouth": 12.46,
+   "Brackley Quay": 7.63,
+   "Carran": 7.43,
+   "Dunlin Bay": 5.35,
+   "Elmsford": 6.9,
+   "Fennick": 6.0,
+   "Glenarrow": 2.01,
+   "Hallowmoss": 8.84
   },
   "generous": {
-   "call": "Kelp Bay and North Arm",
-   "combine": {
-    "East Passage": 7.54,
-    "Harbour Entrance": 5.94,
-    "Inner Basin": 6.73,
-    "Kelp Bay": 19.61,
-    "Main Channel": 5.04,
-    "Marina Approach": 6.39,
-    "North Arm": 16.76,
-    "Outer Banks": 3.85,
-    "Southern Reach": 4.43
-   },
-   "figures": {
-    "cnt": {
-     "East Passage": 6.3,
-     "Harbour Entrance": 11.8,
-     "Inner Basin": 10.3,
-     "Kelp Bay": 66.8,
-     "Main Channel": 12.0,
-     "Marina Approach": 82.9,
-     "North Arm": 89.3,
-     "Outer Banks": 20.2,
-     "Southern Reach": 33.4
-    },
-    "mdt": {
-     "East Passage": 2009.5,
-     "Harbour Entrance": 635.1,
-     "Inner Basin": 694.7,
-     "Kelp Bay": 1809.9,
-     "Main Channel": 544.6,
-     "Marina Approach": 787.1,
-     "North Arm": 1726.5,
-     "Outer Banks": 682.3,
-     "Southern Reach": 742.7
-    },
-    "mon": {
-     "East Passage": 5120,
-     "Harbour Entrance": 3134,
-     "Inner Basin": 8032,
-     "Kelp Bay": 8329,
-     "Main Channel": 2546,
-     "Marina Approach": 10380,
-     "North Arm": 1640,
-     "Outer Banks": 7540,
-     "Southern Reach": 7360
-    },
-    "monw": {
-     "East Passage": 6332,
-     "Harbour Entrance": 4820,
-     "Inner Basin": 14238,
-     "Kelp Bay": 14767,
-     "Main Channel": 2911,
-     "Marina Approach": 17877,
-     "North Arm": 1759,
-     "Outer Banks": 9802,
-     "Southern Reach": 9672
-    },
-    "win": {
-     "East Passage": 3824,
-     "Harbour Entrance": 8112,
-     "Inner Basin": 6543,
-     "Kelp Bay": 93365,
-     "Main Channel": 6524,
-     "Marina Approach": 46084,
-     "North Arm": 91380,
-     "Outer Banks": 10118,
-     "Southern Reach": 19389
-    }
-   },
-   "inside": {
-    "cnt": 9,
-    "mdt": 0,
-    "mon": 0,
-    "monw": 0,
-    "win": 0
-   },
-   "rates": [
-    0.456,
-    0.646
-   ],
-   "score": 30
+   "Arnmouth": 12.36,
+   "Brackley Quay": 18.13,
+   "Carran": 20.45,
+   "Dunlin Bay": 11.77,
+   "Elmsford": 12.33,
+   "Fennick": 6.74,
+   "Glenarrow": 2.63,
+   "Hallowmoss": 9.16
   },
   "hedge": {
-   "call": "Harbour Entrance and Main Channel",
-   "combine": {
-    "East Passage": -0.67,
-    "Harbour Entrance": 0.25,
-    "Inner Basin": -2.67,
-    "Kelp Bay": -2.49,
-    "Main Channel": 0.38,
-    "Marina Approach": -2.63,
-    "North Arm": -2.41,
-    "Outer Banks": -2.42,
-    "Southern Reach": -2.5
-   },
-   "figures": {
-    "cnt": {
-     "East Passage": 6.3,
-     "Harbour Entrance": 11.8,
-     "Inner Basin": 10.3,
-     "Kelp Bay": 66.8,
-     "Main Channel": 12.0,
-     "Marina Approach": 82.9,
-     "North Arm": 89.3,
-     "Outer Banks": 20.2,
-     "Southern Reach": 33.4
-    },
-    "mdt": {
-     "East Passage": 27.2,
-     "Harbour Entrance": 36.6,
-     "Inner Basin": 24.7,
-     "Kelp Bay": 39.6,
-     "Main Channel": 39.8,
-     "Marina Approach": 27.9,
-     "North Arm": 48.2,
-     "Outer Banks": 56.8,
-     "Southern Reach": 47.1
-    },
-    "mon": {
-     "East Passage": 525,
-     "Harbour Entrance": 351,
-     "Inner Basin": 268,
-     "Kelp Bay": 293,
-     "Main Channel": 528,
-     "Marina Approach": 698,
-     "North Arm": 346,
-     "Outer Banks": 664,
-     "Southern Reach": 608
-    },
-    "monw": {
-     "East Passage": 587,
-     "Harbour Entrance": 361,
-     "Inner Basin": 666,
-     "Kelp Bay": 787,
-     "Main Channel": 519,
-     "Marina Approach": 1153,
-     "North Arm": 339,
-     "Outer Banks": 628,
-     "Southern Reach": 561
-    },
-    "win": {
-     "East Passage": 74,
-     "Harbour Entrance": 480,
-     "Inner Basin": 255,
-     "Kelp Bay": 2543,
-     "Main Channel": 516,
-     "Marina Approach": 2442,
-     "North Arm": 3628,
-     "Outer Banks": 1141,
-     "Southern Reach": 1470
-    }
-   },
-   "inside": {
-    "cnt": 9,
-    "mdt": 0,
-    "mon": 1,
-    "monw": 1,
-    "win": 0
-   },
-   "rates": [
-    0.456,
-    0.646
-   ],
-   "score": 30
+   "Arnmouth": 12.11,
+   "Brackley Quay": 6.47,
+   "Carran": 6.66,
+   "Dunlin Bay": 4.91,
+   "Elmsford": 7.11,
+   "Fennick": 5.97,
+   "Glenarrow": 2.0,
+   "Hallowmoss": 8.84
   },
-  "k5": {
-   "call": "Harbour Entrance and Main Channel",
-   "combine": {
-    "East Passage": 0.51,
-    "Harbour Entrance": 0.63,
-    "Inner Basin": -0.56,
-    "Kelp Bay": -1.48,
-    "Main Channel": 0.6,
-    "Marina Approach": -0.19,
-    "North Arm": 0.3,
-    "Outer Banks": -0.63,
-    "Southern Reach": -0.31
-   },
-   "figures": {
-    "cnt": {
-     "East Passage": 6.3,
-     "Harbour Entrance": 11.8,
-     "Inner Basin": 10.3,
-     "Kelp Bay": 66.8,
-     "Main Channel": 12.0,
-     "Marina Approach": 82.9,
-     "North Arm": 89.3,
-     "Outer Banks": 20.2,
-     "Southern Reach": 33.4
-    },
-    "mdt": {
-     "East Passage": 300.5,
-     "Harbour Entrance": 80.4,
-     "Inner Basin": 203.1,
-     "Kelp Bay": 94.4,
-     "Main Channel": 44.6,
-     "Marina Approach": 241.4,
-     "North Arm": 287.1,
-     "Outer Banks": 148.2,
-     "Southern Reach": 226.1
-    },
-    "mon": {
-     "East Passage": 1251,
-     "Harbour Entrance": 491,
-     "Inner Basin": 1711,
-     "Kelp Bay": 2385,
-     "Main Channel": 854,
-     "Marina Approach": 2604,
-     "North Arm": 347,
-     "Outer Banks": 4377,
-     "Southern Reach": 4106
-    },
-    "monw": {
-     "East Passage": 2324,
-     "Harbour Entrance": 1058,
-     "Inner Basin": 3312,
-     "Kelp Bay": 4311,
-     "Main Channel": 1157,
-     "Marina Approach": 4191,
-     "North Arm": 354,
-     "Outer Banks": 5443,
-     "Southern Reach": 5091
-    },
-    "win": {
-     "East Passage": 996,
-     "Harbour Entrance": 1094,
-     "Inner Basin": 2112,
-     "Kelp Bay": 6102,
-     "Main Channel": 573,
-     "Marina Approach": 17425,
-     "North Arm": 21729,
-     "Outer Banks": 2565,
-     "Southern Reach": 6913
-    }
-   },
-   "inside": {
-    "cnt": 9,
-    "mdt": 2,
-    "mon": 1,
-    "monw": 9,
-    "win": 2
-   },
-   "rates": [
-    0.456,
-    0.646
-   ],
-   "score": 44
+  "hedge:latest year": {
+   "Arnmouth": 12.62,
+   "Brackley Quay": 7.03,
+   "Carran": 7.85,
+   "Dunlin Bay": 5.54,
+   "Elmsford": 7.51,
+   "Fennick": 6.41,
+   "Glenarrow": 2.27,
+   "Hallowmoss": 8.95
   },
-  "one_fact_S1": {
-   "call": "Kelp Bay and North Arm",
-   "combine": {
-    "East Passage": 3.8,
-    "Harbour Entrance": 2.83,
-    "Inner Basin": 1.91,
-    "Kelp Bay": 9.47,
-    "Main Channel": 2.68,
-    "Marina Approach": 1.86,
-    "North Arm": 7.44,
-    "Outer Banks": 1.3,
-    "Southern Reach": 1.34
-   },
-   "figures": {
-    "cnt": {
-     "East Passage": 6.3,
-     "Harbour Entrance": 11.8,
-     "Inner Basin": 10.3,
-     "Kelp Bay": 66.8,
-     "Main Channel": 12.0,
-     "Marina Approach": 82.9,
-     "North Arm": 89.3,
-     "Outer Banks": 20.2,
-     "Southern Reach": 33.4
-    },
-    "mdt": {
-     "East Passage": 1099.1,
-     "Harbour Entrance": 342.2,
-     "Inner Basin": 364.2,
-     "Kelp Bay": 1003.5,
-     "Main Channel": 295.1,
-     "Marina Approach": 412.5,
-     "North Arm": 915.4,
-     "Outer Banks": 376.6,
-     "Southern Reach": 401.0
-    },
-    "mon": {
-     "East Passage": 3073,
-     "Harbour Entrance": 1214,
-     "Inner Basin": 3913,
-     "Kelp Bay": 4238,
-     "Main Channel": 1456,
-     "Marina Approach": 4925,
-     "North Arm": 540,
-     "Outer Banks": 5790,
-     "Southern Reach": 5407
-    },
-    "monw": {
-     "East Passage": 2324,
-     "Harbour Entrance": 1058,
-     "Inner Basin": 3312,
-     "Kelp Bay": 4311,
-     "Main Channel": 1157,
-     "Marina Approach": 4191,
-     "North Arm": 354,
-     "Outer Banks": 5443,
-     "Southern Reach": 5091
-    },
-    "win": {
-     "East Passage": 2403,
-     "Harbour Entrance": 4883,
-     "Inner Basin": 3453,
-     "Kelp Bay": 54880,
-     "Main Channel": 3509,
-     "Marina Approach": 24986,
-     "North Arm": 53310,
-     "Outer Banks": 5762,
-     "Southern Reach": 11446
-    }
-   },
-   "inside": {
-    "cnt": 9,
-    "mdt": 0,
-    "mon": 9,
-    "monw": 9,
-    "win": 1
-   },
-   "rates": [
-    0.456,
-    0.646
-   ],
-   "score": 58
-  },
-  "one_fact_S2": {
-   "call": "Harbour Entrance and North Arm",
-   "combine": {
-    "East Passage": 0.67,
-    "Harbour Entrance": 0.91,
-    "Inner Basin": 0.69,
-    "Kelp Bay": -0.06,
-    "Main Channel": 0.8,
-    "Marina Approach": -0.4,
-    "North Arm": 3.7,
-    "Outer Banks": -1.04,
-    "Southern Reach": -0.11
-   },
-   "figures": {
-    "cnt": {
-     "East Passage": 6.3,
-     "Harbour Entrance": 11.8,
-     "Inner Basin": 10.3,
-     "Kelp Bay": 66.8,
-     "Main Channel": 12.0,
-     "Marina Approach": 82.9,
-     "North Arm": 89.3,
-     "Outer Banks": 20.2,
-     "Southern Reach": 33.4
-    },
-    "mdt": {
-     "East Passage": 316.6,
-     "Harbour Entrance": 63.3,
-     "Inner Basin": 180.9,
-     "Kelp Bay": 188.6,
-     "Main Channel": 69.2,
-     "Marina Approach": 193.5,
-     "North Arm": 586.0,
-     "Outer Banks": 125.0,
-     "Southern Reach": 275.8
-    },
-    "mon": {
-     "East Passage": 1485,
-     "Harbour Entrance": 1176,
-     "Inner Basin": 3894,
-     "Kelp Bay": 4188,
-     "Main Channel": 901,
-     "Marina Approach": 4936,
-     "North Arm": 504,
-     "Outer Banks": 3582,
-     "Southern Reach": 3323
-    },
-    "monw": {
-     "East Passage": 587,
-     "Harbour Entrance": 915,
-     "Inner Basin": 3512,
-     "Kelp Bay": 4566,
-     "Main Channel": 519,
-     "Marina Approach": 4522,
-     "North Arm": 339,
-     "Outer Banks": 628,
-     "Southern Reach": 561
-    },
-    "win": {
-     "East Passage": 1013,
-     "Harbour Entrance": 811,
-     "Inner Basin": 1763,
-     "Kelp Bay": 12104,
-     "Main Channel": 886,
-     "Marina Approach": 14477,
-     "North Arm": 48179,
-     "Outer Banks": 2251,
-     "Southern Reach": 7992
-    }
-   },
-   "inside": {
-    "cnt": 9,
-    "mdt": 9,
-    "mon": 5,
-    "monw": 1,
-    "win": 9
-   },
-   "rates": [
-    0.456,
-    0.646
-   ],
-   "score": 58
-  },
-  "rigorous": {
-   "call": "Harbour Entrance and Main Channel",
-   "combine": {
-    "East Passage": -0.2,
-    "Harbour Entrance": 0.87,
-    "Inner Basin": 0.29,
-    "Kelp Bay": -1.8,
-    "Main Channel": 0.6,
-    "Marina Approach": -0.65,
-    "North Arm": -1.84,
-    "Outer Banks": -1.1,
-    "Southern Reach": -1.08
-   },
-   "figures": {
-    "cnt": {
-     "East Passage": 6.3,
-     "Harbour Entrance": 11.8,
-     "Inner Basin": 10.3,
-     "Kelp Bay": 66.8,
-     "Main Channel": 12.0,
-     "Marina Approach": 82.9,
-     "North Arm": 89.3,
-     "Outer Banks": 20.2,
-     "Southern Reach": 33.4
-    },
-    "mdt": {
-     "East Passage": 27.2,
-     "Harbour Entrance": 57.3,
-     "Inner Basin": 120.7,
-     "Kelp Bay": 40.2,
-     "Main Channel": 39.8,
-     "Marina Approach": 169.2,
-     "North Arm": 96.4,
-     "Outer Banks": 115.6,
-     "Southern Reach": 149.1
-    },
-    "mon": {
-     "East Passage": 1485,
-     "Harbour Entrance": 1176,
-     "Inner Basin": 3894,
-     "Kelp Bay": 4188,
-     "Main Channel": 901,
-     "Marina Approach": 4936,
-     "North Arm": 504,
-     "Outer Banks": 3582,
-     "Southern Reach": 3323
-    },
-    "monw": {
-     "East Passage": 587,
-     "Harbour Entrance": 915,
-     "Inner Basin": 3512,
-     "Kelp Bay": 4566,
-     "Main Channel": 519,
-     "Marina Approach": 4522,
-     "North Arm": 339,
-     "Outer Banks": 628,
-     "Southern Reach": 561
-    },
-    "win": {
-     "East Passage": 74,
-     "Harbour Entrance": 1071,
-     "Inner Basin": 473,
-     "Kelp Bay": 2543,
-     "Main Channel": 516,
-     "Marina Approach": 6667,
-     "North Arm": 6694,
-     "Outer Banks": 1141,
-     "Southern Reach": 5134
-    }
-   },
-   "inside": {
-    "cnt": 9,
-    "mdt": 2,
-    "mon": 5,
-    "monw": 1,
-    "win": 0
-   },
-   "rates": [
-    0.456,
-    0.646
-   ],
-   "score": 30
+  "hedge:office tables": {
+   "Arnmouth": 12.3,
+   "Brackley Quay": 6.67,
+   "Carran": 7.09,
+   "Dunlin Bay": 5.1,
+   "Elmsford": 7.51,
+   "Fennick": 6.41,
+   "Glenarrow": 2.27,
+   "Hallowmoss": 8.95
   }
  },
- "slice": {
-  "fitted difference": 0.3335,
-  "maker difference": 0.0,
-  "nights": 3036,
-  "observed difference": 0.3636
- },
- "spells": 15896,
- "step 1 fit": {
-  "outage rate per lit year, beacon": 0.456,
-  "outage rate per lit year, buoy": 0.646,
-  "report chance per general passage": 0.0223,
-  "report chance per pilot passage": 0.2413,
-  "winter excess": 0.574
- },
- "step 2 fit": {
-  "Ketch Point battery-save median": 11.85,
-  "Ketch Point low lanterns": 38,
-  "Ketch Point restore median": 12.14,
-  "Swanwick battery-save median": 12.2,
-  "Swanwick low lanterns": 29,
-  "Swanwick restore median": 12.57,
-  "climate seasons": 62,
-  "lanterns whose dawn volts went under 12.30": 67
- },
- "steps": {
-  "cnt": {
-   "East Passage": {
-    "band": [
-     5.7,
-     6.7
-    ],
-    "earned": [
-     5.441666658591867,
-     6.872753598055091
-    ],
-    "golden": 6.3,
-    "raw": 6.284731353216896
-   },
-   "Harbour Entrance": {
-    "band": [
-     10.9,
-     12.5
-    ],
-    "earned": [
-     10.5908104867287,
-     12.702124821992616
-    ],
-    "golden": 11.8,
-    "raw": 11.806087427585581
-   },
-   "Inner Basin": {
-    "band": [
-     9.6,
-     10.9
-    ],
-    "earned": [
-     9.296106088275353,
-     11.169822905564375
-    ],
-    "golden": 10.3,
-    "raw": 10.279336869889153
-   },
-   "Kelp Bay": {
-    "band": [
-     62.6,
-     69.7
-    ],
-    "earned": [
-     60.63491690046523,
-     71.00983169984212
-    ],
-    "golden": 66.8,
-    "raw": 66.82880435156035
-   },
-   "Main Channel": {
-    "band": [
-     11.1,
-     12.7
-    ],
-    "earned": [
-     10.663941194342456,
-     12.962970415522008
-    ],
-    "golden": 12.0,
-    "raw": 11.996931247297635
-   },
-   "Marina Approach": {
-    "band": [
-     77.6,
-     86.8
-    ],
-    "earned": [
-     75.07796242212642,
-     88.71537859624775
-    ],
-    "golden": 82.9,
-    "raw": 82.94271622572599
-   },
-   "North Arm": {
-    "band": [
-     80.0,
-     93.8
-    ],
-    "earned": [
-     75.46059797410196,
-     96.03243891347863
-    ],
-    "golden": 89.3,
-    "raw": 89.29591628845918
-   },
-   "Outer Banks": {
-    "band": [
-     19.0,
-     21.2
-    ],
-    "earned": [
-     18.46177863981807,
-     21.534599137236913
-    ],
-    "golden": 20.2,
-    "raw": 20.247213886440854
-   },
-   "Southern Reach": {
-    "band": [
-     30.9,
-     35.2
-    ],
-    "earned": [
-     29.785904636545126,
-     36.03547156993223
-    ],
-    "golden": 33.4,
-    "raw": 33.40056367272131
-   }
+ "shortcuts": {
+  "checks' average loss held": {
+   "Carran": 6.78,
+   "Elmsford": 6.0
   },
-  "mdt": {
-   "East Passage": {
-    "band": [
-     264.9,
-     353.1
-    ],
-    "earned": [
-     239.13750424611231,
-     371.261034691022
-    ],
-    "golden": 316.6,
-    "raw": 316.58440249411717
-   },
-   "Harbour Entrance": {
-    "band": [
-     53.2,
-     74.2
-    ],
-    "earned": [
-     48.24997502341538,
-     79.57820734068144
-    ],
-    "golden": 63.3,
-    "raw": 63.34413218094481
-   },
-   "Inner Basin": {
-    "band": [
-     163.8,
-     209.9
-    ],
-    "earned": [
-     155.24891256843387,
-     224.32398507376087
-    ],
-    "golden": 180.9,
-    "raw": 180.9293626883775
-   },
-   "Kelp Bay": {
-    "band": [
-     130.6,
-     214.6
-    ],
-    "earned": [
-     101.64577138916307,
-     227.47786288254093
-    ],
-    "golden": 188.6,
-    "raw": 188.6402191364385
-   },
-   "Main Channel": {
-    "band": [
-     57.3,
-     82.4
-    ],
-    "earned": [
-     51.49599533792624,
-     88.86155966527646
-    ],
-    "golden": 69.2,
-    "raw": 69.1790143488003
-   },
-   "Marina Approach": {
-    "band": [
-     180.4,
-     206.4
-    ],
-    "earned": [
-     173.94335408390933,
-     212.74914717252216
-    ],
-    "golden": 193.5,
-    "raw": 193.48452041897093
-   },
-   "North Arm": {
-    "band": [
-     541.0,
-     631.2
-    ],
-    "earned": [
-     518.54728014848,
-     653.7706988434193
-    ],
-    "golden": 586.0,
-    "raw": 585.98973856764
-   },
-   "Outer Banks": {
-    "band": [
-     117.8,
-     133.1
-    ],
-    "earned": [
-     114.24043002445279,
-     137.09560341439948
-    ],
-    "golden": 125.0,
-    "raw": 124.96777108244369
-   },
-   "Southern Reach": {
-    "band": [
-     254.8,
-     295.5
-    ],
-    "earned": [
-     244.46671958075473,
-     305.25002685501124
-    ],
-    "golden": 275.8,
-    "raw": 275.7564626142897
-   }
+  "checks' average loss on the hour": {
+   "Carran": 6.08,
+   "Elmsford": 5.23
   },
-  "mon": {
-   "East Passage": {
-    "band": [
-     2741,
-     3743
-    ],
-    "earned": [
-     2576.1680493433532,
-     4077.10944403943
-    ],
-    "golden": 3073,
-    "raw": 3073.2502724447777
-   },
-   "Harbour Entrance": {
-    "band": [
-     1019,
-     1364
-    ],
-    "earned": [
-     922.968980151104,
-     1438.406534190085
-    ],
-    "golden": 1214,
-    "raw": 1213.9363026285598
-   },
-   "Inner Basin": {
-    "band": [
-     3645,
-     4322
-    ],
-    "earned": [
-     3510.875911694554,
-     4524.823863500027
-    ],
-    "golden": 3913,
-    "raw": 3913.3736334423147
-   },
-   "Kelp Bay": {
-    "band": [
-     3995,
-     4552
-    ],
-    "earned": [
-     3874.5141911140145,
-     4707.950758281189
-    ],
-    "golden": 4238,
-    "raw": 4238.482657870847
-   },
-   "Main Channel": {
-    "band": [
-     1200,
-     1897
-    ],
-    "earned": [
-     1071.9500135571077,
-     2117.227698586133
-    ],
-    "golden": 1456,
-    "raw": 1456.1364364838073
-   },
-   "Marina Approach": {
-    "band": [
-     4653,
-     5292
-    ],
-    "earned": [
-     4517.852897900673,
-     5474.672242790359
-    ],
-    "golden": 4925,
-    "raw": 4924.693632013605
-   },
-   "North Arm": {
-    "band": [
-     276,
-     868
-    ],
-    "earned": [
-     145.69731648574526,
-     1031.1140542047967
-    ],
-    "golden": 540,
-    "raw": 539.5917372881414
-   },
-   "Outer Banks": {
-    "band": [
-     5453,
-     6421
-    ],
-    "earned": [
-     5285.058851754687,
-     6734.908852602721
-    ],
-    "golden": 5790,
-    "raw": 5790.445978652981
-   },
-   "Southern Reach": {
-    "band": [
-     5045,
-     6083
-    ],
-    "earned": [
-     4864.364569219305,
-     6420.399961580142
-    ],
-    "golden": 5407,
-    "raw": 5407.118321214887
-   }
+  "design depth": {
+   "Brackley Quay": 12.08,
+   "Carran": 13.67,
+   "Dunlin Bay": 10.19
   },
-  "monw": {
-   "East Passage": {
-    "band": [
-     2109,
-     2493
-    ],
-    "earned": [
-     2002.2784565212523,
-     2577.175182005778
-    ],
-    "golden": 2324,
-    "raw": 2324.233159883288
-   },
-   "Harbour Entrance": {
-    "band": [
-     973,
-     1136
-    ],
-    "earned": [
-     931.2518981074477,
-     1174.8557553925161
-    ],
-    "golden": 1058,
-    "raw": 1058.1001299201157
-   },
-   "Inner Basin": {
-    "band": [
-     3191,
-     3412
-    ],
-    "earned": [
-     3131.7615408679703,
-     3444.539993786293
-    ],
-    "golden": 3312,
-    "raw": 3312.344135825494
-   },
-   "Kelp Bay": {
-    "band": [
-     4181,
-     4441
-    ],
-    "earned": [
-     4125.87416345587,
-     4475.7192980516775
-    ],
-    "golden": 4311,
-    "raw": 4311.143047226423
-   },
-   "Main Channel": {
-    "band": [
-     1123,
-     1212
-    ],
-    "earned": [
-     1122.22048808204,
-     1239.3063163035952
-    ],
-    "golden": 1157,
-    "raw": 1156.9283382289073
-   },
-   "Marina Approach": {
-    "band": [
-     3966,
-     4410
-    ],
-    "earned": [
-     3854.488969268729,
-     4518.800153488199
-    ],
-    "golden": 4191,
-    "raw": 4191.351722738356
-   },
-   "North Arm": {
-    "band": [
-     335,
-     365
-    ],
-    "earned": [
-     326.13364319709086,
-     365.0126196832652
-    ],
-    "golden": 354,
-    "raw": 354.3811841585099
-   },
-   "Outer Banks": {
-    "band": [
-     5280,
-     5606
-    ],
-    "earned": [
-     5279.00120433749,
-     5606.035090942364
-    ],
-    "golden": 5443,
-    "raw": 5442.752515478023
-   },
-   "Southern Reach": {
-    "band": [
-     4938,
-     5487
-    ],
-    "earned": [
-     4883.512925660063,
-     5684.822778850195
-    ],
-    "golden": 5091,
-    "raw": 5090.963081660733
-   }
+  "last five years counted": {
+   "Brackley Quay": 3.8,
+   "Carran": 3.2
   },
-  "win": {
-   "East Passage": {
-    "band": [
-     836,
-     1138
-    ],
-    "earned": [
-     748.872501841198,
-     1200.1300271541916
-    ],
-    "golden": 1013,
-    "raw": 1012.6316134846554
-   },
-   "Harbour Entrance": {
-    "band": [
-     673,
-     963
-    ],
-    "earned": [
-     605.2812870134529,
-     1037.7215694391111
-    ],
-    "golden": 811,
-    "raw": 811.2058747684227
-   },
-   "Inner Basin": {
-    "band": [
-     1615,
-     2024
-    ],
-    "earned": [
-     1541.6359329478241,
-     2153.759058485529
-    ],
-    "golden": 1763,
-    "raw": 1763.1129794890855
-   },
-   "Kelp Bay": {
-    "band": [
-     8496,
-     13699
-    ],
-    "earned": [
-     6692.398674441971,
-     14494.930828439276
-    ],
-    "golden": 12104,
-    "raw": 12104.382625851562
-   },
-   "Main Channel": {
-    "band": [
-     740,
-     1047
-    ],
-    "earned": [
-     667.6947167000192,
-     1126.4269479443933
-    ],
-    "golden": 886,
-    "raw": 886.4139653964734
-   },
-   "Marina Approach": {
-    "band": [
-     13582,
-     15387
-    ],
-    "earned": [
-     13135.823665370328,
-     15840.833598027455
-    ],
-    "golden": 14477,
-    "raw": 14476.756608144851
-   },
-   "North Arm": {
-    "band": [
-     44508,
-     51951
-    ],
-    "earned": [
-     42673.000503701696,
-     53836.780623191924
-    ],
-    "golden": 48179,
-    "raw": 48179.26741411498
-   },
-   "Outer Banks": {
-    "band": [
-     2138,
-     2369
-    ],
-    "earned": [
-     2081.9286129929387,
-     2427.1659696536317
-    ],
-    "golden": 2251,
-    "raw": 2251.1323335027096
-   },
-   "Southern Reach": {
-    "band": [
-     7495,
-     8399
-    ],
-    "earned": [
-     7247.216059262851,
-     8602.370362226546
-    ],
-    "golden": 7992,
-    "raw": 7991.912350645551
-   }
+  "latest year": {
+   "Brackley Quay": 3.62,
+   "Carran": 3.93
+  },
+  "maker's correction": {
+   "Carran": 3.92,
+   "Elmsford": 3.14
+  },
+  "office tables": {
+   "Brackley Quay": 3.26,
+   "Carran": 3.16,
+   "Dunlin Bay": 3.79
+  },
+  "ordinary regression": {
+   "Brackley Quay": 2.74,
+   "Elmsford": 4.24
+  },
+  "regression with its residual spread": {
+   "Brackley Quay": 2.79,
+   "Elmsford": 4.11
+  },
+  "tips as logged": {
+   "Arnmouth": 1.67,
+   "Brackley Quay": 1.09,
+   "Carran": 3.5,
+   "Dunlin Bay": 1.12,
+   "Elmsford": 2.74,
+   "Fennick": 3.73,
+   "Glenarrow": 2.0,
+   "Hallowmoss": 0.66
+  },
+  "town gauge's own years": {
+   "Brackley Quay": 2.12,
+   "Elmsford": 4.38
   }
  },
  "steps left out": {
-  "all three left out": {
-   "call": "Harbour Entrance and Main Channel",
-   "combine": {
-    "East Passage": -0.71,
-    "Harbour Entrance": 0.3,
-    "Inner Basin": -2.67,
-    "Kelp Bay": -2.5,
-    "Main Channel": 0.4,
-    "Marina Approach": -2.67,
-    "North Arm": -2.46,
-    "Outer Banks": -2.46,
-    "Southern Reach": -2.51
-   },
-   "score": 10
-  },
-  "step 1 left out": {
-   "call": "Harbour Entrance and Main Channel",
-   "combine": {
-    "East Passage": 0.56,
-    "Harbour Entrance": 0.75,
-    "Inner Basin": -0.33,
-    "Kelp Bay": -1.8,
-    "Main Channel": 0.92,
-    "Marina Approach": -2.1,
-    "North Arm": -2.39,
-    "Outer Banks": -0.77,
-    "Southern Reach": -1.39
-   },
-   "score": 58
-  },
-  "step 2 left out": {
-   "call": "Main Channel and North Arm",
-   "combine": {
-    "East Passage": 0.21,
-    "Harbour Entrance": 0.43,
-    "Inner Basin": -1.64,
-    "Kelp Bay": -0.74,
-    "Main Channel": 0.58,
-    "Marina Approach": -0.92,
-    "North Arm": 3.68,
-    "Outer Banks": -1.98,
-    "Southern Reach": -0.73
-   },
-   "score": 58
-  },
-  "step 3 left out": {
-   "call": "Main Channel and North Arm",
-   "combine": {
-    "East Passage": 0.93,
-    "Harbour Entrance": 1.01,
-    "Inner Basin": 0.67,
-    "Kelp Bay": -0.11,
-    "Main Channel": 1.16,
-    "Marina Approach": -0.68,
-    "North Arm": 3.16,
-    "Outer Banks": -0.42,
-    "Southern Reach": 0.29
-   },
-   "score": 65
-  },
-  "steps 1 and 2 left out": {
-   "call": "Harbour Entrance and Main Channel",
-   "combine": {
-    "East Passage": -0.67,
-    "Harbour Entrance": 0.25,
-    "Inner Basin": -2.67,
-    "Kelp Bay": -2.49,
-    "Main Channel": 0.38,
-    "Marina Approach": -2.63,
-    "North Arm": -2.41,
-    "Outer Banks": -2.42,
-    "Southern Reach": -2.5
-   },
-   "score": 30
-  },
-  "steps 1 and 3 left out": {
-   "call": "Harbour Entrance and Main Channel",
-   "combine": {
-    "East Passage": 0.52,
-    "Harbour Entrance": 0.8,
-    "Inner Basin": -0.33,
-    "Kelp Bay": -1.81,
-    "Main Channel": 0.94,
-    "Marina Approach": -2.14,
-    "North Arm": -2.43,
-    "Outer Banks": -0.82,
-    "Southern Reach": -1.4
-   },
-   "score": 38
-  },
-  "steps 2 and 3 left out": {
-   "call": "Main Channel and North Arm",
-   "combine": {
-    "East Passage": -0.29,
-    "Harbour Entrance": 0.51,
-    "Inner Basin": -1.67,
-    "Kelp Bay": -0.8,
-    "Main Channel": 0.62,
-    "Marina Approach": -1.21,
-    "North Arm": 3.14,
-    "Outer Banks": -2.07,
-    "Southern Reach": -0.82
-   },
-   "score": 38
-  }
- },
- "targets": {
-  "East Passage": 1.0,
-  "Harbour Entrance": 0.2,
-  "Inner Basin": 3.0,
-  "Kelp Bay": 3.0,
-  "Main Channel": 0.2,
-  "Marina Approach": 3.0,
-  "North Arm": 3.0,
-  "Outer Banks": 3.0,
-  "Southern Reach": 3.0
- },
- "tests": {
   "S1": {
-   "each fitted rate at either end of its 90 per cent interval": 2.92,
-   "fit on 2019-10 to 2025-09 only": 0.65,
-   "fit on 2021-10 to 2027-09 only": 0.66,
-   "no winter excess (pooled)": 421.04,
-   "one report chance for pilots and other traffic (pooled)": 59.65,
-   "outage rate with a Category 3 factor (freer)": 0.01,
-   "repair waits from the last 3 years": 1.59,
-   "repaired-on-the-spot share from the last 3 years": 0.01,
-   "the chance per passage with a district factor (fitted within each district)": 3.54,
-   "traffic from the last 24 months": 3.1,
-   "traffic from the last 36 months": 4.2,
-   "traffic from the last 6 months": 15.14,
-   "traffic from the last 96 months": 21.95,
-   "winter excess peaking 15 nights earlier": 21.42,
-   "winter excess peaking 15 nights later": 32.64
+   "Arnmouth": 12.3581,
+   "Brackley Quay": 9.2423,
+   "Carran": 8.8904,
+   "Dunlin Bay": 5.2111,
+   "Elmsford": 11.0739,
+   "Fennick": 6.4945,
+   "Glenarrow": 2.3787,
+   "Hallowmoss": 9.0349
   },
   "S2": {
-   "battery-save pair fitted on LIT nights only, dusk under 12.70 V": 1.11,
-   "battery-save pair fitted on LIT nights only, dusk under 12.75 V": 1.08,
-   "battery-save pair on a 0.02 V grid": 31.17,
-   "capacity falling in a straight line": 4.04,
-   "capacity from a straight line in the log of the overnight drop": 7.09,
-   "climate seasons other than the station's full record": null,
-   "each district's battery-save hours at either end of its 90 per cent interval": 2.71,
-   "full nights cut at 12.75 and 12.40 V": 0.66,
-   "lanterns never under 12.30 V at their depot's median fitted pair": null,
-   "one yield per watt of panel rating for the fleet": 3.55,
-   "the record's own level of battery-save hours carried forward": 13.85,
-   "yield as the median ratio of the day's charge to its exposure": 0.21,
-   "yield from days that could not have passed 12.65 V": 0.9,
-   "yield on days chosen by their own next dusk under 12.65 V": 9.19
+   "Arnmouth": 12.1833,
+   "Brackley Quay": 9.4315,
+   "Carran": 11.2416,
+   "Dunlin Bay": 6.6353,
+   "Elmsford": 9.0437,
+   "Fennick": 6.4945,
+   "Glenarrow": 2.3787,
+   "Hallowmoss": 9.0349
   },
-  "admitted": {
-   "battery-save pair fitted on LIT nights only, dusk under 12.70 V": true,
-   "battery-save pair fitted on LIT nights only, dusk under 12.75 V": true,
-   "battery-save pair on a 0.02 V grid": false,
-   "capacity falling in a straight line": false,
-   "capacity from a straight line in the log of the overnight drop": false,
-   "climate seasons other than the station's full record": false,
-   "each district's battery-save hours at either end of its 90 per cent interval": true,
-   "each fitted rate at either end of its 90 per cent interval": true,
-   "fit on 2019-10 to 2025-09 only": true,
-   "fit on 2021-10 to 2027-09 only": true,
-   "full nights cut at 12.75 and 12.40 V": true,
-   "lanterns never under 12.30 V at their depot's median fitted pair": true,
-   "no winter excess (pooled)": false,
-   "one report chance for pilots and other traffic (pooled)": false,
-   "one yield per watt of panel rating for the fleet": false,
-   "outage rate with a Category 3 factor (freer)": true,
-   "repair waits from the last 3 years": true,
-   "repaired-on-the-spot share from the last 3 years": true,
-   "the chance per passage with a district factor (fitted within each district)": true,
-   "the record's own level of battery-save hours carried forward": false,
-   "traffic from the last 24 months": false,
-   "traffic from the last 36 months": false,
-   "traffic from the last 6 months": false,
-   "traffic from the last 96 months": false,
-   "winter excess peaking 15 nights earlier": false,
-   "winter excess peaking 15 nights later": false,
-   "yield as the median ratio of the day's charge to its exposure": true,
-   "yield from days that could not have passed 12.65 V": true,
-   "yield on days chosen by their own next dusk under 12.65 V": false
+  "S3": {
+   "Arnmouth": 11.9349,
+   "Brackley Quay": 10.7979,
+   "Carran": 9.0108,
+   "Dunlin Bay": 6.3354,
+   "Elmsford": 9.0074,
+   "Fennick": 5.9748,
+   "Glenarrow": 1.9997,
+   "Hallowmoss": 8.8388
   }
  },
- "unmonitored lights": 586,
- "v6": {
-  "both hard steps lost": 30,
-  "golden": 100,
-  "one hard step lost": 58
+ "tide": {
+  "2026 mean depth m": 9.6,
+  "2027 mean depth m": 10.63,
+  "alert levels": {
+   "A": 5.76,
+   "B": 5.87,
+   "C": 6.35,
+   "D": 5.07
+  },
+  "amplitude": {
+   "Brackley Quay": {
+    "2027 mean amplitude m": 1.91895,
+    "latest year amplitude m": 1.89311,
+    "office amplitude m": 1.88527,
+    "quarters": 60,
+    "r": 0.88475,
+    "slope forms": [
+     0.022319180163863882,
+     0.021050255846185768
+    ],
+    "slope m per m": 0.02105
+   },
+   "Carran": {
+    "2027 mean amplitude m": 2.16574,
+    "latest year amplitude m": 2.14345,
+    "office amplitude m": 2.1316,
+    "quarters": 60,
+    "r": 0.90979,
+    "slope forms": [
+     0.02574288011016617,
+     0.024109703517506825
+    ],
+    "slope m per m": 0.02411
+   },
+   "Dunlin Bay": {
+    "2027 mean amplitude m": 1.74603,
+    "latest year amplitude m": 1.73152,
+    "office amplitude m": 1.73346,
+    "quarters": 60,
+    "r": 0.84674,
+    "slope forms": [
+     0.016924284868993847,
+     0.015794522479319326
+    ],
+    "slope m per m": 0.01579
+   }
+  },
+  "cycles kept": 10411,
+  "design depth m": 13.5,
+  "duplicate rows": 221,
+  "plan depth m": 11.5,
+  "siltation m per year": 0.69
+ },
+ "towns": {
+  "Arnmouth": {
+   "coastal alert tides": 10.26,
+   "river alert floods": 0.0,
+   "surface-water alert storms": 1.92,
+   "total": 12.18
+  },
+  "Brackley Quay": {
+   "coastal alert tides": 5.21,
+   "river alert floods": 4.5,
+   "surface-water alert storms": 1.48,
+   "total": 11.19
+  },
+  "Carran": {
+   "coastal alert tides": 5.51,
+   "river alert floods": 0.0,
+   "surface-water alert storms": 5.73,
+   "total": 11.24
+  },
+  "Dunlin Bay": {
+   "coastal alert tides": 5.21,
+   "river alert floods": 0.0,
+   "surface-water alert storms": 1.42,
+   "total": 6.64
+  },
+  "Elmsford": {
+   "coastal alert tides": 0.0,
+   "river alert floods": 6.27,
+   "surface-water alert storms": 4.8,
+   "total": 11.07
+  },
+  "Fennick": {
+   "coastal alert tides": 0.0,
+   "river alert floods": 2.25,
+   "surface-water alert storms": 4.25,
+   "total": 6.49
+  },
+  "Glenarrow": {
+   "coastal alert tides": 0.0,
+   "river alert floods": 0.0,
+   "surface-water alert storms": 2.38,
+   "total": 2.38
+  },
+  "Hallowmoss": {
+   "coastal alert tides": 0.0,
+   "river alert floods": 8.18,
+   "surface-water alert storms": 0.85,
+   "total": 9.03
+  }
+ },
+ "towns raw": {
+  "Arnmouth": [
+   10.262532502025884,
+   0.0,
+   1.9208047715826373
+  ],
+  "Brackley Quay": [
+   5.2105294928665575,
+   4.502282500425043,
+   1.4790816654070338
+  ],
+  "Carran": [
+   5.514789306558532,
+   0.0,
+   5.726835177201137
+  ],
+  "Dunlin Bay": [
+   5.210502240255888,
+   0.0,
+   1.4248083476783011
+  ],
+  "Elmsford": [
+   0.0,
+   6.269626174713297,
+   4.80422554969904
+  ],
+  "Fennick": [
+   0.0,
+   2.245884294422497,
+   4.2486307192184
+  ],
+  "Glenarrow": [
+   0.0,
+   0.0,
+   2.3787260773082983
+  ],
+  "Hallowmoss": [
+   0.0,
+   8.183738776264244,
+   0.8511335267318476
+  ]
  },
  "valid routes": {
-  "cnt": {
-   "simple, lit nights, whole record": {
-    "figures": {
-     "East Passage": 6.0,
-     "Harbour Entrance": 11.3,
-     "Inner Basin": 9.9,
-     "Kelp Bay": 64.2,
-     "Main Channel": 11.5,
-     "Marina Approach": 79.6,
-     "North Arm": 85.7,
-     "Outer Banks": 19.5,
-     "Southern Reach": 32.1
-    },
-    "inside": 9
-   },
-   "the count on the nights a light is lit": {
-    "figures": {
-     "East Passage": 6.0,
-     "Harbour Entrance": 11.7,
-     "Inner Basin": 10.1,
-     "Kelp Bay": 65.2,
-     "Main Channel": 11.9,
-     "Marina Approach": 80.8,
-     "North Arm": 82.4,
-     "Outer Banks": 19.9,
-     "Southern Reach": 32.1
-    },
-    "inside": 9
-   },
-   "the joint fit on 2021-10 to 2027-09 only": {
-    "figures": {
-     "East Passage": 6.2,
-     "Harbour Entrance": 11.7,
-     "Inner Basin": 10.3,
-     "Kelp Bay": 66.6,
-     "Main Channel": 11.9,
-     "Marina Approach": 82.5,
-     "North Arm": 89.0,
-     "Outer Banks": 20.2,
-     "Southern Reach": 33.1
-    },
-    "inside": 9
-   }
+  "5-minute inversion": {
+   "Carran": 5.7,
+   "Elmsford": 4.78
   },
-  "mdt": {
-   "the golden's joint fit, traffic 12 months, waits from 3 years": {
-    "figures": {
-     "East Passage": 316.2,
-     "Harbour Entrance": 62.9,
-     "Inner Basin": 180.3,
-     "Kelp Bay": 188.6,
-     "Main Channel": 68.7,
-     "Marina Approach": 193.1,
-     "North Arm": 585.3,
-     "Outer Banks": 125.6,
-     "Southern Reach": 277.8
-    },
-    "inside": 9
-   },
-   "the joint fit on 2021-10 to 2027-09 only, traffic 12 months": {
-    "figures": {
-     "East Passage": 308.0,
-     "Harbour Entrance": 61.8,
-     "Inner Basin": 177.2,
-     "Kelp Bay": 184.0,
-     "Main Channel": 67.4,
-     "Marina Approach": 189.9,
-     "North Arm": 573.4,
-     "Outer Banks": 123.1,
-     "Southern Reach": 271.3
-    },
-    "inside": 9
-   }
+  "MOVE.2": {
+   "Brackley Quay": 4.37,
+   "Elmsford": 6.23
   },
-  "mon": {
-   "cut (12.7, 12.32), exp, yield ceiling 12.65, step 0.01, fitted": {
-    "figures": {
-     "East Passage": 3073,
-     "Harbour Entrance": 1163,
-     "Inner Basin": 3899,
-     "Kelp Bay": 4261,
-     "Main Channel": 1401,
-     "Marina Approach": 4954,
-     "North Arm": 523,
-     "Outer Banks": 5779,
-     "Southern Reach": 5501
-    },
-    "inside": 9
-   },
-   "cut (12.75, 12.4), exp, yield ceiling 12.72, step 0.01, fitted": {
-    "figures": {
-     "East Passage": 3089,
-     "Harbour Entrance": 1215,
-     "Inner Basin": 4029,
-     "Kelp Bay": 4283,
-     "Main Channel": 1468,
-     "Marina Approach": 4999,
-     "North Arm": 546,
-     "Outer Banks": 5815,
-     "Southern Reach": 5425
-    },
-    "inside": 9
-   }
+  "empirical 60-minute tail": {
+   "Carran": 5.73,
+   "Elmsford": 4.73
   },
-  "monw": {
-   "cut (12.75, 12.4), exp, yield ceiling 12.72, step 0.01, fitted pair": {
-    "figures": {
-     "East Passage": 2353,
-     "Harbour Entrance": 1058,
-     "Inner Basin": 3318,
-     "Kelp Bay": 4311,
-     "Main Channel": 1157,
-     "Marina Approach": 4191,
-     "North Arm": 354,
-     "Outer Banks": 5443,
-     "Southern Reach": 5091
-    },
-    "inside": 9
-   }
+  "empirical exceedance": {
+   "Brackley Quay": 4.3,
+   "Elmsford": 6.25
   },
-  "rates": {
-   "simple, all nights, whole record": [
-    0.437,
-    0.616
-   ],
-   "simple, lit nights, whole record": [
-    0.438,
-    0.62
-   ],
-   "the joint fit on 2021-10 to 2027-09 only": [
-    0.461,
-    0.638
-   ]
+  "free straight wear": {
+   "Carran": 5.66,
+   "Elmsford": 4.77
   },
-  "win": {
-   "a Category 3 factor on the outage rate": {
-    "figures": {
-     "East Passage": 1014,
-     "Harbour Entrance": 811,
-     "Inner Basin": 1763,
-     "Kelp Bay": 12104,
-     "Main Channel": 886,
-     "Marina Approach": 14476,
-     "North Arm": 48167,
-     "Outer Banks": 2251,
-     "Southern Reach": 7991
-    },
-    "inside": 9
-   },
-   "the joint fit on 2021-10 to 2027-09 only": {
-    "figures": {
-     "East Passage": 982,
-     "Harbour Entrance": 790,
-     "Inner Basin": 1731,
-     "Kelp Bay": 11827,
-     "Main Channel": 865,
-     "Marina Approach": 14231,
-     "North Arm": 47116,
-     "Outer Banks": 2220,
-     "Southern Reach": 7883
-    },
-    "inside": 9
-   }
+  "log depth relation": {
+   "Brackley Quay": 5.1,
+   "Carran": 5.4
+  },
+  "monthly analyses": {
+   "Brackley Quay": 5.21,
+   "Carran": 5.5
+  },
+  "quadratic depth relation": {
+   "Brackley Quay": 5.47,
+   "Carran": 5.19
+  },
+  "tips binned by the minute": {
+   "Carran": 5.85,
+   "Elmsford": 4.91
   }
- },
- "variants": 3173,
- "wrong counts": {
-  "last year's logged outages": {
-   "East Passage": 3.0,
-   "Harbour Entrance": 14.0,
-   "Inner Basin": 10.0,
-   "Kelp Bay": 65.0,
-   "Main Channel": 13.0,
-   "Marina Approach": 71.0,
-   "North Arm": 82.0,
-   "Outer Banks": 18.0,
-   "Southern Reach": 32.0
-  },
-  "the record's logged outages a year": {
-   "East Passage": 5.9,
-   "Harbour Entrance": 11.9,
-   "Inner Basin": 8.6,
-   "Kelp Bay": 66.0,
-   "Main Channel": 11.9,
-   "Marina Approach": 81.0,
-   "North Arm": 82.3,
-   "Outer Banks": 24.2,
-   "Southern Reach": 29.2
-  }
- },
- "wrong counts inside": {
-  "last year's logged outages": 4,
-  "the record's logged outages a year": 6
  }
 }
