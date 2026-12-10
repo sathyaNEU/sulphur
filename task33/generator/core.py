@@ -1764,6 +1764,16 @@ def core(seed=SEED, quick=False):
                     "monw": ["cut %s, %s, yield ceiling %.2f, step %.2f, %s" % (c[0], c[1], c[2], c[3], e) for c in [(cut, form, vmax, step) for cut in cuts for form in forms for vmax in vmaxs for step in steps] for e in ("fitted pair", "pair at the high end", "pair at the low end")] + monw_x}
     o["fam"] = {"mdt": mdt_fam, "win": np.array(win_fit), "mon": np.array([monh(v) for v in s2fam]),
                 "monw": np.array(monw_fam), "cnt": np.array(cnt_fit), "rates": np.array(rates_fit)}
+    # step 3's district counts are the two rates carried through each district's lit exposure, so their bands hold
+    # the counts the golden's exposure gives at the corners of the rates' own bands (both rates at the low end of
+    # their bands, both at the high end; a count rises with either rate, so every rate pair inside the rates' bands
+    # gives counts inside the counts' bands, and a run that lands the rates is not failed on the counts)
+    rfam = np.vstack([o["fam"]["rates"], np.asarray(rates_fit[0])[None, :]])
+    rlo, rhi = rfam.min(0), rfam.max(0); rw = rhi - rlo
+    rlo, rhi = rlo - corelib.BAND_ROOM * rw, rhi + corelib.BAND_ROOM * rw
+    o["cnt_corners"] = np.array([dsum(s1_count(W, np.array([math.log(rb[1] / 365.25), math.log(rb[0] / 365.25)] + list(xg[2:5]))), um_)
+                                 for rb in (rlo, rhi)])
+    o["rate_band"] = (rlo, rhi)
     o["R"] = R
     aids = np.array([(ga == g).sum() for g in range(ND)])
     o["aids"] = aids
@@ -1844,6 +1854,8 @@ def k1_controls(W, P):
 # GRADE_N of the nine districts inside their bands" (the audit's C1 rule 1 merges dependent figures into one item),
 # carried to corelib as the number of districts a route lands; the two outage rates are one item of two figures.
 GRADE_N = 7
+GRADE = {"cnt": 8}      # step 3's counts follow the two rates, so their bands hold every in-band rate pair's counts
+                        # (cnt_corners); graded on eight of nine so the fault log's own yearly count does not land them
 FIGS = (("R1", "mdt", "R1 hours dark per unmonitored outage beginning in 2027-28"),
         ("R1", "win", "R1 hours the unmonitored lights were dark, October 2026 to September 2027"),
         ("R2", "mon", "R2 hours the monitored lanterns are unavailable in 2027-28"),
@@ -1863,6 +1875,8 @@ def ranges(o):
         g = o["R"]["golden"][key]; f = o["fam"][key]
         lo = np.minimum(f.min(0), g); hi = np.maximum(f.max(0), g); w = hi - lo
         ua, ub = lo - corelib.BAND_ROOM * w, hi + corelib.BAND_ROOM * w
+        if key == "cnt" and "cnt_corners" in o:
+            ua = np.minimum(ua, o["cnt_corners"].min(0)); ub = np.maximum(ub, o["cnt_corners"].max(0))
         a = np.minimum(g - corelib.NEAR_MISS * (g - ua), g - corelib.BAND_FLOOR * np.abs(g))
         b = np.maximum(g + corelib.NEAR_MISS * (ub - g), g + corelib.BAND_FLOOR * np.abs(g))
         out[key] = (ua, ub, a, b)
@@ -1909,9 +1923,10 @@ def build_spec(o):
     routes = ("rigorous", "generous", "calibrated", "hedge", "cutoff", "k5")
     figures = []
     for step, key, fid in FIGS:
-        figures.append({"id": fid, "step": step, "sentence": fid, "golden": float(GRADE_N + 2),
-                        "family": [float(GRADE_N + 2)] * len(o["fam"][key]),
-                        "band": [GRADE_N + 1.0 / 3.0, float(GRADE_N + 2)],
+        gn = GRADE.get(key, GRADE_N)
+        figures.append({"id": fid, "step": step, "sentence": fid, "golden": float(ND),
+                        "family": [float(ND)] * len(o["fam"][key]),
+                        "band": [gn + 1.0 / 3.0, float(ND)],
                         "lattice": {k: lv[k][fid] for k in ("S1", "S2", "S1+S2")},
                         "routes": {k: lv[k][fid] for k in routes}})
     for i, fid in enumerate(RATES):
@@ -2004,7 +2019,7 @@ def k_rows(o, spec):
     for step, key, fid in FIGS:
         ua, ub = rg[key][0], rg[key][1]; t = R["truth"][key]
         miss = [NAMES[j] for j in range(ND) if not (ua[j] <= t[j] <= ub[j])]
-        if ND - len(miss) < GRADE_N:
+        if ND - len(miss) < GRADE.get(key, GRADE_N):
             bad.append("%s: %d of %d districts inside" % (fid, ND - len(miss), ND))
         elif miss:
             info.append("%s %s: %s outside its band, %d of %d inside" % (step, key, ", ".join(miss), ND - len(miss), ND))
@@ -2104,6 +2119,18 @@ def print_tables(o, spec):
                                                          R["truth"]["rates"][RATES.index(f["id"])]))
     print("  the works plan moves Outer Banks' 2027-28 outages from %.1f to %.1f" % (
         o["cnt_noplan"][NAMES.index(WORKS[0])], R["golden"]["cnt"][NAMES.index(WORKS[0])]))
+    if "cnt_corners" in o:
+        rlo, rhi = o["rate_band"]
+        print("  R3 counts at the rates' band corners (beacon %.3f, buoy %.3f / beacon %.3f, buoy %.3f), each inside its "
+              "district's band: %s" % (rlo[0], rlo[1], rhi[0], rhi[1], ", ".join(
+                  "%s %.1f to %.1f" % (n[:12], o["cnt_corners"][0][j], o["cnt_corners"][1][j]) for j, n in enumerate(NAMES))))
+        # run 1's rates (beacon 0.4818, buoy 0.6781, both inside their bands) through the golden's exposure
+        W = o["W"]; xg = o["fits"]["golden"][0]
+        x1 = np.array([math.log(0.6781 / 365.25), math.log(0.4818 / 365.25)] + list(xg[2:5]))
+        c1 = s1_count(W, x1); c1 = np.array([c1[(W["ga"] == g) & ~W["mon"]].sum() for g in range(ND)])
+        inside = (c1 >= rg["cnt"][2]) & (c1 <= rg["cnt"][3])
+        print("  R3 counts at run 1's rates (beacon 0.4818, buoy 0.6781) land %d of %d districts: %s" % (
+            inside.sum(), ND, ", ".join("%s %.1f" % (n[:12], c1[j]) for j, n in enumerate(NAMES))))
     print("\nDistrict figures (the Combine, percentage points over target; not graded), what each route lands of "
           "each step figure (districts of %d), its v6 score and its call" % ND)
     keys = ["truth", "golden", "S1", "S2", "S1+S2", "rigorous", "generous", "calibrated", "hedge", "cutoff", "k5",
