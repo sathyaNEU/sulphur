@@ -4,15 +4,15 @@
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: waik-dairy, auck-tech, tara-energy, cant-logi, spread, rigorous, historical, missed, linked, workout, shortcut, checks, credit, closed, hawk-food, direct, out-of-time, overdraft, co-guarantee, excess, spillover, non-buyout, policy, native-unit, target
+Stump terms swept: waik-dairy, auck-tech, tara-energy, cant-logi, spread, primary, buyout, rigorous, historical, missed, linked, workout, shortcut, checks, credit, closed, hawk-food, direct, out-of-time, overdraft, co-guarantee, excess, spillover, non-buyout, policy
 
 ## 3 answer figures in the pack (REVIEW 1)
 - **REVIEW** `sme_workout_resolutions_2020_2026.csv`: golden figure 139.44 appears: ...-010452,WMB-R6,2022-12-23,2023-06-29,CROWN_BUYOUT,139.44,11.29 WKT-2022-010474,WMB-R6,2022-12-23,2023-08-1...
 
 ## 4 design-note vocabulary (REVIEW 3)
-- **REVIEW** `Waitemata_Capital_Allocation_Policy_2027.pdf`: 9 of 25 stump-paragraph terms appear (spread, linked, workout, credit, direct, overdraft); read whether the document names the move
-- **REVIEW** `Waitemata_SME_Facility_Operations_Guide_2026.pdf`: 8 of 25 stump-paragraph terms appear (spread, historical, linked, workout, credit, closed); read whether the document names the move
-- **REVIEW** `crown_buyout_winddown_notice_2026.pdf`: 4 of 25 stump-paragraph terms appear (historical, workout, credit, co-guarantee); read whether the document names the move
+- **REVIEW** `Waitemata_Capital_Allocation_Policy_2027.pdf`: 10 of 25 stump-paragraph terms appear (spread, primary, buyout, linked, workout, credit); read whether the document names the move
+- **REVIEW** `Waitemata_SME_Facility_Operations_Guide_2026.pdf`: 10 of 25 stump-paragraph terms appear (spread, primary, buyout, historical, linked, workout); read whether the document names the move
+- **REVIEW** `crown_buyout_winddown_notice_2026.pdf`: 5 of 25 stump-paragraph terms appear (buyout, historical, workout, credit, co-guarantee); read whether the document names the move
 
 ## 6 ranking artifacts (REVIEW 2, INFO 1)
 - **REVIEW** `expansion_proposals_2027.xlsx`: names 6 of 8 answer-set candidates beside numbers; confirm it does not rank them on the decision question
@@ -25,6 +25,9 @@ Stump terms swept: waik-dairy, auck-tech, tara-energy, cant-logi, spread, rigoro
 ## 12 client quality check (INFO 2)
 - **INFO** `-`: 16 usable files (10 or more required)
 - **INFO** `-`: 2 file categories: document, spreadsheet (2 or more required)
+
+## 13 task metadata (REVIEW 1)
+- **REVIEW** `metadata.json`: files[8].description shares the design note's stump vocabulary (primary, historical, overdraft): say what the task decides, not how
 
 ## 1 file names (clean)
 
@@ -67,5 +70,6 @@ Stump terms swept: waik-dairy, auck-tech, tara-energy, cant-logi, spread, rigoro
 - **REVIEW 4 (Sweep 4):** `harmless` (standard workout and statutory-scheme terminology in `crown_buyout_winddown_notice_2026.pdf`).
 - **REVIEW 5 (Sweep 6):** `harmless` (`expansion_proposals_2027.xlsx` lists binding inputs in proposal ID order only, unranked).
 - **REVIEW 6 (Sweep 6):** `harmless` (`historical_book_credit_summary_2020_2026.xlsx` reconciles deduplicated 2020-2026 historical archives in canonical desk order only, unranked).
+- **REVIEW 7 (Sweep 13):** `harmless` (`metadata.json` `files[8].description` neutrally describes `primary_overdraft_drawdowns_2022_2026.csv` using ordinary product nouns `primary`, `historical`, and `overdraft`; zero method hint, and `metadata.json` is not inside `target.zip`).
 
 **Verdict: CLEAR**

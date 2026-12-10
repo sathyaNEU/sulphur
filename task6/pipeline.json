@@ -1,13 +1,13 @@
 {
  "task": "task6",
- "status": "READY",
+ "status": "DRAWING",
  "domain": "general-statistics-data-science",
  "objective": "descriptive-distribution",
- "stage": 5,
- "stage_name": "ready",
+ "stage": 0,
+ "stage_name": "intake",
  "updated": "2026-12-09",
- "stump": "three fitted estimates on three records, all hard: S1 who (the returning heat-lease boilers' replacements, a hazard in age and gas use fitted under delayed entry on the 2016 register and read on a fleet selected for high use); S2 what (the repairs a check raises, detection tangled with list length and the contractor, fitted jointly and read in-house on a list of nine); S3 when (heat-pump call-outs from the cohorts commissioned to December 2026, each cohort at its own level by lag)",
- "architecture": 8,
+ "stump": "re-rooting to architecture 9 after architecture 8 run 1 landed the exact 15-engineer call (~83 to 92/100)",
+ "architecture": 9,
  "loops": 0,
  "precut": {
   "exit": 0,
@@ -94,7 +94,7 @@
    "note": "Batch 5 (2026-12-07): every unapproved build re-rooted to three or more independent steps, two hard; the READY cut of 2026-12-07 fails precut, effort, the steps gate and heart (BLOCK same_puzzle_older against task22 v4); the early hours became a count in the 12-07 repair and are no longer a hard step. The author asks for three independent steps, all hard, and a prompt fixed for the portal's AI-writing scan (BORDERLINE, signals 4 and 6: a 100-word run-on sentence, stacked asks)"
   }
  ],
- "resume": "author: rewrite the prompt in your own words (voice-check.py task6 --rewrite), upload prompt.txt with target.zip, generate the two runs, then /triage-runs task6",
+ "resume": "stump-architect drawing task6 architecture 9 in general-statistics-data-science x descriptive-distribution after arch 8 run 1 landed exact call (R121-R123 logged)",
  "approved": null,
  "approval_source": "the author's report of 2026-11-11 (approved on review; architecture 7 levelled up, the cut on file; the run scores are not in the repo), already filed in corpus/approved.json and the run record; confirmed by the author on 2026-11-13",
  "delivered": null,
@@ -137,7 +137,7 @@
   },
   "triage": "",
   "recorded": "",
-  "note": "architecture 7's platform runs (approved 2026-11-11, returned 2026-11-22 at reward 45.0) are not in the repo; the pair saved under runs/ is architecture 6's round of 2026-11-08, archived as runs/arch6_round1_*; no pair exists for the repaired cut",
+  "note": "architecture 8 sole platform run 1 (2026-12-09) landed the exact 15-engineer call (~83 to 92/100, cracking S1, S2, and S3 core; reflexes R121-R123 logged) and is archived as runs/arch8_round1_*; re-rooting to architecture 9",
   "history": [
    {
     "architecture": 6,
@@ -151,13 +151,28 @@
      "run2": "landed the call; lost the incident ask by reading the export's final service lists from the declaration (5.2 misread)"
     },
     "triage": "FIX_ASKS"
+   },
+   {
+    "architecture": 8,
+    "date": "2026-12-09",
+    "run1": 85,
+    "run2": null,
+    "average": null,
+    "counterfactual_average": null,
+    "first_wrong_step": {
+     "run1": "landed the exact 15-engineer call (2, 2, 3, 2, 3, 3), 6/6 S1 in band (R121), 6/6 S2 in band (R122), and S3 core cracked (R123, 2/6 in band, 4/6 slightly high only on post-1,080d tail extrapolation)",
+     "run2": "none (no second rollout)"
+    },
+    "triage": "REDESIGN"
    }
   ],
   "archived": [
    "runs/arch6_round1_run1.md",
    "runs/arch6_round1_run2.md",
    "runs/arch6_round1_rubric.csv",
-   "runs/arch6_round1_triage.md"
+   "runs/arch6_round1_triage.md",
+   "runs/arch8_round1_run1.md",
+   "runs/arch8_round1_triage.md"
   ]
  },
  "gates_at_reship": "gates.py task6, 2026-12-07 on the final cut: 10 gates, 0 FAIL, 4 WARN (precut: no generator/core.py, R2 upstream of four results, a near chain with task3, the variant battery line; voice: the written document and the question form; leak.py REVIEW, the same lines ruled harmless; heart: three WARNs); audit_containers 0 FAIL 0 WARN; generator checks all passed, verify PASS, goldens built twice byte-identical from the shipped pack; effort.py every row PASS (quick 11.0, careful 24.8, level 5, one stump lost 37, six distinct wrong lists over ten shortcuts)",

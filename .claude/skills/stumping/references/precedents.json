@@ -2264,6 +2264,30 @@
    "move": "left-truncated right-censored impact-cycle Weibull MLE combining completed wear-out removals with active right-censored tools and integrating conditional survival via 16-node Gauss-Legendre quadrature when an explicit cmms_entry_cycles_m column and CMMS onboarding Charter note ship",
    "source": "ag_task5/runs/arch4_run1.md (v4 platform response pasted 2026-12-09)",
    "quote": "CMMS entry hours/cycles preserved as left truncation (171 of 358 removals and 3 of 236 actives, 174 total). A common Weibull in cumulative impact cycles fits beta shape k 1.983065, scale eta 2.039593 million cycles... expected legacy hours are integrated over 0..D by 16-node Gauss-Legendre quadrature"
+  },
+  {
+   "id": "R121",
+   "kind": "reflex",
+   "class": "modeling",
+   "move": "left-truncated two-Weibull / age-baseline survival MLE with nonlinear power covariate (q^2 on annual gas use) projected onto a high-intensity returning fleet when usage joins 1-to-1 to both the asset register and the incoming schedule",
+   "source": "task6/runs/arch8_round1_run1.md (architecture 8 platform run 1 pasted 2026-12-09)",
+   "quote": "Pre-2016 stock (24,246 rows) was left-truncated at 1 January 2016... With a flexible age baseline, log(kWh/12,000) coefficient was 2.01683 (SE 0.04096)... I selected two Weibulls... This gives BHL 24.80775, CWT 20.90996, GYD 100.88238, MDW 40.48216, PYB 18.16210, TYC 22.25854"
+  },
+  {
+   "id": "R122",
+   "kind": "reflex",
+   "class": "modeling",
+   "move": "joint area, employer, and rebuilt engineer-day list-length workload thinning model (q = p_area * (1 - exp(-theta_employer / L))) evaluated at a filed standard list length (L = 9) when two overlapping areas observe both employers across distinct daily workloads",
+   "source": "task6/runs/arch8_round1_run1.md (architecture 8 platform run 1 pasted 2026-12-09)",
+   "quote": "Engineer-day lists, after duplicate removal: BCB mean 6.12 visits (3,019 days; SD~1.61), Corsfryn 11.29 (14,390 days; SD~1.83)... Primary: q(area,employer,L)=p_area*[1-exp(-theta_employer/L)]... Fitted theta_BCB=10.674976 (s9=0.694593), theta_Corsfryn=6.753997... Yield at nine: 0.155921, 0.126249, 0.098487, 0.145039, 0.173068, 0.183116."
+  },
+  {
+   "id": "R123",
+   "kind": "reflex",
+   "class": "forecasting",
+   "move": "commissioning-cohort-by-age NHPP detecting an abrupt 3-year observation cutoff, commissioning-year quality tiers beating calendar year by AIC, burn-in decay, and zero-install programme closure when the commissioning register and closure letter ship directly",
+   "source": "task6/runs/arch8_round1_run1.md (architecture 8 platform run 1 pasted 2026-12-09)",
+   "quote": "Every ticket age runs 1-1,085 days and stops abruptly at ~1,080 days (~36 months)... Cohort, not calendar year, won: cohort AIC 9,988.3 vs calendar 10,054.6... Quality steps: A 2019-21 baseline, B 2022 (coef 0.356), C 2023-26 (0.574)... Observed phase rates fall from A 0.4731 / B 0.7030 / C 0.8622 at months 0-7 to 0.0426 / 0.0623 / 0.0751 at months 24-35"
   }
  ]
 }
