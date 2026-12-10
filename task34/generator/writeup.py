@@ -160,12 +160,15 @@ def step2():
            p3(S2["importer over exporter 2022 book-level fit"]), p3(S2["importer over exporter 2022 golden fit"])),
         "4. Fitted the hazard on book, grade, three-month age bins and calendar year with each borrower's share times "
         "the index's log move from 18 to 6 months back (%s per unit; loan-month cells by book, grade, age bin, month and "
-        "share to the nearest tenth, each cell at its loans' mean share); a likelihood-ratio test over %d windows admits "
-        "the moves from %s months back and refuses the other %d by %s to %s in log-likelihood. Each borrower "
+        "share to the nearest tenth, each cell at its loans' mean share); a likelihood-ratio test over %d windows (%s "
+        "months back) admits a window within %s of the best fit's log-likelihood (a likelihood ratio of %s on one "
+        "degree of freedom): the moves from %s months back, refusing the other %d by %s to %s. Each borrower "
         "carried through its months in 2027 with the index held at December 2026, early repayment competing, maturity "
         "ending exposure."
-        % (p2(S2["coefficient"]), S2["lag windows tried"], lst(["%s to %s" % (a[1], a[0]) for a in adm]),
-           S2["lag windows refused"], "%.1f" % S2["refused gap lo"], "%.1f" % S2["refused gap hi"]),
+        % (p2(S2["coefficient"]), S2["lag windows tried"],
+           lst(["%s to %s" % (b, a) for a, b in sorted(eval(k) for k in S2["lag test"])]),
+           "%.2f" % FIG["conventions"]["lag admission gap"], "%.2f" % FIG["conventions"]["lag admission ratio"],
+           lst(["%s to %s" % (a[1], a[0]) for a in adm]), S2["lag windows refused"], "%.1f" % S2["refused gap lo"], "%.1f" % S2["refused gap hi"]),
         "5. Result: 2027 default rate, %s; %s." % (rate("trade"), rate("agri")),
     ])
 
@@ -183,15 +186,17 @@ def step3():
         "default and performing, CRP-07 sections 3.1 and 3.2)."
         % (ag["green"][1], ag["online"][1], S3["record ages"]["green"], S3["record ages"]["online"]),
         "2. The quick read takes each book's own 2026 default rate on its December 2025 balance: Green %s per cent, "
-        "Online personal %s, under its line of %s. In 2026 these loans were mostly under a year old, and the "
+        "Online personal %s, %s its line of %s. In 2026 these loans were mostly under a year old, and the "
         "bank's other books show the hazard rising with age to %s times its first three months at %d to %d months "
         "before it settles."
-        % (p2(own["green"]), p2(own["online"]), p2(BK["online"]["line"]), p2(se[peak]), *S3["season peak months"]),
+        % (p2(own["green"]), p2(own["online"]), "over" if own["online"] > BK["online"]["line"] else "under",
+           p2(BK["online"]["line"]), p2(se[peak]), *S3["season peak months"]),
         "3. Took the age curve from a Poisson hazard on book, grade, three-month age bins and calendar year over "
         "every loan-month outside the two district floods (the bank-wide model, the business borrowers' dollar term "
         "included), and carried each young loan through its own 2027 ages "
         "with 2026's calendar conditions held, early repayment competing; Online personal's own months sit on that "
-        "curve (an age tilt of its own adds nothing, likelihood-ratio p %s)." % p2(YT["Online personal"]["p"]),
+        "curve: a log-linear age tilt of its own, fitted with its own level on the bank-wide model's expected "
+        "defaults per loan-month, adds nothing (likelihood-ratio p %s)." % p2(YT["Online personal"]["p"]),
         "4. Result: 2027 default rate, %s; %s." % (rate("green"), rate("online")),
     ])
 

@@ -307,7 +307,7 @@ def figures(o):
                                 "held at default": names(call_of(o["at_default_held"], lines))}},
         "conventions": {"default days past due": 90, "staging multiple of the approval rate": C.THRESH,
                         "term months": C.TERM, "importer net share under": -0.4, "exporter net share over": 0.4,
-                        "northern floor tested": 0.30},
+                        "northern floor tested": 0.30, "lag admission gap": 1.92, "lag admission ratio": 3.84},
         "district books": {NAME[b]: gold[b] for b in ("east", "north")},
         "business books": {NAME[b]: gold[b] for b in ("trade", "agri")},
         "young books": {NAME[b]: gold[b] for b in ("green", "online")},
