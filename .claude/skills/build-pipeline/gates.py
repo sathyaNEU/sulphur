@@ -5,6 +5,8 @@
     python3 .claude/skills/build-pipeline/gates.py taskNN --full     # also checks.py, verify.py, two rebuilds
     python3 .claude/skills/build-pipeline/gates.py taskNN --only precut,effort
 
+The cut gate runs on every call: a target.zip beside target/ must hold exactly target/.
+
 The stage 3 and stage 5 gates were run one by one, each waiting on the last, and a build spent most of an hour of
 its stage 5 re-running them in sequence. The scripts read the pack and write only their own reports, so they run
 concurrently here. Each gate's own exit status is the verdict: 0 PASS, a REVIEW from leak.py or a WARN-only run is
@@ -124,6 +126,35 @@ def rebuild_twice(d):
         [] if same else ["two builds differ: %s against %s" % (digests[0][:12], digests[1][:12])], 0 if same else 1
 
 
+def cut_matches(d):
+    """target.zip, when one sits beside target/, holds exactly target/: the same files, byte for byte (the judge, the
+    leak reader and the platform read the zip, and a zip left from an earlier cut or architecture reads as the pack)."""
+    import zipfile
+    import zlib
+    t0 = time.time()
+    zp, tg = os.path.join(d, "target.zip"), os.path.join(d, "target")
+    if not (os.path.exists(zp) and os.path.isdir(tg)):
+        return "cut", "PASS", time.time() - t0, [], 0
+    with zipfile.ZipFile(zp) as z:
+        inz = {i.filename: i.CRC for i in z.infolist() if not i.is_dir()}
+    if inz and all(n.startswith("target/") for n in inz):
+        inz = {n[len("target/"):]: c for n, c in inz.items()}
+    ondisk = {}
+    for root, _, files in os.walk(tg):
+        for f in files:
+            p = os.path.join(root, f)
+            crc = 0
+            with open(p, "rb") as fh:
+                for chunk in iter(lambda: fh.read(1 << 22), b""):
+                    crc = zlib.crc32(chunk, crc)
+            ondisk[os.path.relpath(p, tg).replace(os.sep, "/")] = crc & 0xFFFFFFFF
+    differ = sorted(set(inz) ^ set(ondisk)) + sorted(n for n in set(inz) & set(ondisk) if inz[n] != ondisk[n])
+    if not differ:
+        return "cut", "PASS", time.time() - t0, [], 0
+    return "cut", "FAIL", time.time() - t0, ["target.zip is not target/: %d file(s) differ (%s); re-cut it from "
+                                             "target/ with postprocess.zip_folder" % (len(differ), ", ".join(differ[:4]))], 1
+
+
 def main(argv):
     args = [a for a in argv if not a.startswith("--")]
     if not args:
@@ -145,9 +176,11 @@ def main(argv):
         futs = [ex.submit(run, n, c, REPO) for n, c in todo]
         if full and (not only or "rebuild" in only):
             futs.append(ex.submit(rebuild_twice, d))
+        if not only or "cut" in only:
+            futs.append(ex.submit(cut_matches, d))
         for f in cf.as_completed(futs):
             results.append(f.result())
-    order = [n for n, _ in todo] + ["rebuild"]
+    order = [n for n, _ in todo] + ["rebuild", "cut"]
     results.sort(key=lambda r: order.index(r[0]) if r[0] in order else 99)
     for name, level, secs, lines, code in results:
         print("%-4s  %-11s %5.0fs  exit %d%s" % (level, name, secs, code, ("  " + lines[0][:150]) if lines else ""))

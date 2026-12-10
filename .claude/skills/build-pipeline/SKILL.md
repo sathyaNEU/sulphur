@@ -8,7 +8,9 @@ description: "The stage machine from an assigned Sulfur domain and analysis type
 Every gate is a script's exit status or a thread's verdict; nothing with a token cost runs before the free gates pass,
 and nothing in-house solves the task (`CLAUDE.md`, the STOP block). The free gates run in one pass with one summary:
 `python3 .claude/skills/build-pipeline/gates.py taskNN` (precut, effort, tells, voice, leak, figures, stump, steps,
-containers, heart, surface); `--full` adds the generator's `checks.py`, `verify.py` and two byte-identical rebuilds.
+containers, heart, surface, and cut: a `target.zip` beside `target/` holds exactly `target/`, since the judge, the
+leak reader and the platform read the zip); `--full` adds the generator's `checks.py`, `verify.py` and two
+byte-identical rebuilds.
 
 **Two hands.** The `stump-architect` designs the core (stages 0 to 2). The build thread executes the note's
 `## Build brief` (stages 3 to 5) and moves nothing it lists under `Frozen:`: no widened margin, filed method or added
