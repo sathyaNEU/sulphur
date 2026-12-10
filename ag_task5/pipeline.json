@@ -1,14 +1,14 @@
 {
   "task": "ag_task5",
-  "architecture": "v4",
-  "stage": "RUNS",
-  "status": "REDESIGN",
-  "ready_date": "2026-12-08",
+  "architecture": "v5",
+  "stage": "READY",
+  "status": "READY",
+  "ready_date": "2026-12-09",
   "domain": "human-factors-ergonomics",
   "subdomain": "safety-incident-error-analysis",
   "analysis_type": "root-cause",
   "answer_shape": "16 (composite-score)",
-  "seed": 1759,
+  "seed": 2113,
   "core_pass": true,
   "v4_hardened": true,
   "ae23e84_setting_grid_pass": true,
@@ -19,37 +19,37 @@
   "card": ".claude/skills/fingerprint/cards/ag_task5.json",
   "core": "ag_task5/generator/core.py",
   "stage4": {
-    "gates": "14/14 PASS (0 FAIL, 2 WARN; precut 116/116 0 WARN, effort [10.0/100 careful, 35/100 two-step-lost], tells [0 FAIL/0 WARN], voice [PASS, 0 WARN], leak [0 LEAK, 8 harmless REVIEW], figures, stump, steps, containers [0 FAIL/0 WARN], heart [WARN only], surface, checks [0/2,856 Cartesian, 0/6 +/-5% pert, 327 Calc formulas], verify, byte-identical rebuild)",
-    "leak_reader_pass2": "CLEAR (0 leaks across Q1-Q6, both governance PDFs purely operational WHAT, zero distractor callouts, all 8 mechanical REVIEW lines ruled harmless, container gate 0 FAIL/0 WARN)",
-    "determinism_judge_pass2": {
+    "gates": "14/14 PASS (0 FAIL, 2 WARN; precut 116/116 0 WARN, effort [10.0/100 careful, 35/100 two-step-lost], tells [0 FAIL/0 WARN], voice [29/29 PASS, 0 WARN], leak [0 LEAK, harmless REVIEWs], figures [336/336 PASS], stump, steps, containers [0 FAIL/0 WARN], heart [WARN only], surface, checks [0/2,057 Cartesian, 0/6 +/-5% pert, 1,785 Calc formulas], verify, byte-identical rebuild)",
+    "leak_reader_pass1": "CLEAR (0 leaks across Q1-Q6; zero signposting in PDFs, XLSX, or CSV headers; zero distractor callouts; all mechanical REVIEW lines ruled harmless; container gate 0 FAIL/0 WARN)",
+    "determinism_judge_pass1": {
       "report": "ag_task5/determinism_check_report.md",
       "verdict": "DETERMINISTIC",
       "disposition": "PROCEED (APPROVE)",
-      "correctness": "pass",
-      "figures_checked": "21/21 cell-step graded rates, 7/7 combined totals and margins, 7/7 designations, 4/4 primary risk channels, and 40+ controls/diagnostics/F1-F3/lattice/shortcuts reproduced independently with 0 graded mismatches",
-      "decision_reproduces": "yes",
-      "determinism": "pinned (0/960 judge Cartesian flips, 0/2,856 generator Cartesian flips across 45 blind variants, 0/6 +/-5% perturbation flips, 0/7 worst-case band-box crossings; min golden margin 1.53 on SENS-05, min primary-channel lead 4.84 on SEAL-07)",
+      "correctness": "correct",
+      "figures_checked": "35/35 deciding cell figures (21 step rates, 7 combined totals, 7 margins), 7/7 designations, 4/4 primary risk channels (all 3 channels represented), 12/12 control totals, F1-F3 falsification checks, 6/6 valid routes, 2/2 shortcut routes, and 4/4 lattice rows reproduced independently with 0 material mismatches",
+      "decision_reproduces": true,
+      "determinism": "pinned (0/1,512 judge Cartesian flips, 0/2,057 generator Cartesian flips across 41 named blind variants, 0/6 +/-5% perturbation flips; min golden margin 1.45 on ACTU-03, min primary-channel lead 8.55 on SENS-05)",
       "unpinned_forks": 0,
-      "giveaway_check": "clean",
+      "giveaway_check": "PASS",
       "must_fix": []
     },
     "manifest_md5": {
-      "prompt.txt": "6db7b9d19966b705f9d4c7ecd99ef7f6",
-      "target.zip": "3752a808f897f8a714a4e9c95c911d81",
-      "golden.zip": "1ffc0860182787abac166a5145960e1b",
-      "submission.md": "7e5f71fb27606d3a92830773f683e3b2"
+      "prompt.txt": "ca44c9c81ac40be877b01dbf0394688d",
+      "target.zip": "7a9c03163907849254c4c6f865255729",
+      "golden.zip": "a2f091e1999db474c771f8e724e1db87",
+      "golden_xlsx": "59158a342b281a88b5bb880672b3e0f9",
+      "submission.md": "f1ce222911913a4613c99f885ca85478"
     }
   },
   "runs": {
-    "files": [
-      "runs/arch4_run1.md"
-    ],
-    "triage": "REDESIGN (Run 1 ~57-60/100; only 1 of 3 independent steps stumped: Step 2 attrition_from_age_structure_of_survivors stumped 0/25 [4-for-4 undefeated] and flipped ACTU-03 out of Redesign [0/15 Rec], while Step 1 EIV was cracked via Q=24 GH Poisson [R117, 6/7 in band, 7th within 0.03] and Step 3 left-truncated impact-cycle Weibull was cracked 7/7 exact [R118])",
+    "files": [],
+    "triage": null,
     "void": [
       "runs/arch1_run1.md",
       "runs/arch2_run1.md",
       "runs/arch2_run2.md",
-      "runs/arch3_run1.md"
+      "runs/arch3_run1.md",
+      "runs/arch4_run1.md"
     ]
   },
   "v1_archived": {
@@ -73,5 +73,12 @@
       "runs/arch3_run1.md"
     ],
     "verdict": "REDESIGN (Run 1 cracked v3 Step 1 via dynamic block-fatigue Poisson MLE [R115] and Step 3 via right-censored operating-hours Weibull MLE [R116]; only Step 2 attrition_from_age_structure_of_survivors stumped 3-for-3; Steps 1 and 3 replaced in v4 with FE classical EIV wearable IMU deconvolution and left-truncated Miner impact-cycle wear-out survival)"
+  },
+  "v4_archived": {
+    "date": "2026-12-09",
+    "runs": [
+      "runs/arch4_run1.md"
+    ],
+    "verdict": "REDESIGN (Run 1 cracked signposted v4 Step 1 via Q=24 GH EIV Poisson [R117, 6/7 in band] and signposted v4 Step 3 via left-truncated impact-cycle Weibull [R118, 7/7 exact]; only Step 2 attrition_from_age_structure_of_survivors stumped 0/25 [4-for-4 undefeated], flipping ACTU-03; Steps 1 and 3 rebuilt in v5 with zero-signpost 1D-masked multi-dimensional EHS x Clinic capture-recapture and post-overhaul bearing wear + convex A(8) campaign tail exceedance)"
   }
 }

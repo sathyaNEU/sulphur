@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent verifier for ag_task5 v4: unzips target.zip and golden.zip into scratch and recomputes every figure."""
+"""Independent verifier for ag_task5 v5: unzips target.zip and golden.zip into scratch and recomputes every figure."""
 import json
 import os
 import sys
@@ -26,7 +26,7 @@ def verify():
         gdir = os.path.join(td, "golden")
         with zipfile.ZipFile(TARGET_ZIP) as zf:
             names = [n for n in zf.namelist() if not n.endswith("/")]
-            assert len(names) == 18, f"Expected 18 target files, got {len(names)}"
+            assert len(names) == 19, f"Expected 19 target files, got {len(names)}"
             zf.extractall(tdir)
         with zipfile.ZipFile(GOLDEN_ZIP) as zf:
             gnames = [n for n in zf.namelist() if not n.endswith("/")]
@@ -47,13 +47,13 @@ def verify():
 
         wb = openpyxl.load_workbook(os.path.join(gdir, "lpa_ergonomic_redesign_2027.xlsx"), data_only=False)
         expected_sheets = [
-            "Executive_Summary", "Cell_Designations_2027", "S1_MSD_IMU_EIV",
-            "S2_Cognitive_Attrition", "S3_Tooling_LT_Cycles", "Falsification_2026", "Sensitivity_Variants",
+            "Executive_Summary", "Cell_Designations_2027", "S1_MSD_Capture_Recap",
+            "S2_Cognitive_Attrition", "S3_Tooling_A8_Tail", "Falsification_2026", "Sensitivity_Variants",
         ]
         assert wb.sheetnames == expected_sheets, f"Unexpected sheets: {wb.sheetnames}"
         assert len(wb["Executive_Summary"]._charts) == 1, "Missing chart on Executive_Summary"
 
-    print("VERIFY PASS (target.zip 18 files + golden.zip exact match to figures.json).")
+    print("VERIFY PASS (target.zip 19 files + golden.zip exact match to figures.json).")
 
 
 if __name__ == "__main__":

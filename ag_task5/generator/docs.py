@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Generate 3 authentic LibreOffice-exported PDFs for ag_task5 v4 via officepdf.build.
+"""Generate 3 authentic LibreOffice-exported PDFs for ag_task5 v5 via officepdf.build.
 
 Strict rules:
 - Pure operational and ergonomic accounting WHAT only; ZERO structural equations, ZERO estimation hints.
+- ZERO mention of capture-recapture, audit suppression, officer strictness, attrition, learning curves,
+  post-overhaul sampling bias, bearing wear curves, A(8), or 2.50 m/s^2.
 - ZERO data dictionary / extract note / file-list descriptions (H9 compliant).
-- ZERO em/en dashes; distinct Sweden CET timestamps before 2026-12-31.
+- ZERO em/en dashes; distinct Sweden CET weekday timestamps before 2026-12-31.
 """
 import datetime as dt
 import os
@@ -83,10 +85,10 @@ def generate_docs(out_dir):
             body,
         ),
         Paragraph(
-            "<b>(a) Musculoskeletal Overexertion Rate:</b> Expected Jan-Dec 2027 reportable musculoskeletal "
-            "overexertion incidents on cell c per thousand planned 2027 operator-hours, encompassing all logged "
-            "musculoskeletal overexertion cases across all severity tiers (first-aid modified duty, medical "
-            "treatment, and restricted duty).",
+            "<b>(a) Musculoskeletal Overexertion Rate:</b> Expected Jan-Dec 2027 total reportable musculoskeletal "
+            "overexertion injury events occurring on cell c per thousand planned 2027 operator-hours, encompassing "
+            "all reportable severity tiers (first-aid modified duty, medical treatment, and restricted duty) "
+            "incurred by cell operators on shift.",
             body,
         ),
         Paragraph(
@@ -157,14 +159,14 @@ def generate_docs(out_dir):
             body,
         ),
         Paragraph(
-            "1.2 On 1 April 2024, Plant IT migrated shop-floor sensor telemetry, badge-access, safety, quality, "
-            "and maintenance records from legacy sequential cell identifiers (LPA-C1 through LPA-C7) to functional "
-            "equipment codes (VALV-01 through SEAL-07). Records dated prior to 1 April 2024 retain the legacy "
-            "identifiers and map one-to-one to canonical cell codes.",
+            "1.2 On 1 April 2024, Plant IT migrated production execution, badge-access, safety, quality, clinic, "
+            "and maintenance records from legacy cell identifiers (LPA-C1 through LPA-C7) to functional product-line "
+            "codes (VALV-01 through SEAL-07). All operational records from January 2024 through December 2026 "
+            "belong to the same seven physical Gothenburg cells on a one-to-one mapping.",
             body,
         ),
         _grid([
-            ["Canonical Cell", "Legacy Pre-Apr-2024 Code", "Product Line", "Cell Supervisor"],
+            ["Canonical Cell", "Legacy Code (Q1 2024)", "Assembly Product Line", "Cell Operations Lead"],
             ["VALV-01", "LPA-C1", "Hydraulic Valve Block Cell", "Sami Wallin"],
             ["PUMP-02", "LPA-C2", "Axial Piston Pump Cell", "Frida Claesson"],
             ["ACTU-03", "LPA-C3", "Linear Actuator Assembly Cell", "Anneli Torstensson"],
@@ -174,17 +176,13 @@ def generate_docs(out_dir):
             ["SEAL-07", "LPA-C7", "High-Pressure Seal Press Cell", "Anneli Torstensson"],
         ], [32, 34, 62, 48], cell, hdr),
         Spacer(1, 3.0),
-        Paragraph("2. Workstation Biomechanical Monitoring, Qualification Registry, and Quality Logging", h2),
+        Paragraph("2. Musculoskeletal Reporting, Qualification Registry, and Quality Logging", h2),
         Paragraph(
-            "2.1 Monitored assembly workstations use waist-mounted inertial measurement sensors that log shift-level "
-            "lumbar-strain index values through the shop-floor telemetry gateway. Under routine ISO instrumentation "
-            "audits, a second identical-model waist-mounted sensor is worn concurrently alongside the primary unit "
-            "on a subset of shifts. Reportable musculoskeletal overexertion cases occur during monitored workstation "
-            "shifts and are logged against their corresponding telemetry session identifier, so historical "
-            "musculoskeletal exposure is measured by monitored workstation shift hours rather than plant turnstile "
-            "badge hours. Approved 2027 workstation fixture engineering changes specify scheduled lumbar-strain index "
-            "shifts relative to each cell's 2026 operating baseline, taking effect on 1 January 2027 "
-            "together with approved 2027 cell staffing and planned operator-hour targets.",
+            "2.1 Shop-floor musculoskeletal cases are documented through two independent Gothenburg plant record "
+            "streams: shift-level EHS intake forms filed by on-duty safety intake officers and acute clinical "
+            "triage visits maintained by the Lindholmen Occupational Health Clinic. Approved 2027 workstation "
+            "production schedules specify each cell's planned heavy-housing batch share, staffing seats, and "
+            "operator-hour targets taking effect on 1 January 2027.",
             body,
         ),
         Paragraph(
@@ -193,20 +191,18 @@ def generate_docs(out_dir):
             "systems, and Quality Assurance logs assembly defects at end-of-line test benches.",
             body,
         ),
-        Paragraph("3. Capital Ergonomics Tooling Fleet and Maintenance Record Governance", h2),
+        Paragraph("3. Pneumatic Tooling Maintenance and Shop-Floor Accelerometer Monitoring", h2),
         Paragraph(
-            "3.1 Under the 2027 hand-arm vibration modernization program (policy code REPLACE_ON_REMOVAL, effective "
-            "1 January 2027), Plant Engineering transitions legacy pneumatic impact wrenches to zero-reaction "
-            "electric shut-off DC nutrunners upon individual tool wear-out failure or overhaul removal rather "
-            "than scrapping serviceable legacy tools ahead of failure.",
+            "3.1 Plant Maintenance services pneumatic assembly tools on scheduled preventive overhaul cycles "
+            "logged in the maintenance work-order archive alongside routine lubrication and trigger-switch checks, "
+            "and performs periodic handheld triaxial accelerometer spot-checks of tool vibration amplitude (m/s^2). "
+            "Daily cell tool-trigger exposure and production batch runs are logged by Manufacturing Execution "
+            "Systems.",
             body,
         ),
         Paragraph(
-            "3.2 Plant Maintenance commissioned its digital Computerized Maintenance Management System (CMMS) on "
-            "1 January 2024. Active pneumatic wrenches already in service on 1 January 2024 were onboarded with "
-            "their accumulated service hours and cumulative fastener impact cycle counts recorded on that date. "
-            "Wrenches retired prior to 1 January 2024 were closed in legacy paper maintenance binders and are not "
-            "carried in the digital overhaul log.",
+            "3.2 Approved 2027 weekly tooling maintenance overhaul schedules and planned shift trigger-hour "
+            "campaign plans take effect on 1 January 2027 under the plant's capital ergonomics operating baseline.",
             body,
         ),
     ]
@@ -228,7 +224,7 @@ def generate_docs(out_dir):
         Paragraph("LINDHOLMEN PRECISION ASSEMBLY AB | FACILITIES ENGINEERING NOTE", h2),
         Paragraph("2026 YTD Gothenburg Plant Compressed-Air, HVAC, and Lighting Energy Audit", h1),
         Paragraph(
-            "Issued: 2026-12-19 | Authority: Anders Lindquist, Facilities Engineering | Gothenburg, Sweden",
+            "Issued: 2026-12-18 | Authority: Anders Lindquist, Facilities Engineering | Gothenburg, Sweden",
             body,
         ),
         Spacer(1, 3.0),
@@ -261,15 +257,14 @@ def generate_docs(out_dir):
         story3,
         title="2026 YTD Gothenburg Plant Compressed-Air, HVAC, and Lighting Energy Audit",
         author="Anders Lindquist",
-        subject="ISO 50001 Facility Energy Audit 2026",
-        created=dt.datetime(2026, 12, 19, 8, 50, 0, tzinfo=CET),
-        modified=dt.datetime(2026, 12, 19, 13, 12, 0, tzinfo=CET),
-        header="Lindholmen Precision Assembly AB | Facilities Engineering",
-        footer="Facilities Utilities | Gothenburg, Sweden | 2026-12-19",
+        subject="Facilities Energy Audit 2026",
+        created=dt.datetime(2026, 12, 18, 8, 50, 0, tzinfo=CET),
+        modified=dt.datetime(2026, 12, 18, 13, 12, 0, tzinfo=CET),
+        header="Lindholmen Precision Assembly AB | Facilities Utilities Note",
+        footer="Facilities Engineering | Gothenburg, Sweden | 2026-12-18",
         producer="LibreOffice 24.2",
     )
-
-    print("Generated 3 ag_task5 v4 PDFs via officepdf.build.")
+    print("Generated 3 ag_task5 v5 PDFs via officepdf.build.")
 
 
 if __name__ == "__main__":
