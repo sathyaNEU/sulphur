@@ -29,10 +29,11 @@ Responsibilities:
        (b-series) on clearing_batch_key and episode_ref before loading raw warehouse staging.
 
 Note: This module handles raw staging ingestion and schema conformity only. Downstream
-supervisory analytics and Finanstilsynet filings run in separate analytical jobs.
+audit analytics and risk reviews run in separate analytical jobs.
 """
 from __future__ import annotations
 
+import argparse
 import csv
 import dataclasses
 import datetime as dt
@@ -605,10 +606,10 @@ def join_clearing_drop_pair(
 ) -> Tuple[List[JoinedAlertStagingRow], List[ClearingHeaderRecord]]:
     """Inner-join a-series clearing headers to b-series companion alert payloads.
 
-    Production staging uses an inner join on (clearing_batch_key, episode_ref) so only
-    fully enriched episodes enter the automated transaction-monitoring warehouse table.
-    Headers whose companion payload drop was skipped by fetch_settled_s3_drops() are
-    returned in `orphan_headers` and logged at DEBUG level without halting the job.
+    Production staging joins on (clearing_batch_key, episode_ref) so only paired header
+    and payload records enter the transaction-monitoring staging table. Unmatched
+    headers are returned in `orphan_headers` and logged at DEBUG level while awaiting
+    a subsequent payload batch.
     """
     payload_index: Dict[Tuple[str, str], ClearingPayloadRecord] = {}
     for pay in payloads:
@@ -835,8 +836,15 @@ def discover_staged_drops(
 
         m_hdr = HEADER_DROP_PATTERN.match(path.name)
         m_pay = PAYLOAD_DROP_PATTERN.match(path.name)
-        date_str = m_hdr.group(2) if m_hdr else (m_pay.group(2) if m_pay else "20261218")
-        cycle_dt = dt.date(int(date_str[:4]), int(date_str[4:6]), int(date_str[6:8]))
+        if m_hdr:
+            date_str = m_hdr.group(2)
+            cycle_dt = dt.date(int(date_str[:4]), int(date_str[4:6]), int(date_str[6:8]))
+        elif m_pay:
+            date_str = m_pay.group(2)
+            cycle_dt = dt.date(int(date_str[:4]), int(date_str[4:6]), int(date_str[6:8]))
+        else:
+            cycle_dt = upload_ts.date()
+            date_str = cycle_dt.strftime("%Y%m%d")
         discovered.append(
             S3LandingObject(
                 drop_id=drop_id,
@@ -985,28 +993,86 @@ def configure_logging(verbose: bool = False) -> None:
     )
 
 
-def main(argv: Optional[Sequence[str]] = None) -> int:
-    """CLI entry point for dry-run inspection or incremental nightly staging load."""
-    args = list(sys.argv[1:] if argv is None else argv)
-    verbose = "--verbose" in args
-    dry_run = "--dry-run" in args or True
-    configure_logging(verbose=verbose)
+def parse_cli_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
+    """Parse CLI arguments for scheduled cron or ad-hoc staging runs."""
+    parser = argparse.ArgumentParser(
+        prog=SERVICE_NAME,
+        description="Kattegat PayRail incremental clearing surveillance S3 staging ingestor.",
+    )
+    parser.add_argument(
+        "--landing-dir",
+        type=pathlib.Path,
+        default=pathlib.Path(os.getcwd()),
+        help="Directory containing staged clearing_drop_*.csv files.",
+    )
+    parser.add_argument(
+        "--audit-log",
+        type=pathlib.Path,
+        default=None,
+        help="Path to the S3 landing audit log CSV (defaults to landing-dir/DEFAULT_AUDIT_LOG_FILE).",
+    )
+    parser.add_argument(
+        "--warehouse",
+        type=pathlib.Path,
+        default=None,
+        help="Path to local SQLite staging database (defaults to landing-dir/DEFAULT_WAREHOUSE_DSN).",
+    )
+    parser.add_argument(
+        "--cycle-utc",
+        type=str,
+        default=None,
+        help="Explicit ISO-8601 UTC cycle start timestamp (defaults to current UTC time).",
+    )
+    parser.add_argument(
+        "--cycle-id",
+        type=str,
+        default=None,
+        help="Optional cycle identifier (defaults to KPR-ETL-<YYYYMMDD>-<HHMM>Z).",
+    )
+    parser.add_argument(
+        "--buffer-minutes",
+        type=int,
+        default=FILE_SETTLE_BUFFER_MINUTES,
+        help="Minimum S3 object dwell window in minutes before ingestion.",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Scan and join eligible drops without committing rows to SQLite.",
+    )
+    parser.add_argument(
+        "--verbose",
+        action="store_true",
+        help="Enable DEBUG logging output.",
+    )
+    return parser.parse_args(argv)
 
-    base_dir = pathlib.Path(os.getcwd())
-    audit_path = base_dir / DEFAULT_AUDIT_LOG_FILE
-    warehouse_path = base_dir / DEFAULT_WAREHOUSE_DSN
-    cycle_ts = dt.datetime(2026, 12, 18, 2, 4, 10, tzinfo=dt.timezone.utc)
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    """CLI entry point for scheduled or dry-run incremental staging loads."""
+    opts = parse_cli_args(argv)
+    configure_logging(verbose=opts.verbose)
+
+    base_dir = opts.landing_dir
+    audit_path = opts.audit_log or (base_dir / DEFAULT_AUDIT_LOG_FILE)
+    warehouse_path = opts.warehouse or (base_dir / DEFAULT_WAREHOUSE_DSN)
+    cycle_ts = (
+        parse_utc_timestamp(opts.cycle_utc)
+        if opts.cycle_utc
+        else dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
+    )
+    cycle_id = opts.cycle_id or f"KPR-ETL-{cycle_ts.strftime('%Y%m%d-%H%MZ')}"
 
     ingestor = ClearingBatchIngestor(
         landing_dir=base_dir,
         audit_log_path=audit_path,
         warehouse_path=warehouse_path,
-        buffer_minutes=FILE_SETTLE_BUFFER_MINUTES,
+        buffer_minutes=opts.buffer_minutes,
     )
     summary = ingestor.run_cycle(
-        cycle_id="KPR-ETL-20261218-0204Z",
+        cycle_id=cycle_id,
         cycle_start_utc=cycle_ts,
-        dry_run=dry_run,
+        dry_run=opts.dry_run,
     )
     print(build_cli_summary_json(summary))
     return 0

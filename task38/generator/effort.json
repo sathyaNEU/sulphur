@@ -177,16 +177,16 @@
       },
       "bands": {
         "AAR-OST": [
-          28.82,
+          28.7,
           31.28
         ],
         "CPH-MTR": [
-          15.13,
+          14.94,
           17.63
         ],
         "ODE-FYN": [
-          11.23,
-          12.03
+          11.15,
+          12.19
         ]
       },
       "precedent": [
@@ -321,7 +321,7 @@
     },
     {
       "id": "R6",
-      "name": "Final 2027 Finanstilsynet Top-3 Mandatory Onsite Examination Slate",
+      "name": "Final 2027 Group Internal Audit Top-3 Mandatory Onsite Examination Slate",
       "graded_as": "Recommendation",
       "figure": "call_top3_set",
       "depends": [

@@ -125,11 +125,11 @@ def _write_xlsx(golden_dir, fig):
     # --- Sheet 1: Executive_Summary ---
     ws = wb.active
     ws.title = "Executive_Summary"
-    ws["A1"] = "Kattegat PayRail A/S: 2027 Finanstilsynet AML and Payment-Fraud Examination Triage (KPR-AML-2027)"
+    ws["A1"] = "Kattegat PayRail A/S: 2027 Group Internal Audit AML and Payment-Fraud Examination Triage (KPR-AML-2027)"
     ws["A1"].font = f_title
     ws["A2"] = (
-        f"Recommendation: Schedule {', '.join(top3)} for Finanstilsynet's three mandatory 2027 onsite AML "
-        f"and payment-fraud examinations under KPR-AML-2027, and leave {', '.join(other4)} on routine monitoring."
+        f"Recommendation: Schedule {', '.join(top3)} for Group Internal Audit's three mandatory 2027 onsite AML "
+        f"and payment-fraud examinations for the 1 January 2027 cutover under KPR-AML-2027, and leave {', '.join(other4)} on routine monitoring."
     )
     ws["A2"].font = f_call
     ws["A2"].fill = call_fill
@@ -139,8 +139,9 @@ def _write_xlsx(golden_dir, fig):
 
     ws["A3"] = (
         f"Books closed 31 December 2026 | As-of compilation {WD.AS_OF} | Top-3 vs #4 margin: "
-        f"{fig['margin_34_bps']:.2f} bps ({fig['margin_to_spread_ratio']:.2f}x max 64-variant spread of "
-        f"{fig['max_variant_spread_bps']:.2f} bps) | Seed {fig['seed']}"
+        f"{fig['margin_34_bps']:.2f} bps ({fig['margin_to_spread_ratio']:.2f}x max single-hub deviation "
+        f"{fig['max_variant_spread_bps']:.2f} bps; {fig['margin_to_full_spread_ratio']:.2f}x max full hub spread "
+        f"{fig['max_full_spread_bps']:.2f} bps)"
     )
     ws["A3"].font = f_note
 
@@ -289,7 +290,7 @@ def _write_xlsx(golden_dir, fig):
         ["F1", "Freeze-block cross-channel overlap share m11/nA (all 7 hubs)", fal["F1_obs"], fal["F1_gold"], fal["F1_rival_pool"], "Refutes pooled Chapman"],
         ["F2", "AAR-OST minus CPH-MTR late (>35d) vs early (<=15d) fraud share contrast", fal["F2_obs"], fal["F2_gold"], fal["F2_rival_del"], "Refutes clawback row deletion"],
         ["F3", "Truncation-free 90d next-review prob contrast (KOL-SYD minus ODE-FYN)", fal["F3_obs"], fal["F3_gold"], fal["F3_rival_ctmc"], "Refutes non-informative CTMC / LOCF"],
-        ["Composite", "Normalized 3-test composite falsification RMSE", 0.0, fal["composite_rmse_gold"], fal["composite_rmse_reflex"], "Golden 2.46 vs Reflex 48.7"],
+        ["Composite", "Normalized RMSE = sqrt((e1/0.02)^2 + (e2/0.04)^2 + (e3/0.02)^2)", 0.0, fal["composite_rmse_gold"], fal["composite_rmse_reflex"], f"Golden {fal['composite_rmse_gold']:.2f} vs Reflex {fal['composite_rmse_reflex']:.2f}"],
     ]
     _style_table(
         ws4, 3,
@@ -355,10 +356,10 @@ def _write_xlsx(golden_dir, fig):
     conv_rows = [
         ["Reporting close", "31 December 2026 closed commercial instant-rail archives; compilation as-of 9 January 2027"],
         ["Scope exclusions", "INTERNAL_TREASURY_NOSTRO (b7), LEGACY_CUSTODY_SANDBOX (b8), retail card issuance fees, and ATM cash logistics excluded"],
-        ["ETL shard b5 reconciliation", f"2026-12-18 companion shard b5 reconciled via a1 keys (+{r1['b5_added_conf']} confirmed alerts); omitting b5 shifts all hubs <= {ab['no_b5']['max_tot_diff_bps']:.2f} bps (same Top-3 call)"],
+        ["ETL shard b5 reconciliation", f"2026-12-18 companion shard b5 reconciled via a1 keys (+{r1['b5_added_conf']} confirmed alerts); omitting b5 shifts all hubs <= {ab['no_b5']['max_tot_diff_bps_3dp']:.3f} bps unrounded ({ab['no_b5']['max_tot_diff_bps_2dp']:.2f} bps rounded; same Top-3 call)"],
         ["Deduplicated archive counts", f"TM confirmed {r1['tm_confirmed_unique']:,}; FIU confirmed {r1['fiu_confirmed_unique']:,}; Overlap {r1['overlap_confirmed']:,}; APP disputes {r1['app_unique_rows']:,}; pKYC reviews {r1['pkyc_unique_reviews']:,} across {r1['pkyc_active_wallets']:,} active wallets"],
         ["Planning supersession", "APPROVED_2027 rows in clearing_plan_2027 and ops_schedule_2027 supersede DRAFT_2026"],
-        ["Random seed", f"Deterministic simulation and verification seed {fig['seed']}; Top-3 call holds across all tested seeds"],
+        ["Optimization stability", "All three channel MLEs are deterministic closed-form or globally convergent matrix-exponential/Weibull solutions invariant to starting values"],
     ]
     _style_table(ws7, 3, ["Convention", "Applied Supervisory Basis"], conv_rows, [28, 95])
 
@@ -367,7 +368,7 @@ def _write_xlsx(golden_dir, fig):
     _, creator, last_by, created, modified = WD.GOLDEN_XLSX_STAMP
     postprocess.normalize_ooxml(
         out_path, creator, last_by, created, modified,
-        title="Kattegat PayRail 2027 Finanstilsynet AML and Fraud Supervisory Triage",
+        title="Kattegat PayRail 2027 Group Internal Audit AML and Fraud Triage",
         excel=True, company=WD.ORG,
     )
     return out_path
@@ -402,7 +403,10 @@ def _make_stacked_chart_png(fig):
     ax.set_yticklabels(hubs, fontsize=9.5, fontweight="bold")
     ax.set_xlim(0, 68)
     ax.set_xlabel("Projected 2027 Unmitigated Illicit Exposure (bps of 2027 Cleared DKK Volume)", fontsize=9.2)
-    ax.set_title("ODE-FYN, AAR-OST, and ESB-VST Clear #4 ROS-SJL by 8.67 bps Across All Three Channels", fontsize=10.5, fontweight="bold", pad=10, color="#1B365D")
+    ax.set_title(
+        f"ODE-FYN, AAR-OST, and ESB-VST Clear #4 ROS-SJL by {fig['margin_34_bps']:.2f} bps Across All Three Channels",
+        fontsize=10.5, fontweight="bold", pad=10, color="#1B365D",
+    )
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
     ax.grid(axis="x", linestyle=":", alpha=0.5)
@@ -475,7 +479,7 @@ def _write_pptx(golden_dir, fig):
 
         ft = slide.shapes.add_textbox(Inches(0.6), Inches(7.05), Inches(12.1), Inches(0.3))
         fp = ft.text_frame.paragraphs[0]
-        fp.text = f"Kattegat PayRail A/S  |  KPR-AML-2027 Finanstilsynet Supervisory Briefing  |  Books Close 31 Dec 2026  |  Slide {slide_num} of 6"
+        fp.text = f"Kattegat PayRail A/S  |  KPR-AML-2027 Group Internal Audit Cutover Review  |  Books Close 31 Dec 2026  |  Slide {slide_num} of 6"
         fp.font.name = "Calibri"
         fp.font.size = Pt(9)
         fp.font.color.rgb = SLATE
@@ -496,7 +500,7 @@ def _write_pptx(golden_dir, fig):
     s1 = prs.slides.add_slide(blank)
     _header(s1, f"Schedule {', '.join(top3)} for 2027 Mandatory Onsite AML and Fraud Examinations", 1)
     _body_bullets(s1, 0.6, 1.25, 12.1, 0.95, [
-        f"Supervisory Call: Place Finanstilsynet's three mandatory 2027 onsite examinations at {', '.join(top3)} "
+        f"Audit Call: Place Group Internal Audit's three mandatory 2027 onsite examinations for the 1 January 2027 cutover at {', '.join(top3)} "
         f"({fig['total_all_bps'][top3[0]]:.2f}, {fig['total_all_bps'][top3[1]]:.2f}, and {fig['total_all_bps'][top3[2]]:.2f} bps); "
         f"retain {', '.join(other4)} on routine monitoring (#4 ROS-SJL sits at {fig['total_all_bps']['ROS-SJL']:.2f} bps, {fig['margin_34_bps']:.2f} bps behind #3).",
     ], font_pt=13.5)
@@ -588,7 +592,7 @@ def _write_pptx(golden_dir, fig):
 
     _body_bullets(s6, 0.6, 5.4, 12.1, 1.4, [
         f"Archive controls: Conformed {r1['tm_confirmed_unique']:,} confirmed TM alerts (including +{r1['b5_added_conf']} from 2026-12-18 ETL shard b5), {r1['fiu_confirmed_unique']:,} FIU inquiries ({r1['overlap_confirmed']:,} overlaps), {r1['app_unique_rows']:,} APP disputes, and {r1['pkyc_unique_reviews']:,} pKYC reviews across {r1['pkyc_active_wallets']:,} active wallets.",
-        f"Scope & sensitivity: Excluded out-of-scope drops b7/b8, retail card fees, and ATM logistics per KPR-AML-2027 Sec 1.3; omitting b5 shifts hubs by <= {ab['no_b5']['max_tot_diff_bps']:.2f} bps with zero rank change.",
+        f"Scope & sensitivity: Excluded out-of-scope drops b7/b8, retail card fees, and ATM logistics per KPR-AML-2027 Sec 1.3; omitting b5 shifts hubs by <= {ab['no_b5']['max_tot_diff_bps_3dp']:.3f} bps unrounded ({ab['no_b5']['max_tot_diff_bps_2dp']:.2f} bps rounded) with zero rank change.",
     ], font_pt=12.0)
 
     out_path = os.path.join(golden_dir, GF["pptx"])
@@ -596,7 +600,7 @@ def _write_pptx(golden_dir, fig):
     _, creator, last_by, created, modified = WD.GOLDEN_PPTX_STAMP
     postprocess.normalize_pptx(
         out_path, creator, last_by, created, modified,
-        title="Kattegat PayRail 2027 Finanstilsynet AML and Fraud Examination Briefing",
+        title="Kattegat PayRail 2027 Group Internal Audit AML and Fraud Cutover Briefing",
         company=WD.ORG,
     )
     return out_path

@@ -32,8 +32,8 @@ def main():
     golden_dir = os.path.join(TASK_DIR, "golden")
     target_zip = os.path.join(TASK_DIR, "target.zip")
     golden_zip = os.path.join(TASK_DIR, "golden.zip")
-    postprocess.zip_folder(target_dir, target_zip, zone="Europe/Copenhagen")
-    postprocess.zip_folder(golden_dir, golden_zip, zone="Europe/Copenhagen")
+    postprocess.zip_folder(target_dir, target_zip, zone="UTC")
+    postprocess.zip_folder(golden_dir, golden_zip, zone="UTC")
     print(f"Cut {target_zip} ({os.path.getsize(target_zip):,} bytes)")
     print(f"Cut {golden_zip} ({os.path.getsize(golden_zip):,} bytes)")
 

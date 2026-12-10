@@ -13,7 +13,7 @@ import core  # noqa: E402
 
 ORG = "Kattegat PayRail A/S"
 SHORT_ORG = "KPR"
-REGULATOR = "Finanstilsynet"
+REGULATOR = "Group Internal Audit"
 STANDARD_ID = "KPR-AML-2027"
 AS_OF = "2027-01-09"
 BOOKS_CLOSE = "2026-12-31"
@@ -94,7 +94,7 @@ PEOPLE = {
 }
 
 FILES = {
-    "standard_pdf": "KPR_AML_2027_supervisory_standard.pdf",
+    "standard_pdf": "KPR_AML_2027_audit_standard.pdf",
     "plan_xlsx": "clearing_hub_crosswalk_and_2027_plan.xlsx",
     "tm_alerts": "tm_structuring_alerts_2024_2026.csv",
     "fiu_rfis": "fiu_correspondent_inquiries_2024_2026.csv",
@@ -102,7 +102,7 @@ FILES = {
     "app_disputes": "app_dispute_cases_2023_2026.csv",
     "pkyc_reviews": "pkyc_wallet_reviews_2024_2026.csv",
     "pkyc_roster": "pkyc_monitored_wallet_roster_2024_2026.csv",
-    "nb_bench": "nationalbank_payment_benchmarks_2023_2026.csv",
+    "nb_bench": "clearing_gateway_sla_log_2023_2026.csv",
     "etl_script": "clearing_etl_ingest_pipeline.py",
     "s3_log": "s3_landing_audit_log_2026q4.csv",
     "drop_a1": "clearing_drop_a1_20261218.csv",
@@ -115,7 +115,7 @@ FILES = {
 
 GOLDEN_FILES = {
     "csv": "kattegat_aml_triage_2027.csv",
-    "xlsx": "kattegat_aml_supervisory_2027.xlsx",
+    "xlsx": "kattegat_aml_audit_2027.xlsx",
     "pptx": "kattegat_aml_briefing_2027.pptx",
 }
 

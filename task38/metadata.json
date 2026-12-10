@@ -1,9 +1,9 @@
 {
   "as_of": "2027-01-09",
-  "decision": "Selection of three regional clearing hubs (or none if projected exposure is zero) for Finanstilsynet's 2027 Mandatory Onsite AML and Payment-Fraud Examinations under supervisory standard KPR-AML-2027",
+  "decision": "Selection of three regional clearing hubs (or none if projected exposure is zero) for Group Internal Audit's 2027 Mandatory Onsite AML and Payment-Fraud Examinations for the 1 January 2027 operating cutover under internal audit standard KPR-AML-2027",
   "deliverables": [
     "kattegat_aml_triage_2027.csv",
-    "kattegat_aml_supervisory_2027.xlsx",
+    "kattegat_aml_audit_2027.xlsx",
     "kattegat_aml_briefing_2027.pptx"
   ],
   "distractor_files": [
@@ -34,7 +34,6 @@
     "300"
   ],
   "field_terms": [
-    "Finanstilsynet",
     "Kattegat",
     "PayRail",
     "DKK",
@@ -47,8 +46,8 @@
     "SEPA"
   ],
   "files": {
-    "KPR_AML_2027_supervisory_standard.pdf": {
-      "covers": "Binding supervisory standard KPR-AML-2027 defining perimeter, channel definitions, capacity cap, and planning supersession",
+    "KPR_AML_2027_audit_standard.pdf": {
+      "covers": "Binding internal audit examination standard KPR-AML-2027 defining perimeter, channel definitions, capacity cap, and planning supersession for the 1 January 2027 cutover",
       "pulled": "2026-11-14",
       "source": "Generated deterministically by the Kattegat PayRail A/S Danish instant-clearing AML and payment-fraud operational process simulator (no external or public downloads).",
       "license": "proprietary, internal financial-crime clearing operations simulation"
@@ -84,7 +83,7 @@
       "license": "proprietary, internal financial-crime clearing operations simulation"
     },
     "pkyc_wallet_reviews_2024_2026.csv": {
-      "covers": "2024 to 2026 event-triggered perpetual-KYC commercial wallet review filing archive",
+      "covers": "2024 to 2026 event-triggered perpetual-KYC commercial wallet review archive",
       "pulled": "2027-01-08",
       "source": "Generated deterministically by the Kattegat PayRail A/S Danish instant-clearing AML and payment-fraud operational process simulator (no external or public downloads).",
       "license": "proprietary, internal financial-crime clearing operations simulation"
@@ -95,8 +94,8 @@
       "source": "Generated deterministically by the Kattegat PayRail A/S Danish instant-clearing AML and payment-fraud operational process simulator (no external or public downloads).",
       "license": "proprietary, internal financial-crime clearing operations simulation"
     },
-    "nationalbank_payment_benchmarks_2023_2026.csv": {
-      "covers": "2023 to 2026 quarterly Danish national instant-clearing macro volume and ticket benchmark series",
+    "clearing_gateway_sla_log_2023_2026.csv": {
+      "covers": "2023 to 2026 quarterly Kattegat instant-rail clearing gateway operational throughput and p99 settlement latency SLA log",
       "pulled": "2027-01-04",
       "source": "Generated deterministically by the Kattegat PayRail A/S Danish instant-clearing AML and payment-fraud operational process simulator (no external or public downloads).",
       "license": "proprietary, internal financial-crime clearing operations simulation"

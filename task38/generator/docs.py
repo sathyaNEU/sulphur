@@ -33,7 +33,7 @@ PEOPLE = WD.PEOPLE
 # Exact literal pins verified by checks.py and verify.py (declarative banking standard prose, zero ANNOUNCE triggers)
 LITERAL = {
     "asof": (
-        "Section 1.2 Reporting Cut-Off and Archive Period. The 2027 supervisory assessment rests "
+        "Section 1.2 Reporting Cut-Off and Archive Period. The 2027 cutover audit assessment rests "
         "on closed clearing books as of 31 December 2026, covering historical records through "
         "31 December 2026 inclusive across the full commercial clearing archive."
     ),
@@ -42,7 +42,7 @@ LITERAL = {
         "seven commercial instant-rail regional clearing hubs (AAL-NRD, AAR-OST, CPH-MTR, ESB-VST, "
         "KOL-SYD, ODE-FYN, and ROS-SJL). Internal treasury nostro accounts (INTERNAL_TREASURY_NOSTRO), "
         "legacy custody sandboxes (LEGACY_CUSTODY_SANDBOX), retail card issuance fee ledgers, and "
-        "branch ATM cash logistics sit outside the instant-rail supervisory perimeter."
+        "branch ATM cash logistics sit outside the instant-rail audit perimeter."
     ),
     "crosswalk": (
         "Section 1.4 Regional Hub Identifier Continuity. Clearing records generated prior to the "
@@ -52,11 +52,11 @@ LITERAL = {
     "dedup": (
         "Section 1.5 Record Uniqueness. Each unique structuring alert episode (episode_ref), "
         "push-payment dispute case (case_id), and perpetual-KYC wallet review (review_id) enters "
-        "the supervisory record once; automated retransmission duplicates carry the same primary key."
+        "the audit record once; automated retransmission duplicates carry the same primary key."
     ),
     "decision_rule": (
-        "Section 2.1 Examination Capacity Cap and Ranking Basis. Under Finanstilsynet's 2027 "
-        "onsite supervision schedule, fixed examination capacity accommodates exactly three "
+        "Section 2.1 Examination Capacity Cap and Ranking Basis. Under Group Internal Audit's 2027 "
+        "cutover assurance schedule, fixed onsite audit capacity accommodates exactly three "
         "regional clearing hubs (or none if projected exposure is zero across all hubs). Hubs are "
         "ranked in descending order of projected 2027 total unmitigated illicit exposure in basis "
         "points (bps) of approved 2027 cleared DKK volume (1 bps equals 0.01 percent, or DKK "
@@ -69,8 +69,8 @@ LITERAL = {
     "plan_version": (
         "Section 2.2 Approved 2027 Clearing Plan Supersession. Binding 2027 cleared DKK volumes, "
         "planned push-payment dispute counts, active monitored wallet counts, and 2027 statutory "
-        "close-freeze dates are those marked APPROVED_2027 in the 2027 planning workbook; earlier "
-        "DRAFT_2026 rows are superseded."
+        "close-freeze dates effective at the 1 January 2027 cutover are those marked APPROVED_2027 "
+        "in the 2027 planning workbook; earlier DRAFT_2026 rows are superseded."
     ),
     "ch1": (
         "Section 3.1 Channel 1: Cross-Border Structuring Leakage (bps). Channel 1 measures "
@@ -78,7 +78,7 @@ LITERAL = {
         "illicit split-transfer chains, excluding cleared benign commercial alerts) occurring "
         "across calendar year 2027 under the approved 2027 operating schedule, divided by "
         "approved 2027 cleared DKK volume and scaled by 10,000. Confirmed structuring activity "
-        "is observed across two independent post-clearing channels: Kattegat's automated "
+        "is observed across two post-clearing channels: Kattegat's automated "
         "transaction-monitoring alerts (CONFIRMED_AML_STRUCTURING) and external counterparty "
         "or Hvidvasksekretariatet Section 26 inquiries."
     ),
@@ -105,11 +105,10 @@ LITERAL = {
         "10,000. The historical 2024 to 2026 continuous surveillance panel comprises all accounts "
         "carrying status ACTIVE_2024_2026 in the monitored wallet roster; accounts with status "
         "CLOSED_PRE_2024 had no active monitoring exposure during 2024 to 2026. Perpetual-KYC "
-        "reviews are triggered dynamically by operational monitoring events rather than fixed "
-        "calendar intervals."
+        "wallet reviews are recorded under Kattegat's ongoing commercial monitoring framework."
     ),
     "accuracy": (
-        "Section 4.1 Estimation Precision Standard. Supervisory submissions employ estimates as "
+        "Section 4.1 Estimation Precision Standard. Audit triage submissions employ estimates as "
         "accurate as the historical clearing record supports across all three channels, grounded "
         "in verifiable checks against the closed 2023 to 2026 archives."
     ),
@@ -148,23 +147,23 @@ def _grid(rows, widths, cell, hdr):
 def write_all(target_dir):
     body, h1, h2, meta, cell, hdr = _styles()
     story = [
-        Paragraph(f"{ORG} | Supervisory Filing Standard {WD.STANDARD_ID}", h1),
+        Paragraph(f"{ORG} | Internal Audit Examination Standard {WD.STANDARD_ID}", h1),
         Paragraph(
-            f"<b>Issuing Office:</b> Financial Crime Compliance and MLRO Directorate, Copenhagen<br/>"
+            f"<b>Issuing Office:</b> Group Internal Audit and Financial Crime Assurance, Copenhagen<br/>"
             f"<b>Authors:</b> {PEOPLE['mlro']} (Money Laundering Reporting Officer) and "
-            f"{PEOPLE['head_compliance']} (Head of Regulatory Compliance)<br/>"
-            f"<b>Supervisory Authority:</b> {WD.REGULATOR} (Danish Financial Supervisory Authority)<br/>"
+            f"{PEOPLE['head_compliance']} (Head of Internal Audit and Compliance)<br/>"
+            f"<b>Deciding Forum:</b> {WD.REGULATOR} (2027 Operating Cutover Assurance Program)<br/>"
             f"<b>Effective Date:</b> 14 November 2026 | <b>Assessment Close:</b> 31 December 2026 | <b>Status:</b> Binding",
             meta,
         ),
         Spacer(1, 5),
-        Paragraph("1. Statutory Mandate, Reporting Cut-Off, and Perimeter", h2),
+        Paragraph("1. Cutover Assurance Mandate, Reporting Cut-Off, and Perimeter", h2),
         Paragraph(
-            "Section 1.1 Purpose. This standard governs Kattegat PayRail A/S's annual Q1 2027 "
-            "Finanstilsynet Anti-Money Laundering and Payment-Fraud Supervisory Return. It sets "
-            "out the binding hub perimeter, exposure definitions, planning-schedule precedence, "
-            "and onsite examination allocation rule applied to Kattegat's Danish instant "
-            "account-to-account clearing rails.",
+            "Section 1.1 Purpose. This standard governs Kattegat PayRail A/S's Q1 2027 Group "
+            "Internal Audit Anti-Money Laundering and Payment-Fraud Examination Triage following "
+            "the 1 January 2027 clearing operating cutover. It sets out the binding hub perimeter, "
+            "exposure definitions, planning-schedule precedence, and onsite examination allocation "
+            "rule applied to Kattegat's Danish instant account-to-account clearing rails.",
             body,
         ),
         Paragraph(LITERAL["asof"], body),
@@ -175,11 +174,11 @@ def write_all(target_dir):
         Paragraph(LITERAL["decision_rule"], body),
         Paragraph(LITERAL["plan_version"], body),
         KeepTogether([
-            Paragraph("Table 1. Summary of KPR-AML-2027 Supervisory Channels and Operational Scope", meta),
+            Paragraph("Table 1. Summary of KPR-AML-2027 Audit Channels and Operational Scope", meta),
             _grid(
                 [
                     ["Channel", "Exposure Quantity (bps of 2027 Cleared DKK)", "2027 Structural Basis", "Archive Horizon"],
-                    ["Channel 1", "Cross-border structuring leakage (confirmed split-transfer chains)", "Approved 2027 operating schedule (bi-monthly statutory freeze blocks)", "2024 to 2026 closed"],
+                    ["Channel 1", "Cross-border structuring leakage (confirmed split-transfer chains)", "Approved 2027 operating schedule", "2024 to 2026 closed"],
                     ["Channel 2", "Post-sunset APP/BEC push-payment fraud loss (120-business-day horizon)", "Post-termination of Temporary Bilateral Clawback Pilot (ended 31 Dec 2026)", "2023 to 2026 matured"],
                     ["Channel 3", "Active perpetual-KYC mule-wallet illicit flow (time-in-state occupancy)", "Approved 2027 planned active monitored wallets per regional hub", "2024 to 2026 active panel"],
                 ],
@@ -192,22 +191,22 @@ def write_all(target_dir):
         Paragraph(LITERAL["ch1"], body),
         Paragraph(LITERAL["ch2"], body),
         Paragraph(LITERAL["ch3"], body),
-        Paragraph("4. Estimation Precision, Submission Package, and Governance", h2),
+        Paragraph("4. Estimation Precision, Review Package, and Governance", h2),
         Paragraph(LITERAL["accuracy"], body),
         Paragraph(
-            "Section 4.2 Filing Package Contents. The Q1 2027 Finanstilsynet supervisory filing "
+            "Section 4.2 Review Package Contents. The Q1 2027 Group Internal Audit cutover review "
             "comprises three coordinated deliverables: (a) a hub-level triage CSV table carrying "
             "each hub's three channel rates (bps), total projected exposure (bps), rank, and "
             "examination status (MANDATORY_ONSITE_EXAM or ROUTINE_MONITORING); (b) a full "
-            "supervisory calculation workbook displaying the final three-hub examination slate on "
+            "audit calculation workbook displaying the final three-hub examination slate on "
             "its opening sheet with live links to supporting channel schedules; and (c) a concise "
             "briefing deck carrying the final slate and a visual breakdown across hubs.",
             body,
         ),
         Paragraph(
             f"Section 4.3 Sign-Off. Approved by {PEOPLE['mlro']} (MLRO) and {PEOPLE['head_compliance']} "
-            "(Head of Regulatory Compliance) for immediate governance of the 31 December 2026 year-end "
-            "supervisory cycle. Operational change queries route to Clearing Operations "
+            "(Head of Internal Audit and Compliance) for immediate governance of the 1 January 2027 "
+            "operating cutover review cycle. Operational change queries route to Clearing Operations "
             f"({PEOPLE['clearing_ops']}), Dispute Adjudication ({PEOPLE['disputes_lead']}), or "
             f"Perpetual-KYC Governance ({PEOPLE['kyc_lead']}).",
             body,
@@ -219,10 +218,10 @@ def write_all(target_dir):
     O.build(
         path=out_path,
         story=story,
-        title="KPR-AML-2027 Supervisory Examination Triage Standard",
+        title="KPR-AML-2027 Internal Audit Examination Triage Standard",
         author=author,
-        subject="Finanstilsynet 2027 AML and Payment-Fraud Supervisory Return Governance",
-        footer=f"{ORG}  |  {WD.STANDARD_ID}  |  Confidential Supervisory Standard",
+        subject="Group Internal Audit 2027 Cutover AML and Payment-Fraud Examination Governance",
+        footer=f"{ORG}  |  {WD.STANDARD_ID}  |  Internal Audit Examination Standard",
         created=created,
         modified=modified,
         header=f"{ORG}  |  {WD.STANDARD_ID}  |  Effective 14 November 2026",

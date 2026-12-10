@@ -18,6 +18,7 @@ import numpy as np
 import openpyxl
 from scipy.integrate import quad
 from scipy.optimize import minimize
+from scipy.stats import gamma as sp_gamma
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
@@ -424,6 +425,93 @@ def s2_estimate_pack(data, plan_2027, mode="golden", yr_min=2023, use_bday=False
             p_fraud = core.nelson_aalen_post_sunset(T, E, bin_width=1.0)
         elif mode == "piecewise_8":
             p_fraud = core.piecewise_exp_post_sunset(T, E, n_knots=8)
+        elif mode == "aj_exact":
+            ev_times = np.unique(T[(E == 1) | (E == 2)])
+            S = 1.0
+            cif_f = 0.0
+            for tv in ev_times:
+                Y = float(np.sum(T >= tv))
+                if Y <= 0.0:
+                    break
+                dF = float(np.sum((T == tv) & (E == 1)))
+                dC = float(np.sum((T == tv) & (E == 2)))
+                cif_f += S * (dF / Y)
+                S *= max(0.0, 1.0 - (dF + dC) / Y)
+            p_fraud = float(cif_f)
+        elif mode == "aj_daily":
+            Td = np.ceil(T)
+            S = 1.0
+            cif_f = 0.0
+            for tv in range(1, int(core.HORIZON_S2) + 1):
+                Y = float(np.sum(Td >= tv))
+                if Y <= 0.0:
+                    break
+                dF = float(np.sum((Td == tv) & (E == 1)))
+                dC = float(np.sum((Td == tv) & (E == 2)))
+                cif_f += S * (dF / Y)
+                S *= max(0.0, 1.0 - (dF + dC) / Y)
+            p_fraud = float(cif_f)
+        elif mode == "pe8_uncond":
+            res_fc = T[(E == 1) | (E == 2)]
+            qs = np.linspace(0.0, 1.0, 9)
+            edges = np.unique(np.concatenate(([0.0], np.quantile(res_fc, qs)[1:-1], [core.HORIZON_S2])))
+            S = 1.0
+            cif_f = 0.0
+            for lo, hi in zip(edges[:-1], edges[1:]):
+                w = float(hi - lo)
+                if w <= 1e-9:
+                    continue
+                exp_t = float(np.sum(np.clip(T - lo, 0.0, w)))
+                if exp_t < 1e-6:
+                    continue
+                in_b = (T > lo) & (T <= hi)
+                lF = float(np.sum(in_b & (E == 1))) / exp_t
+                lC = float(np.sum(in_b & (E == 2))) / exp_t
+                tot_l = lF + lC
+                if tot_l > 1e-12:
+                    cif_f += S * (lF / tot_l) * (1.0 - math.exp(-tot_l * w))
+                    S *= math.exp(-tot_l * w)
+            p_fraud = float(cif_f)
+        elif mode == "gamma":
+            T_pos = np.maximum(T, 1e-4)
+
+            def _fit_gam(mask):
+                def _nll(x):
+                    a, sc = math.exp(x[0]), math.exp(x[1])
+                    return -float(
+                        np.sum(sp_gamma.logpdf(T_pos[mask], a, scale=sc))
+                        + np.sum(sp_gamma.logsf(T_pos[~mask], a, scale=sc))
+                    )
+                res = minimize(_nll, [0.5, 3.0], method="L-BFGS-B", bounds=[(-2.5, 3.5), (-1.0, 8.0)])
+                return math.exp(float(res.x[0])), math.exp(float(res.x[1]))
+
+            aF, sF = _fit_gam(E == 1)
+            aC, sC = _fit_gam(E == 2)
+            cif_f, _ = quad(lambda u: sp_gamma.pdf(u, aF, scale=sF) * sp_gamma.sf(u, aC, scale=sC), 0.0, core.HORIZON_S2)
+            p_fraud = float(cif_f)
+        elif mode == "loglogistic":
+            T_pos = np.maximum(T, 1e-4)
+            logT = np.log(T_pos)
+
+            def _fit_ll(mask):
+                def _nll(x):
+                    b = math.exp(x[0])
+                    z = b * (logT - x[1])
+                    lp1 = np.logaddexp(0.0, z)
+                    ll_ev = x[0] - x[1] + (b - 1.0) * (logT[mask] - x[1]) - 2.0 * lp1[mask]
+                    ll_c = -lp1[~mask]
+                    return -float(np.sum(ll_ev) + np.sum(ll_c))
+                res = minimize(_nll, [0.5, 3.5], method="L-BFGS-B", bounds=[(-2.5, 3.5), (-1.0, 8.0)])
+                return math.exp(float(res.x[0])), math.exp(float(res.x[1]))
+
+            bF, alF = _fit_ll(E == 1)
+            bC, alC = _fit_ll(E == 2)
+            cif_f, _ = quad(
+                lambda u: (bF / alF) * (u / alF) ** (bF - 1.0) / (1.0 + (u / alF) ** bF) ** 2 / (1.0 + (u / alC) ** bC),
+                0.0,
+                core.HORIZON_S2,
+            )
+            p_fraud = float(cif_f)
         elif mode == "naive_delete":
             p_fraud = float(np.sum(E == 1)) / max(float(np.sum((E == 1) | (E == 2))), 1.0)
         elif mode == "direct":
@@ -642,6 +730,15 @@ def compute_all(target_dir):
                     "margin_34": round(tot[ord_h[2]] - tot[ord_h[3]], 2),
                 })
 
+    # Additional standard competing-risk Channel 2 rivals (for widened admissible bands)
+    v2_extra_list = [
+        ("aj_exact", s2_estimate_pack(d2, plan_2027, "aj_exact")[0]),
+        ("aj_daily", s2_estimate_pack(d2, plan_2027, "aj_daily")[0]),
+        ("pe8_uncond", s2_estimate_pack(d2, plan_2027, "pe8_uncond")[0]),
+        ("gamma", s2_estimate_pack(d2, plan_2027, "gamma")[0]),
+        ("loglogistic", s2_estimate_pack(d2, plan_2027, "loglogistic")[0]),
+    ]
+
     # Additional SF ablations (SF4 no_b5, SF11 dkk_weighted, SF12 uncond_cif, bday_diff)
     g2_bday, _ = s2_estimate_pack(d2, plan_2027, "golden", use_bday=True)
     g2_dkkw, _ = s2_estimate_pack(d2, plan_2027, "golden", dkk_weighted=True)
@@ -772,16 +869,25 @@ def compute_all(target_dir):
     aar_cb_amt = float(aar_d["amt"][aar_d["E"] == 3].mean())
     aar_ncb_amt = float(aar_d["amt"][aar_d["E"] != 3].mean())
 
-    # Bands (3% floor or full 4-variant spread, whichever is wider)
+    # Bands (3% floor or full defensible rival spread across all standard non-parametric/parametric rivals)
+    fam_c2_wide = {
+        h: fam_c2[h] + [x[h] for _, x in v2_extra_list] + [g2_bday[h]]
+        for h in HUBS
+    }
     bands_c1 = {h: band_with_floor(g1[h], fam_c1[h]) for h in HUBS}
-    bands_c2 = {h: band_with_floor(g2[h], fam_c2[h]) for h in HUBS}
+    bands_c2 = {h: band_with_floor(g2[h], fam_c2_wide[h]) for h in HUBS}
     bands_c3 = {h: band_with_floor(g3[h], fam_c3[h]) for h in HUBS}
 
     ranked_hubs = sorted(HUBS, key=lambda h: -golden[h])
     top3 = ranked_hubs[:3]
     top3_key = top3_str(golden)
     margin_34 = golden[ranked_hubs[2]] - golden[ranked_hubs[3]]
-    max_spread = max(max(abs(v - golden[h]) for v in fam_tot[h]) for h in HUBS)
+    dev_by_hub = {h: max(abs(v - golden[h]) for v in fam_tot[h]) for h in HUBS}
+    max_dev_hub = max(HUBS, key=lambda h: dev_by_hub[h])
+    max_spread = dev_by_hub[max_dev_hub]
+    full_spread_by_hub = {h: max(fam_tot[h]) - min(fam_tot[h]) for h in HUBS}
+    max_full_spread_hub = max(HUBS, key=lambda h: full_spread_by_hub[h])
+    max_full_spread = full_spread_by_hub[max_full_spread_hub]
 
     # +/-20% forcing perturbations
     perts = []
@@ -838,12 +944,17 @@ def compute_all(target_dir):
         "F3_obs": round(obs_f3, 4),
         "F3_gold": round(gold_f3, 4),
         "F3_rival_ctmc": round(rival_f3, 4),
+        "f1_scale": 0.02,
+        "f2_scale": 0.04,
+        "f3_scale": 0.02,
         "composite_rmse_gold": round(g_fal, 2),
         "composite_rmse_pool": round(r_fal_pool, 2),
         "composite_rmse_del": round(r_fal_del, 2),
         "composite_rmse_ctmc": round(r_fal_ctmc, 2),
         "composite_rmse_reflex": round(r_fal_reflex, 2),
     }
+
+    b5_max_tot = max(abs(golden[h] - tot_no_b5[h]) for h in HUBS)
 
     figures = {
         "seed": core.SEED,
@@ -854,7 +965,12 @@ def compute_all(target_dir):
         "runner_up": ranked_hubs[3],
         "margin_34_bps": round(margin_34, 2),
         "max_variant_spread_bps": round(max_spread, 2),
+        "max_dev_hub": max_dev_hub,
         "margin_to_spread_ratio": round(margin_34 / max(max_spread, 1e-9), 2),
+        "max_full_spread_bps": round(max_full_spread, 2),
+        "max_full_spread_hub": max_full_spread_hub,
+        "margin_to_full_spread_ratio": round(margin_34 / max(max_full_spread, 1e-9), 2),
+        "grid_7d_gap_floor_wk": 0.25,
         "r1_controls": r1_controls,
         "archive_meta": {**m1, **m2, **m3, "days_2027_norm": d27_norm, "days_2027_freeze": d27_fz},
         "hub_table": hub_table,
@@ -898,6 +1014,7 @@ def compute_all(target_dir):
         },
         "variants_step1": {n: {h: round(x[h], 2) for h in HUBS} for n, x in v1_list},
         "variants_step2": {n: {h: round(x[h], 2) for h in HUBS} for n, x in v2_list},
+        "variants_step2_extra": {n: {h: round(x[h], 2) for h in HUBS} for n, x in v2_extra_list},
         "variants_step3": {n: {h: round(x[h], 2) for h in HUBS} for n, x in v3_list},
         "cartesian_64_summary": {
             "n_variants": len(cart_rows),
@@ -909,7 +1026,9 @@ def compute_all(target_dir):
             "no_b5": {
                 "answer": top3_str(tot_no_b5),
                 "max_ch1_diff_bps": round(max(abs(g1[h] - g1_no_b5[h]) for h in HUBS), 4),
-                "max_tot_diff_bps": round(max(abs(golden[h] - tot_no_b5[h]) for h in HUBS), 4),
+                "max_tot_diff_bps": round(b5_max_tot, 4),
+                "max_tot_diff_bps_3dp": round(b5_max_tot, 3),
+                "max_tot_diff_bps_2dp": round(b5_max_tot, 2),
                 "esb_ch1": round(g1_no_b5["ESB-VST"], 2),
             },
             "bday_diff": {
@@ -1090,7 +1209,7 @@ def compute_all(target_dir):
             },
             {
                 "id": "R6",
-                "name": "Final 2027 Finanstilsynet Top-3 Mandatory Onsite Examination Slate",
+                "name": "Final 2027 Group Internal Audit Top-3 Mandatory Onsite Examination Slate",
                 "graded_as": "Recommendation",
                 "figure": "call_top3_set",
                 "depends": ["R2", "R3", "R4", "R5"],

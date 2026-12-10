@@ -305,6 +305,9 @@ def _build_step1_and_etl_files(target_dir, d1, rng_pack):
     # Put a1_loaded_ben into main tm_rows_all; keep b5_confirmed + b5_benign ONLY in drop_b5!
     tm_rows_all.extend(a1_loaded_ben)
 
+    # Dedicated auxiliary RNG for non-core realism attributes so rng_pack stays 100% invariant
+    rng_aux = np.random.default_rng(core.SEED + 19901)
+
     # Write clearing_drop_a1_20261218.csv (headers for ALL 2026-12-18 alerts: both loaded & orphan b5!)
     a1_all_src = a1_loaded_ben + b5_confirmed + b5_benign
     rng_pack.shuffle(a1_all_src)
@@ -313,7 +316,7 @@ def _build_step1_and_etl_files(target_dir, d1, rng_pack):
     b5_rows = []
     for idx_r, rec in enumerate(a1_all_src):
         in_b5 = rec["episode_ref"] in b5_ep_set
-        bkey = f"CBK-20261218-B5-{idx_r % 5 + 1:02d}" if in_b5 else f"CBK-20261218-B4-{idx_r % 4 + 1:02d}"
+        bkey = f"CBK-20261218-B5-{idx_r % 5 + 1:02d}" if in_b5 else f"CBK-20261218-B1-{idx_r % 4 + 1:02d}"
         a1_rows.append({
             "clearing_batch_key": bkey,
             "episode_ref": rec["episode_ref"],
@@ -357,13 +360,15 @@ def _build_step1_and_etl_files(target_dir, d1, rng_pack):
     for k in range(112):
         h = HUBS[int(rng_pack.integers(0, len(HUBS)))]
         amt = round(float(rng_pack.lognormal(math.log(2.4) - 0.15, 0.55) * 1_000_000.0), 2)
+        b7_sub = int(rng_aux.integers(1, 7))
+        b7_disp = "CONFIRMED_AML_STRUCTURING" if float(rng_aux.random()) < 0.21 else "CLEARED_BENIGN_COMMERCIAL"
         b7_rows.append({
-            "clearing_batch_key": f"CBK-20261218-B7-{k % 6 + 1:02d}",
+            "clearing_batch_key": f"CBK-20261218-B7-{b7_sub:02d}",
             "episode_ref": f"NOS-261218-{_hex_tag(rng_pack, 'B7', k)}",
             "hub_code": h,
             "alert_date": "2026-12-18",
             "estimated_chain_dkk": f"{amt:.2f}",
-            "disposition_status": "CONFIRMED_AML_STRUCTURING" if k % 5 == 0 else "CLEARED_BENIGN_COMMERCIAL",
+            "disposition_status": b7_disp,
             "structuring_typology": "TREASURY_FX_SWEEP_BATCH",
             "ingestion_batch_id": "KPR-NOS-20261218-B7",
             "rail_scope": "INTERNAL_TREASURY_NOSTRO",
@@ -382,13 +387,15 @@ def _build_step1_and_etl_files(target_dir, d1, rng_pack):
     for k in range(86):
         h = HUBS[int(rng_pack.integers(0, len(HUBS)))]
         amt = round(float(rng_pack.lognormal(math.log(0.95) - 0.12, 0.48) * 1_000_000.0), 2)
+        b8_sub = int(rng_aux.integers(1, 5))
+        b8_disp = "CONFIRMED_AML_STRUCTURING" if float(rng_aux.random()) < 0.24 else "CLEARED_BENIGN_COMMERCIAL"
         b8_rows.append({
-            "clearing_batch_key": f"CBK-20261218-B8-{k % 4 + 1:02d}",
+            "clearing_batch_key": f"CBK-20261218-B8-{b8_sub:02d}",
             "episode_ref": f"CUS-261218-{_hex_tag(rng_pack, 'B8', k)}",
             "hub_code": h,
             "alert_date": "2026-12-18",
             "estimated_chain_dkk": f"{amt:.2f}",
-            "disposition_status": "CONFIRMED_AML_STRUCTURING" if k % 4 == 0 else "CLEARED_BENIGN_COMMERCIAL",
+            "disposition_status": b8_disp,
             "structuring_typology": "PENSION_CUSTODY_REPLAY",
             "ingestion_batch_id": "KPR-CUS-20261218-B8",
             "rail_scope": "LEGACY_CUSTODY_SANDBOX",
@@ -453,7 +460,7 @@ def _build_step1_and_etl_files(target_dir, d1, rng_pack):
             "ops_owner": WD.PEOPLE["clearing_ops"],
             "description": f"Q{q_num} {a.year} statutory settlement close and regulatory reporting freeze window",
         })
-    # Add ~176 realistic benign IT/clearing operations events across 2024-2026 (strictly <= 2026-12-31)
+    # Add ~176 realistic benign IT/clearing operations events across 2024-2026 (strictly <= 2026-12-31, avoiding Dec 23-26 & Jan 1)
     for yr in (2024, 2025, 2026):
         for mo in range(1, 13):
             for _ in range(int(rng_pack.integers(4, 7))):
@@ -463,6 +470,12 @@ def _build_step1_and_etl_files(target_dir, d1, rng_pack):
                 sd = dt.date(yr, mo, day_s)
                 dur = int(rng_pack.integers(1, 4))
                 ed = min(dt.date(yr, 12, 31), sd + dt.timedelta(days=dur - 1))
+                if sd.month == 1 and sd.day == 1:
+                    sd = dt.date(yr, 1, int(rng_aux.integers(3, 12)))
+                    ed = sd + dt.timedelta(days=dur - 1)
+                elif (sd.month == 12 and sd.day >= 23) or (ed.month == 12 and ed.day >= 23):
+                    sd = dt.date(yr, 12, int(rng_aux.integers(16, 21)))
+                    ed = sd + dt.timedelta(days=dur - 1)
                 ops_rows.append({
                     "event_id": f"OPS-{yr}-{ev_seq:04d}",
                     "start_date": sd.isoformat(),
@@ -480,14 +493,16 @@ def _build_step1_and_etl_files(target_dir, d1, rng_pack):
         ops_rows,
     )
 
-    # Write s3_landing_audit_log_2026q4.csv (Q4 2026: Oct 1 .. Dec 31, ~142 rows)
+    # Write s3_landing_audit_log_2026q4.csv (Q4 2026: Oct 1 .. Dec 31, ~143 rows)
     # Normal nights: ETL cycle runs ~02:30Z; drops upload between 01:45Z and 02:20Z (dwell 600-2700s).
     # Optimization day 2026-12-18: ETL cycle pulled forward to 02:04:10Z!
     #   a1 uploaded 01:55:10Z (dwell 540s -> INGESTED)
+    #   b1 uploaded 01:57:05Z (dwell 425s -> INGESTED, primary payload shard already loaded)
     #   b7 uploaded 01:58:24Z (dwell 346s -> SKIPPED_SCOPE_FILTER)
     #   b8 uploaded 01:59:52Z (dwell 258s -> SKIPPED_SCOPE_FILTER)
     #   b5 uploaded 02:01:30Z (dwell 160s < 300s -> SKIPPED_DWELL_BUFFER)
     sha_a1 = _sha_prefix(os.path.join(target_dir, F["drop_a1"]))
+    sha_b1 = hashlib.sha256(b"20261218-B1").hexdigest()[:12]
     sha_b5 = _sha_prefix(os.path.join(target_dir, F["drop_b5"]))
     sha_b7 = _sha_prefix(os.path.join(target_dir, F["drop_b7"]))
     sha_b8 = _sha_prefix(os.path.join(target_dir, F["drop_b8"]))
@@ -503,6 +518,8 @@ def _build_step1_and_etl_files(target_dir, d1, rng_pack):
             opt_entries = [
                 ("DRP-20261218-A1", F["drop_a1"], "TM_ALERT_HEADER", "COMMERCIAL_INSTANT_RAIL",
                  dt.datetime(2026, 12, 18, 1, 55, 10, tzinfo=WD.UTC), "INGESTED", len(a1_rows), sha_a1, "tm_structuring_alerts"),
+                ("DRP-20261218-B1", "clearing_drop_b1_20261218.csv", "TM_ALERT_PAYLOAD", "COMMERCIAL_INSTANT_RAIL",
+                 dt.datetime(2026, 12, 18, 1, 57, 5, tzinfo=WD.UTC), "INGESTED", len(a1_loaded_ben), sha_b1, "tm_structuring_alerts"),
                 ("DRP-20261218-B7", F["drop_b7"], "TREASURY_NOSTRO_SWEEP", "INTERNAL_TREASURY_NOSTRO",
                  dt.datetime(2026, 12, 18, 1, 58, 24, tzinfo=WD.UTC), "SKIPPED_SCOPE_FILTER", len(b7_rows), sha_b7, "tm_structuring_alerts"),
                 ("DRP-20261218-B8", F["drop_b8"], "CUSTODY_MIGRATION_SANDBOX", "LEGACY_CUSTODY_SANDBOX",
@@ -690,10 +707,13 @@ def _build_step3_files(target_dir, d3, rng_pack):
                 "merchant_sector": sec,
             })
 
-        # Add distinct per-hub CLOSED_PRE_2024 wallets so roster row counts are non-round and distinct per hub
+        # Add distinct per-hub CLOSED_PRE_2024 wallets with earlier lower numeric IDs (001xxx-009xxx)
+        # while consuming the exact same rng_pack draws so downstream active review streams stay invariant
+        closed_salt = 1007
         for cj in range(WD.HUB_META[h]["closed_pre2024"]):
-            w_salt += int(rng_pack.integers(3, 17))
-            wid = f"WAL-{h[:3]}-{w_salt:06d}"
+            step_c = int(rng_pack.integers(3, 17))
+            closed_salt += min(step_c, 13)
+            wid = f"WAL-{h[:3]}-{closed_salt:06d}"
             ob_year = int(rng_pack.integers(2018, 2022))
             ob_day = dt.date(ob_year, 1, 1) + dt.timedelta(days=int(rng_pack.integers(0, 350)))
             roster_rows.append({
@@ -864,7 +884,7 @@ def _build_plan_workbook(target_dir, rng_pack):
         sched_rows.append([
             f"SCH27-FRZ-{idx_b:02d}", "APPROVED_2027", a.isoformat(), b.isoformat(),
             15, "STATUTORY_CLOSE_FREEZE", WD.PEOPLE["clearing_ops"],
-            f"Bi-monthly Finanstilsynet statutory close and settlement reporting freeze block {idx_b}",
+            f"Bi-monthly 2027 cutover statutory close and settlement reporting freeze block {idx_b}",
         ])
     # Benign planned IT maintenance windows in 2027
     benign_2027 = [
@@ -893,11 +913,17 @@ def _build_plan_workbook(target_dir, rng_pack):
 
 
 def _build_context_and_distractors(target_dir, rng_pack):
-    """Generate nationalbank_payment_benchmarks_2023_2026.csv (context artifact),
+    """Generate clearing_gateway_sla_log_2023_2026.csv (operations_log context artifact),
     retail_card_issuance_fees_2025_2026.csv (distractor #3), and
     branch_atm_cash_logistics_2026.csv (distractor #4).
     """
-    # 1. Context artifact: quarterly Danmarks Nationalbank instant-clearing macro benchmarks
+    # 1. Context artifact: quarterly Kattegat clearing-gateway operational SLA & throughput log (zero hub names)
+    p99_latency_ms = [
+        486, 512, 495, 534,
+        462, 478, 459, 491,
+        438, 446, 429, 452,
+        418, 424, 412, 431,
+    ]
     nb_rows = []
     base_vol = 612.4
     base_cnt = 148.2
@@ -908,20 +934,21 @@ def _build_context_and_distractors(target_dir, rng_pack):
             vol = round(base_vol * growth * season * float(rng_pack.uniform(0.985, 1.015)), 2)
             cnt = round(base_cnt * growth * season * float(rng_pack.uniform(0.985, 1.015)), 2)
             avg_tkt = round((vol * 1e9) / (cnt * 1e6), 2)
+            pr_idx = (yr - 2023) * 4 + (q - 1)
             nb_rows.append({
                 "period_quarter": f"{yr}-Q{q}",
-                "dk_instant_cleared_vol_dkk_bn": f"{vol:.2f}",
-                "dk_instant_tx_count_millions": f"{cnt:.2f}",
-                "dk_mean_instant_ticket_dkk": f"{avg_tkt:.2f}",
+                "platform_cleared_vol_dkk_bn": f"{vol:.2f}",
+                "instant_tx_count_millions": f"{cnt:.2f}",
+                "mean_instant_ticket_dkk": f"{avg_tkt:.2f}",
                 "statutory_cash_threshold_dkk": 100000,
-                "policy_rate_pct": f"{[3.10, 3.60, 2.85, 2.35][yr - 2023] + (q - 2) * 0.05:.2f}",
+                "p99_settlement_latency_ms": p99_latency_ms[pr_idx],
             })
     _write_csv(
         os.path.join(target_dir, F["nb_bench"]),
         [
-            "period_quarter", "dk_instant_cleared_vol_dkk_bn",
-            "dk_instant_tx_count_millions", "dk_mean_instant_ticket_dkk",
-            "statutory_cash_threshold_dkk", "policy_rate_pct",
+            "period_quarter", "platform_cleared_vol_dkk_bn",
+            "instant_tx_count_millions", "mean_instant_ticket_dkk",
+            "statutory_cash_threshold_dkk", "p99_settlement_latency_ms",
         ],
         nb_rows,
     )

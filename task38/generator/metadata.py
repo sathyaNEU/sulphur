@@ -27,13 +27,13 @@ def write_metadata():
         "as_of": WD.AS_OF,
         "decision": (
             "Selection of three regional clearing hubs (or none if projected exposure is zero) "
-            "for Finanstilsynet's 2027 Mandatory Onsite AML and Payment-Fraud Examinations "
-            "under supervisory standard KPR-AML-2027"
+            "for Group Internal Audit's 2027 Mandatory Onsite AML and Payment-Fraud Examinations "
+            "for the 1 January 2027 operating cutover under internal audit standard KPR-AML-2027"
         ),
         "deliverables": [
-            "kattegat_aml_triage_2027.csv",
-            "kattegat_aml_supervisory_2027.xlsx",
-            "kattegat_aml_briefing_2027.pptx",
+            WD.GOLDEN_FILES["csv"],
+            WD.GOLDEN_FILES["xlsx"],
+            WD.GOLDEN_FILES["pptx"],
         ],
         "distractor_files": [
             F["drop_b7"],
@@ -47,12 +47,12 @@ def write_metadata():
             "15", "60", "90", "275", "365", "5", "300",
         ],
         "field_terms": [
-            "Finanstilsynet", "Kattegat", "PayRail", "DKK", "bps",
+            "Kattegat", "PayRail", "DKK", "bps",
             "Hvidvasksekretariatet", "KPR-AML-2027", "pKYC", "APP", "BEC", "SEPA",
         ],
         "files": {
             F["standard_pdf"]: {
-                "covers": "Binding supervisory standard KPR-AML-2027 defining perimeter, channel definitions, capacity cap, and planning supersession",
+                "covers": "Binding internal audit examination standard KPR-AML-2027 defining perimeter, channel definitions, capacity cap, and planning supersession for the 1 January 2027 cutover",
                 "pulled": "2026-11-14",
                 "source": SOURCE,
                 "license": LIC,
@@ -88,7 +88,7 @@ def write_metadata():
                 "license": LIC,
             },
             F["pkyc_reviews"]: {
-                "covers": "2024 to 2026 event-triggered perpetual-KYC commercial wallet review filing archive",
+                "covers": "2024 to 2026 event-triggered perpetual-KYC commercial wallet review archive",
                 "pulled": "2027-01-08",
                 "source": SOURCE,
                 "license": LIC,
@@ -100,7 +100,7 @@ def write_metadata():
                 "license": LIC,
             },
             F["nb_bench"]: {
-                "covers": "2023 to 2026 quarterly Danish national instant-clearing macro volume and ticket benchmark series",
+                "covers": "2023 to 2026 quarterly Kattegat instant-rail clearing gateway operational throughput and p99 settlement latency SLA log",
                 "pulled": "2027-01-04",
                 "source": SOURCE,
                 "license": LIC,

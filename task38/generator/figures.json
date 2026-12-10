@@ -11,7 +11,12 @@
   "runner_up": "ROS-SJL",
   "margin_34_bps": 8.66,
   "max_variant_spread_bps": 3.15,
+  "max_dev_hub": "ROS-SJL",
   "margin_to_spread_ratio": 2.75,
+  "max_full_spread_bps": 4.28,
+  "max_full_spread_hub": "AAR-OST",
+  "margin_to_full_spread_ratio": 2.03,
+  "grid_7d_gap_floor_wk": 0.25,
   "r1_controls": {
     "tm_confirmed_unique": 16228,
     "fiu_confirmed_unique": 12879,
@@ -160,7 +165,7 @@
     "AAL-NRD": 12.342918155980396,
     "AAR-OST": 15.195393206937226,
     "CPH-MTR": 12.605472730777576,
-    "ESB-VST": 34.74272904625984,
+    "ESB-VST": 34.742729046259846,
     "KOL-SYD": 15.22058268937496,
     "ODE-FYN": 14.170062143163332,
     "ROS-SJL": 22.958284034302007
@@ -239,32 +244,32 @@
   },
   "step2_bands": {
     "AAL-NRD": [
-      8.05,
-      8.87
+      8.03,
+      9.7
     ],
     "AAR-OST": [
-      28.82,
+      28.7,
       31.28
     ],
     "CPH-MTR": [
-      15.13,
+      14.94,
       17.63
     ],
     "ESB-VST": [
-      7.36,
-      8.03
+      7.34,
+      8.15
     ],
     "KOL-SYD": [
-      14.1,
+      13.81,
       15.59
     ],
     "ODE-FYN": [
-      11.23,
-      12.03
+      11.15,
+      12.19
     ],
     "ROS-SJL": [
-      13.38,
-      14.77
+      11.98,
+      14.78
     ]
   },
   "step3_bands": {
@@ -491,6 +496,53 @@
       "ROS-SJL": 13.58
     }
   },
+  "variants_step2_extra": {
+    "aj_exact": {
+      "AAL-NRD": 9.53,
+      "AAR-OST": 29.44,
+      "CPH-MTR": 15.41,
+      "ESB-VST": 7.55,
+      "KOL-SYD": 14.04,
+      "ODE-FYN": 12.04,
+      "ROS-SJL": 12.32
+    },
+    "aj_daily": {
+      "AAL-NRD": 9.7,
+      "AAR-OST": 29.61,
+      "CPH-MTR": 14.94,
+      "ESB-VST": 7.59,
+      "KOL-SYD": 13.81,
+      "ODE-FYN": 12.19,
+      "ROS-SJL": 11.98
+    },
+    "pe8_uncond": {
+      "AAL-NRD": 8.03,
+      "AAR-OST": 28.7,
+      "CPH-MTR": 17.62,
+      "ESB-VST": 7.34,
+      "KOL-SYD": 15.55,
+      "ODE-FYN": 11.21,
+      "ROS-SJL": 14.72
+    },
+    "gamma": {
+      "AAL-NRD": 8.08,
+      "AAR-OST": 28.7,
+      "CPH-MTR": 16.73,
+      "ESB-VST": 7.45,
+      "KOL-SYD": 15.3,
+      "ODE-FYN": 11.15,
+      "ROS-SJL": 14.7
+    },
+    "loglogistic": {
+      "AAL-NRD": 9.25,
+      "AAR-OST": 30.21,
+      "CPH-MTR": 15.8,
+      "ESB-VST": 8.15,
+      "KOL-SYD": 14.34,
+      "ODE-FYN": 11.94,
+      "ROS-SJL": 13.7
+    }
+  },
   "variants_step3": {
     "v3_mmpp_full": {
       "AAL-NRD": 7.64,
@@ -540,6 +592,8 @@
       "answer": "AAR-OST,ESB-VST,ODE-FYN",
       "max_ch1_diff_bps": 0.0147,
       "max_tot_diff_bps": 0.0147,
+      "max_tot_diff_bps_3dp": 0.015,
+      "max_tot_diff_bps_2dp": 0.01,
       "esb_ch1": 34.73
     },
     "bday_diff": {
@@ -1109,6 +1163,9 @@
     "F3_obs": 0.4962,
     "F3_gold": 0.5135,
     "F3_rival_ctmc": 0.0,
+    "f1_scale": 0.02,
+    "f2_scale": 0.04,
+    "f3_scale": 0.02,
     "composite_rmse_gold": 2.46,
     "composite_rmse_pool": 19.1,
     "composite_rmse_del": 37.36,

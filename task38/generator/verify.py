@@ -245,7 +245,7 @@ def main():
         assert row["examination_designation"] == expected_des
 
     # Verify golden XLSX formulas & sheet values
-    g_wb = openpyxl.load_workbook(os.path.join(GOLDEN, "kattegat_aml_supervisory_2027.xlsx"), data_only=False)
+    g_wb = openpyxl.load_workbook(os.path.join(GOLDEN, "kattegat_aml_audit_2027.xlsx"), data_only=False)
     ws_sum = g_wb["Executive_Summary"]
     assert "ODE-FYN, AAR-OST, ESB-VST" in str(ws_sum["A2"].value)
     for ri in range(6, 13):
@@ -273,7 +273,7 @@ def main():
             assert ok, f"Missing {h} value {val:.2f} (+/-0.01) in submission.md"
 
     # Verify PDF readable by pypdf
-    pdf_txt = "\n".join(p.extract_text() or "" for p in PdfReader(os.path.join(TARGET, "KPR_AML_2027_supervisory_standard.pdf")).pages)
+    pdf_txt = "\n".join(p.extract_text() or "" for p in PdfReader(os.path.join(TARGET, "KPR_AML_2027_audit_standard.pdf")).pages)
     assert "KPR-AML-2027" in pdf_txt and "31 December 2026" in pdf_txt
 
     print(

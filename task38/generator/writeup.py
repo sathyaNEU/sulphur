@@ -57,8 +57,8 @@ def build_submission(fig):
         "## Final Recommendation",
         "",
         (
-            f"Schedule {top3[0]}, {top3[1]}, and {top3[2]} for Finanstilsynet's three mandatory 2027 onsite AML "
-            f"and payment-fraud examinations under KPR-AML-2027, and leave {other4[0]}, {other4[1]}, "
+            f"Schedule {top3[0]}, {top3[1]}, and {top3[2]} for Group Internal Audit's three mandatory 2027 onsite AML "
+            f"and payment-fraud examinations for the 1 January 2027 cutover under KPR-AML-2027, and leave {other4[0]}, {other4[1]}, "
             f"{other4[2]}, and {other4[3]} on routine monitoring. "
             f"Projected 2027 cross-border structuring leakage places ESB-VST highest at {g1['ESB-VST']:.2f} bps "
             f"(with AAR-OST at {g1['AAR-OST']:.2f} bps and ODE-FYN at {g1['ODE-FYN']:.2f} bps). "
@@ -101,10 +101,10 @@ def build_submission(fig):
         f"g. AAL-NRD: {g3['AAL-NRD']:.2f} bps (admissible band {_fmt_band(b3['AAL-NRD'])} bps)",
         "",
         f"### {GF['xlsx']}",
-        "Multi-sheet supervisory calculation workbook placing the three-hub examination slate on Executive_Summary with live links to channel schedules, falsification checks, 64-variant sensitivity, and rival route audits.",
+        "Multi-sheet audit calculation workbook placing the three-hub examination slate on Executive_Summary with live links to channel schedules, falsification checks, 64-variant sensitivity, and rival route audits.",
         "",
         f"### {GF['pptx']}",
-        "Six-slide supervisory briefing deck presenting the Top-3 examination call and stacked seven-hub channel breakdown on Slide 1, channel diagnostics on Slides 2 to 4, robustness on Slide 5, and examination schedule controls on Slide 6.",
+        "Six-slide cutover review briefing deck presenting the Top-3 examination call and stacked seven-hub channel breakdown on Slide 1, channel diagnostics on Slides 2 to 4, robustness on Slide 5, and examination schedule controls on Slide 6.",
         "",
         "## Step-by-Step",
         "",
@@ -197,8 +197,8 @@ def build_submission(fig):
         (
             f"3. Fit a 4-parameter 2-state continuous-time Markov-Modulated Poisson Process (MMPP) by exact matrix-exponential "
             f"maximum likelihood per hub (including initial-interval, consecutive-review, right-censored tail, and zero-review "
-            f"wallet likelihood terms; deterministic optimization with zero random draws, seed {fig['seed']} verified across "
-            f"multiple worlds). Fitted ODE-FYN parameters are q01 = {p3['ODE-FYN']['q01']:.3f}, q10 = {p3['ODE-FYN']['q10']:.3f}, "
+            f"wallet likelihood terms; deterministic optimization invariant to starting values across repeated random "
+            f"initializations). Fitted ODE-FYN parameters are q01 = {p3['ODE-FYN']['q01']:.3f}, q10 = {p3['ODE-FYN']['q10']:.3f}, "
             f"nu0 = {p3['ODE-FYN']['nu0']:.3f}, nu1 = {p3['ODE-FYN']['nu1']:.3f} (occupancy pi1 = {p3['ODE-FYN']['pi1']:.4f}); "
             f"KOL-SYD gives nu0 = {p3['KOL-SYD']['nu0']:.3f}, nu1 = {p3['KOL-SYD']['nu1']:.3f} (pi1 = {p3['KOL-SYD']['pi1']:.4f}). "
             f"Multiply APPROVED_2027 planned active wallets by pi1 and hub mean verified annualized illicit flow DKK, divided by "
@@ -236,12 +236,18 @@ def build_submission(fig):
         ),
         (
             f"3. Margin and forcing: the thinnest boundary (#3 ESB-VST {tot['ESB-VST']:.2f} bps vs #4 ROS-SJL {tot['ROS-SJL']:.2f} bps) "
-            f"is {fig['margin_34_bps']:.2f} bps, which is {fig['margin_to_spread_ratio']:.2f}x the maximum 64-variant spread "
-            f"({fig['max_variant_spread_bps']:.2f} bps). Composite native falsification RMSE is {fal['composite_rmse_gold']:.2f} "
-            f"for the golden model against {fal['composite_rmse_pool']:.2f} (pooled Chapman), {fal['composite_rmse_del']:.2f} "
-            f"(clawback deletion), {fal['composite_rmse_ctmc']:.2f} (non-informative CTMC), and {fal['composite_rmse_reflex']:.2f} "
-            f"(all three shortcuts). Omitting optimization-day ETL shard b5 changes every hub by at most {ab['no_b5']['max_tot_diff_bps']:.2f} bps "
-            f"and keeps the exact Top-3 call."
+            f"is {fig['margin_34_bps']:.2f} bps, which is {fig['margin_to_spread_ratio']:.2f}x the maximum single-hub deviation "
+            f"from golden across all 64 variants ({fig['max_variant_spread_bps']:.2f} bps on {fig['max_dev_hub']}) and "
+            f"{fig['margin_to_full_spread_ratio']:.2f}x the maximum full min-to-max hub spread "
+            f"({fig['max_full_spread_bps']:.2f} bps on {fig['max_full_spread_hub']}). Defining normalized composite native "
+            f"falsification RMSE as sqrt((e1/{fal['f1_scale']:.2f})^2 + (e2/{fal['f2_scale']:.2f})^2 + (e3/{fal['f3_scale']:.2f})^2) "
+            f"over prediction errors e1, e2, e3 on F1 ({fal['F1_obs']:.4f} observed vs {fal['F1_gold']:.4f} golden), F2 "
+            f"(+{fal['F2_obs']:.4f} vs +{fal['F2_gold']:.4f}), and F3 (+{fal['F3_obs']:.4f} vs +{fal['F3_gold']:.4f}) gives "
+            f"{fal['composite_rmse_gold']:.2f} for the golden model against {fal['composite_rmse_pool']:.2f} (pooled Chapman), "
+            f"{fal['composite_rmse_del']:.2f} (clawback deletion), {fal['composite_rmse_ctmc']:.2f} (non-informative CTMC), and "
+            f"{fal['composite_rmse_reflex']:.2f} (all three shortcuts). Omitting optimization-day ETL shard b5 changes every hub "
+            f"by at most {ab['no_b5']['max_tot_diff_bps_3dp']:.3f} bps unrounded ({ab['no_b5']['max_tot_diff_bps_2dp']:.2f} bps "
+            f"rounded to two decimals) and keeps the exact Top-3 call."
         ),
         "",
         "## Alternative Answers / Paths",
@@ -258,21 +264,30 @@ def build_submission(fig):
             f"ODE-FYN {v1['v1_sys_2yr']['ODE-FYN']:.2f} bps; keeps exact Top-3 call ODE-FYN, AAR-OST, ESB-VST."
         ),
         (
-            f"3. Non-parametric daily cause-specific Nelson-Aalen competing-risk integration on Step 2: "
-            f"AAR-OST Ch2 {v2['v2_na_1d']['AAR-OST']:.2f} bps, CPH-MTR {v2['v2_na_1d']['CPH-MTR']:.2f} bps, "
-            f"ODE-FYN {v2['v2_na_1d']['ODE-FYN']:.2f} bps; keeps exact Top-3 call ODE-FYN, AAR-OST, ESB-VST."
+            f"3. Non-parametric cause-specific competing-risk integration on Step 2: daily Nelson-Aalen with risk-set truncation "
+            f"at Y >= 5 and normalized CIF F_F / (F_F + F_C) gives AAR-OST Ch2 {v2['v2_na_1d']['AAR-OST']:.2f} bps, CPH-MTR "
+            f"{v2['v2_na_1d']['CPH-MTR']:.2f} bps, ODE-FYN {v2['v2_na_1d']['ODE-FYN']:.2f} bps; exact continuous-time untruncated "
+            f"Aalen-Johansen gives AAR-OST {fig['variants_step2_extra']['aj_exact']['AAR-OST']:.2f} bps, CPH-MTR "
+            f"{fig['variants_step2_extra']['aj_exact']['CPH-MTR']:.2f} bps, ODE-FYN "
+            f"{fig['variants_step2_extra']['aj_exact']['ODE-FYN']:.2f} bps; both keep exact Top-3 call ODE-FYN, AAR-OST, ESB-VST."
         ),
         (
-            f"4. Eight-knot piecewise-exponential cause-specific hazards (or 2024-2026 3-year Weibull, or DKK-weighted hazards, "
-            f"or unconditional 120d CIF) on Step 2: piecewise-exponential gives AAR-OST {v2['v2_pw_8']['AAR-OST']:.2f} bps, "
-            f"CPH-MTR {v2['v2_pw_8']['CPH-MTR']:.2f} bps, ODE-FYN {v2['v2_pw_8']['ODE-FYN']:.2f} bps (DKK-weighted gives "
-            f"AAR-OST {ab['dkk_weighted']['aar_ch2']:.2f} bps); keeps exact Top-3 call ODE-FYN, AAR-OST, ESB-VST."
+            f"4. Alternative parametric or piecewise-exponential cause-specific hazards on Step 2 (8-knot quantile "
+            f"piecewise-exponential, Gamma or Log-logistic cause-specific MLE, 2024-2026 3-year Weibull, DKK-weighted hazards, "
+            f"or unconditional 120d CIF): conditional piecewise-exponential gives AAR-OST {v2['v2_pw_8']['AAR-OST']:.2f} bps, "
+            f"CPH-MTR {v2['v2_pw_8']['CPH-MTR']:.2f} bps, ODE-FYN {v2['v2_pw_8']['ODE-FYN']:.2f} bps (Gamma MLE gives AAR-OST "
+            f"{fig['variants_step2_extra']['gamma']['AAR-OST']:.2f} bps and ODE-FYN "
+            f"{fig['variants_step2_extra']['gamma']['ODE-FYN']:.2f} bps; Log-logistic MLE gives AAL-NRD "
+            f"{fig['variants_step2_extra']['loglogistic']['AAL-NRD']:.2f} bps and ESB-VST "
+            f"{fig['variants_step2_extra']['loglogistic']['ESB-VST']:.2f} bps; DKK-weighted Weibull gives AAR-OST "
+            f"{ab['dkk_weighted']['aar_ch2']:.2f} bps); all keep exact Top-3 call ODE-FYN, AAR-OST, ESB-VST."
         ),
         (
-            f"5. Conditional-on-first-review MMPP MLE (or discrete 7-day-grid MMPP) on Step 3: "
-            f"conditional MMPP gives ODE-FYN Ch3 {v3['v3_mmpp_cond']['ODE-FYN']:.2f} bps, KOL-SYD "
-            f"{v3['v3_mmpp_cond']['KOL-SYD']:.2f} bps, ESB-VST {v3['v3_mmpp_cond']['ESB-VST']:.2f} bps "
-            f"(7-day grid gives ODE-FYN {v3['v3_mmpp_7d']['ODE-FYN']:.2f} bps); keeps exact Top-3 call ODE-FYN, AAR-OST, ESB-VST."
+            f"5. Conditional-on-first-review MMPP MLE (or discrete 7-day-grid MMPP rounding timestamps to nearest 7-day multiple "
+            f"with a {fig['grid_7d_gap_floor_wk']:.2f}-week floor on same-week gaps) on Step 3: conditional MMPP gives ODE-FYN Ch3 "
+            f"{v3['v3_mmpp_cond']['ODE-FYN']:.2f} bps, KOL-SYD {v3['v3_mmpp_cond']['KOL-SYD']:.2f} bps, ESB-VST "
+            f"{v3['v3_mmpp_cond']['ESB-VST']:.2f} bps (7-day grid gives ODE-FYN {v3['v3_mmpp_7d']['ODE-FYN']:.2f} bps); "
+            f"keeps exact Top-3 call ODE-FYN, AAR-OST, ESB-VST."
         ),
         (
             f"6. Recent 2025-2026 two-year MMPP MLE on Step 3 (and all 64 Cartesian combinations of four variants per step): "
