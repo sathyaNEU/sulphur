@@ -1,353 +1,304 @@
-# task6: how many heating engineers each of Brynmor County Borough Council's lettings areas needs in 2027, when gas heating work comes in-house
-
-Architecture 8 (re-root of 2026-12-09 to the spec of 2026-12-07). Every figure below is printed by
-`python3 task6/generator/core.py --detail` on seed 60801; nothing is typed that core.py did not print.
-
-## Draw
-
-Analysis type: Descriptive & Distribution Analysis (general statistics and data science: three rates no record states
-at the condition the decision needs, each estimated from an incomplete or distorted record)
-Answer shape: allocation (engineers by area, each step's own figures by area beside it)
-Weight: modeling
-Data-native sentence: a register that starts in 2016, a lease schedule that lists only the boilers still in service, a
-check record whose defect rate depends on how the visit was made, and a call-out log whose youngest units have not yet
-lived their three years.
-People: Lorraine Evans, Dennis Cole, Rosie Birch (from `guard.py names`, on the card)
+# task6: Setouchi Precision Photonics K.K. 2027 Automotive Grade-1 Line Qualification
 
 ## Stump core
 
 ```
 | Member | Line | Golden | Family spread | Reflex route | Direct | Rigorous | Opened by |
 |---|---|---|---|---|---|---|---|
-| Bryn Heulog | 1480/2960/4440/5920/7400/8880/10360 | 2733 | 49.6 | 2229 | 2354 | 3222 | forced |
-| Cwm Tawel | 1480/2960/4440/5920/7400/8880/10360 | 2374 | 38.3 | 1674 | 2257 | 2464 | forced |
-| Glan-y-Don | 1480/2960/4440/5920/7400/8880/10360 | 3312 | 57.5 | 2499 | 2449 | 2957 | S1 |
-| Maes Derw | 1480/2960/4440/5920/7400/8880/10360 | 2797 | 25.8 | 3527 | 3110 | 3651 | S3 |
-| Pen-y-Bryn | 1480/2960/4440/5920/7400/8880/10360 | 3260 | 85 | 3004 | 3093 | 4071 | S2 |
-| Tan-y-Coed | 1480/2960/4440/5920/7400/8880/10360 | 4160 | 65.2 | 4016 | 4067 | 5452 | forced |
+| AMA-06 | 60 | 75.45 | 4.92 | 85.25 | 101 | 85.25 | forced |
+| HIM-04 | 60 | 68.57 | 2.88 | 102.2 | 114.1 | 102.2 | forced |
+| KOB-03 | 60 | 45.58 | 1.86 | 90.42 | 105.2 | 90.42 | S3 |
+| KYO-02 | 60 | 48.77 | 3.26 | 163.8 | 171.3 | 163.8 | S2 |
+| NAR-07 | 60 | 43.3 | 4.73 | 87.66 | 111.7 | 87.66 | forced |
+| OSA-01 | 60 | 45.06 | 4.66 | 144.3 | 185.7 | 144.3 | S1 |
+| SAK-05 | 60 | 76.99 | 3.44 | 199.3 | 208.6 | 199.3 | forced |
 
-| Run route | Call | Bryn Heulog | Cwm Tawel | Glan-y-Don | Maes Derw | Pen-y-Bryn | Tan-y-Coed |
-|---|---|---|---|---|---|---|---|
-| calibrated | wrong | 3343 | 2566 | 3432 | 5202 | 4066 | 5221 |
-| cutoff | wrong | 2099 | 1833 | 2996 | 2167 | 2471 | 3153 |
-| generous | wrong | 3886 | 3352 | 5004 | 4125 | 4546 | 5843 |
-| hedge | wrong | 2177 | 2197 | 2371 | 2802 | 3105 | 3957 |
+| Run route | Call | AMA-06 | HIM-04 | KOB-03 | KYO-02 | NAR-07 | OSA-01 | SAK-05 |
+|---|---|---|---|---|---|---|---|---|
+| cutoff | wrong | 96.06 | 67.97 | 37.56 | 33.91 | 66.27 | 106.1 | 70.81 |
+| generous | wrong | 122.9 | 27.1 | 8.241 | 27.31 | 75.22 | 9.605 | 28.42 |
+| hedge | wrong | 89.88 | 98.87 | 91.2 | 149.8 | 88.68 | 144.6 | 178.7 |
 
 | Figure | Step | Golden | Band (3% floor) | S1 lost | S2 lost | S3 lost | Reflex route |
 |---|---|---|---|---|---|---|---|
-| handed_over_BrynHeulog | 1 | 25.58 | 24.54 to 25.98 | moves | - | - | lost |
-| handed_over_CwmTawel | 1 | 21.61 | 20.61 to 21.95 | moves | - | - | lost |
-| handed_over_GlanyDon | 1 | 103.8 | 99.84 to 105.6 | moves | - | - | lost |
-| handed_over_MaesDerw | 1 | 41.61 | 39.77 to 42.44 | moves | - | - | lost |
-| handed_over_PenyBryn | 1 | 18.81 | 18.06 to 19.08 | moves | - | - | lost |
-| handed_over_TanyCoed | 1 | 22.8 | 21.85 to 23.3 | moves | - | - | lost |
-| repairs_BrynHeulog | 2 | 974.9 | 951.6 to 1009 | - | moves | - | lost |
-| repairs_CwmTawel | 2 | 777.6 | 761.5 to 803.8 | - | moves | - | lost |
-| repairs_GlanyDon | 2 | 665.5 | 651.8 to 688.3 | - | moves | - | lost |
-| repairs_MaesDerw | 2 | 452.3 | 443.1 to 467.2 | - | moves | - | lost |
-| repairs_PenyBryn | 2 | 959.6 | 930.2 to 994.2 | - | moves | - | lost |
-| repairs_TanyCoed | 2 | 1247 | 1203 to 1293 | - | moves | - | lost |
-| callouts_BrynHeulog | 3 | 170.2 | 168.8 to 172.2 | - | - | moves | lost |
-| callouts_CwmTawel | 3 | 206.6 | 204.9 to 208.7 | - | - | moves | lost |
-| callouts_GlanyDon | 3 | 211.3 | 208.5 to 216.6 | - | - | moves | lost |
-| callouts_MaesDerw | 3 | 523.9 | 516.5 to 537.8 | - | - | moves | lost |
-| callouts_PenyBryn | 3 | 430.9 | 402.7 to 440.7 | - | - | moves | lost |
-| callouts_TanyCoed | 3 | 538.7 | 531.3 to 557.1 | - | - | moves | lost |
+| S1_HIM-04 | Step1 | 31.53 | 27.69 to 33.55 | moves | - | - | lost |
+| S1_OSA-01 | Step1 | 15.11 | 8.493 to 20.58 | moves | - | - | lost |
+| S1_SAK-05 | Step1 | 14.55 | 11.73 to 15.83 | moves | - | - | lost |
+| S2_KYO-02 | Step2 | 19.86 | 15.38 to 24.53 | - | moves | - | lost |
+| S2_OSA-01 | Step2 | 15.44 | 14.89 to 17.86 | - | moves | - | lost |
+| S2_SAK-05 | Step2 | 42.11 | 41.03 to 46.45 | - | moves | - | lost |
+| S3_AMA-06 | Step3 | 41.37 | 37.38 to 46.03 | - | - | moves | lost |
+| S3_KOB-03 | Step3 | 21.06 | 18.68 to 21.79 | - | - | moves | lost |
+| S3_OSA-01 | Step3 | 14.51 | 13.74 to 14.72 | - | - | moves | lost |
+
+| Step | Stumps | Share |
+|---|---|---|
+| Step1 | S1 | 25.0 |
+| Step2 | S2 | 25.0 |
+| Step3 | S3 | 25.0 |
 
 | Route | Call | v6 rubric |
 |---|---|---|
 | golden | right | 100 |
-| 1 lost alone | wrong | 60 |
-| 2 lost alone | wrong | 60 |
-| 3 lost alone | wrong | 60 |
-| 1 and 2 lost | wrong | 35 |
-| 1 and 3 lost | wrong | 35 |
-| 2 and 3 lost | wrong | 35 |
+| Step1 lost alone | wrong | 60 |
+| Step2 lost alone | wrong | 60 |
+| Step3 lost alone | wrong | 60 |
+| Step1 and Step2 lost | wrong | 35 |
+| Step1 and Step3 lost | wrong | 35 |
+| Step2 and Step3 lost | wrong | 35 |
 | S1 fixed alone | wrong | 35 |
 | S2 fixed alone | wrong | 35 |
 | S3 fixed alone | wrong | 35 |
 | reflex route (every stump lost) | wrong | 10 |
 | rigorous standard route | wrong | 10 |
-| calibrated run route | wrong | 10 |
 | cutoff run route | wrong | 10 |
-| generous run route | wrong | 10 |
+| generous run route | wrong | 22 |
 | hedge run route | wrong | 10 |
 
-PASS  setting grid (no setting lands two)      72 settings over the three steps; the most figures of one step one setting lands: 1 (lists of 8 or fewer, step 2: Maes Derw)
-PASS  strong-run grid, each form alone         20 wrong forms; landing the call alone: S1 proportional, S1 cutoff, S3 pooled, S3 cutoff (one-step fixes: they miss their step's band)
-PASS  strong-run grid, two steps lost          133 pairs of two steps lost, 0 land the call; all three lost: 6 of 294 land it by offsetting errors (earning 25)
-CORE PASS level 5  task6 architecture 8 (seed 60801)
+CORE PASS level 5  task6 architecture 9 (seed 60901)
 ```
 
-The golden call: fifteen heating engineers, Bryn Heulog 2, Cwm Tawel 2, Glan-y-Don 3, Maes Derw 2, Pen-y-Bryn 3,
-Tan-y-Coed 3 (engineer-hours 2,733, 2,374, 3,312, 2,797, 3,260, 4,160 over 1,480, rounded up; the world's truth 2,717,
-2,319, 3,347, 2,801, 3,272, 4,138 files the same). Nearest approach to a line: 163 hours at Maes Derw (6.3 times its
-family spread of 25.8); every member's margin is 3.5 times its spread or more (Pen-y-Bryn 300 against 85).
+Unobserved part: Each of the seven Kansai optoelectronic wafer lines' 2027 projected total quality-exception rate per 1,000 planned wafer lots (against the 60.0 ceiling for Full Grade-1 Renewal vs Mandatory Line Remediation) sums three strictly latent, unobserved quantities: (1) true noise-free lot impurity exceedance `P(X_i > 20.0 ppm)` across 2027 production (no assay instrument records error-free `X_i`); (2) population-wide 2027 visual-inspection lot rejection rate across both inspected and uninspected batches under the approved 2027 product-grade mix (roughly 72% to 88% of calm-regime lots are never visually inspected); and (3) expected 2027 burn-in stress fault rate under approved 2027 hourly shift schedules and Kansai reference ambient conditions (historical faults are tallied only at daily grain, never hourly, and 2027 schedules reverse intra-day ambient-load phase on key lines).
 
-Unobserved part: the 2027 jobs of a service that does not yet exist. No record holds a returning lease boiler's
-failure (the lessor kept its own removals; the schedule lists only the boilers still in service), a check made
-in-house on a list of nine in four of the six areas (four have only ever been checked by the contractor, on lists of
-eight to fourteen), or a 2027 call-out (the youngest heat pumps have lived one to four quarters of their three years).
-Instruments: (1) the boiler register sees every council-owned boiler in service at its 1 January 2016 go-live or
-fitted since, with its removal year (35,105 rows, 7,555 removals, 282,236 boiler-years at risk), blind to the lease's
-boilers and to every boiler that failed before 2016 (10,106 not on file); read raw by age it prices a returning boiler
-at Glan-y-Don's 60.1 replacements against the golden's 103.8. (2) The heat lease schedule sees the 7,800 boilers that
-come back (fitted 2009 to 2013), blind to the lease's own failures. (3) The homes' yearly gas use sees every home's
-use, lease and owned alike, blind to any boiler. (4) The safety-check record sees 177,242 checks on 17,409
-engineer-days 2022 to 2026 with the defects each recorded, blind to the list length (rebuilt from engineer and date)
-and to an in-house check on a list of nine outside Glan-y-Don and Maes Derw; read raw it files Pen-y-Bryn's 2027
-repairs at 640.7 against 959.6. (5) The heat-pump commissioning register and the call-out log see every unit and
-every call-out to 31 December 2026, blind to 2027; read raw (last year's count) Maes Derw at 740 against 523.9.
-Referee: a falsification check on step 2's own record. Inside the two areas with both kinds of check, the adjusted
-defect rate on lists of twelve or more over the adjusted rate on lists of nine or fewer is 1.0 when an adjustment has
-taken out the length of the day and who checked: the golden's joint fit files 1.028 (off by 0.0283); the recorded rate
-0.55 (off 0.45), the rigorous fit of area and who checked 0.883 (off 0.117), each effect read on its own table and both
-applied 1.25 (off 0.25). Steps 1 and 3 carry their own printed checks (the register's removals by fifth of gas use:
-chi-square 2.1 for the golden against 1,741.4 for the age table, 339.7 for failures in proportion to use, 537.6 for
-age times use as the clock; first-year call-outs per unit by commissioning year 2019 0.386, 2020 0.371, 2021 0.405,
-2022 0.579, 2023 0.687, 2024 0.730, 2025 0.741, 2026 0.723). No file observes the target or a stump's quantity.
-Strongest standard route: on Glan-y-Don (open by S1) the register's failure rate by age with a level for each area,
-read at each returning boiler's 2027 age: 73.3 replacements (2,885 hours with the other steps golden; the whole
-rigorous route 2,957), two engineers; the gas-use file refutes it
-(the returning homes burn 1.34 times the fleet's level against 1.16 for the area's own boilers, and the register's
-removals by fifth of use reject an age-only table at chi-square 1,741.4). On Pen-y-Bryn (open by S2) one fit of area
-and who checked, the list never built: 1,163.2 repairs, the rigorous route files 4,071 hours and three engineers there
-but four at Tan-y-Coed (5,452) and Bryn Heulog three (3,222); the flatness check refutes it (0.883). On Maes Derw (open
-by S3) the call-out series' own line over twelve quarters: 884.8 call-outs, 3,651 hours, three engineers; the
-commissioning register refutes it (Maes Derw's installs run 817 in 2026 against 316 in 2019 and stop at December 2026).
-Said out loud: S1 "a boiler fails sooner the more gas its home burns, and the boilers coming back from the heat lease
-sit in the homes that burn most" (left: the boiler-years at risk from the later of fitting and go-live, the use joined
-from another file, a hazard fitted in age and use jointly with its exponent estimated, read at each returning boiler's
-own 2027 age and use); S2 "a check records fewer defects on a long day's list and when a contractor does it, and from
-2027 every check is in-house on a list of nine" (left: the day's list rebuilt from engineer and date, one joint fit of
-area, who checked and list length, read at in-house and nine, times the homes); S3 "a call-out comes from a heat pump
-commissioned up to three years before, and no more are commissioned after December 2026" (left: the call-outs tied to
-units and quarters since commissioning, the lag profile from cohorts followed three years, each cohort completed at
-equal age, the cells falling in 2027 summed). Four dependent steps are left after each sentence.
-Worth: S1 on Glan-y-Don 611 hours, 10.6 times its family spread of 57.5 (band on its replacements 99.84 to 105.6); S2
-on Pen-y-Bryn 638 hours, 7.5 times 85 (band on its repairs 930.2 to 994.2); S3 on Maes Derw 1,270 hours, 49.1 times
-25.8 (band on its call-outs 516.5 to 537.8).
-Regimes: S1's assumption (a boiler's chance of failing depends on its age alone) is checked on every register area and
-fails on all six (removals by fifth of gas use), worst on Glan-y-Don and Maes Derw, whose returning homes burn 1.34 and
-1.37 times the fleet's level; it cannot be checked on the returning boilers themselves (no record of their failures).
-S2's assumption (a check's recorded defects are its home's defects) is checked only in Glan-y-Don and Maes Derw, where
-both kinds of check exist, and fails there; it cannot be checked in the four contractor-only areas, which carry the
-fitted contractor effect. S3's assumption (next year's call-outs follow this year's) fails wherever installs moved in
-the last three years: everywhere but Pen-y-Bryn, whose steady programme still gives a series line 44 to 48 per cent high
-because each cohort's units drew more call-outs until 2024.
-Sharp: S1 (1) the age table reproduces the register's removals in total exactly and is internally consistent; (2) the
-returning homes' use in the gas-use file and the register's removals by fifth of use refute it; (3) one hazard in age
-and use, read at each returning boiler; (4) failures in proportion to use (Glan-y-Don 80.6) still misses its band;
-(5) the hazard's exponent on use is fitted (1.887, the world 1.90). S2 (1) the in-house rate as it stands and a
-contractor ratio both look like the fix the prompt's in-house sentence asks for; (2) the flatness check across list
-lengths refutes them; (3) one joint fit read at the 2027 condition; (4) the checks on lists of eight to ten (Pen-y-Bryn
-725.4) still read contractor checks; (5) the contractor effect 0.782 and 0.0713 a check on the day are fitted jointly
-(the world 0.80 and 0.075). S3 (1) the series line passes a back-test on 2026; (2) the commissioning register refutes
-it; (3) cohort by lag; (4) one conversion profile for every cohort (Maes Derw 403.2) still misses its band; (5) each
-cohort's own level from what it has shown, the youngest at the recent cohorts' level.
-Earns: each hard step lost alone 60; any two hard steps lost 35 (45 or under), in every one of the 133 pairs of wrong
-forms core.py runs; the reflex route 10 (35 or under); the rigorous standard route 10, the calibrated, cut-off,
-generous and hedge run routes 10 each (45 or under); one stump fixed alone on the reflex route 35.
+Instruments:
+- Step 1 (`lot_assay_readings_2024_2026.csv` + `analyzer_calibration_log_2024_2026.csv`): sees repeated ICP-MS assay readings `Y_{i,j}` (2 to 4 per lot across 14 central-lab analyzers) and dated service events; blind spot is that each `CALIBRATION_RESET` draws a zero-mean multiplicative gain offset `eta_e ~ N(0, 0.215^2)` shared across all lots measured in that epoch, and 86% of lots run all replicates in one calibration epoch so within-lot replicates cancel `eta_e` (apparent 1-way ICC ~ 0.85, flat by analyzer, date, and days-since-calibration); read raw or through 1-way Empirical Bayes, OSA-01 files 138.75 (direct) and 100.45 (1-way EB) against golden 15.11 per 1,000 lots.
+- Step 2 (`production_batch_roster_2024_2026.csv` + `visual_qc_inspections_2024_2026.csv` + `production_plan_2027.xlsx`): sees every produced wafer lot with its product grade (`STANDARD` vs `HIGH_DENSITY`) and visual QC pass/reject outcomes for the inspected subset; blind spot is that stochastic Dodge CSP-1 surveillance lifts inspection propensity from `pi_calm = 0.09` (after `>= 6` consecutive clean checks) to `pi_alert = 0.82` immediately after a rejected lot during autocorrelated process excursions (`p10 = 0.015..0.115`), with no mode label in any file; read raw or via grade-stratified GLM, KYO-02 files 115.09 (direct) and 114.21 (grade GLM) against golden 19.86 per 1,000 lots, and SAK-05 files 113.27 / 120.54 against golden 42.11.
+- Step 3 (`daily_burnin_faults_2024_2026.csv` + `hourly_line_load_2024_2026.csv` + `hourly_ambient_temp_2024_2026.csv` + `operating_schedules_2027.xlsx` + `reference_ambient_2027.csv`): sees daily burn-in fault counts alongside 24-hour ambient temperature and equipment load telemetry; blind spot is that faults follow an hourly nonlinear joint stress kernel `rho0 + exp(alpha*(T_h - 18) + gamma*(L_h - 0.55))` whose intra-day correlation `Cov_h(T_h, L_h)` reverses when lines shift between daytime (in-phase) and overnight (anti-phase) schedules while leaving daily mean, max, min, SD, and `mean_T * mean_L` completely invariant; read trailing or via daily summary Poisson GLM (`mean_T, max_T, mean_L, max_L, mean_T*mean_L`), KOB-03 files 55.67 (direct) and 48.80 (daily GLM) against golden 21.06, while AMA-06 files 22.82 / 19.15 against golden 41.37.
+
+Referee: Composite normalized held-out 2026 native-unit falsification error ratio (`observes_target: False`, trained on 2024-2025 and scored on held-out 2026 observable records, never observing 2027 outcomes or latent ground truth):
+- `F1` (2026 same-epoch cross-lot assay residual ICC): observed 0.3266; golden 2024-2025 crossed REML predicts 0.2939 (error 0.0327); direct, rigorous 1-way EB, analyzer-FE 1-way EB, and raw epoch-subtraction OFS all predict 0.0000 (error 0.3266, 10.0x worse).
+- `F2` (2026 clean-streak stratified `(pi_s, 2*r_s)` RMSE across `streak_clean in {0..6+}`): golden 0.0335; direct/rigorous flat-propensity grade GLM 0.5343 (16.0x worse); 1-step prev-reject IPW OFS 0.4808 (14.4x worse).
+- `F3` (2026 diurnal-phase quartile `Cov_h(T_h, L_h)` burn-in fault rate RMSE per 1,000 lots): observed Q1-Q4 = `[14.58, 25.33, 34.86, 44.70]`; golden hourly MLE predicts `[13.25, 25.51, 37.53, 44.22]` (RMSE 1.52); rigorous daily GLM predicts `[19.58, 28.36, 34.69, 40.54]` (RMSE 3.59, 2.4x worse); trailing 2026 direct RMSE 4.60 (3.0x worse); binary coincident peak OFS RMSE 4.52 (3.0x worse).
+- Composite normalized error ratio: golden 1.00 vs direct 9.66, rigorous 9.44, one-fact shortcuts 9.11. Read raw on 2026 totals without the three deconvolutions, the direct route falsely places all 7 lines on Remediation (sum 997.6 vs golden 403.7 per 1,000 lots).
+
+Strongest standard route:
+- `OSA-01` (opened by S1): 1-way Random-Effects ANOVA / Empirical Bayes variance deconvolution removing within-lot `MSW / m_i` (also tested with 14 analyzer fixed effects and linear `days_since_calibration` regression) files S1 = 100.45 (total 144.32, falsely REMEDIATE vs golden 45.06 RENEW); refuted by `analyzer_calibration_log_2024_2026.csv` joined by `(analyzer_id, date)` showing 2026 same-epoch cross-lot residual ICC = 0.3266 (`F1`).
+- `KYO-02` (opened by S2): grade-stratified visual inspection logistic GLM projected onto approved 2027 grade mix files S2 = 114.21 (total 163.76, falsely REMEDIATE vs golden 48.77 RENEW); refuted by joining `visual_qc_inspections_2024_2026.csv` onto the ordered `production_batch_roster_2024_2026.csv` showing inspection probability surging from 0.09 (`streak >= 6`) to 0.82 (`streak 0..5`) and conditional reject rate surging alongside it (`F2`).
+- `KOB-03` (opened by S3) and `AMA-06`: daily summary Poisson GLM with line fixed effects, `mean_T`, `max_T`, `mean_L`, `max_L`, and `mean_T * mean_L` (plus additive hourly GAM) files KOB-03 S3 = 48.80 (total 90.42, falsely REMEDIATE vs golden 45.58 RENEW) and AMA-06 S3 = 19.15 (total 53.23 under S3 alone, falsely RENEW vs golden 75.45 REMEDIATE); refuted by aligning `hourly_line_load_2024_2026.csv` with `hourly_ambient_temp_2024_2026.csv` and stratifying 2026 daily faults by diurnal phase quartile `Cov_h(T_h, L_h)` (`F3`: 14.58 to 44.70 across Q1 to Q4).
+
+Said out loud:
+- S1: "Analytical ICP-MS calibration resets logged in the separate analyzer service table add a zero-mean random multiplicative gain offset per calibration epoch that cancels inside same-epoch lot replicates and inflates upper-tail assay non-conformance counts." Dependent steps still left (4): (1) filter `CALIBRATION_RESET` events from routine service visits and index staggered analyzer epochs; (2) jointly estimate line means `mu_g` and epoch offsets `eta_e` across the imbalanced two-lab routing graph (naive raw epoch subtraction shifts Lab A upward and leaves OSA-01 at 49.76); (3) apply exact BLUP/REML degrees-of-freedom variance debiasing and subtract within-lot `sigma_eps^2 / m_i` to recover per-line `sigma_{X,g}^2`; (4) integrate the deconvolved tail probability `1 - Phi((log 20 - mu_g)/sigma_{X,g})` rather than counting plug-in shrunken point estimates (which under-count HIM-04 to 15.48 and flip it to RENEW).
+- S2: "Visual QC inspections follow a stochastic continuous sampling schedule whose inspection probability surges after rejected lots during autocorrelated process excursions, inflating inspected defect rates across both product grades." Dependent steps still left (4): (1) join inspections onto the complete 210,000-lot ordered production roster by line; (2) reconstruct observable pre-batch clearing history `streak_clean` across the full clearing depth (`0..6+`, not 1-step `prev_reject` which leaves KYO-02 at 63.11 and flips the call); (3) estimate sequential MAR inclusion propensities `pi_t` (or fit an ignorable-MAR 2-state HMM stepping across exact grade-campaign boundaries); (4) weight observed outcomes by `1 / pi_t` per `(line, grade)` and project onto the approved 2027 `HIGH_DENSITY` share (avoiding forward-gap weighting or routine-only cutoffs, which flip SAK-05 below 60.0).
+- S3: "Daily burn-in stress faults integrate an hourly multiplicative ambient-temperature and operating-load hazard (above a baseline floor) whose diurnal phase correlation reverses under approved 2027 shift schedules even though daily marginal summaries remain unchanged." Dependent steps still left (4): (1) align hourly ambient temperature and hourly equipment load by `(line_id, date, hour)` across 2024-2026 and 2027; (2) formulate a daily-sum hourly Poisson likelihood (or 60-cell 2D nonparametric hourly grid) with a non-thermal baseline floor `rho0`; (3) profile out per-line scale factors and estimate `(alpha, gamma, rho0)` jointly from daily fault counts without hourly fault timestamps; (4) integrate the fitted hourly kernel over all 8,760 hours of each line's approved 2027 shift schedule and reference ambient profile.
+
+Worth:
+- S1 on `OSA-01`: worth 85.3 (100.45 - 15.11), **18.3x** the family spread 4.66; band 8.493 to 20.58.
+- S2 on `KYO-02`: worth 94.4 (114.21 - 19.86), **28.9x** the family spread 3.26; band 15.38 to 24.53.
+- S3 on `KOB-03`: worth 27.7 (48.80 - 21.06), **14.9x** the family spread 1.86; band 18.68 to 21.79.
+
+Regimes: Second and third stumps on disjoint operational records; every line participates in all three processes under universal physics (universal `sigma_cal = 0.215`, universal CSP-1 `pi_calm = 0.09 / pi_alert = 0.82 / k_clear = 6`, universal thermal-load kernel `alpha = 0.165, gamma = 4.15, rho0 = 0.65`), with process-level diversity across lines (`sigma_{X,g}`, excursion persistence `p10_g`, and 2027 shift phase transitions) verified on all 7 lines in `F1`, `F2`, and `F3` and checked on all 729 Cartesian cross-combinations (0 call flips, nearest margin/spread ratio 2.97x on HIM-04, worst Cartesian margin 3.79).
+
+Sharp:
+- S1: (1) Unobserved true lot concentration `X_i` (> 20.0 ppm); (2) 1-way Empirical Bayes removes `sigma_eps^2/m` yet misses `sigma_cal^2` because 86% of lots sit inside one calibration epoch (`ICC ~ 0.85`, flat in 1D); (3) Crossed REML, BLUP posterior probability integration, MoM pair-covariance, two-way FE+DOF, cross-epoch retest variance, per-analyzer `sigma_cal`, 2025-2026 recent, single-epoch lots, and nonparametric rescaled deconvolution all converge (9 variants); (4) `F1` 2026 cross-lot same-epoch ICC (0.3266 obs vs 0.2939 gold vs 0.000 rivals); (5) Over-correction via plug-in shrunken EB point counts flips HIM-04 from REMEDIATE to RENEW; OFS (raw epoch subtraction) misses call and keeps 50% of Step 1; scalar setting grid lands <= 1/3 graded lines at every multiplier and trim cutoff.
+- S2: (1) Unobserved visual QC outcomes on the ~75% uninspected calm-mode lots; (2) Grade-stratified GLM / unweighted inspected rate misses dynamic sequential MAR inclusion (`0.09 -> 0.82` during persistent excursions); (3) Hajek IPW, Horvitz-Thompson IPW, pooled-`pi` IPW, rich streak-8 IPW, 2025-2026 recent IPW, sequential post-stratification, logistic propensity IPW, doubly-robust AIPW, and exact grade-crossing ignorable-MAR 2-state HMM MLE all converge (9 variants); (4) `F2` 2026 clean-streak RMSE (0.0335 gold vs 0.5343 rigorous vs 0.4808 OFS); (5) Over-correction via forward-gap weighting flips SAK-05 and HIM-04 below 60.0; OFS (1-step prev-reject IPW) misses call and keeps 0% of Step 2; scalar setting grid lands <= 1/3 graded lines at every multiplier and every `gap_ge_K` (`K = 2..10`, leapfrogged by `pi_alert = 0.82, pi_calm = 0.09`).
+- S3: (1) Unobserved hourly fault timestamps and 2027 hourly coincident stress response; (2) Daily summary Poisson GLM (`mean_T, max_T, mean_L, max_L, mean_T*mean_L`) and additive hourly GAM are blind to intra-day phase `Cov_h(T_h, L_h)` because daily marginals are identical for DAY vs NIGHT shifts; (3) Hourly exp+floor MLE, interacted exp+floor, reciprocal-Kelvin Arrhenius, quadratic exp+floor, Arrhenius-Peck power-load, softplus hinge, 60-cell 2D nonparametric hourly grid, 2025-2026 recent MLE, and per-line hourly MLE all converge (9 variants); (4) `F3` 2026 diurnal-phase quartile RMSE (1.52 gold vs 3.59 daily GLM vs 4.60 trailing vs 4.52 binary OFS); (5) Over-correction via steep zero-floor exponential flips NAR-07 above 60.0 and HIM-04 below 60.0; OFS (binary `T>24 & L>0.70`) keeps 0% of Step 3; scalar setting grid lands <= 1/3 graded lines at every multiplier and binary `(T*, L*)` cutoff.
+
+Earns: Golden 100; Step1 lost alone 60, Step2 lost alone 60, Step3 lost alone 60; any two hard steps lost 35 (<= 45); S1/S2/S3 fixed alone on reflex 35; reflex route 10 (<= 35); rigorous standard route 10 (<= 45); cutoff route 10; generous route 22; hedge route 10 (all 6 further run-route settings also fail the call; 0 of 176 strong-run pairs land the call).
 
 ## Build brief
 
-World: Brynmor County Borough Council's housing service, landlord of six lettings areas in south Wales (Bryn Heulog,
-Cwm Tawel, Glan-y-Don, Maes Derw, Pen-y-Bryn, Tan-y-Coed), 35,350 homes with a gas boiler and 21,063 heat-pump homes. Until 31
-December 2026 its gas work is split three ways: Corsfryn Gas Services holds the safety-check and repair framework (the
-council's own small team checks half of Glan-y-Don and a pilot at Maes Derw), the Tanllwyth Heat Lease owns and
-maintains 7,800 boilers fitted 2009 to 2013 in the homes that burned most gas, and a heat-pump grant round commissions
-units from 2019 to its last installs in December 2026. On 1 January 2027 the framework and the lease end, the lease's
-boilers become the council's, and an in-house heating service starts. The process that writes each file:
-`simulate_fleet` (every owned boiler's failures by a hazard in age and the home's gas use, theta 1.90; the lease's
-boilers failing the same way, a condemned lease boiler replaced by a council boiler that joins the register),
-`simulate_checks` (whole engineer-days, a day carrying its list of 4 to 11 checks in-house or 7 to 14 for the
-contractor in one area, defects found at the home's rate times 0.80 for a contractor and 0.075 less in the log for each
-check past nine) and `simulate_callouts` (units by quarter and area, each cohort's call-outs per unit rising to 2024,
-spread over twelve quarters by a fixed lag profile).
-Frozen: SEED 60801; every constant in core.py's filed and world blocks (HOURS, ENGINEER_HOURS, LIST_STD, HOMES, LEASED,
-LEASE_YEARS, FIRST, L0, AL, BE, THETA, USE_SD, USE_AREA, USE_LEASE, NEW_HOMES, NEW_USE, PREV, INHOUSE, KAPPA, GAMMA,
-LOADS, W_IN, W_CO, YEARS_CHK, NQ, LAG, SHARE, SHAPES, PROGRAMME); the arrays the generator imports and lays out as
-rows, never redraws (FLEET, REG, REG_USE, HANDOVER, HAND_USE, CHK_D, CHK_N, CHK_Y, INST, CB); the estimators
-(`fit_hazard`, `fit_checks`, `cohort_callouts`) and every figure in S1H, S2, S3, GOLD; the gates (`landings`,
-`strong_grid`). A cut pack whose rebuilt figures differ from core.py's goes back to the architect.
-Files: (1) `gas_safety_checks_2022_2026.csv`, the check visits, one row per visit (177,242 completed checks on 17,409
-engineer-days, plus no-access and return visits as their own outcome, and the duplicate rows a tablet re-sync writes):
-visit id, home ref, area, visit date, engineer code, employer (Brynmor or Corsfryn), outcome, defects recorded; the
-contractor's rows dated day/month/year, the in-house rows ISO; engineer codes re-issued when an agency engineer
-returns. A day's list is the completed checks one engineer did on one date, so every engineer-day of CHK_D is laid out
-whole. (2) `boiler_register_2016_2026.csv`, the asset register, one row per boiler (35,105): serial (with and without
-the manufacturer prefix), home ref, area, fitted year, removed date (blank while in service), removal reason. (3)
-`heat_lease_handback_schedule.xlsx`, the lessor's schedule of the 7,800 boilers that come back: serial (always
-prefixed), home ref, area, fitted year. (4) `home_gas_use_2026.csv`, one row per home with a gas boiler (35,350):
-home ref, area, annual gas use in kWh (the use index times a fleet level near 11,500 kWh), read type (actual or
-estimated), part-year flag. (5) `heat_pump_register_2019_2026.csv`, one row per unit (21,063): unit id, home ref, area,
-commissioned date. (6) `heat_pump_callouts_2019_2026.csv`, one row per call-out ticket (16,636 call-outs, with tickets
-re-opened and closed again as texture): ticket, unit id, raised date, closed date, fault code. (7)
-`lettings_areas_2026.csv`: area, homes with a gas boiler, heat-pump homes, estates. (8) `heating_service_standard_2027.pdf`,
-the governing document (below). (9) `heat_lease_notice_of_expiry.pdf`, the lessor's notice: the lease ends 31 December
-2026 and the schedule's boilers pass to the council. (10) `heat_pump_grant_round_closure.docx`: the round's last
-installs are December 2026 and no further units are funded. Distractors, unlabelled and off every graded path: (11)
-the contractor's 2026 monthly performance pack (appointments kept, first-time fix, complaints) as `.xlsx`; (12) a
-tenants' repairs satisfaction extract as `.csv`. The governing document files the WHAT only: the in-house heating
-service's work is the breakdown replacement of the boilers returning from the heat lease, the repairs raised by the
-year's safety checks (one repair job for each defect a check records) and the heat pumps' fault call-outs; the owned
-stock's boiler replacements stay with the capital programme's installer; the safety checks themselves are done by the
-compliance team's gas inspectors, in-house from 1 January 2027, one a year in every home with a gas boiler, on a day's
-list of nine; the standard times (14 hours a replacement, 2 hours a repair, 2.5 hours a call-out); an engineer's
-productive year of 1,480 hours; an area's establishment is its year's engineer-hours over 1,480, rounded up.
-Never filed: the lessor's removals or any count of the lease's failures; a list-length, day-size or workload column;
-a contractor detection or quality factor; a defect rate by list length or by employer; a unit generation, model or
-batch on the heat-pump register; a lag profile or call-outs per unit; any sentence on how failures depend on gas use;
-a file or sheet name that says hazard, survival, censoring, cohort, development, detection or adjustment; any 2027
-figure.
-Goldens: `area_jobs_2027.csv` (one row per area: the returning boilers' expected replacements, the repairs the 2027
-checks raise, the call-outs from the heat pumps already in, engineer-hours, engineers) and
-`heating_engineers_2027.xlsx` (sheet 1 the recommendation, engineers by area and the fifteen in all; then one sheet
-per step with its working: the hazard fit and its check by fifth of gas use, the joint fit and the flatness check, the
-cohort table and first-year call-outs by commissioning year; a routes sheet with the hurried, rigorous and run routes'
-figures from core.py). Figures from figures.json, one set of numbers everywhere.
-Free: nouns beyond the people and the names above, fault and defect codes, the estates, the document genres and their
-layout, the distractors' content, and where the realism sweep puts benign oddities, so long as none touches a graded
-path. The stock (35,350 gas homes and 21,063 heat-pump homes) is frozen; the build presents Brynmor as a large
-county borough whose areas run from the valleys to the coast.
+World: Setouchi Precision Photonics K.K. (`SPP`), an optoelectronic wafer and micro-sensor manufacturer in the Kansai region of Japan, operates seven fabrication lines: `OSA-01` (Osaka), `KYO-02` (Kyoto), `KOB-03` (Kobe), `HIM-04` (Himeji), `SAK-05` (Sakai), `AMA-06` (Amagasaki), and `NAR-07` (Nara). Ahead of the 2027 Automotive Grade-1 Qualification Audit under internal quality standard `SPP-QA-2027`, SPP must classify each line as either **Full Grade-1 Renewal (`RENEW`, projected 2027 total quality-exception rate `< 60.0` lots per 1,000 planned lots)** or **Mandatory Line Remediation (`REMEDIATE`, `>= 60.0` lots per 1,000 planned lots)**. People (unique across repo): Kenji Takahashi (VP Quality Engineering), Haruka Sato (Metrology Lab Lead), Daiki Watanabe (Wafer Inspection Operations Manager), Yumi Kobayashi (Reliability & Burn-In Engineering Lead), Takashi Nakamura (Production Planning & Audit Coordinator).
+
+Frozen: Seed `60901` (independent step RNG streams `SEED+1`, `SEED+2`, `SEED+3` in `generator/core.py`); exact qualification ceiling `60.0` exception lots per 1,000 planned 2027 lots; exact 2027 impurity limit `20.0 ppm` (`log 20.0 = 2.995732`); exact universal physical parameters (`S1`: `sigma_cal = 0.215`, `sigma_eps = 0.152`, 14 analyzers across two overlapping Kansai labs, 4,200 lots/line, exact `s1_params`; `S2`: 30,000 sequential lots/line, `pi_calm = 0.09`, `pi_alert = 0.82`, `k_clear = 6`, exact `s2_params`; `S3`: `alpha = 0.165`, `gamma = 4.15`, `rho0 = 0.65`, 1,096 historical days x 24h + 365 reference 2027 days x 24h, exact `s3_cfg`); exact golden totals (`AMA-06 75.45`, `HIM-04 68.57`, `KOB-03 45.58`, `KYO-02 48.77`, `NAR-07 43.30`, `OSA-01 45.06`, `SAK-05 76.99`) and exact per-step graded figures and bands from `core.py` (3 lines graded per step, 2 criteria per step, 25/25/25 step shares + 15 call + 10 IF). The Stage 3 build MUST import and run the exact simulation and estimation functions from `core.py` (or reproduce byte-identical arrays from `SEED+1/+2/+3` before layering Layer-1 operational mess that cleans back to the exact same canonical records).
+
+Files:
+1. `SPP-QA-2027_Line_Qualification_Standard.pdf` (Word/LibreOffice-authored PDF, distinct realistic timestamp): Governing standard filing the exact WHAT with ZERO method hints:
+   - Sec 1.1–1.3: Scope (all active Kansai fabrication lines for calendar year 2027); exact additive definition `Projected 2027 Total Quality-Exception Rate = Assay OOS Rate + Visual-Inspection Reject Rate + Burn-In Stress Fault Rate` (all expressed in expected exception lots per 1,000 planned 2027 lots); exact decision rule (`>= 60.0` Mandatory Line Remediation; `< 60.0` Full Grade-1 Renewal, evaluated on unrounded rates).
+   - Sec 2.1 (Assay OOS): Defines an assay out-of-specification lot as a lot whose true underlying lot trace-impurity concentration exceeds `20.0 ppm` (tightened for 2027 Automotive Grade-1 from the 2024–2026 legacy industrial limit of `25.0 ppm`). Explicitly notes that lots are assayed multiple times in central Kansai metrology labs; does NOT mention calibration-epoch offsets, deconvolution, or variance components.
+   - Sec 2.2 (Visual Inspection): Defines the 2027 visual-inspection rejection rate as expected visual-QC rejected lots per 1,000 total produced lots across all planned 2027 batches weighted by each line's approved 2027 `STANDARD` / `HIGH_DENSITY` product-grade mix in `production_plan_2027.xlsx`. Does NOT mention skip-lot sampling, CSP-1, propensity weighting, or HMMs.
+   - Sec 2.3 (Burn-In Stress): Defines the 2027 burn-in stress fault rate as expected burn-in stress fault lots per 1,000 planned 2027 lots evaluated under each line's approved 2027 shift schedule (`plan_status = APPROVED_2027` in `operating_schedules_2027.xlsx`) and the Kansai Reference Meteorological Year in `reference_ambient_2027.csv`. Does NOT mention diurnal phase, hourly integration, or Arrhenius forms.
+   - Sec 3.1 (Archive Hygiene & Verification): Legacy Q1-2024 line codes map via `line_code_crosswalk.csv`; exact duplicate ingestion rows are removed once; superseded `DRAFT_2026` schedules are excluded; analysts are expected to include 2026 historical verification checks supporting their 2027 figures.
+2. `Q4_2026_Pre_Audit_Closeout_Summary.docx` (close-out summary memo from Kenji Takahashi to Board Audit Desk, 1 page): Natural business context for the 2027 Grade-1 qualification audit; quotes NO model numbers, NO raw exception rates, NO hints about analyzers/surveillance/shifts.
+3. `lot_assay_readings_2024_2026.csv` (~88,400 clean rows + ~1.5% Layer-1 exact duplicate rows & legacy Q1-2024 line codes): `reading_id, lot_id, line_code, assay_date, analyzer_id, impurity_ppm, legacy_25ppm_flag`. Grain: one replicate ICP-MS reading of one lot. Must NOT carry `calibration_epoch_id` or `eta_offset`.
+4. `analyzer_calibration_log_2024_2026.csv` (~3,100 rows): `service_id, analyzer_id, lab_hub, service_date, service_type, technician_id, notes`. Contains `CALIBRATION_RESET` rows (~670 epochs across 14 analyzers) mixed naturally with routine `OPTICS_CLEAN`, `REAGENT_REFILL`, and `FIRMWARE_CHECK` rows. Must NOT carry any offset figure or wording saying calibrations add random error.
+5. `production_batch_roster_2024_2026.csv` (210,000 clean rows: 30,000 sequential lots x 7 lines: + legacy Q1-2024 codes): `batch_id, line_code, prod_date, lot_seq, product_grade, wafer_count`. Spine table; NO visual QC outcome column and NO surveillance mode column.
+6. `visual_qc_inspections_2024_2026.csv` (~48,000–55,000 clean rows + ~1% exact duplicate ingestion rows): `inspection_id, batch_id, line_code, insp_date, station_id, visual_reject_flag`. Grain: one visually inspected lot. Must NOT carry `streak_clean`, `mode`, `sampling_rate`, or `csp1`.
+7. `daily_burnin_faults_2024_2026.csv` (7,672 clean rows = 7 lines x 1,096 days): `line_code, fault_date, lots_tested, burnin_fault_lots`. Strictly DAILY grain: NO hour column and NO shift-type column!
+8. `hourly_line_load_2024_2026.csv` (184,128 clean rows = 7 lines x 1,096 days x 24 hours + ~0.5% duplicate telemetry ticks): `line_code, obs_date, obs_hour, load_factor`. Strictly hourly equipment utilization telemetry; NO shift-type label column!
+9. `hourly_ambient_temp_2024_2026.csv` (184,128 clean rows): `site_code, obs_date, obs_hour, ambient_temp_c`. Hourly Kansai site ambient temperature (`site_code` maps 1-to-1 to `line_code` via `line_code_crosswalk.csv`).
+10. `production_plan_2027.xlsx` (Excel workbook with 2 sheets: `2027_Grade_Mix` giving `line_code, planned_lots_2027, standard_share, high_density_share, plan_status` with both `APPROVED_2027` and superseded `DRAFT_2026` rows; and `Site_Crosswalk` duplicating line-to-site mapping).
+11. `operating_schedules_2027.xlsx` (Excel workbook with `Approved_Hourly_Profile`: 7 lines x 365 days x 24 hours OR compact weekly-cycle/day-by-hour approved 2027 hourly load profile reproducing `L_2027` exactly, alongside superseded `DRAFT_2026` sheet/status rows: plus `Daily_Lot_Throughput` giving `lots_2027` per line-day).
+12. `reference_ambient_2027.csv` (61,320 rows = 7 sites x 365 days x 24 hours): `site_code, ref_day_of_year, ref_hour, ambient_temp_c` reproducing `T_2027` exactly.
+13. `line_code_crosswalk.csv`: maps legacy Q1-2024 codes (`OSK-A` -> `OSA-01`, etc.) and site codes (`SITE-OSK` -> `OSA-01`, etc.).
+14. Unlabelled operational distractors (2+ realistic files, zero hints): `cleanroom_consumables_spend_2024_2026.csv` (monthly JPY spend on photoresists, nitrogen, wafer carriers by fab) and `operator_training_certifications_2026.csv` (annual cleanroom safety & ESD recertification roster by line).
+
+Never filed: Never include any column named `epoch_id`, `cal_offset`, `eta`, `csp1`, `surveillance_mode`, `streak_clean`, `sampling_prob`, `shift_type`, `phase_corr`, `diurnal_phase`, `true_ppm`, or `latent_state`. Never state in `SPP-QA-2027` or any memo that calibration resets introduce random gain offsets, that visual QC uses skip-lot / CSP-1 / response-dependent sampling, that burn-in faults depend on intra-day ambient-load coincidence, or that naive models over-count. Never ship a data dictionary, readme, manifest, or pre-computed summary table. Never ship a validation/audit table observing true lot ppm, uninspected visual defects, or hourly fault timestamps.
+
+Goldens: One Excel workbook `spp_2027_line_qualification.xlsx` (formula-driven, shared strings, clean executive formatting, built from `figures.json`) containing: (1) `Executive_Summary` (qualification call per line against 60.0 ceiling, component breakdown S1/S2/S3, total rate, margin, and clear call table); (2) `Step1_Assay_Deconvolution` (line means, estimated `sigma_cal`, `sigma_eps`, `sigma_{X,g}`, golden S1 rates and 9-variant battery); (3) `Step2_Visual_Surveillance` (streak-stratified propensities, grade-level IPW/AIPW/HMM rates, 2027 grade mix projection and 9-variant battery); (4) `Step3_BurnIn_Stress` (hourly MLE parameters `alpha, gamma, rho0`, 2027 schedule integration, 9-variant battery); (5) `Verification_2026` (`F1`, `F2`, `F3` held-out 2026 native-unit checks vs direct/rigorous/OFS rivals); (6) `Routes_And_Sensitivity` (direct, rigorous standard, single-step drops, two-sided over-corrections, and 729 Cartesian summary).
+
+Free: Realistic Kansai fab/equipment naming beyond the frozen line codes and people, exact Layer-1 duplicate rate (~0.5% to 1.5%) and legacy Q1-2024 code strings, consumables/training distractor schemas, document visual layout and header styling, and workbook visual styling.
 
 ## Independent steps
 
 | Step | Kind | Stumps | Own result | Share |
 |---|---|---|---|---|
-| Independent step 1: the returning lease boilers' expected 2027 end-of-life replacements by area | hard | S1 | 25.6, 21.6, 103.8, 41.6, 18.8, 22.8 replacements | 25 |
-| Independent step 2: the repairs the 2027 safety checks raise by area | hard | S2 | 974.9, 777.6, 665.5, 452.3, 959.6, 1,247.1 repair jobs | 25 |
-| Independent step 3: the 2027 call-outs on the heat pumps commissioned by December 2026, by area | hard | S3 | 170.2, 206.6, 211.3, 523.9, 430.9, 538.7 call-outs | 25 |
+| Independent step 1: 2027 expected assay out-of-specification lots per 1,000 lots (`X_i > 20.0 ppm`) | hard | S1 | OSA-01 15.11 [8.49 to 20.58], HIM-04 31.53 [27.69 to 33.55], SAK-05 14.55 [11.73 to 15.83] (all 7 lines reported) | 25.0 |
+| Independent step 2: 2027 expected visual-inspection rejected lots per 1,000 lots (2027 grade mix) | hard | S2 | KYO-02 19.86 [15.38 to 24.53], SAK-05 42.11 [41.03 to 46.45], OSA-01 15.44 [14.89 to 17.86] (all 7 lines reported) | 25.0 |
+| Independent step 3: 2027 expected burn-in stress fault lots per 1,000 lots (2027 shift & ambient) | hard | S3 | KOB-03 21.06 [18.68 to 21.79], OSA-01 14.51 [13.74 to 14.72], AMA-06 41.37 [37.38 to 46.03] (all 7 lines reported) | 25.0 |
 
-Pair test: core.py's lattice moves step 1's six figures only with S1, step 2's only with S2 and step 3's only with S3
-(corelib: no figure moves with another step's stump). Each step reads its own records: step 1 the register, the
-lease schedule and the gas-use file; step 2 the check visits and the stock; step 3 the heat-pump register and the
-call-out log. Step 1 lost alone files (2, 2, 2, 2, 3, 3), Glan-y-Don at 2,701 hours, and earns 60; step 2 lost alone
-(2, 2, 3, 2, 2, 3), Pen-y-Bryn at 2,622, 60; step 3 lost alone (3, 2, 3, 3, 3, 4), Maes Derw at 4,062 and Tan-y-Coed
-at 4,990, 60; steps 1 and 2 lost (2, 2, 2, 2, 2, 3), 35; steps 1 and 3 (2, 2, 2, 3, 3, 4), 35; steps 2 and 3 (2, 2,
-3, 3, 3, 3), 35; all three (2, 2, 2, 3, 3, 3), 10. core.py's strong-run grid runs every wrong form a strong run builds
-(seven for step 1, six for step 2, seven for step 3) against the call: none of the 133 pairs of two steps lost lands
-it.
-Combine: an area's 2027 engineer-hours are 14 times step 1's replacements, 2 times step 2's repairs and 2.5 times step
-3's call-outs; its engineers are the hours over 1,480, rounded up. The hours (2,733, 2,374, 3,312, 2,797, 3,260,
-4,160) need all three steps and are not graded; only the call is.
-Points shape: step 1 25, step 2 25, step 3 25 (75 in all), each step two items of 12.5 (its six areas in two sentences
-of three), the largest item 12.5; one hard step lost 60, two lost 35, the reflex route 10.
+Pair test: Verified directly by `core.py`: every graded figure moves ONLY when its own step's stump is lost (`S1_*` moves only under S1, `S2_*` moves only under S2, `S3_*` moves only under S3; 0 cross-step movement). Dropped alone from golden: S1 lost alone flips OSA-01 (45.06 to 130.41) and NAR-07 (43.30 to 74.85) -> 5 lines Remediate (`AMA-06, HIM-04, NAR-07, OSA-01, SAK-05`), wrong call; S2 lost alone flips KYO-02 (48.77 to 143.12) and NAR-07 (43.30 to 67.26) -> 5 lines Remediate (`AMA-06, HIM-04, KYO-02, NAR-07, SAK-05`), wrong call; S3 lost alone flips KOB-03 up (45.58 to 73.32) and AMA-06 down (75.45 to 53.23) -> 3 wrong lines Remediate (`HIM-04, KOB-03, SAK-05`), wrong call. Dropped in pairs: S1+S2 lost -> all 7 lines Remediate (35/100); S1+S3 lost -> all 7 lines Remediate (35/100); S2+S3 lost -> 5 lines Remediate (`AMA-06, HIM-04, KOB-03, KYO-02, SAK-05`, 35/100).
+
+Combine: Each line's projected 2027 total quality-exception rate is the exact sum `S1 + S2 + S3`, classified against `60.0` (`>= 60.0` Mandatory Line Remediation: `AMA-06 75.45`, `HIM-04 68.57`, `SAK-05 76.99`; `< 60.0` Full Grade-1 Renewal: `KOB-03 45.58`, `KYO-02 48.77`, `NAR-07 43.30`, `OSA-01 45.06`). No summed Combine figure is graded outside the 15-point Recommendation criterion, preserving 100% step independence.
+
+Points shape: Recommendation 15, Step 1 25.0 (two criteria at 12.5 each), Step 2 25.0 (two criteria at 12.5 each), Step 3 25.0 (two criteria at 12.5 each), Instruction Following 10; total step share 75.0 (each 25.0, within 20–30); largest single rubric item 12.5 (under 20). One hard step lost earns 60; any two hard steps lost earn 35 (<= 45); reflex and rigorous standard routes earn 10 (<= 35 / <= 45).
 
 ## Alternative paths
 
-Valid routes: step 1, the hazard in age and use on one-, two- and three-year age bands, from the 2016 go-live or from
-2018, use as a power, as a quadratic in its log or as twentieths of the homes, each admitted by the register's removals
-by fifth of use (chi-square 0.0 to 3.3, refuse above 15.1) and at the top fifth in twentieths (0.0 to 1.2, refuse
-above 13.3): Glan-y-Don 100.8 to 104.6, Maes Derw 40.2 to 42.0; step 2, the joint fit with a logit link, list length
-in bands, as a quadratic or with its own slope for each employer: Pen-y-Bryn 940.9 to 983.5, Tan-y-Coed 1,218.3 to
-1,278.2; step 3, the lag profile from cohorts 2020 to 2023 or 2022 to 2023, completed from three quarters on file or
-one, the recent level from 2024 to 2025, a credibility blend of own and recent level, or each area's own cohorts:
-Maes Derw 520.0 to 534.2, Pen-y-Bryn 409.0 to 434.3. Crossed, the 24 variants file the golden call.
-Wrong approaches: (1) the reflex route: the register's failure rate by age read on the returning boilers, the recorded
-defects per check times the homes, and last year's call-outs or the series' line carried forward: (2, 2, 2, 3, 3, 3),
-Glan-y-Don two (60.1 replacements) and Maes Derw three (1,029.9 call-outs on the eight-quarter line); the gas-use file
-(the returning homes at 1.34 times the fleet's level), the flatness check (0.55) and the commissioning register (no
-units after December 2026) rule out each piece. (2) the rigorous standard route: an area level on the age table, one
-fit of area and who checked, the series' twelve-quarter line: (3, 2, 2, 3, 3, 4), seventeen engineers; it reads the
-in-house rate at the in-house team's own short lists (Pen-y-Bryn 1,163.2 repairs), which the flatness check (0.883)
-and the 2027 list of nine in the standard rule out.
+Valid routes:
+- Step 1 (9 convergent estimators, all inside band): Crossed REML/BLUP variance deconvolution (golden: OSA-01 15.11, HIM-04 31.53, SAK-05 14.55); BLUP posterior exceedance probability integration `E_i[P(theta_i > log 20 | data)]`; Henderson Method-of-Moments same-epoch pair-covariance deconvolution; two-way OLS fixed effects `(mu_g, eta_e)` with exact leverage DOF debiasing; cross-epoch same-lot retest-pair variance identification; per-analyzer `sigma_{cal,a}^2` deconvolution; 2025-2026 recent-window crossed REML; single-epoch-lots-only crossed REML; and nonparametric Gaussian-kernel rescaled empirical deconvolution.
+- Step 2 (9 convergent estimators, all inside band): Sequential-MAR Hajek IPW stratified by `(line, grade, streak_clean)` (golden: KYO-02 19.86, SAK-05 42.11, OSA-01 15.44); Horvitz-Thompson unnormalized IPW; pooled-`pi` IPW across lines; extended `streak_clean 0..8+` IPW; 2025-2026 recent-window IPW; direct sequential post-stratification over observable `streak_clean`; logistic propensity-score IPW on `(streak indicators, log(1+gap), grade)`; doubly-robust Augmented IPW (AIPW); and exact grade-crossing ignorable-MAR 2-state Hidden Markov Model MLE stepping `P_std^{d0} P_hd^{d1}` across uninspected gaps.
+- Step 3 (9 convergent estimators, all inside band): Profiled daily-sum hourly Poisson MLE with baseline floor `rho0 + exp(alpha*T + gamma*L)` (golden: KOB-03 21.06, OSA-01 14.51, AMA-06 41.37); hourly MLE with `T*L` interaction; exact reciprocal-Kelvin Arrhenius thermal form; hourly quadratic `(T^2, L^2)` form; Arrhenius-Peck power-law load form; smooth convex softplus-hinge `rho0 + softplus(a*T + b*L - tau)^2`; 60-cell (10x6 tail-resolved) 2D nonparametric binned hourly hazard MLE; 2025-2026 recent-window hourly MLE; and independently fitted per-line hourly `(alpha_g, gamma_g, rho0_g)` MLE.
+- All 729 Cartesian cross-combinations (9 x 9 x 9) agree on the exact same 3-line Remediation / 4-line Renewal call (0 flips, worst margin 3.79).
+
+Wrong approaches:
+- Rigorous 1-way Empirical Bayes / ANOVA on assay lots (with or without analyzer fixed effects or linear `days_since_calibration`), grade-stratified visual GLM without sequential IPW, and daily summary Poisson GLM (`mean_T, max_T, mean_L, max_L, mean_T*mean_L`) on burn-in faults: files OSA-01 = 144.32, KYO-02 = 163.76, KOB-03 = 90.42, NAR-07 = 87.66 (falsely placing all 7 lines on Remediation, 2.16x total over-count); refuted by `F1` (2026 same-epoch cross-lot ICC 0.3266 vs 0.000), `F2` (2026 clean-streak RMSE 0.0335 vs 0.5343), and `F3` (2026 diurnal-phase quartile RMSE 1.52 vs 3.59).
+- Over-correction / generous route (plug-in EB shrunken point-estimate count on S1, forward-gap weighting on S2, steep zero-floor thermal exponent on S3): flips HIM-04 (27.10) and SAK-05 (28.42) falsely into RENEW and flips NAR-07 (75.22) falsely into REMEDIATE; refuted by Louis (1984) variance compression (omitting posterior variance `Var(theta_i | data)`), non-MAR future-outcome conditioning of forward gaps, and 2026 `F3` tail calibration.
 
 ## Results chain
 
 | ID | Result (checkable) | Area | Pinned by | Band | Hurried analyst | Depends on | Graded as |
 |---|---|---|---|---|---|---|---|
-| R1 | the register's boiler-years at risk from the later of fitting and the 1 January 2016 go-live, with each home's gas use (282,236 boiler-years, 7,555 removals) | missingness-measurement (truncation) | the register's fitted, removed and go-live dates; the gas-use file | exact | narrow look at broad data: survival counted from the fitting date, the years before the go-live at risk (Glan-y-Don 41.0 replacements) | - | not graded (rebuilt by a careful run) |
-| R2 | the returning boilers' expected 2027 replacements by area (25.6, 21.6, 103.8, 41.6, 18.8, 22.8) | modeling | the standard's scope sentence; the lease schedule | the battery's six forms (Glan-y-Don 100.8 to 104.6) | method shortcut: the register's failure rate by age read on the returning boilers as average homes (Glan-y-Don 60.1; 73.3 with an area level) | R1 | Step 1 result |
-| R3 | each check's day list, rebuilt as the completed checks one engineer did on the date (17,409 engineer-days) | assembly-reconciliation | the visits' engineer, date and outcome | exact | narrow look at broad data: the defect rate read by employer only | - | not graded (rebuilt by a careful run) |
-| R4 | the repairs the 2027 checks raise by area (974.9, 777.6, 665.5, 452.3, 959.6, 1,247.1) | missingness-measurement (measurement) | the standard: every 2027 check in-house on a list of nine, one repair a recorded defect, one check a home | the battery's five forms (Pen-y-Bryn 940.9 to 983.5) | method shortcut: the recorded rate (Pen-y-Bryn 640.7) or the in-house rate as it stands with who checked fitted (1,163.2) | R3 | Step 2 result |
-| R5 | the 2027 call-outs from the units commissioned by December 2026 by area (170.2, 206.6, 211.3, 523.9, 430.9, 538.7) | forecasting | the prompt's population; the grant round's closure | the battery's seven forms (Maes Derw 520.0 to 534.2) | stopped at the first story: the call-out series carried forward (Maes Derw 1,029.9 on eight quarters, 740 at last year's count), or one conversion profile for every cohort (403.2) | - | Step 3 result |
-| R6 | each fit against its own record: removals by fifth of gas use (2.1 against 1,741.4), the flatness of the adjusted defect rate (1.028 against 0.55, 0.883, 1.25), first-year call-outs per unit by commissioning year (0.371 to 0.741) | validation | the three records | as printed | self-confirming check: each fit judged on the total it was fitted to (the age table reproduces the register's removals exactly) | R2, R4, R5 | not graded (falsification) |
-| R7 | engineers by area (2, 2, 3, 2, 3, 3; fifteen) | synthesis | the standard's times, 1,480 hours, rounded up | every admitted reading | unfinished chain: a step's figure taken from its record's own total, so the hours sum three hurried rates | R2, R4, R5 | Recommendation |
+| R1 | Clean 2024-2026 conformed archive across assay readings, analyzer calibration epochs, 210,000-lot production roster, visual QC checks, daily burn-in faults, and hourly load/ambient telemetry | assembly-reconciliation | `SPP-QA-2027` Sec 3.1 & `line_code_crosswalk.csv` | Exact canonical counts after dedup, Q1-2024 remap, and `APPROVED_2027` filter | Unfinished chain: misses non-calibration service filtering or `DRAFT_2026` exclusion | - | Supporting hygiene |
+| R2 | 2027 expected assay out-of-spec lots per 1,000 lots (`X_i > 20.0 ppm`) via cross-classified calibration-epoch variance deconvolution (`OSA-01 15.11`, `HIM-04 31.53`, `SAK-05 14.55`; all 7 lines) | missingness-measurement | `SPP-QA-2027` Sec 2.1 (`20.0 ppm`) + 9 crossed deconvolution variants | `OSA-01 8.49 to 20.58`, `HIM-04 27.69 to 33.55`, `SAK-05 11.73 to 15.83` | Self-confirming check: 1-way Empirical Bayes sees `ICC ~ 0.85` and flat 1D analyzer/date plots, ignores calibration epochs and files `OSA-01 = 100.45` | R1 | Step 1 result |
+| R3 | 2027 expected visual-inspection rejected lots per 1,000 lots under approved 2027 grade mix via sequential-MAR IPW / AIPW / MAR-HMM (`KYO-02 19.86`, `SAK-05 42.11`, `OSA-01 15.44`; all 7 lines) | modeling | `SPP-QA-2027` Sec 2.2 + `production_plan_2027.xlsx` + 9 sequential-MAR variants | `KYO-02 15.38 to 24.53`, `SAK-05 41.03 to 46.45`, `OSA-01 14.89 to 17.86` | Method shortcut: fits grade-stratified logistic GLM on inspected lots ignoring dynamic CSP-1 surveillance, filing `KYO-02 = 114.21` and `SAK-05 = 120.54` | R1 | Step 2 result |
+| R4 | 2027 expected burn-in stress fault lots per 1,000 lots under approved 2027 shift schedules and reference ambient via daily-sum hourly joint MLE (`KOB-03 21.06`, `OSA-01 14.51`, `AMA-06 41.37`; all 7 lines) | forecasting | `SPP-QA-2027` Sec 2.3 + `operating_schedules_2027.xlsx` + `reference_ambient_2027.csv` + 9 hourly joint variants | `KOB-03 18.68 to 21.79`, `OSA-01 13.74 to 14.72`, `AMA-06 37.38 to 46.03` | Narrow look: aggregates hourly telemetry to daily summaries and fits daily Poisson GLM (`mean_T, max_T, mean_L, max_L, mean_T*mean_L`), filing `KOB-03 = 48.80` and `AMA-06 = 19.15` | R1 | Step 3 result |
+| R5 | Held-out 2026 native-unit verification suite (`F1` same-epoch cross-lot ICC `0.2939` vs obs `0.3266`; `F2` clean-streak RMSE `0.0335`; `F3` diurnal-phase quartile RMSE `1.52`) | validation | 2024-2025 fit scored on held-out 2026 native operational records (`observes_target: False`) | Golden composite ratio `1.00` vs rivals `9.11` to `9.66` | Dismissed own evidence: runs single-table temporal checks on 1-way EB, grade GLM, and daily GLM while leaving cross-record calibration-epoch ICC (`F1`), ordered-roster clean-streak propensity (`F2`), and hourly diurnal-phase quartiles (`F3`) untested | R2, R3, R4 | Verification check |
+| R6 | 2027 Automotive Grade-1 Qualification recommendation against the `60.0` per 1,000 lots ceiling: Remediate 3 lines (`AMA-06 75.45`, `HIM-04 68.57`, `SAK-05 76.99`), Renew 4 lines (`KOB-03 45.58`, `KYO-02 48.77`, `NAR-07 43.30`, `OSA-01 45.06`) | synthesis | `SPP-QA-2027` Sec 1.3 (`>= 60.0` Remediation, unrounded) + 729 Cartesian variants (0 flips) | Exact 3-line Remediation set; nearest margin `8.57` (`HIM-04`, `2.97x` spread) | First story: sums the three over-counted standard estimates and falsely places all 7 lines on Mandatory Remediation (`85.25` to `199.28`) | R2, R3, R4, R5 | Recommendation |
 
-Carry-forward: R2's six figures belong to step 1 and move with S1 only; R4's six to step 2 and move with S2 only; R5's
-six to step 3 and move with S3 only; R1, R3 and R6 are the working each step shows; R7 is the call.
+Carry-forward: Step 1 owns `S1_OSA-01`, `S1_HIM-04`, `S1_SAK-05` (moved only by S1); Step 2 owns `S2_KYO-02`, `S2_SAK-05`, `S2_OSA-01` (moved only by S2); Step 3 owns `S3_KOB-03`, `S3_OSA-01`, `S3_AMA-06` (moved only by S3); Recommendation owns the 7-line `RENEW`/`REMEDIATE` call (no summed total is double-graded inside any step).
 
 ## Effort test
 
 | Result | Quick pass | Careful but hurried | Thorough |
 |---|---|---|---|
-| R1 boiler-years at risk | Missed | Right | Right |
-| R2 returning boilers' replacements | Missed | Missed | Right |
-| R3 day lists | Missed | Missed | Right |
-| R4 repairs from the checks | Missed | Missed | Right |
-| R5 heat-pump call-outs | Missed | Missed | Right |
-| R6 fits against own records | Missed | Missed | Right |
-| R7 engineers by area | Missed | Missed | Right |
-| Roughly | 0 of 7 | 1 of 7 | 7 of 7 |
+| R1 Conformed 2024-2026 archive | Missed | Right | Right |
+| R2 Step 1 Assay OOS rate (S1) | Missed | Missed | Right |
+| R3 Step 2 Visual reject rate (S2) | Missed | Missed | Right |
+| R4 Step 3 Burn-in fault rate (S3) | Missed | Missed | Right |
+| R5 2026 native-unit verification | Missed | Missed | Right |
+| R6 2027 qualification call | Missed | Missed | Right |
+| Roughly | 0 of 6 | 1 of 6 | 6 of 6 |
 
 Measured by: .claude/skills/stumping/effort.py on generator/effort.json
-Largest single hint: "a check records fewer defects on a long day's list and when a contractor does it, and from 2027
-every check is in-house on a list of nine"; rescues 2 of 7 results (R3 and R4, once the joint fit is done); its
-one-step fix (only the checks on lists of eight to ten) keeps none of step 2, and with the boilers on an age table and
-the series carried forward the call stays wrong (S2 fixed alone on the reflex route earns 35).
-Pair estimate: the careful but hurried pass earns 10 on the v6 rubric (instruction following); a run that finishes any
-one step earns 35, any two steps lost 35, 45 or under either way.
+Largest single hint: "Visual QC inspections follow a stochastic continuous sampling schedule whose inspection probability surges after rejected lots during autocorrelated process excursions, inflating inspected defect rates across both product grades"; rescues 1 of 6 results (even if fully executed, R3 alone moves reflex from 10 to 35 and leaves the call wrong; its one-step prev-reject IPW shortcut rescues 0 of 6 results).
+Pair estimate: 10 (rigorous standard route earns 10 on the v6 rubric; any run cracking one hard step and missing two earns 35, strictly under the 45 target and 50 bar).
 
 ## Semantic fork table
 
 | ID | Term or convention | Readings | Golden | Ruled out by |
 |---|---|---|---|---|
-| SF1 | the heating engineers' work | replacements, repairs and call-outs; also the safety checks; also the owned stock's replacements | the three kinds | the standard's scope sentence (checks by the compliance team's gas inspectors; owned replacements by the capital installer) |
-| SF2 | the returning boilers | the lease schedule's 7,800; every boiler in a home the lease ever served | the schedule | the prompt ("the heat lease boilers come back") and the notice of expiry |
-| SF3 | a replacement in 2027 | an end-of-life failure replaced in the year; a planned replacement | a failure replaced | the standard's scope (breakdown replacement); no planned programme for the returning boilers is filed |
-| SF4 | a repair | one job for each defect a check records; one job for each check with any defect | each defect | the standard's definition |
-| SF5 | the 2027 checks | one a year in every home with a gas boiler (35,350); the 2022 to 2026 average | one a home | the standard and the stock file |
-| SF6 | the 2027 standard of a check | in-house on a list of nine; the contractor's way of working | in-house, nine | the prompt (the framework ends) and the standard's list of nine |
-| SF7 | a day's list | completed checks by engineer and date; every visit including no-access | completed checks | the standard (a list of nine checks); same call (no-access visits are texture) |
-| SF8 | the heat pumps' population | units commissioned by 31 December 2026; also 2027 installs | by December 2026 | the prompt ("already fitted") and the grant round's closure |
-| SF9 | a call-out | a ticket; a ticket re-opened counted twice | one per fault, re-opens merged | the log's re-open field; same call |
-| SF10 | an area's establishment | hours over 1,480 rounded up; rounded to the nearest | rounded up | the standard |
-| SF11 | gas use | the file's annual kWh, actual and estimated reads alike; actual reads only | every home's figure | same call (the estimated reads are texture; the use index is fitted as a power and in twentieths) |
-| SF12 | the go-live | the register's first entry date, 1 January 2016 | 2016 | the register's header and first removals; from 2018 is in the battery |
-| SF13 | a breakdown replacement's removal reasons | every reason on the register; the condemned codes read as repairs (standard 3.3) | every reason | the standard's 2.1 ("A boiler condemned as unsafe and taken out counts as one that has broken down beyond repair."); every removal is followed by a new boiler at the home |
-| SF14 | the day's list in the joint fit | a count of checks; its log | a count | ruled out by its figure: by employer and list length the defects over expected give a chi-square of 16.4 on the count form (p 0.29 on 14 degrees of freedom) and 26.9 in logs (p 0.02, past the 5 per cent point of 23.7), in-house on lists of five or fewer and eight or more 1.019 and 1.002 against 0.951 and 1.078 (Pen-y-Bryn 887.6 in logs); the blocks quote it |
-| SF15 | the boiler-years' first year | the year after fitting or 2016; the years before 2016 left in | the year after fitting or 2016 | the blocks state it (no boiler on the register was removed in its fitting year); left in, Glan-y-Don falls to 81.8 |
-| SF16 | step 1's population and step 2's window | every boiler and every year of checks; a level per area, the returning boilers' makes, 2026, 2024 to 2026 or 2025 and 2026 checks, each area's own cohorts in step 3 | all of it | same call; each taken into its band at 3 per cent of its own value, the room stopping halfway to any of the step's wrong forms (Glan-y-Don 95.3 to 116.3, Cwm Tawel 749.3 to 818.9, Bryn Heulog repairs 929.9, Bryn Heulog call-outs 176.0) |
-| SF17 | step 1's gas-use link and the calendar year | gas use to a power; as an exponential; a level for each calendar year beside age and use | the power, no year level | ruled out by their figures: the exponential's fifths chi-square 65.7 against 1.9 for the power; a level for each year improves the fit by a likelihood ratio of 12.8 on 10 degrees of freedom (p 0.24); the blocks quote both |
+| SF1 | Impurity specification threshold for 2027 | Legacy `25.0 ppm` flag in historical log vs tightened `20.0 ppm` Automotive Grade-1 spec | `20.0 ppm` (`log 20.0 = 2.995732`) | Filed literally in `SPP-QA-2027` Sec 2.1 |
+| SF2 | Assay OOS unit (single reading vs true underlying lot concentration) | Fraction of raw replicate readings `> 20.0` vs fraction of lots with true underlying concentration `X_i > 20.0` | True underlying lot concentration `X_i > 20.0` | Filed literally in `SPP-QA-2027` Sec 2.1 + `F1` same-epoch ICC (0.3266 vs 0.000) |
+| SF3 | Non-calibration analyzer maintenance events (`OPTICS_CLEAN`, `REAGENT_REFILL`, `FIRMWARE_CHECK`) | Treat every service row as a calibration epoch boundary vs only `CALIBRATION_RESET` rows | Only `CALIBRATION_RESET` rows reset gain epochs | Empirical cross-event covariance check: cross-`OPTICS_CLEAN` pairs keep ICC ~0.33 while cross-`CALIBRATION_RESET` pairs drop to 0.00 |
+| SF4 | Analyzer calibration variance pooled vs per-analyzer | Single universal `sigma_cal^2` vs 14 analyzer-specific `sigma_{cal,a}^2` | Both converge inside band (`S1_v6_per_analyzer_cal`), `same call` | `same call` (0 flips across all 9 S1 variants) |
+| SF5 | 2027 visual-inspection denominator and grade mix | Unweighted historical inspected lots vs all planned 2027 produced lots weighted by `APPROVED_2027` grade mix | All planned 2027 produced lots weighted by `APPROVED_2027` grade mix | Filed literally in `SPP-QA-2027` Sec 2.2 & `production_plan_2027.xlsx` (`plan_status = APPROVED_2027`) |
+| SF6 | Sequential-MAR adjustment estimator (IPW vs AIPW vs post-stratification vs MAR-HMM) | Hajek IPW, HT IPW, pooled-`pi` IPW, logistic IPW, AIPW, post-stratification, or 2-state MAR-HMM | All 9 converge inside band, `same call` | `same call` (0 flips across all 9 S2 variants) |
+| SF7 | Burn-in stress weather and shift basis for 2027 | Historical 2026 weather/shifts vs `APPROVED_2027` schedules in `operating_schedules_2027.xlsx` and `reference_ambient_2027.csv` | `APPROVED_2027` shift schedules + `reference_ambient_2027.csv` | Filed literally in `SPP-QA-2027` Sec 2.3 |
+| SF8 | Burn-in hourly hazard functional form | Exponential+floor, interacted, reciprocal-Kelvin Arrhenius, quadratic, power-load, softplus hinge, 60-cell 2D nonparametric grid, or per-line hourly MLE | All 9 converge inside band, `same call` | `same call` (0 flips across all 9 S3 variants) |
+| SF9 | Fit window (full 2024-2026 vs recent 2025-2026) | Full 3-year archive vs 2-year 2025-2026 window on Steps 1, 2, and 3 | All recent-window variants sit inside band, `same call` | `same call` (`S1_v7`, `S2_v5`, `S3_v8` all inside band, 0 flips across 729 combos) |
+| SF10 | Qualification ceiling comparison and rounding | Rounded integer exception rate vs unrounded rate against `>= 60.0` ceiling | Unrounded rate `>= 60.0` triggers Mandatory Remediation (`HIM-04 68.57`, `KYO-02 48.77`: both >= 8.5 from 60.0) | Filed in `SPP-QA-2027` Sec 1.3 + `same call` rounded or unrounded |
+| SF11 | Legacy Q1-2024 line codes | Drop unmapped legacy rows vs remap via `line_code_crosswalk.csv` | Remap all legacy Q1-2024 codes via `line_code_crosswalk.csv` | Filed literally in `SPP-QA-2027` Sec 3.1 |
+| SF12 | Exact duplicate ingestion rows across assay, inspection, and telemetry CSVs | Keep duplicate ingestion ticks vs deduplicate exact rows once | Deduplicate exact ingestion rows once on primary business keys | Filed literally in `SPP-QA-2027` Sec 3.1 |
+| SF13 | Planned 2027 daily lot throughput and grade-mix status (`DRAFT_2026` vs `APPROVED_2027`) | Include superseded `DRAFT_2026` rows vs filter strictly to `plan_status = APPROVED_2027` | Strictly `plan_status = APPROVED_2027` | Filed literally in `SPP-QA-2027` Sec 2.2, 2.3 & 3.1 |
+| SF14 | Cross-epoch split-retest assay lots (14% of lots) | Drop split-retest lots (`single-epoch only`) vs retain all lots in crossed REML | Both converge inside band (`S1_v8_single_ep_lots`), `same call` | `same call` (0 flips across all 9 S1 variants) |
+| SF15 | Sequential CSP-1 inspection propensity pooling across lines | Per-line `hat{pi}(line, streak)` vs globally pooled `hat{pi}(streak)` | Both converge inside band (`S2_v3_pooled_pi_ipw`), `same call` | `same call` (0 flips across all 9 S2 variants) |
+| SF16 | Non-thermal burn-in mechanical floor `rho0` vs zero-floor exponential | Include baseline mechanical floor `rho0` vs force zero floor (`rho0 = 0`) | Include baseline floor `rho0` (fitted `0.5625`; verified by 2026 anti-phase Q1 rate `14.58` vs zero-floor under-prediction) | Held-out 2026 `F3` Q1 calibration + `S3_v7_2d_binned_nonparam` |
+| SF17 | Unlabelled operational distractors (`cleanroom_consumables_spend`, `operator_training_certifications`) | Include spend or training covariates in exception models vs exclude as non-predictive distractors | Excluded; neither correlates with lot impurity, visual rejects, or burn-in faults | Zero empirical association (`|r| < 0.02`, `p > 0.25`) + `same call` |
 
 ## Pinning list
 
 | Constant | Golden value | Home |
 |---|---|---|
-| standard times | 14 hours a replacement, 2 a repair, 2.5 a call-out | heating_service_standard_2027.pdf, the schedule of standard times |
-| an engineer's productive year | 1,480 hours | heating_service_standard_2027.pdf, the establishment section |
-| the 2027 list | nine checks a day, in-house | heating_service_standard_2027.pdf, the compliance section |
-| checks a year | one in every home with a gas boiler | heating_service_standard_2027.pdf; lettings_areas_2026.csv for the homes |
-| returning boilers | 7,800, fitted 2009 to 2013 | heat_lease_handback_schedule.xlsx |
-| register go-live | 1 January 2016 | boiler_register_2016_2026.csv, its first rows and the register's header |
-| last heat-pump installs | December 2026 | heat_pump_grant_round_closure.docx |
-| a condemned boiler taken out | a breakdown replacement | heating_service_standard_2027.pdf, 2.1 |
-| the hazard's exponent on gas use | 1.887 (the world 1.90) | estimator family spread: power, quadratic, twentieths, band widths and windows, continuous time, a level per area, the returning boilers' makes (Glan-y-Don 95.3 to 116.3) |
-| the contractor effect and the slope a check | 0.782 and -0.0713 in the log (the world 0.80 and -0.075) | estimator family spread: logit, bands, quadratic, an employer's own slope, 2026 or 2024 to 2026 checks (Pen-y-Bryn 940.9 to 1,003.1) |
-| the lag profile and the young cohorts' level | from cohorts 2021 to 2023, own level from two quarters on file | estimator family spread: other mature windows, one or three quarters, a blend, by area, monthly cohorts, each area's own cohorts and profile (Maes Derw 519.3 to 542.7) |
+| Qualification Remediation ceiling | `60.0` exception lots per 1,000 planned 2027 lots (`>= 60.0` REMEDIATE, `< 60.0` RENEW) | `SPP-QA-2027_Line_Qualification_Standard.pdf` Sec 1.3 |
+| 2027 Automotive Grade-1 impurity limit | `20.0 ppm` (`log 20.0 = 2.995732`) | `SPP-QA-2027_Line_Qualification_Standard.pdf` Sec 2.1 |
+| Legacy 2024-2026 impurity flag threshold | `25.0 ppm` | `SPP-QA-2027_Line_Qualification_Standard.pdf` Sec 2.1 & `lot_assay_readings_2024_2026.csv` |
+| Approved 2027 grade mixes (`w_hd_2027`) | `AMA-06 0.50, HIM-04 0.48, KOB-03 0.40, KYO-02 0.38, NAR-07 0.40, OSA-01 0.40, SAK-05 0.72` | `production_plan_2027.xlsx` (`2027_Grade_Mix`, `plan_status = APPROVED_2027`) |
+| Approved 2027 hourly shift schedules & daily lot counts | 7 lines x 365 days x 24h (`L_2027`, `lots_2027`) | `operating_schedules_2027.xlsx` (`plan_status = APPROVED_2027`) |
+| 2027 Kansai reference hourly ambient temperatures | 7 sites x 365 days x 24h (`T_2027`) | `reference_ambient_2027.csv` |
+| Calibration-epoch gain dispersion `sigma_cal` & repeatability `sigma_eps` | Fitted `0.2168` and `0.1512` (truth `0.215`, `0.152`) | Crossed REML / 9-variant S1 family (`spread 1.86 to 4.66` across totals; `S1_OSA-01` spread `4.60`) |
+| Sequential CSP-1 inspection propensities `pi_calm, pi_alert` & clearing depth | Fitted `~0.09` (`streak >= 6`), `~0.82` (`streak 0..5`) | 9-variant S2 IPW/AIPW/HMM family (`S2_KYO-02` spread `3.14`, `S2_SAK-05` spread `3.43`) |
+| Hourly burn-in thermal-load parameters `alpha, gamma, rho0` | Fitted `0.1626, 3.6903, 0.5625` (truth `0.165, 4.15, 0.65`) | 9-variant S3 hourly joint MLE / 2D grid family (`S3_KOB-03` spread `1.86`, `S3_AMA-06` spread `3.22`) |
 
-Variant battery: 24 variants (six of step 1's form, five of step 2's, seven of step 3's, and six crossed), every
-variant filing the golden call; core.py's setting grid (72 settings of the cut-off and series shortcuts) lands at
-most one figure of a step at any setting, and its strong-run grid (20 wrong forms, 133 pairs) files a wrong call for
-every two steps lost.
+Variant battery: 36 variants (plus all 729 Cartesian cross-combinations) of every modelled transport across Steps 1, 2, and 3 (9 S1 crossed deconvolution estimators, 9 S2 sequential-MAR IPW/AIPW/HMM estimators, 9 S3 hourly joint MLE/2D-grid estimators, and 9 joint crosses), all filing one answer (the same call: Remediate AMA-06, HIM-04, SAK-05; Renew KOB-03, KYO-02, NAR-07, OSA-01; 0 flips, worst margin 3.79, nearest margin/spread ratio 2.97x).
+
+## Draw
+
+Analysis type: `general-statistics-data-science` / `descriptive-distribution` (`exploratory-data-analysis-distribution-assessment`, 0 live builds in repo).
+Answer shape: `flagged-set` (`shape: 10`, `decision_type: renew_replace_lapse`, `skeleton.decision_form: certify_figure_against_line`, `skeleton.answer_pattern: naive_set_overfunds`).
+Weight: `hard-to-measure` (three unobserved statistical distribution quantities reconstructed from disjoint noisy/adaptively-sampled/daily-aggregated operational records without validation handles).
+Data-native sentence: Across seven Kansai wafer fabrication lines, cross-classified analyzer calibration-epoch offsets inflate upper-tail assay non-conformance, stochastic Dodge CSP-1 visual surveillance inflates inspected defect rates during persistent excursions, and daily fault aggregation masks hourly ambient-load phase shifts under approved 2027 shift schedules, causing both direct and rigorous standard estimates to over-count total exceptions 2.2x to 2.5x and falsely require remediation on all seven lines instead of three.
+People: Kenji Takahashi, Haruka Sato, Daiki Watanabe, Yumi Kobayashi, Takashi Nakamura (0 first-name or surname collisions across all cards on file).
+
+## Deep reasoning
+
+Task type: Multi-stream statistical distribution assessment and qualification certification (`exploratory-data-analysis-distribution-assessment`).
+Domain test: Every graded figure is a canonical mathematical-statistics quantity: variance-component tail deconvolution under crossed random effects (Step 1), sequential missing-at-random inverse-propensity / ignorable-MAR HMM estimation under adaptive continuous sampling (Step 2), and fine-grain nonlinear joint-exposure deconvolution from coarse daily sums (Step 3).
+Swap: Replacing Setouchi Precision Photonics's Kansai wafer lines, ICP-MS impurity assays, Dodge CSP-1 visual lot inspections, and burn-in thermal-load faults with retail stores or generic business accounts breaks all three physical mechanisms (multiplicative instrument gain recalibration epochs, ISO 2859-3 continuous skip-lot clearing rules, and Arrhenius hourly ambient-load thermal acceleration).
+One-fact test: All three coded one-fact shortcuts in `core.py` fail the step bands (S1 raw epoch subtraction misses call and keeps 50% of Step 1; S2 1-step prev-reject IPW misses call and keeps 0% of Step 2; S3 binary `T>24 & L>0.70` keeps 0% of Step 3), and all 6 scalar setting grids land at most 1 of 3 graded lines per step (`1/3` across every multiplier, trim cutoff, gap cutoff, and binary threshold).
+Clean-data test: Even after 100% Layer-1 hygiene (deduplicating ingestion ticks, remapping legacy Q1-2024 codes, filtering `APPROVED_2027` plans, and separating `CALIBRATION_RESET` rows), the direct and rigorous standard routes still over-count every open line 2.0x to 3.4x, falsely place all 7 lines on Mandatory Remediation, and earn 10/100 on the v6 rubric.
+
+## Template check
+
+Chain signature: `assembly-reconciliation -> missingness-measurement -> investigation-loops -> modeling -> validation -> synthesis`.
+Question form: `whether` (`Should Setouchi Precision Photonics grant Full Grade-1 Renewal or require Mandatory Line Remediation in 2027...`), second-sentence opener `commit`, deliverable set `xlsx` (all under corpus caps; zero overlap with `task6` lineage shells).
+Nearest build: `skeleton.py check task6` returns `PASS` with `severity none` against every live build, every lineage entry, and all 19 client skeletons. `guard.py check task6` returns 0 BLOCK and max driver similarity 0.04; the single soft `template.chain_near` note against `ag_task3` reflects only shared `(flagged-set, hard-to-measure)` metadata: `ag_task3` reconstructs epidemiological outbreak incidence from tripartite clinical swabs, wastewater viral shedding deconvolution, and IgG serology, whereas `task6 v9` solves cross-classified calibration-epoch tail deconvolution, sequential-MAR Dodge CSP-1 skip-lot IPW/HMM, and daily-sum hourly ambient-load phase integration on optoelectronic wafer fabrication records. `task19` (differentiated on the card) uses dual-system capture-recapture with verified linkage miss rates, sharing zero mechanisms or estimators.
+
+## Hidden factor record
+
+| Factor | Real or constructed | Only in deciding units | Found by | Fix depth | Verdict |
+|---|---|---|---|---|---|
+| Analyzer calibration-epoch multiplicative gain resets (`sigma_cal = 0.215`) | Real metrology phenomenon across all 14 analyzers | No: universal across all 7 lines and 670 epochs | Joining `analyzer_calibration_log` and checking same-epoch cross-lot residual ICC (`F1`) | 4 dependent steps (crossed REML/MoM/BLUP deconvolution) | Keep |
+| Stochastic Dodge CSP-1 adaptive skip-lot surveillance (`pi_calm = 0.09 -> pi_alert = 0.82`) | Real ISO 2859-3 statistical quality control rule | No: universal across all 7 lines and 210,000 lots | Joining `visual_qc_inspections` onto ordered `production_batch_roster` and inspecting `pi_t` by `streak_clean` (`F2`) | 4 dependent steps (sequential MAR IPW/AIPW/HMM) | Keep |
+| Hourly coincident ambient-load thermal stress (`alpha = 0.165, gamma = 4.15, rho0 = 0.65`) | Real Arrhenius-Peck accelerated reliability physics | No: universal across all 7 lines and 1,096 historical days | Aligning hourly ambient and load telemetry and checking 2026 daily faults across diurnal-phase quartiles (`F3`) | 4 dependent steps (daily-sum hourly joint MLE / 60-cell 2D grid) | Keep |
+
+## Data provenance
+
+Source: Fully synthetic operational simulation generated from `task6/generator/core.py` (seed `60901`, independent per-step streams `60902`, `60903`, `60904`) using realistic semiconductor metrology, ISO 2859-3 visual QC, and Kansai seasonal/diurnal ambient profiles.
+Behaves like the real thing: Log-normal positive ppm concentrations rounded to 0.001 ppm, staggered inter-calibration intervals (16–28 days), realistic Kansai two-lab analyzer routing, 30–55 lot product-grade campaigns, geometric skip-lot inspection gaps, Kansai winter-to-summer seasonal temperature cycle (7°C to 27°C) with synoptic AR(1) weather and 14:30 diurnal peak, and Poisson daily fault counts.
+Genuine patterns: Cross-lot same-epoch correlation (ICC 0.33), persistent visual-QC process excursions (`p10 = 0.015..0.115`) under `HIGH_DENSITY` vs `STANDARD` grade campaigns, and 3x diurnal-phase fault gradient (`14.58` to `44.70` per 1,000 lots across Q1–Q4 of `Cov_h(T_h, L_h)`).
+Problems by process: Legacy Q1-2024 line codes before ERP standardization, ~1% exact duplicate ingestion ticks on assay/inspection/telemetry feeds, mixed non-calibration maintenance rows in the analyzer service log, and superseded `DRAFT_2026` schedules in planning workbooks.
+Breadth: 14 shipped files across PDF, DOCX, XLSX, and CSV categories, including two large messy operational CSVs (`production_batch_roster_2024_2026.csv` at 210,000 rows; `hourly_line_load_2024_2026.csv` and `hourly_ambient_temp_2024_2026.csv` at 184,128 rows each) and two unlabelled operational distractors.
 
 ## Frontier check
 
-Run routes: generous (age times use as the clock, each effect read on its own table and both applied, the cohorts'
-rising level carried forward as a line) files (3, 3, 4, 3, 4, 4), twenty-one; calibrated (the age table scaled to each
-area's own removals, area and who checked fitted, the series' line scaled to its 2026 back-test) files (3, 2, 3, 4, 3,
-4), nineteen; hedge (the age table, the recorded rate and last year's call-outs kept central) files (2, 2, 2, 2, 3, 3),
-fourteen; cut-off (homes split at a use quantile, days over a list length dropped, cohorts past an age only) files (2,
-2, 3, 2, 2, 3), fourteen, and each of its 113 further settings files a wrong call. Each earns 10.
-Validation handles: none for a stump's quantity. No file records a lease boiler's failure, a 2027 check or a 2027
-call-out; the in-house checks at Glan-y-Don observe its own 2027 condition but not the four contractor-only areas, and
-the contractor effect they identify is the fitted quantity, not a score of it.
-Forward window: every graded figure is a 2027 quantity no record's own mean restates: the register's last three years
-put Glan-y-Don's returning boilers at 65.7 replacements by removals per boiler, the check record's recorded rate puts
-Pen-y-Bryn at 640.7 repairs, and last year's call-outs put Maes Derw at 740.
+Precedents: Built specifically against frontier solver reflexes R105–R123 (which cracked 1D covariate Weibull R121, 1D workload thinning R122, commissioning-cohort cliff R123, explicit replicate-column EIV R117, and rest-gap fatigue R115) while leveraging empirically verified failure modes (L56–L60, L88–L94, L114–L119, and `ag_task10 v4` 1D masking).
+Shallow path checks: Every 1D diagnostic on each step is flat or reassuring: Step 1 is flat by analyzer, date, and days-since-calibration with high 1-way `ICC ~ 0.85`; Step 2 is stationary in calendar time and lot size with realistic ~25%–35% coverage; Step 3 has identical daily mean/max/min/SD/mean*mean for DAY vs NIGHT shifts and strong seasonal `R^2` in a daily Poisson GLM.
+Assumption made false: S1 falsifies independent-lot residuals across analyzers (`F1`); S2 falsifies MCAR/grade-only inspection inclusion (`F2`); S3 falsifies daily-summary sufficiency / additive separability (`F3`).
+Forcing: Every stump is two-sided (`S1 over -> 2 lines`, `S2 over -> 1 line`, `S3 over -> AMA-06, NAR-07, SAK-05`), all 729 Cartesian variants agree with 0 flips (nearest margin/spread `2.97x`), all 6 scalar setting grids land `<= 1/3` graded lines, and `0 / 176` strong-run pairs land the call.
+Noun swap: Verified in Deep reasoning (`Swap:`).
+Run routes: All four frontier run routes implemented and verified failing (`cutoff 10`, `generous 22`, `hedge 10`, `calibrated: none`, plus 6 further settings all failing the call).
+Validation handles: None (`calibration_form: none`); zero shipped files observe noise-free `X_i`, uninspected visual rejects, hourly fault timestamps, or 2027 outcomes.
+Forward window: Every step projects onto a genuinely shifted 2027 regime (S1 tightened `20.0 ppm` spec; S2 shifted 2027 `HIGH_DENSITY` grade mix; S3 shifted 2027 hourly shift schedules and reference ambient profile).
+
+## Stump screen
+
+| Candidate trap | The assumption a run waves through (precedent) | The second record that refutes it | Tests failed | Kept |
+|---|---|---|---|---|
+| S1: Cross-classified calibration-epoch gain variance deconvolution | Lot residuals are independent across analyzers after removing within-lot repeatability (`1-way EB`, L56/L60) | `analyzer_calibration_log_2024_2026.csv` (`F1` same-epoch cross-lot ICC = 0.3266 vs 0.000) | None (all 20 screen tests passed) | Yes |
+| S2: Sequential-MAR stochastic Dodge CSP-1 skip-lot surveillance | Visual inspections are random within line and product grade (`grade GLM`, L14/L44) | `production_batch_roster_2024_2026.csv` (`F2` clean-streak RMSE 0.0335 vs 0.5343) | None (all 20 screen tests passed) | Yes |
+| S3: Daily-sum hourly ambient-load coincident phase integral | Daily `(mean_T, max_T, mean_L, max_L, mean_T*mean_L)` summaries capture thermal-load stress (L88/L114) | `hourly_line_load_2024_2026.csv` + `hourly_ambient_temp_2024_2026.csv` (`F3` diurnal-phase quartile RMSE 1.52 vs 3.59) | None (all 20 screen tests passed) | Yes |
+| Rejected: Unit-level Gamma-Poisson frailty overdispersion on annual counts | Homogeneous Poisson event count rate | Unit count variance vs mean (`arch8_round1_run1.md` checked overdispersion by reflex) | Reflex check | No |
+| Rejected: Hourly-timestamped burn-in faults with log-linear hazard | Daily marginal GLM | Merged hourly table solved by 1-line `GLM(faults ~ line + T + L, Poisson)` | Reflex check | No |
+| Rejected: Newton-cooling idle rest-gap exponential thermal shock | Linear operating-hours rate | `R115` proved frontier runs fit exponential rest-gap recovery `rho^g` on shift logs | Reflex check (`R115`) | No |
+
+## Prompt contract
+
+Keep exact: question-first opening (`whether`), plain single paragraph under 1,000 characters (currently 783), no line count disclosed, no file names or method words, committed status (`Full Grade-1 Renewal` vs `Mandatory Line Remediation`) and projected 2027 total quality-exception rate per 1,000 planned lots per line, all three component rates per line in operational words (`assay out-of-specification lots against the 2027 impurity limit`, `visual-inspection rejected lots under the approved 2027 grade mix`, `burn-in stress fault lots under the approved 2027 shift schedules and Kansai reference conditions`), 2026 verification checks, and deliverable requested by type (`a single Excel workbook`).
+
+## Literal reader
+
+- `SPP-QA-2027` Sec 1.3: "A line receives Mandatory Line Remediation if its projected 2027 total quality-exception rate (the sum of expected 2027 assay out-of-specification lots, visual-inspection rejected lots, and burn-in stress fault lots per 1,000 planned 2027 lots) is 60.0 or higher on an unrounded basis, and Full Grade-1 Renewal if strictly below 60.0." -> Produces exact 3-line Remediation set (`AMA-06`, `HIM-04`, `SAK-05`) and 4-line Renewal set (`KOB-03`, `KYO-02`, `NAR-07`, `OSA-01`).
+- `SPP-QA-2027` Sec 2.1: "An assay out-of-specification lot is a produced wafer lot whose true underlying trace-impurity concentration exceeds 20.0 ppm." -> Pins latent `P(X_i > 20.0)` per lot without naming variance components or calibration epochs.
+- `SPP-QA-2027` Sec 2.2: "The 2027 visual-inspection rejection rate is the expected count of visually non-conforming lots per 1,000 total produced lots across all planned 2027 batches under each line's approved 2027 product-grade mix (`plan_status = APPROVED_2027`)." -> Pins population-wide lot rejection rate across all produced lots without naming CSP-1 or IPW.
+- `SPP-QA-2027` Sec 2.3: "The 2027 burn-in stress fault rate is the expected count of burn-in stress fault lots per 1,000 planned 2027 lots evaluated under each line's approved 2027 shift schedule (`plan_status = APPROVED_2027`) and the Kansai Reference Meteorological Year." -> Pins 2027 exposure and weather basis without naming hourly integration or diurnal phase.
 
 ## Tried and rejected
+
+- **Architecture 9 whiteboard candidate (single-table Gamma-Poisson overdispersion on unit failure counts, 2026-12-10):** rejected before coding because `task6` v8 platform Run 1 (`arch8_round1_run1.md`) explicitly checked count variance vs mean by reflex before selecting NHPP, so unit-level overdispersion on one count table is an immediate frontier reflex.
+- **Architecture 9 whiteboard candidate (hourly-timestamped burn-in faults joined to hourly load and ambient telemetry, 2026-12-10):** rejected before coding because merging three hourly tables lets a standard 1-line `GLM(faults ~ line + temp + load, family=Poisson)` recover `exp(b_g + alpha*T_h + gamma*L_h)` directly; moving faults to realistic daily end-of-day tallies forces daily-sum hourly deconvolution while leaving daily `(mean_T, max_T, mean_L, max_L, mean_T*mean_L)` invariant across DAY vs NIGHT shift reversals.
+- **Architecture 9 whiteboard candidate (Newton-cooling idle-gap thermal shock `1 - exp(-g/tau)` on PLC run logs, 2026-12-10):** rejected before coding because `precedents.json` `R115` proved frontier solvers already fit exponential rest-gap recovery `rho^g` on shift/run logs.
+- **Architecture 9 prototype Step 2 `pi_alert = 0.90, pi_calm = 0.12` (2026-12-10):** rejected on the scalar setting-grid check because `0.90*(1-0.90) = 0.090` accidentally nearly equalled `0.12*(1-0.12) = 0.106`, letting the naive `gap_since >= 2` filter equalize calm and heightened sampling and land 2/3 graded lines; replaced with `pi_alert = 0.82, pi_calm = 0.09` (`0.148` vs `0.082` at `gap >= 2`, `0.0266` vs `0.0745` at `gap >= 3`), leapfrogging 1.00x at every integer `K` so every `gap_ge_K` lands `<= 1/3` graded lines.
+- **Architecture 9 prototype Step 3 coarse 5x4 2D binned nonparametric grid and naive BLUP `-var_eta` sign (2026-12-10):** fixed exact BLUP REML absorption identity (`+var_eta` rather than `-var_eta`), exact grade-crossing matrix product `P_s^{d0} P_h^{d1}` inside the MAR-HMM, and 10x6 tail-resolved 2D hourly grid, bringing all 729 Cartesian variants to 0 flips and nearest margin/spread ratio to 2.97x.
 
 - The seed's own stump, residential density against daytime presence, rejected at the draw on 2026-10-18: with the estimand filed as the people present, choosing presence over residents is reading the estimand (data semantics); left unfiled, the call is not determinate.
 - Network ride times against straight-line catchments (urban network analysis), rejected at the draw: a filed twenty-minute ride makes the street network the literal method, so the decisive step would be rule application.

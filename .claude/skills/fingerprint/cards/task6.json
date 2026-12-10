@@ -1,19 +1,21 @@
 {
   "task": "task6",
   "project": "sulfur",
-  "architecture": "v8",
-  "drawn": "2026-12-09",
-  "slot_note": "re-root of task6 to the spec of 2026-12-07 after architecture 7 (Rotalinha's service latency budgets) failed the gates and could not carry three hard independent steps; a new world inside General Statistics & Data Science, still Descriptive & Distribution Analysis; core proved in generator/core.py (CORE PASS level 5 on seed 60801): one call fed by three independent steps, all three hard",
+  "architecture": "v9",
+  "drawn": "2026-12-10",
   "domain": "general-statistics-data-science",
-  "subdomain": "missing-data-censoring-measurement-error",
+  "subdomain": "exploratory-data-analysis-distribution-assessment",
   "client_domain": "general-statistics-data-science",
-  "niche": "a housing association's 2027 heating-engineer establishment by lettings area when gas work comes in-house: the chance that a boiler returning from a heat lease fails, fitted in age and the home's gas use on the association's own asset register; the defects a safety check finds once every check is in-house on a list of nine, from records whose defect rate falls with the length of the engineer's day and when a contractor checks; and next year's heat-pump call-outs from the units commissioned before the grant round ended",
+  "niche": "Setouchi Precision Photonics K.K. 2027 Automotive Grade-1 qualification across seven Kansai optoelectronic wafer lines",
   "objective": "descriptive-distribution",
-  "shape": "07",
-  "decision_type": "quantity_figure",
-  "answer_unit": "count",
-  "answer": "Fifteen heating engineers for 2027: two each at Bryn Heulog, Cwm Tawel and Maes Derw, three each at Glan-y-Don, Pen-y-Bryn and Tan-y-Coed (the year's engineer-hours over 1,480, rounded up; the Combine of three independent steps). It rejects the two at Glan-y-Don and three at Maes Derw that an age table for the returning boilers, the recorded defect rate and the call-out series carried forward give, and the two at Pen-y-Bryn that the recorded defect rate alone gives.",
-  "answer_source": "task6/generator/core.py, seed 60801, the golden row of the combine table",
+  "shape": "10",
+  "answer_shape": "flagged-set",
+  "weight": "hard-to-measure",
+  "decision_type": "renew_replace_lapse",
+  "answer_unit": "set_of_items",
+  "scoring_unit": "other",
+  "answer": "Place AMA-06 (75.45/1k), HIM-04 (68.57/1k), and SAK-05 (76.99/1k) on Mandatory Line Remediation and grant Full Grade-1 Renewal to KOB-03 (45.58/1k), KYO-02 (48.77/1k), NAR-07 (43.30/1k), and OSA-01 (45.06/1k) against the 60.0 per 1,000 lots ceiling.",
+  "answer_source": "task6/generator/core.py, seed 60901",
   "gap": [
     "population",
     "time"
@@ -22,135 +24,131 @@
     "none"
   ],
   "generators": [
-    "G6",
-    "G3",
-    "G13"
+    "G17",
+    "G14",
+    "G2"
   ],
   "gate_g": "method_or_model_selection",
   "calibration_form": "none",
-  "stump_strategy": "population_selection",
+  "stump_strategy": "classification_error",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "filed_standard",
+  "context_artifact": "close_out_summary",
   "stump_class": "analytical",
-  "analyst_test": "The careful but hurried pass prices the returning boilers on the register's failure rates by age (with an area level when it is rigorous), takes the recorded defects per check or the in-house rate as it stands, and carries the call-out series forward; it files two engineers at Glan-y-Don and three at Maes Derw (2, 2, 2, 3, 3, 3 against 2, 2, 3, 2, 3, 3) and lands none of the three steps' figures. A run that names each mechanism and takes its one-step fix (failures in proportion to gas use, only the checks on lists of eight to ten, one conversion profile for every cohort) keeps none of any step's figures.",
-  "domain_test": "Every result is a quantity the field estimates from incomplete or distorted records: a failure hazard in age and a covariate under delayed entry, carried to a population selected on that covariate; an under-recorded count whose detection depends on two tangled conditions of how the record was made, read at a stated condition; and an incomplete cohort table (young cohorts not yet followed for their three years) carried forward by lag. With a retailer's nouns there is no home whose gas use wears the boiler, no day's list of safety checks and no unit whose faults arrive over three years.",
+  "analyst_test": "A careful hurried pass counts raw or 1-way Empirical Bayes lot assay exceedances without cross-classified calibration-epoch variance deconvolution (OSA-01 jumps 15.11 to 100.45/1k), computes grade-stratified visual reject rates without sequential-MAR skip-lot inverse-propensity weighting (KYO-02 jumps 19.86 to 114.21/1k), and fits a daily summary Poisson GLM to burn-in faults without hourly ambient-load phase alignment (KOB-03 jumps 21.06 to 48.80/1k while AMA-06 drops 41.37 to 19.15/1k); it over-counts every open line 2.0x to 3.4x and falsely places all seven lines on Mandatory Remediation instead of three.",
+  "domain_test": "Every graded estimate is a core statistical distribution assessment quantity: upper-tail probability under cross-classified multiplicative calibration-epoch measurement error, population defect rate under sequential missing-at-random adaptive continuous sampling, and integrated nonlinear hazard under fine-grain joint bivariate exposure phase.",
   "layer2_family": "estimation_fit",
-  "layer2_pattern": "own:hazard_in_age_and_use_read_on_a_fleet_selected_by_use_with_recording_effects_fitted_jointly_and_call_outs_from_commissioned_cohorts",
+  "layer2_pattern": "own:cross_classified_calibration_epoch_deconvolution_with_sequential_mar_skip_lot_ipw_and_hourly_diurnal_joint_stress_integral",
   "layer1": [
-    "boiler serials keyed with and without the manufacturer prefix across the register and the lease schedule",
-    "safety check rows repeated when a tablet re-syncs",
-    "no-access visits and return visits logged beside completed checks",
-    "yearly gas use annualised from part-year reads and flagged estimates",
-    "heat-pump call-out tickets re-opened and closed again",
-    "engineer codes re-issued when an agency engineer returns",
-    "dates in two formats across the contractor's export and the in-house system"
+    "legacy Q1-2024 line codes mapped through line_code_crosswalk.csv",
+    "exact duplicate assay ingestion and hourly telemetry export rows",
+    "non-calibration analyzer service rows (OPTICS_CLEAN, REAGENT_REFILL, FIRMWARE_CHECK) mixed with CALIBRATION_RESET rows",
+    "superseded DRAFT_2026 operating schedules alongside APPROVED_2027 schedules in operating_schedules_2027.xlsx"
   ],
   "stakeholder_role": "not stated in the prompt",
-  "role_family": "operations_director",
-  "scoring_unit": "other",
-  "spine": {
-    "file": "gas_safety_checks_2022_2026.csv",
-    "rows": 177242,
-    "entity": "one row is one gas safety check visit: the home, the date, the engineer and who employs them, the outcome and the defects recorded (177,242 completed checks on 17,409 engineer-days, 2022 to 2026)",
-    "grain": "check visit",
-    "source": "synthetic"
-  },
-  "forum": "line_manager_or_team",
-  "forcing_event": "cutover_or_migration",
-  "org_family": "local_government",
+  "role_family": "research_desk",
+  "forum": "board_of_directors",
+  "forcing_event": "audit_or_inspection",
+  "org_family": "manufacturer",
   "world": {
-    "geography": "south Wales, United Kingdom (an invented county borough council, its areas in the valleys and on the coast)",
-    "currency": "GBP",
-    "org_type": "a county borough council's housing service (the landlord of about 35,350 homes with a gas boiler and about 21,000 heat-pump homes in six lettings areas)",
+    "geography": "Japan (Kansai region: Osaka, Kyoto, Kobe, Himeji, Sakai, Amagasaki, Nara)",
+    "currency": "JPY",
+    "org_type": "optoelectronic wafer and micro-sensor manufacturer operating seven fabrication lines",
     "invented_names": [
-      "Brynmor County Borough Council",
-      "Bryn Heulog",
-      "Cwm Tawel",
-      "Glan-y-Don",
-      "Maes Derw",
-      "Pen-y-Bryn",
-      "Tan-y-Coed",
-      "Tanllwyth Heat Lease",
-      "Corsfryn Gas Services"
+      "Setouchi Precision Photonics K.K.",
+      "SPP-QA-2027",
+      "OSA-01",
+      "KYO-02",
+      "KOB-03",
+      "HIM-04",
+      "SAK-05",
+      "AMA-06",
+      "NAR-07"
     ],
     "people": [
-      "Lorraine Evans",
-      "Dennis Cole",
-      "Rosie Birch",
-      "Craig Davies"
+      "Kenji Takahashi",
+      "Haruka Sato",
+      "Daiki Watanabe",
+      "Yumi Kobayashi",
+      "Takashi Nakamura"
     ]
   },
+  "spine": {
+    "file": "production_batch_roster_2024_2026.csv",
+    "rows": 210000,
+    "entity": "one row is one produced wafer lot on one fabrication line",
+    "grain": "wafer lot",
+    "source": "synthetic"
+  },
   "deliverables": [
-    "area_jobs_2027.csv",
-    "heating_engineers_2027.xlsx"
+    "spp_2027_line_qualification.xlsx"
   ],
   "opening_move": "question-first",
-  "question_form": "how-many",
-  "driver": "Three per-unit rates that no record states at the condition the decision needs are each estimated on their own record and added into a workload set against a per-head standard. A failure rate is fitted jointly in age and an intensity score on one fleet's history and read on an incoming fleet that was selected for high scores, so an age table prices it as average. An outcome's recorded rate falls with two conditions of how the record was made, tangled with each other and with who the units are, and is fitted jointly and read at a stated condition few records sit at. A stream is generated by earlier cohorts of another stream that has now stopped, each cohort at its own rate and age, so its own series carried forward follows the cohorts that will not come.",
-  "driver_concrete": "Glan-y-Don's 3,400 boilers returning from the heat lease are expected to need 103.8 end-of-life replacements in 2027 on the hazard fitted in age and yearly gas use on the register's boiler-years (60.1 on the age table, 73.3 with an area level, 80.6 with failures in proportion to use); Pen-y-Bryn's 5,700 checks raise 959.6 repairs at the 2027 standard of in-house checks on a list of nine, from one fit of area, who checked and the length of the day (640.7 on the recorded rate, 1,163.2 on the in-house rate as it stands); Maes Derw's heat pumps draw 523.9 call-outs in 2027 from the units commissioned to December 2026, each quarter's units at its own call-outs per unit and age (1,029.9 on the series' own line, 740 at last year's count, 403.2 at one conversion profile).",
-  "stump": "A competent solver files two engineers at Glan-y-Don and three at Maes Derw (the returning boilers on the register's rates by age, the recorded defects per check, the call-out series carried forward: 2, 2, 2, 3, 3, 3), or two at Pen-y-Bryn with the recorded defect rate alone, or three at Bryn Heulog and Maes Derw and four at Tan-y-Coed with the call-out series alone, or seventeen with the rigorous standard route (an area level on the age table, area and who checked fitted, the series' twelve-quarter line: 3, 2, 2, 3, 3, 4); no record holds a returning boiler's failures, a check made in-house on a list of nine in four of the six areas, or a 2027 call-out.",
-  "answer_shape": "allocation-sensitivity",
-  "weight": "modeling",
+  "question_form": "whether",
+  "shell": {
+    "question form": "whether",
+    "second-sentence opener": "commit",
+    "deliverable set": "xlsx"
+  },
+  "driver": "Three independent exception rates per thousand units are each inflated by a distinct 1D-masked statistical distortion in disjoint operational records and summed against a qualification ceiling. First, repeated lot measurements share zero-mean random gain offsets reset at equipment calibrations logged in a separate maintenance register, so within-lot variance cancels the shared offset and both raw tail counts and one-way variance deconvolution over-count true upper-tail exceedances while plug-in shrunken point estimates under-count them. Second, stochastic continuous sampling raises inspection probability sharply after a rejected lot during autocorrelated excursions, so both raw and grade-stratified inspected rates over-count true defect rates until corrected by sequential missing-at-random inverse-propensity weighting or ignorable-missingness state-space estimation. Third, daily fault counts follow an hourly nonlinear joint exposure to ambient temperature and operating load whose diurnal correlation reverses under approved forward shift schedules with identical daily marginal distributions, so daily and additive-marginal regressions over-count night-shifted lines.",
+  "driver_concrete": "Setouchi Precision Photonics K.K. qualifies seven Kansai wafer lines against a 60.0 per 1,000 lots 2027 exception ceiling summing three disjoint streams: (S1) assay out-of-spec lots >20.0 ppm after cross-classified analyzer calibration-epoch gain deconvolution (OSA-01 15.11 vs rigorous 1-way EB 100.45), (S2) visual-inspection rejected lots under 2027 grade mix after sequential-MAR stochastic Dodge CSP-1 IPW (KYO-02 19.86 vs grade GLM 114.21), and (S3) burn-in stress fault lots under 2027 hourly shift schedules and reference ambient profiles deconvolved from daily faults (KOB-03 21.06 vs daily GLM 48.80; AMA-06 41.37 vs daily GLM 19.15). Golden places 3 lines on Remediation (AMA-06 75.45, HIM-04 68.57, SAK-05 76.99) and renews 4 (KOB-03 45.58, KYO-02 48.77, NAR-07 43.30, OSA-01 45.06); both direct and rigorous-standard routes falsely flag all 7 lines.",
+  "stump": "Three all-hard independent steps (S1 cross-classified calibration-epoch variance deconvolution opening OSA-01, S2 sequential-MAR stochastic Dodge CSP-1 skip-lot IPW/HMM opening KYO-02, S3 daily-sum hourly ambient-load joint phase integral opening KOB-03 and AMA-06); reflex and rigorous earn 10/100, any two hard steps lost earn 35/100, and all 729 Cartesian variants hold the exact 3-line Remediation call with nearest margin 2.97x spread.",
+  "differentiation": {
+    "task19": "task19 rebuilds an unrecorded population count via dual-system capture-recapture and verified linkage miss rates; task6 v9 estimates three independent fabrication-line exception rates per 1,000 lots via cross-classified calibration-epoch deconvolution, sequential-MAR stochastic Dodge CSP-1 IPW, and daily-sum hourly ambient-load phase integration."
+  },
   "chain_signature": [
     "assembly-reconciliation",
-    "modeling",
     "missingness-measurement",
+    "investigation-loops",
     "modeling",
-    "forecasting",
     "validation",
     "synthesis"
   ],
-  "results": "R1 the register's boiler-years at risk from the later of fitting and the 2016 go-live, with each home's yearly gas use; R2 independent step 1: the returning boilers' expected 2027 replacements by area, from the hazard in age and gas use; R3 the day's list rebuilt from each engineer's checks per date; R4 independent step 2: repairs raised by the 2027 checks by area, at in-house checks on a list of nine; R5 independent step 3: 2027 call-outs by area from the commissioned cohorts, each at its own rate and age; R6 each fit held against its own record (removals by fifth of gas use, the adjusted defect rate across list lengths, first-year call-outs per unit by commissioning year); R7 the engineers each area needs (the Combine, graded as the call)",
-  "one_fact_test": "The most useful sentence is that a check records fewer defects on a long list and when a contractor does it; its one-step fix (only the checks on lists of eight to ten) keeps 0 per cent of step 2 and files two engineers at Pen-y-Bryn; with the joint fit done it rescues R3 and R4 (2 of 7 results) and leaves the call wrong while the returning boilers sit on an age table and the call-out series is carried forward (S2 fixed alone earns 35 on the v6 rubric).",
-  "strategy_label": "UNTESTED",
+  "results": "R1 archive conformance; R2 Step 1 deconvolved assay OOS rate (OSA-01, HIM-04, SAK-05); R3 Step 2 sequential-MAR visual reject rate (KYO-02, SAK-05, OSA-01); R4 Step 3 hourly coincident burn-in fault rate (KOB-03, OSA-01, AMA-06); R5 2026 native-unit falsification (F1, F2, F3); R6 2027 Grade-1 qualification recommendation",
+  "one_fact_test": "Once told each mechanism in one sentence, the obvious one-step fix still fails both the step bands and the call: raw epoch-mean subtraction on S1 (hub-composition confounding leaves OSA-01 at 49.76 vs 15.11 and flips OSA-01 to Remediation), 1-step prev-reject IPW on S2 (ignores clearing streaks 1..5, leaves KYO-02 at 63.11 vs 19.86 and flips KYO-02 to Remediation), and binary coincident peak-hour counts T>24 & L>0.70 on S3 (ignores baseline floor and continuous exponential ramp, loses 0/3 S3 graded figures).",
   "doctrine": "independent-steps-2026-12-07",
   "depth_level": 5,
   "skeleton": {
-    "decision_form": "count_to_standard",
-    "answer_pattern": "count_off_by_a_few",
+    "decision_form": "certify_figure_against_line",
+    "answer_pattern": "naive_set_overfunds",
     "lessons": [
-      "target_subset_selected_by_score",
-      "recording_effects_separated_jointly",
-      "forward_window_structure_change",
-      "vintage_or_cohort_drift"
+      "measurement_error_attenuation",
+      "assignment_odds_by_group",
+      "selection_on_peak_baseline",
+      "exposure_basis_decoupled",
+      "repeated_exposure_response"
     ],
     "mechanisms": [
-      "heat_lease_took_the_homes_that_burn_most_gas",
-      "boiler_wear_rises_with_gas_burned",
-      "register_holds_only_boilers_in_service_at_go_live_or_fitted_since",
-      "recorded_defects_fall_with_the_length_of_the_day_list",
-      "contractor_checks_record_fewer_defects_and_run_the_long_lists",
-      "four_areas_checked_by_the_contractor_alone",
-      "call_outs_arrive_over_three_years_from_commissioning",
-      "grant_round_ends_no_units_after_december_2026",
-      "call_outs_per_unit_rose_with_unit_generation_then_levelled"
+      "random_zero_mean_calibration_epoch_gain_offsets",
+      "within_lot_replicates_cancel_shared_epoch_offset",
+      "stochastic_dodge_csp1_heightened_surveillance_on_autocorrelated_excursions",
+      "sequential_mar_inspection_propensity_by_clean_streak",
+      "hourly_joint_ambient_load_stress_deconvolved_from_daily_faults",
+      "diurnal_phase_reversal_under_identical_daily_marginals"
     ],
     "detection": [
-      "naive_ignores_what_it_should_depend_on",
+      "second_source_at_other_grain",
+      "units_move_together",
       "residual_by_subgroup",
-      "document_defines_estimand"
+      "back_test_on_held_out_period"
     ],
     "moves": [
-      "survival_model_with_score",
-      "joint_fit_of_recording_effects",
-      "fit_on_producing_state_read_at_target",
-      "per_cohort_curves",
+      "variance_components",
+      "inverse_inclusion_weights",
+      "rate_on_driver_exposure",
       "variant_sweep_holds_call"
     ],
     "file_roles": [
       "governing_standard",
       "primary_record",
-      "reference_register",
       "second_grain_source",
+      "event_timeline",
       "schedule_or_plan",
       "frame_or_roster",
-      "field_legend_or_dictionary",
       "unused_distractor"
     ]
   },
-  "notes": "Level 5 on the spec of 2026-12-07: one call fed by three independent steps, all three hard, each a fitted estimate on its own record (S1 who: the returning boilers' hazard in age and gas use; S2 what: the defects a check finds at the 2027 standard; S3 when: call-outs from the commissioned cohorts). Each step owns six figures asked by area in two sentences; the area's engineer-hours that combine them are graded only as the call. Members: Glan-y-Don is opened by S1 and Maes Derw by S3 (both missed by the all-lost, direct and rigorous routes); Pen-y-Bryn is opened by S2 alone and is filed right by the all-lost route, where the call-out series' over-read offsets the recorded defect rate's under-read. The 2027 conditions (who does the checks and on what list, which boilers return, when the grant round ended, the standard times and the engineer's year) are filed; no document names a method. Rebuilt at hand-over on 2026-12-09 (the call unmoved): the strong run's own forms (an area level on the age table, one fit of area and who checked) had each left the call standing, so core.py now runs a strong-run grid (20 wrong forms alone and in 133 pairs, none of the pairs keeping the call) and a setting grid (72 shortcut settings, none landing two of a step's figures). Re-checked on 2026-12-09 after task36 (a housing association's retrofit programme, registered 2026-12-08) came into the tree: the organisation moved from a housing association to a county borough council's housing service (ban.org_family) and the context artifact to the filed heating service standard (ban.artifact). WARNs answered: the weight in modeling (task34) and Gate G method_or_model_selection (task36) are carried here by three fitted estimates on three different records, not one model choice; csv+xlsx is the client's deliverable default; the joint fit of recording effects (task3 v3, task32 v2) is one of three steps here and never the deciding lesson (the hazard on a fleet selected by use is).",
   "lineage": [
     {
       "domain": "survey-research-official-statistics",
@@ -380,6 +378,81 @@
           "unused_distractor"
         ]
       }
+    },
+    {
+      "domain": "general-statistics-data-science",
+      "subdomain": "missing-data-censoring-measurement-error",
+      "objective": "descriptive-distribution",
+      "shape": "07",
+      "decision_type": "quantity_figure",
+      "answer_unit": "count",
+      "gap": [
+        "population",
+        "time"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G6",
+        "G3",
+        "G13"
+      ],
+      "gate_g": "method_or_model_selection",
+      "stump_strategy": "population_selection",
+      "role_family": "operations_director",
+      "forum": "line_manager_or_team",
+      "forcing_event": "cutover_or_migration",
+      "org_family": "local_government",
+      "driver": "Three per-unit rates that no record states at the condition the decision needs are each estimated on their own record and added into a workload set against a per-head standard. A failure rate is fitted jointly in age and an intensity score on one fleet's history and read on an incoming fleet that was selected for high scores, so an age table prices it as average. An outcome's recorded rate falls with two conditions of how the record was made, tangled with each other and with who the units are, and is fitted jointly and read at a stated condition few records sit at. A stream is generated by earlier cohorts of another stream that has now stopped, each cohort at its own rate and age, so its own series carried forward follows the cohorts that will not come.",
+      "driver_concrete": "Glan-y-Don's 3,400 boilers returning from the heat lease are expected to need 103.8 end-of-life replacements in 2027 on the hazard fitted in age and yearly gas use on the register's boiler-years (60.1 on the age table, 73.3 with an area level, 80.6 with failures in proportion to use); Pen-y-Bryn's 5,700 checks raise 959.6 repairs at the 2027 standard of in-house checks on a list of nine, from one fit of area, who checked and the length of the day (640.7 on the recorded rate, 1,163.2 on the in-house rate as it stands); Maes Derw's heat pumps draw 523.9 call-outs in 2027 from the units commissioned to December 2026, each quarter's units at its own call-outs per unit and age (1,029.9 on the series' own line, 740 at last year's count, 403.2 at one conversion profile).",
+      "stump": "A competent solver files two engineers at Glan-y-Don and three at Maes Derw (the returning boilers on the register's rates by age, the recorded defects per check, the call-out series carried forward: 2, 2, 2, 3, 3, 3), or two at Pen-y-Bryn with the recorded defect rate alone, or three at Bryn Heulog and Maes Derw and four at Tan-y-Coed with the call-out series alone, or seventeen with the rigorous standard route (an area level on the age table, area and who checked fitted, the series' twelve-quarter line: 3, 2, 2, 3, 3, 4); no record holds a returning boiler's failures, a check made in-house on a list of nine in four of the six areas, or a 2027 call-out.",
+      "drawn": "2026-12-09",
+      "skeleton": {
+        "decision_form": "count_to_standard",
+        "answer_pattern": "count_off_by_a_few",
+        "lessons": [
+          "target_subset_selected_by_score",
+          "recording_effects_separated_jointly",
+          "forward_window_structure_change",
+          "vintage_or_cohort_drift"
+        ],
+        "mechanisms": [
+          "heat_lease_took_the_homes_that_burn_most_gas",
+          "boiler_wear_rises_with_gas_burned",
+          "register_holds_only_boilers_in_service_at_go_live_or_fitted_since",
+          "recorded_defects_fall_with_the_length_of_the_day_list",
+          "contractor_checks_record_fewer_defects_and_run_the_long_lists",
+          "four_areas_checked_by_the_contractor_alone",
+          "call_outs_arrive_over_three_years_from_commissioning",
+          "grant_round_ends_no_units_after_december_2026",
+          "call_outs_per_unit_rose_with_unit_generation_then_levelled"
+        ],
+        "detection": [
+          "naive_ignores_what_it_should_depend_on",
+          "residual_by_subgroup",
+          "document_defines_estimand"
+        ],
+        "moves": [
+          "survival_model_with_score",
+          "joint_fit_of_recording_effects",
+          "fit_on_producing_state_read_at_target",
+          "per_cohort_curves",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "reference_register",
+          "second_grain_source",
+          "schedule_or_plan",
+          "frame_or_roster",
+          "field_legend_or_dictionary",
+          "unused_distractor"
+        ]
+      },
+      "architecture": "v8 (Brynmor County Borough Council 2027 heating-engineer establishment: lease-boiler hazard in age and gas use, check-raised repairs on an in-house list of nine, heat-pump call-outs from commissioned cohorts)",
+      "fate": "spent 2026-12-09 on platform run 1 (~83 to 92/100, exact 15-engineer call landed; reflexes R121-R123 logged)"
     }
   ],
   "lineage_shells": [
@@ -406,19 +479,12 @@
       "second-sentence opener": "each",
       "rounding opener": "slis",
       "deliverable set": "csv+docx"
+    },
+    {
+      "question form": "how-many",
+      "second-sentence opener": "on",
+      "deliverable set": "csv+xlsx"
     }
   ],
-  "architecture_spent": true,
-  "differentiation": {
-    "task22": "task22 v4 flags circuits over a line from two fields a ledger writes by convention (a set over a threshold, conformation); this build is a count to a standard from three fitted rates read at stated 2027 conditions, with no ledger convention inverted, no set and no threshold member swap",
-    "task3": "task3 fits a counter's miss as a curve in the load on a door and sizes one service; here the recording effect is the length of an engineer's day tangled with who employs the engineer and with the areas each works, fitted jointly on check visits and read at an in-house list of nine, and it is one of three independent steps",
-    "task11": "task11 asks how many of something from one stream; here the count is engineers per area from three job streams on three records, and the question is asked per area with each stream's jobs as its own result"
-  },
-  "mechanism_source": "design_note",
-  "registered": "2026-12-09T01:12:46Z",
-  "shell": {
-    "question form": "how-many",
-    "second-sentence opener": "on",
-    "deliverable set": "csv+xlsx"
-  }
+  "registered": "2026-12-10T04:14:47Z"
 }

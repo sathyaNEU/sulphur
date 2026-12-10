@@ -1,42 +1,32 @@
 {
  "task": "task6",
- "status": "DRAWING",
+ "status": "DESIGN",
  "domain": "general-statistics-data-science",
  "objective": "descriptive-distribution",
- "stage": 0,
- "stage_name": "intake",
- "updated": "2026-12-09",
- "stump": "re-rooting to architecture 9 after architecture 8 run 1 landed the exact 15-engineer call (~83 to 92/100)",
+ "stage": 2,
+ "stage_name": "design",
+ "updated": "2026-12-10",
+ "stump": "Three all-hard 1D-masked independent steps on Setouchi Precision Photonics K.K. (seed 60901): S1 cross-classified analyzer calibration-epoch variance deconvolution (OSA-01), S2 sequential-MAR stochastic Dodge CSP-1 skip-lot IPW/HMM (KYO-02), S3 daily-sum hourly ambient-load phase integral (KOB-03, AMA-06); CORE PASS level 5, 0/729 Cartesian flips, nearest margin 2.97x spread, reflex/rigorous 10/100.",
  "architecture": 9,
  "loops": 0,
  "precut": {
   "exit": 0,
-  "date": "2026-12-09",
-  "note": "103 checks, 0 FAIL, 0 WARN on the final cut"
+  "date": "2026-12-10",
+  "note": "111 checks, 0 FAIL, 1 WARN (effort.json pending stage 3); corelib level 5; voice-check exit 0 (0 WARN); construction_tells 0 tells"
  },
  "leak": {
-  "leak_py": "REVIEW, 2026-12-09 on the final cut: the stage 3 lines only (design-note vocabulary in the standard, the notice and the grant letter: service, boiler, register, standard, december; area names beside numbers in the register, the contractor's KPI pack and Schedule A), ruled harmless by the reader",
-  "reader": "CLEAR, 2026-12-09 (stage 4, an isolated copy of prompt.txt and target/): nothing on the six questions, every REVIEW line harmless; one realism note (the grant round's closure memo dated before the round closed) fixed in the generator: the memo is now dated 5 January 2027 and says the round closed on 31 December 2026, SF8's filed closure sentence unchanged"
+  "leak_py": "pending stage 4",
+  "reader": "pending stage 4"
  },
  "duplicate_check": {
-  "heart": "WARN (no BLOCK), 2026-12-09: overuse.weight (modelling, task34), repeat.gate_g (method_or_model_selection, task36), repeat.deliverables (csv+xlsx: ag_task10 v3, task35, task36)",
-  "surface": "clean",
-  "nearest": "task31, task34, task32 at 0.06 on the driver (no near chain)"
+  "heart": "WARN (0 BLOCK), 2026-12-10: skeleton PASS severity none across all builds/lineages/19 client skeletons; guard 0 BLOCK, max driver similarity 0.04, differentiated against task19 and ag_task3",
+  "surface": "pending stage 3",
+  "nearest": "task28, task5 (v2), task22, ag_task3, task13 at 0.04 on the driver"
  },
  "judge": {
-  "verdict": "DETERMINISTIC, minor SOLUTION_WRONG, FIX_NOW (blocks only), settled in the blocks",
-  "mode": "determinism (Holistic Audit v6 Step 0, Parts A and B)",
-  "report": "task6/determinism_check_report.md",
-  "date": "2026-12-09",
-  "passes": "two: the first on the stage 3 cut (DETERMINISTIC, SOLUTION_WRONG; bands, the step 1 pin on condemned boilers, shortcut and route figures, wording), fixed in one generator pass; the second (DETERMINISTIC, SOLUTION_WRONG minor, FIX_NOW) on that fix",
-  "settled": [
-   "step 2 against the list length in logs: a calibration check by employer and list length (16.4 on the count form, p 0.29 on 14 degrees of freedom; 26.9 in logs, p 0.02, past the 5 per cent point of 23.7; in-house 1.019 and 1.002 against 0.951 and 1.078 on lists of five or fewer and eight or more), quoted in step 2 (SF14)",
-   "route 1's continuous-time fit: its construction stated (its own hazard for each year since a fitting dated 1 July, one for 46 years and over, at risk from that date or 1 January 2016 to removal or the end of 2026, the power fitted with it, read over calendar 2027); power 2.017 and its figures as filed",
-   "step 1's exponential in gas use: its fifths chi-square 65.7 against 1.9 quoted in step 1; a level for each calendar year (likelihood ratio 12.8 on 10 degrees of freedom, p 0.24) quoted as unsupported (SF17)",
-   "step 2 on the 2025 and 2026 checks (Bryn Heulog 929.9): taken into the bands at 3 per cent of its own value, the room stopping halfway to the step's wrong forms (the recorded rate stays out of Glan-y-Don's band); step 2 low edges now 901.9, 705.8, 630.7, 431.4, 910.6, 1,154.0",
-   "should_fix: 'rise with gas use at every age' replaced by the fifths over the age table's expected (0.54 in the lowest fifth, 2.15 in the highest); the margin sentence says Maes Derw's room (163 h) is under twice the furthest routes' movement (87 h)"
-  ],
-  "rejudge": "not run: the build rules allow one re-judge; the second pass's disposition was blocks only, and the one pack change after it is the closure memo's date line and stamp (SF8 and leak.py re-run on it)"
+  "verdict": "pending stage 4",
+  "mode": "determinism",
+  "date": null
  },
  "returned": [
   {
@@ -92,9 +82,16 @@
    "repair": "design",
    "commit": "",
    "note": "Batch 5 (2026-12-07): every unapproved build re-rooted to three or more independent steps, two hard; the READY cut of 2026-12-07 fails precut, effort, the steps gate and heart (BLOCK same_puzzle_older against task22 v4); the early hours became a count in the 12-07 repair and are no longer a hard step. The author asks for three independent steps, all hard, and a prompt fixed for the portal's AI-writing scan (BORDERLINE, signals 4 and 6: a 100-word run-on sentence, stacked asks)"
+  },
+  {
+   "date": "2026-12-09",
+   "source": "runs",
+   "portal": "Architecture 8 (Brynmor heating engineers, seed 60801) platform run 1 landed the exact 15-engineer call (~83 to 92/100; R121-R123 logged)",
+   "repair": "design (re-rooted to architecture 9: Setouchi Precision Photonics K.K.)",
+   "commit": ""
   }
  ],
- "resume": "stump-architect drawing task6 architecture 9 in general-statistics-data-science x descriptive-distribution after arch 8 run 1 landed exact call (R121-R123 logged)",
+ "resume": "/build task6 from 3",
  "approved": null,
  "approval_source": "the author's report of 2026-11-11 (approved on review; architecture 7 levelled up, the cut on file; the run scores are not in the repo), already filed in corpus/approved.json and the run record; confirmed by the author on 2026-11-13",
  "delivered": null,
@@ -110,12 +107,10 @@
  "portal_status": "RETURNED",
  "portal_status_date": "2026-11-22",
  "seed": "analytical_tasks/03_descriptive_distribution/DA18_quick-commerce-pilot-service-hours-population.md (header and Situation only)",
- "seed_world": 273,
- "zip_md5": "ff0c61299a14c2e5bfbee0bb94af2e78",
- "zip_sha256_16": "b69dd1e6ff60adf4",
+ "seed_world": 60901,
  "precut_exit": 0,
  "shipped": "2026-12-07",
- "call": "Fifteen heating engineers for 2027: Bryn Heulog 2, Cwm Tawel 2, Glan-y-Don 3, Maes Derw 2, Pen-y-Bryn 3, Tan-y-Coed 3 (engineer-hours 2,734, 2,374, 3,312, 2,797, 3,260, 4,160 over 1,480, rounded up); not the 2, 2, 2, 3, 3, 3 the register's age rates, the recorded defects and the call-out series carried forward give, nor the rigorous route's seventeen",
+ "call": "Place AMA-06 (75.45/1k), HIM-04 (68.57/1k), and SAK-05 (76.99/1k) on Mandatory Line Remediation and grant Full Grade-1 Renewal to KOB-03 (45.58/1k), KYO-02 (48.77/1k), NAR-07 (43.30/1k), and OSA-01 (45.06/1k) against the 60.0 per 1,000 lots ceiling; direct and rigorous standard routes over-count 2.2x-2.5x and falsely flag all seven lines.",
  "gates_at_ship": "checks 0 failures; verify PASS; rebuild byte-identical; figures_check 117 of 117; precut 61 checks 0 FAIL; voice-check exit 0; leak.py REVIEW (ruled harmless); leak reader clean on the shipped cut; determinism judge DETERMINISTIC, APPROVE; heart exit 0 (WARN gate_g repeat and overuse); surface exit 0, no promoted pair",
  "migrated_from": {
   "project": "Mark",
