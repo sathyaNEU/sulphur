@@ -86,7 +86,14 @@ def supplementary():
            "1. Each book's default rate for calendar 2027, per cent of the balance its loans performing at 31 "
            "December 2026 owe:"]
     for k, b in enumerate(ORDER):
-        out.append("   %s. %s." % ("abcdef"[k], rate(b)))
+        v = BK[b]
+        out.append("   %s. %s %s per cent (the range we stand behind %s to %s)." % (
+            "abcdef"[k], nm(b), p2(v["rate"]), p2(v["band"][0]), p2(v["band"][1])))
+    out += ["", "2. Each book's approval rate, per cent, weighted by the balances of its loans performing at 31 December "
+            "2026 (CRP-07 section 4.2), and its line at one and a half times it:"]
+    for k, b in enumerate(ORDER):
+        v = BK[b]
+        out.append("   %s. %s approval rate %s, line %s." % ("abcdef"[k], nm(b), p2(v["approval"]), p2(v["line"])))
     out += ["", "### lifetime_staging_review_2026-12-31.xlsx",
             "Opens on the books that move, with a chart of each book's 2027 rate and range against its line; then the "
             "district books, the business books, the young books, the routes set aside and the definitions."]

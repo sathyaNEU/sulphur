@@ -15,12 +15,20 @@ Move the Eastern district, Agri services and Online personal books to lifetime m
 One row per book: the 2027 default rate with its range, the approval rate, the line at one and a half times it, and the decision.
 
 1. Each book's default rate for calendar 2027, per cent of the balance its loans performing at 31 December 2026 owe:
-   a. Eastern district 5.28 per cent (band 4.81 to 5.79).
-   b. Northern district 3.11 per cent (band 2.99 to 3.23).
-   c. Trade business 3.82 per cent (band 3.46 to 4.08).
-   d. Agri services 3.32 per cent (band 2.88 to 3.65).
-   e. Green 3.34 per cent (band 3.24 to 3.44).
-   f. Online personal 3.67 per cent (band 3.56 to 3.78).
+   a. Eastern district 5.28 per cent (the range we stand behind 4.81 to 5.79).
+   b. Northern district 3.11 per cent (the range we stand behind 2.99 to 3.23).
+   c. Trade business 3.82 per cent (the range we stand behind 3.46 to 4.08).
+   d. Agri services 3.32 per cent (the range we stand behind 2.88 to 3.65).
+   e. Green 3.34 per cent (the range we stand behind 3.24 to 3.44).
+   f. Online personal 3.67 per cent (the range we stand behind 3.56 to 3.78).
+
+2. Each book's approval rate, per cent, weighted by the balances of its loans performing at 31 December 2026 (CRP-07 section 4.2), and its line at one and a half times it:
+   a. Eastern district approval rate 2.76, line 4.14.
+   b. Northern district approval rate 2.41, line 3.62.
+   c. Trade business approval rate 3.14, line 4.71.
+   d. Agri services approval rate 1.76, line 2.64.
+   e. Green approval rate 2.83, line 4.25.
+   f. Online personal approval rate 2.29, line 3.44.
 
 ### lifetime_staging_review_2026-12-31.xlsx
 Opens on the books that move, with a chart of each book's 2027 rate and range against its line; then the district books, the business books, the young books, the routes set aside and the definitions.

@@ -113,6 +113,10 @@
   {
    "date": "2026-12-10",
    "event": "prompt rewritten on the platform's prompt checker (NATURAL, 1 of 9 signals; difficulty 8 of 14 capped by a suspected rule-application ban read from the prompt alone): the weighting and the held settings dropped from the prompt (both filed in CRP-07's staging test and settings clause; SF1 and SF3 now assert them in the shipped PDF), the asks folded into the two deliverables, no 'Which' opening; voice-check --rewrite PASS with no warning; gates 0 FAIL; leak reader and judge re-run on the prompt change"
+  },
+  {
+   "date": "2026-12-10",
+   "event": "judge pass 6 on the rewritten prompt DETERMINISTIC; approval-rate item added to the Supplementary Questions; leak re-read clean"
   }
  ],
  "resume": "READY: the author rewrites the prompt for voice (voice-check.py task34 --rewrite, avoiding a 'Which' opening), uploads it with target.zip, generates the runs, then /triage-runs task34",
@@ -159,16 +163,20 @@
   "note": "architecture 1's platform run, kept as arch1_run1.md and arch1_triage.md; the new cut's runs go to run1.md and run2.md"
  },
  "judge": {
-  "pass": 5,
+  "pass": 6,
   "verdict": "DETERMINISTIC",
   "disposition": "FIX_NOW (applied)",
-  "report": "determinism_check_report_pass5.md",
+  "report": "determinism_check_report_pass6.md",
   "findings": [
-   "withdrawn by the judge: the Eastern chain and level-shift figures (its own expected() dropped the first calendar year of the scored rows; corrected figures match the blocks, Eastern 5.265 against 5.28)",
-   "applied: step 2.4 states the estimate reads 18 to 6 and the best fit 18 to 5 (0.44 higher; Trade 3.70, Agri 3.17, inside the ranges)",
-   "applied: Green's own quadratic tilt extrapolated (4.84, refused at p 0.25; capped 3.36) named; grid refusals stated as restrictions of single months",
-   "applied: the industry-code flags (Agri 2.53, Trade 3.36) named among the wrong approaches, ruled out by the 2022 check",
-   "minor, left: Green's own 2026 rate 2.307 against the blocks' 2.30 (rounding of 2.305 on the pack), the own-form p ranges and the refused-window gaps differ in the judge's narrower battery"
+   "every definition the call depends on pinned by a quoted CRP-07 line (4.2 weighting, 3.4 balance a default counts at, 4.4 settings, window, population, basis); 15 fork rows run, the only call-moving one (balance in the default month, Online 3.18 to 3.32) excluded by section 3.4",
+   "applied: Supplementary Questions item 2 states each book's balance-weighted approval rate and line; item 1 ranges worded 'the range we stand behind' as the prompt asks",
+   "new block claims reproduce: window 18 to 5 (3.69, 3.16), Green quadratic tilt (p 0.244, 4.88, capped 3.37), industry-code flags (3.356, 2.525)",
+   "margin: Online 3.67 against 3.44, 0.23 over twice its variants' spread (0.16)"
   ]
+ },
+ "leak_reread": {
+  "after": "prompt rewrite",
+  "verdict": "clean",
+  "notes": "six answers none; policy stump-term overlap and metadata vocabulary ruled harmless"
  }
 }

@@ -1,10 +1,13 @@
 # leak check, task34
 
-**Verdict: REVIEW.** 11 files read, 21 golden figures and 0 candidate names taken from submission.md, 25 stump terms taken from the design note.
+**Verdict: REVIEW.** 11 files read, 30 golden figures and 0 candidate names taken from submission.md, 25 stump terms taken from the design note.
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
 Stump terms swept: months, northern, eastern, district, online, refused, family, business, spread, january, personal, admitted, eastlake, golden, points, profile, services, carried, hazard, stream, ledger, dollar, investor, borrower, register
+
+## 3 answer figures in the pack (REVIEW 1)
+- **REVIEW** `credit_risk_policy_CRP-07_allowance.pdf`: golden figure 4.2 appears: ...loss allowance: lending books and staging Version 4.2, approved by the Board Risk Committee on 24 Novem...
 
 ## 4 design-note vocabulary (REVIEW 1)
 - **REVIEW** `credit_risk_policy_CRP-07_allowance.pdf`: 12 of 25 stump-paragraph terms appear (months, northern, eastern, district, online, business); read whether the document names the move
@@ -22,8 +25,6 @@ Stump terms swept: months, northern, eastern, district, online, refused, family,
 ## 1 file names (clean)
 
 ## 2 author vocabulary (clean)
-
-## 3 answer figures in the pack (clean)
 
 ## 5 announcements (clean)
 
