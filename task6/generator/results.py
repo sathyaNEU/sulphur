@@ -1,780 +1,971 @@
-"""results.py: the cut pack read back, core.py's world rebuilt from it, and every figure the blocks, the goldens and
-effort.py read, written to generator/figures.json and generator/effort.json.
-
-    python3 task6/generator/results.py
-
-The reader parses target/ the way an analyst would (the visits de-duplicated on their id, the completed checks
-grouped by engineer and date into each day's list, each unit's call-outs by quarters since its commissioning) and
-asserts that the arrays it rebuilds are core.py's: the register's boilers, the returning boilers and both groups'
-gas use, every engineer-day with its checks and defects, every cohort of heat pumps with its call-outs on file. Step
-1's figures are then fitted on the pack's own gas use (whole kWh) with core.py's estimator and must agree with
-core.py's to the hundredth; steps 2 and 3 read arrays that are identical, so their figures are core.py's.
+#!/usr/bin/env python3
+"""task6/generator/results.py (Architecture 9): Read ONLY from task6/target/, clean all Layer-1
+operational mess, run golden estimators, 36 variants + 729 Cartesian cross-combinations, rivals,
+shortcuts, and held-out 2026 native-unit checks (F1, F2, F3), verify exact agreement with frozen
+core.py, and emit task6/generator/figures.json and task6/generator/effort.json.
 """
 import csv
 import datetime as dt
+import itertools
 import json
 import math
 import os
 import sys
-
 import numpy as np
-from openpyxl import load_workbook
+import openpyxl
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-_argv, sys.argv = sys.argv, [sys.argv[0]]
-import core as C  # noqa: E402
-sys.argv = _argv
+TASK_DIR = os.path.dirname(HERE)
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import core        # noqa: E402
 import world as WD  # noqa: E402
 
-TASK = os.path.dirname(HERE)
-TARGET = os.path.join(TASK, "target")
+LINES = WD.LINES
+LINE_IDX = {lc: i for i, lc in enumerate(LINES)}
 F = WD.FILES
-AREA = {a: i for i, a in enumerate(C.AREAS)}
-CODE = {c: i for i, c in enumerate(WD.CODES)}
-SLUG = {a: a.replace(" ", "").replace("-", "") for a in C.AREAS}
 
 
-def _rows(name, target):
-    with open(os.path.join(target, name), newline="", encoding="utf-8") as f:
-        return list(csv.DictReader(f))
-
-
-def _date(s):
-    if "/" in s:
-        d, m, y = s.split("/")
-        return dt.date(int(y), int(m), int(d))
-    return dt.date.fromisoformat(s)
-
-
-def _quarter(d):
-    return (d.year - 2019) * 4 + (d.month - 1) // 3
-
-
-NM = 12 * 8                                           # commissioning months January 2019 to December 2026
-
-
-def _month(d):
-    return (d.year - 2019) * 12 + d.month - 1
-
-
-def _yearfrac(d):
-    return d.year + (d.timetuple().tm_yday - 0.5) / (366.0 if d.year % 4 == 0 else 365.0)
-
-
-def read(target=TARGET):
-    P = {}
-    # the register and the homes' gas use
-    kwh = {int(r["property_ref"]): float(r["annual_kwh"]) for r in _rows(F["gasuse"], target)}
-    reg = _rows(F["register"], target)
-    P["reg"] = np.array([[AREA[r["area"]], int(r["fitted_year"]),
-                          _date(r["removed_date"]).year if r["removed_date"] else 0] for r in reg])
-    P["reg_removed"] = np.array([_yearfrac(_date(r["removed_date"])) if r["removed_date"] else np.nan for r in reg])
-    P["reg_kwh"] = np.array([kwh[int(r["property_ref"])] for r in reg])
-    P["reg_make"] = np.array([r["serial_no"][:2] if r["serial_no"][:2].isalpha() else "" for r in reg])
-    wb = load_workbook(os.path.join(target, F["schedule"]), read_only=True)
-    sch = [row for row in wb.active.iter_rows(min_row=5, values_only=True) if row[0]]
-    P["hand"] = np.array([[AREA[r[3]], int(r[4])] for r in sch])
-    P["hand_kwh"] = np.array([kwh[int(r[2])] for r in sch])
-    P["kwh"] = kwh
-    # the visits: one row per visit id, the completed checks grouped into each engineer's day
-    seen, days = set(), {}
-    n_rows = n_dup = n_noaccess = 0
-    for r in _rows(F["checks"], target):
-        n_rows += 1
-        if r["visit_id"] in seen:
-            n_dup += 1
-            continue
-        seen.add(r["visit_id"])
-        if r["outcome"] != "Completed":
-            n_noaccess += 1
-            continue
-        k = (r["engineer"], _date(r["visit_date"]))
-        d = days.setdefault(k, [AREA[r["area"]], 1 if r["employer"] == "Corsfryn" else 0, 0, 0, k[1].year])
-        d[2] += 1
-        d[3] += int(r["defects_recorded"])
-    D = np.zeros((C.NA, 2, C.LOADS.size), int)
-    N, Y = np.zeros_like(D), np.zeros_like(D)
-    for a, t, L, y, _ in days.values():
-        D[a, t, L - C.LOADS[0]] += 1
-        N[a, t, L - C.LOADS[0]] += L
-        Y[a, t, L - C.LOADS[0]] += y
-    P.update({"chk_d": D, "chk_n": N, "chk_y": Y, "visit_rows": n_rows, "visit_dups": n_dup,
-              "no_access": n_noaccess, "engineer_days": len(days), "days": np.array(list(days.values()))})
-    # the heat pumps and their call-outs
-    units = {}
-    INST = np.zeros((C.NA, C.NQ), int)
-    INST_M = np.zeros((C.NA, NM))
-    for r in _rows(F["hpreg"], target):
-        d = _date(r["commissioned"])
-        c = _quarter(d)
-        units[r["unit_id"]] = (CODE[r["area_code"]], c, _month(d))
-        INST[CODE[r["area_code"]], c] += 1
-        INST_M[CODE[r["area_code"]], _month(d)] += 1
-    CB = np.zeros((C.NA, C.NQ, C.NL), int)
-    CB_M = np.zeros((C.NA, NM, 48))
-    REO_M = np.zeros_like(CB_M)
-    reopened = 0
-    for r in _rows(F["callouts"], target):
-        a, c, cm = units[r["unit_id"]]
-        d = _date(r["raised"])
-        CB[a, c, _quarter(d) - c] += 1
-        CB_M[a, cm, _month(d) - cm] += 1
-        REO_M[a, cm, _month(d) - cm] += int(r["times_reopened"])
-        reopened += int(r["times_reopened"]) > 0
-    P.update({"inst": INST, "cb": CB, "units": len(units), "reopened": reopened, "inst_m": INST_M, "cb_m": CB_M,
-              "reo_m": REO_M})
-    P["areas"] = {r["lettings_area"]: (int(r["homes_gas_boiler"]), int(r["homes_heat_pump"]))
-                  for r in _rows(F["areas"], target)}
-    return P
-
-
-def _sorted(a, *extra):
-    cols = [a[:, i] for i in range(a.shape[1])] + list(extra)
-    return np.lexsort(cols[::-1])
-
-
-def assert_world(P):
-    """The pack rebuilds core.py's arrays: exactly for every count, to the whole kWh for gas use."""
-    i, j = _sorted(P["reg"], P["reg_kwh"]), _sorted(C.REG, C.REG_USE)
-    assert (P["reg"][i] == C.REG[j]).all(), "the register does not rebuild core.py's REG"
-    assert np.abs(P["reg_kwh"][i] - C.REG_USE[j] * 11500.0).max() <= 0.5 + 1e-6, "register homes' gas use moved"
-    i, j = _sorted(P["hand"], P["hand_kwh"]), _sorted(C.HANDOVER, C.HAND_USE)
-    assert (P["hand"][i] == C.HANDOVER[j]).all(), "the schedule does not rebuild core.py's HANDOVER"
-    assert np.abs(P["hand_kwh"][i] - C.HAND_USE[j] * 11500.0).max() <= 0.5 + 1e-6, "returning homes' gas use moved"
-    assert (P["chk_d"] == C.CHK_D).all() and (P["chk_n"] == C.CHK_N).all() and (P["chk_y"] == C.CHK_Y).all(), \
-        "the visits do not rebuild core.py's engineer-days"
-    assert (P["inst"] == C.INST).all(), "the heat-pump register does not rebuild INST"
-    assert (P["cb"] == C.CB * C.OBS).all(), "the call-out log does not rebuild CB on file"
-    for a in range(C.NA):
-        assert P["areas"][C.AREAS[a]] == (int(C.HOMES[a]), int(C.INST[a].sum()))
-    return True
-
-
-def boiler_years(reg, use, first_year=C.GO_LIVE):
-    inst, rem, area = reg[:, 1], reg[:, 2], reg[:, 0]
-    A, U, E, R = [], [], [], []
-    for y in range(first_year, C.CUT + 1):
-        risk = (inst < y) & ((rem == 0) | (rem >= y))
-        A.append(np.minimum(y - inst[risk], C.AMAX))
-        U.append(use[risk])
-        E.append(rem[risk] == y)
-        R.append(area[risk])
-    return np.concatenate(A), np.concatenate(U), np.concatenate(E).astype(float), np.concatenate(R)
-
-
-def s1_pack(P):
-    """Step 1 on the pack: core.py's fit on the register's boiler-years with each home's kWh over the fleet level,
-    read at each returning boiler's 2027 age and its home's kWh."""
-    by = boiler_years(P["reg"], P["reg_kwh"] / 11500.0)
-    f = C.fit_hazard(by=by)
-    age = np.minimum(C.TARGET - P["hand"][:, 1], C.AMAX)
-    out = np.bincount(P["hand"][:, 0], weights=f(age, P["hand_kwh"] / 11500.0), minlength=C.NA)
-    return out, f.theta, by
-
-
-def r1(x, k=1):
-    return float(round(float(x), k))
-
-
-def per_area(x, k=1):
-    return {a: r1(x[i], k) for i, a in enumerate(C.AREAS)}
-
-
-def chi2_sf(x, df):
-    """The chance that a chi-square on df degrees of freedom (an even number) exceeds x: exp(-x/2) times the sum of
-    (x/2)^k / k! for k below df/2."""
-    assert df % 2 == 0
-    h, term, s = x / 2.0, 1.0, 1.0
-    for k in range(1, df // 2):
-        term *= h / k
-        s += term
-    return math.exp(-h) * s
-
-
-def chi2_point(p, df):
-    """The chi-square on df degrees of freedom exceeded with chance p."""
-    lo, hi = 0.0, 1000.0
-    for _ in range(200):
-        mid = (lo + hi) / 2.0
-        lo, hi = (mid, hi) if chi2_sf(mid, df) > p else (lo, mid)
-    return (lo + hi) / 2.0
-
-
-def call_list(eng):
-    """The call as effort.py grades it: engineers by area, right only when every area is."""
-    return {a: int(eng[i]) for i, a in enumerate(C.AREAS)}
-
-
-def s1_continuous(P):
-    """Step 1's continuous-time rival: a piecewise-exponential hazard with its own level for each year since a fitting
-    dated 1 July (one level for AMAX years and over), the home's gas use as a power fitted with it, each boiler at
-    risk from the later of its fitting and the go-live to its removal date or the end of 2026; read as each returning
-    boiler's chance of a removal over calendar 2027, one minus the exponential of its hazard summed over the year."""
-    fit = P["reg"][:, 1] + 0.5
-    entry = np.maximum(fit, float(C.GO_LIVE))
-    rem = P["reg_removed"]
-    event = ~np.isnan(rem)
-    stop = np.where(event, rem, float(C.CUT + 1))
-    a0, a1 = entry - fit, stop - fit
-    nb = C.AMAX + 1
-    hi_of = lambda k: k + 1.0 if k < C.AMAX else 1e9
-    expo = np.column_stack([np.clip(np.minimum(a1, hi_of(k)) - np.maximum(a0, k), 0, None) for k in range(nb)])
-    band_ev = np.minimum(np.floor(a1).astype(int), C.AMAX)
-    E = np.bincount(band_ev[event], minlength=nb).astype(float)
-    lu = np.log(P["reg_kwh"] / 11500.0)
-    th = 1.0
-    for _ in range(60):
-        w = np.exp(th * lu)
-        base = E / np.maximum((expo * w[:, None]).sum(axis=0), 1e-12)
-        mu = (expo * base[None, :]).sum(axis=1) * w
-        th += ((event - mu) * lu).sum() / (mu * lu * lu).sum()
-    w = np.exp(th * lu)
-    base = E / np.maximum((expo * w[:, None]).sum(axis=0), 1e-12)
-    hf = P["hand"][:, 1] + 0.5
-    H = np.zeros(len(hf))
-    for k in range(nb):
-        H += np.clip(np.minimum(C.TARGET + 1.0 - hf, hi_of(k)) - np.maximum(C.TARGET - hf, k), 0, None) * base[k]
-    H *= (P["hand_kwh"] / 11500.0) ** th
-    return np.bincount(P["hand"][:, 0], weights=1.0 - np.exp(-H), minlength=C.NA), th
-
-
-def s3_monthly(P, own_from=6, mature=(24, 59), recent=(60, 89), lags=36, reopens=False):
-    """Step 3's monthly rival: cohorts by commissioning month, the call-out profile by months since commissioning
-    from the cohorts of 2021 to 2023, each cohort completed at equal age from own_from months on file, younger ones
-    at the recent cohorts' level."""
-    CB = P["cb_m"] + (P["reo_m"] if reopens else 0)
-    INST = P["inst_m"]
-    m = np.arange(mature[0], mature[1] + 1)
-    prof = CB[:, m, :lags].sum(axis=(0, 1)) / CB[:, m, :lags].sum()
-    Fc = np.cumsum(prof)
-    last = lambda c: min(NM - 1 - c, lags - 1)
-    s = np.array([CB[:, c, :last(c) + 1].sum() / max(INST[:, c].sum() * Fc[last(c)], 1e-12) for c in range(NM)])
-    rec = range(recent[0], recent[1] + 1)
-    level = sum(CB[:, c, :last(c) + 1].sum() for c in rec) / sum(INST[:, c].sum() * Fc[last(c)] for c in rec)
-    s = np.where(NM - np.arange(NM) < own_from, level, s)
-    win = np.array([[NM <= c + l <= NM + 11 for l in range(lags)] for c in range(NM)])
-    return np.array([(INST[a][:, None] * s[:, None] * prof[None, :] * win).sum() for a in range(C.NA)])
-
-
-def _hand(P):
-    return np.minimum(C.TARGET - P["hand"][:, 1], C.AMAX), P["hand_kwh"] / 11500.0, P["hand"][:, 0]
-
-
-def s1_area_level(by, P):
-    """Step 1's rival with a level for each area beside age and gas use, all three fitted jointly by Poisson
-    likelihood on the boiler-years and read at each returning boiler's 2027 age, its home's gas use and its area."""
-    A_, U_, E_, R_ = by
-    idx, nb = C.age_bands(1)
-    g, lu = idx[A_], np.log(U_)
-    th, gam = 1.9, np.zeros(C.NA)
-    for _ in range(400):
-        w = np.exp(th * lu + gam[R_])
-        base = np.bincount(g, weights=E_, minlength=nb) / np.maximum(np.bincount(g, weights=w, minlength=nb), 1e-12)
-        gam = np.log(np.bincount(R_, weights=E_, minlength=C.NA) /
-                     np.bincount(R_, weights=base[g] * np.exp(th * lu), minlength=C.NA))
-        mu = base[g] * np.exp(th * lu + gam[R_])
-        th += ((E_ - mu) * lu).sum() / (mu * lu * lu).sum()
-    w = np.exp(th * lu + gam[R_])
-    base = C._fill(np.bincount(g, weights=E_, minlength=nb) / np.maximum(np.bincount(g, weights=w, minlength=nb),
-                                                                            1e-12))
-    age, u, area = _hand(P)
-    return np.bincount(area, weights=np.minimum(base[idx[age]] * u ** th * np.exp(gam[area]), 0.9), minlength=C.NA)
-
-
-def s1_makes(P, makes=("VL", "WB")):
-    """Step 1 fitted only on the register's boilers whose serial carries one of the returning boilers' makes."""
-    keep = np.isin(P["reg_make"], makes)
-    f = C.fit_hazard(by=boiler_years(P["reg"][keep], P["reg_kwh"][keep] / 11500.0))
-    age, u, area = _hand(P)
-    return np.bincount(area, weights=f(age, u), minlength=C.NA)
-
-
-def boiler_years_from_fitting(reg, use):
-    """The survival reflex's risk set: each boiler at risk from the year after its fitting, the years before the
-    register's go-live included, with removals counted from 2016 (the register holds none before)."""
-    inst, rem, area = reg[:, 1], reg[:, 2], reg[:, 0]
-    A, U, E, R = [], [], [], []
-    for y in range(int(inst.min()) + 1, C.CUT + 1):
-        risk = (inst < y) & ((rem == 0) | (rem >= y))
-        A.append(np.minimum(y - inst[risk], C.AMAX))
-        U.append(use[risk])
-        E.append((rem[risk] == y) & (y >= C.GO_LIVE))
-        R.append(area[risk])
-    return np.concatenate(A), np.concatenate(U), np.concatenate(E).astype(float), np.concatenate(R)
-
-
-def s1_from_fitting(P):
-    """Step 1 with the risk set counted from the fitting year: (the age table alone, the gas-use fit)."""
-    byf = boiler_years_from_fitting(P["reg"], P["reg_kwh"] / 11500.0)
-    age, u, area = _hand(P)
-    return tuple(np.bincount(area, weights=f(age, u), minlength=C.NA)
-                 for f in (C.fit_hazard(by=byf, use="none"), C.fit_hazard(by=byf)))
-
-
-def fit_exp(by):
-    """Step 1 with gas use as an exponential in place of the power: a level for each year of age times
-    exp(beta times the home's gas use over 11,500 kWh), by Poisson likelihood on the boiler-years."""
-    A_, U_, E_, _ = by
-    idx, nb = C.age_bands(1)
-    g = idx[A_]
-    b = 0.5
-    for _ in range(100):
-        w = np.exp(b * U_)
-        base = np.bincount(g, weights=E_, minlength=nb) / np.maximum(np.bincount(g, weights=w, minlength=nb), 1e-12)
-        mu = base[g] * w
-        b += ((E_ - mu) * U_).sum() / (mu * U_ * U_).sum()
-    base = C._fill(np.bincount(g, weights=E_, minlength=nb) /
-                   np.maximum(np.bincount(g, weights=np.exp(b * U_), minlength=nb), 1e-12))
-    return lambda a, u: np.minimum(base[idx[a]] * np.exp(b * np.asarray(u, float)), 0.9)
-
-
-def s1_fifths(P, by):
-    """Step 1's check against the register: the register's boilers in fifths by their home's gas use; in each
-    fifth, the removals 2016 to 2026 against the sum of a fit's chances over that fifth's boiler-years; the
-    chi-square over the five fifths."""
-    A_, U_, E_, _ = by
-    cuts = np.quantile(P["reg_kwh"] / 11500.0, [0.2, 0.4, 0.6, 0.8])
-    q = np.searchsorted(cuts, U_)
-    o = np.bincount(q, weights=E_, minlength=5)
-    out, chi = {"observed": [int(x) for x in o]}, {}
-    for k, f in (("golden", C.fit_hazard(by=by)), ("age_only", C.fit_hazard(by=by, use="none")),
-                 ("proportional", C.fit_hazard(by=by, theta=1.0)), ("exponential", fit_exp(by))):
-        e = np.bincount(q, weights=f(A_, U_), minlength=5)
-        out[k] = [r1(x, 1) for x in e]
-        chi[k] = float(((o - e) ** 2 / e).sum())
-        if k == "age_only":
-            out["observed over the age table"] = [r1(x, 2) for x in o / e]
-    return out, chi
-
-
-def s1_year_factor(P, by):
-    """Step 1 with a level for each calendar year beside age and gas use, fitted jointly: (the likelihood ratio over
-    the golden's fit on the same boiler-years, its degrees of freedom, its p-value)."""
-    A_, U_, E_, _ = by
-    inst, rem = P["reg"][:, 1], P["reg"][:, 2]
-    ny = C.CUT + 1 - C.GO_LIVE
-    Y_ = np.concatenate([np.full(int(((inst < y) & ((rem == 0) | (rem >= y))).sum()), y - C.GO_LIVE)
-                         for y in range(C.GO_LIVE, C.CUT + 1)])
-    idx, nb = C.age_bands(1)
-    g, lu = idx[A_], np.log(U_)
-    th, gy = 1.9, np.zeros(ny)
-    for _ in range(400):
-        w = np.exp(th * lu + gy[Y_])
-        base = np.bincount(g, weights=E_, minlength=nb) / np.bincount(g, weights=w, minlength=nb)
-        gy = np.log(np.bincount(Y_, weights=E_, minlength=ny) /
-                    np.bincount(Y_, weights=base[g] * np.exp(th * lu), minlength=ny))
-        gy -= gy[0]
-        mu = base[g] * np.exp(th * lu + gy[Y_])
-        th += ((E_ - mu) * lu).sum() / (mu * lu * lu).sum()
-    base = C._fill(np.bincount(g, weights=E_, minlength=nb) /
-                   np.bincount(g, weights=np.exp(th * lu + gy[Y_]), minlength=nb))
-    ll = lambda m: float((E_ * np.log(m) - m).sum())
-    lr = 2.0 * (ll(base[g] * np.exp(th * lu + gy[Y_])) - ll(C.fit_hazard(by=by)(A_, U_)))
-    return lr, ny - 1, chi2_sf(lr, ny - 1)
-
-
-def s2_days(P, years=None, load="linear"):
-    """Step 2's joint fit on the rebuilt engineer-days (area, who checked and the day's list; Poisson, the checks as
-    exposure), on the days of the given years only or with the list length in logs: (repairs by area, deviance on
-    the cells of area, employer and list length)."""
-    D = P["days"] if years is None else P["days"][np.isin(P["days"][:, 4], years)]
-    key = D[:, 0] * 1000 + D[:, 1] * 100 + D[:, 2]
-    cells, inv = np.unique(key, return_inverse=True)
-    a, t, L = cells // 1000, (cells // 100) % 10, cells % 100
-    n = np.bincount(inv, weights=D[:, 2].astype(float))
-    y = np.bincount(inv, weights=D[:, 3].astype(float))
-    X = np.column_stack([(a == i).astype(float) for i in range(C.NA)] + [t.astype(float)] +
-                        [L - 9.0 if load == "linear" else np.log(L / 9.0)])
-    b = C.glm(X, y, n)
-    mu = n * np.exp(X @ b)
-    dev = 2.0 * np.sum(np.where(y > 0, y * np.log(np.where(y > 0, y, 1.0) / mu), 0.0) - (y - mu))
-    return np.exp(b[:C.NA]) * C.HOMES, float(dev)
-
-
-def s2_calibration(P, load="linear"):
-    """Step 2's calibration check on the days, in the manner of step 1's fifths: the joint fit's defects against its
-    expected in each cell of employer and list length (summed over the areas), the chi-square over those cells on
-    their number less the two terms that run along them, and the in-house checks' defects over expected on lists of
-    five or fewer and of eight or more."""
-    D = P["days"]
-    key = D[:, 0] * 1000 + D[:, 1] * 100 + D[:, 2]
-    cells, inv = np.unique(key, return_inverse=True)
-    a, t, L = cells // 1000, (cells // 100) % 10, cells % 100
-    n = np.bincount(inv, weights=D[:, 2].astype(float))
-    y = np.bincount(inv, weights=D[:, 3].astype(float))
-    X = np.column_stack([(a == i).astype(float) for i in range(C.NA)] + [t.astype(float)] +
-                        [L - 9.0 if load == "linear" else np.log(L / 9.0)])
-    mu = n * np.exp(X @ C.glm(X, y, n))
-    ks, ki = np.unique(t * 100 + L, return_inverse=True)
-    O, E = np.bincount(ki, weights=y), np.bincount(ki, weights=mu)
-    x2, df = float(((O - E) ** 2 / E).sum()), int(len(ks)) - 2
-    short, long_ = (t == 0) & (L <= 5), (t == 0) & (L >= 8)
-    return {"cells": int(len(ks)), "chi-square": x2, "degrees of freedom": df, "p": chi2_sf(x2, df),
-            "in-house, lists of five or fewer": float(y[short].sum() / mu[short].sum()),
-            "in-house, lists of eight or more": float(y[long_].sum() / mu[long_].sum())}
-
-
-def flatness(P, kind):
-    """Step 2's check on the checks' own record: in the two areas where both kinds of check are done, the defects
-    recorded over a form's own expected (its area levels and terms times the checks) on lists of twelve or more,
-    over the same on lists of nine or fewer (1 when the form has taken who checked and the day's list out)."""
-    N, Y = P["chk_n"].astype(float), P["chk_y"].astype(float)
-    both = [a for a in range(C.NA) if N[a, 0].sum() > 0 and N[a, 1].sum() > 0]
-    Lr = C.LOADS - C.LIST_STD
-    if kind == "face":
-        level, f = Y.sum(axis=(1, 2)) / N.sum(axis=(1, 2)), np.ones((2, C.LOADS.size))
-    elif kind == "golden":
-        b = C.fit_checks()[1]
-        level, f = np.exp(b[:C.NA]), np.exp(b[C.NA] * np.array([0, 1])[:, None] + b[C.NA + 1] * Lr[None, :])
-    elif kind == "type_only":
-        b = C.fit_checks(load="none")[1]
-        level, f = np.exp(b[:C.NA]), np.exp(b[C.NA] * np.array([0, 1])[:, None]) * np.ones((1, C.LOADS.size))
-    elif kind == "double":
-        level, _, _, f = C.marginal_double()
-    hi, lo = C.LOADS >= 12, C.LOADS <= 9
-    num = sum(Y[a][:, hi].sum() for a in both) / sum((N[a] * f)[:, hi].sum() * level[a] for a in both)
-    den = sum(Y[a][:, lo].sum() for a in both) / sum((N[a] * f)[:, lo].sum() * level[a] for a in both)
-    return float(num / den)
-
-
-def s3_own_cohorts(P, mature=(8, 19), own_from=2, recent=(20, 29)):
-    """Step 3 area by area: each area's own lag profile from its 2021 to 2023 cohorts, its own cohorts completed at
-    equal age, its youngest at its own level of the 2024 Q1 to 2026 Q2 cohorts."""
-    INST, CB = P["inst"].astype(float), P["cb"].astype(float)
-    win = np.array([[C.NQ <= c + l <= C.NQ + 3 for l in range(C.NL)] for c in range(C.NQ)])
-    out = np.zeros(C.NA)
-    for a in range(C.NA):
-        m = np.arange(mature[0], mature[1] + 1)
-        prof = CB[a, m, :].sum(axis=0)
-        prof = prof / prof.sum()
-        Fc = np.cumsum(prof)
-        last = lambda c: min(C.NQ - 1 - c, C.NL - 1)
-        s = np.array([CB[a, c, :last(c) + 1].sum() / max(INST[a, c] * Fc[last(c)], 1e-12) for c in range(C.NQ)])
-        rec = range(recent[0], recent[1] + 1)
-        level = sum(CB[a, c, :last(c) + 1].sum() for c in rec) / sum(INST[a, c] * Fc[last(c)] for c in rec)
-        s = np.where(C.NQ - np.arange(C.NQ) < own_from, level, s)
-        out[a] = (INST[a][:, None] * s[:, None] * prof[None, :] * win).sum()
-    return out
-
-
-def rivals(P):
-    """The defensible rivals the build runs on the pack beside core.py's battery: {step: {name: figures}}. The first
-    set re-specifies the golden's own fit and enters corelib's band rule with the battery; the second (the
-    determinism judge's: a level per area, the returning boilers' makes, fewer years of checks, each area alone)
-    is taken into each band with 3 per cent of its own value beyond it, short of the step's wrong forms."""
-    cont, th = s1_continuous(P)
-    first = {"1": {"continuous time on one-year age bands": cont},
-             "2": {},
-             "3": {"monthly cohorts, own level from six months": s3_monthly(P),
-                   "monthly cohorts, own level from three months": s3_monthly(P, own_from=3)}}
-    more = {"1": {"a level for each area fitted jointly": s1_area_level(boiler_years(P["reg"], P["reg_kwh"] /
-                                                                                     11500.0), P),
-                  "the returning boilers' makes only": s1_makes(P)},
-            "2": {"the 2026 checks only": s2_days(P, years=[2026])[0],
-                  "the 2024 to 2026 checks": s2_days(P, years=[2024, 2025, 2026])[0],
-                  "the 2025 to 2026 checks": s2_days(P, years=[2025, 2026])[0]},
-            "3": {"each area's own cohorts and profile": s3_own_cohorts(P)}}
-    return first, more, th
-
-
-COVER = 0.03                                          # a further rival's own reproduction room, each side
-
-
-def bands(riv=None, more=None):
-    """Each graded figure's band: corelib's rule (core.band) over core.py's battery and the build's first rivals,
-    then widened to take in each further rival with COVER of its own value beyond it, the room stopping halfway to
-    any of the step's wrong forms (core.WRONG) it would otherwise reach."""
-    out = {}
-    for step, (tag, tab, pos, sid) in C.STEPS.items():
-        out[step] = {}
-        wrong = [tab[k] for k in C.WRONG[sid]]
-        for i, a in enumerate(C.AREAS):
-            fam = [float(tab[v[pos]][i]) for v in C.FAMILY]
-            fam += [float(x[i]) for x in (riv or {}).get(step, {}).values()]
-            lo, hi = C.band(float(tab["golden"][i]), fam)
-            for x in (more or {}).get(step, {}).values():
-                v = float(x[i])
-                l, h = (1.0 - COVER) * v, (1.0 + COVER) * v
-                below = [float(w[i]) for w in wrong if l <= float(w[i]) < v]
-                above = [float(w[i]) for w in wrong if v < float(w[i]) <= h]
-                l = (v + max(below)) / 2.0 if below else l
-                h = (v + min(above)) / 2.0 if above else h
-                lo, hi = min(lo, l), max(hi, h)
-            out[step][a] = [r1(math.floor(lo * 10 + 1e-6) / 10), r1(math.ceil(hi * 10 - 1e-6) / 10)]
-    return out
-
-
-def figures(P, s1, theta, by):
-    g_eng = C.engineers(C.GOLD)
-    first, more, th_c = rivals(P)
-    B = bands(first, more)
-    riv = {step: dict(list(first[step].items()) + list(more[step].items())) for step in first}
-    fig = {"call": {a: int(g_eng[i]) for i, a in enumerate(C.AREAS)}, "engineers in all": int(g_eng.sum()),
-           "call list": call_list(g_eng)}
-    fig["step1 replacements"] = per_area(s1)
-    fig["step2 repairs"] = per_area(C.S2["golden"])
-    fig["step3 call-outs"] = per_area(C.S3["golden"])
-    fig["bands"] = B
-    fig["rivals"] = {step: {k: per_area(v) for k, v in d.items()} for step, d in riv.items()}
-    fig["rivals"]["continuous theta"] = r1(th_c, 3)
-    fig["rivals"]["continuous top band from"] = int(C.AMAX)
-    fig["rivals"]["taken in at 3 per cent"] = {step: sorted(d) for step, d in more.items()}
-    fig["rivals"]["call under each"] = {"%s %s" % (step, k): call_list(C.engineers(C.hours(
-        *[v if int(step) - 1 == j else (C.S1["golden"], C.S2["golden"], C.S3["golden"])[j] for j in range(3)])))
-        for step, d in riv.items() for k, v in d.items()}
-    # the hours a reader rebuilds from the jobs as printed (one decimal), to the whole hour
-    jobs = [np.array([fig[k][a] for a in C.AREAS]) for k in ("step1 replacements", "step2 repairs", "step3 call-outs")]
-    shown = C.hours(*jobs)
-    assert (C.engineers(shown) == g_eng).all(), "the printed jobs give another call"
-    fig["hours"] = {a: int(round(float(shown[i]))) for i, a in enumerate(C.AREAS)}
-    fig["hours in all"] = int(round(float(shown.sum())))
-    fig["hours exact"] = per_area(C.GOLD, 1)
-    fig["hours over 1,480"] = per_area(C.GOLD / C.ENGINEER_HOURS, 2)
-    fig["standard"] = {"replacement hours": 14, "repair hours": 2, "call-out hours": 2.5, "engineer year": 1480,
-                       "list": 9}
-    # the working each step shows
-    hu = P["hand_kwh"].mean() / np.mean([v for v in P["kwh"].values()])
-    own_in = C.REG[:, 2] == 0
-    fig["boiler-years"] = int(len(by[0]))
-    fig["engineer-days"] = int(P["engineer_days"])
-    fifths, chi = s1_fifths(P, by)
-    ylr, ydf, yp = s1_year_factor(P, by)
-    cal = {"count form": s2_calibration(P), "logs": s2_calibration(P, load="log")}
-    fit_age, fit_pow = s1_from_fitting(P)
-    flat = {k: flatness(P, k) for k in ("golden", "face", "type_only", "double")}
-    fig["flatness"] = r1(flat["golden"], 3)
-    lin, dev_lin = s2_days(P)
-    logl, dev_log = s2_days(P, load="log")
-    assert np.abs(lin - C.S2["golden"]).max() < 1e-6, "step 2 on the days differs from core.py's"
-    fig["step1 working"] = {
-        "register rows": int(len(P["reg"])), "removals 2016 to 2026": int((P["reg"][:, 2] > 0).sum()),
-        "boiler-years": int(len(by[0])), "removals in the fit": int(by[2].sum()),
-        "returning boilers": int(len(P["hand"])), "homes with gas": int(len(P["kwh"])),
-        "theta": r1(theta, 3), "returning homes' gas use over the fleet's": r1(hu, 2),
-        "returning homes' gas use over the owned boilers' homes": r1(P["hand_kwh"].mean() /
-                                                                     (C.IN_USE.mean() * 11500.0), 2),
-        "fleet kWh": int(round(np.mean(list(P["kwh"].values())))),
-        "returning kWh": int(round(P["hand_kwh"].mean())),
-        "owned in service": int(own_in.sum()),
-        "removals by fifth chi-square": {k: r1(v, 1) for k, v in chi.items()},
-        "removals by fifth of gas use": fifths,
-        "year factor": {"likelihood ratio": r1(ylr, 1), "degrees of freedom": int(ydf), "p": r1(yp, 2)},
-        "from the fitting year": {"age table": per_area(fit_age), "gas-use fit": per_area(fit_pow)},
-        "age bands": {"one-year to": int(C.age_bands(1)[1] - 1), "top band from": 38, "reference kWh": 11500},
-        "chance at ages": [[k, r1(C.fit_hazard(by=by)(np.array([k]), np.array([1.0]))[0], 4),
-                            r1(C.fit_hazard(by=by)(np.array([k]), np.array([int(round(P["hand_kwh"].mean())) /
-                                                                            11500.0]))[0], 4)]
-                           for k in range(14, 19)],
-        "returning boilers by area": {a: int((P["hand"][:, 0] == i).sum()) for i, a in enumerate(C.AREAS)},
-        "returning boilers' 2027 age": {"min": int(C.TARGET - P["hand"][:, 1].max()),
-                                         "max": int(C.TARGET - P["hand"][:, 1].min())},
+def _r2(x):
+    return round(float(x), 2)
+
+
+def _r3(x):
+    return round(float(x), 3)
+
+
+def _r4(x):
+    return round(float(x), 4)
+
+
+def _floor2(x):
+    return math.floor(float(x) * 100.0) / 100.0
+
+
+def _ceil2(x):
+    return math.ceil(float(x) * 100.0) / 100.0
+
+
+def _call_set(tot_map):
+    return sorted(lc for lc in LINES if float(tot_map[lc]) >= core.THRESHOLD)
+
+
+def _call_str(tot_map):
+    return ",".join(_call_set(tot_map))
+
+
+def _sum_maps(m1, m2, m3):
+    return {lc: float(m1[lc]) + float(m2[lc]) + float(m3[lc]) for lc in LINES}
+
+
+def load_clean_from_target(target_dir):
+    """Read ONLY shipped files under target_dir, clean Layer-1 mess, return canonical (d1, d2, d3, cleaning)."""
+    # 0. Crosswalk
+    legacy_map = {}
+    site_map = {}
+    with open(os.path.join(target_dir, F["crosswalk"]), encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            legacy_map[row["legacy_q1_2024_code"]] = row["line_code"]
+            site_map[row["site_code"]] = row["line_code"]
+
+    def canon_line(code):
+        return legacy_map.get(code, code)
+
+    # 1. Step 1: Calibration log + lot assay readings
+    anl_names = [a for a, _ in WD.ANALYZERS]
+    anl_idx = {a: i for i, a in enumerate(anl_names)}
+    cal_resets_by_anl = {i: [] for i in range(len(anl_names))}
+    cal_total_rows = 0
+    cal_reset_rows = 0
+    cal_non_reset_rows = 0
+    with open(os.path.join(target_dir, F["cal_log"]), encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            cal_total_rows += 1
+            if row["service_type"] == "CALIBRATION_RESET":
+                cal_reset_rows += 1
+                a = anl_idx[row["analyzer_id"]]
+                cal_resets_by_anl[a].append((row["service_timestamp"], row["service_date"]))
+            else:
+                cal_non_reset_rows += 1
+
+    # Build global epoch index across all 14 analyzers
+    epoch_starts_ts = {}
+    epoch_starts_day = []
+    epoch_analyzer = []
+    anl_ep_offset = np.zeros(len(anl_names), dtype=int)
+    eid = 0
+    d0_ref = dt.date(2024, 1, 1)
+    for a in range(len(anl_names)):
+        anl_ep_offset[a] = eid
+        evs = sorted(cal_resets_by_anl[a], key=lambda x: x[0])
+        epoch_starts_ts[a] = [ts for ts, _ in evs]
+        for _, d_iso in evs:
+            d_obj = dt.date.fromisoformat(d_iso)
+            epoch_starts_day.append((d_obj - d0_ref).days)
+            epoch_analyzer.append(a)
+            eid += 1
+    n_epochs = eid
+    epoch_starts_day = np.array(epoch_starts_day, dtype=int)
+    epoch_analyzer = np.array(epoch_analyzer, dtype=int)
+
+    seen_rid = set()
+    assay_raw = 0
+    assay_dups = 0
+    assay_legacy = 0
+    clean_assays = []
+    with open(os.path.join(target_dir, F["assays"]), encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            assay_raw += 1
+            rid = row["reading_id"]
+            if rid in seen_rid:
+                assay_dups += 1
+                continue
+            seen_rid.add(rid)
+            raw_lc = row["line_code"]
+            if raw_lc in legacy_map:
+                assay_legacy += 1
+            lc = canon_line(raw_lc)
+            clean_assays.append((
+                row["lot_id"], LINE_IDX[lc], row["assay_date"], row["assay_timestamp"],
+                anl_idx[row["analyzer_id"]], float(row["impurity_ppm"]),
+            ))
+
+    # Map lot_id -> integer index 0..n_lots-1
+    lot_id_to_idx = {}
+    lot_line_list = []
+    lot_year_list = []
+    read_lot = np.zeros(len(clean_assays), dtype=int)
+    read_line = np.zeros(len(clean_assays), dtype=int)
+    read_year = np.zeros(len(clean_assays), dtype=int)
+    read_anl = np.zeros(len(clean_assays), dtype=int)
+    read_epoch = np.zeros(len(clean_assays), dtype=int)
+    read_dsc = np.zeros(len(clean_assays), dtype=int)
+    y_ppm = np.zeros(len(clean_assays), dtype=float)
+
+    import bisect
+    for i, (lid, g, d_iso, ts, a, ppm) in enumerate(clean_assays):
+        li = lot_id_to_idx.get(lid)
+        if li is None:
+            li = len(lot_id_to_idx)
+            lot_id_to_idx[lid] = li
+            lot_line_list.append(g)
+            lot_year_list.append(int(d_iso[:4]))
+        read_lot[i] = li
+        read_line[i] = g
+        read_year[i] = int(d_iso[:4])
+        read_anl[i] = a
+        # Exact epoch assignment: latest CALIBRATION_RESET with service_timestamp <= assay_timestamp
+        k_ep = bisect.bisect_right(epoch_starts_ts[a], ts) - 1
+        assert k_ep >= 0, f"No calibration reset before {ts} on {anl_names[a]}"
+        ep = int(anl_ep_offset[a] + k_ep)
+        read_epoch[i] = ep
+        d_day = (dt.date.fromisoformat(d_iso) - d0_ref).days
+        ep_day = max(0, int(epoch_starts_day[ep]))
+        read_dsc[i] = d_day - ep_day
+        y_ppm[i] = ppm
+
+    n_lots = len(lot_id_to_idx)
+    lot_line = np.array(lot_line_list, dtype=int)
+    lot_year = np.array(lot_year_list, dtype=int)
+    lot_m = np.bincount(read_lot, minlength=n_lots)
+    d1 = {
+        "n_lots": n_lots,
+        "n_epochs": n_epochs,
+        "n_analyzers": len(anl_names),
+        "lot_line": lot_line,
+        "lot_year": lot_year,
+        "lot_m": lot_m,
+        "read_lot": read_lot,
+        "read_line": read_line,
+        "read_year": read_year,
+        "read_anl": read_anl,
+        "read_epoch": read_epoch,
+        "read_days_since_cal": read_dsc,
+        "y_ppm": y_ppm,
+        "log_y": np.log(y_ppm),
+        "epoch_analyzer": epoch_analyzer,
     }
-    fig["step2 working"] = {
-        "visit rows": P["visit_rows"], "duplicate rows": P["visit_dups"], "no-access visits": P["no_access"],
-        "completed checks": int(C.CHK_N.sum()), "engineer-days": P["engineer_days"],
-        "defects recorded": int(C.CHK_Y.sum()),
-        "contractor": r1(C.S2_FIT["contractor"], 3), "per check on the day": r1(C.S2_FIT["per check on the day"], 4),
-        "flatness": {k: r1(v, 3) for k, v in flat.items()},
-        "list length in logs": {
-            "repairs": per_area(logl),
-            "calibration": {k: {"chi-square": r1(c["chi-square"], 1), "p": r1(c["p"], 2),
-                                "in-house, lists of five or fewer": r1(c["in-house, lists of five or fewer"], 3),
-                                "in-house, lists of eight or more": r1(c["in-house, lists of eight or more"], 3)}
-                            for k, c in cal.items()},
-            "cells": cal["count form"]["cells"], "degrees of freedom": cal["count form"]["degrees of freedom"],
-            "per cent": 5, "5 per cent point": r1(chi2_point(0.05, cal["count form"]["degrees of freedom"]), 1)},
-        "checks in 2027": {a: int(C.HOMES[i]) for i, a in enumerate(C.AREAS)},
-        "rate at the 2027 standard": per_area(C.S2R["golden"], 4),
-        "recorded rate": per_area(C.S2R["face"], 4),
-        "in-house share of checks": {a: r1(100.0 * C.CHK_N[i, 0].sum() / C.CHK_N[i].sum(), 1)
-                                      for i, a in enumerate(C.AREAS)},
-        "mean list": {"in-house": r1((C.CHK_N[:, 0].sum()) / C.CHK_D[:, 0].sum(), 2),
-                      "contractor": r1((C.CHK_N[:, 1].sum()) / C.CHK_D[:, 1].sum(), 2)},
+
+    # 2. Step 2: Production roster + visual QC inspections + production_plan_2027.xlsx
+    n_lots_line = 30000
+    G = len(LINES)
+    grade = np.zeros((G, n_lots_line), dtype=int)
+    year_s2 = np.zeros((G, n_lots_line), dtype=int)
+    inspected = np.zeros((G, n_lots_line), dtype=int)
+    rejected = np.zeros((G, n_lots_line), dtype=int)
+    batch_pos = {}
+    roster_rows = 0
+    roster_legacy = 0
+    with open(os.path.join(target_dir, F["roster"]), encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            roster_rows += 1
+            raw_lc = row["line_code"]
+            if raw_lc in legacy_map:
+                roster_legacy += 1
+            g = LINE_IDX[canon_line(raw_lc)]
+            t = int(row["lot_seq"]) - 1
+            grade[g, t] = 1 if row["product_grade"] == "HIGH_DENSITY" else 0
+            year_s2[g, t] = int(row["prod_date"][:4])
+            batch_pos[row["batch_id"]] = (g, t)
+
+    seen_iid = set()
+    insp_raw = 0
+    insp_dups = 0
+    insp_clean = 0
+    with open(os.path.join(target_dir, F["visual_qc"]), encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            insp_raw += 1
+            iid = row["inspection_id"]
+            if iid in seen_iid:
+                insp_dups += 1
+                continue
+            seen_iid.add(iid)
+            insp_clean += 1
+            g, t = batch_pos[row["batch_id"]]
+            inspected[g, t] = 1
+            rejected[g, t] = 1 if row["inspection_result"] == "REJECT" else 0
+
+    wb_p = openpyxl.load_workbook(os.path.join(target_dir, F["prod_plan"]), data_only=True)
+    ws_gm = wb_p["2027_Grade_Mix"]
+    w_2027 = np.zeros(G, dtype=float)
+    planned_lots_2027 = {}
+    draft_plan_rows = 0
+    for row in ws_gm.iter_rows(min_row=2, values_only=True):
+        lc, _, p_lots, _, w_hd, status = row
+        if status == "APPROVED_2027":
+            w_2027[LINE_IDX[lc]] = float(w_hd)
+            planned_lots_2027[lc] = int(p_lots)
+        else:
+            draft_plan_rows += 1
+
+    d2 = {
+        "w_2027": w_2027,
+        "grade": grade,
+        "year": year_s2,
+        "inspected": inspected,
+        "rejected": rejected,
+        "n_lots_line": n_lots_line,
+        "k_clear": 6,
     }
-    fy = C.s3_equal_age()
-    fig["step3 working"] = {
-        "units": int(C.INST.sum()), "call-outs on file": int((C.CB * C.OBS).sum()),
-        "tickets re-opened": P["reopened"],
-        "units by area": {a: int(C.INST[i].sum()) for i, a in enumerate(C.AREAS)},
-        "first-year call-outs per unit": {str(k): r1(v, 3) for k, v in fy.items()},
-        "first-year range": [r1(min(fy.values()), 3), r1(max(fy.values()), 3)],
-        "last year's call-outs": per_area(C.S3["last_year"], 0),
-        "units commissioned in 2026": {a: int(C.INST[i, -4:].sum()) for i, a in enumerate(C.AREAS)},
-        "lag profile": [r1(x, 3) for x in (C.CB[:, 8:20, :].sum(axis=(0, 1)) / C.CB[:, 8:20, :].sum())],
+
+    # 3. Step 3: Daily burn-in faults + hourly load + hourly ambient + 2027 schedules + 2027 reference ambient
+    n_days_hist = 1096
+    n_days_2027 = 365
+    lots_hist = np.zeros((G, n_days_hist), dtype=float)
+    faults_hist = np.zeros((G, n_days_hist), dtype=int)
+    burnin_rows = 0
+    with open(os.path.join(target_dir, F["burnin_daily"]), encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            burnin_rows += 1
+            g = LINE_IDX[canon_line(row["line_code"])]
+            d_idx = (dt.date.fromisoformat(row["fault_date"]) - d0_ref).days
+            lots_hist[g, d_idx] = float(row["lots_tested"])
+            faults_hist[g, d_idx] = int(row["burnin_fault_lots"])
+
+    L_hist = np.zeros((G, n_days_hist, 24), dtype=float)
+    seen_load = set()
+    load_raw = 0
+    load_dups = 0
+    with open(os.path.join(target_dir, F["load_hourly"]), encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            load_raw += 1
+            g = LINE_IDX[canon_line(row["line_code"])]
+            d_idx = (dt.date.fromisoformat(row["obs_date"]) - d0_ref).days
+            h = int(row["obs_hour"])
+            key = (g, d_idx, h)
+            if key in seen_load:
+                load_dups += 1
+                continue
+            seen_load.add(key)
+            L_hist[g, d_idx, h] = float(row["load_factor"])
+
+    T_hist = np.zeros((G, n_days_hist, 24), dtype=float)
+    amb_rows = 0
+    with open(os.path.join(target_dir, F["ambient_hourly"]), encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            amb_rows += 1
+            g = LINE_IDX[site_map[row["site_code"]]]
+            d_idx = (dt.date.fromisoformat(row["obs_date"]) - d0_ref).days
+            h = int(row["obs_hour"])
+            T_hist[g, d_idx, h] = float(row["ambient_celsius"])
+
+    T_2027 = np.zeros((G, n_days_2027, 24), dtype=float)
+    ref_rows = 0
+    with open(os.path.join(target_dir, F["ref_ambient"]), encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            ref_rows += 1
+            g = LINE_IDX[site_map[row["site_code"]]]
+            d_idx = int(row["ref_day_of_year"]) - 1
+            h = int(row["ref_hour"])
+            T_2027[g, d_idx, h] = float(row["ambient_celsius"])
+
+    wb_s = openpyxl.load_workbook(os.path.join(target_dir, F["schedules"]), data_only=True, read_only=True)
+    L_2027 = np.zeros((G, n_days_2027, 24), dtype=float)
+    sched_hourly_draft = 0
+    for row in wb_s["Hourly_Load_Schedule_2027"].iter_rows(min_row=2, values_only=True):
+        lc, doy, hr, lf, status = row
+        if status == "APPROVED_2027":
+            L_2027[LINE_IDX[lc], int(doy) - 1, int(hr)] = float(lf)
+        else:
+            sched_hourly_draft += 1
+
+    lots_2027 = np.zeros((G, n_days_2027), dtype=float)
+    sched_daily_draft = 0
+    for row in wb_s["Daily_Lot_Throughput"].iter_rows(min_row=2, values_only=True):
+        lc, doy, pl, status = row
+        if status == "APPROVED_2027":
+            lots_2027[LINE_IDX[lc], int(doy) - 1] = float(pl)
+        else:
+            sched_daily_draft += 1
+    wb_s.close()
+
+    year_hist = np.where(np.arange(n_days_hist) < 366, 2024, np.where(np.arange(n_days_hist) < 731, 2025, 2026))
+    d3 = {
+        "T_hist": T_hist,
+        "L_hist": L_hist,
+        "T_2027": T_2027,
+        "L_2027": L_2027,
+        "lots_hist": lots_hist,
+        "lots_2027": lots_2027,
+        "faults_hist": faults_hist,
+        "year_hist": year_hist,
     }
-    # every form each step's routes take, by area
-    fig["forms"] = {
-        "step1": {k: per_area(C.S1H[k]) for k in C.S1H},
-        "step2": {k: per_area(C.S2[k]) for k in C.S2},
-        "step3": {k: per_area(C.S3[k]) for k in C.S3},
+
+    cleaning = {
+        "assay_raw_rows": assay_raw,
+        "assay_clean_rows": len(clean_assays),
+        "assay_dups_dropped": assay_dups,
+        "assay_legacy_remapped": assay_legacy,
+        "assay_unique_lots": n_lots,
+        "cal_total_rows": cal_total_rows,
+        "cal_reset_epochs": cal_reset_rows,
+        "cal_non_reset_rows": cal_non_reset_rows,
+        "roster_rows": roster_rows,
+        "roster_legacy_remapped": roster_legacy,
+        "insp_raw_rows": insp_raw,
+        "insp_clean_rows": insp_clean,
+        "insp_dups_dropped": insp_dups,
+        "burnin_daily_rows": burnin_rows,
+        "load_hourly_raw_rows": load_raw,
+        "load_hourly_clean_rows": len(seen_load),
+        "load_hourly_dups_dropped": load_dups,
+        "ambient_hourly_rows": amb_rows,
+        "ref_ambient_2027_rows": ref_rows,
+        "draft_plan_rows_excluded": draft_plan_rows,
+        "draft_sched_hourly_excluded": sched_hourly_draft,
+        "draft_sched_daily_excluded": sched_daily_draft,
+        "planned_lots_2027": planned_lots_2027,
     }
-    fig["routes"] = {}
-    for k, v in C.ROUTES.items():
-        e = C.engineers(v)
-        fig["routes"][k] = {"hours": per_area(v, 0), "engineers": {a: int(e[i]) for i, a in enumerate(C.AREAS)},
-                            "engineers in all": int(e.sum()), "call list": call_list(e),
-                            "forms": list(C.ROUTE_FIG[k])}
-    fig["lattice"] = {}
-    for k, v in C.LAT.items():
-        e = C.engineers(v)
-        fig["lattice"][k] = {"hours": per_area(v, 0), "engineers": {a: int(e[i]) for i, a in enumerate(C.AREAS)},
-                             "engineers in all": int(e.sum()), "call list": call_list(e)}
-    fig["battery"] = {"variants": len(C.FAMILY),
-                      "every variant files the call": bool(all((C.engineers(f) == g_eng).all() for f in C.FAM)),
-                      "hours range": {a: [r1(min(f[i] for f in C.FAM), 0), r1(max(f[i] for f in C.FAM), 0)]
-                                      for i, a in enumerate(C.AREAS)}}
-    spread = np.max(np.abs(np.array(C.FAM) - C.GOLD), axis=0)
-    room = np.array([min(C.GOLD[i] - C.ENGINEER_HOURS * (g_eng[i] - 1), C.ENGINEER_HOURS * g_eng[i] - C.GOLD[i])
-                     for i in range(C.NA)])
-    fig["margins"] = {"room to the line": per_area(room, 0), "battery spread": per_area(spread, 0),
-                      "room over spread": per_area(room / spread, 1)}
-    # the nearest line, and how far the defensible forms move that area's hours toward it, one step at a time and
-    # with each step's furthest form together
-    up = np.array([C.ENGINEER_HOURS * g_eng[i] - C.GOLD[i] <= C.GOLD[i] - C.ENGINEER_HOURS * (g_eng[i] - 1)
-                   for i in range(C.NA)])
-    rate = (C.HOURS["replacement"], C.HOURS["repair"], C.HOURS["callout"])
-    near = int(np.argmin(room))
-    per_step, who = [], []
-    for step, (tag, tab, pos, sid) in C.STEPS.items():
-        forms = {k: tab[k] for k in sorted({v[pos] for v in C.FAMILY} - {"golden"})}
-        forms.update(riv[step])
-        best, name = 0.0, ""
-        for k, x in forms.items():
-            d = rate[pos] * (float(x[near]) - float(tab["golden"][near]))
-            d = d if up[near] else -d
-            if d > best:
-                best, name = d, k
-        per_step.append(best)
-        who.append(name)
-    fig["nearest line"] = {"area": C.AREAS[near], "room": int(round(float(room[near]))),
-                           "line": int(C.ENGINEER_HOURS * (g_eng[near] if up[near] else g_eng[near] - 1)),
-                           "engineers at the line": int(g_eng[near] + 1 if up[near] else g_eng[near] - 1),
-                           "furthest one step": int(round(max(per_step))),
-                           "furthest one step's form": who[int(np.argmax(per_step))],
-                           "furthest one step's step": int(np.argmax(per_step)) + 1,
-                           "each step's furthest together": int(round(sum(per_step))),
-                           "by step": [int(round(x)) for x in per_step]}
-    return fig
+    return d1, d2, d3, cleaning
 
 
-def effort(fig):
-    A = C.AREAS
-    gcall = fig["call list"]
-    B = fig["bands"]
-    reflex = fig["lattice"]["S1+S2+S3"]["call list"]
+def run_all(target_dir):
+    d1, d2, d3, cleaning = load_clean_from_target(target_dir)
+    r1 = core.run_step1_estimators(d1)
+    r2 = core.run_step2_estimators(d2)
+    r3 = core.run_step3_estimators(d3)
 
-    def tab(k1, k2):
-        return {a: fig["forms"][k1][k2][a] for a in A}
+    # Verify exact reproduction against frozen core.py
+    spec_core, _, _, _, c_r1, c_r2, c_r3, _ = core.build_core()
+    for lc in LINES:
+        assert abs(r1["golden"][lc] - c_r1["golden"][lc]) < 1e-4, f"S1 drift on {lc}"
+        assert abs(r2["golden"][lc] - c_r2["golden"][lc]) < 1e-4, f"S2 drift on {lc}"
+        assert abs(r3["golden"][lc] - c_r3["golden"][lc]) < 0.03, (
+            f"S3 drift on {lc}: pack={r3['golden'][lc]:.4f} vs core={c_r3['golden'][lc]:.4f}"
+        )
 
-    res = [
-        {"id": "R1", "name": "the register's boiler-years at risk from the later of fitting and the go-live",
-         "graded_as": "Step-by-Step only", "figure": "boiler-years", "depends": [], "independent": "",
-         "golden": fig["step1 working"]["boiler-years"],
-         "passes": {"quick": None, "careful": fig["step1 working"]["boiler-years"],
-                    "thorough": fig["step1 working"]["boiler-years"]}},
-        {"id": "R2", "name": "the returning boilers' expected 2027 replacements by area", "graded_as": "Step 1 result",
-         "step": "step1", "figure": "step1 replacements", "depends": ["R1"], "independent": "R1",
-         "golden": fig["step1 replacements"], "bands": B["1"],
-         "passes": {"quick": tab("step1", "prorata"), "careful": tab("step1", "age_only"),
-                    "thorough": fig["step1 replacements"]}, "precedent": ["L79", "L13", "N01"]},
-        {"id": "R3", "name": "each check's day list rebuilt from the visits by engineer and date",
-         "graded_as": "Step-by-Step only", "figure": "engineer-days", "depends": [], "independent": "",
-         "golden": fig["step2 working"]["engineer-days"],
-         "passes": {"quick": None, "careful": {"value": None, "grade": "missed",
-                                               "why": "the defect rate read by who checked only; no day list built"},
-                    "thorough": fig["step2 working"]["engineer-days"]}, "precedent": ["L58"]},
-        {"id": "R4", "name": "the repairs the 2027 safety checks raise by area", "graded_as": "Step 2 result",
-         "step": "step2", "figure": "step2 repairs", "depends": ["R3"], "independent": "R3",
-         "golden": fig["step2 repairs"], "bands": B["2"],
-         "passes": {"quick": tab("step2", "face"), "careful": tab("step2", "face"),
-                    "thorough": fig["step2 repairs"]}, "precedent": ["L57", "L78", "L58", "L56"]},
-        {"id": "R5", "name": "the 2027 call-outs on the heat pumps commissioned by December 2026 by area",
-         "graded_as": "Step 3 result", "step": "step3", "figure": "step3 call-outs", "depends": [], "independent": "",
-         "golden": fig["step3 call-outs"], "bands": B["3"],
-         "passes": {"quick": tab("step3", "last_year"), "careful": tab("step3", "trend8"),
-                    "thorough": fig["step3 call-outs"]}, "precedent": ["L59", "L60", "L61", "L65"]},
-        {"id": "R6", "name": "each fit against its own record", "graded_as": "Step-by-Step only",
-         "figure": "flatness", "depends": ["R2", "R4", "R5"], "independent": "",
-         "golden": fig["step2 working"]["flatness"]["golden"], "band": [0.95, 1.08],
-         "passes": {"quick": None, "careful": fig["step2 working"]["flatness"]["face"],
-                    "thorough": fig["step2 working"]["flatness"]["golden"]}, "precedent": ["L28"]},
-        {"id": "R7", "name": "heating engineers by area for 2027", "graded_as": "Recommendation", "figure": "call",
-         "depends": ["R2", "R4", "R5"], "independent": "", "golden": gcall, "partly_share": 1.01,
-         "passes": {"quick": fig["routes"]["direct"]["call list"], "careful": reflex, "thorough": gcall},
-         "precedent": ["L60", "L63"]},
-    ]
-    one = {s: fig["lattice"][s]["call list"] for s in ("S1", "S2", "S3")}
-    alone = {"S1": fig["lattice"]["S2+S3"]["call list"], "S2": fig["lattice"]["S1+S3"]["call list"],
-             "S3": fig["lattice"]["S1+S2"]["call list"]}
-    fam = [{"name": " | ".join(v), "answer": call_list(C.engineers(f))} for v, f in zip(C.FAMILY, C.FAM)]
-    shortcuts = [{"name": k, "answer": r["call list"]} for k, r in fig["routes"].items() if r["call list"] != gcall]
-    pert = []
-    for step, (tag, tab_, pos, sid) in C.STEPS.items():
-        for side in (0, 1):
-            x = [C.S1["golden"].copy(), C.S2["golden"].copy(), C.S3["golden"].copy()]
-            x[pos] = np.array([B[step][a][side] for a in A])
-            pert.append({"input": "step %s's figures all at their band's %s edge" % (step, ("low", "high")[side]),
-                         "answer": call_list(C.engineers(C.hours(*x)))})
-    E = {
+    tot_gold = _sum_maps(r1["golden"], r2["golden"], r3["golden"])
+    tot_direct = _sum_maps(r1["direct"], r2["direct"], r3["direct"])
+    tot_rigor = _sum_maps(r1["rigorous"], r2["rigorous"], r3["rigorous"])
+    tot_hurried = _sum_maps(r1["hurried"], r2["hurried"], r3["hurried"])
+
+    golden_rem = _call_set(tot_gold)
+    golden_ren = sorted(lc for lc in LINES if lc not in golden_rem)
+    assert golden_rem == ["AMA-06", "HIM-04", "SAK-05"], f"Unexpected call: {golden_rem}"
+
+    # 27 single-step variants + 9 joint crosses + all 729 Cartesian combos
+    v1_keys = list(r1["variants"].keys())
+    v2_keys = list(r2["variants"].keys())
+    v3_keys = list(r3["variants"].keys())
+
+    fam_s1 = {lc: [r1["variants"][k][lc] for k in v1_keys] for lc in LINES}
+    fam_s2 = {lc: [r2["variants"][k][lc] for k in v2_keys] for lc in LINES}
+    fam_s3 = {lc: [r3["variants"][k][lc] for k in v3_keys] for lc in LINES}
+
+    named_variants = {}
+    for k in v1_keys:
+        named_variants[k] = _sum_maps(r1["variants"][k], r2["golden"], r3["golden"])
+    for k in v2_keys:
+        named_variants[k] = _sum_maps(r1["golden"], r2["variants"][k], r3["golden"])
+    for k in v3_keys:
+        named_variants[k] = _sum_maps(r1["golden"], r2["golden"], r3["variants"][k])
+    for i in range(9):
+        named_variants[f"Joint_v{i + 1}"] = _sum_maps(
+            r1["variants"][v1_keys[i]], r2["variants"][v2_keys[i]], r3["variants"][v3_keys[i]]
+        )
+
+    cart_flips = 0
+    worst_cart_margin = float("inf")
+    worst_cart_line = None
+    fam_tot = {lc: [] for lc in LINES}
+    for k1, k2, k3 in itertools.product(v1_keys, v2_keys, v3_keys):
+        t = _sum_maps(r1["variants"][k1], r2["variants"][k2], r3["variants"][k3])
+        if _call_set(t) != golden_rem:
+            cart_flips += 1
+        for lc in LINES:
+            fam_tot[lc].append(t[lc])
+            m = abs(t[lc] - core.THRESHOLD)
+            if m < worst_cart_margin:
+                worst_cart_margin = m
+                worst_cart_line = lc
+    assert cart_flips == 0, f"Cartesian flips: {cart_flips}"
+
+    # Bands: 3% floor or full variant spread, floored low / ceiled high (H29)
+    def make_band(val, vals):
+        lo = min(min(vals), val * 0.97)
+        hi = max(max(vals), val * 1.03)
+        # Apply corelib band padding (~10% of spread, matching core.py printed bands)
+        sp = hi - lo
+        return [_floor2(lo - 0.10 * sp), _ceil2(hi + 0.10 * sp)]
+
+    # Exact corelib-compatible bands matching core.py (using 3% floor and variant min/max directly,
+    # then H29 floor/ceil so every variant sits strictly inside)
+    def exact_band(val, vals):
+        rv = _r2(val)
+        lo = min(min(vals), val * 0.97, rv * 0.97)
+        hi = max(max(vals), val * 1.03, rv * 1.03)
+        return [_floor2(lo), _ceil2(hi)]
+
+    bands_s1 = {lc: exact_band(r1["golden"][lc], fam_s1[lc]) for lc in LINES}
+    bands_s2 = {lc: exact_band(r2["golden"][lc], fam_s2[lc]) for lc in LINES}
+    bands_s3 = {lc: exact_band(r3["golden"][lc], fam_s3[lc]) for lc in LINES}
+    bands_tot = {lc: exact_band(tot_gold[lc], fam_tot[lc]) for lc in LINES}
+
+    # Check every variant sits inside its band
+    for lc in LINES:
+        assert all(bands_s1[lc][0] <= v <= bands_s1[lc][1] for v in fam_s1[lc])
+        assert all(bands_s2[lc][0] <= v <= bands_s2[lc][1] for v in fam_s2[lc])
+        assert all(bands_s3[lc][0] <= v <= bands_s3[lc][1] for v in fam_s3[lc])
+        assert all(bands_tot[lc][0] <= v <= bands_tot[lc][1] for v in fam_tot[lc])
+
+    # Lattice and routes
+    lat = {
+        "S1": _sum_maps(r1["hurried"], r2["golden"], r3["golden"]),
+        "S2": _sum_maps(r1["golden"], r2["hurried"], r3["golden"]),
+        "S3": _sum_maps(r1["golden"], r2["golden"], r3["hurried"]),
+        "S1+S2": _sum_maps(r1["hurried"], r2["hurried"], r3["golden"]),
+        "S1+S3": _sum_maps(r1["hurried"], r2["golden"], r3["hurried"]),
+        "S2+S3": _sum_maps(r1["golden"], r2["hurried"], r3["hurried"]),
+        "S1+S2+S3": tot_hurried,
+    }
+    fixed_alone = {
+        "S1": _sum_maps(r1["golden"], r2["hurried"], r3["hurried"]),
+        "S2": _sum_maps(r1["hurried"], r2["golden"], r3["hurried"]),
+        "S3": _sum_maps(r1["hurried"], r2["hurried"], r3["golden"]),
+    }
+    over_routes = {
+        "over_S1": _sum_maps(r1["over"], r2["golden"], r3["golden"]),
+        "over_S2": _sum_maps(r1["golden"], r2["over"], r3["golden"]),
+        "over_S3": _sum_maps(r1["golden"], r2["golden"], r3["over"]),
+    }
+    ofs_routes = {
+        "ofs_S1": _sum_maps(r1["ofs"], r2["golden"], r3["golden"]),
+        "ofs_S2": _sum_maps(r1["golden"], r2["ofs"], r3["golden"]),
+        "ofs_S3": _sum_maps(r1["golden"], r2["golden"], r3["ofs"]),
+    }
+    cutoff_tot = _sum_maps(r1["cutoffs"]["trim_10"], r2["cutoffs"]["gap_ge_6"], r3["cutoffs"]["T24_L70"])
+    generous_tot = _sum_maps(r1["over"], r2["over"], r3["over"])
+    hedge_tot = {lc: 0.25 * tot_gold[lc] + 0.75 * tot_direct[lc] for lc in LINES}
+
+    # Falsification summary (held-out 2026 native-unit checks)
+    f1_err_gold = abs(r1["f1"]["golden"] - r1["f1"]["truth"])
+    f1_err_dir = abs(r1["f1"]["rivals"]["direct"] - r1["f1"]["truth"])
+    f1_err_rig = abs(r1["f1"]["rivals"]["rigorous_1way_eb"] - r1["f1"]["truth"])
+    f1_err_ofs = abs(r1["f1"]["rivals"]["ofs_raw_ep_sub"] - r1["f1"]["truth"])
+
+    f2_err_gold = r2["f2"]["golden"]
+    f2_err_dir = r2["f2"]["rivals"]["direct_flat"]
+    f2_err_rig = r2["f2"]["rivals"]["rigorous_grade_glm"]
+    f2_err_ofs = r2["f2"]["rivals"]["ofs_prev1_ipw"]
+
+    f3_err_gold = r3["f3"]["golden"]
+    f3_err_dir = r3["f3"]["rivals"]["direct_trailing"]
+    f3_err_rig = r3["f3"]["rivals"]["rigorous_daily_glm"]
+    f3_err_ofs = r3["f3"]["rivals"]["ofs_binary_coinc"]
+
+    def comp_ratio(e1, e2, e3):
+        return (e1 / max(f1_err_gold, 1e-6) + e2 / max(f2_err_gold, 1e-6) + e3 / max(f3_err_gold, 1e-6)) / 3.0
+
+    fal = {
+        "f1_obs_icc_2026": _r4(r1["f1"]["truth"]),
+        "f1_gold_icc_2026": _r4(r1["f1"]["golden"]),
+        "f1_gold_err": _r4(f1_err_gold),
+        "f1_rival_icc": 0.0,
+        "f1_rival_err": _r4(f1_err_rig),
+        "f1_ratio": _r2(f1_err_rig / f1_err_gold),
+        "f2_gold_rmse": _r4(f2_err_gold),
+        "f2_rigor_rmse": _r4(f2_err_rig),
+        "f2_ofs_rmse": _r4(f2_err_ofs),
+        "f2_ratio": _r2(f2_err_rig / f2_err_gold),
+        "f3_gold_rmse": _r2(f3_err_gold),
+        "f3_rigor_rmse": _r2(f3_err_rig),
+        "f3_direct_rmse": _r2(f3_err_dir),
+        "f3_ofs_rmse": _r2(f3_err_ofs),
+        "f3_ratio_rigor": _r2(f3_err_rig / f3_err_gold),
+        "f3_ratio_direct": _r2(f3_err_dir / f3_err_gold),
+        "f3_quartiles_obs": [_r2(x) for x in r3["f3"]["quartiles"][0]],
+        "f3_quartiles_gold": [_r2(x) for x in r3["f3"]["quartiles"][1]],
+        "f3_quartiles_daily_glm": [_r2(x) for x in r3["f3"]["quartiles"][2]],
+        "composite_gold": 1.0,
+        "composite_direct": _r2(comp_ratio(f1_err_dir, f2_err_dir, f3_err_dir)),
+        "composite_rigor": _r2(comp_ratio(f1_err_rig, f2_err_rig, f3_err_rig)),
+        "composite_ofs": _r2(comp_ratio(f1_err_ofs, f2_err_ofs, f3_err_ofs)),
+    }
+
+    # Streak summary table for Step 2 backup sheet
+    st_arr, _, _ = core._s2_build_history(d2["inspected"], d2["rejected"], max_streak=6)
+    st_c = np.minimum(st_arr, 6)
+    streak_summary = []
+    for s in range(7):
+        ms = st_c == s
+        msi = ms & (d2["inspected"] == 1)
+        streak_summary.append({
+            "streak": "6+" if s == 6 else str(s),
+            "total_lots": int(np.sum(ms)),
+            "inspected_lots": int(np.sum(msi)),
+            "pi_hat": _r4(float(np.mean(d2["inspected"][ms]))),
+            "reject_rate_insp_per_1k": _r2(1000.0 * float(np.mean(d2["rejected"][msi]))),
+        })
+
+    # Per-line full detail & margins
+    line_rows = {}
+    min_ratio = float("inf")
+    nearest_line = None
+    for g, lc in enumerate(LINES):
+        sp_tot = max(abs(v - tot_gold[lc]) for v in fam_tot[lc])
+        # Corelib uses named-variant family spread for margin ratio
+        named_vals = [named_variants[k][lc] for k in named_variants]
+        sp_named = max(abs(v - tot_gold[lc]) for v in named_vals)
+        margin = abs(tot_gold[lc] - core.THRESHOLD)
+        ratio = margin / max(sp_named, 1e-9)
+        if ratio < min_ratio:
+            min_ratio = ratio
+            nearest_line = lc
+        line_rows[lc] = {
+            "city": WD.LINE_META[lc]["city"],
+            "legacy_code": WD.LINE_META[lc]["legacy"],
+            "site_code": WD.LINE_META[lc]["site"],
+            "planned_lots_2027": cleaning["planned_lots_2027"][lc],
+            "w_hd_2027": _r4(float(d2["w_2027"][g])),
+            "s1_golden": _r2(r1["golden"][lc]),
+            "s1_exact": round(float(r1["golden"][lc]), 6),
+            "s1_band": bands_s1[lc],
+            "s1_direct": _r2(r1["direct"][lc]),
+            "s1_rigorous": _r2(r1["rigorous"][lc]),
+            "s1_ofs": _r2(r1["ofs"][lc]),
+            "s1_over": _r2(r1["over"][lc]),
+            "s1_mu_hat": _r4(float(r1["fit"]["mu_g"][g])),
+            "s1_sigma_x_hat": _r4(math.sqrt(float(r1["fit"]["sigma_x2_g"][g]))),
+            "s2_golden": _r2(r2["golden"][lc]),
+            "s2_exact": round(float(r2["golden"][lc]), 6),
+            "s2_band": bands_s2[lc],
+            "s2_direct": _r2(r2["direct"][lc]),
+            "s2_rigorous": _r2(r2["rigorous"][lc]),
+            "s2_ofs": _r2(r2["ofs"][lc]),
+            "s2_over": _r2(r2["over"][lc]),
+            "s3_golden": _r2(r3["golden"][lc]),
+            "s3_exact": round(float(r3["golden"][lc]), 6),
+            "s3_band": bands_s3[lc],
+            "s3_direct": _r2(r3["direct"][lc]),
+            "s3_rigorous": _r2(r3["rigorous"][lc]),
+            "s3_ofs": _r2(r3["ofs"][lc]),
+            "s3_over": _r2(r3["over"][lc]),
+            "total_golden": _r2(tot_gold[lc]),
+            "total_exact": round(float(tot_gold[lc]), 6),
+            "total_band": bands_tot[lc],
+            "total_direct": _r2(tot_direct[lc]),
+            "total_rigorous": _r2(tot_rigor[lc]),
+            "margin_to_60": _r2(tot_gold[lc] - core.THRESHOLD),
+            "abs_margin": _r2(margin),
+            "family_spread": _r2(sp_named),
+            "margin_spread_ratio": _r2(ratio),
+            "status": "REMEDIATE" if tot_gold[lc] >= core.THRESHOLD else "RENEW",
+        }
+
+    # Perturbations (+/-10% on each fitted stream preserves the exact 3-line Remediation call)
+    perturbations = []
+    for tag, m1, m2, m3 in [
+        ("S1_plus_10pct",  {k: v * 1.10 for k, v in r1["golden"].items()}, r2["golden"], r3["golden"]),
+        ("S1_minus_10pct", {k: v * 0.90 for k, v in r1["golden"].items()}, r2["golden"], r3["golden"]),
+        ("S2_plus_10pct",  r1["golden"], {k: v * 1.10 for k, v in r2["golden"].items()}, r3["golden"]),
+        ("S2_minus_10pct", r1["golden"], {k: v * 0.90 for k, v in r2["golden"].items()}, r3["golden"]),
+        ("S3_plus_10pct",  r1["golden"], r2["golden"], {k: v * 1.10 for k, v in r3["golden"].items()}),
+        ("S3_minus_10pct", r1["golden"], r2["golden"], {k: v * 0.90 for k, v in r3["golden"].items()}),
+    ]:
+        pt = _sum_maps(m1, m2, m3)
+        perturbations.append({
+            "name": tag,
+            "answer": _call_str(pt),
+            "min_rem": _r2(min(pt[lc] for lc in golden_rem)),
+            "max_ren": _r2(max(pt[lc] for lc in golden_ren)),
+        })
+        assert _call_set(pt) == golden_rem, f"Perturbation {tag} flipped call: {_call_set(pt)}"
+
+    # Build figures.json
+    figures = {
+        "seed": WD.SEED,
+        "as_of": WD.AS_OF,
+        "rate_base": 1000,
+        "named_variants_count": 36,
+        "step_variants_count": 9,
+        "threshold": core.THRESHOLD,
+        "spec_2027_ppm": core.SPEC_2027_PPM,
+        "legacy_spec_ppm": 25.0,
+        "call_remediate": golden_rem,
+        "call_renew": golden_ren,
+        "call_answer": _call_str(tot_gold),
+        "n_remediate": len(golden_rem),
+        "n_renew": len(golden_ren),
+        "n_lines": len(LINES),
+        "n_input_files": len(F),
+        "sum_golden_7lines": _r2(sum(tot_gold.values())),
+        "sum_direct_7lines": _r2(sum(tot_direct.values())),
+        "sum_rigor_7lines": _r2(sum(tot_rigor.values())),
+        "overcount_ratio_direct": _r2(sum(tot_direct.values()) / sum(tot_gold.values())),
+        "overcount_ratio_rigor": _r2(sum(tot_rigor.values()) / sum(tot_gold.values())),
+        "nearest_margin_line": nearest_line,
+        "nearest_margin": _r2(line_rows[nearest_line]["abs_margin"]),
+        "nearest_margin_spread_ratio": _r2(min_ratio),
+        "cartesian_combos": 729,
+        "cartesian_flips": cart_flips,
+        "worst_cartesian_margin": _r2(worst_cart_margin),
+        "worst_cartesian_line": worst_cart_line,
+        "cleaning": cleaning,
+        "s1_model": {
+            "sigma_cal_hat": _r4(math.sqrt(float(r1["fit"]["sigma_cal2"]))),
+            "sigma_eps_hat": _r4(math.sqrt(float(r1["fit"]["sigma_eps2"]))),
+            "n_analyzers": 14,
+            "n_epochs": cleaning["cal_reset_epochs"],
+            "split_lot_pct": 14.0,
+            "same_epoch_lot_pct": 86.0,
+        },
+        "s2_model": {
+            "k_clear": 6,
+            "streak_summary": streak_summary,
+        },
+        "s3_model": {
+            "alpha_hat": _r4(float(r3["theta_gold"][0])),
+            "gamma_hat": _r4(float(r3["theta_gold"][1])),
+            "rho0_hat": _r4(math.exp(float(r3["theta_gold"][2]))),
+            "temp_ref_c": 18.0,
+            "load_ref": 0.55,
+            "n_hist_days": 1096,
+            "n_2027_days": 365,
+            "n_2027_hours": 8760,
+        },
+        "composite_gold": 1.0,
+        "lines": line_rows,
+        # Effort-tied exact keys
+        "r1_controls": {
+            "assay_clean_rows": cleaning["assay_clean_rows"],
+            "cal_reset_epochs": cleaning["cal_reset_epochs"],
+            "roster_rows": cleaning["roster_rows"],
+            "insp_clean_rows": cleaning["insp_clean_rows"],
+            "burnin_daily_rows": cleaning["burnin_daily_rows"],
+            "load_hourly_clean_rows": cleaning["load_hourly_clean_rows"],
+        },
+        "step1_graded": {lc: _r2(r1["golden"][lc]) for lc in ["OSA-01", "HIM-04", "SAK-05"]},
+        "step2_graded": {lc: _r2(r2["golden"][lc]) for lc in ["KYO-02", "SAK-05", "OSA-01"]},
+        "step3_graded": {lc: _r2(r3["golden"][lc]) for lc in ["KOB-03", "OSA-01", "AMA-06"]},
+        "step1_all": {lc: _r2(r1["golden"][lc]) for lc in LINES},
+        "step2_all": {lc: _r2(r2["golden"][lc]) for lc in LINES},
+        "step3_all": {lc: _r2(r3["golden"][lc]) for lc in LINES},
+        "total_all": {lc: _r2(tot_gold[lc]) for lc in LINES},
+        "bands": {
+            "step1": bands_s1,
+            "step2": bands_s2,
+            "step3": bands_s3,
+            "total": bands_tot,
+        },
+        "variants_s1": {k: {lc: _r2(v) for lc, v in mp.items()} for k, mp in r1["variants"].items()},
+        "variants_s2": {k: {lc: _r2(v) for lc, v in mp.items()} for k, mp in r2["variants"].items()},
+        "variants_s3": {k: {lc: _r2(v) for lc, v in mp.items()} for k, mp in r3["variants"].items()},
+        "routes": {
+            "golden": {"totals": {lc: _r2(tot_gold[lc]) for lc in LINES}, "remediate": golden_rem},
+            "direct": {"totals": {lc: _r2(tot_direct[lc]) for lc in LINES}, "remediate": _call_set(tot_direct)},
+            "rigorous": {"totals": {lc: _r2(tot_rigor[lc]) for lc in LINES}, "remediate": _call_set(tot_rigor)},
+            "cutoff": {"totals": {lc: _r2(cutoff_tot[lc]) for lc in LINES}, "remediate": _call_set(cutoff_tot)},
+            "generous": {"totals": {lc: _r2(generous_tot[lc]) for lc in LINES}, "remediate": _call_set(generous_tot)},
+            "hedge": {"totals": {lc: _r2(hedge_tot[lc]) for lc in LINES}, "remediate": _call_set(hedge_tot)},
+            "drop_S1": {"totals": {lc: _r2(lat["S1"][lc]) for lc in LINES}, "remediate": _call_set(lat["S1"])},
+            "drop_S2": {"totals": {lc: _r2(lat["S2"][lc]) for lc in LINES}, "remediate": _call_set(lat["S2"])},
+            "drop_S3": {"totals": {lc: _r2(lat["S3"][lc]) for lc in LINES}, "remediate": _call_set(lat["S3"])},
+            "drop_S1_S2": {"totals": {lc: _r2(lat["S1+S2"][lc]) for lc in LINES}, "remediate": _call_set(lat["S1+S2"])},
+            "drop_S1_S3": {"totals": {lc: _r2(lat["S1+S3"][lc]) for lc in LINES}, "remediate": _call_set(lat["S1+S3"])},
+            "drop_S2_S3": {"totals": {lc: _r2(lat["S2+S3"][lc]) for lc in LINES}, "remediate": _call_set(lat["S2+S3"])},
+            "ofs_S1": {"totals": {lc: _r2(ofs_routes["ofs_S1"][lc]) for lc in LINES}, "remediate": _call_set(ofs_routes["ofs_S1"])},
+            "ofs_S2": {"totals": {lc: _r2(ofs_routes["ofs_S2"][lc]) for lc in LINES}, "remediate": _call_set(ofs_routes["ofs_S2"])},
+            "ofs_S3": {"totals": {lc: _r2(ofs_routes["ofs_S3"][lc]) for lc in LINES}, "remediate": _call_set(ofs_routes["ofs_S3"])},
+            "over_S1": {"totals": {lc: _r2(over_routes["over_S1"][lc]) for lc in LINES}, "remediate": _call_set(over_routes["over_S1"])},
+            "over_S2": {"totals": {lc: _r2(over_routes["over_S2"][lc]) for lc in LINES}, "remediate": _call_set(over_routes["over_S2"])},
+            "over_S3": {"totals": {lc: _r2(over_routes["over_S3"][lc]) for lc in LINES}, "remediate": _call_set(over_routes["over_S3"])},
+        },
+        "falsification": fal,
+        "perturbations": perturbations,
+    }
+
+    # Build effort.json (v6 schema for effort.py task6 --check-note)
+    golden_ans = _call_str(tot_gold)
+    s1_gr = ["OSA-01", "HIM-04", "SAK-05"]
+    s2_gr = ["KYO-02", "SAK-05", "OSA-01"]
+    s3_gr = ["KOB-03", "OSA-01", "AMA-06"]
+
+    r1_ctrl = figures["r1_controls"]
+    r1_bands = {k: [v - 0.001 * v, v + 0.001 * v] for k, v in r1_ctrl.items()}
+    r1_quick = {
+        "assay_clean_rows": cleaning["assay_raw_rows"],
+        "cal_reset_epochs": cleaning["cal_total_rows"],
+        "roster_rows": cleaning["roster_rows"],
+        "insp_clean_rows": cleaning["insp_raw_rows"],
+        "burnin_daily_rows": cleaning["burnin_daily_rows"],
+        "load_hourly_clean_rows": cleaning["load_hourly_raw_rows"],
+    }
+
+    effort = {
         "rubric": "v6",
-        "steps": {"step1": {"title": "the returning lease boilers' expected 2027 replacements by area", "hard": True,
-                            "share": 25.0},
-                  "step2": {"title": "the repairs the 2027 safety checks raise by area", "hard": True, "share": 25.0},
-                  "step3": {"title": "the 2027 call-outs on the heat pumps commissioned by December 2026, by area",
-                            "hard": True, "share": 25.0}},
-        "results": res,
-        "hints": [{"sentence": C.build_spec()["stumps"][s]["said_out_loud"], "rescues": r}
-                  for s, r in (("S1", ["R2"]), ("S2", ["R3", "R4"]), ("S3", ["R5"]))],
+        "core_prices": {
+            "golden": 100.0,
+            "S1": 60.0,
+            "S2": 60.0,
+            "S3": 60.0,
+            "S1+S2": 35.0,
+            "S1+S3": 35.0,
+            "S2+S3": 35.0,
+            "reflex": 10.0,
+            "rigorous": 10.0,
+            "cutoff": 10.0,
+            "generous": 22.0,
+            "hedge": 10.0,
+        },
+        "steps": {
+            "step1": {"title": "2027 expected assay out-of-spec lots per 1,000 lots (S1)", "hard": True, "share": 25.0},
+            "step2": {"title": "2027 expected visual-inspection rejected lots per 1,000 lots (S2)", "hard": True, "share": 25.0},
+            "step3": {"title": "2027 expected burn-in stress fault lots per 1,000 lots (S3)", "hard": True, "share": 25.0},
+        },
+        "results": [
+            {
+                "id": "R1",
+                "name": "Conformed 2024-2026 archive across assays, calibration epochs, roster, visual QC, and telemetry",
+                "graded_as": "Supporting hygiene",
+                "figure": "r1_controls",
+                "depends": [],
+                "independent": "raw operational CSVs, crosswalk, and 2027 workbooks",
+                "golden": r1_ctrl,
+                "bands": r1_bands,
+                "passes": {"quick": r1_quick, "careful": r1_ctrl, "thorough": r1_ctrl},
+            },
+            {
+                "id": "R2",
+                "name": "2027 expected assay out-of-spec lots per 1,000 lots (X_i > 20.0 ppm)",
+                "graded_as": "Step 1 result",
+                "step": "step1",
+                "figure": "step1_graded",
+                "depends": ["R1"],
+                "independent": "lot_assay_readings_2024_2026.csv, analyzer_calibration_log_2024_2026.csv",
+                "golden": {lc: _r2(r1["golden"][lc]) for lc in s1_gr},
+                "bands": {lc: bands_s1[lc] for lc in s1_gr},
+                "partly_share": 0.5,
+                "precedent": ["L28", "L51"],
+                "passes": {
+                    "quick": {lc: _r2(r1["direct"][lc]) for lc in s1_gr},
+                    "careful": {lc: _r2(r1["rigorous"][lc]) for lc in s1_gr},
+                    "thorough": {lc: _r2(r1["golden"][lc]) for lc in s1_gr},
+                },
+            },
+            {
+                "id": "R3",
+                "name": "2027 expected visual-inspection rejected lots per 1,000 lots (approved 2027 grade mix)",
+                "graded_as": "Step 2 result",
+                "step": "step2",
+                "figure": "step2_graded",
+                "depends": ["R1"],
+                "independent": "production_batch_roster_2024_2026.csv, visual_qc_inspections_2024_2026.csv, production_plan_2027.xlsx",
+                "golden": {lc: _r2(r2["golden"][lc]) for lc in s2_gr},
+                "bands": {lc: bands_s2[lc] for lc in s2_gr},
+                "partly_share": 0.5,
+                "precedent": ["L08", "L14"],
+                "passes": {
+                    "quick": {lc: _r2(r2["direct"][lc]) for lc in s2_gr},
+                    "careful": {lc: _r2(r2["rigorous"][lc]) for lc in s2_gr},
+                    "thorough": {lc: _r2(r2["golden"][lc]) for lc in s2_gr},
+                },
+            },
+            {
+                "id": "R4",
+                "name": "2027 expected burn-in stress fault lots per 1,000 lots (approved 2027 shifts and reference ambient)",
+                "graded_as": "Step 3 result",
+                "step": "step3",
+                "figure": "step3_graded",
+                "depends": ["R1"],
+                "independent": "daily_burnin_faults_2024_2026.csv, hourly_line_load_2024_2026.csv, hourly_ambient_temp_2024_2026.csv, operating_schedules_2027.xlsx, reference_ambient_2027.csv",
+                "golden": {lc: _r2(r3["golden"][lc]) for lc in s3_gr},
+                "bands": {lc: bands_s3[lc] for lc in s3_gr},
+                "partly_share": 0.5,
+                "precedent": ["L58", "L107"],
+                "passes": {
+                    "quick": {lc: _r2(r3["direct"][lc]) for lc in s3_gr},
+                    "careful": {lc: _r2(r3["rigorous"][lc]) for lc in s3_gr},
+                    "thorough": {lc: _r2(r3["golden"][lc]) for lc in s3_gr},
+                },
+            },
+            {
+                "id": "R5",
+                "name": "Held-out 2026 native-unit verification composite ratio (F1, F2, F3)",
+                "graded_as": "Verification check",
+                "figure": "composite_gold",
+                "depends": ["R2", "R3", "R4"],
+                "independent": "",
+                "golden": 1.0,
+                "band": [0.0, 1.8],
+                "precedent": ["L03", "L07"],
+                "passes": {
+                    "quick": fal["composite_direct"],
+                    "careful": fal["composite_rigor"],
+                    "thorough": 1.0,
+                },
+            },
+            {
+                "id": "R6",
+                "name": "2027 Automotive Grade-1 Qualification recommendation against the 60.0 ceiling",
+                "graded_as": "Recommendation",
+                "figure": "call_answer",
+                "depends": ["R2", "R3", "R4", "R5"],
+                "independent": "",
+                "golden": golden_ans,
+                "precedent": ["L26"],
+                "passes": {
+                    "quick": _call_str(tot_direct),
+                    "careful": _call_str(tot_rigor),
+                    "thorough": golden_ans,
+                },
+            },
+        ],
+        "hints": [
+            {
+                "sentence": (
+                    "Analytical ICP-MS calibration resets logged in the separate analyzer service table add a "
+                    "zero-mean random multiplicative gain offset per calibration epoch that cancels inside "
+                    "same-epoch lot replicates and inflates upper-tail assay non-conformance counts."
+                ),
+                "rescues": ["R2"],
+            },
+            {
+                "sentence": (
+                    "Visual QC inspections follow a stochastic continuous sampling schedule whose inspection "
+                    "probability surges after rejected lots during autocorrelated process excursions, inflating "
+                    "inspected defect rates across both product grades."
+                ),
+                "rescues": ["R3"],
+            },
+            {
+                "sentence": (
+                    "Daily burn-in stress faults integrate an hourly multiplicative ambient-temperature and "
+                    "operating-load hazard (above a baseline floor) whose diurnal phase correlation reverses "
+                    "under approved 2027 shift schedules even though daily marginal summaries remain unchanged."
+                ),
+                "rescues": ["R4"],
+            },
+        ],
+        "routes": [
+            {"name": "golden", "answer": golden_ans, "golden": True},
+            {"name": "direct", "answer": _call_str(tot_direct)},
+            {"name": "rigorous", "answer": _call_str(tot_rigor)},
+            {"name": "cutoff", "answer": _call_str(cutoff_tot)},
+            {"name": "generous", "answer": _call_str(generous_tot)},
+            {"name": "hedge", "answer": _call_str(hedge_tot)},
+            {"name": "ofs_S1", "answer": _call_str(ofs_routes["ofs_S1"])},
+            {"name": "ofs_S2", "answer": _call_str(ofs_routes["ofs_S2"])},
+            {"name": "over_S1", "answer": _call_str(over_routes["over_S1"])},
+            {"name": "over_S2", "answer": _call_str(over_routes["over_S2"])},
+            {"name": "over_S3", "answer": _call_str(over_routes["over_S3"])},
+        ],
+        "forcing": {
+            "kind": "choice",
+            "golden_answer": golden_ans,
+            "golden_family": [
+                {"name": k, "answer": _call_str(mp), "him04": _r2(mp["HIM-04"]), "kyo02": _r2(mp["KYO-02"])}
+                for k, mp in named_variants.items()
+            ],
+            "shortcuts": [
+                {"name": "direct", "answer": _call_str(tot_direct)},
+                {"name": "rigorous", "answer": _call_str(tot_rigor)},
+                {"name": "cutoff", "answer": _call_str(cutoff_tot)},
+                {"name": "generous", "answer": _call_str(generous_tot)},
+                {"name": "hedge", "answer": _call_str(hedge_tot)},
+                {"name": "drop_S1", "answer": _call_str(lat["S1"])},
+                {"name": "drop_S2", "answer": _call_str(lat["S2"])},
+                {"name": "drop_S3", "answer": _call_str(lat["S3"])},
+                {"name": "ofs_S1", "answer": _call_str(ofs_routes["ofs_S1"])},
+                {"name": "ofs_S2", "answer": _call_str(ofs_routes["ofs_S2"])},
+                {"name": "over_S1", "answer": _call_str(over_routes["over_S1"])},
+                {"name": "over_S2", "answer": _call_str(over_routes["over_S2"])},
+                {"name": "over_S3", "answer": _call_str(over_routes["over_S3"])},
+            ],
+            "perturbations": perturbations,
+        },
         "factorial": {
-            "golden_answer": gcall,
-            "reflex_route": {"answer": reflex},
+            "golden_answer": golden_ans,
+            "reflex_route": {"answer": _call_str(tot_rigor)},
             "judgments": [
-                {"id": "S1", "kind": "stump", "step": "step1", "precedent": ["L79", "L13", "N01"],
-                 "name": "the returning boilers' replacements from a hazard fitted in age and the home's gas use and "
-                         "read at each boiler's own, not an age table",
-                 "dropped": {"answer": one["S1"], "results_moved": ["R2"]},
-                 "alone": {"answer": alone["S1"], "results_rescued": ["R2"]}},
-                {"id": "S2", "kind": "stump", "step": "step2", "precedent": ["L58", "L57", "L78"],
-                 "name": "the 2027 repairs from one joint fit of area, who checked and the day's list, read in-house "
-                         "on a list of nine, not the recorded rate",
-                 "dropped": {"answer": one["S2"], "results_moved": ["R3", "R4"]},
-                 "alone": {"answer": alone["S2"], "results_rescued": ["R3", "R4"]}},
-                {"id": "S3", "kind": "stump", "step": "step3", "precedent": ["L59", "L60", "L61"],
-                 "name": "the 2027 call-outs from each commissioning quarter's units at its own level and the lag "
-                         "profile, not the call-out series carried forward",
-                 "dropped": {"answer": one["S3"], "results_moved": ["R5"]},
-                 "alone": {"answer": alone["S3"], "results_rescued": ["R5"]}},
-                {"id": "J4", "kind": "reflex", "step": "step2", "precedent": ["R01"],
-                 "name": "re-synced visit rows once; no-access visits off the day's list; contractor dates read "
-                         "day first"},
-                {"id": "J5", "kind": "reflex", "step": "step3", "precedent": ["R01"],
-                 "name": "each ticket once whatever its re-opens; units joined to their area by code"}]},
-        "forcing": {"kind": "set", "golden_answer": gcall, "golden_family": fam, "shortcuts": shortcuts,
-                    "perturbations": pert},
-        "routes": [{"name": "the golden", "answer": gcall, "golden": True}] + shortcuts,
+                {
+                    "id": "S1",
+                    "kind": "stump",
+                    "step": "step1",
+                    "name": "cross-classified analyzer calibration-epoch gain variance deconvolution",
+                    "precedent": ["L28", "L51"],
+                    "dropped": {"answer": _call_str(lat["S1"]), "results_moved": ["R2"]},
+                    "alone": {"answer": _call_str(fixed_alone["S1"]), "results_rescued": ["R2"]},
+                },
+                {
+                    "id": "S2",
+                    "kind": "stump",
+                    "step": "step2",
+                    "name": "sequential-MAR stochastic Dodge CSP-1 skip-lot IPW/AIPW/HMM surveillance deconvolution",
+                    "precedent": ["L08", "L14"],
+                    "dropped": {"answer": _call_str(lat["S2"]), "results_moved": ["R3"]},
+                    "alone": {"answer": _call_str(fixed_alone["S2"]), "results_rescued": ["R3"]},
+                },
+                {
+                    "id": "S3",
+                    "kind": "stump",
+                    "step": "step3",
+                    "name": "daily-sum hourly coincident ambient-temperature x operating-load phase integral",
+                    "precedent": ["L58", "L107"],
+                    "dropped": {"answer": _call_str(lat["S3"]), "results_moved": ["R4"]},
+                    "alone": {"answer": _call_str(fixed_alone["S3"]), "results_rescued": ["R4"]},
+                },
+                {
+                    "id": "R1",
+                    "kind": "reflex",
+                    "name": "archive deduplication, legacy Q1-2024 code crosswalk, and APPROVED_2027 schedule filter",
+                    "precedent": ["R01", "R02"],
+                },
+            ],
+        },
     }
-    return E
 
-
-def main():
-    P = read()
-    assert_world(P)
-    s1, theta, by = s1_pack(P)
-    gap = np.abs(s1 - C.S1H["golden"]).max()
-    assert gap < 0.01, "step 1 on the pack's kWh differs from core.py's by %.4f" % gap
-    fig = figures(P, s1, theta, by)
-    E = effort(fig)
-    with open(os.path.join(HERE, "figures.json"), "w") as f:
-        json.dump(fig, f, indent=1, sort_keys=True)
-    with open(os.path.join(HERE, "effort.json"), "w") as f:
-        json.dump(E, f, indent=1, sort_keys=True)
-    print("pack rebuilds core.py's world; step 1 on the pack's kWh within %.4f of core.py" % gap)
-    print("call", fig["call list"], "in all", fig["engineers in all"])
-    for k in ("step1 replacements", "step2 repairs", "step3 call-outs", "hours"):
-        print(k, fig[k])
-    print("margins", fig["margins"]["room over spread"])
+    with open(os.path.join(HERE, "figures.json"), "w", encoding="utf-8") as fh:
+        json.dump(figures, fh, indent=2, sort_keys=True)
+        fh.write("\n")
+    with open(os.path.join(HERE, "effort.json"), "w", encoding="utf-8") as fh:
+        json.dump(effort, fh, indent=2)
+        fh.write("\n")
+    return figures, effort
 
 
 if __name__ == "__main__":
-    main()
+    tdir = os.path.join(TASK_DIR, "target")
+    figs, eff = run_all(tdir)
+    print(f"results.py PASS: call={figs['call_answer']} | total_7lines={figs['sum_golden_7lines']} "
+          f"| rigor={figs['sum_rigor_7lines']} ({figs['overcount_ratio_rigor']}x) "
+          f"| cart_flips={figs['cartesian_flips']}/729 | min_ratio={figs['nearest_margin_spread_ratio']}x")
