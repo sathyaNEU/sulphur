@@ -2288,6 +2288,14 @@
    "move": "commissioning-cohort-by-age NHPP detecting an abrupt 3-year observation cutoff, commissioning-year quality tiers beating calendar year by AIC, burn-in decay, and zero-install programme closure when the commissioning register and closure letter ship directly",
    "source": "task6/runs/arch8_round1_run1.md (architecture 8 platform run 1 pasted 2026-12-09)",
    "quote": "Every ticket age runs 1-1,085 days and stops abruptly at ~1,080 days (~36 months)... Cohort, not calendar year, won: cohort AIC 9,988.3 vs calendar 10,054.6... Quality steps: A 2019-21 baseline, B 2022 (coef 0.356), C 2023-26 (0.574)... Observed phase rates fall from A 0.4731 / B 0.7030 / C 0.8622 at months 0-7 to 0.0426 / 0.0623 / 0.0751 at months 24-35"
+  },
+  {
+   "id": "R124",
+   "kind": "reflex",
+   "class": "missingness-measurement",
+   "move": "interval-censored outage likelihood between known-good points (inspection rounds) with a per-passage report chance by AIS class (general and pilot) fitted jointly with a seasonal hazard on the nightly traffic, dating each unmonitored outage from its failure night rather than its report, plus never-reported spells open at year end, when the rounds, the nightly AIS counts by class and the fault reports all ship",
+   "source": "task33/runs/run1.md (architecture 2 platform run 1 pasted 2026-12-10)",
+   "quote": "Fit a detection-corrected interval likelihood rather than raw reported outage counts, because North Arm's low traffic makes observed frequency detection-driven... per-passage report probabilities 0.023177 general and 0.174739 pilot... average dark hours were start-to-repair, not report-to-repair... filtered lights with no later event to 30 September to add expected never-reported failures"
   }
  ]
 }
