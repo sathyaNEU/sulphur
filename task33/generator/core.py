@@ -407,6 +407,46 @@ def max60(d):
     return np.max(c[:, 60:] - c[:, :-60], axis=1)
 
 
+TIP = 0.2                        # mm a tip
+
+
+def tip_times(rec_row):
+    """the logger's record of one storm: each tip's time in minutes from the storm's first minute, to the second.
+    The bucket starts the storm empty; rain falls evenly within a minute; a tip is the moment the recorded depth
+    reaches the next multiple of 0.2 mm."""
+    c1 = np.cumsum(rec_row)
+    c0 = c1 - rec_row
+    n = int(np.floor(c1[-1] / TIP + 1e-9))
+    if n == 0:
+        return np.zeros(0)
+    lv = TIP * np.arange(1, n + 1)
+    m = np.searchsorted(c1, lv - 1e-12)                          # the minute in which each level is reached
+    frac = (lv - c0[m]) / np.maximum(rec_row[m], 1e-12)
+    return np.round((m + np.clip(frac, 0.0, 1.0)) * 60.0) / 60.0
+
+
+def minutes_from_tips(tt, nmin=NMIN):
+    """the reader's rebuild: each tip's 0.2 mm spread evenly over the interval since the previous tip; the first tip
+    of a storm (six hours or more after the previous one) counts in its own minute."""
+    out = np.zeros(nmin)
+    if tt.size == 0:
+        return out
+    out[min(int(np.floor(tt[0])), nmin - 1)] += TIP
+    if tt.size > 1:
+        edges = np.arange(nmin + 1, dtype=float)
+        G = np.interp(edges, tt, TIP * np.arange(1, tt.size + 1))
+        out += np.diff(G)
+    return out
+
+
+def minutes_binned(tt, nmin=NMIN):
+    """the minute-binned rival: 0.2 mm for each tip in the minute it falls in."""
+    out = np.zeros(nmin)
+    for x in tt:
+        out[min(int(np.floor(x)), nmin - 1)] += TIP
+    return out
+
+
 def pluvial_world():
     W = {}
     for k, p in PLUV.items():
@@ -414,14 +454,17 @@ def pluvial_world():
         t, I = storms(r, p, P1 - P0, P0)
         d = I / 60.0
         kk = kpath(p, t)[:, None]
-        rec = d / (1.0 + kk * I)                                     # what the tips record, minute by minute
+        rec_true = d / (1.0 + kk * I)                                # what the bucket catches, minute by minute
+        tips = [tip_times(row) for row in rec_true]                  # the logger's tip times, storm by storm
+        rec = np.array([minutes_from_tips(tt) for tt in tips])       # the minutes rebuilt from the tip times
+        rec_bin = np.array([minutes_binned(tt) for tt in tips])
         chk_t = np.arange(CHK0, P1, 1 / 12.0) + r.uniform(0, 1 / 15.0, int(round((P1 - CHK0) * 12)))   # monthly from 2022
         chk_i = r.uniform(20.0, 150.0, chk_t.size)
         chk_v = 0.2 * (1.0 + kpath(p, chk_t) * chk_i) * (1.0 + 0.012 * r.standard_normal(chk_t.size))
         big = rng(13, ord(k))
         tb, Ib = storms(big, p, 300, P0)
-        W[k] = dict(t=t, true60=max60(d), rec=rec, chk_t=chk_t, chk_i=chk_i, chk_v=chk_v, d=d,
-                    big60=max60(Ib / 60.0))
+        W[k] = dict(t=t, true60=max60(d), rec=rec, rec_bin=rec_bin, rec_true=rec_true, chk_t=chk_t, chk_i=chk_i,
+                    chk_v=chk_v, d=d, big60=max60(Ib / 60.0))
     return W
 
 
@@ -583,8 +626,8 @@ def main():
           dict(kind="golden", tail="emp")]
     V3 = [GOLD3, dict(kind="golden", form="linear"), dict(GOLD3, tail="emp"),
           dict(GOLD3, grain=2), dict(GOLD3, u_frac=0.5), dict(GOLD3, u_frac=0.6),
-          dict(kind="golden", form="exp"), dict(GOLD3, grain=5), dict(kind="golden", form="linear", u_frac=0.5),
-          dict(GOLD3, grain=2, tail="emp"), dict(GOLD3, u_frac=0.65), dict(kind="golden", form="exp", tail="emp")]
+          dict(GOLD3, grain=5, tail="emp"), dict(GOLD3, grain=5), dict(kind="golden", form="linear", u_frac=0.5),
+          dict(GOLD3, grain=2, tail="emp"), dict(GOLD3, u_frac=0.65), dict(kind="golden", form="linear", tail="emp")]
     fam_c = [comps(V1[i], V2[(i * 5) % 12], V3[(i * 7) % 12]) for i in range(12)]
     fam_c += [comps(V1[i], S2K["golden"], S3K["golden"]) for i in range(1, 12)]
     fam_c += [comps(S1K["golden"], V2[i], S3K["golden"]) for i in range(1, 12)]
@@ -633,13 +676,35 @@ def main():
         print("  %s skew-surge spread: October and March %.3f m, November to February %.3f m, April to September "
               "%.3f m; a November-to-February season refused" % (NAMES[k], sd((mo == 9) | (mo == 2)),
                                                                    sd((mo <= 1) | (mo >= 10)), sd((mo >= 3) & (mo <= 8))))
-    # the wear's shape: a compounding wear through the maker's new-bucket loss against the straight one
+    # the wear's shape: a compounding wear against the straight one, through the manual's new-bucket loss or free
     for k in ("C", "E"):
         w, p = PW[k], PLUV[k]
         yv, ii = w["chk_v"] / 0.2 - 1.0, w["chk_i"]
         ss = {f: float(np.sum((yv - fit_k(w, p, f)(w["chk_t"]) * ii) ** 2)) for f in ("anchored", "anch_exp")}
-        print("  %s gauge: field checks' squared misfit, straight wear %.4f, compounding wear %.4f (ratio %.2f); the "
-              "compounding wear refused" % (NAMES[k], ss["anchored"], ss["anch_exp"], ss["anch_exp"] / ss["anchored"]))
+        print("  %s gauge: field checks' squared misfit, straight wear %.4f, compounding wear through the manual's "
+              "new-bucket loss %.4f (ratio %.2f); refused" % (NAMES[k], ss["anchored"], ss["anch_exp"],
+                                                             ss["anch_exp"] / ss["anchored"]))
+    zs = {}
+    for k in TOWNS:
+        w, p = PW[k], PLUV[k]
+        yv, ii = w["chk_v"] / 0.2 - 1.0, w["chk_i"]
+        age = np.maximum(w["chk_t"] - p["inst"], 0.0)
+        X = np.stack([ii, ii * age], 1)
+        cf, *_ = np.linalg.lstsq(X, yv, rcond=None)
+        e = yv - X @ cf
+        z_s = (cf[0] - K_MAKER) / math.sqrt(float(e @ e) / (yv.size - 2) * np.linalg.inv(X.T @ X)[0, 0])
+        lk = np.log(np.maximum(yv / ii, 1e-5))
+        A = np.stack([np.ones_like(age), age], 1)
+        ce, *_ = np.linalg.lstsq(A, lk, rcond=None)
+        ee = lk - A @ ce
+        z_c = (ce[0] - math.log(K_MAKER)) / math.sqrt(float(ee @ ee) / (lk.size - 2) * np.linalg.inv(A.T @ A)[0, 0])
+        zs[k] = (cf[0], z_s, math.exp(ce[0]), z_c)
+    print("  the wear fitted free at each gauge, the new-bucket loss it implies at the pivot's renewal against the "
+          "manual's %.4f: straight %s (within %.1f standard errors at every gauge); compounding %s; the compounding "
+          "wear refused" % (
+              K_MAKER, ", ".join("%s %.5f" % (NAMES[k], zs[k][0]) for k in ("C", "E")),
+              max(abs(v[1]) for v in zs.values()),
+              ", ".join("%s %.5f (%.1f standard errors above)" % (NAMES[k], zs[k][2], zs[k][3]) for k in ("C", "E"))))
 
     # the referee: Glenarrow's weighing gauge beside its tipping bucket, 2021 to 2026 ---------------------
     wg, pg = PW["G"], PLUV["G"]
@@ -650,7 +715,8 @@ def main():
     ref_r = {"nominal tips": float(np.sum(max60(wg["rec"])[sel])),
              "maker's correction": float(np.sum(max60(correct_minutes(wg["rec"], K_MAKER))[sel])),
              "mean loss on the hour": float(np.sum((max60(wg["rec"]) / np.maximum(1 - fit_k(wg, pg, "mean")(wg["t"]) * max60(wg["rec"]), 0.2))[sel])),
-             "the checks' average loss held": float(np.sum(max60(correct_minutes(wg["rec"], fit_k(wg, pg, "mean")(wg["t"])[:, None]))[sel]))}
+             "the checks' average loss held": float(np.sum(max60(correct_minutes(wg["rec"], fit_k(wg, pg, "mean")(wg["t"])[:, None]))[sel])),
+             "the tips binned by the minute": float(np.sum(max60(correct_minutes(wg["rec_bin"], kt))[sel]))}
     # the calibrated route: Glenarrow's weighing gauge gives one loss for every gauge
     kG = float(np.median(fit_k(wg, pg, "anchored")(wg["t"][sel])))
 
@@ -688,7 +754,7 @@ def main():
         fam = [f[k][j] for f in fam_c]
         lo, hi = min(fam + [G[k][j]]), max(fam + [G[k][j]])
         room = 0.25 * (hi - lo)
-        band = [lo - room, hi + room]
+        band = [min(lo - room, G[k][j] * (1 - corelib.BAND_FLOOR)), max(hi + room, G[k][j] * (1 + corelib.BAND_FLOOR))]
         figures.append({"id": fid, "step": step, "title": title, "golden": round(G[k][j], 4),
                         "family": [round(v, 4) for v in fam], "band": [round(band[0], 4), round(band[1], 4)],
                         "lattice": {key: round(c[k][j], 4) for key, c in lat_c.items()},

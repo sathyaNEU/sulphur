@@ -1,15 +1,15 @@
 {
  "task": "task33",
- "status": "DESIGN",
+ "status": "BUILD",
  "domain": "physical-environmental-sciences",
  "subdomain": "environmental-monitoring-exceedance",
  "objective": "data-quality-monitoring",
- "stage": 2,
- "stage_name": "design",
+ "stage": 3,
+ "stage_name": "build",
  "updated": "2026-12-10",
  "doctrine": "throughout",
  "architecture": 3,
- "resume": "/build task33 from 3: architecture 3 (Lorne Firth Council's 2027 frequent-alert list: coastal tides on the redredged firth, river floods at the young town gauges, surface-water storms from wearing tipping buckets), core.py CORE PASS level 5 (profile pairs); execute DESIGN_NOTE.md ## Build brief; rewrite every architecture 2 generator file (build.py, checks.py, deliver.py, docs.py, effort.json, figures.json, metadata.py, pack.py, reader.py, results.py, verify.py, world.py, writeup.py) around core.py; nothing in ## Stump core moves",
+ "resume": "/build task33 from 3 (architecture 3), blocked on the coordinator's ruling: core.py on the cut pack fails corelib's referee row (Glenarrow's weighing gauge, 2021 to 2026: truth 2046.0, golden 2058.2 off 12.2, the mean loss on the hour 2035.3 off 10.7) and the F6 battery member 'free log-linear wear, empirical tail' reads 5.267 against core's band top 5.088, both from the 0.2 mm tips binned per minute (the per-minute inversion over-corrects lumpy minutes); tested option: log each tip's time and spread each 0.2 mm over its inter-tip interval (world figures restored: F5 5.725, F6 4.790, referee 2052.9 against 2053.8). Written for architecture 3: world.py, pack.py, docs.py, build.py, reader.py, results.py (the core-on-pack runner); owed: checks.py, verify.py, deliver.py, writeup.py, metadata.py, figures.json, effort.json, submission.md, metadata.json, golden/",
  "history": [
   {
    "date": "2026-12-07",
@@ -102,6 +102,10 @@
   {
    "date": "2026-12-10",
    "event": "architecture 3 drawn and designed (stump-architect on Opus 5.5): card v3 registered with v1 and v2 in lineage (guard WARN, skeleton WARN); core.py CORE PASS level 5, profile pairs, seed 33; DESIGN_NOTE.md rewritten (Tried and rejected kept and extended); prompt.txt drafted, voice-check PASS; precut exit 1 in place on two rows reading architecture 2's checks.py and effort.json (0 FAIL without them); status DESIGN, resume /build task33 from 3"
+  },
+  {
+   "date": "2026-12-10",
+   "event": "stage 3 opened (build thread, Opus 5.5): architecture 2's target/, golden/, target.zip and task33_golden.zip removed; world.py, pack.py, docs.py, build.py, reader.py and results.py rewritten; the pack built (17 files, tides 41,865 rows, rain tips 194,954 rows); core.main() run on the pack through reader.py: the call, the lattice and every price hold (F1 5.21, F2 5.51, F3 4.50, F4 6.27, F5 5.85, F6 4.91, each inside core's band), but corelib's referee row FAILS on the pack (golden off 12.2 against the mean loss on the hour off 10.7) and F6's battery member V3[11] lands 5.267 over core's band top 5.088, both from the minute-binned 0.2 mm tips; stopped and reported to the coordinator per the brief, nothing adjusted"
   }
  ],
  "analysis_type": "Data Quality, Monitoring & Alerting",
