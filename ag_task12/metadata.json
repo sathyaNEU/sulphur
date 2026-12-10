@@ -1,174 +1,179 @@
 {
   "task": "ag_task12",
-  "architecture": "v3",
-  "organization": "Brabant-Schelde Kredietbank NV",
-  "country": "Belgium",
-  "currency": "EUR",
+  "architecture": "v4",
+  "organization": "Waitemata Mutual Bank Ltd",
+  "country": "New Zealand",
+  "currency": "NZD",
   "as_of": "2026-12-31",
   "reporting_cutoff": "2026-12-31",
   "file_count": 16,
   "usable_file_count": 13,
   "distractor_count": 3,
+  "distractor_files": [
+    "Waitemata_Retail_Mortgage_Escrow_Review_2026.pdf",
+    "branch_atm_cash_replenishments_2026.xlsx",
+    "retail_term_deposit_rollovers_2026.csv"
+  ],
   "files": [
     {
-      "filename": "BSK_Branch_Cash_Vault_Audit_2026.pdf",
-      "role": "unused_distractor",
-      "size_bytes": 37569,
-      "sha256": "b16a8a2bd06ab7d06ffacbb136fa9e0cb534358bf1caea5ce459088de987769a",
-      "source": "Synthetic deterministic simulation (ag_task12 v3 generator, seed 1273)",
-      "pull_date": "2026-12-31",
-      "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "2026 retail branch physical cash-vault count audit summary across eighteen Belgian retail branches."
-    },
-    {
-      "filename": "BSK_Collections_Operations_Charter_2026.pdf",
+      "filename": "Waitemata_Capital_Allocation_Policy_2027.pdf",
       "role": "governing_standard",
-      "size_bytes": 41822,
-      "sha256": "9269177699c47a3fd34b3eb30cad5f6e0829ee4bff73b6243b75ca4cfe7e6b43",
-      "source": "Synthetic deterministic simulation (ag_task12 v3 generator, seed 1273)",
+      "size_bytes": 53980,
+      "sha256": "a19f224cda12e4c4050dce20b30c3aff4bab011d5e5a4b9112e5ec96d281a345",
+      "source": "Synthetic deterministic simulation (ag_task12 v4 generator, seed 4127, no external data)",
       "pull_date": "2026-12-31",
-      "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "Operations Charter BSK-OPS-2026-11 setting regional collections center portfolio assignments (including RUNOFF-KEM in CC-ANTWERP) and Belgian public credit-guarantee partners."
+      "license": "Proprietary fictional organisation (CC0-1.0 synthetic)",
+      "description": "Board capital-allocation standard WMB-CAP-2027 governing the indivisible NZD 120.0M 2027 regional SME expansion decision, NZ IFRS 9 return identity, and reporting horizon."
     },
     {
-      "filename": "BSK_Credit_Recovery_Valuation_Policy_2027.pdf",
-      "role": "governing_standard",
-      "size_bytes": 39041,
-      "sha256": "fb6335122c5942063ab7317737abd679437f881ef9aff11ad038428fda0fe81e",
-      "source": "Synthetic deterministic simulation (ag_task12 v3 generator, seed 1273)",
-      "pull_date": "2026-12-31",
-      "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "Credit Risk Standard BSK-CRV-2027 setting 2027 portfolio valuation scope, accounting recovery identity, 2.50 pp retain hurdle buffer, and workbook requirements."
-    },
-    {
-      "filename": "account_monthly_payment_tape_2024_2026.csv",
-      "role": "primary_record",
-      "size_bytes": 9056643,
-      "sha256": "038049c05e6a5ac5d283cd3e3ae1f9371f4e15543820da16390fc1861681b3d3",
-      "source": "Synthetic deterministic simulation (ag_task12 v3 generator, seed 1273)",
-      "pull_date": "2026-12-31",
-      "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "Monthly account-level borrower payment tape from January 2024 through December 2026 with face balance, cash received, and core ledger status."
-    },
-    {
-      "filename": "book_code_crosswalk.csv",
-      "role": "reference_register",
-      "size_bytes": 728,
-      "sha256": "8173c500797fa96d326f475d7bb4ad80440a22692637e3b674624a1bac62a45f",
-      "source": "Synthetic deterministic simulation (ag_task12 v3 generator, seed 1273)",
-      "pull_date": "2026-12-31",
-      "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "Legacy Q1-2024 regional portfolio code crosswalk mapping BSK-R1 through BSK-R8 to canonical portfolio identifiers and cost centers."
-    },
-    {
-      "filename": "borrower_credit_master_2026.csv",
-      "role": "reference_register",
-      "size_bytes": 413900,
-      "sha256": "b5d285243b79f0abc2fa71e6c3f001a4016ff0e70520b602da9b354fb15048da",
-      "source": "Synthetic deterministic simulation (ag_task12 v3 generator, seed 1273)",
-      "pull_date": "2026-12-31",
-      "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "Active distressed installment-credit account master as of 2026-12-31 across seven Belgian regional portfolios with origination, default, prior-transfer payment date, segment, and face balance."
-    },
-    {
-      "filename": "collections_budget_allocation_2026.xlsx",
-      "role": "incumbent_figure_or_method",
-      "size_bytes": 16444,
-      "sha256": "9d98fc7325cc3ea1ac353f0e79bf2fa7d32a8bbb2fb3ef55a50ec0d71c7a972f",
-      "source": "Synthetic deterministic simulation (ag_task12 v3 generator, seed 1273)",
-      "pull_date": "2026-12-31",
-      "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "Regional collections center mapping, monthly open account stock (2024-2026), Finance 2026 stock-allocated budget reconciliation, and 2027 planned servicing workload schedule."
-    },
-    {
-      "filename": "facility_review_refresh_log_2024_2026.csv",
-      "role": "event_timeline",
-      "size_bytes": 603391,
-      "sha256": "bbd0ff50c76ae282436ea4989688af8e0088277d95cd02bb4636910241b8231d",
-      "source": "Synthetic deterministic simulation (ag_task12 v3 generator, seed 1273)",
-      "pull_date": "2026-12-31",
-      "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "Periodic credit-guarantee compliance review log from 2024 through 2026 recording previous certificate refresh date, review date, and status before and after review."
-    },
-    {
-      "filename": "gl_collections_expense_2024_2026.csv",
-      "role": "second_grain_source",
-      "size_bytes": 9883,
-      "sha256": "af5a9914dce8a4cad3ae369ead86ad8ec6930393f32d6a96ba78bf3362db1ce1",
-      "source": "Synthetic deterministic simulation (ag_task12 v3 generator, seed 1273)",
-      "pull_date": "2026-12-31",
-      "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "Monthly shared regional cost-center general ledger direct servicing and legal handling expense from January 2024 through December 2026."
-    },
-    {
-      "filename": "guarantee_claims_settled_2024_2026.csv",
-      "role": "second_grain_source",
-      "size_bytes": 232193,
-      "sha256": "f72207e9ce2201919e69d4d267280627f225080645fb865511e0cca72c5f42d0",
-      "source": "Synthetic deterministic simulation (ag_task12 v3 generator, seed 1273)",
-      "pull_date": "2026-12-31",
-      "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "Formal credit-guarantee claim submissions and settlements from 2024 through 2026 recording certificate refresh date at filing, filing date, claimed cap, status, and settled payout."
-    },
-    {
-      "filename": "loan_guarantee_register_2026.csv",
-      "role": "reference_register",
-      "size_bytes": 313893,
-      "sha256": "ff538201381bb9290f56761f6f81816ae97dacd30e898edacc241b20d2fba4a0",
-      "source": "Synthetic deterministic simulation (ag_task12 v3 generator, seed 1273)",
-      "pull_date": "2026-12-31",
-      "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "Year-end 2026 credit-guarantee register recording cached guarantee status, public guarantee agency, last certificate refresh date, cover cap, and scheduled 2027 claim filing date."
-    },
-    {
-      "filename": "monthly_book_cash_collections_2023_2026.csv",
-      "role": "incumbent_figure_or_method",
-      "size_bytes": 17905,
-      "sha256": "53edeeacd14b7c25eae80e546a0fbbcd7bfc5e58f73c210693d030e37a6fdcd4",
-      "source": "Synthetic deterministic simulation (ag_task12 v3 generator, seed 1273)",
-      "pull_date": "2026-12-31",
-      "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "Monthly portfolio-level cash collection summary from January 2023 through December 2026 reconciling to deduplicated payment tape receipts."
-    },
-    {
-      "filename": "mortgage_escrow_tax_disbursements_2026.xlsx",
+      "filename": "Waitemata_Retail_Mortgage_Escrow_Review_2026.pdf",
       "role": "unused_distractor",
-      "size_bytes": 8113,
-      "sha256": "6b4e19ae56433b54009a30412efac93acebdfd1daa36ef1345923d3a1ffbbc48",
-      "source": "Synthetic deterministic simulation (ag_task12 v3 generator, seed 1273)",
+      "size_bytes": 40266,
+      "sha256": "3ebd5c17e89b3a83369cafe7f87cc77ca45b147c7b4bc2426a5a9fa9b2a4e3cb",
+      "source": "Synthetic deterministic simulation (ag_task12 v4 generator, seed 4127, no external data)",
       "pull_date": "2026-12-31",
-      "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "2026 quarterly property-tax and insurance escrow disbursements for performing Belgian residential mortgages."
+      "license": "Proprietary fictional organisation (CC0-1.0 synthetic)",
+      "description": "2026 retail residential home-loan council-rates and dwelling-insurance escrow internal audit review."
     },
     {
-      "filename": "portfolio_bids_and_schedules_2027.xlsx",
+      "filename": "Waitemata_SME_Facility_Operations_Guide_2026.pdf",
+      "role": "governing_standard",
+      "size_bytes": 48712,
+      "sha256": "c57fd7687dcf4b849793c3ded73ec981f24dc0491a4e9dab6b2db6051a12a404",
+      "source": "Synthetic deterministic simulation (ag_task12 v4 generator, seed 4127, no external data)",
+      "pull_date": "2026-12-31",
+      "license": "Proprietary fictional organisation (CC0-1.0 synthetic)",
+      "description": "Operations guide WMB-OPS-2026 documenting pre-2024 WMB-R1..R6 desk migration, risk-tier pricing schedule, commercial bureau monitoring, ancillary facilities, and recovery statuses."
+    },
+    {
+      "filename": "branch_atm_cash_replenishments_2026.xlsx",
+      "role": "unused_distractor",
+      "size_bytes": 8480,
+      "sha256": "11f25a94dbb98df609c7e99d2ee4ac226f361a3d6e3a0713c85242592dd1666e",
+      "source": "Synthetic deterministic simulation (ag_task12 v4 generator, seed 4127, no external data)",
+      "pull_date": "2026-12-31",
+      "license": "Proprietary fictional organisation (CC0-1.0 synthetic)",
+      "description": "2026 quarterly New Zealand retail branch ATM armoured-carrier cassette loads and terminal availability summary."
+    },
+    {
+      "filename": "crown_buyout_winddown_notice_2026.pdf",
+      "role": "governing_standard",
+      "size_bytes": 46452,
+      "sha256": "07b8cc8db0b37bcb0a30cc97946c6b05468eb8214d45929ace9a7417f83df5ef",
+      "source": "Synthetic deterministic simulation (ag_task12 v4 generator, seed 4127, no external data)",
+      "pull_date": "2026-12-31",
+      "license": "Proprietary fictional organisation (CC0-1.0 synthetic)",
+      "description": "Operational bulletin WMB-GOV-2026-19 confirming permanent termination of the 2020-2026 Crown SME Co-Guarantee Buyout programme effective 1 January 2027."
+    },
+    {
+      "filename": "expansion_proposals_2027.xlsx",
       "role": "schedule_or_plan",
-      "size_bytes": 7123,
-      "sha256": "d0d6d34686fa5ea313dc4e1aad384f91ef90542c0123260cdc7388b7d7fb7ef4",
-      "source": "Synthetic deterministic simulation (ag_task12 v3 generator, seed 1273)",
+      "size_bytes": 8623,
+      "sha256": "b0d8b15c75c946b12a45b6cd2fb272efb141f980fea286739e568c28af5a7088",
+      "source": "Synthetic deterministic simulation (ag_task12 v4 generator, seed 4127, no external data)",
       "pull_date": "2026-12-31",
-      "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "External debt-buyer offer schedule holding seven BINDING_2027 portfolio bids and three superseded DRAFT_2026 indicative rows."
+      "license": "Proprietary fictional organisation (CC0-1.0 synthetic)",
+      "description": "2027 regional SME expansion proposal schedule holding six BINDING_2027 regional proposals, two superseded DRAFT_2026 entries, and the published risk-tier pricing table."
     },
     {
-      "filename": "retail_branch_atm_uptime_2026.csv",
+      "filename": "historical_book_credit_summary_2020_2026.xlsx",
+      "role": "incumbent_figure_or_method",
+      "size_bytes": 8614,
+      "sha256": "8bcc0ebd21ed4eb310b4538fd677410bdc2d7f0322bc83a59638711efdc61022",
+      "source": "Synthetic deterministic simulation (ag_task12 v4 generator, seed 4127, no external data)",
+      "pull_date": "2026-12-31",
+      "license": "Proprietary fictional organisation (CC0-1.0 synthetic)",
+      "description": "Financial Control 2020-2026 regional SME operating summary reconciling matured 2021-2025 offer counts, taker default rates, primary and combined exposure ratios, and EAD-weighted settled recovery averages."
+    },
+    {
+      "filename": "linked_subfacility_drawdowns_2022_2026.csv",
+      "role": "second_grain_source",
+      "size_bytes": 430294,
+      "sha256": "fdd5a4bc83f9752e7a0636c2aa1114a63cd3060d76973c586052d3c27dee74c5",
+      "source": "Synthetic deterministic simulation (ag_task12 v4 generator, seed 4127, no external data)",
+      "pull_date": "2026-12-31",
+      "license": "Proprietary fictional organisation (CC0-1.0 synthetic)",
+      "description": "Historical linked SME trade-finance and commercial purchasing-card sub-facility ledger matched on obligor_id recording sub-facility limits and default-date balances drawn."
+    },
+    {
+      "filename": "primary_overdraft_drawdowns_2022_2026.csv",
+      "role": "primary_record",
+      "size_bytes": 553547,
+      "sha256": "c341f2c3a0e9c529c214e2e227de66ce64d9a49ef0a08fa6a5f6b40e792a2729",
+      "source": "Synthetic deterministic simulation (ag_task12 v4 generator, seed 4127, no external data)",
+      "pull_date": "2026-12-31",
+      "license": "Proprietary fictional organisation (CC0-1.0 synthetic)",
+      "description": "Historical defaulted SME primary revolving overdraft ledger from 2022 through 2026 recording primary committed limits, 12-month prior utilization, and primary balances drawn at default."
+    },
+    {
+      "filename": "rbnz_sector_wholesale_benchmarks_2021_2026.csv",
+      "role": "second_grain_source",
+      "size_bytes": 17586,
+      "sha256": "f7386fbc5ca868c8aa2549020cf5809c869d18ed3b139b085802da73c4c89cf2",
+      "source": "Synthetic deterministic simulation (ag_task12 v4 generator, seed 4127, no external data)",
+      "pull_date": "2026-12-31",
+      "license": "Proprietary fictional organisation (CC0-1.0 synthetic)",
+      "description": "Monthly RBNZ OCR base rates, regional sector funding margins, and combined wholesale SME funding benchmarks across six New Zealand lending books from January 2021 through December 2026."
+    },
+    {
+      "filename": "regional_book_crosswalk.csv",
+      "role": "reference_register",
+      "size_bytes": 540,
+      "sha256": "e79b298758ca1eaf4938d2e1579d2ef6e688c511555d3b0e736f2ba27b9e352f",
+      "source": "Synthetic deterministic simulation (ag_task12 v4 generator, seed 4127, no external data)",
+      "pull_date": "2026-12-31",
+      "license": "Proprietary fictional organisation (CC0-1.0 synthetic)",
+      "description": "Core-banking migration crosswalk mapping pre-2024 legacy regional book identifiers WMB-R1 through WMB-R6 to canonical regional book codes."
+    },
+    {
+      "filename": "retail_term_deposit_rollovers_2026.csv",
       "role": "unused_distractor",
-      "size_bytes": 8911,
-      "sha256": "a407e9dc546d0a0b6d16e3964740a33be650a4426f011f725115b4d30180b873",
-      "source": "Synthetic deterministic simulation (ag_task12 v3 generator, seed 1273)",
+      "size_bytes": 38747,
+      "sha256": "75b94da7ac83edfed184813eb8ad9cf60727a788248c3be33e35ee9db70455bd",
+      "source": "Synthetic deterministic simulation (ag_task12 v4 generator, seed 4127, no external data)",
       "pull_date": "2026-12-31",
-      "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "2026 Belgian retail branch ATM uptime, cassette refill count, and cash dispensed log (non-collections retail operations)."
+      "license": "Proprietary fictional organisation (CC0-1.0 synthetic)",
+      "description": "2026 New Zealand retail branch term-deposit monthly maturity and rollover volume log across six retail deposit tiers."
     },
     {
-      "filename": "workflow_event_log_2024_2026.csv",
-      "role": "event_timeline",
-      "size_bytes": 19374252,
-      "sha256": "df853f651a69d0a1a8672b0c1fdd90a9a04bf1ed264cc31df94546262d3e74a4",
-      "source": "Synthetic deterministic simulation (ag_task12 v3 generator, seed 1273)",
+      "filename": "sme_credit_offer_outcomes_2021_2025.csv",
+      "role": "primary_record",
+      "size_bytes": 2767145,
+      "sha256": "d01a0b2122504e8852fcfe10fed26c5ffa6bb4b2cc6d556b4f12218428fe3240",
+      "source": "Synthetic deterministic simulation (ag_task12 v4 generator, seed 4127, no external data)",
       "pull_date": "2026-12-31",
-      "license": "Synthetic benchmark data (CC0-1.0)",
-      "description": "Chronological case-workflow event log across eight serviced portfolios from January 2024 through December 2026 recording statement postings, legal notices, promise follow-ups, case reviews, and handler assignments."
+      "license": "Proprietary fictional organisation (CC0-1.0 synthetic)",
+      "description": "Matured SME revolving offer register from January 2021 through December 2025 recording bureau scores, debt-to-EBITDA leverage, quoted interest rates, acceptance statuses, and matured 12-month commercial bureau outcomes."
+    },
+    {
+      "filename": "sme_workout_resolutions_2020_2026.csv",
+      "role": "event_timeline",
+      "size_bytes": 916581,
+      "sha256": "05a6c159b335a4ac6933eaf483db51232ba10f67d817491222a8276b818abd44",
+      "source": "Synthetic deterministic simulation (ag_task12 v4 generator, seed 4127, no external data)",
+      "pull_date": "2026-12-31",
+      "license": "Proprietary fictional organisation (CC0-1.0 synthetic)",
+      "description": "Defaulted SME workout resolution register from January 2020 through December 2026 recording default dates, resolution dates, resolution statuses, exposure at default, and realized economic LGD."
+    },
+    {
+      "filename": "target_cohort_applicants_2027.csv",
+      "role": "reference_register",
+      "size_bytes": 379249,
+      "sha256": "4ab1950111b04fe58cae4e2cfa67c908243659842821f65289ac9efc6d82d48f",
+      "source": "Synthetic deterministic simulation (ag_task12 v4 generator, seed 4127, no external data)",
+      "pull_date": "2026-12-31",
+      "license": "Proprietary fictional organisation (CC0-1.0 synthetic)",
+      "description": "Pre-qualified 2027 regional SME expansion applicant roster across six New Zealand lending books carrying bureau scores and debt-to-EBITDA leverage."
+    },
+    {
+      "filename": "target_cohort_facility_profile_2027.csv",
+      "role": "reference_register",
+      "size_bytes": 148939,
+      "sha256": "9ff15c393ec861bc76f0b592a229d9b3b018b8c58a20e9ad7384eac3a32bed0c",
+      "source": "Synthetic deterministic simulation (ag_task12 v4 generator, seed 4127, no external data)",
+      "pull_date": "2026-12-31",
+      "license": "Proprietary fictional organisation (CC0-1.0 synthetic)",
+      "description": "Target 2027 SME revolving facility profile roster across six regional books recording primary revolving limits, 12-month baseline utilization, and linked sub-facility limits."
     }
   ]
 }

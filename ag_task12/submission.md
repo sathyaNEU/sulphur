@@ -1,88 +1,91 @@
 ## Tags
 
-**Domain:** Banking, Credit & Financial Risk, collections and distressed-debt recovery.
-**Analytical objective:** Opportunity Sizing & Decision Support.
+Domain: Banking, Credit & Financial Risk (expected credit loss provisioning)
+Task type: Expected Credit Loss Provisioning
+Analysis type: Opportunity Sizing & Decision Support
 
 ## Final Recommendation
 
-Retain LUIK-MAAS, CHAR-SAMB, and GENT-LEIE for in-house collections in 2027 and accept the external buyer's binding bids to sell ANTW-NOORD, LEUV-BRAB, BRUG-KUST, and NAMU-ARDE. Selling the three retained portfolios or retaining the four sold books on trailing collections, stock-allocated center budgets, or cached active guarantee registers misprices true economic recovery net of direct servicing costs.
+Allocate Waitemata Mutual Bank's entire flagship regional SME revolving credit-line expansion to WAIK-DAIRY (Waikato Dairy & Pastoral), deferring BOPL-HORT, AUCK-TECH, HAWK-FOOD, TARA-ENERGY, and CANT-LOGI and rejecting holding the funds unallocated. Under Waitemata's binding regional pricing, facility-mix, and post-buyout schedules, WAIK-DAIRY projects a marginal taker default rate of 6.20% (versus 16.42% for `CANT-LOGI`), a total obligor exposure-at-default multiple of 57.17% of primary revolving limit (versus 143.75% for `AUCK-TECH`), and a post-buyout economic loss given default of 30.55% (versus 45.17% for `TARA-ENERGY`). Together these three independent credit-loss advantages put WAIK-DAIRY clearly above every rival regional book and the unallocated hold baseline.
 
 ## Supplementary Questions
 
-### bsk_recovery_valuation_2027.xlsx
+### waitemata_sme_expansion_2027.xlsx
 
-Seven linked sheets (`Executive_Summary`, `Portfolio_Valuation_2027`, `S1_Cash_Reactivation`, `S2_Servicing_Turnover`, `S3_Guarantee_Staleness`, `Falsification_2026`, `Sensitivity_Variants`) ordered descending by projected 2027 net economic recovery with live Excel formulas tying each portfolio's unsecured cash, direct servicing cost, credit-guarantee recovery, retain hurdle, and disposition.
+Linked seven-tab valuation workbook connecting independent regional schedules for marginal taker default rate, total obligor exposure-at-default multiple, and post-buyout economic loss given default into the flagship capital allocation table.
 
-1. Projected 2027 external unsecured borrower cash collections (% of Dec-2026 face) by regional portfolio:
-   a. LUIK-MAAS (Liege & Meuse Valley): 14.40% of face (band 13.96% to 14.83%).
-   b. CHAR-SAMB (Charleroi & Sambre Basin): 14.46% of face (band 14.02% to 14.90%).
-   c. GENT-LEIE (Ghent & Lys Corridor): 9.03% of face (band 8.76% to 9.31%).
-   d. BRUG-KUST (Bruges & West Coast): 10.20% of face (band 9.89% to 10.51%).
-   e. NAMU-ARDE (Namur & Ardennes): 9.67% of face (band 9.37% to 9.96%).
-   f. ANTW-NOORD (Antwerp North & Port): 5.96% of face (band 5.71% to 6.15%).
-   g. LEUV-BRAB (Leuven & Flemish Brabant): 9.62% of face (band 9.32% to 9.91%).
+1. **Projected 2027 marginal 12-month taker default rate (%) under proposed 2027 pricing across all six regional books:**
+   a. WAIK-DAIRY (Waikato Dairy & Pastoral): 6.20% (band 5.85% to 7.76%).
+   b. BOPL-HORT (Bay of Plenty Horticulture): 3.76% (band 3.45% to 4.01%).
+   c. AUCK-TECH (Auckland Commercial Services): 10.98% (band 10.00% to 11.67%).
+   d. HAWK-FOOD (Hawke Bay Food Processing): 2.81% (band 2.60% to 3.09%).
+   e. TARA-ENERGY (Taranaki Energy & Engineering): 9.75% (band 9.19% to 10.42%).
+   f. CANT-LOGI (Canterbury Freight & Logistics): 16.42% (band 13.07% to 17.24%).
 
-2. Projected 2027 direct servicing and legal handling cost (% of Dec-2026 face) by regional portfolio:
-   a. LUIK-MAAS (Liege & Meuse Valley): 3.70% of face (band 3.59% to 3.82%).
-   b. CHAR-SAMB (Charleroi & Sambre Basin): 4.06% of face (band 3.93% to 4.19%).
-   c. GENT-LEIE (Ghent & Lys Corridor): 1.40% of face (band 1.31% to 1.68%).
-   d. BRUG-KUST (Bruges & West Coast): 3.75% of face (band 3.64% to 3.87%).
-   e. NAMU-ARDE (Namur & Ardennes): 3.70% of face (band 3.58% to 3.82%).
-   f. ANTW-NOORD (Antwerp North & Port): 3.34% of face (band 3.24% to 3.45%).
-   g. LEUV-BRAB (Leuven & Flemish Brabant): 10.54% of face (band 10.22% to 10.87%).
+2. **Projected 2027 total obligor exposure-at-default multiple (% of primary committed revolving limit) across all six regional books:**
+   a. WAIK-DAIRY (Waikato Dairy & Pastoral): 57.17% (band 52.44% to 59.60%).
+   b. BOPL-HORT (Bay of Plenty Horticulture): 69.48% (band 67.40% to 71.57%).
+   c. AUCK-TECH (Auckland Commercial Services): 143.75% (band 139.44% to 148.07%).
+   d. HAWK-FOOD (Hawke Bay Food Processing): 72.20% (band 70.04% to 74.37%).
+   e. TARA-ENERGY (Taranaki Energy & Engineering): 80.26% (band 77.86% to 82.67%).
+   f. CANT-LOGI (Canterbury Freight & Logistics): 80.59% (band 78.17% to 83.00%).
 
-3. Projected 2027 third-party credit-guarantee payout recovery (% of Dec-2026 face) by regional portfolio:
-   a. LUIK-MAAS (Liege & Meuse Valley): 3.08% of face (band 2.99% to 3.33%).
-   b. CHAR-SAMB (Charleroi & Sambre Basin): 2.92% of face (band 2.82% to 3.12%).
-   c. GENT-LEIE (Ghent & Lys Corridor): 4.87% of face (band 4.72% to 5.15%).
-   d. BRUG-KUST (Bruges & West Coast): 3.77% of face (band 3.48% to 4.62%).
-   e. NAMU-ARDE (Namur & Ardennes): 3.20% of face (band 2.86% to 4.44%).
-   f. ANTW-NOORD (Antwerp North & Port): 6.02% of face (band 5.83% to 6.83%).
-   g. LEUV-BRAB (Leuven & Flemish Brabant): 7.36% of face (band 7.13% to 8.20%).
+3. **Projected 2027 post-buyout economic loss given default (% of EAD) across all six regional books:**
+   a. WAIK-DAIRY (Waikato Dairy & Pastoral): 30.55% (band 28.09% to 32.32%).
+   b. BOPL-HORT (Bay of Plenty Horticulture): 19.07% (band 18.39% to 21.92%).
+   c. AUCK-TECH (Auckland Commercial Services): 35.97% (band 34.89% to 37.83%).
+   d. HAWK-FOOD (Hawke Bay Food Processing): 17.77% (band 17.05% to 20.90%).
+   e. TARA-ENERGY (Taranaki Energy & Engineering): 45.17% (band 43.19% to 48.40%).
+   f. CANT-LOGI (Canterbury Freight & Logistics): 29.30% (band 28.07% to 31.45%).
+
+### waitemata_flagship_credit_decision_2027.pptx
+
+Five-slide credit committee briefing opening on the recommended `WAIK-DAIRY` allocation on Slide 1 and presenting the same six-book taker PD, obligor EAD multiple, and post-buyout LGD schedules alongside out-of-time validations.
 
 ## Step-by-Step
 
-### Independent step 1: Projected 2027 external unsecured borrower cash collections
+### Independent step 1: Projected 2027 marginal 12-month taker default rate
 
-1. Conformed `borrower_credit_master_2026.csv` (4,270 active accounts, EUR 32,152,275.22 face across 7 portfolios) with `account_monthly_payment_tape_2024_2026.csv` after removing 180 exact duplicate replay rows (111,543 clean records) and mapping legacy Q1-2024 codes via `book_code_crosswalk.csv`, matching `monthly_book_cash_collections_2023_2026.csv` to EUR 0.00.
-2. Reconstructed each borrower's 0-indexed completed silence months (`d = 0` after payment, advancing +1 each unpaid month) from `last_payment_date_prior_transfer` and monthly receipts, rejecting the hurried active-only absorbing roll-rate (`LUIK-MAAS` 4.70%, `CHAR-SAMB` 4.54%) and trailing-12m cash (`LUIK-MAAS` 8.43%, `CHAR-SAMB` 8.30%) because `WRITTEN_OFF_INACTIVE` accounts (`d >= 6`) reactivate strongly in months 6 to 15.
-3. Fitted a log-normal silence-duration hump plus additive deep-silence tail floor (`0.0022`/month, peak at `12.59` months, log-width `0.4053`, salaried base `0.1211`, self-employed `0.0270`, reactivation lump-sum `20.60%` of face) with full empirical calendar-month seasonality on dormant accounts and damped seasonality on active payers, validated out-of-time on 2026 full-book cash (MAE 0.38 pp vs 4.90 pp active-only and 0.93 pp trailing-12m).
-4. Rolled each portfolio's Dec-2026 silence-age distribution (`d = 0` to `60`) forward across Jan-Dec 2027 via exact deterministic Markov expectation (zero simulation seed variance).
-5. Result: 2027 unsecured cash recovery (% of Dec-2026 face) is `LUIK-MAAS` 14.40% (band 13.96% to 14.83%), `CHAR-SAMB` 14.46% (14.02% to 14.90%), `ANTW-NOORD` 5.96% (5.71% to 6.15%), `BRUG-KUST` 10.20% (9.89% to 10.51%), `NAMU-ARDE` 9.67% (9.37% to 9.96%), `LEUV-BRAB` 9.62% (9.32% to 9.91%), and `GENT-LEIE` 9.03% (8.76% to 9.31%).
+1. Load `sme_credit_offer_outcomes_2021_2025.csv` (36,240 raw rows covering matured 2021-2025 offer cohorts whose 12-month bureau windows closed on or before 31 December 2026), drop 240 exact duplicate `offer_id` batch-replay records to retain 36,000 unique offers (20,422 accepted takers), and map 21,529 pre-2024 legacy regional identifiers through `regional_book_crosswalk.csv`, reconciling exactly to `historical_book_credit_summary_2020_2026.xlsx`.
+2. Join each offer's calendar month and canonical book to `rbnz_sector_wholesale_benchmarks_2021_2026.csv` (432 monthly rows covering 2021-2026) and subtract both the contemporaneous RBNZ OCR plus regional sector wholesale benchmark and Waitemata's published risk-tier credit grid add-on (`0.85%` per 100 bureau points below 700, `0.00%` at 700 or higher, per `Waitemata_SME_Facility_Operations_Guide_2026.pdf` and `expansion_proposals_2027.xlsx`) from `offered_rate_pct` to recover each historical offer's exact excess pricing spread in basis points.
+3. Fit a joint bivariate probit selection model across all 36,000 matured SME offers (offer acceptance on excess spread, bureau score, and debt-to-EBITDA leverage; 12-month commercial bureau default on book intercept, bureau score, and leverage, linked by unobserved selection correlation `rho = 0.827` and spread sensitivity `alpha_s = 1.220` per 100 bps). By contrast, a hurried raw-rate Basel taker scorecard confounded by the 2021-2025 RBNZ OCR cycle and scored at the December 2026 wholesale benchmark projects `CANT-LOGI` at 7.76% and `WAIK-DAIRY` at 10.78% (or historical offered-pool averages 5.95% and 5.13%), which the out-of-time validation trained on 2021-2023 offers and evaluated on 2024-2025 book-standardized excess-spread bands (`<= 50`, `50-100`, `> 100` bps) rules out at 2.591 pp MAE (and 4.958 pp direct, 2.891 pp book taker average) against 0.399 pp for the excess-spread selection model.
+4. Score all 9,600 pre-qualified 2027 regional applicants in `target_cohort_applicants_2027.csv` (1,600 per book) at each book's filed `BINDING_2027` excess spread in `expansion_proposals_2027.xlsx` (`WAIK-DAIRY` 15.0 bps, `HAWK-FOOD` 30.0 bps, `BOPL-HORT` 38.0 bps, `TARA-ENERGY` 62.0 bps, `AUCK-TECH` 70.0 bps, `CANT-LOGI` 118.0 bps, excluding 2 superseded `DRAFT_2026` rows) and take each book's acceptance-weighted marginal taker PD `sum(P(accept=1, default=1)) / sum(P(accept=1))`.
 
-### Independent step 2: Projected 2027 direct servicing and legal handling costs
+Result: Projected 2027 marginal 12-month taker default rates are `WAIK-DAIRY` 6.20% (band 5.85% to 7.76%), `BOPL-HORT` 3.76% (band 3.45% to 4.01%), `AUCK-TECH` 10.98% (band 10.00% to 11.67%), `HAWK-FOOD` 2.81% (band 2.60% to 3.09%), `TARA-ENERGY` 9.75% (band 9.19% to 10.42%), and `CANT-LOGI` 16.42% (band 13.07% to 17.24%).
 
-1. Deduplicated `workflow_event_log_2024_2026.csv` (140 duplicate rows dropped, 226,633 clean events across all eight serviced books including `RUNOFF-KEM` in `CC-ANTWERP` per `BSK_Collections_Operations_Charter_2026.pdf`) and mapped legacy Q1-2024 portfolio codes via `book_code_crosswalk.csv`.
-2. Sorted case events chronologically by `(account_id, event_date, event_id)` to detect actual `handler_id` transfers rather than counting routine file reviews or monthly statements, reconciling monthly open stock to `collections_budget_allocation_2026.xlsx` with zero discrepancy.
-3. Fitted non-negative relative-error least squares on the 144 monthly shared-center rows in `gl_collections_expense_2024_2026.csv`, recovering EUR 2.11/open account-month, EUR 194.16/legal notice, EUR 143.41/broken promise, and EUR 178.20/handler handoff (2026 held-out center GL MAPE 6.27% vs 22.44% Finance stock-allocation and 22.63% stock-only OLS).
-4. Applied the fitted activity rates to each active portfolio's 2027 planned workload in `Operations_Schedule_2027` (`collections_budget_allocation_2026.xlsx`), rejecting Finance's stock-allocated cost (`LEUV-BRAB` 3.88%, `GENT-LEIE` 4.91%) and stock-only OLS (`LEUV-BRAB` 4.48%, `GENT-LEIE` 6.38%).
-5. Result: 2027 direct servicing and legal cost (% of Dec-2026 face) is `LEUV-BRAB` 10.54% (band 10.22% to 10.87%), `GENT-LEIE` 1.40% (1.31% to 1.68%), `CHAR-SAMB` 4.06% (3.93% to 4.19%), `BRUG-KUST` 3.75% (3.64% to 3.87%), `LUIK-MAAS` 3.70% (3.59% to 3.82%), `NAMU-ARDE` 3.70% (3.58% to 3.82%), and `ANTW-NOORD` 3.34% (3.24% to 3.45%).
+### Independent step 2: Projected 2027 total obligor exposure-at-default multiple
 
-### Independent step 3: Projected 2027 third-party credit-guarantee recoveries
+1. Load `primary_overdraft_drawdowns_2022_2026.csv` (7,380 raw rows), drop 180 exact duplicate `drawdown_record_id` replay rows, map 2,938 pre-2024 legacy regional book codes via `regional_book_crosswalk.csv`, and join 1-to-1 on `obligor_id` to `linked_subfacility_drawdowns_2022_2026.csv` (7,200 defaulted revolving obligors), confirming exact control totals against `historical_book_credit_summary_2020_2026.xlsx`.
+2. Express each defaulted obligor's primary overdraft draw (`primary_drawn_at_default_nzd_k / primary_limit_nzd_k`), linked sub-facility limit (`r_sub = subfacility_limit_nzd_k / primary_limit_nzd_k`), and linked sub-facility draw (`subfacility_drawn_at_default_nzd_k / primary_limit_nzd_k`) as multiples of primary committed revolving limit alongside 12-month prior utilization `baseline_util_12m`.
+3. Fit a joint two-channel capped drawdown and post-plateau spillover model via 9-point Gauss-Hermite quadrature across all 7,200 obligors, separating primary overdraft capping near `cap1 = 0.960` from distress overflow past `tau = 0.911` (mean liquidity shock `mu_z = 0.270`, SD `sd_z = 0.070`) spilling at pass-through `kappa = 2.534` into linked trade-finance and commercial-card sub-facilities up to `cap2 = 0.965` of `r_sub`. Hurried historical book combined EAD averages put `AUCK-TECH` at 72.99% and `WAIK-DAIRY` at 86.45% (primary-only averages 70.49% and 80.57%; additive linear OLS 126.55% and 59.90%), all ruled out on the out-of-time check trained on 2022-2024 defaults and evaluated on 2025-2026 defaults across the four quadrants cut at `baseline_util_12m = 0.68` and `r_sub = 0.28` (20.755 pp book mean, 20.833 pp primary-only, 9.630 pp flat CCF, 2.596 pp additive OLS versus 0.970 pp for the capped spillover model).
+4. Evaluate the fitted dual-channel expectation across all 3,000 target 2027 SME accounts in `target_cohort_facility_profile_2027.csv` (500 per book, where `AUCK-TECH` averages `baseline_util_12m = 0.867` and `r_sub = 0.548` versus `WAIK-DAIRY` `baseline_util_12m = 0.278` and `r_sub = 0.558`).
 
-1. Extracted continuous refresh-to-review exposure intervals (`days / 30.4375`) across 6,800 compliance checks in `facility_review_refresh_log_2024_2026.csv` and 2,400 formal filings in `guarantee_claims_settled_2024_2026.csv` (mean approved claim payout severity 83.00% of cover cap).
-2. Fitted piecewise-constant two-regime interval-censored survival per scheme on the review log by profile log-likelihood over mid-2025 candidate month-ends (months 17 to 21 since Dec 2023; selected break month `19` for `VLAIO-KMO` with hazard rising from 0.0213 to 0.0950/month, month `20` for `SOWALFIN-REG` rising from 0.0173 to 0.1016/month, and stable `FED-GARANTIE` from 0.0139 to 0.0150/month).
-3. Validated survival predictions against 2026 formal claim approval rates across scheme-by-staleness bins (RMSE 4.84 pp vs 43.77 pp nominal `ACTIVE` and 20.26 pp flat scheme review-lapse), rejecting nominal cached coverage (`BRUG-KUST` 17.19%, `NAMU-ARDE` 16.57%) and flat review-lapse discounting (`BRUG-KUST` 11.91%, `NAMU-ARDE` 11.64%).
-4. Integrated every Dec-2026 `ACTIVE` account's elapsed certificate staleness from `last_cert_refresh_date` through `scheduled_claim_filing_date_2027` in `loan_guarantee_register_2026.csv` (mean filing lag 5.60 months into 2027, evaluating at the mid-2025 break boundary month 19; evaluating `SOWALFIN-REG` at its own month 20 break agrees closely inside the band).
-5. Result: 2027 third-party credit-guarantee recovery (% of Dec-2026 face) is `BRUG-KUST` 3.77% (band 3.48% to 4.62%), `NAMU-ARDE` 3.20% (2.86% to 4.44%), `LEUV-BRAB` 7.36% (7.13% to 8.20%), `ANTW-NOORD` 6.02% (5.83% to 6.83%), `GENT-LEIE` 4.87% (4.72% to 5.15%), `LUIK-MAAS` 3.08% (2.99% to 3.33%), and `CHAR-SAMB` 2.92% (2.82% to 3.12%).
+Result: Projected 2027 total obligor exposure-at-default multiples are `WAIK-DAIRY` 57.17% (band 52.44% to 59.60%), `BOPL-HORT` 69.48% (band 67.40% to 71.57%), `AUCK-TECH` 143.75% (band 139.44% to 148.07%), `HAWK-FOOD` 72.20% (band 70.04% to 74.37%), `TARA-ENERGY` 80.26% (band 77.86% to 82.67%), and `CANT-LOGI` 80.59% (band 78.17% to 83.00%).
 
-### Combine
+### Independent step 3: Projected 2027 post-buyout economic loss given default
 
-1. Filtered `portfolio_bids_and_schedules_2027.xlsx` to `BINDING_2027` offers (3 superseded `DRAFT_2026` rows excluded) and summed unrounded step figures under `BSK_Credit_Recovery_Valuation_Policy_2027.pdf` (`Net = Unsecured Cash + Guarantee Recovery - Servicing Cost`, Retain iff `Net >= Bid + 2.50 pp`; rounding to 2 decimals after summing): Retain `LUIK-MAAS` (13.78% vs 11.30%), `CHAR-SAMB` (13.31% vs 10.90%), and `GENT-LEIE` (12.50% vs 10.60%); Sell `ANTW-NOORD` (8.64% vs 12.30%), `BRUG-KUST` (10.22% vs 11.70%), `NAMU-ARDE` (9.17% vs 11.05%), and `LEUV-BRAB` (6.43% vs 8.60%).
-2. Independence check across the step lattice: omitting Step 1 alone flips `LUIK-MAAS` to 4.08% (Sell) and `CHAR-SAMB` to 3.39% (Sell); omitting Step 2 alone flips `LEUV-BRAB` to 12.50% (Retain) and `GENT-LEIE` to 7.52% (Sell); omitting Step 3 alone flips `BRUG-KUST` to 18.36% (Retain) and `NAMU-ARDE` to 17.60% (Retain); omitting any pair flips four portfolios, and omitting all three misclassifies six of seven portfolios.
-3. Stability check: all 945 Cartesian cross-specification combinations across the 32 blind variants and all 6 component perturbations (+/-10%) produce 0 disposition flips; the thinnest boundary clearance is `BRUG-KUST` at 1.48 pp below its 11.70% hurdle.
-4. No competing valuation survives `BSK_Credit_Recovery_Valuation_Policy_2027.pdf` and the three 2026 native-unit checks (`F1` cash MAE 0.38 pp, `F2` GL holdout MAPE 6.27%, `F3` claim-approval RMSE 4.84 pp; composite 1.00x against 3.27x to 14.45x across every shortcut route).
+1. Load `sme_workout_resolutions_2020_2026.csv` (13,200 workout spells across 2020-2026: 7,005 `CURED`, 3,015 `RECEIVERSHIP_LIQ`, 2,555 `CROWN_BUYOUT`, and 625 `IN_WORKOUT`), map 7,646 pre-2024 legacy regional book codes via `regional_book_crosswalk.csv`, compute workout durations in months (`max(0.05, (resolution_date - default_date) / 30.4375)`, or right-censored at `min(36.0, max(0.05, (2026-12-31 - default_date) / 30.4375))` for `IN_WORKOUT` files), and reconcile EAD-weighted closed-workout LGD controls against `historical_book_credit_summary_2020_2026.xlsx`.
+2. Estimate cause-specific Weibull hazard parameters separately for borrower cure (`k1, lam1`) and forced receivership liquidation (`k2, lam2`) in each regional book while treating both `CROWN_BUYOUT` and `IN_WORKOUT` spells as right-censored competing exits at their observed exit times (`TARA-ENERGY` shows early cures `k1 = 0.57` against steep late receiverships `k2 = 3.74, lam2 = 10.08m`; `WAIK-DAIRY` shows early unviable-farm liquidations `k2 = 0.73` against strong mid-workout seasonal cures `k1 = 3.12, lam1 = 13.38m`). By contrast, hurried EAD-weighted closed non-buyout averages in `historical_book_credit_summary_2020_2026.xlsx` drop buyout rows and put `TARA-ENERGY` at 31.17% and `WAIK-DAIRY` at 44.07% (EAD-weighted all-closed averages in that workbook are 22.89% and 27.16%; unweighted all-closed CSV averages across `sme_workout_resolutions_2020_2026.csv` are 22.58% and 26.90%), all ruled out on the out-of-time validation trained on 2020-2023 defaults and evaluated on 2024-2026 conditional receivership shares across four duration windows (`[0, 4]`, `(4, 8]`, `(8, 14]`, `(14, 36]` months on `WAIK-DAIRY` and `TARA-ENERGY`: 36.922 pp MAE non-buyout and 33.670 pp all-closed versus 3.105 pp for cause-specific hazards).
+3. Set the discontinued Crown SME Co-Guarantee Buyout hazard to zero effective 1 January 2027 (per `crown_buyout_winddown_notice_2026.pdf` and `Waitemata_Capital_Allocation_Policy_2027.pdf` Section 2.3), integrate post-buyout 36-month cumulative cure and receivership exit shares on a 1,000-point trapezoid grid over `[0.001, 36.0]` months (`TARA-ENERGY` receivership 59.4% vs cure 40.6%; `WAIK-DAIRY` cure 64.3% vs receivership 35.7%), and weight by empirical conditional route severities (`CURED` 8.50%, `RECEIVERSHIP_LIQ` 70.23%).
+
+Result: Projected 2027 post-buyout economic loss given default rates are `WAIK-DAIRY` 30.55% (band 28.09% to 32.32%), `BOPL-HORT` 19.07% (band 18.39% to 21.92%), `AUCK-TECH` 35.97% (band 34.89% to 37.83%), `HAWK-FOOD` 17.77% (band 17.05% to 20.90%), `TARA-ENERGY` 45.17% (band 43.19% to 48.40%), and `CANT-LOGI` 29.30% (band 28.07% to 31.45%).
+
+### Combine: 2027 Flagship NZD 120.0 Million Capital Allocation
+
+1. Filter `expansion_proposals_2027.xlsx` to `schedule_status = BINDING_2027` (6 active books, dropping 2 `DRAFT_2026` rows) and exclude all three non-SME retail files (`retail_term_deposit_rollovers_2026.csv`, `branch_atm_cash_replenishments_2026.xlsx`, `Waitemata_Retail_Mortgage_Escrow_Review_2026.pdf`) per `Waitemata_Capital_Allocation_Policy_2027.pdf` Sections 1.1 and 1.2.
+2. Combine each book's three independent 2027 loss parameters under Policy Section 2 (`ECL_Pct = PD_Pct * (EAD_Multiple_Pct / 100) * (LGD_Pct / 100)` and `Net_Return_NZD_M = 120.0 * (Pre_ECL_Margin_Pct - ECL_Pct) / 100`): WAIK-DAIRY NZD 3.188M (pre-ECL 3.74% minus ECL 1.08%), BOPL-HORT NZD 2.450M (pre-ECL 2.54% minus ECL 0.50%), AUCK-TECH NZD 2.426M (pre-ECL 7.70% minus ECL 5.68%), HAWK-FOOD NZD 2.400M (pre-ECL 2.36% minus ECL 0.36%), TARA-ENERGY NZD 2.297M (pre-ECL 5.45% minus ECL 3.54%), CANT-LOGI NZD 1.707M (pre-ECL 5.30% minus ECL 3.88%).
+3. Allocate the indivisible NZD 120.0 million flagship 2027 expansion to `WAIK-DAIRY` (NZD 3.188M, beating runner-up `BOPL-HORT` at NZD 2.450M by NZD 0.738M, or 4.25x the top-2 family spread of NZD 0.174M; note that deferred books `#2` through `#4` cluster closely between NZD 2.400M and NZD 2.450M well behind `#1`, so the flagship decision turns strictly on `#1 WAIK-DAIRY` and the 18 regional loss schedules). Independence check: dropping Step 1 alone flips the call to `CANT-LOGI` (NZD 4.161M vs `WAIK-DAIRY` NZD 2.227M); dropping Step 2 alone flips to `AUCK-TECH` (NZD 5.780M vs `WAIK-DAIRY` NZD 2.522M); dropping Step 3 alone flips to `TARA-ENERGY` (NZD 3.612M vs `WAIK-DAIRY` NZD 2.612M); dropping any two steps flips to `AUCK-TECH` or `CANT-LOGI`. Across all 2,744 Cartesian cross-specification combinations (`14 x 14 x 14`), 0 flips occur (thinnest #1-#2 margin NZD 0.359M), and all six +/-10% single-stream perturbations keep `WAIK-DAIRY` #1.
 
 ## Alternative Answers / Paths
 
-Valid routes.
-1. Non-parametric 8-bin silence-duration hazard (`V_S1_empirical_bins`): `LUIK-MAAS` cash 14.40%, `CHAR-SAMB` 14.43%, `ANTW-NOORD` 6.10%; same 7-book Retain/Sell call.
-2. Gamma-kernel silence-duration hazard (`V_S1_gamma_kernel`): `LUIK-MAAS` cash 14.52%, `CHAR-SAMB` 14.56%, `ANTW-NOORD` 6.12%; same 7-book Retain/Sell call.
-3. Huber-loss shared-center GL regression (`V_S2_huber`): `LEUV-BRAB` cost 10.41%, `GENT-LEIE` 1.51%; same 7-book Retain/Sell call.
-4. Joint periodic-review plus settled-claims interval-censored MLE refitting per-scheme mid-2025 breaks (`V_S3_joint_rev_clm`): `BRUG-KUST` guarantee 3.89%, `NAMU-ARDE` 3.29%; same 7-book Retain/Sell call.
-5. Regime-aware 2026-dated settled-claims logistic regression on elapsed staleness (`V_S3_claims_logit_2026`): `BRUG-KUST` guarantee 4.54% (net 10.99% vs 11.70% hurdle), `NAMU-ARDE` 4.24% (net 10.21% vs 11.05% hurdle); same 7-book Retain/Sell call.
-6. Regime-aware 2026-dated review-log logistic (`V_S3_reviews_logit_2026`) and constant-hazard exponential (`V_S3_reviews_exp_2026`) models: `BRUG-KUST` guarantee 4.11% to 4.61% (net 10.56% to 11.06%), `NAMU-ARDE` 4.40% to 4.43% (net 10.37% to 10.40%); same 7-book Retain/Sell call.
+Valid routes:
+1. **Taker-only Heckman inverse Mills ratio control-function logit (`V_S1_cf_imr_logit`):** Fitting offer acceptance by probit and a taker-only logistic default model with the inverse Mills ratio yields `CANT-LOGI` 16.12% and `WAIK-DAIRY` 6.30% PD (`WAIK-DAIRY` net NZD 3.168M, margin NZD 0.717M), selecting `WAIK-DAIRY`.
+2. **Taker-only reduced-form quadratic excess-spread logit (`V_S1_rf_quad_logit`):** Regressing taker defaults directly on excess spread and squared excess spread with score, leverage, and book intercepts gives `CANT-LOGI` 15.43% and `WAIK-DAIRY` 6.70% PD (`WAIK-DAIRY` net NZD 3.084M), selecting `WAIK-DAIRY`.
+3. **Cubic interaction regression on `(baseline_util_12m, r_sub)` (`V_S2_cubic_inter`):** Replacing the structural Gauss-Hermite model with a full cubic polynomial interaction surface gives `AUCK-TECH` 143.76% and `WAIK-DAIRY` 55.38% EAD (`WAIK-DAIRY` net NZD 3.228M), selecting `WAIK-DAIRY`.
+4. **Nonparametric fixed-width uniform 8x4 binned `(baseline_util_12m, r_sub)` surface (`V_S2_nonparam_8x4`):** Averaging realized total obligor EAD inside fixed-width uniform utilization-by-sublimit grid cells (not coarse quantile bins, which pool high-utilization spillover accounts across the threshold) yields `AUCK-TECH` 143.94% and `WAIK-DAIRY` 57.69% EAD (`WAIK-DAIRY` net NZD 3.176M), selecting `WAIK-DAIRY`.
+5. **Nonparametric Nelson-Aalen competing-risks cumulative hazard (`V_S3_na_exact`):** Replacing parametric Weibull hazards with exact nonparametric Nelson-Aalen cause-specific increments (with Crown buyout jumps removed) yields `TARA-ENERGY` 46.75% and `WAIK-DAIRY` 30.50% LGD (`WAIK-DAIRY` net NZD 3.190M), selecting `WAIK-DAIRY`.
+6. **Joint nonparametric and reduced-form specification (`V_JOINT_nonparam`):** Combining `V_S1_cf_imr_logit`, `V_S2_nonparam_8x4`, and `V_S3_na_exact` simultaneously yields `WAIK-DAIRY` net NZD 3.158M (margin NZD 0.711M over #2 `BOPL-HORT`), confirming `WAIK-DAIRY` across all 2,744 Cartesian combinations.
 
-Tempting wrong approaches.
-1. Active-only absorbing Markov chain + stock-only GL OLS + raw scheme review-lapse discount: puts `LUIK-MAAS` at 3.18% (Sell), `CHAR-SAMB` 2.57% (Sell), `GENT-LEIE` 3.07% (Sell), `LEUV-BRAB` 9.13% (Retain), `BRUG-KUST` 12.05% (Retain), and `NAMU-ARDE` 11.33% (Retain), misclassifying 6 of 7 portfolios; ruled out by 2026 native-unit data checks (`F1` MAE 4.90 pp vs 0.38 pp, `F2` GL MAPE 22.63% vs 6.27%, `F3` claim RMSE 20.26 pp vs 4.84 pp, composite 6.95x).
-2. Trailing-12m book cash + Finance stock-allocated center budget + nominal `ACTIVE` guarantee payout: puts `LUIK-MAAS` at 7.57% (Sell), `CHAR-SAMB` 6.79% (Sell), `GENT-LEIE` 10.47% (Sell), `LEUV-BRAB` 17.50% (Retain), `BRUG-KUST` 24.36% (Retain), and `NAMU-ARDE` 22.73% (Retain), misclassifying 6 of 7 portfolios; ruled out by 2026 native-unit data checks (`F1` MAE 0.93 pp, `F2` GL MAPE 22.44%, `F3` claim RMSE 43.77 pp, composite 5.04x).
+Tempting wrong approaches:
+1. **Standard Basel raw-rate taker scorecard + historical book combined EAD average + EAD-weighted closed non-buyout workout LGD:** Fitting a taker logistic scorecard on raw `offered_rate_pct` (confounded by the 2021-2025 RBNZ OCR hump and scored at the December 2026 benchmark) puts `CANT-LOGI` PD at 7.76% and `WAIK-DAIRY` at 10.78%; taking historical book combined EAD puts `AUCK-TECH` at 72.99% and `WAIK-DAIRY` at 86.45%; dropping `CROWN_BUYOUT` rows and taking EAD-weighted closed non-buyout LGD from `historical_book_credit_summary_2020_2026.xlsx` puts `TARA-ENERGY` at 31.17% and `WAIK-DAIRY` at 44.07%. This allocates NZD 120.0 million to `AUCK-TECH` (NZD 6.265M) while ranking `WAIK-DAIRY` last at NZD -0.443M. It is ruled out by commercial credit standard practice (macro funding rates cannot proxy borrower spread selection, primary overdraft caps force nonlinear sub-facility spillover, and dropping a finite-window competing exit biases residual cure/receivership ratios) and by out-of-time data checks (spread-band PD MAE 2.591 vs 0.399 pp, quadrant EAD MAE 20.755 vs 0.970 pp, time-window receivership share MAE 36.922 vs 3.105 pp; composite 13.26x).
+2. **Historical summary averages (offered-pool PD + primary-only EAD + all-closed LGD) or additive linear EAD OLS:** Reading EAD-weighted historical book controls directly from `historical_book_credit_summary_2020_2026.xlsx` puts `CANT-LOGI` PD at 5.95%, `AUCK-TECH` EAD at 70.49%, and `TARA-ENERGY` all-closed LGD at 22.89% (`WAIK-DAIRY` 27.16%), awarding `AUCK-TECH` at NZD 7.431M (unweighted CSV all-closed averages across `sme_workout_resolutions_2020_2026.csv` put `TARA-ENERGY` at 22.58% and `WAIK-DAIRY` at 26.90%, awarding `AUCK-TECH` at NZD 7.440M; both ruled out by Policy Section 2 forward scope and out-of-time data checks at composite error 14.92x); similarly, using accurate PD and LGD estimates alongside an additive linear OLS on `(baseline_util_12m, r_sub)` puts `AUCK-TECH` EAD at 126.55% (versus 143.75%) and still wrongly allocates NZD 120.0 million to `AUCK-TECH` (NZD 3.241M vs `WAIK-DAIRY` NZD 3.126M), ruled out by the 2025-2026 quadrant EAD data check (2.596 vs 0.970 pp).
