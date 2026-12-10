@@ -21,7 +21,18 @@ each on its own books and its own records:
          share rebuilt from the account flows and the response fitted on it, carried to 2027 at the reporting-date
          exchange rate. One notch short: a book-level linear sensitivity to the exchange rate.
   step 3 (demanding): the two young consumer books, read at the ages their loans reach in 2027 on the bank's
-         seasoning curve. Short route: the book's own 2026 default rate.
+         seasoning curve. A loan cannot reach 90 days past due before its fourth month, so a book still growing has
+         its 2026 record weighted to months that carry little risk; Online personal's lending rose through 2025 and
+         settled lower in 2026, so its 2027 book is older than its 2026 book. Short route: the book's own 2026
+         default rate, which keeps Online personal under its line.
+
+The admission rule every step uses (the business words "as close to what 2027 will bring as the record honestly
+supports"): where two forms nest, the fuller is admitted only when its added parameters raise the log-likelihood by
+more than the 5 per cent chi-square (1.92 for one parameter); where they do not nest and carry as many parameters,
+a form more than 1.92 below the best is refused; a form of the Northern district's fading excess is refused where,
+fitted on the record to December 2025, it misses 2026's observed defaults by more than the 1 per cent two-sided test
+(2.58 standard errors). So the record chooses the dollar's window, the age grid, whether a young book has a curve of
+its own, whether the Northern excess fades to a floor, and the tail's shape.
 
 Arithmetic on the architect's world; nothing here reads a prompt or solves a task.
 """
@@ -50,25 +61,46 @@ TITLE = {"east": "Eastern district", "north": "Northern district", "trade": "Tra
 # (seed plus 83 for Trade business, plus 82 for Agri services); Online personal's loans are wholly on their own stream
 # (seed plus 71)
 DIALS = {
-    "east":   dict(n0=11000, inflow=270, start=0,  base=0.00160, event=85, amp=2.2, sc=1.33),
-    "north":  dict(n0=11500, inflow=280, start=0,  base=0.00195, event=48, amp=2.6, sc=1.06,
+    "east":   dict(n0=11000, inflow=270, start=0,  base=0.00160, event=85, amp=2.2, sc=1.88),
+    "north":  dict(n0=11500, inflow=280, start=0,  base=0.00195, event=48, amp=3.3, sc=1.36,
                    extra=(81, 23000, 560)),
-    "trade":  dict(n0=7600,  inflow=180, start=0,  base=0.00205, emean=0.0, esd=0.62, sc=1.08,
+    "trade":  dict(n0=7600,  inflow=180, start=0,  base=0.00205, emean=0.0, esd=0.62, sc=1.66,
                    extra=(83, 3800, 90)),
-    "agri":   dict(n0=7200,  inflow=170, start=0,  base=0.00150, emean=0.20, esd=0.70, sc=0.96,
+    "agri":   dict(n0=7200,  inflow=170, start=0,  base=0.00150, emean=0.20, esd=0.70, sc=1.27,
                    extra=(82, 3600, 85)),
-    "green":  dict(n0=0,     inflow=520, start=80, base=0.00220, sc=1.0),
-    "online": dict(n0=0,     inflow=1260, start=72, base=0.00235, sc=0.70, own=71),
+    "green":  dict(n0=0,     inflow=520, start=80, base=0.00220, sc=1.41),
+    # Online personal: new lending rose from 500 to 2,000 a month through 2025 and settled at 1,100 a month in 2026
+    "online": dict(n0=0,     inflow=(500, 2000, 1100), start=72, base=0.00235, sc=1.06, own=71),
 }
 FX_C = 9.0              # a full exporter's hazard rises exp(9 x the 12-month log appreciation, lagged six months)
 LAG = (6, 18)           # the response reads the exchange rate's move from 18 to 6 months back
-PEAK, HALF, SPIKE = 18.0, 9.0, 0.5   # the flood profile: a spike at half the wave's height, the wave's peak at 18, halving every nine months
+PEAK, HALF, SPIKE = 18.0, 7.0, 0.5   # the flood profile: a spike at half the wave's height, the wave's peak at 18, halving every seven months
+ADMIT = 1.92            # the admission rule: half the 5 per cent chi-square on one degree of freedom
+BACKTEST_Z = 2.58       # the Northern tail's one-year back-test: the 1 per cent two-sided test
+
+
+SEASON = dict(early=0.10, c0=0.55, c1=0.95, pk=16.0, delay=3)
 
 
 def season(a):
-    """The bank's seasoning curve: a loan's hazard rises to a peak at about 16 months and settles."""
+    """The bank's seasoning curve: a loan cannot reach 90 days past due before its fourth month (first-payment
+    write-offs apart, at a tenth of the base), then its hazard rises to a peak about sixteen months later and
+    settles."""
     a = np.asarray(a, float)
-    return 0.55 + 0.95 * (a / 16.0) * np.exp(1.0 - a / 16.0)
+    s = SEASON
+    x = np.clip(a - s["delay"], 0, None) / s["pk"]
+    return np.where(a < s["delay"], s["early"], s["c0"] + s["c1"] * x * np.exp(1.0 - x))
+
+
+def inflow_path(d):
+    """New loans a month from the book's first month: a constant, or (first, peak, settled) for a book whose lending
+    rose evenly over its first twelve months and then settled."""
+    n = T_OBS - d["start"]
+    v = d["inflow"]
+    if not isinstance(v, tuple):
+        return v
+    a, b, c = v
+    return np.array([a + (b - a) * i / 11.0 if i < 12 else c for i in range(n)])
 
 
 def cal(t):
@@ -80,7 +112,7 @@ def cal(t):
 
 def flood(m):
     """The excess after a flood: a short spike of disruption (peaking about two and a half months in) and a larger
-    wave of financial distress that builds from month six to its peak and then halves every six months."""
+    wave of financial distress that builds from month six to its peak and then halves every HALF months."""
     m = np.asarray(m, float)
     mm = np.clip(m, 0, None)
     spike = (mm / 2.5) * np.exp(1.0 - mm / 2.5)
@@ -150,6 +182,7 @@ def fx_delta(t, lag=LAG, form="log"):
 # ---------------------------------------------------------------- the world
 
 def _draw(rng, b, n0, inflow, start):
+    inflow = inflow_path(dict(DIALS[b], inflow=inflow, start=start))
     """One block of a book's loans and their monthly draws, in the main stream's order (origination, grade, amount,
     the business borrowers' shares and industry code, the default and payout uniforms, the shares as the flows read
     them)."""
@@ -522,43 +555,129 @@ def decay_wls_floor(O, E, m):
     return float(best.x[0]), float(best.x[1]), float(best.x[2])
 
 
+def loghr_mle(O, E, m):
+    """The Northern hazard ratio's logarithm decaying exponentially to nothing, observed ~ expected x
+    exp(exp(a + b m)), by Poisson likelihood (two parameters, as many as the excess decay). Returns (a, b,
+    log-likelihood)."""
+    from scipy.optimize import minimize
+    a0, b0, _, _ = decay_mle(O, E, m)
+    opt = {"xatol": 1e-10, "fatol": 1e-12, "maxiter": 40000, "maxfev": 40000}
+    best = None
+    for st in ([a0 - 0.7, b0 * 0.7], [a0 - 0.4, b0 * 0.85], [a0 - 1.0, b0 * 0.55]):
+        res = minimize(lambda th: -float(np.sum(O * (np.log(E) + np.exp(th[0] + th[1] * m))
+                                                 - E * np.exp(np.exp(th[0] + th[1] * m)))), st,
+                       method="Nelder-Mead", options=opt)
+        if best is None or res.fun < best.fun:
+            best = res
+    return float(best.x[0]), float(best.x[1]), -float(best.fun)
+
+
+def tail_fits(On, En, upto):
+    """Every form of the Northern excess's fade, fitted on the months since the flood before `upto`: each as
+    (multiplier on the bank-wide hazard at months m, its admission test). The forms: from every peak month 17 to 30,
+    the exponential decay of the excess by likelihood, to a free floor by likelihood and by weighted least squares on
+    the raw months (a floor admitted only where the likelihood ratio of the free floor over none passes 3.84), to a
+    fixed floor of 0.30 by likelihood (refused: a floor the record does not estimate), by
+    weighted least squares on the logged three-month means, and the logarithm of the hazard ratio decaying (admitted
+    where its log-likelihood is within 1.92 of the excess decay's with as many parameters); the ratio itself decaying
+    to nothing (refused: it carries the district under its unflooded base); and on the last year's straight line, by
+    month and by quarter (clipped at one)."""
+    O, E = On[:upto], En[:upto]
+    k3 = np.ones(3) / 3
+    rn = np.convolve(O, k3, "same") / np.convolve(E, k3, "same") - 1.0
+    out = {}
+    for m0 in range(17, 31):
+        mm = np.arange(m0, upto)
+        a, b, _, llx = decay_mle(O[mm], E[mm], mm)
+        out["Northern tail by likelihood from month %d" % m0] = (
+            lambda m, a=a, b=b: 1.0 + np.exp(a + b * m), dict(kind="decay"))
+        a2, b2, c2, llf = decay_mle(O[mm], E[mm], mm, floor=True)
+        lrf = 2.0 * (llf - llx)
+        out["Northern tail to a floor by likelihood from month %d" % m0] = (
+            lambda m, a=a2, b=b2, c=c2: 1.0 + c + np.exp(a + b * m),
+            dict(kind="floor", lr=lrf, c=c2, ok=lrf > 2 * ADMIT))
+        a5, b5, _, ll5 = decay_mle(O[mm], E[mm], mm, cfix=0.30)
+        out["Northern tail to a fixed floor of 0.30 by likelihood from month %d" % m0] = (
+            lambda m, a=a5, b=b5: 1.30 + np.exp(a + b * m),
+            dict(kind="fixed floor", lr=lrf, c=c2, lr30=2.0 * (llf - ll5) if c2 < 0.30 else 0.0, ok=False))
+        a3, b3, c3 = decay_wls_floor(O[mm], E[mm], mm)
+        out["Northern tail to a floor by weighted least squares from month %d" % m0] = (
+            lambda m, a=a3, b=b3, c=c3: 1.0 + c + np.exp(a + b * m),
+            dict(kind="floor", lr=lrf, c=c3, ok=lrf > 2 * ADMIT))
+        ok = rn[mm] > 0
+        sl, ic = np.polyfit(mm[ok], np.log(rn[mm][ok]), 1, w=np.sqrt(E[mm][ok]))
+        out["Northern tail by weighted least squares on logged means from month %d" % m0] = (
+            lambda m, a=ic, b=sl: 1.0 + np.exp(a + b * m), dict(kind="decay"))
+        a4, b4, ll4 = loghr_mle(O[mm], E[mm], mm)
+        out["Northern log hazard ratio decaying, by likelihood from month %d" % m0] = (
+            lambda m, a=a4, b=b4: np.exp(np.exp(a + b * m)),
+            dict(kind="shape", dll=ll4 - llx, ok=ll4 - llx >= -ADMIT))
+        bt = poisson_fit(np.stack([np.ones(len(mm)), mm], 1), O[mm], np.log(E[mm]))
+        out["Northern hazard ratio decaying to nothing, by likelihood from month %d" % m0] = (
+            lambda m, a=bt[0], b=bt[1]: np.exp(a + b * m), dict(kind="below base", ok=False))
+    mm = np.arange(upto - 12, upto)
+    sl, ic = np.polyfit(mm, O[mm] / E[mm], 1, w=np.sqrt(E[mm]))
+    out["Northern observed over expected on the last year's straight line"] = (
+        lambda m, a=ic, b=sl: np.clip(a + b * m, 1.0, None), dict(kind="line"))
+    qm = np.array([upto - 12 + 1 + 3 * i for i in range(4)], float)
+    qo = np.array([O[upto - 12 + 3 * i:upto - 9 + 3 * i].sum() / E[upto - 12 + 3 * i:upto - 9 + 3 * i].sum()
+                   for i in range(4)])
+    qe = np.array([E[upto - 12 + 3 * i:upto - 9 + 3 * i].sum() for i in range(4)])
+    sl, ic = np.polyfit(qm, qo, 1, w=np.sqrt(qe))
+    out["Northern observed over expected on the last year's quarterly straight line"] = (
+        lambda m, a=ic, b=sl: np.clip(a + b * m, 1.0, None), dict(kind="line"))
+    for nm, n in (("the last year's level", 12), ("the last six months' level", 6), ("the last three months' level", 3)):
+        out["Northern excess held at %s" % nm] = (
+            lambda m, r=float(O[upto - n:upto].sum() / E[upto - n:upto].sum()): np.full(len(np.atleast_1d(m)), r),
+            dict(kind="hold", ok=False))
+    return out
+
+
+def backtest(On, En, mult, upto):
+    """A form fitted on the months before `upto` read against the twelve months from `upto`: (z, predicted observed
+    over expected, observed), z the observed defaults less the predicted over the predicted's square root."""
+    m = np.arange(upto, upto + 12)
+    Eh = float(np.sum(En[m] * mult(m)))
+    Ob = float(On[m].sum())
+    return (Ob - Eh) / np.sqrt(Eh), Eh / float(En[m].sum()), Ob / float(En[m].sum())
+
+
 def north_tail(W, P, base_model, gold_east):
-    """Step 1's Northern tail beyond the golden's: the excess by months since the Northern flood fitted from every
-    peak month 17 to 30, as an exponential decay by likelihood, to a floor by likelihood and by weighted least squares
-    on the raw months, and by weighted least squares on the logged three-month means; on 2026's straight-line trend.
-    The Eastern rate stays at the golden. Also the record's tests: a floor of 0.30 against the free fit from each peak
-    month (likelihood ratio), 2026's own slope (log-linear, likelihood ratio against flat), and the flat holds (2026's
-    level, the last six and the last three months), which the slope refutes or which file the golden's side."""
+    """Step 1's Northern tail beyond the golden's: every form tail_fits() gives, fitted on the whole record and
+    carried through 2027, and the record's tests that admit or refuse it. A form is admitted where its own test passes
+    (a floor's likelihood ratio, a shape's log-likelihood) and, fitted on the record to December 2025, it predicts
+    2026's observed defaults within BACKTEST_Z standard errors. The Eastern rate stays at the golden. Also 2026's own
+    slope (log-linear, likelihood ratio against flat), the flat holds' figures, and the lowest quarterly observed over
+    expected since the flood's third month (the floor a form decaying to nothing crosses)."""
     from math import erfc, sqrt
     q = payout_rate(W)
     On, En = oe_by_month(P, base_model, 1, DIALS["north"]["event"])
     L = len(On)
     hn = base_model.hazard27(W, "north")
     m27 = np.arange(T_OBS, T_ALL) - DIALS["north"]["event"]
-    k3 = np.ones(3) / 3
-    rn = np.convolve(On, k3, "same") / np.convolve(En, k3, "same") - 1.0
-    forms, lr30, floors = {}, {}, {}
-
-    def put(name, mult):
-        forms[name] = {"east": gold_east, "north": book_rate(W, "north", hn * mult[None, :], q)}
-
-    for m0 in range(17, 31):
-        mm = np.arange(m0, L)
-        a, b, _, _ = decay_mle(On[mm], En[mm], mm)
-        put("Northern tail by likelihood from month %d" % m0, 1.0 + np.exp(a + b * m27))
-        a, b, c, llf = decay_mle(On[mm], En[mm], mm, floor=True)
-        put("Northern tail to a floor by likelihood from month %d" % m0, 1.0 + c + np.exp(a + b * m27))
-        ll3 = decay_mle(On[mm], En[mm], mm, cfix=0.30)[3]
-        lr30[m0] = 2.0 * (llf - ll3) if c < 0.30 else 0.0
-        a, b, c = decay_wls_floor(On[mm], En[mm], mm)
-        floors[m0] = c
-        put("Northern tail to a floor by weighted least squares from month %d" % m0, 1.0 + c + np.exp(a + b * m27))
-        ok = rn[mm] > 0
-        sl, ic = np.polyfit(mm[ok], np.log(rn[mm][ok]), 1, w=np.sqrt(En[mm][ok]))
-        put("Northern tail by weighted least squares on logged means from month %d" % m0, 1.0 + np.exp(ic + sl * m27))
+    full, early = tail_fits(On, En, L), tail_fits(On, En, L - 12)
+    forms, refused, tests_bt = {}, {}, {}
+    for name, (mult, meta) in full.items():
+        rate = book_rate(W, "north", hn * mult(m27)[None, :], q)
+        z, pr, ob = backtest(On, En, early[name][0], L - 12)
+        tests_bt[name] = dict(z=z, predicted=pr, observed=ob, rate=rate, mean27=float(np.mean(mult(m27))),
+                              **{k: (bool(v) if isinstance(v, (bool, np.bool_)) else v) for k, v in meta.items()})
+        why = []
+        if meta.get("ok") is False:
+            why.append({"floor": "the floor's likelihood ratio %.2f under 3.84" % meta.get("lr", 0.0),
+                        "shape": "log-likelihood %.2f below the excess decay's" % -meta.get("dll", 0.0),
+                        "below base": "its 2027 ratio %.3f under one" % float(np.mean(mult(m27))),
+                        "hold": "a hold",
+                        "fixed floor": "a floor the record does not estimate (its free floor %.2f, likelihood ratio %.2f "
+                                       "over none, under 3.84; the 0.30 floor against the free fit %.2f)" % (
+                                           meta.get("c", 0.0), meta.get("lr", 0.0), meta.get("lr30", 0.0))}[meta["kind"]])
+        if abs(z) > BACKTEST_Z:
+            why.append("its 2026 back-test %.2f standard errors off" % z)
+        if why:
+            refused[name] = (rate, "; ".join(why))
+        else:
+            forms[name] = {"east": gold_east, "north": rate}
     mm = np.arange(L - 12, L)
-    sl, ic = np.polyfit(mm, On[mm] / En[mm], 1, w=np.sqrt(En[mm]))
-    put("Northern observed over expected on 2026's own straight line", np.clip(ic + sl * m27, 1.0, None))
     X = np.stack([np.ones(12), mm - mm.mean()], 1)
     bt = poisson_fit(X, On[mm], np.log(En[mm]))
     mu1 = En[mm] * np.exp(X @ bt)
@@ -568,33 +687,62 @@ def north_tail(W, P, base_model, gold_east):
              for k, n in (("2026's level", 12), ("the last six months", 6), ("the last three months", 3))}
     levels = {k: float(On[L - n:].sum() / En[L - n:].sum()) for k, n in (("2026's level", 12),
               ("the last six months", 6), ("the last three months", 3))}
-    tests = dict(lr30=lr30, wls_floor=floors, slope=float(bt[1]), slope_lr=lr, slope_p=erfc(sqrt(max(lr, 0) / 2.0)),
+    lr30 = {}
+    for m0 in range(17, 31):
+        mw = np.arange(m0, L)
+        a, b, c, llf = decay_mle(On[mw], En[mw], mw, floor=True)
+        ll3 = decay_mle(On[mw], En[mw], mw, cfix=0.30)[3]
+        lr30[m0] = 2.0 * (llf - ll3) if c < 0.30 else 0.0
+    qlow = min(float(On[i:i + 3].sum() / En[i:i + 3].sum()) for i in range(3, L - 2, 3))
+    tests = dict(lr30=lr30, slope=float(bt[1]), slope_lr=lr, slope_p=erfc(sqrt(max(lr, 0) / 2.0)),
                  quarters=[float(On[i:i + 3].sum() / En[i:i + 3].sum()) for i in range(L - 12, L, 3)],
-                 holds=holds, levels=levels)
+                 holds=holds, levels=levels, quarter_low=qlow, backtest=tests_bt,
+                 refused={k: [float(v[0]), v[1]] for k, v in refused.items()})
     return forms, tests
 
 
-# the windows tried: the full grid from 4 to 6 months back by 18 to 21, and the refused windows around it
+# the windows tried: the full grid from 4 to 6 months back by 17 to 21, and the refused windows around it
 LAGS = ((6, 18), (6, 19), (6, 20), (6, 21), (5, 18), (5, 19), (5, 20), (5, 21), (4, 18), (4, 19), (4, 20), (4, 21),
         (5, 17), (7, 19), (6, 17), (4, 16), (8, 20), (6, 12), (6, 24), (0, 12), (3, 15), (12, 24))
-FULL_LAGS = ((6, 18), (6, 19))   # every share basis, move form and age binning; the other admitted windows two forms
+FULL_LAGS = ((6, 18), (5, 18))   # every share basis, move form and admitted age grid; the other admitted windows two forms
+BINS = (1, 2, 3, 4, 6)           # the age grids tried, in months
 
 
 def fx_lag_test(P, mask):
-    """The lag the business books' record chooses: each window's log-likelihood on the borrower-level fit; a window
-    more than 1.92 below the best (a likelihood ratio of 3.84 on one degree of freedom) is refused."""
+    """The lag the business books' record chooses: each window's log-likelihood on the borrower-level fit (as many
+    parameters in every window); a window more than ADMIT below the best is refused."""
     ll = {lag: Model(P, mask, fx="borrower", lag=lag).ll for lag in LAGS}
     best = max(ll.values())
-    return {lag: (v - best, v - best >= -1.92) for lag, v in ll.items()}
+    return {lag: (v - best, bool(v - best >= -ADMIT)) for lag, v in ll.items()}
 
 
-def fx_forms(W, P, mask, admitted):
+def bin_test(P, mask):
+    """The age grid the record chooses: each grid's log-likelihood on the loan-month cells (the bank-wide model with
+    the business borrowers' dollar term, outside both floods), each grid refused where a finer grid that nests it
+    raises the log-likelihood by more than the 5 per cent chi-square on the parameters it adds. Returns {width:
+    (log-likelihood, parameters, admitted, the smallest nesting test's p)}."""
+    from scipy.stats import chi2
+    ll = {}
+    for bw in BINS:
+        M = Model(P, mask, bin_w=bw, fx="borrower")
+        mu = M.expected(P, mask)
+        y = P["y"][mask]
+        ll[bw] = (float(np.sum(y * np.log(mu) - mu)), M.nb)
+    out = {}
+    for bw in BINS:
+        ps = [float(chi2.sf(2.0 * (ll[f][0] - ll[bw][0]), ll[f][1] - ll[bw][1])) for f in BINS if f < bw and bw % f == 0]
+        pmin = min(ps) if ps else 1.0
+        out[bw] = (ll[bw][0], ll[bw][1], bool(pmin >= 0.05), pmin)
+    return out
+
+
+def fx_forms(W, P, mask, admitted, bins=(1, 3)):
     q = payout_rate(W)
     forms = {}
     for lag in admitted:
-        grid = [(e, f, bw) for e in ("e12", "e24") for f in ("log", "simple") for bw in (2, 3, 6)]
+        grid = [(e, f, bw) for e in ("e12", "e24") for f in ("log", "simple") for bw in bins]
         if lag not in FULL_LAGS:
-            grid = [("e12", "log", 3), ("e24", "simple", 6)]
+            grid = [("e12", "log", 3), ("e24", "simple", bins[0])]
         for ecol, form, bw in grid:
             mdl = Model(P, mask, bin_w=bw, fx="borrower", lag=lag, form=form, ecol=ecol)
             forms["lag %s, %s, %s, age bins %d" % (lag, ecol, form, bw)] = {
@@ -606,33 +754,54 @@ def fx_forms(W, P, mask, admitted):
     return forms
 
 
-def young_forms(W, P, mask):
+def fx_refused(W, P, mask, lagtest, within=3.5):
+    """The refused windows nearest the rule, with their figures (the blocks quote them)."""
+    q = payout_rate(W)
+    out = {}
+    for lag, (d, ok) in sorted(lagtest.items(), key=lambda kv: -kv[1][0]):
+        if not ok and d >= -within:
+            mdl = Model(P, mask, fx="borrower", lag=lag)
+            out[lag] = (d, {b: book_rate(W, b, mdl.hazard27(W, b), q) for b in ("trade", "agri")})
+    return out
+
+
+def young_forms(W, P, mask, bins=(1, 3)):
     q = payout_rate(W)
     forms = {}
-    for bw in (2, 3, 4, 6):
+    for bw in bins:
         for held in (7, (6, 7)):
             mdl = Model(P, mask, bin_w=bw, fx="borrower")
             forms["age bins %d, year %s" % (bw, held)] = {b: book_rate(W, b, mdl.hazard27(W, b, year_held=held), q)
                                                          for b in ("green", "online")}
-    for bw in (3, 6):
+    for bw in bins:
         for held in (7, (6, 7)):
             mm = mask & ((P["book"] <= 1) | (P["book"] >= 4))
             mdl = Model(P, mm, bin_w=bw, fx=None)
             forms["age bins %d, year %s, consumer books only" % (bw, held)] = {
                 b: book_rate(W, b, mdl.hazard27(W, b, year_held=held), q) for b in ("green", "online")}
+    for bw in bins:
+        mdl = Model(P, mask, bin_w=bw, fx=None)
+        forms["age bins %d, year 7, no dollar term" % bw] = {b: book_rate(W, b, mdl.hazard27(W, b), q)
+                                                            for b in ("green", "online")}
+    for y0 in (1, 2):
+        mdl = Model(P, mask & (P["t"] >= 12 * y0), fx="borrower")
+        forms["age bins 3, year 7, the fit from January %d" % (2019 + y0)] = {
+            b: book_rate(W, b, mdl.hazard27(W, b), q) for b in ("green", "online")}
     return forms
 
 
 def young_own_forms(W, P, mask, G):
-    """Step 3's forms on each young book's own months over the bank-wide model's expected (G): a log-linear age tilt
-    with its own level, extrapolated to the 2027 ages and capped at the book's last observed age; the book's own
-    observed over expected at ages 0 to 11 and 12 on, held; the bank curve raised to the book's own power, with and
-    without its own level. Returns (forms, tests): tests[b] the tilt's likelihood ratio against none, its p-value, the
-    tilt a month and the aged observed over expected."""
+    """Step 3's forms on each young book's own months over the bank-wide model's expected (G), each with its
+    likelihood-ratio test against the bank-wide curve with the book's own level: a log-linear age tilt and a log-age
+    tilt, a quadratic tilt (each extrapolated to the 2027 ages, and capped at the book's last observed age); the
+    book's own observed over expected by twelve-month and by six-month age band, held; the bank curve raised to the
+    book's own power, with and without its own level. A form is admitted where its test rejects the curve alone at
+    5 per cent. Returns (admitted forms, refused {form: {book: (figure, p)}}, tests)."""
+    from scipy.stats import chi2
     q = payout_rate(W)
     nb = G.nb
     ac = np.concatenate([[0.0], G.beta[len(BOOKS) + 2:len(BOOKS) + 1 + nb]])
-    forms, tests = {}, {}
+    forms, refused, tests = {}, {}, {}
     for b in ("green", "online"):
         bi = BOOKS.index(b)
         msk = mask & (P["book"] == bi)
@@ -641,35 +810,62 @@ def young_own_forms(W, P, mask, G):
         a = P["age"][msk].astype(float)
         w = W[b]
         age27 = (np.arange(T_OBS, T_ALL)[None, :] - w["o"][:, None]).astype(float)
+        a27 = np.clip(age27, 0, None)
         h = G.hazard27(W, b)
         amax = float(a.max())
+        ac27 = np.minimum(a27, amax)
+        d0 = np.log(y.sum() / E.sum())
+        ll0 = float(np.sum(y * (np.log(E) + d0) - E * np.exp(d0)))
+
+        def llx(eta):
+            return float(np.sum(y * (np.log(E) + eta) - E * np.exp(eta)))
+        res = {}
         X1 = np.stack([np.ones(len(a)), a], 1)
         d, g = poisson_fit(X1, y, np.log(E))
-        d0 = np.log(y.sum() / E.sum())
-        ll1 = float(np.sum(y * (np.log(E) + d + g * a) - E * np.exp(d + g * a)))
-        ll0 = float(np.sum(y * (np.log(E) + d0) - E * np.exp(d0)))
-        lr = 2.0 * (ll1 - ll0)
+        res["own age tilt, extrapolated"] = (h * np.exp(d + g * age27), llx(d + g * a), 1)
+        res["own age tilt, capped at the last observed age"] = (h * np.exp(d + g * ac27), llx(d + g * a), 1)
+        la = np.log1p(a)
+        dl2, gl2 = poisson_fit(np.stack([np.ones(len(a)), la], 1), y, np.log(E))
+        res["own log-age tilt, extrapolated"] = (h * np.exp(dl2 + gl2 * np.log1p(a27)), llx(dl2 + gl2 * la), 1)
+        res["own log-age tilt, capped at the last observed age"] = (h * np.exp(dl2 + gl2 * np.log1p(ac27)),
+                                                                    llx(dl2 + gl2 * la), 1)
+        d2, g2, k2 = poisson_fit(np.stack([np.ones(len(a)), a, a ** 2], 1), y, np.log(E))
+        res["own quadratic age tilt, extrapolated"] = (h * np.exp(d2 + g2 * age27 + k2 * age27 ** 2),
+                                                       llx(d2 + g2 * a + k2 * a ** 2), 2)
+        res["own quadratic age tilt, capped at the last observed age"] = (h * np.exp(d2 + g2 * ac27 + k2 * ac27 ** 2),
+                                                                          llx(d2 + g2 * a + k2 * a ** 2), 2)
         old = a >= 12
         oe_young = y[~old].sum() / E[~old].sum()
         oe_old = y[old].sum() / E[old].sum()
-        from math import erfc, sqrt
-        tests[b] = dict(lr=lr, p=erfc(sqrt(max(lr, 0.0) / 2.0)), tilt=g, oe_old=oe_old, oe_young=oe_young,
-                        last_age=amax)
-        forms.setdefault("own age tilt, extrapolated", {})[b] = book_rate(W, b, h * np.exp(d + g * age27), q)
-        forms.setdefault("own age tilt, capped at the last observed age", {})[b] = book_rate(
-            W, b, h * np.exp(d + g * np.minimum(age27, amax)), q)
-        forms.setdefault("own observed over expected by age band, held", {})[b] = book_rate(
-            W, b, h * np.where(age27 >= 12, oe_old, oe_young), q)
+        r12 = np.where(old, oe_old, oe_young)
+        res["own observed over expected by age band, held"] = (h * np.where(age27 >= 12, oe_old, oe_young),
+                                                               llx(np.log(r12)), 1)
+        band6 = np.minimum(a.astype(int) // 6, int(amax) // 6)
+        oe6 = np.array([y[band6 == j].sum() / E[band6 == j].sum() for j in range(int(amax) // 6 + 1)])
+        b27 = np.minimum(a27.astype(int) // 6, int(amax) // 6)
+        res["own observed over expected by six-month age band, held"] = (h * oe6[b27], llx(np.log(oe6[band6])),
+                                                                         len(oe6) - 1)
         z = ac[np.minimum(a.astype(int) // G.bin_w, nb - 1)]
-        z27 = ac[np.minimum(np.clip(age27, 0, None).astype(int) // G.bin_w, nb - 1)]
+        z27 = ac[np.minimum(a27.astype(int) // G.bin_w, nb - 1)]
         dl, gl = poisson_fit(np.stack([np.ones(len(z)), z], 1), y, np.log(E))
-        forms.setdefault("own power on the bank curve and own level", {})[b] = book_rate(
-            W, b, h * np.exp(dl + gl * z27), q)
+        res["own power on the bank curve and own level"] = (h * np.exp(dl + gl * z27), llx(dl + gl * z), 1)
         gg = np.linspace(-3.0, 3.0, 6001)
         llg = [float(np.sum(y * k * z - E * np.exp(k * z))) for k in gg]
         g1 = gg[int(np.argmax(llg))]
-        forms.setdefault("own power on the bank curve", {})[b] = book_rate(W, b, h * np.exp(g1 * z27), q)
-    return forms, tests
+        res["own power on the bank curve"] = (h * np.exp(g1 * z27), llx(g1 * z), 1)
+        tests[b] = dict(tilt=float(g), oe_old=float(oe_old), oe_young=float(oe_young), last_age=amax, forms={})
+        for name, (hh, ll, df) in res.items():
+            p = float(chi2.sf(max(2.0 * (ll - ll0), 0.0), df))
+            r = book_rate(W, b, hh, q)
+            tests[b]["forms"][name] = dict(rate=r, lr=2.0 * (ll - ll0), df=df, p=p, admitted=bool(p < 0.05))
+            if p < 0.05:
+                forms.setdefault(name, {})[b] = r
+            else:
+                refused.setdefault(name, {})[b] = (r, p)
+        t = tests[b]["forms"]["own age tilt, extrapolated"]
+        tests[b].update(lr=t["lr"], p=t["p"])
+    # a form admitted on one book keeps the golden on the other (its family member is the other book's golden)
+    return forms, refused, tests
 
 
 def own_2026(W, b):
@@ -721,19 +917,42 @@ def core(seed=SEED):
 
     f1 = flood_forms(W, P, G)
     r1, fl = flood_routes(W, P, G)
+    bintest = bin_test(P, base)
+    bins = tuple(bw for bw, v in bintest.items() if v[2])
+    assert 3 in bins, "the golden's three-month age grid is refused by the record"
     lagtest = fx_lag_test(P, base)
     admitted = [lag for lag, (d, ok) in lagtest.items() if ok]
-    f2 = fx_forms(W, P, base, admitted)
-    f3 = young_forms(W, P, base)
+    assert (6, 18) in admitted, "the golden's window is refused by the record"
+    f2 = fx_forms(W, P, base, admitted, bins)
+    f2_refused = fx_refused(W, P, base, lagtest)
+    f3 = young_forms(W, P, base, bins)
     gold = dict(f1["smooth 3, ratio, from month 0"])
     gold.update(f2["lag (6, 18), e12, log, age bins 3"])
     gold.update(f3["age bins 3, year 7"])
-    # the Northern tail's forms and the young books' own forms join their steps' batteries
+    # the step 1 profile forms' Northern fade, back-tested on 2026 like every tail form
+    On, En = fl["On"], fl["En"]
+    profile_bt = {}
+    for win in (1, 3, 5):
+        k = np.ones(win) / win
+        L = len(On)
+        rn = np.convolve(On[:L - 12], k, "same") / np.convolve(En[:L - 12], k, "same") - 1.0
+        for scale in ("ratio", "lsq"):
+            for lo in (0, 3):
+                m0 = 18 if lo == 0 else 24
+                mm = np.arange(m0, L - 12)
+                ok = rn[mm] > 0
+                wt = En[mm][ok] if scale == "ratio" else np.ones(ok.sum())
+                sl, ic = np.polyfit(mm[ok], np.log(rn[mm][ok]), 1, w=np.sqrt(wt))
+                profile_bt["smooth %d, %s, from month %d" % (win, scale, lo)] = backtest(
+                    On, En, lambda m, a=ic, b=sl: 1.0 + np.exp(a + b * m), L - 12)[0]
+    assert all(abs(z) <= BACKTEST_Z for z in profile_bt.values()), profile_bt
+    # the Northern tail's admitted forms and the young books' admitted own forms join their steps' batteries
     ft, ntest = north_tail(W, P, G, gold["east"])
     f1.update(ft)
-    fo, ytest = young_own_forms(W, P, base, G)
+    ntest["profile_backtest"] = profile_bt
+    fo, y_refused, ytest = young_own_forms(W, P, base, G)
     for k, v in fo.items():
-        f3[k] = v
+        f3[k] = {b: v.get(b, gold[b]) for b in ("green", "online")}
 
     # step 2's routes short of the borrower-level response
     Mb = Model(P, base, fx="book")
@@ -847,7 +1066,8 @@ def core(seed=SEED):
             "run_routes": run_routes, "steps": steps}
     # a route that holds the Northern excess at 2026's level (refuted by 2026's own slope, ntest)
     run_routes["hedge:the Northern excess held at 2026's level"] = compose(s1={"north": ntest["holds"]["2026's level"]})
-    return dict(lagtest=lagtest, spec=spec, W=W, ntest=ntest, ytest=ytest, truth=truth, lines=lines, gold=gold, f1=f1, f2=f2, f3=f3, r1=r1, fl=fl,
+    return dict(lagtest=lagtest, bintest=bintest, f2_refused=f2_refused, y_refused=y_refused, spec=spec, W=W,
+                ntest=ntest, ytest=ytest, truth=truth, lines=lines, gold=gold, f1=f1, f2=f2, f3=f3, r1=r1, fl=fl,
                 s2_book=s2_book, s2_none=s2_none, s2_flag=s2_flag, s2_over=s2_over, s1_fact=s1_fact,
                 s3_short=s3_short, direct=direct, rigorous=rigorous, q=q, G=G, fal=(obs, gpred, bpred))
 
@@ -889,25 +1109,52 @@ def report(C):
         " ".join("%.2f" % v for v in nt["quarters"]), nt["slope"], nt["slope_lr"], nt["slope_p"]))
     print("Northern floor of 0.30 against the free fit, likelihood ratio by peak month:",
           " ".join("%d %.1f" % (k, v) for k, v in nt["lr30"].items()))
-    print("Northern floor by weighted least squares, by peak month:",
-          " ".join("%d %.3f" % (k, v) for k, v in nt["wls_floor"].items()))
     print("Northern flat holds (O/E; rate; over the line):", "  ".join(
         "%s %.3f %.3f (%.2f)" % (k, nt["levels"][k], v, v / lines["north"]) for k, v in nt["holds"].items()))
+    print("Northern lowest quarterly O/E since the flood's third month %.3f" % nt["quarter_low"])
+    print("Northern profile forms' 2026 back-test z:", " ".join("%.2f" % v for v in nt["profile_backtest"].values()))
+    tb = nt["backtest"]
+    print("Northern tail forms, 2026 back-test (fitted to December 2025): admitted | refused")
+    for kind in ("decay", "floor", "fixed floor", "shape", "below base", "line", "hold"):
+        ks = [k for k, v in tb.items() if v["kind"] == kind]
+        ad = [k for k in ks if k not in nt["refused"]]
+        rf = [k for k in ks if k in nt["refused"]]
+        zs = [tb[k]["z"] for k in ks]
+        print("  %-10s %2d forms, z %.2f to %.2f; admitted %d (%s); refused %d (%s)" % (
+            kind, len(ks), min(zs), max(zs), len(ad),
+            "%.3f to %.3f" % (min(tb[k]["rate"] for k in ad), max(tb[k]["rate"] for k in ad)) if ad else "-",
+            len(rf), "%.3f to %.3f" % (min(tb[k]["rate"] for k in rf), max(tb[k]["rate"] for k in rf)) if rf else "-"))
+    for k in sorted(nt["refused"]):
+        if tb[k]["kind"] in ("shape", "line", "hold", "below base", "fixed floor") or "17" in k or "18" in k:
+            print("    refused %-75s %.3f  %s" % (k, nt["refused"][k][0], nt["refused"][k][1]))
     tail = [v["north"] for k, v in C["f1"].items() if k.startswith("Northern")]
-    print("Northern tail forms: %d, %.3f to %.3f" % (len(tail), min(tail), max(tail)))
+    print("Northern tail forms admitted: %d, %.3f to %.3f" % (len(tail), min(tail), max(tail)))
+    print("age grids (log-likelihood; admitted; the nesting test's p):", "  ".join(
+        "%d months %.1f %s p %.3g" % (k, v[0], "in" if v[2] else "refused", v[3]) for k, v in C["bintest"].items()))
+    print("refused windows nearest the rule:", "  ".join(
+        "%s %.2f (trade %.3f, agri %.3f)" % (k, d, v["trade"], v["agri"]) for k, (d, v) in C["f2_refused"].items()))
     for b, t in C["ytest"].items():
         print("%s own age tilt %.4f a month (likelihood ratio %.2f, p %.3f); own O/E ages 0-11 %.3f, 12 on %.3f; "
               "last observed age %d" % (TITLE[b], t["tilt"], t["lr"], t["p"], t["oe_young"], t["oe_old"], t["last_age"]))
-    own = [k for k in C["f3"] if k.startswith("own")]
-    for k in own:
-        print("  %-50s %s" % (k, "  ".join("%s %.3f" % (b, v) for b, v in C["f3"][k].items())))
+        for k, v in t["forms"].items():
+            print("  %-58s %.3f  LR %.2f on %d, p %.3f  %s" % (k, v["rate"], v["lr"], v["df"], v["p"],
+                                                              "admitted" if v["admitted"] else "refused"))
+    print("margins: room is the golden's distance to the line; spread the family's largest distance from the golden;"
+          " range the family's highest less its lowest (the audit's spread)")
     for b in BOOKS:
-        fam = C["spec"]["members"][b]["family"]
+        fam = C["spec"]["members"][b]["family"] + [C["gold"][b]]
         g = C["gold"][b]
         sp = max(abs(v - g) for v in fam)
-        print("%-18s golden %.3f line %.3f room %.3f family %.3f to %.3f spread %.3f room/spread %.2f nearest %.3f" % (
-            TITLE[b], g, lines[b], abs(lines[b] - g), min(fam), max(fam), sp, abs(lines[b] - g) / sp,
-            min(abs(v - lines[b]) for v in fam)))
+        rg = max(fam) - min(fam)
+        print("%-18s golden %.3f line %.3f room %.3f family %.3f to %.3f spread %.3f room/spread %.2f range %.3f "
+              "room/range %.2f nearest %.3f" % (
+                  TITLE[b], g, lines[b], abs(lines[b] - g), min(fam), max(fam), sp, abs(lines[b] - g) / sp, rg,
+                  abs(lines[b] - g) / rg, min(abs(v - lines[b]) for v in fam)))
+    gc = [C["gold"][b] > lines[b] for b in BOOKS]
+    sc = [(C["s3_short"].get(b, C["gold"][b])) > lines[b] for b in BOOKS]
+    print("step 3's short route alone (each young book's own 2026 rate, steps 1 and 2 golden): %s, the golden's %s: %s" % (
+        [TITLE[b] for b, x in zip(BOOKS, sc) if x], [TITLE[b] for b, x in zip(BOOKS, gc) if x],
+        "a wrong call" if sc != gc else "the golden's call"))
     for name in ("f1", "f2", "f3"):
         print("family %s: %d forms" % (name, len(C[name])))
 

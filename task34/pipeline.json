@@ -1,15 +1,15 @@
 {
  "task": "task34",
- "status": "BUILD",
+ "status": "DESIGN",
  "domain": "banking-credit-financial-risk",
  "subdomain": "expected-credit-loss-provisioning",
  "objective": "forecasting",
- "stage": 4,
- "stage_name": "build",
+ "stage": 2,
+ "stage_name": "design",
  "updated": "2026-12-10",
  "doctrine": "throughout",
  "data_route": "simulated process (dataset-generation section 2): the generator simulates the mutual bank's loan servicing, business accounts, emergency declarations and the exchange-rate series from core.py build_world()",
- "call": "At 31 December 2026 move the Eastern district, Agri services and Online personal books to lifetime measurement and keep the Northern district, Trade business and Green books on twelve months (each book's 2027 default rate against one and a half times its balance-weighted approval rate: Eastern 5.417 against 4.141, Agri 3.320 against 2.821, Online 3.654 against 3.196; Northern 3.352 against 3.984, Trade 3.864 against 4.321, Green 3.219 against 4.255; recomputed on the cut pack)",
+ "call": "At 31 December 2026 move the Eastern district, Agri services and Online personal books to lifetime measurement and keep the Northern district, Trade business and Green books on twelve months (each book's 2027 default rate against one and a half times its balance-weighted approval rate, core.py's world: Eastern 5.276 against 4.142, Agri 3.321 against 2.643, Online 3.670 against 3.436; Northern 3.107 against 3.617, Trade 3.826 against 4.710, Green 3.343 against 4.249; recomputed on the cut pack)",
  "chain": "R1 the loan-month panel rebuilt from the ledger and the register (reflex, Step-by-Step only); R2 the 2027 default rate of the two district books (step 1, hard, S1: the Northern flood's whole profile by months since the event, scaled on the Eastern flood's first eleven months and read at months 11 to 22; the Northern book's fading excess fitted and carried); R3 the 2027 default rate of the two business books (step 2, hard, S2: each borrower's net foreign-currency share rebuilt from its account flows and a multiplicative response to the dollar's lagged move fitted on it, at the lag the likelihood test admits); R4 the 2027 default rate of the two young books (step 3, demanding: the seasoning curve at their 2027 ages); R5 the importer-over-exporter check after the 2021 fall in the dollar; R6 the set moved to lifetime measurement",
  "architecture": 2,
  "loops": 0,
@@ -97,13 +97,17 @@
   {
    "date": "2026-12-10",
    "event": "judge pass 4 DETERMINISTIC (FIX_NOW block edits); the author asks for a stronger build: to the stump-architect for wider margins (Northern, Online) and a step 3 whose shortcut moves a call, the judge's rivals carried in the core's family"
+  },
+  {
+   "date": "2026-12-10",
+   "event": "core strengthened by the stump-architect on judge pass 4 and the author's request (core.py only; target/, golden/, submission.md and the other generator files untouched): the world moved, never a band. The flood wave halves every seven months (nine) at a Northern amplitude of 3.3 (2.6); the seasoning curve has the 90-days-past-due delay (a tenth of the base at ages 0 to 2); Online personal's lending rises from 500 to 2,000 a month over 2025 and settles at 1,100 in 2026; the approval calibrations re-set (1.88, 1.36, 1.66, 1.27, 1.41, 1.06). One admission rule settles the judge's rivals (nested forms by the 5 per cent chi-square, 1.92 a parameter; non-nested forms refused more than 1.92 below the best; the Northern tail's forms by a 2026 back-test at 2.58 standard errors): the log hazard ratio decay admitted from peaks 23 to 30 and refused from 17 to 22 (3.240 to 3.358, same call), free and fixed floors refused (the fixed floor of 0.30 files 3.698 to 3.807), the holds and last year's lines refused by the back-test; five windows admitted, (4, 19) to (6, 19) refused at 1.99 to 2.51 below the best; the two-, four- and six-month age grids refused; each young book's own forms refused at 5 per cent (Online personal p 0.56 to 0.90). Figures (golden, family, line, room over spread / over range): Eastern 5.276, 5.170 to 5.627, 4.142, 3.23 / 2.48; Northern 3.107, 3.031 to 3.193, 3.617, 5.92 / 3.15; Trade 3.826, 3.564 to 3.986, 4.710, 3.38 / 2.10; Agri 3.321, 3.005 to 3.530, 2.643, 2.15 / 1.29; Green 3.343, 3.292 to 3.371, 4.249, 17.63 / 11.41; Online 3.670, 3.613 to 3.694, 3.436, 4.16 / 2.91. Step 3's short route (each young book's own 2026 rate) now files a wrong call alone (Online 3.271 under 3.436; Eastern and Agri). v6: one hard step lost 58, both 30, reflex 30, rigorous 20, calibrated 10, cut-off 30 (44 before), generous 30, hedge 20. core.py exit 0 (CORE PASS level 4), precut.py exit 0 (103 checks, 0 FAIL, 0 WARN); the note rewritten (Stump core, Build brief with Regenerate, steps, paths, chain, effort, SF11 to SF13, pinning, nine Tried and rejected lines)"
   }
  ],
- "resume": "stage 4: the stump-architect strengthens the core (margins at twice the defensible spread on Northern and Online, step 3's shortcut moving a call, the pass-4 rivals in the family); then /build task34 from 3: regenerate, the pass-4 FIX_NOW block edits, gates --full, judge pass 5",
+ "resume": "/build task34 from 3: regenerate the pack, both goldens, figures.json, effort.json and the blocks from the strengthened core (DESIGN_NOTE Build brief, Regenerate line: results.py's FIG forms carry only core.py's admitted families, the refused rivals in their own table with each test; checks.py SF13 re-stated on the refusal), then the pass-4 FIX_NOW block edits on the new figures (the admission rule and the tilt's form in the note's words), gates --full, judge pass 5",
  "precut": {
   "exit": 0,
   "date": "2026-12-10",
-  "last_line": "PASS  task34: 103 checks, 0 FAIL, 2 WARN"
+  "last_line": "PASS  task34: 103 checks, 0 FAIL, 0 WARN"
  },
  "core": {
   "exit": 0,
