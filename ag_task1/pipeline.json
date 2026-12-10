@@ -1,33 +1,29 @@
 {
   "task": "ag_task1",
-  "status": "READY",
-  "v4_hardened": true,
+  "status": "DRAWN",
+  "architecture": "v2",
+  "doctrine": "independent-steps-2026-12-07",
   "domain": "quantitative-finance",
-  "subdomain": "volatility-derivatives-pricing",
+  "subdomain": "strategy-backtesting-evaluation",
   "objective": "forecasting",
-  "drawn": "2026-12-04",
-  "ready": "2026-12-05",
+  "drawn": "2026-12-10",
   "gates": {
-    "corelib": "CORE PASS level 5 (22 variants, v4-ECF 40/40/40, 23/28/23, reflex 12)",
-    "gates_full": "0 FAIL across all 13 gates (precut, effort, tells, voice, leak 0 LEAK, figures 221/0 absent, stump, containers 0 FAIL 0 WARN, heart, surface, checks LibreOffice Calc, verify, rebuild byte-identical)",
-    "leak_reader": "PASS (clean) - Pass 2 isolated review (1afb29cf4c1240243fc3d4d1b8cb0af1)",
-    "determinism_judge": "DETERMINISTIC - Pass 2 Holistic Audit v4 determinism mode (6c9ddfdfbe6af5dea304f2daea086163); solution-only C1 band widened to [275.70, 281.05] covering all 95% parameter-uncertainty CIs with identical prompt.txt & target.zip MD5s"
+    "corelib": "CORE PASS level 5; AUDIT PASS (0/3,360 Cartesian flips, min per-sleeve margin/spread 2.61x, min Cartesian margin 1.002 pp, 12/12 ae23e84 PASS, composite F1-F3 4.65x-7.11x)",
+    "precut": "PASS (117 checks, 0 FAIL, 2 expected pre-stage-3 WARNs)",
+    "voice_check": "PASS (29/29, 0 FAIL, 0 WARN)",
+    "skeleton": "PASS (0 BLOCK, 0 WARN, severity none)",
+    "heart": "0 BLOCK (max driver similarity 0.04)"
   },
   "history": [
     {
       "stage": "INTAKE",
       "at": "2026-12-04T23:50:00Z",
-      "note": "Assigned Quantitative Finance / volatility-derivatives-pricing / forecasting (Limmat Clearing & Treasury AG, Zurich, CHF)."
+      "note": "v1 Limmat Clearing & Treasury AG (Zurich, CHF) built under pre-1207 schema; retired without platform runs."
     },
     {
       "stage": "DRAWN",
-      "at": "2026-12-05T00:02:00Z",
-      "note": "core.py CORE PASS level 5 (v4_hardened, 0 FAIL, 0 WARN), card registered (0 BLOCK, 0 WARN), precut.py PASS, voice-check.py PASS."
-    },
-    {
-      "stage": "READY",
-      "at": "2026-12-05T01:41:00Z",
-      "note": "Pass 2 leak-reader PASS (clean), Pass 2 determinism-judge DETERMINISTIC, solution-only C1 band widened to [275.70, 281.05] (target.zip & prompt.txt unchanged), all 13 gates 0 FAIL, audit_containers 0 FAIL 0 WARN."
+      "at": "2026-12-10T15:54:00Z",
+      "note": "v2 redesign: Nordhavn Systematic Capital A/S (Copenhagen, Denmark, EUR) quantitative equity sleeve 2027 live deployment review across 3 zero-build open lessons (scored_on_selection_data, marginal_not_average, response_at_crossing_point). core.py CORE PASS level 5 + AUDIT PASS, precut.py 0 FAIL, voice-check.py 29/29 PASS, card registered."
     }
   ]
 }

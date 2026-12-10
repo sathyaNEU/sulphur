@@ -1,144 +1,199 @@
 {
   "task": "ag_task1",
-  "project": "sulfur",
-  "architecture": "v1",
-  "drawn": "2026-12-04",
-  "slot_note": "v4-hardened Level 5 quantitative finance clearing liquidity reserve forecast with zero closed strategies",
   "domain": "quantitative-finance",
-  "subdomain": "volatility-derivatives-pricing",
-  "niche": "clearing-member 2027 5-day ES95 stress liquidity reserves from intraday variation-margin stock-flow volatility congestion, multi-hop ultimate-parent wrong-way collateral haircut convexity, and omnibus cross-margin delivery-window encumbrance saturation",
+  "subdomain": "strategy-backtesting-evaluation",
+  "client_domain": "quantitative-finance",
+  "niche": "systematic multi-pod equity sleeve live-deployment evaluation",
   "objective": "forecasting",
-  "shape": "02",
-  "decision_type": "renew_replace_lapse",
+  "shape": "16",
+  "answer_shape": "defined-metric",
+  "weight": "attribution",
+  "decision_type": "go_hold_or_stop",
   "answer_unit": "set_of_items",
-  "answer": "Expand Credit Line (>= CHF 60.0M): ALPEN-IR (CHF 78.99M), JURA-CM (CHF 74.18M), NORD-EQ (CHF 74.03M); Maintain/Renew (CHF 35.0M to < 60.0M): SUD-CR (CHF 49.60M), RHEIN-FX (CHF 46.41M); Step Down (< CHF 35.0M): AARE-HY (CHF 25.45M); Total Pool Reserve: CHF 348.66M",
+  "scoring_unit": "other",
+  "answer": "Approve OREN-VAL, KATT-VOL, and JYLL-QUAL for 2027 live production deployment (>= 4.50% net expected active return); hold NORD-MOM, SKAG-REV, and BALT-CAR in research.",
   "answer_source": "ag_task1/generator/figures.json",
   "gap": [
-    "time",
+    "rule",
     "objective"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G7",
-    "G3",
-    "G16"
+    "G16",
+    "G14",
+    "G8"
   ],
-  "gate_g": "method_or_model_selection",
-  "calibration_form": "settled_transaction_ledger",
-  "stump_strategy": "forecast_method_backtest",
+  "gate_g": "decomposition_attribution",
+  "calibration_form": "existing_book_actuals",
+  "stump_strategy": "population_selection",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "capacity_report",
+  "context_artifact": "filed_model",
   "stump_class": "analytical",
-  "analyst_test": "After cleaning all clearing ledgers and resolving every policy definition, a careful analyst in a hurry prices 5-day intraday calls from EOD net settlements or constant-rate stock-flow fits (missing high-volatility client-wire clearance congestion), models stressed collateral haircuts from standalone issuing-subsidiary attributes or linear-in-volatility fits (missing multi-hop ultimate-parent wrong-way convexity), and projects omnibus cross-margin relief from 2026 full-year or delivery-day averages (missing nonlinear contention collapse under 2027 peak delivery encumbrances), misclassifying all three Expand-tier clearing books.",
-  "domain_test": "Every decisive quantity is a central-counterparty clearing and derivatives liquidity calculation: hourly variation-margin stock-flow accumulation with volatility-congested client-wire settlement, stressed wrong-way collateral haircut expansion driven by ultimate parent guarantor consolidated leverage and book-parent macro risk-factor cosine alignment at V=44, and omnibus cross-margin pool saturation against scheduled IMM/auction delivery encumbrances; swapping clearing books for warehouses or clinics destroys every financial equation.",
-  "layer2_family": "forecast_uncertainty",
-  "layer2_pattern": "own:clearing_intraday_stock_flow_wrong_way_omnibus_reserve",
+  "analyst_test": "After cleaning all research, execution, and prime-broker ledgers, a careful analyst in a hurry takes each champion sleeve's raw backtest return (missing correlated multi-trial Winner's Curse selection bias), fits OLS or standard ML regression of realized slippage on participation rate (attenuated by endogenous algo throttling on toxic days rather than identified via external LP capital flows and integrated over skewed 2027 order sizes), and fits stock-loan borrow cost on 2026 invoiced fees alone (missing self-impact across the utilization specialness boundary and recall buy-in survivorship censoring), misclassifying three of the six sleeves.",
+  "domain_test": "Every decisive quantity is a quantitative asset-management backtest-to-live net-return estimation problem: Empirical Bayes and walk-forward post-selection shrinkage over correlated strategy search trials, LP-flow-instrumented square-root market-impact scaling to EUR 250M production clips, and prime-broker equity stock-loan utilization specialness and recall buy-in hazard; swapping sleeves for clinics or buses destroys every financial mechanism.",
+  "layer2_family": "field_method",
+  "layer2_pattern": "own:correlated_trial_eb_flow_iv_impact_borrow_crossing",
   "layer1": [
     "mixed_date_formats",
     "re_keyed_identifiers",
-    "superseded_versions",
-    "unit_conversions",
-    "temporal_hierarchy_resolution"
+    "duplicate_rows",
+    "superseded_versions"
   ],
-  "stakeholder_role": "Head of Treasury & Liquidity Risk",
-  "role_family": "portfolio_manager",
-  "scoring_unit": "other",
-  "spine": {
-    "file": "hourly_ccp_calls_2026.csv",
-    "rows": 36288,
-    "entity": "one clearing sub-account hour of gross CCP variation-margin call outflows and mark-to-market return notices",
-    "grain": "sub_account x trading_day x hour",
-    "source": "synthetic"
-  },
-  "forum": "customer_or_counterparty",
-  "forcing_event": "statutory_or_regulatory_filing",
-  "org_family": "financial_institution",
+  "stakeholder_role": "Head of Quantitative Trading Operations",
+  "role_family": "operations_director",
+  "forum": "executive_team",
+  "forcing_event": "launch_or_rollout",
+  "org_family": "professional_services",
   "world": {
-    "geography": "Switzerland (Zurich, fictional institutional clearing member Limmat Clearing & Treasury AG)",
-    "currency": "CHF",
-    "org_type": "institutional derivatives clearing member and treasury risk desk",
+    "geography": "Denmark (Copenhagen, fictional quantitative research partnership Nordhavn Systematic Capital A/S)",
+    "currency": "EUR",
+    "org_type": "systematic multi-pod quantitative research and investment advisory partnership",
     "invented_names": [
-      "Limmat Clearing & Treasury AG",
-      "NORD-EQ",
-      "ALPEN-IR",
-      "RHEIN-FX",
-      "SUD-CR",
-      "JURA-CM",
-      "AARE-HY"
+      "Nordhavn Systematic Capital A/S",
+      "NORD-MOM",
+      "SKAG-REV",
+      "OREN-VAL",
+      "BALT-CAR",
+      "KATT-VOL",
+      "JYLL-QUAL"
     ],
     "people": [
-      "Deborah Frey",
-      "Yasmina Rüegg",
-      "Enis Hirt",
-      "Gökhan Baumgartner",
-      "Leila Näf",
-      "Jon Schumacher"
+      "Tine Bech",
+      "Gert Schultz",
+      "Jonna Nilsson",
+      "Sofie Lauritsen",
+      "Helge N\u00f8rgaard",
+      "Laust Ravn"
     ]
   },
+  "spine": {
+    "file": "research_backtest_trials_2017_2026.csv",
+    "rows": 55920,
+    "entity": "one candidate strategy configuration month of historical backtest gross return",
+    "grain": "sleeve x candidate_model x month",
+    "source": "synthetic"
+  },
   "deliverables": [
-    "limmat_liquidity_reserve_forecast_2027.csv",
-    "limmat_facility_renewal_model_2027.xlsx"
+    "nsc_sleeve_deployment_review_2027.xlsx",
+    "nsc_sleeve_deployment_manifest_2027.json"
   ],
   "opening_move": "question-first",
-  "question_form": "how-much",
-  "driver": "Each unit's forward stress reserve combines three unobservable tail quantities across distinct record grains: short-interval funding peaks accumulate inside an intraday stock-flow queue observed only at two daily snapshots while settlement clearance slows nonlinearly under market-volatility congestion; collateral valuation shortfalls under tail stress inherit consolidated leverage and wrong-way risk-factor alignment across multi-hop parent guarantee chains rather than standalone issuer ratings; and shared-pool cross-offset relief saturates hyperbolically against free pool headroom after planned scheduled encumbrances and surges in concurrent stress demand.",
-  "driver_concrete": "Each clearing book's 2027 5-day ES95 stress liquidity reserve (CHF M) against Policy LCT-LR-2027 tiers (Expand >= 60.0M, Maintain/Renew 35.0 to < 60.0M, Step Down < 35.0M) is constructed from (1) nonlinear volatility-congested intraday variation-margin stock-flow dynamics fitted to 11:00 and 15:00 treasury snapshots and projected to 2027 notional and volatility schedules (opening NORD-EQ), (2) convex wrong-way stressed collateral haircuts at V=44 driven by multi-hop ultimate parent guarantor leverage and book-parent macro risk-factor alignment fitted on 52-week 2026 haircut schedules (opening ALPEN-IR), and (3) Michaelis-Menten omnibus cross-margin contention saturation against free pool headroom after scheduled 2027 IMM/delivery encumbrances of CHF 178.0M out of CHF 240.0M capacity (opening JURA-CM).",
-  "stump": "Careful solvers use EOD net settlements or constant-rate intraday stock-flow fits (missing volatility-driven wire congestion on NORD-EQ), standalone-issuer or linear-in-volatility parent haircut fits (missing multi-hop ultimate-parent wrong-way convexity on ALPEN-IR), and 2026 full-year, delivery-day, or linear-encumbrance offset projections (missing hyperbolic contention collapse under 2027 delivery overlap on JURA-CM), misclassifying all three Expand books and failing native-unit 2026 falsification residuals by 7.4x to 25.3x.",
-  "answer_shape": "forecast-bands-drivers",
-  "weight": "validation",
+  "question_form": "whether",
+  "driver": "Each candidate strategy's forward net return combines three unobservable deployment adjustments across disjoint archives: historical champion returns suffer Winner's Curse across varying numbers of correlated search trials that require covariance-aware Empirical Bayes or walk-forward post-selection shrinkage; realized pilot execution slippage is attenuated by endogenous order-size throttling unless instrumented with external capital inflows and integrated over skewed production clip sizes; and short-leg financing costs jump nonlinearly when production short demand pushes utilization across the specialness boundary while high-fee positions are censored out of ongoing invoices by mandatory recalls.",
+  "driver_concrete": "Each Nordhavn Systematic Capital equity sleeve's 2027 net annualized active return at EUR 250M against the inclusive 4.50% launch hurdle equals (1) correlated-trial Empirical Bayes / walk-forward debiased gross alpha from 2019-2026 multi-trial backtests, minus (2) external LP-flow-instrumented square-root market-impact cost integrated over skewed 2027 clip sizes, minus (3) post-footprint prime-broker borrow and mandatory recall buy-in cost across the ~80% lendable-supply specialness crossing.",
+  "stump": "Careful solvers trust raw champion backtests or naive independent-trial penalties (misclassifying NORD-MOM and OREN-VAL), fit endogenous OLS slippage curves or linear participation extrapolations (misclassifying SKAG-REV and KATT-VOL), and carry historical GC borrow fees flat or omit recall censoring and own-footprint utilization crossing (misclassifying BALT-CAR).",
   "chain_signature": [
     "assembly-reconciliation",
-    "modeling",
     "missingness-measurement",
-    "forecasting",
+    "causal-reasoning",
+    "modeling",
     "validation",
     "synthesis"
   ],
-  "results": "R1 conformed multi-system clearing calls, treasury snapshots, guarantee hierarchy, collateral haircuts, and omnibus encumbrance extracts; R2 2027 gross 5-day ES95 intraday variation-margin draw via volatility-congested stock-flow reconstruction; R3 2027 stressed wrong-way collateral haircut gap via multi-hop parent-guarantor convex stress fit; R4 2027 effective omnibus cross-margin offset via delivery-encumbrance contention saturation; R5 2026 native-unit out-of-regime falsification across F1-F3; R6 book-level 2027 stress reserves, renewal tier assignments, Expand-tier subtotal, and total pool reserve.",
-  "one_fact_test": "Using the 11:00 and 15:00 treasury snapshots to fit a constant-rate intraday stock-flow model (without volatility-driven clearance congestion) still misses NORD-EQ's Expand classification and C1, rescuing 0 of 6 final book reserves.",
-  "strategy_label": "WORKS IN FORM",
-  "mechanism_source": "design_note",
+  "results": "R1 conformed research trial, parent execution, LP flow, and prime-broker borrow/recall archives; R2 selection-adjusted 2027 gross alpha per sleeve; R3 causal EUR 250M execution and market-impact drag per sleeve; R4 post-footprint short-borrow and recall drag per sleeve; R5 2025-2026 held-out native-unit falsification checks; R6 2027 live deployment approve/hold call per sleeve.",
+  "lineage": [
+    {
+      "architecture": 1,
+      "fate": "redesign_pre_1207 (built 2026-12-05 under pre-v6 schema with formula-signposted PDFs and Critical Components; never run on platform)",
+      "driver": "Each unit's forward stress reserve combines three unobservable tail quantities across distinct record grains: short-interval funding peaks accumulate inside an intraday stock-flow queue observed only at two daily snapshots while settlement clearance slows nonlinearly under market-volatility congestion; collateral valuation shortfalls under tail stress inherit consolidated leverage and wrong-way risk-factor alignment across multi-hop parent guarantee chains rather than standalone issuer ratings; and shared-pool cross-offset relief saturates hyperbolically against free pool headroom after planned scheduled encumbrances and surges in concurrent stress demand.",
+      "skeleton": {
+        "decision_form": "forecast_figure_with_range",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "stock_flow_accounting",
+          "inherited_attribute_from_other_unit",
+          "capacity_held_for_planned_use"
+        ],
+        "mechanisms": [
+          "intraday_vm_stock_flow_volatility_congestion",
+          "ultimate_parent_guarantor_wrong_way_convex_haircut",
+          "omnibus_cross_margin_delivery_encumbrance_saturation"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "naive_ignores_what_it_should_depend_on",
+          "residual_by_subgroup",
+          "layout_or_physics"
+        ],
+        "moves": [
+          "replay_event_by_event",
+          "link_records_by_parsed_key",
+          "extrapolate_form_chosen_at_edge",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "governing_standard",
+          "schedule_or_plan",
+          "exogenous_long_record",
+          "unused_distractor"
+        ]
+      },
+      "shell": "how-much | question-first | csv+xlsx"
+    }
+  ],
+  "lineage_shells": [
+    {
+      "question form": "how-much",
+      "second-sentence opener": "provide",
+      "deliverable set": "csv+xlsx"
+    }
+  ],
   "differentiation": {},
-  "lineage": [],
-  "notes": "ag_task1 v1 (core.py CORE PASS level 5, v4_hardened=True, 15 variants, falsification 7.4x-25.3x, v4-ECF 1-stump lost 35/40/35, 2-stump lost 23/23/23, reflex 12, 100% coupled non-ECF asks, all 3 one-fact shortcuts fail, all +/-20% perturbations hold)",
   "skeleton": {
-    "decision_form": "forecast_figure_with_range",
-    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "decision_form": "go_hold_stop_on_figure",
+    "answer_pattern": "naive_set_swaps_members",
     "lessons": [
-      "stock_flow_accounting",
-      "inherited_attribute_from_other_unit",
-      "capacity_held_for_planned_use"
+      "scored_on_selection_data",
+      "marginal_not_average",
+      "response_at_crossing_point"
     ],
     "mechanisms": [
-      "intraday_vm_stock_flow_volatility_congestion",
-      "ultimate_parent_guarantor_wrong_way_convex_haircut",
-      "omnibus_cross_margin_delivery_encumbrance_saturation"
+      "correlated_trial_empirical_bayes_selection_shrinkage",
+      "endogenous_throttling_lp_flow_iv_sqrt_impact",
+      "post_footprint_stock_loan_specialness_crossing_and_recall_censoring"
     ],
     "detection": [
-      "second_source_at_other_grain",
-      "naive_ignores_what_it_should_depend_on",
+      "selection_rule_in_the_record",
+      "natural_experiment_in_record",
       "residual_by_subgroup",
-      "layout_or_physics"
+      "back_test_on_held_out_period"
     ],
     "moves": [
-      "replay_event_by_event",
-      "link_records_by_parsed_key",
-      "extrapolate_form_chosen_at_edge",
+      "shrinkage_or_credibility_weighting",
+      "instrument_outside_shock",
+      "measure_response_shape_from_events",
       "variant_sweep_holds_call"
     ],
     "file_roles": [
-      "primary_record",
-      "second_grain_source",
-      "reference_register",
       "governing_standard",
-      "schedule_or_plan",
+      "test_or_trial_register",
+      "primary_record",
       "exogenous_long_record",
+      "second_grain_source",
+      "schedule_or_plan",
       "unused_distractor"
     ]
   },
-  "registered": "2026-12-04T23:57:11Z"
+  "project": "sulfur",
+  "architecture": "v2",
+  "drawn": "2026-12-10",
+  "shell": {
+    "question form": "whether",
+    "second-sentence opener": "each",
+    "deliverable set": "xlsx"
+  },
+  "one_fact_test": "Naming correlated search selection rescues only Step 1 (1 of 6 results, +25 pts); coded one-fact shortcuts (raw-M independent DSR crushing OREN-VAL, causal linear-in-POV IV crushing KATT-VOL, post-footprint invoice spline with flat recall approving BALT-CAR) all fail the launch call and keep <= 50% (S1) or 0% (S2, S3) of their own step.",
+  "strategy_label": "WORKS IN FORM",
+  "doctrine": "independent-steps-2026-12-07",
+  "depth_level": 5,
+  "mechanism_source": "design_note",
+  "notes": "Level 5 on 2026-12-07 v6 spec: 3 strictly independent all-hard steps (25/25/25 + 15 REC + 10 IF) on 3 zero-build open lessons (scored_on_selection_data, marginal_not_average, response_at_crossing_point) on distinct axes (who, what, against). CORE PASS level 5 and AUDIT PASS on seed 2711 (0/3360 Cartesian flips, min per-sleeve margin/spread 2.61x, min Cartesian margin 1.002 pp, 12/12 ae23e84 PASS, composite F1-F3 4.65x-7.11x).",
+  "registered": "2026-12-10T23:52:57Z"
 }
