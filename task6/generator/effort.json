@@ -1,6 +1,6 @@
 {
   "task": "task6",
-  "architecture": 11,
+  "architecture": 12,
   "rubric": "v6",
   "v6_scores": {
     "golden": 100.0,
@@ -16,22 +16,22 @@
     "cutoff": 10.0,
     "generous": 10.0,
     "hedge": 10.0,
-    "frontier_comb_a": 10.0,
-    "frontier_comb_b": 10.0
+    "frontier_comb_b": 10.0,
+    "frontier_comb_c": 10.0
   },
   "steps": {
     "step1": {
-      "title": "2027 critical subsurface crack prevalence (%) via 3-class conditional label-shift deconvolution",
+      "title": "2027 weekly SLA-breach protection-switching outage minutes per 100 route-km under fixed allocations",
       "hard": true,
       "share": 25.0
     },
     "step2": {
-      "title": "2027 shop-floor borescope rejection rate (/1k) via multi-stage sequential-MAR IPW/AIPW/HMM",
+      "title": "2027 steady-state weekly DWDM optical-amplifier FEC-degradation events per 100 route-km under sustained drive power",
       "hard": true,
       "share": 25.0
     },
     "step3": {
-      "title": "2027 post-expiry AOG heavy-overhaul probability (%) via per-fleet non-proportional competing risks",
+      "title": "2027 annual access-node emergency splice-closure repair cost per distribution node (CHF k/node/yr)",
       "hard": true,
       "share": 25.0
     }
@@ -39,275 +39,328 @@
   "results": [
     {
       "id": "R1",
-      "name": "Conformed 2024-2026 archives across blade NDI telemetry, borescope work orders, audit results, AOG fault ledger, and APPROVED_2027 plan",
-      "graded_as": "Supporting hygiene",
+      "name": "Conformed 2024-2026 operational archives across shift SLA logs, depot readiness, amplifier telemetry, OTDR checks, node repairs, and APPROVED_2027 schedule",
+      "graded_as": "Step-by-Step only",
       "figure": "r1_controls",
       "depends": [],
-      "independent": "raw operational CSVs, crosswalk, and fleet_operating_plan_2027.xlsx",
+      "independent": "raw operational CSVs, ring_code_crosswalk.csv, backbone_schedule_2027.xlsx",
       "golden": {
-        "oem_ref_rows": 12000,
-        "ndi_clean_rows": 147000,
-        "wo_clean_rows": 199472,
-        "ledger_canonical_rows": 42000
+        "sla_clean_rows": 23016,
+        "depot_rows": 7672,
+        "amp_clean_rows": 7672,
+        "otdr_clean_rows": 514025,
+        "repair_rows": 26880
       },
       "bands": {
-        "oem_ref_rows": [
-          12000,
-          12000
+        "sla_clean_rows": [
+          23016,
+          23016
         ],
-        "ndi_clean_rows": [
-          147000,
-          147000
+        "depot_rows": [
+          7672,
+          7672
         ],
-        "wo_clean_rows": [
-          199472,
-          199472
+        "amp_clean_rows": [
+          7672,
+          7672
         ],
-        "ledger_canonical_rows": [
-          42000,
-          42000
+        "otdr_clean_rows": [
+          514025,
+          514025
+        ],
+        "repair_rows": [
+          26880,
+          26880
         ]
       },
       "passes": {
         "quick": {
-          "oem_ref_rows": 12000,
-          "ndi_clean_rows": 147517,
-          "wo_clean_rows": 200105,
-          "ledger_canonical_rows": 44816
+          "sla_clean_rows": 23190,
+          "depot_rows": 7672,
+          "amp_clean_rows": 7730,
+          "otdr_clean_rows": 515200,
+          "repair_rows": 26880
         },
         "careful": {
-          "oem_ref_rows": 12000,
-          "ndi_clean_rows": 147000,
-          "wo_clean_rows": 199472,
-          "ledger_canonical_rows": 42000
+          "sla_clean_rows": 23016,
+          "depot_rows": 7672,
+          "amp_clean_rows": 7672,
+          "otdr_clean_rows": 514025,
+          "repair_rows": 26880
         },
         "thorough": {
-          "oem_ref_rows": 12000,
-          "ndi_clean_rows": 147000,
-          "wo_clean_rows": 199472,
-          "ledger_canonical_rows": 42000
+          "sla_clean_rows": 23016,
+          "depot_rows": 7672,
+          "amp_clean_rows": 7672,
+          "otdr_clean_rows": 514025,
+          "repair_rows": 26880
         }
       }
     },
     {
       "id": "R2",
-      "name": "Step 1 expected 2027 critical subsurface crack prevalence (%)",
+      "name": "Step 1 expected 2027 weekly SLA-breach protection-switching outage minutes per 100 route-km",
       "graded_as": "Step 1 result",
       "step": "step1",
       "figure": "step1_graded",
       "depends": [
         "R1"
       ],
-      "independent": "oem_teardown_reference_2024_2026.csv, blade_ndi_telemetry_2024_2026.csv, fleet_operating_plan_2027.xlsx",
+      "independent": "ring_traffic_and_sla_penalties_2024_2026.csv, noc_transponder_availability_2024_2026.csv, backbone_schedule_2027.xlsx",
       "golden": {
-        "TOR-01": 4.21,
-        "VCE-03": 14.13,
-        "BLQ-04": 31.61
+        "GEN-01": 111.81,
+        "ZUR-05": 172.3,
+        "STG-07": 102.0
       },
       "bands": {
-        "TOR-01": [
-          2.78,
-          5.02
+        "GEN-01": [
+          108.46,
+          115.17
         ],
-        "VCE-03": [
-          13.03,
-          14.82
+        "ZUR-05": [
+          167.13,
+          177.47
         ],
-        "BLQ-04": [
-          30.12,
-          32.61
+        "STG-07": [
+          98.94,
+          105.06
         ]
       },
-      "partly_share": 0.5,
       "precedent": [
-        "L86",
-        "N49"
+        "L79",
+        "L28",
+        "L09"
       ],
       "passes": {
         "quick": {
-          "TOR-01": 36.77,
-          "VCE-03": 35.71,
-          "BLQ-04": 8.29
+          "GEN-01": 161.31,
+          "ZUR-05": 112.89,
+          "STG-07": 70.34
         },
         "careful": {
-          "TOR-01": 22.67,
-          "VCE-03": 24.76,
-          "BLQ-04": 19.49
+          "GEN-01": 163.84,
+          "ZUR-05": 117.07,
+          "STG-07": 55.37
         },
         "thorough": {
-          "TOR-01": 4.21,
-          "VCE-03": 14.13,
-          "BLQ-04": 31.61
+          "GEN-01": 111.81,
+          "ZUR-05": 172.3,
+          "STG-07": 102.0
         }
       }
     },
     {
       "id": "R3",
-      "name": "Step 2 expected 2027 shop borescope rejection rate (/1k)",
+      "name": "Step 2 expected 2027 steady-state weekly DWDM optical-amplifier FEC-degradation events per 100 route-km",
       "graded_as": "Step 2 result",
       "step": "step2",
       "figure": "step2_graded",
       "depends": [
         "R1"
       ],
-      "independent": "borescope_work_orders_2024_2026.csv, borescope_audit_results_2024_2026.csv, fleet_operating_plan_2027.xlsx",
+      "independent": "amplifier_thermal_load_and_ber_2024_2026.csv, backbone_schedule_2027.xlsx",
       "golden": {
-        "MXP-02": 56.55,
-        "GOA-05": 38.51,
-        "TRS-07": 42.57
+        "LAU-02": 566.0,
+        "BAS-04": 239.99,
+        "STG-07": 319.49
       },
       "bands": {
-        "MXP-02": [
-          54.79,
-          58.31
+        "LAU-02": [
+          547.57,
+          619.76
         ],
-        "GOA-05": [
-          36.07,
-          39.73
+        "BAS-04": [
+          232.31,
+          274.29
         ],
-        "TRS-07": [
-          41.24,
-          43.91
+        "STG-07": [
+          308.71,
+          329.07
         ]
       },
-      "partly_share": 0.5,
       "precedent": [
-        "L122",
-        "L97"
+        "L102",
+        "L68",
+        "L28"
       ],
       "passes": {
         "quick": {
-          "MXP-02": 182.54,
-          "GOA-05": 60.99,
-          "TRS-07": 100.42
+          "LAU-02": 393.18,
+          "BAS-04": 420.06,
+          "STG-07": 260.7
         },
         "careful": {
-          "MXP-02": 182.4,
-          "GOA-05": 61.15,
-          "TRS-07": 103.91
+          "LAU-02": 403.66,
+          "BAS-04": 406.67,
+          "STG-07": 274.88
         },
         "thorough": {
-          "MXP-02": 56.55,
-          "GOA-05": 38.51,
-          "TRS-07": 42.57
+          "LAU-02": 566.0,
+          "BAS-04": 239.99,
+          "STG-07": 319.49
         }
       }
     },
     {
       "id": "R4",
-      "name": "Step 3 expected 2027 post-expiry unscheduled AOG heavy-overhaul probability (%)",
+      "name": "Step 3 expected 2027 annual access-node emergency splice-closure repair cost per distribution node (CHF k/node/yr)",
       "graded_as": "Step 3 result",
       "step": "step3",
       "figure": "step3_graded",
       "depends": [
         "R1"
       ],
-      "independent": "aog_fault_resolution_2024_2026.csv",
+      "independent": "access_node_otdr_checks_2024_2026.csv, node_emergency_repairs_2024_2026.csv, backbone_schedule_2027.xlsx",
       "golden": {
-        "VCE-03": 42.83,
-        "TOR-01": 26.52,
-        "GOA-05": 38.64
+        "BRN-03": 13.71,
+        "LUG-06": 9.02,
+        "STG-07": 7.12
       },
       "bands": {
-        "VCE-03": [
-          39.9,
-          45.02
+        "BRN-03": [
+          12.5,
+          15.12
         ],
-        "TOR-01": [
-          25.67,
-          29.49
+        "LUG-06": [
+          8.67,
+          9.82
         ],
-        "GOA-05": [
-          37.02,
-          39.85
+        "STG-07": [
+          6.9,
+          7.33
         ]
       },
-      "partly_share": 0.5,
       "precedent": [
-        "L121",
-        "L56"
+        "L20",
+        "L09",
+        "N49"
       ],
       "passes": {
         "quick": {
-          "VCE-03": 8.72,
-          "TOR-01": 15.28,
-          "GOA-05": 26.67
+          "BRN-03": 9.85,
+          "LUG-06": 13.36,
+          "STG-07": 6.26
         },
         "careful": {
-          "VCE-03": 18.74,
-          "TOR-01": 19.78,
-          "GOA-05": 59.19
+          "BRN-03": 9.87,
+          "LUG-06": 13.34,
+          "STG-07": 6.27
         },
         "thorough": {
-          "VCE-03": 42.83,
-          "TOR-01": 26.52,
-          "GOA-05": 38.64
+          "BRN-03": 13.71,
+          "LUG-06": 9.02,
+          "STG-07": 7.12
         }
       }
     },
     {
       "id": "R5",
-      "name": "Held-out 2026 native-unit verification composite ratio (F1, F2, F3)",
-      "graded_as": "Verification check",
-      "figure": "composite_gold",
+      "name": "Chronological 2024-2025 -> 2026 native-unit verification suite (F1, F2, F3)",
+      "graded_as": "Step-by-Step only",
+      "figure": "r5_verification",
       "depends": [
         "R2",
         "R3",
         "R4"
       ],
       "independent": "",
-      "golden": 1.0,
-      "band": [
-        0.0,
-        1.8
-      ],
+      "golden": {
+        "f1_rmse": 0.38,
+        "f2_rmse": 5.03,
+        "f3_rmse": 0.484
+      },
+      "bands": {
+        "f1_rmse": [
+          0.0,
+          1.2
+        ],
+        "f2_rmse": [
+          0.0,
+          8.0
+        ],
+        "f3_rmse": [
+          0.0,
+          0.65
+        ]
+      },
       "precedent": [
-        "L28"
+        "L28",
+        "L79"
       ],
       "passes": {
-        "quick": 8.24,
-        "careful": 6.21,
-        "thorough": 1.0
+        "quick": {
+          "f1_rmse": 6.57,
+          "f2_rmse": 25.82,
+          "f3_rmse": 1.147
+        },
+        "careful": {
+          "f1_rmse": 6.31,
+          "f2_rmse": 24.92,
+          "f3_rmse": 1.14
+        },
+        "thorough": {
+          "f1_rmse": 0.38,
+          "f2_rmse": 5.03,
+          "f3_rmse": 0.484
+        }
       }
     },
     {
       "id": "R6",
-      "name": "2027 Statutory Engine Warranty Reserve Tier Allocation (EUR 19.2M)",
+      "name": "Final 2027 Swiss regional optical backbone Mandatory Backbone Reinforcement designation set",
       "graded_as": "Recommendation",
-      "figure": "call_answer",
+      "figure": "call_answer_list",
       "depends": [
         "R2",
         "R3",
-        "R4",
-        "R5"
+        "R4"
       ],
       "independent": "",
-      "golden": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+      "golden": [
+        "LAU-02",
+        "BRN-03",
+        "ZUR-05"
+      ],
       "precedent": [
-        "L63"
+        "L63",
+        "L79",
+        "L102",
+        "L20"
       ],
       "passes": {
-        "quick": "EUR 25.8M | TOR-01:Intensive, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Enhanced, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive",
-        "careful": "EUR 25.8M | TOR-01:Enhanced, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive",
-        "thorough": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive"
+        "quick": [
+          "GEN-01",
+          "BAS-04",
+          "LUG-06"
+        ],
+        "careful": [
+          "GEN-01",
+          "BAS-04",
+          "LUG-06"
+        ],
+        "thorough": [
+          "LAU-02",
+          "BRN-03",
+          "ZUR-05"
+        ]
       }
     }
   ],
   "hints": [
     {
-      "sentence": "Field 3-channel NDI telemetry shifts with three latent blade metallurgical states (intact, benign surface coating spalling, and critical subsurface cracks) plus operating duty regime, so both OEM discriminative classifiers and binary non-crack-versus-crack prior adaptation fail whenever benign spalling prevalence shifts across fleets.",
+      "sentence": "NOC operators dynamically raise protection wavelengths during unobserved transient stress shocks so observational regressions are positively biased under 2027 fixed allocations, while scheduled depot transponder readiness identifies per-ring structural outage slopes.",
       "rescues": [
         "R2"
       ]
     },
     {
-      "sentence": "Shop-floor borescope audit intensity steps across five clean-streak and two-reject containment stages during autocorrelated excursions, inflating module-class rates and single-threshold binary CSP-1 IPW while causing day-level 2- and 3-state Binomial HMMs to collapse every fleet downward.",
+      "sentence": "Optical amplifier thermal fatigue accumulates as a ring-specific geometric stock measured with additive daily BER noise, creating negative MA(1) endogeneity in ARX regressions that collapses steady-state response estimates.",
       "rescues": [
         "R3"
       ]
     },
     {
-      "sentence": "Manufacturer OEM lease-swap hot-spares expire permanently before 2027 and pre-empted mid-spell AOG episodes independently of baseline covariates while opposite-signed fleet overhaul versus line-clear duration hazards cancel in the pooled average and defeat both complete-case deletion and shared-baseline Cause-Specific Cox PH.",
+      "sentence": "Node-level OTDR microbend rates carry finite-sample binomial sampling variance that varies sharply across rings with different inspection counts, attenuating check-weighted WLS repair cost slopes until corrected per ring.",
       "rescues": [
         "R4"
       ]
@@ -316,525 +369,432 @@
   "routes": [
     {
       "name": "golden",
-      "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+      "answer": [
+        "LAU-02",
+        "BRN-03",
+        "ZUR-05"
+      ],
       "golden": true
     },
     {
       "name": "direct",
-      "answer": "EUR 25.8M | TOR-01:Intensive, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Enhanced, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive"
+      "answer": [
+        "GEN-01",
+        "BAS-04",
+        "LUG-06"
+      ]
     },
     {
       "name": "rigorous",
-      "answer": "EUR 25.8M | TOR-01:Enhanced, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive"
+      "answer": [
+        "GEN-01",
+        "BAS-04",
+        "LUG-06"
+      ]
     },
     {
-      "name": "frontier_comb_a",
-      "answer": "EUR 22.0M | TOR-01:Enhanced, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Enhanced, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Enhanced"
+      "name": "drop_S1",
+      "answer": [
+        "GEN-01",
+        "LAU-02",
+        "BRN-03"
+      ]
     },
     {
-      "name": "frontier_comb_b",
-      "answer": "EUR 17.3M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Enhanced"
+      "name": "drop_S2",
+      "answer": [
+        "BRN-03",
+        "BAS-04",
+        "ZUR-05"
+      ]
     },
     {
-      "name": "frontier_s1_bin_only",
-      "answer": "EUR 18.7M | TOR-01:Enhanced, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Enhanced, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive"
+      "name": "drop_S3",
+      "answer": [
+        "LAU-02",
+        "ZUR-05",
+        "LUG-06"
+      ]
     },
     {
-      "name": "frontier_s2_hmm2_only",
-      "answer": "EUR 17.3M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Enhanced, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive"
+      "name": "drop_S1_S2",
+      "answer": [
+        "GEN-01",
+        "BRN-03",
+        "BAS-04"
+      ]
     },
     {
-      "name": "frontier_s2_hmm3_only",
-      "answer": "EUR 17.3M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Enhanced, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive"
+      "name": "drop_S1_S3",
+      "answer": [
+        "GEN-01",
+        "LAU-02",
+        "LUG-06"
+      ]
     },
     {
-      "name": "frontier_s3_cox_only",
-      "answer": "EUR 21.6M | TOR-01:Standard, MXP-02:Intensive, VCE-03:Standard, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Standard, TRS-07:Intensive"
-    },
-    {
-      "name": "frontier_s3_fg_only",
-      "answer": "EUR 15.9M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Standard, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Enhanced"
-    },
-    {
-      "name": "calibrated",
-      "answer": "EUR 25.8M | TOR-01:Enhanced, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive"
-    },
-    {
-      "name": "generous",
-      "answer": "EUR 27.7M | TOR-01:Enhanced, MXP-02:Intensive, VCE-03:Intensive, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive"
-    },
-    {
-      "name": "hedge",
-      "answer": "EUR 25.8M | TOR-01:Enhanced, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive"
-    },
-    {
-      "name": "cutoff",
-      "answer": "EUR 15.9M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Standard, BLQ-04:Enhanced, GOA-05:Intensive, VRN-06:Standard, TRS-07:Enhanced"
+      "name": "drop_S2_S3",
+      "answer": [
+        "BAS-04",
+        "ZUR-05",
+        "LUG-06"
+      ]
     },
     {
       "name": "ofs_S1",
-      "answer": "EUR 24.4M | TOR-01:Intensive, MXP-02:Enhanced, VCE-03:Intensive, BLQ-04:Standard, GOA-05:Intensive, VRN-06:Intensive, TRS-07:Enhanced"
+      "answer": [
+        "GEN-01",
+        "LAU-02",
+        "BRN-03"
+      ]
     },
     {
       "name": "ofs_S2",
-      "answer": "EUR 21.1M | TOR-01:Standard, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive"
+      "answer": [
+        "BRN-03",
+        "BAS-04",
+        "ZUR-05"
+      ]
     },
     {
       "name": "ofs_S3",
-      "answer": "EUR 19.7M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Standard, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Standard, TRS-07:Intensive"
+      "answer": [
+        "LAU-02",
+        "ZUR-05"
+      ]
     },
     {
       "name": "over_S1",
-      "answer": "EUR 27.7M | TOR-01:Enhanced, MXP-02:Intensive, VCE-03:Intensive, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive"
+      "answer": [
+        "LAU-02",
+        "BRN-03",
+        "ZUR-05",
+        "STG-07"
+      ]
     },
     {
       "name": "over_S2",
-      "answer": "EUR 14.0M | TOR-01:Standard, MXP-02:Standard, VCE-03:Enhanced, BLQ-04:Enhanced, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Enhanced"
+      "answer": [
+        "LAU-02",
+        "BRN-03",
+        "ZUR-05",
+        "STG-07"
+      ]
     },
     {
       "name": "over_S3",
-      "answer": "EUR 24.4M | TOR-01:Standard, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive"
+      "answer": [
+        "LAU-02",
+        "BRN-03",
+        "ZUR-05",
+        "STG-07"
+      ]
+    },
+    {
+      "name": "frontier_comb_b",
+      "answer": [
+        "GEN-01",
+        "BAS-04",
+        "LUG-06"
+      ]
+    },
+    {
+      "name": "frontier_comb_c",
+      "answer": [
+        "GEN-01",
+        "LUG-06"
+      ]
     }
   ],
   "forcing": {
-    "kind": "choice",
-    "golden_answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+    "kind": "set",
     "golden_family": [
       {
-        "name": "S1_v1_3c_sld_logit",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 61.19,
-        "blq04": 143.28
+        "name": "Golden (2SLS quad + Profiled NLS + MoM EIV)",
+        "answer": [
+          "LAU-02",
+          "BRN-03",
+          "ZUR-05"
+        ]
       },
       {
-        "name": "S1_v2_3c_sld_quad",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 62.85,
-        "blq04": 142.82
+        "name": "LIML + Kalman MLE + 200-node Beta-Binomial GL-MLE",
+        "answer": [
+          "LAU-02",
+          "BRN-03",
+          "ZUR-05"
+        ]
       },
       {
-        "name": "S1_v3_3c_sld_ridge",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 62.82,
-        "blq04": 143.78
+        "name": "2-step GMM + ARMAX(1,1) MLE + Split-Half 2SLS",
+        "answer": [
+          "LAU-02",
+          "BRN-03",
+          "ZUR-05"
+        ]
       },
       {
-        "name": "S1_v4_3c_sld_recent",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 62.34,
-        "blq04": 140.13
+        "name": "Cubic CF + Koyck-IV 2SLS + Empirical-Bayes Beta",
+        "answer": [
+          "LAU-02",
+          "BRN-03",
+          "ZUR-05"
+        ]
       },
       {
-        "name": "S1_v5_3c_bbse_soft",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 60.37,
-        "blq04": 142.62
+        "name": "JIVE1 + 80-day FDL + Hypergeometric SIMEX",
+        "answer": [
+          "LAU-02",
+          "BRN-03",
+          "ZUR-05"
+        ]
       },
       {
-        "name": "S1_v6_3c_bbse_hard",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 61.95,
-        "blq04": 145.1
-      },
-      {
-        "name": "S1_v7_3c_bbse_bin",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 61.25,
-        "blq04": 142.23
-      },
-      {
-        "name": "S1_v8_3c_bbse_gls",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 61.07,
-        "blq04": 142.11
-      },
-      {
-        "name": "S1_v9_3c_rlls",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 61.99,
-        "blq04": 141.46
-      },
-      {
-        "name": "S1_v10_3c_mvn_mle",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 62.22,
-        "blq04": 143.23
-      },
-      {
-        "name": "S1_v11_3c_kde_mle",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 58.15,
-        "blq04": 143.36
-      },
-      {
-        "name": "S1_v12_3c_moment_match",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 59.11,
-        "blq04": 142.95
-      },
-      {
-        "name": "S2_v1_cell_hajek_ipw",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 61.19,
-        "blq04": 143.28
-      },
-      {
-        "name": "S2_v2_cell_ht_ipw",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 61.29,
-        "blq04": 143.29
-      },
-      {
-        "name": "S2_v3_cell_poststrat",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 61.15,
-        "blq04": 143.27
-      },
-      {
-        "name": "S2_v4_pooled_pi_ipw",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 61.06,
-        "blq04": 143.03
-      },
-      {
-        "name": "S2_v5_stage5_ipw",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 61.15,
-        "blq04": 143.05
-      },
-      {
-        "name": "S2_v6_logistic_ipw",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 61.42,
-        "blq04": 143.52
-      },
-      {
-        "name": "S2_v7_spline_ipw",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 61.1,
-        "blq04": 143.0
-      },
-      {
-        "name": "S2_v8_tree_ipw",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 61.65,
-        "blq04": 143.57
-      },
-      {
-        "name": "S2_v9_rf_ipw",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 61.74,
-        "blq04": 143.62
-      },
-      {
-        "name": "S2_v10_aipw",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 61.37,
-        "blq04": 143.45
-      },
-      {
-        "name": "S2_v11_mar_hmm_2s",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 60.22,
-        "blq04": 142.85
-      },
-      {
-        "name": "S2_v12_mar_hmm_3s",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 60.44,
-        "blq04": 143.1
-      },
-      {
-        "name": "S3_v1_exact_aalen_johansen",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 61.19,
-        "blq04": 143.28
-      },
-      {
-        "name": "S3_v2_daily_product_limit",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 61.31,
-        "blq04": 143.05
-      },
-      {
-        "name": "S3_v3_daily_exp_hazard",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 61.9,
-        "blq04": 142.72
-      },
-      {
-        "name": "S3_v4_pw_3day",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 62.89,
-        "blq04": 142.39
-      },
-      {
-        "name": "S3_v5_pw_5day",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 64.06,
-        "blq04": 141.8
-      },
-      {
-        "name": "S3_v6_pw_7day",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 64.87,
-        "blq04": 141.66
-      },
-      {
-        "name": "S3_v7_quantile_12bin_pw",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 60.76,
-        "blq04": 144.04
-      },
-      {
-        "name": "S3_v8_weibull_mle",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 60.94,
-        "blq04": 143.47
-      },
-      {
-        "name": "S3_v9_loglogistic_mle",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 64.15,
-        "blq04": 144.45
-      },
-      {
-        "name": "S3_v10_lognormal_mle",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 64.99,
-        "blq04": 142.48
-      },
-      {
-        "name": "S3_v11_spline_poisson",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 61.86,
-        "blq04": 143.05
-      },
-      {
-        "name": "S3_v12_recent_aj",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 60.3,
-        "blq04": 142.99
-      },
-      {
-        "name": "JOINT_v01",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 61.19,
-        "blq04": 143.28
-      },
-      {
-        "name": "JOINT_v02",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 63.07,
-        "blq04": 142.61
-      },
-      {
-        "name": "JOINT_v03",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 63.49,
-        "blq04": 143.21
-      },
-      {
-        "name": "JOINT_v04",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 63.92,
-        "blq04": 138.99
-      },
-      {
-        "name": "JOINT_v05",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 63.21,
-        "blq04": 140.91
-      },
-      {
-        "name": "JOINT_v06",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 65.86,
-        "blq04": 143.73
-      },
-      {
-        "name": "JOINT_v07",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 60.73,
-        "blq04": 142.72
-      },
-      {
-        "name": "JOINT_v08",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 61.28,
-        "blq04": 142.59
-      },
-      {
-        "name": "JOINT_v09",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 65.5,
-        "blq04": 142.98
-      },
-      {
-        "name": "JOINT_v10",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 66.2,
-        "blq04": 142.61
-      },
-      {
-        "name": "JOINT_v11",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 57.85,
-        "blq04": 142.71
-      },
-      {
-        "name": "JOINT_v12",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "tor01": 57.48,
-        "blq04": 142.5
+        "name": "Huber-2SLS + 28d 2-lag Block + District JIVE",
+        "answer": [
+          "LAU-02",
+          "BRN-03",
+          "ZUR-05"
+        ]
       }
     ],
     "shortcuts": [
       {
         "name": "direct",
-        "answer": "EUR 25.8M | TOR-01:Intensive, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Enhanced, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive"
+        "answer": [
+          "GEN-01",
+          "BAS-04",
+          "LUG-06"
+        ]
       },
       {
         "name": "rigorous",
-        "answer": "EUR 25.8M | TOR-01:Enhanced, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive"
-      },
-      {
-        "name": "frontier_comb_a",
-        "answer": "EUR 22.0M | TOR-01:Enhanced, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Enhanced, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Enhanced"
-      },
-      {
-        "name": "frontier_comb_b",
-        "answer": "EUR 17.3M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Enhanced"
-      },
-      {
-        "name": "frontier_s1_bin_only",
-        "answer": "EUR 18.7M | TOR-01:Enhanced, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Enhanced, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive"
-      },
-      {
-        "name": "frontier_s2_hmm2_only",
-        "answer": "EUR 17.3M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Enhanced, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive"
-      },
-      {
-        "name": "frontier_s2_hmm3_only",
-        "answer": "EUR 17.3M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Enhanced, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive"
-      },
-      {
-        "name": "frontier_s3_cox_only",
-        "answer": "EUR 21.6M | TOR-01:Standard, MXP-02:Intensive, VCE-03:Standard, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Standard, TRS-07:Intensive"
-      },
-      {
-        "name": "frontier_s3_fg_only",
-        "answer": "EUR 15.9M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Standard, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Enhanced"
-      },
-      {
-        "name": "calibrated",
-        "answer": "EUR 25.8M | TOR-01:Enhanced, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive"
-      },
-      {
-        "name": "generous",
-        "answer": "EUR 27.7M | TOR-01:Enhanced, MXP-02:Intensive, VCE-03:Intensive, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive"
-      },
-      {
-        "name": "hedge",
-        "answer": "EUR 25.8M | TOR-01:Enhanced, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive"
-      },
-      {
-        "name": "cutoff",
-        "answer": "EUR 15.9M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Standard, BLQ-04:Enhanced, GOA-05:Intensive, VRN-06:Standard, TRS-07:Enhanced"
+        "answer": [
+          "GEN-01",
+          "BAS-04",
+          "LUG-06"
+        ]
       },
       {
         "name": "drop_S1",
-        "answer": "EUR 23.9M | TOR-01:Enhanced, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Enhanced, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive"
+        "answer": [
+          "GEN-01",
+          "LAU-02",
+          "BRN-03"
+        ]
       },
       {
         "name": "drop_S2",
-        "answer": "EUR 23.0M | TOR-01:Standard, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Standard, TRS-07:Intensive"
+        "answer": [
+          "BRN-03",
+          "BAS-04",
+          "ZUR-05"
+        ]
       },
       {
         "name": "drop_S3",
-        "answer": "EUR 19.7M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Standard, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Standard, TRS-07:Intensive"
+        "answer": [
+          "LAU-02",
+          "ZUR-05",
+          "LUG-06"
+        ]
       },
       {
         "name": "ofs_S1",
-        "answer": "EUR 24.4M | TOR-01:Intensive, MXP-02:Enhanced, VCE-03:Intensive, BLQ-04:Standard, GOA-05:Intensive, VRN-06:Intensive, TRS-07:Enhanced"
+        "answer": [
+          "GEN-01",
+          "LAU-02",
+          "BRN-03"
+        ]
       },
       {
         "name": "ofs_S2",
-        "answer": "EUR 21.1M | TOR-01:Standard, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive"
+        "answer": [
+          "BRN-03",
+          "BAS-04",
+          "ZUR-05"
+        ]
       },
       {
         "name": "ofs_S3",
-        "answer": "EUR 19.7M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Standard, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Standard, TRS-07:Intensive"
+        "answer": [
+          "LAU-02",
+          "ZUR-05"
+        ]
       },
       {
         "name": "over_S1",
-        "answer": "EUR 27.7M | TOR-01:Enhanced, MXP-02:Intensive, VCE-03:Intensive, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive"
+        "answer": [
+          "LAU-02",
+          "BRN-03",
+          "ZUR-05",
+          "STG-07"
+        ]
       },
       {
         "name": "over_S2",
-        "answer": "EUR 14.0M | TOR-01:Standard, MXP-02:Standard, VCE-03:Enhanced, BLQ-04:Enhanced, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Enhanced"
+        "answer": [
+          "LAU-02",
+          "BRN-03",
+          "ZUR-05",
+          "STG-07"
+        ]
       },
       {
         "name": "over_S3",
-        "answer": "EUR 24.4M | TOR-01:Standard, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive"
+        "answer": [
+          "LAU-02",
+          "BRN-03",
+          "ZUR-05",
+          "STG-07"
+        ]
+      },
+      {
+        "name": "calibrated",
+        "answer": [
+          "GEN-01",
+          "BAS-04",
+          "LUG-06"
+        ]
+      },
+      {
+        "name": "cutoff",
+        "answer": [
+          "GEN-01",
+          "BAS-04",
+          "LUG-06"
+        ]
+      },
+      {
+        "name": "generous",
+        "answer": [
+          "LAU-02",
+          "BRN-03",
+          "ZUR-05",
+          "STG-07"
+        ]
+      },
+      {
+        "name": "hedge",
+        "answer": [
+          "GEN-01",
+          "BAS-04",
+          "LUG-06"
+        ]
+      },
+      {
+        "name": "frontier_comb_b",
+        "answer": [
+          "GEN-01",
+          "BAS-04",
+          "LUG-06"
+        ]
+      },
+      {
+        "name": "frontier_comb_c",
+        "answer": [
+          "GEN-01",
+          "LUG-06"
+        ]
       }
     ],
     "perturbations": [
       {
-        "name": "S1_minus_1x_spread",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "nearest_margin_eur_k": 10.13
+        "input": "Step 1 minus 1x family spread",
+        "answer": [
+          "LAU-02",
+          "BRN-03",
+          "ZUR-05"
+        ],
+        "nearest_margin_chf_k": 20.36
       },
       {
-        "name": "S1_plus_1x_spread",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "nearest_margin_eur_k": 13.5
+        "input": "Step 1 plus 1x family spread",
+        "answer": [
+          "LAU-02",
+          "BRN-03",
+          "ZUR-05"
+        ],
+        "nearest_margin_chf_k": 18.57
       },
       {
-        "name": "S2_minus_1x_spread",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "nearest_margin_eur_k": 12.85
+        "input": "Step 2 minus 1x family spread",
+        "answer": [
+          "LAU-02",
+          "BRN-03",
+          "ZUR-05"
+        ],
+        "nearest_margin_chf_k": 20.64
       },
       {
-        "name": "S2_plus_1x_spread",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "nearest_margin_eur_k": 12.98
+        "input": "Step 2 plus 1x family spread",
+        "answer": [
+          "LAU-02",
+          "BRN-03",
+          "ZUR-05"
+        ],
+        "nearest_margin_chf_k": 18.14
       },
       {
-        "name": "S3_minus_1x_spread",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "nearest_margin_eur_k": 11.66
+        "input": "Step 3 minus 1x family spread",
+        "answer": [
+          "LAU-02",
+          "BRN-03",
+          "ZUR-05"
+        ],
+        "nearest_margin_chf_k": 18.58
       },
       {
-        "name": "S3_plus_1x_spread",
-        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
-        "nearest_margin_eur_k": 13.32
+        "input": "Step 3 plus 1x family spread",
+        "answer": [
+          "LAU-02",
+          "BRN-03",
+          "ZUR-05"
+        ],
+        "nearest_margin_chf_k": 19.02
       }
     ]
   },
   "factorial": {
-    "golden_answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+    "golden_answer": [
+      "LAU-02",
+      "BRN-03",
+      "ZUR-05"
+    ],
     "reflex_route": {
-      "answer": "EUR 25.8M | TOR-01:Enhanced, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive"
+      "answer": [
+        "GEN-01",
+        "BAS-04",
+        "LUG-06"
+      ]
     },
     "judgments": [
       {
         "id": "S1",
         "kind": "stump",
         "step": "step1",
-        "name": "3-class conditional label-shift deconvolution P(Z given D, C) invariant",
+        "name": "Per-ring covariate-conditioned IV / control-function estimation on scheduled depot transponder readiness",
         "precedent": [
-          "L86",
-          "N49"
+          "L79",
+          "L28",
+          "L09"
         ],
         "dropped": {
-          "answer": "EUR 23.9M | TOR-01:Enhanced, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Enhanced, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive",
+          "answer": [
+            "GEN-01",
+            "LAU-02",
+            "BRN-03"
+          ],
           "results_moved": [
             "R2"
           ]
         },
         "alone": {
-          "answer": "EUR 21.6M | TOR-01:Standard, MXP-02:Intensive, VCE-03:Standard, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Standard, TRS-07:Intensive",
+          "answer": [
+            "BAS-04",
+            "ZUR-05",
+            "LUG-06"
+          ],
           "results_rescued": [
             "R2"
           ]
@@ -844,19 +804,28 @@
         "id": "S2",
         "kind": "stump",
         "step": "step2",
-        "name": "5-stage containment sequential-MAR adaptive borescope IPW/AIPW/MAR-HMM",
+        "name": "Per-ring state-space / Koyck-IV dynamic thermal-fatigue steady-state recovery under additive daily noise",
         "precedent": [
-          "L122",
-          "L97"
+          "L102",
+          "L68",
+          "L28"
         ],
         "dropped": {
-          "answer": "EUR 23.0M | TOR-01:Standard, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Standard, TRS-07:Intensive",
+          "answer": [
+            "BRN-03",
+            "BAS-04",
+            "ZUR-05"
+          ],
           "results_moved": [
             "R3"
           ]
         },
         "alone": {
-          "answer": "EUR 23.9M | TOR-01:Enhanced, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Enhanced",
+          "answer": [
+            "GEN-01",
+            "LAU-02",
+            "LUG-06"
+          ],
           "results_rescued": [
             "R3"
           ]
@@ -866,19 +835,28 @@
         "id": "S3",
         "kind": "stump",
         "step": "step3",
-        "name": "pooled-balanced non-proportional cause-specific competing-risks hazard integration under expired lease-swap pool",
+        "name": "Per-ring finite-sample binomial errors-in-variables OTDR splice-cost deattenuation",
         "precedent": [
-          "L121",
-          "L56"
+          "L20",
+          "L09",
+          "N49"
         ],
         "dropped": {
-          "answer": "EUR 19.7M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Standard, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Standard, TRS-07:Intensive",
+          "answer": [
+            "LAU-02",
+            "ZUR-05",
+            "LUG-06"
+          ],
           "results_moved": [
             "R4"
           ]
         },
         "alone": {
-          "answer": "EUR 27.7M | TOR-01:Enhanced, MXP-02:Intensive, VCE-03:Intensive, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive",
+          "answer": [
+            "GEN-01",
+            "BRN-03",
+            "BAS-04"
+          ],
           "results_rescued": [
             "R4"
           ]
@@ -887,7 +865,7 @@
       {
         "id": "R1",
         "kind": "reflex",
-        "name": "archive deduplication, legacy Q1-2024 fleet crosswalk, TERMINAL_EXIT/OPEN_AT_FREEZE filter, and APPROVED_2027 plan filter",
+        "name": "Archive primary-key deduplication, legacy Q1-2024 canton ring crosswalk, and APPROVED_2027 schedule filter",
         "precedent": [
           "R01",
           "R02"

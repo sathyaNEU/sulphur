@@ -1,10 +1,10 @@
 {
  "task": "task6",
- "status": "DESIGN",
+ "status": "READY",
  "domain": "general-statistics-data-science",
  "objective": "descriptive-distribution",
- "stage": 2,
- "stage_name": "design",
+ "stage": 5,
+ "stage_name": "ready",
  "updated": "2026-12-11",
  "architecture": 12,
  "loops": 0,
@@ -87,12 +87,12 @@
   {
    "date": "2026-12-10",
    "source": "runs",
-   "portal": "Architecture 11 (Veltro AeroPropulsion S.p.A., EUR 19.2M) platform Response 1 (1h 26m, 255 resources) landed exact call and cracked all 3 steps unprompted (R133 3-class Gaussian EM, R134 W=50 lag-kernel HT IPW, R135 per-fleet censored Weibull+AJ).",
-   "repair": "design (re-root to architecture 12: completely fresh non-biosecurity world and mechanisms beyond R133-R135)",
-   "commit": ""
+   "portal": "Architecture 11 (Veltro AeroPropulsion S.p.A., EUR 19.2M) platform Response 1 (1h 26m, 255 resources) landed exact call and cracked all 3 steps unprompted (R137 3-class Gaussian EM, R138 W=50 lag-kernel HT IPW, R139 per-fleet censored Weibull+AJ).",
+   "repair": "design (re-root to architecture 12: completely fresh non-biosecurity world and mechanisms beyond R137-R139)",
+   "commit": "826a11d"
   }
  ],
- "resume": "/build task6 from 3",
+ "resume": null,
  "approved": null,
  "approval_source": "the author's report of 2026-11-11 (approved on review; architecture 7 levelled up, the cut on file; the run scores are not in the repo), already filed in corpus/approved.json and the run record; confirmed by the author on 2026-11-13",
  "delivered": null,
@@ -128,7 +128,7 @@
   },
   "triage": null,
   "recorded": "2026-12-10",
-  "note": "archived arch 11 run 1 (not stumped, 0/3 fired, R133-R135 logged); re-rooting to architecture 12",
+  "note": "archived arch 11 run 1 (not stumped, 0/3 fired, R137-R139 logged); architecture 12 READY for platform upload",
   "history": [
    {
     "architecture": 6,
@@ -177,7 +177,7 @@
     "average": 90.0,
     "counterfactual_average": 90.0,
     "first_wrong_step": {
-     "run1": "not stumped (0/3 hard steps fired): landed exact EUR 19.2M call (255 resources, 1h 26m); cracked Step 1 via duty-stratified 3-class Gaussian EM (7/7, R133), Step 2 via W=50 latest-reset lag-kernel HT IPW (6/7, R134), and Step 3 via per-fleet censored Weibull mixture + AJ check (5/7, R135)",
+     "run1": "not stumped (0/3 hard steps fired): landed exact EUR 19.2M call (255 resources, 1h 26m); cracked Step 1 via duty-stratified 3-class Gaussian EM (7/7, R137), Step 2 via W=50 latest-reset lag-kernel HT IPW (6/7, R138), and Step 3 via per-fleet censored Weibull mixture + AJ check (5/7, R139)",
      "run2": "none (single-response mode)"
     },
     "triage": "REDESIGN"
@@ -404,6 +404,66 @@
     "target.zip": "91427e8aa9035060c2163f5a9b19d946",
     "submission.md": "3764a8464bba05456960e311affab7eb"
    }
+  },
+  {
+   "date": "2026-12-11",
+   "mode": "determinism",
+   "architecture": 12,
+   "report": "determinism_check_report.md",
+   "verdict": "DETERMINISTIC, FIX_NOW",
+   "score": null,
+   "rubric": {
+    "run1": null,
+    "run2": null,
+    "mean": null,
+    "stumped": "open: no platform run exists for arch 12"
+   },
+   "correctness": "pass_with_minor_block_fixes (all 21 ring-stream figures, 7 totals, 7 designations, 36 valid routes, 1,728 Cartesian crosses, and 11 trap calls reproduced; 6 secondary answer-block clarifications fixed alongside Pass-1 leak-reader realism pass)",
+   "determinism": "pinned",
+   "depth_level": 5,
+   "must_fix": [
+    "Step 3.3 and Combine STG-07 over-scaling literal BRN-03 reliability divisor 0.227 -> CHF 11.04k / 259.74k (made)",
+    "Step 2.3 and Combine STG-07 permanent-fatigue literal fixed rho=0.999 -> 413.01 / CHF 244.85k (made)",
+    "Step 1.2 explicit GAM basis and linear-term slope at x_c=0 (made)",
+    "Supplementary Q4 exact F1/F2/F3 scoring definitions and arithmetic mean composite ratio (made)",
+    "Step 3.2 and 3.3 explicit ddof=1, inverse-linear SIMEX fractions, global EIV WLS base, and homoskedastic/HC1 WLS min t = 17.8 / 18.1 (made)",
+    "Supplementary JSON summary explicit 7x3 statutory component costs (made)"
+   ],
+   "fixed": "2026-12-11, in world.py, docs.py, pack.py, results.py, deliver.py, writeup.py, metadata.py, checks.py, verify.py (core.py frozen and untouched)",
+   "md5s": {
+    "prompt.txt": "80d7d19ccd3ed2ee983440b1cc5f3e39",
+    "target.zip": "d909a43d4f6f8d3812d57b06333e208c",
+    "submission.md": "6c751b0fabf4b5fe873e77bdeea0b734"
+   }
+  },
+  {
+   "date": "2026-12-11",
+   "mode": "determinism",
+   "architecture": 12,
+   "report": "determinism_check_report_pass2.md",
+   "verdict": "DETERMINISTIC, FIX_NOW",
+   "score": null,
+   "rubric": {
+    "run1": null,
+    "run2": null,
+    "mean": null,
+    "stumped": "open: no platform run exists for arch 12"
+   },
+   "correctness": "pass_with_minor_block_fixes (152 figures checked; 0 flips across 36 valid routes, 1,728 Cartesian crosses, 10 SIMEX seeds, and 24 adversarial forks; 4 minor answer-block clarifications applied in results.py and writeup.py with prompt.txt and target.zip bit-identical)",
+   "determinism": "pinned",
+   "depth_level": 5,
+   "must_fix": [
+    "Step 1.2 and Alternatives Box GAM passive 2026 CV textbook OOS R^2 0.660 (1 - SS_res/SS_tot) and explicit w1*w2 interaction in GAM basis (made)",
+    "Step 1.2 pooled 2SLS ring fixed effects, shared quadratic W, and ring-interacted first-stage instruments ring*Z (made)",
+    "Supplementary Q4c 2024-2025 baseline node_age_yr/is_buried_vault and 2024-2025 pooled reliability 0.402 for global EIV (made)",
+    "BRN-03 Step 3 lower band floor 12.50 to 15.12 accommodating node-year panel MoM EIV 12.53/12.54 while keeping all shortcuts 9.82-10.97 >CHF 1.5k below band (made)"
+   ],
+   "fixed": "2026-12-11, in results.py and writeup.py (prompt.txt 80d7d19ccd3ed2ee983440b1cc5f3e39 and target.zip c272061068d90e1a8c1c4976764df62c bit-identical; all 15 free gates PASS)",
+   "md5s": {
+    "prompt.txt": "80d7d19ccd3ed2ee983440b1cc5f3e39",
+    "target.zip": "c272061068d90e1a8c1c4976764df62c",
+    "submission.md": "c313741385335ac47517485b33ecb30a"
+   }
   }
  ],
  "prompt_rewritten": false,
@@ -425,11 +485,21 @@
  "precut_exit": 0,
  "paper_pair": 10.0,
  "call": "Designate LAU-02 (CHF 267.88k), BRN-03 (CHF 265.17k), and ZUR-05 (CHF 263.11k) for 2027 Mandatory Backbone Reinforcement (>= CHF 240.0k/100 route-km) and retain GEN-01 (CHF 216.94k), BAS-04 (CHF 205.11k), LUG-06 (CHF 212.69k), and STG-07 (CHF 220.54k) on Routine Maintenance under Charter HGF-SLA-2027.",
- "stump": "Three all-hard independent structural-bias steps on Helvetia Glasfaser AG (Switzerland, CHF, seed 61201): S1 reactive NOC protection-wavelength dispatch simultaneity bias Cov(X,U)!=0 vs daily depot transponder availability IV (GEN-01, ZUR-05; passive 2026 CV lure GAM RMSE 0.661 vs 2SLS 0.875); S2 Koyck-lag / state-space thermal-fatigue stock MA(1) observation-noise attenuation defeating ARX(1..6) and FDL(0..10) 0/3 (LAU-02, BAS-04); S3 finite-sample binomial OTDR check errors-in-variables attenuation defeating check-weighted/Huber/Ridge WLS and global EIV 0/3 (BRN-03, LUG-06); CORE PASS level 5, 0/1,728 Cartesian flips, nearest margin/spread 3.44x (BRN-03), reflex/rigorous/all 4 run routes/Comb B/Comb C 10/100.",
+ "stump": "Three all-hard independent structural-bias steps on Helvetia Glasfaser AG (Switzerland, CHF, seed 61201): S1 reactive NOC protection-wavelength dispatch simultaneity bias Cov(X,U)!=0 vs daily depot transponder availability IV (GEN-01, ZUR-05; passive 2026 CV lure GAM RMSE 0.661, R^2 0.660 vs 2SLS 0.875); S2 Koyck-lag / state-space thermal-fatigue stock MA(1) observation-noise attenuation defeating ARX(1..6) and FDL(0..10) 0/3 (LAU-02, BAS-04); S3 finite-sample binomial OTDR check errors-in-variables attenuation defeating check-weighted/Huber/Ridge WLS and global EIV 0/3 (BRN-03, LUG-06); CORE PASS level 5, 0/1,728 Cartesian flips, nearest margin/spread 3.44x (BRN-03), reflex/rigorous/all 4 run routes/Comb B/Comb C 10/100.",
  "chain": "S1 2027 weekly SLA outage min/100 km (GEN-01 111.81, ZUR-05 172.30, STG-07 102.00; all 7 rings); S2 2027 steady-state weekly DWDM FEC events/100 km (LAU-02 566.00, BAS-04 239.99, STG-07 319.49; all 7 rings); S3 2027 annual access-node splice repair cost CHF k/node/yr (BRN-03 13.71, LUG-06 9.02, STG-07 7.12; all 7 rings); Combine (ungraded): 0.65*S1 + 0.26*S2 + 10.0*S3 vs CHF 240.0k -> Mandatory {LAU-02, BRN-03, ZUR-05}, Routine {GEN-01, BAS-04, LUG-06, STG-07}",
+ "leak_verdict": "PASS (leak.py 0 LEAK, 3 REVIEW items ruled harmless by Pass-2 isolated leak-reader; 0 method leaks, 0 rankings, 0 helper-only files, 0 answer leaks, coherent Swiss dates and domain details)",
+ "gates": "PASS task6: 15 gates in 145s wall, 0 FAIL, 2 WARN (precut PASS, effort PASS, tells PASS, voice PASS, leak WARN 0 LEAK ruled harmless, figures PASS, stump PASS, steps PASS, containers PASS 0 FAIL 0 WARN, heart WARN 0 BLOCK, surface PASS, checks PASS 161 assertions, verify PASS standalone LIML+FDL80+EB-Beta+LibreOffice Calc 0 errors, rebuild PASS byte-identical, cut PASS)",
+ "md5s": {
+  "prompt.txt": "80d7d19ccd3ed2ee983440b1cc5f3e39",
+  "target.zip": "c272061068d90e1a8c1c4976764df62c",
+  "golden.zip": "ebf0fd54dfc2c27d591ce59b20de7bcd",
+  "submission.md": "459eb68d45552968ef123782fc701ca6",
+  "golden_json": "33101ce36f0efaa5cca1373757554dd8",
+  "golden_xlsx": "decc5f3ab915f63123f1e90d84dd5a37"
+ },
  "duplicate_check": {
-  "heart": "WARN (0 BLOCK), 2026-12-11: skeleton severity none across all builds/lineages/client skeletons (1 benign WARN house_shell set_over_threshold); guard 0 BLOCK, max driver similarity 0.06 (0.03 outside this slot)",
-  "surface": "pending stage 3 pack cut",
+  "heart": "WARN (0 BLOCK), 2026-12-11: skeleton severity none across all builds/lineages/client skeletons; guard 0 BLOCK, max driver similarity 0.06 (0.03 outside this slot)",
+  "surface": "PASS (0 BLOCK), 2026-12-11: zero promoted surface pairs across all builds",
   "nearest": "ag_task5 arch 4 [spent] (skeleton severity none), task6 v11/v9 at 0.06 on driver"
  }
 }

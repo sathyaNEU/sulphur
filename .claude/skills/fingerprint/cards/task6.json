@@ -8,8 +8,8 @@
   "client_domain": "general-statistics-data-science",
   "niche": "Helvetia Glasfaser AG 2027 Swiss regional optical-backbone ring reinforcement designation under Charter HGF-SLA-2027",
   "objective": "descriptive-distribution",
-  "shape": "14",
-  "answer_shape": "distribution-cut",
+  "shape": "16",
+  "answer_shape": "composite-score",
   "weight": "validation",
   "decision_type": "designation_set",
   "answer_unit": "set_of_items",
@@ -29,7 +29,7 @@
     "G2"
   ],
   "gate_g": "forecasting",
-  "calibration_form": "existing_book_actuals",
+  "calibration_form": "none",
   "stump_strategy": "causal_design",
   "decisive_rule_filed": false,
   "official_decoy": false,
@@ -43,11 +43,11 @@
   "layer1": [
     "legacy 2024 Swiss ring codes mapped through ring_code_crosswalk.csv",
     "exact duplicate ingestion rows in shift SLA and OTDR check exports",
-    "superseded DRAFT_2026 operating schedule tab alongside APPROVED_2027 in backbone_operating_plan_2027.xlsx"
+    "superseded DRAFT_2026 operating schedule tab alongside APPROVED_2027 in backbone_schedule_2027.xlsx"
   ],
   "stakeholder_role": "not stated in the prompt",
   "role_family": "operations_director",
-  "forum": "regulator_or_inspector",
+  "forum": "line_manager_or_team",
   "forcing_event": "audit_or_inspection",
   "org_family": "software_or_platform",
   "world": {
@@ -88,9 +88,9 @@
   "opening_move": "question-first",
   "question_form": "which",
   "shell": {
-    "question form": "what",
-    "second-sentence opener": "set",
-    "deliverable set": "csv+xlsx"
+    "question form": "which",
+    "second-sentence opener": "under",
+    "deliverable set": "json+xlsx"
   },
   "driver": "Three independent 2027 network-reliability cost streams sit behind disjoint structural statistical biases across seven regional rings and sum against a single reinforcement threshold. First, operators dynamically raise protection capacity during unobserved transient stress shocks so covariate-adjusted nonlinear regression achieves high passive cross-validation fit while estimating the wrong sign on capacity under a switch to fixed allocations, whereas exogenous scheduled hardware readiness identifies per-ring structural slopes. Second, continuous drive-power exposure builds a slow geometric thermal-fatigue stock measured with additive observation noise, introducing negative moving-average endogeneity into lagged-outcome autoregressions that pass one-step validation while collapsing steady-state response estimates across heterogeneous decay rates. Third, emergency splice repair costs depend on each node latent failure propensity observed only through finite-sample binary inspection counts, so check-count-weighted regressions suffer ring-varying attenuation across heterogeneous inspection volumes until corrected by per-ring binomial errors-in-variables estimation.",
   "driver_concrete": "Helvetia Glasfaser AG designates which of seven Swiss regional optical backbone rings exceed CHF 240.0k per 100 route-km in 2027 by summing three disjoint streams: (S1) weekly SLA outage minutes under fixed 2027 protection-wavelength allocations identified via per-ring IV/CF on scheduled depot transponder readiness rather than biased GAM/OLS, (S2) steady-state weekly DWDM optical-amplifier FEC-degradation events under 2027 sustained drive power recovered via per-ring state-space/Koyck-IV/NLS rather than MA(1)-attenuated ARX(1..3), and (S3) annual access-node emergency splice-repair cost calibrated via per-ring binomial EIV/MLE/split-half IV rather than attenuated check-weighted WLS.",
@@ -587,7 +587,7 @@
           "unused_distractor"
         ]
       },
-      "fate": "spent 2026-12-10 on platform run 1 (not stumped, 0/3 fired, exact EUR 19.2M call landed across 1h 26m / 255 resources; R133-R135 logged)"
+      "fate": "spent 2026-12-10 on platform run 1 (not stumped, 0/3 fired, exact EUR 19.2M call landed across 1h 26m / 255 resources; R137-R139 logged)"
     }
   ],
   "lineage_shells": [

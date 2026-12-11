@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""task6/generator/writeup.py (Architecture 11): Emit task6/submission.md strictly from
+"""task6/generator/writeup.py (Architecture 12): Emit task6/submission.md strictly from
 task6/generator/figures.json in the 2026-12-07 v6 answer-block format:
   ## Tags
-  ## Final Recommendation          (call + single-step Result figures only)
+  ## Final Recommendation          (call with zero figures in sentence 1 + single-step Result figures only)
   [## How is each model stumped?]  (preserved once triage-runs writes it after platform runs)
-  ## Supplementary Questions       (grouped under CSV and XLSX deliverables; 4 asks)
-  ## Step-by-Step                  (Independent step 1..3 ending on Result: + Combine)
+  ## Supplementary Questions       (grouped under JSON and XLSX deliverables; 4 asks + exact component costs + Q4 scoring rules)
+  ## Step-by-Step                  (Independent step 1..3 ending on Result: + Combine; 100% self-rebuilding)
   ## Alternative Answers / Paths   (6 Valid routes + 2 Tempting wrong approaches)
 
-Every figure, ablation, rival, seed, cutoff, tail-closure rule, and band is emitted from
-figures.json and verified by figures_check.py. Zero em dashes, zero markdown tables, zero
-cross-step references inside Independent step 1..3.
+Addresses every Stage-4 determinism-judge FIX_NOW item and leak-reader physical column update.
+Zero em dashes, zero en dashes, zero markdown tables, zero cross-step references or R-numbers
+inside Independent step 1..3, and plain-English variant names everywhere.
 """
 import json
 import os
@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
 FIG_PATH = os.path.join(HERE, "figures.json")
 SUB_PATH = os.path.join(TASK_DIR, "submission.md")
-FLEETS = ["TOR-01", "MXP-02", "VCE-03", "BLQ-04", "GOA-05", "VRN-06", "TRS-07"]
+RINGS = ["GEN-01", "LAU-02", "BRN-03", "BAS-04", "ZUR-05", "LUG-06", "STG-07"]
 LETTERS = "abcdefg"
 
 
@@ -51,48 +51,39 @@ def existing_stump_block():
 
 
 def build_blocks(fig):
-    FL = fig["fleets"]
+    RG = fig["rings"]
     C = fig["cleaning"]
-    S1M = fig["s1_model"]
-    S2M = fig["s2_model"]
-    S3M = fig["s3_model"]
     FAL = fig["falsification"]
     RT = fig["routes"]
     VS1 = fig["variants_s1"]
     VS2 = fig["variants_s2"]
     VS3 = fig["variants_s3"]
-    PAJ = fig["s3_pure_aj_pct"]
-    TSV = fig["s3_tail_surv_pct"]
-
-    c_by_id = {row["lab_cell_id"]: row for row in S1M["cell_summary"]}
-    st0, st1, st2, st3, st4 = S2M["stage_summary"]
-    pq = FAL["f3_pooled_q_rates_pct"]
 
     out = []
     w = out.append
 
     # 0. Tags
     w("## Tags\n")
-    w("Domain: General Statistics & Data Science (robustness analysis, multi-class label shift, adaptive sequential sampling, and competing-risks survival).")
+    w("Domain: General Statistics & Data Science (robustness analysis, instrumental-variable causal estimation, state-space dynamic systems, and errors-in-variables measurement calibration).")
     w("Analytical objective: Descriptive & Distribution Analysis.")
-    w("Task type: Multi-stream statistical distribution assessment and 2027 statutory engine warranty reserve allocation under VAP-WRP-2027.\n")
+    w("Task type: Multi-stream statistical reliability distribution analysis and 2027 regional optical backbone reinforcement designation under HGF-SLA-2027.\n")
 
-    # 1. Final Recommendation (call sentence first, then single-step deciding Result figures only)
+    # 1. Final Recommendation (sentence 1 = call + rejection with zero figures; sentences 2-4 = single-step Result figures only)
     w("## Final Recommendation\n")
     w(
-        f"Set EUR {fmt(fig['total_alloc_m'], 1)} million in total 2027 statutory engine warranty reserves across "
-        "Veltro AeroPropulsion S.p.A.'s seven Italian operator fleets under Charter VAP-WRP-2027, placing TOR-01 "
-        "and VRN-06 in Standard Tier, MXP-02, VCE-03, and GOA-05 in Enhanced Tier, and BLQ-04 and TRS-07 in "
-        "Intensive Tier, rejecting both the unadjusted standard pipeline that mis-tiers four fleets and the "
-        "binary prior-shift, production-day HMM, and shared-baseline Cox alternatives that mis-tier multiple fleets. "
-        f"Expected 2027 critical subsurface crack prevalence is {fmt(FL['TOR-01']['s1_golden'])} per cent on TOR-01, "
-        f"{fmt(FL['VCE-03']['s1_golden'])} per cent on VCE-03, and {fmt(FL['BLQ-04']['s1_golden'])} per cent on BLQ-04. "
-        f"Expected 2027 shop borescope rejection rates under the approved module-class mix are "
-        f"{fmt(FL['MXP-02']['s2_golden'])} per 1,000 work orders on MXP-02, {fmt(FL['GOA-05']['s2_golden'])} on "
-        f"GOA-05, and {fmt(FL['TRS-07']['s2_golden'])} on TRS-07. "
-        f"Projected 2027 post-expiry unscheduled AOG heavy-overhaul probabilities are "
-        f"{fmt(FL['VCE-03']['s3_golden'])} per cent on VCE-03, {fmt(FL['TOR-01']['s3_golden'])} per cent on TOR-01, "
-        f"and {fmt(FL['GOA-05']['s3_golden'])} per cent on GOA-05.\n"
+        "Designate LAU-02, BRN-03, and ZUR-05 for Mandatory Backbone Reinforcement and retain GEN-01, "
+        "BAS-04, LUG-06, and STG-07 on Routine Maintenance under Charter HGF-SLA-2027, rejecting both "
+        "the standard unadjusted modeling pipeline and the pooled or single-correction shortcuts that "
+        "invert multiple regional rings. "
+        f"Expected 2027 weekly SLA-breach protection-switching outage minutes per 100 route-km under "
+        f"approved fixed allocations are {fmt(RG['GEN-01']['s1_golden'])} on GEN-01, "
+        f"{fmt(RG['ZUR-05']['s1_golden'])} on ZUR-05, and {fmt(RG['STG-07']['s1_golden'])} on STG-07. "
+        f"Expected 2027 steady-state weekly DWDM optical-link error events per 100 route-km under "
+        f"sustained drive power are {fmt(RG['LAU-02']['s2_golden'])} on LAU-02, "
+        f"{fmt(RG['BAS-04']['s2_golden'])} on BAS-04, and {fmt(RG['STG-07']['s2_golden'])} on STG-07. "
+        f"Expected 2027 annual access-node emergency splice repair costs per distribution node are "
+        f"CHF {fmt(RG['BRN-03']['s3_golden'])} thousand on BRN-03, CHF {fmt(RG['LUG-06']['s3_golden'])} "
+        f"thousand on LUG-06, and CHF {fmt(RG['STG-07']['s3_golden'])} thousand on STG-07.\n"
     )
 
     # 2. How is each model stumped? (preserved once written by triage-runs)
@@ -103,372 +94,402 @@ def build_blocks(fig):
     # 3. Supplementary Questions (grouped by deliverable; independent step asks + verification)
     w("## Supplementary Questions\n")
 
-    w("### vap_2027_reserve_allocation.csv\n")
-    tot_csv_line = "; ".join(
-        f"{g} EUR {fmt(FL[g]['total_burden_eur_k'])} thousand ({FL[g]['reserve_tier']}, EUR {fmt(FL[g]['reserve_alloc_eur_m'], 1)} million)"
-        for g in FLEETS
+    w("### hgf_2027_backbone_designations.json\n")
+    tot_json_line = "; ".join(
+        f"{g} CHF {fmt(RG[g]['total_cost_chf_k'])} thousand ({RG[g]['designation']})"
+        for g in RINGS
+    )
+    comp_json_line = "; ".join(
+        f"{g} {fmt(RG[g]['cost_s1_chf_k'])} / {fmt(RG[g]['cost_s2_chf_k'])} / {fmt(RG[g]['cost_s3_chf_k'])}"
+        for g in RINGS
     )
     w(
-        "One summary CSV carrying one row per Italian operator fleet plus the pool total row with all three "
-        f"reliability projections, statutory unit reserve burdens, tiers, and allocations ({tot_csv_line}; total "
-        f"statutory warranty reserve EUR {fmt(fig['total_alloc_m'], 1)} million).\n"
+        "One structured JSON summary carrying charter metadata, network summary, and one entry per "
+        "Swiss regional optical backbone ring with all three 2027 reliability streams, statutory cost "
+        f"components (`0.65*S1 / 0.26*S2 / 10.0*S3` in CHF thousands per 100 route-km: {comp_json_line}), "
+        f"composite annual reliability costs per 100 route-km, and reinforcement designations "
+        f"({tot_json_line}; {fmt_int(fig['n_mandatory_rings'])} Mandatory Backbone Reinforcement and "
+        f"{fmt_int(fig['n_routine_rings'])} Routine Maintenance against the unrounded CHF "
+        f"{fmt(fig['threshold_chf_k'], 1)} thousand threshold).\n"
     )
 
-    w("1. Expected 2027 critical subsurface crack prevalence (%) under the approved 2027 operating duty-regime mix by fleet:")
-    for k, g in enumerate(FLEETS):
-        w(f"   {LETTERS[k]}. {g}: {fmt(FL[g]['s1_golden'])}% (band {band_str(fig, 'step1', g)}%)")
+    w("1. Expected 2027 weekly SLA-breach protection-switching outage minutes per 100 route-km under fixed allocations by ring:")
+    for k, g in enumerate(RINGS):
+        w(f"   {LETTERS[k]}. {g}: {fmt(RG[g]['s1_golden'])} minutes per 100 route-km per week (band {band_str(fig, 'step1', g)})")
     w("")
 
-    w("2. Expected 2027 shop borescope rejection rate per 1,000 work orders under the approved 2027 module-class mix by fleet:")
-    for k, g in enumerate(FLEETS):
-        w(f"   {LETTERS[k]}. {g}: {fmt(FL[g]['s2_golden'])} per 1,000 work orders (band {band_str(fig, 'step2', g)})")
+    w("2. Expected 2027 steady-state weekly DWDM optical-link error events per 100 route-km under sustained drive power by ring:")
+    for k, g in enumerate(RINGS):
+        w(f"   {LETTERS[k]}. {g}: {fmt(RG[g]['s2_golden'])} events per 100 route-km per week (band {band_str(fig, 'step2', g)})")
     w("")
 
-    w("### vap_2027_warranty_reserve_model.xlsx\n")
-    w(
-        "One formula-driven Excel workbook housing the executive reserve allocation table, all three component "
-        "build schedules, the post-expiry AOG heavy-overhaul schedule below, 2026 verification checks, and the "
-        f"fleet tier sensitivity across all {fmt_int(fig['cartesian_combos'])} valid modeling combinations "
-        f"({fmt_int(fig['cartesian_flips'])} tier flips; worst Cartesian margin EUR "
-        f"{fmt(fig['worst_cartesian_margin'])} thousand per engine on {fig['worst_cartesian_fleet']}).\n"
-    )
-
-    w("3. Projected 2027 post-expiry unscheduled AOG heavy-overhaul probability (%) after the 31 December 2026 OEM lease-swap expiry by fleet:")
-    for k, g in enumerate(FLEETS):
-        w(f"   {LETTERS[k]}. {g}: {fmt(FL[g]['s3_golden'])}% (band {band_str(fig, 'step3', g)}%)")
+    w("3. Expected 2027 annual access-node emergency splice repair cost per distribution node (CHF thousands per node-year) by ring:")
+    for k, g in enumerate(RINGS):
+        w(f"   {LETTERS[k]}. {g}: CHF {fmt(RG[g]['s3_golden'])} thousand per node-year (band {band_str(fig, 'step3', g)})")
     w("")
 
-    w("4. Held-out 2026 native-unit verification checks scored strictly on observable records:")
+    w("### hgf_2027_ring_reliability_model.xlsx\n")
     w(
-        f"   a. Blade subsurface crack check: leave-one-OEM-cell-out 3-class prevalence RMSE across the full 2024 "
-        f"to 2026 OEM teardown archive is {fmt(FAL['f1_loco_gold_pct'])}% (versus {fmt(FAL['f1_loco_rigor_pct'])}% "
-        f"for calibrated discriminative scoring and {fmt(FAL['f1_loco_binary_sld_pct'])}% for binary conditional "
-        f"SLD-EM), and 2026 commercial unlabeled 3-channel `Z | (fleet, duty_regime)` moment RMSE (with commercial "
-        f"cell prevalences estimated on 2024 to 2025 telemetry using full-archive OEM reference parameters) is "
-        f"{fmt(FAL['f1_z2026_gold'], 4)} (versus {fmt(FAL['f1_z2026_rigor'], 4)} discriminative, "
-        f"{fmt(FAL['f1_z2026_binary_sld'], 4)} binary conditional SLD-EM, and {fmt(FAL['f1_z2026_ofs'], 4)} "
-        "unconditional 3-class SLD-EM)."
-    )
-    w(
-        f"   b. Shop borescope audit check (2024 to 2025 fit scored on 2026): multi-stage `(streak_bin, m5)` "
-        f"propensity calibration RMSE is {fmt(FAL['f2_cell_gold'], 4)} (versus {fmt(FAL['f2_cell_rigor'], 4)} "
-        f"module GLM, {fmt(FAL['f2_cell_hmm2'], 4)} joint `(N_insp,d, R_d)` day-level 2-state Binomial HMM, "
-        f"{fmt(FAL['f2_cell_hmm3'], 4)} joint day-level 3-state Binomial HMM, and {fmt(FAL['f2_cell_bin8'], 4)} "
-        f"single-threshold binary CSP-1 K=8), with 2026 same-day audit probability jumping {fmt(FAL['f2_jump_ratio'])}x "
-        f"from {fmt(FAL['f2_pre_reject_pi'], 4)} before a reduced-start day's first rejection to "
-        f"{fmt(FAL['f2_post_reject_pi'], 4)} on the immediately following work order."
-    )
-    w(
-        f"   c. Unscheduled AOG overhaul check (2024 to 2025 fit scored on 2026): per-fleet duration-quartile "
-        f"conditional overhaul RMSE is {fmt(FAL['f3_q2026_gold_pct'])}% (versus {fmt(FAL['f3_q2026_rigor_pct'])}% "
-        f"for complete-case lease-swap deletion, {fmt(FAL['f3_q2026_cox_pct'])}% for shared-baseline Cause-Specific "
-        f"Cox PH, and {fmt(FAL['f3_q2026_fg_pct'])}% for Fine-Gray subdistribution CIF), yielding a composite "
-        f"normalized error ratio of {fmt(FAL['composite_gold'])} versus {fmt(FAL['composite_comb_a'])} for Trap A, "
-        f"{fmt(FAL['composite_rigor'])} for the rigorous standard route, and {fmt(FAL['composite_comb_b'])} for "
-        "Trap B.\n"
+        "One formula-driven Excel workbook containing the executive designation schedule, all three "
+        "independent ring estimation schedules, the chronological 2026 verification checks below, "
+        f"the routes comparison, and the sensitivity audit across all {fmt_int(fig['cartesian_combos'])} "
+        f"valid modeling combinations ({fmt_int(fig['cartesian_flips'])} designation flips; worst "
+        f"Cartesian margin CHF {fmt(fig['worst_cartesian_margin'])} thousand per 100 route-km on "
+        f"{fig['worst_cartesian_ring']}).\n"
     )
 
-    # 4. Step-by-Step (strictly independent: zero cross-step labels or R-numbers inside Independent step 1..3)
+    w("4. Chronological 2024 to 2025 fit scored strictly on observable 2026 operational records:")
+    w(
+        f"   a. Protection-switching SLA check: comparing each 2024 to 2025 model's weekly slope "
+        f"(`21 * beta`) against the held-out 2026 reduced-form slope of `21 * outage_min_per_100km` "
+        f"on 2024 to 2025 first-stage predicted capacity `x_hat_2026` (FWL-residualized on quadratic "
+        f"`W`) yields a seven-ring RMSE of {fmt(FAL['f1_golden'])} weekly minutes per Tbps "
+        f"(versus {fmt(FAL['f1_uncond_wald'])} for unconditional Wald IV, {fmt(FAL['f1_pooled_2sls'])} "
+        f"for ring-pooled 2SLS, {fmt(FAL['f1_gam_ols'])} for spline/GAM OLS, {fmt(FAL['f1_direct'])} "
+        f"for bivariate OLS, and {fmt(FAL['f1_ols_with_Z'])} for OLS controlling for depot capacity)."
+    )
+    w(
+        f"   b. Optical-amplifier steady-state check: averaging open-loop 2026 predictions (zero "
+        f"lagged-outcome teacher forcing) across six contiguous 60-day blocks covering days 1 to "
+        f"{fmt_int(fig['s2_block_end_day'])} of 2026 yields a seven-ring RMSE of {fmt(FAL['f2_golden'])} "
+        f"weekly events per 100 route-km (versus {fmt(FAL['f2_fdl4'])} for 4-day FDL, "
+        f"{fmt(FAL['f2_arx3'])} for ARX(3), {fmt(FAL['f2_arx2'])} for ARX(2), {fmt(FAL['f2_arx1'])} "
+        f"for ARX(1), {fmt(FAL['f2_pooled'])} for pooled reservoir holding pooled decay at "
+        f"{fmt(fig['s2_pooled_rho'], 4)}, and {fmt(FAL['f2_static'])} for static OLS)."
+    )
+    w(
+        f"   c. Access-node splice repair check: scoring 2024 to 2025 fits on 2026 feeder-district "
+        f"aggregate alert rates `sum(K) / sum(n)` and district mean repair costs across all "
+        f"{fmt_int(C['n_districts_total'])} districts (holding `W` at each district's 2024 to 2025 "
+        f"baseline `node_age_yr` and `is_buried_vault` profile, and using the 2024 to 2025 pooled "
+        f"reliability ratio {fmt(fig['s3_lam_global_2425'], 3)} for global EIV) yields an RMSE of "
+        f"CHF {fmt(FAL['f3_golden'], 3)} thousand per node-year (versus {fmt(FAL['f3_global_eiv'], 3)} "
+        f"for global reliability-ratio EIV, {fmt(FAL['f3_huber_wls'], 3)} for Huber-WLS, "
+        f"{fmt(FAL['f3_wls'], 3)} for check-count-weighted WLS, and {fmt(FAL['f3_direct'], 3)} for "
+        f"bivariate raw OLS without `W`), giving an equal-weighted arithmetic mean composite "
+        f"verification error ratio `(F1/F1_gold + F2/F2_gold + F3/F3_gold) / 3` of "
+        f"{fmt(FAL['composite_golden'])} versus {fmt(FAL['composite_pooled'])} for pooled shortcuts, "
+        f"{fmt(FAL['composite_rigorous'])} for the rigorous standard route, "
+        f"{fmt(FAL['composite_direct'])} for direct OLS, and {fmt(FAL['composite_comb_b'])} for "
+        f"Frontier Trap B.\n"
+    )
+
+    # 4. Step-by-Step (strictly independent: zero cross-step names or R-numbers inside Independent step 1..3)
     w("## Step-by-Step\n")
 
     # Independent step 1
-    w("### Independent step 1: 2027 expected critical subsurface crack prevalence (%) by fleet\n")
+    w("### Independent step 1: 2027 weekly SLA-breach protection-switching outage minutes per 100 route-km under fixed allocations\n")
     w(
-        f"1. Read `oem_teardown_reference_2024_2026.csv`, `blade_ndi_telemetry_2024_2026.csv`, "
-        f"`fleet_code_crosswalk.csv`, and `fleet_operating_plan_2027.xlsx` per VAP-WRP-2027 Section 1.2: loaded "
-        f"{fmt_int(C['oem_ref_rows'])} destructive OEM teardowns across {fmt_int(fig['n_oem_cells'])} reference "
-        f"cells (CELL-ALP {fmt(c_by_id['CELL-ALP']['spall_pct'])}% spall / {fmt(c_by_id['CELL-ALP']['crack_pct'])}% "
-        f"crack, CELL-PAD {fmt(c_by_id['CELL-PAD']['spall_pct'])}% / {fmt(c_by_id['CELL-PAD']['crack_pct'])}%, "
-        f"CELL-ADR {fmt(c_by_id['CELL-ADR']['spall_pct'])}% / {fmt(c_by_id['CELL-ADR']['crack_pct'])}%; pooled OEM "
-        f"prior {fmt(fig['oem_pooled_crack_pct'])}% crack), dropped {fmt_int(C['ndi_dups_dropped'])} exact duplicate "
-        f"commercial NDI rows, remapped {fmt_int(C['ndi_legacy_remapped'])} Q1 2024 legacy fleet codes to retain "
-        f"{fmt_int(C['ndi_clean_rows'])} clean commercial NDI records, and filtered the 2027 operating plan to "
-        f"`APPROVED_2027` (excluding {fmt_int(C['draft_plan_rows_excluded'])} `DRAFT_2026` rows)."
+        f"1. Read `ring_traffic_and_sla_penalties_2024_2026.csv`, `noc_transponder_availability_2024_2026.csv`, "
+        f"`ring_code_crosswalk.csv`, and `backbone_schedule_2027.xlsx` per HGF-SLA-2027 Section 1.2: "
+        f"dropped {fmt_int(C['sla_dups_dropped'])} exact duplicate shift rows on `shift_record_id` and "
+        f"remapped {fmt_int(C['sla_legacy_remapped'])} Q1 2024 legacy cantonal ring codes to retain "
+        f"{fmt_int(C['sla_clean_rows'])} clean eight-hour shifts ({fmt_int(fig['n_days'])} days times "
+        f"{fmt_int(fig['shifts_per_day'])} shifts per day across {fmt_int(fig['n_rings'])} rings), "
+        f"remapped {fmt_int(C['depot_legacy_remapped'])} legacy codes in the {fmt_int(C['depot_rows'])} "
+        f"daily NOC depot availability records, merged daily `depot_optics_capacity_tbps` and "
+        f"`scheduled_rack_readiness_pct` onto shift logs by canonical ring and calendar date, and "
+        f"loaded `protection_alloc_2027_tbps` from `APPROVED_2027` (excluding "
+        f"{fmt_int(C['draft_plan_rows_excluded'])} `DRAFT_2026` rows)."
     )
     w(
-        f"2. Evaluated both a standard calibrated multinomial discriminative classifier `P_ref(D = 2 | Z, C)` "
-        f"(5-fold OEM CV with random seed {fmt_int(fig['oem_cv_seed'])}: AUC {fmt(S1M['cv_auc'], 3)}, ECE "
-        f"{fmt(S1M['cv_ece'], 4)}, invariant across alternate seeds) and binary conditional prior-shift SLD-EM "
-        "collapsing `INTACT` and benign `COATING_SPALL` into a single non-crack class. Applying `P_ref(D = 2 | Z, C)` "
-        f"directly inflates TOR-01 to {fmt(FL['TOR-01']['s1_rigorous'])}% and compresses BLQ-04 to "
-        f"{fmt(FL['BLQ-04']['s1_rigorous'])}% (raw ultrasonic thresholding at the OEM "
-        f"{fmt(fig['z1_ref_quantile_pct'])}th percentile `z_1 > {fmt(fig['z1_ref_thresh'], 4)}` weighted by "
-        f"`APPROVED_2027` duty shares files TOR-01 at {fmt(FL['TOR-01']['s1_direct'])}%). Binary conditional SLD-EM "
-        f"also fails because benign `COATING_SPALL` prevalence shifts independently across fleets, breaking "
-        f"`P(Z | D != 2, C)` invariance and filing TOR-01 at {fmt(FL['TOR-01']['s1_binary_sld'])}% (quadratic "
-        f"{fmt(FL['TOR-01']['s1_binary_sld_quad'])}%, binary BBSE {fmt(FL['TOR-01']['s1_binary_bbse'])}%) and "
-        f"BLQ-04 at {fmt(FL['BLQ-04']['s1_binary_sld'])}%. Leave-one-OEM-cell-out validation (RMSE "
-        f"{fmt(FAL['f1_loco_gold_pct'])}% versus {fmt(FAL['f1_loco_rigor_pct'])}% discriminative and "
-        f"{fmt(FAL['f1_loco_binary_sld_pct'])}% binary SLD-EM) and 2026 unlabeled 3-channel `Z | (fleet, C)` "
-        f"moment verification (RMSE {fmt(FAL['f1_z2026_gold'], 4)} versus {fmt(FAL['f1_z2026_rigor'], 4)} and "
-        f"{fmt(FAL['f1_z2026_binary_sld'], 4)}) confirm 3-class conditional label-shift invariance `P(Z | D, C)`."
+        f"2. Evaluated observational nonlinear regression (`outage_min_per_100km` on centered capacity "
+        f"terms `[x_c, x_c^2, max(0, x_c)^2]` plus quadratic controls `[w1, w2, w1^2, w1*w2, w2^2]`, "
+        f"truncated-quadratic hinge splines `max(0, w - q)^2` at knots `q in {{-0.6, 0.0, 0.6}}` in "
+        f"standardized `w1 = (traffic_load_gbps - 180) / 25` and `w2 = alpine_weather_idx`, shift "
+        f"indicators `DAY_08` and `EVENING_16`, and annual Fourier sine/cosine harmonics). Although "
+        f"spline/GAM OLS wins passive 2026 holdout CV (mean R^2 {fmt(FAL['cv26_s1_r2_gam'], 3)}, RMSE "
+        f"{fmt(FAL['cv26_s1_rmse_gam'], 3)} versus {fmt(FAL['cv26_s1_rmse_2sls'], 3)} for 2SLS), "
+        "historical NOC operators raise protection capacity reactively during unobserved transient "
+        f"stress shocks. That simultaneity biases the observational linear slope at mean capacity "
+        f"`x_c = 0` strongly upward (GEN-01 {fmt(RG['GEN-01']['s1_beta_gam'], 3)} versus "
+        f"{fmt(RG['GEN-01']['s1_beta_2sls'], 3)}; STG-07 {fmt(RG['STG-07']['s1_beta_gam'], 3)} versus "
+        f"{fmt(RG['STG-07']['s1_beta_2sls'], 3)}), inflating GEN-01 to {fmt(RG['GEN-01']['s1_rigorous'])} "
+        f"min per week (raw bivariate OLS {fmt(RG['GEN-01']['s1_direct'])}) and compressing ZUR-05 to "
+        f"{fmt(RG['ZUR-05']['s1_rigorous'])} and STG-07 to {fmt(RG['STG-07']['s1_rigorous'])}. Adding "
+        f"depot readiness directly as OLS controls worsens the bias (GEN-01 {fmt(RG['GEN-01']['s1_ols_with_Z'])}, "
+        f"ZUR-05 {fmt(RG['ZUR-05']['s1_ols_with_Z'])}, STG-07 {fmt(RG['STG-07']['s1_ols_with_Z'])}), "
+        f"while pooling 2SLS into one shared slope ({fmt(fig['s1_pooled_2sls_beta'], 4)}) with ring "
+        f"fixed effects, shared quadratic `W`, and ring-interacted first-stage instruments (`ring * Z`) "
+        f"misses ring heterogeneity (GEN-01 {fmt(RG['GEN-01']['s1_ofs'])}, ZUR-05 "
+        f"{fmt(RG['ZUR-05']['s1_ofs'])}, STG-07 {fmt(RG['STG-07']['s1_ofs'])}). Held-out 2026 exogenous "
+        f"depot-readiness reduced-form slope RMSE refutes every shortcut: {fmt(FAL['f1_golden'])} for "
+        f"per-ring 2SLS versus {fmt(FAL['f1_pooled_2sls'])} (pooled 2SLS), {fmt(FAL['f1_gam_ols'])} "
+        f"(GAM OLS), {fmt(FAL['f1_direct'])} (bivariate OLS), and {fmt(FAL['f1_ols_with_Z'])} (OLS plus depot)."
     )
     w(
-        f"3. Within each duty regime (`STANDARD_CRUISE`, `HIGH_THERMAL_CYCLE`), fitted 3-class OEM multinomial "
-        f"posteriors and solved the 3-class Saerens-Latinne-Decaestecker EM fixed point over `(INTACT, "
-        f"COATING_SPALL, SUBSURFACE_CRACK)` per `(fleet, regime)` cell (avoiding unconditional 3-class SLD-EM "
-        f"ignoring duty regime, which files TOR-01 at {fmt(FL['TOR-01']['s1_ofs'])}% and BLQ-04 at "
-        f"{fmt(FL['BLQ-04']['s1_ofs'])}% with 2026 cell RMSE {fmt(FAL['f1_z2026_ofs'], 4)}, and avoiding "
-        f"pooled-classifier sensitivity-only gross-up (`p >= 0.5` divided by pooled OEM sensitivity, which "
-        f"inflates TOR-01 to {fmt(FL['TOR-01']['s1_over'])}%)), then extracted only "
-        "`SUBSURFACE_CRACK` and weighted across each fleet's `APPROVED_2027` duty-regime mix per VAP-WRP-2027 Section 2.1."
+        f"3. Within each ring, fitted per-ring two-stage least squares instrumenting `protection_capacity_tbps` "
+        f"with daily `depot_optics_capacity_tbps` and `scheduled_rack_readiness_pct` conditioned on "
+        f"quadratic exogenous covariates `W = [1, w1, w2, is_day, is_eve, sin(2*pi*d/365.25), "
+        f"cos(2*pi*d/365.25), w1^2, w1*w2, w2^2]` (minimum first-stage F = "
+        f"{fmt(fig['s1_min_first_stage_F'], 1)}, minimum Hansen J over-identification p = "
+        f"{fmt(fig['s1_min_hansen_p'], 3)}; avoiding unconditional Wald IV ignoring weather correlation, "
+        f"which over-corrects STG-07 to {fmt(RG['STG-07']['s1_over'])} at 2026 reduced-form RMSE "
+        f"{fmt(FAL['f1_uncond_wald'])}), evaluated expected shift outage at `protection_alloc_2027_tbps` "
+        f"and each ring's 2024 to 2026 mean baseline `W`, and multiplied by "
+        f"{fmt_int(fig['shifts_per_week'])} shifts per week per HGF-SLA-2027 Section 2.1."
     )
-    s1_res = "; ".join(f"{g} {fmt(FL[g]['s1_golden'])}% (band {band_str(fig, 'step1', g)}%)" for g in FLEETS)
-    w(f"4. Result: expected 2027 critical subsurface crack prevalence, {s1_res}.\n")
+    s1_res = "; ".join(f"{g} {fmt(RG[g]['s1_golden'])} (band {band_str(fig, 'step1', g)})" for g in RINGS)
+    w(f"4. Result: expected 2027 weekly SLA-breach protection-switching outage minutes per 100 route-km, {s1_res}.\n")
 
-    # Independent step 2 (use m5 for trailing 5-audit reject count so steps_block_check never mistakes it for R5!)
-    w("### Independent step 2: 2027 expected shop borescope rejection rate per 1,000 work orders by fleet\n")
+    # Independent step 2
+    w("### Independent step 2: 2027 steady-state weekly DWDM optical-link error events per 100 route-km under sustained drive power\n")
     w(
-        f"1. Read `borescope_work_orders_2024_2026.csv`, `borescope_audit_results_2024_2026.csv`, "
-        f"`fleet_code_crosswalk.csv`, and `fleet_operating_plan_2027.xlsx` per VAP-WRP-2027 Section 1.2: dropped "
-        f"{fmt_int(C['wo_dups_dropped'])} duplicate work-order rows and remapped {fmt_int(C['wo_legacy_remapped'])} "
-        f"Q1 2024 legacy fleet codes to retain {fmt_int(C['wo_clean_rows'])} sequential work orders "
-        f"({fmt_int(S2M['n_days'])} days, {fmt_int(S2M['lots_per_day'])} orders per day per fleet), dropped "
-        f"{fmt_int(C['audit_dups_dropped'])} duplicate audit rows to retain {fmt_int(C['audit_clean_rows'])} "
-        f"borescope audits (keyed by `work_order_id` to `shop_date` sequence rather than `audit_date`, where "
-        f"{fmt(C['audit_next_day_pct'])}% log the next day), and loaded `APPROVED_2027` module-class mixes."
+        f"1. Read `amplifier_thermal_load_and_ber_2024_2026.csv`, `ring_code_crosswalk.csv`, and "
+        f"`backbone_schedule_2027.xlsx` per HGF-SLA-2027 Section 1.2: dropped "
+        f"{fmt_int(C['amp_dups_dropped'])} exact duplicate daily records on `amp_day_id` and remapped "
+        f"{fmt_int(C['amp_legacy_remapped'])} Q1 2024 legacy cantonal ring codes to retain "
+        f"{fmt_int(C['amp_clean_rows'])} clean daily amplifier telemetry records ({fmt_int(fig['n_days'])} "
+        f"days per ring), sorted chronologically by `obs_date`, and loaded "
+        "`sustained_drive_power_2027_dbm` from `APPROVED_2027`."
     )
     w(
-        f"2. Ordered all work orders by `lot_seq` per fleet and reconstructed pre-order clean-audit streak "
-        f"(`streak_clean`, initialized at 8 and capped at 12) and trailing 5-audit reject count (`m5`). Empirical "
-        f"audit probability steps cleanly across five history regimes: {fmt(st4['pi_hat'], 4)} in reduced mode "
-        f"(`c >= 8`, reject rate {fmt(st4['reject_rate_insp_per_1k'])} per 1,000), {fmt(st3['pi_hat'], 4)} in "
-        f"caution (`c = 4..7`), {fmt(st2['pi_hat'], 4)} in tightened (`c = 1..3, m5 <= 1`), "
-        f"{fmt(st1['pi_hat'], 4)} on immediate post-reject re-check (`c = 0, m5 <= 1`), and "
-        f"{fmt(st0['pi_hat'], 4)} in two-reject containment (`m5 >= 2`, reject rate "
-        f"{fmt(st0['reject_rate_insp_per_1k'])} per 1,000). A module-class GLM ignores adaptive sampling and "
-        f"inflates MXP-02 to {fmt(FL['MXP-02']['s2_rigorous'])} per 1,000 (raw {fmt(FL['MXP-02']['s2_direct'])}) "
-        f"and TRS-07 to {fmt(FL['TRS-07']['s2_rigorous'])} per 1,000. Single-threshold binary CSP-1 IPW (`c < K`) "
-        f"misses every graded fleet across all `K = 1..12` (e.g., `K = 8` files MXP-02 "
-        f"{fmt(FL['MXP-02']['s2_bin_csp1_k8'])}, GOA-05 {fmt(FL['GOA-05']['s2_bin_csp1_k8'])}, TRS-07 "
-        f"{fmt(FL['TRS-07']['s2_bin_csp1_k8'])} per 1,000). Conversely, joint `(N_insp,d, R_d)` production-day "
-        f"exchangeable 2-state and 3-state Binomial HMMs (and day-weighted `E[R_d / N_insp,d]`) condition on "
-        f"endogenous daily inspection counts and collapse every graded fleet (MXP-02 "
-        f"{fmt(FL['MXP-02']['s2_day_hmm_2s'])} / {fmt(FL['MXP-02']['s2_day_hmm_3s'])}, GOA-05 "
-        f"{fmt(FL['GOA-05']['s2_day_hmm_2s'])} / {fmt(FL['GOA-05']['s2_day_hmm_3s'])}, TRS-07 "
-        f"{fmt(FL['TRS-07']['s2_day_hmm_2s'])} / {fmt(FL['TRS-07']['s2_day_hmm_3s'])} per 1,000). Held-out 2026 "
-        f"verification refutes all shortcuts: `(streak_bin, m5)` calibration RMSE is {fmt(FAL['f2_cell_gold'], 4)} "
-        f"versus {fmt(FAL['f2_cell_rigor'], 4)} (GLM), {fmt(FAL['f2_cell_hmm2'], 4)} / {fmt(FAL['f2_cell_hmm3'], 4)} "
-        f"(joint day-HMM 2s/3s), and {fmt(FAL['f2_cell_bin8'], 4)} (binary K=8), while same-day audit probability "
-        f"jumps {fmt(FAL['f2_jump_ratio'])}x ({fmt(FAL['f2_pre_reject_pi'], 4)} to {fmt(FAL['f2_post_reject_pi'], 4)})."
+        f"2. Evaluated static contemporaneous OLS, lagged-outcome autoregressions `ARX(1)` through "
+        f"`ARX(6)`, short finite distributed lags `FDL(0)` through `FDL(10)`, and a ring-pooled "
+        f"common-parameter geometric stock (pooled decay {fmt(fig['s2_pooled_rho'], 4)}, pooled slope "
+        f"{fmt(fig['s2_pooled_beta'])}). Although `ARX(3)` looks close to optimal on teacher-forced "
+        f"1-step-ahead 2026 CV (RMSE {fmt(FAL['cv26_s2_1step_arx3'])} versus "
+        f"{fmt(FAL['cv26_s2_1step_nls'])} for open-loop NLS; `ARX(1)` {fmt(FAL['cv26_s2_1step_arx1'])}), "
+        "additive daily BER measurement noise induces negative MA(1) endogeneity in lagged outcomes, "
+        f"collapsing LAU-02 persistence from {fmt(RG['LAU-02']['s2_rho_nls'], 3)} to "
+        f"{fmt(RG['LAU-02']['s2_phi_arx1'], 3)} and steady-state slope from "
+        f"{fmt(RG['LAU-02']['s2_beta_nls'])} to {fmt(RG['LAU-02']['s2_beta_arx1'])}. As a result, "
+        f"`ARX(1)` understates LAU-02 at {fmt(RG['LAU-02']['s2_rigorous'])} (static OLS "
+        f"{fmt(RG['LAU-02']['s2_direct'])}, `ARX(3)` {fmt(RG['LAU-02']['s2_arx3'])}, `FDL(4)` "
+        f"{fmt(RG['LAU-02']['s2_fdl4'])}) and overstates BAS-04 at {fmt(RG['BAS-04']['s2_rigorous'])} "
+        f"(`ARX(3)` {fmt(RG['BAS-04']['s2_arx3'])}, `FDL(4)` {fmt(RG['BAS-04']['s2_fdl4'])}), while "
+        f"pooling decay and slope collapses LAU-02 to {fmt(RG['LAU-02']['s2_ofs'])} and inflates "
+        f"BAS-04 to {fmt(RG['BAS-04']['s2_ofs'])}. Held-out 2026 open-loop 60-day bi-monthly "
+        f"block-average RMSE refutes every shortcut: {fmt(FAL['f2_golden'])} for per-ring profiled "
+        f"NLS versus {fmt(FAL['f2_fdl4'])} (`FDL(4)`), {fmt(FAL['f2_arx3'])} (`ARX(3)`), "
+        f"{fmt(FAL['f2_arx2'])} (`ARX(2)`), {fmt(FAL['f2_arx1'])} (`ARX(1)`), "
+        f"{fmt(FAL['f2_pooled'])} (pooled reservoir), and {fmt(FAL['f2_static'])} (static OLS)."
     )
     w(
-        f"3. Estimated sequential missing-at-random audit propensities across the 13 `(streak_bin, m5 >= 2)` history "
-        f"cells per fleet (9 bins `streak_clean in {{0..7, 8+}}` when `m5 <= 1` plus 4 bins `streak_clean in {{0..3}}` "
-        f"when `m5 >= 2`) and computed Hajek inverse-probability-weighted rejection rates per `(fleet, module_class)` "
-        f"stratum (avoiding single-lag previous-reject weighting, which leaves MXP-02 at {fmt(FL['MXP-02']['s2_ofs'])} "
-        f"and TRS-07 at {fmt(FL['TRS-07']['s2_ofs'])} per 1,000, and avoiding forward-gap weighting, which collapses "
-        f"MXP-02 to {fmt(FL['MXP-02']['s2_over'])} per 1,000), then weighted `LP_COMPRESSOR_STD` and "
-        "`HP_TURBINE_HOT` rates onto each fleet's `APPROVED_2027` module-class mix per VAP-WRP-2027 Section 2.2."
+        f"3. Within each ring, initialized the geometric thermal-fatigue stock recursion "
+        f"`S_t = rho * S_(t-1) + (1 - rho) * drive_power_dbm_t` at the first "
+        f"{fmt_int(fig['s2_init_window_days'])}-day mean drive power, profiled `rho` over `[0.10, 0.98]` "
+        f"to minimize squared error of `fec_events_wk_per_100km` on `[S_t, 1, vault_thermal_anom_c, "
+        f"dwdm_spectrum_util_pct]` (corroborated by exact Kalman state-space MLE and Koyck-IV 2SLS "
+        f"with minimum F = {fmt(fig['s2_min_koyck_F'], 1)}, while avoiding fixed near-unit permanent "
+        f"persistence at `rho = {fmt(fig['s2_rho999_fixed'], 3)}`, which over-extrapolates STG-07 to "
+        f"{fmt(fig['s2_over_rho999_stg'])} events per week), and evaluated the steady-state weekly "
+        f"FEC-event rate at `S = sustained_drive_power_2027_dbm` and each ring's 2024 to 2026 mean "
+        "vault thermal and spectrum utilization baseline per HGF-SLA-2027 Section 2.2."
     )
-    s2_res = "; ".join(f"{g} {fmt(FL[g]['s2_golden'])} (band {band_str(fig, 'step2', g)})" for g in FLEETS)
-    w(f"4. Result: expected 2027 shop borescope rejection rate per 1,000 work orders, {s2_res}.\n")
+    s2_res = "; ".join(f"{g} {fmt(RG[g]['s2_golden'])} (band {band_str(fig, 'step2', g)})" for g in RINGS)
+    w(f"4. Result: expected 2027 steady-state weekly DWDM optical-link error events per 100 route-km, {s2_res}.\n")
 
     # Independent step 3
-    w("### Independent step 3: 2027 expected post-expiry unscheduled AOG heavy-overhaul probability (%) by fleet\n")
+    w("### Independent step 3: 2027 annual access-node emergency splice repair cost per distribution node (CHF thousands per node-year)\n")
     w(
-        f"1. Read `aog_fault_resolution_2024_2026.csv` and `fleet_code_crosswalk.csv` per VAP-WRP-2027 Section 1.2 "
-        f"and Section 2.3: remapped {fmt_int(C['ledger_legacy_remapped'])} Q1 2024 legacy fleet codes across the "
-        f"ledger ({fmt_int(C['ledger_canonical_legacy_remapped'])} among retained canonical records) and excluded "
-        f"{fmt_int(C['ledger_holds_excluded'])} interim `AOG_INSPECTION_HOLD` rows to retain "
-        f"{fmt_int(C['ledger_canonical_rows'])} unique AOG fault episodes ({fmt_int(S3M['n_episodes_per_fleet'])} "
-        f"per fleet), comprising `LINE_CLEARED`, `HEAVY_OVERHAUL`, temporary `OEM_LEASE_SWAP`, and "
-        f"{fmt_int(C['ledger_open_at_freeze_rows'])} ({fmt(C['ledger_open_at_freeze_pct'])}%) active late-December "
-        "2026 `OPEN_AT_FREEZE` administratively right-censored spells."
+        f"1. Read `access_node_otdr_checks_2024_2026.csv`, `node_emergency_repairs_2024_2026.csv`, "
+        f"`ring_code_crosswalk.csv`, and `backbone_schedule_2027.xlsx` per HGF-SLA-2027 Section 1.2: "
+        f"dropped {fmt_int(C['otdr_dups_dropped'])} exact duplicate check records on `otdr_check_id` "
+        f"and remapped {fmt_int(C['otdr_legacy_remapped'])} Q1 2024 legacy ring codes to retain "
+        f"{fmt_int(C['otdr_clean_rows'])} field OTDR splice-closure checks across "
+        f"{fmt_int(C['n_nodes_total'])} distribution nodes ({fmt_int(fig['s3_nodes_per_ring'])} nodes "
+        f"and {fmt_int(fig['s3_districts_per_ring'])} feeder districts per ring), aggregated alert "
+        f"counts and check totals `(K_i, n_i)` per node (and odd/even `check_seq` halves), merged "
+        f"with the {fmt_int(C['repair_rows'])} annual repair ledger rows to form each node's 3-year "
+        f"mean repair cost and 3-year mean `node_age_yr`, and loaded `target_splice_alert_rate_2027` "
+        "from `APPROVED_2027`."
     )
     w(
-        f"2. Audited baseline covariate balance between `OEM_LEASE_SWAP` and non-swapped resolved spells across "
-        f"engine cycles, EGT margin, and install year: all {fmt_int(fig['n_balance_tests'])} fleet-level "
-        f"KS and chi-square tests are non-significant (minimum p-value {fmt(fig['min_balance_p'], 3)}). Moreover, "
-        f"pooling all seven fleets cancels opposite-signed fleet duration slopes into a nearly flat empirical "
-        f"`P(HEAVY_OVERHAUL | exit in {{R, L}}, duration quartile)` curve ({fmt(pq[0])}%, {fmt(pq[1])}%, "
-        f"{fmt(pq[2])}%, {fmt(pq[3])}%). Consequently, deleting expired `W` rows collapses Late-Overhaul VCE-03 "
-        f"(fitted Weibull shapes k_CLR {fmt(S3M['fleet_detail']['VCE-03']['weibull_k_clear'])}, k_OVH "
-        f"{fmt(S3M['fleet_detail']['VCE-03']['weibull_k_overhaul'])}) to {fmt(FL['VCE-03']['s3_rigorous'])}% "
-        f"(raw `OVERHAUL / all` {fmt(FL['VCE-03']['s3_direct'])}%) while inflating Early-Overhaul GOA-05 (k_CLR "
-        f"{fmt(S3M['fleet_detail']['GOA-05']['weibull_k_clear'])}, k_OVH "
-        f"{fmt(S3M['fleet_detail']['GOA-05']['weibull_k_overhaul'])}) to {fmt(FL['GOA-05']['s3_rigorous'])}%. "
-        f"Fine-Gray subdistribution CIF keeping `W` in the risk set severely understates every fleet (VCE-03 "
-        f"{fmt(FL['VCE-03']['s3_fine_gray'])}%, GOA-05 {fmt(FL['GOA-05']['s3_fine_gray'])}%), and textbook "
-        f"shared-baseline Cause-Specific Cox PH (`h_0,cause(t) * exp(beta_fleet)`) also fails in opposite directions "
-        f"(VCE-03 {fmt(FL['VCE-03']['s3_cox_ph'])}%, TOR-01 {fmt(FL['TOR-01']['s3_cox_ph'])}%, GOA-05 "
-        f"{fmt(FL['GOA-05']['s3_cox_ph'])}%). Held-out 2026 per-fleet duration-quartile verification refutes all "
-        f"three at RMSE {fmt(FAL['f3_q2026_rigor_pct'])}% (deletion), {fmt(FAL['f3_q2026_cox_pct'])}% (shared Cox "
-        f"PH), and {fmt(FAL['f3_q2026_fg_pct'])}% (Fine-Gray) versus {fmt(FAL['f3_q2026_gold_pct'])}% for per-fleet "
-        "non-proportional cause-specific hazards."
+        f"2. Audited node-level check volumes and finite-sample binomial sampling error across rings: "
+        f"mean 3-year OTDR checks per node range from {fmt(RG['BRN-03']['s3_mean_n_checks'], 1)} on "
+        f"BRN-03 and {fmt(RG['LUG-06']['s3_mean_n_checks'], 1)} on LUG-06 up to "
+        f"{fmt(RG['STG-07']['s3_mean_n_checks'], 1)} on STG-07, driving odd/even split-half alert "
+        f"correlations of just {fmt(RG['BRN-03']['s3_corr_odd_even'], 3)} on BRN-03 and "
+        f"{fmt(RG['LUG-06']['s3_corr_odd_even'], 3)} on LUG-06 versus "
+        f"{fmt(RG['GEN-01']['s3_corr_odd_even'], 3)} on GEN-01 and "
+        f"{fmt(RG['STG-07']['s3_corr_odd_even'], 3)} on STG-07. Although check-count-weighted WLS "
+        f"shows highly significant slopes (minimum homoskedastic t = {fmt(FAL['s3_wls_min_t'], 1)}, "
+        f"HC1 t = {fmt(FAL['s3_wls_min_t_hc1'], 1)}, mean R^2 = {fmt(FAL['s3_wls_mean_r2'], 3)}), "
+        f"finite-sample binomial error severely attenuates WLS slopes (BRN-03 "
+        f"{fmt(RG['BRN-03']['s3_beta_wls'])} versus {fmt(RG['BRN-03']['s3_beta_mom'])}; LUG-06 "
+        f"{fmt(RG['LUG-06']['s3_beta_wls'])} versus {fmt(RG['LUG-06']['s3_beta_mom'])}), "
+        f"understating BRN-03 at CHF {fmt(RG['BRN-03']['s3_rigorous'])} thousand (raw bivariate OLS "
+        f"{fmt(RG['BRN-03']['s3_direct'])}, Huber-WLS {fmt(RG['BRN-03']['s3_huber_wls'])}, Ridge-WLS "
+        f"{fmt(RG['BRN-03']['s3_ridge_wls'])}) and overstating LUG-06 at CHF "
+        f"{fmt(RG['LUG-06']['s3_rigorous'])} thousand. Dividing each ring's WLS slope by one pooled "
+        f"global reliability ratio ({fmt(fig['s3_lam_global'], 3)}) still under-corrects BRN-03 to "
+        f"CHF {fmt(RG['BRN-03']['s3_ofs'])} thousand and over-corrects LUG-06 to CHF "
+        f"{fmt(RG['LUG-06']['s3_ofs'])} thousand. Held-out 2026 feeder-district aggregated repair "
+        f"cost RMSE refutes every shortcut: CHF {fmt(FAL['f3_golden'], 3)} thousand versus "
+        f"{fmt(FAL['f3_global_eiv'], 3)} (global EIV), {fmt(FAL['f3_huber_wls'], 3)} (Huber-WLS), "
+        f"{fmt(FAL['f3_wls'], 3)} (check-weighted WLS), and {fmt(FAL['f3_direct'], 3)} (bivariate OLS)."
     )
-    tail_fleets = [g for g in FLEETS if float(TSV[g]) > 0.0]
-    tail_txt = "; ".join(f"{g} residual S_noW {fmt(TSV[g])}% (unclosed AJ {fmt(PAJ[g])}%)" for g in tail_fleets)
     w(
-        f"3. Treated both expired `OEM_LEASE_SWAP` and 31 December 2026 `OPEN_AT_FREEZE` spells as independent "
-        f"right-censoring at observed elapsed duration and computed exact 0.1-day per-fleet Aalen-Johansen "
-        f"cause-specific hazards `h_CLR(t)` and `h_OVH(t)`, integrating post-expiry heavy-overhaul probability "
-        f"`sum S_noW(t^-) h_OVH(t)` with `h_W = 0` per VAP-WRP-2027 Section 2.3. Where a fleet's longest observed "
-        f"episode is right-censored ({tail_txt}), residual survival `S_noW(t_max)` is closed using the empirical "
-        f"`HEAVY_OVERHAUL` share over the last {fmt_int(fig['s3_tail_window_k'])} non-censored event times (all "
-        f"unclosed AJ figures also lie inside band). This avoids coarse two-bin median-duration post-stratification "
-        f"(VCE-03 {fmt(FL['VCE-03']['s3_ofs'])}%, GOA-05 {fmt(FL['GOA-05']['s3_ofs'])}%) and avoids the Manski "
-        f"upper bound (GOA-05 {fmt(FL['GOA-05']['s3_over'])}%)."
+        f"3. Within each ring, partialled out `W = [1, node_age_yr, is_buried_vault]` from node "
+        f"alert rate `p_hat_i = K_i / n_i` and 3-year mean repair cost `C_i`, subtracted the exact "
+        f"unbiased mean binomial sampling variance `mean(p_hat_i * (1 - p_hat_i) / (n_i - 1))` from "
+        f"the sample residualized variance `Var(p_hat_perp)` (`ddof = {fmt_int(fig['s3_ddof'])}`, "
+        f"divisor `N - 1`) to recover ring-specific reliability ratios (BRN-03 "
+        f"{fmt(RG['BRN-03']['s3_lam_ring'], 3)}, LUG-06 {fmt(RG['LUG-06']['s3_lam_ring'], 3)}, "
+        f"STG-07 {fmt(RG['STG-07']['s3_lam_ring'], 3)}) and deattenuated structural slope "
+        f"`beta_EIV = Cov(p_hat_perp, C_perp) / (Var(p_hat_perp) - V_err)` (`ddof = 1`; corroborated "
+        f"by {fmt_int(fig['s3_gl_nodes'])}-node Beta-Binomial-Gaussian marginal MLE, odd/even "
+        f"split-half 2SLS with minimum F = {fmt(fig['s3_min_split_half_F'], 1)}, and hypergeometric "
+        f"SIMEX using inverse-linear extrapolation `1 / beta(zeta)` linear in `zeta = mean(n / m - 1)` "
+        f"across subsampling fractions `0.80, 0.65, 0.52, 0.42` with base seed "
+        f"{fmt_int(fig['s3_simex_seed_base'])} and {fmt_int(fig['s3_simex_reps'])} replicates, while "
+        f"avoiding uniform worst-ring BRN-03 reliability scaling `beta_OLS / {fmt(RG['BRN-03']['s3_lam_ring'], 3)}`, "
+        f"which over-scales STG-07 to CHF {fmt(fig['s3_over_brn_lam_stg'])} thousand), then evaluated "
+        f"expected annual repair cost at `target_splice_alert_rate_2027` and each ring's 2024 to "
+        "2026 mean node age and cabinet class share per HGF-SLA-2027 Section 2.3."
     )
-    s3_res = "; ".join(f"{g} {fmt(FL[g]['s3_golden'])}% (band {band_str(fig, 'step3', g)}%)" for g in FLEETS)
-    w(f"4. Result: expected 2027 post-expiry unscheduled AOG heavy-overhaul probability, {s3_res}.\n")
+    s3_res = "; ".join(f"{g} CHF {fmt(RG[g]['s3_golden'])} thousand (band {band_str(fig, 'step3', g)})" for g in RINGS)
+    w(f"4. Result: expected 2027 annual access-node emergency splice repair cost per distribution node, {s3_res}.\n")
 
     # Combine (ungraded)
     w("### Combine\n")
     tot_line = "; ".join(
-        f"{g} EUR {fmt(FL[g]['total_burden_eur_k'])} thousand ({FL[g]['reserve_tier']}, EUR {fmt(FL[g]['reserve_alloc_eur_m'], 1)} million)"
-        for g in FLEETS
+        f"{g} CHF {fmt(RG[g]['total_cost_chf_k'])} thousand ({RG[g]['designation']})"
+        for g in RINGS
     )
     w(
-        f"Per VAP-WRP-2027 Section 1.3, each operator fleet's projected 2027 unit engine warranty reserve burden "
-        f"sums the three independent streams using the statutory cost weights (`{fmt(fig['cost_s1_per_pct'], 1)} * "
-        f"S1_% + {fmt(fig['cost_s2_per_1k'], 1)} * S2_per_1k + {fmt(fig['cost_s3_per_pct'], 1)} * S3_%` in EUR "
-        f"thousands per engine) and assigns tiers unrounded against EUR {fmt(fig['tier_low_eur_k'])} thousand and "
-        f"EUR {fmt(fig['tier_high_eur_k'])} thousand: {tot_line}. Summing the seven fleet allocations "
-        f"({fmt_int(fig['n_standard_fleets'])} Standard at EUR {fmt(fig['alloc_standard_m'], 1)} million, "
-        f"{fmt_int(fig['n_enhanced_fleets'])} Enhanced at EUR {fmt(fig['alloc_enhanced_m'], 1)} million, "
-        f"{fmt_int(fig['n_intensive_fleets'])} Intensive at EUR {fmt(fig['alloc_intensive_m'], 1)} million) yields "
-        f"total 2027 statutory engine warranty reserve funding of EUR {fmt(fig['total_alloc_m'], 1)} million."
+        f"Per HGF-SLA-2027 Section 1.3, each regional ring's projected 2027 annual reliability cost "
+        f"per 100 route-km combines the three independent stream estimates using the statutory cost "
+        f"weights (`{fmt(fig['w1_chf_k_per_wk_min'])} * S1 + {fmt(fig['w2_chf_k_per_wk_event'])} * S2 "
+        f"+ {fmt(fig['w3_chf_k_per_node_cost'], 1)} * S3` in CHF thousands per 100 route-km per year, "
+        f"from CHF {fmt(fig['sla_chf_per_min'])} per outage minute times {fmt_int(fig['statutory_weeks'])} "
+        f"weeks, CHF {fmt(fig['fec_chf_per_event'])} per FEC event times {fmt_int(fig['statutory_weeks'])} "
+        f"weeks, and {fmt_int(fig['nodes_per_100km'])} access nodes per 100 route-km) and compares "
+        f"unrounded totals against CHF {fmt(fig['threshold_chf_k'], 1)} thousand: {tot_line}. "
+        f"This designates {fmt_int(fig['n_mandatory_rings'])} rings (LAU-02, BRN-03, ZUR-05) for "
+        f"Mandatory Backbone Reinforcement and retains {fmt_int(fig['n_routine_rings'])} rings "
+        "(GEN-01, BAS-04, LUG-06, STG-07) on Routine Maintenance."
     )
     w(
-        f"The three steps rest on disjoint operational archives and are strictly independent. Dropping step 1 onto "
-        f"calibrated `P_ref(D = 2 | Z, C)` alone flips TOR-01 up to EUR {fmt(RT['drop_S1']['totals']['TOR-01'])} "
-        f"thousand (Enhanced) and BLQ-04 down to EUR {fmt(RT['drop_S1']['totals']['BLQ-04'])} thousand (Enhanced, "
-        f"total EUR {fmt(RT['drop_S1']['total_alloc_m'], 1)} million), while binary conditional SLD-EM alone flips "
-        f"TOR-01 to EUR {fmt(RT['frontier_s1_bin_only']['totals']['TOR-01'])} thousand and BLQ-04 to EUR "
-        f"{fmt(RT['frontier_s1_bin_only']['totals']['BLQ-04'])} thousand (total EUR "
-        f"{fmt(RT['frontier_s1_bin_only']['total_alloc_m'], 1)} million). Dropping step 2 onto a module GLM alone "
-        f"flips MXP-02 up to EUR {fmt(RT['drop_S2']['totals']['MXP-02'])} thousand (Intensive) and GOA-05 up to EUR "
-        f"{fmt(RT['drop_S2']['totals']['GOA-05'])} thousand (Intensive, total EUR "
-        f"{fmt(RT['drop_S2']['total_alloc_m'], 1)} million), while joint `(N_insp,d, R_d)` day-level 2-state and "
-        f"3-state Binomial HMMs alone flip BLQ-04 down to EUR {fmt(RT['frontier_s2_hmm2_only']['totals']['BLQ-04'])} "
-        f"thousand and EUR {fmt(RT['frontier_s2_hmm3_only']['totals']['BLQ-04'])} thousand (Enhanced, total EUR "
-        f"{fmt(RT['frontier_s2_hmm2_only']['total_alloc_m'], 1)} million). Dropping step 3 onto complete-case "
-        f"deletion alone flips VCE-03 down to EUR {fmt(RT['drop_S3']['totals']['VCE-03'])} thousand (Standard) and "
-        f"GOA-05 up to EUR {fmt(RT['drop_S3']['totals']['GOA-05'])} thousand (Intensive, total EUR "
-        f"{fmt(RT['drop_S3']['total_alloc_m'], 1)} million), while shared-baseline Cox PH alone flips VCE-03, GOA-05, "
-        f"and MXP-02 (total EUR {fmt(RT['frontier_s3_cox_only']['total_alloc_m'], 1)} million) and Fine-Gray CIF "
-        f"alone flips VCE-03 and TRS-07 (total EUR {fmt(RT['frontier_s3_fg_only']['total_alloc_m'], 1)} million). "
-        f"Losing any pair of steps produces a distinct wrong reserve total (step 1 and step 2 EUR "
-        f"{fmt(RT['drop_S1_S2']['total_alloc_m'], 1)} million; step 1 and step 3 EUR "
-        f"{fmt(RT['drop_S1_S3']['total_alloc_m'], 1)} million; step 2 and step 3 EUR "
-        f"{fmt(RT['drop_S2_S3']['total_alloc_m'], 1)} million)."
+        f"The three steps rest on disjoint operational archives and are strictly independent. Dropping "
+        f"step 1 onto spline/GAM OLS alone flips GEN-01 up to CHF {fmt(RT['drop_S1']['totals']['GEN-01'])} "
+        f"thousand (Mandatory) and ZUR-05 down to CHF {fmt(RT['drop_S1']['totals']['ZUR-05'])} thousand "
+        f"(Routine; call {RT['drop_S1']['call']}), while OLS controlling for depot capacity flips GEN-01 "
+        f"to CHF {fmt(RT['s1_ols_with_Z_only']['totals']['GEN-01'])} thousand and ZUR-05 to CHF "
+        f"{fmt(RT['s1_ols_with_Z_only']['totals']['ZUR-05'])} thousand, and ring-pooled 2SLS flips "
+        f"GEN-01 to CHF {fmt(RT['ofs_S1']['totals']['GEN-01'])} thousand and ZUR-05 to CHF "
+        f"{fmt(RT['ofs_S1']['totals']['ZUR-05'])} thousand. Dropping step 2 onto `ARX(1)` alone flips "
+        f"LAU-02 down to CHF {fmt(RT['drop_S2']['totals']['LAU-02'])} thousand (Routine) and BAS-04 up "
+        f"to CHF {fmt(RT['drop_S2']['totals']['BAS-04'])} thousand (Mandatory; call {RT['drop_S2']['call']}), "
+        f"while `ARX(3)` alone flips LAU-02 down to CHF {fmt(RT['s2_arx3_only']['totals']['LAU-02'])} "
+        f"thousand, `FDL(4)` alone flips LAU-02 down to CHF {fmt(RT['s2_fdl4_only']['totals']['LAU-02'])} "
+        f"thousand, and a pooled reservoir flips LAU-02 to CHF {fmt(RT['ofs_S2']['totals']['LAU-02'])} "
+        f"thousand and BAS-04 to CHF {fmt(RT['ofs_S2']['totals']['BAS-04'])} thousand. Dropping step 3 "
+        f"onto check-weighted WLS alone flips BRN-03 down to CHF {fmt(RT['drop_S3']['totals']['BRN-03'])} "
+        f"thousand (Routine) and LUG-06 up to CHF {fmt(RT['drop_S3']['totals']['LUG-06'])} thousand "
+        f"(Mandatory; call {RT['drop_S3']['call']}), while Huber-WLS and Ridge-WLS flip both rings "
+        f"(BRN-03 {fmt(RT['s3_huber_wls_only']['totals']['BRN-03'])} / "
+        f"{fmt(RT['s3_ridge_wls_only']['totals']['BRN-03'])}) and global reliability EIV alone flips "
+        f"BRN-03 down to CHF {fmt(RT['ofs_S3']['totals']['BRN-03'])} thousand. Dropping any pair of "
+        f"steps files a distinct wrong set (steps 1 and 2: {RT['drop_S1_S2']['call']}; steps 1 and 3: "
+        f"{RT['drop_S1_S3']['call']}; steps 2 and 3: {RT['drop_S2_S3']['call']}), and all three "
+        f"over-corrections flip STG-07 above CHF 240.0 thousand (step 1 unconditional Wald IV CHF "
+        f"{fmt(RT['over_S1']['totals']['STG-07'])} thousand, step 2 fixed `rho = 0.999` CHF "
+        f"{fmt(fig['combine_over_s2_rho999_stg'])} thousand, step 3 literal BRN-03 reliability scaling "
+        f"CHF {fmt(fig['combine_over_s3_brn_lam_stg'])} thousand)."
     )
     w(
-        f"Why this answer and no other: VAP-WRP-2027 pins the seven-fleet scope, the statutory cost weights "
-        f"(EUR {fmt_int(fig['unit_s1_eur'])}, EUR {fmt_int(fig['unit_s2_eur'])} times "
-        f"{fmt_int(fig['work_orders_per_engine_yr'])} work orders, EUR {fmt_int(fig['unit_s3_eur'])} times "
-        f"{fmt(fig['aog_events_per_engine_yr'])} AOG events), the unrounded EUR {fmt(fig['tier_low_eur_k'])} "
-        f"thousand and EUR {fmt(fig['tier_high_eur_k'])} thousand tier cuts, the `SUBSURFACE_CRACK` target "
-        f"definition, the 31 December 2026 expiry of `OEM_LEASE_SWAP`, and the `APPROVED_2027` operating schedules. "
-        f"All {fmt_int(fig['single_step_variants_count'])} listed single-step valid variants and all "
-        f"{fmt_int(fig['cartesian_combos'])} Cartesian combinations across the {fmt_int(fig['n_variants_per_step'])} "
-        f"valid estimators per step preserve the exact seven-fleet tier vector and EUR {fmt(fig['total_alloc_m'], 1)} "
-        f"million total ({fmt_int(fig['cartesian_flips'])} flips). Both the thinnest absolute golden margin and the "
-        f"thinnest margin-to-half-spread ratio sit on {fig['nearest_cart_margin_fleet']} at EUR "
-        f"{fmt(fig['thinnest_abs_margin_eur_k'])} thousand per engine ({fmt(fig['nearest_cart_margin_ratio'])}x "
-        f"its 1,728-cross half-spread; next closest GOA-05 at EUR {fmt(FL['GOA-05']['margin_eur_k'])} thousand "
-        f"and {fmt(FL['GOA-05']['cartesian_margin_ratio'])}x), and the worst Cartesian margin across all "
-        f"{fmt_int(fig['cartesian_combos'])} crosses is EUR {fmt(fig['worst_cartesian_margin'])} thousand per engine "
-        f"on {fig['worst_cartesian_fleet']} ({fig['worst_cartesian_combo_label']}).\n"
+        f"Why this answer and no other: HGF-SLA-2027 pins the seven-ring scope, the statutory cost "
+        f"weights, the unrounded CHF {fmt(fig['threshold_chf_k'], 1)} thousand reinforcement cut, "
+        "exact primary-key deduplication, legacy cantonal crosswalk mapping, and the `APPROVED_2027` "
+        f"operating schedule. All {fmt_int(fig['single_step_variants_count'])} listed single-step valid "
+        f"variants and all {fmt_int(fig['cartesian_combos'])} Cartesian combinations across the "
+        f"{fmt_int(fig['n_variants_per_step'])} valid estimators per step preserve the exact seven-ring "
+        f"designation set ({fmt_int(fig['cartesian_flips'])} flips). The thinnest absolute golden margin "
+        f"sits on {fig['thinnest_abs_margin_ring']} at CHF {fmt(fig['thinnest_abs_margin_chf_k'])} "
+        f"thousand per 100 route-km, the nearest margin-to-maximum-deviation ratio sits on "
+        f"{fig['nearest_margin_ratio_maxdev_ring']} at {fmt(fig['nearest_margin_ratio_maxdev'])}x "
+        f"({fmt(RG[fig['nearest_margin_ratio_halfsp_ring']]['cart_margin_ratio_halfsp'])}x half-spread "
+        f"on {fig['nearest_margin_ratio_halfsp_ring']}), and the worst Cartesian margin across all "
+        f"{fmt_int(fig['cartesian_combos'])} crosses is CHF {fmt(fig['worst_cartesian_margin'])} "
+        f"thousand per 100 route-km on {fig['worst_cartesian_ring']} ({fig['worst_cartesian_combo_label']}).\n"
     )
 
     # 5. Alternative Answers / Paths
     w("## Alternative Answers / Paths\n")
     w("Valid routes:")
-    unw = fig["s1_unw_bbse"]
     w(
-        f"1. Step 1 3-class conditional label-shift quantification via quadratic or ridge-regularized 3-class "
-        f"SLD-EM, recent-window (2025 to 2026) 3-class SLD-EM, prior-balanced soft or hard argmax 3-class BBSE "
-        f"(prior-balancing is standard for hard-argmax 3-class BBSE because unweighted OEM argmax has only "
-        f"{fmt(unw['unw_crack_recall'], 3)} crack recall and confusion-matrix condition number "
-        f"{fmt(unw['unw_cond'])} in STANDARD_CRUISE versus {fmt(unw['bal_crack_recall'], 3)} and "
-        f"{fmt(unw['bal_cond'])} prior-balanced, inflating finite-sample variance while still keeping BLQ-04 in "
-        f"Intensive Tier at {fmt(unw['blq04_s1_pct'])}% and EUR {fmt(unw['blq04_total_eur_k'])} thousand per "
-        f"engine), 9-bin simplex OLS or GLS BBSE, or Regularized Learning under Label Shift (RLLS) within each "
-        f"duty regime: TOR-01 {var_range(VS1, 'TOR-01')}%, VCE-03 {var_range(VS1, 'VCE-03')}%, BLQ-04 "
-        f"{var_range(VS1, 'BLQ-04')}%; all inside band and preserving the exact EUR {fmt(fig['total_alloc_m'], 1)} "
-        "million seven-fleet tier allocation."
+        f"1. Step 1 per-ring structural IV estimation via linear-control 2SLS, LIML, Fuller-1 or "
+        f"Fuller-4 k-class IV, two-step efficient GMM, or jackknife IV (JIVE1): GEN-01 "
+        f"{var_range(VS1, 'GEN-01')}, ZUR-05 {var_range(VS1, 'ZUR-05')}, STG-07 "
+        f"{var_range(VS1, 'STG-07')} weekly minutes per 100 route-km; all inside band and preserving "
+        "the exact three-ring reinforcement set."
     )
     w(
-        f"2. Step 1 3-class generative conditional mixture estimation per `(fleet, duty_regime)` via 3D "
-        f"Multivariate-Gaussian Mixture MLE, 2D LDA-projected KDE Mixture MLE, or 3D moment-matching on the 3-simplex: "
-        f"TOR-01 {fmt(VS1['v10_3c_mvn_mle']['TOR-01'])}% (MVN) and {fmt(VS1['v11_3c_kde_mle']['TOR-01'])}% (KDE), "
-        f"VCE-03 {fmt(VS1['v10_3c_mvn_mle']['VCE-03'])}% and {fmt(VS1['v11_3c_kde_mle']['VCE-03'])}%, BLQ-04 "
-        f"{fmt(VS1['v10_3c_mvn_mle']['BLQ-04'])}% and {fmt(VS1['v11_3c_kde_mle']['BLQ-04'])}%; all inside band "
-        "and preserving the exact call."
+        f"2. Step 1 per-ring control-function and nonparametric IV variants via linear or cubic-spline "
+        f"control function, FWL-residualized quartile binned Wald IV, Huber-weighted second-stage 2SLS, "
+        f"or 2025 to 2026 recent-window 2SLS: GEN-01 {fmt(VS1['cf_quad']['GEN-01'])} (cubic CF) and "
+        f"{fmt(VS1['recent_2sls']['GEN-01'])} (recent 2SLS), ZUR-05 {fmt(VS1['cf_quad']['ZUR-05'])} "
+        f"and {fmt(VS1['recent_2sls']['ZUR-05'])}, STG-07 {fmt(VS1['cf_quad']['STG-07'])} and "
+        f"{fmt(VS1['recent_2sls']['STG-07'])}; all inside band and preserving the exact call."
     )
     w(
-        f"3. Step 2 multi-stage sequential-MAR adjustment via Horvitz-Thompson IPW, direct sequential "
-        f"post-stratification over `(module_class, streak_bin, m5)`, pooled-fleet propensity IPW, 5-stage IPW, "
-        f"logistic or spline propensity IPW, decision-tree or bagged-tree random forest propensity IPW (RF base seed "
-        f"{fmt_int(fig['rf_propensity_seed_base'])}), or doubly-robust AIPW: MXP-02 {var_range(VS2, 'MXP-02')}, "
-        f"GOA-05 {var_range(VS2, 'GOA-05')}, TRS-07 {var_range(VS2, 'TRS-07')} per 1,000 work orders; all inside "
+        f"3. Step 2 per-ring state-space and dynamic-IV recovery via exact Kalman state-space MLE, "
+        f"unconstrained ARMAX(1,1) MLE, Koyck-IV 2SLS or LIML using lagged drive-power blocks (lags "
+        f"1 to 5, 6 to 17, and 18 to 40 days), Huber-weighted NLS, or 2025 to 2026 recent-window NLS: "
+        f"LAU-02 {fmt(VS2['kalman']['LAU-02'])} (Kalman) and {fmt(VS2['koyck_2sls']['LAU-02'])} "
+        f"(Koyck-2SLS), BAS-04 {fmt(VS2['kalman']['BAS-04'])} and {fmt(VS2['koyck_2sls']['BAS-04'])}, "
+        f"STG-07 {fmt(VS2['kalman']['STG-07'])} and {fmt(VS2['koyck_2sls']['STG-07'])}; all inside "
         "band and preserving the exact call."
     )
     w(
-        f"4. Step 2 unit-sequence ignorable-MAR two-state or three-state Hidden Markov Model MLE stepping transition "
-        f"powers across uninspected `lot_seq` gaps: MXP-02 {fmt(VS2['v11_mar_hmm_2s']['MXP-02'])} (2s) and "
-        f"{fmt(VS2['v12_mar_hmm_3s']['MXP-02'])} (3s), GOA-05 {fmt(VS2['v11_mar_hmm_2s']['GOA-05'])} and "
-        f"{fmt(VS2['v12_mar_hmm_3s']['GOA-05'])}, TRS-07 {fmt(VS2['v11_mar_hmm_2s']['TRS-07'])} and "
-        f"{fmt(VS2['v12_mar_hmm_3s']['TRS-07'])} per 1,000 work orders; inside every Step 2 band and preserving the "
+        f"4. Step 2 per-ring long-horizon nonparametric dynamic gain estimation via 80-day finite "
+        f"distributed lag OLS, 90-day smoothness-penalized Ridge FDL (penalty {fmt(fig['s2_ridge_fdl_pen'], 1)}), "
+        f"cubic Almon polynomial distributed lag (80-day), 28-day two-lag non-overlapping block "
+        f"regression, or flat-top M={fmt_int(fig['s2_spectral_M'])} zero-frequency cross-spectral gain: "
+        f"LAU-02 {var_range(VS2, 'LAU-02')}, BAS-04 {var_range(VS2, 'BAS-04')}, STG-07 "
+        f"{var_range(VS2, 'STG-07')} weekly events per 100 route-km; all inside band and preserving "
+        "the exact call."
+    )
+    w(
+        f"5. Step 3 per-ring binomial errors-in-variables calibration via 200-node Beta-Binomial-Gaussian "
+        f"marginal likelihood MLE, odd/even check-sequence symmetric split-half 2SLS, split-year IV, "
+        f"Empirical-Bayes Beta-Binomial posterior regression, hypergeometric binomial SIMEX (inverse-linear "
+        f"extrapolation), Fuller-1 or LIML split-plus-district IV, feeder-district grouped JIVE, "
+        f"Huber-MoM EIV, leave-one-district jackknife EIV, or 2025 to 2026 window MoM EIV: BRN-03 "
+        f"{var_range(VS3, 'BRN-03')}, LUG-06 {var_range(VS3, 'LUG-06')}, STG-07 "
+        f"{var_range(VS3, 'STG-07')} CHF thousands per node-year; all inside band and preserving the "
         "exact call."
     )
-    s3_v_lo = min(min(float(v["VCE-03"]) for v in VS3.values()), float(PAJ["VCE-03"]))
-    s3_v_hi = max(max(float(v["VCE-03"]) for v in VS3.values()), float(PAJ["VCE-03"]))
-    s3_t_lo = min(min(float(v["TOR-01"]) for v in VS3.values()), float(PAJ["TOR-01"]))
-    s3_t_hi = max(max(float(v["TOR-01"]) for v in VS3.values()), float(PAJ["TOR-01"]))
-    s3_g_lo = min(min(float(v["GOA-05"]) for v in VS3.values()), float(PAJ["GOA-05"]))
-    s3_g_hi = max(max(float(v["GOA-05"]) for v in VS3.values()), float(PAJ["GOA-05"]))
     w(
-        f"5. Step 3 per-fleet non-proportional cause-specific survival estimation via pure unclosed 0.1-day "
-        f"Aalen-Johansen, daily product-limit, daily exponential hazard, 3-day / 5-day / 7-day piecewise-constant "
-        f"hazards, 12-bin quantile piecewise-exponential, recent 2025 to 2026 Aalen-Johansen, per-fleet parametric "
-        f"Weibull ({fmt(VS3['v8_weibull_mle']['VCE-03'])}%, {fmt(VS3['v8_weibull_mle']['TOR-01'])}%, "
-        f"{fmt(VS3['v8_weibull_mle']['GOA-05'])}%), Log-logistic, or Log-normal MLE ({fmt(VS3['v10_lognormal_mle']['VCE-03'])}%, "
-        f"{fmt(VS3['v10_lognormal_mle']['TOR-01'])}%, {fmt(VS3['v10_lognormal_mle']['GOA-05'])}%), or per-fleet "
-        f"smooth log-time spline Poisson hazard GLM: VCE-03 {fmt(s3_v_lo)} to {fmt(s3_v_hi)}%, TOR-01 {fmt(s3_t_lo)} "
-        f"to {fmt(s3_t_hi)}%, GOA-05 {fmt(s3_g_lo)} to {fmt(s3_g_hi)}%; all inside band and preserving the exact call."
-    )
-    w(
-        f"6. Combining any of the {fmt_int(fig['n_variants_per_step'])} valid estimators per step across all "
-        f"{fmt_int(fig['cartesian_combos'])} Cartesian combinations: {fmt_int(fig['cartesian_flips'])} tier flips "
-        f"with worst Cartesian margin EUR {fmt(fig['worst_cartesian_margin'])} thousand per engine on "
-        f"{fig['worst_cartesian_fleet']}.\n"
+        f"6. Combining any of the {fmt_int(fig['n_variants_per_step'])} valid estimators per step "
+        f"across all {fmt_int(fig['cartesian_combos'])} Cartesian combinations: "
+        f"{fmt_int(fig['cartesian_flips'])} designation flips with worst Cartesian margin CHF "
+        f"{fmt(fig['worst_cartesian_margin'])} thousand per 100 route-km on {fig['worst_cartesian_ring']}.\n"
     )
 
     w("Tempting wrong approaches:")
     w(
-        f"1. Frontier Trap A (calibrated discriminative `P_ref(D = 2 | Z, C)` on commercial telemetry, joint "
-        f"`(N_insp,d, R_d)` production-day exchangeable 2-state Binomial HMM on borescope audits, and complete-case "
-        f"deletion of discontinued `OEM_LEASE_SWAP` rows after verifying baseline covariate balance `min p = "
-        f"{fmt(fig['min_balance_p'], 3)}`): files TOR-01 at {fmt(FL['TOR-01']['s1_rigorous'])}% crack, MXP-02 at "
-        f"{fmt(FL['MXP-02']['s2_day_hmm_2s'])} per 1,000 and GOA-05 at {fmt(FL['GOA-05']['s2_day_hmm_2s'])} per "
-        f"1,000 borescope, and VCE-03 at {fmt(FL['VCE-03']['s3_rigorous'])}% and GOA-05 at "
-        f"{fmt(FL['GOA-05']['s3_rigorous'])}% AOG overhaul, mis-tiering six of seven fleets at EUR "
-        f"{fmt(fig['comb_a_alloc_m'], 1)} million (the pure rigorous standard pipeline with module GLM instead of "
-        f"day-HMM mis-tiers four fleets at EUR {fmt(fig['rigorous_alloc_m'], 1)} million). Ruled out by standard "
-        f"practice and all three 2026 verification checks: F1 OEM LOCO {fmt(FAL['f1_loco_rigor_pct'])}% versus "
-        f"{fmt(FAL['f1_loco_gold_pct'])}%, F2 within-day {fmt(FAL['f2_jump_ratio'])}x jump refuting day-level "
-        f"exchangeability (1.00x), and F3 per-fleet duration-quartile RMSE {fmt(FAL['f3_q2026_rigor_pct'])}% versus "
-        f"{fmt(FAL['f3_q2026_gold_pct'])}% (composite error ratio {fmt(FAL['composite_comb_a'])} versus "
-        f"{fmt(FAL['composite_gold'])})."
+        f"1. Rigorous standard ML and econometric suite (spline/GAM OLS on shift outages certified on "
+        f"passive 2026 CV at R^2 {fmt(FAL['cv26_s1_r2_gam'], 3)} and RMSE {fmt(FAL['cv26_s1_rmse_gam'], 3)}, "
+        f"lagged-outcome `ARX(1)` on daily amplifier FEC certified on 1-step-ahead CV at "
+        f"{fmt(FAL['cv26_s2_1step_arx1'])}, and check-count-weighted WLS on access-node splice costs "
+        f"certified on minimum homoskedastic t = {fmt(FAL['s3_wls_min_t'], 1)}): files GEN-01 at "
+        f"{fmt(RG['GEN-01']['s1_rigorous'])} and ZUR-05 at {fmt(RG['ZUR-05']['s1_rigorous'])} min/wk, "
+        f"LAU-02 at {fmt(RG['LAU-02']['s2_rigorous'])} and BAS-04 at {fmt(RG['BAS-04']['s2_rigorous'])} "
+        f"events/wk, and BRN-03 at CHF {fmt(RG['BRN-03']['s3_rigorous'])} thousand and LUG-06 at CHF "
+        f"{fmt(RG['LUG-06']['s3_rigorous'])} thousand, inverting all six open rings to designate "
+        f"{RT['rigorous']['call']} (zero overlap with golden {fig['call_answer']}). Ruled out by all "
+        f"three chronological 2026 verification checks: F1 RMSE {fmt(FAL['f1_gam_ols'])} versus "
+        f"{fmt(FAL['f1_golden'])}, F2 open-loop 60-day RMSE {fmt(FAL['f2_arx1'])} versus "
+        f"{fmt(FAL['f2_golden'])}, and F3 district RMSE {fmt(FAL['f3_wls'], 3)} versus "
+        f"{fmt(FAL['f3_golden'], 3)} (composite error ratio {fmt(FAL['composite_rigorous'])} versus "
+        f"{fmt(FAL['composite_golden'])})."
     )
     w(
-        f"2. Frontier Trap B (binary `{{0, 1}} vs {{2}}` conditional SLD-EM collapsing benign spalling with intact "
-        f"blades, joint `(N_insp,d, R_d)` production-day 3-state Binomial HMM on borescope audits, and textbook "
-        f"shared-baseline Cause-Specific Cox PH misled by the near-flat pooled duration quartiles "
-        f"{fmt(pq[0])}% to {fmt(pq[3])}%): fails 0/3 on every step (TOR-01 {fmt(FL['TOR-01']['s1_binary_sld'])}%, "
-        f"BLQ-04 {fmt(FL['BLQ-04']['s1_binary_sld'])}%; MXP-02 {fmt(FL['MXP-02']['s2_day_hmm_3s'])} per 1,000, "
-        f"GOA-05 {fmt(FL['GOA-05']['s2_day_hmm_3s'])} per 1,000; VCE-03 {fmt(FL['VCE-03']['s3_cox_ph'])}%, GOA-05 "
-        f"{fmt(FL['GOA-05']['s3_cox_ph'])}%) and files EUR {fmt(fig['comb_b_alloc_m'], 1)} million instead of EUR "
-        f"{fmt(fig['total_alloc_m'], 1)} million (each upgraded trap also flips fleet tiers on its own). Ruled out by "
-        f"F1 OEM LOCO RMSE {fmt(FAL['f1_loco_binary_sld_pct'])}% versus {fmt(FAL['f1_loco_gold_pct'])}% and "
-        f"2026 3-ch `Z | C` RMSE {fmt(FAL['f1_z2026_binary_sld'], 4)} versus {fmt(FAL['f1_z2026_gold'], 4)}, F2 "
-        f"2026 cell RMSE {fmt(FAL['f2_cell_hmm3'], 4)} versus {fmt(FAL['f2_cell_gold'], 4)} plus the "
-        f"{fmt(FAL['f2_jump_ratio'])}x within-day jump, and F3 per-fleet duration-quartile RMSE "
-        f"{fmt(FAL['f3_q2026_cox_pct'])}% versus {fmt(FAL['f3_q2026_gold_pct'])}% (composite error ratio "
-        f"{fmt(FAL['composite_comb_b'])} versus {fmt(FAL['composite_gold'])})."
+        f"2. Upgraded frontier alternatives and pooled shortcuts (Frontier Trap B combining OLS "
+        f"controlling for depot capacity, `ARX(2)`, and Huber-WLS files {RT['frontier_comb_b']['call']}; "
+        f"Frontier Trap C combining ring-pooled 2SLS, `ARX(3)`, and Ridge-WLS files "
+        f"{RT['frontier_comb_c']['call']}; pooling all three fixes via ring-pooled 2SLS, pooled "
+        f"common-parameter reservoir, and global reliability-ratio EIV files {RT['ofs_all']['call']}): "
+        f"every upgraded shortcut fails 0/3 on its graded rings and flips designations on its own "
+        f"(pooled 2SLS GEN-01 {fmt(RG['GEN-01']['s1_ofs'])} and ZUR-05 {fmt(RG['ZUR-05']['s1_ofs'])}; "
+        f"`ARX(3)` LAU-02 {fmt(RG['LAU-02']['s2_arx3'])} and `FDL(4)` LAU-02 {fmt(RG['LAU-02']['s2_fdl4'])}; "
+        f"global EIV BRN-03 CHF {fmt(RG['BRN-03']['s3_ofs'])} thousand). Ruled out by 2026 verification "
+        f"checks: composite error ratio {fmt(FAL['composite_comb_b'])} for Frontier Trap B and "
+        f"{fmt(FAL['composite_pooled'])} for pooled shortcuts versus {fmt(FAL['composite_golden'])} "
+        "for the golden basis."
     )
 
     text = "\n".join(out) + "\n"

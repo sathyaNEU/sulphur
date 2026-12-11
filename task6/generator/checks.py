@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""task6/generator/checks.py (Architecture 11): Comprehensive verification suite (100+ assertions)
+"""task6/generator/checks.py (Architecture 12): Comprehensive verification suite (100+ assertions)
 covering:
   - Input gates (12 files, 4 formats, 2+ large CSVs, 3 unlabelled distractors, zero forbidden columns/words)
   - Bar block R1 to R7
   - Every semantic fork row SF1 through SF10 (space-separated IDs for precut.py)
-  - Every Pinning list value and literal Charter PDF / Committee Minutes DOCX quotes (+ positive control)
-  - Realism sweep (non-constant ID steps H37, dates <= 2026-12-31, non-alphabetical fleet order, zero em dashes, zero 0/1 columns)
+  - Every Pinning list value and literal Charter PDF / Operations Review Minutes DOCX quotes (+ positive control)
+  - Realism sweep (non-constant ID steps H37, dates <= 2026-12-31, non-alphabetical ring order, positive observables, zero em dashes)
   - Distractor deletion invariance test
-  - Upgraded frontier trap checks (Binary Cond-SLD, Day-HMM 2s/3s, Binary CSP-1 K=1..12, Shared Cox PH, Fine-Gray)
+  - Frontier trap checks (GAM OLS, OLS+Z, Pooled 2SLS; ARX1..3, FDL4, Pooled Reservoir; WLS, Huber/Ridge WLS, Global EIV)
 """
 import csv
 import json
@@ -33,11 +33,10 @@ PROMPT_PATH = os.path.join(TASK_DIR, "prompt.txt")
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 import core        # noqa: E402
-import docs        # noqa: E402
 import results     # noqa: E402
 import world as WD  # noqa: E402
 
-FLEETS = WD.FLEETS
+RINGS = WD.RINGS
 PASSED = 0
 
 
@@ -65,7 +64,7 @@ def run_checks():
     with open(META_PATH, encoding="utf-8") as fh:
         meta = json.load(fh)
 
-    FL = fig["fleets"]
+    RG = fig["rings"]
     C = fig["cleaning"]
     FAL = fig["falsification"]
     RT = fig["routes"]
@@ -77,51 +76,52 @@ def run_checks():
     check("input_gate_exact_12_files", files_on_disk == expected_files, f"{files_on_disk}")
     exts = {os.path.splitext(f)[1].lower() for f in files_on_disk}
     check("input_gate_4_formats", exts == {".csv", ".xlsx", ".pdf", ".docx"}, f"{exts}")
-    check("input_gate_large_csv_1", C["ndi_raw_rows"] >= 140000, f"{C['ndi_raw_rows']}")
-    check("input_gate_large_csv_2", C["wo_raw_rows"] >= 195000, f"{C['wo_raw_rows']}")
-    check("input_gate_large_csv_3", C["ledger_raw_rows"] >= 42000, f"{C['ledger_raw_rows']}")
+    check("input_gate_large_csv_1", C["sla_raw_rows"] >= 23000, f"{C['sla_raw_rows']}")
+    check("input_gate_large_csv_2", C["otdr_raw_rows"] >= 514000, f"{C['otdr_raw_rows']}")
+    check("input_gate_large_csv_3", C["repair_rows"] == 26880, f"{C['repair_rows']}")
     check("input_gate_3_distractors", len(meta["distractor_files"]) == 3, str(meta["distractor_files"]))
     for df in meta["distractor_files"]:
         check(f"distractor_exists_{df}", os.path.exists(os.path.join(TARGET, df)))
 
     # ---- 2. PDF / DOCX literal pins, positive control & zero HOW leaks ----
     pdf_txt = read_pdf_text(os.path.join(TARGET, WD.FILES["charter_pdf"]))
+    pdf_flat = " ".join(pdf_txt.split())
     docx_txt = read_docx_text(os.path.join(TARGET, WD.FILES["minutes_docx"]))
-    # Positive control (H25 / dataset-generation sec 11)
-    check("pdf_positive_control", "Veltro AeroPropulsion" in pdf_txt and "EUR 80.0k" in pdf_txt)
-    check("docx_positive_control", "Pierluigi Rosselli" in docx_txt and "OEM_LEASE_SWAP" in docx_txt)
+    check("pdf_positive_control", "Helvetia Glasfaser AG" in pdf_flat and "CHF 240.0k" in pdf_flat)
+    check("docx_positive_control", "Branislav Keller" in docx_txt and "APPROVED_2027" in docx_txt)
     for k, snippet in (
-        ("charter_weights", "2.2"),
-        ("charter_s2_weight", "20 shop work"),
-        ("charter_s3_weight", "0.40 AOG"),
-        ("charter_tier_low", "EUR 80.0k"),
-        ("charter_tier_high", "EUR 130.0k"),
-        ("charter_alloc_std", "EUR 1.2 million"),
-        ("charter_alloc_enh", "EUR 2.6 million"),
-        ("charter_alloc_int", "EUR 4.5 million"),
-        ("charter_expiry", "31 December 2026"),
-        ("charter_freeze", "OPEN_AT_FREEZE"),
-        ("charter_crack_only", "SUBSURFACE_CRACK"),
-        ("charter_spall_excl", "COATING_SPALL"),
-        ("charter_approved_tab", "APPROVED_2027"),
+        ("charter_w1", "0.65"),
+        ("charter_w2", "0.26"),
+        ("charter_w3", "10.0"),
+        ("charter_sla_tariff", "CHF 12.50"),
+        ("charter_fec_tariff", "CHF 5.00"),
+        ("charter_weeks", "52 operating weeks"),
+        ("charter_nodes", "10 distribution nodes"),
+        ("charter_shifts", "21 eight-hour"),
+        ("charter_threshold", "CHF 240.0k"),
+        ("charter_mandatory", "Mandatory Backbone Reinforcement"),
+        ("charter_routine", "Routine Maintenance"),
+        ("charter_approved", "APPROVED_2027"),
+        ("charter_draft", "DRAFT_2026"),
+        ("charter_microbend", "MICROBEND_ALERT"),
     ):
-        check(f"pdf_pin_{k}", snippet in pdf_txt, f"missing {snippet}")
+        check(f"pdf_pin_{k}", snippet in pdf_flat, f"missing {snippet}")
 
-    # Zero HOW / method leak or biosecurity terms in pack documents
+    # Zero HOW / method / biosecurity / answer leaks in pack documents
     combined_docs = (pdf_txt + "\n" + docx_txt).lower()
     for banned in (
-        "label shift", "prior shift", "saerens", "bbse", "rlls", "csp-1", "streak_clean",
-        "competing risks", "aalen-johansen", "weibull", "cox ph", "fine-gray", "hajek",
-        "biosecurity", "salmon", "pathogen", "qpcr", "wellboat", "aquaculture",
-        "19.2 million", "19.2m", "61.19", "143.28", "\u2014",
+        "instrumental variable", "2sls", "liml", "fuller", "gmm", "control function",
+        "endogeneity", "simultaneity", "koyck", "kalman", "arx", "armax", "ma(1)",
+        "state-space", "errors-in-variables", "attenuation", "simex", "empirical bayes",
+        "biosecurity", "salmon", "pathogen", "qpcr", "aquaculture",
+        "267.88", "265.17", "263.11", "216.94", "\u2014",
     ):
         check(f"no_doc_leak_{banned}", banned not in combined_docs, f"found {banned}")
 
     # ---- 3. Bar block R1 to R7 ----
-    # R1 raw material (no pre-computed result or latent columns in any CSV)
     forbidden_cols = {
-        "d_latent", "z_state", "streak_clean", "r5", "pi_t", "t_r", "t_l", "t_w",
-        "csp1", "is_correct", "total_burden", "reserve_tier", "gold",
+        "u_shock", "s_stock", "s_true", "p_true", "reliability_lam", "eps", "nu",
+        "is_correct", "total_cost", "designation", "gold", "vault_temp_anom_c",
     }
     for fname in files_on_disk:
         if not fname.endswith(".csv"):
@@ -129,81 +129,76 @@ def run_checks():
         with open(os.path.join(TARGET, fname), encoding="utf-8") as fh:
             hdr = next(csv.reader(fh))
         check(f"R1 raw_headers_{fname}", not (set(hdr) & forbidden_cols), f"{set(hdr) & forbidden_cols}")
-        if fname == WD.FILES["ndi_comm"]:
-            check("R1 comm_ndi_no_metallurgy_state", "metallurgy_state" not in hdr)
 
-    # R2 neutral mess (dedup + crosswalk + hold exclusion reproduce core.py identically)
-    check("R2 clean_ndi_count", C["ndi_clean_rows"] == 147000 and C["ndi_dups_dropped"] > 400)
-    check("R2 clean_wo_count", C["wo_clean_rows"] == 199472 and C["wo_dups_dropped"] > 500)
-    check("R2 clean_ledger_count", C["ledger_canonical_rows"] == 42000 and C["ledger_holds_excluded"] > 2500)
-    check("R2 open_at_freeze_present", 500 <= C["ledger_open_at_freeze_rows"] <= 950, str(C["ledger_open_at_freeze_rows"]))
+    check("R2 clean_sla_count", C["sla_clean_rows"] == 23016 and C["sla_dups_dropped"] == 174)
+    check("R2 clean_depot_count", C["depot_rows"] == 7672 and C["depot_legacy_remapped"] > 500)
+    check("R2 clean_amp_count", C["amp_clean_rows"] == 7672 and C["amp_dups_dropped"] == 58)
+    check("R2 clean_otdr_count", C["otdr_clean_rows"] == 514025 and C["otdr_dups_dropped"] == 1175)
+    check("R2 clean_repair_count", C["repair_rows"] == 26880)
 
-    # R3 hurried figures strictly outside bands by margin
-    s1_gr = ["TOR-01", "VCE-03", "BLQ-04"]
-    s2_gr = ["MXP-02", "GOA-05", "TRS-07"]
-    s3_gr = ["VCE-03", "TOR-01", "GOA-05"]
-    for g in s1_gr:
+    # R3 hurried figures strictly outside bands on all 3 graded rings per step
+    for g in core.S1_GRADED:
         lo, hi = B["step1"][g]
-        check(f"R3 S1_rigor_outside_{g}", not (lo <= FL[g]["s1_rigorous"] <= hi))
-        check(f"R3 S1_binary_sld_outside_{g}", not (lo <= FL[g]["s1_binary_sld"] <= hi))
-        check(f"R3 S1_uncond_outside_{g}", not (lo <= FL[g]["s1_ofs"] <= hi))
-    for g in s2_gr:
+        check(f"R3 S1_gam_outside_{g}", not (lo <= RG[g]["s1_rigorous"] <= hi))
+        check(f"R3 S1_olsZ_outside_{g}", not (lo <= RG[g]["s1_ols_with_Z"] <= hi))
+        check(f"R3 S1_pooled_outside_{g}", not (lo <= RG[g]["s1_ofs"] <= hi))
+    for g in core.S2_GRADED:
         lo, hi = B["step2"][g]
-        check(f"R3 S2_rigor_outside_{g}", not (lo <= FL[g]["s2_rigorous"] <= hi))
-        check(f"R3 S2_day_hmm2_outside_{g}", not (lo <= FL[g]["s2_day_hmm_2s"] <= hi))
-        check(f"R3 S2_day_hmm3_outside_{g}", not (lo <= FL[g]["s2_day_hmm_3s"] <= hi))
-        check(f"R3 S2_bin_csp1_k8_outside_{g}", not (lo <= FL[g]["s2_bin_csp1_k8"] <= hi))
-        check(f"R3 S2_1step_outside_{g}", not (lo <= FL[g]["s2_ofs"] <= hi))
-    for g in s3_gr:
+        check(f"R3 S2_arx1_outside_{g}", not (lo <= RG[g]["s2_rigorous"] <= hi))
+        check(f"R3 S2_arx3_outside_{g}", not (lo <= RG[g]["s2_arx3"] <= hi))
+        check(f"R3 S2_fdl4_outside_{g}", not (lo <= RG[g]["s2_fdl4"] <= hi))
+        check(f"R3 S2_pooled_outside_{g}", not (lo <= RG[g]["s2_ofs"] <= hi))
+    for g in core.S3_GRADED:
         lo, hi = B["step3"][g]
-        check(f"R3 S3_rigor_outside_{g}", not (lo <= FL[g]["s3_rigorous"] <= hi))
-        check(f"R3 S3_cox_ph_outside_{g}", not (lo <= FL[g]["s3_cox_ph"] <= hi))
-        check(f"R3 S3_fine_gray_outside_{g}", not (lo <= FL[g]["s3_fine_gray"] <= hi))
-        check(f"R3 S3_2bin_outside_{g}", not (lo <= FL[g]["s3_ofs"] <= hi))
+        check(f"R3 S3_wls_outside_{g}", not (lo <= RG[g]["s3_rigorous"] <= hi))
+        check(f"R3 S3_huber_outside_{g}", not (lo <= RG[g]["s3_huber_wls"] <= hi))
+        check(f"R3 S3_ridge_outside_{g}", not (lo <= RG[g]["s3_ridge_wls"] <= hi))
+        check(f"R3 S3_global_eiv_outside_{g}", not (lo <= RG[g]["s3_ofs"] <= hi))
 
-    # R4 no plant (no decoy memo, no hidden ranking table in target/)
+    # R4 no plant
     check("R4 no_ranking_file_in_target", not any("rank" in f.lower() or "summary" in f.lower() for f in files_on_disk))
 
-    # R5 no one thing (every mechanism spans all 7 fleets, not just deciding fleets)
-    for g in FLEETS:
-        check(f"R5 S1_shift_all_fleets_{g}", abs(FL[g]["s1_golden"] - FL[g]["s1_rigorous"]) > 5.0)
-        check(f"R5 S2_day_hmm_all_fleets_{g}", FL[g]["s2_day_hmm_3s"] < FL[g]["s2_golden"] - 2.0)
-        check(f"R5 S3_cox_bias_all_fleets_{g}", abs(FL[g]["s3_cox_ph"] - FL[g]["s3_golden"]) > 5.0)
+    # R5 no one thing (mechanisms span all 7 rings; every hint rescues <= 1 of 6)
+    for g in RINGS:
+        check(f"R5 S1_endog_all_rings_{g}", RG[g]["s1_beta_gam"] - RG[g]["s1_beta_2sls"] > 0.15)
+        check(f"R5 S2_arx_attenuation_all_rings_{g}", RG[g]["s2_rho_nls"] - RG[g]["s2_phi_arx1"] > 0.25)
+        check(f"R5 S3_eiv_attenuation_all_rings_{g}", RG[g]["s3_lam_ring"] < 0.78)
     for hint in eff["hints"]:
         check("R5 hint_rescues_at_most_1_of_6", len(hint["rescues"]) <= 1)
 
-    # R6 one-fact test (all 3 OFS shortcuts miss call & earn 0/3 on their step)
-    check("R6 ofs_S1_wrong_call", RT["ofs_S1"]["call"] != fig["call_answer"])
-    check("R6 ofs_S2_wrong_call", RT["ofs_S2"]["call"] != fig["call_answer"])
-    check("R6 ofs_S3_wrong_call", RT["ofs_S3"]["call"] != fig["call_answer"])
+    # R6 one-fact shortcuts all miss call
+    check("R6 ofs_S1_wrong_call", RT["ofs_S1"]["mandatory"] != fig["call_answer_list"])
+    check("R6 ofs_S2_wrong_call", RT["ofs_S2"]["mandatory"] != fig["call_answer_list"])
+    check("R6 ofs_S3_wrong_call", RT["ofs_S3"]["mandatory"] != fig["call_answer_list"])
 
-    # R7 rivals (all 1,728 Cartesian crosses zero flips; every wrong route refuted by 2026 falsification)
+    # R7 rivals & Cartesian stability
     check("R7 cartesian_1728_zero_flips", fig["cartesian_combos"] == 1728 and fig["cartesian_flips"] == 0)
-    check("R7 nearest_margin_ratio_ge_3", fig["nearest_margin_spread_ratio"] >= 3.0, str(fig["nearest_margin_spread_ratio"]))
-    check("R7 worst_cartesian_margin_ge_5", fig["worst_cartesian_margin"] >= 5.0, str(fig["worst_cartesian_margin"]))
+    check("R7 nearest_margin_ratio_ge_3", fig["nearest_margin_ratio_maxdev"] >= 3.0, str(fig["nearest_margin_ratio_maxdev"]))
+    check("R7 worst_cartesian_margin_ge_12", fig["worst_cartesian_margin"] >= 12.0, str(fig["worst_cartesian_margin"]))
 
     # ---- 4. Semantic forks SF1 through SF10 (space-separated tokens for precut.py) ----
-    check("SF1 statutory_formula_pinned", abs(fig["cost_s1_per_pct"] - 2.2) < 1e-9 and abs(fig["cost_s2_per_1k"] - 1.0) < 1e-9 and abs(fig["cost_s3_per_pct"] - 1.3) < 1e-9)
-    check("SF2 tier_cuts_unrounded", fig["tier_low_eur_k"] == 80.0 and fig["tier_high_eur_k"] == 130.0 and fig["worst_cartesian_margin"] >= 8.0)
-    wb_plan = openpyxl.load_workbook(os.path.join(TARGET, WD.FILES["plan_xlsx"]), data_only=True)
-    check("SF3 approved_vs_draft_tabs", set(wb_plan.sheetnames) == {"APPROVED_2027", "DRAFT_2026"})
-    wb_plan.close()
-    check("SF4 step1_3class_refutes_disc_and_binary", FAL["f1_loco_gold_pct"] < 2.0 and FAL["f1_loco_binary_sld_pct"] > 7.0 and FAL["f1_loco_rigor_pct"] > 10.0)
+    check("SF1 statutory_formula_pinned", abs(fig["w1_chf_k_per_wk_min"] - 0.65) < 1e-9 and abs(fig["w2_chf_k_per_wk_event"] - 0.26) < 1e-9 and abs(fig["w3_chf_k_per_node_cost"] - 10.0) < 1e-9)
+    check("SF2 threshold_unrounded_clear", fig["threshold_chf_k"] == 240.0 and fig["worst_cartesian_margin"] >= 12.0)
+    wb_sch = openpyxl.load_workbook(os.path.join(TARGET, WD.FILES["schedule_xlsx"]), data_only=True)
+    check("SF3 approved_vs_draft_tabs", set(wb_sch.sheetnames) == {"APPROVED_2027", "DRAFT_2026"})
+    wb_sch.close()
+    check("SF4 step1_f1_refutes_shortcuts", FAL["f1_golden"] < 1.0 and FAL["f1_gam_ols"] > 5.0 and FAL["f1_pooled_2sls"] > 4.0)
     check("SF5 step1_12_variants_converge", len(fig["variants_s1"]) == 12)
-    check("SF6 step2_5stage_refutes_day_hmm_and_bin_csp1", FAL["f2_cell_gold"] < 0.20 and FAL["f2_cell_hmm3"] > 0.25 and FAL["f2_jump_ratio"] > 10.0)
+    check("SF6 step2_f2_refutes_shortcuts", FAL["f2_golden"] < 7.0 and FAL["f2_arx1"] > 20.0 and FAL["f2_arx3"] > 18.0 and FAL["f2_fdl4"] > 15.0)
     check("SF7 step2_12_variants_converge", len(fig["variants_s2"]) == 12)
-    check("SF8 step3_balance_and_pooled_cancellation", fig["min_balance_p"] > 0.15 and FAL["f3_q2026_gold_pct"] < 4.0 and FAL["f3_q2026_cox_pct"] > 20.0)
+    check("SF8 step3_f3_refutes_shortcuts", FAL["f3_golden"] < 0.6 and FAL["f3_wls"] > 1.0 and FAL["f3_global_eiv"] > 0.75)
     check("SF9 step3_12_variants_converge", len(fig["variants_s3"]) == 12)
-    check("SF10 interim_holds_excluded_and_freeze_retained", C["ledger_holds_excluded"] > 2500 and C["ledger_open_at_freeze_rows"] > 500)
+    check("SF10 dedup_and_crosswalk_complete", C["sla_dups_dropped"] > 100 and C["amp_dups_dropped"] > 40 and C["otdr_dups_dropped"] > 1000)
 
-    # ---- 5. Realism sweep (H37, dates <= 2026-12-31, non-alphabetical order, zero 0/1 columns) ----
-    # Non-constant ID steps check on primary CSVs
+    # ---- 5. Realism sweep (H37, dates <= 2026-12-31, non-alphabetical rings, positive observables, zero em dashes) ----
     for fname, id_col in (
-        (WD.FILES["oem_ref"], "teardown_id"),
-        (WD.FILES["ndi_comm"], "ndi_record_id"),
-        (WD.FILES["work_orders"], "work_order_id"),
-        (WD.FILES["audit_results"], "audit_id"),
-        (WD.FILES["aog_ledger"], "record_id"),
+        (WD.FILES["sla_shifts"], "shift_record_id"),
+        (WD.FILES["depot_avail"], "depot_day_id"),
+        (WD.FILES["amp_ber"], "amp_day_id"),
+        (WD.FILES["otdr_checks"], "otdr_check_id"),
+        (WD.FILES["node_repairs"], "repair_ledger_id"),
+        (WD.FILES["dist_power"], "tariff_record_id"),
+        (WD.FILES["dist_duct"], "lease_quote_id"),
     ):
         nums = []
         with open(os.path.join(TARGET, fname), encoding="utf-8") as fh:
@@ -215,49 +210,77 @@ def run_checks():
         diffs = {nums[i + 1] - nums[i] for i in range(len(nums) - 1)}
         check(f"realism_nonconst_ids_{fname}", len(diffs) > 1, f"diffs={diffs}")
 
-    # Max date <= 2026-12-31 across every date column in target/
-    date_checks = [
-        (WD.FILES["oem_ref"], ["section_date"]),
-        (WD.FILES["ndi_comm"], ["inspection_date"]),
-        (WD.FILES["work_orders"], ["shop_date"]),
-        (WD.FILES["audit_results"], ["audit_date"]),
-        (WD.FILES["aog_ledger"], ["onset_date", "status_date"]),
-        (WD.FILES["dist_weather"], ["obs_date"]),
-    ]
-    for fname, dcols in date_checks:
+    for fname, dcol in (
+        (WD.FILES["sla_shifts"], "shift_date"),
+        (WD.FILES["depot_avail"], "schedule_date"),
+        (WD.FILES["amp_ber"], "obs_date"),
+        (WD.FILES["otdr_checks"], "check_date"),
+    ):
         max_d = ""
         with open(os.path.join(TARGET, fname), encoding="utf-8") as fh:
-            for row in csv.DictReader(fh):
-                for dc in dcols:
-                    v = row[dc]
+            if fname == WD.FILES["otdr_checks"]:
+                _h = fh.readline()
+                for line in fh:
+                    v = line.split(",")[4]
+                    if v > max_d:
+                        max_d = v
+            else:
+                for row in csv.DictReader(fh):
+                    v = row[dcol]
                     if v > max_d:
                         max_d = v
         check(f"realism_max_date_{fname}", max_d <= "2026-12-31", f"max_d={max_d}")
 
-    # Crosswalk non-alphabetical fleet ordering
-    with open(os.path.join(TARGET, WD.FILES["crosswalk"]), encoding="utf-8") as fh:
-        cw_fleets = [r["fleet_code"] for r in csv.DictReader(fh) if r["facility_type"] == "OPERATOR_FLEET"]
-    check("realism_non_alphabetical_fleets", cw_fleets != sorted(cw_fleets), str(cw_fleets))
+    check("realism_positive_observables", fig["min_obs_s1"] > 0 and fig["min_obs_s2"] > 0 and fig["min_obs_s3"] > 0)
 
-    # Zero em dashes in submission.md, prompt.txt, metadata.json
+    # Confirm zero Christmas/New-Year routine OTDR checks & alpine-only tunnel conduits
+    with open(os.path.join(TARGET, WD.FILES["otdr_checks"]), encoding="utf-8") as fh:
+        _h = fh.readline()
+        bad_hol = 0
+        for line in fh:
+            mmdd = line.split(",")[4][5:]
+            if mmdd in ("01-01", "12-25", "12-26"):
+                bad_hol += 1
+    check("realism_no_holiday_otdr", bad_hol == 0, f"holiday checks={bad_hol}")
+
+    with open(os.path.join(TARGET, WD.FILES["dist_duct"]), encoding="utf-8") as fh:
+        bad_geo = sum(
+            1 for r in csv.DictReader(fh)
+            if r["canton"] in ("GE", "BS", "ZH") and r["duct_class"] == "ALPINE_TUNNEL_CONDUIT"
+        )
+    check("realism_alpine_duct_geography", bad_geo == 0, f"lowland alpine tunnels={bad_geo}")
+
+    with open(os.path.join(TARGET, WD.FILES["node_repairs"]), encoding="utf-8") as fh:
+        rr = list(csv.DictReader(fh))
+    check("realism_node_age_increments", abs(float(rr[1]["node_age_yr"]) - float(rr[0]["node_age_yr"]) - 1.0) < 1e-4)
+
+    with open(os.path.join(TARGET, WD.FILES["crosswalk"]), encoding="utf-8") as fh:
+        cw_rings = [r["ring_code"] for r in csv.DictReader(fh)]
+    check("realism_non_alphabetical_rings", cw_rings != sorted(cw_rings), str(cw_rings))
+
     for p in (SUB_PATH, PROMPT_PATH, META_PATH):
         txt = open(p, encoding="utf-8").read()
         check(f"no_em_dash_{os.path.basename(p)}", "\u2014" not in txt)
 
     # ---- 6. Distractor deletion invariance test ----
     with tempfile.TemporaryDirectory() as tmpd:
-        shutil.copytree(TARGET, os.path.join(tmpd, "target"))
         tcopy = os.path.join(tmpd, "target")
+        shutil.copytree(TARGET, tcopy)
         for df in meta["distractor_files"]:
             os.remove(os.path.join(tcopy, df))
-        s1_l, s2_l, s3_l, plan_l, cl_l = results.load_clean_from_target(tcopy)
-        check("distractor_deletion_invariance", cl_l["ndi_clean_rows"] == C["ndi_clean_rows"] and cl_l["wo_clean_rows"] == C["wo_clean_rows"] and cl_l["ledger_canonical_rows"] == C["ledger_canonical_rows"])
+        _, _, _, _, _, cl_l = results.load_clean_from_target(tcopy)
+        check(
+            "distractor_deletion_invariance",
+            cl_l["sla_clean_rows"] == C["sla_clean_rows"]
+            and cl_l["amp_clean_rows"] == C["amp_clean_rows"]
+            and cl_l["otdr_clean_rows"] == C["otdr_clean_rows"],
+        )
 
     # ---- 7. Golden deliverables exist & match declared list (H4) ----
     gold_files = sorted(os.listdir(GOLDEN))
-    check("H4_golden_files_exact", gold_files == sorted([WD.GOLDEN_CSV, WD.GOLDEN_XLSX]), str(gold_files))
+    check("H4_golden_files_exact", gold_files == sorted([WD.GOLDEN_JSON, WD.GOLDEN_XLSX]), str(gold_files))
 
-    print(f"PASS  checks.py (task6 arch 11): {PASSED} assertions passed, 0 failures.")
+    print(f"PASS  checks.py (task6 arch 12): {PASSED} assertions passed, 0 failures.")
 
 
 if __name__ == "__main__":
