@@ -1,12 +1,12 @@
 {
  "task": "task6",
- "status": "READY",
+ "status": "DESIGN",
  "domain": "general-statistics-data-science",
  "objective": "descriptive-distribution",
- "stage": 5,
- "stage_name": "ready",
+ "stage": 2,
+ "stage_name": "design",
  "updated": "2026-12-11",
- "architecture": 12,
+ "architecture": 13,
  "loops": 0,
  "returned": [
   {
@@ -90,6 +90,13 @@
    "portal": "Architecture 11 (Veltro AeroPropulsion S.p.A., EUR 19.2M) platform Response 1 (1h 26m, 255 resources) landed exact call and cracked all 3 steps unprompted (R137 3-class Gaussian EM, R138 W=50 lag-kernel HT IPW, R139 per-fleet censored Weibull+AJ).",
    "repair": "design (re-root to architecture 12: completely fresh non-biosecurity world and mechanisms beyond R137-R139)",
    "commit": "826a11d"
+  },
+  {
+   "date": "2026-12-11",
+   "source": "runs",
+   "portal": "Architecture 12 (Helvetia Glasfaser AG, CHF 240.0k, seed 61201) platform Response 1 (32m, 146 resources) landed exact 3-ring call (LAU-02, BRN-03, ZUR-05) and cracked all 3 steps unprompted (R146 2SLS IV on wrong-signed OLS + depot availability, R147 profiled EMA latent state, R148 split-half/district binomial EIV).",
+   "repair": "design (re-root to architecture 13: Boreal Intermodal Freight Corp. Canada/CAD with 3 silent-diagnostic stumps beyond R146-R148)",
+   "commit": "e3eacbe"
   }
  ],
  "resume": null,
@@ -127,8 +134,8 @@
    "run2": ""
   },
   "triage": null,
-  "recorded": "2026-12-10",
-  "note": "archived arch 11 run 1 (not stumped, 0/3 fired, R137-R139 logged); architecture 12 READY for platform upload",
+  "recorded": "2026-12-11",
+  "note": "archived arch 12 run 1 (not stumped, 0/3 fired, R146-R148 logged); architecture 13 (Boreal Intermodal Freight Corp., Canada, CAD, seed 61301) DRAWN and DESIGNED",
   "history": [
    {
     "architecture": 6,
@@ -181,6 +188,19 @@
      "run2": "none (single-response mode)"
     },
     "triage": "REDESIGN"
+   },
+   {
+    "architecture": 12,
+    "date": "2026-12-11",
+    "run1": 100,
+    "run2": null,
+    "average": 100.0,
+    "counterfactual_average": 100.0,
+    "first_wrong_step": {
+     "run1": "not stumped (0/3 hard steps fired): landed exact 3-ring call and 21/21 figures in 32m / 146 resources via R141 (2SLS IV), R147 (profiled EMA latent state), and R143 (split-half + district EIV)",
+     "run2": "none (single-response mode)"
+    },
+    "triage": "REDESIGN"
    }
   ],
   "archived": [
@@ -193,7 +213,8 @@
    "runs/arch9_round1_run1.md",
    "runs/arch9_round1_triage.md",
    "runs/arch9_round1_holistic_v6.md",
-   "runs/arch11_round1_run1.md"
+   "runs/arch11_round1_run1.md",
+   "runs/arch12_round1_run1.md"
   ],
   "single_response": true,
   "files": []
@@ -475,20 +496,20 @@
  "core": {
   "exit": 0,
   "date": "2026-12-11",
-  "seed": 61201,
+  "seed": 61301,
   "level": 5,
-  "verdict": "CORE PASS level 5  task6 architecture 12 (seed 61201)",
-  "own_gates": "1,728 Cartesian crosses 0 flips (worst margin CHF 18.10k on STG-07, nearest margin/spread 3.44x on BRN-03); S1 GAM/OLS/OLS+Z/pooled 2SLS 0/3 + flip alone; S2 Static/ARX(1..6)/FDL(0..10)/pooled reservoir 0/3 + flip alone; S3 OLS/WLS/Huber-WLS/Ridge-WLS/global EIV 0/3 + flip alone; all 7 setting grids <= 1/3 (FDL 0..10 and ARX 1..6 both 0/3); all 3 raw archives strictly positive (min Y_S1=0.28, Y_S2=11.51, C_S3=0.33); F1 0.38 vs 6.31, F2 5.03 vs 24.92, F3 0.484 vs 1.140 (composite ratio 7.98x rigorous, 12.83x Comb B, 6.40x pooled); reflex/rigorous/all 4 run routes/Comb B/Comb C 10/100",
-  "margins": "thinnest absolute golden margin CHF 19.46k on STG-07 (open rings >= CHF 23.06k on GEN-01); thinnest Cartesian margin-to-spread ratio 3.44x on BRN-03; worst Cartesian margin CHF 18.10k on STG-07"
+  "verdict": "CORE PASS level 5  task6 architecture 13 (seed 61301)",
+  "own_gates": "1,728 Cartesian crosses 0 flips (worst_gap34 CAD 29.76k, min_mrg/dev 5.79x on WPG-04); 35/35 corelib PASS; S1 direct/rigorous/IPW/GAM/pooled TD/cutoff/calibrated 0/3 + flip alone; S2 all 10 shortcuts 0/3 + flip alone; S3 direct/rigorous/Poisson/pooled cross/calibrated/cutoff/hedge 0/3 + flip alone; blend grids S1=1/3, S2=0/3, S3=0/3; F1 6.26 vs 54.94, F2 4.76 vs 92.99, F3 6.69 vs 104.77 (composite ratios 12.98x-24.26x); reflex/rigorous/calibrated/cutoff/hedge 10/100, generous 27/100",
+  "margins": "golden gap34 CAD 39.3k (PRU-02 221.2 vs MTL-06 181.9); worst Cartesian gap34 CAD 29.76k; min_mrg/dev 5.79x (WPG-04)"
  },
- "seed_world": 61201,
+ "seed_world": 61301,
  "precut_exit": 0,
  "paper_pair": 10.0,
- "call": "Designate LAU-02 (CHF 267.88k), BRN-03 (CHF 265.17k), and ZUR-05 (CHF 263.11k) for 2027 Mandatory Backbone Reinforcement (>= CHF 240.0k/100 route-km) and retain GEN-01 (CHF 216.94k), BAS-04 (CHF 205.11k), LUG-06 (CHF 212.69k), and STG-07 (CHF 220.54k) on Routine Maintenance under Charter HGF-SLA-2027.",
- "stump": "Three all-hard independent structural-bias steps on Helvetia Glasfaser AG (Switzerland, CHF, seed 61201): S1 reactive NOC protection-wavelength dispatch simultaneity bias Cov(X,U)!=0 vs daily depot transponder availability IV (GEN-01, ZUR-05; passive 2026 CV lure GAM RMSE 0.661, R^2 0.660 vs 2SLS 0.875); S2 Koyck-lag / state-space thermal-fatigue stock MA(1) observation-noise attenuation defeating ARX(1..6) and FDL(0..10) 0/3 (LAU-02, BAS-04); S3 finite-sample binomial OTDR check errors-in-variables attenuation defeating check-weighted/Huber/Ridge WLS and global EIV 0/3 (BRN-03, LUG-06); CORE PASS level 5, 0/1,728 Cartesian flips, nearest margin/spread 3.44x (BRN-03), reflex/rigorous/all 4 run routes/Comb B/Comb C 10/100.",
- "chain": "S1 2027 weekly SLA outage min/100 km (GEN-01 111.81, ZUR-05 172.30, STG-07 102.00; all 7 rings); S2 2027 steady-state weekly DWDM FEC events/100 km (LAU-02 566.00, BAS-04 239.99, STG-07 319.49; all 7 rings); S3 2027 annual access-node splice repair cost CHF k/node/yr (BRN-03 13.71, LUG-06 9.02, STG-07 7.12; all 7 rings); Combine (ungraded): 0.65*S1 + 0.26*S2 + 10.0*S3 vs CHF 240.0k -> Mandatory {LAU-02, BRN-03, ZUR-05}, Routine {GEN-01, BAS-04, LUG-06, STG-07}",
- "leak_verdict": "PASS (leak.py 0 LEAK, 3 REVIEW items ruled harmless by Pass-2 isolated leak-reader; 0 method leaks, 0 rankings, 0 helper-only files, 0 answer leaks, coherent Swiss dates and domain details)",
- "gates": "PASS task6: 15 gates, 0 FAIL, 2 WARN (precut PASS, effort PASS, tells PASS, voice 29/29 PASS after Domain-Fit + Naturalness rewrite, leak WARN 0 LEAK ruled harmless, figures PASS, stump PASS, steps PASS, containers PASS 0 FAIL 0 WARN, heart WARN 0 BLOCK with repeat.question_form cleared, surface PASS, checks PASS 161 assertions, verify PASS standalone LIML+FDL80+EB-Beta+LibreOffice Calc 0 errors, rebuild PASS byte-identical, cut PASS)",
+ "call": "Sequence TOR-05 Toronto-Vaughan (CAD 243.2k/1,000 lifts, 38 crew-weeks), HAL-07 Halifax (CAD 229.1k, 34 crew-weeks), and PRU-02 Prince Rupert (CAD 221.2k, 36 crew-weeks) into 2027 Wave 1 (108 of 110 crew-weeks), deferring MTL-06 Montreal (CAD 181.9k), CGY-03 Calgary (CAD 162.2k), WPG-04 Winnipeg (CAD 150.1k), and VAN-01 Vancouver (CAD 137.0k) to 2028 Wave 2 under Standard BIF-OPS-2027.",
+ "stump": "Three all-hard independent silent-diagnostic stumps on Boreal Intermodal Freight Corp. (Canada, CAD, seed 61301): S1 mid-stay PRIORITY_LANE two-way immortal-time competing risks (opens PRU-02, traps VAN-01); S2 cross-grain balanced-history opposite-signed curved shipper-class rail-window compression (opens TOR-05, traps CGY-03); S3 3x3 cross-window gate surcharge substitution and dual-turn complementarity (opens HAL-07, traps WPG-04); MTL-06 guards over-correction on all three.",
+ "chain": "S1 2027 Day-0 PRIORITY_LANE residual penalty CAD k/1k lifts (VAN-01 25.40, PRU-02 126.40, MTL-06 67.06); S2 2027 crane rehandle-overrun hrs/1k lifts (CGY-03 123.50, TOR-05 284.80, MTL-06 159.70); S3 2027 diverted gate TEU/1k baseline lifts (WPG-04 132.40, HAL-07 427.80, MTL-06 171.80); Combine (ungraded): 1.00*S1 + 0.45*S2 + 0.25*S3 ranked descending under 110 crew-week cap -> Wave 1 {TOR-05, HAL-07, PRU-02} (108 wks).",
+ "leak_verdict": null,
+ "gates": null,
  "md5s": {
   "prompt.txt": "a4e73e7df803da4264fdb3e081edd4ad",
   "target.zip": "c272061068d90e1a8c1c4976764df62c",

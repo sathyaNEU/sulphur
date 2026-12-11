@@ -2544,6 +2544,30 @@
       "move": "one-factor asset correlation by binomial-mixture maximum likelihood on the annual default counts (quadrature, p held at the long-run rate), with a moment check net of binomial variance, when a small book's default record ships loans and defaults per year (landed both correlations in band)",
       "source": "task34/runs/run1.md (architecture 3 platform Response 1, 2026-12-11)",
       "quote": "estimated from each book's own annual record by maximum likelihood in the one-factor convention, not by a Basel formula or a variance plug-in."
+    },
+    {
+      "id": "R146",
+      "kind": "reflex",
+      "class": "causal-reasoning",
+      "move": "per-ring 2SLS instrumental-variables estimation with G-computation at constant forward allocations when naive OLS produces wrong-signed (positive) capacity slopes on most units, Wu-Hausman rejects exogeneity (p~0), and an unmentioned daily supply-side availability table ships in the pack (7/7 rings inside band: GEN-01 111.80, ZUR-05 172.37, STG-07 101.97)",
+      "source": "task6/runs/arch12_round1_run1.md (arch 12 platform response 1 pasted 2026-12-11)",
+      "quote": "Naive OLS yielded capacity coefficients with the wrong operational sign for five rings (BAS +0.0469, BRN +0.0154, LAU +0.0315, LUG +0.0440, STG +0.1839)... I used IV/2SLS with depot optics capacity and scheduled rack readiness as excluded supply-side dispatch instruments... Wu-Hausman rejects exogeneity decisively everywhere... GEN-01 111.797483, ZUR-05 172.368242, STG-07 101.967288."
+    },
+    {
+      "id": "R147",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "per-ring profiled exponential-moving-average (Koyck) latent state recursion x_t = (1-a)x_{t-1} + a P_t evaluated at steady state x = P_target after static OLS and AR(1) LDV leave strong residual autocorrelation, underpredict year-mean shifts, and lose chronological 2026 open-loop RMSE on all seven units (7/7 rings inside band: LAU-02 561.17, BAS-04 240.85, STG-07 315.05)",
+      "source": "task6/runs/arch12_round1_run1.md (arch 12 platform response 1 pasted 2026-12-11)",
+      "quote": "Year-mean shifts imply much larger long-run power responses than static slopes... Lagged-dependent AR(1) specifications keep inflating the implied long-run multiplier as lags are added and leave negative residual ACF... I fitted a latent sustained-power state x_t = (1-a) x_{t-1} + a P_t... LAU-02 561.169604, BAS-04 240.854804, STG-07 315.051997."
+    },
+    {
+      "id": "R148",
+      "kind": "reflex",
+      "class": "missingness-measurement",
+      "move": "per-ring odd/even split-half plus leave-node-out district combined IV correcting heterogeneous finite-sample binomial errors-in-variables attenuation when inspection counts visibly vary 6x-8x across units (10-14 vs 60-95 checks/node), variance decomposition shows reliability 0.21 to 0.63, and 2026 district-mean RMSE beats naive OLS on every unit (7/7 rings inside band: BRN-03 13.48, LUG-06 9.29, STG-07 7.11)",
+      "source": "task6/runs/arch12_round1_run1.md (arch 12 platform response 1 pasted 2026-12-11)",
+      "quote": "check counts vary widely by ring (10-14/node BRN, 22-28 LUG, about 60-95 most others)... reliability (about 0.21 BRN, 0.40 LUG, 0.6-0.7 BAS/GEN/LAU/ZUR, 0.63 STG). I modeled the true rate by splitting checks into independent halves p0 (endogenous) and p1 (instrument), adding leave-node-out district mean rate as a second instrument... BRN-03 13.475387, LUG-06 9.292988, STG-07 7.111556."
     }
   ]
 }
