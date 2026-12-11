@@ -98,6 +98,7 @@ exclusions, and business selection criterion), since an unpinned definition is h
   graded at several units grades units whose landing settings differ, and core.py runs the shortcut's whole setting
   grid: no one setting lands two of a step's graded figures (task35's raw pairing at five minutes and full value landed
   two of three stores).
+- Never draw biosecurity, pathogen, infectious-agent, or biological-hazard worlds or narratives on any new draw or build.
 - Never a template (`skeleton.py check` run, not assumed); no stump whose remedy is a join, union, filter or re-key;
   never one hard step; no catch, no construction tell (`construction_tells.py`), no constant only core.py knows.
 - You write only `DESIGN_NOTE.md`, `generator/core.py`, `prompt.txt`, `pipeline.json` and the card; you commit nothing

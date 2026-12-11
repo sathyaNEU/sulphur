@@ -247,5 +247,6 @@ on Opus at medium. No isolated thread runs on the model's own initiative.
   `audit_containers.py taskNN` exits 0 before any READY, RESHIPPED or upload.
 - Every figure in `submission.md` recomputes from `target/`, and a figure shared by two deliverables agrees to the
   same rounding.
+- No biosecurity, pathogen, infectious-agent, or biological-hazard worlds or narratives on any new draw or build.
 - Skills state the current spec only: rules rewritten in place, no changelogs, no history. Keep them short.
 - Deliver before bookkeeping: finish what was asked, then skill lessons or house fixes.
