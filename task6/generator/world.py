@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""task6/generator/world.py (Architecture 10): Institutional constants, Chilean Patagonian fjord
-aquaculture metadata, file names, distinct container timestamps, and frozen core.py references
-for Consorcio Acuicola Austral S.A. (CAA).
+"""task6/generator/world.py (Architecture 11): Institutional constants, Italian regional
+aerospace MRO metadata, file names, distinct container timestamps, and frozen core.py
+references for Veltro AeroPropulsion S.p.A. (VAP).
 """
 import datetime as dt
 import os
@@ -12,194 +12,187 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 import core  # noqa: E402
 
-ORG = "Consorcio Acuicola Austral S.A."
-SHORT_ORG = "CAA"
-STANDARD_ID = "CAA-BIO-2027"
+ORG = "Veltro AeroPropulsion S.p.A."
+SHORT_ORG = "VAP"
+STANDARD_ID = "VAP-WRP-2027"
 AS_OF = "2027-01-14"
 UTC = dt.timezone.utc
 
-SEED = core.SEED  # 60999
-ZONES = list(core.ZONES)  # ["CAL-01", "ANC-02", "QUE-03", "CHA-04", "MEL-05", "CIS-06", "AYS-07"]
-ZONE_NAMES = dict(core.ZONE_NAMES)
-S1_REGIMES = list(core.S1_REGIMES)  # ["ESTUARINE_LOW_SAL", "MIXED_SHELF", "OCEANIC_HIGH_SAL"]
-STRAINS = ["ATLANTIC_STD", "COHO_HIGH_SENS"]
-CAGE_CLASSES = ["STANDARD_PEN", "DEEP_OCEAN_PEN"]
-EXIT_OUTCOMES = ["RECOVERED", "MORTALITY_LOSS", "EMERGENCY_WELLBOAT_DIVERSION"]
+SEED = core.SEED  # 61101
+FLEETS = list(core.FLEETS)  # ["TOR-01", "MXP-02", "VCE-03", "BLQ-04", "GOA-05", "VRN-06", "TRS-07"]
+FLEET_NAMES = dict(core.FLEET_NAMES)
+S1_REGIMES = list(core.S1_REGIMES)  # ["STANDARD_CRUISE", "HIGH_THERMAL_CYCLE"]
+S1_STATES = list(core.S1_STATES)    # ["INTACT", "COATING_SPALL", "SUBSURFACE_CRACK"]
+MODULE_CLASSES = ["LP_COMPRESSOR_STD", "HP_TURBINE_HOT"]
+EXIT_OUTCOMES = ["LINE_CLEARED", "HEAVY_OVERHAUL", "OEM_LEASE_SWAP", "OPEN_AT_FREEZE"]
 
-# North-to-south geographical Patagonian fjord metadata (non-alphabetical order)
-ZONE_META = {
-    "CAL-01": {
-        "name": "Calbuco",
-        "legacy": "LL-CALB",
-        "region": "Los Lagos",
-        "basin": "Reloncavi Sound",
-        "cages_2027": 418,
-        "cages_draft": 405,
-        "buoy_id": "BUOY-REL04",
-        "teams": ["BA-LL1", "BA-LL2"],
+# West-to-east Northern and Central Italian operator fleet metadata (non-alphabetical order)
+FLEET_META = {
+    "TOR-01": {
+        "name": "Torino",
+        "legacy": "IT-TORI",
+        "region": "Piemonte",
+        "hub_icao": "LIMF",
+        "engines_2027": 164,
+        "engines_draft": 158,
+        "bays": ["TOR-B1", "TOR-B2"],
     },
-    "ANC-02": {
-        "name": "Ancud",
-        "legacy": "LL-ANCU",
-        "region": "Los Lagos",
-        "basin": "Chacao Channel",
-        "cages_2027": 362,
-        "cages_draft": 370,
-        "buoy_id": "BUOY-CHA07",
-        "teams": ["BA-LL2", "BA-LL3"],
+    "MXP-02": {
+        "name": "Milano-Malpensa",
+        "legacy": "IT-MALP",
+        "region": "Lombardia",
+        "hub_icao": "LIMC",
+        "engines_2027": 248,
+        "engines_draft": 240,
+        "bays": ["MXP-B1", "MXP-B2", "MXP-B3"],
     },
-    "QUE-03": {
-        "name": "Quellon",
-        "legacy": "LL-QUEL",
-        "region": "Los Lagos",
-        "basin": "Corcovado Gulf",
-        "cages_2027": 395,
-        "cages_draft": 388,
-        "buoy_id": "BUOY-COR11",
-        "teams": ["BA-LL3", "BA-LL4"],
+    "VCE-03": {
+        "name": "Venezia",
+        "legacy": "IT-VENE",
+        "region": "Veneto",
+        "hub_icao": "LIPZ",
+        "engines_2027": 192,
+        "engines_draft": 186,
+        "bays": ["VCE-B1", "VCE-B2"],
     },
-    "CHA-04": {
-        "name": "Chaiten",
-        "legacy": "LL-CHAI",
-        "region": "Los Lagos",
-        "basin": "Renihue Fjord",
-        "cages_2027": 446,
-        "cages_draft": 430,
-        "buoy_id": "BUOY-REN15",
-        "teams": ["BA-LL4", "BA-AY1"],
+    "BLQ-04": {
+        "name": "Bologna",
+        "legacy": "IT-BOLO",
+        "region": "Emilia-Romagna",
+        "hub_icao": "LIPE",
+        "engines_2027": 215,
+        "engines_draft": 224,
+        "bays": ["BLQ-B1", "BLQ-B2"],
     },
-    "MEL-05": {
-        "name": "Melinka",
-        "legacy": "AY-MELK",
-        "region": "Aysen",
-        "basin": "Guaitecas Archipelago",
-        "cages_2027": 334,
-        "cages_draft": 348,
-        "buoy_id": "BUOY-GUA19",
-        "teams": ["BA-AY1", "BA-AY2"],
+    "GOA-05": {
+        "name": "Genova",
+        "legacy": "IT-GENO",
+        "region": "Liguria",
+        "hub_icao": "LIMJ",
+        "engines_2027": 138,
+        "engines_draft": 145,
+        "bays": ["GOA-B1", "GOA-B2"],
     },
-    "CIS-06": {
-        "name": "Cisnes",
-        "legacy": "AY-CISN",
-        "region": "Aysen",
-        "basin": "Puyuhuapi Channel",
-        "cages_2027": 289,
-        "cages_draft": 302,
-        "buoy_id": "BUOY-PUY23",
-        "teams": ["BA-AY2", "BA-AY3"],
+    "VRN-06": {
+        "name": "Verona",
+        "legacy": "IT-VERO",
+        "region": "Veneto",
+        "hub_icao": "LIPX",
+        "engines_2027": 151,
+        "engines_draft": 146,
+        "bays": ["VRN-B1", "VRN-B2"],
     },
-    "AYS-07": {
-        "name": "Aysen",
-        "legacy": "AY-AYSN",
-        "region": "Aysen",
-        "basin": "Aysen Fjord",
-        "cages_2027": 472,
-        "cages_draft": 456,
-        "buoy_id": "BUOY-AYS28",
-        "teams": ["BA-AY3", "BA-AY4"],
+    "TRS-07": {
+        "name": "Trieste",
+        "legacy": "IT-TRIE",
+        "region": "Friuli-Venezia Giulia",
+        "hub_icao": "LIPQ",
+        "engines_2027": 176,
+        "engines_draft": 168,
+        "bays": ["TRS-B1", "TRS-B2"],
     },
 }
 
-SENTINEL_META = {
-    "SENT-NOR": {
-        "name": "Valdivia North Sentinel",
-        "legacy": "VP-SNOR",
-        "region": "Los Rios",
-        "basin": "Corral Bay",
+CELL_META = {
+    "CELL-ALP": {
+        "name": "Alpine Engine Metallurgy Lab",
+        "legacy": "OEM-ALPN",
+        "region": "Trentino-Alto Adige",
+        "city": "Bolzano",
     },
-    "SENT-CEN": {
-        "name": "Valdivia Central Sentinel",
-        "legacy": "VP-SCEN",
-        "region": "Los Lagos",
-        "basin": "Ancud Gulf",
+    "CELL-PAD": {
+        "name": "Padana Rotor Teardown Cell",
+        "legacy": "OEM-PADA",
+        "region": "Emilia-Romagna",
+        "city": "Modena",
     },
-    "SENT-SUR": {
-        "name": "Valdivia South Sentinel",
-        "legacy": "VP-SSUR",
-        "region": "Aysen",
-        "basin": "Moraleda Channel",
+    "CELL-ADR": {
+        "name": "Adriatic Hot-Section Lab",
+        "legacy": "OEM-ADRI",
+        "region": "Marche",
+        "city": "Ancona",
     },
 }
 
-LEGACY_TO_CANON = {v["legacy"]: k for k, v in ZONE_META.items()}
-SENT_LEGACY_TO_CANON = {v["legacy"]: k for k, v in SENTINEL_META.items()}
+LEGACY_TO_CANON = {v["legacy"]: k for k, v in FLEET_META.items()}
+CELL_LEGACY_TO_CANON = {v["legacy"]: k for k, v in CELL_META.items()}
 
 PEOPLE = {
-    "bio_dir": "Rodrigo Fuentes",
-    "pathology": "Camila Paredes",
-    "audit": "Matias Contreras",
-    "stress": "Valentina Rojas",
-    "planning": "Ignacio Valenzuela",
+    "rel_dir": "Ornella Iannucci",
+    "ndi": "Virgilio Gravina",
+    "borescope": "Livio Trombetta",
+    "aog": "Pierluigi Rosselli",
+    "planning": "Giulietta Ficino",
 }
 
 FILES = {
-    "charter_pdf": "CAA_BIO_2027_Reserve_Charter.pdf",
-    "minutes_docx": "board_biosecurity_minutes_nov2026.docx",
-    "crosswalk": "zone_code_crosswalk.csv",
-    "sentinel_pcr": "sentinel_pcr_reference_2024_2026.csv",
-    "bioscreen": "cage_bioscreening_2024_2026.csv",
-    "roster": "harvest_batch_roster_2024_2026.csv",
-    "bioaudit": "visual_bioaudit_log_2024_2026.csv",
-    "stress_ledger": "stress_episode_ledger_2024_2026.csv",
-    "plan_xlsx": "deployment_plan_2027.xlsx",
-    "dist_feed": "feed_conversion_and_pellet_prices_2024_2026.csv",
-    "dist_buoys": "fjord_surface_weather_buoys_2024_2026.csv",
-    "dist_tariffs": "wellboat_charter_tariff_schedule_2024_2026.xlsx",
+    "charter_pdf": "VAP_WRP_2027_Charter.pdf",
+    "minutes_docx": "board_warranty_committee_minutes_nov2026.docx",
+    "crosswalk": "fleet_code_crosswalk.csv",
+    "oem_ref": "oem_teardown_reference_2024_2026.csv",
+    "ndi_comm": "blade_ndi_telemetry_2024_2026.csv",
+    "work_orders": "borescope_work_orders_2024_2026.csv",
+    "audit_results": "borescope_audit_results_2024_2026.csv",
+    "aog_ledger": "aog_fault_resolution_2024_2026.csv",
+    "plan_xlsx": "fleet_operating_plan_2027.xlsx",
+    "dist_fuel": "jet_fuel_and_lubricant_index_2024_2026.csv",
+    "dist_weather": "regional_airfield_weather_2024_2026.csv",
+    "dist_haulage": "spare_engine_transport_tariffs_2024_2026.xlsx",
 }
 
-GOLDEN_CSV = "caa_2027_reserve_allocation.csv"
-GOLDEN_XLSX = "caa_2027_biosecurity_reserve_model.xlsx"
+GOLDEN_CSV = "vap_2027_reserve_allocation.csv"
+GOLDEN_XLSX = "vap_2027_warranty_reserve_model.xlsx"
 
 # Distinct realistic per-file container stamps (pack <= AS_OF 2027-01-14; golden > AS_OF)
 PDF_STAMP = (
     FILES["charter_pdf"],
-    PEOPLE["bio_dir"],
-    dt.datetime(2026, 11, 19, 10, 14, 22, tzinfo=UTC),
+    PEOPLE["rel_dir"],
+    dt.datetime(2026, 11, 17, 9, 28, 14, tzinfo=UTC),
 )
 # Word timestamps require whole minutes (:00Z)
 DOCX_STAMP = (
     FILES["minutes_docx"],
-    PEOPLE["bio_dir"],
+    PEOPLE["rel_dir"],
     PEOPLE["planning"],
-    "2026-11-27T14:22:00Z",
-    "2026-11-27T17:48:00Z",
+    "2026-11-25T15:10:00Z",
+    "2026-11-25T18:34:00Z",
 )
 OFFICE_STAMPS = [
     (
         FILES["plan_xlsx"],
         PEOPLE["planning"],
-        PEOPLE["bio_dir"],
-        "2026-11-06T09:18:00Z",
-        "2026-12-18T16:34:27Z",
+        PEOPLE["rel_dir"],
+        "2026-11-04T08:42:00Z",
+        "2026-12-17T14:19:33Z",
     ),
     (
-        FILES["dist_tariffs"],
-        PEOPLE["stress"],
-        PEOPLE["stress"],
-        "2026-10-14T11:05:00Z",
-        "2026-12-21T13:51:09Z",
+        FILES["dist_haulage"],
+        PEOPLE["aog"],
+        PEOPLE["aog"],
+        "2026-10-12T10:15:00Z",
+        "2026-12-22T11:47:18Z",
     ),
 ]
 GOLDEN_XLSX_STAMP = (
     GOLDEN_XLSX,
     PEOPLE["planning"],
-    PEOPLE["bio_dir"],
-    "2027-01-15T09:42:00Z",
-    "2027-01-16T15:27:43Z",
+    PEOPLE["rel_dir"],
+    "2027-01-15T10:18:00Z",
+    "2027-01-16T16:12:37Z",
 )
 GOLDEN_EXPORTED = {
-    GOLDEN_CSV: dt.datetime(2027, 1, 16, 15, 19, 12, tzinfo=UTC),
+    GOLDEN_CSV: dt.datetime(2027, 1, 16, 16, 4, 21, tzinfo=UTC),
 }
 
 EXPORTED = {
-    FILES["crosswalk"]:     dt.datetime(2026, 10, 22, 12, 11, 34, tzinfo=UTC),
-    FILES["dist_feed"]:     dt.datetime(2027, 1, 4, 14, 28, 17, tzinfo=UTC),
-    FILES["dist_buoys"]:    dt.datetime(2027, 1, 5, 11, 43, 52, tzinfo=UTC),
-    FILES["sentinel_pcr"]:  dt.datetime(2027, 1, 6, 15, 9, 41, tzinfo=UTC),
-    FILES["bioscreen"]:     dt.datetime(2027, 1, 7, 13, 37, 19, tzinfo=UTC),
-    FILES["roster"]:        dt.datetime(2027, 1, 8, 10, 52, 8, tzinfo=UTC),
-    FILES["bioaudit"]:      dt.datetime(2027, 1, 9, 16, 14, 29, tzinfo=UTC),
-    FILES["stress_ledger"]: dt.datetime(2027, 1, 11, 12, 46, 55, tzinfo=UTC),
+    FILES["crosswalk"]:     dt.datetime(2026, 10, 19, 11, 24, 18, tzinfo=UTC),
+    FILES["dist_fuel"]:     dt.datetime(2027, 1, 3, 13, 41, 29, tzinfo=UTC),
+    FILES["dist_weather"]:  dt.datetime(2027, 1, 4, 10, 19, 44, tzinfo=UTC),
+    FILES["oem_ref"]:       dt.datetime(2027, 1, 5, 14, 52, 11, tzinfo=UTC),
+    FILES["ndi_comm"]:      dt.datetime(2027, 1, 6, 16, 23, 47, tzinfo=UTC),
+    FILES["work_orders"]:   dt.datetime(2027, 1, 7, 11, 38, 15, tzinfo=UTC),
+    FILES["audit_results"]: dt.datetime(2027, 1, 8, 15, 7, 36, tzinfo=UTC),
+    FILES["aog_ledger"]:    dt.datetime(2027, 1, 10, 12, 54, 9, tzinfo=UTC),
 }
 
 START_DATE = dt.date(2024, 1, 1)

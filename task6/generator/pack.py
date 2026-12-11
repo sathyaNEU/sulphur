@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""task6/generator/pack.py (Architecture 10): Materialize all 10 tabular/spreadsheet input files
+"""task6/generator/pack.py (Architecture 11): Materialize all 10 tabular/spreadsheet input files
 in task6/target/ directly from frozen core.simulate_step1/2/3(SEED+1/+2/+3) with authentic Layer-1
 operational mess that cleans back identically to core.py's canonical arrays, plus 3 unlabelled
-domain distractors.
+aerospace MRO distractors.
 
-Zero Never-Filed columns (no d_latent, z_state, streak_clean, pi_t, t_r, t_l, t_w, csp1).
-Zero numeric 0/1 columns (uses POSITIVE/NEGATIVE, PASS/REJECT, STANDARD_PEN/DEEP_OCEAN_PEN).
-Zero em dashes. Deterministic byte-identical rebuilds.
+Zero Never-Filed columns (no d_latent, z_state, streak_clean, r5, pi_t, t_r, t_l, t_w, csp1).
+Zero numeric 0/1 indicator columns (uses INTACT/COATING_SPALL/SUBSURFACE_CRACK, PASS/REJECT,
+LP_COMPRESSOR_STD/HP_TURBINE_HOT). Zero em dashes. Deterministic byte-identical rebuilds.
 """
 import csv
 import datetime as dt
@@ -26,8 +26,9 @@ import core        # noqa: E402
 import world as WD  # noqa: E402
 
 F = WD.FILES
-ZONES = WD.ZONES
+FLEETS = WD.FLEETS
 START = WD.START_DATE
+FREEZE_DT = dt.date(2026, 12, 31)
 YEAR_DAYS = {
     2024: (dt.date(2024, 1, 1), 366),
     2025: (dt.date(2025, 1, 1), 365),
@@ -35,10 +36,10 @@ YEAR_DAYS = {
 }
 
 
-def _fmt_zone(zone_code, date_iso):
+def _fmt_fleet(fleet_code, date_iso):
     if date_iso <= "2024-03-31":
-        return WD.ZONE_META[zone_code]["legacy"]
-    return zone_code
+        return WD.FLEET_META[fleet_code]["legacy"]
+    return fleet_code
 
 
 def _nonconst_ids(prefix, n, rng, start=100000, width=7):
@@ -64,7 +65,7 @@ def _draw_dates_for_years(years_arr, rng):
 
 
 def _style_header(ws, n_cols):
-    fill = PatternFill("solid", fgColor="0F4C5C")
+    fill = PatternFill("solid", fgColor="1B365D")
     font = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
     thin = Side(border_style="thin", color="CBD5E1")
     border = Border(left=thin, right=thin, top=thin, bottom=thin)
@@ -86,62 +87,62 @@ def _write_csv(path, header, rows):
 
 
 def write_crosswalk(target_dir):
-    header = ["legacy_q1_2024_code", "zone_code", "zone_name", "region", "site_type", "fjord_basin"]
+    header = ["legacy_q1_2024_code", "fleet_code", "fleet_name", "region", "facility_type", "hub_code_or_city"]
     rows = []
-    # North-to-south geographical Patagonian fjord ordering (non-alphabetical)
-    for g in ZONES:
-        m = WD.ZONE_META[g]
-        rows.append([m["legacy"], g, m["name"], m["region"], "COMMERCIAL_PRODUCTION", m["basin"]])
-    for st in ("SENT-NOR", "SENT-CEN", "SENT-SUR"):
-        m = WD.SENTINEL_META[st]
-        rows.append([m["legacy"], st, m["name"], m["region"], "SENTINEL_REFERENCE", m["basin"]])
+    # West-to-east Northern/Central Italy fleet order (non-alphabetical)
+    for g in FLEETS:
+        m = WD.FLEET_META[g]
+        rows.append([m["legacy"], g, m["name"], m["region"], "OPERATOR_FLEET", m["hub_icao"]])
+    for cid in ("CELL-ALP", "CELL-PAD", "CELL-ADR"):
+        m = WD.CELL_META[cid]
+        rows.append([m["legacy"], cid, m["name"], m["region"], "OEM_TEARDOWN_CELL", m["city"]])
     _write_csv(os.path.join(target_dir, F["crosswalk"]), header, rows)
 
 
 def write_step1_files(target_dir, s1_sim):
     rng_p = np.random.default_rng(WD.SEED + 101)
 
-    # 1. sentinel_pcr_reference_2024_2026.csv (10,800 rows)
-    sent = s1_sim["sent"]
-    st_names = [s["id"] for s in core.S1_SENTINELS]
-    n_sent = len(sent["year"])
-    s_dates = _draw_dates_for_years(sent["year"], rng_p)
-    order_s = sorted(range(n_sent), key=lambda i: (s_dates[i], int(sent["station"][i]), i))
-    spec_ids = _nonconst_ids("VPCR-", n_sent, rng_p, start=14000, width=6)
+    # 1. oem_teardown_reference_2024_2026.csv (12,000 rows, 3 classes)
+    ref = s1_sim["ref"]
+    cell_names = [c["id"] for c in core.S1_CELLS]
+    n_ref = len(ref["year"])
+    r_dates = _draw_dates_for_years(ref["year"], rng_p)
+    order_r = sorted(range(n_ref), key=lambda i: (r_dates[i], int(ref["cell"][i]), i))
+    td_ids = _nonconst_ids("OEMTD-", n_ref, rng_p, start=18000, width=6)
 
-    sent_rows = []
-    for pos, i in enumerate(order_s):
-        st_id = st_names[int(sent["station"][i])]
-        reg = WD.S1_REGIMES[int(sent["c"][i])]
-        zv = sent["z"][i]
-        pcr_lbl = "POSITIVE" if int(sent["d"][i]) == 1 else "NEGATIVE"
-        sent_rows.append([
-            spec_ids[pos],
-            st_id,
-            s_dates[i],
+    ref_rows = []
+    for pos, i in enumerate(order_r):
+        c_id = cell_names[int(ref["cell"][i])]
+        reg = WD.S1_REGIMES[int(ref["c"][i])]
+        zv = ref["z"][i]
+        st_lbl = WD.S1_STATES[int(ref["d"][i])]
+        ref_rows.append([
+            td_ids[pos],
+            c_id,
+            r_dates[i],
             reg,
             f"{float(zv[0]):.5f}",
             f"{float(zv[1]):.5f}",
             f"{float(zv[2]):.5f}",
-            pcr_lbl,
+            st_lbl,
         ])
     _write_csv(
-        os.path.join(target_dir, F["sentinel_pcr"]),
+        os.path.join(target_dir, F["oem_ref"]),
         [
-            "specimen_id", "station_id", "sample_date", "hydrographic_regime",
-            "mucus_reflectance_z1", "swim_dispersion_z2", "edna_fluor_z3", "pcr_status",
+            "teardown_id", "lab_cell_id", "section_date", "duty_regime",
+            "ultrasonic_atten_z1", "eddy_phase_z2", "ir_thermal_lag_z3", "metallurgy_state",
         ],
-        sent_rows,
+        ref_rows,
     )
 
-    # 2. cage_bioscreening_2024_2026.csv (147,000 canonical + zone-varying ~520 exact duplicates + Q1 legacy codes)
+    # 2. blade_ndi_telemetry_2024_2026.csv (147,000 canonical + fleet-varying ~520 exact duplicates + Q1 legacy codes)
     comm = s1_sim["comm"]
     dup_rates = {
-        "CAL-01": 0.0029, "ANC-02": 0.0041, "QUE-03": 0.0033, "CHA-04": 0.0046,
-        "MEL-05": 0.0026, "CIS-06": 0.0038, "AYS-07": 0.0035,
+        "TOR-01": 0.0028, "MXP-02": 0.0043, "VCE-03": 0.0034, "BLQ-04": 0.0045,
+        "GOA-05": 0.0025, "VRN-06": 0.0039, "TRS-07": 0.0033,
     }
     raw_records = []
-    for g in ZONES:
+    for g in FLEETS:
         cg = comm[g]
         n_g = len(cg["year"])
         dates_g = _draw_dates_for_years(cg["year"], rng_p)
@@ -152,16 +153,16 @@ def write_step1_files(target_dir, s1_sim):
 
     raw_records.sort(key=lambda r: (r[0], r[1]))
     n_comm = len(raw_records)
-    scr_ids = _nonconst_ids("BSR-", n_comm, rng_p, start=310000, width=7)
+    ndi_ids = _nonconst_ids("NDI-", n_comm, rng_p, start=340000, width=7)
 
     clean_rows = []
-    zone_row_idx = {g: [] for g in ZONES}
+    fleet_row_idx = {g: [] for g in FLEETS}
     for pos, rec in enumerate(raw_records):
         d_iso, g, c_i, z1, z2, z3 = rec
-        zone_row_idx[g].append(pos)
+        fleet_row_idx[g].append(pos)
         clean_rows.append([
-            scr_ids[pos],
-            _fmt_zone(g, d_iso),
+            ndi_ids[pos],
+            _fmt_fleet(g, d_iso),
             d_iso,
             WD.S1_REGIMES[c_i],
             f"{z1:.5f}",
@@ -170,8 +171,8 @@ def write_step1_files(target_dir, s1_sim):
         ])
 
     all_rows = list(clean_rows)
-    for g in ZONES:
-        idxs = zone_row_idx[g]
+    for g in FLEETS:
+        idxs = fleet_row_idx[g]
         n_dup = int(round(dup_rates[g] * len(idxs)))
         picks = rng_p.choice(idxs, size=n_dup, replace=False)
         for p in picks:
@@ -179,10 +180,10 @@ def write_step1_files(target_dir, s1_sim):
     all_rows.sort(key=lambda r: (r[2], r[0]))
 
     _write_csv(
-        os.path.join(target_dir, F["bioscreen"]),
+        os.path.join(target_dir, F["ndi_comm"]),
         [
-            "screening_id", "zone_code", "screen_date", "hydrographic_regime",
-            "mucus_reflectance_z1", "swim_dispersion_z2", "edna_fluor_z3",
+            "ndi_record_id", "fleet_code", "inspection_date", "duty_regime",
+            "ultrasonic_atten_z1", "eddy_phase_z2", "ir_thermal_lag_z3",
         ],
         all_rows,
     )
@@ -190,165 +191,175 @@ def write_step1_files(target_dir, s1_sim):
 
 def write_step2_files(target_dir, s2_sim):
     rng_p = np.random.default_rng(WD.SEED + 202)
-    zones_d = s2_sim["zones"]
+    fleets_d = s2_sim["fleets"]
     day_lut = [WD.day_to_iso(d) for d in range(core.S2_DAYS)]
 
-    roster_dup_rates = {
-        "CAL-01": 0.0024, "ANC-02": 0.0037, "QUE-03": 0.0029, "CHA-04": 0.0042,
-        "MEL-05": 0.0031, "CIS-06": 0.0022, "AYS-07": 0.0039,
+    wo_dup_rates = {
+        "TOR-01": 0.0025, "MXP-02": 0.0038, "VCE-03": 0.0029, "BLQ-04": 0.0041,
+        "GOA-05": 0.0032, "VRN-06": 0.0021, "TRS-07": 0.0036,
     }
-    audit_dup_rates = {
-        "CAL-01": 0.0038, "ANC-02": 0.0047, "QUE-03": 0.0034, "CHA-04": 0.0052,
-        "MEL-05": 0.0041, "CIS-06": 0.0031, "AYS-07": 0.0049,
+    aud_dup_rates = {
+        "TOR-01": 0.0037, "MXP-02": 0.0048, "VCE-03": 0.0033, "BLQ-04": 0.0051,
+        "GOA-05": 0.0042, "VRN-06": 0.0029, "TRS-07": 0.0046,
     }
 
-    roster_clean = []
-    roster_by_zone = {g: [] for g in ZONES}
+    wo_clean = []
+    wo_by_fleet = {g: [] for g in FLEETS}
     audit_raw = []
 
-    for g in ZONES:
-        d = zones_d[g]
+    for g in FLEETS:
+        d = fleets_d[g]
         N = len(d["day"])
-        b_ids = _nonconst_ids(f"HB-{g[:3]}-", N, rng_p, start=10500, width=6)
+        wo_ids = _nonconst_ids(f"WO-{g[:3]}-", N, rng_p, start=12500, width=6)
         day_arr = d["day"]
-        st_arr = d["strain"]
+        mc_arr = d["mod_cls"]
         insp_arr = d["insp"]
         y_arr = d["y_obs"]
-        teams = WD.ZONE_META[g]["teams"]
+        bays = WD.FLEET_META[g]["bays"]
         next_day_draw = rng_p.random(N)
-        team_draw = rng_p.integers(0, len(teams), size=N)
+        bay_draw = rng_p.integers(0, len(bays), size=N)
 
         for t in range(N):
             d_idx = int(day_arr[t])
             d_iso = day_lut[d_idx]
-            z_disp = _fmt_zone(g, d_iso)
-            st_lbl = WD.STRAINS[int(st_arr[t])]
-            bid = b_ids[t]
-            r_pos = len(roster_clean)
-            roster_by_zone[g].append(r_pos)
-            roster_clean.append([bid, z_disp, d_iso, str(t + 1), st_lbl])
+            f_disp = _fmt_fleet(g, d_iso)
+            mc_lbl = WD.MODULE_CLASSES[int(mc_arr[t])]
+            wid = wo_ids[t]
+            r_pos = len(wo_clean)
+            wo_by_fleet[g].append(r_pos)
+            wo_clean.append([wid, f_disp, d_iso, str(t + 1), mc_lbl])
 
             if int(insp_arr[t]) == 1:
                 ad_idx = min(core.S2_DAYS - 1, d_idx + (1 if next_day_draw[t] < 0.16 else 0))
                 ad_iso = day_lut[ad_idx]
                 out_lbl = "REJECT" if int(y_arr[t]) == 1 else "PASS"
-                audit_raw.append((ad_iso, g, bid, _fmt_zone(g, ad_iso), out_lbl, teams[int(team_draw[t])]))
+                audit_raw.append((ad_iso, g, wid, _fmt_fleet(g, ad_iso), out_lbl, bays[int(bay_draw[t])]))
 
-    # Add exact duplicate rows to harvest batch roster
-    roster_all = list(roster_clean)
-    for g in ZONES:
-        idxs = roster_by_zone[g]
-        n_dup = int(round(roster_dup_rates[g] * len(idxs)))
+    wo_all = list(wo_clean)
+    for g in FLEETS:
+        idxs = wo_by_fleet[g]
+        n_dup = int(round(wo_dup_rates[g] * len(idxs)))
         for p in rng_p.choice(idxs, size=n_dup, replace=False):
-            roster_all.append(list(roster_clean[int(p)]))
-    roster_all.sort(key=lambda r: (r[2], r[1], int(r[3]), r[0]))
+            wo_all.append(list(wo_clean[int(p)]))
+    wo_all.sort(key=lambda r: (r[2], r[1], int(r[3]), r[0]))
     _write_csv(
-        os.path.join(target_dir, F["roster"]),
-        ["batch_id", "zone_code", "production_date", "lot_seq", "stock_strain"],
-        roster_all,
+        os.path.join(target_dir, F["work_orders"]),
+        ["work_order_id", "fleet_code", "shop_date", "lot_seq", "module_class"],
+        wo_all,
     )
 
-    # Build visual bio-audit log with non-constant IDs + exact duplicates
     audit_raw.sort(key=lambda r: (r[0], r[2]))
-    a_ids = _nonconst_ids("AUD-", len(audit_raw), rng_p, start=52000, width=6)
+    a_ids = _nonconst_ids("BAUD-", len(audit_raw), rng_p, start=54000, width=6)
     audit_clean = []
-    audit_by_zone = {g: [] for g in ZONES}
+    audit_by_fleet = {g: [] for g in FLEETS}
     for pos, rec in enumerate(audit_raw):
-        ad_iso, g, bid, z_disp, out_lbl, team = rec
-        audit_by_zone[g].append(pos)
-        audit_clean.append([a_ids[pos], bid, z_disp, ad_iso, out_lbl, team])
+        ad_iso, g, wid, f_disp, out_lbl, bay = rec
+        audit_by_fleet[g].append(pos)
+        audit_clean.append([a_ids[pos], wid, f_disp, ad_iso, out_lbl, bay])
 
     audit_all = list(audit_clean)
-    for g in ZONES:
-        idxs = audit_by_zone[g]
-        n_dup = int(round(audit_dup_rates[g] * len(idxs)))
+    for g in FLEETS:
+        idxs = audit_by_fleet[g]
+        n_dup = int(round(aud_dup_rates[g] * len(idxs)))
         for p in rng_p.choice(idxs, size=n_dup, replace=False):
             audit_all.append(list(audit_clean[int(p)]))
     audit_all.sort(key=lambda r: (r[3], r[0]))
     _write_csv(
-        os.path.join(target_dir, F["bioaudit"]),
-        ["audit_id", "batch_id", "zone_code", "audit_date", "audit_outcome", "inspector_team"],
+        os.path.join(target_dir, F["audit_results"]),
+        ["audit_id", "work_order_id", "fleet_code", "audit_date", "audit_outcome", "borescope_bay"],
         audit_all,
     )
 
 
 def write_step3_files(target_dir, s3_sim):
     rng_p = np.random.default_rng(WD.SEED + 303)
-    zones_d = s3_sim["zones"]
+    fleets_d = s3_sim["fleets"]
 
     hold_rates = {
-        "CAL-01": 0.068, "ANC-02": 0.084, "QUE-03": 0.073, "CHA-04": 0.092,
-        "MEL-05": 0.061, "CIS-06": 0.079, "AYS-07": 0.088,
+        "TOR-01": 0.066, "MXP-02": 0.083, "VCE-03": 0.072, "BLQ-04": 0.091,
+        "GOA-05": 0.063, "VRN-06": 0.078, "TRS-07": 0.086,
     }
     ledger_events = []
 
-    for g in ZONES:
-        d = zones_d[g]
+    for g in FLEETS:
+        d = fleets_d[g]
         n = len(d["year"])
-        ep_ids = _nonconst_ids(f"STR-{g[:3]}-", n, rng_p, start=20400, width=6)
-        res_dates = _draw_dates_for_years(d["year"], rng_p)
+        ep_ids = _nonconst_ids(f"AOG-{g[:3]}-", n, rng_p, start=22400, width=6)
+        onset_days = d["onset_day"]
         t_cont = d["t_cont"]
         ex = d["exit"]
-        bio = d["biomass"]
-        dep = d["depth"]
-        cls = d["cage_cls"]
+        cyc = d["engine_cycles"]
+        tmp = d["ambient_temp_c"]
+        iyr = d["install_year"]
         hold_u = rng_p.random(n)
         hold_frac = rng_p.uniform(0.25, 0.72, size=n)
 
         for i in range(n):
             ep_id = ep_ids[i]
-            res_iso = res_dates[i]
-            res_dt = dt.date.fromisoformat(res_iso)
-            dur = float(t_cont[i])
-            onset_dt = res_dt - dt.timedelta(days=int(round(dur)))
+            od_int = int(math.floor(float(onset_days[i])))
+            onset_dt = START + dt.timedelta(days=od_int)
             onset_iso = onset_dt.isoformat()
-            bio_s = f"{float(bio[i]):.2f}"
-            dep_s = f"{float(dep[i]):.2f}"
-            cls_s = WD.CAGE_CLASSES[int(cls[i])]
-            out_s = WD.EXIT_OUTCOMES[int(ex[i])]
+            dur = float(t_cont[i])
+            ex_i = int(ex[i])
+            if ex_i == 3:
+                res_dt = FREEZE_DT
+                rec_status = "OPEN_AT_FREEZE"
+                out_s = "OPEN_AT_FREEZE"
+            else:
+                res_dt = min(FREEZE_DT, onset_dt + dt.timedelta(days=int(round(dur))))
+                if res_dt < onset_dt:
+                    res_dt = onset_dt
+                rec_status = "TERMINAL_EXIT"
+                out_s = WD.EXIT_OUTCOMES[ex_i]
+            res_iso = res_dt.isoformat()
 
-            # Terminal resolution record (status_date year == d["year"][i])
+            cyc_s = f"{float(cyc[i]):.2f}"
+            tmp_s = f"{float(tmp[i]):.2f}"
+            iyr_s = str(int(iyr[i]))
+
+            # Canonical latest status record (TERMINAL_EXIT or OPEN_AT_FREEZE)
             ledger_events.append((
-                res_iso, ep_id, _fmt_zone(g, res_iso), onset_iso, res_iso,
-                f"{dur:.1f}", bio_s, dep_s, cls_s, "TERMINAL_EXIT", out_s,
+                res_iso, ep_id, _fmt_fleet(g, res_iso), onset_iso, res_iso,
+                f"{dur:.1f}", cyc_s, tmp_s, iyr_s, rec_status, out_s,
             ))
 
-            # Realistic interim MONITORING_HOLD log update ahead of terminal resolution
+            # Realistic interim AOG_INSPECTION_HOLD log update ahead of terminal/freeze status
             if dur >= 4.0 and hold_u[i] < hold_rates[g]:
                 h_dur = round(max(1.0, min(dur - 1.0, dur * float(hold_frac[i]))), 1)
                 h_dt = onset_dt + dt.timedelta(days=int(round(h_dur)))
                 if h_dt >= res_dt:
                     h_dt = res_dt - dt.timedelta(days=1)
-                if h_dt <= dt.date(2026, 12, 31):
+                if onset_dt < h_dt <= FREEZE_DT:
                     h_iso = h_dt.isoformat()
                     ledger_events.append((
-                        h_iso, ep_id, _fmt_zone(g, h_iso), onset_iso, h_iso,
-                        f"{h_dur:.1f}", bio_s, dep_s, cls_s, "MONITORING_HOLD", "IN_PROGRESS",
+                        h_iso, ep_id, _fmt_fleet(g, h_iso), onset_iso, h_iso,
+                        f"{h_dur:.1f}", cyc_s, tmp_s, iyr_s, "AOG_INSPECTION_HOLD", "IN_PROGRESS",
                     ))
 
-    ledger_events.sort(key=lambda r: (r[0], r[1], 0 if r[9] == "MONITORING_HOLD" else 1))
-    rec_ids = _nonconst_ids("EVT-", len(ledger_events), rng_p, start=71000, width=6)
+    ledger_events.sort(key=lambda r: (r[0], r[1], 0 if r[9] == "AOG_INSPECTION_HOLD" else 1))
+    rec_ids = _nonconst_ids("AOGEVT-", len(ledger_events), rng_p, start=73000, width=6)
     rows = [
         [rec_ids[i], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10]]
         for i, r in enumerate(ledger_events)
     ]
     _write_csv(
-        os.path.join(target_dir, F["stress_ledger"]),
+        os.path.join(target_dir, F["aog_ledger"]),
         [
-            "record_id", "episode_id", "zone_code", "onset_date", "status_date",
-            "duration_days", "biomass_tonnes", "water_depth_m", "cage_class",
+            "record_id", "episode_id", "fleet_code", "onset_date", "status_date",
+            "duration_days", "engine_cycles", "egt_margin_c", "install_year",
             "record_status", "exit_outcome",
         ],
         rows,
     )
 
 
-def write_deployment_plan_xlsx(target_dir):
+def write_operating_plan_xlsx(target_dir):
     wb = openpyxl.Workbook()
     headers = [
-        "zone_code", "zone_name", "region", "plan_status", "planned_stocked_cages",
-        "share_estuarine_low_sal", "share_mixed_shelf", "share_oceanic_high_sal",
-        "share_atlantic_std", "share_coho_high_sens", "statutory_alert_exposure_per_cage",
+        "fleet_code", "fleet_name", "region", "plan_status", "active_insured_engines",
+        "share_standard_cruise", "share_high_thermal_cycle",
+        "share_lp_compressor_std", "share_hp_turbine_hot",
+        "statutory_work_orders_per_engine_yr", "statutory_aog_events_per_engine_yr",
     ]
 
     # Sheet 1: APPROVED_2027
@@ -356,14 +367,15 @@ def write_deployment_plan_xlsx(target_dir):
     ws_app.title = "APPROVED_2027"
     ws_app.append(headers)
     _style_header(ws_app, len(headers))
-    for g in ZONES:
-        m = WD.ZONE_META[g]
-        pc = core.S1_ZONES[g]["plan_c"]
-        w27 = float(core.S2_ZONES[g]["w_2027"])
+    for g in FLEETS:
+        m = WD.FLEET_META[g]
+        pc = core.S1_FLEETS[g]["plan_c"]
+        w27 = float(core.S2_FLEETS[g]["w_2027"])
         ws_app.append([
-            g, m["name"], m["region"], "APPROVED_2027", int(m["cages_2027"]),
-            round(float(pc[0]), 4), round(float(pc[1]), 4), round(float(pc[2]), 4),
-            round(1.0 - w27, 4), round(w27, 4), 0.10,
+            g, m["name"], m["region"], "APPROVED_2027", int(m["engines_2027"]),
+            round(float(pc[0]), 4), round(float(pc[1]), 4),
+            round(1.0 - w27, 4), round(w27, 4),
+            20, 0.40,
         ])
 
     # Sheet 2: DRAFT_2026 (superseded preliminary Oct 2026 working plan)
@@ -371,139 +383,143 @@ def write_deployment_plan_xlsx(target_dir):
     ws_dr.append(headers)
     _style_header(ws_dr, len(headers))
     draft_c_shifts = {
-        "CAL-01": [0.18, 0.22, 0.60],
-        "ANC-02": [0.36, 0.34, 0.30],
-        "QUE-03": [0.42, 0.33, 0.25],
-        "CHA-04": [0.64, 0.20, 0.16],
-        "MEL-05": [0.20, 0.25, 0.55],
-        "CIS-06": [0.22, 0.24, 0.54],
-        "AYS-07": [0.60, 0.22, 0.18],
+        "TOR-01": [0.22, 0.78],
+        "MXP-02": [0.50, 0.50],
+        "VCE-03": [0.30, 0.70],
+        "BLQ-04": [0.76, 0.24],
+        "GOA-05": [0.26, 0.74],
+        "VRN-06": [0.28, 0.72],
+        "TRS-07": [0.72, 0.28],
     }
     draft_w_shifts = {
-        "CAL-01": 0.36, "ANC-02": 0.45, "QUE-03": 0.40, "CHA-04": 0.46,
-        "MEL-05": 0.48, "CIS-06": 0.33, "AYS-07": 0.50,
+        "TOR-01": 0.37, "MXP-02": 0.44, "VCE-03": 0.40, "BLQ-04": 0.46,
+        "GOA-05": 0.49, "VRN-06": 0.32, "TRS-07": 0.51,
     }
-    for g in ZONES:
-        m = WD.ZONE_META[g]
+    for g in FLEETS:
+        m = WD.FLEET_META[g]
         pc = draft_c_shifts[g]
         wd = draft_w_shifts[g]
         ws_dr.append([
-            g, m["name"], m["region"], "DRAFT_2026", int(m["cages_draft"]),
-            round(float(pc[0]), 4), round(float(pc[1]), 4), round(float(pc[2]), 4),
-            round(1.0 - wd, 4), round(wd, 4), 0.10,
+            g, m["name"], m["region"], "DRAFT_2026", int(m["engines_draft"]),
+            round(float(pc[0]), 4), round(float(pc[1]), 4),
+            round(1.0 - wd, 4), round(wd, 4),
+            20, 0.40,
         ])
 
-    widths = [13, 14, 13, 17, 22, 23, 18, 24, 19, 21, 31]
+    widths = [12, 17, 20, 16, 22, 22, 24, 24, 22, 32, 32]
     for ws in (ws_app, ws_dr):
         for i, w in enumerate(widths, 1):
             ws.column_dimensions[get_column_letter(i)].width = w
         for row in ws.iter_rows(min_row=2, max_row=8):
             row[4].number_format = "#,##0"
-            for ci in range(5, 11):
+            for ci in range(5, 9):
                 row[ci].number_format = "0.00"
+            row[9].number_format = "#,##0"
+            row[10].number_format = "0.00"
     wb.save(os.path.join(target_dir, F["plan_xlsx"]))
 
 
 def write_distractors(target_dir):
     rng_d = np.random.default_rng(WD.SEED + 707)
 
-    # 1. feed_conversion_and_pellet_prices_2024_2026.csv (3,024 rows)
-    vendors = ["PatagoniaFeed SpA", "AustralNutra Ltda", "BioMarino Sur S.A."]
-    diets = ["GROWER_4MM", "GROWER_6MM", "FINISHER_9MM", "WINTER_HIGH_OIL"]
-    base_price = {"GROWER_4MM": 1685.0, "GROWER_6MM": 1620.0, "FINISHER_9MM": 1575.0, "WINTER_HIGH_OIL": 1790.0}
-    base_fcr = {"GROWER_4MM": 1.14, "GROWER_6MM": 1.21, "FINISHER_9MM": 1.29, "WINTER_HIGH_OIL": 1.24}
-    zone_freight = {"CAL-01": 0.0, "ANC-02": 18.0, "QUE-03": 34.0, "CHA-04": 52.0, "MEL-05": 69.0, "CIS-06": 78.0, "AYS-07": 91.0}
+    # 1. jet_fuel_and_lubricant_index_2024_2026.csv (3,024 rows)
+    suppliers = ["Padania AvioFuel S.r.l.", "Tirreno Lubrificanti S.p.A.", "AlpeAero Petrochimica S.r.l."]
+    grades = ["JET_A1_BULK", "JET_A1_LOW_SULFUR", "TURBINE_OIL_STD", "TURBINE_OIL_HTS"]
+    base_px = {"JET_A1_BULK": 825.0, "JET_A1_LOW_SULFUR": 872.0, "TURBINE_OIL_STD": 4180.0, "TURBINE_OIL_HTS": 4960.0}
+    fleet_diff = {"TOR-01": 14.0, "MXP-02": 0.0, "VCE-03": 11.5, "BLQ-04": 9.0, "GOA-05": 6.5, "VRN-06": 12.0, "TRS-07": 18.5}
 
-    feed_rows = []
+    fuel_rows = []
     for yr in (2024, 2025, 2026):
-        yr_infl = (yr - 2024) * 44.0
+        yr_trend = (yr - 2024) * 29.0
         for mo in range(1, 13):
             ym = f"{yr:04d}-{mo:02d}"
-            season = 26.0 * math.sin(2.0 * math.pi * (mo - 2) / 12.0)
-            for g in ZONES:
-                for v_i, vend in enumerate(vendors):
-                    v_prem = [-21.0, 7.5, 19.0][v_i]
-                    for diet in diets:
-                        px = base_price[diet] + yr_infl + season + zone_freight[g] + v_prem + float(rng_d.normal(0.0, 28.0))
-                        fcr = base_fcr[diet] + float(rng_d.normal(0.0, 0.055))
-                        lipid = (34.5 if "HIGH_OIL" in diet else 29.2) + float(rng_d.normal(0.0, 1.1))
-                        tonnes = float(rng_d.lognormal(math.log(145.0), 0.34))
-                        feed_rows.append([
-                            ym, g, vend, diet,
-                            f"{px:.2f}", f"{max(0.95, fcr):.3f}", f"{lipid:.1f}", f"{tonnes:.1f}",
+            season = 22.0 * math.sin(2.0 * math.pi * (mo - 5) / 12.0)
+            for g in FLEETS:
+                for s_i, sup in enumerate(suppliers):
+                    s_prem = [-15.0, 6.0, 17.5][s_i]
+                    for gr in grades:
+                        scale = 1.0 if "JET" in gr else 2.2
+                        px = base_px[gr] + scale * (yr_trend + season + s_prem) + fleet_diff[g] + float(rng_d.normal(0.0, 19.0 * scale))
+                        visc = (1.42 if "JET" in gr else (5.12 if "STD" in gr else 5.38)) + float(rng_d.normal(0.0, 0.08))
+                        vol = float(rng_d.lognormal(math.log(620.0 if "JET" in gr else 18.0), 0.31))
+                        fuel_rows.append([
+                            ym, g, sup, gr,
+                            f"{px:.2f}", f"{max(0.8, visc):.3f}", f"{vol:.1f}",
                         ])
     _write_csv(
-        os.path.join(target_dir, F["dist_feed"]),
+        os.path.join(target_dir, F["dist_fuel"]),
         [
-            "year_month", "zone_code", "feed_supplier", "pellet_grade",
-            "delivered_usd_per_tonne", "biological_fcr", "crude_lipid_pct", "tonnes_delivered",
+            "year_month", "fleet_code", "fuel_vendor", "product_grade",
+            "delivered_eur_per_mt", "kinematic_viscosity_cst", "volume_mt",
         ],
-        feed_rows,
+        fuel_rows,
     )
 
-    # 2. fjord_surface_weather_buoys_2024_2026.csv (7,672 rows = 7 buoys x 1,096 days)
-    buoy_rows = []
-    lat_wind = {"CAL-01": 6.4, "ANC-02": 8.1, "QUE-03": 8.8, "CHA-04": 7.9, "MEL-05": 10.2, "CIS-06": 7.5, "AYS-07": 8.4}
+    # 2. regional_airfield_weather_2024_2026.csv (7,672 rows = 7 hubs x 1,096 days)
+    wx_rows = []
+    hub_wind = {"TOR-01": 4.9, "MXP-02": 5.3, "VCE-03": 7.6, "BLQ-04": 5.8, "GOA-05": 8.9, "VRN-06": 5.1, "TRS-07": 9.4}
     for d_idx in range(core.S2_DAYS):
         d_iso = WD.day_to_iso(d_idx)
         doy = d_idx % 365
-        winter = math.cos(2.0 * math.pi * (doy - 180) / 365.0)
-        synoptic_w = float(rng_d.normal(0.0, 1.8))
-        synoptic_p = float(rng_d.normal(0.0, 6.5))
-        for g in ZONES:
-            b_id = WD.ZONE_META[g]["buoy_id"]
-            wind = max(0.8, lat_wind[g] + 2.4 * winter + synoptic_w + float(rng_d.normal(0.0, 1.3)))
-            wave = max(0.15, 0.14 * wind + 0.18 * max(winter, 0.0) + float(rng_d.normal(0.0, 0.18)))
-            rain = max(0.0, (9.5 + 7.2 * winter) * float(rng_d.exponential(1.0)) if rng_d.random() < (0.58 + 0.18 * winter) else 0.0)
-            pres = 1013.4 - 4.8 * winter + synoptic_p + float(rng_d.normal(0.0, 1.9))
-            buoy_rows.append([
-                d_iso, b_id, g,
-                f"{wind:.2f}", f"{wave:.2f}", f"{rain:.1f}", f"{pres:.1f}",
+        summer = -math.cos(2.0 * math.pi * (doy - 15) / 365.0)
+        syn_w = float(rng_d.normal(0.0, 1.5))
+        syn_p = float(rng_d.normal(0.0, 5.8))
+        for g in FLEETS:
+            icao = WD.FLEET_META[g]["hub_icao"]
+            wind = max(0.5, hub_wind[g] - 1.3 * summer + syn_w + float(rng_d.normal(0.0, 1.2)))
+            xwind = max(0.2, wind * float(rng_d.uniform(0.32, 0.88)))
+            rh = float(np.clip(73.0 - 11.5 * summer + float(rng_d.normal(0.0, 7.8)), 22.0, 99.0))
+            pres = 1015.6 + 2.6 * summer + syn_p + float(rng_d.normal(0.0, 1.7))
+            wx_rows.append([
+                d_iso, icao, g,
+                f"{wind:.2f}", f"{xwind:.2f}", f"{rh:.1f}", f"{pres:.1f}",
             ])
     _write_csv(
-        os.path.join(target_dir, F["dist_buoys"]),
+        os.path.join(target_dir, F["dist_weather"]),
         [
-            "obs_date", "buoy_id", "zone_code",
-            "mean_wind_ms", "sig_wave_height_m", "daily_precip_mm", "sea_level_pressure_hpa",
+            "obs_date", "hub_icao", "fleet_code",
+            "mean_wind_kt", "max_crosswind_kt", "rel_humidity_pct", "qnh_pressure_hpa",
         ],
-        buoy_rows,
+        wx_rows,
     )
 
-    # 3. wellboat_charter_tariff_schedule_2024_2026.xlsx (distractor workbook)
+    # 3. spare_engine_transport_tariffs_2024_2026.xlsx (distractor workbook)
     wb = openpyxl.Workbook()
     ws1 = wb.active
-    ws1.title = "Vessel_Day_Rates"
-    h1 = ["tariff_year", "vessel_class", "well_capacity_m3", "base_day_rate_usd", "standby_rate_usd", "fuel_index_usd_mt"]
+    ws1.title = "Air_Ride_Haulage_Rates"
+    h1 = ["tariff_year", "stand_class", "max_payload_kg", "linehaul_eur_per_km", "escort_fee_eur", "diesel_surcharge_pct"]
     ws1.append(h1)
     _style_header(ws1, len(h1))
     classes = [
-        ("Coastal Live-Haul 1800", 1800, 16400, 9200),
-        ("Fjord Mid-Class 2600", 2600, 21800, 12100),
-        ("Deep-Channel Carrier 3400", 3400, 28900, 15600),
+        ("Regional Turboprop Cradle", 1850, 4.85, 620.0),
+        ("Narrowbody Fan Stand", 3400, 6.40, 940.0),
+        ("Industrial Core Transport Frame", 4900, 8.15, 1380.0),
     ]
-    for yr, infl, fuel in ((2024, 1.00, 742.0), (2025, 1.045, 768.0), (2026, 1.092, 795.0)):
-        for cname, cap, dr, sr in classes:
-            ws1.append([yr, cname, cap, round(dr * infl, 2), round(sr * infl, 2), fuel])
-    for i, w in enumerate([13, 28, 18, 20, 18, 18], 1):
+    for yr, infl, ds in ((2024, 1.00, 9.4), (2025, 1.042, 10.1), (2026, 1.086, 10.8)):
+        for cname, pay, kmr, esc in classes:
+            ws1.append([yr, cname, pay, round(kmr * infl, 2), round(esc * infl, 2), ds])
+    for i, w in enumerate([13, 32, 16, 20, 16, 20], 1):
         ws1.column_dimensions[get_column_letter(i)].width = w
 
-    ws2 = wb.create_sheet("Port_Surcharges")
-    h2 = ["port_name", "region", "berthing_fee_usd", "pilotage_fee_usd", "disinfection_turnaround_hrs"]
+    ws2 = wb.create_sheet("Hub_Handling_and_Customs")
+    h2 = ["hub_icao", "city", "crane_lift_eur", "bonded_storage_day_eur", "customs_clearance_hrs"]
     ws2.append(h2)
     _style_header(ws2, len(h2))
-    ports = [
-        ("Puerto Montt", "Los Lagos", 1480.0, 920.0, 6.5),
-        ("Castro", "Los Lagos", 1290.0, 840.0, 7.0),
-        ("Quellon", "Los Lagos", 1340.0, 875.0, 7.5),
-        ("Puerto Chacabuco", "Aysen", 1620.0, 1140.0, 8.0),
-        ("Puerto Cisnes", "Aysen", 1510.0, 1085.0, 8.5),
+    hubs = [
+        ("LIMF", "Torino", 1240.0, 290.0, 4.5),
+        ("LIMC", "Milano-Malpensa", 1490.0, 365.0, 5.0),
+        ("LIPZ", "Venezia", 1310.0, 315.0, 5.5),
+        ("LIPE", "Bologna", 1185.0, 280.0, 4.0),
+        ("LIMJ", "Genova", 1295.0, 305.0, 6.0),
+        ("LIPX", "Verona", 1160.0, 270.0, 4.5),
+        ("LIPQ", "Trieste", 1215.0, 285.0, 5.0),
     ]
-    for row in ports:
+    for row in hubs:
         ws2.append(list(row))
-    for i, w in enumerate([20, 14, 18, 18, 26], 1):
+    for i, w in enumerate([12, 18, 16, 24, 22], 1):
         ws2.column_dimensions[get_column_letter(i)].width = w
 
-    wb.save(os.path.join(target_dir, F["dist_tariffs"]))
+    wb.save(os.path.join(target_dir, F["dist_haulage"]))
 
 
 def write_all(target_dir):
@@ -515,5 +531,5 @@ def write_all(target_dir):
     write_step1_files(target_dir, s1_sim)
     write_step2_files(target_dir, s2_sim)
     write_step3_files(target_dir, s3_sim)
-    write_deployment_plan_xlsx(target_dir)
+    write_operating_plan_xlsx(target_dir)
     write_distractors(target_dir)
