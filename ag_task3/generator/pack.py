@@ -1,379 +1,496 @@
-"""Generate all CSV and XLSX input files for ag_task3/target/ strictly from core.simulate_world(SEED).
+#!/usr/bin/env python3
+"""Generate the 12 data/spreadsheet/distractor files for ag_task3 v2 (IRVEP Portugal) under target/."""
+from __future__ import annotations
 
-10 active CSV/XLSX/PDF files + 3 unlabelled distractors = 13 files across 3 formats (CSV, XLSX, PDF):
-  Active CSVs (7):
-    1. clinical_swab_register_2026.csv        (~30,750 rows: 29,400 FINAL + ~1,350 INTERIM, >20k CSV #1)
-    2. serology_dbs_survey_2026.csv           (~13,220 rows: 12,600 FINAL + ~620 INTERIM, >200pp CSV #2)
-    3. tripartite_paired_swabs_2026.csv       (4,500 paired tripartite diagnostic specimens)
-    4. wastewater_daily_surveillance_2026.csv (1,260 catchment-days with copies/mL vs copies/L plant unit drift)
-    5. interlab_transfer_aliquots_2026.csv    (108 blinded transfer-aliquot readings: 36 aliquots x 3 regional labs)
-    6. catchment_code_crosswalk.csv           (7 active + 2 retired historical DHB codes)
-    7. clinic_testing_summary_2026.csv        (monthly reconciled FINAL clinical swab control counts)
-  Active XLSX (1):
-    8. winter_surveillance_outlook_2027.xlsx  (Catchment_Outlook_2027 + Surveillance_Thresholds_2027)
-  Active PDFs (2, written by docs.py):
-    9. osph_surveillance_standard_2027.pdf    (Standard OSPH-SURV-2027, clean 1-page typography)
-   10. osph_winter_preparedness_brief_2027.pdf
-  Unlabelled Distractors (3):
-   11. hospital_bed_occupancy_2026.xlsx
-   12. ambulance_response_times_2026.csv
-   13. immunization_clinic_schedule_2026.pdf  (written by docs.py, distinct author Maddison Russell)
-"""
 import csv
 import datetime as dt
 import os
 import sys
+from zoneinfo import ZoneInfo
 
 import numpy as np
 import openpyxl
-from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from openpyxl.utils import get_column_letter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-WRITERS = os.path.join(os.path.dirname(os.path.dirname(HERE)), ".claude", "skills", "reduce-house-fixes", "scripts",
-                       "writers")
+TASK_DIR = os.path.dirname(HERE)
+REPO = os.path.dirname(TASK_DIR)
 sys.path.insert(0, HERE)
-sys.path.insert(0, WRITERS)
-import core as C  # noqa: E402
+sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "reduce-house-fixes", "scripts", "writers"))
+
+import core  # noqa: E402
 import postprocess  # noqa: E402
 
-ORG = "Otago & Southland Public Health Directorate"
-AS_OF = "2027-02-01"
-NZDT = dt.timezone(dt.timedelta(hours=13))
+LIS = ZoneInfo("Europe/Lisbon")
 
-PEOPLE = {
-    "director": "Andrew Enright",
-    "biostat": "Hamish Godfrey",
-    "epi": "Tessa Carter",
-    "ww": "Steven Kennedy",
-    "virology": "Paul Doyle",
-    "immun": "Maddison Russell",
+LEGACY_CODES = {
+    "NORT-POR": "ARS-01",
+    "CENT-COI": "ARS-02",
+    "LISB-TEJ": "ARS-03",
+    "ALEN-EVO": "ARS-04",
+    "ALGA-FAR": "ARS-05",
+    "BEIR-VIS": "ARS-06",
 }
 
-CATCH_META = {
-    "DUNE-01": ("OT-01", "Dunedin Metropolitan & Peninsula", "WWTP-TAHUNA", "LAB_NORTH"),
-    "INVE-02": ("SL-02", "Invercargill & Bluff Basin", "WWTP-CLIFTON", "LAB_SOUTH"),
-    "QUEE-03": ("OT-03", "Queenstown-Lakes & Wakatipu", "WWTP-SHOTOVER", "LAB_NORTH"),
-    "OAMA-04": ("OT-04", "Waitaki & Oamaru Coastal", "WWTP-OAMARU", "LAB_ALPINE"),
-    "CLUT-05": ("OT-05", "Clutha & Balclutha Valley", "WWTP-BALCLUTHA", "LAB_ALPINE"),
-    "GORE-06": ("SL-06", "Gore & Eastern Southland", "WWTP-MATAURA", "LAB_ALPINE"),
-    "FIOR-07": ("SL-07", "Fiordland & Western Southland", "WWTP-TEANAU", "LAB_SOUTH"),
+DISTRICT_META = {
+    "NORT-POR": ("Norte-Porto", "Porto", "ARS Norte", "SClinico-Core v4.2", dt.date(2020, 1, 1)),
+    "CENT-COI": ("Centro-Coimbra", "Coimbra", "ARS Centro", "SClinico-Core v4.2", dt.date(2022, 1, 1)),
+    "LISB-TEJ": ("Lisboa-Tejo", "Lisboa", "ARS Lisboa e Vale do Tejo", "SClinico-Core v4.2", dt.date(2020, 1, 1)),
+    "ALEN-EVO": ("Alentejo-Evora", "Evora", "ARS Alentejo", "SClinico-Core v4.2", dt.date(2022, 1, 1)),
+    "ALGA-FAR": ("Algarve-Faro", "Faro", "ARS Algarve", "SClinico-Core v4.2 (migrated from MedSul)", dt.date(2025, 7, 1)),
+    "BEIR-VIS": ("Beira-Viseu", "Viseu", "ARS Beira Interior", "SClinico-Core v4.2", dt.date(2020, 1, 1)),
 }
 
-# Two smaller regional wastewater laboratories export RNA concentrations in copies/L (1,000 x copies/mL)
-COPIES_PER_L_CATCHMENTS = {"OAMA-04", "GORE-06"}
-
-FILES = {
-    "swabs": "clinical_swab_register_2026.csv",
-    "serology": "serology_dbs_survey_2026.csv",
-    "tripartite": "tripartite_paired_swabs_2026.csv",
-    "wastewater": "wastewater_daily_surveillance_2026.csv",
-    "aliquots": "interlab_transfer_aliquots_2026.csv",
-    "xwalk": "catchment_code_crosswalk.csv",
-    "clinic_sum": "clinic_testing_summary_2026.csv",
-    "outlook_xlsx": "winter_surveillance_outlook_2027.xlsx",
-    "bed_xlsx": "hospital_bed_occupancy_2026.xlsx",
-    "ambulance_csv": "ambulance_response_times_2026.csv",
-}
-
-AGE_BANDS = ["0-14", "15-29", "30-49", "50-64", "65+"]
-NZ_HOLIDAYS_2026 = {
-    dt.date(2026, 4, 3), dt.date(2026, 4, 6), dt.date(2026, 4, 27),
-    dt.date(2026, 6, 1), dt.date(2026, 7, 10),
-}
+NAVY = "1B365D"
+SLATE = "475569"
+ICE = "EDF2F8"
+ZEBRA = "F8FAFC"
+BORDER_C = "CBD5E1"
+THIN = Side(style="thin", color=BORDER_C)
+BOX = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
 
 
-def _winter_dates_2026():
-    """180 consecutive southern-hemisphere respiratory surveillance days starting 2026-04-01."""
-    start = dt.date(2026, 4, 1)
-    return [start + dt.timedelta(days=i) for i in range(C.N_DAYS)]
+def _fmt_date(d: dt.date, slash: bool) -> str:
+    return d.strftime("%d/%m/%Y") if slash else d.isoformat()
 
 
-def _nz_business_dates(d_start, d_end):
-    out = []
-    cur = d_start
-    while cur <= d_end:
-        if cur.weekday() < 5 and cur not in NZ_HOLIDAYS_2026:
-            out.append(cur)
-        cur += dt.timedelta(days=1)
-    return out
-
-
-def _fmt_date(d, legacy_nz=False):
-    return d.strftime("%d/%m/%Y") if legacy_nz else d.isoformat()
-
-
-def _write_csv(path, headers, rows):
+def _write_csv(path: str, headers: list[str], rows: list[list]) -> None:
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(headers)
         w.writerows(rows)
 
 
-def _style_sheet(ws, widths):
-    hdr_fill = PatternFill("solid", fgColor="1B4332")
-    hdr_font = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
-    for cell in ws[1]:
-        cell.fill = hdr_fill
-        cell.font = hdr_font
-        cell.alignment = Alignment(horizontal="center", vertical="center")
-    for idx, w in enumerate(widths, 1):
-        ws.column_dimensions[openpyxl.utils.get_column_letter(idx)].width = w
-    ws.freeze_panes = "A2"
-
-
-def write_all(out_dir, data):
-    rng = np.random.default_rng(C.SEED + 501)
-    season_dates = _winter_dates_2026()
-    biz_dates = _nz_business_dates(dt.date(2026, 4, 1), dt.date(2026, 9, 27))
-
-    # 1. catchment_code_crosswalk.csv
-    xrows = []
-    for c in C.CATCHMENTS:
-        leg, name, wwtp, lab = CATCH_META[c]
-        xrows.append([c, leg, name, lab, wwtp, f"{C.POP_K[c]:.1f}", "ACTIVE"])
-    xrows.append(["OTAG-98", "OT-98", "Central Otago Legacy Board (Merged 2023)", "LAB_NORTH", "WWTP-LEGACY1", "0.0", "RETIRED"])
-    xrows.append(["SOUT-99", "SL-99", "Southland Rural Legacy Board (Merged 2023)", "LAB_SOUTH", "WWTP-LEGACY2", "0.0", "RETIRED"])
-    _write_csv(
-        os.path.join(out_dir, FILES["xwalk"]),
-        ["catchment_id", "legacy_dhb_code", "catchment_name", "regional_serology_lab",
-         "wastewater_plant_id", "resident_population_k", "status"],
-        xrows,
-    )
-
-    # 2. clinical_swab_register_2026.csv (29,400 FINAL rows + ~1,350 INTERIM amendments)
-    swab_rows = []
-    clinic_counts = {}
-    spec_seq = 100001
-    for c in C.CATCHMENTS:
-        sc = data["s1"][c]
-        leg = CATCH_META[c][0]
-        n_plat = sc["n_plat"]
-        k_pos = sc["k_pos"]
-        for p_idx, pname in enumerate(C.PLATFORMS):
-            n_p = int(n_plat[p_idx])
-            k_p = int(k_pos[p_idx])
-            outcomes = np.zeros(n_p, dtype=int)
-            outcomes[:k_p] = 1
-            rng.shuffle(outcomes)
-            d_idxs = rng.integers(0, len(season_dates), size=n_p)
-            for i in range(n_p):
-                d = season_dates[int(d_idxs[i])]
-                use_leg = d < dt.date(2026, 6, 1)
-                ccode = leg if use_leg else c
-                dstr = _fmt_date(d, legacy_nz=use_leg)
-                cid = f"CLN-{c[:4]}-{int(rng.integers(1, 7)):02d}"
-                age_b = AGE_BANDS[int(rng.integers(0, len(AGE_BANDS)))]
-                pos_flag = "Y" if outcomes[i] == 1 else "N"
-                sid = f"SWB-2026-{spec_seq:06d}"
-                spec_seq += 1
-                swab_rows.append([sid, dstr, ccode, cid, pname, pos_flag, age_b, "FINAL"])
-                ym = d.strftime("%Y-%m")
-                key = (ym, c, pname)
-                if key not in clinic_counts:
-                    clinic_counts[key] = [0, 0]
-                clinic_counts[key][0] += 1
-                clinic_counts[key][1] += int(outcomes[i])
-
-                # ~4.6% superseded INTERIM preliminary assay rows (different preliminary result/timestamp)
-                if rng.random() < 0.046:
-                    alt_flag = "N" if pos_flag == "Y" else "Y"
-                    swab_rows.append([f"{sid}-INT", dstr, ccode, cid, pname, alt_flag, age_b, "INTERIM"])
-
-    rng.shuffle(swab_rows)
-    _write_csv(
-        os.path.join(out_dir, FILES["swabs"]),
-        ["specimen_id", "collection_date", "catchment_code", "clinic_id",
-         "diagnostic_platform", "swab_result_positive", "patient_age_band", "record_status"],
-        swab_rows,
-    )
-
-    # 3. clinic_testing_summary_2026.csv (monthly FINAL control totals)
-    sum_rows = []
-    for (ym, c, pname) in sorted(clinic_counts.keys()):
-        nt, kp = clinic_counts[(ym, c, pname)]
-        sum_rows.append([ym, c, pname, nt, kp, f"{kp / max(1, nt):.4f}"])
-    _write_csv(
-        os.path.join(out_dir, FILES["clinic_sum"]),
-        ["collection_month", "catchment_id", "diagnostic_platform", "final_swabs_tested",
-         "final_positive_swabs", "observed_positivity_rate"],
-        sum_rows,
-    )
-
-    # 4. tripartite_paired_swabs_2026.csv (exact 4,500 rows matching data["tri_counts"])
-    strata_names = ["STRATUM_LOW", "STRATUM_MID", "STRATUM_HIGH"]
-    tri_rows = []
-    tseq = 50001
-    for s_i, sname in enumerate(strata_names):
-        counts_8 = data["tri_counts"][s_i].astype(int)
-        for cell_idx in range(8):
-            y0 = "Y" if ((cell_idx >> 2) & 1) else "N"
-            y1 = "Y" if ((cell_idx >> 1) & 1) else "N"
-            y2 = "Y" if (cell_idx & 1) else "N"
-            for _ in range(int(counts_8[cell_idx])):
-                d = biz_dates[int(rng.integers(0, len(biz_dates)))]
-                site = f"SENT-{s_i + 1:02d}-{int(rng.integers(1, 5)):02d}"
-                tri_rows.append([
-                    f"TRI-2026-{tseq:05d}", d.isoformat(), sname, site, y0, y1, y2,
-                ])
-                tseq += 1
-    rng.shuffle(tri_rows)
-    _write_csv(
-        os.path.join(out_dir, FILES["tripartite"]),
-        ["paired_sample_id", "collection_date", "prevalence_stratum", "sentinel_site_id",
-         "fast_ag_positive", "multiplex_positive", "sentinel_pcr_positive"],
-        tri_rows,
-    )
-
-    # 5. wastewater_daily_surveillance_2026.csv (1,260 rows: 7 catchments x 180 days)
-    ww_rows = []
-    wseq = 20001
-    for c in C.CATCHMENTS:
-        sc = data["s2"][c]
-        leg, _, wwtp, _ = CATCH_META[c]
-        in_liters = c in COPIES_PER_L_CATCHMENTS
-        for t_i, d in enumerate(season_dates):
-            use_leg = d < dt.date(2026, 6, 1)
-            ccode = leg if use_leg else c
-            dstr = _fmt_date(d, legacy_nz=use_leg)
-            c_ml = float(sc["c_obs"][t_i])
-            conc = c_ml * 1000.0 if in_liters else c_ml
-            unit = "copies/L" if in_liters else "copies/mL"
-            q_dry = float(sc["q_dry"])
-            q_obs = float(sc["q_obs"][t_i])
-            rain_mm = max(0.0, (q_obs / q_dry - 1.0) * 18.5 + float(rng.normal(0.0, 1.4)))
-            ww_rows.append([
-                f"WW-2026-{wseq:05d}", dstr, ccode, wwtp,
-                f"{conc:.4f}", unit, f"{q_obs:.4f}", f"{q_dry:.4f}", f"{rain_mm:.1f}",
-            ])
-            wseq += 1
-    rng.shuffle(ww_rows)
-    _write_csv(
-        os.path.join(out_dir, FILES["wastewater"]),
-        ["sample_id", "sample_date", "catchment_code", "plant_id",
-         "rna_concentration", "rna_unit", "inflow_mld", "dry_weather_flow_mld", "rainfall_mm"],
-        ww_rows,
-    )
-
-    # 6. serology_dbs_survey_2026.csv (12,600 FINAL rows + ~620 INTERIM rows)
-    sero_rows = []
-    sseq = 300001
-    for c in C.CATCHMENTS:
-        sc = data["s3"][c]
-        leg, _, _, lab = CATCH_META[c]
-        y_vals = sc["y_lab"]
-        for i, yv in enumerate(y_vals):
-            d = biz_dates[int(rng.integers(0, len(biz_dates)))]
-            use_leg = d < dt.date(2026, 6, 1)
-            ccode = leg if use_leg else c
-            dstr = _fmt_date(d, legacy_nz=use_leg)
-            age_b = AGE_BANDS[int(rng.integers(0, len(AGE_BANDS)))]
-            cid = f"DBS-2026-{sseq:06d}"
-            sseq += 1
-            sero_rows.append([cid, dstr, ccode, lab, f"{float(yv):.5f}", age_b, "FINAL"])
-            if rng.random() < 0.049:
-                sero_rows.append([f"{cid}-INT", dstr, ccode, lab,
-                                  f"{float(yv) + float(rng.normal(0.0, 0.12)):.5f}", age_b, "INTERIM"])
-    rng.shuffle(sero_rows)
-    _write_csv(
-        os.path.join(out_dir, FILES["serology"]),
-        ["dbs_card_id", "collection_date", "catchment_code", "processing_lab_id",
-         "igg_raw_od_iu_ml", "participant_age_band", "record_status"],
-        sero_rows,
-    )
-
-    # 7. interlab_transfer_aliquots_2026.csv (108 rows: 36 aliquots x 3 regional labs)
-    aliq_rows = []
-    x_ref = data["aliq_ref"]
-    y_obs = data["aliq_obs"]
-    panel_dates = [dt.date(2026, 5, 14), dt.date(2026, 7, 16), dt.date(2026, 9, 10)]
-    for a_i in range(len(x_ref)):
-        batch_id = f"EQA-2026-B{(a_i // 12) + 1:02d}"
-        pdate = panel_dates[a_i // 12].isoformat()
-        aid = f"ALQ-{a_i + 1:03d}"
-        for l_i, lname in enumerate(C.LABS):
-            aliq_rows.append([
-                batch_id, aid, pdate, f"{float(x_ref[a_i]):.5f}", lname, f"{float(y_obs[l_i, a_i]):.5f}",
-            ])
-    rng.shuffle(aliq_rows)
-    _write_csv(
-        os.path.join(out_dir, FILES["aliquots"]),
-        ["aliquot_batch_id", "aliquot_id", "panel_date", "national_ref_iu_ml",
-         "regional_lab_id", "lab_measured_iu_ml"],
-        aliq_rows,
-    )
-
-    # 8. winter_surveillance_outlook_2027.xlsx (Active outlook + policy thresholds)
+def _save_styled_xlsx(path: str, sheet_title: str, headers: list[str], rows: list[list],
+                      col_widths: list[int], author: str, created: dt.datetime,
+                      num_fmts: dict[int, str] | None = None) -> None:
     wb = openpyxl.Workbook()
-    ws1 = wb.active
-    ws1.title = "Catchment_Outlook_2027"
-    ws1.append([
-        "catchment_id", "catchment_name", "resident_population_k",
-        "projected_swab_rate_2027", "ww_winter_mult_2027", "sero_scale_2027", "regional_serology_lab",
-    ])
-    for c in C.CATCHMENTS:
-        cp = C.CATCH_PARAMS[c]
-        _, cname, _, lab = CATCH_META[c]
-        ws1.append([
-            c, cname, float(C.POP_K[c]), float(cp["swab_rate_2027"]),
-            float(cp["ww_mult_2027"]), float(cp["sero_scale_2027"]), lab,
+    ws = wb.active
+    ws.title = sheet_title
+    ws.views.sheetView[0].showGridLines = True
+    hdr_fill = PatternFill("solid", fgColor=NAVY)
+    z_fill = PatternFill("solid", fgColor=ZEBRA)
+    hdr_font = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
+    body_font = Font(name="Calibri", size=10, color="1E293B")
+
+    for ci, h in enumerate(headers, start=1):
+        c = ws.cell(row=1, column=ci, value=h)
+        c.fill = hdr_fill
+        c.font = hdr_font
+        c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+        c.border = BOX
+    ws.row_dimensions[1].height = 24
+
+    for ri, row in enumerate(rows, start=2):
+        for ci, val in enumerate(row, start=1):
+            c = ws.cell(row=ri, column=ci, value=val)
+            c.font = body_font
+            c.border = BOX
+            if ri % 2 == 1:
+                c.fill = z_fill
+            if num_fmts and ci in num_fmts:
+                c.number_format = num_fmts[ci]
+            if isinstance(val, (int, float)):
+                c.alignment = Alignment(horizontal="right", vertical="center")
+            else:
+                c.alignment = Alignment(horizontal="left", vertical="center")
+        ws.row_dimensions[ri].height = 19
+
+    for ci, w in enumerate(col_widths, start=1):
+        ws.column_dimensions[get_column_letter(ci)].width = w
+    ws.freeze_panes = "A2"
+    wb.save(path)
+    iso_ts = created.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    postprocess.normalize_ooxml(
+        path,
+        creator=author,
+        last_by=author,
+        created=iso_ts,
+        modified=iso_ts,
+        title=sheet_title.replace("_", " "),
+        excel=True,
+        company="Instituto Regional de Vigilancia Epidemiologica de Portugal",
+    )
+
+
+def generate_pack(target_dir: str) -> dict:
+    os.makedirs(target_dir, exist_ok=True)
+    # Generate core mathematical panels with decoupled deterministic RNGs
+    d1 = core.generate_step1_data(core.SEED + 101)
+    d2 = core.generate_step2_data(core.SEED + 202)
+    d3 = core.generate_step3_data(core.SEED + 303)
+    rng_m = np.random.default_rng(core.SEED + 404)  # decoupled mess/shuffle/distractor RNG
+
+    # 1. district_code_crosswalk.csv
+    cw_rows = []
+    for idx, d in enumerate(core.DISTRICTS, start=1):
+        dname, city, legacy_org, _, _ = DISTRICT_META[d]
+        cw_rows.append([
+            LEGACY_CODES[d], d, dname, city, legacy_org, "2025-01-01",
+            "Regional health authority code replaced by canonical IRVEP district identifier on 1 Jan 2025",
         ])
-    _style_sheet(ws1, [14, 34, 22, 24, 20, 18, 22])
-
-    ws2 = wb.create_sheet("Surveillance_Thresholds_2027")
-    ws2.append(["parameter_code", "description", "value", "unit"])
-    ws2.append(["TIER_ALERT_MIN", "Outbreak Alert intervention tier lower bound (inclusive)", 95.0, "cases_per_100k"])
-    ws2.append(["TIER_WATCH_MIN", "Elevated Watch intervention tier lower bound (inclusive)", 60.0, "cases_per_100k"])
-    ws2.append(["SERO_REF_CUTOFF_IU_ML", "National Reference IgG seropositivity threshold", 1.65, "IU_per_mL"])
-    ws2.append(["PEAK_WW_TOP_DAYS", "Peak winter subclinical wastewater averaging window", 14, "top_days"])
-    _style_sheet(ws2, [24, 54, 14, 18])
-
-    out_xlsx = os.path.join(out_dir, FILES["outlook_xlsx"])
-    wb.save(out_xlsx)
-    postprocess.normalize_ooxml(
-        out_xlsx, PEOPLE["epi"], PEOPLE["director"],
-        "2027-01-12T08:15:00Z", "2027-01-24T04:41:12Z",
-        excel=True, company=ORG,
-    )
-
-    # 9. Distractor XLSX: hospital_bed_occupancy_2026.xlsx (unlabelled regional acute bed stats)
-    wb_d = openpyxl.Workbook()
-    wsd = wb_d.active
-    wsd.title = "Acute_Bed_Occupancy_2026"
-    wsd.append(["facility_code", "hospital_name", "catchment_id", "staffed_acute_beds",
-                "winter_mean_occupancy_pct", "icu_beds", "elective_deferrals_2026"])
-    hosp_rows = [
-        ("HOSP-DUN", "Dunedin Public Hospital", "DUNE-01", 388, 86.4, 22, 142),
-        ("HOSP-INV", "Southland Hospital Kew", "INVE-02", 174, 82.9, 10, 68),
-        ("HOSP-QST", "Lakes District Hospital", "QUEE-03", 42, 79.1, 4, 19),
-        ("HOSP-OAM", "Oamaru Community Hospital", "OAMA-04", 36, 77.5, 2, 14),
-        ("HOSP-BAL", "Clutha Health First", "CLUT-05", 24, 74.2, 2, 11),
-        ("HOSP-GOR", "Gore Health Hospital", "GORE-06", 20, 71.8, 2, 9),
-        ("HOSP-TEA", "Fiordland Medical Centre", "FIOR-07", 14, 68.5, 1, 6),
-    ]
-    for hr in hosp_rows:
-        wsd.append(list(hr))
-    _style_sheet(wsd, [14, 28, 14, 20, 24, 12, 22])
-    bed_xlsx = os.path.join(out_dir, FILES["bed_xlsx"])
-    wb_d.save(bed_xlsx)
-    postprocess.normalize_ooxml(
-        bed_xlsx, PEOPLE["virology"], PEOPLE["director"],
-        "2027-01-08T03:10:00Z", "2027-01-19T02:22:05Z",
-        excel=True, company=ORG,
-    )
-
-    # 10. Distractor CSV: ambulance_response_times_2026.csv (2,500 independent dispatch logs)
-    amb_rows = []
-    priorities = ["PURPLE", "RED", "ORANGE", "GREEN"]
-    for i in range(2500):
-        d = season_dates[int(rng.integers(0, len(season_dates)))]
-        c = C.CATCHMENTS[int(rng.integers(0, len(C.CATCHMENTS)))]
-        pr = priorities[int(rng.choice([0, 1, 2, 3], p=[0.04, 0.24, 0.44, 0.28]))]
-        resp_min = round(float(rng.gamma(4.2, 2.8) + (4.5 if c in ("FIOR-07", "CLUT-05") else 0.0)), 1)
-        amb_rows.append([f"AMB-2026-{i + 1:05d}", d.isoformat(), c, pr, f"{resp_min:.1f}",
-                         "Y" if resp_min <= 15.0 else "N"])
     _write_csv(
-        os.path.join(out_dir, FILES["ambulance_csv"]),
-        ["dispatch_id", "dispatch_date", "catchment_id", "triage_priority",
-         "response_minutes", "sla_met"],
-        amb_rows,
+        os.path.join(target_dir, "district_code_crosswalk.csv"),
+        ["legacy_district_code", "canonical_district_code", "district_name", "hub_city",
+         "former_authority", "cutover_date", "mapping_note"],
+        cw_rows,
     )
+
+    # 2. surveillance_district_roster_2027.xlsx (6 ACTIVE_2027 + 2 DRAFT_2026)
+    roster_rows = []
+    for idx, d in enumerate(core.DISTRICTS, start=1):
+        dname, city, _, _, _ = DISTRICT_META[d]
+        roster_rows.append([
+            f"IRV-2027-{idx:02d}", d, dname, city, "ACTIVE_2027",
+            int(d1["n_clinics"]), round(float(d2["pop_100k"][d]), 2), 90, "2026-12-31",
+            "Approved 2027 winter-spring surveillance catchment schedule",
+        ])
+    # Two superseded DRAFT_2026 rows
+    roster_rows.append([
+        "IRV-2026-D01", "LISB-TEJ", "Lisboa-Tejo", "Lisboa", "DRAFT_2026",
+        22, 1.48, 85, "2026-09-15", "Superseded preliminary September 2026 draft catchment schedule",
+    ])
+    roster_rows.append([
+        "IRV-2026-D02", "BEIR-VIS", "Beira-Viseu", "Viseu", "DRAFT_2026",
+        20, 1.05, 85, "2026-09-15", "Superseded preliminary September 2026 draft catchment schedule",
+    ])
+    _save_styled_xlsx(
+        os.path.join(target_dir, "surveillance_district_roster_2027.xlsx"),
+        "District_Roster_2027",
+        ["roster_id", "district_code", "district_name", "hub_city", "status",
+         "sentinel_clinics_active", "enrolled_catchment_pop_100k", "stage2_activation_line",
+         "effective_date", "schedule_note"],
+        roster_rows,
+        [15, 14, 18, 13, 14, 22, 26, 22, 14, 48],
+        author="Bernardo Faria",
+        created=dt.datetime(2026, 12, 18, 10, 22, 14, tzinfo=LIS),
+        num_fmts={6: "#,##0", 7: "0.00", 8: "0"},
+    )
+
+    # 3. interdistrict_referral_flow_matrix_2026.csv
+    W = d1["W"]
+    flow_rows = []
+    for i, dest in enumerate(core.DISTRICTS):
+        for j, orig in enumerate(core.DISTRICTS):
+            w_val = float(W[i, j])
+            if i == j:
+                ctype = "INTERNAL_SELF"
+            elif w_val >= 0.40:
+                ctype = "PRIMARY_RAIL_AND_TERTIARY_REFERRAL"
+            elif w_val >= 0.05:
+                ctype = "REGIONAL_COMMUTER_CORRIDOR"
+            elif w_val > 0.0:
+                ctype = "SECONDARY_INTERCHANGE"
+            else:
+                ctype = "NO_DIRECT_CORRIDOR"
+            flow_rows.append([dest, orig, f"{w_val:.4f}", ctype, "2026-11-30"])
+    _write_csv(
+        os.path.join(target_dir, "interdistrict_referral_flow_matrix_2026.csv"),
+        ["destination_district", "origin_district", "referral_flow_weight", "corridor_class", "calibration_date"],
+        flow_rows,
+    )
+
+    # 4. clinic_weekly_syndromic_panel_2024_2026.csv (22,464 clean + 160 exact replays = 22,624, shuffled)
+    Y_cl = d1["Y_clinic"]
+    n_w, n_d, n_cl = Y_cl.shape
+    base_wk_end = dt.date(2024, 1, 7)
+    s1_rows = []
+    obs_seq = 100001
+    for t in range(n_w):
+        yr = 2024 + (t // 52)
+        ew = (t % 52) + 1
+        w_end = min(base_wk_end + dt.timedelta(days=7 * t), dt.date(2026, 12, 31))
+        for di, d in enumerate(core.DISTRICTS):
+            d_code = LEGACY_CODES[d] if yr == 2024 else d
+            for ci in range(n_cl):
+                slash = bool(rng_m.random() < 0.26)
+                s1_rows.append([
+                    f"SYN-{obs_seq:06d}",
+                    d_code,
+                    f"CLN-{di * n_cl + ci + 1:03d}",
+                    yr,
+                    ew,
+                    t,
+                    _fmt_date(w_end, slash),
+                    f"{float(Y_cl[t, di, ci]):.4f}",
+                ])
+                obs_seq += 1
+    dup_idx1 = rng_m.choice(len(s1_rows), size=160, replace=False)
+    for idx in dup_idx1:
+        s1_rows.append(list(s1_rows[int(idx)]))
+    perm1 = rng_m.permutation(len(s1_rows))
+    s1_rows = [s1_rows[int(i)] for i in perm1]
+    _write_csv(
+        os.path.join(target_dir, "clinic_weekly_syndromic_panel_2024_2026.csv"),
+        ["syndromic_obs_id", "district_code", "clinic_id", "epi_year", "epi_week",
+         "week_index", "week_end_date", "excess_rate_per_100k"],
+        s1_rows,
+    )
+
+    # 5. ehr_platform_cutover_log_2026.csv
+    cut_rows = []
+    for d in core.DISTRICTS:
+        dname, _, _, vendor, cdate = DISTRICT_META[d]
+        cmo = int(d2["cutover_mo"][d])
+        cut_rows.append([
+            d, dname, vendor, cdate.isoformat(), cmo,
+            f"{float(d2['pop_100k'][d]):.2f}",
+        ])
+    _write_csv(
+        os.path.join(target_dir, "ehr_platform_cutover_log_2026.csv"),
+        ["district_code", "district_name", "ehr_platform", "cutover_date",
+         "cutover_month_index", "enrolled_catchment_pop_100k"],
+        cut_rows,
+    )
+
+    # 6. ehr_patient_encounter_history_2020_2026.csv (clean + 100 exact replays, shuffled)
+    syndrome_groups = ["RESP_ACUTE_UPPER", "RESP_LOWER_BRONCH", "GASTRO_ENTERIC", "FEBRILE_VIRAL"]
+    s2_rows = []
+    enc_seq = 500001
+    for (pid, d, tier, mo) in d2["encounters"]:
+        yr = 2020 + (mo // 12)
+        m_of_yr = (mo % 12) + 1
+        max_day = 28 if m_of_yr == 2 else (30 if m_of_yr in (4, 6, 9, 11) else 31)
+        day = int(rng_m.integers(1, max_day + 1))
+        edate = dt.date(yr, m_of_yr, day)
+        d_code = LEGACY_CODES[d] if yr <= 2024 else d
+        slash = bool(rng_m.random() < 0.25)
+        synd = str(syndrome_groups[int(rng_m.integers(0, len(syndrome_groups)))])
+        s2_rows.append([
+            f"ENC-{enc_seq:06d}",
+            pid,
+            d_code,
+            tier,
+            _fmt_date(edate, slash),
+            int(mo),
+            synd,
+        ])
+        enc_seq += 1
+    dup_idx2 = rng_m.choice(len(s2_rows), size=100, replace=False)
+    for idx in dup_idx2:
+        s2_rows.append(list(s2_rows[int(idx)]))
+    perm2 = rng_m.permutation(len(s2_rows))
+    s2_rows = [s2_rows[int(i)] for i in perm2]
+    _write_csv(
+        os.path.join(target_dir, "ehr_patient_encounter_history_2020_2026.csv"),
+        ["encounter_id", "patient_id", "district_code", "clinical_risk_tier",
+         "encounter_date", "month_index", "icd_syndrome_group"],
+        s2_rows,
+    )
+
+    # 7. sentinel_exposure_surveillance_2024_2026.csv (18,000 clean + 160 exact replays = 18,160, shuffled)
+    main3 = d3["main"]
+    s3_rows = []
+    n_main = len(main3["y"])
+    for i in range(n_main):
+        yr = int(main3["yr"][i])
+        wk = int(main3["wk"][i])
+        d = str(main3["d"][i])
+        tier = str(main3["tier"][i])
+        d_code = LEGACY_CODES[d] if yr == 2024 else d
+        sdate = min(dt.date(yr, 1, 1) + dt.timedelta(days=7 * (wk - 1) + int(rng_m.integers(0, 6))), dt.date(yr, 12, 30))
+        slash = bool(rng_m.random() < 0.25)
+        s3_rows.append([
+            f"SNT-{200001 + i:06d}",
+            d_code,
+            yr,
+            wk,
+            _fmt_date(sdate, slash),
+            tier,
+            f"{float(main3['w'][i]):.5f}",
+            f"{float(main3['y'][i]):.4f}",
+        ])
+    dup_idx3 = rng_m.choice(len(s3_rows), size=160, replace=False)
+    for idx in dup_idx3:
+        s3_rows.append(list(s3_rows[int(idx)]))
+    perm3 = rng_m.permutation(len(s3_rows))
+    s3_rows = [s3_rows[int(i)] for i in perm3]
+    _write_csv(
+        os.path.join(target_dir, "sentinel_exposure_surveillance_2024_2026.csv"),
+        ["sentinel_obs_id", "district_code", "calendar_year", "epi_week",
+         "sample_date", "assay_platform", "sentinel_reading", "observed_excess_incidence"],
+        s3_rows,
+    )
+
+    # 8. paired_assay_qc_panel_2025_2026.csv (2,400 clean + 40 exact replays = 2,440, shuffled)
+    rep3 = d3["rep"]
+    rep_rows = []
+    n_rep = len(rep3["y"])
+    for i in range(n_rep):
+        yr = int(rep3["yr"][i])
+        wk = int(rep3["wk"][i])
+        d = str(rep3["d"][i])
+        tier = str(rep3["tier"][i])
+        sdate = min(dt.date(yr, 1, 1) + dt.timedelta(days=7 * (wk - 1) + int(rng_m.integers(0, 6))), dt.date(yr, 12, 30))
+        slash = bool(rng_m.random() < 0.24)
+        rep_rows.append([
+            f"REP-{800001 + i:06d}",
+            d,
+            yr,
+            wk,
+            _fmt_date(sdate, slash),
+            tier,
+            f"{float(rep3['w1'][i]):.5f}",
+            f"{float(rep3['w2'][i]):.5f}",
+            f"{float(rep3['y'][i]):.4f}",
+        ])
+    dup_idx4 = rng_m.choice(len(rep_rows), size=40, replace=False)
+    for idx in dup_idx4:
+        rep_rows.append(list(rep_rows[int(idx)]))
+    perm4 = rng_m.permutation(len(rep_rows))
+    rep_rows = [rep_rows[int(i)] for i in perm4]
+    _write_csv(
+        os.path.join(target_dir, "paired_assay_qc_panel_2025_2026.csv"),
+        ["replicate_pair_id", "district_code", "calendar_year", "epi_week",
+         "sample_date", "assay_platform", "reading_split_a", "reading_split_b",
+         "observed_excess_incidence"],
+        rep_rows,
+    )
+
+    # 9. environmental_outlook_2027.xlsx (6 ACTIVE_2027 + 2 DRAFT_2026)
+    out_rows = []
+    for idx, d in enumerate(core.DISTRICTS, start=1):
+        dname = core.DISTRICT_NAMES[d]
+        out_rows.append([
+            f"ENV-2027-{idx:02d}", d, dname, "ACTIVE_2027",
+            round(float(d3["outlook_2027"][d]), 3), "2026-12-20",
+            "Approved 2027 winter-spring standardized environmental sentinel load outlook",
+        ])
+    out_rows.append([
+        "ENV-2026-D01", "ALEN-EVO", "Alentejo-Evora", "DRAFT_2026",
+        0.550, "2026-09-10", "Superseded September 2026 preliminary outlook draft",
+    ])
+    out_rows.append([
+        "ENV-2026-D02", "ALGA-FAR", "Algarve-Faro", "DRAFT_2026",
+        0.920, "2026-09-10", "Superseded September 2026 preliminary outlook draft",
+    ])
+    _save_styled_xlsx(
+        os.path.join(target_dir, "environmental_outlook_2027.xlsx"),
+        "Environmental_Outlook_2027",
+        ["outlook_id", "district_code", "district_name", "status",
+         "outlook_sentinel_load_2027", "forecast_as_of", "outlook_note"],
+        out_rows,
+        [15, 14, 18, 14, 26, 15, 52],
+        author="Sara Correia",
+        created=dt.datetime(2026, 12, 22, 14, 18, 32, tzinfo=LIS),
+        num_fmts={5: "0.000"},
+    )
+
+    # 10. historical_surveillance_bulletin_2024_2026.xlsx (exact observed clinic-panel means, alphabetical)
+    bul_rows = []
+    pat_seen: dict[str, tuple[str, list[int]]] = {}
+    for (pid, d, _, mo) in d2["encounters"]:
+        pat_seen.setdefault(pid, (d, []))[1].append(mo)
+    for d in sorted(core.DISTRICTS):
+        di = core.DISTRICTS.index(d)
+        obs_24 = float(np.mean(Y_cl[0:52, di, :]))
+        obs_25 = float(np.mean(Y_cl[52:104, di, :]))
+        obs_26 = float(np.mean(Y_cl[104:156, di, :]))
+        ehr_26_all = sum(1 for _, (dd, mos) in pat_seen.items() if dd == d and any(72 <= m <= 83 for m in mos))
+        md = main3["d"] == d
+        mean_sent_w = float(np.mean(main3["w"][md]))
+        mean_sent_y = float(np.mean(main3["y"][md]))
+        bul_rows.append([
+            d, core.DISTRICT_NAMES[d],
+            round(obs_24, 2), round(obs_25, 2), round(obs_26, 2),
+            int(ehr_26_all), round(mean_sent_w, 3), round(mean_sent_y, 2),
+        ])
+    _save_styled_xlsx(
+        os.path.join(target_dir, "historical_surveillance_bulletin_2024_2026.xlsx"),
+        "Surveillance_Bulletin_2024_2026",
+        ["district_code", "district_name", "observed_syndromic_mean_2024", "observed_syndromic_mean_2025",
+         "observed_syndromic_mean_2026", "total_2026_ehr_patients_seen",
+         "mean_sentinel_reading_24_26", "mean_observed_sentinel_inc_24_26"],
+        bul_rows,
+        [14, 18, 26, 26, 26, 26, 26, 28],
+        author="Edgar Paiva",
+        created=dt.datetime(2026, 12, 29, 11, 40, 18, tzinfo=LIS),
+        num_fmts={3: "0.00", 4: "0.00", 5: "0.00", 6: "#,##0", 7: "0.000", 8: "0.00"},
+    )
+
+    # 11. Distractor CSV: hospital_canteen_procurement_2026.csv (240 chronological rows, matched supplier categories)
+    sup_cat = [
+        ("Mercado do Bolhao Lda", "FRESH_PRODUCE"),
+        ("Frutas do Ribatejo SA", "FRESH_PRODUCE"),
+        ("Padaria Beira Alta Lda", "BAKERY_GRAIN"),
+        ("Lacticinios do Minho SA", "DAIRY_EGGS"),
+        ("Azeites Alentejanos Cooperativa", "OLIVE_OIL_DRY"),
+        ("Pescado da Costa Vicentina Lda", "POULTRY_FISH"),
+    ]
+    canteens = ["Porto Central Canteen", "Coimbra Wing B Mess", "Lisboa Tagus Kitchen",
+                "Evora Staff Dining", "Faro Regional Kitchen", "Viseu Clinic Cafeteria"]
+    can_raw = []
+    for i in range(240):
+        mo = (i % 12) + 1
+        lo_d = 2 if mo == 1 else 1
+        hi_d = 23 if mo == 12 else (28 if mo == 2 else (30 if mo in (4, 6, 9, 11) else 31))
+        inv_date = dt.date(2026, mo, int(rng_m.integers(lo_d, hi_d + 1)))
+        cant = canteens[i % len(canteens)]
+        sup, cat = sup_cat[int(rng_m.integers(0, len(sup_cat)))]
+        qty = int(rng_m.integers(45, 380))
+        unit_eur = float(rng_m.uniform(1.80, 9.40))
+        can_raw.append((inv_date, cant, sup, cat, qty, unit_eur))
+    can_raw.sort(key=lambda x: (x[0], x[1]))
+    can_rows = [
+        [
+            f"CNT-2026-{i + 1:04d}", inv_date.isoformat(), cant, sup, cat,
+            qty, f"{unit_eur:.2f}", f"{qty * unit_eur:.2f}", "PAID",
+        ]
+        for i, (inv_date, cant, sup, cat, qty, unit_eur) in enumerate(can_raw)
+    ]
+    _write_csv(
+        os.path.join(target_dir, "hospital_canteen_procurement_2026.csv"),
+        ["invoice_id", "invoice_date", "canteen_facility", "supplier_name", "food_category",
+         "units_delivered", "unit_price_eur", "invoice_total_eur", "payment_status"],
+        can_rows,
+    )
+
+    # 12. Distractor XLSX: clinic_auxiliary_power_tests_2026.xlsx (72 monthly rows, staggered depot test dates)
+    gen_units = [
+        ("GEN-POR-01", "Porto Logistics Annex", 350),
+        ("GEN-COI-02", "Coimbra Storage Wing", 280),
+        ("GEN-LIS-03", "Lisboa Admin Hub", 420),
+        ("GEN-EVO-04", "Evora Operations Depot", 220),
+        ("GEN-FAR-05", "Faro Regional Depot", 250),
+        ("GEN-VIS-06", "Viseu Technical Block", 240),
+    ]
+    days_2026 = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+    gen_rows = []
+    for mo in range(1, 13):
+        cal_min = days_2026[mo - 1] * 1440
+        for gi, (g_id, site_nm, kw) in enumerate(gen_units):
+            test_day = 10 + ((gi * 2 + mo) % 12)
+            t_date = dt.date(2026, mo, min(test_day, days_2026[mo - 1]))
+            run_min = int(rng_m.integers(45, 75))
+            fuel_l = round(run_min * kw * 0.0042 + float(rng_m.uniform(1.0, 4.0)), 1)
+            outage_min = int(rng_m.choice([0, 0, 0, 0, 12, 18, 25]))
+            avail = round(100.0 * (cal_min - outage_min) / cal_min, 3)
+            gen_rows.append([
+                f"2026-{mo:02d}", t_date.isoformat(), g_id, site_nm, kw,
+                cal_min, run_min, fuel_l, outage_min, avail, "PASS",
+            ])
+    _save_styled_xlsx(
+        os.path.join(target_dir, "clinic_auxiliary_power_tests_2026.xlsx"),
+        "Generator_Load_Tests_2026",
+        ["billing_month", "test_date", "generator_id", "facility_name", "rated_kva",
+         "calendar_month_minutes", "load_test_minutes", "diesel_burned_litres",
+         "scheduled_maint_minutes", "availability_pct", "inspection_result"],
+        gen_rows,
+        [14, 13, 14, 24, 12, 22, 18, 20, 22, 16, 17],
+        author="Helena Sousa",
+        created=dt.datetime(2026, 12, 27, 15, 34, 22, tzinfo=LIS),
+        num_fmts={5: "#,##0", 6: "#,##0", 7: "#,##0", 8: "0.0", 9: "#,##0", 10: "0.000"},
+    )
+
+    return {
+        "s1_rows": len(s1_rows),
+        "s2_rows": len(s2_rows),
+        "s3_rows": len(s3_rows),
+        "rep_rows": len(rep_rows),
+    }
+
+
+if __name__ == "__main__":
+    out = generate_pack(os.path.join(TASK_DIR, "target"))
+    print("Generated ag_task3 pack:", out)

@@ -427,13 +427,15 @@ def parse_ledger(path):
             if not line.startswith("|"):
                 continue
             cells = [c.strip() for c in line.strip().strip("|").split("|")]
-            if len(cells) < 4 or not re.match(r"^\*?\*?\d+", cells[0]):
+            m_pref = re.match(r"^\*?\*?([a-z]+_task\d+)\b", cells[0])
+            m_num = re.match(r"^\*?\*?(\d+)", cells[0])
+            if len(cells) < 4 or not (m_pref or m_num):
                 continue
-            num = re.match(r"^\*?\*?(\d+)", cells[0]).group(1)
+            key = m_pref.group(1) if m_pref else ("task" + m_num.group(1))
             rec = dict(zip(cols, cells + [""] * (len(cols) - len(cells))))
             rec["variant"] = cells[0]
             rec["_clean"] = {k: re.sub(r"\*+", "", v).strip() for k, v in rec.items() if isinstance(v, str)}
-            rows["task" + num].append(rec)
+            rows[key].append(rec)
     return rows
 
 

@@ -1,12 +1,15 @@
-"""The Corran Harbour Authority around core.py's world: the people, the districts' codes and depots, each aid's number,
-name, structure details and lantern unit, the calendar helpers and the file names. Every array comes from
-core.world(core.SEED); nothing here moves a dial of the core. The texture drawn here (names, numbers, positions,
-characters) uses its own random streams, so it never touches the world's draws."""
+"""The Calder Approaches marine pollution unit's systems around core.py's world: the names and codes, the people, the
+satellites, the aircraft and the process each file's rows come from (the radar service's deliveries and re-processing,
+the scene catalogue, the matching runs, the verification flights, the patrols and the tracking log, the AIS transit
+counts). Nothing here sets a result: every quantity a step estimates is core.py's world.
+
+core.world() keeps each patrol's time inside the function, so WORLD() runs it once with a recording generator
+(the same draws, logged) and reads the patrol times and each find's patrol back from the log.
+"""
 import datetime as dt
+import functools
 import os
 import sys
-from functools import lru_cache
-from zoneinfo import ZoneInfo
 
 import numpy as np
 
@@ -14,141 +17,138 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import core as C  # noqa: E402
 
-ORG = "Corran Harbour Authority"
-TZ = ZoneInfo("Australia/Hobart")
 UTC = dt.timezone.utc
-PEOPLE = {"harbour_master": "Kevin Parker", "engineering": "Lisa Ramirez", "marine_services": "Sherry Reid"}
-CODE = {"Harbour Entrance": "HEN", "Main Channel": "MCH", "Inner Basin": "INB", "East Passage": "EPA",
-        "Marina Approach": "MAR", "North Arm": "NAR", "Kelp Bay": "KEL", "Outer Banks": "OBK", "Southern Reach": "SRE"}
-DEPOT = {"N": "Ketch Point", "S": "Swanwick"}
-CATEGORY = {0.2: 1, 1.0: 2, 3.0: 3}
-REC0 = dt.date(2019, 10, 1)
-FWD0 = dt.date(2027, 10, 1)
-CLIM0 = dt.date(1965, 10, 1)
+T0 = dt.datetime(2021, 1, 1, tzinfo=UTC)          # core.py's hour 0
+ORG = "Calder Aerial Surveillance Ltd"           # the contractor that flies the coastguard's surveillance
+AGENCY = "Calder Coastguard Agency"               # the coastguard, the contract's client
+CONTRACT = "CCA/AS/2020/04"
+SERVICE = "Northsat Ocean Services"
+AS_OF = "2027-01-12"
+PEOPLE = {"head": "Peter Blake", "ops": "Kate Reid", "analyst": "Graham Thomas"}
+KEYS = C.KEYS
+NAMES = C.NAMES
+
 FILES = {
-    "register": "aids_register.csv",
-    "faults": "fault_reports.csv",
-    "rounds": "inspection_rounds.csv",
-    "ais": "ais_passages_nightly.csv",
-    "telemetry": "lantern_telemetry.sqlite",
-    "lfaults": "lantern_faults.csv",
-    "solar": "solar_exposure_daily.csv",
-    "almanac": "harbour_almanac_2019-2029.csv",
-    "standard": "aton_availability_standard.pdf",
-    "datasheet": "halcyon_sl40_datasheet.pdf",
-    "plan": "inspection_plan_2027-28.xlsx",
-    "works": "works_programme_2027-28.xlsx",
-    "returns": "availability_returns_2019-2027.xlsx",
-    "moorings": "mooring_chain_inspections_2019-2027.csv",
-    "spares": "lamp_spares_stock_2027-09.xlsx",
+    "alerts": "radar_alerts_2021_2026.csv", "scenes": "radar_scenes_2021_2026.csv",
+    "runs": "ais_matching_runs.csv", "transits": "ais_monthly_transits.csv", "patrols": "patrol_flights.csv",
+    "track": "slick_tracking_log.csv", "verif": "verification_flights.csv",
+    "handbook": "radar_service_handbook.pdf", "policy": "patrol_policy_2027.docx",
+    "manual": "aircraft_operations_manual.pdf", "notice": "notice_to_mariners_2025_14.pdf",
+    "register": "sector_register.xlsx",
+    "maint": "aircraft_maintenance_log.csv", "buoy": "wave_buoy_hourly.csv", "fish": "fishing_licence_register.csv",
 }
-DISTRACTORS = [FILES["moorings"], FILES["spares"]]
-# district centres (decimal degrees) for the aids' charted positions
-CENTRE = {"HEN": (-42.212, 147.418), "MCH": (-42.168, 147.352), "INB": (-42.121, 147.331), "EPA": (-42.149, 147.462),
-          "MAR": (-42.097, 147.358), "NAR": (-42.021, 147.297), "KEL": (-42.064, 147.505), "OBK": (-42.262, 147.511),
-          "SRE": (-42.301, 147.336)}
-FEATURES = ["Wedge", "Garnet", "Tinderbox", "Gull", "Kestrel", "Blackstone", "Pelican", "Saltpan", "Cutter", "Mussel",
-            "Sloping", "Arch", "Needle", "Bream", "Flathead", "Whaler", "Shag", "Tern", "Cormorant", "Oyster",
-            "Scallop", "Mutton Bird", "Heron", "Barrel", "Anchor", "Hulk", "Sheoak", "Wattle", "Banksia", "Myrtle",
-            "Corran", "Ketch", "Swanwick", "Pilot", "Spit", "Reef", "Coal", "Lime", "Sandy", "Long", "Black Rock",
-            "Seal", "Penguin", "Albatross", "Dolphin", "Kelp", "Weed", "Ironbark", "Stringybark", "Fern", "Cove",
-            "Pinnace", "Lugger", "Schooner", "Brig", "Ferry", "Signal", "Battery", "Quarantine", "Customs", "Salmon",
-            "Trumpeter", "Gurnard", "Wrasse", "Leatherjacket", "Abalone", "Crayfish", "Periwinkle", "Limpet",
-            "Cockle", "Muttonfish", "Boatswain", "Gannet", "Petrel", "Prion", "Skua", "Plover", "Curlew", "Egret"]
+DISTRACTORS = (FILES["maint"], FILES["buoy"], FILES["fish"])
+
+# sector: unit code, the radar service's area-of-interest code, the unit's name, the service's spelling, area km2,
+# distance from the base airfield (nautical miles), the AIS lanes before and after the scheme
+SECTORS = {
+    "AV": ("CAL-01", "AOI-0417", "Avon Lane", "AVON LANE TSS", 1874, 22),
+    "BR": ("CAL-02", "AOI-0418", "Brannock Deep", "BRANNOCK DEEP", 2410, 61),
+    "CA": ("CAL-03", "AOI-0419", "Carrick Inshore", "CARRICK INSHORE ZONE", 1133, 14),
+    "DU": ("CAL-04", "AOI-0420", "Dunmore Lane", "DUNMORE LANE", 1652, 37),
+    "EL": ("CAL-05", "AOI-0421", "Ellery Bank", "ELLERY BANKS", 2795, 74),
+    "FE": ("CAL-06", "AOI-0422", "Fenwick Shoal", "FENWICK SHOALS", 1290, 48),
+    "GL": ("CAL-07", "AOI-0423", "Glasson Outer", "GLASSON OUTER GROUND", 3120, 88),
+}
+# AIS lanes: (code before 1 July 2025, code from it, share of the sector's transits)
+LANES = {
+    "AV": [("AV1", "AVL-NE", 0.52), ("AV2", "AVL-SW", 0.48)],
+    "BR": [("BD1", "BRD-N", 0.55), ("BD2", "BRD-S", 0.45)],
+    "CA": [("CI1", None, 0.30), ("CI2", "CRK-S", 0.70)],
+    "DU": [("DL1", "DML-N", 0.50), ("DL2", "DML-S", 0.50)],
+    "EL": [("EB1", "ELB-E", 0.58), ("EB2", "ELB-W", 0.42)],
+    "FE": [("FS1", "FNS-N", 0.47), ("FS2", "FNS-S", 0.53)],
+    "GL": [("GO1", "GLO-N", 0.51), ("GO2", "GLO-S", 0.49)],
+}
+TSS_LANE = "DML-NI"            # the Dunmore lane's new inshore northbound lane, from 1 July 2025
+# fixed passes (two satellites a day over the area, renamed by the service in 2024) and the commercial scenes
+SAT_FIXED = {"am": ("NS-RA1", "NSR-1A"), "pm": ("NS-RA2", "NSR-1B")}
+SAT_COMM = ("TERRAVUE-3", "TERRAVUE-4")
+RENAME = dt.datetime(2024, 3, 1, tzinfo=UTC)
+AIRCRAFT = ("Calder 1", "Calder 2")             # the contractor's two patrol aircraft
+CHARTERS = ("G-RVBA (chartered)", "G-RVBC (chartered)", "G-RVBE (chartered)", "G-OCSL (chartered)", "G-OCSM (chartered)", "G-NHAV (chartered)")   # chartered when both are committed
+CHARTER = CHARTERS[0]
+BASE = "Ravensby airfield"
 
 
-@lru_cache(maxsize=1)
-def world():
-    return C.world(C.SEED)
+def when(h):
+    """core.py's hours to an aware UTC time, to the minute."""
+    t = T0 + dt.timedelta(hours=float(h))
+    return (t + dt.timedelta(seconds=30)).replace(second=0, microsecond=0)
 
 
-def night_date(t):
-    """the calendar date a night of the record begins on (t counted from 1 October 2019)."""
-    return REC0 + dt.timedelta(days=int(t))
+def hours(t):
+    return (t - T0).total_seconds() / 3600.0
 
 
-def clim_date(i):
-    return CLIM0 + dt.timedelta(days=int(i))
+def stamp(t):
+    return t.strftime("%Y-%m-%d %H:%M")
 
 
-def sunset_utc(t):
-    """sunset at the harbour on the evening of night t (t from 1 October 2019), from the almanac's own reckoning:
-    local apparent noon at 147.33 E, with the equation of time, and half the day's light after it."""
-    d = night_date(t)
-    doy = (d - dt.date(d.year, 1, 1)).days
-    b = 2 * np.pi * (doy - 81) / 364.0
-    eot = 9.87 * np.sin(2 * b) - 7.53 * np.cos(b) - 1.5 * np.sin(b)
-    noon_utc = 12.0 - 147.33 / 15.0 - eot / 60.0
-    hd = float(C.HDALL[C.OFF + int(t)])
-    h = noon_utc + (24.0 - hd) / 2.0
-    return dt.datetime(d.year, d.month, d.day, tzinfo=UTC) + dt.timedelta(hours=h)
+class _Rec:
+    """A numpy Generator that logs each call and its result; the draws are the generator's own."""
+
+    def __init__(self, g):
+        self.g, self.log = g, []
+
+    def __getattr__(self, name):
+        f = getattr(self.g, name)
+
+        def call(*a, **kw):
+            out = f(*a, **kw)
+            self.log.append((name, a, out))
+            return out
+        return call
 
 
-@lru_cache(maxsize=1)
-def aids():
-    """one record per aid in core order: number, name, district, code, depot, structure, monitored, and the
-    register's texture."""
-    W = world()
-    r = np.random.default_rng([C.SEED, 701])
-    n = W["NA"]
-    nums = np.sort(r.choice(np.arange(1012, 9870), n, replace=False))
-    feats = list(FEATURES)
-    out = []
-    mk = {int(k): i for i, k in enumerate(W["mk"])}
-    lat_n = {}
-    for k in range(n):
-        g = int(W["ga"][k])
-        name = C.NAMES[g]
-        code = CODE[name]
-        buoy = bool(W["buoy"][k])
-        mon = bool(W["mon"][k])
-        f = feats[int(r.integers(0, len(feats)))]
-        if buoy:
-            shape = int(r.integers(0, 5))
-            side = "Port" if r.random() < 0.5 else "Starboard"
-            lat_n[code] = lat_n.get(code, 0) + 1
-            nm = ["%s No. %d Buoy" % (name, lat_n[code]), "%s Shoal Buoy" % f, "%s %s Hand Buoy" % (f, side),
-                  "%s Cardinal Buoy" % f, "%s Spit Buoy" % f][shape]
-            char = {"Port": "Fl R 3s", "Starboard": "Fl G 3s"}[side] if shape in (0, 2) else (
-                "Q(3) 10s" if shape == 3 else ["Fl Y 4s", "Fl(2) R 6s", "Fl(2) G 6s"][int(r.integers(0, 3))])
-            struct = "buoy"
-        else:
-            shape = int(r.integers(0, 5))
-            nm = ["%s Beacon" % f, "%s Point Light" % f, "%s Rock Beacon" % f, "%s Leading Light" % f,
-                  "%s Pile Light" % f][shape]
-            char = ["Fl(2) 5s", "Iso 4s", "Oc 6s", "Fl 2.5s", "Q R"][int(r.integers(0, 5))]
-            struct = "beacon"
-        la, lo = CENTRE[code]
-        rec = dict(k=k, no=int(nums[k]), name=nm, district=name, code=code, g=g, depot=DEPOT[C.D[g][6]],
-                   category=CATEGORY[float(C.D[g][1])], structure=struct, buoy=buoy, monitored=mon, char=char,
-                   lat=round(la + r.normal(0, 0.012), 4), lon=round(lo + r.normal(0, 0.016), 4),
-                   range_nm=[2, 3, 3, 4, 4, 5][int(r.integers(0, 6))] if not mon else 4,
-                   commissioned=dt.date(int(r.integers(1974, 2018)), int(r.integers(1, 13)), int(r.integers(1, 28))))
-        if mon:
-            i = mk[k]
-            rec["unit"] = "SL40-%06d" % int(r.integers(100000, 999999))
-            rec["lamp_ah"] = float(W["L"][i])
-            c0 = float(W["C0"][i])
-            rec["battery_ah"] = int(round(c0 / 20.0) * 20)
-            rec["panel_w"] = int(round(float(W["Y"][i]) / 0.05 / 5.0) * 5)
-            rec["battery_installed"] = REC0 - dt.timedelta(days=int(round(float(W["age0"][i]) * 365.25)))
-            rec["lantern_fitted"] = min(rec["battery_installed"], dt.date(2019, 9, 1)) - dt.timedelta(
-                days=int(r.integers(0, 400)))
-            rec["model"] = "Halcyon SL-40"
-            rec["i"] = i
-        else:
-            rec["model"] = ["Tidemark T3", "Tidemark T3", "Brightline BL-2", "Brightline BL-2", "Tidemark T5"][
-                int(r.integers(0, 5))]
-        out.append(rec)
-    # unit serials unique
-    seen = set()
-    for a in out:
-        if "unit" in a:
-            while a["unit"] in seen:
-                a["unit"] = "SL40-%06d" % (int(a["unit"][5:]) + 7)
-            seen.add(a["unit"])
-    return out
+@functools.lru_cache(maxsize=None)
+def WORLD():
+    """core.world() and, per sector, its patrols: (patrol times, the patrol index of each find)."""
+    logs = {}
+    orig = C.rng
+
+    def rec(*k):
+        g = orig(*k)
+        if k and k[0] == "world":
+            logs[k[1]] = _Rec(g)
+            return logs[k[1]]
+        return g
+    C.rng = rec
+    try:
+        W = C.world()
+    finally:
+        C.rng = orig
+    P = {}
+    for k in KEYS:
+        w, log = W[k], logs[k].log
+        j = max(i for i, e in enumerate(log) if e[0] == "integers")
+        days = log[j][2]
+        assert log[j + 1][0] == "uniform" and log[j + 1][1][:2] == (8, 16)
+        pt = np.sort(days * 24 + log[j + 1][2])
+        b, life = w["births"], w["life"]
+        pos = j + 2
+        of = []
+        for n, t in enumerate(pt):
+            live = np.where((b <= t) & (b + life > t))[0]
+            name, a, out = log[pos]
+            assert name == "random" and len(out) == live.size
+            pos += 1
+            seen = live[out < C.P_SEE]
+            for i in seen:
+                assert log[pos][0] == "random"
+                back = log[pos + 1][2]
+                assert log[pos + 1][0] == "uniform"
+                pos += 2
+                if b[i] + life[i] > t + back:
+                    assert log[pos][0] == "random" and log[pos][1] == ()
+                    pos += 1
+                of.append((n, int(i), float(back)))
+        assert pos == len(log) and len(of) == len(w["finds"])
+        for (n, i, back), f in zip(of, w["finds"]):
+            assert back == f[3]
+        P[k] = dict(pt=pt, find_patrol=np.array([n for n, _, _ in of]), find_slick=np.array([i for _, i, _ in of]))
+    return W, P
 
 
-def prefixed(a):
-    return "%s/%04d" % (a["code"], a["no"])
+def month_label(i):
+    return "%04d-%02d" % (2021 + i // 12, i % 12 + 1)

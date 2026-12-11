@@ -7,6 +7,7 @@ Combine figures in Final Recommendation, zero cross-step references inside steps
 """
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -22,6 +23,189 @@ GF = WD.GOLDEN_FILES
 
 def _fmt_band(b):
     return f"{b[0]:.2f} to {b[1]:.2f}"
+
+
+def _norm_ws(s):
+    return re.sub(r"\s+", " ", s.replace("\u2019", "'").replace("\u2018", "'")).strip()
+
+
+def _parse_run1_rates(run1_text):
+    """Extract Response 1's reported Ch1, Ch2, Ch3, and Total bps per hub directly from runs/run1.md."""
+    rates = {}
+    pat = re.compile(
+        r"(AAL-NRD|AAR-OST|CPH-MTR|ESB-VST|KOL-SYD|ODE-FYN|ROS-SJL)[^\t\n]*\t"
+        r"([0-9]+\.[0-9]+)\t([0-9]+\.[0-9]+)\t([0-9]+\.[0-9]+)\t([0-9]+\.[0-9]+)"
+    )
+    for m in pat.finditer(run1_text):
+        rates[m.group(1)] = {
+            "ch1": float(m.group(2)),
+            "ch2": float(m.group(3)),
+            "ch3": float(m.group(4)),
+            "tot": float(m.group(5)),
+        }
+    assert set(rates.keys()) == set(HUBS), f"Missing hubs in runs/run1.md table: {set(HUBS) - set(rates.keys())}"
+    return rates
+
+
+def build_stump_block(fig, task_dir):
+    """Emit ## How is each model stumped? directly from runs/run1.md + figures.json with verbatim quote assertions."""
+    run1_path = os.path.join(task_dir, "runs", "run1.md")
+    if not os.path.exists(run1_path):
+        return []
+    raw_run1 = open(run1_path, "r", encoding="utf-8").read()
+    norm_run1 = _norm_ws(raw_run1)
+    r1_rates = _parse_run1_rates(raw_run1)
+
+    quotes = {
+        "call": "Place the three mandatory 2027 onsite AML and fraud examinations at CPH-MTR, KOL-SYD and ROS-SJL.",
+        "ch1_overlap": "overlap 8,436 (all confirmed; hub, date and chain DKK verified identical row-by-row), union 65,683 records",
+        "ch1_pop": "Final confirmed structuring population 20,671 (TM 16,228; FIU-only 4,443)",
+        "ch1_method": "for each hub and regime, summed confirmed-episode chain DKK divided by historical regime days gives exposure/day, multiplied by 2027 regime days, then divided by approved volume x 10,000.",
+        "ch1_rates": "ESB-VST rises from 2.643013 episodes/day non-freeze to 4.211111 in freezes (Ch1 17.034047 bps on 44 DKKbn), while ROS-SJL falls from 4.803493 to 1.422222 (Ch1 16.673582 bps on 48 DKKbn)",
+        "ch2_signal": "Timing is outcome-informative in opposite directions: fraud resolves slower at AAL/AAR/ESB/ODE and faster at CPH/KOL/ROS.",
+        "ch2_aipw": "Primary prevalence is AIPW: N^-1 sum_i [m(t_i) + A_i/(1 - s(t_i)) * (Y_i - m(t_i))], A = adjudicated.",
+        "ch2_auc": "Selection AUC is modest (0.528-0.587), consistent with pilot being only mildly timing-selective, which is why AIPW barely moves outcome estimates but still corrects the direction-specific naive bias.",
+        "ch3_reject": "CTMC/observation-time inference for Ch3: considered because review gaps are state-dependent, but its stationary/observation assumptions are not what \u00a73.3 specifies and snapshot fits were unstable/inconsistent; rejected in favour of transparent observed-interval time weighting with boundary sensitivities.",
+        "ch3_ffill": "state held forward from each review timestamp until the next; first review back-extended to 1 Jan 2024 and last to 1 Jan 2027 (1,096-day panel).",
+    }
+    for key, q in quotes.items():
+        assert _norm_ws(q) in norm_run1, f"Verbatim quote '{key}' not found in {run1_path}: {q}"
+
+    g1, g2, g3 = fig["step1_all_bps"], fig["step2_all_bps"], fig["step3_all_bps"]
+    b1, b2, b3 = fig["step1_bands"], fig["step2_bands"], fig["step3_bands"]
+    p1 = fig["step1_params"]
+    bal = fig["step2_balance"]
+    p3 = fig["step3_params"]
+    r1 = fig["r1_controls"]
+    fal = fig["r5_falsification"]
+    hc = fig["hurried_channels"]
+
+    tm_only = r1["tm_confirmed_unique"] - r1["overlap_confirmed"]
+    fiu_only = r1["fiu_confirmed_unique"] - r1["overlap_confirmed"]
+    p_union_freeze = 1.0 - (1.0 - p1["pA_freeze"]) * (1.0 - p1["pB_freeze"])
+    missed_freeze_pct = (1.0 - p_union_freeze) * 100.0
+
+    return [
+        "## How is each model stumped?",
+        "",
+        "### Independent step 1: 2027 cross-border structuring leakage rate by hub",
+        "",
+        (
+            f"**Where it fails:** Response 1 missed Independent step 1 completely (0 of 7 hubs inside their admissible bands), "
+            f"filing ESB-VST at {r1_rates['ESB-VST']['ch1']:.2f} bps (golden {g1['ESB-VST']:.2f} bps, admissible band {_fmt_band(b1['ESB-VST'])} bps), "
+            f"AAR-OST at {r1_rates['AAR-OST']['ch1']:.2f} bps (golden {g1['AAR-OST']:.2f} bps, band {_fmt_band(b1['AAR-OST'])} bps), "
+            f"ODE-FYN at {r1_rates['ODE-FYN']['ch1']:.2f} bps (golden {g1['ODE-FYN']:.2f} bps, band {_fmt_band(b1['ODE-FYN'])} bps), "
+            f"and ROS-SJL at {r1_rates['ROS-SJL']['ch1']:.2f} bps (golden {g1['ROS-SJL']:.2f} bps, band {_fmt_band(b1['ROS-SJL'])} bps). "
+            f"After reconciling the exact dual-channel archive (\"{quotes['ch1_overlap']}\" and \"{quotes['ch1_pop']}\") and separating "
+            f"normal from freeze days, Response 1 projected the raw observed union without estimating unobserved episodes missed by both "
+            f"channels: \"{quotes['ch1_method']}\" It even reported that \"{quotes['ch1_rates']}\" without checking why observed counts "
+            f"dropped roughly 70 percent on ROS-SJL during statutory freezes."
+        ),
+        "",
+        (
+            f"**Why it's fair:** KPR-AML-2027 Section 3.1 defines Channel 1 as all confirmed cross-border structuring episodes occurring "
+            f"across 2027 observed across two post-clearing channels (TM alerts and FIU Section 26 inquiries), and Section 4.1 requires "
+            f"estimates as accurate as the closed 2023 to 2026 archives support. Comparing tm_structuring_alerts_2024_2026.csv (plus "
+            f"recovered shard clearing_drop_b5_20261218.csv) against fiu_correspondent_inquiries_2024_2026.csv joined to "
+            f"clearing_ops_calendar_2024_2026.csv reveals incomplete capture in both lists ({tm_only:,} TM-only and {fiu_only:,} FIU-only "
+            f"episodes) and a nearly 4x system-wide collapse in cross-channel overlap m11/nA across all seven hubs during the 180 "
+            f"statutory close-freeze days ({p1['pB_norm']:.4f} normal vs {p1['pB_freeze']:.4f} freeze), while "
+            f"clearing_hub_crosswalk_and_2027_plan.xlsx expands 2027 freeze windows from 60 to 90 days."
+        ),
+        "",
+        (
+            f"**Why it takes reasoning:** Simply joining the freeze calendar and stratifying observed union counts (Response 1's approach) "
+            f"misses {missed_freeze_pct:.1f} percent of freeze-block episodes (ESB-VST {r1_rates['ESB-VST']['ch1']:.2f} bps), standard "
+            f"pooled hub-stratified Chapman capture-recapture gives ESB-VST {hc['s1_pooled_chapman']['ESB-VST']:.2f} bps and is refuted "
+            f"by the freeze-block overlap collapse ({fal['F1_obs']:.4f} observed vs {fal['F1_rival_pool']:.4f} pooled), and dropping freeze "
+            f"days to prorate normal rates gives ESB-VST {hc['s1_drop_freeze_ofs']['ESB-VST']:.2f} bps. Reaching the answer requires fitting "
+            f"regime-stratified dual-channel capture-recapture probabilities (normal pA {p1['pA_norm']:.4f}, pB {p1['pB_norm']:.4f}; freeze "
+            f"pA {p1['pA_freeze']:.4f}, pB {p1['pB_freeze']:.4f}), recovering each hub's true normal and freeze episode intensities, and "
+            f"projecting onto 2027's 275 normal and 90 freeze days."
+        ),
+        "",
+        "### Independent step 2: 2027 post-sunset APP/BEC push-payment fraud loss rate by hub",
+        "",
+        (
+            f"**Where it fails:** Response 1 missed Independent step 2 completely (0 of 7 hubs inside their admissible bands), "
+            f"filing AAR-OST at {r1_rates['AAR-OST']['ch2']:.2f} bps (golden {g2['AAR-OST']:.2f} bps, admissible band {_fmt_band(b2['AAR-OST'])} bps), "
+            f"CPH-MTR at {r1_rates['CPH-MTR']['ch2']:.2f} bps (golden {g2['CPH-MTR']:.2f} bps, band {_fmt_band(b2['CPH-MTR'])} bps), and "
+            f"ODE-FYN at {r1_rates['ODE-FYN']['ch2']:.2f} bps (golden {g2['ODE-FYN']:.2f} bps, band {_fmt_band(b2['ODE-FYN'])} bps). "
+            f"Response 1 explicitly detected the opposite-signed duration signal (\"{quotes['ch2_signal']}\"), but applied a cross-sectional "
+            f"missing-data adjustment conditioning on observed exit duration t: \"{quotes['ch2_aipw']}\" It then relied on a self-confirming "
+            f"check (\"{quotes['ch2_auc']}\"), which moved AAR-OST prevalence only from 0.2564 to 0.2722 and pushed CPH-MTR in the wrong "
+            f"direction from 0.6782 up to 0.6938."
+        ),
+        "",
+        (
+            f"**Why it's fair:** KPR-AML-2027 Section 3.2 specifies that the expiring Temporary Bilateral Clawback Pilot reversed transfers "
+            f"on settlement-window timing prior to full forensic fraud adjudication and terminates permanently on 31 December 2026 so every "
+            f"2027 dispute proceeds to commercial clearing or confirmed fraud within 120 business days. Across all seven hubs in "
+            f"app_dispute_cases_2023_2026.csv ({r1['app_unique_rows']:,} matured disputes; {bal['aar_clawback_share']*100:.1f} percent "
+            f"clawback share in AAR-OST and {bal['cph_clawback_share']*100:.1f} percent in CPH-MTR), adjudicated fraud shares diverge "
+            f"sharply in opposite directions with duration, producing an observable late-minus-early contrast of +{fal['F2_obs']:.4f}."
+        ),
+        "",
+        (
+            f"**Why it takes reasoning:** Deleting clawback rows yields AAR-OST {hc['s2_naive_delete']['AAR-OST']:.2f} bps and CPH-MTR "
+            f"{hc['s2_naive_delete']['CPH-MTR']:.2f} bps (refuted by the +{fal['F2_obs']:.4f} duration contrast vs 0.0000 under deletion), "
+            f"a 50/50 clawback split gives {hc['s2_ofs_5050']['AAR-OST']:.2f} and {hc['s2_ofs_5050']['CPH-MTR']:.2f} bps, and conditioning "
+            f"AIPW on observed exit time t (Response 1's repair) commits the right-censoring fallacy by plugging an early bilateral recall "
+            f"time T_B into P(fraud | T* = t) instead of recognizing that counterfactual post-sunset adjudication occurs strictly after recall "
+            f"(T* > T_B). Solving Step 2 requires treating PILOT_BILATERAL_CLAWBACK as right-censoring, estimating hub-specific non-proportional "
+            f"cause-specific hazards (Weibull, Gamma, Log-logistic, piecewise-exponential, or Nelson-Aalen/Aalen-Johansen), and integrating "
+            f"fraud incidence over 120 business days with the clawback hazard set to zero."
+        ),
+        "",
+        "### Independent step 3: 2027 perpetual-KYC active mule-wallet illicit flow rate by hub",
+        "",
+        (
+            f"**Where it fails:** Response 1 missed Independent step 3 completely (0 of 7 hubs inside their admissible bands), "
+            f"filing ODE-FYN at {r1_rates['ODE-FYN']['ch3']:.2f} bps (golden {g3['ODE-FYN']:.2f} bps, admissible band {_fmt_band(b3['ODE-FYN'])} bps), "
+            f"KOL-SYD at {r1_rates['KOL-SYD']['ch3']:.2f} bps (golden {g3['KOL-SYD']:.2f} bps, band {_fmt_band(b3['KOL-SYD'])} bps), and "
+            f"ESB-VST at {r1_rates['ESB-VST']['ch3']:.2f} bps (golden {g3['ESB-VST']:.2f} bps, band {_fmt_band(b3['ESB-VST'])} bps). "
+            f"Although Response 1 detected state-dependent review gaps, it explicitly dismissed continuous-time observation-process modeling "
+            f"(\"{quotes['ch3_reject']}\") and fell back to deterministic full-window forward-fill LOCF (\"{quotes['ch3_ffill']}\"), "
+            f"understating ODE-FYN occupancy (0.116342 vs golden {p3['ODE-FYN']['pi1']:.4f}) and overstating KOL-SYD occupancy "
+            f"(0.218091 vs golden {p3['KOL-SYD']['pi1']:.4f})."
+        ),
+        "",
+        (
+            f"**Why it's fair:** KPR-AML-2027 Section 3.3 defines Channel 3 using each hub's continuous active time share in the "
+            f"ILLICIT_MULE state across the 2024 to 2026 ACTIVE_2024_2026 panel (pkyc_monitored_wallet_roster_2024_2026.csv, "
+            f"{r1['pkyc_active_wallets']:,} active wallets) rather than review-row counts or forward-fill intervals. Joining the roster to "
+            f"pkyc_wallet_reviews_2024_2026.csv ({r1['pkyc_unique_reviews']:,} unique reviews) shows strong state-dependent review arrival "
+            f"heterogeneity across all seven hubs, with a truncation-free 90-day next-review probability contrast of +{fal['F3_obs']:.4f} "
+            f"between KOL-SYD (noisy mules reviewed {p3['KOL-SYD']['nu1_over_nu0']:.2f}x faster) and ODE-FYN (sleeper mules reviewed "
+            f"at {p3['ODE-FYN']['nu1_over_nu0']:.2f}x the clean-wallet rate), alongside a sharp divergence in unreviewed active wallets."
+        ),
+        "",
+        (
+            f"**Why it takes reasoning:** Moving from raw review shares (ODE-FYN {hc['s3_direct']['ODE-FYN']:.2f} bps, KOL-SYD "
+            f"{hc['s3_direct']['KOL-SYD']:.2f} bps) to deterministic forward-fill LOCF (Response 1: {r1_rates['ODE-FYN']['ch3']:.2f} and "
+            f"{r1_rates['KOL-SYD']['ch3']:.2f} bps), midpoint LOCF ({hc['s3_midpoint_locf']['ODE-FYN']:.2f} and "
+            f"{hc['s3_midpoint_locf']['KOL-SYD']:.2f} bps), empirical inverse-gap weighting ({hc['s3_ofs_inv_gap']['ODE-FYN']:.2f} and "
+            f"{hc['s3_ofs_inv_gap']['KOL-SYD']:.2f} bps), or a non-informative CTMC exp(Q * dt) "
+            f"({hc['s3_ctmc_noninformative']['ODE-FYN']:.2f} and {hc['s3_ctmc_noninformative']['KOL-SYD']:.2f} bps) all fail the "
+            f"+{fal['F3_obs']:.4f} arrival-rate contrast because they ignore unobserved transitions between state-dependent reviews. "
+            f"Recovering true continuous active time share requires fitting a 4-parameter 2-state continuous-time Markov-Modulated Poisson "
+            f"Process (MMPP) by exact matrix-exponential maximum likelihood per hub (including initial-interval, consecutive-review, "
+            f"censored-tail, and zero-review wallet terms, which converges deterministically across random starts) to separate transition "
+            f"rates (q01, q10) from state-dependent review intensities (nu0, nu1)."
+        ),
+        "",
+        (
+            f"**Steps made and independence:** Response 1 made 0 of 3 independent hard steps (reconciling all Layer-1 archive hygiene "
+            f"controls, including B5 recovery, B7/B8 exclusion, crosswalk mapping, deduplication, and APPROVED_2027 supersession, while "
+            f"filing 0 of 21 hub-channel figures in band and committing \"{quotes['call']}\", missing all three true hubs ODE-FYN, AAR-OST, "
+            f"and ESB-VST for analytical reasons rather than any misread or planted defect). Rebuilding Response 1's route confirms all three "
+            f"hard steps are strictly independent, individually necessary, and individually insufficient: fixing any single hard step alone "
+            f"on Response 1's actual route still misses the Top-3 call (fixing Step 1 alone leaves CPH-MTR, KOL-SYD, ROS-SJL; fixing Step 2 "
+            f"alone gives KOL-SYD, AAR-OST, ROS-SJL; fixing Step 3 alone gives CPH-MTR, ROS-SJL, ODE-FYN), and dropping any single hard step "
+            f"from the golden onto Response 1's estimator flips the call while leaving the other two steps unchanged."
+        ),
+        "",
+    ]
 
 
 def build_submission(fig):
@@ -47,6 +231,8 @@ def build_submission(fig):
     v3 = fig["variants_step3"]
     ab = fig["sf_ablations"]
 
+    stump_lines = build_stump_block(fig, TASK_DIR)
+
     lines = [
         "## Tags",
         "",
@@ -68,6 +254,7 @@ def build_submission(fig):
             f"(with ESB-VST at {g3['ESB-VST']:.2f} bps and KOL-SYD at {g3['KOL-SYD']:.2f} bps)."
         ),
         "",
+        *stump_lines,
         "## Supplementary Questions",
         "",
         f"### {GF['csv']}",
@@ -315,7 +502,7 @@ def build_submission(fig):
             f"disputes, and raw pKYC review-row ILLICIT_MULE share): files KOL-SYD ({rt['direct']['totals']['KOL-SYD']:.2f} bps), "
             f"ROS-SJL ({rt['direct']['totals']['ROS-SJL']:.2f} bps), and CPH-MTR ({rt['direct']['totals']['CPH-MTR']:.2f} bps), "
             f"leaving ESB-VST ({rt['direct']['totals']['ESB-VST']:.2f}), ODE-FYN ({rt['direct']['totals']['ODE-FYN']:.2f}), and "
-            f"AAR-OST ({rt['direct']['totals']['AAR-OST']:.2f} bps) outside the Top 3. Ruled out by the prompt and KPR-AML-2027 "
+            f"AAR-OST ({rt['direct']['totals']['AAR-OST']:.2f} bps) outside the Top 3. Ruled out by KPR-AML-2027 "
             f"Section 4.1 ('estimates as accurate as the historical clearing record supports'), Section 3.1 (unobserved dual-channel "
             f"leakage), Section 3.2 (bilateral clawback pilot sunset on 31 December 2026), and Section 3.3 (continuous active "
             f"time share rather than event-triggered review counts), confirmed by F1, F2, and F3."

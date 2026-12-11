@@ -1,133 +1,147 @@
 {
   "task": "ag_task8",
   "project": "sulfur",
-  "architecture": "v1",
-  "drawn": "2026-12-05",
-  "slot_note": "v4-hardened Level 5 pharmacoepidemiology specialty medication adherence persistence funnel across 6 interlinked zero-pin production datasets",
+  "architecture": "v2",
+  "drawn": "2026-12-11",
+  "slot_note": "v2 redesign (2026-12-07 v6 independent-steps doctrine): Danish Regional Pharmacovigilance and Dispensing Network (DRPDN) 2027 regional chronic therapy non-persistence intervention triage across 3 zero-build open lessons on 3 distinct axes (against: repeated_exposure_response; who: fixed_count_effect_rescaled; when: staggered_conversion_at_renewal).",
   "domain": "pharmacology-pharmacoepidemiology-safety",
   "subdomain": "medication-adherence-persistence",
-  "niche": "true 12-month biologically-confirmed chronic therapy persistence rates (%) across seven Chesapeake specialty pharmacy hubs unwinding daily dose-titrated and hospital-paused pill-stock balances, post-gap therapy re-initiation turnover, and state-dependent phantom auto-refill non-consumption",
+  "niche": "2027 regional chronic therapy non-persistence rates per 1,000 patient-years across six Danish regional pharmacy networks separating nonlinear repeated-cycle toxicity buildup across aging cohorts, fixed-count clinical pharmacist outreach capacity under doubling enrollment, and renewal-anniversary staggered biosimilar pen conversion",
   "objective": "descriptive-distribution",
-  "shape": "09",
+  "shape": "14",
   "decision_type": "quantity_figure",
   "answer_unit": "rate_or_share",
-  "answer": "Star Bonus (>=76.0%): ANNA-BAY 91.38%, FRED-VAL 90.31%, SALI-SHR 83.10%; Standard (62.0-76.0%): COLU-COR 71.43%, ROCK-MET 69.49%, BALT-CEN 67.00%; Remediation (<62.0%): HAGE-WST 51.48% (network 74.63%, 3,134 persistent patients)",
+  "answer": "INTERVENTION_REQUIRED (>= 160.0 per 1,000 patient-years): AARH-MID 247.96, KOBE-HOV 196.39, ESBJ-VES 184.65, ODEN-SYD 171.94; STANDARD_MONITORING (< 160.0): ROSK-SJA 146.24, AALB-NOR 134.21",
   "answer_source": "ag_task8/generator/figures.json",
   "gap": [
-    "time",
-    "population"
+    "rule",
+    "time"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
+    "G1",
     "G8",
-    "G11",
-    "G5"
+    "G12"
   ],
-  "gate_g": "method_or_model_selection",
-  "calibration_form": "realised_outcome_roster",
-  "stump_strategy": "informative_censoring",
-  "decisive_rule_filed": false,
+  "gate_g": "forecasting",
+  "calibration_form": "none",
+  "stump_strategy": "forecast_method_backtest",
+  "decisive_rule_filed": true,
   "official_decoy": false,
   "validated_decoy": false,
   "context_artifact": "filed_standard",
   "stump_class": "analytical",
-  "analyst_test": "Unwinding six linked pharmacy-claims, EHR-prescribing, hospital-stay, auto-refill/return, clinical-lab-trough, and NDC-dosing tables, a hurried analyst computes raw claims PDC without replaying daily pill-stock balances across EHR dose titrations and hospital inpatient supply pauses, treats every 60-day refill gap as permanent discontinuation ignoring returning post-gap re-initiators, and accepts automated mail-order refill streaks as real consumption despite declining state-dependent therapeutic drug-trough confirmation in clinical lab panels.",
-  "domain_test": "Every decisive calculation is clinical pharmacoepidemiology persistence modeling: exact patient-day pill stock-flow accounting reconciling NDC pack counts against EHR dose titrations and inpatient hospital supply pauses, post-gap therapy re-initiation recovery modeling, and separating genuine ingestion from silent auto-refill hoarding via state-dependent drug-trough lab confirmation rescaled to annual patient support.",
+  "analyst_test": "Across three disjoint pharmacy registries, a hurried analyst projects 2027 adverse discontinuation linearly in cycle number or from regional historical averages instead of estimating the nonlinear threshold jump at consecutive titrated cycles 5-6 (misclassifying ROSK-SJA and KOBE-HOV), extrapolates pharmacist outreach impact as a constant percentage of panel enrollment instead of a fixed absolute count per clinical team under ODEN-SYD's doubling 2027 panel, and annualizes ESBJ-VES's H2-2026 post-formulary rate without accounting for renewal-anniversary staggered exposure (25% of H2-2026 patient-days vs 87.5% in 2027).",
+  "domain_test": "Every decisive calculation is quantitative pharmacoepidemiology persistence forecasting: non-parametric/spline cumulative refill-cycle toxicity response across projected 2027 cohort cycle mixes, fixed-capacity clinical pharmacy outreach desk load-dilution modeling per 1,000 patient-years, and cohort renewal-anniversary exposure integration for biosimilar device conversion.",
   "layer2_family": "field_method",
-  "layer2_pattern": "own:pill_stock_flow_titration_gap_return_phantom_autorefill_trough",
+  "layer2_pattern": "own:nonlinear_refill_cycle_buildup_fixed_team_outreach_renewal_staggered_conversion",
   "layer1": [
     "re_keyed_identifiers",
     "mixed_date_formats",
+    "duplicate_replays",
     "superseded_versions"
   ],
-  "stakeholder_role": "VP of Clinical Pharmacy Quality & Outcomes",
+  "stakeholder_role": "Head of National Pharmacovigilance Compliance",
   "role_family": "compliance_or_audit",
-  "scoring_unit": "per covered member",
+  "scoring_unit": "per active unit per period",
   "spine": {
-    "file": "pharmacy_dispense_claims_2025_2026.csv",
-    "rows": 62094,
-    "entity": "outpatient specialty pharmacy dispense fill claim",
-    "grain": "fill_id",
+    "file": "titration_cycle_adverse_events_2024_2026.csv",
+    "rows": 36180,
+    "entity": "chronic patient refill-cycle observation",
+    "grain": "cycle_obs_id",
     "source": "synthetic"
   },
-  "forum": "auditor",
-  "forcing_event": "audit_or_inspection",
-  "org_family": "retailer_or_ecommerce",
+  "forum": "regulator_or_inspector",
+  "forcing_event": "statutory_or_regulatory_filing",
+  "org_family": "research_or_statistics_office",
   "world": {
-    "geography": "United States (Maryland & Chesapeake Bay Corridor, fictional Chesapeake Specialty Pharmacy Network)",
-    "currency": "USD",
-    "org_type": "regional specialty pharmacy retail and mail-order network",
+    "geography": "Denmark (Danish Regional Pharmacovigilance and Dispensing Network, DRPDN)",
+    "currency": "DKK",
+    "org_type": "national regional pharmacovigilance and chronic dispensing oversight network",
     "invented_names": [
-      "Chesapeake Specialty Pharmacy Network",
-      "BALT-CEN",
-      "ANNA-BAY",
-      "FRED-VAL",
-      "COLU-COR",
-      "SALI-SHR",
-      "HAGE-WST",
-      "ROCK-MET"
+      "Danish Regional Pharmacovigilance and Dispensing Network",
+      "KOBE-HOV",
+      "AARH-MID",
+      "ODEN-SYD",
+      "AALB-NOR",
+      "ROSK-SJA",
+      "ESBJ-VES"
     ],
     "people": [
-      "Michael Santos",
-      "Stacey Clark",
-      "Sharon Young",
-      "John Ferguson",
-      "Carlos Gill",
-      "Blake Garcia"
+      "Herdis Andreasen",
+      "Klara Poulsen",
+      "Valdemar Eriksen",
+      "Simon Steffensen",
+      "Merete Holm",
+      "Ofelia Mathiesen",
+      "Grethe Olesen",
+      "Alf Simonsen"
     ]
   },
   "deliverables": [
-    "chesapeake_persistence_funnel_2027.csv",
-    "chesapeake_adherence_briefing_2027.pptx",
-    "chesapeake_adherence_reconciliation_2027.xlsx"
+    "drpdn_2027_nonpersistence_model.xlsx",
+    "drpdn_2027_regional_interventions.csv",
+    "drpdn_2027_safety_board_deck.pptx"
   ],
   "opening_move": "question-first",
-  "question_form": "how-many",
-  "driver": "Claims-based coverage rates across seven pharmacy hubs mask true biological medication persistence across six linked clinical, hospital, dispense, auto-ship, and laboratory logs: nominal days-supply ignores EHR dose titrations, inpatient supply pauses, and carryover decay in the patient's daily pill balance, apparent dropouts return to therapy at heterogeneous copay- and clinic-driven re-initiation rates, and automated mail-order refill streaks produce identical claim histories whether patients ingest medication or silently hoard it without therapeutic trough detection.",
-  "driver_concrete": "Each Chesapeake specialty pharmacy hub's true 12-month biologically confirmed persistence rate (%) unwinds six linked datasets (dispense claims, EHR prescribing & titrations, inpatient/ED stays, auto-refill & return-to-stock logs, therapeutic drug-trough & biomarker labs, and NDC dosing & payer tier schedules) through (1) daily patient pill stock-flow accounting calibrated on trough detections, (2) post-gap re-initiation recovery modeling, and (3) state-dependent phantom auto-refill non-consumption separation rescaled from lab visits to annual persistence support.",
-  "stump": "Hurried analysts report raw claims PDC or simple overlap-shifted supply, treat 60-day refill gaps as permanent stops, and count auto-refill claims at face value without separating silent hoarding via lab-trough state dependence, misclassifying hubs across the 76.0% bonus and 62.0% remediation thresholds.",
+  "question_form": "which",
+  "driver": "Regional chronic therapy non-persistence rates across six Danish pharmacy networks cannot be extrapolated linearly or proportionally from 2024-2026 historical averages because adverse toxicity jumps nonlinearly at consecutive titrated cycles 5-6 as regional cohorts age, clinical pharmacist outreach resolves a fixed absolute count of lapses per team-year rather than a constant percentage of a doubling panel, and formulary conversion to generic multi-dose pens occurs strictly on each patient's annual renewal anniversary month rather than instantaneously at policy announcement.",
+  "driver_concrete": "Each DRPDN regional network's 2027 expected non-persistence rate per 1,000 patient-years sums three independent schedules: (1) cycle-specific adverse discontinuation rates across consecutive refill cycles k=1..6 weighted by 2027 regional cohort cycle mixes (opening ROSK-SJA and KOBE-HOV), (2) regional baseline lapsing minus fixed per-team resolved lapses divided by 2027 enrolled panel size (opening ODEN-SYD), and (3) branded-vs-biosimilar discontinuation rates integrated over exact monthly renewal-anniversary conversion exposure fractions in 2027 (opening ESBJ-VES).",
+  "stump": "Hurried analysts fit linear cycle-trend or regional-average adverse rates, project pharmacist outreach as a constant percentage of enrolled patients, and annualize H2-2026 post-policy conversion rates without renewal-anniversary exposure weighting, misclassifying ROSK-SJA, ODEN-SYD, and ESBJ-VES across the inclusive 160.0 per 1,000 patient-years line.",
   "answer_shape": "distribution-cut",
-  "weight": "hard-to-measure",
+  "weight": "modeling",
   "chain_signature": [
     "assembly-reconciliation",
-    "missingness-measurement",
     "modeling",
+    "causal-reasoning",
     "validation",
     "synthesis"
   ],
-  "results": "R1 six-table claims/EHR/inpatient/auto-refill/lab/NDC conformance; R2 dose-titrated and hospital-paused pill-stock supply rate (C1); R3 post-gap re-initiation persistence recovery (C2); R4 state-dependent phantom auto-refill non-consumption deduction (C3); R5 native-unit trough-lab and return falsification F1-F3; R6 seven-hub persistence funnel and payer tier calls; R7 network persistence totals; R8 variant and perturbation stability.",
-  "one_fact_test": "Simple fill-overlap date shifting without dose-titration and hospital-pause stock replay (S1), flat pooled return-rate scaling (S2), or raw lab-positive scaling without auto-refill streak state dependence (S3) all still misclassify the open pharmacy hubs and miss C1, C2, and C3.",
+  "results": "R1 archive conformance across active 2027 rosters, crosswalk, European dates, and replay deduplication; R2 multi-cycle adverse discontinuation rate F1; R3 outreach-adjusted routine lapsing rate F2; R4 renewal-cohort formulary conversion discontinuation rate F3; R5 native-unit historical falsification diagnostics F1-F3; R6 regional intervention classifications across the 160.0 line.",
+  "one_fact_test": "Binary high-cycle splits (S1), team-count-only regressions ignoring 1/enrollment dilution (S2), and raw H2-2026 post-policy rates ignoring renewal-anniversary staggered exposure (S3) still miss F1, F2, and F3 and file wrong regional classifications.",
   "strategy_label": "WORKS IN FORM",
   "mechanism_source": "design_note",
   "differentiation": {},
-  "lineage": [],
-  "notes": "READY Pass 4 (Seed 8091, 13/13 gates PASS, leak-reader CLEAR, determinism-judge DETERMINISTIC/APPROVE, 0/2,200 Cartesian flips)",
+  "lineage": [
+    {
+      "task": "ag_task8",
+      "version": "v1",
+      "retired": "2026-12-11",
+      "reason": "Retired pre-1207 Chesapeake Maryland US build; replaced by v2 DRPDN Denmark under 2026-12-07 v6 independent-steps doctrine across three zero-build open lessons.",
+      "world": "Chesapeake Specialty Pharmacy Network (Maryland, USA, USD)",
+      "lessons": [
+        "stock_flow_accounting",
+        "stopped_units_return",
+        "rival_process_by_state_dependence",
+        "support_effect"
+      ]
+    }
+  ],
+  "notes": "Stage 2 DRAWN (Seed 8021, CORE PASS level 5, AUDIT PASS 0/2,744 Cartesian flips, min_margin=11.94, cart_min_margin=4.95, 12/12 ae23e84 PASS)",
   "skeleton": {
-    "decision_form": "per_unit_diagnosis",
+    "decision_form": "monitoring_rule_with_alerts",
     "answer_pattern": "naive_set_swaps_members",
     "lessons": [
-      "stock_flow_accounting",
-      "stopped_units_return",
-      "rival_process_by_state_dependence",
-      "support_effect"
+      "repeated_exposure_response",
+      "fixed_count_effect_rescaled",
+      "staggered_conversion_at_renewal"
     ],
     "mechanisms": [
-      "daily_pill_stock_flow_titration_hospital_replay",
-      "post_gap_therapy_reinitiation_turnover",
-      "state_dependent_phantom_autorefill_trough_separation"
+      "nonlinear_cumulative_refill_cycle_toxicity_buildup",
+      "fixed_team_outreach_capacity_load_dilution",
+      "renewal_anniversary_staggered_biosimilar_conversion"
     ],
     "detection": [
-      "conservation_residual_sign",
-      "unchanged_signal_diverges",
-      "second_source_at_other_grain",
-      "residual_by_subgroup"
+      "residual_by_subgroup",
+      "naive_ignores_what_it_should_depend_on",
+      "record_time_against_event_time"
     ],
     "moves": [
-      "replay_event_by_event",
-      "rate_on_driver_exposure",
-      "fit_on_producing_state_read_at_target",
+      "measure_response_shape_from_events",
+      "fixed_plus_covariate_fit",
+      "exposure_share_regression_unit_time_effects",
       "variant_sweep_holds_call"
     ],
     "file_roles": [
@@ -139,10 +153,10 @@
       "unused_distractor"
     ]
   },
-  "registered": "2026-12-05T17:30:22Z",
+  "registered": "2026-12-11T03:55:00Z",
   "shell": {
-    "question form": "how",
-    "second-sentence opener": "deliver",
+    "question form": "which",
+    "second-sentence opener": "intervention",
     "deliverable set": "csv+pptx+xlsx"
   }
 }

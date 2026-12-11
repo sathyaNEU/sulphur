@@ -1,232 +1,273 @@
-"""Export the three PDF documents in ag_task3/target/ via LibreOffice Writer (officepdf.build):
-1. osph_surveillance_standard_2027.pdf - Governing Standard OSPH-SURV-2027 (clean 1-page typography,
-   pins exact incidence identity, 1.65 IU/mL reference cutoff, top-14-day peak wastewater definition,
-   copies/mL normalization, population weights, intervention tiers, and cross-specification band definition;
-   zero raw LaTeX/ASCII math and zero econometric estimator hints).
-2. osph_winter_preparedness_brief_2027.pdf - Regional surveillance governance & input context brief.
-3. immunization_clinic_schedule_2026.pdf - Unlabelled public-health distractor (distinct author Maddison Russell).
-"""
+#!/usr/bin/env python3
+"""Generate the 3 LibreOffice Writer PDFs for ag_task3 v2 (IRVEP Portugal) via officepdf.build."""
+from __future__ import annotations
+
 import datetime as dt
 import os
 import sys
 
 from reportlab.lib import colors
-from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-from reportlab.platypus import KeepTogether, Paragraph, Spacer, Table, TableStyle
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.platypus import Paragraph, Spacer, Table, TableStyle
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-WRITERS = os.path.join(os.path.dirname(os.path.dirname(HERE)), ".claude", "skills", "reduce-house-fixes", "scripts",
-                       "writers")
-sys.path.insert(0, WRITERS)
-import officepdf as O  # noqa: E402
-import pack as PK  # noqa: E402
+TASK_DIR = os.path.dirname(HERE)
+REPO = os.path.dirname(TASK_DIR)
+sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "reduce-house-fixes", "scripts", "writers"))
 
-NZDT = dt.timezone(dt.timedelta(hours=13))
-FILES = {
-    "standard": "osph_surveillance_standard_2027.pdf",
-    "brief": "osph_winter_preparedness_brief_2027.pdf",
-    "immun": "immunization_clinic_schedule_2026.pdf",
-}
+import officepdf  # noqa: E402
+
+ORG = "Instituto Regional de Vigilancia Epidemiologica de Portugal (IRVEP)"
 
 
-def _styles(compact=False):
-    ss = getSampleStyleSheet()
-    if compact:
-        body = ParagraphStyle("body", parent=ss["Normal"], fontName="Helvetica", fontSize=8.5, leading=10.8, spaceAfter=3.0)
-        h1 = ParagraphStyle("h1", parent=ss["Heading1"], fontName="Helvetica-Bold", fontSize=11.4, leading=14.0, spaceAfter=2.2)
-        h2 = ParagraphStyle("h2", parent=ss["Heading2"], fontName="Helvetica-Bold", fontSize=9.2, leading=11.6,
-                            spaceBefore=4.8, spaceAfter=1.8, keepWithNext=1)
-        cell = ParagraphStyle("cell", fontName="Helvetica", fontSize=8.1, leading=9.8)
-        hdr = ParagraphStyle("hdr", fontName="Helvetica-Bold", fontSize=8.1, leading=9.8)
-    else:
-        body = ParagraphStyle("body", parent=ss["Normal"], fontName="Helvetica", fontSize=9.5, leading=13.0, spaceAfter=5)
-        h1 = ParagraphStyle("h1", parent=ss["Heading1"], fontName="Helvetica-Bold", fontSize=12.6, leading=15.8, spaceAfter=4)
-        h2 = ParagraphStyle("h2", parent=ss["Heading2"], fontName="Helvetica-Bold", fontSize=10.2, leading=13.4,
-                            spaceBefore=8, spaceAfter=3, keepWithNext=1)
-        cell = ParagraphStyle("cell", fontName="Helvetica", fontSize=8.6, leading=10.6)
-        hdr = ParagraphStyle("hdr", fontName="Helvetica-Bold", fontSize=8.6, leading=10.6)
-    return body, h1, h2, cell, hdr
+def _styles():
+    navy = colors.HexColor("#1B365D")
+    slate = colors.HexColor("#475569")
+    return dict(
+        title=ParagraphStyle("Title", fontName="Helvetica-Bold", fontSize=14.0, leading=17.5, textColor=navy, spaceAfter=4),
+        sub=ParagraphStyle("Sub", fontName="Helvetica-Oblique", fontSize=9.0, leading=12.0, textColor=slate, spaceAfter=8),
+        h1=ParagraphStyle("H1", fontName="Helvetica-Bold", fontSize=10.5, leading=13.5, textColor=navy, spaceBefore=8.5, spaceAfter=3.0),
+        body=ParagraphStyle("Body", fontName="Helvetica", fontSize=9.1, leading=12.6, spaceAfter=4.0),
+        bul=ParagraphStyle("Bul", fontName="Helvetica", fontSize=8.9, leading=12.4, leftIndent=14, spaceAfter=3.0),
+        small=ParagraphStyle("Small", fontName="Helvetica-Oblique", fontSize=8.2, leading=10.8, textColor=slate, spaceBefore=6),
+    )
 
 
-def _grid(rows, widths, cell, hdr):
-    styled = [[Paragraph(str(c), hdr if r_i == 0 else cell) for c in r] for r_i, r in enumerate(rows)]
-    t = Table(styled, colWidths=[w * 2.83 for w in widths], repeatRows=1)
+def _tbl(data, col_widths):
+    t = Table(data, colWidths=col_widths)
     t.setStyle(TableStyle([
-        ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#9AA0AB")),
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1B365D")),
+        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 0), (-1, -1), 8.5),
+        ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#CBD5E1")),
+        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F8FAFC")]),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("TOPPADDING", (0, 0), (-1, -1), 4),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
     ]))
     return t
 
 
-def _write_standard(out_dir):
-    body, h1, h2, cell, hdr = _styles(compact=True)
-    story = [
-        Paragraph("OTAGO &amp; SOUTHLAND PUBLIC HEALTH DIRECTORATE | SURVEILLANCE GOVERNANCE", h2),
-        Paragraph("Surveillance Standard OSPH-SURV-2027: Peak Winter Respiratory Incidence &amp; Intervention Tiers", h1),
-        Paragraph("Document Ref: OSPH-SURV-2027-01 | Issued: 11 December 2026 | As-Of Date: 1 February 2027", body),
-        Spacer(1, 2),
-        Paragraph("1. Scope and Catchment Coverage", h2),
+def build_all_pdfs(target_dir: str) -> None:
+    os.makedirs(target_dir, exist_ok=True)
+    st = _styles()
+
+    # 1. Governing Standard PDF (IRVEP-SURV-2027)
+    s1 = [
+        Paragraph(ORG.upper(), st["sub"]),
+        Paragraph("2027 Winter-Spring Surveillance Response Standard (IRVEP-SURV-2027)", st["title"]),
         Paragraph(
-            "1.1 This standard governs the annual Winter 2027 Peak True Incident Respiratory Infection Rate "
-            "projection and intervention tier assignment across all seven Otago and Southland catchments: "
-            "DUNE-01, INVE-02, QUEE-03, OAMA-04, CLUT-05, GORE-06, and FIOR-07.", body),
+            "Document Ref: IRVEP-SURV-2027  |  Approved: 14 December 2026  |  Effective: 31 December 2026  |  "
+            "Approved by: Bernardo Faria (Director of Regional Epidemiological Surveillance) & Luana Figueiredo",
+            st["sub"],
+        ),
+        Paragraph("1. Scope, Active District Roster, and Activation Rule", st["h1"]),
         Paragraph(
-            "1.2 Projections calibrate strictly from the 180-day 2026 respiratory surveillance season "
-            "(1 April 2026 through 27 September 2026) and evaluate against the 2027 catchment outlook "
-            "parameters filed in winter_surveillance_outlook_2027.xlsx.", body),
-        Paragraph("2. Three-Stream Community Incidence Identity", h2),
+            "<b>1.1 Eligible Districts and Threshold:</b> As of 31 December 2026, each active regional health "
+            "district carried on the approved 2027 surveillance roster (status ACTIVE_2027: NORT-POR, CENT-COI, "
+            "LISB-TEJ, ALEN-EVO, ALGA-FAR, and BEIR-VIS) is classified independently for the 2027 winter-spring "
+            "surveillance cycle. Superseded preliminary 2026 working drafts (status DRAFT_2026) in district rosters "
+            "and environmental outlook tables are excluded from statutory triage. A district is designated "
+            "<b>STAGE_2_RESPONSE</b> if and only if its Combined Winter-Spring 2027 Surveillance Anomaly Index "
+            "reaches at least <b>90 excess episodes per 100,000 resident-months</b> (inclusive). Any district "
+            "strictly below 90 remains on <b>STAGE_1_MONITORING</b>. Classifications are independent per district "
+            "with no fixed cap on the number of districts activated.",
+            st["body"],
+        ),
+        _tbl(
+            [
+                ["Surveillance Designation", "Combined Anomaly Index (per 100k resident-months)", "Operational Action"],
+                ["STAGE_2_RESPONSE", ">= 90 (inclusive)", "Activate regional rapid-response teams and clinical surge triage"],
+                ["STAGE_1_MONITORING", "< 90 (strictly below)", "Maintain routine weekly sentinel reporting and surveillance"],
+            ],
+            [135, 165, 185],
+        ),
+        Spacer(1, 5),
         Paragraph(
-            "2.0 For each catchment, Peak Winter 2027 True Incident Respiratory Infection Rate (cases per 100,000 "
-            "residents per week) equals the sum of three distinct streams: Projected Clinical Incidence plus "
-            "Projected Subclinical Wastewater Incidence plus Projected Unreported Community Serology Incidence. "
-            "Regional mean values for each stream and for total regional incidence are fixed population-weighted "
-            "averages across the seven catchments using resident populations in winter_surveillance_outlook_2027.xlsx. "
-            "Total Regional Weekly Community Cases equals the sum across all seven catchments of catchment peak "
-            "incidence multiplied by resident population in hundreds of thousands.", body),
+            "<b>1.2 Scope Exclusions:</b> Statutory surveillance anomaly calculations cover clinical syndromic "
+            "consultations, regional patient encounter histories, and environmental sentinel assay records. "
+            "Non-clinical administrative support and facility overhead records sit outside epidemiological "
+            "surveillance scope and do not enter any component rate.",
+            st["body"],
+        ),
+        Paragraph("2. Combined Surveillance Anomaly Index Accounting Identity", st["h1"]),
         Paragraph(
-            "2.1 Clinical Incidence Stream: Equals catchment true symptomatic clinical infection prevalence "
-            "reconstructed from the 2026 multi-platform clinical swab register and tripartite paired swab panel, "
-            "multiplied by the catchment's 2027 projected weekly swab presentation rate.", body),
+            "For every approved regional health district, the Combined Winter-Spring 2027 Surveillance Anomaly Index "
+            "(excess episodes per 100,000 resident-months) equals the exact unweighted additive sum of three mutually "
+            "exclusive component rates computed to full floating-point precision before applying the 90 line:",
+            st["body"],
+        ),
         Paragraph(
-            "2.2 Subclinical Wastewater Incidence Stream: All municipal wastewater viral RNA readings must be "
-            "normalized to copies/mL (dividing copies/L laboratory exports by 1,000). Under the Southern Network "
-            "conversion (1.0 incident viral copy-equivalent per mL per day = 1.0 subclinical case per 100,000 "
-            "residents), each catchment's 2027 peak subclinical incidence equals the arithmetic mean of its top 14 "
-            "daily reconstructed incident shedding days multiplied by its 2027 winter wastewater multiplier.", body),
+            "<b>Combined Anomaly Index = Local-Origin Transmission Anomaly (A1) "
+            "+ 36-Month Washout Incident Episode Excess (A2) "
+            "+ Environmental-Sentinel Excess Incidence (A3)</b>",
+            st["bul"],
+        ),
         Paragraph(
-            "2.3 Unreported Community Serology Stream: Equals the share of each catchment's 2026 Dried-Blood-Spot "
-            "(DBS) IgG community survey specimens whose National-Reference-equivalent titer equals or exceeds "
-            "1.65 IU/mL, multiplied by the catchment's 2027 serology scaling factor.", body),
-        Paragraph("3. Register Conformance and Quality Filters", h2),
+            "<b>2.1 Component A1 (Local-Origin Transmission Anomaly):</b> Each district's average weekly locally "
+            "originated syndromic excess consultation rate (per 100,000 resident-months) over the 2024-2026 clinic "
+            "archive, measuring transmission originating within that district net of imported inter-district spillovers.",
+            st["bul"],
+        ),
         Paragraph(
-            "3.1 Legacy District Health Board codes (OT-01 through SL-07) must be mapped to canonical catchment "
-            "codes via catchment_code_crosswalk.csv. Where preliminary INTERIM assay batch amendments appear "
-            "alongside FINAL entries in clinical swab or serology files, only FINAL records enter analysis.", body),
-        Paragraph("4. Winter 2027 Intervention Tiers and Reporting", h2),
-        KeepTogether([
-            Paragraph("4.1 Each catchment is assigned independently using inclusive lower thresholds:", body),
-            _grid([
-                ["Intervention Tier", "Peak Winter 2027 Incidence", "Directorate Preparedness Action"],
-                ["Outbreak Alert", "95.0 or more cases / 100k", "Activate regional surge clinics, antiviral pre-positioning & daily reporting"],
-                ["Elevated Watch", "60.0 to under 95.0 cases / 100k", "Expand sentinel laboratory hours & twice-weekly surveillance reviews"],
-                ["Baseline", "Under 60.0 cases / 100k", "Maintain standard routine winter surveillance monitoring"],
-            ], [38, 44, 88], cell, hdr),
-        ]),
-        Spacer(1, 2),
+            "<b>2.2 Component A2 (36-Month Washout Incident Episode Excess):</b> Each district's annual 2026 new "
+            "incident episode rate per 100,000 enrolled sentinel-catchment resident-months (12 times enrolled "
+            "catchment population in hundreds of thousands from the approved 2027 roster). An encounter qualifies "
+            "as a new incident episode when the patient had zero clinical episodes during the preceding 36 months, "
+            "evaluated on a comparable 36-month washout basis across all six active districts regardless of staggered "
+            "electronic health record onboarding dates.",
+            st["bul"],
+        ),
         Paragraph(
-            "5.1 Uncertainty ranges filed in the surveillance workbook and preparedness briefing represent the "
-            "cross-specification estimation sensitivity envelope across defensible diagnostic, wastewater, and "
-            "serology calibration specifications. Outbreak Alert Group Mean Incidence equals the unweighted "
-            "arithmetic mean across all catchments classified into Outbreak Alert.", body),
+            "<b>2.3 Component A3 (Environmental-Sentinel Excess Incidence):</b> Each district's projected "
+            "Winter-Spring 2027 environmental-sentinel excess incidence (per 100,000 resident-months), equal to "
+            "its underlying district baseline rate plus the expected excess incidence associated with its approved "
+            "2027 standardized environmental sentinel load outlook on the true underlying environmental exposure scale.",
+            st["bul"],
+        ),
+        Paragraph("3. Required Filing Deliverables", st["h1"]),
         Paragraph(
-            "Issued by: " + PK.PEOPLE["director"] + ", Director of Public Health Surveillance, and " +
-            PK.PEOPLE["biostat"] + ", Chief Biostatistician, " + PK.ORG + ".", body),
+            "The surveillance review is filed through two linked work products: (1) a linked Excel workbook "
+            "carrying every active district's three component rates (A1, A2, A3), combined anomaly index, "
+            "margin against 90, final designation, supporting schedules, and validation checks; and (2) an "
+            "executive slide deck leading with the districts crossing the Stage 2 activation line alongside "
+            "their component rate breakdowns.",
+            st["body"],
+        ),
+        Paragraph("Issued under IRVEP Statutory Surveillance Mandate 2027. Archive close: 31 December 2026.", st["small"]),
     ]
-    O.build(
-        os.path.join(out_dir, FILES["standard"]),
-        story,
-        title="Surveillance Standard OSPH-SURV-2027",
-        author=PK.PEOPLE["director"],
-        subject="Winter 2027 Respiratory Surveillance and Intervention Tier Classification Standard",
-        created=dt.datetime(2026, 12, 9, 10, 15, 0, tzinfo=NZDT),
-        modified=dt.datetime(2026, 12, 11, 15, 42, 18, tzinfo=NZDT),
-        header="Otago & Southland Public Health Directorate | Standard OSPH-SURV-2027",
-        footer="OSPH-SURV-2027-01 | Regional Respiratory Surveillance Standard",
-        producer="LibreOffice 24.2",
+    officepdf.build(
+        os.path.join(target_dir, "IRVEP_Surveillance_Response_Standard_2027.pdf"),
+        s1,
+        title="IRVEP 2027 Winter-Spring Surveillance Response Standard",
+        author="Bernardo Faria",
+        subject="IRVEP-SURV-2027 Statutory Surveillance Standard",
+        footer="IRVEP Portugal | IRVEP-SURV-2027 (Approved 14 December 2026)",
+        created=dt.datetime(2026, 12, 14, 16, 10, 0),
+        modified=dt.datetime(2026, 12, 14, 16, 10, 0),
+    )
+
+    # 2. Systems & Data Architecture Guide PDF (dated 31 December 2026)
+    s2 = [
+        Paragraph(ORG.upper(), st["sub"]),
+        Paragraph("Surveillance Data Architecture & Warehouse Operations Guide (IRVEP-SYS-2026)", st["title"]),
+        Paragraph(
+            "Document Ref: IRVEP-SYS-2026  |  Published: 31 December 2026  |  "
+            "Prepared by: Sara Correia (Lead Epidemiological Data Systems Engineer) & Edgar Paiva",
+            st["sub"],
+        ),
+        Paragraph("1. Identifier Harmonization, Date Encoding, and Warehouse Hygiene", st["h1"]),
+        Paragraph(
+            "<b>1.1 Legacy Authority Code Transition and Dates:</b> On 1 January 2025, IRVEP transitioned regional "
+            "surveillance warehouses from legacy Regional Health Authority codes (ARS-01 through ARS-06) to canonical "
+            "six-character district identifiers (NORT-POR, CENT-COI, LISB-TEJ, ALEN-EVO, ALGA-FAR, BEIR-VIS). All "
+            "records dated on or before 31 December 2024 carry legacy ARS identifiers and map one-to-one through the "
+            "district code crosswalk table. Municipal clinic gateways emit dates in either ISO format (YYYY-MM-DD) or "
+            "Portuguese day-first format (DD/MM/YYYY), all representing calendar dates through 31 December 2026.",
+            st["body"],
+        ),
+        Paragraph(
+            "<b>1.2 Replication Deduplication:</b> Nightly batch replication feeds occasionally replay exact duplicate "
+            "records sharing identical primary observation identifiers across syndromic, patient encounter, and "
+            "environmental assay extracts. Conformed analytical datasets retain one record per unique primary identifier.",
+            st["body"],
+        ),
+        Paragraph("2. Weekly Clinic Syndromic Network and Referral Corridors", st["h1"]),
+        Paragraph(
+            "The weekly clinic syndromic panel covers 144 sentinel outpatient clinics (24 per active district) across "
+            "156 epidemiological weeks from January 2024 through December 2026 (week indices 0 through 155), reporting "
+            "weekly syndromic excess consultation rates per 100,000 resident-months. Directed inter-district commuter "
+            "and tertiary hospital-referral flows are filed in the 2026 referral flow matrix pairing each upstream "
+            "origin district with each downstream destination district.",
+            st["body"],
+        ),
+        Paragraph("3. Patient EHR Encounter Archive and Staggered Platform Cutovers", st["h1"]),
+        Paragraph(
+            "Patient-level clinical encounter histories span January 2020 through December 2026 (month indices 0 through "
+            "83), recording encounter date, district, patient clinical risk tier (CHRONIC_HIGH or GENERAL), and syndrome "
+            "category. Regional hospital networks onboarded onto the unified SClinico-Core warehouse on staggered dates "
+            "documented in the 2026 platform cutover log: NORT-POR, LISB-TEJ, and BEIR-VIS loaded continuous histories "
+            "from January 2020 (month 0); CENT-COI and ALEN-EVO onboarded in January 2022 (month 24); and ALGA-FAR "
+            "migrated from its legacy MedSul system on 1 July 2025 (month 66), leaving pre-July 2025 Algarve encounters "
+            "absent from the central warehouse.",
+            st["body"],
+        ),
+        Paragraph("4. Environmental Sentinel Surveillance and Laboratory QA Replicates", st["h1"]),
+        Paragraph(
+            "Routine 2024-2026 weekly environmental sentinel exposure readings and local excess incidence are archived "
+            "across two analyzer platforms: mobile FIELD_PORTABLE field units and stationary REGIONAL_LAB benchtop "
+            "instruments. Under IRVEP's 2025-2026 laboratory quality assurance program, 2,400 routine samples were "
+            "split blindly into duplicate aliquots (Split A and Split B) analyzed independently on the same platform "
+            "tier alongside site-level sentinel excess incidence. Approved 2027 winter-spring standardized "
+            "environmental sentinel load outlooks are filed separately by district.",
+            st["body"],
+        ),
+        Paragraph("Data Warehouse Operations Close: 31 December 2026 (Lisbon / Porto).", st["small"]),
+    ]
+    officepdf.build(
+        os.path.join(target_dir, "IRVEP_Surveillance_Systems_Guide_2026.pdf"),
+        s2,
+        title="IRVEP Surveillance Data Architecture & Systems Guide",
+        author="Sara Correia",
+        subject="IRVEP-SYS-2026 Warehouse & Surveillance Operations Guide",
+        footer="IRVEP Portugal | IRVEP-SYS-2026 (31 December 2026)",
+        created=dt.datetime(2026, 12, 31, 9, 15, 0),
+        modified=dt.datetime(2026, 12, 31, 9, 15, 0),
+    )
+
+    # 3. Distractor PDF: Cold-Chain Refrigerated Fleet Inspection Summary (Jan-Oct 2026 YTD, dated 20 Nov 2026)
+    s3 = [
+        Paragraph("IRVEP ADMINISTRATIVE SUPPORT DIVISION -- FLEET LOGISTICS", st["sub"]),
+        Paragraph("Regional Cold-Chain Refrigerated Fleet Inspection Summary (Jan-Oct 2026 YTD)", st["title"]),
+        Paragraph(
+            "Document Ref: IRVEP-FLEET-2026-10  |  Issued: 20 November 2026  |  "
+            "Prepared by: Matias Neves (Fleet Maintenance Coordinator) & Isabela Neto",
+            st["sub"],
+        ),
+        Paragraph("1. Preventive Maintenance and Depot Utilization", st["h1"]),
+        Paragraph(
+            "Between 1 January 2026 and 31 October 2026, IRVEP operated 28 temperature-controlled light commercial "
+            "vans across six regional administrative depots for routine courier and supply distribution. Scheduled "
+            "brake, tyre, and refrigeration compressor workshop visits achieved 96.4% on-time completion across 112 "
+            "service events. Fleet diesel consumption averaged 9.6 litres per 100 km across 1,075,760 YTD kilometres.",
+            st["body"],
+        ),
+        _tbl(
+            [
+                ["Depot City", "Active Vans", "YTD Distance (km)", "Workshop Visits", "Fuel Economy (L/100km)"],
+                ["Porto", "6", "241,800", "23", "9.4"],
+                ["Coimbra", "4", "152,300", "17", "9.5"],
+                ["Lisboa", "7", "268,900", "26", "9.9"],
+                ["Evora", "4", "146,100", "15", "9.7"],
+                ["Faro", "3", "118,400", "13", "9.3"],
+                ["Viseu", "4", "148,260", "18", "9.6"],
+            ],
+            [95, 80, 110, 95, 105],
+        ),
+        Spacer(1, 5),
+        Paragraph("2. Cargo Thermal Datalogger Calibration and Lease Schedule", st["h1"]),
+        Paragraph(
+            "All 28 cargo hold dataloggers passed annual ISO 17025 probe verification within the 2 to 8 degree Celsius "
+            "specification band. Two 2019 diesel vans at Evora and Viseu are scheduled for standard lease turnover in "
+            "Q2 2027 under administrative facility overhead, while municipal permits for four pilot electric van bays "
+            "remain under routine review.",
+            st["body"],
+        ),
+        Paragraph("Administrative Logistics Unit | Jan-Oct 2026 YTD Fleet Status.", st["small"]),
+    ]
+    officepdf.build(
+        os.path.join(target_dir, "irvep_cold_chain_fleet_audit_2026.pdf"),
+        s3,
+        title="IRVEP Regional Cold-Chain Fleet Inspection Summary (Jan-Oct 2026)",
+        author="Matias Neves",
+        subject="IRVEP-FLEET-2026-10 Administrative Fleet Maintenance",
+        footer="IRVEP Administrative Support | Fleet Summary (20 November 2026)",
+        created=dt.datetime(2026, 11, 20, 14, 45, 0),
+        modified=dt.datetime(2026, 11, 20, 14, 45, 0),
     )
 
 
-def _write_brief(out_dir):
-    body, h1, h2, cell, hdr = _styles(compact=False)
-    story = [
-        Paragraph("OTAGO &amp; SOUTHLAND PUBLIC HEALTH DIRECTORATE | WINTER PREPAREDNESS OFFICE", h2),
-        Paragraph("Southern Region Winter 2027 Respiratory Surveillance Infrastructure &amp; Filing Brief", h1),
-        Paragraph("Prepared by: " + PK.PEOPLE["epi"] + " &amp; " + PK.PEOPLE["ww"] + " | Date: 25 January 2027", body),
-        Spacer(1, 6),
-        Paragraph("1. Regional Surveillance Mandate", h2),
-        Paragraph(
-            "Ahead of the 2027 southern-hemisphere winter respiratory season, the Directorate classifies each of "
-            "the seven Otago and Southland catchments under Standard OSPH-SURV-2027 so regional surge clinic "
-            "budgets, sentinel lab staffing, and antiviral stocks are positioned before May.", body),
-        Paragraph("2. Catchment Network &amp; Regional Laboratory Assignments", h2),
-        KeepTogether([
-            _grid([
-                ["Catchment ID", "Territory", "Wastewater Plant", "Serology Lab"],
-                ["DUNE-01", "Dunedin Metropolitan &amp; Peninsula", "WWTP-TAHUNA", "LAB_NORTH"],
-                ["INVE-02", "Invercargill &amp; Bluff Basin", "WWTP-CLIFTON", "LAB_SOUTH"],
-                ["QUEE-03", "Queenstown-Lakes &amp; Wakatipu", "WWTP-SHOTOVER", "LAB_NORTH"],
-                ["OAMA-04", "Waitaki &amp; Oamaru Coastal", "WWTP-OAMARU", "LAB_ALPINE"],
-                ["CLUT-05", "Clutha &amp; Balclutha Valley", "WWTP-BALCLUTHA", "LAB_ALPINE"],
-                ["GORE-06", "Gore &amp; Eastern Southland", "WWTP-MATAURA", "LAB_ALPINE"],
-                ["FIOR-07", "Fiordland &amp; Western Southland", "WWTP-TEANAU", "LAB_SOUTH"],
-            ], [24, 62, 46, 38], cell, hdr),
-        ]),
-        Spacer(1, 6),
-        Paragraph("3. 2026 Surveillance Data Feeds Included in the Archive", h2),
-        Paragraph(
-            "The Directorate's 2026 surveillance archive integrates four operational systems: community clinic "
-            "respiratory swabs run across regional diagnostic platforms (together with the annual tripartite paired "
-            "swab quality-assurance panel), daily municipal wastewater viral RNA and treatment-plant inflow gauges, "
-            "and community Dried-Blood-Spot (DBS) IgG serology surveys processed across three regional laboratories "
-            "(accompanied by the three-round blinded inter-laboratory External Quality Assessment transfer aliquots).", body),
-        Paragraph(
-            "Deliverables under this brief consist of the reconciled Winter 2027 surveillance model workbook and "
-            "the executive preparedness briefing deck for the Directorate's February 2027 Board meeting.", body),
-        Paragraph("Operational contacts: " + PK.PEOPLE["virology"] + " (Clinical Virology), " +
-                  PK.PEOPLE["ww"] + " (Municipal Wastewater Monitoring).", body),
-    ]
-    O.build(
-        os.path.join(out_dir, FILES["brief"]),
-        story,
-        title="Southern Region Winter 2027 Preparedness Brief",
-        author=PK.PEOPLE["epi"],
-        subject="Otago and Southland Respiratory Surveillance Archive Overview",
-        created=dt.datetime(2027, 1, 21, 9, 40, 0, tzinfo=NZDT),
-        modified=dt.datetime(2027, 1, 25, 16, 12, 44, tzinfo=NZDT),
-        header="Otago & Southland Public Health Directorate | Preparedness Brief",
-        footer="OSPH-PREP-2027-02 | Winter Respiratory Preparedness",
-        producer="LibreOffice 24.2",
-    )
-
-
-def _write_immun(out_dir):
-    body, h1, h2, cell, hdr = _styles(compact=False)
-    story = [
-        Paragraph("OTAGO &amp; SOUTHLAND PUBLIC HEALTH DIRECTORATE | IMMUNIZATION SERVICES", h2),
-        Paragraph("2026 Community Mobile Immunization Clinic Operating Calendar", h1),
-        Paragraph("Ref: OSPH-IMM-2026-08 | Compiled: 15 January 2027 | Contact: " + PK.PEOPLE["immun"], body),
-        Spacer(1, 6),
-        Paragraph("1. Routine Childhood &amp; Adult Outreach Sessions", h2),
-        Paragraph(
-            "During 2026, regional immunization outreach teams operated fixed and mobile vaccination vans across "
-            "Otago and Southland community halls, rural libraries, and agricultural shows to deliver routine "
-            "scheduled childhood immunizations, tetanus boosters, and seasonal influenza clinics.", body),
-        _grid([
-            ["Catchment ID", "Outreach Vans", "Clinic Sessions (2026)", "Doses Administered"],
-            ["DUNE-01", "3", "218", "14,820"],
-            ["INVE-02", "2", "142", "8,940"],
-            ["QUEE-03", "2", "116", "6,310"],
-            ["OAMA-04", "1", "74", "3,890"],
-            ["CLUT-05", "1", "68", "3,120"],
-            ["GORE-06", "1", "62", "2,740"],
-            ["FIOR-07", "1", "48", "1,860"],
-        ], [32, 34, 52, 52], cell, hdr),
-    ]
-    O.build(
-        os.path.join(out_dir, FILES["immun"]),
-        story,
-        title="2026 Community Immunization Clinic Operating Calendar",
-        author=PK.PEOPLE["immun"],
-        subject="Otago and Southland Outreach Immunization Summary",
-        created=dt.datetime(2027, 1, 13, 11, 20, 0, tzinfo=NZDT),
-        modified=dt.datetime(2027, 1, 15, 14, 5, 11, tzinfo=NZDT),
-        header="Otago & Southland Public Health Directorate | Immunization Services",
-        footer="OSPH-IMM-2026-08 | Routine Outreach Immunization",
-        producer="LibreOffice 24.2",
-    )
-
-
-def write_all(out_dir):
-    _write_standard(out_dir)
-    _write_brief(out_dir)
-    _write_immun(out_dir)
+if __name__ == "__main__":
+    build_all_pdfs(os.path.join(TASK_DIR, "target"))
+    print("Built 3 LibreOffice PDFs for ag_task3.")

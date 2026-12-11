@@ -1,100 +1,146 @@
-"""Emit ag_task3/submission.md strictly from figures.json (H2 headings, space before units, zero em/en dashes)."""
+#!/usr/bin/env python3
+"""Emit ag_task3/submission.md strictly from generator/figures.json in 2026-12-07 v6 house style."""
+from __future__ import annotations
+
+import json
+import os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TASK_DIR = os.path.dirname(HERE)
+FIGURES_PATH = os.path.join(HERE, "figures.json")
+SUB_PATH = os.path.join(TASK_DIR, "submission.md")
 
 
-def write(path, fig):
-    cmap = {r["catchment_id"]: r for r in fig["catchment_rows"]}
+def write_submission(figures_path: str | None = None, out_path: str | None = None) -> None:
+    fig = json.load(open(figures_path or FIGURES_PATH, encoding="utf-8"))
+    out_path = out_path or SUB_PATH
+
+    order = fig["ranked_districts"]
+    ds = fig["districts"]
+    ctrl = fig["controls"]
+    fp = fig["fitted_params"]
     fal = fig["falsification"]
     rt = fig["routes"]
-    ps = fig["pack_stats"]
-    s1p = fig["s1_params"]
-    s2p = fig["s2_params"]
-    s3p = fig["s3_params"]
-    wm = fig["writeup_metrics"]
+    vr = fig["variants"]
+    cart = fig["cartesian"]
+    s2_list = fig["call_stage2"]
+    s1_list = fig["call_stage1"]
+    letters = "abcdef"
 
-    def _fmt_group(ids):
-        return ", ".join(
-            f"{c} ({cmap[c]['total_incidence_2027']:.2f} per 100k, band {cmap[c]['band_low']:.2f} to {cmap[c]['band_high']:.2f})"
-            for c in ids
-        )
+    def _fmt_ask(key: str, band_key: str) -> str:
+        lines = []
+        for ch, d in zip(letters, order):
+            rec = ds[d]
+            lo, hi = rec[band_key]
+            lines.append(
+                f"   {ch}. {d} ({rec['district_name']}): {rec[key]:.2f} per 100,000 resident-months "
+                f"(band {lo:.2f} to {hi:.2f})."
+            )
+        return "\n".join(lines)
 
-    alert_str = _fmt_group(fig["tier_groups"]["alert"])
-    watch_str = _fmt_group(fig["tier_groups"]["watch"])
-    base_str = _fmt_group(fig["tier_groups"]["baseline"])
+    def _fmt_res(key: str, band_key: str) -> str:
+        parts = []
+        for d in order:
+            rec = ds[d]
+            lo, hi = rec[band_key]
+            parts.append(f"`{d}` {rec[key]:.2f} (band {lo:.2f} to {hi:.2f})")
+        return ", ".join(parts[:-1]) + ", and " + parts[-1]
 
-    tbl_lines = [
-        "| Catchment ID | Territory | Pop (k) | Clinical (per 100k) | Wastewater (per 100k) | Serology (per 100k) | Peak Winter 2027 Rate (per 100k) | Honest Band (per 100k) | Weekly Cases | Intervention Tier |",
-        "|---|---|---:|---:|---:|---:|---:|---|---:|---|",
-    ]
-    for r in fig["catchment_rows"]:
-        tbl_lines.append(
-            f"| {r['catchment_id']} | {r['catchment_name']} | {r['pop_k']:.1f} | "
-            f"{r['clinical_incidence_2027']:.2f} | {r['wastewater_incidence_2027']:.2f} | "
-            f"{r['serology_incidence_2027']:.2f} | {r['total_incidence_2027']:.2f} | "
-            f"{r['band_low']:.2f} to {r['band_high']:.2f} | {r['weekly_cases_2027']:.1f} | "
-            f"{r['intervention_tier']} |"
-        )
-    catch_table = "\n".join(tbl_lines)
+    beir, nort, cent = ds["BEIR-VIS"], ds["NORT-POR"], ds["CENT-COI"]
+    alen, alga, lisb = ds["ALEN-EVO"], ds["ALGA-FAR"], ds["LISB-TEJ"]
+    p1, p2, p3 = fp["s1"], fp["s2"], fp["s3"]
+    b1_m = fig["step_bands"]["S1"]["MEAN_6_DISTRICTS"]
+    b2_m = fig["step_bands"]["S2"]["MEAN_6_DISTRICTS"]
+    b3_m = fig["step_bands"]["S3"]["MEAN_6_DISTRICTS"]
 
-    txt = f"""## Final Recommendation
+    combine_str = ", ".join(
+        f"`{d}` {ds[d]['total_anomaly_index']:.2f} per 100,000 resident-months "
+        f"(A1 {ds[d]['s1_local_a1']:.2f}, A2 {ds[d]['s2_washout_a2']:.2f}, A3 {ds[d]['s3_sentinel_a3']:.2f}, "
+        f"{ds[d]['designation']})"
+        for d in order
+    )
 
-For the Winter 2027 respiratory surveillance cycle under Standard OSPH-SURV-2027 (as of {fig['as_of']}), the Otago & Southland Public Health Directorate projects a **Population-Weighted Regional Peak Incident Respiratory Rate of {fig['regional_mean_incidence']:.2f} cases per 100k** (honest estimation band {fig['regional_band'][0]:.2f} to {fig['regional_band'][1]:.2f} per 100k), representing **{fig['weekly_community_cases']:.1f} total weekly community cases** (honest band {fig['cases_band'][0]:.1f} to {fig['cases_band'][1]:.1f}) across the {wm['total_catchments']} regional catchments ({ps['total_pop_k']:.1f} thousand residents). The regional peak combines **{fig['c1_clinical_incidence']:.2f} per 100k** in reconstructed symptomatic clinical incidence, **{fig['c2_wastewater_incidence']:.2f} per 100k** in deconvolved subclinical wastewater shedding incidence, and **{fig['c3_serology_incidence']:.2f} per 100k** in calibrated unreported community serology incidence.
+    body = f"""## Tags
 
-Assigned Winter 2027 catchment intervention tiers under Standard OSPH-SURV-2027 Section 4.1:
+Domain: Epidemiology & Public Health (disease surveillance, outbreak & anomaly detection)
+Task type: Disease Surveillance & Outbreak Anomaly Detection
+Analysis type: Anomaly Detection
 
-- **Outbreak Alert (>= {wm['tier_alert_min']:.1f} per 100k, {wm['alert_count']} catchments):** {alert_str} (Outbreak Alert Group Mean: **{fig['alert_mean_incidence']:.2f} per 100k**, honest band {fig['alert_band'][0]:.2f} to {fig['alert_band'][1]:.2f}; Outbreak Alert Group Weekly Cases: **{fig['alert_weekly_cases']:.1f} cases per week**, honest band {fig['alert_cases_band'][0]:.1f} to {fig['alert_cases_band'][1]:.1f}).
-- **Elevated Watch ({wm['tier_watch_min']:.1f} to < {wm['tier_alert_min']:.1f} per 100k, {wm['watch_count']} catchments):** {watch_str}.
-- **Baseline (< {wm['tier_watch_min']:.1f} per 100k, {wm['baseline_count']} catchment):** {base_str}.
+## Final Recommendation
 
-This filing explicitly rejects three shortcut analyses that fail native-unit 2026 surveillance falsification checks (F1 to F3) by {fal['rigorous']['composite']:.2f} times to {fal['over_all']['composite']:.2f} times:
-
-1. **Direct face-value surveillance route (regional mean {rt['direct']['regional_mean']:.2f} per 100k, {rt['direct']['weekly_cases']:.1f} weekly cases):** Reading raw clinic swab positivity, raw municipal wastewater RNA concentrations, and uncalibrated regional laboratory IgG cutoffs misclassifies five of seven catchments, dropping all three Outbreak Alert catchments below {wm['tier_alert_min']:.1f} (QUEE-03 {rt['direct']['members']['QUEE-03']:.2f}, FIOR-07 {rt['direct']['members']['FIOR-07']:.2f}, CLUT-05 {rt['direct']['members']['CLUT-05']:.2f}) and dropping INVE-02 and OAMA-04 into Baseline.
-2. **Rigorous standard / pooled-adjustment route (regional mean {rt['rigorous']['regional_mean']:.2f} per 100k, {rt['rigorous']['weekly_cases']:.1f} weekly cases):** Applying pooled-platform Rogan-Gladen swab inversion, linear flow-ratio wastewater scaling, and additive lab-mean serology offsets still drops every Outbreak Alert catchment into Elevated Watch (QUEE-03 {rt['rigorous']['members']['QUEE-03']:.2f}, FIOR-07 {rt['rigorous']['members']['FIOR-07']:.2f}, CLUT-05 {rt['rigorous']['members']['CLUT-05']:.2f}).
-3. **Uniform worst-case over-correction route (regional mean {rt['over_all']['regional_mean']:.2f} per 100k, {rt['over_all']['weekly_cases']:.1f} weekly cases):** Applying lowest rapid-antigen sensitivity, extreme storm-water dilution, and compressed alpine serology scale across all catchments erroneously pushes Elevated Watch catchments DUNE-01 ({rt['over_all']['members']['DUNE-01']:.2f}), INVE-02 ({rt['over_all']['members']['INVE-02']:.2f}), and OAMA-04 ({rt['over_all']['members']['OAMA-04']:.2f}) into Outbreak Alert.
+Activate **Stage 2 Outbreak Response** (`STAGE_2_RESPONSE`, inclusive `>= 90` excess episodes per 100,000 resident-months) in `{s2_list[0]}` ({ds[s2_list[0]]['total_anomaly_index']:.2f}), `{s2_list[1]}` ({ds[s2_list[1]]['total_anomaly_index']:.2f}), and `{s2_list[2]}` ({ds[s2_list[2]]['total_anomaly_index']:.2f}), and maintain **Stage 1 Monitoring** (`STAGE_1_MONITORING`, `< 90`) in `{s1_list[0]}` ({ds[s1_list[0]]['total_anomaly_index']:.2f}), `{s1_list[1]}` ({ds[s1_list[1]]['total_anomaly_index']:.2f}), and `{s1_list[2]}` ({ds[s1_list[2]]['total_anomaly_index']:.2f}) for the 2027 winter-spring surveillance cycle. Across the three independent surveillance streams, stripping 1-2 week directed commuter/hospital-referral outbreak waves drops downstream hub `LISB-TEJ` to local-origin `A1 = {lisb['s1_local_a1']:.2f}`, tier-stratified 36-month washout equalisation across the July 2025 EHR platform cutover places chronic-heavy `ALGA-FAR` at `A2 = {alga['s2_washout_a2']:.2f}`, and split-sample replicate de-attenuation lifts high-load `BEIR-VIS` to sentinel excess `A3 = {beir['s3_sentinel_a3']:.2f}`.
 
 ## Supplementary Questions
 
-1. **Catchment-Level Peak Winter 2027 True Incident Respiratory Rates, Honest Estimation Bands, and Intervention Tiers:** What is each catchment's three-stream incidence decomposition (`Clinical`, `Wastewater`, `Serology`, total `Peak Winter 2027 Rate`), uncertainty range, weekly case volume, and intervention tier under Standard OSPH-SURV-2027?
+### irvep_2027_surveillance_triage_model.xlsx
 
-{catch_table}
+Linked seven-tab epidemiological surveillance triage workbook connecting independent schedules for local-origin transmission (`A1`), 36-month washout incident episodes (`A2`), and de-attenuated environmental-sentinel excess incidence (`A3`) into the Winter-Spring 2027 Stage 2 activation decision table, threshold comparison chart, {fig['n_step_variants']}-variant sensitivity battery, and historical falsification diagnostics.
 
-2. **Regional Network Surveillance Totals and Outbreak Alert Cohort Burden:** What are the combined regional surveillance metrics across Otago and Southland for Winter 2027?
-   - **Population-Weighted Regional Mean Incidence:** {fig['regional_mean_incidence']:.2f} per 100k (honest band {fig['regional_band'][0]:.2f} to {fig['regional_band'][1]:.2f} per 100k).
-   - **Outbreak Alert Group Mean Incidence (CLUT-05, FIOR-07, QUEE-03):** {fig['alert_mean_incidence']:.2f} per 100k (honest band {fig['alert_band'][0]:.2f} to {fig['alert_band'][1]:.2f} per 100k).
-   - **Outbreak Alert Group Weekly Community Cases (CLUT-05, FIOR-07, QUEE-03):** {fig['alert_weekly_cases']:.1f} cases per week (honest band {fig['alert_cases_band'][0]:.1f} to {fig['alert_cases_band'][1]:.1f}).
-   - **Total Regional Weekly Community Cases:** {fig['weekly_community_cases']:.1f} cases per week (honest band {fig['cases_band'][0]:.1f} to {fig['cases_band'][1]:.1f}).
+### irvep_2027_outbreak_alert_deck.pptx
 
-3. **Native-Unit 2026 Surveillance Falsification Diagnostics and Cross-Specification Stability:** How do the three blind epidemiological models validate on 2026 diagnostic concordance, wet-weather wastewater dilution, and high-titer transfer aliquots relative to rival routes, and does the seven-catchment tier assignment hold across honest variants and +/-{wm['perturbation_pct']}% parameter perturbations?
-   - **F1 (Tripartite paired-swab 8-cell joint concordance RMSE):** Validated Hui-Walter latent-class EM achieves **{fal['golden']['f1_pp']:.3f} pp** vs direct raw positivity ({fal['direct']['f1_pp']:.3f} pp), pooled-platform rigorous ({fal['rigorous']['f1_pp']:.3f} pp), nominal-sensitivity cutoff ({fal['cutoff']['f1_pp']:.3f} pp), and uniform low-sensitivity over-correction ({fal['over_all']['f1_pp']:.3f} pp).
-   - **F2 (Wet-weather daily wastewater log-concentration consistency RMSE):** Validated nonlinear inflow dilution plus 11-day shedding deconvolution achieves **{fal['golden']['f2_pct']:.3f}%** vs direct raw RNA ({fal['direct']['f2_pct']:.3f}%), linear flow-ratio rigorous ({fal['rigorous']['f2_pct']:.3f}%), dry-day cutoff ({fal['cutoff']['f2_pct']:.3f}%), and extreme dilution over-correction ({fal['over_all']['f2_pct']:.3f}%).
-   - **F3 (High-titer inter-laboratory transfer-aliquot calibration RMSE):** Validated per-lab affine calibration achieves **{fal['golden']['f3_iu100']:.3f} IU/mL x 100** vs direct uncalibrated IgG ({fal['direct']['f3_iu100']:.3f}), additive lab-mean offset rigorous ({fal['rigorous']['f3_iu100']:.3f}), pooled-slope cutoff ({fal['cutoff']['f3_iu100']:.3f}), and uniform alpine-scale over-correction ({fal['over_all']['f3_iu100']:.3f}).
-   - **Composite Falsification Index & Forcing:** Validated composite = **{fal['golden']['composite']:.2f} times** vs rigorous ({fal['rigorous']['composite']:.2f} times), cutoff ({fal['cutoff']['composite']:.2f} times), direct ({fal['direct']['composite']:.2f} times), and over-correction ({fal['over_all']['composite']:.2f} times). All {wm['variant_count']} estimand-faithful blind variants and all {wm['perturbation_count']} independent +/-{wm['perturbation_pct']}% parameter perturbations preserve the exact seven-catchment intervention tier classification.
+Six-slide executive surveillance briefing opening on the three Stage 2 activation districts (`{s2_list[0]}`, `{s2_list[1]}`, `{s2_list[2]}`) against the 90 activation line alongside each district's component rate breakdown, stream-by-stream identification diagnostics, and cross-specification robustness audit.
 
-## Critical Components
+1. **Local-origin transmission anomaly `A1` (excess episodes per 100,000 resident-months) across all six districts (six-district mean {fig['step1_mean']:.2f}, band {b1_m[0]:.2f} to {b1_m[1]:.2f}):**
+{_fmt_ask('s1_local_a1', 's1_band')}
 
-1. **Regional Population-Weighted Clinical Incidence (C1):** **{fig['c1_clinical_incidence']:.2f} cases per 100k** (honest band {fig['c1_band'][0]:.2f} to {fig['c1_band'][1]:.2f} per 100k), reported in `osph_winter_surveillance_model_2027.xlsx` (`Executive_Summary`, `Catchment_Incidence_2027`, and `S1_Clinical_LatentClass`) and `osph_winter_preparedness_briefing_2027.pptx` (Slides 1 and 3). Dropping platform-specific Hui-Walter EM alone shifts C1 to {rt['S1_lost']['c1']:.2f} per 100k and drops QUEE-03 from Outbreak Alert ({cmap['QUEE-03']['total_incidence_2027']:.2f}) to Elevated Watch ({rt['S1_lost']['members']['QUEE-03']:.2f}).
-2. **Regional Population-Weighted Subclinical Wastewater Incidence (C2):** **{fig['c2_wastewater_incidence']:.2f} cases per 100k** (honest band {fig['c2_band'][0]:.2f} to {fig['c2_band'][1]:.2f} per 100k), reported in `osph_winter_surveillance_model_2027.xlsx` (`Executive_Summary`, `Catchment_Incidence_2027`, and `S2_Wastewater_Deconv`) and `osph_winter_preparedness_briefing_2027.pptx` (Slides 1 and 3). Dropping nonlinear storm-inflow dilution and shedding deconvolution alone lowers C2 to {rt['S2_lost']['c2']:.2f} per 100k and drops FIOR-07 from Outbreak Alert ({cmap['FIOR-07']['total_incidence_2027']:.2f}) to Elevated Watch ({rt['S2_lost']['members']['FIOR-07']:.2f}).
-3. **Regional Population-Weighted Unreported Serology Incidence (C3):** **{fig['c3_serology_incidence']:.2f} cases per 100k** (honest band {fig['c3_band'][0]:.2f} to {fig['c3_band'][1]:.2f} per 100k), reported in `osph_winter_surveillance_model_2027.xlsx` (`Executive_Summary`, `Catchment_Incidence_2027`, and `S3_Serology_Aliquots`) and `osph_winter_preparedness_briefing_2027.pptx` (Slides 1 and 3). Dropping per-laboratory affine transfer-aliquot calibration alone lowers C3 to {rt['S3_lost']['c3']:.2f} per 100k and drops CLUT-05 from Outbreak Alert ({cmap['CLUT-05']['total_incidence_2027']:.2f}) to Elevated Watch ({rt['S3_lost']['members']['CLUT-05']:.2f}).
+2. **36-month washout incident episode excess `A2` (excess episodes per 100,000 resident-months) across all six districts (six-district mean {fig['step2_mean']:.2f}, band {b2_m[0]:.2f} to {b2_m[1]:.2f}):**
+{_fmt_ask('s2_washout_a2', 's2_band')}
+
+3. **Environmental-sentinel excess incidence `A3` (excess episodes per 100,000 resident-months) across all six districts (six-district mean {fig['step3_mean']:.2f}, band {b3_m[0]:.2f} to {b3_m[1]:.2f}):**
+{_fmt_ask('s3_sentinel_a3', 's3_band')}
 
 ## Step-by-Step
 
-### Step 1: Multi-Stream Surveillance Archive Conformance (R1)
-1. **Crosswalk & Preliminary Batch Filtering:** Map legacy District Health Board catchment identifiers (`OT-01` through `SL-07`) to canonical codes via `catchment_code_crosswalk.csv` across {ps['legacy_swab_rows']:,} April-May early-season FINAL clinical swab records, parse both NZ `DD/MM/YYYY` and ISO `YYYY-MM-DD` date strings across the {wm['season_days']} days of the 2026 season, and filter `clinical_swab_register_2026.csv` and `serology_dbs_survey_2026.csv` to `record_status = FINAL` (excluding {ps['interim_swab_rows']:,} superseded clinical `INTERIM` rows and {ps['interim_serology_rows']:,} superseded serology `INTERIM` rows to leave exactly {ps['final_swab_rows']:,} FINAL clinical swabs and {ps['final_serology_rows']:,} FINAL DBS serology specimens). Reconcile monthly FINAL clinic totals against `clinic_testing_summary_2026.csv`.
-2. **Wastewater Unit Normalization & Reference Tables:** Parse all {ps['wastewater_rows']:,} catchment-day rows in `wastewater_daily_surveillance_2026.csv`, dividing the {ps['wastewater_converted_rows']} regional `copies/L` rows by {wm['unit_scale_divisor']:,} to place every plant on the Standard Section 2.2 `copies/mL` scale. Load all {ps['tripartite_rows']:,} paired specimens from `tripartite_paired_swabs_2026.csv`, all {ps['aliquot_readings']} transfer-aliquot readings ({ps['aliquot_standards']} reference panels across 3 labs) from `interlab_transfer_aliquots_2026.csv`, and catchment populations and 2027 outlook factors from `winter_surveillance_outlook_2027.xlsx`. Exclude non-surveillance files (`hospital_bed_occupancy_2026.xlsx`, `ambulance_response_times_2026.csv`, `immunization_clinic_schedule_2026.pdf`).
+### Independent step 1: Local-origin transmission anomaly (A1)
 
-### Step 2: Blind Tripartite Latent-Class Swab Reconstruction (R2 / S1 -> C1)
-1. **Why Raw Positivity and Pooled Rogan-Gladen Fail:** Clinic swabs originate from three diagnostic platforms with sharply different sensitivity and specificity, and rapid-antigen deployment varies strongly by catchment (highest in QUEE-03). Treating raw positivity at face value (`F1 = {fal['direct']['f1_pp']:.3f} pp`) or fitting one pooled platform sensitivity across all three assays (`F1 = {fal['rigorous']['f1_pp']:.3f} pp`, {wm['f1_rig_ratio']:.1f} times worse than validated) severely understates rapid-antigen-heavy QUEE-03 ({rt['S1_lost']['members']['QUEE-03']:.2f} vs {cmap['QUEE-03']['total_incidence_2027']:.2f}).
-2. **Hui-Walter EM & Platform-Aware Catchment Inversion:** Fit blind three-test latent-class EM across the three prevalence strata in `tripartite_paired_swabs_2026.csv`, recovering platform sensitivities `LAB_FAST_AG = {s1p['se'][0]:.3f}`, `LAB_MULTIPLEX = {s1p['se'][1]:.3f}`, `LAB_SENTINEL = {s1p['se'][2]:.3f}` and specificities `{s1p['sp'][0]:.3f}`, `{s1p['sp'][1]:.3f}`, `{s1p['sp'][2]:.3f}` (`F1 = {fal['golden']['f1_pp']:.3f} pp`). Invert each catchment's platform-stratified swab register by Binomial MLE and scale by 2027 swab rates, yielding population-weighted **C1 = {fig['c1_clinical_incidence']:.2f} per 100k** (QUEE-03 clinical {cmap['QUEE-03']['clinical_incidence_2027']:.2f}, DUNE-01 {cmap['DUNE-01']['clinical_incidence_2027']:.2f}, INVE-02 {cmap['INVE-02']['clinical_incidence_2027']:.2f}).
+1. Load `surveillance_district_roster_2027.xlsx` (`District_Roster_2027`) and filter strictly on `status = ACTIVE_2027` to retain the {ctrl['active_districts']} regional health districts while dropping {ctrl['drafts_dropped_roster']} superseded `DRAFT_2026` rows per `IRVEP_Surveillance_Response_Standard_2027.pdf` Section 1.1; set aside the three non-clinical support files (`irvep_cold_chain_fleet_audit_2026.pdf`, `hospital_canteen_procurement_2026.csv`, and `clinic_auxiliary_power_tests_2026.xlsx`) per Section 1.2.
+2. Load `clinic_weekly_syndromic_panel_2024_2026.csv` ({ctrl['s1_raw_rows']:,} raw rows), drop {ctrl['s1_dups_dropped']:,} exact `syndromic_obs_id` replays to keep {ctrl['s1_clean_rows']:,} unique clinic-week observations across {fig['clinics_total']} clinics ({fig['clinics_per_district']} per district) and {fig['epi_weeks_total']} epidemiological weeks, standardize {ctrl['s1_slash_dates']:,} Portuguese slash (`DD/MM/YYYY`) dates, and map {ctrl['s1_legacy_mapped']:,} pre-2025 legacy codes (`ARS-01` through `ARS-06`) via `district_code_crosswalk.csv`. Average the 24 clinics per district-week and load the directed commuter/hospital-referral flow matrix `W` from `interdistrict_referral_flow_matrix_2026.csv`.
+3. Fit a 2-lag directed spatial-lag panel regression with district intercepts and week fixed effects (`Y_{{i,t}} = alpha_i + s_t + phi_1 (W Y_{{t-1}})_i + phi_2 (W Y_{{t-2}})_i + eps_{{i,t}}`) across the {fig['epi_weeks_est']}-week estimation sample (`week_index` 2 to 155), recovering directed wave propagation slopes `phi_1 = {p1['phi_1']:.3f}` and `phi_2 = {p1['phi_2']:.3f}`, and compute each district's mean local-origin rate `A1_i = mean_t(Y_{{i,t}} - phi_1 (W Y_{{t-1}})_i - phi_2 (W Y_{{t-2}})_i)` per Section 2.1. Downstream hub `LISB-TEJ` drops from its {fig['epi_weeks_est']}-week estimation-sample raw weekly mean {lisb['hist_direct_s1']:.2f} (full {fig['epi_weeks_total']}-week mean {p1['lisb_raw_mean_156w']:.2f}; univariate AR(1) long-run level {rt['rigorous']['s1']['LISB-TEJ']:.2f}) to local-origin `A1 = {lisb['s1_local_a1']:.2f}` (whereas fitting 1-lag only leaves `LISB-TEJ` at {rt['ofs_S1']['s1']['LISB-TEJ']:.2f}), while true upstream origin `NORT-POR` stays at {nort['s1_local_a1']:.2f} (versus {rt['over_S1']['s1']['NORT-POR']:.2f} under symmetric undirected lag-1 subtraction `mean_t max(0, Y_t - 0.5 (W + W^T) Y_{{t-1}})`).
+4. Validate chronologically by training on 2024-2025 (`week_index < 104`) and scoring held-out 2026 (`week_index >= 104`) weekly `LISB-TEJ` syndromic consultation RMSE (F1 RMSE {fal['f1']['golden']:.2f} versus {fal['f1']['rigorous']:.2f} univariate AR(1), {fal['f1']['direct']:.2f} raw mean, {fal['f1']['ofs']:.2f} 1-lag spatial only, and {fal['f1']['over']:.2f} symmetric undirected subtraction plus seasonality).
 
-### Step 3: Nonlinear Storm-Water Dilution & Shedding Deconvolution (R3 / S2 -> C2)
-1. **Why Raw RNA and Linear Flow Scaling Fail:** Rainfall pipe infiltration dilutes viral RNA nonlinearly (`Q_obs / Q_dry` exponent > 1) while infected residents shed viral RNA over an 11-day biological tail. Raw concentrations (`F2 = {fal['direct']['f2_pct']:.3f}%`) and linear flow-ratio adjustment (`F2 = {fal['rigorous']['f2_pct']:.3f}%`, {wm['f2_rig_ratio']:.1f} times worse than validated) suppress wet alpine catchment FIOR-07 ({rt['S2_lost']['members']['FIOR-07']:.2f} vs {cmap['FIOR-07']['total_incidence_2027']:.2f}).
-2. **Joint Inflow-Exponent Estimation & Tikhonov Deconvolution:** Estimate storm-water dilution exponent `gamma_dil = {s2p['gamma_dil']:.3f}` from within-week dry-vs-wet log-concentration innovations and jointly recover the asymmetric biological shedding kernel (`mu = {s2p['mu_k']:.3f}`, `decay = {s2p['dec_k']:.3f}`), deconvolving daily incident shedding via second-difference regularized least squares (`F2 = {fal['golden']['f2_pct']:.3f}%`). Averaging each catchment's top {wm['peak_top_days']} incident shedding days times `ww_winter_mult_2027` yields population-weighted **C2 = {fig['c2_wastewater_incidence']:.2f} per 100k** (FIOR-07 wastewater {cmap['FIOR-07']['wastewater_incidence_2027']:.2f} per 100k).
+Result: Local-origin transmission anomaly `A1` is {_fmt_res('s1_local_a1', 's1_band')} (six-district mean {fig['step1_mean']:.2f}, band {b1_m[0]:.2f} to {b1_m[1]:.2f}).
 
-### Step 4: Affine Inter-Laboratory Transfer-Aliquot Serology Calibration (R4 / S3 -> C3)
-1. **Why Raw Cutoffs and Additive Lab Offsets Fail:** Regional DBS laboratories exhibit both additive offset and strong multiplicative slope compression relative to the National Reference Standard (especially `LAB_ALPINE`). Evaluating raw optical densities at {wm['sero_cutoff_iu_ml']:.2f} IU/mL (`F3 = {fal['direct']['f3_iu100']:.3f}`) or subtracting only each lab's mean aliquot bias (`F3 = {fal['rigorous']['f3_iu100']:.3f}`, {wm['f3_rig_ratio']:.1f} times worse than validated) collapses high-titer sensitivity and drops CLUT-05 to {rt['S3_lost']['members']['CLUT-05']:.2f}.
-2. **Per-Lab Affine Calibration & Seropositivity Inversion:** Fit `y_lab = a_L + b_L * x_ref` per regional lab on `interlab_transfer_aliquots_2026.csv`, recovering `LAB_NORTH (a={s3p['a_hat'][0]:.3f}, b={s3p['b_hat'][0]:.3f})`, `LAB_SOUTH (a={s3p['a_hat'][1]:.3f}, b={s3p['b_hat'][1]:.3f})`, and `LAB_ALPINE (a={s3p['a_hat'][2]:.3f}, b={s3p['b_hat'][2]:.3f})` (`F3 = {fal['golden']['f3_iu100']:.3f} IU/mL x 100`). Inverting all {ps['final_serology_rows']:,} FINAL community specimens onto the reference scale above {wm['sero_cutoff_iu_ml']:.2f} IU/mL and multiplying by `sero_scale_2027` yields population-weighted **C3 = {fig['c3_serology_incidence']:.2f} per 100k** (CLUT-05 serology {cmap['CLUT-05']['serology_incidence_2027']:.2f} per 100k).
+### Independent step 2: 36-month washout incident episode excess (A2)
 
-### Step 5: Incidence Synthesis, Validation, and Why No Rival Call Survives (R5-R8)
-Summing all three reconstructed streams under Standard Section 2.0 yields **Regional Mean Incidence {fig['regional_mean_incidence']:.2f} per 100k** and **{fig['weekly_community_cases']:.1f} weekly community cases**, placing CLUT-05 ({cmap['CLUT-05']['total_incidence_2027']:.2f}), FIOR-07 ({cmap['FIOR-07']['total_incidence_2027']:.2f}), and QUEE-03 ({cmap['QUEE-03']['total_incidence_2027']:.2f}) firmly into Outbreak Alert, INVE-02 ({cmap['INVE-02']['total_incidence_2027']:.2f}), DUNE-01 ({cmap['DUNE-01']['total_incidence_2027']:.2f}), and OAMA-04 ({cmap['OAMA-04']['total_incidence_2027']:.2f}) into Elevated Watch, and GORE-06 ({cmap['GORE-06']['total_incidence_2027']:.2f}) into Baseline. Every catchment stands at least {wm['min_boundary_margin']:.2f} cases per 100k away from its nearest threshold ({wm['tier_watch_min']:.1f} or {wm['tier_alert_min']:.1f}), all {wm['variant_count']} estimand-faithful blind variants and all {wm['perturbation_count']} +/-{wm['perturbation_pct']}% parameter perturbations file the identical tier set, and every shortcut or over-correction fails 2026 native-unit falsification checks by {fal['rigorous']['composite']:.2f} times to {fal['over_all']['composite']:.2f} times.
+1. Load `ehr_patient_encounter_history_2020_2026.csv` ({ctrl['s2_raw_rows']:,} raw rows), drop {ctrl['s2_dups_dropped']:,} exact `encounter_id` replays to keep {ctrl['s2_clean_rows']:,} unique clinical encounters across {p2['n_patients_2026']:,} patients seen in 2026 (patient-level first-2026 scoring and all-2026 encounter scoring produce identical 36-month washout counts because any same-year repeat has a prior encounter within 12 months), standardize {ctrl['s2_slash_dates']:,} Portuguese slash dates, and map {ctrl['s2_legacy_mapped']:,} pre-2025 legacy codes via `district_code_crosswalk.csv`. Join `ehr_platform_cutover_log_2026.csv` to obtain each district's warehouse onboarding month (`ALGA-FAR` month 66 = July 2025 versus month 0 or 24 across the five full-history reference districts) and enrolled sentinel catchment population (`12 * enrolled_catchment_pop_100k` resident-months).
+2. For each patient's first 2026 encounter (`month_index` 72 to 83), compute visible look-back depth `L_obs = month_index - cutover_month_index` and prior inter-episode gap. On the five full-history districts (`L_obs >= 36`), estimate tier-specific empirical survival ratios `R_tier(L) = P(no prior in 36m | no prior in L, tier)` for `L = 1..36`: `CHRONIC_HIGH` exhibits steep mid-window recurrence (`R_chronic(6) = {p2['s36_s6_chronic']:.3f}`, `R_chronic(12) = {p2['s36_s12_chronic']:.3f}`) compared with `GENERAL` (`R_general(6) = {p2['s36_s6_general']:.3f}`, `R_general(12) = {p2['s36_s12_general']:.3f}`), whereas the unstratified pooled 12-month ratio reads `{p2['s36_s12_pooled']:.3f}`.
+3. Score exact observed 36-month washout incident rates in the five full-history districts and weight every apparent 2026 clean encounter in `ALGA-FAR` (`{alga['chronic_share_2026_pct']:.1f}%` `CHRONIC_HIGH` share) by `R_tier(L_obs)` divided by `12 * enrolled_catchment_pop_100k` per Section 2.2: `ALGA-FAR` lands at `A2 = {alga['s2_washout_a2']:.2f}` (versus {rt['rigorous']['s2']['ALGA-FAR']:.2f} under a common 6-month washout window, {rt['direct']['s2']['ALGA-FAR']:.2f} first-in-file raw, and {rt['ofs_S2']['s2']['ALGA-FAR']:.2f} pooled unstratified equalisation), while `CENT-COI` records {cent['s2_washout_a2']:.2f} (versus {rt['over_S2']['s2']['CENT-COI']:.2f} when applying `R_chronic(6) = {p2['s36_s6_chronic']:.3f}` uniformly to all 6-month washout counts).
+4. Validate by leave-one-district-out synthetic July-2025 truncation across the five full-history districts, artificially censoring pre-month-66 encounters and scoring predicted versus true 36-month washout rates across `district x clinical_risk_tier` cells (F2 RMSE {fal['f2']['golden']:.2f} versus {fal['f2']['rigorous']:.2f} common 6-month washout, {fal['f2']['direct']:.2f} raw truncated, {fal['f2']['ofs']:.2f} pooled unstratified ratio, and {fal['f2']['over']:.2f} uniform `R_chronic(6)` applied to 6-month clean counts).
+
+Result: 36-month washout incident episode excess `A2` is {_fmt_res('s2_washout_a2', 's2_band')} (six-district mean {fig['step2_mean']:.2f}, band {b2_m[0]:.2f} to {b2_m[1]:.2f}).
+
+### Independent step 3: Environmental-sentinel excess incidence (A3)
+
+1. Load `sentinel_exposure_surveillance_2024_2026.csv` ({ctrl['s3_raw_rows']:,} raw rows; drop {ctrl['s3_dups_dropped']:,} exact `sentinel_obs_id` replays to keep {ctrl['s3_clean_rows']:,} rows; standardize {ctrl['s3_slash_dates']:,} slash dates; map {ctrl['s3_legacy_mapped']:,} legacy codes), `paired_assay_qc_panel_2025_2026.csv` ({ctrl['rep_raw_rows']:,} raw rows; drop {ctrl['rep_dups_dropped']:,} exact `replicate_pair_id` replays to keep {ctrl['rep_clean_rows']:,} paired aliquots), and `environmental_outlook_2027.xlsx` (`Environmental_Outlook_2027`), retaining the 6 `ACTIVE_2027` rows while dropping {ctrl['drafts_dropped_outlook']} superseded `DRAFT_2026` rows.
+2. Estimate classical assay measurement-error variance by platform directly from the blinded split-sample replicate differences (`var_u = 0.5 * Var(reading_split_a - reading_split_b)`): `FIELD_PORTABLE` exhibits error variance `{p3['var_u_portable']:.3f}` (reliability `lambda_port = {p3['lam_portable']:.3f}`) and `REGIONAL_LAB` exhibits error variance `{p3['var_u_lab']:.3f}` (reliability `lambda_lab = {p3['lam_lab']:.3f}`; pooled reliability `{p3['lam_pool']:.3f}`). Partial out district fixed effects, annual Fourier seasonality, and platform indicator, then run tier-specific regression calibration (`x_hat = lambda_tier * w_resid`) to recover de-attenuated exposure sensitivity `beta_regcal = {p3['beta_regcal']:.2f}` (confirmed by symmetric cross-aliquot IV `beta_iv_sym = {p3['beta_iv_sym']:.2f}` and tier MoM `{p3['beta_mom_tier']:.2f}`). By contrast, district-season FE-OLS attenuates by ~74% to `{p3['beta_fe_ols']:.2f}`, regional-lab-only OLS reads `{p3['beta_lab_ols']:.2f}`, and dividing lab-only OLS by pooled reliability overshoots to `{p3['beta_over']:.2f}`.
+3. Compute each district's underlying baseline (`alpha_d = mean(y_d - beta * w_d)`) and project Winter-Spring 2027 sentinel excess `A3_d = alpha_d + beta * outlook_sentinel_load_2027` per Section 2.3: high-load `BEIR-VIS` (outlook `{beir['outlook_2027']:.2f}`) reaches `A3 = {beir['s3_sentinel_a3']:.2f}` (versus {rt['rigorous']['s3']['BEIR-VIS']:.2f} under FE-OLS and {rt['ofs_S3']['s3']['BEIR-VIS']:.2f} under lab-only OLS), while `ALEN-EVO` (outlook `{alen['outlook_2027']:.2f}`) sits at {alen['s3_sentinel_a3']:.2f} (versus {rt['over_S3']['s3']['ALEN-EVO']:.2f} under mixed-tier over-correction).
+4. Validate on the 2,400 blinded split-sample replicates by grouping residualized Split-B calibrated exposure into quartiles and scoring each slope's predicted quartile excess incidence against observed replicate incidence (F3 RMSE {fal['f3']['golden']:.2f} versus {fal['f3']['rigorous']:.2f} FE-OLS, {fal['f3']['direct']:.2f} pooled OLS, {fal['f3']['ofs']:.2f} lab-only OLS, and {fal['f3']['over']:.2f} mixed-tier over-correction).
+
+Result: Environmental-sentinel excess incidence `A3` is {_fmt_res('s3_sentinel_a3', 's3_band')} (six-district mean {fig['step3_mean']:.2f}, band {b3_m[0]:.2f} to {b3_m[1]:.2f}).
+
+### Combine
+
+Sum each district's three independent component rates at full floating-point precision per `IRVEP_Surveillance_Response_Standard_2027.pdf` Section 2 (`Total = A1 + A2 + A3`) and classify against the inclusive `90` excess episodes per 100,000 resident-months Stage 2 activation threshold: {combine_str}. Six-district unweighted mean index equals {fig['network_mean_anomaly_index']:.2f} (Stage 2 three-district mean {fig['stage2_mean_anomaly_index']:.2f}), with minimum clearance from the 90 line equal to {fig['min_clearance']:.2f} (`ALEN-EVO`). Across all {cart['n_combos']:,} Cartesian combinations of the {fig['n_per_step_variants']} Step 1, {fig['n_per_step_variants']} Step 2, and {fig['n_per_step_variants']} Step 3 blind estimators, {cart['n_flips']} flip any district's Stage 2 designation (minimum Cartesian margin {cart['min_margin']:.2f}).
+
+## Alternative Answers / Paths
+
+Valid routes:
+- Step 1 three-lag spatial-lag panel with 2-harmonic Fourier seasonality, 1-harmonic Fourier 2-lag panel, and dynamic VARX including own 1-week lag: place `LISB-TEJ` at {vr['V_S1_spatial_2lag_four1']['s1']['LISB-TEJ']:.2f} to {vr['V_S1_spatial_3lag_four']['s1']['LISB-TEJ']:.2f} and `NORT-POR` at {vr['V_S1_spatial_2lag_four1']['s1']['NORT-POR']:.2f} to {vr['V_S1_spatial_3lag_four']['s1']['NORT-POR']:.2f}, keeping every designation unchanged.
+- Step 1 Huber-robust spatial-lag regression and ridge-regularized spatial-lag panel: place `LISB-TEJ` at {vr['V_S1_ridge_spatial']['s1']['LISB-TEJ']:.2f} to {vr['V_S1_huber_four']['s1']['LISB-TEJ']:.2f} and `NORT-POR` at {vr['V_S1_ridge_spatial']['s1']['NORT-POR']:.2f} to {vr['V_S1_huber_four']['s1']['NORT-POR']:.2f}, keeping every designation unchanged.
+- Step 2 parametric inter-episode survival models (right-censored 36-month Weibull MLE and 36-month mixture Weibull/lognormal fits): place `ALGA-FAR` at {vr['V_S2_weibull_36m']['s2']['ALGA-FAR']:.2f} to {vr['V_S2_lognorm_tier']['s2']['ALGA-FAR']:.2f} and `CENT-COI` at {vr['V_S2_weibull_tier']['s2']['CENT-COI']:.2f}, keeping every designation unchanged.
+- Step 2 common 6-month washout anchor rescaled by empirical-KM and parametric Weibull tier washout ratios: place `ALGA-FAR` at {vr['V_S2_common6m_km']['s2']['ALGA-FAR']:.2f} to {vr['V_S2_common6m_weib']['s2']['ALGA-FAR']:.2f} and `CENT-COI` at {vr['V_S2_common6m_weib']['s2']['CENT-COI']:.2f} to {vr['V_S2_common6m_km']['s2']['CENT-COI']:.2f}, keeping every designation unchanged.
+- Step 3 symmetric split-sample cross-aliquot IV, tier-specific method-of-moments EIV, and plug-in Gaussian structural EIV MLE: place `BEIR-VIS` at {vr['V_S3_iv_sym']['s3']['BEIR-VIS']:.2f} to {vr['V_S3_eiv_mle']['s3']['BEIR-VIS']:.2f} and `ALEN-EVO` at {vr['V_S3_iv_sym']['s3']['ALEN-EVO']:.2f} to {vr['V_S3_eiv_mle']['s3']['ALEN-EVO']:.2f}, keeping every designation unchanged.
+- Step 3 closed-form inverse SIMEX and MoM-calibrated Deming orthogonal regression: both agree identically at `BEIR-VIS` {vr['V_S3_simex_inv']['s3']['BEIR-VIS']:.2f} and `ALEN-EVO` {vr['V_S3_simex_inv']['s3']['ALEN-EVO']:.2f}, filing identical Stage 2 designations across all {cart['n_combos']:,} Cartesian combinations.
+
+Tempting wrong approaches:
+- Standard rigorous surveillance workflow using univariate district AR(1) baselines without directed spatial lags (Step 1), common 6-month EHR washout equalisation across districts (Step 2), and district-season FE-OLS on noisy sentinel readings without replicate de-attenuation (Step 3): wrongly activates `LISB-TEJ` ({rt['rigorous']['tot']['LISB-TEJ']:.2f}) and `ALGA-FAR` ({rt['rigorous']['tot']['ALGA-FAR']:.2f}) while wrongly clearing `BEIR-VIS` ({rt['rigorous']['tot']['BEIR-VIS']:.2f}), ruled out by composite out-of-sample falsification F1-F3 ({fal['composite']['rigorous']:.2f}x versus 1.00x golden; `F1` {fal['f1']['rigorous']:.2f} vs {fal['f1']['golden']:.2f}, `F2` {fal['f2']['rigorous']:.2f} vs {fal['f2']['golden']:.2f}, `F3` {fal['f3']['rigorous']:.2f} vs {fal['f3']['golden']:.2f}).
+- Over-simplified uniform corrections applying symmetric undirected lag-1 subtraction `mean_t max(0, Y_t - 0.5 (W + W^T) Y_{{t-1}})` (Step 1), uniform `R_chronic(6)` applied to all 6-month washout counts (Step 2), and dividing regional-lab OLS by pooled reliability (Step 3): wrongly clear `NORT-POR` ({rt['over_S1']['tot']['NORT-POR']:.2f} under Step 1 over-correction) and `CENT-COI` ({rt['over_S2']['tot']['CENT-COI']:.2f} under Step 2 over-correction) while wrongly activating `ALEN-EVO` ({rt['over_S3']['tot']['ALEN-EVO']:.2f} under Step 3 over-correction), ruled out by composite falsification F1-F3 ({fal['composite']['over']:.2f}x versus 1.00x golden).
 """
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(txt.strip() + "\n")
+
+    with open(out_path, "w", encoding="utf-8") as f:
+        f.write(body)
+    print(f"Wrote {out_path} ({len(body):,} bytes).")
+
+
+if __name__ == "__main__":
+    write_submission()

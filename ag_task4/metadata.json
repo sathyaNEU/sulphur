@@ -1,38 +1,197 @@
 {
   "task": "ag_task4",
-  "domain": "urban-regional-science",
-  "subdomain": "municipal-service-demand-resource-allocation",
-  "analysis_type": "opportunity-sizing-decision",
-  "organisation": "Kattegat Metropolitan Mobility Agency",
-  "jurisdiction": "Gothenburg, Vastra Gotaland, Sweden",
-  "currency": "SEK",
-  "as_of": "2027-01-20",
-  "as_of_date": "2027-01-20",
-  "data_provenance": {
-    "source": "Synthetic deterministic Gothenburg municipal transit electrification simulator (ag_task4/generator/core.py & pack.py, Seed 4047)",
-    "pull_date": "2027-01-20",
-    "license": "CC0-1.0 (in-house synthetic)",
-    "llm_generated_data": false
+  "architecture": "v2",
+  "organization": "Moreton Bay Metropolitan Transport and Infrastructure Commission",
+  "country": "Australia",
+  "currency": "AUD",
+  "as_of": "2026-12-31",
+  "reporting_cutoff": "2026-12-31",
+  "stated_inputs": {
+    "capital_budget_envelope_aud_m": 190.0,
+    "net_value_hurdle_aud_m_per_yr": 17.0,
+    "vot_aud_per_person_hr": 32.0,
+    "annual_weekday_peak_hours": 500,
+    "feeder_vehicle_occupancy": 1.24,
+    "peak_car_trip_social_value_aud": 24.0,
+    "valuation_as_of_date": "2026-12-31",
+    "operating_year": 2027
   },
-  "deliverables": [
-    "kmma_capital_allocation_model_2027.xlsx"
+  "field_terms": [
+    "corridor upgrade package",
+    "transit-priority gating",
+    "adjacent local feeder street",
+    "commercial mobility rebate",
+    "subsurface stormwater culvert",
+    "CMMS asset register"
   ],
-  "input_files": {
-    "active": [
-      "fleet_battery_telemetry_2026.csv",
-      "daily_fare_channel_boardings_2026.csv",
-      "municipal_substation_works_2021_2026.csv",
-      "regional_tariff_adjustments_2024_2025.csv",
-      "corridor_code_crosswalk.csv",
-      "corridor_ridership_summary_2026.csv",
-      "capital_works_schedule_2027.xlsx",
-      "kmma_capital_allocation_standard_2027.pdf",
-      "kmma_electrification_board_brief_2027.pdf"
-    ],
-    "distractors": [
-      "harbor_ferry_boardings_2026.tsv",
-      "street_lighting_energy_2026.xlsx",
-      "transit_shelter_ad_revenue_2026.pdf"
-    ]
-  }
+  "file_count": 16,
+  "usable_file_count": 13,
+  "distractor_count": 3,
+  "distractor_files": [
+    "brisbane_depot_solar_sustainability_2026.pdf",
+    "council_street_lighting_maintenance_2026.xlsx",
+    "seq_ferry_terminal_ticketing_2026.csv"
+  ],
+  "files": [
+    {
+      "filename": "MBMTIC_Capital_Appraisal_Standard_2027.pdf",
+      "role": "governing_standard",
+      "size_bytes": 48154,
+      "sha256": "41756947f6d1b256d3042a6ea9f95dd4151c654a79429eb279912516b1b27995",
+      "source": "Deterministic operational simulation (ag_task4 v2 generator, seed 4021, no external downloads)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic municipal archive)",
+      "description": "Governance standard MBMTIC-CAP-2027 specifying the 2027 AUD 190 million capital budget envelope, inclusive AUD 17 million per year net value hurdle, accounting identities, unit values, and exclusions."
+    },
+    {
+      "filename": "MBMTIC_Engineering_Data_Operations_Manual_2026.pdf",
+      "role": "governing_standard",
+      "size_bytes": 48166,
+      "sha256": "6deff4ddcd6a399865ea422598d97c47d4bd9c5c119cfed8775b76814dcaf964",
+      "source": "Deterministic operational simulation (ag_task4 v2 generator, seed 4021, no external downloads)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic municipal archive)",
+      "description": "Operations manual MBMTIC-OPS-2026 documenting legacy shire code migration, date formats, extract replays, road corridor telemetry, the commercial mobility rebate pilot, and tri-council stormwater CMMS onboarding."
+    },
+    {
+      "filename": "brisbane_depot_solar_sustainability_2026.pdf",
+      "role": "unused_distractor",
+      "size_bytes": 40866,
+      "sha256": "f99c3c98beac4f8342b587576618dd4adacb60f0ddd62309fd2682aaa3922e0b",
+      "source": "Deterministic operational simulation (ag_task4 v2 generator, seed 4021, no external downloads)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic municipal archive)",
+      "description": "Annual 2026 bus-depot rooftop photovoltaic generation, wash-bay water recycling, and workshop minor works sustainability report."
+    },
+    {
+      "filename": "cadastral_construction_archive_1997_2026.csv",
+      "role": "exogenous_long_record",
+      "size_bytes": 445074,
+      "sha256": "e32c685b69cfa97802d4e883e4cd22eea310862f92461942af1e10b3d15d37d5",
+      "source": "Deterministic operational simulation (ag_task4 v2 generator, seed 4021, no external downloads)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic municipal archive)",
+      "description": "Municipal cadastral construction archive dating back to 1997 recording original physical installation dates, lot-plan references, original shires, and lining materials for stormwater culverts."
+    },
+    {
+      "filename": "capital_upgrade_proposals_2027.xlsx",
+      "role": "schedule_or_plan",
+      "size_bytes": 7399,
+      "sha256": "095f7fe2a534c8a00484bbbad8ac78934ceb635a27e7256c71c5cb3ba31ec71e",
+      "source": "Deterministic operational simulation (ag_task4 v2 generator, seed 4021, no external downloads)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic municipal archive)",
+      "description": "2027 corridor capital upgrade proposals workbook listing capital cost, hurdle rate, budget envelope, valuation parameters, and superseded 2026 preliminary drafts."
+    },
+    {
+      "filename": "commercial_mobility_rebate_pilot_2024_2026.csv",
+      "role": "primary_record",
+      "size_bytes": 3656142,
+      "sha256": "b8ec6aeab8c5d174aca6cab6bda9227c54b2cbfc2abef70e122ca045ddaac256",
+      "source": "Deterministic operational simulation (ag_task4 v2 generator, seed 4021, no external downloads)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic municipal archive)",
+      "description": "Six-wave semi-annual commercial mobility rebate pilot register from 2024 through 2026 across 6,000 commercial parcels recording sector, rail distance, headcount, assigned trial rebate tier, opt-in status, and peak car trips per employee."
+    },
+    {
+      "filename": "corridor_link_travel_times_2023_2026.csv",
+      "role": "primary_record",
+      "size_bytes": 2019413,
+      "sha256": "c7f29edc54ec45194f30e46be169f709e2bf2266751936b49dac2a248e4a89d6",
+      "source": "Deterministic operational simulation (ag_task4 v2 generator, seed 4021, no external downloads)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic municipal archive)",
+      "description": "Weekly weekday-peak traffic telemetry archive from 2023 through 2026 recording link throughput in vehicles per hour and observed link travel time in minutes per kilometre across 144 road links."
+    },
+    {
+      "filename": "council_street_lighting_maintenance_2026.xlsx",
+      "role": "unused_distractor",
+      "size_bytes": 11001,
+      "sha256": "d56342b315d240ec28aa2af8b84ba75c05b3bfde94ea15cca4b5610a8a458b85",
+      "source": "Deterministic operational simulation (ag_task4 v2 generator, seed 4021, no external downloads)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic municipal archive)",
+      "description": "Monthly 2026 municipal LED luminaire replacement, control-box fault response, maintenance spend, and electricity savings log across eight districts."
+    },
+    {
+      "filename": "culvert_cctv_inspection_log_2021_2026.csv",
+      "role": "second_grain_source",
+      "size_bytes": 1070103,
+      "sha256": "12087d10d09941876c6a416821bb2fcc92c269a2e28e4d6ed6030ca1a7757382",
+      "source": "Deterministic operational simulation (ag_task4 v2 generator, seed 4021, no external downloads)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic municipal archive)",
+      "description": "Periodic CCTV camera inspection archive from 2021 through 2026 logging inspection dates, camera crews, silt depth, and intact or structural-collapse condition findings."
+    },
+    {
+      "filename": "historical_corridor_appraisal_summary_2024_2026.xlsx",
+      "role": "incumbent_figure_or_method",
+      "size_bytes": 7147,
+      "sha256": "2d087cb5a52ac7d3dcaea7bd866ea7807bc6bbd2f269b7acab9f9fac46f2affb",
+      "source": "Deterministic operational simulation (ag_task4 v2 generator, seed 4021, no external downloads)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic municipal archive)",
+      "description": "Historical corridor summary workbook reporting observed 2023-2026 arterial travel-time drops, raw commercial rebate opt-in trip differences, active culvert counts, and post-2021 CMMS annual failure rates by precinct."
+    },
+    {
+      "filename": "precinct_code_crosswalk.csv",
+      "role": "reference_register",
+      "size_bytes": 640,
+      "sha256": "55e7d2696ee71d66e5e48c458e30988ee8ff74291b9fa6a2353eb18b57799806",
+      "source": "Deterministic operational simulation (ag_task4 v2 generator, seed 4021, no external downloads)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic municipal archive)",
+      "description": "Mapping table connecting pre-2025 legacy regional shire precinct identifiers (SEQ-P1 through SEQ-P6) to canonical corridor precinct codes."
+    },
+    {
+      "filename": "precinct_rebate_schedule_2027.xlsx",
+      "role": "schedule_or_plan",
+      "size_bytes": 192181,
+      "sha256": "ab41c7816edb583c66b6828892b8ca518263bc47ccee107107c0ef6e3732e4e2",
+      "source": "Deterministic operational simulation (ag_task4 v2 generator, seed 4021, no external downloads)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic municipal archive)",
+      "description": "2027 commercial mobility rebate schedule specifying each precinct's proposed annual rebate per participating employee, 2027 parcel FTE employment base, and superseded 2026 drafts."
+    },
+    {
+      "filename": "road_network_adjacency_2026.csv",
+      "role": "reference_register",
+      "size_bytes": 14225,
+      "sha256": "3c50b29e174283e2673be8a9fd4cc7038eaa1b516fdd6b91ba3742ce01e1a019",
+      "source": "Deterministic operational simulation (ag_task4 v2 generator, seed 4021, no external downloads)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic municipal archive)",
+      "description": "Network topology register across 144 road links listing road names, precinct assignments, arterial/adjacent-feeder/distant-monitor roles, paired links, lengths, free-flow times, capacities, and 2027 forecast volumes and commuters."
+    },
+    {
+      "filename": "seq_ferry_terminal_ticketing_2026.csv",
+      "role": "unused_distractor",
+      "size_bytes": 10241,
+      "sha256": "d999664b68df1724138726f21e4cb47d0784e3c5f2f2f4dd7bd984ed6e08049e",
+      "source": "Deterministic operational simulation (ag_task4 v2 generator, seed 4021, no external downloads)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic municipal archive)",
+      "description": "Monthly 2026 Brisbane River CityCat ferry terminal boarding, concession share, fare revenue, and vessel docking ledger."
+    },
+    {
+      "filename": "signal_priority_rollout_log_2023_2026.csv",
+      "role": "test_or_trial_register",
+      "size_bytes": 3115,
+      "sha256": "a7abc97cf5b923a7e883bc5427c2fb8cb0bb695b51c3a74f26236204391eb93a",
+      "source": "Deterministic operational simulation (ag_task4 v2 generator, seed 4021, no external downloads)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic municipal archive)",
+      "description": "Rollout log recording 2023-2026 staggered transit-priority pilot activation dates and signal controller vendors on corridor arterial links."
+    },
+    {
+      "filename": "subsurface_culvert_register_2026.csv",
+      "role": "second_grain_source",
+      "size_bytes": 422561,
+      "sha256": "0279ed9f1f362308c2283419874b63e3695fdb32f818c4812f6540d654988e88",
+      "source": "Deterministic operational simulation (ag_task4 v2 generator, seed 4021, no external downloads)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic municipal archive)",
+      "description": "Unified digital CMMS subsurface stormwater culvert register as of 31 December 2026 recording precinct, soil corrosion zone, CMMS onboarding date, diameter, replacement cost, and year-end status."
+    }
+  ]
 }

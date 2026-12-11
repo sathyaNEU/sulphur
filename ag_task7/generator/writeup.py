@@ -1,280 +1,129 @@
 #!/usr/bin/env python3
-"""Generate ag_task7/submission.md dynamically from generator/figures.json (zero hardcoded numbers, zero em/en dashes)."""
+"""Generate ag_task7/submission.md strictly from ag_task7/generator/figures.json (zero em/en dashes)."""
+from __future__ import annotations
+
 import json
 import os
-import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
-sys.path.insert(0, HERE)
-import core  # noqa: E402
-import pack  # noqa: E402
-
-FIGURES_PATH = os.path.join(HERE, "figures.json")
-SUBMISSION_PATH = os.path.join(TASK_DIR, "submission.md")
 
 
-def generate_writeup():
-    with open(FIGURES_PATH, encoding="utf-8") as f:
-        fig = json.load(f)
+def _rng_pair(*vals: float) -> tuple[float, float]:
+    return min(vals), max(vals)
 
-    hd = fig["hospitals"]
-    g = fig["golden"]
-    b = fig["bands"]
-    cf = fig["conformance"]
-    p1 = fig["parameters"]["s1_mod_costs"]
-    p2 = fig["parameters"]["s2_alc_curve"]
-    p3a = fig["parameters"]["s3_alpha_hat"]
-    p3d = fig["parameters"]["s3_delta_hat"]
-    fl = fig["falsification"]
+
+def write_submission(figures_path: str | None = None) -> None:
+    figures_path = figures_path or os.path.join(HERE, "figures.json")
+    fig = json.load(open(figures_path, encoding="utf-8"))
+
+    order = fig["ranked_networks"]
+    nets = fig["networks"]
+    fp = fig["fitted_params"]
+    fal = fig["falsification"]
     rt = fig["routes"]
-    lt = fig["lattice"]
+    ctrl = fig["controls"]
+    cart = fig["cartesian"]
+    rem_list = fig["call_remediation"]
+    ok_list = fig["call_compliant"]
+    vr = fig["variants"]
 
-    hosp_order = sorted(core.HOSPITALS, key=lambda h: hd[h]["true_episode_cost"], reverse=True)
-    rem_list = [h for h in hosp_order if hd[h]["tier"] == "Remediation Required"]
-    watch_list = [h for h in hosp_order if hd[h]["tier"] == "Peer Watchlist"]
-    bench_list = [h for h in hosp_order if hd[h]["tier"] == "Benchmark Efficient"]
+    # Always order valid-route interval endpoints ascending from figures.json (zero reversed bounds!)
+    s1_z_lo, s1_z_hi = _rng_pair(vr["V_S1_ols_hub_proc"]["s1"]["ZURI-KSP"], vr["V_S1_ipw_proc_std"]["s1"]["ZURI-KSP"], vr["V_S1_huber_hub_proc"]["s1"]["ZURI-KSP"])
+    s1_t_lo, s1_t_hi = _rng_pair(vr["V_S1_ols_hub_proc"]["s1"]["TICI-EOC"], vr["V_S1_ipw_proc_std"]["s1"]["TICI-EOC"], vr["V_S1_huber_hub_proc"]["s1"]["TICI-EOC"])
+    s1_eb_lo, s1_eb_hi = _rng_pair(vr["V_S1_cell_std_eb25"]["s1"]["ZURI-KSP"], vr["V_S1_yr2026_only"]["s1"]["ZURI-KSP"])
+    s2_g_lo, s2_g_hi = _rng_pair(vr["V_S2_iv_sym"]["s2"]["GENV-HUG"], vr["V_S2_mom_pool"]["s2"]["GENV-HUG"], vr["V_S2_mom_ch"]["s2"]["GENV-HUG"])
+    s2_v_lo, s2_v_hi = _rng_pair(vr["V_S2_iv_sym"]["s2"]["VAUD-CHU"], vr["V_S2_mom_pool"]["s2"]["VAUD-CHU"], vr["V_S2_mom_ch"]["s2"]["VAUD-CHU"])
+    s2_sd_lo, s2_sd_hi = _rng_pair(vr["V_S2_simex_inv"]["s2"]["GENV-HUG"], vr["V_S2_deming"]["s2"]["GENV-HUG"])
+    s3_tm_lo, s3_tm_hi = _rng_pair(vr["V_S3_trim82_z25"]["s3"]["BASE-UNI"], vr["V_S3_mad_z28_lb4"]["s3"]["BASE-UNI"])
+    s3_iq_lo, s3_iq_hi = _rng_pair(vr["V_S3_iqr_z25_lb4"]["s3"]["BASE-UNI"], vr["V_S3_logmad_z25"]["s3"]["BASE-UNI"])
 
-    def _cad(v):
-        return f"CAD {v:,.0f}"
+    denom_str = ", ".join(f"`{h}` {fig['overrun_ep_denom_by_network'][h]}" for h in order)
+    min_h = min(order, key=lambda h: abs(nets[h]["margin_vs_30500"]))
+    f3_exact_str = (
+        f"{fp['s3']['f3_2026_exact_pct']:.2f}% ({fp['s3']['f3_2026_miss_cnt']}/{fp['s3']['f3_2026_total_cnt']}"
+        + (", floored at 0.50% for composite ratios)" if fp["s3"]["f3_2026_exact_pct"] < 0.5 else ")")
+    )
 
-    def _band_cad(fid):
-        return f"CAD {b[fid][0]:,.0f} to CAD {b[fid][1]:,.0f}"
-
-    lines = []
-    lines.append("# ag_task7: Pacific Cascade Health Authority 2027 Acute Inpatient Benchmarking")
-    lines.append("")
-    lines.append("## Final Recommendation")
-    lines.append("")
-    lines.append(
-        f"Under the 2027 Pacific Cascade Health Authority acute inpatient cost benchmarking review (Circular PCHA-2027-04, "
-        f"thresholds CAD 9,800 and CAD 11,500 per risk-adjusted acute episode across {cf['total_episodes_2027']:,} approved "
-        f"acute episodes), place **three hospitals in Remediation Required (>= CAD 11,500)**, **three hospitals on the Peer "
-        f"Watchlist (CAD 9,800 to < CAD 11,500)**, and **one hospital in Benchmark Efficient (< CAD 9,800)**:"
-    )
-    lines.append("")
-    lines.append(
-        f"- **Remediation Required (>= CAD 11,500):** "
-        f"`PG-NORTH` ({_cad(hd['PG-NORTH']['true_episode_cost'])}, band {_band_cad('A_PG_NORTH')}), "
-        f"`KAML-RIV` ({_cad(hd['KAML-RIV']['true_episode_cost'])}, band {_band_cad('A_KAML_RIV')}), and "
-        f"`VERN-VAL` ({_cad(hd['VERN-VAL']['true_episode_cost'])}, band {_band_cad('A_VERN_VAL')}). "
-        f"Unweighted Remediation group mean: **{_cad(g['A_remediation_cohort_mean'])}** (band {_band_cad('A_remediation_cohort_mean')})."
-    )
-    lines.append(
-        f"- **Peer Watchlist (CAD 9,800 to < CAD 11,500):** "
-        f"`NANA-REG` ({_cad(hd['NANA-REG']['true_episode_cost'])}, band {_band_cad('A_NANA_REG')}), "
-        f"`KELO-MED` ({_cad(hd['KELO-MED']['true_episode_cost'])}, band {_band_cad('A_KELO_MED')}), and "
-        f"`VICT-GEN` ({_cad(hd['VICT-GEN']['true_episode_cost'])}, band {_band_cad('A_VICT_GEN')}). "
-        f"Unweighted Peer Watchlist group mean: **{_cad(g['A_watchlist_cohort_mean'])}** (band {_band_cad('A_watchlist_cohort_mean')})."
-    )
-    lines.append(
-        f"- **Benchmark Efficient (< CAD 9,800):** "
-        f"`COUR-BAY` ({_cad(hd['COUR-BAY']['true_episode_cost'])}, band {_band_cad('A_COUR_BAY')})."
-    )
-    lines.append(
-        f"- **Full-System Totals:** Episode-weighted acute cost of **{_cad(g['A_system_weighted_episode_cost'])}** "
-        f"(band {_band_cad('A_system_weighted_episode_cost')}) and total 2027 risk-adjusted acute inpatient spend of "
-        f"**CAD {g['A_system_total_spend_m']:.1f}M** (band CAD {b['A_system_total_spend_m'][0]:.1f}M to "
-        f"CAD {b['A_system_total_spend_m'][1]:.1f}M)."
-    )
-    lines.append("")
-    lines.append(
-        f"This call explicitly rejects both the raw face-value route (which uses flat nominal diagnostic chargebacks, omits "
-        f"inter-hospital transfers and ALC congestion, and ignores coding audits, falsely placing `VICT-GEN` at "
-        f"{_cad(rt['direct']['members']['VICT-GEN'])} and `KELO-MED` at {_cad(rt['direct']['members']['KELO-MED'])} into "
-        f"Remediation while dropping `KAML-RIV` to {_cad(rt['direct']['members']['KAML-RIV'])}, `PG-NORTH` to "
-        f"{_cad(rt['direct']['members']['PG-NORTH'])}, and `VERN-VAL` to {_cad(rt['direct']['members']['VERN-VAL'])}) and "
-        f"the standard flat-allocation route (flat per-order hub GL allocation, 2026 empirical hospital mean ALC wait days, "
-        f"and raw unadjusted hospital audit gaps, which places `VICT-GEN` at {_cad(rt['rigorous']['members']['VICT-GEN'])} "
-        f"and `KELO-MED` at {_cad(rt['rigorous']['members']['KELO-MED'])} into Remediation while misclassifying `KAML-RIV` "
-        f"at {_cad(rt['rigorous']['members']['KAML-RIV'])}, `PG-NORTH` at {_cad(rt['rigorous']['members']['PG-NORTH'])}, "
-        f"and `VERN-VAL` at {_cad(rt['rigorous']['members']['VERN-VAL'])}; composite 2026 falsification error "
-        f"{fl['composite_rigorous']:.2f}x vs 1.00x). All 24 cross-specification variants and all 6 independent +/-10% stream "
-        f"perturbations preserve the exact 7-hospital classification with zero straddling bands (minimum threshold margin "
-        f"{_cad(fig['min_margin_cad'])} on `{fig['min_margin_hospital']}`)."
-    )
-    lines.append("")
-    lines.append("Deliverable produced: `pcha_hospital_benchmarking_model_2027.xlsx`.")
-    lines.append("")
-
-    lines.append("## Supplementary Questions")
-    lines.append("")
-    lines.append("### 1. Seven-Hospital True 2027 Risk-Adjusted Acute Cost Bridge, Uncertainty Ranges, and Tier Assignments")
-    lines.append("")
-    lines.append("| Hospital ID | Hospital Name | 2027 Episodes | Base Direct (CAD) | C1 Hub Diag (CAD) | C2 Transfer/ALC (CAD) | C3 Coding Bias (CAD) | True 2027 Cost (CAD) | Sensitivity Band (CAD) | 2027 Tier Call |")
-    lines.append("|---|---|---:|---:|---:|---:|---:|---:|---|---|")
-    for h in hosp_order:
-        r = hd[h]
-        fid = f"A_{h.replace('-', '_')}"
+    lines = [
+        "# Submission Answer Blocks: ag_task7 (HMHQC Switzerland 2027 Surgical Episode Cost Remediation Benchmark)",
+        "",
+        "## Final Recommendation",
+        "",
+        f"Before the 2027 cantonal contracting freeze, the Helvetic Mutual Hospital Quality Consortium (HMHQC) should classify **{', '.join(rem_list)}** as **REMEDIATION_REQUIRED** (at or above the inclusive CHF 30,500 per comparable surgical episode benchmark under HMHQC-QUAL-2027) and classify **{', '.join(ok_list)}** as **BENCHMARK_COMPLIANT** (strictly below CHF 30,500). The three remediation networks average **CHF {fig['remediation_mean_episode_cost_chf']:,.2f}** per episode (`ZURI-KSP` CHF {nets['ZURI-KSP']['total_episode_cost_chf']:,.2f}, `BERN-INS` CHF {nets['BERN-INS']['total_episode_cost_chf']:,.2f}, `BASE-UNI` CHF {nets['BASE-UNI']['total_episode_cost_chf']:,.2f}), while the three compliant networks average **CHF {fig['compliant_mean_episode_cost_chf']:,.2f}** per episode (`GENV-HUG` CHF {nets['GENV-HUG']['total_episode_cost_chf']:,.2f}, `VAUD-CHU` CHF {nets['VAUD-CHU']['total_episode_cost_chf']:,.2f}, `TICI-EOC` CHF {nets['TICI-EOC']['total_episode_cost_chf']:,.2f}; consortium unweighted mean CHF {fig['consortium_mean_episode_cost_chf']:,.2f} per episode). Every active network clears the CHF 30,500 threshold by at least **CHF {fig['min_clearance']:,.2f}** (`{min_h}` at {nets[min_h]['margin_vs_30500']:+,.2f}), and all **{cart['n_combos']:,}** blind cross-specification combinations across the {fig['n_step_variants']}-variant battery file the exact same six compliance verdicts with **{cart['n_flips']} flips** (minimum Cartesian margin **CHF {cart['min_margin']:,.2f}**).",
+        "",
+        "| Rank | Network | Cantonal Hospital Network | C1 Hub Complication (CHF) | C2 Ref-Acuity Base (CHF) | C3 Surgical Overrun (CHF) | Total Episode Cost (CHF) | Margin vs 30,500 | 2027 Compliance Verdict |",
+        "|---:|---|---|---:|---:|---:|---:|---:|---|",
+    ]
+    for h in order:
+        r = nets[h]
         lines.append(
-            f"| {h} | {pack.HOSP_META[h][0]} | {r['episodes_2027']:,} | {r['base_direct_cost']:,.0f} | "
-            f"{r['c1_hub_diag']:,.0f} | {r['c2_xfer_alc']:,.0f} | {r['c3_coding_bias']:,.0f} | "
-            f"**{r['true_episode_cost']:,.0f}** | {b[fid][0]:,.0f} to {b[fid][1]:,.0f} | {r['tier']} |"
+            f"| {r['rank']} | `{h}` | {r['network_name']} | {r['s1_comp_c1']:,.2f} | {r['s2_base_c2']:,.2f} | {r['s3_overrun_c3']:,.2f} | **{r['total_episode_cost_chf']:,.2f}** | {r['margin_vs_30500']:+,.2f} | **{r['verdict']}** |"
         )
-    lines.append("")
 
-    lines.append("### 2. Group Averages and Full-System 2027 Acute Spend Totals")
-    lines.append("")
-    lines.append(
-        f"- **Remediation Required Group (`PG-NORTH`, `KAML-RIV`, `VERN-VAL`):** Unweighted mean acute episode cost of "
-        f"**{_cad(g['A_remediation_cohort_mean'])}** (band {_band_cad('A_remediation_cohort_mean')})."
-    )
-    lines.append(
-        f"- **Peer Watchlist Group (`NANA-REG`, `KELO-MED`, `VICT-GEN`):** Unweighted mean acute episode cost of "
-        f"**{_cad(g['A_watchlist_cohort_mean'])}** (band {_band_cad('A_watchlist_cohort_mean')})."
-    )
-    lines.append(
-        f"- **Full-System Episode-Weighted Mean Cost ({cf['total_episodes_2027']:,} episodes):** "
-        f"**{_cad(g['A_system_weighted_episode_cost'])}** (band {_band_cad('A_system_weighted_episode_cost')})."
-    )
-    lines.append(
-        f"- **Full-System Total 2027 Risk-Adjusted Acute Spend:** **CAD {g['A_system_total_spend_m']:.1f}M** "
-        f"(band CAD {b['A_system_total_spend_m'][0]:.1f}M to CAD {b['A_system_total_spend_m'][1]:.1f}M)."
-    )
-    lines.append("")
+    lines += [
+        "",
+        "Deliverable shipped in `golden.zip`: linked, LibreOffice Calc-verified Excel workbook `hmhqc_2027_surgical_cost_benchmark.xlsx` (7 sheets: `00_Executive_Summary` with stacked component chart, `01_Step1_Hub_Complications`, `02_Step2_Acuity_EIV`, `03_Step3_Ward_Overruns`, `04_Sensitivity_43_Variants`, `05_Falsification_F1_F3`, `06_Data_Controls`).",
+        "",
+        "## How is each model stumped?",
+        "",
+        "Pending platform response (single-response workflow; will be populated verbatim after platform Response 1 is triaged).",
+        "",
+        "## Supplementary Questions",
+        "",
+        f"1. **Step 1 (Ask 1): Originating-hub procedure-standardized bundled complication cost `C1` (CHF per episode).** Attributing settled post-operative complications to `staging_hub` across the consortium's equal one-third reference procedure mix (`CARDIAC_VALVE`, `ORTHO_REVISION`, `VASCULAR_GRAFT`) gives `ZURI-KSP` **CHF {nets['ZURI-KSP']['s1_comp_c1']:,.2f}** (band CHF {nets['ZURI-KSP']['s1_band'][0]:,.1f} to {nets['ZURI-KSP']['s1_band'][1]:,.1f}), `BERN-INS` CHF {nets['BERN-INS']['s1_comp_c1']:,.2f}, `BASE-UNI` CHF {nets['BASE-UNI']['s1_comp_c1']:,.2f}, `GENV-HUG` CHF {nets['GENV-HUG']['s1_comp_c1']:,.2f}, `VAUD-CHU` CHF {nets['VAUD-CHU']['s1_comp_c1']:,.2f}, and `TICI-EOC` **CHF {nets['TICI-EOC']['s1_comp_c1']:,.2f}** (band CHF {nets['TICI-EOC']['s1_band'][0]:,.1f} to {nets['TICI-EOC']['s1_band'][1]:,.1f}; 6-network mean CHF {fig['step1_mean_chf']:,.2f}). Standard discharge-hospital averaging misprices `ZURI-KSP` at CHF {rt['rigorous']['s1']['ZURI-KSP']:,.2f} (and raw discharge mean CHF {rt['direct']['s1']['ZURI-KSP']:,.2f}) while inflating receiving step-down network `TICI-EOC` to CHF {rt['rigorous']['s1']['TICI-EOC']:,.2f}, and unstandardized staging-hub averaging misses `ZURI-KSP`'s {fp['s1']['zuri_ortho_pct']:.1f}% `ORTHO_REVISION` mix (reading CHF {rt['ofs_S1']['s1']['ZURI-KSP']:,.2f}).",
+        f"2. **Step 2 (Ask 2): Acuity-standardized baseline surgical cost `C2` at Reference Acuity `X* = 0` (CHF per episode).** Calibrating intake-channel classical screening noise from the {ctrl['rep_clean_rows']:,} clean paired pre-op workups (`PRIMARY_CARE_REFERRAL` reliability {fp['s2']['lam_pc']:.4f}, variance {fp['s2']['var_u_pc']:.4f}; `HOSPITAL_PREADMIT` reliability {fp['s2']['lam_hosp']:.4f}, variance {fp['s2']['var_u_hosp']:.4f}) yields a de-attenuated acuity slope of **CHF {fp['s2']['beta_regcal']:,.2f}** per acuity unit (confirmed by symmetric paired-workup IV CHF {fp['s2']['beta_iv_sym']:,.2f} and channel MoM CHF {fp['s2']['beta_mom_ch']:,.2f}, versus heavily attenuated hospital-season FE-OLS CHF {fp['s2']['beta_fe_ols']:,.2f}). Evaluating each network at `X* = 0` yields `GENV-HUG` **CHF {nets['GENV-HUG']['s2_base_c2']:,.2f}** (band CHF {nets['GENV-HUG']['s2_band'][0]:,.1f} to {nets['GENV-HUG']['s2_band'][1]:,.1f}), `VAUD-CHU` **CHF {nets['VAUD-CHU']['s2_base_c2']:,.2f}** (band CHF {nets['VAUD-CHU']['s2_band'][0]:,.1f} to {nets['VAUD-CHU']['s2_band'][1]:,.1f}), `BERN-INS` CHF {nets['BERN-INS']['s2_base_c2']:,.2f}, `BASE-UNI` CHF {nets['BASE-UNI']['s2_base_c2']:,.2f}, `ZURI-KSP` CHF {nets['ZURI-KSP']['s2_base_c2']:,.2f}, and `TICI-EOC` CHF {nets['TICI-EOC']['s2_base_c2']:,.2f} (mean CHF {fig['step2_mean_chf']:,.2f}). Hospital-season FE-OLS inflates high-acuity `GENV-HUG` to CHF {rt['rigorous']['s2']['GENV-HUG']:,.2f} and pushes it wrongly into remediation.",
+        f"3. **Step 3 (Ask 3): Surgical-originated bottleneck overrun cost `C3` (CHF per episode).** Standardizing each network-ward's daily telemetry to its own historical median and MAD scale (mean per-network MAD SD: `SURGICAL_THEATRE` {fp['s3']['surg_mad_sd']:.3f} vs `PHARMACY_DISPENSING` {fp['s3']['pharm_mad_sd']:.3f} and `REHAB_DISCHARGE` {fp['s3']['rehab_mad_sd']:.3f}) and dating each of the {ctrl['inc_clean_rows']:,} overrun incidents to the earliest unit departure (`z >= 2.5`) across `[t-4, t]` attributes {fp['s3']['total_surg_origin_incidents']:,} incidents to `SURGICAL_THEATRE` and divides each network's surgical-originated overrun CHF by its active 2027 roster denominator ({denom_str}): `BASE-UNI` **CHF {nets['BASE-UNI']['s3_overrun_c3']:,.2f}** (band CHF {nets['BASE-UNI']['s3_band'][0]:,.1f} to {nets['BASE-UNI']['s3_band'][1]:,.1f}), `BERN-INS` CHF {nets['BERN-INS']['s3_overrun_c3']:,.2f}, `ZURI-KSP` CHF {nets['ZURI-KSP']['s3_overrun_c3']:,.2f}, `GENV-HUG` CHF {nets['GENV-HUG']['s3_overrun_c3']:,.2f}, `VAUD-CHU` CHF {nets['VAUD-CHU']['s3_overrun_c3']:,.2f}, and `TICI-EOC` **CHF {nets['TICI-EOC']['s3_overrun_c3']:,.2f}** (band CHF {nets['TICI-EOC']['s3_band'][0]:,.1f} to {nets['TICI-EOC']['s3_band'][1]:,.1f}; mean CHF {fig['step3_mean_chf']:,.2f}). Attributing by final discharge signoff (`BASE-UNI` CHF {rt['direct']['s3']['BASE-UNI']:,.2f}) or same-day peak z-score (`BASE-UNI` CHF {rt['rigorous']['s3']['BASE-UNI']:,.2f}) hides `BASE-UNI` below CHF 30,500 while over-attributing downstream holds to `TICI-EOC` (CHF {rt['rigorous']['s3']['TICI-EOC']:,.2f}).",
+        "",
+        "## Step-by-Step",
+        "",
+        "### Data Ingestion, Scope Filtering, and Register Conformance",
+        f"1. Read `HMHQC_Quality_Cost_Standard_2027.pdf` (`HMHQC-QUAL-2027`) and `HMHQC_Clinical_Operations_Manual_2026.pdf`; filter `hospital_network_roster_2027.xlsx` (`Network_Roster_2027`) and `procedure_reference_weights_2027.xlsx` strictly on `status = ACTIVE_2027` to retain the {ctrl['active_networks']} active cantonal networks (`ZURI-KSP`, `BERN-INS`, `BASE-UNI`, `GENV-HUG`, `VAUD-CHU`, `TICI-EOC`), per-network active overrun denominators ({denom_str}), equal one-third procedure weights, Reference Acuity `X* = 0.0`, and inclusive threshold `CHF 30,500`, dropping {ctrl['drafts_dropped_roster']} roster and {ctrl['drafts_dropped_weights']} parameter `DRAFT_2026` rows. Exclude the three non-clinical campus and housekeeping files (`hmhqc_campus_parking_review_2026.pdf`, `hospital_laundry_linen_log_2026.csv`, `canteen_refrigeration_checks_2026.xlsx`) per the standard.",
+        f"2. Load `hospital_code_crosswalk.csv` mapping pre-2025 legacy codes `CH-H1` through `CH-H6` to canonical identifiers, parse mixed ISO (`YYYY-MM-DD`) and European (`DD/MM/YYYY`) dates, and drop exact primary-ID nightly-sync replays across all five operational CSV extracts: `bundled_complication_ledger_2025_2026.csv` ({ctrl['s1_raw_rows']:,} raw -> {ctrl['s1_clean_rows']:,} clean; {ctrl['s1_dups_dropped']} replays dropped), `surgical_acuity_cost_panel_2024_2026.csv` ({ctrl['s2_raw_rows']:,} -> {ctrl['s2_clean_rows']:,}; {ctrl['s2_dups_dropped']} dropped), `paired_acuity_workups_2025_2026.csv` ({ctrl['rep_raw_rows']:,} -> {ctrl['rep_clean_rows']:,}; {ctrl['rep_dups_dropped']} dropped), `daily_ward_telemetry_2024_2026.csv` ({ctrl['tele_raw_rows']:,} -> {ctrl['tele_clean_rows']:,}; {ctrl['tele_dups_dropped']} dropped), and `ward_overrun_incidents_2024_2026.csv` ({ctrl['inc_raw_rows']:,} -> {ctrl['inc_clean_rows']:,}; {ctrl['inc_dups_dropped']} dropped).",
+        "",
+        "### Independent step 1: Originating-Hub Standardized Complication Cost (C1)",
+        f"1. Cross-tabulate the {ctrl['s1_clean_rows']:,} settled episodes by `(staging_hub, procedure_class)` across `CARDIAC_VALVE`, `ORTHO_REVISION`, and `VASCULAR_GRAFT`. Because {fp['s1']['external_trf_episodes_total']:,} episodes transfer across cantons for downstream discharge (including {fp['s1']['zuri_trf_out_pct']:.1f}% of `ZURI-KSP` staged patients) and procedure shares vary sharply across hubs (`ZURI-KSP` {fp['s1']['zuri_ortho_pct']:.1f}% `ORTHO_REVISION`), compute each hub's equal-weight `(1/3, 1/3, 1/3)` cell mean to obtain `C1`.",
+        f"2. Validate out-of-time on 2026 externally transferred episodes trained solely on 2025 (F1): originating-hub `(staging_hub, procedure_class)` RMSE is **CHF {fal['f1']['golden']:,.2f}** versus **CHF {fal['f1']['rigorous']:,.2f}** for procedure-standardized discharge hospital, **CHF {fal['f1']['direct']:,.2f}** for raw discharge mean, and **CHF {fal['f1']['ofs']:,.2f}** for unstandardized staging-hub mean.",
+        f"Result: `ZURI-KSP` CHF {nets['ZURI-KSP']['s1_comp_c1']:,.2f} (band CHF {nets['ZURI-KSP']['s1_band'][0]:,.1f} to {nets['ZURI-KSP']['s1_band'][1]:,.1f}), `BERN-INS` CHF {nets['BERN-INS']['s1_comp_c1']:,.2f}, `BASE-UNI` CHF {nets['BASE-UNI']['s1_comp_c1']:,.2f}, `GENV-HUG` CHF {nets['GENV-HUG']['s1_comp_c1']:,.2f}, `VAUD-CHU` CHF {nets['VAUD-CHU']['s1_comp_c1']:,.2f}, `TICI-EOC` CHF {nets['TICI-EOC']['s1_comp_c1']:,.2f} (band CHF {nets['TICI-EOC']['s1_band'][0]:,.1f} to {nets['TICI-EOC']['s1_band'][1]:,.1f}).",
+        "",
+        "### Independent step 2: Reference-Acuity Baseline Surgical Cost (C2)",
+        f"1. Estimate channel-specific classical pre-op acuity measurement-error variance from within-patient differences across the {ctrl['rep_clean_rows']:,} clean paired workups (`0.5 * Var(W1 - W2)`): `PRIMARY_CARE_REFERRAL` error variance {fp['s2']['var_u_pc']:.4f} (reliability {fp['s2']['lam_pc']:.4f}) and `HOSPITAL_PREADMIT` error variance {fp['s2']['var_u_hosp']:.4f} (reliability {fp['s2']['lam_hosp']:.4f}).",
+        f"2. Residualize main surgical cost and observed acuity on hospital, month harmonic seasonality, and intake channel; apply channel-specific regression calibration to obtain de-attenuated slope **CHF {fp['s2']['beta_regcal']:,.2f}** per acuity unit (vs FE-OLS CHF {fp['s2']['beta_fe_ols']:,.2f}), and project each network to `X* = 0` via `mean(Y_h - beta * W_h)`.",
+        f"3. Validate on independent paired-workup acuity quartiles (F2): de-attenuated RMSE is **CHF {fal['f2']['golden']:,.2f}** versus **CHF {fal['f2']['rigorous']:,.2f}** for FE-OLS, **CHF {fal['f2']['direct']:,.2f}** unadjusted, and **CHF {fal['f2']['ofs']:,.2f}** for pre-admit-only OLS.",
+        f"Result: `GENV-HUG` CHF {nets['GENV-HUG']['s2_base_c2']:,.2f} (band CHF {nets['GENV-HUG']['s2_band'][0]:,.1f} to {nets['GENV-HUG']['s2_band'][1]:,.1f}), `VAUD-CHU` CHF {nets['VAUD-CHU']['s2_base_c2']:,.2f} (band CHF {nets['VAUD-CHU']['s2_band'][0]:,.1f} to {nets['VAUD-CHU']['s2_band'][1]:,.1f}), `BERN-INS` CHF {nets['BERN-INS']['s2_base_c2']:,.2f}, `BASE-UNI` CHF {nets['BASE-UNI']['s2_base_c2']:,.2f}, `ZURI-KSP` CHF {nets['ZURI-KSP']['s2_base_c2']:,.2f}, `TICI-EOC` CHF {nets['TICI-EOC']['s2_base_c2']:,.2f}.",
+        "",
+        "### Independent step 3: Surgical-Originated Bottleneck Overrun Cost (C3)",
+        f"1. Compute robust per-(network, unit) historical baseline norms (median and Gaussian-consistent MAD dispersion) over all {ctrl['tele_clean_rows']:,} clean daily telemetry records, placing `SURGICAL_THEATRE` (mean per-network MAD SD {fp['s3']['surg_mad_sd']:.3f}), `PHARMACY_DISPENSING` ({fp['s3']['pharm_mad_sd']:.3f}), and `REHAB_DISCHARGE` ({fp['s3']['rehab_mad_sd']:.3f}) on a comparable z-score scale.",
+        f"2. For each of the {ctrl['inc_clean_rows']:,} overrun incidents at discharge day `t`, scan backward across `[t-4, t]` and attribute origin to the earliest day on which any unit exceeds `z >= 2.5` (highest z-score on that earliest day). Sum overrun CHF across the {fp['s3']['total_surg_origin_incidents']:,} surgical-originated incidents per network and divide by each network's active 2027 roster denominator ({denom_str}).",
+        f"3. Validate blindly on held-out 2026 incidents via `t-3` onset precursor consistency (F3): earliest own-norm attribution misses only **{f3_exact_str}** of 2026 precursors versus **{fal['f3']['rigorous']:.2f}%** for same-day peak attribution, **{fal['f3']['direct']:.2f}%** for final discharge signoff, and **{fal['f3']['ofs']:.2f}%** for raw unstandardized deviations.",
+        f"Result: `BASE-UNI` CHF {nets['BASE-UNI']['s3_overrun_c3']:,.2f} (band CHF {nets['BASE-UNI']['s3_band'][0]:,.1f} to {nets['BASE-UNI']['s3_band'][1]:,.1f}), `BERN-INS` CHF {nets['BERN-INS']['s3_overrun_c3']:,.2f}, `ZURI-KSP` CHF {nets['ZURI-KSP']['s3_overrun_c3']:,.2f}, `GENV-HUG` CHF {nets['GENV-HUG']['s3_overrun_c3']:,.2f}, `VAUD-CHU` CHF {nets['VAUD-CHU']['s3_overrun_c3']:,.2f}, `TICI-EOC` CHF {nets['TICI-EOC']['s3_overrun_c3']:,.2f} (band CHF {nets['TICI-EOC']['s3_band'][0]:,.1f} to {nets['TICI-EOC']['s3_band'][1]:,.1f}).",
+        "",
+        "### Combine",
+        f"1. Sum `Total = C1 + C2 + C3` at full precision per network and apply the inclusive CHF 30,500 benchmark under `HMHQC-QUAL-2027`: `ZURI-KSP` CHF {nets['ZURI-KSP']['total_episode_cost_chf']:,.2f}, `BERN-INS` CHF {nets['BERN-INS']['total_episode_cost_chf']:,.2f}, and `BASE-UNI` CHF {nets['BASE-UNI']['total_episode_cost_chf']:,.2f} classify as `REMEDIATION_REQUIRED`; `GENV-HUG` CHF {nets['GENV-HUG']['total_episode_cost_chf']:,.2f}, `VAUD-CHU` CHF {nets['VAUD-CHU']['total_episode_cost_chf']:,.2f}, and `TICI-EOC` CHF {nets['TICI-EOC']['total_episode_cost_chf']:,.2f} classify as `BENCHMARK_COMPLIANT`.",
+        f"2. Stress-test across all {fig['n_step_variants']} blind single-step variants, all {cart['n_combos']:,} simultaneous Cartesian combinations, and +/-2% component perturbations: **0 verdict flips** across every grid (minimum Cartesian margin CHF {cart['min_margin']:,.2f}).",
+        "",
+        "## Alternative Answers / Paths",
+        "",
+        "Valid routes (all inside bands, 0 flips across 2,940 Cartesian combinations):",
+        f"- **Step 1 additive hub-and-procedure OLS, IPW, and Huber standardization:** `ZURI-KSP` C1 lands at CHF {s1_z_lo:,.2f} to {s1_z_hi:,.2f} and `TICI-EOC` at CHF {s1_t_lo:,.2f} to {s1_t_hi:,.2f}, keeping all six compliance verdicts unchanged (minimum clearance CHF {vr['V_S1_ols_hub_proc']['min_clearance']:,.2f}).",
+        f"- **Step 1 empirical-Bayes cell shrinkage and 2026-only staging-hub standardization:** `ZURI-KSP` C1 lands at CHF {s1_eb_lo:,.2f} to {s1_eb_hi:,.2f}, filing identical verdicts.",
+        f"- **Step 2 symmetric paired-workup IV and channel/pooled method-of-moments EIV:** `GENV-HUG` C2 lands at CHF {s2_g_lo:,.2f} to {s2_g_hi:,.2f} and `VAUD-CHU` at CHF {s2_v_lo:,.2f} to {s2_v_hi:,.2f}, filing identical verdicts.",
+        f"- **Step 2 closed-form inverse SIMEX and MoM-calibrated Deming regression:** `GENV-HUG` C2 lands at CHF {s2_sd_lo:,.2f} to {s2_sd_hi:,.2f}, filing identical verdicts.",
+        f"- **Step 3 trimmed-SD own-norm, quiet-day classical SD, and stricter onset threshold detection:** `BASE-UNI` C3 lands at CHF {s3_tm_lo:,.2f} to {s3_tm_hi:,.2f}, filing identical verdicts (naive unscreened all-day classical SD is inflated by cascade spikes and suffers outlier masking unless calibrated or spike-trimmed).",
+        f"- **Step 3 IQR and log-MAD own-norm onset detection:** `BASE-UNI` C3 lands at CHF {s3_iq_lo:,.2f} to {s3_iq_hi:,.2f}, filing identical compliance verdicts across all six networks.",
+        "",
+        "Tempting wrong approaches:",
+        f"- **Standard rigorous workflow (procedure-standardized discharge hospital + hospital-season FE-OLS + same-day peak z-score):** Wrongly clears `ZURI-KSP` (CHF {rt['rigorous']['tot']['ZURI-KSP']:,.2f}) and `BASE-UNI` (CHF {rt['rigorous']['tot']['BASE-UNI']:,.2f}) while wrongly flagging `GENV-HUG` (CHF {rt['rigorous']['tot']['GENV-HUG']:,.2f}) and `TICI-EOC` (CHF {rt['rigorous']['tot']['TICI-EOC']:,.2f}); ruled out by native-unit falsification F1-F3 (composite error **{fal['composite']['rigorous']:.2f} times** versus 1.00 times golden, with unadjusted direct naive at **{fal['composite']['direct']:.2f} times**).",
+        f"- **Partial single-fact or over-correction shortcuts (unstandardized staging-hub mean CHF {rt['ofs_S1']['s1']['ZURI-KSP']:,.2f} on `ZURI-KSP`, pre-admit-only OLS CHF {rt['ofs_S2']['s2']['GENV-HUG']:,.2f} on `GENV-HUG`, raw telemetry deviation CHF {rt['ofs_S3']['s3']['BASE-UNI']:,.2f} on `BASE-UNI`, or mixed-channel over-correction flipping `VAUD-CHU` to CHF {rt['over_S2']['tot']['VAUD-CHU']:,.2f}):** Each misclassifies at least one network against CHF 30,500 and is ruled out by F1-F3 falsification (**{fal['composite']['ofs']:.2f} times** single-fact and **{fal['composite']['over']:.2f} times** over-correction versus 1.00 times golden).",
+    ]
 
-    lines.append("### 3. Three Decisive Cost-Component Breakouts and Native-Unit 2026 Validation")
-    lines.append("")
-    lines.append(
-        f"- **Kamloops Riverside (`KAML-RIV`) Shared Diagnostic Hub Cost (`C1`):** **{_cad(g['C1_kamloops_hub_diag_cost'])}/episode** "
-        f"(band {_band_cad('C1_kamloops_hub_diag_cost')}), closing 156 weekly hub GL statements 1:1 against {cf['d2_total_units']:,} "
-        f"diagnostic order units (`MRI_3T` CAD {p1[0]:,.2f}, `PET_CT` CAD {p1[1]:,.2f}, `MOLECULAR_PATH` CAD {p1[2]:,.2f}, "
-        f"`ROUTINE_LAB` CAD {p1[3]:,.2f}; F1 top-30% PET_CT hub-week GL RMSE CAD {fl['F1_golden_k']:.2f} thousand vs "
-        f"CAD {fl['F1_flat_k']:.2f} thousand flat per-order and CAD {fl['F1_direct_k']:.2f} thousand nominal chargeback)."
-    )
-    lines.append(
-        f"- **Prince George Northern (`PG-NORTH`) Transfer & Step-Down ALC Congestion Cost (`C2`):** "
-        f"**{_cad(g['C2_princegeorge_transfer_alc_cost'])}/episode** (band {_band_cad('C2_princegeorge_transfer_alc_cost')}), "
-        f"reflecting a {hd['PG-NORTH']['xfer_rate']*100:.1f}% transfer rate and {hd['PG-NORTH']['alc_days_2027_hat']:.2f} "
-        f"projected ALC wait days at 2027 budgeted `SD-NORTH-REG` occupancy of {hd['PG-NORTH']['recv_occ_2027']*100:.1f}% "
-        f"(vs {hd['PG-NORTH']['alc_days_2026_emp']:.2f} days in 2026 at {hd['PG-NORTH']['recv_occ_2026_mean']*100:.1f}% mean "
-        f"occupancy; F2 high-occupancy `>= 0.95` ALC wait RMSE {fl['F2_golden_d']:.3f} days vs {fl['F2_emp26_d']:.3f} days "
-        f"empirical 2026 mean and {fl['F2_linear_d']:.3f} days linear occupancy OLS)."
-    )
-    lines.append(
-        f"- **Vernon Valley (`VERN-VAL`) Bipartite Auditor-Adjusted Coding-Bias Cost Impact (`C3`):** "
-        f"**{_cad(g['C3_vernon_coding_bias_cost'])}/episode** (band {_band_cad('C3_vernon_coding_bias_cost')}), "
-        f"reflecting true upcoding `alpha = +{p3a['VERN-VAL']:.4f}` CMI points (masked by lenient travelling auditors "
-        f"`AUD-08` through `AUD-11` at `+0.18` to `+0.22` to a raw audit gap of only `+{hd['VERN-VAL']['raw_audit_gap']:.4f}`; "
-        f"F3 hospital-by-auditor cell RMSE {fl['F3_golden_pt']:.2f} CMI pts x 100 vs {fl['F3_raw_pt']:.2f} raw hospital mean)."
-    )
-    lines.append("")
-
-    lines.append("## Critical Components")
-    lines.append("")
-    lines.append(
-        f"1. **Kamloops Riverside (`KAML-RIV`) Shared Regional Diagnostic Hub Cost per Episode (`C1`):** "
-        f"**{_cad(g['C1_kamloops_hub_diag_cost'])}** (sensitivity band {_band_cad('C1_kamloops_hub_diag_cost')}, reported in "
-        f"`pcha_hospital_benchmarking_model_2027.xlsx` tabs `1_Executive_Summary`, `2_Hospital_Bridge`, and `3_Hub_GL_Conservation`). "
-        f"Dropping S1 alone lowers `KAML-RIV` to {_cad(lt['S1']['members']['KAML-RIV'])} (falsely dropping it out of Remediation) "
-        f"and pushes `VICT-GEN` to {_cad(lt['S1']['members']['VICT-GEN'])} and `KELO-MED` to {_cad(lt['S1']['members']['KELO-MED'])}."
-    )
-    lines.append(
-        f"2. **Prince George Northern (`PG-NORTH`) Transfer & Step-Down ALC Congestion Cost per Episode (`C2`):** "
-        f"**{_cad(g['C2_princegeorge_transfer_alc_cost'])}** (sensitivity band {_band_cad('C2_princegeorge_transfer_alc_cost')}, "
-        f"reported in `pcha_hospital_benchmarking_model_2027.xlsx` tabs `1_Executive_Summary`, `2_Hospital_Bridge`, and `4_Transfer_ALC_Model`). "
-        f"Dropping S2 alone lowers `PG-NORTH` to {_cad(lt['S2']['members']['PG-NORTH'])} (falsely dropping it out of Remediation)."
-    )
-    lines.append(
-        f"3. **Vernon Valley (`VERN-VAL`) Auditor-Adjusted EHR Coding-Bias Cost Impact per Episode (`C3`):** "
-        f"**{_cad(g['C3_vernon_coding_bias_cost'])}** (sensitivity band {_band_cad('C3_vernon_coding_bias_cost')}, reported in "
-        f"`pcha_hospital_benchmarking_model_2027.xlsx` tabs `1_Executive_Summary`, `2_Hospital_Bridge`, and `5_Auditor_FE_Coding`). "
-        f"Dropping S3 alone lowers `VERN-VAL` to {_cad(lt['S3']['members']['VERN-VAL'])} (falsely dropping it out of Remediation) "
-        f"and pushes `VICT-GEN` to {_cad(lt['S3']['members']['VICT-GEN'])} and `KELO-MED` to {_cad(lt['S3']['members']['KELO-MED'])}."
-    )
-    lines.append("")
-
-    lines.append("## Step-by-Step Solution")
-    lines.append("")
-    lines.append("### Step 1: Six-Table Conformance and Layer 1 Harmonization")
-    lines.append("")
-    lines.append(
-        f"Load and harmonize all six production feeds using `hospital_code_crosswalk.csv`, excluding the three unrelated "
-        f"ancillary files (`hospital_parking_passes_2026.csv`, `cafeteria_food_service_2026.xlsx`, `volunteer_auxiliary_report_2026.pdf`):"
-    )
-    lines.append(f"- `inpatient_episode_abstracts_2026.csv` (`D1`): {cf['d1_rows']:,} acute inpatient episodes ({cf['d1_legacy_q1']:,} Q1 legacy `BC-` facility codes resolved; mixed `DD/MM/YYYY` and `YYYY-MM-DD` dates normalized), matching approved 2027 episode volumes 1:1.")
-    lines.append(f"- `shared_diagnostic_orders_2026.csv` (`D2`): {cf['d2_requisitions']:,} episode-modality requisitions totaling {cf['d2_total_units']:,} test units ({cf['d2_legacy_q1']:,} Q1 legacy codes resolved), reconciling 1:1 with `D4` weekly hub test counts and nominal flat chargebacks.")
-    lines.append(f"- `interhospital_transfer_chains_2026.csv` (`D3`): {cf['d3_transfers']:,} inter-hospital acute-to-step-down transfers ({cf['d3_legacy_q1']:,} Q1 legacy codes resolved), linked 1:1 by `(receiving_stepdown_id, transfer_request_date)` to `D6` `Stepdown_Daily_Occupancy_2026` ({cf['d6_daily_occ_rows']:,} rows).")
-    lines.append(f"- `regional_diagnostic_hub_gl_2026.csv` (`D4`): {cf['d4_hub_weeks']} weekly hub GL statements across 3 hubs x 52 weeks ({cf['d4_cadk_rows']} Q1 `CAD_K` rows scaled by 1,000 to `CAD`).")
-    lines.append(f"- `travelling_auditor_chart_reviews_2026.tsv` (`D5`): {cf['d5_audits']:,} chart reviews ({cf['d5_legacy_q1']:,} Q1 legacy codes resolved), verified 1:1 against `D1` `coded_cmi` via `episode_id`.")
-    lines.append(f"- `pcha_2027_hospital_gl_and_capacity.xlsx` (`D6`): retain strictly the {cf['d6_approved_hospitals']} `APPROVED` hospital rows (excluding {cf['d6_drafts_excluded']} superseded `DRAFT_REV1` rows), supplying CAD 640/day ALC rate, CAD 820/transfer transport rate, approved 2027 episode counts, and budgeted 2027 step-down occupancy.")
-    lines.append("")
-
-    lines.append("### Step 2: Regional Diagnostic Hub 1:1 Weekly GL Modality Conservation (S1 / C1)")
-    lines.append("")
-    lines.append(
-        f"Aggregate harmonized `D2` requisitions by `(diagnostic_hub_id, week, modality_code)` to build the exact `156 x 4` "
-        f"modality volume matrix `Q` matching `D4` `total_test_units` 1:1, and invert `actual_hub_gl_cost = Q * c` across all "
-        f"156 hub-weeks. Blind least-squares conservation recovers unobserved unit modality costs of **CAD {p1[0]:,.2f}** (`MRI_3T`), "
-        f"**CAD {p1[1]:,.2f}** (`PET_CT`), **CAD {p1[2]:,.2f}** (`MOLECULAR_PATH`), and **CAD {p1[3]:,.2f}** (`ROUTINE_LAB`), "
-        f"compared with the legacy flat chargeback of CAD 305.00 and the system-wide flat per-order hub GL average of "
-        f"CAD {fig['parameters']['s1_flat_unit_cad']:,.2f}. Multiplying each hospital's modality mix per episode by recovered unit "
-        f"costs yields `KAML-RIV` **`C1` = {_cad(g['C1_kamloops_hub_diag_cost'])}** (band {_band_cad('C1_kamloops_hub_diag_cost')}) "
-        f"while lowering routine-lab-heavy `VICT-GEN` to {_cad(hd['VICT-GEN']['c1_hub_diag'])} and `KELO-MED` to "
-        f"{_cad(hd['KELO-MED']['c1_hub_diag'])}. On F1 (top-30% PET_CT hub-weeks), modality conservation achieves RMSE "
-        f"**CAD {fl['F1_golden_k']:.2f} thousand** vs CAD {fl['F1_flat_k']:.2f} thousand (flat per-order), CAD {fl['F1_ofs_k']:.2f} thousand "
-        f"(hub-specific flat per-order, which still leaves `KAML-RIV` at {_cad(rt['ofs_s1']['members']['KAML-RIV'])}), and "
-        f"CAD {fl['F1_direct_k']:.2f} thousand (nominal CAD 305 chargebacks)."
-    )
-    lines.append("")
-
-    lines.append("### Step 3: Referral-Graph Transfer Chains & Nonlinear Step-Down ALC Bed-Block (S2 / C2)")
-    lines.append("")
-    lines.append(
-        f"Join all {cf['d3_transfers']:,} inter-hospital transfers in `D3` to `D6` `Stepdown_Daily_Occupancy_2026` on "
-        f"`(receiving_stepdown_id, transfer_request_date)` and estimate the nonlinear congestion curve "
-        f"`ALC_days = a0 + a1 * max(0, recv_occ - thresh)^gamma`. Nonlinear least squares blindly recovers `a0 = {p2['a0']:.3f}` days, "
-        f"`a1 = {p2['a1']:,.1f}`, occupancy cliff threshold `thresh = {p2['thresh']:.4f}` ({p2['thresh']*100:.2f}%), and "
-        f"`gamma = {p2['gamma']:.3f}`. Evaluating each hospital at its approved 2027 budgeted receiving step-down occupancy "
-        f"(`PG-NORTH` rising from 2026 mean {hd['PG-NORTH']['recv_occ_2026_mean']*100:.1f}% to {hd['PG-NORTH']['recv_occ_2027']*100:.1f}% "
-        f"under Northern Health's 2027 ward consolidation -> {hd['PG-NORTH']['alc_days_2027_hat']:.2f} ALC days/transfer vs "
-        f"{hd['PG-NORTH']['alc_days_2026_emp']:.2f} empirical days in 2026) and multiplying by hospital transfer rate and "
-        f"`CAD 820 + ALC_days * CAD 640` yields `PG-NORTH` **`C2` = {_cad(g['C2_princegeorge_transfer_alc_cost'])}** "
-        f"(band {_band_cad('C2_princegeorge_transfer_alc_cost')}). On F2 (congested transfers `recv_occ >= 0.95`), the nonlinear "
-        f"cliff curve achieves RMSE **{fl['F2_golden_d']:.3f} days** vs {fl['F2_emp26_d']:.3f} days (2026 empirical hospital mean), "
-        f"{fl['F2_linear_d']:.3f} days (linear occupancy OLS, which underpredicts `PG-NORTH` at "
-        f"{_cad(rt['linear_occ_s2']['members']['PG-NORTH'])}), and {fl['F2_ofs_d']:.3f} days (plugging own acute occupancy, "
-        f"leaving `PG-NORTH` at {_cad(rt['ofs_s2']['members']['PG-NORTH'])})."
-    )
-    lines.append("")
-
-    lines.append("### Step 4: Connected Bipartite Travelling-Auditor Fixed Effects (S3 / C3)")
-    lines.append("")
-    lines.append(
-        f"Using all {cf['d5_audits']:,} chart reviews in `D5`, form the connected bipartite hospital-by-auditor regression "
-        f"`coded_cmi - auditor_reviewed_cmi = alpha_h - delta_a` anchored to `delta(PROV-REF-PANEL) = 0.000` (which audits "
-        f"`VICT-GEN` and `KELO-MED`). Joint estimation recovers strict auditor biases on `AUD-01`..`AUD-03` "
-        f"(`{p3d['AUD-01']:+.3f}` to `{p3d['AUD-03']:+.3f}`) vs lenient auditor biases on `AUD-08`..`AUD-11` "
-        f"(`{p3d['AUD-08']:+.3f}` to `{p3d['AUD-10']:+.3f}`), unmasking true EHR upcoding of `alpha = +{p3a['VERN-VAL']:.4f}` "
-        f"at `VERN-VAL` (vs modest `+{p3a['VICT-GEN']:.4f}` at `VICT-GEN` and `+{p3a['KELO-MED']:.4f}` at `KELO-MED`). "
-        f"Computing `C3 = BaseDirectCost * (raw_cmi / (raw_cmi - alpha_h) - 1)` yields `VERN-VAL` "
-        f"**`C3` = {_cad(g['C3_vernon_coding_bias_cost'])}** (band {_band_cad('C3_vernon_coding_bias_cost')}) while keeping "
-        f"`VICT-GEN` ({_cad(hd['VICT-GEN']['c3_coding_bias'])}) and `KELO-MED` ({_cad(hd['KELO-MED']['c3_coding_bias'])}) "
-        f"well inside Peer Watchlist. On F3 (hospital x auditor cell mean RMSE, CMI pts x 100), bipartite FE achieves "
-        f"**{fl['F3_golden_pt']:.2f}** vs {fl['F3_raw_pt']:.2f} (raw hospital audit means), {fl['F3_ofs_pt']:.2f} "
-        f"(naive global auditor demeaning, which drops `VERN-VAL` to {_cad(rt['ofs_s3']['members']['VERN-VAL'])}), and "
-        f"{fl['F3_direct_pt']:.2f} (zero adjustment)."
-    )
-    lines.append("")
-
-    lines.append("### Step 5: Cost Bridge Assembly, Variant Sensitivity, and Perturbation Stability")
-    lines.append("")
-    lines.append(
-        f"Summing `TrueCost_h = BaseDirectCost_h + C1_h + C2_h + C3_h` across all seven hospitals yields composite 2026 "
-        f"falsification index **1.00 times** (vs {fl['composite_rigorous']:.2f} times standard shortcuts, {fl['composite_direct']:.2f} times "
-        f"direct face value, and {fl['composite_over']:.2f} times uniform over-correction). Across all 24 cross-specification variants "
-        f"(GL OLS/WLS/Huber/soft_l1/trim/intercept, ALC power/quad/cubic/exp/Huber/soft_l1/trim, bipartite OLS/Huber/soft_l1/trim/Ridge) "
-        f"and all 6 independent +/-10% stream perturbations (`C1, C2, C3` x `0.9, 1.1`), **zero hospitals flip tiers** and "
-        f"**zero honest bands straddle CAD 9,800 or CAD 11,500** (minimum margin {_cad(fig['min_margin_cad'])} on "
-        f"`{fig['min_margin_hospital']}`), confirming that no other benchmarking classification survives the six-table evidence."
-    )
-
+    out_path = os.path.join(TASK_DIR, "submission.md")
     text = "\n".join(lines) + "\n"
-    assert "\u2014" not in text and "\u2013" not in text, "Em/en dash detected in submission.md!"
-    with open(SUBMISSION_PATH, "w", encoding="utf-8") as f:
+    assert "\u2014" not in text and "\u2013" not in text, "Em/en dash found in submission.md!"
+    with open(out_path, "w", encoding="utf-8") as f:
         f.write(text)
-    print(f"Wrote {SUBMISSION_PATH} ({len(text)} bytes).")
+    print(f"Wrote {out_path} ({len(text):,} bytes).")
 
 
 if __name__ == "__main__":
-    generate_writeup()
+    write_submission()

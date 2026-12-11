@@ -1,0 +1,1098 @@
+{
+ "core_prices": {
+  "S1": 58,
+  "S1+S2": 30,
+  "S2": 58,
+  "golden": 100,
+  "reflex": 30
+ },
+ "factorial": {
+  "golden_answer": [
+   "Avon Lane: weekly",
+   "Brannock Deep: weekly",
+   "Carrick Inshore: radar only",
+   "Dunmore Lane: daily",
+   "Ellery Bank: daily",
+   "Fenwick Shoal: radar only",
+   "Glasson Outer: weekly"
+  ],
+  "judgments": [
+   {
+    "alone": {
+     "answer": [
+      "Avon Lane: weekly",
+      "Brannock Deep: radar only",
+      "Carrick Inshore: radar only",
+      "Dunmore Lane: weekly",
+      "Ellery Bank: daily",
+      "Fenwick Shoal: radar only",
+      "Glasson Outer: radar only"
+     ],
+     "results_rescued": [
+      "R1",
+      "R2"
+     ]
+    },
+    "dropped": {
+     "answer": [
+      "Avon Lane: radar only",
+      "Brannock Deep: radar only",
+      "Carrick Inshore: radar only",
+      "Dunmore Lane: weekly",
+      "Ellery Bank: daily",
+      "Fenwick Shoal: radar only",
+      "Glasson Outer: radar only"
+     ],
+     "results_moved": [
+      "R1",
+      "R2"
+     ]
+    },
+    "id": "J1",
+    "kind": "stump",
+    "name": "the tracking log fitted as the residual life of slicks found alive and inverted to the lifetime, carried through each sector's scene schedule, not the re-sightings read as lives",
+    "precedent": [
+     "L14",
+     "L124",
+     "L28"
+    ],
+    "step": "step1"
+   },
+   {
+    "alone": {
+     "answer": [
+      "Avon Lane: radar only",
+      "Brannock Deep: radar only",
+      "Carrick Inshore: radar only",
+      "Dunmore Lane: weekly",
+      "Ellery Bank: daily",
+      "Fenwick Shoal: radar only",
+      "Glasson Outer: radar only"
+     ],
+     "results_rescued": [
+      "R3",
+      "R4"
+     ]
+    },
+    "dropped": {
+     "answer": [
+      "Avon Lane: weekly",
+      "Brannock Deep: radar only",
+      "Carrick Inshore: radar only",
+      "Dunmore Lane: weekly",
+      "Ellery Bank: daily",
+      "Fenwick Shoal: radar only",
+      "Glasson Outer: radar only"
+     ],
+     "results_moved": [
+      "R3",
+      "R4"
+     ]
+    },
+    "id": "J2",
+    "kind": "stump",
+    "name": "the genuine share netted for the chance vessel matches the shifted-date runs show and scaled by the matched share of confirmed oil, not the named-vessel or confirmed share",
+    "precedent": [
+     "L71",
+     "L47",
+     "L28"
+    ],
+    "step": "step2"
+   },
+   {
+    "id": "J3",
+    "kind": "reflex",
+    "name": "the re-processed alert deliveries dropped by alert id",
+    "precedent": [
+     "R01"
+    ],
+    "step": "step2"
+   },
+   {
+    "id": "J4",
+    "kind": "reflex",
+    "name": "the 2023 deliveries' local times put back on UTC through the scene catalogue",
+    "precedent": [
+     "R29"
+    ],
+    "step": "step2"
+   },
+   {
+    "id": "J5",
+    "kind": "reflex",
+    "name": "the lane codes renamed at the scheme summed to sector totals",
+    "precedent": [
+     "R01"
+    ],
+    "step": "step3"
+   }
+  ],
+  "pairs": [
+   {
+    "answer": [
+     "Avon Lane: radar only",
+     "Brannock Deep: radar only",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: weekly",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: radar only"
+    ],
+    "steps": [
+     "step1",
+     "step2"
+    ]
+   }
+  ],
+  "profile": "each",
+  "reflex_route": {
+   "answer": [
+    "Avon Lane: radar only",
+    "Brannock Deep: radar only",
+    "Carrick Inshore: radar only",
+    "Dunmore Lane: weekly",
+    "Ellery Bank: daily",
+    "Fenwick Shoal: radar only",
+    "Glasson Outer: radar only"
+   ]
+  }
+ },
+ "forcing": {
+  "golden_answer": [
+   "Avon Lane: weekly",
+   "Brannock Deep: weekly",
+   "Carrick Inshore: radar only",
+   "Dunmore Lane: daily",
+   "Ellery Bank: daily",
+   "Fenwick Shoal: radar only",
+   "Glasson Outer: weekly"
+  ],
+  "golden_family": [
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 1"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 2"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 3"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 4"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 5"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 6"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 7"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 8"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 9"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 10"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 11"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 12"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 13"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 14"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 15"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 16"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 17"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 18"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 19"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 20"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 21"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 22"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 23"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 24"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 25"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 26"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 27"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 28"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 29"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 30"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 31"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 32"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "name": "battery variant 33"
+   }
+  ],
+  "kind": "set",
+  "perturbations": [
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "input": "attribution share -10%"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "input": "attribution share +10%"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "input": "radar's catch -5%"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "input": "radar's catch +5%"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "input": "2027 transits -3%"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ],
+    "input": "2027 transits +3%"
+   }
+  ],
+  "shortcuts": [
+   {
+    "answer": [
+     "Avon Lane: radar only",
+     "Brannock Deep: radar only",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: weekly",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: radar only"
+    ],
+    "name": "S1"
+   },
+   {
+    "answer": [
+     "Avon Lane: radar only",
+     "Brannock Deep: radar only",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: weekly",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: radar only"
+    ],
+    "name": "S1+S2"
+   },
+   {
+    "answer": [
+     "Avon Lane: weekly",
+     "Brannock Deep: radar only",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: weekly",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: radar only"
+    ],
+    "name": "S2"
+   }
+  ]
+ },
+ "hints": [
+  {
+   "rescues": [
+    "R1",
+    "R2"
+   ],
+   "sentence": "a patrol finds the slicks that last, and the tracking log times only what is left of each, so the re-sighting curve is not the lifetime curve"
+  },
+  {
+   "rescues": [
+    "R3",
+    "R4"
+   ],
+   "sentence": "a named ship is not proof of oil in a busy lane and a missing one is not proof of a look-alike anywhere"
+  }
+ ],
+ "results": [
+  {
+   "bands": {
+    "median life h": [
+     1.67,
+     5.05
+    ]
+   },
+   "depends": [],
+   "figure": "effort R1",
+   "golden": {
+    "median life h": 4.83
+   },
+   "graded_as": "Step 1 working (Step-by-Step only)",
+   "id": "R1",
+   "name": "the residual-life law of the found slicks inverted to the lifetime of counted slicks",
+   "passes": {
+    "careful": {
+     "median life h": 8.14
+    },
+    "quick": {
+     "median life h": 8.14
+    },
+    "thorough": {
+     "median life h": 4.83
+    }
+   },
+   "precedent": [
+    "L14",
+    "L28"
+   ]
+  },
+  {
+   "bands": {
+    "Glasson Outer": [
+     0.178,
+     0.2269
+    ],
+    "all sectors": [
+     0.2039,
+     0.2942
+    ]
+   },
+   "depends": [
+    "R1"
+   ],
+   "figure": "effort R2",
+   "golden": {
+    "Glasson Outer": 0.2055,
+    "all sectors": 0.2512
+   },
+   "graded_as": "Independent step 1 result",
+   "id": "R2",
+   "independent": "the step's own files",
+   "name": "the share of counted slicks lasting 12 hours or more and Glasson Outer's catch",
+   "passes": {
+    "careful": {
+     "Glasson Outer": 0.3216,
+     "all sectors": 0.4326
+    },
+    "quick": {
+     "Glasson Outer": 0.3216,
+     "all sectors": 0.4326
+    },
+    "thorough": {
+     "Glasson Outer": 0.2055,
+     "all sectors": 0.2512
+    }
+   },
+   "precedent": [
+    "L11",
+    "L14"
+   ],
+   "step": "step1"
+  },
+  {
+   "bands": {
+    "attribution": [
+     0.5484,
+     0.5839
+    ]
+   },
+   "depends": [],
+   "figure": "effort R3",
+   "golden": {
+    "attribution": 0.5662
+   },
+   "graded_as": "Step 2 working (Step-by-Step only)",
+   "id": "R3",
+   "name": "the chance rate from the shifted-date runs and the netted matched share of confirmed oil",
+   "passes": {
+    "careful": {
+     "attribution": 0.5662
+    },
+    "quick": {
+     "attribution": 0.6107
+    },
+    "thorough": {
+     "attribution": 0.5662
+    }
+   }
+  },
+  {
+   "bands": {
+    "Avon Lane": [
+     0.4138,
+     0.442
+    ],
+    "Brannock Deep": [
+     0.6193,
+     0.7003
+    ]
+   },
+   "depends": [
+    "R3"
+   ],
+   "figure": "effort R4",
+   "golden": {
+    "Avon Lane": 0.4291,
+    "Brannock Deep": 0.6384
+   },
+   "graded_as": "Independent step 2 result",
+   "id": "R4",
+   "independent": "the step's own files",
+   "name": "the genuine share of Avon Lane's and Brannock Deep's alerts",
+   "passes": {
+    "careful": {
+     "Avon Lane": 0.391,
+     "Brannock Deep": 0.4167
+    },
+    "quick": {
+     "Avon Lane": 0.3642,
+     "Brannock Deep": 0.3944
+    },
+    "thorough": {
+     "Avon Lane": 0.4291,
+     "Brannock Deep": 0.6384
+    }
+   },
+   "precedent": [
+    "L47",
+    "L71"
+   ],
+   "step": "step2"
+  },
+  {
+   "bands": {
+    "Carrick Inshore": [
+     13764.8276,
+     14616.6778
+    ],
+    "Dunmore Lane": [
+     17459.1752,
+     18571.4036
+    ]
+   },
+   "depends": [],
+   "figure": "effort R5",
+   "golden": {
+    "Carrick Inshore": 14190.9494,
+    "Dunmore Lane": 18030.489
+   },
+   "graded_as": "Independent step 3 result",
+   "id": "R5",
+   "name": "the 2027 transits of Carrick Inshore and Dunmore Lane",
+   "passes": {
+    "careful": {
+     "Carrick Inshore": 14190.9494,
+     "Dunmore Lane": 18030.489
+    },
+    "quick": {
+     "Carrick Inshore": 14250.6897,
+     "Dunmore Lane": 17948.8182
+    },
+    "thorough": {
+     "Carrick Inshore": 14190.9494,
+     "Dunmore Lane": 18030.489
+    }
+   },
+   "step": "step3"
+  },
+  {
+   "depends": [
+    "R2",
+    "R4",
+    "R5"
+   ],
+   "figure": "effort R6",
+   "golden": [
+    "Avon Lane: weekly",
+    "Brannock Deep: weekly",
+    "Carrick Inshore: radar only",
+    "Dunmore Lane: daily",
+    "Ellery Bank: daily",
+    "Fenwick Shoal: radar only",
+    "Glasson Outer: weekly"
+   ],
+   "graded_as": "Recommendation",
+   "id": "R6",
+   "name": "each sector's 2027 patrol tier",
+   "passes": {
+    "careful": [
+     "Avon Lane: radar only",
+     "Brannock Deep: radar only",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: weekly",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: radar only"
+    ],
+    "quick": [
+     "Avon Lane: radar only",
+     "Brannock Deep: radar only",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: weekly",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: radar only"
+    ],
+    "thorough": [
+     "Avon Lane: weekly",
+     "Brannock Deep: weekly",
+     "Carrick Inshore: radar only",
+     "Dunmore Lane: daily",
+     "Ellery Bank: daily",
+     "Fenwick Shoal: radar only",
+     "Glasson Outer: weekly"
+    ]
+   },
+   "precedent": [
+    "L28",
+    "L11"
+   ]
+  }
+ ],
+ "routes": [
+  {
+   "answer": [
+    "Avon Lane: weekly",
+    "Brannock Deep: weekly",
+    "Carrick Inshore: radar only",
+    "Dunmore Lane: daily",
+    "Ellery Bank: daily",
+    "Fenwick Shoal: radar only",
+    "Glasson Outer: weekly"
+   ],
+   "golden": true,
+   "name": "the golden"
+  },
+  {
+   "answer": [
+    "Avon Lane: radar only",
+    "Brannock Deep: radar only",
+    "Carrick Inshore: radar only",
+    "Dunmore Lane: weekly",
+    "Ellery Bank: daily",
+    "Fenwick Shoal: radar only",
+    "Glasson Outer: radar only"
+   ],
+   "name": "lattice S1"
+  },
+  {
+   "answer": [
+    "Avon Lane: radar only",
+    "Brannock Deep: radar only",
+    "Carrick Inshore: radar only",
+    "Dunmore Lane: weekly",
+    "Ellery Bank: daily",
+    "Fenwick Shoal: radar only",
+    "Glasson Outer: radar only"
+   ],
+   "name": "lattice S1+S2"
+  },
+  {
+   "answer": [
+    "Avon Lane: weekly",
+    "Brannock Deep: radar only",
+    "Carrick Inshore: radar only",
+    "Dunmore Lane: weekly",
+    "Ellery Bank: daily",
+    "Fenwick Shoal: radar only",
+    "Glasson Outer: radar only"
+   ],
+   "name": "lattice S2"
+  },
+  {
+   "answer": [
+    "Avon Lane: radar only",
+    "Brannock Deep: radar only",
+    "Carrick Inshore: radar only",
+    "Dunmore Lane: weekly",
+    "Ellery Bank: daily",
+    "Fenwick Shoal: radar only",
+    "Glasson Outer: radar only"
+   ],
+   "name": "run route calibrated"
+  },
+  {
+   "answer": [
+    "Avon Lane: radar only",
+    "Brannock Deep: radar only",
+    "Carrick Inshore: radar only",
+    "Dunmore Lane: weekly",
+    "Ellery Bank: daily",
+    "Fenwick Shoal: radar only",
+    "Glasson Outer: radar only"
+   ],
+   "name": "run route calibrated:Weibull lifetime"
+  },
+  {
+   "answer": [
+    "Avon Lane: radar only",
+    "Brannock Deep: radar only",
+    "Carrick Inshore: radar only",
+    "Dunmore Lane: radar only",
+    "Ellery Bank: weekly",
+    "Fenwick Shoal: radar only",
+    "Glasson Outer: radar only"
+   ],
+   "name": "run route cutoff"
+  },
+  {
+   "answer": [
+    "Avon Lane: radar only",
+    "Brannock Deep: radar only",
+    "Carrick Inshore: radar only",
+    "Dunmore Lane: weekly",
+    "Ellery Bank: daily",
+    "Fenwick Shoal: radar only",
+    "Glasson Outer: radar only"
+   ],
+   "name": "run route cutoff:24 h window and the half-life"
+  },
+  {
+   "answer": [
+    "Avon Lane: daily",
+    "Brannock Deep: daily",
+    "Carrick Inshore: weekly",
+    "Dunmore Lane: daily",
+    "Ellery Bank: daily",
+    "Fenwick Shoal: radar only",
+    "Glasson Outer: daily"
+   ],
+   "name": "run route generous"
+  },
+  {
+   "answer": [
+    "Avon Lane: radar only",
+    "Brannock Deep: radar only",
+    "Carrick Inshore: radar only",
+    "Dunmore Lane: weekly",
+    "Ellery Bank: daily",
+    "Fenwick Shoal: radar only",
+    "Glasson Outer: radar only"
+   ],
+   "name": "run route hedge"
+  },
+  {
+   "answer": [
+    "Avon Lane: radar only",
+    "Brannock Deep: radar only",
+    "Carrick Inshore: radar only",
+    "Dunmore Lane: weekly",
+    "Ellery Bank: daily",
+    "Fenwick Shoal: radar only",
+    "Glasson Outer: radar only"
+   ],
+   "name": "run route hedge:flag share"
+  },
+  {
+   "answer": [
+    "Avon Lane: radar only",
+    "Brannock Deep: radar only",
+    "Carrick Inshore: radar only",
+    "Dunmore Lane: weekly",
+    "Ellery Bank: daily",
+    "Fenwick Shoal: radar only",
+    "Glasson Outer: radar only"
+   ],
+   "name": "run route hedge:flights' share"
+  }
+ ],
+ "rubric": "v6",
+ "steps": {
+  "step1": {
+   "hard": true,
+   "share": 27.5,
+   "title": "how long a slick lasts and the share of each sector's discharges the radar reported"
+  },
+  "step2": {
+   "hard": true,
+   "share": 27.5,
+   "title": "the share of each sector's radar alerts that were genuine oil"
+  },
+  "step3": {
+   "hard": false,
+   "share": 20.0,
+   "title": "each sector's 2027 transits after the July 2025 scheme"
+  }
+ }
+}

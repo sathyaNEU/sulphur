@@ -1,188 +1,225 @@
-"""Shared world definitions, entity mappings, exact calendar helpers, and distinct Prague timestamps for task22 v5."""
+#!/usr/bin/env python3
+"""task22/generator/world.py (Architecture 6): Institutional constants, Croatian electricity
+distribution metadata, file names, distinct container timestamps, and frozen core.py references
+for Sjeverojadranska Distribucija d.o.o. (SJD).
+"""
 import datetime as dt
-from zoneinfo import ZoneInfo
+import os
+import sys
 
-import core
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import core  # noqa: E402
 
-ORG = "Moravske Teplarenske Site a.s."
-ORG_SHORT = "MTS"
-TZ = ZoneInfo("Europe/Prague")
-AS_OF = "2027-01-08"
+ORG = "Sjeverojadranska Distribucija d.o.o."
+SHORT_ORG = "SJD"
+PROCEDURE_ID = "LC-27"
+ORDER_ID = "NN-2024/118"
+AS_OF = "2027-01-12"
+UTC = dt.timezone.utc
 
-PEOPLE = {
-    "planning": "Antonín Kratochvíl",
-    "operations": "Helena Petrová",
-    "analytics": "Kamila Valentová",
-    "finance": "Ján Kraus",
-}
+SEED = core.SEED  # 22601
+DIST = list(core.DIST)  # ["Karlovac", "Pula", "Rijeka", "Sisak", "Varazdin", "Zadar"]
+LOT = float(core.LOT)  # 4.38 GWh
 
-BASIN_NAMES = {
-    0: "MORAVA_SOUTH",
-    1: "DYJE_CENTRAL",
-    2: "VYSO_HIGHLAND",
-}
-BASIN_IDX = {v: k for k, v in BASIN_NAMES.items()}
+# Premise classes for Line A (matches core.A_CLS order: flat, house, small business)
+PREMISE_CLASSES = ["flat", "house", "small_business"]
 
-LEGACY_LOOP = {
-    "Dolina": "JM-01",
-    "Bystrice": "JM-02",
-    "Kamenice": "JM-03",
-    "Slatina": "JM-04",
-    "Brezova": "JM-05",
-    "Hradiste": "JM-06",
-    "Skalka": "JM-07",
-    "Luhy": "JM-08",
-}
-LEGACY_TO_CANON = {v: k for k, v in LEGACY_LOOP.items()}
-
-LOOP_PREFIX = {
-    "Brezova": "BRE",
-    "Bystrice": "BYS",
-    "Dolina": "DOL",
-    "Hradiste": "HRA",
-    "Kamenice": "KAM",
-    "Luhy": "LUH",
-    "Skalka": "SKA",
-    "Slatina": "SLA",
-}
-
-EPOCH_S3 = dt.datetime(2021, 1, 1, 0, 0, 0)  # t=4.5 -> 2025-07-01 12:00, t=6.0 -> 2026-12-31 00:00
-CUTOVER_S3_TS = dt.datetime(2025, 7, 1, 12, 0, 0)
-END_S3_TS = dt.datetime(2026, 12, 31, 0, 0, 0)
-END_S3_2025_TS = dt.datetime(2025, 12, 31, 0, 0, 0)
-
-
-def s3_t_to_dt(t_yr):
-    """Map continuous core.py S3 time in years (origin 2021-01-01 00:00, 365-day year) to exact timestamp."""
-    return EPOCH_S3 + dt.timedelta(seconds=round(float(t_yr) * 365.0 * 86400.0))
-
-
-def s3_dt_to_t(ts):
-    """Invert timestamp back to continuous core.py S3 years."""
-    return (ts - EPOCH_S3).total_seconds() / (365.0 * 86400.0)
-
-
-def week_to_date(yr_idx, wk_of_yr, base_year=1997):
-    """Map (yr_idx, wk_of_yr in 0..51) to calendar date within base_year + yr_idx."""
-    cal_yr = base_year + int(yr_idx)
-    return dt.date(cal_yr, 1, 1) + dt.timedelta(days=7 * int(wk_of_yr))
-
-
-def halfday_to_date(yr_offset, day_of_yr, base_year=2021):
-    """Map (yr_offset, day_of_yr in 0..364) to calendar date within base_year + yr_offset."""
-    cal_yr = base_year + int(yr_offset)
-    return dt.date(cal_yr, 1, 1) + dt.timedelta(days=int(day_of_yr))
-
-
-def branch_canon_id(loop_name, local_j):
-    return f"{LOOP_PREFIX[loop_name]}-TR{local_j + 1:02d}"
-
-
-def branch_legacy_id(loop_name, local_j):
-    return f"OLD-{LEGACY_LOOP[loop_name]}-{local_j + 1:02d}"
-
-
-def substation_id_str(loop_name, s_idx):
-    return f"SUB-{LOOP_PREFIX[loop_name]}-{s_idx + 1:03d}"
-
-
-# Distinct per-file stamps in Europe/Prague, all strictly <= AS_OF (2027-01-08) and all weekdays
-FILE_STAMPS = {
-    "schedule_dh7_capital_standard.pdf": (
-        PEOPLE["planning"],
-        dt.datetime(2026, 11, 16, 10, 12, 0, tzinfo=TZ),
-        dt.datetime(2026, 11, 18, 15, 24, 0, tzinfo=TZ),
-    ),
-    "mts_telemetry_and_dispatch_protocol.pdf": (
-        PEOPLE["operations"],
-        dt.datetime(2026, 11, 20, 9, 30, 0, tzinfo=TZ),
-        dt.datetime(2026, 11, 24, 14, 18, 0, tzinfo=TZ),
-    ),
-    "schedule_dh7_tariffs_2027.xlsx": (
-        PEOPLE["planning"],
-        dt.datetime(2026, 11, 26, 11, 4, 0, tzinfo=TZ),
-        dt.datetime(2026, 12, 2, 16, 42, 0, tzinfo=TZ),
-    ),
-    "loop_asset_and_branch_register.xlsx": (
-        PEOPLE["operations"],
-        dt.datetime(2026, 12, 7, 8, 52, 0, tzinfo=TZ),
-        dt.datetime(2026, 12, 14, 13, 36, 0, tzinfo=TZ),
-    ),
-    "supply_temp_schedule_2027.xlsx": (
-        PEOPLE["planning"],
-        dt.datetime(2026, 12, 15, 10, 18, 0, tzinfo=TZ),
-        dt.datetime(2026, 12, 18, 17, 6, 0, tzinfo=TZ),
-    ),
-    "erp_loop_code_crosswalk.csv": (
-        PEOPLE["operations"],
-        dt.datetime(2026, 12, 21, 9, 14, 22, tzinfo=TZ),
-        dt.datetime(2026, 12, 21, 9, 14, 22, tzinfo=TZ),
-    ),
-    "customer_billing_arrears_summary_2026.xlsx": (
-        PEOPLE["finance"],
-        dt.datetime(2026, 12, 29, 14, 20, 0, tzinfo=TZ),
-        dt.datetime(2027, 1, 4, 9, 42, 0, tzinfo=TZ),
-    ),
-    "fleet_service_van_mileage_2026.csv": (
-        PEOPLE["finance"],
-        dt.datetime(2027, 1, 4, 8, 32, 14, tzinfo=TZ),
-        dt.datetime(2027, 1, 4, 8, 32, 14, tzinfo=TZ),
-    ),
-    "chp_coal_biomass_fuel_mix_2021_2026.csv": (
-        PEOPLE["operations"],
-        dt.datetime(2027, 1, 4, 11, 16, 48, tzinfo=TZ),
-        dt.datetime(2027, 1, 4, 11, 16, 48, tzinfo=TZ),
-    ),
-    "trunk_branch_thermal_telemetry_2019_2026.csv": (
-        PEOPLE["operations"],
-        dt.datetime(2027, 1, 4, 15, 44, 12, tzinfo=TZ),
-        dt.datetime(2027, 1, 4, 15, 44, 12, tzinfo=TZ),
-    ),
-    "chmi_moravia_hydro_1997_2026.csv": (
-        PEOPLE["planning"],
-        dt.datetime(2027, 1, 5, 9, 28, 36, tzinfo=TZ),
-        dt.datetime(2027, 1, 5, 9, 28, 36, tzinfo=TZ),
-    ),
-    "scada_hydraulic_halfday_2021_2026.csv": (
-        PEOPLE["operations"],
-        dt.datetime(2027, 1, 5, 14, 52, 8, tzinfo=TZ),
-        dt.datetime(2027, 1, 5, 14, 52, 8, tzinfo=TZ),
-    ),
-    "substation_valve_register_2026.csv": (
-        PEOPLE["operations"],
-        dt.datetime(2027, 1, 6, 10, 12, 40, tzinfo=TZ),
-        dt.datetime(2027, 1, 6, 10, 12, 40, tzinfo=TZ),
-    ),
-    "substation_valve_visits_2021_2026.csv": (
-        PEOPLE["operations"],
-        dt.datetime(2027, 1, 6, 15, 38, 18, tzinfo=TZ),
-        dt.datetime(2027, 1, 6, 15, 38, 18, tzinfo=TZ),
-    ),
-    "historical_operating_summary_2021_2026.xlsx": (
-        PEOPLE["finance"],
-        dt.datetime(2027, 1, 7, 9, 10, 0, tzinfo=TZ),
-        dt.datetime(2027, 1, 7, 16, 22, 0, tzinfo=TZ),
-    ),
-}
-
-GOLDEN_STAMPS = {
-    "schedule_dh7_conformed_loops_2027.csv": (
-        PEOPLE["analytics"],
-        dt.datetime(2027, 1, 12, 11, 24, 16, tzinfo=TZ),
-        dt.datetime(2027, 1, 12, 11, 24, 16, tzinfo=TZ),
-    ),
-    "mts_2027_modernization_slate.xlsx": (
-        PEOPLE["analytics"],
-        dt.datetime(2027, 1, 12, 15, 40, 0, tzinfo=TZ),
-        dt.datetime(2027, 1, 13, 10, 18, 0, tzinfo=TZ),
-    ),
-}
-
-PACK_MTIMES = {k: v[2] for k, v in FILE_STAMPS.items()}
-GOLDEN_MTIMES = {k: v[2] for k, v in GOLDEN_STAMPS.items()}
-
-DISTRACTOR_FILES = [
-    "chp_coal_biomass_fuel_mix_2021_2026.csv",
-    "customer_billing_arrears_summary_2026.xlsx",
-    "fleet_service_van_mileage_2026.csv",
+# Connection classes for Line B (matches core.B_Q order: 6.0, 14.0, 32.0 MWh/yr)
+CONN_CLASSES = [
+    ("single_phase_lv", "Single-phase LV (up to 11.04 kW)", 6.0),
+    ("three_phase_lv", "Three-phase LV (11.05 to 34.50 kW)", 14.0),
+    ("commercial_ct_lv", "CT-metered LV (above 34.50 kW)", 32.0),
 ]
+
+# Lamp classes for Line C (matches core.C_KW order: 0.083, 0.116, 0.172, 0.283 kW)
+LAMP_CLASSES = [
+    ("HPS-70", 70, 83),
+    ("HPS-100", 100, 116),
+    ("HPS-150", 150, 172),
+    ("HPS-250", 250, 283),
+]
+
+# Operational metadata by supply district
+DIST_META = {
+    "Karlovac": {
+        "code": "KAR",
+        "county": "Karlovac",
+        "depot": "Karlovac-Dubovac",
+        "legacy_pfx": "BLKA",
+        "billing_zone": "Z-KA",
+        "ra_crews": ["RA-KA01", "RA-KA02", "RA-KA03", "RA-KA04"],
+        "pl_crews": ["PL-KA01", "PL-KA02", "PL-KA03"],
+        "substation_count": 32,
+        "fleet_vehicles": 28,
+    },
+    "Pula": {
+        "code": "PUL",
+        "county": "Istria",
+        "depot": "Pula-Valmade",
+        "legacy_pfx": "BLPU",
+        "billing_zone": "Z-PU",
+        "ra_crews": ["RA-PU01", "RA-PU02", "RA-PU03", "RA-PU04"],
+        "pl_crews": ["PL-PU01", "PL-PU02", "PL-PU03", "PL-PU04"],
+        "substation_count": 46,
+        "fleet_vehicles": 39,
+    },
+    "Rijeka": {
+        "code": "RIJ",
+        "county": "Primorje-Gorski Kotar",
+        "depot": "Rijeka-Skurinje",
+        "legacy_pfx": "BLRI",
+        "billing_zone": "Z-RI",
+        "ra_crews": ["RA-RI01", "RA-RI02", "RA-RI03", "RA-RI04", "RA-RI05", "RA-RI06"],
+        "pl_crews": ["PL-RI01", "PL-RI02", "PL-RI03", "PL-RI04", "PL-RI05"],
+        "substation_count": 58,
+        "fleet_vehicles": 51,
+    },
+    "Sisak": {
+        "code": "SIS",
+        "county": "Sisak-Moslavina",
+        "depot": "Sisak-Caprag",
+        "legacy_pfx": "BLSI",
+        "billing_zone": "Z-SI",
+        "ra_crews": ["RA-SI01", "RA-SI02", "RA-SI03"],
+        "pl_crews": ["PL-SI01", "PL-SI02", "PL-SI03"],
+        "substation_count": 29,
+        "fleet_vehicles": 25,
+    },
+    "Varazdin": {
+        "code": "VAR",
+        "county": "Varazdin",
+        "depot": "Varazdin-Brezje",
+        "legacy_pfx": "BLVA",
+        "billing_zone": "Z-VA",
+        "ra_crews": ["RA-VA01", "RA-VA02", "RA-VA03", "RA-VA04", "RA-VA05"],
+        "pl_crews": ["PL-VA01", "PL-VA02", "PL-VA03", "PL-VA04"],
+        "substation_count": 41,
+        "fleet_vehicles": 34,
+    },
+    "Zadar": {
+        "code": "ZAD",
+        "county": "Zadar",
+        "depot": "Zadar-Gazenica",
+        "legacy_pfx": "BLZD",
+        "billing_zone": "Z-ZD",
+        "ra_crews": ["RA-ZD01", "RA-ZD02", "RA-ZD03", "RA-ZD04"],
+        "pl_crews": ["PL-ZD01", "PL-ZD02", "PL-ZD03", "PL-ZD04"],
+        "substation_count": 44,
+        "fleet_vehicles": 37,
+    },
+}
+
+# Personas drawn via guard.py names --geo Croatia --seed 22601 (exact DESIGN_NOTE names)
+PEOPLE = {
+    "procurement": "Zvonko Krpan",
+    "revenue": "Rozalija Puljiz",
+    "lighting": "Darko Stupalo",
+    "accounts": "Danica Hren",
+    "regulator": "Energy Market Oversight Directorate",
+}
+
+# All 16 files specified in DESIGN_NOTE.md Build brief
+FILES = {
+    "spells": "no_contract_spells_2023_2026.csv",
+    "ledger": "inspection_ledger_2024_2026.csv",
+    "watchlist": "watch_list_2026_12.csv",
+    "visits": "lighting_visit_log_2021_2026.csv",
+    "lanterns": "lantern_register.csv",
+    "rota": "maintenance_rota.csv",
+    "led_plan": "led_conversion_plan_2027.xlsx",
+    "fs_plan_pdf": "field_services_plan_2027.pdf",
+    "lc27_pdf": "loss_cover_procedure_LC-27.pdf",
+    "order_pdf": "order_assessed_unauthorised_consumption.pdf",
+    "lit_table": "lighting_up_table_2027.csv",
+    "crosswalk": "supply_id_crosswalk_2024.csv",
+    "rounds": "disconnection_rounds_2023_2026.csv",
+    "dist_tx": "transformer_loading_2026.csv",
+    "dist_cc": "contact_centre_contacts_2026.csv",
+    "dist_fleet": "fleet_mileage_2026.xlsx",
+}
+
+GOLDEN_CSV = "commercial_loss_cover_2027.csv"
+GOLDEN_XLSX = "sjd_2027_commercial_loss_cover.xlsx"
+
+# Distinct container timestamps (all pack stamps <= AS_OF 2027-01-12; all after LO 24.2 release 2024-01-31)
+PDF_STAMPS = {
+    "order_pdf": (
+        FILES["order_pdf"],
+        PEOPLE["regulator"],
+        dt.datetime(2024, 9, 18, 10, 22, 14, tzinfo=UTC),
+        dt.datetime(2024, 9, 18, 10, 22, 14, tzinfo=UTC),
+    ),
+    "lc27_pdf": (
+        FILES["lc27_pdf"],
+        PEOPLE["procurement"],
+        dt.datetime(2026, 11, 18, 14, 7, 36, tzinfo=UTC),
+        dt.datetime(2026, 11, 18, 14, 7, 36, tzinfo=UTC),
+    ),
+    "fs_plan_pdf": (
+        FILES["fs_plan_pdf"],
+        PEOPLE["revenue"],
+        dt.datetime(2026, 12, 3, 16, 41, 19, tzinfo=UTC),
+        dt.datetime(2026, 12, 3, 16, 41, 19, tzinfo=UTC),
+    ),
+}
+
+OFFICE_STAMPS = [
+    (
+        FILES["led_plan"],
+        PEOPLE["lighting"],
+        PEOPLE["lighting"],
+        "2026-11-12T09:14:00Z",
+        "2026-12-09T15:28:42Z",
+    ),
+    (
+        FILES["dist_fleet"],
+        "Fleet Services",
+        "Fleet Services",
+        "2026-12-28T08:33:00Z",
+        "2027-01-05T11:46:18Z",
+    ),
+]
+
+# Distinct CSV export mtimes (all <= AS_OF 2027-01-12; none coinciding with container saves)
+EXPORTED = {
+    FILES["crosswalk"]:  dt.datetime(2024, 7, 4, 13, 18, 22, tzinfo=UTC),
+    FILES["lit_table"]:  dt.datetime(2026, 10, 15, 9, 44, 10, tzinfo=UTC),
+    FILES["rota"]:       dt.datetime(2026, 11, 25, 11, 12, 54, tzinfo=UTC),
+    FILES["lanterns"]:   dt.datetime(2026, 12, 30, 15, 29, 4, tzinfo=UTC),
+    FILES["watchlist"]:  dt.datetime(2026, 12, 31, 17, 5, 38, tzinfo=UTC),
+    FILES["dist_tx"]:    dt.datetime(2027, 1, 4, 10, 31, 46, tzinfo=UTC),
+    FILES["dist_cc"]:    dt.datetime(2027, 1, 6, 14, 19, 12, tzinfo=UTC),
+    FILES["rounds"]:     dt.datetime(2027, 1, 7, 9, 53, 28, tzinfo=UTC),
+    FILES["spells"]:     dt.datetime(2027, 1, 8, 16, 8, 44, tzinfo=UTC),
+    FILES["ledger"]:     dt.datetime(2027, 1, 9, 13, 42, 16, tzinfo=UTC),
+    FILES["visits"]:     dt.datetime(2027, 1, 11, 11, 24, 52, tzinfo=UTC),
+}
+
+# Golden timestamps (strictly after AS_OF 2027-01-12, distinct)
+GOLDEN_XLSX_STAMP = (
+    GOLDEN_XLSX,
+    PEOPLE["procurement"],
+    PEOPLE["procurement"],
+    "2027-01-14T10:18:00Z",
+    "2027-01-15T16:37:24Z",
+)
+GOLDEN_EXPORTED = {
+    GOLDEN_CSV: dt.datetime(2027, 1, 15, 16, 22, 10, tzinfo=UTC),
+}
+
+BASE_DATE = dt.date(2023, 1, 1)
+
+
+def day_to_date(day_idx):
+    return BASE_DATE + dt.timedelta(days=int(day_idx))
+
+
+def day_to_iso(day_idx):
+    return (BASE_DATE + dt.timedelta(days=int(day_idx))).isoformat()
+
+
+def day_to_hr(day_idx):
+    d = BASE_DATE + dt.timedelta(days=int(day_idx))
+    return f"{d.day:02d}.{d.month:02d}.{d.year:04d}"

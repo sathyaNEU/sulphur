@@ -1,140 +1,153 @@
 {
   "task": "ag_task7",
   "project": "sulfur",
-  "architecture": "v1",
-  "drawn": "2026-12-05",
-  "slot_note": "v4-hardened Level 5 healthcare delivery multi-hospital risk-adjusted cost bridge across 6 interlinked zero-pin production datasets",
+  "architecture": "v2",
+  "drawn": "2026-12-11",
+  "slot_note": "v6 independent-steps Level 5 Switzerland surgical quality cost remediation benchmark across three zero-build open lessons on three distinct axes (inherited_attribute_from_other_unit, errors_in_covariate, dated_cause_by_own_metric)",
   "domain": "healthcare-delivery-health-economics",
   "subdomain": "provider-quality-risk-adjustment",
-  "niche": "true risk-adjusted acute inpatient cost per episode (CAD) across seven British Columbia hospitals reconciling unallocated regional diagnostic-hub cost pools, inter-hospital transfer chains with step-down congestion bed-block, and bipartite travelling-auditor EHR coding bias",
+  "niche": "2027 surgical episode cost remediation benchmarking across six Swiss cantonal hospital networks separating upstream staging-hub complication inheritance, channel-specific pre-op acuity errors-in-covariate attenuation, and earliest own-norm cascade onset dating",
   "objective": "comparative-explanation",
   "shape": "03",
   "decision_type": "structural_verdict",
   "answer_unit": "currency",
-  "answer": "Remediation (>=11,500 CAD): PG-NORTH 12,240, KAML-RIV 12,084, VERN-VAL 12,035; Watchlist (9,800-11,500 CAD): NANA-REG 10,278, KELO-MED 10,243, VICT-GEN 10,156; Benchmark (<9,800 CAD): COUR-BAY 8,043 (Remediation avg 12,120, Watchlist avg 10,226, system weighted 10,671 CAD/episode, total spend CAD 277.4M)",
+  "answer": "REMEDIATION_REQUIRED (>= 30,500 CHF/episode): ZURI-KSP 16,528, BERN-INS 16,281, BASE-UNI 16,150; BENCHMARK_COMPLIANT (< 30,500 CHF/episode): GENV-HUG 12,271, VAUD-CHU 12,132, TICI-EOC 11,117",
   "answer_source": "ag_task7/generator/figures.json",
   "gap": [
-    "population",
-    "objective"
+    "objective",
+    "rule"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G2",
-    "G10",
-    "G12"
+    "G6",
+    "G17",
+    "G1"
   ],
-  "gate_g": "decomposition_attribution",
+  "gate_g": "confirm_surface_read",
   "calibration_form": "settled_transaction_ledger",
-  "stump_strategy": "composition_mix",
+  "stump_strategy": "uncertainty_hold",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
   "context_artifact": "close_out_summary",
   "stump_class": "analytical",
-  "analyst_test": "Unwinding six linked clinical, diagnostic-hub, transfer, lab-ledger, chart-audit, and GL tables, a hurried analyst allocates unrecovered shared diagnostic hub costs equally per order instead of solving hub-month modality cost conservation, treats each hospital admission in isolation instead of attributing chained inter-hospital transfers and downstream step-down congestion days across the referral graph, and corrects EHR coding intensity from raw hospital audit means without removing travelling-auditor severity fixed effects.",
-  "domain_test": "Every decisive quantity is hospital health-economics cost accounting and clinical risk adjustment: closing regional imaging/pathology hub GL variances by modality mix, pricing multi-hospital acute-to-community transfer chains and alternate-level-of-care bed-block congestion, and linking hospital EHR coding audits through shared travelling physician auditors.",
+  "analyst_test": "Across three disjoint Swiss surgical benchmarking archives, a careful health economist aggregates bundled post-op complication costs at the discharge hospital instead of attributing them to the upstream pre-op staging hub with procedure-class standardization (wrongly clearing ZURI-KSP below CHF 30,500), runs hospital-and-season fixed-effects OLS on noisy pre-op acuity screens without de-attenuating channel-specific screening error via dual-assessment workups (wrongly flagging high-acuity GENV-HUG), and attributes ward length-of-stay overrun cascades by final signoff or same-day peak deviations instead of dating earliest unit departure from own historical norm (wrongly clearing BASE-UNI).",
+  "domain_test": "Every decisive quantity is surgical provider quality risk adjustment and hospital health economics: bundled episode complication attribution to upstream pre-op staging hubs across cantonal step-down transfers with procedure-class standardization, pre-operative clinical acuity errors-in-covariate de-attenuation across primary-care and hospital pre-admission channels, and multi-ward length-of-stay cascade onset dating from surgical theatre through pharmacy and rehabilitation telemetry.",
   "layer2_family": "field_method",
-  "layer2_pattern": "own:hub_gl_conservation_referral_graph_alc_bipartite_auditor_fe",
+  "layer2_pattern": "own:staging_hub_complication_inheritance_acuity_eiv_ward_cascade_onset",
   "layer1": [
     "re_keyed_identifiers",
     "mixed_date_formats",
-    "superseded_versions"
+    "duplicate_export_replays"
   ],
-  "stakeholder_role": "Chief Financial Officer, Regional Health Authority",
+  "stakeholder_role": "Chief Financial Controller, Helvetic Mutual Hospital Quality Consortium",
   "role_family": "finance_controller",
   "scoring_unit": "per episode",
   "spine": {
-    "file": "inpatient_episode_abstracts_2026.csv",
-    "rows": 26000,
-    "entity": "acute inpatient hospital discharge episode",
+    "file": "bundled_complication_ledger_2025_2026.csv",
+    "rows": 18200,
+    "entity": "settled surgical bundled post-operative complication episode",
     "grain": "episode_id",
     "source": "synthetic"
   },
   "forum": "trustees_or_governors",
-  "forcing_event": "period_close",
-  "org_family": "hospital_or_health_provider",
+  "forcing_event": "purchase_order_or_contract",
+  "org_family": "nonprofit_or_charity",
   "world": {
-    "geography": "Canada (British Columbia Interior & Vancouver Island, fictional Pacific Cascade Health Authority)",
-    "currency": "CAD",
-    "org_type": "regional nonprofit hospital health authority",
+    "geography": "Switzerland (Zurich, Bern, Basel, Geneva, Vaud, Ticino; fictional Helvetic Mutual Hospital Quality Consortium)",
+    "currency": "CHF",
+    "org_type": "nonprofit cantonal hospital quality benchmarking consortium",
     "invented_names": [
-      "Pacific Cascade Health Authority",
-      "VICT-GEN",
-      "NANA-REG",
-      "KELO-MED",
-      "KAML-RIV",
-      "PG-NORTH",
-      "VERN-VAL",
-      "COUR-BAY"
+      "Helvetic Mutual Hospital Quality Consortium",
+      "ZURI-KSP",
+      "BERN-INS",
+      "BASE-UNI",
+      "GENV-HUG",
+      "VAUD-CHU",
+      "TICI-EOC"
     ],
     "people": [
-      "Nicole Rose",
-      "Elizabeth Keller",
-      "Dennis Wells",
-      "Douglas Jordan",
-      "Colton Price",
-      "Robert Benton"
+      "Reto Schurch",
+      "Giuseppina Isler",
+      "Angela Wehrli",
+      "Rahel Mayer",
+      "Lynn Ackermann",
+      "Jacqueline Ritter",
+      "Hanna Stauffer",
+      "Imer Bauer"
     ]
   },
   "deliverables": [
-    "pcha_hospital_benchmarking_model_2027.xlsx"
+    "hmhqc_2027_surgical_cost_benchmark.xlsx"
   ],
-  "opening_move": "question-first",
+  "opening_move": "stakes-first",
   "question_form": "how-much",
-  "driver": "Headline unit costs across seven networked facilities fail to close true economic performance across six linked accounting and operational logs: unallocated regional shared-facility ledger pools must be attributed by time-varying service-modality consumption balance, multi-facility transfer chains shift congestion-dependent carrying days along the hub-and-spoke referral graph, and local acuity-coding standards diverge from true bedside acuity while external reviewers carry individual rating leniency across overlapping facility pairs.",
-  "driver_concrete": "Each Pacific Cascade hospital's true risk-adjusted cost per acute episode (CAD) unwinds six linked production tables (inpatient abstracts, shared diagnostic orders, inter-hospital transfers, regional lab hub GL, travelling-auditor chart reviews, and hospital GL/DRG capacity) through (1) monthly hub GL conservation attribution across modality mixes, (2) referral-graph transfer splitting and occupancy-congestion ALC cost modeling, and (3) connected bipartite hospital-by-auditor fixed-effects coding reconciliation.",
-  "stump": "Hurried analysts allocate shared diagnostic hub variances flatly per test, ignore inter-hospital transfer congestion and ALC bed-block costs, and apply raw hospital audit gaps without removing travelling-auditor fixed effects, reversing which hospitals breach the CAD 11,500 efficiency ceiling.",
+  "driver": "Three disjoint Swiss surgical benchmarking archives fail under standard hospital risk adjustment: (1) bundled post-op complication costs follow the upstream pre-op staging hub rather than the receiving step-down discharge hospital while procedure-class mix confounds raw hub averages, hiding ZURI-KSP above CHF 30,500; (2) channel-specific classical screening error in pre-op clinical acuity scores attenuates OLS and FE-OLS risk-adjustment slopes by roughly two-thirds, pushing high-acuity GENV-HUG over the threshold unless de-attenuated via dual-assessment pre-op workups; and (3) ward length-of-stay overrun cascades start three days prior to discharge signoff across wards with distinct baseline scales, so signoff labels, same-day peaks, and raw-unit deviations hide BASE-UNI's surgical-theatre bottlenecks.",
+  "driver_concrete": "Each Swiss cantonal hospital network's 2027 Standardized Surgical Episode Cost (CHF/episode, REMEDIATION_REQUIRED >= 30,500 inclusive) sums (1) originating-hub procedure-standardized bundled complication cost C1 attributed to staging_hub rather than discharge_hospital, (2) acuity-standardized baseline surgical cost C2 at reference acuity X*=0 after de-attenuating primary-care vs hospital pre-admission acuity screening error using 2,200 dual-assessment workups, and (3) surgical-originated bottleneck overrun cost C3 per episode dated by earliest own-norm ward telemetry departure across surgical theatre, pharmacy dispensing, and rehab discharge.",
+  "stump": "Careful hospital economists group bundled complications by discharge hospital (clearing ZURI-KSP), fit hospital-season FE-OLS on noisy pre-op acuity scores without dual-workup EIV de-attenuation (flagging GENV-HUG), and attribute ward overrun cascades by final signoff or same-day peak deviation instead of earliest own-norm departure (clearing BASE-UNI).",
   "answer_shape": "bridge",
   "weight": "attribution",
   "chain_signature": [
     "assembly-reconciliation",
     "decomposition-attribution",
+    "missingness-measurement",
     "validation",
     "synthesis"
   ],
-  "results": "R1 six-table clinical/diagnostic/transfer/GL/audit conformance; R2 shared diagnostic hub conservation cost per episode (C1); R3 referral-network transfer and ALC congestion adjustment (C2); R4 bipartite travelling-auditor coding-bias risk adjustment (C3); R5 native-unit GL/transfer/audit falsification F1-F3; R6 seven-hospital true cost bridge and tier calls; R7 system-wide cost totals; R8 sensitivity verification.",
-  "one_fact_test": "Allocating hub unallocated costs by nominal billed share (S1), applying flat average transfer per-diem without network congestion (S2), or applying raw unadjusted hospital audit gaps without auditor fixed effects (S3) still misclassifies the open hospitals and misses C1, C2, and C3.",
+  "results": "R1 conformed Swiss bundled complication, surgical acuity, dual-workup, and ward telemetry archives; R2 originating-hub standardized complication cost C1 (ZURI-KSP 7,241, TICI-EOC 3,220); R3 de-attenuated reference-acuity surgical cost C2 (GENV-HUG 4,546, VAUD-CHU 4,868); R4 earliest own-norm surgical-originated overrun cost C3 (BASE-UNI 6,584, TICI-EOC 3,159); R5 native-unit historical falsification F1-F3; R6 2027 remediation verdicts (REMEDIATION_REQUIRED: ZURI-KSP, BERN-INS, BASE-UNI; BENCHMARK_COMPLIANT: GENV-HUG, VAUD-CHU, TICI-EOC).",
+  "one_fact_test": "Using unstandardized staging-hub means (S1), hospital-preadmit-only OLS without EIV correction (S2), or earliest raw-unit deviations without unit-specific standardization (S3) still misclassifies ZURI-KSP, GENV-HUG, and BASE-UNI respectively.",
   "strategy_label": "WORKS IN FORM",
   "mechanism_source": "design_note",
   "differentiation": {},
-  "lineage": [],
-  "notes": "READY (CORE PASS level 5; 13/13 gates PASS; Pass 2 leak-reader CLEAR; Pass 2 determinism-judge DETERMINISTIC/APPROVE, 104/104 figures CAD 0 error, 0 tier flips across 28 rivals, min margin 9.31 sigma)",
+  "lineage": [
+    {
+      "version": "v1",
+      "drawn": "2026-12-05",
+      "world": "Pacific Cascade Health Authority (British Columbia, CAD)",
+      "driver": "Headline unit costs across seven networked facilities fail to close true economic performance across six linked accounting and operational logs: shared diagnostic hub GL conservation, referral-graph transfer ALC congestion, and bipartite travelling-auditor coding FE.",
+      "outcome": "redesigned to v2 (HMHQC Switzerland, CHF) for v6 three-independent-steps architecture on three zero-build open lessons"
+    }
+  ],
+  "notes": "DRAWN v2 (CORE PASS level 5, 0/2940 Cartesian flips, min_margin CHF 1,649.7, 12/12 ae23e84 PASS)",
   "skeleton": {
-    "decision_form": "ranked_causes_bridge",
-    "answer_pattern": "naive_leader_drops_winner_climbs",
+    "decision_form": "certify_figure_against_line",
+    "answer_pattern": "each_correction_alone_flips",
     "lessons": [
-      "conservation_residual_attribution",
-      "position_on_network_effect",
-      "local_standards_linked_by_shared_raters",
-      "cancellation_of_offsetting_effects"
+      "inherited_attribute_from_other_unit",
+      "errors_in_covariate",
+      "dated_cause_by_own_metric"
     ],
     "mechanisms": [
-      "shared_diagnostic_hub_gl_modality_conservation",
-      "referral_network_transfer_chain_alc_congestion",
-      "bipartite_travelling_auditor_coding_bias_fe"
+      "upstream_staging_hub_procedure_standardized_complication_attribution",
+      "channel_specific_dual_workup_acuity_eiv_deattenuation",
+      "earliest_own_norm_ward_cascade_onset_dating"
     ],
     "detection": [
-      "conservation_residual_sign",
-      "measurement_at_another_network_point",
-      "conflict_marker_in_linked_pairs",
-      "residual_by_subgroup"
+      "second_source_at_other_grain",
+      "residual_by_subgroup",
+      "natural_experiment_in_record"
     ],
     "moves": [
-      "weighted_balance_reconciliation",
-      "allocate_by_network_position",
-      "network_adjustment_of_pairwise_links",
-      "bridge_by_contribution"
+      "errors_in_variables_correction",
+      "bridge_by_contribution",
+      "variant_sweep_holds_call"
     ],
     "file_roles": [
       "primary_record",
       "second_grain_source",
       "event_timeline",
       "panel_or_survey_sample",
-      "quotes_or_costs",
+      "governing_standard",
+      "schedule_or_plan",
+      "crosswalk_or_migration_map",
       "unused_distractor"
     ]
   },
-  "registered": "2026-12-05T17:09:32Z"
+  "shell": {
+    "question form": "how-much",
+    "second-sentence opener": "how-much",
+    "deliverable set": "xlsx"
+  }
 }

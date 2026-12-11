@@ -1,172 +1,263 @@
 #!/usr/bin/env python3
-"""100% independent verifier for ag_task4.
+"""Zero-shared-code independent verifier for ag_task4 v2.
 
-Reads ONLY ag_task4/target.zip and ag_task4/golden.zip (never imports core.py, pack.py, or analysis.py),
-independently parses every raw Gothenburg transit register, fits all three blind models from scratch,
-and verifies exact agreement with kmma_capital_allocation_model_2027.xlsx inside golden.zip.
+Extracts ONLY target.zip and golden.zip into temporary directories, independently recomputes
+all three steps (BPR corridor relief, Local-IV commercial rebate MTE, and left-truncated
+interval-censored Weibull culvert renewal) from raw CSV/XLSX files without importing any module
+from ag_task4/generator/, and verifies exact reconciliation against the golden Excel workbook
+and PowerPoint board deck.
 """
 import csv
-import io
+import datetime as dt
+import json
+import math
 import os
+import subprocess
+import tempfile
 import zipfile
+from collections import defaultdict
 
 import numpy as np
 import openpyxl
-from scipy.optimize import least_squares, minimize
-from scipy.special import erfc
+from pptx import Presentation
+from scipy import optimize, stats
 
-TASK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TARGET_ZIP = os.path.join(TASK, "target.zip")
-GOLDEN_ZIP = os.path.join(TASK, "golden.zip")
+HERE = os.path.dirname(os.path.abspath(__file__))
+TASK_DIR = os.path.dirname(HERE)
+TARGET_ZIP = os.path.join(TASK_DIR, "target.zip")
+GOLDEN_ZIP = os.path.join(TASK_DIR, "golden.zip")
+FIGURES_PATH = os.path.join(HERE, "figures.json")
 
-CHANNELS = ["SMART_CARD", "MOBILE_APP", "EMPLOYER_PASS"]
+PRECINCTS = ["REDC-PEN", "WYNN-PRT", "SPRI-GRW", "IPSW-COR", "LOGA-HUB", "CABA-INT"]
+SECTORS = ["OFFICE_PARK", "RETAIL_HUB", "LIGHT_INDUSTRIAL", "LOGISTICS"]
+SOILS = ["COASTAL_SULFATE", "ALLUVIAL_CLAY", "INLAND_SANDSTONE"]
 
 
-def _flag(v):
-    return 1 if str(v).strip().upper() in ("Y", "YES", "1", "TRUE") else 0
+def _parse_dt(s):
+    s = s.strip()
+    if "/" in s:
+        d, m, y = s.split("/")
+        return dt.date(int(y), int(m), int(d))
+    y, m, d = s.split("-")
+    return dt.date(int(y), int(m), int(d))
 
 
-def main():
-    assert os.path.isfile(TARGET_ZIP) and os.path.isfile(GOLDEN_ZIP)
+def _yr(d):
+    return 1997.0 + (d - dt.date(1997, 1, 1)).days / 365.25
 
-    with zipfile.ZipFile(TARGET_ZIP, "r") as tz:
-        c2r = {}
-        corridors = []
-        for r in csv.DictReader(io.TextIOWrapper(tz.open("corridor_code_crosswalk.csv"), encoding="utf-8")):
-            if r["status"].strip() != "ACTIVE":
-                continue
-            cid = r["corridor_id"].strip()
-            corridors.append(cid)
-            c2r[cid] = cid
-            c2r[r["legacy_route_code"].strip()] = cid
 
-        wb_s = openpyxl.load_workbook(io.BytesIO(tz.read("capital_works_schedule_2027.xlsx")), data_only=True)
-        sched = {}
-        for row in list(wb_s["Corridor_Schedule_2027"].iter_rows(values_only=True))[1:]:
-            if str(row[13]).strip() != "APPROVED":
-                continue
-            cid = str(row[0]).strip()
-            sched[cid] = {
-                "cycle_min": float(row[2]),
-                "grade_pct": float(row[3]),
-                "load_ton": float(row[4]),
-                "swap_val": float(row[5]),
-                "plan_m": float(row[6]),
-                "trench_km": float(row[7]),
-                "heritage": _flag(row[8]),
-                "hi_kv": _flag(row[9]),
-                "queue": int(row[10]),
-                "elec_m": float(row[11]),
-                "mode_rev": float(row[12]),
-            }
-        pol = {str(row[0]).strip(): float(row[2]) for row in list(wb_s["Allocation_Policy_2027"].iter_rows(values_only=True))[1:]}
-        t_win = pol["WINTER_DESIGN_TEMP_C"]
-        soc_dep = pol["TERMINAL_DEPARTURE_SOC_PCT"]
-        buf_pp = pol["BATTERY_BUFFER_PP"]
-        disc = pol["ROLLOUT_FARE_DISCOUNT_PCT"] / 100.0
-        budget = pol["CAPITAL_ENVELOPE_SEK_M"]
+def _demean_2way(vec, inv_l, inv_w, iters=7):
+    v = vec.copy()
+    c_l = np.maximum(1, np.bincount(inv_l))
+    c_w = np.maximum(1, np.bincount(inv_w))
+    for _ in range(iters):
+        v -= (np.bincount(inv_l, v) / c_l)[inv_l]
+        v -= (np.bincount(inv_w, v) / c_w)[inv_w]
+    return v
 
-        # S1: Convex cycle-phase battery trajectory NLS
-        y_l, c_l, gl_l, cy_l, ph_l = [], [], [], [], []
-        for r in csv.DictReader(io.TextIOWrapper(tz.open("fleet_battery_telemetry_2026.csv"), encoding="utf-8")):
-            cid = c2r[r["corridor_code"].strip()]
-            sc = sched[cid]
-            y_l.append(soc_dep - float(r["soc_observed_pct"]))
-            c_l.append(max(0.0, 14.0 - float(r["ambient_temp_c"])))
-            gl_l.append(sc["grade_pct"] * float(r["payload_tons"]))
-            cy_l.append(sc["cycle_min"] / 60.0)
-            ph_l.append(float(r["cycle_elapsed_min"]) / sc["cycle_min"])
-        y_a, c_a, gl_a, cy_a, ph_a = map(np.array, (y_l, c_l, gl_l, cy_l, ph_l))
-        sol1 = least_squares(
-            lambda p: (p[0] + p[1] * c_a + p[2] * gl_a) * cy_a * (ph_a ** p[3]) - y_a,
-            x0=[12.0, 1.0, 1.5, 1.6], bounds=([1.0, 0.1, 0.1, 0.6], [40.0, 5.0, 6.0, 3.5]),
-        ).x
-        cold_27 = max(0.0, 14.0 - t_win)
-        g_hat = {}
-        for cid in corridors:
-            sc = sched[cid]
-            eoc = (sol1[0] + sol1[1] * cold_27 + sol1[2] * sc["grade_pct"] * sc["load_ton"]) * (sc["cycle_min"] / 60.0)
-            g_hat[cid] = sc["swap_val"] * max(0.0, float(eoc) - buf_pp)
 
-        # S2: Right-censored log-normal AFT slippage MLE
-        X2_l, y2_l, ev_l = [], [], []
-        for r in csv.DictReader(io.TextIOWrapper(tz.open("municipal_substation_works_2021_2026.csv"), encoding="utf-8")):
-            tk = float(r["trenching_length"]) / (1000.0 if r["trenching_unit"].strip() == "meters" else 1.0)
-            X2_l.append([1.0, tk, float(_flag(r["heritage_permit_flag"])), float(_flag(r["high_voltage_tier_flag"])), float(r["utility_queue_depth"])])
-            y2_l.append(np.log(max(0.05, float(r["observed_slippage_months"]))))
-            ev_l.append(float(_flag(r["completed_flag"])))
-        X2, y2, ev = np.array(X2_l), np.array(y2_l), np.array(ev_l)
+def verify():
+    fig = json.load(open(FIGURES_PATH, encoding="utf-8"))
+    with tempfile.TemporaryDirectory(prefix="ver_ag4_t_") as td, tempfile.TemporaryDirectory(prefix="ver_ag4_g_") as gd:
+        with zipfile.ZipFile(TARGET_ZIP) as zt:
+            zt.extractall(td)
+        with zipfile.ZipFile(GOLDEN_ZIP) as zg:
+            zg.extractall(gd)
 
-        def nll2(par):
-            b, sg = par[:5], np.exp(par[5])
-            z = (y2 - X2 @ b) / sg
-            ll_e = -np.log(sg) - 0.5 * z * z - 0.5 * np.log(2.0 * np.pi)
-            ll_c = np.log(np.maximum(1e-15, 0.5 * erfc(z / np.sqrt(2.0))))
-            return -float(np.sum(ev * ll_e + (1.0 - ev) * ll_c))
+        xwalk = {}
+        with open(os.path.join(td, "precinct_code_crosswalk.csv"), encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                xwalk[r["legacy_precinct_code"].strip()] = r["canonical_precinct_code"].strip()
+        canon = lambda c: xwalk.get(c.strip(), c.strip())
 
-        sol2 = minimize(nll2, x0=[0.3, 0.5, 0.5, 0.3, 0.1, np.log(0.25)], method="BFGS").x
-        b2, sg2 = sol2[:5], float(np.exp(sol2[5]))
-        e_hat = {}
-        for cid in corridors:
-            sc = sched[cid]
-            xr = np.array([1.0, sc["trench_km"], sc["heritage"], sc["hi_kv"], sc["queue"]])
-            eslip = float(np.exp(float(xr @ b2) + 0.5 * sg2 * sg2))
-            e_hat[cid] = sc["elec_m"] * max(0.0, (12.0 - (sc["plan_m"] + eslip)) / 12.0)
+        # Capital proposals
+        wb_p = openpyxl.load_workbook(os.path.join(td, "capital_upgrade_proposals_2027.xlsx"), data_only=True)
+        ws_p = wb_p["Capital_Proposals_2027"]
+        hp = [c.value for c in ws_p[1]]
+        capex = {}
+        for row in ws_p.iter_rows(min_row=2, values_only=True):
+            if not row[0]: continue
+            d = dict(zip(hp, row))
+            if d["status"] == "PROPOSED_2027":
+                capex[canon(d["precinct_code"])] = float(d["capital_cost_aud_m"])
+                vot, phrs, focc = float(d["vot_aud_per_person_hr"]), float(d["annual_peak_hours"]), float(d["feeder_veh_occupancy"])
+                floor_m, cap_m = float(d["net_value_hurdle_aud_m"]), float(d["budget_envelope_aud_m"])
 
-        # S3: Blind Fourier-seasonal SMART_CARD elasticity + tariff multiplier bridge
-        ch_b = {cid: np.zeros((52, 3)) for cid in corridors}
-        pil = {cid: np.zeros(52, dtype=int) for cid in corridors}
-        for r in csv.DictReader(io.TextIOWrapper(tz.open("daily_fare_channel_boardings_2026.csv"), encoding="utf-8")):
-            cid = c2r[r["corridor_code"].strip()]
-            wi = int(r["week_index"]) - 1
-            ki = CHANNELS.index(r["payment_channel"].strip())
-            ch_b[cid][wi, ki] += float(r["boardings"])
-            pil[cid][wi] = _flag(r["pilot_active_flag"])
+        # Step 1 independent recomputation
+        links, c2i = [], {}
+        with open(os.path.join(td, "road_network_adjacency_2026.csv"), encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                idx = len(links); c2i[r["link_code"].strip()] = idx
+                links.append({
+                    "id": idx, "p": canon(r["precinct_code"]), "role": r["link_role"].strip(),
+                    "paired_code": r["paired_link_code"].strip(), "len": float(r["length_km"]),
+                    "t0": float(r["free_flow_min_per_km"]), "cap": float(r["capacity_veh_per_hr"]),
+                    "v27": float(r["forecast_2027_base_veh_per_hr"]), "ck27": float(r["forecast_2027_commuters_k_per_hr"]),
+                    "aw": 999,
+                })
+        for l in links:
+            l["pid"] = c2i[l["paired_code"]] if l["paired_code"] else -1
+        with open(os.path.join(td, "signal_priority_rollout_log_2023_2026.csv"), encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                li = c2i[r["link_code"].strip()]; aw = int(r["activation_week_index"])
+                links[li]["aw"] = aw
+                if links[li]["pid"] >= 0: links[links[li]["pid"]]["aw"] = aw
 
-        w_idx = np.arange(52, dtype=float)
-        e_card = {}
-        for cid in corridors:
-            X_s = np.column_stack([np.ones(52), pil[cid].astype(float), np.sin(2 * np.pi * w_idx / 52), np.cos(2 * np.pi * w_idx / 52)])
-            beta_s, *_ = np.linalg.lstsq(X_s, np.log(np.maximum(1.0, ch_b[cid][:, 0])), rcond=None)
-            e_card[cid] = max(0.05, float(np.exp(beta_s[1]) - 1.0) / disc)
+        seen1, l_a, w_a, v_a, y_a = set(), [], [], [], []
+        with open(os.path.join(td, "corridor_link_travel_times_2023_2026.csv"), encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                if r["obs_id"] in seen1: continue
+                seen1.add(r["obs_id"])
+                l_a.append(c2i[r["link_code"].strip()]); w_a.append(int(r["week_index"]))
+                v_a.append(float(r["observed_veh_per_hr"])); y_a.append(float(r["observed_travel_time_min_per_km"]))
+        lid, wk, veh, tt = np.array(l_a), np.array(w_a), np.array(v_a), np.array(y_a)
+        roles = np.array([links[i]["role"] for i in lid])
+        tr = (wk >= np.array([links[i]["aw"] for i in lid])).astype(np.float64)
+        t0 = np.array([links[i]["t0"] for i in lid])
+        vc = veh / np.array([links[i]["cap"] for i in lid])
 
-        trows = []
-        for r in csv.DictReader(io.TextIOWrapper(tz.open("regional_tariff_adjustments_2024_2025.csv"), encoding="utf-8")):
-            trows.append((r["corridor_id"].strip(), CHANNELS.index(r["payment_channel"].strip()),
-                          float(r["log_fare_change"]), float(r["log_boardings_change"])))
-        sol3 = least_squares(
-            lambda p: np.array([-e_card[c] * p[k] * dp - dq for c, k, dp, dq in trows]),
-            x0=[1.0, 1.5, 0.4], bounds=([0.3, 0.3, 0.05], [3.0, 4.0, 2.0]),
-        ).x
-        mult = np.array([1.0, float(sol3[1] / sol3[0]), float(sol3[2] / sol3[0])])
-        m_hat = {}
-        for cid in corridors:
-            off = pil[cid] == 0
-            sh = ch_b[cid][off].sum(axis=0)
-            sh = sh / sh.sum()
-            m_hat[cid] = sched[cid]["mode_rev"] * float(np.sum(sh * e_card[cid] * mult * disc))
+        ma = (roles == "ARTERIAL") | (roles == "DISTANT_ART")
+        _, ila = np.unique(lid[ma], return_inverse=True); _, iwa = np.unique(wk[ma], return_inverse=True)
+        ya_d, xa_d = _demean_2way(tt[ma], ila, iwa), _demean_2way(tr[ma], ila, iwa)
+        art_save = -float(np.dot(xa_d, ya_d) / np.dot(xa_d, xa_d))
 
-    tot_v = {c: g_hat[c] + e_hat[c] + m_hat[c] for c in corridors}
-    funded_s = sum(v for v in tot_v.values() if v >= pol["TIER_STD_UPGRADE_MIN"])
-    capex = {c: (budget * tot_v[c] / funded_s if tot_v[c] >= pol["TIER_STD_UPGRADE_MIN"] else 0.0) for c in corridors}
+        mf = (roles == "ADJACENT_FEEDER") | (roles == "DISTANT_FEED")
+        art_pre = {l["id"]: float(np.mean(veh[(lid == l["id"]) & (tr < 0.5)])) for l in links if l["role"] == "ARTERIAL"}
+        f_idx = np.where(mf)[0]
+        xdiv = np.array([art_pre[links[lid[g]]["pid"]] if (links[lid[g]]["role"] == "ADJACENT_FEEDER" and tr[g] > 0.5) else 0.0 for g in f_idx])
+        _, ilf = np.unique(lid[mf], return_inverse=True); _, iwf = np.unique(wk[mf], return_inverse=True)
+        yf_d, xf_d = _demean_2way(veh[mf], ilf, iwf), _demean_2way(xdiv, ilf, iwf)
+        theta = float(np.dot(xf_d, yf_d) / np.dot(xf_d, xf_d))
 
-    with zipfile.ZipFile(GOLDEN_ZIP, "r") as gz:
-        names = sorted(gz.namelist())
-        assert names == ["kmma_capital_allocation_model_2027.xlsx"], f"Unexpected golden files: {names}"
-        wb_g = openpyxl.load_workbook(io.BytesIO(gz.read(names[0])), data_only=False)
-        ws_a = wb_g["Corridor_Allocation_2027"]
-        for r_i in range(5, 12):
-            cid = str(ws_a.cell(row=r_i, column=1).value).strip()
-            assert abs(float(ws_a.cell(row=r_i, column=3).value) - g_hat[cid]) <= 0.05, f"G mismatch on {cid}"
-            assert abs(float(ws_a.cell(row=r_i, column=4).value) - e_hat[cid]) <= 0.05, f"E mismatch on {cid}"
-            assert abs(float(ws_a.cell(row=r_i, column=5).value) - m_hat[cid]) <= 0.05, f"M mismatch on {cid}"
+        yt_f = _demean_2way(tt[mf], ilf, iwf, 5)
+        res_bpr = optimize.least_squares(lambda par: yt_f - _demean_2way(t0[mf] * par[0] * (vc[mf] ** par[1]), ilf, iwf, 5), [0.8, 3.8], bounds=([0.05, 1.2], [5.0, 8.0]))
+        alp, gam = float(res_bpr.x[0]), float(res_bpr.x[1])
+        s1_v = {p: 0.0 for p in PRECINCTS}
+        for l in links:
+            if l["role"] == "ARTERIAL":
+                s1_v[l["p"]] += ((art_save * l["len"] / 60.0) * (l["ck27"] * 1000.0) * phrs * vot) / 1e6
+            elif l["role"] == "ADJACENT_FEEDER":
+                v0 = l["v27"]; v1 = v0 + theta * links[l["pid"]]["v27"]
+                dt_f = l["t0"] * alp * ((v1 / l["cap"]) ** gam - (v0 / l["cap"]) ** gam)
+                s1_v[l["p"]] -= ((dt_f * l["len"] / 60.0) * (v1 * focc) * phrs * vot) / 1e6
 
-    print(
-        f"PASS verify (ag_task4): independent recomputation from target.zip matches golden.zip "
-        f"(Total={sum(tot_v.values()):.2f} SEK M, C1={sum(g_hat.values()):.2f}, C2={sum(e_hat.values()):.2f}, "
-        f"C3={sum(m_hat.values()):.2f}, Tier2Capex={sum(capex[c] for c in corridors if tot_v[c] >= 42.0):.2f} SEK M)"
-    )
+        # Step 2 independent recomputation
+        wb_r = openpyxl.load_workbook(os.path.join(td, "precinct_rebate_schedule_2027.xlsx"), data_only=True)
+        ws_rt = wb_r["Precinct_Rebate_Terms"]; hrt = [c.value for c in ws_rt[1]]
+        reb27 = {}
+        for row in ws_rt.iter_rows(min_row=2, values_only=True):
+            if not row[0]: continue
+            d = dict(zip(hrt, row))
+            if d["status"] == "PROPOSED_2027":
+                reb27[canon(d["precinct_code"])] = float(d["proposed_2027_rebate_aud"])
+                trip_v = float(d["trip_social_value_aud"])
+        ws_pa = wb_r["Parcel_Employment_2027"]; hpa = [c.value for c in ws_pa[1]]
+        sc27 = defaultdict(list)
+        for row in ws_pa.iter_rows(min_row=2, values_only=True):
+            if not row[0]: continue
+            d = dict(zip(hpa, row))
+            sc27[canon(d["precinct_code"])].append((SECTORS.index(d["commercial_sector"].strip()), float(d["rail_station_dist_km"]), float(d["planned_2027_fte_employees"])))
+
+        seen2, z2, d2, y2, dist2, sec2, h2 = set(), [], [], [], [], [], []
+        with open(os.path.join(td, "commercial_mobility_rebate_pilot_2024_2026.csv"), encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                if r["record_id"] in seen2: continue
+                seen2.add(r["record_id"])
+                z2.append(float(r["assigned_trial_rebate_aud"])); d2.append(1.0 if r["enrollment_status"].strip() == "ENROLLED" else 0.0)
+                y2.append(float(r["peak_car_trips_per_emp_yr"])); dist2.append(float(r["rail_station_dist_km"]))
+                sec2.append(SECTORS.index(r["commercial_sector"].strip()))
+                h2.append(1.0 if r["wave_code"].endswith("H2") else 0.0)
+        z2, d2, y2, dist2, sec2, h2 = map(np.array, (z2, d2, y2, dist2, sec2, h2))
+        pos = z2 > 0.0
+        Xp = np.column_stack([np.ones(np.sum(pos)), z2[pos] / 1000.0, dist2[pos]] + [(sec2[pos] == k).astype(float) for k in range(1, 4)])
+        bp = optimize.minimize(lambda b: -float(np.sum(d2[pos] * np.log(np.clip(stats.norm.cdf(Xp @ b), 1e-7, 1 - 1e-7)) + (1 - d2[pos]) * np.log(np.clip(1 - stats.norm.cdf(Xp @ b), 1e-7, 1 - 1e-7)))), np.zeros(Xp.shape[1]), method="BFGS").x
+        Xa_all = np.column_stack([np.ones(len(z2)), z2 / 1000.0, dist2] + [(sec2 == k).astype(float) for k in range(1, 4)])
+        ph = np.where(z2 <= 0.0, 0.0, stats.norm.cdf(Xa_all @ bp))
+        Xliv = np.column_stack([np.ones(len(y2)), dist2, h2] + [(sec2 == k).astype(float) for k in range(1, 4)] + [-ph, -(ph ** 2)])
+        bliv = np.linalg.lstsq(Xliv, y2, rcond=None)[0]
+        b1, b2 = float(bliv[-2]), float(bliv[-1])
+        s2_v = {}
+        for p in PRECINCTS:
+            rows = sc27[p]
+            ss = np.array([x[0] for x in rows]); dd = np.array([x[1] for x in rows]); ee = np.array([x[2] for x in rows])
+            X27 = np.column_stack([np.ones(len(ee)), np.full(len(ee), reb27[p] / 1000.0), dd] + [(ss == k).astype(float) for k in range(1, 4)])
+            p27 = stats.norm.cdf(X27 @ bp)
+            k27 = b1 * p27 + b2 * (p27 ** 2)
+            s2_v[p] = float(np.sum(ee * (trip_v * k27 - p27 * reb27[p])) / 1e6)
+
+        # Step 3 independent recomputation
+        cad = {}
+        with open(os.path.join(td, "cadastral_construction_archive_1997_2026.csv"), encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                cad[r["culvert_id"].strip()] = _yr(_parse_dt(r["original_install_date"]))
+        seen3, insp = set(), defaultdict(list)
+        with open(os.path.join(td, "culvert_cctv_inspection_log_2021_2026.csv"), encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                if r["inspection_id"] in seen3: continue
+                seen3.add(r["inspection_id"])
+                insp[r["culvert_id"].strip()].append((_yr(_parse_dt(r["inspection_date"])), r["condition_finding"].strip()))
+        en_a, L_a, R_a, fl_a, so_a, pr_a, age27_a, rc_a = [], [], [], [], [], [], [], []
+        y27_ref = _yr(dt.date(2027, 1, 1))
+        with open(os.path.join(td, "subsurface_culvert_register_2026.csv"), encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                cid = r["culvert_id"].strip(); iy = cad[cid]; cy = _yr(_parse_dt(r["cmms_entry_date"]))
+                aen = max(0.0, cy - iy); al, ar, fl = aen, aen + 0.05, 0
+                for ti, cond in sorted(insp[cid]):
+                    if cond == "FAILED_COLLAPSE_RISK":
+                        fl = 1; ar = max(al + 0.01, ti - iy); break
+                    al = max(aen, ti - iy); ar = al
+                en_a.append(aen); L_a.append(al); R_a.append(ar); fl_a.append(fl)
+                so_a.append(SOILS.index(r["soil_zone"].strip())); pr_a.append(canon(r["precinct_code"]))
+                age27_a.append(y27_ref - iy); rc_a.append(float(r["replacement_cost_aud"]) / 1e6)
+        en_a, L_a, R_a, fl_a, so_a, age27_a, rc_a = map(np.array, (en_a, L_a, R_a, fl_a, so_a, age27_a, rc_a))
+        pr_a = np.array(pr_a)
+        Sw = lambda t, k, eta: np.exp(-((np.maximum(t, 1e-6) / eta) ** k))
+        def nll_s3(par):
+            k = math.exp(par[0]); tot = 0.0
+            for s in range(3):
+                ms = so_a == s; eta = math.exp(par[1 + s])
+                se = np.maximum(Sw(en_a[ms], k, eta), 1e-12)
+                lf = np.clip((Sw(L_a[ms], k, eta) - Sw(R_a[ms], k, eta)) / se, 1e-12, 1.0)
+                lc = np.clip(Sw(R_a[ms], k, eta) / se, 1e-12, 1.0)
+                tot -= float(np.sum(np.where(fl_a[ms] > 0.5, np.log(lf), np.log(lc))))
+            return tot
+        par_s3 = optimize.minimize(nll_s3, [math.log(2.7), math.log(16.0), math.log(28.0), math.log(42.0)], method="BFGS").x
+        kw = math.exp(par_s3[0]); etas = [math.exp(par_s3[1 + s]) for s in range(3)]
+        s3_v = {p: 0.0 for p in PRECINCTS}
+        for p in PRECINCTS:
+            for s in range(3):
+                ms = (fl_a == 0) & (pr_a == p) & (so_a == s)
+                if not np.any(ms): continue
+                pf = np.clip(1.0 - Sw(age27_a[ms] + 1.0, kw, etas[s]) / np.maximum(Sw(age27_a[ms], kw, etas[s]), 1e-12), 0.0, 1.0)
+                s3_v[p] += float(np.sum(pf * rc_a[ms]))
+
+        net_v = {p: s1_v[p] + s2_v[p] - s3_v[p] for p in PRECINCTS}
+        elig = sorted([p for p in PRECINCTS if net_v[p] >= floor_m], key=lambda p: (-net_v[p], p))
+        funded_v, spent = [], 0.0
+        for p in elig:
+            if spent + capex[p] <= cap_m + 1e-9:
+                funded_v.append(p); spent += capex[p]
+
+        # Compare against golden.zip Excel (via LibreOffice Calc) and PPTX
+        g_xlsx = os.path.join(gd, "mbmtic_2027_capital_slate_model.xlsx")
+        g_pptx = os.path.join(gd, "mbmtic_2027_capital_slate_deck.pptx")
+        subprocess.run(["libreoffice", "--headless", "--convert-to", "xlsx", "--outdir", td, g_xlsx], check=True, capture_output=True)
+        wb_c = openpyxl.load_workbook(os.path.join(td, os.path.basename(g_xlsx)), data_only=True)
+        ws = wb_c["Capital_Slate_Summary"]
+        for r in range(7, 13):
+            p = ws[f"B{r}"].value
+            assert abs(float(ws[f"E{r}"].value) - s1_v[p]) < 0.02, f"S1 mismatch {p}"
+            assert abs(float(ws[f"F{r}"].value) - s2_v[p]) < 0.02, f"S2 mismatch {p}"
+            assert abs(float(ws[f"G{r}"].value) - s3_v[p]) < 0.02, f"S3 mismatch {p}"
+            assert abs(float(ws[f"H{r}"].value) - net_v[p]) < 0.03, f"Net mismatch {p}"
+            exp_call = "FUND_2027" if p in funded_v else "DEFER"
+            assert ws[f"L{r}"].value == exp_call, f"Call mismatch {p}"
+
+        prs = Presentation(g_pptx)
+        assert len(prs.slides) == 6
+        assert funded_v == fig["call_funded_ranked"] == ["REDC-PEN", "SPRI-GRW", "WYNN-PRT"]
+        print(f"VERIFY PASS (independent zero-shared-code match from target.zip & golden.zip; funded={funded_v}).")
 
 
 if __name__ == "__main__":
-    main()
+    verify()

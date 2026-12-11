@@ -1,8 +1,0 @@
-priority_rank,compartment_code,compartment_name,static_clearance_cm,seepage_head_rise_cm,pump_storage_rise_cm,expected_capex_gain_cm,net_freeboard_2027_cm,freeboard_band_low_cm,freeboard_band_high_cm,compliance_shortfall_cm,statutory_tier
-1,KRIM-OOST,Krimpen Oost,78.00,24.39,48.00,4.13,9.73,9.21,12.46,45.27,Emergency Reinforcement
-2,ALBL-NOORD,Alblasserwaard Noord,87.00,54.08,22.82,4.58,14.68,13.66,18.39,40.32,Emergency Reinforcement
-3,PUTT-MIDD,Putten Midden,68.00,40.85,17.22,8.72,18.65,17.91,22.12,36.35,Emergency Reinforcement
-4,SCHI-DOCK,Schiedam Dockland,85.00,20.08,43.64,16.28,37.56,35.16,39.18,17.44,Scheduled Reinforcement
-5,BIES-RIV,Biesbosch Rivier,92.00,36.91,22.10,13.35,46.34,44.56,47.35,8.66,Scheduled Reinforcement
-6,VOOR-WEST,Voorne West,74.00,19.65,12.45,34.00,75.90,74.77,76.01,0.00,Compliant
-7,HOEK-ZUID,Hoeksche Waard Zuid,96.00,13.08,7.02,15.96,91.86,90.72,92.34,0.00,Compliant

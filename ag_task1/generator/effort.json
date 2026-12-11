@@ -1,1057 +1,1162 @@
 {
- "factorial": {
-  "golden_answer": [
-   "AARE-HY: Step Down",
-   "ALPEN-IR: Expand Credit Line",
-   "JURA-CM: Expand Credit Line",
-   "NORD-EQ: Expand Credit Line",
-   "RHEIN-FX: Maintain / Renew",
-   "SUD-CR: Maintain / Renew"
-  ],
-  "judgments": [
-   {
-    "alone": {
-     "answer": [
-      "AARE-HY: Step Down",
-      "ALPEN-IR: Maintain / Renew",
-      "JURA-CM: Maintain / Renew",
-      "NORD-EQ: Maintain / Renew",
-      "RHEIN-FX: Step Down",
-      "SUD-CR: Step Down"
-     ],
-     "results_rescued": [
-      "R2"
-     ]
+  "task": "ag_task1",
+  "rubric": "v6",
+  "steps": {
+    "step1": {
+      "name": "Selection-adjusted 2027 gross active return (%)",
+      "kind": "hard",
+      "share": 25.0
     },
-    "dropped": {
-     "answer": [
-      "AARE-HY: Step Down",
-      "ALPEN-IR: Expand Credit Line",
-      "JURA-CM: Expand Credit Line",
-      "NORD-EQ: Maintain / Renew",
-      "RHEIN-FX: Maintain / Renew",
-      "SUD-CR: Maintain / Renew"
-     ],
-     "results_moved": [
-      "R2",
-      "R5",
-      "R6",
-      "R7",
-      "R8"
-     ]
+    "step2": {
+      "name": "Causal EUR 250M 2027 execution and market-impact cost (%)",
+      "kind": "hard",
+      "share": 25.0
     },
-    "id": "S1",
-    "kind": "stump",
-    "name": "Nonlinear volatility-congested intraday variation-margin stock-flow peak reconstruction",
-    "precedent": [
-     "L22",
-     "L28",
-     "N05"
-    ]
-   },
-   {
-    "alone": {
-     "answer": [
-      "AARE-HY: Step Down",
-      "ALPEN-IR: Expand Credit Line",
-      "JURA-CM: Maintain / Renew",
-      "NORD-EQ: Maintain / Renew",
-      "RHEIN-FX: Step Down",
-      "SUD-CR: Maintain / Renew"
-     ],
-     "results_rescued": [
-      "R3"
-     ]
-    },
-    "dropped": {
-     "answer": [
-      "AARE-HY: Step Down",
-      "ALPEN-IR: Maintain / Renew",
-      "JURA-CM: Expand Credit Line",
-      "NORD-EQ: Expand Credit Line",
-      "RHEIN-FX: Maintain / Renew",
-      "SUD-CR: Maintain / Renew"
-     ],
-     "results_moved": [
-      "R3",
-      "R5",
-      "R6",
-      "R7",
-      "R8"
-     ]
-    },
-    "id": "S2",
-    "kind": "stump",
-    "name": "Multi-hop ultimate-parent wrong-way convex collateral haircut modeling at V=44",
-    "precedent": [
-     "L08",
-     "L38",
-     "N04"
-    ]
-   },
-   {
-    "alone": {
-     "answer": [
-      "AARE-HY: Step Down",
-      "ALPEN-IR: Maintain / Renew",
-      "JURA-CM: Maintain / Renew",
-      "NORD-EQ: Maintain / Renew",
-      "RHEIN-FX: Step Down",
-      "SUD-CR: Maintain / Renew"
-     ],
-     "results_rescued": [
-      "R4"
-     ]
-    },
-    "dropped": {
-     "answer": [
-      "AARE-HY: Step Down",
-      "ALPEN-IR: Expand Credit Line",
-      "JURA-CM: Maintain / Renew",
-      "NORD-EQ: Expand Credit Line",
-      "RHEIN-FX: Maintain / Renew",
-      "SUD-CR: Maintain / Renew"
-     ],
-     "results_moved": [
-      "R4",
-      "R5",
-      "R6",
-      "R7",
-      "R8"
-     ]
-    },
-    "id": "S3",
-    "kind": "stump",
-    "name": "Omnibus cross-margin delivery-encumbrance contention saturation at 2027 peak overlap",
-    "precedent": [
-     "L15",
-     "L57",
-     "N02"
-    ]
-   },
-   {
-    "id": "R1",
-    "kind": "reflex",
-    "name": "Multi-source Layer 1 cleaning (dates, legacy crosswalk, CHF_K units, superseded versions)",
-    "precedent": [
-     "R01",
-     "R02"
-    ]
-   }
-  ],
-  "reflex_route": {
-   "answer": [
-    "AARE-HY: Step Down",
-    "ALPEN-IR: Step Down",
-    "JURA-CM: Maintain / Renew",
-    "NORD-EQ: Maintain / Renew",
-    "RHEIN-FX: Step Down",
-    "SUD-CR: Step Down"
-   ]
-  }
- },
- "forcing": {
-  "golden_answer": [
-   "AARE-HY: Step Down",
-   "ALPEN-IR: Expand Credit Line",
-   "JURA-CM: Expand Credit Line",
-   "NORD-EQ: Expand Credit Line",
-   "RHEIN-FX: Maintain / Renew",
-   "SUD-CR: Maintain / Renew"
-  ],
-  "golden_family": [
-   {
-    "answer": [
-     "AARE-HY: Step Down",
-     "ALPEN-IR: Expand Credit Line",
-     "JURA-CM: Expand Credit Line",
-     "NORD-EQ: Expand Credit Line",
-     "RHEIN-FX: Maintain / Renew",
-     "SUD-CR: Maintain / Renew"
-    ],
-    "name": "V01_S1_Huber_NLS"
-   },
-   {
-    "answer": [
-     "AARE-HY: Step Down",
-     "ALPEN-IR: Expand Credit Line",
-     "JURA-CM: Expand Credit Line",
-     "NORD-EQ: Expand Credit Line",
-     "RHEIN-FX: Maintain / Renew",
-     "SUD-CR: Maintain / Renew"
-    ],
-    "name": "V02_S1_Cauchy_NLS"
-   },
-   {
-    "answer": [
-     "AARE-HY: Step Down",
-     "ALPEN-IR: Expand Credit Line",
-     "JURA-CM: Expand Credit Line",
-     "NORD-EQ: Expand Credit Line",
-     "RHEIN-FX: Maintain / Renew",
-     "SUD-CR: Maintain / Renew"
-    ],
-    "name": "V03_S1_HighVol_WLS"
-   },
-   {
-    "answer": [
-     "AARE-HY: Step Down",
-     "ALPEN-IR: Expand Credit Line",
-     "JURA-CM: Expand Credit Line",
-     "NORD-EQ: Expand Credit Line",
-     "RHEIN-FX: Maintain / Renew",
-     "SUD-CR: Maintain / Renew"
-    ],
-    "name": "V04_S1_MonteCarlo_Peak"
-   },
-   {
-    "answer": [
-     "AARE-HY: Step Down",
-     "ALPEN-IR: Expand Credit Line",
-     "JURA-CM: Expand Credit Line",
-     "NORD-EQ: Expand Credit Line",
-     "RHEIN-FX: Maintain / Renew",
-     "SUD-CR: Maintain / Renew"
-    ],
-    "name": "V05_S1_Subsample_85pct"
-   },
-   {
-    "answer": [
-     "AARE-HY: Step Down",
-     "ALPEN-IR: Expand Credit Line",
-     "JURA-CM: Expand Credit Line",
-     "NORD-EQ: Expand Credit Line",
-     "RHEIN-FX: Maintain / Renew",
-     "SUD-CR: Maintain / Renew"
-    ],
-    "name": "V06_S1_IndepP_Book"
-   },
-   {
-    "answer": [
-     "AARE-HY: Step Down",
-     "ALPEN-IR: Expand Credit Line",
-     "JURA-CM: Expand Credit Line",
-     "NORD-EQ: Expand Credit Line",
-     "RHEIN-FX: Maintain / Renew",
-     "SUD-CR: Maintain / Renew"
-    ],
-    "name": "V07_S1_ProfileCI_LowP"
-   },
-   {
-    "answer": [
-     "AARE-HY: Step Down",
-     "ALPEN-IR: Expand Credit Line",
-     "JURA-CM: Expand Credit Line",
-     "NORD-EQ: Expand Credit Line",
-     "RHEIN-FX: Maintain / Renew",
-     "SUD-CR: Maintain / Renew"
-    ],
-    "name": "V08_S1_ProfileCI_HighP"
-   },
-   {
-    "answer": [
-     "AARE-HY: Step Down",
-     "ALPEN-IR: Expand Credit Line",
-     "JURA-CM: Expand Credit Line",
-     "NORD-EQ: Expand Credit Line",
-     "RHEIN-FX: Maintain / Renew",
-     "SUD-CR: Maintain / Renew"
-    ],
-    "name": "V09_S2_Huber_NLS"
-   },
-   {
-    "answer": [
-     "AARE-HY: Step Down",
-     "ALPEN-IR: Expand Credit Line",
-     "JURA-CM: Expand Credit Line",
-     "NORD-EQ: Expand Credit Line",
-     "RHEIN-FX: Maintain / Renew",
-     "SUD-CR: Maintain / Renew"
-    ],
-    "name": "V10_S2_Softplus_Free"
-   },
-   {
-    "answer": [
-     "AARE-HY: Step Down",
-     "ALPEN-IR: Expand Credit Line",
-     "JURA-CM: Expand Credit Line",
-     "NORD-EQ: Expand Credit Line",
-     "RHEIN-FX: Maintain / Renew",
-     "SUD-CR: Maintain / Renew"
-    ],
-    "name": "V11_S2_Quadratic_OLS"
-   },
-   {
-    "answer": [
-     "AARE-HY: Step Down",
-     "ALPEN-IR: Expand Credit Line",
-     "JURA-CM: Expand Credit Line",
-     "NORD-EQ: Expand Credit Line",
-     "RHEIN-FX: Maintain / Renew",
-     "SUD-CR: Maintain / Renew"
-    ],
-    "name": "V12_S2_FixedV0_Power"
-   },
-   {
-    "answer": [
-     "AARE-HY: Step Down",
-     "ALPEN-IR: Expand Credit Line",
-     "JURA-CM: Expand Credit Line",
-     "NORD-EQ: Expand Credit Line",
-     "RHEIN-FX: Maintain / Renew",
-     "SUD-CR: Maintain / Renew"
-    ],
-    "name": "V13_S2_MV_Weighted_NLS"
-   },
-   {
-    "answer": [
-     "AARE-HY: Step Down",
-     "ALPEN-IR: Expand Credit Line",
-     "JURA-CM: Expand Credit Line",
-     "NORD-EQ: Expand Credit Line",
-     "RHEIN-FX: Maintain / Renew",
-     "SUD-CR: Maintain / Renew"
-    ],
-    "name": "V14_S2_Subsample_85pct"
-   },
-   {
-    "answer": [
-     "AARE-HY: Step Down",
-     "ALPEN-IR: Expand Credit Line",
-     "JURA-CM: Expand Credit Line",
-     "NORD-EQ: Expand Credit Line",
-     "RHEIN-FX: Maintain / Renew",
-     "SUD-CR: Maintain / Renew"
-    ],
-    "name": "V15_S2_HighVol_Weeks"
-   },
-   {
-    "answer": [
-     "AARE-HY: Step Down",
-     "ALPEN-IR: Expand Credit Line",
-     "JURA-CM: Expand Credit Line",
-     "NORD-EQ: Expand Credit Line",
-     "RHEIN-FX: Maintain / Renew",
-     "SUD-CR: Maintain / Renew"
-    ],
-    "name": "V16_S3_Huber_NLS"
-   },
-   {
-    "answer": [
-     "AARE-HY: Step Down",
-     "ALPEN-IR: Expand Credit Line",
-     "JURA-CM: Expand Credit Line",
-     "NORD-EQ: Expand Credit Line",
-     "RHEIN-FX: Maintain / Renew",
-     "SUD-CR: Maintain / Renew"
-    ],
-    "name": "V17_S3_Inverse_WLS"
-   },
-   {
-    "answer": [
-     "AARE-HY: Step Down",
-     "ALPEN-IR: Expand Credit Line",
-     "JURA-CM: Expand Credit Line",
-     "NORD-EQ: Expand Credit Line",
-     "RHEIN-FX: Maintain / Renew",
-     "SUD-CR: Maintain / Renew"
-    ],
-    "name": "V18_S3_Hill_FreeExp"
-   },
-   {
-    "answer": [
-     "AARE-HY: Step Down",
-     "ALPEN-IR: Expand Credit Line",
-     "JURA-CM: Expand Credit Line",
-     "NORD-EQ: Expand Credit Line",
-     "RHEIN-FX: Maintain / Renew",
-     "SUD-CR: Maintain / Renew"
-    ],
-    "name": "V19_S3_Exp_Saturation"
-   },
-   {
-    "answer": [
-     "AARE-HY: Step Down",
-     "ALPEN-IR: Expand Credit Line",
-     "JURA-CM: Expand Credit Line",
-     "NORD-EQ: Expand Credit Line",
-     "RHEIN-FX: Maintain / Renew",
-     "SUD-CR: Maintain / Renew"
-    ],
-    "name": "V20_S3_Delivery_Days_MM"
-   },
-   {
-    "answer": [
-     "AARE-HY: Step Down",
-     "ALPEN-IR: Expand Credit Line",
-     "JURA-CM: Expand Credit Line",
-     "NORD-EQ: Expand Credit Line",
-     "RHEIN-FX: Maintain / Renew",
-     "SUD-CR: Maintain / Renew"
-    ],
-    "name": "V21_S3_Subsample_85pct"
-   },
-   {
-    "answer": [
-     "AARE-HY: Step Down",
-     "ALPEN-IR: Expand Credit Line",
-     "JURA-CM: Expand Credit Line",
-     "NORD-EQ: Expand Credit Line",
-     "RHEIN-FX: Maintain / Renew",
-     "SUD-CR: Maintain / Renew"
-    ],
-    "name": "V22_Joint_Huber_All"
-   }
-  ],
-  "kind": "set",
-  "perturbations": [
-   {
-    "answer": [
-     "AARE-HY: Step Down",
-     "ALPEN-IR: Expand Credit Line",
-     "JURA-CM: Expand Credit Line",
-     "NORD-EQ: Expand Credit Line",
-     "RHEIN-FX: Maintain / Renew",
-     "SUD-CR: Maintain / Renew"
-    ],
-    "input": "S1_intraday_draw_-20pct"
-   },
-   {
-    "answer": [
-     "AARE-HY: Step Down",
-     "ALPEN-IR: Expand Credit Line",
-     "JURA-CM: Expand Credit Line",
-     "NORD-EQ: Expand Credit Line",
-     "RHEIN-FX: Maintain / Renew",
-     "SUD-CR: Maintain / Renew"
-    ],
-    "input": "S1_intraday_draw_+20pct"
-   },
-   {
-    "answer": [
-     "AARE-HY: Step Down",
-     "ALPEN-IR: Expand Credit Line",
-     "JURA-CM: Expand Credit Line",
-     "NORD-EQ: Expand Credit Line",
-     "RHEIN-FX: Maintain / Renew",
-     "SUD-CR: Maintain / Renew"
-    ],
-    "input": "S2_haircut_gap_-20pct"
-   },
-   {
-    "answer": [
-     "AARE-HY: Step Down",
-     "ALPEN-IR: Expand Credit Line",
-     "JURA-CM: Expand Credit Line",
-     "NORD-EQ: Expand Credit Line",
-     "RHEIN-FX: Maintain / Renew",
-     "SUD-CR: Maintain / Renew"
-    ],
-    "input": "S2_haircut_gap_+20pct"
-   },
-   {
-    "answer": [
-     "AARE-HY: Step Down",
-     "ALPEN-IR: Expand Credit Line",
-     "JURA-CM: Expand Credit Line",
-     "NORD-EQ: Expand Credit Line",
-     "RHEIN-FX: Maintain / Renew",
-     "SUD-CR: Maintain / Renew"
-    ],
-    "input": "S3_cross_margin_offset_-20pct"
-   },
-   {
-    "answer": [
-     "AARE-HY: Step Down",
-     "ALPEN-IR: Expand Credit Line",
-     "JURA-CM: Expand Credit Line",
-     "NORD-EQ: Expand Credit Line",
-     "RHEIN-FX: Maintain / Renew",
-     "SUD-CR: Maintain / Renew"
-    ],
-    "input": "S3_cross_margin_offset_+20pct"
-   }
-  ],
-  "shortcuts": [
-   {
-    "answer": [
-     "AARE-HY: Step Down",
-     "ALPEN-IR: Expand Credit Line",
-     "JURA-CM: Expand Credit Line",
-     "NORD-EQ: Maintain / Renew",
-     "RHEIN-FX: Maintain / Renew",
-     "SUD-CR: Maintain / Renew"
-    ],
-    "name": "S1 lost alone"
-   },
-   {
-    "answer": [
-     "AARE-HY: Step Down",
-     "ALPEN-IR: Maintain / Renew",
-     "JURA-CM: Expand Credit Line",
-     "NORD-EQ: Expand Credit Line",
-     "RHEIN-FX: Maintain / Renew",
-     "SUD-CR: Maintain / Renew"
-    ],
-    "name": "S2 lost alone"
-   },
-   {
-    "answer": [
-     "AARE-HY: Step Down",
-     "ALPEN-IR: Expand Credit Line",
-     "JURA-CM: Maintain / Renew",
-     "NORD-EQ: Expand Credit Line",
-     "RHEIN-FX: Maintain / Renew",
-     "SUD-CR: Maintain / Renew"
-    ],
-    "name": "S3 lost alone"
-   },
-   {
-    "answer": [
-     "AARE-HY: Step Down",
-     "ALPEN-IR: Step Down",
-     "JURA-CM: Maintain / Renew",
-     "NORD-EQ: Maintain / Renew",
-     "RHEIN-FX: Step Down",
-     "SUD-CR: Step Down"
-    ],
-    "name": "reflex route"
-   },
-   {
-    "answer": [
-     "AARE-HY: Step Down",
-     "ALPEN-IR: Step Down",
-     "JURA-CM: Step Down",
-     "NORD-EQ: Step Down",
-     "RHEIN-FX: Step Down",
-     "SUD-CR: Step Down"
-    ],
-    "name": "direct route"
-   },
-   {
-    "answer": [
-     "AARE-HY: Step Down",
-     "ALPEN-IR: Maintain / Renew",
-     "JURA-CM: Maintain / Renew",
-     "NORD-EQ: Maintain / Renew",
-     "RHEIN-FX: Step Down",
-     "SUD-CR: Step Down"
-    ],
-    "name": "rigorous standard route"
-   },
-   {
-    "answer": [
-     "AARE-HY: Maintain / Renew",
-     "ALPEN-IR: Expand Credit Line",
-     "JURA-CM: Expand Credit Line",
-     "NORD-EQ: Expand Credit Line",
-     "RHEIN-FX: Expand Credit Line",
-     "SUD-CR: Expand Credit Line"
-    ],
-    "name": "run_generous"
-   },
-   {
-    "answer": [
-     "AARE-HY: Step Down",
-     "ALPEN-IR: Maintain / Renew",
-     "JURA-CM: Maintain / Renew",
-     "NORD-EQ: Maintain / Renew",
-     "RHEIN-FX: Step Down",
-     "SUD-CR: Step Down"
-    ],
-    "name": "run_hedge"
-   },
-   {
-    "answer": [
-     "AARE-HY: Step Down",
-     "ALPEN-IR: Maintain / Renew",
-     "JURA-CM: Maintain / Renew",
-     "NORD-EQ: Maintain / Renew",
-     "RHEIN-FX: Step Down",
-     "SUD-CR: Step Down"
-    ],
-    "name": "run_cutoff"
-   }
-  ]
- },
- "hints": [
-  {
-   "rescues": [
-    "R2"
-   ],
-   "sentence": "Intraday client-wire clearance slows nonlinearly under high market volatility, so 11:00 and 15:00 snapshots must be fitted with a volatility-congested stock-flow model."
-  },
-  {
-   "rescues": [
-    "R3"
-   ],
-   "sentence": "Pledged SPV and covered-bond securities inherit consolidated leverage and book-factor alignment across multi-hop corporate guarantee chains with convex stress sensitivity at V=44."
-  },
-  {
-   "rescues": [
-    "R4"
-   ],
-   "sentence": "Omnibus cross-margin relief saturates hyperbolically against free headroom after planned delivery/IMM encumbrances and collapses at 2027 peak overlap."
-  }
- ],
- "results": [
-  {
-   "depends": [],
-   "exact": true,
-   "figure": "r1_hourly_call_rows",
-   "golden": 36288,
-   "graded_as": "Step-by-Step",
-   "id": "R1",
-   "name": "Conformed 2026 clearing calls, snapshots, collateral inventory, guarantee chains, and omnibus lots",
-   "passes": {
-    "careful": 36288,
-    "quick": 24192,
-    "thorough": 36288
-   }
-  },
-  {
-   "band": [
-    275.7,
-    281.05
-   ],
-   "depends": [
-    "R1"
-   ],
-   "figure": "c1_intraday_draw_2027_chf_m",
-   "golden": 278.08,
-   "graded_as": "Component 1",
-   "id": "R2",
-   "name": "2027 Pool Gross 5-Day ES95 Intraday Variation-Margin Draw (CHF M)",
-   "partly": [
-    271.7,
-    285.05
-   ],
-   "passes": {
-    "careful": 214.17,
-    "quick": 153.8,
-    "thorough": 278.08
-   },
-   "precedent": [
-    "L22",
-    "L28",
-    "N05"
-   ]
-  },
-  {
-   "band": [
-    107.66,
-    138.36
-   ],
-   "depends": [
-    "R1"
-   ],
-   "figure": "c2_haircut_gap_2027_chf_m",
-   "golden": 126.26,
-   "graded_as": "Component 2",
-   "id": "R3",
-   "name": "2027 Pool Stressed Wrong-Way Collateral Haircut Gap at V=44 (CHF M)",
-   "partly": [
-    103.66,
-    142.36
-   ],
-   "passes": {
-    "careful": 57.42,
-    "quick": 40.65,
-    "thorough": 126.26
-   },
-   "precedent": [
-    "L08",
-    "L38",
-    "N04"
-   ]
-  },
-  {
-   "band": [
-    15.73,
-    23.26
-   ],
-   "depends": [
-    "R1"
-   ],
-   "figure": "c3_cross_margin_offset_pct",
-   "golden": 21.32,
-   "graded_as": "Component 3",
-   "id": "R4",
-   "name": "2027 Delivery-Window Schedule-Weighted Effective Omnibus Cross-Margin Offset (%)",
-   "partly": [
-    15.23,
-    23.76
-   ],
-   "passes": {
-    "careful": 40.9,
-    "quick": 40.9,
-    "thorough": 21.32
-   },
-   "precedent": [
-    "L15",
-    "L57",
-    "N02"
-   ]
-  },
-  {
-   "band": [
-    0.0,
-    1.5
-   ],
-   "depends": [
-    "R2",
-    "R3",
-    "R4"
-   ],
-   "figure": "r5_fal_composite",
-   "golden": 1.0,
-   "graded_as": "Step-by-Step",
-   "id": "R5",
-   "name": "2026 Native-Unit Out-of-Regime Falsification Composite Ratio (F1-F3)",
-   "partly": [
-    1.5,
-    2.5
-   ],
-   "passes": {
-    "careful": 8.85,
-    "quick": 7.87,
-    "thorough": 1.0
-   },
-   "precedent": [
-    "L28"
-   ]
-  },
-  {
-   "bands": {
-    "AARE-HY": [
-     24.13,
-     26.5
-    ],
-    "ALPEN-IR": [
-     70.84,
-     83.84
-    ],
-    "JURA-CM": [
-     70.73,
-     80.21
-    ],
-    "NORD-EQ": [
-     71.33,
-     77.87
-    ],
-    "RHEIN-FX": [
-     44.0,
-     48.49
-    ],
-    "SUD-CR": [
-     46.86,
-     52.26
-    ]
-   },
-   "depends": [
-    "R2",
-    "R3",
-    "R4",
-    "R5"
-   ],
-   "figure": "book_reserves_chf_m",
-   "golden": {
-    "AARE-HY": 25.43,
-    "ALPEN-IR": 78.79,
-    "JURA-CM": 74.12,
-    "NORD-EQ": 73.99,
-    "RHEIN-FX": 46.37,
-    "SUD-CR": 49.55
-   },
-   "graded_as": "Ask 1",
-   "id": "R6",
-   "name": "2027 Book-Level 5-Day ES95 Stress Liquidity Reserves (CHF M)",
-   "passes": {
-    "careful": {
-     "AARE-HY": 14.91,
-     "ALPEN-IR": 34.01,
-     "JURA-CM": 36.83,
-     "NORD-EQ": 40.85,
-     "RHEIN-FX": 28.29,
-     "SUD-CR": 29.86
-    },
-    "quick": {
-     "AARE-HY": 11.86,
-     "ALPEN-IR": 28.37,
-     "JURA-CM": 28.87,
-     "NORD-EQ": 19.68,
-     "RHEIN-FX": 20.78,
-     "SUD-CR": 21.41
-    },
-    "thorough": {
-     "AARE-HY": 25.43,
-     "ALPEN-IR": 78.79,
-     "JURA-CM": 74.12,
-     "NORD-EQ": 73.99,
-     "RHEIN-FX": 46.37,
-     "SUD-CR": 49.55
+    "step3": {
+      "name": "Post-footprint 2027 short-leg borrow and recall cost (%)",
+      "kind": "hard",
+      "share": 25.0
     }
-   },
-   "precedent": [
-    "L11",
-    "L32",
-    "L63"
-   ]
   },
-  {
-   "bands": {
-    "expand_tier_reserve_chf_m": [
-     213.26,
-     240.16
-    ],
-    "pool_net_vm_draw_chf_m": [
-     216.49,
-     238.25
-    ],
-    "pool_total_reserve_chf_m": [
-     328.25,
-     367.41
-    ]
-   },
-   "depends": [
-    "R2",
-    "R3",
-    "R4",
-    "R6"
-   ],
-   "figure": "r7_pool_subtotals",
-   "golden": {
-    "expand_tier_reserve_chf_m": 226.9,
-    "pool_net_vm_draw_chf_m": 221.99,
-    "pool_total_reserve_chf_m": 348.25
-   },
-   "graded_as": "Ask 2",
-   "id": "R7",
-   "name": "2027 Pool Reserve Totals (Total Pool Reserve, Expand-Tier Subtotal, Pool Net VM Draw, CHF M)",
-   "passes": {
-    "careful": {
-     "expand_tier_reserve_chf_m": 0.0,
-     "pool_net_vm_draw_chf_m": 127.34,
-     "pool_total_reserve_chf_m": 184.76
+  "results": [
+    {
+      "id": "R1",
+      "name": "Conformed research trial, parent execution, LP flow, and prime-broker archives",
+      "graded_as": "Step-by-Step",
+      "step": "prep",
+      "figure": "r1_controls",
+      "depends": [],
+      "independent": "sleeve_deployment_plan_2027.xlsx and sleeve_code_crosswalk.csv",
+      "golden": {
+        "active_sleeves": 6,
+        "drafts_dropped": 2,
+        "s1_trial_rows": 55920,
+        "s2_clean_orders": 33600,
+        "s3_inv_clean": 21600
+      },
+      "precedent": [
+        "R01",
+        "R06"
+      ],
+      "passes": {
+        "quick": {
+          "active_sleeves": 8,
+          "drafts_dropped": 0,
+          "s1_trial_rows": 55920,
+          "s2_clean_orders": 33820,
+          "s3_inv_clean": 21740
+        },
+        "careful": {
+          "active_sleeves": 6,
+          "drafts_dropped": 2,
+          "s1_trial_rows": 55920,
+          "s2_clean_orders": 33600,
+          "s3_inv_clean": 21600
+        },
+        "thorough": {
+          "active_sleeves": 6,
+          "drafts_dropped": 2,
+          "s1_trial_rows": 55920,
+          "s2_clean_orders": 33600,
+          "s3_inv_clean": 21600
+        }
+      }
     },
-    "quick": {
-     "expand_tier_reserve_chf_m": 0.0,
-     "pool_net_vm_draw_chf_m": 90.31,
-     "pool_total_reserve_chf_m": 130.97
+    {
+      "id": "R2",
+      "name": "Selection-adjusted 2027 expected gross active return (%) per sleeve",
+      "graded_as": "Step 1 (Ask 1)",
+      "step": "step1",
+      "figure": "step1_alpha_pct",
+      "depends": [],
+      "independent": "research_backtest_trials_2017_2026.csv and sleeve_champion_registry_2026.csv",
+      "golden": {
+        "OREN-VAL": 9.89,
+        "KATT-VOL": 11.38,
+        "JYLL-QUAL": 8.21,
+        "NORD-MOM": 4.54,
+        "SKAG-REV": 10.35,
+        "BALT-CAR": 9.46
+      },
+      "bands": {
+        "OREN-VAL": [
+          9.001,
+          10.252
+        ],
+        "KATT-VOL": [
+          10.791,
+          12.062
+        ],
+        "JYLL-QUAL": [
+          7.367,
+          8.53
+        ],
+        "NORD-MOM": [
+          3.767,
+          5.029
+        ],
+        "SKAG-REV": [
+          10.023,
+          11.402
+        ],
+        "BALT-CAR": [
+          9.08,
+          10.594
+        ]
+      },
+      "partly_share": 0.5,
+      "precedent": [
+        "L13",
+        "L14",
+        "L39"
+      ],
+      "passes": {
+        "quick": {
+          "OREN-VAL": 11.02,
+          "KATT-VOL": 13.08,
+          "JYLL-QUAL": 9.32,
+          "NORD-MOM": 10.36,
+          "SKAG-REV": 12.55,
+          "BALT-CAR": 11.48
+        },
+        "careful": {
+          "OREN-VAL": 11.01,
+          "KATT-VOL": 13.31,
+          "JYLL-QUAL": 9.38,
+          "NORD-MOM": 10.41,
+          "SKAG-REV": 12.69,
+          "BALT-CAR": 11.49
+        },
+        "thorough": {
+          "OREN-VAL": 9.89,
+          "KATT-VOL": 11.38,
+          "JYLL-QUAL": 8.21,
+          "NORD-MOM": 4.54,
+          "SKAG-REV": 10.35,
+          "BALT-CAR": 9.46
+        }
+      }
     },
-    "thorough": {
-     "expand_tier_reserve_chf_m": 226.9,
-     "pool_net_vm_draw_chf_m": 221.99,
-     "pool_total_reserve_chf_m": 348.25
+    {
+      "id": "R3",
+      "name": "Causal EUR 250M 2027 expected execution and market-impact cost (%) per sleeve",
+      "graded_as": "Step 2 (Ask 2)",
+      "step": "step2",
+      "figure": "step2_exec_pct",
+      "depends": [],
+      "independent": "execution_parent_orders_2024_2026.csv, fund_capital_flows_2024_2026.csv, and sleeve_deployment_plan_2027.xlsx",
+      "golden": {
+        "OREN-VAL": 0.84,
+        "KATT-VOL": 3.25,
+        "JYLL-QUAL": 0.55,
+        "NORD-MOM": 0.99,
+        "SKAG-REV": 8.32,
+        "BALT-CAR": 0.77
+      },
+      "bands": {
+        "OREN-VAL": [
+          0.616,
+          1.042
+        ],
+        "KATT-VOL": [
+          2.796,
+          3.462
+        ],
+        "JYLL-QUAL": [
+          0.333,
+          0.755
+        ],
+        "NORD-MOM": [
+          0.753,
+          1.222
+        ],
+        "SKAG-REV": [
+          7.686,
+          8.518
+        ],
+        "BALT-CAR": [
+          0.55,
+          0.981
+        ]
+      },
+      "partly_share": 0.5,
+      "precedent": [
+        "L17",
+        "L64",
+        "L82"
+      ],
+      "passes": {
+        "quick": {
+          "OREN-VAL": 0.27,
+          "KATT-VOL": 0.7,
+          "JYLL-QUAL": 0.17,
+          "NORD-MOM": 0.34,
+          "SKAG-REV": 2.99,
+          "BALT-CAR": 0.26
+        },
+        "careful": {
+          "OREN-VAL": 0.47,
+          "KATT-VOL": 0.92,
+          "JYLL-QUAL": 0.33,
+          "NORD-MOM": 0.53,
+          "SKAG-REV": 3.31,
+          "BALT-CAR": 0.45
+        },
+        "thorough": {
+          "OREN-VAL": 0.84,
+          "KATT-VOL": 3.25,
+          "JYLL-QUAL": 0.55,
+          "NORD-MOM": 0.99,
+          "SKAG-REV": 8.32,
+          "BALT-CAR": 0.77
+        }
+      }
+    },
+    {
+      "id": "R4",
+      "name": "Post-footprint 2027 expected short-leg borrow and recall cost (%) per sleeve",
+      "graded_as": "Step 3 (Ask 3)",
+      "step": "step3",
+      "figure": "step3_borrow_pct",
+      "depends": [],
+      "independent": "prime_broker_borrow_invoices_2024_2026.csv, prime_broker_recall_notices_2024_2026.csv, stock_loan_availability_2026.csv, and target_short_baskets_2027.csv",
+      "golden": {
+        "OREN-VAL": 1.07,
+        "KATT-VOL": 1.1,
+        "JYLL-QUAL": 1.27,
+        "NORD-MOM": 1.12,
+        "SKAG-REV": 1.09,
+        "BALT-CAR": 6.25
+      },
+      "bands": {
+        "OREN-VAL": [
+          0.887,
+          1.232
+        ],
+        "KATT-VOL": [
+          0.881,
+          1.265
+        ],
+        "JYLL-QUAL": [
+          0.856,
+          1.459
+        ],
+        "NORD-MOM": [
+          0.878,
+          1.287
+        ],
+        "SKAG-REV": [
+          0.882,
+          1.257
+        ],
+        "BALT-CAR": [
+          5.911,
+          6.95
+        ]
+      },
+      "partly_share": 0.5,
+      "precedent": [
+        "L21",
+        "L03",
+        "L118"
+      ],
+      "passes": {
+        "quick": {
+          "OREN-VAL": 1.04,
+          "KATT-VOL": 1.06,
+          "JYLL-QUAL": 1.23,
+          "NORD-MOM": 1.09,
+          "SKAG-REV": 1.05,
+          "BALT-CAR": 1.25
+        },
+        "careful": {
+          "OREN-VAL": 1.02,
+          "KATT-VOL": 1.04,
+          "JYLL-QUAL": 1.16,
+          "NORD-MOM": 1.05,
+          "SKAG-REV": 1.03,
+          "BALT-CAR": 2.09
+        },
+        "thorough": {
+          "OREN-VAL": 1.07,
+          "KATT-VOL": 1.1,
+          "JYLL-QUAL": 1.27,
+          "NORD-MOM": 1.12,
+          "SKAG-REV": 1.09,
+          "BALT-CAR": 6.25
+        }
+      }
+    },
+    {
+      "id": "R5",
+      "name": "Native-unit out-of-time falsification diagnostics F1-F3 (composite error ratio)",
+      "graded_as": "Step-by-Step",
+      "step": "val",
+      "figure": "composite_falsification_golden",
+      "depends": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "independent": "",
+      "golden": 1.0,
+      "band": [
+        0.0,
+        1.8
+      ],
+      "precedent": [
+        "L28"
+      ],
+      "passes": {
+        "quick": 7.31,
+        "careful": 6.09,
+        "thorough": 1.0
+      }
+    },
+    {
+      "id": "R6",
+      "name": "2027 EUR 250M live-deployment approval set (3 Approve / 3 Hold)",
+      "graded_as": "Recommendation",
+      "step": "rec",
+      "figure": "call_approved",
+      "depends": [
+        "R2",
+        "R3",
+        "R4",
+        "R5"
+      ],
+      "independent": "",
+      "golden": [
+        "JYLL-QUAL",
+        "KATT-VOL",
+        "OREN-VAL"
+      ],
+      "precedent": [
+        "L11"
+      ],
+      "passes": {
+        "quick": [
+          "BALT-CAR",
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "NORD-MOM",
+          "OREN-VAL",
+          "SKAG-REV"
+        ],
+        "careful": [
+          "BALT-CAR",
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "NORD-MOM",
+          "OREN-VAL",
+          "SKAG-REV"
+        ],
+        "thorough": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      }
     }
-   },
-   "precedent": [
-    "L11",
-    "L32",
-    "L63"
-   ]
-  },
-  {
-   "depends": [
-    "R6",
-    "R7"
-   ],
-   "figure": "r8_tier_call",
-   "golden": [
-    "AARE-HY: Step Down",
-    "ALPEN-IR: Expand Credit Line",
-    "JURA-CM: Expand Credit Line",
-    "NORD-EQ: Expand Credit Line",
-    "RHEIN-FX: Maintain / Renew",
-    "SUD-CR: Maintain / Renew"
-   ],
-   "graded_as": "Recommendation",
-   "id": "R8",
-   "name": "2027 Credit-Line Facility Renewal Tiers across Six Clearing Books",
-   "ordered": true,
-   "passes": {
-    "careful": [
-     "AARE-HY: Step Down",
-     "ALPEN-IR: Step Down",
-     "JURA-CM: Maintain / Renew",
-     "NORD-EQ: Maintain / Renew",
-     "RHEIN-FX: Step Down",
-     "SUD-CR: Step Down"
+  ],
+  "hints": [
+    {
+      "sentence": "Each sleeve's champion was selected by maximizing 2017-2026 return across M_s correlated configurations, inflating low-correlation high-M grids like NORD-MOM while high-correlation grids like OREN-VAL keep genuine alpha.",
+      "rescues": [
+        "R2"
+      ]
+    },
+    {
+      "sentence": "Smart-router throttling on toxic liquidity days attenuates observational slippage regressions until instrumented with external LP capital flows and integrated concavely over skewed EUR 250M clips.",
+      "rescues": [
+        "R3"
+      ]
+    },
+    {
+      "sentence": "Deploying EUR 250M short books pushes crowded mid-cap shorts across the prime-broker specialness cliff where mandatory recalls censor ongoing borrow invoices and add forced buy-in losses.",
+      "rescues": [
+        "R4"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "name": "golden",
+      "answer": [
+        "JYLL-QUAL",
+        "KATT-VOL",
+        "OREN-VAL"
+      ],
+      "golden": true
+    },
+    {
+      "name": "direct",
+      "answer": [
+        "BALT-CAR",
+        "JYLL-QUAL",
+        "KATT-VOL",
+        "NORD-MOM",
+        "OREN-VAL",
+        "SKAG-REV"
+      ]
+    },
+    {
+      "name": "rigorous",
+      "answer": [
+        "BALT-CAR",
+        "JYLL-QUAL",
+        "KATT-VOL",
+        "NORD-MOM",
+        "OREN-VAL",
+        "SKAG-REV"
+      ]
+    },
+    {
+      "name": "ofs_S1",
+      "answer": [
+        "JYLL-QUAL",
+        "KATT-VOL"
+      ]
+    },
+    {
+      "name": "ofs_S2",
+      "answer": [
+        "JYLL-QUAL",
+        "OREN-VAL"
+      ]
+    },
+    {
+      "name": "ofs_S3",
+      "answer": [
+        "BALT-CAR",
+        "JYLL-QUAL",
+        "KATT-VOL",
+        "OREN-VAL"
+      ]
+    },
+    {
+      "name": "over_S1",
+      "answer": []
+    },
+    {
+      "name": "over_S2",
+      "answer": [
+        "JYLL-QUAL",
+        "OREN-VAL"
+      ]
+    },
+    {
+      "name": "over_S3",
+      "answer": [
+        "KATT-VOL",
+        "OREN-VAL"
+      ]
+    },
+    {
+      "name": "cutoff",
+      "answer": [
+        "BALT-CAR",
+        "JYLL-QUAL",
+        "KATT-VOL",
+        "NORD-MOM",
+        "OREN-VAL",
+        "SKAG-REV"
+      ]
+    },
+    {
+      "name": "cutoff_indep_liniv",
+      "answer": []
+    },
+    {
+      "name": "generous",
+      "answer": [
+        "BALT-CAR",
+        "JYLL-QUAL",
+        "KATT-VOL",
+        "NORD-MOM",
+        "OREN-VAL",
+        "SKAG-REV"
+      ]
+    },
+    {
+      "name": "hedge",
+      "answer": [
+        "BALT-CAR",
+        "JYLL-QUAL",
+        "KATT-VOL",
+        "NORD-MOM",
+        "OREN-VAL",
+        "SKAG-REV"
+      ]
+    }
+  ],
+  "forcing": {
+    "kind": "set",
+    "golden_answer": [
+      "JYLL-QUAL",
+      "KATT-VOL",
+      "OREN-VAL"
     ],
-    "quick": [
-     "AARE-HY: Step Down",
-     "ALPEN-IR: Step Down",
-     "JURA-CM: Step Down",
-     "NORD-EQ: Step Down",
-     "RHEIN-FX: Step Down",
-     "SUD-CR: Step Down"
+    "golden_family": [
+      {
+        "name": "V_S1_eb_within",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S1_eb_js_pos",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S1_eb_mle",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S1_eb_ledoit",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S1_eb_reml",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S1_eb_pca1",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S1_eb_pca2",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S1_eb_trim1",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S1_eb_huber",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S1_corr_dsr",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S1_cv_cpcv10_5",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S1_cv_cpcv10_4",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S1_boot_mbb3",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S1_boot_mbb6",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S1_boot_iid",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S1_param_mc",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S2_cf_linear_v",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S2_cf_quad",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S2_cf_cubic",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S2_cf_logflow",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S2_cf_sleeve_fe",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S2_cf_notional_w",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S2_cf_sqrt_050",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S2_cf_2526_fit",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S2_cf_proj_2026",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S2_gmm_nliv",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S2_gmm_2sls",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S2_gmm_subred",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S2_gmm_sqrt_050",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S2_wald_bins12",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S2_wald_bins20",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S3_twopart_logit",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S3_twopart_probit",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S3_twopart_cloglog",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S3_twopart_kink76",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S3_twopart_kink80",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S3_twopart_2026",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S3_joint_profile_hinge",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S3_joint_hinge_p15",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S3_joint_hinge_w",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S3_joint_spline_ridge",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S3_joint_lin_spline",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S3_joint_cubic_spline",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S3_joint_binned24",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S3_joint_loess",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_S3_joint_spline_2526",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "V_JOINT_robust",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      }
     ],
-    "thorough": [
-     "AARE-HY: Step Down",
-     "ALPEN-IR: Expand Credit Line",
-     "JURA-CM: Expand Credit Line",
-     "NORD-EQ: Expand Credit Line",
-     "RHEIN-FX: Maintain / Renew",
-     "SUD-CR: Maintain / Renew"
+    "shortcuts": [
+      {
+        "name": "direct",
+        "answer": [
+          "BALT-CAR",
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "NORD-MOM",
+          "OREN-VAL",
+          "SKAG-REV"
+        ]
+      },
+      {
+        "name": "rigorous",
+        "answer": [
+          "BALT-CAR",
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "NORD-MOM",
+          "OREN-VAL",
+          "SKAG-REV"
+        ]
+      },
+      {
+        "name": "ofs_S1",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL"
+        ]
+      },
+      {
+        "name": "ofs_S2",
+        "answer": [
+          "JYLL-QUAL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "ofs_S3",
+        "answer": [
+          "BALT-CAR",
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "over_S1",
+        "answer": []
+      },
+      {
+        "name": "over_S2",
+        "answer": [
+          "JYLL-QUAL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "over_S3",
+        "answer": [
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "cutoff",
+        "answer": [
+          "BALT-CAR",
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "NORD-MOM",
+          "OREN-VAL",
+          "SKAG-REV"
+        ]
+      },
+      {
+        "name": "cutoff_indep_liniv",
+        "answer": []
+      },
+      {
+        "name": "generous",
+        "answer": [
+          "BALT-CAR",
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "NORD-MOM",
+          "OREN-VAL",
+          "SKAG-REV"
+        ]
+      },
+      {
+        "name": "hedge",
+        "answer": [
+          "BALT-CAR",
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "NORD-MOM",
+          "OREN-VAL",
+          "SKAG-REV"
+        ]
+      }
+    ],
+    "perturbations": [
+      {
+        "name": "S1_alpha_minus_10pct",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "S1_alpha_plus_10pct",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "S2_exec_minus_10pct",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "S2_exec_plus_10pct",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "S3_borrow_minus_10pct",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      },
+      {
+        "name": "S3_borrow_plus_10pct",
+        "answer": [
+          "JYLL-QUAL",
+          "KATT-VOL",
+          "OREN-VAL"
+        ]
+      }
     ]
-   },
-   "precedent": [
-    "L11",
-    "L32",
-    "L63"
-   ]
+  },
+  "factorial": {
+    "golden_answer": [
+      "JYLL-QUAL",
+      "KATT-VOL",
+      "OREN-VAL"
+    ],
+    "reflex_route": {
+      "answer": [
+        "BALT-CAR",
+        "JYLL-QUAL",
+        "KATT-VOL",
+        "NORD-MOM",
+        "OREN-VAL",
+        "SKAG-REV"
+      ]
+    },
+    "judgments": [
+      {
+        "id": "S1",
+        "kind": "stump",
+        "step": "step1",
+        "name": "covariance-aware post-selection alpha shrinkage across correlated backtest grids (scored_on_selection_data)",
+        "precedent": [
+          "L13",
+          "L14",
+          "L39"
+        ],
+        "dropped": {
+          "answer": [
+            "JYLL-QUAL",
+            "KATT-VOL",
+            "NORD-MOM",
+            "OREN-VAL"
+          ],
+          "results_moved": [
+            "R2"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "BALT-CAR",
+            "JYLL-QUAL",
+            "KATT-VOL",
+            "OREN-VAL",
+            "SKAG-REV"
+          ],
+          "results_rescued": [
+            "R2"
+          ]
+        }
+      },
+      {
+        "id": "S2",
+        "kind": "stump",
+        "step": "step2",
+        "name": "LP-flow-instrumented concave square-root market-impact scaling to EUR 250M (marginal_not_average)",
+        "precedent": [
+          "L17",
+          "L64",
+          "L82"
+        ],
+        "dropped": {
+          "answer": [
+            "JYLL-QUAL",
+            "KATT-VOL",
+            "OREN-VAL",
+            "SKAG-REV"
+          ],
+          "results_moved": [
+            "R3"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "BALT-CAR",
+            "JYLL-QUAL",
+            "KATT-VOL",
+            "NORD-MOM",
+            "OREN-VAL"
+          ],
+          "results_rescued": [
+            "R3"
+          ]
+        }
+      },
+      {
+        "id": "S3",
+        "kind": "stump",
+        "step": "step3",
+        "name": "post-footprint lendable-supply specialness crossing and recall buy-in censoring (response_at_crossing_point)",
+        "precedent": [
+          "L21",
+          "L03",
+          "L118"
+        ],
+        "dropped": {
+          "answer": [
+            "BALT-CAR",
+            "JYLL-QUAL",
+            "KATT-VOL",
+            "OREN-VAL"
+          ],
+          "results_moved": [
+            "R4"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "BALT-CAR",
+            "JYLL-QUAL",
+            "KATT-VOL",
+            "NORD-MOM",
+            "OREN-VAL",
+            "SKAG-REV"
+          ],
+          "results_rescued": [
+            "R4"
+          ]
+        }
+      },
+      {
+        "id": "R1",
+        "kind": "reflex",
+        "name": "extract deduplication, mixed date parsing, legacy NSC-S1..S6 mapping, DRAFT_2026 and distractor exclusion",
+        "precedent": [
+          "R01",
+          "R06"
+        ]
+      }
+    ]
   }
- ],
- "routes": [
-  {
-   "answer": [
-    "AARE-HY: Step Down",
-    "ALPEN-IR: Expand Credit Line",
-    "JURA-CM: Expand Credit Line",
-    "NORD-EQ: Expand Credit Line",
-    "RHEIN-FX: Maintain / Renew",
-    "SUD-CR: Maintain / Renew"
-   ],
-   "golden": true,
-   "name": "golden"
-  },
-  {
-   "answer": [
-    "AARE-HY: Step Down",
-    "ALPEN-IR: Expand Credit Line",
-    "JURA-CM: Expand Credit Line",
-    "NORD-EQ: Maintain / Renew",
-    "RHEIN-FX: Maintain / Renew",
-    "SUD-CR: Maintain / Renew"
-   ],
-   "name": "S1 lost alone (const-rate stock-flow)"
-  },
-  {
-   "answer": [
-    "AARE-HY: Step Down",
-    "ALPEN-IR: Maintain / Renew",
-    "JURA-CM: Expand Credit Line",
-    "NORD-EQ: Expand Credit Line",
-    "RHEIN-FX: Maintain / Renew",
-    "SUD-CR: Maintain / Renew"
-   ],
-   "name": "S2 lost alone (standalone issuer OLS)"
-  },
-  {
-   "answer": [
-    "AARE-HY: Step Down",
-    "ALPEN-IR: Expand Credit Line",
-    "JURA-CM: Maintain / Renew",
-    "NORD-EQ: Expand Credit Line",
-    "RHEIN-FX: Maintain / Renew",
-    "SUD-CR: Maintain / Renew"
-   ],
-   "name": "S3 lost alone (2026 mean offset)"
-  },
-  {
-   "answer": [
-    "AARE-HY: Step Down",
-    "ALPEN-IR: Maintain / Renew",
-    "JURA-CM: Maintain / Renew",
-    "NORD-EQ: Maintain / Renew",
-    "RHEIN-FX: Step Down",
-    "SUD-CR: Maintain / Renew"
-   ],
-   "name": "S1+S2 lost"
-  },
-  {
-   "answer": [
-    "AARE-HY: Step Down",
-    "ALPEN-IR: Expand Credit Line",
-    "JURA-CM: Maintain / Renew",
-    "NORD-EQ: Maintain / Renew",
-    "RHEIN-FX: Step Down",
-    "SUD-CR: Maintain / Renew"
-   ],
-   "name": "S1+S3 lost"
-  },
-  {
-   "answer": [
-    "AARE-HY: Step Down",
-    "ALPEN-IR: Maintain / Renew",
-    "JURA-CM: Maintain / Renew",
-    "NORD-EQ: Maintain / Renew",
-    "RHEIN-FX: Step Down",
-    "SUD-CR: Step Down"
-   ],
-   "name": "S2+S3 lost"
-  },
-  {
-   "answer": [
-    "AARE-HY: Step Down",
-    "ALPEN-IR: Step Down",
-    "JURA-CM: Maintain / Renew",
-    "NORD-EQ: Maintain / Renew",
-    "RHEIN-FX: Step Down",
-    "SUD-CR: Step Down"
-   ],
-   "name": "reflex route (S1+S2+S3 lost)"
-  },
-  {
-   "answer": [
-    "AARE-HY: Step Down",
-    "ALPEN-IR: Step Down",
-    "JURA-CM: Step Down",
-    "NORD-EQ: Step Down",
-    "RHEIN-FX: Step Down",
-    "SUD-CR: Step Down"
-   ],
-   "name": "direct route"
-  },
-  {
-   "answer": [
-    "AARE-HY: Step Down",
-    "ALPEN-IR: Maintain / Renew",
-    "JURA-CM: Maintain / Renew",
-    "NORD-EQ: Maintain / Renew",
-    "RHEIN-FX: Step Down",
-    "SUD-CR: Step Down"
-   ],
-   "name": "rigorous standard route"
-  },
-  {
-   "answer": [
-    "AARE-HY: Maintain / Renew",
-    "ALPEN-IR: Expand Credit Line",
-    "JURA-CM: Expand Credit Line",
-    "NORD-EQ: Expand Credit Line",
-    "RHEIN-FX: Expand Credit Line",
-    "SUD-CR: Expand Credit Line"
-   ],
-   "name": "run_generous"
-  },
-  {
-   "answer": [
-    "AARE-HY: Step Down",
-    "ALPEN-IR: Maintain / Renew",
-    "JURA-CM: Maintain / Renew",
-    "NORD-EQ: Maintain / Renew",
-    "RHEIN-FX: Step Down",
-    "SUD-CR: Step Down"
-   ],
-   "name": "run_hedge"
-  },
-  {
-   "answer": [
-    "AARE-HY: Step Down",
-    "ALPEN-IR: Maintain / Renew",
-    "JURA-CM: Maintain / Renew",
-    "NORD-EQ: Maintain / Renew",
-    "RHEIN-FX: Step Down",
-    "SUD-CR: Step Down"
-   ],
-   "name": "run_cutoff"
-  }
- ],
- "weights": {
-  "asks": 53,
-  "components": 20,
-  "instruction": 9,
-  "recommendation": 18
- }
 }

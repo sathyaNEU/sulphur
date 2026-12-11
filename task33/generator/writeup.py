@@ -8,323 +8,278 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 TASK = os.path.dirname(HERE)
-WB = "aton_availability_2027-28_by_district.xlsx"
-DECK = "lantern_retrofit_decision.pptx"
-LET = "abcdefghi"
+CSV = "patrol_tiers_2027_by_sector.csv"
+WB = "patrol_tiers_2027.xlsx"
+SECTORS = ["Avon Lane", "Brannock Deep", "Carrick Inshore", "Dunmore Lane", "Ellery Bank", "Fenwick Shoal",
+           "Glasson Outer"]
+
+
+def d3(x):
+    return "%.3f" % x
+
+
+def d1(x):
+    return "%.1f" % x
 
 
 def n0(x):
-    return format(x, ",.0f")
+    return format(int(round(x)), ",d")
 
 
-def n1(x):
-    return format(x, ",.1f")
+def n10(x):
+    return format(int(round(x, -1)), ",d")
 
 
-def band(b, f):
-    return "%s to %s" % (f(b[0]), f(b[1]))
+def joined(xs):
+    return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
 
 
 def main():
     F = json.load(open(os.path.join(HERE, "figures.json")))
-    S, D, A = F["steps"], F["districts"], F["assembly"]
-    f1, f2, cv = F["step 1 fit"], F["step 2 fit"], F["conventions"]
-    raw = F["routes"]["S1+S2"]["figures"]
-    maker = F["routes"]["one_fact_S2"]
-    t1, t2 = F["tests"]["S1"], F["tests"]["S2"]
-    fal = F["falsification"]
-    vr = F["valid routes"]
+    G, S, s1, s2, s3 = F["figures"], F["sectors"], F["step1"], F["step2"], F["step3"]
+    lat, lc, rr, rc = F["lattice totals"], F["lattice calls"], F["run routes"], F["run route calls"]
+    cs, fa, bat, near = F["call sets"], F["falsification"], F["battery"], F["nearest"]
+    cv = F["conventions"]
+    moved = F["lattice moved"]
+
+    def band(fid):
+        b = G[fid]["band shown"]
+        if fid in ("F5", "F6"):
+            return "%s to %s" % (n0(b[0]), n0(b[1]))
+        return "%s to %s" % (d3(b[0]), d3(b[1]))
+
+    def fig(fid):
+        g = G[fid]["shown"]
+        return (n0(g) if fid in ("F5", "F6") else d3(g)) + " (band %s)" % band(fid)
+
+    def moved_text(key):
+        m = moved[key]
+        down = [n for n in SECTORS if n in m]
+        return joined(["%s %s" % (n, m[n]) for n in down])
+
     L = []
     w = L.append
-    w("# task33: the lantern retrofit")
+    w("# task33: the 2027 aerial patrol tiers")
     w("")
     w("## Tags")
     w("")
-    w("**Domain:** Physical & Environmental Sciences, Reliability & life data analysis (aids to navigation availability).")
-    w("**Analytical objective:** Data Quality, Monitoring & Alerting.")
+    w("- Domain: Physical & Environmental Sciences; subdomain: geophysical retrieval and remote sensing")
+    w("- Task type: setting each surveillance sector's patrol tier from the oil discharges it is expected to see")
+    w("- Analysis type: Data Quality, Monitoring & Alerting")
     w("")
     w("## Final Recommendation")
     w("")
-    w("Put the 2027-28 lantern retrofit in %s. Harbour Entrance and Main Channel, which lead the authority's monthly "
-      "availability return, are not the two furthest short: the return counts an unmonitored light dark only from its "
-      "report or round find and counts every lantern night logged LIT as available, so it misses most of the dark hours "
-      "in the districts with thin traffic and battery-save lanterns." % F["call"])
+    w("Fly daily patrols over %s, weekly patrols over %s, and keep %s on radar only with aircraft on alert, rather "
+      "than the plan the raw re-sightings and the probable-polluter matches give, which drops %s to radar only and "
+      "%s to weekly." % (joined(cs["daily"]), joined(cs["weekly"]), joined(cs["radar only"]),
+                         joined([n for n in SECTORS if moved["S1+S2"].get(n) == "radar only"]),
+                         joined([n for n in SECTORS if moved["S1+S2"].get(n) == "weekly"])))
+    w("")
+    w("Only %s of counted slicks are still visible after 12 hours, so the radar picked up %s of Glasson Outer's "
+      "discharges. %s of Avon Lane's radar alerts and %s of Brannock Deep's were genuine oil. Dunmore Lane carries "
+      "%s transits in 2027 against Carrick Inshore's %s now that the July 2025 scheme moved the northbound "
+      "traffic." % (d3(G["F1"]["shown"]), d3(G["F2"]["shown"]), d3(G["F3"]["shown"]), d3(G["F4"]["shown"]),
+                    n0(G["F6"]["shown"]), n0(G["F5"]["shown"])))
     w("")
     w("## Supplementary Questions")
     w("")
+    w("### %s" % CSV)
+    w("")
+    w("One row per sector: the expected genuine discharges in 2027, the tier, the share of its discharges the radar "
+      "reported, the genuine share of its alerts and its 2027 transits.")
+    w("")
+    w("1. How long slicks last: the share of counted slicks still visible after 12 hours.")
+    w("   a. All sectors: %s" % fig("F1"))
+    w("2. The share of each sector's discharges the satellite radar picked up.")
+    w("   a. Glasson Outer: %s" % fig("F2"))
+    w("3. The share of each sector's radar alerts that were really oil.")
+    w("   a. Avon Lane: %s" % fig("F3"))
+    w("   b. Brannock Deep: %s" % fig("F4"))
+    w("4. Each sector's expected ship transits in 2027.")
+    w("   a. Carrick Inshore: %s" % fig("F5"))
+    w("   b. Dunmore Lane: %s" % fig("F6"))
+    w("")
+    w("Every sector, as the CSV gives it (the rubric grades the six figures above):")
+    w("")
+    w("| Sector | Share of discharges the radar reported | Genuine share of alerts | Transits 2027 |")
+    w("|---|---|---|---|")
+    for n in SECTORS:
+        w("| %s | %s | %s | %s |" % (n, d3(S[n]["catch"]), d3(S[n]["genuine share"]), n0(S[n]["transits 2027 shown"])))
+    w("")
     w("### %s" % WB)
-    w("A first sheet with the call and the nine districts ranked on expected unavailability over target with each "
-      "step's figures and a bar chart, then one sheet per step with its figures and bands by district, and a sheet of "
-      "rebuilds and shortcuts.")
     w("")
-    w("1. Expected outages on unmonitored lights in 2027-28 by district (at least 7 of the 9 districts inside their "
-      "bands), with the authority-wide outage rate per lit year:")
-    for i, n in enumerate(D):
-        w("   %s. %s %s outages (band %s)." % (LET[i], n, n1(S["cnt"][n]["golden"]), band(S["cnt"][n]["band"], n1)))
-    w("   j. Fixed beacon %.3f outages per lit year (band %s); floating buoy %.3f (band %s)." % (
-        F["rates"]["beacon"]["golden"], band(F["rates"]["beacon"]["band"], lambda x: "%.3f" % x),
-        F["rates"]["buoy"]["golden"], band(F["rates"]["buoy"]["band"], lambda x: "%.3f" % x)))
-    w("2. Average hours of darkness an unmonitored outage beginning in 2027-28 leaves its light dark, and hours the "
-      "district's unmonitored lights were dark from October 2026 to September 2027 (at least 7 of the 9 districts "
-      "inside their bands, each figure):")
-    for i, n in enumerate(D):
-        w("   %s. %s %s hours an outage (band %s); %s hours in the year just ended (band %s)." % (
-            LET[i], n, n1(S["mdt"][n]["golden"]), band(S["mdt"][n]["band"], n1), n0(S["win"][n]["golden"]),
-            band(S["win"][n]["band"], n0)))
-    w("3. Hours the district's monitored lanterns will be unavailable in 2027-28, and were unavailable from October "
-      "2026 to September 2027 (at least 7 of the 9 districts inside their bands, each figure):")
-    for i, n in enumerate(D):
-        w("   %s. %s %s hours in 2027-28 (band %s); %s hours in the year just ended (band %s)." % (
-            LET[i], n, n0(S["mon"][n]["golden"]), band(S["mon"][n]["band"], n0), n0(S["monw"][n]["golden"]),
-            band(S["monw"][n]["band"], n0)))
-    w("")
-    w("### %s" % DECK)
-    w("Four slides: the call and what it rejects with the nine districts' expected unavailability over target first, "
-      "then one slide on each step's figures.")
+    w("The tiers on the first sheet, then the lifetime fit, the genuine shares, the transits, the checks and the "
+      "routes not taken.")
     w("")
     w("## Step-by-Step")
     w("")
-    na, ep = "North Arm", "East Passage"
-    w("**Independent step 1: hours an unmonitored outage leaves its light dark**")
-    w("1. Assembled the unmonitored record: `fault_reports.csv` holds %s tickets; with the district prefix stripped "
-      "from the VTS desk's aid numbers and the depot's next-morning copy dropped (%s), one outage per aid and repair "
-      "date leaves %s (%s reported, %s found at a round). With the %s visits in `inspection_rounds.csv` they cut each "
-      "light's record into %s spells between known-good points." % (
-          n0(A["fault tickets"]), n0(A["second desk copies"]), n0(F["outages logged"]), n0(F["outages reported"]),
-          n0(F["outages found"]), n0(A["round visits"]), n0(F["spells"])))
-    w("2. The hurried read dates each outage from its report or find, as `availability_returns_2019-2027.xlsx` does: "
-      "%s %s hours an outage and %s hours dark in the year just ended. The rounds refute it: lights were found unlit on "
-      "%s visits after nights of logged passages with no report." % (
-          na, n1(raw["mdt"][na]), n0(raw["win"][na]), n0(A["visits found unlit"])))
-    w("3. Fitted jointly on those spells, against the nightly counts in `ais_passages_nightly.csv`, the outage rate "
-      "by structure with a winter term and a report chance per passage: %.4f per general passage and %.4f per pilot "
-      "passage. One pooled chance is refused (likelihood ratio %.2f), no winter term too (%.2f)." % (
-          f1["report chance per general passage"], f1["report chance per pilot passage"],
-          t1["one report chance for pilots and other traffic (pooled)"], t1["no winter excess (pooled)"]))
-    w("4. For 2027-28: each outage stays dark until a passage reports it on last season's traffic night for night, "
-      "or a visit in `inspection_plan_2027-28.xlsx` finds it, then the district's mean repair wait (%s %.2f days) or a "
-      "repair on the spot (%.3f of finds), in `harbour_almanac_2019-2029.csv` hours. Last season's traffic is tested "
-      "against the other windows district by district: a district's mean general passages a night over the last 365 "
-      "nights less its mean over each earlier 365 nights the window reaches, over the difference's standard error "
-      "(each side's variance over its nights). The largest across districts and years refuses a window above %.2f: "
-      "the 24, 36 and 96-month windows give %.2f, %.2f and %.2f, and the 6-month window (the last %d nights against "
-      "the %d before) %.2f. The same test on the reported outages' repair waits, the last %s years against the years "
-      "before, gives %.2f, and a two-proportion test on the share of finds repaired on the spot gives %.2f against "
-      "%.2f: neither is refused, so the whole record's wait and share stand and the last three years' are rebuilds "
-      "inside the bands. For the year just ended, each logged outage is spread back over the "
-      "nights since its last known-good point by the same chances, and spells still open on 30 September 2027 are "
-      "added." % (
-          na, F["repair waits"][na], F["repaired on the spot share"], cv["window test limit"],
-          t1["traffic from the last 24 months"], t1["traffic from the last 36 months"],
-          t1["traffic from the last 96 months"], cv["six-month window nights"][0], cv["six-month window nights"][1],
-          t1["traffic from the last 6 months"], {3: "three"}[cv["recent years tested"]], t1["repair waits from the last 3 years"],
-          t1["repaired-on-the-spot share from the last 3 years"], cv["share test limit"]))
-    w("5. Result: hours dark per outage beginning in 2027-28, %s; hours dark from October 2026 to September 2027, %s." % (
-        "; ".join("%s %s (band %s)" % (n, n1(S["mdt"][n]["golden"]), band(S["mdt"][n]["band"], n1)) for n in D),
-        "; ".join("%s %s (band %s)" % (n, n0(S["win"][n]["golden"]), band(S["win"][n]["band"], n0)) for n in D)))
+    w("Independent step 1: how long a slick lasts, and the share of each sector's discharges the radar picked up")
     w("")
-    w("**Independent step 2: hours the monitored lanterns are unavailable**")
-    un = F["repair"]["unseen lanterns"]
-    assert un["combine"]["call"] == F["call"] and un["inside"]["monw"] == 9
-    lit1 = [r for r in F["repair"]["LIT-only pair lanterns"] if r["district"] == ep]
-    assert len(lit1) == 1, lit1
-    lit1 = lit1[0]
-    w("1. Read `lantern_telemetry.sqlite` (%s lantern-nights): the %s lanterns on the firmware batch of March 2023 write "
-      "dusk volts in the dawn column on %s nights, put back; %s nights read LIT. `lantern_faults.csv` holds %s lamp and controller "
-      "faults and %s low-voltage disconnects. The hurried read counts every LIT night available: %s %s hours in 2027-28 "
-      "and %s in the year just ended. But the SL-40 datasheet runs the lamp at %d per cent in battery-save, under its "
-      "nominal range, and MS-04 counts any hour short of the nominal range as unavailable." % (
-          n0(A["telemetry nights"]), A["lanterns on firmware 3.2.0"], n0(A["telemetry nights on firmware 3.2.0"]),
-          n0(A["telemetry nights logged LIT"]), n0(A["lamp and controller faults"]), n0(A["low-voltage disconnects"]),
-          ep, n0(raw["mon"][ep]), n0(raw["monw"][ep]), cv["battery-save intensity per cent"]))
-    w("2. Capacity: fitted each lantern's capacity as an exponential fade in age, by least squares on the overnight "
-      "drop of its full-intensity nights (dusk %.2f V or over, dawn %.2f V or over), the drop being %.2f V times the "
-      "night's full-intensity draw (the lamp plus %.2f Ah per 12 hours for the controller and AIS) over the capacity. "
-      "A straight line in age is refused (likelihood ratio %.2f), and so is a line in the log of the drop, by its own "
-      "residuals (%.2f standard errors on the worst low lantern)." % (
-          cv["full nights dusk"], cv["full nights dawn"], cv["volts per unit charge"], cv["controller and AIS draw"],
-          t2["capacity falling in a straight line"], t2["capacity from a straight line in the log of the overnight drop"]))
-    w("3. Panel yield: regressed each lantern's daily charge (the next dusk's rest volts less the dawn's, times the "
-      "capacity over %.2f V, plus the controller's daytime draw) on the day's exposure through the origin, on days over "
-      "%.1f kWh/m2 that could not have filled (judged before the day: the previous dusk less the night's battery-save "
-      "draw, plus a panel at %.1f times the lamp on the day's exposure, under %.2f V). Fleet median %s Ah per kWh/m2, "
-      "%.4f per W of rated panel. The median ratio of charge to exposure on the same days agrees (mean ratio %.4f to "
-      "this yield; %s %s hours in 2027-28); one yield per watt of panel for the fleet is refused by its F test against "
-      "each lantern's own yield on the same days (F %.2f on %s and %s degrees of freedom), and so is a yield fitted on days picked by "
-      "their own next dusk under %.2f V, which selects on the charge it measures (mean ratio %.3f, t %.2f; Harbour "
-      "Entrance %s hours in 2027-28)." % (
-          cv["volts per unit charge"], cv["yield exposure floor"], cv["yield panel factor"], cv["yield ceiling"][0],
-          F["repair"]["yield"]["fleet median Ah per kWh/m2"], F["repair"]["yield"]["fleet median Ah per kWh/m2 per W"],
-          F["repair"]["median-ratio yield over the golden's"]["mean"], ep,
-          n0(F["repair"]["step 2 rivals"]["median-ratio yield, 2027-28"][ep]),
-          t2["one yield per watt of panel rating for the fleet"], n0(F["repair"]["one yield per watt"]["df"][0]),
-          n0(F["repair"]["one yield per watt"]["df"][1]),
-          cv["yield ceiling"][1], F["repair"]["outcome-selected yield over the golden's"]["mean"],
-          t2["yield on days chosen by their own next dusk under 12.65 V"],
-          n0(F["repair"]["step 2 rivals"]["outcome-selected yield, 2027-28"]["Harbour Entrance"])))
-    w("4. Pairs: for the %d lanterns whose dawn volts went under %.2f V, fitted the battery-save and restore pair on a "
-      "%.2f V grid over the datasheet's adjustable range, by least squares on the overnight drops of nights with dusk "
-      "under %.2f V. Crossing rule: a lantern not in battery-save at dusk falls at the full-intensity rate from the "
-      "dusk reading, at the fitted capacity, until it reaches its battery-save voltage, then runs the rest of the "
-      "night at %d per cent; once in battery-save it stays there until a dusk at or over its restore. Swanwick's "
-      "medians %.2f and %.2f V, Ketch Point's %.2f and %.2f V. The other %d lanterns' dawn volts never fell under "
-      "%.2f V, so the record shows no pair of their own: they run at the maker's %.2f and %.2f V. Run instead at their "
-      "depot's median fitted pair (valid route 6), they put %s at %s and Main Channel at %s hours in 2027-28, inside "
-      "the bands." % (
-          f2["lanterns whose dawn volts went under 12.30"], cv["low lantern dawn"], cv["pair grid"], cv["pair fit dusk"],
-          cv["battery-save intensity per cent"], f2["Swanwick battery-save median"], f2["Swanwick restore median"],
-          f2["Ketch Point battery-save median"], f2["Ketch Point restore median"], un["count"], cv["low lantern dawn"],
-          cv["factory pair"][0], cv["factory pair"][1], ep, n0(un["2027-28"][ep]), n0(un["2027-28"]["Main Channel"])))
-    sl = F["slice"]
-    w("5. Check: a low lantern is in the check slice from a dawn reading under %.2f V until a dusk reading of %.2f V or "
-      "over, on nights whose dusk reads %.2f to %.2f V, every status (%s lantern-nights). The two depots' mean "
-      "overnight drop over the full-intensity drop at the fitted capacity differ by %.4f; the fitted pairs give %.4f, "
-      "the maker's %.2f and %.2f V on every lantern %.4f." % (
-          cv["check slice dawn"], cv["check slice reset"], cv["check slice dusk"][0], cv["check slice dusk"][1],
-          n0(sl["nights"]), sl["observed difference"], sl["fitted difference"], cv["factory pair"][0],
-          cv["factory pair"][1], sl["maker difference"]))
-    w("6. October 2026 to September 2027: replayed each pair on the recorded dusk volts by the crossing rule. On an LVD "
-      "night the battery-save hours run from the crossing to the disconnect (the replayed hours less the disconnect's "
-      "logged hours) and the disconnect's own hours count as logged; on a FAULT night none, since the fault's logged "
-      "hours (every hour of darkness from the fault night to the cleared night) already cover the night. One %s "
-      "lantern (aid %d) fits %.2f and %.2f V on every night with dusk under %.2f V but %.2f and %.2f V on LIT nights with dusk "
-      "under %.2f V alone (valid route 5), "
-      "which puts %s's year at %s hours against %s here; both are inside the band." % (
-          ep, lit1["aid"], lit1["golden pair"][0], lit1["golden pair"][1], cv["pair fit dusk"], lit1["LIT-only pair"][0],
-          lit1["LIT-only pair"][1], cv["full nights dusk"], ep,
-          n0(F["repair"]["step 2 rivals"]["LIT-only pair 12.70, year just ended"][ep]),
-          n0(S["monw"][ep]["golden"])))
-    w("7. 2027-28: ran each lantern's charge from its last recorded night through each of the %d seasons of "
-      "`solar_exposure_daily.csv` from %d (the standard's rule for solar aids), capacity faded to that year: each day adds the yield times the "
-      "exposure less the controller's daytime draw, with the charge capped at full (rest volts %.2f V plus %.2f V "
-      "times the charge, %.2f V full); each night runs by the crossing rule and disconnects at %.2f V. Expected lamp "
-      "and controller faults at the record's hours per lantern-year by district (%s %s hours); each lantern's "
-      "battery-save and disconnect hours are counted once, times one less its expected fault share of the year's "
-      "%s hours of darkness, and added to them." % (
-          f2["climate seasons"], cv["climate first season"], cv["rest volts empty"], cv["volts per unit charge"],
-          cv["rest volts empty"] + cv["volts per unit charge"], cv["disconnect volts"], ep,
-          n1(F["repair"]["2027-28 expected fault hours"][ep]), n1(F["darkness hours 2027-28"])))
-    w("8. Result: monitored unavailable hours in 2027-28, %s; from October 2026 to September 2027, %s." % (
-        "; ".join("%s %s (band %s)" % (n, n0(S["mon"][n]["golden"]), band(S["mon"][n]["band"], n0)) for n in D),
-        "; ".join("%s %s (band %s)" % (n, n0(S["monw"][n]["golden"]), band(S["monw"][n]["band"], n0)) for n in D)))
+    w("1. Read `slick_tracking_log.csv`: %s finds and %s checks, each a usable radar scene within %d hours of the find "
+      "or the aircraft's return leg, with the hours after the find and whether the slick was seen again. A scene "
+      "reports a live slick %s of the time (`radar_service_handbook.pdf`) and the return leg sights it %s of the "
+      "time (`aircraft_operations_manual.pdf`)." % (n0(s1["finds"]), n0(s1["checks"]), s1["tracking hours"],
+                                                         "%.2f" % s1["report chance"], "%.2f" % s1["sighting rate"]))
+    w("2. A patrol finds the slicks alive at its pass (the times on task in `patrol_flights.csv`; no record holds a "
+      "discharge time), so a found slick is a length-biased draw and its checks time only what is left of its life. "
+      "Read as lifetimes, the re-sightings give a lognormal of (%s, %s) and %s of counted slicks lasting 12 hours or "
+      "more; that is the hurried figure." % (d3(s1["read as lifetime"][0]), d3(s1["read as lifetime"][1]),
+                                             d3(s1["laws"]["hurried"]["12 h share"])))
+    w("3. Fitted the residual life of a slick found alive, the lifetime's survivor integrated from the gap and divided "
+      "by the mean life, by likelihood over every check with the two sighting rates: lognormal lifetime (%s, %s), "
+      "log-likelihood %s against Weibull %s and Erlang-2 %s (refused, %s below)." % (
+          d3(s1["lognormal"][0]), d3(s1["lognormal"][1]), d1(s1["loglik"]["lognormal"]), d1(s1["loglik"]["Weibull"]),
+          d1(s1["loglik"]["Erlang-2"]), d1(s1["Erlang-2 below"])))
+    w("4. Kept slicks visible an hour or more (`patrol_policy_2027.docx`) and took the share lasting 12 hours or "
+      "more. For each sector, spread discharges over 2021 to 2026 at any hour, evenly within each month in "
+      "proportion to its transits (`aircraft_operations_manual.pdf`: discharges are made at any hour of the day or "
+      "night), and counted the usable scenes each slick's life covers in `radar_scenes_2021_2026.csv`; the share "
+      "reported is the mean of one less %s to the power of that count, integrated exactly over discharge times "
+      "between the scenes' breakpoints and over the lifetime law." % ("%.2f" % cv["miss per usable scene"]))
+    w("5. Result: %s of counted slicks last 12 hours or more (band %s); the radar reported %s of Glasson Outer's "
+      "discharges (band %s)." % (d3(G["F1"]["shown"]), band("F1"), d3(G["F2"]["shown"]), band("F2")))
     w("")
-    w("**Independent step 3: expected outages on the unmonitored lights**")
-    wc = F["wrong counts"]
-    w("1. The hurried read carries last year's logged outages forward (%s inside their bands; %s %s against %s) or "
-      "the record's logged outages a year (%s inside; Outer Banks %s)." % (
-          "%d of 9" % F["wrong counts inside"]["last year's logged outages"], ep,
-          n1(wc["last year's logged outages"][ep]), n1(S["cnt"][ep]["golden"]),
-          "%d of 9" % F["wrong counts inside"]["the record's logged outages a year"],
-          n1(wc["the record's logged outages a year"]["Outer Banks"])))
-    r3v = vr["rates"]["simple, lit nights, whole record"]
-    w("2. Fitted the outage rate per lit night of a beacon and of a buoy (structure from `aids_register.csv`), with a "
-      "winter term (%.3f of the mean at midwinter), jointly with a report chance per general and per pilot passage on "
-      "the spells between known-good points against `ais_passages_nightly.csv`, so on the nights that fit puts each "
-      "unmonitored light lit (every night but those from the night it puts the light dark to its repair), and "
-      "applied it to every night of 2027-28. Counted plainly instead, the logged outages over the light-nights not "
-      "logged dark (report or find to repair) give %.3f and %.3f (valid route 3), inside the same bands, so the "
-      "rates do not rest on how the outages are dated." % (f1["winter excess"], r3v[0], r3v[1]))
-    w("3. Applied `works_programme_2027-28.xlsx`: the %d Outer Banks buoys piled as beacons count as beacons from %s, "
-      "which takes Outer Banks from %s to %s outages." % (
-          cv["piled buoys"], cv["works in service"], n1(F["outer banks without the works plan"]),
-          n1(S["cnt"]["Outer Banks"]["golden"])))
-    w("4. Result: fixed beacon %.3f outages per lit year (band %s), floating buoy %.3f (band %s); expected outages in "
-      "2027-28, %s." % (
-          F["rates"]["beacon"]["golden"], band(F["rates"]["beacon"]["band"], lambda x: "%.3f" % x),
-          F["rates"]["buoy"]["golden"], band(F["rates"]["buoy"]["band"], lambda x: "%.3f" % x),
-          "; ".join("%s %s (band %s)" % (n, n1(S["cnt"][n]["golden"]), band(S["cnt"][n]["band"], n1)) for n in D)))
+    w("Independent step 2: the share of each sector's radar alerts that were genuine oil")
     w("")
-    w("**Combine**")
-    rk = sorted(D, key=lambda n: -F["combine"][n])
-    w("1. Each district's expected unavailability over 2027-28 is its expected unmonitored outages times the hours "
-      "each leaves its light dark, plus its monitored unavailable hours, over its aids' %s hours of darkness each, "
-      "less its target (MS-04): %s points over target." % (
-          n1(F["darkness hours 2027-28"]), ", ".join("%s %.2f" % (n, F["combine"][n]) for n in rk)))
-    lo = F["steps left out"]
-    w("2. Each step left out: with outages dated from the report or find the two are %s; with every LIT night "
-      "available, %s; with last year's outages as next year's, %s. Steps 1 and 2 both left out (the monthly return's "
-      "method) give %s, and all three %s." % (
-          lo["step 1 left out"]["call"], lo["step 2 left out"]["call"], lo["step 3 left out"]["call"],
-          lo["steps 1 and 2 left out"]["call"], lo["all three left out"]["call"]))
-    bt = F["battery"]
-    assert "district factor" in bt["nearest at"]["step 1"] and "median ratio" in bt["nearest at"]["step 2"] \
-        and "low end" in bt["nearest at"]["step 2"], bt["nearest at"]
-    st = F["repair"]["stacked: district chances with one yield per watt"]
-    pw = F["repair"]["one yield per watt"]
-    w("3. No other conclusion survives the record's own tests. The rebuilds cross each of the %d step 1 readings the "
-      "tests admit with each of the %d step 2 readings, and add %d outage counts: across those %s the two never "
-      "change, and the nearest the third district comes is %.3f points (%s, under step 1's within-district chances with "
-      "step 2's median-ratio yield at the low end of its interval). Two readings stacked outside the rebuilds come "
-      "closer: step 1's within-district chances with one yield per watt of panel for the fleet leave %s at %.3f and "
-      "Main Channel at %.3f points over target, near enough that a slightly different fit of the fleet figure can tie "
-      "them. That fleet yield is refused by its F test against each lantern's own yield (F %.2f on %s "
-      "and %s degrees of freedom, from `lantern_telemetry.sqlite` and `solar_exposure_daily.csv`), so the stack is "
-      "not a defensible reading. Every shortcut the record allows files another pair." % (
-          bt["step 1 readings"], bt["step 2 readings"], bt["step 3 counts"], n0(F["variants"]), F["nearest approach"],
-          bt["nearest at"]["third"], ep, st["combine"][ep], st["combine"]["Main Channel"], pw["F"], n0(pw["df"][0]), n0(pw["df"][1])))
+    w("1. Dropped the %d re-processed rows of `radar_alerts_2021_2026.csv` by alert id and joined `ais_matching_runs.csv`: "
+      "a vessel is named for %s of Avon Lane's alerts and %s of Brannock Deep's at the scene date, and for %s and %s at "
+      "the %d shifted dates, where no discharge can be the named vessel's." % (
+          F["dedup"], d3(S["Avon Lane"]["named share"]), d3(S["Brannock Deep"]["named share"]),
+          d3(S["Avon Lane"]["chance rate"]), d3(S["Brannock Deep"]["chance rate"]), s2["shifted runs"]))
+    w("2. `verification_flights.csv` found oil at %d alerts and a vessel was named for %d of them; net of each "
+      "sector's shifted-date share, the run names the vessel of %s of genuine slicks (the rest dark or out of the "
+      "back-track)." % (s2["confirmed"], s2["confirmed named"], d3(s2["attribution"])))
+    w("3. The hurried figure counts an alert as oil when a vessel is named or a flight found oil: %s for Avon Lane and "
+      "%s for Brannock Deep. It counts chance vessels in the busy lanes and drops the confirmed oil with no named "
+      "vessel (%s of the confirmed slicks)." % (d3(S["Avon Lane"]["flag share"]), d3(S["Brannock Deep"]["flag share"]),
+                                                "%.2f" % s2["confirmed unnamed share"]))
+    w("4. Genuine share = (named share less the shifted-date share) over (%s times one less the shifted-date share), "
+      "per `patrol_policy_2027.docx` (oil from a ship, confirmed or not)." % d3(s2["attribution"]))
+    w("5. Result: %s of Avon Lane's alerts were genuine oil (band %s) and %s of Brannock Deep's (band %s)." % (
+        d3(G["F3"]["shown"]), band("F3"), d3(G["F4"]["shown"]), band("F4")))
+    w("")
+    w("Independent step 3: each sector's ship transits in 2027 after the July 2025 scheme")
+    w("")
+    w("1. Summed `ais_monthly_transits.csv` over lanes by sector code (`sector_register.xlsx`), the lane codes renamed "
+      "at the scheme and the %d filled lane rows kept as filled." % s3["filled lane rows"])
+    w("2. The scheme (`notice_to_mariners_2025_14.pdf`) moved northbound traffic from Carrick Inshore to Dunmore Lane "
+      "from 1 July 2025; the 2021 to 2026 average carries the old split (Carrick Inshore %s, Dunmore Lane %s), the "
+      "hurried figure." % (n0(s3["mean"]["Carrick Inshore"]), n0(s3["mean"]["Dunmore Lane"])))
+    w("3. Fitted log monthly transits on a level, a yearly trend, a harmonic season and a step from July 2025, and "
+      "summed the fit over 2027 with the residuals' mean factor.")
+    w("4. Result: Carrick Inshore %s transits in 2027 (band %s), Dunmore Lane %s (band %s)." % (
+        n0(G["F5"]["shown"]), band("F5"), n0(G["F6"]["shown"]), band("F6")))
+    w("")
+    w("Combine")
+    w("")
+    w("Each sector's expected genuine discharges in 2027 are its alerts times its genuine share over the share "
+      "reported, per 2021 to 2026 transit (one rate for the six years, as the tasking rules set the basis), times its 2027 transits: " + "; ".join(
+          "%s %s (%s)" % (n, d1(S[n]["discharges 2027"]), S[n]["tier"]) for n in SECTORS) +
+      ". Against the tasking rules' lines of 75 and 150 that is the call.")
+    av = F["average transits route"]
+    lo, hi = bat["Glasson Outer low"], bat["Glasson Outer high"]
+    w("Each hard step alone moves it: the re-sightings read as lifetimes leave %s; the probable-polluter share leaves "
+      "%s; both together leave %s. The 2021 to 2026 average transits in place of 2027's file Dunmore Lane %s (%s). "
+      "Across %d rebuilds (%d residual-life laws: lognormal, Weibull, log-logistic, gamma, two-exponential mixture and "
+      "generalised gamma, each on the tracking log to 48, 36 and 24 hours; halves of the shifted dates; transit "
+      "models; crossed) %d file the same tiers. The thinnest margin is Glasson Outer, %s over the 75 line; the largest "
+      "rebuild moves on it are the %s law (%s, %s under) and the %s law on the log to 24 hours (%s, %s over)." % (
+          moved_text("S1"), moved_text("S2"), moved_text("S1+S2"), av["call"]["Dunmore Lane"],
+          d1(av["totals"]["Dunmore Lane"]), bat["variants"], bat["laws"], bat["calls agreeing"],
+          d1(near["Glasson Outer"]["distance"]), lo["variant"].replace("lifetime ", "").split(",")[0], d1(lo["total"]),
+          d1(lo["gap"]), hi["variant"].replace("lifetime ", "").split(",")[0], d1(hi["total"]), d1(hi["gap"])))
+    w("")
+    w("The falsification check never observes a sector's discharges: the mean hours from a named vessel's passage to "
+      "first report over the %d alerts a flight confirmed and a vessel was named for, %s observed. The prediction "
+      "spreads discharges at any hour, evenly within each month in proportion to its transits, with every lifetime "
+      "from the law; a slick is first reported at the i-th usable scene inside its life with chance %s times %s to "
+      "the power i - 1, its age then that scene's time less its birth, weighted by the chance it still lives when the "
+      "flight arrives (the delay spread evenly over the sheets' own %s to %s hours). A named vessel is the slick's own "
+      "with chance a / (a + (1 - a) c), a = %s and c the sector's shifted-date share, otherwise a chance vessel "
+      "passing %s hours before the search (the shifted-date runs' mean); sectors are weighted by their confirmed, "
+      "named alerts. The lifetime used predicts %s; the other residual-life laws %s to %s; the re-sightings read as "
+      "lifetimes %s, the interval-censored Weibull lifetime %s and the lifetime fitted inside 24 hours %s." % (
+          fa["alerts"], "%.2f" % fa["observed"], "%.2f" % (1 - cv["miss per usable scene"]),
+          "%.2f" % cv["miss per usable scene"], "%.2f" % fa["delay range h"][0], "%.2f" % fa["delay range h"][1],
+          d3(fa["attribution"]), "%.2f" % fa["chance offset h"], "%.2f" % fa["golden"],
+          "%.2f" % fa["honest range"][0], "%.2f" % fa["honest range"][1],
+          "%.2f" % fa["rivals"]["the re-sightings read as lifetimes"],
+          "%.2f" % fa["rivals"]["an interval-censored Weibull lifetime"],
+          "%.2f" % fa["rivals"]["the re-sightings read as lifetimes inside 24 hours"]))
     w("")
     w("## Alternative Answers / Paths")
     w("")
     w("Valid routes:")
-    rp = F["repair"]
-    fe, po, rv = rp["district factor"], rp["pooled report chance"], rp["step 2 rivals"]
-    m1 = vr["mdt"]["the joint fit on 2021-10 to 2027-09 only, traffic 12 months"]["figures"][na]
-    w1 = vr["win"]["the joint fit on 2021-10 to 2027-09 only"]["figures"][na]
-    c3 = vr["cnt"]["simple, lit nights, whole record"]["figures"][na]
-    r3 = vr["rates"]["simple, lit nights, whole record"]
-    e5 = vr["mon"]
-    k5 = next(k for k in e5 if "12.75" in k)
-    w5 = next(v for k, v in vr["monw"].items() if "12.75" in k)["figures"][ep]
-    w("1. Hours dark fitted on October 2021 to September 2027 only: %s %s hours an outage and %s in the year just "
-      "ended, all nine districts inside both bands." % (na, n1(m1), n0(w1)))
-    w("2. The general report chance fitted within each district (likelihood ratio %.2f on 8 degrees of freedom, not "
-      "refused): %s %s hours an outage and %s in the year just ended, Inner Basin %s and %s, Kelp Bay %s and %s, all "
-      "inside their bands; %s %.3f points over target against %s's %.3f." % (
-          F["tests"]["S1"]["the chance per passage with a district factor (fitted within each district)"],
-          ep, n1(fe["hours an outage"][ep]), n0(fe["year just ended"][ep]), n1(fe["hours an outage"]["Inner Basin"]),
-          n0(fe["year just ended"]["Inner Basin"]), n1(fe["hours an outage"]["Kelp Bay"]),
-          n0(fe["year just ended"]["Kelp Bay"]), ep, fe["combine"][ep], fe["third"], fe["combine"][fe["third"]]))
-    w("3. Outages as a plain count over lit light-nights by structure: beacon %.3f and buoy %.3f per lit year, %s "
-      "%s outages, nine inside." % (r3[0], r3[1], na, n1(c3)))
-    w("4. Full nights cut at %.2f and %.2f V: %s %s hours in 2027-28 and %s in the year just ended, nine inside both." % (
-        cv["full nights strict"][0], cv["full nights strict"][1], ep, n0(e5[k5]["figures"][ep]), n0(w5)))
-    w("5. Each pair fitted on LIT nights only (FAULT and LVD nights left out, dusk under %.2f V): %d lanterns change "
-      "pair; %s %s hours in 2027-28 and %s in the year just ended, inside." % (
-          cv["full nights dusk"], rp["LIT-only pairs changed"]["12.70"], ep, n0(rv["LIT-only pair 12.70, 2027-28"][ep]),
-          n0(rv["LIT-only pair 12.70, year just ended"][ep])))
-    w("6. The %d lanterns whose dawn volts never fell under %.2f V at their depot's median fitted pair (Swanwick %.2f "
-      "and %.2f V, Ketch Point %.2f and %.2f V) in place of the maker's: %s %s and Main Channel %s hours in 2027-28, "
-      "Outer Banks %s, Southern Reach %s, %s inside; the year just ended does not move, and %s is still third, "
-      "%.3f points behind %s." % (
-          un["count"], cv["low lantern dawn"], un["depot median pairs"]["S"][0], un["depot median pairs"]["S"][1],
-          un["depot median pairs"]["N"][0], un["depot median pairs"]["N"][1], ep, n0(un["2027-28"][ep]),
-          n0(un["2027-28"]["Main Channel"]), n0(un["2027-28"]["Outer Banks"]), n0(un["2027-28"]["Southern Reach"]),
-          "all nine" if un["inside"]["mon"] == 9 else "%d of 9" % un["inside"]["mon"], un["combine"]["third"], un["combine"]["margin"], ep))
+    w("")
+    f1v, f2v = s1["family F1"], s1["family F2"]
+    w("1. Any of the %d residual-life laws (lognormal, Weibull, log-logistic, gamma, two-exponential mixture or "
+      "generalised gamma, on the tracking log to 48, 36 or 24 hours): %s to %s of counted slicks last 12 hours or more and Glasson Outer's share "
+      "reported is %s to %s; same tiers." % (bat["laws"], d3(min(f1v.values())), d3(max(f1v.values())), d3(min(f2v.values())),
+                                             d3(max(f2v.values()))))
+    w("2. Any half of the %d shifted dates for each sector's chance share: Brannock Deep %s to %s, Avon Lane %s to "
+      "%s; same tiers." % (s2["shifted runs"], d3(s2["half-run range"]["Brannock Deep"][0]),
+                           d3(s2["half-run range"]["Brannock Deep"][1]), d3(s2["half-run range"]["Avon Lane"][0]),
+                           d3(s2["half-run range"]["Avon Lane"][1])))
+    w("3. Monthly dummies in place of the harmonic season (Carrick Inshore %s, Dunmore Lane %s transits), or the months "
+      "since the scheme alone with season and trend from before (%s and %s); same tiers." % (
+          n10(s3["dummies"]["Carrick Inshore"]), n10(s3["dummies"]["Dunmore Lane"]),
+          n10(s3["post_only"]["Carrick Inshore"]), n10(s3["post_only"]["Dunmore Lane"])))
+    w("4. The last twelve months grown a year by the fitted trend (%s and %s): Carrick Inshore %s, Dunmore Lane %s; "
+      "same tiers." % ("%.3f" % s3["last12 growth"]["Carrick Inshore"], "%.3f" % s3["last12 growth"]["Dunmore Lane"],
+                       n0(s3["last12 exact"]["Carrick Inshore"]), n0(s3["last12 exact"]["Dunmore Lane"])))
+    fr = F["flight route"]
+    sp = F["genuine share spread"]
+    w("5. The verification flights' share corrected for slicks gone before the flight (confirmed over the flights' "
+      "expected finds, each at the sighting rate %s times the slick's remaining life at the flight's delay): Avon "
+      "Lane %s, Brannock Deep %s, Glasson Outer %s, the same tiers. It rests on the verified alerts alone (Avon "
+      "Lane %d flights and %d confirmations, Brannock Deep %d and %d; %d of %d flights fly outside 08:00 to 16:00), "
+      "and its spread is about twice the matching run's (alerts resampled within each sector, seed %d, %d draws: "
+      "Brannock Deep %s against %s, Glasson Outer %s against %s), so under the tasking rules' 'most tightly' it does "
+      "not set the figure; the flights enter the figure only inside the joint fit below." % (
+          "%.2f" % s1["sighting rate"], d3(fr["share"]["Avon Lane"]), d3(fr["share"]["Brannock Deep"]),
+          d3(fr["share"]["Glasson Outer"]), fr["verified"]["Avon Lane"], fr["confirmed"]["Avon Lane"],
+          fr["verified"]["Brannock Deep"], fr["confirmed"]["Brannock Deep"], fr["outside 08 to 16"], fr["flights"],
+          sp["seed"], sp["draws"], d3(sp["flights"]["Brannock Deep"]), d3(sp["matching"]["Brannock Deep"]),
+          d3(sp["flights"]["Glasson Outer"]), d3(sp["matching"]["Glasson Outer"])))
+    jr = F["joint route"]
+    w("6. The matching runs and the verification flights fitted together by likelihood (a flight finds a genuine "
+      "slick at 0.90 times its remaining life at the flight's delay, the sighting rate outside 08:00 to 16:00 fitted, "
+      "%s): Avon Lane %s to %s and Brannock Deep %s to %s under the %d residual-life laws, a spread a little under "
+      "the matching run's (Brannock Deep %s, Glasson Outer %s); Glasson Outer %s, Carrick Inshore %s, Dunmore Lane "
+      "%s expected discharges; same tiers." % (
+          d3(jr["night rate"]), d3(jr["law range"]["Avon Lane"][0]), d3(jr["law range"]["Avon Lane"][1]),
+          d3(jr["law range"]["Brannock Deep"][0]), d3(jr["law range"]["Brannock Deep"][1]), bat["laws"],
+          d3(sp["joint"]["Brannock Deep"]), d3(sp["joint"]["Glasson Outer"]), "%.1f" % jr["totals"]["Glasson Outer"],
+          "%.1f" % jr["totals"]["Carrick Inshore"], "%.1f" % jr["totals"]["Dunmore Lane"]))
     w("")
     w("Tempting wrong approaches:")
-    pk = po["pilot check"]
-    w("1. One report chance for pilot and general passages alike: Harbour Entrance %s and Main Channel %s hours an "
-      "outage, outside their bands, and the call no longer separates %s (%.3f points over target) from Main Channel "
-      "(%.3f). Ruled out by its likelihood ratio (%.2f against two chances) and by a data check: in Harbour Entrance "
-      "and Main Channel pilots log %d of the %d desk reports on %s of the %s passages." % (
-          n1(po["hours an outage"]["Harbour Entrance"]), n1(po["hours an outage"]["Main Channel"]), ep,
-          po["combine"][ep], po["combine"]["Main Channel"], t1["one report chance for pilots and other traffic (pooled)"],
-          pk["pilot reports"], pk["desk reports"], n0(pk["pilot passages"]), n0(pk["passages"])))
-    w("2. The maker's %.2f and %.2f V on every lantern: %s %s hours in 2027-28, %d and %d of 9 districts inside "
-      "the two bands; it files %s. Ruled out by the data check on the slice nights: the maker's pair gives no "
-      "difference between the depots (%.4f) against %.4f observed, where the fitted pairs give %.4f." % (
-          cv["factory pair"][0], cv["factory pair"][1], ep, n0(maker["figures"]["mon"][ep]), maker["inside"]["mon"],
-          maker["inside"]["monw"], maker["call"], F["slice"]["maker difference"], F["slice"]["observed difference"],
-          F["slice"]["fitted difference"]))
     w("")
-    text = "\n".join(L)
-    assert "\u2014" not in text and "\u2013" not in text
-    with open(os.path.join(TASK, "submission.md"), "w") as f:
-        f.write(text)
-    print("submission.md", len(text.encode()), "bytes")
+    w("1. The re-sightings read as lifetimes (an interval-censored lognormal lifetime): %s of counted slicks last "
+      "12 hours or more and Glasson Outer's share reported is %s, filing %s. The patrol flight log rules it out: each "
+      "find is a slick alive at the patrol's pass, so its checks time only the rest of its life; the falsification "
+      "check predicts %s hours for the %s observed." % (
+          d3(s1["laws"]["hurried"]["12 h share"]), d3(s1["laws"]["hurried"]["Glasson Outer catch"]), moved_text("S1"),
+          "%.2f" % fa["rivals"]["the re-sightings read as lifetimes"], "%.2f" % fa["observed"]))
+    w("2. A named vessel or a flight's oil taken as proof of oil: Brannock Deep %s and Avon Lane %s genuine, filing "
+      "%s. The data check rules it out: the shifted-date runs name vessels at %s of Avon Lane's alerts where none can "
+      "be the polluter, and %s of the confirmed slicks have no named vessel." % (
+          d3(S["Brannock Deep"]["flag share"]), d3(S["Avon Lane"]["flag share"]), moved_text("S2"),
+          d3(S["Avon Lane"]["chance rate"]), "%.2f" % s2["confirmed unnamed share"]))
+    w("")
+    nps = F["naming per sector"]
+    w("Ruled out as well: a naming rate of genuine slicks per sector in place of one for the record puts Fenwick "
+      "Shoal's genuine share at %s (%d named of %d confirmed), which no share can be, and one rate for the record is "
+      "not rejected (chi-square %s on %d degrees of freedom, p %s)." % (
+          "%.2f" % nps["Fenwick Shoal shown"], nps["Fenwick Shoal named of confirmed"][0],
+          nps["Fenwick Shoal named of confirmed"][1], "%.2f" % nps["chi-square"], nps["df"], "%.2f" % nps["p"]))
+    w("")
+    with open(os.path.join(TASK, "submission.md"), "w", encoding="utf-8") as f:
+        f.write("\n".join(L))
 
 
 if __name__ == "__main__":
     main()
+    print("submission.md written")

@@ -1,15 +1,17 @@
-"""Every graded figure computed from target/: the pack read back (reader.py), core.py's estimators run on it, the
-answer checked against core.py run on the world, then figures.json (what the answer blocks and the goldens state)
-and effort.json (the effort test on the cut pack) written.
+"""Every figure the answer blocks and the golden files state, computed from the cut pack: reader.py parses target/
+into the arrays core.py's estimators take, core.world is pointed at those arrays (the alerts' oil or look-alike truth
+rides along for core's printed truth column only) and core.main() runs on the pack: the golden, the lattice, the
+battery, the run routes, the falsification check and corelib's verdict. Writes figures.json and effort.json from the
+same objects.
 
-    python3 task33/generator/results.py            -> reads task33/target/, writes generator/figures.json, effort.json
-    python3 task33/generator/results.py --fast     -> skips the run on the world (the identity check)
+    python3 task33/generator/results.py            -> generator/figures.json, generator/effort.json
 """
-import csv
+import contextlib
+import io
 import json
 import math
 import os
-import sqlite3
+import re
 import sys
 
 import numpy as np
@@ -18,533 +20,496 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 import core as C  # noqa: E402
+import corelib  # noqa: E402
 import reader  # noqa: E402
 import world as WD  # noqa: E402
 
-TASK = os.path.dirname(HERE)
-TARGET = os.path.join(TASK, "target")
-NAMES = C.NAMES
-DP = {"mdt": 1, "win": 0, "mon": 0, "monw": 0, "cnt": 1}
-KEYS = ("cnt", "mdt", "win", "mon", "monw")
-STEP_OF = {"mdt": 1, "win": 1, "mon": 2, "monw": 2, "cnt": 3}
-CALL = ["East Passage", "North Arm"]
+N = C.NAMES
+KEYS = C.KEYS
+TIER = {0: "radar only", 1: "weekly", 2: "daily"}
+FIG_SECTOR = {"F1": None, "F2": "GL", "F3": "AV", "F4": "BR", "F5": "CA", "F6": "DU"}
 
 
-def run_core(W):
-    orig = C.world
-    C.world = lambda seed: W
+def pack_world():
+    """The reader's arrays, with each alert's world truth (oil or look-alike) attached for core's truth column."""
+    import pack
+    Wp, meta = reader.read_all()
+    W, _ = WD.WORLD()
+    A = pack.alert_table(pack.scene_table())
+    idx = {a["alert_id"]: a["i"] for k in A for a in A[k]}
+    out = {}
+    for k in KEYS:
+        w = dict(Wp[k])
+        w["a_real"] = np.array([W[k]["a_real"][idx[a]] for a in w["alert_ids"]], bool)
+        out[k] = w
+    return out, meta
+
+
+def run_core():
+    """core.main() on the pack: (spec, B, printout, exit)."""
+    Wp, meta = pack_world()
+    got = {}
+    real_run, real_world, real_build = corelib.run, C.world, C.build
+
+    def grab(spec):
+        got["spec"] = spec
+        return real_run(spec)
+
+    def build():
+        got["B"] = real_build()
+        return got["B"]
+    buf = io.StringIO()
+    corelib.run, C.world, C.build = grab, (lambda: Wp), build
     try:
-        return C.core(C.SEED)
+        with contextlib.redirect_stdout(buf):
+            code = C.main()
     finally:
-        C.world = orig
+        corelib.run, C.world, C.build = real_run, real_world, real_build
+    return got["spec"], got["B"], buf.getvalue(), code, meta
 
 
-def rnd(x, dp):
-    v = round(float(x), dp)
-    return int(v) if dp == 0 else v
-
-
-def top2(v):
-    return sorted(NAMES[j] for j in np.argsort(-np.asarray(v))[:2])
-
-
-def stated_band(g, ua, ub, dp, ea=None, eb=None):
-    """the family's band (core.py), never under 3 per cent of the figure each side, rounded outward but never past
-    the range the rubric's pricing earns (ea, eb)."""
-    lo, hi = min(ua, g - 0.03 * abs(g)), max(ub, g + 0.03 * abs(g))
-    f = 10 ** dp
-    lo_r, hi_r = math.floor(lo * f) / f, math.ceil(hi * f) / f
-    if ea is not None and lo_r < ea:
-        lo_r = math.ceil(ea * f) / f
-    if eb is not None and hi_r > eb:
-        hi_r = math.floor(eb * f) / f
-    return [rnd(lo_r, dp), rnd(hi_r, dp)]
-
-
-def pack_counts(target):
-    """the assembly the Step-by-Step reports: rows as shipped, and what one outage per aid and spell leaves."""
-    out = {}
-    with open(os.path.join(target, WD.FILES["faults"]), newline="") as f:
-        rows = list(csv.DictReader(f))
-    out["fault tickets"] = len(rows)
-    out["VTS tickets"] = sum(r["desk"] == "VTS Corran" for r in rows)
-    out["depot tickets"] = len(rows) - out["VTS tickets"]
-    keys = {(int(r["aid"].split("/")[-1]), r["repaired_date"]) for r in rows}
-    out["outages"] = len(keys)
-    out["second desk copies"] = len(rows) - len(keys)
-    out["prefixed aid numbers"] = sum("/" in r["aid"] for r in rows)
-    with open(os.path.join(target, WD.FILES["rounds"]), newline="") as f:
-        rr = list(csv.DictReader(f))
-    out["round visits"] = len(rr)
-    out["visits found unlit"] = sum(r["found"] == "unlit" for r in rr)
-    out["visits with a defect already open"] = sum(r["action"] == "defect already open" for r in rr)
-    with open(os.path.join(target, WD.FILES["ais"]), newline="") as f:
-        ar = list(csv.DictReader(f))
-    out["AIS rows"] = len(ar)
-    out["AIS nights on the backup receiver"] = len({r["night_of"] for r in ar if "backup" in r["receiver"]})
-    con = sqlite3.connect(os.path.join(target, WD.FILES["telemetry"]))
-    out["telemetry nights"] = con.execute("SELECT COUNT(*) FROM nightly").fetchone()[0]
-    out["telemetry nights on firmware 3.2.0"] = con.execute("SELECT COUNT(*) FROM nightly WHERE fw='3.2.0'").fetchone()[0]
-    out["lanterns on firmware 3.2.0"] = con.execute("SELECT COUNT(DISTINCT unit_serial) FROM nightly WHERE fw='3.2.0'").fetchone()[0]
-    out["telemetry nights logged LIT"] = con.execute("SELECT COUNT(*) FROM nightly WHERE status='LIT'").fetchone()[0]
-    con.close()
-    with open(os.path.join(target, WD.FILES["lfaults"]), newline="") as f:
-        lf = list(csv.DictReader(f))
-    out["lamp and controller faults"] = sum(r["event"] != "low-voltage disconnect" for r in lf)
-    out["low-voltage disconnects"] = sum(r["event"] == "low-voltage disconnect" for r in lf)
-    return out
-
-
-def figures(o, spec, counts, target=TARGET):
-    W = o["W"]
-    R, F = o["R"], o["F"]
-    rg = C.ranges(o)
-    fig = {"call": " and ".join(CALL), "rejected": "Harbour Entrance and Main Channel", "districts": list(NAMES)}
-    steps = {}
-    for key in KEYS:
-        dp = DP[key]
-        tab = {}
-        for j, n in enumerate(NAMES):
-            g = float(R["golden"][key][j])
-            tab[n] = {"golden": rnd(g, dp), "band": stated_band(g, rg[key][0][j], rg[key][1][j], dp, rg[key][2][j], rg[key][3][j]),
-                      "earned": [float(rg[key][2][j]), float(rg[key][3][j])], "raw": g}
-        steps[key] = tab
-    fig["steps"] = steps
-    rf = o["fam"]["rates"]
-    fig["rates"] = {}
-    for i, lab in enumerate(("beacon", "buoy")):
-        g = float(R["golden"]["rates"][i])
-        lo, hi = min(rf[:, i].min(), g), max(rf[:, i].max(), g)
-        w = hi - lo
-        fig["rates"][lab] = {"golden": rnd(g, 3), "band": stated_band(g, lo - 0.25 * w, hi + 0.25 * w, 3), "raw": g}
-    fig["outer banks without the works plan"] = rnd(o["cnt_noplan"][NAMES.index("Outer Banks")], 1)
-    fig["combine"] = {n: rnd(F["golden"][j], 2) for j, n in enumerate(NAMES)}
-    fam = o["famF"]
-    fig["combine family"] = {n: [rnd(fam[:, j].min(), 2), rnd(fam[:, j].max(), 2)] for j, n in enumerate(NAMES)}
-    gi = [NAMES.index(n) for n in CALL]
-    oth = [j for j in range(C.ND) if j not in gi]
-    fig["variants"] = int(len(fam))
-    fig["nearest approach"] = rnd((fam[:, gi].min(1) - fam[:, oth].max(1)).min(), 3)
-    s1n, s2n = len(o["s1fam"]), len(o["s2fam"])
-    gap = fam[:, gi].min(1) - fam[:, oth].max(1); k_ = int(np.argmin(gap))
-    assert k_ < s1n * s2n
-    fig["battery"] = {"step 1 readings": s1n, "step 2 readings": s2n, "step 3 counts": int(len(fam) - s1n * s2n),
-                      "nearest at": {"step 1": o["fam_lab"]["mdt"][k_ // s2n], "step 2": o["fam_lab"]["mon"][k_ % s2n],
-                                     "third": NAMES[oth[int(np.argmax(fam[k_, oth]))]]}}
-    fig["targets"] = {n: float(C.TARGET[j]) for j, n in enumerate(NAMES)}
-    fig["aids"] = {n: int(o["aids"][j]) for j, n in enumerate(NAMES)}
-    fig["darkness hours 2027-28"] = rnd(C.DEN, 1)
-    # the routes the Step-by-Step and the Alternative box name
-    lyc = o["r3_wrong"]["last year's logged outages"]
-    out3 = lambda r: dict(r, cnt=lyc)
-    left = {}
-    for lab, r in (("step 1 left out", R["S1"]), ("step 2 left out", R["S2"]), ("step 3 left out", out3(R["golden"])),
-                   ("steps 1 and 2 left out", R["S1+S2"]), ("steps 1 and 3 left out", out3(R["S1"])),
-                   ("steps 2 and 3 left out", out3(R["S2"])), ("all three left out", out3(R["S1+S2"]))):
-        v = o["combine"](r)
-        s_, _ = C.price(spec, o, None, r=dict(r, rates=np.array([np.nan, np.nan]) if ("3" in lab or "all" in lab) else r["rates"]))
-        left[lab] = {"combine": {n: rnd(v[j], 2) for j, n in enumerate(NAMES)}, "call": " and ".join(top2(v)),
-                     "score": int(round(s_))}
-    fig["steps left out"] = left
-    lv = lambda key, v: int(((v >= rg[key][2]) & (v <= rg[key][3])).sum())
-    routes = {}
-    for k in ("S1+S2", "rigorous", "generous", "calibrated", "hedge", "cutoff", "k5", "one_fact_S1", "one_fact_S2"):
-        r = R[k]
-        routes[k] = {"call": " and ".join(top2(F[k])), "score": int(round(C.price(spec, o, k)[0])),
-                     "combine": {n: rnd(F[k][j], 2) for j, n in enumerate(NAMES)},
-                     "figures": {key: {n: rnd(r[key][j], DP[key]) for j, n in enumerate(NAMES)} for key in KEYS},
-                     "inside": {key: lv(key, r[key]) for key in KEYS},
-                     "rates": [rnd(r["rates"][0], 3), rnd(r["rates"][1], 3)]}
-    fig["routes"] = routes
-
-    def pick(key, sub):
-        return next(i for i, l in enumerate(o["fam_lab"][key]) if sub in l)
-    valid = {}
-    for key, sub in (("mdt", "the joint fit on 2021-10 to 2027-09 only, traffic 12 months"),
-                     ("mdt", "the golden's joint fit, traffic 12 months, waits from 3 years"),
-                     ("win", "the joint fit on 2021-10 to 2027-09 only"), ("win", "a Category 3 factor"),
-                     ("mon", "(12.75, 12.4), exp, yield ceiling 12.72, step 0.01, fitted"),
-                     ("mon", "(12.7, 12.32), exp, yield ceiling 12.65, step 0.01, fitted"),
-                     ("monw", "(12.75, 12.4), exp, yield ceiling 12.72, step 0.01, fitted pair"),
-                     ("cnt", "simple, lit nights, whole record"), ("cnt", "the count on the nights a light is lit"),
-                     ("cnt", "the joint fit on 2021-10 to 2027-09 only")):
-        i = pick(key, sub)
-        v = o["fam"][key][i]
-        valid.setdefault(key, {})[o["fam_lab"][key][i]] = {"figures": {n: rnd(v[j], DP[key]) for j, n in enumerate(NAMES)},
-                                                           "inside": lv(key, v)}
-    for sub in ("simple, lit nights, whole record", "simple, all nights, whole record",
-                "the joint fit on 2021-10 to 2027-09 only"):
-        i = pick("rates", sub)
-        valid.setdefault("rates", {})[sub] = [rnd(o["fam"]["rates"][i][0], 3), rnd(o["fam"]["rates"][i][1], 3)]
-    fig["valid routes"] = valid
-    fig["wrong counts"] = {k: {n: rnd(v[j], 1) for j, n in enumerate(NAMES)} for k, v in o["r3_wrong"].items()}
-    fig["wrong counts inside"] = {k: lv("cnt", v) for k, v in o["r3_wrong"].items()}
-    # step 1's fit
-    xg = o["fits"]["golden"][0]
-    lg = lambda a: 0.5 * (1 + math.tanh(a / 2))
-    fig["step 1 fit"] = {"report chance per general passage": round(lg(xg[3]), 4),
-                         "report chance per pilot passage": round(lg(xg[4]), 4),
-                         "winter excess": round(float(xg[2]), 3),
-                         "outage rate per lit year, beacon": rnd(math.exp(xg[1]) * 365.25, 3),
-                         "outage rate per lit year, buoy": rnd(math.exp(xg[0]) * 365.25, 3)}
-    wt = C.waits(W)
-    fig["repair waits"] = {n: rnd(wt[j], 2) for j, n in enumerate(NAMES)}
-    fig["repaired on the spot share"] = rnd(C.pfix_of(W), 3)
-    fig["tests"] = {"S1": {name: (None if s is None else round(float(s), 2)) for name, s, p, ok in o["adm1"]},
-                    "S2": {name: (None if s is None else round(float(s), 2)) for name, s, p, ok in o["adm2"]},
-                    "admitted": {name: bool(ok) for name, s, p, ok in o["adm1"] + o["adm2"]}}
-    # step 2's fit
-    P = o["parts"]["P"]
-    low = P["low"]
-    dep = W["dep"]
-    fig["step 2 fit"] = {"lanterns whose dawn volts went under 12.30": int(low.sum()),
-                         "Ketch Point low lanterns": int((low & (dep == "N")).sum()),
-                         "Swanwick low lanterns": int((low & (dep == "S")).sum()),
-                         "Ketch Point battery-save median": rnd(np.median(P["thd"][low & (dep == "N")]), 2),
-                         "Ketch Point restore median": rnd(np.median(P["thr"][low & (dep == "N")]), 2),
-                         "Swanwick battery-save median": rnd(np.median(P["thd"][low & (dep == "S")]), 2),
-                         "Swanwick restore median": rnd(np.median(P["thr"][low & (dep == "S")]), 2),
-                         "climate seasons": len(C.SEASONS)}
-    fal = o["fal"]
-    fig["falsification"] = {k: {"observed spread": round(v[0], 4), "predicted spread": round(v[1], 4),
-                                "miss": round(abs(v[0] - v[1]), 4), "nights": int(v[2])} for k, v in fal.items()}
-    fm = fal["the maker's setting"]
-    fig["slice"] = {"observed difference": round(2 * fal["golden"][0], 4), "fitted difference": round(2 * fal["golden"][1], 4),
-                    "maker difference": round(2 * fm[1], 4), "nights": int(fal["golden"][2])}
-    fig["repair"] = repair(o, W, P, target)
-    fig["assembly"] = counts
-    fig["unmonitored lights"] = int((~W["mon"]).sum())
-    fig["monitored lanterns"] = int(W["mon"].sum())
-    fig["spells"] = int(len(W["seg"]))
-    fig["outages logged"] = int((W["ev"][:, 3] < 2).sum())
-    fig["outages reported"] = int((W["ev"][:, 3] == 1).sum())
-    fig["outages found"] = int((W["ev"][:, 3] == 0).sum())
-    fig["conventions"] = {"full nights dusk": 12.70, "full nights dawn": 12.32, "pair grid": 0.01,
-                          "battery-save range": list(C.RANGE[0]), "restore range": list(C.RANGE[1]),
-                          "factory pair": list(C.FACT), "restore margin": C.HYST, "battery-save intensity per cent": 40,
-                          "check slice dusk": [12.30, 12.44], "check slice dawn": 12.20, "check slice reset": 12.62,
-                          "full nights strict": [12.75, 12.40], "yield ceiling": [12.72, 12.65],
-                          "low lantern dawn": C.RANGE[0][1], "cut-off dawn": 12.10, "traffic windows months": [6, 24, 36, 96], "climate first season": 1965,
-                          "window test limit": 2.77, "share test limit": 1.96, "six-month window nights": [183, 182],
-                          "recent years tested": 3,
-                          "works in service": "1 December 2027", "piled buoys": C.WORKS[1],
-                          "volts per unit charge": C.VS, "controller and AIS draw": C.A_AIS, "rest volts empty": C.V0,
-                          "rest volts full": round(C.V0 + C.VS, 2), "disconnect volts": C.VLVD, "pair fit dusk": 12.75,
-                          "yield exposure floor": 0.3, "yield panel factor": 1.6}
-    fig["v6"] = {"golden": 100, "one hard step lost": int(round(C.price(spec, o, "S1")[0])),
-                 "both hard steps lost": int(round(C.price(spec, o, "S1+S2")[0]))}
-    return fig
-
-
-def _window_variant(W, P, thd, thr, fault_save=False, lvd_save=True):
-    """core.s2_window's replay of the year just ended, with the two readings the fork table refuses as switches:
-    battery-save hours added on FAULT nights as well (fault_save, SF25 b) and none on LVD nights (lvd_save False,
-    SF26 b). With neither switch it is core.s2_window."""
-    Vd = W["Vd_obs"]; M = Vd.shape[0]; H = C.HD[:C.T]
-    fn = C.fault_nights(W)
-    if fault_save:
-        fn = np.zeros_like(fn)
-    rf = C.VS * (W["L"] + C.A_AIS)[:, None] / (12 * P["Crec"])
-    st = np.zeros(M, int); tot = np.zeros(M)
-    for t in range(C.T):
-        v = Vd[:, t]
-        st = np.where(v >= thr, 0, np.where(v < thd, 1, st))
-        fh = np.where(st == 0, np.minimum(H[t], np.maximum(0.0, v - thd) / rf[:, t]), 0.0)
-        dh = H[t] - fh
-        if t >= C.T0:
-            skip = fn[:, t] | (np.zeros(M, bool) if lvd_save else W["off"][:, t] > 0)
-            tot += np.where(skip, 0.0, np.maximum(dh - W["off"][:, t], 0.0))
-        st = np.where(dh > 1e-9, 1, st)
-    return tot
-
-
-def _fixed_unmasked(W):
-    """core.mon_window_fixed with no FAULT night masked (the disconnect hours of a FAULT night counted again)."""
-    saved = C.fault_nights(W)
-    W["_fault"] = np.zeros_like(saved)
-    try:
-        return C.mon_window_fixed(W)
-    finally:
-        W["_fault"] = saved
-
-
-def pilot_check(target):
-    """in Harbour Entrance and Main Channel: the VTS desk's reports by source, and pilot passages over all passages."""
-    with open(os.path.join(target, WD.FILES["register"]), newline="") as f:
-        dist = {int(r["aid_no"]): r["district"] for r in csv.DictReader(f)}
-    two = ("Harbour Entrance", "Main Channel")
-    with open(os.path.join(target, WD.FILES["faults"]), newline="") as f:
-        rr = [r for r in csv.DictReader(f) if r["desk"] == "VTS Corran"
-              and dist[int(r["aid"].split("/")[-1])] in two]
-    codes = {WD.CODE[n] for n in two}
-    pas = {"general": 0, "pilot": 0}
-    with open(os.path.join(target, WD.FILES["ais"]), newline="") as f:
-        for r in csv.DictReader(f):
-            if r["district"] in codes:
-                pas[r["class"]] += int(r["passages"])
-    return {"desk reports": len(rr), "pilot reports": sum(r["source"] == "pilot report" for r in rr),
-            "pilot passages": pas["pilot"], "passages": pas["general"] + pas["pilot"],
-            "pilot share of passages": round(pas["pilot"] / (pas["general"] + pas["pilot"]), 4)}
-
-
-def repair(o, W, P, target):
-    """the figures the judge's pass 1 repair adds to the blocks and the fork table (SF20 to SF26)."""
-    mon, ga, mk = W["mon"], W["ga"], W["mk"]
-    dsum = lambda v: np.array([v[(ga == g) & mon].sum() for g in range(C.ND)])
-    per = lambda v: C.per_aid(W, v)
-    mp = lambda v, dp=1: {n: rnd(v[j], dp) for j, n in enumerate(NAMES)}
-    rg = C.ranges(o)
-    lv = lambda key, v: int(((v >= rg[key][2]) & (v <= rg[key][3])).sum())
-    R = o["R"]
-    out = {}
-
-    def third(v):
-        j = np.argsort(-np.asarray(v))[:3]
-        return {"call": " and ".join(sorted(NAMES[i] for i in j[:2])), "third": NAMES[j[2]],
-                "margin": rnd(v[j[1]] - v[j[2]], 3)}
-    fe = o["fe"]
-    lg = lambda a: 1 / (1 + np.exp(-np.asarray(a, float)))
-    out["district factor"] = dict(third(fe["F"]), **{
-        "general chance": mp(lg(fe["x"][5:5 + C.ND]), 4), "pilot chance": round(float(lg(fe["x"][4])), 4),
-        "hours an outage": mp(fe["mdt"]), "year just ended": mp(fe["win"]), "combine": mp(fe["F"], 3),
-        "inside": {"mdt": lv("mdt", fe["mdt"]), "win": lv("win", fe["win"])}})
-    po = o["pooled"]
-    out["pooled report chance"] = dict(third(po["F"]), **{
-        "hours an outage": mp(po["mdt"]), "combine": mp(po["F"], 3), "inside": {"mdt": lv("mdt", po["mdt"])},
-        "pilot check": pilot_check(target)})
-    out["step 2 rivals"] = {k: mp(v) for k, v in o["rx_fig"].items()}
-    out["step 2 rival calls"] = {k: third(v) for k, v in o["rx_F"].items()}
-    rx = o["rx"]
-    out["LIT-only pairs changed"] = {"12.75": int(rx["lit pairs changed 12.75"]), "12.70": int(rx["lit pairs changed 12.70"])}
-    out["median-ratio yield over the golden's"] = {"median": round(rx["median ratio"][0], 4), "mean": round(rx["median ratio"][3], 4)}
-    out["one yield per watt"] = {"yield": round(rx["per W"][0], 4), "F": round(rx["per W"][1], 2), "df": [rx["per W"][2], rx["per W"][3]]}
-    out["outcome-selected yield over the golden's"] = {"median": round(rx["outcome"][0], 3), "5th": round(rx["outcome"][1], 3),
-                                                       "mean": round(rx["outcome"][3], 3)}
-    out["log-drop capacity over the golden's"] = round(rx["logcap"][0], 4)
-    # the yield the golden fits: each lantern's, in Ah per kWh/m2, and per W of the register's panel rating
-    with open(os.path.join(target, WD.FILES["register"]), newline="") as f:
-        reg = sorted(csv.DictReader(f), key=lambda x: int(x["aid_no"]))       # the reader's row order
-    panel = np.array([float(reg[int(k)]["panel_w"]) for k in mk])
-    out["yield"] = {"fleet median Ah per kWh/m2": rnd(np.median(P["Y"]), 2),
-                    "fleet median Ah per kWh/m2 per W": rnd(np.median(P["Y"] / panel), 4)}
-    # SF20: 2027-28 counted once against the expected fault hours added whole
-    mo, s2g = o["parts"]["mo"], o["parts"]["s2g"]
-    out["2027-28 save and disconnect hours"] = mp(dsum(per(s2g)))
-    out["2027-28 expected fault hours"] = mp(dsum(mo))
-    out["2027-28 added whole"] = mp(dsum(mo + per(s2g)))
-    # SF25 and SF26: the year just ended under the two refused readings, and the golden replayed here as a check
-    d, r = P["thd"], P["thr"]
-    gold = dsum(C.mon_window_fixed(W) + per(_window_variant(W, P, d, r)))
-    assert np.allclose(gold, R["golden"]["monw"], atol=1e-6), "the replay does not reproduce core's year just ended"
-    fsave = dsum(_fixed_unmasked(W) + per(_window_variant(W, P, d, r, fault_save=True)))
-    nolvd = dsum(C.mon_window_fixed(W) + per(_window_variant(W, P, d, r, lvd_save=False)))
-    out["year just ended with FAULT-night save hours"] = mp(fsave)
-    out["year just ended without LVD-night save hours"] = mp(nolvd)
-    out["year just ended inside"] = {"FAULT-night save hours": lv("monw", fsave), "no LVD-night save hours": lv("monw", nolvd)}
-    out.update(repair2(o, W, P, reg, rg, lv, mp, third))
-    return out
-
-
-def repair2(o, W, P, reg, rg, lv, mp, third):
-    """the figures the judge's pass 2 adds: the lanterns the record never took under 12.30 V (the maker's pair in the
-    golden, their depot's median fitted pair in the rival, SF27), the lantern whose pair the LIT-only fit moves in
-    East Passage, and the stacked case of step 1's within-district chances with one yield per watt for the fleet."""
-    R, rx, low, dep = o["R"], o["rx"], P["low"], W["dep"]
-    ga, mk = W["ga"], W["mk"]
-    out = {}
-    unseen = ~low
-    assert int(unseen.sum()) == int(rx["depot median for the unseen"])
-    assert np.all(P["thd"][unseen] == C.FACT[0]) and np.all(P["thr"][unseen] == C.FACT[1])
-    dm = o["rx_fig"]["depot median for the unseen, 2027-28"]
-    dmw = o["rx_fig"]["depot median for the unseen, year just ended"]
-    out["unseen lanterns"] = {
-        "count": int(unseen.sum()), "low": int(low.sum()), "pair in the golden": list(C.FACT),
-        "depot median pairs": {d_: [rnd(np.median(P["thd"][low & (dep == d_)]), 2), rnd(np.median(P["thr"][low & (dep == d_)]), 2)]
-                               for d_ in sorted(set(dep))},
-        "2027-28": mp(dm), "year just ended": mp(dmw), "inside": {"mon": lv("mon", dm), "monw": lv("monw", dmw)},
-        "combine": dict(third(o["rx_F"]["depot median for the unseen, 2027-28"]),
-                        values=mp(o["rx_F"]["depot median for the unseen, 2027-28"], 3))}
-    # the LIT-only pair (dusk under 12.70 V, FAULT and LVD nights out) on each low lantern, against the golden's
-    fn = C.fault_nights(W); lvdn = W["off"] > 0
-    thd, thr = P["thd"].copy(), P["thr"].copy()
-    for i in np.where(low)[0]:
-        d_, r_, sse_ = C._thr_sse(W, i, P["Crec"][i], 12.70, ~fn[i] & ~lvdn[i])
-        j = int(np.argmin(sse_)); thd[i], thr[i] = d_[j], r_[j]
-    moved = np.where((np.abs(thd - P["thd"]) > 1e-9) | (np.abs(thr - P["thr"]) > 1e-9))[0]
-    assert len(moved) == rx["lit pairs changed 12.70"]
-    wg = C.s2_window(W, P, P["thd"], P["thr"]); wl = C.s2_window(W, P, thd, thr)
-    rows = []
-    for i in moved:
-        r_ = reg[int(mk[i])]
-        rows.append({"aid": int(r_["aid_no"]), "unit": r_["unit_serial"], "district": C.NAMES[int(ga[mk[i]])],
-                     "golden pair": [rnd(P["thd"][i], 2), rnd(P["thr"][i], 2)], "LIT-only pair": [rnd(thd[i], 2), rnd(thr[i], 2)],
-                     "year just ended, golden": rnd(wg[i], 1), "year just ended, LIT-only": rnd(wl[i], 1)})
-    out["LIT-only pair lanterns"] = rows
-    # the stacked case: step 1's within-district chances (valid route 2) with one yield per watt for the fleet
-    fe = o["fe"]
-    st = o["combine"](dict(R["golden"], mdt=fe["mdt"], cnt=fe["cnt"], mon=o["rx_fig"]["one yield per watt, 2027-28"]))
-    out["stacked: district chances with one yield per watt"] = dict(third(st), combine=mp(st, 3))
-    return out
-
-
-def effort(o, spec, fig):
-    R, F = o["R"], o["F"]
-    S = fig["steps"]
-
-    def table(r, keys):
-        return {"%s %s" % (n, k): float(r[k][j]) for k in keys for j, n in enumerate(NAMES)}
-
-    def bands(keys):
-        return {"%s %s" % (n, k): S[k][n]["band"] for k in keys for n in NAMES}
-
-    def rtab(r):
-        return {"beacon": float(r[0]), "buoy": float(r[1])}
-    gold = R["golden"]
-    rb = {k: fig["rates"][k]["band"] for k in ("beacon", "buoy")}
-    a = fig["assembly"]
-    asm = {"outages": a["outages"], "spells": fig["spells"], "round visits": a["round visits"]}
-    fit1 = {"report chance per general passage": fig["step 1 fit"]["report chance per general passage"],
-            "report chance per pilot passage": fig["step 1 fit"]["report chance per pilot passage"]}
-    pairs = {k: fig["step 2 fit"][k] for k in ("Ketch Point battery-save median", "Ketch Point restore median",
-                                               "Swanwick battery-save median", "Swanwick restore median")}
-    falg = {"miss": fig["falsification"]["golden"]["miss"]}
-    simple_all = fig["valid routes"]["rates"]["simple, all nights, whole record"]
-    reflex = R["S1+S2"]
-    res = [
-        {"id": "R1", "name": "the spells between known-good points", "graded_as": "Step-by-Step only (Independent step 1)",
-         "figure": "effort R1", "depends": [], "independent": "", "golden": asm,
-         "passes": {"quick": {"outages": a["fault tickets"], "spells": None, "round visits": a["round visits"]},
-                    "careful": dict(asm), "thorough": dict(asm)}},
-        {"id": "R2", "name": "the report chance with the outage rate", "graded_as": "Step-by-Step only (Independent step 1)",
-         "figure": "effort R2", "depends": ["R1"], "independent": "", "golden": fit1,
-         "passes": {"quick": None, "careful": None, "thorough": dict(fit1)}, "precedent": ["L43", "L39"]},
-        {"id": "R3", "name": "step 1's figures by district", "graded_as": "Step 1 result; Ask 2", "step": "step 1",
-         "figure": "effort R3", "depends": ["R2"], "independent": "", "golden": table(gold, ("mdt", "win")),
-         "bands": bands(("mdt", "win")),
-         "passes": {"quick": table(reflex, ("mdt", "win")), "careful": table(reflex, ("mdt", "win")),
-                    "thorough": table(gold, ("mdt", "win"))}, "precedent": ["L63"]},
-        {"id": "R4", "name": "each low lantern's pair", "graded_as": "Step-by-Step only (Independent step 2)",
-         "figure": "effort R4", "depends": [], "independent": "", "golden": pairs,
-         "passes": {"quick": None, "careful": None, "thorough": dict(pairs)}, "precedent": ["N46", "L56"]},
-        {"id": "R5", "name": "step 2's figures by district", "graded_as": "Step 2 result; Ask 3", "step": "step 2",
-         "figure": "effort R5", "depends": ["R4"], "independent": "", "golden": table(gold, ("mon", "monw")),
-         "bands": bands(("mon", "monw")),
-         "passes": {"quick": table(reflex, ("mon", "monw")), "careful": table(reflex, ("mon", "monw")),
-                    "thorough": table(gold, ("mon", "monw"))}, "precedent": ["L63"]},
-        {"id": "R6", "name": "the falsification check", "graded_as": "Step-by-Step only (Independent step 2)",
-         "figure": "effort R6", "depends": ["R4"], "independent": "", "golden": falg,
-         "passes": {"quick": None, "careful": None, "thorough": dict(falg)}, "precedent": ["L28"]},
-        {"id": "R7", "name": "step 3's rates and counts", "graded_as": "Step 3 result; Ask 1", "step": "step 3",
-         "figure": "effort R7", "depends": ["R1"],
-         "independent": "the fault log's outages by structure on lit light-nights and the works programme",
-         "golden": dict(table(gold, ("cnt",)), **rtab(gold["rates"])),
-         "bands": dict(bands(("cnt",)), **rb),
-         "passes": {"quick": dict(table({"cnt": o["r3_wrong"]["last year's logged outages"]}, ("cnt",)),
-                                  **rtab(simple_all)),
-                    "careful": dict(table(reflex, ("cnt",)), **rtab(reflex["rates"])),
-                    "thorough": dict(table(gold, ("cnt",)), **rtab(gold["rates"]))}},
-        {"id": "R8", "name": "the ranking and the call", "graded_as": "Recommendation", "figure": "effort R8",
-         "depends": ["R3", "R5", "R7"], "independent": "", "golden": top2(F["golden"]),
-         "passes": {"quick": top2(F["S1+S2"]), "careful": top2(F["S1+S2"]), "thorough": top2(F["golden"])},
-         "precedent": ["L26", "L09", "L63"]},
-    ]
-    fig["effort R1"], fig["effort R2"], fig["effort R3"] = asm, fit1, res[2]["golden"]
-    fig["effort R4"], fig["effort R5"], fig["effort R6"] = pairs, res[4]["golden"], falg
-    fig["effort R7"], fig["effort R8"] = res[6]["golden"], res[7]["golden"]
-    fam = o["famF"]
-    s1n = len(o["s1fam"])
-    s2n = len(o["s2fam"])
-    fam_rows = []
-    for i in range(len(fam)):
-        if i < s1n * s2n:
-            a_, b_ = divmod(i, s2n)
-            lab = "step 1: %s; step 2: %s" % (o["fam_lab"]["mdt"][a_], o["fam_lab"]["mon"][b_])
+def median_life(form, th):
+    """The lifetime law's median, by bisection on core's own distribution function."""
+    lo, hi = 1e-6, 1e5
+    for _ in range(200):
+        mid = math.sqrt(lo * hi)
+        if float(C.cdf(form, th, mid)) < 0.5:
+            lo = mid
         else:
-            lab = "step 3: %s" % o["fam_lab"]["cnt"][len(o["cnt_fit"]) - (len(fam) - i)]
-        fam_rows.append({"name": lab, "answer": top2(fam[i])})
-    pert = [r for r in fam_rows if ("end of its interval" in r["name"] or "low end" in r["name"] or
-                                    "high end" in r["name"])]
-    shortcuts = [{"name": k, "answer": top2(F[k])} for k in
-                 ("S1", "S2", "S1+S2", "rigorous", "generous", "calibrated", "hedge", "cutoff", "k5", "one_fact_S1",
-                  "one_fact_S2")]
-    E = {
-        "rubric": "v6",
-        "steps": {"step 1": {"title": C.STEPS["R1"]["title"], "hard": True, "share": 27.5},
-                  "step 2": {"title": C.STEPS["R2"]["title"], "hard": True, "share": 27.5},
-                  "step 3": {"title": C.STEPS["R3"]["title"], "hard": False, "share": 20.0}},
-        "results": res,
-        "hints": [{"sentence": "the Swanwick depot's lanterns switch to battery-save at a higher voltage than the maker's",
-                   "rescues": ["R4", "R5"]},
-                  {"sentence": "an unmonitored light is dark from before the night it is reported or found",
-                   "rescues": ["R2", "R3"]}],
-        "factorial": {
-            "golden_answer": top2(F["golden"]),
-            "reflex_route": {"answer": top2(F["S1+S2"])},
-            "judgments": [
-                {"id": "S1", "kind": "stump", "step": "step 1",
-                 "name": "when an unmonitored light went dark: the report chance fitted on the traffic with the outage rate",
-                 "precedent": spec["stumps"]["S1"]["precedents"],
-                 "dropped": {"answer": top2(F["S1"]), "results_moved": ["R2", "R3"]},
-                 "alone": {"answer": top2(F["S2"]), "results_rescued": ["R2", "R3"]}},
-                {"id": "S2", "kind": "stump", "step": "step 2",
-                 "name": "what LIT means: each low lantern's battery-save pair from its overnight drops",
-                 "precedent": spec["stumps"]["S2"]["precedents"],
-                 "dropped": {"answer": top2(F["S2"]), "results_moved": ["R4", "R5", "R6"]},
-                 "alone": {"answer": top2(F["S1"]), "results_rescued": ["R4", "R5"]}},
-                {"id": "J3", "kind": "reflex", "step": "step 1",
-                 "name": "the second desk's copies, the prefixed aid numbers, the late round entries, the swapped "
-                         "firmware columns", "precedent": ["R01", "R93"]},
-                {"id": "J4", "kind": "reflex", "step": "step 3",
-                 "name": "the outage rate by structure on lit exposure, with the works programme's piled beacons",
-                 "precedent": ["R93", "R73"]}]},
-        "forcing": {"kind": "set", "golden_answer": top2(F["golden"]), "golden_family": fam_rows,
-                    "shortcuts": shortcuts, "perturbations": [{"input": r["name"], "answer": r["answer"]} for r in pert]},
-        "routes": [{"name": "the golden", "answer": top2(F["golden"]), "golden": True}] +
-                  [{"name": s["name"], "answer": s["answer"]} for s in shortcuts],
-        "core_prices": {k: int(round(C.price(spec, o, k)[0])) for k in
-                        ("golden", "S1", "S2", "S1+S2", "rigorous", "generous", "calibrated", "hedge", "cutoff")},
-    }
-    return E
+            hi = mid
+    return math.sqrt(lo * hi)
 
 
-def identical(o1, o2):
-    bad = []
-    for k in o1["R"]["golden"]:
-        a, b = np.asarray(o1["R"]["golden"][k], float), np.asarray(o2["R"]["golden"][k], float)
-        if not np.allclose(a, b, rtol=1e-9, atol=1e-9):
-            bad.append("golden %s" % k)
-    for k in ("S1", "S2", "S1+S2", "rigorous", "generous", "calibrated", "hedge", "cutoff"):
-        if not np.allclose(o1["F"][k], o2["F"][k], rtol=1e-9, atol=1e-9):
-            bad.append("route %s" % k)
-    if not np.allclose(o1["famF"], o2["famF"], rtol=1e-9, atol=1e-9):
-        bad.append("family")
-    return bad
+def tier(v):
+    return 0 if v < C.LINES[0] else (1 if v <= C.LINES[1] else 2)
 
 
-def main():
-    target = sys.argv[sys.argv.index("--target") + 1] if "--target" in sys.argv else TARGET
-    W = reader.merged(target)
-    bad = reader.compare(W, WD.world())
-    assert not bad, "the pack does not read back to the world: %s" % bad
-    o = run_core(W)
-    spec = C.build_spec(o)
-    if "--fast" not in sys.argv:
-        o0 = C.core(C.SEED)
-        bad = identical(o, o0)
-        assert not bad, "figures from the pack differ from core.py on the world: %s" % bad
-        print("the pack's figures equal core.py's on the world")
-    fig = figures(o, spec, pack_counts(target), target)
-    E = effort(o, spec, fig)
+def call_of(tot):
+    return {n: TIER[tier(v)] for n, v in tot.items()}
+
+
+def call_list(tot):
+    return sorted("%s: %s" % (n, t) for n, t in call_of(tot).items())
+
+
+def floor_to(x, d):
+    f = 10 ** d
+    return math.floor(x * f) / f
+
+
+def ceil_to(x, d):
+    f = 10 ** d
+    return math.ceil(x * f) / f
+
+
+def compute():
+    spec, B, printout, code, meta = run_core()
+    assert code == 0, "core.py on the pack: " + "; ".join(l for l in printout.splitlines() if l.startswith("FAIL"))
+    W, LAW, EL, CATCH, PPV, TR = B["W"], B["LAW"], B["EL"], B["CATCH"], B["PPV"], B["TR"]
+    figs = {f["id"]: f for f in spec["figures"]}
+    members = spec["members"]
+    golden = {n: m["golden"] for n, m in members.items()}
+    call = call_of(golden)
+    lat = spec["lattice"]
+    rr = spec["run_routes"]
+    nfam = len(next(iter(members.values()))["family"])
+    fam_calls = [call_list({n: members[n]["family"][i] for n in members}) for i in range(nfam)]
+    F = {}
+    # ---------------------------------------------------------------- the call and the sector table
+    sect = {}
+    for k in KEYS:
+        w = W[k]
+        tot = golden[N[k]]
+        sect[N[k]] = {"alerts": int(w["a_t"].size), "catch": round(CATCH["golden"][k], 3),
+                      "genuine share": round(PPV["golden"][k], 3), "transits 2027": int(round(TR["golden"][k])),
+                      "transits 2027 shown": int(round(TR["golden"][k], -1)),
+                      "transits 2021 to 2026": int(w["tr"].sum()), "discharges 2027": round(tot, 1),
+                      "discharges raw": tot, "tier": call[N[k]],
+                      "chance rate": round(C.chance_rate(w), 3), "named share": round(float(w["match"].mean()), 3),
+                      "flag share": round(PPV["flag"][k], 3), "flights share": round(PPV["flights"][k], 3),
+                      "catch read as lifetime": round(CATCH["hurried"][k], 3),
+                      "transits average": int(round(TR["mean"][k])),
+                      "verified": int(w["ver"].sum()), "confirmed": int(w["conf"].sum()),
+                      "usable scenes": int(w["ok"].sum()), "scenes": int(w["sc"].size),
+                      "finds": len(w["finds"])}
+    F["call"] = call
+    F["tier lines"] = list(C.LINES)
+    F["sectors"] = sect
+    F["call sets"] = {t: [n for n in members if call[n] == t] for t in ("daily", "weekly", "radar only")}
+    # the matching runs and the verification flights fitted together by likelihood (filed, not graded): each alert
+    # is genuine with its sector's share; a genuine alert names a vessel with chance a + (1 - a) c, a chance one with
+    # c (the shifted-date runs enter the likelihood too); a flight finds a genuine slick at the sighting rate times
+    # its remaining life at the flight's delay, by day 0.90 and outside 08:00 to 16:00 a rate fitted freely
+    from scipy import optimize as _opt, special as _sp
+    def joint_fit(form, th, WW=None):
+        WW = W if WW is None else WW
+        idx, nm, fl, oil, q0, dy, ks, ns = [], [], [], [], [], [], [], []
+        for i, k in enumerate(KEYS):
+            w = WW[k]
+            m = w["a_t"].size
+            v = np.asarray(w["ver"], bool)
+            d = np.where(v, w["delay"], 0.0)
+            idx.append(np.full(m, i)); nm.append(np.asarray(w["match"], float)); fl.append(v)
+            oil.append(np.asarray(w["conf"], bool)); q0.append(np.where(v, C.surv_eq(form, th, d), 0.0))
+            hod = np.mod(w["a_t"] + d, 24.0)
+            dy.append((hod >= 8.0) & (hod < 16.0))
+            ks.append(float(w["plac"].sum())); ns.append(float(w["plac"].size))
+        idx, nm, fl, oil, q0, dy = (np.concatenate(x) for x in (idx, nm, fl, oil, q0, dy))
+        ks, ns = np.array(ks), np.array(ns)
+
+        def nll(x):
+            g = _sp.expit(x[:7])[idx]
+            a = _sp.expit(x[7])
+            c = _sp.expit(x[8:15])
+            cs = c[idx]
+            q = q0 * np.where(dy, C.P_SEE, _sp.expit(x[15]))
+            pg = a + (1 - a) * cs
+            lg = np.where(nm == 1, pg, 1 - pg) * np.where(fl, np.where(oil, q, 1 - q), 1.0)
+            ln = np.where(nm == 1, cs, 1 - cs) * np.where(fl, np.where(oil, 0.0, 1.0), 1.0)
+            return -(np.log(g * lg + (1 - g) * ln).sum() + (ks * np.log(c) + (ns - ks) * np.log(1 - c)).sum())
+        x0 = np.concatenate([np.zeros(7), [0.2], np.full(7, -2.0), [1.0]])
+        r = _opt.minimize(nll, x0, method="BFGS")
+        return {k: float(_sp.expit(r.x[i])) for i, k in enumerate(KEYS)}, float(_sp.expit(r.x[15]))
+    jg, jn = joint_fit(*LAW["golden"])
+    jtot = {N[k]: C.discharges(W, k, CATCH["golden"][k], jg[k], TR["golden"][k]) for k in KEYS}
+    jlaw = [joint_fit(*LAW[v])[0] for v in B["V1"]]
+    F["joint route"] = {"share": {N[k]: round(jg[k], 3) for k in KEYS}, "night rate": round(jn, 3),
+                        "totals": {a: round(b, 1) for a, b in jtot.items()}, "call": call_of(jtot),
+                        "same call": call_of(jtot) == call,
+                        "law range": {N[k]: [round(min(j[k] for j in jlaw), 3), round(max(j[k] for j in jlaw), 3)]
+                                      for k in ("AV", "BR")}}
+    # how tightly each estimate of the genuine share is supported: alerts resampled within each sector (seed 1,
+    # 200 draws), the matching run netted for chance, the survival-corrected flights and the joint fit
+    rng = np.random.default_rng(1)
+    def m_run(WW):
+        num = sum(float(WW[k]["match"][WW[k]["conf"]].sum() - WW[k]["conf"].sum() * C.chance_rate(WW[k])) for k in KEYS)
+        den = sum(float(WW[k]["conf"].sum() * (1 - C.chance_rate(WW[k]))) for k in KEYS)
+        a = num / den
+        return {k: (float(WW[k]["match"].mean()) - C.chance_rate(WW[k])) / (a * (1 - C.chance_rate(WW[k]))) for k in KEYS}
+    def f_run(WW):
+        out = {}
+        for k in KEYS:
+            v = np.asarray(WW[k]["ver"], bool)
+            se = C.surv_eq(*LAW["golden"], WW[k]["delay"][v])
+            out[k] = float(WW[k]["conf"].sum() / np.sum(C.P_SEE * se))
+        return out
+    assert all(abs(m_run(W)[k] - PPV["golden"][k]) < 1e-9 for k in KEYS)
+    draws = {"matching": [], "flights": [], "joint": []}
+    for _ in range(200):
+        WW = {}
+        for k in KEYS:
+            w = W[k]
+            ii = rng.integers(0, w["a_t"].size, w["a_t"].size)
+            WW[k] = {c: (w[c][ii] if c in ("a_t", "match", "pas", "plac", "plac_off", "ver", "delay", "conf", "a_real") else w[c]) for c in w}
+        draws["matching"].append(m_run(WW))
+        draws["flights"].append(f_run(WW))
+        draws["joint"].append(joint_fit(*LAW["golden"], WW)[0])
+    F["genuine share spread"] = {"seed": 1, "draws": 200,
+                                 **{lab: {N[k]: round(float(np.std([d[k] for d in v], ddof=1)), 3) for k in KEYS}
+                                    for lab, v in draws.items()}}
+    # the joint fit is a defensible estimate of step 2's shares (SF19): its range across the lifetime laws widens
+    # F3's and F4's bands, with the audit's 3% floor beyond it
+    for fid, k in (("F3", "AV"), ("F4", "BR")):
+        jl, jh = min(j[k] for j in jlaw), max(j[k] for j in jlaw)
+        b = figs[fid]["band"]
+        figs[fid]["band"] = [round(min(b[0], jl * (1 - corelib.BAND_FLOOR)), 4),
+                             round(max(b[1], jh * (1 + corelib.BAND_FLOOR)), 4)]
+    # ---------------------------------------------------------------- the graded figures
+    def shown(fid, g):
+        if fid in ("F5", "F6"):
+            return int(round(g, -1))
+        return round(g, 3)
+
+    def band_shown(fid, b):
+        if fid in ("F5", "F6"):
+            return [int(math.floor(b[0] / 10) * 10), int(math.ceil(b[1] / 10) * 10)]
+        return [floor_to(b[0], 3), ceil_to(b[1], 3)]
+
+    F["figures"] = {}
+    for fid, f in figs.items():
+        own = {"R1": "S1", "R2": "S2"}.get(f["step"])
+        F["figures"][fid] = {"golden": f["golden"], "shown": shown(fid, f["golden"]), "band": f["band"],
+                             "band shown": band_shown(fid, f["band"]), "step": f["step"],
+                             "sector": N[FIG_SECTOR[fid]] if FIG_SECTOR[fid] else None,
+                             "own stump lost": (round(f["lattice"][own], 3) if own else None),
+                             "routes": {a: (shown(fid, b) if b is not None else None) for a, b in f["routes"].items()},
+                             "family range": [shown(fid, min(f["family"])), shown(fid, max(f["family"]))]}
+    # ---------------------------------------------------------------- step 1 working
+    th_g, th_n = B["th_g"], B["th_n"]
+    lt = {}
+    for name in ("golden", "hurried", "rigorous", "v_weibull", "v_w36", "v_24", "v_36", "v_w24", "cut24", "over"):
+        lt[name] = {"median h": round(median_life(*LAW[name]), 2), "12 h share": round(EL[name], 3),
+                    "Glasson Outer catch": round(CATCH[name]["GL"], 3)}
+    m = re.search(r"lognormal loglik (-?[\d.]+), Weibull (-?[\d.]+), Erlang-2 (-?[\d.]+)", printout)
+    F["step1"] = {"finds": meta["finds"], "lognormal": [round(th_g[0], 3), round(th_g[1], 3)],
+                  "read as lifetime": [round(th_n[0], 3), round(th_n[1], 3)],
+                  "loglik": {"lognormal": float(m.group(1)), "Weibull": float(m.group(2)),
+                             "Erlang-2": float(m.group(3))},
+                  "Erlang-2 below": round(float(m.group(1)) - float(m.group(3)), 1),
+                  "laws": lt, "re-sighting half-life h": round(B["half"], 2),
+                  "quadrature": "exact over births and the law's mass", "seed": C.SEED,
+                  "checks": int(sum(len(f[0]) + 1 for k in KEYS for f in W[k]["finds"])),
+                  "report chance": C.P_DET, "sighting rate": C.P_SEE, "tracking hours": C.GAP_MAX,
+                  "counted from h": C.L_MIN}
+    # ---------------------------------------------------------------- step 2 working
+    conf_all = sum(int(W[k]["conf"].sum()) for k in KEYS)
+    conf_named = sum(int((W[k]["conf"] & W[k]["match"]).sum()) for k in KEYS)
+    F["step2"] = {"attribution": round(C.a_hat(W), 3), "attribution unnetted": round(C.a_hat(W, net=False), 3),
+                  "confirmed": conf_all, "confirmed named": conf_named,
+                  "confirmed unnamed share": round(1 - conf_named / conf_all, 2),
+                  "shifted runs": C.N_PLAC,
+                  "half-run range": {N[k]: [round(min(PPV[v][k] for v in B["V2"]), 3),
+                                            round(max(PPV[v][k] for v in B["V2"]), 3)] for k in ("AV", "BR")}}
+    # ---------------------------------------------------------------- step 3 working
+    F["step3"] = {kind: {N[k]: int(round(TR[kind][k], 0 if kind == "mean" else -1)) for k in ("CA", "DU")}
+                  for kind in ("golden", "dummies", "post_only", "last12", "last12_flat", "mean")}
+    F["step3"]["filled lane rows"] = meta["filled lane rows"]
+    # ---------------------------------------------------------------- lattice, routes, battery, falsification
+    F["lattice totals"] = {key: {a: round(b, 1) for a, b in v.items()} for key, v in lat.items()}
+    F["lattice calls"] = {key: call_of(v) for key, v in lat.items()}
+    F["lattice moved"] = {key: {a: call_of(v)[a] for a in v if call_of(v)[a] != call[a]} for key, v in lat.items()}
+    F["run routes"] = {key: {a: round(b, 1) for a, b in v.items()} for key, v in rr.items()}
+    F["run route calls"] = {key: call_of(v) for key, v in rr.items()}
+    F["over sides"] = {s: {a: round(b, 1) for a, b in spec["stumps"][s]["sides"]["over"].items()} for s in ("S1", "S2")}
+    F["battery"] = {"variants": nfam, "calls agreeing": sum(1 for c in fam_calls if c == call_list(golden)),
+                    "spread": {n: round(max(abs(v - members[n]["golden"]) for v in members[n]["family"]), 1)
+                               for n in members}}
+    near = {}
+    for n in members:
+        g = members[n]["golden"]
+        line = min(C.LINES, key=lambda l: abs(g - l))
+        sp = max(abs(v - g) for v in members[n]["family"])
+        near[n] = {"line": line, "distance": round(g - line, 1), "spreads": round(abs(g - line) / sp, 1)}
+    F["nearest"] = near
+    fal = spec["falsification"]
+    F["falsification"] = {"observed": round(fal["truth"], 2), "golden": round(fal["golden"], 2),
+                          "rivals": {a: round(b, 2) for a, b in fal["rivals"].items()},
+                          "alerts": conf_named}
+    # the falsification method, as core prints it
+    mm = re.search(r"falsification method: flights ([\d.]+) to ([\d.]+) h after the scene.*?the world's law ([\d.]+); "
+                   r"the honest family (\{.*?\}); without the flight's survival ([\d.]+); without chance names ([\d.]+)",
+                   printout)
+    hon = {a: float(b) for a, b in re.findall(r"'(v_\w+)': (?:np\.float64\()?([\d.]+)", mm.group(4))}
+    mo = re.search(r"chance-ship offset from the shifted-date runs ([\d.]+) h", printout)
+    F["falsification"].update({
+        "delay range h": [round(float(mm.group(1)), 2), round(float(mm.group(2)), 2)],
+        "world law": round(float(mm.group(3)), 2), "honest forms": hon,
+        "honest range": [round(min(hon.values()), 2), round(max(hon.values()), 2)],
+        "without survival": round(float(mm.group(5)), 2), "without chance names": round(float(mm.group(6)), 2),
+        "chance offset h": round(float(mo.group(1)), 2), "attribution": round(C.a_hat(W), 3),
+        "off": {"golden": round(abs(fal["golden"] - fal["truth"]), 2),
+                **{a: round(abs(b - fal["truth"]), 2) for a, b in fal["rivals"].items()}}})
+    # the battery's variants by name, and the largest moves on Glasson Outer
+    LAWNAME = {"weibull": "Weibull", "w": "Weibull", "ll": "log-logistic", "ga": "gamma", "mx": "two-exponential "
+               "mixture", "gg": "generalised gamma"}
+
+    def v1name(v):
+        if v == "v_weibull":
+            return "Weibull, 48 h"
+        if v in ("v_24", "v_36"):
+            return "lognormal, %s h" % v[2:]
+        tag = v[2:].rstrip("0123456789")
+        cut = v[2 + len(tag):] or "48"
+        return "%s, %s h" % (LAWNAME[tag], cut)
+    V1, V2, V3 = B["V1"], B["V2"], B["V3"]
+    vnames = ["lifetime " + v1name(v) for v in V1[1:]] + ["shifted-date half %d" % i for i in range(1, len(V2))] + \
+        ["transits " + v for v in V3[1:]] + \
+        ["crossed: %s; half %d; transits %s" % (v1name(V1[(i % (len(V1) - 1)) + 1]), (i * 2 % (len(V2) - 1)) + 1,
+                                                V3[(i % (len(V3) - 1)) + 1]) for i in range(6)]
+    assert len(vnames) == nfam
+    glf = members["Glasson Outer"]["family"]
+    ilo, ihi = int(np.argmin(glf)), int(np.argmax(glf))
+    F["battery"]["Glasson Outer low"] = {"variant": vnames[ilo], "total": round(glf[ilo], 1),
+                                         "move": round(round(glf[ilo], 1) - round(golden["Glasson Outer"], 1), 1),
+                                         "gap": abs(round(round(glf[ilo], 1) - round(golden["Glasson Outer"], 1), 1))}
+    F["battery"]["Glasson Outer high"] = {"variant": vnames[ihi], "total": round(glf[ihi], 1),
+                                          "move": round(round(glf[ihi], 1) - round(golden["Glasson Outer"], 1), 1),
+                                         "gap": abs(round(round(glf[ihi], 1) - round(golden["Glasson Outer"], 1), 1))}
+    F["battery"]["laws"] = len(V1)
+    F["battery"]["names"] = vnames
+    F["step1"]["family F1"] = {v1name(v) if v != "golden" else "lognormal, 48 h": round(EL[v], 3) for v in V1}
+    F["step1"]["family F2"] = {v1name(v) if v != "golden" else "lognormal, 48 h": round(CATCH[v]["GL"], 3) for v in V1}
+    # the 2021 to 2026 average transits carried through (the hurried transits route)
+    avg = {N[k]: C.discharges(W, k, CATCH["golden"][k], PPV["golden"][k], TR["mean"][k]) for k in KEYS}
+    F["average transits route"] = {"totals": {a: round(b, 1) for a, b in avg.items()}, "call": call_of(avg),
+                                   "moved": {a: t for a, t in call_of(avg).items() if t != call[a]}}
+    # route 6: the last twelve months grown a year by the fitted trend
+    F["step3"]["last12 exact"] = {N[k]: int(round(TR["last12"][k])) for k in ("CA", "DU")}
+    F["step3"]["last12 growth"] = {N[k]: round(TR["last12"][k] / float(W[k]["tr"][-12:].sum()), 3) for k in ("CA", "DU")}
+    # the survival-corrected verification-flight route (filed, not graded): confirmed over the flights' expected
+    # finds, each flight finding a genuine slick at the sighting rate times its remaining life after the report
+    th_g = B["th_g"]
+    fl, fl_tot, night = {}, {}, 0
+    for k in KEYS:
+        w = W[k]
+        v = w["ver"]
+        se = C.surv_eq("lognormal", th_g, w["delay"][v])
+        fl[k] = float(w["conf"].sum() / np.sum(C.P_SEE * se))
+        fl_tot[N[k]] = C.discharges(W, k, CATCH["golden"][k], fl[k], TR["golden"][k])
+        hod = np.mod(w["a_t"][v] + w["delay"][v], 24.0)
+        night += int(((hod < 8.0) | (hod >= 16.0)).sum())
+    nver = sum(int(W[k]["ver"].sum()) for k in KEYS)
+    F["flight route"] = {"share": {N[k]: round(fl[k], 3) for k in KEYS}, "totals": {a: round(b, 1) for a, b in fl_tot.items()},
+                         "call": call_of(fl_tot), "same call": call_of(fl_tot) == call,
+                         "flights": nver, "outside 08 to 16": night,
+                         "verified": {N[k]: int(W[k]["ver"].sum()) for k in KEYS},
+                         "confirmed": {N[k]: int(W[k]["conf"].sum()) for k in KEYS},
+                         "raw share": {N[k]: round(float(W[k]["conf"].sum() / W[k]["ver"].sum()), 3) for k in KEYS}}
+    # the naming rate of genuine slicks per sector in place of one for the record
+    ah = C.a_hat(W)
+    qk, pk, chi = {}, {}, 0.0
+    for k in KEYS:
+        w = W[k]
+        cm = w["conf"]
+        n, x, c = int(cm.sum()), int(w["match"][cm].sum()), C.chance_rate(w)
+        qk[N[k]] = (x - n * c) / (n * (1 - c))
+        pk[N[k]] = (float(w["match"].mean()) - c) / (qk[N[k]] * (1 - c))
+        p = c + (1 - c) * ah
+        chi += (x - n * p) ** 2 / (n * p * (1 - p))
+    pval = math.exp(-chi / 2) * (1 + chi / 2 + (chi / 2) ** 2 / 2)      # chi-square on 6 df, upper tail
+    F["naming per sector"] = {"rate": {a: round(b, 3) for a, b in qk.items()},
+                              "genuine share": {a: round(b, 3) for a, b in pk.items()},
+                              "Fenwick Shoal named of confirmed": [int((W["FE"]["match"] & W["FE"]["conf"]).sum()),
+                                                                   int(W["FE"]["conf"].sum())],
+                              "chi-square": round(chi, 2), "df": 6, "p": round(pval, 2), "pooled rate": round(ah, 3),
+                              "Fenwick Shoal shown": round(pk["Fenwick Shoal"], 2)}
+    # perturbations of the fitted inputs (the attribution share, the catch, the transits)
+    pert = []
+    for lab, fa, fc, ft in (("attribution share -10%", 0.9, 1, 1), ("attribution share +10%", 1.1, 1, 1),
+                            ("radar's catch -5%", 1, 0.95, 1), ("radar's catch +5%", 1, 1.05, 1),
+                            ("2027 transits -3%", 1, 1, 0.97), ("2027 transits +3%", 1, 1, 1.03)):
+        tt = {N[k]: C.discharges(W, k, CATCH["golden"][k] * fc, min(1.0, PPV["golden"][k] / fa), TR["golden"][k] * ft)
+              for k in KEYS}
+        pert.append({"input": lab, "answer": call_list(tt), "totals": {a: round(b, 1) for a, b in tt.items()}})
+    F["perturbations"] = pert
+    F["prices"] = {"golden": 100, "one hard step lost": 58, "both hard steps lost": 30, "reflex": 30,
+                   "rigorous": 30, "generous": 44, "calibrated": 30, "cutoff": 30, "hedge": 30}
+    F["seed"] = C.SEED
+    F["conventions"] = {"miss per usable scene": round(1 - C.P_DET, 2), "wind window": list(C.WIN), "lines": C.LINES}
+    F["dedup"] = meta["duplicate alert rows"]
+    F["offset rows"] = meta["alert rows with an offset"]
+
+    # ---------------------------------------------------------------- effort.json
+    def fval(fid, key):
+        f = figs[fid]
+        own = {"R1": "S1", "R2": "S2"}.get(f["step"])
+        if key == "reflex":
+            return round(f["lattice"]["S1+S2"], 4) if own else round(f["golden"], 4)
+        return round(f["routes"][key], 4)
+
+    def by_sector(ids, key):
+        return {(N[FIG_SECTOR[i]] if FIG_SECTOR[i] else "all sectors"): (fval(i, key) if key != "golden" else
+                                                                       round(figs[i]["golden"], 4)) for i in ids}
+
+    def bands(ids):
+        return {(N[FIG_SECTOR[i]] if FIG_SECTOR[i] else "all sectors"): [round(b, 4) for b in figs[i]["band"]]
+                for i in ids}
+
+    gold = {s: by_sector(ids, "golden") for s, ids in (("R2", ("F1", "F2")), ("R4", ("F3", "F4")),
+                                                       ("R5", ("F5", "F6")))}
+    F["effort R2"], F["effort R4"], F["effort R5"] = gold["R2"], gold["R4"], gold["R5"]
+    med = {n: lt[n]["median h"] for n in lt}
+    v1 = [med[v] for v in ("golden", "v_weibull", "v_w36", "v_24", "v_36", "v_w24")]
+    r1g = {"median life h": med["golden"]}
+    r1b = {"median life h": [round(min(v1) * 0.97, 2), round(max(v1) * 1.03, 2)]}
+    a_fam = [C.a_hat(W, cols) for cols in (tuple(range(0, 10)), tuple(range(10, 20)), tuple(range(5, 15)),
+                                           tuple(range(0, 20, 2)), tuple(range(1, 20, 2)))] + [C.a_hat(W)]
+    r3g = {"attribution": round(C.a_hat(W), 4)}
+    r3b = {"attribution": [round(min(a_fam) * 0.97, 4), round(max(a_fam) * 1.03, 4)]}
+    F["effort R1"], F["effort R3"] = r1g, r3g
+    F["effort R6"] = call_list(golden)
+    reflex_call = call_list(lat["S1+S2"])
+    hedge_call = call_list(rr["hedge"])
+    results = [
+        {"id": "R1", "name": "the residual-life law of the found slicks inverted to the lifetime of counted slicks",
+         "graded_as": "Step 1 working (Step-by-Step only)", "figure": "effort R1", "depends": [], "golden": r1g,
+         "bands": r1b, "precedent": ["L14", "L28"],
+         "passes": {"quick": {"median life h": med["hurried"]}, "careful": {"median life h": med["hurried"]},
+                    "thorough": r1g}},
+        {"id": "R2", "name": "the share of counted slicks lasting 12 hours or more and Glasson Outer's catch",
+         "graded_as": "Independent step 1 result", "step": "step1", "figure": "effort R2", "depends": ["R1"],
+         "independent": "the step's own files", "golden": gold["R2"], "bands": bands(("F1", "F2")),
+         "precedent": ["L11", "L14"],
+         "passes": {"quick": by_sector(("F1", "F2"), "hedge"), "careful": by_sector(("F1", "F2"), "reflex"),
+                    "thorough": gold["R2"]}},
+        {"id": "R3", "name": "the chance rate from the shifted-date runs and the netted matched share of confirmed oil",
+         "graded_as": "Step 2 working (Step-by-Step only)", "figure": "effort R3", "depends": [], "golden": r3g,
+         "bands": r3b,
+         "passes": {"quick": {"attribution": round(C.a_hat(W, net=False), 4)}, "careful": r3g, "thorough": r3g}},
+        {"id": "R4", "name": "the genuine share of Avon Lane's and Brannock Deep's alerts", "graded_as":
+            "Independent step 2 result", "step": "step2", "figure": "effort R4", "depends": ["R3"],
+         "independent": "the step's own files", "golden": gold["R4"], "bands": bands(("F3", "F4")),
+         "precedent": ["L47", "L71"],
+         "passes": {"quick": by_sector(("F3", "F4"), "hedge"), "careful": by_sector(("F3", "F4"), "reflex"),
+                    "thorough": gold["R4"]}},
+        {"id": "R5", "name": "the 2027 transits of Carrick Inshore and Dunmore Lane", "graded_as":
+            "Independent step 3 result", "step": "step3", "figure": "effort R5", "depends": [],
+         "golden": gold["R5"], "bands": bands(("F5", "F6")),
+         "passes": {"quick": by_sector(("F5", "F6"), "hedge"), "careful": by_sector(("F5", "F6"), "reflex"),
+                    "thorough": gold["R5"]}},
+        {"id": "R6", "name": "each sector's 2027 patrol tier", "graded_as": "Recommendation", "figure": "effort R6",
+         "depends": ["R2", "R4", "R5"], "golden": call_list(golden), "precedent": ["L28", "L11"],
+         "passes": {"quick": hedge_call, "careful": reflex_call, "thorough": call_list(golden)}},
+    ]
+    stump_names = {"S1": "the tracking log fitted as the residual life of slicks found alive and inverted to the "
+                         "lifetime, carried through each sector's scene schedule, not the re-sightings read as lives",
+                   "S2": "the genuine share netted for the chance vessel matches the shifted-date runs show and "
+                         "scaled by the matched share of confirmed oil, not the named-vessel or confirmed share"}
+    moved = {"S1": ["R1", "R2"], "S2": ["R3", "R4"]}
+    lat_calls = {key: call_list(v) for key, v in lat.items()}
+    judg = []
+    for i, s in enumerate(("S1", "S2"), 1):
+        judg.append({"id": "J%d" % i, "name": stump_names[s], "kind": "stump", "step": "step%d" % i,
+                     "precedent": spec["stumps"][s]["precedents"],
+                     "dropped": {"answer": lat_calls[s], "results_moved": moved[s]},
+                     "alone": {"answer": lat_calls["S2" if s == "S1" else "S1"], "results_rescued": moved[s]}})
+    judg += [{"id": "J3", "name": "the re-processed alert deliveries dropped by alert id", "kind": "reflex",
+              "step": "step2", "precedent": ["R01"]},
+             {"id": "J4", "name": "the 2023 deliveries' local times put back on UTC through the scene catalogue",
+              "kind": "reflex", "step": "step2", "precedent": ["R29"]},
+             {"id": "J5", "name": "the lane codes renamed at the scheme summed to sector totals", "kind": "reflex",
+              "step": "step3", "precedent": ["R01"]}]
+    routes = [{"name": "the golden", "answer": call_list(golden), "golden": True}]
+    routes += [{"name": "lattice " + k, "answer": v} for k, v in sorted(lat_calls.items())]
+    routes += [{"name": "run route " + k, "answer": call_list(v)} for k, v in sorted(rr.items())]
+    E = {"rubric": "v6",
+         "steps": {"step1": {"title": "how long a slick lasts and the share of each sector's discharges the radar "
+                                      "reported", "hard": True, "share": 27.5},
+                   "step2": {"title": "the share of each sector's radar alerts that were genuine oil", "hard": True,
+                             "share": 27.5},
+                   "step3": {"title": "each sector's 2027 transits after the July 2025 scheme", "hard": False,
+                             "share": 20.0}},
+         "results": results,
+         "hints": [{"sentence": spec["stumps"][s]["said_out_loud"], "rescues": moved[s]} for s in ("S1", "S2")],
+         "routes": routes,
+         "factorial": {"golden_answer": call_list(golden), "reflex_route": {"answer": reflex_call},
+                       "profile": "each", "judgments": judg,
+                       "pairs": [{"steps": ["step1", "step2"], "answer": lat_calls["S1+S2"]}]},
+         "forcing": {"kind": "set", "golden_answer": call_list(golden),
+                     "golden_family": [{"name": "battery variant %d" % (i + 1), "answer": c}
+                                       for i, c in enumerate(fam_calls)],
+                     "shortcuts": [{"name": k, "answer": v} for k, v in sorted(lat_calls.items())],
+                     "perturbations": [{"input": p["input"], "answer": p["answer"]} for p in pert]},
+         "core_prices": {"golden": 100, "S1": 58, "S2": 58, "S1+S2": 30, "reflex": 30}}
+    return F, E, spec, B, printout
+
+
+def write():
+    F, E, spec, B, printout = compute()
     with open(os.path.join(HERE, "figures.json"), "w") as f:
-        json.dump(fig, f, indent=1, sort_keys=True)
+        json.dump(F, f, indent=1, sort_keys=True)
+        f.write("\n")
     with open(os.path.join(HERE, "effort.json"), "w") as f:
         json.dump(E, f, indent=1, sort_keys=True)
-    print("call", fig["call"], "| v6", E["core_prices"])
-    for key in KEYS:
-        print(key, " ".join("%s %s %s" % (n[:6], S["golden"], S["band"]) for n, S in fig["steps"][key].items()))
-    print("rates", fig["rates"]["beacon"]["golden"], fig["rates"]["beacon"]["band"], fig["rates"]["buoy"]["golden"],
-          fig["rates"]["buoy"]["band"])
+        f.write("\n")
+    return F, E, spec, B, printout
 
 
 if __name__ == "__main__":
-    main()
+    F, E, spec, B, printout = write()
+    print("call:", F["call"])
+    for fid, f in sorted(F["figures"].items()):
+        print(fid, f["sector"], f["shown"], f["band shown"], "own stump lost", f["own stump lost"], f["routes"])
+    print("falsification:", F["falsification"])
+    print("nearest:", F["nearest"])
+    print(printout.strip().splitlines()[-1])

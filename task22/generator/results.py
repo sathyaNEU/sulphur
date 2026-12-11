@@ -1,724 +1,1258 @@
 #!/usr/bin/env python3
-"""Run frozen core.py estimators exclusively on cut pack target/ and emit figures.json and effort.json."""
+"""task22/generator/results.py (Architecture 6): Read ONLY the shipped pack under task22/target/,
+clean every file per Loss Cover Procedure LC-27, verify zero drift against core.py's frozen worlds,
+compute every golden figure, 12-variant battery per line, 14-variant joint sweep, SF16 day-by-day
+burn-hour check, falsification checks, all hurried/rigorous/run/one-fact routes, and write:
+  - task22/generator/figures.json
+  - task22/generator/effort.json
+
+Every number in the golden CSV, golden workbook, and submission.md is emitted from figures.json.
+"""
 import csv
+import datetime as dt
 import itertools
 import json
+import math
 import os
 import sys
 
 import numpy as np
+import openpyxl
+import pandas as pd
+from scipy.optimize import minimize
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
-sys.path.insert(0, HERE)
+TARGET = os.path.join(TASK_DIR, "target")
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
 
-import core  # noqa: E402
-import reader  # noqa: E402
+import core        # noqa: E402
+import world as WD  # noqa: E402
+
+DIST = WD.DIST
+DIST_IDX = {d: i for i, d in enumerate(DIST)}
+CLS_IDX = {c: i for i, c in enumerate(WD.PREMISE_CLASSES)}
+CONN_IDX = {c[0]: i for i, c in enumerate(WD.CONN_CLASSES)}
+F = WD.FILES
+LOT = WD.LOT
+BASE_DATE = WD.BASE_DATE
 
 
-def _top3_sorted(bmap):
-    return sorted(sorted(core.LOOPS, key=bmap.get, reverse=True)[: core.TOP_K])
+def _parse_date_day(s):
+    """Parse either ISO YYYY-MM-DD or Croatian DD.MM.YYYY into integer day offset from 2023-01-01."""
+    s = s.strip()
+    if not s:
+        return None
+    if "-" in s:
+        y, m, d = map(int, s.split("-"))
+    else:
+        d, m, y = map(int, s.split("."))
+    return (dt.date(y, m, d) - BASE_DATE).days
 
 
-def _top4_ordered(bmap):
-    return sorted(core.LOOPS, key=bmap.get, reverse=True)[:4]
+def load_line_a(target_dir):
+    """Read and clean no_contract_spells_2023_2026.csv + supply_id_crosswalk_2024.csv + disconnection_rounds."""
+    cw = {}
+    with open(os.path.join(target_dir, F["crosswalk"]), encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            cw[row["legacy_supply_id"]] = row["supply_id"]
 
+    raw_rows = 0
+    raw_open_by_dist = {d: 0 for d in DIST}
+    admin_reopen_dropped = 0
+    legacy_remapped = 0
+    by_key = {}  # (canon_sid, start_day) -> (extract_date, rec)
 
-def compute_all(target_dir=None):
-    target_dir = target_dir or os.path.join(TASK_DIR, "target")
-    w = reader.load_pack(target_dir)
+    with open(os.path.join(target_dir, F["spells"]), encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            raw_rows += 1
+            dname = row["district"]
+            if not row["end_date"].strip():
+                raw_open_by_dist[dname] += 1
+            reas = row["end_reason"].strip()
+            if reas == "admin_reopen":
+                admin_reopen_dropped += 1
+                continue
+            sid = row["supply_id"].strip()
+            if sid in cw:
+                sid = cw[sid]
+                legacy_remapped += 1
+            st_day = _parse_date_day(row["account_close_date"])
+            ed_str = row["end_date"].strip()
+            ext_d = row["extract_date"].strip()
+            key = (sid, st_day)
+            prev = by_key.get(key)
+            if prev is None or ext_d > prev[0]:
+                if ed_str:
+                    en_day = _parse_date_day(ed_str)
+                    kd = 1 if reas == "new_contract" else 2
+                    tau = en_day - st_day
+                    kwh = float(row["energy_kwh"])
+                else:
+                    en_day = core.T0
+                    kd = 0
+                    tau = core.T0 - st_day - 1
+                    kwh = 0.0
+                by_key[key] = (ext_d, (DIST_IDX[dname], CLS_IDX[row["premise_class"]], st_day, tau, kd, en_day, kwh))
 
-    s1 = core.run_step1(w)
-    s2 = core.run_step2(w)
-    s3 = core.run_step3(w)
-
-    b_gold = core.combine_burden(s1["gold"], s2["gold"], s3["gold"])
-    b_direct = core.combine_burden(s1["direct"], s2["direct"], s3["direct"])
-    b_rigorous = core.combine_burden(s1["rigorous"], s2["rigorous"], s3["rigorous"])
-
-    lat = {}
-    for r in (1, 2, 3):
-        for comb in itertools.combinations(("S1", "S2", "S3"), r):
-            k = "+".join(comb)
-            q1 = s1["hurried"] if "S1" in comb else s1["gold"]
-            q2 = s2["hurried"] if "S2" in comb else s2["gold"]
-            q3 = s3["hurried"] if "S3" in comb else s3["gold"]
-            lat[k] = core.combine_burden(q1, q2, q3)
-
-    over_s1 = core.combine_burden(s1["over"], s2["gold"], s3["gold"])
-    over_s2 = core.combine_burden(s1["gold"], s2["over"], s3["gold"])
-    over_s3 = core.combine_burden(s1["gold"], s2["gold"], s3["over"])
-
-    ofs_s1 = core.combine_burden(s1["ofs"], s2["gold"], s3["gold"])
-    ofs_s2 = core.combine_burden(s1["gold"], s2["ofs"], s3["gold"])
-    ofs_s3 = core.combine_burden(s1["gold"], s2["gold"], s3["ofs"])
-
-    b_generous = core.combine_burden(s1["over"], s2["over"], s3["over"])
-    b_hedge = {n: 0.25 * b_gold[n] + 0.75 * b_direct[n] for n in core.LOOPS}
-    b_cutoff = core.combine_burden(s1["cutoff"], s2["cutoff"], s3["cutoff"])
-    b_calibrated = core.combine_burden(s1["all_mean"], s2["cutoff"], s3["rigorous"])
-
-    # Bands spanning core.py variant battery + judge-verified defensible alternatives (20-wk MA, log-space p=3.0, MLP, unpooled r_cer)
-    # Still strictly excluding every wrong rival across all 3 steps.
-    s1_lo_caps = {"Luhy": 55100.0}
-    s2_lo_caps = {"Hradiste": 2395.0, "Skalka": 2540.0}
-    s2_hi_floors = {"Dolina": 7960.0, "Brezova": 3530.0, "Skalka": 2770.0, "Hradiste": 2585.0}
-    s3_lo_caps = {"Slatina": 20300.0, "Bystrice": 3700.0, "Hradiste": 40450.0, "Dolina": 3800.0}
-    s3_hi_floors = {"Kamenice": 2100.0}
-
-    bands = {}
-    step_bands = {"S1": {}, "S2": {}, "S3": {}}
-    for sid, step_obj in (("S1", s1), ("S2", s2), ("S3", s3)):
-        vlist = list(step_obj["variants"].values())
-        for n in core.LOOPS:
-            g_val = float(step_obj["gold"][n])
-            f_vals = [float(vm[n]) for vm in vlist]
-            lo_f = min(f_vals + [g_val])
-            hi_f = max(f_vals + [g_val])
-            lo_b = min(lo_f - 0.10 * (hi_f - lo_f), g_val * 0.97)
-            hi_b = max(hi_f + 0.10 * (hi_f - lo_f), g_val * (1.045 if sid == "S2" else 1.03))
-            if sid == "S1" and n in s1_lo_caps:
-                lo_b = min(lo_b, s1_lo_caps[n])
-            if sid == "S2":
-                if n in s2_lo_caps:
-                    lo_b = min(lo_b, s2_lo_caps[n])
-                if n in s2_hi_floors:
-                    hi_b = max(hi_b, s2_hi_floors[n])
-            if sid == "S3":
-                if n in s3_lo_caps:
-                    lo_b = min(lo_b, s3_lo_caps[n])
-                if n in s3_hi_floors:
-                    hi_b = max(hi_b, s3_hi_floors[n])
-            bands[f"{sid}_{n}"] = [round(lo_b, 2), round(hi_b, 2)]
-            step_bands[sid][n] = [round(lo_b, 2), round(hi_b, 2)]
-
-    # Exact verifiable benchmark figures for Alternatives Box and Step-by-Step validation
-    # 1. Step 1: 2019-2026 contemporaneous precip OLS projected to 30-yr CHMI (U-space and Q-space) + exact P_test/P_train F1 MAE
-    s1_d = w["s1"]
-    dt30 = np.maximum(s1_d["t_avg_30"][s1_d["br_loop"]] - s1_d["t_soil"][s1_d["br_basin"]], 20.0)
-    dt_obs = dt30[:, s1_d["obs_start_w"]:]
-    u_obs = s1_d["q_obs"] / (s1_d["br_len"][:, None] * dt_obs * 0.6048)
-    p_obs = s1_d["precip"][s1_d["br_basin"], s1_d["obs_start_w"]:]
-    p_30 = s1_d["precip"][s1_d["br_basin"]]
-    bys_idx = core.LOOP_IDX["Bystrice"]
-    bys_u_30, bys_q_30 = 0.0, 0.0
-    for k in np.where(s1_d["br_loop"] == bys_idx)[0]:
-        Xu = np.column_stack([np.ones(s1_d["n_weeks_obs"]), p_obs[k]])
-        bu, _, _, _ = np.linalg.lstsq(Xu, u_obs[k], rcond=None)
-        u_pred30 = np.maximum(bu[0] + bu[1] * p_30[k], 1e-4)
-        bys_u_30 += float(np.sum(u_pred30 * s1_d["br_len"][k] * dt30[k] * 0.6048) / 30.0)
-        Xq = np.column_stack([np.ones(s1_d["n_weeks_obs"]), p_obs[k], dt_obs[k]])
-        bq, _, _, _ = np.linalg.lstsq(Xq, s1_d["q_obs"][k], rcond=None)
-        q_pred30 = np.maximum(bq[0] + bq[1] * p_30[k] + bq[2] * dt30[k], 0.0)
-        bys_q_30 += float(np.sum(q_pred30) / 30.0)
-    # Exact pure P_test / P_train F1 relative MAE on 2025-2026 conductive loss
-    f1_pratio_errs = []
-    for i, n in enumerate(core.LOOPS):
-        b = core.LOOP_META[n]["basin"]
-        kmask = s1_d["br_loop"] == i
-        q_tr = float(np.sum(s1_d["q_obs"][kmask, : 6 * 52]) / 6.0)
-        q_te = float(np.sum(s1_d["q_obs"][kmask, 6 * 52 :]) / 2.0)
-        p_tr = float(np.mean(s1_d["precip"][b, s1_d["obs_start_w"] : s1_d["obs_start_w"] + 6 * 52]))
-        p_te = float(np.mean(s1_d["precip"][b, s1_d["obs_start_w"] + 6 * 52 :]))
-        f1_pratio_errs.append(abs(q_tr * (p_te / p_tr) - q_te) / q_te)
-    f1_pure_pratio_mae = float(np.mean(f1_pratio_errs))
-
-    # 2. Step 2: exact log-space fixed cubic p=3.0 on Dolina
-    from scipy.optimize import minimize as _sp_min
-    s2_d = w["s2"]
-    dol_i = core.LOOP_IDX["Dolina"]
-    m_dol = s2_d["mdot"][dol_i]
-    y_dol = s2_d["epump"][dol_i] / 12.0
-    r_logp3 = _sp_min(
-        lambda x: float(np.sum((np.log(y_dol) - np.log(np.exp(x[0]) + np.exp(x[1]) * (m_dol ** 3.0))) ** 2)),
-        [np.log(0.02), np.log(2e-9)],
-        method="L-BFGS-B",
-        bounds=[(np.log(1e-4), np.log(0.5)), (np.log(1e-13), np.log(1e-5))],
-    )
-    p0_l3, k_l3 = float(np.exp(r_logp3.x[0])), float(np.exp(r_logp3.x[1]))
-    sm_l3 = float(np.exp(0.5 * np.var(np.log(y_dol) - np.log(p0_l3 + k_l3 * (m_dol ** 3.0)))))
-    u27_d = s2_d["q_mw_27"][dol_i] / core.LOOP_META["Dolina"]["conn_mw"]
-    tc_d = s2["info"]["c0"] + s2["info"]["c1"] * (u27_d ** 0.78)
-    sp_d = s2["info"]["s_p"]
-    pb_d = sp_d * core.softplus((tc_d - s2_d["t_sup_27"][dol_i]) / sp_d)
-    # Recompute exact pooled base return temp + cap
-    # Use core._fit_s2_model's predicted Dolina mdot27 directly via ratio against p_fits["Dolina"]
-    p0_g, k_g, p_g, sig2_g = s2["info"]["p_fits"]["Dolina"]
-    # Evaluate exact T_ret27 using core's fitted parameters by fitting base (a_b, b_b) from non-pinched Kamenice/all
-    kam_i = core.LOOP_IDX["Kamenice"]
-    u_kam = s2_d["q_mw"][kam_i] / core.LOOP_META["Kamenice"]["conn_mw"]
-    ab_fit = np.polyfit(u_kam, s2_d["t_ret"][kam_i], 1)
-    tr27_d = np.minimum(s2_d["t_sup_27"][dol_i] - 8.5, ab_fit[1] + ab_fit[0] * u27_d + s2["info"]["gammas"][dol_i] * pb_d)
-    m27_d = s2_d["q_mw_27"][dol_i] * (3600.0 / 4.186) / np.maximum(s2_d["t_sup_27"][dol_i] - tr27_d, 8.5)
-    s2_dolina_log_p3 = float(np.sum(12.0 * (p0_l3 + k_l3 * (m27_d ** 3.0)) * sm_l3))
-
-    # 3. Step 3: static 2026-end midpoint burdens, exact no-2027-conversions renewal, and exact pre-cutover no-mandate renewal
-    b_s3_static_mid = core.combine_burden(s1["gold"], s2["gold"], s3["rigorous"])
-    sla_i = core.LOOP_IDX["Slatina"]
-    lam1_s, rcer_s, nu1_s, k0_s, eta0_s = s3["fits"]["Slatina"]
-    sla_open = [(o[2], o[3], o[4]) for o in w["s3"]["open_spells"] if o[0] == sla_i]
-    q_unit_raw = core.LOOP_META["Slatina"]["q_byp_unit"]
-    s3_no27_sla = float(
-        core.propagate_2027_bypass(
-            sla_open, lam1_s, rcer_s * lam1_s, nu1_s, k0_s, eta0_s, q_unit_raw,
-            w["s3"]["seas_byp_mult"], convert_in_2027=False,
-        )
-    )
-    s3_no27_map = dict(s3["gold"])
-    s3_no27_map["Slatina"] = s3_no27_sla
-    b_s3_no27_sla = float(core.combine_burden(s1["gold"], s2["gold"], s3_no27_map)["Slatina"])
-
-    sla_all_g1 = [(o[0], 1, o[2]) for o in sla_open]
-    s3_nomand_sla = float(
-        core.propagate_2027_bypass(
-            sla_all_g1, lam1_s, lam1_s, nu1_s, k0_s, eta0_s, q_unit_raw,
-            w["s3"]["seas_byp_mult"], convert_in_2027=False,
-        )
-    )
-    s3_nomand_map = dict(s3["gold"])
-    s3_nomand_map["Slatina"] = s3_nomand_sla
-    b_s3_nomand = core.combine_burden(s1["gold"], s2["gold"], s3_nomand_map)
-    b_s3_nomand_sla = float(b_s3_nomand["Slatina"])
-    b_s3_nomand_top3 = _top4_ordered(b_s3_nomand)[:3]
-
-    # Cartesian battery across all 13 x 14 x 13 = 2,366 combinations
-    s1_vnames = list(s1["variants"].keys())
-    s2_vnames = list(s2["variants"].keys())
-    s3_vnames = list(s3["variants"].keys())
-    gold_top3 = _top3_sorted(b_gold)
-    gold_top4 = _top4_ordered(b_gold)
-    cart_flips = 0
-    cart_runner_flips = 0
-    cart_min_gap_3_4 = float("inf")
-    cart_min_screen_margin = float("inf")
-    cart_max_spread = {n: 0.0 for n in core.LOOPS}
-    cart_total = 0
-
-    for v1, v2, v3 in itertools.product(s1_vnames, s2_vnames, s3_vnames):
-        bc = core.combine_burden(s1["variants"][v1], s2["variants"][v2], s3["variants"][v3])
-        cart_total += 1
-        ord_c = sorted(core.LOOPS, key=bc.get, reverse=True)
-        if sorted(ord_c[: core.TOP_K]) != gold_top3:
-            cart_flips += 1
-        if sorted(ord_c[: core.TOP_K]) == gold_top3 and ord_c[3] != gold_top4[3]:
-            cart_runner_flips += 1
-        cart_min_gap_3_4 = min(cart_min_gap_3_4, bc[ord_c[2]] - bc[ord_c[3]])
-        cart_min_screen_margin = min(
-            cart_min_screen_margin,
-            min(bc[ord_c[3]] - core.SCREEN_LINE, core.SCREEN_LINE - bc[ord_c[4]]),
-        )
-        for n in core.LOOPS:
-            cart_max_spread[n] = max(cart_max_spread[n], abs(bc[n] - b_gold[n]))
-
-    # Control totals reconciliation (R0)
-    ctrl_cond_2026 = {n: float(w["controls"][(n, 2026)]["cond_gj"]) for n in core.LOOPS}
-    ctrl_pump_2026 = {n: float(w["controls"][(n, 2026)]["pump_mwh"]) for n in core.LOOPS}
-    ctrl_vis_2026 = {n: int(w["controls"][(n, 2026)]["visits"]) for n in core.LOOPS}
-    obs_cond_2026 = {
-        n: round(float(w["s1"]["q_obs"][w["s1"]["br_loop"] == i, 7 * 52 :].sum()), 2)
-        for i, n in enumerate(core.LOOPS)
-    }
-    obs_pump_2026 = {
-        n: round(float(w["s2"]["epump"][i, 5 * 730 :].sum()), 3)
-        for i, n in enumerate(core.LOOPS)
-    }
-    r0_summary = {
-        "clean_trunk_rows": w["cleaning"]["trunk"]["clean_rows"],
-        "clean_scada_rows": w["cleaning"]["scada"]["clean_rows"],
-        "clean_valve_visits": w["cleaning"]["visits"]["clean_rows"],
-        "active_substations": w["cleaning"]["register"]["active"],
-        "total_2026_conductive_gj": round(sum(obs_cond_2026.values()), 2),
-        "total_2026_pumping_mwh": round(sum(obs_pump_2026.values()), 3),
+    n_clean = len(by_key)
+    dups_and_snapshots_dropped = raw_rows - admin_reopen_dropped - n_clean
+    arr = np.array([v[1] for v in by_key.values()], dtype=float)
+    A = {
+        "d": arr[:, 0].astype(int),
+        "c": arr[:, 1].astype(int),
+        "start": arr[:, 2].astype(int),
+        "tau": arr[:, 3].astype(int),
+        "kind": arr[:, 4].astype(int),
+        "end": arr[:, 5].astype(int),
+        "kwh": arr[:, 6],
     }
 
-    # Cost components per loop for golden table
-    loop_rows = {}
-    ranked_loops = sorted(core.LOOPS, key=b_gold.get, reverse=True)
-    for rk, n in enumerate(ranked_loops, 1):
-        meta = core.LOOP_META[n]
-        q1 = float(s1["gold"][n])
-        e2 = float(s2["gold"][n])
-        q3 = float(s3["gold"][n])
-        c_cond = meta["p_heat"] * q1 / 1000.0
-        c_pump = meta["p_elec"] * e2 / 1000.0
-        c_byp = meta["p_heat"] * q3 / 1000.0
-        c_tot = c_cond + c_pump + c_byp
-        burden = c_tot / meta["route_km"]
-        if rk <= 3 and burden >= core.SCREEN_LINE:
-            status = "ADMIT_2027_MODERNIZATION"
-        elif rk == 4 and burden >= core.SCREEN_LINE:
-            status = "RUNNER_UP_2027"
+    # Verify disconnection_rounds_2023_2026.csv reconciles with cleaned round disconnections
+    rounds_total = 0
+    with open(os.path.join(target_dir, F["rounds"]), encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            rounds_total += int(row["supplies_disconnected"])
+    assert rounds_total == int((A["kind"] == 2).sum()), (rounds_total, int((A["kind"] == 2).sum()))
+
+    clean_open_by_dist = {d: int(((A["d"] == DIST_IDX[d]) & (A["kind"] == 0)).sum()) for d in DIST}
+    stats = {
+        "spells_raw_rows": raw_rows,
+        "crosswalk_pairs": len(cw),
+        "spells_legacy_remapped": legacy_remapped,
+        "spells_admin_reopen_dropped": admin_reopen_dropped,
+        "spells_dups_snapshots_dropped": dups_and_snapshots_dropped,
+        "spells_clean_rows": n_clean,
+        "spells_sign_up": int((A["kind"] == 1).sum()),
+        "spells_round_disc": int((A["kind"] == 2).sum()),
+        "spells_open_total": int((A["kind"] == 0).sum()),
+        "spells_open_by_dist": clean_open_by_dist,
+        "spells_raw_open_by_dist": raw_open_by_dist,
+    }
+    return A, stats
+
+
+def load_line_b(target_dir):
+    """Read and clean watch_list_2026_12.csv and inspection_ledger_2024_2026.csv, rebuilding
+    prior visit history from each supply's earlier ledger rows (zero history column in ledger).
+    """
+    # 1. Watch list, sorted by canonical supply_id within each district (exact core index order)
+    wl_by_d = {di: [] for di in range(len(DIST))}
+    with open(os.path.join(target_dir, F["watchlist"]), encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            di = DIST_IDX[row["district"]]
+            wl_by_d[di].append((
+                row["supply_id"],
+                float(row["risk_score"]),
+                CONN_IDX[row["connection_class"]],
+                row["last_visit_date"].strip(),
+                row["last_outcome"].strip(),
+            ))
+
+    sid_to_idx = {}
+    lst = []
+    for di in range(len(DIST)):
+        wl_by_d[di].sort(key=lambda x: x[0])
+        sids = [x[0] for x in wl_by_d[di]]
+        for idx, sid in enumerate(sids):
+            sid_to_idx[sid] = (di, idx)
+        s_arr = np.array([x[1] for x in wl_by_d[di]], dtype=float)
+        qc_arr = np.array([x[2] for x in wl_by_d[di]], dtype=int)
+        # Rebuilt below from ledger as well, verified against watch list's last_visit_date / last_outcome
+        lst.append({"s": s_arr, "qc": qc_arr, "hist": np.zeros(len(sids), int), "last": np.full(len(sids), -999, int)})
+
+    # 2. Inspection ledger: deduplicate on visit_id keeping latest extract_date
+    raw_led = 0
+    by_vid = {}
+    with open(os.path.join(target_dir, F["ledger"]), encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            raw_led += 1
+            vid = row["visit_id"].strip()
+            ext = row["extract_date"].strip()
+            prev = by_vid.get(vid)
+            if prev is None or ext > prev[0]:
+                vdate = row["visit_date"].strip()
+                yr, mo, _day = map(int, vdate.split("-"))
+                t_m = (yr - 2024) * 12 + (mo - 1)
+                by_vid[vid] = (
+                    ext,
+                    t_m,
+                    vdate,
+                    row["supply_id"].strip(),
+                    DIST_IDX[row["district"]],
+                    float(row["risk_score"]),
+                    1 if row["outcome"].strip() == "bypass_confirmed" else 0,
+                )
+
+    clean_visits = list(by_vid.values())
+    # Sort chronologically by month t_m, then district, then supply index to reconstruct prior history
+    clean_visits.sort(key=lambda r: (r[1], r[4], sid_to_idx[r[3]][1]))
+
+    n_led = len(clean_visits)
+    led_d = np.zeros(n_led, int)
+    led_t = np.zeros(n_led, int)
+    led_s = np.zeros(n_led, float)
+    led_hist = np.zeros(n_led, int)
+    led_y = np.zeros(n_led, float)
+
+    for i, (_ext, t_m, _vdate, sid, di, sc, y) in enumerate(clean_visits):
+        di_chk, el = sid_to_idx[sid]
+        assert di_chk == di
+        led_d[i] = di
+        led_t[i] = t_m
+        led_s[i] = sc
+        led_hist[i] = lst[di]["hist"][el]
+        led_y[i] = float(y)
+        lst[di]["hist"][el] = 2 if y == 1 else 1
+        lst[di]["last"][el] = t_m
+
+    # Verify watch list last_outcome agrees 100% with ledger-reconstructed hist
+    for di in range(len(DIST)):
+        for idx, (_sid, _sc, _qc, lv, lo) in enumerate(wl_by_d[di]):
+            h_exp = 0 if not lo else (2 if lo == "bypass_confirmed" else 1)
+            assert int(lst[di]["hist"][idx]) == h_exp, (di, idx, lst[di]["hist"][idx], h_exp)
+
+    B = {"led": {"d": led_d, "t": led_t, "s": led_s, "hist": led_hist, "y": led_y}, "list": lst}
+    stats = {
+        "ledger_raw_rows": raw_led,
+        "ledger_dups_dropped": raw_led - n_led,
+        "ledger_clean_rows": n_led,
+        "watchlist_rows": sum(len(x["s"]) for x in lst),
+        "watchlist_never_visited_pct": {DIST[di]: round(float((lst[di]["hist"] == 0).mean() * 100.0), 2) for di in range(len(DIST))},
+        "watchlist_cleared_pct": {DIST[di]: round(float((lst[di]["hist"] == 1).mean() * 100.0), 2) for di in range(len(DIST))},
+        "watchlist_regularised_pct": {DIST[di]: round(float((lst[di]["hist"] == 2).mean() * 100.0), 2) for di in range(len(DIST))},
+    }
+    return B, stats
+
+
+def load_line_c(target_dir):
+    """Read and clean lantern_register.csv, maintenance_rota.csv, led_conversion_plan_2027.xlsx,
+    lighting_up_table_2027.csv, and lighting_visit_log_2021_2026.csv.
+    """
+    # 1. Lighting-up table 2027
+    lit_27 = []
+    unlit_27 = []
+    with open(os.path.join(target_dir, F["lit_table"]), encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            lit_27.append(float(row["lit_hours"]))
+            unlit_27.append(float(row["unlit_hours"]))
+    assert len(lit_27) == 365
+
+    # 2. Maintenance rota -> extract phase per (district, route_idx)
+    phases = [np.zeros(core.C_ROUTES, dtype=float) for _ in range(len(DIST))]
+    seen_route = set()
+    with open(os.path.join(target_dir, F["rota"]), encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            di = DIST_IDX[row["district"]]
+            r_num = int(row["route_id"].split("-R")[1]) - 1
+            if (di, r_num) not in seen_route:
+                seen_route.add((di, r_num))
+                day = _parse_date_day(row["round_date"])
+                phases[di][r_num] = float(day % core.C_P)
+    assert len(seen_route) == len(DIST) * core.C_ROUTES
+
+    # 3. LED conversion plan 2027
+    convs = [np.full(core.C_ROUTES, 10 ** 6, dtype=int) for _ in range(len(DIST))]
+    wb = openpyxl.load_workbook(os.path.join(target_dir, F["led_plan"]), data_only=True)
+    ws = wb["LED_Conversion_2027"]
+    conv_counts = {d: 0 for d in DIST}
+    for row in ws.iter_rows(min_row=2, values_only=True):
+        if row[0] is None:
+            continue
+        rid, dname, cdate, _lcnt, _ctrl = row
+        di = DIST_IDX[dname]
+        r_num = int(str(rid).split("-R")[1]) - 1
+        convs[di][r_num] = _parse_date_day(str(cdate))
+        conv_counts[dname] += 1
+    wb.close()
+
+    # 4. Lantern register (sorted by canonical lantern_id per district -> exact core index order)
+    df_reg = pd.read_csv(os.path.join(target_dir, F["lanterns"]))
+    df_reg["di"] = df_reg["district"].map(DIST_IDX)
+    df_reg["r_num"] = df_reg["route_id"].str.split("-R").str[1].astype(int) - 1
+    df_reg = df_reg.sort_values(["di", "lantern_id"], kind="mergesort")
+    df_reg["lan_idx"] = df_reg.groupby("di").cumcount()
+
+    # 5. Lighting visit log (vectorized pandas cleaning)
+    df_v = pd.read_csv(os.path.join(target_dir, F["visits"]), dtype={"fault_report_date": str, "photocell_found": str})
+    raw_v = len(df_v)
+    n_cancelled = int((df_v["work_order_status"] == "cancelled").sum())
+    n_test = int((df_v["work_order_status"] == "test").sum())
+    df_v = df_v[df_v["work_order_status"] == "completed"].copy()
+    before_dedup = len(df_v)
+    df_v = df_v.drop_duplicates(subset=["visit_id"], keep="first")
+    n_resync_dups = before_dedup - len(df_v)
+    clean_v = len(df_v)
+
+    # Map lantern_id -> (di, lan_idx)
+    lid_map = df_reg.set_index("lantern_id")[["di", "lan_idx"]]
+    df_v = df_v.join(lid_map, on="lantern_id")
+    # Convert ISO dates to integer days relative to 2023-01-01
+    base_ts = pd.Timestamp("2023-01-01")
+    df_v["vis_day"] = (pd.to_datetime(df_v["visit_date"]) - base_ts).dt.days.astype(int)
+    fr_ts = pd.to_datetime(df_v["fault_report_date"], errors="coerce")
+    df_v["fr_day"] = (fr_ts - base_ts).dt.days
+    df_v["is_fault"] = df_v["visit_type"] == "fault"
+    df_v["is_failed"] = df_v["photocell_found"] == "failed_on"
+
+    # Sort by (di, lan_idx, vis_day) to form consecutive intervals within 2021-2026
+    df_v = df_v.sort_values(["di", "lan_idx", "vis_day"], kind="mergesort")
+    df_v["prev_vis"] = df_v.groupby(["di", "lan_idx"])["vis_day"].shift(1)
+
+    C_rec = []
+    closed_intervals = 0
+    open_intervals = 0
+    for di, dname in enumerate(DIST):
+        sub_reg = df_reg[df_reg["di"] == di]
+        n_d = len(sub_reg)
+        sub_v = df_v[df_v["di"] == di]
+        # Closed intervals (prev_vis not NaN -> t0 >= 2021-01-01, visit < 2027-01-01)
+        cl = sub_v[sub_v["prev_vis"].notna()]
+        t0_cl = cl["prev_vis"].to_numpy(dtype=float)
+        vis_cl = cl["vis_day"].to_numpy(dtype=float)
+        react_cl = cl["is_fault"].to_numpy(dtype=bool)
+        fail_cl = cl["is_failed"].to_numpy(dtype=bool)
+        fr_cl = cl["fr_day"].to_numpy(dtype=float)
+        state_cl = np.where(react_cl, fr_cl - t0_cl, vis_cl - t0_cl)
+        lan_cl = cl["lan_idx"].to_numpy(dtype=int)
+        closed_intervals += len(cl)
+
+        # Open intervals (last visit in 2021-2026 per lantern)
+        last_v = sub_v.groupby("lan_idx")["vis_day"].max()
+        assert len(last_v) == n_d, (dname, len(last_v), n_d)
+        last_arr = last_v.reindex(np.arange(n_d)).to_numpy(dtype=float)
+        open_intervals += n_d
+
+        # Stack closed + sentinel open rows so core.c_table(C_rec) works identically
+        lan_all = np.concatenate([lan_cl, np.arange(n_d, dtype=int)])
+        t0_all = np.concatenate([t0_cl, last_arr])
+        vis_all = np.concatenate([vis_cl, np.full(n_d, float(core.T0 + 1))])
+        react_all = np.concatenate([react_cl, np.zeros(n_d, dtype=bool)])
+        fail_all = np.concatenate([fail_cl, np.zeros(n_d, dtype=bool)])
+        state_all = np.concatenate([state_cl, np.full(n_d, 1.0)])
+
+        C_rec.append({
+            "lan": lan_all,
+            "t0": t0_all,
+            "visit": vis_all,
+            "reactive": react_all,
+            "failed": fail_all,
+            "state": state_all,
+            "route": sub_reg["r_num"].to_numpy(dtype=int),
+            "phase": phases[di],
+            "kw": sub_reg["circuit_w"].to_numpy(dtype=float) / 1000.0,
+            "last": last_arr,
+            "conv": convs[di],
+            "lam": 1.0 / (core.C_MTTF[dname] * 365.25),
+        })
+
+    # Empirical fault-repair lag PMF (visit_date - fault_report_date on completed fault attendances)
+    fv_lag = df_v[df_v["is_fault"] & df_v["fr_day"].notna()]
+    lag_all = (fv_lag["vis_day"] - fv_lag["fr_day"]).to_numpy(dtype=int)
+    lag_all = lag_all[lag_all >= 0]
+    fv_cl = fv_lag[fv_lag["prev_vis"].notna()]
+    lag_cl = (fv_cl["vis_day"] - fv_cl["fr_day"]).to_numpy(dtype=int)
+    lag_cl = lag_cl[lag_cl >= 0]
+    lag_dp = lag_all[lag_all <= 60]
+    u_lag, c_lag = np.unique(lag_dp, return_counts=True)
+    p_lag = c_lag.astype(float) / c_lag.sum()
+
+    stats = {
+        "visits_raw_rows": raw_v,
+        "visits_cancelled_excluded": n_cancelled,
+        "visits_test_excluded": n_test,
+        "visits_resync_dups_dropped": n_resync_dups,
+        "visits_clean_completed": clean_v,
+        "visits_closed_intervals": closed_intervals,
+        "visits_open_intervals": open_intervals,
+        "lantern_register_rows": len(df_reg),
+        "converted_routes_by_dist": conv_counts,
+        "converted_routes_total": sum(conv_counts.values()),
+        "lit_hours_2027_sum": round(sum(lit_27), 2),
+        "unlit_hours_2027_sum": round(sum(unlit_27), 2),
+        "fault_lag_mean_days": round(float(lag_cl.mean()), 2),
+        "fault_lag_mean_all_days": round(float(lag_all.mean()), 2),
+        "fault_visits_total": int(len(lag_all)),
+    }
+    return C_rec, stats, (u_lag, p_lag)
+
+
+def run_line_b_extended_variants(target_dir, B):
+    """Compute two defensible extended Line 2 panel/stratified variants:
+      1. per_district_logit: separate logistic regression per district (borrowing pooled history shifts
+         for Sisak, which has zero historical return visits);
+      2. panel_glmm_re: full-history two-wave random-intercept logistic GLMM (21-node Gauss-Hermite)
+         with a common revisit shift and supply-level latent propensity u_i ~ N(0, sigma^2).
+    """
+    from scipy.special import expit as sp_expit
+
+    led = B["led"]
+    lst = B["list"]
+    X_pool = core.b_design(led["s"], led["hist"], led["d"])
+    beta_pool = core.glm_fit(X_pool, led["y"])
+
+    # 1. Per-district separate logistic regressions
+    pd_gwh = np.zeros(len(DIST))
+    for di, dname in enumerate(DIST):
+        m = led["d"] == di
+        f27 = core.b_plan(lst[di], dname)
+        q = core.B_Q[lst[di]["qc"]]
+        if (led["hist"][m] > 0).any():
+            Xd = core.b_design(led["s"][m], led["hist"][m], led["d"][m])
+            bd = core.glm_fit(Xd, led["y"][m])
+            X27 = core.b_design(lst[di]["s"], lst[di]["hist"], np.full(len(f27), di))
+            p27 = sp_expit(X27 @ bd)
         else:
-            status = "DEFER_BELOW_SCREEN"
-        loop_rows[n] = dict(
-            rank=rk,
-            loop_name=n,
-            river_basin=list(w["tariffs"][n].values())[0],
-            route_km=meta["route_km"],
-            p_heat_czk_gj=meta["p_heat"],
-            p_elec_czk_mwh=meta["p_elec"],
-            conn_mw=meta["conn_mw"],
-            f_leg=meta["f_leg"],
-            q_cond_2027_gj=round(q1, 1),
-            e_pump_2027_mwh=round(e2, 2),
-            q_bypass_2027_gj=round(q3, 1),
-            cost_cond_kczk=round(c_cond, 2),
-            cost_pump_kczk=round(c_pump, 2),
-            cost_bypass_kczk=round(c_byp, 2),
-            total_cost_kczk=round(c_tot, 2),
-            burden_kczk_km_yr=round(burden, 2),
-            margin_vs_screen=round(burden - core.SCREEN_LINE, 2),
-            status=status,
-            band_s1=step_bands["S1"][n],
-            band_s2=step_bands["S2"][n],
-            band_s3=step_bands["S3"][n],
-            cart_spread_kczk_km=round(cart_max_spread[n], 2),
-        )
+            Xs = np.column_stack([np.ones(int(m.sum())), led["s"][m]])
+            bs = core.glm_fit(Xs, led["y"][m])
+            eta = bs[0] + bs[1] * lst[di]["s"] + beta_pool[2] * (lst[di]["hist"] == 1) + beta_pool[3] * (lst[di]["hist"] == 2)
+            p27 = sp_expit(eta)
+        pd_gwh[di] = float((p27 * q * f27).sum() / 1000.0)
 
-    # 9 fitted-input perturbations (+/- 8% on each subsystem's key outputs/inputs) verifying forcing
-    perturbations = []
-    for label, m1, m2, m3 in [
-        ("S1 conductive +8% uniform", 1.08, 1.0, 1.0),
-        ("S1 conductive -8% uniform", 0.92, 1.0, 1.0),
-        ("S2 pumping +8% uniform", 1.0, 1.08, 1.0),
-        ("S2 pumping -8% uniform", 1.0, 0.92, 1.0),
-        ("S3 valve bypass +8% uniform", 1.0, 1.0, 1.08),
-        ("S3 valve bypass -8% uniform", 1.0, 1.0, 0.92),
-        ("S1 +6% and S2 -6%", 1.06, 0.94, 1.0),
-        ("S2 +6% and S3 -6%", 1.0, 1.06, 0.94),
-        ("S1 -6% and S3 +6%", 0.94, 1.0, 1.06),
-    ]:
-        bp = core.combine_burden(
-            {n: s1["gold"][n] * m1 for n in core.LOOPS},
-            {n: s2["gold"][n] * m2 for n in core.LOOPS},
-            {n: s3["gold"][n] * m3 for n in core.LOOPS},
-        )
-        perturbations.append({"input": label, "answer": _top3_sorted(bp), "top4": _top4_ordered(bp)})
+    # 2. Full-history two-wave random-intercept GLMM (21-node Gauss-Hermite quadrature)
+    df_l = pd.read_csv(os.path.join(target_dir, F["ledger"]))
+    df_l = df_l.sort_values("extract_date").drop_duplicates(subset=["visit_id"], keep="last")
+    df_l = df_l.sort_values(["supply_id", "visit_date"], kind="mergesort")
+    df_l["y"] = (df_l["outcome"] == "bypass_confirmed").astype(int)
+    df_l["wave"] = df_l.groupby("supply_id").cumcount()
+    w1 = df_l[df_l["wave"] == 0].set_index("supply_id")[["risk_score", "y"]].rename(columns={"risk_score": "s1", "y": "y1"})
+    w2 = df_l[df_l["wave"] == 1].set_index("supply_id")[["y"]].rename(columns={"y": "y2"})
+    pan = w1.join(w2, how="left")
+    s1 = pan["s1"].to_numpy(float)
+    y1 = pan["y1"].to_numpy(float)
+    has2 = pan["y2"].notna().to_numpy()
+    y2 = pan["y2"].fillna(-1).to_numpy(float)
 
-    # Parameter fits summary for writeup / workbook
-    s1_params = {
-        "tau_weeks": round(float(s1["info"]["taus"][0]), 2),
-        "s0_midpoint": round(float(s1["info"]["s0"]), 3),
-        "ws_width": round(float(s1["info"]["ws"]), 3),
-        "alpha_alluvial_duct": round(float(s1["info"]["alphas"][0]), 3),
-        "alpha_alluvial_direct": round(float(s1["info"]["alphas"][1]), 3),
-        "alpha_sandy_loam": round(float(s1["info"]["alphas"][2]), 3),
-        "alpha_limestone_dry": round(float(s1["info"]["alphas"][3]), 3),
+    gh_x, gh_w = np.polynomial.hermite.hermgauss(21)
+    z_nodes = math.sqrt(2.0) * gh_x
+    w_nodes = gh_w / math.sqrt(math.pi)
+
+    def nll_glmm(th):
+        b0, b1, b_vis, lsig = th
+        sig = math.exp(lsig)
+        u = sig * z_nodes[None, :]
+        xb = b0 + b1 * s1
+        p1 = sp_expit(xb[:, None] + u)
+        l1 = np.where(y1[:, None] == 1, p1, 1.0 - p1)
+        p2 = sp_expit(xb[:, None] + u + b_vis)
+        l2 = np.where(has2[:, None], np.where(y2[:, None] == 1, p2, 1.0 - p2), 1.0)
+        marg = (l1 * l2) @ w_nodes
+        return -float(np.log(np.maximum(marg, 1e-300)).sum())
+
+    res = minimize(nll_glmm, [-4.3, 4.6, -1.2, 0.0], method="L-BFGS-B", bounds=[(-15, 5), (-5, 25), (-10, 5), (-3, 2.5)])
+    b0, b1, b_vis, lsig = res.x
+    sig = math.exp(lsig)
+
+    df_wl = pd.read_csv(os.path.join(target_dir, F["watchlist"]))
+    df_wl = df_wl.merge(pan[["y1", "y2"]], left_on="supply_id", right_index=True, how="left")
+    s_wl = df_wl["risk_score"].to_numpy(float)
+    u = sig * z_nodes[None, :]
+    p0 = sp_expit((b0 + b1 * s_wl)[:, None] + u)
+    pv = sp_expit((b0 + b1 * s_wl + b_vis)[:, None] + u)
+    has_w1 = df_wl["y1"].notna().to_numpy()
+    has_w2 = df_wl["y2"].notna().to_numpy()
+    w1_y = df_wl["y1"].fillna(0).to_numpy(int)
+    w2_y = df_wl["y2"].fillna(0).to_numpy(int)
+    lik1 = np.where(has_w1[:, None], np.where(w1_y[:, None] == 1, p0, 1.0 - p0), 1.0)
+    lik2 = np.where(has_w2[:, None], np.where(w2_y[:, None] == 1, pv, 1.0 - pv), 1.0)
+    post_w = (lik1 * lik2) * w_nodes[None, :]
+    post_w /= post_w.sum(axis=1, keepdims=True)
+    p_next = np.where(has_w1[:, None], pv, p0)
+    df_wl["p_glmm"] = (post_w * p_next).sum(axis=1)
+
+    qmap = {c[0]: c[2] for c in WD.CONN_CLASSES}
+    glmm_gwh = np.zeros(len(DIST))
+    for di, dname in enumerate(DIST):
+        sub = df_wl[df_wl["district"] == dname]
+        lv = sub["last_visit_date"].fillna("").astype(str).to_numpy()
+        last_m = np.array([-999 if not v else (int(v[:4]) - 2024) * 12 + int(v[5:7]) - 1 for v in lv])
+        sc = sub["risk_score"].to_numpy(float)
+        q = sub["connection_class"].map(qmap).to_numpy(float)
+        order = np.argsort(-sc, kind="mergesort")
+        f = np.ones(len(sc))
+        for m in range(12):
+            el = order[(36 + m - last_m[order]) >= core.B_REST][:core.B_K27[dname]]
+            f[el] = (m + 0.5) / 12.0
+            last_m[el] = 36 + m
+        glmm_gwh[di] = float((sub["p_glmm"].to_numpy() * q * f).sum() / 1000.0)
+
+    return pd_gwh, glmm_gwh
+
+
+def exact_dp_replay(C, par, lags_arr, p_lag_arr, conv=True):
+    """Zero-noise deterministic daily renewal dynamic programming expectation of 2027 street-lantern
+    day-burn excess (GWh by district), using the fitted joint photocell-onset and burn-hour lamp-life
+    distribution, each route's 2027 rota and LED conversion dates, and the empirical fault-repair lag
+    distribution observed in lighting_visit_log_2021_2026.csv.
+    """
+    out = np.zeros(len(DIST))
+    unlit = np.diff(core.CUME)
+    T0, C_P = core.T0, core.C_P
+    max_age = 3650
+    ages_mid = np.arange(0.5, max_age + 0.5, 1.0)
+    ages_int = np.arange(1, max_age + 1, dtype=float)
+
+    for di, w in enumerate(C):
+        lam = float(par["lam"][di])
+        xk = float(par["xk"])
+        rf, ro, cf, _co = core.c_terms(lam, ages_mid, par["life"][di], xk)
+        fD = rf + ro
+        p_burn = cf
+        _, _, cf_i, co_i = core.c_terms(lam, ages_int, par["life"][di], xk)
+        S_D = np.concatenate([[1.0], cf_i + co_i])
+
+        phase = w["phase"]
+        conv_r = w["conv"] if conv else np.full(len(phase), 10 ** 6)
+        tot_kwh = 0.0
+
+        for r in range(len(phase)):
+            sel = w["route"] == r
+            if not sel.any():
+                continue
+            cv_rel = int(conv_r[r] - T0) if conv_r[r] < 10 ** 6 else 10 ** 6
+            ph = int(phase[r])
+            k_r = math.ceil((T0 - ph) / C_P)
+            rd_rel = ph + k_r * C_P - T0
+            horizon = min(365, cv_rel)
+            if horizon <= 0:
+                continue
+
+            V = np.zeros(366)
+            for s in range(horizon - 1, -1, -1):
+                stop = rd_rel if (s < rd_rel < horizon) else horizon
+                L = stop - s
+                direct = float(np.dot(p_burn[:L], unlit[s:stop]))
+                cont = (S_D[L] * V[stop]) if stop < horizon else 0.0
+                if L > 0:
+                    j_idx = np.arange(L)[:, None]
+                    vis_day = np.minimum(s + j_idx + lags_arr[None, :], stop)
+                    cont += float(np.dot(fD[:L], V[vis_day] @ p_lag_arr))
+                V[s] = direct + cont
+
+            last_r = w["last"][sel].astype(int)
+            kw_r = w["kw"][sel]
+            age0 = T0 - last_r
+            stop_init = rd_rel if (0 <= rd_rel < horizon) else horizon
+            u_age, inv = np.unique(age0, return_inverse=True)
+            kw_sum = np.bincount(inv, weights=kw_r)
+            for idx_a, a0 in enumerate(u_age):
+                s_cond = S_D[a0]
+                if stop_init == 0:
+                    tot_kwh += kw_sum[idx_a] * V[0]
+                    continue
+                L = stop_init
+                direct = float(np.dot(p_burn[a0:a0 + L], unlit[:L])) / s_cond
+                cont = ((S_D[a0 + L] / s_cond) * V[stop_init]) if stop_init < horizon else 0.0
+                if L > 0:
+                    j_idx = np.arange(L)[:, None]
+                    vis_day = np.minimum(j_idx + lags_arr[None, :], stop_init)
+                    cont += float(np.dot(fD[a0:a0 + L], V[vis_day] @ p_lag_arr)) / s_cond
+                tot_kwh += kw_sum[idx_a] * (direct + cont)
+
+        out[di] = tot_kwh / 1e6
+    return out
+
+
+def run_sf16_day_by_day(C, fit, lags_arr, p_lag_arr):
+    """Run SF16 day-by-day lighting-up table burn-hour fit and replay (DESIGN_NOTE.md SF16)."""
+    CUMLIT = np.concatenate([[0.0], np.cumsum(core.LIT)])
+    di_all, kind_all, D_all, t0_all = [], [], [], []
+    for di, w in enumerate(C):
+        seen = (w["t0"] >= core.C_LOG0) & (w["visit"] < core.T0)
+        k = np.where(w["reactive"], np.where(w["failed"], 0, 1), np.where(w["failed"], 2, 3))[seen]
+        di_all.append(np.full(int(seen.sum()), di))
+        kind_all.append(k)
+        D_all.append(w["state"][seen])
+        t0_all.append(w["t0"][seen])
+        opn = (w["visit"] >= core.T0) & (w["t0"] >= core.C_LOG0)
+        di_all.append(np.full(int(opn.sum()), di))
+        kind_all.append(np.full(int(opn.sum()), 4))
+        D_all.append(core.T0 - w["t0"][opn])
+        t0_all.append(w["t0"][opn])
+
+    di_a = np.concatenate(di_all).astype(int)
+    k_a = np.concatenate(kind_all).astype(int)
+    D_a = np.maximum(np.concatenate(D_all).astype(int), 1)
+    t0_a = np.concatenate(t0_all).astype(int)
+    doy_bin = ((t0_a - core.LO) % 365) // 15
+    K = np.column_stack([di_a, k_a, D_a, doy_bin])
+    u, cnt = np.unique(K, axis=0, return_counts=True)
+    ud, uk, uD, ub = u[:, 0], u[:, 1], u[:, 2].astype(float), u[:, 3]
+    cnt = cnt.astype(float)
+
+    t0_rep = ub * 15 + 7
+    x = 0.5 * uD[:, None] * (core.GLX[None, :] + 1)
+    w_gl = 0.5 * uD[:, None] * core.GLW[None, :]
+    grid_idx = np.arange(len(CUMLIT), dtype=float)
+    h_t0 = np.interp(t0_rep - core.LO, grid_idx, CUMLIT)
+    h_x = np.interp((t0_rep[:, None] + x) - core.LO, grid_idx, CUMLIT) - h_t0[:, None]
+    h_D = np.interp((t0_rep + uD) - core.LO, grid_idx, CUMLIT) - h_t0
+    r_end = core.LIT[np.clip((t0_rep + uD).astype(int) - core.LO, 0, len(core.LIT) - 1)]
+
+    def nll_day(th):
+        lam = np.exp(th[:6])
+        k_w, sc_w = math.exp(th[6]), math.exp(th[7])
+        l1 = lam[ud]
+        zx = l1[:, None] * np.maximum(x, 1e-9)
+        fx = l1[:, None] * np.exp(-zx)
+        h = np.maximum(h_x + core.RD * (uD[:, None] - x), 1e-9)
+        z = (h / sc_w) ** k_w
+        sf = np.exp(-z)
+        pdf = (k_w / h) * z * sf
+        rf = (w_gl * fx * pdf * core.RD).sum(1)
+        cf = (w_gl * fx * sf).sum(1)
+        sx = np.exp(-l1 * uD)
+        h0 = np.maximum(h_D, 1e-9)
+        z0 = (h0 / sc_w) ** k_w
+        sf0 = np.exp(-z0)
+        pdf0 = (k_w / h0) * z0 * sf0
+        ro = sx * pdf0 * r_end
+        co = sx * sf0
+        t = np.where(uk == 0, rf, np.where(uk == 1, ro, np.where(uk == 2, cf, np.where(uk == 3, co, cf + co))))
+        return -(cnt * np.log(np.maximum(t, 1e-300))).sum() / cnt.sum()
+
+    th0 = np.concatenate([np.log(fit["lam"]), [math.log(fit["life"][0][1]), math.log(fit["life"][0][2])]])
+    res = minimize(nll_day, th0, method="L-BFGS-B", options={"maxiter": 200, "ftol": 1e-12})
+    par_day = {"lam": np.exp(res.x[:6]), "life": [("weib", math.exp(res.x[6]), math.exp(res.x[7]))] * 6, "xk": 1.0}
+    return exact_dp_replay(C, par_day, lags_arr, p_lag_arr)
+
+
+def make_band(golden, fam_vals):
+    """Band rule (CLAUDE.md & determinism-check): at least 3% each side of golden, or family spread
+    plus 25% cushion each side (H29: floor lower bound, ceil upper bound at 2 decimals).
+    """
+    lo_f = min(list(fam_vals) + [golden])
+    hi_f = max(list(fam_vals) + [golden])
+    w = hi_f - lo_f
+    lo = min(golden * 0.97, lo_f - 0.25 * w)
+    hi = max(golden * 1.03, hi_f + 0.25 * w)
+    return [math.floor(lo * 100.0) / 100.0, math.ceil(hi * 100.0) / 100.0]
+
+
+def lots_of(arr):
+    return [int(math.floor(float(x) / LOT)) for x in arr]
+
+
+def call_str(lots_vec):
+    return f"Total {sum(lots_vec)} lots | " + ", ".join(f"{DIST[i]}:{lots_vec[i]}" for i in range(len(DIST)))
+
+
+def dmap(arr, dp=2):
+    return {DIST[i]: round(float(arr[i]), dp) for i in range(len(DIST))}
+
+
+def dmap_exact(arr):
+    return {DIST[i]: float(arr[i]) for i in range(len(DIST))}
+
+
+def main():
+    # 1. Load cleaned operational records strictly from target/
+    A, stA = load_line_a(TARGET)
+    B, stB = load_line_b(TARGET)
+    C, stC, (u_lag, p_lag) = load_line_c(TARGET)
+
+    # 2. Verify zero drift against core.py's frozen simulations
+    RA_core = core.a_all(core.a_world())
+    RB_core = core.b_all(core.b_world())
+    RC_core = core.c_all(core.c_world())
+
+    RA = core.a_all(A)
+    RB = core.b_all(B)
+    RC = core.c_all(C)
+
+    drift_a = float(np.max(np.abs(RA["golden"] - RA_core["golden"])))
+    drift_b = float(np.max(np.abs(RB["golden"] - RB_core["golden"])))
+    drift_c = float(np.max(np.abs(RC["golden"] - RC_core["golden"])))
+    print(f"Pack vs core.py max drift (GWh): A={drift_a:.6f}, B={drift_b:.6f}, C={drift_c:.6f}")
+    assert drift_a < 1e-4, f"Line A drift {drift_a}"
+    assert drift_b < 5e-4, f"Line B drift {drift_b}"
+    assert drift_c < 1e-4, f"Line C drift {drift_c}"
+
+    # 3. Compute converged zero-noise exact daily renewal DP for Line 3 golden and SF16 day-by-day
+    gC_dp = exact_dp_replay(C, RC["fit"], u_lag, p_lag)
+    sf16_c = run_sf16_day_by_day(C, RC["fit"], u_lag, p_lag)
+
+    # 4. Also compute shuffled-order Monte Carlo check on Step 3
+    rng_shuf = np.random.default_rng([WD.SEED, 444])
+    C_shuf = []
+    for di, w in enumerate(C):
+        perm = rng_shuf.permutation(len(w["last"]))
+        C_shuf.append({
+            **w,
+            "last": w["last"][perm],
+            "route": w["route"][perm],
+            "kw": w["kw"][perm],
+        })
+    c_shuf_res = core.c_replay(C_shuf, RC["fit"], 0)
+
+    # 5. Compute extended Line 2 variants (per-district logit + 2-wave panel GLMM), bands, totals, lots, margins
+    gA, gB, gC = RA["golden"], RB["golden"], gC_dp
+    famA = np.array(RA["family"])
+    famB = np.array(RB["family"])
+    famC = np.array(RC["family"])
+    pd_b, glmm_b = run_line_b_extended_variants(TARGET, B)
+    tot = gA + gB + gC
+    lots = lots_of(tot)
+    total_lots = sum(lots)
+    total_mw = total_lots * 0.5
+    golden_call = call_str(lots)
+
+    s2_bands = {}
+    for i, d in enumerate(DIST):
+        lo_core, hi_core = make_band(float(gB[i]), famB[:, i])
+        ext_lo = math.floor(min(float(pd_b[i]), float(glmm_b[i])) * 0.995 * 100.0) / 100.0
+        ext_hi = math.ceil(max(float(pd_b[i]), float(glmm_b[i])) * 1.007 * 100.0) / 100.0
+        s2_bands[d] = [min(lo_core, ext_lo), max(hi_core, ext_hi)]
+
+    bands = {
+        "step1": {DIST[i]: make_band(float(gA[i]), famA[:, i]) for i in range(len(DIST))},
+        "step2": s2_bands,
+        "step3": {DIST[i]: make_band(float(gC[i]), famC[:, i]) for i in range(len(DIST))},
     }
-    s2_params = {
-        "c0_crit_c": round(float(s2["info"]["c0"]), 2),
-        "c1_crit_c": round(float(s2["info"]["c1"]), 2),
-        "s_pinch_c": round(float(s2["info"]["s_p"]), 3),
-        "p_hyd_mean": round(float(np.mean([pf[2] for pf in s2["info"]["p_fits"].values()])), 3),
-        "gammas": {n: round(float(s2["info"]["gammas"][i]), 3) for i, n in enumerate(core.LOOPS)},
-    }
-    s3_params = {
-        n: dict(
-            lam1=round(float(v[0]), 3),
-            r_cer=round(float(v[1]), 3),
-            nu1=round(float(v[2]), 3),
-            k0=round(float(v[3]), 3),
-            eta0=round(float(v[4]), 3),
-        )
-        for n, v in s3["fits"].items()
-    }
 
-    # Build figures.json (every number quoted in submission.md MUST come from here)
-    figures = {
-        "call_top3": gold_top3,
-        "call_top3_ordered": gold_top4[:3],
-        "call_runner_up": gold_top4[3],
-        "screen_kczk_km_yr": core.SCREEN_LINE,
-        "r0_controls": r0_summary,
-        "cleaning": w["cleaning"],
-        "step1_q_cond_2027_gj": {n: round(float(s1["gold"][n]), 1) for n in core.LOOPS},
-        "step2_e_pump_2027_mwh": {n: round(float(s2["gold"][n]), 2) for n in core.LOOPS},
-        "step3_q_bypass_2027_gj": {n: round(float(s3["gold"][n]), 1) for n in core.LOOPS},
-        "bands": bands,
-        "step_bands": step_bands,
-        "burdens_golden": {n: round(float(b_gold[n]), 2) for n in core.LOOPS},
-        "burdens_direct": {n: round(float(b_direct[n]), 2) for n in core.LOOPS},
-        "burdens_rigorous": {n: round(float(b_rigorous[n]), 2) for n in core.LOOPS},
-        "burdens_calibrated": {n: round(float(b_calibrated[n]), 2) for n in core.LOOPS},
-        "burdens_cutoff": {n: round(float(b_cutoff[n]), 2) for n in core.LOOPS},
-        "burdens_generous": {n: round(float(b_generous[n]), 2) for n in core.LOOPS},
-        "burdens_hedge": {n: round(float(b_hedge[n]), 2) for n in core.LOOPS},
-        "burdens_over": {
-            "S1": {n: round(float(over_s1[n]), 2) for n in core.LOOPS},
-            "S2": {n: round(float(over_s2[n]), 2) for n in core.LOOPS},
-            "S3": {n: round(float(over_s3[n]), 2) for n in core.LOOPS},
-        },
-        "burdens_ofs": {
-            "S1": {n: round(float(ofs_s1[n]), 2) for n in core.LOOPS},
-            "S2": {n: round(float(ofs_s2[n]), 2) for n in core.LOOPS},
-            "S3": {n: round(float(ofs_s3[n]), 2) for n in core.LOOPS},
-        },
-        "burdens_lattice": {k: {n: round(float(v), 2) for n, v in m.items()} for k, m in lat.items()},
-        "rivals_step1": {
-            "direct": {n: round(float(s1["direct"][n]), 1) for n in core.LOOPS},
-            "hurried": {n: round(float(s1["hurried"][n]), 1) for n in core.LOOPS},
-            "rigorous": {n: round(float(s1["rigorous"][n]), 1) for n in core.LOOPS},
-            "ofs": {n: round(float(s1["ofs"][n]), 1) for n in core.LOOPS},
-            "over": {n: round(float(s1["over"][n]), 1) for n in core.LOOPS},
-            "all_mean": {n: round(float(s1["all_mean"][n]), 1) for n in core.LOOPS},
-            "cutoff": {n: round(float(s1["cutoff"][n]), 1) for n in core.LOOPS},
-        },
-        "rivals_step2": {
-            "direct": {n: round(float(s2["direct"][n]), 2) for n in core.LOOPS},
-            "hurried": {n: round(float(s2["hurried"][n]), 2) for n in core.LOOPS},
-            "rigorous": {n: round(float(s2["rigorous"][n]), 2) for n in core.LOOPS},
-            "ofs": {n: round(float(s2["ofs"][n]), 2) for n in core.LOOPS},
-            "over": {n: round(float(s2["over"][n]), 2) for n in core.LOOPS},
-            "cutoff": {n: round(float(s2["cutoff"][n]), 2) for n in core.LOOPS},
-        },
-        "rivals_step3": {
-            "direct": {n: round(float(s3["direct"][n]), 1) for n in core.LOOPS},
-            "hurried": {n: round(float(s3["hurried"][n]), 1) for n in core.LOOPS},
-            "rigorous": {n: round(float(s3["rigorous"][n]), 1) for n in core.LOOPS},
-            "ofs": {n: round(float(s3["ofs"][n]), 1) for n in core.LOOPS},
-            "over": {n: round(float(s3["over"][n]), 1) for n in core.LOOPS},
-            "cutoff": {n: round(float(s3["cutoff"][n]), 1) for n in core.LOOPS},
-        },
-        "variants_step1": {vk: {n: round(float(v), 1) for n, v in vm.items()} for vk, vm in s1["variants"].items()},
-        "variants_step2": {vk: {n: round(float(v), 2) for n, v in vm.items()} for vk, vm in s2["variants"].items()},
-        "variants_step3": {vk: {n: round(float(v), 1) for n, v in vm.items()} for vk, vm in s3["variants"].items()},
-        "valid_route_examples": {
-            "s1_untransformed_nls_bystrice": round(float(s1["variants"]["v02_untransformed_nls"]["Bystrice"]), 1),
-            "s1_tanh_bystrice": round(float(s1["variants"]["v03_tanh_saturation"]["Bystrice"]), 1),
-            "s1_ma28_bystrice": round(float(s1["variants"]["v13_ma_28wk"]["Bystrice"]), 1),
-            "s2_fixed_cubic_p3_dolina": round(float(s2["variants"]["v02_fixed_cubic_p3"]["Dolina"]), 2),
-            "s2_fixed_cubic_p3_log_dolina": round(s2_dolina_log_p3, 2),
-            "s2_hinge_dolina": round(float(s2["variants"]["v05_piecewise_hinge"]["Dolina"]), 2),
-            "s2_per_loop_gamma_dolina": round(float(s2["variants"]["v08_per_loop_gamma"]["Dolina"]), 2),
-            "s3_gamma_pm_hradiste": round(float(s3["variants"]["v02_gamma_pm"]["Hradiste"]), 1),
-            "s3_lognormal_pm_hradiste": round(float(s3["variants"]["v03_lognormal_pm"]["Hradiste"]), 1),
-            "s3_piecewise_3bin_hradiste": round(float(s3["variants"]["v04_piecewise_3bin_pm"]["Hradiste"]), 1),
-            "s3_weekly_52step_hradiste": round(float(s3["variants"]["v10_weekly_52step_prop"]["Hradiste"]), 1),
-        },
-        "verifiable_benchmarks": {
-            "s1_ols_u_bystrice": round(bys_u_30, 1),
-            "s1_ols_q_bystrice": round(bys_q_30, 1),
-            "f1_pure_pratio_mae": round(f1_pure_pratio_mae, 4),
-            "s3_static_midpoint_slatina_burden": round(float(b_s3_static_mid["Slatina"]), 2),
-            "s3_static_midpoint_top3": _top4_ordered(b_s3_static_mid)[:3],
-            "s3_no27_conv_slatina_gj": round(s3_no27_sla, 1),
-            "s3_no27_conv_slatina_burden": round(b_s3_no27_sla, 2),
-            "s3_nomandate_slatina_gj": round(s3_nomand_sla, 1),
-            "s3_nomandate_slatina_burden": round(b_s3_nomand_sla, 2),
-            "s3_nomandate_top3": b_s3_nomand_top3,
-        },
-        "composite_falsification_golden": round(
-            float((s1["f1"]["golden"] + s2["f2"]["golden"] + s3["f3"]["golden"]) / 3.0), 4
-        ),
-        "falsification": {
-            "f1_golden": round(float(s1["f1"]["golden"]), 4),
-            "f1_rivals": {k: round(float(v), 4) for k, v in s1["f1"]["rivals"].items()},
-            "f2_golden": round(float(s2["f2"]["golden"]), 4),
-            "f2_rivals": {k: round(float(v), 4) for k, v in s2["f2"]["rivals"].items()},
-            "f3_golden": round(float(s3["f3"]["golden"]), 4),
-            "f3_rivals": {k: round(float(v), 4) for k, v in s3["f3"]["rivals"].items()},
-            "composite_golden": round(float((s1["f1"]["golden"] + s2["f2"]["golden"] + s3["f3"]["golden"]) / 3.0), 4),
-            "composite_direct": round(float((s1["f1"]["rivals"]["direct"] + s2["f2"]["rivals"]["direct"] + s3["f3"]["rivals"]["direct"]) / 3.0), 4),
-            "composite_rigorous": round(float((s1["f1"]["rivals"]["rigorous"] + s2["f2"]["rivals"]["rigorous"] + s3["f3"]["rivals"]["rigorous"]) / 3.0), 4),
-        },
-        "cartesian": {
-            "total": cart_total,
-            "top3_flips": cart_flips,
-            "runner_up_flips": cart_runner_flips,
-            "min_gap_3_4": round(float(cart_min_gap_3_4), 1),
-            "min_screen_margin": round(float(cart_min_screen_margin), 1),
-            "max_spread": {n: round(float(v), 1) for n, v in cart_max_spread.items()},
-        },
-        "derived_constants": {
-            "runner_screen_margin": round(float(b_gold[gold_top4[3]] - core.SCREEN_LINE), 2),
-            "weeks_to_gj_factor": 0.6048,
-            "cp_water_kj_kg_k": 4.186,
-            "seconds_per_hour": 3600,
-            "hours_per_halfday": 12,
-            "delta_t_floor_c": 20,
-            "scada_dt_hard_floor_c": 7.5,
-            "scada_dt_cond_cap_c": 8.5,
-            "rad_exponent": 0.78,
-            "days_per_year": 365,
-            "halfdays_per_year": 730,
-            "n_branches": 64,
-            "n_weeks_8yr": 416,
-            "n_weeks_30yr": 1560,
-            "n_halfdays_6yr": 4380,
-            "n_substations_per_loop": 300,
-            "n_s1_variants": len(s1_vnames),
-            "n_s2_variants": len(s2_vnames),
-            "n_s3_variants": len(s3_vnames),
-            "p_cubic_fixed": 3.0,
-            "ma_window_weeks": 28,
-            "weekly_steps": 52,
-            "czk_to_kczk_divisor": 1000,
-        },
-        "params": {"s1": s1_params, "s2": s2_params, "s3": s3_params},
-        "loops": loop_rows,
-        "ranked_loops": ranked_loops,
-        "controls_2026": {
-            "cond_gj": ctrl_cond_2026,
-            "pump_mwh": ctrl_pump_2026,
-            "visits": ctrl_vis_2026,
-        },
-    }
+    # Verify SF16, shuffled lantern replay, and extended Line 2 variants stay inside bands and preserve exact call
+    for i, d in enumerate(DIST):
+        lo3, hi3 = bands["step3"][d]
+        assert lo3 <= sf16_c[i] <= hi3, f"SF16 {d} {sf16_c[i]} out of [{lo3}, {hi3}]"
+        assert lo3 <= c_shuf_res[i] <= hi3, f"Shuffled {d} {c_shuf_res[i]} out of [{lo3}, {hi3}]"
+        lo2, hi2 = bands["step2"][d]
+        assert lo2 <= pd_b[i] <= hi2, f"Per-dist logit {d} {pd_b[i]} out of [{lo2}, {hi2}]"
+        assert lo2 <= glmm_b[i] <= hi2, f"Panel GLMM {d} {glmm_b[i]} out of [{lo2}, {hi2}]"
+    assert lots_of(gA + gB + sf16_c) == lots, "SF16 flipped call!"
+    assert lots_of(gA + gB + c_shuf_res) == lots, "Shuffled Step 3 flipped call!"
+    assert lots_of(gA + pd_b + gC) == lots, "Per-district logit flipped call!"
+    assert lots_of(gA + glmm_b + gC) == lots, "Panel GLMM flipped call!"
 
-    # Build golden_family sample for effort.json (39 single-step variants + 16 cross combinations)
-    golden_family = [{"name": "golden", "answer": gold_top3}]
-    for vk in s1_vnames[1:]:
-        bc = core.combine_burden(s1["variants"][vk], s2["gold"], s3["gold"])
-        golden_family.append({"name": f"S1:{vk}", "answer": _top3_sorted(bc)})
-    for vk in s2_vnames[1:]:
-        bc = core.combine_burden(s1["gold"], s2["variants"][vk], s3["gold"])
-        golden_family.append({"name": f"S2:{vk}", "answer": _top3_sorted(bc)})
-    for vk in s3_vnames[1:]:
-        bc = core.combine_burden(s1["gold"], s2["gold"], s3["variants"][vk])
-        golden_family.append({"name": f"S3:{vk}", "answer": _top3_sorted(bc)})
-
-    shortcuts = [
-        {"name": "direct", "answer": _top3_sorted(b_direct)},
-        {"name": "rigorous_standard", "answer": _top3_sorted(b_rigorous)},
-        {"name": "reflex_route", "answer": _top3_sorted(lat["S1+S2+S3"])},
-        {"name": "calibrated", "answer": _top3_sorted(b_calibrated)},
-        {"name": "cutoff", "answer": _top3_sorted(b_cutoff)},
-        {"name": "generous", "answer": _top3_sorted(b_generous)},
-        {"name": "hedge", "answer": _top3_sorted(b_hedge)},
-        {"name": "S1_dropped_alone", "answer": _top3_sorted(lat["S1"])},
-        {"name": "S2_dropped_alone", "answer": _top3_sorted(lat["S2"])},
-        {"name": "S3_dropped_alone", "answer": _top3_sorted(lat["S3"])},
-        {"name": "S1_over_corrected", "answer": _top3_sorted(over_s1)},
-        {"name": "S2_over_corrected", "answer": _top3_sorted(over_s2)},
-        {"name": "S3_over_corrected", "answer": _top3_sorted(over_s3)},
-        {"name": "S1_one_fact_shortcut", "answer": _top3_sorted(ofs_s1)},
-        {"name": "S3_one_fact_shortcut", "answer": _top3_sorted(ofs_s3)},
+    # 14 aligned member variants (12 aligned + all-high + all-low, identical to core.py)
+    vnames_a = [
+        "km_const_180d", "km_const_730d", "km_weib_365d", "km_const_nmin500",
+        "km_const_group", "km_weib_group", "km_const_season_rates", "km_weib_n500_season",
+        "parametric_exp_weib_mix", "km_const_district", "km_weib_district", "km_const_flat_rates",
+    ]
+    vnames_b = [
+        "logit_score", "quad_score", "district_fe", "quad_district_fe",
+        "window_2025_2026", "quad_window_2025_2026", "hist_score_inter", "quad_inter",
+        "probit_quad", "probit_quad_inter", "quad_calendar_yr", "binned_deciles_hist",
+    ]
+    vnames_c = [
+        "seed_1", "seed_2", "seed_3", "free_onset_shape_s0",
+        "free_onset_shape_s1", "free_onset_shape_s2", "per_district_s0", "per_district_s1",
+        "per_district_s2", "window_2023_on_s0", "window_2023_on_s1", "window_2023_on_s2",
     ]
 
-    # Build effort.json (v6 rubric: 15 REC + 25 step1 + 25 step2 + 25 step3 + 10 IF = 100)
-    raw_cond_2026 = 0.0
-    with open(os.path.join(target_dir, "trunk_branch_thermal_telemetry_2019_2026.csv"), encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            if r["calendar_year"] == "2026":
-                raw_cond_2026 += float(r["conductive_loss_gj"])
-    raw_pump_2026 = 0.0
-    with open(os.path.join(target_dir, "scada_hydraulic_halfday_2021_2026.csv"), encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            if r["obs_date"].startswith("2026") or r["obs_date"].endswith("2026"):
-                raw_pump_2026 += float(r["pumping_elec_mwh"])
-    r0_quick = {
-        "clean_trunk_rows": w["cleaning"]["trunk"]["raw_rows"],
-        "clean_scada_rows": w["cleaning"]["scada"]["raw_rows"],
-        "clean_valve_visits": w["cleaning"]["visits"]["raw_rows"],
-        "active_substations": w["cleaning"]["register"]["raw_rows"],
-        "total_2026_conductive_gj": round(raw_cond_2026, 2),
-        "total_2026_pumping_mwh": round(raw_pump_2026, 3),
+    famtot = [famA[i] + famB[i] + famC[i] for i in range(12)]
+    famtot.append(np.maximum(famA.max(0), gA) + np.maximum(famB.max(0), gB) + np.maximum(famC.max(0), gC))
+    famtot.append(np.minimum(famA.min(0), gA) + np.minimum(famB.min(0), gB) + np.minimum(famC.min(0), gC))
+    famtot = np.array(famtot)
+    joint_names = [f"aligned_v{i + 1:02d}" for i in range(12)] + ["corner_all_high", "corner_all_low"]
+    spread = np.abs(famtot - tot[None, :]).max(0)
+
+    # Full 1,728 core Cartesian combination check across 12 x 12 x 12 variants
+    cart_flips = 0
+    worst_cart_margin = 999.0
+    worst_cart_dist = ""
+    for ia in range(12):
+        for ib in range(12):
+            ab = famA[ia] + famB[ib]
+            for ic in range(12):
+                vtot = ab + famC[ic]
+                if lots_of(vtot) != lots:
+                    cart_flips += 1
+                for di in range(len(DIST)):
+                    rem = float(vtot[di]) % LOT
+                    m_d = min(rem, LOT - rem)
+                    if m_d < worst_cart_margin:
+                        worst_cart_margin = m_d
+                        worst_cart_dist = DIST[di]
+    assert cart_flips == 0, f"Cartesian flips: {cart_flips}"
+
+    # Extended 2,016 Cartesian combination check across 12 x 14 x 12 (including per-district logit & panel GLMM)
+    famB_ext = np.vstack([famB, pd_b, glmm_b])
+    ext_cart_flips = 0
+    worst_ext_margin = 999.0
+    worst_ext_dist = ""
+    for ia in range(12):
+        for ib in range(14):
+            ab = famA[ia] + famB_ext[ib]
+            for ic in range(12):
+                vtot = ab + famC[ic]
+                if lots_of(vtot) != lots:
+                    ext_cart_flips += 1
+                for di in range(len(DIST)):
+                    rem = float(vtot[di]) % LOT
+                    m_d = min(rem, LOT - rem)
+                    if m_d < worst_ext_margin:
+                        worst_ext_margin = m_d
+                        worst_ext_dist = DIST[di]
+    assert ext_cart_flips == 0, f"Extended Cartesian flips: {ext_cart_flips}"
+
+    # Per-district margins & spread ratios
+    margins = []
+    ratios = []
+    for i in range(len(DIST)):
+        rem = float(tot[i]) % LOT
+        rm = min(rem, LOT - rem)
+        margins.append(rm)
+        ratios.append(rm / float(spread[i]))
+    min_margin_idx = int(np.argmin(margins))
+    min_ratio_idx = int(np.argmin(ratios))
+
+    # Build fitted parameter summaries for workbook & writeup
+    rm_rates = core.a_rates(A, "month")
+    # Fitted GLM coefficients for Line B
+    X_b = core.b_design(B["led"]["s"], B["led"]["hist"], B["led"]["d"])
+    beta_b = core.glm_fit(X_b, B["led"]["y"])
+    # Line B 2027 planned visits per district
+    planned_b = [int(x) for x in RB["planned"]]
+    # Line C fitted parameters
+    fit_c = RC["fit"]
+    c_mttf_fit = [round(float(1.0 / fit_c["lam"][i] / 365.25), 2) for i in range(len(DIST))]
+    c_life_k = round(float(fit_c["life"][0][1]), 2)
+    c_life_scale = round(float(fit_c["life"][0][2]), 1)
+    c_ll_diff = {k: round(float(v["ll"] - fit_c["ll"]), 1) for k, v in RC["fits"].items() if k != "2023 on"}
+
+    # Route totals and calls
+    def _route_entry(a_vec, b_vec, c_vec):
+        t_vec = a_vec + b_vec + c_vec
+        lv = lots_of(t_vec)
+        return {
+            "step1": dmap(a_vec, 2),
+            "step2": dmap(b_vec, 2),
+            "step3": dmap(c_vec, 2),
+            "total": dmap(t_vec, 2),
+            "lots": {DIST[i]: lv[i] for i in range(len(DIST))},
+            "total_lots": sum(lv),
+            "call": call_str(lv),
+        }
+
+    routes = {
+        "golden": _route_entry(gA, gB, gC),
+        "reflex": _route_entry(RA["hurried"], RB["hurried"], RC["hurried"]),
+        "rigorous": _route_entry(RA["rigorous"], RB["rigorous"], RC["rigorous"]),
+        "generous": _route_entry(RA["onefact"], RB["generous"], RC["over"]),
+        "hedge": _route_entry(RA["hurried"], RB["hedge"], RC["hurried"]),
+        "cutoff": _route_entry(RA["cutoff"], RB["cut70"], RC["onefact"]),
+        "drop_S1": _route_entry(RA["hurried"], gB, gC),
+        "drop_S2": _route_entry(gA, RB["hurried"], gC),
+        "drop_S3": _route_entry(gA, gB, RC["hurried"]),
+        "drop_S1_S2": _route_entry(RA["hurried"], RB["hurried"], gC),
+        "drop_S1_S3": _route_entry(RA["hurried"], gB, RC["hurried"]),
+        "drop_S2_S3": _route_entry(gA, RB["hurried"], RC["hurried"]),
+        "fix_S1_alone": _route_entry(gA, RB["hurried"], RC["hurried"]),
+        "fix_S2_alone": _route_entry(RA["hurried"], gB, RC["hurried"]),
+        "fix_S3_alone": _route_entry(RA["hurried"], RB["hurried"], gC),
+        "ofs_S1": _route_entry(RA["onefact"], gB, gC),
+        "ofs_S2": _route_entry(gA, RB["onefact"], gC),
+        "ofs_S3": _route_entry(gA, gB, RC["onefact"]),
+        "over_S1": _route_entry(RA["over"], gB, gC),
+        "over_S2": _route_entry(gA, RB["over"], gC),
+        "over_S3": _route_entry(gA, gB, RC["over"]),
+        "near": _route_entry(RA["over"], RB["hist_noreplay"], RC["noconv"]),
+        "sf16_day_by_day": _route_entry(gA, gB, sf16_c),
     }
 
-    effort = {
-        "rubric": "v6",
-        "core_prices": {
-            "golden": 100.0,
-            "S1": 60.0,
-            "S2": 60.0,
-            "S3": 60.0,
-            "S1+S2": 35.0,
-            "S1+S3": 35.0,
-            "S2+S3": 35.0,
-            "reflex": 10.0,
-            "rigorous": 10.0,
-            "calibrated": 10.0,
-            "cutoff": 10.0,
-            "generous": 10.0,
-            "hedge": 10.0,
+    # Detailed per-district table
+    districts = {}
+    for i, d in enumerate(DIST):
+        districts[d] = {
+            "code": WD.DIST_META[d]["code"],
+            "s1_golden": round(float(gA[i]), 2),
+            "s1_golden_3dp": round(float(gA[i]), 3),
+            "s1_band": bands["step1"][d],
+            "s1_hurried": round(float(RA["hurried"][i]), 2),
+            "s1_rigorous": round(float(RA["rigorous"][i]), 2),
+            "s1_cutoff": round(float(RA["cutoff"][i]), 2),
+            "s1_onefact": round(float(RA["onefact"][i]), 2),
+            "s1_over": round(float(RA["over"][i]), 2),
+            "s1_newonly": round(float(RA["newonly"][i]), 2),
+            "s1_completed": round(float(RA["completed"][i]), 2),
+            "s1_open_spells": int(RA["n_open"][i]),
+            "s1_share_round_pct": round(float(RA["share_round"][i] * 100.0), 1),
+            "s2_golden": round(float(gB[i]), 2),
+            "s2_golden_3dp": round(float(gB[i]), 3),
+            "s2_band": bands["step2"][d],
+            "s2_hurried": round(float(RB["hurried"][i]), 2),
+            "s2_rigorous": round(float(RB["rigorous"][i]), 2),
+            "s2_generous": round(float(RB["generous"][i]), 2),
+            "s2_onefact": round(float(RB["onefact"][i]), 2),
+            "s2_over": round(float(RB["over"][i]), 2),
+            "s2_hedge": round(float(RB["hedge"][i]), 2),
+            "s2_cut60": round(float(RB["cut60"][i]), 2),
+            "s2_cut70": round(float(RB["cut70"][i]), 2),
+            "s2_cut80": round(float(RB["cut80"][i]), 2),
+            "s2_nohist_replay": round(float(RB["nohist_replay"][i]), 2),
+            "s2_hist_noreplay": round(float(RB["hist_noreplay"][i]), 2),
+            "s2_ledger_hit_rate_pct": round(float(RB["rate_d"][i] * 100.0), 2),
+            "s2_planned_2027_visits": planned_b[i],
+            "s2_monthly_quota": int(core.B_K27[d]),
+            "s2_list_size": int(core.B_N[d]),
+            "s3_golden": round(float(gC[i]), 2),
+            "s3_golden_3dp": round(float(gC[i]), 3),
+            "s3_band": bands["step3"][d],
+            "s3_hurried": round(float(RC["hurried"][i]), 2),
+            "s3_fullspan": round(float(RC["fullspan"][i]), 2),
+            "s3_rigorous": round(float(RC["rigorous"][i]), 2),
+            "s3_onefact": round(float(RC["onefact"][i]), 2),
+            "s3_over": round(float(RC["over"][i]), 2),
+            "s3_noconv": round(float(RC["noconv"][i]), 2),
+            "s3_firstonly": round(float(RC["firstonly"][i]), 2),
+            "s3_lognormal": round(float(RC["lognormal"][i]), 2),
+            "s3_sf16_day_by_day": round(float(sf16_c[i]), 2),
+            "s3_shuf_replay": round(float(c_shuf_res[i]), 2),
+            "s3_mttf_years": c_mttf_fit[i],
+            "s3_lanterns": int(core.C_N[d]),
+            "s3_converted_routes": int(stC["converted_routes_by_dist"][d]),
+            "total_gwh": round(float(tot[i]), 2),
+            "total_gwh_exact": round(float(tot[i]), 6),
+            "lots": lots[i],
+            "lot_mw": round(lots[i] * 0.5, 1),
+            "lot_gwh": round(lots[i] * LOT, 2),
+            "margin_gwh": round(margins[i], 2),
+            "spread_gwh": round(float(spread[i]), 2),
+            "margin_to_spread": round(ratios[i], 2),
+        }
+
+    # Build figures.json
+    fig = {
+        "task": "task22",
+        "architecture": 6,
+        "seed": WD.SEED,
+        "as_of": WD.AS_OF,
+        "lot_gwh": LOT,
+        "lot_mw": 0.5,
+        "hours_2027": 8760,
+        "call_answer": golden_call,
+        "total_lots": total_lots,
+        "total_mw": round(total_mw, 1),
+        "total_contracted_gwh": round(total_lots * LOT, 2),
+        "total_expected_gwh": round(float(tot.sum()), 2),
+        "total_s1_gwh": round(float(gA.sum()), 2),
+        "total_s2_gwh": round(float(gB.sum()), 2),
+        "total_s3_gwh": round(float(gC.sum()), 2),
+        "nearest_margin_dist": DIST[min_margin_idx],
+        "nearest_margin_gwh": round(margins[min_margin_idx], 2),
+        "nearest_ratio_dist": DIST[min_ratio_idx],
+        "nearest_ratio": round(ratios[min_ratio_idx], 2),
+        "cartesian_combos": 1728,
+        "cartesian_flips": cart_flips,
+        "worst_cartesian_margin_gwh": round(worst_cart_margin, 2),
+        "worst_cartesian_dist": worst_cart_dist,
+        "extended_cartesian_combos": 2016,
+        "extended_cartesian_flips": ext_cart_flips,
+        "worst_extended_cartesian_margin_gwh": round(worst_ext_margin, 2),
+        "worst_extended_cartesian_dist": worst_ext_dist,
+        "drift_check_gwh": {"line_a": drift_a, "line_b": drift_b, "line_c": drift_c},
+        "cleaning": {**stA, **stB, **stC},
+        "model_constants": {
+            "base_year": 2026,
+            "tail_window_days": 365,
+            "support_floor": 200,
+            "variant_tail_windows": [180, 730],
+            "variant_support_floor": 500,
+            "score_cutoff_threshold": 0.70,
+            "unvisited_year_share": 1.0,
+            "total_planned_2027_visits": int(sum(planned_b)),
+            "fault_contrast_short_days": 600,
+            "fault_contrast_long_days": 900,
+            "binned_cell_min_visits": 200,
         },
+        "r1_open_spells": stA["spells_open_by_dist"],
+        "r3_planned_2027_visits": {DIST[i]: planned_b[i] for i in range(len(DIST))},
+        "step1_graded": dmap(gA, 2),
+        "step2_graded": dmap(gB, 2),
+        "step3_graded": dmap(gC, 2),
+        "bands": bands,
+        "districts": districts,
+        "models": {
+            "line_a_daily_kwh_by_class_month": {
+                WD.PREMISE_CLASSES[c]: [round(float(v), 2) for v in rm_rates[c]] for c in range(3)
+            },
+            "line_a_daily_kwh_annual_mean": {
+                WD.PREMISE_CLASSES[c]: round(float(rm_rates[c].mean()), 2) for c in range(3)
+            },
+            "line_b_glm_beta": {
+                "intercept": round(float(beta_b[0]), 4),
+                "risk_score": round(float(beta_b[1]), 4),
+                "prior_cleared": round(float(beta_b[2]), 4),
+                "prior_regularised": round(float(beta_b[3]), 4),
+            },
+            "line_c_fit": {
+                "mttf_years_by_dist": {DIST[i]: c_mttf_fit[i] for i in range(len(DIST))},
+                "lamp_weibull_shape": c_life_k,
+                "lamp_weibull_scale_hours": c_life_scale,
+                "ll_diff_vs_golden": c_ll_diff,
+                "cs_all_mttf_years": {DIST[i]: round(float(1.0 / RC["lam_all"][i] / 365.25), 2) for i in range(len(DIST))},
+                "cs_round_mttf_years": {DIST[i]: round(float(1.0 / RC["lam_round"][i] / 365.25), 2) for i in range(len(DIST))},
+                "cs_fault_mttf_years": {DIST[i]: round(float(1.0 / RC["lam_react"][i] / 365.25), 2) for i in range(len(DIST))},
+                "replay_method": "exact_daily_renewal_dp",
+                "fault_lag_mean_days": stC["fault_lag_mean_days"],
+                "replay_seed": 0,
+                "replay_reps": 5,
+                "replay_passes": 4,
+                "rng_seed_key": [WD.SEED, 4, "di", 0],
+            },
+        },
+        "falsification": {
+            "a_signups_2026_obs": round(float(RA["fals"]["obs"]), 1),
+            "a_signups_2026_golden": round(float(RA["fals"]["golden"]), 1),
+            "a_signups_2026_cutoff": round(float(RA["fals"]["cutoff"]), 1),
+            "a_signups_2026_rigorous": round(float(RA["fals"]["rigorous"]), 1),
+            "b_return_hit_obs": round(float(RB["fals"]["obs"]), 4),
+            "b_return_hit_golden": round(float(RB["fals"]["golden"]), 4),
+            "b_return_hit_rigorous": round(float(RB["fals"]["rigorous"]), 4),
+            "b_return_hit_score_only": round(float(RB["fals"]["score_only"]), 4),
+            "b_return_hit_district_rate": round(float(RB["fals"]["district_rate"]), 4),
+            "c_fault_contrast_obs": round(float(RC["fals"]["obs"]), 4),
+            "c_fault_contrast_golden": round(float(RC["fals"]["golden"]), 4),
+            "c_fault_contrast_rigorous": round(float(RC["fals"]["rigorous"]), 4),
+            "c_fault_contrast_round_only": round(float(RC["fals"]["round_only"]), 4),
+            "c_fault_contrast_fault_only": round(float(RC["fals"]["fault_only"]), 4),
+        },
+        "variants_s1": {vnames_a[i]: dmap(famA[i], 2) for i in range(12)},
+        "variants_s2": {vnames_b[i]: dmap(famB[i], 2) for i in range(12)},
+        "variants_s2_extended": {
+            "per_district_logit": dmap(pd_b, 2),
+            "panel_glmm_re": dmap(glmm_b, 2),
+        },
+        "variants_s3": {vnames_c[i]: dmap(famC[i], 2) for i in range(12)},
+        "variants_joint": [
+            {
+                "name": joint_names[i],
+                "total": dmap(famtot[i], 2),
+                "lots": {DIST[j]: lots_of(famtot[i])[j] for j in range(len(DIST))},
+                "total_lots": sum(lots_of(famtot[i])),
+                "call": call_str(lots_of(famtot[i])),
+            }
+            for i in range(14)
+        ],
+        "routes": routes,
+    }
+
+    fig_path = os.path.join(HERE, "figures.json")
+    with open(fig_path, "w", encoding="utf-8") as fh:
+        json.dump(fig, fh, indent=2)
+        fh.write("\n")
+    print("Wrote", fig_path)
+
+    # 6. Write effort.json from the exact same computed objects (strictly matching DESIGN_NOTE.md Results chain R1..R6)
+    quick_r1 = stA["spells_raw_open_by_dist"]
+    quick_r3 = {d: 0 for d in DIST}  # never rebuilt visit history or 2027 queue
+    eff = {
+        "task": "task22",
+        "architecture": 6,
+        "rubric": "v6",
         "steps": {
-            "step1": {"title": "2027 normal-climate trunk conductive heat loss (GJ/yr)", "hard": True, "share": 25.0},
-            "step2": {"title": "2027 low-temperature hydraulic pumping electricity (MWh/yr)", "hard": True, "share": 25.0},
-            "step3": {"title": "2027 substation primary control-valve bypass thermal loss (GJ/yr)", "hard": True, "share": 25.0},
+            "step1": {
+                "title": "2027 no-contract energy by district once the disconnection round stops (GWh)",
+                "hard": True,
+                "share": 25.0,
+            },
+            "step2": {
+                "title": "2027 watch-list bypass energy by district through the 2027 inspection plan (GWh)",
+                "hard": True,
+                "share": 25.0,
+            },
+            "step3": {
+                "title": "2027 street-lantern day-burn excess energy by district (GWh)",
+                "hard": True,
+                "share": 25.0,
+            },
         },
         "results": [
             {
-                "id": "R0",
-                "name": "Conformed historical telemetry and register control totals",
-                "graded_as": "Step-by-Step",
-                "figure": "r0_controls",
-                "depends": [],
-                "independent": "raw telemetry, crosswalk, and register files",
-                "golden": r0_summary,
-                "bands": {k: [v * 0.9999, v * 1.0001] for k, v in r0_summary.items()},
-                "passes": {
-                    "quick": r0_quick,
-                    "careful": r0_summary,
-                    "thorough": r0_summary,
-                },
-            },
-            {
                 "id": "R1",
-                "name": "2027 normal-climate trunk conductive heat loss (GJ/yr)",
-                "graded_as": "Ask 1 (Step 1)",
-                "step": "step1",
-                "figure": "step1_q_cond_2027_gj",
-                "depends": ["R0"],
-                "independent": "trunk branch telemetry, branch register, and 30-year CHMI hydro archive",
-                "golden": figures["step1_q_cond_2027_gj"],
-                "bands": step_bands["S1"],
-                "partly_share": 0.5,
-                "precedent": ["L61", "L92", "L100"],
+                "name": "No-contract spells open on 1 January 2027 by district",
+                "graded_as": "Step-by-Step support (not graded)",
+                "figure": "r1_open_spells",
+                "depends": [],
+                "independent": "no_contract_spells_2023_2026.csv and supply_id_crosswalk_2024.csv",
+                "golden": stA["spells_open_by_dist"],
+                "bands": {d: [stA["spells_open_by_dist"][d], stA["spells_open_by_dist"][d]] for d in DIST},
                 "passes": {
-                    "quick": figures["rivals_step1"]["direct"],
-                    "careful": figures["rivals_step1"]["hurried"],
-                    "thorough": figures["step1_q_cond_2027_gj"],
+                    "quick": quick_r1,
+                    "careful": stA["spells_open_by_dist"],
+                    "thorough": stA["spells_open_by_dist"],
                 },
             },
             {
                 "id": "R2",
-                "name": "2027 low-temperature hydraulic pumping electricity (MWh/yr)",
-                "graded_as": "Ask 2 (Step 2)",
-                "step": "step2",
-                "figure": "step2_e_pump_2027_mwh",
-                "depends": ["R0"],
-                "independent": "SCADA hydraulic half-days, filed 2027 supply schedule, and loop register",
-                "golden": figures["step2_e_pump_2027_mwh"],
-                "bands": step_bands["S2"],
+                "name": "2027 no-contract energy by district (GWh)",
+                "graded_as": "Independent step 1 result",
+                "step": "step1",
+                "figure": "step1_graded",
+                "depends": ["R1"],
+                "independent": "no_contract_spells_2023_2026.csv, disconnection_rounds_2023_2026.csv, field_services_plan_2027.pdf",
+                "golden": dmap(gA, 2),
+                "bands": bands["step1"],
                 "partly_share": 0.5,
-                "precedent": ["L17", "L101", "L118"],
+                "precedent": ["L121", "L98", "N28"],
                 "passes": {
-                    "quick": figures["rivals_step2"]["direct"],
-                    "careful": figures["rivals_step2"]["hurried"],
-                    "thorough": figures["step2_e_pump_2027_mwh"],
+                    "quick": dmap(RA["hurried"], 2),
+                    "careful": dmap(RA["rigorous"], 2),
+                    "thorough": dmap(gA, 2),
                 },
             },
             {
                 "id": "R3",
-                "name": "2027 substation primary control-valve bypass thermal loss (GJ/yr)",
-                "graded_as": "Ask 3 (Step 3)",
-                "step": "step3",
-                "figure": "step3_q_bypass_2027_gj",
-                "depends": ["R0"],
-                "independent": "substation valve visits, valve register, and seasonal thermal schedule",
-                "golden": figures["step3_q_bypass_2027_gj"],
-                "bands": step_bands["S3"],
-                "partly_share": 0.5,
-                "precedent": ["L97", "L60", "L65"],
+                "name": "Visit history of listed supplies and 2027 planned visits by district",
+                "graded_as": "Step-by-Step support (not graded)",
+                "figure": "r3_planned_2027_visits",
+                "depends": [],
+                "independent": "inspection_ledger_2024_2026.csv, watch_list_2026_12.csv, field_services_plan_2027.pdf",
+                "golden": {DIST[i]: planned_b[i] for i in range(len(DIST))},
+                "bands": {DIST[i]: [planned_b[i], planned_b[i]] for i in range(len(DIST))},
                 "passes": {
-                    "quick": figures["rivals_step3"]["direct"],
-                    "careful": figures["rivals_step3"]["hurried"],
-                    "thorough": figures["step3_q_bypass_2027_gj"],
+                    "quick": quick_r3,
+                    "careful": {DIST[i]: planned_b[i] for i in range(len(DIST))},
+                    "thorough": {DIST[i]: planned_b[i] for i in range(len(DIST))},
                 },
             },
             {
                 "id": "R4",
-                "name": "Held-out 2025-2026 out-of-time falsification MAE (F1, F2, F3)",
-                "graded_as": "Step-by-Step",
-                "figure": "composite_falsification_golden",
-                "depends": ["R1", "R2", "R3"],
-                "independent": "",
-                "golden": figures["composite_falsification_golden"],
-                "band": [0.0, 0.08],
-                "precedent": ["L92"],
+                "name": "2027 watch-list bypass energy by district (GWh)",
+                "graded_as": "Independent step 2 result",
+                "step": "step2",
+                "figure": "step2_graded",
+                "depends": ["R3"],
+                "independent": "inspection_ledger_2024_2026.csv, watch_list_2026_12.csv, order_assessed_unauthorised_consumption.pdf",
+                "golden": dmap(gB, 2),
+                "bands": bands["step2"],
+                "partly_share": 0.5,
+                "precedent": ["L13", "L81"],
                 "passes": {
-                    "quick": figures["falsification"]["composite_direct"],
-                    "careful": figures["falsification"]["composite_rigorous"],
-                    "thorough": figures["falsification"]["composite_golden"],
+                    "quick": dmap(RB["hurried"], 2),
+                    "careful": dmap(RB["rigorous"], 2),
+                    "thorough": dmap(gB, 2),
                 },
             },
             {
                 "id": "R5",
-                "name": "Schedule DH-7 2027 Top-3 thermal modernization slate",
-                "graded_as": "Recommendation",
-                "figure": "call_top3",
-                "depends": ["R1", "R2", "R3"],
-                "independent": "",
-                "golden": gold_top3,
-                "precedent": ["L61", "L17", "L97"],
+                "name": "2027 street-lantern day-burn excess by district (GWh)",
+                "graded_as": "Independent step 3 result",
+                "step": "step3",
+                "figure": "step3_graded",
+                "depends": [],
+                "independent": "lighting_visit_log_2021_2026.csv, lantern_register.csv, maintenance_rota.csv, led_conversion_plan_2027.xlsx, lighting_up_table_2027.csv",
+                "golden": dmap(gC, 2),
+                "bands": bands["step3"],
+                "partly_share": 0.5,
+                "precedent": ["L97", "L39", "N13"],
                 "passes": {
-                    "quick": _top3_sorted(b_direct),
-                    "careful": _top3_sorted(lat["S1+S2+S3"]),
-                    "thorough": gold_top3,
+                    "quick": dmap(RC["hurried"], 2),
+                    "careful": dmap(RC["rigorous"], 2),
+                    "thorough": dmap(gC, 2),
+                },
+            },
+            {
+                "id": "R6",
+                "name": "2027 commercial-loss baseload lots by district",
+                "graded_as": "Recommendation",
+                "figure": "call_answer",
+                "depends": ["R2", "R4", "R5"],
+                "golden": golden_call,
+                "precedent": ["L121", "L13", "L97"],
+                "passes": {
+                    "quick": routes["reflex"]["call"],
+                    "careful": routes["rigorous"]["call"],
+                    "thorough": golden_call,
                 },
             },
         ],
         "hints": [
             {
-                "sentence": "Buried trunk conductive heat loss depends on lagged antecedent subsurface soil moisture across soil classes over the 30-year CHMI archive rather than recent 2024-2026 drought levels.",
-                "rescues": ["R1"],
-            },
-            {
-                "sentence": "Lowering 2027 supply temperatures pushes legacy radiator substations into return-temperature pinch visible during historical cold plant derates, magnifying cubic hydraulic pumping.",
+                "sentence": "the disconnection round's spells are censored sign-up times and the open stock runs off through 2027",
                 "rescues": ["R2"],
             },
             {
-                "sentence": "Technicians visit bypassing control valves faster than healthy ones and remaining GEN1_BRASS valves convert to GEN2_CERAMIC at each 2027 service visit.",
-                "rescues": ["R3"],
+                "sentence": "past inspections went top score first, so visit history enters outcome probabilities and the 2027 plan removes top supplies",
+                "rescues": ["R4"],
+            },
+            {
+                "sentence": "fault visits are triggered by burn-hour lamp failure, so photocell onset and lamp life are fitted jointly and replayed per lantern",
+                "rescues": ["R5"],
             },
         ],
-        "routes": [{"name": "golden", "answer": gold_top3, "golden": True}] + shortcuts,
+        "routes": [
+            {"name": "golden", "answer": golden_call, "golden": True},
+            {"name": "reflex_flat_carry", "answer": routes["reflex"]["call"]},
+            {"name": "rigorous_standard", "answer": routes["rigorous"]["call"]},
+            {"name": "generous", "answer": routes["generous"]["call"]},
+            {"name": "hedge", "answer": routes["hedge"]["call"]},
+            {"name": "cutoff", "answer": routes["cutoff"]["call"]},
+        ],
         "forcing": {
             "kind": "set",
-            "golden_answer": gold_top3,
-            "golden_family": golden_family,
-            "shortcuts": shortcuts,
-            "perturbations": perturbations,
+            "golden_family": [
+                {"name": v["name"], "answer": v["call"]} for v in fig["variants_joint"]
+            ] + [{"name": "sf16_day_by_day_lit_clock", "answer": routes["sf16_day_by_day"]["call"]}],
+            "shortcuts": [
+                {"name": k, "answer": routes[k]["call"]}
+                for k in (
+                    "reflex", "rigorous", "generous", "hedge", "cutoff",
+                    "drop_S1", "drop_S2", "drop_S3",
+                    "ofs_S1", "ofs_S2", "ofs_S3",
+                    "over_S1", "over_S2", "over_S3", "near",
+                )
+            ],
+            "perturbations": [
+                {"input": "S1 minus 1x family spread", "answer": call_str(lots_of(famA.min(0) + gB + gC))},
+                {"input": "S1 plus 1x family spread", "answer": call_str(lots_of(famA.max(0) + gB + gC))},
+                {"input": "S2 minus 1x family spread", "answer": call_str(lots_of(gA + famB.min(0) + gC))},
+                {"input": "S2 plus 1x family spread", "answer": call_str(lots_of(gA + famB.max(0) + gC))},
+                {"input": "S3 minus 1x family spread", "answer": call_str(lots_of(gA + gB + famC.min(0)))},
+                {"input": "S3 plus 1x family spread", "answer": call_str(lots_of(gA + gB + famC.max(0)))},
+            ],
         },
         "factorial": {
-            "golden_answer": gold_top3,
-            "reflex_route": {"answer": _top3_sorted(lat["S1+S2+S3"])},
+            "golden_answer": golden_call,
+            "reflex_route": {"answer": routes["rigorous"]["call"]},
             "judgments": [
                 {
                     "id": "S1",
                     "kind": "stump",
                     "step": "step1",
-                    "name": "lagged subsurface soil-moisture trunk conduction normalized to 30-year CHMI archive",
-                    "precedent": ["L61", "L92", "L100"],
-                    "dropped": {"answer": _top3_sorted(lat["S1"]), "results_moved": ["R1"]},
-                    "alone": {"answer": _top3_sorted(lat["S2+S3"]), "results_rescued": ["R1"]},
+                    "name": "censored sign-up duration under withdrawn disconnection round and 2027 stock/flow replay",
+                    "precedent": ["L121", "L98", "N28"],
+                    "dropped": {"answer": routes["drop_S1"]["call"], "results_moved": ["R2"]},
+                    "alone": {"answer": routes["fix_S1_alone"]["call"], "results_rescued": ["R2"]},
                 },
                 {
                     "id": "S2",
                     "kind": "stump",
                     "step": "step2",
-                    "name": "cold-derate radiator HX return-temperature pinch and cubic hydraulic pumping over 2027 schedule",
-                    "precedent": ["L17", "L101", "L118"],
-                    "dropped": {"answer": _top3_sorted(lat["S2"]), "results_moved": ["R2"]},
-                    "alone": {"answer": _top3_sorted(lat["S1+S3"]), "results_rescued": ["R2"]},
+                    "name": "score-and-visit-history outcome model on worked-over watch list with 2027 queue replay",
+                    "precedent": ["L13", "L81"],
+                    "dropped": {"answer": routes["drop_S2"]["call"], "results_moved": ["R4"]},
+                    "alone": {"answer": routes["fix_S2_alone"]["call"], "results_rescued": ["R4"]},
                 },
                 {
                     "id": "S3",
                     "kind": "stump",
                     "step": "step3",
-                    "name": "competing-risk valve renewal MLE and staggered 2027 GEN1-to-GEN2 ceramic conversion",
-                    "precedent": ["L97", "L60", "L65"],
-                    "dropped": {"answer": _top3_sorted(lat["S3"]), "results_moved": ["R3"]},
-                    "alone": {"answer": _top3_sorted(lat["S1+S2"]), "results_rescued": ["R3"]},
+                    "name": "joint photocell onset and burn-hour lamp-life likelihood with per-lantern 2027 replay",
+                    "precedent": ["L97", "L39", "N13"],
+                    "dropped": {"answer": routes["drop_S3"]["call"], "results_moved": ["R5"]},
+                    "alone": {"answer": routes["fix_S3_alone"]["call"], "results_rescued": ["R5"]},
                 },
                 {
-                    "id": "J4",
+                    "id": "R_hyg",
                     "kind": "reflex",
-                    "name": "Layer 1 deduplication, ERP crosswalk, Czech date parsing, and test/decommissioned filtering",
-                    "precedent": ["R01"],
-                },
-                {
-                    "id": "J5",
-                    "kind": "reflex",
-                    "name": "Schedule DH-7 burden formula, 1,710 efficiency screen, and Top-3 + #4 ranking",
-                    "precedent": ["R51"],
+                    "name": "crosswalk bridging, re-export deduplication, admin-reopen and cancelled/test filtering",
+                    "precedent": ["R01", "R02"],
                 },
             ],
         },
     }
 
-    with open(os.path.join(HERE, "figures.json"), "w", encoding="utf-8") as f:
-        json.dump(figures, f, indent=2)
-        f.write("\n")
-    with open(os.path.join(HERE, "effort.json"), "w", encoding="utf-8") as f:
-        json.dump(effort, f, indent=2)
-        f.write("\n")
-    print(
-        f"Wrote figures.json and effort.json from cut pack: Top-3={gold_top4[:3]}, #4={gold_top4[3]}, "
-        f"Cartesian flips={cart_flips}/{cart_total}, runner flips={cart_runner_flips}"
-    )
-    return figures, effort
+    eff_path = os.path.join(HERE, "effort.json")
+    with open(eff_path, "w", encoding="utf-8") as fh:
+        json.dump(eff, fh, indent=2)
+        fh.write("\n")
+    print("Wrote", eff_path)
+    print(f"Golden call: {golden_call} (total {total_mw:.1f} MW, expected {tot.sum():.2f} GWh)")
+    print(f"Cartesian 1,728 combos: {cart_flips} flips, worst margin {worst_cart_margin:.2f} GWh on {worst_cart_dist}")
 
 
 if __name__ == "__main__":
-    compute_all()
+    main()

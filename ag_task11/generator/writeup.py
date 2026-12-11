@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Generate ag_task11/submission.md directly from figures.json (zero em/en dashes, 100% exact figures)."""
+"""Emit ag_task11/submission.md strictly from generator/figures.json in 2026-12-07 v6 house style."""
+from __future__ import annotations
+
 import json
 import os
 
@@ -9,266 +11,139 @@ FIGURES_PATH = os.path.join(HERE, "figures.json")
 SUB_PATH = os.path.join(TASK_DIR, "submission.md")
 
 
-def write_submission():
-    figs = json.load(open(FIGURES_PATH, encoding="utf-8"))
-    g = figs["golden"]
-    b = figs["bands"]
-    bd = figs["banners"]
-    fl = figs["falsification"]
-    wm = figs["writeup_metrics"]
-    ctl = figs["conformance"]
-    order = figs["desc_order"]
-    lat = figs["lattice"]
-    rts = figs["routes"]
+def write_submission(figures_path: str | None = None, out_path: str | None = None) -> None:
+    fig = json.load(open(figures_path or FIGURES_PATH, encoding="utf-8"))
+    out_path = out_path or SUB_PATH
 
-    def _f(val):
-        return f"{val:.2f}"
+    rg = fig["regions"]
+    auth_list = fig["auth_regions"]
+    hold_list = fig["hold_regions"]
+    order = auth_list + hold_list
+    ctrl = fig["controls"]
+    r1c = fig["r1_controls"]
+    p1 = fig["params"]["s1"]
+    p2 = fig["params"]["s2"]
+    sc = fig["summary_scalars"]
+    fal = fig["falsification"]
+    rt = fig["routes"]
+    ar = fig["alt_ranges"]
+    cart = fig["cartesian"]
+    letters = "abcdef"
 
-    def _bnd(fid):
-        return f"{b[fid][0]:.2f} to {b[fid][1]:.2f} EUR k"
+    def _fmt_ask(key: str, band_key: str) -> str:
+        lines = []
+        for ch, r in zip(letters, order):
+            rec = rg[r]
+            lo, hi = rec[band_key]
+            lines.append(
+                f"   {ch}. {r} ({rec['region_name']}): {rec[key]:.2f} EUR k "
+                f"(band {lo:.2f} to {hi:.2f} EUR k)."
+            )
+        return "\n".join(lines)
 
-    lines = [
-        "# ag_task11: Alpenmilch & Feinkost Genossenschaft 2027 National Dairy Trade-Promotion Rollout",
-        "",
-        "## Final Recommendation",
-        "",
-        (
-            "Do not authorize a blanket national shelf-tag rollout across all seven Austrian retail partner banners. "
-            "Under Policy AFG-2027-01 (Authorize >= 120 EUR k, Conditional Pilot 0 to < 120 EUR k, Hold < 0 EUR k), "
-            f"**Authorize** full 12-week rollout for exactly two banners: **POLT-NIED** (St Polten Niederosterreich, "
-            f"**{_f(g['A_POLT_NIED'])} EUR k**, band {_bnd('A_POLT_NIED')}) and **KLAG-KAR** (Klagenfurt Karnten Depot, "
-            f"**{_f(g['A_KLAG_KAR'])} EUR k**, band {_bnd('A_KLAG_KAR')}). Restrict two banners to a **Conditional Pilot** "
-            f"pending fixed-fee renegotiation: **SALZ-ALP** (Salzburg Alpenhandel, **{_f(g['A_SALZ_ALP'])} EUR k**, band "
-            f"{_bnd('A_SALZ_ALP')}) and **LINZ-DON** (Linz Donau Genuss, **{_f(g['A_LINZ_DON'])} EUR k**, band "
-            f"{_bnd('A_LINZ_DON')}). Place three margin-negative banners on **Hold** (rejecting blanket rollout): "
-            f"**GRAZ-STEI** (Graz Steiermark Markt, **{_f(g['A_GRAZ_STEI'])} EUR k**, band {_bnd('A_GRAZ_STEI')}), "
-            f"**WIEN-OST** (Wien Ost Lebensmittel, **{_f(g['A_WIEN_OST'])} EUR k**, band {_bnd('A_WIEN_OST')}), and "
-            f"**INNS-TIR** (Innsbruck Tirol Frische, **{_f(g['A_INNS_TIR'])} EUR k**, band {_bnd('A_INNS_TIR')}). "
-            f"Budget **{_f(g['A_authorized_chain_profit_eur_k'])} EUR k** in total profit across the four positive-margin "
-            f"banners (band {_bnd('A_authorized_chain_profit_eur_k')}), with a full-chain unweighted mean net margin of "
-            f"**{_f(g['A_chain_mean_margin_eur_k'])} EUR k** (band {_bnd('A_chain_mean_margin_eur_k')}), an Authorize group "
-            f"mean of **{_f(g['A_authorize_group_mean_eur_k'])} EUR k**, a Conditional Pilot group mean of "
-            f"**{_f(wm['pilot_group_mean_eur_k'])} EUR k**, and a Hold group mean of **{_f(g['A_hold_group_mean_eur_k'])} EUR k**."
-        ),
-        "",
-        (
-            "This selective rollout rejects both the unadjusted direct scanner route (which approves all seven banners at "
-            f"{_f(rts['direct']['members']['WIEN-OST'])} to {_f(rts['direct']['members']['POLT-NIED'])} EUR k) and the "
-            "standard analytical route combining endogenous OLS demand elasticity, brand-app pilot dilution, and gross "
-            f"physical cold-store headroom (which also approves all seven banners at {_f(rts['reflex']['members']['WIEN-OST'])} "
-            f"to {_f(rts['reflex']['members']['POLT-NIED'])} EUR k). Across all {wm['n_variants']} specification variants, "
-            f"all {wm['n_cart_combos']} Cartesian combinations ({wm['n_cart_flips']}/{wm['n_cart_combos']} tier flips, "
-            f"{wm['n_cart_rank_swaps']}/{wm['n_cart_combos']} rank swaps), and all {wm['n_perturbations']} stream perturbations "
-            f"({wm['n_pert_flips']}/{wm['n_perturbations']} flips), every banner holds its exact authorization tier and "
-            "descending margin rank."
-        ),
-        "",
-        "## How is each model stumped?",
-        "",
-        "(Pre-platform design expectation; to be updated from saved platform runs after `/triage-runs`.)",
-        "",
-        (
-            "Three independent analytical judgments across six interlinked Austrian dairy datasets defeat both direct "
-            "and standard pooled routes while remaining completely pinned by production data and empirical audits F1-F3:"
-        ),
-        "",
-        (
-            f"1. **Endogenous promotional timing unwound via commodity cost shocks (S1, opens WIEN-OST):** Retail account "
-            f"managers systematically deepen off-invoice discounts during positive unobserved demand spikes, inflating "
-            f"OLS elasticity in WIEN-OST to {bd['WIEN-OST']['beta_ols']:.4f} (and seasonal-FE OLS to "
-            f"{bd['WIEN-OST']['beta_ols_fe']:.4f}) vs the true 2SLS causal elasticity of {bd['WIEN-OST']['beta_iv']:.4f} "
-            f"(first-stage F = {bd['WIEN-OST']['first_stage_f']:.1f}) identified from exogenous Austrian farm-gate raw-milk "
-            f"spot prices and packaging resin indices. Dropping S1 alone moves WIEN-OST from {_f(g['A_WIEN_OST'])} EUR k "
-            f"(Hold) to {_f(lat['S1']['members']['WIEN-OST'])} EUR k (Conditional Pilot), misses C1 "
-            f"({_f(g['C1_wien_iv_promo_margin_eur_k'])} EUR k), and degrades F1 exogenous pass-through RMSE from "
-            f"{fl['F1_golden_lift']:.3f} to {fl['F1_reflex_lift']:.3f}."
-        ),
-        "",
-        (
-            f"2. **Multi-channel shelf-tag margin dilution across loyalty and anonymous cash checkouts (S2, opens GRAZ-STEI):** "
-            f"Extrapolating the brand-app cashback pilot ({bd['GRAZ-STEI']['rate_app']*100:.1f}% inframarginal in GRAZ-STEI) "
-            f"across store-wide shelf tags misses far heavier baseline giveaway among retailer-loyalty "
-            f"({bd['GRAZ-STEI']['rate_loy']*100:.1f}%) and anonymous cash/card ({bd['GRAZ-STEI']['rate_cash']*100:.1f}%) "
-            f"shoppers ({wm['graz_nonapp_share_pct']:.1f}% of GRAZ-STEI volume). Dropping S2 alone moves GRAZ-STEI from "
-            f"{_f(g['A_GRAZ_STEI'])} EUR k (Hold) to {_f(lat['S2']['members']['GRAZ-STEI'])} EUR k (Conditional Pilot), "
-            f"misses C2 ({_f(g['C2_graz_shelftag_dilution_eur_k'])} EUR k), and degrades F2 control-store subsidy RMSE from "
-            f"{fl['F2_golden_eur']:.2f} to {fl['F2_reflex_eur']:.2f} EUR per 100 cases."
-        ),
-        "",
-        (
-            f"3. **Weekly chilled cold-store staging replay net of ring-fenced seasonal export bays (S3, opens INNS-TIR):** "
-            f"Sizing campaign headroom from gross physical pallet capacity or deducting flat annual-average export holds "
-            f"misses peak-week seasonal export reservations (up to {bd['INNS-TIR']['peak_export_pallets']:.1f} pallets in "
-            f"CS-AT03) that leave {bd['INNS-TIR']['total_shortfall_pallets']:.1f} unfulfilled promotional pallets across "
-            f"{bd['INNS-TIR']['binding_weeks']} binding weeks. Dropping S3 alone moves INNS-TIR from "
-            f"{_f(g['A_INNS_TIR'])} EUR k (Hold) to {_f(lat['S3']['members']['INNS-TIR'])} EUR k (Conditional Pilot), "
-            f"misses C3 ({_f(g['C3_inns_staging_shortfall_eur_k'])} EUR k), and degrades F3 historical weekly stockout RMSE "
-            f"from {fl['F3_golden_pallets']:.2f} to {fl['F3_reflex_pallets']:.2f} pallets."
-        ),
-        "",
-        "## Supplementary Questions",
-        "",
-        "### 1. Projected 2027 Net Trade-Promotion Contribution Margin and Authorization Tier by Partner Banner",
-        "",
-        "| Rank | Banner | Retail Partner Name | C1 Volume Margin (EUR k) | C2 Shelf-Tag Dilution (EUR k) | C3 Staging Shortfall (EUR k) | Fixed Fee (EUR k) | Net Margin (EUR k) | Cross-Spec Band (EUR k) | Authorization Tier |",
-        "|---:|---|---|---:|---:|---:|---:|---:|---|---|",
-    ]
+    def _fmt_res(key: str, band_key: str) -> str:
+        parts = []
+        for r in order:
+            rec = rg[r]
+            lo, hi = rec[band_key]
+            parts.append(f"`{r}` {rec[key]:.2f} (band {lo:.2f} to {hi:.2f})")
+        return ", ".join(parts[:-1]) + ", and " + parts[-1]
 
-    for idx, bcode in enumerate(order, start=1):
-        r = bd[bcode]
-        fid = f"A_{bcode.replace('-', '_')}"
-        lines.append(
-            f"| {idx} | {bcode} | {r['banner_name']} | {_f(r['c1_iv_promo_margin_eur_k'])} | "
-            f"{_f(r['c2_shelftag_dilution_eur_k'])} | {_f(r['c3_staging_shortfall_eur_k'])} | "
-            f"{_f(r['fixed_fee_eur_k'])} | **{_f(r['net_promo_margin_eur_k'])}** | "
-            f"{b[fid][0]:.2f} to {b[fid][1]:.2f} | **{r['authorization_tier']}** |"
-        )
+    barc, vigo, vale = rg["BARC-CAT"], rg["VIGO-GAL"], rg["VALE-LEV"]
+    bilb, sevi, madr = rg["BILB-EUS"], rg["SEVI-AND"], rg["MADR-CEN"]
+    b1_m = fig["step1_mean_band"]
+    b2_m = fig["step2_mean_band"]
+    b3_m = fig["step3_mean_band"]
 
-    lines += [
-        "",
-        "### 2. Cohort Averages, Full-Chain Mean Margin, and Positive-Banner Total Profit",
-        "",
-        "| Summary Metric | Golden Value (EUR k) | 216-Combo Cross-Spec Band (EUR k) | Definition / Scope |",
-        "|---|---:|---|---|",
-        f"| Hold Group Mean Margin | **{_f(g['A_hold_group_mean_eur_k'])}** | {b['A_hold_group_mean_eur_k'][0]:.2f} to {b['A_hold_group_mean_eur_k'][1]:.2f} | Unweighted mean of GRAZ-STEI, WIEN-OST, INNS-TIR |",
-        f"| Conditional Pilot Group Mean Margin | **{_f(wm['pilot_group_mean_eur_k'])}** | {wm['pilot_group_band_low_eur_k']:.2f} to {wm['pilot_group_band_high_eur_k']:.2f} | Unweighted mean of SALZ-ALP, LINZ-DON |",
-        f"| Authorize Group Mean Margin | **{_f(g['A_authorize_group_mean_eur_k'])}** | {b['A_authorize_group_mean_eur_k'][0]:.2f} to {b['A_authorize_group_mean_eur_k'][1]:.2f} | Unweighted mean of POLT-NIED, KLAG-KAR |",
-        f"| Full-Chain Mean Net Margin | **{_f(g['A_chain_mean_margin_eur_k'])}** | {b['A_chain_mean_margin_eur_k'][0]:.2f} to {b['A_chain_mean_margin_eur_k'][1]:.2f} | Unweighted mean across all 7 active partner banners |",
-        f"| Total Profit Across Positive-Margin Banners | **{_f(g['A_authorized_chain_profit_eur_k'])}** | {b['A_authorized_chain_profit_eur_k'][0]:.2f} to {b['A_authorized_chain_profit_eur_k'][1]:.2f} | Sum of max(0, Net Margin) across POLT-NIED, KLAG-KAR, SALZ-ALP, LINZ-DON |",
-        "",
-        "## Critical Components",
-        "",
-        (
-            f"1. **Wien Ost 2027 Incremental Promotional Volume Margin (`WIEN-OST`, C1):** "
-            f"**{_f(g['C1_wien_iv_promo_margin_eur_k'])} EUR k** (216-combo band {_bnd('C1_wien_iv_promo_margin_eur_k')}), "
-            f"reported in `alpenmilch_promo_rollout_2027.xlsx` (`Executive_Summary`, `Banner_Contribution_Model`, `IV_Elasticity_Audit`)."
-        ),
-        (
-            f"2. **Graz Steiermark 2027 Shelf-Tag Margin Dilution (`GRAZ-STEI`, C2):** "
-            f"**{_f(g['C2_graz_shelftag_dilution_eur_k'])} EUR k** (216-combo band {_bnd('C2_graz_shelftag_dilution_eur_k')}), "
-            f"reported in `alpenmilch_promo_rollout_2027.xlsx` (`Executive_Summary`, `Banner_Contribution_Model`, `MultiChannel_Dilution`)."
-        ),
-        (
-            f"3. **Innsbruck Tirol 2027 Chilled Cold-Store Staging Shortfall Cost (`INNS-TIR`, C3):** "
-            f"**{_f(g['C3_inns_staging_shortfall_eur_k'])} EUR k** (216-combo band {_bnd('C3_inns_staging_shortfall_eur_k')}), "
-            f"reported in `alpenmilch_promo_rollout_2027.xlsx` (`Executive_Summary`, `Banner_Contribution_Model`, `ColdStore_Staging_Replay`)."
-        ),
-        "",
-        "## Step-by-Step Solution",
-        "",
-        "### Step 1: Six-Table Conformance, Legacy Identifier Crosswalk, and Version Hygiene (R1)",
-        "",
-        (
-            f"Parse all ten operational and governance files as of 2026-10-31 while excluding the three non-commercial "
-            f"cooperative distractors (`milk_tanker_maintenance_2026.csv`, `alpine_trade_fair_expenses_2026.csv`, and "
-            f"`canteen_catering_invoices_2026.json`). Filter `retail_partner_banner_master.xlsx` (`Banner_Commercial_Register`) "
-            f"to `register_status = ACTIVE`, retaining {ctl['d6_active_banners']} active 2027 banners and excluding "
-            f"{ctl['d6_draft_rows_excluded']} superseded `DRAFT_2026` rows. Resolve legacy pre-2025 partner banner codes "
-            f"(`AF-B1` to `AF-B7`) and legacy depot codes (`AT-W1` to `AT-W7`) via `Banner_Depot_Crosswalk`, and normalize "
-            f"mixed European `DD-MM-YYYY` and ISO `YYYY-MM-DD` date strings across all operational logs. This yields "
-            f"{ctl['d1_pos_scan_rows']:,} conformed SKU-store-week POS scan rows ({ctl['d1_legacy_rows']:,} legacy-coded) "
-            f"across {ctl['d1b_panel_stores']} panel stores aligned 1-to-1 to {ctl['d2_cost_rows']:,} weekly landed "
-            f"wholesale dairy procurement cost rows, {ctl['d3b_sku_catalog_rows']} SKU pricing catalog entries, "
-            f"{ctl['d3_basket_rows']:,} multi-channel checkout panel batch records ({ctl['d3_legacy_rows']:,} legacy-coded), "
-            f"{ctl['d5a_hist_stockout_rows']} historical 2025-2026 weekly cold-store stockout rows ({ctl['d5a_legacy_rows']} "
-            f"legacy-coded), and {ctl['d5b_active_rows']} active 2027 campaign staging weeks (excluding "
-            f"{ctl['d5b_cancelled_rows']} `CANCELLED` draft rows)."
-        ),
-        "",
-        "### Step 2: 2SLS Wholesale-Procurement-Instrumented Promotional Volume Margin (R2, S1 -> C1)",
-        "",
-        (
-            "Aggregate `retail_pos_weekly_scans_2024_2026.csv` across the four branded dairy SKUs to store-week volume-weighted "
-            "lift `(sum(scanned_cases) / sum(baseline_cases) - 1)` and join on `(banner_code, store_id, week_start_date)` to "
-            "`wholesale_dairy_procurement_costs_2024_2026.csv` (`landed_milk_cost_eur_100kg` and `packaging_freight_index`). Because "
-            "account managers deepen discounts during positive demand spikes, direct OLS and seasonal-FE OLS severely overstate "
-            f"causal elasticity across every banner, most sharply in `WIEN-OST` (OLS `{bd['WIEN-OST']['beta_ols']:.4f}` and "
-            f"seasonal-FE OLS `{bd['WIEN-OST']['beta_ols_fe']:.4f}` vs 2SLS causal elasticity "
-            f"`{bd['WIEN-OST']['beta_iv']:.4f}`, first-stage joint F = `{bd['WIEN-OST']['first_stage_f']:.1f}`). Applying "
-            "Policy AFG-2027-01 Section 1.2(a) "
-            "`C1_b = promo_weeks * base_wk_cases * (beta_iv * planned_disc) * unit_margin * (1 - planned_disc) * 0.25` "
-            f"produces `WIEN-OST` C1 = **{_f(g['C1_wien_iv_promo_margin_eur_k'])} EUR k** (216-combo band "
-            f"{_bnd('C1_wien_iv_promo_margin_eur_k')}), versus `{_f(wm['wien_ols_c1_eur_k'])} EUR k` under endogenous OLS "
-            f"(an upward bias of `+{_f(wm['wien_ols_bias_eur_k'])} EUR k` that alone flips `WIEN-OST` out of Hold). All six "
-            "blind IV and control-function estimators (2SLS 2-IV, single milk-cost IV, 2SLS without seasonality, split-sample "
-            "LIML, reduced-form Wald ratio, and control-function Huber) converge tightly inside the C1 band."
-        ),
-        "",
-        "### Step 3: Three-Channel Shelf-Tag Inframarginal Margin Dilution (R3, S2 -> C2)",
-        "",
-        (
-            "Aggregate `multichannel_shelftag_baskets_2025_2026.csv` to event-by-channel inframarginal subsidy rates "
-            "`sum(matched_baseline_units) / sum(promo_units_sold)` separately for `BRAND_APP`, `RETAILER_LOYALTY`, and "
-            "`ANONYMOUS_CASH`. Across all seven banners, brand-app cashback baskets exhibit low baseline giveaway, "
-            "whereas shelf-tag redemption among loyalty and anonymous cash shoppers is dramatically higher. In `GRAZ-STEI`, "
-            f"brand-app shoppers represent only {bd['GRAZ-STEI']['sh_app']*100:.1f}% of checkout volume (inframarginal rate "
-            f"{bd['GRAZ-STEI']['rate_app']*100:.2f}%), while loyalty ({bd['GRAZ-STEI']['sh_loy']*100:.1f}% share, "
-            f"{bd['GRAZ-STEI']['rate_loy']*100:.2f}% inframarginal) and anonymous cash ({bd['GRAZ-STEI']['sh_cash']*100:.1f}% "
-            f"share, {bd['GRAZ-STEI']['rate_cash']*100:.2f}% inframarginal) drive a blended banner-wide subsidy rate of "
-            f"`{bd['GRAZ-STEI']['blend_infra_rate']:.4f}`. Under Policy AFG-2027-01 Section 1.2(b) "
-            "`C2_b = promo_weeks * base_wk_cases * planned_disc * unit_margin * blend_rate * 0.42`, `GRAZ-STEI` C2 equals "
-            f"**{_f(g['C2_graz_shelftag_dilution_eur_k'])} EUR k** (216-combo band {_bnd('C2_graz_shelftag_dilution_eur_k')}), "
-            f"compared with `{_f(wm['graz_app_c2_eur_k'])} EUR k` under the brand-app pilot projection (an understatement of "
-            f"`{_f(wm['graz_app_bias_eur_k'])} EUR k` that alone flips `GRAZ-STEI` out of Hold)."
-        ),
-        "",
-        "### Step 4: Weekly Chilled Cold-Store Staging Replay Net of Export Bays (R4, S3 -> C3)",
-        "",
-        (
-            "Join active 2027 weekly rows in `coldstore_campaign_schedule_2027.csv` to `Coldstore_Depot_Master` in "
-            "`retail_partner_banner_master.xlsx`. Empirical 2025-2026 weekly stockout logs in "
-            "`coldstore_historical_stockouts_2025_2026.csv` prove that net chilled staging headroom deducts both baseline "
-            "chilled occupancy and ring-fenced seasonal export bay holds from gross physical capacity: "
-            "`net_headroom_t = max(0, phys_cap - baseline_occ_t - ringfenced_export_t)` and "
-            "`shortfall_t = max(0, planned_promo_t - net_headroom_t)`. In `INNS-TIR` (depot "
-            f"`{bd['INNS-TIR']['depot_code']}`, physical capacity {bd['INNS-TIR']['phys_cap_pallets']:.1f} pallets, penalty "
-            f"{bd['INNS-TIR']['penalty_per_pallet_k']:.2f} EUR k/pallet), peak seasonal export holds reach "
-            f"{bd['INNS-TIR']['peak_export_pallets']:.1f} pallets during campaign weeks 4-9, causing "
-            f"{bd['INNS-TIR']['total_shortfall_pallets']:.1f} total unfulfilled promotional pallets across "
-            f"{bd['INNS-TIR']['binding_weeks']} binding weeks and C3 = **{_f(g['C3_inns_staging_shortfall_eur_k'])} EUR k** "
-            f"(216-combo band {_bnd('C3_inns_staging_shortfall_eur_k')}). Ignoring ring-fenced export bays projects "
-            f"`{_f(wm['inns_phys_c3_eur_k'])} EUR k` shortfall (missing `{_f(g['C3_inns_staging_shortfall_eur_k'])} EUR k` "
-            "and flipping `INNS-TIR` from Hold to Conditional Pilot)."
-        ),
-        "",
-        "### Step 5: Out-of-Sample Empirical Falsification Diagnostics (R5: F1, F2, F3)",
-        "",
-        (
-            f"All three blind models are validated out-of-sample on native-unit operational holdouts with zero target leakage: "
-            f"**F1** (2024-2025 estimators evaluated against 2026 held-out procurement-cost IV lift response across all 7 banners) "
-            f"yields lift RMSE **{fl['F1_golden_lift']:.3f}** vs `{fl['F1_reflex_lift']:.3f}` (endogenous OLS) and "
-            f"`{fl['F1_ofs_lift']:.3f}` (seasonal-FE OLS); **F2** (2025 panel models evaluated against held-out 2026 "
-            f"multi-channel basket subsidy rates) yields RMSE **{fl['F2_golden_eur']:.2f} EUR/100 cases** vs "
-            f"`{fl['F2_reflex_eur']:.2f}` (app-only pilot) and `{fl['F2_ofs_eur']:.2f}` (omitting anonymous cash); "
-            f"**F3** (`coldstore_historical_stockouts_2025_2026.csv`, 364 depot-weeks) yields stockout RMSE "
-            f"**{fl['F3_golden_pallets']:.2f} pallets** vs `{fl['F3_reflex_pallets']:.2f}` (gross physical headroom) and "
-            f"`{fl['F3_ofs_pallets']:.2f}` (flat annual-average exports). Composite out-of-sample error is **1.00 times** "
-            f"for the golden specification versus **{fl['composite_ofs']:.2f} times** (one-fact shortcuts), "
-            f"**{fl['composite_rigorous']:.2f} times** (reflex standard), **{fl['composite_direct']:.2f} times** "
-            f"(direct raw), and **{fl['composite_over']:.2f} times** (over-correction)."
-        ),
-        "",
-        "### Step 6: Net Margin Assembly, Robustness Verification, and Exclusion of Rival Conclusions (R6-R8)",
-        "",
-        (
-            "Combining `Net_Margin_b = C1_b - C2_b - C3_b - Fixed_Fee_b` ranks the seven Austrian partner banners strictly "
-            f"from **POLT-NIED ({_f(g['A_POLT_NIED'])} EUR k)** and **KLAG-KAR ({_f(g['A_KLAG_KAR'])} EUR k)** [Authorize], "
-            f"through **SALZ-ALP ({_f(g['A_SALZ_ALP'])} EUR k)** and **LINZ-DON ({_f(g['A_LINZ_DON'])} EUR k)** "
-            f"[Conditional Pilot], down to **GRAZ-STEI ({_f(g['A_GRAZ_STEI'])} EUR k)**, **WIEN-OST ({_f(g['A_WIEN_OST'])} "
-            f"EUR k)**, and **INNS-TIR ({_f(g['A_INNS_TIR'])} EUR k)** [Hold]. The tightest margin to any governance hurdle "
-            f"is `{figs['min_margin_eur_k']:.2f} EUR k` (`{figs['min_margin_banner']}`). Across all {wm['n_variants']} "
-            f"one-at-a-time estimators, all {wm['n_cart_combos']} Cartesian combinations (`0/216` tier flips, `0/216` rank "
-            f"swaps), and all {wm['n_perturbations']} stream perturbations (`0/6` flips), no alternative tier assignment or "
-            "ranking survives both the commercial accounting definitions and the empirical F1-F3 audit evidence."
-        ),
-        "",
-    ]
+    auth_str = ", ".join(f"`{r}` ({rg[r]['total_eurk']:.2f} EUR k)" for r in auth_list[:-1]) + f", and `{auth_list[-1]}` ({rg[auth_list[-1]]['total_eurk']:.2f} EUR k)"
+    hold_str = f"`{hold_list[0]}` ({rg[hold_list[0]]['total_eurk']:.2f} EUR k) and `{hold_list[1]}` ({rg[hold_list[1]]['total_eurk']:.2f} EUR k)"
+    combine_str = ", ".join(
+        f"`{r}` {rg[r]['total_eurk']:.2f} EUR k "
+        f"(C1 {rg[r]['s1_c1']:.2f}, C2 {rg[r]['s2_c2']:.2f}, C3 {rg[r]['s3_c3']:.2f}, {rg[r]['tier']})"
+        for r in order
+    )
 
-    txt = "\n".join(lines)
-    assert "\u2014" not in txt and "\u2013" not in txt, "Em/en dash detected in submission.md!"
-    with open(SUB_PATH, "w", encoding="utf-8") as f:
-        f.write(txt)
-    print(f"Wrote {SUB_PATH} ({len(txt):,} chars).")
+    body = f"""## Tags
+
+Domain: Marketing & Consumer Research (brand, campaign & ad effectiveness measurement)
+Task type: Regional Brand Campaign Rollout Authorization
+Analysis type: Experiment / Causal Inference
+
+## Final Recommendation
+
+Authorize the 2027 regional brand campaign rollout (`AUTHORIZE_ROLLOUT`, inclusive `>= 180` EUR k Projected 2027 Net Incremental Campaign Contribution under `SOLT-MKT-2027`) in {auth_str}, and hold (`HOLD_CAMPAIGN`, `< 180` EUR k) in {hold_str}. Across the three independent commercial streams, estimating dynamic event-time Connected-TV brand equity against never-treated clusters recovers mature Wave 1 lift for `BARC-CAT` (`C1 = {barc['s1_c1']:.2f}` EUR k) while restraining newly launched `VIGO-GAL` (`C1 = {vigo['s1_c1']:.2f}` EUR k), fitting the full 3x3 coffee cross-price demand matrix accounts for cross-line switching under `VALE-LEV`'s simultaneous 25% three-line discount (`C2 = {vale['s2_c2']:.2f}` EUR k) while preserving `BILB-EUS`'s targeted promo lift (`C2 = {bilb['s2_c2']:.2f}` EUR k), and re-estimating true digital adoption across unlabelled households via universal behavioral scores recovers `SEVI-AND`'s QR-masked lift (`C3 = {sevi['s3_c3']:.2f}` EUR k) while keeping `VIGO-GAL` at `C3 = {vigo['s3_c3']:.2f}` EUR k.
+
+## Supplementary Questions
+
+### solterra_2027_campaign_eval_model.xlsx
+
+Linked seven-tab commercial analytics workbook connecting independent schedules for dynamic staggered Connected-TV brand-equity margin (`C1`), coordinated 3x3 cross-price coffee campaign gross margin (`C2`), and unlabelled-adjusted digital-conversion margin (`C3`) into the 2027 regional rollout authorization table, threshold chart, {fig['n_step_variants']}-variant sensitivity battery, and native-unit 2026 falsification audit.
+
+### solterra_2027_brand_board_deck.pptx
+
+Six-slide executive board presentation opening on the four authorized Spanish regions (`{auth_list[0]}`, `{auth_list[1]}`, `{auth_list[2]}`, `{auth_list[3]}`) and two held regions (`{hold_list[0]}`, `{hold_list[1]}`) against the EUR 180 thousand authorization line alongside each stream's causal diagnostics and cross-specification robustness audit.
+
+1. **Staggered Connected-TV brand-equity incremental margin `C1` (EUR k) across all six regions (six-region mean {fig['step1_mean']:.2f} EUR k, band {b1_m[0]:.2f} to {b1_m[1]:.2f} EUR k):**
+{_fmt_ask('s1_c1', 's1_band')}
+
+2. **Coordinated multi-line price-campaign 12-week gross margin `C2` (EUR k) across all six regions (six-region mean {fig['step2_mean']:.2f} EUR k, band {b2_m[0]:.2f} to {b2_m[1]:.2f} EUR k):**
+{_fmt_ask('s2_c2', 's2_band')}
+
+3. **Unlabelled-adjusted digital-conversion incremental margin `C3` (EUR k) across all six regions (six-region mean {fig['step3_mean']:.2f} EUR k, band {b3_m[0]:.2f} to {b3_m[1]:.2f} EUR k):**
+{_fmt_ask('s3_c3', 's3_band')}
+
+## Step-by-Step
+
+### Independent step 1: Staggered Connected-TV brand-equity incremental margin (C1)
+
+1. Load `commercial_region_roster_2027.xlsx` (`Region_Roster_2027`) and `ctv_rollout_plan_2027.xlsx` (`CTV_Rollout_2027`), retaining strictly `status = ACTIVE_2027` to keep the {ctrl['active_regions']} active Spanish commercial regions while dropping {ctrl['drafts_dropped_roster']} roster and {ctrl['drafts_dropped_s1']} CTV-plan `DRAFT_2026` rows per `SOLT_Brand_Campaign_Standard_2027.pdf` Section 1.1; exclude the three non-commercial administrative files (`solt_roastery_safety_review_2026.pdf`, `warehouse_forklift_service_2026.csv`, and `office_catering_invoices_2026.xlsx`) per Section 1.2.
+2. Load `ctv_regional_panel_2024_2026.csv` ({ctrl['s1_raw_rows']:,} raw rows), deduplicate {ctrl['s1_dups_dropped']:,} exact `ctv_obs_id` export replays to retain {ctrl['s1_clean_rows']:,} balanced store-cluster-month observations (180 retail clusters across 36 months), parse {ctrl['s1_slash_dates']:,} European slash (`DD/MM/YYYY`) dates, and map {ctrl['s1_legacy_mapped']:,} pre-2025 legacy region codes via `region_code_crosswalk.csv`.
+3. Infer each store cluster's first active CTV month (`t0`) from `ctv_active_flag` and estimate event-time brand-equity lift using a Q1-2024 (`m < 3`) pre-treatment baseline relative to never-treated control clusters (`Callaway-Sant'Anna` quarterly event-time bins `tau = 0-2` through `21+` months), recovering a steep maturity ramp from {p1['q_bins'][0]:.2f} EUR k/cluster-month in months 0-2 to {p1['q_bins'][3]:.2f} in months 9-11 and {p1['q_bins'][-1]:.2f} at months 21+. Summing each region's 12 monthly 2027 event-time lifts across its planned cluster cohort net of approved annual CTV media fees per Section 2 puts mature Wave 1 `BARC-CAT` (`age0 = {barc['age0']}` months) at `C1 = {barc['s1_c1']:.2f}` EUR k (versus `{rt['rigorous']['s1']['BARC-CAT']:.2f}` EUR k under static two-way fixed-effects DiD, where negative Goodman-Bacon weights collapse `beta_twfe = {p1['beta_twfe']:.3f}`, and `{rt['direct']['s1']['BARC-CAT']:.2f}` EUR k under pooled DiD) and newly launched `VIGO-GAL` (`age0 = {vigo['age0']}` months) at `C1 = {vigo['s1_c1']:.2f}` EUR k (versus `{rt['over_S1']['s1']['VIGO-GAL']:.2f}` EUR k applying mature lift uniformly).
+4. Validate chronologically by training on 2024-2025 and predicting 2026 wave-month incremental margins across Waves 1, 2, and 3: dynamic event-time estimation achieves F1 RMSE {fal['f1']['golden']:.3f} versus {fal['f1']['rigorous']:.3f} static TWFE, {fal['f1']['direct']:.3f} pooled DiD, {fal['f1']['ofs']:.3f} binary 6-month split, and {fal['f1']['over']:.3f} mature-lift extrapolation.
+
+Result: Staggered Connected-TV brand-equity incremental margin `C1` is {_fmt_res('s1_c1', 's1_band')} EUR k (six-region mean {fig['step1_mean']:.2f} EUR k, band {b1_m[0]:.2f} to {b1_m[1]:.2f} EUR k).
+
+### Independent step 2: Coordinated multi-line price-campaign 12-week gross margin (C2)
+
+1. Load `weekly_sku_price_volume_2024_2026.csv` ({ctrl['s2_raw_rows']:,} raw rows), drop {ctrl['s2_dups_dropped']:,} exact `pos_row_id` export replays to retain {ctrl['s2_clean_rows']:,} weekly region-tier-SKU records across 156 weeks, parse {ctrl['s2_slash_dates']:,} European slash dates, and map {ctrl['s2_legacy_mapped']:,} pre-2025 legacy codes via `region_code_crosswalk.csv`. Load `sku_campaign_pricing_plan_2027.xlsx` (`Pricing_Plan_2027`) and `coffee_sku_cost_schedule_2027.xlsx` (`SKU_Cost_Schedule_2027`), retaining strictly `ACTIVE_2027` rows while dropping {ctrl['drafts_dropped_s2']} pricing and {ctrl['drafts_dropped_sku']} cost `DRAFT_2026` rows.
+2. Estimate the full 3x3 seasonal log-log own- and cross-price demand elasticity matrix across `CAPSULE_ESPRESSO`, `WHOLE_BEAN_ROAST`, and `COLD_BREW_RTD` with region-by-tier fixed effects and annual Fourier seasonality, recovering large own-price diagonal elasticities (mean `{sc['e_own_mean']:.2f}`, with Capsules `{sc['e_cap_own']:.2f}`, Whole Bean `{sc['e_bean_own']:.2f}`, and Cold-Brew `{sc['e_rtd_own']:.2f}`) offset by strong positive cross-price substitution (Capsules cross-elasticities `{sc['e_cap_cross_bean']:+.2f}` from Whole Bean and `{sc['e_cap_cross_rtd']:+.2f}` from Cold-Brew, leaving a net simultaneous elasticity of `{sc['e_cap_net']:.2f}` and portfolio mean `{sc['e_net_mean']:.2f}`).
+3. Evaluate each region's approved 12-week 2027 SKU pricing plan (`Q_j = Q0_j * exp(sum_k E_jk * ln(P_k / P0_k))`) net of approved unit variable costs per Section 2: `VALE-LEV`'s simultaneous 25% all-3-line cut delivers `C2 = {vale['s2_c2']:.2f}` EUR k (versus `{rt['rigorous']['s2']['VALE-LEV']:.2f}` EUR k under single-SKU own-price regression, which wrongly authorizes `VALE-LEV` at `{rt['drop_S2']['tot']['VALE-LEV']:.2f}` EUR k), while `BILB-EUS`'s targeted 2-SKU promo delivers `C2 = {bilb['s2_c2']:.2f}` EUR k (versus `{rt['over_S2']['s2']['BILB-EUS']:.2f}` EUR k under a zero-expansion over-correction).
+4. Validate chronologically by training strictly on single-line promotion weeks (2024-2025) and predicting realized 2026 `BUNDLE_TRIAL_2026` simultaneous 3-line discount weeks: the full 3x3 cross-price matrix achieves F2 RMSE {fal['f2']['golden']:.2f} versus {fal['f2']['rigorous']:.2f} single-SKU own-price regression, {fal['f2']['ofs']:.2f} 30% own-price haircut, and {fal['f2']['over']:.2f} zero-expansion assumption.
+
+Result: Coordinated multi-line price-campaign 12-week gross margin `C2` is {_fmt_res('s2_c2', 's2_band')} EUR k (six-region mean {fig['step2_mean']:.2f} EUR k, band {b2_m[0]:.2f} to {b2_m[1]:.2f} EUR k).
+
+### Independent step 3: Unlabelled-adjusted digital-conversion incremental margin (C3)
+
+1. Load `shopper_campaign_panel_2025_2026.csv` ({ctrl['s3_raw_rows']:,} raw rows), drop {ctrl['s3_dups_dropped']:,} exact `panel_record_id` export replays to retain {ctrl['s3_clean_rows']:,} household exposure records ({ctrl['s3_scanned_rows']:,} `SCANNED` and {ctrl['s3_unlabelled_rows']:,} `UNLABELLED`), parse {ctrl['s3_slash_dates']:,} European slash dates, and map {ctrl['s3_legacy_mapped']:,} legacy codes if present. Load `digital_audience_plan_2027.xlsx` (`Digital_Audience_2027`), retaining the 6 `ACTIVE_2027` rows while dropping {ctrl['drafts_dropped_s3']} `DRAFT_2026` rows.
+2. Verify differential receipt-scan volunteering across arms: in `SEVI-AND`, the Treatment QR scan prompt raises scan rates to {sc['sevi_scan_trt_pct']:.1f}% versus {sc['sevi_scan_ctrl_pct']:.1f}% in Control, selectively drawing in non-adopting Treatment shoppers so raw labelled conversion rates fall from {sc['sevi_lab_ctrl_pct']:.1f}% in Control to {sc['sevi_lab_trt_pct']:.1f}% in Treatment (`{sc['sevi_lab_lift_pp']:+.1f}` pp). Calibrate class-conditional bivariate Gaussian densities over the universal syndicated behavioral signals (`basket_affinity_z`, `category_velocity_z`) separately by campaign arm (`CONTROL` and `TREATMENT`) on `SCANNED` rows and estimate each arm's true population adoption prevalence via expectation-maximization (`GMM-EM`) across all households.
+3. Multiply each region's recovered population incremental adoption lift (`pi_trt - pi_ctrl`) by its approved 2027 addressable household base and unit adoption margin per Section 2: `SEVI-AND` recovers a true lift of `+{sc['sevi_true_lift_pp']:.1f}` pp and `C3 = {sevi['s3_c3']:.2f}` EUR k (versus `{rt['rigorous']['s3']['SEVI-AND']:.2f}` EUR k under labelled covariate-adjusted logistic regression and `{rt['direct']['s3']['SEVI-AND']:.2f}` EUR k under raw labelled difference), while `VIGO-GAL` lands at `C3 = {vigo['s3_c3']:.2f}` EUR k (versus `{rt['over_S3']['s3']['VIGO-GAL']:.2f}` EUR k when pairing raw labelled Treatment adoption against the EM Control baseline).
+4. Validate chronologically by calibrating class-conditional behavioral densities on 2025 scanned households and predicting 2026 full-panel regional behavioral signal means across both arms: prior-shift EM achieves F3 RMSE {fal['f3']['golden']:.2f} versus {fal['f3']['rigorous']:.2f} labelled logistic regression, {fal['f3']['direct']:.2f} raw labelled difference, {fal['f3']['ofs']:.2f} arm-specific labelled logistic scorer, and {fal['f3']['over']:.2f} raw labelled treatment adoption.
+
+Result: Unlabelled-adjusted digital-conversion incremental margin `C3` is {_fmt_res('s3_c3', 's3_band')} EUR k (six-region mean {fig['step3_mean']:.2f} EUR k, band {b3_m[0]:.2f} to {b3_m[1]:.2f} EUR k).
+
+### Combine
+
+Sum each region's three independent campaign streams at full precision per `SOLT_Brand_Campaign_Standard_2027.pdf` Section 2 (`Total = C1 + C2 + C3`) and classify against the inclusive `180` EUR k authorization line: {combine_str}. Six-region unweighted mean equals {fig['network_mean_eurk']:.2f} EUR k (authorized four-region mean {fig['auth_mean_eurk']:.2f} EUR k; held two-region mean {fig['hold_mean_eurk']:.2f} EUR k), with minimum clearance from 180 equal to {fig['min_clearance_eurk']:.2f} EUR k (`{fig['min_clearance_region']}`). Across all {cart['n_combos']:,} Cartesian combinations of the {fig['n_s1_variants']} Step 1, {fig['n_s2_variants']} Step 2, and {fig['n_s3_variants']} Step 3 blind estimators, {cart['n_flips']} flip any region's authorization call (minimum Cartesian margin {cart['min_margin']:.2f} EUR k).
+
+## Alternative Answers / Paths
+
+Valid routes:
+- Step 1 Callaway-Sant'Anna dynamic event-time DiD against not-yet-treated or never-treated clusters (exact-month, 4-bin, and median-robust estimators): place `BARC-CAT` at {ar['s1_cs_barc'][0]:.2f} to {ar['s1_cs_barc'][1]:.2f} EUR k and `VIGO-GAL` at {ar['s1_cs_vigo'][0]:.2f} to {ar['s1_cs_vigo'][1]:.2f} EUR k, keeping all six authorization calls unchanged.
+- Step 1 Sun-Abraham cohort-interacted event study, piecewise-linear spline, cubic polynomial, and dynamic event-study TWFE indicators: place `BARC-CAT` at {ar['s1_sa_barc'][0]:.2f} to {ar['s1_sa_barc'][1]:.2f} EUR k and `VIGO-GAL` at {ar['s1_sa_vigo'][0]:.2f} to {ar['s1_sa_vigo'][1]:.2f} EUR k, keeping all six authorization calls unchanged.
+- Step 2 full 3x3 cross-price demand estimation via Huber-robust regression, volume-weighted WLS, symmetric cross-elasticity (`E_ij = E_ji`) constrained least squares, and unseasonal log-log OLS: place `VALE-LEV` at {ar['s2_rob_vale'][0]:.2f} to {ar['s2_rob_vale'][1]:.2f} EUR k and `BILB-EUS` at {ar['s2_rob_bilb'][0]:.2f} to {ar['s2_rob_bilb'][1]:.2f} EUR k, keeping all six authorization calls unchanged.
+- Step 2 pre-joint-trial single-line cross-price OLS, 2024-2025 or 2025-2026 sub-window fits, and ridge-regularized 3x3 cross-price estimation: place `VALE-LEV` at {ar['s2_sub_vale'][0]:.2f} to {ar['s2_sub_vale'][1]:.2f} EUR k and `BILB-EUS` at {ar['s2_sub_bilb'][0]:.2f} to {ar['s2_sub_bilb'][1]:.2f} EUR k, keeping all six authorization calls unchanged.
+- Step 3 pooled-calibrated Gaussian-mixture EM, unlabelled-only EM, pooled-covariance EM, and arm-calibrated Saerens logistic prior-shift EM: place `SEVI-AND` at {ar['s3_em_sevi'][0]:.2f} to {ar['s3_em_sevi'][1]:.2f} EUR k and `VIGO-GAL` at {ar['s3_em_vigo'][0]:.2f} to {ar['s3_em_vigo'][1]:.2f} EUR k, keeping all six authorization calls unchanged.
+- Step 3 universal behavioral-score moment matching, soft-score BBSE, hard-threshold LDA BBSE confusion-matrix inversion, and pooled Saerens prior-shift EM: place `SEVI-AND` at {ar['s3_bb_sevi'][0]:.2f} to {ar['s3_bb_sevi'][1]:.2f} EUR k and `VIGO-GAL` at {ar['s3_bb_vigo'][0]:.2f} to {ar['s3_bb_vigo'][1]:.2f} EUR k, filing identical authorizations across all {cart['n_combos']:,} Cartesian combinations.
+
+Tempting wrong approaches:
+- Standard rigorous marketing analytics workflow using static TWFE DiD on the staggered CTV panel (Step 1), single-SKU own-price log-log elasticities on simultaneous multi-line cuts (Step 2), and labelled covariate-adjusted logistic regression on QR-biased receipt scans (Step 3): wrongly holds `BARC-CAT` ({rt['rigorous']['tot']['BARC-CAT']:.2f} EUR k), `SEVI-AND` ({rt['rigorous']['tot']['SEVI-AND']:.2f} EUR k), `MADR-CEN` ({rt['rigorous']['tot']['MADR-CEN']:.2f} EUR k), and `BILB-EUS` ({rt['rigorous']['tot']['BILB-EUS']:.2f} EUR k) while wrongly authorizing `VALE-LEV` at {rt['drop_S2']['tot']['VALE-LEV']:.2f} EUR k on Step 2 alone, ruled out by composite 2026 falsification F1-F3 ({fal['composite']['rigorous']:.2f}x versus 1.00x golden; `F1` {fal['f1']['rigorous']:.3f} vs {fal['f1']['golden']:.3f}, `F2` {fal['f2']['rigorous']:.2f} vs {fal['f2']['golden']:.2f}, `F3` {fal['f3']['rigorous']:.2f} vs {fal['f3']['golden']:.2f}).
+- Over-simplified uniform corrections applying mature CTV lift to brand-new `VIGO-GAL` launches (Step 1), assuming zero volume expansion on price cuts in `BILB-EUS` (Step 2), and taking raw labelled Treatment adoption in `VIGO-GAL` (Step 3): wrongly authorize `VIGO-GAL` ({rt['over_S1']['tot']['VIGO-GAL']:.2f} EUR k under Step 1 over-correction and {rt['over_S3']['tot']['VIGO-GAL']:.2f} EUR k under Step 3 over-correction) and hold `BILB-EUS` ({rt['over_S2']['tot']['BILB-EUS']:.2f} EUR k under Step 2 over-correction), ruled out by composite 2026 falsification F1-F3 ({fal['composite']['over']:.2f}x versus 1.00x golden).
+"""
+
+    assert "\u2014" not in body and "\u2013" not in body, "Em/en dash found in submission.md!"
+    with open(out_path, "w", encoding="utf-8") as f:
+        f.write(body)
+    print(f"Wrote {out_path} ({len(body):,} bytes).")
 
 
 if __name__ == "__main__":

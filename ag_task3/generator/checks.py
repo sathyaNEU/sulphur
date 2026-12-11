@@ -1,141 +1,171 @@
 #!/usr/bin/env python3
-"""Comprehensive assertion suite for ag_task3: pack==core, bar block, SF1-SF13, LibreOffice Calc formula check, PPTX check."""
+"""Full assertion suite for ag_task3 v2: core fidelity, R1-R7 bar, SF1-SF10 forks, 3-extractor PDF checks, Calc workbook & PPTX audit."""
+from __future__ import annotations
+
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 
 import openpyxl
+import pdfplumber
 from pptx import Presentation
+from pypdf import PdfReader
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TASK = os.path.dirname(HERE)
-TARGET = os.path.join(TASK, "target")
-GOLDEN = os.path.join(TASK, "golden")
+TASK_DIR = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
-import analysis as AN  # noqa: E402
-import core as C  # noqa: E402
-import deliver as DL  # noqa: E402
+
+import analysis  # noqa: E402
+import core  # noqa: E402
+
+TARGET_DIR = os.path.join(TASK_DIR, "target")
+GOLDEN_XLSX = os.path.join(TASK_DIR, "golden", "irvep_2027_surveillance_triage_model.xlsx")
+GOLDEN_PPTX = os.path.join(TASK_DIR, "golden", "irvep_2027_outbreak_alert_deck.pptx")
+FIGURES_PATH = os.path.join(HERE, "figures.json")
+DISTRACTORS = {
+    "irvep_cold_chain_fleet_audit_2026.pdf",
+    "hospital_canteen_procurement_2026.csv",
+    "clinic_auxiliary_power_tests_2026.xlsx",
+}
 
 
-def main():
-    fig = json.load(open(os.path.join(HERE, "figures.json"), encoding="utf-8"))
-    res = AN.run_from_pack(TARGET)
-    _, diag_core = C.build_spec(C.SEED)
+def _extract_pdf_3ways(path: str):
+    out = []
+    out.append(("pypdf", "\n".join(p.extract_text() or "" for p in PdfReader(path).pages)))
+    with pdfplumber.open(path) as pdf:
+        out.append(("pdfplumber", "\n".join(p.extract_text() or "" for p in pdf.pages)))
+    res = subprocess.run(["pdftotext", path, "-"], capture_output=True, text=True, check=True)
+    out.append(("pdftotext", res.stdout))
+    return out
 
-    # 1. Exact agreement between pack-parsed analysis and core.py golden
-    for c in C.CATCHMENTS:
-        gp = res["gold_asm"]["members"][c]
-        gc = diag_core["gold_asm"]["members"][c]
-        assert abs(gp - gc) < 0.05, f"Pack vs core mismatch on {c}: {gp} vs {gc}"
 
-    # 2. Bar block: falsification >= 3x, forcing holds, shortcuts fail call, all 20 variants match call
-    fal = fig["falsification"]
-    for rk in ("direct", "rigorous", "cutoff", "over_all"):
-        assert fal[rk]["composite"] >= 3.0 * fal["golden"]["composite"], f"Falsification too close: {rk}"
-    assert all(p["holds"] for p in fig["forcing"]), "Forcing perturbation failed"
-    for sk in ("S1_lost", "S2_lost", "S3_lost", "direct", "rigorous", "reflex", "generous", "over_all",
-               "hedge", "cutoff", "over_S1", "over_S2", "over_S3", "ofs_S1", "ofs_S2", "ofs_S3"):
-        assert fig["routes"][sk]["tier_call"] != fig["tier_call"], f"Shortcut/rival {sk} matched golden call!"
-    for v in fig["variants"]:
-        assert v["answer"] == fig["tier_call"], f"Honest variant {v['name']} broke tier call!"
+def run_checks():
+    n_chk = 0
 
-    # 3. Semantic Fork assertions (SF1-SF13)
-    ps = res["data"]["pack_stats"]
-    # SF1: Three-stream identity holds on every catchment row
-    for r in fig["catchment_rows"]:
-        assert abs(r["clinical_incidence_2027"] + r["wastewater_incidence_2027"] + r["serology_incidence_2027"] - r["total_incidence_2027"]) <= 0.02
-    # SF2: Population-weighted regional mean equals sum(w_c * I_c)
-    w_mean = sum(r["pop_weight"] * r["total_incidence_2027"] for r in fig["catchment_rows"])
-    assert abs(w_mean - fig["regional_mean_incidence"]) <= 0.05
-    # SF3 & SF4: Dirichlet MAP EM and weighted Rogan-Gladen variants match golden call
-    vmap = {v["name"]: v for v in fig["variants"]}
-    assert vmap["V01_S1_Dirichlet_05"]["answer"] == fig["tier_call"]
-    assert vmap["V03_S1_Weighted_RG"]["answer"] == fig["tier_call"]
-    # SF5: Wastewater copies/L rows converted cleanly (2 plants x 180 days = 360 rows)
-    assert ps["wastewater_converted_rows"] == 360 and ps["wastewater_rows"] == 1260
-    # SF6 & SF7: Gamma kernel and Tikhonov penalty variants match golden call
-    assert vmap["V11_S2_Gamma_Kernel"]["answer"] == fig["tier_call"]
-    assert vmap["V08_S2_Tikhonov_Low"]["answer"] == fig["tier_call"]
-    assert vmap["V09_S2_Tikhonov_High"]["answer"] == fig["tier_call"]
-    # SF8: Nonlinear storm-water dilution beats linear ratio by > 2.5x on F2 (direct > 8x)
-    assert fal["rigorous"]["f2_pct"] > 2.5 * fal["golden"]["f2_pct"]
-    assert fal["direct"]["f2_pct"] > 8.0 * fal["golden"]["f2_pct"]
-    # SF9 & SF10: Affine per-lab beats additive offset by > 4.5x on F3 (direct > 9x); Deming & Huber variants match call
-    assert fal["rigorous"]["f3_iu100"] > 4.5 * fal["golden"]["f3_iu100"]
-    assert fal["direct"]["f3_iu100"] > 9.0 * fal["golden"]["f3_iu100"]
-    assert fal["rigorous"]["composite"] > 5.0
-    assert vmap["V17_S3_Deming_Orthog"]["answer"] == fig["tier_call"]
-    assert vmap["V13_S3_Huber_Affine"]["answer"] == fig["tier_call"]
-    # SF11: Superseded INTERIM rows removed cleanly
-    assert ps["interim_swab_rows"] > 1000 and ps["final_swab_rows"] == 29400
-    assert ps["interim_serology_rows"] > 450 and ps["final_serology_rows"] == 12600
-    # SF12: Legacy DHB codes resolved
-    assert ps["legacy_swab_rows"] > 6000
-    # SF13: Boundary margin >= 10.0, alert weekly cases matches, and >= 24 blind variants present
-    min_m = min(min(abs(r["total_incidence_2027"] - ln) for ln in C.TIER_LINES) for r in fig["catchment_rows"])
-    assert min_m >= 10.0 and len(fig["variants"]) >= 24
-    alert_wk = sum(r["total_incidence_2027"] * r["pop_k"] / 100.0 for r in fig["catchment_rows"] if r["intervention_tier"] == "Outbreak Alert")
-    assert abs(alert_wk - fig["alert_weekly_cases"]) <= 0.2
+    def chk(cond, msg):
+        nonlocal n_chk
+        n_chk += 1
+        assert cond, msg
 
-    # 4. Golden XLSX live formula verification via LibreOffice Calc
-    wb_path = os.path.join(GOLDEN, DL.FILES["wb"])
-    tmp_dir = tempfile.mkdtemp(prefix="ag3-calc-")
-    try:
-        subprocess.run(
-            ["libreoffice", "--headless", "--convert-to", "xlsx", "--outdir", tmp_dir, wb_path],
-            check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-        )
-        recalc = os.path.join(tmp_dir, os.path.basename(wb_path))
-        wb_e = openpyxl.load_workbook(recalc, data_only=True)
-        wb_f = openpyxl.load_workbook(wb_path, data_only=False)
-        bad = ("#REF!", "#NAME?", "#VALUE!", "#DIV/0!", "#N/A", "Err:")
-        fcount = 0
-        for sname in wb_e.sheetnames:
-            wse, wsf = wb_e[sname], wb_f[sname]
-            for r_i, row in enumerate(wse.iter_rows(values_only=True), 1):
-                for c_i, val in enumerate(row, 1):
-                    fv = wsf.cell(row=r_i, column=c_i).value
-                    if isinstance(fv, str) and fv.startswith("="):
-                        fcount += 1
-                    if isinstance(val, str) and any(tok in val for tok in bad):
-                        raise AssertionError(f"Formula error {val!r} in {sname}!R{r_i}C{c_i}")
-        assert fcount >= 65, f"Too few live formulas: {fcount}"
-        wses = wb_e["Executive_Summary"]
-        assert abs(float(wses["B5"].value) - fig["regional_mean_incidence"]) < 0.05
-        assert abs(float(wses["B6"].value) - fig["alert_mean_incidence"]) < 0.05
-        assert abs(float(wses["B7"].value) - fig["alert_weekly_cases"]) < 0.2
-        assert abs(float(wses["B8"].value) - fig["weekly_community_cases"]) < 0.2
-        assert abs(float(wses["B9"].value) - fig["c1_clinical_incidence"]) < 0.05
-        assert abs(float(wses["B10"].value) - fig["c2_wastewater_incidence"]) < 0.05
-        assert abs(float(wses["B11"].value) - fig["c3_serology_incidence"]) < 0.05
-    finally:
-        shutil.rmtree(tmp_dir, ignore_errors=True)
+    fig = json.load(open(FIGURES_PATH, encoding="utf-8"))
+    res = analysis.solve_all(TARGET_DIR, dedup=True)
+    ctrl = fig["controls"]
 
-    # 5. Golden PPTX verification
-    prs = Presentation(os.path.join(GOLDEN, DL.FILES["pptx"]))
-    assert len(prs.slides) == 5
-    txts = []
-    for sl in prs.slides:
-        for sh in sl.shapes:
-            if sh.has_text_frame:
-                txts.append(sh.text_frame.text)
-            if sh.has_table:
-                for row in sh.table.rows:
-                    txts.extend(c.text for c in row.cells)
-    deck = "\n".join(txts)
-    assert f"{fig['regional_mean_incidence']:.2f}" in deck
-    assert f"{fig['weekly_community_cases']:.1f}" in deck
-    assert "\u2014" not in deck and "\u2013" not in deck
+    # 1. Core parity check
+    d1, d2, d3 = core.generate_step1_data(), core.generate_step2_data(), core.generate_step3_data()
+    c1, c2, c3 = core.solve_step1(d1), core.solve_step2(d2), core.solve_step3(d3)
+    for d in core.DISTRICTS:
+        chk(abs(res["s1_gold"][d] - c1["golden"][d]) < 0.05, f"S1 core drift {d}: {res['s1_gold'][d]} vs {c1['golden'][d]}")
+        chk(abs(res["s2_gold"][d] - c2["golden"][d]) < 0.05, f"S2 core drift {d}: {res['s2_gold'][d]} vs {c2['golden'][d]}")
+        chk(abs(res["s3_gold"][d] - c3["golden"][d]) < 0.05, f"S3 core drift {d}: {res['s3_gold'][d]} vs {c3['golden'][d]}")
 
-    print(
-        f"PASS checks (ag_task3): pack==core, SF1-SF13 asserted, "
-        f"LibreOffice Calc verified {fcount} live formulas with 0 errors, "
-        f"PPTX 5 slides verified, Regional={fig['regional_mean_incidence']:.2f}/100k, min_margin={min_m:.2f}"
-    )
+    # 2. Bar R1-R7
+    # R1: Layer 1 mess present
+    chk(ctrl["s1_slash_dates"] > 4000 and ctrl["s2_slash_dates"] > 1000 and ctrl["s3_slash_dates"] > 3000, "R1 slash dates missing")
+    chk(ctrl["s1_legacy_mapped"] > 5000 and ctrl["s2_legacy_mapped"] > 500 and ctrl["s3_legacy_mapped"] > 4000, "R1 legacy codes missing")
+    # R2: Dedup neutral
+    chk(fig["dedup_neutral_tiers"] == fig["call_tiers"], "R2 dedup flipped call")
+    chk(ctrl["s1_dups_dropped"] == 160 and ctrl["s2_dups_dropped"] == 100 and ctrl["s3_dups_dropped"] == 160 and ctrl["rep_dups_dropped"] == 40, f"Dup counts mismatch: {ctrl}")
+    # R3: Hurried misses open bands
+    for st_l, d, bk, rk in [("S1", "LISB-TEJ", "S1", "s1"), ("S2", "ALGA-FAR", "S2", "s2"), ("S3", "BEIR-VIS", "S3", "s3")]:
+        lo, hi = fig["step_bands"][bk][d]
+        for rnm in ("direct", "rigorous"):
+            val = fig["routes"][rnm][rk][d]
+            chk(not (lo <= val <= hi), f"R3 hurried {rnm} inside {st_l} band on {d}: {val} in [{lo},{hi}]")
+    # R4: 15 files, clean names
+    tfiles = sorted(os.listdir(TARGET_DIR))
+    chk(len(tfiles) == 15, f"R4 expected 15 files, got {len(tfiles)}")
+    for fn in tfiles:
+        chk(not re.search(r"trap|decoy|distractor|golden|readme|dictionary|manifest|notes", fn, re.I), f"R4 bad name {fn}")
+    # R5: No one thing
+    for lkey in ("S1+S2", "S1+S3", "S2+S3"):
+        chk(fig["lattice"][lkey]["tiers"] != fig["call_tiers"], f"R5 single stump fixed landed call on {lkey}")
+
+    # SF1, SF2, SF3, SF4, SF5, SF6, SF7, SF8, SF9, SF10
+    chk(fig["line_alert"] == 90 and fig["min_clearance"] >= 8.0, "SF1 threshold clearance fail")
+    for d in core.DISTRICTS:
+        rec = fig["districts"][d]
+        chk(abs(rec["s1_local_a1"] + rec["s2_washout_a2"] + rec["s3_sentinel_a3"] - rec["total_anomaly_index"]) < 1e-3, f"SF2 sum fail {d}")
+    chk(ctrl["active_districts"] == 6 and ctrl["drafts_dropped_roster"] == 2 and ctrl["drafts_dropped_outlook"] == 2, f"SF3 draft filter fail: {ctrl}")
+    s1_vs = [v for v in fig["variants"].values() if v["step"] == "Step1"]
+    s2_vs = [v for v in fig["variants"].values() if v["step"] == "Step2"]
+    s3_vs = [v for v in fig["variants"].values() if v["step"] == "Step3"]
+    chk(len(s1_vs) == 15 and all(v["tiers"] == fig["call_tiers"] for v in s1_vs), "SF4 S1 variants fail")
+    chk(len(s2_vs) == 15 and all(v["tiers"] == fig["call_tiers"] for v in s2_vs), "SF5/SF6 S2 variants fail")
+    chk(len(s3_vs) == 15 and all(v["tiers"] == fig["call_tiers"] for v in s3_vs), "SF7/SF8 S3 variants fail")
+    chk(fig["cartesian"]["n_flips"] == 0 and fig["cartesian"]["n_combos"] == 3375, f"SF9 Cartesian fail: {fig['cartesian']}")
+    chk(fig["n_flips_perturbations"] == 0, f"Perturbation flips: {fig['n_flips_perturbations']}")
+
+    # SF10: Distractor deletion invariance
+    with tempfile.TemporaryDirectory(prefix="dist_ag3_") as tmpd:
+        for fn in os.listdir(TARGET_DIR):
+            if fn in DISTRACTORS:
+                continue
+            shutil.copy2(os.path.join(TARGET_DIR, fn), os.path.join(tmpd, fn))
+        res_nd = analysis.solve_all(tmpd, dedup=True)
+        chk(res_nd["gold_tiers"] == res["gold_tiers"], "SF10 distractor deletion changed call")
+        for d in core.DISTRICTS:
+            chk(abs(res_nd["gold_tot"][d] - res["gold_tot"][d]) < 1e-9, f"SF10 distractor changed {d}")
+
+    # 3. 3-Extractor PDF checks
+    std_p = os.path.join(TARGET_DIR, "IRVEP_Surveillance_Response_Standard_2027.pdf")
+    ops_p = os.path.join(TARGET_DIR, "IRVEP_Surveillance_Systems_Guide_2026.pdf")
+    dis_p = os.path.join(TARGET_DIR, "irvep_cold_chain_fleet_audit_2026.pdf")
+    banned = [
+        "spatial-lag", "varx", "huber", "weibull", "lognormal", "kaplan-meier", "regression calibration",
+        "simex", "deming", "errors-in-variables", "attenuation", "ar(1)", "irvep_2027_surveillance_triage",
+    ]
+    for pdf_p, must in [
+        (std_p, ["IRVEP-SURV-2027", "STAGE_2_RESPONSE", "STAGE_1_MONITORING", "ACTIVE_2027", "DRAFT_2026"]),
+        (ops_p, ["IRVEP-SYS-2026", "ARS-01", "CHRONIC_HIGH", "FIELD_PORTABLE", "REGIONAL_LAB"]),
+        (dis_p, ["IRVEP-FLEET-2026-10", "Jan-Oct 2026", "28 temperature-controlled"]),
+    ]:
+        for ename, txt in _extract_pdf_3ways(pdf_p):
+            for tok in must:
+                chk(tok in txt, f"PDF missing '{tok}' via {ename} in {os.path.basename(pdf_p)}")
+            low = txt.lower()
+            for bad in banned:
+                chk(bad not in low, f"PDF leak '{bad}' via {ename} in {os.path.basename(pdf_p)}")
+            chk("\u2014" not in txt and "\u2013" not in txt, f"Em/en dash in {os.path.basename(pdf_p)}")
+
+    # 4. Golden Workbook Calc recalculation + PPTX audit
+    chk(os.path.isfile(GOLDEN_XLSX) and os.path.isfile(GOLDEN_PPTX), "Golden deliverables missing")
+    with tempfile.TemporaryDirectory(prefix="calc_ag3_") as tmpc:
+        subprocess.run(["libreoffice", "--headless", "--convert-to", "xlsx", "--outdir", tmpc, GOLDEN_XLSX], check=True, capture_output=True)
+        wb_c = openpyxl.load_workbook(os.path.join(tmpc, os.path.basename(GOLDEN_XLSX)), data_only=True)
+        wb_f = openpyxl.load_workbook(GOLDEN_XLSX, data_only=False)
+        n_form = 0
+        for sn in wb_c.sheetnames:
+            for rc, rf in zip(wb_c[sn].iter_rows(values_only=True), wb_f[sn].iter_rows(values_only=True)):
+                for vc, vf in zip(rc, rf):
+                    if isinstance(vf, str) and vf.startswith("="):
+                        n_form += 1
+                        chk(vc is not None, f"Formula None in {sn}: {vf}")
+                        chk(not (isinstance(vc, str) and vc.startswith("#")), f"Formula error {vc} in {sn}: {vf}")
+        chk(n_form >= 80, f"Expected >= 80 live formulas, got {n_form}")
+        ws1c = wb_c["00_Triage_Decision"]
+        for idx, d in enumerate(fig["ranked_districts"]):
+            r = 6 + idx
+            chk(ws1c.cell(r, 2).value == d, f"Sheet1 row {r} district mismatch")
+            chk(abs(float(ws1c.cell(r, 8).value) - fig["districts"][d]["total_anomaly_index"]) < 0.02, f"Sheet1 total mismatch {d}")
+            chk(ws1c.cell(r, 11).value == fig["districts"][d]["designation"], f"Sheet1 call mismatch {d}")
+
+        # Verify PPTX renders cleanly via LibreOffice -> PDF with 6 slides and zero em/en dashes
+        prs = Presentation(GOLDEN_PPTX)
+        chk(len(prs.slides) == 6, f"Expected 6 PPTX slides, got {len(prs.slides)}")
+        slide_text = "\n".join(sh.text for sl in prs.slides for sh in sl.shapes if sh.has_text_frame)
+        chk("BEIR-VIS" in slide_text and "NORT-POR" in slide_text and "CENT-COI" in slide_text, "PPTX missing Stage 2 districts")
+        chk("\u2014" not in slide_text and "\u2013" not in slide_text, "Em/en dash in PPTX")
+        subprocess.run(["libreoffice", "--headless", "--convert-to", "pdf", "--outdir", tmpc, GOLDEN_PPTX], check=True, capture_output=True)
+        pptx_pdf = os.path.join(tmpc, os.path.basename(GOLDEN_PPTX).replace(".pptx", ".pdf"))
+        chk(os.path.isfile(pptx_pdf) and len(PdfReader(pptx_pdf).pages) == 6, "PPTX PDF render failed or wrong page count")
+
+    print(f"CHECKS PASS ({n_chk} assertions, {n_form} Calc-verified formulas, 6 PPTX slides rendered, 0 errors).")
 
 
 if __name__ == "__main__":
-    main()
+    run_checks()

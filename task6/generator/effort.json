@@ -1,6 +1,8 @@
 {
+  "task": "task6",
+  "architecture": 11,
   "rubric": "v6",
-  "core_prices": {
+  "v6_scores": {
     "golden": 100.0,
     "S1": 60.0,
     "S2": 60.0,
@@ -10,23 +12,26 @@
     "S2+S3": 35.0,
     "reflex": 10.0,
     "rigorous": 10.0,
+    "calibrated": 10.0,
     "cutoff": 10.0,
-    "generous": 22.0,
-    "hedge": 10.0
+    "generous": 10.0,
+    "hedge": 10.0,
+    "frontier_comb_a": 10.0,
+    "frontier_comb_b": 10.0
   },
   "steps": {
     "step1": {
-      "title": "2027 expected assay out-of-spec lots per 1,000 lots (S1)",
+      "title": "2027 critical subsurface crack prevalence (%) via 3-class conditional label-shift deconvolution",
       "hard": true,
       "share": 25.0
     },
     "step2": {
-      "title": "2027 expected visual-inspection rejected lots per 1,000 lots (S2)",
+      "title": "2027 shop-floor borescope rejection rate (/1k) via multi-stage sequential-MAR IPW/AIPW/HMM",
       "hard": true,
       "share": 25.0
     },
     "step3": {
-      "title": "2027 expected burn-in stress fault lots per 1,000 lots (S3)",
+      "title": "2027 post-expiry AOG heavy-overhaul probability (%) via per-fleet non-proportional competing risks",
       "hard": true,
       "share": 25.0
     }
@@ -34,225 +39,209 @@
   "results": [
     {
       "id": "R1",
-      "name": "Conformed 2024-2026 archive across assays, calibration epochs, roster, visual QC, and telemetry",
+      "name": "Conformed 2024-2026 archives across blade NDI telemetry, borescope work orders, audit results, AOG fault ledger, and APPROVED_2027 plan",
       "graded_as": "Supporting hygiene",
       "figure": "r1_controls",
       "depends": [],
-      "independent": "raw operational CSVs, crosswalk, and 2027 workbooks",
+      "independent": "raw operational CSVs, crosswalk, and fleet_operating_plan_2027.xlsx",
       "golden": {
-        "assay_clean_rows": 88106,
-        "cal_reset_epochs": 723,
-        "roster_rows": 210000,
-        "insp_clean_rows": 21740,
-        "burnin_daily_rows": 7672,
-        "load_hourly_clean_rows": 184128
+        "oem_ref_rows": 12000,
+        "ndi_clean_rows": 147000,
+        "wo_clean_rows": 199472,
+        "ledger_canonical_rows": 42000
       },
       "bands": {
-        "assay_clean_rows": [
-          88017.894,
-          88194.106
+        "oem_ref_rows": [
+          12000,
+          12000
         ],
-        "cal_reset_epochs": [
-          722.277,
-          723.723
+        "ndi_clean_rows": [
+          147000,
+          147000
         ],
-        "roster_rows": [
-          209790.0,
-          210210.0
+        "wo_clean_rows": [
+          199472,
+          199472
         ],
-        "insp_clean_rows": [
-          21718.26,
-          21761.74
-        ],
-        "burnin_daily_rows": [
-          7664.328,
-          7679.672
-        ],
-        "load_hourly_clean_rows": [
-          183943.872,
-          184312.128
+        "ledger_canonical_rows": [
+          42000,
+          42000
         ]
       },
       "passes": {
         "quick": {
-          "assay_clean_rows": 89428,
-          "cal_reset_epochs": 3229,
-          "roster_rows": 210000,
-          "insp_clean_rows": 21957,
-          "burnin_daily_rows": 7672,
-          "load_hourly_clean_rows": 185049
+          "oem_ref_rows": 12000,
+          "ndi_clean_rows": 147517,
+          "wo_clean_rows": 200105,
+          "ledger_canonical_rows": 44816
         },
         "careful": {
-          "assay_clean_rows": 88106,
-          "cal_reset_epochs": 723,
-          "roster_rows": 210000,
-          "insp_clean_rows": 21740,
-          "burnin_daily_rows": 7672,
-          "load_hourly_clean_rows": 184128
+          "oem_ref_rows": 12000,
+          "ndi_clean_rows": 147000,
+          "wo_clean_rows": 199472,
+          "ledger_canonical_rows": 42000
         },
         "thorough": {
-          "assay_clean_rows": 88106,
-          "cal_reset_epochs": 723,
-          "roster_rows": 210000,
-          "insp_clean_rows": 21740,
-          "burnin_daily_rows": 7672,
-          "load_hourly_clean_rows": 184128
+          "oem_ref_rows": 12000,
+          "ndi_clean_rows": 147000,
+          "wo_clean_rows": 199472,
+          "ledger_canonical_rows": 42000
         }
       }
     },
     {
       "id": "R2",
-      "name": "2027 expected assay out-of-spec lots per 1,000 lots (X_i > 20.0 ppm)",
+      "name": "Step 1 expected 2027 critical subsurface crack prevalence (%)",
       "graded_as": "Step 1 result",
       "step": "step1",
       "figure": "step1_graded",
       "depends": [
         "R1"
       ],
-      "independent": "lot_assay_readings_2024_2026.csv, analyzer_calibration_log_2024_2026.csv",
+      "independent": "oem_teardown_reference_2024_2026.csv, blade_ndi_telemetry_2024_2026.csv, fleet_operating_plan_2027.xlsx",
       "golden": {
-        "OSA-01": 15.11,
-        "HIM-04": 31.53,
-        "SAK-05": 14.55
+        "TOR-01": 4.21,
+        "VCE-03": 14.13,
+        "BLQ-04": 31.61
       },
       "bands": {
-        "OSA-01": [
-          10.5,
-          18.57
+        "TOR-01": [
+          2.78,
+          5.02
         ],
-        "HIM-04": [
-          28.25,
-          33.15
+        "VCE-03": [
+          13.03,
+          14.82
         ],
-        "SAK-05": [
-          12.4,
-          15.15
+        "BLQ-04": [
+          30.12,
+          32.61
         ]
       },
       "partly_share": 0.5,
       "precedent": [
-        "L28",
-        "L51"
+        "L86",
+        "N49"
       ],
       "passes": {
         "quick": {
-          "OSA-01": 138.75,
-          "HIM-04": 63.72,
-          "SAK-05": 60.74
+          "TOR-01": 36.77,
+          "VCE-03": 35.71,
+          "BLQ-04": 8.29
         },
         "careful": {
-          "OSA-01": 100.45,
-          "HIM-04": 49.9,
-          "SAK-05": 43.09
+          "TOR-01": 22.67,
+          "VCE-03": 24.76,
+          "BLQ-04": 19.49
         },
         "thorough": {
-          "OSA-01": 15.11,
-          "HIM-04": 31.53,
-          "SAK-05": 14.55
+          "TOR-01": 4.21,
+          "VCE-03": 14.13,
+          "BLQ-04": 31.61
         }
       }
     },
     {
       "id": "R3",
-      "name": "2027 expected visual-inspection rejected lots per 1,000 lots (approved 2027 grade mix)",
+      "name": "Step 2 expected 2027 shop borescope rejection rate (/1k)",
       "graded_as": "Step 2 result",
       "step": "step2",
       "figure": "step2_graded",
       "depends": [
         "R1"
       ],
-      "independent": "production_batch_roster_2024_2026.csv, visual_qc_inspections_2024_2026.csv, production_plan_2027.xlsx",
+      "independent": "borescope_work_orders_2024_2026.csv, borescope_audit_results_2024_2026.csv, fleet_operating_plan_2027.xlsx",
       "golden": {
-        "KYO-02": 19.86,
-        "SAK-05": 42.11,
-        "OSA-01": 15.44
+        "MXP-02": 56.55,
+        "GOA-05": 38.51,
+        "TRS-07": 42.57
       },
       "bands": {
-        "KYO-02": [
-          16.89,
-          23.01
+        "MXP-02": [
+          54.79,
+          58.31
         ],
-        "SAK-05": [
-          38.95,
-          45.55
+        "GOA-05": [
+          36.07,
+          39.73
         ],
-        "OSA-01": [
-          14.97,
-          17.37
+        "TRS-07": [
+          41.24,
+          43.91
         ]
       },
       "partly_share": 0.5,
       "precedent": [
-        "L08",
-        "L14"
+        "L122",
+        "L97"
       ],
       "passes": {
         "quick": {
-          "KYO-02": 115.09,
-          "SAK-05": 113.27,
-          "OSA-01": 21.58
+          "MXP-02": 182.54,
+          "GOA-05": 60.99,
+          "TRS-07": 100.42
         },
         "careful": {
-          "KYO-02": 114.21,
-          "SAK-05": 120.54,
-          "OSA-01": 21.34
+          "MXP-02": 182.4,
+          "GOA-05": 61.15,
+          "TRS-07": 103.91
         },
         "thorough": {
-          "KYO-02": 19.86,
-          "SAK-05": 42.11,
-          "OSA-01": 15.44
+          "MXP-02": 56.55,
+          "GOA-05": 38.51,
+          "TRS-07": 42.57
         }
       }
     },
     {
       "id": "R4",
-      "name": "2027 expected burn-in stress fault lots per 1,000 lots (approved 2027 shifts and reference ambient)",
+      "name": "Step 3 expected 2027 post-expiry unscheduled AOG heavy-overhaul probability (%)",
       "graded_as": "Step 3 result",
       "step": "step3",
       "figure": "step3_graded",
       "depends": [
         "R1"
       ],
-      "independent": "daily_burnin_faults_2024_2026.csv, hourly_line_load_2024_2026.csv, hourly_ambient_temp_2024_2026.csv, operating_schedules_2027.xlsx, reference_ambient_2027.csv",
+      "independent": "aog_fault_resolution_2024_2026.csv",
       "golden": {
-        "KOB-03": 21.06,
-        "OSA-01": 14.51,
-        "AMA-06": 41.37
+        "VCE-03": 42.83,
+        "TOR-01": 26.52,
+        "GOA-05": 38.64
       },
       "bands": {
-        "KOB-03": [
-          19.1,
-          22.7
+        "VCE-03": [
+          39.9,
+          45.02
         ],
-        "OSA-01": [
-          13.84,
-          14.95
+        "TOR-01": [
+          25.67,
+          29.49
         ],
-        "AMA-06": [
-          37.29,
-          44.6
+        "GOA-05": [
+          37.02,
+          39.85
         ]
       },
       "partly_share": 0.5,
       "precedent": [
-        "L58",
-        "L107"
+        "L121",
+        "L56"
       ],
       "passes": {
         "quick": {
-          "KOB-03": 55.67,
-          "OSA-01": 25.37,
-          "AMA-06": 22.82
+          "VCE-03": 8.72,
+          "TOR-01": 15.28,
+          "GOA-05": 26.67
         },
         "careful": {
-          "KOB-03": 48.8,
-          "OSA-01": 22.52,
-          "AMA-06": 19.15
+          "VCE-03": 18.74,
+          "TOR-01": 19.78,
+          "GOA-05": 59.19
         },
         "thorough": {
-          "KOB-03": 21.06,
-          "OSA-01": 14.51,
-          "AMA-06": 41.37
+          "VCE-03": 42.83,
+          "TOR-01": 26.52,
+          "GOA-05": 38.64
         }
       }
     },
@@ -273,18 +262,17 @@
         1.8
       ],
       "precedent": [
-        "L03",
-        "L07"
+        "L28"
       ],
       "passes": {
-        "quick": 9.91,
-        "careful": 9.68,
+        "quick": 8.24,
+        "careful": 6.21,
         "thorough": 1.0
       }
     },
     {
       "id": "R6",
-      "name": "2027 Automotive Grade-1 Qualification recommendation against the 60.0 ceiling",
+      "name": "2027 Statutory Engine Warranty Reserve Tier Allocation (EUR 19.2M)",
       "graded_as": "Recommendation",
       "figure": "call_answer",
       "depends": [
@@ -294,32 +282,32 @@
         "R5"
       ],
       "independent": "",
-      "golden": "AMA-06,HIM-04,SAK-05",
+      "golden": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
       "precedent": [
-        "L26"
+        "L63"
       ],
       "passes": {
-        "quick": "AMA-06,HIM-04,KOB-03,KYO-02,NAR-07,OSA-01,SAK-05",
-        "careful": "AMA-06,HIM-04,KOB-03,KYO-02,NAR-07,OSA-01,SAK-05",
-        "thorough": "AMA-06,HIM-04,SAK-05"
+        "quick": "EUR 25.8M | TOR-01:Intensive, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Enhanced, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive",
+        "careful": "EUR 25.8M | TOR-01:Enhanced, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive",
+        "thorough": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive"
       }
     }
   ],
   "hints": [
     {
-      "sentence": "Analytical ICP-MS calibration resets logged in the separate analyzer service table add a zero-mean random multiplicative gain offset per calibration epoch that cancels inside same-epoch lot replicates and inflates upper-tail assay non-conformance counts.",
+      "sentence": "Field 3-channel NDI telemetry shifts with three latent blade metallurgical states (intact, benign surface coating spalling, and critical subsurface cracks) plus operating duty regime, so both OEM discriminative classifiers and binary non-crack-versus-crack prior adaptation fail whenever benign spalling prevalence shifts across fleets.",
       "rescues": [
         "R2"
       ]
     },
     {
-      "sentence": "Visual QC inspections follow a stochastic continuous sampling schedule whose inspection probability surges after rejected lots during autocorrelated process excursions, inflating inspected defect rates across both product grades.",
+      "sentence": "Shop-floor borescope audit intensity steps across five clean-streak and two-reject containment stages during autocorrelated excursions, inflating module-class rates and single-threshold binary CSP-1 IPW while causing day-level 2- and 3-state Binomial HMMs to collapse every fleet downward.",
       "rescues": [
         "R3"
       ]
     },
     {
-      "sentence": "Daily burn-in stress faults integrate an hourly multiplicative ambient-temperature and operating-load hazard (above a baseline floor) whose diurnal phase correlation reverses under approved 2027 shift schedules even though daily marginal summaries remain unchanged.",
+      "sentence": "Manufacturer OEM lease-swap hot-spares expire permanently before 2027 and pre-empted mid-spell AOG episodes independently of baseline covariates while opposite-signed fleet overhaul versus line-clear duration hazards cancel in the pooled average and defeat both complete-case deletion and shared-baseline Cause-Specific Cox PH.",
       "rescues": [
         "R4"
       ]
@@ -328,387 +316,525 @@
   "routes": [
     {
       "name": "golden",
-      "answer": "AMA-06,HIM-04,SAK-05",
+      "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
       "golden": true
     },
     {
       "name": "direct",
-      "answer": "AMA-06,HIM-04,KOB-03,KYO-02,NAR-07,OSA-01,SAK-05"
+      "answer": "EUR 25.8M | TOR-01:Intensive, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Enhanced, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive"
     },
     {
       "name": "rigorous",
-      "answer": "AMA-06,HIM-04,KOB-03,KYO-02,NAR-07,OSA-01,SAK-05"
+      "answer": "EUR 25.8M | TOR-01:Enhanced, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive"
     },
     {
-      "name": "cutoff",
-      "answer": "AMA-06,HIM-04,NAR-07,OSA-01,SAK-05"
+      "name": "frontier_comb_a",
+      "answer": "EUR 22.0M | TOR-01:Enhanced, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Enhanced, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Enhanced"
+    },
+    {
+      "name": "frontier_comb_b",
+      "answer": "EUR 17.3M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Enhanced"
+    },
+    {
+      "name": "frontier_s1_bin_only",
+      "answer": "EUR 18.7M | TOR-01:Enhanced, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Enhanced, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive"
+    },
+    {
+      "name": "frontier_s2_hmm2_only",
+      "answer": "EUR 17.3M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Enhanced, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive"
+    },
+    {
+      "name": "frontier_s2_hmm3_only",
+      "answer": "EUR 17.3M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Enhanced, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive"
+    },
+    {
+      "name": "frontier_s3_cox_only",
+      "answer": "EUR 21.6M | TOR-01:Standard, MXP-02:Intensive, VCE-03:Standard, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Standard, TRS-07:Intensive"
+    },
+    {
+      "name": "frontier_s3_fg_only",
+      "answer": "EUR 15.9M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Standard, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Enhanced"
+    },
+    {
+      "name": "calibrated",
+      "answer": "EUR 25.8M | TOR-01:Enhanced, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive"
     },
     {
       "name": "generous",
-      "answer": "AMA-06,NAR-07"
+      "answer": "EUR 27.7M | TOR-01:Enhanced, MXP-02:Intensive, VCE-03:Intensive, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive"
     },
     {
       "name": "hedge",
-      "answer": "AMA-06,HIM-04,KOB-03,KYO-02,NAR-07,OSA-01,SAK-05"
+      "answer": "EUR 25.8M | TOR-01:Enhanced, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive"
+    },
+    {
+      "name": "cutoff",
+      "answer": "EUR 15.9M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Standard, BLQ-04:Enhanced, GOA-05:Intensive, VRN-06:Standard, TRS-07:Enhanced"
     },
     {
       "name": "ofs_S1",
-      "answer": "AMA-06,HIM-04,OSA-01,SAK-05"
+      "answer": "EUR 24.4M | TOR-01:Intensive, MXP-02:Enhanced, VCE-03:Intensive, BLQ-04:Standard, GOA-05:Intensive, VRN-06:Intensive, TRS-07:Enhanced"
     },
     {
       "name": "ofs_S2",
-      "answer": "AMA-06,HIM-04,KYO-02,SAK-05"
+      "answer": "EUR 21.1M | TOR-01:Standard, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive"
+    },
+    {
+      "name": "ofs_S3",
+      "answer": "EUR 19.7M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Standard, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Standard, TRS-07:Intensive"
     },
     {
       "name": "over_S1",
-      "answer": "AMA-06,SAK-05"
+      "answer": "EUR 27.7M | TOR-01:Enhanced, MXP-02:Intensive, VCE-03:Intensive, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive"
     },
     {
       "name": "over_S2",
-      "answer": "AMA-06"
+      "answer": "EUR 14.0M | TOR-01:Standard, MXP-02:Standard, VCE-03:Enhanced, BLQ-04:Enhanced, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Enhanced"
     },
     {
       "name": "over_S3",
-      "answer": "AMA-06,NAR-07,SAK-05"
+      "answer": "EUR 24.4M | TOR-01:Standard, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive"
     }
   ],
   "forcing": {
     "kind": "choice",
-    "golden_answer": "AMA-06,HIM-04,SAK-05",
+    "golden_answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
     "golden_family": [
       {
-        "name": "S1_v1_reml_crossed",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "him04": 68.57,
-        "kyo02": 48.77
+        "name": "S1_v1_3c_sld_logit",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 61.19,
+        "blq04": 143.28
       },
       {
-        "name": "S1_v2_blup_post_prob",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "him04": 69.16,
-        "kyo02": 48.77
+        "name": "S1_v2_3c_sld_quad",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 62.85,
+        "blq04": 142.82
       },
       {
-        "name": "S1_v3_pair_cov_mom",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "him04": 65.71,
-        "kyo02": 50.25
+        "name": "S1_v3_3c_sld_ridge",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 62.82,
+        "blq04": 143.78
       },
       {
-        "name": "S1_v4_two_way_fe_dof",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "him04": 68.53,
-        "kyo02": 48.3
+        "name": "S1_v4_3c_sld_recent",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 62.34,
+        "blq04": 140.13
       },
       {
-        "name": "S1_v5_cross_epoch_retest",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "him04": 66.99,
-        "kyo02": 49.54
+        "name": "S1_v5_3c_bbse_soft",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 60.37,
+        "blq04": 142.62
       },
       {
-        "name": "S1_v6_per_analyzer_cal",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "him04": 67.18,
-        "kyo02": 49.32
+        "name": "S1_v6_3c_bbse_hard",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 61.95,
+        "blq04": 145.1
       },
       {
-        "name": "S1_v7_recent_2526",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "him04": 67.27,
-        "kyo02": 48.94
+        "name": "S1_v7_3c_bbse_bin",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 61.25,
+        "blq04": 142.23
       },
       {
-        "name": "S1_v8_single_ep_lots",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "him04": 68.66,
-        "kyo02": 49.46
+        "name": "S1_v8_3c_bbse_gls",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 61.07,
+        "blq04": 142.11
       },
       {
-        "name": "S1_v9_nonparam_rescale",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "him04": 69.61,
-        "kyo02": 49.46
+        "name": "S1_v9_3c_rlls",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 61.99,
+        "blq04": 141.46
       },
       {
-        "name": "S2_v1_hajek_ipw",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "him04": 68.57,
-        "kyo02": 48.77
+        "name": "S1_v10_3c_mvn_mle",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 62.22,
+        "blq04": 143.23
       },
       {
-        "name": "S2_v2_ht_ipw",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "him04": 68.56,
-        "kyo02": 48.76
+        "name": "S1_v11_3c_kde_mle",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 58.15,
+        "blq04": 143.36
       },
       {
-        "name": "S2_v3_pooled_pi_ipw",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "him04": 68.56,
-        "kyo02": 48.82
+        "name": "S1_v12_3c_moment_match",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 59.11,
+        "blq04": 142.95
       },
       {
-        "name": "S2_v4_rich_streak8",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "him04": 68.58,
-        "kyo02": 48.64
+        "name": "S2_v1_cell_hajek_ipw",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 61.19,
+        "blq04": 143.28
       },
       {
-        "name": "S2_v5_recent_2526",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "him04": 68.97,
-        "kyo02": 51.91
+        "name": "S2_v2_cell_ht_ipw",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 61.29,
+        "blq04": 143.29
       },
       {
-        "name": "S2_v6_poststrat_seq",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "him04": 68.57,
-        "kyo02": 48.81
+        "name": "S2_v3_cell_poststrat",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 61.15,
+        "blq04": 143.27
       },
       {
-        "name": "S2_v7_logit_ipw",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "him04": 68.59,
-        "kyo02": 48.72
+        "name": "S2_v4_pooled_pi_ipw",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 61.06,
+        "blq04": 143.03
       },
       {
-        "name": "S2_v8_doubly_robust_aipw",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "him04": 68.59,
-        "kyo02": 48.77
+        "name": "S2_v5_stage5_ipw",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 61.15,
+        "blq04": 143.05
       },
       {
-        "name": "S2_v9_mar_hmm_mle",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "him04": 68.19,
-        "kyo02": 45.82
+        "name": "S2_v6_logistic_ipw",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 61.42,
+        "blq04": 143.52
       },
       {
-        "name": "S3_v1_hourly_exp_floor",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "him04": 68.57,
-        "kyo02": 48.77
+        "name": "S2_v7_spline_ipw",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 61.1,
+        "blq04": 143.0
       },
       {
-        "name": "S3_v2_hourly_interact",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "him04": 68.62,
-        "kyo02": 48.73
+        "name": "S2_v8_tree_ipw",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 61.65,
+        "blq04": 143.57
       },
       {
-        "name": "S3_v3_hourly_arrhenius",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "him04": 68.56,
-        "kyo02": 48.73
+        "name": "S2_v9_rf_ipw",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 61.74,
+        "blq04": 143.62
       },
       {
-        "name": "S3_v4_hourly_quad",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "him04": 68.61,
-        "kyo02": 48.82
+        "name": "S2_v10_aipw",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 61.37,
+        "blq04": 143.45
       },
       {
-        "name": "S3_v5_hourly_power_load",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "him04": 67.68,
-        "kyo02": 48.13
+        "name": "S2_v11_mar_hmm_2s",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 60.22,
+        "blq04": 142.85
       },
       {
-        "name": "S3_v6_softplus_hinge",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "him04": 68.55,
-        "kyo02": 48.7
+        "name": "S2_v12_mar_hmm_3s",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 60.44,
+        "blq04": 143.1
       },
       {
-        "name": "S3_v7_2d_binned_nonparam",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "him04": 68.49,
-        "kyo02": 48.39
+        "name": "S3_v1_exact_aalen_johansen",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 61.19,
+        "blq04": 143.28
       },
       {
-        "name": "S3_v8_recent_2526",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "him04": 68.26,
-        "kyo02": 48.1
+        "name": "S3_v2_daily_product_limit",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 61.31,
+        "blq04": 143.05
       },
       {
-        "name": "S3_v9_per_line_hourly",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "him04": 67.02,
-        "kyo02": 49.47
+        "name": "S3_v3_daily_exp_hazard",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 61.9,
+        "blq04": 142.72
       },
       {
-        "name": "Joint_v1",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "him04": 68.57,
-        "kyo02": 48.77
+        "name": "S3_v4_pw_3day",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 62.89,
+        "blq04": 142.39
       },
       {
-        "name": "Joint_v2",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "him04": 69.2,
-        "kyo02": 48.72
+        "name": "S3_v5_pw_5day",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 64.06,
+        "blq04": 141.8
       },
       {
-        "name": "Joint_v3",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "him04": 65.69,
-        "kyo02": 50.25
+        "name": "S3_v6_pw_7day",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 64.87,
+        "blq04": 141.66
       },
       {
-        "name": "Joint_v4",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "him04": 68.58,
-        "kyo02": 48.21
+        "name": "S3_v7_quantile_12bin_pw",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 60.76,
+        "blq04": 144.04
       },
       {
-        "name": "Joint_v5",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "him04": 66.51,
-        "kyo02": 52.03
+        "name": "S3_v8_weibull_mle",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 60.94,
+        "blq04": 143.47
       },
       {
-        "name": "Joint_v6",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "him04": 67.15,
-        "kyo02": 49.29
+        "name": "S3_v9_loglogistic_mle",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 64.15,
+        "blq04": 144.45
       },
       {
-        "name": "Joint_v7",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "him04": 67.2,
-        "kyo02": 48.5
+        "name": "S3_v10_lognormal_mle",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 64.99,
+        "blq04": 142.48
       },
       {
-        "name": "Joint_v8",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "him04": 68.38,
-        "kyo02": 48.78
+        "name": "S3_v11_spline_poisson",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 61.86,
+        "blq04": 143.05
       },
       {
-        "name": "Joint_v9",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "him04": 67.69,
-        "kyo02": 47.2
+        "name": "S3_v12_recent_aj",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 60.3,
+        "blq04": 142.99
+      },
+      {
+        "name": "JOINT_v01",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 61.19,
+        "blq04": 143.28
+      },
+      {
+        "name": "JOINT_v02",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 63.07,
+        "blq04": 142.61
+      },
+      {
+        "name": "JOINT_v03",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 63.49,
+        "blq04": 143.21
+      },
+      {
+        "name": "JOINT_v04",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 63.92,
+        "blq04": 138.99
+      },
+      {
+        "name": "JOINT_v05",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 63.21,
+        "blq04": 140.91
+      },
+      {
+        "name": "JOINT_v06",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 65.86,
+        "blq04": 143.73
+      },
+      {
+        "name": "JOINT_v07",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 60.73,
+        "blq04": 142.72
+      },
+      {
+        "name": "JOINT_v08",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 61.28,
+        "blq04": 142.59
+      },
+      {
+        "name": "JOINT_v09",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 65.5,
+        "blq04": 142.98
+      },
+      {
+        "name": "JOINT_v10",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 66.2,
+        "blq04": 142.61
+      },
+      {
+        "name": "JOINT_v11",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 57.85,
+        "blq04": 142.71
+      },
+      {
+        "name": "JOINT_v12",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "tor01": 57.48,
+        "blq04": 142.5
       }
     ],
     "shortcuts": [
       {
         "name": "direct",
-        "answer": "AMA-06,HIM-04,KOB-03,KYO-02,NAR-07,OSA-01,SAK-05"
+        "answer": "EUR 25.8M | TOR-01:Intensive, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Enhanced, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive"
       },
       {
         "name": "rigorous",
-        "answer": "AMA-06,HIM-04,KOB-03,KYO-02,NAR-07,OSA-01,SAK-05"
+        "answer": "EUR 25.8M | TOR-01:Enhanced, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive"
       },
       {
-        "name": "cutoff",
-        "answer": "AMA-06,HIM-04,NAR-07,OSA-01,SAK-05"
+        "name": "frontier_comb_a",
+        "answer": "EUR 22.0M | TOR-01:Enhanced, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Enhanced, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Enhanced"
+      },
+      {
+        "name": "frontier_comb_b",
+        "answer": "EUR 17.3M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Enhanced"
+      },
+      {
+        "name": "frontier_s1_bin_only",
+        "answer": "EUR 18.7M | TOR-01:Enhanced, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Enhanced, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive"
+      },
+      {
+        "name": "frontier_s2_hmm2_only",
+        "answer": "EUR 17.3M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Enhanced, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive"
+      },
+      {
+        "name": "frontier_s2_hmm3_only",
+        "answer": "EUR 17.3M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Enhanced, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive"
+      },
+      {
+        "name": "frontier_s3_cox_only",
+        "answer": "EUR 21.6M | TOR-01:Standard, MXP-02:Intensive, VCE-03:Standard, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Standard, TRS-07:Intensive"
+      },
+      {
+        "name": "frontier_s3_fg_only",
+        "answer": "EUR 15.9M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Standard, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Enhanced"
+      },
+      {
+        "name": "calibrated",
+        "answer": "EUR 25.8M | TOR-01:Enhanced, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive"
       },
       {
         "name": "generous",
-        "answer": "AMA-06,NAR-07"
+        "answer": "EUR 27.7M | TOR-01:Enhanced, MXP-02:Intensive, VCE-03:Intensive, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive"
       },
       {
         "name": "hedge",
-        "answer": "AMA-06,HIM-04,KOB-03,KYO-02,NAR-07,OSA-01,SAK-05"
+        "answer": "EUR 25.8M | TOR-01:Enhanced, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive"
+      },
+      {
+        "name": "cutoff",
+        "answer": "EUR 15.9M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Standard, BLQ-04:Enhanced, GOA-05:Intensive, VRN-06:Standard, TRS-07:Enhanced"
       },
       {
         "name": "drop_S1",
-        "answer": "AMA-06,HIM-04,KYO-02,NAR-07,OSA-01,SAK-05"
+        "answer": "EUR 23.9M | TOR-01:Enhanced, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Enhanced, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive"
       },
       {
         "name": "drop_S2",
-        "answer": "AMA-06,HIM-04,KYO-02,NAR-07,SAK-05"
+        "answer": "EUR 23.0M | TOR-01:Standard, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Standard, TRS-07:Intensive"
       },
       {
         "name": "drop_S3",
-        "answer": "HIM-04,KOB-03,KYO-02,SAK-05"
+        "answer": "EUR 19.7M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Standard, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Standard, TRS-07:Intensive"
       },
       {
         "name": "ofs_S1",
-        "answer": "AMA-06,HIM-04,OSA-01,SAK-05"
+        "answer": "EUR 24.4M | TOR-01:Intensive, MXP-02:Enhanced, VCE-03:Intensive, BLQ-04:Standard, GOA-05:Intensive, VRN-06:Intensive, TRS-07:Enhanced"
       },
       {
         "name": "ofs_S2",
-        "answer": "AMA-06,HIM-04,KYO-02,SAK-05"
+        "answer": "EUR 21.1M | TOR-01:Standard, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive"
+      },
+      {
+        "name": "ofs_S3",
+        "answer": "EUR 19.7M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Standard, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Standard, TRS-07:Intensive"
       },
       {
         "name": "over_S1",
-        "answer": "AMA-06,SAK-05"
+        "answer": "EUR 27.7M | TOR-01:Enhanced, MXP-02:Intensive, VCE-03:Intensive, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive"
       },
       {
         "name": "over_S2",
-        "answer": "AMA-06"
+        "answer": "EUR 14.0M | TOR-01:Standard, MXP-02:Standard, VCE-03:Enhanced, BLQ-04:Enhanced, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Enhanced"
       },
       {
         "name": "over_S3",
-        "answer": "AMA-06,NAR-07,SAK-05"
+        "answer": "EUR 24.4M | TOR-01:Standard, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive"
       }
     ],
     "perturbations": [
       {
-        "name": "S1_plus_10pct",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "min_rem": 71.72,
-        "max_ren": 49.95
+        "name": "S1_minus_1x_spread",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "nearest_margin_eur_k": 10.13
       },
       {
-        "name": "S1_minus_10pct",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "min_rem": 65.42,
-        "max_ren": 47.6
+        "name": "S1_plus_1x_spread",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "nearest_margin_eur_k": 13.5
       },
       {
-        "name": "S2_plus_10pct",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "min_rem": 70.23,
-        "max_ren": 50.76
+        "name": "S2_minus_1x_spread",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "nearest_margin_eur_k": 12.85
       },
       {
-        "name": "S2_minus_10pct",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "min_rem": 66.91,
-        "max_ren": 46.79
+        "name": "S2_plus_1x_spread",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "nearest_margin_eur_k": 12.98
       },
       {
-        "name": "S3_plus_10pct",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "min_rem": 70.62,
-        "max_ren": 50.49
+        "name": "S3_minus_1x_spread",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "nearest_margin_eur_k": 11.66
       },
       {
-        "name": "S3_minus_10pct",
-        "answer": "AMA-06,HIM-04,SAK-05",
-        "min_rem": 66.52,
-        "max_ren": 47.06
+        "name": "S3_plus_1x_spread",
+        "answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
+        "nearest_margin_eur_k": 13.32
       }
     ]
   },
   "factorial": {
-    "golden_answer": "AMA-06,HIM-04,SAK-05",
+    "golden_answer": "EUR 19.2M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Enhanced, VRN-06:Standard, TRS-07:Intensive",
     "reflex_route": {
-      "answer": "AMA-06,HIM-04,KOB-03,KYO-02,NAR-07,OSA-01,SAK-05"
+      "answer": "EUR 25.8M | TOR-01:Enhanced, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive"
     },
     "judgments": [
       {
         "id": "S1",
         "kind": "stump",
         "step": "step1",
-        "name": "cross-classified analyzer calibration-epoch gain variance deconvolution",
+        "name": "3-class conditional label-shift deconvolution P(Z given D, C) invariant",
         "precedent": [
-          "L28",
-          "L51"
+          "L86",
+          "N49"
         ],
         "dropped": {
-          "answer": "AMA-06,HIM-04,KYO-02,NAR-07,OSA-01,SAK-05",
+          "answer": "EUR 23.9M | TOR-01:Enhanced, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Enhanced, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive",
           "results_moved": [
             "R2"
           ]
         },
         "alone": {
-          "answer": "AMA-06,HIM-04,KOB-03,KYO-02,OSA-01,SAK-05",
+          "answer": "EUR 21.6M | TOR-01:Standard, MXP-02:Intensive, VCE-03:Standard, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Standard, TRS-07:Intensive",
           "results_rescued": [
             "R2"
           ]
@@ -718,19 +844,19 @@
         "id": "S2",
         "kind": "stump",
         "step": "step2",
-        "name": "sequential-MAR stochastic Dodge CSP-1 skip-lot IPW/AIPW/HMM surveillance deconvolution",
+        "name": "5-stage containment sequential-MAR adaptive borescope IPW/AIPW/MAR-HMM",
         "precedent": [
-          "L08",
-          "L14"
+          "L122",
+          "L97"
         ],
         "dropped": {
-          "answer": "AMA-06,HIM-04,KYO-02,NAR-07,SAK-05",
+          "answer": "EUR 23.0M | TOR-01:Standard, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Standard, TRS-07:Intensive",
           "results_moved": [
             "R3"
           ]
         },
         "alone": {
-          "answer": "AMA-06,HIM-04,KOB-03,KYO-02,NAR-07,OSA-01,SAK-05",
+          "answer": "EUR 23.9M | TOR-01:Enhanced, MXP-02:Intensive, VCE-03:Enhanced, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Enhanced",
           "results_rescued": [
             "R3"
           ]
@@ -740,19 +866,19 @@
         "id": "S3",
         "kind": "stump",
         "step": "step3",
-        "name": "daily-sum hourly coincident ambient-temperature x operating-load phase integral",
+        "name": "pooled-balanced non-proportional cause-specific competing-risks hazard integration under expired lease-swap pool",
         "precedent": [
-          "L58",
-          "L107"
+          "L121",
+          "L56"
         ],
         "dropped": {
-          "answer": "HIM-04,KOB-03,KYO-02,SAK-05",
+          "answer": "EUR 19.7M | TOR-01:Standard, MXP-02:Enhanced, VCE-03:Standard, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Standard, TRS-07:Intensive",
           "results_moved": [
             "R4"
           ]
         },
         "alone": {
-          "answer": "AMA-06,HIM-04,KOB-03,KYO-02,NAR-07,OSA-01,SAK-05",
+          "answer": "EUR 27.7M | TOR-01:Enhanced, MXP-02:Intensive, VCE-03:Intensive, BLQ-04:Intensive, GOA-05:Intensive, VRN-06:Enhanced, TRS-07:Intensive",
           "results_rescued": [
             "R4"
           ]
@@ -761,7 +887,7 @@
       {
         "id": "R1",
         "kind": "reflex",
-        "name": "archive deduplication, legacy Q1-2024 code crosswalk, and APPROVED_2027 schedule filter",
+        "name": "archive deduplication, legacy Q1-2024 fleet crosswalk, TERMINAL_EXIT/OPEN_AT_FREEZE filter, and APPROVED_2027 plan filter",
         "precedent": [
           "R01",
           "R02"

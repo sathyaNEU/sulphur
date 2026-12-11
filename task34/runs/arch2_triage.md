@@ -34,5 +34,5 @@ with errors of thirty per cent or more, not ten.
 
 ## Route
 
-REDESIGN: architecture 3, a new draw in the same domain on new evidence and a new decision form; reflexes R132 to
-R134 added to `precedents.json`.
+REDESIGN: architecture 3, a new draw in the same domain on new evidence and a new decision form; reflexes R134 to
+R136 added to `precedents.json`.

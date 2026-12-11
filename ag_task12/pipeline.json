@@ -1,9 +1,9 @@
 {
   "task": "ag_task12",
   "architecture": 5,
-  "stage": 5,
-  "stage_name": "ready",
-  "status": "READY",
+  "stage": 6,
+  "stage_name": "runs",
+  "status": "RUNS",
   "domain": "banking-credit-financial-risk",
   "subdomain": "collections-recovery",
   "analysis_type": "opportunity-sizing-decision",
@@ -37,6 +37,78 @@
     "graded_mismatches": 0,
     "independent_cartesian_flips": "0/504"
   },
+  "runs": {
+    "single_response": true,
+    "files": [
+      "runs/run1.md"
+    ],
+    "triage": "runs/triage.md",
+    "triage_verdict": "SUBMIT",
+    "scores": {
+      "run1": null,
+      "run2": null,
+      "triage_estimated_v6_run1": 35,
+      "triage_counterfactual_run1": 35,
+      "holistic_v6_run1": 31,
+      "note": "Platform score owed; single-response mode (Response 1 only). Triage estimates 35/100 (counterfactual 35/100); Holistic Audit v6 grades Run 1 at 0.31 (< 0.50 passed)."
+    },
+    "history": [
+      {
+        "date": "2026-12-11",
+        "files": [
+          "runs/run1.md"
+        ],
+        "triage_verdict": "SUBMIT",
+        "triage_score_run1": 35,
+        "holistic_score_run1": 31,
+        "counterfactual_run1": 35,
+        "hard_steps_missed": 2,
+        "spread": "Run 1 lost R2 (Step 1, 0/6, method_shortcut), R3 (Step 2, 0/6, dismissed_own_evidence / unfinished_or_dismissed), and R6 (Final Recommendation, 6-of-6 inversion, unfinished_chain); made R4 (Step 3, 6/6, flagged as reflex R132). Factorial sufficiency holds with S1 and S2 strictly necessary and insufficient.",
+        "route": "SUBMIT pending author approval on 2 blocking Part A write-up text fixes from runs/holistic_check_v6.md (Routes: submission-writeup; no pack, prompt, golden-figure, or solver re-run changes)."
+      }
+    ]
+  },
+  "holistic": [
+    {
+      "date": "2026-12-11",
+      "mode": "holistic",
+      "report": "runs/holistic_check_v6.md",
+      "verdict": "failed",
+      "score": 2,
+      "failed_checks": [
+        "wrong or incomplete answer: false shortcut claim in the alternatives box (claiming unstratified post-reform closed enforcement filings wrongly converts NANT-PDL at EUR +2.479M, when under the three-region onboarding cap NANT-PDL ranks fourth behind LYON-ARA, BORD-NAQ, and TOUL-OCC and is not converted) and inconsistent held-out 2026 cell-MAE reporting for unstratified post-reform enforcement cost in Independent step 3"
+      ],
+      "rubric": {
+        "run1": 0.31,
+        "run2": null,
+        "mean": 0.31,
+        "stumped": true
+      },
+      "correctness": "failed",
+      "determinism": "pinned",
+      "steps": {
+        "independent": 3,
+        "hard": 2,
+        "labels": true,
+        "heaviest_share": 27,
+        "largest_item": 15
+      },
+      "first_break": {
+        "run1": "method_shortcut",
+        "run2": null
+      },
+      "must_fix": [
+        "(blocking) In Alternative Answers / Paths (Tempting wrong approaches, item 2), fix the claim that unstratified post-reform closed filings wrongly converts NANT-PDL at EUR +2.479M: it clears the EUR 1.80M hurdle as a fourth qualifying portfolio while LYON-ARA (+6.492M), BORD-NAQ (+6.464M), and TOUL-OCC (+4.717M) keep it capped out at rank 4 (keep the conversion-flip claim strictly on raw 2026 closed-year costs, which converts NANT-PDL at EUR +2.794M ahead of TOUL-OCC EUR +2.689M).",
+        "(blocking) In Step-by-Step (Independent step 3, paragraph 3), align the held-out 2026 validation MAE line with its stated (region, case_type) evaluation level (5.093 pp for flat unstratified post-reform averages vs 0.358 pp for post-reform stratified GLM, and 5.925 to 6.036 pp for raw/pooled).",
+        "(required, not blocking) In Supplementary Questions under valois_conversion_schedule_2027.csv, list the six regional Net Conversion Surpluses (BORD-NAQ +6.024M, LYON-ARA +5.984M, TOUL-OCC +4.163M, NANT-PDL +0.055M, STRA-GES -2.743M, LILL-HDF -3.031M; combined 16.171M) and conversion calls explicitly rather than only in Step-by-Step Combine."
+      ],
+      "md5s": {
+        "prompt.txt": "374312431ae1943fa6917718ddec5340",
+        "target.zip": "e58ee8648364b3eeaf9dcca67986cd2e",
+        "submission.md": "25ba5e1e23e4c916b08eda5eebf5c784"
+      }
+    }
+  ],
   "artifacts": {
     "prompt.txt": {
       "size_bytes": 481,
@@ -53,11 +125,11 @@
       "md5": "048a634f9ea4c9586badea85d1954f28"
     },
     "submission.md": {
-      "size_bytes": 18340,
-      "md5": "25ba5e1e23e4c916b08eda5eebf5c784"
+      "size_bytes": 28237,
+      "md5": "1b09ea04b46ed44e1842dfcc78cefc4d"
     }
   },
-  "resume": "Upload prompt.txt, target.zip, golden.zip, and submission.md to platform; then run /triage-runs ag_task12 once Response 1 arrives.",
+  "resume": "All three Holistic Audit v6 Part A write-up fixes applied in submission.md (prompt.txt, target.zip, golden.zip untouched); ready for author to paste refreshed submission.md into platform and run platform Holistic Audit v6.",
   "v4_archived": {
     "date": "2026-12-10",
     "subdomain": "expected-credit-loss-provisioning",

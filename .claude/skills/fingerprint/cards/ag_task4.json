@@ -1,148 +1,198 @@
 {
   "task": "ag_task4",
   "project": "sulfur",
-  "architecture": "v1",
-  "drawn": "2026-12-04",
-  "slot_note": "v4-hardened Level 5 urban transit electrification capital allocation with zero closed strategies",
+  "architecture": "v2",
+  "doctrine": "independent-steps-2026-12-07",
+  "depth_level": 5,
+  "drawn": "2026-12-11",
   "domain": "urban-regional-science",
   "subdomain": "municipal-service-demand-resource-allocation",
-  "niche": "2027 SEK 420M metropolitan electric-bus and charging-depot capital allocation across seven Gothenburg transit corridors combining end-of-cycle battery telemetry reconstruction, right-censored substation slippage AFT modeling, and single-reader fare-pilot multi-channel elasticity bridging",
+  "client_domain": "urban-regional-science",
+  "niche": "metropolitan corridor capital slate appraisal across arterial spillover, voluntary mobility rebates, and subsurface culvert renewal",
   "objective": "opportunity-sizing-decision",
-  "shape": "05",
-  "decision_type": "allocation_to_total",
-  "answer_unit": "currency",
-  "answer": "Full Depot & E-Bus Conversion (>= 42.0M): ANGE-05 (54.45M), HAGA-01 (53.58M), LIND-02 (49.31M) [SEK 157.35M cohort value, SEK 260.81M allocated]; Standard E-Bus Fleet Upgrade (25.0 to < 42.0M): MOLO-03 (35.65M), FRID-04 (32.57M), PART-06 (27.83M) [SEK 159.19M allocated]; Defer to 2028 (< 25.0M): TORSL-07 (11.62M) [SEK 0.00M]; Total Network Value: SEK 265.01M",
+  "shape": "01",
+  "answer_shape": "ranked-list-cap",
+  "weight": "allocation",
+  "decision_type": "ranked_slate_under_cap",
+  "answer_unit": "set_of_items",
+  "scoring_unit": "other",
+  "answer": "Fund REDC-PEN, SPRI-GRW, and WYNN-PRT (AUD 186.0M of the AUD 190.0M capital cap, each clearing AUD 17.00M/yr net annualized economic value); defer IPSW-COR, LOGA-HUB, and CABA-INT.",
   "answer_source": "ag_task4/generator/figures.json",
   "gap": [
-    "time",
-    "objective"
+    "objective",
+    "population"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G4",
-    "G9",
-    "G15"
+    "G14",
+    "G12",
+    "G8"
   ],
   "gate_g": "binding_constraint",
   "calibration_form": "pilot_log",
-  "stump_strategy": "binding_constraint",
+  "stump_strategy": "causal_design",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "operations_log",
+  "context_artifact": "close_out_summary",
   "stump_class": "analytical",
-  "analyst_test": "After harmonizing fleet telemetry, municipal works logs, and transit fare records, a careful analyst in a hurry reads polled battery SoC troughs or phase-averaged temperature regressions instead of reconstructing convex end-of-cycle winter draw at phi=1.0 (dropping steep long-cycle LIND-02 below SEK 42.0M), takes scheduled 2027 depot commissioning dates at face value or applies one pooled completed-project delay instead of right-censored covariate slippage AFT modeling (falsely pushing heritage-trenching PART-06 above SEK 42.0M), and prices the 2027 all-channel fare rollout from corridor-level 2026 pilot DiD or a flat 1/share_card gross-up instead of bridging single-reader SMART_CARD pilot lifts with historical channel price elasticities (dropping mobile-app-heavy HAGA-01 below SEK 42.0M), misallocating the SEK 420M capital envelope.",
-  "domain_test": "Every decisive quantity is a municipal transit electrification and capital-planning calculation: reconstructing end-of-cycle electric-bus state-of-charge depletion under uphill return gradients and Scandinavian winter cabin heating from clock-hour fleet polls, modeling municipal substation trenching and heritage-permit commissioning slippage with right-censored ongoing works, and bridging a smart-card-only transit transfer pilot to mobile-app and employer-pass commuter channels via regional fare-tariff adjustments; swapping Gothenburg transit corridors and bus depots for finance or medicine breaks every domain model.",
+  "analyst_test": "After harmonizing road sensor panels, commercial rebate pilot files, and subsurface culvert CCTV logs, a careful analyst in a hurry prices corridor congestion relief on upgraded arterials alone or with linear spillover (missing convex BPR volume-capacity saturation on IPSW-COR's parallel local feeders), evaluates the voluntary employer mobility rebate by covariate-adjusted OLS/matching on observed parcels (confounded by unobserved baseline car dependence and declining marginal treatment effects across take-up on high-rebate LOGA-HUB and low-rebate WYNN-PRT), and fits standard right-censored Weibull survival on true culvert installation ages while omitting 2021 tri-council CMMS left-truncation (slashing aging coastal CABA-INT's renewal burden by 40%), funding the wrong corridors.",
+  "domain_test": "Every decisive figure is an urban transport and municipal infrastructure appraisal quantity: measuring arterial transit-priority travel-time savings net of Bureau of Public Roads volume-capacity congestion spillover onto paired adjacent residential rat-run streets, estimating Einav-Finkelstein marginal treatment effects of voluntary commercial off-peak mobility rebates across randomized municipal rebate tiers, and modeling pre-merger left-truncated and CCTV interval-censored stormwater culvert corrosion across coastal sulfate, alluvial clay, and inland sandstone soils; swapping Brisbane transit precincts for securities or hospitals destroys every urban engineering mechanism.",
   "layer2_family": "field_method",
-  "layer2_pattern": "own:transit_cycle_soc_aft_slippage_single_reader_fare_bridge",
+  "layer2_pattern": "own:bpr_ratrun_spillover_mte_rebate_selection_lt_ic_culvert_survival",
   "layer1": [
     "mixed_date_formats",
     "re_keyed_identifiers",
-    "superseded_versions",
-    "unit_normalization",
-    "schema_drift"
+    "duplicate_rows",
+    "superseded_versions"
   ],
-  "stakeholder_role": "Chief Capital Planning Officer",
-  "role_family": "capacity_planner",
-  "scoring_unit": "units served",
-  "spine": {
-    "file": "fleet_battery_telemetry_2026.csv",
-    "rows": 25200,
-    "entity": "one clock-hour electric bus telemetry poll recording corridor, cycle elapsed minutes, ambient temperature, payload, and state-of-charge",
-    "grain": "poll_id (vehicle telemetry poll)",
-    "source": "synthetic"
-  },
-  "forum": "board_of_directors",
-  "forcing_event": "launch_or_rollout",
-  "org_family": "local_government",
+  "stakeholder_role": "Chief Urban Infrastructure Policy Adviser",
+  "role_family": "policy_adviser",
+  "forum": "council_or_assembly",
+  "forcing_event": "vote_or_meeting",
+  "org_family": "government_agency",
   "world": {
-    "geography": "Sweden (Gothenburg / West Sweden, fictional Kattegat Metropolitan Mobility Agency)",
-    "currency": "SEK",
-    "org_type": "metropolitan public transit and municipal mobility agency",
+    "geography": "Australia (Brisbane / South East Queensland, fictional Moreton Bay Metropolitan Transport and Infrastructure Commission)",
+    "currency": "AUD",
+    "org_type": "metropolitan transport planning and municipal infrastructure investment commission",
     "invented_names": [
-      "Kattegat Metropolitan Mobility Agency",
-      "HAGA-01",
-      "LIND-02",
-      "MOLO-03",
-      "FRID-04",
-      "ANGE-05",
-      "PART-06",
-      "TORSL-07"
+      "Moreton Bay Metropolitan Transport and Infrastructure Commission",
+      "REDC-PEN",
+      "WYNN-PRT",
+      "SPRI-GRW",
+      "IPSW-COR",
+      "LOGA-HUB",
+      "CABA-INT"
     ],
     "people": [
-      "Christoffer Jansson",
-      "Adnan Bengtsson",
-      "Charlotte Hansson",
-      "Marianne Martinsson",
-      "Valter Karlsson",
-      "Henrik Sjoberg"
+      "Lydia Davis",
+      "Richard Fleming",
+      "Kayla Dean",
+      "Tim Steele",
+      "Todd Holloway",
+      "Sabrina Wilson"
     ]
   },
+  "spine": {
+    "file": "commercial_mobility_rebate_pilot_2024_2026.csv",
+    "rows": 36000,
+    "entity": "one commercial parcel semi-annual mobility rebate pilot observation",
+    "grain": "parcel x semi-annual wave",
+    "source": "synthetic"
+  },
   "deliverables": [
-    "kmma_capital_allocation_model_2027.xlsx"
+    "mbmtic_2027_capital_slate_model.xlsx",
+    "mbmtic_2027_capital_slate_deck.pptx"
   ],
   "opening_move": "question-first",
   "question_form": "what",
-  "driver": "Allocating a fixed capital envelope across infrastructure corridors requires correcting three independent observation distortions: periodic snapshots catch operating assets mid-cycle rather than at end-of-cycle depletion peak so end-state demand must be rebuilt from phase-dependent trajectory curves; planned commissioning schedules ignore covariate-driven permitting delays whose historical record is right-censored by ongoing works; and a field experiment reached only one transaction reader channel so full-rollout demand must bridge that single reader's measured response to untreated channels via independent price-change episodes.",
-  "driver_concrete": "Allocating Kattegat Metropolitan Mobility Agency's SEK 420.0M 2027 electric fleet and depot capital envelope across seven Gothenburg transit corridors under Standard KMMA-CAP-2027 (Full Conversion >= 42.0M, Standard Upgrade 25.0 to < 42.0M, Defer < 25.0M) requires (1) reconstructing end-of-cycle winter (-6 C) battery discharge deficits from clock-hour mid-cycle telemetry polls with convex return-leg phase curvature (opening LIND-02), (2) fitting a right-censored AFT commissioning slippage model on 2021-2026 municipal substation works by trenching length, heritage permit, voltage tier, and queue depth (opening PART-06 downward from schedule >= 42M to Standard Upgrade), and (3) bridging the SMART_CARD-only 2026 transfer-fare pilot to MOBILE_APP and EMPLOYER_PASS channels using relative channel elasticities from 2024-2025 regional tariff adjustments (opening HAGA-01).",
-  "stump": "Careful solvers read polled SoC troughs or phase-averaged OLS (dropping LIND-02 below SEK 42.0M), take optimistic depot commissioning schedules or pooled completed-works delays at face value (falsely pushing heritage-trenching PART-06 above SEK 42.0M), and evaluate the 2027 all-channel fare rollout from corridor-level pilot DiD or flat 1/share_card gross-ups (dropping mobile-app-heavy HAGA-01 below SEK 42.0M), failing native-unit historical falsification checks by 6.5x to 10.1x.",
-  "answer_shape": "allocation-sensitivity",
-  "weight": "allocation",
+  "driver": "Ranking metropolitan corridor upgrades under a capital envelope requires correcting three independent urban appraisal distortions across disjoint archives: transit-priority arterial upgrades divert through-traffic onto adjacent local streets whose travel delay escalates nonlinearly along a convex volume-capacity curve; voluntary employer mobility rebates suffer selection on unobserved baseline car dependence and a declining marginal treatment effect across take-up tiers; and subsurface stormwater culverts migrated into a unified asset register after a municipal merger are left-truncated at migration age and detected only within periodic inspection intervals across distinct soil corrosion zones.",
+  "driver_concrete": "Each Moreton Bay Metropolitan Transport and Infrastructure Commission corridor upgrade package's 2027 net annualized economic value against the inclusive AUD 17.00M/yr hurdle and AUD 190.0M capital cap equals (1) arterial transit-priority time relief net of convex BPR volume-capacity congestion spillover onto paired adjacent local feeders from 2023-2026 weekly traffic sensors, plus (2) Local-IV marginal treatment effect valuation of voluntary employer off-peak mobility rebates across randomized AUD 0-1,900 trial tiers, minus (3) left-truncated and CCTV interval-censored soil-stratified stormwater culvert renewal costs across the 2021-2026 merged municipal asset archive.",
+  "stump": "Careful solvers value arterial gains alone or with linear rat-run spillover (funding saturated IPSW-COR or over-penalizing spare-capacity REDC-PEN), run covariate-adjusted OLS/matching or constant-effect 2SLS on commercial rebate opt-ins (funding high-rebate LOGA-HUB or dropping elastic WYNN-PRT), and fit standard right-censored Weibull survival without 2021 CMMS left-truncation or soil stratification (funding aging coastal CABA-INT or over-penalizing greenfield SPRI-GRW).",
   "chain_signature": [
     "assembly-reconciliation",
+    "causal-reasoning",
+    "missingness-measurement",
     "modeling",
-    "decomposition-attribution",
     "validation",
     "synthesis"
   ],
-  "results": "R1 conformed Gothenburg fleet telemetry, municipal works log, and fare-pilot/tariff registers; R2 end-of-cycle winter battery deficit relief value via cycle-phase trajectory fit (C1); R3 slippage-adjusted 2027 depot electrification value via right-censored AFT model (C2); R4 all-channel fare-integration mode-shift value via single-reader pilot and tariff elasticity bridge (C3); R5 native-unit historical falsification F1-F3; R6 corridor 2027 annualized relief values and funding tiers; R7 proportional SEK 420.0M capital envelope allocation across funded corridors; R8 Full Conversion cohort and full-network totals.",
-  "one_fact_test": "Using linear phase extrapolation beta=1 (S1), pooled completed-works average slippage (S2), or flat 1/share_card pilot gross-up (S3) still misclassifies LIND-02, PART-06, and HAGA-01 respectively and misses C1, C2, and C3, rescuing zero of the three open corridors.",
+  "results": "R1 conformed 2023-2026 road traffic, 2024-2026 commercial rebate pilot, and 2021-2026 culvert CCTV/cadastral archives; R2 net 2027 corridor and adjacent feeder travel-time relief (AUD M/yr) per precinct; R3 net 2027 voluntary commercial mobility rebate value (AUD M/yr) per precinct; R4 expected 2027 subsurface drainage culvert renewal cost (AUD M/yr) per precinct; R5 out-of-time historical falsification F1-F3; R6 ranked 2027 funded capital slate under the AUD 190M cap and AUD 17M/yr net value hurdle.",
+  "one_fact_test": "Naming rat-run displacement, unobserved rebate selection, or CMMS left-truncation alone rescues only its single step (+25 pts); coded one-fact shortcuts (flat uniform spillover discount on Step 1, constant-effect linear 2SLS on Step 2, pooled-soil left-truncated Weibull on Step 3) fail the funding slate or miss >=50% of their own step.",
   "strategy_label": "WORKS IN FORM",
   "mechanism_source": "design_note",
   "differentiation": {},
-  "lineage": [],
-  "notes": "ag_task4 v1 (core.py CORE PASS level 5, v4_hardened=True, 15 variants, falsification 6.5x-10.1x, v4-ECF 1-stump lost 34/34/34, 2-stump lost 27/23/27, reflex 12, 0 silent figures, 100% coupled non-ECF asks, all 3 coded one-fact shortcuts fail)",
   "skeleton": {
-    "decision_form": "allocation_under_budget",
-    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "decision_form": "ranked_list_under_cap",
+    "answer_pattern": "naive_set_swaps_members",
     "lessons": [
-      "uncounted_state_rebuilt_from_own_cycle",
-      "scheduled_completion_slippage",
-      "experiment_reaches_one_reader"
+      "displacement_netting",
+      "adverse_selection_into_option",
+      "left_truncated_ages"
     ],
     "mechanisms": [
-      "clock_hour_cycle_phase_winter_battery_discharge_reconstruction",
-      "right_censored_aft_substation_commissioning_slippage",
-      "single_reader_smart_card_pilot_tariff_elasticity_channel_bridge"
+      "sutva_clean_did_and_convex_bpr_feeder_spillover",
+      "einav_finkelstein_local_iv_mte_voluntary_rebate_selection",
+      "tri_council_cmms_left_truncated_cctv_interval_censored_culvert_survival"
     ],
     "detection": [
-      "record_time_against_event_time",
-      "residual_by_subgroup",
       "natural_experiment_in_record",
-      "naive_ignores_what_it_should_depend_on"
+      "residual_by_subgroup",
+      "record_time_against_event_time",
+      "back_test_on_held_out_period"
     ],
     "moves": [
-      "fit_on_producing_state_read_at_target",
-      "empirical_completion_from_past_works",
-      "add_each_readers_loss_from_its_own_record",
+      "net_displacement",
+      "instrument_on_assignment",
+      "censored_survival_model",
       "variant_sweep_holds_call"
     ],
     "file_roles": [
+      "governing_standard",
       "primary_record",
       "second_grain_source",
       "test_or_trial_register",
-      "event_timeline",
-      "governing_standard",
+      "reference_register",
       "schedule_or_plan",
       "unused_distractor"
     ]
   },
-  "registered": "2026-12-05T01:33:45Z",
   "shell": {
-    "question form": "which",
-    "second-sentence opener": "build",
-    "deliverable set": "xlsx"
-  }
+    "question form": "what",
+    "second-sentence opener": "the",
+    "deliverable set": "pptx+xlsx"
+  },
+  "lineage": [
+    {
+      "architecture": 1,
+      "fate": "redesign_pre_1207 (Kattegat Metropolitan Mobility Agency Gothenburg SEK build from 2026-12-05 under pre-v6 schema; retired without platform runs)",
+      "driver": "Allocating a fixed capital envelope across infrastructure corridors requires correcting three independent observation distortions: periodic snapshots catch operating assets mid-cycle rather than at end-of-cycle depletion peak so end-state demand must be rebuilt from phase-dependent trajectory curves; planned commissioning schedules ignore covariate-driven permitting delays whose historical record is right-censored by ongoing works; and a field experiment reached only one transaction reader channel so full-rollout demand must bridge that single reader's measured response to untreated channels via independent price-change episodes.",
+      "skeleton": {
+        "decision_form": "allocation_under_budget",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "uncounted_state_rebuilt_from_own_cycle",
+          "scheduled_completion_slippage",
+          "experiment_reaches_one_reader"
+        ],
+        "mechanisms": [
+          "clock_hour_cycle_phase_winter_battery_discharge_reconstruction",
+          "right_censored_aft_substation_commissioning_slippage",
+          "single_reader_smart_card_pilot_tariff_elasticity_channel_bridge"
+        ],
+        "detection": [
+          "record_time_against_event_time",
+          "residual_by_subgroup",
+          "natural_experiment_in_record",
+          "naive_ignores_what_it_should_depend_on"
+        ],
+        "moves": [
+          "fit_on_producing_state_read_at_target",
+          "empirical_completion_from_past_works",
+          "add_each_readers_loss_from_its_own_record",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "primary_record",
+          "second_grain_source",
+          "test_or_trial_register",
+          "event_timeline",
+          "governing_standard",
+          "schedule_or_plan",
+          "unused_distractor"
+        ]
+      },
+      "shell": "which | build | xlsx"
+    }
+  ],
+  "lineage_shells": [
+    {
+      "question form": "which",
+      "second-sentence opener": "build",
+      "deliverable set": "xlsx"
+    }
+  ],
+  "notes": "READY (2026-12-11) v2 Level 5 on 2026-12-07 v6 spec: 3 strictly independent all-hard steps (25/25/25 + 15 REC + 10 IF) on 3 zero-build open lessons (displacement_netting, adverse_selection_into_option, left_truncated_ages) on distinct axes (against, who, when). CORE PASS level 5, AUDIT PASS (0/3136 Cartesian flips, 12/12 ae23e84 PASS, composite F1-F3 9.19x-13.3x), gates.py --full 0 FAIL (containers 0 FAIL 0 WARN, figures 307/307), isolated leak-reader CLEAR, isolated determinism-judge-pre DETERMINISTIC (0/3072 simultaneous flips)."
 }

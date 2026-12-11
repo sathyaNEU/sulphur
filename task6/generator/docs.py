@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""task6/generator/docs.py (Architecture 9): Narrative documents for Setouchi Precision Photonics K.K.:
-  1. SPP-QA-2027_Line_Qualification_Standard.pdf (word-processor exported PDF via officepdf.build)
-  2. Q4_2026_Pre_Audit_Closeout_Summary.docx (normalized via postprocess.normalize_docx in build.py)
+"""task6/generator/docs.py (Architecture 11): Narrative governing documents for
+Veltro AeroPropulsion S.p.A. (VAP):
+  1. VAP_WRP_2027_Charter.pdf (Word-exported PDF via officepdf.build)
+  2. board_warranty_committee_minutes_nov2026.docx (normalized via postprocess.normalize_docx in build.py)
 
-Every sentence pins WHAT (scope, thresholds, units, forward planning status, archive hygiene)
-and NEVER hints at HOW (zero mention of calibration offsets, variance components, skip-lot/CSP-1,
-propensity weights, diurnal phase, hourly integration, or over-counting). Zero em dashes.
+Every sentence pins WHAT (scope, statutory weights, tier thresholds, pool expiry, freeze date,
+archive hygiene, selection principle in business terms) and NEVER hints at HOW (zero mention of
+label shift, prior shift, EM/BBSE/RLLS, CSP-1, adaptive sampling, clearing streaks, competing
+risks, cause-specific hazards, Weibull, Cox PH, Fine-Gray, or non-proportionality). Zero em dashes.
 """
+import datetime as dt
 import os
 import sys
 
@@ -35,58 +38,88 @@ PEOPLE = WD.PEOPLE
 
 # Exact literal pins verified by checks.py and verify.py
 LITERAL = {
-    "additive": (
-        "Each active Kansai wafer fabrication line's projected 2027 total quality-exception rate "
-        "is the exact sum of three component rates expressed in expected exception lots per 1,000 "
-        "planned 2027 wafer lots: (a) expected 2027 assay out-of-specification lots per 1,000 lots, "
-        "(b) expected 2027 visual-inspection rejected lots per 1,000 lots, and (c) expected 2027 "
-        "burn-in stress fault lots per 1,000 lots."
-    ),
-    "ceiling": (
-        "A line receives Mandatory Line Remediation if its projected 2027 total quality-exception "
-        "rate is 60.0 or higher per 1,000 planned lots on an unrounded basis, and Full Grade-1 "
-        "Renewal if strictly below 60.0 per 1,000 planned lots."
-    ),
-    "assay": (
-        "For 2027 Automotive Grade-1 qualification, an assay out-of-specification lot is a produced "
-        "wafer lot whose true underlying trace-impurity concentration exceeds 20.0 ppm, tightened "
-        "from the 2024 to 2026 legacy industrial screening limit of 25.0 ppm. Production lots are "
-        "assayed across central Kansai metrology laboratory analyzers with multiple replicate "
-        "measurements per lot."
-    ),
-    "visual": (
-        "The 2027 visual-inspection rejection rate is the expected count of visually non-conforming "
-        "lots per 1,000 total produced wafer lots across all planned 2027 production batches, "
-        "weighted by each line's approved 2027 STANDARD and HIGH_DENSITY product-grade mix "
-        "(plan_status = APPROVED_2027 in the 2027 production plan workbook)."
-    ),
-    "burnin": (
-        "The 2027 burn-in stress fault rate is the expected count of burn-in stress fault lots per "
-        "1,000 planned 2027 wafer lots evaluated under each line's approved 2027 shift schedule "
-        "(plan_status = APPROVED_2027 in the 2027 operating schedules workbook) and the Kansai "
-        "Reference Meteorological Year ambient temperature profile."
+    "scope": (
+        "This charter governs the 2027 statutory engine warranty reserve allocation across Veltro "
+        "AeroPropulsion S.p.A.'s seven Italian regional operator fleets (TOR-01 Torino, MXP-02 "
+        "Milano-Malpensa, VCE-03 Venezia, BLQ-04 Bologna, GOA-05 Genova, VRN-06 Verona, and "
+        "TRS-07 Trieste). The three independent OEM Metallurgical Teardown Reference Cells "
+        "(CELL-ALP Bolzano, CELL-PAD Modena, and CELL-ADR Ancona) are separately funded bench "
+        "evaluation laboratories excluded from commercial fleet reserve tiering."
     ),
     "hygiene": (
-        "Historical exports from Q1 2024 carrying legacy line identifiers map to canonical Kansai "
-        "line codes through the line code crosswalk. Exact duplicate ingestion records in telemetry, "
-        "assay, or inspection extracts are removed once on primary record keys, and superseded "
-        "DRAFT_2026 planning rows are excluded. Qualification workbooks shall document 2026 "
-        "historical verification checks supporting the 2027 projections."
+        "Legacy Q1 2024 maintenance-ERP fleet identifiers map to canonical fleet codes through "
+        "fleet_code_crosswalk.csv. Exact duplicate ingestion records in blade NDI telemetry, "
+        "borescope work orders, or borescope audit result extracts are removed once on primary "
+        "record keys. Each unscheduled AOG fault episode in aog_fault_resolution_2024_2026.csv is "
+        "counted once at its latest terminal or 31 December 2026 freeze status (record_status in "
+        "{TERMINAL_EXIT, OPEN_AT_FREEZE}, excluding interim AOG_INSPECTION_HOLD updates). Forward "
+        "2027 fleet mixes use the approved APPROVED_2027 worksheet in fleet_operating_plan_2027.xlsx "
+        "and exclude the superseded DRAFT_2026 working table."
+    ),
+    "formula": (
+        "Each operator fleet's projected 2027 composite unit reserve burden per active insured "
+        "engine (EUR thousands per insured engine) is the sum of three statutory warranty components: "
+        "(a) EUR 220,000 per hot-section blade set with a critical SUBSURFACE_CRACK, equal to 2.2 "
+        "times expected 2027 critical subsurface crack prevalence expressed in percent (0 to 100); "
+        "(b) EUR 50,000 per borescope-rejected shop rework multiplied by the statutory 20 shop work "
+        "orders per insured engine-year, equal to 1.0 times expected 2027 shop borescope rejection "
+        "rate per 1,000 work orders; and (c) EUR 325,000 per unscheduled heavy shop overhaul "
+        "multiplied by the statutory 0.40 AOG fault events per insured engine-year, equal to 1.3 "
+        "times expected 2027 post-expiry unscheduled heavy overhaul probability per AOG fault episode "
+        "expressed in percent (0 to 100)."
+    ),
+    "tiers": (
+        "Reserve tiers are assigned per Italian operator fleet on an unrounded per-engine unit "
+        "reserve burden basis: Standard Tier strictly below EUR 80.0k per insured engine (statutory "
+        "allocation EUR 1.2 million); Enhanced Tier from EUR 80.0k up to strictly below EUR 130.0k "
+        "per insured engine (statutory allocation EUR 2.6 million); and Intensive Tier at EUR 130.0k "
+        "or higher per insured engine (statutory allocation EUR 4.5 million). Total 2027 statutory "
+        "engine warranty reserve funding is the sum of the seven individual fleet allocations."
+    ),
+    "step1": (
+        "Expected 2027 critical subsurface crack prevalence is the expected percentage of active "
+        "commercial hot-section blade sets in calendar year 2027 that would section as "
+        "SUBSURFACE_CRACK under OEM destructive metallurgical standards (strictly excluding both "
+        "INTACT blades and benign thermal-barrier COATING_SPALL), weighted by each fleet's approved "
+        "2027 operating duty-regime mix (STANDARD_CRUISE and HIGH_THERMAL_CYCLE). Commercial fleets "
+        "record routine non-destructive three-channel blade telemetry (ultrasonic attenuation, "
+        "eddy-current phase impedance, and infrared thermal lag), whereas destructive metallurgical "
+        "sectioning is performed at the three OEM teardown reference cells."
+    ),
+    "step2": (
+        "Expected 2027 shop borescope rejection rate is the expected number of rejected shop work "
+        "orders per 1,000 total scheduled shop work orders across all planned 2027 maintenance "
+        "volume, weighted by each fleet's approved 2027 module-class mix (LP_COMPRESSOR_STD and "
+        "HP_TURBINE_HOT). Work orders enter the shop sequentially by work-order sequence number and "
+        "floor borescope inspection outcomes are keyed by work_order_id."
+    ),
+    "step3": (
+        "Expected 2027 post-expiry unscheduled heavy overhaul probability is the expected percentage "
+        "of unscheduled AOG fault episodes in calendar year 2027 resolving as HEAVY_OVERHAUL rather "
+        "than LINE_CLEARED. The temporary 2024 to 2026 manufacturer OEM_LEASE_SWAP hot-spare pool "
+        "expires permanently on 31 December 2026 and will not operate in calendar year 2027. Active "
+        "AOG episodes still unresolved at the 31 December 2026 archive freeze are recorded with "
+        "record_status = OPEN_AT_FREEZE and observed elapsed duration through 31 December 2026."
+    ),
+    "selection": (
+        "Estimates for 2027 statutory reserve appropriation shall rely on the modeling basis best "
+        "supported by 2026 historical verification checks and the observed operational record, "
+        "documented alongside fleet tier sensitivity across reasonable modeling choices."
     ),
 }
 
 
 def _styles():
     ss = getSampleStyleSheet()
-    body = ParagraphStyle("body", parent=ss["Normal"], fontName="Helvetica", fontSize=9.4, leading=13.0, spaceAfter=5)
-    h1 = ParagraphStyle("h1", parent=ss["Heading1"], fontName="Helvetica-Bold", fontSize=13.2, leading=16.5, spaceAfter=4)
+    body = ParagraphStyle("body", parent=ss["Normal"], fontName="Helvetica", fontSize=9.3, leading=12.8, spaceAfter=5)
+    h1 = ParagraphStyle("h1", parent=ss["Heading1"], fontName="Helvetica-Bold", fontSize=13.0, leading=16.2, spaceAfter=4)
     h2 = ParagraphStyle(
-        "h2", parent=ss["Heading2"], fontName="Helvetica-Bold", fontSize=10.3, leading=13.4,
+        "h2", parent=ss["Heading2"], fontName="Helvetica-Bold", fontSize=10.2, leading=13.2,
         spaceBefore=8, spaceAfter=3, keepWithNext=1,
     )
-    meta = ParagraphStyle("meta", parent=ss["Normal"], fontName="Helvetica", fontSize=8.6, leading=11.4, spaceAfter=3)
-    cell = ParagraphStyle("cell", fontName="Helvetica", fontSize=8.6, leading=10.8)
-    hdr = ParagraphStyle("hdr", fontName="Helvetica-Bold", fontSize=8.6, leading=10.8)
+    meta = ParagraphStyle("meta", parent=ss["Normal"], fontName="Helvetica", fontSize=8.5, leading=11.2, spaceAfter=3)
+    cell = ParagraphStyle("cell", fontName="Helvetica", fontSize=8.5, leading=10.6)
+    hdr = ParagraphStyle("hdr", fontName="Helvetica-Bold", fontSize=8.5, leading=10.6)
     return body, h1, h2, meta, cell, hdr
 
 
@@ -94,8 +127,8 @@ def _grid(rows, widths, cell, hdr):
     styled = [[Paragraph(str(c), hdr if i == 0 else cell) for c in r] for i, r in enumerate(rows)]
     t = Table(styled, colWidths=[w * 2.83 for w in widths], repeatRows=1)
     t.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#EBF1F6")),
-        ("GRID", (0, 0), (-1, -1), 0.35, colors.HexColor("#9AA5B1")),
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#E8EEF5")),
+        ("GRID", (0, 0), (-1, -1), 0.35, colors.HexColor("#7F95B0")),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("TOPPADDING", (0, 0), (-1, -1), 3),
         ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
@@ -105,91 +138,82 @@ def _grid(rows, widths, cell, hdr):
     return t
 
 
-def write_standard_pdf(target_dir):
+def write_charter_pdf(target_dir):
     body, h1, h2, meta, cell, hdr = _styles()
     story = [
-        Paragraph("SETOUCHI PRECISION PHOTONICS K.K.", meta),
-        Paragraph("Engineering Quality Standard SPP-QA-2027", h1),
-        Paragraph("2027 Automotive Grade-1 Wafer Fabrication Line Qualification Protocol", meta),
+        Paragraph("VELTRO AEROPROPULSION S.p.A.", meta),
+        Paragraph("2027 Warranty Reserve Pool Charter (VAP-WRP-2027)", h1),
+        Paragraph("Italian Regional Operator Fleet Tiering and Statutory Engine Warranty Reserve Standard", meta),
         Paragraph(
-            f"Document Owner: {PEOPLE['vp_qa']}, VP Quality Engineering  |  "
-            "Effective Date: 1 January 2027  |  Issue Date: 18 November 2026  |  Revision: 2.0",
+            f"Charter Owner: {PEOPLE['rel_dir']}, Director of Fleet Reliability and Warranty Operations  |  "
+            "Effective Date: 1 January 2027  |  Issue Date: 17 November 2026  |  Edition: 4.2",
             meta,
         ),
         Spacer(1, 6),
-        Paragraph("1. Scope, Additive Rate Basis, and Qualification Decision Rule", h2),
-        Paragraph(
-            "1.1 Scope. This standard governs the 2027 Automotive Grade-1 qualification review "
-            "across Setouchi Precision Photonics K.K.'s active Kansai wafer fabrication lines "
-            "(Amagasaki, Himeji, Kobe, Kyoto, Nara, Osaka, and Sakai) for calendar year 2027 "
-            "customer supply commitments.",
-            body,
-        ),
-        Paragraph("1.2 Additive Quality-Exception Rate. " + LITERAL["additive"], body),
-        Paragraph("1.3 Qualification Ceiling. " + LITERAL["ceiling"], body),
+        Paragraph("1. Scope, Archive Conformance, and Statutory Reserve Rule", h2),
+        Paragraph("1.1 Commercial Fleet Scope. " + LITERAL["scope"], body),
+        Paragraph("1.2 Archive Conformance. " + LITERAL["hygiene"], body),
+        Paragraph("1.3 Composite Unit Reserve Burden and Reserve Tiers. " + LITERAL["formula"], body),
+        Paragraph(LITERAL["tiers"], body),
         Spacer(1, 4),
         _grid(
             [
-                ["Qualification Parameter", "2027 Automotive Grade-1 Requirement", "Unit / Basis"],
-                ["Qualification Ceiling", ">= 60.0 Mandatory Line Remediation; < 60.0 Full Grade-1 Renewal", "Expected lots per 1,000 planned lots (unrounded)"],
-                ["Trace-Impurity Specification", "True underlying lot concentration > 20.0 ppm (legacy 2024-2026 flag: 25.0 ppm)", "Expected OOS lots per 1,000 planned lots"],
-                ["Visual Quality Scope", "All planned 2027 produced lots at approved 2027 product-grade mix", "Expected rejected lots per 1,000 planned lots"],
-                ["Burn-In Reliability Scope", "Approved 2027 shift schedules and Kansai Reference Meteorological Year", "Expected fault lots per 1,000 planned lots"],
+                ["Statutory Reserve Tier", "Unrounded Burden Cut (EUR k / Engine)", "2027 Fleet Allocation"],
+                ["Standard Tier", "Strictly below EUR 80.0k", "EUR 1.2 million"],
+                ["Enhanced Tier", "EUR 80.0k to strictly below EUR 130.0k", "EUR 2.6 million"],
+                ["Intensive Tier", "EUR 130.0k or higher", "EUR 4.5 million"],
             ],
-            [42, 82, 48],
+            [44, 78, 50],
             cell,
             hdr,
         ),
         Spacer(1, 6),
-        Paragraph("2. Component Quality-Exception Definitions", h2),
-        Paragraph("2.1 Trace-Impurity Assay Out-of-Specification Lots. " + LITERAL["assay"], body),
-        Paragraph(
-            "Central Kansai metrology laboratory analyzers undergo scheduled preventive maintenance "
-            "and periodic calibration resets recorded in the laboratory equipment service log.",
-            body,
+        _grid(
+            [
+                ["Warranty Risk Component", "Statutory Cost Basis", "Burden Weight (EUR k / Engine)"],
+                ["Critical Subsurface Crack Prevalence", "EUR 220,000 per cracked blade set", "2.2 x prevalence (%)"],
+                ["Shop Borescope Rejections", "EUR 50,000 x 20 work orders / engine-yr", "1.0 x rate (/1,000 orders)"],
+                ["Post-Expiry AOG Heavy Overhauls", "EUR 325,000 x 0.40 AOG events / engine-yr", "1.3 x overhaul prob. (%)"],
+            ],
+            [52, 74, 46],
+            cell,
+            hdr,
         ),
-        Paragraph("2.2 Visual-Inspection Lot Rejections. " + LITERAL["visual"], body),
-        Paragraph(
-            "Wafer fabrication lines produce sequential batches of STANDARD and HIGH_DENSITY "
-            "optoelectronic devices. Visual quality-control inspections are executed by floor "
-            "inspection teams and logged by batch identifier in the visual QC register.",
-            body,
-        ),
-        Paragraph("2.3 Burn-In Stress Faults. " + LITERAL["burnin"], body),
-        Paragraph(
-            "End-of-line burn-in stress testing logs daily tested lot counts and daily burn-in "
-            "fault lot tallies per fabrication line. Facility SCADA historians record hourly "
-            "equipment utilization load factors and site ambient temperatures across Kansai "
-            "fabrication campuses.",
-            body,
-        ),
+        Spacer(1, 6),
+        Paragraph("2. Reliability-Cost Component Definitions", h2),
+        Paragraph("2.1 Critical Subsurface Crack Prevalence. " + LITERAL["step1"], body),
+        Paragraph("2.2 Shop Borescope Rejection Rate. " + LITERAL["step2"], body),
+        Paragraph("2.3 Post-Expiry Unscheduled Heavy Overhaul Probability. " + LITERAL["step3"], body),
         Spacer(1, 4),
-        Paragraph("3. Archive Conformance, Planning Versions, and Verification", h2),
-        Paragraph("3.1 Record Conformance. " + LITERAL["hygiene"], body),
+        Paragraph("3. Verification, Sensitivity, and Board Deliverables", h2),
+        Paragraph("3.1 Verification Basis. " + LITERAL["selection"], body),
         Paragraph(
-            "3.2 Deliverable Requirement. Each qualification submission for Board Audit review "
-            "shall be compiled into a single Excel workbook stating the committed qualification "
-            "status per line, the three component rates, the projected 2027 total quality-exception "
-            "rate, supporting schedules, and 2026 verification checks.",
+            "3.2 Submission Package. Each submission to the Board of Directors shall deliver: "
+            "(i) a summary CSV file containing every Italian operator fleet's expected 2027 critical "
+            "subsurface crack prevalence, shop borescope rejection rate per 1,000 work orders, "
+            "projected post-expiry unscheduled heavy overhaul probability, unit reserve burden in EUR "
+            "thousands per insured engine, assigned statutory reserve tier, and reserve allocation in "
+            "EUR millions; and (ii) an accompanying Excel workbook detailing all three reliability "
+            "schedules under the approved 2027 operating plan, 2026 historical verification checks, "
+            "and fleet tier sensitivity across reasonable modeling choices.",
             body,
         ),
     ]
-    import datetime as dt
     _, author, stamp = WD.PDF_STAMP
-    out_path = os.path.join(target_dir, F["standard_pdf"])
+    out_path = os.path.join(target_dir, F["charter_pdf"])
     O.build(
         out_path,
         story,
-        title="SPP-QA-2027 Automotive Grade-1 Line Qualification Standard",
+        title="VAP-WRP-2027 Statutory Engine Warranty Reserve Pool Charter",
         author=author,
-        subject="2027 Kansai Wafer Fabrication Line Qualification",
-        footer="SPP-QA-2027 | Setouchi Precision Photonics K.K.",
+        subject="2027 Italian Regional Fleet Engine Warranty Reserve Allocation",
+        footer="VAP-WRP-2027 | Veltro AeroPropulsion S.p.A.",
         created=stamp,
-        modified=stamp + dt.timedelta(hours=2, minutes=17),
+        modified=stamp + dt.timedelta(hours=2, minutes=47),
     )
 
 
-def write_closeout_docx(target_dir):
+def write_minutes_docx(target_dir):
     doc = Document()
     for sec in doc.sections:
         sec.top_margin = Mm(22)
@@ -198,18 +222,18 @@ def write_closeout_docx(target_dir):
         sec.right_margin = Mm(22)
 
     p = doc.add_paragraph()
-    r = p.add_run("SETOUCHI PRECISION PHOTONICS K.K. - INTERNAL QUALITY MEMORANDUM")
+    r = p.add_run("VELTRO AEROPROPULSION S.p.A. - ENGINE WARRANTY RESERVE COMMITTEE MINUTES")
     r.bold = True
     r.font.name = "Calibri"
-    r.font.size = Pt(12)
+    r.font.size = Pt(11.5)
 
     meta_lines = [
-        "Date: 8 January 2027",
-        f"To: Board Audit Desk, {ORG}",
-        f"From: {PEOPLE['vp_qa']}, VP Quality Engineering",
-        f"Cc: {PEOPLE['metrology']} (Metrology), {PEOPLE['inspection']} (Visual QC), "
-        f"{PEOPLE['reliability']} (Reliability), {PEOPLE['planning']} (Production Planning)",
-        "Subject: Q4 2026 Data Freeze and Pre-Audit Closeout for 2027 Grade-1 Line Qualification",
+        "Meeting Date: 24 November 2026 (Minutes Issued: 25 November 2026)",
+        "Location: Torino Engineering Headquarters, Corso Marche, Piemonte, Italy",
+        f"Chair: {PEOPLE['rel_dir']}, Director of Fleet Reliability and Warranty Operations",
+        f"Present: {PEOPLE['planning']} (Warranty Reserve Planning), {PEOPLE['ndi']} (Hot-Section NDI and Metallurgy), "
+        f"{PEOPLE['borescope']} (Shop Borescope QA), {PEOPLE['aog']} (AOG Field Recovery and Support)",
+        "Agenda: 2027 Statutory Engine Warranty Reserve Vote under Charter VAP-WRP-2027",
     ]
     for line in meta_lines:
         pm = doc.add_paragraph()
@@ -220,27 +244,37 @@ def write_closeout_docx(target_dir):
 
     body_paras = [
         (
-            "All 2024 through 2026 manufacturing, metrology, visual inspection, burn-in, and "
-            "facility historian extracts for our Kansai wafer fabrication network closed on "
-            "31 December 2026 and are now released to the qualification audit workspace. "
-            "The final approved 2027 production grade mix and 2027 operating shift schedules "
-            "(signed off in December 2026 under status APPROVED_2027) accompany the historical "
-            "extracts alongside the Kansai Reference Meteorological Year profile."
+            "1. Permanent Expiry of OEM Hot-Spare Lease Swap Pool. Pierluigi Rosselli tabled formal "
+            "notice from the engine manufacturer confirming that the temporary 2024 to 2026 "
+            "OEM_LEASE_SWAP hot-spare pool expires permanently on 31 December 2026 with no renewal "
+            "facility for calendar year 2027. From 1 January 2027 onward, every unscheduled AOG "
+            "fault across all seven Italian operator fleets will resolve strictly through line "
+            "clearance or heavy shop overhaul without lease-swap diversion."
         ),
         (
-            "Two routine operational housekeeping notes apply to the raw exports. First, "
-            "early Q1 2024 plant historian records retain pre-consolidation site-letter line "
-            "codes prior to our April 2024 ERP migration; the master crosswalk maps every "
-            "legacy code and campus identifier to its active Kansai line code. Second, "
-            "preliminary October 2026 planning sheets remain archived in the workbooks "
-            "under status DRAFT_2026 alongside the signed-off APPROVED_2027 tables for "
-            "version history traceability."
+            "2. OEM Metallurgical Teardown Reference Program. Virgilio Gravina confirmed that the "
+            "three independent OEM teardown reference cells in Bolzano, Modena, and Ancona "
+            "(CELL-ALP, CELL-PAD, CELL-ADR) are completing the final weeks of their 2024 to 2026 "
+            "destructive metallurgical sectioning cycle through 31 December 2026 (classifying "
+            "retired blades into INTACT, COATING_SPALL, and SUBSURFACE_CRACK) alongside routine "
+            "commercial three-channel field NDI telemetry. OEM laboratory operations are separately "
+            "budgeted and excluded from operator fleet reserve tier allocations."
         ),
         (
-            "All campus operations leads have verified that the archive reflects closed 2026 "
-            "year-end records with no pending post-close restatements. Quality Engineering will "
-            "review the completed qualification workbook with the Board Audit Desk ahead of "
-            "our February 2027 automotive OEM customer sign-off."
+            "3. 2027 Fleet Operating Schedules and Archive Closeout. Giulietta Ficino confirmed Board "
+            "approval of the APPROVED_2027 operating duty-regime and module-class schedules in "
+            "fleet_operating_plan_2027.xlsx, superseding the preliminary DRAFT_2026 tables kept for "
+            "audit trail purposes. Livio Trombetta noted two standard archive closeout conventions "
+            "for the 2024 to 2026 extracts: legacy Q1 2024 maintenance-ERP fleet identifiers resolve "
+            "through fleet_code_crosswalk.csv, and the AOG fault ledger retains interim "
+            "AOG_INSPECTION_HOLD entries ahead of each episode's TERMINAL_EXIT or 31 December 2026 "
+            "OPEN_AT_FREEZE record."
+        ),
+        (
+            "4. Reserve Vote Schedule. Closed 2024 to 2026 extracts freeze at 31 December 2026 for "
+            "mid-January 2027 release. The completed CSV reserve schedule and supporting Excel model "
+            "will be tabled before the Board of Directors in late January 2027 to set each Italian "
+            "operator fleet's statutory warranty reserve tier under VAP-WRP-2027."
         ),
     ]
     for txt in body_paras:
@@ -251,9 +285,9 @@ def write_closeout_docx(target_dir):
         rb.font.name = "Calibri"
         rb.font.size = Pt(10.5)
 
-    doc.save(os.path.join(target_dir, F["closeout_docx"]))
+    doc.save(os.path.join(target_dir, F["minutes_docx"]))
 
 
 def write_all(target_dir):
-    write_standard_pdf(target_dir)
-    write_closeout_docx(target_dir)
+    write_charter_pdf(target_dir)
+    write_minutes_docx(target_dir)

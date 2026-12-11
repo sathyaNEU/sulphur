@@ -1,274 +1,431 @@
-"""Generate the two governing PDF documents for task22 v5 via officepdf.build (LibreOffice Writer 24.2)."""
-import os
-from reportlab.lib import colors
-from reportlab.lib.styles import ParagraphStyle
-from reportlab.platypus import KeepTogether, Paragraph, Spacer, Table
+#!/usr/bin/env python3
+"""task22/generator/docs.py (Architecture 6): Three governing PDFs for Sjeverojadranska
+Distribucija d.o.o. (SJD), exported from Word via LibreOffice Writer (officepdf.build):
+  1. order_assessed_unauthorised_consumption.pdf  (Energy Market Oversight Directorate, 2024-09-18)
+  2. loss_cover_procedure_LC-27.pdf               (Zvonko Krpan, Energy Procurement, 2026-11-18)
+  3. field_services_plan_2027.pdf                 (Rozalija Puljiz, Field Services, 2026-12-03)
 
-import officepdf
-import world
+Pins every WHAT convention (SF1 to SF17 and all filed Pinning-list constants) once at authority.
+Zero method hints, zero banned words, zero em dashes, zero ANNOUNCE phrasing.
+"""
+import os
+import sys
+
+from reportlab.lib import colors
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.platypus import KeepTogether, Paragraph, Spacer, Table, TableStyle
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+WRITERS = os.path.join(
+    os.path.dirname(os.path.dirname(HERE)),
+    ".claude", "skills", "reduce-house-fixes", "scripts", "writers",
+)
+if WRITERS not in sys.path:
+    sys.path.insert(0, WRITERS)
+
+import core       # noqa: E402
+import officepdf  # noqa: E402
+import world as WD  # noqa: E402
+
+F = WD.FILES
+ORG = WD.ORG
+PEOPLE = WD.PEOPLE
+PRODUCER = "LibreOffice 24.2"
+
+# Exact literal pins verified by checks.py and verify.py (no ANNOUNCE patterns, no em dashes, no method hints)
+LITERAL_LC27 = {
+    "lines_and_tech": (
+        "Technical distribution losses are contracted separately under the regulator's technical-loss "
+        "tariff formula and sit outside this procurement. Expected 2027 commercial loss for each supply "
+        "district is the sum of three lines expressed in GWh: (a) energy drawn in calendar 2027 at "
+        "supplies with no contract in force; (b) unauthorised consumption (bypass energy) in calendar "
+        "2027 on supplies sitting on the December 2026 watch list; and (c) unmetered public street "
+        "lantern energy burned outside the 2027 lighting-up table."
+    ),
+    "lot_rule": (
+        "Each annual baseload procurement lot delivers 0.5 MW across all 8,760 hours of calendar year "
+        "2027, equal to 4.38 GWh per lot. Each supply district contracts the largest whole number of "
+        "4.38 GWh lots at or under its expected 2027 commercial loss (evaluated on expected annual "
+        "loss rather than a single year's random draw)."
+    ),
+    "line1_def": (
+        "No-contract supply energy for 2027 is the energy drawn during calendar year 2027 (1 January "
+        "2027 through 31 December 2027) at supplies with no supply contract in force on each calendar "
+        "day, rather than the historical energy of spells that close during 2027. Pre-July 2024 legacy "
+        "billing identifiers correspond to canonical supply identifiers in the 2024 supply crosswalk; "
+        "where a spell appears across multiple billing export dates, the latest extract date governs; "
+        "same-day administrative reopenings with zero consumption are clerical reversals rather than "
+        "no-contract spells."
+    ),
+    "line1_basis": (
+        "The planning basis for 2027 account closures is the 2026 calendar of account closures by "
+        "calendar day, premise class (flat, house, small business), and supply district. Supplies "
+        "disconnected during vacant-supply rounds before 1 January 2027 remain disconnected and draw "
+        "no energy in 2027; per the 2027 Field Services Plan, zero vacant-supply disconnection rounds "
+        "operate in 2027."
+    ),
+    "line2_def": (
+        "Bypass energy valuation covers exclusively the supplies sitting on the December 2026 watch "
+        "list; accounts first flagged during 2027 are outside this baseline tender. Each active bypass "
+        "accrues energy at the assessed annual quantity for its connection class published in Article 6 "
+        "of the Order on Assessed Unauthorised Consumption (NN-2024/118), pro rata to the fraction of "
+        "calendar year 2027 that it remains active."
+    ),
+    "line2_midmonth": (
+        "A watch-list supply inspected during calendar month m of 2027 (m = 1 for January through "
+        "m = 12 for December) under the 2027 Field Services Plan queue rule ceases to accrue commercial "
+        "loss at the middle of its visit month, counting half of that month (0.5/12 of the year for "
+        "January through 11.5/12 for December, and 1.0 for supplies not reached in 2027). Any supply "
+        "regularised or cleared upon inspection in 2027 is accounted clean for the rest of 2027. "
+        "Duplicate rows from revenue-assurance ledger re-exports are counted once per visit identifier."
+    ),
+    "line3_def": (
+        "Excess burn for unmetered street lanterns equals hours lit outside the 2027 lighting-up table "
+        "(24.0 minus daily lit hours on each day of 2027, summing to 4,636.34 unlit hours against "
+        "4,123.66 lit hours in the 2027 table) multiplied by full circuit watts recorded in the lantern "
+        "register (lamp plus control gear, not nominal lamp rating). Normal-operation lamp burn-hour "
+        "accounting uses the standard annualised rate of 11.3 lit hours per day (4,124.5 hours per "
+        "365-day year)."
+    ),
+    "line3_works": (
+        "A dark (failed) lamp draws zero power and accrues no excess burn until replaced. Scheduled "
+        "group replacement rounds and 2027 LED conversions to central control are accounted on their "
+        "planned dates in the maintenance rota and 2027 LED conversion plan. Converted lanterns operate "
+        "under central control without individual photocells and accrue zero excess burn from their "
+        "planned conversion date onward. Public lighting visit history covers completed attended visits "
+        "only, excluding cancelled and test work orders and duplicate handheld synchronisation entries."
+    ),
+    "estimation_basis": (
+        "District commercial-loss estimates are grounded in SJD's operational records and checked "
+        "against historical record behaviour across all six supply districts, with procurement filings "
+        "reporting sensitivity across reasonable specifications."
+    ),
+}
+
+LITERAL_FS = {
+    "no_round_2027": (
+        "Following the November 2026 executive directive suspending field vacant-supply disconnections, "
+        "the 2027 Field Services Plan schedules zero vacant-supply disconnection rounds and zero "
+        "crew-days across all six supply districts from 1 January 2027."
+    ),
+    "reminder_unchanged": (
+        "Historically, monthly vacant-supply disconnection rounds operated on the first day of each "
+        "month for supplies at least 45 days without a contract, with no advance notice or site "
+        "pre-warning to the premise. Standard automated billing reminder letters sent at 14 days and "
+        "45 days after account closure continue unchanged through 2027."
+    ),
+    "queue_rule": (
+        "Monthly revenue-assurance field dispatches follow the December 2026 watch-list risk score in "
+        "descending order (highest score first) among eligible supplies. Every inspected supply enters "
+        "a 24-month rest period before returning to the dispatch queue (a supply visited in month t is "
+        "next eligible in month t + 24). December 2026 scores govern the 2027 queue without monthly "
+        "rescoring."
+    ),
+    "lighting_ops": (
+        "Each supply district is organised into 48 public lighting maintenance routes (288 routes in "
+        "total) on a three-year (1,096-day) group replacement rota. Every completed attended visit to "
+        "an individual-photocell lantern, whether a scheduled group round or a fault attendance after "
+        "a dark-lamp report, fits both a new lamp and a new photocell and logs the removed photocell's "
+        "condition. Cancelled and test work orders involve no site attendance or equipment replacement."
+    ),
+}
+
+LITERAL_ORDER = {
+    "article6": (
+        "Where unauthorised electricity consumption is established at a low-voltage supply point "
+        "without reliable interval metering of the bypass period, annual unauthorised consumption is "
+        "assessed by connection class at 6.0 MWh per year for single-phase LV supplies (up to 11.04 kW), "
+        "14.0 MWh per year for three-phase LV supplies (11.05 to 34.50 kW), and 32.0 MWh per year for "
+        "CT-metered LV supplies (above 34.50 kW), pro rata to the share of the calendar year the "
+        "unauthorised condition persists."
+    ),
+}
 
 
 def _styles():
-    navy = colors.HexColor("#1B365D")
-    slate = colors.HexColor("#3A4A5E")
-    return dict(
-        title=ParagraphStyle("Title", fontName="Helvetica-Bold", fontSize=15, leading=19, textColor=navy, spaceAfter=4),
-        sub=ParagraphStyle("Sub", fontName="Helvetica-Oblique", fontSize=9.5, leading=13, textColor=slate, spaceAfter=10),
-        h1=ParagraphStyle("H1", fontName="Helvetica-Bold", fontSize=11, leading=14, textColor=navy, spaceBefore=10, spaceAfter=4),
-        body=ParagraphStyle("Body", fontName="Helvetica", fontSize=9.5, leading=13.5, spaceAfter=5),
-        bul=ParagraphStyle("Bul", fontName="Helvetica", fontSize=9.3, leading=13, leftIndent=14, spaceAfter=3.5),
-        small=ParagraphStyle("Small", fontName="Helvetica-Oblique", fontSize=8.5, leading=11.5, textColor=slate, spaceBefore=6),
+    ss = getSampleStyleSheet()
+    body = ParagraphStyle("body", parent=ss["Normal"], fontName="Helvetica", fontSize=9.4, leading=13.0, spaceAfter=5)
+    h1 = ParagraphStyle("h1", parent=ss["Heading1"], fontName="Helvetica-Bold", fontSize=13.2, leading=16.4, spaceAfter=4)
+    h2 = ParagraphStyle(
+        "h2", parent=ss["Heading2"], fontName="Helvetica-Bold", fontSize=10.3, leading=13.4,
+        spaceBefore=8, spaceAfter=3, keepWithNext=1,
     )
+    meta = ParagraphStyle("meta", parent=ss["Normal"], fontName="Helvetica", fontSize=8.5, leading=11.4, spaceAfter=3)
+    cell = ParagraphStyle("cell", fontName="Helvetica", fontSize=8.5, leading=10.8)
+    hdr = ParagraphStyle("hdr", fontName="Helvetica-Bold", fontSize=8.5, leading=10.8)
+    return body, h1, h2, meta, cell, hdr
 
 
-def build_schedule_dh7_pdf(out_dir):
-    st = _styles()
+def _grid(rows, widths, cell, hdr, hdr_bg="#E4EDF2"):
+    styled = [[Paragraph(str(c), hdr if i == 0 else cell) for c in r] for i, r in enumerate(rows)]
+    t = Table(styled, colWidths=[w * 2.83 for w in widths], repeatRows=1)
+    t.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(hdr_bg)),
+        ("GRID", (0, 0), (-1, -1), 0.35, colors.HexColor("#8EA0AA")),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("TOPPADDING", (0, 0), (-1, -1), 3),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+        ("LEFTPADDING", (0, 0), (-1, -1), 4),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+    ]))
+    return t
+
+
+def write_order_pdf(target_dir):
+    body, h1, h2, meta, cell, hdr = _styles()
     story = [
-        Paragraph("MORAVSKE TEPLARENSKE SITE A.S.", st["sub"]),
-        Paragraph("Schedule DH-7: 2027 Thermal Modernization Allocation Standard", st["title"]),
+        Paragraph("ENERGY MARKET OVERSIGHT DIRECTORATE  |  STATUTORY INSTRUMENT NN-2024/118", meta),
+        Paragraph("Order on Assessed Unauthorised Consumption", h1),
+        Paragraph("Consolidated Technical and Settlement Provisions for Low-Voltage Distribution Networks", meta),
+        Paragraph("Issued: 18 September 2024  |  Effective: 1 January 2025  |  Reference: EMO-REG-2024-118", meta),
+        Spacer(1, 6),
+        Paragraph("Article 1. Scope and Application", h2),
         Paragraph(
-            "Document Ref: MTS-REG-DH7-2027  |  Effective Date: 18 November 2026  |  "
-            "Issued by: Network Planning Directorate (" + world.PEOPLE["planning"] + ")",
-            st["sub"],
+            "This Order binds licensed regional electricity distribution system operators when quantifying "
+            "unmetered or bypassed electricity draw established at low-voltage supply points during field "
+            "verification, revenue-assurance inspections, or commercial-loss energy settlement.",
+            body,
         ),
-        Paragraph("1. Purpose and Regulatory Scope", st["h1"]),
+        Paragraph("Article 2. Verification of Unauthorised Conditions", h2),
         Paragraph(
-            "Schedule DH-7 governs the allocation of Moravske Teplarenske Site a.s. (MTS) capital modernization "
-            "slots across the utility's physically independent secondary hot-water distribution loops for the 2027 "
-            "tariff year. All thermal and hydraulic loss calculations apply exclusively to active secondary "
-            "distribution networks between loop exchange headers and active customer building substations.",
-            st["body"],
+            "An unauthorised consumption condition exists where field personnel document an unmetered tap, "
+            "terminal block jumper, phase bypass, neutral interruption, or compromised metrological seal "
+            "resulting in energy draw outside registered meter advance. Each attended inspection is logged "
+            "with site identifier, inspection date, crew identifier, and outcome classification.",
+            body,
         ),
+        Paragraph("Article 3. Regularisation and Sealing", h2),
         Paragraph(
-            "Out-of-scope activities are excluded from Schedule DH-7 loop burden accounting: upstream combined "
-            "heat and power (CHP) boiler fuel procurement and biomass co-firing mixes, retail customer billing "
-            "receivables and arrears aging, and administrative or service vehicle fleet operations.",
-            st["body"],
+            "Upon confirmation of an unauthorised condition, the distribution operator restores compliant "
+            "metering, applies numbered security seals, issues a written inspection protocol to the account "
+            "holder or premise occupant, and records the site as regularised. Supplies inspected with intact "
+            "seals and verified meter registration are logged as cleared.",
+            body,
         ),
-        Paragraph("2. Distribution Energy Burden Identity and Allocation Rule", st["h1"]),
+        Paragraph("Article 4. Customer Back-Billing Limits", h2),
         Paragraph(
-            "For each secondary distribution loop i, the projected 2027 annual distribution energy burden per "
-            "route kilometer (expressed in thousand CZK per kilometer-year) is defined as:",
-            st["body"],
+            "Individual customer back-billing invoices are subject to statutory limitation rules and documented "
+            "site evidence (including load checks, fuse ratings, and seal-tamper indicators) and may differ "
+            "from forward commercial-loss settlement assessments governed by Article 6.",
+            body,
         ),
+        Paragraph("Article 5. Connection Class Definitions", h2),
         Paragraph(
-            "<b>B_i = [ p_heat_i * (Q_cond_2027_i + Q_bypass_2027_i) + p_elec_i * E_pump_2027_i ] / (1,000 * L_km_i)</b>",
-            st["bul"],
-        ),
-        Paragraph(
-            "where p_heat_i is the loop's filed 2027 wholesale heat cost in CZK per GJ, p_elec_i is the filed "
-            "2027 auxiliary circulation electricity tariff in CZK per MWh, and L_km_i is total active trunk route "
-            "length in kilometers as carried in the 2027 tariff schedule.",
-            st["body"],
-        ),
-        Paragraph(
-            "Loops are ranked in descending order of projected 2027 distribution energy burden B_i against the "
-            "Schedule DH-7 modernization efficiency screen of <b>1,710.0 thousand CZK per route kilometer-year</b> "
-            "(inclusive). The top three loops clearing the 1,710.0 screen receive 2027 thermal modernization "
-            "capital slots. The fourth-ranked loop clearing the screen is designated official runner-up for "
-            "contingent release should an awarded loop experience permitting delay. Loops below 1,710.0 are "
-            "deferred to the 2028 filing cycle.",
-            st["body"],
-        ),
-        Paragraph("3. Definitions of the Three Annual Distribution Loss Components", st["h1"]),
-        Paragraph(
-            "<b>3.1 Trunk Conductive Heat Loss (GJ/yr):</b> Total annual thermal energy dissipated through "
-            "buried trunk pipe insulation across all active loop branches over a standard 52-week year, "
-            "evaluated under normal Moravian regional climate conditions defined by the 30-year Czech "
-            "Hydrometeorological Institute (CHMI) archive spanning 1997 through 2026 (equal-year average across "
-            "all 30 years for each loop's river basin).",
-            st["bul"],
-        ),
-        Paragraph(
-            "<b>3.2 Low-Temperature Hydraulic Pumping Electricity (MWh/yr):</b> Total annual electrical energy "
-            "drawn by secondary loop circulation pumps across all 730 twelve-hour half-day operating intervals "
-            "of 2027 when operating under the filed 2027 low-temperature supply schedule and projected 2027 "
-            "half-day thermal loads.",
-            st["bul"],
-        ),
-        Paragraph(
-            "<b>3.3 Substation Primary Control-Valve Bypass Thermal Loss (GJ/yr):</b> Total annual thermal "
-            "energy lost through primary control valves operating in a bypassing state across all active "
-            "building substations on the loop over the 365 days of 2027, weighted by the filed 365-day seasonal "
-            "thermal schedule and each loop's filed bypass thermal intensity per connected MW.",
-            st["bul"],
-        ),
-        Paragraph("4. Valve Fleet Replacement Mandate (July 2025 Cutover)", st["h1"]),
-        Paragraph(
-            "Under MTS Technical Directive TD-2025-14, effective 12:00 CET on 1 July 2025, every legacy brass-seat "
-            "primary control valve (GEN1_BRASS) serviced during any substation visit is permanently replaced "
-            "with a ceramic-cartridge primary control valve (GEN2_CERAMIC). Ceramic units remain in service on "
-            "subsequent visits. Projections for 2027 must reflect active substation valve configurations as of "
-            "31 December 2026 and continued conversion of remaining GEN1_BRASS units serviced during 2027.",
-            st["body"],
+            "Low-voltage distribution connections fall into three technical connection classes defined by "
+            "contracted fuse or current-transformer capacity in the network asset register: single-phase LV "
+            "(single_phase_lv, up to 11.04 kW), three-phase direct-metered LV (three_phase_lv, 11.05 to "
+            "34.50 kW), and current-transformer metered LV (commercial_ct_lv, above 34.50 kW).",
+            body,
         ),
         KeepTogether([
-            Paragraph("5. Summary of Governance Parameters", st["h1"]),
-            Table(
+            Paragraph("Article 6. Assessed Annual Unauthorised Consumption", h2),
+            Paragraph(LITERAL_ORDER["article6"], body),
+            Spacer(1, 3),
+            _grid(
                 [
-                    ["Parameter", "Schedule DH-7 Specification"],
-                    ["Capital Modernization Slots", "Top 3 loops clearing screen; #4 designated runner-up"],
-                    ["Efficiency Screen (Inclusive)", "1,710.0 thousand CZK per route km-year"],
-                    ["Hydrological Normal Reference", "30-year CHMI Moravian archive (1997-2026, equal-year mean)"],
-                    ["2027 Hydraulic Evaluation Grid", "730 half-day periods (12 hours each, 365 days)"],
-                    ["Ceramic Valve Replacement Cutover", "1 July 2025, 12:00 CET (all serviced GEN1_BRASS -> GEN2_CERAMIC)"],
-                    ["Currency and Energy Units", "CZK (thousands/km-yr), thermal GJ, electrical MWh"],
+                    ["Connection Class Code", "Technical Scope", "Assessed Annual Quantity (MWh/year)"],
+                    ["single_phase_lv", "Single-phase LV (up to 11.04 kW)", "6.0"],
+                    ["three_phase_lv", "Three-phase LV (11.05 to 34.50 kW)", "14.0"],
+                    ["commercial_ct_lv", "CT-metered LV (above 34.50 kW)", "32.0"],
                 ],
-                colWidths=[175, 290],
+                [38, 82, 48],
+                cell,
+                hdr,
+                hdr_bg="#E8ECF0",
             ),
         ]),
-        Paragraph("6. Filing Governance, Audit Retention, and Sign-Off", st["h1"]),
+        Spacer(1, 6),
+        Paragraph("Article 7. Record Retention and Audit Availability", h2),
         Paragraph(
-            "All conformed loop-level schedules and supporting workbooks prepared under Schedule DH-7 are archived "
-            "for seven tariff years in the MTS Regulatory Repository for inspection by the Energy Regulatory Office "
-            "(ERU). Calculations must tie historical 2021-2026 baselines to Financial Control annual operating "
-            "summaries prior to submitting 2027 modernization allocations to the Board of Directors.",
-            st["body"],
-        ),
-        Paragraph(
-            "Capital commitments for awarded loops are released in Q1 2027 following municipal excavation permitting "
-            "and contractor framework sign-off. Where an awarded loop incurs a permitting deferral exceeding 120 "
-            "calendar days, the designated fourth-ranked runner-up automatically receives the released capital slot "
-            "under identical Schedule DH-7 terms.",
-            st["body"],
-        ),
-        Paragraph(
-            "Approved for 2027 regulatory submission by " + world.PEOPLE["planning"] + ", Director of Network Planning, "
-            "and countersigned by " + world.PEOPLE["finance"] + ", Regulatory Tariff Controller.",
-            st["small"],
+            "Distribution operators retain inspection logs, regularisation protocols, and assessed loss "
+            "working papers for at least five calendar years for regulatory settlement verification.",
+            body,
         ),
     ]
-    fname = "schedule_dh7_capital_standard.pdf"
-    author, created, modified = world.FILE_STAMPS[fname]
+    fn, author, created, modified = WD.PDF_STAMPS["order_pdf"]
     officepdf.build(
-        os.path.join(out_dir, fname),
+        os.path.join(target_dir, fn),
         story,
-        title="Schedule DH-7: 2027 Thermal Modernization Allocation Standard",
+        title="Order on Assessed Unauthorised Consumption (NN-2024/118)",
         author=author,
-        subject="2027 District Heating Thermal Modernization Governance Standard",
-        header="Moravske Teplarenske Site a.s.  |  MTS-REG-DH7-2027",
-        footer="Schedule DH-7 Capital Allocation Standard (2027 Tariff Year)",
+        subject="Assessed unauthorised electricity consumption by LV connection class",
+        footer="Energy Market Oversight Directorate  |  Order NN-2024/118",
         created=created,
         modified=modified,
-        producer="LibreOffice 24.2",
+        producer=PRODUCER,
+        page_of=True,
     )
 
 
-def build_protocol_pdf(out_dir):
-    st = _styles()
+def write_lc27_pdf(target_dir):
+    body, h1, h2, meta, cell, hdr = _styles()
     story = [
-        Paragraph("MORAVSKE TEPLARENSKE SITE A.S.", st["sub"]),
-        Paragraph("Operational Telemetry, Hydraulic Dispatch, and Valve Maintenance Protocol", st["title"]),
+        Paragraph("SJEVEROJADRANSKA DISTRIBUCIJA d.o.o.  |  ENERGY PROCUREMENT", meta),
+        Paragraph("Loss Cover Procedure LC-27", h1),
+        Paragraph("2027 Forward Commercial-Loss Energy Procurement Standard", meta),
         Paragraph(
-            "Document Ref: MTS-OPS-410 Rev. 4  |  Effective Date: 24 November 2026  |  "
-            "Issued by: Dispatch & Metering Operations (" + world.PEOPLE["operations"] + ")",
-            st["sub"],
+            f"Procedure Owner: {PEOPLE['procurement']}, Head of Energy Procurement  |  "
+            "Approved: 18 November 2026  |  Effective: 1 January 2027  |  Edition: 2.0",
+            meta,
         ),
-        Paragraph("1. System Scope, Metering Standards, and Operational Timekeeping", st["h1"]),
+        Spacer(1, 6),
+        Paragraph("1. Scope and Territorial Coverage", h2),
         Paragraph(
-            "This protocol establishes field metering conventions, SCADA polling and safety thresholds, enterprise "
-            "data migration codes, and substation service dispatch practices across MTS secondary hot-water "
-            "distribution loops. Heat meters installed at loop exchange headers and monitored trunk chambers conform "
-            "to EN 1434 Class 2 accuracy tolerances and undergo statutory verification every four years. All telemetry "
-            "historians, SCADA archives, and maintenance logs operate on Central European Time (Europe/Prague). "
-            "Extracts prepared for the 2027 regulatory cycle close at 31 December 2026.",
-            st["body"],
+            "This procedure governs the annual forward purchase of commercial-loss cover energy for "
+            "calendar year 2027 (365 calendar days, 8,760 hours) across Sjeverojadranska Distribucija "
+            "d.o.o.'s six supply districts: Karlovac, Pula, Rijeka, Sisak, Varazdin, and Zadar.",
+            body,
         ),
-        Paragraph("2. Enterprise Resource Planning (ERP) Code Migration and Record Quality", st["h1"]),
+        Paragraph("2. Commercial Loss Lines and Lot Allocation Rule", h2),
+        Paragraph("2.1 Commercial Loss Lines. " + LITERAL_LC27["lines_and_tech"], body),
+        Paragraph("2.2 Baseload Lot Specification and Procurement Rule. " + LITERAL_LC27["lot_rule"], body),
+        Spacer(1, 3),
+        KeepTogether([
+            _grid(
+                [
+                    ["Commercial-Loss Line", "Responsible Desk", "Settlement Unit"],
+                    ["Line 1: No-contract supply energy", "Customer Accounts (Danica Hren)", "GWh (calendar 2027)"],
+                    ["Line 2: Watch-list bypass energy", "Revenue Assurance (Rozalija Puljiz)", "GWh (calendar 2027)"],
+                    ["Line 3: Street-lantern excess burn", "Public Lighting Contracts (Darko Stupalo)", "GWh (calendar 2027)"],
+                    ["Procurement Lot Size", "Energy Procurement (Zvonko Krpan)", "0.5 MW x 8,760 h = 4.38 GWh"],
+                ],
+                [56, 66, 46],
+                cell,
+                hdr,
+            ),
+        ]),
+        Spacer(1, 5),
+        Paragraph("3. Line 1: Energy Drawn at Supplies with No Contract in Force", h2),
+        Paragraph("3.1 Calendar Definition and Billing Conformance. " + LITERAL_LC27["line1_def"], body),
+        Paragraph("3.2 Planning Basis for 2027 Closures and Disconnections. " + LITERAL_LC27["line1_basis"], body),
         Paragraph(
-            "On 1 January 2023, MTS migrated from its regional legacy loop identifiers (JM-01 through JM-08 and "
-            "corresponding legacy trunk branch codes) to canonical Moravian loop names and three-letter branch "
-            "prefixes. Pre-2023 records retain legacy loop identifiers across telemetry and maintenance logs; "
-            "pre-2023 SCADA hydraulic half-day exports additionally retain Czech dot-separated calendar dates "
-            "(DD.MM.YYYY), whereas post-migration exports use ISO dates (YYYY-MM-DD). A mapping table links every "
-            "legacy loop and branch identifier to its canonical asset name.",
-            st["body"],
+            "3.3 Premise Classes. Customer Accounts classifies low-voltage premises into three tariff "
+            "groups recorded on the spell register: flat (residential apartments), house (detached and "
+            "semi-detached dwellings), and small_business (small commercial premises).",
+            body,
         ),
+        Paragraph("4. Line 2: Bypass Energy on the December 2026 Watch List", h2),
+        Paragraph("4.1 Population and Valuation. " + LITERAL_LC27["line2_def"], body),
+        Paragraph("4.2 Inspection Cut-Off and Ledger Conformance. " + LITERAL_LC27["line2_midmonth"], body),
+        Paragraph("5. Line 3: Public Street-Lantern Energy Outside the Lighting-Up Table", h2),
+        Paragraph("5.1 Excess Burn and Normal-Operation Clock. " + LITERAL_LC27["line3_def"], body),
+        Paragraph("5.2 Outages, Scheduled Works, Conversions, and Visit Conformance. " + LITERAL_LC27["line3_works"], body),
+        Paragraph("6. Estimation Basis and Tender Filing", h2),
+        Paragraph("6.1 Basis of Estimates. " + LITERAL_LC27["estimation_basis"], body),
         Paragraph(
-            "Telemetry gateways occasionally re-transmit identical record packets during network failovers, "
-            "producing exact duplicate entries with the same unique record identifier. In addition, commissioning "
-            "flushes on trunk branches, SCADA transmitter calibration checks, cancelled substation dispatches, "
-            "and decommissioned building substations are retained in raw exports with explicit status markers "
-            "so audit trails remain intact; only active operating records enter annual operating summaries.",
-            st["body"],
-        ),
-        Paragraph("3. Underground Trunk-Pipe Thermal Metering", st["h1"]),
-        Paragraph(
-            "Each secondary loop is divided into monitored buried trunk branches grouped by corridor soil and "
-            "conduit environment: alluvial concrete ducts, direct-buried alluvial lines, sandy loam trenches, "
-            "and dry limestone bedrock. Weekly branch conductive dissipation (in gigajoules per week) reflects "
-            "branch length in kilometers, effective thermal transmittance in W/(m-K), the weekly mean pipe-water "
-            "to surrounding soil temperature differential in degrees Celsius, and the exact SI weekly conversion "
-            "factor of 0.6048 GJ per (km * W/m-K * C * week). Trunk chamber isolation valves are inspected annually "
-            "for groundwater ingress during spring thaw.",
-            st["body"],
-        ),
-        Paragraph(
-            "Regional meteorological and hydrological inputs (weekly air temperature, reference soil temperature, "
-            "precipitation in mm, and potential evapotranspiration in mm) are compiled by river basin from CHMI "
-            "Moravian observation stations covering 1997 through 2026.",
-            st["body"],
-        ),
-        Paragraph("4. Secondary Loop Hydraulic SCADA, Pressure Limits, and Header Operations", st["h1"]),
-        Paragraph(
-            "Loop circulation headers poll field transmitters at five-minute intervals and roll up 12-hour half-day "
-            "operating summaries (AM covering 06:00-18:00 and PM covering 18:00-06:00) recording outdoor air "
-            "temperature, delivered thermal power in MW, supply and return water temperatures in degrees Celsius, "
-            "mass circulation flow in tonnes per hour, and circulation pump electrical draw in MWh. Mass flow "
-            "satisfies the standard hot-water energy balance using water specific heat factor 3,600 / 4.186 = "
-            "860.01 tonnes per hour per (MW / C). Maximum continuous header differential pressure is capped at "
-            "1.6 MPa across all secondary loops, with variable-frequency drives tripping to safe recirculation "
-            "on sudden pressure loss.",
-            st["body"],
-        ),
-        Paragraph(
-            "During historical winter boiler or CHP unit output restrictions, header supply temperatures temporarily "
-            "operated below standard outdoor-reset curves; SCADA tags those shift intervals with an upstream plant "
-            "restriction indicator for dispatch review. Substation heat-exchange equipment inventory (comprising "
-            "modern plate heat exchangers and older building radiator connections) is tracked separately in the "
-            "annual loop asset and tariff schedule.",
-            st["body"],
-        ),
-        Paragraph("5. Building Substation Control-Valve Maintenance Operations", st["h1"]),
-        Paragraph(
-            "MTS field technicians service substation primary control valves under two overlapping operational "
-            "streams: recurring scheduled preventive maintenance inspections and unscheduled reactive dispatches "
-            "prompted by building operator temperature or differential-pressure complaints. Standard lock-out and "
-            "thermal-isolation checklists require depressurizing the substation primary manifold below 0.3 MPa before "
-            "actuator removal. Service tickets log the substation identifier, visit timestamp, prior visit timestamp, "
-            "valve series found on arrival, whether the valve was found bypassing, and valve series left in service.",
-            st["body"],
-        ),
-        Paragraph(
-            "Dispatch records do not separately code whether a bypassing valve was discovered during routine "
-            "preventive maintenance or via an unscheduled building complaint. Since 12:00 CET on 1 July 2025, "
-            "every serviced GEN1_BRASS valve has been replaced with a GEN2_CERAMIC cartridge regardless of "
-            "whether it was found healthy or bypassing. Active substation end-of-year snapshots record current "
-            "connected load, valve series in place at 31 December 2026, and timestamp of the most recent visit.",
-            st["body"],
-        ),
-        Paragraph(
-            "Issued by " + world.PEOPLE["operations"] + ", Head of Dispatch & Metering Operations. "
-            "Annual operating volumes reconcile to MTS Financial Control summaries prepared by " + world.PEOPLE["finance"] + ".",
-            st["small"],
+            "6.2 Tender Package. Energy Procurement loads a district CSV carrying one row per supply "
+            "district with the three commercial-loss lines in GWh, the district total in GWh, and the "
+            "whole lot count, supported by an analytical spreadsheet opening on the district lot schedule.",
+            body,
         ),
     ]
-    fname = "mts_telemetry_and_dispatch_protocol.pdf"
-    author, created, modified = world.FILE_STAMPS[fname]
+    fn, author, created, modified = WD.PDF_STAMPS["lc27_pdf"]
     officepdf.build(
-        os.path.join(out_dir, fname),
+        os.path.join(target_dir, fn),
         story,
-        title="MTS Operational Telemetry, Hydraulic Dispatch, and Valve Maintenance Protocol",
+        title="Loss Cover Procedure LC-27",
         author=author,
-        subject="Operational Field Metering and Maintenance Record Conventions",
-        header="Moravske Teplarenske Site a.s.  |  MTS-OPS-410 Rev. 4",
-        footer="Dispatch & Metering Operations Protocol",
+        subject="2027 Forward Commercial-Loss Energy Procurement Standard",
+        footer="Sjeverojadranska Distribucija d.o.o.  |  Loss Cover Procedure LC-27",
         created=created,
         modified=modified,
-        producer="LibreOffice 24.2",
+        producer=PRODUCER,
+        page_of=True,
     )
 
 
-def generate_docs(out_dir):
-    build_schedule_dh7_pdf(out_dir)
-    build_protocol_pdf(out_dir)
+def write_fs_plan_pdf(target_dir):
+    body, h1, h2, meta, cell, hdr = _styles()
+    # Programme table: crew-days across programmes, with vacant-supply disconnection round explicitly 0
+    prog_rows = [
+        ["Supply District", "Meter Reading & Verification (crew-days)", "Revenue-Assurance Inspections (crew-days)",
+         "Public Lighting & LED Works (crew-days)", "Vacant-Supply Disconnection Round (rounds / crew-days)"],
+        ["Karlovac", "1,420", "1,120", "840", "0 / 0"],
+        ["Pula", "1,980", "1,200", "1,190", "0 / 0"],
+        ["Rijeka", "2,640", "2,300", "1,480", "0 / 0"],
+        ["Sisak", "1,290", "840", "710", "0 / 0"],
+        ["Varazdin", "1,860", "1,500", "960", "0 / 0"],
+        ["Zadar", "2,110", "1,040", "1,260", "0 / 0"],
+        ["SJD Total", "11,300", "8,000", "6,440", "0 / 0"],
+    ]
+    insp_rows = [
+        ["Supply District", "2027 Monthly Quota (visits/month)", "2027 Annual Visits", "Rest Period (months)", "Queue Basis"],
+    ]
+    tot_mo, tot_yr = 0, 0
+    for d in WD.DIST:
+        k27 = int(core.B_K27[d])
+        tot_mo += k27
+        tot_yr += k27 * 12
+        insp_rows.append([d, f"{k27:,}", f"{k27 * 12:,}", str(core.B_REST), "Dec 2026 score descending"])
+    insp_rows.append(["SJD Total", f"{tot_mo:,}", f"{tot_yr:,}", str(core.B_REST), "Dec 2026 score descending"])
+
+    story = [
+        Paragraph("SJEVEROJADRANSKA DISTRIBUCIJA d.o.o.  |  FIELD SERVICES AND REVENUE ASSURANCE", meta),
+        Paragraph("2027 Field Services Operations Plan", h1),
+        Paragraph("District Crew Allocations, Inspection Quotas, and Public Lighting Programmes", meta),
+        Paragraph(
+            f"Prepared by: {PEOPLE['revenue']}, Manager, Revenue Assurance and Field Services  |  "
+            f"Co-signed: {PEOPLE['lighting']} (Public Lighting), {PEOPLE['accounts']} (Customer Accounts)  |  "
+            "Issued: 3 December 2026",
+            meta,
+        ),
+        Spacer(1, 6),
+        Paragraph("1. 2027 District Crew-Day Allocation and Disconnection Round Suspension", h2),
+        Paragraph(LITERAL_FS["no_round_2027"], body),
+        Paragraph(LITERAL_FS["reminder_unchanged"], body),
+        Spacer(1, 3),
+        KeepTogether([
+            _grid(prog_rows, [26, 34, 36, 34, 38], cell, hdr),
+        ]),
+        Spacer(1, 6),
+        Paragraph("2. 2027 Revenue-Assurance Inspection Quotas and Dispatch Queue Rule", h2),
+        Paragraph(
+            "Field capacity freed from the suspended vacant-supply round is redeployed to revenue-assurance "
+            "inspections across all six districts in 2027. The table below sets each district's monthly "
+            "inspection dispatch quota from January through December 2027.",
+            body,
+        ),
+        Paragraph(LITERAL_FS["queue_rule"], body),
+        Spacer(1, 3),
+        KeepTogether([
+            _grid(insp_rows, [28, 34, 28, 28, 50], cell, hdr),
+        ]),
+        Spacer(1, 6),
+        Paragraph("3. 2027 Public Lighting Maintenance Rota and LED Conversion Programme", h2),
+        Paragraph(LITERAL_FS["lighting_ops"], body),
+        Paragraph(
+            "Planned 2027 route conversions from individual-photocell high-pressure sodium luminaires to "
+            "centrally controlled LED luminaires are scheduled by route and planned conversion date in "
+            "the 2027 LED conversion plan workbook. Scheduled group replacement dates for all 288 routes "
+            "appear in the maintenance rota schedule.",
+            body,
+        ),
+    ]
+    fn, author, created, modified = WD.PDF_STAMPS["fs_plan_pdf"]
+    officepdf.build(
+        os.path.join(target_dir, fn),
+        story,
+        title="2027 Field Services Operations Plan",
+        author=author,
+        subject="2027 district crew allocations, inspection queues, and lighting programmes",
+        footer="Sjeverojadranska Distribucija d.o.o.  |  2027 Field Services Operations Plan",
+        created=created,
+        modified=modified,
+        producer=PRODUCER,
+        page_of=True,
+    )
+
+
+def write_all(target_dir):
+    write_order_pdf(target_dir)
+    write_lc27_pdf(target_dir)
+    write_fs_plan_pdf(target_dir)
+
+
+if __name__ == "__main__":
+    out = os.path.join(os.path.dirname(HERE), "target")
+    os.makedirs(out, exist_ok=True)
+    write_all(out)
+    print("Wrote 3 governing PDFs to", out)

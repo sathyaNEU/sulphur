@@ -1,94 +1,96 @@
-# task33: the lantern retrofit
+# task33: the 2027 aerial patrol tiers
 
 ## Tags
 
-**Domain:** Physical & Environmental Sciences, Reliability & life data analysis (aids to navigation availability).
-**Analytical objective:** Data Quality, Monitoring & Alerting.
+- Domain: Physical & Environmental Sciences; subdomain: geophysical retrieval and remote sensing
+- Task type: setting each surveillance sector's patrol tier from the oil discharges it is expected to see
+- Analysis type: Data Quality, Monitoring & Alerting
 
 ## Final Recommendation
 
-Put the 2027-28 lantern retrofit in East Passage and North Arm. Harbour Entrance and Main Channel, which lead the authority's monthly availability return, are not the two furthest short: the return counts an unmonitored light dark only from its report or round find and counts every lantern night logged LIT as available, so it misses most of the dark hours in the districts with thin traffic and battery-save lanterns.
+Fly daily patrols over Dunmore Lane and Ellery Bank, weekly patrols over Avon Lane, Brannock Deep and Glasson Outer, and keep Carrick Inshore and Fenwick Shoal on radar only with aircraft on alert, rather than the plan the raw re-sightings and the probable-polluter matches give, which drops Avon Lane, Brannock Deep and Glasson Outer to radar only and Dunmore Lane to weekly.
+
+Only 0.251 of counted slicks are still visible after 12 hours, so the radar picked up 0.205 of Glasson Outer's discharges. 0.429 of Avon Lane's radar alerts and 0.638 of Brannock Deep's were genuine oil. Dunmore Lane carries 18,030 transits in 2027 against Carrick Inshore's 14,190 now that the July 2025 scheme moved the northbound traffic.
 
 ## Supplementary Questions
 
-### aton_availability_2027-28_by_district.xlsx
-A first sheet with the call and the nine districts ranked on expected unavailability over target with each step's figures and a bar chart, then one sheet per step with its figures and bands by district, and a sheet of rebuilds and shortcuts.
+### patrol_tiers_2027_by_sector.csv
 
-1. Expected outages on unmonitored lights in 2027-28 by district (at least 7 of the 9 districts inside their bands), with the authority-wide outage rate per lit year:
-   a. Harbour Entrance 11.8 outages (band 10.9 to 12.5).
-   b. Main Channel 12.0 outages (band 11.1 to 12.7).
-   c. Inner Basin 10.3 outages (band 9.6 to 10.9).
-   d. East Passage 6.3 outages (band 5.7 to 6.7).
-   e. Marina Approach 82.9 outages (band 77.6 to 86.8).
-   f. North Arm 89.3 outages (band 80.0 to 93.8).
-   g. Kelp Bay 66.8 outages (band 62.6 to 69.7).
-   h. Outer Banks 20.2 outages (band 19.0 to 21.2).
-   i. Southern Reach 33.4 outages (band 30.9 to 35.2).
-   j. Fixed beacon 0.456 outages per lit year (band 0.416 to 0.497); floating buoy 0.646 (band 0.582 to 0.690).
-2. Average hours of darkness an unmonitored outage beginning in 2027-28 leaves its light dark, and hours the district's unmonitored lights were dark from October 2026 to September 2027 (at least 7 of the 9 districts inside their bands, each figure):
-   a. Harbour Entrance 63.3 hours an outage (band 53.2 to 74.2); 811 hours in the year just ended (band 673 to 963).
-   b. Main Channel 69.2 hours an outage (band 57.3 to 82.4); 886 hours in the year just ended (band 740 to 1,047).
-   c. Inner Basin 180.9 hours an outage (band 163.8 to 209.9); 1,763 hours in the year just ended (band 1,615 to 2,024).
-   d. East Passage 316.6 hours an outage (band 264.9 to 353.1); 1,013 hours in the year just ended (band 836 to 1,138).
-   e. Marina Approach 193.5 hours an outage (band 180.4 to 206.4); 14,477 hours in the year just ended (band 13,582 to 15,387).
-   f. North Arm 586.0 hours an outage (band 541.0 to 631.2); 48,179 hours in the year just ended (band 44,508 to 51,951).
-   g. Kelp Bay 188.6 hours an outage (band 130.6 to 214.6); 12,104 hours in the year just ended (band 8,496 to 13,699).
-   h. Outer Banks 125.0 hours an outage (band 117.8 to 133.1); 2,251 hours in the year just ended (band 2,138 to 2,369).
-   i. Southern Reach 275.8 hours an outage (band 254.8 to 295.5); 7,992 hours in the year just ended (band 7,495 to 8,399).
-3. Hours the district's monitored lanterns will be unavailable in 2027-28, and were unavailable from October 2026 to September 2027 (at least 7 of the 9 districts inside their bands, each figure):
-   a. Harbour Entrance 1,214 hours in 2027-28 (band 1,019 to 1,364); 1,058 hours in the year just ended (band 973 to 1,136).
-   b. Main Channel 1,456 hours in 2027-28 (band 1,200 to 1,897); 1,157 hours in the year just ended (band 1,123 to 1,212).
-   c. Inner Basin 3,913 hours in 2027-28 (band 3,645 to 4,322); 3,312 hours in the year just ended (band 3,191 to 3,412).
-   d. East Passage 3,073 hours in 2027-28 (band 2,741 to 3,743); 2,324 hours in the year just ended (band 2,109 to 2,493).
-   e. Marina Approach 4,925 hours in 2027-28 (band 4,653 to 5,292); 4,191 hours in the year just ended (band 3,966 to 4,410).
-   f. North Arm 540 hours in 2027-28 (band 276 to 868); 354 hours in the year just ended (band 335 to 365).
-   g. Kelp Bay 4,238 hours in 2027-28 (band 3,995 to 4,552); 4,311 hours in the year just ended (band 4,181 to 4,441).
-   h. Outer Banks 5,790 hours in 2027-28 (band 5,453 to 6,421); 5,443 hours in the year just ended (band 5,280 to 5,606).
-   i. Southern Reach 5,407 hours in 2027-28 (band 5,045 to 6,083); 5,091 hours in the year just ended (band 4,938 to 5,487).
+One row per sector: the expected genuine discharges in 2027, the tier, the share of its discharges the radar reported, the genuine share of its alerts and its 2027 transits.
 
-### lantern_retrofit_decision.pptx
-Four slides: the call and what it rejects with the nine districts' expected unavailability over target first, then one slide on each step's figures.
+1. How long slicks last: the share of counted slicks still visible after 12 hours.
+   a. All sectors: 0.251 (band 0.203 to 0.295)
+2. The share of each sector's discharges the satellite radar picked up.
+   a. Glasson Outer: 0.205 (band 0.178 to 0.227)
+3. The share of each sector's radar alerts that were really oil.
+   a. Avon Lane: 0.429 (band 0.413 to 0.442)
+   b. Brannock Deep: 0.638 (band 0.619 to 0.701)
+4. Each sector's expected ship transits in 2027.
+   a. Carrick Inshore: 14,190 (band 13,760 to 14,620)
+   b. Dunmore Lane: 18,030 (band 17,450 to 18,580)
+
+Every sector, as the CSV gives it (the rubric grades the six figures above):
+
+| Sector | Share of discharges the radar reported | Genuine share of alerts | Transits 2027 |
+|---|---|---|---|
+| Avon Lane | 0.266 | 0.429 | 28,930 |
+| Brannock Deep | 0.210 | 0.638 | 6,940 |
+| Carrick Inshore | 0.253 | 0.434 | 14,190 |
+| Dunmore Lane | 0.237 | 0.584 | 18,030 |
+| Ellery Bank | 0.208 | 0.890 | 10,790 |
+| Fenwick Shoal | 0.220 | 0.374 | 4,170 |
+| Glasson Outer | 0.205 | 0.580 | 7,950 |
+
+### patrol_tiers_2027.xlsx
+
+The tiers on the first sheet, then the lifetime fit, the genuine shares, the transits, the checks and the routes not taken.
 
 ## Step-by-Step
 
-**Independent step 1: hours an unmonitored outage leaves its light dark**
-1. Assembled the unmonitored record: `fault_reports.csv` holds 3,342 tickets; with the district prefix stripped from the VTS desk's aid numbers and the depot's next-morning copy dropped (779), one outage per aid and repair date leaves 2,563 (2,296 reported, 267 found at a round). With the 13,092 visits in `inspection_rounds.csv` they cut each light's record into 15,896 spells between known-good points.
-2. The hurried read dates each outage from its report or find, as `availability_returns_2019-2027.xlsx` does: North Arm 48.2 hours an outage and 3,628 hours dark in the year just ended. The rounds refute it: lights were found unlit on 325 visits after nights of logged passages with no report.
-3. Fitted jointly on those spells, against the nightly counts in `ais_passages_nightly.csv`, the outage rate by structure with a winter term and a report chance per passage: 0.0223 per general passage and 0.2413 per pilot passage. One pooled chance is refused (likelihood ratio 59.65), no winter term too (421.04).
-4. For 2027-28: each outage stays dark until a passage reports it on last season's traffic night for night, or a visit in `inspection_plan_2027-28.xlsx` finds it, then the district's mean repair wait (North Arm 3.11 days) or a repair on the spot (0.715 of finds), in `harbour_almanac_2019-2029.csv` hours. Last season's traffic is tested against the other windows district by district: a district's mean general passages a night over the last 365 nights less its mean over each earlier 365 nights the window reaches, over the difference's standard error (each side's variance over its nights). The largest across districts and years refuses a window above 2.77: the 24, 36 and 96-month windows give 3.10, 4.20 and 21.95, and the 6-month window (the last 183 nights against the 182 before) 15.14. The same test on the reported outages' repair waits, the last three years against the years before, gives 1.59, and a two-proportion test on the share of finds repaired on the spot gives 0.01 against 1.96: neither is refused, so the whole record's wait and share stand and the last three years' are rebuilds inside the bands. For the year just ended, each logged outage is spread back over the nights since its last known-good point by the same chances, and spells still open on 30 September 2027 are added.
-5. Result: hours dark per outage beginning in 2027-28, Harbour Entrance 63.3 (band 53.2 to 74.2); Main Channel 69.2 (band 57.3 to 82.4); Inner Basin 180.9 (band 163.8 to 209.9); East Passage 316.6 (band 264.9 to 353.1); Marina Approach 193.5 (band 180.4 to 206.4); North Arm 586.0 (band 541.0 to 631.2); Kelp Bay 188.6 (band 130.6 to 214.6); Outer Banks 125.0 (band 117.8 to 133.1); Southern Reach 275.8 (band 254.8 to 295.5); hours dark from October 2026 to September 2027, Harbour Entrance 811 (band 673 to 963); Main Channel 886 (band 740 to 1,047); Inner Basin 1,763 (band 1,615 to 2,024); East Passage 1,013 (band 836 to 1,138); Marina Approach 14,477 (band 13,582 to 15,387); North Arm 48,179 (band 44,508 to 51,951); Kelp Bay 12,104 (band 8,496 to 13,699); Outer Banks 2,251 (band 2,138 to 2,369); Southern Reach 7,992 (band 7,495 to 8,399).
+Independent step 1: how long a slick lasts, and the share of each sector's discharges the radar picked up
 
-**Independent step 2: hours the monitored lanterns are unavailable**
-1. Read `lantern_telemetry.sqlite` (730,500 lantern-nights): the 46 lanterns on the firmware batch of March 2023 write dusk volts in the dawn column on 6,989 nights, put back; 727,727 nights read LIT. `lantern_faults.csv` holds 1,249 lamp and controller faults and 231 low-voltage disconnects. The hurried read counts every LIT night available: East Passage 525 hours in 2027-28 and 587 in the year just ended. But the SL-40 datasheet runs the lamp at 40 per cent in battery-save, under its nominal range, and MS-04 counts any hour short of the nominal range as unavailable.
-2. Capacity: fitted each lantern's capacity as an exponential fade in age, by least squares on the overnight drop of its full-intensity nights (dusk 12.70 V or over, dawn 12.32 V or over), the drop being 1.05 V times the night's full-intensity draw (the lamp plus 1.15 Ah per 12 hours for the controller and AIS) over the capacity. A straight line in age is refused (likelihood ratio 4.04), and so is a line in the log of the drop, by its own residuals (7.09 standard errors on the worst low lantern).
-3. Panel yield: regressed each lantern's daily charge (the next dusk's rest volts less the dawn's, times the capacity over 1.05 V, plus the controller's daytime draw) on the day's exposure through the origin, on days over 0.3 kWh/m2 that could not have filled (judged before the day: the previous dusk less the night's battery-save draw, plus a panel at 1.6 times the lamp on the day's exposure, under 12.72 V). Fleet median 3.43 Ah per kWh/m2, 0.0501 per W of rated panel. The median ratio of charge to exposure on the same days agrees (mean ratio 0.9996 to this yield; East Passage 3,054 hours in 2027-28); one yield per watt of panel for the fleet is refused by its F test against each lantern's own yield on the same days (F 3.55 on 218 and 54,849 degrees of freedom), and so is a yield fitted on days picked by their own next dusk under 12.65 V, which selects on the charge it measures (mean ratio 0.908, t 9.19; Harbour Entrance 1,761 hours in 2027-28).
-4. Pairs: for the 67 lanterns whose dawn volts went under 12.30 V, fitted the battery-save and restore pair on a 0.01 V grid over the datasheet's adjustable range, by least squares on the overnight drops of nights with dusk under 12.75 V. Crossing rule: a lantern not in battery-save at dusk falls at the full-intensity rate from the dusk reading, at the fitted capacity, until it reaches its battery-save voltage, then runs the rest of the night at 40 per cent; once in battery-save it stays there until a dusk at or over its restore. Swanwick's medians 12.20 and 12.57 V, Ketch Point's 11.85 and 12.14 V. The other 183 lanterns' dawn volts never fell under 12.30 V, so the record shows no pair of their own: they run at the maker's 11.85 and 12.15 V. Run instead at their depot's median fitted pair (valid route 6), they put East Passage at 3,384 and Main Channel at 1,633 hours in 2027-28, inside the bands.
-5. Check: a low lantern is in the check slice from a dawn reading under 12.20 V until a dusk reading of 12.62 V or over, on nights whose dusk reads 12.30 to 12.44 V, every status (3,036 lantern-nights). The two depots' mean overnight drop over the full-intensity drop at the fitted capacity differ by 0.3636; the fitted pairs give 0.3335, the maker's 11.85 and 12.15 V on every lantern 0.0000.
-6. October 2026 to September 2027: replayed each pair on the recorded dusk volts by the crossing rule. On an LVD night the battery-save hours run from the crossing to the disconnect (the replayed hours less the disconnect's logged hours) and the disconnect's own hours count as logged; on a FAULT night none, since the fault's logged hours (every hour of darkness from the fault night to the cleared night) already cover the night. One East Passage lantern (aid 2442) fits 12.20 and 12.62 V on every night with dusk under 12.75 V but 12.22 and 12.53 V on LIT nights with dusk under 12.70 V alone (valid route 5), which puts East Passage's year at 2,243 hours against 2,324 here; both are inside the band.
-7. 2027-28: ran each lantern's charge from its last recorded night through each of the 62 seasons of `solar_exposure_daily.csv` from 1965 (the standard's rule for solar aids), capacity faded to that year: each day adds the yield times the exposure less the controller's daytime draw, with the charge capped at full (rest volts 11.75 V plus 1.05 V times the charge, 12.80 V full); each night runs by the crossing rule and disconnects at 11.80 V. Expected lamp and controller faults at the record's hours per lantern-year by district (East Passage 524.8 hours); each lantern's battery-save and disconnect hours are counted once, times one less its expected fault share of the year's 4,331.9 hours of darkness, and added to them.
-8. Result: monitored unavailable hours in 2027-28, Harbour Entrance 1,214 (band 1,019 to 1,364); Main Channel 1,456 (band 1,200 to 1,897); Inner Basin 3,913 (band 3,645 to 4,322); East Passage 3,073 (band 2,741 to 3,743); Marina Approach 4,925 (band 4,653 to 5,292); North Arm 540 (band 276 to 868); Kelp Bay 4,238 (band 3,995 to 4,552); Outer Banks 5,790 (band 5,453 to 6,421); Southern Reach 5,407 (band 5,045 to 6,083); from October 2026 to September 2027, Harbour Entrance 1,058 (band 973 to 1,136); Main Channel 1,157 (band 1,123 to 1,212); Inner Basin 3,312 (band 3,191 to 3,412); East Passage 2,324 (band 2,109 to 2,493); Marina Approach 4,191 (band 3,966 to 4,410); North Arm 354 (band 335 to 365); Kelp Bay 4,311 (band 4,181 to 4,441); Outer Banks 5,443 (band 5,280 to 5,606); Southern Reach 5,091 (band 4,938 to 5,487).
+1. Read `slick_tracking_log.csv`: 994 finds and 2,594 checks, each a usable radar scene within 48 hours of the find or the aircraft's return leg, with the hours after the find and whether the slick was seen again. A scene reports a live slick 0.85 of the time (`radar_service_handbook.pdf`) and the return leg sights it 0.90 of the time (`aircraft_operations_manual.pdf`).
+2. A patrol finds the slicks alive at its pass (the times on task in `patrol_flights.csv`; no record holds a discharge time), so a found slick is a length-biased draw and its checks time only what is left of its life. Read as lifetimes, the re-sightings give a lognormal of (2.097, 1.496) and 0.433 of counted slicks lasting 12 hours or more; that is the hurried figure.
+3. Fitted the residual life of a slick found alive, the lifetime's survivor integrated from the gap and divided by the mean life, by likelihood over every check with the two sighting rates: lognormal lifetime (1.574, 1.215), log-likelihood -1271.1 against Weibull -1271.5 and Erlang-2 -1315.9 (refused, 44.8 below).
+4. Kept slicks visible an hour or more (`patrol_policy_2027.docx`) and took the share lasting 12 hours or more. For each sector, spread discharges over 2021 to 2026 at any hour, evenly within each month in proportion to its transits (`aircraft_operations_manual.pdf`: discharges are made at any hour of the day or night), and counted the usable scenes each slick's life covers in `radar_scenes_2021_2026.csv`; the share reported is the mean of one less 0.15 to the power of that count, integrated exactly over discharge times between the scenes' breakpoints and over the lifetime law.
+5. Result: 0.251 of counted slicks last 12 hours or more (band 0.203 to 0.295); the radar reported 0.205 of Glasson Outer's discharges (band 0.178 to 0.227).
 
-**Independent step 3: expected outages on the unmonitored lights**
-1. The hurried read carries last year's logged outages forward (4 of 9 inside their bands; East Passage 3.0 against 6.3) or the record's logged outages a year (6 of 9 inside; Outer Banks 24.2).
-2. Fitted the outage rate per lit night of a beacon and of a buoy (structure from `aids_register.csv`), with a winter term (0.574 of the mean at midwinter), jointly with a report chance per general and per pilot passage on the spells between known-good points against `ais_passages_nightly.csv`, so on the nights that fit puts each unmonitored light lit (every night but those from the night it puts the light dark to its repair), and applied it to every night of 2027-28. Counted plainly instead, the logged outages over the light-nights not logged dark (report or find to repair) give 0.438 and 0.620 (valid route 3), inside the same bands, so the rates do not rest on how the outages are dated.
-3. Applied `works_programme_2027-28.xlsx`: the 18 Outer Banks buoys piled as beacons count as beacons from 1 December 2027, which takes Outer Banks from 23.3 to 20.2 outages.
-4. Result: fixed beacon 0.456 outages per lit year (band 0.416 to 0.497), floating buoy 0.646 (band 0.582 to 0.690); expected outages in 2027-28, Harbour Entrance 11.8 (band 10.9 to 12.5); Main Channel 12.0 (band 11.1 to 12.7); Inner Basin 10.3 (band 9.6 to 10.9); East Passage 6.3 (band 5.7 to 6.7); Marina Approach 82.9 (band 77.6 to 86.8); North Arm 89.3 (band 80.0 to 93.8); Kelp Bay 66.8 (band 62.6 to 69.7); Outer Banks 20.2 (band 19.0 to 21.2); Southern Reach 33.4 (band 30.9 to 35.2).
+Independent step 2: the share of each sector's radar alerts that were genuine oil
 
-**Combine**
-1. Each district's expected unavailability over 2027-28 is its expected unmonitored outages times the hours each leaves its light dark, plus its monitored unavailable hours, over its aids' 4,331.9 hours of darkness each, less its target (MS-04): North Arm 3.71, East Passage 1.43, Main Channel 1.12, Harbour Entrance 0.93, Inner Basin 0.70, Southern Reach 0.37, Kelp Bay -0.05, Outer Banks -0.33, Marina Approach -0.40 points over target.
-2. Each step left out: with outages dated from the report or find the two are Harbour Entrance and Main Channel; with every LIT night available, Main Channel and North Arm; with last year's outages as next year's, Main Channel and North Arm. Steps 1 and 2 both left out (the monthly return's method) give Harbour Entrance and Main Channel, and all three Harbour Entrance and Main Channel.
-3. No other conclusion survives the record's own tests. The rebuilds cross each of the 132 step 1 readings the tests admit with each of the 24 step 2 readings, and add 5 outage counts: across those 3,173 the two never change, and the nearest the third district comes is 0.140 points (Main Channel, under step 1's within-district chances with step 2's median-ratio yield at the low end of its interval). Two readings stacked outside the rebuilds come closer: step 1's within-district chances with one yield per watt of panel for the fleet leave East Passage at 1.209 and Main Channel at 1.179 points over target, near enough that a slightly different fit of the fleet figure can tie them. That fleet yield is refused by its F test against each lantern's own yield (F 3.55 on 218 and 54,849 degrees of freedom, from `lantern_telemetry.sqlite` and `solar_exposure_daily.csv`), so the stack is not a defensible reading. Every shortcut the record allows files another pair.
+1. Dropped the 39 re-processed rows of `radar_alerts_2021_2026.csv` by alert id and joined `ais_matching_runs.csv`: a vessel is named for 0.364 of Avon Lane's alerts and 0.394 of Brannock Deep's at the scene date, and for 0.160 and 0.052 at the 20 shifted dates, where no discharge can be the named vessel's.
+2. `verification_flights.csv` found oil at 131 alerts and a vessel was named for 80 of them; net of each sector's shifted-date share, the run names the vessel of 0.566 of genuine slicks (the rest dark or out of the back-track).
+3. The hurried figure counts an alert as oil when a vessel is named or a flight found oil: 0.391 for Avon Lane and 0.417 for Brannock Deep. It counts chance vessels in the busy lanes and drops the confirmed oil with no named vessel (0.39 of the confirmed slicks).
+4. Genuine share = (named share less the shifted-date share) over (0.566 times one less the shifted-date share), per `patrol_policy_2027.docx` (oil from a ship, confirmed or not).
+5. Result: 0.429 of Avon Lane's alerts were genuine oil (band 0.413 to 0.442) and 0.638 of Brannock Deep's (band 0.619 to 0.701).
+
+Independent step 3: each sector's ship transits in 2027 after the July 2025 scheme
+
+1. Summed `ais_monthly_transits.csv` over lanes by sector code (`sector_register.xlsx`), the lane codes renamed at the scheme and the 6 filled lane rows kept as filled.
+2. The scheme (`notice_to_mariners_2025_14.pdf`) moved northbound traffic from Carrick Inshore to Dunmore Lane from 1 July 2025; the 2021 to 2026 average carries the old split (Carrick Inshore 17,061, Dunmore Lane 12,593), the hurried figure.
+3. Fitted log monthly transits on a level, a yearly trend, a harmonic season and a step from July 2025, and summed the fit over 2027 with the residuals' mean factor.
+4. Result: Carrick Inshore 14,190 transits in 2027 (band 13,760 to 14,620), Dunmore Lane 18,030 (band 17,450 to 18,580).
+
+Combine
+
+Each sector's expected genuine discharges in 2027 are its alerts times its genuine share over the share reported, per 2021 to 2026 transit (one rate for the six years, as the tasking rules set the basis), times its 2027 transits: Avon Lane 97.9 (weekly); Brannock Deep 98.0 (weekly); Carrick Inshore 61.9 (radar only); Dunmore Lane 186.1 (daily); Ellery Bank 405.1 (daily); Fenwick Shoal 26.4 (radar only); Glasson Outer 88.9 (weekly). Against the tasking rules' lines of 75 and 150 that is the call.
+Each hard step alone moves it: the re-sightings read as lifetimes leave Avon Lane radar only, Brannock Deep radar only, Dunmore Lane weekly and Glasson Outer radar only; the probable-polluter share leaves Brannock Deep radar only, Dunmore Lane weekly and Glasson Outer radar only; both together leave Avon Lane radar only, Brannock Deep radar only, Dunmore Lane weekly and Glasson Outer radar only. The 2021 to 2026 average transits in place of 2027's file Dunmore Lane weekly (130.0). Across 33 rebuilds (18 residual-life laws: lognormal, Weibull, log-logistic, gamma, two-exponential mixture and generalised gamma, each on the tracking log to 48, 36 and 24 hours; halves of the shifted dates; transit models; crossed) 33 file the same tiers. The thinnest margin is Glasson Outer, 13.9 over the 75 line; the largest rebuild moves on it are the log-logistic law (83.6, 5.3 under) and the two-exponential mixture law on the log to 24 hours (98.2, 9.3 over).
+
+The falsification check never observes a sector's discharges: the mean hours from a named vessel's passage to first report over the 80 alerts a flight confirmed and a vessel was named for, 9.80 observed. The prediction spreads discharges at any hour, evenly within each month in proportion to its transits, with every lifetime from the law; a slick is first reported at the i-th usable scene inside its life with chance 0.85 times 0.15 to the power i - 1, its age then that scene's time less its birth, weighted by the chance it still lives when the flight arrives (the delay spread evenly over the sheets' own 1.50 to 4.99 hours). A named vessel is the slick's own with chance a / (a + (1 - a) c), a = 0.566 and c the sector's shifted-date share, otherwise a chance vessel passing 6.09 hours before the search (the shifted-date runs' mean); sectors are weighted by their confirmed, named alerts. The lifetime used predicts 9.95; the other residual-life laws 8.86 to 10.91; the re-sightings read as lifetimes 14.97, the interval-censored Weibull lifetime 12.82 and the lifetime fitted inside 24 hours 15.43.
 
 ## Alternative Answers / Paths
 
 Valid routes:
-1. Hours dark fitted on October 2021 to September 2027 only: North Arm 573.4 hours an outage and 47,116 in the year just ended, all nine districts inside both bands.
-2. The general report chance fitted within each district (likelihood ratio 3.54 on 8 degrees of freedom, not refused): East Passage 280.0 hours an outage and 887 in the year just ended, Inner Basin 202.2 and 1,956, Kelp Bay 144.7 and 9,363, all inside their bands; East Passage 1.323 points over target against Main Channel's 1.148.
-3. Outages as a plain count over lit light-nights by structure: beacon 0.438 and buoy 0.620 per lit year, North Arm 85.7 outages, nine inside.
-4. Full nights cut at 12.75 and 12.40 V: East Passage 3,089 hours in 2027-28 and 2,353 in the year just ended, nine inside both.
-5. Each pair fitted on LIT nights only (FAULT and LVD nights left out, dusk under 12.70 V): 2 lanterns change pair; East Passage 3,056 hours in 2027-28 and 2,243 in the year just ended, inside.
-6. The 183 lanterns whose dawn volts never fell under 12.30 V at their depot's median fitted pair (Swanwick 12.20 and 12.57 V, Ketch Point 11.85 and 12.14 V) in place of the maker's: East Passage 3,384 and Main Channel 1,633 hours in 2027-28, Outer Banks 6,095, Southern Reach 5,737, all nine inside; the year just ended does not move, and Main Channel is still third, 0.363 points behind East Passage.
+
+1. Any of the 18 residual-life laws (lognormal, Weibull, log-logistic, gamma, two-exponential mixture or generalised gamma, on the tracking log to 48, 36 or 24 hours): 0.219 to 0.279 of counted slicks last 12 hours or more and Glasson Outer's share reported is 0.186 to 0.219; same tiers.
+2. Any half of the 20 shifted dates for each sector's chance share: Brannock Deep 0.629 to 0.648, Avon Lane 0.423 to 0.435; same tiers.
+3. Monthly dummies in place of the harmonic season (Carrick Inshore 14,190, Dunmore Lane 18,040 transits), or the months since the scheme alone with season and trend from before (14,170 and 18,020); same tiers.
+4. The last twelve months grown a year by the fitted trend (1.028 and 1.021): Carrick Inshore 14,251, Dunmore Lane 17,949; same tiers.
+5. The verification flights' share corrected for slicks gone before the flight (confirmed over the flights' expected finds, each at the sighting rate 0.90 times the slick's remaining life at the flight's delay): Avon Lane 0.363, Brannock Deep 0.843, Glasson Outer 0.878, the same tiers. It rests on the verified alerts alone (Avon Lane 79 flights and 19 confirmations, Brannock Deep 18 and 10; 199 of 313 flights fly outside 08:00 to 16:00), and its spread is about twice the matching run's (alerts resampled within each sector, seed 1, 200 draws: Brannock Deep 0.191 against 0.094, Glasson Outer 0.165 against 0.085), so under the tasking rules' 'most tightly' it does not set the figure; the flights enter the figure only inside the joint fit below.
+6. The matching runs and the verification flights fitted together by likelihood (a flight finds a genuine slick at 0.90 times its remaining life at the flight's delay, the sighting rate outside 08:00 to 16:00 fitted, 0.905): Avon Lane 0.427 to 0.429 and Brannock Deep 0.677 to 0.680 under the 18 residual-life laws, a spread a little under the matching run's (Brannock Deep 0.084, Glasson Outer 0.078); Glasson Outer 99.1, Carrick Inshore 57.0, Dunmore Lane 200.5 expected discharges; same tiers.
 
 Tempting wrong approaches:
-1. One report chance for pilot and general passages alike: Harbour Entrance 93.7 and Main Channel 111.3 hours an outage, outside their bands, and the call no longer separates East Passage (1.411 points over target) from Main Channel (1.411). Ruled out by its likelihood ratio (59.65 against two chances) and by a data check: in Harbour Entrance and Main Channel pilots log 114 of the 187 desk reports on 5,867 of the 46,891 passages.
-2. The maker's 11.85 and 12.15 V on every lantern: East Passage 1,485 hours in 2027-28, 5 and 1 of 9 districts inside the two bands; it files Harbour Entrance and North Arm. Ruled out by the data check on the slice nights: the maker's pair gives no difference between the depots (0.0000) against 0.3636 observed, where the fitted pairs give 0.3335.
+
+1. The re-sightings read as lifetimes (an interval-censored lognormal lifetime): 0.433 of counted slicks last 12 hours or more and Glasson Outer's share reported is 0.322, filing Avon Lane radar only, Brannock Deep radar only, Dunmore Lane weekly and Glasson Outer radar only. The patrol flight log rules it out: each find is a slick alive at the patrol's pass, so its checks time only the rest of its life; the falsification check predicts 14.97 hours for the 9.80 observed.
+2. A named vessel or a flight's oil taken as proof of oil: Brannock Deep 0.417 and Avon Lane 0.391 genuine, filing Brannock Deep radar only, Dunmore Lane weekly and Glasson Outer radar only. The data check rules it out: the shifted-date runs name vessels at 0.160 of Avon Lane's alerts where none can be the polluter, and 0.39 of the confirmed slicks have no named vessel.
+
+Ruled out as well: a naming rate of genuine slicks per sector in place of one for the record puts Fenwick Shoal's genuine share at 1.26 (1 named of 5 confirmed), which no share can be, and one rate for the record is not rejected (chi-square 8.76 on 6 degrees of freedom, p 0.19).

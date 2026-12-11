@@ -1,115 +1,198 @@
 #!/usr/bin/env python3
-"""task6/generator/world.py (Architecture 9): Institutional constants, Kansai wafer fab metadata,
-file names, distinct container timestamps, and frozen core.py date reconstruction for
-Setouchi Precision Photonics K.K. (SPP).
+"""task6/generator/world.py (Architecture 11): Institutional constants, Italian regional
+aerospace MRO metadata, file names, distinct container timestamps, and frozen core.py
+references for Veltro AeroPropulsion S.p.A. (VAP).
 """
 import datetime as dt
 import os
 import sys
-import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 import core  # noqa: E402
 
-ORG = "Setouchi Precision Photonics K.K."
-SHORT_ORG = "SPP"
-STANDARD_ID = "SPP-QA-2027"
-AS_OF = "2027-01-12"
+ORG = "Veltro AeroPropulsion S.p.A."
+SHORT_ORG = "VAP"
+STANDARD_ID = "VAP-WRP-2027"
+AS_OF = "2027-01-14"
 UTC = dt.timezone.utc
 
-LINES = list(core.LINES)  # ["AMA-06", "HIM-04", "KOB-03", "KYO-02", "NAR-07", "OSA-01", "SAK-05"]
-SEED = core.SEED          # 60901
+SEED = core.SEED  # 61101
+FLEETS = list(core.FLEETS)  # ["TOR-01", "MXP-02", "VCE-03", "BLQ-04", "GOA-05", "VRN-06", "TRS-07"]
+FLEET_NAMES = dict(core.FLEET_NAMES)
+S1_REGIMES = list(core.S1_REGIMES)  # ["STANDARD_CRUISE", "HIGH_THERMAL_CYCLE"]
+S1_STATES = list(core.S1_STATES)    # ["INTACT", "COATING_SPALL", "SUBSURFACE_CRACK"]
+MODULE_CLASSES = ["LP_COMPRESSOR_STD", "HP_TURBINE_HOT"]
+EXIT_OUTCOMES = ["LINE_CLEARED", "HEAVY_OVERHAUL", "OEM_LEASE_SWAP", "OPEN_AT_FREEZE"]
 
-LINE_META = {
-    "AMA-06": {"city": "Amagasaki", "legacy": "AMA-F", "site": "SITE-AMA", "hub": "KANSAI-SOUTH-LAB"},
-    "HIM-04": {"city": "Himeji",    "legacy": "HIM-D", "site": "SITE-HIM", "hub": "KANSAI-SOUTH-LAB"},
-    "KOB-03": {"city": "Kobe",      "legacy": "KOB-C", "site": "SITE-KOB", "hub": "KANSAI-NORTH-LAB"},
-    "KYO-02": {"city": "Kyoto",     "legacy": "KYT-B", "site": "SITE-KYT", "hub": "KANSAI-NORTH-LAB"},
-    "NAR-07": {"city": "Nara",      "legacy": "NAR-G", "site": "SITE-NAR", "hub": "KANSAI-SOUTH-LAB"},
-    "OSA-01": {"city": "Osaka",     "legacy": "OSK-A", "site": "SITE-OSK", "hub": "KANSAI-NORTH-LAB"},
-    "SAK-05": {"city": "Sakai",     "legacy": "SAK-E", "site": "SITE-SAK", "hub": "KANSAI-SOUTH-LAB"},
+# West-to-east Northern and Central Italian operator fleet metadata (non-alphabetical order)
+FLEET_META = {
+    "TOR-01": {
+        "name": "Torino",
+        "legacy": "IT-TORI",
+        "region": "Piemonte",
+        "hub_icao": "LIMF",
+        "engines_2027": 164,
+        "engines_draft": 158,
+        "bays": ["TOR-B1", "TOR-B2"],
+    },
+    "MXP-02": {
+        "name": "Milano-Malpensa",
+        "legacy": "IT-MALP",
+        "region": "Lombardia",
+        "hub_icao": "LIMC",
+        "engines_2027": 248,
+        "engines_draft": 240,
+        "bays": ["MXP-B1", "MXP-B2", "MXP-B3"],
+    },
+    "VCE-03": {
+        "name": "Venezia",
+        "legacy": "IT-VENE",
+        "region": "Veneto",
+        "hub_icao": "LIPZ",
+        "engines_2027": 192,
+        "engines_draft": 186,
+        "bays": ["VCE-B1", "VCE-B2"],
+    },
+    "BLQ-04": {
+        "name": "Bologna",
+        "legacy": "IT-BOLO",
+        "region": "Emilia-Romagna",
+        "hub_icao": "LIPE",
+        "engines_2027": 215,
+        "engines_draft": 224,
+        "bays": ["BLQ-B1", "BLQ-B2"],
+    },
+    "GOA-05": {
+        "name": "Genova",
+        "legacy": "IT-GENO",
+        "region": "Liguria",
+        "hub_icao": "LIMJ",
+        "engines_2027": 138,
+        "engines_draft": 145,
+        "bays": ["GOA-B1", "GOA-B2"],
+    },
+    "VRN-06": {
+        "name": "Verona",
+        "legacy": "IT-VERO",
+        "region": "Veneto",
+        "hub_icao": "LIPX",
+        "engines_2027": 151,
+        "engines_draft": 146,
+        "bays": ["VRN-B1", "VRN-B2"],
+    },
+    "TRS-07": {
+        "name": "Trieste",
+        "legacy": "IT-TRIE",
+        "region": "Friuli-Venezia Giulia",
+        "hub_icao": "LIPQ",
+        "engines_2027": 176,
+        "engines_draft": 168,
+        "bays": ["TRS-B1", "TRS-B2"],
+    },
 }
 
-LEGACY_TO_CANON = {v["legacy"]: k for k, v in LINE_META.items()}
-SITE_TO_CANON = {v["site"]: k for k, v in LINE_META.items()}
+CELL_META = {
+    "CELL-ALP": {
+        "name": "Alpine Engine Metallurgy Lab",
+        "legacy": "OEM-ALPN",
+        "region": "Trentino-Alto Adige",
+        "city": "Bolzano",
+    },
+    "CELL-PAD": {
+        "name": "Padana Rotor Teardown Cell",
+        "legacy": "OEM-PADA",
+        "region": "Emilia-Romagna",
+        "city": "Modena",
+    },
+    "CELL-ADR": {
+        "name": "Adriatic Hot-Section Lab",
+        "legacy": "OEM-ADRI",
+        "region": "Marche",
+        "city": "Ancona",
+    },
+}
+
+LEGACY_TO_CANON = {v["legacy"]: k for k, v in FLEET_META.items()}
+CELL_LEGACY_TO_CANON = {v["legacy"]: k for k, v in CELL_META.items()}
 
 PEOPLE = {
-    "vp_qa": "Kenji Takahashi",
-    "metrology": "Haruka Sato",
-    "inspection": "Daiki Watanabe",
-    "reliability": "Yumi Kobayashi",
-    "planning": "Takashi Nakamura",
-}
-
-ANALYZERS = [
-    (f"ICP-KA{a + 1:02d}", "KANSAI-NORTH-LAB") if a < 7 else (f"ICP-KB{a + 1:02d}", "KANSAI-SOUTH-LAB")
-    for a in range(14)
-]
-
-TECH_IDS = [
-    "MET-104", "MET-118", "MET-129", "MET-142", "MET-156",
-    "MET-203", "MET-219", "MET-234", "MET-248", "MET-261",
-]
-
-INSP_STATIONS = {
-    "AMA-06": ["VQC-AM1", "VQC-AM2", "VQC-AM3"],
-    "HIM-04": ["VQC-HM1", "VQC-HM2", "VQC-HM3"],
-    "KOB-03": ["VQC-KB1", "VQC-KB2", "VQC-KB3"],
-    "KYO-02": ["VQC-KY1", "VQC-KY2", "VQC-KY3"],
-    "NAR-07": ["VQC-NR1", "VQC-NR2", "VQC-NR3"],
-    "OSA-01": ["VQC-OS1", "VQC-OS2", "VQC-OS3"],
-    "SAK-05": ["VQC-SK1", "VQC-SK2", "VQC-SK3"],
+    "rel_dir": "Ornella Iannucci",
+    "ndi": "Virgilio Gravina",
+    "borescope": "Livio Trombetta",
+    "aog": "Pierluigi Rosselli",
+    "planning": "Giulietta Ficino",
 }
 
 FILES = {
-    "standard_pdf": "SPP-QA-2027_Line_Qualification_Standard.pdf",
-    "closeout_docx": "Q4_2026_Pre_Audit_Closeout_Summary.docx",
-    "assays": "lot_assay_readings_2024_2026.csv",
-    "cal_log": "analyzer_calibration_log_2024_2026.csv",
-    "roster": "production_batch_roster_2024_2026.csv",
-    "visual_qc": "visual_qc_inspections_2024_2026.csv",
-    "burnin_daily": "daily_burnin_faults_2024_2026.csv",
-    "load_hourly": "hourly_line_load_2024_2026.csv",
-    "ambient_hourly": "hourly_ambient_temp_2024_2026.csv",
-    "prod_plan": "production_plan_2027.xlsx",
-    "schedules": "operating_schedules_2027.xlsx",
-    "ref_ambient": "reference_ambient_2027.csv",
-    "crosswalk": "line_code_crosswalk.csv",
-    "dist_spend": "cleanroom_consumables_spend_2024_2026.csv",
-    "dist_training": "operator_training_certifications_2026.csv",
+    "charter_pdf": "VAP_WRP_2027_Charter.pdf",
+    "minutes_docx": "board_warranty_committee_minutes_nov2026.docx",
+    "crosswalk": "fleet_code_crosswalk.csv",
+    "oem_ref": "oem_teardown_reference_2024_2026.csv",
+    "ndi_comm": "blade_ndi_telemetry_2024_2026.csv",
+    "work_orders": "borescope_work_orders_2024_2026.csv",
+    "audit_results": "borescope_audit_results_2024_2026.csv",
+    "aog_ledger": "aog_fault_resolution_2024_2026.csv",
+    "plan_xlsx": "fleet_operating_plan_2027.xlsx",
+    "dist_fuel": "jet_fuel_and_lubricant_index_2024_2026.csv",
+    "dist_weather": "regional_airfield_weather_2024_2026.csv",
+    "dist_haulage": "spare_engine_transport_tariffs_2024_2026.xlsx",
 }
 
-GOLDEN_FILE = "spp_2027_line_qualification.xlsx"
+GOLDEN_CSV = "vap_2027_reserve_allocation.csv"
+GOLDEN_XLSX = "vap_2027_warranty_reserve_model.xlsx"
 
-# Distinct realistic per-file timestamps (all pack exports strictly <= AS_OF 2027-01-12)
-PDF_STAMP = ("SPP-QA-2027_Line_Qualification_Standard.pdf", PEOPLE["vp_qa"], dt.datetime(2026, 11, 18, 9, 24, 15, tzinfo=UTC))
+# Distinct realistic per-file container stamps (pack <= AS_OF 2027-01-14; golden > AS_OF)
+PDF_STAMP = (
+    FILES["charter_pdf"],
+    PEOPLE["rel_dir"],
+    dt.datetime(2026, 11, 17, 9, 28, 14, tzinfo=UTC),
+)
+# Word timestamps require whole minutes (:00Z)
 DOCX_STAMP = (
-    FILES["closeout_docx"], PEOPLE["vp_qa"], PEOPLE["vp_qa"],
-    "2027-01-08T08:14:00Z", "2027-01-08T11:37:00Z",
+    FILES["minutes_docx"],
+    PEOPLE["rel_dir"],
+    PEOPLE["planning"],
+    "2026-11-25T15:10:00Z",
+    "2026-11-25T18:34:00Z",
 )
 OFFICE_STAMPS = [
-    (FILES["prod_plan"], PEOPLE["planning"], PEOPLE["planning"], "2026-11-04T07:45:00Z", "2026-12-19T14:28:11Z"),
-    (FILES["schedules"], PEOPLE["reliability"], PEOPLE["planning"], "2026-11-11T09:12:00Z", "2026-12-22T16:09:44Z"),
+    (
+        FILES["plan_xlsx"],
+        PEOPLE["planning"],
+        PEOPLE["rel_dir"],
+        "2026-11-04T08:42:00Z",
+        "2026-12-17T14:19:33Z",
+    ),
+    (
+        FILES["dist_haulage"],
+        PEOPLE["aog"],
+        PEOPLE["aog"],
+        "2026-10-12T10:15:00Z",
+        "2026-12-22T11:47:18Z",
+    ),
 ]
-GOLDEN_STAMP = (
-    GOLDEN_FILE, PEOPLE["vp_qa"], PEOPLE["planning"],
-    "2027-01-13T10:18:00Z", "2027-01-14T16:42:19Z",
+GOLDEN_XLSX_STAMP = (
+    GOLDEN_XLSX,
+    PEOPLE["planning"],
+    PEOPLE["rel_dir"],
+    "2027-01-15T10:18:00Z",
+    "2027-01-16T16:12:37Z",
 )
+GOLDEN_EXPORTED = {
+    GOLDEN_CSV: dt.datetime(2027, 1, 16, 16, 4, 21, tzinfo=UTC),
+}
 
 EXPORTED = {
-    FILES["crosswalk"]:      dt.datetime(2026, 10, 29, 6, 15, 10, tzinfo=UTC),
-    FILES["ref_ambient"]:    dt.datetime(2026, 11, 26, 7, 42, 33, tzinfo=UTC),
-    FILES["dist_training"]:  dt.datetime(2027, 1, 4, 8, 19, 47, tzinfo=UTC),
-    FILES["dist_spend"]:     dt.datetime(2027, 1, 5, 10, 5, 22, tzinfo=UTC),
-    FILES["cal_log"]:        dt.datetime(2027, 1, 6, 9, 31, 14, tzinfo=UTC),
-    FILES["assays"]:         dt.datetime(2027, 1, 7, 11, 48, 52, tzinfo=UTC),
-    FILES["roster"]:         dt.datetime(2027, 1, 8, 6, 53, 29, tzinfo=UTC),
-    FILES["visual_qc"]:      dt.datetime(2027, 1, 9, 8, 12, 41, tzinfo=UTC),
-    FILES["burnin_daily"]:   dt.datetime(2027, 1, 10, 7, 26, 18, tzinfo=UTC),
-    FILES["load_hourly"]:    dt.datetime(2027, 1, 11, 5, 44, 36, tzinfo=UTC),
-    FILES["ambient_hourly"]: dt.datetime(2027, 1, 11, 13, 17, 5, tzinfo=UTC),
+    FILES["crosswalk"]:     dt.datetime(2026, 10, 19, 11, 24, 18, tzinfo=UTC),
+    FILES["dist_fuel"]:     dt.datetime(2027, 1, 3, 13, 41, 29, tzinfo=UTC),
+    FILES["dist_weather"]:  dt.datetime(2027, 1, 4, 10, 19, 44, tzinfo=UTC),
+    FILES["oem_ref"]:       dt.datetime(2027, 1, 5, 14, 52, 11, tzinfo=UTC),
+    FILES["ndi_comm"]:      dt.datetime(2027, 1, 6, 16, 23, 47, tzinfo=UTC),
+    FILES["work_orders"]:   dt.datetime(2027, 1, 7, 11, 38, 15, tzinfo=UTC),
+    FILES["audit_results"]: dt.datetime(2027, 1, 8, 15, 7, 36, tzinfo=UTC),
+    FILES["aog_ledger"]:    dt.datetime(2027, 1, 10, 12, 54, 9, tzinfo=UTC),
 }
 
 START_DATE = dt.date(2024, 1, 1)
@@ -117,26 +200,3 @@ START_DATE = dt.date(2024, 1, 1)
 
 def day_to_iso(day_idx):
     return (START_DATE + dt.timedelta(days=int(day_idx))).isoformat()
-
-
-def reconstruct_step1_epoch_bounds():
-    """Replay the opening 14-analyzer epoch boundary loop on a fresh SEED+1 RNG
-    so epoch_starts and read_day match core.simulate_step1 bit-for-bit without editing core.py.
-    """
-    rng = np.random.default_rng(SEED + 1)
-    n_analyzers = 14
-    n_days = 1096
-    epoch_starts = []
-    epoch_analyzer = []
-    anl_epoch_bounds = []
-    for a in range(n_analyzers):
-        bounds = [0]
-        cur = int(rng.integers(10, 24))
-        while cur < n_days:
-            bounds.append(cur)
-            cur += int(rng.integers(16, 28))
-        anl_epoch_bounds.append(np.array(bounds, dtype=int))
-        for b in bounds:
-            epoch_starts.append(b)
-            epoch_analyzer.append(a)
-    return np.array(epoch_starts, dtype=int), np.array(epoch_analyzer, dtype=int), anl_epoch_bounds

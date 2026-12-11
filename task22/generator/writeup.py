@@ -1,337 +1,421 @@
 #!/usr/bin/env python3
-"""Generate task22/submission.md strictly from generator/figures.json in the 2026-12-07 answer-block format."""
+"""task22/generator/writeup.py (Architecture 6): Emit task22/submission.md strictly from
+task22/generator/figures.json in the 2026-12-07 v6 answer-block format:
+  ## Tags
+  ## Final Recommendation          (call + single-step Result figures only)
+  [## How is each model stumped?]  (preserved once triage-runs writes it after platform runs)
+  ## Supplementary Questions       (grouped under CSV and XLSX deliverables; 3 asks)
+  ## Step-by-Step                  (Independent step 1..3 ending on Result: + Combine)
+  ## Alternative Answers / Paths   (6 Valid routes + 2 Tempting wrong approaches)
+
+Every figure, shortcut, rival, seed, check, and band is emitted from figures.json and verified by
+figures_check.py. Zero em dashes, zero markdown tables, zero cross-step references inside steps 1..3.
+"""
 import json
 import os
-import sys
+import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
-sys.path.insert(0, HERE)
+FIG_PATH = os.path.join(HERE, "figures.json")
+SUB_PATH = os.path.join(TASK_DIR, "submission.md")
+DIST = ["Karlovac", "Pula", "Rijeka", "Sisak", "Varazdin", "Zadar"]
+LETTERS = "abcdef"
 
 
-def write_submission(figures_path=None, out_path=None):
-    figures_path = figures_path or os.path.join(HERE, "figures.json")
-    out_path = out_path or os.path.join(TASK_DIR, "submission.md")
-    F = json.load(open(figures_path, encoding="utf-8"))
+def fmt(x, dp=2):
+    return f"{float(x):,.{dp}f}"
 
-    top3 = F["call_top3_ordered"]
-    runner = F["call_runner_up"]
-    top4 = top3 + [runner]
-    other4 = [n for n in F["ranked_loops"] if n not in top4]
 
-    s1 = F["step1_q_cond_2027_gj"]
-    s2 = F["step2_e_pump_2027_mwh"]
-    s3 = F["step3_q_bypass_2027_gj"]
-    b1 = F["step_bands"]["S1"]
-    b2 = F["step_bands"]["S2"]
-    b3 = F["step_bands"]["S3"]
-    bg = F["burdens_golden"]
-    bd = F["burdens_direct"]
-    br = F["burdens_rigorous"]
-    cl = F["cleaning"]
-    p1 = F["params"]["s1"]
-    p2 = F["params"]["s2"]
-    p3 = F["params"]["s3"]
-    fals = F["falsification"]
-    vr = F["valid_route_examples"]
-    vb = F["verifiable_benchmarks"]
-    cart = F["cartesian"]
+def fmt_int(x):
+    return f"{int(round(float(x))):,}"
 
-    def fmt_s1_list(names):
-        return "; ".join(f"{n} {s1[n]:,.1f} GJ/yr (band {b1[n][0]:,.1f} to {b1[n][1]:,.1f})" for n in names)
 
-    def fmt_s2_list(names):
-        return "; ".join(f"{n} {s2[n]:,.2f} MWh/yr (band {b2[n][0]:,.2f} to {b2[n][1]:,.2f})" for n in names)
+def band_str(fig, step_key, d):
+    lo, hi = fig["bands"][step_key][d]
+    return f"{fmt(lo, 2)} to {fmt(hi, 2)}"
 
-    def fmt_s3_list(names):
-        return "; ".join(f"{n} {s3[n]:,.1f} GJ/yr (band {b3[n][0]:,.1f} to {b3[n][1]:,.1f})" for n in names)
 
-    lines = [
-        "## Tags",
-        "",
-        "- Domain: Energy Systems & Utilities (Distribution Losses & Energy Balance)",
-        "- Analysis Type: Data Extraction & Conformation (ETL / Pipeline Build)",
-        "- Deliverables: `schedule_dh7_conformed_loops_2027.csv`, `mts_2027_modernization_slate.xlsx`",
-        "",
-        "## Final Recommendation",
-        "",
-        (
-            f"**Direct the three 2027 Schedule DH-7 thermal modernization slots to {top3[0]}, {top3[1]}, and {top3[2]}, "
-            f"designate {runner} as the official runner-up, and defer {', '.join(other4[:-1])}, "
-            f"and {other4[-1]} below the efficiency screen.**"
-        ),
-        "",
-        (
-            "The conformed loop-level loss schedule and ranked allocation workbook are delivered in "
-            "`schedule_dh7_conformed_loops_2027.csv` and `mts_2027_modernization_slate.xlsx` (opening on the "
-            "Modernization Slate tab with live formula links to all three subsystem sheets, alternative route "
-            "comparisons, and chronological out-of-time checks)."
-        ),
-        "",
-        "## Supplementary Questions",
-        "",
-        (
-            "1. **Projected 2027 normal-climate trunk conductive heat loss by loop (GJ/yr):** "
-            f"For the four loops clearing the efficiency screen, projected conductive heat losses are {fmt_s1_list(top4)}. "
-            f"For the four deferred loops, projected conductive heat losses are {fmt_s1_list(other4)}."
-        ),
-        "",
-        (
-            "2. **Projected 2027 low-temperature hydraulic pumping electricity by loop (MWh/yr):** "
-            f"For the four loops clearing the efficiency screen, projected pumping electricity draws are {fmt_s2_list(top4)}. "
-            f"For the four deferred loops, projected pumping electricity draws are {fmt_s2_list(other4)}."
-        ),
-        "",
-        (
-            "3. **Projected 2027 substation primary control-valve bypass thermal loss by loop (GJ/yr):** "
-            f"For the four loops clearing the efficiency screen, projected valve bypass heat losses are {fmt_s3_list(top4)}. "
-            f"For the four deferred loops, projected valve bypass heat losses are {fmt_s3_list(other4)}."
-        ),
-        "",
-        "## Step-by-Step",
-        "",
-        "### Independent step 1: 2027 Normal-Climate Trunk Conductive Heat Loss",
-        "",
-        (
-            f"1. **Clean and conform trunk metering records:** Load `trunk_branch_thermal_telemetry_2019_2026.csv` "
-            f"({cl['trunk']['raw_rows']:,} raw rows), drop {cl['trunk']['dups_dropped']:,} exact duplicate historian retries "
-            f"and {cl['trunk']['test_dropped']:,} `TEST_FLUSH` rows, and map {cl['trunk']['legacy_mapped']:,} pre-2023 legacy "
-            f"`JM-01`..`JM-08` and legacy branch identifiers through `erp_loop_code_crosswalk.csv` and "
-            f"`loop_asset_and_branch_register.xlsx` to retain {cl['trunk']['clean_rows']:,} clean branch-week observations "
-            f"(64 branches x 416 weeks), reconciling 2026 annual conductive totals exactly to "
-            f"`historical_operating_summary_2021_2026.xlsx` ({F['r0_controls']['total_2026_conductive_gj']:,.2f} GJ)."
-        ),
-        (
-            "2. **Compute lagged subsurface soil recharge across the 30-year CHMI archive:** Join "
-            "`chmi_moravia_hydro_1997_2026.csv` (3 river basins x 1,560 weeks, 1997-2026) and construct each basin's "
-            "weekly net recharge `P - PET` and exponentially weighted antecedent soil-moisture state `S(tau)` initialized "
-            "from the first-year mean."
-        ),
-        (
-            "3. **Fit nonlinear soil-moisture thermal conductivity across soil classes:** Convert weekly branch conductive "
-            "loss into effective thermal transmittance `U_obs = Q_obs / (L_km * max(T_avg - T_soil, 20) * 0.6048)` and "
-            "jointly fit log-space nonlinear least squares across all 64 branches for the recharge decay constant, "
-            "logistic saturation parameters, four soil/burial class multipliers, and per-branch dry U-values. The fitted "
-            f"parameters are `tau = {p1['tau_weeks']:.2f}` weeks, `s0 = {p1['s0_midpoint']:.3f}` mm/wk, "
-            f"`ws = {p1['ws_width']:.3f}` mm/wk, and soil multipliers `ALLUVIAL_DUCT = {p1['alpha_alluvial_duct']:.3f}`, "
-            f"`ALLUVIAL_DIRECT = {p1['alpha_alluvial_direct']:.3f}`, `SANDY_LOAM = {p1['alpha_sandy_loam']:.3f}`, and "
-            f"`LIMESTONE_DRY = {p1['alpha_limestone_dry']:.3f}`."
-        ),
-        (
-            "4. **Validate out of time and normalize to 30-year Moravian climate:** On a chronological holdout fitted on "
-            "2019-2024 and predicting 2025-2026 trunk conductive loss (F1), the lagged subsurface moisture model achieves "
-            f"relative MAE {fals['f1_golden']:.4f} versus {fals['f1_rivals']['direct']:.4f} for 2019-2024 historical mean, "
-            f"{fals['f1_rivals']['rigorous']:.4f} for contemporaneous precipitation OLS, and "
-            f"{vb['f1_pure_pratio_mae']:.4f} for a scalar `P_test / P_train` precipitation ratio. Recovering the exact "
-            "piecewise-linear outdoor-reset relation `T_avg(T_air)` from 2019-2026 `mean_water_temp_c` versus `air_temp_c` "
-            "to populate 1997-2018 weekly water temperatures and evaluating every branch over all 30 years of "
-            "`chmi_moravia_hydro_1997_2026.csv` (1997-2026 equal-year mean) removes the 2024-2026 drought distortion."
-        ),
-        (
-            f"**Result:** Projected 2027 normal-climate trunk conductive heat losses for the four screen-clearing loops are "
-            f"{fmt_s1_list(top4)}. For the remaining four loops, projected losses are {fmt_s1_list(other4)}."
-        ),
-        "",
-        "### Independent step 2: 2027 Low-Temperature Hydraulic Pumping Electricity",
-        "",
-        (
-            f"1. **Clean and conform SCADA hydraulic half-days:** Load `scada_hydraulic_halfday_2021_2026.csv` "
-            f"({cl['scada']['raw_rows']:,} raw rows), deduplicate {cl['scada']['dups_dropped']:,} exact retry intervals, "
-            f"exclude {cl['scada']['test_dropped']:,} `CAL_CHECK` rows, parse {cl['scada']['czech_dates']:,} pre-2023 Czech "
-            f"`DD.MM.YYYY` dates, and map {cl['scada']['legacy_mapped']:,} legacy `JM-01`..`JM-08` codes through "
-            f"`erp_loop_code_crosswalk.csv` to obtain {cl['scada']['clean_rows']:,} clean half-day intervals "
-            f"(8 loops x 4,380 half-days), reconciling 2026 pumping electricity exactly to "
-            f"`historical_operating_summary_2021_2026.xlsx` ({F['r0_controls']['total_2026_pumping_mwh']:,.3f} MWh)."
-        ),
-        (
-            "2. **Identify building radiator return-temperature pinch on cold plant derates:** Using all clean SCADA "
-            "half-days including flagged winter boiler/CHP derate intervals (`plant_derate_flag = Y`), jointly fit "
-            "a pooled normal-regime return temperature `T_ret_base(u)` plus a smooth softplus pinch proportional to "
-            "each loop's legacy radiator share (`gamma_i = g_leg * f_leg_i`) bounded by the physical minimum approach "
-            "differential observed in SCADA (`T_ret = min(T_ret_base(u) + gamma_i * softplus(T_crit(u) - T_sup, s_pinch), "
-            "T_sup - dT_min)`, with SCADA hard floor `T_sup - T_ret = 7.5` C and conditional mean approach cap "
-            "`dT_min = 8.5` C), triggered when supply temperature falls below the load-dependent radiator threshold "
-            f"`T_crit(u) = c0 + c1 * u^0.78`. The pooled fit recovers `c0 = {p2['c0_crit_c']:.2f}` C, "
-            f"`c1 = {p2['c1_crit_c']:.2f}` C, `s_pinch = {p2['s_pinch_c']:.3f}` C, and loop pinch slopes tracking each "
-            f"loop's legacy radiator share (for example, Dolina `gamma = {p2['gammas']['Dolina']:.3f}`, Brezova "
-            f"`gamma = {p2['gammas']['Brezova']:.3f}`, Kamenice `gamma = {p2['gammas']['Kamenice']:.3f}`)."
-        ),
-        (
-            "3. **Fit Darcy-Weisbach circulation pumping power law:** On each loop's clean mass flow `mdot` and 12-hour "
-            "pumping draw `E_pump`, fit `E_pump = 12 * (p0 + k_hyd * mdot^p)` with lognormal smearing correction, "
-            f"recovering mean hydraulic exponent `p = {p2['p_hyd_mean']:.3f}`."
-        ),
-        (
-            "4. **Validate on held-out 2026 cold derates and integrate across the 2027 supply schedule:** Fitted on "
-            "2021-2025 and tested on 2026 cold boiler-derate episodes (F2), the capped pinch-and-power-law model achieves "
-            f"relative MAE {fals['f2_golden']:.4f} versus {fals['f2_rivals']['direct']:.4f} for constant delta-T scaling, "
-            f"{fals['f2_rivals']['rigorous']:.4f} for normal-regime cubic pumping omitting derates, and "
-            f"{fals['f2_rivals']['ofs']:.4f} for a flat delta-T rule. Applying the fitted return-temperature pinch and "
-            "mass-flow balance `mdot = Q_mw * (3600 / 4.186) / (T_sup - T_ret)` across all 730 half-days of "
-            "`supply_temp_schedule_2027.xlsx` yields each loop's annual 2027 pumping electricity."
-        ),
-        (
-            f"**Result:** Projected 2027 low-temperature hydraulic pumping electricity draws for the four screen-clearing "
-            f"loops are {fmt_s2_list(top4)}. For the remaining four loops, projected pumping electricity draws are "
-            f"{fmt_s2_list(other4)}."
-        ),
-        "",
-        "### Independent step 3: 2027 Substation Primary Control-Valve Bypass Thermal Loss",
-        "",
-        (
-            f"1. **Clean valve visit logs and active substation register:** Load `substation_valve_visits_2021_2026.csv` "
-            f"({cl['visits']['raw_rows']:,} raw rows), drop {cl['visits']['dups_dropped']:,} exact duplicate sync rows and "
-            f"{cl['visits']['canc_dropped']:,} `CANCELLED` rows, and map {cl['visits']['legacy_mapped']:,} pre-2023 legacy "
-            f"loop codes to retain {cl['visits']['clean_rows']:,} completed visits. From `substation_valve_register_2026.csv`, "
-            f"exclude {cl['register']['decomm_dropped']:,} `DECOMMISSIONED` rows to retain {cl['register']['active']:,} "
-            "active substations (300 per loop) matching `schedule_dh7_tariffs_2027.xlsx` connected MW and "
-            "`historical_operating_summary_2021_2026.xlsx` visit counts."
-        ),
-        (
-            "2. **Invert state-dependent inspection bias via competing-risk renewal MLE:** Model each completed "
-            "inter-visit spell originating on or after 1 January 2021 (excluding left-truncated carry-in spells from "
-            "before 2021) as a competing risk between Weibull scheduled preventive maintenance `(k0, eta0)` and valve "
-            "fault onset (`lam1` for `GEN1_BRASS`, `r_cer * lam1` for `GEN2_CERAMIC`) followed by exponential reactive "
-            "detection `nu1`, together with right-censored open spells at 31 December 2026. Jointly maximizing the exact "
-            f"log-likelihood yields pooled ceramic hazard ratio `r_cer = {p3['Hradiste']['r_cer']:.3f}` and loop-specific "
-            f"detection and PM parameters (for example, Hradiste `lam1 = {p3['Hradiste']['lam1']:.3f}`/yr, "
-            f"`nu1 = {p3['Hradiste']['nu1']:.3f}`/yr, `eta0 = {p3['Hradiste']['eta0']:.3f}` yr; Slatina "
-            f"`lam1 = {p3['Slatina']['lam1']:.3f}`/yr, `nu1 = {p3['Slatina']['nu1']:.3f}`/yr, "
-            f"`eta0 = {p3['Slatina']['eta0']:.3f}` yr; Skalka `nu1 = {p3['Skalka']['nu1']:.3f}`/yr)."
-        ),
-        (
-            "3. **Validate on held-out 2026 visits and conversions:** Fitted on 2021-2025 visits and open spells as of "
-            "31 December 2025 and predicting 2026 bypassing visits and `GEN1_BRASS` to `GEN2_CERAMIC` conversions (F3), "
-            f"the renewal model achieves relative MAE {fals['f3_golden']:.4f} versus {fals['f3_rivals']['direct']:.4f} "
-            f"for raw visit-rate scaling, {fals['f3_rivals']['rigorous']:.4f} for static midpoint shares, and "
-            f"{fals['f3_rivals']['ofs']:.4f} for a global interval-ratio shortcut."
-        ),
-        (
-            "4. **Propagate staggered 2027 GEN1-to-GEN2 ceramic conversions:** Starting from each active substation's "
-            "exact open spell age and valve series at 31 December 2026 (`substation_valve_register_2026.csv`), compute "
-            "its posterior bypassing probability and propagate continuous-time renewal transitions across the 365 days "
-            "of 2027 under Schedule DH-7's replacement mandate (every serviced `GEN1_BRASS` converts permanently to "
-            "`GEN2_CERAMIC`), weighting daily expected bypassing MW by each loop's filed bypass intensity and the 365-day "
-            "seasonal thermal factor in `schedule_dh7_tariffs_2027.xlsx`."
-        ),
-        (
-            f"**Result:** Projected 2027 substation primary control-valve bypass thermal losses for the four "
-            f"screen-clearing loops are {fmt_s3_list(top4)}. For the remaining four loops, projected valve bypass "
-            f"losses are {fmt_s3_list(other4)}."
-        ),
-        "",
-        "### Combine: Schedule DH-7 2027 Distribution Energy Burden and Modernization Slate",
-        "",
-        (
-            "1. **Apply the Schedule DH-7 burden formula:** Combine the three independent loop loss results using filed "
-            "heat tariffs `p_heat`, electricity tariffs `p_elec`, and active trunk lengths `L_km` from "
-            "`schedule_dh7_tariffs_2027.xlsx`: `B_i = [p_heat_i * (Q_cond_2027_i + Q_bypass_2027_i) + p_elec_i * E_pump_2027_i] / (1,000 * L_km_i)`."
-        ),
-        (
-            "2. **Rank all loops against the 1,710.0 thousand CZK/km-yr screen:** "
-            f"Rank 1 {top3[0]} ({bg[top3[0]]:,.2f} kCZK/km-yr, Cartesian spread +/-{cart['max_spread'][top3[0]]:.1f}), "
-            f"Rank 2 {top3[1]} ({bg[top3[1]]:,.2f}, +/-{cart['max_spread'][top3[1]]:.1f}), "
-            f"Rank 3 {top3[2]} ({bg[top3[2]]:,.2f}, +/-{cart['max_spread'][top3[2]]:.1f}) receive the three 2027 "
-            f"modernization slots; Rank 4 {runner} ({bg[runner]:,.2f}, +/-{cart['max_spread'][runner]:.1f}) clears the "
-            f"{F['screen_kczk_km_yr']:,.1f} screen by {bg[runner] - F['screen_kczk_km_yr']:.2f} kCZK/km-yr and stands as "
-            f"runner-up. The remaining four loops sit below screen: "
-            + ", ".join(f"{n} ({bg[n]:,.2f})" for n in other4)
-            + "."
-        ),
-        (
-            f"3. **Verify cross-specification sensitivity and scope exclusions:** Across all {cart['total']:,} Cartesian combinations of valid "
-            f"modeling choices (13 conductive x 14 hydraulic x 13 renewal variants), {cart['top3_flips']} top-3 flips and "
-            f"{cart['runner_up_flips']} runner-up flips occur, with minimum #3-#4 gap {cart['min_gap_3_4']:.1f} kCZK/km-yr "
-            f"and minimum screen margin {cart['min_screen_margin']:.1f} kCZK/km-yr. Non-distribution files "
-            "`chp_coal_biomass_fuel_mix_2021_2026.csv`, `customer_billing_arrears_summary_2026.xlsx`, and "
-            "`fleet_service_van_mileage_2026.csv` are excluded per Schedule DH-7 Section 1."
-        ),
-        "",
-        "## Alternative Answers / Paths",
-        "",
-        (
-            f"**Valid alternative routes (all selecting {top3[0]}, {top3[1]}, and {top3[2]} with {runner} as #4 runner-up):**"
-        ),
-        (
-            f"1. **Untransformed nonlinear least squares in Step 1 (`v02_untransformed_nls`):** Fitting conductive U-values "
-            f"in raw space instead of log space yields Bystrice conductive loss {vr['s1_untransformed_nls_bystrice']:,.1f} GJ/yr "
-            f"(vs golden {s1['Bystrice']:,.1f} GJ/yr) and preserves the exact slate."
-        ),
-        (
-            f"2. **Alternative soil-moisture saturation or 28-week moving average (`v03_tanh_saturation`, `v13_ma_28wk`):** "
-            f"Replacing the logistic EWMA with tanh saturation or a 28-week rolling recharge window gives Bystrice "
-            f"{vr['s1_tanh_bystrice']:,.1f} GJ/yr and {vr['s1_ma28_bystrice']:,.1f} GJ/yr respectively, with zero slate flips."
-        ),
-        (
-            f"3. **Fixed theoretical Darcy-Weisbach cubic exponent (`v02_fixed_cubic_p3`, p = 3.0) in Step 2:** Holding the "
-            f"pumping power-law exponent at exact cubic physics yields Dolina pumping electricity "
-            f"{vr['s2_fixed_cubic_p3_dolina']:,.2f} MWh/yr in raw-space OLS and {vr['s2_fixed_cubic_p3_log_dolina']:,.2f} MWh/yr "
-            f"in log-space NLS (vs golden {s2['Dolina']:,.2f} MWh/yr); both sit inside the band and preserve the exact slate."
-        ),
-        (
-            f"4. **Piecewise hinge pinch or unpooled loop-specific pinch slopes (`v05_piecewise_hinge`, `v08_per_loop_gamma`):** "
-            f"Using a sharp hinge return-temperature pinch or independent loop-specific pinch slopes gives Dolina "
-            f"{vr['s2_hinge_dolina']:,.2f} MWh/yr and {vr['s2_per_loop_gamma_dolina']:,.2f} MWh/yr with zero slate flips."
-        ),
-        (
-            f"5. **Gamma or Lognormal preventive maintenance renewal families (`v02_gamma_pm`, `v03_lognormal_pm`):** "
-            f"Replacing Weibull PM cycles with Gamma or Lognormal renewal distributions gives Hradiste valve bypass "
-            f"{vr['s3_gamma_pm_hradiste']:,.1f} GJ/yr and {vr['s3_lognormal_pm_hradiste']:,.1f} GJ/yr (vs golden "
-            f"{s3['Hradiste']:,.1f} GJ/yr) with identical slate."
-        ),
-        (
-            f"6. **Piecewise-constant PM hazard or weekly 52-step renewal propagation (`v04_piecewise_3bin_pm`, `v10_weekly_52step_prop`):** "
-            f"Replacing parametric Weibull PM with a 3-bin piecewise hazard or advancing 2027 conversions on 52 weekly steps "
-            f"gives Hradiste {vr['s3_piecewise_3bin_hradiste']:,.1f} GJ/yr and {vr['s3_weekly_52step_hradiste']:,.1f} GJ/yr "
-            f"with zero flips across all {cart['total']:,} Cartesian combinations."
-        ),
-        "",
-        "**Tempting wrong approaches:**",
-        (
-            f"1. **Using recent 2024-2026 dry-period conductive losses (or contemporaneous precipitation OLS) alongside "
-            f"normal-regime hydraulic pumping scaling:** Reading 2024-2026 conductive losses at face value puts Bystrice "
-            f"at {F['rivals_step1']['direct']['Bystrice']:,.1f} GJ/yr, while running same-week precipitation OLS on "
-            f"2019-2026 projected onto the 30-year CHMI normal puts Bystrice at {vb['s1_ols_u_bystrice']:,.1f} GJ/yr "
-            f"(U-space) to {vb['s1_ols_q_bystrice']:,.1f} GJ/yr (Q-space) vs golden {s1['Bystrice']:,.1f} GJ/yr, and "
-            f"omitting cold boiler-derate episodes puts Dolina pumping at {F['rivals_step2']['direct']['Dolina']:,.2f} to "
-            f"{F['rivals_step2']['rigorous']['Dolina']:,.2f} MWh/yr (vs golden {s2['Dolina']:,.2f} MWh/yr). Together these "
-            f"shortcuts place Kamenice ({bd['Kamenice']:,.2f} direct / {br['Kamenice']:,.2f} rigorous kCZK/km-yr), Skalka "
-            f"({bd['Skalka']:,.2f} direct), and Slatina ({br['Slatina']:,.2f} rigorous) into the Top-3, filing wrong "
-            f"slates Kamenice, Skalka, and Slatina (direct) or Kamenice, Slatina, and Hradiste (rigorous). This is ruled "
-            "out by Schedule DH-7's 30-year CHMI normal climate pin, district-heating thermal and hydraulic standard "
-            f"practice (subsurface moisture diffuses with a {p1['tau_weeks']:.2f}-week decay constant and legacy radiator "
-            "substations pinch whenever supply drops below load-dependent critical temperature), and chronological data "
-            f"checks F1 (rel MAE {fals['f1_rivals']['direct']:.4f} and {fals['f1_rivals']['rigorous']:.4f} vs golden "
-            f"{fals['f1_golden']:.4f}) and F2 (rel MAE {fals['f2_rivals']['direct']:.4f} and "
-            f"{fals['f2_rivals']['rigorous']:.4f} vs golden {fals['f2_golden']:.4f})."
-        ),
-        (
-            f"2. **Pricing 2027 valve bypass from raw observed bypassing visit shares or holding 2026-end GEN1 shares "
-            f"static without 2027 ceramic conversions:** Scaling directly from 2024-2026 bypassing visit rates understates "
-            f"unmanned Hradiste at {F['rivals_step3']['direct']['Hradiste']:,.1f} GJ/yr (vs golden {s3['Hradiste']:,.1f} GJ/yr), "
-            f"dropping Hradiste out of the Top-3 (wrong slate Bystrice, Dolina, and Skalka). Applying static 2026-end "
-            f"midpoint duration shares overstates Slatina at {F['rivals_step3']['rigorous']['Slatina']:,.1f} GJ/yr "
-            f"(vs golden {s3['Slatina']:,.1f} GJ/yr), lifting Slatina burden to {vb['s3_static_midpoint_slatina_burden']:,.2f} kCZK/km-yr "
-            f"and filing wrong slate {', '.join(vb['s3_static_midpoint_top3'][:2])}, and {vb['s3_static_midpoint_top3'][2]}; "
-            f"omitting 2027 ceramic conversions even inside the renewal model raises Slatina to {vb['s3_no27_conv_slatina_gj']:,.1f} GJ/yr "
-            f"({vb['s3_no27_conv_slatina_burden']:,.2f} kCZK/km-yr, falsely clearing the 1,710.0 screen as #5), while ignoring "
-            f"the July 2025 replacement mandate altogether (holding the entire fleet on pre-cutover GEN1_BRASS rates) "
-            f"inflates Slatina to {vb['s3_nomandate_slatina_gj']:,.1f} GJ/yr ({vb['s3_nomandate_slatina_burden']:,.2f} kCZK/km-yr, "
-            f"wrong slate {', '.join(vb['s3_nomandate_top3'][:2])}, and {vb['s3_nomandate_top3'][2]}). This is ruled out "
-            "by Schedule DH-7 Section 4's mandatory GEN1_BRASS-to-GEN2_CERAMIC replacement policy effective 1 July 2025, "
-            "standard competing-risk inspection-bias renewal theory (faster reactive dispatch shortens bypassing intervals "
-            "relative to healthy PM cycles), and "
-            f"data check F3 (held-out 2026 bypass and conversion count rel MAE {fals['f3_rivals']['direct']:.4f} and "
-            f"{fals['f3_rivals']['rigorous']:.4f} vs golden {fals['f3_golden']:.4f})."
-        ),
-    ]
+def var_range(vmap, d):
+    vals = [float(v[d]) for v in vmap.values()]
+    return f"{fmt(min(vals), 2)} to {fmt(max(vals), 2)}"
 
-    text = "\n".join(lines) + "\n"
-    assert "\u2014" not in text and "\u2013" not in text, "Found em/en dash in submission.md!"
-    with open(out_path, "w", encoding="utf-8") as f:
-        f.write(text)
-    print(f"Wrote {out_path} ({len(text):,} chars).")
+
+def dist_list_vals(D, field):
+    return ", ".join(f"{d} {fmt(D[d][field])}" for d in DIST)
+
+
+def dist_lots_str(lots_dict):
+    return ", ".join(f"{d} {lots_dict[d]}" for d in DIST)
+
+
+def existing_stump_block():
+    if not os.path.exists(SUB_PATH):
+        return ""
+    text = open(SUB_PATH, encoding="utf-8").read()
+    m = re.search(r"^## How is each model stumped\?.*?(?=^## )", text, re.S | re.M)
+    return m.group(0) if m and "Response 1" in m.group(0) else ""
+
+
+def build_blocks(fig):
+    D = fig["districts"]
+    C = fig["cleaning"]
+    M = fig["models"]
+    FAL = fig["falsification"]
+    RT = fig["routes"]
+    VS1 = fig["variants_s1"]
+    VS2 = fig["variants_s2"]
+    VS3 = fig["variants_s3"]
+    LC = M["line_c_fit"]
+    BETA = M["line_b_glm_beta"]
+    RATE_M = M["line_a_daily_kwh_annual_mean"]
+
+    out = []
+    w = out.append
+
+    # 0. Tags (not pasted)
+    w("## Tags\n")
+    w("Domain: Energy Systems & Utilities (distribution losses and energy balance).")
+    w("Analytical objective: Data Extraction & Conformation (ETL / Pipeline Build).")
+    w("Task type: Conforming three operational distribution record sets into a 2027 commercial-loss energy cover schedule under Loss Cover Procedure LC-27.\n")
+
+    # 1. Final Recommendation (call sentence first, then single-step deciding Result figures only; zero Combine figures)
+    w("## Final Recommendation\n")
+    call_lots = ", ".join(f"{d} {D[d]['lots']}" for d in DIST[:-1]) + f", and {DIST[-1]} {D[DIST[-1]]['lots']}"
+    ref_lots = ", ".join(str(RT["reflex"]["lots"][d]) for d in DIST)
+    rig_lots = ", ".join(str(RT["rigorous"]["lots"][d]) for d in DIST)
+    w(
+        f"Buy {fig['total_lots']} half-megawatt 2027 annual baseload lots ({fmt(fig['total_mw'], 1)} MW) for "
+        f"Sjeverojadranska Distribucija d.o.o. commercial-loss cover across the six supply districts ({call_lots}), "
+        f"rejecting both the {RT['reflex']['total_lots']} lots ({ref_lots}) implied by carrying 2026 recorded levels "
+        f"flat and the {RT['rigorous']['total_lots']} lots ({rig_lots}) implied by standard unadjusted models. "
+        f"Expected 2027 no-contract supply energy is {fmt(D['Karlovac']['s1_golden'])} GWh in Karlovac, "
+        f"{fmt(D['Pula']['s1_golden'])} GWh in Pula, {fmt(D['Rijeka']['s1_golden'])} GWh in Rijeka, "
+        f"{fmt(D['Sisak']['s1_golden'])} GWh in Sisak, {fmt(D['Varazdin']['s1_golden'])} GWh in Varazdin, "
+        f"and {fmt(D['Zadar']['s1_golden'])} GWh in Zadar. "
+        f"Expected 2027 watch-list bypass energy is {fmt(D['Karlovac']['s2_golden'])} GWh in Karlovac, "
+        f"{fmt(D['Pula']['s2_golden'])} GWh in Pula, {fmt(D['Rijeka']['s2_golden'])} GWh in Rijeka, "
+        f"{fmt(D['Sisak']['s2_golden'])} GWh in Sisak, {fmt(D['Varazdin']['s2_golden'])} GWh in Varazdin, "
+        f"and {fmt(D['Zadar']['s2_golden'])} GWh in Zadar. "
+        f"Expected 2027 street-lantern energy burned outside the lighting-up table is "
+        f"{fmt(D['Karlovac']['s3_golden'])} GWh in Karlovac, {fmt(D['Pula']['s3_golden'])} GWh in Pula, "
+        f"{fmt(D['Rijeka']['s3_golden'])} GWh in Rijeka, {fmt(D['Sisak']['s3_golden'])} GWh in Sisak, "
+        f"{fmt(D['Varazdin']['s3_golden'])} GWh in Varazdin, and {fmt(D['Zadar']['s3_golden'])} GWh in Zadar.\n"
+    )
+
+    # 2. How is each model stumped? (preserved once written by triage-runs)
+    keep = existing_stump_block()
+    if keep:
+        w(keep.rstrip() + "\n")
+
+    # 3. Supplementary Questions (grouped under CSV and XLSX deliverables; all 3 asks sit in the CSV)
+    w("## Supplementary Questions\n")
+
+    w("### commercial_loss_cover_2027.csv\n")
+    w(
+        "Tender upload CSV carrying one row per supply district with all three 2027 commercial-loss lines in GWh, "
+        f"the district total in GWh, and the whole 0.5 MW baseload lots ({fig['total_lots']} lots total).\n"
+    )
+
+    w("1. Expected 2027 energy drawn at supplies with no contract in force by supply district (GWh):")
+    for k, d in enumerate(DIST):
+        w(f"   {LETTERS[k]}. {d}: {fmt(D[d]['s1_golden'])} GWh (band {band_str(fig, 'step1', d)} GWh)")
+    w("")
+
+    w("2. Expected 2027 bypass energy on supplies sitting on the December 2026 watch list by supply district (GWh):")
+    for k, d in enumerate(DIST):
+        w(f"   {LETTERS[k]}. {d}: {fmt(D[d]['s2_golden'])} GWh (band {band_str(fig, 'step2', d)} GWh)")
+    w("")
+
+    w("3. Expected 2027 energy street lanterns will burn outside the lighting-up table by supply district (GWh):")
+    for k, d in enumerate(DIST):
+        w(f"   {LETTERS[k]}. {d}: {fmt(D[d]['s3_golden'])} GWh (band {band_str(fig, 'step3', d)} GWh)")
+    w("")
+
+    w("### sjd_2027_commercial_loss_cover.xlsx\n")
+    w(
+        "Supporting spreadsheet opening on the district baseload lot allocation table with live formulas referencing "
+        "all three commercial-loss lines, line build sheets, route comparisons, historical record checks, and the "
+        f"{fmt_int(fig['extended_cartesian_combos'])}-combination variant battery.\n"
+    )
+
+    # 4. Step-by-Step (strictly independent: zero cross-step references inside Independent step 1..3)
+    w("## Step-by-Step\n")
+
+    # Independent step 1
+    w("### Independent step 1: 2027 expected energy drawn at supplies with no contract in force (GWh) by district\n")
+    w(
+        f"1. Read `no_contract_spells_2023_2026.csv`, `supply_id_crosswalk_2024.csv`, `disconnection_rounds_2023_2026.csv`, "
+        f"`loss_cover_procedure_LC-27.pdf`, and `field_services_plan_2027.pdf` per LC-27 Section 3: bridged "
+        f"{fmt_int(C['spells_legacy_remapped'])} legacy pre-July 2024 supply identifiers via the "
+        f"{fmt_int(C['crosswalk_pairs'])}-row crosswalk, parsed mixed Croatian and ISO dates, excluded "
+        f"{fmt_int(C['spells_admin_reopen_dropped'])} same-day `admin_reopen` clerical reversals, and collapsed "
+        f"{fmt_int(C['spells_dups_snapshots_dropped'])} re-export and pre-migration open snapshots retaining the latest "
+        f"extract date to obtain {fmt_int(C['spells_clean_rows'])} clean spells ({fmt_int(C['spells_sign_up'])} sign-ups, "
+        f"{fmt_int(C['spells_round_disc'])} round disconnections reconciling exactly with `disconnection_rounds_2023_2026.csv`, "
+        f"and {fmt_int(C['spells_open_total'])} spells open on 1 January 2027: Karlovac {fmt_int(D['Karlovac']['s1_open_spells'])}, "
+        f"Pula {fmt_int(D['Pula']['s1_open_spells'])}, Rijeka {fmt_int(D['Rijeka']['s1_open_spells'])}, "
+        f"Sisak {fmt_int(D['Sisak']['s1_open_spells'])}, Varazdin {fmt_int(D['Varazdin']['s1_open_spells'])}, "
+        f"and Zadar {fmt_int(D['Zadar']['s1_open_spells'])})."
+    )
+    w(
+        f"2. Evaluated the hurried shortcuts on the cleaned register: carrying 2026 recorded no-contract kWh flat files "
+        f"Karlovac {fmt(D['Karlovac']['s1_hurried'])}, Pula {fmt(D['Pula']['s1_hurried'])}, Rijeka {fmt(D['Rijeka']['s1_hurried'])}, "
+        f"Sisak {fmt(D['Sisak']['s1_hurried'])}, Varazdin {fmt(D['Varazdin']['s1_hurried'])}, and Zadar {fmt(D['Zadar']['s1_hurried'])} GWh; "
+        f"fitting time to any exit by district and premise class (pooling sign-ups with round disconnections, which ended "
+        f"{fmt(D['Zadar']['s1_share_round_pct'], 1)}% to {fmt(D['Varazdin']['s1_share_round_pct'], 1)}% of spells across districts) files "
+        f"{fmt(D['Karlovac']['s1_rigorous'])} to {fmt(D['Zadar']['s1_rigorous'])} GWh (Varazdin {fmt(D['Varazdin']['s1_rigorous'])} GWh); "
+        f"deleting round-ended rows files {fmt(D['Sisak']['s1_cutoff'])} to {fmt(D['Rijeka']['s1_cutoff'])} GWh; and multiplying censored "
+        f"mean duration by 2026 closures (assuming immediate steady state) overstates every district at {fmt(D['Sisak']['s1_onefact'])} to "
+        f"{fmt(D['Rijeka']['s1_onefact'])} GWh. Per `field_services_plan_2027.pdf`, zero disconnection rounds operate in 2027 while reminder "
+        f"letters continue unchanged, and the 2026 sign-up check on spells open on 1 January 2026 (fitting pre-2026 survival curves and "
+        f"holding each district's 2026 competing monthly disconnection rounds fixed across eligible post-45-day rounds before each day) "
+        f"refutes both any-exit pooling and round deletion (observed {fmt_int(FAL['a_signups_2026_obs'])} sign-ups against "
+        f"{fmt(FAL['a_signups_2026_golden'], 1)} implied by the censored sign-up fit, versus {fmt(FAL['a_signups_2026_rigorous'], 1)} "
+        f"for any-exit pooling and {fmt(FAL['a_signups_2026_cutoff'], 1)} for deleting round rows)."
+    )
+    w(
+        f"3. Treated round-disconnected and open spells as right-censored sign-up times, estimated pooled integer-day Kaplan-Meier sign-up "
+        f"survival curves by premise class (`flat`, `house`, `small_business`) with a constant hazard tail over the last 365 well-supported "
+        f"days (at-risk floor 200), fitted daily kWh rates by premise class and calendar month via weighted least squares on completed spell "
+        f"kWh (unweighted 12-month means: flat {fmt(RATE_M['flat'])}, house {fmt(RATE_M['house'])}, small_business "
+        f"{fmt(RATE_M['small_business'])} kWh/day), and replayed calendar 2027 by combining conditional survival of the 1 January 2027 open "
+        f"stock with daily 2026 account closures convolved forward through 31 December 2027 per LC-27 Section 3.2."
+    )
+    w(
+        "4. Result: expected 2027 no-contract energy by district, "
+        + "; ".join(f"{d} {fmt(D[d]['s1_golden'])} GWh (band {band_str(fig, 'step1', d)} GWh)" for d in DIST)
+        + "."
+    )
+    w("")
+
+    # Independent step 2
+    w("### Independent step 2: 2027 expected bypass energy on the December 2026 watch list (GWh) by district\n")
+    w(
+        f"1. Read `inspection_ledger_2024_2026.csv`, `watch_list_2026_12.csv`, `field_services_plan_2027.pdf`, "
+        f"`loss_cover_procedure_LC-27.pdf`, and `order_assessed_unauthorised_consumption.pdf` per LC-27 Section 4: removed "
+        f"{fmt_int(C['ledger_dups_dropped'])} duplicate re-export ledger rows on `visit_id` keeping the latest extract date to retain "
+        f"{fmt_int(C['ledger_clean_rows'])} clean historical visits across {fmt_int(C['watchlist_rows'])} December 2026 watch-list "
+        f"supplies. Sorted each supply's ledger visits chronologically to reconstruct its prior visit status (`never_visited`, "
+        f"`cleared`, or `bypass_confirmed`) before each historical visit and at 31 December 2026 (never-visited share by district: "
+        f"Karlovac {fmt(C['watchlist_never_visited_pct']['Karlovac'], 1)}%, Pula {fmt(C['watchlist_never_visited_pct']['Pula'], 1)}%, "
+        f"Rijeka {fmt(C['watchlist_never_visited_pct']['Rijeka'], 1)}%, Sisak {fmt(C['watchlist_never_visited_pct']['Sisak'], 1)}%, "
+        f"Varazdin {fmt(C['watchlist_never_visited_pct']['Varazdin'], 1)}%, and Zadar {fmt(C['watchlist_never_visited_pct']['Zadar'], 1)}%)."
+    )
+    w(
+        f"2. Evaluated the hurried shortcuts: applying each district's raw ledger hit rate ({fmt(D['Rijeka']['s2_ledger_hit_rate_pct'])}% "
+        f"in Rijeka to {fmt(D['Zadar']['s2_ledger_hit_rate_pct'])}% in Zadar) across the whole December 2026 watch list files "
+        f"Karlovac {fmt(D['Karlovac']['s2_hurried'])}, Pula {fmt(D['Pula']['s2_hurried'])}, Rijeka {fmt(D['Rijeka']['s2_hurried'])}, "
+        f"Sisak {fmt(D['Sisak']['s2_hurried'])}, Varazdin {fmt(D['Varazdin']['s2_hurried'])}, and Zadar {fmt(D['Zadar']['s2_hurried'])} GWh; "
+        f"fitting score and district effects without visit history (even with the 2027 queue replayed) files {fmt(D['Varazdin']['s2_rigorous'])} "
+        f"to {fmt(D['Zadar']['s2_rigorous'])} GWh (Sisak {fmt(D['Sisak']['s2_rigorous'])} GWh); applying visit-history hit rates without "
+        f"score or queue replay files {fmt(D['Varazdin']['s2_onefact'])} to {fmt(D['Zadar']['s2_onefact'])} GWh; and thresholding scores at "
+        f"0.70 files {fmt(D['Sisak']['s2_cut70'])} to {fmt(D['Rijeka']['s2_cut70'])} GWh. The 2026 return-visit check on previously cleared "
+        f"supplies refutes ignoring visit history: observed hit rate is {fmt(FAL['b_return_hit_obs'], 4)} against "
+        f"{fmt(FAL['b_return_hit_golden'], 4)} from the score-and-history fit, versus {fmt(FAL['b_return_hit_rigorous'], 4)} for score and "
+        f"district without history, {fmt(FAL['b_return_hit_score_only'], 4)} for score only, and {fmt(FAL['b_return_hit_district_rate'], 4)} "
+        f"for district rates."
+    )
+    w(
+        f"3. Fitted a pooled logistic regression on the {fmt_int(C['ledger_clean_rows'])} historical visits predicting `bypass_confirmed` "
+        f"from `risk_score` and prior visit status (fitted log-odds: intercept {fmt(BETA['intercept'], 4)}, risk score "
+        f"{fmt(BETA['risk_score'], 4)}, prior cleared {fmt(BETA['prior_cleared'], 4)}, prior regularised "
+        f"{fmt(BETA['prior_regularised'], 4)}). Replayed the 2027 monthly inspection queue month by month (January through December 2027, "
+        f"December scores descending, 24-month rest rule, monthly quotas 560, 600, 1,150, 420, 750, and 520 reaching "
+        f"{fmt_int(D['Karlovac']['s2_planned_2027_visits'])}, {fmt_int(D['Pula']['s2_planned_2027_visits'])}, "
+        f"{fmt_int(D['Rijeka']['s2_planned_2027_visits'])}, {fmt_int(D['Sisak']['s2_planned_2027_visits'])}, "
+        f"{fmt_int(D['Varazdin']['s2_planned_2027_visits'])}, and {fmt_int(D['Zadar']['s2_planned_2027_visits'])} supplies), "
+        f"and valued each supply's predicted bypass probability at Order NN-2024/118 Article 6 assessed quantities (6.0, 14.0, and "
+        f"32.0 MWh/year) times its active 2027 share (`(m - 0.5)/12` if inspected in month `m`, else `1.0`) per LC-27 Section 4.2."
+    )
+    w(
+        "4. Result: expected 2027 watch-list bypass energy by district, "
+        + "; ".join(f"{d} {fmt(D[d]['s2_golden'])} GWh (band {band_str(fig, 'step2', d)} GWh)" for d in DIST)
+        + "."
+    )
+    w("")
+
+    # Independent step 3
+    w("### Independent step 3: 2027 expected street-lantern energy burned outside the lighting-up table (GWh) by district\n")
+    w(
+        f"1. Read `lighting_visit_log_2021_2026.csv`, `lantern_register.csv`, `maintenance_rota.csv`, "
+        f"`led_conversion_plan_2027.xlsx`, `lighting_up_table_2027.csv`, `loss_cover_procedure_LC-27.pdf`, and "
+        f"`field_services_plan_2027.pdf` per LC-27 Section 5: excluded {fmt_int(C['visits_cancelled_excluded'])} cancelled "
+        f"and {fmt_int(C['visits_test_excluded'])} test work orders and dropped {fmt_int(C['visits_resync_dups_dropped'])} "
+        f"handheld re-sync duplicate rows on `visit_id` to retain {fmt_int(C['visits_clean_completed'])} completed attended "
+        f"visits across {fmt_int(C['lantern_register_rows'])} lanterns, yielding {fmt_int(C['visits_closed_intervals'])} closed "
+        f"consecutive intervals (using `fault_report_date` minus prior `visit_date` on fault attendances and `visit_date` minus "
+        f"prior `visit_date` on scheduled rounds) and {fmt_int(C['visits_open_intervals'])} open spells from each lantern's last "
+        f"visit to 1 January 2027."
+    )
+    w(
+        f"2. Evaluated the hurried shortcuts: pricing 2026 `failed_on` finds at half their visit interval files "
+        f"Karlovac {fmt(D['Karlovac']['s3_hurried'])}, Pula {fmt(D['Pula']['s3_hurried'])}, Rijeka {fmt(D['Rijeka']['s3_hurried'])}, "
+        f"Sisak {fmt(D['Sisak']['s3_hurried'])}, Varazdin {fmt(D['Varazdin']['s3_hurried'])}, and Zadar {fmt(D['Zadar']['s3_hurried'])} GWh "
+        f"(full interval files {fmt(D['Sisak']['s3_fullspan'])} to {fmt(D['Zadar']['s3_fullspan'])} GWh); fitting current-status "
+        f"photocell failure on all visits with calendar-day lamp life files {fmt(D['Sisak']['s3_rigorous'])} to "
+        f"{fmt(D['Zadar']['s3_rigorous'])} GWh (Rijeka {fmt(D['Rijeka']['s3_rigorous'])} GWh); reading rounds only understates "
+        f"at {fmt(D['Sisak']['s3_onefact'])} to {fmt(D['Zadar']['s3_onefact'])} GWh; reading fault visits only inflates to "
+        f"{fmt(D['Sisak']['s3_over'])} to {fmt(D['Zadar']['s3_over'])} GWh; omitting 2027 LED conversions files "
+        f"{fmt(D['Sisak']['s3_noconv'])} to {fmt(D['Zadar']['s3_noconv'])} GWh; and dropping post-visit 2027 renewals files "
+        f"{fmt(D['Sisak']['s3_firstonly'])} to {fmt(D['Zadar']['s3_firstonly'])} GWh. The fault-visit interval contrast "
+        f"(cell-failed share on intervals under 600 days minus 900 days or more) refutes every visit-blind current-status "
+        f"reading: observed contrast is {FAL['c_fault_contrast_obs']:+.4f} against {FAL['c_fault_contrast_golden']:+.4f} from "
+        f"the joint burn-hour fit, versus {FAL['c_fault_contrast_rigorous']:+.4f} (all visits), "
+        f"{FAL['c_fault_contrast_round_only']:+.4f} (rounds only), and {FAL['c_fault_contrast_fault_only']:+.4f} (fault visits only)."
+    )
+    w(
+        f"3. Fitted the joint interval likelihood across all {fmt_int(C['visits_closed_intervals'])} closed consecutive intervals "
+        f"and {fmt_int(C['visits_open_intervals'])} right-censored open spells, integrating photocell failure onset out via 24-node "
+        f"Gauss-Legendre quadrature under burn-hour lamp ageing (11.3 h/day normal operation per LC-27 Section 5.1, 24.0 h/day when "
+        f"failed on), recovering Weibull lamp life (shape {fmt(LC['lamp_weibull_shape'], 2)}, scale "
+        f"{fmt(LC['lamp_weibull_scale_hours'], 1)} burn hours; lognormal life rejected with log-likelihood "
+        f"{fmt(LC['ll_diff_vs_golden']['lognormal life'], 1)} below Weibull, filing {fmt(D['Sisak']['s3_lognormal'])} to "
+        f"{fmt(D['Zadar']['s3_lognormal'])} GWh) and district photocell MTTF of Karlovac {fmt(D['Karlovac']['s3_mttf_years'])}, "
+        f"Pula {fmt(D['Pula']['s3_mttf_years'])}, Rijeka {fmt(D['Rijeka']['s3_mttf_years'])}, Sisak {fmt(D['Sisak']['s3_mttf_years'])}, "
+        f"Varazdin {fmt(D['Varazdin']['s3_mttf_years'])}, and Zadar {fmt(D['Zadar']['s3_mttf_years'])} years. Evaluated every lantern's "
+        f"expected 2027 excess burn deterministically via daily renewal dynamic programming from its last visit (conditioned on lamp "
+        f"survival to 1 January 2027) through its 2027 rota date, planned LED conversion date ({fmt_int(C['converted_routes_total'])} "
+        f"routes converted), and empirical fault-repair lag (mean {fmt(C['fault_lag_mean_days'], 2)} days on closed fault intervals; "
+        f"{fmt(C['fault_lag_mean_all_days'], 2)} days across all {fmt_int(C['fault_visits_total'])} completed fault attendances), pricing "
+        f"day-burn intervals at daily unlit hours from `lighting_up_table_2027.csv` ({fmt(C['unlit_hours_2027_sum'])} unlit h) times "
+        f"`circuit_w`. Verified against Monte Carlo renewal replay using NumPy `default_rng([22601, 4, di, 0])` across seeds 1 to 3 "
+        f"(5 replicates, 4 renewal passes), shuffled lantern ordering, and re-fitting the joint likelihood on exact day-by-day lighting-up "
+        f"burn hours (which files {fmt(D['Sisak']['s3_sf16_day_by_day'])} to {fmt(D['Zadar']['s3_sf16_day_by_day'])} GWh)."
+    )
+    w(
+        "4. Result: expected 2027 street-lantern day-burn excess by district, "
+        + "; ".join(f"{d} {fmt(D[d]['s3_golden'])} GWh (band {band_str(fig, 'step3', d)} GWh)" for d in DIST)
+        + "."
+    )
+    w("")
+
+    # Combine
+    w("### Combine\n")
+    tot_parts = "; ".join(
+        f"{d} {fmt(D[d]['total_gwh'])} GWh ({D[d]['lots']} lots, margin {fmt(D[d]['margin_gwh'])} GWh)"
+        for d in DIST
+    )
+    w(
+        f"Per LC-27 Section 2, summing the three unrounded independent line estimates yields district expected 2027 commercial "
+        f"losses and whole 4.38 GWh baseload lot counts: {tot_parts}. Total SJD procurement is {fig['total_lots']} half-megawatt "
+        f"lots ({fmt(fig['total_mw'], 1)} MW, {fmt(fig['total_contracted_gwh'])} GWh contracted against "
+        f"{fmt(fig['total_expected_gwh'])} GWh total expected commercial loss).\n"
+    )
+    w(
+        f"The three lines come from completely disjoint operational records and share neither keys nor estimators. Dropping any "
+        f"single step onto its hurried shortcut flips the lot schedule immediately: losing step 1 alone drops the call to "
+        f"{RT['drop_S1']['total_lots']} lots ({dist_lots_str(RT['drop_S1']['lots'])}); losing step 2 alone inflates it to "
+        f"{RT['drop_S2']['total_lots']} lots ({dist_lots_str(RT['drop_S2']['lots'])}); and losing step 3 alone raises Pula, Rijeka, "
+        f"and Zadar to {RT['drop_S3']['total_lots']} lots ({dist_lots_str(RT['drop_S3']['lots'])}). Losing pairs likewise produces "
+        f"distinct wrong calls (steps 1 and 2: {RT['drop_S1_S2']['total_lots']} lots; steps 1 and 3: {RT['drop_S1_S3']['total_lots']} lots; "
+        f"steps 2 and 3: {RT['drop_S2_S3']['total_lots']} lots).\n"
+    )
+    w(
+        f"Why this answer and no other: `prompt.txt`, `loss_cover_procedure_LC-27.pdf`, `field_services_plan_2027.pdf`, and "
+        f"`order_assessed_unauthorised_consumption.pdf` pin every scope, population, closure basis, assessed quantity, queue rule, "
+        f"mid-month convention, normal burn clock, circuit wattage, conversion schedule, and lot-rounding rule. Every defensible "
+        f"modeling variant in the 14 aligned/corner joint sweeps, all {fmt_int(fig['cartesian_combos'])} core Cartesian combinations "
+        f"(12 x 12 x 12), all {fmt_int(fig['extended_cartesian_combos'])} extended Cartesian combinations including per-district logits "
+        f"and two-wave panel GLMM (12 x 14 x 12), seeds 1 to 3, shuffled replay order, and the day-by-day lighting-up burn clock "
+        f"reproduces the exact {fig['total_lots']}-lot allocation (0 flips). The thinnest golden distance to any 4.38 GWh boundary is "
+        f"{fmt(fig['nearest_margin_gwh'])} GWh on {fig['nearest_margin_dist']} (minimum margin-to-spread ratio "
+        f"{fmt(fig['nearest_ratio'])}x on {fig['nearest_ratio_dist']}; worst core Cartesian margin "
+        f"{fmt(fig['worst_cartesian_margin_gwh'])} GWh on {fig['worst_cartesian_dist']}; worst extended Cartesian margin "
+        f"{fmt(fig['worst_extended_cartesian_margin_gwh'])} GWh on {fig['worst_extended_cartesian_dist']}).\n"
+    )
+
+    # 5. Alternative Answers / Paths
+    w("## Alternative Answers / Paths\n")
+    w("Valid routes:")
+    w(
+        f"1. Step 1 parametric sign-up mixture (prompt exponential plus slow Weibull fitted by maximum likelihood on censored spell days) "
+        f"or Kaplan-Meier with Weibull tail, 180-day/730-day tail windows, support floor 500, two-group or per-district strata, and "
+        f"seasonal or flat daily kWh rates: Karlovac {var_range(VS1, 'Karlovac')}, Pula {var_range(VS1, 'Pula')}, "
+        f"Rijeka {var_range(VS1, 'Rijeka')}, Sisak {var_range(VS1, 'Sisak')}, Varazdin {var_range(VS1, 'Varazdin')}, "
+        f"and Zadar {var_range(VS1, 'Zadar')} GWh; every variant stays inside band and preserves the {fig['total_lots']}-lot call."
+    )
+    w(
+        f"2. Step 2 empirical hit rates binned by risk-score decile and prior visit history (with model fallback below 200 visits per cell): "
+        f"Karlovac {fmt(VS2['binned_deciles_hist']['Karlovac'])}, Pula {fmt(VS2['binned_deciles_hist']['Pula'])}, "
+        f"Rijeka {fmt(VS2['binned_deciles_hist']['Rijeka'])}, Sisak {fmt(VS2['binned_deciles_hist']['Sisak'])}, "
+        f"Varazdin {fmt(VS2['binned_deciles_hist']['Varazdin'])}, and Zadar {fmt(VS2['binned_deciles_hist']['Zadar'])} GWh; "
+        f"inside every band and preserving the exact call."
+    )
+    VS2_EXT = fig["variants_s2_extended"]
+    PD_B = VS2_EXT["per_district_logit"]
+    GLMM_B = VS2_EXT["panel_glmm_re"]
+    w(
+        f"3. Step 2 alternative parametric links, stratified, and full-history longitudinal panel specifications (logit-transformed score, "
+        f"quadratic score, probit link, district fixed effects, 2025 to 2026 fit window, calendar-year controls, or history-by-score "
+        f"interaction: Karlovac {var_range(VS2, 'Karlovac')}, Pula {var_range(VS2, 'Pula')}, Rijeka {var_range(VS2, 'Rijeka')}, "
+        f"Sisak {var_range(VS2, 'Sisak')}, Varazdin {var_range(VS2, 'Varazdin')}, Zadar {var_range(VS2, 'Zadar')} GWh; per-district "
+        f"separate logistic regressions borrowing pooled history shifts for Sisak: Karlovac {fmt(PD_B['Karlovac'])}, Pula "
+        f"{fmt(PD_B['Pula'])}, Rijeka {fmt(PD_B['Rijeka'])}, Sisak {fmt(PD_B['Sisak'])}, Varazdin {fmt(PD_B['Varazdin'])}, Zadar "
+        f"{fmt(PD_B['Zadar'])} GWh; full-history two-wave random-intercept GLMM panel model: Karlovac {fmt(GLMM_B['Karlovac'])}, Pula "
+        f"{fmt(GLMM_B['Pula'])}, Rijeka {fmt(GLMM_B['Rijeka'])}, Sisak {fmt(GLMM_B['Sisak'])}, Varazdin {fmt(GLMM_B['Varazdin'])}, "
+        f"Zadar {fmt(GLMM_B['Zadar'])} GWh): all inside band and preserving the exact call."
+    )
+    w(
+        f"4. Step 3 joint burn-hour MLE fitted district by district, with a free Weibull onset shape, or restricted to intervals "
+        f"starting in 2023 to 2026 (log-likelihood gains of only +{fmt(LC['ll_diff_vs_golden']['free onset shape'], 1)} for free shape "
+        f"and +{fmt(LC['ll_diff_vs_golden']['per district'], 1)} for six separate fits): "
+        f"Karlovac {var_range(VS3, 'Karlovac')}, Pula {var_range(VS3, 'Pula')}, Rijeka {var_range(VS3, 'Rijeka')}, "
+        f"Sisak {var_range(VS3, 'Sisak')}, Varazdin {var_range(VS3, 'Varazdin')}, and Zadar {var_range(VS3, 'Zadar')} GWh; "
+        f"all inside band and preserving the exact call."
+    )
+    w(
+        f"5. Step 3 Monte Carlo renewal replay on alternate RNG seeds (seeds 1 to 3 with NumPy `default_rng([22601, 4, di, 0])` family) "
+        f"or shuffled lantern order, or re-fitting the joint likelihood on exact day-by-day lighting-up table burn hours instead of the "
+        f"11.3 h/day normal clock: day-by-day MLE files Karlovac {fmt(D['Karlovac']['s3_sf16_day_by_day'])}, "
+        f"Pula {fmt(D['Pula']['s3_sf16_day_by_day'])}, Rijeka {fmt(D['Rijeka']['s3_sf16_day_by_day'])}, "
+        f"Sisak {fmt(D['Sisak']['s3_sf16_day_by_day'])}, Varazdin {fmt(D['Varazdin']['s3_sf16_day_by_day'])}, "
+        f"and Zadar {fmt(D['Zadar']['s3_sf16_day_by_day'])} GWh; all inside band and preserving the exact call."
+    )
+    w(
+        f"6. Combining any of the valid estimators across all {fmt_int(fig['cartesian_combos'])} core Cartesian combinations "
+        f"({fmt_int(fig['cartesian_flips'])} lot flips, worst margin {fmt(fig['worst_cartesian_margin_gwh'])} GWh on "
+        f"{fig['worst_cartesian_dist']}) and all {fmt_int(fig['extended_cartesian_combos'])} extended Cartesian combinations including "
+        f"per-district logits and two-wave panel GLMM ({fmt_int(fig['extended_cartesian_flips'])} lot flips, worst margin "
+        f"{fmt(fig['worst_extended_cartesian_margin_gwh'])} GWh on {fig['worst_extended_cartesian_dist']}).\n"
+    )
+    w("Tempting wrong approaches:")
+    w(
+        f"1. Carrying 2026 recorded levels flat on each line (2026 ended no-contract kWh at {fmt(D['Sisak']['s1_hurried'])} to "
+        f"{fmt(D['Zadar']['s1_hurried'])} GWh, each district's raw ledger hit rate across the whole watch list at "
+        f"{fmt(D['Varazdin']['s2_hurried'])} to {fmt(D['Zadar']['s2_hurried'])} GWh, and 2026 day-burn finds at half their visit "
+        f"interval at {fmt(D['Sisak']['s3_hurried'])} to {fmt(D['Zadar']['s3_hurried'])} GWh): files "
+        f"{RT['reflex']['total_lots']} lots ({dist_lots_str(RT['reflex']['lots'])}), wrong in every district. Ruled out by the "
+        f"2027 Field Services Plan (zero disconnection rounds in 2027 where rounds ended {fmt(D['Zadar']['s1_share_round_pct'], 1)}% "
+        f"to {fmt(D['Varazdin']['s1_share_round_pct'], 1)}% of spells, and 48,000 top-score 2027 inspections), by the 2026 return-visit "
+        f"data check ({fmt(FAL['b_return_hit_obs'], 4)} hit rate on cleared supplies against {fmt(FAL['b_return_hit_district_rate'], 4)} "
+        f"district rates), and by the fault-visit interval contrast ({FAL['c_fault_contrast_obs']:+.4f} positive contrast contradicted "
+        f"by visit-blind assumptions)."
+    )
+    w(
+        f"2. Standard unadjusted modeling pipeline (any-exit duration fit on no-contract spells filing {fmt(D['Karlovac']['s1_rigorous'])} "
+        f"to {fmt(D['Zadar']['s1_rigorous'])} GWh, quadratic score-and-district logit on the ledger without visit history replayed "
+        f"through the 2027 queue filing {fmt(D['Varazdin']['s2_rigorous'])} to {fmt(D['Zadar']['s2_rigorous'])} GWh, and current-status "
+        f"photocell failure on all visits with calendar-day lamp life filing {fmt(D['Sisak']['s3_rigorous'])} to "
+        f"{fmt(D['Zadar']['s3_rigorous'])} GWh): files {RT['rigorous']['total_lots']} lots ({dist_lots_str(RT['rigorous']['lots'])}), "
+        f"wrong in every district. Ruled out by all three historical record data checks and standard practice: 2026 open-stock sign-ups "
+        f"({fmt(FAL['a_signups_2026_rigorous'], 1)} implied against {fmt_int(FAL['a_signups_2026_obs'])} observed), 2026 return-visit hit "
+        f"rate ({fmt(FAL['b_return_hit_rigorous'], 4)} implied against {fmt(FAL['b_return_hit_obs'], 4)} observed), and fault-visit "
+        f"cell-failed interval contrast ({FAL['c_fault_contrast_rigorous']:+.4f} implied against {FAL['c_fault_contrast_obs']:+.4f} observed)."
+    )
+
+    return "\n".join(out) + "\n"
+
+
+def main():
+    with open(FIG_PATH, encoding="utf-8") as fh:
+        fig = json.load(fh)
+    text = build_blocks(fig)
+    assert "\u2014" not in text, "Em dash found in submission.md!"
+    with open(SUB_PATH, "w", encoding="utf-8") as fh:
+        fh.write(text)
+    print("Wrote", SUB_PATH, f"({len(text):,} bytes)")
 
 
 if __name__ == "__main__":
-    write_submission()
+    main()

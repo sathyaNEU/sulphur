@@ -1,473 +1,644 @@
 #!/usr/bin/env python3
-"""Generate golden deliverables (CSV + 6-tab live-formula XLSX with native charts) and golden.zip for ag_task9."""
-import csv
+"""Build golden deliverables for ag_task9 v3: linked Calc-cached Excel workbook + JSON levee mandate register."""
+from __future__ import annotations
+
 import datetime as dt
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
+import zipfile
 
-from openpyxl import Workbook, load_workbook
+import lxml.etree as ET
+import openpyxl
 from openpyxl.chart import BarChart, Reference
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
-ROOT = os.path.dirname(TASK_DIR)
-sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.join(ROOT, ".claude", "skills", "reduce-house-fixes", "scripts", "writers"))
+REPO = os.path.dirname(TASK_DIR)
+sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "reduce-house-fixes", "scripts", "writers"))
 
 import postprocess  # noqa: E402
 
 FIGURES_PATH = os.path.join(HERE, "figures.json")
 GOLDEN_DIR = os.path.join(TASK_DIR, "golden")
 GOLDEN_ZIP = os.path.join(TASK_DIR, "golden.zip")
-CET = dt.timezone(dt.timedelta(hours=1))
+XLSX_NAME = "bcrbfa_2027_freshet_stage_model.xlsx"
+JSON_NAME = "bcrbfa_2027_levee_mandates.json"
+ORG = "British Columbia River Basin Flood Authority"
 
 NAVY = "1B365D"
-SLATE = "335C67"
-ICE = "EEF3F8"
-RED_BG = "FDECEC"
-AMBER_BG = "FFF6E0"
-GREEN_BG = "EAF6EE"
-BORDER_COLOR = "C5CEDB"
-
-THIN_BORDER = Border(
-    left=Side(style="thin", color=BORDER_COLOR),
-    right=Side(style="thin", color=BORDER_COLOR),
-    top=Side(style="thin", color=BORDER_COLOR),
-    bottom=Side(style="thin", color=BORDER_COLOR),
-)
-
-
-def _style_title(ws, title, subtitle, max_col):
-    ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=max_col)
-    ws.merge_cells(start_row=2, start_column=1, end_row=2, end_column=max_col)
-    c1 = ws.cell(row=1, column=1, value=title)
-    c1.font = Font(name="Calibri", size=13, bold=True, color="FFFFFF")
-    c1.fill = PatternFill("solid", fgColor=NAVY)
-    c1.alignment = Alignment(horizontal="left", vertical="center", indent=1)
-    ws.row_dimensions[1].height = 24
-    c2 = ws.cell(row=2, column=1, value=subtitle)
-    c2.font = Font(name="Calibri", size=9.5, italic=True, color="2B3A4A")
-    c2.fill = PatternFill("solid", fgColor=ICE)
-    c2.alignment = Alignment(horizontal="left", vertical="center", indent=1)
-    ws.row_dimensions[2].height = 18
+SLATE = "475569"
+ICE = "EDF2F8"
+ZEBRA = "F8FAFC"
+RED_BG = "FEE2E2"
+RED_FG = "991B1B"
+GREEN_BG = "DCFCE7"
+GREEN_FG = "166534"
+BORDER_C = "CBD5E1"
+THIN = Side(style="thin", color=BORDER_C)
+MED = Side(style="medium", color=NAVY)
+BOX = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
+TOT_BORDER = Border(left=THIN, right=THIN, top=MED, bottom=MED)
 
 
-def _style_table_header(ws, row_idx, n_cols):
-    fill = PatternFill("solid", fgColor=SLATE)
-    font = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
-    for col in range(1, n_cols + 1):
-        cell = ws.cell(row=row_idx, column=col)
-        cell.fill = fill
-        cell.font = font
-        cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
-        cell.border = THIN_BORDER
-    ws.row_dimensions[row_idx].height = 26
+def _font(sz=10.0, bold=False, italic=False, color="111827"):
+    return Font(name="Calibri", size=sz, bold=bold, italic=italic, color=color)
 
 
-def _apply_grid(ws, start_row, end_row, n_cols, num_fmts=None, bold_rows=None):
-    num_fmts = num_fmts or {}
-    bold_rows = bold_rows or set()
-    for r in range(start_row, end_row + 1):
-        is_b = r in bold_rows
-        for col in range(1, n_cols + 1):
-            cell = ws.cell(row=r, column=col)
-            cell.border = THIN_BORDER
-            cell.font = Font(name="Calibri", size=10, bold=is_b, color="111827")
-            if col in num_fmts:
-                cell.number_format = num_fmts[col]
-                cell.alignment = Alignment(horizontal="right", vertical="center")
-            else:
-                cell.alignment = Alignment(horizontal="left" if col <= 3 else "center", vertical="center")
-            if is_b:
-                cell.fill = PatternFill("solid", fgColor=ICE)
+def _setup_sheet(ws, title: str, subtitle: str):
+    ws.views.sheetView[0].showGridLines = True
+    ws.cell(row=1, column=1, value=ORG.upper()).font = _font(9.0, bold=True, color=SLATE)
+    ws.cell(row=2, column=1, value=title).font = _font(14.0, bold=True, color=NAVY)
+    ws.cell(row=3, column=1, value=subtitle).font = _font(9.5, italic=True, color=SLATE)
+    ws.row_dimensions[1].height = 16
+    ws.row_dimensions[2].height = 24
+    ws.row_dimensions[3].height = 18
 
 
-def _autofit(ws, min_w=12, max_w=34):
-    for col in ws.columns:
-        col_l = get_column_letter(col[0].column)
-        best = min_w
-        for cell in col:
-            if cell.row <= 2:
-                continue
-            val = str(cell.value or "")
-            if val.startswith("="):
-                best = max(best, 14)
-            else:
-                best = max(best, len(val) + 3)
-        ws.column_dimensions[col_l].width = min(max_w, best)
+def _write_header(ws, row: int, headers: list[str], start_col: int = 1):
+    fill = PatternFill("solid", fgColor=NAVY)
+    for i, h in enumerate(headers):
+        c = ws.cell(row=row, column=start_col + i, value=h)
+        c.fill = fill
+        c.font = _font(9.5, bold=True, color="FFFFFF")
+        c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+        c.border = BOX
+    ws.row_dimensions[row].height = 28
 
 
-def _verify_libreoffice_formulas(xlsx_path, expected_schedule):
-    """Evaluate every live formula via LibreOffice headless Calc and assert 0 errors & exact values."""
-    with tempfile.TemporaryDirectory() as tmpd:
-        subprocess.run(
-            ["libreoffice", "--headless", "--convert-to", "xlsx", "--outdir", tmpd, xlsx_path],
-            check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+def _set_widths(ws, widths: list[int]):
+    for i, w in enumerate(widths, start=1):
+        ws.column_dimensions[get_column_letter(i)].width = w
+
+
+def _inject_calc_cached_values(xlsx_path: str) -> None:
+    """Recalculate via LibreOffice headless and inject cached <v> values without altering styles/charts."""
+    with tempfile.TemporaryDirectory(prefix="calc_cache_") as tmp:
+        res = subprocess.run(
+            ["libreoffice", "--headless", "--convert-to", "xlsx", "--outdir", tmp, xlsx_path],
+            capture_output=True, text=True, check=True,
         )
-        eval_path = os.path.join(tmpd, os.path.basename(xlsx_path))
-        wb = load_workbook(eval_path, data_only=True)
-        for ws in wb.worksheets:
-            for row in ws.iter_rows(values_only=True):
-                for val in row:
-                    if isinstance(val, str) and val.startswith("#"):
-                        raise AssertionError(f"Formula error {val} in sheet {ws.title}")
-        ws1 = wb["Executive_Schedule"]
-        for i, (comp, exp_fb, exp_def) in enumerate(expected_schedule):
-            r = 5 + i
-            got_fb = float(ws1.cell(row=r, column=8).value)
-            got_def = float(ws1.cell(row=r, column=11).value)
-            assert abs(got_fb - exp_fb) < 0.02, f"Calc mismatch {comp} FB: {got_fb} vs {exp_fb}"
-            assert abs(got_def - exp_def) < 0.02, f"Calc mismatch {comp} Def: {got_def} vs {exp_def}"
+        _ = res
+        conv = os.path.join(tmp, os.path.basename(xlsx_path))
+        wb_f = openpyxl.load_workbook(xlsx_path, data_only=False)
+        wb_v = openpyxl.load_workbook(conv, data_only=True)
+        sheet_vals = {}
+        for idx, sn in enumerate(wb_f.sheetnames, start=1):
+            ws_f, ws_v = wb_f[sn], wb_v[sn]
+            cv = {}
+            for row in ws_f.iter_rows():
+                for cell in row:
+                    if isinstance(cell.value, str) and cell.value.startswith("="):
+                        val = ws_v[cell.coordinate].value
+                        if val is not None:
+                            cv[cell.coordinate] = val
+            sheet_vals[f"xl/worksheets/sheet{idx}.xml"] = cv
+
+        NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+        tmp_out = os.path.join(tmp, "cached.xlsx")
+        with zipfile.ZipFile(xlsx_path, "r") as zin, zipfile.ZipFile(tmp_out, "w", zipfile.ZIP_DEFLATED) as zout:
+            for item in zin.infolist():
+                raw = zin.read(item.filename)
+                if item.filename in sheet_vals and sheet_vals[item.filename]:
+                    cv = sheet_vals[item.filename]
+                    root = ET.fromstring(raw)
+                    for c_el in root.iter(f"{{{NS}}}c"):
+                        ref = c_el.attrib.get("r")
+                        if ref in cv:
+                            val = cv[ref]
+                            old_v = c_el.find(f"{{{NS}}}v")
+                            if old_v is not None:
+                                c_el.remove(old_v)
+                            v_el = ET.SubElement(c_el, f"{{{NS}}}v")
+                            if isinstance(val, bool):
+                                c_el.attrib["t"] = "b"
+                                v_el.text = "1" if val else "0"
+                            elif isinstance(val, (int, float)):
+                                c_el.attrib.pop("t", None)
+                                v_el.text = repr(float(val)) if isinstance(val, float) else str(val)
+                            else:
+                                c_el.attrib["t"] = "str"
+                                v_el.text = str(val)
+                    raw = ET.tostring(root, encoding="utf-8", xml_declaration=True)
+                zout.writestr(item, raw)
+        shutil.copyfile(tmp_out, xlsx_path)
 
 
-def generate_deliverables():
+def _write_json_mandates(fig: dict) -> str:
     os.makedirs(GOLDEN_DIR, exist_ok=True)
-    with open(FIGURES_PATH, encoding="utf-8") as f:
-        fig = json.load(f)
+    json_path = os.path.join(GOLDEN_DIR, JSON_NAME)
+    order = fig["req_basins"] + fig["rtn_basins"]
+    bs = fig["basins"]
+    records = []
+    for rk, code in enumerate(order, start=1):
+        b = bs[code]
+        action = (
+            "Authorize pre-freshet levee crest reinforcement works"
+            if b["tier"] == "LEVEE_REINFORCEMENT_REQUIRED"
+            else "Continue standard spring freshet gauge surveillance"
+        )
+        records.append({
+            "rank": rk,
+            "basin_code": code,
+            "basin_name": b["basin_name"],
+            "primary_gauge_id": b["primary_gauge_id"],
+            "h1_storm_bypass_cm": round(b["s1_h1"], 2),
+            "h2_storage_routing_cm": round(b["s2_h2"], 2),
+            "h3_overbank_debris_cm": round(b["s3_h3"], 2),
+            "projected_peak_stage_cm": round(b["total_cm"], 2),
+            "statutory_threshold_cm": round(fig["line_cm"], 1),
+            "margin_vs_threshold_cm": round(b["margin_cm"], 2),
+            "classification": b["tier"],
+            "dispatch_action": action,
+            "component_bands_cm": {
+                "h1": b["s1_band"],
+                "h2": b["s2_band"],
+                "h3": b["s3_band"],
+            },
+        })
+    payload = {
+        "authority": ORG,
+        "standard_ref": "BCRBFA-FLD-2027",
+        "as_of_date": "2026-12-31",
+        "evaluation_window": "2027_SPRING_FRESHET",
+        "statutory_threshold_cm": round(fig["line_cm"], 1),
+        "threshold_rule": "inclusive (>= 320.0 cm -> LEVEE_REINFORCEMENT_REQUIRED)",
+        "summary": {
+            "active_basin_count": len(order),
+            "required_count": len(fig["req_basins"]),
+            "routine_count": len(fig["rtn_basins"]),
+            "required_basins": fig["req_basins"],
+            "routine_basins": fig["rtn_basins"],
+            "network_mean_stage_cm": round(fig["network_mean_cm"], 2),
+            "required_mean_stage_cm": round(fig["req_mean_cm"], 2),
+            "routine_mean_stage_cm": round(fig["rtn_mean_cm"], 2),
+            "min_clearance_cm": round(fig["min_clearance_cm"], 2),
+            "min_clearance_basin": fig["min_clearance_basin"],
+            "cartesian_variants_tested": fig["cartesian"]["n_combos"],
+            "cartesian_flips": fig["cartesian"]["n_flips"],
+        },
+        "basins": records,
+    }
+    with open(json_path, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2)
+    return json_path
 
-    cd = fig["compartments"]
-    order = fig["priority_order"]
-    wm = fig["writeup_metrics"]
-    fl = fig["falsification"]
-    rt = fig["routes"]
-    b = fig["bands"]
 
-    # 1. CSV Deliverable: rijnmaas_freeboard_schedule_2027.csv
-    csv_path = os.path.join(GOLDEN_DIR, "rijnmaas_freeboard_schedule_2027.csv")
-    csv_headers = [
-        "priority_rank", "compartment_code", "compartment_name",
-        "static_clearance_cm", "seepage_head_rise_cm", "pump_storage_rise_cm",
-        "expected_capex_gain_cm", "net_freeboard_2027_cm",
-        "freeboard_band_low_cm", "freeboard_band_high_cm",
-        "compliance_shortfall_cm", "statutory_tier",
-    ]
-    with open(csv_path, "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow(csv_headers)
-        for c in order:
-            d = cd[c]
-            w.writerow([
-                d["priority_rank"],
-                c,
-                d["compartment_name"],
-                f"{d['static_clearance_cm']:.2f}",
-                f"{d['c1_seepage_cm']:.2f}",
-                f"{d['c2_pump_storage_cm']:.2f}",
-                f"{d['c3_capex_gain_cm']:.2f}",
-                f"{d['net_freeboard_cm']:.2f}",
-                f"{d['band_low_cm']:.2f}",
-                f"{d['band_high_cm']:.2f}",
-                f"{d['compliance_shortfall_cm']:.2f}",
-                d["statutory_tier"],
-            ])
+def _write_xlsx(fig: dict) -> str:
+    wb = openpyxl.Workbook()
+    order = fig["req_basins"] + fig["rtn_basins"]
+    bs = fig["basins"]
+    p1 = fig["params"]["s1"]
+    p2 = fig["params"]["s2"]
+    p3 = fig["params"]["s3"]
+    fal = fig["falsification"]
+    ctrl = fig["controls"]
+    cart = fig["cartesian"]
 
-    # 2. XLSX Deliverable: rijnmaas_hydraulic_reconciliation_2027.xlsx (6 live-formula tabs + 2 native charts)
-    wb = Workbook()
+    ice_fill = PatternFill("solid", fgColor=ICE)
+    zebra_fill = PatternFill("solid", fgColor=ZEBRA)
+    red_fill = PatternFill("solid", fgColor=RED_BG)
+    green_fill = PatternFill("solid", fgColor=GREEN_BG)
 
-    # --- Tab 1: Executive_Schedule ---
-    ws1 = wb.active
-    ws1.title = "Executive_Schedule"
-    ws1.views.sheetView[0].showGridLines = True
-    _style_title(
+    # ---------------- TAB 0: 00_Executive_Decision ----------------
+    ws0 = wb.active
+    ws0.title = "00_Executive_Decision"
+    _setup_sheet(
+        ws0,
+        "2027 Freshet Peak Flood Stage Index & Mandatory Levee Reinforcement Schedule",
+        "Standard BCRBFA-FLD-2027 | As of 31 December 2026 | Inclusive Threshold: >= 320.0 cm",
+    )
+    ws0.cell(row=5, column=1, value="Statutory Threshold (cm):").font = _font(10, bold=True, color=NAVY)
+    c_thr = ws0.cell(row=5, column=2, value=fig["line_cm"])
+    c_thr.font = _font(10, bold=True, color=NAVY)
+    c_thr.number_format = "0.0"
+    c_thr.fill = ice_fill
+    c_thr.border = BOX
+
+    ws0.cell(row=5, column=4, value="Basins Flagged Required:").font = _font(10, bold=True, color=NAVY)
+    c_cnt = ws0.cell(row=5, column=5, value='=COUNTIF(J8:J13,"LEVEE_REINFORCEMENT_REQUIRED")')
+    c_cnt.font = _font(10, bold=True, color=RED_FG)
+    c_cnt.fill = red_fill
+    c_cnt.border = BOX
+
+    ws0.cell(row=5, column=7, value="Minimum Clearance (cm):").font = _font(10, bold=True, color=NAVY)
+    c_clr = ws0.cell(row=5, column=8, value="=MIN(ABS(I8),ABS(I9),ABS(I10),ABS(I11),ABS(I12),ABS(I13))")
+    c_clr.font = _font(10, bold=True, color=NAVY)
+    c_clr.number_format = "0.00"
+    c_clr.fill = ice_fill
+    c_clr.border = BOX
+
+    _write_header(ws0, 7, [
+        "Rank", "Basin Code", "Provincial Sub-Basin", "Primary Gauge",
+        "H1: Storm-Bypass (cm)", "H2: 6-Day Storage (cm)", "H3: Overbank Debris (cm)",
+        "Projected 2027 Peak (cm)", "Margin vs 320.0 (cm)", "2027 Statutory Classification",
+    ])
+    for idx, code in enumerate(order):
+        r = 8 + idx
+        b = bs[code]
+        s_row = 7 + idx  # matching row index on Step 1/2/3 sheets
+        vals = [
+            idx + 1,
+            code,
+            b["basin_name"],
+            b["primary_gauge_id"],
+            f"='01_Step1_Bypass_Naturalize'!H{s_row}",
+            f"='02_Step2_Storage_Routing'!Q{s_row}",
+            f"='03_Step3_Overbank_Debris'!J{s_row}",
+            f"=E{r}+F{r}+G{r}",
+            f"=H{r}-$B$5",
+            f'=IF(H{r}>=$B$5,"LEVEE_REINFORCEMENT_REQUIRED","ROUTINE_SURVEILLANCE")',
+        ]
+        for ci, v in enumerate(vals, start=1):
+            c = ws0.cell(row=r, column=ci, value=v)
+            c.border = BOX
+            if idx % 2 == 1:
+                c.fill = zebra_fill
+            if ci in (5, 6, 7, 8, 9):
+                c.number_format = "+0.00;-0.00;0.00" if ci == 9 else "0.00"
+                c.alignment = Alignment(horizontal="right", vertical="center")
+                c.font = _font(10, bold=(ci == 8))
+            elif ci == 10:
+                is_req = b["tier"] == "LEVEE_REINFORCEMENT_REQUIRED"
+                c.fill = red_fill if is_req else green_fill
+                c.font = _font(9.5, bold=True, color=(RED_FG if is_req else GREEN_FG))
+                c.alignment = Alignment(horizontal="center", vertical="center")
+            else:
+                c.font = _font(10, bold=(ci == 2))
+                c.alignment = Alignment(horizontal=("center" if ci in (1, 2, 4) else "left"), vertical="center")
+        ws0.row_dimensions[r].height = 21
+
+    # Summary row (Row 14)
+    ws0.cell(row=14, column=2, value="ALL-BASIN MEAN").font = _font(10, bold=True, color=NAVY)
+    for ci, col_l in [(5, "E"), (6, "F"), (7, "G"), (8, "H"), (9, "I")]:
+        c = ws0.cell(row=14, column=ci, value=f"=AVERAGE({col_l}8:{col_l}13)")
+        c.font = _font(10, bold=True, color=NAVY)
+        c.number_format = "+0.00;-0.00;0.00" if ci == 9 else "0.00"
+        c.alignment = Alignment(horizontal="right", vertical="center")
+    for ci in range(1, 11):
+        ws0.cell(row=14, column=ci).fill = ice_fill
+        ws0.cell(row=14, column=ci).border = TOT_BORDER
+    ws0.row_dimensions[14].height = 22
+
+    # Stacked bar chart comparing H1, H2, H3 across basins
+    chart = BarChart()
+    chart.type = "col"
+    chart.grouping = "stacked"
+    chart.overlap = 100
+    chart.title = "Projected 2027 Freshet Peak Stage Index by Hydraulic Component (cm)"
+    chart.y_axis.title = "Stage Index (cm)"
+    chart.x_axis.title = "Active Sub-Basin"
+    data_ref = Reference(ws0, min_col=5, max_col=7, min_row=7, max_row=13)
+    cats_ref = Reference(ws0, min_col=2, min_row=8, max_row=13)
+    chart.add_data(data_ref, titles_from_data=True)
+    chart.set_categories(cats_ref)
+    chart.width = 21
+    chart.height = 11
+    ws0.add_chart(chart, "A16")
+    _set_widths(ws0, [7, 13, 33, 15, 20, 20, 22, 22, 18, 30])
+
+    # ---------------- TAB 1: 01_Step1_Bypass_Naturalize ----------------
+    ws1 = wb.create_sheet("01_Step1_Bypass_Naturalize")
+    _setup_sheet(
         ws1,
-        "Rijn-Maas Waterschap | 2027 Winter 1-in-100-Year Polder Freeboard Schedule",
-        "Statutory Delta Safety Circular RMW-2027-04 | Emergency < 25.0 cm | Scheduled 25.0 to < 55.0 cm | Compliant >= 55.0 cm | Extract: 2026-10-31",
-        12,
+        "Independent Step 1: Naturalized Design-Storm Runoff Surge Net of 2027 Bypass Allowance (H1)",
+        "Two-stage off-storm gate calibration + naturalized storm rating curve vs naive recorded-stage slope",
     )
-    h1 = [
-        "Priority Rank", "Compartment", "Compartment Name",
-        "Static Clearance (cm)", "S1 Seepage Rise (cm)", "S2 Storm Storage (cm)",
-        "S3 Expected Capex (cm)", "Net Freeboard 2027 (cm)",
-        "Band Low (cm)", "Band High (cm)", "Compliance Shortfall (cm)", "Statutory Tier",
-    ]
-    for ci, text in enumerate(h1, start=1):
-        ws1.cell(row=4, column=ci, value=text)
-    _style_table_header(ws1, 4, 12)
+    ws1.cell(row=5, column=1, value="Calibrated Gate Relief Slope gamma (cm per m3/s):").font = _font(10, bold=True, color=NAVY)
+    c_gam = ws1.cell(row=5, column=3, value=round(p1["gamma_gt_ols"], 6))
+    c_gam.number_format = "0.0000"
+    c_gam.font = _font(10, bold=True, color=NAVY)
+    c_gam.fill = ice_fill
+    c_gam.border = BOX
 
-    # Row indices on Tabs 2, 3, 4 match the exact priority_order (rows 5..11)!
-    expected_calc = []
-    for idx, c in enumerate(order):
-        r = 5 + idx
-        d = cd[c]
-        ws1.cell(row=r, column=1, value=d["priority_rank"])
-        ws1.cell(row=r, column=2, value=c)
-        ws1.cell(row=r, column=3, value=d["compartment_name"])
-        ws1.cell(row=r, column=4, value=round(d["static_clearance_cm"], 2))
-        ws1.cell(row=r, column=5, value=f"=S1_Aquifer_Seepage!J{r}")
-        ws1.cell(row=r, column=6, value=f"=S2_Storm_Storage!I{r}")
-        ws1.cell(row=r, column=7, value=f"=S3_Capex_Slippage!G{r}")
-        ws1.cell(row=r, column=8, value=f"=D{r}-E{r}-F{r}+G{r}")
-        ws1.cell(row=r, column=9, value=round(d["band_low_cm"], 2))
-        ws1.cell(row=r, column=10, value=round(d["band_high_cm"], 2))
-        ws1.cell(row=r, column=11, value=f"=MAX(0,55-H{r})")
-        ws1.cell(row=r, column=12, value=f'=IF(H{r}<25,"Emergency Reinforcement",IF(H{r}<55,"Scheduled Reinforcement","Compliant"))')
-        expected_calc.append((c, d["net_freeboard_cm"], d["compliance_shortfall_cm"]))
+    ws1.cell(row=5, column=5, value="Joint Panel gamma Check:").font = _font(10, bold=True, color=SLATE)
+    c_gj = ws1.cell(row=5, column=6, value=round(p1["gamma_joint"], 6))
+    c_gj.number_format = "0.0000"
+    c_gj.border = BOX
 
-    # Summary block rows 13..18
-    ws1.cell(row=13, column=2, value="Summary Metric")
-    ws1.cell(row=13, column=3, value="Definition / Scope")
-    ws1.cell(row=13, column=8, value="Golden Value (cm)")
-    ws1.cell(row=13, column=9, value="Band Low (cm)")
-    ws1.cell(row=13, column=10, value="Band High (cm)")
-    _style_table_header(ws1, 13, 12)
+    _write_header(ws1, 6, [
+        "Basin Code", "Naturalized Intercept (cm)", "Naturalized Slope (cm/m3s)",
+        "2027 Design Inflow Q (m3/s)", "Approved 2027 Bypass Cap D (m3/s)",
+        "Unregulated Surge (cm)", "2027 Bypass Relief (cm)", "Projected H1 (cm)",
+        "H1 Band Low", "H1 Band High", "Naive Recorded Slope", "Rigorous Recorded-Stage H1",
+    ])
+    for idx, code in enumerate(order):
+        r = 7 + idx
+        bp = p1["basin_params"][code]
+        b = bs[code]
+        vals = [
+            code,
+            round(bp["alpha"], 6),
+            round(bp["beta"], 6),
+            b["q27"],
+            b["d27"],
+            f"=B{r}+C{r}*D{r}",
+            f"=$C$5*E{r}",
+            f"=F{r}-G{r}",
+            b["s1_band"][0],
+            b["s1_band"][1],
+            round(p1["naive_slopes"][code], 6),
+            round(fig["routes"]["rigorous"]["s1"][code], 2),
+        ]
+        for ci, v in enumerate(vals, start=1):
+            c = ws1.cell(row=r, column=ci, value=v)
+            c.border = BOX
+            if idx % 2 == 1:
+                c.fill = zebra_fill
+            if ci in (3, 11):
+                c.number_format = "0.0000"
+            elif ci >= 2:
+                c.number_format = "0.00"
+            c.font = _font(10, bold=(ci in (1, 8)))
+            c.alignment = Alignment(horizontal=("center" if ci == 1 else "right"), vertical="center")
+        ws1.row_dimensions[r].height = 20
+    _set_widths(ws1, [13, 20, 21, 22, 24, 19, 19, 16, 13, 13, 18, 22])
 
-    summaries = [
-        ("Emergency Group Mean", "Unweighted mean of KRIM-OOST, ALBL-NOORD, PUTT-MIDD", "=AVERAGE(H5:H7)", b["A_emergency_group_mean_cm"]),
-        ("Compliant Group Mean", "Unweighted mean of VOOR-WEST, HOEK-ZUID", "=AVERAGE(H10:H11)", b["A_compliant_group_mean_cm"]),
-        ("Network Mean Freeboard", "Unweighted mean across all 7 active compartments", "=AVERAGE(H5:H11)", b["A_network_mean_freeboard_cm"]),
-        ("Total Compliance Shortfall", "Cumulative shortfall below 55.0 cm across all 7 compartments", "=SUM(K5:K11)", b["A_total_compliance_deficit_cm"]),
-        ("C1: ALBL-NOORD Seepage Rise", "Critical Component 1 (S1 dual-aquifer seepage)", "=E6", b["C1_albl_seepage_head_cm"]),
-        ("C2: KRIM-OOST Storm Storage", "Critical Component 2 (S2 hourly H-Q storage replay)", "=F5", b["C2_krim_pump_storage_cm"]),
-        ("C3: VOOR - PUTT Capex Spread", "Critical Component 3 (S3 right-censored capex spread)", "=G10-G7", b["C3_voor_minus_putt_capex_spread_cm"]),
-    ]
-    for s_i, (lbl, desc, fml, bnd) in enumerate(summaries):
-        r = 14 + s_i
-        ws1.cell(row=r, column=2, value=lbl)
-        ws1.cell(row=r, column=3, value=desc)
-        ws1.cell(row=r, column=8, value=fml)
-        ws1.cell(row=r, column=9, value=round(bnd[0], 2))
-        ws1.cell(row=r, column=10, value=round(bnd[1], 2))
-
-    _apply_grid(ws1, 5, 11, 12, num_fmts={1: "0", 4: "0.00", 5: "0.00", 6: "0.00", 7: "0.00", 8: "0.00", 9: "0.00", 10: "0.00", 11: "0.00"})
-    for idx, c in enumerate(order):
-        r = 5 + idx
-        tier = cd[c]["statutory_tier"]
-        fill_hex = RED_BG if "Emergency" in tier else (AMBER_BG if "Scheduled" in tier else GREEN_BG)
-        ws1.cell(row=r, column=12).fill = PatternFill("solid", fgColor=fill_hex)
-    _apply_grid(ws1, 14, 20, 12, num_fmts={8: "0.00", 9: "0.00", 10: "0.00"}, bold_rows={16, 17})
-
-    # Native BarChart 1 on Executive_Schedule (rows 22..38)
-    chart1 = BarChart()
-    chart1.type = "col"
-    chart1.title = "Projected 2027 1-in-100-Year Net Freeboard by Compartment (cm)"
-    chart1.y_axis.title = "Net Freeboard Margin (cm)"
-    chart1.x_axis.title = "Polder Compartment (Priority Order)"
-    chart1.add_data(Reference(ws1, min_col=8, min_row=4, max_row=11), titles_from_data=True)
-    chart1.set_categories(Reference(ws1, min_col=2, min_row=5, max_row=11))
-    chart1.legend = None
-    chart1.width = 18
-    chart1.height = 9.5
-    ws1.add_chart(chart1, "B22")
-
-    # --- Tab 2: S1_Aquifer_Seepage ---
-    ws2 = wb.create_sheet("S1_Aquifer_Seepage")
-    _style_title(
+    # ---------------- TAB 2: 02_Step2_Storage_Routing ----------------
+    ws2 = wb.create_sheet("02_Step2_Storage_Routing")
+    _setup_sheet(
         ws2,
-        "S1 Reconciliation | Dual-Aquifer Subsurface Seepage Head Rise (D1 + D2 + D2b + D6)",
-        "Length-weighted breached Pleistocene coarse-sand vs intact Holocene peat transmission slopes applied to statutory surge excess",
-        12,
+        "Independent Step 2: Dynamic 6-Day Antecedent Catchment Storage Routing (H2)",
+        "Coupled AR(1) storage recursion S_t = rho*S_{t-1} + eta*I_t propagated day-by-day through 2027 freshet sequence",
     )
-    h2 = [
-        "Priority Rank", "Compartment", "Perimeter (km)", "Deep Breached Length (%)",
-        "Unweighted Seg Count (%)", "Shallow Slope (cm/cm)", "Deep Slope (cm/cm)",
-        "Effective Slope (cm/cm)", "Design Surge Excess (cm)", "C1 Golden Seepage (cm)",
-        "Reflex Pooled BH (cm)", "Obs Ditch Cl- Spike (mg/L)",
-    ]
-    for ci, text in enumerate(h2, start=1):
-        ws2.cell(row=4, column=ci, value=text)
-    _style_table_header(ws2, 4, 12)
-    for idx, c in enumerate(order):
-        r = 5 + idx
-        d = cd[c]
-        ws2.cell(row=r, column=1, value=d["priority_rank"])
-        ws2.cell(row=r, column=2, value=c)
-        ws2.cell(row=r, column=3, value=round(d["total_perimeter_km"], 2))
-        ws2.cell(row=r, column=4, value=round(d["w_deep_km_pct"] / 100.0, 4))
-        ws2.cell(row=r, column=5, value=round(d["w_deep_cnt_pct"] / 100.0, 4))
-        ws2.cell(row=r, column=6, value=round(d["b_shallow"], 5))
-        ws2.cell(row=r, column=7, value=round(d["b_deep"], 5))
-        ws2.cell(row=r, column=8, value=f"=D{r}*G{r}+(1-D{r})*F{r}")
-        ws2.cell(row=r, column=9, value=round(d["design_surge_excess_cm"], 1))
-        ws2.cell(row=r, column=10, value=f"=H{r}*I{r}")
-        ws2.cell(row=r, column=11, value=round(d["c1_seepage_cm"] - (fig["lattice"]["S1"]["members"][c] - d["net_freeboard_cm"]), 2))
-        ws2.cell(row=r, column=12, value=round(d["mean_cl_spike_mgl"], 1))
-    _apply_grid(ws2, 5, 11, 12, num_fmts={1: "0", 3: "0.00", 4: "0.0%", 5: "0.0%", 6: "0.0000", 7: "0.0000", 8: "0.0000", 9: "0.0", 10: "0.00", 11: "0.00", 12: "0.0"})
+    params2 = [("Recession rho:", p2["rho"], 1), ("Infiltration eta:", p2["eta"], 4),
+               ("Storage Gain kappa:", p2["kappa"], 7), ("Direct Inflow phi:", p2["phi"], 10)]
+    for lbl, val, col_i in params2:
+        ws2.cell(row=5, column=col_i, value=lbl).font = _font(9.5, bold=True, color=NAVY)
+        cp = ws2.cell(row=5, column=col_i + 1, value=round(val, 6))
+        cp.number_format = "0.0000"
+        cp.font = _font(9.5, bold=True, color=NAVY)
+        cp.fill = ice_fill
+        cp.border = BOX
 
-    # --- Tab 3: S2_Storm_Storage ---
-    ws3 = wb.create_sheet("S2_Storm_Storage")
-    _style_title(
+    _write_header(ws2, 6, [
+        "Basin Code", "Basin Base mu2 (cm)", "Day-0 S0 (mm)",
+        "I1", "I2", "I3", "I4", "I5", "I6",
+        "S1 (mm)", "S2 (mm)", "S3 (mm)", "S4 (mm)", "S5 (mm)", "S6 (mm)",
+        "Static Day-0 H2 (cm)", "Projected Day-6 H2 (cm)", "H2 Band Low", "H2 Band High",
+    ])
+    for idx, code in enumerate(order):
+        r = 7 + idx
+        b = bs[code]
+        iseq = b["i_seq_27"]
+        vals = [
+            code,
+            round(p2["mu2"][code], 6),
+            b["s0_27"],
+            iseq[0], iseq[1], iseq[2], iseq[3], iseq[4], iseq[5],
+            f"=$B$5*C{r}+$E$5*D{r}",
+            f"=$B$5*J{r}+$E$5*E{r}",
+            f"=$B$5*K{r}+$E$5*F{r}",
+            f"=$B$5*L{r}+$E$5*G{r}",
+            f"=$B$5*M{r}+$E$5*H{r}",
+            f"=$B$5*N{r}+$E$5*I{r}",
+            f"=B{r}+$H$5*C{r}+$K$5*I{r}",
+            f"=B{r}+$H$5*O{r}+$K$5*I{r}",
+            b["s2_band"][0],
+            b["s2_band"][1],
+        ]
+        for ci, v in enumerate(vals, start=1):
+            c = ws2.cell(row=r, column=ci, value=v)
+            c.border = BOX
+            if idx % 2 == 1:
+                c.fill = zebra_fill
+            if ci >= 2:
+                c.number_format = "0.00"
+            c.font = _font(9.5, bold=(ci in (1, 15, 17)))
+            c.alignment = Alignment(horizontal=("center" if ci == 1 else "right"), vertical="center")
+        ws2.row_dimensions[r].height = 20
+    _set_widths(ws2, [13, 17, 13, 8, 8, 8, 8, 8, 8, 11, 11, 11, 11, 11, 12, 18, 20, 13, 13])
+
+    # ---------------- TAB 3: 03_Step3_Overbank_Debris ----------------
+    ws3 = wb.create_sheet("03_Step3_Overbank_Debris")
+    _setup_sheet(
         ws3,
-        "S2 Reconciliation | Hourly Tide-Locked Sluice & Head-Derated Pump Storage Replay (D1 + D3 + D5b + D6)",
-        "72-hour statutory 1-in-100-year unsteady mass balance against open-water storage area (100 m3/cm per ha)",
-        10,
+        "Independent Step 3: Overbank Floodplain & Woody-Debris Bridge-Pier Backwater Stage (H3)",
+        "Compound bankfull hinge (F_bf = 100 m3/s) plus post-bankfull mobilized woody-debris interaction",
     )
-    h3 = [
-        "Priority Rank", "Compartment", "Open-Water Area (ha)", "Storage Vol per cm (m3)",
-        "72h Sluice Lock-Out (hrs)", "Pump Flow @ 350cm Lift (m3/s)",
-        "Nameplate Sluice+Pump Replay (cm)", "Reflex Mean-Tide Balance (cm)",
-        "C2 Golden Storage Rise (cm)", "S2 Shortcut Error (cm)",
-    ]
-    for ci, text in enumerate(h3, start=1):
-        ws3.cell(row=4, column=ci, value=text)
-    _style_table_header(ws3, 4, 10)
-    for idx, c in enumerate(order):
-        r = 5 + idx
-        d = cd[c]
-        c2_ref = round(d["c2_pump_storage_cm"] - (fig["lattice"]["S2"]["members"][c] - d["net_freeboard_cm"]), 2)
-        c2_ofs = round(d["c2_pump_storage_cm"] - (rt["ofs_s2"]["members"][c] - d["net_freeboard_cm"]), 2)
-        ws3.cell(row=r, column=1, value=d["priority_rank"])
-        ws3.cell(row=r, column=2, value=c)
-        ws3.cell(row=r, column=3, value=round(d["area_ha"], 1))
-        ws3.cell(row=r, column=4, value=f"=C{r}*100")
-        ws3.cell(row=r, column=5, value=d["lockout_hours_72h"])
-        ws3.cell(row=r, column=6, value=round(d["q_pump_at_350cm"], 2))
-        ws3.cell(row=r, column=7, value=c2_ofs)
-        ws3.cell(row=r, column=8, value=c2_ref)
-        ws3.cell(row=r, column=9, value=round(d["c2_pump_storage_cm"], 2))
-        ws3.cell(row=r, column=10, value=f"=I{r}-H{r}")
-    _apply_grid(ws3, 5, 11, 10, num_fmts={1: "0", 3: "0.0", 4: "#,##0", 5: "0", 6: "0.00", 7: "0.00", 8: "0.00", 9: "0.00", 10: "0.00"})
+    params3 = [("Bankfull F_bf (m3/s):", p3["knot"], 1), ("Sub-bankfull c1:", p3["c1"], 4),
+               ("Floodplain c2:", p3["c2"], 7), ("Debris-Overbank theta3:", p3["theta3"], 10)]
+    for lbl, val, col_i in params3:
+        ws3.cell(row=5, column=col_i, value=lbl).font = _font(9.5, bold=True, color=NAVY)
+        cp = ws3.cell(row=5, column=col_i + 1, value=round(val, 6))
+        cp.number_format = "0.0000" if col_i > 1 else "0.0"
+        cp.font = _font(9.5, bold=True, color=NAVY)
+        cp.fill = ice_fill
+        cp.border = BOX
 
-    # --- Tab 4: S3_Capex_Slippage ---
-    ws4 = wb.create_sheet("S3_Capex_Slippage")
-    _style_title(
+    _write_header(ws3, 6, [
+        "Basin Code", "Basin Base mu3 (cm)", "2027 Flow F (m3/s)", "2027 Debris Index W",
+        "Sub-Bankfull Flow", "Overbank Excess Flow", "Main-Channel Stage (cm)",
+        "Floodplain Plateau (cm)", "Debris Pier Backwater (cm)", "Projected H3 (cm)",
+        "H3 Band Low", "H3 Band High", "Additive-Debris Shortcut H3",
+    ])
+    for idx, code in enumerate(order):
+        r = 7 + idx
+        b = bs[code]
+        vals = [
+            code,
+            round(p3["mu3"][code], 6),
+            b["f27"],
+            b["w27"],
+            f"=MIN(C{r},$B$5)",
+            f"=MAX(0,C{r}-$B$5)",
+            f"=$E$5*E{r}",
+            f"=$H$5*F{r}",
+            f"=$K$5*D{r}*F{r}",
+            f"=B{r}+G{r}+H{r}+I{r}",
+            b["s3_band"][0],
+            b["s3_band"][1],
+            round(fig["routes"]["rigorous"]["s3"][code], 2),
+        ]
+        for ci, v in enumerate(vals, start=1):
+            c = ws3.cell(row=r, column=ci, value=v)
+            c.border = BOX
+            if idx % 2 == 1:
+                c.fill = zebra_fill
+            if ci >= 2:
+                c.number_format = "0.00"
+            c.font = _font(9.5, bold=(ci in (1, 9, 10)))
+            c.alignment = Alignment(horizontal=("center" if ci == 1 else "right"), vertical="center")
+        ws3.row_dimensions[r].height = 20
+    _set_widths(ws3, [13, 17, 16, 17, 16, 18, 19, 19, 21, 16, 13, 13, 22])
+
+    # ---------------- TAB 4: 04_Sensitivity_42_Variants ----------------
+    ws4 = wb.create_sheet("04_Sensitivity_42_Variants")
+    _setup_sheet(
         ws4,
-        "S3 Reconciliation | Right-Censored 2027 Civil-Works Commissioning Schedule (D4 + D5a)",
-        f"Weibull AFT interactive survival model fitted to {fig['conformance']['d4_contract_rows']} contracts as of 2026-10-31 applied to 14 ACTIVE 2027 projects before 1 Nov 2027",
-        9,
+        f"Cross-Specification Robustness Audit ({fig['n_step_variants']} Blind Variants; {cart['n_combos']:,} Cartesian Combinations)",
+        f"Zero classification flips across all {cart['n_combos']:,} Cartesian combinations (min Cartesian margin {cart['min_margin']:.2f} cm)",
     )
-    h4 = [
-        "Priority Rank", "Compartment", "Planned 2027 Gain (cm)", "Reflex Pooled KM (cm)",
-        "OFS Closed-Only (cm)", "Effective On-Time Share", "C3 Expected Gain (cm)",
-        "Over-Credit vs Planned (cm)", "Over-Credit vs Reflex (cm)",
-    ]
-    for ci, text in enumerate(h4, start=1):
-        ws4.cell(row=4, column=ci, value=text)
-    _style_table_header(ws4, 4, 9)
-    # Project-level detail below rows 15..28 so C3 compartment sums dynamically via SUMIF!
-    ws4.cell(row=14, column=1, value="Project ID")
-    ws4.cell(row=14, column=2, value="Compartment")
-    ws4.cell(row=14, column=3, value="Work Class")
-    ws4.cell(row=14, column=4, value="Permit Regime")
-    ws4.cell(row=14, column=5, value="Planned Date")
-    ws4.cell(row=14, column=6, value="Slack to 1 Nov 2027 (d)")
-    ws4.cell(row=14, column=7, value="Certified Gain (cm)")
-    ws4.cell(row=14, column=8, value="P(On-Time)")
-    ws4.cell(row=14, column=9, value="Expected Gain (cm)")
-    _style_table_header(ws4, 14, 9)
+    _write_header(ws4, 5, [
+        "Variant ID", "Step", "FRAS-LOW", "COLU-REV", "THOM-KAM", "SKEE-TER", "NECH-PRG", "PEAC-FSJ",
+        "Min Margin (cm)", "Classification Match",
+    ])
+    v_rows = []
+    for k, vd in fig["variants"].items():
+        if "s1" in vd:
+            m1, m2, m3 = vd["s1"], {b: bs[b]["s2_h2"] for b in order}, {b: bs[b]["s3_h3"] for b in order}
+            st_lbl = "Step 1 (H1)"
+        elif "s2" in vd:
+            m1, m2, m3 = {b: bs[b]["s1_h1"] for b in order}, vd["s2"], {b: bs[b]["s3_h3"] for b in order}
+            st_lbl = "Step 2 (H2)"
+        else:
+            m1, m2, m3 = {b: bs[b]["s1_h1"] for b in order}, {b: bs[b]["s2_h2"] for b in order}, vd["s3"]
+            st_lbl = "Step 3 (H3)"
+        v_rows.append((k, st_lbl, {b: m1[b] + m2[b] + m3[b] for b in order}))
 
-    for p_i, p in enumerate(wm["s3_projects"]):
-        pr = 15 + p_i
-        ws4.cell(row=pr, column=1, value=p["project_id"])
-        ws4.cell(row=pr, column=2, value=p["compartment_code"])
-        ws4.cell(row=pr, column=3, value=p["work_class"])
-        ws4.cell(row=pr, column=4, value=p["permit_regime"])
-        ws4.cell(row=pr, column=5, value=p["planned_date"])
-        ws4.cell(row=pr, column=6, value=p["slack_days"])
-        ws4.cell(row=pr, column=7, value=round(p["gain_cm"], 2))
-        ws4.cell(row=pr, column=8, value=round(p["prob_on_time"], 6))
-        ws4.cell(row=pr, column=9, value=f"=G{pr}*H{pr}")
+    for idx, (vid, st_lbl, tot_map) in enumerate(v_rows):
+        r = 6 + idx
+        vals = [
+            vid, st_lbl,
+            round(tot_map["FRAS-LOW"], 2), round(tot_map["COLU-REV"], 2),
+            round(tot_map["THOM-KAM"], 2), round(tot_map["SKEE-TER"], 2),
+            round(tot_map["NECH-PRG"], 2), round(tot_map["PEAC-FSJ"], 2),
+            f"=MIN(ABS(C{r}-320),ABS(D{r}-320),ABS(E{r}-320),ABS(F{r}-320),ABS(G{r}-320),ABS(H{r}-320))",
+            f'=IF(AND(C{r}>=320,D{r}>=320,E{r}>=320,F{r}>=320,G{r}<320,H{r}<320),"MATCH","FLIP")',
+        ]
+        for ci, v in enumerate(vals, start=1):
+            c = ws4.cell(row=r, column=ci, value=v)
+            c.border = BOX
+            if idx % 2 == 1:
+                c.fill = zebra_fill
+            if 3 <= ci <= 9:
+                c.number_format = "0.00"
+                c.alignment = Alignment(horizontal="right", vertical="center")
+            elif ci == 10:
+                c.fill = green_fill
+                c.font = _font(9.5, bold=True, color=GREEN_FG)
+                c.alignment = Alignment(horizontal="center", vertical="center")
+                continue
+            else:
+                c.alignment = Alignment(horizontal="left", vertical="center")
+            c.font = _font(9.5, bold=(ci == 1))
+        ws4.row_dimensions[r].height = 19
+    _set_widths(ws4, [24, 14, 12, 12, 12, 12, 12, 12, 16, 19])
 
-    for idx, c in enumerate(order):
-        r = 5 + idx
-        d = cd[c]
-        c3_ref = round(d["c3_capex_gain_cm"] + (fig["lattice"]["S3"]["members"][c] - d["net_freeboard_cm"]), 2)
-        c3_ofs = round(d["c3_capex_gain_cm"] + (rt["ofs_s3"]["members"][c] - d["net_freeboard_cm"]), 2)
-        ws4.cell(row=r, column=1, value=d["priority_rank"])
-        ws4.cell(row=r, column=2, value=c)
-        ws4.cell(row=r, column=3, value=f'=SUMIF($B$15:$B$28,B{r},$G$15:$G$28)')
-        ws4.cell(row=r, column=4, value=c3_ref)
-        ws4.cell(row=r, column=5, value=c3_ofs)
-        ws4.cell(row=r, column=6, value=f"=G{r}/C{r}")
-        ws4.cell(row=r, column=7, value=f'=SUMIF($B$15:$B$28,B{r},$I$15:$I$28)')
-        ws4.cell(row=r, column=8, value=f"=C{r}-G{r}")
-        ws4.cell(row=r, column=9, value=f"=D{r}-G{r}")
-
-    _apply_grid(ws4, 5, 11, 9, num_fmts={1: "0", 3: "0.00", 4: "0.00", 5: "0.00", 6: "0.0%", 7: "0.00", 8: "0.00", 9: "0.00"})
-    _apply_grid(ws4, 15, 28, 9, num_fmts={6: "0", 7: "0.00", 8: "0.0%", 9: "0.00"})
-
-    # --- Tab 5: Falsification_Diagnostics ---
-    ws5 = wb.create_sheet("Falsification_Diagnostics")
-    _style_title(
+    # ---------------- TAB 5: 05_Falsification_2026 ----------------
+    ws5 = wb.create_sheet("05_Falsification_2026")
+    _setup_sheet(
         ws5,
-        "Native-Unit 2021-2026 Hydrological & Closeout Falsification (F1-F3)",
-        "Out-of-target validation checks: ditch brackish chloride spikes (mg/L), 2025-2026 24h gale canal rises (cm), mature 120d closeouts (pp)",
-        6,
+        "Out-of-Time 2026 Historical Falsification Diagnostics (Train 2024-2025, Score Held-Out 2026)",
+        "Native-unit RMSE (cm) across 2026 gate-outage/high-bypass days (F1), 6-day wet freshets (F2), and overbank debris events (F3)",
     )
-    h5 = ["Modeling Route", "F1 Chloride RMSE (mg/L)", "F2 2025-26 Storm RMSE (cm)", "F3 Mature 120d RMSE (pp)", "Composite Error Index (x Golden)", "2027 Tier Call"]
-    for ci, text in enumerate(h5, start=1):
-        ws5.cell(row=4, column=ci, value=text)
-    _style_table_header(ws5, 4, 6)
-    fal_rows = [
-        ("Golden (Layered S1 + Hourly H-Q S2 + Censored S3)", fl["F1_golden_mgl"], fl["F2_golden_cm"], fl["F3_golden_pp"], fl["composite_golden"], "Right (3 Emergency / 2 Scheduled / 2 Compliant)"),
-        ("One-Fact Shortcuts Combined (Count + Lockout-Only + Closed-Only)", fl["F1_ofs_mgl"], fl["F2_ofs_cm"], fl["F3_ofs_pp"], fl["composite_ofs"], "Wrong (misses Emergency calls & C1-C3)"),
-        ("Rigorous Standard / Reflex (Pooled BH + Mean Tide + Pooled KM)", fl["F1_reflex_mgl"], fl["F2_reflex_cm"], fl["F3_reflex_pp"], fl["composite_rigorous"], "Wrong (0 Emergency / 5 open compartments missed)"),
-        ("Direct Static Face-Value (Zero Seepage + Nameplate + 100% Capex)", fl["F1_direct_mgl"], fl["F2_direct_cm"], fl["F3_direct_pp"], fl["composite_direct"], "Wrong (7 Compliant / 0 Emergency)"),
-        ("Over-Correction Cutoff (Deep Upper + Zero Pump + Zero Capex)", fl["F1_over_mgl"], fl["F2_over_cm"], fl["F3_over_pp"], fl["composite_over"], "Wrong (7 Emergency)"),
+    _write_header(ws5, 5, [
+        "Specification Route", "F1 Storm-Bypass RMSE (cm)", "F2 6-Day Storage RMSE (cm)",
+        "F3 Overbank Debris RMSE (cm)", "Composite Ratio vs Golden", "THOM-KAM Total", "SKEE-TER Total", "COLU-REV Total", "Statutory Call",
+    ])
+    f_specs = [
+        ("Golden (Naturalized + 6d Routing + Post-Bankfull Debris)", "golden", "MATCH (4 Required / 2 Routine)"),
+        ("Standard Rigorous (Recorded Rating + Fixed S0 + Additive Debris)", "rigorous", "WRONG (Clears THOM, SKEE, COLU)"),
+        ("Direct Historical (Raw Rating + Static Inflow + Plateau Only)", "direct", "WRONG (Clears THOM, SKEE, COLU; Flags PEAC)"),
+        ("One-Fact Shortcuts (Mean Bypass / 1-Day Lag / Linear Flow)", "ofs", "WRONG (Misses Key Basins & Steps)"),
+        ("Over-Corrections (No 2027 Bypass / Zero Drainage / Max Debris)", "over", "WRONG (Over-Flags PEAC & NECH)"),
     ]
-    for fi, (nm, f1v, f2v, f3v, cv, call_s) in enumerate(fal_rows):
-        r = 5 + fi
-        ws5.cell(row=r, column=1, value=nm)
-        ws5.cell(row=r, column=2, value=round(f1v, 2))
-        ws5.cell(row=r, column=3, value=round(f2v, 2))
-        ws5.cell(row=r, column=4, value=round(f3v, 2))
-        ws5.cell(row=r, column=5, value=round(cv, 2))
-        ws5.cell(row=r, column=6, value=call_s)
-    _apply_grid(ws5, 5, 9, 6, num_fmts={2: "0.00", 3: "0.00", 4: "0.00", 5: "0.00"}, bold_rows={5})
+    for idx, (lbl, rk, call_txt) in enumerate(f_specs):
+        r = 6 + idx
+        if rk in ("golden", "rigorous", "direct"):
+            t_th = fig["routes"][rk]["tot"]["THOM-KAM"]
+            t_sk = fig["routes"][rk]["tot"]["SKEE-TER"]
+            t_co = fig["routes"][rk]["tot"]["COLU-REV"]
+        else:
+            t_th = fig["routes"][f"{rk}_S1"]["tot"]["THOM-KAM"]
+            t_sk = fig["routes"][f"{rk}_S2"]["tot"]["SKEE-TER"]
+            t_co = fig["routes"][f"{rk}_S3"]["tot"]["COLU-REV"]
+        vals = [
+            lbl,
+            round(fal["f1"][rk], 3),
+            round(fal["f2"][rk], 3),
+            round(fal["f3"][rk], 3),
+            f"=((B{r}/$B$6)*(C{r}/$C$6)*(D{r}/$D$6))^(1/3)",
+            round(t_th, 2),
+            round(t_sk, 2),
+            round(t_co, 2),
+            call_txt,
+        ]
+        for ci, v in enumerate(vals, start=1):
+            c = ws5.cell(row=r, column=ci, value=v)
+            c.border = BOX
+            if idx == 0:
+                c.fill = green_fill
+                c.font = _font(9.5, bold=True, color=GREEN_FG)
+            else:
+                if idx % 2 == 1:
+                    c.fill = zebra_fill
+                c.font = _font(9.5)
+            if 2 <= ci <= 8:
+                c.number_format = "0.00"
+                c.alignment = Alignment(horizontal="right", vertical="center")
+            else:
+                c.alignment = Alignment(horizontal="left", vertical="center")
+        ws5.row_dimensions[r].height = 21
+    _set_widths(ws5, [48, 22, 22, 24, 22, 15, 15, 15, 36])
 
-    chart2 = BarChart()
-    chart2.type = "col"
-    chart2.title = "Composite Native-Unit Falsification Error Relative to Golden (Lower is Better)"
-    chart2.y_axis.title = "Composite Error Multiple (x Golden)"
-    chart2.add_data(Reference(ws5, min_col=5, min_row=4, max_row=9), titles_from_data=True)
-    chart2.set_categories(Reference(ws5, min_col=1, min_row=5, max_row=9))
-    chart2.legend = None
-    chart2.width = 18
-    chart2.height = 9.0
-    ws5.add_chart(chart2, "A12")
-
-    # --- Tab 6: Sensitivity_Variants ---
-    ws6 = wb.create_sheet("Sensitivity_Variants")
-    _style_title(
+    # ---------------- TAB 6: 06_Audit_Controls ----------------
+    ws6 = wb.create_sheet("06_Audit_Controls")
+    _setup_sheet(
         ws6,
-        f"Cross-Specification Sensitivity Battery ({wm['n_variants']} Variants, {wm['n_cart_combos']} Cartesian Combos, {wm['n_cart_flips']} Tier Flips)",
-        "Every honest parametric and nonparametric estimator across S1, S2, and S3 files the exact same 7-compartment statutory schedule",
-        11,
+        "Data Conformance, Deduplication, Scope Filtering, and Exclusion Controls",
+        "Control totals reconciled against target.zip archives (cutoff 31 December 2026)",
     )
-    h6 = ["Variant ID", "KRIM-OOST", "ALBL-NOORD", "PUTT-MIDD", "SCHI-DOCK", "BIES-RIV", "VOOR-WEST", "HOEK-ZUID", "C1 (cm)", "C2 (cm)", "C3 Spread (cm)"]
-    for ci, text in enumerate(h6, start=1):
-        ws6.cell(row=4, column=ci, value=text)
-    _style_table_header(ws6, 4, 11)
-    for vi, (vk, vv) in enumerate(sorted(fig["variants"].items())):
-        r = 5 + vi
-        ws6.cell(row=r, column=1, value=vk)
-        for ci_c, c in enumerate(order, start=2):
-            ws6.cell(row=r, column=ci_c, value=round(vv["vals"][c], 2))
-        ws6.cell(row=r, column=9, value=round(vv["figs"]["C1_albl_seepage_head_cm"], 2))
-        ws6.cell(row=r, column=10, value=round(vv["figs"]["C2_krim_pump_storage_cm"], 2))
-        ws6.cell(row=r, column=11, value=round(vv["figs"]["C3_voor_minus_putt_capex_spread_cm"], 2))
-    last_v = 4 + len(fig["variants"])
-    _apply_grid(ws6, 5, last_v, 11, num_fmts={i: "0.00" for i in range(2, 12)})
+    _write_header(ws6, 5, ["Control Check", "Scope / Archive", "Count", "Statutory Basis & Disposition"])
+    ctrl_rows = [
+        ("Active 2027 sub-basins retained", "basin_levee_roster_2027.xlsx", ctrl["active_basins"], "ACTIVE_2027 filter per BCRBFA-FLD-2027 Sec 1.1"),
+        ("Superseded DRAFT_2026 rows excluded (roster + 3 plans)", "All 4 planning workbooks", ctrl["drafts_dropped_roster"] + ctrl["drafts_dropped_s1"] + ctrl["drafts_dropped_s2"] + ctrl["drafts_dropped_s3"], "Excluded per BCRBFA-FLD-2027 Sec 1.1"),
+        ("Storm-bypass log unique records retained", "daily_storm_gauge_bypass_2024_2026.csv", ctrl["s1_clean_rows"], f"{ctrl['s1_dups_dropped']} exact ID duplicates dropped; {ctrl['s1_legacy_mapped']} legacy codes mapped"),
+        ("Off-storm gate-test unique records retained", "bypass_channel_rating_log_2024_2026.csv", ctrl["gt_clean_rows"], f"{ctrl['gt_dups_dropped']} exact ID duplicates dropped; {ctrl['gt_legacy_mapped']} legacy codes mapped"),
+        ("Daily catchment storage unique records retained", "daily_catchment_storage_2024_2026.csv", ctrl["s2_clean_rows"], f"{ctrl['s2_dups_dropped']} exact ID duplicates dropped; {ctrl['s2_lag_pairs']} consecutive daily pairs"),
+        ("Bridge-pier hydraulic survey unique records retained", "bridge_pier_backwater_log_2024_2026.csv", ctrl["s3_clean_rows"], f"{ctrl['s3_dups_dropped']} exact ID duplicates dropped; {ctrl['s3_legacy_mapped']} legacy codes mapped"),
+        ("Non-hydrometric administrative files excluded", "Vehicle fleet PDF, fuel CSV, utilities XLSX", 3, "Excluded outside flood-stage accounting per BCRBFA-FLD-2027 Sec 1.2"),
+        ("Cartesian blind estimator grid verified", "14 S1 x 14 S2 x 14 S3 combinations", cart["n_combos"], f"{cart['n_flips']} flips; minimum Cartesian margin {cart['min_margin']:.2f} cm"),
+    ]
+    for idx, row_t in enumerate(ctrl_rows):
+        r = 6 + idx
+        for ci, v in enumerate(row_t, start=1):
+            c = ws6.cell(row=r, column=ci, value=v)
+            c.border = BOX
+            c.font = _font(9.5, bold=(ci == 3))
+            if idx % 2 == 1:
+                c.fill = zebra_fill
+            if ci == 3:
+                c.number_format = "#,##0"
+                c.alignment = Alignment(horizontal="right", vertical="center")
+            else:
+                c.alignment = Alignment(horizontal="left", vertical="center")
+        ws6.row_dimensions[r].height = 20
+    _set_widths(ws6, [44, 38, 12, 60])
 
-    for ws in wb.worksheets:
-        _autofit(ws)
-
-    xlsx_path = os.path.join(GOLDEN_DIR, "rijnmaas_hydraulic_reconciliation_2027.xlsx")
+    os.makedirs(GOLDEN_DIR, exist_ok=True)
+    xlsx_path = os.path.join(GOLDEN_DIR, XLSX_NAME)
     wb.save(xlsx_path)
+    _inject_calc_cached_values(xlsx_path)
     postprocess.normalize_ooxml(
         xlsx_path,
-        "Pieter van Dijk",
-        "Anouk Vermeer",
-        "2026-10-30T11:20:00Z",
-        "2026-10-31T10:05:00Z",
+        creator="Kathryn Roberts",
+        last_by="Nicholas Riddle",
+        created="2026-12-31T17:15:00Z",
+        modified="2026-12-31T19:40:00Z",
+        title="BCRBFA 2027 Freshet Peak Flood Stage Index Model",
         excel=True,
-        company="Rijn-Maas Waterschap",
+        company=ORG,
     )
+    return xlsx_path
 
-    _verify_libreoffice_formulas(xlsx_path, expected_calc)
 
-    golden_mtimes = {
-        "rijnmaas_freeboard_schedule_2027.csv": dt.datetime(2026, 10, 31, 11, 18, 12, tzinfo=CET),
-        "rijnmaas_hydraulic_reconciliation_2027.xlsx": dt.datetime(2026, 10, 31, 11, 42, 30, tzinfo=CET),
-    }
-    postprocess.own_mtimes(GOLDEN_DIR, golden_mtimes)
-    postprocess.zip_folder(GOLDEN_DIR, GOLDEN_ZIP, zone="Europe/Amsterdam")
-    print(f"Built {GOLDEN_ZIP} (CSV + 6-tab live-formula XLSX verified via LibreOffice Calc).")
+def build_golden() -> None:
+    fig = json.load(open(FIGURES_PATH, encoding="utf-8"))
+    if os.path.exists(GOLDEN_DIR):
+        shutil.rmtree(GOLDEN_DIR)
+    os.makedirs(GOLDEN_DIR, exist_ok=True)
+    _write_json_mandates(fig)
+    _write_xlsx(fig)
+    postprocess.own_mtimes(GOLDEN_DIR, {JSON_NAME: dt.datetime(2026, 12, 31, 19, 45, 20, tzinfo=dt.timezone.utc)})
+    postprocess.zip_folder(GOLDEN_DIR, GOLDEN_ZIP, zone="America/Vancouver")
+    print(f"Built golden deliverables (xlsx with Calc cache + json) in {GOLDEN_DIR} and {GOLDEN_ZIP}.")
 
 
 if __name__ == "__main__":
-    generate_deliverables()
+    build_golden()

@@ -1,74 +1,94 @@
-# ag_task8: Chesapeake Specialty Pharmacy Network 2027 Persistence Audit
+## Tags
+
+Domain: Pharmacology, Pharmacoepidemiology & Safety (medication adherence & persistence)
+Task type: Medication Adherence & Chronic Therapy Persistence Triage
+Analysis type: Descriptive Distribution
 
 ## Final Recommendation
 
-Under the 2027 Chesapeake Specialty Pharmacy Network Star-Rating audit (Circular CSPN-2027-02, thresholds 62.0% and 76.0% across 4,200 initiated chronic specialty patients, 520 to 720 patients per hub), assign **three hubs to Star Bonus Eligible (>= 76.0%)**, **three hubs to the Standard Network Tier (62.0% to < 76.0%)**, and **one hub to Remediation Required (< 62.0%)**:
-
-- **Star Bonus Eligible (>= 76.0%):** `ANNA-BAY` (91.38%, band 88.18% to 93.19%), `FRED-VAL` (90.31%, band 87.18% to 90.90%), and `SALI-SHR` (83.10%, band 81.69% to 84.15%). Star Bonus unweighted group mean: **88.26%** (band 85.72% to 89.19%).
-- **Standard Network Tier (62.0% to < 76.0%):** `COLU-COR` (71.43%, band 65.69% to 74.05%), `ROCK-MET` (69.49%, band 66.95% to 70.75%), and `BALT-CEN` (67.00%, band 63.71% to 69.09%). Standard unweighted group mean: **69.31%** (band 66.58% to 70.55%).
-- **Remediation Required (< 62.0%):** `HAGE-WST` (51.48%, band 49.72% to 51.98%).
-- **Full-Network Totals (Patient-Weighted):** Biologically confirmed twelve-month persistence of **74.63%** (band 72.25% to 75.41%), representing **3,134** persistent patients of 4,200 (band 3,035 to 3,167).
-
-This call explicitly rejects both the raw claims face-value route (raw 60-day claims PDC, zero post-gap recovery, and zero auto-refill non-consumption deduction, which falsely awards Star Bonus to mail-order `ROCK-MET` at 89.44% and `BALT-CEN` at 80.44% while dropping `ANNA-BAY` to 40.52%, `FRED-VAL` to 45.54%, `SALI-SHR` to 72.69%, and `COLU-COR` to 53.71%) and the standard pooled-analytics route (fill-overlap date shifting, pooled network return rate, and flat system lab non-detection deduction, which misclassifies 6 of 7 hubs: `ROCK-MET` at 83.95%, `BALT-CEN` at 76.98%, `ANNA-BAY` at 42.66%, `FRED-VAL` at 54.00%, `SALI-SHR` at 72.39%, and `COLU-COR` at 58.08%; composite falsification error 9.72 times vs 1.00 times). All 31 specification variants (520 Cartesian combinations including Cox PH + Breslow, empirical fill-12 rates, and Isotonic Regression) and all 6 independent stream perturbations preserve the exact 7-hub classification with zero straddling bands (minimum threshold margin 4.57 pp on `COLU-COR`).
-
-Deliverables produced: `chesapeake_persistence_funnel_2027.csv`, `chesapeake_adherence_briefing_2027.pptx`, and `chesapeake_adherence_reconciliation_2027.xlsx`.
+Mandate **Adherence Intervention** (`INTERVENTION_REQUIRED`, inclusive `>= 160` expected discontinuations per 1,000 chronic patient-years under `DRPDN-ADH-2027`) in `AARH-MID` (247.97), `KOBE-HOV` (196.39), `ESBJ-VES` (184.65), and `ODEN-SYD` (171.96), and retain **Standard Monitoring** (`STANDARD_MONITORING`, `< 160`) in `ROSK-SJA` (146.24) and `AALB-NOR` (134.20) for calendar year 2027. Across the three independent clinical channels, estimating the nonlinear jump in adverse discontinuations at consecutive refill cycles 5 and 6 keeps middle-cycle `ROSK-SJA` at `F1 = 34.78` and lifts aging `KOBE-HOV` to `F1 = 139.63`, dividing fixed clinical pharmacist outreach capacity by 2027 enrolled panel size lifts expanding `ODEN-SYD` to `F2 = 91.21`, and integrating renewal-anniversary biosimilar exposure raises `ESBJ-VES` to `F3 = 78.10` while keeping April-2027 adopter `AALB-NOR` at `F3 = 42.80`.
 
 ## Supplementary Questions
 
-### 1. Seven-Hub Twelve-Month Biologically Confirmed Persistence Funnel, Uncertainty Ranges, and Tier Assignments
+### drpdn_2027_nonpersistence_model.xlsx
 
-| Hub ID | Hub Name | Patients | Raw Claims PDC (%) | C1 Stock-Flow (%) | C2 Post-Gap Recovery (%) | C3 Auto-Refill Deduct (%) | True 12-Mo Persist (%) | Uncertainty Range (%) | 2027 Star-Rating Tier |
-|---|---|---:|---:|---:|---:|---:|---:|---|---|
-| ANNA-BAY | Annapolis Bay Specialty | 580 | 40.52% | 72.24% | +19.64% | -0.50% | **91.38%** | 88.18% to 93.19% | Star Bonus Eligible |
-| FRED-VAL | Frederick Valley Specialty | 560 | 45.54% | 60.00% | +30.40% | -0.09% | **90.31%** | 87.18% to 90.90% | Star Bonus Eligible |
-| SALI-SHR | Salisbury Shore Specialty | 520 | 72.69% | 79.42% | +4.03% | -0.36% | **83.10%** | 81.69% to 84.15% | Star Bonus Eligible |
-| COLU-COR | Columbia Corridor Specialty | 620 | 53.71% | 71.77% | +13.91% | -14.25% | **71.43%** | 65.69% to 74.05% | Standard Network Tier |
-| ROCK-MET | Rockville Metro Specialty | 720 | 89.44% | 90.97% | +1.74% | -23.22% | **69.49%** | 66.95% to 70.75% | Standard Network Tier |
-| BALT-CEN | Baltimore Central Specialty | 680 | 80.44% | 85.59% | +10.91% | -29.50% | **67.00%** | 63.71% to 69.09% | Standard Network Tier |
-| HAGE-WST | Hagerstown West Specialty | 520 | 41.73% | 49.04% | +3.85% | -1.41% | **51.48%** | 49.72% to 51.98% | Remediation Required |
+Linked seven-tab pharmacovigilance model connecting independent schedules for multi-cycle adverse discontinuations (`F1`), fixed-capacity outreach-adjusted routine lapsing (`F2`), and renewal-anniversary formulary conversion discontinuations (`F3`) into the 2027 regional intervention decision table, threshold comparison chart, 44-variant sensitivity battery, and historical falsification diagnostics.
 
-### 2. Star Bonus, Standard Network, and Full-Network Persistence Totals
+### drpdn_2027_regional_interventions.csv
 
-- **Star Bonus Group (`ANNA-BAY`, `FRED-VAL`, `SALI-SHR`):** Unweighted mean twelve-month persistence of **88.26%** (band 85.72% to 89.19%).
-- **Standard Network Group (`COLU-COR`, `ROCK-MET`, `BALT-CEN`):** Unweighted mean twelve-month persistence of **69.31%** (band 66.58% to 70.55%).
-- **Full-Network Twelve-Month Persistence (4,200 patients, patient-weighted):** **74.63%** (band 72.25% to 75.41%), totaling **3,134** biologically persistent patients (band 3,035 to 3,167).
+Region-level six-row 2027 intervention classification register carrying each active Danish network's `F1`, `F2`, `F3`, combined non-persistence rate, margin versus 160, and final statutory classification.
 
-### 3. Three Decisive Clinical Breakouts and Native-Unit 2026 Validation
+### drpdn_2027_safety_board_deck.pptx
 
-- **Annapolis Bay (`ANNA-BAY`) Continuous Stock-Flow Supply Rate (`C1`):** **72.24%** (band 70.86% to 73.45%), lifting continuous supply from 40.52% on raw 60-day claims by replaying daily pill carryovers across chronological EHR dose updates and inpatient ward supply pauses (F1 retail nominal-gap workup trough positivity RMSE 2.10 pp vs 24.85 pp fill-overlap shift and 27.98 pp raw claims).
-- **Frederick Valley (`FRED-VAL`) 180-Day Post-Gap Recovery Rate (`C2`):** **30.40%** (band 28.02% to 30.54%), modeled via right-censored Weibull survival (`S(t) = exp(-(exp(b0 + b_out*outreach + b_cop*(copay_tier - 1)) * t)^k)`, shape `k = 1.371`, log-rate outreach `beta = +1.615` / PH log-HR `+2.213`, log-rate copay `beta = -0.550` / PH log-HR `-0.754`) strictly on verified 60-day physical supply interruptions (F2 uncensored 180-day follow-up spell recovery RMSE 4.70 pp vs 31.67 pp pooled return and 54.24 pp permanent-stop).
-- **Mail-Order (`ROCK-MET`/`BALT-CEN` Mean) Minus Salisbury Shore (`SALI-SHR`) Non-Consumption Spread (`C3`):** **26.00 pp** (band 25.37 to 27.31 pp), contrasting mean mail-order Fill-12 excess non-consumption of 26.36% (`BALT-CEN` 29.50%, `ROCK-MET` 23.22%) against community-pickup `SALI-SHR` at 0.36% relative to network manual trough baseline 95.63% (F3 late-streak `k >= 8` trough RMSE 1.50 pp vs 15.90 pp flat lab deduction).
+Six-slide executive safety briefing opening on the four flagged intervention regions (`AARH-MID`, `KOBE-HOV`, `ESBJ-VES`, `ODEN-SYD`) against the 160 line alongside each region's three-channel breakdown, identification diagnostics, and cross-specification robustness audit.
 
-## Critical Components
+1. **Multi-cycle adverse discontinuation rate `F1` (per 1,000 patient-years) across all six regions (six-region mean 70.03, band 66.52 to 75.51):**
+   a. AARH-MID (Aarhus Central Jutland Region): 86.44 per 1,000 patient-years (band 77.59 to 92.73).
+   b. KOBE-HOV (Copenhagen Capital Region): 139.63 per 1,000 patient-years (band 133.53 to 149.17).
+   c. ESBJ-VES (Esbjerg West Coast Region): 62.51 per 1,000 patient-years (band 59.13 to 68.91).
+   d. ODEN-SYD (Odense Southern Denmark Region): 59.31 per 1,000 patient-years (band 55.03 to 65.56).
+   e. ROSK-SJA (Roskilde Zealand Region): 34.78 per 1,000 patient-years (band 30.19 to 38.30).
+   f. AALB-NOR (Aalborg North Jutland Region): 37.54 per 1,000 patient-years (band 33.03 to 44.54).
 
-1. **Annapolis Bay (`ANNA-BAY`) Continuous Stock-Flow Supply Rate (`C1`):** **72.24%** (band 70.86% to 73.45%, reported across `chesapeake_persistence_funnel_2027.csv`, `chesapeake_adherence_briefing_2027.pptx`, and `chesapeake_adherence_reconciliation_2027.xlsx`). Dropping S1 alone lowers `ANNA-BAY` to 60.87% (falsely dropping it out of Star Bonus).
-2. **Frederick Valley (`FRED-VAL`) 180-Day Post-Gap Recovery Rate (`C2`):** **30.40%** (band 28.02% to 30.54%, reported across all three deliverables). Dropping S2 alone lowers `FRED-VAL` to 72.99% (falsely dropping it out of Star Bonus).
-3. **Mail-Order Minus Salisbury Shore Fill-12 Non-Consumption Spread (`C3 Spread`):** **26.00 pp** (band 25.37 to 27.31 pp, reported across all three deliverables). Dropping S3 alone drops `SALI-SHR` to 74.51% (out of Star Bonus) while pushing `ROCK-MET` to 82.47% and `BALT-CEN` to 86.85%.
+2. **Outreach-adjusted routine lapsing rate `F2` (per 1,000 patient-years) across all six regions (six-region mean 54.76, band 53.35 to 56.19):**
+   a. AARH-MID (Aarhus Central Jutland Region): 70.51 per 1,000 patient-years (band 66.94 to 73.07).
+   b. KOBE-HOV (Copenhagen Capital Region): 33.60 per 1,000 patient-years (band 31.37 to 36.32).
+   c. ESBJ-VES (Esbjerg West Coast Region): 44.04 per 1,000 patient-years (band 41.05 to 47.16).
+   d. ODEN-SYD (Odense Southern Denmark Region): 91.21 per 1,000 patient-years (band 86.87 to 100.60).
+   e. ROSK-SJA (Roskilde Zealand Region): 35.33 per 1,000 patient-years (band 32.08 to 38.25).
+   f. AALB-NOR (Aalborg North Jutland Region): 53.86 per 1,000 patient-years (band 45.23 to 57.16).
 
-## Step-by-Step Solution
+3. **Formulary conversion discontinuation rate `F3` (per 1,000 patient-years) across all six regions (six-region mean 55.44, band 49.39 to 58.53):**
+   a. AARH-MID (Aarhus Central Jutland Region): 91.02 per 1,000 patient-years (band 79.64 to 98.77).
+   b. KOBE-HOV (Copenhagen Capital Region): 23.16 per 1,000 patient-years (band 20.08 to 26.73).
+   c. ESBJ-VES (Esbjerg West Coast Region): 78.10 per 1,000 patient-years (band 66.97 to 83.16).
+   d. ODEN-SYD (Odense Southern Denmark Region): 21.44 per 1,000 patient-years (band 18.55 to 23.33).
+   e. ROSK-SJA (Roskilde Zealand Region): 76.13 per 1,000 patient-years (band 65.63 to 83.15).
+   f. AALB-NOR (Aalborg North Jutland Region): 42.80 per 1,000 patient-years (band 37.26 to 45.60).
 
-### Step 1: Six-Table Conformance and Layer 1 Harmonization
+## Step-by-Step
 
-Load and harmonize all six specialty pharmacy datasets using `hub_code_crosswalk.csv`, excluding the three unrelated ancillary files (`otc_front_store_sales_2026.csv`, `delivery_courier_mileage_2026.xlsx`, `clinic_waiting_room_survey_2026.pdf`):
-- `pharmacy_dispense_claims_2025_2026.csv` (`D1`): 62,094 dispense claims across all 4,200 initiated patients (33,453 pre-April legacy `MD-` branch codes resolved; mixed `MM/DD/YYYY` and `YYYY-MM-DD` dates normalized across 60-unit and 120-unit bottles).
-- `ehr_prescribing_titrations_2026.csv` (`D2`): 26,483 chronologically consistent clinical encounters tracking initiation, `DOSE_DECREASE`, `DOSE_INCREASE`, and `MAINTAIN` daily unit schedules.
-- `inpatient_ed_admissions_2026.csv` (`D3`): 1,017 `INPATIENT_WARD` stays pausing home pill consumption while hospital pharmacy supplies doses, distinct from 364 same-day `ED_OBSERVATION` visits (`inpatient_days = 0`, no home-supply pause).
-- `post_gap_outreach_register_2026.csv` (`D4a`) & `autorefill_rts_log_2026.json` (`D4b`): 1,609 CareNav outreach tickets through `2026-12-31` (comprising 1,095 verified 60-day physical supply gaps and 514 false claims alerts excluded after stock-flow replay) plus 4,200 patient auto-refill enrollment records.
-- `drug_trough_lab_panels_2026.tsv` (`D5`): 10,574 clinical trough lab draws (9,941 `ROUTINE_MONITORING` across all 4,200 patients + 633 `GAP_WORKUP`, therapeutic threshold `>= 10.0 ng/mL`).
-- `ndc_dosing_payer_schedule.xlsx` (`D6`): retain strictly the 7 `ACTIVE` hub schedules (excluding 4 superseded `DRAFT_2026` rows) and the 4 active specialty NDC pack/dosing specifications (`60` units at `2.0` units/day and `120` units at `4.0` units/day).
+### Independent step 1: Multi-cycle adverse discontinuation rate (F1)
 
-### Step 2: Patient-Day Pill Stock-Flow Balance Replay (S1 / C1)
+1. Load `regional_pharmacy_roster_2027.xlsx` (`Regional_Roster_2027`) and `cohort_cycle_mix_plan_2027.xlsx` (`Cohort_Cycle_Mix_2027`), filtering strictly on `status = ACTIVE_2027` to retain the 6 active Danish regions while dropping 2 roster and 2 cycle-mix `DRAFT_2026` rows per `DRPDN_Adherence_Intervention_Standard_2027.pdf` Section 1.1; exclude the three non-clinical support files (`drpdn_depot_courier_audit_2026.pdf`, `pharmacy_packaging_supplies_2026.csv`, and `warehouse_hvac_energy_2026.xlsx`) per Section 1.2.
+2. Load `titration_cycle_adverse_events_2024_2026.csv` (36,180 raw rows), drop 180 exact `cycle_obs_id` replays to keep 36,000 unique patient-cycle observations, standardize 8,987 Danish slash (`DD/MM/YYYY`) dates, and map 11,963 pre-2025 legacy regional identifiers via `region_code_crosswalk.csv`.
+3. Fit an additive region plus discrete cycle-indicator (`k = 1..6`) Poisson rate model across all 36 region-by-cycle strata, recovering flat baseline adverse discontinuation through cycles 1 to 4 (`cycle_1 = 19.80`, `cycle_4 = 30.00` per 1,000 patient-years) followed by a steep threshold rise at cycles 5 and 6 (`cycle_5 = 127.31`, `cycle_6 = 191.55`). Weighting each region's fitted cycle rates by its approved 2027 cohort cycle mix per Section 2.1 puts middle-cycle `ROSK-SJA` at `F1 = 34.78` (versus 63.78 under a linear-in-cycle regression and 67.51 raw historical average) and aging `KOBE-HOV` (82.0% in cycles 5-6) at `F1 = 139.63` (versus 118.25 linear, 36.11 binary repeated-cycle split, and 22.91 raw average).
+4. Validate chronologically by training on 2024-2025 and scoring held-out 2026 cycle-level adverse rates across cycles 1 to 6: discrete cycle modeling achieves F1 RMSE 7.81 versus 33.33 linear-in-cycle, 69.91 raw pooled mean, 65.81 binary split, and 96.22 uniform cycle-3+ peak assumption.
 
-Replay each patient's exact daily pill balance from Fill 1 through `2026-12-31` across `D1` dispense fills, `D2` chronological EHR daily-dose records, `D3` `INPATIENT_WARD` stay dates (ignoring `ED_OBSERVATION`), and `D6` NDC pack dosing (`60` units at `2.0` units/day or `120` units at `4.0` units/day = `30` nominal days). Counting initiated patients whose physical zero-pill gap stays under 60 consecutive days lifts `ANNA-BAY` from 40.52% on raw claims to **`C1` = 72.24%** (band 70.86% to 73.45%). On F1 (`GAP_WORKUP` non-auto-ship trough draws on nominal claims-gap patients), exact stock-flow replay achieves RMSE **2.10 pp** vs 24.85 pp (fill-overlap date shifting), 21.15 pp (hospital pauses only without EHR titrations, leaving `ANNA-BAY` at 66.56%), and 27.98 pp (raw claims).
+Result: Multi-cycle adverse discontinuation rate `F1` is `AARH-MID` 86.44 (band 77.59 to 92.73), `KOBE-HOV` 139.63 (band 133.53 to 149.17), `ESBJ-VES` 62.51 (band 59.13 to 68.91), `ODEN-SYD` 59.31 (band 55.03 to 65.56), `ROSK-SJA` 34.78 (band 30.19 to 38.30), and `AALB-NOR` 37.54 (band 33.03 to 44.54) (six-region mean 70.03, band 66.52 to 75.51).
 
-### Step 3: Right-Censored 180-Day Post-Gap Re-Initiation Survival Model (S2 / C2)
+### Independent step 2: Outreach-adjusted routine lapsing rate (F2)
 
-Filter `D4a` strictly to the 1,095 verified physical 60-day supply gaps from Step 2 (excluding the 514 false claims alerts where stock-flow remained continuous), derive each spell's available follow-up `min(180, (2026-12-31 - alert_date))` and observed duration directly from `alert_date` and `reinitiation_date`, and fit a right-censored Weibull survival model `S(t) = exp(-(exp(b0 + b_out*outreach + b_cop*(copay_tier - 1)) * t)^k)` across `D6` hub copay tiers (`Tier 1..3`) and nurse-navigator outreach (`YES`/`NO`), recovering log-rate / negative-AFT parameters baseline `-6.336`, outreach lift `+1.615`, copay penalty `-0.550`, and shape `k = 1.371` (equivalent PH log-hazard parameters `k * beta`: baseline `-8.687`, outreach `+2.213`, copay `-0.754`). Evaluating full 180-day recovery yields `FRED-VAL` **`C2` = 30.40%** (band 28.02% to 30.54%). On F2 (uncensored spells with full 180-day follow-up), right-censored survival achieves RMSE **4.70 pp** vs 31.67 pp (pooled network return), 15.42 pp (uncensored hub return ignoring late-year right-censoring, leaving `FRED-VAL` at 81.88%), and 54.24 pp (permanent-stop).
+1. Load `monthly_outreach_lapsing_panel_2024_2026.csv` (228 raw rows), drop 12 exact `panel_row_id` replays to keep 216 balanced region-month observations, standardize 55 Danish slash dates, and map 72 pre-2025 legacy codes via `region_code_crosswalk.csv`. Load `outreach_staffing_plan_2027.xlsx` (`Outreach_Staffing_2027`), retaining the 6 `ACTIVE_2027` rows while dropping 2 `DRAFT_2026` rows.
+2. Fit a seasonal Poisson maximum-likelihood rate model with regional gross baselines, first-order Fourier monthly seasonality (`season_t = 1 + c*cos(2*pi*m/12) + s*sin(2*pi*m/12)`), and fixed absolute outreach resolution per team-year (`rate_{r,t} = alpha_r * season_t - theta * (teams_{r,t} / enrolled_k_{r,t})`), recovering `theta = 119.26` averted lapses per team-year (corroborated by WLS `119.78`, monthly count OLS `119.13`, and weekly case closures in `clinical_outreach_activity_log_2026.csv` at `139.10`).
+3. Evaluate each region at its approved 2027 enrolled panel and team count (`F2_r = alpha_r - theta * (planned_teams_r / planned_enrolled_k_r)`) per Section 2.2: expanding `ODEN-SYD` (10.50k enrolled patients on 1 team) reaches `F2 = 91.21` (versus 52.86 under a proportional team-count rate model, 51.47 under a log-proportional team model, and 45.65 carrying 2026 rates forward), while contracting `AALB-NOR` (4.00k on 2 teams) drops to `F2 = 53.86` (versus 87.89 proportional and 113.49 stripping outreach credit).
+4. Validate chronologically by training on 2024-2025 and predicting 2026 regional annual lapsing rates under observed organic enrollment shifts: fixed-count load-dilution modeling achieves F2 RMSE 4.09 versus 13.48 proportional team-count, 9.97 2025 carry-forward, 14.90 log-proportional team, and 36.50 zero-outreach gross baseline.
 
-### Step 4: State-Dependent Fill-12 Automated-Refill Non-Consumption (S3 / C3)
+Result: Outreach-adjusted routine lapsing rate `F2` is `AARH-MID` 70.51 (band 66.94 to 73.07), `KOBE-HOV` 33.60 (band 31.37 to 36.32), `ESBJ-VES` 44.04 (band 41.05 to 47.16), `ODEN-SYD` 91.21 (band 86.87 to 100.60), `ROSK-SJA` 35.33 (band 32.08 to 38.25), and `AALB-NOR` 53.86 (band 45.23 to 57.16) (six-region mean 54.76, band 53.35 to 56.19).
 
-From `ROUTINE_MONITORING` trough labs in `D5` joined to `D4b` auto-refill enrollment, network-wide manual-refill therapeutic trough confirmation holds steady at **95.63%** across fill streaks, whereas automated mail-order streaks decay sharply with consecutive fill number `k`. Fitting a per-hub Logistic GLM `logit(P(therapeutic | auto, k)) = b0_h + b1_h * k` and evaluating excess non-consumption at consecutive fill `12` (`max(0, 1 - P(therapeutic | auto, 12) / P(therapeutic | manual))`) applied strictly to continuously supplied enrolled auto-refill patients yields deductions of **29.50%** (`BALT-CEN`, slope `-0.2366`) and **23.22%** (`ROCK-MET`, slope `-0.2011`) versus **0.36%** (`SALI-SHR`), for a mail-order minus Salisbury Shore spread of **`C3 Spread` = 26.00 pp** (band 25.37 to 27.31 pp). On F3 (late-streak `k >= 8` auto-ship trough labs), Logistic GLM streak-decay achieves RMSE **1.50 pp** vs 15.90 pp (flat lab deduction), 12.53 pp (raw early-fill hub lab means ignoring Fill-12 support, leaving `ROCK-MET` at 83.22%), and 20.66 pp (zero deduction).
+### Independent step 3: Formulary conversion discontinuation rate (F3)
 
-### Step 5: Persistence Funnel Assembly, 31-Variant Uncertainty Battery, and Stress Testing
+1. Load `formulary_renewal_discontinuations_2024_2026.csv` (36,180 raw rows), drop 180 exact `formulary_obs_id` replays to keep 36,000 patient-month observations, standardize 8,933 Danish slash dates, and map 11,904 pre-2025 legacy codes via `region_code_crosswalk.csv`. Load `formulary_transition_schedule_2027.xlsx` (`Formulary_Transition_2027`), retaining the 6 `ACTIVE_2027` schedules while dropping 2 `DRAFT_2026` drafts.
+2. For each historical patient record, determine exact biosimilar conversion status from the region's `transition_effective_date` and the patient's `renewal_anniversary_month` (`1..12`), since existing patients convert strictly on their first annual renewal anniversary on or after the regional policy effective date. Fit an additive Poisson rate model (`rate_{r,c} = alpha_r + delta_bio * converted`), recovering steady-state biosimilar excess discontinuation `delta_bio = 62.60` per 1,000 patient-years (confirmed by cell WLS `61.94`, converted-exposure-weighted within-region DiD `62.19`, and aggregate cohort-share monthly WLS `61.98`).
+3. Integrate each region's exact 2027 monthly biosimilar exposure share across all 12 calendar months per Section 2.3: `ESBJ-VES` (effective `2026-07-01`) moves from 28.1% exposure in H2-2026 to 89.6% across 2027, lifting `F3` to 78.10 (versus 46.22 carrying H2-2026 post-policy run-rates forward and 36.79 full-year 2026 average), while `AALB-NOR` (effective `2027-04-01`) carries 31.2% 2027 exposure at `F3 = 42.80` (versus 85.84 under an immediate 100% policy-date jump).
+4. Validate chronologically by training on 2024-2025 and predicting 2026 half-year rates across converting regions (`AARH-MID`, `ROSK-SJA`, `ESBJ-VES`): renewal-anniversary exposure integration achieves F3 RMSE 7.66 versus 19.65 H2-2025 carry-forward, 28.50 2025 average, 28.11 unadjusted post-policy step, and 20.05 instant 100% policy-date conversion.
 
-Combining `TruePersist_h = C1_h + C2_h - C3_h` across all seven hubs achieves composite 2026 clinical falsification index **1.00 times** (vs 9.72 times standard pooled shortcuts, 12.88 times raw claims, and 24.23 times uniform over-correction). Across all 31 specification variants and all 520 Cartesian combinations (58-62d cutoffs, 0.95-1.00 carryover, 8 survival models including Weibull, Exponential, Log-Logistic AFT, Log-Normal AFT, Cox PH + Breslow, stratum Kaplan-Meier, hub Kaplan-Meier, and early-cohort logistic, plus 13 parametric and nonparametric binary models including per-hub Logistic, Anchored Logistic at k=0 and k=1, Probit, Complementary Log-Log, Pooled Logistic, `k >= 2` Logistic, C1-only Logistic, Manual Fill-12 Benchmark Logistic, Weighted Bin NLS, Huber Bin NLS, Direct Empirical Fill-12, and Monotone Isotonic Regression) and all 6 independent stream perturbations (`C1 +/-5%`, `C2 +/-10%`, `C3 +/-10%`), **zero hubs flip tiers** and **zero honest bands straddle 62.0% or 76.0%** (minimum threshold margin 4.57 pp on `COLU-COR`), confirming that no other Star-Rating classification survives the six-table clinical evidence.
+Result: Formulary conversion discontinuation rate `F3` is `AARH-MID` 91.02 (band 79.64 to 98.77), `KOBE-HOV` 23.16 (band 20.08 to 26.73), `ESBJ-VES` 78.10 (band 66.97 to 83.16), `ODEN-SYD` 21.44 (band 18.55 to 23.33), `ROSK-SJA` 76.13 (band 65.63 to 83.15), and `AALB-NOR` 42.80 (band 37.26 to 45.60) (six-region mean 55.44, band 49.39 to 58.53).
+
+### Combine
+
+Sum each region's three independent clinical channel rates at full precision per `DRPDN_Adherence_Intervention_Standard_2027.pdf` Section 2 (`Total = F1 + F2 + F3`) and classify against the inclusive `160` discontinuations per 1,000 patient-years threshold: `AARH-MID` 247.97 per 1,000 patient-years (F1 86.44, F2 70.51, F3 91.02, INTERVENTION_REQUIRED), `KOBE-HOV` 196.39 per 1,000 patient-years (F1 139.63, F2 33.60, F3 23.16, INTERVENTION_REQUIRED), `ESBJ-VES` 184.65 per 1,000 patient-years (F1 62.51, F2 44.04, F3 78.10, INTERVENTION_REQUIRED), `ODEN-SYD` 171.96 per 1,000 patient-years (F1 59.31, F2 91.21, F3 21.44, INTERVENTION_REQUIRED), `ROSK-SJA` 146.24 per 1,000 patient-years (F1 34.78, F2 35.33, F3 76.13, STANDARD_MONITORING), `AALB-NOR` 134.20 per 1,000 patient-years (F1 37.54, F2 53.86, F3 42.80, STANDARD_MONITORING). Six-region unweighted mean equals 180.23 (flagged four-region mean 200.24; standard two-region mean 140.22), with minimum clearance from 160 equal to 11.96 (`ODEN-SYD`). Across all 3,136 Cartesian combinations of the 14 Step 1, 16 Step 2, and 14 Step 3 blind estimators, 0 flip any region's classification (minimum Cartesian margin 4.95).
+
+## Alternative Answers / Paths
+
+Valid routes:
+- Step 1 exposure-weighted additive cycle-factor WLS, log-link Poisson GLM, and piecewise hinge spline with knots at cycles 3 and 4: place `ROSK-SJA` at 32.19 to 33.98 and `KOBE-HOV` at 138.39 to 139.14, keeping all six classifications unchanged.
+- Step 1 empirical-Bayes cell shrinkage and 2025-2026 sub-window cycle Poisson fits: place `ROSK-SJA` at 34.31 to 34.91 and `KOBE-HOV` at 137.66 to 144.38, keeping all six classifications unchanged.
+- Step 2 exposure-weighted WLS, Huber-robust regression, and unseasonal Poisson MLE on `teams / enrolled_k`: place `ODEN-SYD` at 90.91 to 91.88 and `AALB-NOR` at 53.20 to 53.93, keeping all six classifications unchanged.
+- Step 2 direct monthly count OLS, annual first-difference regression, direct activity-log calibration (`theta = 139.10`), and joint panel plus activity-log Poisson MLE (`theta = 137.43`): place `ODEN-SYD` at 91.00 to 99.60, `AALB-NOR` at 46.23 to 53.96, and `ROSK-SJA` at 33.08 to 33.26, keeping all six classifications unchanged.
+- Step 3 cell WLS, log-link Poisson GLM, and converted-exposure-weighted within-region difference-in-differences on renewal-converted patient exposure: place `ESBJ-VES` at 77.58 to 79.89 and `AALB-NOR` at 42.59 to 44.10, keeping all six classifications unchanged.
+- Step 3 aggregate region-month theoretical cohort-share WLS and 2025-2026 sub-window Poisson estimation: place `ESBJ-VES` at 77.91 to 80.21 and `AALB-NOR` at 41.46 to 42.61, filing identical intervention designations across all 3,136 Cartesian combinations.
+
+Tempting wrong approaches:
+- Standard rigorous surveillance workflow using linear-in-cycle WLS (Step 1), proportional team-count rate regression ignoring 2027 enrollment dilution (Step 2), and H2-2026 post-policy run-rates ignoring staggered renewal exposure (Step 3): wrongly flags `ROSK-SJA` (189.32) while wrongly clearing `ODEN-SYD` (132.19), ruled out by composite out-of-time falsification F1-F3 (3.38x versus 1.00x golden; `F1` 33.33 vs 7.81, `F2` 13.48 vs 4.09, `F3` 19.65 vs 7.66).
+- Over-simplified uniform corrections applying peak cycle-6 hazard to all cycles 3-6 (Step 1), stripping clinical outreach protection entirely (Step 2), and assuming immediate 100% biosimilar conversion on policy effective date (Step 3): wrongly flag `ROSK-SJA` (285.81 under Step 1 over-correction) and `AALB-NOR` (193.83 under Step 2 over-correction and 177.24 under Step 3 over-correction), ruled out by composite falsification F1-F3 (7.96x versus 1.00x golden).

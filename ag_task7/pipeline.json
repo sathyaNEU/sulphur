@@ -1,55 +1,24 @@
 {
   "task": "ag_task7",
-  "stage": "READY",
-  "status": "READY",
-  "architecture": "v1",
+  "version": "v2",
+  "state": "READY",
   "domain": "healthcare-delivery-health-economics",
   "subdomain": "provider-quality-risk-adjustment",
-  "objective": "comparative-explanation",
-  "shape": "03",
-  "card": ".claude/skills/fingerprint/cards/ag_task7.json",
+  "analysis_type": "comparative-explanation",
+  "world": "Helvetia Multi-Canton Hospital Quality Consortium (HMHQC), Switzerland",
+  "core_seed": 7021,
   "core_level": 5,
-  "v4_hardened": true,
-  "deliverables": [
-    "pcha_hospital_benchmarking_model_2027.xlsx"
-  ],
-  "updated": "2026-12-05",
-  "gates": {
-    "full_suite": "PASS (13 gates, 0 FAIL, 4 WARN)",
-    "corelib": "CORE PASS level 5",
-    "figures_check": "PASS (267 figures, 0 absent)",
-    "audit_containers": "PASS (0 FAIL, 0 WARN)",
-    "rebuild": "PASS (byte-identical)",
-    "verify": "PASS (independent from target.zip and golden.zip)"
+  "updated": "2026-12-11T04:58:00Z",
+  "md5": {
+    "prompt.txt": "48b53b3fb41c856e831b74a382221bb0",
+    "target.zip": "85b828749e8d31611ea7d652f450d35c",
+    "submission.md": "cbd8c09d63bbd9b848b7edf9e746c4dc",
+    "golden.zip": "98f9e57bef2813bbe7c1d8f302ae30ba"
   },
-  "stage4_reviews": {
-    "leak_reader": {
-      "pass": 2,
-      "verdict": "CLEAR",
-      "report": "ag_task7/leak_check_report.md",
-      "prompt_md5": "27606ff2c7634ebad8169889ab3652d6",
-      "target_zip_md5": "e0bf8a1e7eba392b51a43122efe39dc5"
-    },
-    "determinism_judge": {
-      "pass": 2,
-      "mode": "determinism",
-      "verdict": "DETERMINISTIC",
-      "disposition": "APPROVE",
-      "report": "ag_task7/determinism_judge_report.md",
-      "submission_md5": "448c1e814c3b18667dd56ec49cb80e4c",
-      "figures_checked": 104,
-      "mismatches": 0,
-      "forks_tested": 28,
-      "unpinned_forks": 0,
-      "defensible_tier_flips": 0,
-      "min_margin_sigma": 9.31,
-      "pass1_fixes_verified": [
-        "Populated all 3 PDFs via ReportLab flowables with complete statutory accounting definitions in Circular PCHA-2027-04",
-        "Eliminated all D1/D2/D3/D5 clinical date anomalies (0 pre-admission orders/transfers, 0 alc_wait_days >= LOS)",
-        "Deduplicated all 1,910 D5 audited episodes (0 duplicate episode_ids)",
-        "Added 12-parameter hub-specific GL variant (V24_s1_hubspec) to 24-variant battery",
-        "Removed prompt/roster leaks and neutralized DRAFT_REV1 rows and distractors"
-      ]
-    }
-  }
+  "gates": {
+    "full_gates": "PASS (15/15, 0 FAIL, 2 WARN)",
+    "leak_reader": "CLEAR (378434b1 Pass 2)",
+    "determinism_judge": "DETERMINISTIC / APPROVE (1ff65b4b Pass 2, 0/2,940 Cartesian flips, 0/3,234 adversarial flips, 0 blocking fixes)"
+  },
+  "notes": "READY (ag_task7 v2): HMHQC Switzerland CHF 30,500 Level 5 build on 3 zero-build open lessons (inherited_attribute_from_other_unit, errors_in_covariate, dated_cause_by_own_metric)."
 }

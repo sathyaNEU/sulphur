@@ -1,713 +1,746 @@
 #!/usr/bin/env python3
-"""Build ag_task8 Pass 2 golden deliverables (CSV + 5-slide PPTX + 7-tab live Excel workbook) and golden.zip."""
+"""Build ag_task8 v2 golden deliverables: linked Excel workbook + CSV register + 6-slide PPTX deck + golden.zip."""
+from __future__ import annotations
+
 import csv
-import datetime as dt
 import json
 import os
+import shutil
 import sys
+
 import openpyxl
 from openpyxl.chart import BarChart, Reference
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 from pptx import Presentation
+from pptx.chart.data import CategoryChartData
 from pptx.dml.color import RGBColor
+from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION
+from pptx.enum.text import PP_ALIGN
 from pptx.util import Inches, Pt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
-ROOT = os.path.dirname(TASK_DIR)
-sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.join(ROOT, ".claude", "skills", "reduce-house-fixes", "scripts", "writers"))
+REPO = os.path.dirname(TASK_DIR)
+sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "reduce-house-fixes", "scripts", "writers"))
 
-import core  # noqa: E402
-import pack  # noqa: E402
 import postprocess  # noqa: E402
 
 FIGURES_PATH = os.path.join(HERE, "figures.json")
 GOLDEN_DIR = os.path.join(TASK_DIR, "golden")
 GOLDEN_ZIP = os.path.join(TASK_DIR, "golden.zip")
+XLSX_NAME = "drpdn_2027_nonpersistence_model.xlsx"
+CSV_NAME = "drpdn_2027_regional_interventions.csv"
+PPTX_NAME = "drpdn_2027_safety_board_deck.pptx"
+ORG = "Danish Regional Pharmacovigilance and Dispensing Network"
 
-CSV_NAME = "chesapeake_persistence_funnel_2027.csv"
-PPTX_NAME = "chesapeake_adherence_briefing_2027.pptx"
-XLSX_NAME = "chesapeake_adherence_reconciliation_2027.xlsx"
-
-NAVY = "1E3A5F"
-SLATE = "2F5597"
+NAVY = "1B365D"
+SLATE = "475569"
 ICE = "EDF2F8"
-SUBTOTAL = "D9E2F3"
-STAR_FILL = "E2EFDA"
-STD_FILL = "FFF2CC"
-REM_FILL = "FCE4D6"
-THIN = Side(style="thin", color="C5CDD6")
-MED_BOT = Side(style="medium", color=NAVY)
-BORDER = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
-TOT_BORDER = Border(left=THIN, right=THIN, top=THIN, bottom=MED_BOT)
+ZEBRA = "F8FAFC"
+RED_BG = "FEE2E2"
+RED_FG = "991B1B"
+GREEN_BG = "DCFCE7"
+GREEN_FG = "166534"
+BORDER_C = "CBD5E1"
+THIN = Side(style="thin", color=BORDER_C)
+MED = Side(style="medium", color=NAVY)
+BOX = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
+TOT_BORDER = Border(left=THIN, right=THIN, top=MED, bottom=MED)
 
 
-def _hdr_style(ws, row_idx, n_cols, fill_hex=NAVY):
-    fill = PatternFill("solid", fgColor=fill_hex)
-    font = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
-    for c in range(1, n_cols + 1):
-        cell = ws.cell(row=row_idx, column=c)
-        cell.fill = fill
-        cell.font = font
-        cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
-        cell.border = BORDER
-    ws.row_dimensions[row_idx].height = 26
+def _font(sz=10.0, bold=False, italic=False, color="111827"):
+    return Font(name="Calibri", size=sz, bold=bold, italic=italic, color=color)
 
 
-def _title_banner(ws, title, subtitle, n_cols):
-    ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=n_cols)
-    ws.cell(1, 1, title).font = Font(name="Calibri", size=14, bold=True, color="FFFFFF")
-    ws.cell(1, 1).fill = PatternFill("solid", fgColor=NAVY)
-    ws.cell(1, 1).alignment = Alignment(horizontal="left", vertical="center", indent=1)
-    ws.row_dimensions[1].height = 28
-    ws.merge_cells(start_row=2, start_column=1, end_row=2, end_column=n_cols)
-    ws.cell(2, 1, subtitle).font = Font(name="Calibri", size=10, italic=True, color=NAVY)
-    ws.cell(2, 1).fill = PatternFill("solid", fgColor=ICE)
-    ws.cell(2, 1).alignment = Alignment(horizontal="left", vertical="center", indent=1)
-    ws.row_dimensions[2].height = 20
+def _setup_sheet(ws, title: str, subtitle: str):
+    ws.views.sheetView[0].showGridLines = True
+    ws.cell(row=1, column=1, value=ORG.upper()).font = _font(9.0, bold=True, color=SLATE)
+    ws.cell(row=2, column=1, value=title).font = _font(14.0, bold=True, color=NAVY)
+    ws.cell(row=3, column=1, value=subtitle).font = _font(9.5, italic=True, color=SLATE)
+    ws.row_dimensions[1].height = 16
+    ws.row_dimensions[2].height = 24
+    ws.row_dimensions[3].height = 18
 
 
-def _tier_fill(t: str):
-    if "Star" in t:
-        return PatternFill("solid", fgColor=STAR_FILL)
-    if "Standard" in t:
-        return PatternFill("solid", fgColor=STD_FILL)
-    return PatternFill("solid", fgColor=REM_FILL)
+def _write_header(ws, row: int, headers: list[str], start_col: int = 1):
+    fill = PatternFill("solid", fgColor=NAVY)
+    for i, h in enumerate(headers):
+        c = ws.cell(row=row, column=start_col + i, value=h)
+        c.fill = fill
+        c.font = _font(9.5, bold=True, color="FFFFFF")
+        c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+        c.border = BOX
+    ws.row_dimensions[row].height = 28
 
 
-def _write_csv(fig, hub_order):
-    path = os.path.join(GOLDEN_DIR, CSV_NAME)
-    with open(path, "w", newline="", encoding="utf-8") as f:
+def _set_widths(ws, widths: list[int]):
+    for i, w in enumerate(widths, start=1):
+        ws.column_dimensions[get_column_letter(i)].width = w
+
+
+def _write_csv_reg(fig: dict) -> str:
+    os.makedirs(GOLDEN_DIR, exist_ok=True)
+    csv_path = os.path.join(GOLDEN_DIR, CSV_NAME)
+    order = fig["ranked_regions"]
+    rg = fig["regions"]
+    with open(csv_path, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow([
-            "hub_id", "hub_name", "initiated_patients", "copay_tier",
-            "c1_stockflow_pct", "c2_reinit_recovery_pct", "c3_phantom_autorefill_pct",
-            "true_12mo_persistence_pct", "band_low_pct", "band_high_pct",
-            "persistent_patients", "star_rating_tier",
+            "rank", "region_code", "region_name", "f1_multi_cycle_adverse_rate",
+            "f2_outreach_routine_lapsing_rate", "f3_formulary_conversion_rate",
+            "combined_nonpersistence_rate_2027", "intervention_threshold_rate",
+            "margin_vs_threshold", "classification_2027",
         ])
-        for h in hub_order:
-            hd = fig["hubs"][h]
+        for r in order:
+            rec = rg[r]
             w.writerow([
-                h, pack.HUB_META[h][0], hd["n_patients"], hd["copay_tier"],
-                f"{hd['c1_stockflow_pct']:.2f}", f"{hd['c2_reinit_pct']:.2f}", f"{hd['c3_phantom_pct']:.2f}",
-                f"{hd['true_persist_pct']:.2f}", f"{hd['band'][0]:.2f}", f"{hd['band'][1]:.2f}",
-                f"{hd['persistent_patients']:.1f}", hd["tier"],
+                rec["rank"], r, rec["region_name"],
+                f"{rec['s1_adverse_f1']:.2f}", f"{rec['s2_lapsing_f2']:.2f}", f"{rec['s3_formulary_f3']:.2f}",
+                f"{rec['total_nonpersistence_rate']:.2f}", f"{fig['line_rate']:.1f}",
+                f"{rec['margin_vs_160']:+.2f}", rec["classification"],
             ])
-        g = fig["golden"]
-        w.writerow([
-            "NETWORK", "Chesapeake Full Network (7 Hubs)", fig["conformance"]["total_patients_4200"], "",
-            "", "", "",
-            f"{g['A_network_persistence_pct']:.2f}",
-            f"{fig['bands']['A_network_persistence_pct'][0]:.2f}",
-            f"{fig['bands']['A_network_persistence_pct'][1]:.2f}",
-            f"{g['A_network_persistent_patients']:.0f}",
-            "3 Star Bonus | 3 Standard | 1 Remediation",
-        ])
-    return path
+    return csv_path
 
 
-def _write_xlsx(fig, hub_order):
-    row_by_h = {h: 5 + i for i, h in enumerate(hub_order)}
-    t6_col_by_h = {h: get_column_letter(5 + idx) for idx, h in enumerate(core.HUBS)}
-    t3_row_by_h = {h: 5 + idx for idx, h in enumerate(core.HUBS)}
-    t4_row_by_h = {h: 10 + idx for idx, h in enumerate(core.HUBS)}
-    t5_row_by_h = {h: 10 + idx for idx, h in enumerate(core.HUBS)}
-
-    n_var = len(fig["variants"])
-    r_v_end = 4 + n_var      # 28 for 24 variants
-    r_blo = r_v_end + 1      # 29
-    r_bhi = r_v_end + 2      # 30
-    r_vmin = r_v_end + 3     # 31
-    r_vmax = r_v_end + 4     # 32
-
+def _write_xlsx(fig: dict) -> str:
     wb = openpyxl.Workbook()
+    order = fig["ranked_regions"]
+    rg = fig["regions"]
+    fp = fig["fitted_params"]
+    fal = fig["falsification"]
+    ctrl = fig["controls"]
+    int_list = fig["call_intervention"]
+    std_list = fig["call_standard"]
+    th_k = fig["step1_theta_k"]
 
-    # TAB 1: 1_Executive_Summary
+    zebra_fill = PatternFill("solid", fgColor=ZEBRA)
+    ice_fill = PatternFill("solid", fgColor=ICE)
+    red_fill = PatternFill("solid", fgColor=RED_BG)
+    green_fill = PatternFill("solid", fgColor=GREEN_BG)
+
+    # SHEET 1: 00_Intervention_Summary
     ws1 = wb.active
-    ws1.title = "1_Executive_Summary"
-    ws1.views.sheetView[0].showGridLines = True
-    _title_banner(
+    ws1.title = "00_Intervention_Summary"
+    _setup_sheet(
         ws1,
-        "Chesapeake Specialty Pharmacy Network - 2027 Chronic Therapy Persistence Audit",
-        "True 12-Month Biologically Confirmed Persistence (%) | Clinical Funnel C1 + C2 - C3 | Circular CSPN-2027-02 (As of 2027-01-21)",
-        12,
+        f"2027 Adherence Intervention Review: Mandate Intervention in {', '.join(int_list)}",
+        f"Standard DRPDN-ADH-2027 (inclusive >= {fig['line_rate']} per 1,000 py): "
+        f"Intervention = {', '.join(int_list)} | Standard = {', '.join(std_list)} | 0/{fig['cartesian']['n_combos']:,} Cartesian flips",
     )
-    hdr1 = [
-        "Hub ID", "Hub Name", "Patients",
-        "Raw Claims PDC (%)", "C1 Stock-Flow (%)", "C2 Recovery (%)", "C3 Auto-Refill Deduct (%)",
-        "True 12-Mo Persist (%)", "Band Low (%)", "Band High (%)",
-        "Persistent Patients", "2027 Star-Rating Tier",
-    ]
-    for ci, htxt in enumerate(hdr1, start=1):
-        ws1.cell(4, ci, htxt)
-    _hdr_style(ws1, 4, len(hdr1))
+    _write_header(ws1, 5, [
+        "Rank", "Region Code", "Regional Pharmacy Network", "2027 Enrolled (k)",
+        "F1 Multi-Cycle Adverse", "F2 Routine Lapsing", "F3 Formulary Conversion",
+        "Combined 2027 Rate", "Intervention Line", "Margin vs 160",
+        "2027 Classification", "Primary Channel Driver",
+    ])
+    drivers = {
+        "AARH-MID": f"Elevated across all three channels (F1 {rg['AARH-MID']['s1_adverse_f1']:.2f}, F2 {rg['AARH-MID']['s2_lapsing_f2']:.2f}, full biosimilar F3 {rg['AARH-MID']['s3_formulary_f3']:.2f})",
+        "KOBE-HOV": f"Cohort aging into cycles 5-6 ({rg['KOBE-HOV']['mix_2027_c56_pct']:.1f}%) lifts F1 to {rg['KOBE-HOV']['s1_adverse_f1']:.2f}",
+        "ESBJ-VES": f"Renewal-anniversary ramp ({rg['ESBJ-VES']['share_2027_pct']:.1f}% in 2027 vs {fp['s3']['esbj_h2_2026_share_pct']:.1f}% H2-26) lifts F3 to {rg['ESBJ-VES']['s3_formulary_f3']:.2f}",
+        "ODEN-SYD": f"Panel expansion to {rg['ODEN-SYD']['plan_enr_k']:.1f}k on 1 team dilutes outreach protection (F2 {rg['ODEN-SYD']['s2_lapsing_f2']:.2f})",
+        "ROSK-SJA": f"Flat tolerance across cycles 3-4 keeps F1 at {rg['ROSK-SJA']['s1_adverse_f1']:.2f} vs linear {rg['ROSK-SJA']['hist_rigorous_s1']:.2f}",
+        "AALB-NOR": f"Two outreach teams on {rg['AALB-NOR']['plan_enr_k']:.1f}k panel (F2 {rg['AALB-NOR']['s2_lapsing_f2']:.2f}) plus partial Apr-27 biosimilar ramp ({rg['AALB-NOR']['share_2027_pct']:.1f}%)",
+    }
+    for idx, r in enumerate(order):
+        row_i = 6 + idx
+        rec = rg[r]
+        is_int = rec["classification"] == "INTERVENTION_REQUIRED"
+        vals = [
+            idx + 1, r, rec["region_name"], rec["plan_enr_k"],
+            f"='01_Step1_Cycle_Adverse'!K{row_i}",
+            f"='02_Step2_Outreach_Lapsing'!G{row_i}",
+            f"='03_Step3_Formulary_Renewal'!F{row_i}",
+            f"=E{row_i}+F{row_i}+G{row_i}",
+            "='06_Data_Controls'!$C$4",
+            f"=H{row_i}-I{row_i}",
+            f'=IF(H{row_i}>=I{row_i},"INTERVENTION_REQUIRED","STANDARD_MONITORING")',
+            drivers[r],
+        ]
+        fmts = ["0", None, None, "0.00", "0.00", "0.00", "0.00", "0.00", "0.0", "+0.00;-0.00;0.00", None, None]
+        for ci, v in enumerate(vals, start=1):
+            c = ws1.cell(row=row_i, column=ci, value=v)
+            c.font = _font(9.5, bold=(ci in (2, 8, 11)), color=(RED_FG if is_int else GREEN_FG) if ci == 11 else "111827")
+            c.border = BOX
+            if ci == 11:
+                c.fill = red_fill if is_int else green_fill
+            elif idx % 2 == 1:
+                c.fill = zebra_fill
+            if fmts[ci - 1]:
+                c.number_format = fmts[ci - 1]
+            c.alignment = Alignment(horizontal=("center" if ci in (1, 2, 11) else ("left" if ci in (3, 12) else "right")), vertical="center")
+        ws1.row_dimensions[row_i].height = 21
 
-    for i, h in enumerate(hub_order):
-        r = 5 + i
-        hd = fig["hubs"][h]
-        ws1.cell(r, 1, h).font = Font(name="Calibri", size=10, bold=True)
-        ws1.cell(r, 2, pack.HUB_META[h][0])
-        ws1.cell(r, 3, f"='2_Persistence_Funnel'!C{r}").number_format = "#,##0"
-        ws1.cell(r, 4, f"='2_Persistence_Funnel'!D{r}").number_format = "0.00"
-        ws1.cell(r, 5, f"='2_Persistence_Funnel'!E{r}").number_format = "0.00"
-        ws1.cell(r, 6, f"='2_Persistence_Funnel'!F{r}").number_format = "0.00"
-        ws1.cell(r, 7, f"='2_Persistence_Funnel'!G{r}").number_format = "0.00"
-        ws1.cell(r, 8, f"='2_Persistence_Funnel'!H{r}").number_format = "0.00"
-        ws1.cell(r, 8).font = Font(name="Calibri", size=10, bold=True)
-        ws1.cell(r, 9, f"='2_Persistence_Funnel'!I{r}").number_format = "0.00"
-        ws1.cell(r, 10, f"='2_Persistence_Funnel'!J{r}").number_format = "0.00"
-        ws1.cell(r, 11, f"=C{r}*H{r}/100").number_format = "#,##0"
-        ws1.cell(r, 12, f'=IF(H{r}>=76,"Star Bonus Eligible",IF(H{r}>=62,"Standard Network Tier","Remediation Required"))')
-        ws1.cell(r, 12).fill = _tier_fill(hd["tier"])
-        ws1.cell(r, 12).font = Font(name="Calibri", size=10, bold=True)
-        for ci in range(1, 13):
-            ws1.cell(r, ci).border = BORDER
-
-    tot_r = 13
-    ws1.cell(tot_r, 1, "NETWORK")
-    ws1.cell(tot_r, 2, "Chesapeake Full Network (7 Hubs, 4,200 Patients)")
-    ws1.cell(tot_r, 3, "=SUM(C5:C11)").number_format = "#,##0"
-    ws1.cell(tot_r, 4, "=SUMPRODUCT(C5:C11,D5:D11)/C13").number_format = "0.00"
-    ws1.cell(tot_r, 5, "=SUMPRODUCT(C5:C11,E5:E11)/C13").number_format = "0.00"
-    ws1.cell(tot_r, 6, "=SUMPRODUCT(C5:C11,F5:F11)/C13").number_format = "0.00"
-    ws1.cell(tot_r, 7, "=SUMPRODUCT(C5:C11,G5:G11)/C13").number_format = "0.00"
-    ws1.cell(tot_r, 8, "=SUMPRODUCT(C5:C11,H5:H11)/C13").number_format = "0.00"
-    ws1.cell(tot_r, 9, f"='6_Variant_Sensitivity'!N{r_blo}").number_format = "0.00"
-    ws1.cell(tot_r, 10, f"='6_Variant_Sensitivity'!N{r_bhi}").number_format = "0.00"
-    ws1.cell(tot_r, 11, "=SUM(K5:K11)").number_format = "#,##0"
-    ws1.cell(tot_r, 12, "3 Star | 3 Std | 1 Rem")
+    r_tot = 12
+    ws1.cell(row=r_tot, column=2, value="MEAN / SUM")
+    ws1.cell(row=r_tot, column=3, value="Six-Region Unweighted Mean / Total Panel")
+    ws1.cell(row=r_tot, column=4, value="=SUM(D6:D11)")
+    for ci, col_l in [(5, "E"), (6, "F"), (7, "G"), (8, "H"), (10, "J")]:
+        ws1.cell(row=r_tot, column=ci, value=f"=AVERAGE({col_l}6:{col_l}11)")
+    ws1.cell(row=r_tot, column=9, value="='06_Data_Controls'!$C$4")
+    ws1.cell(row=r_tot, column=11, value='=COUNTIF(K6:K11,"INTERVENTION_REQUIRED")&" FLAGGED"')
+    ws1.cell(row=r_tot, column=12, value="Four regions flagged (>= 160); two remain Standard Monitoring (< 160)")
     for ci in range(1, 13):
-        ws1.cell(tot_r, ci).fill = PatternFill("solid", fgColor=SUBTOTAL)
-        ws1.cell(tot_r, ci).font = Font(name="Calibri", size=10, bold=True)
-        ws1.cell(tot_r, ci).border = TOT_BORDER
-
-    ws1.cell(15, 1, "Key Audit Breakouts & Critical Components").font = Font(name="Calibri", size=11, bold=True, color=NAVY)
-    for ci, htxt in enumerate(["Metric ID", "Audit Metric", "Golden Value", "Band Low", "Band High", "Units"], start=1):
-        ws1.cell(16, ci, htxt)
-    _hdr_style(ws1, 16, 6, SLATE)
-
-    r_anna = row_by_h["ANNA-BAY"]
-    r_fred = row_by_h["FRED-VAL"]
-    r_rock = row_by_h["ROCK-MET"]
-    r_balt = row_by_h["BALT-CEN"]
-    r_sali = row_by_h["SALI-SHR"]
-    sum_rows = [
-        ("C1_ANNA", "Annapolis Bay Continuous Stock-Flow Supply Rate (C1)", f"=E{r_anna}", f"='6_Variant_Sensitivity'!B{r_blo}", f"='6_Variant_Sensitivity'!B{r_bhi}", "% of cohort", "0.00"),
-        ("C2_FRED", "Frederick Valley 180-Day Post-Gap Recovery Rate (C2)", f"=F{r_fred}", f"='6_Variant_Sensitivity'!C{r_blo}", f"='6_Variant_Sensitivity'!C{r_bhi}", "% of cohort", "0.00"),
-        ("C3_SPREAD", "Mail-Order (ROCK/BALT Mean) Minus Salisbury Shore Non-Consumption Spread", f"=AVERAGE(G{r_rock},G{r_balt})-G{r_sali}", f"='6_Variant_Sensitivity'!D{r_blo}", f"='6_Variant_Sensitivity'!D{r_bhi}", "pp", "0.00"),
-        ("GRP_STAR", "Star Bonus Group Unweighted Mean (ANNA-BAY, FRED-VAL, SALI-SHR)", "=AVERAGE(H5:H7)", f"='6_Variant_Sensitivity'!L{r_blo}", f"='6_Variant_Sensitivity'!L{r_bhi}", "% of cohort", "0.00"),
-        ("GRP_STD", "Standard Network Group Unweighted Mean (COLU-COR, ROCK-MET, BALT-CEN)", "=AVERAGE(H8:H10)", f"='6_Variant_Sensitivity'!M{r_blo}", f"='6_Variant_Sensitivity'!M{r_bhi}", "% of cohort", "0.00"),
-        ("NET_PCT", "Full-Network Patient-Weighted Persistence Rate", "=H13", f"='6_Variant_Sensitivity'!N{r_blo}", f"='6_Variant_Sensitivity'!N{r_bhi}", "% of cohort", "0.00"),
-        ("NET_PTS", "Full-Network Persistent Chronic Patients (of 4,200)", "=K13", f"='6_Variant_Sensitivity'!O{r_blo}", f"='6_Variant_Sensitivity'!O{r_bhi}", "patients", "#,##0"),
-    ]
-    for idx, (mid, lbl, fval, flo, fhi, unit, nfmt) in enumerate(sum_rows):
-        rr = 17 + idx
-        ws1.cell(rr, 1, mid).font = Font(name="Calibri", size=10, bold=True)
-        ws1.cell(rr, 2, lbl)
-        ws1.cell(rr, 3, fval).number_format = nfmt
-        ws1.cell(rr, 3).font = Font(name="Calibri", size=10, bold=True)
-        ws1.cell(rr, 4, flo).number_format = nfmt
-        ws1.cell(rr, 5, fhi).number_format = nfmt
-        ws1.cell(rr, 6, unit)
-        for ci in range(1, 7):
-            ws1.cell(rr, ci).border = BORDER
+        c = ws1.cell(row=r_tot, column=ci)
+        c.fill = ice_fill
+        c.font = _font(9.5, bold=True, color=NAVY)
+        c.border = TOT_BORDER
+        if ci in (4, 5, 6, 7, 8):
+            c.number_format = "0.00"
+        elif ci == 9:
+            c.number_format = "0.0"
+        elif ci == 10:
+            c.number_format = "+0.00;-0.00;0.00"
+        c.alignment = Alignment(horizontal=("center" if ci in (1, 2, 11) else ("left" if ci in (3, 12) else "right")), vertical="center")
+    ws1.row_dimensions[r_tot].height = 22
 
     chart = BarChart()
     chart.type = "col"
-    chart.grouping = "clustered"
-    chart.title = "Raw Claims PDC vs True 12-Month Biologically Confirmed Persistence (%)"
-    chart.y_axis.title = "Persistence (%)"
-    chart.x_axis.title = "Pharmacy Hub"
-    chart.add_data(Reference(ws1, min_col=4, min_row=4, max_row=11), titles_from_data=True)
-    chart.add_data(Reference(ws1, min_col=8, min_row=4, max_row=11), titles_from_data=True)
-    chart.set_categories(Reference(ws1, min_col=1, min_row=5, max_row=11))
-    chart.width = 16
-    chart.height = 9.5
-    ws1.add_chart(chart, "H15")
+    chart.style = 10
+    chart.title = "2027 Combined Chronic Non-Persistence Rate vs Mandatory Intervention Line (160)"
+    chart.y_axis.title = "Expected Discontinuations / 1,000 Patient-Years"
+    chart.x_axis.title = "Danish Regional Pharmacy Network"
+    chart.add_data(Reference(ws1, min_col=8, max_col=9, min_row=5, max_row=11), titles_from_data=True)
+    chart.set_categories(Reference(ws1, min_col=2, min_row=6, max_row=11))
+    chart.width = 21
+    chart.height = 11
+    chart.legend.position = "b"
+    ws1.add_chart(chart, "B14")
+    _set_widths(ws1, [6, 13, 28, 16, 19, 18, 20, 18, 15, 14, 23, 56])
+    ws1.freeze_panes = "D6"
 
-    for ci, wv in enumerate([13, 30, 12, 18, 17, 15, 22, 20, 14, 14, 18, 22], start=1):
-        ws1.column_dimensions[get_column_letter(ci)].width = wv
-
-    # TAB 2: 2_Persistence_Funnel
-    ws2 = wb.create_sheet("2_Persistence_Funnel")
-    _title_banner(ws2, "Seven-Hub Clinical Persistence Funnel (TruePersist = C1 + C2 - C3)", "Links S1 stock-flow supply, S2 right-censored recovery, and S3 Fill-12 excess automated-refill non-consumption", 12)
-    hdr2 = [
-        "Hub ID", "Hub Name", "Initiated Patients", "Raw Claims PDC (%)",
-        "C1 Stock-Flow (%)", "C2 Post-Gap Recovery (%)", "C3 Auto-Refill Deduct (%)",
-        "True Persistence (%)", "Band Low (%)", "Band High (%)", "Min Hurdle Margin (pp)", "2027 Tier Call",
-    ]
-    for ci, htxt in enumerate(hdr2, start=1):
-        ws2.cell(4, ci, htxt)
-    _hdr_style(ws2, 4, len(hdr2))
-    for i, h in enumerate(hub_order):
-        r = 5 + i
-        hd = fig["hubs"][h]
-        ws2.cell(r, 1, h).font = Font(name="Calibri", size=10, bold=True)
-        ws2.cell(r, 2, pack.HUB_META[h][0])
-        ws2.cell(r, 3, hd["n_patients"]).number_format = "#,##0"
-        ws2.cell(r, 4, f"='3_StockFlow_Balance'!C{t3_row_by_h[h]}").number_format = "0.00"
-        ws2.cell(r, 5, f"='3_StockFlow_Balance'!E{t3_row_by_h[h]}").number_format = "0.00"
-        ws2.cell(r, 6, f"='4_PostGap_Recovery'!G{t4_row_by_h[h]}").number_format = "0.00"
-        ws2.cell(r, 7, f"='5_Phantom_AutoRefill'!G{t5_row_by_h[h]}").number_format = "0.00"
-        ws2.cell(r, 8, f"=E{r}+F{r}-G{r}").number_format = "0.00"
-        ws2.cell(r, 8).font = Font(name="Calibri", size=10, bold=True)
-        c6 = t6_col_by_h[h]
-        ws2.cell(r, 9, f"='6_Variant_Sensitivity'!{c6}{r_blo}").number_format = "0.00"
-        ws2.cell(r, 10, f"='6_Variant_Sensitivity'!{c6}{r_bhi}").number_format = "0.00"
-        ws2.cell(r, 11, f"=MIN(ABS(H{r}-62),ABS(H{r}-76))").number_format = "0.00"
-        ws2.cell(r, 12, f'=IF(H{r}>=76,"Star Bonus Eligible",IF(H{r}>=62,"Standard Network Tier","Remediation Required"))')
-        ws2.cell(r, 12).fill = _tier_fill(hd["tier"])
-        for ci in range(1, 13):
-            ws2.cell(r, ci).border = BORDER
-    for ci, wv in enumerate([13, 28, 16, 18, 17, 22, 22, 18, 14, 14, 20, 22], start=1):
-        ws2.column_dimensions[get_column_letter(ci)].width = wv
-
-    # TAB 3: 3_StockFlow_Balance (S1)
-    ws3 = wb.create_sheet("3_StockFlow_Balance")
-    _title_banner(ws3, "S1: Daily Patient Pill Stock-Flow Replay (D1 + D2 + D3 + D6)", "Reconciles 60-tab & 120-tab dispense claims against chronological EHR doses and INPATIENT_WARD stays (excluding 0-day ED observation)", 7)
-    hdr3 = ["Hub ID", "Patients", "Raw Claims 60d PDC (%)", "Verified Gap Patients", "True C1 Stock-Flow (%)", "Stock-Flow Lift (pp)", "F1 Validation Note"]
-    for ci, htxt in enumerate(hdr3, start=1):
-        ws3.cell(4, ci, htxt)
-    _hdr_style(ws3, 4, len(hdr3))
-    for idx, h in enumerate(core.HUBS):
-        rr = 5 + idx
-        hd = fig["hubs"][h]
-        ws3.cell(rr, 1, h).font = Font(name="Calibri", size=10, bold=True)
-        ws3.cell(rr, 2, hd["n_patients"]).number_format = "#,##0"
-        ws3.cell(rr, 3, round(hd["raw_claims_c1_pct"], 4)).number_format = "0.00"
-        ws3.cell(rr, 4, hd["gap_patient_count"]).number_format = "#,##0"
-        ws3.cell(rr, 5, f"=100*(B{rr}-D{rr})/B{rr}").number_format = "0.00"
-        ws3.cell(rr, 5).font = Font(name="Calibri", size=10, bold=True)
-        ws3.cell(rr, 6, f"=E{rr}-C{rr}").number_format = "+0.00;-0.00;0.00"
-        ws3.cell(rr, 7, "High EHR down-titration & inpatient ward pauses" if h == "ANNA-BAY" else "Reconciled D1+D2+D3+D6")
-        for ci in range(1, 8):
-            ws3.cell(rr, ci).border = BORDER
-    fl = fig["falsification"]
-    ws3.cell(14, 1, "F1 Falsification (Nominal-Claims-Gap Retail Workup Trough Positivity RMSE, pp)").font = Font(name="Calibri", size=10, bold=True, color=NAVY)
-    for idx, (lbl, val) in enumerate([
-        ("Daily Stock-Flow Replay (Golden)", fl["F1_golden_pp"]),
-        ("Hospital-Pause-Only Adjustment (OFS S1)", fl["F1_ofs_pp"]),
-        ("Fill-Overlap Shifted Claims (Rigorous Shortcut)", fl["F1_overlap_pp"]),
-        ("Raw Claims 60d Gap (Direct)", fl["F1_direct_pp"]),
-    ]):
-        rr = 15 + idx
-        ws3.cell(rr, 1, lbl)
-        ws3.cell(rr, 2, round(val, 2)).number_format = "0.00"
-        ws3.cell(rr, 1).border = BORDER
-        ws3.cell(rr, 2).border = BORDER
-    for ci, wv in enumerate([26, 14, 22, 20, 20, 18, 42], start=1):
-        ws3.column_dimensions[get_column_letter(ci)].width = wv
-
-    # TAB 4: 4_PostGap_Recovery (S2)
-    ws4 = wb.create_sheet("4_PostGap_Recovery")
-    _title_banner(ws4, "S2: Right-Censored 180-Day Post-Gap Re-Initiation Recovery (D1 + D4a + D6)", "Weibull survival model S(t) = exp(-(exp(b0 + b_out*outreach + b_cop*(tier-1))*t)^k) on verified 60-day physical gaps", 8)
-    p2 = fig["parameters"]["s2_weibull"]
-    for ci, htxt in enumerate(["Weibull Log-Rate Parameter", "Fitted Value", "Clinical Interpretation (PH = k * beta)"], start=1):
-        ws4.cell(4, ci, htxt)
-    _hdr_style(ws4, 4, 3, SLATE)
-    for idx, (k, v, n) in enumerate([
-        ("Log Baseline Rate (beta_0)", p2["beta"][0], f"Baseline daily log-rate (Tier 1, no outreach; PH log-hazard {p2['shape']*p2['beta'][0]:.3f})"),
-        ("Nurse-Navigator Outreach (beta_out)", p2["beta"][1], f"Log-rate lift from navigator outreach (PH log-HR +{p2['shape']*p2['beta'][1]:.3f})"),
-        ("Copay Tier Penalty (beta_copay)", p2["beta"][2], f"Log-rate penalty per copay tier above Tier 1 (PH log-HR {p2['shape']*p2['beta'][2]:.3f})"),
-        ("Weibull Shape (k)", p2["shape"], "Accelerating hazard over 180-day recovery window"),
-    ]):
-        rr = 5 + idx
-        ws4.cell(rr, 1, k).font = Font(name="Calibri", size=10, bold=True)
-        ws4.cell(rr, 2, round(float(v), 5)).number_format = "0.0000"
-        ws4.cell(rr, 3, n)
-        for ci in range(1, 4):
-            ws4.cell(rr, ci).border = BORDER
-    hdr4 = ["Hub ID", "Verified Gap Pts", "Copay Tier", "Outreach Share (%)", "Observed Raw Return (%)", "180d Cond Recovery (%)", "True C2 Cohort Recovery (%)", "F2 Note"]
-    for ci, htxt in enumerate(hdr4, start=1):
-        ws4.cell(9, ci, htxt)
-    _hdr_style(ws4, 9, len(hdr4))
-    for idx, h in enumerate(core.HUBS):
-        rr = 10 + idx
-        hd = fig["hubs"][h]
-        cond_rec = (hd["c2_reinit_pct"] / (100.0 * hd["gap_patient_count"] / hd["n_patients"])) * 100.0 if hd["gap_patient_count"] > 0 else 0.0
-        ws4.cell(rr, 1, h).font = Font(name="Calibri", size=10, bold=True)
-        ws4.cell(rr, 2, hd["gap_patient_count"]).number_format = "#,##0"
-        ws4.cell(rr, 3, hd["copay_tier"]).number_format = "0"
-        ws4.cell(rr, 4, round(hd["outreach_pct"], 2)).number_format = "0.0"
-        ws4.cell(rr, 5, round(hd["obs_uncensored_ret_pct"], 2)).number_format = "0.00"
-        ws4.cell(rr, 6, round(cond_rec, 4)).number_format = "0.00"
-        ws4.cell(rr, 7, f"=(B{rr}/'3_StockFlow_Balance'!B{t3_row_by_h[h]})*F{rr}").number_format = "0.00"
-        ws4.cell(rr, 7).font = Font(name="Calibri", size=10, bold=True)
-        ws4.cell(rr, 8, "High outreach + Tier 1 copay" if h == "FRED-VAL" else "Right-censored survival adjusted")
-        for ci in range(1, 9):
-            ws4.cell(rr, ci).border = BORDER
-    ws4.cell(19, 1, "F2 Falsification (Uncensored Full-180-Day Follow-Up Spell Recovery RMSE, pp)").font = Font(name="Calibri", size=10, bold=True, color=NAVY)
-    for idx, (lbl, val) in enumerate([
-        ("Right-Censored Weibull Survival (Golden)", fl["F2_golden_pp"]),
-        ("Uncensored Hub Raw Return (OFS S2)", fl["F2_ofs_pp"]),
-        ("Pooled Network Return Rate (Rigorous Shortcut)", fl["F2_pooled_pp"]),
-        ("Zero Return / Permanent Stop (Direct)", fl["F2_direct_pp"]),
-    ]):
-        rr = 20 + idx
-        ws4.cell(rr, 1, lbl)
-        ws4.cell(rr, 2, round(val, 2)).number_format = "0.00"
-        ws4.cell(rr, 1).border = BORDER
-        ws4.cell(rr, 2).border = BORDER
-    for ci, wv in enumerate([28, 16, 12, 18, 22, 20, 24, 30], start=1):
-        ws4.column_dimensions[get_column_letter(ci)].width = wv
-
-    # TAB 5: 5_Phantom_AutoRefill (S3)
-    ws5 = wb.create_sheet("5_Phantom_AutoRefill")
-    _title_banner(ws5, "S3: Fill-12 Excess Automated-Refill Non-Consumption Relative to Network Manual Benchmark (D4b + D5)", "Logistic GLM streak decay on ROUTINE_MONITORING labs: max(0, 1 - P(therapeutic | auto, fill 12) / P(therapeutic | manual))", 8)
-    ws5.cell(4, 1, "Manual Baseline Trough Positivity (p_man)").font = Font(name="Calibri", size=10, bold=True)
-    ws5.cell(4, 2, round(fig["parameters"]["s3_p_manual"], 6)).number_format = "0.00%"
-    ws5.cell(5, 1, "Twelve-Month Consecutive Auto-Fill Support (Fill k)").font = Font(name="Calibri", size=10, bold=True)
-    ws5.cell(5, 2, core.TARGET_STREAK_K).number_format = "0"
-    hdr5 = ["Hub ID", "Auto-Ship Enrolled (%)", "Auto-Ship Cont. Supplied (%)", "Logit Intercept (b0_h)", "Logit Slope (b1_h)", "Fill-12 Excess Non-Consump (%)", "True C3 Deduction (%)", "Channel Mix"]
-    for ci, htxt in enumerate(hdr5, start=1):
-        ws5.cell(9, ci, htxt)
-    _hdr_style(ws5, 9, len(hdr5))
-    for idx, h in enumerate(core.HUBS):
-        rr = 10 + idx
-        hd = fig["hubs"][h]
-        ws5.cell(rr, 1, h).font = Font(name="Calibri", size=10, bold=True)
-        ws5.cell(rr, 2, round(hd["autoship_share_pct"], 2)).number_format = "0.00"
-        ws5.cell(rr, 3, round(hd["auto_cont_share_pct"], 4)).number_format = "0.00"
-        ws5.cell(rr, 4, round(hd["phantom_b0"], 6)).number_format = "0.0000"
-        ws5.cell(rr, 5, round(hd["phantom_b1"], 6)).number_format = "0.0000"
-        ws5.cell(rr, 6, f"=100*MAX(0,1-(1/(1+EXP(-(D{rr}+E{rr}*$B$5))))/$B$4)").number_format = "0.00"
-        ws5.cell(rr, 7, f"=C{rr}*F{rr}/100").number_format = "0.00"
-        ws5.cell(rr, 7).font = Font(name="Calibri", size=10, bold=True)
-        ws5.cell(rr, 8, pack.HUB_META[h][2])
-        for ci in range(1, 9):
-            ws5.cell(rr, ci).border = BORDER
-    ws5.cell(19, 1, "F3 Falsification (Late-Streak k >= 8 Auto-Ship Trough Positivity RMSE, pp)").font = Font(name="Calibri", size=10, bold=True, color=NAVY)
-    for idx, (lbl, val) in enumerate([
-        ("Streak-Decay Logistic GLM at Fill 12 (Golden)", fl["F3_golden_pp"]),
-        ("Early-Fill Hub Lab Mean (OFS S3)", fl["F3_ofs_pp"]),
-        ("Flat System Lab Deduction (Rigorous Shortcut)", fl["F3_flat_pp"]),
-        ("Zero Auto-Refill Deduction (Direct)", fl["F3_direct_pp"]),
-    ]):
-        rr = 20 + idx
-        ws5.cell(rr, 1, lbl)
-        ws5.cell(rr, 2, round(val, 2)).number_format = "0.00"
-        ws5.cell(rr, 1).border = BORDER
-        ws5.cell(rr, 2).border = BORDER
-    for ci, wv in enumerate([28, 18, 22, 18, 16, 24, 18, 22], start=1):
-        ws5.column_dimensions[get_column_letter(ci)].width = wv
-
-    # TAB 6: 6_Variant_Sensitivity (31 Variants + 520-Combo Cartesian Bands)
-    ws6 = wb.create_sheet("6_Variant_Sensitivity")
-    _title_banner(ws6, f"{n_var}-Variant Cross-Specification Sensitivity Battery & {fig['writeup_metrics']['n_cart_combos']}-Combination Cartesian Envelopes", f"Tests gap/carryover, 8 survival models (incl. Cox+Breslow), and 13 parametric + nonparametric S3 models (incl. Direct k=12, Isotonic, C1-only, k=1 anchored); {n_var}/{n_var} agree with 0 straddling bands", 16)
-    hdr6 = [
-        "Variant ID", "C1 ANNA", "C2 FRED", "C3 Spread",
-        "BALT-CEN", "ANNA-BAY", "FRED-VAL", "COLU-COR", "SALI-SHR", "HAGE-WST", "ROCK-MET",
-        "Star Mean", "Std Mean", "Net Pct", "Net Pts", "Call Matches Golden",
-    ]
-    for ci, htxt in enumerate(hdr6, start=1):
-        ws6.cell(4, ci, htxt)
-    _hdr_style(ws6, 4, len(hdr6))
-    for idx, (vname, vobj) in enumerate(fig["variants"].items()):
-        rr = 5 + idx
-        vf = vobj["figs"]
-        ws6.cell(rr, 1, vname).font = Font(name="Calibri", size=9, bold=(idx == 0))
+    # SHEET 2: 01_Step1_Cycle_Adverse
+    ws2 = wb.create_sheet("01_Step1_Cycle_Adverse")
+    _setup_sheet(
+        ws2,
+        "Independent Step 1: Multi-Cycle Adverse Discontinuation Rate (F1)",
+        "Additive Poisson cycle-indicator model (cycles 1-6) weighted by approved 2027 regional cohort mixes",
+    )
+    _write_header(ws2, 5, [
+        "Rank", "Region Code", "Region Offset", "Share C1", "Share C2", "Share C3",
+        "Share C4", "Share C5", "Share C6", "Mix Check", "F1 Adverse Rate",
+        "Band Low", "Band High", "Linear Shortcut", "Raw Historical",
+    ])
+    for idx, r in enumerate(order):
+        row_i = 6 + idx
+        rec = rg[r]
+        mp = rec["mix_2027"]
+        lo, hi = rec["s1_band"]
         vals = [
-            vf["C1_annapolis_stockflow_pct"], vf["C2_frederick_reinit_pct"], vf["C3_mailorder_phantom_spread_pct"],
-            vf["A_BALT_CEN"], vf["A_ANNA_BAY"], vf["A_FRED_VAL"], vf["A_COLU_COR"],
-            vf["A_SALI_SHR"], vf["A_HAGE_WST"], vf["A_ROCK_MET"],
-            vf["A_star_bonus_cohort_mean"], vf["A_standard_cohort_mean"],
-            vf["A_network_persistence_pct"], vf["A_network_persistent_patients"],
+            idx + 1, r, rec["s1_alpha_offset"],
+            mp[0], mp[1], mp[2], mp[3], mp[4], mp[5],
+            f"=SUM(D{row_i}:I{row_i})",
+            f"=SUMPRODUCT(D{row_i}:I{row_i},$D$16:$I$16)+C{row_i}",
+            lo, hi, rec["hist_rigorous_s1"], rec["hist_direct_s1"],
         ]
-        for ci, val in enumerate(vals, start=2):
-            ws6.cell(rr, ci, round(val, 0 if ci == 15 else 2)).number_format = "#,##0" if ci == 15 else "0.00"
-        ws6.cell(rr, 16, "YES" if vobj["tiers"] == fig["tiers"] else "NO").alignment = Alignment(horizontal="center")
-        for ci in range(1, 17):
-            ws6.cell(rr, ci).border = BORDER
+        fmts = ["0", None, "+0.00;-0.00;0.00", "0.00", "0.00", "0.00", "0.00", "0.00", "0.00", "0.00", "0.00", "0.00", "0.00", "0.00", "0.00"]
+        for ci, v in enumerate(vals, start=1):
+            c = ws2.cell(row=row_i, column=ci, value=v)
+            c.font = _font(9.5, bold=(ci in (2, 11)))
+            c.border = BOX
+            if idx % 2 == 1:
+                c.fill = zebra_fill
+            if fmts[ci - 1]:
+                c.number_format = fmts[ci - 1]
+            c.alignment = Alignment(horizontal=("center" if ci <= 2 else "right"), vertical="center")
+        ws2.row_dimensions[row_i].height = 20
+    ws2.cell(row=12, column=2, value="MEAN")
+    for ci, col_l in [(11, "K"), (14, "N"), (15, "O")]:
+        c = ws2.cell(row=12, column=ci, value=f"=AVERAGE({col_l}6:{col_l}11)")
+        c.number_format = "0.00"
+    ws2.cell(row=12, column=12, value=fig["step_bands"]["S1"]["MEAN_6_REGIONS"][0]).number_format = "0.00"
+    ws2.cell(row=12, column=13, value=fig["step_bands"]["S1"]["MEAN_6_REGIONS"][1]).number_format = "0.00"
+    for ci in range(1, 16):
+        c = ws2.cell(row=12, column=ci)
+        c.fill = ice_fill; c.font = _font(9.5, bold=True, color=NAVY); c.border = TOT_BORDER
 
-    fkeys = [
-        "C1_annapolis_stockflow_pct", "C2_frederick_reinit_pct", "C3_mailorder_phantom_spread_pct",
-        "A_BALT_CEN", "A_ANNA_BAY", "A_FRED_VAL", "A_COLU_COR", "A_SALI_SHR", "A_HAGE_WST", "A_ROCK_MET",
-        "A_star_bonus_cohort_mean", "A_standard_cohort_mean", "A_network_persistence_pct", "A_network_persistent_patients",
-    ]
-    ws6.cell(r_blo, 1, "Cartesian Band Low").font = Font(name="Calibri", size=10, bold=True)
-    ws6.cell(r_bhi, 1, "Cartesian Band High").font = Font(name="Calibri", size=10, bold=True)
-    ws6.cell(r_vmin, 1, f"{n_var}-Variant Min (Formula)").font = Font(name="Calibri", size=10, bold=True)
-    ws6.cell(r_vmax, 1, f"{n_var}-Variant Max (Formula)").font = Font(name="Calibri", size=10, bold=True)
-    for ci, fid in enumerate(fkeys, start=2):
-        cl = get_column_letter(ci)
-        nfmt = "#,##0" if ci == 15 else "0.00"
-        ws6.cell(r_blo, ci, round(fig["bands"][fid][0], 0 if ci == 15 else 2)).number_format = nfmt
-        ws6.cell(r_bhi, ci, round(fig["bands"][fid][1], 0 if ci == 15 else 2)).number_format = nfmt
-        ws6.cell(r_vmin, ci, f"=MIN({cl}5:{cl}{r_v_end})").number_format = nfmt
-        ws6.cell(r_vmax, ci, f"=MAX({cl}5:{cl}{r_v_end})").number_format = nfmt
-    ws6.cell(r_blo, 16, f'=COUNTIF(P5:P{r_v_end},"YES")&"/{n_var}"')
-    ws6.cell(r_bhi, 16, "0 straddling")
-    for rr in (r_blo, r_bhi, r_vmin, r_vmax):
-        for ci in range(1, 17):
-            ws6.cell(rr, ci).fill = PatternFill("solid", fgColor=SUBTOTAL if rr in (r_blo, r_bhi) else ICE)
-            ws6.cell(rr, ci).border = BORDER
-    for ci in range(1, 17):
-        ws6.column_dimensions[get_column_letter(ci)].width = 20 if ci == 1 else 12
+    _write_header(ws2, 15, ["Fitted Reference Cycle Rate (per 1,000 py)", "Cycle 1", "Cycle 2", "Cycle 3", "Cycle 4", "Cycle 5", "Cycle 6"], start_col=3)
+    ws2.cell(row=16, column=3, value="KOBE-HOV Reference Basis (theta_k)").font = _font(9.5, bold=True)
+    ws2.cell(row=16, column=3).border = BOX
+    for ki, tv in enumerate(th_k):
+        c = ws2.cell(row=16, column=4 + ki, value=tv)
+        c.number_format = "0.0000"
+        c.font = _font(9.5, bold=True, color=NAVY)
+        c.border = BOX
+        c.alignment = Alignment(horizontal="right", vertical="center")
+    _set_widths(ws2, [6, 13, 30, 10, 10, 10, 10, 10, 10, 11, 15, 11, 11, 15, 15])
 
-    # TAB 7: 7_Conformed_Audit
-    ws7 = wb.create_sheet("7_Conformed_Audit")
-    _title_banner(ws7, "Six-Table Conformance Audit Trail & Stream Perturbation Stress Tests", "Verifies Layer 1 cleansing counts across 4,200 initiated patients (cohorts 520-720/hub) and 0 tier flips across 6 stream perturbations", 6)
-    for ci, htxt in enumerate(["Audit Control Check", "Observed Count", "Notes"], start=1):
-        ws7.cell(4, ci, htxt)
-    _hdr_style(ws7, 4, 3, SLATE)
-    cf = fig["conformance"]
-    for idx, (lbl, cnt, note) in enumerate([
-        ("D1 Specialty Dispense Claims (2025-2026)", cf["d1_claims"], f"{cf['d1_legacy_q1']:,} legacy MD- branch codes resolved via crosswalk; 60-tab & 120-tab NDC packs"),
-        ("D2 EHR Prescribing & Titration Encounters", cf["d2_ehr_encounters"], "Chronologically consistent initiation, dose-change, and MAINTAIN encounters"),
-        ("D3 Inpatient Ward Stay Pauses", cf["d3_inpatient_stays"], f"INPATIENT_WARD stays (3-33 days) pausing home pill supply ({cf['d3_ed_visits']:,} 0-day ED observation visits excluded)"),
-        ("D4a Post-Gap Outreach Register", cf["d4a_outreach_alerts"], f"{cf['d4a_verified_gap_spells']:,} verified 60-day physical gaps retained after filtering {cf['d4a_false_claims_alerts']:,} false claims alerts"),
-        ("D4b Auto-Refill Enrollment JSON Roster", cf["d4b_autorefill_patients"], "Exact 1:1 match across all 4,200 initiated specialty patients"),
-        ("D5 Clinical Drug-Trough Lab Panels", cf["d5_total_labs"], f"{cf['d5_routine_labs']:,} ROUTINE_MONITORING + {cf['d5_gap_workup_labs']:,} GAP_WORKUP draws (cutoff 10.0 ng/mL)"),
-        ("D6 Active 2027 Hub Payer Schedule", cf["d6_active_hubs"], f"{cf['d6_drafts_excluded']} superseded DRAFT_2026 rows excluded"),
+    # SHEET 3: 02_Step2_Outreach_Lapsing
+    ws3 = wb.create_sheet("02_Step2_Outreach_Lapsing")
+    _setup_sheet(
+        ws3,
+        "Independent Step 2: Outreach-Adjusted Routine Lapsing Rate (F2)",
+        "Seasonal Poisson MLE separating regional gross lapsing from fixed per-team outreach resolution (theta / enrolled_k)",
+    )
+    _write_header(ws3, 5, [
+        "Rank", "Region Code", "Gross Baseline (alpha_r)", "2027 Enrolled (k)",
+        "2027 Teams", "Outreach Offset (/1k)", "F2 Routine Lapsing",
+        "Band Low", "Band High", "Prop Team Shortcut", "2026 Raw Rate",
+    ])
+    for idx, r in enumerate(order):
+        row_i = 6 + idx
+        rec = rg[r]
+        lo, hi = rec["s2_band"]
+        vals = [
+            idx + 1, r, rec["s2_alpha_base"], rec["plan_enr_k"], rec["plan_teams"],
+            f"=$C$16*(E{row_i}/D{row_i})", f"=C{row_i}-F{row_i}",
+            lo, hi, rec["hist_rigorous_s2"], rec["hist_direct_s2"],
+        ]
+        fmts = ["0", None, "0.00", "0.00", "0", "0.00", "0.00", "0.00", "0.00", "0.00", "0.00"]
+        for ci, v in enumerate(vals, start=1):
+            c = ws3.cell(row=row_i, column=ci, value=v)
+            c.font = _font(9.5, bold=(ci in (2, 7)))
+            c.border = BOX
+            if idx % 2 == 1:
+                c.fill = zebra_fill
+            if fmts[ci - 1]:
+                c.number_format = fmts[ci - 1]
+            c.alignment = Alignment(horizontal=("center" if ci <= 2 else "right"), vertical="center")
+        ws3.row_dimensions[row_i].height = 20
+    ws3.cell(row=12, column=2, value="MEAN")
+    ws3.cell(row=12, column=4, value="=SUM(D6:D11)").number_format = "0.00"
+    ws3.cell(row=12, column=5, value="=SUM(E6:E11)").number_format = "0"
+    for ci, col_l in [(3, "C"), (6, "F"), (7, "G"), (10, "J"), (11, "K")]:
+        c = ws3.cell(row=12, column=ci, value=f"=AVERAGE({col_l}6:{col_l}11)")
+        c.number_format = "0.00"
+    ws3.cell(row=12, column=8, value=fig["step_bands"]["S2"]["MEAN_6_REGIONS"][0]).number_format = "0.00"
+    ws3.cell(row=12, column=9, value=fig["step_bands"]["S2"]["MEAN_6_REGIONS"][1]).number_format = "0.00"
+    for ci in range(1, 12):
+        c = ws3.cell(row=12, column=ci)
+        c.fill = ice_fill; c.font = _font(9.5, bold=True, color=NAVY); c.border = TOT_BORDER
+
+    _write_header(ws3, 15, ["Step 2 Fixed-Capacity Parameter", "Value", "Notes"], start_col=2)
+    p2 = fp["s2"]
+    for i, (k, v, n) in enumerate([
+        ("Fixed Outreach Resolution Capacity (theta, Poisson MLE)", p2["theta_pois_mle"], "Averted lapses per clinical outreach team-year"),
+        ("Exposure-Weighted WLS Capacity Estimate (theta_wls)", p2["theta_wls"], "Confirms fixed-count mechanism across 216 region-months"),
+        ("Direct Monthly Count OLS Capacity Estimate", p2["theta_count_ols"], "Matches 2026 weekly outreach desk closures (~140/team-yr)"),
+        ("F2 2026 Out-of-Time RMSE (Golden vs Prop Team)", fal["f2"]["golden"], f"Proportional team={fal['f2']['rigorous']:.2f}, 2025 raw={fal['f2']['direct']:.2f}"),
     ]):
-        rr = 5 + idx
-        ws7.cell(rr, 1, lbl).font = Font(name="Calibri", size=10, bold=True)
-        ws7.cell(rr, 2, cnt).number_format = "#,##0"
-        ws7.cell(rr, 3, note)
-        for ci in range(1, 4):
-            ws7.cell(rr, ci).border = BORDER
+        rr = 16 + i
+        ws3.cell(row=rr, column=2, value=k).font = _font(9.5, bold=True)
+        ws3.cell(row=rr, column=3, value=v).number_format = "0.0000"
+        ws3.cell(row=rr, column=4, value=n).font = _font(9.0, italic=True, color=SLATE)
+        for ci in (2, 3, 4):
+            ws3.cell(row=rr, column=ci).border = BOX
+    _set_widths(ws3, [6, 40, 20, 16, 13, 18, 17, 11, 11, 18, 15])
 
-    ws7.cell(14, 1, "Independent Stream Perturbation Stress Tests").font = Font(name="Calibri", size=11, bold=True, color=NAVY)
-    for ci, htxt in enumerate(["Perturbation", "Network Persistence (%)", "Persistent Patients", "Hub Tier Flips", "Status"], start=1):
-        ws7.cell(15, ci, htxt)
-    _hdr_style(ws7, 15, 5)
-    for idx, (pn, po) in enumerate(fig["perturbations"].items()):
-        rr = 16 + idx
-        ws7.cell(rr, 1, pn).font = Font(name="Calibri", size=10, bold=True)
-        ws7.cell(rr, 2, round(po["net_pct"], 2)).number_format = "0.00"
-        ws7.cell(rr, 3, round(po["net_pts"], 0)).number_format = "#,##0"
-        ws7.cell(rr, 4, po["n_flips"]).number_format = "0"
-        ws7.cell(rr, 5, "HOLD" if po["n_flips"] == 0 else "FLIP")
-        for ci in range(1, 6):
-            ws7.cell(rr, ci).border = BORDER
-    for ci, wv in enumerate([38, 22, 66, 16, 14, 14], start=1):
-        ws7.column_dimensions[get_column_letter(ci)].width = wv
+    # SHEET 4: 03_Step3_Formulary_Renewal
+    ws4 = wb.create_sheet("03_Step3_Formulary_Renewal")
+    _setup_sheet(
+        ws4,
+        "Independent Step 3: Formulary Conversion Discontinuation Rate (F3)",
+        "Additive Poisson rate model integrated over exact 2027 monthly renewal-anniversary biosimilar exposure shares",
+    )
+    _write_header(ws4, 5, [
+        "Rank", "Region Code", "Policy Effective Date", "Legacy Rate (alpha_r)",
+        "2027 Biosimilar Share", "F3 Formulary Rate", "Band Low", "Band High",
+        "H2-2026 Shortcut", "2026 Raw Rate", "Instant 100% Over-Corr",
+    ])
+    for idx, r in enumerate(order):
+        row_i = 6 + idx
+        rec = rg[r]
+        lo, hi = rec["s3_band"]
+        vals = [
+            idx + 1, r, rec["policy_date"], rec["s3_alpha_leg"],
+            rec["share_2027"], f"=D{row_i}+E{row_i}*$C$16",
+            lo, hi, rec["hist_rigorous_s3"], rec["hist_direct_s3"], rec["hist_over_s3"],
+        ]
+        fmts = ["0", None, None, "0.00", "0.0%", "0.00", "0.00", "0.00", "0.00", "0.00", "0.00"]
+        for ci, v in enumerate(vals, start=1):
+            c = ws4.cell(row=row_i, column=ci, value=v)
+            c.font = _font(9.5, bold=(ci in (2, 6)))
+            c.border = BOX
+            if idx % 2 == 1:
+                c.fill = zebra_fill
+            if fmts[ci - 1]:
+                c.number_format = fmts[ci - 1]
+            c.alignment = Alignment(horizontal=("center" if ci <= 3 else "right"), vertical="center")
+        ws4.row_dimensions[row_i].height = 20
+    ws4.cell(row=12, column=2, value="MEAN")
+    for ci, col_l in [(4, "D"), (5, "E"), (6, "F"), (9, "I"), (10, "J"), (11, "K")]:
+        c = ws4.cell(row=12, column=ci, value=f"=AVERAGE({col_l}6:{col_l}11)")
+        c.number_format = "0.0%" if ci == 5 else "0.00"
+    ws4.cell(row=12, column=7, value=fig["step_bands"]["S3"]["MEAN_6_REGIONS"][0]).number_format = "0.00"
+    ws4.cell(row=12, column=8, value=fig["step_bands"]["S3"]["MEAN_6_REGIONS"][1]).number_format = "0.00"
+    for ci in range(1, 12):
+        c = ws4.cell(row=12, column=ci)
+        c.fill = ice_fill; c.font = _font(9.5, bold=True, color=NAVY); c.border = TOT_BORDER
 
-    out_xlsx = os.path.join(GOLDEN_DIR, XLSX_NAME)
-    wb.save(out_xlsx)
-    return out_xlsx
+    _write_header(ws4, 15, ["Step 3 Formulary Parameter", "Value", "Notes"], start_col=2)
+    p3 = fp["s3"]
+    for i, (k, v, n) in enumerate([
+        ("Steady-State Biosimilar Conversion Excess (delta_bio)", p3["delta_pois_add"], "Additional discontinuations per 1,000 py once converted"),
+        ("Cell WLS Conversion Excess (delta_wls_cell)", p3["delta_wls_cell"], "Independent cell-rate check across 36,000 clean rows"),
+        ("Within-Region DiD Conversion Excess (delta_did)", p3["delta_did_2way"], "Confirms conversion jump across ROSK-SJA, AARH-MID, ESBJ-VES"),
+        ("F3 2026 Half-Year Holdout RMSE (Golden)", fal["f3"]["golden"], f"H2-25={fal['f3']['rigorous']:.2f}, Raw={fal['f3']['direct']:.2f}, Instant={fal['f3']['over']:.2f}"),
+    ]):
+        rr = 16 + i
+        ws4.cell(row=rr, column=2, value=k).font = _font(9.5, bold=True)
+        ws4.cell(row=rr, column=3, value=v).number_format = "0.0000"
+        ws4.cell(row=rr, column=4, value=n).font = _font(9.0, italic=True, color=SLATE)
+        for ci in (2, 3, 4):
+            ws4.cell(row=rr, column=ci).border = BOX
+    _set_widths(ws4, [6, 38, 20, 18, 20, 17, 11, 11, 16, 15, 19])
+
+    # SHEET 5: 04_Sensitivity_42_Variants
+    ws5 = wb.create_sheet(f"04_Sensitivity_{fig['n_step_variants']}_Variants")
+    _setup_sheet(
+        ws5,
+        f"Cross-Specification Sensitivity Battery ({fig['n_step_variants']} Blind Variants + Joint Robust)",
+        f"Cartesian grid ({fig['cartesian']['n_combos']:,} combinations): {fig['cartesian']['n_flips']} flips | min Cartesian margin = {fig['cartesian']['min_margin']:.2f}",
+    )
+    _write_header(ws5, 5, ["Step", "Variant Name", "AARH-MID", "KOBE-HOV", "ESBJ-VES", "ODEN-SYD", "ROSK-SJA", "AALB-NOR", "Min Margin", "Call Match"])
+    for idx, (vn, vv) in enumerate(fig["variants"].items()):
+        row_i = 6 + idx
+        vals = [
+            vv["step"], vn,
+            vv["tot"]["AARH-MID"], vv["tot"]["KOBE-HOV"], vv["tot"]["ESBJ-VES"],
+            vv["tot"]["ODEN-SYD"], vv["tot"]["ROSK-SJA"], vv["tot"]["AALB-NOR"],
+            vv["min_clearance"],
+            f'=IF(AND(C{row_i}>=160,D{row_i}>=160,E{row_i}>=160,F{row_i}>=160,G{row_i}<160,H{row_i}<160),"MATCH","FLIP")',
+        ]
+        for ci, val in enumerate(vals, start=1):
+            c = ws5.cell(row=row_i, column=ci, value=val)
+            c.font = _font(9.0, bold=(ci in (2, 10)), color=(GREEN_FG if ci == 10 else "111827"))
+            c.border = BOX
+            if idx % 2 == 1:
+                c.fill = zebra_fill
+            if 3 <= ci <= 9:
+                c.number_format = "0.00"
+            c.alignment = Alignment(horizontal=("left" if ci <= 2 else ("center" if ci == 10 else "right")), vertical="center")
+        ws5.row_dimensions[row_i].height = 18
+    _set_widths(ws5, [10, 26, 12, 12, 12, 12, 12, 12, 13, 12])
+    ws5.freeze_panes = "C6"
+
+    # SHEET 6: 05_Falsification_F1_F3
+    ws6 = wb.create_sheet("05_Falsification_F1_F3")
+    _setup_sheet(
+        ws6,
+        "Native-Unit Historical Out-of-Time Falsification (F1-F3)",
+        "F1: 2026 cycle-level RMSE | F2: 2026 enrollment-shift regional RMSE | F3: 2026 H1/H2 converting-region RMSE",
+    )
+    _write_header(ws6, 5, ["Route", "F1 (2026 Cycles)", "F2 (2026 Panel)", "F3 (2026 H1/H2)", "F1 Ratio", "F2 Ratio", "F3 Ratio", "Composite Ratio"])
+    for idx, (rk, lbl) in enumerate([
+        ("golden", "Golden (Discrete Cycles + Fixed Team + Renewal Share)"),
+        ("rigorous", "Rigorous Standard (Linear Cycle + Prop Team + H2 Run-Rate)"),
+        ("direct", "Direct Naive (Raw Means Carried Forward)"),
+        ("ofs", "Single-Fact Shortcuts (Binary Cycle + Log Team + Naive Step)"),
+        ("over", "Over-Corrections (Peak C3+ + No Outreach + Instant 100%)"),
+    ]):
+        row_i = 6 + idx
+        vals = [
+            lbl, fal["f1"][rk], fal["f2"][rk], fal["f3"][rk],
+            f"=B{row_i}/$B$6", f"=C{row_i}/$C$6", f"=D{row_i}/$D$6", f"=AVERAGE(E{row_i}:G{row_i})",
+        ]
+        for ci, val in enumerate(vals, start=1):
+            c = ws6.cell(row=row_i, column=ci, value=val)
+            c.font = _font(9.5, bold=(idx == 0 or ci == 8), color=(GREEN_FG if idx == 0 else "111827"))
+            c.border = BOX
+            if idx == 0:
+                c.fill = green_fill
+            elif idx % 2 == 1:
+                c.fill = zebra_fill
+            if 2 <= ci <= 4:
+                c.number_format = "0.000"
+            elif 5 <= ci <= 8:
+                c.number_format = '0.00"x"'
+            c.alignment = Alignment(horizontal=("left" if ci == 1 else "right"), vertical="center")
+        ws6.row_dimensions[row_i].height = 20
+    _set_widths(ws6, [48, 16, 16, 16, 12, 12, 12, 15])
+
+    # SHEET 7: 06_Data_Controls
+    ws7 = wb.create_sheet("06_Data_Controls")
+    _setup_sheet(
+        ws7,
+        "Statutory Thresholds, Archive Controls, and Data Hygiene Audit",
+        "As-of 31 December 2026 | DRPDN-ADH-2027 & DRPDN-REG-2026 reconciliation controls",
+    )
+    _write_header(ws7, 3, ["Control Parameter", "Code", "Value", "Source / Verification"])
+    ctrl_rows = [
+        ("Mandatory Adherence Intervention Line (inclusive, /1k py)", "LINE_RATE", fig["line_rate"], "DRPDN_Adherence_Intervention_Standard_2027.pdf Sec 1.1"),
+        ("Active Danish Regional Networks (ACTIVE_2027)", "N_ACTIVE", ctrl["active_regions"], f"Dropped {ctrl['drafts_dropped_total']} DRAFT_2026 rows across 4 planning workbooks"),
+        ("Clean Titration Cycle Adverse Records (2024-2026)", "S1_CLEAN", ctrl["s1_clean_rows"], f"Dropped {ctrl['s1_dups_dropped']} dups; parsed {ctrl['s1_slash_dates']:,} slash dates; mapped {ctrl['s1_legacy_mapped']:,} DK codes"),
+        ("Clean Monthly Outreach Lapsing Rows (2024-2026)", "S2_CLEAN", ctrl["s2_clean_rows"], f"Dropped {ctrl['s2_dups_dropped']} dups; parsed {ctrl['s2_slash_dates']:,} slash dates; mapped {ctrl['s2_legacy_mapped']:,} DK codes"),
+        ("Clean Formulary Renewal Records (2024-2026)", "S3_CLEAN", ctrl["s3_clean_rows"], f"Dropped {ctrl['s3_dups_dropped']} dups; parsed {ctrl['s3_slash_dates']:,} slash dates; mapped {ctrl['s3_legacy_mapped']:,} DK codes"),
+    ]
+    for idx, (k, sym, v, src) in enumerate(ctrl_rows):
+        row_i = 4 + idx
+        for ci, val in enumerate([k, sym, v, src], start=1):
+            c = ws7.cell(row=row_i, column=ci, value=val)
+            c.font = _font(9.5, bold=(ci == 3))
+            c.border = BOX
+            if idx % 2 == 1:
+                c.fill = zebra_fill
+            if ci == 3:
+                c.number_format = "#,##0"
+            c.alignment = Alignment(horizontal=("right" if ci == 3 else "left"), vertical="center")
+        ws7.row_dimensions[row_i].height = 19
+    _set_widths(ws7, [50, 14, 14, 62])
+
+    os.makedirs(GOLDEN_DIR, exist_ok=True)
+    xlsx_path = os.path.join(GOLDEN_DIR, XLSX_NAME)
+    wb.save(xlsx_path)
+    _inject_calc_cached_values(xlsx_path)
+    postprocess.normalize_ooxml(
+        xlsx_path,
+        creator="Herdis Andreasen",
+        last_by="Klara Poulsen",
+        created="2026-12-31T10:25:00Z",
+        modified="2026-12-31T13:50:00Z",
+        title="DRPDN 2027 Chronic Therapy Non-Persistence Model",
+        excel=True,
+        company=ORG,
+    )
+    return xlsx_path
 
 
-def _write_pptx(fig, hub_order):
+def _write_pptx(fig: dict) -> str:
     prs = Presentation()
     prs.slide_width = Inches(13.333)
     prs.slide_height = Inches(7.5)
-    blank = prs.slide_layouts[6]
-    c_navy = RGBColor(0x1E, 0x3A, 0x5F)
-    c_slate = RGBColor(0x2F, 0x55, 0x97)
-    c_dark = RGBColor(0x1F, 0x29, 0x37)
-    c_muted = RGBColor(0x4B, 0x55, 0x63)
+    order = fig["ranked_regions"]
+    rg = fig["regions"]
+    int_list = fig["call_intervention"]
+    std_list = fig["call_standard"]
+    fal = fig["falsification"]
+    fp = fig["fitted_params"]
+    rt = fig["routes"]
+    cart = fig["cartesian"]
 
-    def _add_header(slide, title, subtitle):
-        tb = slide.shapes.add_textbox(Inches(0.6), Inches(0.35), Inches(12.1), Inches(0.6))
-        p = tb.text_frame.paragraphs[0]
-        p.text = title
-        p.font.name = "Calibri"
-        p.font.size = Pt(24)
-        p.font.bold = True
-        p.font.color.rgb = c_navy
-        sb = slide.shapes.add_textbox(Inches(0.6), Inches(0.95), Inches(12.1), Inches(0.38))
-        sp = sb.text_frame.paragraphs[0]
-        sp.text = subtitle
-        sp.font.name = "Calibri"
-        sp.font.size = Pt(12)
-        sp.font.italic = True
-        sp.font.color.rgb = c_muted
+    c_navy = RGBColor(0x1B, 0x36, 0x5D)
+    c_slate = RGBColor(0x47, 0x55, 0x69)
+    c_dark = RGBColor(0x11, 0x18, 0x27)
+    c_red = RGBColor(0x99, 0x1B, 0x1B)
+    c_green = RGBColor(0x16, 0x65, 0x34)
+    c_ice = RGBColor(0xED, 0xF2, 0xF8)
+    c_white = RGBColor(0xFF, 0xFF, 0xFF)
+    c_red_bg = RGBColor(0xFE, 0xE2, 0xE2)
+    c_green_bg = RGBColor(0xDC, 0xFC, 0xE7)
 
-    g = fig["golden"]
-    b = fig["bands"]
-    hd = fig["hubs"]
-    fl = fig["falsification"]
-    wm = fig["writeup_metrics"]
-    n_var = wm["n_variants"]
+    def _add_slide(title_text: str, subtitle_text: str):
+        sl = prs.slides.add_slide(prs.slide_layouts[5])
+        t = sl.shapes.title
+        t.left, t.top, t.width, t.height = Inches(0.55), Inches(0.28), Inches(12.2), Inches(0.62)
+        tf = t.text_frame
+        tf.word_wrap = True
+        p = tf.paragraphs[0]
+        p.text = title_text
+        p.font.name, p.font.size, p.font.bold, p.font.color.rgb = "Calibri", Pt(19), True, c_navy
 
-    # Slide 1: Executive Recommendation & Headline Audit Call
-    s1 = prs.slides.add_slide(blank)
-    _add_header(
-        s1,
-        "2027 Specialty Chronic Therapy Persistence Audit: Executive Call",
-        "Chesapeake Specialty Pharmacy Network | Circular CSPN-2027-02 | 4,200 Initiated Patients across 7 Maryland Hubs",
+        sub = sl.shapes.add_textbox(Inches(0.55), Inches(0.88), Inches(12.2), Inches(0.38))
+        sp = sub.text_frame.paragraphs[0]
+        sp.text = subtitle_text
+        sp.font.name, sp.font.size, sp.font.italic, sp.font.color.rgb = "Calibri", Pt(12), True, c_slate
+
+        foot = sl.shapes.add_textbox(Inches(0.55), Inches(7.05), Inches(12.2), Inches(0.30))
+        fp_p = foot.text_frame.paragraphs[0]
+        fp_p.text = f"{ORG} | 2027 Adherence Intervention Review (As of 31 December 2026)"
+        fp_p.font.name, fp_p.font.size, fp_p.font.color.rgb = "Calibri", Pt(9), c_slate
+        return sl
+
+    def _add_bullets(sl, left, top, width, height, items, font_sz=13):
+        box = sl.shapes.add_textbox(Inches(left), Inches(top), Inches(width), Inches(height))
+        tf = box.text_frame
+        tf.word_wrap = True
+        for i, txt in enumerate(items):
+            p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+            p.text = txt
+            p.font.name, p.font.size, p.font.color.rgb = "Calibri", Pt(font_sz), c_dark
+            p.space_after = Pt(8)
+
+    # SLIDE 1: Headline Decision & 6-Region Channel Table
+    sl1 = _add_slide(
+        f"Mandate 2027 Adherence Intervention in {', '.join(int_list)}",
+        f"Four Danish regions clear the inclusive 160/1k py line (mean {fig['intervention_mean_rate']:.2f}); "
+        f"{', '.join(std_list)} remain Standard Monitoring",
     )
-    b1 = s1.shapes.add_textbox(Inches(0.6), Inches(1.55), Inches(12.1), Inches(5.3))
-    tf1 = b1.text_frame
-    tf1.word_wrap = True
-    s1_bullets = [
-        ("Star Bonus Eligible (>= 76.0%):",
-         f"ANNA-BAY ({hd['ANNA-BAY']['true_persist_pct']:.2f}%), FRED-VAL ({hd['FRED-VAL']['true_persist_pct']:.2f}%), "
-         f"and SALI-SHR ({hd['SALI-SHR']['true_persist_pct']:.2f}%) | Unweighted Group Mean: {g['A_star_bonus_cohort_mean']:.2f}% "
-         f"(band {b['A_star_bonus_cohort_mean'][0]:.2f}% to {b['A_star_bonus_cohort_mean'][1]:.2f}%)."),
-        ("Standard Network Tier (62.0% to < 76.0%):",
-         f"COLU-COR ({hd['COLU-COR']['true_persist_pct']:.2f}%), ROCK-MET ({hd['ROCK-MET']['true_persist_pct']:.2f}%), "
-         f"and BALT-CEN ({hd['BALT-CEN']['true_persist_pct']:.2f}%) | Unweighted Group Mean: {g['A_standard_cohort_mean']:.2f}% "
-         f"(band {b['A_standard_cohort_mean'][0]:.2f}% to {b['A_standard_cohort_mean'][1]:.2f}%)."),
-        ("Remediation Required (< 62.0%):",
-         f"HAGE-WST ({hd['HAGE-WST']['true_persist_pct']:.2f}%, band {b['A_HAGE_WST'][0]:.2f}% to {b['A_HAGE_WST'][1]:.2f}%)."),
-        ("Full-Network Biologically Confirmed Persistence:",
-         f"{g['A_network_persistence_pct']:.2f}% patient-weighted ({g['A_network_persistent_patients']:,.0f} of 4,200 patients; band "
-         f"{b['A_network_persistence_pct'][0]:.2f}% to {b['A_network_persistence_pct'][1]:.2f}%; {n_var}/{n_var} variants agree, 0 straddling bands)."),
-        ("Why Raw Claims & Standard Audits Fail:",
-         f"Raw claims PDC awards Star Bonus to mail-order ROCK-MET ({fig['routes']['direct']['members']['ROCK-MET']:.2f}%) and "
-         f"BALT-CEN ({fig['routes']['direct']['members']['BALT-CEN']:.2f}%) while penalizing ANNA-BAY ({fig['routes']['direct']['members']['ANNA-BAY']:.2f}%) "
-         f"and FRED-VAL ({fig['routes']['direct']['members']['FRED-VAL']:.2f}%); composite falsification error {fl['composite_direct']:.2f}x vs 1.00x."),
-    ]
-    for i, (lead, txt) in enumerate(s1_bullets):
-        p = tf1.paragraphs[0] if i == 0 else tf1.add_paragraph()
-        p.space_after = Pt(14)
-        r1 = p.add_run()
-        r1.text = lead + " "
-        r1.font.name, r1.font.size, r1.font.bold, r1.font.color.rgb = "Calibri", Pt(14), True, c_navy
-        r2 = p.add_run()
-        r2.text = txt
-        r2.font.name, r2.font.size, r2.font.color.rgb = "Calibri", Pt(13.5), c_dark
-
-    # Slide 2: Seven-Hub Clinical Persistence Funnel Table
-    s2 = prs.slides.add_slide(blank)
-    _add_header(s2, "Seven-Hub Persistence Funnel Reconciliation (C1 + C2 - C3)", f"All figures in % of initiated cohort (520-720 patients/hub, 4,200 total) with {n_var}-variant Cartesian uncertainty ranges")
-    tbl = s2.shapes.add_table(9, 8, Inches(0.5), Inches(1.5), Inches(12.3), Inches(5.1)).table
-    cols = ["Hub ID (n)", "Raw PDC", "C1 Stock-Flow", "C2 Recovery", "C3 Auto-Refill", "True 12-Mo", "Uncertainty Range", "2027 Tier"]
-    for ci, ch in enumerate(cols):
+    tbl = sl1.shapes.add_table(7, 7, Inches(0.55), Inches(1.45), Inches(12.2), Inches(3.9)).table
+    for ci, cw in enumerate([1.30, 2.35, 1.45, 1.45, 1.45, 1.65, 2.55]):
+        tbl.columns[ci].width = Inches(cw)
+    hdrs = ["Region", "Network", "F1 Adverse", "F2 Lapsing", "F3 Formulary", "Combined Rate", "2027 Classification"]
+    for ci, h in enumerate(hdrs):
         cell = tbl.cell(0, ci)
-        cell.text = ch
-        cell.fill.solid()
-        cell.fill.fore_color.rgb = c_navy
+        cell.fill.solid(); cell.fill.fore_color.rgb = c_navy
         p = cell.text_frame.paragraphs[0]
-        p.font.name, p.font.size, p.font.bold, p.font.color.rgb = "Calibri", Pt(11), True, RGBColor(0xFF, 0xFF, 0xFF)
-    for ri, h in enumerate(hub_order, start=1):
-        r = hd[h]
-        fid = f"A_{h.replace('-', '_')}"
+        p.text = h; p.font.name = "Calibri"; p.font.size = Pt(11); p.font.bold = True; p.font.color.rgb = c_white
+        p.alignment = PP_ALIGN.CENTER
+    for idx, r in enumerate(order, start=1):
+        rec = rg[r]
+        is_int = rec["classification"] == "INTERVENTION_REQUIRED"
         vals = [
-            f"{h} ({r['n_patients']})", f"{r['raw_claims_c1_pct']:.2f}%", f"{r['c1_stockflow_pct']:.2f}%", f"+{r['c2_reinit_pct']:.2f}%",
-            f"-{r['c3_phantom_pct']:.2f}%", f"{r['true_persist_pct']:.2f}%",
-            f"{b[fid][0]:.2f}%-{b[fid][1]:.2f}%", r["tier"].replace(" Eligible", "").replace(" Tier", "").replace(" Required", ""),
+            r, rec["region_name"], f"{rec['s1_adverse_f1']:.2f}", f"{rec['s2_lapsing_f2']:.2f}",
+            f"{rec['s3_formulary_f3']:.2f}", f"{rec['total_nonpersistence_rate']:.2f}",
+            f"INTERVENTION ({rec['margin_vs_160']:+.2f})" if is_int else f"STANDARD ({rec['margin_vs_160']:+.2f})",
         ]
-        for ci, v in enumerate(vals):
-            cell = tbl.cell(ri, ci)
-            cell.text = v
+        for ci, val in enumerate(vals):
+            cell = tbl.cell(idx, ci)
+            cell.fill.solid()
+            cell.fill.fore_color.rgb = (c_red_bg if is_int else c_green_bg) if ci == 6 else (c_ice if idx % 2 == 0 else c_white)
             p = cell.text_frame.paragraphs[0]
-            p.font.name, p.font.size, p.font.bold = "Calibri", Pt(10.5), (ci in (0, 5))
-            p.font.color.rgb = c_dark
-    net_vals = ["NETWORK (4,200)", "-", "-", "-", "-", f"{g['A_network_persistence_pct']:.2f}%",
-                f"{b['A_network_persistence_pct'][0]:.2f}%-{b['A_network_persistence_pct'][1]:.2f}%", f"{g['A_network_persistent_patients']:,.0f} pts"]
-    for ci, v in enumerate(net_vals):
-        cell = tbl.cell(8, ci)
-        cell.text = v
-        cell.fill.solid()
-        cell.fill.fore_color.rgb = RGBColor(0xD9, 0xE2, 0xF3)
-        p = cell.text_frame.paragraphs[0]
-        p.font.name, p.font.size, p.font.bold, p.font.color.rgb = "Calibri", Pt(10.5), True, c_navy
+            p.text = val; p.font.name = "Calibri"; p.font.size = Pt(11)
+            p.font.bold = (ci in (0, 5, 6))
+            p.font.color.rgb = (c_red if is_int else c_green) if ci == 6 else c_dark
+            p.alignment = PP_ALIGN.CENTER if ci in (0, 6) else (PP_ALIGN.LEFT if ci == 1 else PP_ALIGN.RIGHT)
+    _add_bullets(sl1, 0.55, 5.55, 12.2, 1.35, [
+        f"DRPDN-ADH-2027: inclusive 160.0 discontinuations per 1,000 patient-years across F1 + F2 + F3; minimum clearance is {fig['min_clearance']:.2f} ({int_list[-1]} {rg[int_list[-1]]['total_nonpersistence_rate']:.2f}).",
+        "Standard linear/proportional shortcuts wrongly flag ROSK-SJA while wrongly clearing ODEN-SYD (and ESBJ-VES once formulary renewal ramp is ignored).",
+    ], font_sz=12)
 
-    # Slide 3: Three Decisive Clinical Components (C1, C2, C3)
-    s3 = prs.slides.add_slide(blank)
-    _add_header(s3, "Three Independent Clinical Drivers Separating True Persistence from Claims", "Each component independently decides one Star Bonus hub and passes native-unit 2026 clinical falsification")
-    tb3 = s3.shapes.add_textbox(Inches(0.6), Inches(1.55), Inches(12.1), Inches(5.3))
-    tf3 = tb3.text_frame
-    tf3.word_wrap = True
-    c_items = [
-        (f"1. Annapolis Bay Stock-Flow Supply (C1 = {g['C1_annapolis_stockflow_pct']:.2f}%, band {b['C1_annapolis_stockflow_pct'][0]:.2f}% to {b['C1_annapolis_stockflow_pct'][1]:.2f}%):",
-         f"Replaying daily pill balances across 60/120-tab NDC packs, chronological EHR doses, and inpatient ward stays (excluding 0-day ED observation) lifts ANNA-BAY from {hd['ANNA-BAY']['raw_claims_c1_pct']:.2f}% raw claims to {g['C1_annapolis_stockflow_pct']:.2f}%. Validated by GAP_WORKUP retail trough labs (F1 RMSE {fl['F1_golden_pp']:.2f} pp vs {fl['F1_overlap_pp']:.2f} pp fill-overlap shift)."),
-        (f"2. Frederick Valley 180-Day Post-Gap Recovery (C2 = {g['C2_frederick_reinit_pct']:.2f}%, band {b['C2_frederick_reinit_pct'][0]:.2f}% to {b['C2_frederick_reinit_pct'][1]:.2f}%):",
-         f"Right-censored Weibull PH survival modeling on verified 60-day physical gaps across nurse-navigator outreach and Tier 1 copay adjusts late-year truncation, recovering {g['C2_frederick_reinit_pct']:.2f}% for FRED-VAL (F2 uncensored 180-day follow-up RMSE {fl['F2_golden_pp']:.2f} pp vs {fl['F2_pooled_pp']:.2f} pp pooled return)."),
-        (f"3. Mail-Order vs Salisbury Shore Non-Consumption Spread (C3 Spread = {g['C3_mailorder_phantom_spread_pct']:.2f} pp, band {b['C3_mailorder_phantom_spread_pct'][0]:.2f} to {b['C3_mailorder_phantom_spread_pct'][1]:.2f} pp):",
-         f"Network manual trough positivity holds steady at {wm['p_manual_pct']:.2f}%, whereas auto-ship streaks decay sharply by consecutive fill 12, deducting {hd['BALT-CEN']['c3_phantom_pct']:.2f}% at BALT-CEN and {hd['ROCK-MET']['c3_phantom_pct']:.2f}% at ROCK-MET vs {hd['SALI-SHR']['c3_phantom_pct']:.2f}% at SALI-SHR (F3 late-streak RMSE {fl['F3_golden_pp']:.2f} pp vs {fl['F3_flat_pp']:.2f} pp flat lab deduction)."),
-    ]
-    for i, (lead, txt) in enumerate(c_items):
-        p = tf3.paragraphs[0] if i == 0 else tf3.add_paragraph()
-        p.space_after = Pt(18)
-        r1 = p.add_run()
-        r1.text = lead + " "
-        r1.font.name, r1.font.size, r1.font.bold, r1.font.color.rgb = "Calibri", Pt(13.5), True, c_slate
-        r2 = p.add_run()
-        r2.text = txt
-        r2.font.name, r2.font.size, r2.font.color.rgb = "Calibri", Pt(13), c_dark
-
-    # Slide 4: Native-Unit 2026 Falsification & Variant Robustness
-    s4 = prs.slides.add_slide(blank)
-    _add_header(
-        s4,
-        f"Clinical Validation (F1-F3) & {n_var}-Variant Uncertainty Verification",
-        f"Composite error index 1.00x vs {fl['composite_rigorous']:.2f}x-{fl['composite_over']:.2f}x on shortcut routes; {n_var}/{n_var} variants & 6/6 perturbations hold exact call",
+    # SLIDE 2: Visual Comparison Against 160 Threshold
+    sl2 = _add_slide(
+        "2027 Combined Non-Persistence Rate vs Mandatory Intervention Line (160)",
+        f"Wide separation: lowest flagged region clears by {rg[int_list[-1]]['margin_vs_160']:+.2f}; highest standard region sits {rg[std_list[0]]['margin_vs_160']:+.2f} below line",
     )
-    tb4 = s4.shapes.add_textbox(Inches(0.6), Inches(1.55), Inches(12.1), Inches(5.3))
-    tf4 = tb4.text_frame
-    tf4.word_wrap = True
-    s4_items = [
-        ("F1 Nominal-Gap Retail Trough Lab Positivity:", f"Golden stock-flow replay achieves {fl['F1_golden_pp']:.2f} pp RMSE vs {fl['F1_overlap_pp']:.2f} pp overlap-shifted claims, {fl['F1_ofs_pp']:.2f} pp hospital-only, and {fl['F1_direct_pp']:.2f} pp raw claims."),
-        ("F2 Uncensored Full-180-Day Follow-Up Recovery:", f"Right-censored Weibull PH achieves {fl['F2_golden_pp']:.2f} pp RMSE vs {fl['F2_pooled_pp']:.2f} pp pooled return, {fl['F2_ofs_pp']:.2f} pp uncensored hub means, and {fl['F2_direct_pp']:.2f} pp permanent-stop."),
-        ("F3 Late-Streak (k >= 8) Auto-Ship Trough Labs:", f"Streak-decay Logistic GLM achieves {fl['F3_golden_pp']:.2f} pp RMSE vs {fl['F3_flat_pp']:.2f} pp flat lab deduction, {fl['F3_ofs_pp']:.2f} pp early-fill lab means, and {fl['F3_direct_pp']:.2f} pp face-value auto-refill."),
-        ("Specification & Perturbation Stability:", f"All {n_var} variants (58-62d cutoffs, 0.95-1.00 carryover, 8 survival models including Weibull/Exp/LogLogistic/LogNormal/Cox+Breslow/KM/HubKM/EarlyLogit, and 10 parametric & nonparametric S3 models including Direct fill-12 & Isotonic Regression) and all 6 independent stream perturbations produce 0 hub tier flips (min margin {fig['min_margin_pp']:.2f} pp on {fig['min_margin_hub']})."),
-    ]
-    for i, (lead, txt) in enumerate(s4_items):
-        p = tf4.paragraphs[0] if i == 0 else tf4.add_paragraph()
-        p.space_after = Pt(16)
-        r1 = p.add_run()
-        r1.text = lead + " "
-        r1.font.name, r1.font.size, r1.font.bold, r1.font.color.rgb = "Calibri", Pt(13.5), True, c_navy
-        r2 = p.add_run()
-        r2.text = txt
-        r2.font.name, r2.font.size, r2.font.color.rgb = "Calibri", Pt(13), c_dark
+    cd = CategoryChartData()
+    cd.categories = order
+    cd.add_series("Combined Rate (/1,000 py)", [round(rg[r]["total_nonpersistence_rate"], 2) for r in order])
+    cd.add_series("Intervention Line (160)", [160.0] * len(order))
+    ch = sl2.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(0.55), Inches(1.45), Inches(8.1), Inches(5.3), cd).chart
+    ch.has_legend = True
+    ch.legend.position = XL_LEGEND_POSITION.BOTTOM
+    ch.legend.font.name, ch.legend.font.size = "Calibri", Pt(10)
+    _add_bullets(sl2, 8.90, 1.55, 3.85, 5.2, [
+        f"AARH-MID ({rg['AARH-MID']['total_nonpersistence_rate']:.2f}): Broad elevation across F1, F2, and full biosimilar F3 ({rg['AARH-MID']['s3_formulary_f3']:.2f}).",
+        f"KOBE-HOV ({rg['KOBE-HOV']['total_nonpersistence_rate']:.2f}): Driven by F1 ({rg['KOBE-HOV']['s1_adverse_f1']:.2f}) as cohorts age into cycles 5-6.",
+        f"ESBJ-VES ({rg['ESBJ-VES']['total_nonpersistence_rate']:.2f}): Driven by 2027 renewal-cohort biosimilar ramp (F3 {rg['ESBJ-VES']['s3_formulary_f3']:.2f}).",
+        f"ODEN-SYD ({rg['ODEN-SYD']['total_nonpersistence_rate']:.2f}): Driven by outreach dilution across 10.5k patients (F2 {rg['ODEN-SYD']['s2_lapsing_f2']:.2f}).",
+        f"Standard (< 160): ROSK-SJA ({rg['ROSK-SJA']['total_nonpersistence_rate']:.2f}), AALB-NOR ({rg['AALB-NOR']['total_nonpersistence_rate']:.2f}).",
+    ], font_sz=11.5)
 
-    # Slide 5: 2027 Payer Star-Rating Governance & Operational Actions
-    s5 = prs.slides.add_slide(blank)
-    _add_header(s5, "2027 Operational & Quality Action Plan by Hub Tier", "Targeted interventions calibrated to each hub's verified clinical bottleneck")
-    tb5 = s5.shapes.add_textbox(Inches(0.6), Inches(1.55), Inches(12.1), Inches(5.3))
-    tf5 = tb5.text_frame
-    tf5.word_wrap = True
-    c3_std_lo = min(hd["COLU-COR"]["c3_phantom_pct"], hd["ROCK-MET"]["c3_phantom_pct"], hd["BALT-CEN"]["c3_phantom_pct"])
-    c3_std_hi = max(hd["COLU-COR"]["c3_phantom_pct"], hd["ROCK-MET"]["c3_phantom_pct"], hd["BALT-CEN"]["c3_phantom_pct"])
-    s5_items = [
-        ("Certify Star Bonus Eligible Hubs:",
-         f"Submit ANNA-BAY ({hd['ANNA-BAY']['true_persist_pct']:.2f}%), FRED-VAL ({hd['FRED-VAL']['true_persist_pct']:.2f}%), and SALI-SHR ({hd['SALI-SHR']['true_persist_pct']:.2f}%) with EHR/inpatient stock-flow and trough-lab audit trail for 2027 Payer Star Bonus payouts."),
-        ("Audit Mail-Order Auto-Refill Confirmation (COLU-COR, ROCK-MET, BALT-CEN):",
-         f"Deploy active patient consumption check-ins and periodic trough confirmation beyond fill #4 to curb silent auto-ship non-consumption (currently {c3_std_lo:.2f}% to {c3_std_hi:.2f}% at consecutive fill 12)."),
-        (f"Remediate Hagerstown West (HAGE-WST, {hd['HAGE-WST']['true_persist_pct']:.2f}%):",
-         f"Expand nurse-navigator outreach (currently {hd['HAGE-WST']['outreach_pct']:.1f}% of verified gap spells) and introduce Tier 3 copay assistance to lift continuous supply and post-gap recovery above the 62.0% floor."),
-    ]
-    for i, (lead, txt) in enumerate(s5_items):
-        p = tf5.paragraphs[0] if i == 0 else tf5.add_paragraph()
-        p.space_after = Pt(18)
-        r1 = p.add_run()
-        r1.text = lead + " "
-        r1.font.name, r1.font.size, r1.font.bold, r1.font.color.rgb = "Calibri", Pt(14), True, c_navy
-        r2 = p.add_run()
-        r2.text = txt
-        r2.font.name, r2.font.size, r2.font.color.rgb = "Calibri", Pt(13.5), c_dark
+    # SLIDE 3: Step 1 Multi-Cycle Toxicity Buildup
+    sl3 = _add_slide(
+        "Step 1 (F1): Nonlinear Multi-Cycle Adverse Discontinuation Curve",
+        "36,000 clean patient-cycle records: flat tolerance across cycles 1-4 followed by sharp cycles 5-6 jump",
+    )
+    _add_bullets(sl3, 0.60, 1.50, 12.0, 5.2, [
+        f"Non-Linear Cycle Profile: Pooled adverse discontinuation sits near {fp['s1']['cycle_1']:.1f}-{fp['s1']['cycle_4']:.1f}/1k py in cycles 1-4 before jumping to {fp['s1']['cycle_5']:.1f} (cycle 5) and {fp['s1']['cycle_6']:.1f} (cycle 6).",
+        f"ROSK-SJA Protection: With 82% of 2027 patient-years in flat middle cycles 3-4, discrete modeling gives F1 = {rg['ROSK-SJA']['s1_adverse_f1']:.2f} versus {rt['rigorous']['s1']['ROSK-SJA']:.2f} under linear-in-cycle WLS (pushing ROSK-SJA to {fig['rosk_s1_only_linear_tot']:.2f} alone, or {rt['rigorous']['tot']['ROSK-SJA']:.2f} under the combined standard shortcut workflow).",
+        f"KOBE-HOV Aging Risk: Moving to {rg['KOBE-HOV']['mix_2027_c56_pct']:.1f}% in cycles 5-6 raises KOBE-HOV from raw historical {rg['KOBE-HOV']['hist_direct_s1']:.2f} to F1 = {rg['KOBE-HOV']['s1_adverse_f1']:.2f}.",
+        f"Out-of-Time Falsification F1 (2026 cycle holdout): Discrete RMSE {fal['f1']['golden']:.2f} vs {fal['f1']['rigorous']:.2f} linear, {fal['f1']['direct']:.2f} raw, and {fal['f1']['ofs']:.2f} binary split.",
+    ], font_sz=13)
 
-    out_pptx = os.path.join(GOLDEN_DIR, PPTX_NAME)
-    prs.save(out_pptx)
-    return out_pptx
+    # SLIDE 4: Step 2 Fixed-Capacity Outreach Dilution
+    sl4 = _add_slide(
+        "Step 2 (F2): Fixed-Count Clinical Pharmacist Outreach Capacity",
+        "216 region-months + 520 weekly team case logs: fixed averted lapses per team-year diluted by panel growth",
+    )
+    _add_bullets(sl4, 0.60, 1.50, 12.0, 5.2, [
+        f"Fixed Absolute Resolution Capacity: Seasonal Poisson MLE recovers theta = {fp['s2']['theta_pois_mle']:.1f} averted lapses per team-year (WLS {fp['s2']['theta_wls']:.1f}, count OLS {fp['s2']['theta_count_ols']:.1f}, activity-log {fp['s2']['theta_actlog']:.1f}).",
+        f"ODEN-SYD Panel Dilution: Expanding from ~4.0k to {rg['ODEN-SYD']['plan_enr_k']:.1f}k patients on 1 outreach team raises F2 to {rg['ODEN-SYD']['s2_lapsing_f2']:.2f} (versus proportional team-count {rt['rigorous']['s2']['ODEN-SYD']:.2f} that wrongly clears ODEN-SYD).",
+        f"AALB-NOR Concentration Benefit: Two teams serving {rg['AALB-NOR']['plan_enr_k']:.1f}k patients lowers F2 to {rg['AALB-NOR']['s2_lapsing_f2']:.2f} (versus {rt['rigorous']['s2']['AALB-NOR']:.2f} proportional and {rt['over_S2']['s2']['AALB-NOR']:.2f} without outreach).",
+        f"Out-of-Time Falsification F2 (2026 enrollment shifts): Fixed-count RMSE {fal['f2']['golden']:.2f} vs {fal['f2']['rigorous']:.2f} proportional team, {fal['f2']['direct']:.2f} 2025 raw, and {fal['f2']['ofs']:.2f} log-proportional.",
+    ], font_sz=13)
+
+    # SLIDE 5: Step 3 Renewal-Anniversary Formulary Conversion
+    sl5 = _add_slide(
+        "Step 3 (F3): Renewal-Anniversary Staggered Biosimilar Conversion",
+        "36,000 patient renewal records: existing patients transition strictly on annual prescription renewal month",
+    )
+    _add_bullets(sl5, 0.60, 1.50, 12.0, 5.2, [
+        f"Steady-State Conversion Hazard: Additive Poisson MLE recovers delta_bio = +{fp['s3']['delta_pois_add']:.2f} discontinuations/1k py upon biosimilar conversion (cell WLS {fp['s3']['delta_wls_cell']:.2f}, DiD {fp['s3']['delta_did_2way']:.2f}).",
+        f"ESBJ-VES Ramp Exposure: Effective 2026-07-01 exposed only {fp['s3']['esbj_h2_2026_share_pct']:.1f}% of H2-2026 patient-days versus {fp['s3']['esbj_2027_share_pct']:.1f}% across 2027, lifting F3 from H2-2026 {rt['rigorous']['s3']['ESBJ-VES']:.2f} to {rg['ESBJ-VES']['s3_formulary_f3']:.2f}.",
+        f"AALB-NOR Partial 2027 Rollout: Effective 2027-04-01 yields {fp['s3']['aalb_2027_share_pct']:.1f}% 2027 exposure (F3 = {rg['AALB-NOR']['s3_formulary_f3']:.2f}, avoiding instant-100% over-projection {rt['over_S3']['s3']['AALB-NOR']:.2f}).",
+        f"Out-of-Time Falsification F3 (2026 H1/H2 converting regions): Renewal-share RMSE {fal['f3']['golden']:.2f} vs {fal['f3']['rigorous']:.2f} H2-25, {fal['f3']['direct']:.2f} 2025 raw, and {fal['f3']['over']:.2f} instant step.",
+    ], font_sz=13)
+
+    # SLIDE 6: Robustness & Archive Audit
+    sl6 = _add_slide(
+        "Cross-Specification Robustness & Registry Hygiene Controls",
+        f"Zero classification flips across all {cart['n_combos']:,} blind estimator combinations and all +/-5% stress tests",
+    )
+    _add_bullets(sl6, 0.60, 1.50, 12.0, 5.2, [
+        f"{fig['n_step_variants']}-Variant Blind Battery ({fig['n_s1_variants']} S1 x {fig['n_s2_variants']} S2 x {fig['n_s3_variants']} S3): Every combination of cycle-Poisson/WLS/spline/EB, fixed-count Poisson/WLS/Huber/activity-log MLE, and renewal Poisson/WLS/DiD/cohort-share files identical classifications ({cart['n_flips']}/{cart['n_combos']:,} flips; worst-case margin {cart['min_margin']:.2f}).",
+        f"Stress Testing: Shifting the intervention line between 155 and 165 or scaling any channel +/-5% yields {fig['n_flips_perturbations']}/{len(fig['perturbations'])} classification flips.",
+        f"Composite Falsification Ratio (F1-F3): Golden 1.00x versus {fal['composite']['rigorous']:.2f}x rigorous standard workflow, {fal['composite']['direct']:.2f}x direct naive, {fal['composite']['ofs']:.2f}x single-fact shortcuts, and {fal['composite']['over']:.2f}x over-corrections.",
+        f"Registry Hygiene: Deduplicated {fig['controls']['s1_dups_dropped'] + fig['controls']['s2_dups_dropped'] + fig['controls']['s3_dups_dropped']} exact sync replays, standardized ISO and DD/MM/YYYY dates, mapped pre-2025 DK-R1..R6 codes, dropped {fig['controls']['drafts_dropped_total']} DRAFT_2026 rows, and excluded 3 non-clinical support files.",
+    ], font_sz=13)
+
+    pptx_path = os.path.join(GOLDEN_DIR, PPTX_NAME)
+    prs.save(pptx_path)
+    postprocess.normalize_pptx(
+        pptx_path,
+        creator="Herdis Andreasen",
+        last_by="Klara Poulsen",
+        created="2026-12-31T11:15:00Z",
+        modified="2026-12-31T14:25:00Z",
+        title="DRPDN 2027 Chronic Therapy Adherence Intervention Deck",
+        company=ORG,
+        revision=3,
+        total_time=62,
+    )
+    return pptx_path
+
+
+def _inject_calc_cached_values(xlsx_path: str) -> None:
+    """Evaluate every live formula via LibreOffice Calc and inject exact <v> cached values into the openpyxl XML."""
+    import subprocess
+    import tempfile
+    import zipfile
+    from lxml import etree as ET
+
+    with tempfile.TemporaryDirectory(prefix="cache_ag8_") as tmp:
+        subprocess.run(
+            ["libreoffice", "--headless", "--convert-to", "xlsx", "--outdir", tmp, xlsx_path],
+            check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        )
+        eval_path = os.path.join(tmp, os.path.basename(xlsx_path))
+        wb_v = openpyxl.load_workbook(eval_path, data_only=True)
+        wb_f = openpyxl.load_workbook(xlsx_path, data_only=False)
+        sheet_vals = {}
+        for idx, sn in enumerate(wb_f.sheetnames, start=1):
+            ws_f, ws_v = wb_f[sn], wb_v[sn]
+            cv = {}
+            for row in ws_f.iter_rows():
+                for cell in row:
+                    if isinstance(cell.value, str) and cell.value.startswith("="):
+                        val = ws_v[cell.coordinate].value
+                        if val is not None:
+                            cv[cell.coordinate] = val
+            sheet_vals[f"xl/worksheets/sheet{idx}.xml"] = cv
+
+        NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+        tmp_out = os.path.join(tmp, "cached.xlsx")
+        with zipfile.ZipFile(xlsx_path, "r") as zin, zipfile.ZipFile(tmp_out, "w", zipfile.ZIP_DEFLATED) as zout:
+            for item in zin.infolist():
+                raw = zin.read(item.filename)
+                if item.filename in sheet_vals and sheet_vals[item.filename]:
+                    cv = sheet_vals[item.filename]
+                    root = ET.fromstring(raw)
+                    for c_el in root.iter(f"{{{NS}}}c"):
+                        ref = c_el.attrib.get("r")
+                        if ref in cv:
+                            val = cv[ref]
+                            old_v = c_el.find(f"{{{NS}}}v")
+                            if old_v is not None:
+                                c_el.remove(old_v)
+                            v_el = ET.SubElement(c_el, f"{{{NS}}}v")
+                            if isinstance(val, bool):
+                                c_el.attrib["t"] = "b"
+                                v_el.text = "1" if val else "0"
+                            elif isinstance(val, (int, float)):
+                                c_el.attrib.pop("t", None)
+                                v_el.text = repr(float(val)) if isinstance(val, float) else str(val)
+                            else:
+                                c_el.attrib["t"] = "str"
+                                v_el.text = str(val)
+                    raw = ET.tostring(root, encoding="utf-8", xml_declaration=True)
+                zout.writestr(item, raw)
+        shutil.copyfile(tmp_out, xlsx_path)
 
 
 def build_golden():
+    fig = json.load(open(FIGURES_PATH, encoding="utf-8"))
+    if os.path.exists(GOLDEN_DIR):
+        shutil.rmtree(GOLDEN_DIR)
     os.makedirs(GOLDEN_DIR, exist_ok=True)
-    with open(FIGURES_PATH, encoding="utf-8") as f:
-        fig = json.load(f)
-    hub_order = sorted(core.HUBS, key=lambda h: fig["hubs"][h]["true_persist_pct"], reverse=True)
-
-    _write_csv(fig, hub_order)
-    out_xlsx = _write_xlsx(fig, hub_order)
-    out_pptx = _write_pptx(fig, hub_order)
-
-    postprocess.normalize_ooxml(
-        out_xlsx, "Michael Santos", "Stacey Clark",
-        "2027-01-20T15:10:00Z", "2027-01-21T15:18:24Z",
-        excel=True, company=pack.ORG,
-    )
-    postprocess.normalize_pptx(
-        out_pptx, "Michael Santos", "Stacey Clark",
-        "2027-01-20T17:30:00Z", "2027-01-21T16:05:42Z",
-        title="Chesapeake 2027 Specialty Chronic Therapy Persistence Audit Briefing",
-        company=pack.ORG, revision=4, total_time=64,
-    )
-    est = dt.timezone(dt.timedelta(hours=-5))
-    postprocess.own_mtimes(GOLDEN_DIR, {
-        CSV_NAME: dt.datetime(2027, 1, 21, 9, 45, 10, tzinfo=est),
-        XLSX_NAME: dt.datetime(2027, 1, 21, 10, 18, 24, tzinfo=est),
-        PPTX_NAME: dt.datetime(2027, 1, 21, 11, 5, 42, tzinfo=est),
-    })
-    postprocess.zip_folder(GOLDEN_DIR, GOLDEN_ZIP, zone="America/New_York")
-    print(f"Built CSV, PPTX, XLSX in {GOLDEN_DIR} and zipped {GOLDEN_ZIP}.")
+    _write_csv_reg(fig)
+    _write_xlsx(fig)
+    _write_pptx(fig)
+    import datetime as dt
+    postprocess.own_mtimes(GOLDEN_DIR, {CSV_NAME: dt.datetime(2026, 12, 31, 14, 2, 15, tzinfo=dt.timezone.utc)})
+    postprocess.zip_folder(GOLDEN_DIR, GOLDEN_ZIP, zone="Europe/Copenhagen")
+    print(f"Built golden deliverables (xlsx with Calc cache, csv, pptx) in {GOLDEN_DIR} and {GOLDEN_ZIP}.")
 
 
 if __name__ == "__main__":

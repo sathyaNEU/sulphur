@@ -1,1265 +1,1369 @@
 #!/usr/bin/env python3
-"""ag_task1/generator/core.py: Limmat Clearing & Treasury AG (Zurich, Switzerland, CHF).
-Level 5 v4-Hardened Forecasting Core (Quantitative Finance / volatility-derivatives-pricing).
+"""ag_task1 (v2) core: Nordhavn Systematic Capital A/S (Copenhagen, Denmark, EUR)
+2027 Quantitative Equity Sleeve Live-Deployment Review (EUR 250M per sleeve,
+inclusive 4.50% annualized net expected active return hurdle).
 
-Forecasts 2027 5-Day 95% Expected-Shortfall (ES95) Stress Liquidity Reserves (CHF millions)
-across 6 client clearing books (NORD-EQ, ALPEN-IR, RHEIN-FX, SUD-CR, JURA-CM, AARE-HY)
-against Policy LCT-LR-2027 liquidity facility renewal tiers:
-  Expand Credit Line : R_b >= 45.0 CHF M
-  Maintain / Renew   : 30.0 <= R_b < 45.0 CHF M
-  Step Down          : R_b < 30.0 CHF M
+Three strictly independent ALL-HARD analytical steps on distinct axes and
+disjoint operational archives (Level 5: 25/25/25 + 15 REC + 10 IF = 100):
+  Step 1 (who, scored_on_selection_data):
+      Selection-adjusted 2027 annualized gross active return (%) per sleeve from
+      multi-trial 2017-2026 backtest panels (correlated-trial Empirical Bayes,
+      REML, PCA-factor EB, CPCV re-selection, correlated block bootstrap,
+      effective-N DSR, and parametric MVN MC vs naive champion return and
+      raw-M independent-trial penalties).
+  Step 2 (what, marginal_not_average):
+      Causal 2027 EUR 250M execution and market-impact drag (%) per sleeve from
+      parent execution orders and external LP capital flows (LP-flow-instrumented
+      concave square-root impact / Control Function / GMM / Binned-Flow Wald
+      integrated notional-weighted over scaled 2027 clips vs endogenous OLS/NLS
+      and linear-in-POV IV).
+  Step 3 (against, response_at_crossing_point):
+      Post-footprint 2027 short-borrow and mandatory recall buy-in cost (%) per
+      sleeve from prime-broker invoices, recall notices, lendable supply, and
+      2027 target short baskets (post-deployment utilization crossing the ~78%
+      specialness cliff plus recall buy-in survivorship censoring vs historical
+      carry, invoice-only nonlinear fits, linear utilization models, and early
+      specialness over-penalties).
 
-Policy LCT-LR-2027 Reserve Equation:
-  R_b = D_{b,gross,2027} * (1 - theta_{b,eff,2027}) + H_{b,stress,2027}
-
-Three genuinely independent, open-ground, non-closed observation-process stumps:
-  S1 (when  / stock_flow_accounting):
-      Intraday uncollected variation-margin funding stock U_{b,d,h} evolves hour-by-hour
-      across 8 intraday clearing slots (09:00-16:00 CET) with volatility-congested client
-      wire clearance alpha_{b,d} = alpha_{b,0} / (1 + kappa_b * (V_d / V_med)^p) and
-      partial intraday CCP release gamma_b. Only 11:00 and 15:00 treasury snapshots and
-      17:00 EOD net settlements are observed; midday peaks and high-volatility clearance
-      congestion must be recovered by nonlinear state-space fitting and projected to the
-      2027 clearing schedule & volatility regime.
-      Opens NORD-EQ (Expand >= 45.0M; EOD & constant-rate stock-flow drop it < 45.0M).
-
-  S2 (who   / inherited_attribute_from_other_unit):
-      Pledged collateral bonds suffer convex wrong-way haircut expansion under tail stress
-      (V_{99,2027} = 44.0) governed by the ultimate parent guarantor's consolidated leverage
-      (resolved across 1-4 corporate guarantee hops) interacted with the book-parent macro
-      risk-factor alignment rho_{b,ult} and nonlinear volatility convexity ((V - V_base)/10)^q.
-      Standalone-issuer models and linear parent-leverage models miss ALPEN-IR's covered-bond
-      and funding-SPV wrong-way exposure.
-      Opens ALPEN-IR (Expand >= 45.0M; standalone & linear parent models drop it < 45.0M).
-
-  S3 (against / capacity_held_for_planned_use):
-      Omnibus cross-margin pool capacity (K_pool = 240.0 CHF M) is partly held encumbered
-      for planned exchange physical deliveries, sovereign auctions, and quarterly IMM rolls.
-      Realized daily cross-margin offset obeys contention saturation
-        theta_{b,d} = theta_max_b * H_avail_d / (H_avail_d + psi_b * L_{b,d})
-      where H_avail_d = K_pool - E_planned_d. In 2027, overlapping quarterly delivery
-      windows raise planned encumbrance to E_{2027,peak} = 178.0 CHF M (H_avail = 62.0 CHF M)
-      simultaneously with stress VM demand L_{b,stress,2027}. Full-year means, linear
-      delivery dummies, and 2026 delivery-day averages severely overstate 2027 relief.
-      Opens JURA-CM (Expand >= 45.0M; mean & 2026 delivery-day shortcuts drop it < 45.0M).
+Ends on sys.exit(corelib.run(spec)).
 """
+import itertools
 import math
 import os
 import sys
+import warnings
 
 import numpy as np
-from scipy.optimize import least_squares
+from scipy import optimize, special
 
-REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "stumping"))
+warnings.filterwarnings("ignore")
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", ".claude", "skills", "stumping"))
 import corelib  # noqa: E402
 
-SEED = 1011
-BOOKS = ["NORD-EQ", "ALPEN-IR", "RHEIN-FX", "SUD-CR", "JURA-CM", "AARE-HY"]
-DAYS_2026 = 252
-HOURS_DAY = 8          # 09:00 .. 16:00 CET (indices 0..7)
-SNAP_H1 = 2            # 11:00 CET snapshot
-SNAP_H2 = 6            # 15:00 CET snapshot
-ES_WINDOW = 5          # rolling 5-trading-day cumulative peak window
-ES_TOP_K = 13          # worst 5% of 248 rolling 5-day windows (ceil(0.05 * 248) = 13)
+SEED = 2711
+TARGET_AUM_EUR_M = 250.0
+HURDLE_NET_PCT = 4.50
 
-# Policy LCT-LR-2027 filed parameters
-TIER_LINES = [35.0, 60.0]   # <35 Step Down, 35..<60 Maintain/Renew, >=60 Expand Credit Line
-V_STRESS_2027 = 44.0        # Policy Section 2.2: 2027 99% tail stress volatility index
-V_VOL_SCALE_2027 = 1.18     # Policy / 2027 Schedule: 2027 projected market volatility multiplier
-K_POOL_CHF_M = 240.0        # Policy Section 2.3: Omnibus cross-margin pool gross capacity
-E_PLANNED_2027_PEAK = 178.0 # 2027 Peak-overlap delivery/IMM scheduled encumbrance (H_avail = 62.0)
-H_AVAIL_2027 = K_POOL_CHF_M - E_PLANNED_2027_PEAK  # 62.0 CHF M
-N_WEEKS_2026 = 52
-N_BONDS_PER_BOOK = 48
-N_PARENTS = 24
-N_FACTORS = 6               # Macro risk factors matching the 6 asset classes
+SLEEVES = [
+    "OREN-VAL",   # APPROVE (~7.4%) - S1 Layer 1B trap (M=120, rho=0.93; raw-M penalty kills it)
+    "KATT-VOL",   # APPROVE (~6.6%) - S2 Layer 2B trap (7.8x scale-up; linear-IV kills it)
+    "JYLL-QUAL",  # APPROVE (~6.2%) - S3 contrast (post-footprint util ~72%, below 78% cliff; early-cliff over kills it)
+    "NORD-MOM",   # HOLD    (~2.1%) - S1 Layer 1A trap (M=200, rho=0.08; naive champion ~10% approves it)
+    "SKAG-REV",   # HOLD    (~2.0%) - S2 Layer 2A trap (endogenous throttling; OLS/NLS approves it)
+    "BALT-CAR",   # HOLD    (~2.1%) - S3 Layers 3A+3B trap (crosses 78% cliff + recall censoring; hist & invoice-only approve it)
+]
 
-# True physical / market generating parameters (unseen by the golden estimator!)
-TRUE_P_VOL = 2.75           # S1 nonlinear congestion exponent on (V_d / V_med)^p
-TRUE_Q_HC = 2.35            # S2 convex wrong-way haircut exponent on ((V - 10)/10)^q
-TRUE_V_FLOOR_HC = 10.0      # Reference low-vol floor for haircut convexity (V_w > 12 always)
-
-# Per-book world parameters:
-#   Expand (>=60M): NORD-EQ (~74M, opened by S1), ALPEN-IR (~76M, opened by S2), JURA-CM (~73M, opened by S3)
-#   Renew  [35,60): RHEIN-FX (~46M), SUD-CR (~48M) -- both rock-solid inside [35,60) and flip >60M on over-corrections
-#   StepDown (<35M): AARE-HY (~25M) -- rock-solid <35M and flips >35M on over-corrections
-BOOK_PARAMS = {
-    "NORD-EQ": {
-        # S1 heavy volatility congestion (opens NORD-EQ: golden ~73M Expand, drop-S1 ~54M Renew)
-        "call_scale": 4.95, "rev_ratio": 0.80, "alpha0": 0.86, "kappa": 1.85, "gamma": 0.18,
-        "sched_notional_2027": 1.14, "sched_weight": 0.21,
-        # S2 moderate wrong-way collateral (moves ~7M when S2 dropped, keeping NORD-EQ > 64M)
-        "mv_2027": 100.0, "base_hc": 4.2, "dur_mean": 4.8, "parent_lev_hi": 0.45, "ww_align": 0.50,
-        # S3 moderate omnibus contention (moves ~7M when S3 dropped, keeping NORD-EQ > 64M)
-        "theta_max": 0.42, "psi": 3.0, "l_daily_mean": 9.4, "l_stress_2027": 24.0,
+SLEEVE_META = {
+    "OREN-VAL": {
+        "name": "Oresund Value Equity",
+        "legacy_code": "NSC-S1",
+        # Step 1: 120 highly correlated value configurations (rho=0.93), strong true alpha
+        "s1_M": 120, "s1_rho": 0.93, "s1_sigma": 8.8, "s1_tau": 0.85, "s1_mu0": 8.55,
+        # Step 2: low turnover, liquid large-cap clips (small POV ~0.015)
+        "pilot_aum_eur_m": 85.0, "turnover_2027": 3.8, "s2_n_orders": 5400,
+        "s2_adv_med": 14.0, "s2_vol_med": 135.0, "s2_spread_med": 2.4, "s2_clip_cv": 0.55,
+        # Step 3: liquid large-cap short basket staying well below specialness cliff
+        "s3_u_ex_mean": 0.43, "s3_u_ex_sd": 0.05, "s3_foot_add": 0.05, "s3_pilot_add": 0.015,
     },
-    "ALPEN-IR": {
-        # S1 moderate congestion (moves ~6M when S1 dropped, keeping ALPEN-IR > 66M)
-        "call_scale": 3.60, "rev_ratio": 0.68, "alpha0": 0.48, "kappa": 0.24, "gamma": 0.30,
-        "sched_notional_2027": 1.10, "sched_weight": 0.19,
-        # S2 heavy parent-guarantor wrong-way collateral (opens ALPEN-IR: golden ~79M, drop-S2 ~44M Renew)
-        "mv_2027": 225.0, "base_hc": 3.4, "dur_mean": 6.2, "parent_lev_hi": 0.92, "ww_align": 0.88,
-        # S3 moderate omnibus contention (moves ~6M when S3 dropped, keeping ALPEN-IR > 66M)
-        "theta_max": 0.44, "psi": 3.2, "l_daily_mean": 8.4, "l_stress_2027": 22.0,
+    "KATT-VOL": {
+        "name": "Kattegat Volatility Dispersion",
+        "legacy_code": "NSC-S2",
+        # Step 1: moderate search grid, strong true alpha (~10.9%)
+        "s1_M": 36, "s1_rho": 0.82, "s1_sigma": 6.8, "s1_tau": 0.65, "s1_mu0": 9.95,
+        # Step 2: blocky high-POV_2027 (~0.32) volatility trades -> concave sqrt ~3.4%, linear-IV explodes to ~11%!
+        "pilot_aum_eur_m": 25.0, "turnover_2027": 3.8, "s2_n_orders": 3600,
+        "s2_adv_med": 2.8, "s2_vol_med": 195.0, "s2_spread_med": 2.8, "s2_clip_cv": 0.55,
+        # Step 3: stays well below cliff
+        "s3_u_ex_mean": 0.47, "s3_u_ex_sd": 0.05, "s3_foot_add": 0.06, "s3_pilot_add": 0.012,
     },
-    "RHEIN-FX": {
-        # Renew (~46M): moves cleanly under S1, S2, S3; flips >60M on OVER_S1/S2/S3 & generous
-        "call_scale": 4.65, "rev_ratio": 0.66, "alpha0": 0.56, "kappa": 0.22, "gamma": 0.34,
-        "sched_notional_2027": 1.08, "sched_weight": 0.16,
-        "mv_2027": 165.0, "base_hc": 3.6, "dur_mean": 4.2, "parent_lev_hi": 0.34, "ww_align": 0.38,
-        "theta_max": 0.50, "psi": 2.6, "l_daily_mean": 8.6, "l_stress_2027": 21.0,
+    "JYLL-QUAL": {
+        "name": "Jutland Quality Compounders",
+        "legacy_code": "NSC-S3",
+        # Step 1: small search grid, clean alpha (~8.5%)
+        "s1_M": 20, "s1_rho": 0.82, "s1_sigma": 6.2, "s1_tau": 0.55, "s1_mu0": 8.05,
+        # Step 2: very low turnover, liquid names
+        "pilot_aum_eur_m": 90.0, "turnover_2027": 3.0, "s2_n_orders": 4800,
+        "s2_adv_med": 16.0, "s2_vol_med": 125.0, "s2_spread_med": 2.2, "s2_clip_cv": 0.50,
+        # Step 3: post-footprint util ~72% (strictly below 78% cliff!), true cost ~1.27%,
+        # whereas an over-aggressive early-kink curve wrongly kills JYLL-QUAL!
+        "s3_u_ex_mean": 0.66, "s3_u_ex_sd": 0.025, "s3_foot_add": 0.06, "s3_pilot_add": 0.02,
     },
-    "SUD-CR": {
-        # Renew (~49.5M): moves cleanly under S1, S2, S3; flips >60M on OVER_S1/S2/S3 & generous
-        "call_scale": 4.55, "rev_ratio": 0.65, "alpha0": 0.54, "kappa": 0.24, "gamma": 0.34,
-        "sched_notional_2027": 1.09, "sched_weight": 0.17,
-        "mv_2027": 168.0, "base_hc": 4.6, "dur_mean": 5.0, "parent_lev_hi": 0.36, "ww_align": 0.40,
-        "theta_max": 0.52, "psi": 2.8, "l_daily_mean": 9.0, "l_stress_2027": 22.0,
+    "NORD-MOM": {
+        "name": "Nordic Cross-Sectional Momentum",
+        "legacy_code": "NSC-S4",
+        # Step 1: 200 low-correlation momentum variants (rho=0.08), small true dispersion -> huge Winner's Curse!
+        "s1_M": 200, "s1_rho": 0.08, "s1_sigma": 7.8, "s1_tau": 0.35, "s1_mu0": 4.10,
+        # Step 2: modest turnover & liquid stocks
+        "pilot_aum_eur_m": 80.0, "turnover_2027": 4.0, "s2_n_orders": 5400,
+        "s2_adv_med": 13.0, "s2_vol_med": 140.0, "s2_spread_med": 2.5, "s2_clip_cv": 0.55,
+        # Step 3: moderate util below cliff
+        "s3_u_ex_mean": 0.48, "s3_u_ex_sd": 0.05, "s3_foot_add": 0.05, "s3_pilot_add": 0.015,
     },
-    "JURA-CM": {
-        # S1 moderate congestion (moves ~7M when S1 dropped, keeping JURA-CM > 64M)
-        "call_scale": 5.95, "rev_ratio": 0.64, "alpha0": 0.46, "kappa": 0.24, "gamma": 0.28,
-        "sched_notional_2027": 1.12, "sched_weight": 0.16,
-        # S2 moderate wrong-way collateral (moves ~7M when S2 dropped, keeping JURA-CM > 64M)
-        "mv_2027": 118.0, "base_hc": 4.8, "dur_mean": 4.5, "parent_lev_hi": 0.42, "ww_align": 0.48,
-        # S3 severe delivery-window contention (opens JURA-CM: golden ~74M, drop-S3 ~53M Renew)
-        "theta_max": 0.66, "psi": 12.0, "l_daily_mean": 10.6, "l_stress_2027": 34.0,
+    "SKAG-REV": {
+        "name": "Skagerrak Short-Term Reversal",
+        "legacy_code": "NSC-S5",
+        # Step 1: genuine alpha ~9.8%, moderate trial grid
+        "s1_M": 48, "s1_rho": 0.82, "s1_sigma": 7.0, "s1_tau": 0.60, "s1_mu0": 8.95,
+        # Step 2: high turnover (15.5x) at moderate POV_2027 (~0.08) -> true causal drag ~6.8%, OLS/NLS ~1.9%!
+        "pilot_aum_eur_m": 70.0, "turnover_2027": 15.5, "s2_n_orders": 9000,
+        "s2_adv_med": 15.0, "s2_vol_med": 215.0, "s2_spread_med": 3.4, "s2_clip_cv": 0.60,
+        # Step 3: liquid-enough shorts below cliff
+        "s3_u_ex_mean": 0.45, "s3_u_ex_sd": 0.05, "s3_foot_add": 0.06, "s3_pilot_add": 0.012,
     },
-    "AARE-HY": {
-        # Step Down (~25M): moves cleanly under S1, S2, S3; flips >35M on OVER_S1/S2/S3 & generous
-        "call_scale": 2.65, "rev_ratio": 0.64, "alpha0": 0.58, "kappa": 0.22, "gamma": 0.38,
-        "sched_notional_2027": 1.06, "sched_weight": 0.11,
-        "mv_2027": 90.0, "base_hc": 5.8, "dur_mean": 4.0, "parent_lev_hi": 0.32, "ww_align": 0.34,
-        "theta_max": 0.50, "psi": 2.8, "l_daily_mean": 6.0, "l_stress_2027": 16.5,
+    "BALT-CAR": {
+        "name": "Baltic Dividend & Carry Neutral",
+        "legacy_code": "NSC-S6",
+        # Step 1: genuine alpha ~9.2%, moderate trial grid
+        "s1_M": 42, "s1_rho": 0.82, "s1_sigma": 6.6, "s1_tau": 0.60, "s1_mu0": 8.50,
+        # Step 2: low turnover, liquid execution
+        "pilot_aum_eur_m": 85.0, "turnover_2027": 3.6, "s2_n_orders": 5400,
+        "s2_adv_med": 14.0, "s2_vol_med": 130.0, "s2_spread_med": 2.4, "s2_clip_cv": 0.55,
+        # Step 3: crowded mid-cap shorts! Pilot util ~70% (below 78% cliff -> low 2026 cost ~1.3%),
+        # 2027 footprint adds +20% -> util ~89% (deep inside specialness + recall zone -> ~6.25% total cost!)
+        "s3_u_ex_mean": 0.685, "s3_u_ex_sd": 0.025, "s3_foot_add": 0.200, "s3_pilot_add": 0.020,
     },
 }
 
-# True haircut stress coefficients (in percentage points)
-HC_B_DUR = 0.24
-HC_B_LEV = 0.042
-HC_B_WW = 0.125
+# Structural microstructure impact parameters (Step 2)
+S2_C0 = 0.85          # half-spread pass-through
+S2_Y = 0.52           # true structural impact coefficient
+S2_DELTA = 0.52       # concave square-root exponent
+S2_SIGMA_U = 0.105    # unobserved toxicity scale relative to daily vol
+S2_THROTTLE = 0.44    # smart-router throttling elasticity (attenuates OLS to plausible positive ~0.18, never suspiciously negative!)
+S2_PI_FLOW = 33.0     # first-stage log-POV sensitivity to external LP fractional flow
+S2_NOISE_BPS = 4.5    # idiosyncratic execution arrival noise
+
+# Structural stock-loan & recall parameters (Step 3)
+S3_KINK = 0.78        # specialness boundary
+S3_INV_BASE = 0.70    # base GC fee (% ann)
+S3_INV_LIN = 0.65     # mild GC utilization slope
+S3_INV_CLIFF = 38.0   # ongoing invoiced fee cliff coefficient above kink
+S3_INV_POW = 1.55     # ongoing invoiced fee cliff exponent
+S3_REC_A0 = -5.50     # recall logit intercept
+S3_REC_A1 = 2.20      # recall logit GC slope
+S3_REC_A2 = 24.5      # recall logit cliff slope above kink
+S3_BUY_BASE = 0.45    # base forced buy-in cost (% of recalled notional)
+S3_BUY_SLOPE = 4.60   # forced buy-in escalation above 0.75 util
 
 
-def _es95_rolling5(daily_peaks):
-    """Exact deterministic ES95 of rolling 5-day cumulative peak draws (mean of top ES_TOP_K)."""
-    c = np.convolve(daily_peaks, np.ones(ES_WINDOW), mode="valid")  # 248 windows
-    top = np.sort(c)[-ES_TOP_K:]
-    return float(np.mean(top))
+def stats_norm_ppf(p):
+    return float(special.ndtri(np.clip(p, 1e-12, 1.0 - 1e-12)))
 
 
-def _sim_stock_path(c_pos, c_neg, alpha_d, gamma, eps=None):
-    """Simulate hourly uncollected VM funding stock U_{d,h} across (D, H)."""
-    D, H = c_pos.shape
-    U = np.zeros((D, H), dtype=float)
-    keep = 1.0 - alpha_d[:, None]
-    for h in range(H):
-        prev = U[:, h - 1] if h > 0 else 0.0
-        step = keep[:, 0] * prev + c_pos[:, h] - gamma * c_neg[:, h]
-        if eps is not None:
-            step = step + eps[:, h]
-        U[:, h] = np.maximum(0.0, step)
-    return U
-
-
-def trading_dates_2026():
-    """Exact 252 Swiss/Eurex trading days strictly within calendar-year 2026 (2026-01-02 to 2026-12-30)."""
-    import datetime as dt
-    holidays = {
-        dt.date(2026, 1, 1), dt.date(2026, 4, 3), dt.date(2026, 4, 6),
-        dt.date(2026, 5, 1), dt.date(2026, 5, 14), dt.date(2026, 5, 25),
-        dt.date(2026, 8, 1), dt.date(2026, 12, 24), dt.date(2026, 12, 25), dt.date(2026, 12, 31),
-    }
-    days = []
-    cur = dt.date(2026, 1, 2)
-    while cur <= dt.date(2026, 12, 31):
-        if cur.weekday() < 5 and cur not in holidays:
-            days.append(cur)
-        cur += dt.timedelta(days=1)
-    assert len(days) == DAYS_2026, f"Expected {DAYS_2026} trading days, got {len(days)}"
-    return days
-
-
-def _soft_floor(x, lo, s=0.5):
-    z = (x - lo) / s
-    return lo + s * (math.log1p(math.exp(z)) if z < 20.0 else z)
-
-
-def _soft_box(x, lo, hi, s=0.45):
-    v = _soft_floor(x, lo, s)
-    z = (hi - v) / s
-    return hi - s * (math.log1p(math.exp(z)) if z < 20.0 else z)
-
-
-def simulate_world(seed=SEED):
-    """Generate the complete 2026 market, clearing, collateral, and omnibus world."""
-    rng = np.random.default_rng(seed)
-
-    # 1. Daily market volatility index V_d (252 trading days): AR(1) + 4 organic volatility episodes
-    V = np.empty(DAYS_2026, dtype=float)
-    v_cur = 15.8
-    # Four organic 2026 volatility episodes (Feb, May, Aug, Oct) peaking ~29-34 (never 44)
-    burst_centers = [32, 98, 162, 214]
-    burst_heights = [12.5, 10.0, 14.5, 13.0]
-    burst_widths = [6.0, 5.5, 7.0, 6.5]
-    for d in range(DAYS_2026):
-        burst = sum(h * math.exp(-0.5 * ((d - c) / w) ** 2)
-                    for c, h, w in zip(burst_centers, burst_heights, burst_widths))
-        v_cur = 15.6 + 0.72 * (v_cur - 15.6) + rng.normal(0.0, 1.35)
-        V[d] = _soft_floor(v_cur + burst, 12.2, s=0.55)
-    v_med = float(np.median(V))
-
-    # Weekly Friday / week-end haircut valuation dates (52 full ISO weeks 2026-W02..2026-W53)
-    dates_2026 = trading_dates_2026()
-    wk_last = {}
-    for d_i, d_dt in enumerate(dates_2026):
-        wk_last[d_dt.isocalendar()[:2]] = d_i
-    week_days = np.array([v for _, v in sorted(wk_last.items())][1:], dtype=int)
-    assert len(week_days) == N_WEEKS_2026
-    V_w = V[week_days].copy()
-
-    # 2. S1: Intraday hourly CCP calls (positive calls & negative reversals) + stock-flow snapshots
-    # Intraday profile peaks at 12:00-13:00 (h=3,4) and reverses heavily at 14:00-16:00 (h=5,6,7)
-    pos_prof = np.array([0.85, 1.05, 1.15, 1.65, 1.55, 0.90, 0.65, 0.50])
-    neg_prof = np.array([0.35, 0.45, 0.60, 0.70, 0.95, 1.45, 1.60, 1.75])
-    pos_prof /= pos_prof.mean()
-    neg_prof /= neg_prof.mean()
-
-    s1_data = {}
-    for b in BOOKS:
-        bp = BOOK_PARAMS[b]
-        vol_mult = (V / v_med) ** 0.75
-        # Daily correlated shock so calls cluster across volatile days
-        day_fac = rng.lognormal(mean=0.0, sigma=0.22, size=DAYS_2026) * vol_mult
-        # Hourly gross positive calls and negative reversals
-        c_pos = bp["call_scale"] * 0.28 * day_fac[:, None] * pos_prof[None, :] * rng.lognormal(0.0, 0.18, size=(DAYS_2026, HOURS_DAY))
-        c_neg = bp["call_scale"] * 0.28 * bp["rev_ratio"] * day_fac[:, None] * neg_prof[None, :] * rng.lognormal(0.0, 0.18, size=(DAYS_2026, HOURS_DAY))
-        # Ensure high-vol days show genuine intraday reversal (making EOD small relative to peak)
-        eod_net = np.sum(c_pos - c_neg, axis=1)
-
-        # True 2026 clearance rate with nonlinear stress congestion
-        alpha_2026 = bp["alpha0"] / (1.0 + bp["kappa"] * ((V / v_med) ** TRUE_P_VOL))
-        eps = rng.normal(0.0, 0.14, size=(DAYS_2026, HOURS_DAY))
-        U_true_2026 = _sim_stock_path(c_pos, c_neg, alpha_2026, bp["gamma"], eps=eps)
-
-        # Observed twice-daily snapshots at 11:00 (h=2) and 15:00 (h=6) with small recon noise
-        snap_11 = np.maximum(0.0, U_true_2026[:, SNAP_H1] + rng.normal(0.0, 0.06, size=DAYS_2026))
-        snap_15 = np.maximum(0.0, U_true_2026[:, SNAP_H2] + rng.normal(0.0, 0.06, size=DAYS_2026))
-
-        # True 2027 projected intraday stock path (scaled notional + 2027 vol regime)
-        V_2027 = V * V_VOL_SCALE_2027
-        alpha_2027 = bp["alpha0"] / (1.0 + bp["kappa"] * ((V_2027 / v_med) ** TRUE_P_VOL))
-        m_2027 = bp["sched_notional_2027"]
-        U_true_2027 = _sim_stock_path(c_pos * m_2027, c_neg * m_2027, alpha_2027, bp["gamma"], eps=None)
-        true_d_gross_2027 = _es95_rolling5(np.max(U_true_2027, axis=1))
-
-        s1_data[b] = {
-            "c_pos": c_pos,
-            "c_neg": c_neg,
-            "eod_net": eod_net,
-            "U_true_2026": U_true_2026,
-            "snap_11": snap_11,
-            "snap_15": snap_15,
-            "true_d_gross_2027": true_d_gross_2027,
+# =============================================================================
+# STEP 1: CORRELATED MULTI-TRIAL RESEARCH BACKTEST PANEL (2017-2026, T=120)
+# =============================================================================
+def sim_step1(seed=SEED):
+    rng = np.random.default_rng(seed + 101)
+    T = 120  # Jan 2017 - Dec 2026 (10 years)
+    panel = {}
+    truth = {}
+    for sl in SLEEVES:
+        m = SLEEVE_META[sl]
+        M = m["s1_M"]
+        rho = m["s1_rho"]
+        sig_m = m["s1_sigma"] / math.sqrt(12.0)
+        mu_true = rng.normal(m["s1_mu0"], m["s1_tau"], size=M)
+        f_common = rng.normal(0.0, 1.0, size=(T, 1))
+        f_common = f_common - f_common.mean()
+        eps_id = rng.normal(0.0, 1.0, size=(T, M))
+        r_monthly = (mu_true[None, :] / 12.0) + sig_m * (math.sqrt(rho) * f_common + math.sqrt(1.0 - rho) * eps_id)
+        ann_means = 12.0 * r_monthly.mean(axis=0)
+        champ_idx = int(np.argmax(ann_means))
+        panel[sl] = {
+            "r_monthly": r_monthly,
+            "ann_means": ann_means,
+            "champ_idx": champ_idx,
+            "mu_true": mu_true,
         }
-
-    # 3. S2: Collateral securities, ultimate parent guarantors, factor alignment, 52-week haircuts
-    # 6 orthonormal-ish book risk-factor vectors (each book loads strongly on its primary factor)
-    book_factors = np.eye(N_FACTORS) * 0.85 + 0.15 / N_FACTORS
-    book_factors = book_factors / np.linalg.norm(book_factors, axis=1, keepdims=True)
-    book_fmap = {b: book_factors[i] for i, b in enumerate(BOOKS)}
-
-    # 24 ultimate parent guarantor groups (12 high-leverage 7.5-13.5x, 12 low-leverage 2.0-4.2x)
-    parent_lev = np.empty(N_PARENTS, dtype=float)
-    parent_factors = np.empty((N_PARENTS, N_FACTORS), dtype=float)
-    for p in range(N_PARENTS):
-        if p < 12:
-            parent_lev[p] = rng.uniform(7.8, 13.5)
-        else:
-            parent_lev[p] = rng.uniform(2.0, 4.2)
-        # Assign each parent a primary risk factor (2 high-lev + 2 low-lev parents per factor)
-        prim = p % N_FACTORS
-        vec = rng.uniform(0.05, 0.20, size=N_FACTORS)
-        vec[prim] = rng.uniform(0.85, 1.15)
-        parent_factors[p] = vec / np.linalg.norm(vec)
-
-    bonds = []
-    hc_obs_list = []
-    true_h_stress_2027 = {}
-    g_w_true = np.power(np.maximum(0.1, (V_w - TRUE_V_FLOOR_HC) / 10.0), TRUE_Q_HC)
-    g_2027_true = ((V_STRESS_2027 - TRUE_V_FLOOR_HC) / 10.0) ** TRUE_Q_HC
-
-    for bi, b in enumerate(BOOKS):
-        bp = BOOK_PARAMS[b]
-        # Allocate 48 bonds summing exactly to bp["mv_2027"]
-        raw_mv = rng.lognormal(mean=0.0, sigma=0.35, size=N_BONDS_PER_BOOK)
-        mvs = raw_mv / raw_mv.sum() * bp["mv_2027"]
-        b_gap_true = 0.0
-
-        for j in range(N_BONDS_PER_BOOK):
-            # Standalone issuer rating & leverage look BENIGN (uncorrelated with parent leverage!)
-            is_hi_parent = (rng.random() < bp["parent_lev_hi"])
-            is_aligned = (rng.random() < bp["ww_align"])
-            if is_hi_parent:
-                cand_p = [p for p in range(12) if (p % N_FACTORS == bi) == is_aligned]
-                if not cand_p:
-                    cand_p = list(range(12))
-            else:
-                cand_p = [p for p in range(12, N_PARENTS) if (p % N_FACTORS == bi) == is_aligned]
-                if not cand_p:
-                    cand_p = list(range(12, N_PARENTS))
-            ult_p = int(rng.choice(cand_p))
-            # Standalone issuer rating deliberately looks safe (AA-/A+ covered/SPV funding entities)
-            issuer_lev_standalone = float(rng.uniform(1.8, 4.5))
-            dur = float(_soft_box(rng.normal(bp["dur_mean"], 1.3), 1.45, 9.65, s=0.45))
-            base_hc = float(_soft_box(bp["base_hc"] + rng.normal(0.0, 0.75), 1.45, 10.1, s=0.35))
-            rho = float(np.clip(np.dot(book_fmap[b], parent_factors[ult_p]), 0.0, 1.0))
-            lev_ult = float(parent_lev[ult_p])
-
-            # Observed 52-week haircuts (in %)
-            mean_dh_w = (
-                HC_B_DUR * dur * ((V_w - 14.0) / 30.0)
-                + HC_B_LEV * lev_ult * g_w_true
-                + HC_B_WW * (rho * lev_ult) * g_w_true
-            )
-            hc_w = np.maximum(base_hc, base_hc + mean_dh_w + rng.normal(0.0, 0.24, size=N_WEEKS_2026))
-
-            # True 2027 stressed incremental haircut at V_STRESS_2027 = 44.0
-            dh_2027 = (
-                HC_B_DUR * dur * ((V_STRESS_2027 - 14.0) / 30.0)
-                + HC_B_LEV * lev_ult * g_2027_true
-                + HC_B_WW * (rho * lev_ult) * g_2027_true
-            )
-            b_gap_true += float(mvs[j] * dh_2027 / 100.0)
-
-            bonds.append({
-                "book": b,
-                "bond_idx": len(bonds),
-                "mv_2027": float(mvs[j]),
-                "dur": dur,
-                "base_hc": base_hc,
-                "issuer_lev": issuer_lev_standalone,
-                "ult_parent": ult_p,
-                "ult_lev": lev_ult,
-                "rho": rho,
-                "hops": int(rng.choice([1, 2, 3, 4], p=[0.20, 0.35, 0.30, 0.15])),
-            })
-            hc_obs_list.append(hc_w)
-
-        true_h_stress_2027[b] = b_gap_true
-
-    hc_obs = np.vstack(hc_obs_list)  # (288, 52)
-
-    # 4. S3: Omnibus pool planned delivery/IMM encumbrances & daily realized offsets
-    # Daily planned encumbrance E_d across 252 trading days of 2026:
-    # Base background encumbrance ~25-45M; monthly auction/delivery bumps (+35-55M);
-    # quarterly IMM roll windows (+65-95M); total E_d spans ~25M to ~165M (leaving H_avail 75..215M).
-    E_planned = rng.uniform(24.0, 44.0, size=DAYS_2026)
-    is_delivery_day = np.zeros(DAYS_2026, dtype=bool)
-    # Monthly sovereign auction & exchange delivery windows (~3 days/month)
-    for m_start in range(14, DAYS_2026, 21):
-        for off in range(3):
-            if m_start + off < DAYS_2026:
-                E_planned[m_start + off] += rng.uniform(38.0, 62.0)
-                is_delivery_day[m_start + off] = True
-    # Quarterly IMM roll windows (~4 days per quarter)
-    for q_start in [52, 115, 178, 238]:
-        for off in range(4):
-            if q_start + off < DAYS_2026:
-                E_planned[q_start + off] += rng.uniform(55.0, 82.0)
-                is_delivery_day[q_start + off] = True
-    E_planned = np.minimum(E_planned, 170.0)
-    H_avail = K_POOL_CHF_M - E_planned  # 70 .. 216 CHF M
-
-    s3_data = {}
-    for b in BOOKS:
-        bp = BOOK_PARAMS[b]
-        # Daily gross VM demand L_{b,d} (logged in omnibus_offset_history_2026.csv)
-        L_d = bp["l_daily_mean"] * ((V / v_med) ** 0.85) * rng.lognormal(0.0, 0.25, size=DAYS_2026)
-        theta_true_d = bp["theta_max"] * H_avail / (H_avail + bp["psi"] * L_d)
-        theta_obs_d = np.clip(theta_true_d + rng.normal(0.0, 0.014, size=DAYS_2026), 0.02, 0.90)
-        theta_2027_true = float(bp["theta_max"] * H_AVAIL_2027 / (H_AVAIL_2027 + bp["psi"] * bp["l_stress_2027"]))
-        s3_data[b] = {
-            "L_d": L_d,
-            "theta_obs": theta_obs_d,
-            "theta_2027_true": theta_2027_true,
-        }
-
-    return {
-        "V": V,
-        "v_med": v_med,
-        "week_days": week_days,
-        "V_w": V_w,
-        "s1": s1_data,
-        "bonds": bonds,
-        "hc_obs": hc_obs,
-        "true_h_stress_2027": true_h_stress_2027,
-        "E_planned": E_planned,
-        "H_avail": H_avail,
-        "is_delivery_day": is_delivery_day,
-        "s3": s3_data,
-        "parent_lev": parent_lev,
-        "parent_factors": parent_factors,
-        "book_fmap": book_fmap,
-    }
+        truth[sl] = float(mu_true[champ_idx])
+    return panel, truth
 
 
-# ------------------------------------------------------------------ Blind Estimators (Zero Generator Constants!)
-
-def fit_s1_golden(data, loss="linear", w_hi=1.0, fixed_p=None, mc_draws=0, sub_idx=None, indep_p=False):
-    """Estimate S1 nonlinear congestion stock-flow parameters blindly from 11:00/15:00 snapshots."""
-    V = data["V"]
-    v_med = data["v_med"]
-    V_ratio = V / v_med
-    V_ratio_2027 = (V * V_VOL_SCALE_2027) / v_med
-    idx = np.arange(DAYS_2026) if sub_idx is None else np.asarray(sub_idx)
-    w_day = np.where(V[idx] > np.percentile(V, 75), w_hi, 1.0)
-
-    # First estimate shared market congestion exponent p if not fixed (or joint per-book + shared p)
-    def _fit_book(b, p_val):
-        sd = data["s1"][b]
-        cp, cn = sd["c_pos"][idx], sd["c_neg"][idx]
-        s11, s15 = sd["snap_11"][idx], sd["snap_15"][idx]
-        vr = V_ratio[idx]
-
-        def res(par):
-            a0, kap, gam = par
-            alp = a0 / (1.0 + kap * (vr ** p_val))
-            U = _sim_stock_path(cp, cn, alp, gam)
-            r1 = (U[:, SNAP_H1] - s11) * w_day
-            r2 = (U[:, SNAP_H2] - s15) * w_day
-            return np.concatenate([r1, r2])
-
-        sol = least_squares(
-            res, x0=[0.45, 0.25, 0.30],
-            bounds=([0.05, 0.0, 0.0], [0.95, 3.0, 0.95]),
-            loss=loss, f_scale=0.35,
-        )
-        return sol.x, float(np.sum(sol.fun ** 2))
-
-    def _fit_book_free_p(b):
-        sd = data["s1"][b]
-        cp, cn = sd["c_pos"][idx], sd["c_neg"][idx]
-        s11, s15 = sd["snap_11"][idx], sd["snap_15"][idx]
-        vr = V_ratio[idx]
-
-        def res(par):
-            a0, kap, gam, pv = par
-            alp = a0 / (1.0 + kap * (vr ** pv))
-            U = _sim_stock_path(cp, cn, alp, gam)
-            return np.concatenate([(U[:, SNAP_H1] - s11) * w_day, (U[:, SNAP_H2] - s15) * w_day])
-
-        sol = least_squares(
-            res, x0=[0.45, 0.25, 0.30, 2.6],
-            bounds=([0.05, 0.0, 0.0, 1.0], [0.95, 3.0, 0.95, 4.5]),
-            loss=loss, f_scale=0.35,
-        )
-        return sol.x, float(np.sum(sol.fun ** 2))
-
-    if indep_p:
-        p_hat_map = {}
-    elif fixed_p is None:
-        # Fast coarse-to-fine profile likelihood over shared congestion exponent p (blind to TRUE_P_VOL)
-        p_grid = np.linspace(1.6, 3.6, 6)
-        best_p, best_sse = 2.6, float("inf")
-        for pg in p_grid:
-            sse = sum(_fit_book(b, pg)[1] for b in BOOKS)
-            if sse < best_sse:
-                best_sse, best_p = sse, pg
-        for pg in np.linspace(max(1.2, best_p - 0.30), min(4.0, best_p + 0.30), 5):
-            sse = sum(_fit_book(b, pg)[1] for b in BOOKS)
-            if sse < best_sse:
-                best_sse, best_p = sse, pg
-        p_hat_map = {b: float(best_p) for b in BOOKS}
+def _s1_eb_within(r_monthly, trim_q=0.0, n_pcs=0, ledoit=False, huber_mean=False, js_pos=False):
+    R = r_monthly.copy()
+    if trim_q > 0.0:
+        lo, hi = np.quantile(R, [trim_q, 1.0 - trim_q], axis=0)
+        R = np.clip(R, lo, hi)
+    T, M = R.shape
+    ann = 12.0 * R.mean(axis=0)
+    champ = int(np.argmax(ann))
+    mu_bar = float(np.median(ann)) if huber_mean else float(ann.mean())
+    D = R - R.mean(axis=0, keepdims=True)
+    if n_pcs == 0:
+        res = D - D.mean(axis=1, keepdims=True)
+        v_m_id = float(np.sum(res ** 2) / ((T - 1) * (M - 1)))
     else:
-        p_hat_map = {b: float(fixed_p) for b in BOOKS}
+        U, S, Vt = np.linalg.svd(D, full_matrices=False)
+        k = min(n_pcs, M - 2, T - 2)
+        res = D - (U[:, :k] * S[:k]) @ Vt[:k, :]
+        v_m_id = float(np.sum(res ** 2) / ((T - 1) * max(1, M - k)))
+    if ledoit:
+        S_cov = np.cov(D, rowvar=False)
+        diag_mean = float(np.mean(np.diag(S_cov)))
+        off_mask = ~np.eye(M, dtype=bool)
+        off_mean = float(np.mean(S_cov[off_mask]))
+        v_m_id = 0.85 * v_m_id + 0.15 * max(1e-6, diag_mean - off_mean)
+    v_id_ann = (144.0 / T) * v_m_id
+    if js_pos:
+        # Classic Efron-Morris / James-Stein positive-part shrinkage factor 1 - (M-3)*v / sum((x-xbar)^2)
+        ss = float(np.sum((ann - mu_bar) ** 2))
+        B = max(0.0, 1.0 - ((M - 3) * v_id_ann) / max(1e-12, ss))
+    else:
+        s2_cross = float(np.var(ann, ddof=1))
+        tau2_hat = max(0.0, s2_cross - v_id_ann)
+        B = tau2_hat / (tau2_hat + v_id_ann) if (tau2_hat + v_id_ann) > 0 else 0.0
+    return float(mu_bar + B * (ann[champ] - mu_bar))
 
-    out = {}
-    params = {}
-    hi_mask = V >= np.percentile(V, 85)
-    f1_sq_errs = []
 
-    rng_mc = np.random.default_rng(909)
-    for b in BOOKS:
-        if indep_p:
-            (a0, kap, gam, pv), _ = _fit_book_free_p(b)
-            p_b = float(pv)
+def _s1_eb_reml(r_monthly):
+    T, M = r_monthly.shape
+    ann = 12.0 * r_monthly.mean(axis=0)
+    champ = int(np.argmax(ann))
+    mu_bar = float(ann.mean())
+    D = r_monthly - r_monthly.mean(axis=0, keepdims=True)
+    res = D - D.mean(axis=1, keepdims=True)
+    v_i = (144.0 / T) * np.sum(res ** 2, axis=0) / ((T - 1) * (M - 1) / M)
+    def neg_ll(log_tau2):
+        tau2 = math.exp(log_tau2)
+        tot = tau2 + v_i
+        return 0.5 * float(np.sum(np.log(tot) + ((ann - mu_bar) ** 2) / tot))
+    r_opt = optimize.minimize_scalar(neg_ll, bounds=(-12.0, 4.0), method="bounded")
+    tau2_hat = math.exp(float(r_opt.x))
+    B_c = tau2_hat / (tau2_hat + float(v_i[champ]))
+    return float(mu_bar + B_c * (ann[champ] - mu_bar))
+
+
+def _s1_eb_mle_pooled(r_monthly):
+    """Profile MLE for pooled-variance Normal-Normal hierarchical EB."""
+    T, M = r_monthly.shape
+    ann = 12.0 * r_monthly.mean(axis=0)
+    champ = int(np.argmax(ann))
+    mu_bar = float(ann.mean())
+    D = r_monthly - r_monthly.mean(axis=0, keepdims=True)
+    res = D - D.mean(axis=1, keepdims=True)
+    v_id = (144.0 / T) * float(np.sum(res ** 2) / ((T - 1) * (M - 1)))
+    s2_mle = float(np.mean((ann - mu_bar) ** 2))
+    tau2_hat = max(0.0, s2_mle - v_id)
+    B = tau2_hat / (tau2_hat + v_id) if (tau2_hat + v_id) > 0 else 0.0
+    return float(mu_bar + B * (ann[champ] - mu_bar))
+
+
+def _s1_cpcv(r_monthly, n_blocks=10, n_test=5):
+    T, M = r_monthly.shape
+    blen = T // n_blocks
+    block_means = np.array([12.0 * r_monthly[b * blen:(b + 1) * blen].mean(axis=0) for b in range(n_blocks)])
+    oos = []
+    for te_idx in itertools.combinations(range(n_blocks), n_test):
+        te_idx = list(te_idx)
+        tr_idx = [b for b in range(n_blocks) if b not in te_idx]
+        m_star = int(np.argmax(block_means[tr_idx].mean(axis=0)))
+        oos.append(float(block_means[te_idx, m_star].mean()))
+    return float(np.mean(oos))
+
+
+def _s1_corr_bootstrap(r_monthly, block_len=3, n_boot=300, seed=17):
+    rng = np.random.default_rng(seed)
+    T, M = r_monthly.shape
+    ann = 12.0 * r_monthly.mean(axis=0)
+    champ = int(np.argmax(ann))
+    mu_bar = float(ann.mean())
+    D = r_monthly - r_monthly.mean(axis=0, keepdims=True)
+    res = D - D.mean(axis=1, keepdims=True)
+    v_id = (144.0 / T) * float(np.sum(res ** 2) / ((T - 1) * (M - 1)))
+    tau2 = max(0.0, float(np.var(ann, ddof=1)) - v_id)
+    B_shrink = tau2 / (tau2 + v_id) if (tau2 + v_id) > 0 else 0.0
+    mu_center = mu_bar + math.sqrt(B_shrink) * (ann - mu_bar)
+    biases = np.empty(n_boot)
+    n_blks = math.ceil(T / block_len)
+    for b in range(n_boot):
+        if block_len == 1:
+            idx = rng.integers(0, T, size=T)
         else:
-            p_b = p_hat_map[b]
-            (a0, kap, gam), _ = _fit_book(b, p_b)
-        params[b] = {"alpha0": float(a0), "kappa": float(kap), "gamma": float(gam), "p": p_b}
-        sd = data["s1"][b]
-        alp_26 = a0 / (1.0 + kap * (V_ratio ** p_b))
-        U_26 = _sim_stock_path(sd["c_pos"], sd["c_neg"], alp_26, gam)
-        res_15_hi = U_26[hi_mask, SNAP_H2] - sd["snap_15"][hi_mask]
-        f1_sq_errs.append(res_15_hi ** 2)
-
-        # Estimate residual std for optional MC variant
-        res_all = np.concatenate([U_26[:, SNAP_H1] - sd["snap_11"], U_26[:, SNAP_H2] - sd["snap_15"]])
-        sig_e = float(np.std(res_all) * 0.5)
-
-        alp_27 = a0 / (1.0 + kap * (V_ratio_2027 ** p_b))
-        m27 = BOOK_PARAMS[b]["sched_notional_2027"]
-        if mc_draws > 0:
-            vals = []
-            for _ in range(mc_draws):
-                e_mc = rng_mc.normal(0.0, sig_e, size=sd["c_pos"].shape)
-                U_mc = _sim_stock_path(sd["c_pos"] * m27, sd["c_neg"] * m27, alp_27, gam, eps=e_mc)
-                vals.append(_es95_rolling5(np.max(U_mc, axis=1)))
-            out[b] = float(np.mean(vals))
-        else:
-            U_27 = _sim_stock_path(sd["c_pos"] * m27, sd["c_neg"] * m27, alp_27, gam)
-            out[b] = _es95_rolling5(np.max(U_27, axis=1))
-
-    f1_rmse = float(np.sqrt(np.mean(np.concatenate(f1_sq_errs))))
-    return out, params, f1_rmse
+            starts = rng.integers(0, T, size=n_blks)
+            idx = np.concatenate([(s + np.arange(block_len)) % T for s in starts])[:T]
+        noise_b = 12.0 * D[idx].mean(axis=0)
+        sim_means = mu_center + noise_b
+        mb = int(np.argmax(sim_means))
+        biases[b] = sim_means[mb] - mu_center[mb]
+    return float(ann[champ] - np.mean(biases))
 
 
-def fit_s1_shortcuts(data):
-    """Shortcut & over-correction estimators for S1."""
-    V = data["V"]
-    hi_mask = V >= np.percentile(V, 85)
-    out = {}
-
-    # 1. Direct: EOD net settlement rolling 5-day ES95 scaled by 2027 notional
-    d_eod, f1_eod = {}, []
-    for b in BOOKS:
-        sd = data["s1"][b]
-        m27 = BOOK_PARAMS[b]["sched_notional_2027"]
-        d_eod[b] = _es95_rolling5(np.maximum(0.0, sd["eod_net"]) * m27)
-        f1_eod.append((np.maximum(0.0, sd["eod_net"][hi_mask]) - sd["snap_15"][hi_mask]) ** 2)
-    out["direct"] = (d_eod, float(np.sqrt(np.mean(np.concatenate(f1_eod)))))
-
-    # 2. Rigorous / One-Fact Shortcut: Constant-rate stock-flow (kappa = 0, ignoring stress congestion!)
-    d_const, f1_const = {}, []
-    for b in BOOKS:
-        sd = data["s1"][b]
-        def res_c(par):
-            a0, gam = par
-            U = _sim_stock_path(sd["c_pos"], sd["c_neg"], np.full(DAYS_2026, a0), gam)
-            return np.concatenate([U[:, SNAP_H1] - sd["snap_11"], U[:, SNAP_H2] - sd["snap_15"]])
-        sol = least_squares(res_c, x0=[0.45, 0.30], bounds=([0.05, 0.0], [0.95, 0.95]))
-        a0, gam = sol.x
-        U_26 = _sim_stock_path(sd["c_pos"], sd["c_neg"], np.full(DAYS_2026, a0), gam)
-        f1_const.append((U_26[hi_mask, SNAP_H2] - sd["snap_15"][hi_mask]) ** 2)
-        m27 = BOOK_PARAMS[b]["sched_notional_2027"]
-        U_27 = _sim_stock_path(sd["c_pos"] * m27, sd["c_neg"] * m27, np.full(DAYS_2026, a0), gam)
-        d_const[b] = _es95_rolling5(np.max(U_27, axis=1))
-    out["const_rate"] = (d_const, float(np.sqrt(np.mean(np.concatenate(f1_const)))))
-
-    # 3. Raw snapshot max (cutoff / empirical snapshot): max(snap_11, snap_15) scaled by notional
-    d_snap, f1_snap = {}, []
-    for b in BOOKS:
-        sd = data["s1"][b]
-        m27 = BOOK_PARAMS[b]["sched_notional_2027"]
-        d_snap[b] = _es95_rolling5(np.maximum(sd["snap_11"], sd["snap_15"]) * m27)
-        f1_snap.append((sd["snap_11"][hi_mask] - sd["snap_15"][hi_mask]) ** 2)
-    out["snap_max"] = (d_snap, float(np.sqrt(np.mean(np.concatenate(f1_snap)))))
-
-    # 4. Over-correction (sides.over): Assume zero intraday wire clearance (alpha = 0, full cumulative calls)
-    d_over, f1_over = {}, []
-    for b in BOOKS:
-        sd = data["s1"][b]
-        m27 = BOOK_PARAMS[b]["sched_notional_2027"]
-        U_26 = _sim_stock_path(sd["c_pos"], sd["c_neg"], np.zeros(DAYS_2026), 0.25)
-        f1_over.append((U_26[hi_mask, SNAP_H2] - sd["snap_15"][hi_mask]) ** 2)
-        U_27 = _sim_stock_path(sd["c_pos"] * m27, sd["c_neg"] * m27, np.zeros(DAYS_2026), 0.25)
-        d_over[b] = _es95_rolling5(np.max(U_27, axis=1))
-    out["over"] = (d_over, float(np.sqrt(np.mean(np.concatenate(f1_over)))))
-
-    return out
+def _s1_param_mc(r_monthly, n_mc=600, seed=29):
+    rng = np.random.default_rng(seed)
+    T, M = r_monthly.shape
+    ann = 12.0 * r_monthly.mean(axis=0)
+    champ = int(np.argmax(ann))
+    D = r_monthly - r_monthly.mean(axis=0, keepdims=True)
+    res = D - D.mean(axis=1, keepdims=True)
+    v_id = (144.0 / T) * float(np.sum(res ** 2) / ((T - 1) * (M - 1)))
+    tau2 = max(0.0, float(np.var(ann, ddof=1)) - v_id)
+    mu_true_mc = rng.normal(0.0, math.sqrt(tau2), size=(n_mc, M))
+    err_mc = rng.normal(0.0, math.sqrt(v_id), size=(n_mc, M))
+    obs_mc = mu_true_mc + err_mc
+    m_star = np.argmax(obs_mc, axis=1)
+    bias = float(np.mean(obs_mc[np.arange(n_mc), m_star] - mu_true_mc[np.arange(n_mc), m_star]))
+    return float(ann[champ] - bias)
 
 
-def fit_s2_golden(data, loss="linear", form="power", weight_mv=False, sub_weeks=None):
-    """Estimate S2 wrong-way parent-guarantor haircut model blindly from 52-week history."""
-    bonds = data["bonds"]
-    V_w = data["V_w"]
-    hc_obs = data["hc_obs"]
-    w_idx = np.arange(N_WEEKS_2026) if sub_weeks is None else np.asarray(sub_weeks)
-
-    dur = np.array([x["dur"] for x in bonds])[:, None]          # (288, 1)
-    base_hc = np.array([x["base_hc"] for x in bonds])[:, None]
-    ult_lev = np.array([x["ult_lev"] for x in bonds])[:, None]
-    rho = np.array([x["rho"] for x in bonds])[:, None]
-    mv = np.array([x["mv_2027"] for x in bonds])[:, None]
-    ww_lev = rho * ult_lev
-
-    dh_obs = (hc_obs - base_hc)[:, w_idx]                       # (288, W)
-    Vw_sub = V_w[w_idx][None, :]                                # (1, W)
-    wt = np.sqrt(mv / mv.mean()) if weight_mv else np.ones_like(mv)
-
-    if form == "power":
-        # Jointly fit (b_dur, b_lev, b_ww, q, v0) with zero generator constants!
-        def res(par):
-            bd, bl, bw, q, v0 = par
-            g = np.power(np.maximum(0.05, (Vw_sub - v0) / 10.0), q)
-            pred = bd * dur * ((Vw_sub - 14.0) / 30.0) + (bl * ult_lev + bw * ww_lev) * g
-            return ((pred - dh_obs) * wt).ravel()
-        sol = least_squares(
-            res, x0=[0.20, 0.05, 0.10, 2.0, 10.5],
-            bounds=([0.0, 0.0, 0.0, 1.0, 5.0], [2.0, 1.0, 1.5, 4.0, 12.0]),
-            loss=loss, f_scale=0.5,
-        )
-        bd, bl, bw, q, v0 = sol.x
-        def eval_g(v_arr):
-            return np.power(np.maximum(0.05, (v_arr - v0) / 10.0), q)
-        pdict = {"b_dur": float(bd), "b_lev": float(bl), "b_ww": float(bw), "q": float(q), "v0": float(v0)}
-    elif form == "softplus_quad":
-        # Smooth softplus-power variant (free scale sc, free exponent q, smooth onset around vh)
-        def res(par):
-            bd, bl, bw, q, vh, sc = par
-            sp = sc * np.logaddexp(0.0, (Vw_sub - vh) / sc) / 10.0
-            g = np.power(np.maximum(0.05, sp), q)
-            pred = bd * dur * ((Vw_sub - 14.0) / 30.0) + (bl * ult_lev + bw * ww_lev) * g
-            return ((pred - dh_obs) * wt).ravel()
-        sol = least_squares(
-            res, x0=[0.20, 0.05, 0.10, 2.1, 11.5, 2.5],
-            bounds=([0.0, 0.0, 0.0, 1.0, 6.0, 0.4], [2.0, 1.0, 1.5, 4.0, 16.0, 6.0]),
-            loss=loss, f_scale=0.5,
-        )
-        bd, bl, bw, q, vh, sc = sol.x
-        def eval_g(v_arr):
-            sp = sc * np.logaddexp(0.0, (v_arr - vh) / sc) / 10.0
-            return np.power(np.maximum(0.05, sp), q)
-        pdict = {"b_dur": float(bd), "b_lev": float(bl), "b_ww": float(bw), "q": float(q), "vh": float(vh), "sc": float(sc)}
-    elif form == "quad_ols":
-        # General quadratic-in-(V-14) OLS across duration, ultimate leverage, and wrong-way leverage
-        dV1 = (Vw_sub - 14.0) / 10.0
-        dV2 = dV1 ** 2
-        n_b = len(bonds)
-        n_w = len(w_idx)
-        X = np.column_stack([
-            np.ones(n_b * n_w),
-            (dur * ((Vw_sub - 14.0) / 30.0)).ravel(),
-            (ult_lev * dV1).ravel(),
-            (ult_lev * dV2).ravel(),
-            (ww_lev * dV1).ravel(),
-            (ww_lev * dV2).ravel(),
-        ])
-        coef, *_ = np.linalg.lstsq(X, dh_obs.ravel(), rcond=None)
-        dV1_26 = (V_w[None, :] - 14.0) / 10.0
-        dV2_26 = dV1_26 ** 2
-        pred_26 = (
-            coef[0] + coef[1] * dur * ((V_w[None, :] - 14.0) / 30.0)
-            + coef[2] * ult_lev * dV1_26 + coef[3] * ult_lev * dV2_26
-            + coef[4] * ww_lev * dV1_26 + coef[5] * ww_lev * dV2_26
-        )
-        stress_w = V_w > 26.0
-        hi_ww = (ww_lev[:, 0] > np.median(ww_lev[:, 0]))
-        f2_rmse = float(np.sqrt(np.mean((pred_26[hi_ww][:, stress_w] - (hc_obs - base_hc)[hi_ww][:, stress_w]) ** 2)))
-        d1_27 = (V_STRESS_2027 - 14.0) / 10.0
-        d2_27 = d1_27 ** 2
-        dh_27 = np.maximum(
-            0.0,
-            coef[0] + coef[1] * dur[:, 0] * ((V_STRESS_2027 - 14.0) / 30.0)
-            + coef[2] * ult_lev[:, 0] * d1_27 + coef[3] * ult_lev[:, 0] * d2_27
-            + coef[4] * ww_lev[:, 0] * d1_27 + coef[5] * ww_lev[:, 0] * d2_27,
-        )
-        out = {b: 0.0 for b in BOOKS}
-        for j, x in enumerate(bonds):
-            out[x["book"]] += float(x["mv_2027"] * dh_27[j] / 100.0)
-        return out, {"coef": [float(c) for c in coef]}, f2_rmse
-    else:  # fixed_v0_power (lower volatility onset anchor at min observed V_w - 4.7, ~7.5)
-        v0_fix = float(np.min(V_w) - 4.7)
-        def res(par):
-            bd, bl, bw, q = par
-            g = np.power(np.maximum(0.05, (Vw_sub - v0_fix) / 10.0), q)
-            pred = bd * dur * ((Vw_sub - 14.0) / 30.0) + (bl * ult_lev + bw * ww_lev) * g
-            return ((pred - dh_obs) * wt).ravel()
-        sol = least_squares(
-            res, x0=[0.20, 0.05, 0.10, 2.2],
-            bounds=([0.0, 0.0, 0.0, 1.0], [2.0, 1.0, 1.5, 4.0]),
-            loss=loss, f_scale=0.5,
-        )
-        bd, bl, bw, q = sol.x
-        def eval_g(v_arr):
-            return np.power(np.maximum(0.05, (v_arr - v0_fix) / 10.0), q)
-        pdict = {"b_dur": float(bd), "b_lev": float(bl), "b_ww": float(bw), "q": float(q), "v0": v0_fix}
-
-    # Falsification F2: RMSE on 2026 mini-stress weeks (V_w > 26) for top-half wrong-way exposure bonds
-    stress_w = V_w > 26.0
-    hi_ww = (ww_lev[:, 0] > np.median(ww_lev[:, 0]))
-    g_26 = eval_g(V_w[None, :])
-    pred_26 = bd * dur * ((V_w[None, :] - 14.0) / 30.0) + (bl * ult_lev + bw * ww_lev) * g_26
-    dh_full = hc_obs - base_hc
-    f2_rmse = float(np.sqrt(np.mean((pred_26[hi_ww][:, stress_w] - dh_full[hi_ww][:, stress_w]) ** 2)))
-
-    # 2027 stressed haircut gap at V_STRESS_2027 = 44.0
-    g_27 = float(eval_g(V_STRESS_2027))
-    dh_27 = bd * dur[:, 0] * ((V_STRESS_2027 - 14.0) / 30.0) + (bl * ult_lev[:, 0] + bw * ww_lev[:, 0]) * g_27
-    out = {b: 0.0 for b in BOOKS}
-    for j, x in enumerate(bonds):
-        out[x["book"]] += float(x["mv_2027"] * dh_27[j] / 100.0)
-    return out, pdict, f2_rmse
+def _s1_corr_dsr_effn(r_monthly):
+    T, M = r_monthly.shape
+    ann = 12.0 * r_monthly.mean(axis=0)
+    champ = int(np.argmax(ann))
+    D = r_monthly - r_monthly.mean(axis=0, keepdims=True)
+    res = D - D.mean(axis=1, keepdims=True)
+    v_id = (144.0 / T) * float(np.sum(res ** 2) / ((T - 1) * (M - 1)))
+    tau2 = max(0.0, float(np.var(ann, ddof=1)) - v_id)
+    e_max = (1.0 - 0.57721566) * stats_norm_ppf(1.0 - 1.0 / M) + 0.57721566 * stats_norm_ppf(1.0 - 1.0 / (M * math.e))
+    bias = (v_id / math.sqrt(tau2 + v_id)) * e_max
+    return float(ann[champ] - bias)
 
 
-def fit_s2_shortcuts(data):
-    """Shortcut & over-correction estimators for S2."""
-    bonds = data["bonds"]
-    V_w = data["V_w"]
-    hc_obs = data["hc_obs"]
-    dur = np.array([x["dur"] for x in bonds])[:, None]
-    base_hc = np.array([x["base_hc"] for x in bonds])[:, None]
-    iss_lev = np.array([x["issuer_lev"] for x in bonds])[:, None]
-    ult_lev = np.array([x["ult_lev"] for x in bonds])[:, None]
-    rho = np.array([x["rho"] for x in bonds])[:, None]
-    ww_lev = rho * ult_lev
-    dh_full = hc_obs - base_hc
-    stress_w = V_w > 26.0
-    hi_ww = (ww_lev[:, 0] > np.median(ww_lev[:, 0]))
-    out = {}
-
-    def _agg(dh_27):
-        res = {b: 0.0 for b in BOOKS}
-        for j, x in enumerate(bonds):
-            res[x["book"]] += float(x["mv_2027"] * dh_27[j] / 100.0)
-        return res
-
-    # 1. Direct: 2026 observed peak weekly haircut increment per bond (no V=44 extrapolation)
-    dh_max_26 = np.max(dh_full, axis=1)
-    f2_dir = float(np.sqrt(np.mean((dh_max_26[hi_ww, None] - dh_full[hi_ww][:, stress_w]) ** 2)))
-    out["direct"] = (_agg(dh_max_26), f2_dir)
-
-    # 2. Rigorous standard (standalone issuer OLS on duration, issuer_lev, V_w)
-    X_std = np.column_stack([
-        np.ones(dh_full.size),
-        np.repeat(dur[:, 0], N_WEEKS_2026) * np.tile((V_w - 14.0) / 30.0, len(bonds)),
-        np.repeat(iss_lev[:, 0], N_WEEKS_2026) * np.tile((V_w - 14.0) / 10.0, len(bonds)),
-        np.tile((V_w - 14.0) / 10.0, len(bonds)),
-    ])
-    coef_std, *_ = np.linalg.lstsq(X_std, dh_full.ravel(), rcond=None)
-    pred_std = (X_std @ coef_std).reshape(dh_full.shape)
-    f2_std = float(np.sqrt(np.mean((pred_std[hi_ww][:, stress_w] - dh_full[hi_ww][:, stress_w]) ** 2)))
-    dh_27_std = (
-        coef_std[0]
-        + coef_std[1] * dur[:, 0] * ((V_STRESS_2027 - 14.0) / 30.0)
-        + coef_std[2] * iss_lev[:, 0] * ((V_STRESS_2027 - 14.0) / 10.0)
-        + coef_std[3] * ((V_STRESS_2027 - 14.0) / 10.0)
-    )
-    out["standalone"] = (_agg(np.maximum(0.0, dh_27_std)), f2_std)
-
-    # 3. One-Fact Shortcut: Resolve ultimate parent leverage, but fit LINEAR-in-V without wrong-way rho or convexity
-    X_ofs = np.column_stack([
-        np.ones(dh_full.size),
-        np.repeat(dur[:, 0], N_WEEKS_2026) * np.tile((V_w - 14.0) / 30.0, len(bonds)),
-        np.repeat(ult_lev[:, 0], N_WEEKS_2026) * np.tile((V_w - 14.0) / 10.0, len(bonds)),
-    ])
-    coef_ofs, *_ = np.linalg.lstsq(X_ofs, dh_full.ravel(), rcond=None)
-    pred_ofs = (X_ofs @ coef_ofs).reshape(dh_full.shape)
-    f2_ofs = float(np.sqrt(np.mean((pred_ofs[hi_ww][:, stress_w] - dh_full[hi_ww][:, stress_w]) ** 2)))
-    dh_27_ofs = (
-        coef_ofs[0]
-        + coef_ofs[1] * dur[:, 0] * ((V_STRESS_2027 - 14.0) / 30.0)
-        + coef_ofs[2] * ult_lev[:, 0] * ((V_STRESS_2027 - 14.0) / 10.0)
-    )
-    out["ofs_linear_parent"] = (_agg(np.maximum(0.0, dh_27_ofs)), f2_ofs)
-
-    # 4. Over-correction (sides.over): Apply worst-case wrong-way alignment (rho=1, high-lev=11.0) uniformly
-    g_27_ref = ((V_STRESS_2027 - 10.0) / 10.0) ** 2.35
-    # Fit golden coeffs first, then apply uniform worst-case parent stress to all bonds
-    _, gp, _ = fit_s2_golden(data)
-    g26_over = np.power(np.maximum(0.05, (V_w[None, :] - gp["v0"]) / 10.0), gp["q"])
-    pred_over_26 = gp["b_dur"] * dur * ((V_w[None, :] - 14.0) / 30.0) + (gp["b_lev"] + gp["b_ww"]) * 10.5 * g26_over
-    f2_over = float(np.sqrt(np.mean((pred_over_26[hi_ww][:, stress_w] - dh_full[hi_ww][:, stress_w]) ** 2)))
-    g27_over = ((V_STRESS_2027 - gp["v0"]) / 10.0) ** gp["q"]
-    dh_27_over = gp["b_dur"] * dur[:, 0] * ((V_STRESS_2027 - 14.0) / 30.0) + (gp["b_lev"] + gp["b_ww"]) * 10.5 * g27_over
-    out["over"] = (_agg(dh_27_over), f2_over)
-
-    return out
+def _s1_naive_indep_dsr(r_monthly, mult=1.0):
+    T, M = r_monthly.shape
+    ann = 12.0 * r_monthly.mean(axis=0)
+    champ = int(np.argmax(ann))
+    se_total = float(np.std(r_monthly[:, champ], ddof=1)) * 12.0 / math.sqrt(T)
+    e_max = (1.0 - 0.57721566) * stats_norm_ppf(1.0 - 1.0 / M) + 0.57721566 * stats_norm_ppf(1.0 - 1.0 / (M * math.e))
+    return float(ann[champ] - mult * e_max * se_total)
 
 
-def fit_s3_golden(data, loss="linear", form="mm", sub_idx=None):
-    """Estimate S3 omnibus cross-margin encumbrance saturation curve blindly from 2026 history."""
-    H_avail = data["H_avail"]
-    idx = np.arange(DAYS_2026) if sub_idx is None else np.asarray(sub_idx)
-    out = {}
-    params = {}
-    f3_errs = []
+def run_step1(panel):
+    golden = {}
+    variants = {
+        "eb_within": {}, "eb_js_pos": {}, "eb_mle": {}, "eb_ledoit": {},
+        "eb_reml": {}, "eb_pca1": {}, "eb_pca2": {}, "eb_trim1": {}, "eb_huber": {},
+        "corr_dsr": {}, "cv_cpcv10_5": {}, "cv_cpcv10_4": {},
+        "boot_mbb3": {}, "boot_mbb6": {}, "boot_iid": {}, "param_mc": {},
+    }
+    direct, rigorous, ofs, cutoff, over = {}, {}, {}, {}, {}
 
-    for b in BOOKS:
-        L = data["s3"][b]["L_d"]
-        th = data["s3"][b]["theta_obs"]
-        Hi, Li, thi = H_avail[idx], L[idx], th[idx]
-        ratio = L / H_avail
-        tight = ratio >= np.percentile(ratio, 80)
+    for sl in SLEEVES:
+        R = panel[sl]["r_monthly"]
+        ann = panel[sl]["ann_means"]
+        cidx = panel[sl]["champ_idx"]
 
-        if form == "mm":
-            def res(par):
-                tmax, psi = par
-                return tmax * Hi / (Hi + psi * Li) - thi
-            sol = least_squares(res, x0=[0.45, 4.0], bounds=([0.05, 0.1], [0.95, 25.0]), loss=loss, f_scale=0.02)
-            tmax, psi = sol.x
-            pred_26 = tmax * H_avail / (H_avail + psi * L)
-            out[b] = float(tmax * H_AVAIL_2027 / (H_AVAIL_2027 + psi * BOOK_PARAMS[b]["l_stress_2027"]))
-            params[b] = {"theta_max": float(tmax), "psi": float(psi)}
-        elif form == "inv_wls":
-            # Linearized inverse-offset WLS: 1/theta = a + b*(L/H), weighted by theta^2
-            y = 1.0 / thi
-            x = Li / Hi
-            w = thi ** 2
-            X = np.column_stack([np.ones_like(x), x])
-            W = np.diag(w)
-            coef = np.linalg.solve(X.T @ W @ X, X.T @ W @ y)
-            a, b_sl = max(1.05, coef[0]), max(0.05, coef[1])
-            tmax = 1.0 / a
-            psi = b_sl * tmax
-            pred_26 = tmax * H_avail / (H_avail + psi * L)
-            out[b] = float(tmax * H_AVAIL_2027 / (H_AVAIL_2027 + psi * BOOK_PARAMS[b]["l_stress_2027"]))
-            params[b] = {"theta_max": float(tmax), "psi": float(psi)}
-        elif form == "exp_sat":
-            # Exponential headroom saturation: theta = tmax * exp(-psi * L / H)
-            def res(par):
-                tmax, psi = par
-                return tmax * np.exp(-psi * Li / Hi) - thi
-            sol = least_squares(res, x0=[0.45, 2.5], bounds=([0.05, 0.05], [0.95, 20.0]), loss=loss, f_scale=0.02)
-            tmax, psi = sol.x
-            pred_26 = tmax * np.exp(-psi * L / H_avail)
-            out[b] = float(tmax * math.exp(-psi * BOOK_PARAMS[b]["l_stress_2027"] / H_AVAIL_2027))
-            params[b] = {"theta_max": float(tmax), "psi": float(psi)}
-        else:  # hill (free contention exponent nu)
-            def res(par):
-                tmax, psi, nu = par
-                r = (psi * Li / Hi) ** nu
-                return tmax / (1.0 + r) - thi
-            sol = least_squares(res, x0=[0.45, 4.0, 1.0], bounds=([0.05, 0.1, 0.70], [0.95, 25.0, 1.35]), loss=loss, f_scale=0.02)
-            tmax, psi, nu = sol.x
-            pred_26 = tmax / (1.0 + (psi * L / H_avail) ** nu)
-            r27 = (psi * BOOK_PARAMS[b]["l_stress_2027"] / H_AVAIL_2027) ** nu
-            out[b] = float(tmax / (1.0 + r27))
-            params[b] = {"theta_max": float(tmax), "psi": float(psi), "nu": float(nu)}
+        g = _s1_eb_within(R)
+        golden[sl] = g
+        variants["eb_within"][sl] = g
+        variants["eb_js_pos"][sl] = _s1_eb_within(R, js_pos=True)
+        variants["eb_mle"][sl] = _s1_eb_mle_pooled(R)
+        variants["eb_ledoit"][sl] = _s1_eb_within(R, ledoit=True)
+        variants["eb_reml"][sl] = _s1_eb_reml(R)
+        variants["eb_pca1"][sl] = _s1_eb_within(R, n_pcs=1)
+        variants["eb_pca2"][sl] = _s1_eb_within(R, n_pcs=2)
+        variants["eb_trim1"][sl] = _s1_eb_within(R, trim_q=0.01)
+        variants["eb_huber"][sl] = _s1_eb_within(R, huber_mean=True)
+        variants["corr_dsr"][sl] = _s1_corr_dsr_effn(R)
+        variants["cv_cpcv10_5"][sl] = _s1_cpcv(R, n_blocks=10, n_test=5)
+        variants["cv_cpcv10_4"][sl] = _s1_cpcv(R, n_blocks=10, n_test=4)
+        variants["boot_mbb3"][sl] = _s1_corr_bootstrap(R, block_len=3, n_boot=300, seed=17 + len(sl))
+        variants["boot_mbb6"][sl] = _s1_corr_bootstrap(R, block_len=6, n_boot=300, seed=23 + len(sl))
+        variants["boot_iid"][sl] = _s1_corr_bootstrap(R, block_len=1, n_boot=300, seed=31 + len(sl))
+        variants["param_mc"][sl] = _s1_param_mc(R, n_mc=600, seed=47 + len(sl))
 
-        f3_errs.append((pred_26[tight] - th[tight]) ** 2)
+        direct[sl] = float(ann[cidx])
+        rc = R[:, cidx]
+        lo, hi = np.quantile(rc, [0.02, 0.98])
+        rigorous[sl] = float(12.0 * np.mean(np.clip(rc, lo, hi)))
+        ofs[sl] = _s1_naive_indep_dsr(R, mult=0.80)
+        over[sl] = _s1_naive_indep_dsr(R, mult=1.00)
+        top5 = np.argsort(ann)[-5:]
+        cutoff[sl] = float(np.mean(ann[top5]))
 
-    f3_rmse_pp = float(100.0 * np.sqrt(np.mean(np.concatenate(f3_errs))))
-    return out, params, f3_rmse_pp
-
-
-def fit_s3_shortcuts(data):
-    """Shortcut & over-correction estimators for S3."""
-    H_avail = data["H_avail"]
-    E_pl = data["E_planned"]
-    is_del = data["is_delivery_day"]
-    out = {}
-
-    def _f3(pred_fn):
-        errs = []
-        for b in BOOKS:
-            L = data["s3"][b]["L_d"]
-            th = data["s3"][b]["theta_obs"]
-            tight = (L / H_avail) >= np.percentile(L / H_avail, 80)
-            p26 = pred_fn(b, L, th)
-            errs.append((p26[tight] - th[tight]) ** 2)
-        return float(100.0 * np.sqrt(np.mean(np.concatenate(errs))))
-
-    # 1. Direct: 2026 full-year average cross-margin offset
-    th_mean = {b: float(np.mean(data["s3"][b]["theta_obs"])) for b in BOOKS}
-    out["direct"] = (th_mean, _f3(lambda b, L, th: np.full_like(th, th_mean[b])))
-
-    # 2. One-Fact Shortcut / Cutoff: 2026 delivery/IMM-day average offset
-    th_del = {b: float(np.mean(data["s3"][b]["theta_obs"][is_del])) for b in BOOKS}
-    out["deliv_mean"] = (th_del, _f3(lambda b, L, th: np.full_like(th, th_del[b])))
-
-    # 3. Rigorous standard: Linear regression of theta on E_planned (ignores nonlinear L contention!)
-    th_lin = {}
-    lin_coefs = {}
-    for b in BOOKS:
-        th = data["s3"][b]["theta_obs"]
-        X = np.column_stack([np.ones(DAYS_2026), E_pl])
-        c, *_ = np.linalg.lstsq(X, th, rcond=None)
-        lin_coefs[b] = c
-        th_lin[b] = float(np.clip(c[0] + c[1] * E_PLANNED_2027_PEAK, 0.02, 0.90))
-    out["linear_enc"] = (th_lin, _f3(lambda b, L, th: lin_coefs[b][0] + lin_coefs[b][1] * E_pl))
-
-    # 4. Over-correction (sides.over): Assume zero cross-margin offset survives stress (theta = 0)
-    th_zero = {b: 0.0 for b in BOOKS}
-    out["over"] = (th_zero, _f3(lambda b, L, th: np.zeros_like(th)))
-
-    return out
-
-
-# ------------------------------------------------------------------ Assembly & Spec
-
-def assemble(d_gross, h_stress, theta_eff):
-    """Compute all book reserves, 3 independent components, and coupled portfolio asks."""
-    members = {}
-    for b in BOOKS:
-        members[b] = float(d_gross[b] * (1.0 - theta_eff[b]) + h_stress[b])
-
-    # Three 100% independent critical components (1 per stump!)
-    c1 = float(sum(d_gross[b] for b in BOOKS))
-    c2 = float(sum(h_stress[b] for b in BOOKS))
-    c3 = float(100.0 * sum(BOOK_PARAMS[b]["sched_weight"] * theta_eff[b] for b in BOOKS))
-
-    # Portfolio asks
-    expand_books = [b for b in BOOKS if members[b] >= TIER_LINES[1]]
-    expand_reserve = float(sum(members[b] for b in expand_books))
-    pool_reserve = float(sum(members[b] for b in BOOKS))
-    # Net intraday VM liquidity draw across pool (coupled S1 * (1 - S3))
-    net_vm_draw = float(sum(d_gross[b] * (1.0 - theta_eff[b]) for b in BOOKS))
+    # Native-unit falsification F1: 5-block OOS selected-champion EXCESS over sleeve mean (factor-free!)
+    # Predicted (pred_champ - train_sleeve_mean) vs realized OOS (test_champ - test_sleeve_mean), MAE across sleeves
+    f1_err = {"golden": [], "direct": [], "rigorous": [], "ofs": [], "over": [], "cutoff": []}
+    for sl in SLEEVES:
+        R = panel[sl]["r_monthly"]
+        real_ex, g_ex, d_ex, r_ex, o_ex, ov_ex, c_ex = [], [], [], [], [], [], []
+        for b in range(5):
+            te = slice(b * 24, (b + 1) * 24)
+            tr_mask = np.ones(120, dtype=bool)
+            tr_mask[te] = False
+            R_tr, R_te = R[tr_mask], R[te]
+            m_tr = int(np.argmax(R_tr.mean(axis=0)))
+            tr_bar = 12.0 * float(R_tr.mean())
+            te_bar = 12.0 * float(R_te.mean())
+            real_ex.append(12.0 * float(R_te[:, m_tr].mean()) - te_bar)
+            g_ex.append(_s1_eb_within(R_tr) - tr_bar)
+            d_ex.append(12.0 * float(R_tr[:, m_tr].mean()) - tr_bar)
+            rc = R_tr[:, m_tr]
+            lo, hi = np.quantile(rc, [0.02, 0.98])
+            r_ex.append(12.0 * float(np.mean(np.clip(rc, lo, hi))) - tr_bar)
+            o_ex.append(_s1_naive_indep_dsr(R_tr, mult=0.80) - tr_bar)
+            ov_ex.append(_s1_naive_indep_dsr(R_tr, mult=1.00) - tr_bar)
+            ann_tr = 12.0 * R_tr.mean(axis=0)
+            c_ex.append(float(np.mean(ann_tr[np.argsort(ann_tr)[-5:]])) - tr_bar)
+        rm = float(np.mean(real_ex))
+        f1_err["golden"].append(abs(float(np.mean(g_ex)) - rm))
+        f1_err["direct"].append(abs(float(np.mean(d_ex)) - rm))
+        f1_err["rigorous"].append(abs(float(np.mean(r_ex)) - rm))
+        f1_err["ofs"].append(abs(float(np.mean(o_ex)) - rm))
+        f1_err["over"].append(abs(float(np.mean(ov_ex)) - rm))
+        f1_err["cutoff"].append(abs(float(np.mean(c_ex)) - rm))
+    f1 = {k: float(np.mean(v)) for k, v in f1_err.items()}
 
     return {
-        "members": members,
-        "C1_intraday_draw_2027": c1,
-        "C2_haircut_gap_2027": c2,
-        "C3_cross_margin_offset_pct": c3,
-        "A_expand_tier_reserve": expand_reserve,
-        "A_pool_net_vm_draw": net_vm_draw,
-        "A_pool_total_reserve": pool_reserve,
+        "golden": golden, "variants": variants,
+        "direct": direct, "rigorous": rigorous, "ofs": ofs, "cutoff": cutoff, "over": over,
+        "f1": f1,
     }
 
 
-def build_spec(seed=SEED):
-    data = simulate_world(seed)
+# =============================================================================
+# STEP 2: ENDOGENOUS THROTTLING & LP-FLOW-INSTRUMENTED CONCAVE MARKET IMPACT
+# =============================================================================
+def sim_step2(seed=SEED):
+    rng = np.random.default_rng(seed + 202)
+    n_days = 756  # 2024-2026 (3 x 252 trading days)
+    day_year = np.repeat([2024, 2025, 2026], 252)
 
-    # Truth assembly
-    d_truth = {b: data["s1"][b]["true_d_gross_2027"] for b in BOOKS}
-    h_truth = data["true_h_stress_2027"]
-    th_truth = {b: data["s3"][b]["theta_2027_true"] for b in BOOKS}
-    truth_asm = assemble(d_truth, h_truth, th_truth)
+    nav = 1200.0 + np.cumsum(rng.normal(0.15, 2.0, size=n_days))
+    # Wide exogenous LP flow distribution pushing POV across 2 full orders of magnitude!
+    reg = rng.choice([0, 1, 2], size=n_days, p=[0.60, 0.25, 0.15])
+    abs_flow_pct = np.where(
+        reg == 0, rng.uniform(0.0005, 0.006, size=n_days),
+        np.where(reg == 1, rng.uniform(0.005, 0.028, size=n_days), rng.uniform(0.025, 0.075, size=n_days))
+    )
+    flow_sign = rng.choice([-1.0, 1.0], size=n_days)
+    net_flow_m = flow_sign * abs_flow_pct * nav
+    sub_m = np.maximum(0.0, net_flow_m) + rng.uniform(0.5, 2.5, size=n_days)
+    red_m = np.maximum(0.0, -net_flow_m) + rng.uniform(0.5, 2.5, size=n_days)
+    net_flow_m = sub_m - red_m
+    abs_flow_pct = np.abs(net_flow_m) / nav
 
-    # Golden assembly
-    d_g, s1_par, f1_g = fit_s1_golden(data)
-    h_g, s2_par, f2_g = fit_s2_golden(data)
-    th_g, s3_par, f3_g = fit_s3_golden(data)
-    gold_asm = assemble(d_g, h_g, th_g)
+    sl_list, day_list, yr_list, q_list, adv_list, vol_list, spr_list, pov_list, is_list, fl_list, sub_list, red_list = (
+        [], [], [], [], [], [], [], [], [], [], [], []
+    )
+    truth = {}
+    for si, sl in enumerate(SLEEVES):
+        m = SLEEVE_META[sl]
+        n_ord = m["s2_n_orders"]
+        days = rng.integers(0, n_days, size=n_ord)
+        yrs = day_year[days]
+        fl = abs_flow_pct[days]
+        sub_p = sub_m[days] / nav[days]
+        red_p = red_m[days] / nav[days]
 
-    # Shortcuts & over-corrections
-    s1_sc = fit_s1_shortcuts(data)
-    s2_sc = fit_s2_shortcuts(data)
-    s3_sc = fit_s3_shortcuts(data)
+        adv = m["s2_adv_med"] * np.exp(rng.normal(0.0, 0.35, size=n_ord))
+        vol = m["s2_vol_med"] * np.exp(rng.normal(0.0, 0.20, size=n_ord))
+        spr = m["s2_spread_med"] * (vol / m["s2_vol_med"]) ** 0.55 * np.exp(rng.normal(0.0, 0.15, size=n_ord))
 
-    # 20 honest-family variants (all blind to generator constants, enclosing unrefuted OOS rivals & sampling CIs)
-    rng_sub = np.random.default_rng(777)
-    sub_days_85 = np.sort(rng_sub.choice(DAYS_2026, size=int(0.85 * DAYS_2026), replace=False))
-    sub_weeks_85 = np.sort(rng_sub.choice(N_WEEKS_2026, size=int(0.85 * N_WEEKS_2026), replace=False))
-    deliv_days = np.where(data["is_delivery_day"])[0]
-    sub_weeks_hi = np.sort(np.where(data["V_w"] >= np.percentile(data["V_w"], 18))[0])
+        u_norm = rng.normal(0.0, 1.0, size=n_ord)
+        U_bps = S2_SIGMA_U * vol * u_norm
 
-    d_huber, _, _ = fit_s1_golden(data, loss="soft_l1")
-    d_cauchy, _, _ = fit_s1_golden(data, loss="cauchy")
-    d_whi, _, _ = fit_s1_golden(data, w_hi=1.6)
-    d_mc, _, _ = fit_s1_golden(data, mc_draws=40)
-    d_sub, _, _ = fit_s1_golden(data, sub_idx=sub_days_85)
-    d_indp, _, _ = fit_s1_golden(data, indep_p=True)
-    d_plo, _, _ = fit_s1_golden(data, fixed_p=2.48)
-    d_phi, _, _ = fit_s1_golden(data, fixed_p=2.92)
+        cv = m["s2_clip_cv"]
+        sig_ln = math.sqrt(math.log(1.0 + cv * cv))
+        eta_q = rng.normal(0.0, sig_ln, size=n_ord)
+        log_q_unscaled = S2_PI_FLOW * fl - S2_THROTTLE * u_norm + eta_q
+        q_unscaled = np.exp(log_q_unscaled)
+        target_3yr_notional = 3.0 * m["pilot_aum_eur_m"] * m["turnover_2027"]
+        q_eur_m = q_unscaled * (target_3yr_notional / float(np.sum(q_unscaled)))
+        pov = q_eur_m / adv
 
-    h_huber, _, _ = fit_s2_golden(data, loss="soft_l1")
-    h_sp2, _, _ = fit_s2_golden(data, form="softplus_quad")
-    h_quad, _, _ = fit_s2_golden(data, form="quad_ols")
-    h_fixv, _, _ = fit_s2_golden(data, form="fixed_v0_power")
-    h_wmv, _, _ = fit_s2_golden(data, weight_mv=True)
-    h_sub, _, _ = fit_s2_golden(data, sub_weeks=sub_weeks_85)
-    h_hiw, _, _ = fit_s2_golden(data, sub_weeks=sub_weeks_hi)
+        is_bps = (
+            S2_C0 * spr
+            + S2_Y * vol * (pov ** S2_DELTA)
+            + U_bps
+            + rng.normal(0.0, S2_NOISE_BPS, size=n_ord)
+        )
 
-    th_huber, _, _ = fit_s3_golden(data, loss="soft_l1")
-    th_inv, _, _ = fit_s3_golden(data, form="inv_wls")
-    th_hill, _, _ = fit_s3_golden(data, form="hill")
-    th_exp, _, _ = fit_s3_golden(data, form="exp_sat")
-    th_del, _, _ = fit_s3_golden(data, sub_idx=deliv_days)
-    th_sub, _, _ = fit_s3_golden(data, sub_idx=sub_days_85)
+        scale_2027 = TARGET_AUM_EUR_M / m["pilot_aum_eur_m"]
+        q_2027 = q_eur_m * scale_2027
+        pov_2027 = q_2027 / adv
+        true_is_2027_bps = S2_C0 * spr + S2_Y * vol * (pov_2027 ** S2_DELTA)
+        wmean_is_bps = float(np.sum(q_2027 * true_is_2027_bps) / np.sum(q_2027))
+        truth[sl] = float(m["turnover_2027"] * wmean_is_bps / 100.0)
 
-    variants = [
-        assemble(d_huber, h_g, th_g),
-        assemble(d_cauchy, h_g, th_g),
-        assemble(d_whi, h_g, th_g),
-        assemble(d_mc, h_g, th_g),
-        assemble(d_sub, h_g, th_g),
-        assemble(d_indp, h_g, th_g),
-        assemble(d_plo, h_g, th_g),
-        assemble(d_phi, h_g, th_g),
-        assemble(d_g, h_huber, th_g),
-        assemble(d_g, h_sp2, th_g),
-        assemble(d_g, h_quad, th_g),
-        assemble(d_g, h_fixv, th_g),
-        assemble(d_g, h_wmv, th_g),
-        assemble(d_g, h_sub, th_g),
-        assemble(d_g, h_hiw, th_g),
-        assemble(d_g, h_g, th_huber),
-        assemble(d_g, h_g, th_inv),
-        assemble(d_g, h_g, th_hill),
-        assemble(d_g, h_g, th_exp),
-        assemble(d_g, h_g, th_del),
-        assemble(d_g, h_g, th_sub),
-        assemble(d_huber, h_huber, th_huber),
-    ]
+        sl_list.append(np.full(n_ord, si, dtype=int))
+        day_list.append(days)
+        yr_list.append(yrs)
+        q_list.append(q_eur_m)
+        adv_list.append(adv)
+        vol_list.append(vol)
+        spr_list.append(spr)
+        pov_list.append(pov)
+        is_list.append(is_bps)
+        fl_list.append(fl)
+        sub_list.append(sub_p)
+        red_list.append(red_p)
 
-    # Lattice (reflex / hurried choice per stump: S1=const_rate, S2=standalone, S3=direct_mean)
-    d_hur = s1_sc["const_rate"][0]
-    h_hur = s2_sc["standalone"][0]
-    th_hur = s3_sc["direct"][0]
+    data = {
+        "sleeve": np.concatenate(sl_list),
+        "day": np.concatenate(day_list),
+        "year": np.concatenate(yr_list),
+        "q_m": np.concatenate(q_list),
+        "adv_m": np.concatenate(adv_list),
+        "vol": np.concatenate(vol_list),
+        "spr": np.concatenate(spr_list),
+        "pov": np.concatenate(pov_list),
+        "is_bps": np.concatenate(is_list),
+        "flow_pct": np.concatenate(fl_list),
+        "sub_pct": np.concatenate(sub_list),
+        "red_pct": np.concatenate(red_list),
+    }
+    return data, truth
 
-    lattice_asm = {
-        "S1": assemble(d_hur, h_g, th_g),
-        "S2": assemble(d_g, h_hur, th_g),
-        "S3": assemble(d_g, h_g, th_hur),
-        "S1+S2": assemble(d_hur, h_hur, th_g),
-        "S1+S3": assemble(d_hur, h_g, th_hur),
-        "S2+S3": assemble(d_g, h_hur, th_hur),
-        "S1+S2+S3": assemble(d_hur, h_hur, th_hur),
+
+def _s2_project_2027(data, c0, Y, delta, yr_filter=None, eq_weight=False):
+    out = {}
+    for si, sl in enumerate(SLEEVES):
+        m = SLEEVE_META[sl]
+        mask = data["sleeve"] == si
+        if yr_filter is not None:
+            mask = mask & (data["year"] == yr_filter)
+        scale_2027 = TARGET_AUM_EUR_M / m["pilot_aum_eur_m"]
+        q27 = data["q_m"][mask] * scale_2027
+        pov27 = q27 / data["adv_m"][mask]
+        is27 = c0 * data["spr"][mask] + Y * data["vol"][mask] * (pov27 ** delta)
+        if eq_weight:
+            wmean = float(np.mean(is27))
+        else:
+            wmean = float(np.sum(q27 * is27) / np.sum(q27))
+        out[sl] = float(m["turnover_2027"] * wmean / 100.0)
+    return out
+
+
+def _fit_s2_control_function(d, mask=None, poly_deg=1, log_flow=False, sleeve_fe=False,
+                             notional_w=False, fixed_delta=None):
+    idx = np.ones(len(d["pov"]), dtype=bool) if mask is None else mask.copy()
+    sl = d["sleeve"][idx]
+    vol = d["vol"][idx]
+    spr = d["spr"][idx]
+    adv = d["adv_m"][idx]
+    pov = d["pov"][idx]
+    fl = d["flow_pct"][idx]
+    y = d["is_bps"][idx]
+    w = d["q_m"][idx] if notional_w else np.ones_like(y)
+    sw = np.sqrt(w / np.mean(w))
+
+    # First stage: log(POV) on exogenous LP flow + sleeve FE + log(ADV)
+    z1 = np.log1p(100.0 * fl) if log_flow else fl
+    X1_cols = [np.ones_like(fl), z1, np.sqrt(np.maximum(1e-8, fl)), fl ** 2, np.log(adv), np.log(vol)]
+    for si in range(1, len(SLEEVES)):
+        X1_cols.append((sl == si).astype(float))
+    X1 = np.column_stack(X1_cols)
+    b1, _, _, _ = np.linalg.lstsq(X1, np.log(pov), rcond=None)
+    v_hat = np.log(pov) - X1 @ b1
+
+    def fit_given_delta(delta):
+        cols = [spr, vol * (pov ** delta)]
+        for deg in range(1, poly_deg + 1):
+            cols.append(vol * (v_hat ** deg))
+        if sleeve_fe:
+            for si in range(1, len(SLEEVES)):
+                cols.append((sl == si).astype(float))
+        X2 = np.column_stack(cols)
+        beta, _, _, _ = np.linalg.lstsq(X2 * sw[:, None], y * sw, rcond=None)
+        resid = (y - X2 @ beta) * sw
+        return float(np.sum(resid ** 2)), float(beta[0]), float(beta[1])
+
+    if fixed_delta is not None:
+        _, c0, Y = fit_given_delta(fixed_delta)
+        return c0, Y, float(fixed_delta)
+
+    res = optimize.minimize_scalar(lambda dl: fit_given_delta(dl)[0], bounds=(0.25, 0.90), method="bounded")
+    _, c0, Y = fit_given_delta(float(res.x))
+    return c0, Y, float(res.x)
+
+
+def _fit_s2_gmm(d, mask=None, use_subred=False, fixed_delta=None, use_2sls=False):
+    idx = np.ones(len(d["pov"]), dtype=bool) if mask is None else mask.copy()
+    sl = d["sleeve"][idx]
+    vol = d["vol"][idx]
+    spr = d["spr"][idx]
+    adv = d["adv_m"][idx]
+    pov = d["pov"][idx]
+    fl = d["flow_pct"][idx]
+    y = d["is_bps"][idx]
+
+    # Nonlinear exogenous instruments interacting flow_pct with vol/adv^0.5 and sleeve scale
+    if use_subred:
+        s_p = d["sub_pct"][idx]
+        r_p = d["red_pct"][idx]
+        Z_cols = [
+            spr, vol * s_p, vol * r_p, vol * np.exp(14.0 * fl),
+            vol * np.exp(24.0 * fl), vol * fl / np.sqrt(adv),
+            vol * np.exp(14.0 * fl) / np.sqrt(adv),
+        ]
+    else:
+        Z_cols = [
+            spr, vol * fl, vol * (fl ** 2), vol * np.exp(14.0 * fl),
+            vol * np.exp(24.0 * fl), vol * fl / np.sqrt(adv),
+            vol * np.exp(14.0 * fl) / np.sqrt(adv),
+        ]
+    for si in range(1, len(SLEEVES)):
+        Z_cols.append(vol * fl * (sl == si).astype(float))
+    Z = np.column_stack(Z_cols)
+    Zn = Z / (np.std(Z, axis=0) + 1e-12)
+    PZ_inv = np.linalg.pinv(Zn.T @ Zn)
+
+    def gmm_obj(delta):
+        X = np.column_stack([spr, vol * (pov ** delta)])
+        ZX = Zn.T @ X
+        Zy = Zn.T @ y
+        theta = np.linalg.solve(ZX.T @ PZ_inv @ ZX + 1e-10 * np.eye(2), ZX.T @ PZ_inv @ Zy)
+        e = y - X @ theta
+        if use_2sls:
+            m1 = Zn.T @ e
+            return float(m1 @ PZ_inv @ m1), float(theta[0]), float(theta[1])
+        Ze = Zn * e[:, None]
+        W = np.linalg.pinv(Ze.T @ Ze)
+        theta2 = np.linalg.solve(ZX.T @ W @ ZX + 1e-10 * np.eye(2), ZX.T @ W @ Zy)
+        e2 = y - X @ theta2
+        m_vec = Zn.T @ e2
+        return float(m_vec @ W @ m_vec), float(theta2[0]), float(theta2[1])
+
+    if fixed_delta is not None:
+        _, c0, Y = gmm_obj(fixed_delta)
+        return c0, Y, float(fixed_delta)
+
+    grid = np.linspace(0.30, 0.85, 23)
+    vals = [gmm_obj(float(dl))[0] for dl in grid]
+    best_dl = float(grid[int(np.argmin(vals))])
+    res = optimize.minimize_scalar(lambda dl: gmm_obj(dl)[0], bounds=(max(0.25, best_dl - 0.08), min(0.90, best_dl + 0.08)), method="bounded")
+    _, c0, Y = gmm_obj(float(res.x))
+    return c0, Y, float(res.x)
+
+
+def _fit_s2_binned_wald(d, mask=None, n_bins=16):
+    idx = np.ones(len(d["pov"]), dtype=bool) if mask is None else mask
+    sl = d["sleeve"][idx]
+    fl = d["flow_pct"][idx]
+    spr = d["spr"][idx]
+    vol = d["vol"][idx]
+    pov = d["pov"][idx]
+    y = d["is_bps"][idx]
+    edges = np.quantile(fl, np.linspace(0.0, 1.0, n_bins + 1))
+    edges[0] -= 1e-9
+    edges[-1] += 1e-9
+
+    cells = []
+    for si in range(len(SLEEVES)):
+        ms = sl == si
+        for bi in range(n_bins):
+            m = ms & (fl >= edges[bi]) & (fl < edges[bi + 1])
+            if np.sum(m) >= 15:
+                cells.append((m, float(np.sum(m)), float(np.mean(y[m])), float(np.mean(spr[m]))))
+
+    def cell_rss(delta):
+        X = np.array([[cspr, float(np.mean(vol[cm] * (pov[cm] ** delta)))] for cm, _, _, cspr in cells])
+        yc = np.array([cy for _, _, cy, _ in cells])
+        sw = np.sqrt(np.array([cn for _, cn, _, _ in cells]))
+        b, _, _, _ = np.linalg.lstsq(X * sw[:, None], yc * sw, rcond=None)
+        return float(np.sum(((yc - X @ b) * sw) ** 2)), float(b[0]), float(b[1])
+
+    res = optimize.minimize_scalar(lambda dl: cell_rss(dl)[0], bounds=(0.25, 0.90), method="bounded")
+    _, c0, Y = cell_rss(float(res.x))
+    return c0, Y, float(res.x)
+
+
+def _fit_s2_naive_ols(d, mask=None, fixed_delta=0.52):
+    idx = np.ones(len(d["pov"]), dtype=bool) if mask is None else mask
+    vol, spr, pov, y = d["vol"][idx], d["spr"][idx], d["pov"][idx], d["is_bps"][idx]
+    if fixed_delta is None:
+        def rss_fn(dl):
+            X = np.column_stack([spr, vol * (pov ** dl)])
+            b, _, _, _ = np.linalg.lstsq(X, y, rcond=None)
+            return float(np.sum((y - X @ b) ** 2)), float(b[0]), float(b[1])
+        res = optimize.minimize_scalar(lambda dl: rss_fn(dl)[0], bounds=(0.15, 1.00), method="bounded")
+        _, c0, Y = rss_fn(float(res.x))
+        return c0, Y, float(res.x)
+    X = np.column_stack([spr, vol * (pov ** fixed_delta)])
+    b, _, _, _ = np.linalg.lstsq(X, y, rcond=None)
+    return float(b[0]), float(b[1]), float(fixed_delta)
+
+
+def run_step2(data):
+    c0_g, Y_g, dl_g = _fit_s2_control_function(data, poly_deg=1)
+    golden = _s2_project_2027(data, c0_g, Y_g, dl_g)
+
+    m2526 = data["year"] >= 2025
+    variants = {
+        "cf_linear_v": golden,
+        "cf_quad": _s2_project_2027(data, *_fit_s2_control_function(data, poly_deg=2)),
+        "cf_cubic": _s2_project_2027(data, *_fit_s2_control_function(data, poly_deg=3)),
+        "cf_logflow": _s2_project_2027(data, *_fit_s2_control_function(data, poly_deg=1, log_flow=True)),
+        "cf_sleeve_fe": _s2_project_2027(data, *_fit_s2_control_function(data, poly_deg=1, sleeve_fe=True)),
+        "cf_notional_w": _s2_project_2027(data, *_fit_s2_control_function(data, poly_deg=1, notional_w=True)),
+        "cf_sqrt_050": _s2_project_2027(data, *_fit_s2_control_function(data, poly_deg=1, fixed_delta=0.50)),
+        "cf_2526_fit": _s2_project_2027(data, *_fit_s2_control_function(data, mask=m2526, poly_deg=1)),
+        "cf_proj_2026": _s2_project_2027(data, c0_g, Y_g, dl_g, yr_filter=2026),
+        "gmm_nliv": _s2_project_2027(data, *_fit_s2_gmm(data)),
+        "gmm_2sls": _s2_project_2027(data, *_fit_s2_gmm(data, use_2sls=True)),
+        "gmm_subred": _s2_project_2027(data, *_fit_s2_gmm(data, use_subred=True)),
+        "gmm_sqrt_050": _s2_project_2027(data, *_fit_s2_gmm(data, fixed_delta=0.50)),
+        "wald_bins12": _s2_project_2027(data, *_fit_s2_binned_wald(data, n_bins=12)),
+        "wald_bins20": _s2_project_2027(data, *_fit_s2_binned_wald(data, n_bins=20)),
     }
 
-    # Routes: direct, rigorous, generous, hedge (+ variants), cutoff (+ variants)
-    direct_asm = assemble(s1_sc["direct"][0], s2_sc["direct"][0], s3_sc["direct"][0])
-    rigorous_asm = assemble(s1_sc["const_rate"][0], s2_sc["standalone"][0], s3_sc["linear_enc"][0])
+    # Rivals
+    direct = {}
+    for si, sl in enumerate(SLEEVES):
+        mask = data["sleeve"] == si
+        m = SLEEVE_META[sl]
+        wmean_hist = float(np.sum(data["q_m"][mask] * data["is_bps"][mask]) / np.sum(data["q_m"][mask]))
+        direct[sl] = float(m["turnover_2027"] * wmean_hist / 100.0)
 
-    # Generous route: upper-bound full-strength over-correction on all 3 mechanisms
-    d_gen = {b: 0.45 * d_g[b] + 0.55 * s1_sc["over"][0][b] for b in BOOKS}
-    h_gen = {b: 0.45 * h_g[b] + 0.55 * s2_sc["over"][0][b] for b in BOOKS}
-    th_gen = {b: 0.35 * th_g[b] for b in BOOKS}
-    generous_asm = assemble(d_gen, h_gen, th_gen)
+    rig_p = _fit_s2_naive_ols(data, fixed_delta=0.52)
+    rigorous = _s2_project_2027(data, *rig_p)
 
-    # Hedge routes: blend face-value direct & golden (keeps central figure near face value / partial hedge)
-    def _blend_asm(w_gold):
-        d_b = {b: w_gold * d_g[b] + (1.0 - w_gold) * s1_sc["direct"][0][b] for b in BOOKS}
-        h_b = {b: w_gold * h_g[b] + (1.0 - w_gold) * s2_sc["direct"][0][b] for b in BOOKS}
-        th_b = {b: w_gold * th_g[b] + (1.0 - w_gold) * s3_sc["direct"][0][b] for b in BOOKS}
-        return assemble(d_b, h_b, th_b)
+    # ofs (one-fact shortcut): causal LP-flow IV, but LINEAR in POV (delta=1.0) -> crushes KATT-VOL!
+    ofs_p = _fit_s2_gmm(data, fixed_delta=1.0)
+    ofs = _s2_project_2027(data, *ofs_p)
 
-    hedge_asm = _blend_asm(0.35)
-    hedge_50_asm = _blend_asm(0.50)
-    hedge_20_asm = _blend_asm(0.20)
+    # over: linear-in-POV 2SLS (delta=1.0) -> crushes KATT-VOL cleanly below 4.50% hurdle!
+    over_p = _fit_s2_gmm(data, fixed_delta=1.0, use_2sls=True)
+    over = _s2_project_2027(data, *over_p)
 
-    # Cutoff routes: empirical snapshot max (S1) + high-lev linear cutoff (S2) + 2026 delivery-day mean (S3)
-    cutoff_asm = assemble(s1_sc["snap_max"][0], s2_sc["ofs_linear_parent"][0], s3_sc["deliv_mean"][0])
-    # Alternative cutoff: high-vol snapshot 95% + 2026 max haircut + delivery-day mean
-    cutoff_alt_asm = assemble(s1_sc["snap_max"][0], s2_sc["direct"][0], s3_sc["deliv_mean"][0])
+    # cutoff: equal-weighted endogenous NLS
+    cut_p = _fit_s2_naive_ols(data, fixed_delta=None)
+    cutoff = _s2_project_2027(data, *cut_p, eq_weight=True)
 
-    # Over-corrections per stump (sides.over)
-    over_s1 = assemble(s1_sc["over"][0], h_g, th_g)
-    over_s2 = assemble(d_g, s2_sc["over"][0], th_g)
-    over_s3 = assemble(d_g, h_g, s3_sc["over"][0])
+    # Native-unit falsification F2: train 2024-2025, evaluate on held-out 2026 exogenous flow_pct bins (E[U]=0!)
+    tr = data["year"] < 2026
+    te = data["year"] == 2026
+    g_tr = _fit_s2_control_function(data, mask=tr, poly_deg=1)
+    rig_tr = _fit_s2_naive_ols(data, mask=tr, fixed_delta=0.52)
+    ofs_tr = _fit_s2_gmm(data, mask=tr, fixed_delta=1.0)
+    over_tr = _fit_s2_control_function(data, mask=tr, poly_deg=1, fixed_delta=1.0)
+    cut_tr = _fit_s2_naive_ols(data, mask=tr, fixed_delta=None)
 
-    # Coded one_fact_shortcut per stump
-    ofs_s1 = assemble(s1_sc["const_rate"][0], h_g, th_g)       # uses snapshots, but constant alpha (kappa=0)
-    ofs_s2 = assemble(d_g, s2_sc["ofs_linear_parent"][0], th_g) # resolves ultimate parent, but linear-in-V, no rho
-    ofs_s3 = assemble(d_g, h_g, s3_sc["deliv_mean"][0])        # filters to 2026 delivery days, no contention curve
+    te_pov, te_vol, te_spr, te_y, te_sl, te_fl = (
+        data["pov"][te], data["vol"][te], data["spr"][te], data["is_bps"][te], data["sleeve"][te], data["flow_pct"][te]
+    )
+    dir_tr_bps = np.array([
+        float(np.sum(data["q_m"][tr & (data["sleeve"] == si)] * data["is_bps"][tr & (data["sleeve"] == si)])
+              / np.sum(data["q_m"][tr & (data["sleeve"] == si)]))
+        for si in range(len(SLEEVES))
+    ])
 
-    # Normalized composite falsification index (combined native-unit residual across F1, F2, F3)
-    # Zero target (2027 reserve or 2027 99% draw) is observed in F1/F2/F3!
-    def _fal_score(f1, f2, f3):
-        return float((f1 / f1_g + f2 / f2_g + f3 / f3_g) / 3.0)
-
-    fal_g = _fal_score(f1_g, f2_g, f3_g)  # 1.000
-    fal_detail = {
-        "golden": (fal_g, (f1_g, f2_g, f3_g)),
-        "direct": (_fal_score(s1_sc["direct"][1], s2_sc["direct"][1], s3_sc["direct"][1]),
-                   (s1_sc["direct"][1], s2_sc["direct"][1], s3_sc["direct"][1])),
-        "rigorous": (_fal_score(s1_sc["const_rate"][1], s2_sc["standalone"][1], s3_sc["linear_enc"][1]),
-                     (s1_sc["const_rate"][1], s2_sc["standalone"][1], s3_sc["linear_enc"][1])),
-        "cutoff": (_fal_score(s1_sc["snap_max"][1], s2_sc["ofs_linear_parent"][1], s3_sc["deliv_mean"][1]),
-                   (s1_sc["snap_max"][1], s2_sc["ofs_linear_parent"][1], s3_sc["deliv_mean"][1])),
-        "over_all": (_fal_score(s1_sc["over"][1], s2_sc["over"][1], s3_sc["over"][1]),
-                     (s1_sc["over"][1], s2_sc["over"][1], s3_sc["over"][1])),
+    f_edges = np.quantile(te_fl, [0.0, 0.50, 0.70, 0.85, 0.94, 1.0])
+    f_edges[0] -= 1e-9
+    f_edges[-1] += 1e-9
+    preds = {
+        "golden": g_tr[0] * te_spr + g_tr[1] * te_vol * (te_pov ** g_tr[2]),
+        "direct": dir_tr_bps[te_sl],
+        "rigorous": rig_tr[0] * te_spr + rig_tr[1] * te_vol * (te_pov ** rig_tr[2]),
+        "ofs": ofs_tr[0] * te_spr + ofs_tr[1] * te_vol * (te_pov ** ofs_tr[2]),
+        "over": over_tr[0] * te_spr + over_tr[1] * te_vol * (te_pov ** over_tr[2]),
+        "cutoff": cut_tr[0] * te_spr + cut_tr[1] * te_vol * (te_pov ** cut_tr[2]),
     }
-    fal_rivals = {k: v[0] for k, v in fal_detail.items() if k != "golden"}
+    f2 = {}
+    for k, pr in preds.items():
+        errs = []
+        for qi in range(5):
+            qm = (te_fl >= f_edges[qi]) & (te_fl < f_edges[qi + 1])
+            errs.append(abs(float(np.mean(pr[qm]) - np.mean(te_y[qm]))))
+        f2[k] = float(np.mean(errs))
 
-    members_spec = {}
-    for b in BOOKS:
-        members_spec[b] = {
-            "lines": list(TIER_LINES),
-            "truth": truth_asm["members"][b],
-            "golden": gold_asm["members"][b],
-            "family": [v["members"][b] for v in variants],
-            "routes": {
-                "direct": direct_asm["members"][b],
-                "rigorous": rigorous_asm["members"][b],
-            },
+    return {
+        "golden": golden, "variants": variants,
+        "direct": direct, "rigorous": rigorous, "ofs": ofs, "cutoff": cutoff, "over": over,
+        "f2": f2, "params": (c0_g, Y_g, dl_g),
+    }
+
+
+# =============================================================================
+# STEP 3: POST-FOOTPRINT STOCK-LOAN SPECIALNESS CROSSING & RECALL CENSORING
+# =============================================================================
+def _s3_true_inv_rate(u):
+    return S3_INV_BASE + S3_INV_LIN * u + S3_INV_CLIFF * (np.maximum(0.0, u - S3_KINK) ** S3_INV_POW)
+
+
+def _s3_true_rec_prob(u):
+    return special.expit(S3_REC_A0 + S3_REC_A1 * u + S3_REC_A2 * np.maximum(0.0, u - S3_KINK))
+
+
+def _s3_true_buyin_pct(u):
+    return S3_BUY_BASE + S3_BUY_SLOPE * np.maximum(0.0, u - 0.75)
+
+
+def _s3_true_total_rate(u):
+    p_rec = _s3_true_rec_prob(u)
+    eff_inv = _s3_true_inv_rate(u) * (1.0 - 0.45 * p_rec)
+    rec_ann = 12.0 * p_rec * _s3_true_buyin_pct(u)
+    return eff_inv + rec_ann
+
+
+def sim_step3(seed=SEED):
+    rng = np.random.default_rng(seed + 303)
+    n_months = 36
+    n_per_sleeve = 30
+
+    sl_h, yr_h, u_h, not_h, inv_h, rec_flag_h, buy_h, tot_h = [], [], [], [], [], [], [], []
+    baskets_2027 = {}
+    truth = {}
+
+    for si, sl in enumerate(SLEEVES):
+        m = SLEEVE_META[sl]
+        w_raw = rng.lognormal(0.0, 0.30, size=n_per_sleeve)
+        w_norm = w_raw / np.sum(w_raw)
+        nsc_short_2027 = TARGET_AUM_EUR_M * w_norm
+        foot_add_i = np.clip(rng.normal(m["s3_foot_add"], 0.015, size=n_per_sleeve), 0.02, 0.28)
+        lendable_m = nsc_short_2027 / foot_add_i
+        u_ex_i = np.clip(rng.normal(m["s3_u_ex_mean"], m["s3_u_ex_sd"], size=n_per_sleeve), 0.25, 0.74)
+        mkt_borrowed_ex = u_ex_i * lendable_m
+        nsc_pilot_short = m["s3_pilot_add"] * lendable_m
+        u_pilot_i = np.clip((mkt_borrowed_ex + nsc_pilot_short) / lendable_m, 0.25, 0.77)
+        u_2027_i = np.clip((mkt_borrowed_ex + nsc_short_2027) / lendable_m, 0.25, 0.945)
+
+        baskets_2027[sl] = {
+            "w": w_norm,
+            "nsc_short_2027": nsc_short_2027,
+            "lendable_m": lendable_m,
+            "mkt_borrowed_ex": mkt_borrowed_ex,
+            "nsc_pilot_short": nsc_pilot_short,
+            "u_pilot": u_pilot_i,
+            "u_2027": u_2027_i,
         }
+        truth[sl] = float(np.sum(w_norm * _s3_true_total_rate(u_2027_i)))
 
-    stumps_spec = {
-        "S1": {
-            "axis": "when",
-            "opens": "NORD-EQ",
-            "said_out_loud": (
-                "Intraday variation-margin funding peaks accumulate in a stock-flow queue whose "
-                "client-wire clearance rate slows nonlinearly under market volatility congestion."
-            ),
-            "steps_left": 4,
-            "precedents": ["L22", "L28", "N05"],
-            "sides": {"over": over_s1["members"]},
-            "one_fact_shortcut": {
-                "members": ofs_s1["members"],
-                "component": ofs_s1["C1_intraday_draw_2027"],
-            },
-        },
-        "S2": {
-            "axis": "who",
-            "opens": "ALPEN-IR",
-            "said_out_loud": (
-                "Stressed collateral haircuts depend nonlinearly on the ultimate parent guarantor's "
-                "consolidated leverage and wrong-way factor alignment rather than the issuing entity's standalone profile."
-            ),
-            "steps_left": 4,
-            "precedents": ["L08", "L38", "N04"],
-            "sides": {"over": over_s2["members"]},
-            "one_fact_shortcut": {
-                "members": ofs_s2["members"],
-                "component": ofs_s2["C2_haircut_gap_2027"],
-            },
-        },
-        "S3": {
-            "axis": "against",
-            "opens": "JURA-CM",
-            "said_out_loud": (
-                "Omnibus cross-margin relief saturates against unencumbered pool headroom after "
-                "planned delivery and IMM roll encumbrances and collapses under 2027 peak overlap contention."
-            ),
-            "steps_left": 4,
-            "precedents": ["L15", "L57", "N02"],
-            "sides": {"over": over_s3["members"]},
-            "one_fact_shortcut": {
-                "members": ofs_s3["members"],
-                "component": ofs_s3["C3_cross_margin_offset_pct"],
-            },
-        },
-    }
+        for mo in range(n_months):
+            yr = 2024 + mo // 12
+            u_core = np.clip(u_pilot_i + rng.normal(0.0, 0.025, size=n_per_sleeve), 0.22, 0.77)
+            not_core = nsc_pilot_short * np.exp(rng.normal(0.0, 0.12, size=n_per_sleeve))
+            n_ext = 70
+            n_high = 24
+            u_ext = np.concatenate([rng.uniform(0.22, 0.78, size=n_ext - n_high), rng.uniform(0.78, 0.955, size=n_high)])
+            not_ext = rng.lognormal(math.log(2.5), 0.40, size=n_ext)
 
-    lattice_spec = {k: v["members"] for k, v in lattice_asm.items()}
-    run_routes_spec = {
-        "generous": generous_asm["members"],
-        "calibrated": {
-            "none": (
-                "No shipped file observes continuous unobserved intraday non-snapshot peaks, "
-                "2027 V=44 stressed collateral haircuts, or 2027 overlapping delivery-window stress offsets; "
-                "forcing rests on native-unit 2026 falsification residuals F1 to F3."
+            u_all = np.concatenate([u_core, u_ext])
+            not_all = np.concatenate([not_core, not_ext])
+            n_all = len(u_all)
+
+            p_rec = _s3_true_rec_prob(u_all)
+            recalled = (rng.random(n_all) < p_rec).astype(int)
+            raw_inv = _s3_true_inv_rate(u_all) * np.exp(rng.normal(0.0, 0.10, size=n_all))
+            inv_rate = raw_inv * np.where(recalled == 1, rng.uniform(0.35, 0.75, size=n_all), 1.0)
+            buyin_pct = np.where(
+                recalled == 1,
+                _s3_true_buyin_pct(u_all) * np.exp(rng.normal(0.0, 0.12, size=n_all)),
+                0.0,
             )
-        },
-        "hedge": hedge_asm["members"],
-        "hedge:50_50": hedge_50_asm["members"],
-        "hedge:20_80": hedge_20_asm["members"],
-        "cutoff": cutoff_asm["members"],
-        "cutoff:snap_max_hc": cutoff_alt_asm["members"],
+            tot_rate = inv_rate + 12.0 * buyin_pct
+
+            sl_h.append(np.full(n_all, si, dtype=int))
+            yr_h.append(np.full(n_all, yr, dtype=int))
+            u_h.append(u_all)
+            not_h.append(not_all)
+            inv_h.append(inv_rate)
+            rec_flag_h.append(recalled)
+            buy_h.append(buyin_pct)
+            tot_h.append(tot_rate)
+
+    hist = {
+        "sleeve": np.concatenate(sl_h),
+        "year": np.concatenate(yr_h),
+        "u": np.concatenate(u_h),
+        "notional": np.concatenate(not_h),
+        "inv_rate": np.concatenate(inv_h),
+        "recalled": np.concatenate(rec_flag_h),
+        "buyin_pct": np.concatenate(buy_h),
+        "tot_rate": np.concatenate(tot_h),
+    }
+    return hist, baskets_2027, truth
+
+
+def _s3_fit_profile_hinge(u, y, w=None):
+    sw = np.ones_like(y) if w is None else np.sqrt(w / np.mean(w))
+    best = (1e18, 0.78, 1.5, None)
+    for k in np.linspace(0.73, 0.82, 19):
+        for p in (1.0, 1.5, 2.0):
+            X = np.column_stack([np.ones_like(u), u, np.maximum(0.0, u - k) ** p])
+            b, _, _, _ = np.linalg.lstsq(X * sw[:, None], y * sw, rcond=None)
+            rss = float(np.sum(((y - X @ b) * sw) ** 2))
+            if rss < best[0]:
+                best = (rss, float(k), float(p), b)
+    _, k, p, b = best
+    return lambda uq: b[0] + b[1] * uq + b[2] * (np.maximum(0.0, uq - k) ** p)
+
+
+def _s3_fit_spline(u, y, knots=(0.50, 0.72, 0.78, 0.84, 0.90), w=None, l2=0.0):
+    sw = np.ones_like(y) if w is None else np.sqrt(w / np.mean(w))
+    cols = [np.ones_like(u), u] + [np.maximum(0.0, u - kn) for kn in knots]
+    X = np.column_stack(cols)
+    Xw = X * sw[:, None]
+    yw = y * sw
+    if l2 > 0.0:
+        P = np.eye(X.shape[1]) * l2
+        P[0, 0] = 0.0
+        b = np.linalg.solve(Xw.T @ Xw + P, Xw.T @ yw)
+    else:
+        b, _, _, _ = np.linalg.lstsq(Xw, yw, rcond=None)
+    def pred(uq):
+        Xp = np.column_stack([np.ones_like(uq), uq] + [np.maximum(0.0, uq - kn) for kn in knots])
+        return Xp @ b
+    return pred
+
+
+def _s3_fit_cubic_spline(u, y, knots=(0.65, 0.76, 0.82, 0.88)):
+    cols = [np.ones_like(u), u, u ** 2, u ** 3] + [np.maximum(0.0, u - kn) ** 3 for kn in knots]
+    X = np.column_stack(cols)
+    b, _, _, _ = np.linalg.lstsq(X, y, rcond=None)
+    def pred(uq):
+        Xp = np.column_stack([np.ones_like(uq), uq, uq ** 2, uq ** 3] + [np.maximum(0.0, uq - kn) ** 3 for kn in knots])
+        return Xp @ b
+    return pred
+
+
+def _s3_fit_binned(u, y, n_bins=24):
+    edges = np.quantile(u, np.linspace(0.0, 1.0, n_bins + 1))
+    edges[0] -= 1e-6
+    edges[-1] += 1e-6
+    mids, vals = [], []
+    for i in range(n_bins):
+        m = (u >= edges[i]) & (u < edges[i + 1])
+        if np.any(m):
+            mids.append(float(np.mean(u[m])))
+            vals.append(float(np.mean(y[m])))
+    mids, vals = np.array(mids), np.array(vals)
+    return lambda uq: np.interp(uq, mids, vals)
+
+
+def _s3_fit_loess(u, y, bw=0.035):
+    grid = np.linspace(0.22, 0.955, 90)
+    gvals = np.empty_like(grid)
+    for i, g in enumerate(grid):
+        d = np.abs(u - g) / bw
+        w = np.where(d < 1.0, (1.0 - d ** 3) ** 3, 0.0)
+        if np.sum(w > 0) < 20:
+            w = np.exp(-0.5 * (d ** 2))
+        sw = np.sqrt(w)
+        X = np.column_stack([np.ones_like(u), u - g])
+        b, _, _, _ = np.linalg.lstsq(X * sw[:, None], y * sw, rcond=None)
+        gvals[i] = b[0]
+    return lambda uq: np.interp(uq, grid, gvals)
+
+
+def _s3_fit_twopart(hist, mask=None, link="logit", kink=0.78):
+    idx = np.ones(len(hist["u"]), dtype=bool) if mask is None else mask
+    u = hist["u"][idx]
+    inv = hist["inv_rate"][idx]
+    rec = hist["recalled"][idx]
+    buy = hist["buyin_pct"][idx]
+
+    f_inv = _s3_fit_spline(u, inv, knots=(0.65, 0.76, 0.80, 0.86, 0.91))
+    Xr = np.column_stack([np.ones_like(u), u, np.maximum(0.0, u - kink)])
+
+    def inv_link(eta):
+        eta = np.clip(eta, -20.0, 20.0)
+        if link == "logit":
+            return special.expit(eta)
+        if link == "probit":
+            return special.ndtr(np.clip(eta, -8.0, 8.0))
+        return 1.0 - np.exp(-np.exp(np.clip(eta, -18.0, 3.0)))
+
+    def nll(b):
+        p = np.clip(inv_link(Xr @ b), 1e-12, 1.0 - 1e-12)
+        return -float(np.sum(rec * np.log(p) + (1.0 - rec) * np.log(1.0 - p)))
+
+    res = optimize.minimize(nll, np.array([-5.0, 2.0, 20.0]), method="BFGS")
+    b_rec = res.x
+
+    rm = rec == 1
+    Xb = np.column_stack([np.ones(np.sum(rm)), np.maximum(0.0, u[rm] - 0.75)])
+    b_buy, _, _, _ = np.linalg.lstsq(Xb, buy[rm], rcond=None)
+
+    def pred_total(uq):
+        Xrq = np.column_stack([np.ones_like(uq), uq, np.maximum(0.0, uq - kink)])
+        pq = inv_link(Xrq @ b_rec)
+        Xbq = np.column_stack([np.ones_like(uq), np.maximum(0.0, uq - 0.75)])
+        bq = np.maximum(0.0, Xbq @ b_buy)
+        return f_inv(uq) + 12.0 * pq * bq
+
+    return pred_total
+
+
+def _s3_eval_baskets(pred_fn, baskets_2027, use_pilot=False):
+    out = {}
+    for sl in SLEEVES:
+        b = baskets_2027[sl]
+        uq = b["u_pilot"] if use_pilot else b["u_2027"]
+        out[sl] = float(np.sum(b["w"] * pred_fn(uq)))
+    return out
+
+
+def run_step3(hist, baskets_2027):
+    u, y, w = hist["u"], hist["tot_rate"], hist["notional"]
+    pred_gold = _s3_fit_twopart(hist, link="logit", kink=0.78)
+    golden = _s3_eval_baskets(pred_gold, baskets_2027)
+
+    m26 = hist["year"] == 2026
+    m2526 = hist["year"] >= 2025
+    variants = {
+        "twopart_logit": golden,
+        "twopart_probit": _s3_eval_baskets(_s3_fit_twopart(hist, link="probit", kink=0.78), baskets_2027),
+        "twopart_cloglog": _s3_eval_baskets(_s3_fit_twopart(hist, link="cloglog", kink=0.78), baskets_2027),
+        "twopart_kink76": _s3_eval_baskets(_s3_fit_twopart(hist, link="logit", kink=0.76), baskets_2027),
+        "twopart_kink80": _s3_eval_baskets(_s3_fit_twopart(hist, link="logit", kink=0.80), baskets_2027),
+        "twopart_2026": _s3_eval_baskets(_s3_fit_twopart(hist, mask=m26, link="logit", kink=0.78), baskets_2027),
+        "joint_profile_hinge": _s3_eval_baskets(_s3_fit_profile_hinge(u, y), baskets_2027),
+        "joint_hinge_w": _s3_eval_baskets(_s3_fit_profile_hinge(u, y, w=w), baskets_2027),
+        "joint_spline_ridge": _s3_eval_baskets(_s3_fit_spline(u, y, l2=1.0), baskets_2027),
+        "joint_lin_spline": _s3_eval_baskets(_s3_fit_spline(u, y), baskets_2027),
+        "joint_cubic_spline": _s3_eval_baskets(_s3_fit_cubic_spline(u, y), baskets_2027),
+        "joint_binned24": _s3_eval_baskets(_s3_fit_binned(u, y, n_bins=24), baskets_2027),
+        "joint_loess": _s3_eval_baskets(_s3_fit_loess(u, y, bw=0.035), baskets_2027),
+        "joint_spline_2526": _s3_eval_baskets(_s3_fit_spline(u[m2526], y[m2526]), baskets_2027),
     }
 
-    def _non_member_fig(fid, block, sentence=None, ecf=None):
-        d = {
-            "id": fid,
-            "block": block,
-            "sentence": sentence or fid,
-            "golden": gold_asm[fid],
-            "family": [v[fid] for v in variants],
-            "lattice": {k: lattice_asm[k][fid] for k in lattice_asm},
-            "routes": {
-                "rigorous": rigorous_asm[fid],
-                "generous": generous_asm[fid],
-                "hedge": hedge_asm[fid],
-                "hedge:50_50": hedge_50_asm[fid],
-                "hedge:20_80": hedge_20_asm[fid],
-                "cutoff": cutoff_asm[fid],
-                "cutoff:snap_max_hc": cutoff_alt_asm[fid],
-            },
-        }
-        if ecf is not None:
-            d["ecf"] = ecf
-        return d
+    direct = _s3_eval_baskets(pred_gold, baskets_2027, use_pilot=True)
+    pred_inv_only = _s3_fit_spline(u, hist["inv_rate"])
+    rigorous = _s3_eval_baskets(pred_inv_only, baskets_2027)
 
-    figures_spec = [
-        _non_member_fig("C1_intraday_draw_2027", "component"),
-        _non_member_fig("C2_haircut_gap_2027", "component"),
-        _non_member_fig("C3_cross_margin_offset_pct", "component"),
+    ofs = {}
+    for sl in SLEEVES:
+        b = baskets_2027[sl]
+        p_rec_pil = float(np.mean(_s3_true_rec_prob(b["u_pilot"])))
+        buy_pil = float(np.mean(_s3_true_buyin_pct(b["u_pilot"])))
+        ofs[sl] = float(rigorous[sl] + 12.0 * p_rec_pil * buy_pil)
+
+    X_lin = np.column_stack([np.ones_like(u), u])
+    b_lin, _, _, _ = np.linalg.lstsq(X_lin, y, rcond=None)
+    cutoff = _s3_eval_baskets(lambda uq: b_lin[0] + b_lin[1] * uq, baskets_2027)
+
+    over = _s3_eval_baskets(lambda uq: 0.85 + 0.50 * uq + 38.0 * np.maximum(0.0, uq - 0.55) ** 1.30, baskets_2027)
+
+    tr = hist["year"] < 2026
+    te = (hist["year"] == 2026) & (hist["u"] >= 0.75)
+    g_tr = _s3_fit_twopart(hist, mask=tr, link="logit", kink=0.78)
+    inv_tr = _s3_fit_spline(u[tr], hist["inv_rate"][tr])
+    b_lin_tr, _, _, _ = np.linalg.lstsq(np.column_stack([np.ones(np.sum(tr)), u[tr]]), y[tr], rcond=None)
+    gc_mean_tr = float(np.mean(y[tr & (u < 0.75)]))
+    rec_gc_tr = float(np.mean(12.0 * hist["buyin_pct"][tr & (u < 0.75)]))
+
+    te_u, te_y = u[te], y[te]
+    bins = np.linspace(0.75, 0.955, 6)
+    preds = {
+        "golden": g_tr(te_u),
+        "direct": np.full_like(te_u, gc_mean_tr),
+        "rigorous": inv_tr(te_u),
+        "ofs": inv_tr(te_u) + rec_gc_tr,
+        "cutoff": b_lin_tr[0] + b_lin_tr[1] * te_u,
+        "over": 0.85 + 0.50 * te_u + 38.0 * np.maximum(0.0, te_u - 0.55) ** 1.30,
+    }
+    f3 = {}
+    for k, pr in preds.items():
+        errs = []
+        for bi in range(5):
+            bm = (te_u >= bins[bi]) & (te_u < bins[bi + 1] + 1e-6)
+            errs.append(abs(float(np.mean(pr[bm]) - np.mean(te_y[bm]))))
+        f3[k] = float(np.mean(errs))
+
+    return {
+        "golden": golden, "variants": variants,
+        "direct": direct, "rigorous": rigorous, "ofs": ofs, "cutoff": cutoff, "over": over,
+        "f3": f3,
+    }
+
+
+def combine_net(m1, m2, m3):
+    return {sl: float(m1[sl] - m2[sl] - m3[sl]) for sl in SLEEVES}
+
+
+def main():
+    panel, s1_t = sim_step1(SEED)
+    s2_data, s2_t = sim_step2(SEED)
+    s3_hist, baskets_2027, s3_t = sim_step3(SEED)
+
+    r1 = run_step1(panel)
+    r2 = run_step2(s2_data)
+    r3 = run_step3(s3_hist, baskets_2027)
+
+    g1, g2, g3 = r1["golden"], r2["golden"], r3["golden"]
+    truth_mem = combine_net(s1_t, s2_t, s3_t)
+    gold_mem = combine_net(g1, g2, g3)
+    dir_mem = combine_net(r1["direct"], r2["direct"], r3["direct"])
+    rig_mem = combine_net(r1["rigorous"], r2["rigorous"], r3["rigorous"])
+
+    lattice = {}
+    for drop_mask in itertools.product([False, True], repeat=3):
+        dropped = [sid for sid, fl in zip(["S1", "S2", "S3"], drop_mask) if fl]
+        key = "+".join(dropped) if dropped else "none"
+        m1 = r1["rigorous"] if drop_mask[0] else g1
+        m2 = r2["rigorous"] if drop_mask[1] else g2
+        m3 = r3["rigorous"] if drop_mask[2] else g3
+        lattice[key] = combine_net(m1, m2, m3)
+
+    v1_names = list(r1["variants"].keys())
+    v2_names = list(r2["variants"].keys())
+    v3_names = list(r3["variants"].keys())
+
+    gold_call = tuple(gold_mem[sl] >= HURDLE_NET_PCT for sl in SLEEVES)
+    cart_flips = 0
+    cart_min_margin = 1e9
+    for n1, n2, n3 in itertools.product(v1_names, v2_names, v3_names):
+        cm = combine_net(r1["variants"][n1], r2["variants"][n2], r3["variants"][n3])
+        cc = tuple(cm[sl] >= HURDLE_NET_PCT for sl in SLEEVES)
+        if cc != gold_call:
+            cart_flips += 1
+        cart_min_margin = min(cart_min_margin, min(abs(cm[sl] - HURDLE_NET_PCT) for sl in SLEEVES))
+
+    n_fam = min(len(v1_names), len(v2_names), len(v3_names))
+    fam_list = [
+        combine_net(r1["variants"][v1_names[i]], r2["variants"][v2_names[i]], r3["variants"][v3_names[i]])
+        for i in range(n_fam)
     ]
-    for b in BOOKS:
-        figures_spec.append({"id": f"A_{b.replace('-', '_')}", "block": "ask", "member": b, "ecf": False})
-    figures_spec.append(_non_member_fig("A_expand_tier_reserve", "ask", "Ask2_expand", ecf=False))
-    figures_spec.append(_non_member_fig("A_pool_net_vm_draw", "ask", "Ask2_net_vm", ecf=False))
-    figures_spec.append(_non_member_fig("A_pool_total_reserve", "ask", "Ask2_total", ecf=True))
+
+    over_m_s1 = combine_net(r1["over"], g2, g3)
+    over_m_s2 = combine_net(g1, r2["over"], g3)
+    over_m_s3 = combine_net(g1, g2, r3["over"])
+
+    gen_s1 = {sl: 0.70 * r1["direct"][sl] + 0.30 * g1[sl] for sl in SLEEVES}
+    gen_s2 = {sl: 0.65 * r2["direct"][sl] + 0.35 * g2[sl] for sl in SLEEVES}
+    gen_s3 = {sl: 0.70 * r3["direct"][sl] + 0.30 * g3[sl] for sl in SLEEVES}
+    gen_mem = combine_net(gen_s1, gen_s2, gen_s3)
+
+    hedge_s1 = {sl: 0.50 * r1["rigorous"][sl] + 0.50 * g1[sl] for sl in SLEEVES}
+    hedge_s2 = {sl: 0.50 * r2["rigorous"][sl] + 0.50 * g2[sl] for sl in SLEEVES}
+    hedge_s3 = {sl: 0.50 * r3["rigorous"][sl] + 0.50 * g3[sl] for sl in SLEEVES}
+    hedge_mem = combine_net(hedge_s1, hedge_s2, hedge_s3)
+
+    hedge_40 = combine_net(
+        {sl: 0.60 * r1["rigorous"][sl] + 0.40 * g1[sl] for sl in SLEEVES},
+        {sl: 0.60 * r2["rigorous"][sl] + 0.40 * g2[sl] for sl in SLEEVES},
+        {sl: 0.60 * r3["rigorous"][sl] + 0.40 * g3[sl] for sl in SLEEVES},
+    )
+    hedge_60 = combine_net(
+        {sl: 0.40 * r1["rigorous"][sl] + 0.60 * g1[sl] for sl in SLEEVES},
+        {sl: 0.40 * r2["rigorous"][sl] + 0.60 * g2[sl] for sl in SLEEVES},
+        {sl: 0.40 * r3["rigorous"][sl] + 0.60 * g3[sl] for sl in SLEEVES},
+    )
+    cut_mem = combine_net(r1["cutoff"], r2["cutoff"], r3["cutoff"])
+
+    f1, f2, f3 = r1["f1"], r2["f2"], r3["f3"]
+    def comp_ratio(k):
+        return float((f1[k] / f1["golden"] + f2[k] / f2["golden"] + f3[k] / f3["golden"]) / 3.0)
+
+    def make_step_fig(fid, step_name, extract_fn, g_map, fam_maps, rig_map, dir_map, gen_map, hedge_map, cut_map, sid, pad_floor=0.15):
+        g_val = extract_fn(g_map)
+        vs = [extract_fn(m) for m in fam_maps]
+        lo, hi = min(vs + [g_val]), max(vs + [g_val])
+        pad = max(0.25 * (hi - lo), pad_floor)
+        blo = round(lo - pad, 3)
+        bhi = round(hi + pad, 3)
+        lat_vals = {}
+        for drop_mask in itertools.product([False, True], repeat=3):
+            dropped = [s for s, fl in zip(["S1", "S2", "S3"], drop_mask) if fl]
+            key = "+".join(dropped) if dropped else "none"
+            lat_vals[key] = extract_fn(rig_map) if (sid in dropped) else g_val
+        route_vals = {
+            "direct": extract_fn(dir_map),
+            "rigorous": extract_fn(rig_map),
+            "generous": extract_fn(gen_map),
+            "hedge": extract_fn(hedge_map),
+            "cutoff": extract_fn(cut_map),
+        }
+        return {
+            "id": fid,
+            "step": step_name,
+            "golden": g_val,
+            "band": [blo, bhi],
+            "family": vs,
+            "lattice": lat_vals,
+            "routes": route_vals,
+        }
+
+    v1_maps = list(r1["variants"].values())
+    v2_maps = list(r2["variants"].values())
+    v3_maps = list(r3["variants"].values())
+
+    def avg_all(m):
+        return float(np.mean([m[sl] for sl in SLEEVES]))
+
+    figures = [
+        make_step_fig("S1_NORD_alpha_pct", "Step1", lambda m: m["NORD-MOM"], g1, v1_maps, r1["rigorous"], r1["direct"], gen_s1, hedge_s1, r1["cutoff"], "S1", 0.25),
+        make_step_fig("S1_OREN_alpha_pct", "Step1", lambda m: m["OREN-VAL"], g1, v1_maps, r1["rigorous"], r1["direct"], gen_s1, hedge_s1, r1["cutoff"], "S1", 0.25),
+        make_step_fig("S2_SKAG_exec_pct", "Step2", lambda m: m["SKAG-REV"], g2, v2_maps, r2["rigorous"], r2["direct"], gen_s2, hedge_s2, r2["cutoff"], "S2", 0.25),
+        make_step_fig("S2_KATT_exec_pct", "Step2", lambda m: m["KATT-VOL"], g2, v2_maps, r2["rigorous"], r2["direct"], gen_s2, hedge_s2, r2["cutoff"], "S2", 0.20),
+        make_step_fig("S3_BALT_borrow_pct", "Step3", lambda m: m["BALT-CAR"], g3, v3_maps, r3["rigorous"], r3["direct"], gen_s3, hedge_s3, r3["cutoff"], "S3", 0.20),
+        make_step_fig("S3_PORT_avg_borrow_pct", "Step3", avg_all, g3, v3_maps, r3["rigorous"], r3["direct"], gen_s3, hedge_s3, r3["cutoff"], "S3", 0.08),
+    ]
 
     spec = {
         "task": "ag_task1",
-        "v4_hardened": True,
+        "rubric": "v6",
         "call": "lines",
-        "members": members_spec,
-        "stumps": stumps_spec,
-        "lattice": lattice_spec,
+        "members": {
+            sl: {
+                "lines": [HURDLE_NET_PCT],
+                "truth": truth_mem[sl],
+                "golden": gold_mem[sl],
+                "family": [fm[sl] for fm in fam_list],
+                "routes": {
+                    "direct": dir_mem[sl],
+                    "rigorous": rig_mem[sl],
+                },
+            }
+            for sl in SLEEVES
+        },
+        "stumps": {
+            "S1": {
+                "axis": "who",
+                "opens": "NORD-MOM",
+                "said_out_loud": "Each sleeve's 2026 champion was selected by maximizing 2017-2026 annualized gross return over M_s correlated candidate configurations, inflating low-correlation high-M grids (NORD-MOM) while high-correlation grids (OREN-VAL) retain genuine alpha.",
+                "steps_left": 4,
+                "precedents": ["L13", "L14", "L39"],
+                "sides": {"over": over_m_s1},
+                "one_fact_shortcut": {
+                    "members": combine_net(r1["ofs"], g2, g3),
+                    "figures": {
+                        "S1_NORD_alpha_pct": r1["ofs"]["NORD-MOM"],
+                        "S1_OREN_alpha_pct": r1["ofs"]["OREN-VAL"],
+                    },
+                },
+            },
+            "S2": {
+                "axis": "what",
+                "opens": "SKAG-REV",
+                "said_out_loud": "Smart-router participation throttling during toxic liquidity days attenuates observational slippage regressions until instrumented with external LP capital flows, and production EUR 250M execution drag scales concavely with square-root participation integrated notional-weighted over skewed clips.",
+                "steps_left": 4,
+                "precedents": ["L17", "L64", "L82"],
+                "sides": {"over": over_m_s2},
+                "one_fact_shortcut": {
+                    "members": combine_net(g1, r2["ofs"], g3),
+                    "figures": {
+                        "S2_SKAG_exec_pct": r2["ofs"]["SKAG-REV"],
+                        "S2_KATT_exec_pct": r2["ofs"]["KATT-VOL"],
+                    },
+                },
+            },
+            "S3": {
+                "axis": "against",
+                "opens": "BALT-CAR",
+                "said_out_loud": "Deploying EUR 250M pushes crowded mid-cap short baskets across the ~78% prime-broker lendable-supply specialness cliff where mandatory recalls censor ongoing borrow invoices and generate steep forced buy-in losses.",
+                "steps_left": 4,
+                "precedents": ["L21", "L03", "L118"],
+                "sides": {"over": over_m_s3},
+                "one_fact_shortcut": {
+                    "members": combine_net(g1, g2, r3["ofs"]),
+                    "figures": {
+                        "S3_BALT_borrow_pct": r3["ofs"]["BALT-CAR"],
+                        "S3_PORT_avg_borrow_pct": avg_all(r3["ofs"]),
+                    },
+                },
+            },
+        },
+        "steps": {
+            "Step1": {"title": "Selection-Adjusted 2027 Gross Active Return (%)", "stumps": ["S1"], "share": 25.0},
+            "Step2": {"title": "Causal EUR 250M Execution & Market-Impact Drag (%)", "stumps": ["S2"], "share": 25.0},
+            "Step3": {"title": "Post-Footprint Short-Borrow & Recall Buy-In Drag (%)", "stumps": ["S3"], "share": 25.0},
+        },
+        "figures": figures,
+        "lattice": lattice,
         "falsification": {
-            "check": (
-                "Three native-unit 2026 out-of-regime residual checks (zero 2027 target observed): "
-                "F1 high-volatility 15:00 treasury snapshot RMSE (CHF M); "
-                "F2 mini-stress week high-wrong-way bond haircut RMSE (pp); "
-                "F3 tight-headroom / high-demand daily omnibus offset RMSE (pp)."
-            ),
+            "check": "Composite native-unit out-of-time falsification across 5-block OOS selected-champion excess return (F1), 2026 exogenous LP-flow-bin slippage (F2), and 2026 high-utilization total borrow+recall cost bins (F3)",
             "observes_target": False,
             "truth": 0.0,
-            "golden": fal_g,
-            "rivals": fal_rivals,
+            "golden": 1.00,
+            "rivals": {
+                "direct": comp_ratio("direct"),
+                "rigorous": comp_ratio("rigorous"),
+                "ofs": comp_ratio("ofs"),
+                "over": comp_ratio("over"),
+                "cutoff": comp_ratio("cutoff"),
+            },
         },
-        "run_routes": run_routes_spec,
-        "figures": figures_spec,
+        "run_routes": {
+            "generous": gen_mem,
+            "calibrated": {"none": "Zero shipped files observe 2027 live returns, 2027 EUR 250M executions, or 2027 post-footprint short-loan charges; all validation checks are historical out-of-time diagnostics."},
+            "hedge": hedge_mem,
+            "hedge:40_60": hedge_40,
+            "hedge:60_40": hedge_60,
+            "cutoff": cut_mem,
+            "cutoff:indep_dsr_lin_iv": combine_net(r1["over"], r2["over"], g3),
+        },
     }
 
-    diag = {
-        "data": data,
-        "truth_asm": truth_asm,
-        "gold_asm": gold_asm,
-        "direct_asm": direct_asm,
-        "rigorous_asm": rigorous_asm,
-        "generous_asm": generous_asm,
-        "hedge_asm": hedge_asm,
-        "cutoff_asm": cutoff_asm,
-        "lattice_asm": lattice_asm,
-        "over": {"S1": over_s1, "S2": over_s2, "S3": over_s3},
-        "ofs": {"S1": ofs_s1, "S2": ofs_s2, "S3": ofs_s3},
-        "s1_par": s1_par, "s2_par": s2_par, "s3_par": s3_par,
-        "d_g": d_g, "h_g": h_g, "th_g": th_g,
-        "fal_detail": fal_detail,
-        "variants": variants,
-    }
-    return spec, diag
+    print("=== STEP COMPONENT TABLE (TRUTH / GOLDEN / DIRECT / RIGOROUS / OFS / CUTOFF / OVER) ===")
+    for label, tr_m, res_m in [
+        ("S1 Gross Alpha (%)", s1_t, r1),
+        ("S2 Exec Drag (%)", s2_t, r2),
+        ("S3 Borrow+Recall Drag (%)", s3_t, r3),
+    ]:
+        print(f"\n-- {label} --")
+        for sl in SLEEVES:
+            vs = [v[sl] for v in res_m["variants"].values()]
+            sp = max(abs(x - res_m["golden"][sl]) for x in vs)
+            print(
+                f"  {sl:10s} truth={tr_m[sl]:6.2f}  gold={res_m['golden'][sl]:6.2f} (+-{sp:4.2f})  "
+                f"dir={res_m['direct'][sl]:6.2f}  rig={res_m['rigorous'][sl]:6.2f}  "
+                f"ofs={res_m['ofs'][sl]:6.2f}  cut={res_m['cutoff'][sl]:6.2f}  over={res_m['over'][sl]:6.2f}"
+            )
 
+    print("\n=== NET 2027 ACTIVE RETURN (%) vs 4.50% HURDLE ===")
+    for sl in SLEEVES:
+        call_g = "APPROVE" if gold_mem[sl] >= HURDLE_NET_PCT else "HOLD"
+        print(
+            f"  {sl:10s} truth={truth_mem[sl]:6.2f}  gold={gold_mem[sl]:6.2f} ({call_g:7s}, margin={gold_mem[sl]-HURDLE_NET_PCT:+5.2f})  "
+            f"dir={dir_mem[sl]:6.2f}  rig={rig_mem[sl]:6.2f}  "
+            f"ofsS1={combine_net(r1['ofs'], g2, g3)[sl]:6.2f}  "
+            f"ofsS2={combine_net(g1, r2['ofs'], g3)[sl]:6.2f}  "
+            f"ofsS3={combine_net(g1, g2, r3['ofs'])[sl]:6.2f}"
+        )
 
-def run_forcing_perturbations(diag):
-    """Test +/-20% perturbations on each of the 3 fitted mechanisms; confirm call holds."""
-    d_g, h_g, th_g = diag["d_g"], diag["h_g"], diag["th_g"]
-    def _tiers(m):
-        return {b: (2 if m[b] >= TIER_LINES[1] else (1 if m[b] >= TIER_LINES[0] else 0)) for b in BOOKS}
-    g_tiers = _tiers(diag["gold_asm"]["members"])
-    out = []
-    # Perturb each mechanism's fitted stress premium (+/-20%)
-    for name, idx in [("S1_intraday_draw", 1), ("S2_haircut_gap", 2), ("S3_cross_margin_offset", 3)]:
-        for delta in (-0.20, 0.20):
-            mult = 1.0 + delta
-            d_p = {b: d_g[b] * mult for b in BOOKS} if idx == 1 else d_g
-            h_p = {b: h_g[b] * mult for b in BOOKS} if idx == 2 else h_g
-            th_p = {b: min(0.85, max(0.01, th_g[b] * mult)) for b in BOOKS} if idx == 3 else th_g
-            asm = assemble(d_p, h_p, th_p)
-            t = _tiers(asm["members"])
-            out.append({
-                "input": f"{name}_{int(round(delta * 100)):+d}pct",
-                "holds": t == g_tiers,
-                "tiers": t,
-            })
-    return out
+    print("\n=== FALSIFICATION DIAGNOSTICS (F1 / F2 / F3) ===")
+    for nm, fd in [
+        ("F1 (5-block OOS selected-champion excess MAE pp)", f1),
+        ("F2 (2026 exogenous LP-flow-bin IS MAE bps)", f2),
+        ("F3 (2026 high-util borrow+recall bin MAE pp)", f3),
+    ]:
+        print(f"  {nm}: " + ", ".join(f"{k}={v:.3f} ({v/fd['golden']:.2f}x)" for k, v in fd.items()))
+    print(f"  Composite ratios: direct={comp_ratio('direct'):.2f}x, rigorous={comp_ratio('rigorous'):.2f}x, ofs={comp_ratio('ofs'):.2f}x, over={comp_ratio('over'):.2f}x, cutoff={comp_ratio('cutoff'):.2f}x")
+
+    n_cart = len(v1_names) * len(v2_names) * len(v3_names)
+    sp_by_sl = {sl: max(abs(fm[sl] - gold_mem[sl]) for fm in fam_list) for sl in SLEEVES}
+    min_g_margin = min(abs(gold_mem[sl] - HURDLE_NET_PCT) for sl in SLEEVES)
+    min_ratio = min(abs(gold_mem[sl] - HURDLE_NET_PCT) / max(1e-9, sp_by_sl[sl]) for sl in SLEEVES)
+    max_sp = max(sp_by_sl.values())
+    print(f"\n=== FULL CARTESIAN BATTERY ({len(v1_names)}x{len(v2_names)}x{len(v3_names)} = {n_cart} COMBOS) ===")
+    print(f"  Min golden margin to 4.50%: {min_g_margin:.3f} pp; min per-sleeve margin/spread = {min_ratio:.2f}x (max spread {max_sp:.3f} pp)")
+    print(f"  Cartesian flips: {cart_flips} / {n_cart}, min Cartesian margin = {cart_min_margin:.3f} pp")
+    print(f"  Step 2 golden structural params: c0={r2['params'][0]:.3f}, Y={r2['params'][1]:.3f}, delta={r2['params'][2]:.3f} (truth: {S2_C0}, {S2_Y}, {S2_DELTA})")
+
+    print("\n=== ae23e84 MULTI-UNIT SCALAR SETTING-GRID GUARD ===")
+    grid_scales = np.linspace(0.25, 2.50, 451)
+    def check_grid(label, base_map, g_map, fam_maps, sls):
+        bands = {}
+        for sl in sls:
+            vs = [m[sl] for m in fam_maps]
+            lo, hi = min(vs + [g_map[sl]]), max(vs + [g_map[sl]])
+            pad = max(0.25 * (hi - lo), 0.20)
+            bands[sl] = (lo - pad, hi + pad)
+        max_in = max(
+            sum(1 for sl in sls if bands[sl][0] <= sc * base_map[sl] <= bands[sl][1])
+            for sc in grid_scales
+        )
+        print(f"  {label:28s}: max_in = {max_in} / {len(sls)}  ({'PASS' if max_in <= 1 else 'FAIL'})")
+        return max_in
+
+    ae_ok = True
+    for lbl, rm, gm, fm, sls in [
+        ("S1_direct_scale", r1["direct"], g1, v1_maps, ["NORD-MOM", "OREN-VAL"]),
+        ("S1_rigorous_scale", r1["rigorous"], g1, v1_maps, ["NORD-MOM", "OREN-VAL"]),
+        ("S1_ofs_indepDSR_scale", r1["ofs"], g1, v1_maps, ["NORD-MOM", "OREN-VAL"]),
+        ("S1_cutoff_top5_scale", r1["cutoff"], g1, v1_maps, ["NORD-MOM", "OREN-VAL"]),
+        ("S2_direct_scale", r2["direct"], g2, v2_maps, ["SKAG-REV", "KATT-VOL"]),
+        ("S2_rigorous_OLS_scale", r2["rigorous"], g2, v2_maps, ["SKAG-REV", "KATT-VOL"]),
+        ("S2_ofs_linIV_scale", r2["ofs"], g2, v2_maps, ["SKAG-REV", "KATT-VOL"]),
+        ("S2_cutoff_eqw_scale", r2["cutoff"], g2, v2_maps, ["SKAG-REV", "KATT-VOL"]),
+        ("S3_direct_pilot_scale", r3["direct"], g3, v3_maps, ["BALT-CAR", "JYLL-QUAL"]),
+        ("S3_rigorous_invOnly_scale", r3["rigorous"], g3, v3_maps, ["BALT-CAR", "JYLL-QUAL"]),
+        ("S3_ofs_flatRec_scale", r3["ofs"], g3, v3_maps, ["BALT-CAR", "JYLL-QUAL"]),
+        ("S3_cutoff_linU_scale", r3["cutoff"], g3, v3_maps, ["BALT-CAR", "JYLL-QUAL"]),
+    ]:
+        ae_ok &= (check_grid(lbl, rm, gm, fm, sls) <= 1)
+    print(f"  ae23e84 guard overall: {'PASS' if ae_ok else 'FAIL'}\n")
+
+    rc = corelib.run(spec)
+    audit_ok = (rc == 0 and cart_flips == 0 and ae_ok and min_ratio >= 2.5 and cart_min_margin >= 0.90)
+    print(f"AUDIT {'PASS' if audit_ok else 'FAIL'}  cart_flips={cart_flips}, min_margin/spread={min_ratio:.2f}x, min_cart_margin={cart_min_margin:.3f}pp, ae23e84={'PASS' if ae_ok else 'FAIL'}")
+    sys.exit(0 if audit_ok else 1)
 
 
 if __name__ == "__main__":
-    spec, diag = build_spec(SEED)
-    print(f"=== ag_task1 Core Diagnostic (Seed {SEED}) ===")
-    g, t, d, r = diag["gold_asm"], diag["truth_asm"], diag["direct_asm"], diag["rigorous_asm"]
-    print(f"{'Book':10s} {'Truth':>7s} {'Golden':>7s} {'D_gross':>7s} {'Theta%':>7s} {'H_gap':>7s} | {'Direct':>7s} {'Rigor':>7s} {'Gen':>7s} {'Cut':>7s}")
-    for b in BOOKS:
-        print(
-            f"{b:10s} {t['members'][b]:7.2f} {g['members'][b]:7.2f} "
-            f"{diag['d_g'][b]:7.2f} {diag['th_g'][b]*100:6.2f}% {diag['h_g'][b]:7.2f} | "
-            f"{d['members'][b]:7.2f} {r['members'][b]:7.2f} "
-            f"{diag['generous_asm']['members'][b]:7.2f} {diag['cutoff_asm']['members'][b]:7.2f}"
-        )
-    print(
-        f"Components: C1={g['C1_intraday_draw_2027']:.2f}M  "
-        f"C2={g['C2_haircut_gap_2027']:.2f}M  "
-        f"C3={g['C3_cross_margin_offset_pct']:.2f}%  "
-        f"Total={g['A_pool_total_reserve']:.2f}M  Expand={g['A_expand_tier_reserve']:.2f}M"
-    )
-    print("Falsification (composite, F1 CHF M, F2 pp, F3 pp):")
-    for k, (sc, parts) in diag["fal_detail"].items():
-        print(f"  {k:12s}: {sc:6.2f}x  (F1={parts[0]:.3f}, F2={parts[1]:.3f}, F3={parts[2]:.3f})")
-    print("Over-corrections:")
-    for s in ("S1", "S2", "S3"):
-        print(f"  OVER_{s}: " + " ".join(f"{b}={diag['over'][s]['members'][b]:.1f}" for b in BOOKS))
-    print("One-fact shortcuts:")
-    for s in ("S1", "S2", "S3"):
-        print(f"  OFS_{s}:  " + " ".join(f"{b}={diag['ofs'][s]['members'][b]:.1f}" for b in BOOKS))
-    print("Perturbations (+/-20%):")
-    for pt in run_forcing_perturbations(diag):
-        print(f"  {pt['input']:28s}: holds={pt['holds']}")
-    sys.exit(corelib.run(spec))
+    main()

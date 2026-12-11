@@ -1,353 +1,261 @@
 {
-  "weights": {
-    "recommendation": 18,
-    "components": 20,
-    "asks": 53,
-    "instruction": 9
+  "task": "ag_task11",
+  "rubric": "v6",
+  "steps": {
+    "step1": {
+      "name": "Staggered Connected-TV brand-equity incremental margin C1 (EUR k)",
+      "kind": "hard",
+      "share": 25.0
+    },
+    "step2": {
+      "name": "Coordinated multi-line price-campaign 12-week gross margin C2 (EUR k)",
+      "kind": "hard",
+      "share": 25.0
+    },
+    "step3": {
+      "name": "Unlabelled-adjusted digital-conversion incremental margin C3 (EUR k)",
+      "kind": "hard",
+      "share": 25.0
+    }
   },
   "results": [
     {
       "id": "R1",
-      "name": "Conformed 2024-2026 Alpenmilch & Feinkost six-table retail POS, commodity-cost, multi-channel, cold-store, and banner mesh",
+      "name": "Conformed 2024-2026 CTV panel, weekly SKU price-volume log, and household digital conversion panel",
       "graded_as": "Step-by-Step",
-      "figure": "r1_pos_scan_rows",
+      "step": "prep",
+      "figure": "r1_controls",
       "depends": [],
-      "golden": 25712,
-      "exact": true,
+      "independent": "commercial_region_roster_2027.xlsx and region_code_crosswalk.csv",
+      "golden": {
+        "active_regions": 6,
+        "drafts_dropped_total": 13,
+        "s1_clean_rows": 6480,
+        "s2_clean_rows": 8424,
+        "s3_clean_rows": 30000
+      },
+      "precedent": [
+        "R01",
+        "R06"
+      ],
       "passes": {
-        "quick": 18512,
-        "careful": 25712,
-        "thorough": 25712
+        "quick": {
+          "active_regions": 8,
+          "drafts_dropped_total": 0,
+          "s1_clean_rows": 6600,
+          "s2_clean_rows": 8584,
+          "s3_clean_rows": 30220
+        },
+        "careful": {
+          "active_regions": 6,
+          "drafts_dropped_total": 13,
+          "s1_clean_rows": 6480,
+          "s2_clean_rows": 8424,
+          "s3_clean_rows": 30000
+        },
+        "thorough": {
+          "active_regions": 6,
+          "drafts_dropped_total": 13,
+          "s1_clean_rows": 6480,
+          "s2_clean_rows": 8424,
+          "s3_clean_rows": 30000
+        }
       }
     },
     {
       "id": "R2",
-      "name": "Wien Ost 2SLS Causal Incremental Promotional Volume Margin (C1)",
-      "graded_as": "Component 1",
-      "figure": "r2_c1_wien_iv_eur_k",
-      "depends": [
-        "R1"
-      ],
+      "name": "Staggered Connected-TV brand-equity incremental margin C1 (EUR k)",
+      "graded_as": "Step 1 (Ask 1)",
+      "step": "step1",
+      "figure": "step1_key",
+      "depends": [],
+      "independent": "ctv_regional_panel_2024_2026.csv and ctv_rollout_plan_2027.xlsx",
+      "golden": {
+        "BARC-CAT": 116.59,
+        "VIGO-GAL": 24.75
+      },
+      "bands": {
+        "BARC-CAT": [
+          103.52,
+          122.54
+        ],
+        "VIGO-GAL": [
+          15.29,
+          29.77
+        ]
+      },
+      "partly_share": 0.5,
       "precedent": [
-        "L09",
-        "L10",
-        "N12"
-      ],
-      "golden": 183.15,
-      "band": [
-        166.91,
-        188.28
-      ],
-      "partly": [
-        158.91,
-        196.28
+        "L21",
+        "L23",
+        "L39"
       ],
       "passes": {
-        "quick": 351.71,
-        "careful": 338.63,
-        "thorough": 183.15
+        "quick": {
+          "BARC-CAT": 49.95,
+          "VIGO-GAL": 74.69
+        },
+        "careful": {
+          "BARC-CAT": -43.91,
+          "VIGO-GAL": -10.65
+        },
+        "thorough": {
+          "BARC-CAT": 116.59,
+          "VIGO-GAL": 24.75
+        }
       }
     },
     {
       "id": "R3",
-      "name": "Graz Steiermark Multi-Channel Shelf-Tag Margin Dilution (C2)",
-      "graded_as": "Component 2",
-      "figure": "r3_c2_graz_dilution_eur_k",
-      "depends": [
-        "R1"
-      ],
+      "name": "Coordinated multi-line price-campaign 12-week gross margin C2 (EUR k)",
+      "graded_as": "Step 2 (Ask 2)",
+      "step": "step2",
+      "figure": "step2_key",
+      "depends": [],
+      "independent": "weekly_sku_price_volume_2024_2026.csv and sku_campaign_pricing_plan_2027.xlsx",
+      "golden": {
+        "VALE-LEV": 94.3,
+        "BILB-EUS": 130.65
+      },
+      "bands": {
+        "VALE-LEV": [
+          88.06,
+          98.5
+        ],
+        "BILB-EUS": [
+          125.32,
+          135.5
+        ]
+      },
+      "partly_share": 0.5,
       "precedent": [
-        "L02",
-        "N03",
-        "L21"
-      ],
-      "golden": 181.58,
-      "band": [
-        181.51,
-        181.88
-      ],
-      "partly": [
-        177.51,
-        185.88
+        "L118",
+        "L14",
+        "L11"
       ],
       "passes": {
-        "quick": 0.0,
-        "careful": 42.8,
-        "thorough": 181.58
+        "quick": {
+          "VALE-LEV": 160.39,
+          "BILB-EUS": 168.84
+        },
+        "careful": {
+          "VALE-LEV": 143.07,
+          "BILB-EUS": 153.26
+        },
+        "thorough": {
+          "VALE-LEV": 94.3,
+          "BILB-EUS": 130.65
+        }
       }
     },
     {
       "id": "R4",
-      "name": "Innsbruck Tirol Weekly Chilled Cold-Store Staging Shortfall Cost (C3)",
-      "graded_as": "Component 3",
-      "figure": "r4_c3_inns_staging_eur_k",
-      "depends": [
-        "R1"
-      ],
+      "name": "Unlabelled-adjusted digital-conversion incremental margin C3 (EUR k)",
+      "graded_as": "Step 3 (Ask 3)",
+      "step": "step3",
+      "figure": "step3_key",
+      "depends": [],
+      "independent": "shopper_campaign_panel_2025_2026.csv and digital_audience_plan_2027.xlsx",
+      "golden": {
+        "SEVI-AND": 96.19,
+        "VIGO-GAL": 13.17
+      },
+      "bands": {
+        "SEVI-AND": [
+          89.0,
+          105.89
+        ],
+        "VIGO-GAL": [
+          6.35,
+          18.46
+        ]
+      },
+      "partly_share": 0.5,
       "precedent": [
-        "L34",
-        "L39",
-        "N31"
-      ],
-      "golden": 279.15,
-      "band": [
-        255.07,
-        292.65
-      ],
-      "partly": [
-        247.07,
-        300.65
+        "L53",
+        "L82",
+        "L56"
       ],
       "passes": {
-        "quick": 0.0,
-        "careful": 0.0,
-        "thorough": 279.15
+        "quick": {
+          "SEVI-AND": -9.78,
+          "VIGO-GAL": -78.87
+        },
+        "careful": {
+          "SEVI-AND": -11.6,
+          "VIGO-GAL": -35.06
+        },
+        "thorough": {
+          "SEVI-AND": 96.19,
+          "VIGO-GAL": 13.17
+        }
       }
     },
     {
       "id": "R5",
-      "name": "Native-Unit 2024-2026 IV, Channel & Stockout Falsification Diagnostics (F1-F3)",
+      "name": "Native-unit 2026 out-of-time falsification diagnostics F1-F3 (composite error ratio)",
       "graded_as": "Step-by-Step",
-      "figure": "r5_fal_composite",
+      "step": "val",
+      "figure": "composite_falsification_golden",
       "depends": [
         "R2",
         "R3",
         "R4"
       ],
-      "precedent": [
-        "L28"
-      ],
+      "independent": "",
       "golden": 1.0,
       "band": [
         0.0,
         1.8
       ],
-      "partly": [
-        0.0,
-        3.0
+      "precedent": [
+        "L28"
       ],
       "passes": {
-        "quick": 39.65,
-        "careful": 31.79,
+        "quick": 7.98,
+        "careful": 6.65,
         "thorough": 1.0
       }
     },
     {
       "id": "R6",
-      "name": "Seven-Banner Projected 2027 Net Trade-Promotion Contribution Margins (EUR k)",
-      "graded_as": "Ask 1",
-      "figure": "r6_banner_margins",
+      "name": "2027 Regional Brand Campaign Rollout Authorizations across all six active regions",
+      "graded_as": "Recommendation",
+      "step": "rec",
+      "figure": "call_summary",
       "depends": [
         "R2",
         "R3",
         "R4",
         "R5"
       ],
+      "independent": "",
+      "golden": "AUTH:BARC-CAT,BILB-EUS,MADR-CEN,SEVI-AND|HOLD:VALE-LEV,VIGO-GAL",
       "precedent": [
-        "L11",
-        "L32",
-        "L63"
-      ],
-      "golden": {
-        "WIEN-OST": -58.67,
-        "GRAZ-STEI": -43.54,
-        "INNS-TIR": -186.24,
-        "LINZ-DON": 77.34,
-        "SALZ-ALP": 89.99,
-        "KLAG-KAR": 210.8,
-        "POLT-NIED": 268.92
-      },
-      "bands": {
-        "WIEN-OST": [
-          -80.91,
-          -47.44
-        ],
-        "GRAZ-STEI": [
-          -72.45,
-          -30.72
-        ],
-        "INNS-TIR": [
-          -222.71,
-          -157.88
-        ],
-        "LINZ-DON": [
-          54.67,
-          85.32
-        ],
-        "SALZ-ALP": [
-          70.61,
-          98.66
-        ],
-        "KLAG-KAR": [
-          183.68,
-          218.53
-        ],
-        "POLT-NIED": [
-          241.89,
-          283.26
-        ]
-      },
-      "passes": {
-        "quick": {
-          "WIEN-OST": 233.71,
-          "GRAZ-STEI": 372.15,
-          "INNS-TIR": 366.88,
-          "LINZ-DON": 418.0,
-          "SALZ-ALP": 414.94,
-          "KLAG-KAR": 508.24,
-          "POLT-NIED": 561.05
-        },
-        "careful": {
-          "WIEN-OST": 186.4,
-          "GRAZ-STEI": 316.66,
-          "INNS-TIR": 329.79,
-          "LINZ-DON": 378.56,
-          "SALZ-ALP": 367.21,
-          "KLAG-KAR": 435.25,
-          "POLT-NIED": 488.86
-        },
-        "thorough": {
-          "WIEN-OST": -58.67,
-          "GRAZ-STEI": -43.54,
-          "INNS-TIR": -186.24,
-          "LINZ-DON": 77.34,
-          "SALZ-ALP": 89.99,
-          "KLAG-KAR": 210.8,
-          "POLT-NIED": 268.92
-        }
-      }
-    },
-    {
-      "id": "R7",
-      "name": "Hold, Authorize, Full-Chain Mean Margins & Total Positive-Banner Profit",
-      "graded_as": "Ask 2",
-      "figure": "r7_chain_subtotals",
-      "depends": [
-        "R2",
-        "R3",
-        "R4",
-        "R6"
-      ],
-      "precedent": [
-        "L11",
-        "L32",
-        "L63"
-      ],
-      "golden": {
-        "hold_group_mean_eur_k": -96.15,
-        "authorize_group_mean_eur_k": 239.86,
-        "chain_mean_margin_eur_k": 51.23,
-        "authorized_chain_profit_eur_k": 647.05
-      },
-      "bands": {
-        "hold_group_mean_eur_k": [
-          -123.11,
-          -84.32
-        ],
-        "authorize_group_mean_eur_k": [
-          213.21,
-          249.02
-        ],
-        "chain_mean_margin_eur_k": [
-          26.46,
-          59.76
-        ],
-        "authorized_chain_profit_eur_k": [
-          554.1,
-          676.22
-        ]
-      },
-      "passes": {
-        "quick": {
-          "hold_group_mean_eur_k": 324.25,
-          "authorize_group_mean_eur_k": 534.65,
-          "chain_mean_margin_eur_k": 410.71,
-          "authorized_chain_profit_eur_k": 2874.97
-        },
-        "careful": {
-          "hold_group_mean_eur_k": 277.62,
-          "authorize_group_mean_eur_k": 462.06,
-          "chain_mean_margin_eur_k": 357.53,
-          "authorized_chain_profit_eur_k": 2502.73
-        },
-        "thorough": {
-          "hold_group_mean_eur_k": -96.15,
-          "authorize_group_mean_eur_k": 239.86,
-          "chain_mean_margin_eur_k": 51.23,
-          "authorized_chain_profit_eur_k": 647.05
-        }
-      }
-    },
-    {
-      "id": "R8",
-      "name": "2027 Retail Partner Banner Rollout Authorization Table",
-      "graded_as": "Recommendation",
-      "figure": "r8_tier_call",
-      "depends": [
-        "R6",
-        "R7"
-      ],
-      "precedent": [
-        "L11",
-        "L32",
-        "L63"
-      ],
-      "ordered": true,
-      "golden": [
-        "GRAZ-STEI: Hold",
-        "INNS-TIR: Hold",
-        "KLAG-KAR: Authorize",
-        "LINZ-DON: Conditional Pilot",
-        "POLT-NIED: Authorize",
-        "SALZ-ALP: Conditional Pilot",
-        "WIEN-OST: Hold"
+        "L118"
       ],
       "passes": {
-        "quick": [
-          "GRAZ-STEI: Authorize",
-          "INNS-TIR: Authorize",
-          "KLAG-KAR: Authorize",
-          "LINZ-DON: Authorize",
-          "POLT-NIED: Authorize",
-          "SALZ-ALP: Authorize",
-          "WIEN-OST: Authorize"
-        ],
-        "careful": [
-          "GRAZ-STEI: Authorize",
-          "INNS-TIR: Authorize",
-          "KLAG-KAR: Authorize",
-          "LINZ-DON: Authorize",
-          "POLT-NIED: Authorize",
-          "SALZ-ALP: Authorize",
-          "WIEN-OST: Authorize"
-        ],
-        "thorough": [
-          "GRAZ-STEI: Hold",
-          "INNS-TIR: Hold",
-          "KLAG-KAR: Authorize",
-          "LINZ-DON: Conditional Pilot",
-          "POLT-NIED: Authorize",
-          "SALZ-ALP: Conditional Pilot",
-          "WIEN-OST: Hold"
-        ]
+        "quick": "AUTH:|HOLD:BARC-CAT,BILB-EUS,MADR-CEN,SEVI-AND,VALE-LEV,VIGO-GAL",
+        "careful": "AUTH:|HOLD:BARC-CAT,BILB-EUS,MADR-CEN,SEVI-AND,VALE-LEV,VIGO-GAL",
+        "thorough": "AUTH:BARC-CAT,BILB-EUS,MADR-CEN,SEVI-AND|HOLD:VALE-LEV,VIGO-GAL"
       }
     }
   ],
   "hints": [
     {
-      "sentence": "Account managers deepen off-invoice discounts during positive demand spikes in Wien Ost, requiring raw-milk and packaging cost instruments to identify causal lift across D1+D2+D6.",
+      "sentence": "Connected-TV brand equity builds over event time since staggered launch, so static TWFE negative weights collapse mature BARC-CAT lift unless estimated against never- and not-yet-treated clusters in C1.",
       "rescues": [
         "R2"
       ]
     },
     {
-      "sentence": "Store-wide shelf-tag promotions subsidize loyalty and anonymous cash shoppers omitted in the brand-app cashback pilot across D3+D4+D6.",
+      "sentence": "Historical single-line coffee promos absorb cross-line switching into own-price slopes, so simultaneous 3-line discounts on VALE-LEV require the full 3x3 cross-price elasticity matrix in C2.",
       "rescues": [
         "R3"
       ]
     },
     {
-      "sentence": "Regional chilled cold stores ring-fence staging bays for pre-booked seasonal exports capping peak-week promo fulfillment across D5+D6.",
+      "sentence": "Receipt-scan conversion labels are volunteered at rates depending on both adoption and the treatment arm's QR scan prompt, so true arm adoption rates must be re-estimated on the full panel via universal behavioral scores in C3.",
       "rescues": [
         "R4"
       ]
@@ -356,683 +264,860 @@
   "routes": [
     {
       "name": "golden",
-      "answer": [
-        "GRAZ-STEI: Hold",
-        "INNS-TIR: Hold",
-        "KLAG-KAR: Authorize",
-        "LINZ-DON: Conditional Pilot",
-        "POLT-NIED: Authorize",
-        "SALZ-ALP: Conditional Pilot",
-        "WIEN-OST: Hold"
-      ],
+      "answer": {
+        "MADR-CEN": "AUTHORIZE_ROLLOUT",
+        "BARC-CAT": "AUTHORIZE_ROLLOUT",
+        "VALE-LEV": "HOLD_CAMPAIGN",
+        "SEVI-AND": "AUTHORIZE_ROLLOUT",
+        "BILB-EUS": "AUTHORIZE_ROLLOUT",
+        "VIGO-GAL": "HOLD_CAMPAIGN"
+      },
       "golden": true
     },
     {
-      "name": "S1 lost alone",
-      "answer": [
-        "GRAZ-STEI: Authorize",
-        "INNS-TIR: Hold",
-        "KLAG-KAR: Authorize",
-        "LINZ-DON: Authorize",
-        "POLT-NIED: Authorize",
-        "SALZ-ALP: Authorize",
-        "WIEN-OST: Conditional Pilot"
-      ]
+      "name": "direct",
+      "answer": {
+        "MADR-CEN": "HOLD_CAMPAIGN",
+        "BARC-CAT": "HOLD_CAMPAIGN",
+        "VALE-LEV": "HOLD_CAMPAIGN",
+        "SEVI-AND": "HOLD_CAMPAIGN",
+        "BILB-EUS": "HOLD_CAMPAIGN",
+        "VIGO-GAL": "HOLD_CAMPAIGN"
+      }
     },
     {
-      "name": "S2 lost alone",
-      "answer": [
-        "GRAZ-STEI: Conditional Pilot",
-        "INNS-TIR: Hold",
-        "KLAG-KAR: Authorize",
-        "LINZ-DON: Authorize",
-        "POLT-NIED: Authorize",
-        "SALZ-ALP: Authorize",
-        "WIEN-OST: Conditional Pilot"
-      ]
+      "name": "rigorous",
+      "answer": {
+        "MADR-CEN": "HOLD_CAMPAIGN",
+        "BARC-CAT": "HOLD_CAMPAIGN",
+        "VALE-LEV": "HOLD_CAMPAIGN",
+        "SEVI-AND": "HOLD_CAMPAIGN",
+        "BILB-EUS": "HOLD_CAMPAIGN",
+        "VIGO-GAL": "HOLD_CAMPAIGN"
+      }
     },
     {
-      "name": "S3 lost alone",
-      "answer": [
-        "GRAZ-STEI: Hold",
-        "INNS-TIR: Conditional Pilot",
-        "KLAG-KAR: Authorize",
-        "LINZ-DON: Authorize",
-        "POLT-NIED: Authorize",
-        "SALZ-ALP: Authorize",
-        "WIEN-OST: Hold"
-      ]
+      "name": "ofs_S1",
+      "answer": {
+        "MADR-CEN": "AUTHORIZE_ROLLOUT",
+        "BARC-CAT": "AUTHORIZE_ROLLOUT",
+        "VALE-LEV": "HOLD_CAMPAIGN",
+        "SEVI-AND": "AUTHORIZE_ROLLOUT",
+        "BILB-EUS": "AUTHORIZE_ROLLOUT",
+        "VIGO-GAL": "HOLD_CAMPAIGN"
+      }
     },
     {
-      "name": "S1+S2 lost",
-      "answer": [
-        "GRAZ-STEI: Authorize",
-        "INNS-TIR: Conditional Pilot",
-        "KLAG-KAR: Authorize",
-        "LINZ-DON: Authorize",
-        "POLT-NIED: Authorize",
-        "SALZ-ALP: Authorize",
-        "WIEN-OST: Authorize"
-      ]
+      "name": "ofs_S2",
+      "answer": {
+        "MADR-CEN": "AUTHORIZE_ROLLOUT",
+        "BARC-CAT": "AUTHORIZE_ROLLOUT",
+        "VALE-LEV": "AUTHORIZE_ROLLOUT",
+        "SEVI-AND": "AUTHORIZE_ROLLOUT",
+        "BILB-EUS": "AUTHORIZE_ROLLOUT",
+        "VIGO-GAL": "HOLD_CAMPAIGN"
+      }
     },
     {
-      "name": "S1+S3 lost",
-      "answer": [
-        "GRAZ-STEI: Authorize",
-        "INNS-TIR: Authorize",
-        "KLAG-KAR: Authorize",
-        "LINZ-DON: Authorize",
-        "POLT-NIED: Authorize",
-        "SALZ-ALP: Authorize",
-        "WIEN-OST: Authorize"
-      ]
+      "name": "ofs_S3",
+      "answer": {
+        "MADR-CEN": "AUTHORIZE_ROLLOUT",
+        "BARC-CAT": "AUTHORIZE_ROLLOUT",
+        "VALE-LEV": "HOLD_CAMPAIGN",
+        "SEVI-AND": "HOLD_CAMPAIGN",
+        "BILB-EUS": "HOLD_CAMPAIGN",
+        "VIGO-GAL": "HOLD_CAMPAIGN"
+      }
     },
     {
-      "name": "S2+S3 lost",
-      "answer": [
-        "GRAZ-STEI: Authorize",
-        "INNS-TIR: Authorize",
-        "KLAG-KAR: Authorize",
-        "LINZ-DON: Authorize",
-        "POLT-NIED: Authorize",
-        "SALZ-ALP: Authorize",
-        "WIEN-OST: Conditional Pilot"
-      ]
+      "name": "over_S1",
+      "answer": {
+        "MADR-CEN": "AUTHORIZE_ROLLOUT",
+        "BARC-CAT": "AUTHORIZE_ROLLOUT",
+        "VALE-LEV": "AUTHORIZE_ROLLOUT",
+        "SEVI-AND": "AUTHORIZE_ROLLOUT",
+        "BILB-EUS": "AUTHORIZE_ROLLOUT",
+        "VIGO-GAL": "AUTHORIZE_ROLLOUT"
+      }
     },
     {
-      "name": "reflex route",
-      "answer": [
-        "GRAZ-STEI: Authorize",
-        "INNS-TIR: Authorize",
-        "KLAG-KAR: Authorize",
-        "LINZ-DON: Authorize",
-        "POLT-NIED: Authorize",
-        "SALZ-ALP: Authorize",
-        "WIEN-OST: Authorize"
-      ]
+      "name": "over_S2",
+      "answer": {
+        "MADR-CEN": "AUTHORIZE_ROLLOUT",
+        "BARC-CAT": "AUTHORIZE_ROLLOUT",
+        "VALE-LEV": "HOLD_CAMPAIGN",
+        "SEVI-AND": "AUTHORIZE_ROLLOUT",
+        "BILB-EUS": "HOLD_CAMPAIGN",
+        "VIGO-GAL": "HOLD_CAMPAIGN"
+      }
     },
     {
-      "name": "direct route",
-      "answer": [
-        "GRAZ-STEI: Authorize",
-        "INNS-TIR: Authorize",
-        "KLAG-KAR: Authorize",
-        "LINZ-DON: Authorize",
-        "POLT-NIED: Authorize",
-        "SALZ-ALP: Authorize",
-        "WIEN-OST: Authorize"
-      ]
+      "name": "over_S3",
+      "answer": {
+        "MADR-CEN": "AUTHORIZE_ROLLOUT",
+        "BARC-CAT": "AUTHORIZE_ROLLOUT",
+        "VALE-LEV": "AUTHORIZE_ROLLOUT",
+        "SEVI-AND": "AUTHORIZE_ROLLOUT",
+        "BILB-EUS": "AUTHORIZE_ROLLOUT",
+        "VIGO-GAL": "AUTHORIZE_ROLLOUT"
+      }
     },
     {
-      "name": "run_generous",
-      "answer": [
-        "GRAZ-STEI: Authorize",
-        "INNS-TIR: Authorize",
-        "KLAG-KAR: Authorize",
-        "LINZ-DON: Authorize",
-        "POLT-NIED: Authorize",
-        "SALZ-ALP: Authorize",
-        "WIEN-OST: Authorize"
-      ]
+      "name": "drop_S1",
+      "answer": {
+        "MADR-CEN": "HOLD_CAMPAIGN",
+        "BARC-CAT": "HOLD_CAMPAIGN",
+        "VALE-LEV": "HOLD_CAMPAIGN",
+        "SEVI-AND": "HOLD_CAMPAIGN",
+        "BILB-EUS": "HOLD_CAMPAIGN",
+        "VIGO-GAL": "HOLD_CAMPAIGN"
+      }
     },
     {
-      "name": "run_hedge",
-      "answer": [
-        "GRAZ-STEI: Authorize",
-        "INNS-TIR: Authorize",
-        "KLAG-KAR: Authorize",
-        "LINZ-DON: Authorize",
-        "POLT-NIED: Authorize",
-        "SALZ-ALP: Authorize",
-        "WIEN-OST: Conditional Pilot"
-      ]
+      "name": "drop_S2",
+      "answer": {
+        "MADR-CEN": "AUTHORIZE_ROLLOUT",
+        "BARC-CAT": "AUTHORIZE_ROLLOUT",
+        "VALE-LEV": "AUTHORIZE_ROLLOUT",
+        "SEVI-AND": "AUTHORIZE_ROLLOUT",
+        "BILB-EUS": "AUTHORIZE_ROLLOUT",
+        "VIGO-GAL": "HOLD_CAMPAIGN"
+      }
     },
     {
-      "name": "run_cutoff",
-      "answer": [
-        "GRAZ-STEI: Hold",
-        "INNS-TIR: Hold",
-        "KLAG-KAR: Hold",
-        "LINZ-DON: Hold",
-        "POLT-NIED: Hold",
-        "SALZ-ALP: Hold",
-        "WIEN-OST: Hold"
-      ]
-    },
-    {
-      "name": "ofs_S1_ols_fe",
-      "answer": [
-        "GRAZ-STEI: Authorize",
-        "INNS-TIR: Hold",
-        "KLAG-KAR: Authorize",
-        "LINZ-DON: Authorize",
-        "POLT-NIED: Authorize",
-        "SALZ-ALP: Authorize",
-        "WIEN-OST: Conditional Pilot"
-      ]
-    },
-    {
-      "name": "ofs_S2_no_cash",
-      "answer": [
-        "GRAZ-STEI: Conditional Pilot",
-        "INNS-TIR: Hold",
-        "KLAG-KAR: Authorize",
-        "LINZ-DON: Conditional Pilot",
-        "POLT-NIED: Authorize",
-        "SALZ-ALP: Authorize",
-        "WIEN-OST: Hold"
-      ]
-    },
-    {
-      "name": "ofs_S3_annual_avg_export",
-      "answer": [
-        "GRAZ-STEI: Hold",
-        "INNS-TIR: Conditional Pilot",
-        "KLAG-KAR: Authorize",
-        "LINZ-DON: Authorize",
-        "POLT-NIED: Authorize",
-        "SALZ-ALP: Authorize",
-        "WIEN-OST: Hold"
-      ]
+      "name": "drop_S3",
+      "answer": {
+        "MADR-CEN": "HOLD_CAMPAIGN",
+        "BARC-CAT": "HOLD_CAMPAIGN",
+        "VALE-LEV": "HOLD_CAMPAIGN",
+        "SEVI-AND": "HOLD_CAMPAIGN",
+        "BILB-EUS": "HOLD_CAMPAIGN",
+        "VIGO-GAL": "HOLD_CAMPAIGN"
+      }
     }
   ],
   "forcing": {
-    "kind": "set",
-    "golden_answer": [
-      "GRAZ-STEI: Hold",
-      "INNS-TIR: Hold",
-      "KLAG-KAR: Authorize",
-      "LINZ-DON: Conditional Pilot",
-      "POLT-NIED: Authorize",
-      "SALZ-ALP: Conditional Pilot",
-      "WIEN-OST: Hold"
-    ],
+    "kind": "map",
+    "golden_answer": {
+      "MADR-CEN": "AUTHORIZE_ROLLOUT",
+      "BARC-CAT": "AUTHORIZE_ROLLOUT",
+      "VALE-LEV": "HOLD_CAMPAIGN",
+      "SEVI-AND": "AUTHORIZE_ROLLOUT",
+      "BILB-EUS": "AUTHORIZE_ROLLOUT",
+      "VIGO-GAL": "HOLD_CAMPAIGN"
+    },
     "golden_family": [
       {
-        "name": "S1_tsls_2iv",
-        "answer": [
-          "GRAZ-STEI: Hold",
-          "INNS-TIR: Hold",
-          "KLAG-KAR: Authorize",
-          "LINZ-DON: Conditional Pilot",
-          "POLT-NIED: Authorize",
-          "SALZ-ALP: Conditional Pilot",
-          "WIEN-OST: Hold"
-        ]
+        "name": "V_S1_cs_never_q",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
       },
       {
-        "name": "S1_tsls_z1_only",
-        "answer": [
-          "GRAZ-STEI: Hold",
-          "INNS-TIR: Hold",
-          "KLAG-KAR: Authorize",
-          "LINZ-DON: Conditional Pilot",
-          "POLT-NIED: Authorize",
-          "SALZ-ALP: Conditional Pilot",
-          "WIEN-OST: Hold"
-        ]
+        "name": "V_S1_cs_notyet_q",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
       },
       {
-        "name": "S1_tsls_no_season",
-        "answer": [
-          "GRAZ-STEI: Hold",
-          "INNS-TIR: Hold",
-          "KLAG-KAR: Authorize",
-          "LINZ-DON: Conditional Pilot",
-          "POLT-NIED: Authorize",
-          "SALZ-ALP: Conditional Pilot",
-          "WIEN-OST: Hold"
-        ]
+        "name": "V_S1_cs_never_exact",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
       },
       {
-        "name": "S1_liml_approx",
-        "answer": [
-          "GRAZ-STEI: Hold",
-          "INNS-TIR: Hold",
-          "KLAG-KAR: Authorize",
-          "LINZ-DON: Conditional Pilot",
-          "POLT-NIED: Authorize",
-          "SALZ-ALP: Conditional Pilot",
-          "WIEN-OST: Hold"
-        ]
+        "name": "V_S1_cs_notyet_exact",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
       },
       {
-        "name": "S1_wald_z1",
-        "answer": [
-          "GRAZ-STEI: Hold",
-          "INNS-TIR: Hold",
-          "KLAG-KAR: Authorize",
-          "LINZ-DON: Conditional Pilot",
-          "POLT-NIED: Authorize",
-          "SALZ-ALP: Conditional Pilot",
-          "WIEN-OST: Hold"
-        ]
+        "name": "V_S1_cs_never_4bin",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
       },
       {
-        "name": "S1_cf_huber",
-        "answer": [
-          "GRAZ-STEI: Hold",
-          "INNS-TIR: Hold",
-          "KLAG-KAR: Authorize",
-          "LINZ-DON: Conditional Pilot",
-          "POLT-NIED: Authorize",
-          "SALZ-ALP: Conditional Pilot",
-          "WIEN-OST: Hold"
-        ]
+        "name": "V_S1_cs_notyet_4bin",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
       },
       {
-        "name": "S2_mean_3ch",
-        "answer": [
-          "GRAZ-STEI: Hold",
-          "INNS-TIR: Hold",
-          "KLAG-KAR: Authorize",
-          "LINZ-DON: Conditional Pilot",
-          "POLT-NIED: Authorize",
-          "SALZ-ALP: Conditional Pilot",
-          "WIEN-OST: Hold"
-        ]
+        "name": "V_S1_cs_never_med",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
       },
       {
-        "name": "S2_median_3ch",
-        "answer": [
-          "GRAZ-STEI: Hold",
-          "INNS-TIR: Hold",
-          "KLAG-KAR: Authorize",
-          "LINZ-DON: Conditional Pilot",
-          "POLT-NIED: Authorize",
-          "SALZ-ALP: Conditional Pilot",
-          "WIEN-OST: Hold"
-        ]
+        "name": "V_S1_cs_notyet_med",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
       },
       {
-        "name": "S2_trim10_3ch",
-        "answer": [
-          "GRAZ-STEI: Hold",
-          "INNS-TIR: Hold",
-          "KLAG-KAR: Authorize",
-          "LINZ-DON: Conditional Pilot",
-          "POLT-NIED: Authorize",
-          "SALZ-ALP: Conditional Pilot",
-          "WIEN-OST: Hold"
-        ]
+        "name": "V_S1_sun_abraham",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
       },
       {
-        "name": "S2_huber_3ch",
-        "answer": [
-          "GRAZ-STEI: Hold",
-          "INNS-TIR: Hold",
-          "KLAG-KAR: Authorize",
-          "LINZ-DON: Conditional Pilot",
-          "POLT-NIED: Authorize",
-          "SALZ-ALP: Conditional Pilot",
-          "WIEN-OST: Hold"
-        ]
+        "name": "V_S1_piecewise_lin",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
       },
       {
-        "name": "S2_recent30_3ch",
-        "answer": [
-          "GRAZ-STEI: Hold",
-          "INNS-TIR: Hold",
-          "KLAG-KAR: Authorize",
-          "LINZ-DON: Conditional Pilot",
-          "POLT-NIED: Authorize",
-          "SALZ-ALP: Conditional Pilot",
-          "WIEN-OST: Hold"
-        ]
+        "name": "V_S1_poly3_curve",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
       },
       {
-        "name": "S2_wls_3ch",
-        "answer": [
-          "GRAZ-STEI: Hold",
-          "INNS-TIR: Hold",
-          "KLAG-KAR: Authorize",
-          "LINZ-DON: Conditional Pilot",
-          "POLT-NIED: Authorize",
-          "SALZ-ALP: Conditional Pilot",
-          "WIEN-OST: Hold"
-        ]
+        "name": "V_S1_exp_sat",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
       },
       {
-        "name": "S3_weekly_exact",
-        "answer": [
-          "GRAZ-STEI: Hold",
-          "INNS-TIR: Hold",
-          "KLAG-KAR: Authorize",
-          "LINZ-DON: Conditional Pilot",
-          "POLT-NIED: Authorize",
-          "SALZ-ALP: Conditional Pilot",
-          "WIEN-OST: Hold"
-        ]
+        "name": "V_S1_twfe_es_4bin",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
       },
       {
-        "name": "S3_biweekly_avg",
-        "answer": [
-          "GRAZ-STEI: Hold",
-          "INNS-TIR: Hold",
-          "KLAG-KAR: Authorize",
-          "LINZ-DON: Conditional Pilot",
-          "POLT-NIED: Authorize",
-          "SALZ-ALP: Conditional Pilot",
-          "WIEN-OST: Hold"
-        ]
+        "name": "V_S1_cs_no_barc",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
       },
       {
-        "name": "S3_cap_plus_3",
-        "answer": [
-          "GRAZ-STEI: Hold",
-          "INNS-TIR: Hold",
-          "KLAG-KAR: Authorize",
-          "LINZ-DON: Conditional Pilot",
-          "POLT-NIED: Authorize",
-          "SALZ-ALP: Conditional Pilot",
-          "WIEN-OST: Hold"
-        ]
+        "name": "V_S2_loglog_ols",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
       },
       {
-        "name": "S3_cap_minus_3",
-        "answer": [
-          "GRAZ-STEI: Hold",
-          "INNS-TIR: Hold",
-          "KLAG-KAR: Authorize",
-          "LINZ-DON: Conditional Pilot",
-          "POLT-NIED: Authorize",
-          "SALZ-ALP: Conditional Pilot",
-          "WIEN-OST: Hold"
-        ]
+        "name": "V_S2_loglog_noseas",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
       },
       {
-        "name": "S3_emp_slope_fit",
-        "answer": [
-          "GRAZ-STEI: Hold",
-          "INNS-TIR: Hold",
-          "KLAG-KAR: Authorize",
-          "LINZ-DON: Conditional Pilot",
-          "POLT-NIED: Authorize",
-          "SALZ-ALP: Conditional Pilot",
-          "WIEN-OST: Hold"
-        ]
+        "name": "V_S2_loglog_huber",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
       },
       {
-        "name": "S3_occ_p75",
-        "answer": [
-          "GRAZ-STEI: Hold",
-          "INNS-TIR: Hold",
-          "KLAG-KAR: Authorize",
-          "LINZ-DON: Conditional Pilot",
-          "POLT-NIED: Authorize",
-          "SALZ-ALP: Conditional Pilot",
-          "WIEN-OST: Hold"
-        ]
+        "name": "V_S2_loglog_wls",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
+      },
+      {
+        "name": "V_S2_loglog_ridge",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
+      },
+      {
+        "name": "V_S2_loglog_sym",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
+      },
+      {
+        "name": "V_S2_no_joint_ols",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
+      },
+      {
+        "name": "V_S2_yr2425_only",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
+      },
+      {
+        "name": "V_S2_yr2526_only",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
+      },
+      {
+        "name": "V_S2_yr2026_only",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
+      },
+      {
+        "name": "V_S2_hyper_super",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
+      },
+      {
+        "name": "V_S2_no_vale_fit",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
+      },
+      {
+        "name": "V_S2_no_bilb_fit",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
+      },
+      {
+        "name": "V_S2_huber_sym",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
+      },
+      {
+        "name": "V_S3_gmm_em_arm",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
+      },
+      {
+        "name": "V_S3_gmm_em_pool",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
+      },
+      {
+        "name": "V_S3_gmm_unlab_arm",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
+      },
+      {
+        "name": "V_S3_gmm_unlab_pool",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
+      },
+      {
+        "name": "V_S3_pooled_cov_arm",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
+      },
+      {
+        "name": "V_S3_pooled_cov_pool",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
+      },
+      {
+        "name": "V_S3_moment_both_arm",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
+      },
+      {
+        "name": "V_S3_moment_both_pl",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
+      },
+      {
+        "name": "V_S3_bbse_soft_arm",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
+      },
+      {
+        "name": "V_S3_bbse_soft_pool",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
+      },
+      {
+        "name": "V_S3_bbse_lda_arm",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
+      },
+      {
+        "name": "V_S3_bbse_lda_pool",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
+      },
+      {
+        "name": "V_S3_saerens_arm",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
+      },
+      {
+        "name": "V_S3_saerens_pool",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
       }
     ],
     "shortcuts": [
       {
-        "name": "S1 lost alone",
-        "answer": [
-          "GRAZ-STEI: Authorize",
-          "INNS-TIR: Hold",
-          "KLAG-KAR: Authorize",
-          "LINZ-DON: Authorize",
-          "POLT-NIED: Authorize",
-          "SALZ-ALP: Authorize",
-          "WIEN-OST: Conditional Pilot"
-        ]
+        "name": "direct",
+        "answer": {
+          "MADR-CEN": "HOLD_CAMPAIGN",
+          "BARC-CAT": "HOLD_CAMPAIGN",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "HOLD_CAMPAIGN",
+          "BILB-EUS": "HOLD_CAMPAIGN",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
       },
       {
-        "name": "S2 lost alone",
-        "answer": [
-          "GRAZ-STEI: Conditional Pilot",
-          "INNS-TIR: Hold",
-          "KLAG-KAR: Authorize",
-          "LINZ-DON: Authorize",
-          "POLT-NIED: Authorize",
-          "SALZ-ALP: Authorize",
-          "WIEN-OST: Conditional Pilot"
-        ]
+        "name": "rigorous",
+        "answer": {
+          "MADR-CEN": "HOLD_CAMPAIGN",
+          "BARC-CAT": "HOLD_CAMPAIGN",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "HOLD_CAMPAIGN",
+          "BILB-EUS": "HOLD_CAMPAIGN",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
       },
       {
-        "name": "S3 lost alone",
-        "answer": [
-          "GRAZ-STEI: Hold",
-          "INNS-TIR: Conditional Pilot",
-          "KLAG-KAR: Authorize",
-          "LINZ-DON: Authorize",
-          "POLT-NIED: Authorize",
-          "SALZ-ALP: Authorize",
-          "WIEN-OST: Hold"
-        ]
+        "name": "ofs_S1",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
       },
       {
-        "name": "reflex route",
-        "answer": [
-          "GRAZ-STEI: Authorize",
-          "INNS-TIR: Authorize",
-          "KLAG-KAR: Authorize",
-          "LINZ-DON: Authorize",
-          "POLT-NIED: Authorize",
-          "SALZ-ALP: Authorize",
-          "WIEN-OST: Authorize"
-        ]
+        "name": "ofs_S2",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "AUTHORIZE_ROLLOUT",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
       },
       {
-        "name": "direct route",
-        "answer": [
-          "GRAZ-STEI: Authorize",
-          "INNS-TIR: Authorize",
-          "KLAG-KAR: Authorize",
-          "LINZ-DON: Authorize",
-          "POLT-NIED: Authorize",
-          "SALZ-ALP: Authorize",
-          "WIEN-OST: Authorize"
-        ]
+        "name": "ofs_S3",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "HOLD_CAMPAIGN",
+          "BILB-EUS": "HOLD_CAMPAIGN",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
       },
       {
-        "name": "run_generous",
-        "answer": [
-          "GRAZ-STEI: Authorize",
-          "INNS-TIR: Authorize",
-          "KLAG-KAR: Authorize",
-          "LINZ-DON: Authorize",
-          "POLT-NIED: Authorize",
-          "SALZ-ALP: Authorize",
-          "WIEN-OST: Authorize"
-        ]
+        "name": "over_S1",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "AUTHORIZE_ROLLOUT",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "AUTHORIZE_ROLLOUT"
+        }
       },
       {
-        "name": "run_hedge",
-        "answer": [
-          "GRAZ-STEI: Authorize",
-          "INNS-TIR: Authorize",
-          "KLAG-KAR: Authorize",
-          "LINZ-DON: Authorize",
-          "POLT-NIED: Authorize",
-          "SALZ-ALP: Authorize",
-          "WIEN-OST: Conditional Pilot"
-        ]
+        "name": "over_S2",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "HOLD_CAMPAIGN",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
       },
       {
-        "name": "run_cutoff",
-        "answer": [
-          "GRAZ-STEI: Hold",
-          "INNS-TIR: Hold",
-          "KLAG-KAR: Hold",
-          "LINZ-DON: Hold",
-          "POLT-NIED: Hold",
-          "SALZ-ALP: Hold",
-          "WIEN-OST: Hold"
-        ]
+        "name": "over_S3",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "AUTHORIZE_ROLLOUT",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "AUTHORIZE_ROLLOUT"
+        }
       },
       {
-        "name": "ofs_S1_ols_fe",
-        "answer": [
-          "GRAZ-STEI: Authorize",
-          "INNS-TIR: Hold",
-          "KLAG-KAR: Authorize",
-          "LINZ-DON: Authorize",
-          "POLT-NIED: Authorize",
-          "SALZ-ALP: Authorize",
-          "WIEN-OST: Conditional Pilot"
-        ]
+        "name": "drop_S1",
+        "answer": {
+          "MADR-CEN": "HOLD_CAMPAIGN",
+          "BARC-CAT": "HOLD_CAMPAIGN",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "HOLD_CAMPAIGN",
+          "BILB-EUS": "HOLD_CAMPAIGN",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
       },
       {
-        "name": "ofs_S2_no_cash",
-        "answer": [
-          "GRAZ-STEI: Conditional Pilot",
-          "INNS-TIR: Hold",
-          "KLAG-KAR: Authorize",
-          "LINZ-DON: Conditional Pilot",
-          "POLT-NIED: Authorize",
-          "SALZ-ALP: Authorize",
-          "WIEN-OST: Hold"
-        ]
+        "name": "drop_S2",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "AUTHORIZE_ROLLOUT",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
       },
       {
-        "name": "ofs_S3_annual_avg_export",
-        "answer": [
-          "GRAZ-STEI: Hold",
-          "INNS-TIR: Conditional Pilot",
-          "KLAG-KAR: Authorize",
-          "LINZ-DON: Authorize",
-          "POLT-NIED: Authorize",
-          "SALZ-ALP: Authorize",
-          "WIEN-OST: Hold"
-        ]
+        "name": "drop_S3",
+        "answer": {
+          "MADR-CEN": "HOLD_CAMPAIGN",
+          "BARC-CAT": "HOLD_CAMPAIGN",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "HOLD_CAMPAIGN",
+          "BILB-EUS": "HOLD_CAMPAIGN",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
       }
     ],
     "perturbations": [
       {
-        "input": "C1_-5",
-        "answer": [
-          "GRAZ-STEI: Hold",
-          "INNS-TIR: Hold",
-          "KLAG-KAR: Authorize",
-          "LINZ-DON: Conditional Pilot",
-          "POLT-NIED: Authorize",
-          "SALZ-ALP: Conditional Pilot",
-          "WIEN-OST: Hold"
-        ]
+        "name": "ctv_lift_plus_5pct",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
       },
       {
-        "input": "C1_+5",
-        "answer": [
-          "GRAZ-STEI: Hold",
-          "INNS-TIR: Hold",
-          "KLAG-KAR: Authorize",
-          "LINZ-DON: Conditional Pilot",
-          "POLT-NIED: Authorize",
-          "SALZ-ALP: Conditional Pilot",
-          "WIEN-OST: Hold"
-        ]
+        "name": "ctv_lift_minus_5pct",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
       },
       {
-        "input": "C2_-5",
-        "answer": [
-          "GRAZ-STEI: Hold",
-          "INNS-TIR: Hold",
-          "KLAG-KAR: Authorize",
-          "LINZ-DON: Conditional Pilot",
-          "POLT-NIED: Authorize",
-          "SALZ-ALP: Conditional Pilot",
-          "WIEN-OST: Hold"
-        ]
+        "name": "elast_plus_5pct",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
       },
       {
-        "input": "C2_+5",
-        "answer": [
-          "GRAZ-STEI: Hold",
-          "INNS-TIR: Hold",
-          "KLAG-KAR: Authorize",
-          "LINZ-DON: Conditional Pilot",
-          "POLT-NIED: Authorize",
-          "SALZ-ALP: Conditional Pilot",
-          "WIEN-OST: Hold"
-        ]
+        "name": "elast_minus_5pct",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
       },
       {
-        "input": "C3_-10",
-        "answer": [
-          "GRAZ-STEI: Hold",
-          "INNS-TIR: Hold",
-          "KLAG-KAR: Authorize",
-          "LINZ-DON: Conditional Pilot",
-          "POLT-NIED: Authorize",
-          "SALZ-ALP: Conditional Pilot",
-          "WIEN-OST: Hold"
-        ]
+        "name": "prior_lift_plus_5pct",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
       },
       {
-        "input": "C3_+10",
-        "answer": [
-          "GRAZ-STEI: Hold",
-          "INNS-TIR: Hold",
-          "KLAG-KAR: Authorize",
-          "LINZ-DON: Conditional Pilot",
-          "POLT-NIED: Authorize",
-          "SALZ-ALP: Conditional Pilot",
-          "WIEN-OST: Hold"
-        ]
+        "name": "prior_lift_minus_5pct",
+        "answer": {
+          "MADR-CEN": "AUTHORIZE_ROLLOUT",
+          "BARC-CAT": "AUTHORIZE_ROLLOUT",
+          "VALE-LEV": "HOLD_CAMPAIGN",
+          "SEVI-AND": "AUTHORIZE_ROLLOUT",
+          "BILB-EUS": "AUTHORIZE_ROLLOUT",
+          "VIGO-GAL": "HOLD_CAMPAIGN"
+        }
       }
-    ]
+    ],
+    "min_margin": 19.719,
+    "cart_flips": 0,
+    "cart_n": 2744,
+    "cart_min_margin": 14.018
   },
   "factorial": {
-    "golden_answer": [
-      "GRAZ-STEI: Hold",
-      "INNS-TIR: Hold",
-      "KLAG-KAR: Authorize",
-      "LINZ-DON: Conditional Pilot",
-      "POLT-NIED: Authorize",
-      "SALZ-ALP: Conditional Pilot",
-      "WIEN-OST: Hold"
-    ],
+    "golden_answer": {
+      "MADR-CEN": "AUTHORIZE_ROLLOUT",
+      "BARC-CAT": "AUTHORIZE_ROLLOUT",
+      "VALE-LEV": "HOLD_CAMPAIGN",
+      "SEVI-AND": "AUTHORIZE_ROLLOUT",
+      "BILB-EUS": "AUTHORIZE_ROLLOUT",
+      "VIGO-GAL": "HOLD_CAMPAIGN"
+    },
     "reflex_route": {
-      "answer": [
-        "GRAZ-STEI: Authorize",
-        "INNS-TIR: Authorize",
-        "KLAG-KAR: Authorize",
-        "LINZ-DON: Authorize",
-        "POLT-NIED: Authorize",
-        "SALZ-ALP: Authorize",
-        "WIEN-OST: Authorize"
-      ]
+      "answer": {
+        "MADR-CEN": "HOLD_CAMPAIGN",
+        "BARC-CAT": "HOLD_CAMPAIGN",
+        "VALE-LEV": "HOLD_CAMPAIGN",
+        "SEVI-AND": "HOLD_CAMPAIGN",
+        "BILB-EUS": "HOLD_CAMPAIGN",
+        "VIGO-GAL": "HOLD_CAMPAIGN"
+      }
     },
     "judgments": [
       {
         "id": "S1",
-        "name": "2SLS commodity-cost-instrumented trade-promotion demand elasticity",
         "kind": "stump",
+        "step": "step1",
+        "name": "staggered CTV dynamic event-time brand-equity lift vs static TWFE (staggered_onset_effect_builds)",
         "precedent": [
-          "L09",
-          "L10",
-          "N12"
+          "L21",
+          "L23",
+          "L39"
         ],
         "dropped": {
-          "answer": [
-            "GRAZ-STEI: Authorize",
-            "INNS-TIR: Hold",
-            "KLAG-KAR: Authorize",
-            "LINZ-DON: Authorize",
-            "POLT-NIED: Authorize",
-            "SALZ-ALP: Authorize",
-            "WIEN-OST: Conditional Pilot"
-          ],
+          "answer": {
+            "MADR-CEN": "HOLD_CAMPAIGN",
+            "BARC-CAT": "HOLD_CAMPAIGN",
+            "VALE-LEV": "HOLD_CAMPAIGN",
+            "SEVI-AND": "HOLD_CAMPAIGN",
+            "BILB-EUS": "HOLD_CAMPAIGN",
+            "VIGO-GAL": "HOLD_CAMPAIGN"
+          },
           "results_moved": [
-            "R2",
-            "R5",
-            "R6",
-            "R7",
-            "R8"
+            "R2"
           ]
         },
         "alone": {
-          "answer": [
-            "GRAZ-STEI: Authorize",
-            "INNS-TIR: Authorize",
-            "KLAG-KAR: Authorize",
-            "LINZ-DON: Authorize",
-            "POLT-NIED: Authorize",
-            "SALZ-ALP: Authorize",
-            "WIEN-OST: Conditional Pilot"
-          ],
+          "answer": {
+            "MADR-CEN": "HOLD_CAMPAIGN",
+            "BARC-CAT": "AUTHORIZE_ROLLOUT",
+            "VALE-LEV": "HOLD_CAMPAIGN",
+            "SEVI-AND": "HOLD_CAMPAIGN",
+            "BILB-EUS": "HOLD_CAMPAIGN",
+            "VIGO-GAL": "HOLD_CAMPAIGN"
+          },
           "results_rescued": [
             "R2"
           ]
@@ -1040,41 +1125,36 @@
       },
       {
         "id": "S2",
-        "name": "Multi-channel shelf-tag inframarginal margin dilution across app, loyalty, and cash",
         "kind": "stump",
+        "step": "step2",
+        "name": "full 3x3 cross-price substitute demand matrix for simultaneous discounts (joint_change_across_substitutes)",
         "precedent": [
-          "L02",
-          "N03",
-          "L21"
+          "L118",
+          "L14",
+          "L11"
         ],
         "dropped": {
-          "answer": [
-            "GRAZ-STEI: Conditional Pilot",
-            "INNS-TIR: Hold",
-            "KLAG-KAR: Authorize",
-            "LINZ-DON: Authorize",
-            "POLT-NIED: Authorize",
-            "SALZ-ALP: Authorize",
-            "WIEN-OST: Conditional Pilot"
-          ],
+          "answer": {
+            "MADR-CEN": "AUTHORIZE_ROLLOUT",
+            "BARC-CAT": "AUTHORIZE_ROLLOUT",
+            "VALE-LEV": "AUTHORIZE_ROLLOUT",
+            "SEVI-AND": "AUTHORIZE_ROLLOUT",
+            "BILB-EUS": "AUTHORIZE_ROLLOUT",
+            "VIGO-GAL": "HOLD_CAMPAIGN"
+          },
           "results_moved": [
-            "R3",
-            "R5",
-            "R6",
-            "R7",
-            "R8"
+            "R3"
           ]
         },
         "alone": {
-          "answer": [
-            "GRAZ-STEI: Authorize",
-            "INNS-TIR: Authorize",
-            "KLAG-KAR: Authorize",
-            "LINZ-DON: Authorize",
-            "POLT-NIED: Authorize",
-            "SALZ-ALP: Authorize",
-            "WIEN-OST: Authorize"
-          ],
+          "answer": {
+            "MADR-CEN": "HOLD_CAMPAIGN",
+            "BARC-CAT": "HOLD_CAMPAIGN",
+            "VALE-LEV": "HOLD_CAMPAIGN",
+            "SEVI-AND": "HOLD_CAMPAIGN",
+            "BILB-EUS": "HOLD_CAMPAIGN",
+            "VIGO-GAL": "HOLD_CAMPAIGN"
+          },
           "results_rescued": [
             "R3"
           ]
@@ -1082,46 +1162,60 @@
       },
       {
         "id": "S3",
-        "name": "Weekly regional chilled cold-store staging shortfall net of ring-fenced seasonal export bays",
         "kind": "stump",
+        "step": "step3",
+        "name": "unlabelled prior-shift re-estimation under volunteered receipt-scan selection (label_observed_by_outcome)",
         "precedent": [
-          "L34",
-          "L39",
-          "N31"
+          "L53",
+          "L82",
+          "L56"
         ],
         "dropped": {
-          "answer": [
-            "GRAZ-STEI: Hold",
-            "INNS-TIR: Conditional Pilot",
-            "KLAG-KAR: Authorize",
-            "LINZ-DON: Authorize",
-            "POLT-NIED: Authorize",
-            "SALZ-ALP: Authorize",
-            "WIEN-OST: Hold"
-          ],
+          "answer": {
+            "MADR-CEN": "HOLD_CAMPAIGN",
+            "BARC-CAT": "HOLD_CAMPAIGN",
+            "VALE-LEV": "HOLD_CAMPAIGN",
+            "SEVI-AND": "HOLD_CAMPAIGN",
+            "BILB-EUS": "HOLD_CAMPAIGN",
+            "VIGO-GAL": "HOLD_CAMPAIGN"
+          },
           "results_moved": [
-            "R4",
-            "R5",
-            "R6",
-            "R7",
-            "R8"
+            "R4"
           ]
         },
         "alone": {
-          "answer": [
-            "GRAZ-STEI: Authorize",
-            "INNS-TIR: Conditional Pilot",
-            "KLAG-KAR: Authorize",
-            "LINZ-DON: Authorize",
-            "POLT-NIED: Authorize",
-            "SALZ-ALP: Authorize",
-            "WIEN-OST: Authorize"
-          ],
+          "answer": {
+            "MADR-CEN": "HOLD_CAMPAIGN",
+            "BARC-CAT": "HOLD_CAMPAIGN",
+            "VALE-LEV": "HOLD_CAMPAIGN",
+            "SEVI-AND": "HOLD_CAMPAIGN",
+            "BILB-EUS": "HOLD_CAMPAIGN",
+            "VIGO-GAL": "HOLD_CAMPAIGN"
+          },
           "results_rescued": [
             "R4"
           ]
         }
+      },
+      {
+        "id": "R1",
+        "kind": "reflex",
+        "name": "deduplication, European slash dates, legacy ES-R1..R6 crosswalk, DRAFT_2026 and distractor exclusion",
+        "precedent": [
+          "R01",
+          "R06"
+        ]
       }
     ]
+  },
+  "v6_rubric": {
+    "recommendation": 15.0,
+    "independent_steps": {
+      "step1": 25.0,
+      "step2": 25.0,
+      "step3": 25.0
+    },
+    "instruction_following": 10.0,
+    "pair_estimate": 10.0
   }
 }

@@ -1,151 +1,157 @@
 {
   "task": "task6",
   "project": "sulfur",
-  "architecture": "v9",
+  "architecture": "v11",
   "drawn": "2026-12-10",
   "domain": "general-statistics-data-science",
-  "subdomain": "exploratory-data-analysis-distribution-assessment",
+  "subdomain": "robustness-analysis",
   "client_domain": "general-statistics-data-science",
-  "niche": "Setouchi Precision Photonics K.K. 2027 Automotive Grade-1 qualification across seven Kansai optoelectronic wafer lines",
+  "niche": "Veltro AeroPropulsion S.p.A. 2027 statutory engine warranty reserve pool allocation across seven Italian regional operator fleets",
   "objective": "descriptive-distribution",
-  "shape": "10",
-  "answer_shape": "flagged-set",
+  "shape": "05",
+  "answer_shape": "allocation-sensitivity",
   "weight": "hard-to-measure",
-  "decision_type": "renew_replace_lapse",
-  "answer_unit": "set_of_items",
-  "scoring_unit": "other",
-  "answer": "Place AMA-06 (75.45/1k), HIM-04 (68.57/1k), and SAK-05 (76.99/1k) on Mandatory Line Remediation and grant Full Grade-1 Renewal to KOB-03 (45.58/1k), KYO-02 (48.77/1k), NAR-07 (43.30/1k), and OSA-01 (45.06/1k) against the 60.0 per 1,000 lots ceiling.",
-  "answer_source": "task6/generator/core.py, seed 60901",
+  "decision_type": "allocation_to_total",
+  "answer_unit": "currency",
+  "scoring_unit": "per active unit per period",
+  "answer": "Allocate EUR 19.2M in total 2027 statutory engine warranty reserves across the seven Italian operator fleets: Standard Tier (EUR 1.2M each, <EUR 80k/engine) for TOR-01 (EUR 61.19k) and VRN-06 (EUR 48.12k); Enhanced Tier (EUR 2.6M each, EUR 80k to <EUR 130k/engine) for MXP-02 (EUR 108.84k), VCE-03 (EUR 104.79k), and GOA-05 (EUR 114.64k); and Intensive Tier (EUR 4.5M each, >=EUR 130k/engine) for BLQ-04 (EUR 143.28k) and TRS-07 (EUR 158.16k).",
+  "answer_source": "task6/generator/core.py, seed 61101",
   "gap": [
     "population",
-    "time"
+    "objective"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G17",
-    "G14",
-    "G2"
+    "G9",
+    "G6",
+    "G14"
   ],
   "gate_g": "method_or_model_selection",
-  "calibration_form": "none",
-  "stump_strategy": "classification_error",
+  "calibration_form": "gold_standard_subsample",
+  "stump_strategy": "composition_mix",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "close_out_summary",
+  "context_artifact": "register",
   "stump_class": "analytical",
-  "analyst_test": "A careful hurried pass counts raw or 1-way Empirical Bayes lot assay exceedances without cross-classified calibration-epoch variance deconvolution (OSA-01 jumps 15.11 to 100.45/1k), computes grade-stratified visual reject rates without sequential-MAR skip-lot inverse-propensity weighting (KYO-02 jumps 19.86 to 114.21/1k), and fits a daily summary Poisson GLM to burn-in faults without hourly ambient-load phase alignment (KOB-03 jumps 21.06 to 48.80/1k while AMA-06 drops 41.37 to 19.15/1k); it over-counts every open line 2.0x to 3.4x and falsely places all seven lines on Mandatory Remediation instead of three.",
-  "domain_test": "Every graded estimate is a core statistical distribution assessment quantity: upper-tail probability under cross-classified multiplicative calibration-epoch measurement error, population defect rate under sequential missing-at-random adaptive continuous sampling, and integrated nonlinear hazard under fine-grain joint bivariate exposure phase.",
+  "analyst_test": "A careful hurried pass trains a calibrated multinomial discriminative classifier P_ref(D=2 | Z, C) on the OEM metallurgical teardown archive or runs binary {INTACT, COATING_SPALL} vs {SUBSURFACE_CRACK} conditional SLD-EM without 3-class label-shift deconvolution (inflating high-spall TOR-01 from 4.21% to 22.67%/14.03% and compressing low-spall BLQ-04 from 31.61% to 19.49%/23.17%), fits module-class GLM rates, day-level 2- or 3-state Binomial HMMs, or single-threshold binary streak<K CSP-1 IPW without multi-stage (streak_bin, r5) sequential-MAR propensity weighting (inflating MXP-02 from 56.55/1k to 182.40/1k under GLM or collapsing BLQ-04 from 31.28/1k to 14.52/1k and 13.22/1k under day-HMMs), and deletes expiring OEM_LEASE_SWAP rows or fits Fine-Gray CIF / shared-baseline Cause-Specific Cox PH after verifying all 21 baseline covariate tests (min p=0.182) and near-flat pooled duration quartiles (35.1% to 29.3%) without per-fleet non-proportional cause-specific hazard integration (collapsing VCE-03 from 42.83% to 18.74%/19.78% and inflating GOA-05 from 38.64% to 59.19%/60.96%); every route mis-tiers fleets and earns 10/100.",
+  "domain_test": "Every graded step is a core robustness-analysis and distribution-shift judgment in aerospace engine reliability: 3-class conditional label-shift deconvolution P(Z | D, C) when nuisance surface coating spalling D=1 shifts across fleets and breaks binary label-shift adaptation, multi-stage sequential-MAR adaptive borescope propensity weighting under 2-reject containment escalation versus post-outcome day-HMM collider bias and single-threshold binary CSP-1 pooling, and per-fleet non-proportional competing-risks cause-specific hazard integration when opposite-signed fleet hazards cancel in the pooled average and defeat shared-baseline Cox PH and Fine-Gray CIF.",
   "layer2_family": "estimation_fit",
-  "layer2_pattern": "own:cross_classified_calibration_epoch_deconvolution_with_sequential_mar_skip_lot_ipw_and_hourly_diurnal_joint_stress_integral",
+  "layer2_pattern": "own:3class_conditional_label_shift_multistage_mar_borescope_and_pooled_balanced_nonproportional_competing_risks",
   "layer1": [
-    "legacy Q1-2024 line codes mapped through line_code_crosswalk.csv",
-    "exact duplicate assay ingestion and hourly telemetry export rows",
-    "non-calibration analyzer service rows (OPTICS_CLEAN, REAGENT_REFILL, FIRMWARE_CHECK) mixed with CALIBRATION_RESET rows",
-    "superseded DRAFT_2026 operating schedules alongside APPROVED_2027 schedules in operating_schedules_2027.xlsx"
+    "legacy 2024 fleet codes mapped through fleet_code_crosswalk.csv",
+    "exact duplicate ingestion rows in blade_ndi_telemetry_2024_2026.csv and borescope_work_orders_2024_2026.csv",
+    "non-terminal interim hold rows (AOG_INSPECTION_HOLD) mixed with terminal exits and late-Dec OPEN_AT_FREEZE administrative censoring in aog_fault_resolution_2024_2026.csv",
+    "superseded DRAFT_2026 operating schedules alongside APPROVED_2027 schedules in fleet_operating_plan_2027.xlsx"
   ],
   "stakeholder_role": "not stated in the prompt",
-  "role_family": "research_desk",
+  "role_family": "statistical_office_head",
   "forum": "board_of_directors",
-  "forcing_event": "audit_or_inspection",
+  "forcing_event": "vote_or_meeting",
   "org_family": "manufacturer",
   "world": {
-    "geography": "Japan (Kansai region: Osaka, Kyoto, Kobe, Himeji, Sakai, Amagasaki, Nara)",
-    "currency": "JPY",
-    "org_type": "optoelectronic wafer and micro-sensor manufacturer operating seven fabrication lines",
+    "geography": "Northern and Central Italy (Torino, Milano-Malpensa, Venezia, Bologna, Genova, Verona, Trieste; Bolzano, Modena, Ancona OEM labs)",
+    "currency": "EUR",
+    "org_type": "commercial turboprop and industrial gas-turbine MRO and engine warranty reserve pool operating seven Italian operator fleets",
     "invented_names": [
-      "Setouchi Precision Photonics K.K.",
-      "SPP-QA-2027",
-      "OSA-01",
-      "KYO-02",
-      "KOB-03",
-      "HIM-04",
-      "SAK-05",
-      "AMA-06",
-      "NAR-07"
+      "Veltro AeroPropulsion S.p.A.",
+      "VAP-WRP-2027",
+      "Alpine Engine Metallurgy Lab",
+      "Padana Rotor Teardown Cell",
+      "Adriatic Hot-Section Lab",
+      "TOR-01",
+      "MXP-02",
+      "VCE-03",
+      "BLQ-04",
+      "GOA-05",
+      "VRN-06",
+      "TRS-07",
+      "CELL-ALP",
+      "CELL-PAD",
+      "CELL-ADR"
     ],
     "people": [
-      "Kenji Takahashi",
-      "Haruka Sato",
-      "Daiki Watanabe",
-      "Yumi Kobayashi",
-      "Takashi Nakamura"
+      "Ornella Iannucci",
+      "Virgilio Gravina",
+      "Livio Trombetta",
+      "Pierluigi Rosselli",
+      "Giulietta Ficino"
     ]
   },
   "spine": {
-    "file": "production_batch_roster_2024_2026.csv",
-    "rows": 210000,
-    "entity": "one row is one produced wafer lot on one fabrication line",
-    "grain": "wafer lot",
+    "file": "borescope_work_orders_2024_2026.csv",
+    "rows": 199472,
+    "entity": "one row is one sequentially routed shop-floor borescope work order in one Italian operator fleet",
+    "grain": "shop work order",
     "source": "synthetic"
   },
   "deliverables": [
-    "spp_2027_line_qualification.xlsx"
+    "vap_2027_reserve_allocation.csv",
+    "vap_2027_warranty_reserve_model.xlsx"
   ],
   "opening_move": "question-first",
-  "question_form": "whether",
+  "question_form": "what",
   "shell": {
-    "question form": "whether",
-    "second-sentence opener": "commit",
-    "deliverable set": "xlsx"
+    "question form": "what",
+    "second-sentence opener": "base",
+    "deliverable set": "csv+xlsx"
   },
-  "driver": "Three independent exception rates per thousand units are each inflated by a distinct 1D-masked statistical distortion in disjoint operational records and summed against a qualification ceiling. First, repeated lot measurements share zero-mean random gain offsets reset at equipment calibrations logged in a separate maintenance register, so within-lot variance cancels the shared offset and both raw tail counts and one-way variance deconvolution over-count true upper-tail exceedances while plug-in shrunken point estimates under-count them. Second, stochastic continuous sampling raises inspection probability sharply after a rejected lot during autocorrelated excursions, so both raw and grade-stratified inspected rates over-count true defect rates until corrected by sequential missing-at-random inverse-propensity weighting or ignorable-missingness state-space estimation. Third, daily fault counts follow an hourly nonlinear joint exposure to ambient temperature and operating load whose diurnal correlation reverses under approved forward shift schedules with identical daily marginal distributions, so daily and additive-marginal regressions over-count night-shifted lines.",
-  "driver_concrete": "Setouchi Precision Photonics K.K. qualifies seven Kansai wafer lines against a 60.0 per 1,000 lots 2027 exception ceiling summing three disjoint streams: (S1) assay out-of-spec lots >20.0 ppm after cross-classified analyzer calibration-epoch gain deconvolution (OSA-01 15.11 vs rigorous 1-way EB 100.45), (S2) visual-inspection rejected lots under 2027 grade mix after sequential-MAR stochastic Dodge CSP-1 IPW (KYO-02 19.86 vs grade GLM 114.21), and (S3) burn-in stress fault lots under 2027 hourly shift schedules and reference ambient profiles deconvolved from daily faults (KOB-03 21.06 vs daily GLM 48.80; AMA-06 41.37 vs daily GLM 19.15). Golden places 3 lines on Remediation (AMA-06 75.45, HIM-04 68.57, SAK-05 76.99) and renews 4 (KOB-03 45.58, KYO-02 48.77, NAR-07 43.30, OSA-01 45.06); both direct and rigorous-standard routes falsely flag all 7 lines.",
-  "stump": "Three all-hard independent steps (S1 cross-classified calibration-epoch variance deconvolution opening OSA-01, S2 sequential-MAR stochastic Dodge CSP-1 skip-lot IPW/HMM opening KYO-02, S3 daily-sum hourly ambient-load joint phase integral opening KOB-03 and AMA-06); reflex and rigorous earn 10/100, any two hard steps lost earn 35/100, and all 729 Cartesian variants hold the exact 3-line Remediation call with nearest margin 2.97x spread.",
+  "driver": "Three independent 2027 engine-reliability risk distributions sit behind disjoint observation distortions across seven operator fleets and sum into statutory per-engine warranty reserve burdens placed into three reserve tiers. First, non-destructive 3-channel field NDI telemetry shifts with three latent blade metallurgical states (intact, benign surface coating spalling, and critical subsurface cracks) plus operating duty regime while destructive metallurgical sectioning exists only at three disjoint OEM teardown cells with varying three-class shares, so calibrated discriminative classifiers suffer Bayes prior shrinkage and binary non-crack-versus-crack label-shift adaptation fails whenever benign spalling prevalence shifts across fleets. Second, sequential shop-floor borescope audit propensity steps across five clean-streak and two-reject containment stages during autocorrelated excursions on top of non-zero calm baselines, inflating module-class rates and single-threshold binary CSP-1 IPW across every cutoff K=1..12 while causing day-level 2- and 3-state Binomial HMMs to collapse every fleet downward. Third, a temporary OEM lease-swap hot-spare pool permanently expiring before 2027 is covariate-balanced across all 21 baseline tests while opposite-signed Early-Overhaul and Late-Overhaul fleets cancel in the pooled average, defeating complete-case deletion, Fine-Gray CIF, and shared-baseline Cause-Specific Cox PH.",
+  "driver_concrete": "Veltro AeroPropulsion S.p.A. allocates EUR 19.2M in 2027 statutory engine warranty reserves across seven Italian operator fleets against EUR 80k and EUR 130k per insured engine tier lines by summing three disjoint streams: (S1) 2027 critical subsurface crack prevalence (%) via 3-class conditional label-shift deconvolution per duty regime (TOR-01 4.21% vs discriminative 22.67% and binary SLD-EM 14.03%; BLQ-04 31.61% vs discriminative 19.49% and binary SLD-EM 23.17%), (S2) 2027 shop borescope rejection rate (/1k) via multi-stage (streak_bin, r5) sequential-MAR IPW/AIPW/HMM (MXP-02 56.55/1k vs GLM 182.40/1k, day-HMM-2s 47.62/1k, day-HMM-3s 40.63/1k, binary CSP-1 K=8 75.39/1k; BLQ-04 31.28/1k vs day-HMM-2s 14.52/1k and day-HMM-3s 13.22/1k), and (S3) 2027 post-expiry unscheduled heavy-overhaul probability (%) via per-fleet non-proportional cause-specific hazards under expired OEM_LEASE_SWAP and 1.70% late-Dec OPEN_AT_FREEZE censoring (VCE-03 42.83% vs deletion 18.74% and shared-baseline Cox PH 19.78%; GOA-05 38.64% vs deletion 59.19% and Cox PH 60.96%). Golden places TOR-01 and VRN-06 in Standard (EUR 1.2M), MXP-02, VCE-03, and GOA-05 in Enhanced (EUR 2.6M), and BLQ-04 and TRS-07 in Intensive (EUR 4.5M).",
+  "stump": "Three all-hard independent upgraded distribution-shift steps (S1 3-class conditional label-shift deconvolution opening TOR-01 and defeating binary SLD-EM 0/3, S2 5-stage sequential-MAR adaptive borescope IPW/HMM opening MXP-02 and crushing day-HMM 2s/3s and binary CSP-1 K=1..12 0/3, S3 pooled-balanced opposite-signed non-proportional competing risks opening VCE-03 and crushing shared-baseline Cox PH and Fine-Gray CIF 0/3); reflex, rigorous, calibrated, cutoff, generous, hedge, and both frontier combinations earn 10/100, any two hard steps lost earn 35/100, and all 1,728 Cartesian variants hold the exact EUR 19.2M tier allocation with nearest margin 3.10x spread.",
   "differentiation": {
-    "task19": "task19 rebuilds an unrecorded population count via dual-system capture-recapture and verified linkage miss rates; task6 v9 estimates three independent fabrication-line exception rates per 1,000 lots via cross-classified calibration-epoch deconvolution, sequential-MAR stochastic Dodge CSP-1 IPW, and daily-sum hourly ambient-load phase integration."
+    "task19": "task19 estimates an unrecorded population size via dual-system capture-recapture and linkage miss rates; task6 v11 estimates three independent aerospace reliability distributions via 3-class conditional label-shift deconvolution, 5-stage sequential-MAR adaptive borescope sampling, and pooled-balanced non-proportional competing risks.",
+    "ag_task12": "ag_task12 prices SME credit recoveries for a French servicer via offer-selection mixture MLE and utilization drawdown curves; task6 v11 allocates Italian aero-engine warranty reserves via 3-class NDI deconvolution, multi-stage sequential-MAR borescope audit weighting, and per-fleet non-proportional competing risks under expired OEM lease swaps."
   },
   "chain_signature": [
     "assembly-reconciliation",
     "missingness-measurement",
-    "investigation-loops",
     "modeling",
     "validation",
+    "uncertainty",
     "synthesis"
   ],
-  "results": "R1 archive conformance; R2 Step 1 deconvolved assay OOS rate (OSA-01, HIM-04, SAK-05); R3 Step 2 sequential-MAR visual reject rate (KYO-02, SAK-05, OSA-01); R4 Step 3 hourly coincident burn-in fault rate (KOB-03, OSA-01, AMA-06); R5 2026 native-unit falsification (F1, F2, F3); R6 2027 Grade-1 qualification recommendation",
-  "one_fact_test": "Once told each mechanism in one sentence, the obvious one-step fix still fails both the step bands and the call: raw epoch-mean subtraction on S1 (hub-composition confounding leaves OSA-01 at 49.76 vs 15.11 and flips OSA-01 to Remediation), 1-step prev-reject IPW on S2 (ignores clearing streaks 1..5, leaves KYO-02 at 63.11 vs 19.86 and flips KYO-02 to Remediation), and binary coincident peak-hour counts T>24 & L>0.70 on S3 (ignores baseline floor and continuous exponential ramp, loses 0/3 S3 graded figures).",
+  "results": "R1 archive conformance; R2 Step 1 3-class conditional label-shift crack prevalence (TOR-01, VCE-03, BLQ-04); R3 Step 2 multi-stage sequential-MAR borescope rejection rate (MXP-02, GOA-05, TRS-07); R4 Step 3 post-expiry non-proportional competing-risks heavy-overhaul probability (VCE-03, TOR-01, GOA-05); R5 2026 native-unit falsification (F1, F2, F3); R6 2027 engine warranty reserve tier allocation (EUR 19.2M total)",
+  "one_fact_test": "Once told each mechanism in one sentence, the obvious one-step fix still misses the call and keeps 0% of its step: unconditional 3-class SLD-EM ignoring duty regime on S1 (placing TOR-01 at 63.39% and BLQ-04 at 0.02%), 1-step prev-reject IPW on S2 (ignoring multi-stage clearing streaks and 2-reject containment, placing MXP-02 at 120.90/1k and TRS-07 at 77.37/1k), and coarse 2-bin median-duration splitting on S3 (missing continuous Weibull hazard crossover, placing VCE-03 at 23.45% and GOA-05 at 56.98%).",
   "doctrine": "independent-steps-2026-12-07",
   "depth_level": 5,
   "skeleton": {
-    "decision_form": "certify_figure_against_line",
-    "answer_pattern": "naive_set_overfunds",
+    "decision_form": "allocation_under_budget",
+    "answer_pattern": "each_correction_alone_flips",
     "lessons": [
-      "measurement_error_attenuation",
-      "assignment_odds_by_group",
-      "selection_on_peak_baseline",
-      "exposure_basis_decoupled",
-      "repeated_exposure_response"
+      "state_reset_at_inspection",
+      "competing_risks",
+      "source_bias_calibrated_on_checked_cases",
+      "open_follow_up_censoring"
     ],
     "mechanisms": [
-      "random_zero_mean_calibration_epoch_gain_offsets",
-      "within_lot_replicates_cancel_shared_epoch_offset",
-      "stochastic_dodge_csp1_heightened_surveillance_on_autocorrelated_excursions",
-      "sequential_mar_inspection_propensity_by_clean_streak",
-      "hourly_joint_ambient_load_stress_deconvolved_from_daily_faults",
-      "diurnal_phase_reversal_under_identical_daily_marginals"
+      "three_class_conditional_label_shift_ndi_spalling_vs_crack",
+      "oem_teardown_prior_shrinkage_and_binary_label_shift_failure",
+      "five_stage_containment_sequential_mar_borescope_collider_bias",
+      "pooled_balanced_opposite_signed_weibull_overhaul_hazards",
+      "covariate_balanced_expired_oem_lease_swap_with_freeze_censoring"
     ],
     "detection": [
-      "second_source_at_other_grain",
-      "units_move_together",
-      "residual_by_subgroup",
+      "naive_depends_on_what_it_should_not",
+      "record_time_against_event_time",
       "back_test_on_held_out_period"
     ],
     "moves": [
-      "variance_components",
-      "inverse_inclusion_weights",
-      "rate_on_driver_exposure",
+      "prior_shift_reestimate_on_unlabelled",
+      "competing_risks_estimator",
+      "censored_survival_model",
+      "stratify_by_mix_and_reweight_to_target",
       "variant_sweep_holds_call"
     ],
     "file_roles": [
       "governing_standard",
       "primary_record",
-      "second_grain_source",
-      "event_timeline",
+      "panel_or_survey_sample",
+      "sampling_dispositions",
       "schedule_or_plan",
-      "frame_or_roster",
+      "crosswalk_or_migration_map",
       "unused_distractor"
     ]
   },
@@ -453,6 +459,78 @@
       },
       "architecture": "v8 (Brynmor County Borough Council 2027 heating-engineer establishment: lease-boiler hazard in age and gas use, check-raised repairs on an in-house list of nine, heat-pump call-outs from commissioned cohorts)",
       "fate": "spent 2026-12-09 on platform run 1 (~83 to 92/100, exact 15-engineer call landed; reflexes R121-R123 logged)"
+    },
+    {
+      "architecture": "v9 (Setouchi Precision Photonics K.K. 2027 Automotive Grade-1 wafer-line qualification: calibration-epoch lognormal assay deconvolution, sequential-MAR Dodge CSP-1 visual QC, hourly ambient-load burn-in stress integral)",
+      "drawn": "2026-12-10",
+      "domain": "general-statistics-data-science",
+      "subdomain": "exploratory-data-analysis-distribution-assessment",
+      "objective": "descriptive-distribution",
+      "shape": "10",
+      "decision_type": "renew_replace_lapse",
+      "answer_unit": "set_of_items",
+      "gap": [
+        "population",
+        "time"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G17",
+        "G14",
+        "G2"
+      ],
+      "gate_g": "method_or_model_selection",
+      "stump_strategy": "classification_error",
+      "role_family": "research_desk",
+      "forum": "board_of_directors",
+      "forcing_event": "audit_or_inspection",
+      "org_family": "manufacturer",
+      "driver": "Three independent exception rates per thousand units are each inflated by a distinct 1D-masked statistical distortion in disjoint operational records and summed against a qualification ceiling. First, repeated lot measurements share zero-mean random gain offsets reset at equipment calibrations logged in a separate maintenance register, so within-lot variance cancels the shared offset and both raw tail counts and one-way variance deconvolution over-count true upper-tail exceedances while plug-in shrunken point estimates under-count them. Second, stochastic continuous sampling raises inspection probability sharply after a rejected lot during autocorrelated excursions, so both raw and grade-stratified inspected rates over-count true defect rates until corrected by sequential missing-at-random inverse-propensity weighting or ignorable-missingness state-space estimation. Third, daily fault counts follow an hourly nonlinear joint exposure to ambient temperature and operating load whose diurnal correlation reverses under approved forward shift schedules with identical daily marginal distributions, so daily and additive-marginal regressions over-count night-shifted lines.",
+      "driver_concrete": "Setouchi Precision Photonics K.K. qualifies seven Kansai wafer lines against a 60.0 per 1,000 lots 2027 exception ceiling summing three disjoint streams: (S1) assay out-of-spec lots >20.0 ppm after cross-classified analyzer calibration-epoch gain deconvolution (OSA-01 15.11 vs rigorous 1-way EB 100.45), (S2) visual-inspection rejected lots under 2027 grade mix after sequential-MAR stochastic Dodge CSP-1 IPW (KYO-02 19.86 vs grade GLM 114.21), and (S3) burn-in stress fault lots under 2027 hourly shift schedules and reference ambient profiles deconvolved from daily faults (KOB-03 21.06 vs daily GLM 48.80; AMA-06 41.37 vs daily GLM 19.15). Golden places 3 lines on Remediation (AMA-06 75.45, HIM-04 68.57, SAK-05 76.99) and renews 4 (KOB-03 45.58, KYO-02 48.77, NAR-07 43.30, OSA-01 45.06); both direct and rigorous-standard routes falsely flag all 7 lines.",
+      "stump": "Three all-hard independent steps (S1 cross-classified calibration-epoch variance deconvolution opening OSA-01, S2 sequential-MAR stochastic Dodge CSP-1 skip-lot IPW/HMM opening KYO-02, S3 daily-sum hourly ambient-load joint phase integral opening KOB-03 and AMA-06); reflex and rigorous earn 10/100, any two hard steps lost earn 35/100, and all 729 Cartesian variants hold the exact 3-line Remediation call with nearest margin 2.97x spread.",
+      "skeleton": {
+        "decision_form": "certify_figure_against_line",
+        "answer_pattern": "naive_set_overfunds",
+        "lessons": [
+          "measurement_error_attenuation",
+          "assignment_odds_by_group",
+          "selection_on_peak_baseline",
+          "exposure_basis_decoupled",
+          "repeated_exposure_response"
+        ],
+        "mechanisms": [
+          "random_zero_mean_calibration_epoch_gain_offsets",
+          "within_lot_replicates_cancel_shared_epoch_offset",
+          "stochastic_dodge_csp1_heightened_surveillance_on_autocorrelated_excursions",
+          "sequential_mar_inspection_propensity_by_clean_streak",
+          "hourly_joint_ambient_load_stress_deconvolved_from_daily_faults",
+          "diurnal_phase_reversal_under_identical_daily_marginals"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "units_move_together",
+          "residual_by_subgroup",
+          "back_test_on_held_out_period"
+        ],
+        "moves": [
+          "variance_components",
+          "inverse_inclusion_weights",
+          "rate_on_driver_exposure",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "event_timeline",
+          "schedule_or_plan",
+          "frame_or_roster",
+          "unused_distractor"
+        ]
+      },
+      "fate": "spent 2026-12-10 on platform run 1 (0.60/100: solver cracked Step 1 cross-classified calibration-reset EM R128 and Step 3 hourly load-temperature threshold logit R129, failed Step 2 sequential-MAR CSP-1 via day-level Binomial HMM L122; KYO-02 near-zero calm rate also masked day-HMM attenuation)"
     }
   ],
   "lineage_shells": [
@@ -484,7 +562,13 @@
       "question form": "how-many",
       "second-sentence opener": "on",
       "deliverable set": "csv+xlsx"
+    },
+    {
+      "question form": "whether",
+      "second-sentence opener": "commit",
+      "deliverable set": "xlsx"
     }
   ],
-  "registered": "2026-12-10T04:14:47Z"
+  "notes": "Architecture 10 (Consorcio Acuicola Austral S.A., salmonid aquaculture) was withdrawn prior to platform submission due to biological domain framing and replaced by Architecture 11 (Veltro AeroPropulsion S.p.A., aerospace turboprop/gas-turbine MRO) with all three analytical steps upgraded (3-class conditional label-shift defeating binary SLD-EM, 5-stage containment sequential-MAR borescope audit defeating day-HMM 2s/3s and binary CSP-1 K=1..12, and pooled-balanced non-proportional competing risks with late-Dec freeze censoring defeating shared-baseline Cox PH and Fine-Gray CIF).",
+  "registered": "2026-12-11T02:23:21Z"
 }

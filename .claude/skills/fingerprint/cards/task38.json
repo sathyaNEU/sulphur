@@ -46,7 +46,7 @@
     "unlabelled non-clearing retail card-issuance fee and branch ATM cash logistics distractors"
   ],
   "stakeholder_role": "not stated in the prompt",
-  "role_family": "operations_director",
+  "role_family": "capacity_planner",
   "scoring_unit": "other",
   "spine": {
     "file": "pkyc_wallet_reviews_2024_2026.csv",
@@ -147,7 +147,7 @@
   },
   "shell": {
     "question form": "where",
-    "second-sentence opener": "rank",
+    "second-sentence opener": "because",
     "deliverable set": "csv+pptx+xlsx"
   },
   "registered": "2026-12-10T07:24:38Z"

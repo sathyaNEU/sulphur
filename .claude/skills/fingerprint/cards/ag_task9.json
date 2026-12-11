@@ -1,93 +1,96 @@
 {
   "task": "ag_task9",
   "project": "sulfur",
-  "architecture": "v1",
-  "drawn": "2026-12-05",
-  "slot_note": "v4-hardened Level 5 hydrology & flood-frequency 2027 polder freeboard schedule across 6 interlinked zero-pin production datasets",
+  "architecture": "v3",
+  "drawn": "2026-12-11",
+  "slot_note": "v3 Level 5 hydrology freshet flood-stage forecast (naturalized bypass drawdown reconstruction, recursive 6-day catchment storage propagation, and secondary overbank woody-debris pier backwater channel past the floodplain plateau)",
   "domain": "physical-environmental-sciences",
+  "client_domain": "physical-environmental-sciences",
   "subdomain": "hydrology-flood-frequency",
-  "niche": "projected 2027 1-in-100-year winter storm-season net dike freeboard margins (cm) and priority emergency reinforcement schedule across seven Rijn-Maas Waterschap polder compartments unwinding dual-aquifer Pleistocene seepage connectivity, hourly tide-locked sluice and head-derated pump storage replay, and right-censored civil-works completion slippage",
+  "niche": "projected 2027 Freshet Peak Flood Stage Index (cm) and mandatory levee reinforcement determinations across six British Columbia River Basin Flood Authority sub-basins under reduced emergency bypass caps, multi-day atmospheric-river storage buildup, and overbank timber-debris bridge-pier backwater",
   "objective": "forecasting",
-  "shape": "06",
-  "decision_type": "schedule_or_sequence",
+  "shape": "12",
+  "decision_type": "designation_set",
   "answer_unit": "set_of_items",
-  "answer": "Emergency (<25.0 cm): 1. KRIM-OOST 9.73 cm, 2. ALBL-NOORD 14.68 cm, 3. PUTT-MIDD 18.65 cm; Scheduled (25.0-55.0 cm): 4. SCHI-DOCK 37.56 cm, 5. BIES-RIV 46.34 cm; Compliant (>=55.0 cm): VOOR-WEST 75.90 cm, HOEK-ZUID 91.86 cm (network mean 42.10 cm, compliance deficit 148.04 cm)",
+  "answer": "LEVEE_REINFORCEMENT_REQUIRED (>=320.0 cm inclusive): FRAS-LOW (386.1 cm), COLU-REV (354.1 cm), THOM-KAM (352.7 cm), SKEE-TER (343.9 cm); ROUTINE_SURVEILLANCE (<320.0 cm): NECH-PRG (275.8 cm), PEAC-FSJ (270.1 cm). Min clearance 23.89 cm; 0/2,744 Cartesian flips.",
   "answer_source": "ag_task9/generator/figures.json",
   "gap": [
-    "objective",
-    "time"
+    "time",
+    "population"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G13",
-    "G7",
-    "G16"
+    "G8",
+    "G12",
+    "G15"
   ],
-  "gate_g": "forecasting",
-  "calibration_form": "physical_verification",
-  "stump_strategy": "forecast_method_backtest",
+  "gate_g": "decomposition_attribution",
+  "calibration_form": "none",
+  "stump_strategy": "causal_design",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "operations_log",
+  "context_artifact": "monitoring_export",
   "stump_class": "analytical",
-  "analyst_test": "Unwinding six linked estuary-gauge, borehole-piezometer, ditch-salinity, hourly sluice-and-pump SCADA, civil-works closeout, and polder asset-register tables, a hurried analyst regresses all compartment piezometers pooled across shallow Holocene and deep Pleistocene screens rather than weighting by breached clay-blanket perimeter connectivity, sizes storm drainage at 72-hour mean estuary tide and nameplate pump capacity rather than replaying hour-by-hour sluice lock-out and hydraulic head-derated pump curves, and credits 2027 dike upgrades at planned dates or naive closed-contract averages rather than right-censored stratified commissioning survival.",
-  "domain_test": "Every decisive calculation is coastal and estuarine flood-defense hydrology: dual-aquifer Darcy seepage transmission stratified across shallow Holocene peat and deep Pleistocene coarse sand validated on brackish ditch chloride surge spikes, hour-by-hour unsteady polder open-water mass balance across tide-locked gravity outfall sluices and total-dynamic-head derated pumping stations, and right-censored civil-works commissioning survival across Natura-2000 dike earthworks and electromechanical pump contracts.",
+  "analyst_test": "A solver must reconstruct naturalized storm stage from recorded gauges carrying endogenous emergency bypass drawdowns before applying 2027 habitat bypass caps (THOM-KAM), propagate daily catchment storage recursively across SKEE-TER's 6-day 2027 atmospheric-river sequence instead of holding storage fixed at Day-0 or historical mean, and isolate the secondary overbank woody-debris bridge-pier backwater surcharge in fixed-flow slices above the 100 m3/s floodplain plateau (COLU-REV).",
+  "domain_test": "Every decisive quantity is riverine freshet hydrology in cm: naturalized unregulated storm runoff stage net of scheduled bypass diversion relief (m3/s to cm), discrete-time catchment storage recession and multi-day hydrograph state-space routing (mm to cm), and compound-channel bankfull floodplain rating plus woody-debris pier-jam backwater surcharge.",
   "layer2_family": "field_method",
-  "layer2_pattern": "own:dual_aquifer_seepage_tidelocked_hq_pump_replay_censored_capex_slippage",
+  "layer2_pattern": "own:naturalized_bypass_reconstruct_dynamic_storage_routing_overbank_debris_backwater",
   "layer1": [
     "re_keyed_identifiers",
     "mixed_date_formats",
+    "duplicate_records",
     "superseded_versions"
   ],
-  "stakeholder_role": "Chief Hydraulic Engineer & Dike-Ring Superintendent",
-  "role_family": "field_unit_lead",
+  "stakeholder_role": "Chief River Forecast Hydrologist",
+  "role_family": "operations_director",
   "scoring_unit": "other",
   "spine": {
-    "file": "estuary_river_gauge_hydrographs_2022_2026.csv",
-    "rows": 38911,
-    "entity": "hourly estuary river-reach water-level observation",
-    "grain": "reading_id",
+    "file": "bridge_pier_backwater_log_2024_2026.csv",
+    "rows": 9750,
+    "entity": "basin event-level hydraulic flow, woody debris index, and bridge stage reading",
+    "grain": "survey_event_id",
     "source": "synthetic"
   },
   "forum": "council_or_assembly",
-  "forcing_event": "season_or_peak",
+  "forcing_event": "budget_or_appropriation",
   "org_family": "utility_or_infrastructure",
   "world": {
-    "geography": "Netherlands (Rhine-Meuse Estuary, fictional Rijn-Maas Waterschap)",
-    "currency": "EUR",
-    "org_type": "regional coastal and estuarine flood-defense water board",
+    "geography": "Canada (British Columbia, fictional British Columbia River Basin Flood Authority)",
+    "currency": "CAD",
+    "org_type": "provincial river-basin flood forecasting and levee compliance authority",
     "invented_names": [
-      "Rijn-Maas Waterschap",
-      "ALBL-NOORD",
-      "KRIM-OOST",
-      "PUTT-MIDD",
-      "BIES-RIV",
-      "SCHI-DOCK",
-      "VOOR-WEST",
-      "HOEK-ZUID"
+      "British Columbia River Basin Flood Authority",
+      "FRAS-LOW",
+      "THOM-KAM",
+      "SKEE-TER",
+      "COLU-REV",
+      "PEAC-FSJ",
+      "NECH-PRG"
     ],
     "people": [
-      "Pieter van Dijk",
-      "Anouk Vermeer",
-      "Hendrik Bakker",
-      "Lotte de Vries",
-      "Willem Mulder",
-      "Sofie Hendriks"
+      "Kathryn Roberts",
+      "Nicholas Riddle",
+      "Christine Owen",
+      "Sherri Brown",
+      "Cheryl Price",
+      "Jimmy Mueller",
+      "Alison Williams",
+      "Rebecca Adams"
     ]
   },
   "deliverables": [
-    "rijnmaas_freeboard_schedule_2027.csv",
-    "rijnmaas_hydraulic_reconciliation_2027.xlsx"
+    "bcrbfa_2027_freshet_stage_model.xlsx",
+    "bcrbfa_2027_levee_mandates.json"
   ],
   "opening_move": "question-first",
-  "question_form": "where",
-  "driver": "Static dike-crest clearances across seven estuarine polder compartments misstate projected 2027 winter 1-in-100-year net freeboard margins across six interlinked hydrological, geological, telemetry, and civil-works feeds: subsurface seepage surges only where perimeter dike segments breach into the deep Pleistocene sand aquifer rather than matching pooled borehole averages, storm storage accumulates sharply during consecutive hours of gravity-sluice tidal lock-out and high-head pump derating hidden in mean-tide checks, and scheduled 2027 levee upgrades slip asymmetrically across right-censored Natura-2000 earthworks versus standard booster-pump contracts.",
-  "driver_concrete": "Each Rijn-Maas Waterschap polder compartment's projected 2027 1-in-100-year net freeboard margin (cm) unwinds six interlinked datasets (hourly estuary river gauges, multi-depth borehole piezometers & stratigraphy, brackish ditch chloride logs, hourly sluice/pump SCADA telemetry, 2021-2026 civil-works closeouts, and active polder asset/project registers) through (1) dual-aquifer layered seepage head estimation validated on ditch chloride spikes, (2) hour-by-hour tide-locked sluice & head-derated pump storage replay validated on 2025-2026 storm surges, and (3) right-censored stratified civil-works commissioning survival by 1 November 2027 validated on mature 2021-2024 cohorts.",
-  "stump": "Hurried analysts fit pooled compartment borehole regressions, size storm storage at mean estuary tide and nameplate pump flow, and credit 2027 capital upgrades at planned dates or naive closed-contract averages, missing all three Emergency Reinforcement compartments and misclassifying both clay-sealed and fast-pump Compliant compartments.",
-  "answer_shape": "schedule-capacity",
+  "question_form": "which",
+  "driver": "Three disjoint British Columbia river-basin hydrometric archives fail under standard hydrology workflows: (1) recorded storm stages already carry endogenous emergency bypass drawdowns correlated with inflow, attenuating rating-curve slopes and hiding THOM-KAM when 2027 habitat rules cut bypass allowances; (2) catchment soil-and-channel storage compounds across multi-day wet sequences, so holding antecedent storage fixed at Day-0 or historical mean misses SKEE-TER's 6-day 2027 atmospheric river; and (3) main-channel depth plateaus on the floodplain above bankfull 100 m3/s while mobilized woody debris drives a secondary bridge-pier backwater channel identified in overbank fixed-flow slices, hiding high-debris COLU-REV.",
+  "driver_concrete": "Each British Columbia River Basin Flood Authority sub-basin's Projected 2027 Freshet Peak Flood Stage Index (cm, LEVEE_REINFORCEMENT_REQUIRED >= 320.0 cm inclusive) sums (1) naturalized design-storm surge net of approved 2027 bypass relief H1 reconstructed via off-storm gate tests and joint storm-bypass records, (2) Day-6 dynamic antecedent storage peak stage H2 iterated recursively through the approved 6-day 2027 inflow sequence, and (3) overbank floodplain and woody-debris pier backwater stage H3 estimated with a bankfull hinge plus post-bankfull debris interaction.",
+  "stump": "Standard hydrological workflows fit recorded-stage rating curves without naturalizing endogenous bypass releases (clearing THOM-KAM), evaluate Day-6 freshet stage while holding catchment storage fixed at Day-0 or historical mean instead of iterating the daily storage recursion (clearing SKEE-TER), and cap stage at the main-channel floodplain plateau or fit additive debris without post-bankfull interaction (clearing COLU-REV).",
+  "answer_shape": "forecast-bands-drivers",
   "weight": "validation",
   "chain_signature": [
     "assembly-reconciliation",
@@ -96,50 +99,59 @@
     "validation",
     "synthesis"
   ],
-  "results": "R1 six-table gauge/borehole/salinity/SCADA/closeout/asset conformance; R2 ALBL-NOORD dual-aquifer seepage head rise (C1); R3 KRIM-OOST hourly tide-locked & head-derated pump storage accumulation (C2); R4 VOOR-WEST minus PUTT-MIDD right-censored 2027 expected capex commissioning spread (C3); R5 native-unit 2022-2026 hydrological and closeout falsification F1-F3; R6 seven-compartment projected 2027 net freeboard schedule; R7 Emergency/Compliant group means, network mean freeboard, and cumulative compliance deficit; R8 2027 statutory reinforcement tier and priority schedule.",
-  "one_fact_test": "Using unweighted deep-borehole counts instead of breached perimeter length shares (S1), replaying binary sluice lock-out with constant nameplate pump flow (S2), or stratifying civil-works slippage on closed contracts only while dropping right-censored open works (S3) all still misclassify the open polder compartments and miss C1, C2, and C3.",
-  "strategy_label": "WORKS IN FORM",
+  "results": "R1 multi-table hydrometric archive conformance and ACTIVE_2027 scope filter; R2 naturalized design-storm surge H1 net of 2027 bypass allowance (THOM-KAM, PEAC-FSJ); R3 recursive 6-day catchment storage surge H2 (SKEE-TER, PEAC-FSJ); R4 overbank floodplain and woody-debris pier backwater stage H3 (COLU-REV, NECH-PRG); R5 native-unit 2026 out-of-time falsification F1-F3; R6 six-basin combined 2027 freshet peak flood stage index, margins, and statutory levee reinforcement schedule.",
+  "one_fact_test": "Subtracting average historical bypass without re-estimating the naturalized storm slope (S1), applying a single-day storage lag instead of 6-day forward recursion (S2), or replacing the floodplain plateau with linear flow extrapolation without debris interaction (S3) each still misses the statutory classification and its key basin component.",
+  "strategy_label": "UNTESTED",
   "mechanism_source": "design_note",
-  "differentiation": {},
-  "lineage": [],
-  "notes": "Pass 4 M2-tidal-continuity & physical-hysteresis build (Seed 9109); scoring_unit: cm of net design freeboard per polder compartment",
+  "differentiation": {
+    "outcome_carries_policy_under_review": "Recorded downstream gauge stages already embed endogenous emergency bypass drawdowns correlated with storm inflow, so adding back historical bypass relief calibrated from off-storm gate tests is required before pricing 2027 habitat bypass caps.",
+    "projection_holds_moving_intermediate": "Catchment soil-and-channel storage compounds recursively across SKEE-TER's 6-day 2027 atmospheric river rather than staying at Day-0 or historical isolated-storm mean.",
+    "second_channel_past_plateau": "Although main-channel hydraulic depth flattens onto the floodplain plateau past bankfull 100 m3/s, mobilized timber debris drives a secondary bridge-pier backwater channel identified in overbank fixed-flow slices."
+  },
+  "lineage": [
+    {
+      "version": "v2 (retired 2026-12-11)",
+      "world": "Netherlands (Rhine-Meuse Estuary, Rijn-Maas Waterschap)",
+      "driver": "Static dike-crest clearances, contemporaneous river-vs-piezometer regressions, nameplate pump curves, and independent-project duration averages misstate 2027 1-in-100-year winter storm net dike freeboard margins across seven Rhine-Meuse estuarine polder compartments.",
+      "stump": "Hurried and standard routes fit zero-lag river-vs-piezometer regressions (missing frequency-dependent Jacob-Ferris 72h transmission), credit pumps at factory nameplate hydraulic efficiency, and project 2027 dike upgrade commissioning from independent single-contract durations."
+    }
+  ],
+  "notes": "ag_task9 v3 Level 5 redesign (BCRBFA Canada; 3 zero-build non-reflex engineering hydrology lessons)",
   "skeleton": {
-    "decision_form": "timing_or_schedule_choice",
+    "decision_form": "set_over_threshold",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "lessons": [
-      "layered_receiving_body",
-      "device_setting_replay",
-      "scheduled_completion_slippage"
+      "outcome_carries_policy_under_review",
+      "projection_holds_moving_intermediate",
+      "second_channel_past_plateau"
     ],
     "mechanisms": [
-      "dual_aquifer_clay_breach_seepage_attenuation",
-      "hourly_tidelocked_sluice_pump_hq_replay",
-      "right_censored_natura2000_dike_works_slippage"
+      "endogenous_bypass_drawdown_naturalized_storm_rating_recovery",
+      "recursive_multiday_catchment_storage_state_space_freshet_routing",
+      "overbank_floodplain_plateau_woody_debris_pier_backwater_channel"
     ],
     "detection": [
-      "layout_or_physics",
-      "unchanged_signal_diverges",
-      "second_source_at_other_grain",
-      "back_test_on_held_out_period"
+      "natural_experiment_in_record",
+      "back_test_on_held_out_period",
+      "residual_by_subgroup"
     ],
     "moves": [
+      "add_policy_back_to_outcome",
       "replay_event_by_event",
-      "empirical_completion_from_past_works",
-      "censored_survival_model",
-      "variant_sweep_holds_call"
+      "extrapolate_form_chosen_at_edge"
     ],
     "file_roles": [
       "governing_standard",
       "primary_record",
       "second_grain_source",
-      "reference_register",
       "schedule_or_plan",
+      "crosswalk_or_migration_map",
       "unused_distractor"
     ]
   },
   "shell": {
-    "question form": "where",
-    "second-sentence opener": "build",
-    "deliverable set": "csv+xlsx"
+    "question form": "which",
+    "second-sentence opener": "the",
+    "deliverable set": "json+xlsx"
   }
 }

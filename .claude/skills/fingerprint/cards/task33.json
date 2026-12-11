@@ -1,255 +1,304 @@
 {
-  "task": "task33",
-  "project": "sulfur",
-  "architecture": "v3",
-  "drawn": "2026-12-10",
-  "slot_note": "re-root of task33 (architecture 1, strut workshops, spent at design; architecture 2, Corran lantern retrofit, spent 2026-12-10 after run 1 made step 1 by R124); Data Quality, Monitoring & Alerting in physical-environmental-sciences; architecture 3 drawn 2026-12-10 by the stump-architect on Opus 5.5: one set call fed by three independent hard steps, profile pairs, core proved in generator/core.py (CORE PASS level 5, seed 33)",
-  "domain": "physical-environmental-sciences",
-  "subdomain": "environmental-monitoring-exceedance",
-  "niche": "a council flood warning service's expected alert load per town for the coming year, summed over tide, river and rain gauges whose records each misstate the coming year (a channel being dredged, town gauges a few dry years old, tipping buckets that lose more as they wear)",
-  "objective": "data-quality-monitoring",
-  "shape": "07",
-  "decision_type": "designation_set",
-  "answer_unit": "set_of_items",
-  "answer": "Arnmouth, Brackley Quay, Carran, Elmsford and Hallowmoss go on the 2027 frequent-alert list (12.1, 11.2, 11.2, 11.1 and 9.0 expected alerts against the 8.0 line); it rejects Arnmouth and Hallowmoss alone, which the hydrographic office's tables, the upstream regression and the tips at face value file, and the four-town lists that drop Brackley Quay, Carran or Elmsford when two of the three streams are taken the short way.",
-  "answer_source": "generator/core.py, seed 33, the golden row of the core table",
-  "gap": [
-    "time",
-    "rule"
+ "task": "task33",
+ "project": "sulfur",
+ "architecture": "v4",
+ "drawn": "2026-12-11",
+ "slot_note": "re-root of task33 (architecture 1, strut workshops, spent at design; architecture 2, Corran lantern retrofit, spent 2026-12-10 after run 1 made step 1 by R124; architecture 3, Lorne Firth flood alerts, spent 2026-12-11 on an unbelievable gauge loss); Data Quality, Monitoring & Alerting in physical-environmental-sciences; architecture 4 drawn 2026-12-11 by the stump-architect on Opus 5.5: seven banded calls fed by two independent hard steps and one demanding step, profile each, core proved in generator/core.py (CORE PASS level 4, seed 37; 2026-12-11 send-back: exact quadrature for the catch and the 12-hour share, the organisation redrawn as the surveillance contractor, the weight as hard-to-measure)",
+ "domain": "physical-environmental-sciences",
+ "subdomain": "geophysical-retrieval-remote-sensing",
+ "niche": "an aerial surveillance contractor's 2027 patrol tier per sea sector under its coastguard contract, from the genuine oil discharges each sector will see, where the satellite radar reports only the slicks alive in a usable wind, the patrol finds the long-lived ones and the ship-matching names chance ships in busy lanes and no ship for dark ones",
+ "objective": "data-quality-monitoring",
+ "shape": "10",
+ "decision_type": "dial_setting",
+ "answer_unit": "count",
+ "answer": "Daily patrols for Dunmore Lane and Ellery Bank (186 and 405 expected genuine discharges in 2027), weekly patrols for Avon Lane, Brannock Deep and Glasson Outer (98, 98 and 89), radar only for Carrick Inshore and Fenwick Shoal (62 and 26); it rejects the plan that drops Avon Lane, Brannock Deep and Glasson Outer to radar only and Dunmore Lane to weekly, which the re-sightings read as lifetimes and the unit's probable-oil flag file.",
+ "answer_source": "generator/core.py, seed 37, the golden row of the core table",
+ "gap": [
+  "time",
+  "population"
+ ],
+ "pattern": [
+  "none"
+ ],
+ "generators": [
+  "G3",
+  "G7",
+  "G12"
+ ],
+ "gate_g": "method_or_model_selection",
+ "calibration_form": "physical_verification",
+ "stump_strategy": "population_selection",
+ "decisive_rule_filed": false,
+ "official_decoy": false,
+ "validated_decoy": false,
+ "context_artifact": "operations_log",
+ "stump_class": "analytical",
+ "analyst_test": "The careful but hurried pass fits an interval-censored lifetime to the tracking log's re-sightings (lognormal or Weibull) and pushes it through the radar schedule, and takes each sector's share of genuine alerts from the unit's probable-oil flag (a named ship or a flight's confirmation) or from the flights' confirmed share, so slicks come out twice as long, the radar's catch half again too large and the busy-lane and offshore shares wrong in opposite ways; Avon Lane, Brannock Deep, Glasson Outer and Dunmore Lane drop a tier.",
+ "domain_test": "The deciding analysis is remote-sensing detection physics and source attribution: slick persistence read from re-sightings of slicks a patrol found alive (the residual life of a length-biased sample), the radar's catch through its overpass schedule and wind window, and the genuine share of dark-feature alerts from ship tracks netted for chance passages and scaled by the matched share of confirmed oil; with another field's nouns there is no slick that disperses between overpasses, no wind window and no ship passing upwind by chance.",
+ "layer2_family": "estimand_identification",
+ "layer2_pattern": "own:residual_life_of_length_biased_finds_through_overpass_schedule_and_chance_netted_ship_attribution",
+ "layer1": [
+  "radar alerts with duplicate deliveries and scene times in two time zones",
+  "AIS transit counts with receiver outage months and lane codes renamed at the 2025 scheme",
+  "patrol tracking log with free-text sighting notes and slick sizes in two units",
+  "verification flight sheets with outcomes coded three ways",
+  "sector names spelled two ways across the registers"
+ ],
+ "stakeholder_role": "not stated in the prompt",
+ "role_family": "field_unit_lead",
+ "scoring_unit": "per active unit per period",
+ "spine": {
+  "file": "radar_alerts_2021_2026.csv",
+  "rows": 21000,
+  "entity": "one row is one radar scene over one sector: time, wind, and each dark feature reported",
+  "grain": "scene x sector",
+  "source": "synthetic"
+ },
+ "forum": "operations_desk",
+ "forcing_event": "season_or_peak",
+ "org_family": "professional_services",
+ "world": {
+  "geography": "an invented sea area off the north-east coast of the UK, seven surveillance sectors",
+  "currency": "GBP",
+  "org_type": "Calder Aerial Surveillance Ltd, the contractor that runs the coastguard's oil-pollution surveillance of the Calder Approaches under contract: the satellite radar subscription, the ship-matching desk and two patrol aircraft; the contract's tasking rules set each sector's patrol tier from its expected genuine discharges",
+  "invented_names": [
+   "Avon Lane",
+   "Brannock Deep",
+   "Carrick Inshore",
+   "Dunmore Lane",
+   "Ellery Bank",
+   "Fenwick Shoal",
+   "Glasson Outer"
   ],
-  "pattern": [
-    "none"
+  "people": [
+   "Peter Blake",
+   "Kate Reid",
+   "Graham Thomas"
+  ]
+ },
+ "deliverables": [
+  "patrol_tiers_2027_by_sector.csv",
+  "patrol_tiers_2027.xlsx"
+ ],
+ "opening_move": "question-first",
+ "question_form": "how-many",
+ "driver": "The decisive quantity is each unit's count of events over a coming year, read from a detector whose catch depends on how long each event stays detectable, where the only record of that duration comes from events found alive by a second observer (so it is the remaining life of a length-biased sample), and whose reports mix real events with look-alikes that a linking record names by chance in busy units and misses for unlinked real events everywhere; the count is carried to the coming year on the units' exposure after a dated shift between two units.",
+ "driver_concrete": "Each sector's 2027 genuine discharges are its 2021 to 2026 alerts times the share genuine (the probable-polluter share netted for the shifted-date chance rate and scaled by the matched share of flight-confirmed oil) over the share of discharges the radar reported (the residual-life law fitted to the tracking log's re-sightings and return legs, inverted to the lifetime and run through each sector's overpass schedule and wind window), per transit, times the 2027 transits fitted on the record with the July 2025 traffic separation scheme's step.",
+ "stump": "A competent solver fits a lifetime to the re-sightings as if they were lifetimes and takes the probable-oil flag or the flights' confirmed share as the genuine share, so it files Avon Lane, Brannock Deep and Glasson Outer for radar only and Dunmore Lane for a weekly patrol, and files the lost steps' sector figures outside their bands; the length-biased correction applied to the re-sightings as if they were whole lives pushes the other way and puts every sector but Fenwick Shoal on a higher tier.",
+ "answer_shape": "defined-metric",
+ "weight": "hard-to-measure",
+ "chain_signature": [
+  "data-discovery",
+  "missingness-measurement",
+  "modeling",
+  "validation",
+  "missingness-measurement",
+  "forecasting",
+  "synthesis"
+ ],
+ "results": "R1 the residual-life law fitted to the tracking log and inverted to the lifetime; R2 independent step 1: the share of counted slicks lasting 12 hours or more (0.251) and the share of Glasson Outer's discharges the radar reported (0.205); R3 the shifted-date chance rate per sector and the matched share of confirmed oil; R4 independent step 2: the genuine share of Avon Lane's alerts (0.429) and Brannock Deep's (0.638); R5 independent step 3: the 2027 transits of Carrick Inshore (14,190) and Dunmore Lane (18,030) after the scheme; R6 the sector figures against 75 and 150 and the tiers",
+ "one_fact_test": "The most useful sentence is that a patrol finds the slicks that last and the tracking log times only what is left of each; it rescues R1 and R2 (2 of 6 results) once a run fits the residual-life law, and leaves the call wrong while the genuine share is read from the flag (S1 fixed alone on the reflex route earns 58 on the v6 rubric); its obvious one-step fix (the length-biased lognormal shift on the lifetime fit) keeps none of step 1's figures in band and lifts every sector a tier.",
+ "strategy_label": "UNTESTED",
+ "mechanism_source": "design_note",
+ "differentiation": {
+  "task35": "task35 matches till refunds to deposits and nets a chance-match rate for a forensic finding; here the chance netting is one of two physical steps (the other the residual life of slicks a patrol found alive) feeding a count per sector carried to a coming year.",
+  "task33 v3": "architecture 3 summed three gauge streams per town against one line; here one estimand per sector, built from a detector's catch, a genuine share and an exposure forecast, against two lines, and no gauge, tide or rainfall.",
+  "task5": "task5 v4 counts covered jobs as reports stood on a date, reading outstanding reports by cause; here no report is late: each sector's discharges are rebuilt from a detector's catch through the slicks' life (read from finds that are a length-biased sample) and a genuine share netted for chance ship matches, then carried to 2027 transits."
+ },
+ "notes": "Level 4 on the spec of 2026-12-07: seven banded calls (radar only, weekly, daily) fed by two independent hard steps (S1 the residual life of length-biased finds inverted to the radar's catch, S2 the chance-netted, dark-scaled genuine share) and one demanding step (2027 transits after the July 2025 scheme), profile each; decision form dial_or_cap_setting, off v1's banded_call_on_figure, v2's ranked_list_under_cap and v3's set_over_threshold. Guard WARNs answered: ban.strategy population_selection against ag_task1 v2 (a backtest's survivor universe; here the selected sample is slicks a patrol found alive, read through their residual life, a different estimator and evidence); overuse.gate_g method_or_model_selection (the step is choosing the residual-life law over the lifetime reading, which the tracking log's own structure forces); repeat.deliverables csv+xlsx (the CSV loads the sector tiers into the patrol planner, the workbook carries the steps; no document added for variety); skeleton.lesson_once length_biased_sampling (handbook:12 teaches it on an inspection sample of durations read whole; here only the remaining life is observed, so the inverse is the equilibrium law, and it feeds a detector's catch through an overpass schedule); skeleton.house_shell dial_or_cap_setting (the decision is a patrol frequency per sector, a dial by its nature, and it is off every dead architecture of this slot). repeat.question_form how-many against task22 v6: the question is how often to patrol each sector, a frequency by its nature; the opener and the deliverable set differ from task22's. Heart send-back 2026-12-11: ban.org_family government_agency (against ag_task4 v2) answered by redrawing who runs the surveillance: the radar subscription, matching desk and aircraft are a contractor's under the coastguard's contract (as the UK's aerial pollution surveillance is flown by a contractor), and the contractor applies the contract's tasking rules; ban.weight measurement (against ag_task2 v2) answered by placing the weight where it sits: an unobserved count (the discharges no record holds) rebuilt from a detector's catch and a genuine share, hard-to-measure. Further WARNs answered: overuse.weight hard-to-measure against task6 v11 (task6 rebuilds an engine programme's cost; here the unobserved quantity is a count of slicks rebuilt from a detector's catch); repeat.gate_g and repeat.deliverables against ag_task2 v2 (a register's quality estimate; here the method choice is the residual-life law against the lifetime reading, and the CSV loads the tiers into the patrol planner).",
+ "skeleton": {
+  "decision_form": "dial_or_cap_setting",
+  "answer_pattern": "each_correction_alone_flips",
+  "lessons": [
+   "length_biased_sampling",
+   "exposure_seen_only_in_linked_record",
+   "forward_window_structure_change"
   ],
-  "generators": [
-    "G13",
-    "G3",
-    "G16"
+  "mechanisms": [
+   "patrol_finds_the_slicks_alive_at_its_pass",
+   "tracking_log_times_only_the_remaining_life",
+   "radar_sees_a_slick_only_in_a_moderate_wind",
+   "ship_match_names_a_chance_ship_in_a_busy_lane",
+   "dark_ships_leave_genuine_slicks_unmatched",
+   "traffic_scheme_moves_the_inshore_lane"
   ],
-  "gate_g": "forecasting",
-  "calibration_form": "physical_verification",
-  "stump_strategy": "other",
-  "decisive_rule_filed": false,
-  "official_decoy": false,
-  "validated_decoy": false,
-  "context_artifact": "monitoring_export",
-  "stump_class": "analytical",
-  "analyst_test": "The careful but hurried pass takes the hydrographic office's 2027 tide tables or a harmonic analysis of 2026, regresses each young river gauge's peaks on the upstream gauge's and keeps only the floods both gauges saw, and counts the wettest hours from the tips at 0.2 mm, the maker's new-bucket correction or the field checks' average loss held for the whole record, so it names Arnmouth and Hallowmoss alone or drops Brackley Quay, Carran or Elmsford, because the 2027 channel is deeper than the record's latest years, the town gauges began in a dry spell and miss nothing the upstream gauge misses, and each bucket's loss grew year by year from its pivot renewal.",
-  "domain_test": "The deciding analysis is hydrological and tidal: tidal range read against a dredged channel's surveyed depth at the port's 2027 plan, a short flood-peak record extended from a long upstream gauge by a variance-keeping line plus the town's tributary floods, and tipping-bucket rainfall inverted for its intensity-dependent tip loss along a wear path; with another field's nouns there is no tide that grows with a channel's depth, no flood the upstream gauge never sees and no bucket that spills while it tips.",
-  "layer2_family": "estimation_fit",
-  "layer2_pattern": "own:tide_read_at_planned_depth_record_extension_with_unseen_floods_and_tip_loss_wear",
-  "layer1": [
-    "tide gauge high waters with gaps and datum notes across a gauge relocation",
-    "river peaks keyed by two station codes across the 2019 telemetry change",
-    "rain gauge tips with duplicate uploads and clock offsets after battery swaps",
-    "field check sheets with rates entered as mm/h and mm/min",
-    "town names spelled two ways across the registers"
+  "detection": [
+   "selection_rule_in_the_record",
+   "naive_depends_on_what_it_should_not",
+   "flow_step_at_dated_operation"
   ],
-  "stakeholder_role": "not stated in the prompt",
-  "role_family": "programme_officer",
-  "scoring_unit": "per active unit per period",
-  "spine": {
-    "file": "tide_gauge_high_waters.csv",
-    "rows": 42400,
-    "entity": "one row is one high water at one tide gauge: time, height above chart datum",
-    "grain": "gauge x high water",
-    "source": "synthetic"
-  },
-  "forum": "council_or_assembly",
-  "forcing_event": "budget_or_appropriation",
-  "org_family": "local_government",
-  "world": {
-    "geography": "west of Scotland (an invented firth at 55.9 N)",
-    "currency": "GBP",
-    "org_type": "a council flood warning service, eight towns on a firth and its rivers",
-    "invented_names": [
-      "Lorne Firth Council",
-      "Lorne Firth Port",
-      "Arnmouth",
-      "Brackley Quay",
-      "Carran",
-      "Dunlin Bay",
-      "Elmsford",
-      "Fennick",
-      "Glenarrow",
-      "Hallowmoss"
+  "moves": [
+   "censored_survival_model",
+   "simulate_with_fitted_inputs",
+   "chance_agreement_on_joint_distribution",
+   "rate_on_driver_exposure"
+  ],
+  "file_roles": [
+   "governing_standard",
+   "primary_record",
+   "event_timeline",
+   "schedule_or_plan",
+   "test_or_trial_register",
+   "second_grain_source",
+   "changeover_note",
+   "reference_register",
+   "unused_distractor"
+  ]
+ },
+ "shell": {
+  "question form": "whether",
+  "second-sentence opener": "the",
+  "deliverable set": "csv+xlsx"
+ },
+ "lineage": [
+  {
+   "architecture": "v1",
+   "fate": "spent 2026-12-07 after two cuts at design, never built: the strut workshops' workmanship returns (two standing defects, one carried by the serial and one by the truck position, fitted together; a banded call at 11 and 32 returns per 100 jobs). Every corelib row held on 5 of 8 seeds only, the halfway average-share routes earned 60 on three seeds, the lower line sat between two route figures on the shipped seed, the golden ran about 2 points under the truth with the truth outside its band for one workshop, and both deciding lessons are spent; re-rooted to a new world.",
+   "driver": "The rate each provider is judged on has to leave out the events caused by two persistent unrecorded conditions, one carried by the serviced item from placement to placement and one carried by the place it is installed in, each coming on and being put right only at a change of item; both are inferred from the order of outcomes along the item's own history and along the place's history and fitted together with the providers' own rates, because the rule that picks the next item sends each provider's output to places of different condition.",
+   "stump": "All four workshops in step-in (the booked measure and the plain competing-hazards fit; the shared-frailty model and the lagged-outcome regression put three there), or the maker's exchange centre in step-in with the truck side left out, or Kestrel in step-in with the strut's own defect left out, or all four meeting the standard on a cut at the warranty window: each route drops one history, reads a defect as a level for the whole record, or gives every repeat to the defect.",
+   "skeleton": {
+    "decision_form": "banded_call_on_figure",
+    "answer_pattern": "no_single_correction_clears",
+    "lessons": [
+     "inherited_attribute_from_other_unit",
+     "rival_process_by_state_dependence"
     ],
-    "people": [
-      "Alexandra Thompson",
-      "Donald Warren",
-      "Martyn Jones"
+    "mechanisms": [
+     "rod_scoring_carried_by_the_serial",
+     "mounting_damage_carried_by_the_truck_position",
+     "exchange_stock_refit_after_an_early_return",
+     "reseal_leaves_the_rod_as_it_was"
+    ],
+    "detection": [
+     "naive_depends_on_what_it_should_not",
+     "residual_by_subgroup"
+    ],
+    "moves": [
+     "em_latent_fit",
+     "compute_on_joint_path",
+     "variant_sweep_holds_call"
+    ],
+    "file_roles": [
+     "governing_standard",
+     "primary_record",
+     "second_grain_source",
+     "reference_register",
+     "event_timeline",
+     "schedule_or_plan",
+     "quotes_or_costs",
+     "unused_distractor"
     ]
+   }
   },
-  "deliverables": [
-    "flood_alerts_2027_by_town.csv",
-    "frequent_alert_list_2027.xlsx"
-  ],
-  "opening_move": "question-first",
-  "question_form": "which",
-  "driver": "The decisive quantity is each unit's expected event count over a coming year summed from three recording streams, each of which misstates that year in its own way: one stream's response follows a physical state the operator is changing, so its record is fitted against that state and read at the planned state; one stream's local record is short and drawn from an unrepresentative spell, so it is extended from a long neighbour by a variance-keeping line and joined by the local events the neighbour never records; and one stream's instrument under-records more as it ages, so each reading is inverted with a loss path anchored at the instrument's renewal and fitted to its field checks.",
-  "driver_concrete": "Brackley Quay's, Carran's and Dunlin Bay's coastal alert tides come from each quarter's nodal-corrected amplitude fitted against the port's surveyed channel depth and read at the April 2027 maintenance dredge to 11.5 m; Brackley Quay's and Elmsford's river alert floods come from a MOVE.1 extension of their 2019 to 2026 peaks on the 40-year upstream gauge plus their own tributary floods at their own rate and size; every town's surface-water alert storms come from minute tips corrected with each bucket's loss running from the maker's new-bucket figure at its pivot renewal along the wear its 2022 to 2026 field checks show.",
-  "stump": "A competent solver names Arnmouth and Hallowmoss alone (the office's tide tables, an ordinary regression on upstream peaks and the tips at face value), or drops Brackley Quay (the tide and the river taken the short way), Carran (the tide and the rain) or Elmsford (the river and the rain), and files the lost steps' town figures outside their bands; the field checks' average loss held for the record and the programme's design depth push the other way and add Dunlin Bay.",
-  "answer_shape": "flagged-set",
-  "weight": "modeling",
-  "chain_signature": [
-    "modeling",
-    "forecasting",
-    "missingness-measurement",
-    "forecasting",
-    "validation",
-    "forecasting",
-    "synthesis"
-  ],
-  "results": "R1 each quarter's tidal amplitude against the surveyed channel depth at the three firth gauges; R2 independent step 1: the expected 2027 coastal alert tides per town (Brackley Quay 5.19, Carran 5.49); R3 the young river gauges' flood record extended on the 40-year upstream gauge with the tributary floods kept; R4 independent step 2: the expected 2027 river alert floods per town (Brackley Quay 4.50, Elmsford 6.27); R5 each rain gauge's tip loss path from its pivot renewal and its field checks; R6 independent step 3: the expected 2027 surface-water alert storms per town (Carran 5.73, Elmsford 4.79); R7 the town totals against 8.0 and the list",
-  "one_fact_test": "The most useful sentence is that the tide inside the firth follows the channel's depth and the port dredges back to 11.5 m in April 2027; it rescues R1 and R2 (2 of 7 results) once a run fits amplitude on depth, and leaves the call wrong while the river and rain steps take their short routes (S1 fixed alone on the reflex route earns 35 on the v6 rubric); each stump's coded one-step fix keeps none of its step's figures in band.",
-  "strategy_label": "UNTESTED",
-  "mechanism_source": "design_note",
-  "differentiation": {
-    "task5": "task5 v3 totals late-arriving reports whose missingness has two causes told apart by batch-mates and a later closure record; here each town's coming-year alert count is summed from three gauge streams, each corrected by a fitted physical estimator (tide on channel depth, a record extension with unseen floods, a tip-loss inversion along wear), and no report is late or missing.",
-    "task7": "task7 v9 carries a trial's effect over a forward life and widens a range for group assignment; here there is no trial or treatment: the forward year differs from the record because a channel is redredged, two town gauges began in a dry spell and the rain buckets keep wearing, each estimated from its own record.",
-    "task20": "task20 v3 replays a hedge book's cash outflow day by day through a stress year from five rebuilt processes; here no path is replayed: three independent expected counts per town (tide, river, rain) are each estimated by their own fitted method and summed against a list line."
+  {
+   "architecture": "v2",
+   "fate": "spent 2026-12-10 at the author's word: platform run 1 made step 1 (the joint interval-censored outage fit with a per-passage report chance by AIS class, now reflex R124) and missed only step 2 (battery-save logged LIT), so the call fell on one hard step; the 2026-12-10 redesign pass found no second hard step under the top-two call (North Arm's lead rests on hours R124 lands, so only the second slot was contested); re-rooted to a new world.",
+   "driver": "The decisive quantities are two durations no record holds: how long each unwatched unit stays failed before a passer-by reports it or a visit finds it, recovered by fitting the failure rate and a per-passer report chance jointly to the spells between known-good points against the logged passing traffic and carried to next year's lower traffic, and how long each watched unit runs degraded while its status reads normal, recovered from its overnight voltage drops as an unrecorded save-and-restore setting per depot and replayed with fitted capacity and charging over a long weather record.",
+   "driver_concrete": "North Arm's unmonitored dark hours come from a joint likelihood of the outage rate by type with a winter excess and a report chance per general and pilot passage over the spells between known-good points, projected on last season's AIS traffic after the ferry's withdrawal and the 2027-28 inspection plan; East Passage's battery-save hours come from each lantern's battery-save and restore pair fitted on its overnight drops at its fitted capacity, replayed with capacity fade and panel yield over the 62 climate seasons the standard names.",
+   "stump": "A competent solver names Harbour Entrance and Main Channel (outages from the report or the find, LIT as lit; or a constant report chance per district with the record's battery-save level), Main Channel and North Arm (outages right, LIT as lit), Harbour Entrance and North Arm (the maker's battery-save setting, or one fitted pair, on every lantern), or Harbour Entrance and Inner Basin (the dark share at inspection visits with one pair for the fleet), and files step 1's or step 2's figures outside their bands on three or more districts each.",
+   "skeleton": {
+    "decision_form": "ranked_list_under_cap",
+    "answer_pattern": "naive_set_swaps_members",
+    "lessons": [
+     "device_setting_replay",
+     "detection_rate_changes_outcome"
+    ],
+    "mechanisms": [
+     "outage_dark_from_failure_until_mariner_report_or_inspection_find",
+     "report_chance_per_passage_falling_with_ferry_withdrawal",
+     "solar_lantern_logs_lit_in_battery_save_at_40_per_cent",
+     "depot_battery_save_and_restore_pair_unrecorded",
+     "capacity_fade_and_panel_yield_replayed_over_climate_seasons"
+    ],
+    "detection": [
+     "record_time_against_event_time",
+     "second_source_at_other_grain",
+     "naive_ignores_what_it_should_depend_on"
+    ],
+    "moves": [
+     "censored_survival_model",
+     "rate_on_driver_exposure",
+     "replay_event_by_event",
+     "simulate_with_fitted_inputs",
+     "long_record_normalisation"
+    ],
+    "file_roles": [
+     "governing_standard",
+     "primary_record",
+     "event_timeline",
+     "second_grain_source",
+     "reference_register",
+     "schedule_or_plan",
+     "exogenous_long_record",
+     "unused_distractor"
+    ]
+   }
   },
-  "lineage": [
-    {
-      "architecture": "v1",
-      "fate": "spent 2026-12-07 after two cuts at design, never built: the strut workshops' workmanship returns (two standing defects, one carried by the serial and one by the truck position, fitted together; a banded call at 11 and 32 returns per 100 jobs). Every corelib row held on 5 of 8 seeds only, the halfway average-share routes earned 60 on three seeds, the lower line sat between two route figures on the shipped seed, the golden ran about 2 points under the truth with the truth outside its band for one workshop, and both deciding lessons are spent; re-rooted to a new world.",
-      "driver": "The rate each provider is judged on has to leave out the events caused by two persistent unrecorded conditions, one carried by the serviced item from placement to placement and one carried by the place it is installed in, each coming on and being put right only at a change of item; both are inferred from the order of outcomes along the item's own history and along the place's history and fitted together with the providers' own rates, because the rule that picks the next item sends each provider's output to places of different condition.",
-      "stump": "All four workshops in step-in (the booked measure and the plain competing-hazards fit; the shared-frailty model and the lagged-outcome regression put three there), or the maker's exchange centre in step-in with the truck side left out, or Kestrel in step-in with the strut's own defect left out, or all four meeting the standard on a cut at the warranty window: each route drops one history, reads a defect as a level for the whole record, or gives every repeat to the defect.",
-      "skeleton": {
-        "decision_form": "banded_call_on_figure",
-        "answer_pattern": "no_single_correction_clears",
-        "lessons": [
-          "inherited_attribute_from_other_unit",
-          "rival_process_by_state_dependence"
-        ],
-        "mechanisms": [
-          "rod_scoring_carried_by_the_serial",
-          "mounting_damage_carried_by_the_truck_position",
-          "exchange_stock_refit_after_an_early_return",
-          "reseal_leaves_the_rod_as_it_was"
-        ],
-        "detection": [
-          "naive_depends_on_what_it_should_not",
-          "residual_by_subgroup"
-        ],
-        "moves": [
-          "em_latent_fit",
-          "compute_on_joint_path",
-          "variant_sweep_holds_call"
-        ],
-        "file_roles": [
-          "governing_standard",
-          "primary_record",
-          "second_grain_source",
-          "reference_register",
-          "event_timeline",
-          "schedule_or_plan",
-          "quotes_or_costs",
-          "unused_distractor"
-        ]
-      }
-    },
-    {
-      "architecture": "v2",
-      "fate": "spent 2026-12-10 at the author's word: platform run 1 made step 1 (the joint interval-censored outage fit with a per-passage report chance by AIS class, now reflex R124) and missed only step 2 (battery-save logged LIT), so the call fell on one hard step; the 2026-12-10 redesign pass found no second hard step under the top-two call (North Arm's lead rests on hours R124 lands, so only the second slot was contested); re-rooted to a new world.",
-      "driver": "The decisive quantities are two durations no record holds: how long each unwatched unit stays failed before a passer-by reports it or a visit finds it, recovered by fitting the failure rate and a per-passer report chance jointly to the spells between known-good points against the logged passing traffic and carried to next year's lower traffic, and how long each watched unit runs degraded while its status reads normal, recovered from its overnight voltage drops as an unrecorded save-and-restore setting per depot and replayed with fitted capacity and charging over a long weather record.",
-      "driver_concrete": "North Arm's unmonitored dark hours come from a joint likelihood of the outage rate by type with a winter excess and a report chance per general and pilot passage over the spells between known-good points, projected on last season's AIS traffic after the ferry's withdrawal and the 2027-28 inspection plan; East Passage's battery-save hours come from each lantern's battery-save and restore pair fitted on its overnight drops at its fitted capacity, replayed with capacity fade and panel yield over the 62 climate seasons the standard names.",
-      "stump": "A competent solver names Harbour Entrance and Main Channel (outages from the report or the find, LIT as lit; or a constant report chance per district with the record's battery-save level), Main Channel and North Arm (outages right, LIT as lit), Harbour Entrance and North Arm (the maker's battery-save setting, or one fitted pair, on every lantern), or Harbour Entrance and Inner Basin (the dark share at inspection visits with one pair for the fleet), and files step 1's or step 2's figures outside their bands on three or more districts each.",
-      "skeleton": {
-        "decision_form": "ranked_list_under_cap",
-        "answer_pattern": "naive_set_swaps_members",
-        "lessons": [
-          "device_setting_replay",
-          "detection_rate_changes_outcome"
-        ],
-        "mechanisms": [
-          "outage_dark_from_failure_until_mariner_report_or_inspection_find",
-          "report_chance_per_passage_falling_with_ferry_withdrawal",
-          "solar_lantern_logs_lit_in_battery_save_at_40_per_cent",
-          "depot_battery_save_and_restore_pair_unrecorded",
-          "capacity_fade_and_panel_yield_replayed_over_climate_seasons"
-        ],
-        "detection": [
-          "record_time_against_event_time",
-          "second_source_at_other_grain",
-          "naive_ignores_what_it_should_depend_on"
-        ],
-        "moves": [
-          "censored_survival_model",
-          "rate_on_driver_exposure",
-          "replay_event_by_event",
-          "simulate_with_fitted_inputs",
-          "long_record_normalisation"
-        ],
-        "file_roles": [
-          "governing_standard",
-          "primary_record",
-          "event_timeline",
-          "second_grain_source",
-          "reference_register",
-          "schedule_or_plan",
-          "exogenous_long_record",
-          "unused_distractor"
-        ]
-      }
-    }
-  ],
-  "lineage_shells": [
-    {
-      "question form": "what",
-      "second-sentence opener": "the",
-      "deliverable set": "csv+pptx+xlsx"
-    },
-    {
-      "question form": "where",
-      "second-sentence opener": "it",
-      "deliverable set": "pptx+xlsx"
-    }
-  ],
-  "notes": "Level 5 on the spec of 2026-12-07: one set call fed by three independent hard steps (S1 the tide read at the 2027 channel depth, S2 the young river gauges extended with their unseen tributary floods, S3 each rain gauge's tip loss along its wear), profile pairs: no single short route moves the call, any two do; each step owns two graded figures asked per town, and the town total that combines them is not graded. Decision form set_over_threshold, off v2's ranked_list_under_cap and v1's banded_call_on_figure; a CSV and a workbook, no deck. Shell quota WARN on 'which' (32 per cent of 37 prompts): the decision is a set of towns, and the second sentence and deliverable set differ from both dead shells. Guard WARNs answered: template.chain_near against task3 v3 (a resource allocation by service demand; here a set over a line from three gauge streams, its chain led by a tide-on-depth fit); overuse.weight and repeat.deliverables against task34 v2 (a bank's expected credit loss; the weight here sits in three physical estimators, and the CSV loads into the warning system); house_shell set_over_threshold kept because the decision is a list of towns over the line.",
-  "skeleton": {
+  {
+   "architecture": "v3",
+   "fate": "spent 2026-12-11 at the author's word after the build reached stage 3: its third hard step (each rain gauge's tip loss along its wear) held only with a tipping-bucket loss no specialist would accept (half the rain at 150 mm/h); believable losses, clock-hour transfers and west-of-Scotland storms could not carry a hard step; level 4 with the coastal and river steps alone failed corelib under both profiles (the river step's over side could only lift towns already on the list, so the generous route earned 58); also learned: the golden must never read a pattern only the generator knows (the tide shape), the bands must hold a solver's own fitted forms, and every dial must be believable to a specialist; re-rooted to a new world.",
+   "driver": "The decisive quantity is each unit's expected event count over a coming year summed from three recording streams, each of which misstates that year in its own way: one stream's response follows a physical state the operator is changing, so its record is fitted against that state and read at the planned state; one stream's local record is short and drawn from an unrepresentative spell, so it is extended from a long neighbour by a variance-keeping line and joined by the local events the neighbour never records; and one stream's instrument under-records more as it ages, so each reading is inverted with a loss path anchored at the instrument's renewal and fitted to its field checks.",
+   "driver_concrete": "Brackley Quay's, Carran's and Dunlin Bay's coastal alert tides come from each quarter's nodal-corrected amplitude fitted against the port's surveyed channel depth and read at the April 2027 maintenance dredge to 11.5 m; Brackley Quay's and Elmsford's river alert floods come from a MOVE.1 extension of their 2019 to 2026 peaks on the 40-year upstream gauge plus their own tributary floods at their own rate and size; every town's surface-water alert storms come from minute tips corrected with each bucket's loss running from the maker's new-bucket figure at its pivot renewal along the wear its 2022 to 2026 field checks show.",
+   "stump": "A competent solver names Arnmouth and Hallowmoss alone (the office's tide tables, an ordinary regression on upstream peaks and the tips at face value), or drops Brackley Quay (the tide and the river taken the short way), Carran (the tide and the rain) or Elmsford (the river and the rain), and files the lost steps' town figures outside their bands; the field checks' average loss held for the record and the programme's design depth push the other way and add Dunlin Bay.",
+   "skeleton": {
     "decision_form": "set_over_threshold",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "lessons": [
-      "forward_window_structure_change",
-      "normal_period_correction",
-      "unmetered_component",
-      "degradation_form"
+     "forward_window_structure_change",
+     "normal_period_correction",
+     "unmetered_component",
+     "degradation_form"
     ],
     "mechanisms": [
-      "tidal_range_grows_with_dredged_channel_depth",
-      "channel_silts_between_dredges_and_is_restored_in_2027",
-      "town_flood_gauges_began_in_a_dry_spell",
-      "tributary_floods_the_upstream_gauge_never_sees",
-      "tipping_bucket_spills_while_tipping_at_high_intensity",
-      "pivot_wear_raises_the_tip_loss_year_by_year"
+     "tidal_range_grows_with_dredged_channel_depth",
+     "channel_silts_between_dredges_and_is_restored_in_2027",
+     "town_flood_gauges_began_in_a_dry_spell",
+     "tributary_floods_the_upstream_gauge_never_sees",
+     "tipping_bucket_spills_while_tipping_at_high_intensity",
+     "pivot_wear_raises_the_tip_loss_year_by_year"
     ],
     "detection": [
-      "flow_step_at_dated_operation",
-      "measurement_at_another_network_point",
-      "naive_ignores_what_it_should_depend_on"
+     "flow_step_at_dated_operation",
+     "measurement_at_another_network_point",
+     "naive_ignores_what_it_should_depend_on"
     ],
     "moves": [
-      "fit_on_producing_state_read_at_target",
-      "long_record_normalisation",
-      "degradation_curve_fit",
-      "invert_recording_algorithm"
+     "fit_on_producing_state_read_at_target",
+     "long_record_normalisation",
+     "degradation_curve_fit",
+     "invert_recording_algorithm"
     ],
     "file_roles": [
-      "governing_standard",
-      "primary_record",
-      "exogenous_long_record",
-      "schedule_or_plan",
-      "event_timeline",
-      "reference_register",
-      "test_or_trial_register",
-      "second_grain_source",
-      "unused_distractor"
+     "governing_standard",
+     "primary_record",
+     "exogenous_long_record",
+     "schedule_or_plan",
+     "event_timeline",
+     "reference_register",
+     "test_or_trial_register",
+     "second_grain_source",
+     "unused_distractor"
     ]
+   }
+  }
+ ],
+ "lineage_shells": [
+  {
+   "question form": "what",
+   "second-sentence opener": "the",
+   "deliverable set": "csv+pptx+xlsx"
   },
-  "shell": {
-    "question form": "which",
-    "second-sentence opener": "a",
-    "deliverable set": "csv+xlsx"
+  {
+   "question form": "where",
+   "second-sentence opener": "it",
+   "deliverable set": "pptx+xlsx"
   },
-  "registered": "2026-12-10T23:06:14Z"
+  {
+   "question form": "which",
+   "second-sentence opener": "a",
+   "deliverable set": "csv+xlsx"
+  }
+ ],
+ "architecture_spent": false,
+ "registered": "2026-12-11T03:37:58Z"
 }

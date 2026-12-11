@@ -1,446 +1,399 @@
-"""Materialize all CSV and XLSX files in ag_task2/target/ deterministically from core.py (Seed 2022).
+#!/usr/bin/env python3
+"""Generate Finnish Municipal Statistics and Register Office (ag_task2 v2) input pack files in target/.
 
-Produces 12 realistic Austrian business-register CSV/XLSX extracts plus 2 unlabelled distractors,
-preserving exact mathematical fidelity with core.simulate_world(SEED) while modeling authentic
-statistical-office Layer 1 processes (legacy ST-01..ST-07 codes, superseded Q2 amendment drafts,
-mixed Austrian DD.MM.YYYY / ISO dates on Austrian business days, realistic administrative IDs and
-shuffled extract rows).
+Reads exact structural simulations from core.py (SEED = 2021 with decoupled per-step RNGs)
+and emits 12 data/spreadsheet files (docs.py writes 3 LibreOffice Writer PDFs for 15 total
+files: 12 usable + 3 unlabelled distractors). All Excel workbooks are normalized via
+postprocess.normalize_ooxml with distinct Europe/Helsinki timestamps <= 2026-12-31.
 """
 import csv
 import datetime as dt
 import os
+import sys
 
 import numpy as np
 import openpyxl
-from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from openpyxl.utils import get_column_letter
 
-import core as C
+HERE = os.path.dirname(os.path.abspath(__file__))
+TASK_DIR = os.path.dirname(HERE)
+REPO = os.path.dirname(TASK_DIR)
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "reduce-house-fixes", "scripts", "writers"))
 
-ORG = "Landesamt Steiermark-Nord"
-AS_OF = "2027-01-18"
-PEOPLE = {
-    "director": "Lena Rinner",
-    "method": "Nelly Kurz",
-    "etl": "Raphael Grill",
-    "field": "Liliane Brandtner",
-    "grants": "Mariam Leonhartsberger",
-    "audit": "Michelle Berger",
-    "transport": "Kerstin Hofbauer",
+import core  # noqa: E402
+import postprocess  # noqa: E402
+
+ORG = "Finnish Municipal Statistics and Register Office"
+NAVY = "102A43"
+ZEBRA = "F0F4F8"
+BORDER_CLR = "CBD5E1"
+THIN = Side(style="thin", color=BORDER_CLR)
+BOX = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
+
+LEGACY_MAP = {
+    "UUSI-HEL": ("FI-D1", "Uusimaa Statistical Area 1"),
+    "PIRK-TAM": ("FI-D2", "Tampere-Pirkanmaa Statistical Area 2"),
+    "VARS-TUR": ("FI-D3", "Turku-Southwest Statistical Area 3"),
+    "POHJ-OUL": ("FI-D4", "Oulu-Ostrobothnia Statistical Area 4"),
+    "KESK-JYV": ("FI-D5", "Jyvaskyla-Central Statistical Area 5"),
+    "LAPL-ROV": ("FI-D6", "Rovaniemi-Lapland Statistical Area 6"),
 }
 
-DIST_NAMES = {
-    "GRAZ-ST": "Graz-Stadt & Umgebung",
-    "LEOB-MT": "Leoben & Murtal-Ost",
-    "BRUC-MZ": "Bruck-Muerzzuschlag",
-    "MURT-OB": "Murau & Obersteiermark-West",
-    "LIEZ-EN": "Liezen & Ennstal",
-    "WEIZ-OS": "Weiz & Oststeiermark",
-    "HART-FU": "Hartberg-Fuerstenfeld",
+Q_END_DATES = {
+    (2024, 1): dt.date(2024, 3, 29), (2024, 2): dt.date(2024, 6, 28),
+    (2024, 3): dt.date(2024, 9, 30), (2024, 4): dt.date(2024, 12, 31),
+    (2025, 1): dt.date(2025, 3, 31), (2025, 2): dt.date(2025, 6, 30),
+    (2025, 3): dt.date(2025, 9, 30), (2025, 4): dt.date(2025, 12, 31),
+    (2026, 1): dt.date(2026, 3, 31), (2026, 2): dt.date(2026, 6, 30),
+    (2026, 3): dt.date(2026, 9, 30), (2026, 4): dt.date(2026, 12, 31),
 }
 
-NUTS3_REF = {
-    "GRAZ-ST": "AT221",
-    "LEOB-MT": "AT223",
-    "BRUC-MZ": "AT223-E",
-    "MURT-OB": "AT226",
-    "LIEZ-EN": "AT222",
-    "WEIZ-OS": "AT224",
-    "HART-FU": "AT224-E",
-}
+FERRY_ROUTES = [
+    ("Korpo-Houtskar Crossing", "M/S Stella", 118),
+    ("Pargas-Nagu Main Line", "M/S Elektra", 390),
+    ("Velkua-Teersalo Shuttle", "M/S Kivimo", 142),
+    ("Iniö-Kustavi Outer Link", "M/S Aura", 96),
+    ("Hailuoto-Oulunsalo Strait", "M/S Merisilta", 265),
+    ("Saimaa Kylaniemi Crossing", "M/S Nestori", 124),
+]
 
-GRANT_BASE_EUR_M = {
-    "GRAZ-ST": 11.84,
-    "LEOB-MT": 8.92,
-    "BRUC-MZ": 7.64,
-    "MURT-OB": 6.48,
-    "LIEZ-EN": 7.15,
-    "WEIZ-OS": 7.42,
-    "HART-FU": 4.68,
-}
-
-LEGACY_CODE = {
-    "GRAZ-ST": "ST-01",
-    "LEOB-MT": "ST-02",
-    "BRUC-MZ": "ST-03",
-    "MURT-OB": "ST-04",
-    "LIEZ-EN": "ST-05",
-    "WEIZ-OS": "ST-06",
-    "HART-FU": "ST-07",
-}
-
-FILES = {
-    "court": "commercial_court_register_2026.csv",
-    "canvass": "area_frame_canvass_2026.csv",
-    "cand": "linkage_candidate_pairs_2026.csv",
-    "ver_fb": "verified_fbnr_pairs_2026.csv",
-    "unlk": "unlinked_distinct_pairs_2026.csv",
-    "tr_hist": "payroll_spell_transitions_2022_2025.csv",
-    "dorm26": "dormant_payroll_pool_2026.csv",
-    "xwalk": "district_code_crosswalk.csv",
-    "lic_sum": "municipal_trade_license_summary_2026.csv",
-    "macro_xlsx": "district_macro_outlook_2027.xlsx",
-    # Unlabelled distractors (listed only in metadata.json)
-    "dist_tour": "styria_tourism_bednights_2026.csv",
-    "dist_tax": "municipal_property_tax_receipts_2026.xlsx",
-}
-
-# Austrian 2026 national public holidays (excluded from court filing & field canvass dates)
-AT_HOLIDAYS_2026 = {
-    dt.date(2026, 1, 1), dt.date(2026, 1, 6), dt.date(2026, 4, 6),
-    dt.date(2026, 5, 1), dt.date(2026, 5, 14), dt.date(2026, 5, 25),
-    dt.date(2026, 6, 4), dt.date(2026, 8, 15), dt.date(2026, 10, 26),
-    dt.date(2026, 11, 1), dt.date(2026, 12, 8), dt.date(2026, 12, 24),
-    dt.date(2026, 12, 25), dt.date(2026, 12, 26),
-}
+SALT_DEPOTS = [
+    ("Kehatie Ring Depot Vantaa", "Southern Maintenance Zone"),
+    ("Lempäälä Highway Yard", "Pirkanmaa Maintenance Zone"),
+    ("Raisio Ring Road Depot", "Southwest Maintenance Zone"),
+    ("Kempele Trunk Road Yard", "Oulu Maintenance Zone"),
+    ("Vaajakoski Interchange Depot", "Central Finland Zone"),
+    ("Kemi-Tornio Arterial Yard", "Lapland South Zone"),
+    ("Kuopio Kallansillat Depot", "Savo Maintenance Zone"),
+    ("Seinajoki Ostrobothnia Yard", "West Arterial Zone"),
+]
 
 
-def _business_days(start_d, end_d):
-    days = []
-    cur = start_d
-    while cur <= end_d:
-        if cur.weekday() < 5 and cur not in AT_HOLIDAYS_2026:
-            days.append(cur)
-        cur += dt.timedelta(days=1)
-    return days
+def _fmt_date(d, slash=False):
+    return d.strftime("%d/%m/%Y") if slash else d.strftime("%Y-%m-%d")
 
 
-def _write_csv(path, headers, rows):
-    with open(path, "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow(headers)
-        w.writerows(rows)
-    return len(rows)
-
-
-def _style_sheet(ws, widths):
-    hdr_fill = PatternFill("solid", fgColor="1E3A5F")
-    hdr_font = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
-    body_font = Font(name="Calibri", size=10, color="1F2937")
-    for cell in ws[1]:
-        cell.fill = hdr_fill
-        cell.font = hdr_font
-        cell.alignment = Alignment(horizontal="center", vertical="center")
-    for row in ws.iter_rows(min_row=2):
-        for cell in row:
-            cell.font = body_font
-    for idx, w in enumerate(widths, 1):
-        ws.column_dimensions[openpyxl.utils.get_column_letter(idx)].width = w
+def _style_sheet(ws, headers, rows, num_fmts=None, widths=None):
+    fill_h = PatternFill("solid", fgColor=NAVY)
+    for ci, h in enumerate(headers, start=1):
+        c = ws.cell(row=1, column=ci, value=h)
+        c.fill = fill_h
+        c.font = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
+        c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+        c.border = BOX
+    ws.row_dimensions[1].height = 24
+    for ri, row in enumerate(rows, start=2):
+        bg = PatternFill("solid", fgColor=ZEBRA if ri % 2 == 1 else "FFFFFF")
+        for ci, val in enumerate(row, start=1):
+            c = ws.cell(row=ri, column=ci, value=val)
+            c.fill = bg
+            c.font = Font(name="Calibri", size=10, color="111827")
+            c.border = BOX
+            if num_fmts and ci - 1 < len(num_fmts) and num_fmts[ci - 1]:
+                c.number_format = num_fmts[ci - 1]
+            c.alignment = Alignment(horizontal="right" if isinstance(val, (int, float)) else "left", vertical="center")
+        ws.row_dimensions[ri].height = 19
+    if widths:
+        for ci, w in enumerate(widths, start=1):
+            ws.column_dimensions[get_column_letter(ci)].width = w
     ws.freeze_panes = "A2"
 
 
-def build(target_dir, world=None):
-    os.makedirs(target_dir, exist_ok=True)
-    data = world if world is not None else C.simulate_world(C.SEED)
-    rng = np.random.default_rng(C.SEED + 55)
-    counts = {}
+def _save_xlsx(wb, path, creator, created, modified, last_by=None):
+    wb.save(path)
+    postprocess.normalize_ooxml(
+        path,
+        creator=creator,
+        last_by=last_by or creator,
+        created=created,
+        modified=modified,
+        excel=True,
+        company=ORG,
+    )
 
-    # 1. district_code_crosswalk.csv (authentic Styria NUTS-3 references)
-    xw_rows = []
-    for d in C.DISTRICTS:
-        xw_rows.append([
-            d, LEGACY_CODE[d], DIST_NAMES[d], NUTS3_REF[d], "ACTIVE", "2024-01-01",
+
+def generate_pack(out_dir):
+    os.makedirs(out_dir, exist_ok=True)
+    d1 = core.generate_step1_data(core.SEED + 101)
+    d2 = core.generate_step2_data(core.SEED + 202)
+    d3 = core.generate_step3_data(core.SEED + 303)
+
+    rng_mess = np.random.default_rng(core.SEED + 808)
+
+    # 1. district_code_crosswalk.csv
+    with open(os.path.join(out_dir, "district_code_crosswalk.csv"), "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["legacy_district_code", "canonical_district_code", "district_name", "legacy_statistical_area", "cutover_date"])
+        for r in core.REGIONS:
+            leg_code, leg_name = LEGACY_MAP[r]
+            w.writerow([leg_code, r, core.REGION_NAMES[r], leg_name, "2025-01-01"])
+
+    # 2. equalization_district_plan_2027.xlsx (6 APPROVED_2027 + 2 DRAFT_2026)
+    wb_plan = openpyxl.Workbook()
+    ws_p = wb_plan.active
+    ws_p.title = "District_Equalization_Plan"
+    plan_rows = []
+    for idx, r in enumerate(core.REGIONS, start=1):
+        plan_rows.append([
+            f"EQP-2027-0{idx}", r, core.REGION_NAMES[r], "APPROVED_2027",
+            float(core.FUND_EUR_M), float(core.LINE_T1), float(core.LINE_T2), "2026-12-14",
         ])
-    counts["xwalk"] = _write_csv(
-        os.path.join(target_dir, FILES["xwalk"]),
-        ["district_id", "legacy_district_code", "district_name", "nuts3_code", "status", "effective_from"],
-        xw_rows,
+    plan_rows.append(["EQP-2026-D01", "UUSI-HEL", core.REGION_NAMES["UUSI-HEL"], "DRAFT_2026", 280.0, 115.0, 80.0, "2026-06-19"])
+    plan_rows.append(["EQP-2026-D02", "POHJ-OUL", core.REGION_NAMES["POHJ-OUL"], "DRAFT_2026", 280.0, 115.0, 80.0, "2026-06-19"])
+    _style_sheet(
+        ws_p,
+        ["schedule_id", "district_code", "district_name", "status",
+         "equalization_fund_eur_m", "tier1_expansion_cutoff_k_fte", "tier2_standard_cutoff_k_fte", "approved_date"],
+        plan_rows,
+        num_fmts=[None, None, None, None, "0.00", "0.00", "0.00", None],
+        widths=[15, 14, 24, 15, 24, 26, 26, 15],
+    )
+    _save_xlsx(
+        wb_plan, os.path.join(out_dir, "equalization_district_plan_2027.xlsx"),
+        creator="Liisa Niskanen",
+        created="2026-12-12T09:10:00Z",
+        modified="2026-12-14T14:22:00Z",
     )
 
-    # 2. commercial_court_register_2026.csv & area_frame_canvass_2026.csv
-    #    Assign chronological registration IDs by incorporation year + organic Austrian business days + shuffled extract order
-    legal_forms = ["GmbH", "e.U.", "KG", "OG", "GmbH & Co KG"]
-    q2_days = _business_days(dt.date(2026, 6, 8), dt.date(2026, 6, 30))
-    ye_days = _business_days(dt.date(2026, 12, 11), dt.date(2026, 12, 30))
-    canv_days = _business_days(dt.date(2026, 4, 1), dt.date(2026, 10, 30))
-
-    # Build active firm tuples first so FB- numbers follow chronological incorporation_year order
-    firms = []
-    for di, d in enumerate(C.DISTRICTS):
-        sd = data["s1"][d]
-        dp = C.DIST_PARAMS[d]
-        use_legacy = (di in (1, 4))
-        raw_d = LEGACY_CODE[d] if use_legacy else d
-        for a_i, age in enumerate(C.AGES):
-            inc_yr = 2026 - int(age)
-            n_reg = int(sd["n_reg_age"][a_i])
-            n_samp = int(sd["n_canv_samp"][a_i])
-            k_found = int(sd["k_canv_found"][a_i])
-            samp_flags = np.zeros(n_reg, dtype=np.int8)
-            samp_flags[:n_samp] = 1
-            rng.shuffle(samp_flags)
-            found_flags = np.zeros(n_samp, dtype=np.int8)
-            found_flags[:k_found] = 1
-            rng.shuffle(found_flags)
-            f_ptr = 0
-            secs = rng.choice(C.SECTORS, size=n_reg, p=dp["sec_mix"])
-            for j in range(n_reg):
-                in_canv = int(samp_flags[j])
-                obs = int(found_flags[f_ptr]) if in_canv else -1
-                if in_canv:
-                    f_ptr += 1
-                firms.append((inc_yr, float(rng.random()), di, d, raw_d, secs[j], in_canv, obs))
-
-    # Sort chronologically by incorporation year (with random within-year order) to assign authentic FB- IDs
-    firms.sort(key=lambda x: (x[0], x[1]))
-
-    court_rows = []
-    canv_rows = []
-    dist_eids = {d: [] for d in C.DISTRICTS}
-    canv_seq = 1
-    for seq_i, (inc_yr, _rkey, di, d, raw_d, sec, in_canv, obs) in enumerate(firms, start=1):
-        eid = f"FB-{140000 + seq_i:06d}"
-        dist_eids[d].append(eid)
-        lf = legal_forms[int(rng.integers(0, len(legal_forms)))]
-        if rng.random() < 0.042:
-            d_q2 = q2_days[int(rng.integers(0, len(q2_days)))]
-            court_rows.append([
-                eid, raw_d, str(inc_yr), lf, sec,
-                d_q2.strftime("%d.%m.%Y") if (di % 2 == 0) else d_q2.isoformat(),
-                "V1", "SUPERSEDED",
+    # 3. household_frame_2027.xlsx (12 APPROVED_2027 + 2 DRAFT_2026)
+    wb_hh = openpyxl.Workbook()
+    ws_hh = wb_hh.active
+    ws_hh.title = "Household_Frame_2027"
+    hh_rows = []
+    hid = 1
+    for r in core.REGIONS:
+        for st in ("METRO_CORE", "REGIONAL_RURAL"):
+            hh_rows.append([
+                f"HHF-2027-{hid:02d}", r, core.REGION_NAMES[r], st, "APPROVED_2027",
+                float(d2["pop_frame_2027"][r][st]), "2026-12-16",
             ])
-        d_ye = ye_days[int(rng.integers(0, len(ye_days)))]
-        court_rows.append([
-            eid, raw_d, str(inc_yr), lf, sec,
-            d_ye.strftime("%d.%m.%Y") if (di % 2 == 1 and seq_i % 3 == 0) else d_ye.isoformat(),
-            "V2", "ACTIVE",
+            hid += 1
+    hh_rows.append(["HHF-2026-D01", "POHJ-OUL", core.REGION_NAMES["POHJ-OUL"], "REGIONAL_RURAL", "DRAFT_2026", 204.5, "2026-07-08"])
+    hh_rows.append(["HHF-2026-D02", "UUSI-HEL", core.REGION_NAMES["UUSI-HEL"], "METRO_CORE", "DRAFT_2026", 229.0, "2026-07-08"])
+    _style_sheet(
+        ws_hh,
+        ["frame_row_id", "district_code", "district_name", "urbanicity_stratum", "status",
+         "working_age_households_k_2027", "published_date"],
+        hh_rows,
+        num_fmts=[None, None, None, None, None, "0.0", None],
+        widths=[15, 14, 24, 18, 15, 28, 15],
+    )
+    _save_xlsx(
+        wb_hh, os.path.join(out_dir, "household_frame_2027.xlsx"),
+        creator="Antti Liukkonen",
+        created="2026-12-15T08:40:00Z",
+        modified="2026-12-16T13:18:00Z",
+    )
+
+    # 4. incomes_register_payroll_2024_2026.csv (2,650 employers x 3 years = 7,950 + 140 dups)
+    pay_rows = []
+    pid = 1
+    for e in d1["employers"]:
+        for yr, fte_k in ((2024, "fte_2024"), (2025, "fte_2025"), (2026, "fte_2026")):
+            fd = e[f"filing_district_{yr}"]
+            fd_out = LEGACY_MAP[fd][0] if yr < 2025 else fd
+            d_end = dt.date(yr, 12, 31)
+            slash = bool(rng_mess.random() < 0.27)
+            pay_rows.append([
+                f"PAY-{pid:06d}", e["employer_id"], yr, _fmt_date(d_end, slash),
+                e["sector"], e["payroll_channel"], fd_out, f"{e[fte_k]:.2f}",
+            ])
+            pid += 1
+    dup_p = rng_mess.choice(len(pay_rows), size=140, replace=False)
+    for di in dup_p:
+        pay_rows.append(list(pay_rows[int(di)]))
+    perm_p = rng_mess.permutation(len(pay_rows))
+    with open(os.path.join(out_dir, "incomes_register_payroll_2024_2026.csv"), "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow([
+            "payroll_obs_id", "employer_id", "tax_year", "filing_date",
+            "industry_sector", "payroll_channel", "filing_district_code", "annual_active_fte",
         ])
-        if in_canv == 1:
-            c_dt = canv_days[int(rng.integers(0, len(canv_days)))]
-            blk = f"BLK-{d[:4]}-{int(rng.integers(101, 499))}"
-            canv_rows.append([
-                f"CNV-{canv_seq:06d}", eid, d, str(inc_yr), blk,
-                c_dt.isoformat(), "LOCATED_TRADING" if obs == 1 else "NOT_LOCATED", "Y" if obs == 1 else "N",
-            ])
-            canv_seq += 1
+        for pi_i in perm_p:
+            w.writerow(pay_rows[int(pi_i)])
 
-    # Shuffle extract row ordering (realistic database export order)
-    perm_c = rng.permutation(len(court_rows))
-    court_rows = [court_rows[i] for i in perm_c]
-    perm_v = rng.permutation(len(canv_rows))
-    canv_rows = [canv_rows[i] for i in perm_v]
+    # 5. workplace_establishment_directory_2024_2026.csv (~10,500 sites + 85 exact site_id replays)
+    site_rows = []
+    for s in d1["sites"]:
+        upd_d = dt.date(2026, int(rng_mess.integers(1, 13)), int(rng_mess.integers(1, 28)))
+        if s["site_status"] == "CLOSED":
+            upd_d = dt.date(int(rng_mess.choice([2022, 2023, 2024])), int(rng_mess.integers(1, 13)), int(rng_mess.integers(1, 28)))
+        slash = bool(rng_mess.random() < 0.25)
+        site_rows.append([
+            s["site_id"], s["employer_id"], s["site_district"], s["site_role"],
+            s["site_status"], f"{s['floor_sqm']:.1f}", _fmt_date(upd_d, slash),
+        ])
+    dup_s = rng_mess.choice(len(site_rows), size=85, replace=False)
+    for di in dup_s:
+        site_rows.append(list(site_rows[int(di)]))
+    perm_s = rng_mess.permutation(len(site_rows))
+    with open(os.path.join(out_dir, "workplace_establishment_directory_2024_2026.csv"), "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow([
+            "site_id", "employer_id", "site_district_code", "site_role",
+            "site_status", "floor_area_sqm", "status_updated_date",
+        ])
+        for pi_i in perm_s:
+            w.writerow(site_rows[int(pi_i)])
 
-    counts["court"] = _write_csv(
-        os.path.join(target_dir, FILES["court"]),
-        ["enterprise_id", "district_code", "incorporation_year", "legal_form", "sector_code",
-         "filing_snapshot_date", "version_tag", "record_status"],
-        court_rows,
-    )
-    counts["canvass"] = _write_csv(
-        os.path.join(target_dir, FILES["canvass"]),
-        ["canvass_id", "enterprise_id", "district_id", "incorporation_year", "postal_block_id",
-         "inspection_date", "field_disposition", "physically_located_flag"],
-        canv_rows,
-    )
+    # 6. site_workforce_reconciliation_2025_2026.csv (616 multi-site firms, shuffled)
+    recon_rows = []
+    for idx_r, rc in enumerate(d1["recon"], start=1):
+        aud_d = dt.date(2026, int(rng_mess.integers(3, 12)), int(rng_mess.integers(1, 28)))
+        slash = bool(rng_mess.random() < 0.24)
+        recon_rows.append([
+            f"RCN-{idx_r:06d}", rc["employer_id"], rc["site_id"], rc["site_district"],
+            rc["site_role"], rc["site_status"], f"{rc['floor_sqm']:.1f}",
+            _fmt_date(aud_d, slash), f"{rc['verified_fte_2026']:.2f}",
+        ])
+    perm_rc = rng_mess.permutation(len(recon_rows))
+    with open(os.path.join(out_dir, "site_workforce_reconciliation_2025_2026.csv"), "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow([
+            "recon_obs_id", "employer_id", "site_id", "site_district_code",
+            "site_role", "site_status", "floor_area_sqm", "audit_date", "verified_fte_2026",
+        ])
+        for pi_i in perm_rc:
+            w.writerow(recon_rows[int(pi_i)])
 
-    # 3. Cross-register linkage QA extracts with authentic administrative IDs, NACE divisions, and shuffled rows
-    cand_rows = []
-    ver_rows = []
-    unlk_rows = []
-    nace_divs = ["C25", "C28", "F41", "F43", "G46", "G47", "H49", "I55", "I56", "J62", "M70", "M71"]
-    batches = ["QA-2026-Q1", "QA-2026-Q2", "QA-2026-Q3", "QA-2026-Q4"]
+    # 7. micro_labour_panel_survey_2024_2026.csv (LARGE CSV #1: 28,800 + 210 dups = 29,010 rows)
+    s2_rows = []
+    for (seg_id, yr, qtr, q_idx, r, st, mode, wave, n_hh, y_act) in d2["rows"]:
+        r_out = LEGACY_MAP[r][0] if yr < 2025 else r
+        qd = Q_END_DATES[(yr, qtr)]
+        slash = bool(rng_mess.random() < 0.26)
+        s2_rows.append([
+            f"EA-{seg_id:06d}", yr, qtr, _fmt_date(qd, slash),
+            r_out, st, mode, wave, n_hh, y_act,
+        ])
+    dup_2 = rng_mess.choice(len(s2_rows), size=210, replace=False)
+    for di in dup_2:
+        s2_rows.append(list(s2_rows[int(di)]))
+    perm_2 = rng_mess.permutation(len(s2_rows))
+    with open(os.path.join(out_dir, "micro_labour_panel_survey_2024_2026.csv"), "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow([
+            "segment_obs_id", "survey_year", "survey_quarter", "quarter_end_date",
+            "district_code", "urbanicity_stratum", "collection_mode", "rotation_wave",
+            "households_interviewed", "active_micro_fte_count",
+        ])
+        for pi_i in perm_2:
+            w.writerow(s2_rows[int(pi_i)])
 
-    n_ver_tot = data["s2_ver"]["n_ver"]
-    ver_conf_arr = np.zeros(n_ver_tot, dtype=np.int8)
-    ver_conf_arr[:data["s2_ver"]["k_conf"]] = 1
-    rng.shuffle(ver_conf_arr)
-    v_ptr = 0
-    lic_seq = 500001
-
-    for d in C.DISTRICTS:
-        sd = data["s2"][d]
-        eids_d = dist_eids[d]
-        n_e = len(eids_d)
-        n_key = sd["n_keyed_dup"]
-        for _ in range(n_key):
-            cf = int(ver_conf_arr[v_ptr])
-            v_ptr += 1
-            c_ref = eids_d[int(rng.integers(0, n_e))]
-            l_ref = f"GWR-{d[:2]}-{lic_seq:06d}"
-            lic_seq += 1
-            ver_rows.append([
-                "", d, c_ref, l_ref, f"FBNR-{100000 + v_ptr}",
-                "PARK" if rng.random() < 0.35 else "NON_PARK",
-                nace_divs[int(rng.integers(0, len(nace_divs)))],
-                "Y" if cf == 1 else "N", "VERIFIED_KEY_MATCH",
-            ])
-
-        for st in ("PARK", "NON_PARK"):
-            s = sd["strata"][st]
-            c_flags = np.zeros(s["n_cand"], dtype=np.int8)
-            c_flags[:s["k_cand_conf"]] = 1
-            rng.shuffle(c_flags)
-            for k in range(s["n_cand"]):
-                fs_sc = float(np.clip(s["fs_indep_pi"] + rng.normal(0.0, 0.018), 0.78, 0.995))
-                c_ref = eids_d[int(rng.integers(0, n_e))]
-                l_ref = f"GWR-{d[:2]}-{lic_seq:06d}"
-                lic_seq += 1
-                cand_rows.append([
-                    "", d, c_ref, l_ref, st,
-                    nace_divs[int(rng.integers(0, len(nace_divs)))],
-                    "Y", "Y", "Y", f"{fs_sc:.4f}",
-                    "Y" if int(c_flags[k]) == 1 else "N",
-                    batches[int(rng.integers(0, len(batches)))],
-                ])
-
-            u_flags = np.zeros(s["n_unlk"], dtype=np.int8)
-            u_flags[:s["k_unlk_conf"]] = 1
-            rng.shuffle(u_flags)
-            for k in range(s["n_unlk"]):
-                c_ref = eids_d[int(rng.integers(0, n_e))]
-                l_ref = f"GWR-{d[:2]}-{lic_seq:06d}"
-                lic_seq += 1
-                unlk_rows.append([
-                    "", d, c_ref, l_ref, st,
-                    nace_divs[int(rng.integers(0, len(nace_divs)))],
-                    "Y" if int(u_flags[k]) == 1 else "N",
-                    batches[int(rng.integers(0, len(batches)))],
-                ])
-
-    # Shuffle linkage tables and assign sequential extract IDs post-shuffle
-    for rows_lst, prefix, pad in [(cand_rows, "PAIR", 6), (ver_rows, "VER", 5), (unlk_rows, "UNLK", 6)]:
-        perm = rng.permutation(len(rows_lst))
-        shuffled = [rows_lst[i] for i in perm]
-        for i, row in enumerate(shuffled, start=1):
-            row[0] = f"{prefix}-{i:0{pad}d}"
-        rows_lst[:] = shuffled
-
-    counts["cand"] = _write_csv(
-        os.path.join(target_dir, FILES["cand"]),
-        ["pair_id", "district_id", "court_ref_id", "license_ref_id", "industrial_park_zone", "nace_division",
-         "surname_soundex_match", "trade_sector_match", "postal_prefix_match", "linkage_score",
-         "bic_birth_conflict_flag", "review_batch_id"],
-        cand_rows,
-    )
-    counts["ver_fb"] = _write_csv(
-        os.path.join(target_dir, FILES["ver_fb"]),
-        ["verified_pair_id", "district_id", "court_ref_id", "license_ref_id", "verified_fbnr_key",
-         "industrial_park_zone", "nace_division", "bic_birth_conflict_flag", "match_basis"],
-        ver_rows,
-    )
-    counts["unlk"] = _write_csv(
-        os.path.join(target_dir, FILES["unlk"]),
-        ["unlinked_pair_id", "district_id", "court_ref_id", "license_ref_id", "industrial_park_zone",
-         "nace_division", "bic_birth_conflict_flag", "review_batch_id"],
-        unlk_rows,
-    )
-
-    # 4. payroll_spell_transitions_2022_2025.csv & dormant_payroll_pool_2026.csv
-    h = data["s3_hist"]
+    # 8. municipal_treasury_headcount_totals_2024_2026.csv (288 complete quarterly frame cells)
     tr_rows = []
-    for idx in range(len(h["y"])):
-        di = int(h["dist"][idx])
-        d = C.DISTRICTS[di]
-        yi = (idx % (4 * 900)) // 900
-        yr_t = 2023 + yi
+    for idx_t, (yr, qtr, r, g, tot_fte) in enumerate(d3["frame_rows"], start=1):
+        r_out = LEGACY_MAP[r][0] if yr < 2025 else r
+        qd = Q_END_DATES[(yr, qtr)]
+        slash = bool(rng_mess.random() < 0.22)
         tr_rows.append([
-            "",
-            LEGACY_CODE[d] if yr_t <= 2024 else d,
-            str(yr_t),
-            C.SECTORS[int(h["sec"][idx])],
-            str(int(h["rep"][idx])),
-            str(int(h["dur"][idx])),
-            f"{h['mac'][idx]:.4f}",
-            "Y" if int(h["y"][idx]) == 1 else "N",
+            f"TRS-{idx_t:04d}", yr, qtr, _fmt_date(qd, slash), r_out, g, f"{tot_fte:.2f}",
         ])
-    perm_t = rng.permutation(len(tr_rows))
-    tr_rows = [tr_rows[i] for i in perm_t]
-    for i, row in enumerate(tr_rows, start=1):
-        row[0] = f"SPL-{i:06d}"
-    counts["tr_hist"] = _write_csv(
-        os.path.join(target_dir, FILES["tr_hist"]),
-        ["spell_id", "district_code", "target_year", "sector_code", "prior_reactivation_spells",
-         "dormancy_quarters", "district_macro_demand_idx", "reactivated_in_target_year"],
-        tr_rows,
-    )
-
-    dorm_rows = []
-    for d in C.DISTRICTS:
-        sp = data["s3_pool"][d]
-        for k in range(len(sp["sec"])):
-            dorm_rows.append([
-                "", d, C.SECTORS[int(sp["sec"][k])],
-                str(int(sp["rep"][k])), str(int(sp["dur"][k])), "2026-12-30",
-            ])
-    perm_d = rng.permutation(len(dorm_rows))
-    dorm_rows = [dorm_rows[i] for i in perm_d]
-    for i, row in enumerate(dorm_rows, start=1):
-        row[0] = f"DRM-{i:06d}"
-    counts["dorm26"] = _write_csv(
-        os.path.join(target_dir, FILES["dorm26"]),
-        ["dormant_firm_id", "district_id", "sector_code", "prior_reactivation_spells",
-         "dormancy_quarters", "snapshot_date"],
-        dorm_rows,
-    )
-
-    # 5. municipal_trade_license_summary_2026.csv
-    lic_rows = []
-    for d in C.DISTRICTS:
-        dp = C.DIST_PARAMS[d]
-        raw_court = int(np.sum(data["s1"][d]["n_reg_age"]))
-        raw_lic = int(round(raw_court * rng.uniform(0.84, 0.96)))
-        lic_rows.append([d, DIST_NAMES[d], str(raw_court), str(raw_lic), str(dp["n_dorm_2026"]), "2026-12-30"])
-    counts["lic_sum"] = _write_csv(
-        os.path.join(target_dir, FILES["lic_sum"]),
-        ["district_id", "district_name", "raw_court_filings_2026", "raw_municipal_licenses_2026",
-         "year_end_dormant_payroll_pool", "as_of_date"],
-        lic_rows,
-    )
-
-    # 6. district_macro_outlook_2027.xlsx
-    wb = openpyxl.Workbook()
-    ws = wb.active
-    ws.title = "District_Outlook_2027"
-    ws.append([
-        "district_id", "district_name", "projected_new_incorporations_2027",
-        "macro_demand_growth_2027", "grant_allocation_base_eur_m",
-    ])
-    for d in C.DISTRICTS:
-        dp = C.DIST_PARAMS[d]
-        ws.append([
-            d, DIST_NAMES[d], int(dp["new_2027"]), round(float(dp["macro_2027"]), 4),
-            GRANT_BASE_EUR_M[d],
+    with open(os.path.join(out_dir, "municipal_treasury_headcount_totals_2024_2026.csv"), "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow([
+            "treasury_cell_id", "fiscal_year", "fiscal_quarter", "quarter_end_date",
+            "district_code", "institution_group", "total_public_fte",
         ])
-    _style_sheet(ws, [14, 30, 32, 26, 26])
+        for row in tr_rows:
+            w.writerow(row)
 
-    ws2 = wb.create_sheet("Grant_Tier_Thresholds")
-    ws2.append(["parameter_code", "description", "value", "unit", "standard_reference"])
-    ws2.append(["TIER_EXPANSION_MIN", "Expansion Grant Tier lower threshold (inclusive)", int(C.TIER_LINES[1]), "enterprises", "STMK-REG-2027 Sec 4.1"])
-    ws2.append(["TIER_MAINTENANCE_MIN", "Maintenance Grant Tier lower threshold (inclusive)", int(C.TIER_LINES[0]), "enterprises", "STMK-REG-2027 Sec 4.1"])
-    _style_sheet(ws2, [24, 52, 12, 16, 26])
-    wb.save(os.path.join(target_dir, FILES["macro_xlsx"]))
-    counts["macro_xlsx"] = len(C.DISTRICTS)
+    # 9. public_hr_detailed_subregister_2024_2026.csv (LARGE CSV #2: ~16k-19k + 160 dups)
+    hr_rows = []
+    for idx_h, (aid, yr, qtr, r, g, sz, c_fte, t_fte, ct_fte) in enumerate(d3["subreg_rows"], start=1):
+        r_out = LEGACY_MAP[r][0] if yr < 2025 else r
+        qd = Q_END_DATES[(yr, qtr)]
+        slash = bool(rng_mess.random() < 0.26)
+        hr_rows.append([
+            f"EHR-{idx_h:06d}", aid, yr, qtr, _fmt_date(qd, slash),
+            r_out, g, f"{sz:.2f}", f"{c_fte:.2f}", f"{t_fte:.2f}", f"{ct_fte:.2f}",
+        ])
+    dup_3 = rng_mess.choice(len(hr_rows), size=160, replace=False)
+    for di in dup_3:
+        hr_rows.append(list(hr_rows[int(di)]))
+    perm_3 = rng_mess.permutation(len(hr_rows))
+    with open(os.path.join(out_dir, "public_hr_detailed_subregister_2024_2026.csv"), "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow([
+            "ehr_obs_id", "agency_id", "fiscal_year", "fiscal_quarter", "quarter_end_date",
+            "district_code", "institution_group", "agency_total_fte",
+            "core_statutory_fte", "fixed_term_project_fte", "external_contractor_fte",
+        ])
+        for pi_i in perm_3:
+            w.writerow(hr_rows[int(pi_i)])
 
-    # 7. Unlabelled Distractor 1: styria_tourism_bednights_2026.csv
-    tour_rows = []
-    for m in range(1, 13):
-        seas = 1.45 if m in (1, 2, 7, 8, 12) else 0.85
-        for d in C.DISTRICTS:
-            base = 240000 if d == "LIEZ-EN" else (180000 if d == "GRAZ-ST" else 65000)
-            bn = int(round(base * seas * rng.uniform(0.92, 1.08)))
-            arr = int(round(bn / rng.uniform(2.4, 3.6)))
-            tour_rows.append([f"2026-{m:02d}", d, str(arr), str(bn), f"{bn / max(1, arr):.2f}"])
-    counts["dist_tour"] = _write_csv(
-        os.path.join(target_dir, FILES["dist_tour"]),
-        ["year_month", "district_id", "guest_arrivals", "overnight_bednights", "avg_stay_nights"],
-        tour_rows,
+    # 10. historical_register_monitoring_summary_2024_2026.xlsx (neutral alphabetical published monitoring KPIs)
+    wb_mon = openpyxl.Workbook()
+    ws_m = wb_mon.active
+    ws_m.title = "Register_Monitoring_Summary"
+    mon_rows = []
+    for r in sorted(core.REGIONS):
+        raw_pay_26 = sum(e["fte_2026"] for e in d1["employers"] if e["filing_district_2026"] == r) / 1000.0
+        s2_n26 = sum(row[8] for row in d2["rows"] if row[1] == 2026 and row[4] == r)
+        s2_y26 = sum(row[9] for row in d2["rows"] if row[1] == 2026 and row[4] == r)
+        raw_rate_1k = 1000.0 * s2_y26 / max(s2_n26, 1)
+        raw_ehr_26 = sum(row[6] for row in d3["subreg_rows"] if row[1] == 2026 and row[3] == r) / 4000.0
+        mon_rows.append([r, core.REGION_NAMES[r], round(raw_pay_26, 2), round(raw_rate_1k, 2), round(raw_ehr_26, 2)])
+    _style_sheet(
+        ws_m,
+        ["district_code", "district_name",
+         "filed_2026_corporate_payroll_k_fte", "observed_2026_micro_survey_rate_per_1k_hh",
+         "onboarded_2026_ehr_core_k_fte"],
+        mon_rows,
+        num_fmts=[None, None, "0.00", "0.00", "0.00"],
+        widths=[14, 24, 34, 38, 30],
+    )
+    _save_xlsx(
+        wb_mon, os.path.join(out_dir, "historical_register_monitoring_summary_2024_2026.xlsx"),
+        creator="Samu Ikonen",
+        created="2026-12-18T10:05:00Z",
+        modified="2026-12-20T15:30:00Z",
     )
 
-    # 8. Unlabelled Distractor 2: municipal_property_tax_receipts_2026.xlsx (smooth quarterly AR(1) progression)
-    wb_t = openpyxl.Workbook()
-    wst = wb_t.active
-    wst.title = "Property_Tax_2026"
-    wst.append(["quarter", "district_id", "grundsteuer_a_eur_k", "grundsteuer_b_eur_k", "municipal_fee_eur_k"])
-    for d in C.DISTRICTS:
-        ga = float(rng.uniform(420, 1250))
-        gb = float(rng.uniform(1800, 6800))
-        mf = float(rng.uniform(310, 1100))
-        for q in ("2026-Q1", "2026-Q2", "2026-Q3", "2026-Q4"):
-            ga *= float(rng.uniform(0.96, 1.04))
-            gb *= float(rng.uniform(0.97, 1.03))
-            mf *= float(rng.uniform(0.96, 1.04))
-            wst.append([q, d, round(ga, 1), round(gb, 1), round(mf, 1)])
-    _style_sheet(wst, [12, 14, 22, 22, 22])
-    wb_t.save(os.path.join(target_dir, FILES["dist_tax"]))
-    counts["dist_tax"] = 28
+    # 11. DISTRACTOR CSV: municipal_winter_road_salt_tonnage_2026.csv (seasonal winter/shoulder months only)
+    with open(os.path.join(out_dir, "municipal_winter_road_salt_tonnage_2026.csv"), "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["depot_log_id", "service_month", "highway_depot", "maintenance_zone", "road_salt_tonnes", "liquid_brine_litres", "plow_route_km"])
+        rid_s = 1
+        winter_weights = {1: 1.35, 2: 1.25, 3: 0.95, 4: 0.35, 10: 0.25, 11: 0.85, 12: 1.20}
+        for mo, mult in winter_weights.items():
+            for dep, zone in SALT_DEPOTS:
+                salt_t = round(mult * float(rng_mess.uniform(180.0, 440.0)), 1)
+                brine_l = int(round(salt_t * float(rng_mess.uniform(140.0, 220.0))))
+                plow_km = int(round(mult * float(rng_mess.uniform(2800.0, 6400.0))))
+                w.writerow([f"WRS-2026-{rid_s:04d}", f"2026-{mo:02d}", dep, zone, f"{salt_t:.1f}", brine_l, plow_km])
+                rid_s += 1
 
-    return counts
+    # 12. DISTRACTOR XLSX: archipelago_commuter_ferry_fuel_2026.xlsx (stable route vessels)
+    wb_fr = openpyxl.Workbook()
+    ws_fr = wb_fr.active
+    ws_fr.title = "Ferry_Operations_2026"
+    fr_rows = []
+    for mo in range(1, 13):
+        seas = 1.28 if mo in (6, 7, 8) else (0.86 if mo in (1, 2, 11, 12) else 1.0)
+        for route, vessel, base_trips in FERRY_ROUTES:
+            trips = int(round(base_trips * seas * float(rng_mess.uniform(0.96, 1.04))))
+            pax = int(round(trips * float(rng_mess.uniform(18.0, 44.0)) * seas))
+            fuel_l = round(trips * float(rng_mess.uniform(62.0, 115.0)), 1)
+            cost_eur = round(fuel_l * float(rng_mess.uniform(1.42, 1.66)), 2)
+            fr_rows.append([f"2026-{mo:02d}", route, vessel, trips, pax, fuel_l, cost_eur])
+    _style_sheet(
+        ws_fr,
+        ["service_month", "ferry_route", "primary_vessel", "scheduled_crossings", "passengers_carried", "marine_diesel_litres", "fuel_spend_eur"],
+        fr_rows,
+        num_fmts=[None, None, None, "#,##0", "#,##0", "#,##0.0", "#,##0.00"],
+        widths=[14, 28, 16, 20, 18, 22, 18],
+    )
+    _save_xlsx(
+        wb_fr, os.path.join(out_dir, "archipelago_commuter_ferry_fuel_2026.xlsx"),
+        creator="Eveliina Savolainen",
+        created="2026-12-06T09:15:00Z",
+        modified="2026-12-08T14:40:00Z",
+    )
+
+
+if __name__ == "__main__":
+    generate_pack(os.path.join(TASK_DIR, "target"))
+    print("Generated 12 data/spreadsheet files in ag_task2/target/.")

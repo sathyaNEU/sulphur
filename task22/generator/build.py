@@ -1,40 +1,54 @@
 #!/usr/bin/env python3
-"""Build task22 v5 target/ directory and deterministic target.zip with distinct Europe/Prague timestamps."""
-import argparse
+"""task22/generator/build.py (Architecture 6): Build task22/target/ from pack.py and docs.py,
+normalize both OOXML workbooks through postprocess.py, and stamp distinct per-file mtimes.
+
+    python3 task22/generator/build.py                 -> writes task22/target/
+    python3 task22/generator/build.py --out <folder>  -> writes into <folder> (gates.py rebuild check)
+"""
 import os
 import shutil
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TASK_DIR = os.path.dirname(HERE)
-sys.path.insert(0, HERE)
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+WRITERS = os.path.join(
+    os.path.dirname(os.path.dirname(HERE)),
+    ".claude", "skills", "reduce-house-fixes", "scripts", "writers",
+)
+if WRITERS not in sys.path:
+    sys.path.insert(0, WRITERS)
 
-import docs  # noqa: E402
-import pack  # noqa: E402
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+sys.dont_write_bytecode = True
+
+import docs         # noqa: E402
+import pack         # noqa: E402
 import postprocess  # noqa: E402
-import world  # noqa: E402
+import world as WD  # noqa: E402
 
 
-def build_pack(out_dir=None, zip_path=None):
-    target_dir = out_dir or os.path.join(TASK_DIR, "target")
-    if os.path.exists(target_dir):
-        shutil.rmtree(target_dir)
-    os.makedirs(target_dir, exist_ok=True)
-    pack.generate_pack(target_dir)
-    docs.generate_docs(target_dir)
-    postprocess.own_mtimes(target_dir, world.PACK_MTIMES)
-    if zip_path:
-        postprocess.zip_folder(target_dir, zip_path, zone="Europe/Prague")
-        print(f"Built {zip_path} with {len(world.PACK_MTIMES)} files.")
-    else:
-        print(f"Built scratch pack in {target_dir} with {len(world.PACK_MTIMES)} files.")
+def build(target):
+    if os.path.isdir(target):
+        shutil.rmtree(target)
+    os.makedirs(target)
+    pack.write_all(target)
+    docs.write_all(target)
+    for name, creator, last_by, created, modified in WD.OFFICE_STAMPS:
+        postprocess.normalize_ooxml(
+            os.path.join(target, name),
+            creator,
+            last_by,
+            created,
+            modified,
+            excel=True,
+            company=WD.ORG,
+        )
+    postprocess.own_mtimes(target, WD.EXPORTED)
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=None, help="Optional scratch directory for byte-identical rebuild checks")
-    args = ap.parse_args()
-    if args.out:
-        build_pack(args.out, None)
-    else:
-        build_pack(os.path.join(TASK_DIR, "target"), os.path.join(TASK_DIR, "target.zip"))
+    out = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else os.path.join(os.path.dirname(HERE), "target")
+    build(out)
+    for name in sorted(os.listdir(out)):
+        print("%11d  %s" % (os.path.getsize(os.path.join(out, name)), name))

@@ -1,837 +1,726 @@
 #!/usr/bin/env python3
-"""Independent zip-only analysis engine for ag_task9 (reads ONLY target.zip; zero core.py data imports)."""
+"""
+Blind data-only analysis engine for ag_task9 v3 (BCRBFA Canada).
+Reads strictly from target/ files with zero imports from core.py or pack.py.
+"""
+from __future__ import annotations
+
 import csv
 import datetime as dt
-import io
+import itertools
 import os
-import zipfile
+from collections import defaultdict
 
 import numpy as np
-from openpyxl import load_workbook
+import openpyxl
 from scipy.optimize import minimize
-from scipy.special import erf, erfc
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-TASK_DIR = os.path.dirname(HERE)
-TARGET_ZIP = os.path.join(TASK_DIR, "target.zip")
-
-EXTRACT_DATE = dt.date(2026, 10, 31)
-DEADLINE_DATE = dt.date(2027, 11, 1)
-TIER_LINES = [25.0, 55.0]
-CL_DEEP_FACTOR = 21.5
-
-COMPARTMENTS = [
-    "ALBL-NOORD", "KRIM-OOST", "PUTT-MIDD", "BIES-RIV",
-    "SCHI-DOCK", "VOOR-WEST", "HOEK-ZUID",
-]
+BASINS = ("FRAS-LOW", "THOM-KAM", "SKEE-TER", "COLU-REV", "PEAC-FSJ", "NECH-PRG")
+LINE_CM = 320.0
 
 
-def _parse_date(s: str) -> dt.date:
-    s = s.strip()
-    if len(s) == 10 and s[4] == "-":
-        return dt.date.fromisoformat(s)
-    d, m, y = s.split("-")
-    return dt.date(int(y), int(m), int(d))
+def parse_mixed_date(raw: str) -> tuple[dt.date, bool]:
+    s = str(raw).strip()
+    if "/" in s:
+        d, m, y = s.split("/")
+        return dt.date(int(y), int(m), int(d)), True
+    y, m, d = s.split("-")
+    return dt.date(int(y), int(m), int(d)), False
 
 
-def _parse_dt(s: str) -> str:
-    s = s.strip()
-    dpart, tpart = s.split(" ")
-    d = _parse_date(dpart)
-    return f"{d.isoformat()} {tpart}"
+def _read_xlsx_dicts(path: str, sheet_name: str | None = None) -> list[dict]:
+    wb = openpyxl.load_workbook(path, data_only=True)
+    ws = wb[sheet_name] if sheet_name else wb.active
+    rows = list(ws.iter_rows(values_only=True))
+    headers = [str(h) for h in rows[0]]
+    return [dict(zip(headers, r)) for r in rows[1:] if any(v is not None for v in r)]
 
 
-def _norm_cdf(x):
-    return 0.5 * (1.0 + erf(x / np.sqrt(2.0)))
-
-
-def _norm_sf(x):
-    return 0.5 * erfc(x / np.sqrt(2.0))
-
-
-def _pava_decreasing(y_means, weights):
-    blocks = [[float(y_means[i]), float(weights[i]), i, i] for i in range(len(y_means))]
-    i = 0
-    while i < len(blocks) - 1:
-        if blocks[i][0] < blocks[i + 1][0]:
-            w_tot = blocks[i][1] + blocks[i + 1][1]
-            y_avg = (blocks[i][0] * blocks[i][1] + blocks[i + 1][0] * blocks[i + 1][1]) / max(1e-12, w_tot)
-            blocks[i] = [y_avg, w_tot, blocks[i][2], blocks[i + 1][3]]
-            blocks.pop(i + 1)
-            if i > 0:
-                i -= 1
-        else:
-            i += 1
-    out = np.zeros(len(y_means), dtype=float)
-    for val, _, lo, hi in blocks:
-        out[lo : hi + 1] = val
-    return out
-
-
-def load_from_zip(zip_path=TARGET_ZIP):
-    """Load and reconcile all six interlinked production datasets directly from target.zip."""
-    with zipfile.ZipFile(zip_path, "r") as zf:
-        # D6: Asset Register Workbook
-        wb = load_workbook(io.BytesIO(zf.read("polder_hydraulic_asset_register.xlsx")), data_only=True)
-        ws_cw = wb["Gauge_Code_Crosswalk"]
-        st_map, comp_map = {}, {}
-        for row in list(ws_cw.iter_rows(values_only=True))[1:]:
-            leg_st, can_st, leg_c, can_c, _ = row
-            st_map[str(leg_st)] = str(can_st)
-            st_map[str(can_st)] = str(can_st)
-            comp_map[str(leg_c)] = str(can_c)
-            comp_map[str(can_c)] = str(can_c)
-
-        ws_assets = wb["Compartment_Assets"]
-        assets_all = list(ws_assets.iter_rows(values_only=True))
-        a_hdr = list(assets_all[0])
-        assets = {}
-        draft_asset_count = 0
-        for row in assets_all[1:]:
-            rec = dict(zip(a_hdr, row))
-            if rec["register_status"] != "ACTIVE":
-                draft_asset_count += 1
+def _read_csv_dedup(path: str, id_col: str, date_col: str, basin_col: str, xwalk: dict[str, str]):
+    raw_n = 0
+    seen = set()
+    slash_n = 0
+    legacy_n = 0
+    out = []
+    with open(path, newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            raw_n += 1
+            oid = row[id_col].strip()
+            if oid in seen:
                 continue
-            c = str(rec["compartment_code"])
-            assets[c] = dict(
-                compartment_name=str(rec["compartment_name"]),
-                station_code=str(rec["station_code"]),
-                crest_nap_cm=float(rec["crest_nap_cm"]),
-                design_datum_nap_cm=float(rec["design_datum_nap_cm"]),
-                normal_river_datum_nap_cm=float(rec["normal_river_datum_nap_cm"]),
-                design_surge_excess_cm=float(rec["design_surge_excess_cm"]),
-                area_ha=float(rec["open_water_area_ha"]),
-                norm_canal_nap_cm=float(rec["norm_canal_nap_cm"]),
-                sluice_lock_nap_cm=float(rec["sluice_lockout_nap_cm"]),
-                q_sluice_m3s=float(rec["sluice_rated_m3s"]),
-                q_pump_rated_m3s=float(rec["pump_rated_m3s"]),
-                h_nom_cm=float(rec["pump_nominal_head_cm"]),
-            )
-
-        ws_seg = wb["Perimeter_Dike_Segments"]
-        seg_all = list(ws_seg.iter_rows(values_only=True))
-        s_hdr = list(seg_all[0])
-        segments = {c: [] for c in COMPARTMENTS}
-        for row in seg_all[1:]:
-            rec = dict(zip(s_hdr, row))
-            segments[str(rec["compartment_code"])].append(dict(
-                segment_id=str(rec["segment_id"]),
-                length_km=float(rec["segment_length_km"]),
-                toe_m_nap=float(rec["sheet_pile_toe_m_nap"]),
-                clay_m=float(rec["clay_blanket_thickness_m"]),
-                bh_id=str(rec["nearest_borehole_id"]),
-            ))
-
-        # D1: Estuary River Gauge Hydrographs
-        gauge_map = {}
-        d1_count = 0
-        with io.TextIOWrapper(zf.open("estuary_river_gauge_hydrographs_2022_2026.csv"), encoding="utf-8") as f:
-            for row in csv.DictReader(f):
-                d1_count += 1
-                st = st_map[row["station_code"]]
-                ts = _parse_dt(row["observation_datetime"])
-                gauge_map[(st, ts)] = float(row["river_stage_nap_cm"])
-
-        # D2: Borehole Piezometer Stratigraphy
-        bh_obs = {c: {"SHALLOW": ([], []), "DEEP": ([], [])} for c in COMPARTMENTS}
-        bh_pleist_top = {}
-        bh_layers = {c: {} for c in COMPARTMENTS}
-        d2_count = 0
-        with io.TextIOWrapper(zf.open("borehole_piezometer_stratigraphy_2022_2026.csv"), encoding="utf-8") as f:
-            for row in csv.DictReader(f):
-                d2_count += 1
-                c = comp_map[row["compartment_code"]]
-                st = st_map[row["station_code"]]
-                ts = _parse_dt(row["observation_datetime"])
-                bid = row["borehole_id"]
-                scr = float(row["screen_elevation_m_nap"])
-                ptop = float(row["pleistocene_top_m_nap"])
-                bh_pleist_top[bid] = ptop
-                layer = "DEEP" if scr < ptop else "SHALLOW"
-                bh_layers[c][bid] = layer
-                de = gauge_map[(st, ts)] - assets[c]["normal_river_datum_nap_cm"]
-                dh = float(row["piezo_head_nap_cm"]) - float(row["baseline_head_nap_cm"])
-                bh_obs[c][layer][0].append(de)
-                bh_obs[c][layer][1].append(dh)
-
-        # Compute length-weighted and count-weighted deep perimeter share per compartment
-        for c in COMPARTMENTS:
-            tot_km = sum(s["length_km"] for s in segments[c])
-            dp_km = sum(s["length_km"] for s in segments[c] if s["toe_m_nap"] > bh_pleist_top[s["bh_id"]])
-            dp_cnt = sum(1 for s in segments[c] if s["toe_m_nap"] > bh_pleist_top[s["bh_id"]])
-            assets[c]["w_deep_km"] = dp_km / tot_km
-            assets[c]["w_deep_cnt"] = dp_cnt / float(len(segments[c]))
-            assets[c]["total_perimeter_km"] = tot_km
-            assets[c]["n_bh_dp"] = sum(1 for v in bh_layers[c].values() if v == "DEEP")
-            assets[c]["n_bh_sh"] = sum(1 for v in bh_layers[c].values() if v == "SHALLOW")
-
-        # D2b: Ditch Salinity & Conductivity TSV
-        cl_base = {c: [] for c in COMPARTMENTS}
-        cl_hw = {c: ([], []) for c in COMPARTMENTS}
-        d2b_count = 0
-        with io.TextIOWrapper(zf.open("ditch_salinity_conductivity_2022_2026.tsv"), encoding="utf-8") as f:
-            for row in csv.DictReader(f, delimiter="\t"):
-                d2b_count += 1
-                c = comp_map[row["compartment_code"]]
-                st = st_map[row["station_code"]]
-                ts = _parse_dt(row["sample_datetime"])
-                cl_v = float(row["chloride_mgl"])
-                if row["sampling_regime"] == "BASELINE":
-                    cl_base[c].append(cl_v)
-                else:
-                    de = gauge_map[(st, ts)] - assets[c]["normal_river_datum_nap_cm"]
-                    cl_hw[c][0].append(de)
-                    cl_hw[c][1].append(cl_v)
-
-        chloride = {}
-        for c in COMPARTMENTS:
-            b_mean = float(np.mean(cl_base[c]))
-            chloride[c] = dict(
-                base_mgl=b_mean,
-                de=np.array(cl_hw[c][0], dtype=float),
-                cl_spike=np.array(cl_hw[c][1], dtype=float) - b_mean,
-            )
-
-        # D3: Hourly Sluice & Pump SCADA
-        scada_active = {c: ([], []) for c in COMPARTMENTS}
-        storm_eps_raw = {c: {} for c in COMPARTMENTS}
-        d3_count = 0
-        with io.TextIOWrapper(zf.open("hourly_sluice_pump_scada_2022_2026.csv"), encoding="utf-8") as f:
-            for row in csv.DictReader(f):
-                d3_count += 1
-                c = comp_map[row["compartment_code"]]
-                zt = float(row["ext_tide_nap_cm"])
-                zin = float(row["inner_canal_nap_cm"])
-                qin = float(row["inflow_runoff_m3s"])
-                qp = float(row["pump_discharge_m3s"])
-                pstat = row["pump_status"]
-                if pstat == "ACTIVE":
-                    scada_active[c][0].append(zt - zin)
-                    scada_active[c][1].append(qp)
-                elif pstat == "STORM_EPISODE":
-                    ep_id = row["storm_episode_id"]
-                    ts = _parse_dt(row["timestamp_local"])
-                    storm_eps_raw[c].setdefault(ep_id, []).append((ts, zt, qin, zin))
-
-        scada = {
-            c: dict(head_cm=np.array(scada_active[c][0], dtype=float), q_obs=np.array(scada_active[c][1], dtype=float))
-            for c in COMPARTMENTS
-        }
-        hist_storms = {}
-        for c in COMPARTMENTS:
-            eps_c = []
-            for ep_id in sorted(storm_eps_raw[c].keys()):
-                rows_ep = sorted(storm_eps_raw[c][ep_id], key=lambda x: x[0])
-                ext_arr = np.array([x[1] for x in rows_ep], dtype=float)
-                qin_arr = np.array([x[2] for x in rows_ep], dtype=float)
-                obs_rise = float(max(x[3] for x in rows_ep) - assets[c]["norm_canal_nap_cm"])
-                eps_c.append(dict(ep_id=ep_id, ext_tide=ext_arr, inflow=qin_arr, obs_rise_cm=obs_rise))
-            hist_storms[c] = eps_c
-
-        # D5b: 72-Hour Design Storm Hydrograph
-        design_raw = {c: [] for c in COMPARTMENTS}
-        d5b_count = 0
-        with io.TextIOWrapper(zf.open("storm_design_hydrograph_72h.csv"), encoding="utf-8") as f:
-            for row in csv.DictReader(f):
-                d5b_count += 1
-                design_raw[row["compartment_code"]].append((
-                    int(row["design_hour"]), float(row["ext_tide_nap_cm"]), float(row["inflow_runoff_m3s"])
-                ))
-        design_hydro = {}
-        for c in COMPARTMENTS:
-            rr = sorted(design_raw[c], key=lambda x: x[0])
-            design_hydro[c] = (
-                np.array([x[1] for x in rr], dtype=float),
-                np.array([x[2] for x in rr], dtype=float),
-            )
-
-        # D4: Civil-Works Closeout Ledger
-        contracts = []
-        with io.TextIOWrapper(zf.open("civil_works_closeout_ledger_2023_2026.csv"), encoding="utf-8") as f:
-            for row in csv.DictReader(f):
-                plan_dt = _parse_date(row["planned_completion_date"])
-                avail_fu = float((EXTRACT_DATE - plan_dt).days)
-                if row["contract_status"] == "COMMISSIONED":
-                    act_dt = _parse_date(row["commission_date"])
-                    obs_t = float((act_dt - plan_dt).days)
-                    ev = 1
-                else:
-                    obs_t = avail_fu
-                    ev = 0
-                contracts.append(dict(
-                    contract_id=row["contract_id"],
-                    compartment_code=comp_map[row["compartment_code"]],
-                    work_class=row["work_class"],
-                    permit_regime=row["permit_regime"],
-                    avail_fu=avail_fu,
-                    obs_t=max(1.0, obs_t),
-                    event=ev,
-                    is_mature=1 if avail_fu >= 730.0 else 0,
-                ))
-
-        # D5a: Capital Works Schedule 2026-2027
-        projects = {c: [] for c in COMPARTMENTS}
-        superseded_projects = 0
-        active_project_count = 0
-        with io.TextIOWrapper(zf.open("capital_works_schedule_2026_2027.csv"), encoding="utf-8") as f:
-            for row in csv.DictReader(f):
-                if row["schedule_status"] != "ACTIVE":
-                    superseded_projects += 1
-                    continue
-                active_project_count += 1
-                plan_dt = _parse_date(row["planned_completion_date"])
-                sl_d = int((DEADLINE_DATE - plan_dt).days)
-                projects[row["compartment_code"]].append(dict(
-                    project_id=row["project_id"],
-                    work_class=row["work_class"],
-                    permit_regime=row["permit_regime"],
-                    gain_cm=float(row["certified_freeboard_gain_cm"]),
-                    slack_days=sl_d,
-                    planned_date=plan_dt.isoformat(),
-                ))
-
-    return dict(
-        assets=assets,
-        segments=segments,
-        bh_obs={
-            c: {
-                "SHALLOW": (np.array(bh_obs[c]["SHALLOW"][0], dtype=float), np.array(bh_obs[c]["SHALLOW"][1], dtype=float)),
-                "DEEP": (np.array(bh_obs[c]["DEEP"][0], dtype=float), np.array(bh_obs[c]["DEEP"][1], dtype=float)),
-            }
-            for c in COMPARTMENTS
-        },
-        chloride=chloride,
-        scada=scada,
-        hist_storms=hist_storms,
-        design_hydro=design_hydro,
-        contracts=contracts,
-        projects=projects,
-        controls=dict(
-            d1_gauge_rows=d1_count,
-            d2_borehole_rows=d2_count,
-            d2b_salinity_rows=d2b_count,
-            d3_scada_rows=d3_count,
-            d4_contract_rows=len(contracts),
-            d5a_active_projects=active_project_count,
-            d5a_superseded_projects=superseded_projects,
-            d5b_design_storm_rows=d5b_count,
-            d6_active_compartments=len(assets),
-            d6_draft_compartments=draft_asset_count,
-            d6_perimeter_segments=sum(len(v) for v in segments.values()),
-        ),
-    )
+            seen.add(oid)
+            d_obj, is_slash = parse_mixed_date(row[date_col])
+            if is_slash:
+                slash_n += 1
+            bc = row[basin_col].strip()
+            if bc in xwalk:
+                bc = xwalk[bc]
+                legacy_n += 1
+            row["_date"] = d_obj
+            row["_basin"] = bc
+            out.append(row)
+    return out, {"raw": raw_n, "clean": len(out), "dups": raw_n - len(out), "slash": slash_n, "legacy": legacy_n}
 
 
-def _fit_slope(de, dh, method="ols_origin"):
-    if method == "ols_origin":
-        return float(np.dot(de, dh) / np.dot(de, de)), 0.0
-    elif method == "ols_intercept":
-        X = np.column_stack([np.ones_like(de), de])
-        b = np.linalg.lstsq(X, dh, rcond=None)[0]
-        return float(b[1]), float(b[0])
-    elif method == "wls_inv_de":
-        w = 1.0 / np.maximum(10.0, de)
-        return float(np.sum(w * de * dh) / np.sum(w * de * de)), 0.0
-    elif method == "median_ratio":
-        return float(np.median(dh / de)), 0.0
-    elif method == "huber":
-        def loss(p):
-            r = dh - (p[0] + p[1] * de)
-            d = 2.5
-            ar = np.abs(r)
-            return float(np.sum(np.where(ar <= d, 0.5 * r * r, d * (ar - 0.5 * d))))
-        res = minimize(loss, [0.0, float(np.dot(de, dh) / np.dot(de, de))], method="BFGS")
-        return float(res.x[1]), float(res.x[0])
-    elif method == "high_surge_only":
-        m = de >= 180.0
-        return float(np.dot(de[m], dh[m]) / np.dot(de[m], de[m])), 0.0
-    raise ValueError(method)
+def _huber_fit(X: np.ndarray, y: np.ndarray, delta: float) -> np.ndarray:
+    b0 = np.linalg.lstsq(X, y, rcond=None)[0]
+    def fg(p):
+        r = X @ p - y
+        ar = np.abs(r)
+        q = ar <= delta
+        loss = float(np.sum(np.where(q, 0.5 * r * r, delta * (ar - 0.5 * delta))))
+        grad = X.T @ np.where(q, r, delta * np.sign(r))
+        return loss, grad
+    return minimize(fg, b0, jac=True, method="BFGS").x
 
 
-def run_s1(data, mode="golden"):
-    all_sh_de = np.concatenate([data["bh_obs"][c]["SHALLOW"][0] for c in COMPARTMENTS])
-    all_sh_dh = np.concatenate([data["bh_obs"][c]["SHALLOW"][1] for c in COMPARTMENTS])
-    all_dp_de = np.concatenate([data["bh_obs"][c]["DEEP"][0] for c in COMPARTMENTS])
-    all_dp_dh = np.concatenate([data["bh_obs"][c]["DEEP"][1] for c in COMPARTMENTS])
-    net_sh, _ = _fit_slope(all_sh_de, all_sh_dh, "ols_origin")
-    net_dp, _ = _fit_slope(all_dp_de, all_dp_dh, "ols_origin")
-
-    seep_cm, eff_dp, eff_sh, detail = {}, {}, {}, {}
-    for c in COMPARTMENTS:
-        a = data["assets"][c]
-        de_des = a["design_surge_excess_cm"]
-        w_km = a["w_deep_km"]
-        w_cnt = a["w_deep_cnt"]
-        sh_de, sh_dh = data["bh_obs"][c]["SHALLOW"]
-        dp_de, dp_dh = data["bh_obs"][c]["DEEP"]
-        all_de = np.concatenate([sh_de, dp_de])
-        all_dh = np.concatenate([sh_dh, dp_dh])
-
-        if mode in ("golden", "ols_origin", "ols_intercept", "wls_inv_de", "median_ratio", "huber", "high_surge_only"):
-            mk = "ols_origin" if mode == "golden" else mode
-            b_sh, a_sh = _fit_slope(sh_de, sh_dh, mk)
-            b_dp, a_dp = _fit_slope(dp_de, dp_dh, mk)
-            seep_cm[c] = float(w_km * (a_dp + b_dp * de_des) + (1.0 - w_km) * (a_sh + b_sh * de_des))
-            eff_dp[c], eff_sh[c] = w_km * b_dp, (1.0 - w_km) * b_sh
-            detail[c] = dict(b_sh=b_sh, b_dp=b_dp, w_deep_km=w_km, w_deep_cnt=w_cnt)
-        elif mode == "pooled_by_layer":
-            seep_cm[c] = float((w_km * net_dp + (1.0 - w_km) * net_sh) * de_des)
-            eff_dp[c], eff_sh[c] = w_km * net_dp, (1.0 - w_km) * net_sh
-        elif mode == "direct":
-            seep_cm[c], eff_dp[c], eff_sh[c] = 0.0, 0.0, 0.0
-        elif mode == "pooled_bh":
-            b_all, _ = _fit_slope(all_de, all_dh, "ols_origin")
-            seep_cm[c] = float(b_all * de_des)
-            bh_sh = a["n_bh_dp"] / float(a["n_bh_sh"] + a["n_bh_dp"])
-            eff_dp[c] = bh_sh * (b_all / max(0.05, bh_sh + 0.2 * (1.0 - bh_sh)))
-            eff_sh[c] = max(0.0, b_all - eff_dp[c])
-        elif mode == "ofs_count_share":
-            b_sh, _ = _fit_slope(sh_de, sh_dh, "ols_origin")
-            b_dp, _ = _fit_slope(dp_de, dp_dh, "ols_origin")
-            seep_cm[c] = float((w_cnt * b_dp + (1.0 - w_cnt) * b_sh) * de_des)
-            eff_dp[c], eff_sh[c] = w_cnt * b_dp, (1.0 - w_cnt) * b_sh
-        elif mode == "over_s1":
-            b_dp, _ = _fit_slope(dp_de, dp_dh, "ols_origin")
-            seep_cm[c] = float(1.12 * b_dp * de_des)
-            eff_dp[c], eff_sh[c] = 1.12 * b_dp, 0.0
-        else:
-            raise ValueError(mode)
-
-    sq = []
-    for c in COMPARTMENTS:
-        cl = data["chloride"][c]
-        pred_cl = CL_DEEP_FACTOR * (eff_dp[c] * cl["de"]) + 1.2 * (eff_sh[c] * cl["de"])
-        sq.append((float(np.mean(pred_cl)) - float(np.mean(cl["cl_spike"]))) ** 2)
-    return seep_cm, float(np.sqrt(np.mean(sq))), detail
+def classify_basin(val: float, line: float = LINE_CM) -> str:
+    return "LEVEE_REINFORCEMENT_REQUIRED" if float(val) >= float(line) else "ROUTINE_SURVEILLANCE"
 
 
-def _replay(ext_tide, inflow, a, q_fn, step_sub=1, sluice_mode="exact"):
-    n = len(ext_tide)
-    vol = 0.0
-    mx = 0.0
-    a_cm = 100.0 * a["area_ha"]
-    dt_s = 3600.0 / step_sub
-    for h in range(n):
-        t0, t1 = ext_tide[h], ext_tide[h + 1] if h + 1 < n else ext_tide[h]
-        q0, q1 = inflow[h], inflow[h + 1] if h + 1 < n else inflow[h]
-        for s in range(step_sub):
-            frac = (s + 0.5) / step_sub if step_sub > 1 else 0.0
-            zt = t0 + frac * (t1 - t0)
-            qin = q0 + frac * (q1 - q0)
-            zin = a["norm_canal_nap_cm"] + vol / a_cm
-            if sluice_mode == "exact":
-                qsl = a["q_sluice_m3s"] if zt < a["sluice_lock_nap_cm"] else 0.0
-            elif sluice_mode == "dynamic_inner":
-                qsl = a["q_sluice_m3s"] if zt < (zin - 5.0) else 0.0
+def run_analysis(target_dir: str) -> dict:
+    # 1. Crosswalk
+    xwalk = {}
+    basin_names = {}
+    primary_gauges = {}
+    with open(os.path.join(target_dir, "basin_code_crosswalk.csv"), newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            xwalk[row["legacy_basin_code"].strip()] = row["canonical_basin_code"].strip()
+            basin_names[row["canonical_basin_code"].strip()] = row["basin_name"].strip()
+            primary_gauges[row["canonical_basin_code"].strip()] = row["primary_gauge_id"].strip()
+
+    # 2. Roster & 2027 active plans (filter ACTIVE_2027, drop DRAFT_2026)
+    roster_all = _read_xlsx_dicts(os.path.join(target_dir, "basin_levee_roster_2027.xlsx"), "Basin_Roster_2027")
+    roster_act = [r for r in roster_all if r["status"] == "ACTIVE_2027"]
+    active_basins = tuple(r["basin_code"] for r in roster_act)
+    assert set(active_basins) == set(BASINS)
+    line_cm = float(roster_act[0]["statutory_threshold_cm"])
+
+    s1_plan_all = _read_xlsx_dicts(os.path.join(target_dir, "design_storm_bypass_plan_2027.xlsx"), "Design_Storm_Plan_2027")
+    s1_plan_act = {r["basin_code"]: {"q27": float(r["design_inflow_2027_m3s"]), "d27": float(r["approved_bypass_cap_2027_m3s"]), "rule": str(r["habitat_rule_ref"])}
+                   for r in s1_plan_all if r["status"] == "ACTIVE_2027"}
+
+    s2_plan_all = _read_xlsx_dicts(os.path.join(target_dir, "freshet_inflow_scenario_2027.xlsx"), "Freshet_Scenario_2027")
+    s2_plan_act = {r["basin_code"]: {"s0": float(r["day0_antecedent_storage_mm"]),
+                                     "i_seq": [float(r[f"day{k}_inflow_mm"]) for k in range(1, 7)]}
+                   for r in s2_plan_all if r["status"] == "ACTIVE_2027"}
+
+    s3_plan_all = _read_xlsx_dicts(os.path.join(target_dir, "watershed_debris_outlook_2027.xlsx"), "Debris_Outlook_2027")
+    s3_plan_act = {r["basin_code"]: {"f27": float(r["forecast_peak_flow_2027_m3s"]), "w27": float(r["forecast_debris_index_2027"]), "zone": str(r["timber_salvage_zone"])}
+                   for r in s3_plan_all if r["status"] == "ACTIVE_2027"}
+
+    # 3. Read & clean the 4 hydrometric CSV logs
+    s1_rows, c_s1 = _read_csv_dedup(os.path.join(target_dir, "daily_storm_gauge_bypass_2024_2026.csv"),
+                                    "gauge_obs_id", "obs_date", "basin_code", xwalk)
+    gt_rows, c_gt = _read_csv_dedup(os.path.join(target_dir, "bypass_channel_rating_log_2024_2026.csv"),
+                                    "gate_test_id", "test_date", "basin_code", xwalk)
+    s2_rows, c_s2 = _read_csv_dedup(os.path.join(target_dir, "daily_catchment_storage_2024_2026.csv"),
+                                    "storage_obs_id", "obs_date", "basin_code", xwalk)
+    s3_rows, c_s3 = _read_csv_dedup(os.path.join(target_dir, "bridge_pier_backwater_log_2024_2026.csv"),
+                                    "survey_event_id", "survey_date", "basin_code", xwalk)
+
+    # Sort daily logs chronologically per basin
+    s1_rows.sort(key=lambda r: (BASINS.index(r["_basin"]), r["_date"]))
+    s2_rows.sort(key=lambda r: (BASINS.index(r["_basin"]), r["_date"]))
+
+    # ---------------- STEP 1: Naturalized Storm Runoff Net of 2027 Bypass Allowance ----------------
+    yr1 = np.array([r["_date"].year for r in s1_rows])
+    mo1 = np.array([r["_date"].month for r in s1_rows])
+    b1 = np.array([r["_basin"] for r in s1_rows], dtype=object)
+    q1 = np.array([float(r["storm_inflow_m3s"]) for r in s1_rows])
+    d1 = np.array([float(r["bypass_diversion_m3s"]) for r in s1_rows])
+    y1 = np.array([float(r["recorded_stage_cm"]) for r in s1_rows])
+    out1 = np.array([1 if r["gate_ops_status"].strip() == "GATE_MAINTENANCE" else 0 for r in s1_rows])
+
+    gt_yr = np.array([r["_date"].year for r in gt_rows])
+    gt_d = np.array([float(r["test_bypass_m3s"]) for r in gt_rows])
+    gt_drop = np.array([float(r["measured_stage_drop_cm"]) for r in gt_rows])
+
+    gamma_gt_ols = float(np.dot(gt_d, gt_drop) / np.dot(gt_d, gt_d))
+    gamma_gt_int = float(np.linalg.lstsq(np.column_stack([np.ones(len(gt_d)), gt_d]), gt_drop, rcond=None)[0][1])
+    gamma_gt_med = float(np.median(gt_drop / gt_d))
+
+    def _fit_s1(mask=None, gamma_src="gt_ols", robust="ols", ridge=0.0, seas=False, basin_gam=False):
+        if mask is None:
+            mask = np.ones(len(y1), dtype=bool)
+        bm, qm, dm, ym, mom = b1[mask], q1[mask], d1[mask], y1[mask], mo1[mask]
+        if gamma_src == "joint_ols":
+            cols = [(bm == b).astype(float) for b in BASINS] + [(bm == b).astype(float) * qm for b in BASINS]
+            if basin_gam:
+                cols += [-(bm == b).astype(float) * dm for b in BASINS]
             else:
-                qsl = a["q_sluice_m3s"]
-            qp = float(q_fn(max(0.0, zt - zin)))
-            vol = max(0.0, vol + dt_s * (qin - qsl - qp))
-            mx = max(mx, vol / a_cm)
-    return float(mx)
+                cols.append(-dm)
+            if seas:
+                cols += [np.cos(2 * np.pi * mom / 12.0), np.sin(2 * np.pi * mom / 12.0)]
+            X = np.column_stack(cols)
+            if robust == "huber":
+                coef = _huber_fit(X, ym, 7.0)
+            elif robust == "wls":
+                w = np.sqrt(np.maximum(qm, 20.0))
+                coef = np.linalg.lstsq(X * w[:, None], ym * w, rcond=None)[0]
+            elif ridge > 0:
+                pen = np.zeros(X.shape[1]); pen[6:12] = ridge
+                coef = np.linalg.solve(X.T @ X + np.diag(pen), X.T @ ym)
+            else:
+                coef = np.linalg.lstsq(X, ym, rcond=None)[0]
+            out = {}
+            params = {}
+            for i, b in enumerate(BASINS):
+                gm_b = float(coef[12 + i]) if basin_gam else float(coef[12])
+                out[b] = float(coef[i] + coef[6 + i] * s1_plan_act[b]["q27"] - gm_b * s1_plan_act[b]["d27"])
+                params[b] = (float(coef[i]), float(coef[6 + i]), gm_b)
+            return out, float(coef[12]), params
 
+        gm = gamma_gt_ols if gamma_src == "gt_ols" else (gamma_gt_int if gamma_src == "gt_int" else gamma_gt_med)
+        y_nat = ym + gm * dm
+        out = {}
+        params = {}
+        for b in BASINS:
+            mb = bm == b
+            Xb = np.column_stack([np.ones(np.sum(mb)), qm[mb]])
+            if seas:
+                Xb = np.column_stack([Xb, np.cos(2 * np.pi * mom[mb] / 12.0), np.sin(2 * np.pi * mom[mb] / 12.0)])
+            yb = y_nat[mb]
+            if robust == "huber":
+                cb = _huber_fit(Xb, yb, 7.0)
+            elif robust == "wls":
+                w = np.sqrt(np.maximum(qm[mb], 20.0))
+                cb = np.linalg.lstsq(Xb * w[:, None], yb * w, rcond=None)[0]
+            elif ridge > 0:
+                pen = np.zeros(Xb.shape[1]); pen[1] = ridge
+                cb = np.linalg.solve(Xb.T @ Xb + np.diag(pen), Xb.T @ yb)
+            else:
+                cb = np.linalg.lstsq(Xb, yb, rcond=None)[0]
+            out[b] = float(cb[0] + cb[1] * s1_plan_act[b]["q27"] - gm * s1_plan_act[b]["d27"])
+            params[b] = (float(cb[0]), float(cb[1]), gm)
+        return out, gm, params
 
-def _fit_hq(heads, q_obs, a, method="hinge_quad"):
-    h_nom = a["h_nom_cm"]
-    qr = a["q_pump_rated_m3s"]
-    ex = np.maximum(0.0, heads - h_nom)
-    if method in ("golden", "hinge_quad"):
-        X = np.column_stack([np.ones_like(ex), ex, ex ** 2])
-        b = np.linalg.lstsq(X, q_obs, rcond=None)[0]
-        return (lambda h, _b=b, _hn=h_nom, _qr=qr: float(np.clip(_b[0] + _b[1] * max(0.0, h - _hn) + _b[2] * (max(0.0, h - _hn) ** 2), 0.0, _qr))), b
-    elif method == "hinge_linear":
-        X = np.column_stack([np.ones_like(ex), ex])
-        b = np.linalg.lstsq(X, q_obs, rcond=None)[0]
-        return (lambda h, _b=b, _hn=h_nom, _qr=qr: float(np.clip(_b[0] + _b[1] * max(0.0, h - _hn), 0.0, _qr))), b
-    elif method == "poly2_full":
-        X = np.column_stack([np.ones_like(heads), heads, heads ** 2])
-        b = np.linalg.lstsq(X, q_obs, rcond=None)[0]
-        return (lambda h, _b=b, _qr=qr: float(np.clip(_b[0] + _b[1] * h + _b[2] * (h ** 2), 0.0, _qr))), b
-    elif method == "huber_quad":
-        def loss(p):
-            r = q_obs - (p[0] + p[1] * ex + p[2] * (ex ** 2))
-            d = 0.8
-            ar = np.abs(r)
-            return float(np.sum(np.where(ar <= d, 0.5 * r * r, d * (ar - 0.5 * d))))
-        b0 = np.linalg.lstsq(np.column_stack([np.ones_like(ex), ex, ex ** 2]), q_obs, rcond=None)[0]
-        b = minimize(loss, b0, method="BFGS").x
-        return (lambda h, _b=b, _hn=h_nom, _qr=qr: float(np.clip(_b[0] + _b[1] * max(0.0, h - _hn) + _b[2] * (max(0.0, h - _hn) ** 2), 0.0, _qr))), b
-    elif method == "binned_empirical":
-        edges = np.linspace(110.0, 440.0, 14)
-        centers = 0.5 * (edges[:-1] + edges[1:])
-        means = np.array([
-            float(np.mean(q_obs[(heads >= edges[i]) & (heads < edges[i + 1] + (1e-6 if i == len(centers) - 1 else 0.0))]))
-            if np.any((heads >= edges[i]) & (heads < edges[i + 1] + (1e-6 if i == len(centers) - 1 else 0.0))) else qr
-            for i in range(len(centers))
-        ])
-        return (lambda h, _c=centers, _m=means, _qr=qr: float(np.clip(np.interp(h, _c, _m), 0.0, _qr))), means
-    elif method == "isotonic_pava":
-        edges = np.linspace(110.0, 440.0, 17)
-        centers = 0.5 * (edges[:-1] + edges[1:])
-        means, wts = [], []
-        for i in range(len(centers)):
-            m = (heads >= edges[i]) & (heads < edges[i + 1] + (1e-6 if i == len(centers) - 1 else 0.0))
-            means.append(float(np.mean(q_obs[m])) if np.any(m) else qr)
-            wts.append(float(np.sum(m)) if np.any(m) else 1.0)
-        iso = _pava_decreasing(means, wts)
-        return (lambda h, _c=centers, _m=iso, _qr=qr: float(np.clip(np.interp(h, _c, _m), 0.0, _qr))), iso
-    elif method == "nameplate":
-        return (lambda h, _qr=qr: float(_qr)), None
-    elif method == "zero_pump":
-        return (lambda h: 0.0), None
-    raise ValueError(method)
-
-
-def run_s2(data, mode="golden"):
-    storage_cm, sq, detail = {}, [], {}
-    for c in COMPARTMENTS:
-        a = data["assets"][c]
-        sc = data["scada"][c]
-        ext_t, q_in = data["design_hydro"][c]
-        if mode in ("golden", "hinge_quad", "hinge_linear", "poly2_full", "huber_quad", "binned_empirical", "isotonic_pava"):
-            q_fn, coef = _fit_hq(sc["head_cm"], sc["q_obs"], a, mode)
-            storage_cm[c] = _replay(ext_t, q_in, a, q_fn, step_sub=1, sluice_mode="exact")
-            if mode == "golden":
-                lock_hrs = int(np.sum(ext_t >= a["sluice_lock_nap_cm"]))
-                detail[c] = dict(lockout_hours=lock_hrs, q_at_350cm=float(q_fn(350.0)), coef=[float(x) for x in coef])
-            for ep in data["hist_storms"][c]:
-                sq.append((_replay(ep["ext_tide"], ep["inflow"], a, q_fn, step_sub=1, sluice_mode="exact") - ep["obs_rise_cm"]) ** 2)
-        elif mode == "substep_15min":
-            q_fn, _ = _fit_hq(sc["head_cm"], sc["q_obs"], a, "hinge_quad")
-            storage_cm[c] = _replay(ext_t, q_in, a, q_fn, step_sub=4, sluice_mode="exact")
-            for ep in data["hist_storms"][c]:
-                sq.append((_replay(ep["ext_tide"], ep["inflow"], a, q_fn, step_sub=4, sluice_mode="exact") - ep["obs_rise_cm"]) ** 2)
-        elif mode == "dynamic_sluice":
-            q_fn, _ = _fit_hq(sc["head_cm"], sc["q_obs"], a, "hinge_quad")
-            storage_cm[c] = _replay(ext_t, q_in, a, q_fn, step_sub=1, sluice_mode="dynamic_inner")
-            for ep in data["hist_storms"][c]:
-                sq.append((_replay(ep["ext_tide"], ep["inflow"], a, q_fn, step_sub=1, sluice_mode="dynamic_inner") - ep["obs_rise_cm"]) ** 2)
-        elif mode == "direct":
-            q_fn, _ = _fit_hq(sc["head_cm"], sc["q_obs"], a, "nameplate")
-            storage_cm[c] = _replay(ext_t, q_in, a, q_fn, step_sub=1, sluice_mode="always_open")
-            for ep in data["hist_storms"][c]:
-                sq.append((_replay(ep["ext_tide"], ep["inflow"], a, q_fn, step_sub=1, sluice_mode="always_open") - ep["obs_rise_cm"]) ** 2)
-        elif mode == "mean_tide":
-            q_fn, _ = _fit_hq(sc["head_cm"], sc["q_obs"], a, "hinge_quad")
-            mh = float(np.mean(ext_t) - a["norm_canal_nap_cm"])
-            of = float(np.mean(ext_t < a["sluice_lock_nap_cm"]))
-            qc = q_fn(mh) + of * a["q_sluice_m3s"]
-            vol, mx = 0.0, 0.0
-            a_cm = 100.0 * a["area_ha"]
-            for qi in q_in:
-                vol = max(0.0, vol + 3600.0 * (qi - qc))
-                mx = max(mx, vol / a_cm)
-            storage_cm[c] = float(mx)
-            for ep in data["hist_storms"][c]:
-                mh_e = float(np.mean(ep["ext_tide"]) - a["norm_canal_nap_cm"])
-                of_e = float(np.mean(ep["ext_tide"] < a["sluice_lock_nap_cm"]))
-                qc_e = q_fn(mh_e) + of_e * a["q_sluice_m3s"]
-                v, m_e = 0.0, 0.0
-                for qi in ep["inflow"]:
-                    v = max(0.0, v + 3600.0 * (qi - qc_e))
-                    m_e = max(m_e, v / a_cm)
-                sq.append((m_e - ep["obs_rise_cm"]) ** 2)
-        elif mode == "ofs_lockout_only":
-            q_fn, _ = _fit_hq(sc["head_cm"], sc["q_obs"], a, "nameplate")
-            storage_cm[c] = _replay(ext_t, q_in, a, q_fn, step_sub=1, sluice_mode="exact")
-            for ep in data["hist_storms"][c]:
-                sq.append((_replay(ep["ext_tide"], ep["inflow"], a, q_fn, step_sub=1, sluice_mode="exact") - ep["obs_rise_cm"]) ** 2)
-        elif mode == "over_s2":
-            q_fn, _ = _fit_hq(sc["head_cm"], sc["q_obs"], a, "zero_pump")
-            storage_cm[c] = _replay(ext_t, q_in, a, q_fn, step_sub=1, sluice_mode="exact")
-            for ep in data["hist_storms"][c]:
-                sq.append((_replay(ep["ext_tide"], ep["inflow"], a, q_fn, step_sub=1, sluice_mode="exact") - ep["obs_rise_cm"]) ** 2)
-        else:
-            raise ValueError(mode)
-    return storage_cm, float(np.sqrt(np.mean(sq))), detail
-
-
-def _km_cdf(t, e, t_q):
-    surv = 1.0
-    for tt in np.unique(t[e == 1]):
-        if tt > t_q:
-            break
-        n_r = float(np.sum(t >= tt))
-        d_t = float(np.sum((t == tt) & (e == 1)))
-        if n_r > 0:
-            surv *= 1.0 - d_t / n_r
-    return float(1.0 - surv)
-
-
-def _fit_aft(t, e, X, dist="weibull"):
-    p = X.shape[1]
-
-    def nll(th):
-        b = th[:p]
-        sig = np.exp(float(np.clip(th[p], -2.5, 2.0)))
-        z = (np.log(t) - X @ b) / sig
-        if dist == "weibull":
-            zc = np.clip(z, -25.0, 25.0)
-            ez = np.exp(zc)
-            ll = e * (zc - np.log(sig) - ez) + (1 - e) * (-ez)
-        elif dist == "lognormal":
-            sf = np.clip(_norm_sf(z), 1e-15, 1.0)
-            ll = e * (-0.5 * z * z - 0.5 * np.log(2.0 * np.pi) - np.log(sig)) + (1 - e) * np.log(sf)
-        elif dist == "loglogistic":
-            zc = np.clip(z, -30.0, 30.0)
-            l1p = np.logaddexp(0.0, zc)
-            ll = e * (zc - np.log(sig) - 2.0 * l1p) + (1 - e) * (-l1p)
-        else:
-            raise ValueError(dist)
-        return float(-np.sum(ll))
-
-    init = np.zeros(p + 1)
-    init[0] = float(np.log(np.median(t)))
-    init[p] = -0.4
-    res = minimize(nll, init, method="BFGS")
-    b = res.x[:p]
-    sig = float(np.exp(np.clip(res.x[p], -2.5, 2.0)))
-
-    def cdf_fn(xr, tq):
-        z = (np.log(max(1.0, tq)) - float(np.dot(xr, b))) / sig
-        if dist == "weibull":
-            return float(1.0 - np.exp(-np.exp(np.clip(z, -25.0, 25.0))))
-        elif dist == "lognormal":
-            return float(_norm_cdf(z))
-        elif dist == "loglogistic":
-            return float(1.0 / (1.0 + np.exp(-np.clip(z, -30.0, 30.0))))
-        raise ValueError(dist)
-
-    return cdf_fn, b, sig
-
-
-def _fit_cox(t, e, X):
-    p = X.shape[1]
-
-    def neg_pl(b):
-        lp = np.clip(X @ b, -20.0, 20.0)
-        el = np.exp(lp)
-        ll = 0.0
-        for tt in np.unique(t[e == 1]):
-            em = (t == tt) & (e == 1)
-            ll += float(np.sum(lp[em])) - float(np.sum(em)) * np.log(max(1e-15, float(np.sum(el[t >= tt]))))
-        return -ll
-
-    b = minimize(neg_pl, np.zeros(p), method="BFGS").x
-    el = np.exp(np.clip(X @ b, -20.0, 20.0))
-    et = np.unique(t[e == 1])
-    dh0 = np.array([float(np.sum((t == tt) & (e == 1))) / max(1e-15, float(np.sum(el[t >= tt]))) for tt in et])
-
-    def cdf_fn(xr, tq):
-        h0 = float(np.sum(dh0[et <= tq]))
-        return float(1.0 - np.exp(-h0 * float(np.exp(np.clip(np.dot(xr, b), -20.0, 20.0)))))
-
-    return cdf_fn
-
-
-def run_s3(data, mode="golden"):
-    rows = data["contracts"]
-    t_all = np.array([r["obs_t"] for r in rows], dtype=float)
-    e_all = np.array([r["event"] for r in rows], dtype=int)
-    xd = np.array([1.0 if r["work_class"] == "DIKE_EARTHWORKS" else 0.0 for r in rows])
-    xn = np.array([1.0 if r["permit_regime"] == "NATURA2000_REVIEW" else 0.0 for r in rows])
-    X_int = np.column_stack([np.ones_like(xd), xd, xn, xd * xn])
-    X_add = np.column_stack([np.ones_like(xd), xd, xn])
-    X_cox = np.column_stack([xd, xn, xd * xn])
-
-    params_out = {}
-    if mode in ("golden", "weibull_int"):
-        cdf_m, b, sig = _fit_aft(t_all, e_all, X_int, "weibull")
-        params_out = dict(beta=[float(x) for x in b], scale_sigma=float(sig), shape_k=float(1.0 / sig))
-        p_fn = lambda wc, pr, sl: cdf_m([1.0, float(wc == "DIKE_EARTHWORKS"), float(pr == "NATURA2000_REVIEW"),
-                                         float(wc == "DIKE_EARTHWORKS" and pr == "NATURA2000_REVIEW")], sl)
-    elif mode == "weibull_add":
-        cdf_m, _, _ = _fit_aft(t_all, e_all, X_add, "weibull")
-        p_fn = lambda wc, pr, sl: cdf_m([1.0, float(wc == "DIKE_EARTHWORKS"), float(pr == "NATURA2000_REVIEW")], sl)
-    elif mode == "lognormal_int":
-        cdf_m, _, _ = _fit_aft(t_all, e_all, X_int, "lognormal")
-        p_fn = lambda wc, pr, sl: cdf_m([1.0, float(wc == "DIKE_EARTHWORKS"), float(pr == "NATURA2000_REVIEW"),
-                                         float(wc == "DIKE_EARTHWORKS" and pr == "NATURA2000_REVIEW")], sl)
-    elif mode == "loglogistic_int":
-        cdf_m, _, _ = _fit_aft(t_all, e_all, X_int, "loglogistic")
-        p_fn = lambda wc, pr, sl: cdf_m([1.0, float(wc == "DIKE_EARTHWORKS"), float(pr == "NATURA2000_REVIEW"),
-                                         float(wc == "DIKE_EARTHWORKS" and pr == "NATURA2000_REVIEW")], sl)
-    elif mode == "cox_breslow":
-        cdf_m = _fit_cox(t_all, e_all, X_cox)
-        p_fn = lambda wc, pr, sl: cdf_m([float(wc == "DIKE_EARTHWORKS"), float(pr == "NATURA2000_REVIEW"),
-                                         float(wc == "DIKE_EARTHWORKS" and pr == "NATURA2000_REVIEW")], sl)
-    elif mode == "stratum_km":
-        def p_fn(wc, pr, sl):
-            m = np.array([(r["work_class"] == wc) and (r["permit_regime"] == pr) for r in rows])
-            return _km_cdf(t_all[m], e_all[m], sl)
-    elif mode == "mature_empirical":
-        def p_fn(wc, pr, sl):
-            m = np.array([(r["is_mature"] == 1) and (r["work_class"] == wc) and (r["permit_regime"] == pr) for r in rows])
-            return float(np.mean((e_all[m] == 1) & (t_all[m] <= sl)))
-    elif mode == "direct":
-        p_fn = lambda wc, pr, sl: 1.0
-    elif mode == "pooled_km":
-        p_fn = lambda wc, pr, sl: _km_cdf(t_all, e_all, sl)
-    elif mode == "ofs_closed_only":
-        def p_fn(wc, pr, sl):
-            m = np.array([(r["event"] == 1) and (r["work_class"] == wc) and (r["permit_regime"] == pr) for r in rows])
-            return float(np.mean(t_all[m] <= sl))
-    elif mode == "over_s3":
-        p_fn = lambda wc, pr, sl: 0.0
-    else:
-        raise ValueError(mode)
-
-    capex_cm = {}
-    proj_detail = []
-    for c in COMPARTMENTS:
-        tot = 0.0
-        for p in data["projects"][c]:
-            prob = p_fn(p["work_class"], p["permit_regime"], p["slack_days"])
-            exp_g = p["gain_cm"] * prob
-            tot += exp_g
-            if mode == "golden":
-                proj_detail.append(dict(
-                    project_id=p["project_id"], compartment_code=c, work_class=p["work_class"],
-                    permit_regime=p["permit_regime"], planned_date=p["planned_date"],
-                    slack_days=p["slack_days"], gain_cm=p["gain_cm"],
-                    prob_on_time=prob, expected_gain_cm=exp_g,
-                ))
-        capex_cm[c] = float(tot)
-
-    strata = [
-        ("PUMP_BOOSTER", "STANDARD_PERMIT"),
-        ("DIKE_EARTHWORKS", "STANDARD_PERMIT"),
-        ("PUMP_BOOSTER", "NATURA2000_REVIEW"),
-        ("DIKE_EARTHWORKS", "NATURA2000_REVIEW"),
-    ]
-    sq = []
-    for wc, pr in strata:
-        m = np.array([(r["is_mature"] == 1) and (r["work_class"] == wc) and (r["permit_regime"] == pr) for r in rows])
-        obs_180 = 100.0 * float(np.mean((e_all[m] == 1) & (t_all[m] <= 180.0)))
-        pred_180 = 100.0 * p_fn(wc, pr, 180.0)
-        sq.append((pred_180 - obs_180) ** 2)
-    return capex_cm, float(np.sqrt(np.mean(sq))), dict(params=params_out, projects=proj_detail)
-
-
-def tier_of(fb):
-    if fb < TIER_LINES[0]:
-        return "Emergency Reinforcement"
-    elif fb < TIER_LINES[1]:
-        return "Scheduled Reinforcement"
-    return "Compliant"
-
-
-def assemble_figures(data, c1, c2, c3):
-    fb = {}
-    for c in COMPARTMENTS:
-        a = data["assets"][c]
-        fb[c] = float((a["crest_nap_cm"] - a["design_datum_nap_cm"]) - c1[c] - c2[c] + c3[c])
-    figs = {
-        "C1_albl_seepage_head_cm": float(c1["ALBL-NOORD"]),
-        "C2_krim_pump_storage_cm": float(c2["KRIM-OOST"]),
-        "C3_voor_minus_putt_capex_spread_cm": float(c3["VOOR-WEST"] - c3["PUTT-MIDD"]),
+    g1, gamma_g1, s1_params_g = _fit_s1(None, "gt_ols", "ols")
+    j1_res, gamma_joint, _ = _fit_s1(None, "joint_ols", "ols")
+    s1_variants = {
+        "V_S1_2stage_gt_ols": g1,
+        "V_S1_2stage_gt_int": _fit_s1(None, "gt_int", "ols")[0],
+        "V_S1_2stage_gt_med": _fit_s1(None, "gt_med", "ols")[0],
+        "V_S1_2stage_huber": _fit_s1(None, "gt_ols", "huber")[0],
+        "V_S1_2stage_wls": _fit_s1(None, "gt_ols", "wls")[0],
+        "V_S1_2stage_seas": _fit_s1(None, "gt_ols", "ols", seas=True)[0],
+        "V_S1_2stage_ridge": _fit_s1(None, "gt_ols", "ols", ridge=200.0)[0],
+        "V_S1_joint_ols": j1_res,
+        "V_S1_joint_huber": _fit_s1(None, "joint_ols", "huber")[0],
+        "V_S1_joint_wls": _fit_s1(None, "joint_ols", "wls")[0],
+        "V_S1_joint_seas": _fit_s1(None, "joint_ols", "ols", seas=True)[0],
+        "V_S1_joint_basin_gam": _fit_s1(None, "joint_ols", "ols", basin_gam=True)[0],
+        "V_S1_yr2526_only": _fit_s1(yr1 >= 2025, "gt_ols", "ols")[0],
+        "V_S1_storm_q120": _fit_s1(q1 >= 120.0, "gt_ols", "ols")[0],
     }
-    for c in COMPARTMENTS:
-        figs[f"A_{c.replace('-', '_')}"] = fb[c]
-    figs["A_emergency_group_mean_cm"] = float(np.mean([fb[c] for c in ("ALBL-NOORD", "KRIM-OOST", "PUTT-MIDD")]))
-    figs["A_compliant_group_mean_cm"] = float(np.mean([fb[c] for c in ("VOOR-WEST", "HOEK-ZUID")]))
-    figs["A_network_mean_freeboard_cm"] = float(np.mean([fb[c] for c in COMPARTMENTS]))
-    figs["A_total_compliance_deficit_cm"] = float(sum(max(0.0, 55.0 - fb[c]) for c in COMPARTMENTS))
-    return fb, figs
 
+    s1_direct, s1_rigorous, s1_ofs, s1_over = {}, {}, {}, {}
+    s1_naive_slopes = {}
+    s1_hist_bypass_means = {}
+    for b in BASINS:
+        mb = b1 == b
+        cb = np.linalg.lstsq(np.column_stack([np.ones(np.sum(mb)), q1[mb]]), y1[mb], rcond=None)[0]
+        s1_naive_slopes[b] = float(cb[1])
+        s1_hist_bypass_means[b] = float(np.mean(d1[mb]))
+        s1_direct[b] = float(cb[0] + cb[1] * s1_plan_act[b]["q27"])
+        Xr = np.column_stack([np.ones(np.sum(mb)), q1[mb], (q1[mb] / 100.0) ** 2, np.cos(2 * np.pi * mo1[mb] / 12.0)])
+        cr = np.linalg.lstsq(Xr, y1[mb], rcond=None)[0]
+        s1_rigorous[b] = float(cr[0] + cr[1] * s1_plan_act[b]["q27"] + cr[2] * ((s1_plan_act[b]["q27"] / 100.0) ** 2))
+        s1_ofs[b] = float(s1_direct[b] + gamma_gt_ols * (float(np.mean(d1[mb])) - s1_plan_act[b]["d27"]))
+        y_nat_b = y1[mb] + gamma_gt_ols * d1[mb]
+        co = np.linalg.lstsq(np.column_stack([np.ones(np.sum(mb)), q1[mb]]), y_nat_b, rcond=None)[0]
+        s1_over[b] = float(co[0] + co[1] * s1_plan_act[b]["q27"])
 
-def solve_all(zip_path=TARGET_ZIP):
-    data = load_from_zip(zip_path)
-    c1_g, f1_g, s1_det = run_s1(data, "golden")
-    c2_g, f2_g, s2_det = run_s2(data, "golden")
-    c3_g, f3_g, s3_det = run_s3(data, "golden")
-    gold_fb, gold_figs = assemble_figures(data, c1_g, c2_g, c3_g)
+    # F1 out-of-time (train 2024-2025; evaluate 2026 gate-maintenance outages q>=130 on FRAS-LOW/NECH-PRG + high-bypass d>=70 on THOM-KAM/PEAC-FSJ)
+    m1_tr = yr1 <= 2025
+    gm_tr = float(np.dot(gt_d[gt_yr <= 2025], gt_drop[gt_yr <= 2025]) / np.dot(gt_d[gt_yr <= 2025], gt_d[gt_yr <= 2025]))
+    eg1, er1, ed1, eo1, ev1 = [], [], [], [], []
+    for b, sub_mask in [
+        ("FRAS-LOW", (yr1 == 2026) & (b1 == "FRAS-LOW") & (out1 == 1) & (q1 >= 130.0)),
+        ("NECH-PRG", (yr1 == 2026) & (b1 == "NECH-PRG") & (out1 == 1) & (q1 >= 130.0)),
+        ("THOM-KAM", (yr1 == 2026) & (b1 == "THOM-KAM") & (d1 >= 70.0)),
+        ("PEAC-FSJ", (yr1 == 2026) & (b1 == "PEAC-FSJ") & (d1 >= 70.0)),
+    ]:
+        mtb = m1_tr & (b1 == b)
+        cg = np.linalg.lstsq(np.column_stack([np.ones(np.sum(mtb)), q1[mtb]]), y1[mtb] + gm_tr * d1[mtb], rcond=None)[0]
+        cd = np.linalg.lstsq(np.column_stack([np.ones(np.sum(mtb)), q1[mtb]]), y1[mtb], rcond=None)[0]
+        cr = np.linalg.lstsq(np.column_stack([np.ones(np.sum(mtb)), q1[mtb], (q1[mtb] / 100.0) ** 2]), y1[mtb], rcond=None)[0]
+        dm_tr = float(np.mean(d1[mtb]))
+        for qi, di, yi in zip(q1[sub_mask], d1[sub_mask], y1[sub_mask]):
+            eg1.append((cg[0] + cg[1] * qi - gm_tr * di) - yi)
+            er1.append((cr[0] + cr[1] * qi + cr[2] * (qi / 100.0) ** 2) - yi)
+            ed1.append((cd[0] + cd[1] * qi) - yi)
+            eo1.append((cd[0] + cd[1] * qi + gm_tr * (dm_tr - di)) - yi)
+            ev1.append((cg[0] + cg[1] * qi) - yi)
+    f1_rmse = {
+        "golden": float(np.sqrt(np.mean(np.square(eg1)))),
+        "rigorous": float(np.sqrt(np.mean(np.square(er1)))),
+        "direct": float(np.sqrt(np.mean(np.square(ed1)))),
+        "ofs": float(np.sqrt(np.mean(np.square(eo1)))),
+        "over": float(np.sqrt(np.mean(np.square(ev1)))),
+        "n_eval": len(eg1),
+    }
 
-    s1_vars = ["ols_origin", "ols_intercept", "wls_inv_de", "median_ratio", "huber", "high_surge_only", "pooled_by_layer"]
-    s2_vars = ["hinge_quad", "hinge_linear", "poly2_full", "huber_quad", "binned_empirical", "isotonic_pava", "substep_15min", "dynamic_sluice"]
-    s3_vars = ["weibull_int", "weibull_add", "lognormal_int", "loglogistic_int", "cox_breslow", "stratum_km", "mature_empirical"]
+    # ---------------- STEP 2: Dynamic 6-Day Antecedent Catchment Storage Routing ----------------
+    # Build lagged storage S_{t-1} strictly from consecutive daily dates within each basin
+    yr2_l, b2_l, i2_l, sp2_l, st2_l, h2_l, d2_l = [], [], [], [], [], [], []
+    by_b2 = defaultdict(list)
+    for r in s2_rows:
+        by_b2[r["_basin"]].append(r)
+    for b in BASINS:
+        seq = by_b2[b]
+        for k in range(1, len(seq)):
+            if (seq[k]["_date"] - seq[k - 1]["_date"]).days == 1:
+                yr2_l.append(seq[k]["_date"].year)
+                b2_l.append(b)
+                d2_l.append(seq[k]["_date"])
+                i2_l.append(float(seq[k]["daily_inflow_mm"]))
+                sp2_l.append(float(seq[k - 1]["catchment_storage_mm"]))
+                st2_l.append(float(seq[k]["catchment_storage_mm"]))
+                h2_l.append(float(seq[k]["detention_stage_cm"]))
+    yr2 = np.array(yr2_l)
+    b2 = np.array(b2_l, dtype=object)
+    inf2 = np.array(i2_l)
+    sp2 = np.array(sp2_l)
+    st2 = np.array(st2_l)
+    h2 = np.array(h2_l)
 
-    s1_c = {m: run_s1(data, m)[0] for m in s1_vars}
-    s2_c = {m: run_s2(data, m)[0] for m in s2_vars}
-    s3_c = {m: run_s3(data, m)[0] for m in s3_vars}
+    def _fit_s2(mask=None, robust="ols", basin_dyn=False, ridge=0.0, reduced_form=False):
+        if mask is None:
+            mask = np.ones(len(h2), dtype=bool)
+        bm, im, spm, stm, hm = b2[mask], inf2[mask], sp2[mask], st2[mask], h2[mask]
+        if reduced_form:
+            lag_I = np.zeros((len(h2), 12))
+            for b in BASINS:
+                idx = np.where(b2 == b)[0]
+                iv = inf2[idx]
+                for k in range(12):
+                    lag_I[idx[k:], k] = iv[:len(iv) - k]
+            Lm = lag_I[mask]
+            best_sse, best_out = 1e18, None
+            for rh in np.linspace(0.65, 0.90, 26):
+                wts = rh ** np.arange(12)
+                g_cov = Lm @ wts
+                X = np.column_stack([(bm == b).astype(float) for b in BASINS] + [g_cov, im])
+                coef = np.linalg.lstsq(X, hm, rcond=None)[0]
+                sse = float(np.sum((hm - X @ coef) ** 2))
+                if sse < best_sse:
+                    best_sse = sse
+                    eta_h = float(np.mean(stm) / max(np.mean(g_cov), 1e-6))
+                    kap_h = float(coef[6]) / eta_h
+                    out = {}
+                    for i, b in enumerate(BASINS):
+                        s_r = s2_plan_act[b]["s0"]
+                        for iv in s2_plan_act[b]["i_seq"]:
+                            s_r = rh * s_r + eta_h * iv
+                        out[b] = float(coef[i] + kap_h * s_r + coef[7] * s2_plan_act[b]["i_seq"][-1])
+                    best_out = out
+            return best_out
 
-    oat_variants = {}
-    for m in s1_vars:
-        oat_variants[f"s1_{m}"] = assemble_figures(data, s1_c[m], s2_c["hinge_quad"], s3_c["weibull_int"])[1]
-    for m in s2_vars:
-        oat_variants[f"s2_{m}"] = assemble_figures(data, s1_c["ols_origin"], s2_c[m], s3_c["weibull_int"])[1]
-    for m in s3_vars:
-        oat_variants[f"s3_{m}"] = assemble_figures(data, s1_c["ols_origin"], s2_c["hinge_quad"], s3_c[m])[1]
+        if basin_dyn:
+            rh_map, et_map = {}, {}
+            for b in BASINS:
+                mb = bm == b
+                cs = np.linalg.lstsq(np.column_stack([spm[mb], im[mb]]), stm[mb], rcond=None)[0]
+                rh_map[b], et_map[b] = float(cs[0]), float(cs[1])
+        else:
+            Xs = np.column_stack([spm, im])
+            if robust == "huber":
+                cs = _huber_fit(Xs, stm, 4.0)
+            elif robust == "wls":
+                w = np.sqrt(np.maximum(stm, 10.0))
+                cs = np.linalg.lstsq(Xs * w[:, None], stm * w, rcond=None)[0]
+            else:
+                cs = np.linalg.lstsq(Xs, stm, rcond=None)[0]
+            rh_map = {b: float(cs[0]) for b in BASINS}
+            et_map = {b: float(cs[1]) for b in BASINS}
 
-    gold_tiers = {c: tier_of(gold_fb[c]) for c in COMPARTMENTS}
-    gold_rank = sorted(COMPARTMENTS, key=lambda c: gold_fb[c])
-    cart_min = {k: float("inf") for k in gold_figs}
-    cart_max = {k: float("-inf") for k in gold_figs}
-    sched_cart_min = float("inf")
-    sched_cart_max = float("-inf")
-    cart_flips = 0
-    cart_rank_swaps = 0
-    for m1 in s1_vars:
-        for m2 in s2_vars:
-            for m3 in s3_vars:
-                fb_v, fg_v = assemble_figures(data, s1_c[m1], s2_c[m2], s3_c[m3])
-                if any(tier_of(fb_v[c]) != gold_tiers[c] for c in COMPARTMENTS):
-                    cart_flips += 1
-                if sorted(COMPARTMENTS, key=lambda c: fb_v[c]) != gold_rank:
-                    cart_rank_swaps += 1
-                sm = 0.5 * (fb_v["SCHI-DOCK"] + fb_v["BIES-RIV"])
-                sched_cart_min = min(sched_cart_min, sm)
-                sched_cart_max = max(sched_cart_max, sm)
-                for k, v in fg_v.items():
-                    cart_min[k] = min(cart_min[k], v)
-                    cart_max[k] = max(cart_max[k], v)
+        Xh = np.column_stack([(bm == b).astype(float) for b in BASINS] + [stm, im])
+        if robust == "huber":
+            ch = _huber_fit(Xh, hm, 6.0)
+        elif robust == "wls":
+            w = np.sqrt(np.maximum(stm, 10.0))
+            ch = np.linalg.lstsq(Xh * w[:, None], hm * w, rcond=None)[0]
+        elif ridge > 0:
+            pen = np.zeros(Xh.shape[1]); pen[6:] = ridge
+            ch = np.linalg.solve(Xh.T @ Xh + np.diag(pen), Xh.T @ hm)
+        else:
+            ch = np.linalg.lstsq(Xh, hm, rcond=None)[0]
 
-    # Shortcut & falsification comparisons
-    routes = {}
-    route_specs = [
-        ("golden", "golden", "golden", "golden"),
-        ("direct", "direct", "direct", "direct"),
-        ("reflex", "pooled_bh", "mean_tide", "pooled_km"),
-        ("s1_lost", "pooled_bh", "golden", "golden"),
-        ("s2_lost", "golden", "mean_tide", "golden"),
-        ("s3_lost", "golden", "golden", "pooled_km"),
-        ("ofs_s1", "ofs_count_share", "golden", "golden"),
-        ("ofs_s2", "golden", "ofs_lockout_only", "golden"),
-        ("ofs_s3", "golden", "golden", "ofs_closed_only"),
-        ("ofs_all", "ofs_count_share", "ofs_lockout_only", "ofs_closed_only"),
-        ("over_all", "over_s1", "over_s2", "over_s3"),
-    ]
-    for rname, m1, m2, m3 in route_specs:
-        r1, rf1, _ = run_s1(data, m1)
-        r2, rf2, _ = run_s2(data, m2)
-        r3, rf3, _ = run_s3(data, m3)
-        rfb, rfg = assemble_figures(data, r1, r2, r3)
-        comp_f = float(np.mean([rf1 / max(0.5, f1_g), rf2 / max(0.2, f2_g), rf3 / max(0.5, f3_g)]))
-        routes[rname] = dict(
-            c1=r1, c2=r2, c3=r3, freeboard=rfb, figures=rfg,
-            tiers={c: tier_of(rfb[c]) for c in COMPARTMENTS},
-            f1=rf1, f2=rf2, f3=rf3, composite_f=comp_f,
-        )
+        out = {}
+        s6_map = {}
+        mu_map = {}
+        for i, b in enumerate(BASINS):
+            s_r = s2_plan_act[b]["s0"]
+            for iv in s2_plan_act[b]["i_seq"]:
+                s_r = rh_map[b] * s_r + et_map[b] * iv
+            s6_map[b] = float(s_r)
+            mu_map[b] = float(ch[i])
+            out[b] = float(ch[i] + ch[6] * s_r + ch[7] * s2_plan_act[b]["i_seq"][-1])
+        return out, rh_map["SKEE-TER"], et_map["SKEE-TER"], float(ch[6]), float(ch[7]), mu_map, s6_map
 
-    return dict(
-        data=data,
-        c1=c1_g, c2=c2_g, c3=c3_g,
-        s1_detail=s1_det, s2_detail=s2_det, s3_detail=s3_det,
-        freeboard=gold_fb,
-        figures=gold_figs,
-        tiers=gold_tiers,
-        oat_variants=oat_variants,
-        cart_min=cart_min,
-        cart_max=cart_max,
-        sched_cart_band=[float(sched_cart_min), float(sched_cart_max)],
-        cart_n=len(s1_vars) * len(s2_vars) * len(s3_vars),
-        cart_flips=cart_flips,
-        cart_rank_swaps=cart_rank_swaps,
-        routes=routes,
-    )
+    g2, rho_g, eta_g, kap_g, phi_g, mu2_g, s6_g = _fit_s2(None, "ols", False)
+
+    # Leave-SKEE-out shared dynamics variant
+    m_ns = b2 != "SKEE-TER"
+    cs_ns = np.linalg.lstsq(np.column_stack([sp2[m_ns], inf2[m_ns]]), st2[m_ns], rcond=None)[0]
+    Xh_ns = np.column_stack([(b2[m_ns] == b).astype(float) for b in BASINS if b != "SKEE-TER"] + [st2[m_ns], inf2[m_ns]])
+    ch_ns = np.linalg.lstsq(Xh_ns, h2[m_ns], rcond=None)[0]
+    kap_ns, phi_ns = float(ch_ns[-2]), float(ch_ns[-1])
+    mu_ns = {b: float(np.mean(h2[b2 == b] - kap_ns * st2[b2 == b] - phi_ns * inf2[b2 == b])) for b in BASINS}
+    ns_out = {}
+    for b in BASINS:
+        s_r = s2_plan_act[b]["s0"]
+        for iv in s2_plan_act[b]["i_seq"]:
+            s_r = float(cs_ns[0]) * s_r + float(cs_ns[1]) * iv
+        ns_out[b] = float(mu_ns[b] + kap_ns * s_r + phi_ns * s2_plan_act[b]["i_seq"][-1])
+
+    s2_variants = {
+        "V_S2_ssm_ols": g2,
+        "V_S2_ssm_huber": _fit_s2(None, "huber", False)[0],
+        "V_S2_ssm_wls": _fit_s2(None, "wls", False)[0],
+        "V_S2_ssm_ridge10": _fit_s2(None, "ols", False, ridge=10.0)[0],
+        "V_S2_ssm_ridge50": _fit_s2(None, "ols", False, ridge=50.0)[0],
+        "V_S2_ssm_basin_dyn": _fit_s2(None, "ols", True)[0],
+        "V_S2_ssm_yr2425": _fit_s2(yr2 <= 2025, "ols", False)[0],
+        "V_S2_ssm_yr2526": _fit_s2(yr2 >= 2025, "ols", False)[0],
+        "V_S2_ssm_yr2026": _fit_s2(yr2 == 2026, "ols", False)[0],
+        "V_S2_ssm_wet_s45": _fit_s2(st2 >= 45.0, "ols", False)[0],
+        "V_S2_ssm_wet_i15": _fit_s2(inf2 >= 15.0, "ols", False)[0],
+        "V_S2_ssm_no_skee_dyn": ns_out,
+        "V_S2_reduced_koyck": _fit_s2(None, reduced_form=True),
+        "V_S2_ssm_2stage_b": _fit_s2(yr2 >= 2025, "huber", True)[0],
+    }
+
+    X_dir2 = np.column_stack([(b2 == b).astype(float) for b in BASINS] + [inf2])
+    c_dir2 = np.linalg.lstsq(X_dir2, h2, rcond=None)[0]
+    s2_direct = {b: float(c_dir2[i] + c_dir2[6] * s2_plan_act[b]["i_seq"][-1]) for i, b in enumerate(BASINS)}
+    s2_rigorous = {b: float(mu2_g[b] + kap_g * s2_plan_act[b]["s0"] + phi_g * s2_plan_act[b]["i_seq"][-1]) for b in BASINS}
+    s2_ofs = {b: float(mu2_g[b] + kap_g * (rho_g * s2_plan_act[b]["s0"] + eta_g * s2_plan_act[b]["i_seq"][-1]) + phi_g * s2_plan_act[b]["i_seq"][-1]) for b in BASINS}
+    s2_over = {b: float(mu2_g[b] + kap_g * (s2_plan_act[b]["s0"] + eta_g * sum(s2_plan_act[b]["i_seq"])) + phi_g * s2_plan_act[b]["i_seq"][-1]) for b in BASINS}
+
+    # F2 out-of-time: train on 2024-2025, evaluate purely data-detected 6-day 2026 wet freshet bursts (all 6 days >= 34 mm)
+    m2_tr = yr2 <= 2025
+    _, rh_t, et_t, kp_t, ph_t, mu_t, _ = _fit_s2(m2_tr, "ols", False)
+    c_dt2 = np.linalg.lstsq(np.column_stack([(b2[m2_tr] == b).astype(float) for b in BASINS] + [inf2[m2_tr]]), h2[m2_tr], rcond=None)[0]
+    eg2, er2, ed2, eo2, ev2 = [], [], [], [], []
+    for bi, b in enumerate(BASINS):
+        idx = np.where((b2 == b) & (yr2 == 2026))[0]
+        k = 0
+        while k <= len(idx) - 6:
+            win = idx[k:k + 6]
+            if np.all(inf2[win] >= 34.0):
+                s0_w = float(sp2[win[0]])
+                i_win = [float(inf2[j]) for j in win]
+                y_obs = float(h2[win[-1]])
+                s_run = s0_w
+                for iv in i_win:
+                    s_run = rh_t * s_run + et_t * iv
+                eg2.append((mu_t[b] + kp_t * s_run + ph_t * i_win[-1]) - y_obs)
+                er2.append((mu_t[b] + kp_t * s0_w + ph_t * i_win[-1]) - y_obs)
+                ed2.append((c_dt2[bi] + c_dt2[6] * i_win[-1]) - y_obs)
+                eo2.append((mu_t[b] + kp_t * (rh_t * s0_w + et_t * i_win[-1]) + ph_t * i_win[-1]) - y_obs)
+                ev2.append((mu_t[b] + kp_t * (s0_w + et_t * sum(i_win)) + ph_t * i_win[-1]) - y_obs)
+                k += 6
+            else:
+                k += 1
+    f2_rmse = {
+        "golden": float(np.sqrt(np.mean(np.square(eg2)))),
+        "rigorous": float(np.sqrt(np.mean(np.square(er2)))),
+        "direct": float(np.sqrt(np.mean(np.square(ed2)))),
+        "ofs": float(np.sqrt(np.mean(np.square(eo2)))),
+        "over": float(np.sqrt(np.mean(np.square(ev2)))),
+        "n_eval": len(eg2),
+    }
+
+    # ---------------- STEP 3: Overbank Floodplain & Woody-Debris Bridge-Pier Backwater ----------------
+    yr3 = np.array([r["_date"].year for r in s3_rows])
+    b3 = np.array([r["_basin"] for r in s3_rows], dtype=object)
+    fl3 = np.array([float(r["channel_flow_m3s"]) for r in s3_rows])
+    deb3 = np.array([float(r["woody_debris_index"]) for r in s3_rows])
+    h3 = np.array([float(r["bridge_stage_cm"]) for r in s3_rows])
+
+    def _fit_s3(mask=None, knot=100.0, robust="ols", ridge=0.0, est_knot=False, softplus=False, add_w=False):
+        if mask is None:
+            mask = np.ones(len(h3), dtype=bool)
+        bm, fm, wm, ym = b3[mask], fl3[mask], deb3[mask], h3[mask]
+
+        def _basis(fv, kn):
+            if softplus:
+                tau = 4.0
+                exc = tau * np.log1p(np.exp(np.clip((fv - kn) / tau, -30, 30)))
+                sub = fv - exc
+            else:
+                exc = np.maximum(0.0, fv - kn)
+                sub = np.minimum(fv, kn)
+            return sub, exc
+
+        if est_knot:
+            best_sse, best_kn = 1e18, 100.0
+            for kn_c in np.linspace(90.0, 110.0, 21):
+                sub_c, exc_c = _basis(fm, kn_c)
+                Xc = np.column_stack([(bm == b).astype(float) for b in BASINS] + [sub_c, exc_c, wm * exc_c])
+                bc = np.linalg.lstsq(Xc, ym, rcond=None)[0]
+                sse = float(np.sum((ym - Xc @ bc) ** 2))
+                if sse < best_sse:
+                    best_sse, best_kn = sse, float(kn_c)
+            knot = best_kn
+
+        sub_m, exc_m = _basis(fm, knot)
+        cols = [(bm == b).astype(float) for b in BASINS] + [sub_m, exc_m, wm * exc_m]
+        if add_w:
+            cols.append(wm)
+        X = np.column_stack(cols)
+        if robust == "huber":
+            coef = _huber_fit(X, ym, 6.5)
+        elif robust == "wls":
+            w = np.sqrt(np.maximum(fm, 20.0))
+            coef = np.linalg.lstsq(X * w[:, None], ym * w, rcond=None)[0]
+        elif ridge > 0:
+            pen = np.zeros(X.shape[1]); pen[6:] = ridge
+            coef = np.linalg.solve(X.T @ X + np.diag(pen), X.T @ ym)
+        else:
+            coef = np.linalg.lstsq(X, ym, rcond=None)[0]
+
+        out = {}
+        mu_map = {}
+        for i, b in enumerate(BASINS):
+            f27, w27 = s3_plan_act[b]["f27"], s3_plan_act[b]["w27"]
+            s27, e27 = _basis(np.array([f27]), knot)
+            val = float(coef[i] + coef[6] * s27[0] + coef[7] * e27[0] + coef[8] * w27 * e27[0])
+            if add_w:
+                val += float(coef[9]) * w27
+            out[b] = val
+            mu_map[b] = float(coef[i])
+        return out, float(coef[6]), float(coef[7]), float(coef[8]), float(knot), mu_map
+
+    def _overbank_only():
+        m_ov = fl3 >= 105.0
+        bm, fm, wm, ym = b3[m_ov], fl3[m_ov], deb3[m_ov], h3[m_ov]
+        exc = fm - 100.0
+        X = np.column_stack([(bm == b).astype(float) for b in BASINS] + [exc, wm * exc])
+        cb = np.linalg.lstsq(X, ym, rcond=None)[0]
+        return {b: float(cb[i] + cb[6] * (s3_plan_act[b]["f27"] - 100.0) + cb[7] * s3_plan_act[b]["w27"] * (s3_plan_act[b]["f27"] - 100.0))
+                for i, b in enumerate(BASINS)}
+
+    g3, c1_g, c2_g, theta3_g, knot_g, mu3_g = _fit_s3(None, 100.0, "ols")
+    prof3, _, _, _, prof_knot, _ = _fit_s3(None, 100.0, "ols", est_knot=True)
+    s3_variants = {
+        "V_S3_hinge100_ols": g3,
+        "V_S3_profile_knot": prof3,
+        "V_S3_hinge98_ols": _fit_s3(None, 98.0, "ols")[0],
+        "V_S3_hinge102_ols": _fit_s3(None, 102.0, "ols")[0],
+        "V_S3_hinge100_huber": _fit_s3(None, 100.0, "huber")[0],
+        "V_S3_hinge100_wls": _fit_s3(None, 100.0, "wls")[0],
+        "V_S3_hinge100_ridge": _fit_s3(None, 100.0, "ols", ridge=25.0)[0],
+        "V_S3_softplus_ols": _fit_s3(None, 100.0, "ols", softplus=True)[0],
+        "V_S3_hinge_add_w": _fit_s3(None, 100.0, "ols", add_w=True)[0],
+        "V_S3_overbank_slice": _overbank_only(),
+        "V_S3_yr2425_only": _fit_s3(yr3 <= 2025, 100.0, "ols")[0],
+        "V_S3_yr2526_only": _fit_s3(yr3 >= 2025, 100.0, "ols")[0],
+        "V_S3_yr2026_only": _fit_s3(yr3 == 2026, 100.0, "ols")[0],
+        "V_S3_high_flow80": _fit_s3(fl3 >= 80.0, 100.0, "ols")[0],
+    }
+
+    # Wrong Step 3 shortcuts
+    sub_all = np.minimum(fl3, 100.0)
+    exc_all = np.maximum(0.0, fl3 - 100.0)
+    cd3 = np.linalg.lstsq(np.column_stack([(b3 == b).astype(float) for b in BASINS] + [sub_all, exc_all]), h3, rcond=None)[0]
+    s3_direct = {b: float(cd3[i] + cd3[6] * min(s3_plan_act[b]["f27"], 100.0) + cd3[7] * max(0.0, s3_plan_act[b]["f27"] - 100.0)) for i, b in enumerate(BASINS)}
+    cr3 = np.linalg.lstsq(np.column_stack([(b3 == b).astype(float) for b in BASINS] + [sub_all, exc_all, deb3]), h3, rcond=None)[0]
+    s3_rigorous = {b: float(cr3[i] + cr3[6] * min(s3_plan_act[b]["f27"], 100.0) + cr3[7] * max(0.0, s3_plan_act[b]["f27"] - 100.0) + cr3[8] * s3_plan_act[b]["w27"]) for i, b in enumerate(BASINS)}
+    co3 = np.linalg.lstsq(np.column_stack([(b3 == b).astype(float) for b in BASINS] + [fl3, deb3]), h3, rcond=None)[0]
+    s3_ofs = {b: float(co3[i] + co3[6] * s3_plan_act[b]["f27"] + co3[7] * s3_plan_act[b]["w27"]) for i, b in enumerate(BASINS)}
+    s3_over = {b: float(mu3_g[b] + c1_g * min(s3_plan_act[b]["f27"], 100.0) + (c2_g + theta3_g * 1.60) * max(0.0, s3_plan_act[b]["f27"] - 100.0)) for b in BASINS}
+
+    # F3 out-of-time: train 2024-2025, score 2026 overbank events (F >= 120)
+    m3_tr = yr3 <= 2025
+    m3_te = (yr3 == 2026) & (fl3 >= 120.0)
+    sub_tr, exc_tr = np.minimum(fl3[m3_tr], 100.0), np.maximum(0.0, fl3[m3_tr] - 100.0)
+    sub_te, exc_te = np.minimum(fl3[m3_te], 100.0), np.maximum(0.0, fl3[m3_te] - 100.0)
+    Btr3 = [(b3[m3_tr] == b).astype(float) for b in BASINS]
+    Bte3 = [(b3[m3_te] == b).astype(float) for b in BASINS]
+    cg3 = np.linalg.lstsq(np.column_stack(Btr3 + [sub_tr, exc_tr, deb3[m3_tr] * exc_tr]), h3[m3_tr], rcond=None)[0]
+    cd3_t = np.linalg.lstsq(np.column_stack(Btr3 + [sub_tr, exc_tr]), h3[m3_tr], rcond=None)[0]
+    cr3_t = np.linalg.lstsq(np.column_stack(Btr3 + [sub_tr, exc_tr, deb3[m3_tr]]), h3[m3_tr], rcond=None)[0]
+    co3_t = np.linalg.lstsq(np.column_stack(Btr3 + [fl3[m3_tr], deb3[m3_tr]]), h3[m3_tr], rcond=None)[0]
+
+    yg3_p = np.column_stack(Bte3 + [sub_te, exc_te, deb3[m3_te] * exc_te]) @ cg3
+    yd3_p = np.column_stack(Bte3 + [sub_te, exc_te]) @ cd3_t
+    yr3_p = np.column_stack(Bte3 + [sub_te, exc_te, deb3[m3_te]]) @ cr3_t
+    yo3_p = np.column_stack(Bte3 + [fl3[m3_te], deb3[m3_te]]) @ co3_t
+    yv3_p = np.column_stack(Bte3 + [sub_te, exc_te]) @ np.array(list(cg3[:7]) + [cg3[7] + cg3[8] * 1.60])
+    f3_rmse = {
+        "golden": float(np.sqrt(np.mean((yg3_p - h3[m3_te]) ** 2))),
+        "rigorous": float(np.sqrt(np.mean((yr3_p - h3[m3_te]) ** 2))),
+        "direct": float(np.sqrt(np.mean((yd3_p - h3[m3_te]) ** 2))),
+        "ofs": float(np.sqrt(np.mean((yo3_p - h3[m3_te]) ** 2))),
+        "over": float(np.sqrt(np.mean((yv3_p - h3[m3_te]) ** 2))),
+        "n_eval": int(np.sum(m3_te)),
+    }
+
+    # ---------------- COMBINE & FULL CARTESIAN CHECK ----------------
+    def _comb(m1, m2, m3):
+        return {b: float(m1[b] + m2[b] + m3[b]) for b in BASINS}
+
+    tot_g = _comb(g1, g2, g3)
+    tiers_g = {b: classify_basin(tot_g[b], line_cm) for b in BASINS}
+
+    # Bands per step & basin (tight symmetric padding >= 2.5 cm around full 14-variant family)
+    def _band_map(vdict: dict[str, dict[str, float]], pad_fl: float = 2.5):
+        out = {}
+        for b in BASINS:
+            vals = [vm[b] for vm in vdict.values()]
+            lo, hi = min(vals), max(vals)
+            pad = max(0.25 * (hi - lo), pad_fl)
+            out[b] = [round(lo - pad, 2), round(hi + pad, 2)]
+        mean_vals = [float(np.mean([vm[b] for b in BASINS])) for vm in vdict.values()]
+        mlo, mhi = min(mean_vals), max(mean_vals)
+        mpad = max(0.25 * (mhi - mlo), 1.5)
+        out["_mean"] = [round(mlo - mpad, 2), round(mhi + mpad, 2)]
+        return out
+
+    s1_bands = _band_map(s1_variants, 2.5)
+    s2_bands = _band_map(s2_variants, 2.5)
+    s3_bands = _band_map(s3_variants, 2.5)
+
+    # Full 14 x 14 x 14 = 2,744 Cartesian check
+    flips = 0
+    cart_min_margin = 1e9
+    for v1, v2, v3 in itertools.product(s1_variants.values(), s2_variants.values(), s3_variants.values()):
+        ct = _comb(v1, v2, v3)
+        for b in BASINS:
+            if classify_basin(ct[b], line_cm) != tiers_g[b]:
+                flips += 1
+                break
+        mm = min(abs(ct[b] - line_cm) for b in BASINS)
+        if mm < cart_min_margin:
+            cart_min_margin = mm
+
+    def _comp(k):
+        return float(((f1_rmse[k] / f1_rmse["golden"]) * (f2_rmse[k] / f2_rmse["golden"]) * (f3_rmse[k] / f3_rmse["golden"])) ** (1.0 / 3.0))
+
+    routes = {
+        "golden": {"s1": g1, "s2": g2, "s3": g3, "tot": tot_g, "tiers": tiers_g},
+        "direct": {"s1": s1_direct, "s2": s2_direct, "s3": s3_direct, "tot": _comb(s1_direct, s2_direct, s3_direct)},
+        "rigorous": {"s1": s1_rigorous, "s2": s2_rigorous, "s3": s3_rigorous, "tot": _comb(s1_rigorous, s2_rigorous, s3_rigorous)},
+        "ofs_S1": {"s1": s1_ofs, "s2": g2, "s3": g3, "tot": _comb(s1_ofs, g2, g3)},
+        "ofs_S2": {"s1": g1, "s2": s2_ofs, "s3": g3, "tot": _comb(g1, s2_ofs, g3)},
+        "ofs_S3": {"s1": g1, "s2": g2, "s3": s3_ofs, "tot": _comb(g1, g2, s3_ofs)},
+        "over_S1": {"s1": s1_over, "s2": g2, "s3": g3, "tot": _comb(s1_over, g2, g3)},
+        "over_S2": {"s1": g1, "s2": s2_over, "s3": g3, "tot": _comb(g1, s2_over, g3)},
+        "over_S3": {"s1": g1, "s2": g2, "s3": s3_over, "tot": _comb(g1, g2, s3_over)},
+        "drop_S1": {"s1": s1_rigorous, "s2": g2, "s3": g3, "tot": _comb(s1_rigorous, g2, g3)},
+        "drop_S2": {"s1": g1, "s2": s2_rigorous, "s3": g3, "tot": _comb(g1, s2_rigorous, g3)},
+        "drop_S3": {"s1": g1, "s2": g2, "s3": s3_rigorous, "tot": _comb(g1, g2, s3_rigorous)},
+    }
+    for rk, rv in routes.items():
+        if "tiers" not in rv:
+            rv["tiers"] = {b: classify_basin(rv["tot"][b], line_cm) for b in BASINS}
+
+    basins_out = {}
+    for b in BASINS:
+        basins_out[b] = {
+            "basin_code": b,
+            "basin_name": basin_names[b],
+            "primary_gauge_id": primary_gauges[b],
+            "q27": s1_plan_act[b]["q27"],
+            "d27": s1_plan_act[b]["d27"],
+            "s0_27": s2_plan_act[b]["s0"],
+            "i_seq_27": s2_plan_act[b]["i_seq"],
+            "s6_27": s6_g[b],
+            "f27": s3_plan_act[b]["f27"],
+            "w27": s3_plan_act[b]["w27"],
+            "s1_h1": g1[b],
+            "s1_band": s1_bands[b],
+            "s2_h2": g2[b],
+            "s2_band": s2_bands[b],
+            "s3_h3": g3[b],
+            "s3_band": s3_bands[b],
+            "total_cm": tot_g[b],
+            "margin_cm": tot_g[b] - line_cm,
+            "tier": tiers_g[b],
+        }
+
+    req_basins = sorted([b for b in BASINS if tiers_g[b] == "LEVEE_REINFORCEMENT_REQUIRED"], key=lambda x: -tot_g[x])
+    rtn_basins = sorted([b for b in BASINS if tiers_g[b] == "ROUTINE_SURVEILLANCE"], key=lambda x: -tot_g[x])
+
+    return {
+        "line_cm": line_cm,
+        "basins": basins_out,
+        "req_basins": req_basins,
+        "rtn_basins": rtn_basins,
+        "step1_mean": float(np.mean([g1[b] for b in BASINS])),
+        "step1_mean_band": s1_bands["_mean"],
+        "step2_mean": float(np.mean([g2[b] for b in BASINS])),
+        "step2_mean_band": s2_bands["_mean"],
+        "step3_mean": float(np.mean([g3[b] for b in BASINS])),
+        "step3_mean_band": s3_bands["_mean"],
+        "network_mean_cm": float(np.mean([tot_g[b] for b in BASINS])),
+        "req_mean_cm": float(np.mean([tot_g[b] for b in req_basins])),
+        "rtn_mean_cm": float(np.mean([tot_g[b] for b in rtn_basins])),
+        "min_clearance_cm": float(min(abs(tot_g[b] - line_cm) for b in BASINS)),
+        "min_clearance_basin": min(BASINS, key=lambda b: abs(tot_g[b] - line_cm)),
+        "params": {
+            "s1": {
+                "gamma_gt_ols": gamma_gt_ols,
+                "gamma_gt_int": gamma_gt_int,
+                "gamma_gt_med": gamma_gt_med,
+                "gamma_joint": gamma_joint,
+                "basin_params": {b: {"alpha": s1_params_g[b][0], "beta": s1_params_g[b][1], "gamma": s1_params_g[b][2]} for b in BASINS},
+                "naive_slopes": s1_naive_slopes,
+                "hist_bypass_means": s1_hist_bypass_means,
+            },
+            "s2": {
+                "rho": rho_g, "eta": eta_g, "kappa": kap_g, "phi": phi_g,
+                "mu2": mu2_g, "s6": s6_g,
+            },
+            "s3": {
+                "c1": c1_g, "c2": c2_g, "theta3": theta3_g, "knot": knot_g,
+                "profile_knot": prof_knot, "mu3": mu3_g,
+            },
+        },
+        "variants": {
+            **{k: {"s1": v} for k, v in s1_variants.items()},
+            **{k: {"s2": v} for k, v in s2_variants.items()},
+            **{k: {"s3": v} for k, v in s3_variants.items()},
+        },
+        "n_s1_variants": len(s1_variants),
+        "n_s2_variants": len(s2_variants),
+        "n_s3_variants": len(s3_variants),
+        "n_step_variants": len(s1_variants) + len(s2_variants) + len(s3_variants),
+        "cartesian": {
+            "n_combos": len(s1_variants) * len(s2_variants) * len(s3_variants),
+            "n_flips": flips,
+            "min_margin": float(cart_min_margin),
+        },
+        "falsification": {
+            "f1": f1_rmse, "f2": f2_rmse, "f3": f3_rmse,
+            "composite": {k: _comp(k) for k in ("golden", "rigorous", "direct", "ofs", "over")},
+        },
+        "routes": routes,
+        "controls": {
+            "active_basins": len(roster_act),
+            "drafts_dropped_roster": len(roster_all) - len(roster_act),
+            "drafts_dropped_s1": len(s1_plan_all) - len(s1_plan_act),
+            "drafts_dropped_s2": len(s2_plan_all) - len(s2_plan_act),
+            "drafts_dropped_s3": len(s3_plan_all) - len(s3_plan_act),
+            "s1_raw_rows": c_s1["raw"], "s1_clean_rows": c_s1["clean"], "s1_dups_dropped": c_s1["dups"],
+            "s1_slash_dates": c_s1["slash"], "s1_legacy_mapped": c_s1["legacy"],
+            "gt_raw_rows": c_gt["raw"], "gt_clean_rows": c_gt["clean"], "gt_dups_dropped": c_gt["dups"],
+            "gt_slash_dates": c_gt["slash"], "gt_legacy_mapped": c_gt["legacy"],
+            "s2_raw_rows": c_s2["raw"], "s2_clean_rows": c_s2["clean"], "s2_dups_dropped": c_s2["dups"],
+            "s2_slash_dates": c_s2["slash"], "s2_legacy_mapped": c_s2["legacy"],
+            "s2_lag_pairs": len(h2),
+            "s3_raw_rows": c_s3["raw"], "s3_clean_rows": c_s3["clean"], "s3_dups_dropped": c_s3["dups"],
+            "s3_slash_dates": c_s3["slash"], "s3_legacy_mapped": c_s3["legacy"],
+        },
+    }
 
 
 if __name__ == "__main__":
-    res = solve_all()
-    print(f"Independent zip-only solve PASS | Cartesian flips: {res['cart_flips']}/{res['cart_n']}")
-    for c in sorted(COMPARTMENTS, key=lambda x: res["freeboard"][x]):
-        print(
-            f"  {c:10s}: C1={res['c1'][c]:5.2f} C2={res['c2'][c]:5.2f} C3={res['c3'][c]:5.2f} "
-            f"FB={res['freeboard'][c]:5.2f} [{res['cart_min']['A_'+c.replace('-','_')]:5.2f}, {res['cart_max']['A_'+c.replace('-','_')]:5.2f}] "
-            f"({res['tiers'][c]})"
-        )
+    tdir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "target")
+    res = run_analysis(tdir)
+    print(f"REQ ({len(res['req_basins'])}): {res['req_basins']} | RTN ({len(res['rtn_basins'])}): {res['rtn_basins']}")
+    print(f"Min clearance: {res['min_clearance_cm']:.2f} cm ({res['min_clearance_basin']}); Cartesian: {res['cartesian']}")
+    print(f"Falsification composite: {res['falsification']['composite']}")

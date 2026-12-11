@@ -1,189 +1,180 @@
-# Determinism Check Report: ag_task1 (Holistic Audit v4, Determinism Mode)
+# Holistic Audit v6 (Determinism Mode) - ag_task1
 
-- **Verdict:** `NOT_DETERMINISTIC`
-- **Disposition:** `FIX_NOW`
-- **correctness:** `pass` (all 29 deciding, book-level, pool-level, ablation, and shortcut figures reproduce from the shipped files; minor formatting bug in `submission.md` H1 vs H2 headings blocks `holistic.py`)
-- **figures_checked:** `39` (6 book reserves + 24 book component cells, 6 pool totals/components, 3 critical component ablations, plus 3 shortcut routes and F1-F3 falsification indices)
-- **mismatches:** `0` material numerical mismatches (minor note: S1 continuous profile-NLS optimum is `p = 2.7128`, `SS = 102.1307`, `C1 = 278.57M`, whereas author evaluated a discrete grid at `p = 2.650`, `SS = 102.1718`, `C1 = 278.08M`; both are inside band and yield identical tiers)
-- **decision_reproduces:** `true` (all 6 facility renewal tiers reproduce and never flip across all 35 single forks and 5 simultaneous rival combinations)
-- **determinism:** `not_pinned`
-- **unpinned_forks:** `4` (1 unpinned Policy 2.1 estimand fork `F03` shifting all numeric reserves by +10% to +18%; 3 Gate C honest-band exclusion failures on `S2`, `S3`, and `S1` where strictly better-fitting or OOS-unrefuted honest curves and sampling CIs fall outside the author's stated bands; plus 2 minor policy-text alignment notes `F04` and `F02`)
-- **giveaway check:** `pass` (zero giveaways across all 19 input files; no PDF, XLSX, or CSV states the recommendation, decisive figures, or scripts; substring matches in `hourly_ccp_calls_2026.csv` are coincidental 5-digit fragments inside 6-decimal CHF_K values; Gate B vocabulary check confirms all tier labels and policy terms exist in `limmat_liquidity_reserve_policy_2027.pdf` and `clearing_schedule_2027.xlsx`)
+Workspace: `/tmp/det-ag_task1-v2/` (created `2026-12-11T00:12:58`, `input_files: 16`)
+Audit basis: `guidelines/client/quality-checks/holistic-audit-v6-2026-12-07.md` (Step 0, Part A, Part B) plus Gates A to E of `guidelines/determinism_judge_system_prompt.md`.
+Manifest MD5s:
+- `prompt.txt`: `f83137c84ebf37cfc51b18f60488249a`
+- `target.zip`: `cc73b79afbf95216c2a075299fc26e01`
+- `submission.md`: `0afcc322f2d540a75344059f0c4aadbc`
 
-## Manifest MD5s
+## Verdict and Audit Output Lines
 
-- `prompt.txt`: `56c2a62ef992f6ac8745b39ed18470a5`
-- `target.zip`: `ef0511475d113909e8d2befb9ccc26ad` (19 files unpacked into isolated workspace)
-- `submission.md`: `8c7e41e97164c3de3fa209ea9de1b3e3`
-- Client text: `guidelines/client/quality-checks/holistic-audit-v4-2026-11-22.md`
-- **Pre-flight tooling note:** Running `python3 .claude/skills/determinism-check/holistic.py ag_task1 --mode determinism` exited with code 2 (`submission.md has no '## final recommendation' block with text`) because `ag_task1/submission.md` uses H1 (`# `) rather than H2 (`## `) headings on lines 1, 17, 41, and 47. The isolated workspace was constructed verbatim from the client audit template and the four `submission.md` answer fields under identical isolation rules.
-
----
-
-## Step 0: Pre-Flight
-
-1. **Golden present:** Pass on content (Final Recommendation, Supplementary Questions, Critical Components, and Step-by-Step all present with concrete computed values), **fail on markdown heading format** (`# ` instead of `## `, blocking `holistic.py`).
-2. **Inputs belong to this task:** Pass. All 6 client clearing books (`NORD-EQ`, `ALPEN-IR`, `RHEIN-FX`, `SUD-CR`, `JURA-CM`, `AARE-HY`), Policy `LCT-LR-2027` (`12 January 2027`), all 16 active data/policy files, and the 3 unlabelled non-policy distractors (`basel_rwa_capital_summary_2026.xlsx`, `swift_wire_ack_latency_2026.csv`, `clearing_venue_fee_schedule_2026.pdf`) match the prompt and answer blocks.
+- **Verdict**: `DETERMINISTIC`
+- **Disposition**: `FIX_NOW` (answer-block wording/specification edits only in `submission.md`; zero changes to `prompt.txt` or `target.zip`)
+- **correctness**: `correct`
+- **figures_checked**: `31 deciding figures (6 Step 1 gross active returns, 6 Step 2 execution costs, 6 Step 3 short-leg financing costs, 1 six-sleeve Step 3 mean, 6 net active returns, 6 hurdle margins, plus 6 launch calls and all 11 data-cleaning counts)`
+- **mismatches**: `0 deciding-figure mismatches (all 31 deciding figures match to 0.00 pp; 4 answer-block rebuildability and diagnostic-claim items logged under Fix)`
+- **decision_reproduces**: `yes` (Approve `OREN-VAL`, `KATT-VOL`, `JYLL-QUAL`; Hold `BALT-CAR`, `NORD-MOM`, `SKAG-REV` against the inclusive 4.50% net active return hurdle)
+- **determinism**: `pinned`
+- **unpinned_forks**: `none (0 call-flipping unpinned forks; all 42 consistent independent rivals across Steps 1 to 3 and all 2,730 simultaneous Cartesian cross-step combinations keep the exact Approve/Hold call with minimum clearance +0.882 pp and land 100% inside all stated bands)`
+- **giveaway_check**: `clean (0 giveaways, hidden sheets, comments, scripts, or deliverable copies across all 16 shipped input files, verified via pdfplumber text/tables and XLSX XML inspection)`
 
 ---
 
-## Part A: Solution Correctness & Gate A/B Verification
+## Step 0: Pre-flight
 
-### Independent Derivation vs Author Figures
-
-Independent conformance verified:
-- `hourly_ccp_calls_2026.csv` (36,288 rows): 9,072 `DD.MM.YYYY` dates + 27,216 ISO dates; 12,096 `CHF_K` rows on legacy `ACCT-101..151` accounts divided by 1,000; zero retired codes; exact reconciliation to `eod_margin_settlements_2026.csv` across all 1,512 book-days (max diff `6.2e-6`).
-- `collateral_pledge_inventory_2026.csv` (336 rows): filtering `record_status == ACTIVE` removes 48 `2026-09-30` superseded V1 rows, leaving 288 active ISINs whose `projected_mv_2027_chf_m` sums match `clearing_schedule_2027.xlsx` (`90, 225, 118, 100, 165, 168`) to `4e-6`.
-- `entity_guarantee_hierarchy.csv` (240 rows): filtering active as of `2026-12-31` yields 216 unique edges (0 duplicates, 100% coverage), resolving 168 issuers across 1-3 hops (`72 / 48 / 48`) to `ULT-01..ULT-24` (identical on `2027-01-12`).
-- `collateral_allocation_lots_2026.csv` (21,420 rows): daily `FREE_POOL + ENCUMBERED = 240.00M` (max diff `1.1e-5`). On non-delivery days, `ENCUMBERED_AUCTION` averages `34.06M`, matching `WIN-2026-BASE = 34.00M`. Sweeping `exchange_delivery_calendar_2026_2027.csv` for 2027 yields peak concurrent encumbrance `178.00M` on `2027-09-15` and `2027-09-16` (`38 + 56 + 48 + 36`), leaving `H_avail = 62.00M`.
-- `swift_wire_ack_latency_2026.csv` has `corr = -0.028` to `-0.004` with `vol_index`, and `clearing_venue_fee_schedule_2026.pdf` explicitly states tariffs do not enter haircut or reserve sizing, confirming all three distractors are cleanly excluded.
-
-| Metric / Book | Independent Continuous NLS | Author Step-by-Step Repro (p=2.650) | Author Reported | Author Band | Agree? |
-|---|---:|---:|---:|---|---|
-| ALPEN-IR Reserve (CHF M) | 79.04 | 78.9908 | 78.99 (Expand) | 75.43 to 79.86 | Yes |
-| JURA-CM Reserve (CHF M) | 74.29 | 74.1768 | 74.18 (Expand) | 72.90 to 74.82 | Yes |
-| NORD-EQ Reserve (CHF M) | 74.10 | 74.0348 | 74.03 (Expand) | 72.43 to 77.27 | Yes |
-| SUD-CR Reserve (CHF M) | 49.66 | 49.5965 | 49.60 (Renew) | 48.41 to 50.03 | Yes |
-| RHEIN-FX Reserve (CHF M) | 46.47 | 46.4122 | 46.41 (Renew) | 44.53 to 46.99 | Yes |
-| AARE-HY Reserve (CHF M) | 25.48 | 25.4476 | 25.45 (Step Down) | 24.69 to 25.73 | Yes |
-| **C1: Pool Gross Intraday Draw** | 278.57 | 278.0783 | 278.08 | 277.54 to 279.34 | Yes (inside band) |
-| **C2: Pool Stressed Haircut Gap** | 126.67 | 126.6707 | 126.67 | 118.12 to 128.38 | Exact |
-| **C3: Schedule-Weighted Offset (%)** | 21.32% | 21.3198% | 21.32% | 21.25% to 21.65% | Exact |
-| Pool Net VM Draw (CHF M) | 222.38 | 221.9879 | 221.99 | 221.40 to 223.02 | Yes (inside band) |
-| Expand-Tier Subtotal (CHF M) | 227.44 | 227.2023 | 227.20 | 220.82 to 231.70 | Yes (inside band) |
-| **Total Pool Stress Reserve (CHF M)** | 349.05 | 348.6587 | 348.66 | 339.92 to 351.32 | Yes (inside band) |
-
-### Internal Consistency, Shortcut Routes & Ablation Verification (Part A Step 5)
-
-- **Display rounding check:** `NORD-EQ` reported `59.24 + 14.80 = 74.03` is exact unrounded addition (`59.2387 + 14.7961 = 74.0348 -> 74.03`). Pool Net VM sum (`221.9879 -> 221.99`) and Total Reserve (`348.6587 -> 348.66`) match full-precision totals.
-- **Direct EOD shortcut:** Recomputed `Pool = 150.22M` (`NORD-EQ 22.70`, `ALPEN-IR 31.82`, `JURA-CM 33.43`, `C1 = 180.94`, `C2 = 43.98`, `C3 = 40.90%`). Exact match to author's `150.22M`.
-- **Rigorous standard route** (`kappa = 0` S1 + standalone-issuer OLS `1 + dur*(V-14) + iss_lev*(V-14) + (V-14)` S2 + linear-encumbrance OLS S3): Recomputed `Pool = 194.10M` (`NORD-EQ 42.43`, `ALPEN-IR 35.07`, `JURA-CM 40.66`, `RHEIN-FX 28.98`, `SUD-CR 31.60`, `AARE-HY 15.35`). Exact match to the penny.
-- **Single-stump ablations (Critical Components):**
-  - Drop S1 (`kappa = 0`): `C1 = 214.18M`, `NORD-EQ = 57.68M` (author: `214.18M`, `57.68M`). Exact match.
-  - Drop S2 (standalone-issuer OLS): `C2 = 57.67M`, `ALPEN-IR = 44.91M` (author: `57.67M`, `44.91M`). Exact match.
-  - Drop S3 (2026 mean offset): `C3 = 40.90%`, `JURA-CM = 55.64M` (author: `40.90%`, `55.64M`). Exact match.
-- **F1-F3 falsification & composite index:** On `V >= p85` (`n = 38` days), F1 reproduces exactly: validated `0.232`, EOD `2.856`, rigorous `1.795`, zero-clearance (`gamma = 0.25`) `7.113` CHF M. Arithmetic mean of F1/F2/F3 ratios reproduces author's composite indices: cutoff `7.45x` (`7.44x`), direct `8.46x` (`8.46x`), rigorous `8.48x` (`8.48x`), over-correction `25.29x` (`25.27x`).
+1. **Answer present**: Pass. Final recommendation, supplementary answers (covering both requested deliverables `nsc_sleeve_deployment_review_2027.xlsx` and `nsc_sleeve_deployment_manifest_2027.json` with all computed values and bands), step-by-step solution (labelled `Independent step 1`, `Independent step 2`, `Independent step 3`, and `Combine`), and alternatives box (6 valid routes, 2 tempting wrong approaches) are all populated.
+2. **Inputs belong to this task**: Pass. All 16 files under `/tmp/det-ag_task1-v2/inputs/` match Nordhavn Systematic Capital A/S, the six proposed 2027 sleeves (`OREN-VAL`, `KATT-VOL`, `JYLL-QUAL`, `BALT-CAR`, `NORD-MOM`, `SKAG-REV`), the 2017-2026 backtest archive, the 2024-2026 execution and prime-broker feeds, the EUR 250.0M allocation, and the 4.50% hurdle.
 
 ---
 
-## Part B: Determinism & Gates C-E Analysis
+## Part A: Solution Correctness (Independent Derivation vs Author)
 
-### 1. Deciding Steps & Robustness of the 6-Book Renewal Call
+All figures below were derived independently in `/tmp/det-ag_task1-v2/work/` (`python3 -I`) from raw shipped files before comparing against the author's blocks.
 
-The 6-book facility renewal call (`ALPEN-IR`, `JURA-CM`, `NORD-EQ` = Expand `>= 60.0M`; `SUD-CR`, `RHEIN-FX` = Maintain/Renew `35.0M to < 60.0M`; `AARE-HY` = Step Down `< 35.0M`) is separated from every policy boundary by at least `CHF 9.55M` and **never flips** across all 35 individual forks or 5 extreme simultaneous rival combinations (`Pool` ranging from `313.20M` to `411.13M`). Every standard/shortcut/over-correction rival that does flip a tier is decisively refuted by 2026 out-of-regime validation (`F1-F3` worse by `7.4x to 25.3x`).
+### 1. Data-Cleaning and Reconciliation Counts
 
-### 2. Unpinned Forks That Break Committed Numeric Answers / Honest Bands (`NOT_DETERMINISTIC`)
+| Dataset / Check | Shipped File(s) | Judge Value | Author Value | Status |
+|---|---|---|---|---|
+| Eligible 2027 sleeves (`PROPOSED_2027`) | `sleeve_deployment_plan_2027.xlsx` | 6 (2 `DRAFT_2026` excluded) | 6 (2 `DRAFT_2026` excluded) | Exact match |
+| Backtest trial-months / configs / months | `research_backtest_trials_2017_2026.csv` | 55,920 / 466 / 120 | 55,920 / 466 / 120 | Exact match |
+| Legacy pre-2024 trial rows (`NSC-S1..S6`) | `research_backtest_trials_2017_2026.csv` | 11,778 | 11,778 | Exact match |
+| Parent orders raw / exact dups / unique | `execution_parent_orders_2024_2026.csv` | 33,820 / 220 / 33,600 | 33,820 / 220 / 33,600 | Exact match |
+| European slash dates (`DD/MM/YYYY`) / Q1 2024 legacy | `execution_parent_orders_2024_2026.csv` | 7,585 / 1,455 | 7,585 / 1,455 | Exact match |
+| Daily commingled-fund capital flow records | `fund_capital_flows_2024_2026.csv` | 756 (exact 1:1 date join) | 756 | Exact match |
+| Prime-broker borrow invoices raw / dups / unique | `prime_broker_borrow_invoices_2024_2026.csv` | 21,740 / 140 / 21,600 | 21,740 / 140 / 21,600 | Exact match |
+| Q1 2024 legacy invoices / recall notices | `prime_broker_borrow_invoices` & `recall_notices` | 771 / 1,519 (100% 1:1 on `RECALLED_MID_MONTH`) | 771 / 1,519 | Exact match |
+| Historical utilization support | `prime_broker_borrow_invoices_2024_2026.csv` | 22.004% to 95.499% | 22.0% to 95.5% | Exact match |
+| `BALT-CAR` pilot / post-footprint util (wt) | `stock_loan_availability_2026.csv` & `target_short_baskets_2027.csv` | 70.68% / 88.40% | 70.7% / 88.4% | Exact match |
+| `JYLL-QUAL` pilot / post-footprint util (wt) | `stock_loan_availability_2026.csv` & `target_short_baskets_2027.csv` | 67.89% / 71.85% (71.849%) | 67.9% / 71.8% | Exact match |
 
-Because the prompt explicitly requests book-level CHF reserve forecasts with uncertainty ranges, pool totals, and a book-level upload CSV, Gates C and E (and per-result determinism) require every committed numeric answer and its stated honest band to be forced or to enclose every defensible, data-unrefuted rival. Four concrete failures were found in code:
+Historical pilot summary reconciliation (`historical_sleeve_cost_summary_2024_2026.xlsx`): all 6 champion gross returns (`champion_ann_gross_return_pct_2017_2026`), all 6 pilot notional-weighted IS bps and execution drags (`pilot_exec_drag_pct_2024_2026`), and all 6 pilot borrow fees and recall buy-ins (restricted to the 180 target-basket tickers, 6,480 invoice-months) match `historical_sleeve_cost_summary_2024_2026.xlsx` to 0.001.
 
-1. **UNPINNED FORK 1 (Policy 2.1 Estimand Ambiguity on `VOL_SCALE_2027 = 1.18x`, Fork F03 - NO PIN FOUND):**
-   - Policy LCT-LR-2027 Section 2.1 defines `D_{b,gross,2027}` as evaluated *"under the 2027 book notional multipliers and the 2027 projected market volatility scaling multiplier (1.18x) filed in the 2027 clearing schedule."* It never states whether `1.18x` scales ONLY the daily `vol_index` series inside clearance congestion `alpha(V)` (holding hourly VM cash flows `C_pos, C_neg` scaled solely by `sched_notional_2027`), or ALSO scales hourly VM call/return magnitudes `C_pos, C_neg`.
-   - In the shipped 2026 data, daily gross VM calls `C_pos` exhibit a strong, highly significant positive elasticity to `vol_index` across all 6 books (`beta = 0.685 to 0.829`, `R^2 = 0.301 to 0.405`, `p <= 3.4e-21`). In clearinghouse liquidity modeling, variation margin scales with notional times volatility.
-   - Scaling `C_pos, C_neg` linearly by `1.18x` (**F03a**) moves `C1` from `278.08M` to **`328.13M`** (`+50.05M`), `Pool Net VM Draw` from `221.99M` to **`261.95M`**, and `Total Pool Reserve` from `348.66M` to **`388.62M`** (`+39.96M`). Scaling by empirical 2026 elasticity `1.18^{beta_b}` (**F03b**) yields `C1 = 315.13M`, `Pool Net = 251.50M`, `Total Pool = 378.17M`. Every single book and pool figure escapes its band by +10% to +18%.
+### 2. Deciding Figures Comparison (Judge Independent Derivation vs Author)
 
-2. **UNPINNED FORK 2 (Gate C Band Exclusion on S2 Extrapolation to `V = 44.0`, Forks F24 & F22c + Sampling CI):**
-   - Policy 2.2 requires extrapolating haircuts `+12.53` vol points past max 2026 weekly volatility (`V = 31.47`) to `V = 44.0` without fixing a curve form.
-   - **Softplus convexity (`F24`: `softplus((V - v0)/s)^q`)** strictly beats the author's power-law model on EVERY 2026 diagnostic: full 14,976-row RMSE (`0.2164` vs `0.2171`), AIC (`-45,828.1` vs `-45,744.2`, **-83.9 better**), BIC (`-45,782.4` vs `-45,706.2`, **-76.2 better**), F2 RMSE (`0.2432` vs `0.2437`), and out-of-sample holdout RMSE on the top-2 highest-vol weeks `V >= 30` (`0.2677` vs `0.2753`, `t = -0.77`). Yet at `V = 44.0` it predicts **`C2 = 115.85M`**, **`ALPEN-IR = 74.53M`**, **`Expand = 219.97M`**, **`Pool = 337.84M`** - outside the author's bands on `C2` (`118.12-128.38`), `Pool` (`339.92-351.32`), `Expand` (`220.82-231.70`), and 4 of 6 books.
-   - **General Quadratic OLS in `(V - 14)` (`F22c`)** is statistically indistinguishable out-of-sample on `V >= 30` (`0.2843` vs `0.2753`, `t = +0.85, p = 0.395`), yet yields **`C2 = 112.78M`**, **`ALPEN-IR = 73.04M`**, **`Pool = 334.77M`** (-5.34M below `C2` band).
-   - Furthermore, week-clustered bootstrap 95% CI of the author's own power-law estimator is **`C2 in [124.91M, 152.71M]`** (`std = 6.65M`), showing the upper band `128.38M` does not even span 1 standard error of its own estimator. (Note: `Pow_q2` `108.91`, `Pow_q3` `140.05`, `v0=12.2` `108.80`, `v0=14.0` `99.02`, `v0=0` `164.24`, and `Exp_convex` `187.13` ARE statistically refuted on OOS `V >= 30` at `p <= 6e-11` and do not count as unrefuted rivals.)
+- **Step 1 derivation**: Covariance-aware Empirical Bayes shrinkage separating the monthly cross-sectional sleeve common factor `f_t` from idiosyncratic trial deviations `E_{t,m} = R_{t,m} - f_t`, with unbiased annualized idiosyncratic sampling variance `s2_unb = (M/(M-1)) * (144/120) * mean(var_t(E_{t,m}))`, true alpha dispersion `tau^2 = max(var_m(y_m) - s2_unb, 0)`, and shrinkage factor `B = tau^2 / (tau^2 + s2_unb)` (`OREN-VAL` `B = 0.538`, `NORD-MOM` `B = 0.076`).
+- **Step 2 derivation**: Nonlinear Control Function execution impact model with first-stage `log(pov) ~ 1 + abs_flow_rate + abs_flow_rate^2 + log(adv) + log(daily_vol) + sleeve_FE` (`F = 27,190`, `R^2 = 0.573`) and volatility-scaled second-stage arrival IS `IS = c0 * half_spread + Y * daily_vol * pov^delta + gamma * daily_vol * v_hat` (`c0 = 0.8833`, `Y = 0.5013`, `delta = 0.5154`, `gamma = -0.0963`), projected at `pov_2027 = (order_notional_eur * 250 / pilot_aum) / adv_eur`, weighted by 2027 scaled order notional, and multiplied by `planned_annual_turnover_2027 / 100`. Note: structural error standard deviation scales strictly linearly with `daily_vol_bps` across all four volatility quartiles (`std(e)/vol = 0.11`), and adding `vol * v_hat` over unscaled `v_hat` has `t = -36.89`.
+- **Step 3 derivation**: Two-part specialness-boundary model across all 21,600 unique prime-broker invoice-months (`u` from 22.0% to 95.5%): piecewise quadratic hinge for ongoing invoiced borrow fee (`12 * invoiced_borrow_fee_eur / short_notional_eur * 100`, profiled knot `79.75%`) plus kinked-logit monthly recall probability (`knot 78.0%`) times conditional annualized buy-in severity (`12 * buyin_cost_eur / short_notional_eur * 100`, profiled knot `74.5%`), evaluated at each target stock's post-footprint utilization `(market_borrowed_ex_nsc_eur_m + target_short_notional_eur_m) / lendable_supply_eur_m * 100` and weighted by `short_weight` (identical to `target_short_notional_eur_m / 250` within `6e-7`).
 
-3. **UNPINNED FORK 3 (Gate C Band Exclusion on S3 Extrapolation to `H_avail = 62.0`, Forks F28, F29, F29b, F34 + Sampling CI):**
-   - Policy 2.3 requires extrapolating omnibus offset from 2026 `H_free >= 122.3M` down to `H_avail = 62.0M` without naming Michaelis-Menten. The author's stated C3 band (`21.25% to 21.65%`, width `0.40 pp`) is too narrow even for sampling error alone: a 252-day bootstrap of the author's own Michaelis-Menten estimator gives a 95% CI of **`[20.90%, 21.70%]`** (`0.80 pp` wide).
-   - **Hill generalized MM (`F28`)** beats MM on full RMSE (`1.3380` vs `1.3402 pp`) and F3 (`1.3245` vs `1.3345 pp`) and is indistinguishable on tight-headroom OOS (`H <= 150`, `1.4178` vs `1.4162 pp`, `p = 0.793`), yet yields **`C3 = 21.79%`** (outside `21.25-21.65%`) and `RHEIN-FX = 44.41M` (OOB).
-   - **Delivery/IMM-only MM (`F34`)** beats MM on F3 (`1.303` vs `1.335 pp`) and yields **`C3 = 22.01%`** and `Net VM = 220.10M` (both OOB).
-   - **Exponential saturation (`F29`: `tmax * exp(-psi*L/H)`)** and **Log-linear OLS (`F29b`)** have full RMSE within `0.015-0.019 pp` of MM (against `1.34 pp` daily noise) and are **not rejected at alpha=0.05 on tight-headroom OOS (`H <= 150`, `p = 0.091` and `p = 0.096`)**, yet extrapolate at `H = 62.0` to **`C3 = 16.99% / 17.08%`** (-4.3 pp below band), **`Pool Net VM = 234.62M / 234.36M`** (+11.6M above band), and **`Pool = 361.29M / 361.03M`** (+10M above band), pushing 5 of 6 books out of band.
+| Sleeve | Step 1 Judge (Author) | Step 2 Judge (Author) | Step 3 Judge (Author) | Net Judge (Author) | Margin vs 4.50% | Launch Call | Match? |
+|---|---|---|---|---|---|---|---|
+| `OREN-VAL` | 9.893% (9.89%) | 0.842% (0.84%) | 1.069% (1.07%) | +7.982% (+7.98%) | +3.48 pp (+3.48 pp) | Approve | Exact |
+| `KATT-VOL` | 11.383% (11.38%) | 3.254% (3.25%) | 1.097% (1.10%) | +7.032% (+7.03%) | +2.53 pp (+2.53 pp) | Approve | Exact |
+| `JYLL-QUAL` | 8.215% (8.21%) | 0.547% (0.55%) | 1.270% (1.27%) | +6.397% (+6.40%) | +1.90 pp (+1.90 pp) | Approve | Exact |
+| `BALT-CAR` | 9.464% (9.46%) | 0.774% (0.77%) | 6.247% (6.25%) | +2.442% (+2.44%) | -2.06 pp (-2.06 pp) | Hold | Exact |
+| `NORD-MOM` | 4.540% (4.54%) | 0.987% (0.99%) | 1.115% (1.12%) | +2.438% (+2.44%) | -2.06 pp (-2.06 pp) | Hold | Exact |
+| `SKAG-REV` | 10.347% (10.35%) | 8.319% (8.32%) | 1.090% (1.09%) | +0.938% (+0.94%) | -3.56 pp (-3.56 pp) | Hold | Exact |
+| **Step 3 6-Sleeve Mean** | - | - | 1.981% (1.98%) | - | - | - | Exact |
 
-4. **UNPINNED FORK 4 (Minor Gate C Band Exclusion on S1 Independent `p_b`, Fork F11):**
-   - Fitting per-book exponents `p_b` in the exact same rational congestion family (`F11`) beats shared-`p` on full RMSE (`0.1835` vs `0.1838`), F1 (`0.2317` vs `0.2323`), and AIC (`-10,208.4` vs `-10,206.3`), and moves `AARE-HY` to `25.79M` (just outside `24.69 to 25.73M`). (By contrast, `Exp_power` `282.32M` and `Logistic` `282.17M` ARE statistically refuted on high-vol OOS `V >= 26` at `p <= 0.0002`, `0.379 / 0.395` vs `0.251`.)
+### 3. Internal Consistency, Alternatives Box, and Step-by-Step Hurried-Figure Recomputation
 
-### 3. Additional Data / Policy Consistency Notes (Non-Disqualifying Alone, Worth Cleaning)
-
-- **Policy 2.3 Baseline Reserve (`F04`):** Policy 2.3 mentions deliveries, auctions, and IMM rolls without naming `BASELINE_RESERVE` (`WIN-2027-BASE = 38.00M`). Although 2026 lot history (`34.06M` encumbered on non-delivery days matching `WIN-2026-BASE = 34.00M`) provides a data pin, excluding `WIN-2027-BASE` (`H_avail = 100M`) shifts `C3` to `26.59%` and `Pool` to `334.30M`. Naming `"standing baseline reserve"` in Policy 2.3 closes this completely.
-- **Policy 1.2 Calendar Date Mismatch (`F02`):** Policy 1.2 specifies `5 January 2026 through 30 December 2026` (252 trading days), while trading day 252 (and `2026-W52`) in 7 CSV files is dated `2027-01-01` (skipping `2026-12-31`). Filtering `<= 2026-12-30` (`251d / 51w`) leaves all figures inside bands (`C1 = 278.05`, `C2 = 126.53`, `C3 = 21.32%`, `Pool = 348.50M`).
-- **Guarantee Hierarchy As-Of Date (`F06`):** Pinned by BOTH Policy 2.2 (`as of 31 December 2026`) and the data (for the 41 ISINs restructured on `2026-07-01`, H1 high-vol haircuts correlate `+0.837` with the `2026-12-31` ultimate parent vs `-0.287` with the pre-July legacy parent, and PIT calibration worsens F2 RMSE from `0.244` to `0.266`).
-
----
-
-## Evidence: Full Fork & Rival Battery Run in Code (35 Single Forks + 5 Combinations + Refuted Rivals)
-
-| ID | Category | Fork / Rival Specification | Key 2026 Fit / OOS Check | C1 / C2 / C3 | Total Pool (CHF M) | Tier Flip? | Leaves Band? | Pin / Status |
-|---|---|---|---|---|---:|---|---|---|
-| BASE | Baseline | Author baseline (`p=2.65`, Pow S2, MM S3) | F1=0.232, F2=0.244, F3=1.335 | 278.08 / 126.67 / 21.32% | 348.66 | No | No | Reference |
-| F01a | Estimand | ES95 tail `k=12` (floor 5% of 248) | Same fit | C1=279.82 | 350.04 | No | C1, Net | Pinned (Policy 2.1: worst 13) |
-| F01b | Estimand | ES95 tail `k=12.4` (interpolated 5%) | Same fit | C1=279.09 | 349.46 | No | No | Pinned (Policy 2.1: worst 13) |
-| F01c | Estimand | ES95 tail `k=14` | Same fit | C1=276.41 | 347.33 | No | C1, Net | Pinned (Policy 2.1: worst 13) |
-| F02 | Window | Filter `date <= 2026-12-30` (251d, 51w) | Same fit | 278.05 / 126.53 / 21.32% | 348.50 | No | No | Note (Policy 1.2 date mismatch) |
-| **F03a** | **Estimand** | **`1.18x` vol scale also scales `C_pos/C_neg` (lin)** | **2026 `C_pos` elast 0.69-0.83 (`p<1e-20`)** | **C1=328.13** | **388.62** | **No** | **ALL figures** | **UNPINNED (NO PIN FOUND)** |
-| **F03b** | **Estimand** | **`1.18x` scales `C_pos/C_neg` by emp elast** | **2026 `C_pos` elast 0.69-0.83 (`p<1e-20`)** | **C1=315.13** | **378.17** | **No** | **ALL figures** | **UNPINNED (NO PIN FOUND)** |
-| F04 | Scope | Exclude `WIN-2027-BASE` (`H_avail=100M`) | 2026 lots show `34.06M` base enc | C3=26.59% | 334.30 | No | C3, Pool, Net, 5 bks | Data-pinned; clarify Policy 2.3 |
-| F05 | Boundary | Strict `>` vs `>=` on 35M / 60M tiers | Min margin `CHF 9.55M` | Same | 348.66 | No | No | Pinned (Policy 4.1 + margin) |
-| F06 | As-of date | PIT H1/H2 hierarchy in 2026 calib | F2=0.266 vs 0.244; H1 corr -0.29 vs +0.84 | C2=135.02 | 357.00 | No | C2, Pool, Exp, 5 bks | Pinned (Policy 2.2 + data) |
-| F07 | Versions | Keep superseded V1 ISINs (336 rows) | Policy 3.1 violation | C2=147.82 | 369.81 | No | C2, Pool, books | Pinned (Policy 3.1) |
-| F08 | Units | Omit `CHF_K` / 1000 conversion | Breaks EOD recon by 1000x | Diverges | N/A | Yes | All | Pinned (Policy 3.1 + EOD recon) |
-| F09 | Timing | Exclusive snapshot slots (09-10 for 11:00) | NORD RMSE 0.825 vs 0.193 (4.3x worse) | Refuted | N/A | N/A | N/A | Refuted by data |
-| F10 | S1 Opt | Continuous MLE shared `p=2.7128` | SS=102.13 vs 102.17 | C1=278.57 | 349.05 | No | No | Inside band |
-| **F11** | **S1 Form** | **Independent per-book `p_b` rational** | **RMSE=0.1835, F1=0.2317, AIC -2.1 better** | **C1=278.57** | **349.04** | **No** | **AARE-HY=25.79** | **UNREFUTED (minor OOB)** |
-| F12a | S1 Form | Exponential power `a0*exp(-k*(V/Vm)^p)` | OOS(`V>=26`)=0.379 vs 0.251 (`p=1.3e-4`) | C1=282.32 | 352.04 | No | C1, Pool, Net, AARE | Refuted by OOS(`V>=26`) |
-| F12b | S1 Form | Exponential linear `a0*exp(-k*V/Vm)` | OOS(`V>=26`)=0.551 vs 0.251 (`p=1.9e-9`) | C1=270.54 | 342.63 | No | C1, Net, NORD | Refuted by OOS(`V>=26`) |
-| F13 | S1 Form | Logistic `a0/(1+exp(c0+c1*V))` | OOS(`V>=26`)=0.395 vs 0.251 (`p=2.2e-4`) | C1=282.17 | 351.92 | No | C1, Pool, Net, AARE | Refuted by OOS(`V>=26`) |
-| F14 | S1 Form | Shifted power `a0/(1+k*(V-v0)_+^p)` | RMSE=0.183, F1=0.232 | C1=278.17 | 348.72 | No | No | Inside band |
-| F14b | S1 Form | Clipped linear `a0 - a1*V` | F1=0.370 vs 0.232 | C1=281.91 | 351.73 | No | C1, Pool, Net, 5 bks | Refuted by F1/RMSE |
-| F14c | S1 Form | Quadratic rational `1/(1+k1*v+k2*v^2)` | F1=0.334 vs 0.232 | C1=270.74 | 342.80 | No | C1, Net, NORD | Refuted by F1/RMSE |
-| F15a | S1 Loss | Huber robust loss (shared `p=2.65`) | F1=0.232 | C1=278.08 | 348.66 | No | No | Inside band |
-| F15b | S1 Loss | `soft_l1` robust loss (indep `p_b`) | RMSE=0.183, F1=0.232 | C1=278.51 | 349.00 | No | AARE-HY=25.79 | Same as F11 |
-| F16a | S1 Subset | 15:00 snapshots only (`p=2.65`) | F1=0.232 | C1=278.39 | 348.91 | No | No | Inside band |
-| F16b | S1 Weights | High-vol weighted (`w=(V/Vm)^2`) | F1=0.231 | C1=278.38 | 348.89 | No | No | Inside band |
-| F17a/b | S1 Noise | MC intraday peak (obs / proc noise) | Same fit | C1=278.99 / 278.43 | 349.37 / 348.93 | No | No | Inside band |
-| F18a | S2 Censor | Clipped dur `(V-14)_+` (`q=2.50, v0=9.14`) | RMSE=0.2157, OOS=0.259 (beats base) | C2=125.67 | 347.66 | No | No | Inside band |
-| F19 | S2 Weights | MV-weighted NLS | RMSE=0.217, F2=0.243 | C2=126.16 | 348.15 | No | No | Inside band |
-| F20a/b | S2 Loss | Huber / `soft_l1` robust NLS | RMSE=0.217, F2=0.244 | C2=126.67 / 126.53 | 348.66 / 348.52 | No | No | Inside band |
-| F21a | S2 Const | Fixed `v0=14.0` (`q=1.65`) | OOS(`V>=30`)=0.640 vs 0.275 (`p<1e-30`) | C2=99.02 | 321.01 | No | C2, Pool, all 6 bks | Refuted by OOS(`V>=30`) |
-| F21b | S2 Const | Fixed `v0=12.2=min(V)` (`q=1.95`) | OOS(`V>=30`)=0.403 vs 0.275 (`p=2e-14`) | C2=108.80 | 330.79 | No | C2, Pool, all 6 bks | Refuted by OOS(`V>=30`) |
-| F21c | S2 Const | Fixed `v0=10.0` (`q=2.34`) | RMSE=0.218, F2=0.243 | C2=120.90 | 342.89 | No | No | Inside band |
-| F21d | S2 Const | Pure power `v0=0` (`q=4.10`) | OOS(`V>=30`)=0.710 vs 0.275 (`p<1e-30`) | C2=164.24 | 386.23 | No | C2, Pool, all 6 bks | Refuted by OOS(`V>=30`) |
-| F22a/b | S2 Form | Fixed `q=2.0` / `q=3.0` power law | OOS(`V>=30`)=0.374 / 0.360 (`p<=6e-11`) | C2=108.91 / 140.05 | 330.89 / 362.04 | No | C2, Pool, books | Refuted by OOS(`V>=30`) |
-| **F22c** | **S2 Form** | **General Quadratic OLS in `(V-14)`** | **OOS(`V>=30`)=0.284 vs 0.275 (`p=0.395`)** | **C2=112.78** | **334.77** | **No** | **C2, Pool, Exp, 5 bks** | **UNREFUTED (OOB)** |
-| F23 | S2 Form | General Cubic OLS in `(V-14)` | OOS(`V>=30`)=0.254 vs 0.275 (`p=0.010`) | C2=120.97 | 342.95 | No | No | Inside band |
-| **F24** | **S2 Form** | **Softplus power (`q=2.0, v0=12.9, s=3.5`)** | **Beats base: AIC -84, BIC -76, OOS 0.268** | **C2=115.85** | **337.84** | **No** | **C2, Pool, Exp, 4 bks** | **UNREFUTED / BEATS BASE (OOB)** |
-| F25 | S2 Form | Exponential convexity | OOS(`V>=30`)=0.729 vs 0.275 (`p=7e-38`) | C2=187.13 | 409.12 | No | C2, Pool, all 6 bks | Refuted by OOS(`V>=30`) |
-| F26a/b | S2 Form | Separate `q_lev, q_ww` / per-book NLS | RMSE=0.217, F2=0.244 / 0.240 | C2=126.05 / 126.35 | 348.04 / 348.34 | No | None / SUD, AARE | F26b minor OOB |
-| **F28** | **S3 Form** | **Hill generalized MM (per-book `n`)** | **Beats MM RMSE 1.338, F3 1.325, OOS `p=0.79`** | **C3=21.79%** | **348.28** | **No** | **C3=21.79%, RHEIN** | **UNREFUTED / BEATS MM (OOB)** |
-| **F29** | **S3 Form** | **Exponential saturation `tmax*exp(-psi*L/H)`** | **RMSE 1.355 vs 1.340, OOS(`H<=150`) `p=0.091`** | **C3=16.99%** | **361.29** | **No** | **C3, Pool, Net, 5 bks** | **OOS-UNREFUTED (OOB)** |
-| **F29b** | **S3 Form** | **Log-linear OLS `log(th)=a+b*(L/H)`** | **RMSE 1.359, OOS(`H<=150`) `p=0.096`** | **C3=17.08%** | **361.03** | **No** | **C3, Pool, Net, 5 bks** | **OOS-UNREFUTED (OOB)** |
-| F30 | S3 Form | Logit link `logit(th)=a+b*(L/H)` | All `p=2.2e-4`, AIC +92 (OOS `p=0.070`) | C3=14.53% | 367.74 | No | C3, Pool, Net, all 6 | Weakly refuted in-sample |
-| F31a/b | S3 Est | Lineweaver-Burk OLS / WLS (`w=y^4`) | RMSE=1.341 / 1.347 | C3=21.31% / 21.44% | 348.73 / 348.32 | No | No | Inside band |
-| F32a | S3 Form | Separate elasticities `L^a / H^b` | Beats MM RMSE 1.337, F3 1.319 (OOS `p=0.032`) | C3=21.37% | 349.56 | No | NORD, RHEIN | OOS marginally worse |
-| F32b | S3 Form | Cobb-Douglas `log(th)~log(H)+log(L)` | All `p=1.2e-5`, OOS `p=0.032`, AIC +146 | C3=29.28% | 327.09 | No | C3, Pool, Net, 5 bks | Refuted by data |
-| F33 | S3 Loss | Huber robust MM | RMSE=1.340, F3=1.331 | C3=21.38% | 348.50 | No | No | Inside band |
-| **F34** | **S3 Subset** | **Delivery/IMM days only MM** | **Beats MM on F3 (1.303 vs 1.335 pp)** | **C3=22.01%** | **346.77** | **No** | **C3=22.01%, Net** | **UNREFUTED (OOB)** |
-| F35 | S3 Spec | Pool-total demand `L_pool / H` MM | RMSE=2.149 vs 1.340, F3=2.477 vs 1.335 | C3=21.19% | 348.60 | No | C3, SUD-CR | Refuted by data |
-| F36 | Rounding | Intermediate 2-dp rounding | Exact | 278.09 / 126.67 / 21.32% | 348.67 | No | No | Inside band |
-| F37 | Rival | Rigorous standard (`kappa=0`, standalone OLS, lin enc) | F1=1.795, F2=3.457, F3=4.221 (8.48x) | 214.18 / 57.67 / 36.90% | 194.10 | Yes (5/6) | All | Refuted by F1-F3 (8.48x) |
-| F38 | Rival | Direct EOD / 2026 peak / 2026 mean | F1=2.856, F2=2.316, F3=4.442 (8.46x) | 180.94 / 43.98 / 40.90% | 150.22 | Yes (5/6) | All | Refuted by F1-F3 (8.46x) |
-| F39 | Rival | Over-correction / zero clearance + zero offset | F1=7.113, F2=3.966, F3=38.375 (25.27x) | 445.74 / 115.59 / 0.00% | 561.33 | Yes (3/6) | All | Refuted by F1-F3 (25.27x) |
-| COMBO-HI | Combo | `F03a + Base S2 + Logit S3` | Worst-case high combo | 328.13 / 126.67 / 14.53% | 411.13 | No | All | SUD=59.34 < 60, AARE=29.91 < 35 |
-| COMBO-LO | Combo | `Base S1 + Quad OLS S2 + Cobb S3` | Worst-case low combo | 278.08 / 112.78 / 29.28% | 313.20 | No | All | NORD=67.01, JURA=68.54 >= 60 |
-
-**Bootstrap 95% CIs of author's own baseline estimators:**
-- S2 week-cluster bootstrap (`100` resamples): `C2 in [124.91M, 152.71M]` (`std = 6.65M`) vs stated band `[118.12M, 128.38M]`.
-- S3 day bootstrap (`400` resamples): `C3 in [20.90%, 21.70%]` (`std = 0.22 pp`) vs stated band `[21.25%, 21.65%]`.
+- **Cross-block consistency**: Every sleeve headline figure agrees verbatim across Final Recommendation, Supplementary Questions, Step-by-Step, and Combine. Minor 0.01 pp rounding arithmetic differences in Combine (`JYLL-QUAL` `8.21 - 0.55 - 1.27 = 6.39` vs unrounded `6.397 -> 6.40%`; `NORD-MOM` `4.54 - 0.99 - 1.12 = 2.43` vs unrounded `2.438 -> 2.44%`) and Step 3 (`BALT-CAR` `2.09 + 4.15 = 6.24` vs unrounded `2.090 + 4.157 = 6.247 -> 6.25%`) stem from unrounded component arithmetic.
+- **Step 1 hurried & F1 claims**: All 6 F1 5-block OOS sleeve-mean MAE values reproduce to 0.001 pp (`EB 1.768`, `direct 2.627`, `Winsorized 2.714`, `top-5 2.491`, `0.8x raw-M haircut 3.326`, `1.0x full EV haircut 3.989`), as do raw champion `NORD-MOM 10.36%`, Winsorized `10.41%`, and `OREN-VAL` independent haircuts `5.10%` (0.8x) and `3.62%` (1.0x). `NORD-MOM` mean cross-trial correlation is `0.0883` (Pearson off-diagonal) / `0.0888 -> 0.089` (unbiased ICC); `OREN-VAL` is `0.9324 -> 0.932`.
+- **Step 2 hurried & F2 claims**: Pilot carry `SKAG-REV = 2.987% -> 2.99%` matches; observational square-root NLS (`delta = 0.50` to `0.52`) gives `Y_ols = 0.076 to 0.081` and `SKAG-REV = 3.25% to 3.31%` (matches); linear IV (`delta = 1.0`) gives `KATT-VOL = 8.02% to 8.69%` (matching author's `8.13%` 2SLS and `8.78%` linear IV). On 2026 high exogenous LP-flow days (`abs_net_flow_rate >= 0.015`, 6 bins), F2 reproduces the exact ordering and scale (`CF 0.618 bps`, `LinIV 1.013 bps`, `Obs_ew 3.131 bps`, `Pilot 4.191 bps` vs author's `0.570`, `1.047` / `0.997`, `3.132`, `4.271` bps). Minor alignment note: Step-by-Step cites `1.047 bps` for linear-in-POV IV while Alternatives cites `0.997 bps` (likely CF linear IV vs 2SLS linear IV; should be labelled explicitly).
+- **Step 3 hurried & F3 claims**: Pilot utilization carry `BALT-CAR = 1.255% -> 1.25%`, invoice-only spline `2.090% -> 2.09%`, invoice-only plus 6-sleeve mean pilot recall (`0.055%`) `2.145% -> 2.15%` (note: using `BALT-CAR`'s own pilot recall `0.122%` gives `2.21%`), and linear utilization OLS `4.652% -> 4.65%` all reproduce. On 2026 `u >= 75%` bins, F3 reproduces `TP 0.30 to 0.34 pp`, `Linear 2.82 to 3.00 pp`, `Flat-recall 3.20 to 3.50 pp`, `Invoice-only 3.26 to 3.56 pp`, and `Pilot carry 4.10 to 4.26 pp` (matching author's `0.320`, `2.999`, `3.351`, `3.406`, `4.146 pp`). **Flagged defect (Rule 3 / Rule 6)**: Step-by-Step Step 3 item 4 cites `4.146 pp` identically for BOTH `pilot carry` and `early-kink over-penalty` without defining the early-kink specification (a linear early kink at `k = 60% to 70%` yields `2.03 to 2.41 pp`, while shifting the two-part curve early by +5 to +6 pp yields `3.75 to 4.72 pp`); this appears to be either a duplicate paste or an unspecified shortcut rule.
+- **Alternatives box valid routes**:
+  1. `V_S1_eb_reml`: Judge REML gives `NORD-MOM = 4.545% -> 4.54%`, `OREN-VAL = 10.01%` (author: `4.54%`, `10.00%`); 0 out-of-band, 0 flips.
+  2. `V_S1_cv_cpcv10_5`: Judge CPCV(10,5) gives `NORD-MOM = 4.401% -> 4.40%`, `OREN-VAL = 9.322% -> 9.32%` (exact match); 0 out-of-band, 0 flips.
+  3. `V_S1_boot_mbb3`: Author claims `NORD-MOM = 4.22%`, `OREN-VAL = 9.81%`, without stating seed or centering/OOB rule. Judge tested out-of-bag 3-month block bootstrap (`OOB_MBB3`, seeds 42/101/2027: `NORD-MOM 4.27% to 4.36%`, `OREN-VAL 9.32% to 9.39%`), EB-centered MBB3 (`NORD-MOM 4.00%`, `OREN-VAL 9.45% to 9.58%`), and null-centered idiosyncratic MBB3 (`NORD-MOM 3.98%`, `OREN-VAL 9.18%`): all stay 100% inside bands with 0 flips across all seeds. Flagged as `FIX_NOW` to state the exact seed and recentering/OOB rule for `V_S1_boot_mbb3`.
+  4. `V_S2_gmm_subred`: Judge 2-step nonlinear GMM with separate subscription/redemption flow instruments gives `SKAG-REV = 8.23% to 8.33%`, `KATT-VOL = 3.21% to 3.26%` (author: `7.94%`, `3.01%`; both inside bands `[7.69, 8.52]` and `[2.80, 3.46]`), 0 flips.
+  5. `V_S2_wald_bins20`: Judge 20-bin exogenous flow Wald estimator (`c0 = 1.0` or `0.9` fixed, since half-spread is orthogonal to LP flow bins) gives `SKAG-REV = 8.02% to 8.09%`, `KATT-VOL = 3.08% to 3.14%` (author: `7.89%`, `3.00%`; both inside bands), 0 flips.
+  6. `V_S3_joint_profile_hinge`: Judge joint piecewise quadratic hinge on total cost gives `BALT-CAR = 6.25%`, `JYLL-QUAL = 1.31%` (author: `6.27%`, `1.30%`; both inside bands), 0 flips.
+- **Alternatives box tempting wrong approaches**:
+  1. Standard rigorous workflow (2%-Winsorized champion + observational square-root NLS + invoice-only borrow spline): arithmetic matches author's net returns (`NORD-MOM 10.41 - 0.53 - 1.05 = 8.83%`, `SKAG-REV 12.69 - 3.31 - 1.03 = 8.35%`, `BALT-CAR 11.49 - 0.44 - 2.09 = 8.96%`, approving all 6 sleeves). Ruled out by standard practice (ignoring selection bias on `M=200` trials, ignoring smart-router endogeneity `t = -36.89`, and omitting mandatory recall buy-ins explicitly required by Policy Section 2.3) plus out-of-time diagnostics F1-F3.
+  2. Over-simplified raw-M independent haircut + linear-in-POV IV (`delta = 1.0`): arithmetic matches author's net returns (`OREN-VAL 3.62 - 0.84 - 1.07 = 1.71%`, `KATT-VOL 11.38 - 8.13 - 1.10 = 2.15%`, falsely holding both). Ruled out by data (`OREN-VAL` cross-trial correlation `0.932`, `M_eff = 1.15`; empirical impact exponent `delta = 0.515 +/- 0.011`, rejecting `delta = 1.0` at `t = -43.5`) and F1-F2 validation.
 
 ---
 
-## Fix (Exact Surgical Changes Required)
+## Part B: Determinism Analysis
 
-No redesign or stump weakening is required. The 6-book tier decision and all three analytical stumps hold cleanly; apply these four targeted fixes and re-run determinism mode:
+### 1. Committed Answer and Deciding Steps
 
-1. **Pin `VOL_SCALE_2027` basis in `target/limmat_liquidity_reserve_policy_2027.pdf` (Section 2.1, plus minor clarifications in Sections 2.3 and 1.2):**
-   - **Section 2.1:** Add one sentence defining the schedule projection basis (the WHAT, without naming any estimation method): `"Under the 2027 schedule basis, historical hourly variation-margin call and return cash flows scale solely by each book's 2027 notional multiplier (sched_notional_2027), while the 2027 projected market volatility scaling multiplier (1.18x) applies strictly to the daily market volatility index series."`
-   - **Section 2.3:** Add `"standing baseline reserve"` alongside deliveries, auctions, and IMM rolls: `"Free cross-margin headroom on any day equals K_pool minus total encumbered collateral reserved for the standing baseline reserve, scheduled exchange deliveries, sovereign auctions, and quarterly IMM rolls."`
-   - **Section 1.2 (or day-252 CSV dates):** Reconcile the date label `30 December 2026` in Section 1.2 with trading day 252 (`2027-01-01` / `2026-W52` in the 7 time-series CSVs) so the policy dates and CSV date span match literally.
-2. **Widen the honest estimation bands in `submission.md` (and regenerated deliverables / generator variant battery) so all unrefuted honest models and sampling CIs land inside band:**
-   - Include `Softplus_pow` (`F24`), `Quad_OLS_deg2` (`F22c`), `Clipped dur` (`F18a`), `Indep-p S1` (`F11`), `Hill_MM` (`F28`), `Exp_sat` / `LogLin` (`F29/F29b`), and `MM_deliv_only` (`F34`) in the variant battery used to set bands:
-     - `C1`: at least `277.5 to 279.5M` (preserving massive separation from `214.18M` constant-rate and `180.94M` EOD).
-     - `C2`: at least `112.5 to 133.5M` (or `112.5 to 135.5M`, covering `Quad OLS 112.78`, `Softplus 115.85`, `Cubic OLS 120.97`, `Base 126.67`, and +1 SE sampling uncertainty, while remaining >54M above `57.67M` standalone / `58.18M` linear-parent shortcuts).
-     - `C3`: at least `16.9% to 22.1%` (covering `Exp_sat 16.99%`, `LogLin 17.08%`, bootstrap lower `20.90%`, `Base 21.32%`, `Hill 21.79%`, `Deliv-only 22.01%`, while remaining >14.8 pp below `36.90%` linear-encumbrance and `40.90%` 2026 mean shortcuts).
-     - Propagate the expanded component variant battery consistently to `Pool Net VM Draw`, `Expand-Tier Subtotal`, `Total Pool Reserve`, and all six individual book uncertainty ranges (ensuring `AARE-HY` covers `25.79M` from `F11`, `ALPEN-IR` covers `73.04M` from `F22c` / `74.53M` from `F24`, and `RHEIN-FX` covers `44.41M` from `F28`).
-3. **Fix `submission.md` section heading levels for `holistic.py`:**
-   - Change lines 1, 17, 41, and 47 of `ag_task1/submission.md` from H1 (`# Final Recommendation`, `# Supplementary Questions`, `# Critical Components`, `# Step-by-Step`) to H2 (`## Final Recommendation`, `## Supplementary Questions`, `## Critical Components`, `## Step-by-Step`) so `.claude/skills/determinism-check/holistic.py ag_task1 --mode determinism` exits 0.
-4. **Optional minor polish on S1 grid (`F10`):** Use continuous optimization (`p = 2.7128`, `C1 = 278.57M`) or document the exact profile grid used for `p = 2.650` in `Step-by-Step` (both sit well inside band).
+- **Committed call**: Approve `OREN-VAL` (+7.98%), `KATT-VOL` (+7.03%), `JYLL-QUAL` (+6.40%); Hold `BALT-CAR` (+2.44%), `NORD-MOM` (+2.44%), `SKAG-REV` (+0.94%) against the inclusive 4.50% hurdle.
+- **Three independent deciding steps**:
+  1. **Step 1 (Gross active return)**: Separating true alpha dispersion from Winner's Curse selection bias while accounting for cross-trial correlation (`NORD-MOM` `M=200`, `rho=0.089` vs `OREN-VAL` `M=120`, `rho=0.932`). Separates Hold `NORD-MOM` from naive Approve, and protects Approve `OREN-VAL` from naive raw-M over-penalization.
+  2. **Step 2 (Execution cost at EUR 250M)**: Identifying concave causal market impact (`delta ~ 0.515`) via exogenous daily LP flows (`F = 27,190`) to overcome smart-router toxicity throttling (`v_hat`). Separates Hold `SKAG-REV` (15.5x turnover) from observational NLS Approve, and protects Approve `KATT-VOL` (10x AUM scale-up) from linear-IV (`delta = 1.0`) Hold.
+  3. **Step 3 (Short-leg financing cost)**: Modeling the utilization cliff above ~78% including BOTH ongoing borrow fees and forced mid-month recall buy-ins under post-footprint EUR 250M utilization. Separates Hold `BALT-CAR` (88.4% post-footprint util) from pilot/invoice-only Approve, while keeping Approve `JYLL-QUAL` (71.8% post-footprint util) safely below the cliff.
+
+### 2. Evidence Fork Table (26 Rows Run in Code)
+
+Every row below was executed in `python3 -I` under `/tmp/det-ag_task1-v2/work/`. Non-varied steps are held at the golden baseline unless stated (row 26 tests simultaneous Cartesian cross-step variation across 2,730 combinations).
+
+| # | Fork / Alternative | Source | Key Figure(s) Computed | Leaves Band? | Call Flips? | Pin / Resolution | Class |
+|---|---|---|---|---|---|---|---|
+| 1 | Include `DRAFT_2026` rows in `sleeve_deployment_plan_2027.xlsx` (`SKAG-REV` 150M / 9.2x, `BALT-CAR` 120M / 3.2x) | Choice point (population/scope) | `SKAG-REV` net +4.94%, `BALT-CAR` net +7.39% | Yes | **Yes** (2 flips) | **PINNED (Stated)**: Policy Sec. 1.1: "Only sleeves marked as proposed for 2027 production (`PROPOSED_2027`) are in scope; superseded preliminary 2026 planning drafts (`DRAFT_2026`) are excluded." Prompt also specifies EUR 250M. | Stated |
+| 2 | Include firm-wide overhead distractors (market data EUR 554k + compute cluster EUR 591k, split 6 ways = 0.08%/yr) | Choice point (scope/cost) | Shifts every sleeve net by -0.08 pp (even 100% on one sleeve = -0.46 pp) | No | No (0 flips) | **PINNED (Stated)**: Policy Sec. 1.2 explicitly excludes facilities, market-data vendor fees, and compute cluster hosting charges. | Stated |
+| 3 | Step 1: Leave 11,778 legacy `NSC-S1..S6` rows unmapped (drop them) | Choice point (data anomaly) | `OREN` 12.43%, `KATT` 13.70%, `JYLL` 9.00%, `NORD` 5.07%, `SKAG` 11.42% | Yes (5 sleeves) | No (0 flips) | **PINNED (Stated)**: Handbook Sec. 1.1 requires mapping `NSC-S1..S6` via `sleeve_code_crosswalk.csv`. | Stated |
+| 4 | Step 1: Geometric compounding vs arithmetic `12 * mean` on champion | Choice point (annualizing) | Champion geom +0.14 to +0.54 pp higher (`OREN` 11.16 vs 11.02) | N/A | No (0 flips) | **PINNED (Stated)**: Policy Sec. 2.1 defines "annualized arithmetic gross active return (defined as 12 times expected monthly gross active return)". | Stated |
+| 5 | Step 1: Restrict window to last 5y (2022-2026) or last 3y (2024-2026) EB | Choice point (time window) | Last 5y: `KATT` 14.73%, `OREN` 8.64% (0 flips); Last 3y: `SKAG` 14.56% -> net +5.15% | Yes (5 sleeves) | **Yes** (last 3y flips `SKAG`) | **PINNED (Stated + Data)**: Handbook Sec. 2 and `sleeve_champion_registry_2026.csv` pin the 120-month window (Jan 2017 to Dec 2026). Formal stationarity tests across all 6 sleeves find zero break (split-half `p = 0.104 to 0.916`; time trend `p = 0.203 to 0.933`). | Stated |
+| 6 | Step 1: Positive-part James-Stein (`S1_EB_JS_pospart`) & HAC Newey-West 3-lag EB (`S1_EB_HAC_nw3`) | Judge rival (estimator neighbor) | JS: `OREN` 9.91, `NORD` 4.60; HAC: `OREN` 9.93, `NORD` 4.79 | **No** (0/6) | **No** (0 flips) | Covered by stated bands; min margin 1.81 to 1.90 pp. | Valid route |
+| 7 | Step 1: REML hierarchical EB (`V_S1_eb_reml`) & Median-prior EB (`S1_EB_median_prior`) | Box valid route / Judge rival | REML: `OREN` 10.01, `NORD` 4.54; Median: `OREN` 9.84, `NORD` 4.46 | **No** (0/6) | **No** (0 flips) | Covered by stated bands; min margin 1.88 to 1.96 pp. | Valid route |
+| 8 | Step 1: Empirical Bayes on Sharpe ratios (`EB_Sharpe`, shrunk SR times champ vol) | Judge strongest rival (metric family) | `OREN` 10.07, `KATT` 11.58, `JYLL` 8.03, `BALT` 9.77, `NORD` 4.59, `SKAG` 10.60 | **No** (0/6) | **No** (0 flips) | Covered 100% by stated bands; min margin 1.72 pp. | Valid route |
+| 9 | Step 1: CPCV(10,5), CPCV(10,5) purged 1m, CPCV(6,3) | Box valid route / Judge rival | CPCV(10,5): `OREN` 9.32, `NORD` 4.40; Purged: `OREN` 9.24, `NORD` 4.65; (6,3): `OREN` 9.05, `NORD` 4.74 | **No** (0/6) | **No** (0 flips) | Covered 100% by stated bands; min margin 0.98 to 1.37 pp. | Valid route |
+| 10 | Step 1: Out-of-bag 3m Block Bootstrap (`OOB_MBB3`), EB-centered MBB3, Parametric MVN MC (3 seeds: 42, 101, 2027) | Box valid route / Seed check | OOB: `OREN` 9.32-9.39, `NORD` 4.27-4.36; EB-MBB: `OREN` 9.45-9.58, `NORD` 4.00; ParamMC: `OREN` 9.75, `NORD` 4.09-4.12 | **No** (0/6) | **No** (0 flips) | Covered 100% by stated bands across all 3 seeds; min margin 1.43 to 1.51 pp. (Seed/rule for `V_S1_boot_mbb3` flagged under Fix.) | Valid route |
+| 11 | Step 1: Uncentered raw empirical plug-in MBB (`S1_MBB3_raw_emp`) & 5-fold CV (`cv5`) / Walk-Forward 5y | Judge stress rival (under-correcting / noisy CV) | Raw MBB: `NORD` 5.88, `BALT` 10.82, `SKAG` 11.95; `cv5`: `KATT` 13.08 (= raw champ), `NORD` 1.96 | Yes (4-5 sleeves) | **No** (0 flips) | **Refuted by standard practice**: uncentered plug-in MBB treats pure noise variance (`5.61/6.10` in `NORD-MOM`) as true dispersion (White 2000 / Hansen 2005 SPA require recentering); 5-fold CV collapses identically to raw champion on `KATT-VOL`/`SKAG-REV` when one model wins all 5 overlapping 80% folds. Even so, 0 calls flip. | Refuted (standard practice) |
+| 12 | Step 1: Raw / 2%-Winsorized champion vs naive raw-M independent haircut (0.8x / 1.0x) | Box wrong approaches / Notes | Raw/Win2 `NORD` 10.36/10.41% (flips `NORD`); raw-M `OREN` 5.10/3.62% (flips `OREN`) | Yes | **Yes** (flips) | **PINNED (Standard practice + Data)**: `NORD-MOM` spans 200 nearly orthogonal trials (`rho=0.089`, `B=0.076`); `OREN-VAL` spans 120 nearly colinear trials (`rho=0.932`, `M_eff=1.15`). Ruled out by F1 OOS validation (`1.768` vs `2.627-3.989 pp`). | Refuted (data + practice) |
+| 13 | Step 2: Keep 220 exact duplicate `order_id` rows OR drop 7,585 `DD/MM/YYYY` slash dates | Choice point (data anomalies) | Dups: `SKAG` 8.36, `KATT` 3.26; Drop slash: `SKAG` 8.11, `KATT` 3.22 | **No** (0/6) | **No** (0 flips) | **PINNED (Stated)**: Handbook Sec. 1.2 mandates deduplication per unique `order_id` and parsing both ISO and European slash dates. | Stated |
+| 14 | Step 2: Volatility-normalized CF (`IS/vol`), linear 1st-stage CF, `sub+red` CF, `gross_flow` CF, notional-weighted CF, Huber-robust CF | Judge rivals (CF family & weights) | `SKAG` 8.17-8.34%, `KATT` 3.14-3.27%, `OREN` 0.83-0.84% | **No** (0/6) | **No** (0 flips) | Covered 100% by stated bands; min margin 1.90 pp. | Valid route |
+| 15 | Step 2: Fixed square-root law (`delta=0.5`) 2SLS (levels & `IS/vol`), 2-step nonlinear GMM (`sub+red` & `abs_net`), 20-bin Wald (`c0=1.0`), Almgren-Chriss `sqrt(pov)+pov` CF | Judge strongest rivals / Box valid routes | 2SLS d=0.5: `SKAG` 8.09-8.10, `KATT` 3.12; GMM2: `SKAG` 8.23-8.33, `KATT` 3.21-3.26; Wald20: `SKAG` 8.09, `KATT` 3.14; AC sqrt+lin: `SKAG` 8.38, `KATT` 3.34 | **No** (0/6) | **No** (0 flips) | Covered 100% by stated bands; min margin 1.90 to 1.91 pp. | Valid route |
+| 16 | Step 2: Sleeve-specific CF, BUY/SELL separate CF, 2025-2026 only CF, 2026 only CF | Judge rivals (heterogeneity & window) | Sleeve-specific: `SKAG` 8.21, `KATT` 3.16; BUY/SELL: `SKAG` 8.33, `KATT` 3.27; 2025-26: `SKAG` 8.23, `KATT` 3.26; 2026: `SKAG` 8.25, `KATT` 3.31 | **No** (0/6) | **No** (0 flips) | Covered 100% by stated bands; min margin 1.90 to 1.91 pp. | Valid route |
+| 17 | Step 2: Unscaled additive Control Function (`IS = c0*s + Y*vol*pov^d + gamma*v_hat`, omitting `vol * v_hat`) | Judge first reading (literal Step-by-Step) | `c0=1.158, Y=0.425, d=0.494`; `SKAG` 7.43%, `KATT` 2.80%, all other 4 sleeves inside band | Yes (`SKAG` -0.26 pp below `[7.69, 8.52]`) | **No** (0 flips; minM 1.93 pp) | **Refuted by data (`t = -36.89`)**: structural error `std(e)` and toxicity slope scale strictly linearly with `daily_vol_bps` (`slope(e/vol on v_hat)` constant at `-0.10` across all 4 vol quartiles); omitting `vol * v_hat` induces heteroskedastic OVB (`t = -36.89`). Flagged under Fix to document `vol * v_hat` in Step-by-Step. | Refuted (data; Rule 6 Fix) |
+| 18 | Step 2: Equal-weight 2027 IS projection vs notional-weight, OR capping/splitting `POV_2027 > 1.0` | Choice point (weighting & ceiling) | EW proj: `SKAG` 4.44% (flips `SKAG`!); Cap POV<=1: `KATT` 2.72%, `SKAG` 8.02% (0 flips); Split >100% ADV: `KATT` 2.58%, `SKAG` 7.86% (0 flips) | Yes | **Yes** for EW proj; **No** for cap/split | **PINNED (Stated)**: Policy Sec. 2.2 explicitly pins "scaling each sleeve's historical parent execution order sizes proportionally from pilot capital to EUR 250.0 million, weighting implementation shortfall by 2027 traded order notional, and multiplying by the sleeve's planned 2027 annual two-way traded notional turnover". | Stated |
+| 19 | Step 2: Observational square-root NLS (`Y_ols ~ 0.08`) vs Linear-in-POV IV (`delta = 1.0`) | Box wrong approaches / Notes | Obs NLS: `SKAG` 3.25-3.31% (flips `SKAG`); Linear IV: `KATT` 8.02-8.69% (flips `KATT`) | Yes | **Yes** (flips) | **PINNED (Standard practice + Data)**: Obs NLS fails to instrument smart-router toxicity throttling (`corr(e_struct, vol*v_hat) = -0.62`, `F = 27,190`); linear `delta = 1.0` rejected at `t = -43.5` (`delta = 0.515 +/- 0.011`) and worse on 2026 F2 (`1.01` vs `0.62 bps`). | Refuted (data + practice) |
+| 20 | Step 3: De-censor mid-month recalled borrow fees (`HELD_FULL_MONTH` only, or `360 / days_billed` scaling) | Judge strongest rival (censoring treatment) | Full-month only: `BALT` 6.62%, M6 2.05%; Daily-360: `BALT` 6.71%, M6 2.06%; Joint Hinge 360: `BALT` 6.71%, M6 2.09%; LocalLin 360: `BALT` 6.82%, M6 2.09% | **No** (0/7) | **No** (0 flips) | Covered 100% by author's upward-asymmetric bands (`BALT` `[5.91, 6.95]`, `MEAN6` `[1.88, 2.11]`); min margin 1.84 to 1.89 pp. | Valid route |
+| 21 | Step 3: Probit recall, notional-weighted two-part, Joint quadratic/cubic hinge, Cubic spline, Local-linear kernel (`bw=1.5`), Isotonic regression, GBR (2 seeds), Exponential specialness curve, 2025-26 / 2026 only | Box valid route / Judge rivals | `BALT` 6.12% (Exp) to 6.53% (2026-only); `JYLL` 1.25% to 1.31%; `MEAN6` 1.90% to 2.03% | **No** (0/7) | **No** (0 flips) | Every single model family lands 100% inside all 6 sleeve bands AND `MEAN6` `[1.88, 2.11]`; 0 flips. | Valid route |
+| 22 | Step 3: Keep 140 duplicate invoices OR equal-weight 30 target stocks vs `short_weight` | Choice point (anomalies & weighting) | Dups: `BALT` 6.24%, M6 1.98%; Eq-wt stocks: `BALT` 6.11%, M6 1.96% | **No** (0/7) | **No** (0 flips) | Both pinned by Handbook Sec. 1.2 (dedup) and Policy Sec. 2.3 (weighted by target 2027 short-position notional); even unpinned they stay inside bands with 0 flips. | Stated |
+| 23 | Step 3: Double-count `nsc_pilot_short` in post-footprint utilization (`ex_nsc + pilot + target`) | Choice point (formula error) | `BALT` util 90.40% -> cost 8.28%, M6 2.34% | Yes (`BALT`, `MEAN6`) | **No** (0 flips) | **PINNED (Stated)**: Handbook Sec. 4 defines `market_borrowed_ex_nsc_eur_m` as "external market borrowed inventory excluding Nordhavn Systematic Capital"; Policy Sec. 2.3 evaluates total market demand including NSC's EUR 250M short demand (replacing pilot, not adding to it). | Stated |
+| 24 | Step 3: Fit curve on target-basket tickers only (dropping 15,120 `EUxxx` prime-broker rows) | Choice point (sample scope) | `BALT` 8.77%, M6 2.39% | Yes (`BALT`, `MEAN6`) | **No** (0 flips) | **Refuted by data**: target-basket tickers max out at 77.0% utilization (zero support in the 78%-95.5% specialness cliff), whereas all 21,600 invoices are from the firm's prime-broker book; even so, 0 flips. | Refuted (data) |
+| 25 | Step 3: Pilot utilization carry, invoice-only spline, flat-recall spline, or linear utilization OLS | Box wrong approaches / Notes | `BALT`: pilot 1.25%, inv-only 2.09%, flat-rec 2.15-2.21%, linear OLS 4.65% (all flip `BALT`!) | Yes | **Yes** (flips `BALT`) | **PINNED (Stated + Data)**: Policy Sec. 2.3 explicitly requires BOTH ongoing borrow fees AND forced recall buy-ins under post-deployment market utilization. Linear OLS is refuted by the sharp cliff above 78% (F3 MAE `2.97` vs `0.32 pp`). | Stated + Data |
+| 26 | **Simultaneous Cartesian cross-step stress test** (`15 S1 x 13 S2 x 14 S3 = 2,730` combos of independent judge defensible rivals) | Multi-step robustness | `OREN` [+7.12, +8.12], `KATT` [+6.66, +7.56], `JYLL` [+5.58, +6.50], `BALT` [+1.87, +3.62], `NORD` [+1.84, +2.72], `SKAG` [+0.81, +2.09] | **No** (0/42 individual) | **No** (0 / 2,730 flips) | Minimum clearance to 4.50% across all 2,730 combinations is **+0.882 pp** (`JYLL-QUAL` +1.08 pp above, `BALT-CAR` -0.88 pp below). | Robust |
+
+### 3. Convention Check (Part B Step 5)
+
+- **Scope (`PROPOSED_2027` vs `DRAFT_2026`, overhead exclusion)**: **Stated** (`NSC_Sleeve_Deployment_Policy_2027.pdf` Sections 1.1 and 1.2).
+- **Accounting identity, arithmetic gross return, proportional 250M order scaling & notional weighting, post-footprint total short financing including recalls**: **Stated** (`NSC_Sleeve_Deployment_Policy_2027.pdf` Sections 2, 2.1, 2.2, 2.3).
+- **Legacy crosswalk, date parsing (`DD/MM/YYYY`), deduplication per unique ID**: **Stated** (`NSC_Trading_Operations_Handbook_2026.pdf` Sections 1.1 and 1.2).
+- **120-month backtest evaluation window (`2017-01-31` to `2026-12-31`)**: **Stated** (`NSC_Trading_Operations_Handbook_2026.pdf` Section 2 and `sleeve_champion_registry_2026.csv`) and confirmed stationary in data.
+- **Step 2 heteroskedastic control function (`vol * v_hat`)**: **Forced** by data (`t = -36.89`, constant `-0.10` vol-normalized toxicity slope across all volatility quartiles), and corroborated by all consistent non-CF IV/GMM/Wald estimators landing inside the same bands; missing sentence in Step-by-Step flagged under Fix.
+- **Step 3 ongoing borrow fee censoring (raw invoiced vs de-censored 360-day / full-month)**: Both conventions are **admitted** by the author's upward-asymmetric bands (`BALT-CAR` `5.91% to 6.95%`, `MEAN6` `1.88% to 2.11%`) and produce identical launch calls.
+
+### 4. Prompt-Instruction Replay and Literally Named Population (Part B Step 6 & Rule 4)
+
+1. *"Should Nordhavn Systematic Capital approve any of its quantitative equity sleeves for EUR 250 million 2027 live deployment against the 4.50 percent net expected active return hurdle?"*
+   - Literal reading: Evaluate every proposed EUR 250M 2027 sleeve (`PROPOSED_2027` in `sleeve_deployment_plan_2027.xlsx`, excluding the 150M/120M `DRAFT_2026` rows per Policy Sec. 1.1) independently against the inclusive 4.50% hurdle and state which sleeves (if any) to approve. Author obeys literally; pricing the literally named population by the blocks' steps yields the exact golden call.
+2. *"Each sleeve's expected 2027 gross active return, execution cost, and short-leg financing cost in percent per year go into an Excel workbook alongside the launch calls."*
+   - Literal reading: Report all three annualized rate components (% per year) and launch calls for all six sleeves in an Excel workbook. Author obeys literally (`nsc_sleeve_deployment_review_2027.xlsx` summarized with all 18 rates, 6 net returns, bands, and calls).
+3. *"Our order-management system also loads a JSON deployment manifest carrying each sleeve's approval status and those three annual rate components."*
+   - Literal reading: Deliver a JSON manifest with each sleeve's approval status and the three annual rate components. Author obeys literally (`nsc_sleeve_deployment_manifest_2027.json` specified with those fields).
+
+### 5. Margin, Reproducibility (Seeds), Data Anomalies, and Giveaways
+
+- **Margin (Part B Step 7)**: Golden clearances to 4.50% are `+3.48 pp` (`OREN-VAL`), `+2.53 pp` (`KATT-VOL`), `+1.90 pp` (`JYLL-QUAL`), `-2.06 pp` (`BALT-CAR`), `-2.06 pp` (`NORD-MOM`), and `-3.56 pp` (`SKAG-REV`). Across all 2,730 simultaneous Cartesian combinations of 42 defensible independent rivals, zero sleeves cross 4.50%, and the tightest worst-case combination clears 4.50% by `+0.882 pp` (`BALT-CAR` max net +3.62%, `JYLL-QUAL` min net +5.58%). Neither a fail nor a thin margin.
+- **Reproducibility / Seeds (Part B Step 9)**: All three golden estimators (`eb_unb`, `CF_vol_quad`, `TP_allraw`) are 100% closed-form / deterministic (no random seed needed). One listed valid route in the Alternatives box (`V_S1_boot_mbb3`) uses a block bootstrap without stating a seed; testing three seeds (`42`, `101`, `2027`) on properly recentered / out-of-bag MBB3 and parametric MVN Winner's Curse Monte Carlo keeps every sleeve inside its band with 0 call flips. Stating the seed for `V_S1_boot_mbb3` is a `FIX_NOW` must-fix, not a fail.
+- **Data Anomalies (Part B Step 10)**: Every anomaly in the pack has an explicit documented policy in `NSC_Sleeve_Deployment_Policy_2027.pdf` or `NSC_Trading_Operations_Handbook_2026.pdf`: 2 `DRAFT_2026` rows (excluded), 3 overhead distractor files (excluded), 11,778 + 1,455 + 771 legacy `NSC-S1..S6` codes (crosswalked 1:1), 220 exact duplicate parent orders and 140 exact duplicate borrow invoices (deduplicated on primary ID), 7,585 European slash dates (`DD/MM/YYYY`, standardized to ISO), and 1,519 `RECALLED_MID_MONTH` invoices (1:1 join to recall notices). Zero missing values (`NaN = 0`) across all 10 CSV files.
+- **Giveaways (Part B Step 11)**: Clean. Automated scan of all 3 PDFs (via `pdfplumber`) and all 3 XLSX files (all sheets visible, zero comments, full XML inspection) found zero leaks of post-model golden figures or recommendations (the lone substring `'0.99'` in `historical_sleeve_cost_summary_2024_2026.xlsx` is `OREN-VAL`'s raw pilot borrow fee `0.994%`, unrelated to `NORD-MOM`'s 0.99% execution cost).
+
+---
+
+## Gates A to E Summary
+
+- **Gate A (Correctness)**: **PASS** (all 31 deciding figures and all cleaning counts reproduce to 0.00 pp; minor answer-block rebuildability and diagnostic-text items flagged under `FIX_NOW`).
+- **Gate B (Completeness & Action Vocabulary)**: **PASS** (every decisive rule, threshold, capital basis, formula, and action term - `Approve`, `Hold in Research`, all six sleeve IDs, `4.50`, `250`, `order-management`, `JSON` - appears verbatim in the shipped files; zero external dependencies).
+- **Gate C (Uniquely Forced & Margin Robustness)**: **PASS** (0 call flips across 42 independent rivals and 2,730 simultaneous Cartesian cross-step combinations; minimum Cartesian clearance +0.882 pp; all 42 consistent rivals fall 100% inside stated bands).
+- **Gate D (Analytical Hardness, Not Semantics)**: **PASS** (every call-flipping alternative fails on documented policy rules or verifiable statistical/econometric error, never on prompt semantics).
+- **Gate E (Prompt Unambiguous on Decision, Open on Method)**: **PASS** (decision, basis, units, hurdle, and deliverables are pinned; methodology is left completely open).
+
+---
+
+## Fix (Disposition: `FIX_NOW` - Answer Blocks Only)
+
+Where: **`solution` (`submission.md` only; zero edits to `prompt.txt` or `target.zip`)**.
+
+1. **Step-by-Step, Independent Step 2, item 3 (Rule 6 - rebuild on its own)**:
+   - Add the exact first-stage and second-stage Control Function specification so a reader reproduces `c0 = 0.883`, `Y = 0.501`, `delta = 0.515` without guessing: state that the first-stage `log(pov)` regression includes both linear and quadratic daily LP flow intensity (`abs(net_flow)/nav` and its square) alongside `log(adv)`, `log(daily_vol)`, and sleeve indicators, and that the second-stage arrival IS regression scales the toxicity control-function term by daily volatility (`gamma * daily_vol * v_hat`, or equivalently volatility-normalized `IS / daily_vol`), noting that omitting the `daily_vol` interaction is rejected in the data at `t = -36.89` (and attenuates `Y` to `0.425` / `SKAG-REV` to `7.43%`, still Hold).
+2. **Alternatives box, `V_S1_boot_mbb3` (Part B step 9 / Rule 3 - missing seed & centering rule)**:
+   - State the fixed random seed and exact recentering or out-of-bag Winner's Curse debiasing rule used for `V_S1_boot_mbb3` (e.g., out-of-bag or EB-recentered 3-month block bootstrap with fixed seed, distinguishing it from uncentered raw empirical plug-in bootstrap which treats estimation noise as true alpha dispersion).
+3. **Step-by-Step, Independent Step 3, item 4 & Combine (Rule 3 / Rule 6 - duplicated F3 figure & rounding/recall clarity)**:
+   - Inspect and correct or specify the duplicated `4.146 pp` cited for BOTH `pilot carry` and `early-kink over-penalty` in Step 3 item 4 (either correct a copy-paste error or define the exact early-kink over-penalty model that yields `4.146 pp`).
+   - Note explicitly that `flat pilot recall 2.15%` adds the six-sleeve mean pilot recall (`+0.055 pp` to `2.090%`; `BALT-CAR`'s own pilot recall adds `+0.122 pp` to `2.21%`), and add one parenthetical noting that Combine net figures (`JYLL-QUAL +6.40%`, `NORD-MOM +2.44%`) and `BALT-CAR` Step 3 (`2.09% + 4.15% = 6.25%`) reflect unrounded component arithmetic (`2.090% + 4.157% = 6.247%`).
+4. **Step-by-Step Step 2 item 4 vs Alternatives box (Rule 6 - cross-block diagnostic alignment)**:
+   - Clarify the label difference between `1.047 bps` (`linear-in-POV IV` in Step-by-Step Step 2 item 4) and `0.997 bps` (Alternatives box wrong approach 2) by naming which corresponds to Control Function `delta = 1.0` versus 2SLS `delta = 1.0`, and naming the 2026 high-flow exogenous bin basis used for F2.

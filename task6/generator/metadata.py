@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""task6/generator/metadata.py (Architecture 9): Write task6/metadata.json outside target/
+"""task6/generator/metadata.py (Architecture 11): Write task6/metadata.json outside target/
 with per-file source, pull date, license, distractor list, as_of, stated_inputs, and field_terms.
 Zero graded figures and zero method vocabulary (leak.py sweep 13 clean).
 """
@@ -15,122 +15,108 @@ import world as WD  # noqa: E402
 
 F = WD.FILES
 SOURCE = (
-    "Generated deterministically by the Kansai wafer fabrication operational process simulator "
-    "for Setouchi Precision Photonics K.K. (no external or public datasets)."
+    "Generated deterministically by the Italian regional turbine MRO and engine warranty pool "
+    "process simulator for Veltro AeroPropulsion S.p.A. (no external or public datasets)."
 )
-LIC = "proprietary, internal manufacturing quality simulation"
+LIC = "proprietary, internal engine reliability and warranty reserve planning simulation"
 
 
 def write_metadata():
     meta = {
         "as_of": WD.AS_OF,
         "decision": (
-            "2027 Automotive Grade-1 qualification status (Full Grade-1 Renewal vs Mandatory Line "
-            "Remediation) across Setouchi Precision Photonics K.K.'s Kansai wafer fabrication lines "
-            "under engineering quality standard SPP-QA-2027"
+            "2027 statutory engine warranty reserve funding and fleet-level reserve tier allocation "
+            "(Standard, Enhanced, Intensive) across Veltro AeroPropulsion S.p.A.'s seven Italian "
+            "regional operator fleets under Charter VAP-WRP-2027"
         ),
         "deliverables": [
-            "a single Excel workbook",
+            "a CSV summary",
+            "an accompanying Excel workbook",
         ],
         "distractor_files": [
-            F["dist_spend"],
-            F["dist_training"],
+            F["dist_fuel"],
+            F["dist_weather"],
+            F["dist_haulage"],
         ],
         "stated_inputs": [
             "2024", "2025", "2026", "2027",
-            "60", "60.0", "20", "20.0", "25", "25.0", "1000", "1,000",
+            "80", "80.0", "80.00", "130", "130.0", "130.00",
+            "220", "220,000", "50", "50,000", "325", "325,000",
+            "1.2", "2.6", "4.5", "20", "0.40", "2.2", "1.0", "1.3", "1000", "1,000",
         ],
         "field_terms": [
-            "ICP-MS", "wafer", "Kansai", "Grade-1", "ppm", "burn-in", "SCADA", "ESD", "SPP-QA-2027",
+            "NDI", "borescope", "AOG", "turboprop", "metallurgical", "spalling", "VAP-WRP-2027", "OEM",
         ],
         "files": {
-            F["standard_pdf"]: {
-                "covers": "Engineering quality standard SPP-QA-2027 defining 2027 Grade-1 qualification scope, ceiling, component definitions, and reporting requirements",
-                "pulled": "2026-11-18",
+            F["charter_pdf"]: {
+                "covers": "2027 Warranty Reserve Pool Charter VAP-WRP-2027 defining seven-fleet scope, statutory cost weights, tier cuts, lease-swap pool expiry, freeze status rules, and deliverables",
+                "pulled": "2026-11-17",
                 "source": SOURCE,
                 "license": LIC,
             },
-            F["closeout_docx"]: {
-                "covers": "Q4 2026 internal pre-audit data freeze and closeout memorandum from Quality Engineering",
-                "pulled": "2027-01-08",
-                "source": SOURCE,
-                "license": LIC,
-            },
-            F["assays"]: {
-                "covers": "2024 to 2026 central Kansai metrology laboratory ICP-MS replicate lot trace-impurity assay readings",
-                "pulled": "2027-01-07",
-                "source": SOURCE,
-                "license": LIC,
-            },
-            F["cal_log"]: {
-                "covers": "2024 to 2026 central metrology laboratory analyzer equipment maintenance and calibration service register",
-                "pulled": "2027-01-06",
-                "source": SOURCE,
-                "license": LIC,
-            },
-            F["roster"]: {
-                "covers": "2024 to 2026 sequential wafer fabrication production batch roster with product grade and wafer count",
-                "pulled": "2027-01-08",
-                "source": SOURCE,
-                "license": LIC,
-            },
-            F["visual_qc"]: {
-                "covers": "2024 to 2026 floor visual quality-control lot inspection outcomes keyed by batch identifier",
-                "pulled": "2027-01-09",
-                "source": SOURCE,
-                "license": LIC,
-            },
-            F["burnin_daily"]: {
-                "covers": "2024 to 2026 daily end-of-line burn-in stress tested lot counts and fault lot tallies by line",
-                "pulled": "2027-01-10",
-                "source": SOURCE,
-                "license": LIC,
-            },
-            F["load_hourly"]: {
-                "covers": "2024 to 2026 hourly facility SCADA equipment utilization load factors by fabrication line",
-                "pulled": "2027-01-11",
-                "source": SOURCE,
-                "license": LIC,
-            },
-            F["ambient_hourly"]: {
-                "covers": "2024 to 2026 hourly Kansai fabrication campus ambient temperature historian records",
-                "pulled": "2027-01-11",
-                "source": SOURCE,
-                "license": LIC,
-            },
-            F["prod_plan"]: {
-                "covers": "2027 production plan workbook carrying approved and draft product-grade mixes and campus crosswalk",
-                "pulled": "2026-12-19",
-                "source": SOURCE,
-                "license": LIC,
-            },
-            F["schedules"]: {
-                "covers": "2027 operating schedules workbook carrying hourly load profiles and daily lot throughput plans",
-                "pulled": "2026-12-22",
-                "source": SOURCE,
-                "license": LIC,
-            },
-            F["ref_ambient"]: {
-                "covers": "Kansai Reference Meteorological Year hourly ambient temperature profile by campus",
-                "pulled": "2026-11-26",
+            F["minutes_docx"]: {
+                "covers": "November 2026 Engine Warranty Reserve Committee minutes confirming OEM lease-swap expiry, teardown reference lab scope, and APPROVED_2027 operating plan approval",
+                "pulled": "2026-11-25",
                 "source": SOURCE,
                 "license": LIC,
             },
             F["crosswalk"]: {
-                "covers": "Master crosswalk mapping legacy Q1 2024 line codes, canonical Kansai line codes, site codes, and metrology hubs",
-                "pulled": "2026-10-29",
+                "covers": "Master crosswalk mapping legacy Q1 2024 maintenance-ERP fleet codes to canonical Italian operator fleet and OEM teardown lab identifiers",
+                "pulled": "2026-10-19",
                 "source": SOURCE,
                 "license": LIC,
             },
-            F["dist_spend"]: {
-                "covers": "2024 to 2026 monthly cleanroom consumables expenditure summary in JPY by fabrication campus",
+            F["oem_ref"]: {
+                "covers": "2024 to 2026 OEM teardown reference cell three-channel blade NDI readings paired with destructive metallurgical sectioning classifications",
                 "pulled": "2027-01-05",
                 "source": SOURCE,
                 "license": LIC,
             },
-            F["dist_training"]: {
-                "covers": "2026 annual cleanroom safety and ESD operator recertification register by fabrication line",
+            F["ndi_comm"]: {
+                "covers": "2024 to 2026 commercial operator fleet three-channel hot-section blade NDI telemetry extract by operating duty regime",
+                "pulled": "2027-01-06",
+                "source": SOURCE,
+                "license": LIC,
+            },
+            F["work_orders"]: {
+                "covers": "2024 to 2026 sequential shop maintenance work-order roster by operator fleet and engine module class",
+                "pulled": "2027-01-07",
+                "source": SOURCE,
+                "license": LIC,
+            },
+            F["audit_results"]: {
+                "covers": "2024 to 2026 floor borescope audit inspection outcomes keyed by work_order_id",
+                "pulled": "2027-01-08",
+                "source": SOURCE,
+                "license": LIC,
+            },
+            F["aog_ledger"]: {
+                "covers": "2024 to 2026 unscheduled AOG fault status and resolution ledger across all seven Italian regional operator fleets through the 31 December 2026 freeze",
+                "pulled": "2027-01-10",
+                "source": SOURCE,
+                "license": LIC,
+            },
+            F["plan_xlsx"]: {
+                "covers": "2027 fleet operating plan workbook carrying APPROVED_2027 and superseded DRAFT_2026 duty-regime mixes, module-class mixes, insured engine counts, and statutory exposure constants",
+                "pulled": "2026-12-17",
+                "source": SOURCE,
+                "license": LIC,
+            },
+            F["dist_fuel"]: {
+                "covers": "2024 to 2026 monthly Italian airport Jet-A1 fuel and synthetic turbine lubricant vendor index prices",
+                "pulled": "2027-01-03",
+                "source": SOURCE,
+                "license": LIC,
+            },
+            F["dist_weather"]: {
+                "covers": "2024 to 2026 daily airfield runway crosswind, relative humidity, and barometric pressure readings across the seven hubs",
                 "pulled": "2027-01-04",
+                "source": SOURCE,
+                "license": LIC,
+            },
+            F["dist_haulage"]: {
+                "covers": "2024 to 2026 historical air-ride heavy-haulage spare engine transport tariff and customs bond schedule workbook",
+                "pulled": "2026-12-22",
                 "source": SOURCE,
                 "license": LIC,
             },

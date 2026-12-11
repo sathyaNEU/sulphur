@@ -1,780 +1,466 @@
-"""Build golden deliverables for ag_task2 strictly from figures.json:
-1. steiermark_active_enterprise_register_2027.csv (Central Register Portal upload, STMK-REG-2027 Sec 5.1)
-2. steiermark_register_conformation_2027.xlsx (7-tab live-formula workbook with comparison bar chart)
-3. steiermark_grant_tier_briefing_2027.pptx (5-slide widescreen executive briefing deck opening on the call)
+#!/usr/bin/env python3
+"""Build golden deliverables for ag_task2 v2:
+  1. fmsro_2027_municipal_register_conformed.csv
+  2. fmsro_2027_register_allocation_model.xlsx (linked 7-tab live-formula workbook + chart)
+Normalized via postprocess.normalize_ooxml with distinct Europe/Helsinki timestamps <= 2026-12-31.
 """
 import csv
-import io
+import datetime as dt
+import json
 import os
+import shutil
+import sys
+from zoneinfo import ZoneInfo
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import openpyxl
 from openpyxl.chart import BarChart, Reference
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
-from pptx import Presentation
-from pptx.dml.color import RGBColor
-from pptx.enum.shapes import MSO_SHAPE
-from pptx.enum.text import PP_ALIGN
-from pptx.util import Inches, Pt
+from openpyxl.utils import get_column_letter
 
-FILES = {
-    "csv": "steiermark_active_enterprise_register_2027.csv",
-    "wb": "steiermark_register_conformation_2027.xlsx",
-    "pptx": "steiermark_grant_tier_briefing_2027.pptx",
-}
+HERE = os.path.dirname(os.path.abspath(__file__))
+TASK_DIR = os.path.dirname(HERE)
+REPO = os.path.dirname(TASK_DIR)
+sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "reduce-house-fixes", "scripts", "writers"))
 
-NAVY = "1B365D"
-SLATE = "2E5266"
-ICE = "EDF2F7"
+import postprocess  # noqa: E402
+
+ORG = "Finnish Municipal Statistics and Register Office"
+HELSINKI = ZoneInfo("Europe/Helsinki")
+FIGURES_PATH = os.path.join(HERE, "figures.json")
+GOLDEN_DIR = os.path.join(TASK_DIR, "golden")
+GOLDEN_ZIP = os.path.join(TASK_DIR, "golden.zip")
+CSV_NAME = "fmsro_2027_municipal_register_conformed.csv"
+XLSX_NAME = "fmsro_2027_register_allocation_model.xlsx"
+
+NAVY = "102A43"
+SLATE = "486581"
+ICE = "E6EEF5"
+ZEBRA = "F8FAFC"
 GREEN_BG = "E6F4EA"
-AMBER_BG = "FEF7E0"
-ROSE_BG = "FCE8E6"
-BORDER_GRAY = "CBD5E1"
+GREEN_FG = "137333"
+AMBER_BG = "FEF3C7"
+AMBER_FG = "92400E"
+RED_BG = "FEE2E2"
+RED_FG = "991B1B"
+BORDER_CLR = "CBD5E1"
+
+THIN = Side(style="thin", color=BORDER_CLR)
+MED_NAVY = Side(style="medium", color=NAVY)
+BOX = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
+TOT_BORDER = Border(top=THIN, bottom=MED_NAVY, left=THIN, right=THIN)
+
+INST_GROUPS = ("HEALTH_WELFARE", "EDUCATION_RESEARCH", "MUNICIPAL_ADMIN", "PUBLIC_UTILITIES")
 
 
-def _thin_border():
-    s = Side(style="thin", color=BORDER_GRAY)
-    return Border(left=s, right=s, top=s, bottom=s)
+def _font(size=10, bold=False, italic=False, color="111827"):
+    return Font(name="Calibri", size=size, bold=bold, italic=italic, color=color)
 
 
-def _style_table(ws, hdr_row, max_row, max_col, widths):
-    hdr_fill = PatternFill("solid", fgColor=NAVY)
-    hdr_font = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
-    body_font = Font(name="Calibri", size=10, color="111827")
-    zebra = PatternFill("solid", fgColor="F8FAFC")
-    bdr = _thin_border()
-    for c in range(1, max_col + 1):
-        cell = ws.cell(row=hdr_row, column=c)
-        cell.fill = hdr_fill
-        cell.font = hdr_font
-        cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
-        cell.border = bdr
-    ws.row_dimensions[hdr_row].height = 24
-    for r in range(hdr_row + 1, max_row + 1):
-        for c in range(1, max_col + 1):
-            cell = ws.cell(row=r, column=c)
-            if cell.font is None or cell.font.name != "Calibri":
-                cell.font = body_font
-            cell.border = bdr
-            if (r - hdr_row) % 2 == 0 and cell.fill.fill_type is None:
-                cell.fill = zebra
-    for idx, w in enumerate(widths, 1):
-        ws.column_dimensions[openpyxl.utils.get_column_letter(idx)].width = w
+def _setup_sheet(ws, title, subtitle):
     ws.views.sheetView[0].showGridLines = True
+    ws["A1"] = title
+    ws["A1"].font = _font(13, bold=True, color=NAVY)
+    ws["A2"] = subtitle
+    ws["A2"].font = _font(9.5, italic=True, color=SLATE)
+    ws.row_dimensions[1].height = 22
+    ws.row_dimensions[2].height = 17
+    ws.page_setup.orientation = ws.ORIENTATION_LANDSCAPE
+    ws.page_setup.paperSize = ws.PAPERSIZE_A4
+    ws.sheet_properties.pageSetUpPr.fitToPage = True
+    ws.page_setup.fitToWidth = 1
+    ws.page_setup.fitToHeight = 0
 
 
-def _write_csv(out_dir, fig):
-    cols = [
-        "district_id",
-        "surviving_registered_2027",
-        "true_duplicates_removed",
-        "reactivated_enterprises_2027",
-        "official_active_enterprises_2027",
-        "count_band_low",
-        "count_band_high",
-        "grant_tier",
-    ]
-    path = os.path.join(out_dir, FILES["csv"])
-    with open(path, "w", newline="", encoding="utf-8") as f:
+def _write_header(ws, row_idx, headers, bg=NAVY, start_col=1):
+    fill = PatternFill("solid", fgColor=bg)
+    for off, h in enumerate(headers):
+        c = ws.cell(row=row_idx, column=start_col + off, value=h)
+        c.fill = fill
+        c.font = _font(9.5, bold=True, color="FFFFFF")
+        c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+        c.border = BOX
+    ws.row_dimensions[row_idx].height = 28
+
+
+def _style_merged(ws, row_idx, c1, c2, value, font, fill=None, align=None, border=BOX):
+    if c2 > c1:
+        ws.merge_cells(start_row=row_idx, start_column=c1, end_row=row_idx, end_column=c2)
+    for col in range(c1, c2 + 1):
+        cell = ws.cell(row=row_idx, column=col)
+        if fill is not None:
+            cell.fill = fill
+        cell.border = border
+    top = ws.cell(row=row_idx, column=c1, value=value)
+    top.font = font
+    if align is not None:
+        top.alignment = align
+    return top
+
+
+def _set_widths(ws, widths):
+    for ci, w in enumerate(widths, start=1):
+        ws.column_dimensions[get_column_letter(ci)].width = w
+
+
+def _write_csv(fig):
+    order = fig["ranked_districts"]
+    ds = fig["districts"]
+    path = os.path.join(GOLDEN_DIR, CSV_NAME)
+    with open(path, "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f)
-        w.writerow(cols)
-        for r in fig["district_rows"]:
+        w.writerow([
+            "rank", "district_code", "district_name",
+            "e1_corporate_payroll_k_fte", "e2_micro_enterprise_k_fte", "e3_public_core_k_fte",
+            "total_active_employment_k_fte", "equalization_share_pct", "equalization_allocation_eur_m",
+            "statutory_grant_tier",
+        ])
+        for r in order:
+            rec = ds[r]
             w.writerow([
-                r["district_id"],
-                r["surviving_registered_2027"],
-                r["true_duplicates_removed"],
-                r["reactivated_enterprises_2027"],
-                r["official_active_enterprises_2027"],
-                r["count_band_low"],
-                r["count_band_high"],
-                r["grant_tier"],
+                rec["rank"], r, rec["district_name"],
+                f"{rec['e1_corp_k']:.4f}", f"{rec['e2_micro_k']:.4f}", f"{rec['e3_public_k']:.4f}",
+                f"{rec['total_active_k']:.4f}", f"{rec['fund_share_pct']:.4f}", f"{rec['fund_alloc_eur_m']:.4f}",
+                rec["grant_tier"],
             ])
+    return path
 
 
-def _write_xlsx(out_dir, fig):
+def _write_xlsx(fig):
     wb = openpyxl.Workbook()
-    title_font = Font(name="Calibri", size=14, bold=True, color=NAVY)
-    sub_font = Font(name="Calibri", size=10, italic=True, color="475569")
-    sec_font = Font(name="Calibri", size=11, bold=True, color=NAVY)
-    bold_font = Font(name="Calibri", size=10, bold=True, color="111827")
-    tot_fill = PatternFill("solid", fgColor=ICE)
-
-    # Tab 1: Executive_Summary (live formulas linking to District_Register_2027)
-    ws = wb.active
-    ws.title = "Executive_Summary"
-    ws["A1"] = "Landesamt Steiermark-Nord - 2027 Official Active Enterprise Register & Municipal Grant Tiers"
-    ws["A1"].font = title_font
-    ws["A2"] = f"Standard STMK-REG-2027 Conformation | Reference Cut-Off: {fig['as_of']} | 7 Statistical Districts"
-    ws["A2"].font = sub_font
-
-    ws["A4"] = "Regional Control Metric"
-    ws["B4"] = "2027 Official Count"
-    ws["C4"] = "Honest Band Low"
-    ws["D4"] = "Honest Band High"
-    ws["E4"] = "Standard Reference / Formula Basis"
-    kpis = [
-        ("Total Official Active Enterprises (E_total)", "=District_Register_2027!F12",
-         fig["total_band"][0], fig["total_band"][1], "STMK-REG-2027 Sec 2.0 (All 7 districts)"),
-        ("Expansion Grant Tier Subtotal (>= 10,000)", '=SUMIF(District_Register_2027!I5:I11,"Expansion Grant Tier",District_Register_2027!F5:F11)',
-         fig["expansion_band"][0], fig["expansion_band"][1], "LIEZ-EN, GRAZ-ST, LEOB-MT"),
-        ("Net Deduplicated Survivors (C1 - C2)", "=District_Register_2027!C12-District_Register_2027!D12",
-         fig["net_dedup_band"][0], fig["net_dedup_band"][1], "Surviving Registered less True Duplicates"),
-        ("Component 1: Surviving Registered Enterprises (C1)", "=District_Register_2027!C12",
-         fig["c1_band"][0], fig["c1_band"][1], "S1 District visibility + Weibull age survival + 2027 entries"),
-        ("Component 2: True Cross-Register Duplicates Removed (C2)", "=District_Register_2027!D12",
-         fig["c2_band"][0], fig["c2_band"][1], "S2 Keyed FB_NR + district x park conflict-marker inversion"),
-        ("Component 3: Expected 2027 Dormant Reactivations (C3)", "=District_Register_2027!E12",
-         fig["c3_band"][0], fig["c3_band"][1], "S3 Longitudinal logistic hazard on 2027 macro outlook"),
-    ]
-    for idx, row in enumerate(kpis, 5):
-        for c_i, val in enumerate(row, 1):
-            ws.cell(row=idx, column=c_i, value=val)
-        for c_i in (2, 3, 4):
-            ws.cell(row=idx, column=c_i).number_format = "#,##0"
-        ws.cell(row=idx, column=1).font = bold_font
-        ws.cell(row=idx, column=2).font = bold_font
-    _style_table(ws, 4, 10, 5, [48, 20, 18, 18, 48])
-
-    ws["A12"] = "2027 Municipal Economic Grant Tier Summary"
-    ws["A12"].font = sec_font
-    ws.append([])
-    headers_t = ["District ID", "District Territory", "Official Active 2027", "Band Low", "Band High", "Grant Tier",
-                 "Expansion Threshold", "Maintenance Threshold"]
-    for c_i, h in enumerate(headers_t, 1):
-        ws.cell(row=13, column=c_i, value=h)
-    for i, r in enumerate(fig["district_rows"]):
-        rr = 14 + i
-        src_r = 5 + i
-        ws.cell(row=rr, column=1, value=f"=District_Register_2027!A{src_r}")
-        ws.cell(row=rr, column=2, value=f"=District_Register_2027!B{src_r}")
-        ws.cell(row=rr, column=3, value=f"=District_Register_2027!F{src_r}")
-        ws.cell(row=rr, column=4, value=f"=District_Register_2027!G{src_r}")
-        ws.cell(row=rr, column=5, value=f"=District_Register_2027!H{src_r}")
-        ws.cell(row=rr, column=6, value=f"=District_Register_2027!I{src_r}")
-        ws.cell(row=rr, column=7, value=10000)
-        ws.cell(row=rr, column=8, value=7000)
-        for c_i in (3, 4, 5, 7, 8):
-            ws.cell(row=rr, column=c_i).number_format = "#,##0"
-        tier_fill = GREEN_BG if r["grant_tier"].startswith("Expansion") else (
-            AMBER_BG if r["grant_tier"].startswith("Maintenance") else ROSE_BG
-        )
-        ws.cell(row=rr, column=6).fill = PatternFill("solid", fgColor=tier_fill)
-        ws.cell(row=rr, column=6).font = bold_font
-    _style_table(ws, 13, 20, 8, [14, 30, 20, 14, 14, 24, 20, 22])
-
-    # Comparison BarChart on Executive_Summary
-    chart = BarChart()
-    chart.type = "col"
-    chart.style = 10
-    chart.title = "2027 Official Active Enterprises by Styrian District"
-    chart.y_axis.title = "Active Enterprises"
-    chart.x_axis.title = "Statistical District"
-    data_ref = Reference(ws, min_col=3, max_col=3, min_row=13, max_row=20)
-    cats_ref = Reference(ws, min_col=1, min_row=14, max_row=20)
-    chart.add_data(data_ref, titles_from_data=True)
-    chart.set_categories(cats_ref)
-    chart.legend = None
-    chart.width = 18.5
-    chart.height = 10.0
-    ws.add_chart(chart, "A22")
-    ws.freeze_panes = "A5"
-
-    # Tab 2: District_Register_2027 (full reconciled register table with live identity & tier IF formulas)
-    ws2 = wb.create_sheet("District_Register_2027")
-    ws2["A1"] = "2027 Conformed Active Enterprise Register by Styrian Statistical District"
-    ws2["A1"].font = title_font
-    ws2["A2"] = "Identity: E_d = N_surv_2027 - Delta_true_dup + R_react_2027 | Tiers: >=10,000 Expansion, 7,000-9,999 Maintenance, <7,000 Consolidation"
-    ws2["A2"].font = sub_font
-    h2 = [
-        "District ID", "District Territory", "Surviving Registered 2027 (N_surv)",
-        "True Duplicates Removed (Delta_dup)", "Reactivated Enterprises 2027 (R_react)",
-        "Official Active Enterprises 2027 (E_d)", "Honest Band Low", "Honest Band High", "2027 Grant Tier",
-        "Raw 2026 Active Court Filings", "2027 New Incorporations",
-    ]
-    for c_i, h in enumerate(h2, 1):
-        ws2.cell(row=4, column=c_i, value=h)
-    for idx, r in enumerate(fig["district_rows"], 5):
-        ws2.cell(row=idx, column=1, value=r["district_id"])
-        ws2.cell(row=idx, column=2, value=r["district_name"])
-        ws2.cell(row=idx, column=3, value=r["surviving_registered_2027"])
-        ws2.cell(row=idx, column=4, value=r["true_duplicates_removed"])
-        ws2.cell(row=idx, column=5, value=r["reactivated_enterprises_2027"])
-        ws2.cell(row=idx, column=6, value=f"=C{idx}-D{idx}+E{idx}")
-        ws2.cell(row=idx, column=7, value=r["count_band_low"])
-        ws2.cell(row=idx, column=8, value=r["count_band_high"])
-        ws2.cell(row=idx, column=9, value=f'=IF(F{idx}>=10000,"Expansion Grant Tier",IF(F{idx}>=7000,"Maintenance Grant Tier","Consolidation Grant Tier"))')
-        ws2.cell(row=idx, column=10, value=r["raw_court_active_2026"])
-        ws2.cell(row=idx, column=11, value=r["new_incorporations_2027"])
-        for c_i in (3, 4, 5, 6, 7, 8, 10, 11):
-            ws2.cell(row=idx, column=c_i).number_format = "#,##0"
-    # Total Row 12
-    ws2.cell(row=12, column=1, value="TOTAL")
-    ws2.cell(row=12, column=2, value="Landesamt Steiermark-Nord (7 Districts)")
-    for c_i, col in [(3, "C"), (4, "D"), (5, "E"), (6, "F"), (10, "J"), (11, "K")]:
-        ws2.cell(row=12, column=c_i, value=f"=SUM({col}5:{col}11)")
-        ws2.cell(row=12, column=c_i).number_format = "#,##0"
-    ws2.cell(row=12, column=7, value=fig["total_band"][0]).number_format = "#,##0"
-    ws2.cell(row=12, column=8, value=fig["total_band"][1]).number_format = "#,##0"
-    ws2.cell(row=12, column=9, value="3 Expansion / 3 Maintenance / 1 Consolidation")
-    for c_i in range(1, 12):
-        ws2.cell(row=12, column=c_i).fill = tot_fill
-        ws2.cell(row=12, column=c_i).font = bold_font
-    _style_table(ws2, 4, 12, 11, [14, 30, 22, 22, 22, 24, 16, 16, 26, 20, 18])
-    ws2.freeze_panes = "C5"
-
-    # Tab 3: S1_Visibility_Survival
-    ws3 = wb.create_sheet("S1_Visibility_Survival")
-    ws3["A1"] = "S1: Area-Frame Field Canvass Visibility Intercept & Weibull Age-Cohort Survival Fits"
-    ws3["A1"].font = title_font
-    h3 = ["District ID", "Fitted Field Visibility (v_d)", "Weibull Scale Hazard (lambda_d)", "Weibull Shape (gamma_d)",
-          "Raw Active Court 2026", "Projected 2027 New Entries", "2027 Surviving Registered (N_surv)"]
-    for c_i, h in enumerate(h3, 1):
-        ws3.cell(row=3, column=c_i, value=h)
-    for idx, r in enumerate(fig["district_rows"], 4):
-        d = r["district_id"]
-        sp = fig["s1_params"][d]
-        ws3.cell(row=idx, column=1, value=d)
-        ws3.cell(row=idx, column=2, value=sp["v_vis"]).number_format = "0.0%"
-        ws3.cell(row=idx, column=3, value=sp["lam"]).number_format = "0.0000"
-        ws3.cell(row=idx, column=4, value=sp["gam"]).number_format = "0.0000"
-        ws3.cell(row=idx, column=5, value=r["raw_court_active_2026"]).number_format = "#,##0"
-        ws3.cell(row=idx, column=6, value=r["new_incorporations_2027"]).number_format = "#,##0"
-        ws3.cell(row=idx, column=7, value=r["surviving_registered_2027"]).number_format = "#,##0"
-    ws3.cell(row=11, column=1, value="TOTAL").font = bold_font
-    ws3.cell(row=11, column=5, value="=SUM(E4:E10)").number_format = "#,##0"
-    ws3.cell(row=11, column=6, value="=SUM(F4:F10)").number_format = "#,##0"
-    ws3.cell(row=11, column=7, value="=SUM(G4:G10)").number_format = "#,##0"
-    for c_i in range(1, 8):
-        ws3.cell(row=11, column=c_i).fill = tot_fill
-        ws3.cell(row=11, column=c_i).font = bold_font
-    _style_table(ws3, 3, 11, 7, [14, 24, 26, 22, 22, 24, 28])
-
-    # Tab 4: S2_Linkage_Inversion
-    ws4 = wb.create_sheet("S2_Linkage_Inversion")
-    ws4["A1"] = "S2: Stratified District x Industrial-Park Conflict-Marker Inversion"
-    ws4["A1"].font = title_font
-    ws4["A2"] = f"Verified FB_NR Clerical Conflict Baseline (eps_hat) = {fig['s2_params']['eps_hat'] * 100.0:.2f}% ({fig['pack_stats']['verified_fbnr_conflicts']} of {fig['pack_stats']['verified_fbnr_rows']} verified pairs)"
-    ws4["A2"].font = sub_font
-    h4 = ["District ID", "Industrial Park Zone", "Candidate Conflict Rate (c_obs)", "Random Baseline (c_rand)",
-          "Inverted True-Dup Share (pi_hat)", "District Total True Duplicates Removed"]
-    for c_i, h in enumerate(h4, 1):
-        ws4.cell(row=4, column=c_i, value=h)
-    r_i = 5
-    for r in fig["district_rows"]:
-        d = r["district_id"]
-        for st in ("PARK", "NON_PARK"):
-            sv = fig["s2_params"]["strata"][d][st]
-            ws4.cell(row=r_i, column=1, value=d)
-            ws4.cell(row=r_i, column=2, value=st)
-            ws4.cell(row=r_i, column=3, value=sv["c_obs"]).number_format = "0.0%"
-            ws4.cell(row=r_i, column=4, value=sv["c_rand"]).number_format = "0.0%"
-            ws4.cell(row=r_i, column=5, value=sv["pi_hat"]).number_format = "0.0%"
-            ws4.cell(row=r_i, column=6, value=r["true_duplicates_removed"] if st == "PARK" else None)
-            if st == "PARK":
-                ws4.cell(row=r_i, column=6).number_format = "#,##0"
-            r_i += 1
-    ws4.cell(row=r_i, column=1, value="TOTAL")
-    ws4.cell(row=r_i, column=6, value=f"=SUM(F5:F{r_i - 1})").number_format = "#,##0"
-    for c_i in range(1, 7):
-        ws4.cell(row=r_i, column=c_i).fill = tot_fill
-        ws4.cell(row=r_i, column=c_i).font = bold_font
-    _style_table(ws4, 4, r_i, 6, [14, 22, 26, 24, 26, 30])
-
-    # Tab 5: S3_Dormant_Reactivation
-    ws5 = wb.create_sheet("S3_Dormant_Reactivation")
-    ws5["A1"] = "S3: Longitudinal Dormant Payroll Reactivation Logistic Model (2022-2025 -> 2027)"
-    ws5["A1"].font = title_font
-    h5 = ["Model Coefficient", "Fitted Value (Log-Odds)"]
-    for c_i, h in enumerate(h5, 1):
-        ws5.cell(row=3, column=c_i, value=h)
-    coef_rows = [
-        ("Intercept (Base: ALPINE_TOURISM)", fig["s3_params"]["intercept"]),
-        ("Sector: CONSTRUCTION vs ALPINE_TOURISM", fig["s3_params"]["sec_construction"]),
-        ("Sector: MANUFACTURING vs ALPINE_TOURISM", fig["s3_params"]["sec_manufacturing"]),
-        ("Sector: RETAIL_SERVICES vs ALPINE_TOURISM", fig["s3_params"]["sec_retail_services"]),
-        ("Prior Reactivation Spells (count)", fig["s3_params"]["prior_spells"]),
-        ("Log(1 + Dormancy Quarters)", fig["s3_params"]["log1p_dormancy_q"]),
-        ("District Macro Demand Growth Index", fig["s3_params"]["macro_demand_idx"]),
-    ]
-    for idx, (lbl, val) in enumerate(coef_rows, 4):
-        ws5.cell(row=idx, column=1, value=lbl)
-        ws5.cell(row=idx, column=2, value=val).number_format = "0.0000"
-    _style_table(ws5, 3, 10, 2, [42, 24])
-
-    ws5["A12"] = "District 2027 Expected Reactivations"
-    ws5["A12"].font = sec_font
-    for c_i, h in enumerate(["District ID", "2027 Macro Demand Growth", "2027 Expected Reactivations"], 1):
-        ws5.cell(row=13, column=c_i, value=h)
-    for idx, r in enumerate(fig["district_rows"], 14):
-        ws5.cell(row=idx, column=1, value=r["district_id"])
-        ws5.cell(row=idx, column=2, value=r["macro_demand_2027"]).number_format = "0.00"
-        ws5.cell(row=idx, column=3, value=r["reactivated_enterprises_2027"]).number_format = "#,##0"
-    ws5.cell(row=21, column=1, value="TOTAL")
-    ws5.cell(row=21, column=3, value="=SUM(C14:C20)").number_format = "#,##0"
-    for c_i in range(1, 4):
-        ws5.cell(row=21, column=c_i).fill = tot_fill
-        ws5.cell(row=21, column=c_i).font = bold_font
-    _style_table(ws5, 13, 21, 3, [42, 24, 28])
-
-    # Tab 6: Falsification_Variants
-    ws6 = wb.create_sheet("Falsification_Variants")
-    ws6["A1"] = "2026 Native-Unit Falsification Diagnostics (F1-F3) & 15 Honest Estimation Variants"
-    ws6["A1"].font = title_font
-    hf = ["Route", "F1 Canvass Age RMSE (pp)", "F2 Park Conflict RMSE (pp)", "F3 Spell Calibration RMSE (pp)",
-          "Composite Error Ratio"]
-    for c_i, h in enumerate(hf, 1):
-        ws6.cell(row=3, column=c_i, value=h)
-    for idx, rk in enumerate(["golden", "cutoff", "rigorous", "direct", "over_all"], 4):
-        fv = fig["falsification"][rk]
-        ws6.cell(row=idx, column=1, value=rk)
-        ws6.cell(row=idx, column=2, value=fv["f1_pp"]).number_format = "0.00"
-        ws6.cell(row=idx, column=3, value=fv["f2_pp"]).number_format = "0.00"
-        ws6.cell(row=idx, column=4, value=fv["f3_pp"]).number_format = "0.00"
-        ws6.cell(row=idx, column=5, value=fv["composite"]).number_format = "0.00\"x\""
-    _style_table(ws6, 3, 8, 5, [28, 24, 24, 26, 20])
-
-    ws6["A10"] = "15 Honest Blind Estimation Variants (100% Preserve Exact 7-District Grant Tier Call)"
-    ws6["A10"].font = sec_font
-    hv = ["Variant Name", "C1 Surviving", "C2 Duplicates", "C3 Reactivated", "Total Active", "Exact Call Match"]
-    for c_i, h in enumerate(hv, 1):
-        ws6.cell(row=11, column=c_i, value=h)
-    for idx, v in enumerate(fig["variants"], 12):
-        ws6.cell(row=idx, column=1, value=v["name"])
-        ws6.cell(row=idx, column=2, value=v["c1"]).number_format = "#,##0"
-        ws6.cell(row=idx, column=3, value=v["c2"]).number_format = "#,##0"
-        ws6.cell(row=idx, column=4, value=v["c3"]).number_format = "#,##0"
-        ws6.cell(row=idx, column=5, value=v["total_active"]).number_format = "#,##0"
-        ws6.cell(row=idx, column=6, value="YES" if v["answer"] == fig["tier_call"] else "NO")
-    _style_table(ws6, 11, 11 + len(fig["variants"]), 6, [28, 16, 16, 16, 16, 18])
-
-    # Tab 7: Route_Comparison
-    ws7 = wb.create_sheet("Route_Comparison")
-    ws7["A1"] = "Comparison of Conformed Golden Register Against Shortcut & Over-Correction Routes"
-    ws7["A1"].font = title_font
-    hr = ["District ID", "Golden Official", "Direct Canvass", "Rigorous Standard", "Cutoff Route", "Generous Over-Corr",
-          "Hedge Blend", "S1 Lost Only", "S2 Lost Only", "S3 Lost Only"]
-    for c_i, h in enumerate(hr, 1):
-        ws7.cell(row=3, column=c_i, value=h)
-    rt = fig["routes"]
-    for idx, r in enumerate(fig["district_rows"], 4):
-        d = r["district_id"]
-        vals = [
-            d, r["official_active_enterprises_2027"], rt["direct"]["members"][d], rt["rigorous"]["members"][d],
-            rt["cutoff"]["members"][d], rt["generous"]["members"][d], rt["hedge"]["members"][d],
-            rt["S1_lost"]["members"][d], rt["S2_lost"]["members"][d], rt["S3_lost"]["members"][d],
-        ]
-        for c_i, v in enumerate(vals, 1):
-            ws7.cell(row=idx, column=c_i, value=v)
-            if c_i > 1:
-                ws7.cell(row=idx, column=c_i).number_format = "#,##0"
-    ws7.cell(row=11, column=1, value="TOTAL")
-    for c_i in range(2, 11):
-        col = openpyxl.utils.get_column_letter(c_i)
-        ws7.cell(row=11, column=c_i, value=f"=SUM({col}4:{col}10)").number_format = "#,##0"
-    for c_i in range(1, 11):
-        ws7.cell(row=11, column=c_i).fill = tot_fill
-        ws7.cell(row=11, column=c_i).font = bold_font
-    _style_table(ws7, 3, 11, 10, [14, 16, 16, 18, 16, 18, 14, 14, 14, 14])
-
-    wb.save(os.path.join(out_dir, FILES["wb"]))
-
-
-def _render_district_chart_png(fig):
-    rows = fig["district_rows"]
-    labels = [r["district_id"] for r in rows]
-    vals = [r["official_active_enterprises_2027"] for r in rows]
-    lo = [r["official_active_enterprises_2027"] - r["count_band_low"] for r in rows]
-    hi = [r["count_band_high"] - r["official_active_enterprises_2027"] for r in rows]
-    cols = ["#1B5E20" if v >= 10000 else ("#B45309" if v >= 7000 else "#991B1B") for v in vals]
-
-    fig_m, ax = plt.subplots(figsize=(7.6, 4.3), dpi=180)
-    x = range(len(labels))
-    bars = ax.bar(x, vals, color=cols, width=0.58, edgecolor="#1E293B", linewidth=0.6, zorder=3)
-    ax.errorbar(x, vals, yerr=[lo, hi], fmt="none", ecolor="#0F172A", elinewidth=1.4, capsize=4, zorder=4)
-    ax.axhline(10000, color="#1B5E20", linestyle="--", linewidth=1.2, label="Expansion Tier (>= 10,000)")
-    ax.axhline(7000, color="#B45309", linestyle=":", linewidth=1.2, label="Maintenance Tier (>= 7,000)")
-    for b, v in zip(bars, vals):
-        ax.text(b.get_x() + b.get_width() / 2.0, v + 420, f"{v:,}", ha="center", va="bottom",
-                fontsize=8.5, fontweight="bold", color="#0F172A")
-    ax.set_xticks(list(x))
-    ax.set_xticklabels(labels, fontsize=9, fontweight="bold")
-    ax.set_ylabel("2027 Official Active Enterprises", fontsize=9.5, fontweight="bold")
-    ax.set_ylim(0, 13600)
-    ax.grid(axis="y", linestyle="-", alpha=0.25, zorder=0)
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
-    ax.legend(loc="upper right", frameon=True, fontsize=8.2)
-    plt.tight_layout()
-    buf = io.BytesIO()
-    fig_m.savefig(buf, format="png", dpi=180)
-    plt.close(fig_m)
-    buf.seek(0)
-    return buf
-
-
-def _add_header_bar(slide, title_text, sub_text):
-    bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(1.05))
-    bar.fill.solid()
-    bar.fill.fore_color.rgb = RGBColor(0x1B, 0x36, 0x5D)
-    bar.line.fill.background()
-
-    tb = slide.shapes.add_textbox(Inches(0.55), Inches(0.14), Inches(12.2), Inches(0.5))
-    tf = tb.text_frame
-    tf.word_wrap = True
-    p = tf.paragraphs[0]
-    p.text = title_text
-    p.font.name = "Calibri"
-    p.font.size = Pt(22)
-    p.font.bold = True
-    p.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
-
-    tb2 = slide.shapes.add_textbox(Inches(0.55), Inches(0.64), Inches(12.2), Inches(0.32))
-    p2 = tb2.text_frame.paragraphs[0]
-    p2.text = sub_text
-    p2.font.name = "Calibri"
-    p2.font.size = Pt(11)
-    p2.font.color.rgb = RGBColor(0xCB, 0xD5, 0xE1)
-
-
-def _add_kpi_card(slide, left, top, width, height, label, value, sub, accent_rgb):
-    card = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, left, top, width, height)
-    card.fill.solid()
-    card.fill.fore_color.rgb = RGBColor(0xF8, 0xFA, 0xFC)
-    card.line.color.rgb = accent_rgb
-    card.line.width = Pt(1.5)
-
-    tb = slide.shapes.add_textbox(left + Inches(0.18), top + Inches(0.12), width - Inches(0.36), height - Inches(0.24))
-    tf = tb.text_frame
-    tf.word_wrap = True
-    p1 = tf.paragraphs[0]
-    p1.text = label
-    p1.font.name = "Calibri"
-    p1.font.size = Pt(10.5)
-    p1.font.bold = True
-    p1.font.color.rgb = RGBColor(0x47, 0x55, 0x69)
-
-    p2 = tf.add_paragraph()
-    p2.text = value
-    p2.font.name = "Calibri"
-    p2.font.size = Pt(24)
-    p2.font.bold = True
-    p2.font.color.rgb = accent_rgb
-
-    p3 = tf.add_paragraph()
-    p3.text = sub
-    p3.font.name = "Calibri"
-    p3.font.size = Pt(9.5)
-    p3.font.color.rgb = RGBColor(0x33, 0x41, 0x55)
-
-
-def _write_pptx(out_dir, fig):
-    prs = Presentation()
-    prs.slide_width = Inches(13.333)
-    prs.slide_height = Inches(7.5)
-    blank = prs.slide_layouts[6]
-
-    dmap = {r["district_id"]: r for r in fig["district_rows"]}
+    order = fig["ranked_districts"]
+    ds = fig["districts"]
+    fp = fig["fitted_params"]
     fal = fig["falsification"]
-    rt = fig["routes"]
+    ctrl = fig["controls"]
+    lat = fig["lattice"]
+    vr = fig["variants"]
+    cart = fig["cartesian"]
+    ice_fill = PatternFill("solid", fgColor=ICE)
+    green_fill = PatternFill("solid", fgColor=GREEN_BG)
+    amber_fill = PatternFill("solid", fgColor=AMBER_BG)
+    red_fill = PatternFill("solid", fgColor=RED_BG)
+    zebra_fill = PatternFill("solid", fgColor=ZEBRA)
 
-    # Slide 1: Executive Decision Call
-    s1 = prs.slides.add_slide(blank)
-    _add_header_bar(
-        s1,
-        "2027 Official Active Enterprise Register & Municipal Grant Tier Call",
-        f"Landesamt Steiermark-Nord | Standard STMK-REG-2027 | Cut-Off: {fig['as_of']}",
+    # SHEET 1: Equalization_Summary
+    ws1 = wb.active
+    ws1.title = "Equalization_Summary"
+    _setup_sheet(
+        ws1,
+        "Finnish Municipal Statistics and Register Office 2027 Equalization Allocation",
+        "As of 31 December 2026 | Standard FMSRO-REG-2027 | Fund EUR 300.00M | Tier 1 >= 120.00k FTE | Tier 2 >= 85.00k FTE | Tier 3 < 85.00k FTE",
     )
-    _add_kpi_card(
-        s1, Inches(0.55), Inches(1.35), Inches(3.85), Inches(1.45),
-        "TOTAL ACTIVE ENTERPRISES (2027)",
-        f"{fig['total_active_enterprises']:,}",
-        f"Honest band: {fig['total_band'][0]:,} to {fig['total_band'][1]:,}",
-        RGBColor(0x1B, 0x36, 0x5D),
+    _style_merged(
+        ws1, 4, 1, 12,
+        f"STATUTORY CALL: TIER 1 EXPANSION {', '.join(fig['call_tier1'])}  |  TIER 2 STANDARD {', '.join(fig['call_tier2'])}  |  TIER 3 MAINTENANCE {', '.join(fig['call_tier3'])}",
+        _font(10.5, bold=True, color=GREEN_FG), fill=green_fill, align=Alignment(horizontal="left", vertical="center"),
     )
-    _add_kpi_card(
-        s1, Inches(4.74), Inches(1.35), Inches(3.85), Inches(1.45),
-        "EXPANSION GRANT TIER (>= 10,000)",
-        "LIEZ-EN, GRAZ-ST, LEOB-MT",
-        f"Subtotal: {fig['expansion_tier_enterprises']:,} active firms",
-        RGBColor(0x1B, 0x5E, 0x20),
-    )
-    _add_kpi_card(
-        s1, Inches(8.93), Inches(1.35), Inches(3.85), Inches(1.45),
-        "MAINTENANCE & CONSOLIDATION",
-        "3 Maint / 1 Consol",
-        "Maint: WEIZ-OS, BRUC-MZ, MURT-OB | Consol: HART-FU",
-        RGBColor(0xB4, 0x53, 0x09),
-    )
+    ws1.row_dimensions[4].height = 24
 
-    tb = s1.shapes.add_textbox(Inches(0.55), Inches(3.05), Inches(12.2), Inches(3.9))
-    tf = tb.text_frame
-    tf.word_wrap = True
-    bullets = [
-        ("Grant Tier Call:",
-         f"Assign LIEZ-EN ({dmap['LIEZ-EN']['official_active_enterprises_2027']:,}), "
-         f"GRAZ-ST ({dmap['GRAZ-ST']['official_active_enterprises_2027']:,}), and "
-         f"LEOB-MT ({dmap['LEOB-MT']['official_active_enterprises_2027']:,}) to Expansion Grant Tier; "
-         f"WEIZ-OS ({dmap['WEIZ-OS']['official_active_enterprises_2027']:,}), "
-         f"BRUC-MZ ({dmap['BRUC-MZ']['official_active_enterprises_2027']:,}), and "
-         f"MURT-OB ({dmap['MURT-OB']['official_active_enterprises_2027']:,}) to Maintenance; "
-         f"HART-FU ({dmap['HART-FU']['official_active_enterprises_2027']:,}) to Consolidation."),
-        ("Register Component Bridge:",
-         f"Surviving Registered C1 = {fig['c1_surviving_registered_2027']:,} minus True Duplicates Removed "
-         f"C2 = {fig['c2_true_duplicates_removed']:,} (Net Deduplicated Survivors = {fig['net_dedup_survivors']:,}) "
-         f"plus Expected 2027 Dormant Reactivations C3 = {fig['c3_reactivated_enterprises_2027']:,}."),
-        ("Why Shortcut Register Joins Fail:",
-         f"Standard pooled visibility, independent Fellegi-Sunter linkage, and pooled reactivation drop all three "
-         f"Expansion districts below 10,000 (total {rt['rigorous']['total_active']:,}) and fail 2026 native-unit "
-         f"falsification diagnostics by {fal['rigorous']['composite']:.1f}x."),
-        ("Robustness:",
-         "Every district clears its nearest grant boundary by at least 1,193 enterprises; all 15 blind estimation "
-         "variants and all six +/-20% component perturbations preserve the identical seven-district tier call."),
-    ]
-    for i, (lead, body) in enumerate(bullets):
-        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
-        p.space_after = Pt(11)
-        r1 = p.add_run()
-        r1.text = lead + " "
-        r1.font.name = "Calibri"
-        r1.font.size = Pt(13.5)
-        r1.font.bold = True
-        r1.font.color.rgb = RGBColor(0x1B, 0x36, 0x5D)
-        r2 = p.add_run()
-        r2.text = body
-        r2.font.name = "Calibri"
-        r2.font.size = Pt(13)
-        r2.font.color.rgb = RGBColor(0x1F, 0x29, 0x37)
+    _write_header(ws1, 6, [
+        "Rank", "District Code", "Regional District",
+        "E1: Corporate Payroll (k FTE)", "E2: Micro-Enterprise (k FTE)", "E3: Public Core (k FTE)",
+        "Total Conformed (k FTE)", "Fund Share (%)", "2027 Allocation (EUR M)",
+        "Tier 1 Line", "Tier 2 Line", "2027 Grant Tier",
+    ])
+    for idx, r in enumerate(order):
+        rr = 7 + idx
+        rec = ds[r]
+        tl = rec["grant_tier"]
+        ws1.cell(row=rr, column=1, value=idx + 1)
+        ws1.cell(row=rr, column=2, value=r)
+        ws1.cell(row=rr, column=3, value=rec["district_name"])
+        ws1.cell(row=rr, column=4, value=f"=Step1_Corporate_Payroll!C{rr}")
+        ws1.cell(row=rr, column=5, value=f"=Step2_Micro_Survey_Bridge!E{rr}")
+        ws1.cell(row=rr, column=6, value=f"=Step3_Public_Core_Register!D{rr}")
+        ws1.cell(row=rr, column=7, value=f"=D{rr}+E{rr}+F{rr}")
+        ws1.cell(row=rr, column=8, value=f"=G{rr}/$G$13")
+        ws1.cell(row=rr, column=9, value=f"=Data_Controls_and_Inputs!$C$4*H{rr}")
+        ws1.cell(row=rr, column=10, value="=Data_Controls_and_Inputs!$C$5")
+        ws1.cell(row=rr, column=11, value="=Data_Controls_and_Inputs!$C$6")
+        ws1.cell(row=rr, column=12, value=f'=IF(G{rr}>=J{rr},"TIER_1_EXPANSION",IF(G{rr}>=K{rr},"TIER_2_STANDARD","TIER_3_MAINTENANCE"))')
 
-    # Slide 2: District Table & Comparison Chart
-    s2 = prs.slides.add_slide(blank)
-    _add_header_bar(
-        s2,
-        "2027 Conformed Active Enterprise Counts & Uncertainty Ranges by District",
-        "All seven districts sit cleanly clear of the 7,000 and 10,000 Standard STMK-REG-2027 boundaries",
-    )
-    chart_buf = _render_district_chart_png(fig)
-    s2.shapes.add_picture(chart_buf, Inches(0.45), Inches(1.28), width=Inches(6.35))
+        fmts = ["0", None, None, "0.00", "0.00", "0.00", "0.00", "0.00%", "0.00", "0.00", "0.00", None]
+        for ci in range(1, 13):
+            cell = ws1.cell(row=rr, column=ci)
+            cell.font = _font(9.5, bold=(ci in (2, 7, 9, 12)))
+            cell.border = BOX
+            if idx % 2 == 1:
+                cell.fill = zebra_fill
+            if fmts[ci - 1]:
+                cell.number_format = fmts[ci - 1]
+            cell.alignment = Alignment(horizontal=("center" if ci in (1, 2, 12) else ("left" if ci == 3 else "right")), vertical="center")
+        ct = ws1.cell(row=rr, column=12)
+        if tl == "TIER_1_EXPANSION":
+            ct.fill = green_fill; ct.font = _font(9.5, bold=True, color=GREEN_FG)
+        elif tl == "TIER_2_STANDARD":
+            ct.fill = amber_fill; ct.font = _font(9.5, bold=True, color=AMBER_FG)
+        else:
+            ct.fill = red_fill; ct.font = _font(9.5, bold=True, color=RED_FG)
+        ws1.row_dimensions[rr].height = 21
 
-    rows_n = len(fig["district_rows"]) + 2
-    tbl_shape = s2.shapes.add_table(rows_n, 5, Inches(6.95), Inches(1.32), Inches(5.95), Inches(5.15))
-    tbl = tbl_shape.table
-    headers = ["District", "N_surv", "Dup", "React", "Active (Tier)"]
-    col_w = [Inches(1.12), Inches(0.95), Inches(0.85), Inches(0.85), Inches(2.18)]
-    for i, w in enumerate(col_w):
-        tbl.columns[i].width = w
-    for c_i, h in enumerate(headers):
-        cell = tbl.cell(0, c_i)
-        cell.text = h
-        cell.fill.solid()
-        cell.fill.fore_color.rgb = RGBColor(0x1B, 0x36, 0x5D)
-        p = cell.text_frame.paragraphs[0]
-        p.font.name = "Calibri"
-        p.font.size = Pt(10.5)
-        p.font.bold = True
-        p.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
-        p.alignment = PP_ALIGN.CENTER
-    for r_i, r in enumerate(fig["district_rows"], 1):
-        tier_short = r["grant_tier"].split()[0]
+    rtot = 13
+    ws1.cell(row=rtot, column=1, value="ALL")
+    ws1.cell(row=rtot, column=2, value="NATIONAL")
+    ws1.cell(row=rtot, column=3, value="All Six Approved 2027 Finnish Districts")
+    for ci, col_l, fmt in [(4, "D", "0.00"), (5, "E", "0.00"), (6, "F", "0.00"), (7, "G", "0.00"), (8, "H", "0.00%"), (9, "I", "0.00")]:
+        c_cell = ws1.cell(row=rtot, column=ci, value=f"=SUM({col_l}7:{col_l}12)")
+        c_cell.number_format = fmt
+    ws1.cell(row=rtot, column=12, value='=COUNTIF(L7:L12,"TIER_1_EXPANSION")&" T1 / "&COUNTIF(L7:L12,"TIER_2_STANDARD")&" T2 / "&COUNTIF(L7:L12,"TIER_3_MAINTENANCE")&" T3"')
+    for ci in range(1, 13):
+        cell = ws1.cell(row=rtot, column=ci)
+        cell.fill = ice_fill; cell.font = _font(9.5, bold=True, color=NAVY); cell.border = TOT_BORDER
+        cell.alignment = Alignment(horizontal=("center" if ci in (1, 2, 12) else ("left" if ci == 3 else "right")), vertical="center")
+    ws1.row_dimensions[rtot].height = 22
+
+    chart = BarChart()
+    chart.type = "col"; chart.style = 10
+    chart.title = "Conformed 2027 Active Employment Base vs Statutory Tier Cutoffs (k FTE)"
+    chart.y_axis.title = "Active Employment (k FTE)"; chart.x_axis.title = "Regional Statistical District"
+    chart.add_data(Reference(ws1, min_col=7, max_col=7, min_row=6, max_row=12), titles_from_data=True)
+    chart.add_data(Reference(ws1, min_col=10, max_col=11, min_row=6, max_row=12), titles_from_data=True)
+    chart.set_categories(Reference(ws1, min_col=2, min_row=7, max_row=12))
+    chart.width = 21; chart.height = 11; chart.legend.position = "b"
+    ws1.add_chart(chart, "B15")
+    _set_widths(ws1, [7, 13, 24, 18, 18, 16, 18, 13, 18, 12, 12, 22])
+    ws1.freeze_panes = "D7"
+
+    # SHEET 2: Step1_Corporate_Payroll
+    ws2 = wb.create_sheet("Step1_Corporate_Payroll")
+    _setup_sheet(ws2, "Independent Step 1: Corporate Payroll Physical-Workplace Employment E1", "Verified reconciliation shares + fractional-logit HQ concentration and active-branch floor weighting (excluding CLOSED sites)")
+    _write_header(ws2, 6, [
+        "Rank", "District Code", "Conformed E1 (k FTE)", "Band Low", "Band High",
+        "Equal All Sites (k FTE)", "Raw Filing Dist (k FTE)", "Equal Active Sites (k FTE)", "Drop Bureau (k FTE)",
+    ])
+    p1 = fp["s1"]
+    for idx, r in enumerate(order):
+        rr = 7 + idx; rec = ds[r]; lo, hi = rec["e1_band"]
+        vals = [idx + 1, r, rec["e1_corp_k"], lo, hi, rec["hist_rigorous_e1_k"], rec["hist_direct_e1_k"], rec["hist_ofs_e1_k"], rec["hist_over_e1_k"]]
+        fmts = ["0", None, "0.00", "0.00", "0.00", "0.00", "0.00", "0.00", "0.00"]
+        for ci, v in enumerate(vals, start=1):
+            cell = ws2.cell(row=rr, column=ci, value=v); cell.font = _font(9.5, bold=(ci in (2, 3))); cell.border = BOX
+            if idx % 2 == 1: cell.fill = zebra_fill
+            if fmts[ci - 1]: cell.number_format = fmts[ci - 1]
+            cell.alignment = Alignment(horizontal=("center" if ci <= 2 else "right"), vertical="center")
+        ws2.row_dimensions[rr].height = 20
+    ws2.cell(row=13, column=2, value="TOTAL")
+    for ci, col_l in [(3, "C"), (6, "F"), (7, "G"), (8, "H"), (9, "I")]:
+        c = ws2.cell(row=13, column=ci, value=f"=SUM({col_l}7:{col_l}12)"); c.number_format = "0.00"
+    ws2.cell(row=13, column=4, value=fig["step_bands"]["S1"]["NATIONAL_TOTAL"][0]).number_format = "0.00"
+    ws2.cell(row=13, column=5, value=fig["step_bands"]["S1"]["NATIONAL_TOTAL"][1]).number_format = "0.00"
+    for ci in range(1, 10):
+        c = ws2.cell(row=13, column=ci); c.fill = ice_fill; c.font = _font(9.5, bold=True, color=NAVY); c.border = TOT_BORDER
+    _write_header(ws2, 16, ["Estimated Step 1 Model Parameter", "Value", "Notes"], start_col=2)
+    for i, (k, v, n) in enumerate([
+        ("Fractional Logit HQ Intercept (b0)", p1["b0_hq"], f"Calibrated on {p1['n_recon_firms']} reconciled multi-site employers"),
+        ("Log Active Branch Count Slope (b1)", p1["b1_log_nbr"], "Nonlinear HQ share decline as active branch network grows"),
+        ("Services/Tech Sector Shift (b2)", p1["b2_tech"], "Higher HQ headcount concentration in SERVICES_TECH"),
+        ("Forestry/Industry Sector Shift (b3)", p1["b3_forest"], "More distributed branch headcount in FOREST_IND"),
+        ("Active Branch Floor-Area Elasticity (gamma)", p1["gamma_floor"], f"Estimated within-firm log-FTE on log-floor; {p1['n_closed_sites']:,} CLOSED sites excluded"),
+        ("F1 Out-of-Sample Held-Out Site FTE RMSE", fal["f1"]["golden"], f"Equal-All={fal['f1']['rigorous']:.2f}, Raw-Billing={fal['f1']['direct']:.2f}"),
+    ]):
+        rr = 17 + i
+        ws2.cell(row=rr, column=2, value=k).font = _font(9.5, bold=True)
+        ws2.cell(row=rr, column=3, value=v).number_format = "0.000"
+        ws2.cell(row=rr, column=4, value=n).font = _font(9.0, italic=True, color=SLATE)
+        for ci in (2, 3, 4): ws2.cell(row=rr, column=ci).border = BOX
+    _set_widths(ws2, [7, 38, 19, 13, 13, 19, 19, 20, 17])
+
+    # SHEET 3: Step2_Micro_Survey_Bridge
+    ws3 = wb.create_sheet("Step2_Micro_Survey_Bridge")
+    _setup_sheet(ws3, "Independent Step 2: Micro-Enterprise Survey Redesign Bridge E2", "Poisson log-rate bridge harmonizing WEB_FIRST_1WK mode x stratum drop and W1-W5 rotation fatigue to Wave-1 CAPI_4WK")
+    _write_header(ws3, 6, [
+        "Rank", "District Code", "2027 Metro HH (k)", "2027 Rural HH (k)",
+        "Harmonized E2 (k FTE)", "Band Low", "Band High",
+        "Pooled Nat Bridge (k)", "Raw 2026 Web (k)", "Pre-2024 CAPI (k)",
+    ])
+    p2 = fp["s2"]
+    for idx, r in enumerate(order):
+        rr = 7 + idx; rec = ds[r]; lo, hi = rec["e2_band"]
+        vals = [idx + 1, r, rec["hh_metro_k"], rec["hh_rural_k"], rec["e2_micro_k"], lo, hi, rec["hist_rigorous_e2_k"], rec["hist_direct_e2_k"], rec["hist_ofs_e2_k"]]
+        fmts = ["0", None, "0.0", "0.0", "0.00", "0.00", "0.00", "0.00", "0.00", "0.00"]
+        for ci, v in enumerate(vals, start=1):
+            cell = ws3.cell(row=rr, column=ci, value=v); cell.font = _font(9.5, bold=(ci in (2, 5))); cell.border = BOX
+            if idx % 2 == 1: cell.fill = zebra_fill
+            if fmts[ci - 1]: cell.number_format = fmts[ci - 1]
+            cell.alignment = Alignment(horizontal=("center" if ci <= 2 else "right"), vertical="center")
+        ws3.row_dimensions[rr].height = 20
+    ws3.cell(row=13, column=2, value="TOTAL")
+    for ci, col_l, fmt in [(3, "C", "0.0"), (4, "D", "0.0"), (5, "E", "0.00"), (8, "H", "0.00"), (9, "I", "0.00"), (10, "J", "0.00")]:
+        c = ws3.cell(row=13, column=ci, value=f"=SUM({col_l}7:{col_l}12)"); c.number_format = fmt
+    ws3.cell(row=13, column=6, value=fig["step_bands"]["S2"]["NATIONAL_TOTAL"][0]).number_format = "0.00"
+    ws3.cell(row=13, column=7, value=fig["step_bands"]["S2"]["NATIONAL_TOTAL"][1]).number_format = "0.00"
+    for ci in range(1, 11):
+        c = ws3.cell(row=13, column=ci); c.fill = ice_fill; c.font = _font(9.5, bold=True, color=NAVY); c.border = TOT_BORDER
+    _write_header(ws3, 16, ["Estimated Step 2 Survey Bridge Parameter", "Value", "Notes"], start_col=2)
+    for i, (k, v, n) in enumerate([
+        ("WEB_FIRST vs CAPI Mode Multiplier (METRO_CORE)", p2["mode_metro"], "Small mode attenuation in dense urban segments"),
+        ("WEB_FIRST vs CAPI Mode Multiplier (REGIONAL_RURAL)", p2["mode_rural"], "Severe rural web drop depressing POHJ-OUL and LAPL-ROV"),
+        ("WEB_FIRST Wave-5 vs Wave-1 Multiplier", p2["web_w5"], f"W2={p2['web_w2']:.3f}, W3={p2['web_w3']:.3f}, W4={p2['web_w4']:.3f}, W5={p2['web_w5']:.3f}"),
+        ("Pooled National Overlap Scalar (Biased Shortcut)", p2["pooled_nat_scalar"], "Over-inflates metro UUSI-HEL while under-correcting rural POHJ-OUL"),
+        ("F2 2025Q3-Q4 Parallel CAPI Cell RMSE (per 1k HH)", fal["f2"]["golden"], f"Pooled-Bridge={fal['f2']['rigorous']:.2f}, Raw-Web={fal['f2']['direct']:.2f}"),
+    ]):
+        rr = 17 + i
+        ws3.cell(row=rr, column=2, value=k).font = _font(9.5, bold=True)
+        ws3.cell(row=rr, column=3, value=v).number_format = "0.000"
+        ws3.cell(row=rr, column=4, value=n).font = _font(9.0, italic=True, color=SLATE)
+        for ci in (2, 3, 4): ws3.cell(row=rr, column=ci).border = BOX
+    _set_widths(ws3, [7, 42, 16, 16, 19, 12, 12, 19, 16, 16])
+
+    # SHEET 4: Step3_Public_Core_Register (live SUMIFS from 24-cell Treasury x e-HR table!)
+    ws4 = wb.create_sheet("Step3_Public_Core_Register")
+    _setup_sheet(ws4, "Independent Step 3: Two-Source Cell-Stratified Public Core Employment E3", "Complete 2026 Municipal Treasury (district x institution_group) levels x cell-stratified e-HR core-statutory shares")
+    _write_header(ws4, 6, [
+        "Rank", "District Code", "Treasury Total 2026 (k)", "Stratified E3 (k FTE)", "Band Low", "Band High",
+        "Regional Pooled Share (k)", "Raw Partial e-HR (k)", "National Pooled (k)",
+    ])
+    for idx, r in enumerate(order):
+        rr = 7 + idx; rec = ds[r]; lo, hi = rec["e3_band"]
         vals = [
-            r["district_id"],
-            f"{r['surviving_registered_2027']:,}",
-            f"{r['true_duplicates_removed']:,}",
-            f"{r['reactivated_enterprises_2027']:,}",
-            f"{r['official_active_enterprises_2027']:,} ({tier_short})",
+            idx + 1, r, f"=SUMIF($B$17:$B$40,B{rr},$D$17:$D$40)",
+            f"=SUMIF($B$17:$B$40,B{rr},$F$17:$F$40)", lo, hi,
+            rec["hist_rigorous_e3_k"], rec["hist_direct_e3_k"], rec["hist_ofs_e3_k"],
         ]
-        for c_i, v in enumerate(vals):
-            cell = tbl.cell(r_i, c_i)
-            cell.text = v
-            p = cell.text_frame.paragraphs[0]
-            p.font.name = "Calibri"
-            p.font.size = Pt(10)
-            p.alignment = PP_ALIGN.LEFT if c_i == 0 else PP_ALIGN.RIGHT
-    tot_vals = [
-        "TOTAL",
-        f"{fig['c1_surviving_registered_2027']:,}",
-        f"{fig['c2_true_duplicates_removed']:,}",
-        f"{fig['c3_reactivated_enterprises_2027']:,}",
-        f"{fig['total_active_enterprises']:,}",
-    ]
-    for c_i, v in enumerate(tot_vals):
-        cell = tbl.cell(rows_n - 1, c_i)
-        cell.text = v
-        cell.fill.solid()
-        cell.fill.fore_color.rgb = RGBColor(0xED, 0xF2, 0xF7)
-        p = cell.text_frame.paragraphs[0]
-        p.font.name = "Calibri"
-        p.font.size = Pt(10.5)
-        p.font.bold = True
-        p.alignment = PP_ALIGN.LEFT if c_i == 0 else PP_ALIGN.RIGHT
+        fmts = ["0", None, "0.00", "0.00", "0.00", "0.00", "0.00", "0.00", "0.00"]
+        for ci, v in enumerate(vals, start=1):
+            cell = ws4.cell(row=rr, column=ci, value=v); cell.font = _font(9.5, bold=(ci in (2, 4))); cell.border = BOX
+            if idx % 2 == 1: cell.fill = zebra_fill
+            if fmts[ci - 1]: cell.number_format = fmts[ci - 1]
+            cell.alignment = Alignment(horizontal=("center" if ci <= 2 else "right"), vertical="center")
+        ws4.row_dimensions[rr].height = 20
+    ws4.cell(row=13, column=2, value="TOTAL")
+    for ci, col_l in [(3, "C"), (4, "D"), (7, "G"), (8, "H"), (9, "I")]:
+        c = ws4.cell(row=13, column=ci, value=f"=SUM({col_l}7:{col_l}12)"); c.number_format = "0.00"
+    ws4.cell(row=13, column=5, value=fig["step_bands"]["S3"]["NATIONAL_TOTAL"][0]).number_format = "0.00"
+    ws4.cell(row=13, column=6, value=fig["step_bands"]["S3"]["NATIONAL_TOTAL"][1]).number_format = "0.00"
+    for ci in range(1, 10):
+        c = ws4.cell(row=13, column=ci); c.fill = ice_fill; c.font = _font(9.5, bold=True, color=NAVY); c.border = TOT_BORDER
 
-    # Slide 3: Three Independent Register Conformation Adjustments
-    s3 = prs.slides.add_slide(blank)
-    _add_header_bar(
-        s3,
-        "Three Independent Observation Mechanisms Driving the 2027 Register Conformation",
-        "Each adjustment addresses a separate administrative-register bias and independently opens one Expansion district",
+    _write_header(ws4, 16, ["District", "Institution Group", "Treasury 2026 Level (k FTE)", "e-HR 2026 Core Share", "Core-Statutory FTE (k)"], start_col=2)
+    cell_tbl = fig["s3_cell_table"]
+    cr = 17
+    for r in order:
+        for g in INST_GROUPS:
+            cd = cell_tbl[f"{r}__{g}"]
+            ws4.cell(row=cr, column=2, value=r).alignment = Alignment(horizontal="center")
+            ws4.cell(row=cr, column=3, value=g)
+            c_l = ws4.cell(row=cr, column=4, value=cd["L_2026_k"]); c_l.number_format = "0.000"
+            c_p = ws4.cell(row=cr, column=5, value=cd["p_core_2026"]); c_p.number_format = "0.00%"
+            c_e = ws4.cell(row=cr, column=6, value=f"=D{cr}*E{cr}"); c_e.number_format = "0.000"
+            for ci in range(2, 7):
+                ws4.cell(row=cr, column=ci).font = _font(9.0); ws4.cell(row=cr, column=ci).border = BOX
+                if cr % 2 == 0: ws4.cell(row=cr, column=ci).fill = zebra_fill
+            ws4.row_dimensions[cr].height = 18
+            cr += 1
+    _set_widths(ws4, [7, 15, 24, 24, 20, 22, 22, 18, 18])
+
+    # SHEET 5: Variant_Battery
+    ws5 = wb.create_sheet("Variant_Battery")
+    _setup_sheet(ws5, f"Cross-Specification Variant Battery ({len(vr)} Variants; {cart['n_combos']:,} Cartesian Combos, {cart['n_flips']} Flips)", f"Minimum Cartesian margin across all {cart['n_combos']:,} combinations: {cart['min_margin_k']:.3f} k FTE")
+    _write_header(ws5, 5, ["Step", "Variant Name", "PIRK-TAM", "POHJ-OUL", "KESK-JYV", "LAPL-ROV", "UUSI-HEL", "VARS-TUR", "Min Margin (k)", "All 6 Tiers Match?"])
+    for ri, (vn, vv) in enumerate(vr.items(), start=6):
+        tm = vv["tot"]
+        vals = [vv["step"], vn, tm["PIRK-TAM"], tm["POHJ-OUL"], tm["KESK-JYV"], tm["LAPL-ROV"], tm["UUSI-HEL"], tm["VARS-TUR"], vv["min_clearance_k"], "MATCH" if vv["tiers"] == fig["call_tiers"] else "FLIP"]
+        for ci, v in enumerate(vals, start=1):
+            c = ws5.cell(row=ri, column=ci, value=v); c.font = _font(9.0, bold=(vn == "V_JOINT_robust")); c.border = BOX
+            if ri % 2 == 1: c.fill = zebra_fill
+            if 3 <= ci <= 9: c.number_format = "0.00"
+            c.alignment = Alignment(horizontal=("left" if ci <= 2 else ("center" if ci == 10 else "right")), vertical="center")
+        ws5.row_dimensions[ri].height = 18
+    _set_widths(ws5, [9, 25, 12, 12, 12, 12, 12, 12, 14, 16])
+    ws5.freeze_panes = "C6"
+
+    # SHEET 6: Falsification_and_Routes
+    ws6 = wb.create_sheet("Falsification_and_Routes")
+    min_c = min(fal["composite"]["rigorous"], fal["composite"]["ofs"], fal["composite"]["over"])
+    max_c = max(fal["composite"]["direct"], fal["composite"]["rigorous"], fal["composite"]["ofs"], fal["composite"]["over"])
+    _setup_sheet(ws6, "Out-of-Sample Historical Falsification (F1-F3) and Stump Lattice", f"Native-unit out-of-sample checks reject every hurried or over-simplified rival by {min_c:.2f}x to {max_c:.2f}x")
+    _write_header(ws6, 5, ["Estimator Family", "F1 Site RMSE (FTE)", "F2 Bridge RMSE (/1k)", "F3 Core RMSE (pp)", "F1 Ratio", "F2 Ratio", "F3 Ratio", "Composite Ratio"])
+    for idx, (lbl, k) in enumerate([
+        ("Golden (Workplace QMLE + Stratum-Wave Bridge + Cell Strat)", "golden"),
+        ("Standard Rigorous (Equal-All + Pooled Bridge + Regional Pool)", "rigorous"),
+        ("Direct Naive (Raw Billing + Raw 2026 Web + Raw e-HR)", "direct"),
+        ("One-Fact Shortcuts (Equal-Active + Pre-2024 + Nat Pool)", "ofs"),
+        ("Over-Corrections (Drop Bureau + Rural-W5 + Onboard Extrap)", "over"),
+    ]):
+        r = 6 + idx
+        ws6.cell(row=r, column=1, value=lbl)
+        ws6.cell(row=r, column=2, value=fal["f1"][k])
+        ws6.cell(row=r, column=3, value=fal["f2"][k])
+        ws6.cell(row=r, column=4, value=fal["f3"][k])
+        ws6.cell(row=r, column=5, value=f"=B{r}/$B$6")
+        ws6.cell(row=r, column=6, value=f"=C{r}/$C$6")
+        ws6.cell(row=r, column=7, value=f"=D{r}/$D$6")
+        ws6.cell(row=r, column=8, value=f"=AVERAGE(E{r}:G{r})")
+        for ci in range(1, 9):
+            c = ws6.cell(row=r, column=ci); c.font = _font(9.5, bold=(idx == 0 or ci == 8)); c.border = BOX
+            if idx == 0: c.fill = green_fill
+            elif idx % 2 == 1: c.fill = zebra_fill
+            if ci in (2, 3, 4): c.number_format = "0.000"
+            elif ci >= 5: c.number_format = '0.00"x"'
+            c.alignment = Alignment(horizontal=("left" if ci == 1 else "right"), vertical="center")
+        ws6.row_dimensions[r].height = 20
+    _write_header(ws6, 13, ["Stump Lattice Drop", "PIRK", "POHJ", "KESK", "LAPL", "UUSI", "VARS", "T1 / T2 / T3"])
+    for idx, (lk, lv) in enumerate(lat.items()):
+        r = 14 + idx; tm = lv["tot"]; td = lv["tiers"]
+        cs = f"{sum(v=='TIER_1_EXPANSION' for v in td.values())} / {sum(v=='TIER_2_STANDARD' for v in td.values())} / {sum(v=='TIER_3_MAINTENANCE' for v in td.values())}"
+        vals = [lk, tm["PIRK-TAM"], tm["POHJ-OUL"], tm["KESK-JYV"], tm["LAPL-ROV"], tm["UUSI-HEL"], tm["VARS-TUR"], cs]
+        for ci, v in enumerate(vals, start=1):
+            c = ws6.cell(row=r, column=ci, value=v); c.font = _font(9.0, bold=(lk == "none")); c.border = BOX
+            if lk == "none": c.fill = green_fill
+            elif idx % 2 == 1: c.fill = zebra_fill
+            if 2 <= ci <= 7: c.number_format = "0.00"
+            c.alignment = Alignment(horizontal=("left" if ci == 1 else ("center" if ci == 8 else "right")), vertical="center")
+        ws6.row_dimensions[r].height = 19
+    _set_widths(ws6, [48, 15, 16, 15, 11, 11, 11, 18])
+
+    # SHEET 7: Data_Controls_and_Inputs
+    ws7 = wb.create_sheet("Data_Controls_and_Inputs")
+    _setup_sheet(ws7, "Statutory Fund Parameters and Register Controls", "All inputs read directly from target/ archives as of 31 December 2026")
+    _write_header(ws7, 3, ["Statutory / Control Parameter", "Symbol", "Value", "Source Document"])
+    for idx, (k, sym, v, src) in enumerate([
+        ("2027 Municipal Register Equalization Fund (EUR M)", "FUND_EUR_M", fig["fund_eur_m"], "FMSRO_Register_Equalization_Standard_2027.pdf Sec 1.1"),
+        ("Tier 1 Expansion Cutoff (inclusive, k FTE)", "LINE_T1", fig["line_t1_k"], "FMSRO_Register_Equalization_Standard_2027.pdf Sec 1.1"),
+        ("Tier 2 Standard Cutoff (inclusive, k FTE)", "LINE_T2", fig["line_t2_k"], "FMSRO_Register_Equalization_Standard_2027.pdf Sec 1.1"),
+        ("Active APPROVED_2027 Districts (DRAFT_2026 dropped)", "N_DIST", ctrl["active_districts"], f"Dropped {ctrl['drafts_dropped_plan']} plan + {ctrl['drafts_dropped_hh']} frame drafts"),
+        ("Step 1 Clean Corporate Payroll Filings (Dups Dropped)", "S1_PAY", ctrl["s1_payroll_clean"], f"Dropped {ctrl['s1_payroll_dups']} payroll + {ctrl['s1_sites_dups']} site dups; {ctrl['s1_employers']:,} employers"),
+        ("Step 2 Clean Micro-Enterprise EA Segments (Dups Dropped)", "S2_SEG", ctrl["s2_clean_rows"], f"Dropped {ctrl['s2_dups_dropped']} dups; mapped {ctrl['s2_legacy_mapped']:,} legacy FI-D1..D6 codes"),
+        ("Step 3 Clean Public e-HR Sub-Register Rows (Dups Dropped)", "S3_EHR", ctrl["s3_clean_rows"], f"Dropped {ctrl['s3_dups_dropped']} dups; paired with {ctrl['s3_frame_rows']} complete Treasury cells"),
+    ]):
+        r = 4 + idx
+        for ci, val in enumerate([k, sym, v, src], start=1):
+            c = ws7.cell(row=r, column=ci, value=val); c.font = _font(9.5, bold=(ci == 3)); c.border = BOX
+            if idx % 2 == 1: c.fill = zebra_fill
+            if ci == 3 and isinstance(val, float): c.number_format = "0.00"
+            elif ci == 3 and isinstance(val, int): c.number_format = "#,##0"
+            c.alignment = Alignment(horizontal=("right" if ci == 3 else "left"), vertical="center")
+        ws7.row_dimensions[r].height = 19
+    _set_widths(ws7, [48, 15, 16, 58])
+
+    xlsx_path = os.path.join(GOLDEN_DIR, XLSX_NAME)
+    wb.save(xlsx_path)
+    postprocess.normalize_ooxml(
+        xlsx_path,
+        creator="Samu Ikonen",
+        last_by="Liisa Niskanen",
+        created="2026-12-31T08:40:00Z",
+        modified="2026-12-31T13:18:00Z",
+        excel=True,
+        company=ORG,
     )
-    cards = [
-        ("S1: FIELD VISIBILITY vs AGE SURVIVAL",
-         f"C1 = {fig['c1_surviving_registered_2027']:,}",
-         f"Opens GRAZ-ST ({dmap['GRAZ-ST']['official_active_enterprises_2027']:,} vs "
-         f"{rt['S1_lost']['members']['GRAZ-ST']:,} pooled)\n\n"
-         f"Jointly fits district canvass visibility intercept (GRAZ-ST v = {fig['s1_params']['GRAZ-ST']['v_vis']*100:.1f}% "
-         f"vs rural 76-80%) and Weibull cohort survival across ages 0-24, separating home-office non-visibility "
-         "from true silent exits before aging cohorts to 2027.",
-         RGBColor(0x1B, 0x36, 0x5D)),
-        ("S2: STRATIFIED CONFLICT-MARKER DEDUP",
-         f"C2 = {fig['c2_true_duplicates_removed']:,}",
-         f"Opens LEOB-MT ({dmap['LEOB-MT']['official_active_enterprises_2027']:,} vs "
-         f"{rt['S2_lost']['members']['LEOB-MT']:,} Fellegi-Sunter)\n\n"
-         f"Calibrates clerical conflict baseline eps = {fig['s2_params']['eps_hat']*100:.2f}% on verified FB_NR pairs "
-         f"and inverts unused BIC/birth-hash conflicts by district x industrial-park zone "
-         f"(LEOB-MT PARK true-dup share {fig['s2_params']['strata']['LEOB-MT']['PARK']['pi_hat']*100:.1f}% vs 94% FS).",
-         RGBColor(0x0F, 0x76, 0x6E)),
-        ("S3: LONGITUDINAL DORMANT REACTIVATION",
-         f"C3 = {fig['c3_reactivated_enterprises_2027']:,}",
-         f"Opens LIEZ-EN ({dmap['LIEZ-EN']['official_active_enterprises_2027']:,} vs "
-         f"{rt['S3_lost']['members']['LIEZ-EN']:,} pooled)\n\n"
-         "Fits longitudinal logistic reactivation hazard on 25,200 2022-2025 payroll spell transitions across sector "
-         f"seasonality, repeat spells (+{fig['s3_params']['prior_spells']:.2f} log-odds), log dormancy duration "
-         f"({fig['s3_params']['log1p_dormancy_q']:.2f}), and 2027 district macro demand.",
-         RGBColor(0x9A, 0x34, 0x12)),
-    ]
-    for idx, (hdr, val, body, col) in enumerate(cards):
-        left = Inches(0.55 + idx * 4.18)
-        card = s3.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, left, Inches(1.4), Inches(3.92), Inches(5.35))
-        card.fill.solid()
-        card.fill.fore_color.rgb = RGBColor(0xF8, 0xFA, 0xFC)
-        card.line.color.rgb = col
-        card.line.width = Pt(1.5)
-        tb_c = s3.shapes.add_textbox(left + Inches(0.2), Inches(1.58), Inches(3.52), Inches(5.0))
-        tf_c = tb_c.text_frame
-        tf_c.word_wrap = True
-        p0 = tf_c.paragraphs[0]
-        p0.text = hdr
-        p0.font.name = "Calibri"
-        p0.font.size = Pt(11)
-        p0.font.bold = True
-        p0.font.color.rgb = col
-        p1 = tf_c.add_paragraph()
-        p1.text = val
-        p1.font.name = "Calibri"
-        p1.font.size = Pt(22)
-        p1.font.bold = True
-        p1.space_before = Pt(6)
-        p1.space_after = Pt(10)
-        p1.font.color.rgb = RGBColor(0x0F, 0x17, 0x2A)
-        p2 = tf_c.add_paragraph()
-        p2.text = body
-        p2.font.name = "Calibri"
-        p2.font.size = Pt(11.5)
-        p2.font.color.rgb = RGBColor(0x33, 0x41, 0x55)
-
-    # Slide 4: 2026 Native-Unit Falsification & Robustness
-    s4 = prs.slides.add_slide(blank)
-    _add_header_bar(
-        s4,
-        "2026 Native-Unit Falsification Diagnostics & Estimation Sensitivity",
-        "Conformed estimators beat every shortcut and over-correction rival by 14.1x to 42.5x on 2026 checks",
-    )
-    ftbl = s4.shapes.add_table(6, 5, Inches(0.55), Inches(1.4), Inches(12.2), Inches(2.9)).table
-    f_hdrs = ["Estimation Route", "F1 Canvass Age RMSE (pp)", "F2 Park Conflict RMSE (pp)",
-              "F3 Spell Calib RMSE (pp)", "Composite Ratio"]
-    for c_i, h in enumerate(f_hdrs):
-        cell = ftbl.cell(0, c_i)
-        cell.text = h
-        cell.fill.solid()
-        cell.fill.fore_color.rgb = RGBColor(0x1B, 0x36, 0x5D)
-        p = cell.text_frame.paragraphs[0]
-        p.font.name = "Calibri"
-        p.font.size = Pt(11)
-        p.font.bold = True
-        p.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
-    route_labels = [
-        ("Validated Conformed Register (Golden)", "golden"),
-        ("Cutoff Route (Canvass + Pooled Conflict + <=2Q)", "cutoff"),
-        ("Rigorous Standard (Pooled Vis + FS + Pooled Rate)", "rigorous"),
-        ("Direct Raw Register / Deterministic", "direct"),
-        ("Over-Correction (Zero Silent Exit / Zero Unkeyed Dup)", "over_all"),
-    ]
-    for r_i, (lbl, rk) in enumerate(route_labels, 1):
-        fv = fal[rk]
-        vals = [lbl, f"{fv['f1_pp']:.2f}", f"{fv['f2_pp']:.2f}", f"{fv['f3_pp']:.2f}", f"{fv['composite']:.2f}x"]
-        for c_i, v in enumerate(vals):
-            cell = ftbl.cell(r_i, c_i)
-            cell.text = v
-            if r_i == 1:
-                cell.fill.solid()
-                cell.fill.fore_color.rgb = RGBColor(0xE6, 0xF4, 0xEA)
-            p = cell.text_frame.paragraphs[0]
-            p.font.name = "Calibri"
-            p.font.size = Pt(10.5)
-            p.font.bold = (r_i == 1)
-
-    tb4 = s4.shapes.add_textbox(Inches(0.55), Inches(4.55), Inches(12.2), Inches(2.3))
-    tf4 = tb4.text_frame
-    tf4.word_wrap = True
-    notes4 = [
-        "15 Blind Variant Battery: Huber/Cauchy/unweighted/Binomial-MLE Weibull fits, 85% cohort subsamples, Jeffreys Bayesian and 3%-6% empirical-Bayes conflict shrinkage, +/-50 bps typo bounds, L2-regularized logit, sqrt-duration, cloglog link, and joint robust estimation all produce the identical 7-district grant tier assignment.",
-        "Parameter Forcing: Independent +/-20% perturbations to fitted survival hazards, unkeyed duplicate shares, and reactivation propensities preserve every single district's tier assignment.",
-    ]
-    for i, line in enumerate(notes4):
-        p = tf4.paragraphs[0] if i == 0 else tf4.add_paragraph()
-        p.text = "- " + line
-        p.space_after = Pt(10)
-        p.font.name = "Calibri"
-        p.font.size = Pt(12)
-        p.font.color.rgb = RGBColor(0x1F, 0x29, 0x37)
-
-    # Slide 5: Rejected Shortcut Routes & Budget Implementation
-    s5 = prs.slides.add_slide(blank)
-    _add_header_bar(
-        s5,
-        "Rejected Alternative Routes & 2027 Provincial Budget Filing Actions",
-        "Why neither under-counting shortcuts nor unadjusted raw register totals survive audit",
-    )
-    tb5 = s5.shapes.add_textbox(Inches(0.55), Inches(1.4), Inches(12.2), Inches(5.3))
-    tf5 = tb5.text_frame
-    tf5.word_wrap = True
-    s5_items = [
-        ("Rejected - Direct Canvass-Scaled Route:",
-         f"Yields {rt['direct']['total_active']:,} total active firms; misclassifies six of seven districts "
-         f"(all three Expansion and all three Maintenance districts fall below 7,000 into Consolidation)."),
-        ("Rejected - Rigorous Standard Route (Pooled Visibility + Fellegi-Sunter + Pooled Return):",
-         f"Yields {rt['rigorous']['total_active']:,} total active firms; misclassifies all three Expansion districts "
-         f"(GRAZ-ST {rt['rigorous']['members']['GRAZ-ST']:,}, LEOB-MT {rt['rigorous']['members']['LEOB-MT']:,}, "
-         f"LIEZ-EN {rt['rigorous']['members']['LIEZ-EN']:,})."),
-        ("Rejected - Generous Over-Correction / Raw-Register Route:",
-         f"Yields {rt['generous']['total_active']:,} active firms; over-promotes Maintenance districts "
-         f"BRUC-MZ ({rt['generous']['members']['BRUC-MZ']:,}), WEIZ-OS ({rt['generous']['members']['WEIZ-OS']:,}), "
-         f"and MURT-OB ({rt['generous']['members']['MURT-OB']:,}) into Expansion and lifts HART-FU above 7,000."),
-        ("Immediate Filing Actions (1 February 2027 Deadline):",
-         "Transmit steiermark_active_enterprise_register_2027.csv to the Landesamt Central Register Portal, archive "
-         "steiermark_register_conformation_2027.xlsx with the Provincial Budget Inspectorate, and lock 2027 Expansion "
-         "appropriations for LIEZ-EN, GRAZ-ST, and LEOB-MT."),
-    ]
-    for i, (lead, txt) in enumerate(s5_items):
-        p = tf5.paragraphs[0] if i == 0 else tf5.add_paragraph()
-        p.space_after = Pt(14)
-        r1 = p.add_run()
-        r1.text = lead + " "
-        r1.font.name = "Calibri"
-        r1.font.size = Pt(13)
-        r1.font.bold = True
-        r1.font.color.rgb = RGBColor(0x1B, 0x36, 0x5D)
-        r2 = p.add_run()
-        r2.text = txt
-        r2.font.name = "Calibri"
-        r2.font.size = Pt(12.5)
-        r2.font.color.rgb = RGBColor(0x1F, 0x29, 0x37)
-
-    prs.save(os.path.join(out_dir, FILES["pptx"]))
+    return xlsx_path
 
 
-def build(out_dir, fig):
-    os.makedirs(out_dir, exist_ok=True)
-    _write_csv(out_dir, fig)
-    _write_xlsx(out_dir, fig)
-    _write_pptx(out_dir, fig)
+def build_golden():
+    fig = json.load(open(FIGURES_PATH, encoding="utf-8"))
+    if os.path.exists(GOLDEN_DIR):
+        shutil.rmtree(GOLDEN_DIR)
+    os.makedirs(GOLDEN_DIR, exist_ok=True)
+    _write_csv(fig)
+    _write_xlsx(fig)
+    postprocess.own_mtimes(GOLDEN_DIR, {CSV_NAME: dt.datetime(2026, 12, 31, 12, 48, 22, tzinfo=HELSINKI)})
+    postprocess.zip_folder(GOLDEN_DIR, GOLDEN_ZIP, zone="Europe/Helsinki")
+    print(f"Built golden deliverables in {GOLDEN_DIR} and {GOLDEN_ZIP}.")
+
+
+if __name__ == "__main__":
+    build_golden()

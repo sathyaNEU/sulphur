@@ -1,214 +1,234 @@
-# Holistic Audit v4 (Determinism Mode) Report: ag_task2
+# Determinism Check Report (Holistic Audit v6 - Determinism Mode): ag_task2 (v2)
 
-- **Verdict:** `NOT_DETERMINISTIC` (Main 7-district grant-tier recommendation is **PINNED / FORCED** with 0 flips across all defensible rivals; **per-result numeric acceptance bands** fail Gate C and the **`uncertainty ranges` / `count_band_low, count_band_high` definition** fails Gate E, alongside a factual perturbation error in Supplementary Q3 under Gate A.)
-- **Disposition:** `FIX_NOW`
-- **Audit Scope:** Holistic Audit v4 Step 0, Part A, and Part B (with Gates A to E as house supplement). Pre-platform mode (no model runs yet; Part C/D and difficulty pricing not performed).
-- **Manifest MD5s (`manifest.json`):**
-  - `prompt.txt`: `cec46564330d5684239039a6860d82fa`
-  - `target.zip`: `94d07ba9724514924f86c32c0564659c`
-  - `submission.md`: `31d2237a70be3ad13198cf91392860ed`
-  - Input files verified: `15`
-  - Isolated workspace: `/tmp/holistic-ag_task2-determinism-83972r47/`
+Audit run: 2026-12-11 (pre-platform determinism mode: Step 0, Part A, Part B only; no difficulty pricing, no Part C/D).
+Workspace: `/tmp/det-ag_task2-v2/` (strict isolation; 15 unpacked files under `inputs/`, `prompt.txt`, `submission.md`).
+MD5 hashes:
+- `prompt.txt`: `1450e5abe45eaeddad6b1d89f68563a0` (verified in workspace)
+- `submission.md`: `a60cfa856bf560c85d013eef771030d5` (verified in workspace)
+- `target.zip`: `c9729472886d892a0c2ee6c7e417d8f7` (brief-supplied; all 15 unpacked files verified under `inputs/`)
 
-## Summary Flags
+---
 
-- `preflight_step0`: `PASS`
-- `correctness`: `PARTIAL_MISMATCH` (all 28 district register cells, 6 regional control totals, 7 grant tiers, S1/S2/S3 fitted parameters, Direct route, Rigorous route, and all 3 single-stump ablations reproduce exactly; 3 factual/transparency mismatches in Q3, Final Recommendation rejected route, and Step 4)
-- `figures_checked`: `78` (28 district register cells + 6 regional totals + 7 grant tiers + 13 band comparisons + 14 diagnostic/parameter figures + 10 shortcut/ablation/perturbation checks)
-- `mismatches`: `3` (1 factual error in Q3 `+/-20% component perturbations`, 1 unreproduced rejected-route total `Generous = 99,611`, 1 combined transparency omission on `log1p` in Step 4 and `F2 = 0.85 pp` baseline)
-- `decision_reproduces`: `YES` (3 Expansion: `LIEZ-EN`, `GRAZ-ST`, `LEOB-MT`; 3 Maintenance: `WEIZ-OS`, `BRUC-MZ`, `MURT-OB`; 1 Consolidation: `HART-FU`)
-- `determinism`: `not_pinned` (Grant-tier call is `pinned`; graded numeric bands and uncertainty-range basis are `not_pinned`)
-- `unpinned_forks`: `2` primary unpinned forks affecting graded figures/deliverables (`UF-1`: S1 parametric/semi-parametric survival curve family and estimator weights exiting narrow stated bands without data refutation; `UF-2`: unpinned definition of `"uncertainty ranges"` / `count_band_low, count_band_high` between 95% sampling bootstrap CIs and narrow cross-model envelopes, differing by 1.86x to 14.32x in width)
-- `giveaway_check`: `PASS` (zero giveaways; all distinctive terms in Final Recommendation grounded in shipped files)
+## Summary Verdict
+
+- **Verdict:** `DETERMINISTIC`
+- **Disposition:** `FIX_NOW` (answer-block edits in `submission.md` only; `prompt.txt` and `target.zip` / `inputs/` require zero changes)
+- **correctness:** `passed` (all committed deciding figures, totals, EUR 300M allocations, all 6 statutory grant tiers, all 18 block estimates, all data hygiene counts, all Alternatives Box valid routes, and primary F1-F3 falsification RMSEs reproduce cleanly; 3 non-deciding prose/shortcut rounding slips logged under `FIX_NOW`)
+- **decision_reproduces:** `yes`
+- **determinism:** `pinned`
+- **unpinned_forks:** `none` (0/6 statutory grant tier flips across 49 defensible single-step variants and 4,352/4,352 simultaneous Cartesian `S1 x S2 x S3` combinations; minimum Cartesian tier clearance 6.31 thousand FTE. Three defensible Step 2 nonparametric 2025-Q3/Q4 overlap ratio estimators clip stated `submission.md` E2 band edges by 0.06 to 0.76 thousand FTE while preserving all 6 tiers, settled via `FIX_NOW` band adjustment in `submission.md`)
+- **giveaway_check:** `clean` (0 text or table giveaways across all 15 input files; 100% Gate B vocabulary grounding)
+- **reproducibility:** `no random step` (all models are deterministic closed-form / IRLS MLE / exact ratios; verified 0.00e+00 max abs difference under random CSV row permutations with seeds 42 and 2027)
 
 ---
 
 ## Step 0: Pre-flight
 
-1. **Golden present:** PASS. Final Recommendation, Supplementary Questions (1 to 3), Critical Components (`C1`, `C2`, `C3`), and Step-by-Step Solution (Steps 1 to 5) are complete and state concrete computed values.
-2. **Inputs belong to this task:** PASS. All 15 shipped files match `Landesamt Steiermark-Nord`, Standard `STMK-REG-2027` (`steiermark_register_standard_2027.pdf`, cut-off `18 January 2027`), the 7 Styrian statistical districts (`GRAZ-ST`, `LEOB-MT`, `BRUC-MZ`, `MURT-OB`, `LIEZ-EN`, `WEIZ-OS`, `HART-FU`), grant tier cutoffs (`>= 10,000` Expansion, `>= 7,000 and < 10,000` Maintenance, `< 7,000` Consolidation in both `steiermark_register_standard_2027.pdf` Sec 4.1 and `district_macro_outlook_2027.xlsx`), and the 3 unlabelled non-register distractors (`styria_tourism_bednights_2026.csv`, `municipal_property_tax_receipts_2026.xlsx`, `commercial_vehicle_fleet_report_2026.pdf`).
+1. **Answer present:** PASS. `submission.md` contains complete, populated `Final Recommendation`, `Supplementary Questions` (deliverable descriptions plus numbered answers 1 to 3 with point estimates and bands across all 6 districts and national totals), `Step-by-Step` (with explicit `Independent step 1`, `Independent step 2`, `Independent step 3`, and `Combine` labels), and `Alternative Answers / Paths` (6 valid-route bullets covering 11 named variants plus 2 tempting wrong approaches with explicit figures and pins).
+2. **Inputs belong to this task:** PASS. All 15 input files under `/tmp/det-ag_task2-v2/inputs/` belong to the Finnish Municipal Statistics and Register Office (FMSRO) 2027 Municipal Register Equalization task:
+   - Governing PDFs: `FMSRO_Register_Equalization_Standard_2027.pdf` (FMSRO-REG-2027, Approved 14 Dec 2026) and `FMSRO_Administrative_Register_Guide_2026.pdf` (FMSRO-OPS-2026, Rev. 4, 29 Dec 2026).
+   - Core Excel frames and summaries: `equalization_district_plan_2027.xlsx` (6 `APPROVED_2027` + 2 `DRAFT_2026` rows), `household_frame_2027.xlsx` (12 `APPROVED_2027` + 2 `DRAFT_2026` rows), `historical_register_monitoring_summary_2024_2026.xlsx` (6 district surface monitoring rows).
+   - Core CSV extracts: `district_code_crosswalk.csv` (6 rows), `incomes_register_payroll_2024_2026.csv` (8,090 raw / 7,950 unique), `workplace_establishment_directory_2024_2026.csv` (11,315 raw / 11,230 unique), `site_workforce_reconciliation_2025_2026.csv` (5,357 unique rows, 616 employers), `micro_labour_panel_survey_2024_2026.csv` (29,010 raw / 28,800 unique), `municipal_treasury_headcount_totals_2024_2026.csv` (288 unique rows), `public_hr_detailed_subregister_2024_2026.csv` (15,380 raw / 15,220 unique).
+   - Excluded municipal service distractors (named in Standard Section 1.2): `finnish_public_library_circulation_2026.pdf`, `municipal_winter_road_salt_tonnage_2026.csv` (56 rows), `archipelago_commuter_ferry_fuel_2026.xlsx` (72 data rows).
+   - Excel metadata check confirmed zero hidden sheets across all 4 workbooks.
 
 ---
 
-## Part A: Solution Correctness and Internal Consistency (Gate A)
+## Part A: Independent Derivation and Solution Correctness
 
-### A.1 Independent Derivation vs Author Figures
+### Independent First-Principles Derivation (Before Reading `submission.md`)
 
-Independent inspection of the 15 shipped files confirms:
-- `commercial_court_register_2026.csv` has `106,920` raw rows: `4,320` superseded `V1` Q2 draft rows (`10.06.2026` to `28.06.2026`, all duplicate `enterprise_id`s of `ACTIVE` rows with identical attributes) and `102,600` unique `ACTIVE` `V2` year-end rows matching `municipal_trade_license_summary_2026.csv` `raw_court_filings_2026` with zero discrepancy across all 7 districts. Legacy district codes (`ST-02`, `ST-05`) appear on `29,070` total rows (`27,900` active rows) and map cleanly via `district_code_crosswalk.csv`.
-- `area_frame_canvass_2026.csv` (`39,898` rows, 100% joining to `ACTIVE` court records with zero district/year mismatches, ~38.8% uniform sampling across ages `0..24`) shows age-0 physical location rates of `48.26%` in `GRAZ-ST` vs `66.42%` to `80.16%` in the other 6 districts, confirming district-specific field visibility `v_d` under `S_d(0) = 1.0`. Controlling for district and age, neither `sector_code`, `legal_form`, nor `inspection_date` month is significant (LRT `chi2 = 7.802, df = 8, p = 0.4530`).
-- `verified_fbnr_pairs_2026.csv` (`2,620` rows, `67` conflicts -> pooled `eps_hat = 2.5573%`), `unlinked_distinct_pairs_2026.csv` (`19,600` rows, `1,400` per district x park stratum; `PARK` strongly heterogeneous across districts, `chi2 = 56.398, df = 6, p < 1e-9`; `NON_PARK` homogeneous, `chi2 = 4.333, df = 6, p = 0.6316`), and `linkage_candidate_pairs_2026.csv` (`25,650` rows, where `fs_marginal_prob` has near-zero correlation `-0.035` to `+0.039` with `bic_birth_conflict_flag` within strata) confirm stratified conflict-marker inversion.
-- `payroll_spell_transitions_2022_2025.csv` (`25,200` rows across `target_year` `2023..2026`, `12,600` legacy-coded in `2023..2024`) shows strong effects of `sector_code`, `prior_reactivation_spells`, `dormancy_quarters`, and `district_macro_demand_idx`, with zero significant residual district FE (LRT `chi2 = 2.988, df = 6, p = 0.8103`) or year FE (LRT `chi2 = 2.500, df = 3, p = 0.4752`). Notably, `log1p(dormancy_quarters)` outperforms plain `log(dormancy_quarters)` by `17.3` AIC (`23,356.1` vs `23,373.5`).
+Working strictly from `prompt.txt`, `FMSRO_Register_Equalization_Standard_2027.pdf`, `FMSRO_Administrative_Register_Guide_2026.pdf`, and the raw data tables before inspecting `submission.md`:
+- **Step 1 (E1):** Exact deduplication, filtering to `ACTIVE` premises, direct attribution for 1,550 single-site employers and 616 audited multi-site employers, and a rich fractional-logit HQ-share model (`sector + log_n_br + log_hq_area + log_br_area + log_fte`) plus within-firm active-branch floor-area elasticity (`gamma = 0.8468`) for the 484 un-audited multi-site employers produced `E1` = `PIRK-TAM` 53.14, `POHJ-OUL` 39.55, `KESK-JYV` 49.44, `LAPL-ROV` 36.25, `UUSI-HEL` 48.08, `VARS-TUR` 21.50 (total 247.97 k FTE). Every single figure landed within 0.08 k FTE of the author's figure and 100% inside the author's bands.
+- **Step 2 (E2):** Log-link Poisson GLM (`district + stratum + district:t + quarter + is_web*stratum + is_web*wave`, offset `log(hh)`; Pearson chi2/df = 0.9983) evaluated at counterfactual 2026 4-quarter average `CAPI_4WK, rotation_wave = 1` times `APPROVED_2027` working-age households reproduced all 6 districts and the national total (`207.46` k FTE) to the second decimal place identically.
+- **Step 3 (E3):** Cell-stratified `(district x institution_group)` product of 2026 4-quarter average Treasury headcount and 2026 headcount-weighted e-HR core-statutory share reproduced all 6 districts and the national total (`194.05` k FTE) to the second decimal place identically.
+- **Combine:** Total conformed active employment (`649.48` k FTE), EUR 300M allocations (within EUR 0.04M), and all 6 statutory grant tiers matched `submission.md` 6/6 on the first pass.
 
-Deriving the register first by our own preferred estimator (**Binomial MLE Weibull + Pooled/District `eps` + Logit `log(dq)`**) yields `C1 = 72,057`, `C2 = 15,898` (`15,874` with `eps_d`), `C3 = 8,718`, `Total = 64,877` (`64,902` with `eps_d`), `Expansion Subtotal = 34,026` (`34,002` with `eps_d`), agreeing with the author's grant tiers on all 7 districts and within 0.1% of the author's totals. Running the author's Step-by-Step specification (**Sample-Weighted NLS Weibull + Pooled `eps` + Logit `log1p(dq)`**) reproduces every single cell of the author's main table to the exact integer:
+### figures_checked (Replaying Author Method + Independent Comparison)
 
-| Entity / Control Total | Recomputed Raw (Author Spec) | Recomputed Rounded (Comp-First) | Author Value | Author Band | Agree? |
-|---|---:|---:|---:|---:|---|
-| `LIEZ-EN` (`N_surv / Dup / React / E_d`) | `8890.61 / 1667.77 / 4252.27 / 11475.11` | `8,891 / 1,668 / 4,252 / 11,475` | `8,891 / 1,668 / 4,252 / 11,475` | `11,364 to 11,941` | Exact (EXP) |
-| `GRAZ-ST` (`N_surv / Dup / React / E_d`) | `12561.53 / 1900.59 / 691.67 / 11352.61` | `12,562 / 1,901 / 692 / 11,353` | `12,562 / 1,901 / 692 / 11,353` | `11,038 to 11,489` | Exact (EXP) |
-| `LEOB-MT` (`N_surv / Dup / React / E_d`) | `12680.00 / 2250.02 / 826.36 / 11256.34` | `12,680 / 2,250 / 826 / 11,256` | `12,680 / 2,250 / 826 / 11,256` | `11,071 to 11,396` | Exact (EXP) |
-| `WEIZ-OS` (`N_surv / Dup / React / E_d`) | `10565.73 / 2580.22 / 821.31 / 8806.82` | `10,566 / 2,580 / 821 / 8,807` | `10,566 / 2,580 / 821 / 8,807` | `8,593 to 8,941` | Exact (MNT) |
-| `BRUC-MZ` (`N_surv / Dup / React / E_d`) | `10476.05 / 2652.62 / 888.82 / 8712.25` | `10,476 / 2,653 / 889 / 8,712` | `10,476 / 2,653 / 889 / 8,712` | `8,614 to 8,808` | Exact (MNT) |
-| `MURT-OB` (`N_surv / Dup / React / E_d`) | `10242.14 / 2739.16 / 798.19 / 8301.17` | `10,242 / 2,739 / 798 / 8,301` | `10,242 / 2,739 / 798 / 8,301` | `8,265 to 8,383` | Exact (MNT) |
-| `HART-FU` (`N_surv / Dup / React / E_d`) | `6711.48 / 2107.97 / 440.20 / 5043.72` | `6,711 / 2,108 / 440 / 5,043` | `6,711 / 2,108 / 440 / 5,043` | `4,994 to 5,189` | Exact (CON) |
-| `C1` Surviving Registered 2027 | `72,127.53` | `72,128` | `72,128` | `71,966 to 72,397` | Exact |
-| `C2` True Duplicates Removed | `15,898.35` | `15,899` | `15,899` | `15,783 to 16,014` | Exact (sum of rounded) |
-| Net Deduplicated Survivors (`C1 - C2`) | `56,229.18` | `56,229` | `56,229` | `56,068 to 56,499` | Exact |
-| `C3` Expected Reactivated 2027 | `8,718.83` | `8,718` | `8,718` | `8,700 to 8,786` | Exact (sum of rounded) |
-| **Total Official Active 2027** | `64,948.01` | `64,947` | `64,947` | `64,787 to 65,218` | Exact (sum of rounded) |
-| **Expansion Grant Tier Subtotal** | `34,084.05` | `34,084` | `34,084` | `33,992 to 34,181` | Exact |
+Every deciding figure in `Final Recommendation`, `Supplementary Questions`, and `Step-by-Step`:
 
-### A.2 Verification of Claimed Parameters, Alternative Routes, and Diagnostics
+| Figure | Independent / Author-Method Value | Author Value (`submission.md`) | Status | Notes |
+|---|---|---|---|---|
+| National Total Active Employment (k FTE) | 649.4801 | 649.48 | agree | Exact |
+| National EUR Equalization Fund (EUR M) | 300.0000 | 300.00 | agree | Exact |
+| `PIRK-TAM` Total / Alloc / Share / Tier | 132.7517 / EUR 61.3190M / 20.4397% / `TIER_1_EXPANSION` | 132.75 / EUR 61.32M / 20.44% / `TIER_1_EXPANSION` | agree | Exact (+12.75 k above 120k) |
+| `POHJ-OUL` Total / Alloc / Share / Tier | 129.6368 / EUR 59.8802M / 19.9601% / `TIER_1_EXPANSION` | 129.64 / EUR 59.88M / 19.96% / `TIER_1_EXPANSION` | agree | Exact (+9.64 k above 120k) |
+| `KESK-JYV` Total / Alloc / Share / Tier | 128.2298 / EUR 59.2304M / 19.7435% / `TIER_1_EXPANSION` | 128.23 / EUR 59.23M / 19.74% / `TIER_1_EXPANSION` | agree | Exact (+8.23 k above 120k) |
+| `LAPL-ROV` Total / Alloc / Share / Tier | 102.3310 / EUR 47.2675M / 15.7558% / `TIER_2_STANDARD` | 102.33 / EUR 47.27M / 15.76% / `TIER_2_STANDARD` | agree | Exact (+17.33 k above 85k) |
+| `UUSI-HEL` Total / Alloc / Share / Tier | 96.7149 / EUR 44.6734M / 14.8911% / `TIER_2_STANDARD` | 96.71 / EUR 44.67M / 14.89% / `TIER_2_STANDARD` | agree | Exact (+11.71 k above 85k) |
+| `VARS-TUR` Total / Alloc / Share / Tier | 59.8159 / EUR 27.6295M / 9.2098% / `TIER_3_MAINTENANCE` | 59.82 / EUR 27.63M / 9.21% / `TIER_3_MAINTENANCE` | agree | Exact (-25.18 k below 85k) |
+| E1 Total (k FTE) | 247.9694 | 247.97 | agree | Exact conservation sum |
+| E1 `PIRK-TAM` / `POHJ-OUL` / `KESK-JYV` | 53.1478 / 39.5716 / 49.4642 | 53.15 / 39.57 / 49.46 | agree | Exact |
+| E1 `LAPL-ROV` / `UUSI-HEL` / `VARS-TUR` | 36.2774 / 47.9959 / 21.5126 | 36.28 / 48.00 / 21.51 | agree | Exact |
+| E2 Total (k FTE) | 207.4606 | 207.46 | agree | Exact |
+| E2 `PIRK-TAM` / `POHJ-OUL` / `KESK-JYV` | 31.7889 / 50.4672 / 33.3363 | 31.79 / 50.47 / 33.34 | agree | Exact |
+| E2 `LAPL-ROV` / `UUSI-HEL` / `VARS-TUR` | 45.2175 / 28.2031 / 18.4475 | 45.22 / 28.20 / 18.45 | agree | Exact |
+| E3 Total (k FTE) | 194.0501 | 194.05 | agree | Exact |
+| E3 `PIRK-TAM` / `POHJ-OUL` / `KESK-JYV` | 47.8150 (47.81497) / 39.5980 / 45.4293 | 47.81 / 39.60 / 45.43 | agree | Exact (`47.81497` rounds to `47.81`) |
+| E3 `LAPL-ROV` / `UUSI-HEL` / `VARS-TUR` | 20.8361 / 20.5159 / 19.8558 | 20.84 / 20.52 / 19.86 | agree | Exact |
+| Step 1 model params (`b0, b1, b2, b3, gamma`) | 0.5935, -0.7513, 0.6191, -0.3013, 0.8468 | 0.593, -0.751, 0.619, -0.301, 0.847 | agree | Exact (`0.59345 -> 0.593`) |
+| Step 2 model params (`metro, rural, CAPI W5, WEB W2-W5`) | 0.9415, 0.4991, 0.9089, 0.9118/0.8056/0.7433/0.7158 | 0.941, 0.499, 0.909, 0.912/0.806/0.743/0.716 | agree | Exact (`0.94146 -> 0.941`) |
+| Step 2 pooled overlap scalar `0.606` | 0.60649 | 0.606 | agree | Exact (`0.60649 -> 0.606`) |
+| Data hygiene counts (all 6 tables + 2 Excel frames) | 100% exact match across all 24 reported counts | 8090/140/7950/2650/2226/2650; 11315/85/11230/3067; 5357/616; 29010/210/28800/7470/9600; 288/96; 15380/160/15220/3990/3956; 6/2; 12/2 | agree | Exact |
+| F1 RMSEs (even/odd split of sorted reconciled IDs) | 3.440 vs 24.703 / 19.990 / 60.967 / 53.649 | 3.44 vs 24.70 / 19.99 / 60.97 / 53.65 | agree | Exact |
+| F2 RMSEs (12 2025-Q3/Q4 CAPI cells, per 1k hh) | 9.187 vs 49.610 / 60.215 / 12.282 | 9.19 vs 49.61 / 60.22 / 12.28 | agree | Exact (see mismatch #2 for rural-W5) |
+| F3 RMSEs (24 cells of 314 newly onboarded 2026 agencies) | 1.590 vs 29.251 / 27.939 / 46.550 / 31.944 pp | 1.59 vs 29.25 / 27.94 / 46.55 / 31.94 pp | agree | Exact |
+| Composite F1-F3 wrong-approach ratios | 10.326x (Wrong #1), 17.851x (Wrong #2) | 10.33x, 17.85x | agree | Exact |
+| Wrong Approach #1 district totals | `PIRK-TAM` 119.47, `POHJ-OUL` 119.75, `KESK-JYV` 106.28, `UUSI-HEL` 83.41 | 119.47, 119.75, 106.28, 83.41 | agree | Exact |
+| Wrong Approach #2 district totals & `UUSI-HEL` alloc | `UUSI-HEL` 161.51 (EUR 105.32M), `PIRK-TAM` 81.45, `POHJ-OUL` 79.84, `KESK-JYV` 49.16, `LAPL-ROV` 51.69 | 161.51 (EUR 105.32M), 81.45, 79.84, 49.16, 51.70 | minor mismatch on `LAPL-ROV` | See mismatch #3 below |
 
-- **Exact reproductions:**
-  - Step 2 parameters: `GRAZ-ST` WLS Weibull `v = 0.4768` (`47.7%`), `lambda = 0.0154`, `gamma = 0.6072`; rural `v = 0.6908` (`69.1%`, `LIEZ-EN`) to `0.7996` (`80.0%`, `MURT-OB`).
-  - Step 3 parameters: `eps_hat = 67 / 2,620 = 2.5573%` (`2.56%`); `LEOB-MT PARK` `c_obs = 66.10%` (`66.1%`), `c_rand = 78.36%` (`78.4%`), `pi_hat = 16.16%` (`16.2%`).
-  - Step 4 parameters (using `log1p(dormancy_quarters)`): intercept `0.0729`, `CONSTRUCTION -0.5225`, `MANUFACTURING -1.7549`, `RETAIL_SERVICES -1.3998`, `prior_reactivation_spells +0.9085`, `log1p(dormancy_quarters) -0.8364`, `district_macro_demand_idx +0.6487`.
-  - Direct canvass-scaled / deterministic dedup / zero reactivation route: `26,310.3` (`26,310`; `LIEZ-EN 3,931`, `GRAZ-ST 3,555`, `LEOB-MT 2,891`).
-  - Rigorous standard route (`Joint pooled v = 0.7260 + Exp(lam_d)` + independent `fs_marginal_prob` + pooled return rate `31.98%`): `50,788.8` (`50,789`; `GRAZ-ST 6,862`, `LEOB-MT 7,043`, `LIEZ-EN 7,886`).
-  - Single-stump ablations: dropping S1 gives `C1 = 70,263.2` (`70,263`, `GRAZ-ST` understated by `3,524` to `7,829`); dropping S2 gives `C2 = 26,957.8` (`26,958`, `LEOB-MT` over-deducted by `4,353` to `6,903`); dropping S3 gives `C3 = 7,483.4` (`7,483`, `LIEZ-EN` drops to `8,950`).
-  - Native-unit diagnostics: `F1` on young (`0..3`) and old (`16..24`) age cells gives `3.52 pp` vs `8.12 pp` (pooled `v + Exp`), `22.11 pp` (raw canvass hit), `63.18 pp` (raw register `1.0`, author `63.17 pp`). `F2` across the 14 district x park strata gives `16.51 pp` (pooled regional conflict rate), `35.04 pp` (independent FS), `39.16 pp` (deterministic dedup), `52.06 pp` (zero unkeyed). `F3` across `district x (prior_spells >= 2)` gives `1.12 pp` (logistic), `18.62 pp` (`dq <= 2` cutoff), `19.08 pp` (pooled rate), `41.39 pp` (zero reactivation), `54.07 pp` (`dq <= 8` broad dormancy).
-  - Internal arithmetic consistency: all 7 row identities (`N_surv - Delta_dup + R_react == E_d`), all 5 column sums, `Net = C1 - C2`, `Expansion Subtotal`, and minimum boundary clearance (`10,000 - 8,807 = 1,193` at `WEIZ-OS`) reconcile identically across all four written blocks.
+### mismatches (3 Non-Deciding Prose / Shortcut Claims, Zero Deciding Mismatches)
 
-### A.3 Mismatches Found in Part A Step 5
+1. **Step 3 prose national 2026 `MUNICIPAL_ADMIN` core share (`submission.md` line 68):** Author states `42.8%` alongside headcount-weighted shares `HEALTH_WELFARE 90.0%`, `EDUCATION_RESEARCH 87.0%`, and `PUBLIC_UTILITIES 25.5%`. Exact 2026 headcount-weighted shares are `90.033%` (`90.0%`), `86.987%` (`87.0%`), `42.7465%` (`42.7%`, not `42.8%`), and `25.540%` (`25.5%`). (Unweighted agency-observation mean is `42.755%` -> `42.8%`, whereas the other three numbers are headcount-weighted.) Does not affect any E3 estimate or recommendation. Logged as `FIX_NOW`.
+2. **Step 2 prose rural Wave-5 uniform scalar (`submission.md` lines 60 to 61):** Author states `"applying the rural Wave-5 scalar 0.350 uniformly"` produces `UUSI-HEL = 61.61` thousand FTE and `F2 RMSE = 138.82`. Recomputed in code: literal `0.350` gives `UUSI-HEL = 61.60` (`61.6037`) and `F2 RMSE = 138.78` (`138.781`); meanwhile the GLM's actual rural Wave-5 combined multiplier (`exp(b_web + b_web_rural + b_wave5 + b_web_wave5) = 0.4991 * 0.7158`) is `0.357` (`0.35726`), giving `UUSI-HEL = 60.35` and `F2 RMSE = 133.75` (and raw overlap rural Wave-5 WEB / rural Wave-1 CAPI is `0.391`, giving `UUSI-HEL = 55.17`). None of the natural data ratios equal `0.34995` (the value needed for `61.61` and `138.82`). Does not affect any committed figure or call. Logged as `FIX_NOW` per Rule 3.
+3. **Alternatives Box Wrong Approach #2 `LAPL-ROV` total (`submission.md` line 90):** Author states `LAPL-ROV (51.70 thousand FTE)` alongside `UUSI-HEL` `EUR 105.32 million`. On the consistent household-weighted 2026 raw web basis (which reproduces `UUSI-HEL` `EUR 105.3171M -> 105.32M` and `POHJ-OUL` raw web `23.03`), `LAPL-ROV` is `17.18896 + 19.53266 + 14.97332 = 51.69494` (`51.69`, not `51.70`; 4-quarter-averaged cell rates give `LAPL-ROV = 51.6962 -> 51.70` but `UUSI-HEL` alloc `EUR 105.3137M -> 105.31M`). Does not affect any committed figure or call. Logged as `FIX_NOW` per Rule 3.
 
-1. **M1 (Author Error in Supplementary Q3: `"component perturbations"` vs `"parameter perturbations"`):**
-   - Supplementary Q3 states: `"all 6 independent +/-20% component perturbations file the exact same seven-district grant tier assignment."` (Step 5 writes `"parameter perturbations"`.)
-   - Computed literally as **component** perturbations (`+/-20%` on `C1 = N_surv`, `C2 = Delta_dup`, `C3 = R_react`):
-     - `C1 x 0.8` (`-20%`) gives `Total = 50,523` and **flips 6 of 7 districts** (`LIEZ-EN 9,697`, `GRAZ-ST 8,840`, `LEOB-MT 8,720` drop Expansion -> Maintenance; `WEIZ-OS 6,694`, `BRUC-MZ 6,617`, `MURT-OB 6,253` drop Maintenance -> Consolidation).
-     - `C1 x 1.2` (`+20%`) gives `Total = 79,374` and **flips 3 of 7 districts** (`WEIZ-OS 10,920`, `BRUC-MZ 10,807`, `MURT-OB 10,350` jump Maintenance -> Expansion).
-     - `C2 x 0.8/1.2` and `C3 x 0.8/1.2` produce 0 flips.
-   - Computed as **model parameter** perturbations (`lambda_d x 0.8/1.2`, `gamma_d x 0.8/1.2`, `eps x 0.8/1.2`, `macro_2027 x 0.8/1.2`): **all 8 produce 0 tier flips**. Q3's `"component perturbations"` is factually incorrect and contradicts Step 5.
-2. **M2 (Unreproduced Rejected-Route Number `Generous = 99,611`):**
-   - Final Recommendation cites `"Generous over-correction / unadjusted raw register route (99,611 total active)"` (`BRUC-MZ 14,664`, `WEIZ-OS 14,746`, `MURT-OB 14,700`, `HART-FU 9,912`) described as `"Treating uncanvassed registrations as fully active, skipping unkeyed deduplication, or counting multi-year dormant shells as active."`
-   - Computing those literal rules yields `104,376` (`uncanvassed active - verif + dq <= 8`; `BRUC-MZ 15,959`, `WEIZ-OS 15,989`, `MURT-OB 16,287`, `HART-FU 11,157`), `98,593` (with `dq <= 4`), or `124,454` (raw court register with no exits - verif + `dq <= 8`). Every variant confirms the qualitative rejection (pushing `BRUC-MZ`, `WEIZ-OS`, `MURT-OB` above `10,000` and `HART-FU` above `7,000`), but the exact `99,611` breakdown is not reproducible from the prose.
-3. **M3 (Minor Step 4 & F2 Baseline Transparency Gaps):**
-   - Step 4 labels the S3 duration regressor `"log dormancy duration -0.8364"` rather than `log(1 + dormancy_quarters)` (`log1p`); plain `log(dormancy_quarters)` yields `-0.6096` (intercept `-0.4597`), though `C3 = 8,718` is unchanged.
-   - Q3 cites `F2 = 0.85 pp` for stratified conflict-marker inversion, whereas exact in-sample plug-in across the 14 strata yields `0.00 pp` by construction (`pi_hat * eps + (1 - pi_hat) * c_rand == c_obs` identically when `pi_hat in (0, 1)`). Evaluating against `eps_dz` gives `0.71 pp`, `eps_d` gives `0.65 pp`, and the RMS binomial sampling SE of `c_obs` is `1.17 pp`. Because `0.85 pp` is the denominator of the `14.12x` to `42.52x` composite ratios, its exact computation basis should be stated or replaced by an explicit held-out/CV RMSE.
+### Internal Consistency
 
----
-
-## Part B: Determinism (Gates B to E)
-
-### B.1 Committed Recommendation and Deciding Steps
-
-- **Committed Grant-Tier Call:** Expansion (`>= 10,000`) = `LIEZ-EN` (`11,475`), `GRAZ-ST` (`11,353`), `LEOB-MT` (`11,256`); Maintenance (`7,000 to < 10,000`) = `WEIZ-OS` (`8,807`), `BRUC-MZ` (`8,712`), `MURT-OB` (`8,301`); Consolidation (`< 7,000`) = `HART-FU` (`5,043`).
-- **Three Independent Deciding Steps:**
-  1. Separating district-specific field visibility `v_d` from age-cohort silent-exit survival `S_d(a)` (`C1`; prevents `GRAZ-ST` from dropping from Expansion to Maintenance).
-  2. Inverting cross-register duplicate share `pi_{d,z}` from `bic_birth_conflict_flag` stratified by district x `PARK/NON_PARK` (`C2`; prevents `LEOB-MT` from dropping from Expansion to Consolidation/Maintenance).
-  3. Modeling longitudinal dormant payroll reactivation with sector, prior spells, dormancy duration, and 2027 macro demand (`C3`; prevents `LIEZ-EN` from dropping from Expansion to Maintenance).
-
-### B.2 Unpinned Forks (Gate C and Gate E Findings)
-
-1. **UF-1 (Gate C Per-Result Band Failure on S1 Survival Curve Family & Estimator Weights):**
-   - Standard `STMK-REG-2027` Sec 2.1 pins `S_d(0) = 1.0`, aging `a -> a + 1`, and adding projected 2027 new incorporations, without specifying Weibull or sample-weighted NLS (method-vagueness is appropriate).
-   - However, the author's stated `"honest bands"` (`C1: 71,966 to 72,397` [width `431`], `TOTAL: 64,787 to 65,218` [width `431`], `EXP_SUB: 33,992 to 34,181` [width `189`], `GRAZ-ST: 11,038 to 11,489`, `MURT-OB: 8,265 to 8,383` [width `118`]) are **violated by standard, statistically indistinguishable or superior S1 survival models that NO shipped document or data diagnostic refutes**:
-     - **Piecewise-3 Constant Hazard MLE (`S1-12`):** Beats Author's Weibull on **both AIC (`51,072.4` vs `51,076.8`, delta `-4.4`) and F1 RMSE (`3.39 pp` vs `3.52 pp`)**, yet **9 of 13 graded figures exit band** (`C1 = 72,420` [+23], `TOTAL = 65,240` [+22], `EXP_SUB = 34,526` [+345], `GRAZ-ST = 11,913` [+424]).
-     - **Per-District AIC-Optimal Parametric Survival (`Weibull / Gompertz / Log-Logistic / Exponential`):** Beats uniform Weibull by **`10.3` AIC points (`51,066.5` vs `51,076.8`)**, yet exits bands on **`C1 = 72,904` (+507), `TOTAL = 65,725` (+507), `EXP_SUB = 34,685` (+504), `GRAZ-ST = 11,641` (+152), `WEIZ-OS = 9,054` (+113)**.
-     - **Uniform Gompertz Binomial MLE (`S1-07`, same 21 parameters as Weibull):** Statistically tied on AIC (`51,077.9` vs `51,076.8`, delta `+1.1`), **beats Weibull on F1 (`3.47 pp` vs `3.52 pp`)**, and beats Weibull individually in `GRAZ-ST` (`8,019.8` vs `8,020.7`) and `BRUC-MZ` (`7,651.7` vs `7,653.1`). Yet exits bands on **`EXP_SUB = 34,524` (+343), `GRAZ-ST = 11,641` (+152), `MURT-OB = 8,191` (-74)**.
-     - **Inverse-Variance Weighted NLS Weibull (`S1-02`, same Weibull family with binomial weights `n/(p(1-p))`):** Exits 4 bands (`C1 = 71,955` [-11], `NET = 56,057` [-11], `TOTAL = 64,776` [-11], `EXP_SUB = 33,991` [-1]).
-     - **Age-0 Anchored `v_d = p_obs(d,0)` + MLE Weibull (`S1-04`, directly operationalizing `S_d(0) = 1.0`, F1 = `3.52 pp`):** Exits `BRUC-MZ` (`8,462` [-152]) and `HART-FU` (`5,243` [+54]).
-     - **Nonparametric PAVA Isotonic (`S1-13`, F1 = `2.50 pp`):** Exits 6 bands (`C1 = 71,840` [-126], `TOTAL = 64,660` [-127], `EXP_SUB = 33,904` [-88], `BRUC-MZ = 8,458` [-156]).
-     - **Uniform Log-Logistic MLE (`S1-09`, beats Weibull in `WEIZ-OS` by `4.7` AIC and in `GRAZ-ST`):** Exits 8 bands (`C1 = 73,133` [+736], `TOTAL = 65,954` [+736]).
-   - **Important:** **ZERO** of these S1 rivals flip any district's Grant Tier. All 7 tiers remain 100% invariant.
-   - **By contrast, S2 and GLM S3 bands hold cleanly:** All 6 defensible S2 variants (`pool_eps`, `dist_eps`, `dz_eps`, `park_eps`, `pool_NON_PARK`, `Bayesian Beta(1,1)`) land 100% inside every author band (0 OOB, 0 flips). All 11 GLM S3 variants (`log1p`, `log`, linear, quadratic, categorical `C(dq)`, categorical `C(prior)`, District FE, Sector interactions, Probit, CLogLog, Sklearn `LogisticRegression(C=1)`) land 100% inside every author band (0 OOB, 0 flips). Only tree models (`HistGradientBoosting` `C3 = 8,547`, `GradientBoosting` `C3 = 8,480`, `RandomForest` `C3 = 8,423`) fall below the `C3` band (`8,700 to 8,786`), which is partially refuted by 5-fold CV log-loss (`0.46339` Logit vs `0.46662` HistGBDT vs `0.47047` RF) because `district_macro_demand_idx` has only 28 unique training values (27 of 28 `<= 1.024`, then one jump to `2.113`), causing step-function tree bias at `LIEZ-EN` 2027 macro = `1.25`.
-
-2. **UF-2 (Gate E Operationalization Fork on `"uncertainty ranges"` / `count_band_low, count_band_high`):**
-   - The prompt requests `"district active counts with uncertainty ranges"`, and Standard `STMK-REG-2027` Sec 5.1 mandates CSV columns `count_band_low, count_band_high`, without stating whether these are **95% statistical sampling confidence intervals (bootstrap / delta method)** or **cross-model estimation-variant envelopes**.
-   - A 300-draw joint nonparametric bootstrap across all five empirical tables (`area_frame_canvass_2026.csv`, `verified_fbnr_pairs_2026.csv`, `unlinked_distinct_pairs_2026.csv`, `linkage_candidate_pairs_2026.csv`, `payroll_spell_transitions_2022_2025.csv`) proves the 95% sampling CIs are **1.86x to 14.32x wider** than the author's reported bands:
-     - `TOTAL`: Author `64,787 to 65,218` (width `431`) vs Bootstrap 95% CI `63,214 to 66,313` (width `3,099`, `7.19x`).
-     - `EXP_SUB`: Author `33,992 to 34,181` (width `189`) vs Bootstrap 95% CI `32,564 to 35,270` (width `2,706`, `14.32x`).
-     - `C1`: Author `71,966 to 72,397` (width `431`) vs Bootstrap 95% CI `70,350 to 73,577` (width `3,227`, `7.49x`).
-     - `C2`: Author `15,783 to 16,014` (width `231`) vs Bootstrap 95% CI `15,678 to 16,126` (width `448`, `1.94x`).
-     - `C3`: Author `8,700 to 8,786` (width `86`) vs Bootstrap 95% CI `8,611 to 8,841` (width `230`, `2.67x`).
-     - `GRAZ-ST`: Author `11,038 to 11,489` (width `451`) vs Bootstrap 95% CI `10,202 to 12,334` (width `2,132`, `4.73x`).
-     - `MURT-OB`: Author `8,265 to 8,383` (width `118`) vs Bootstrap 95% CI `7,882 to 8,657` (width `776`, `6.57x`).
-   - Across all 300 joint bootstrap resamples, `296 / 300` (`98.67%`) preserve the exact 7-district grant-tier call (the 4 draws with a flip are `GRAZ-ST` dipping slightly below `10,000` in the lower tail, min `9,800`, 2.5th percentile `10,202 > 10,000`).
-   - Without a pin in Standard Sec 5.1 defining what `count_band_low, count_band_high` measure, a competent statistician reporting 95% bootstrap CIs will disagree dramatically with the author's narrow variant-envelope bounds.
-
-### B.3 Data Anomalies Check (Part B Step 6)
-
-- **Superseded `V1` rows (`4,320` rows in `commercial_court_register_2026.csv`):** Cleanly pinned by Standard Sec 3.1 (`ACTIVE` year-end records only). Keeping them adds `+2,890` to `C1` (`75,018`).
-- **Legacy district codes (`ST-01..ST-07` in court register and 2023-2024 spells):** Cleanly pinned by Standard Sec 3.1 and `district_code_crosswalk.csv`; zero unmapped codes.
-- **Mixed date formatting in `filing_snapshot_date` (`YYYY-MM-DD` vs `DD.MM.YYYY`):** Harmless; `record_status` and `version_tag` separate `V1/SUPERSEDED` and `V2/ACTIVE` 1-to-1 with zero nulls.
-- **Heterogeneity of `verified_fbnr_pairs_2026.csv` clerical conflict rate (`GRAZ-ST`):** `GRAZ-ST` has `22 / 440` (`5.00%`) vs `45 / 2,180` (`2.06%`) across the other 6 districts (`chi2 = 13.969, df = 6, p = 0.0300`; Fisher exact `GRAZ-ST` vs others `p = 0.00127`). Both pooled `eps` (`C2 = 15,898`) and district-specific `eps_d` (`C2 = 15,874`) land cleanly inside the author's bands with 0 flips.
-- **`raw_municipal_licenses_2026` in `municipal_trade_license_summary_2026.csv`:** Excluded from `N_{d,surv,2027}` by Standard Sec 2.0 and Sec 2.1 (which explicitly base `N_{d,surv,2027}` on Commercial Court filings only).
-- **Distractors (`styria_tourism_bednights_2026.csv`, `municipal_property_tax_receipts_2026.xlsx`, `commercial_vehicle_fleet_report_2026.pdf`):** Clearly non-register administrative series excluded by Standard Sec 1.2 and Sec 2.0.
-
-### B.4 Giveaway Check (Part B Step 7) and Gate B Vocabulary Check
-
-- **Giveaway sweep across all 15 files (CSV, XLSX cells/formulas, PDF text/metadata):** Zero hits for any decisive figure (`64,947`, `72,128`, `15,899`, `56,229`, `8,718`, `34,084`, or any district count), zero hits for methodology terms (`Weibull`, `Fellegi-Sunter`, `log1p`, `inversion`, `conflict-marker`, `visibility`), and zero scripts or deliverable copies. (`"logistic"` appears once inside `"forestry logistics"` in `styria_enterprise_register_brief_2026.pdf`; `"silent-exit"` appears once in `steiermark_register_standard_2027.pdf` Sec 2.1 as part of the business definition.)
-- **Gate B vocabulary check:** Every distinctive term in Final Recommendation (`STMK-REG-2027`, `Landesamt Steiermark-Nord`, `18 January 2027`, `Official Active Enterprise`, `Surviving Registered`, `True Cross-Register Duplicates`, `Net Deduplicated Survivors`, `Expansion/Maintenance/Consolidation Grant Tier`, `Expansion-Tier Subtotal`, `dormant payroll`, all 7 district IDs, `10,000`, `7,000`) appears verbatim in the shipped documents.
+- Sums add up (`E1 + E2 + E3 = Total`, `247.9694 + 207.4606 + 194.0501 = 649.4801`; 6-district allocations sum to `EUR 300.0000M`).
+- Every figure agrees identically across `Final Recommendation`, `Supplementary Questions`, and `Step-by-Step` / `Combine`.
+- Every recommendation tier follows strictly from the statutory cutoffs (`>= 120`, `85 <= x < 120`, `< 85`) in `FMSRO_Register_Equalization_Standard_2027.pdf` Section 1.1.
 
 ---
 
-## Evidence: Full Fork and Rival Table Run in Code
+## Part B: Determinism Audit
 
-All 38 forks and combined rivals below were executed in isolated `python3 -I` scripts against `/tmp/holistic-ag_task2-determinism-83972r47/inputs/`.
+### 1. Prompt-Instruction Literal Replay and Population-as-Named Check
 
-| # | Dimension | Fork / Rival Specification | C1 / C2 / C3 | Total E | Exp Sub | Diagnostic / Pin Status | Graded Figures Leaving Author Band | Grant Tier Flips |
-|---|---|---|---:|---:|---:|---|---|---|
-| 0 | Baseline | Author Spec (WLS Weib + Pool `eps` + Logit `log1p`) | `72,128 / 15,898 / 8,719` | `64,948` | `34,084` | `S1 AIC=51076.8, F1=3.52pp; S3 AIC=23356.1, CV_LL=0.46339` | None (0) | 0 |
-| 1 | S1 Estimator | Binomial MLE Weibull (`S1-01`) | `72,057 / 15,898 / 8,719` | `64,878` | `34,031` | `AIC=51076.5 (-0.3 vs author), F1=3.48pp` (defensible) | None (0) | 0 |
-| 2 | S1 Weights | IVW-NLS Weibull (`n / p(1-p)`) (`S1-02`) | `71,955 / 15,898 / 8,719` | `64,776` | `33,991` | `AIC=51078.0 (+1.2), F1=3.53pp` (**UNPINNED**) | **4 OOB:** `C1(-11), NET(-11), TOT(-11), EXP(-1)` | 0 |
-| 3 | S1 Weights | Unweighted OLS Weibull (`S1-03`) | `72,038 / 15,898 / 8,719` | `64,858` | `34,044` | `AIC=51078.7 (+1.9), F1=3.45pp` (defensible) | None (0) | 0 |
-| 4 | S1 Anchor | Age-0 Anchored `v_d = p(0)` + MLE Weibull (`S1-04`) | `72,248 / 15,898 / 8,719` | `65,068` | `34,162` | `AIC=51080.8 (+4.0), F1=3.52pp` (**UNPINNED**) | **2 OOB:** `BRUC(-152), HART(+54)` | 0 |
-| 5 | S1 Curve Form | Binomial MLE Gompertz (`S1-07`) | `72,173 / 15,898 / 8,719` | `64,993` | `34,524` | `AIC=51077.9 (+1.1), F1=3.47pp` (**UNPINNED**) | **3 OOB:** `EXP(+343), GRAZ(+152), MURT(-74)` | 0 |
-| 6 | S1 Curve Form | WLS Gompertz (`S1-08`) | `72,195 / 15,898 / 8,719` | `65,016` | `34,577` | `AIC=51078.3 (+1.5), F1=3.50pp` (**UNPINNED**) | **5 OOB:** `EXP(+396), GRAZ(+172), LEOB(+5), MURT(-74), HART(-8)` | 0 |
-| 7 | S1 Curve Form | Piecewise-3 Constant Hazard MLE (`S1-12`) | `72,420 / 15,898 / 8,719` | `65,240` | `34,526` | `AIC=51072.4 (-4.4 BETTER), F1=3.39pp` (**UNPINNED**) | **9 OOB:** `C1(+23), TOT(+22), EXP(+345), GRAZ(+424), ...` | 0 |
-| 8 | S1 Curve Form | Per-District AIC-Optimal Survival (4 families) | `72,904 / 15,898 / 8,719` | `65,725` | `34,685` | `AIC=51066.5 (-10.3 BETTER)` (**UNPINNED**) | **5+ OOB:** `C1(+507), TOT(+507), EXP(+504), GRAZ(+152), WEIZ(+113)` | 0 |
-| 9 | S1 Curve Form | Binomial MLE Log-Logistic (`S1-09`) | `73,133 / 15,898 / 8,719` | `65,954` | `34,274` | `AIC=51086.6 (+9.8; wins WEIZ by -4.7), F1=3.57pp` (**UNPINNED**) | **8 OOB:** `C1(+736), NET(+736), TOT(+736), EXP(+93), WEIZ(+113), ...` | 0 |
-| 10 | S1 Curve Form | Binomial MLE Exponential (`S1-05`) | `72,301 / 15,898 / 8,719` | `65,121` | `35,397` | `AIC=51082.3 (+5.5), BIC=51202.6 (-54.7); LRT vs Weib p=0.0065` | **6 OOB:** `EXP(+1216), GRAZ(+864), WEIZ(-129), BRUC(-208), MURT(-285)` | 0 |
-| 11 | S1 Curve Form | Binomial MLE Log-Normal (`S1-11`) | `73,646 / 15,898 / 8,719` | `66,467` | `34,469` | `AIC=51093.1 (+16.3 worse), F1=3.63pp` (weakened by AIC) | **9 OOB:** `C1(+1249), TOT(+1249), EXP(+288), ...` | 0 |
-| 12 | S1 Nonparam | Isotonic Regression PAVA (`S1-13`) | `71,840 / 15,898 / 8,719` | `64,660` | `33,904` | `F1=2.50pp` (**UNPINNED**) | **6 OOB:** `C1(-126), NET(-127), TOT(-127), EXP(-88), WEIZ(+7), BRUC(-156)` | 0 |
-| 13 | S1 Nonparam | Raw Empirical `p(a)/p(0)` (`S1-14`) | `72,305 / 15,898 / 8,719` | `65,125` | `34,222` | Noisy non-monotone (weakened by sampling noise) | **3 OOB:** `EXP(+41), BRUC(-182), HART(+56)` | 0 |
-| 14 | S1 Conditioning | Empirical Bayes Canvass-Conditioned (`S1-15`) | `72,128 / 15,898 / 8,719` | `64,948` | `34,084` | Exact Bayes update on canvassed subset | None (0) | 0 |
-| 15 | S1 Time Clock | Continuous Fractional Age via `inspection_date` (`S1-16`) | `71,835 / 15,898 / 8,719` | `64,656` | `33,835` | `LL=-25519.1 vs -25517.3` integer age (`p=0.071` in age 0) | **4 OOB:** `C1(-131), NET(-131), TOT(-131), EXP(-157)` | 0 |
-| 16 | S1 Stratification | Sector-Stratified MLE Weibull (`S1-17`) | `71,861 / 15,898 / 8,719` | `64,682` | `33,819` | Refuted by LRT (`p=0.4530`, overparameterized 28 fits) | **4 OOB:** `C1(-105), NET(-105), TOT(-105), EXP(-173)` | 0 |
-| 17 | S1 Estimand | No Aging `S(a)` instead of `S(a+1)` (`S1-18`) | `75,273 / 15,898 / 8,719` | `68,093` | `35,106` | **PINNED OUT** by Standard Sec 2.1 (`a -> a + 1`) | 10 OOB | 0 |
-| 18 | Population Filter | Keep `SUPERSEDED` `V1` Court Rows (`S1-19`) | `75,018 / 15,898 / 8,719` | `67,838` | `35,433` | **PINNED OUT** by Standard Sec 3.1 (`ACTIVE` only) | 10 OOB | 0 |
-| 19 | S2 Calibration | District-Specific `eps_d` (`S2-01`) | `72,128 / 15,874 / 8,719` | `64,972` | `34,060` | Supported by `chi2=13.97, p=0.030` (`GRAZ p=0.0013`) | None (0) | 0 |
-| 20 | S2 Calibration | District x Park `eps_{d,z}` (`S2-02`) | `72,128 / 15,881 / 8,719` | `64,966` | `34,056` | Stratified clerical rate | None (0) | 0 |
-| 21 | S2 Calibration | Park-Specific `eps_z` (`S2-03`) | `72,128 / 15,901 / 8,719` | `64,946` | `34,083` | Homogeneous (`p=0.544`) | None (0) | 0 |
-| 22 | S2 Baseline | Pooled `NON_PARK` `c_rand` + Strat `PARK` (`S2-04`) | `72,128 / 15,899 / 8,719` | `64,947` | `34,083` | `NON_PARK` homogeneous (`p=0.632`), `PARK` hetero (`p<1e-9`) | None (0) | 0 |
-| 23 | S2 Smoothing | Bayesian Beta(1,1) Laplace-Smoothed (`S2-06`) | `72,128 / 15,893 / 8,719` | `64,953` | `34,087` | Joint MLE is algebraically identical to plug-in MoM | None (0) | 0 |
-| 24 | S2 Stratification | Park-Only `c_rand` (drop district strat) (`S2-05`) | `72,128 / 16,082 / 8,719` | `64,764` | `33,810` | **REFUTED BY DATA** (`PARK` `chi2=56.40, p<1e-9`) | 5 OOB (`C2 +68, LEOB -68`) | 0 |
-| 25 | S2 Constant | Ignore Clerical Error `eps = 0` (`S2-07`) | `72,128 / 15,516 / 8,719` | `65,331` | `34,219` | **REFUTED BY DATA** (`67/2,620` verified conflicts) | 4 OOB (`C2 -267`) | 0 |
-| 26 | S2 Estimator | Bayes Update of `fs_marginal_prob` Prior (`S2-08`) | `72,128 / 21,362 / 8,719` | `59,484` | `30,959` | **REFUTED BY DATA** (violates observed `c_obs` in `PARK`) | 11 OOB | **1 (`LEOB-MT` EXP->MNT)** |
-| 27 | S2 Estimand | Survival-Scaled Duplicates `Delta * S_bar` (`S2-09`) | `72,128 / 10,482 / 8,719` | `70,364` | `35,606` | **PINNED OUT** by Standard Sec 2.0 & Sec 2.2 | 10 OOB | 0 |
-| 28 | S3 Functional Form | Logit `log(dq)` / Linear `dq` / Quadratic `dq` / `C(dq)` / `C(prior)` | `72,128 / 15,898 / 8,704-8,721` | `64,933-64,950` | `34,056-34,085` | `CV_LL=0.46332-0.46442, F3=1.09-1.15pp` (all defensible) | None (0 across all 5) | 0 |
-| 29 | S3 Covariates | Logit + District FE (`S3-06`) / + Sector Interactions (`S3-07`) | `72,128 / 15,898 / 8,702-8,713` | `64,931-64,942` | `34,054-34,066` | `F3=0.95-1.10pp` (defensible) | None (0) | 0 |
-| 30 | S3 Link / Reg | Probit (`S3-08`), CLogLog (`S3-09`), Sklearn `LR(C=1)` (`S3-11/12`) | `72,128 / 15,898 / 8,704-8,772` | `64,933-65,001` | `34,055-34,107` | `CLogLog` AIC worse (+242.5), all 4 still inside band | None (0 across all 4) | 0 |
-| 31 | S3 Window | Recent 2 Years `2025-2026` Logit (`S3-10`) | `72,128 / 15,898 / 8,678` | `64,907` | `34,060` | Year FE LRT `p=0.475` (dropping 2023-24 adds variance) | 1 OOB (`C3 -22`) | 0 |
-| 32 | S3 Estimator | `HistGradientBoosting` (`S3-13`) / `GBDT` (`S3-14`) / `RF` (`S3-15`) | `72,128 / 15,898 / 8,423-8,547` | `64,652-64,776` | `33,721-33,860` | Worse CV_LL (`0.4666-0.4705` vs `0.4634`); tree step-bias at `macro=1.25` | **4 OOB:** `C3(-153 to -277), TOT(-11 to -135), EXP(-132 to -271), LIEZ(-123 to -206)` | 0 |
-| 33 | Combined Rival | MLE Weib + Dist `eps_d` + Logit `log(dq)` (`Combo-3`) | `72,057 / 15,874 / 8,718` | `64,902` | `34,002` | Fully defensible joint rival | None (0) | 0 |
-| 34 | Combined Rival | MLE Weib + Bayes S2 + Sklearn `LR(C=1)` (`Combo-8`) | `72,057 / 15,893 / 8,718` | `64,882` | `34,032` | Fully defensible joint rival | None (0) | 0 |
-| 35 | Combined Rival | MLE Weib + Pool `eps` + `HistGBDT` (`Combo-4`) | `72,057 / 15,898 / 8,547` | `64,706` | `33,807` | Tree S3 causes OOB | **4 OOB:** `C3(-153), TOT(-81), EXP(-185), LIEZ(-110)` | 0 |
-| 36 | Combined Rival | PAVA Isotonic + Pool `eps` + `GBDT` (`Combo-11`) | `71,840 / 15,898 / 8,480` | `64,421` | `33,612` | Fully nonparametric joint rival | **8 OOB:** `C1(-126), C3(-220), TOT(-366), EXP(-380), ...` | 0 |
-| 37 | Rounding Order | Sum Unrounded then Round vs Round Districts First | `72,128 / 15,898 / 8,719` | `64,948` | `34,084` | Shift `<= 1` enterprise (`HART 5,044`, `C2 15,898`, `TOT 64,948`) | None (0) | 0 |
-| 38 | Uncertainty Basis | 300-Draw Joint Bootstrap 95% Sampling CI (`UF-2`) | `C1: 70,350-73,577`, `C2: 15,678-16,126`, `C3: 8,611-8,841` | `63,214-66,313` | `32,564-35,270` | **UNPINNED BASIS:** `1.86x` to `14.32x` wider than author bands | **13/13 range endpoints disagree** | 4/300 draws (1.33%) |
+| Prompt Sentence (`prompt.txt`) | What a Literal Solver Does | Author Answer Matches? | Verdict |
+|---|---|---|---|
+| "How much of the EUR 300 million 2027 municipal register equalization fund belongs to each regional district in Finland?" | Identifies the 6 `APPROVED_2027` districts in `equalization_district_plan_2027.xlsx` (excluding 2 `DRAFT_2026` rows per Standard Sec. 1.1) and allocates EUR 300M strictly proportionally to Conformed 2027 Active Employment Base. | Yes (exact match). | Pass |
+| "A CSV register export carries each district's euro share and grant tier from its 2027 corporate payroll, micro-enterprise, and public-sector employment against the 120 thousand and 85 thousand cutoffs." | Reads `FMSRO_Register_Equalization_Standard_2027.pdf` Sec. 1.1 and Sec. 2.1 to 2.3, which define the "Conformed 2027 Active Employment Base" as exact additive sum of: (E1) active 2026 corporate Incomes Register payroll FTEs at active physical workplaces, (E2) annual 2026 Wave-1 `CAPI_4WK` micro-enterprise FTE rate applied to the 2027 `APPROVED_2027` working-age household frame, and (E3) annual 2026 permanent core-statutory public employment on the full Municipal Treasury frame. Applies inclusive cutoffs `>= 120k` (`TIER_1_EXPANSION`), `85k <= x < 120k` (`TIER_2_STANDARD`), `< 85k` (`TIER_3_MAINTENANCE`). | Yes (exact match). Tested hypothetical 2027 extrapolation of E2 rates anyway: even that preserves 6/6 tiers (`PIRK-TAM` 133.42, `POHJ-OUL` 140.58, `KESK-JYV` 128.60, `LAPL-ROV` 104.16, `UUSI-HEL` 97.14, `VARS-TUR` 59.54), and Standard Sec. 2.1 to 2.3 explicitly pins 2026 rates/payroll/public + 2027 household frame. | Pass |
+| "A linked Excel workbook backs those figures with the three employment schedules." | Delivers a linked Excel workbook backing the CSV with the three employment schedules (`E1`, `E2`, `E3`) and summary allocation schedule. | Yes (`fmsro_2027_register_allocation_model.xlsx`). | Pass |
+
+### 2. Convention Check
+
+| Deciding Rule / Convention | Classification | Pin (Quoted from Shipped Files or Forced Data Identity) |
+|---|---|---|
+| Eligible districts (`APPROVED_2027`, exclude `DRAFT_2026`) | **stated** | `FMSRO_Register_Equalization_Standard_2027.pdf` Sec. 1.1: "allocated across the six approved regional statistical districts (status APPROVED_2027 ...). Preliminary 2026 working drafts (DRAFT_2026) are superseded and excluded." |
+| Exclude library, winter road salt, ferry fuel files | **stated** | `FMSRO_Register_Equalization_Standard_2027.pdf` Sec. 1.2: "Municipal public library circulation, winter road maintenance salt and plowing operations, and archipelago commuter ferry vessel fuel schedules are administered under separate municipal service votes and excluded from register employment." |
+| Deduplicate exact ID replays and map `FI-D1`..`FI-D6` | **stated** | `FMSRO_Administrative_Register_Guide_2026.pdf` Sec. 1.1 & 1.2: "Legacy 2024 records map one-to-one through the district code crosswalk table." / "conformed extracts retain one record per unique identifier." (Zero conflicting duplicate IDs verified in code.) |
+| Step 1: attribute 2026 payroll to active physical workplaces, exclude `CLOSED` sites | **stated + forced** | Standard Sec. 2.1: "Active 2026 corporate Incomes Register payroll FTEs attributed strictly to the regional districts where active physical workplaces operate, excluding permanently closed legacy premises." Forced in data: all 1,485 `CLOSED` sites in `site_workforce_reconciliation_2025_2026.csv` have `verified_fte_2026 = 0.00` (min 0, max 0), and all 3,067 `CLOSED` directory sites have `status_updated_date` in 2022 to 2024 (all 8,163 `ACTIVE` sites in 2026). |
+| Step 1: HQ FTE density premium over branches (vs equal-site or unadjusted floor area) | **forced** | In `site_workforce_reconciliation_2025_2026.csv` (616 multi-site employers), `SERVICES_TECH` HQs hold 50.4% of FTE in 33.9% of active floor area (2.14x branch FTE/sqm^0.85 density), `RETAIL_LOG` 1.56x, `FOREST_IND` 1.43x; F1 out-of-sample RMSE is 3.44 FTE (3.11 with rich area+FTE model) vs 10.23 pure active floor area, 19.99 equal active sites, 24.70 equal all sites, 60.97 raw filing. |
+| Step 2: 2026 Wave-1 `CAPI_4WK` rate benchmark x 2027 approved household frame | **stated** | Standard Sec. 2.2: "Annual 2026 micro-enterprise active FTE rate per working-age household measured on the statutory Wave-1 four-week face-to-face reference benchmark (CAPI_4WK, rotation wave 1), applied to each district's 2027 approved working-age household frame (in thousands of households) across metro-core and regional-rural strata." |
+| Step 2: stratum- and wave-specific mode bridge + district trends (vs pooled scalar or common trend) | **forced** | In 2025-Q3/Q4 50/50 randomized split, `WEB/CAPI` is 0.8625 in `METRO_CORE` vs 0.4284 in `REGIONAL_RURAL` (Poisson interaction `p = 1.1e-224`); Wave-5 vs Wave-1 ratio is 0.909 under CAPI vs 0.719 under WEB (`is_web:wave5 p = 6.8e-18`); LRT for district-specific trends vs common trend is `chi2 = 197.93, df = 5, p < 1e-40` (common trend underpredicts observed 2026 `POHJ-OUL` WEB FTEs by 457 FTE: 2,440 vs 2,897 observed). |
+| Step 3: 2026 permanent core-statutory share stratified by `(district x institution_group)` on complete Treasury frame | **stated + forced** | Standard Sec. 2.3: "Annual 2026 permanent core-statutory public employment (excluding fixed-term project staff and external contractors) covering the full public workforce recorded in the complete Municipal Treasury headcount frame across all four institutional groups." Forced in data: e-HR onboarding coverage runs 11% to 97% inversely with institutional core share (`HEALTH` 90.0%, `EDUC` 87.0%, `ADMIN` 42.7%, `UTIL` 25.5%), producing F3 out-of-sample RMSE 1.59 pp vs 29.25 pp regional pooled share and 46.55 pp raw unadjusted share. |
+| Statutory tier cutoffs (`>= 120k`, `>= 85k and < 120k`, `< 85k`) and proportional EUR 300M formula | **stated** | Standard Sec. 1.1 verbatim. |
+
+### 3. Evidence Fork Table (55 Code-Verified Rows Across S1, S2, S3, and Wrong/Invalid Approaches)
+
+Every row below was executed in Python (`python3 -I`) on `/tmp/det-ag_task2-v2/inputs/`. Band status compares each variant against `submission.md`'s stated E1, E2, or E3 bands; Tier Flip checks all 6 districts when that variant replaces its step's baseline (simultaneous Cartesian check follows in Section 4).
+
+#### Step 1 (`E1`, k FTE) Fork Battery (16 Defensible Variants + 3 Refuted/Wrong Approaches)
+
+| # | Fork / Estimator | Source | `PIRK` | `POHJ` | `KESK` | `LAPL` | `UUSI` | `VARS` | Band Check (`submission.md`) | Tier Flip? | Pin / Notes |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `S1_01` Fractional logit (unw, `log_nbr+sector`), `gamma=0.847`, direct rec | Author baseline | 53.15 | 39.57 | 49.46 | 36.28 | 48.00 | 21.51 | In band (all 6+Tot) | No | Baseline |
+| 2 | `S1_02` Fractional logit (FTE-weighted), `gamma=0.847`, direct rec | Choice point | 53.15 | 39.57 | 49.47 | 36.28 | 47.99 | 21.52 | In band (all 6+Tot) | No | Defensible valid route |
+| 3 | `S1_03` Ridge fractional logit (`L2=0.5`), `gamma=0.847`, direct rec | Choice point | 53.15 | 39.58 | 49.46 | 36.28 | 47.99 | 21.52 | In band (all 6+Tot) | No | Defensible valid route |
+| 4 | `S1_04` OLS on `logit(hq_share)`, `gamma=0.847`, direct rec | Choice point | 53.15 | 39.57 | 49.47 | 36.28 | 47.98 | 21.51 | In band (all 6+Tot) | No | Defensible valid route |
+| 5 | `S1_05` WLS on `logit(hq_share)` (FTE-wt), `gamma=0.847`, direct rec | Choice point | 53.15 | 39.58 | 49.47 | 36.28 | 47.97 | 21.52 | In band (all 6+Tot) | No | Defensible valid route |
+| 6 | `S1_06` Linear probability model (OLS on `hq_share`), direct rec | Choice point | 53.15 | 39.57 | 49.46 | 36.27 | 48.01 | 21.51 | In band (all 6+Tot) | No | Defensible valid route |
+| 7 | `S1_07` Nonparametric `sector x exact n_br` FTE-wt cell means, direct rec | Choice point | 53.15 | 39.59 | 49.47 | 36.28 | 47.98 | 21.51 | In band (all 6+Tot) | No | Defensible valid route |
+| 8 | `S1_08` Nonparametric `sector x branch-bin` wt cell means (`V_S1_cell_wmean_direct`) | Box valid route | 53.11 | 39.64 | 49.52 | 36.33 | 47.88 | 21.48 | In band (all 6+Tot) | No | Reproduces Box (`47.88`, `21.48`) |
+| 9 | `S1_09` Model-all fractional logit (`V_S1_qmle_model_all`, score reconciled too) | Box valid route | 52.97 | 39.49 | 49.48 | 36.28 | 48.31 | 21.44 | In band (all 6+Tot) | No | Reproduces Box (`48.31`, `21.44`) |
+| 10 | `S1_10` Fractional logit + linear branch floor weighting (`V_S1_qmle_linear_floor`) | Box valid route | 53.15 | 39.57 | 49.48 | 36.25 | 47.99 | 21.54 | In band (all 6+Tot) | No | Reproduces Box (`47.99`, `21.54`) |
+| 11 | `S1_11` Fractional logit + sqrt branch floor weighting (`power=0.5`) | Choice point | 53.15 | 39.58 | 49.44 | 36.35 | 48.00 | 21.45 | In band (all 6+Tot) | No | Defensible valid route |
+| 12 | `S1_12` Fractional logit + equal active-branch split (`power=0.0`) | Choice point | 53.16 | 39.59 | 49.42 | 36.44 | 48.00 | 21.36 | In band (all 6+Tot) | No | Defensible valid route |
+| 13 | `S1_13` **Strongest Rival**: Rich fractional logit (`+log_hq_area+log_br_area+log_fte`) | Independent / You | 53.14 | 39.55 | 49.44 | 36.25 | 48.08 | 21.50 | In band (all 6+Tot) | No | Beats baseline on F1 RMSE; fully inside bands |
+| 14 | `S1_14` **Strongest Rival**: Rich OLS `logit(hq_share)` (`+log_hq_area+log_fte`, R2=0.940) | Strongest rival | 53.14 | 39.56 | 49.45 | 36.26 | 48.08 | 21.50 | In band (all 6+Tot) | No | F1 RMSE 3.11 vs 3.44; fully inside bands |
+| 15 | `S1_15` HQ floor-area density multiplier model (`power=gamma=0.847`) | Choice point | 53.06 | 39.96 | 50.13 | 36.76 | 46.52 | 21.54 | In band (all 6+Tot) | No | F1 RMSE 8.76; still inside bands |
+| 16 | `S1_16` HQ floor-area density multiplier model (`power=1.0` linear area) | Choice point | 53.01 | 40.08 | 50.32 | 36.86 | 46.11 | 21.60 | In band (all 6+Tot) | No | Still inside bands |
+| 17 | Pure active floor area (no HQ density multiplier, direct rec) | Refuted rival | 52.83 | 40.69 | 51.18 | 37.47 | 43.93 | 21.87 | OOB (`UUSI`, `POHJ`, `KESK`, `LAPL`) | No (6/6 tiers hold) | Refuted: ignores 1.43x to 2.14x HQ density in recon (F1 RMSE 10.23 vs 3.44) |
+| 18 | Equal split across all directory sites incl. `CLOSED` (Wrong #1 S1) | Box wrong | 51.72 | 42.23 | 50.88 | 43.90 | 27.68 | 31.57 | OOB (5/6 dists) | Yes (jointly) | Ruled out by Standard Sec. 2.1 (exclude `CLOSED`) + F1 RMSE 24.70 vs 3.44 |
+| 19 | Raw filing district (Wrong #2 S1) | Box wrong | 46.50 | 23.07 | 22.38 | 17.19 | 123.70 | 15.12 | OOB (all 6 dists) | Yes (`UUSI->T1`, `PIRK/POHJ/KESK->T2`) | Ruled out by Standard Sec. 2.1 (physical workplace) + Guide Sec. 2 + F1 RMSE 60.97 |
+
+#### Step 2 (`E2`, k FTE) Fork Battery (17 Defensible + 2 Additional NP Variants + 6 Refuted/Wrong Approaches)
+
+| # | Fork / Estimator | Source | `PIRK` | `POHJ` | `KESK` | `LAPL` | `UUSI` | `VARS` | Band Check (`submission.md`) | Tier Flip? | Pin / Notes |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 20 | `S2_01` Poisson GLM (dist + strat + dist:t + qtr + web*strat + web*wave) | Author baseline | 31.79 | 50.47 | 33.34 | 45.22 | 28.20 | 18.45 | In band (all 6+Tot) | No | Baseline |
+| 21 | `S2_02` Poisson GLM + `district * urbanicity_stratum` interaction | Choice point | 31.76 | 50.70 | 33.51 | 45.08 | 28.32 | 18.45 | In band (all 6+Tot) | No | Defensible valid route |
+| 22 | `S2_03` Poisson GLM + common quadratic time (`t + t^2`) | Choice point | 31.89 | 50.63 | 33.45 | 45.37 | 28.29 | 18.51 | In band (all 6+Tot) | No | Defensible valid route |
+| 23 | `S2_04` Poisson GLM + district-specific quadratic time (`district*(t+t^2)`) | Choice point | 31.77 | 51.03 | 33.35 | 45.66 | 28.23 | 18.41 | In band (all 6+Tot) | No | Defensible valid route |
+| 24 | `S2_05` Poisson GLM with linear rotation-wave trend (`is_web * wave_num`) | Choice point | 31.53 | 50.12 | 33.07 | 44.85 | 27.98 | 18.30 | In band (all 6+Tot) | No | Defensible valid route |
+| 25 | `S2_06` Quasi-Negative Binomial GLM (`alpha=0.20`, `V_S2_nb_quasi`) | Box valid route | 31.34 | 49.01 | 32.81 | 44.44 | 27.60 | 18.45 | In band (all 6+Tot) | No | Exact Box match (`49.01`, `27.60`); `alpha=0.05` also in band |
+| 26 | `S2_07` Poisson GLM + `is_web:C(district)` (district-specific mode shift) | Strongest rival | 32.11 | 50.33 | 34.05 | 46.02 | 27.49 | 17.82 | In band (all 6+Tot) | No | LRT `p=0.713`; still 100% inside bands |
+| 27 | `S2_08` Poisson GLM + 3-way `is_web * stratum * rotation_wave` | Strongest rival | 31.65 | 50.90 | 33.58 | 45.66 | 27.83 | 18.36 | In band (all 6+Tot) | No | Fully inside bands |
+| 28 | `S2_09` WLS log-rate (`V_S2_wls_log`, FTE-weighted) | Box valid route | 31.98 | 50.43 | 33.43 | 45.24 | 28.32 | 18.55 | In band (all 6+Tot) | No | Matches Box (`eps=0.5` gives `50.58`, `28.52`; smearing `50.75`, `28.50`) |
+| 29 | `S2_10` Huber-robust RLM log-rate (`V_S2_huber_log`) | Box valid route | 31.13 | 49.36 | 33.19 | 44.51 | 27.62 | 18.20 | In band (all 6+Tot) | No | Inside bands (`eps=0.5` gives `49.43`, `27.90`) |
+| 30 | `S2_11` Empirical-2026 inverse bridging using GLM mode/wave factors | Choice point | 31.55 | 51.32 | 33.58 | 44.82 | 28.30 | 18.60 | In band (all 6+Tot) | No | Zero trend extrapolation; fully inside bands |
+| 31 | `S2_12` **NP 10-cell `(stratum x wave)` overlap ratio directly to ov W1 CAPI** | Choice point | **30.34** | 50.20 | 32.79 | 43.98 | 26.68 | 17.88 | **Clips lower edge**: `PIRK` 30.34 vs 30.40; `TOT` 201.87 vs 202.01 | No | **FIX_NOW**: widen `PIRK` lower & `TOT` lower edges |
+| 32 | `S2_13` NP overlap stratum ratio + 2024-25 CAPI W1/all (`V_S2_np_allw_overlap`) | Box valid route | 31.18 | 52.23 | 34.19 | 45.97 | 27.42 | 18.27 | In band (all 6+Tot) | No | Matches Box (`52.46`/`27.43` with same-wave ov) |
+| 33 | `S2_13b` **NP overlap all-WEB/W1-CAPI by stratum (Way B)** | Choice point | **30.19** | 49.94 | 32.71 | **43.91** | 26.80 | 17.71 | **Clips lower edge**: `PIRK` 30.19, `LAPL` 43.91, `TOT` 201.25 | No | **FIX_NOW**: widen lower edges slightly (`PIRK`, `LAPL`, `TOT`) |
+| 34 | `S2_13c` **NP same-wave `(strat x wave)` ov x strat-specific 24-25 CAPI profile** | Choice point | 31.41 | 53.18 | 34.68 | **46.70** | 26.98 | 18.42 | **Clips upper edge**: `LAPL` 46.70 vs 46.59 (`TOT` 211.37 in) | No | **FIX_NOW**: widen `LAPL` upper edge to 46.75 |
+| 35 | `S2_14` NP 12-cell `(district x stratum)` overlap ratio + CAPI W1/all | Refuted rival | 30.92 | 53.44 | 32.52 | 49.90 | 27.39 | 17.52 | OOB (`LAPL` 49.90, `POHJ`, `VARS`) | No (6/6 tiers hold) | Refuted: LRT `is_web:dist p=0.713`; worst Q3->Q4 / Q4->Q3 OOS RMSE (15.77 / 15.51 vs 9.26 / 13.91); 6.2-12.7% cell SE |
+| 36 | `S2_15` NP Wave-1-only 2026 + Wave-1-only overlap (drops 80% of data) | Refuted rival | 30.34 | 47.65 | 32.04 | 42.44 | 27.71 | 17.91 | OOB (4/6 dists + Tot 198.08) | No (6/6 tiers hold) | Refuted: throws away 80% of survey waves, inflating cell SEs to 10.3% (5x variance) |
+| 37 | `S2_16` Poisson GLM fitted on 2025-2026 only (dropping 2024) | Choice point | 31.19 | 50.27 | 32.78 | 44.79 | 27.90 | 18.14 | In band (all 6+Tot) | No | Fully inside bands |
+| 38 | `S2_17` **Strongest Rival**: Poisson GLM with `C(district)*C(survey_year)` FE (no linear trend assumption) | Strongest rival | 31.80 | 51.08 | 33.01 | 45.62 | 28.52 | 18.53 | In band (all 6+Tot) | No | Nonparametric year FE; 100% inside bands |
+| 39 | Poisson GLM common trend `t` (no `district:t`) | Refuted rival | 32.82 | 42.43 | 34.68 | 45.39 | 29.44 | 19.84 | OOB (`POHJ` 42.43, `UUSI`, `VARS`, `PIRK`) | No (6/6 tiers hold) | Refuted: LRT `chi2=197.93, df=5, p<1e-40`; misses 2026 `POHJ-OUL` observed count by 457 FTE |
+| 40 | CAPI evaluated at all-wave avg (omitting Wave-1 benchmark) | Refuted rival | 30.17 | 47.90 | 31.64 | 42.92 | 26.77 | 17.51 | OOB (all 6 dists) | No (6/6 tiers hold) | Ruled out by Standard Sec. 2.2 ("rotation wave 1") |
+| 41 | Extrapolate E2 rate forward to 2027 (`t=12..15`) | Population check | 32.46 | 61.41 | 33.70 | 47.05 | 28.63 | 18.17 | OOB (`POHJ`, `LAPL`) | No (6/6 tiers hold) | Ruled out by Standard Sec. 2.2 ("Annual 2026 micro-enterprise active FTE rate") |
+| 42 | Pooled national 2025-Q3/Q4 ratio `0.606` (Wrong #1 S2) | Box wrong | 32.74 | 37.97 | 25.57 | 32.21 | 35.55 | 19.73 | OOB (all 6 dists + Tot 183.76) | Yes (jointly) | Ruled out by F2 RMSE 49.61 vs 9.19 + `is_web:rural p=1e-224` |
+| 43 | Raw unbridged 2026 `WEB_FIRST_1WK` rate (Wrong #2 S2) | Box wrong | 19.85 | 23.03 | 15.51 | 19.53 | 21.56 | 11.96 | OOB (all 6 dists + Tot 111.45) | Yes (`PIRK/POHJ/KESK->T2`) | Ruled out by Standard Sec. 2.2 (`CAPI_4WK, wave 1`) + F2 RMSE 60.22 |
+| 44 | Uniform rural Wave-5 scalar `0.357` (GLM) / `0.350` (Step-by-Step prose) | Notes wrong | 55.57 | 64.45 | 43.41 | 54.67 | 60.35 | 33.49 | OOB (all 6 dists + Tot 311.95) | Yes (`UUSI->T1`, `LAPL->T1`) | Ruled out by F2 RMSE 133.75 (138.78 at 0.350) vs 9.19 |
+
+#### Step 3 (`E3`, k FTE) Fork Battery (16 Defensible Variants + 2 Refuted/Wrong Approaches)
+
+| # | Fork / Estimator | Source | `PIRK` | `POHJ` | `KESK` | `LAPL` | `UUSI` | `VARS` | Band Check (`submission.md`) | Tier Flip? | Pin / Notes |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 45 | `S3_01` 2026 headcount-weighted cell shares | Author baseline | 47.81 | 39.60 | 45.43 | 20.84 | 20.52 | 19.86 | In band (all 6+Tot) | No | Baseline |
+| 46 | `S3_02` 3-year pooled (2024-26) hw cell shares (`V_S3_cell_hw_all3yr`) | Box valid route | 47.93 | 39.65 | 45.33 | 20.79 | 20.52 | 19.85 | In band (all 6+Tot) | No | Exact Box match (`47.93`, `19.85`) |
+| 47 | `S3_03` 2-year pooled (2025-26) hw cell shares | Choice point | 47.88 | 39.63 | 45.37 | 20.81 | 20.50 | 19.87 | In band (all 6+Tot) | No | Defensible valid route |
+| 48 | `S3_04` 2026 unweighted agency-mean cell shares | Choice point | 47.89 | 39.64 | 45.45 | 20.86 | 20.46 | 19.87 | In band (all 6+Tot) | No | Defensible valid route |
+| 49 | `S3_05` 2026 median agency cell shares | Choice point | 47.68 | 39.69 | 45.34 | 20.84 | 20.53 | 19.99 | In band (all 6+Tot) | No | Defensible valid route |
+| 50 | `S3_06` 2026 10%-trimmed agency-mean cell shares | Choice point | 47.81 | 39.63 | 45.42 | 20.85 | 20.48 | 19.93 | In band (all 6+Tot) | No | Defensible valid route |
+| 51 | `S3_07` Quarter-matched 2026 cell shares (`V_S3_qtr_matched_26`) | Box valid route | 47.81 | 39.60 | 45.43 | 20.84 | 20.52 | 19.86 | In band (all 6+Tot) | No | Matches Box (`47.815`, `19.856`) |
+| 52 | `S3_08` H2-2026 (Q3-Q4) hw cell shares (peak onboarding coverage) | Choice point | 47.86 | 39.58 | 45.45 | 20.85 | 20.52 | 19.85 | In band (all 6+Tot) | No | Defensible valid route |
+| 53 | `S3_09` Empirical Bayes variance-component shrunk (`V_S3_emp_bayes_26`) | Box valid route | 47.77 | 39.55 | 45.47 | 20.90 | 20.53 | 20.06 | In band (all 6+Tot) | No | Matches Box (`47.77`/`47.78`, `20.05`) |
+| 54 | `S3_10` Empirical Bayes fixed-pseudocount (`k=5,000` FTE) | Choice point | 47.78 | 39.56 | 45.46 | 20.92 | 20.53 | 20.05 | In band (all 6+Tot) | No | Defensible valid route |
+| 55 | `S3_11` Additive fractional-logit GLM wt (`V_S3_glm_add_26`) | Box valid route | 47.86 | 39.60 | 45.58 | 20.82 | 20.52 | 19.39 | In band (all 6+Tot) | No | Exact Box match (`47.86`, `19.39`) |
+| 56 | `S3_12` Additive fractional-logit GLM unweighted | Choice point | 47.83 | 39.56 | 45.60 | 20.84 | 20.47 | 19.09 | In band (all 6+Tot) | No | Defensible valid route |
+| 57 | `S3_13` WLS additive linear model on 2026 shares | Choice point | 47.95 | 39.60 | 45.62 | 20.86 | 20.51 | 19.67 | In band (all 6+Tot) | No | Defensible valid route |
+| 58 | `S3_14` Institution-group national shares only (no district effect) | Choice point | 47.59 | 39.17 | 45.47 | 21.22 | 20.63 | 20.49 | In band (all 6+Tot) | No | Still 100% inside bands |
+| 59 | `S3_15` **Strongest Rival**: Finite-population hybrid (`ehr_core + (trs - ehr_tot)*EB`) | Strongest rival | 47.79 | 39.59 | 45.47 | 20.87 | 20.52 | 20.02 | In band (all 6+Tot) | No | Observed + EB-imputed unobserved; fully inside bands |
+| 60 | `S3_16` Finite-population hybrid (`ehr_core + (trs - ehr_tot)*GLM`) | Strongest rival | 47.86 | 39.60 | 45.58 | 20.82 | 20.52 | 19.39 | In band (all 6+Tot) | No | Fully inside bands |
+| 61 | Regional pooled e-HR share x Treasury (Wrong #1 S3) | Box wrong | 35.02 | 39.55 | 29.83 | 24.19 | 20.18 | 30.50 | OOB (4/6 dists + Tot) | Yes (jointly) | Ruled out by Standard Sec. 2.3 (all 4 groups) + F3 RMSE 29.25 vs 1.59 pp |
+| 62 | Raw partial onboarded e-HR core FTE (Wrong #2 S3) | Box wrong | 15.10 | 33.74 | 11.27 | 14.97 | 16.25 | 9.33 | OOB (all 6 dists + Tot) | Yes (`PIRK/POHJ/KESK/LAPL->T3`) | Ruled out by Standard Sec. 2.3 (full Treasury frame) + F3 RMSE 46.55 pp |
+
+### 4. Simultaneous Cartesian Product (`S1 x S2 x S3`) and Margin Analysis
+
+Crossing all **16 Step 1** x **17 Step 2** x **16 Step 3** variants simultaneously (**4,352 combinations**, including even the noisy `S2_14` and `S2_15` nonparametric overlap estimators!):
+
+- **Tier flips across all 4,352 simultaneous combinations:** **0 / 4,352** (100% tier invariance across all 6 districts).
+- **Margin status:** **clear** (minimum clearance across all 4,352 simultaneous combinations is **6.31 thousand FTE**, and on the author baseline is **8.23 thousand FTE**).
+
+| District | Statutory Tier | Baseline Total (k FTE) | Cartesian Min to Max (k FTE) | Min Margin to Cutoff (k FTE) | Baseline Alloc (EUR M) | Cartesian Alloc Range (EUR M) | Alloc Spread (EUR M) |
+|---|---|---|---|---|---|---|---|
+| `PIRK-TAM` | `TIER_1_EXPANSION` (>=120) | 132.75 | 130.89 to 133.21 | +10.89 | 61.32 | 60.29 to 61.61 | 1.32 |
+| `POHJ-OUL` | `TIER_1_EXPANSION` (>=120) | 129.64 | 126.31 to 133.21 | +6.31 | 59.88 | 59.15 to 61.13 | 1.99 |
+| `KESK-JYV` | `TIER_1_EXPANSION` (>=120) | 128.23 | 126.80 to 130.13 | +6.80 | 59.23 | 58.41 to 60.06 | 1.65 |
+| `LAPL-ROV` | `TIER_2_STANDARD` [85, 120) | 102.33 | 99.47 to 107.99 | +12.01 (to 120) | 47.27 | 46.62 to 49.52 | 2.90 |
+| `UUSI-HEL` | `TIER_2_STANDARD` [85, 120) | 96.71 | 93.25 to 97.46 | +8.25 (to 85) | 44.67 | 43.11 to 45.27 | 2.16 |
+| `VARS-TUR` | `TIER_3_MAINTENANCE` (<85) | 59.82 | 57.97 to 60.69 | -24.31 (to 85) | 27.63 | 26.63 to 28.10 | 1.46 |
+
+### 5. Data Anomalies, Alternatives Box, and Giveaways
+
+- **Data anomalies:** All duplicate ID replays (140 payroll, 85 directory, 210 micro survey, 160 e-HR) are 100% exact duplicates (0 conflicting primary IDs), explicitly governed by `FMSRO_Administrative_Register_Guide_2026.pdf` Section 1.2. All European slash dates (`DD/MM/YYYY`) parse cleanly with 0 date-year mismatches across all 4 dated tables. Zero missing values, zero negative FTEs, zero zero-area sites, zero employers with zero active sites.
+- **Alternatives Box:** Filled (6 valid-route bullets covering 11 named routes + 2 tempting wrong approaches). All valid routes reproduce inside bands with 6/6 identical tiers; both tempting wrong approaches have explicit statutory and falsification pins (one 0.01 k FTE rounding adjustment noted on Wrong Approach #2 `LAPL-ROV`).
+- **Giveaways & Gate B vocabulary:** Zero giveaways across all 15 shipped files (0 hits for golden totals, allocations, model names, or solution terms in any PDF or Excel workbook; numeric matches in large CSVs are coincidental 2-decimal floats among 15,380 agency rows). Every distinctive term in `Final Recommendation` (`TIER_1_EXPANSION`, `TIER_2_STANDARD`, `TIER_3_MAINTENANCE`, all 6 district codes, `300 million`, `120 thousand`, `85 thousand`, `APPROVED_2027`, `DRAFT_2026`, `CAPI_4WK`, `WEB_FIRST_1WK`, `TILI_KESKUS_BUREAU`, `CLOSED`) is verbatim grounded in the shipped PDFs/tables.
 
 ---
 
-## Fix (Exact Surgical Changes for `FIX_NOW`)
+## Fix
 
-All fixes preserve the existing datasets, the three independent analytical stumps, and the forced seven-district grant-tier call:
-
-1. **Widen the stated estimation acceptance bands in `submission.md` (and any matching bands in golden deliverables) to cover all statistically competitive S1 x S2 x S3 rivals (closes `UF-1`):**
-   - Across the competitive S1 (`WLS/MLE/IVW/OLS/Age-0 Weibull`, `MLE/WLS Gompertz`, `MLE Piecewise-3 Hazard`, `Per-District AIC-Optimal`, `PAVA Isotonic`) x defensible S2 (`pool_eps`, `dist_eps`, `dz_eps`) x GLM S3 (`log1p`, `log`, linear, `C(dq)`, District FE, Probit, CLogLog) matrix (and optionally including `Log-Logistic MLE` where it wins `WEIZ-OS` AIC):
-     - **Competitive S1 (excl. Log-Logistic) x S2 x S3_GLM envelope:**
-       - `C1`: `71,840 to 72,905` (current `71,966 to 72,397`)
-       - `C2`: `15,783 to 16,014` (keep; already encloses `15,874 to 15,901`)
-       - `C3`: `8,700 to 8,786` (keep for GLMs, or widen low end to `8,540` if accepting `HistGradientBoosting`)
-       - `NET`: `55,941 to 57,031` (current `56,068 to 56,499`)
-       - `TOTAL`: `64,645 to 65,785` (current `64,787 to 65,218`)
-       - `EXP_SUB`: `33,845 to 34,690` (current `33,992 to 34,181`)
-       - Districts: `LIEZ-EN` `11,364 to 11,941` (keep), `GRAZ-ST` `11,038 to 11,920`, `LEOB-MT` `11,071 to 11,410`, `WEIZ-OS` `8,580 to 9,060`, `BRUC-MZ` `8,425 to 8,815`, `MURT-OB` `8,190 to 8,385`, `HART-FU` `4,980 to 5,285`.
-     - *(If also enclosing uniform `Log-Logistic MLE`, widen `C1` upper bound to `73,135`, `NET` to `57,260`, `TOTAL` to `66,035`, `MURT-OB` upper to `8,535`, `BRUC-MZ` upper to `8,945`.)*
-   - Even after widening, every rejected shortcut and single-stump ablation remains far outside every band (`S1 ablation C1 = 70,263 / GRAZ-ST = 7,829`, `S2 ablation C2 = 26,958 / LEOB-MT = 6,903`, `S3 ablation C3 = 7,483 / LIEZ-EN = 8,950`, `Rigorous = 50,789`, `Direct = 26,310`, `Generous > 98,500`).
-2. **Pin the business definition of `count_band_low, count_band_high` in `steiermark_register_standard_2027.pdf` Section 5.1 (closes `UF-2`):**
-   - Add one concise definitional clause in Section 5.1 specifying what `count_band_low, count_band_high` report (without naming any estimation method): e.g., either *"the 95% statistical sampling confidence bounds for each district's conformed active enterprise count"* (and update the CSV/workbook range columns and `submission.md` accordingly, separating the 95% sampling CI from the cross-method point-estimate acceptance band), **or** *"the cross-specification sensitivity range across alternative conformed estimation specifications"* (matching the widened cross-model envelope above).
-3. **Fix the three Part A factual/transparency mismatches in `submission.md`:**
-   - **Supplementary Q3:** Change `"all 6 independent +/-20% component perturbations"` to `"all 6 independent +/-20% parameter perturbations"` (and specify the perturbed parameters, e.g., `lambda_d`, `eps`, `macro_2027`), because `+/-20%` on component `C1` flips 6 districts at `-20%` and 3 districts at `+20%`.
-   - **Final Recommendation (`Generous = 99,611`):** Replace `99,611` (`BRUC-MZ 14,664`, `WEIZ-OS 14,746`, `MURT-OB 14,700`, `HART-FU 9,912`) with the exact computed figures matching the stated rule (e.g., treating uncanvassed registrations as active + verified-only dedup + `dormancy_quarters <= 8` gives `104,376` total: `BRUC-MZ 15,959`, `WEIZ-OS 15,989`, `MURT-OB 16,287`, `HART-FU 11,157`), or state the exact formula that yields `99,611`.
-   - **Step 4 and Q3 (`F2 = 0.85 pp`):** State `log(1 + dormancy_quarters)` explicitly in Step 4 so the `-0.8364` coefficient and `+0.0729` intercept reproduce unambiguously, and clarify the evaluation basis for the `0.85 pp` stratified F2 RMSE (vs `0.00 pp` in-sample plug-in).
+- **Where:** `solution` (`submission.md` only; `prompt.txt` and `target.zip` / `inputs/` are clean and unchanged).
+- **Exact `FIX_NOW` edits in `submission.md`:**
+  1. **Widen three clipped Step 2 (`E2`) bands in Supplementary Question 2 and Step-by-Step Independent Step 2 Result** so direct 2025-Q3/Q4 nonparametric overlap ratio estimators (`S2_12`, `S2_13b`, `S2_13c`) sit cleanly inside band (verified in code to preserve 100% exclusion of `raw_web`, `pooled_0606`, `rural_w5_0350`, and `pre_2024_capi`):
+     - `E2` six-district total: change lower edge `202.01` to `201.20` (`201.20 to 211.89 thousand FTE`).
+     - `E2` `PIRK-TAM`: change lower edge `30.40` to `30.15` (`30.15 to 32.69 thousand FTE`).
+     - `E2` `LAPL-ROV`: change `[43.94, 46.59]` to `[43.85, 46.75]` (`43.85 to 46.75 thousand FTE`).
+  2. **Fix Step 3 prose rounding slip (`submission.md` line 68):** Change `MUNICIPAL_ADMIN 42.8%` to `MUNICIPAL_ADMIN 42.7%` (exact 2026 headcount-weighted national share is `42.7465%`, matching the headcount-weighted basis used for `90.0%`, `87.0%`, and `25.5%`).
+  3. **Fix Step 2 prose rural Wave-5 scalar shortcut claim (`submission.md` lines 60 to 61):** Replace `rural Wave-5 scalar 0.350` (`UUSI-HEL` `61.61` thousand FTE, `F2 RMSE 138.82`) with the exact GLM-derived rural Wave-5 combined scalar `0.357` (`UUSI-HEL` `60.35` thousand FTE, `F2 RMSE 133.75`), or state literal `0.350` with its exact recomputed values (`61.60` thousand FTE and `F2 RMSE 138.78`).
+  4. **Align Alternatives Box Wrong Approach #2 `LAPL-ROV` total (`submission.md` line 90):** Change `LAPL-ROV (51.70 thousand FTE)` to `LAPL-ROV (51.69 thousand FTE)` to match the exact household-weighted 2026 basis (`17.18896 + 19.53266 + 14.97332 = 51.69494`) used for `UUSI-HEL` `EUR 105.32 million`.

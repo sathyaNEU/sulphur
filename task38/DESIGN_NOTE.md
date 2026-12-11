@@ -181,12 +181,12 @@ Pair estimate: 10 on the v6 rubric under the reflex/rigorous standard pass (and 
 
 | Constant | Golden value | Home |
 |---|---|---|
-| Supervisory examination capacity cap | 3 hubs | `prompt.txt` and `KPR_AML_2027_supervisory_standard.pdf` Section 2.1 |
-| As-of balance and clawback-pilot termination date | 2026-12-31 | `prompt.txt` and `KPR_AML_2027_supervisory_standard.pdf` Sections 1.2 & 3.2 |
+| Audit examination capacity cap | 3 hubs | `prompt.txt` and `KPR_AML_2027_audit_standard.pdf` Section 2.1 |
+| As-of balance date (and clawback-pilot termination date) | 2026-12-31 | `prompt.txt` (as-of date) and `KPR_AML_2027_audit_standard.pdf` Sections 1.2 & 3.2 |
 | 2027 cleared DKK volume by hub (`VOL_2027_BN`) | 34.0 to 86.0 DKK bn | `clearing_hub_crosswalk_and_2027_plan.xlsx` (`clearing_plan_2027`, `APPROVED_2027`) |
 | 2027 planned dispute volume (`d27`) and active wallets (`w27`) | 1,200 to 3,700 disputes; 1,650 to 4,200 wallets | `clearing_hub_crosswalk_and_2027_plan.xlsx` (`clearing_plan_2027`, `APPROVED_2027`) |
 | 2027 statutory close-freeze calendar (`DAYS_2027_FREEZE`, `DAYS_2027_NORM`) | 90 freeze days (6 x 15d), 275 normal days | `clearing_hub_crosswalk_and_2027_plan.xlsx` (`ops_schedule_2027`) |
-| Dispute adjudication horizon (`HORIZON_S2`) | 120 business days | `KPR_AML_2027_supervisory_standard.pdf` Section 3.2 |
+| Dispute adjudication horizon (`HORIZON_S2`) | 120 business days | `KPR_AML_2027_audit_standard.pdf` Section 3.2 |
 | S3 dwell-time landing buffer (`FILE_SETTLE_BUFFER_MINUTES`) | 5 minutes (Layer-1 texture only) | `clearing_etl_ingest_pipeline.py` and `s3_landing_audit_log_2026q4.csv` |
 | Regime capture probabilities (`pA, pB` normal vs freeze) | norm (0.715, 0.556), freeze (0.145, 0.141) | Estimated from `tm_structuring_alerts_2024_2026.csv` + `fiu_correspondent_inquiries_2024_2026.csv` + `clearing_ops_calendar_2024_2026.csv`; measured 4-variant spread <= 1.10 bps |
 | Hub cause-specific Weibull parameters (`kF, etaF, kC, etaC`) | e.g. AAR-OST (2.641, 42.28, 0.827, 56.92), CPH-MTR (0.784, 92.87, 2.945, 32.53) | Estimated from `app_dispute_cases_2023_2026.csv`; measured 4-variant spread <= 2.46 bps |
@@ -330,5 +330,5 @@ Executing `prompt.txt` and `KPR_AML_2027_audit_standard.pdf` word for word produ
 
 ## Prompt contract
 
-May not drop: the leading question ("Where across Kattegat PayRail's regional clearing hubs should Group Internal Audit place three mandatory 2027 onsite AML and fraud examinations for the 1 January 2027 cutover"), the hold option ("or none if projected exposure is zero"), the as-of date (`31 December 2026`), the ranking basis (`projected 2027 total unmitigated illicit exposure in basis points of 2027 cleared DKK volume under KPR-AML-2027`), the business selection criterion ("as accurate as the historical clearing record supports"), all three independent channel asks with units (`bps`) and the clawback-pilot termination date (`31 December 2026`), and all three deliverables by type (CSV, workbook with call on first sheet, short deck).
-May never add: any rounding instruction, any statistical method or hint word, any warning, any attached file name, any persona/role/sign-off, any em dash, or any count the data hold (such as "seven hubs").
+May not drop: the leading question ("Where across Kattegat PayRail's regional clearing hubs should Internal Audit place three mandatory 2027 onsite AML and fraud examinations"), the hold option ("or none if projected exposure is zero"), the closed archive date (`31 December 2026`), the estimation ask (`each hub's projected 2027 unmitigated illicit exposure in basis points of 2027 cleared DKK volume, broken down by risk channel under KPR-AML-2027`, binding `KPR_AML_2027_audit_standard.pdf` Sections 1.2 to 4.2 for the three risk channel definitions, 31 December 2026 clawback-pilot termination, precision standard, and deliverable layouts), the 1 January 2027 cutover context, all three deliverables by type tied to operational purpose (CSV for the audit portal, workbook for audit testing, short deck for the 1 January 2027 cutover), and the closing traceability ask ("Show how you got from the underlying records to each hub's numbers so reviewers can follow the work.").
+May never add: any rounding instruction, any statistical method, channel-taxonomy prescription, evidence-weighting nudge, or hint word, any cross-step Combine-only numeric ask, any warning, any attached file name, any persona/role/sign-off, any em dash, any closing list of documents, or any count the data hold (such as "seven hubs").

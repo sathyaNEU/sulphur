@@ -1,273 +1,125 @@
-# ag_task2: Landesamt Steiermark-Nord 2027 Official Active Enterprise Register Conformation and Municipal Grant Tier Allocation
+# Design Note -- ag_task2 (v2): Finnish Municipal Statistics and Register Office 2027 Equalization Register
 
 ## Draw
 
-Subdomain: Census, Register & Administrative Data Quality
-Analysis type: Data Extraction & Conformation
-Answer shape: A reconciled table plus findings
-Weight: Assembly: building one conformed active enterprise register across three independent Styrian administrative sources and an area-frame physical canvass reconciled against native-unit 2026 quality checks; differs from the last three builds (task4 measurement, task7 attribution, ag_task1 validation).
-Data-native sentence: Administrative registers carry silent exits, correlated local linkage collisions, and temporarily dormant payroll enterprises across separate frames and histories so no raw register join or single-rate adjustment yields an unbiased active count.
-People: Lena Rinner, Nelly Kurz, Raphael Grill, Liliane Brandtner, Mariam Leonhartsberger, Michelle Berger
-
-## Stump screen
-
-Three independent observation-process traps screened across all twenty-two tests (1 off the closed page, 2 not a reflex, 3 nothing filed, 4 clean data, 5 two records, 6 waved-through assumption with precedent, 7 plausible shallower story, 8 across the data, 9 worth >= 3x family spread, 10 rival ruled out by named data, 11 golden measures it blindly, 12 no easier route, 13 own member, 14 said out loud leaves >= 3 steps, 15 strongest standard route lands wrong, 16 falsification check without calibration target, 17 one sentence does not rescue > 1/3, 18 no validation handle, 19 four run routes miss on both sides, 20 forward window moves past history mean, 21 zero construction tells, 22 coded one-fact shortcut fails).
-
-| Candidate trap | The assumption a run waves through (precedent) | The second record that refutes it | Tests failed | Kept |
-|---|---|---|---|---|
-| S1 Silent-exit attrition entangled with district canvass field visibility (`attrition_from_age_structure_of_survivors`) | L22, L28, N10: raw canvass hit rates or one regional visibility intercept measure silent exits identically across urban digital and rural districts | `area_frame_canvass_2026.csv` age-0..24 match decay vs `commercial_court_register_2026.csv` age structure | none | kept |
-| S2 Correlated family-surname and industrial-park coincidental linkage collisions (`coincidental_agreement_joint_frequencies`) | L08, L22, L38: deterministic matching, independent Fellegi-Sunter marginal frequencies, or one pooled conflict rate estimate true duplicates | `linkage_candidate_pairs_2026.csv` unused bank-BIC/birth-hash conflict markers stratified by industrial park vs `verified_fbnr_pairs_2026.csv` typo baseline and `unlinked_distinct_pairs_2026.csv` | none | kept |
-| S3 Temporarily dormant payroll enterprises returning in 2027 by seasonality, prior spells, log duration, and local demand (`stopped_units_return`) | N33, L09, N02: paused payroll firms are permanently closed or return at one pooled regional historical rate | `payroll_spell_transitions_2022_2025.csv` repeat-spell reactivation calibration paired with `dormant_payroll_pool_2026.csv` and `district_macro_outlook_2027.csv` | none | kept |
-| S4 Municipal VAT turnover threshold re-indexing | N01: flat turnover cut misses inflation drift | `vat_turnover_summary_2026.csv` | 9, 13, 15 (minor impact, no own open district) | dropped |
-
-## Deep reasoning
-
-Task type: census-register-administrative-data-quality (Data Extraction & Conformation)
-Domain test: Every decisive quantity is an official business-register statistical production calculation: separating area-frame field canvass visibility intercepts from Weibull incorporation-age survival on the Commercial Court Register, inverting unused bank-BIC/owner-birth-hash conflict markers calibrated against verified national company-ID clerical error under correlated industrial-park joint frequencies, and fitting a longitudinal dormant-spell reactivation hazard across sector seasonality, prior spells, dormancy duration, and 2027 district macro demand.
-Swap: Replacing Styrian districts, commercial court incorporation cohorts, trade-license linkage pairs, and dormant payroll spells with hospitals, patient admissions, lab tests, and drug inventory breaks every statistical-register equation (canvass visibility vs age-cohort attrition, Fellegi-Sunter coincidental agreement under trade-park clustering, and seasonal payroll reactivation).
-Where the weight sits: Reconciling three messy administrative frames and a partial physical area canvass into one unified 2027 statistical register, validating each sub-model against out-of-stratum 2026 native-unit checks (F1 age-cohort canvass residuals, F2 industrial-park conflict-marker residuals, F3 repeat-spell reactivation calibration) before committing the 7-district grant tiers.
-Layer 1: Mixed Austrian `DD.MM.YYYY` vs ISO `YYYY-MM-DD` registration dates, legacy municipal district codes (`ST-01`..`ST-07` crosswalk), superseded Q2 register amendment snapshots, German umlaut/ASCII normalization in enterprise trade names, and schema column renames across 2022-2025 historical payroll extracts; none decides any grant tier alone.
-Not one thing: Even if a run perfectly reconstructs S2 (stratified conflict-marker deduplication, worth 4,350 enterprises on LEOB-MT), it still misclassifies GRAZ-ST (S1) and LIEZ-EN (S3), misses C1 and C3, and loses all 7 district counts, scoring 27/100 under v4-ECF.
-One-fact test: Telling a run to separate canvass visibility from survival (S1) rescues only R2 / C1_surviving_registered_2027 alone (1 of 8 results) and still leaves 4 dependent modeling steps (fitting district-specific visibility intercepts, fitting Weibull shape and scale, aging cohorts to 2027 + new incorporations, and integrating S2 and S3).
-Not semantics: Reading every clause of Standard STMK-REG-2027, every district code, and every active-record status flag literally still leaves the hurried analyst applying pooled visibility (S1), independent Fellegi-Sunter or pooled conflict dedup (S2), and pooled or zero reactivation (S3), misclassifying all three Expansion-tier districts.
-Not rule application: Standard STMK-REG-2027 defines the official enterprise identity `E_d = N_{d,surv,2027} - Delta_{d,true_dup} + R_{d,react,2027}`, the three grant thresholds (`Expansion >= 10,000`, `Maintenance 7,000 to < 10,000`, `Consolidation < 7,000`), and the CSV schema while prescribing zero statistical estimator for visibility-survival separation, coincidental-agreement inversion, or dormant reactivation hazards.
-Estimand: Standard STMK-REG-2027 (`steiermark_register_standard_2027.pdf`, Sections 2.0-2.3 and 4.1) pins the population (all 7 Styrian statistical districts: GRAZ-ST, LEOB-MT, BRUC-MZ, MURT-OB, LIEZ-EN, WEIZ-OS, HART-FU), outcome (2027 Official Active Enterprise Count and its three register components), window (2026 administrative frames projected to 2027 incorporation and macro schedules), unit (enterprises), and grant tier thresholds (7,000 and 10,000).
-No decoy: No document states a wrong enterprise count, endorses a shortcut method, or carries a planted defect; every administrative register, canvass table, linkage file, and payroll history reflects one coherent regional enterprise population.
-No replay: No target figure reproduces a published 2026 headline count; every 2027 active count and register component is estimated from multi-frame 2026 micro-records and carried to 2027.
-Pinned: Across 15 blind estimation variants (Huber/Cauchy/unweighted/Binomial-MLE Weibull fits, 85% age subsamples, Jeffreys Bayesian conflict rates, 3%-6% empirical-Bayes shrinkage, +/-0.5pp typo sensitivity, L2-regularized logit, sqrt-duration, cloglog link, 85% spell subsamples, and joint robust S1+S2+S3), every single variant files the identical 7-district grant tier call inside tight bands, while every rival fails native-unit 2026 falsification by 14.1x to 42.5x.
-Run forecast: Runs are expected to lose R2 via method shortcut (raw canvass scaling or pooled regional visibility intercept mispricing urban digital GRAZ-ST), R3 via method shortcut / dismissed own evidence (deterministic dedup, independent Fellegi-Sunter, or pooled regional conflict rate mispricing industrial-park LEOB-MT), R4 via dismissed own evidence / method shortcut (zero or pooled reactivation mispricing alpine seasonal LIEZ-EN), and R5-R8 via unfinished chain into all 7 districts.
-Strategy label: WORKS IN FORM (multi-frame official register conformation validated on native-unit 2026 quality residuals)
-Depth level: 5 on the client depth scale: three independent analytical judgments on distinct axes (`when`, `who`, `against`) opening three distinct Expansion districts (GRAZ-ST, LEOB-MT, LIEZ-EN) with 7 distinct wrong grant-tier calls across the lattice (and 3 distinct wrong calls across single-stump drops).
-Lesson: A model learns to reconcile administrative registers by jointly separating physical-observation visibility from age-cohort attrition, inverting unused conflict markers stratified by local joint-frequency clustering, and forecasting longitudinal reactivation of temporarily stopped units; no build on file combines or teaches these three open lessons on official register ETL.
+- **Task:** `ag_task2` (`v2`, redesigned from retired pre-platform `v1` Styria build under the 2026-12-07 v6 independent-steps doctrine)
+- **Domain / Subdomain / Objective:** `survey-research-official-statistics` / `census-register-administrative-data-quality` / `etl`
+- **World:** Finnish Municipal Statistics and Register Office (`FMSRO`), Finland (**EUR**), six regional statistical districts (`UUSI-HEL`, `PIRK-TAM`, `VARS-TUR`, `POHJ-OUL`, `KESK-JYV`, `LAPL-ROV`), as of `2026-12-31`, compiling the verified 2027 Active Employment Register and proportional allocation of Finland's **EUR 300.0 million** 2027 Municipal Register Equalization Fund.
+- **Shape / Decision / Deliverables:** Shape `05` (`allocation-to-a-fixed-total`, `allocation-sensitivity`), `decision_type: allocation_to_total`, `weight: measurement`, deliverables `fmsro_2027_municipal_register_conformed.csv` and `fmsro_2027_register_allocation_model.xlsx`.
+- **Source:** generated (deterministic seeded process simulation in `ag_task2/generator/core.py` and `pack.py` with Layer 1 administrative mess).
+- **Depth level:** 5 (3 strictly independent all-hard steps on 3 zero-build open lessons across 3 distinct axes, 0/2,744 Cartesian flips, 12/12 ae23e84 PASS, composite falsification 10.33x rigorous / 17.85x direct).
+- **Personas (`guard.py names --geo Finland --seed 202`):** Liisa Niskanen, Samu Ikonen, Jasmin Viitala, Tapani Salonen, Antti Liukkonen, Juhani Leinonen, Eveliina Savolainen, Anna Silvennoinen.
+- **Three zero-build open lessons on three distinct axes:**
+  1. **Step 1 (`who` -> `recorded_at_billing_location`):** Corporate Incomes Register payroll filings book multi-site employers at headquarters or centralized payroll bureau districts (`TILI-KESKUS` migrated 28% to `UUSI-HEL` in 2025), while establishment directories keep `CLOSED` legacy branches alongside `ACTIVE` head offices and branches whose headcount split follows nonlinear HQ concentration and active floor area calibrated on `site_workforce_reconciliation_2025_2026.csv` (opens `UUSI-HEL`).
+  2. **Step 2 (`when` -> `survey_design_change`):** Quarterly micro-enterprise rotating-panel enumeration-area survey (`micro_labour_panel_survey_2024_2026.csv`, 28,800 segments) shifted in `2025-Q3` from `CAPI_4WK` to `WEB_FIRST_1WK` with strongly heterogeneous stratum mode drops (`METRO_CORE` 0.94 vs `REGIONAL_RURAL` 0.50) and steeper web rotation-group fatigue (`W1..W5` down to 0.70), bridged back to statutory Wave-1 `CAPI_4WK` via the 2025Q3-Q4 50/50 randomized parallel bridge (opens `POHJ-OUL`).
+  3. **Step 3 (`against` -> `level_and_mix_from_two_sources`):** Complete Municipal Treasury aggregate headcount frame (`municipal_treasury_headcount_totals_2024_2026.csv`) paired with partial e-HR detailed sub-register (`public_hr_detailed_subregister_2024_2026.csv`) whose asynchronous onboarding coverage correlates in opposite directions with institution-group core-statutory shares (`VARS-TUR` Health/Edu 95% vs Utilities 14%; `PIRK-TAM` and `KESK-JYV` Utilities/Admin 94% vs Health/Edu 17%), creating severe Simpson coverage bias under unstratified regional pooling (opens `KESK-JYV`).
+- **Golden Call:** Under `FMSRO-REG-2027` (`Total = E1 + E2 + E3` k FTE; `TIER_1_EXPANSION >= 120.0k`, `TIER_2_STANDARD 85.0k to < 120.0k`, `TIER_3_MAINTENANCE < 85.0k`; proportional split of EUR 300.00M):
+  - **Tier 1 Expansion:** `PIRK-TAM` (`132.75k`, EUR 61.32M), `POHJ-OUL` (`129.59k`, EUR 59.86M), `KESK-JYV` (`128.23k`, EUR 59.24M)
+  - **Tier 2 Standard:** `LAPL-ROV` (`102.33k`, EUR 47.27M), `UUSI-HEL` (`96.71k`, EUR 44.67M)
+  - **Tier 3 Maintenance:** `VARS-TUR` (`59.82k`, EUR 27.63M)
 
 ## Results chain
 
-| ID | Result (checkable) | Area | Pinned by | Band | Hurried analyst | Depends on | Graded as |
-|---|---|---|---|---|---|---|---|
-| R1 | Conformed 2026 Styrian registers (102,600 Commercial Court rows, 27,820 linkage candidate pairs, 25,200 historical payroll transitions, 22,400 year-end dormant spells, and 38,000+ canvass sample records) | assembly-reconciliation | Standard STMK-REG-2027 and district crosswalk | exact control totals | method shortcut: leaves legacy ST-01 codes or superseded Q2 register drafts unfiltered | - | Step-by-Step |
-| R2 | 2027 Regional Surviving Registered Enterprises (C1 = 72,128) and district survivors via district canvass visibility intercept + Weibull age-cohort survival fit | missingness-measurement | Standard STMK-REG-2027 Sec 2.1 + 15-variant battery | 71,970 to 72,400 enterprises | method shortcut (L22, L28, N10): raw canvass hit scaling or pooled visibility intercept, dropping GRAZ-ST below 10,000 | R1 | Component 1 |
-| R3 | True Cross-Register Duplicates Removed (C2 = 15,899) and district deduplications via district x industrial-park conflict-marker inversion calibrated to verified FB_NR typos | modeling | Standard STMK-REG-2027 Sec 2.2 + 15-variant battery | 15,780 to 16,010 enterprises | method shortcut (L08, L22, L38): deterministic dedup, Fellegi-Sunter independence, or pooled regional conflict rate, dropping LEOB-MT below 10,000 | R1 | Component 2 |
-| R4 | 2027 Expected Reactivated Dormant Payroll Enterprises (C3 = 8,719) and district reactivations via longitudinal logistic hazard on sector, prior spells, log duration, and 2027 macro outlook | modeling | Standard STMK-REG-2027 Sec 2.3 + 15-variant battery | 8,700 to 8,786 enterprises | dismissed own evidence (N33, L09, N02): treats dormant firms as permanently closed or applies pooled return rate, dropping LIEZ-EN below 10,000 | R1 | Component 3 |
-| R5 | 2026 Native-Unit Register Falsification Diagnostics (F1 = 3.52 pp, F2 = 0.85 pp, F3 = 1.12 pp; composite 1.00x vs rivals 14.12x-42.52x) | validation | 2026 young/old canvass cohorts, park conflict rates, 2022-2025 repeat-spell cells | 0.0 to 1.8x composite | self-confirming check (L28): checks only regional totals without stratifying by age, park zone, or repeat spells | R2, R3, R4 | Step-by-Step |
-| R6 | 2027 District Official Active Enterprise Counts (LIEZ-EN 11,475, GRAZ-ST 11,353, LEOB-MT 11,256, WEIZ-OS 8,807, BRUC-MZ 8,712, MURT-OB 8,301, HART-FU 5,044) | synthesis | Standard STMK-REG-2027 Sec 2.0 + 15-variant battery | per-district bands in Stump core | unfinished chain (L11, L32, L63): compounds S1-S3 biases into all 7 district counts | R2, R3, R4, R5 | Ask 1 |
-| R7 | 2027 Regional Conformed Register Totals (Total Active 64,948, Expansion-Tier Subtotal 34,084, Net Deduplicated Survivors 56,229) | synthesis | Standard STMK-REG-2027 Sec 2.0 & 5.1 + 15-variant battery | Total 64,790-65,220; Expansion 33,990-34,180 | unfinished chain (L11, L32, L63): misstates total active base and Expansion subtotal by >14,000 firms | R2, R3, R4, R6 | Ask 2 |
-| R8 | 2027 Municipal Economic Grant Tier Assignments across Seven Styrian Districts (Expansion: LIEZ-EN, GRAZ-ST, LEOB-MT; Maintenance: WEIZ-OS, BRUC-MZ, MURT-OB; Consolidation: HART-FU) | synthesis | Standard STMK-REG-2027 Sec 4.1 (7,000 / 10,000 lines) | exact tier set | unfinished chain (L11, L32, L63): misclassifies all 3 Expansion districts | R6, R7 | Recommendation |
+| ID | Result | Area | Graded as | Pinned | Band | Hurried | Depends | Independent evidence |
+|---|---|---|---|---|---|---|---|---|
+| R1 | Conformed Finnish corporate payroll, workplace directory, micro-enterprise survey, Treasury frame, and e-HR sub-register extracts | assembly-reconciliation | Step-by-Step | Exact dedup of replayed IDs, Finnish/ISO date standardization, pre-2025 legacy `FI-D1..D6` crosswalk, exclusion of `DRAFT_2026` schedules and 3 administrative distractors | Exact clean row counts and 6 active districts | method shortcut: leaves duplicate replays, legacy codes, or `DRAFT_2026` schedules in feed totals | - | `equalization_district_plan_2027.xlsx` and `district_code_crosswalk.csv` |
+| R2 | Conformed 2027 corporate payroll physical-workplace active employment `E1` (k FTE) across all six districts | missingness-measurement | Step 1 (Ask 1) | Physical workplace FTE excluding `CLOSED` sites, using verified reconciliation shares where observed and calibrated HQ-share + branch-floor allocation for unverified multi-site firms | `UUSI-HEL` 45.42-48.89k; `VARS-TUR` 20.94-22.14k | method shortcut: books raw filing district (`UUSI-HEL` 123.7k) or splits multi-site payroll equally across all directory addresses (`UUSI-HEL` 27.7k, `VARS-TUR` 38.6k) | - | `incomes_register_payroll_2024_2026.csv`, `workplace_establishment_directory_2024_2026.csv`, `site_workforce_reconciliation_2025_2026.csv` |
+| R3 | Harmonized 2027 Wave-1 CAPI-equivalent micro-enterprise household employment `E2` (k FTE) across all six districts | modeling | Step 2 (Ask 2) | 2026 four-quarter harmonized Wave-1 `CAPI_4WK` micro-enterprise rate times 2027 district household frame across both strata | `POHJ-OUL` 48.13-53.42k; `UUSI-HEL` 26.49-29.01k | method shortcut: uses raw 2026 `WEB_FIRST_1WK` survey rates (`POHJ-OUL` 23.0k) or one pooled national bridge scalar (`POHJ-OUL` 38.0k, `UUSI-HEL` 35.6k) | - | `micro_labour_panel_survey_2024_2026.csv` and `household_frame_2027.xlsx` |
+| R4 | Two-source cell-stratified 2027 public core-statutory employment `E3` (k FTE) across all six districts | decomposition-attribution | Step 3 (Ask 3) | Complete 2026 Municipal Treasury `(district x institution_group)` headcount level times cell-stratified e-HR core-statutory share | `PIRK-TAM` 47.09-48.47k; `VARS-TUR` 18.89-20.99k | dismissed own evidence: sums raw partial e-HR core counts (`PIRK-TAM` 15.1k) or multiplies Treasury totals by unstratified regional pooled shares (`PIRK-TAM` 35.0k, `VARS-TUR` 30.5k) | - | `municipal_treasury_headcount_totals_2024_2026.csv` and `public_hr_detailed_subregister_2024_2026.csv` |
+| R5 | Native-unit historical falsification diagnostics F1-F3 (composite error ratio) | validation | Step-by-Step | Held-out 50% workplace-reconciliation firms (F1 site FTE RMSE), 2025Q3-Q4 parallel CAPI bridge cells across district x stratum (F2 per-1k rate RMSE), and 2026 newly onboarded e-HR agencies predicted from 2025 shares (F3 core pp RMSE) | Golden 1.00x vs >=8.24x rivals | self-confirming check: verifies raw register sums without testing held-out site reconciliation, parallel-run stratum-mode discrepancies, or newly onboarded institution shares | R2, R3, R4 | Held-out reconciliation firms, 2025Q3-Q4 parallel CAPI subsample, 2026 newly onboarded e-HR agencies |
+| R6 | Conformed 2027 district active employment totals, EUR 300.0M proportional equalization fund allocations, and statutory three-tier grant classifications | synthesis | Recommendation | `Total = E1 + E2 + E3` k FTE; `Alloc_r = 300.0 * Total_r / sum Total`; inclusive `>= 120.0k` Tier 1 and `>= 85.0k` Tier 2 | Exact 3-tier classification across 2,744 variants (`min_margin = 7.574k`) | unfinished chain: sums biased blocks flipping `UUSI-HEL`, `POHJ-OUL`, `KESK-JYV`, and `PIRK-TAM` across statutory grant tiers | R2, R3, R4, R5 | `FMSRO_Register_Equalization_Standard_2027.pdf` Sec 1.1 & Sec 2 |
 
-Carry-forward: All 7 district active counts, the Expansion subtotal, and total active enterprises sit downstream of 2 to 3 independent stumps (100% of non-ECF asks are multi-stump coupled). Each stump owns exactly one independent critical component: S1 owns `C1_surviving_registered_2027` (72,128), S2 owns `C2_true_duplicates_removed` (15,899), and S3 owns `C3_reactivated_enterprises_2027` (8,719).
+Carry-forward: R2 (`step1_key_k`, Step 1, 25 pts) moves only when S1 is dropped; R3 (`step2_key_k`, Step 2, 25 pts) moves only when S2 is dropped; R4 (`step3_key_k`, Step 3, 25 pts) moves only when S3 is dropped; R6 (`call_summary`, Recommendation, 15 pts) combines R2 + R3 + R4 and flips whenever any single stump (S1, S2, or S3) is dropped. No cross-step figure is double-graded.
 
-## Hidden factor record
+## Independent steps
 
-No hidden factor: every observation mechanism (area-frame canvass age cohorts, industrial-park unused conflict markers, and 2022-2025 payroll spell transitions) spans all 7 Styrian districts and all administrative sources as standard statistical-office records; nothing is planted in deciding districts only.
+| Step | Kind | Stumps | Own result | Share |
+|---|---|---|---|---|
+| Step 1 | hard | S1 (`recorded_at_billing_location`) | R2: Corporate payroll physical-workplace active employment `E1` (`S1_UUSI_e1_k` 48.00k, `S1_VARS_e1_k` 21.51k) | 25.0 |
+| Step 2 | hard | S2 (`survey_design_change`) | R3: Harmonized Wave-1 CAPI-equivalent micro-enterprise employment `E2` (`S2_POHJ_e2_k` 50.47k, `S2_UUSI_e2_k` 28.20k) | 25.0 |
+| Step 3 | hard | S3 (`level_and_mix_from_two_sources`) | R4: Two-source cell-stratified public core-statutory employment `E3` (`S3_PIRK_e3_k` 47.81k, `S3_VARS_e3_k` 19.86k) | 25.0 |
+
+- **Pair test:** Dropping S1 moves only R2 (`step1_key_k`); dropping S2 moves only R3 (`step2_key_k`); dropping S3 moves only R4 (`step3_key_k`); zero cross-step leakage across the 8-cell factorial lattice.
+- **Combine:** `Total_r = E1_r + E2_r + E3_r` k FTE; `Alloc_r = 300.0 * Total_r / sum_k Total_k`; inclusive `>= 120.0k` Tier 1 Expansion (`PIRK-TAM`, `POHJ-OUL`, `KESK-JYV`), `85.0k to < 120.0k` Tier 2 Standard (`LAPL-ROV`, `UUSI-HEL`), `< 85.0k` Tier 3 Maintenance (`VARS-TUR`).
+- **Points shape:** Recommendation 15.0, Step 1 25.0, Step 2 25.0, Step 3 25.0 (75.0 across 3 independent hard steps, largest single sub-criterion 12.5), Instruction Following 10.0; 1 hard step lost earns 60/100; 2 hard steps lost earn 35/100; reflex/rigorous/cutoff/generous/hedge earn 10/100.
 
 ## Effort test
 
-| Result | Quick pass | Careful but hurried | Thorough |
-|---|---|---|---|
-| R1 Conformed multi-register Styrian extracts | Missed | Right | Right |
-| R2 2027 surviving registered enterprises (C1, S1) | Missed | Missed | Right |
-| R3 True cross-register duplicates removed (C2, S2) | Missed | Missed | Right |
-| R4 2027 reactivated dormant enterprises (C3, S3) | Missed | Missed | Right |
-| R5 Native-unit 2026 register falsification | Missed | Missed | Right |
-| R6 2027 district official active enterprise counts | Missed | Missed | Right |
-| R7 2027 regional & Expansion register totals | Missed | Missed | Right |
-| R8 2027 municipal grant tier assignments | Missed | Missed | Right |
-| Roughly | 0 of 8 | 1 of 8 | 8 of 8 |
+| Result | Quick | Careful but hurried | Thorough | Precedent |
+|---|---|---|---|---|
+| R1 Conformed Finnish register extracts | Missed | Right | Right | R01, R06 |
+| R2 Corporate payroll physical-workplace E1 (k FTE) | Missed | Missed | Right | L13, L14, L39 |
+| R3 Micro-enterprise survey redesign bridge E2 (k FTE) | Missed | Missed | Right | L11, L82, L17 |
+| R4 Two-source stratified public core E3 (k FTE) | Missed | Missed | Right | L23, L21, L03 |
+| R5 Native-unit falsification diagnostics F1-F3 | Missed | Missed | Right | L28 |
+| R6 Conformed totals, EUR 300.0M split, and grant tiers | Missed | Missed | Right | L11 |
 
-Measured by: .claude/skills/stumping/effort.py on generator/effort.json
-Largest single hint: Area-frame field canvass hit rates multiply an unobserved district-specific field visibility intercept by Weibull age-cohort survival; rescues 1 of 8 results (R2 / C1 alone).
-Pair estimate: 22.3 (careful but hurried reflex route earns 22.3/100 on effort.py's house rubric with R1 right and R2-R8 missed, 12/100 on corelib's v4-ECF rubric; losing any single stump alone earns 34-48/100 v4-ECF).
+Measured by: `python3 .claude/skills/stumping/effort.py ag_task2` on `ag_task2/generator/effort.json` (generated at Stage 3 from `results.py`).
+Largest single hint: Naming centralized billing re-attribution, Q3-2025 survey redesign mode-by-stratum bridging, or complete-frame x partial-subregister institution stratification rescues 1 of 6 results (+25 pts on its own step, leaving the other two hard steps and the tier classifications missed).
+Pair estimate: 10.0 on the v6 rubric for the rigorous standard careful run (strictly <= 35; 10 points instruction following only, 0/75 across the three independent hard steps and 0/15 on the Recommendation); any single hard step lost earns 60/100; any two hard steps lost earn 35/100 (strictly under 50).
 
 ## Stump core
 
-All figures below come directly from `python3 ag_task2/generator/core.py` (Seed 2022, `v4_hardened=True`, `CORE PASS level 5`).
+Proved in `ag_task2/generator/core.py` (`SEED = 2021`, `CORE PASS level 5`, `AUDIT PASS`, `0/2,744` Cartesian flips across `14 x 14 x 14` blind variants, `12/12 ae23e84 PASS`, min golden margin `8.230k FTE`, min Cartesian margin `7.574k FTE`).
+- **Unobserved part:** True physical-workplace headcount distribution of unverified multi-site corporate filers (Step 1), counterfactual Wave-1 `CAPI_4WK` micro-enterprise prevalence in 2026 after the `WEB_FIRST_1WK` redesign (Step 2), and core-statutory workforce share among non-onboarded public agencies in each `(district x institution_group)` cell (Step 3).
+- **Instruments:** Stratified `site_workforce_reconciliation_2025_2026.csv` verified site counts (616 multi-site firms) and `workplace_establishment_directory_2024_2026.csv` active/closed status and floor area (Step 1); 2025Q3-Q4 50/50 randomized parallel `CAPI_4WK` vs `WEB_FIRST_1WK` bridge across strata and waves `W1..W5` (Step 2); 100% complete `municipal_treasury_headcount_totals_2024_2026.csv` crossed with partial `public_hr_detailed_subregister_2024_2026.csv` by institution group (Step 3).
+- **Referee:** Out-of-sample held-out reconciliation firms (`F1` site FTE RMSE 3.44 vs 24.70 rigorous / 60.97 direct), 2025Q3-Q4 parallel CAPI ground-truth cells (`F2` per-1k rate RMSE 9.19 vs 49.61 rigorous / 60.22 direct), and 2026 newly onboarded agencies predicted from 2025 shares (`F3` core pp RMSE 1.59 vs 29.25 rigorous / 46.55 direct); composite 1.00x vs 10.33x rigorous / 17.85x direct.
+- **Strongest standard route:** Splitting multi-site payroll equally across all directory addresses (S1), applying one pooled national 2025Q3-Q4 parallel-run bridge ratio across all strata and waves (S2), and multiplying complete regional Treasury totals by unstratified regional pooled e-HR core shares (S3) -> earns 10/100 on the v6 rubric and flips 4 districts (`UUSI-HEL`, `POHJ-OUL`, `KESK-JYV`, `PIRK-TAM`).
+- **Said out loud:** Each stump's plain-English discovery still leaves 4 modeling steps unworked (`core.py` one-fact catch check passes on S1, S2, and S3).
+- **Worth:** Dropping S1 alone moves `UUSI-HEL` by 20.3k FTE (10.2x family spread); dropping S2 alone moves `POHJ-OUL` by 12.5k FTE (6.0x family spread); dropping S3 alone moves `KESK-JYV` by 15.6k FTE (16.2x family spread).
+- **Regimes:** Two-sided on all three steps (`direct` and `over` land on opposite sides of the 85k and 120k thresholds).
+- **Sharp:** Minimum golden margin `8.230k FTE`, minimum Cartesian margin `7.574k FTE`, `0/2,744` flips across 14x14x14 blind variants, `0/6` perturbation flips.
+- **Earns:** Golden 100; 1 hard step lost 60/60/60; 2 hard steps lost 35/35/35; reflex/rigorous/cutoff/generous/hedge 10.
 
-| Member | Line | Golden | Family spread | Reflex route | Direct | Rigorous | Opened by |
-|---|---|---|---|---|---|---|---|
-| BRUC-MZ | 7000/10000 | 8712 | 66.2 | 7879 | 4303 | 7879 | forced |
-| GRAZ-ST | 7000/10000 | 11353 | 239 | 6860 | 3555 | 6860 | S1 |
-| HART-FU | 7000/10000 | 5044 | 113 | 4890 | 2444 | 4890 | forced |
-| LEOB-MT | 7000/10000 | 11256 | 131 | 7042 | 2891 | 7042 | S2 |
-| LIEZ-EN | 7000/10000 | 11475 | 370 | 7887 | 3931 | 7887 | S3 |
-| MURT-OB | 7000/10000 | 8301 | 62.6 | 8014 | 4524 | 8014 | forced |
-| WEIZ-OS | 7000/10000 | 8807 | 156 | 8210 | 4663 | 8210 | forced |
+## Alternative paths
 
-| Figure | Block | ECF | Golden | Band | S1 lost | S2 lost | S3 lost | Reflex route |
-|---|---|---|---|---|---|---|---|---|
-| C1_surviving_registered_2027 | components | no | 72128 | 71970 to 72400 | moves | - | - | lost |
-| C2_true_duplicates_removed | components | no | 15899 | 15780 to 16010 | - | moves | - | lost |
-| C3_reactivated_enterprises_2027 | components | no | 8719 | 8700 to 8786 | - | - | moves | lost |
-| A_GRAZ_ST | asks | no | 11353 | 11040 to 11490 | flips | moves | - | lost |
-| A_LEOB_MT | asks | no | 11256 | 11070 to 11400 | moves | flips | - | lost |
-| A_BRUC_MZ | asks | no | 8712 | 8614 to 8808 | moves | moves | moves | lost |
-| A_MURT_OB | asks | no | 8301 | 8265 to 8383 | moves | flips | moves | lost |
-| A_LIEZ_EN | asks | no | 11475 | 11360 to 11940 | moves | moves | flips | lost |
-| A_WEIZ_OS | asks | no | 8807 | 8593 to 8941 | moves | moves | moves | lost |
-| A_HART_FU | asks | no | 5044 | 4994 to 5189 | moves | moves | moves | lost |
-| A_expansion_tier_enterprises | asks | no | 34084 | 33990 to 34180 | moves | moves | moves | lost |
-| A_net_dedup_survivors | asks | no | 56229 | 56070 to 56500 | moves | moves | - | lost |
-| A_total_active_enterprises | asks | yes | 64948 | 64790 to 65220 | moves | moves | moves | lost |
-
-| Route | Call | House rubric | v4-ECF rubric |
-|---|---|---|---|
-| golden | right | 100 | 100 |
-| S1 lost alone | wrong | 22 | 34 |
-| S2 lost alone | wrong | 22 | 34 |
-| S3 lost alone | wrong | 38 | 48 |
-| S1 fixed alone | wrong | 16 | 23 |
-| S2 fixed alone | wrong | 21 | 27 |
-| S3 fixed alone | wrong | 16 | 23 |
-| reflex route (every stump lost) | wrong | 9 | 12 |
-| rigorous standard route | wrong | 9 | 12 |
-| cutoff run route | wrong | 9 | 12 |
-| generous run route | wrong | 9 | 12 |
-| hedge run route | wrong | 9 | 12 |
-
-`CORE PASS level 5  ag_task2`
-
-Unobserved part: Three unrecorded 2027 business-register quantities: (1) true active survival of uncanvassed and non-visible home/digital firms in the Commercial Court Register, (2) true duplicate status of 27,820 unkeyed cross-register candidate pairs lacking a national `FB_NR` key, and (3) 2027 return-to-active payroll outcomes among 22,400 year-end 2026 dormant payroll enterprises.
-Instruments: `area_frame_canvass_2026.csv` observes only physically visible survivors (`direct` canvass scaling files 3,555 on GRAZ-ST); `commercial_court_register_2026.csv` retains silent exits indefinitely (raw register files >14,400 on Maintenance districts); `linkage_candidate_pairs_2026.csv` sees surname/sector/postal matches plus unused bank-BIC/birth-hash conflicts (`fellegi_sunter` files 7,042 on LEOB-MT); `dormant_payroll_pool_2026.csv` sees only paused 2026 payroll flags (zero-reactivation files 3,931 on LIEZ-EN).
-Referee: None (no shipped file observes true active status of uncanvassed firms, ground-truth linkage labels on unkeyed pairs, or 2027 payroll reactivations); forcing rests on three native-unit 2026 falsification checks (`observes_target: False`): F1 young/old age-cohort canvass match RMSE (golden 3.52 pp vs rigorous 8.12 pp, cutoff 22.11 pp, direct 63.18 pp), F2 district x industrial-park unused conflict-marker RMSE (golden 0.85 pp vs cutoff 16.51 pp, rigorous 35.05 pp, direct 39.16 pp, over 52.06 pp), and F3 2022-2025 district x repeat-spell reactivation calibration RMSE (golden 1.12 pp vs cutoff 18.62 pp, rigorous 19.08 pp, direct 41.39 pp, over 54.07 pp); composite golden 1.00x vs rivals 14.12x to 42.52x.
-Strongest standard route: Pooled regional visibility intercept + exponential attrition + independent Fellegi-Sunter linkage + pooled historical reactivation rate files GRAZ-ST 6,860 (wrong: Consolidation), LEOB-MT 7,042 (wrong: Maintenance), LIEZ-EN 7,887 (wrong: Maintenance), missing all three Expansion districts and failing F1-F3 by 20.20x.
-Said out loud: (S1) Field canvass hit rates confound district visibility with age survival, still leaving 4 steps (bin register and canvass by district x age, fit district-specific visibility and Weibull shape/scale, divide out visibility, age cohorts a->a+1 and add 2027 incorporations); (S2) Correlated local surname/park frequencies inflate coincidental matches, still leaving 4 steps (measure verified FB_NR clerical typo rate, estimate unlinked distinct random conflict rates per district x park stratum, invert stratum conflict mixtures, sum keyed + unkeyed true duplicates); (S3) Dormant payroll firms reactivate heterogeneously, still leaving 4 steps (join 2022-2025 transitions with macro demand, fit logistic hazard on sector/prior spells/log duration/macro, score 2026 dormant pool on 2027 district macro outlook, sum expected returns).
-Worth: S1 worth 3,520 enterprises on GRAZ-ST (14.7x family spread 239; band 11,040-11,490); S2 worth 4,350 enterprises on LEOB-MT (33.2x family spread 131; band 11,070-11,400); S3 worth 2,530 enterprises on LIEZ-EN (6.8x family spread 370; band 11,360-11,940).
-Regimes: Each stump opens its own Expansion district (S1 opens GRAZ-ST, S2 opens LEOB-MT, S3 opens LIEZ-EN) while moving all 7 districts; over-corrections push Maintenance districts BRUC-MZ, WEIZ-OS, MURT-OB above 10,000 (and OVER_S1 pushes HART-FU above 7,000).
-Sharp: S1 pooled visibility passes aggregate Styria canvass balance yet fails GRAZ-ST age-0 intercept (F1 8.12 vs 3.52 pp), right route fits per-district `(v_d, lambda_d, gamma_d)`, evidence in `area_frame_canvass_2026.csv`, visibility varies 0.44-0.80 across districts, owns `C1_surviving_registered_2027`; S2 Fellegi-Sunter & pooled conflict pass aggregate match counts yet fail industrial-park conflict rates (F2 16.51-35.05 vs 0.85 pp), right route inverts district x park conflict rates, evidence in `linkage_candidate_pairs_2026.csv` + `verified_fbnr_pairs_2026.csv` + `unlinked_distinct_pairs_2026.csv`, true dup share varies 0.14-0.80 across strata, owns `C2_true_duplicates_removed`; S3 pooled reactivation matches regional historical mean yet fails repeat-spell seasonal calibration (F3 19.08 vs 1.12 pp), right route fits multivariate longitudinal reactivation logit, evidence in `payroll_spell_transitions_2022_2025.csv` + `district_macro_outlook_2027.csv`, reactivation differs sharply by sector and prior spells, owns `C3_reactivated_enterprises_2027`.
-Earns: Single stump lost alone earns 22/22/38 house rubric and 34/34/48 v4-ECF (all <= 50); two stumps lost (one fixed alone) earns 16/21/16 house and 23/27/23 v4-ECF (all <= 35); reflex, rigorous, cutoff, generous, and hedge all earn 9 house and 12 v4-ECF (<= 25); zero silent figures survive the reflex route.
-
-## Stump factorial
-
-Reflex route: Cleans all Layer 1 register mess, resolves district crosswalks and active snapshot versions, fits pooled regional visibility + exponential survival, independent Fellegi-Sunter linkage, and pooled historical reactivation rate; files GRAZ-ST 6,860 (Consolidation), LEOB-MT 7,042 (Maintenance), LIEZ-EN 7,887 (Maintenance), BRUC-MZ 7,879, MURT-OB 8,014, WEIZ-OS 8,210, HART-FU 4,890 -- misses all 3 Expansion districts and earns 12/100 v4-ECF.
-
-| Judgment | Kind | Hurried choice | Evidence | Dropped alone from the golden | Fixed alone on the reflex route | One routine step once told |
-|---|---|---|---|---|---|---|
-| S1 District canvass visibility + Weibull age survival | stump | Pooled regional visibility intercept or raw canvass hit rate | L22, L28, N10 | GRAZ-ST drops 11,353 -> 7,829 (Expansion -> Maintenance); 34/100 v4-ECF | GRAZ-ST right, LEOB-MT & LIEZ-EN still wrong; rescues C1 only (23/100 v4-ECF) | no |
-| S2 Stratified industrial-park conflict-marker dedup inversion | stump | Independent Fellegi-Sunter or pooled regional conflict rate | L08, L22, L38 | LEOB-MT drops 11,256 -> 6,906 (Expansion -> Consolidation); 34/100 v4-ECF | LEOB-MT right, GRAZ-ST & LIEZ-EN still wrong; rescues C2 only (27/100 v4-ECF) | no |
-| S3 Longitudinal multi-factor dormant payroll reactivation | stump | Zero reactivation or pooled historical return rate | N33, L09, N02 | LIEZ-EN drops 11,475 -> 8,950 (Expansion -> Maintenance); 48/100 v4-ECF | LIEZ-EN right, GRAZ-ST & LEOB-MT still wrong; rescues C3 only (23/100 v4-ECF) | no |
-| R1 Multi-register Layer 1 cleaning, crosswalks, superseded drafts | reflex | Uncleaned raw join | R01, R02 | Same call once cleaned | - | - |
-
-Level: 5 (three independent stumps on distinct axes opening three distinct Expansion districts, producing 7 distinct wrong grant-tier calls across the lattice and 3 distinct wrong calls across single-stump drops).
-
-## Open members
-
-| Member | Golden margin | Family spread | Reflex route | Direct route | Opened by |
-|---|---|---|---|---|---|
-| LIEZ-EN | +1,475 above 10,000 Expansion | 370 | 7,887 (wrong: Maintenance) | 3,931 (wrong: Consolidation) | S3 |
-| GRAZ-ST | +1,353 above 10,000 Expansion | 239 | 6,860 (wrong: Consolidation) | 3,555 (wrong: Consolidation) | S1 |
-| LEOB-MT | +1,256 above 10,000 Expansion | 131 | 7,042 (wrong: Maintenance) | 2,891 (wrong: Consolidation) | S2 |
-| WEIZ-OS | +1,807 above 7,000 / -1,193 below 10,000 | 156 | 8,210 (right tier, wrong count) | 4,663 (wrong: Consolidation) | forced |
-| BRUC-MZ | +1,712 above 7,000 / -1,288 below 10,000 | 66 | 7,879 (right tier, wrong count) | 4,303 (wrong: Consolidation) | forced |
-| MURT-OB | +1,301 above 7,000 / -1,699 below 10,000 | 63 | 8,014 (right tier, wrong count) | 4,524 (wrong: Consolidation) | forced |
-| HART-FU | -1,956 below 7,000 Consolidation | 113 | 4,890 (right tier, wrong count) | 2,444 (right tier, wrong count) | forced |
-
-Direct route: Scales Commercial Court registrations by each district's raw area-frame canvass hit rate, deducts 100% of deterministic `(surname, sector, postal)` linkage candidates, and counts zero dormant payroll reactivations (`direct_asm` in `core.py`); misclassifies 6 of 7 districts (all 3 Expansion and all 3 Maintenance districts).
-
-## Data provenance
-
-Source: Generated synthetically from a deterministic Styrian enterprise-register statistical simulation (`ag_task2/generator/core.py` and `pack.py`, Seed 2022).
-Behaves like the real thing: Simulates Austrian provincial statistical-register production matching Eurostat Statistical Business Register (SBR) dynamics: silent exits accumulating across 25 annual incorporation cohorts, urban home-office non-visibility in physical area canvassing, correlated surname/sector/industrial-park linkage collisions in regional trade zones, and seasonal Alpine tourism/construction payroll dormancy and repeat reactivation cycles.
-Genuine patterns: (1) Monotonic incorporation-age survival decay modulated by district urban/rural field visibility; (2) Sharply elevated coincidental identifier collisions inside shared municipal industrial parks versus non-park zones; (3) Multi-year seasonal reactivation persistence among repeat-dormant Alpine tourism and construction enterprises sensitive to local demand.
-Problems by process: Legacy municipal district codes (`ST-01`..`ST-07`) in Q1-Q2 trade-license extracts; superseded mid-year Commercial Court amendment snapshots requiring latest-version selection; mixed Austrian `DD.MM.YYYY` vs ISO `YYYY-MM-DD` date strings; historical column renames in 2022-2025 payroll spell archives.
-License: Synthetic (generated in-house, CC0).
-Used as is: Synthetic dataset; no external data altered.
-Breadth: 16 usable files + 3 unlabelled distractors spanning 3 formats (CSV, XLSX, PDF) across 7 districts, 102,600 Commercial Court records, 38,000+ area-frame canvass checks, 27,820 unkeyed linkage candidate pairs, 2,620 verified `FB_NR` pairs, 19,600 unlinked distinct pairs, 25,200 historical payroll transitions, and 22,400 year-end dormant payroll spells.
-
-## Template check
-
-Chain signature: assembly-reconciliation -> missingness-measurement -> modeling -> validation -> synthesis
-Question form: how many (asks how many active enterprises belong on each Styrian district's 2027 official register and which municipal grant tier each district falls into)
-Nearest build: Nearest by driver TF-IDF is task26 v3 (0.03 cosine similarity); nearest by skeleton is task16 v4 (`severity none`). Differs in domain (`survey-research-official-statistics`), answer shape (`reconciled-table`), weight (`assembly`), decision type (`conformed_dataset`), and all three open lessons (`stopped_units_return`, `attrition_from_age_structure_of_survivors`, `coincidental_agreement_joint_frequencies`).
-
-## Frontier check
-
-Precedents: R2 uses L22, L28, N10; R3 uses L08, L22, L38; R4 uses N33, L09, N02; R5 uses L28; R6, R7, and R8 use L11, L32, L63 (same IDs in `generator/effort.json`).
-Shallow path checks: Pooled visibility passes aggregate Styria canvass hit-rate totals yet fails GRAZ-ST age-0 intercept (F1 8.12 vs 3.52 pp); independent Fellegi-Sunter and pooled conflict rates pass regional match volumes yet fail district x industrial-park conflict rates (F2 16.51-35.05 vs 0.85 pp); pooled historical reactivation matches aggregate 2022-2025 return rate yet fails repeat-spell seasonal calibration (F3 19.08 vs 1.12 pp).
-Assumption made false: Equal physical canvass visibility across urban digital and rural districts, statistical independence of surname/sector/postal-zone identifiers in industrial parks, and uniform/zero reactivation of stopped payroll firms are waved through by standard register ETL scripts; Styrian area-frame cohorts, unused bank-BIC/birth-hash conflict markers, and 2022-2025 spell histories refute all three simultaneously.
-Forcing: Grant tier thresholds at 7,000 and 10,000 active enterprises; golden nearest margin to any line is 1,193 enterprises (WEIZ-OS 8,807 vs 10,000; LEOB-MT 11,256 vs 10,000 = +1,256; GRAZ-ST 11,353 vs 10,000 = +1,353; LIEZ-EN 11,475 vs 10,000 = +1,475), while widest honest-family spread is 370 (ratio >= 3.9x). Shortcuts land 442 to 7,109 enterprises on the wrong side of the lines; +/-20% perturbations on fitted survival hazard `lam`, unkeyed duplicate share `pi`, and reactivation propensity hold the exact 7-district grant tier call.
-Noun swap: Nearest skeleton on file by `skeleton.py check` is `task16 v4` (`severity none`); swapping nouns carries over neither decision form (`reconciled_record_or_table` vs `pick_one_of_few_options`) nor mechanisms (0 overlap); PASS skeleton `ag_task2`.
-Closed strategies: Deciding lessons (`stopped_units_return`, `attrition_from_age_structure_of_survivors`, `coincidental_agreement_joint_frequencies`) are all 100% OPEN with zero closed-card overlap across all 45 closed cards in `overused-strategies-2026-11-21.md`; nearest closed cards (`survivor_selected_sample`, `unit_identity_across_systems`) handle simple missing-exit weighting or key parsing, whereas S1-S3 jointly deconvolve field visibility from Weibull cohort survival, invert stratified conflict markers calibrated to verified clerical error, and model repeat-spell seasonal reactivation into a forward macro year.
-Decisive steps: (1) S1 owns `C1_surviving_registered_2027` (72,128 enterprises, in `steiermark_register_conformation_2027.xlsx` and `steiermark_active_enterprise_register_2027.csv`, evidence in `commercial_court_register_2026.csv` + `area_frame_canvass_2026.csv`, 4 steps left once named); (2) S2 owns `C2_true_duplicates_removed` (15,899 enterprises, in `steiermark_register_conformation_2027.xlsx` and CSV, evidence in `linkage_candidate_pairs_2026.csv` + `verified_fbnr_pairs_2026.csv` + `unlinked_distinct_pairs_2026.csv`, 4 steps left once named); (3) S3 owns `C3_reactivated_enterprises_2027` (8,719 enterprises, in `steiermark_register_conformation_2027.xlsx` and CSV, evidence in `payroll_spell_transitions_2022_2025.csv` + `dormant_payroll_pool_2026.csv` + `district_macro_outlook_2027.csv`, 4 steps left once named). Independence lattice: drop S1 alone loses C1 & GRAZ-ST (34 v4-ECF); drop S2 alone loses C2 & LEOB-MT (34 v4-ECF); drop S3 alone loses C3 & LIEZ-EN (48 v4-ECF); drop any pair earns 23-27 v4-ECF; drop all three earns 12 v4-ECF.
-Run routes: `generous` (partial raw register + zero unkeyed dedup + broad 8Q dormancy inclusion) files `(2, 2, 1, 2, 2, 2, 2)` pushing BRUC-MZ, WEIZ-OS, MURT-OB above 10,000 and HART-FU above 7,000 (12 v4-ECF); `calibrated` is `none` (no shipped file observes true uncanvassed survival, ground-truth unkeyed linkage labels, or 2027 payroll returns); `hedge` (20/80, 35/65, 50/50 blends of canvass-direct and golden) drops all 3 Expansion districts below 10,000 (12 v4-ECF); `cutoff` (raw canvass hit + pooled conflict + <=2Q dormancy cutoff, plus raw-register cutoff) files wrong calls on both sides of the lines (12 v4-ECF).
-Validation handles: Matrix of all 16 usable files x 3 stumps: no single file or pair observes true active status of uncanvassed enterprises, ground-truth match flags on unkeyed pairs, or 2027 payroll reactivation outcomes (`no` across every target cell); every parameter is identified via native-unit 2026 falsification checks F1-F3 (`observes_target: False`).
-Forward window: 2027 is never a restatement of 2026 register counts: existing incorporation cohorts age one full year (`a -> a+1`) plus scheduled 2027 new incorporations (`district_macro_outlook_2027.csv`), and dormant 2026 payroll enterprises reactivate under district-specific 2027 macro demand growth (`+1.25` in alpine LIEZ-EN vs `-0.25` in HART-FU), moving direct 2026 canvass-dedup counts (25,711) to 64,948 active enterprises.
+- **Valid routes:** (1) Weighted/ridge fractional logit or nonparametric sector-x-branch-bin cell means with linear or sqrt active-branch floor weighting for Step 1 (`UUSI-HEL` 46.00-48.31k, `VARS-TUR` 21.45-21.64k); (2) Region-x-stratum Poisson, quasi-NB, WLS/Huber log-rate, or nonparametric 2025Q3-Q4 parallel-overlap cell-wave ratio bridge for Step 2 (`POHJ-OUL` 48.92-52.63k, `UUSI-HEL` 27.15-28.48k); (3) 3-year pooled cell ratio, unweighted/trimmed agency means, empirical Bayes, additive logistic GLM, or Horvitz-Thompson inverse-coverage weighting for Step 3 (`PIRK-TAM` 47.59-47.97k, `VARS-TUR` 19.38-20.49k). All 2,744 Cartesian combinations file the exact same tier assignments and EUR 300.0M split within `< 1.1M`.
+- **Wrong approaches:** (1) Rigorous shortcut (equal split across all directory sites + single pooled national parallel-run bridge + unstratified regional pooled e-HR core share on complete Treasury totals) drops `PIRK-TAM` (119.5k), `POHJ-OUL` (119.7k), and `KESK-JYV` (106.3k) out of Tier 1 and `UUSI-HEL` (83.4k) into Tier 3 (composite falsification 10.33x); (2) Raw administrative shortcut (filing district payroll + unbridged 2026 web-first survey + raw partial e-HR core counts) inflates `UUSI-HEL` to 161.5k Tier 1 while collapsing `PIRK-TAM` (81.5k), `POHJ-OUL` (79.8k), `KESK-JYV` (49.2k), and `LAPL-ROV` (51.7k) (composite falsification 17.85x).
 
 ## Semantic fork table
 
-| ID | Term or convention | Readings | Golden | Ruled out by |
-|---|---|---|---|---|
-| SF1 | Active enterprise register identity | `N_surv - Delta_dup + R_react` vs ignoring dormant returners | Full 3-term identity per Standard Sec 2.0 | Standard STMK-REG-2027 Sec 2.0 explicitly pins all three terms |
-| SF2 | Cohort aging for 2027 survivors | Evaluate survival at `age + 1` plus 2027 new incorporations vs 2026 age | `S_d(age + 1) + new_2027` | Standard STMK-REG-2027 Sec 2.1 pins 2027 cohort aging and scheduled entries |
-| SF3 | Canvass age-0 visibility anchor | `S_d(0) = 1.0` so `p_obs(d, 0) = v_d` vs assuming `v_d = 1` | Jointly fitted `(v_d, lambda_d, gamma_d)` | `v_d = 1` refuted by F1 (63.18 vs 3.52 pp) |
-| SF4 | Verified `FB_NR` clerical typo rate | Measure `eps_typo` empirically from `verified_fbnr_pairs_2026.csv` vs assuming `eps = 0` | Empirically measured `eps_hat` | `same call` (+/-0.5pp typo variants in battery hold call & tight band) |
-| SF5 | Conflict-marker stratification | Stratify by `district x park_zone` vs single regional rate | District x `PARK`/`NON_PARK` strata | Regional pooling refuted by F2 (16.51 vs 0.85 pp) |
-| SF6 | Unlinked random conflict baseline | Empirical district x stratum `c_rand` from `unlinked_distinct_pairs_2026.csv` vs global constant | District x stratum empirical `c_rand` | Standard Sec 2.2 + `unlinked_distinct_pairs_2026.csv` |
-| SF7 | Verified `FB_NR` duplicates inclusion | Include verified keyed duplicates alongside unkeyed expected duplicates | Keyed + unkeyed expected true duplicates | Standard STMK-REG-2027 Sec 2.2 explicitly includes both |
-| SF8 | Dormancy duration functional form | `log(1 + dorm_q)` vs `sqrt(dorm_q)` in logistic reactivation model | `log(1 + dorm_q)` | `same call` (both in 15-variant battery, identical call & tight band) |
-| SF9 | Reactivation link function | Logistic vs complementary log-log (`cloglog`) | Logistic MLE | `same call` (both in 15-variant battery, identical call & tight band) |
-| SF10 | Superseded Q2 Commercial Court drafts | Keep only `2026-12-31` `ACTIVE` snapshot vs all rows | Latest `ACTIVE` snapshot | Standard STMK-REG-2027 Sec 3.1 pins year-end active filings |
-| SF11 | Legacy district code crosswalk | Map `ST-01`..`ST-07` to canonical codes via `district_code_crosswalk.csv` | Canonical 7-district codes | Explicit crosswalk table in `target/` |
-| SF12 | Grant tier boundary inequality | Inclusive lower bounds `>= 10,000` Expansion, `[7,000, 10,000)` Maintenance | Inclusive lower bounds | Standard Sec 4.1 (`same call`: nearest district is 1,193 from any line) |
-| SF13 | Rounding of expected counts | Round district expected counts to nearest integer in CSV after full-precision summation | Full precision in model, rounded display in CSV | `same call` (< 1 enterprise rounding difference vs > 1,190 margin) |
+| Fork | Ambiguity in naive read | Resolution pinned in pack | Tested in battery? |
+|---|---|---|---|
+| SF1 | Corporate payroll district: raw `filing_district` vs active physical workplace | `FMSRO_Register_Equalization_Standard_2027.pdf` Sec 2.1 defines `E1` strictly on physical workplace location of active 2026 corporate FTEs | Yes (14 S1 variants; 0 flips) |
+| SF2 | Unverified multi-site firms: direct verified shares vs model-all vs HQ/floor functional form | Direct verified shares where reconciled + modeled active-site shares for non-reconciled; tested pure model-all and 13 functional forms | Yes (all 14 inside S1 band; 0 flips) |
+| SF3 | Micro-enterprise statutory benchmark: raw `WEB_FIRST_1WK` vs Wave-1 `CAPI_4WK` harmonized basis | `FMSRO_Register_Equalization_Standard_2027.pdf` Sec 2.2 mandates harmonized Wave-1 `CAPI_4WK` annual 2026 rate times 2027 district household frame | Yes (14 S2 variants; 0 flips) |
+| SF4 | Survey bridge functional form: log-link Poisson vs NB vs WLS/Huber vs nonparametric parallel-overlap ratios | Left open to solver; all 14 parametric and nonparametric bridge estimators agree within `< 2.1k FTE` | Yes (all 14 inside S2 band; 0 flips) |
+| SF5 | Public core statutory scope: raw e-HR vs complete Treasury total vs cell-stratified core statutory FTE | `FMSRO_Register_Equalization_Standard_2027.pdf` Sec 2.3 defines `E3` strictly as `CORE_STATUTORY` FTE (excluding short-term grant temps and non-resident contractors) scaled to complete Treasury headcount | Yes (14 S3 variants; 0 flips) |
+| SF6 | `DRAFT_2026` schedules and administrative distractors | Sec 1.1 restricts to `APPROVED_2027` districts (`DRAFT_2026` excluded); Sec 1.2 excludes municipal cultural/library, winter road maintenance, and coastal vessel operational records | Yes (R1 verified) |
+
+## Build brief
+
+- **World:** Finnish Municipal Statistics and Register Office (`FMSRO`), Finland (**EUR**), six regional statistical districts (`UUSI-HEL`, `PIRK-TAM`, `VARS-TUR`, `POHJ-OUL`, `KESK-JYV`, `LAPL-ROV`), as of `2026-12-31`, allocating Finland's EUR 300.0M 2027 Municipal Register Equalization Fund.
+- **Frozen:** `SEED = 2021` DGP parameters, 6 regional tiers (`PIRK-TAM`, `POHJ-OUL`, `KESK-JYV` Tier 1; `LAPL-ROV`, `UUSI-HEL` Tier 2; `VARS-TUR` Tier 3), EUR 300.0M proportional rule, `120.0k` and `85.0k` inclusive tier thresholds, and `core.py` Level 5 audit (`0/2,744` Cartesian flips, `12/12 ae23e84 PASS`).
+- **Files:** 15 usable files under `ag_task2/target/` packed deterministically into `ag_task2/target.zip` (3 LibreOffice PDFs, 4 normalized `.xlsx` workbooks, 8 `.csv` tables, including 2 large messy CSVs > 25k rows and 3 unlabelled administrative distractors: `finnish_public_library_circulation_2026.pdf`, `municipal_winter_road_salt_tonnage_2026.csv`, `archipelago_commuter_ferry_fuel_2026.xlsx`). Layer 1 mess: exact duplicate ID replays, mixed ISO + `DD/MM/YYYY` slash dates, pre-2025 legacy codes `FI-D1..FI-D6`, and 2 superseded `DRAFT_2026` schedules.
+- **Never filed:** No method names, estimator formulas, hidden-truth flags, or rankings on the decision question in any shipped file; zero `_flag` binary numeric CSV columns; zero post-2026-12-31 dates.
+- **Goldens:** `fmsro_2027_municipal_register_conformed.csv` and `fmsro_2027_register_allocation_model.xlsx` (7 live-formula Calc-verified sheets + chart, scrubbed via `postprocess.normalize_ooxml`) in `ag_task2/golden/` and `ag_task2/golden.zip`, plus `ag_task2/submission.md`.
+- **Free:** Exact parametric/nonparametric estimator choice inside each step's blind family, workbook layout aesthetics, and distractor realistic noise seeds.
+
+## Prompt contract
+
+One plain desk-spoken paragraph, question-first (`how-much`), 3 sentences, passing `voice-check.py` with 0 FAIL and 0 WARN, zero imperatives, zero stacked questions, zero template signals. Do not drop: Finnish Municipal Statistics and Register Office, EUR 300 million 2027 municipal register equalization fund, the three active employment blocks (`corporate payroll`, `micro-enterprise`, `public-sector`) against the `120 thousand` and `85 thousand` tier cutoffs, or the CSV export and linked Excel workbook deliverables by type. Never add: method names, file names, rounding rules, warnings, or stacked questions.
 
 ## Pinning list
 
 | Constant | Golden value | Home |
 |---|---|---|
-| Municipal Grant Tier thresholds | 7,000 / 10,000 active enterprises | `steiermark_register_standard_2027.pdf` Section 4.1 |
-| Register identity | `E_d = N_{d,surv,2027} - Delta_{d,true_dup} + R_{d,react,2027}` | `steiermark_register_standard_2027.pdf` Section 2.0 |
-| 2027 new incorporations & macro demand index | Per-district table | `district_macro_outlook_2027.xlsx` |
-| Verified `FB_NR` clerical conflict rate `eps_hat` | Estimated blindly from `verified_fbnr_pairs_2026.csv` | Empirical data ratio (family +/-0.5pp spread <= 156) |
-| Unlinked distinct random conflict rate `c_rand` | Estimated blindly per district x park stratum | `unlinked_distinct_pairs_2026.csv` |
-| S1 visibility & Weibull `(v_d, lambda_d, gamma_d)` | Estimated blindly per district | Fitted from `area_frame_canvass_2026.csv` (family spread <= 239) |
-| S2 stratum true-duplicate shares `pi_{d,s}` | Inverted blindly per district x park stratum | `linkage_candidate_pairs_2026.csv` (family spread <= 131) |
-| S3 reactivation logistic coefficients `beta` | Estimated blindly by MLE on 2022-2025 transitions | `payroll_spell_transitions_2022_2025.csv` (family spread <= 370) |
+| Equalization fund & tier thresholds | EUR 300.00M proportional allocation; inclusive `>= 120.0k` Tier 1 Expansion, `85.0k to < 120.0k` Tier 2 Standard, `< 85.0k` Tier 3 Maintenance | Filed in `FMSRO_Register_Equalization_Standard_2027.pdf` Sec 1.1 |
+| Active districts & 2027 household frame | 6 `APPROVED_2027` Finnish districts (`UUSI-HEL`, `PIRK-TAM`, `VARS-TUR`, `POHJ-OUL`, `KESK-JYV`, `LAPL-ROV`) with 2027 `METRO_CORE` / `REGIONAL_RURAL` household frames | Filed in `equalization_district_plan_2027.xlsx` and `household_frame_2027.xlsx` |
+| Step 1 physical-workplace payroll (`V_S1_qmle_direct_gam`) | Fitted blindly on 2,650 employers + 616 reconciled multi-site firms (`UUSI-HEL` 48.00k, `VARS-TUR` 21.51k, 6-district total 247.97k) | Estimated blindly (14-variant S1 spread <= 2.0k) |
+| Step 2 harmonized micro-enterprise panel (`V_S2_full_poisson`) | Fitted blindly on 28,800 EA segments (`POHJ-OUL` 50.47k, `UUSI-HEL` 28.20k, 6-district total 207.47k) | Estimated blindly (14-variant S2 spread <= 2.1k) |
+| Step 3 two-source public core FTE (`V_S3_cell_hw_2026`) | Fitted blindly on 288 complete Treasury frame cells + ~21k partial e-HR rows (`PIRK-TAM` 47.81k, `VARS-TUR` 19.86k, 6-district total 194.00k) | Estimated blindly (14-variant S3 spread <= 1.0k) |
 
-Variant battery: 15 variants of every modelled transport were run across S1 (Huber, Cauchy, unweighted, Binomial MLE, 85% age subsample), S2 (Jeffreys Bayes, 3% and 6% empirical-Bayes shrinkage, +/-0.5pp typo bounds), S3 (L2 regularization, sqrt duration, cloglog link, 85% spell subsample), and joint robust S1+S2+S3; every variant files the same call inside tight bands.
+Variant battery: 42 step-level variants across every modelled transport (14 S1 HQ-concentration/floor-area/cell-mean estimators, 14 S2 parametric/nonparametric parallel-run survey bridge estimators, 14 S3 headcount-weighted/unweighted/GLM/EB/HT stratified two-source estimators; 2,744 full Cartesian combinations) run blindly, every combination filing the exact same statutory grant tier assignments (`PIRK-TAM`, `POHJ-OUL`, `KESK-JYV` Tier 1; `LAPL-ROV`, `UUSI-HEL` Tier 2; `VARS-TUR` Tier 3; `0/2,744` flips, min golden margin `8.230k`, min Cartesian margin `7.574k`).
 
-## Closure table
+## Pre-ship check
 
-| Axis | Closure |
-|---|---|
-| 1 | Population: all 7 Styrian statistical districts listed in `district_macro_outlook_2027.xlsx` (Standard Sec 1.1). |
-| 2 | Outcome unit: official active enterprise counts (integers for filing, full precision internally). |
-| 3 | Time window: 2026 administrative frames (with 2022-2025 payroll history), projected to 2027 as-of `2027-01-18`. |
-| 4 | Register identity: `E_d = N_{d,surv,2027} - Delta_{d,true_dup} + R_{d,react,2027}` (Standard Sec 2.0). |
-| 5 | Cohort age range: incorporation ages `0..24` years in 2026, aged `a -> a+1` for 2027 survival plus `new_2027` entries. |
-| 6 | Canvass visibility: district-specific `v_d` estimated jointly with survival anchored at `S_d(0) = 1.0`. |
-| 7 | Keyed duplicates: all verified `FB_NR` cross-register matches deducted at 100% (`verified_fbnr_pairs_2026.csv`). |
-| 8 | Unkeyed duplicates: candidate pairs stratified by `district x park_zone` (`PARK` vs `NON_PARK`), inverted via unused conflict marker. |
-| 9 | Clerical typo rate: estimated directly from conflict rate among verified `FB_NR` duplicate pairs. |
-| 10 | Random conflict baseline: estimated directly from `unlinked_distinct_pairs_2026.csv` per district x park stratum. |
-| 11 | Dormant reactivation scope: all year-end 2026 dormant payroll enterprises in `dormant_payroll_pool_2026.csv`. |
-| 12 | Reactivation training history: 2022-2025 dormant-to-next-year transitions in `payroll_spell_transitions_2022_2025.csv`. |
-| 13 | Macro outlook link: join `macro_growth_index` by district x target year (`district_macro_outlook_2027.xlsx`). |
-| 14 | Grant tier lines: Expansion `>= 10,000`, Maintenance `7,000 to < 10,000`, Consolidation `< 7,000` (Standard Sec 4.1). |
-| 15 | Legacy crosswalk: resolve `ST-01`..`ST-07` via `district_code_crosswalk.csv`. |
-| 16 | Superseded records: retain only `record_status = ACTIVE` (`2026-12-31`) in Commercial Court and Trade License registers. |
-| 17 | Date normalization: parse both Austrian `DD.MM.YYYY` and ISO `YYYY-MM-DD` strings uniformly. |
-| 18 | Distractor exclusion: municipal tourism bed-nights, property tax receipts, and commercial vehicle registrations sit outside Standard STMK-REG-2027. |
-| 19 | Component independence: C1 = sum `N_surv`, C2 = sum `Delta_dup`, C3 = sum `R_react` across all 7 districts. |
-| 20 | Method freedom: any honest blind estimator passing F1-F3 lands inside the 15-variant band and files the exact same call. |
-| 21 | Deliverables: `steiermark_active_enterprise_register_2027.csv`, `steiermark_register_conformation_2027.xlsx`, `steiermark_grant_tier_briefing_2027.pptx`. |
-| 22 | Display rounding: integer active counts in CSV upload per Standard Section 5 (never dictated in `prompt.txt`). |
-
-## Literal reader
-
-A reader executing Standard STMK-REG-2027 literally computes `E_d = N_{d,surv,2027} - Delta_{d,true_dup} + R_{d,react,2027}` across all 7 Styrian districts, checks each against `[7,000, 10,000]`, reports C1, C2, C3 and regional subtotals, and populates the CSV, workbook, and briefing deck. Because the standard specifies the WHAT without naming any statistical estimator, the literal reader still faces all three analytical modeling judgments (S1-S3) and reaches the golden call only by validating against F1-F3.
-
-## Prompt contract
-
-Any voice rewrite must preserve: (1) the core question asking how many active enterprises belong on each Styrian district's 2027 official register and which grant tier (expansion, maintenance, consolidation) each district falls into, (2) the workbook with tier assignments, district counts with ranges, regional totals, chart, and reconciliation tabs, and (3) the district CSV upload and brief slide deck leading with the call. Never add rounding rules, attached filenames, data-gap explanations, method names, warning words, or a requester title.
-
-## Build brief
-
-World: Landesamt Steiermark-Nord (Graz/Styria, Austria, EUR), 7 districts (`GRAZ-ST`, `LEOB-MT`, `BRUC-MZ`, `MURT-OB`, `LIEZ-EN`, `WEIZ-OS`, `HART-FU`), as-of `2027-01-18`, exact `core.py` Seed 2022 arrays and dials (`TIER_LINES=[7000, 10000]`, `AGES=0..24`, 4 sectors, `PARK`/`NON_PARK` zones).
-Frozen: All `core.py` generating parameters, Seed 2022 arrays, blind estimators (`fit_s1_golden`, `fit_s2_golden`, `fit_s3_golden`), 15-variant battery, falsification F1-F3, and `figures.json` targets (`LIEZ-EN 11,475`, `GRAZ-ST 11,353`, `LEOB-MT 11,256`, `WEIZ-OS 8,807`, `BRUC-MZ 8,712`, `MURT-OB 8,301`, `HART-FU 5,044`, `C1 72,128`, `C2 15,899`, `C3 8,719`, `Total 64,948`).
-Files: 13 usable data/doc files + 3 unlabelled distractors in `target/`: (1) `steiermark_register_standard_2027.pdf` (Standard STMK-REG-2027 via `officepdf.py`); (2) `styria_enterprise_register_brief_2026.pdf` (context published-series note via `officepdf.py`); (3) `commercial_court_register_2026.csv` (~106,000 rows including 102,600 active + ~7,400 superseded Q2 amendment drafts -> >20,000 rows!); (4) `area_frame_canvass_2026.csv` (~39,000 physical block canvass inspection records -> second >20,000 row CSV!); (5) `linkage_candidate_pairs_2026.csv` (27,820 unkeyed candidate pairs with `park_zone`, `fs_indep_score`, and unused `bank_bic_birth_conflict` marker!); (6) `verified_fbnr_pairs_2026.csv` (2,620 verified national-ID duplicate pairs carrying clerical `bank_bic_birth_conflict` rate); (7) `unlinked_distinct_pairs_2026.csv` (19,600 unlinked distinct enterprise pairs per district x park stratum measuring random conflict baseline); (8) `payroll_spell_transitions_2022_2025.csv` (25,200 historical dormant-to-next-year spell outcomes); (9) `dormant_payroll_pool_2026.csv` (22,400 year-end 2026 dormant payroll enterprises); (10) `district_code_crosswalk.csv` (legacy `ST-01`..`ST-07` mappings); (11) `district_macro_outlook_2027.xlsx` (2022-2027 district macro demand index, 2027 projected new incorporations, grant tier lines via `postprocess.normalize_ooxml`); (12) `municipal_trade_license_summary_2026.csv` (published raw district license totals); plus 3 unlabelled distractors (`styria_tourism_bednights_2026.csv`, `municipal_property_tax_receipts_2026.xlsx`, `commercial_vehicle_fleet_report_2026.pdf`).
-Never filed: Never mention visibility-intercept trap, Weibull exponent, Fellegi-Sunter failure, conflict-marker inversion formula, reactivation logit coefficients, or golden counts anywhere in `target/` or `prompt.txt`.
-Goldens: `steiermark_active_enterprise_register_2027.csv`, `steiermark_register_conformation_2027.xlsx` (live Excel formulas + comparison bar chart + 7 tabs), and `steiermark_grant_tier_briefing_2027.pptx` (5-slide executive deck with embedded chart & native tables via `postprocess.normalize_pptx`).
-Free: Authentic Austrian enterprise names, postal codes, Layer 1 formatting details, distractor details, and executive slide/workbook styling.
+- **Stage 3 build (`make.py`):** Byte-identical double rebuild PASS across 15 files (`target.zip` MD5 `c9729472886d892a0c2ee6c7e417d8f7`, `prompt.txt` MD5 `1450e5abe45eaeddad6b1d89f68563a0`), deliverables `fmsro_2027_municipal_register_conformed.csv` and `fmsro_2027_register_allocation_model.xlsx` (7 live-formula Calc-verified tabs + chart), `checks.py` PASS (634 assertions, 133 Calc-verified formulas, 0 errors), `verify.py` PASS.
+- **Stage 4 isolated audits (Pass 1):**
+  - `leak-reader`: `Verdict: CLEAR` across all 15 files and 12 REVIEW items (all `harmless`); logged in `ag_task2/leak_check_report.md`.
+  - `determinism-judge-pre` (Holistic Audit v6 Determinism Mode): `Verdict: DETERMINISTIC` (`correctness: passed`, `decision_reproduces: yes`, `determinism: pinned`, `0 / 4,352` simultaneous Cartesian flips across 49 tested single-step estimators, min worst-case Cartesian margin `6.31` thousand FTE); answer-block-only `FIX_NOW` items closed mechanically via direct 2025-Q3/Q4 nonparametric overlap variants (`V_S2_np_ov_stratum_w1`, `V_S2_np_ov_strat_capi`, `44` variants, `0 / 3,136` flips), GLM rural Wave-5 scalar (`0.357`), and 4-decimal rounding parity (`MUNICIPAL_ADMIN 42.7%`, `LAPL-ROV 51.69`); `target.zip` and `prompt.txt` MD5s unchanged; logged in `ag_task2/determinism_check_report.md`.
+- **Stage 5 gates (`gates.py ag_task2 --full`):** 15/15 gates PASS (`0 FAIL`, `audit_containers.py` `0 FAIL / 0 WARN`, `tells PASS`, `figures PASS`, `effort PASS`, `surface PASS`, `rebuild PASS`). Stage set to `READY`.
 
 ## Tried and rejected
 
-- Initial `direct` route using raw unadjusted Commercial Court registrations allowed S1 silent-exit overcount to cancel S2 over-deduplication on LEOB-MT and S3 omitted reactivations on LIEZ-EN; aligning `direct` to raw canvass-scaled active counts (keeping raw register as `cutoff:raw_reg`) broke the cancellation cleanly.
-- Including a fixed increasing-hazard Gompertz variant on decreasing-hazard GRAZ-ST widened its band to 1,150; using Cauchy robust Weibull tightened GRAZ-ST spread to 239 (S1 worth/spread 14.7x).
+- `ag_task2 v1` (Landesamt Steiermark-Nord, Graz/Styria, Austria EUR build from 2026-12-04 under pre-1207 schema; never run on platform): retired and replaced with `v2` Finnish Municipal Statistics and Register Office (Finland, EUR) under the 2026-12-07 v6 independent-steps doctrine across three zero-build open lessons (`recorded_at_billing_location`, `survey_design_change`, `level_and_mix_from_two_sources`).

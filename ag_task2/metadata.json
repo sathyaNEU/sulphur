@@ -1,118 +1,184 @@
 {
   "task": "ag_task2",
-  "as_of": "2027-01-18",
-  "organisation": "Landesamt Steiermark-Nord (fictional Austrian provincial statistical office in Graz, Styria)",
-  "decision": "2027 Official Active Enterprise Register counts and Municipal Economic Grant Tier assignments across seven Styrian districts under Standard STMK-REG-2027",
-  "deliverables": [
-    "a workbook",
-    "a slide deck",
-    "a CSV"
+  "architecture": "v2",
+  "organization": "Finnish Municipal Statistics and Register Office",
+  "country": "Finland",
+  "currency": "EUR",
+  "as_of": "2026-12-31",
+  "reporting_cutoff": "2026-12-31",
+  "stated_inputs": {
+    "equalization_fund_eur_m": 300.0,
+    "tier1_expansion_cutoff_k_fte": 120.0,
+    "tier2_standard_cutoff_k_fte": 85.0,
+    "valuation_as_of_date": "2026-12-31",
+    "equalization_year": 2027
+  },
+  "field_terms": [
+    "regional statistical district",
+    "equalization fund",
+    "physical workplace employment",
+    "rotating-panel enumeration survey",
+    "municipal treasury headcount frame",
+    "core-statutory public employment"
   ],
-  "stated_inputs": [
-    "7000",
-    "7,000",
-    "10000",
-    "10,000",
-    "2026",
-    "2027",
-    "2022-2025",
-    "STMK-REG-2027"
-  ],
+  "file_count": 15,
+  "usable_file_count": 12,
+  "distractor_count": 3,
   "distractor_files": [
-    "styria_tourism_bednights_2026.csv",
-    "municipal_property_tax_receipts_2026.xlsx",
-    "commercial_vehicle_fleet_report_2026.pdf"
+    "archipelago_commuter_ferry_fuel_2026.xlsx",
+    "finnish_public_library_circulation_2026.pdf",
+    "municipal_winter_road_salt_tonnage_2026.csv"
   ],
-  "files": {
-    "commercial_court_register_2026.csv": {
-      "covers": "2026 Commercial Court business register filings across incorporation cohorts including active year-end snapshots and superseded mid-year draft amendments",
-      "pulled": "2027-01-08",
-      "license": "proprietary, fictional organisation",
-      "source": "generated deterministically by the build's Austrian provincial statistical business-register simulator (Landesamt Steiermark-Nord, seed 2022; synthetic data)"
+  "files": [
+    {
+      "filename": "FMSRO_Administrative_Register_Guide_2026.pdf",
+      "role": "governing_standard",
+      "size_bytes": 47458,
+      "sha256": "e2b884f7fe0c4f882a5334fdcd7177b36af6d0aa4a0325fcf5b8ee63e95f54fa",
+      "source": "Deterministic operational simulation (ag_task2 v2 generator, seed 2021, no external downloads)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic official statistics archive)",
+      "description": "Operations guide FMSRO-OPS-2026 documenting pre-2025 legacy district codes, mixed date formats, extract replays, the corporate payroll and workplace directory, the rotating-panel micro-enterprise survey, and the Treasury and e-HR public employment extracts."
     },
-    "area_frame_canvass_2026.csv": {
-      "covers": "2026 partial area-frame postal-block field canvass physical inspection records across Styrian districts",
-      "pulled": "2027-01-09",
-      "license": "proprietary, fictional organisation",
-      "source": "generated deterministically by the build's Austrian provincial statistical business-register simulator (Landesamt Steiermark-Nord, seed 2022; synthetic data)"
+    {
+      "filename": "FMSRO_Register_Equalization_Standard_2027.pdf",
+      "role": "governing_standard",
+      "size_bytes": 49849,
+      "sha256": "6cdae74b2ec445bc13a8ed7744d0219cc52db74dce905edf15aa9dd9095794d5",
+      "source": "Deterministic operational simulation (ag_task2 v2 generator, seed 2021, no external downloads)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic official statistics archive)",
+      "description": "Statutory standard FMSRO-REG-2027 setting out the EUR 300 million 2027 Municipal Register Equalization Fund formula, inclusive 120 thousand and 85 thousand FTE grant tier cutoffs, three-block accounting definitions, and exclusions."
     },
-    "linkage_candidate_pairs_2026.csv": {
-      "covers": "2026 unkeyed cross-register enterprise candidate pairs matched on surname soundex, trade sector, and postal prefix with industrial-park zone and auxiliary conflict markers",
-      "pulled": "2027-01-11",
-      "license": "proprietary, fictional organisation",
-      "source": "generated deterministically by the build's Austrian provincial statistical business-register simulator (Landesamt Steiermark-Nord, seed 2022; synthetic data)"
+    {
+      "filename": "archipelago_commuter_ferry_fuel_2026.xlsx",
+      "role": "unused_distractor",
+      "size_bytes": 10090,
+      "sha256": "f2a36a0f75a90970353583071878f983b9e7ef540fefefcfb031b0e92c018a8e",
+      "source": "Deterministic operational simulation (ag_task2 v2 generator, seed 2021, no external downloads)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic official statistics archive)",
+      "description": "Monthly 2026 scheduled crossings, passenger counts, marine diesel fuel consumption, and fuel spend across six Finnish archipelago and inland commuter ferry lines."
     },
-    "verified_fbnr_pairs_2026.csv": {
-      "covers": "2026 verified national commercial-ID cross-register duplicate pairs with auxiliary identifier conflict flags",
-      "pulled": "2027-01-11",
-      "license": "proprietary, fictional organisation",
-      "source": "generated deterministically by the build's Austrian provincial statistical business-register simulator (Landesamt Steiermark-Nord, seed 2022; synthetic data)"
+    {
+      "filename": "district_code_crosswalk.csv",
+      "role": "reference_register",
+      "size_bytes": 554,
+      "sha256": "3107a850cc5818353a337321b0ebe952807dc537f9a37a6c2c6bec75ff0c82eb",
+      "source": "Deterministic operational simulation (ag_task2 v2 generator, seed 2021, no external downloads)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic official statistics archive)",
+      "description": "Crosswalk linking pre-2025 legacy statistical area identifiers (FI-D1 through FI-D6) to canonical Finnish regional district codes."
     },
-    "unlinked_distinct_pairs_2026.csv": {
-      "covers": "2026 unlinked distinct enterprise comparison pairs stratified by district and industrial-park zone",
-      "pulled": "2027-01-11",
-      "license": "proprietary, fictional organisation",
-      "source": "generated deterministically by the build's Austrian provincial statistical business-register simulator (Landesamt Steiermark-Nord, seed 2022; synthetic data)"
+    {
+      "filename": "equalization_district_plan_2027.xlsx",
+      "role": "schedule_or_plan",
+      "size_bytes": 7067,
+      "sha256": "c7dd2aa13615cf7a338cf7f8b958518fa52ace7ee3f9b00f9b324f59f1dda7ca",
+      "source": "Deterministic operational simulation (ag_task2 v2 generator, seed 2021, no external downloads)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic official statistics archive)",
+      "description": "2027 regional district equalization schedule listing approved districts, fund totals, statutory grant tier cutoffs, and superseded 2026 draft records."
     },
-    "payroll_spell_transitions_2022_2025.csv": {
-      "covers": "2022-2025 longitudinal social-security payroll dormancy-to-next-year reactivation transition archive across sectors and districts",
-      "pulled": "2027-01-07",
-      "license": "proprietary, fictional organisation",
-      "source": "generated deterministically by the build's Austrian provincial statistical business-register simulator (Landesamt Steiermark-Nord, seed 2022; synthetic data)"
+    {
+      "filename": "finnish_public_library_circulation_2026.pdf",
+      "role": "unused_distractor",
+      "size_bytes": 41105,
+      "sha256": "aab8833ab5238c910526a691d88b7b44e73c75168532730b1e18b4ff4fd9a3d9",
+      "source": "Deterministic operational simulation (ag_task2 v2 generator, seed 2021, no external downloads)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic official statistics archive)",
+      "description": "January through October 2026 year-to-date municipal public library physical loan, digital e-book checkout, mobile bookmobile, and reading-room summary."
     },
-    "dormant_payroll_pool_2026.csv": {
-      "covers": "Year-end 2026 temporarily dormant social-security payroll enterprise pool by district, sector, prior spells, and dormancy duration",
-      "pulled": "2027-01-10",
-      "license": "proprietary, fictional organisation",
-      "source": "generated deterministically by the build's Austrian provincial statistical business-register simulator (Landesamt Steiermark-Nord, seed 2022; synthetic data)"
+    {
+      "filename": "historical_register_monitoring_summary_2024_2026.xlsx",
+      "role": "incumbent_figure_or_method",
+      "size_bytes": 6836,
+      "sha256": "fa5df4138abb4a1792b122ac76cbf15cfc76acbf2a9a70ff1caef2bd738d8126",
+      "source": "Deterministic operational simulation (ag_task2 v2 generator, seed 2021, no external downloads)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic official statistics archive)",
+      "description": "Published 2024-2026 register monitoring table summarizing filed corporate payroll FTEs, observed micro-enterprise survey rates, and onboarded e-HR core FTE counts by regional district."
     },
-    "district_code_crosswalk.csv": {
-      "covers": "Official municipal statistical district crosswalk mapping legacy ST- codes to canonical seven-district identifiers and NUTS-3 codes",
-      "pulled": "2025-06-12",
-      "license": "proprietary, fictional organisation",
-      "source": "generated deterministically by the build's Austrian provincial statistical business-register simulator (Landesamt Steiermark-Nord, seed 2022; synthetic data)"
+    {
+      "filename": "household_frame_2027.xlsx",
+      "role": "schedule_or_plan",
+      "size_bytes": 7290,
+      "sha256": "06b06afdfcf4dd42668e7adcf73ec90c60129c4919d10a61ae9a7ade3244ee1e",
+      "source": "Deterministic operational simulation (ag_task2 v2 generator, seed 2021, no external downloads)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic official statistics archive)",
+      "description": "Approved 2027 working-age household population frame in thousands by regional district and urbanicity stratum alongside superseded 2026 draft figures."
     },
-    "municipal_trade_license_summary_2026.csv": {
-      "covers": "Published 2026 district summary of raw Commercial Court filings, municipal trade licenses, and year-end dormant payroll counts",
-      "pulled": "2027-01-12",
-      "license": "proprietary, fictional organisation",
-      "source": "generated deterministically by the build's Austrian provincial statistical business-register simulator (Landesamt Steiermark-Nord, seed 2022; synthetic data)"
+    {
+      "filename": "incomes_register_payroll_2024_2026.csv",
+      "role": "primary_record",
+      "size_bytes": 660418,
+      "sha256": "3aea1cae4846dc856649e0757acfec68f07c03b44936c2069ccefb2af63d9abd",
+      "source": "Deterministic operational simulation (ag_task2 v2 generator, seed 2021, no external downloads)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic official statistics archive)",
+      "description": "Annual corporate Incomes Register payroll filings from 2024 through 2026 across 2,650 employers recording industry sector, payroll filing channel, filing district, and annual active FTEs."
     },
-    "district_macro_outlook_2027.xlsx": {
-      "covers": "2027 provincial district economic outlook containing projected new incorporations, district macro demand growth indices, and grant tier thresholds",
-      "pulled": "2027-01-14",
-      "license": "proprietary, fictional organisation",
-      "source": "generated deterministically by the build's Austrian provincial statistical business-register simulator (Landesamt Steiermark-Nord, seed 2022; synthetic data)"
+    {
+      "filename": "micro_labour_panel_survey_2024_2026.csv",
+      "role": "primary_record",
+      "size_bytes": 1980456,
+      "sha256": "734e5022b12a1ac7019e5beb8d44aedc0c61021f49c83448194450fe79994142",
+      "source": "Deterministic operational simulation (ag_task2 v2 generator, seed 2021, no external downloads)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic official statistics archive)",
+      "description": "Quarterly rotating-panel enumeration-area household micro-enterprise survey from 2024-Q1 through 2026-Q4 recording geographic stratum, collection mode, rotation wave, households interviewed, and active micro-enterprise FTE counts."
     },
-    "steiermark_register_standard_2027.pdf": {
-      "covers": "Governing Official Register Standard STMK-REG-2027 defining register identity, grant thresholds, and portal filing schema",
-      "pulled": "2026-11-20",
-      "license": "proprietary, fictional organisation",
-      "source": "generated deterministically by the build's Austrian provincial statistical business-register simulator (Landesamt Steiermark-Nord, seed 2022; synthetic data)"
+    {
+      "filename": "municipal_treasury_headcount_totals_2024_2026.csv",
+      "role": "second_grain_source",
+      "size_bytes": 17723,
+      "sha256": "73103ee3cf1f8855ef932a9358ccdd43e98ed9375757c0aa05e40c03c60903f1",
+      "source": "Deterministic operational simulation (ag_task2 v2 generator, seed 2021, no external downloads)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic official statistics archive)",
+      "description": "Complete quarterly Municipal Treasury public-sector headcount frame from 2024 through 2026 across all six regional districts and four institutional groups."
     },
-    "styria_enterprise_register_brief_2026.pdf": {
-      "covers": "Provincial statistical bulletin detailing territorial profiles and the 2027 budget appropriation publication schedule",
-      "pulled": "2027-01-11",
-      "license": "proprietary, fictional organisation",
-      "source": "generated deterministically by the build's Austrian provincial statistical business-register simulator (Landesamt Steiermark-Nord, seed 2022; synthetic data)"
+    {
+      "filename": "municipal_winter_road_salt_tonnage_2026.csv",
+      "role": "unused_distractor",
+      "size_bytes": 5074,
+      "sha256": "1e357400ddbac681b79bc88cccd670d0dd28658f0871073e7547081f4eadbd6a",
+      "source": "Deterministic operational simulation (ag_task2 v2 generator, seed 2021, no external downloads)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic official statistics archive)",
+      "description": "Monthly 2026 winter and shoulder-season highway depot road salt tonnage, brine volume, and snowplow kilometres across eight Finnish road maintenance depots."
     },
-    "styria_tourism_bednights_2026.csv": {
-      "covers": "2026 monthly Styrian district tourist arrivals and overnight bed-night statistics",
-      "pulled": "2027-01-13",
-      "license": "proprietary, fictional organisation",
-      "source": "generated deterministically by the build's Austrian provincial statistical business-register simulator (Landesamt Steiermark-Nord, seed 2022; synthetic data)"
+    {
+      "filename": "public_hr_detailed_subregister_2024_2026.csv",
+      "role": "primary_record",
+      "size_bytes": 1363120,
+      "sha256": "c9d1a6323f9ef89fc8c75525642b32f3d5516323f78a4a967da88ac735a7b556",
+      "source": "Deterministic operational simulation (ag_task2 v2 generator, seed 2021, no external downloads)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic official statistics archive)",
+      "description": "Agency-level quarterly public e-HR detailed employment sub-register from 2024 through 2026 breaking onboarded agency FTEs into core statutory, fixed-term project, and external contractor components."
     },
-    "municipal_property_tax_receipts_2026.xlsx": {
-      "covers": "2026 quarterly municipal property tax and local administrative fee receipts by district",
-      "pulled": "2027-01-12",
-      "license": "proprietary, fictional organisation",
-      "source": "generated deterministically by the build's Austrian provincial statistical business-register simulator (Landesamt Steiermark-Nord, seed 2022; synthetic data)"
+    {
+      "filename": "site_workforce_reconciliation_2025_2026.csv",
+      "role": "test_or_trial_register",
+      "size_bytes": 437117,
+      "sha256": "ba4d7dd68121c439317ba5b6817c2d23a2a972e531f4b18f1b7caf28c6513c3b",
+      "source": "Deterministic operational simulation (ag_task2 v2 generator, seed 2021, no external downloads)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic official statistics archive)",
+      "description": "2025-2026 stratified field workplace reconciliation archive reporting audited 2026 physical-workplace FTE counts by establishment for sampled multi-site employers."
     },
-    "commercial_vehicle_fleet_report_2026.pdf": {
-      "covers": "2026 provincial commercial light van and heavy freight vehicle fleet registration summary",
-      "pulled": "2027-01-06",
-      "license": "proprietary, fictional organisation",
-      "source": "generated deterministically by the build's Austrian provincial statistical business-register simulator (Landesamt Steiermark-Nord, seed 2022; synthetic data)"
+    {
+      "filename": "workplace_establishment_directory_2024_2026.csv",
+      "role": "reference_register",
+      "size_bytes": 742122,
+      "sha256": "b841e0acc99f3a09a3ceef1da382a61b0b8252f8cdb02a34b12e4f6be220536a",
+      "source": "Deterministic operational simulation (ag_task2 v2 generator, seed 2021, no external downloads)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic official statistics archive)",
+      "description": "National workplace establishment directory listing premises by employer, district, site role, active or closed operational status, and floor area in square metres."
     }
-  }
+  ]
 }

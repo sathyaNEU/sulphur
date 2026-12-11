@@ -1,26 +1,24 @@
-"""The authority's system exports in target/, written from core.py's world arrays (world.world()):
+"""The exports in target/ written around core.py's world (world.WORLD()):
 
-  aids_register.csv                the aids to navigation register (asset system)
-  fault_reports.csv                the fault log: the VTS desk's and the two depots' tickets for unmonitored lights
-  inspection_rounds.csv            the depots' round sheets, one row per light per visit, keyed in after the round
-  ais_passages_nightly.csv         the AIS shore station's nightly passage counts by district and class
-  lantern_telemetry.sqlite         the lantern monitoring system's database: units and their nightly reports
-  lantern_faults.csv               the monitoring system's event log: lamp and controller faults, disconnects
-  solar_exposure_daily.csv         the Corran Point climate station's daily solar exposure from 1965
-  harbour_almanac_2019-2029.csv    sunset, sunrise and the hours of darkness at the harbour
-  mooring_chain_inspections_2019-2027.csv   the buoy mooring contractor's inspection log
+  radar_alerts_2021_2026.csv     the radar service's alert deliveries (re-processed deliveries repeat an alert id;
+                                 the 2023 deliveries carry the scene time in UK local time with its offset)
+  radar_scenes_2021_2026.csv     the service's scene catalogue (satellites renamed in March 2024; a few winds missing)
+  ais_matching_runs.csv          the unit's matching run per alert at the scene date and twenty shifted dates
+  ais_monthly_transits.csv       monthly AIS transits per sector and lane (lane codes renamed at the July 2025 scheme;
+                                 three receiver-outage months filled from the neighbouring station)
+  patrol_flights.csv             the patrol sorties, one per sector patrolled
+  slick_tracking_log.csv         each slick a patrol found and each later check of it within 48 hours
+  verification_flights.csv       the flights sent to alerts and what they found
+  aircraft_maintenance_log.csv, wave_buoy_hourly.csv, fishing_licence_register.csv
 
-The Layer 1 texture (two desks' tickets, prefixed and bare aid numbers, rounds keyed in late, the backup receiver,
-the firmware batch that wrote dusk and dawn the wrong way round, reports buffered through link drop-outs, estimated
-days in the solar record) is drawn on its own streams and never changes a value the world holds.
+Every row comes from the world's arrays; the texture (ids, coordinates, notes, lanes) from seeded draws of its own.
 """
 import csv
 import datetime as dt
-import io
 import math
 import os
-import sqlite3
 import sys
+import zlib
 
 import numpy as np
 
@@ -30,378 +28,424 @@ import core as C  # noqa: E402
 import world as WD  # noqa: E402
 
 F = WD.FILES
-T = C.T
-RG, RP = C.RG, C.RP
+
+def rng(*k):
+    return np.random.default_rng([C.SEED, 7707] + [zlib.crc32(str(x).encode()) for x in k])
 
 
-def _csv(path, header, rows):
-    buf = io.StringIO()
-    w = csv.writer(buf, lineterminator="\r\n")
-    w.writerow(header)
-    for r in rows:
-        w.writerow(r)
-    with open(path, "w", encoding="utf-8", newline="") as f:
-        f.write(buf.getvalue())
+def _write(path, header, rows):
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, lineterminator="\r\n")
+        w.writerow(header)
+        w.writerows(rows)
 
 
-def loc(d_utc):
-    return d_utc.astimezone(WD.TZ)
+def _local(t):
+    from zoneinfo import ZoneInfo
+    return t.astimezone(ZoneInfo("Europe/London"))
 
 
-def fmt_local(d_utc):
-    return loc(d_utc).strftime("%Y-%m-%d %H:%M")
+def iso_z(t):
+    return t.strftime("%Y-%m-%dT%H:%MZ")
 
 
-# ---------------------------------------------------------------------------------------------------- the register
-def register(out):
-    A = WD.aids()
-    rows = []
-    r = np.random.default_rng([C.SEED, 801])
-    for a in A:
-        est = a["commissioned"].isoformat() if r.random() > 0.04 else ""
-        if a["monitored"]:
-            rows.append([a["no"], a["name"], a["district"], a["category"], a["structure"], a["char"], a["range_nm"],
-                         "%.4f" % a["lat"], "%.4f" % a["lon"], "telemetry", a["model"], a["unit"],
-                         "%.2f" % a["lamp_ah"], a["battery_ah"], a["panel_w"], est,
-                         a["battery_installed"].isoformat()])
-        else:
-            rows.append([a["no"], a["name"], a["district"], a["category"], a["structure"], a["char"], a["range_nm"],
-                         "%.4f" % a["lat"], "%.4f" % a["lon"], "none", a["model"], "", "", "", "", est, ""])
-    _csv(os.path.join(out, F["register"]),
-         ["aid_no", "aid_name", "district", "iala_category", "structure", "character", "nominal_range_nm", "latitude",
-          "longitude", "monitoring", "lantern_model", "unit_serial", "lamp_load_ah_per_12h", "battery_ah", "panel_w",
-          "established", "battery_installed"], rows)
+def iso_local(t):
+    lt = _local(t)
+    off = lt.utcoffset()
+    return lt.strftime("%Y-%m-%dT%H:%M") + ("+01:00" if off.total_seconds() == 3600 else "+00:00")
 
 
-# --------------------------------------------------------------------------------------------------- the fault log
-def fault_rows():
-    """the tickets: every unmonitored outage reported (VTS desk, and for some the district's depot a second time the
-    next morning) or found at a round (the depot), with the repair date; sorted by logged time."""
-    W = WD.world()
-    A = WD.aids()
-    ev = W["ev"]
-    r = np.random.default_rng([C.SEED, 802])
-    tickets = []
-    for j in np.lexsort((ev[:, 0], ev[:, 2])):
-        k, s, d, kind, rep = (int(x) for x in ev[j])
-        if kind == 2:
-            continue
-        a = A[k]
-        g = a["g"]
-        if kind == 1:
-            wp = 1 - (1 - RP) ** W["Np"][g, d]
-            wg = 1 - (1 - RG) ** W["Ng"][g, d]
-            src = "pilot report" if r.random() < wp / max(wp + wg, 1e-12) else "mariner report"
-            ss = WD.sunset_utc(d)
-            lo = loc(ss) + dt.timedelta(minutes=int(r.integers(18, 50)))
-            end = dt.datetime(lo.year, lo.month, lo.day, 23, 55, tzinfo=WD.TZ)
-            span = max(1, int((end - lo).total_seconds() // 60))
-            when = lo + dt.timedelta(minutes=int(r.integers(0, span)))
-            who = ("Pilot launch " + ["Corran", "Kestrel", "Ketch"][int(r.integers(0, 3))]) if src == "pilot report" \
-                else ["MV ", "FV ", "SY ", "MV ", "FV "][int(r.integers(0, 5))] + \
-                ["Southern Cross", "Ocean Ranger", "Kelpie", "Tasman Star", "Saltair", "Breakwater", "Albatross II",
-                 "Huon Belle", "Storm Petrel", "Morning Tide", "Coral Sea", "Westerly", "Sea Eagle", "Endeavour",
-                 "Island Spirit", "Pelorus", "Galatea", "Mistral", "Kittiwake", "Lady Jane"][int(r.integers(0, 20))]
-            desc = ["light not showing", "unlit", "light extinguished", "not showing", "reported out",
-                    "no light seen"][int(r.integers(0, 6))]
-            tickets.append(dict(when=when, desk="VTS Corran", aid=WD.prefixed(a), src=src, by=who, desc=desc,
-                                rep=rep, k=k, d=d))
-            if r.random() < 0.34:
-                nxt = dt.datetime.combine(WD.night_date(d + 1), dt.time(7, 20), tzinfo=WD.TZ) + dt.timedelta(
-                    minutes=int(r.integers(0, 160)))
-                tickets.append(dict(when=nxt, desk="%s depot" % a["depot"], aid="%04d" % a["no"], src=src,
-                                    by="from VTS", desc=["advised by VTS", "VTS advice, light out", "per VTS"][
-                                        int(r.integers(0, 3))], rep=rep, k=k, d=d))
-        else:
-            when = dt.datetime.combine(WD.night_date(d), dt.time(9, 0), tzinfo=WD.TZ) + dt.timedelta(
-                minutes=int(r.integers(0, 390)))
-            tickets.append(dict(when=when, desk="%s depot" % a["depot"], aid="%04d" % a["no"], src="inspection round",
-                                by="%s crew %s" % (a["depot"], "AB"[int(r.integers(0, 2))]),
-                                desc=["found unlit", "unlit on arrival", "lamp out"][int(r.integers(0, 3))],
-                                rep=rep, k=k, d=d))
-    tickets.sort(key=lambda x: (x["when"], x["aid"]))
-    no = {}
-    rows = []
-    for tk in tickets:
-        key = (tk["desk"], tk["when"].year)
-        no[key] = no.get(key, int(r.integers(10, 40))) + 1 + int(r.poisson(2.6))
-        pre = {"VTS Corran": "V", "Ketch Point depot": "KP", "Swanwick depot": "SW"}[tk["desk"]]
-        note = ""
-        if tk["src"] == "inspection round" and tk["rep"] == tk["d"]:
-            note = ["relit on site", "lamp changed on site", "cleaned and relit"][int(r.integers(0, 3))]
-        else:
-            note = ["lamp replaced", "battery replaced", "lantern exchanged", "flasher unit replaced",
-                    "cable repaired", "relit"][int(r.integers(0, 6))]
-        rows.append(["%s%02d-%04d" % (pre, tk["when"].year % 100, no[key]), tk["desk"], tk["aid"],
-                     tk["when"].strftime("%Y-%m-%d %H:%M"), tk["src"], tk["by"], tk["desc"],
-                     WD.night_date(tk["rep"]).isoformat(), note])
-    return rows
+# sector boxes (lat, lon of the south-west corner; height and width in degrees)
+BOX = {"AV": (54.92, -1.12, 0.22, 0.38), "BR": (55.18, -0.62, 0.30, 0.46), "CA": (54.70, -1.18, 0.16, 0.28),
+       "DU": (54.88, -0.74, 0.20, 0.40), "EL": (55.42, -0.24, 0.34, 0.52), "FE": (54.58, -0.66, 0.18, 0.34),
+       "GL": (55.62, 0.18, 0.36, 0.60)}
 
 
-def faults(out):
-    _csv(os.path.join(out, F["faults"]),
-         ["ticket", "desk", "aid", "logged_local", "source", "reported_by", "description", "repaired_date",
-          "repair_note"], fault_rows())
-
-
-# -------------------------------------------------------------------------------------------- the inspection rounds
-def round_rows():
-    W = WD.world()
-    A = WD.aids()
-    ev = W["ev"]
-    r = np.random.default_rng([C.SEED, 803])
-    um = ~W["mon"]
-    open_ = {}
-    finds = {}
-    repairs = {}
-    for k, s, d, kind, rep in ev:
-        if kind < 2:
-            open_.setdefault(int(k), []).append((int(d), int(rep)))
-            repairs.setdefault(int(k), set()).add(int(rep))
-            if kind == 0:
-                finds[(int(k), int(d))] = int(rep)
-    vis = []
-    for k in np.where(um)[0]:
-        for t in np.where(W["insp"][k, :T])[0]:
-            vis.append((int(t), int(k)))
-    vis.sort(key=lambda x: (WD.aids()[x[1]]["g"], x[0], x[1]))
-    # rounds: a district's visits grouped where a gap of more than a week starts the next round
-    rnd = {}
-    last = {}
-    for t, k in vis:
-        g = A[k]["g"]
-        if g not in last or t - last[g][0] > 7:
-            yr = WD.night_date(t).year
-            cnt = rnd.get((g, yr), 0) + 1
-            rnd[(g, yr)] = cnt
-            last[g] = (t, "%s-%d-R%d" % (A[k]["code"], yr, cnt), "%s crew %s" % (A[k]["depot"], "AB"[int(r.integers(0, 2))]))
-        else:
-            last[g] = (t, last[g][1], last[g][2])
-        A[k].setdefault("_v", []).append((t, last[g][1], last[g][2]))
-    rows = []
-    for t, k in sorted(vis):
-        a = A[k]
-        ref, crew = next((x[1], x[2]) for x in a["_v"] if x[0] == t)
-        if (k, t) in finds:
-            found = "unlit"
-            act = "relit on site" if finds[(k, t)] == t else "defect raised"
-        elif any(dd < t < rr for dd, rr in open_.get(k, [])):
-            found, act = "unlit", "defect already open"
-        else:
-            found, act = "lit", ""
-        lag = int(r.choice([1, 1, 1, 2, 2, 3, 4, 6], 1)[0])
-        entered = WD.night_date(t + lag)
-        if entered > dt.date(2027, 10, 5):
-            entered = dt.date(2027, 10, 5)
-        aid = "%04d" % a["no"] if r.random() > 0.08 else "%d" % a["no"]
-        rows.append([ref, crew, WD.night_date(t).isoformat(), aid, a["name"], found, act, entered.isoformat()])
-    for a in A:
-        a.pop("_v", None)
-    return rows
-
-
-def rounds(out):
-    _csv(os.path.join(out, F["rounds"]),
-         ["round_ref", "crew", "visit_date", "aid_no", "aid_name", "found", "action", "entered_date"], round_rows())
-
-
-# --------------------------------------------------------------------------------------------------------- the AIS
-def ais(out):
-    W = WD.world()
-    r = np.random.default_rng([C.SEED, 804])
-    down = np.zeros(T, bool)
-    t = int(r.integers(20, 120))
-    while t < T:
-        n = int(r.integers(1, 9))
-        down[t:t + n] = True
-        t += n + int(r.integers(60, 260))
-    rows = []
-    for t in range(T):
-        rx = "Tarn Head (backup)" if down[t] else "Corran Hill"
-        nd = WD.night_date(t).isoformat()
-        for g in range(C.ND):
-            code = WD.CODE[C.NAMES[g]]
-            rows.append([nd, code, "general", int(W["Ng"][g, t]), rx])
-            rows.append([nd, code, "pilot", int(W["Np"][g, t]), rx])
-    _csv(os.path.join(out, F["ais"]), ["night_of", "district", "class", "passages", "receiver"], rows)
-
-
-# --------------------------------------------------------------------------------------------- the lantern system
-def mon_fault_nights():
-    """{lantern index: [(start night, cleared night)]} for the lamp and controller faults."""
-    W = WD.world()
-    pos = {int(k): i for i, k in enumerate(W["mk"])}
+def scene_table():
+    """Per sector: scene ids, UTC times (minute), satellite, wind (m/s, one decimal or blank), usable flag."""
+    W, _ = WD.WORLD()
     out = {}
-    for k, s, d, kind, rep in W["ev"]:
-        if kind == 2:
-            out.setdefault(pos[int(k)], []).append((int(d), int(rep)))
+    for k in WD.KEYS:
+        w = W[k]
+        r = rng("scenes", k)
+        aoi = WD.SECTORS[k][1]
+        ids, times, sats, winds, use = [], [], [], [], []
+        for j, h in enumerate(w["sc"]):
+            t = WD.when(h)
+            hod = h % 24
+            if abs(hod - 5.83) < 1e-6:
+                sat = WD.SAT_FIXED["am"][int(t >= WD.RENAME)]
+            elif abs(hod - 17.67) < 1e-6:
+                sat = WD.SAT_FIXED["pm"][int(t >= WD.RENAME)]
+            else:
+                sat = WD.SAT_COMM[int(r.random() < 0.4)]
+            sid = "%s_%s_%s" % (sat.replace("-", ""), t.strftime("%Y%m%dT%H%M"), aoi[-3:])
+            wv = "" if r.random() < 0.0105 else "%.1f" % w["wind"][j]
+            ids.append(sid)
+            times.append(t)
+            sats.append(sat)
+            winds.append(wv)
+            use.append("Y" if w["ok"][j] else "N")
+        assert len(set(ids)) == len(ids)
+        out[k] = dict(ids=ids, times=times, sats=sats, winds=winds, use=use)
     return out
 
 
-def telemetry_rows():
-    W = WD.world()
-    A = WD.aids()
-    r = np.random.default_rng([C.SEED, 805])
-    M = len(W["mk"])
-    fn = mon_fault_nights()
-    batch = set(int(i) for i in r.choice(M, 46, replace=False))
-    t_up = int((dt.date(2023, 3, 6) - WD.REC0).days)
-    t_fix = int((dt.date(2023, 7, 25) - WD.REC0).days)
-    dawn = [WD.sunset_utc(t) + dt.timedelta(hours=float(C.HD[t])) for t in range(T)]
-    for i in range(M):
-        a = A[int(W["mk"][i])]
-        st = np.array(["LIT"] * T, dtype=object)
-        st[W["off"][i] > 0] = "LVD"
-        for s, e in fn.get(i, []):
-            st[s:min(e, T)] = "FAULT"
-        fw = np.array(["3.1.4"] * T, dtype=object)
-        up = t_fix + int(r.integers(0, 40))
-        if i in batch:
-            a0 = t_up + int(r.integers(0, 15))
-            fw[a0:up] = "3.2.0"
-        fw[up:] = "3.2.1"
-        # link drop-outs: the unit buffers its reports and sends them when the link returns
-        held = np.zeros(T, int)
-        t = int(r.integers(30, 400))
-        while t < T - 12:
-            n = int(r.integers(1, 8))
-            for j in range(n):
-                held[t + j] = n - j
-            t += n + int(r.integers(150, 700))
-        Vd, Vn = W["Vd_obs"][i], W["Vn_obs"][i]
-        for t in range(T):
-            dv, nv = float(Vd[t]), float(Vn[t])
-            if fw[t] == "3.2.0":
-                dv, nv = nv, dv
-            rx = dawn[t + held[t]] + dt.timedelta(minutes=int(4 + (t * 7 + i * 13) % 31))
-            yield (a["unit"], WD.night_date(t).isoformat(), dv, nv, st[t], fw[t], rx.strftime("%Y-%m-%dT%H:%M:%SZ"))
-
-
-def telemetry(out):
-    W = WD.world()
-    A = WD.aids()
-    path = os.path.join(out, F["telemetry"])
-    if os.path.exists(path):
-        os.remove(path)
-    con = sqlite3.connect(path)
-    con.execute("PRAGMA page_size=4096")
-    con.execute("PRAGMA journal_mode=OFF")
-    con.execute("CREATE TABLE unit (unit_serial TEXT PRIMARY KEY, aid_no INTEGER NOT NULL, installed TEXT)")
-    con.execute("CREATE TABLE nightly (unit_serial TEXT NOT NULL, night_of TEXT NOT NULL, dusk_v REAL, dawn_v REAL, "
-                "status TEXT, fw TEXT, received_utc TEXT)")
-    for i in range(len(W["mk"])):
-        a = A[int(W["mk"][i])]
-        con.execute("INSERT INTO unit VALUES (?,?,?)", (a["unit"], a["no"], a["lantern_fitted"].isoformat()))
-    con.executemany("INSERT INTO nightly VALUES (?,?,?,?,?,?,?)", telemetry_rows())
-    con.commit()
-    con.execute("VACUUM")
-    con.close()
-
-
-def lfault_rows():
-    W = WD.world()
-    A = WD.aids()
-    r = np.random.default_rng([C.SEED, 806])
+def radar_scenes(path, S):
     rows = []
-    fn = mon_fault_nights()
-    for i in range(len(W["mk"])):
-        a = A[int(W["mk"][i])]
-        for s, e in fn.get(i, []):
-            rows.append((s, a["unit"], a["no"], ["lamp fault", "lamp fault", "controller fault"][int(r.integers(0, 3))],
-                         WD.night_date(s).isoformat(), WD.night_date(e).isoformat(),
-                         "%.2f" % (C.CUMH[e] - C.CUMH[s])))
-        for t in np.where(W["off"][i] > 0)[0]:
-            rows.append((int(t), a["unit"], a["no"], "low-voltage disconnect", WD.night_date(t).isoformat(),
-                         WD.night_date(t + 1).isoformat(), "%.2f" % W["off"][i, t]))
-    rows.sort(key=lambda x: (x[0], x[1]))
-    return [list(x[1:]) for x in rows]
+    for k in WD.KEYS:
+        s = S[k]
+        for j in range(len(s["ids"])):
+            mode = "WSM" if s["sats"][j].startswith(("NS", "NSR")) else "SCN-W"
+            rows.append((s["ids"][j], WD.SECTORS[k][1], iso_z(s["times"][j]), s["sats"][j], mode, s["winds"][j],
+                         s["use"][j]))
+    rows.sort(key=lambda x: (x[2], x[1]))
+    _write(path, ["scene_id", "aoi", "acquired_utc", "satellite", "beam_mode", "wind_speed_ms", "usable_for_oil"],
+           rows)
+    return len(rows)
 
 
-def lfaults(out):
-    _csv(os.path.join(out, F["lfaults"]),
-         ["unit_serial", "aid_no", "event", "night_of", "cleared_date", "dark_hours"], lfault_rows())
+def alert_table(S):
+    """Per sector: one record per alert (the world's order), with its id and texture."""
+    W, _ = WD.WORLD()
+    out = {}
+    for k in WD.KEYS:
+        w = W[k]
+        r = rng("alerts", k)
+        sc = w["sc"]
+        idx = np.searchsorted(sc, w["a_t"])
+        assert np.all(sc[idx] == w["a_t"])
+        lat0, lon0, dlat, dlon = BOX[k]
+        per_scene = {}
+        recs = []
+        for i, j in enumerate(idx):
+            n = per_scene.get(j, 0) + 1
+            per_scene[j] = n
+            sid = S[k]["ids"][j]
+            area = float(np.exp(r.normal(0.9, 0.85)))
+            recs.append(dict(i=i, j=int(j), alert_id="%s-F%02d" % (sid, n), scene_id=sid, t=S[k]["times"][j],
+                             lat=lat0 + dlat * r.random(), lon=lon0 + dlon * r.random(), area=area,
+                             conf="A" if r.random() < 0.58 else "B"))
+        out[k] = recs
+    return out
 
 
-# ----------------------------------------------------------------------------------------------------- the weather
-def solar(out):
-    W = WD.world()
-    r = np.random.default_rng([C.SEED, 807])
-    n = C.OFF + T
-    flag = np.array([""] * n, dtype=object)
-    t = int(r.integers(100, 900))
-    while t < n:
-        k = int(r.integers(1, 12))
-        flag[t:t + k] = "E"
-        t += k + int(r.integers(200, 1600))
+def radar_alerts(path, A):
+    r = rng("deliveries")
     rows = []
-    for i in range(n):
-        rows.append([WD.clim_date(i).isoformat(), "%.2f" % W["Gall"][i], flag[i]])
-    _csv(os.path.join(out, F["solar"]), ["date", "global_exposure_kwh_m2", "quality"], rows)
+    for k in WD.KEYS:
+        for a in A[k]:
+            t = a["t"]
+            iso = iso_local(t) if t.year == 2023 else iso_z(t)
+            dlv = t + dt.timedelta(hours=float(r.uniform(0.6, 2.4)))
+            row = ["NSD-%s" % dlv.strftime("%y%m%d-%H%M"), a["alert_id"], WD.SECTORS[k][1], a["scene_id"], iso,
+                   "%.4f" % a["lat"], "%.4f" % a["lon"], "%.2f" % a["area"], a["conf"]]
+            rows.append((t, row))
+            if r.random() < 0.021:      # re-processed and delivered again, the area re-measured
+                t2 = t + dt.timedelta(days=float(r.uniform(9, 70)))
+                again = list(row)
+                again[0] = "NSD-RP-%s" % t2.strftime("%y%m%d")
+                again[7] = "%.2f" % (a["area"] * float(r.uniform(0.9, 1.1)))
+                rows.append((t2, again))
+    rows.sort(key=lambda x: (x[0], x[1][1]))
+    _write(path, ["delivery", "alert_id", "aoi", "scene_id", "scene_time", "centre_lat", "centre_lon", "area_km2",
+                  "confidence"], [x[1] for x in rows])
+    return len(rows)
 
 
-def almanac(out):
+def _mmsi_pool():
+    r = rng("mmsi")
+    mids = [232, 235, 219, 244, 245, 257, 258, 211, 636, 538, 255, 209, 229, 249, 477, 563, 351, 305]
+    p = np.array([16, 9, 7, 10, 6, 8, 6, 7, 9, 8, 4, 3, 4, 3, 2, 2, 2, 3], float)
+    p /= p.sum()
+    pool = set()
+    while len(pool) < 3400:
+        mid = mids[r.choice(len(mids), p=p)]
+        pool.add(mid * 1000000 + int(r.integers(0, 1000000)))
+    return sorted(pool)
+
+
+def ais_runs(path, A):
+    W, _ = WD.WORLD()
+    pool = _mmsi_pool()
+    r = rng("runs")
+    shifts = list(range(-10, 0)) + list(range(1, 11))
     rows = []
-    end = dt.date(2029, 9, 30)
-    t = 0
-    while WD.night_date(t) <= end:
-        d = WD.night_date(t)
-        if C.OFF + t < len(C.HDALL):
-            hd = float(C.HDALL[C.OFF + t])
-        else:
-            doy = (d - dt.date(d.year, 1, 1)).days
-            hd = float(np.round(C.dark_hours(np.array([doy])), 2)[0])
-        doy = (d - dt.date(d.year, 1, 1)).days
-        b = 2 * np.pi * (doy - 81) / 364.0
-        eot = 9.87 * np.sin(2 * b) - 7.53 * np.cos(b) - 1.5 * np.sin(b)
-        ss = dt.datetime(d.year, d.month, d.day, tzinfo=WD.UTC) + dt.timedelta(
-            hours=12.0 - 147.33 / 15.0 - eot / 60.0 + (24.0 - hd) / 2.0)
-        sr = ss + dt.timedelta(hours=hd)
-        rows.append([d.isoformat(), loc(ss).strftime("%H:%M"), loc(sr).strftime("%H:%M"), "%.2f" % hd])
-        t += 1
-    _csv(os.path.join(out, F["almanac"]), ["date", "sunset_local", "sunrise_next_local", "darkness_hours"], rows)
-
-
-# --------------------------------------------------------------------------------------------- the mooring contractor
-def moorings(out):
-    A = WD.aids()
-    r = np.random.default_rng([C.SEED, 808])
-    rows = []
-    for a in A:
-        if a["structure"] != "buoy":
-            continue
-        t = int(r.integers(0, 500))
-        chain = int(r.choice([19, 22, 26, 32]))
-        wear = float(r.uniform(2, 9))
-        while t < T - 5:
-            wear += float(r.uniform(1.5, 6.0))
-            off = abs(float(r.normal(0, 9)))
-            if wear > 18 and r.random() < 0.7:
-                out_ = "chain renewed"
-                w_ = wear
-                wear = float(r.uniform(0, 3))
-            elif off > 22:
-                out_ = "relaid on charted position"
-                w_ = wear
+    for k in WD.KEYS:
+        w = W[k]
+        own_ship = {}
+        for a in A[k]:
+            i = a["i"]
+            day = a["t"].date()
+            exp_2022 = a["t"].year == 2022
+            fmt = (lambda m: "%d.0" % m) if exp_2022 else (lambda m: "%d" % m)
+            if w["match"][i]:
+                m = pool[int(r.integers(0, len(pool)))]
+                rows.append((a["alert_id"], 0, day.isoformat(), fmt(m), iso_z(WD.when(w["pas"][i]))))
             else:
-                out_ = "satisfactory"
-                w_ = wear
-            rows.append([WD.night_date(t).isoformat(), a["no"], a["district"], ["Derwent Diving", "Southern Subsea"][
-                int(a["g"] in (5, 6, 7, 8))], chain, "%.1f" % w_, "%.1f" % float(r.choice([1.5, 2.0, 3.0])),
-                "%.0f" % off, out_])
-            t += int(r.integers(300, 520))
+                rows.append((a["alert_id"], 0, day.isoformat(), "", ""))
+            for c, s in enumerate(shifts):
+                d = day + dt.timedelta(days=s)
+                if w["plac"][i, c]:
+                    m = pool[int(r.integers(0, len(pool)))]
+                    r.uniform(0, 12)        # spent, so the identifiers drawn after it stay where they were
+                    tp = w["a_t"][i] + 24.0 * s - float(w["plac_off"][i, c])
+                    rows.append((a["alert_id"], s, d.isoformat(), fmt(m), iso_z(WD.when(tp))))
+                else:
+                    rows.append((a["alert_id"], s, d.isoformat(), "", ""))
     rows.sort(key=lambda x: (x[0], x[1]))
-    _csv(os.path.join(out, F["moorings"]),
-         ["inspected", "aid_no", "district", "contractor", "chain_mm", "chain_wear_pct", "sinker_t",
-          "offset_from_charted_m", "outcome"], rows)
+    _write(path, ["alert_id", "date_shift_days", "search_date", "mmsi", "passage_utc"], rows)
+    return len(rows)
 
 
-def write_all(out):
-    register(out)
-    faults(out)
-    rounds(out)
-    ais(out)
-    telemetry(out)
-    lfaults(out)
-    solar(out)
-    almanac(out)
-    moorings(out)
+def verification(path, A):
+    W, _ = WD.WORLD()
+    r = rng("verification")
+    rows = []
+    nil = ("NIL", "nothing found", "NOTHING FOUND")
+    for k in WD.KEYS:
+        w = W[k]
+        for a in A[k]:
+            i = a["i"]
+            if not w["ver"][i]:
+                continue
+            t = WD.when(w["a_t"][i] + w["delay"][i])
+            out = "OIL" if w["conf"][i] else nil[int(r.integers(0, 3))]
+            rows.append([t, a["alert_id"], (WD.AIRCRAFT + (WD.CHARTER,))[int(r.integers(0, 3))], iso_z(t), "%.2f" % w["delay"][i], out])
+    rows.sort(key=lambda x: x[0])
+    seq = {}
+    out = []
+    for row in rows:
+        y = row[3][2:4]
+        seq[y] = seq.get(y, 0) + 1
+        out.append(["VF%s/%d" % (y, seq[y])] + row[1:])
+    _write(path, ["tasking_ref", "alert_id", "aircraft", "on_scene_utc", "hours_after_scene", "outcome"], out)
+    return len(out)
+
+
+def patrol_table():
+    """Each patrol: sector, its time over the sector (the world's patrol time), the sortie around it, its aircraft."""
+    W, P = WD.WORLD()
+    r = rng("patrols")
+    pats = []
+    for k in WD.KEYS:
+        dist = WD.SECTORS[k][5]
+        for n, h in enumerate(P[k]["pt"]):
+            transit = dist / 165.0 + float(r.uniform(0.05, 0.2))
+            on0 = h - float(r.uniform(0.15, 0.55))
+            on1 = h + float(r.uniform(0.35, 0.9))
+            pats.append(dict(k=k, n=n, h=h, take=on0 - transit - float(r.uniform(0.1, 0.25)), on0=on0, on1=on1,
+                             land=on1 + transit + float(r.uniform(0.05, 0.2))))
+    pats.sort(key=lambda p: (p["take"], p["k"]))
+    free = {a: -1e9 for a in WD.AIRCRAFT + WD.CHARTERS}
+    spare = 0
+    for p in pats:
+        ok = [a for a in WD.AIRCRAFT if free[a] <= p["take"] - 0.75]
+        if ok:
+            a = ok[int(r.integers(0, len(ok)))]
+        else:
+            a = [c for c in WD.CHARTERS if free[c] <= p["take"] - 0.75][0]
+            spare += 1
+        free[a] = p["land"]
+        p["ac"] = a
+    seq = {}
+    for p in pats:
+        y = WD.when(p["take"]).strftime("%y")
+        seq[y] = seq.get(y, 0) + 1
+        p["ref"] = "P%s-%04d" % (y, seq[y])
+    by = {(p["k"], p["n"]): p for p in pats}
+    return pats, by
+
+
+def patrols(path, pats):
+    rows = []
+    for p in pats:
+        rows.append((p["ref"], WD.when(p["take"]).date().isoformat(), p["ac"], WD.SECTORS[p["k"]][2],
+                     WD.stamp(WD.when(p["take"])), WD.stamp(WD.when(p["on0"])), WD.stamp(WD.when(p["on1"])),
+                     WD.stamp(WD.when(p["land"]))))
+    _write(path, ["patrol_ref", "date", "aircraft", "sector", "take_off_utc", "on_task_from_utc", "on_task_to_utc",
+                  "landed_utc"], rows)
+    return len(rows)
+
+
+COLOURS = ("sheen", "silver sheen", "rainbow", "metallic", "discontinuous true colour", "true colour")
+SHAPES = ("streak", "patch", "windrows", "thin line", "broken patches", "feathered streak", "wedge")
+
+
+def tracking(path, S, by):
+    W, P = WD.WORLD()
+    r = rng("tracking")
+    rows = []
+    seq = {}
+    notes_seen = set()
+    for k in WD.KEYS:
+        w = W[k]
+        sc = w["sc"]
+        for f_no, f in enumerate(w["finds"]):
+            n = int(P[k]["find_patrol"][f_no])
+            p = by[(k, n)]
+            t = P[k]["pt"][n]
+            ref = (k, f_no)
+            code = int(r.choice([1, 2, 3, 4, 5], p=[0.38, 0.30, 0.17, 0.10, 0.05]))
+            length = float(np.exp(r.normal(0.6, 0.8)))
+            nm = r.random() < 0.35
+            size = ("%.1f nm" % (length / 1.852)) if nm else ("%.1f km" % length)
+            note = ""
+            if r.random() < 0.42:
+                for _ in range(5):
+                    note = "%s %s, drifting %s, wind from %s, approx %d m wide" % (
+                        COLOURS[int(r.integers(0, len(COLOURS)))], SHAPES[int(r.integers(0, len(SHAPES)))],
+                        ("NE", "E", "SE", "S", "SW", "W", "NW", "N")[int(r.integers(0, 8))],
+                        ("NE", "E", "SE", "S", "SW", "W", "NW", "N")[int(r.integers(0, 8))],
+                        int(r.integers(2, 60)) * 10)
+                    if note not in notes_seen:
+                        break
+                notes_seen.add(note)
+            g, okk, seen, back, seen_back = f
+            j0 = np.searchsorted(sc, t)
+            checks = []
+            for q in range(len(g)):
+                if okk[q]:
+                    checks.append((g[q], "radar scene", S[k]["ids"][j0 + q], S[k]["times"][j0 + q], bool(seen[q])))
+            checks.append((back, "aircraft return leg", "", WD.when(t + back), bool(seen_back)))
+            checks.sort(key=lambda c: c[0])
+            for c_no, (gq, src, sid, tq, s) in enumerate(checks, 1):
+                rows.append((ref, p["ref"], WD.SECTORS[k][2], WD.stamp(WD.when(t)), code, size, c_no, src, sid,
+                             WD.stamp(tq), "%.2f" % gq, "Y" if s else "N", note if c_no == 1 else ""))
+    rows.sort(key=lambda x: (x[3], WD.KEYS.index(x[0][0]), x[0][1], x[6]))
+    refs = {}
+    for row in rows:
+        if row[0] not in refs:
+            y = row[3][2:4]
+            seq[y] = seq.get(y, 0) + 1
+            refs[row[0]] = "TR%s-%03d" % (y, seq[y])
+    rows = [(refs[x[0]],) + tuple(x[1:]) for x in rows]
+    _write(path, ["find_ref", "patrol_ref", "sector", "found_utc", "appearance_code", "length_est", "check_no",
+                  "check_source", "scene_id", "check_utc", "hours_after_find", "seen_again", "observer_note"], rows)
+    return len(rows)
+
+
+def transit_table():
+    """Per sector: the 72 monthly totals (core's) split into lanes; three receiver-outage months filled."""
+    W, _ = WD.WORLD()
+    r = rng("lanes")
+    rows = []
+    filled = {("AV", 17): 0, ("GL", 40): 0, ("FE", 63): 0}
+    for k in WD.KEYS:
+        tr = W[k]["tr"]
+        for m in range(72):
+            post = W[k]["mid"][m] >= C.TSS_H
+            lanes = [(new if post else old, s) for old, new, s in WD.LANES[k] if not (post and new is None)]
+            if post and k == "DU":
+                base = C.SECT["DU"]["tr"]
+                lanes = [(c, s * base / (base + C.MOVED)) for c, s in lanes] + [(WD.TSS_LANE, C.MOVED / (base + C.MOVED))]
+            if post and k == "CA":
+                lanes = [(c, 1.0) for c, _ in lanes]
+            pr = np.array([s for _, s in lanes])
+            split = r.multinomial(int(tr[m]), pr / pr.sum())
+            src = "receiver"
+            if (k, m) in filled:
+                split = np.array([int(round(x * float(r.uniform(0.97, 1.03)))) for x in split])
+                src = "filled from neighbouring station"
+                filled[(k, m)] = int(split.sum())
+            for (code, _), n in zip(lanes, split):
+                rows.append((WD.month_label(m), WD.SECTORS[k][0], code, int(n), src))
+    return rows, filled
+
+
+def transits(path, rows):
+    _write(path, ["month", "sector_code", "lane", "transits", "source"], rows)
+    return len(rows)
+
+
+# ------------------------------------------------------------------------------------------------- distractors
+def maintenance(path):
+    r = rng("maint")
+    rows = []
+    tasks = ("50 h check", "100 h check", "annual inspection", "propeller overhaul", "radar pod inspection",
+             "SLAR antenna alignment", "IR/UV scanner calibration", "tyre change", "oil and filter change",
+             "pitot heat fault rectified", "starter generator replaced", "avionics database update")
+    for ac in WD.AIRCRAFT:
+        hrs = float(r.uniform(6200, 9400))
+        d = dt.date(2021, 1, 4) + dt.timedelta(days=int(r.integers(0, 12)))
+        while d < dt.date(2026, 12, 20):
+            hrs += float(r.uniform(18, 52))
+            task = tasks[int(r.choice(len(tasks), p=[.22, .14, .05, .02, .07, .05, .08, .09, .12, .06, .04, .06]))]
+            rows.append((d.isoformat(), ac, "%.1f" % hrs, task, "%.1f" % float(r.uniform(1.5, 26)),
+                         "serviceable" if r.random() < 0.93 else "deferred defect"))
+            d += dt.timedelta(days=int(r.integers(9, 34)))
+    rows.sort()
+    _write(path, ["date", "aircraft", "airframe_hours", "task", "labour_hours", "status_after"], rows)
+    return len(rows)
+
+
+def buoy(path):
+    r = rng("buoy")
+    rows = []
+    t = dt.datetime(2024, 1, 1, tzinfo=WD.UTC)
+    end = dt.datetime(2026, 12, 31, 23, tzinfo=WD.UTC)
+    ws, hs = 7.0, 1.4
+    while t <= end:
+        doy = t.timetuple().tm_yday
+        mean_w = 7.4 + 1.6 * math.cos(2 * math.pi * (doy - 15) / 365.25)
+        ws = max(0.3, ws + 0.12 * (mean_w - ws) + float(r.normal(0, 0.9)))
+        hs = max(0.15, hs + 0.15 * (0.18 * ws - hs) + float(r.normal(0, 0.08)))
+        if r.random() < 0.006:
+            rows.append(("CA-WB2", t.strftime("%Y-%m-%dT%H:%MZ"), "", "", "", "", ""))
+        else:
+            rows.append(("CA-WB2", t.strftime("%Y-%m-%dT%H:%MZ"), "%.2f" % hs, "%.1f" % (4.2 + 1.3 * hs ** 0.5 +
+                         float(r.normal(0, 0.6))), "%.1f" % ws, "%d" % int(r.integers(0, 360)),
+                         "%.1f" % (9.5 - 3.5 * math.cos(2 * math.pi * (doy - 40) / 365.25) + float(r.normal(0, 0.3)))))
+        t += dt.timedelta(hours=1)
+    _write(path, ["buoy", "time_utc", "hs_m", "tp_s", "wind_speed_ms", "wind_dir_deg", "sea_temperature_c"], rows)
+    return len(rows)
+
+
+def fishing(path):
+    r = rng("fish")
+    first = ("Bonny", "Silver", "Ocean", "Northern", "Morning", "Golden", "Sea", "Bright", "Calder", "Harvest",
+             "Provider", "Star", "Fair", "Good", "Blue", "Grey")
+    second = ("Lass", "Dawn", "Venture", "Star", "Harvest", "Pride", "Wake", "Quest", "Hope", "Endeavour", "Crest",
+              "Gem", "Rose", "Spray", "Light", "Tern")
+    ports = ("Ravensby", "Hartle", "Seaham Cove", "Blythemouth", "Tynehaven", "Whitstone", "North Calder")
+    gears = ("pots and traps", "demersal trawl", "nephrops trawl", "seine net", "drift net", "hand lines",
+             "dredge (scallop)")
+    rows = []
+    used = set()
+    while len(rows) < 412:
+        name = "%s %s" % (first[int(r.integers(0, len(first)))], second[int(r.integers(0, len(second)))])
+        if name.split()[0] == name.split()[1]:
+            continue
+        if r.random() < 0.3:
+            name += " %s" % ("II", "III", "IV")[int(r.integers(0, 3))]
+        pln = "%s %d" % (("RY", "HL", "SM", "BH", "TH", "WS", "NC")[int(r.integers(0, 7))], int(r.integers(1, 999)))
+        if pln in used:
+            continue
+        used.add(pln)
+        lic = "%s%05d" % (("A", "B", "C")[int(r.integers(0, 3))], int(r.integers(10000, 99999)))
+        rows.append((lic, pln, name, ports[int(r.integers(0, len(ports)))], "%.2f" % float(np.exp(r.normal(2.4, 0.4))),
+                     gears[int(r.integers(0, len(gears)))], (dt.date(2026, 1, 1) + dt.timedelta(
+                         days=int(r.integers(0, 364)))).isoformat(), "Y" if r.random() < 0.82 else "N"))
+    rows.sort()
+    _write(path, ["licence_no", "port_letters_no", "vessel_name", "home_port", "length_m", "main_gear", "renewal_due",
+                  "ais_fitted"], rows)
+    return len(rows)
+
+
+def write_all(target):
+    S = scene_table()
+    A = alert_table(S)
+    pats, by = patrol_table()
+    trows, _ = transit_table()
+    n = {}
+    n[F["scenes"]] = radar_scenes(os.path.join(target, F["scenes"]), S)
+    n[F["alerts"]] = radar_alerts(os.path.join(target, F["alerts"]), A)
+    n[F["runs"]] = ais_runs(os.path.join(target, F["runs"]), A)
+    n[F["verif"]] = verification(os.path.join(target, F["verif"]), A)
+    n[F["patrols"]] = patrols(os.path.join(target, F["patrols"]), pats)
+    n[F["track"]] = tracking(os.path.join(target, F["track"]), S, by)
+    n[F["transits"]] = transits(os.path.join(target, F["transits"]), trows)
+    n[F["maint"]] = maintenance(os.path.join(target, F["maint"]))
+    n[F["buoy"]] = buoy(os.path.join(target, F["buoy"]))
+    n[F["fish"]] = fishing(os.path.join(target, F["fish"]))
+    return n

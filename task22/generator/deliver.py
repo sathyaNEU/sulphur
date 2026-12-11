@@ -1,563 +1,682 @@
 #!/usr/bin/env python3
-"""Build task22 v5 golden deliverables (CSV + 6-sheet formula-linked XLSX) and golden.zip strictly from figures.json."""
+"""task22/generator/deliver.py (Architecture 6): Build both golden deliverables in task22/golden/
+strictly from task22/generator/figures.json:
+  1. commercial_loss_cover_2027.csv          (one row per supply district, tender format)
+  2. sjd_2027_commercial_loss_cover.xlsx     (live Excel formulas, Adriatic navy palette,
+                                              embedded stacked bar chart, shared strings,
+                                              normalized via postprocess.py)
+
+Zero em dashes. Deterministic byte-identical rebuilds.
+"""
 import csv
-import datetime as dt
 import json
 import os
-import shutil
-import subprocess
 import sys
-import tempfile
 
-import openpyxl
+from openpyxl import Workbook
 from openpyxl.chart import BarChart, Reference
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from openpyxl.utils import get_column_letter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
-sys.path.insert(0, HERE)
+REPO_DIR = os.path.dirname(TASK_DIR)
+GOLDEN_DIR = os.path.join(TASK_DIR, "golden")
+FIG_PATH = os.path.join(HERE, "figures.json")
 
-import core  # noqa: E402
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+WRITERS = os.path.join(REPO_DIR, ".claude", "skills", "reduce-house-fixes", "scripts", "writers")
+if WRITERS not in sys.path:
+    sys.path.insert(0, WRITERS)
+
 import postprocess  # noqa: E402
-import world  # noqa: E402
+import world as WD  # noqa: E402
 
-NAVY = "1B365D"
-SUB_NAVY = "2C4D75"
-LIGHT_BG = "EDF2F8"
-ADMIT_BG = "E6F4EA"
-RUNUP_BG = "FEF7E0"
-DEFER_BG = "F5F5F5"
-WHITE = "FFFFFF"
+DIST = WD.DIST
 
-THIN = Side(border_style="thin", color="CCCCCC")
-MED = Side(border_style="medium", color=NAVY)
-CELL_BORDER = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
-TOT_BORDER = Border(top=MED, bottom=MED, left=THIN, right=THIN)
+# Adriatic maritime navy and slate palette (golden-realism compliant, zero stock openpyxl blue)
+NAVY = "143652"
+SLATE_SUB = "E3ECF2"
+ZEBRA = "F6F9FB"
+TOT_BG = "D7E4EE"
+ACCENT_BG = "EBF5EF"
+ACCENT_FG = "13533A"
+WARN_BG = "FDF1E7"
+WARN_FG = "8A3B12"
+BORDER_C = "B9C7D1"
+DARK_C = "1A242D"
+MUTED_C = "4D606F"
 
-FONT_TITLE = Font(name="Calibri", size=14, bold=True, color=NAVY)
-FONT_SUB = Font(name="Calibri", size=10, italic=True, color="444444")
-FONT_SEC = Font(name="Calibri", size=11, bold=True, color=NAVY)
-FONT_HDR = Font(name="Calibri", size=10, bold=True, color=WHITE)
-FONT_BODY = Font(name="Calibri", size=10, color="111111")
-FONT_BOLD = Font(name="Calibri", size=10, bold=True, color="111111")
+F_TITLE = Font(name="Calibri", size=14, bold=True, color=NAVY)
+F_CALL = Font(name="Calibri", size=10.5, bold=True, color=DARK_C)
+F_SUB = Font(name="Calibri", size=10, italic=True, color=MUTED_C)
+F_SEC = Font(name="Calibri", size=11, bold=True, color=NAVY)
+F_HDR = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
+F_DATA = Font(name="Calibri", size=10, color=DARK_C)
+F_BOLD = Font(name="Calibri", size=10, bold=True, color=DARK_C)
+F_GOOD = Font(name="Calibri", size=10, bold=True, color=ACCENT_FG)
+F_WARN = Font(name="Calibri", size=10, bold=True, color=WARN_FG)
+F_NOTE = Font(name="Calibri", size=9.5, color=MUTED_C)
+
 FILL_HDR = PatternFill("solid", fgColor=NAVY)
-FILL_SUBHDR = PatternFill("solid", fgColor=SUB_NAVY)
-FILL_LIGHT = PatternFill("solid", fgColor=LIGHT_BG)
-FILL_ADMIT = PatternFill("solid", fgColor=ADMIT_BG)
-FILL_RUNUP = PatternFill("solid", fgColor=RUNUP_BG)
-FILL_DEFER = PatternFill("solid", fgColor=DEFER_BG)
+FILL_SUB = PatternFill("solid", fgColor=SLATE_SUB)
+FILL_ZEBRA = PatternFill("solid", fgColor=ZEBRA)
+FILL_TOT = PatternFill("solid", fgColor=TOT_BG)
+FILL_GOOD = PatternFill("solid", fgColor=ACCENT_BG)
+FILL_WARN = PatternFill("solid", fgColor=WARN_BG)
+
+THIN_SIDE = Side(style="thin", color=BORDER_C)
+MED_NAVY = Side(style="medium", color=NAVY)
+DOUBLE_BOT = Side(style="double", color=NAVY)
+
+B_CELL = Border(left=THIN_SIDE, right=THIN_SIDE, top=THIN_SIDE, bottom=THIN_SIDE)
+B_HDR = Border(left=THIN_SIDE, right=THIN_SIDE, top=MED_NAVY, bottom=MED_NAVY)
+B_TOT = Border(left=THIN_SIDE, right=THIN_SIDE, top=THIN_SIDE, bottom=DOUBLE_BOT)
+
+AL_LEFT = Alignment(horizontal="left", vertical="center", wrap_text=True)
+AL_RIGHT = Alignment(horizontal="right", vertical="center")
+AL_CENTER = Alignment(horizontal="center", vertical="center", wrap_text=True)
 
 
-def _style_header(ws, row_idx, n_cols):
-    for c in range(1, n_cols + 1):
-        cell = ws.cell(row=row_idx, column=c)
-        cell.fill = FILL_HDR
-        cell.font = FONT_HDR
-        cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
-        cell.border = CELL_BORDER
+def call_sentence(fig):
+    D = fig["districts"]
+    parts = ", ".join(f"{d} {D[d]['lots']}" for d in DIST)
+    ref = fig["routes"]["reflex"]
+    ref_parts = ", ".join(str(ref["lots"][d]) for d in DIST)
+    return (
+        f"Buy {fig['total_lots']} half-megawatt 2027 baseload lots ({fig['total_mw']:.1f} MW) for "
+        f"Sjeverojadranska Distribucija d.o.o. commercial-loss cover ({parts}), rejecting both the "
+        f"{ref['total_lots']} lots ({ref_parts}) implied by carrying 2026 recorded levels flat and the "
+        f"{fig['routes']['rigorous']['total_lots']} lots implied by standard unadjusted fits."
+    )
+
+
+def setup_sheet(ws, title, subtitle, freeze="A7"):
+    ws.views.sheetView[0].showGridLines = True
+    ws.page_setup.orientation = ws.ORIENTATION_LANDSCAPE
+    ws.page_setup.paperSize = ws.PAPERSIZE_A4
+    ws.sheet_properties.pageSetUpPr.fitToPage = True
+    ws.page_setup.fitToWidth = 1
+    ws.page_setup.fitToHeight = 0
+    ws["A1"] = title
+    ws["A1"].font = F_TITLE
+    ws.row_dimensions[1].height = 24
+    ws["A2"] = subtitle
+    ws["A2"].font = F_SUB
+    ws.row_dimensions[2].height = 19
+    if freeze:
+        ws.freeze_panes = freeze
+
+
+def style_header_row(ws, row_idx, headers):
     ws.row_dimensions[row_idx].height = 28
+    for ci, h in enumerate(headers, 1):
+        c = ws.cell(row=row_idx, column=ci, value=h)
+        c.font = F_HDR
+        c.fill = FILL_HDR
+        c.border = B_HDR
+        c.alignment = AL_CENTER
 
 
-def _set_widths(ws, widths):
-    for col_l, w in widths.items():
-        ws.column_dimensions[col_l].width = w
+def set_widths(ws, widths):
+    for ci, w in enumerate(widths, 1):
+        ws.column_dimensions[get_column_letter(ci)].width = w
 
 
-def _verify_formulas_with_calc(xlsx_path, F):
-    """Recalculate workbook in LibreOffice Calc inside a scratch dir and assert 0 formula errors and exact value match."""
-    work = tempfile.mkdtemp(prefix="calc-check-")
-    try:
-        prof = "file://" + os.path.join(work, "profile")
-        subprocess.run(
-            ["soffice", "-env:UserInstallation=" + prof, "--headless", "--convert-to", "xlsx", "--outdir", work, xlsx_path],
-            check=True,
-            capture_output=True,
-            timeout=120,
-            env=dict(os.environ, TZ="UTC"),
-        )
-        recalc_path = os.path.join(work, os.path.basename(xlsx_path))
-        wb_v = openpyxl.load_workbook(recalc_path, data_only=True)
-        err_tokens = ("#REF!", "#DIV/0!", "#VALUE!", "#NAME?", "#N/A", "Err:")
-        for sname in wb_v.sheetnames:
-            ws = wb_v[sname]
-            for row in ws.iter_rows(values_only=True):
-                for val in row:
-                    if isinstance(val, str) and any(tok in val for tok in err_tokens):
-                        raise AssertionError(f"Formula error on sheet {sname}: {val}")
-        # Verify Modernization Slate rows 9..16 burdens match figures.json within 0.05
-        ws_sl = wb_v["Modernization Slate"]
-        for r_idx in range(9, 17):
-            lname = ws_sl.cell(row=r_idx, column=2).value
-            burden = float(ws_sl.cell(row=r_idx, column=14).value)
-            exp = float(F["loops"][lname]["burden_kczk_km_yr"])
-            assert abs(burden - exp) < 0.15, f"Slate formula mismatch for {lname}: {burden} vs {exp}"
-        wb_v.close()
-    finally:
-        shutil.rmtree(work, ignore_errors=True)
+def write_table(ws, start_row, headers, rows, fmts=None, aligns=None, total_last=False):
+    style_header_row(ws, start_row, headers)
+    for r_off, row in enumerate(rows, 1):
+        r_idx = start_row + r_off
+        is_tot = total_last and (r_off == len(rows))
+        ws.row_dimensions[r_idx].height = 20
+        for ci, val in enumerate(row, 1):
+            c = ws.cell(row=r_idx, column=ci, value=val)
+            c.font = F_BOLD if is_tot else F_DATA
+            c.border = B_TOT if is_tot else B_CELL
+            if is_tot:
+                c.fill = FILL_TOT
+            elif r_off % 2 == 0:
+                c.fill = FILL_ZEBRA
+            if fmts and ci - 1 < len(fmts) and fmts[ci - 1]:
+                c.number_format = fmts[ci - 1]
+            if aligns and ci - 1 < len(aligns) and aligns[ci - 1]:
+                c.alignment = aligns[ci - 1]
+            else:
+                c.alignment = AL_LEFT if ci == 1 else AL_RIGHT
+    return start_row + len(rows) + 2
 
 
-def build_goldens(figures_path=None, golden_dir=None, zip_path=None):
-    figures_path = figures_path or os.path.join(HERE, "figures.json")
-    golden_dir = golden_dir or os.path.join(TASK_DIR, "golden")
-    zip_path = zip_path or os.path.join(TASK_DIR, "golden.zip")
-
-    F = json.load(open(figures_path, encoding="utf-8"))
-    if os.path.exists(golden_dir):
-        shutil.rmtree(golden_dir)
-    os.makedirs(golden_dir, exist_ok=True)
-
-    ranked = F["ranked_loops"]
-    basin_map = {0: "MORAVA_SOUTH", 1: "DYJE_CENTRAL", 2: "VYSO_HIGHLAND"}
-
-    # 1. Conformed loop-level CSV
-    csv_name = "schedule_dh7_conformed_loops_2027.csv"
-    csv_path = os.path.join(golden_dir, csv_name)
-    with open(csv_path, "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow([
-            "rank", "loop_name", "river_basin", "route_km",
-            "heat_tariff_czk_gj", "elec_tariff_czk_mwh",
-            "q_cond_2027_gj", "e_pump_2027_mwh", "q_bypass_2027_gj",
-            "cost_cond_kczk", "cost_pump_kczk", "cost_bypass_kczk",
-            "total_cost_kczk", "burden_kczk_km_yr", "screen_kczk_km_yr",
-            "margin_vs_screen_kczk_km", "modernization_status",
-        ])
-        for n in ranked:
-            lr = F["loops"][n]
+def write_golden_csv(fig, out_path):
+    """One row per supply district carrying the three commercial-loss lines (GWh), the district
+    total (GWh), and its whole 0.5 MW baseload lots, matching prompt.txt literally.
+    """
+    D = fig["districts"]
+    headers = [
+        "district",
+        "no_contract_gwh",
+        "watchlist_bypass_gwh",
+        "lantern_excess_gwh",
+        "total_commercial_loss_gwh",
+        "baseload_lots",
+    ]
+    with open(out_path, "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(headers)
+        for d in DIST:
+            rec = D[d]
             w.writerow([
-                lr["rank"], n, basin_map[core.LOOP_META[n]["basin"]], f"{lr['route_km']:.1f}",
-                f"{lr['p_heat_czk_gj']:.1f}", f"{lr['p_elec_czk_mwh']:.1f}",
-                f"{lr['q_cond_2027_gj']:.1f}", f"{lr['e_pump_2027_mwh']:.2f}", f"{lr['q_bypass_2027_gj']:.1f}",
-                f"{lr['cost_cond_kczk']:.2f}", f"{lr['cost_pump_kczk']:.2f}", f"{lr['cost_bypass_kczk']:.2f}",
-                f"{lr['total_cost_kczk']:.2f}", f"{lr['burden_kczk_km_yr']:.2f}", f"{F['screen_kczk_km_yr']:.1f}",
-                f"{lr['margin_vs_screen']:.2f}", lr["status"],
+                d,
+                f"{rec['s1_golden']:.2f}",
+                f"{rec['s2_golden']:.2f}",
+                f"{rec['s3_golden']:.2f}",
+                f"{rec['total_gwh']:.2f}",
+                rec["lots"],
             ])
 
-    # 2. Six-sheet linked Excel workbook
-    xlsx_name = "mts_2027_modernization_slate.xlsx"
-    xlsx_path = os.path.join(golden_dir, xlsx_name)
-    wb = openpyxl.Workbook()
 
-    # Sheet 1: Modernization Slate
+def build_workbook(fig, out_path):
+    wb = Workbook()
+    D = fig["districts"]
+    C = fig["cleaning"]
+    M = fig["models"]
+    FAL = fig["falsification"]
+    RT = fig["routes"]
+
+    # -------------------------------------------------------------------------
+    # Sheet 1: Lot_Allocation_2027 (opens on the call + live formula schedule + chart)
+    # -------------------------------------------------------------------------
     ws1 = wb.active
-    ws1.title = "Modernization Slate"
-    ws1.views.sheetView[0].showGridLines = True
-
-    ws1["A1"] = "Moravske Teplarenske Site a.s. | Schedule DH-7 2027 Thermal Modernization Slate"
-    ws1["A1"].font = FONT_TITLE
-    ws1["A2"] = "Regulatory Allocation Filing (As of 2027-01-08, Currency: CZK) | Three Capital Slots + Runner-Up Against Efficiency Screen"
-    ws1["A2"].font = FONT_SUB
-
-    ws1["A4"] = "Schedule DH-7 Efficiency Screen (kCZK/km-yr):"
-    ws1["A4"].font = FONT_BOLD
-    ws1["C4"] = float(F["screen_kczk_km_yr"])
-    ws1["C4"].number_format = "#,##0.0"
-    ws1["C4"].font = FONT_BOLD
-    ws1["C4"].fill = FILL_LIGHT
-
-    ws1["E4"] = "2027 Modernization Slots:"
-    ws1["E4"].font = FONT_BOLD
-    ws1["G4"] = 3
-    ws1["G4"].font = FONT_BOLD
-    ws1["G4"].fill = FILL_LIGHT
-
-    ws1["A6"] = "Recommended Allocation:"
-    ws1["A6"].font = FONT_SEC
-    ws1["C6"] = (
-        f"Award the three 2027 modernization slots to {', '.join(F['call_top3_ordered'])} (all clearing 1,710.0 kCZK/km-yr); "
-        f"designate {F['call_runner_up']} as #4 runner-up; defer Slatina, Luhy, Skalka, and Brezova below screen."
+    ws1.title = "Lot_Allocation_2027"
+    setup_sheet(
+        ws1,
+        "Sjeverojadranska Distribucija d.o.o. - 2027 Commercial-Loss Cover Procurement",
+        f"Loss Cover Procedure LC-27  |  As-of Date: {fig['as_of']}  |  Procurement Lot: 0.5 MW x 8,760 h = 4.38 GWh",
+        freeze="A9",
     )
-    ws1["C6"].font = FONT_BOLD
+    ws1.merge_cells("A4:J4")
+    ws1["A4"] = call_sentence(fig)
+    ws1["A4"].font = F_CALL
+    ws1["A4"].fill = FILL_GOOD
+    ws1["A4"].alignment = AL_LEFT
+    ws1.row_dimensions[4].height = 34
+
+    # Parameters block (rows 6-7) referenced by live formulas
+    ws1["A6"] = "Lot Size (MW)"
+    ws1["B6"] = 0.5
+    ws1["B6"].number_format = "0.0"
+    ws1["C6"] = "Hours in 2027"
+    ws1["D6"] = 8760
+    ws1["D6"].number_format = "#,##0"
+    ws1["E6"] = "Lot Energy (GWh)"
+    ws1["F6"] = "=B6*D6/1000"
+    ws1["F6"].number_format = "0.00"
+    for col in ("A", "C", "E"):
+        ws1[f"{col}6"].font = F_BOLD
+        ws1[f"{col}6"].fill = FILL_SUB
+    for col in ("B", "D", "F"):
+        ws1[f"{col}6"].font = F_BOLD
+        ws1[f"{col}6"].alignment = AL_RIGHT
+    ws1.row_dimensions[6].height = 20
 
     hdr1 = [
-        "Rank", "Loop", "Route km", "Heat Tariff (CZK/GJ)", "Elec Tariff (CZK/MWh)",
-        "River Basin", "2027 Conductive Loss (GJ/yr)", "2027 Pumping Elec (MWh/yr)",
-        "2027 Valve Bypass Loss (GJ/yr)", "Conductive Cost (kCZK/yr)", "Pumping Cost (kCZK/yr)",
-        "Bypass Cost (kCZK/yr)", "Total Burden (kCZK/yr)", "Burden Intensity (kCZK/km-yr)",
-        "Margin vs Screen (kCZK/km-yr)", "Live Rank", "Schedule DH-7 Decision",
+        "Supply District",
+        "Line 1: No-Contract (GWh)",
+        "Line 2: Watch-List Bypass (GWh)",
+        "Line 3: Lantern Excess (GWh)",
+        "Expected 2027 Total (GWh)",
+        "2027 Baseload Lots (0.5 MW)",
+        "Contracted Power (MW)",
+        "Contracted Energy (GWh)",
+        "Distance to Nearest Lot Line (GWh)",
+        "Family Spread (GWh)",
     ]
-    for col_i, h in enumerate(hdr1, 1):
-        ws1.cell(row=8, column=col_i, value=h)
-    _style_header(ws1, 8, len(hdr1))
-
-    # Map ranked loops to row indices in Step 1..3 sheets (also ordered by ranked!)
-    for idx, n in enumerate(ranked):
+    style_header_row(ws1, 8, hdr1)
+    for idx, d in enumerate(DIST):
         r = 9 + idx
-        s_row = 6 + idx  # data rows 6..13 on Step 1, Step 2, Step 3 sheets
-        lr = F["loops"][n]
-        row_fill = FILL_ADMIT if idx < 3 else (FILL_RUNUP if idx == 3 else FILL_DEFER)
+        rec = D[d]
+        ws1.row_dimensions[r].height = 21
+        vals = [
+            d,
+            rec["s1_golden_3dp"],
+            rec["s2_golden_3dp"],
+            rec["s3_golden_3dp"],
+            f"=SUM(B{r}:D{r})",
+            f"=INT(E{r}/$F$6)",
+            f"=F{r}*$B$6",
+            f"=F{r}*$F$6",
+            f"=MIN(MOD(E{r},$F$6),$F$6-MOD(E{r},$F$6))",
+            rec["spread_gwh"],
+        ]
+        fmts = [None, "#,##0.00", "#,##0.00", "#,##0.00", "#,##0.00", "#,##0", "0.0", "#,##0.00", "0.00", "0.00"]
+        for ci, val in enumerate(vals, 1):
+            c = ws1.cell(row=r, column=ci, value=val)
+            c.font = F_GOOD if ci == 6 else F_DATA
+            c.border = B_CELL
+            if ci == 6:
+                c.fill = FILL_GOOD
+            elif idx % 2 == 1:
+                c.fill = FILL_ZEBRA
+            if fmts[ci - 1]:
+                c.number_format = fmts[ci - 1]
+            c.alignment = AL_LEFT if ci == 1 else (AL_CENTER if ci == 6 else AL_RIGHT)
 
-        ws1.cell(row=r, column=1, value=idx + 1).alignment = Alignment(horizontal="center")
-        ws1.cell(row=r, column=2, value=n).font = FONT_BOLD
-        ws1.cell(row=r, column=3, value=lr["route_km"]).number_format = "0.0"
-        ws1.cell(row=r, column=4, value=lr["p_heat_czk_gj"]).number_format = "#,##0"
-        ws1.cell(row=r, column=5, value=lr["p_elec_czk_mwh"]).number_format = "#,##0"
-        ws1.cell(row=r, column=6, value=basin_map[core.LOOP_META[n]["basin"]])
-        ws1.cell(row=r, column=7, value=f"='Conductive Loss'!C{s_row}").number_format = "#,##0.0"
-        ws1.cell(row=r, column=8, value=f"='Hydraulic Pumping'!C{s_row}").number_format = "#,##0.00"
-        ws1.cell(row=r, column=9, value=f"='Valve Bypass'!C{s_row}").number_format = "#,##0.0"
-        ws1.cell(row=r, column=10, value=f"=D{r}*G{r}/1000").number_format = "#,##0.0"
-        ws1.cell(row=r, column=11, value=f"=E{r}*H{r}/1000").number_format = "#,##0.0"
-        ws1.cell(row=r, column=12, value=f"=D{r}*I{r}/1000").number_format = "#,##0.0"
-        ws1.cell(row=r, column=13, value=f"=SUM(J{r}:L{r})").number_format = "#,##0.0"
-        ws1.cell(row=r, column=14, value=f"=M{r}/C{r}").number_format = "#,##0.0"
-        ws1.cell(row=r, column=15, value=f"=N{r}-$C$4").number_format = "+#,##0.0;-#,##0.0;0.0"
-        ws1.cell(row=r, column=16, value=f"=RANK(N{r},$N$9:$N$16)").alignment = Alignment(horizontal="center")
-        ws1.cell(
-            row=r,
-            column=17,
-            value=f'=IF(AND(P{r}<=$G$4,N{r}>=$C$4),"ADMIT - 2027 Slot",IF(AND(P{r}=$G$4+1,N{r}>=$C$4),"RUNNER-UP (2027)","DEFER (Below Screen)"))',
-        )
-        for c in range(1, 18):
-            cell = ws1.cell(row=r, column=c)
-            if c != 2:
-                cell.font = FONT_BOLD if c in (14, 17) else FONT_BODY
-            cell.fill = row_fill
-            cell.border = CELL_BORDER
-
-    # Totals row (row 17)
-    ws1.cell(row=17, column=2, value="System Total / Route-Weighted Mean")
-    ws1.cell(row=17, column=3, value="=SUM(C9:C16)").number_format = "0.0"
-    ws1.cell(row=17, column=7, value="=SUM(G9:G16)").number_format = "#,##0.0"
-    ws1.cell(row=17, column=8, value="=SUM(H9:H16)").number_format = "#,##0.00"
-    ws1.cell(row=17, column=9, value="=SUM(I9:I16)").number_format = "#,##0.0"
-    ws1.cell(row=17, column=10, value="=SUM(J9:J16)").number_format = "#,##0.0"
-    ws1.cell(row=17, column=11, value="=SUM(K9:K16)").number_format = "#,##0.0"
-    ws1.cell(row=17, column=12, value="=SUM(L9:L16)").number_format = "#,##0.0"
-    ws1.cell(row=17, column=13, value="=SUM(M9:M16)").number_format = "#,##0.0"
-    ws1.cell(row=17, column=14, value="=M17/C17").number_format = "#,##0.0"
-    ws1.cell(row=17, column=15, value="=N17-$C$4").number_format = "+#,##0.0;-#,##0.0;0.0"
-    ws1.cell(row=17, column=17, value='=COUNTIF(Q9:Q16,"ADMIT*")&" Admitted / "&COUNTIF(Q9:Q16,"RUNNER*")&" Runner-Up"')
-    for c in range(1, 18):
-        cell = ws1.cell(row=17, column=c)
-        cell.font = FONT_BOLD
-        cell.fill = FILL_LIGHT
-        cell.border = TOT_BORDER
-
-    # Summary KPI block (rows 19-25)
-    ws1["A19"] = "Schedule DH-7 Key Margins & Sensitivity Summary"
-    ws1["A19"].font = FONT_SEC
-    kpis = [
-        ("Admitted Top-3 Loops Total Route Length (km)", "=SUM(C9:C11)", "0.0"),
-        ("Admitted Top-3 Loops Combined Annual Burden (kCZK/yr)", "=SUM(M9:M11)", "#,##0.0"),
-        ("Gap Between #3 Admitted (Dolina) and #4 Runner-Up (Kamenice) (kCZK/km-yr)", "=N11-N12", "#,##0.0"),
-        ("Screen Clearance of #4 Runner-Up (Kamenice vs 1,710.0) (kCZK/km-yr)", "=N12-$C$4", "+#,##0.0;-#,##0.0;0.0"),
-        ("Cross-Specification Sensitivity (2,366 Valid Combinations: 13 x 14 x 13)", "0 Top-3 flips; 0 Runner-Up flips", "@"),
+    # Total row (row 15)
+    r_tot = 15
+    ws1.row_dimensions[r_tot].height = 22
+    tot_vals = [
+        "SJD Total",
+        "=SUM(B9:B14)",
+        "=SUM(C9:C14)",
+        "=SUM(D9:D14)",
+        "=SUM(E9:E14)",
+        "=SUM(F9:F14)",
+        "=SUM(G9:G14)",
+        "=SUM(H9:H14)",
+        "=MIN(I9:I14)",
+        "=MAX(J9:J14)",
     ]
-    for j, (lbl, formula, fmt) in enumerate(kpis, 20):
-        ws1.cell(row=j, column=1, value=lbl).font = FONT_BODY
-        vcell = ws1.cell(row=j, column=6, value=formula)
-        vcell.font = FONT_BOLD
-        vcell.number_format = fmt
-    ws1["A26"] = "Basis: MTS-REG-DH7-2027 (As of 2027-01-08). Totals sum unrounded subsystem projections; CHP fuel, arrears, and fleet vans excluded."
-    ws1["A26"].font = FONT_SUB
+    tot_fmts = [None, "#,##0.00", "#,##0.00", "#,##0.00", "#,##0.00", "#,##0", "0.0", "#,##0.00", "0.00", "0.00"]
+    for ci, val in enumerate(tot_vals, 1):
+        c = ws1.cell(row=r_tot, column=ci, value=val)
+        c.font = F_BOLD
+        c.fill = FILL_TOT
+        c.border = B_TOT
+        if tot_fmts[ci - 1]:
+            c.number_format = tot_fmts[ci - 1]
+        c.alignment = AL_LEFT if ci == 1 else (AL_CENTER if ci == 6 else AL_RIGHT)
 
-    # Native BarChart comparing 2027 Burden Intensity across loops
+    ws1["A17"] = (
+        "Note: District totals and whole 4.38 GWh baseload lots are computed from unrounded GWh line "
+        "estimates (displayed to 2 decimals; individual rounded lines may differ from displayed sums by "
+        "0.01 GWh). Across all 1,728 valid modeling combinations (12 x 12 x 12) and the SF16 day-by-day "
+        f"burn-hour check, 0 districts flip lot counts (worst Cartesian margin {fig['worst_cartesian_margin_gwh']:.2f} "
+        f"GWh on {fig['worst_cartesian_dist']})."
+    )
+    ws1["A17"].font = F_NOTE
+    ws1.merge_cells("A17:J17")
+    ws1["A17"].alignment = AL_LEFT
+    ws1.row_dimensions[17].height = 28
+
+    # Stacked bar chart of the three lines by district
     chart = BarChart()
     chart.type = "col"
+    chart.grouping = "stacked"
+    chart.overlap = 100
+    chart.title = "Expected 2027 Commercial Loss by Supply District and Line (GWh)"
+    chart.y_axis.title = "Expected 2027 Loss (GWh)"
+    chart.x_axis.title = "Supply District"
     chart.style = 10
-    chart.title = "Bystrice, Hradiste, and Dolina Lead 2027 Burden Above the 1,710 kCZK/km-yr Screen"
-    chart.y_axis.title = "kCZK / route km-yr"
-    chart.x_axis.title = "Secondary Distribution Loop"
-    data_ref = Reference(ws1, min_col=14, min_row=8, max_row=16)
-    cats_ref = Reference(ws1, min_col=2, min_row=9, max_row=16)
+    data_ref = Reference(ws1, min_col=2, max_col=4, min_row=8, max_row=14)
+    cats_ref = Reference(ws1, min_col=1, min_row=9, max_row=14)
     chart.add_data(data_ref, titles_from_data=True)
     chart.set_categories(cats_ref)
-    chart.legend = None
-    chart.width = 18
-    chart.height = 10
-    ws1.add_chart(chart, "I19")
+    chart.width = 21
+    chart.height = 11
+    ws1.add_chart(chart, "A19")
+    set_widths(ws1, [16, 16, 18, 16, 16, 15, 14, 15, 18, 14])
 
-    _set_widths(ws1, {
-        "A": 8, "B": 15, "C": 11, "D": 13, "E": 13, "F": 16, "G": 16, "H": 15, "I": 17,
-        "J": 15, "K": 14, "L": 14, "M": 15, "N": 16, "O": 16, "P": 10, "Q": 24,
-    })
-    ws1.freeze_panes = "C9"
+    # -------------------------------------------------------------------------
+    # Sheet 2: Line1_No_Contract
+    # -------------------------------------------------------------------------
+    ws2 = wb.create_sheet("Line1_No_Contract")
+    setup_sheet(
+        ws2,
+        "Independent Step 1: 2027 No-Contract Supply Energy (GWh)",
+        "Censored sign-up survival under withdrawn disconnection round + 2027 stock/flow replay (LC-27 Section 3)",
+        freeze="A6",
+    )
+    ws2["A4"] = (
+        f"Billing register conformance: {C['spells_raw_rows']:,} raw rows -> {C['spells_legacy_remapped']:,} legacy IDs "
+        f"bridged ({C['crosswalk_pairs']:,} crosswalk pairs), {C['spells_admin_reopen_dropped']:,} admin_reopen rows excluded, "
+        f"{C['spells_dups_snapshots_dropped']:,} re-export/migration duplicates collapsed -> {C['spells_clean_rows']:,} clean spells "
+        f"({C['spells_sign_up']:,} sign-ups, {C['spells_round_disc']:,} round disconnections, {C['spells_open_total']:,} open on 1 Jan 2027)."
+    )
+    ws2["A4"].font = F_NOTE
+    ws2.merge_cells("A4:K4")
+    ws2["A4"].alignment = AL_LEFT
+    ws2.row_dimensions[4].height = 26
 
-    # Sheet 2: Conductive Loss
-    ws2 = wb.create_sheet("Conductive Loss")
-    ws2["A1"] = "2027 Normal-Climate Trunk Conductive Heat Loss by Loop (GJ/yr)"
-    ws2["A1"].font = FONT_TITLE
-    ws2["A2"] = "Lagged antecedent subsurface soil-moisture conductivity model fitted on 2019-2026 branch telemetry and normalized over 30-year CHMI archive (1997-2026)."
-    ws2["A2"].font = FONT_SUB
-
-    hdr2 = [
-        "Loop", "River Basin", "Conformed 2027 Normal (GJ/yr)", "Model Range Low (GJ/yr)",
-        "Model Range High (GJ/yr)", "2024-26 Dry Mean (GJ/yr)", "Normal / Dry Ratio",
-        "Air-HDD Scaled (GJ/yr)", "Same-Week Precip OLS (GJ/yr)", "Scalar Precip Ratio (GJ/yr)",
-    ]
-    for col_i, h in enumerate(hdr2, 1):
-        ws2.cell(row=5, column=col_i, value=h)
-    _style_header(ws2, 5, len(hdr2))
-    for idx, n in enumerate(ranked):
-        r = 6 + idx
-        g = F["step1_q_cond_2027_gj"][n]
-        lo, hi = F["step_bands"]["S1"][n]
-        ws2.cell(row=r, column=1, value=n).font = FONT_BOLD
-        ws2.cell(row=r, column=2, value=basin_map[core.LOOP_META[n]["basin"]])
-        ws2.cell(row=r, column=3, value=g).number_format = "#,##0.0"
-        ws2.cell(row=r, column=4, value=lo).number_format = "#,##0.0"
-        ws2.cell(row=r, column=5, value=hi).number_format = "#,##0.0"
-        ws2.cell(row=r, column=6, value=F["rivals_step1"]["direct"][n]).number_format = "#,##0.0"
-        ws2.cell(row=r, column=7, value=f"=C{r}/F{r}").number_format = "0.000\"x\""
-        ws2.cell(row=r, column=8, value=F["rivals_step1"]["hurried"][n]).number_format = "#,##0.0"
-        ws2.cell(row=r, column=9, value=F["rivals_step1"]["rigorous"][n]).number_format = "#,##0.0"
-        ws2.cell(row=r, column=10, value=F["rivals_step1"]["ofs"][n]).number_format = "#,##0.0"
-        for c in range(1, 11):
-            ws2.cell(row=r, column=c).border = CELL_BORDER
-            if c > 1:
-                ws2.cell(row=r, column=c).font = FONT_BOLD if c == 3 else FONT_BODY
-
-    ws2["A16"] = "Fitted Hydrological Conductivity Parameters (Log-Space NLS, 64 Trunk Branches x 416 Weeks)"
-    ws2["A16"].font = FONT_SEC
-    p1 = F["params"]["s1"]
-    p1_rows = [
-        ("Antecedent Soil-Recharge EWMA Decay tau (weeks)", p1["tau_weeks"]),
-        ("Moisture Saturation Midpoint s0 (mm/wk)", p1["s0_midpoint"]),
-        ("Moisture Saturation Scale Width ws (mm/wk)", p1["ws_width"]),
-        ("Soil Class Multiplier: ALLUVIAL_DUCT", p1["alpha_alluvial_duct"]),
-        ("Soil Class Multiplier: ALLUVIAL_DIRECT", p1["alpha_alluvial_direct"]),
-        ("Soil Class Multiplier: SANDY_LOAM", p1["alpha_sandy_loam"]),
-        ("Soil Class Multiplier: LIMESTONE_DRY", p1["alpha_limestone_dry"]),
-    ]
-    for j, (k, v) in enumerate(p1_rows, 17):
-        ws2.cell(row=j, column=1, value=k).font = FONT_BODY
-        ws2.cell(row=j, column=3, value=v).font = FONT_BOLD
-    _set_widths(ws2, {"A": 20, "B": 16, "C": 18, "D": 15, "E": 15, "F": 16, "G": 14, "H": 16, "I": 18, "J": 16})
-    ws2.freeze_panes = "B6"
-
-    # Sheet 3: Hydraulic Pumping
-    ws3 = wb.create_sheet("Hydraulic Pumping")
-    ws3["A1"] = "2027 Low-Temperature Hydraulic Pumping Electricity by Loop (MWh/yr)"
-    ws3["A1"].font = FONT_TITLE
-    ws3["A2"] = "Building radiator HX return-temperature pinch identified from historical boiler/CHP derate episodes and integrated across 730 half-days of filed 2027 schedule."
-    ws3["A2"].font = FONT_SUB
-
-    hdr3 = [
-        "Loop", "Legacy Radiator Share (f_leg)", "Conformed 2027 Draw (MWh/yr)", "Model Range Low (MWh/yr)",
-        "Model Range High (MWh/yr)", "Constant Delta-T Scale (MWh/yr)", "Pinch / Linear Ratio",
-        "Normal-Regime Cubic (MWh/yr)", "Fitted Loop Pinch Slope (gamma_i)", "Flat Delta-T Rule (MWh/yr)",
-    ]
-    for col_i, h in enumerate(hdr3, 1):
-        ws3.cell(row=5, column=col_i, value=h)
-    _style_header(ws3, 5, len(hdr3))
-    p2 = F["params"]["s2"]
-    for idx, n in enumerate(ranked):
-        r = 6 + idx
-        g = F["step2_e_pump_2027_mwh"][n]
-        lo, hi = F["step_bands"]["S2"][n]
-        ws3.cell(row=r, column=1, value=n).font = FONT_BOLD
-        ws3.cell(row=r, column=2, value=core.LOOP_META[n]["f_leg"]).number_format = "0.000"
-        ws3.cell(row=r, column=3, value=g).number_format = "#,##0.00"
-        ws3.cell(row=r, column=4, value=lo).number_format = "#,##0.00"
-        ws3.cell(row=r, column=5, value=hi).number_format = "#,##0.00"
-        ws3.cell(row=r, column=6, value=F["rivals_step2"]["direct"][n]).number_format = "#,##0.00"
-        ws3.cell(row=r, column=7, value=f"=C{r}/F{r}").number_format = "0.000\"x\""
-        ws3.cell(row=r, column=8, value=F["rivals_step2"]["rigorous"][n]).number_format = "#,##0.00"
-        ws3.cell(row=r, column=9, value=p2["gammas"][n]).number_format = "0.000"
-        ws3.cell(row=r, column=10, value=F["rivals_step2"]["ofs"][n]).number_format = "#,##0.00"
-        for c in range(1, 11):
-            ws3.cell(row=r, column=c).border = CELL_BORDER
-            if c > 1:
-                ws3.cell(row=r, column=c).font = FONT_BOLD if c == 3 else FONT_BODY
-
-    ws3["A16"] = "Fitted Radiator Pinch & Darcy-Weisbach Pumping Parameters (35,040 Clean Half-Day SCADA Intervals)"
-    ws3["A16"].font = FONT_SEC
-    for j, (k, v) in enumerate([
-        ("Critical Supply Temp Intercept c0 (C)", p2["c0_crit_c"]),
-        ("Critical Supply Temp Load Coefficient c1 (C)", p2["c1_crit_c"]),
-        ("Smooth Pinch Transition Scale s_pinch (C)", p2["s_pinch_c"]),
-        ("Fitted Pumping Power-Law Exponent p_hyd", p2["p_hyd_mean"]),
-    ], 17):
-        ws3.cell(row=j, column=1, value=k).font = FONT_BODY
-        ws3.cell(row=j, column=3, value=v).font = FONT_BOLD
-    _set_widths(ws3, {"A": 20, "B": 16, "C": 18, "D": 15, "E": 15, "F": 16, "G": 14, "H": 18, "I": 16, "J": 16})
-    ws3.freeze_panes = "B6"
-
-    # Sheet 4: Valve Bypass
-    ws4 = wb.create_sheet("Valve Bypass")
-    ws4["A1"] = "2027 Substation Primary Control-Valve Bypass Thermal Loss by Loop (GJ/yr)"
-    ws4["A1"].font = FONT_TITLE
-    ws4["A2"] = "Competing-risk Weibull PM and reactive detection renewal MLE propagating staggered 2027 GEN1_BRASS to GEN2_CERAMIC conversions under Directive TD-2025-14."
-    ws4["A2"].font = FONT_SUB
-
-    hdr4 = [
-        "Loop", "Connected Load (MW)", "Conformed 2027 Bypass (GJ/yr)", "Model Range Low (GJ/yr)",
-        "Model Range High (GJ/yr)", "Raw Visit-Share Scaled (GJ/yr)", "Static Midpoint Est. (GJ/yr)",
-        "Fitted GEN1 Fault Rate lam1 (/yr)", "Fitted Detection Rate nu1 (/yr)", "Fitted Weibull PM Scale eta0 (yr)",
-    ]
-    for col_i, h in enumerate(hdr4, 1):
-        ws4.cell(row=5, column=col_i, value=h)
-    _style_header(ws4, 5, len(hdr4))
-    p3 = F["params"]["s3"]
-    for idx, n in enumerate(ranked):
-        r = 6 + idx
-        g = F["step3_q_bypass_2027_gj"][n]
-        lo, hi = F["step_bands"]["S3"][n]
-        ws4.cell(row=r, column=1, value=n).font = FONT_BOLD
-        ws4.cell(row=r, column=2, value=core.LOOP_META[n]["conn_mw"]).number_format = "0.0"
-        ws4.cell(row=r, column=3, value=g).number_format = "#,##0.0"
-        ws4.cell(row=r, column=4, value=lo).number_format = "#,##0.0"
-        ws4.cell(row=r, column=5, value=hi).number_format = "#,##0.0"
-        ws4.cell(row=r, column=6, value=F["rivals_step3"]["direct"][n]).number_format = "#,##0.0"
-        ws4.cell(row=r, column=7, value=F["rivals_step3"]["rigorous"][n]).number_format = "#,##0.0"
-        ws4.cell(row=r, column=8, value=p3[n]["lam1"]).number_format = "0.000"
-        ws4.cell(row=r, column=9, value=p3[n]["nu1"]).number_format = "0.000"
-        ws4.cell(row=r, column=10, value=p3[n]["eta0"]).number_format = "0.000"
-        for c in range(1, 11):
-            ws4.cell(row=r, column=c).border = CELL_BORDER
-            if c > 1:
-                ws4.cell(row=r, column=c).font = FONT_BOLD if c == 3 else FONT_BODY
-
-    ws4["A16"] = f"Pooled GEN2_CERAMIC to GEN1_BRASS Fault Hazard Ratio (r_cer): {p3['Bystrice']['r_cer']:.3f}"
-    ws4["A16"].font = FONT_BOLD
-    _set_widths(ws4, {"A": 18, "B": 14, "C": 18, "D": 15, "E": 15, "F": 16, "G": 16, "H": 16, "I": 15, "J": 16})
-    ws4.freeze_panes = "B6"
-
-    # Sheet 5: Sensitivity & Scenarios
-    ws5 = wb.create_sheet("Sensitivity & Scenarios")
-    ws5["A1"] = "Alternative Method Benchmarks & Cross-Specification Sensitivity (2,366 Valid Combinations)"
-    ws5["A1"].font = FONT_TITLE
-    ws5["A2"] = "Projected Schedule DH-7 burdens (kCZK/route km-yr) and resulting Top-3 slates under conformed vs simplified engineering assumptions."
-    ws5["A2"].font = FONT_SUB
-
-    hdr5 = ["Modeling Case / Sensitivity Benchmark", "Top-3 Slate", "#4 Runner-Up"] + ranked
-    for col_i, h in enumerate(hdr5, 1):
-        ws5.cell(row=4, column=col_i, value=h)
-    _style_header(ws5, 4, len(hdr5))
-
-    route_rows = [
-        ("Conformed Schedule DH-7 (Base Allocation)", F["burdens_golden"]),
-        ("Benchmark A: 2024-26 Dry Mean + Linear Pump + Raw Visit Share", F["burdens_direct"]),
-        ("Benchmark B: Same-Week Precip OLS + Normal Cubic + Static Midpoint", F["burdens_rigorous"]),
-        ("Benchmark C: Air-HDD + Normal Cubic + Midpoint Duration", F["burdens_lattice"]["S1+S2+S3"]),
-        ("Benchmark D: 8-Yr Mean Conductive + Peak-Load Pump + Static Midpoint", F["burdens_calibrated"]),
-        ("Benchmark E: Wet-Year Cutoff + High-Load Pump + Short-Interval Valve", F["burdens_cutoff"]),
-        ("Sensitivity 1: Conductive Unnormalized (Air-HDD Only)", F["burdens_lattice"]["S1"]),
-        ("Sensitivity 2: Omit Cold Derate Pinch (Normal Cubic Only)", F["burdens_lattice"]["S2"]),
-        ("Sensitivity 3: Omit Renewal Bias & 2027 Conversions (Midpoint Only)", F["burdens_lattice"]["S3"]),
-        ("Sensitivity 4: Unbounded Linear Recharge Extrapolation", F["burdens_over"]["S1"]),
-        ("Sensitivity 5: Excessive Linear Pinch Slope", F["burdens_over"]["S2"]),
-        ("Sensitivity 6: Static 2026-End Valve Fleet (Ignore 2027 Conversions)", F["burdens_over"]["S3"]),
-    ]
-    for idx, (rname, bmap) in enumerate(route_rows):
-        r = 5 + idx
-        ord4 = sorted(core.LOOPS, key=bmap.get, reverse=True)[:4]
-        ws5.cell(row=r, column=1, value=rname).font = FONT_BOLD if idx == 0 else FONT_BODY
-        ws5.cell(row=r, column=2, value=", ".join(ord4[:3])).font = FONT_BOLD if idx == 0 else FONT_BODY
-        ws5.cell(row=r, column=3, value=ord4[3]).font = FONT_BODY
-        for j, lname in enumerate(ranked):
-            cell = ws5.cell(row=r, column=4 + j, value=bmap[lname])
-            cell.number_format = "#,##0.0"
-            cell.font = FONT_BOLD if idx == 0 else FONT_BODY
-        for c in range(1, len(hdr5) + 1):
-            ws5.cell(row=r, column=c).border = CELL_BORDER
-            if idx == 0:
-                ws5.cell(row=r, column=c).fill = FILL_ADMIT
-
-    cinfo = F["cartesian"]
-    ws5["A19"] = "Cross-Specification Stability Summary (13 Conductive x 14 Hydraulic x 13 Renewal Valid Models)"
-    ws5["A19"].font = FONT_SEC
-    for j, (k, v) in enumerate([
-        ("Total Valid Specification Combinations Tested", cinfo["total"]),
-        ("Top-3 Slate Flips", cinfo["top3_flips"]),
-        ("Runner-Up (#4) Flips", cinfo["runner_up_flips"]),
-        ("Minimum #3 vs #4 Burden Gap (kCZK/km-yr)", cinfo["min_gap_3_4"]),
-        ("Minimum Screen Margin Around 1,710.0 (kCZK/km-yr)", cinfo["min_screen_margin"]),
-    ], 20):
-        ws5.cell(row=j, column=1, value=k).font = FONT_BODY
-        ws5.cell(row=j, column=2, value=v).font = FONT_BOLD
-    _set_widths(ws5, {
-        "A": 48, "B": 28, "C": 14, "D": 11, "E": 11, "F": 11, "G": 11, "H": 11, "I": 11, "J": 11, "K": 11,
-    })
-    ws5.freeze_panes = "B5"
-
-    # Sheet 6: Validation & Audit
-    ws6 = wb.create_sheet("Validation & Audit")
-    ws6["A1"] = "Chronological Holdout Validation (2025-2026) & ETL Reconciliation Audit"
-    ws6["A1"].font = FONT_TITLE
-    ws6["A2"] = "Out-of-time relative MAE across physical subsystem models plus raw-to-conformed record counts and Schedule DH-7 scope notes."
-    ws6["A2"].font = FONT_SUB
-
-    hdr6 = ["Holdout Validation Check", "Conformed Model MAE", "Baseline Mean MAE", "Standard Reg. MAE", "Scalar Ratio MAE", "Cutoff Subset MAE", "Unbounded / Static MAE"]
-    for col_i, h in enumerate(hdr6, 1):
-        ws6.cell(row=4, column=col_i, value=h)
-    _style_header(ws6, 4, len(hdr6))
-    fals = F["falsification"]
-    f_rows = [
-        ("F1: Held-Out 2025-2026 Trunk Conductive Loss (GJ)", fals["f1_golden"], fals["f1_rivals"]),
-        ("F2: Held-Out 2026 Cold-Derate Pumping (MWh)", fals["f2_golden"], fals["f2_rivals"]),
-        ("F3: Held-Out 2026 Bypass & Ceramic Conversion Counts", fals["f3_golden"], fals["f3_rivals"]),
-    ]
-    for idx, (label, g_err, rdict) in enumerate(f_rows):
-        r = 5 + idx
-        ws6.cell(row=r, column=1, value=label).font = FONT_BOLD
-        ws6.cell(row=r, column=2, value=g_err).number_format = "0.0000"
-        ws6.cell(row=r, column=3, value=rdict["direct"]).number_format = "0.0000"
-        ws6.cell(row=r, column=4, value=rdict["rigorous"]).number_format = "0.0000"
-        ws6.cell(row=r, column=5, value=rdict["ofs"]).number_format = "0.0000"
-        ws6.cell(row=r, column=6, value=rdict["cutoff"]).number_format = "0.0000"
-        ws6.cell(row=r, column=7, value=rdict["over"]).number_format = "0.0000"
-        for c in range(1, 8):
-            ws6.cell(row=r, column=c).border = CELL_BORDER
-            if c == 2:
-                ws6.cell(row=r, column=c).fill = FILL_ADMIT
-                ws6.cell(row=r, column=c).font = FONT_BOLD
-
-    ws6["A10"] = "Raw-to-Conformed ETL Reconciliation & Control Totals"
-    ws6["A10"].font = FONT_SEC
-    cl = F["cleaning"]
-    audit_hdr = ["Source Extract", "Raw Rows", "Duplicates Removed", "Test / Cancelled / Decomm Removed", "Legacy Codes Mapped", "Clean Conformed Rows"]
-    for col_i, h in enumerate(audit_hdr, 1):
-        ws6.cell(row=11, column=col_i, value=h)
-    _style_header(ws6, 11, len(audit_hdr))
-    audit_rows = [
-        ("trunk_branch_thermal_telemetry_2019_2026.csv", cl["trunk"]["raw_rows"], cl["trunk"]["dups_dropped"], cl["trunk"]["test_dropped"], cl["trunk"]["legacy_mapped"], cl["trunk"]["clean_rows"]),
-        ("scada_hydraulic_halfday_2021_2026.csv", cl["scada"]["raw_rows"], cl["scada"]["dups_dropped"], cl["scada"]["test_dropped"], cl["scada"]["legacy_mapped"], cl["scada"]["clean_rows"]),
-        ("substation_valve_visits_2021_2026.csv", cl["visits"]["raw_rows"], cl["visits"]["dups_dropped"], cl["visits"]["canc_dropped"], cl["visits"]["legacy_mapped"], cl["visits"]["clean_rows"]),
-        ("substation_valve_register_2026.csv", cl["register"]["raw_rows"], 0, cl["register"]["decomm_dropped"], 0, cl["register"]["active"]),
-    ]
-    for idx, ar in enumerate(audit_rows):
-        r = 12 + idx
-        for c, v in enumerate(ar, 1):
-            cell = ws6.cell(row=r, column=c, value=v)
-            cell.border = CELL_BORDER
-            cell.font = FONT_BOLD if c == 6 else FONT_BODY
-            if isinstance(v, int):
-                cell.number_format = "#,##0"
-
-    ws6["A18"] = "Filing Conventions & Scope Exclusions (MTS-REG-DH7-2027 / MTS-OPS-410 Rev. 4)"
-    ws6["A18"].font = FONT_SEC
-    notes = [
-        "1. As-of Date & Timezone: All telemetry, SCADA, and valve logs close at 2026-12-31 CET (filing as-of 2027-01-08, Europe/Prague).",
-        "2. ERP Migration: Pre-2023 legacy loop codes (JM-01..JM-08), legacy branch IDs, and DD.MM.YYYY dates conformed via erp_loop_code_crosswalk.csv.",
-        "3. Control Reconciliation: Conformed 2026 conductive loss, pumping MWh, and valve visit totals match historical_operating_summary_2021_2026.xlsx exactly.",
-        "4. Excluded Non-Distribution Files: chp_coal_biomass_fuel_mix_2021_2026.csv, customer_billing_arrears_summary_2026.xlsx, and fleet_service_van_mileage_2026.csv excluded per Schedule DH-7 Section 1.",
-    ]
-    for j, note in enumerate(notes, 19):
-        ws6.cell(row=j, column=1, value=note).font = FONT_BODY
-    _set_widths(ws6, {"A": 44, "B": 18, "C": 18, "D": 24, "E": 18, "F": 20, "G": 20})
-    ws6.freeze_panes = "B5"
-
-    wb.save(xlsx_path)
-    _verify_formulas_with_calc(xlsx_path, F)
-
-    author, created, modified = world.GOLDEN_STAMPS[xlsx_name]
-    postprocess.normalize_ooxml(
-        xlsx_path,
-        creator=author,
-        last_by=author,
-        created=created.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        modified=modified.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        title="Moravske Teplarenske Site Schedule DH-7 2027 Thermal Modernization Slate",
-        excel=True,
-        company=world.ORG,
+    rows_l1 = []
+    for d in DIST:
+        rec = D[d]
+        rows_l1.append([
+            d, rec["s1_open_spells"], rec["s1_share_round_pct"] / 100.0,
+            rec["s1_golden"], rec["s1_band"][0], rec["s1_band"][1],
+            rec["s1_hurried"], rec["s1_rigorous"], rec["s1_cutoff"], rec["s1_onefact"], rec["s1_over"],
+        ])
+    rows_l1.append([
+        "SJD Total",
+        sum(D[d]["s1_open_spells"] for d in DIST),
+        None,
+        fig["total_s1_gwh"],
+        None, None,
+        round(sum(D[d]["s1_hurried"] for d in DIST), 2),
+        round(sum(D[d]["s1_rigorous"] for d in DIST), 2),
+        round(sum(D[d]["s1_cutoff"] for d in DIST), 2),
+        round(sum(D[d]["s1_onefact"] for d in DIST), 2),
+        round(sum(D[d]["s1_over"] for d in DIST), 2),
+    ])
+    nxt = write_table(
+        ws2, 6,
+        ["District", "Open 1 Jan 2027", "Round Exit Share", "Golden (GWh)", "Band Low", "Band High",
+         "Hurried 2026 Flat", "Any-Exit Rigorous", "Round Rows Dropped", "Stationary Mean (OFS)", "Whole Stock (Over)"],
+        rows_l1,
+        fmts=[None, "#,##0", "0.0%", "#,##0.00", "#,##0.00", "#,##0.00", "#,##0.00", "#,##0.00", "#,##0.00", "#,##0.00", "#,##0.00"],
+        total_last=True,
     )
 
-    postprocess.own_mtimes(golden_dir, world.GOLDEN_MTIMES)
-    postprocess.zip_folder(golden_dir, zip_path, zone="Europe/Prague")
-    print(f"Built golden deliverables in {golden_dir} and {zip_path} (LibreOffice Calc formula check PASS).")
+    ws2.cell(row=nxt, column=1, value="Fitted Daily Consumption Rates by Premise Class and Calendar Month (kWh/day)").font = F_SEC
+    m_hdr = ["Premise Class", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "Annual Mean"]
+    m_rows = []
+    for cls in WD.PREMISE_CLASSES:
+        vals = M["line_a_daily_kwh_by_class_month"][cls]
+        m_rows.append([cls] + vals + [M["line_a_daily_kwh_annual_mean"][cls]])
+    write_table(
+        ws2, nxt + 1, m_hdr, m_rows,
+        fmts=[None] + ["0.00"] * 13,
+    )
+    set_widths(ws2, [15, 14, 14, 13, 11, 11, 15, 15, 16, 17, 15, 9, 9, 13])
+
+    # -------------------------------------------------------------------------
+    # Sheet 3: Line2_Watch_List
+    # -------------------------------------------------------------------------
+    ws3 = wb.create_sheet("Line2_Watch_List")
+    setup_sheet(
+        ws3,
+        "Independent Step 2: 2027 Watch-List Bypass Energy (GWh)",
+        "Pooled score-and-visit-history logit GLM + 2027 queue replay under 24-month rest rule (LC-27 Section 4, Order NN-2024/118)",
+        freeze="A6",
+    )
+    ws3["A4"] = (
+        f"Revenue assurance conformance: {C['ledger_raw_rows']:,} raw ledger rows -> {C['ledger_dups_dropped']:,} "
+        f"duplicate re-exports dropped -> {C['ledger_clean_rows']:,} clean visits across {C['watchlist_rows']:,} "
+        f"December 2026 watch-list supplies. Assessed annual bypass quantities (Order Article 6): 6.0 / 14.0 / 32.0 MWh."
+    )
+    ws3["A4"].font = F_NOTE
+    ws3.merge_cells("A4:L4")
+    ws3["A4"].alignment = AL_LEFT
+    ws3.row_dimensions[4].height = 24
+
+    rows_l2 = []
+    for d in DIST:
+        rec = D[d]
+        rows_l2.append([
+            d, rec["s2_list_size"], C["watchlist_never_visited_pct"][d] / 100.0,
+            rec["s2_planned_2027_visits"], rec["s2_ledger_hit_rate_pct"] / 100.0,
+            rec["s2_golden"], rec["s2_band"][0], rec["s2_band"][1],
+            rec["s2_hurried"], rec["s2_rigorous"], rec["s2_onefact"], rec["s2_over"],
+        ])
+    rows_l2.append([
+        "SJD Total",
+        sum(D[d]["s2_list_size"] for d in DIST), None,
+        sum(D[d]["s2_planned_2027_visits"] for d in DIST), None,
+        fig["total_s2_gwh"], None, None,
+        round(sum(D[d]["s2_hurried"] for d in DIST), 2),
+        round(sum(D[d]["s2_rigorous"] for d in DIST), 2),
+        round(sum(D[d]["s2_onefact"] for d in DIST), 2),
+        round(sum(D[d]["s2_over"] for d in DIST), 2),
+    ])
+    nxt2 = write_table(
+        ws3, 6,
+        ["District", "Watch List N", "Never Visited %", "2027 Planned Visits", "Ledger Hit Rate",
+         "Golden (GWh)", "Band Low", "Band High", "Hurried Rate x List", "Score+Dist No Hist",
+         "Hist Only (OFS)", "Unvisited Only (Over)"],
+        rows_l2,
+        fmts=[None, "#,##0", "0.0%", "#,##0", "0.0%", "#,##0.00", "#,##0.00", "#,##0.00", "#,##0.00", "#,##0.00", "#,##0.00", "#,##0.00"],
+        total_last=True,
+    )
+
+    beta = M["line_b_glm_beta"]
+    ws3.cell(row=nxt2, column=1, value="Pooled Logit GLM Coefficients (2024 to 2026 Inspection Ledger)").font = F_SEC
+    write_table(
+        ws3, nxt2 + 1,
+        ["Term", "Fitted Log-Odds Coefficient", "Economic Interpretation"],
+        [
+            ["Intercept", beta["intercept"], "Baseline log-odds at risk score 0 for a never-visited supply"],
+            ["Risk score (0 to 1)", beta["risk_score"], "Positive lift in bypass prevalence with watch-list score"],
+            ["Prior outcome = cleared", beta["prior_cleared"], "Worked-over pool reduction after prior cleared inspection"],
+            ["Prior outcome = bypass_confirmed", beta["prior_regularised"], "Post-regularisation reduction after prior confirmed bypass"],
+        ],
+        fmts=[None, "0.0000", None],
+        aligns=[AL_LEFT, AL_RIGHT, AL_LEFT],
+    )
+    set_widths(ws3, [26, 15, 15, 16, 14, 13, 11, 11, 16, 16, 14, 16])
+
+    # -------------------------------------------------------------------------
+    # Sheet 4: Line3_Street_Lanterns
+    # -------------------------------------------------------------------------
+    ws4 = wb.create_sheet("Line3_Street_Lanterns")
+    setup_sheet(
+        ws4,
+        "Independent Step 3: 2027 Street-Lantern Day-Burn Excess Energy (GWh)",
+        "Joint photocell onset and burn-hour Weibull lamp-life MLE + per-lantern 2027 replay (LC-27 Section 5)",
+        freeze="A6",
+    )
+    lc = M["line_c_fit"]
+    ws4["A4"] = (
+        f"Public lighting conformance: {C['visits_raw_rows']:,} raw rows -> {C['visits_cancelled_excluded']:,} cancelled, "
+        f"{C['visits_test_excluded']:,} test, {C['visits_resync_dups_dropped']:,} handheld duplicates removed -> "
+        f"{C['visits_clean_completed']:,} completed visits ({C['visits_closed_intervals']:,} closed intervals, "
+        f"{C['visits_open_intervals']:,} open spells across {C['lantern_register_rows']:,} lanterns). "
+        f"Joint Weibull burn-hour lamp life: shape {lc['lamp_weibull_shape']:.2f}, scale {lc['lamp_weibull_scale_hours']:,.1f} h "
+        f"(lognormal rejected: delta log-likelihood {lc['ll_diff_vs_golden']['lognormal life']:,.1f}). "
+        f"2027 expectation evaluated via exact daily renewal DP (empirical fault lag {C['fault_lag_mean_days']:.2f} d; verified against MC seed {WD.SEED}, stream 4, seeds 0 to 3)."
+    )
+    ws4["A4"].font = F_NOTE
+    ws4.merge_cells("A4:L4")
+    ws4["A4"].alignment = AL_LEFT
+    ws4.row_dimensions[4].height = 36
+
+    rows_l3 = []
+    for d in DIST:
+        rec = D[d]
+        rows_l3.append([
+            d, rec["s3_lanterns"], rec["s3_converted_routes"], rec["s3_mttf_years"],
+            rec["s3_golden"], rec["s3_band"][0], rec["s3_band"][1],
+            rec["s3_sf16_day_by_day"], rec["s3_hurried"], rec["s3_rigorous"], rec["s3_onefact"], rec["s3_noconv"],
+        ])
+    rows_l3.append([
+        "SJD Total",
+        sum(D[d]["s3_lanterns"] for d in DIST),
+        sum(D[d]["s3_converted_routes"] for d in DIST),
+        None,
+        fig["total_s3_gwh"], None, None,
+        round(sum(D[d]["s3_sf16_day_by_day"] for d in DIST), 2),
+        round(sum(D[d]["s3_hurried"] for d in DIST), 2),
+        round(sum(D[d]["s3_rigorous"] for d in DIST), 2),
+        round(sum(D[d]["s3_onefact"] for d in DIST), 2),
+        round(sum(D[d]["s3_noconv"] for d in DIST), 2),
+    ])
+    nxt3 = write_table(
+        ws4, 6,
+        ["District", "Lanterns", "2027 LED Routes", "Cell MTTF (yr)",
+         "Golden (GWh)", "Band Low", "Band High", "SF16 Day-by-Day",
+         "Hurried Half-Span", "Current-Status All", "Rounds Only (OFS)", "No LED Conv"],
+        rows_l3,
+        fmts=[None, "#,##0", "#,##0", "0.00", "#,##0.00", "#,##0.00", "#,##0.00", "#,##0.00", "#,##0.00", "#,##0.00", "#,##0.00", "#,##0.00"],
+        total_last=True,
+    )
+
+    ws4.cell(row=nxt3, column=1, value="Photocell MTTF (Years): Joint Burn-Hour Fit vs Biased Current-Status Readings").font = F_SEC
+    cs_rows = []
+    for d in DIST:
+        cs_rows.append([
+            d, lc["mttf_years_by_dist"][d], lc["cs_all_mttf_years"][d],
+            lc["cs_round_mttf_years"][d], lc["cs_fault_mttf_years"][d],
+        ])
+    write_table(
+        ws4, nxt3 + 1,
+        ["District", "Joint Burn-Hour Fit (yr)", "Current Status: All Visits (yr)",
+         "Current Status: Rounds Only (yr)", "Current Status: Fault Visits Only (yr)"],
+        cs_rows,
+        fmts=[None, "0.00", "0.00", "0.00", "0.00"],
+    )
+    set_widths(ws4, [15, 13, 15, 15, 13, 11, 11, 15, 16, 17, 16, 14])
+
+    # -------------------------------------------------------------------------
+    # Sheet 5: Routes_and_Checks
+    # -------------------------------------------------------------------------
+    ws5 = wb.create_sheet("Routes_and_Checks")
+    setup_sheet(
+        ws5,
+        "Comparison of Analytical Routes and Historical Record Falsification Checks",
+        "Golden call (29 lots) vs shortcuts, single-step drops, one-fact fixes, over-corrections, and 2026 record checks",
+        freeze="A5",
+    )
+    route_order = [
+        ("golden", "Golden (all 3 steps)"),
+        ("sf16_day_by_day", "SF16 day-by-day lighting table clock"),
+        ("reflex", "Reflex (2026 flat carry on all 3 lines)"),
+        ("rigorous", "Rigorous standard (any-exit + score/dist + current-status)"),
+        ("generous", "Generous run route"),
+        ("hedge", "Hedge run route"),
+        ("cutoff", "Cutoff run route (drop rounds / cut 0.70 / rounds only)"),
+        ("drop_S1", "Drop Step 1 alone (S1 hurried)"),
+        ("drop_S2", "Drop Step 2 alone (S2 hurried)"),
+        ("drop_S3", "Drop Step 3 alone (S3 hurried)"),
+        ("ofs_S1", "Step 1 one-fact shortcut (stationary mean)"),
+        ("ofs_S2", "Step 2 one-fact shortcut (history rates only)"),
+        ("ofs_S3", "Step 3 one-fact shortcut (rounds-only current status)"),
+        ("over_S1", "Step 1 over-correction (whole open stock)"),
+        ("over_S2", "Step 2 over-correction (unvisited only)"),
+        ("over_S3", "Step 3 over-correction (fault-visit current status)"),
+        ("near", "Near miss (over S1 + hist no-replay + no LED conv)"),
+    ]
+    r_rows = []
+    for key, label in route_order:
+        r = RT[key]
+        same = "Matches golden" if r["call"] == fig["call_answer"] else "Wrong call"
+        r_rows.append(
+            [label]
+            + [r["total"][d] for d in DIST]
+            + [r["lots"][d] for d in DIST]
+            + [r["total_lots"], same]
+        )
+    nxt4 = write_table(
+        ws5, 4,
+        ["Route"]
+        + [f"{d} (GWh)" for d in DIST]
+        + [f"{d} Lots" for d in DIST]
+        + ["Total Lots", "Call Match"],
+        r_rows,
+        fmts=[None] + ["#,##0.00"] * 6 + ["#,##0"] * 7 + [None],
+        aligns=[AL_LEFT] + [AL_RIGHT] * 6 + [AL_CENTER] * 7 + [AL_CENTER],
+    )
+
+    ws5.cell(row=nxt4, column=1, value="Three Historical Record Falsification Checks (Zero Target Observation)").font = F_SEC
+    f_rows = [
+        [
+            "Line 1: 2026 sign-ups among spells open on 1 Jan 2026",
+            f"{FAL['a_signups_2026_obs']:,.1f}",
+            f"{FAL['a_signups_2026_golden']:,.1f}",
+            f"Any-exit rigorous: {FAL['a_signups_2026_rigorous']:,.1f}; Round rows deleted: {FAL['a_signups_2026_cutoff']:,.1f}",
+        ],
+        [
+            "Line 2: 2026 hit rate on return visits to previously cleared supplies",
+            f"{FAL['b_return_hit_obs']:.4f}",
+            f"{FAL['b_return_hit_golden']:.4f}",
+            f"Score+dist no history: {FAL['b_return_hit_rigorous']:.4f}; Score only: {FAL['b_return_hit_score_only']:.4f}; District rate: {FAL['b_return_hit_district_rate']:.4f}",
+        ],
+        [
+            "Line 3: Fault-visit cell-failed share (<600 days minus >=900 days)",
+            f"{FAL['c_fault_contrast_obs']:+.4f}",
+            f"{FAL['c_fault_contrast_golden']:+.4f}",
+            f"CS all visits: {FAL['c_fault_contrast_rigorous']:+.4f}; CS rounds only: {FAL['c_fault_contrast_round_only']:+.4f}; CS fault visits: {FAL['c_fault_contrast_fault_only']:+.4f}",
+        ],
+    ]
+    write_table(
+        ws5, nxt4 + 1,
+        ["Historical Record Check", "Observed", "Golden Implied", "Refuted Rivals"],
+        f_rows,
+        aligns=[AL_LEFT, AL_RIGHT, AL_RIGHT, AL_LEFT],
+    )
+    set_widths(ws5, [38, 12, 12, 12, 12, 12, 12, 10, 10, 10, 10, 10, 10, 11, 15])
+
+    # -------------------------------------------------------------------------
+    # Sheet 6: Variant_Battery
+    # -------------------------------------------------------------------------
+    ws6 = wb.create_sheet("Variant_Battery")
+    setup_sheet(
+        ws6,
+        "Defensible Variant Battery (14 Aligned/Corner Joint Sweeps & 1,728 Cartesian Combos)",
+        f"0 flips across all 14 aligned/corner variants and all 1,728 Cartesian combinations (worst margin {fig['worst_cartesian_margin_gwh']:.2f} GWh on {fig['worst_cartesian_dist']})",
+        freeze="A5",
+    )
+    vj_rows = []
+    for v in fig["variants_joint"]:
+        vj_rows.append(
+            [v["name"]]
+            + [v["total"][d] for d in DIST]
+            + [v["lots"][d] for d in DIST]
+            + [v["total_lots"]]
+        )
+    nxt5 = write_table(
+        ws6, 4,
+        ["Joint Variant"] + [f"{d} (GWh)" for d in DIST] + [f"{d} Lots" for d in DIST] + ["Total Lots"],
+        vj_rows,
+        fmts=[None] + ["#,##0.00"] * 6 + ["#,##0"] * 7,
+        aligns=[AL_LEFT] + [AL_RIGHT] * 6 + [AL_CENTER] * 7,
+    )
+
+    s2_all_variants = dict(fig["variants_s2"])
+    s2_all_variants.update(fig.get("variants_s2_extended", {}))
+    for title_s, vdict in [
+        ("Step 1 Variant Family (12 Rebuilds, GWh)", fig["variants_s1"]),
+        ("Step 2 Variant Family (14 Rebuilds incl. Per-District Logit & Panel GLMM, GWh)", s2_all_variants),
+        ("Step 3 Variant Family (12 Rebuilds, GWh)", fig["variants_s3"]),
+    ]:
+        ws6.cell(row=nxt5, column=1, value=title_s).font = F_SEC
+        rows_v = [[vn] + [vm[d] for d in DIST] for vn, vm in vdict.items()]
+        nxt5 = write_table(ws6, nxt5 + 1, ["Variant"] + DIST, rows_v, fmts=[None] + ["#,##0.00"] * 6)
+    set_widths(ws6, [26, 12, 12, 12, 12, 12, 12, 10, 10, 10, 10, 10, 10, 11])
+
+    # -------------------------------------------------------------------------
+    # Sheet 7: Methodology_Notes
+    # -------------------------------------------------------------------------
+    ws7 = wb.create_sheet("Methodology_Notes")
+    setup_sheet(
+        ws7,
+        "Definitions, Governance Citations, and Operational Exclusions",
+        f"As-of date: {fig['as_of']}  |  Prepared by {WD.PEOPLE['procurement']} ({WD.ORG})",
+        freeze="A5",
+    )
+    notes_rows = [
+        ["Governing standard", "Loss Cover Procedure LC-27 (approved 18 November 2026); 2027 Field Services Operations Plan (3 December 2026); Order NN-2024/118 on Assessed Unauthorised Consumption (18 September 2024)."],
+        ["Scope and lot rule", "Six Croatian supply districts (Karlovac, Pula, Rijeka, Sisak, Varazdin, Zadar). Technical losses sit outside LC-27. One baseload lot = 0.5 MW x 8,760 h = 4.38 GWh; each district buys floor(expected commercial loss / 4.38)."],
+        ["Rounding convention", "District totals and lot allocations are calculated from unrounded GWh line estimates; displayed 2-decimal figures may differ from printed sums by 0.01 GWh."],
+        ["Line 1 exclusions", f"Bridged {C['spells_legacy_remapped']:,} legacy billing IDs via supply_id_crosswalk_2024.csv, collapsed {C['spells_dups_snapshots_dropped']:,} re-export/pre-migration duplicates retaining latest extract_date, and excluded {C['spells_admin_reopen_dropped']:,} same-day admin_reopen reversals."],
+        ["Line 2 exclusions", f"Deduplicated {C['ledger_dups_dropped']:,} re-export rows on visit_id retaining latest extract_date; prior visit history rebuilt chronologically per supply_id. Assessed bypass energy uses Article 6 quantities (6.0 / 14.0 / 32.0 MWh) with mid-month visit cut-off."],
+        ["Line 3 exclusions & replay", f"Excluded {C['visits_cancelled_excluded']:,} cancelled and {C['visits_test_excluded']:,} test work orders plus {C['visits_resync_dups_dropped']:,} handheld re-sync duplicates. Excess hours use lighting_up_table_2027.csv ({C['unlit_hours_2027_sum']:,.2f} unlit h) and circuit_w. Expected 2027 day-burn is computed via exact daily renewal dynamic programming (empirical fault lag {C['fault_lag_mean_days']:.2f} d) and verified against Monte Carlo replay with NumPy default_rng([22601, 4, di, 0]), seeds 1 to 3, and shuffled lantern ordering."],
+    ]
+    write_table(ws7, 4, ["Item", "Specification"], notes_rows, aligns=[AL_LEFT, AL_LEFT])
+    set_widths(ws7, [24, 110])
+
+    wb.save(out_path)
+
+
+def main():
+    with open(FIG_PATH, encoding="utf-8") as fh:
+        fig = json.load(fh)
+    os.makedirs(GOLDEN_DIR, exist_ok=True)
+    csv_path = os.path.join(GOLDEN_DIR, WD.GOLDEN_CSV)
+    xlsx_path = os.path.join(GOLDEN_DIR, WD.GOLDEN_XLSX)
+    write_golden_csv(fig, csv_path)
+    build_workbook(fig, xlsx_path)
+    name, creator, last_by, created, modified = WD.GOLDEN_XLSX_STAMP
+    postprocess.normalize_ooxml(
+        xlsx_path,
+        creator,
+        last_by,
+        created,
+        modified,
+        excel=True,
+        company=WD.ORG,
+    )
+    postprocess.own_mtimes(GOLDEN_DIR, WD.GOLDEN_EXPORTED)
+    print("Wrote", csv_path)
+    print("Wrote", xlsx_path)
 
 
 if __name__ == "__main__":
-    build_goldens()
+    main()

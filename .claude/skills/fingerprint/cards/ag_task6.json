@@ -1,94 +1,92 @@
 {
   "task": "ag_task6",
   "project": "sulfur",
-  "architecture": "v1",
-  "drawn": "2026-12-05",
-  "slot_note": "v4-hardened Level 5 econometrics causal evaluation of industrial district chilled-water management across 6 interlinked zero-pin production datasets",
+  "architecture": "v2",
+  "drawn": "2026-12-11",
+  "slot_note": "v6 independent-steps Level 5 causal identification evaluation of Trondelag Norway 2027 industrial enterprise cluster renewals across three zero-build open lessons (assignment_odds_by_group, selection_on_peak_baseline, cannibalisation_with_pretrend)",
   "domain": "economics-econometrics",
   "subdomain": "causal-identification-did-iv-rd-synthetic-control",
-  "niche": "true causal 2027 annual net utility savings (SGD M) across seven Singapore industrial estates unwinding grant-lottery IV noncompliance, central bypass-valve chiller COP conservation losses, and asynchronous cross-meter coincident-peak electricity demand charges",
+  "niche": "projected 2027 net causal regional value-added (NOK M/yr) across six Trondelag enterprise clusters unwinding tier-varying SME grant lottery odds, Ashenfelter-dip stabilization credit mean-reversion, and differential-pretrend export-voucher catchment cannibalization",
   "objective": "experiment-causal",
   "shape": "11",
   "decision_type": "go_hold_or_stop",
   "answer_unit": "currency",
-  "answer": "Full Expansion (>=4.50M): TAMP-WAF 5.22, JURONG-W 5.20, TUAS-STH 5.11; Targeted Pilot (2.50-4.50M): CHANG-BIZ 3.86, PUNG-DIG 3.51, WOODL-IND 3.35; Hold (<2.50M): SELET-AERO 1.74 (SGD M/yr; Expansion 15.53, Pilot 10.72, Portfolio 28.00)",
+  "answer": "Full Renewal (>=44.0M): ORDA-MET 53.63, TROND-MAR 53.29, STEI-AGR 52.93; Transition (28.0-<44.0M): VERD-FAB 39.86; Sunset (<28.0M): STJO-LOG 21.29, NAMS-FOR 18.89 (NOK M/yr)",
   "answer_source": "ag_task6/generator/figures.json",
   "gap": [
-    "rule",
-    "objective"
+    "population",
+    "time"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G3",
-    "G7",
-    "G14"
+    "G4",
+    "G9",
+    "G11"
   ],
   "gate_g": "signal_vs_noise_or_hold",
-  "calibration_form": "counterparty_acknowledgement",
-  "stump_strategy": "causal_design",
+  "calibration_form": "realised_outcome_roster",
+  "stump_strategy": "decomposition_attribution",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "filed_model",
+  "context_artifact": "published_series",
   "stump_class": "analytical",
-  "analyst_test": "Unwinding six linked tenant-meter, chiller-plant, lottery-enrolment, bypass-valve, electric-subbill, and tariff tables, a hurried analyst uses as-treated OLS or raw ITT instead of two-sided noncompliance 2SLS IV, reads tenant chilled-water savings at nominal rate without replaying central bypass-valve recirculation and chiller COP efficiency losses, and prices peak demand savings from non-coincident or unaligned tenant meters instead of reconstructing asynchronous cross-meter coincident-peak covariance.",
-  "domain_test": "Every decisive judgment is panel econometrics and industrial utility physics: estate-specific Wald/2SLS IV under two-sided enrollment noncompliance, thermal energy conservation replay across central bypass valves and chiller plant dispatch, and coincident-peak demand-charge valuation across asynchronous chilled-water and electrical billing intervals.",
+  "analyst_test": "Across three disjoint regional enterprise program archives, a standard careful econometrician runs variance-weighted tier-FE OLS without re-weighting tier-specific grant CATEs to shifting 2027 cluster firm mixes, runs standard TWFE DiD across a 2-quarter revenue-dip stabilization eligibility window that absorbs AR(1) regression-to-the-mean, and runs trend-adjusted recipient-only DiD on export vouchers while missing within-catchment competitor business-stealing proportional to local market share.",
+  "domain_test": "Every decisive step is causal econometrics: post-stratified heterogeneous-odds randomized grant evaluation (Angrist FE bias), local regression-discontinuity / pre-dip dynamic panel separation of Ashenfelter's dip from capital-intensity-varying stabilization lifts, and unit-trend catchment DiD separating export growth from local business-stealing.",
   "layer2_family": "field_method",
-  "layer2_pattern": "own:two_sided_iv_bypass_thermal_replay_async_coincident_peak",
+  "layer2_pattern": "own:stratified_odds_cate_ashenfelter_rd_pretrend_cannibalisation",
   "layer1": [
     "re_keyed_identifiers",
     "mixed_date_formats",
-    "unit_normalization"
+    "duplicate_export_replays"
   ],
-  "stakeholder_role": "Director of District Cooling Capacity & Economics",
-  "role_family": "capacity_planner",
+  "stakeholder_role": "Chief Economist, Regional Policy Evaluation Desk",
+  "role_family": "research_desk",
   "scoring_unit": "per active unit per period",
   "spine": {
-    "file": "estate_chilled_water_meters_2025_2026.csv",
-    "rows": 47528,
-    "entity": "weekly industrial tenant chilled-water meter reading",
-    "grain": "meter_id x week_start",
+    "file": "stabilization_credit_quarterly_panel_2024_2026.csv",
+    "rows": 100180,
+    "entity": "firm-quarter operating value-added observation",
+    "grain": "firm_id x quarter",
     "source": "synthetic"
   },
   "forum": "funder_or_donor",
-  "forcing_event": "purchase_order_or_contract",
-  "org_family": "utility_or_infrastructure",
+  "forcing_event": "statutory_or_regulatory_filing",
+  "org_family": "cooperative_or_member_body",
   "world": {
-    "geography": "Singapore (Jurong, Tuas, Woodlands, Changi, Punggol, Tampines, Seletar; fictional Straits Industrial Park Authority)",
-    "currency": "SGD",
-    "org_type": "industrial estate infrastructure authority",
+    "geography": "Norway (Trondelag: Trondheim, Orkdal, Steinkjer, Verdal, Stjordal, Namdalen; fictional Trondelag Regional Enterprise Board)",
+    "currency": "NOK",
+    "org_type": "regional industrial development federation",
     "invented_names": [
-      "Straits Industrial Park Authority",
-      "JURONG-W",
-      "TUAS-STH",
-      "WOODL-IND",
-      "CHANG-BIZ",
-      "PUNG-DIG",
-      "TAMP-WAF",
-      "SELET-AERO"
+      "Trondelag Regional Enterprise Board",
+      "TROND-MAR",
+      "ORDA-MET",
+      "STEI-AGR",
+      "VERD-FAB",
+      "STJO-LOG",
+      "NAMS-FOR"
     ],
     "people": [
-      "Wei-Jie Lim",
-      "Kavitha Nair",
-      "Marcus Chew",
-      "Farah Abdullah",
-      "Desmond Goh",
-      "Rachel Yeo"
+      "Anita Edvardsen",
+      "Sverre Mathisen",
+      "Synnove Hauge",
+      "Eli Strand",
+      "Hans Moen",
+      "Karoline Amundsen"
     ]
   },
   "deliverables": [
-    "sipa_district_cooling_evaluation_2027.pptx",
-    "sipa_cooling_valuation_model_2027.xlsx"
+    "treb_2027_cluster_renewal_model.xlsx"
   ],
   "opening_move": "question-first",
   "question_form": "whether",
-  "driver": "Measured utility savings from an industrial efficiency rollout diverge from true causal net bill reductions across six linked meter, plant, enrollment, valve, electric, and tariff logs: voluntary uptake with exogenous grant waves exhibits estate-varying two-sided noncompliance requiring IV scaling, automated loop valves trigger central bypass recirculation whose plant energy penalty never appears on tenant meters, and billing-cycle demand charges depend on the joint coincident peak across asynchronous thermal and backup-electric feeds.",
-  "driver_concrete": "Each Straits Industrial Park estate's true causal 2027 annual net utility savings (SGD M) unwinds six linked datasets (weekly chilled-water meters, daily chiller plant dispatch, grant-wave eligibility/installation log, loop bypass-valve inspections, biweekly staggered tenant electric subbills, and 2027 tariff schedules) through (1) two-sided noncompliance 2SLS IV estimation, (2) bypass-valve pressure-state thermal plant conservation replay, and (3) asynchronous cross-meter coincident-peak demand-charge covariance reconstruction.",
-  "stump": "Hurried analysts run as-treated OLS or unscaled ITT, ignore or flatten central bypass-valve chiller COP penalties, and regress unaligned billing intervals without reconstructing asynchronous thermal-electric peak coincidence, misclassifying which industrial estates clear the SGD 4.50 M expansion hurdle.",
+  "driver": "Three disjoint regional industrial-policy evaluations fail under standard careful econometrics: (1) stratified SME grant lotteries with 20%/50%/80% tier odds and declining CATE by firm size suffer Angrist FE variance-weight distortion against shifting 2027 cluster mixes, (2) distress stabilization credits triggered on a 2-quarter revenue drop exhibit AR(1) regression-to-the-mean in before-after and TWFE DiD while varying sharply with capital intensity, and (3) export vouchers exhibit cluster-specific pre-trends alongside within-catchment competitor cannibalization proportional to local market share.",
+  "driver_concrete": "Each Trondelag enterprise cluster's projected 2027 net causal regional value-added (NOK M/yr) combines three disjoint causal identification models: (1) tier-specific modernization grant CATEs post-stratified to 2027 cluster firm-size schedules, (2) local-cutoff RD / pre-dip dynamic ANCOVA stabilization credit lifts interacted with capital intensity, and (3) unit-trend catchment DiD subtracting paired same-catchment competitor sales displacement from recipient voucher lift.",
+  "stump": "Careful econometric runs fit tier-FE OLS without tier-by-treatment re-weighting, TWFE DiD across an Ashenfelter-dip eligibility window, and recipient-only trend DiD omitting local catchment cannibalization, misclassifying VERD-FAB, STJO-LOG, and NAMS-FOR across the NOK 28M and NOK 44M thresholds.",
   "answer_shape": "scenarios-flip",
-  "weight": "modeling",
+  "weight": "attribution",
   "chain_signature": [
     "assembly-reconciliation",
     "causal-reasoning",
@@ -96,44 +94,43 @@
     "validation",
     "synthesis"
   ],
-  "results": "R1 six-table meter/plant/enrolment/valve/electric/tariff conformance; R2 2SLS IV causal chilled-water commodity savings on Jurong West (C1); R3 high-pressure vs Tuas South bypass-valve and plant COP conservation penalty spread (C2); R4 asynchronous cross-meter coincident-peak demand savings on Tampines Wafer (C3); R5 native-unit instrument/plant/peak falsification F1-F3; R6 seven-estate true net savings and expansion calls; R7 cohort and portfolio totals; R8 cross-specification stability.",
-  "one_fact_test": "Using pooled-compliance IV scaling (S1), subtracting a flat system distribution loss factor (S2), or running per-estate unaligned biweekly billing regressions (S3) all still misclassify the open estates and miss C1, C2, and C3.",
+  "results": "R1 conformed grant/stabilization/voucher archives; R2 2027 stratified-odds modernization grant VA (VERD-FAB 3.67M, STEI-AGR 26.01M); R3 2027 RD/dynamic stabilization credit VA (STJO-LOG 4.76M, ORDA-MET 26.27M); R4 2027 trend-adjusted net catchment voucher VA (NAMS-FOR 2.72M, Total 67.68M); R5 out-of-time F1-F3 falsification; R6 three-tier 2027 cluster renewal calls.",
+  "one_fact_test": "Using pooled IPW ATE without 2027 post-stratification (S1), pooled cutoff RD without capital-intensity interaction (S2), or a flat average cannibalization haircut without local-share scaling (S3) all still flip the renewal classifications.",
   "strategy_label": "WORKS IN FORM",
   "mechanism_source": "design_note",
   "differentiation": {},
   "lineage": [],
-  "notes": "READY (CORE PASS level 5; 13/13 gates PASS; Pass 2 leak-reader CLEAR; Pass 3 determinism-judge DETERMINISTIC/APPROVE, 66/66 figures verified, 0 tier flips across 40+ specs)",
+  "notes": "READY v2 (CORE PASS level 5, 57 variants, 0/6300 Cartesian flips, 12/12 ae23e84 PASS, leak-reader CLEAR, determinism-judge DETERMINISTIC 0/20026 flips)",
   "skeleton": {
     "decision_form": "go_hold_stop_on_figure",
     "answer_pattern": "each_correction_alone_flips",
     "lessons": [
-      "instrument_noncompliance",
-      "device_setting_replay",
-      "asynchronous_measurement_covariance"
+      "assignment_odds_by_group",
+      "selection_on_peak_baseline",
+      "cannibalisation_with_pretrend"
     ],
     "mechanisms": [
-      "two_sided_noncompliance_2sls_iv",
-      "bypass_valve_pressure_thermal_plant_replay",
-      "asynchronous_thermal_electric_coincident_peak_covariance"
+      "stratified_odds_cate_poststratification",
+      "ashenfelter_dip_cutoff_rd_cap_intensity",
+      "unit_trend_catchment_cannibalisation_did"
     ],
     "detection": [
       "natural_experiment_in_record",
-      "flow_step_at_dated_operation",
-      "second_source_at_other_grain",
-      "naive_ignores_what_it_should_depend_on"
+      "naive_ignores_what_it_should_depend_on",
+      "second_source_at_other_grain"
     ],
     "moves": [
-      "instrument_on_assignment",
-      "replay_event_by_event",
-      "compute_on_joint_path",
+      "comparison_group_same_selection",
+      "trend_adjusted_comparison",
+      "net_displacement",
       "variant_sweep_holds_call"
     ],
     "file_roles": [
       "primary_record",
       "second_grain_source",
       "test_or_trial_register",
-      "event_timeline",
-      "quotes_or_costs",
+      "schedule_or_plan",
+      "reference_register",
       "unused_distractor"
     ]
   }

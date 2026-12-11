@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Generate ag_task11/metadata.json recording provenance, format, license, and description for all 13 target files."""
+"""Write ag_task11/metadata.json listing all 15 shipped files with neutral source/license records."""
+from __future__ import annotations
+
 import json
 import os
 
@@ -8,49 +10,46 @@ TASK_DIR = os.path.dirname(HERE)
 TARGET_DIR = os.path.join(TASK_DIR, "target")
 META_PATH = os.path.join(TASK_DIR, "metadata.json")
 
+DESCRIPTIONS = {
+    "SOLT_Brand_Campaign_Standard_2027.pdf": "Commercial standard SOLT-MKT-2027 setting active Spanish regional scope, the EUR 180 thousand rollout authorization line, and three campaign streams.",
+    "SOLT_Commercial_Analytics_Manual_2026.pdf": "Commercial data warehouse operations manual documenting 2024 to 2026 feed conventions, legacy territory codes, and campaign archive schemas.",
+    "region_code_crosswalk.csv": "One-to-one mapping between pre-2025 five-character legacy territory codes (ES-R1 to ES-R6) and canonical eight-character Solterra region codes.",
+    "commercial_region_roster_2027.xlsx": "2027 Spanish commercial region roster listing active and preliminary draft territories, sales hubs, and active retail store counts.",
+    "annual_commercial_activity_2024_2026.xlsx": "Annual regional commercial activity bulletin summarizing retail store counts, pallet deliveries, merchandising visits, and on-time fill rates.",
+    "ctv_regional_panel_2024_2026.csv": "Monthly 2024 to 2026 store-cluster Connected-TV wave assignment, active status, and cluster gross margin panel across six Spanish regions.",
+    "ctv_rollout_plan_2027.xlsx": "2027 Connected-TV regional cluster rollout counts, cohort tenure at January 2027, and approved annual CTV media fees across active and draft versions.",
+    "weekly_sku_price_volume_2024_2026.csv": "Weekly 2024 to 2026 retail POS shelf prices, sister-SKU prices, pack volumes, and campaign tags across three coffee lines and three store tiers.",
+    "sku_campaign_pricing_plan_2027.xlsx": "2027 12-week promotional baseline pack volumes and planned regional SKU prices across active and draft schedules.",
+    "coffee_sku_cost_schedule_2027.xlsx": "2027 reference list prices and variable unit costs per pack across Espresso Capsules, Whole Bean Roast, and Cold-Brew RTD.",
+    "shopper_campaign_panel_2025_2026.csv": "Household 2025 to 2026 digital campaign exposure panel carrying treatment/control arm assignments, store-panel behavioral scores, and receipt-scan adoption flags.",
+    "digital_audience_plan_2027.xlsx": "2027 regional addressable household counts and contribution margin per adopted household across active and preliminary draft records.",
+    "solt_roastery_safety_review_2026.pdf": "Facilities ten-month 2026 roastery dust-extraction ventilation and warehouse fire-safety audit summary across Iberian logistics sites.",
+    "warehouse_forklift_service_2026.csv": "2026 electric forklift preventive maintenance and repair work orders across six Spanish logistics hubs.",
+    "office_catering_invoices_2026.xlsx": "Monthly 2026 regional sales-office staff canteen and subsidized catering billing records.",
+}
 
-def write_metadata():
-    files = [
-        ("AFG_Trade_Promo_Governance_2027.pdf", "pdf", "usable", "Alpenmilch & Feinkost Commercial Standard AFG-2027-01 defining 2027 trade-promotion contribution margin accounting, authorization tiers, and workbook deliverables."),
-        ("ERP_Channel_Cutover_Note_2025.pdf", "pdf", "usable", "Systems Note ERP-2025-04 documenting the 2025 partner banner and chilled cold-store depot identifier cutover and operational feeds."),
-        ("retail_partner_banner_master.xlsx", "xlsx", "usable", "Master retail partner register, identifier crosswalk, and regional warehouse capacity master."),
-        ("retail_pos_weekly_scans_2024_2026.csv", "csv", "usable", "Store-level retail POS scanner export across four core Austrian branded dairy SKUs (2024-2026)."),
-        ("wholesale_dairy_procurement_costs_2024_2026.csv", "csv", "usable", "Weekly store-level delivered dairy wholesale milk invoice costs and packaging-freight indices (2024-2026)."),
-        ("dairy_sku_catalog_and_margins_2026.tsv", "tsv", "usable", "Branded dairy SKU pack weights, pallet configurations, shelf life, and regular wholesale margin schedule across retail partners."),
-        ("store_panel_directory_2026.csv", "csv", "usable", "Active Austrian retail store panel directory recording store format, chilled linear display meters, and loyalty terminal status."),
-        ("multichannel_shelftag_baskets_2025_2026.csv", "csv", "usable", "Matched-control checkout panel basket log recording promotional and matched baseline units across shopper tender types."),
-        ("coldstore_historical_stockouts_2025_2026.csv", "csv", "usable", "Regional warehouse historical 2025-2026 inventory utilization and stockout log across Austrian depots."),
-        ("coldstore_campaign_schedule_2027.csv", "csv", "usable", "2027 national campaign warehouse allocation plan and cancelled planning drafts by regional depot."),
-        ("milk_tanker_maintenance_2026.csv", "csv", "distractor", "Cooperative raw-milk tanker fleet routine maintenance work orders across creamery collection depots (2026)."),
-        ("alpine_trade_fair_expenses_2026.csv", "csv", "distractor", "Regional food-expo booth spend and product sampling counts across Austrian culinary trade fairs (2026-Q1 to Q3)."),
-        ("canteen_catering_invoices_2026.json", "json", "distractor", "Monthly internal staff canteen meal counts and catering vendor invoices across cooperative creamery and administrative facilities (2026-01 to 2026-09)."),
-    ]
+
+def write_metadata() -> None:
+    files = sorted(os.listdir(TARGET_DIR))
     entries = []
-    for fname, fmt, role, desc in files:
+    for fname in files:
         fpath = os.path.join(TARGET_DIR, fname)
-        assert os.path.exists(fpath), f"Missing target file: {fpath}"
         entries.append({
             "filename": fname,
-            "format": fmt,
-            "role": role,
             "size_bytes": os.path.getsize(fpath),
-            "source": "Synthetic Austrian branded-dairy commercial simulator (ag_task11/generator, Seed 1129)",
-            "pull_date": "2026-10-31",
-            "license": "CC0-1.0 (in-house synthetic)",
-            "description": desc,
+            "source": "Synthetic in-house generation (ag_task11/generator/pack.py and docs.py, seed 11031)",
+            "pull_date": "2026-12-31",
+            "license": "CC0-1.0 (synthetic)",
+            "description": DESCRIPTIONS[fname],
         })
-
     payload = {
         "task": "ag_task11",
-        "organization": "Alpenmilch & Feinkost Genossenschaft",
-        "jurisdiction": "Austria",
-        "currency": "EUR thousands (EUR k)",
-        "timezone": "Europe/Vienna",
-        "as_of": "2026-10-31",
-        "as_of_date": "2026-10-31",
-        "usable_file_count": sum(1 for e in entries if e["role"] == "usable"),
-        "distractor_file_count": sum(1 for e in entries if e["role"] == "distractor"),
-        "total_file_count": len(entries),
+        "world": "Solterra Iberica de Bebidas S.A., Spain",
+        "as_of_date": "2026-12-31",
+        "source": "Synthetic in-house commercial campaign simulation (seed 11031)",
+        "pull_date": "2026-12-31",
+        "license": "CC0-1.0",
+        "file_count": len(entries),
         "files": entries,
     }
     with open(META_PATH, "w", encoding="utf-8") as f:

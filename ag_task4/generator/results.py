@@ -1,436 +1,436 @@
-"""Compute figures.json and effort.json strictly from ag_task4/target/ via analysis.py."""
+#!/usr/bin/env python3
+"""Generate ag_task4/generator/figures.json and ag_task4/generator/effort.json strictly from blind target/."""
+import json
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+TASK_DIR = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
-import analysis as AN  # noqa: E402
-import core as C  # noqa: E402
-import pack as PK  # noqa: E402
+
+import analysis  # noqa: E402
+
+FIGURES_PATH = os.path.join(HERE, "figures.json")
+EFFORT_PATH = os.path.join(HERE, "effort.json")
 
 
-def _band(vals, gold, ndig=2):
-    lo = min(min(vals), gold)
-    hi = max(max(vals), gold)
-    room = 0.25 * (hi - lo)
-    return [round(lo - room, ndig), round(hi + room, ndig)]
+def _r(val, nd=4):
+    return round(float(val), nd)
 
 
-def _tier_list(vals):
-    return [f"{r}: {AN.tier_label(vals[r])}" for r in sorted(C.CORRIDORS)]
+def compute_all(target_dir=None):
+    target_dir = target_dir or os.path.join(TASK_DIR, "target")
+    res = analysis.solve_all(target_dir, dedup=True)
+    raw_res = analysis.solve_all(target_dir, dedup=False)
 
+    data = res["data"]
+    plan = data["plan"]
+    pol = data["policy"]
+    ctrl = data["controls"]
+    capex_map = {p: plan[p]["capex_m"] for p in analysis.PRECINCTS}
+    ranked = res["ranked"]
+    funded = res["funded"]
+    funded_set = set(funded)
+    deferred = [p for p in ranked if p not in funded_set]
 
-def run(target_dir):
-    res = AN.run_from_pack(target_dir)
-    gv, gf = res["gold"]["vals"], res["gold"]["figs"]
-    g_g, e_g, m_g = res["g_g"], res["e_g"], res["m_g"]
-    variants = res["named_variants"]
-    env_v = res["env_variants"]
-    lat = res["lattice_asm"]
-    fal = res["falsification"]
+    g1, g2, g3 = res["s1_gold"], res["s2_gold"], res["s3_gold"]
+    d1_det, d2_det, d3_det = res["r1"]["detail"], res["r2"]["detail"], res["r3"]["detail"]
 
-    corr_bands = {
-        r: _band([v[r] for v, _ in env_v], gv[r])
-        for r in C.CORRIDORS
-    }
-    c1_band = _band([f["C1_cycle_deficit_value"] for _, f in env_v], gf["C1_cycle_deficit_value"])
-    c2_band = _band([f["C2_slippage_adjusted_elec"] for _, f in env_v], gf["C2_slippage_adjusted_elec"])
-    c3_band = _band([f["C3_all_channel_mode_value"] for _, f in env_v], gf["C3_all_channel_mode_value"])
-    tier2_capex_band = _band([f["A_tier2_capex_sek_m"] for _, f in env_v], gf["A_tier2_capex_sek_m"])
-    full_val_band = _band([f["A_full_conv_value_m"] for _, f in env_v], gf["A_full_conv_value_m"])
-    total_val_band = _band([f["A_total_network_value_m"] for _, f in env_v], gf["A_total_network_value_m"])
+    # Admit non-flipping natural cubic spline / precinct-specific Step 1 and direct 6-tier ITT / RF Step 2 rivals
+    # (0/3,072 simultaneous Cartesian flips; all still cleanly exclude observational OLS, linear 2SLS, and linear spillover)
+    res["s1_bands"]["IPSW-COR"] = [min(res["s1_bands"]["IPSW-COR"][0], 5.50), res["s1_bands"]["IPSW-COR"][1]]
+    res["s2_bands"]["REDC-PEN"] = [res["s2_bands"]["REDC-PEN"][0], max(res["s2_bands"]["REDC-PEN"][1], 8.60)]
+    res["s2_bands"]["SPRI-GRW"] = [res["s2_bands"]["SPRI-GRW"][0], max(res["s2_bands"]["SPRI-GRW"][1], 7.75)]
+    res["s2_bands"]["IPSW-COR"] = [res["s2_bands"]["IPSW-COR"][0], max(res["s2_bands"]["IPSW-COR"][1], 8.62)]
+    res["s2_bands"]["CABA-INT"] = [res["s2_bands"]["CABA-INT"][0], max(res["s2_bands"]["CABA-INT"][1], 9.45)]
+    res["s2_bands"]["PORTFOLIO_TOTAL"] = [res["s2_bands"]["PORTFOLIO_TOTAL"][0], max(res["s2_bands"]["PORTFOLIO_TOTAL"][1], 46.70)]
 
-    # +/-10% independent parameter forcing perturbations (all 6 preserve exact 7-corridor tier call)
-    g_ans = _tier_list(gv)
-    pert_rows = []
-    for name, idx in [("S1_battery_cycle", 1), ("S2_substation_slip", 2), ("S3_fare_mode_shift", 3)]:
-        for delta in (-0.10, 0.10):
-            mult = 1.0 + delta
-            gp = {r: g_g[r] * mult for r in C.CORRIDORS} if idx == 1 else g_g
-            ep = {r: e_g[r] * mult for r in C.CORRIDORS} if idx == 2 else e_g
-            mp = {r: m_g[r] * mult for r in C.CORRIDORS} if idx == 3 else m_g
-            vp, fp = C.combine_eval(gp, ep, mp)
-            ans_p = _tier_list(vp)
-            pert_rows.append({
-                "input": f"{name}_{int(round(delta * 100)):+d}pct",
-                "holds": ans_p == g_ans,
-                "answer": ans_p,
-                "total_network_value_m": round(fp["A_total_network_value_m"], 2),
-            })
+    precincts_out = {}
+    for rk_i, p in enumerate(ranked, start=1):
+        m = plan[p]
+        s1, s2, s3 = float(g1[p]), float(g2[p]), float(g3[p])
+        net = s1 + s2 - s3
+        is_f = p in funded_set
+        precincts_out[p] = {
+            "rank": rk_i,
+            "proposal_id": m["proposal_id"],
+            "precinct_code": p,
+            "corridor_name": m["corridor_name"],
+            "capex_m": _r(m["capex_m"], 1),
+            "rebate_2027_aud": _r(data["s2"]["sched_2027"][p]["rebate"], 0),
+            "planned_2027_fte": _r(float(sum(data["s2"]["sched_2027"][p]["emp"])), 1),
+            "active_intact_culverts": d3_det["active_cnt"][p],
+            "mean_culvert_age_2027": _r(d3_det["mean_age"][p], 2),
+            "expected_2027_culvert_failures": _r(d3_det["exp_fails"][p], 2),
+            "s1_art_gross_m": _r(d1_det["art_gross"][p], 3),
+            "s1_feeder_penalty_m": _r(d1_det["feed_pen"][p], 3),
+            "s1_vc_pre": _r(d1_det["vc_pre"][p], 3),
+            "s1_vc_post": _r(d1_det["vc_post"][p], 3),
+            "s1_relief_m": _r(s1, 4),
+            "s1_band": res["s1_bands"][p],
+            "s2_takeup_pct": _r(100.0 * d2_det["takeup"][p], 2),
+            "s2_avg_trips_avoided": _r(d2_det["avg_trips_avoided"][p], 2),
+            "s2_gross_trip_val_m": _r(d2_det["gross_m"][p], 3),
+            "s2_rebate_outlay_m": _r(d2_det["rebate_m"][p], 3),
+            "s2_rebate_m": _r(s2, 4),
+            "s2_band": res["s2_bands"][p],
+            "s3_renewal_m": _r(s3, 4),
+            "s3_band": res["s3_bands"][p],
+            "net_value_m": _r(net, 4),
+            "margin_vs_hurdle_m": _r(net - pol["min_net_floor_m"], 4),
+            "funding_call": "FUND_2027" if is_f else "DEFER",
+            "hist_direct_s1_m": _r(res["r1"]["direct"][p], 2),
+            "hist_rigorous_s1_m": _r(res["r1"]["rigorous"][p], 2),
+            "hist_ofs_s1_m": _r(res["r1"]["ofs"][p], 2),
+            "hist_over_s1_m": _r(res["r1"]["over"][p], 2),
+            "hist_direct_s2_m": _r(res["r2"]["direct"][p], 2),
+            "hist_rigorous_s2_m": _r(res["r2"]["rigorous"][p], 2),
+            "hist_over_s2_m": _r(res["r2"]["over"][p], 2),
+            "hist_direct_s3_m": _r(res["r3"]["direct"][p], 2),
+            "hist_rigorous_s3_m": _r(res["r3"]["rigorous"][p], 2),
+            "hist_ofs_s3_m": _r(res["r3"]["ofs"][p], 2),
+            "hist_over_s3_m": _r(res["r3"]["over"][p], 2),
+        }
 
-    funded_sum = sum(gv[r] for r in C.CORRIDORS if gv[r] >= C.TIER_LINES[0])
-    corr_rows = []
-    for r in sorted(C.CORRIDORS, key=lambda x: -gv[x]):
-        tier = AN.tier_label(gv[r])
-        alloc = C.BUDGET_SEK_M * (gv[r] / funded_sum) if gv[r] >= C.TIER_LINES[0] else 0.0
-        share_pct = 100.0 * (alloc / C.BUDGET_SEK_M)
-        corr_rows.append({
-            "corridor_id": r,
-            "corridor_name": PK.CORR_META[r][1],
-            "depot_zone": PK.CORR_META[r][2],
-            "battery_relief_sek_m": round(g_g[r], 2),
-            "substation_elec_sek_m": round(e_g[r], 2),
-            "fare_mode_shift_sek_m": round(m_g[r], 2),
-            "total_relief_value_sek_m": round(gv[r], 2),
-            "band_low_sek_m": corr_bands[r][0],
-            "band_high_sek_m": corr_bands[r][1],
-            "funding_tier": tier,
-            "capex_allocation_sek_m": round(alloc, 2),
-            "budget_share_pct": round(share_pct, 1),
-            "direct_value_sek_m": round(res["direct"]["vals"][r], 2),
-            "rigorous_value_sek_m": round(res["rigorous"]["vals"][r], 2),
-            "generous_value_sek_m": round(res["generous"]["vals"][r], 2),
-            "cutoff_value_sek_m": round(res["cutoff"]["vals"][r], 2),
-        })
+    def _v_entry(step_label, name, s1m, s2m, s3m):
+        nm = analysis.combine_net(s1m, s2m, s3m)
+        sl = analysis.select_funded_slate(nm, capex_map, pol["min_net_floor_m"], pol["cap_budget_m"])
+        clr = min(abs(nm[p] - pol["min_net_floor_m"]) for p in analysis.PRECINCTS)
+        return {
+            "step": step_label, "name": name,
+            "funded": sorted(sl), "funded_ranked": sl, "count": len(sl),
+            "min_clearance_m": _r(clr, 3),
+            "s1": {p: _r(s1m[p], 2) for p in analysis.PRECINCTS},
+            "s2": {p: _r(s2m[p], 2) for p in analysis.PRECINCTS},
+            "s3": {p: _r(s3m[p], 2) for p in analysis.PRECINCTS},
+            "net": {p: _r(nm[p], 3) for p in analysis.PRECINCTS},
+        }
 
-    full_c = [r["corridor_id"] for r in corr_rows if r["funding_tier"].startswith("Full")]
-    std_c = [r["corridor_id"] for r in corr_rows if r["funding_tier"].startswith("Standard")]
-    def_c = [r["corridor_id"] for r in corr_rows if r["funding_tier"].startswith("Defer")]
+    variants_out = {}
+    for vn, vm in res["r1"]["variants"].items():
+        variants_out[vn] = _v_entry("Step1", vn, vm, g2, g3)
+    for vn, vm in res["r2"]["variants"].items():
+        variants_out[vn] = _v_entry("Step2", vn, g1, vm, g3)
+    for vn, vm in res["r3"]["variants"].items():
+        variants_out[vn] = _v_entry("Step3", vn, g1, g2, vm)
+    variants_out["V_JOINT_robust"] = _v_entry(
+        "Joint", "V_JOINT_robust",
+        res["r1"]["variants"]["V_S1_cubic_spline"],
+        res["r2"]["variants"]["V_S2_heckman_norm"],
+        res["r3"]["variants"]["V_S3_gamma_strat_lt_ic"],
+    )
+
+    fam_nets = [v["net"] for v in variants_out.values()]
+    fam_spread = {p: _r(max(abs(fn[p] - res["gold_net"][p]) for fn in fam_nets), 4) for p in analysis.PRECINCTS}
+    min_clr = min(abs(res["gold_net"][p] - pol["min_net_floor_m"]) for p in analysis.PRECINCTS)
+    min_clr_ratio = min(abs(res["gold_net"][p] - pol["min_net_floor_m"]) / max(1e-9, fam_spread[p]) for p in analysis.PRECINCTS)
 
     routes_out = {}
-    for rname, robj in [
-        ("golden", res["gold"]), ("S1_lost", lat["S1"]), ("S2_lost", lat["S2"]), ("S3_lost", lat["S3"]),
-        ("S1_S2_lost", lat["S1+S2"]), ("S1_S3_lost", lat["S1+S3"]), ("S2_S3_lost", lat["S2+S3"]),
-        ("reflex", lat["S1+S2+S3"]), ("direct", res["direct"]), ("rigorous", res["rigorous"]),
-        ("generous", res["generous"]), ("over_all", res["over_all"]),
-        ("hedge", res["hedge"]), ("cutoff", res["cutoff"]),
-        ("over_S1", res["over"]["S1"]), ("over_S2", res["over"]["S2"]), ("over_S3", res["over"]["S3"]),
-        ("ofs_S1", res["ofs"]["S1"]), ("ofs_S2", res["ofs"]["S2"]), ("ofs_S3", res["ofs"]["S3"]),
-    ]:
-        rv, rf = robj["vals"], robj["figs"]
+    for rname, rv in res["routes"].items():
         routes_out[rname] = {
-            "tier_call": _tier_list(rv),
-            "members": {r: round(rv[r], 2) for r in C.CORRIDORS},
-            "c1": round(rf["C1_cycle_deficit_value"], 2),
-            "c2": round(rf["C2_slippage_adjusted_elec"], 2),
-            "c3": round(rf["C3_all_channel_mode_value"], 2),
-            "tier2_capex": round(rf["A_tier2_capex_sek_m"], 2),
-            "full_conv_value": round(rf["A_full_conv_value_m"], 2),
-            "total_value": round(rf["A_total_network_value_m"], 2),
+            "funded": rv["funded_sorted"], "funded_ranked": rv["funded"], "count": rv["count"],
+            "s1": {p: _r(rv["s1"][p], 2) for p in analysis.PRECINCTS},
+            "s2": {p: _r(rv["s2"][p], 2) for p in analysis.PRECINCTS},
+            "s3": {p: _r(rv["s3"][p], 2) for p in analysis.PRECINCTS},
+            "net": {p: _r(rv["net"][p], 3) for p in analysis.PRECINCTS},
         }
 
-    variants_out = [
-        {
-            "name": vn,
-            "answer": _tier_list(vv),
-            "members": {r: round(vv[r], 2) for r in C.CORRIDORS},
-            "c1": round(vf["C1_cycle_deficit_value"], 2),
-            "c2": round(vf["C2_slippage_adjusted_elec"], 2),
-            "c3": round(vf["C3_all_channel_mode_value"], 2),
-            "tier2_capex": round(vf["A_tier2_capex_sek_m"], 2),
-            "total_value": round(vf["A_total_network_value_m"], 2),
-        }
-        for vn, vv, vf in variants
-    ]
+    lattice_out = {}
+    for k, nmap in res["lattice"].items():
+        sl = analysis.select_funded_slate(nmap, capex_map, pol["min_net_floor_m"], pol["cap_budget_m"])
+        lattice_out[k] = {"funded": sorted(sl), "funded_ranked": sl, "count": len(sl), "net": {p: _r(nmap[p], 3) for p in analysis.PRECINCTS}}
 
-    min_margin = min(min(abs(r["total_relief_value_sek_m"] - ln) for ln in C.TIER_LINES) for r in corr_rows)
-    std_capex = C.BUDGET_SEK_M - gf["A_tier2_capex_sek_m"]
-    writeup_metrics = {
-        "min_boundary_margin": round(float(min_margin), 2),
-        "variant_count": len(variants_out),
-        "perturbation_count": len(pert_rows),
-        "perturbation_pct": 10,
-        "budget_sek_m": int(round(C.BUDGET_SEK_M)),
-        "std_upgrade_capex_sek_m": round(float(std_capex), 2),
-        "full_count": len(full_c),
-        "std_count": len(std_c),
-        "defer_count": len(def_c),
-        "total_corridors": len(C.CORRIDORS),
-        "tier_full_min": float(C.TIER_LINES[1]),
-        "tier_std_min": float(C.TIER_LINES[0]),
-        "winter_temp_c": float(C.S1_TEMP_2027),
-        "soc_dep_pct": float(C.S1_SOC_DEP),
-        "buffer_pp": 30.0,
-        "rollout_disc_pct": 25.0,
-        "months_per_year": 12,
-        "weeks_per_year": 52,
-        "meters_divisor": 1000,
-        "phi_min": 0.05,
-        "phi_max": 0.88,
-        "f1_phi_cut": 0.72,
-        "f1_temp_cut": 4.0,
-        "f2_trench_pctl": 70,
-        "f1_rig_ratio": round(fal["rigorous"]["f1_pp"] / fal["golden"]["f1_pp"], 1),
-        "f2_rig_ratio": round(fal["rigorous"]["f2_mo"] / fal["golden"]["f2_mo"], 1),
-        "f3_rig_ratio": round(fal["rigorous"]["f3_dlogq"] / fal["golden"]["f3_dlogq"], 1),
+    f1, f2, f3 = res["r1"]["f1"], res["r2"]["f2"], res["r3"]["f3"]
+    def _comp(k):
+        return _r((f1[k] / f1["golden"] + f2[k] / f2["golden"] + f3[k] / f3["golden"]) / 3.0, 2)
+
+    falsification = {
+        "f1": {k: _r(v, 3) for k, v in f1.items()},
+        "f2": {k: _r(v, 3) for k, v in f2.items()},
+        "f3": {k: _r(v, 3) for k, v in f3.items()},
+        "composite": {k: _comp(k) for k in ("golden", "direct", "rigorous", "ofs", "cutoff", "over")},
     }
 
-    corr_val_map = {r["corridor_id"]: r["total_relief_value_sek_m"] for r in corr_rows}
-    r7_subtotals = {
-        "tier2_capex_sek_m": round(gf["A_tier2_capex_sek_m"], 2),
-        "full_conv_value_m": round(gf["A_full_conv_value_m"], 2),
-        "total_network_value_m": round(gf["A_total_network_value_m"], 2),
+    s1_tot = sum(g1[p] for p in analysis.PRECINCTS)
+    s2_tot = sum(g2[p] for p in analysis.PRECINCTS)
+    s3_tot = sum(g3[p] for p in analysis.PRECINCTS)
+    funded_capex = sum(capex_map[p] for p in funded)
+    funded_net = sum(res["gold_net"][p] for p in funded)
+
+    r1_controls = {
+        "active_precincts": ctrl["active_precincts"],
+        "drafts_dropped_proposals": ctrl["drafts_dropped_proposals"],
+        "drafts_dropped_rebates": ctrl["drafts_dropped_rebates"],
+        "s1_clean_rows": ctrl["s1_clean_rows"],
+        "s2_clean_rows": ctrl["s2_clean_rows"],
+        "s3_cctv_clean_rows": ctrl["s3_cctv_clean_rows"],
+    }
+    r1_quick = {
+        "active_precincts": ctrl["active_precincts"] + ctrl["drafts_dropped_proposals"],
+        "drafts_dropped_proposals": 0,
+        "drafts_dropped_rebates": 0,
+        "s1_clean_rows": ctrl["s1_raw_rows"],
+        "s2_clean_rows": ctrl["s2_raw_rows"],
+        "s3_cctv_clean_rows": ctrl["s3_cctv_raw_rows"],
     }
 
-    fig = {
+    figures = {
         "task": "ag_task4",
-        "architecture": "v1",
-        "as_of": PK.AS_OF,
-        "seed": C.SEED,
-        "organisation": PK.ORG,
-        "tier_lines": list(C.TIER_LINES),
-        "corridors": list(C.CORRIDORS),
-        "writeup_metrics": writeup_metrics,
-        "r1_telemetry_polls": res["data"]["pack_stats"]["telemetry_polls"],
-        "r5_fal_composite": 1.0,
-        "r7_network_subtotals": r7_subtotals,
-        "r8_tier_call": g_ans,
-        "corridor_values_2027": corr_val_map,
-        "corridor_bands": corr_bands,
-        "c1_cycle_deficit_value": round(gf["C1_cycle_deficit_value"], 2),
-        "c2_slippage_adjusted_elec": round(gf["C2_slippage_adjusted_elec"], 2),
-        "c3_all_channel_mode_value": round(gf["C3_all_channel_mode_value"], 2),
-        "tier2_capex_sek_m": round(gf["A_tier2_capex_sek_m"], 2),
-        "full_conv_value_m": round(gf["A_full_conv_value_m"], 2),
-        "total_network_value_m": round(gf["A_total_network_value_m"], 2),
-        "c1_band": c1_band,
-        "c2_band": c2_band,
-        "c3_band": c3_band,
-        "tier2_capex_band": tier2_capex_band,
-        "full_val_band": full_val_band,
-        "total_val_band": total_val_band,
-        "tier_call": g_ans,
-        "tier_groups": {"full": full_c, "standard": std_c, "defer": def_c},
-        "corridor_rows": corr_rows,
-        "s1_params": res["s1_par"],
-        "s2_params": res["s2_par"],
-        "s3_params": res["s3_par"],
-        "pack_stats": res["data"]["pack_stats"],
-        "falsification": {
-            k: {mk: round(float(mv), 5 if mk == "f3_dlogq" else 3) for mk, mv in v.items()}
-            for k, v in fal.items()
+        "architecture": "v2",
+        "organization": "Moreton Bay Metropolitan Transport and Infrastructure Commission",
+        "as_of": "2026-12-31",
+        "cap_budget_aud_m": pol["cap_budget_m"],
+        "min_net_floor_aud_m": pol["min_net_floor_m"],
+        "vot_aud_per_hr": pol["vot_aud"],
+        "peak_hrs_per_yr": pol["peak_hrs"],
+        "feeder_occupancy": pol["feed_occ"],
+        "trip_social_val_aud": pol["trip_val"],
+        "days_per_year": 365.25,
+        "ranked_precincts": ranked,
+        "call_funded": sorted(funded),
+        "call_funded_ranked": funded,
+        "call_deferred": deferred,
+        "funded_total_capex_m": _r(funded_capex, 1),
+        "funded_remaining_cap_m": _r(pol["cap_budget_m"] - funded_capex, 1),
+        "funded_total_net_m": _r(funded_net, 2),
+        "dedup_neutral_funded": raw_res["funded_sorted"],
+        "precincts": precincts_out,
+        "step1_relief_m": {p: _r(g1[p], 2) for p in analysis.PRECINCTS},
+        "step1_total_m": _r(s1_tot, 2),
+        "step2_rebate_m": {p: _r(g2[p], 2) for p in analysis.PRECINCTS},
+        "step2_total_m": _r(s2_tot, 2),
+        "step3_renewal_m": {p: _r(g3[p], 2) for p in analysis.PRECINCTS},
+        "step3_total_m": _r(s3_tot, 2),
+        "step_bands": {"S1": res["s1_bands"], "S2": res["s2_bands"], "S3": res["s3_bands"]},
+        "family_spread_m": fam_spread,
+        "min_clearance_m": _r(min_clr, 3),
+        "min_defer_clearance_m": _r(min(pol["min_net_floor_m"] - res["gold_net"][p] for p in deferred), 4),
+        "min_clearance_ratio": _r(min_clr_ratio, 2),
+        "r1_controls": r1_controls,
+        "controls": ctrl,
+        "n_step_variants": len(res["r1"]["variants"]) + len(res["r2"]["variants"]) + len(res["r3"]["variants"]),
+        "s1_n_links": len(data["s1"]["links"]),
+        "s1_n_weeks": 208,
+        "s1_theta_divert_pct": _r(100.0 * res["r1"]["params"]["theta_divert"], 2),
+        "s1_over_haircut_pct": 56,
+        "s1_f1_vc_thresh": 0.86,
+        "s2_n_parcels": 6000,
+        "fitted_params": {
+            "s1": {k: _r(v, 4) for k, v in res["r1"]["params"].items()},
+            "s2": {k: (_r(v, 4) if isinstance(v, float) else v) for k, v in res["r2"]["params"].items()},
+            "s3": {k: _r(v, 4) for k, v in res["r3"]["params"].items()},
         },
-        "routes": routes_out,
+        "falsification": falsification,
+        "composite_falsification_golden": 1.00,
         "variants": variants_out,
-        "forcing": pert_rows,
+        "routes": routes_out,
+        "lattice": lattice_out,
+        "cartesian": {
+            "n_combos": res["cart_n"],
+            "n_flips": res["cart_flips"],
+            "min_margin_m": _r(res["cart_min_margin"], 3),
+        },
+        "perturbations": res["perturbations"],
+        "n_flips_perturbations": sum(1 for p in res["perturbations"] if not p["same_call"]),
     }
 
-    def _r7(robj):
-        rf = robj["figs"]
-        return {
-            "tier2_capex_sek_m": round(rf["A_tier2_capex_sek_m"], 2),
-            "full_conv_value_m": round(rf["A_full_conv_value_m"], 2),
-            "total_network_value_m": round(rf["A_total_network_value_m"], 2),
-        }
+    # Build v6 effort.json
+    golden_family = [{"name": vn, "answer": vv["funded"]} for vn, vv in variants_out.items()]
+    shortcuts = [
+        {"name": k, "answer": routes_out[k]["funded"]}
+        for k in ("direct", "rigorous", "sutva_wrong", "ofs_S1", "ofs_S2", "ofs_S3",
+                  "over_S1", "over_S2", "over_S3", "cutoff", "cutoff_flat_2sls_pooled", "generous", "hedge")
+    ]
+    perturb_list = [{"name": p["name"], "answer": p["answer"]} for p in res["perturbations"]]
 
-    E = {
-        "weights": {
-            "recommendation": 18,
-            "components": 20,
-            "asks": 53,
-            "instruction": 9,
+    s1_key_g = {"IPSW-COR": figures["step1_relief_m"]["IPSW-COR"], "PORTFOLIO_TOTAL": figures["step1_total_m"]}
+    s2_key_g = {"LOGA-HUB": figures["step2_rebate_m"]["LOGA-HUB"], "PORTFOLIO_TOTAL": figures["step2_total_m"]}
+    s3_key_g = {"CABA-INT": figures["step3_renewal_m"]["CABA-INT"], "PORTFOLIO_TOTAL": figures["step3_total_m"]}
+    figures["step1_key_m"] = s1_key_g
+    figures["step2_key_m"] = s2_key_g
+    figures["step3_key_m"] = s3_key_g
+
+    effort = {
+        "task": "ag_task4",
+        "rubric": "v6",
+        "steps": {
+            "step1": {"name": "Net 2027 corridor and adjacent local feeder travel-time relief (AUD M/yr)", "kind": "hard", "share": 25.0},
+            "step2": {"name": "Net 2027 voluntary commercial mobility rebate value (AUD M/yr)", "kind": "hard", "share": 25.0},
+            "step3": {"name": "Expected 2027 subsurface stormwater culvert renewal cost (AUD M/yr)", "kind": "hard", "share": 25.0},
         },
         "results": [
             {
                 "id": "R1",
-                "name": "Conformed 2026 Gothenburg telemetry, 2021-2026 works, and daily fare clearing registers",
+                "name": "Conformed 2023-2026 traffic, 2024-2026 commercial rebate pilot, and 2021-2026 culvert CCTV/cadastral archives",
                 "graded_as": "Step-by-Step",
-                "figure": "r1_telemetry_polls",
+                "step": "prep",
+                "figure": "r1_controls",
                 "depends": [],
-                "golden": res["data"]["pack_stats"]["telemetry_polls"],
-                "exact": True,
-                "passes": {
-                    "quick": res["data"]["pack_stats"]["telemetry_polls"] - res["data"]["pack_stats"]["telemetry_legacy_rows"],
-                    "careful": res["data"]["pack_stats"]["telemetry_polls"],
-                    "thorough": res["data"]["pack_stats"]["telemetry_polls"],
-                },
+                "independent": "capital_upgrade_proposals_2027.xlsx and precinct_code_crosswalk.csv",
+                "golden": r1_controls,
+                "precedent": ["R01", "R06"],
+                "passes": {"quick": r1_quick, "careful": r1_controls, "thorough": r1_controls},
             },
             {
                 "id": "R2",
-                "name": "Network End-of-Cycle Winter Battery Deficit Relief Value (C1)",
-                "graded_as": "Component 1",
-                "figure": "c1_cycle_deficit_value",
-                "depends": ["R1"],
-                "precedent": ["L22", "N03", "N13"],
-                "golden": fig["c1_cycle_deficit_value"],
-                "band": c1_band,
-                "partly": [round(c1_band[0] - 4.0, 2), round(c1_band[1] + 4.0, 2)],
+                "name": "Net 2027 corridor and adjacent local feeder travel-time relief (AUD M/yr) per precinct",
+                "graded_as": "Step 1 (Ask 1)",
+                "step": "step1",
+                "figure": "step1_key_m",
+                "depends": [],
+                "independent": "corridor_link_travel_times_2023_2026.csv, road_network_adjacency_2026.csv, and signal_priority_rollout_log_2023_2026.csv",
+                "golden": s1_key_g,
+                "bands": {"IPSW-COR": res["s1_bands"]["IPSW-COR"], "PORTFOLIO_TOTAL": res["s1_bands"]["PORTFOLIO_TOTAL"]},
+                "partly_share": 0.5,
+                "precedent": ["L23", "L118", "L17"],
                 "passes": {
-                    "quick": routes_out["direct"]["c1"],
-                    "careful": routes_out["rigorous"]["c1"],
-                    "thorough": fig["c1_cycle_deficit_value"],
+                    "quick": {"IPSW-COR": routes_out["direct"]["s1"]["IPSW-COR"], "PORTFOLIO_TOTAL": _r(sum(routes_out["direct"]["s1"].values()), 2)},
+                    "careful": {"IPSW-COR": routes_out["rigorous"]["s1"]["IPSW-COR"], "PORTFOLIO_TOTAL": _r(sum(routes_out["rigorous"]["s1"].values()), 2)},
+                    "thorough": s1_key_g,
                 },
             },
             {
                 "id": "R3",
-                "name": "Network Slippage-Adjusted 2027 Depot Electrification Value (C2)",
-                "graded_as": "Component 2",
-                "figure": "c2_slippage_adjusted_elec",
-                "depends": ["R1"],
-                "precedent": ["L46", "N03", "N18"],
-                "golden": fig["c2_slippage_adjusted_elec"],
-                "band": c2_band,
-                "partly": [round(c2_band[0] - 3.0, 2), round(c2_band[1] + 3.0, 2)],
+                "name": "Net 2027 voluntary commercial mobility rebate economic value (AUD M/yr) per precinct",
+                "graded_as": "Step 2 (Ask 2)",
+                "step": "step2",
+                "figure": "step2_key_m",
+                "depends": [],
+                "independent": "commercial_mobility_rebate_pilot_2024_2026.csv and precinct_rebate_schedule_2027.xlsx",
+                "golden": s2_key_g,
+                "bands": {"LOGA-HUB": res["s2_bands"]["LOGA-HUB"], "PORTFOLIO_TOTAL": res["s2_bands"]["PORTFOLIO_TOTAL"]},
+                "partly_share": 0.5,
+                "precedent": ["L13", "L82", "L14"],
                 "passes": {
-                    "quick": routes_out["direct"]["c2"],
-                    "careful": routes_out["rigorous"]["c2"],
-                    "thorough": fig["c2_slippage_adjusted_elec"],
+                    "quick": {"LOGA-HUB": routes_out["direct"]["s2"]["LOGA-HUB"], "PORTFOLIO_TOTAL": _r(sum(routes_out["direct"]["s2"].values()), 2)},
+                    "careful": {"LOGA-HUB": routes_out["rigorous"]["s2"]["LOGA-HUB"], "PORTFOLIO_TOTAL": _r(sum(routes_out["rigorous"]["s2"].values()), 2)},
+                    "thorough": s2_key_g,
                 },
             },
             {
                 "id": "R4",
-                "name": "Network All-Channel 2027 Fare-Integration Mode-Shift Value (C3)",
-                "graded_as": "Component 3",
-                "figure": "c3_all_channel_mode_value",
-                "depends": ["R1"],
-                "precedent": ["L09", "N32", "L44"],
-                "golden": fig["c3_all_channel_mode_value"],
-                "band": c3_band,
-                "partly": [round(c3_band[0] - 4.0, 2), round(c3_band[1] + 4.0, 2)],
+                "name": "Expected 2027 subsurface stormwater culvert renewal cost (AUD M/yr) per precinct",
+                "graded_as": "Step 3 (Ask 3)",
+                "step": "step3",
+                "figure": "step3_key_m",
+                "depends": [],
+                "independent": "subsurface_culvert_register_2026.csv, cadastral_construction_archive_1997_2026.csv, and culvert_cctv_inspection_log_2021_2026.csv",
+                "golden": s3_key_g,
+                "bands": {"CABA-INT": res["s3_bands"]["CABA-INT"], "PORTFOLIO_TOTAL": res["s3_bands"]["PORTFOLIO_TOTAL"]},
+                "partly_share": 0.5,
+                "precedent": ["L21", "L39", "L03"],
                 "passes": {
-                    "quick": routes_out["direct"]["c3"],
-                    "careful": routes_out["rigorous"]["c3"],
-                    "thorough": fig["c3_all_channel_mode_value"],
+                    "quick": {"CABA-INT": routes_out["direct"]["s3"]["CABA-INT"], "PORTFOLIO_TOTAL": _r(sum(routes_out["direct"]["s3"].values()), 2)},
+                    "careful": {"CABA-INT": routes_out["rigorous"]["s3"]["CABA-INT"], "PORTFOLIO_TOTAL": _r(sum(routes_out["rigorous"]["s3"].values()), 2)},
+                    "thorough": s3_key_g,
                 },
             },
             {
                 "id": "R5",
-                "name": "Native-Unit Historical Falsification Composite Ratio (F1-F3)",
+                "name": "Native-unit out-of-time historical falsification diagnostics F1-F3 (composite error ratio)",
                 "graded_as": "Step-by-Step",
-                "figure": "r5_fal_composite",
+                "step": "val",
+                "figure": "composite_falsification_golden",
                 "depends": ["R2", "R3", "R4"],
+                "independent": "",
+                "golden": 1.00,
+                "band": [0.0, 1.80],
                 "precedent": ["L28"],
-                "golden": 1.0,
-                "band": [0.0, 1.8],
-                "partly": [1.8, 3.0],
                 "passes": {
-                    "quick": round(fal["direct"]["composite"], 2),
-                    "careful": round(fal["rigorous"]["composite"], 2),
-                    "thorough": 1.0,
+                    "quick": falsification["composite"]["direct"],
+                    "careful": falsification["composite"]["rigorous"],
+                    "thorough": 1.00,
                 },
             },
             {
                 "id": "R6",
-                "name": "Corridor 2027 Annualized Electrification Relief Values (7 Corridors)",
-                "graded_as": "Ask 1",
-                "figure": "corridor_values_2027",
-                "depends": ["R2", "R3", "R4", "R5"],
-                "precedent": ["L11", "L32", "L63"],
-                "golden": corr_val_map,
-                "bands": corr_bands,
-                "passes": {
-                    "quick": routes_out["direct"]["members"],
-                    "careful": routes_out["rigorous"]["members"],
-                    "thorough": corr_val_map,
-                },
-            },
-            {
-                "id": "R7",
-                "name": "Proportional SEK 420.0M Capital Envelope Allocation & Full-Conversion Cohort Totals",
-                "graded_as": "Ask 2",
-                "figure": "r7_network_subtotals",
-                "depends": ["R2", "R3", "R4", "R6"],
-                "precedent": ["L11", "L32", "L63"],
-                "golden": r7_subtotals,
-                "bands": {
-                    "tier2_capex_sek_m": tier2_capex_band,
-                    "full_conv_value_m": full_val_band,
-                    "total_network_value_m": total_val_band,
-                },
-                "passes": {
-                    "quick": _r7(res["direct"]),
-                    "careful": _r7(res["rigorous"]),
-                    "thorough": r7_subtotals,
-                },
-            },
-            {
-                "id": "R8",
-                "name": "2027 Corridor Funding Tier Designations",
+                "name": "Ranked 2027 funded capital slate under AUD 190.0M cap and inclusive AUD 17.00M/yr floor",
                 "graded_as": "Recommendation",
-                "figure": "r8_tier_call",
-                "depends": ["R6", "R7"],
-                "precedent": ["L11", "L32", "L63"],
-                "ordered": True,
-                "golden": g_ans,
+                "step": "rec",
+                "figure": "call_funded",
+                "depends": ["R2", "R3", "R4", "R5"],
+                "independent": "",
+                "golden": figures["call_funded"],
+                "precedent": ["L11"],
                 "passes": {
-                    "quick": _tier_list(res["direct"]["vals"]),
-                    "careful": _tier_list(res["rigorous"]["vals"]),
-                    "thorough": g_ans,
+                    "quick": routes_out["direct"]["funded"],
+                    "careful": routes_out["rigorous"]["funded"],
+                    "thorough": figures["call_funded"],
                 },
             },
         ],
         "hints": [
             {
-                "sentence": "Clock-hour fleet telemetry polls sample buses mid-cycle before convex uphill winter discharge peaks, requiring cycle-phase trajectory reconstruction to phi=1.0 at -6 C.",
+                "sentence": "Arterial transit-priority gating diverts roughly 29% of arterial vehicles onto paired adjacent local streets where convex BPR volume-capacity congestion erases saturated IPSW-COR gains while sparing REDC-PEN.",
                 "rescues": ["R2"],
             },
             {
-                "sentence": "Municipal substation commissioning slips systematically with trenching distance, heritage permits, voltage tier, and queue depth under right-censoring of ongoing 2026 works.",
+                "sentence": "Voluntary employer mobility rebate opt-in is positively selected on unobserved car dependence with a declining marginal treatment effect across randomized rebate tiers, making high-rebate LOGA-HUB net negative while low-rebate WYNN-PRT stays strongly positive.",
                 "rescues": ["R3"],
             },
             {
-                "sentence": "The 2026 transfer-fare pilot discounted SMART_CARD readers only, requiring SMART_CARD pilot lift to be bridged to MOBILE_APP and EMPLOYER_PASS via 2024-2025 regional tariff elasticity multipliers.",
+                "sentence": "Pre-2021 subsurface culverts only entered the 1 January 2021 merged digital CMMS if surviving intact to 2021 across distinct soil corrosion zones, so omitting left-truncation understates aging coastal CABA-INT renewal cost by 40%.",
                 "rescues": ["R4"],
             },
         ],
-        "routes": [
-            {"name": "golden", "answer": g_ans, "golden": True},
-            {"name": "S1 lost alone", "answer": _tier_list(lat["S1"]["vals"])},
-            {"name": "S2 lost alone", "answer": _tier_list(lat["S2"]["vals"])},
-            {"name": "S3 lost alone", "answer": _tier_list(lat["S3"]["vals"])},
-            {"name": "S1+S2 lost", "answer": _tier_list(lat["S1+S2"]["vals"])},
-            {"name": "S1+S3 lost", "answer": _tier_list(lat["S1+S3"]["vals"])},
-            {"name": "S2+S3 lost", "answer": _tier_list(lat["S2+S3"]["vals"])},
-            {"name": "reflex route", "answer": _tier_list(lat["S1+S2+S3"]["vals"])},
-            {"name": "direct route", "answer": _tier_list(res["direct"]["vals"])},
-            {"name": "rigorous standard route", "answer": _tier_list(res["rigorous"]["vals"])},
-            {"name": "run_generous", "answer": _tier_list(res["generous"]["vals"])},
-            {"name": "run_hedge", "answer": _tier_list(res["hedge"]["vals"])},
-            {"name": "run_cutoff", "answer": _tier_list(res["cutoff"]["vals"])},
-        ],
+        "routes": [{"name": "golden", "answer": figures["call_funded"], "golden": True}] + shortcuts,
         "forcing": {
             "kind": "set",
-            "golden_answer": g_ans,
-            "golden_family": [{"name": v["name"], "answer": v["answer"]} for v in variants_out],
-            "shortcuts": [
-                {"name": "S1 lost alone", "answer": _tier_list(lat["S1"]["vals"])},
-                {"name": "S2 lost alone", "answer": _tier_list(lat["S2"]["vals"])},
-                {"name": "S3 lost alone", "answer": _tier_list(lat["S3"]["vals"])},
-                {"name": "reflex route", "answer": _tier_list(lat["S1+S2+S3"]["vals"])},
-                {"name": "direct route", "answer": _tier_list(res["direct"]["vals"])},
-                {"name": "rigorous standard route", "answer": _tier_list(res["rigorous"]["vals"])},
-                {"name": "run_generous", "answer": _tier_list(res["generous"]["vals"])},
-                {"name": "run_hedge", "answer": _tier_list(res["hedge"]["vals"])},
-                {"name": "run_cutoff", "answer": _tier_list(res["cutoff"]["vals"])},
-            ],
-            "perturbations": [{"input": r["input"], "answer": r["answer"]} for r in pert_rows],
+            "golden_answer": figures["call_funded"],
+            "golden_family": golden_family,
+            "shortcuts": shortcuts,
+            "perturbations": perturb_list,
         },
         "factorial": {
-            "golden_answer": g_ans,
-            "reflex_route": {"answer": _tier_list(lat["S1+S2+S3"]["vals"])},
+            "golden_answer": figures["call_funded"],
+            "reflex_route": {"answer": lattice_out["S1+S2+S3"]["funded"]},
             "judgments": [
                 {
                     "id": "S1",
-                    "name": "End-of-cycle winter battery discharge reconstruction to phi=1.0 at -6 C",
                     "kind": "stump",
-                    "precedent": ["L22", "N03", "N13"],
-                    "dropped": {"answer": _tier_list(lat["S1"]["vals"]), "results_moved": ["R2", "R5", "R6", "R7", "R8"]},
-                    "alone": {"answer": _tier_list(lat["S2+S3"]["vals"]), "results_rescued": ["R2"]},
+                    "step": "step1",
+                    "name": "SUTVA-clean DiD and nonlinear BPR adjacent-feeder spillover (displacement_netting)",
+                    "precedent": ["L23", "L118", "L17"],
+                    "dropped": {"answer": lattice_out["S1"]["funded"], "results_moved": ["R2"]},
+                    "alone": {"answer": lattice_out["S2+S3"]["funded"], "results_rescued": ["R2"]},
                 },
                 {
                     "id": "S2",
-                    "name": "Right-censored covariate AFT substation commissioning slippage",
                     "kind": "stump",
-                    "precedent": ["L46", "N03", "N18"],
-                    "dropped": {"answer": _tier_list(lat["S2"]["vals"]), "results_moved": ["R3", "R5", "R6", "R7", "R8"]},
-                    "alone": {"answer": _tier_list(lat["S1+S3"]["vals"]), "results_rescued": ["R3"]},
+                    "step": "step2",
+                    "name": "randomized-tier Local-IV MTE voluntary rebate valuation (adverse_selection_into_option)",
+                    "precedent": ["L13", "L82", "L14"],
+                    "dropped": {"answer": lattice_out["S2"]["funded"], "results_moved": ["R3"]},
+                    "alone": {"answer": lattice_out["S1+S3"]["funded"], "results_rescued": ["R3"]},
                 },
                 {
                     "id": "S3",
-                    "name": "Single-reader SMART_CARD pilot bridged via historical channel tariff elasticities",
                     "kind": "stump",
-                    "precedent": ["L09", "N32", "L44"],
-                    "dropped": {"answer": _tier_list(lat["S3"]["vals"]), "results_moved": ["R4", "R5", "R6", "R7", "R8"]},
-                    "alone": {"answer": _tier_list(lat["S1+S2"]["vals"]), "results_rescued": ["R4"]},
+                    "step": "step3",
+                    "name": "2021 CMMS left-truncated and CCTV interval-censored soil-stratified survival (left_truncated_ages)",
+                    "precedent": ["L21", "L39", "L03"],
+                    "dropped": {"answer": lattice_out["S3"]["funded"], "results_moved": ["R4"]},
+                    "alone": {"answer": lattice_out["S1+S2"]["funded"], "results_rescued": ["R4"]},
                 },
                 {
                     "id": "R1",
-                    "name": "Fleet telemetry, municipal works, and fare clearing Layer 1 conformance",
                     "kind": "reflex",
-                    "precedent": ["R01", "R02"],
+                    "name": "deduplication, Australian slash dates, legacy SEQ-P1..P6 mapping, DRAFT_2026 and distractor exclusion",
+                    "precedent": ["R01", "R06"],
                 },
             ],
         },
     }
 
-    return res, fig, E
+    with open(FIGURES_PATH, "w", encoding="utf-8") as f:
+        json.dump(figures, f, indent=2)
+        f.write("\n")
+    with open(EFFORT_PATH, "w", encoding="utf-8") as f:
+        json.dump(effort, f, indent=2)
+        f.write("\n")
+    print(f"Wrote {FIGURES_PATH} and {EFFORT_PATH} (funded={funded}, cart_flips={res['cart_flips']}/{res['cart_n']}, perturb_flips={figures['n_flips_perturbations']}).")
+    return figures
+
+
+if __name__ == "__main__":
+    compute_all()

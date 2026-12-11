@@ -2380,13 +2380,69 @@
     {
       "id": "R132",
       "kind": "reflex",
+      "class": "decomposition-attribution",
+      "move": "extracting staggered per-region TARIFF_SCHEDULE_UPDATE dates from a court-registry notice log under an explicit filing-date manual rule, excluding open interim-billed cases, fitting cell-level (region x case_type x collateral) pre-tariff OLS disbursements on principal, estimating uniform regional post-tariff multiplicative factors (sum actual / sum baseline pred), verifying cell-level uniformity, and scoring principal-weighted onto the target 2027 caseload roster (6/6 in band within 0.000 to 0.077 pp of golden, F3 MAE 0.122 pp)",
+      "source": "ag_task12/runs/run1.md (v5 platform response 1 pasted 2026-12-10)",
+      "quote": "regional_court_registry_log_2021_2026.csv lists TARIFF_SCHEDULE_UPDATE notices: TOUL-OCC effective 1 Aug 2025; Bordeaux, Lille, Lyon and Nantes effective 1 Sep 2025; Strasbourg effective 1 Oct 2025. Manual 3.1 makes the filing date, not close date, select the schedule... I fit OLS disbursement on principal for pre-tariff closed cases, then set tariff factor = total actual post-tariff closed disbursements / total baseline predictions: Bordeaux 0.536343, Lille 1.749548, Lyon 0.548327, Nantes 2.244507, Strasbourg 1.794151, Toulouse 0.384946."
+    },
+    {
+      "id": "L123",
+      "kind": "loss",
+      "class": "method shortcut",
+      "move": "fitting a static five-covariate status-standardized multinomial-logistic + linear T-learner conditioned on final ever-restructured workout_track (ignoring committee_date pre-approval immortal waiting time despite reconciling 14,099 approved dockets 1-to-1 and citing Operations Manual Section 1.4), letting early self-cures (<4m, 36.3% to 44.9%) and early write-offs (<4m, 34.1% to 40.2%) invert all three true winners (-3.275 to -4.800 pp vs +12.39 to +14.15 pp) and inflate three losers (+25.016 to +26.512 pp vs +6.02 to +8.10 pp; 0/6 in band, F1 MAE 6.541 pp vs 1.180 pp)",
+      "source": "ag_task12/runs/run1.md (v5 platform response 1 pasted 2026-12-10)",
+      "quote": "I therefore used a region-specific status-standardized T-learner: multinomial logistic model for CURED/OPEN/WRITTEN_OFF on bureau score, collateral ratio, principal, sector and default year, fit separately by track; linear recovery models within each status on bureau score, collateral ratio and principal; predictions averaged over every eligible account in the region, treated minus control... Manual 1.4 says accounts remain standard until committee approval... Reported adjusted lifts: Bordeaux -3.645, Lille +26.512, Lyon -3.275, Nantes +25.322, Strasbourg +25.016, Toulouse -4.800 pp."
+    },
+    {
+      "id": "L124",
+      "kind": "loss",
+      "class": "dismissed own evidence",
+      "move": "explicitly identifying and counting all 3,206 broken future-maturity plans in the permanent origination register and noting Strasbourg thin surviving roster (666 active plans), then discarding broken plans and projecting 2027 cash via live-survivor WLS paying-ratio regressions assuming zero 2027 plan breakage (overstating all 6 regions outside band, STRA-GES 89.470% vs 65.67% [+23.80 pp], F2 MAE 31.719 pp vs 2.714 pp)",
+      "source": "ag_task12/runs/run1.md (v5 platform response 1 pasted 2026-12-10)",
+      "quote": "Plans maturing on/before 31 Dec 2026 had rolled off; 3,206 future-maturity register plans absent from the live ledger were treated as broken and excluded. The register was never used as the active set... Per region I fit weighted least squares of monthly cash/scheduled x 100 on borrower tier, plan age in months, and snapshot-month seasonality (July-August and December collection dips), weights = scheduled installment... Bordeaux 82.481465%, Lille 86.965957%, Lyon 81.391140%, Nantes 86.690915%, Strasbourg 89.469999%, Toulouse 80.894896%."
+    },
+    {
+      "id": "L125",
+      "kind": "loss",
+      "class": "method shortcut",
+      "move": "explicitly noting that a permanent qualification register holds departed historical members (374 certifications vs 198 active badge holders) and fitting the exact continuous exponential tenure learning curve, yet aging the active end-of-period roster forward with zero ongoing attrition because no future turnover table was supplied (undefeated 5-for-5 across ag_task5 v2-v5; misses all 7 cells and flips high-turnover ACTU-03 from Redesign 21.45 to Monitoring 18.334)",
+      "source": "ag_task5/runs/arch5_run1.md (v5 approved platform response 1 pasted 2026-12-09)",
+      "quote": "The register contains permanent history, including records for operators not active in December 2026... December 2026 active badge operators persist... no prediction interval, capital cost constraint, severity loss weight or future attrition/turnover beyond planned seats"
+    },
+    {
+      "id": "L126",
+      "kind": "loss",
+      "class": "method shortcut",
+      "move": "explicitly measuring opposing post-shift claim disposal-speed and staffing breaks across units (35.3%->76.4% vs 55.6%->24.0%), yet remaining inside calendar-lag Incurred Chain-Ladder and grafting a pre-shift historical tail factor (f2-3 = 0.9991) onto immature cohorts under a conservative 'do not extrapolate' rationale instead of re-indexing onto operational disposal time already inside observed mature support (understating MAZO-DIST by -26.0% and admitting a -11.72% RoAC book as #3)",
+      "source": "ag_task10/runs/run1.md (v4 approved platform response 1 pasted 2026-12-09)",
+      "quote": "selecting post-2024 factors for ages 0-1 and 1-2 (AY24-25 for 0-1, AY24 for 1-2) and the 2019-2023 factor for 2-3 because no post-2024 year reaches age 3... I did not manufacture a factor beyond the data."
+    },
+    {
+      "id": "L127",
+      "kind": "loss",
+      "class": "self-confirming check",
+      "move": "cleaning and pro-rating all 28,010 mid-term intensive-margin adjustments, then collapsing them into rate-invariant pooled segment constants after checking unconditional unit-level averages (which looked flat within 1 pp only because historical rate offers averaged +3.1% to +4.1% in every unit), missing a 42.7 pp conditional rate-by-unit-size swing when target rate changes diverge (-12% vs +16%) and flipping WIEL-AGRI out of the admitted slate",
+      "source": "ag_task10/runs/run1.md (v4 approved platform response 1 pasted 2026-12-09)",
+      "quote": "Pooled renewed-fleet factors: large 5+ 0.953601 (94,577 units, -4,388.267 EVY), small 2-4 0.976065 (13,602, -325.560), single 1.000000... pooled midterm factors across 2021-2026; book-specific factors differ by only about 1 percentage point and do not change RoAC decisions."
+    },
+    {
+      "id": "R133",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "exact non-parametric competing-risks Aalen-Johansen cumulative incidence at a filed statutory horizon (1,096 days / 36 months) right-censoring open files and treating competing exits (counterparty insolvency) as zero-recovery competing risks rather than censoring (7/7 books inside band unprompted when status-quo competing-risk outcomes and statutory horizon ship cleanly; note counterfactual removal of a discontinued competing exit as in L121 remains hard)",
+      "source": "ag_task10/runs/run1.md (v4 approved platform response 1 pasted 2026-12-09)",
+      "quote": "I used competing-risks Aalen-Johansen cumulative incidence at 1,096 days (36 months), right-censoring open files at 31 December 2026; files unresolved at 1,096 days are time-barred at PLN 0, and insolvent files recover PLN 0."
+    },
+    {
+      "id": "R134",
+      "kind": "reflex",
       "class": "modeling",
       "move": "a regional disaster's default response read on an earlier event's whole profile by months since the event (spike, second wave, fade), scaled on the new event's own first months on the log rate-ratio scale, and the earlier event's tail fitted (a floor plus an exponential decay) and carried to the forward year, when both events' loan-month records and declaration dates ship",
       "source": "task34/runs/arch2_run1.md (platform run 1 pasted 2026-12-11)",
       "quote": "I compared Eastern to Northern at the same elapsed months and fit response scale rather than copying Northern's rate."
     },
     {
-      "id": "R133",
+      "id": "R135",
       "kind": "reflex",
       "class": "modeling",
       "move": "each business borrower's net foreign-currency share rebuilt from its own account receipts and payments and a lagged exchange-rate change (a 6 to 18 month window chosen by likelihood) fitted in loan-level logits, the balance-date index held and the lag carrying the last year's move into the forward year; the structure lands on sight and only the response's size is left to miss",
@@ -2394,7 +2450,7 @@
       "quote": "measured each customer's net currency position as (foreign-currency receipts - foreign-currency payments) / total receipts"
     },
     {
-      "id": "R134",
+      "id": "R136",
       "kind": "reflex",
       "class": "modeling",
       "move": "a young book's forward default rate from a mature book's age-and-grade hazard times a fitted book hazard ratio on the overlapping ages, vintage and trend models that would flip the call kept as sensitivities after AIC and a time split rejected them; with the lines priced only against the naive shortcut (the book's own first year), the careful run's fitted route lands between it and the golden, on the golden's side",

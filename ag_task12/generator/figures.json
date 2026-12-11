@@ -617,6 +617,14 @@
       "cutoff": 0.4,
       "over": 6.159
     },
+    "f3_all3": {
+      "golden": 0.357,
+      "direct": 5.925,
+      "rigorous": 6.036,
+      "ofs": 5.967,
+      "cutoff": 5.093,
+      "over": 7.57
+    },
     "composite": {
       "golden": 1.0,
       "direct": 13.59,
@@ -624,6 +632,14 @@
       "ofs": 12.12,
       "cutoff": 3.5,
       "over": 21.72
+    },
+    "composite_all3": {
+      "golden": 1.0,
+      "direct": 11.97,
+      "rigorous": 11.35,
+      "ofs": 10.3,
+      "cutoff": 7.47,
+      "over": 16.74
     }
   },
   "composite_falsification_golden": 1.0,

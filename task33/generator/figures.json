@@ -1,2436 +1,1256 @@
 {
- "aids": {
-  "East Passage": 48,
-  "Harbour Entrance": 40,
-  "Inner Basin": 36,
-  "Kelp Bay": 132,
-  "Main Channel": 40,
-  "Marina Approach": 186,
-  "North Arm": 182,
-  "Outer Banks": 72,
-  "Southern Reach": 100
- },
- "assembly": {
-  "AIS nights on the backup receiver": 82,
-  "AIS rows": 52596,
-  "VTS tickets": 2296,
-  "depot tickets": 1046,
-  "fault tickets": 3342,
-  "lamp and controller faults": 1249,
-  "lanterns on firmware 3.2.0": 46,
-  "low-voltage disconnects": 231,
-  "outages": 2563,
-  "prefixed aid numbers": 2296,
-  "round visits": 13092,
-  "second desk copies": 779,
-  "telemetry nights": 730500,
-  "telemetry nights logged LIT": 727727,
-  "telemetry nights on firmware 3.2.0": 6989,
-  "visits found unlit": 325,
-  "visits with a defect already open": 58
+ "average transits route": {
+  "call": {
+   "Avon Lane": "weekly",
+   "Brannock Deep": "weekly",
+   "Carrick Inshore": "radar only",
+   "Dunmore Lane": "weekly",
+   "Ellery Bank": "daily",
+   "Fenwick Shoal": "radar only",
+   "Glasson Outer": "weekly"
+  },
+  "moved": {
+   "Dunmore Lane": "weekly"
+  },
+  "totals": {
+   "Avon Lane": 90.1,
+   "Brannock Deep": 91.2,
+   "Carrick Inshore": 74.4,
+   "Dunmore Lane": 130.0,
+   "Ellery Bank": 371.7,
+   "Fenwick Shoal": 24.6,
+   "Glasson Outer": 81.5
+  }
  },
  "battery": {
-  "nearest at": {
-   "step 1": "the chance per passage with a district factor (fitted within each district), traffic 12 months",
-   "step 2": "yield as the median ratio of charge to exposure, low end",
-   "third": "Main Channel"
+  "Glasson Outer high": {
+   "gap": 9.3,
+   "move": 9.3,
+   "total": 98.2,
+   "variant": "lifetime two-exponential mixture, 24 h"
   },
-  "step 1 readings": 132,
-  "step 2 readings": 24,
-  "step 3 counts": 5
+  "Glasson Outer low": {
+   "gap": 5.3,
+   "move": -5.3,
+   "total": 83.6,
+   "variant": "lifetime log-logistic, 48 h"
+  },
+  "calls agreeing": 33,
+  "laws": 18,
+  "names": [
+   "lifetime Weibull, 48 h",
+   "lifetime Weibull, 36 h",
+   "lifetime lognormal, 24 h",
+   "lifetime lognormal, 36 h",
+   "lifetime Weibull, 24 h",
+   "lifetime log-logistic, 48 h",
+   "lifetime log-logistic, 36 h",
+   "lifetime log-logistic, 24 h",
+   "lifetime gamma, 48 h",
+   "lifetime gamma, 36 h",
+   "lifetime gamma, 24 h",
+   "lifetime two-exponential mixture, 48 h",
+   "lifetime two-exponential mixture, 36 h",
+   "lifetime two-exponential mixture, 24 h",
+   "lifetime generalised gamma, 48 h",
+   "lifetime generalised gamma, 36 h",
+   "lifetime generalised gamma, 24 h",
+   "shifted-date half 1",
+   "shifted-date half 2",
+   "shifted-date half 3",
+   "shifted-date half 4",
+   "shifted-date half 5",
+   "shifted-date half 6",
+   "transits dummies",
+   "transits post_only",
+   "transits last12",
+   "transits last12_flat",
+   "crossed: Weibull, 48 h; half 1; transits dummies",
+   "crossed: Weibull, 36 h; half 3; transits post_only",
+   "crossed: lognormal, 24 h; half 5; transits last12",
+   "crossed: lognormal, 36 h; half 1; transits last12_flat",
+   "crossed: Weibull, 24 h; half 3; transits dummies",
+   "crossed: log-logistic, 48 h; half 5; transits post_only"
+  ],
+  "spread": {
+   "Avon Lane": 7.1,
+   "Brannock Deep": 10.1,
+   "Carrick Inshore": 6.2,
+   "Dunmore Lane": 16.1,
+   "Ellery Bank": 41.4,
+   "Fenwick Shoal": 2.5,
+   "Glasson Outer": 9.2
+  },
+  "variants": 33
  },
- "call": "East Passage and North Arm",
- "combine": {
-  "East Passage": 1.43,
-  "Harbour Entrance": 0.93,
-  "Inner Basin": 0.7,
-  "Kelp Bay": -0.05,
-  "Main Channel": 1.12,
-  "Marina Approach": -0.4,
-  "North Arm": 3.71,
-  "Outer Banks": -0.33,
-  "Southern Reach": 0.37
+ "call": {
+  "Avon Lane": "weekly",
+  "Brannock Deep": "weekly",
+  "Carrick Inshore": "radar only",
+  "Dunmore Lane": "daily",
+  "Ellery Bank": "daily",
+  "Fenwick Shoal": "radar only",
+  "Glasson Outer": "weekly"
  },
- "combine family": {
-  "East Passage": [
-   1.24,
-   1.75
+ "call sets": {
+  "daily": [
+   "Dunmore Lane",
+   "Ellery Bank"
   ],
-  "Harbour Entrance": [
-   0.81,
-   1.04
+  "radar only": [
+   "Carrick Inshore",
+   "Fenwick Shoal"
   ],
-  "Inner Basin": [
-   0.52,
-   1.03
-  ],
-  "Kelp Bay": [
-   -0.6,
-   0.15
-  ],
-  "Main Channel": [
-   0.98,
-   1.37
-  ],
-  "Marina Approach": [
-   -0.53,
-   -0.25
-  ],
-  "North Arm": [
-   3.19,
-   4.17
-  ],
-  "Outer Banks": [
-   -0.43,
-   -0.13
-  ],
-  "Southern Reach": [
-   0.22,
-   0.62
+  "weekly": [
+   "Avon Lane",
+   "Brannock Deep",
+   "Glasson Outer"
   ]
  },
  "conventions": {
-  "battery-save intensity per cent": 40,
-  "battery-save range": [
-   11.8,
-   12.3
+  "lines": [
+   75.0,
+   150.0
   ],
-  "check slice dawn": 12.2,
-  "check slice dusk": [
-   12.3,
-   12.44
-  ],
-  "check slice reset": 12.62,
-  "climate first season": 1965,
-  "controller and AIS draw": 1.15,
-  "cut-off dawn": 12.1,
-  "disconnect volts": 11.8,
-  "factory pair": [
-   11.85,
-   12.15
-  ],
-  "full nights dawn": 12.32,
-  "full nights dusk": 12.7,
-  "full nights strict": [
-   12.75,
-   12.4
-  ],
-  "low lantern dawn": 12.3,
-  "pair fit dusk": 12.75,
-  "pair grid": 0.01,
-  "piled buoys": 18,
-  "recent years tested": 3,
-  "rest volts empty": 11.75,
-  "rest volts full": 12.8,
-  "restore margin": 0.1,
-  "restore range": [
-   11.9,
-   12.8
-  ],
-  "share test limit": 1.96,
-  "six-month window nights": [
-   183,
-   182
-  ],
-  "traffic windows months": [
-   6,
-   24,
-   36,
-   96
-  ],
-  "volts per unit charge": 1.05,
-  "window test limit": 2.77,
-  "works in service": "1 December 2027",
-  "yield ceiling": [
-   12.72,
-   12.65
-  ],
-  "yield exposure floor": 0.3,
-  "yield panel factor": 1.6
+  "miss per usable scene": 0.15,
+  "wind window": [
+   2.5,
+   11.0
+  ]
  },
- "darkness hours 2027-28": 4331.9,
- "districts": [
-  "Harbour Entrance",
-  "Main Channel",
-  "Inner Basin",
-  "East Passage",
-  "Marina Approach",
-  "North Arm",
-  "Kelp Bay",
-  "Outer Banks",
-  "Southern Reach"
- ],
+ "dedup": 39,
  "effort R1": {
-  "outages": 2563,
-  "round visits": 13092,
-  "spells": 15896
+  "median life h": 4.83
  },
  "effort R2": {
-  "report chance per general passage": 0.0223,
-  "report chance per pilot passage": 0.2413
+  "Glasson Outer": 0.2055,
+  "all sectors": 0.2512
  },
  "effort R3": {
-  "East Passage mdt": 316.58440249411717,
-  "East Passage win": 1012.6316134846554,
-  "Harbour Entrance mdt": 63.34413218094481,
-  "Harbour Entrance win": 811.2058747684227,
-  "Inner Basin mdt": 180.9293626883775,
-  "Inner Basin win": 1763.1129794890855,
-  "Kelp Bay mdt": 188.6402191364385,
-  "Kelp Bay win": 12104.382625851562,
-  "Main Channel mdt": 69.1790143488003,
-  "Main Channel win": 886.4139653964734,
-  "Marina Approach mdt": 193.48452041897093,
-  "Marina Approach win": 14476.756608144851,
-  "North Arm mdt": 585.98973856764,
-  "North Arm win": 48179.26741411498,
-  "Outer Banks mdt": 124.96777108244369,
-  "Outer Banks win": 2251.1323335027096,
-  "Southern Reach mdt": 275.7564626142897,
-  "Southern Reach win": 7991.912350645551
+  "attribution": 0.5662
  },
  "effort R4": {
-  "Ketch Point battery-save median": 11.85,
-  "Ketch Point restore median": 12.14,
-  "Swanwick battery-save median": 12.2,
-  "Swanwick restore median": 12.57
+  "Avon Lane": 0.4291,
+  "Brannock Deep": 0.6384
  },
  "effort R5": {
-  "East Passage mon": 3073.2502724447777,
-  "East Passage monw": 2324.233159883288,
-  "Harbour Entrance mon": 1213.9363026285598,
-  "Harbour Entrance monw": 1058.1001299201157,
-  "Inner Basin mon": 3913.3736334423147,
-  "Inner Basin monw": 3312.344135825494,
-  "Kelp Bay mon": 4238.482657870847,
-  "Kelp Bay monw": 4311.143047226423,
-  "Main Channel mon": 1456.1364364838073,
-  "Main Channel monw": 1156.9283382289073,
-  "Marina Approach mon": 4924.693632013605,
-  "Marina Approach monw": 4191.351722738356,
-  "North Arm mon": 539.5917372881414,
-  "North Arm monw": 354.3811841585099,
-  "Outer Banks mon": 5790.445978652981,
-  "Outer Banks monw": 5442.752515478023,
-  "Southern Reach mon": 5407.118321214887,
-  "Southern Reach monw": 5090.963081660733
+  "Carrick Inshore": 14190.9494,
+  "Dunmore Lane": 18030.489
  },
- "effort R6": {
-  "miss": 0.0151
- },
- "effort R7": {
-  "East Passage cnt": 6.284731353216896,
-  "Harbour Entrance cnt": 11.806087427585581,
-  "Inner Basin cnt": 10.279336869889153,
-  "Kelp Bay cnt": 66.82880435156035,
-  "Main Channel cnt": 11.996931247297635,
-  "Marina Approach cnt": 82.94271622572599,
-  "North Arm cnt": 89.29591628845918,
-  "Outer Banks cnt": 20.247213886440854,
-  "Southern Reach cnt": 33.40056367272131,
-  "beacon": 0.4557329679403967,
-  "buoy": 0.6461669768854889
- },
- "effort R8": [
-  "East Passage",
-  "North Arm"
+ "effort R6": [
+  "Avon Lane: weekly",
+  "Brannock Deep: weekly",
+  "Carrick Inshore: radar only",
+  "Dunmore Lane: daily",
+  "Ellery Bank: daily",
+  "Fenwick Shoal: radar only",
+  "Glasson Outer: weekly"
  ],
  "falsification": {
-  "golden": {
-   "miss": 0.0151,
-   "nights": 3036,
-   "observed spread": 0.1818,
-   "predicted spread": 0.1667
-  },
-  "no battery-save": {
-   "miss": 0.1818,
-   "nights": 3036,
-   "observed spread": 0.1818,
-   "predicted spread": 0.0
-  },
-  "one pair for every lantern at the fleet's median fitted pair": {
-   "miss": 0.1818,
-   "nights": 3036,
-   "observed spread": 0.1818,
-   "predicted spread": 0.0
-  },
-  "the maker's setting": {
-   "miss": 0.1818,
-   "nights": 3036,
-   "observed spread": 0.1818,
-   "predicted spread": 0.0
-  },
-  "the top of the range": {
-   "miss": 0.1814,
-   "nights": 3036,
-   "observed spread": 0.1818,
-   "predicted spread": 0.0004
-  }
- },
- "monitored lanterns": 250,
- "nearest approach": 0.14,
- "outages found": 267,
- "outages logged": 2563,
- "outages reported": 2296,
- "outer banks without the works plan": 23.3,
- "rates": {
-  "beacon": {
-   "band": [
-    0.416,
-    0.497
-   ],
-   "golden": 0.456,
-   "raw": 0.4557329679403967
-  },
-  "buoy": {
-   "band": [
-    0.582,
-    0.69
-   ],
-   "golden": 0.646,
-   "raw": 0.6461669768854889
-  }
- },
- "rejected": "Harbour Entrance and Main Channel",
- "repair": {
-  "2027-28 added whole": {
-   "East Passage": 3081.4,
-   "Harbour Entrance": 1217.4,
-   "Inner Basin": 3924.8,
-   "Kelp Bay": 4254.5,
-   "Main Channel": 1461.8,
-   "Marina Approach": 4939.3,
-   "North Arm": 540.3,
-   "Outer Banks": 5812.4,
-   "Southern Reach": 5422.5
-  },
-  "2027-28 expected fault hours": {
-   "East Passage": 524.8,
-   "Harbour Entrance": 350.6,
-   "Inner Basin": 213.5,
-   "Kelp Bay": 205.5,
-   "Main Channel": 528.0,
-   "Marina Approach": 616.5,
-   "North Arm": 345.6,
-   "Outer Banks": 664.2,
-   "Southern Reach": 608.2
-  },
-  "2027-28 save and disconnect hours": {
-   "East Passage": 2556.6,
-   "Harbour Entrance": 866.8,
-   "Inner Basin": 3711.3,
-   "Kelp Bay": 4049.0,
-   "Main Channel": 933.8,
-   "Marina Approach": 4322.8,
-   "North Arm": 194.7,
-   "Outer Banks": 5148.1,
-   "Southern Reach": 4814.3
-  },
-  "LIT-only pair lanterns": [
-   {
-    "LIT-only pair": [
-     12.22,
-     12.53
-    ],
-    "aid": 2442,
-    "district": "East Passage",
-    "golden pair": [
-     12.2,
-     12.62
-    ],
-    "unit": "SL40-504737",
-    "year just ended, LIT-only": 152.5,
-    "year just ended, golden": 233.3
-   },
-   {
-    "LIT-only pair": [
-     12.2,
-     12.56
-    ],
-    "aid": 9438,
-    "district": "Southern Reach",
-    "golden pair": [
-     12.2,
-     12.58
-    ],
-    "unit": "SL40-247234",
-    "year just ended, LIT-only": 651.6,
-    "year just ended, golden": 665.7
-   }
+  "alerts": 80,
+  "attribution": 0.566,
+  "chance offset h": 6.09,
+  "delay range h": [
+   1.5,
+   4.99
   ],
-  "LIT-only pairs changed": {
-   "12.70": 2,
-   "12.75": 2
+  "golden": 9.95,
+  "honest forms": {
+   "v_ga": 10.91,
+   "v_gg": 10.74,
+   "v_ll": 8.86,
+   "v_mx": 10.25,
+   "v_weibull": 10.52
   },
-  "district factor": {
-   "call": "East Passage and North Arm",
-   "combine": {
-    "East Passage": 1.323,
-    "Harbour Entrance": 0.941,
-    "Inner Basin": 0.841,
-    "Kelp Bay": -0.569,
-    "Main Channel": 1.148,
-    "Marina Approach": -0.379,
-    "North Arm": 3.796,
-    "Outer Banks": -0.322,
-    "Southern Reach": 0.264
-   },
-   "general chance": {
-    "East Passage": 0.0256,
-    "Harbour Entrance": 0.0219,
-    "Inner Basin": 0.0188,
-    "Kelp Bay": 0.0313,
-    "Main Channel": 0.0176,
-    "Marina Approach": 0.0219,
-    "North Arm": 0.0218,
-    "Outer Banks": 0.0217,
-    "Southern Reach": 0.0246
-   },
-   "hours an outage": {
-    "East Passage": 280.0,
-    "Harbour Entrance": 64.7,
-    "Inner Basin": 202.2,
-    "Kelp Bay": 144.7,
-    "Main Channel": 73.4,
-    "Marina Approach": 195.4,
-    "North Arm": 594.5,
-    "Outer Banks": 126.6,
-    "Southern Reach": 261.7
-   },
-   "inside": {
-    "mdt": 9,
-    "win": 9
-   },
-   "margin": 0.175,
-   "pilot chance": 0.2267,
-   "third": "Main Channel",
-   "year just ended": {
-    "East Passage": 886.9,
-    "Harbour Entrance": 830.5,
-    "Inner Basin": 1955.5,
-    "Kelp Bay": 9363.3,
-    "Main Channel": 937.0,
-    "Marina Approach": 14619.0,
-    "North Arm": 48867.7,
-    "Outer Banks": 2278.3,
-    "Southern Reach": 7646.0
-   }
+  "honest range": [
+   8.86,
+   10.91
+  ],
+  "observed": 9.8,
+  "off": {
+   "an interval-censored Weibull lifetime": 3.02,
+   "golden": 0.15,
+   "the re-sightings read as lifetimes": 5.17,
+   "the re-sightings read as lifetimes inside 24 hours": 5.64
   },
-  "log-drop capacity over the golden's": 1.0773,
-  "median-ratio yield over the golden's": {
-   "mean": 0.9996,
-   "median": 0.9982
+  "rivals": {
+   "an interval-censored Weibull lifetime": 12.82,
+   "the re-sightings read as lifetimes": 14.97,
+   "the re-sightings read as lifetimes inside 24 hours": 15.43
   },
-  "one yield per watt": {
-   "F": 3.55,
-   "df": [
-    218,
-    54849
+  "without chance names": 10.25,
+  "without survival": 8.91,
+  "world law": 10.19
+ },
+ "figures": {
+  "F1": {
+   "band": [
+    0.2039,
+    0.2942
    ],
-   "yield": 0.0499
-  },
-  "outcome-selected yield over the golden's": {
-   "5th": 0.546,
-   "mean": 0.908,
-   "median": 0.955
-  },
-  "pooled report chance": {
-   "call": "East Passage and North Arm",
-   "combine": {
-    "East Passage": 1.411,
-    "Harbour Entrance": 1.139,
-    "Inner Basin": 0.679,
-    "Kelp Bay": -0.106,
-    "Main Channel": 1.411,
-    "Marina Approach": -0.43,
-    "North Arm": 3.576,
-    "Outer Banks": -0.344,
-    "Southern Reach": 0.342
-   },
-   "hours an outage": {
-    "East Passage": 308.6,
-    "Harbour Entrance": 93.7,
-    "Inner Basin": 177.5,
-    "Kelp Bay": 184.3,
-    "Main Channel": 111.3,
-    "Marina Approach": 190.3,
-    "North Arm": 574.8,
-    "Outer Banks": 123.2,
-    "Southern Reach": 271.6
-   },
-   "inside": {
-    "mdt": 7
-   },
-   "margin": 0.0,
-   "pilot check": {
-    "desk reports": 187,
-    "passages": 46891,
-    "pilot passages": 5867,
-    "pilot reports": 114,
-    "pilot share of passages": 0.1251
-   },
-   "third": "Main Channel"
-  },
-  "stacked: district chances with one yield per watt": {
-   "call": "East Passage and North Arm",
-   "combine": {
-    "East Passage": 1.209,
-    "Harbour Entrance": 1.036,
-    "Inner Basin": 1.01,
-    "Kelp Bay": -0.52,
-    "Main Channel": 1.179,
-    "Marina Approach": -0.365,
-    "North Arm": 3.791,
-    "Outer Banks": -0.503,
-    "Southern Reach": 0.224
-   },
-   "margin": 0.029,
-   "third": "Main Channel"
-  },
-  "step 2 rival calls": {
-   "LIT-only pair 12.70, 2027-28": {
-    "call": "East Passage and North Arm",
-    "margin": 0.307,
-    "third": "Main Channel"
-   },
-   "depot median for the unseen, 2027-28": {
-    "call": "East Passage and North Arm",
-    "margin": 0.363,
-    "third": "Main Channel"
-   },
-   "log capacity, 2027-28": {
-    "call": "East Passage and North Arm",
-    "margin": 0.286,
-    "third": "Main Channel"
-   },
-   "median-ratio yield, 2027-28": {
-    "call": "East Passage and North Arm",
-    "margin": 0.301,
-    "third": "Main Channel"
-   },
-   "one yield per watt, 2027-28": {
-    "call": "East Passage and North Arm",
-    "margin": 0.169,
-    "third": "Main Channel"
-   },
-   "outcome-selected yield, 2027-28": {
-    "call": "East Passage and North Arm",
-    "margin": 0.336,
-    "third": "Harbour Entrance"
-   }
-  },
-  "step 2 rivals": {
-   "LIT-only pair 12.70, 2027-28": {
-    "East Passage": 3056.3,
-    "Harbour Entrance": 1213.9,
-    "Inner Basin": 3913.4,
-    "Kelp Bay": 4238.5,
-    "Main Channel": 1456.1,
-    "Marina Approach": 4924.7,
-    "North Arm": 539.6,
-    "Outer Banks": 5790.4,
-    "Southern Reach": 5399.1
-   },
-   "LIT-only pair 12.70, year just ended": {
-    "East Passage": 2243.4,
-    "Harbour Entrance": 1058.1,
-    "Inner Basin": 3312.3,
-    "Kelp Bay": 4311.1,
-    "Main Channel": 1156.9,
-    "Marina Approach": 4191.4,
-    "North Arm": 354.4,
-    "Outer Banks": 5442.8,
-    "Southern Reach": 5076.9
-   },
-   "depot median for the unseen, 2027-28": {
-    "East Passage": 3384.1,
-    "Harbour Entrance": 1213.7,
-    "Inner Basin": 3912.7,
-    "Kelp Bay": 4238.2,
-    "Main Channel": 1632.7,
-    "Marina Approach": 4924.5,
-    "North Arm": 539.6,
-    "Outer Banks": 6094.8,
-    "Southern Reach": 5737.3
-   },
-   "depot median for the unseen, year just ended": {
-    "East Passage": 2324.2,
-    "Harbour Entrance": 1058.1,
-    "Inner Basin": 3312.3,
-    "Kelp Bay": 4311.1,
-    "Main Channel": 1156.9,
-    "Marina Approach": 4191.4,
-    "North Arm": 354.4,
-    "Outer Banks": 5442.8,
-    "Southern Reach": 5091.0
-   },
-   "log capacity, 2027-28": {
-    "East Passage": 2913.4,
-    "Harbour Entrance": 1080.0,
-    "Inner Basin": 3572.2,
-    "Kelp Bay": 3912.2,
-    "Main Channel": 1374.1,
-    "Marina Approach": 4564.3,
-    "North Arm": 496.8,
-    "Outer Banks": 5688.2,
-    "Southern Reach": 5254.7
-   },
-   "log capacity, year just ended": {
-    "East Passage": 2318.5,
-    "Harbour Entrance": 1054.9,
-    "Inner Basin": 3266.0,
-    "Kelp Bay": 4199.6,
-    "Main Channel": 1026.4,
-    "Marina Approach": 4186.2,
-    "North Arm": 339.3,
-    "Outer Banks": 5425.1,
-    "Southern Reach": 5041.5
-   },
-   "median-ratio yield, 2027-28": {
-    "East Passage": 3053.8,
-    "Harbour Entrance": 1203.3,
-    "Inner Basin": 4066.7,
-    "Kelp Bay": 4248.4,
-    "Main Channel": 1465.5,
-    "Marina Approach": 4925.2,
-    "North Arm": 526.7,
-    "Outer Banks": 5946.8,
-    "Southern Reach": 5390.6
-   },
-   "one yield per watt, 2027-28": {
-    "East Passage": 2834.5,
-    "Harbour Entrance": 1379.0,
-    "Inner Basin": 4177.1,
-    "Kelp Bay": 4523.0,
-    "Main Channel": 1510.3,
-    "Marina Approach": 5038.1,
-    "North Arm": 503.2,
-    "Outer Banks": 5227.4,
-    "Southern Reach": 5234.2
-   },
-   "outcome-selected yield, 2027-28": {
-    "East Passage": 3382.8,
-    "Harbour Entrance": 1760.9,
-    "Inner Basin": 4060.7,
-    "Kelp Bay": 4433.3,
-    "Main Channel": 1604.0,
-    "Marina Approach": 5623.2,
-    "North Arm": 614.7,
-    "Outer Banks": 6155.1,
-    "Southern Reach": 5759.4
-   }
-  },
-  "unseen lanterns": {
-   "2027-28": {
-    "East Passage": 3384.1,
-    "Harbour Entrance": 1213.7,
-    "Inner Basin": 3912.7,
-    "Kelp Bay": 4238.2,
-    "Main Channel": 1632.7,
-    "Marina Approach": 4924.5,
-    "North Arm": 539.6,
-    "Outer Banks": 6094.8,
-    "Southern Reach": 5737.3
-   },
-   "combine": {
-    "call": "East Passage and North Arm",
-    "margin": 0.363,
-    "third": "Main Channel",
-    "values": {
-     "East Passage": 1.584,
-     "Harbour Entrance": 0.932,
-     "Inner Basin": 0.702,
-     "Kelp Bay": -0.054,
-     "Main Channel": 1.221,
-     "Marina Approach": -0.397,
-     "North Arm": 3.705,
-     "Outer Banks": -0.235,
-     "Southern Reach": 0.451
-    }
-   },
-   "count": 183,
-   "depot median pairs": {
-    "N": [
-     11.85,
-     12.14
-    ],
-    "S": [
-     12.2,
-     12.57
-    ]
-   },
-   "inside": {
-    "mon": 9,
-    "monw": 9
-   },
-   "low": 67,
-   "pair in the golden": [
-    11.85,
-    12.15
+   "band shown": [
+    0.203,
+    0.295
    ],
-   "year just ended": {
-    "East Passage": 2324.2,
-    "Harbour Entrance": 1058.1,
-    "Inner Basin": 3312.3,
-    "Kelp Bay": 4311.1,
-    "Main Channel": 1156.9,
-    "Marina Approach": 4191.4,
-    "North Arm": 354.4,
-    "Outer Banks": 5442.8,
-    "Southern Reach": 5091.0
-   }
+   "family range": [
+    0.219,
+    0.279
+   ],
+   "golden": 0.2512,
+   "own stump lost": 0.433,
+   "routes": {
+    "calibrated": 0.433,
+    "cutoff": 0.44,
+    "generous": 0.086,
+    "hedge": 0.433,
+    "rigorous": 0.495
+   },
+   "sector": null,
+   "shown": 0.251,
+   "step": "R1"
   },
-  "year just ended inside": {
-   "FAULT-night save hours": 9,
-   "no LVD-night save hours": 6
+  "F2": {
+   "band": [
+    0.178,
+    0.2269
+   ],
+   "band shown": [
+    0.178,
+    0.227
+   ],
+   "family range": [
+    0.186,
+    0.219
+   ],
+   "golden": 0.2055,
+   "own stump lost": 0.322,
+   "routes": {
+    "calibrated": 0.322,
+    "cutoff": 0.329,
+    "generous": 0.111,
+    "hedge": 0.322,
+    "rigorous": 0.334
+   },
+   "sector": "Glasson Outer",
+   "shown": 0.205,
+   "step": "R1"
   },
-  "year just ended with FAULT-night save hours": {
-   "East Passage": 2324.2,
-   "Harbour Entrance": 1058.1,
-   "Inner Basin": 3355.6,
-   "Kelp Bay": 4311.1,
-   "Main Channel": 1156.9,
-   "Marina Approach": 4220.1,
-   "North Arm": 354.4,
-   "Outer Banks": 5442.8,
-   "Southern Reach": 5091.0
+  "F3": {
+   "band": [
+    0.4138,
+    0.442
+   ],
+   "band shown": [
+    0.413,
+    0.442
+   ],
+   "family range": [
+    0.423,
+    0.435
+   ],
+   "golden": 0.4291,
+   "own stump lost": 0.391,
+   "routes": {
+    "calibrated": 0.24,
+    "cutoff": 0.243,
+    "generous": 0.596,
+    "hedge": 0.364,
+    "rigorous": 0.24
+   },
+   "sector": "Avon Lane",
+   "shown": 0.429,
+   "step": "R2"
   },
-  "year just ended without LVD-night save hours": {
-   "East Passage": 2324.2,
-   "Harbour Entrance": 1058.1,
-   "Inner Basin": 2993.7,
-   "Kelp Bay": 3840.5,
-   "Main Channel": 1156.9,
-   "Marina Approach": 3841.9,
-   "North Arm": 354.4,
-   "Outer Banks": 5442.8,
-   "Southern Reach": 5091.0
+  "F4": {
+   "band": [
+    0.6193,
+    0.7003
+   ],
+   "band shown": [
+    0.619,
+    0.701
+   ],
+   "family range": [
+    0.629,
+    0.648
+   ],
+   "golden": 0.6384,
+   "own stump lost": 0.417,
+   "routes": {
+    "calibrated": 0.556,
+    "cutoff": 0.361,
+    "generous": 0.646,
+    "hedge": 0.394,
+    "rigorous": 0.556
+   },
+   "sector": "Brannock Deep",
+   "shown": 0.638,
+   "step": "R2"
   },
-  "yield": {
-   "fleet median Ah per kWh/m2": 3.43,
-   "fleet median Ah per kWh/m2 per W": 0.0501
+  "F5": {
+   "band": [
+    13764.8276,
+    14616.6778
+   ],
+   "band shown": [
+    13760,
+    14620
+   ],
+   "family range": [
+    13860,
+    14250
+   ],
+   "golden": 14190.9494,
+   "own stump lost": null,
+   "routes": {
+    "calibrated": 14190,
+    "cutoff": 14190,
+    "generous": 14190,
+    "hedge": 14250,
+    "rigorous": 14190
+   },
+   "sector": "Carrick Inshore",
+   "shown": 14190,
+   "step": "R3"
+  },
+  "F6": {
+   "band": [
+    17459.1752,
+    18571.4036
+   ],
+   "band shown": [
+    17450,
+    18580
+   ],
+   "family range": [
+    17580,
+    18040
+   ],
+   "golden": 18030.489,
+   "own stump lost": null,
+   "routes": {
+    "calibrated": 18030,
+    "cutoff": 18030,
+    "generous": 18030,
+    "hedge": 17950,
+    "rigorous": 18030
+   },
+   "sector": "Dunmore Lane",
+   "shown": 18030,
+   "step": "R3"
   }
  },
- "repair waits": {
-  "East Passage": 1.13,
-  "Harbour Entrance": 2.01,
-  "Inner Basin": 1.44,
-  "Kelp Bay": 2.09,
-  "Main Channel": 2.18,
-  "Marina Approach": 1.8,
-  "North Arm": 3.11,
-  "Outer Banks": 3.9,
-  "Southern Reach": 3.42
- },
- "repaired on the spot share": 0.715,
- "routes": {
-  "S1+S2": {
-   "call": "Harbour Entrance and Main Channel",
-   "combine": {
-    "East Passage": -0.67,
-    "Harbour Entrance": 0.25,
-    "Inner Basin": -2.67,
-    "Kelp Bay": -2.49,
-    "Main Channel": 0.38,
-    "Marina Approach": -2.63,
-    "North Arm": -2.41,
-    "Outer Banks": -2.42,
-    "Southern Reach": -2.5
-   },
-   "figures": {
-    "cnt": {
-     "East Passage": 6.3,
-     "Harbour Entrance": 11.8,
-     "Inner Basin": 10.3,
-     "Kelp Bay": 66.8,
-     "Main Channel": 12.0,
-     "Marina Approach": 82.9,
-     "North Arm": 89.3,
-     "Outer Banks": 20.2,
-     "Southern Reach": 33.4
-    },
-    "mdt": {
-     "East Passage": 27.2,
-     "Harbour Entrance": 36.6,
-     "Inner Basin": 24.7,
-     "Kelp Bay": 39.6,
-     "Main Channel": 39.8,
-     "Marina Approach": 27.9,
-     "North Arm": 48.2,
-     "Outer Banks": 56.8,
-     "Southern Reach": 47.1
-    },
-    "mon": {
-     "East Passage": 525,
-     "Harbour Entrance": 351,
-     "Inner Basin": 268,
-     "Kelp Bay": 293,
-     "Main Channel": 528,
-     "Marina Approach": 698,
-     "North Arm": 346,
-     "Outer Banks": 664,
-     "Southern Reach": 608
-    },
-    "monw": {
-     "East Passage": 587,
-     "Harbour Entrance": 361,
-     "Inner Basin": 666,
-     "Kelp Bay": 787,
-     "Main Channel": 519,
-     "Marina Approach": 1153,
-     "North Arm": 339,
-     "Outer Banks": 628,
-     "Southern Reach": 561
-    },
-    "win": {
-     "East Passage": 74,
-     "Harbour Entrance": 480,
-     "Inner Basin": 255,
-     "Kelp Bay": 2543,
-     "Main Channel": 516,
-     "Marina Approach": 2442,
-     "North Arm": 3628,
-     "Outer Banks": 1141,
-     "Southern Reach": 1470
-    }
-   },
-   "inside": {
-    "cnt": 9,
-    "mdt": 0,
-    "mon": 1,
-    "monw": 1,
-    "win": 0
-   },
-   "rates": [
-    0.456,
-    0.646
-   ],
-   "score": 30
+ "flight route": {
+  "call": {
+   "Avon Lane": "weekly",
+   "Brannock Deep": "weekly",
+   "Carrick Inshore": "radar only",
+   "Dunmore Lane": "daily",
+   "Ellery Bank": "daily",
+   "Fenwick Shoal": "radar only",
+   "Glasson Outer": "weekly"
   },
-  "calibrated": {
-   "call": "Harbour Entrance and Inner Basin",
-   "combine": {
-    "East Passage": -0.22,
-    "Harbour Entrance": 0.9,
-    "Inner Basin": 0.97,
-    "Kelp Bay": -1.58,
-    "Main Channel": 0.59,
-    "Marina Approach": 0.3,
-    "North Arm": -0.49,
-    "Outer Banks": -1.07,
-    "Southern Reach": 0.42
-   },
-   "figures": {
-    "cnt": {
-     "East Passage": 6.3,
-     "Harbour Entrance": 11.8,
-     "Inner Basin": 10.3,
-     "Kelp Bay": 66.8,
-     "Main Channel": 12.0,
-     "Marina Approach": 82.9,
-     "North Arm": 89.3,
-     "Outer Banks": 20.2,
-     "Southern Reach": 33.4
-    },
-    "mdt": {
-     "East Passage": 27.2,
-     "Harbour Entrance": 65.0,
-     "Inner Basin": 232.4,
-     "Kelp Bay": 60.5,
-     "Main Channel": 39.8,
-     "Marina Approach": 262.5,
-     "North Arm": 216.4,
-     "Outer Banks": 125.1,
-     "Southern Reach": 345.8
-    },
-    "mon": {
-     "East Passage": 1447,
-     "Harbour Entrance": 1140,
-     "Inner Basin": 3806,
-     "Kelp Bay": 4083,
-     "Main Channel": 890,
-     "Marina Approach": 4823,
-     "North Arm": 502,
-     "Outer Banks": 3492,
-     "Southern Reach": 3245
-    },
-    "monw": {
-     "East Passage": 587,
-     "Harbour Entrance": 851,
-     "Inner Basin": 3042,
-     "Kelp Bay": 4197,
-     "Main Channel": 519,
-     "Marina Approach": 4038,
-     "North Arm": 339,
-     "Outer Banks": 628,
-     "Southern Reach": 561
-    },
-    "win": {
-     "East Passage": 74,
-     "Harbour Entrance": 840,
-     "Inner Basin": 2055,
-     "Kelp Bay": 3983,
-     "Main Channel": 516,
-     "Marina Approach": 20509,
-     "North Arm": 17310,
-     "Outer Banks": 2712,
-     "Southern Reach": 10831
-    }
-   },
-   "inside": {
-    "cnt": 9,
-    "mdt": 2,
-    "mon": 5,
-    "monw": 3,
-    "win": 2
-   },
-   "rates": [
-    0.456,
-    0.646
-   ],
-   "score": 30
+  "confirmed": {
+   "Avon Lane": 19,
+   "Brannock Deep": 10,
+   "Carrick Inshore": 14,
+   "Dunmore Lane": 25,
+   "Ellery Bank": 46,
+   "Fenwick Shoal": 5,
+   "Glasson Outer": 12
   },
-  "cutoff": {
-   "call": "Harbour Entrance and Inner Basin",
-   "combine": {
-    "East Passage": -0.67,
-    "Harbour Entrance": 1.1,
-    "Inner Basin": 1.58,
-    "Kelp Bay": -1.55,
-    "Main Channel": 0.38,
-    "Marina Approach": 0.95,
-    "North Arm": -1.26,
-    "Outer Banks": -1.63,
-    "Southern Reach": -0.94
-   },
-   "figures": {
-    "cnt": {
-     "East Passage": 6.3,
-     "Harbour Entrance": 11.8,
-     "Inner Basin": 10.3,
-     "Kelp Bay": 66.8,
-     "Main Channel": 12.0,
-     "Marina Approach": 82.9,
-     "North Arm": 89.3,
-     "Outer Banks": 20.2,
-     "Southern Reach": 33.4
-    },
-    "mdt": {
-     "East Passage": 27.2,
-     "Harbour Entrance": 75.6,
-     "Inner Basin": 214.5,
-     "Kelp Bay": 40.8,
-     "Main Channel": 39.8,
-     "Marina Approach": 306.4,
-     "North Arm": 149.9,
-     "Outer Banks": 171.6,
-     "Southern Reach": 246.5
-    },
-    "mon": {
-     "East Passage": 525,
-     "Harbour Entrance": 1366,
-     "Inner Basin": 4935,
-     "Kelp Bay": 5568,
-     "Main Channel": 528,
-     "Marina Approach": 6448,
-     "North Arm": 346,
-     "Outer Banks": 812,
-     "Southern Reach": 679
-    },
-    "monw": {
-     "East Passage": 587,
-     "Harbour Entrance": 1831,
-     "Inner Basin": 7153,
-     "Kelp Bay": 8382,
-     "Main Channel": 519,
-     "Marina Approach": 9743,
-     "North Arm": 339,
-     "Outer Banks": 1184,
-     "Southern Reach": 824
-    },
-    "win": {
-     "East Passage": 74,
-     "Harbour Entrance": 1561,
-     "Inner Basin": 696,
-     "Kelp Bay": 2543,
-     "Main Channel": 516,
-     "Marina Approach": 10403,
-     "North Arm": 7185,
-     "Outer Banks": 1141,
-     "Southern Reach": 8441
-    }
-   },
-   "inside": {
-    "cnt": 9,
-    "mdt": 3,
-    "mon": 2,
-    "monw": 1,
-    "win": 1
-   },
-   "rates": [
-    0.456,
-    0.646
-   ],
-   "score": 30
+  "flights": 313,
+  "outside 08 to 16": 199,
+  "raw share": {
+   "Avon Lane": 0.241,
+   "Brannock Deep": 0.556,
+   "Carrick Inshore": 0.241,
+   "Dunmore Lane": 0.532,
+   "Ellery Bank": 0.597,
+   "Fenwick Shoal": 0.385,
+   "Glasson Outer": 0.571
   },
-  "generous": {
-   "call": "Kelp Bay and North Arm",
-   "combine": {
-    "East Passage": 7.54,
-    "Harbour Entrance": 5.94,
-    "Inner Basin": 6.73,
-    "Kelp Bay": 19.61,
-    "Main Channel": 5.04,
-    "Marina Approach": 6.39,
-    "North Arm": 16.76,
-    "Outer Banks": 3.85,
-    "Southern Reach": 4.43
-   },
-   "figures": {
-    "cnt": {
-     "East Passage": 6.3,
-     "Harbour Entrance": 11.8,
-     "Inner Basin": 10.3,
-     "Kelp Bay": 66.8,
-     "Main Channel": 12.0,
-     "Marina Approach": 82.9,
-     "North Arm": 89.3,
-     "Outer Banks": 20.2,
-     "Southern Reach": 33.4
-    },
-    "mdt": {
-     "East Passage": 2009.5,
-     "Harbour Entrance": 635.1,
-     "Inner Basin": 694.7,
-     "Kelp Bay": 1809.9,
-     "Main Channel": 544.6,
-     "Marina Approach": 787.1,
-     "North Arm": 1726.5,
-     "Outer Banks": 682.3,
-     "Southern Reach": 742.7
-    },
-    "mon": {
-     "East Passage": 5120,
-     "Harbour Entrance": 3134,
-     "Inner Basin": 8032,
-     "Kelp Bay": 8329,
-     "Main Channel": 2546,
-     "Marina Approach": 10380,
-     "North Arm": 1640,
-     "Outer Banks": 7540,
-     "Southern Reach": 7360
-    },
-    "monw": {
-     "East Passage": 6332,
-     "Harbour Entrance": 4820,
-     "Inner Basin": 14238,
-     "Kelp Bay": 14767,
-     "Main Channel": 2911,
-     "Marina Approach": 17877,
-     "North Arm": 1759,
-     "Outer Banks": 9802,
-     "Southern Reach": 9672
-    },
-    "win": {
-     "East Passage": 3824,
-     "Harbour Entrance": 8112,
-     "Inner Basin": 6543,
-     "Kelp Bay": 93365,
-     "Main Channel": 6524,
-     "Marina Approach": 46084,
-     "North Arm": 91380,
-     "Outer Banks": 10118,
-     "Southern Reach": 19389
-    }
-   },
-   "inside": {
-    "cnt": 9,
-    "mdt": 0,
-    "mon": 0,
-    "monw": 0,
-    "win": 0
-   },
-   "rates": [
-    0.456,
-    0.646
-   ],
-   "score": 30
+  "same call": true,
+  "share": {
+   "Avon Lane": 0.363,
+   "Brannock Deep": 0.843,
+   "Carrick Inshore": 0.365,
+   "Dunmore Lane": 0.795,
+   "Ellery Bank": 0.897,
+   "Fenwick Shoal": 0.564,
+   "Glasson Outer": 0.878
   },
-  "hedge": {
-   "call": "Harbour Entrance and Main Channel",
-   "combine": {
-    "East Passage": -0.67,
-    "Harbour Entrance": 0.25,
-    "Inner Basin": -2.67,
-    "Kelp Bay": -2.49,
-    "Main Channel": 0.38,
-    "Marina Approach": -2.63,
-    "North Arm": -2.41,
-    "Outer Banks": -2.42,
-    "Southern Reach": -2.5
-   },
-   "figures": {
-    "cnt": {
-     "East Passage": 6.3,
-     "Harbour Entrance": 11.8,
-     "Inner Basin": 10.3,
-     "Kelp Bay": 66.8,
-     "Main Channel": 12.0,
-     "Marina Approach": 82.9,
-     "North Arm": 89.3,
-     "Outer Banks": 20.2,
-     "Southern Reach": 33.4
-    },
-    "mdt": {
-     "East Passage": 27.2,
-     "Harbour Entrance": 36.6,
-     "Inner Basin": 24.7,
-     "Kelp Bay": 39.6,
-     "Main Channel": 39.8,
-     "Marina Approach": 27.9,
-     "North Arm": 48.2,
-     "Outer Banks": 56.8,
-     "Southern Reach": 47.1
-    },
-    "mon": {
-     "East Passage": 525,
-     "Harbour Entrance": 351,
-     "Inner Basin": 268,
-     "Kelp Bay": 293,
-     "Main Channel": 528,
-     "Marina Approach": 698,
-     "North Arm": 346,
-     "Outer Banks": 664,
-     "Southern Reach": 608
-    },
-    "monw": {
-     "East Passage": 587,
-     "Harbour Entrance": 361,
-     "Inner Basin": 666,
-     "Kelp Bay": 787,
-     "Main Channel": 519,
-     "Marina Approach": 1153,
-     "North Arm": 339,
-     "Outer Banks": 628,
-     "Southern Reach": 561
-    },
-    "win": {
-     "East Passage": 74,
-     "Harbour Entrance": 480,
-     "Inner Basin": 255,
-     "Kelp Bay": 2543,
-     "Main Channel": 516,
-     "Marina Approach": 2442,
-     "North Arm": 3628,
-     "Outer Banks": 1141,
-     "Southern Reach": 1470
-    }
-   },
-   "inside": {
-    "cnt": 9,
-    "mdt": 0,
-    "mon": 1,
-    "monw": 1,
-    "win": 0
-   },
-   "rates": [
-    0.456,
-    0.646
-   ],
-   "score": 30
+  "totals": {
+   "Avon Lane": 82.8,
+   "Brannock Deep": 129.5,
+   "Carrick Inshore": 52.0,
+   "Dunmore Lane": 253.5,
+   "Ellery Bank": 408.4,
+   "Fenwick Shoal": 39.8,
+   "Glasson Outer": 134.5
   },
-  "k5": {
-   "call": "Harbour Entrance and Main Channel",
-   "combine": {
-    "East Passage": 0.51,
-    "Harbour Entrance": 0.63,
-    "Inner Basin": -0.56,
-    "Kelp Bay": -1.48,
-    "Main Channel": 0.6,
-    "Marina Approach": -0.19,
-    "North Arm": 0.3,
-    "Outer Banks": -0.63,
-    "Southern Reach": -0.31
-   },
-   "figures": {
-    "cnt": {
-     "East Passage": 6.3,
-     "Harbour Entrance": 11.8,
-     "Inner Basin": 10.3,
-     "Kelp Bay": 66.8,
-     "Main Channel": 12.0,
-     "Marina Approach": 82.9,
-     "North Arm": 89.3,
-     "Outer Banks": 20.2,
-     "Southern Reach": 33.4
-    },
-    "mdt": {
-     "East Passage": 300.5,
-     "Harbour Entrance": 80.4,
-     "Inner Basin": 203.1,
-     "Kelp Bay": 94.4,
-     "Main Channel": 44.6,
-     "Marina Approach": 241.4,
-     "North Arm": 287.1,
-     "Outer Banks": 148.2,
-     "Southern Reach": 226.1
-    },
-    "mon": {
-     "East Passage": 1251,
-     "Harbour Entrance": 491,
-     "Inner Basin": 1711,
-     "Kelp Bay": 2385,
-     "Main Channel": 854,
-     "Marina Approach": 2604,
-     "North Arm": 347,
-     "Outer Banks": 4377,
-     "Southern Reach": 4106
-    },
-    "monw": {
-     "East Passage": 2324,
-     "Harbour Entrance": 1058,
-     "Inner Basin": 3312,
-     "Kelp Bay": 4311,
-     "Main Channel": 1157,
-     "Marina Approach": 4191,
-     "North Arm": 354,
-     "Outer Banks": 5443,
-     "Southern Reach": 5091
-    },
-    "win": {
-     "East Passage": 996,
-     "Harbour Entrance": 1094,
-     "Inner Basin": 2112,
-     "Kelp Bay": 6102,
-     "Main Channel": 573,
-     "Marina Approach": 17425,
-     "North Arm": 21729,
-     "Outer Banks": 2565,
-     "Southern Reach": 6913
-    }
-   },
-   "inside": {
-    "cnt": 9,
-    "mdt": 2,
-    "mon": 1,
-    "monw": 9,
-    "win": 2
-   },
-   "rates": [
-    0.456,
-    0.646
-   ],
-   "score": 44
-  },
-  "one_fact_S1": {
-   "call": "Kelp Bay and North Arm",
-   "combine": {
-    "East Passage": 3.8,
-    "Harbour Entrance": 2.83,
-    "Inner Basin": 1.91,
-    "Kelp Bay": 9.47,
-    "Main Channel": 2.68,
-    "Marina Approach": 1.86,
-    "North Arm": 7.44,
-    "Outer Banks": 1.3,
-    "Southern Reach": 1.34
-   },
-   "figures": {
-    "cnt": {
-     "East Passage": 6.3,
-     "Harbour Entrance": 11.8,
-     "Inner Basin": 10.3,
-     "Kelp Bay": 66.8,
-     "Main Channel": 12.0,
-     "Marina Approach": 82.9,
-     "North Arm": 89.3,
-     "Outer Banks": 20.2,
-     "Southern Reach": 33.4
-    },
-    "mdt": {
-     "East Passage": 1099.1,
-     "Harbour Entrance": 342.2,
-     "Inner Basin": 364.2,
-     "Kelp Bay": 1003.5,
-     "Main Channel": 295.1,
-     "Marina Approach": 412.5,
-     "North Arm": 915.4,
-     "Outer Banks": 376.6,
-     "Southern Reach": 401.0
-    },
-    "mon": {
-     "East Passage": 3073,
-     "Harbour Entrance": 1214,
-     "Inner Basin": 3913,
-     "Kelp Bay": 4238,
-     "Main Channel": 1456,
-     "Marina Approach": 4925,
-     "North Arm": 540,
-     "Outer Banks": 5790,
-     "Southern Reach": 5407
-    },
-    "monw": {
-     "East Passage": 2324,
-     "Harbour Entrance": 1058,
-     "Inner Basin": 3312,
-     "Kelp Bay": 4311,
-     "Main Channel": 1157,
-     "Marina Approach": 4191,
-     "North Arm": 354,
-     "Outer Banks": 5443,
-     "Southern Reach": 5091
-    },
-    "win": {
-     "East Passage": 2403,
-     "Harbour Entrance": 4883,
-     "Inner Basin": 3453,
-     "Kelp Bay": 54880,
-     "Main Channel": 3509,
-     "Marina Approach": 24986,
-     "North Arm": 53310,
-     "Outer Banks": 5762,
-     "Southern Reach": 11446
-    }
-   },
-   "inside": {
-    "cnt": 9,
-    "mdt": 0,
-    "mon": 9,
-    "monw": 9,
-    "win": 1
-   },
-   "rates": [
-    0.456,
-    0.646
-   ],
-   "score": 58
-  },
-  "one_fact_S2": {
-   "call": "Harbour Entrance and North Arm",
-   "combine": {
-    "East Passage": 0.67,
-    "Harbour Entrance": 0.91,
-    "Inner Basin": 0.69,
-    "Kelp Bay": -0.06,
-    "Main Channel": 0.8,
-    "Marina Approach": -0.4,
-    "North Arm": 3.7,
-    "Outer Banks": -1.04,
-    "Southern Reach": -0.11
-   },
-   "figures": {
-    "cnt": {
-     "East Passage": 6.3,
-     "Harbour Entrance": 11.8,
-     "Inner Basin": 10.3,
-     "Kelp Bay": 66.8,
-     "Main Channel": 12.0,
-     "Marina Approach": 82.9,
-     "North Arm": 89.3,
-     "Outer Banks": 20.2,
-     "Southern Reach": 33.4
-    },
-    "mdt": {
-     "East Passage": 316.6,
-     "Harbour Entrance": 63.3,
-     "Inner Basin": 180.9,
-     "Kelp Bay": 188.6,
-     "Main Channel": 69.2,
-     "Marina Approach": 193.5,
-     "North Arm": 586.0,
-     "Outer Banks": 125.0,
-     "Southern Reach": 275.8
-    },
-    "mon": {
-     "East Passage": 1485,
-     "Harbour Entrance": 1176,
-     "Inner Basin": 3894,
-     "Kelp Bay": 4188,
-     "Main Channel": 901,
-     "Marina Approach": 4936,
-     "North Arm": 504,
-     "Outer Banks": 3582,
-     "Southern Reach": 3323
-    },
-    "monw": {
-     "East Passage": 587,
-     "Harbour Entrance": 915,
-     "Inner Basin": 3512,
-     "Kelp Bay": 4566,
-     "Main Channel": 519,
-     "Marina Approach": 4522,
-     "North Arm": 339,
-     "Outer Banks": 628,
-     "Southern Reach": 561
-    },
-    "win": {
-     "East Passage": 1013,
-     "Harbour Entrance": 811,
-     "Inner Basin": 1763,
-     "Kelp Bay": 12104,
-     "Main Channel": 886,
-     "Marina Approach": 14477,
-     "North Arm": 48179,
-     "Outer Banks": 2251,
-     "Southern Reach": 7992
-    }
-   },
-   "inside": {
-    "cnt": 9,
-    "mdt": 9,
-    "mon": 5,
-    "monw": 1,
-    "win": 9
-   },
-   "rates": [
-    0.456,
-    0.646
-   ],
-   "score": 58
-  },
-  "rigorous": {
-   "call": "Harbour Entrance and Main Channel",
-   "combine": {
-    "East Passage": -0.2,
-    "Harbour Entrance": 0.87,
-    "Inner Basin": 0.29,
-    "Kelp Bay": -1.8,
-    "Main Channel": 0.6,
-    "Marina Approach": -0.65,
-    "North Arm": -1.84,
-    "Outer Banks": -1.1,
-    "Southern Reach": -1.08
-   },
-   "figures": {
-    "cnt": {
-     "East Passage": 6.3,
-     "Harbour Entrance": 11.8,
-     "Inner Basin": 10.3,
-     "Kelp Bay": 66.8,
-     "Main Channel": 12.0,
-     "Marina Approach": 82.9,
-     "North Arm": 89.3,
-     "Outer Banks": 20.2,
-     "Southern Reach": 33.4
-    },
-    "mdt": {
-     "East Passage": 27.2,
-     "Harbour Entrance": 57.3,
-     "Inner Basin": 120.7,
-     "Kelp Bay": 40.2,
-     "Main Channel": 39.8,
-     "Marina Approach": 169.2,
-     "North Arm": 96.4,
-     "Outer Banks": 115.6,
-     "Southern Reach": 149.1
-    },
-    "mon": {
-     "East Passage": 1485,
-     "Harbour Entrance": 1176,
-     "Inner Basin": 3894,
-     "Kelp Bay": 4188,
-     "Main Channel": 901,
-     "Marina Approach": 4936,
-     "North Arm": 504,
-     "Outer Banks": 3582,
-     "Southern Reach": 3323
-    },
-    "monw": {
-     "East Passage": 587,
-     "Harbour Entrance": 915,
-     "Inner Basin": 3512,
-     "Kelp Bay": 4566,
-     "Main Channel": 519,
-     "Marina Approach": 4522,
-     "North Arm": 339,
-     "Outer Banks": 628,
-     "Southern Reach": 561
-    },
-    "win": {
-     "East Passage": 74,
-     "Harbour Entrance": 1071,
-     "Inner Basin": 473,
-     "Kelp Bay": 2543,
-     "Main Channel": 516,
-     "Marina Approach": 6667,
-     "North Arm": 6694,
-     "Outer Banks": 1141,
-     "Southern Reach": 5134
-    }
-   },
-   "inside": {
-    "cnt": 9,
-    "mdt": 2,
-    "mon": 5,
-    "monw": 1,
-    "win": 0
-   },
-   "rates": [
-    0.456,
-    0.646
-   ],
-   "score": 30
+  "verified": {
+   "Avon Lane": 79,
+   "Brannock Deep": 18,
+   "Carrick Inshore": 58,
+   "Dunmore Lane": 47,
+   "Ellery Bank": 77,
+   "Fenwick Shoal": 13,
+   "Glasson Outer": 21
   }
  },
- "slice": {
-  "fitted difference": 0.3335,
-  "maker difference": 0.0,
-  "nights": 3036,
-  "observed difference": 0.3636
+ "genuine share spread": {
+  "draws": 200,
+  "flights": {
+   "Avon Lane": 0.069,
+   "Brannock Deep": 0.191,
+   "Carrick Inshore": 0.088,
+   "Dunmore Lane": 0.107,
+   "Ellery Bank": 0.083,
+   "Fenwick Shoal": 0.208,
+   "Glasson Outer": 0.165
+  },
+  "joint": {
+   "Avon Lane": 0.05,
+   "Brannock Deep": 0.084,
+   "Carrick Inshore": 0.062,
+   "Dunmore Lane": 0.064,
+   "Ellery Bank": 0.054,
+   "Fenwick Shoal": 0.089,
+   "Glasson Outer": 0.078
+  },
+  "matching": {
+   "Avon Lane": 0.061,
+   "Brannock Deep": 0.094,
+   "Carrick Inshore": 0.07,
+   "Dunmore Lane": 0.067,
+   "Ellery Bank": 0.083,
+   "Fenwick Shoal": 0.09,
+   "Glasson Outer": 0.085
+  },
+  "seed": 1
  },
- "spells": 15896,
- "step 1 fit": {
-  "outage rate per lit year, beacon": 0.456,
-  "outage rate per lit year, buoy": 0.646,
-  "report chance per general passage": 0.0223,
-  "report chance per pilot passage": 0.2413,
-  "winter excess": 0.574
- },
- "step 2 fit": {
-  "Ketch Point battery-save median": 11.85,
-  "Ketch Point low lanterns": 38,
-  "Ketch Point restore median": 12.14,
-  "Swanwick battery-save median": 12.2,
-  "Swanwick low lanterns": 29,
-  "Swanwick restore median": 12.57,
-  "climate seasons": 62,
-  "lanterns whose dawn volts went under 12.30": 67
- },
- "steps": {
-  "cnt": {
-   "East Passage": {
-    "band": [
-     5.7,
-     6.7
-    ],
-    "earned": [
-     5.441666658591867,
-     6.872753598055091
-    ],
-    "golden": 6.3,
-    "raw": 6.284731353216896
-   },
-   "Harbour Entrance": {
-    "band": [
-     10.9,
-     12.5
-    ],
-    "earned": [
-     10.5908104867287,
-     12.702124821992616
-    ],
-    "golden": 11.8,
-    "raw": 11.806087427585581
-   },
-   "Inner Basin": {
-    "band": [
-     9.6,
-     10.9
-    ],
-    "earned": [
-     9.296106088275353,
-     11.169822905564375
-    ],
-    "golden": 10.3,
-    "raw": 10.279336869889153
-   },
-   "Kelp Bay": {
-    "band": [
-     62.6,
-     69.7
-    ],
-    "earned": [
-     60.63491690046523,
-     71.00983169984212
-    ],
-    "golden": 66.8,
-    "raw": 66.82880435156035
-   },
-   "Main Channel": {
-    "band": [
-     11.1,
-     12.7
-    ],
-    "earned": [
-     10.663941194342456,
-     12.962970415522008
-    ],
-    "golden": 12.0,
-    "raw": 11.996931247297635
-   },
-   "Marina Approach": {
-    "band": [
-     77.6,
-     86.8
-    ],
-    "earned": [
-     75.07796242212642,
-     88.71537859624775
-    ],
-    "golden": 82.9,
-    "raw": 82.94271622572599
-   },
-   "North Arm": {
-    "band": [
-     80.0,
-     93.8
-    ],
-    "earned": [
-     75.46059797410196,
-     96.03243891347863
-    ],
-    "golden": 89.3,
-    "raw": 89.29591628845918
-   },
-   "Outer Banks": {
-    "band": [
-     19.0,
-     21.2
-    ],
-    "earned": [
-     18.46177863981807,
-     21.534599137236913
-    ],
-    "golden": 20.2,
-    "raw": 20.247213886440854
-   },
-   "Southern Reach": {
-    "band": [
-     30.9,
-     35.2
-    ],
-    "earned": [
-     29.785904636545126,
-     36.03547156993223
-    ],
-    "golden": 33.4,
-    "raw": 33.40056367272131
-   }
+ "joint route": {
+  "call": {
+   "Avon Lane": "weekly",
+   "Brannock Deep": "weekly",
+   "Carrick Inshore": "radar only",
+   "Dunmore Lane": "daily",
+   "Ellery Bank": "daily",
+   "Fenwick Shoal": "radar only",
+   "Glasson Outer": "weekly"
   },
-  "mdt": {
-   "East Passage": {
-    "band": [
-     264.9,
-     353.1
-    ],
-    "earned": [
-     239.13750424611231,
-     371.261034691022
-    ],
-    "golden": 316.6,
-    "raw": 316.58440249411717
-   },
-   "Harbour Entrance": {
-    "band": [
-     53.2,
-     74.2
-    ],
-    "earned": [
-     48.24997502341538,
-     79.57820734068144
-    ],
-    "golden": 63.3,
-    "raw": 63.34413218094481
-   },
-   "Inner Basin": {
-    "band": [
-     163.8,
-     209.9
-    ],
-    "earned": [
-     155.24891256843387,
-     224.32398507376087
-    ],
-    "golden": 180.9,
-    "raw": 180.9293626883775
-   },
-   "Kelp Bay": {
-    "band": [
-     130.6,
-     214.6
-    ],
-    "earned": [
-     101.64577138916307,
-     227.47786288254093
-    ],
-    "golden": 188.6,
-    "raw": 188.6402191364385
-   },
-   "Main Channel": {
-    "band": [
-     57.3,
-     82.4
-    ],
-    "earned": [
-     51.49599533792624,
-     88.86155966527646
-    ],
-    "golden": 69.2,
-    "raw": 69.1790143488003
-   },
-   "Marina Approach": {
-    "band": [
-     180.4,
-     206.4
-    ],
-    "earned": [
-     173.94335408390933,
-     212.74914717252216
-    ],
-    "golden": 193.5,
-    "raw": 193.48452041897093
-   },
-   "North Arm": {
-    "band": [
-     541.0,
-     631.2
-    ],
-    "earned": [
-     518.54728014848,
-     653.7706988434193
-    ],
-    "golden": 586.0,
-    "raw": 585.98973856764
-   },
-   "Outer Banks": {
-    "band": [
-     117.8,
-     133.1
-    ],
-    "earned": [
-     114.24043002445279,
-     137.09560341439948
-    ],
-    "golden": 125.0,
-    "raw": 124.96777108244369
-   },
-   "Southern Reach": {
-    "band": [
-     254.8,
-     295.5
-    ],
-    "earned": [
-     244.46671958075473,
-     305.25002685501124
-    ],
-    "golden": 275.8,
-    "raw": 275.7564626142897
-   }
-  },
-  "mon": {
-   "East Passage": {
-    "band": [
-     2741,
-     3743
-    ],
-    "earned": [
-     2576.1680493433532,
-     4077.10944403943
-    ],
-    "golden": 3073,
-    "raw": 3073.2502724447777
-   },
-   "Harbour Entrance": {
-    "band": [
-     1019,
-     1364
-    ],
-    "earned": [
-     922.968980151104,
-     1438.406534190085
-    ],
-    "golden": 1214,
-    "raw": 1213.9363026285598
-   },
-   "Inner Basin": {
-    "band": [
-     3645,
-     4322
-    ],
-    "earned": [
-     3510.875911694554,
-     4524.823863500027
-    ],
-    "golden": 3913,
-    "raw": 3913.3736334423147
-   },
-   "Kelp Bay": {
-    "band": [
-     3995,
-     4552
-    ],
-    "earned": [
-     3874.5141911140145,
-     4707.950758281189
-    ],
-    "golden": 4238,
-    "raw": 4238.482657870847
-   },
-   "Main Channel": {
-    "band": [
-     1200,
-     1897
-    ],
-    "earned": [
-     1071.9500135571077,
-     2117.227698586133
-    ],
-    "golden": 1456,
-    "raw": 1456.1364364838073
-   },
-   "Marina Approach": {
-    "band": [
-     4653,
-     5292
-    ],
-    "earned": [
-     4517.852897900673,
-     5474.672242790359
-    ],
-    "golden": 4925,
-    "raw": 4924.693632013605
-   },
-   "North Arm": {
-    "band": [
-     276,
-     868
-    ],
-    "earned": [
-     145.69731648574526,
-     1031.1140542047967
-    ],
-    "golden": 540,
-    "raw": 539.5917372881414
-   },
-   "Outer Banks": {
-    "band": [
-     5453,
-     6421
-    ],
-    "earned": [
-     5285.058851754687,
-     6734.908852602721
-    ],
-    "golden": 5790,
-    "raw": 5790.445978652981
-   },
-   "Southern Reach": {
-    "band": [
-     5045,
-     6083
-    ],
-    "earned": [
-     4864.364569219305,
-     6420.399961580142
-    ],
-    "golden": 5407,
-    "raw": 5407.118321214887
-   }
-  },
-  "monw": {
-   "East Passage": {
-    "band": [
-     2109,
-     2493
-    ],
-    "earned": [
-     2002.2784565212523,
-     2577.175182005778
-    ],
-    "golden": 2324,
-    "raw": 2324.233159883288
-   },
-   "Harbour Entrance": {
-    "band": [
-     973,
-     1136
-    ],
-    "earned": [
-     931.2518981074477,
-     1174.8557553925161
-    ],
-    "golden": 1058,
-    "raw": 1058.1001299201157
-   },
-   "Inner Basin": {
-    "band": [
-     3191,
-     3412
-    ],
-    "earned": [
-     3131.7615408679703,
-     3444.539993786293
-    ],
-    "golden": 3312,
-    "raw": 3312.344135825494
-   },
-   "Kelp Bay": {
-    "band": [
-     4181,
-     4441
-    ],
-    "earned": [
-     4125.87416345587,
-     4475.7192980516775
-    ],
-    "golden": 4311,
-    "raw": 4311.143047226423
-   },
-   "Main Channel": {
-    "band": [
-     1123,
-     1212
-    ],
-    "earned": [
-     1122.22048808204,
-     1239.3063163035952
-    ],
-    "golden": 1157,
-    "raw": 1156.9283382289073
-   },
-   "Marina Approach": {
-    "band": [
-     3966,
-     4410
-    ],
-    "earned": [
-     3854.488969268729,
-     4518.800153488199
-    ],
-    "golden": 4191,
-    "raw": 4191.351722738356
-   },
-   "North Arm": {
-    "band": [
-     335,
-     365
-    ],
-    "earned": [
-     326.13364319709086,
-     365.0126196832652
-    ],
-    "golden": 354,
-    "raw": 354.3811841585099
-   },
-   "Outer Banks": {
-    "band": [
-     5280,
-     5606
-    ],
-    "earned": [
-     5279.00120433749,
-     5606.035090942364
-    ],
-    "golden": 5443,
-    "raw": 5442.752515478023
-   },
-   "Southern Reach": {
-    "band": [
-     4938,
-     5487
-    ],
-    "earned": [
-     4883.512925660063,
-     5684.822778850195
-    ],
-    "golden": 5091,
-    "raw": 5090.963081660733
-   }
-  },
-  "win": {
-   "East Passage": {
-    "band": [
-     836,
-     1138
-    ],
-    "earned": [
-     748.872501841198,
-     1200.1300271541916
-    ],
-    "golden": 1013,
-    "raw": 1012.6316134846554
-   },
-   "Harbour Entrance": {
-    "band": [
-     673,
-     963
-    ],
-    "earned": [
-     605.2812870134529,
-     1037.7215694391111
-    ],
-    "golden": 811,
-    "raw": 811.2058747684227
-   },
-   "Inner Basin": {
-    "band": [
-     1615,
-     2024
-    ],
-    "earned": [
-     1541.6359329478241,
-     2153.759058485529
-    ],
-    "golden": 1763,
-    "raw": 1763.1129794890855
-   },
-   "Kelp Bay": {
-    "band": [
-     8496,
-     13699
-    ],
-    "earned": [
-     6692.398674441971,
-     14494.930828439276
-    ],
-    "golden": 12104,
-    "raw": 12104.382625851562
-   },
-   "Main Channel": {
-    "band": [
-     740,
-     1047
-    ],
-    "earned": [
-     667.6947167000192,
-     1126.4269479443933
-    ],
-    "golden": 886,
-    "raw": 886.4139653964734
-   },
-   "Marina Approach": {
-    "band": [
-     13582,
-     15387
-    ],
-    "earned": [
-     13135.823665370328,
-     15840.833598027455
-    ],
-    "golden": 14477,
-    "raw": 14476.756608144851
-   },
-   "North Arm": {
-    "band": [
-     44508,
-     51951
-    ],
-    "earned": [
-     42673.000503701696,
-     53836.780623191924
-    ],
-    "golden": 48179,
-    "raw": 48179.26741411498
-   },
-   "Outer Banks": {
-    "band": [
-     2138,
-     2369
-    ],
-    "earned": [
-     2081.9286129929387,
-     2427.1659696536317
-    ],
-    "golden": 2251,
-    "raw": 2251.1323335027096
-   },
-   "Southern Reach": {
-    "band": [
-     7495,
-     8399
-    ],
-    "earned": [
-     7247.216059262851,
-     8602.370362226546
-    ],
-    "golden": 7992,
-    "raw": 7991.912350645551
-   }
-  }
- },
- "steps left out": {
-  "all three left out": {
-   "call": "Harbour Entrance and Main Channel",
-   "combine": {
-    "East Passage": -0.71,
-    "Harbour Entrance": 0.3,
-    "Inner Basin": -2.67,
-    "Kelp Bay": -2.5,
-    "Main Channel": 0.4,
-    "Marina Approach": -2.67,
-    "North Arm": -2.46,
-    "Outer Banks": -2.46,
-    "Southern Reach": -2.51
-   },
-   "score": 10
-  },
-  "step 1 left out": {
-   "call": "Harbour Entrance and Main Channel",
-   "combine": {
-    "East Passage": 0.56,
-    "Harbour Entrance": 0.75,
-    "Inner Basin": -0.33,
-    "Kelp Bay": -1.8,
-    "Main Channel": 0.92,
-    "Marina Approach": -2.1,
-    "North Arm": -2.39,
-    "Outer Banks": -0.77,
-    "Southern Reach": -1.39
-   },
-   "score": 58
-  },
-  "step 2 left out": {
-   "call": "Main Channel and North Arm",
-   "combine": {
-    "East Passage": 0.21,
-    "Harbour Entrance": 0.43,
-    "Inner Basin": -1.64,
-    "Kelp Bay": -0.74,
-    "Main Channel": 0.58,
-    "Marina Approach": -0.92,
-    "North Arm": 3.68,
-    "Outer Banks": -1.98,
-    "Southern Reach": -0.73
-   },
-   "score": 58
-  },
-  "step 3 left out": {
-   "call": "Main Channel and North Arm",
-   "combine": {
-    "East Passage": 0.93,
-    "Harbour Entrance": 1.01,
-    "Inner Basin": 0.67,
-    "Kelp Bay": -0.11,
-    "Main Channel": 1.16,
-    "Marina Approach": -0.68,
-    "North Arm": 3.16,
-    "Outer Banks": -0.42,
-    "Southern Reach": 0.29
-   },
-   "score": 65
-  },
-  "steps 1 and 2 left out": {
-   "call": "Harbour Entrance and Main Channel",
-   "combine": {
-    "East Passage": -0.67,
-    "Harbour Entrance": 0.25,
-    "Inner Basin": -2.67,
-    "Kelp Bay": -2.49,
-    "Main Channel": 0.38,
-    "Marina Approach": -2.63,
-    "North Arm": -2.41,
-    "Outer Banks": -2.42,
-    "Southern Reach": -2.5
-   },
-   "score": 30
-  },
-  "steps 1 and 3 left out": {
-   "call": "Harbour Entrance and Main Channel",
-   "combine": {
-    "East Passage": 0.52,
-    "Harbour Entrance": 0.8,
-    "Inner Basin": -0.33,
-    "Kelp Bay": -1.81,
-    "Main Channel": 0.94,
-    "Marina Approach": -2.14,
-    "North Arm": -2.43,
-    "Outer Banks": -0.82,
-    "Southern Reach": -1.4
-   },
-   "score": 38
-  },
-  "steps 2 and 3 left out": {
-   "call": "Main Channel and North Arm",
-   "combine": {
-    "East Passage": -0.29,
-    "Harbour Entrance": 0.51,
-    "Inner Basin": -1.67,
-    "Kelp Bay": -0.8,
-    "Main Channel": 0.62,
-    "Marina Approach": -1.21,
-    "North Arm": 3.14,
-    "Outer Banks": -2.07,
-    "Southern Reach": -0.82
-   },
-   "score": 38
-  }
- },
- "targets": {
-  "East Passage": 1.0,
-  "Harbour Entrance": 0.2,
-  "Inner Basin": 3.0,
-  "Kelp Bay": 3.0,
-  "Main Channel": 0.2,
-  "Marina Approach": 3.0,
-  "North Arm": 3.0,
-  "Outer Banks": 3.0,
-  "Southern Reach": 3.0
- },
- "tests": {
-  "S1": {
-   "each fitted rate at either end of its 90 per cent interval": 2.92,
-   "fit on 2019-10 to 2025-09 only": 0.65,
-   "fit on 2021-10 to 2027-09 only": 0.66,
-   "no winter excess (pooled)": 421.04,
-   "one report chance for pilots and other traffic (pooled)": 59.65,
-   "outage rate with a Category 3 factor (freer)": 0.01,
-   "repair waits from the last 3 years": 1.59,
-   "repaired-on-the-spot share from the last 3 years": 0.01,
-   "the chance per passage with a district factor (fitted within each district)": 3.54,
-   "traffic from the last 24 months": 3.1,
-   "traffic from the last 36 months": 4.2,
-   "traffic from the last 6 months": 15.14,
-   "traffic from the last 96 months": 21.95,
-   "winter excess peaking 15 nights earlier": 21.42,
-   "winter excess peaking 15 nights later": 32.64
-  },
-  "S2": {
-   "battery-save pair fitted on LIT nights only, dusk under 12.70 V": 1.11,
-   "battery-save pair fitted on LIT nights only, dusk under 12.75 V": 1.08,
-   "battery-save pair on a 0.02 V grid": 31.17,
-   "capacity falling in a straight line": 4.04,
-   "capacity from a straight line in the log of the overnight drop": 7.09,
-   "climate seasons other than the station's full record": null,
-   "each district's battery-save hours at either end of its 90 per cent interval": 2.71,
-   "full nights cut at 12.75 and 12.40 V": 0.66,
-   "lanterns never under 12.30 V at their depot's median fitted pair": null,
-   "one yield per watt of panel rating for the fleet": 3.55,
-   "the record's own level of battery-save hours carried forward": 13.85,
-   "yield as the median ratio of the day's charge to its exposure": 0.21,
-   "yield from days that could not have passed 12.65 V": 0.9,
-   "yield on days chosen by their own next dusk under 12.65 V": 9.19
-  },
-  "admitted": {
-   "battery-save pair fitted on LIT nights only, dusk under 12.70 V": true,
-   "battery-save pair fitted on LIT nights only, dusk under 12.75 V": true,
-   "battery-save pair on a 0.02 V grid": false,
-   "capacity falling in a straight line": false,
-   "capacity from a straight line in the log of the overnight drop": false,
-   "climate seasons other than the station's full record": false,
-   "each district's battery-save hours at either end of its 90 per cent interval": true,
-   "each fitted rate at either end of its 90 per cent interval": true,
-   "fit on 2019-10 to 2025-09 only": true,
-   "fit on 2021-10 to 2027-09 only": true,
-   "full nights cut at 12.75 and 12.40 V": true,
-   "lanterns never under 12.30 V at their depot's median fitted pair": true,
-   "no winter excess (pooled)": false,
-   "one report chance for pilots and other traffic (pooled)": false,
-   "one yield per watt of panel rating for the fleet": false,
-   "outage rate with a Category 3 factor (freer)": true,
-   "repair waits from the last 3 years": true,
-   "repaired-on-the-spot share from the last 3 years": true,
-   "the chance per passage with a district factor (fitted within each district)": true,
-   "the record's own level of battery-save hours carried forward": false,
-   "traffic from the last 24 months": false,
-   "traffic from the last 36 months": false,
-   "traffic from the last 6 months": false,
-   "traffic from the last 96 months": false,
-   "winter excess peaking 15 nights earlier": false,
-   "winter excess peaking 15 nights later": false,
-   "yield as the median ratio of the day's charge to its exposure": true,
-   "yield from days that could not have passed 12.65 V": true,
-   "yield on days chosen by their own next dusk under 12.65 V": false
-  }
- },
- "unmonitored lights": 586,
- "v6": {
-  "both hard steps lost": 30,
-  "golden": 100,
-  "one hard step lost": 58
- },
- "valid routes": {
-  "cnt": {
-   "simple, lit nights, whole record": {
-    "figures": {
-     "East Passage": 6.0,
-     "Harbour Entrance": 11.3,
-     "Inner Basin": 9.9,
-     "Kelp Bay": 64.2,
-     "Main Channel": 11.5,
-     "Marina Approach": 79.6,
-     "North Arm": 85.7,
-     "Outer Banks": 19.5,
-     "Southern Reach": 32.1
-    },
-    "inside": 9
-   },
-   "the count on the nights a light is lit": {
-    "figures": {
-     "East Passage": 6.0,
-     "Harbour Entrance": 11.7,
-     "Inner Basin": 10.1,
-     "Kelp Bay": 65.2,
-     "Main Channel": 11.9,
-     "Marina Approach": 80.8,
-     "North Arm": 82.4,
-     "Outer Banks": 19.9,
-     "Southern Reach": 32.1
-    },
-    "inside": 9
-   },
-   "the joint fit on 2021-10 to 2027-09 only": {
-    "figures": {
-     "East Passage": 6.2,
-     "Harbour Entrance": 11.7,
-     "Inner Basin": 10.3,
-     "Kelp Bay": 66.6,
-     "Main Channel": 11.9,
-     "Marina Approach": 82.5,
-     "North Arm": 89.0,
-     "Outer Banks": 20.2,
-     "Southern Reach": 33.1
-    },
-    "inside": 9
-   }
-  },
-  "mdt": {
-   "the golden's joint fit, traffic 12 months, waits from 3 years": {
-    "figures": {
-     "East Passage": 316.2,
-     "Harbour Entrance": 62.9,
-     "Inner Basin": 180.3,
-     "Kelp Bay": 188.6,
-     "Main Channel": 68.7,
-     "Marina Approach": 193.1,
-     "North Arm": 585.3,
-     "Outer Banks": 125.6,
-     "Southern Reach": 277.8
-    },
-    "inside": 9
-   },
-   "the joint fit on 2021-10 to 2027-09 only, traffic 12 months": {
-    "figures": {
-     "East Passage": 308.0,
-     "Harbour Entrance": 61.8,
-     "Inner Basin": 177.2,
-     "Kelp Bay": 184.0,
-     "Main Channel": 67.4,
-     "Marina Approach": 189.9,
-     "North Arm": 573.4,
-     "Outer Banks": 123.1,
-     "Southern Reach": 271.3
-    },
-    "inside": 9
-   }
-  },
-  "mon": {
-   "cut (12.7, 12.32), exp, yield ceiling 12.65, step 0.01, fitted": {
-    "figures": {
-     "East Passage": 3073,
-     "Harbour Entrance": 1163,
-     "Inner Basin": 3899,
-     "Kelp Bay": 4261,
-     "Main Channel": 1401,
-     "Marina Approach": 4954,
-     "North Arm": 523,
-     "Outer Banks": 5779,
-     "Southern Reach": 5501
-    },
-    "inside": 9
-   },
-   "cut (12.75, 12.4), exp, yield ceiling 12.72, step 0.01, fitted": {
-    "figures": {
-     "East Passage": 3089,
-     "Harbour Entrance": 1215,
-     "Inner Basin": 4029,
-     "Kelp Bay": 4283,
-     "Main Channel": 1468,
-     "Marina Approach": 4999,
-     "North Arm": 546,
-     "Outer Banks": 5815,
-     "Southern Reach": 5425
-    },
-    "inside": 9
-   }
-  },
-  "monw": {
-   "cut (12.75, 12.4), exp, yield ceiling 12.72, step 0.01, fitted pair": {
-    "figures": {
-     "East Passage": 2353,
-     "Harbour Entrance": 1058,
-     "Inner Basin": 3318,
-     "Kelp Bay": 4311,
-     "Main Channel": 1157,
-     "Marina Approach": 4191,
-     "North Arm": 354,
-     "Outer Banks": 5443,
-     "Southern Reach": 5091
-    },
-    "inside": 9
-   }
-  },
-  "rates": {
-   "simple, all nights, whole record": [
-    0.437,
-    0.616
+  "law range": {
+   "Avon Lane": [
+    0.427,
+    0.429
    ],
-   "simple, lit nights, whole record": [
-    0.438,
-    0.62
-   ],
-   "the joint fit on 2021-10 to 2027-09 only": [
-    0.461,
-    0.638
+   "Brannock Deep": [
+    0.677,
+    0.68
    ]
   },
-  "win": {
-   "a Category 3 factor on the outage rate": {
-    "figures": {
-     "East Passage": 1014,
-     "Harbour Entrance": 811,
-     "Inner Basin": 1763,
-     "Kelp Bay": 12104,
-     "Main Channel": 886,
-     "Marina Approach": 14476,
-     "North Arm": 48167,
-     "Outer Banks": 2251,
-     "Southern Reach": 7991
-    },
-    "inside": 9
-   },
-   "the joint fit on 2021-10 to 2027-09 only": {
-    "figures": {
-     "East Passage": 982,
-     "Harbour Entrance": 790,
-     "Inner Basin": 1731,
-     "Kelp Bay": 11827,
-     "Main Channel": 865,
-     "Marina Approach": 14231,
-     "North Arm": 47116,
-     "Outer Banks": 2220,
-     "Southern Reach": 7883
-    },
-    "inside": 9
+  "night rate": 0.905,
+  "same call": true,
+  "share": {
+   "Avon Lane": 0.427,
+   "Brannock Deep": 0.678,
+   "Carrick Inshore": 0.4,
+   "Dunmore Lane": 0.629,
+   "Ellery Bank": 0.909,
+   "Fenwick Shoal": 0.447,
+   "Glasson Outer": 0.647
+  },
+  "totals": {
+   "Avon Lane": 97.4,
+   "Brannock Deep": 104.1,
+   "Carrick Inshore": 57.0,
+   "Dunmore Lane": 200.5,
+   "Ellery Bank": 413.7,
+   "Fenwick Shoal": 31.5,
+   "Glasson Outer": 99.1
+  }
+ },
+ "lattice calls": {
+  "S1": {
+   "Avon Lane": "radar only",
+   "Brannock Deep": "radar only",
+   "Carrick Inshore": "radar only",
+   "Dunmore Lane": "weekly",
+   "Ellery Bank": "daily",
+   "Fenwick Shoal": "radar only",
+   "Glasson Outer": "radar only"
+  },
+  "S1+S2": {
+   "Avon Lane": "radar only",
+   "Brannock Deep": "radar only",
+   "Carrick Inshore": "radar only",
+   "Dunmore Lane": "weekly",
+   "Ellery Bank": "daily",
+   "Fenwick Shoal": "radar only",
+   "Glasson Outer": "radar only"
+  },
+  "S2": {
+   "Avon Lane": "weekly",
+   "Brannock Deep": "radar only",
+   "Carrick Inshore": "radar only",
+   "Dunmore Lane": "weekly",
+   "Ellery Bank": "daily",
+   "Fenwick Shoal": "radar only",
+   "Glasson Outer": "radar only"
+  }
+ },
+ "lattice moved": {
+  "S1": {
+   "Avon Lane": "radar only",
+   "Brannock Deep": "radar only",
+   "Dunmore Lane": "weekly",
+   "Glasson Outer": "radar only"
+  },
+  "S1+S2": {
+   "Avon Lane": "radar only",
+   "Brannock Deep": "radar only",
+   "Dunmore Lane": "weekly",
+   "Glasson Outer": "radar only"
+  },
+  "S2": {
+   "Brannock Deep": "radar only",
+   "Dunmore Lane": "weekly",
+   "Glasson Outer": "radar only"
+  }
+ },
+ "lattice totals": {
+  "S1": {
+   "Avon Lane": 66.2,
+   "Brannock Deep": 62.8,
+   "Carrick Inshore": 41.5,
+   "Dunmore Lane": 122.6,
+   "Ellery Bank": 259.5,
+   "Fenwick Shoal": 17.1,
+   "Glasson Outer": 56.8
+  },
+  "S1+S2": {
+   "Avon Lane": 60.4,
+   "Brannock Deep": 41.0,
+   "Carrick Inshore": 34.1,
+   "Dunmore Lane": 91.0,
+   "Ellery Bank": 170.2,
+   "Fenwick Shoal": 13.2,
+   "Glasson Outer": 39.6
+  },
+  "S2": {
+   "Avon Lane": 89.2,
+   "Brannock Deep": 64.0,
+   "Carrick Inshore": 51.0,
+   "Dunmore Lane": 138.2,
+   "Ellery Bank": 265.7,
+   "Fenwick Shoal": 20.3,
+   "Glasson Outer": 62.0
+  }
+ },
+ "naming per sector": {
+  "Fenwick Shoal named of confirmed": [
+   1,
+   5
+  ],
+  "Fenwick Shoal shown": 1.26,
+  "chi-square": 8.76,
+  "df": 6,
+  "genuine share": {
+   "Avon Lane": 0.557,
+   "Brannock Deep": 0.625,
+   "Carrick Inshore": 0.295,
+   "Dunmore Lane": 0.485,
+   "Ellery Bank": 0.92,
+   "Fenwick Shoal": 1.255,
+   "Glasson Outer": 0.703
+  },
+  "p": 0.19,
+  "pooled rate": 0.566,
+  "rate": {
+   "Avon Lane": 0.436,
+   "Brannock Deep": 0.578,
+   "Carrick Inshore": 0.834,
+   "Dunmore Lane": 0.682,
+   "Ellery Bank": 0.548,
+   "Fenwick Shoal": 0.168,
+   "Glasson Outer": 0.467
+  }
+ },
+ "nearest": {
+  "Avon Lane": {
+   "distance": 22.9,
+   "line": 75.0,
+   "spreads": 3.2
+  },
+  "Brannock Deep": {
+   "distance": 23.0,
+   "line": 75.0,
+   "spreads": 2.3
+  },
+  "Carrick Inshore": {
+   "distance": -13.1,
+   "line": 75.0,
+   "spreads": 2.1
+  },
+  "Dunmore Lane": {
+   "distance": 36.1,
+   "line": 150.0,
+   "spreads": 2.2
+  },
+  "Ellery Bank": {
+   "distance": 255.1,
+   "line": 150.0,
+   "spreads": 6.2
+  },
+  "Fenwick Shoal": {
+   "distance": -48.6,
+   "line": 75.0,
+   "spreads": 19.4
+  },
+  "Glasson Outer": {
+   "distance": 13.9,
+   "line": 75.0,
+   "spreads": 1.5
+  }
+ },
+ "offset rows": 310,
+ "over sides": {
+  "S1": {
+   "Avon Lane": 175.9,
+   "Brannock Deep": 181.8,
+   "Carrick Inshore": 111.8,
+   "Dunmore Lane": 339.9,
+   "Ellery Bank": 750.2,
+   "Fenwick Shoal": 48.5,
+   "Glasson Outer": 165.0
+  },
+  "S2": {
+   "Avon Lane": 136.0,
+   "Brannock Deep": 99.2,
+   "Carrick Inshore": 81.7,
+   "Dunmore Lane": 214.7,
+   "Ellery Bank": 407.8,
+   "Fenwick Shoal": 27.9,
+   "Glasson Outer": 92.8
+  }
+ },
+ "perturbations": [
+  {
+   "answer": [
+    "Avon Lane: weekly",
+    "Brannock Deep: weekly",
+    "Carrick Inshore: radar only",
+    "Dunmore Lane: daily",
+    "Ellery Bank: daily",
+    "Fenwick Shoal: radar only",
+    "Glasson Outer: weekly"
+   ],
+   "input": "attribution share -10%",
+   "totals": {
+    "Avon Lane": 108.7,
+    "Brannock Deep": 108.9,
+    "Carrick Inshore": 68.8,
+    "Dunmore Lane": 206.8,
+    "Ellery Bank": 450.2,
+    "Fenwick Shoal": 29.3,
+    "Glasson Outer": 98.8
+   }
+  },
+  {
+   "answer": [
+    "Avon Lane: weekly",
+    "Brannock Deep: weekly",
+    "Carrick Inshore: radar only",
+    "Dunmore Lane: daily",
+    "Ellery Bank: daily",
+    "Fenwick Shoal: radar only",
+    "Glasson Outer: weekly"
+   ],
+   "input": "attribution share +10%",
+   "totals": {
+    "Avon Lane": 89.0,
+    "Brannock Deep": 89.1,
+    "Carrick Inshore": 56.3,
+    "Dunmore Lane": 169.2,
+    "Ellery Bank": 368.3,
+    "Fenwick Shoal": 24.0,
+    "Glasson Outer": 80.9
+   }
+  },
+  {
+   "answer": [
+    "Avon Lane: weekly",
+    "Brannock Deep: weekly",
+    "Carrick Inshore: radar only",
+    "Dunmore Lane: daily",
+    "Ellery Bank: daily",
+    "Fenwick Shoal: radar only",
+    "Glasson Outer: weekly"
+   ],
+   "input": "radar's catch -5%",
+   "totals": {
+    "Avon Lane": 103.0,
+    "Brannock Deep": 103.2,
+    "Carrick Inshore": 65.1,
+    "Dunmore Lane": 195.9,
+    "Ellery Bank": 426.5,
+    "Fenwick Shoal": 27.7,
+    "Glasson Outer": 93.6
+   }
+  },
+  {
+   "answer": [
+    "Avon Lane: weekly",
+    "Brannock Deep: weekly",
+    "Carrick Inshore: radar only",
+    "Dunmore Lane: daily",
+    "Ellery Bank: daily",
+    "Fenwick Shoal: radar only",
+    "Glasson Outer: weekly"
+   ],
+   "input": "radar's catch +5%",
+   "totals": {
+    "Avon Lane": 93.2,
+    "Brannock Deep": 93.4,
+    "Carrick Inshore": 58.9,
+    "Dunmore Lane": 177.2,
+    "Ellery Bank": 385.8,
+    "Fenwick Shoal": 25.1,
+    "Glasson Outer": 84.7
+   }
+  },
+  {
+   "answer": [
+    "Avon Lane: weekly",
+    "Brannock Deep: weekly",
+    "Carrick Inshore: radar only",
+    "Dunmore Lane: daily",
+    "Ellery Bank: daily",
+    "Fenwick Shoal: radar only",
+    "Glasson Outer: weekly"
+   ],
+   "input": "2027 transits -3%",
+   "totals": {
+    "Avon Lane": 94.9,
+    "Brannock Deep": 95.1,
+    "Carrick Inshore": 60.0,
+    "Dunmore Lane": 180.5,
+    "Ellery Bank": 393.0,
+    "Fenwick Shoal": 25.6,
+    "Glasson Outer": 86.3
+   }
+  },
+  {
+   "answer": [
+    "Avon Lane: weekly",
+    "Brannock Deep: weekly",
+    "Carrick Inshore: radar only",
+    "Dunmore Lane: daily",
+    "Ellery Bank: daily",
+    "Fenwick Shoal: radar only",
+    "Glasson Outer: weekly"
+   ],
+   "input": "2027 transits +3%",
+   "totals": {
+    "Avon Lane": 100.8,
+    "Brannock Deep": 101.0,
+    "Carrick Inshore": 63.7,
+    "Dunmore Lane": 191.7,
+    "Ellery Bank": 417.3,
+    "Fenwick Shoal": 27.1,
+    "Glasson Outer": 91.6
    }
   }
+ ],
+ "prices": {
+  "both hard steps lost": 30,
+  "calibrated": 30,
+  "cutoff": 30,
+  "generous": 44,
+  "golden": 100,
+  "hedge": 30,
+  "one hard step lost": 58,
+  "reflex": 30,
+  "rigorous": 30
  },
- "variants": 3173,
- "wrong counts": {
-  "last year's logged outages": {
-   "East Passage": 3.0,
-   "Harbour Entrance": 14.0,
-   "Inner Basin": 10.0,
-   "Kelp Bay": 65.0,
-   "Main Channel": 13.0,
-   "Marina Approach": 71.0,
-   "North Arm": 82.0,
-   "Outer Banks": 18.0,
-   "Southern Reach": 32.0
+ "run route calls": {
+  "calibrated": {
+   "Avon Lane": "radar only",
+   "Brannock Deep": "radar only",
+   "Carrick Inshore": "radar only",
+   "Dunmore Lane": "weekly",
+   "Ellery Bank": "daily",
+   "Fenwick Shoal": "radar only",
+   "Glasson Outer": "radar only"
   },
-  "the record's logged outages a year": {
-   "East Passage": 5.9,
-   "Harbour Entrance": 11.9,
-   "Inner Basin": 8.6,
-   "Kelp Bay": 66.0,
-   "Main Channel": 11.9,
-   "Marina Approach": 81.0,
-   "North Arm": 82.3,
-   "Outer Banks": 24.2,
-   "Southern Reach": 29.2
+  "calibrated:Weibull lifetime": {
+   "Avon Lane": "radar only",
+   "Brannock Deep": "radar only",
+   "Carrick Inshore": "radar only",
+   "Dunmore Lane": "weekly",
+   "Ellery Bank": "daily",
+   "Fenwick Shoal": "radar only",
+   "Glasson Outer": "radar only"
+  },
+  "cutoff": {
+   "Avon Lane": "radar only",
+   "Brannock Deep": "radar only",
+   "Carrick Inshore": "radar only",
+   "Dunmore Lane": "radar only",
+   "Ellery Bank": "weekly",
+   "Fenwick Shoal": "radar only",
+   "Glasson Outer": "radar only"
+  },
+  "cutoff:24 h window and the half-life": {
+   "Avon Lane": "radar only",
+   "Brannock Deep": "radar only",
+   "Carrick Inshore": "radar only",
+   "Dunmore Lane": "weekly",
+   "Ellery Bank": "daily",
+   "Fenwick Shoal": "radar only",
+   "Glasson Outer": "radar only"
+  },
+  "generous": {
+   "Avon Lane": "daily",
+   "Brannock Deep": "daily",
+   "Carrick Inshore": "weekly",
+   "Dunmore Lane": "daily",
+   "Ellery Bank": "daily",
+   "Fenwick Shoal": "radar only",
+   "Glasson Outer": "daily"
+  },
+  "hedge": {
+   "Avon Lane": "radar only",
+   "Brannock Deep": "radar only",
+   "Carrick Inshore": "radar only",
+   "Dunmore Lane": "weekly",
+   "Ellery Bank": "daily",
+   "Fenwick Shoal": "radar only",
+   "Glasson Outer": "radar only"
+  },
+  "hedge:flag share": {
+   "Avon Lane": "radar only",
+   "Brannock Deep": "radar only",
+   "Carrick Inshore": "radar only",
+   "Dunmore Lane": "weekly",
+   "Ellery Bank": "daily",
+   "Fenwick Shoal": "radar only",
+   "Glasson Outer": "radar only"
+  },
+  "hedge:flights' share": {
+   "Avon Lane": "radar only",
+   "Brannock Deep": "radar only",
+   "Carrick Inshore": "radar only",
+   "Dunmore Lane": "weekly",
+   "Ellery Bank": "daily",
+   "Fenwick Shoal": "radar only",
+   "Glasson Outer": "radar only"
   }
  },
- "wrong counts inside": {
-  "last year's logged outages": 4,
-  "the record's logged outages a year": 6
- }
+ "run routes": {
+  "calibrated": {
+   "Avon Lane": 37.1,
+   "Brannock Deep": 54.7,
+   "Carrick Inshore": 23.0,
+   "Dunmore Lane": 111.7,
+   "Ellery Bank": 174.2,
+   "Fenwick Shoal": 17.6,
+   "Glasson Outer": 55.9
+  },
+  "calibrated:Weibull lifetime": {
+   "Avon Lane": 35.1,
+   "Brannock Deep": 52.5,
+   "Carrick Inshore": 21.8,
+   "Dunmore Lane": 106.3,
+   "Ellery Bank": 167.5,
+   "Fenwick Shoal": 16.9,
+   "Glasson Outer": 53.8
+  },
+  "cutoff": {
+   "Avon Lane": 36.8,
+   "Brannock Deep": 34.8,
+   "Carrick Inshore": 23.0,
+   "Dunmore Lane": 68.1,
+   "Ellery Bank": 143.6,
+   "Fenwick Shoal": 9.5,
+   "Glasson Outer": 31.4
+  },
+  "cutoff:24 h window and the half-life": {
+   "Avon Lane": 44.0,
+   "Brannock Deep": 44.3,
+   "Carrick Inshore": 27.9,
+   "Dunmore Lane": 83.8,
+   "Ellery Bank": 183.3,
+   "Fenwick Shoal": 11.9,
+   "Glasson Outer": 40.3
+  },
+  "generous": {
+   "Avon Lane": 244.5,
+   "Brannock Deep": 183.9,
+   "Carrick Inshore": 147.6,
+   "Dunmore Lane": 392.2,
+   "Ellery Bank": 755.2,
+   "Fenwick Shoal": 51.3,
+   "Glasson Outer": 172.2
+  },
+  "hedge": {
+   "Avon Lane": 55.8,
+   "Brannock Deep": 38.6,
+   "Carrick Inshore": 33.6,
+   "Dunmore Lane": 86.0,
+   "Ellery Bank": 160.3,
+   "Fenwick Shoal": 11.1,
+   "Glasson Outer": 35.9
+  },
+  "hedge:flag share": {
+   "Avon Lane": 60.0,
+   "Brannock Deep": 40.8,
+   "Carrick Inshore": 34.3,
+   "Dunmore Lane": 90.6,
+   "Ellery Bank": 171.0,
+   "Fenwick Shoal": 13.3,
+   "Glasson Outer": 39.3
+  },
+  "hedge:flights' share": {
+   "Avon Lane": 36.9,
+   "Brannock Deep": 54.4,
+   "Carrick Inshore": 23.1,
+   "Dunmore Lane": 111.2,
+   "Ellery Bank": 175.1,
+   "Fenwick Shoal": 17.7,
+   "Glasson Outer": 55.5
+  }
+ },
+ "sectors": {
+  "Avon Lane": {
+   "alerts": 335,
+   "catch": 0.266,
+   "catch read as lifetime": 0.393,
+   "chance rate": 0.16,
+   "confirmed": 19,
+   "discharges 2027": 97.9,
+   "discharges raw": 97.859,
+   "finds": 146,
+   "flag share": 0.391,
+   "flights share": 0.241,
+   "genuine share": 0.429,
+   "named share": 0.364,
+   "scenes": 2800,
+   "tier": "weekly",
+   "transits 2021 to 2026": 159878,
+   "transits 2027": 28931,
+   "transits 2027 shown": 28930,
+   "transits average": 26646,
+   "usable scenes": 2140,
+   "verified": 79
+  },
+  "Brannock Deep": {
+   "alerts": 180,
+   "catch": 0.21,
+   "catch read as lifetime": 0.328,
+   "chance rate": 0.052,
+   "confirmed": 10,
+   "discharges 2027": 98.0,
+   "discharges raw": 98.046,
+   "finds": 102,
+   "flag share": 0.417,
+   "flights share": 0.556,
+   "genuine share": 0.638,
+   "named share": 0.394,
+   "scenes": 2116,
+   "tier": "weekly",
+   "transits 2021 to 2026": 38741,
+   "transits 2027": 6941,
+   "transits 2027 shown": 6940,
+   "transits average": 6457,
+   "usable scenes": 1577,
+   "verified": 18
+  },
+  "Carrick Inshore": {
+   "alerts": 260,
+   "catch": 0.253,
+   "catch read as lifetime": 0.378,
+   "chance rate": 0.138,
+   "confirmed": 14,
+   "discharges 2027": 61.9,
+   "discharges raw": 61.887,
+   "finds": 67,
+   "flag share": 0.358,
+   "flights share": 0.241,
+   "genuine share": 0.434,
+   "named share": 0.35,
+   "scenes": 2639,
+   "tier": "radar only",
+   "transits 2021 to 2026": 102366,
+   "transits 2027": 14191,
+   "transits 2027 shown": 14190,
+   "transits average": 17061,
+   "usable scenes": 2011,
+   "verified": 58
+  },
+  "Dunmore Lane": {
+   "alerts": 316,
+   "catch": 0.237,
+   "catch read as lifetime": 0.359,
+   "chance rate": 0.121,
+   "confirmed": 25,
+   "discharges 2027": 186.1,
+   "discharges raw": 186.089,
+   "finds": 149,
+   "flag share": 0.434,
+   "flights share": 0.532,
+   "genuine share": 0.584,
+   "named share": 0.411,
+   "scenes": 2414,
+   "tier": "daily",
+   "transits 2021 to 2026": 75558,
+   "transits 2027": 18030,
+   "transits 2027 shown": 18030,
+   "transits average": 12593,
+   "usable scenes": 1820,
+   "verified": 47
+  },
+  "Ellery Bank": {
+   "alerts": 521,
+   "catch": 0.208,
+   "catch read as lifetime": 0.325,
+   "chance rate": 0.087,
+   "confirmed": 46,
+   "discharges 2027": 405.1,
+   "discharges raw": 405.14,
+   "finds": 436,
+   "flag share": 0.583,
+   "flights share": 0.597,
+   "genuine share": 0.89,
+   "named share": 0.547,
+   "scenes": 2219,
+   "tier": "daily",
+   "transits 2021 to 2026": 59384,
+   "transits 2027": 10789,
+   "transits 2027 shown": 10790,
+   "transits average": 9897,
+   "usable scenes": 1558,
+   "verified": 77
+  },
+  "Fenwick Shoal": {
+   "alerts": 87,
+   "catch": 0.22,
+   "catch read as lifetime": 0.339,
+   "chance rate": 0.038,
+   "confirmed": 5,
+   "discharges 2027": 26.4,
+   "discharges raw": 26.354,
+   "finds": 20,
+   "flag share": 0.287,
+   "flights share": 0.385,
+   "genuine share": 0.374,
+   "named share": 0.241,
+   "scenes": 2197,
+   "tier": "radar only",
+   "transits 2021 to 2026": 23383,
+   "transits 2027": 4172,
+   "transits 2027 shown": 4170,
+   "transits average": 3897,
+   "usable scenes": 1678,
+   "verified": 13
+  },
+  "Glasson Outer": {
+   "alerts": 173,
+   "catch": 0.205,
+   "catch read as lifetime": 0.322,
+   "chance rate": 0.062,
+   "confirmed": 12,
+   "discharges 2027": 88.9,
+   "discharges raw": 88.949,
+   "finds": 74,
+   "flag share": 0.405,
+   "flights share": 0.571,
+   "genuine share": 0.58,
+   "named share": 0.37,
+   "scenes": 2133,
+   "tier": "weekly",
+   "transits 2021 to 2026": 43684,
+   "transits 2027": 7950,
+   "transits 2027 shown": 7950,
+   "transits average": 7281,
+   "usable scenes": 1526,
+   "verified": 21
+  }
+ },
+ "seed": 37,
+ "step1": {
+  "Erlang-2 below": 44.8,
+  "checks": 2594,
+  "counted from h": 1.0,
+  "family F1": {
+   "Weibull, 24 h": 0.259,
+   "Weibull, 36 h": 0.262,
+   "Weibull, 48 h": 0.259,
+   "gamma, 24 h": 0.279,
+   "gamma, 36 h": 0.278,
+   "gamma, 48 h": 0.272,
+   "generalised gamma, 24 h": 0.266,
+   "generalised gamma, 36 h": 0.268,
+   "generalised gamma, 48 h": 0.266,
+   "log-logistic, 24 h": 0.219,
+   "log-logistic, 36 h": 0.248,
+   "log-logistic, 48 h": 0.263,
+   "lognormal, 24 h": 0.239,
+   "lognormal, 36 h": 0.25,
+   "lognormal, 48 h": 0.251,
+   "two-exponential mixture, 24 h": 0.228,
+   "two-exponential mixture, 36 h": 0.243,
+   "two-exponential mixture, 48 h": 0.245
+  },
+  "family F2": {
+   "Weibull, 24 h": 0.205,
+   "Weibull, 36 h": 0.206,
+   "Weibull, 48 h": 0.205,
+   "gamma, 24 h": 0.212,
+   "gamma, 36 h": 0.212,
+   "gamma, 48 h": 0.211,
+   "generalised gamma, 24 h": 0.207,
+   "generalised gamma, 36 h": 0.208,
+   "generalised gamma, 48 h": 0.208,
+   "log-logistic, 24 h": 0.197,
+   "log-logistic, 36 h": 0.212,
+   "log-logistic, 48 h": 0.219,
+   "lognormal, 24 h": 0.199,
+   "lognormal, 36 h": 0.204,
+   "lognormal, 48 h": 0.205,
+   "two-exponential mixture, 24 h": 0.186,
+   "two-exponential mixture, 36 h": 0.207,
+   "two-exponential mixture, 48 h": 0.209
+  },
+  "finds": 994,
+  "laws": {
+   "cut24": {
+    "12 h share": 0.44,
+    "Glasson Outer catch": 0.329,
+    "median h": 8.16
+   },
+   "golden": {
+    "12 h share": 0.251,
+    "Glasson Outer catch": 0.205,
+    "median h": 4.83
+   },
+   "hurried": {
+    "12 h share": 0.433,
+    "Glasson Outer catch": 0.322,
+    "median h": 8.14
+   },
+   "over": {
+    "12 h share": 0.086,
+    "Glasson Outer catch": 0.111,
+    "median h": 0.87
+   },
+   "rigorous": {
+    "12 h share": 0.495,
+    "Glasson Outer catch": 0.334,
+    "median h": 9.58
+   },
+   "v_24": {
+    "12 h share": 0.239,
+    "Glasson Outer catch": 0.199,
+    "median h": 4.44
+   },
+   "v_36": {
+    "12 h share": 0.25,
+    "Glasson Outer catch": 0.204,
+    "median h": 4.9
+   },
+   "v_w24": {
+    "12 h share": 0.259,
+    "Glasson Outer catch": 0.205,
+    "median h": 1.94
+   },
+   "v_w36": {
+    "12 h share": 0.262,
+    "Glasson Outer catch": 0.206,
+    "median h": 2.04
+   },
+   "v_weibull": {
+    "12 h share": 0.259,
+    "Glasson Outer catch": 0.205,
+    "median h": 1.72
+   }
+  },
+  "loglik": {
+   "Erlang-2": -1315.9,
+   "Weibull": -1271.5,
+   "lognormal": -1271.1
+  },
+  "lognormal": [
+   1.574,
+   1.215
+  ],
+  "quadrature": "exact over births and the law's mass",
+  "re-sighting half-life h": 8.14,
+  "read as lifetime": [
+   2.097,
+   1.496
+  ],
+  "report chance": 0.85,
+  "seed": 37,
+  "sighting rate": 0.9,
+  "tracking hours": 48.0
+ },
+ "step2": {
+  "attribution": 0.566,
+  "attribution unnetted": 0.611,
+  "confirmed": 131,
+  "confirmed named": 80,
+  "confirmed unnamed share": 0.39,
+  "half-run range": {
+   "Avon Lane": [
+    0.423,
+    0.435
+   ],
+   "Brannock Deep": [
+    0.629,
+    0.648
+   ]
+  },
+  "shifted runs": 20
+ },
+ "step3": {
+  "dummies": {
+   "Carrick Inshore": 14190,
+   "Dunmore Lane": 18040
+  },
+  "filled lane rows": 6,
+  "golden": {
+   "Carrick Inshore": 14190,
+   "Dunmore Lane": 18030
+  },
+  "last12": {
+   "Carrick Inshore": 14250,
+   "Dunmore Lane": 17950
+  },
+  "last12 exact": {
+   "Carrick Inshore": 14251,
+   "Dunmore Lane": 17949
+  },
+  "last12 growth": {
+   "Carrick Inshore": 1.028,
+   "Dunmore Lane": 1.021
+  },
+  "last12_flat": {
+   "Carrick Inshore": 13860,
+   "Dunmore Lane": 17580
+  },
+  "mean": {
+   "Carrick Inshore": 17061,
+   "Dunmore Lane": 12593
+  },
+  "post_only": {
+   "Carrick Inshore": 14170,
+   "Dunmore Lane": 18020
+  }
+ },
+ "tier lines": [
+  75.0,
+  150.0
+ ]
 }

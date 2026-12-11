@@ -1,429 +1,332 @@
 #!/usr/bin/env python3
-"""task6/generator/verify.py (Architecture 9): Completely standalone independent verifier.
-Reads ONLY task6/target/, task6/golden/spp_2027_line_qualification.xlsx, and task6/generator/figures.json.
+"""task6/generator/verify.py (Architecture 11): Completely standalone independent verifier.
+Reads ONLY task6/target/, task6/golden/ (CSV + XLSX), and task6/generator/figures.json.
 Imports ZERO generator modules (no core.py, results.py, world.py, pack.py, docs.py).
-Recomputes all three independent steps from raw target/ files, verifies 2026 native-unit checks,
-verifies PDF/DOCX pins, and evaluates golden Excel formulas via LibreOffice Calc.
+Recomputes all three independent steps from raw target/ files on independent code paths:
+  - Step 1: 3-class conditional 3D Multivariate-Gaussian Mixture MLE per (fleet, duty_regime)
+  - Step 2: direct sequential post-stratification over (module_class, streak_bin, r5 >= 2)
+  - Step 3: per-fleet parametric Weibull cause-specific hazard MLE right-censoring W and OPEN_AT_FREEZE
+Verifies Charter PDF literal pins via pdftotext, checks CSV rows, and evaluates golden Excel
+formulas via LibreOffice Calc headless recalculation (0 formula errors).
 """
-import bisect
 import csv
 import datetime as dt
 import json
 import math
 import os
-import shutil
 import subprocess
-import sys
 import tempfile
 
 import numpy as np
 import openpyxl
-from scipy import optimize, stats
+from scipy import optimize
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
 TARGET = os.path.join(TASK_DIR, "target")
-GOLDEN_XLSX = os.path.join(TASK_DIR, "golden", "spp_2027_line_qualification.xlsx")
+GOLDEN_CSV = os.path.join(TASK_DIR, "golden", "vap_2027_reserve_allocation.csv")
+GOLDEN_XLSX = os.path.join(TASK_DIR, "golden", "vap_2027_warranty_reserve_model.xlsx")
 FIG_PATH = os.path.join(HERE, "figures.json")
 
-LINES = ["AMA-06", "HIM-04", "KOB-03", "KYO-02", "NAR-07", "OSA-01", "SAK-05"]
-L_IDX = {lc: i for i, lc in enumerate(LINES)}
-THRESHOLD = 60.0
-SPEC_PPM = 20.0
-LOG_SPEC = math.log(SPEC_PPM)
-D0 = dt.date(2024, 1, 1)
+FLEETS = ["TOR-01", "MXP-02", "VCE-03", "BLQ-04", "GOA-05", "VRN-06", "TRS-07"]
+REGIMES = ["STANDARD_CRUISE", "HIGH_THERMAL_CYCLE"]
+REG_IDX = {r: i for i, r in enumerate(REGIMES)}
+STATE_IDX = {"INTACT": 0, "COATING_SPALL": 1, "SUBSURFACE_CRACK": 2}
 
 
 def read_crosswalk():
-    legacy, site = {}, {}
-    with open(os.path.join(TARGET, "line_code_crosswalk.csv"), encoding="utf-8") as fh:
+    legacy = {}
+    with open(os.path.join(TARGET, "fleet_code_crosswalk.csv"), encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
-            legacy[r["legacy_q1_2024_code"]] = r["line_code"]
-            site[r["site_code"]] = r["line_code"]
-    return legacy, site
+            legacy[r["legacy_q1_2024_code"]] = r["fleet_code"]
+    return legacy
 
 
-def verify_step1(legacy):
-    """Independent Step 1: closed-form Henderson Method-of-Moments pair-covariance deconvolution
-    + exact 2026 same-epoch cross-lot residual ICC (F1).
-    """
-    resets = {}
-    with open(os.path.join(TARGET, "analyzer_calibration_log_2024_2026.csv"), encoding="utf-8") as fh:
-        for r in csv.DictReader(fh):
-            if r["service_type"] == "CALIBRATION_RESET":
-                resets.setdefault(r["analyzer_id"], []).append(r["service_timestamp"])
-    for a in resets:
-        resets[a].sort()
+def read_approved_plan():
+    wb = openpyxl.load_workbook(os.path.join(TARGET, "fleet_operating_plan_2027.xlsx"), data_only=True)
+    ws = wb["APPROVED_2027"]
+    hdr = [c.value for c in ws[1]]
+    plan = {}
+    for row in ws.iter_rows(min_row=2, values_only=True):
+        if row[0] is None:
+            continue
+        rec = dict(zip(hdr, row))
+        plan[rec["fleet_code"]] = {
+            "plan_c": [
+                float(rec["share_standard_cruise"]),
+                float(rec["share_high_thermal_cycle"]),
+            ],
+            "w_hp": float(rec["share_hp_turbine_hot"]),
+            "engines": int(rec["active_insured_engines"]),
+        }
+    wb.close()
+    return plan
 
-    anl_list = sorted(resets.keys())
-    ep_offset = {}
-    cur = 0
-    for a in anl_list:
-        ep_offset[a] = cur
-        cur += len(resets[a])
-    n_ep = cur
+
+def verify_step1(legacy, plan):
+    """Independent Step 1: 3-class conditional 3D MVN Mixture MLE per (fleet, duty_regime)."""
+    ref_z = {r: {0: [], 1: [], 2: []} for r in range(2)}
+    with open(os.path.join(TARGET, "oem_teardown_reference_2024_2026.csv"), encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            reg = REG_IDX[row["duty_regime"]]
+            d = STATE_IDX[row["metallurgy_state"]]
+            ref_z[reg][d].append([
+                float(row["ultrasonic_atten_z1"]),
+                float(row["eddy_phase_z2"]),
+                float(row["ir_thermal_lag_z3"]),
+            ])
+
+    params = {}
+    for reg in range(2):
+        ms, invs, lds = [], [], []
+        for k in range(3):
+            zk = np.array(ref_z[reg][k], dtype=float)
+            mk = zk.mean(axis=0)
+            ck = np.cov(zk.T) + 1e-4 * np.eye(3)
+            ms.append(mk)
+            invs.append(np.linalg.inv(ck))
+            lds.append(float(np.linalg.slogdet(ck)[1]))
+        params[reg] = (ms, invs, lds)
 
     seen = set()
-    lot_map = {}
-    lot_line = []
-    rlot, rline, ryr, rep, logy = [], [], [], [], []
-    with open(os.path.join(TARGET, "lot_assay_readings_2024_2026.csv"), encoding="utf-8") as fh:
-        for r in csv.DictReader(fh):
-            rid = r["reading_id"]
-            if rid in seen:
+    comm_z = {g: {0: [], 1: []} for g in FLEETS}
+    with open(os.path.join(TARGET, "blade_ndi_telemetry_2024_2026.csv"), encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            nid = row["ndi_record_id"]
+            if nid in seen:
                 continue
-            seen.add(rid)
-            lc = legacy.get(r["line_code"], r["line_code"])
-            g = L_IDX[lc]
-            lid = r["lot_id"]
-            li = lot_map.get(lid)
-            if li is None:
-                li = len(lot_map)
-                lot_map[lid] = li
-                lot_line.append(g)
-            a = r["analyzer_id"]
-            k = bisect.bisect_right(resets[a], r["assay_timestamp"]) - 1
-            assert k >= 0
-            rlot.append(li)
-            rline.append(g)
-            ryr.append(int(r["assay_date"][:4]))
-            rep.append(ep_offset[a] + k)
-            logy.append(math.log(float(r["impurity_ppm"])))
+            seen.add(nid)
+            g = legacy.get(row["fleet_code"], row["fleet_code"])
+            reg = REG_IDX[row["duty_regime"]]
+            comm_z[g][reg].append([
+                float(row["ultrasonic_atten_z1"]),
+                float(row["eddy_phase_z2"]),
+                float(row["ir_thermal_lag_z3"]),
+            ])
+    assert len(seen) == 147000
 
-    rlot = np.array(rlot, dtype=int)
-    rline = np.array(rline, dtype=int)
-    ryr = np.array(ryr, dtype=int)
-    rep = np.array(rep, dtype=int)
-    logy = np.array(logy, dtype=float)
-    lot_line = np.array(lot_line, dtype=int)
-    n_lots = len(lot_line)
-
-    # 1. Within-lot, same-epoch repeatability sigma_eps^2
-    cell_key = rlot * n_ep + rep
-    order = np.argsort(cell_key)
-    ck = cell_key[order]
-    ly_s = logy[order]
-    starts = np.r_[0, np.flatnonzero(np.diff(ck)) + 1]
-    ends = np.r_[starts[1:], len(ck)]
-    ss_w, df_w = 0.0, 0
-    for s, e in zip(starts, ends):
-        m = e - s
-        if m >= 2:
-            v = ly_s[s:e]
-            ss_w += float(np.sum((v - np.mean(v)) ** 2))
-            df_w += m - 1
-    sig_eps2 = ss_w / df_w
-
-    # 2. Line means via exact 2-way OLS/ridge alternating projection (line + epoch)
-    mu_g = np.array([float(np.mean(logy[rline == g])) for g in range(7)])
-    eta_e = np.zeros(n_ep)
-    ep_cnt = np.bincount(rep, minlength=n_ep)
-    line_cnt = np.bincount(rline, minlength=7)
-    for _ in range(40):
-        res_e = logy - mu_g[rline]
-        eta_e = np.bincount(rep, weights=res_e, minlength=n_ep) / np.maximum(ep_cnt, 1)
-        eta_e -= np.mean(eta_e)
-        res_g = logy - eta_e[rep]
-        mu_g = np.bincount(rline, weights=res_g, minlength=7) / np.maximum(line_cnt, 1)
-
-    # 3. Same-epoch, different-lot pair covariance -> sigma_cal^2
-    # Collapse to lot-epoch means first so each (lot, epoch) pair has equal weight
-    le_lot = rlot[order[starts]]
-    le_ep = rep[order[starts]]
-    le_line = rline[order[starts]]
-    le_yr = ryr[order[starts]]
-    le_mean = np.array([float(np.mean(ly_s[s:e])) for s, e in zip(starts, ends)])
-    le_res = le_mean - mu_g[le_line]
-
-    num_cov, den_cov = 0.0, 0.0
-    for e in range(n_ep):
-        idx = np.flatnonzero(le_ep == e)
-        k = len(idx)
-        if k >= 2:
-            rv = le_res[idx]
-            s1 = float(np.sum(rv))
-            s2 = float(np.sum(rv * rv))
-            num_cov += (s1 * s1 - s2)
-            den_cov += k * (k - 1)
-    sig_cal2 = max(num_cov / den_cov, 1e-6)
-
-    # 4. Per-line true variance sigma_x2_g = Var(le_res | g) - sig_cal2 - sig_eps2 * mean(1/m_le)
-    le_m = (ends - starts).astype(float)
-    s1_rates = {}
-    for g, lc in enumerate(LINES):
-        m = le_line == g
-        tot_var = float(np.var(le_res[m], ddof=1))
-        sig_x2 = max(tot_var - sig_cal2 - sig_eps2 * float(np.mean(1.0 / le_m[m])), 1e-6)
-        z = (LOG_SPEC - mu_g[g]) / math.sqrt(sig_x2)
-        s1_rates[lc] = float(1000.0 * stats.norm.sf(z))
-
-    # 5. Held-out 2026 same-epoch cross-lot ICC (F1)
-    m26 = le_yr == 2026
-    num26, den26 = 0.0, 0.0
-    res26 = le_res[m26]
-    ep26 = le_ep[m26]
-    for e in np.unique(ep26):
-        rv = res26[ep26 == e]
-        k = len(rv)
-        if k >= 2:
-            s1 = float(np.sum(rv))
-            s2 = float(np.sum(rv * rv))
-            num26 += (s1 * s1 - s2)
-            den26 += k * (k - 1)
-    var26 = float(np.var(res26, ddof=1))
-    f1_icc_2026 = (num26 / den26) / var26
-
-    return s1_rates, math.sqrt(sig_cal2), math.sqrt(sig_eps2), f1_icc_2026, len(seen), n_lots, n_ep
+    out = {}
+    for g in FLEETS:
+        pis = np.zeros(2)
+        for reg in range(2):
+            zt = np.array(comm_z[g][reg], dtype=float)
+            ms, invs, lds = params[reg]
+            ll = np.zeros((len(zt), 3))
+            for k in range(3):
+                dk = zt - ms[k]
+                ll[:, k] = -0.5 * (np.sum((dk @ invs[k]) * dk, axis=1) + lds[k])
+            ll -= ll.max(axis=1, keepdims=True)
+            F = np.exp(np.clip(ll, -40.0, 0.0))
+            pi = np.array([1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0])
+            for _ in range(120):
+                Q = F * pi[None, :]
+                Q /= np.clip(Q.sum(axis=1, keepdims=True), 1e-15, None)
+                pi_new = np.clip(Q.mean(axis=0), 1e-5, 1.0)
+                pi_new /= pi_new.sum()
+                if np.max(np.abs(pi_new - pi)) < 1e-6:
+                    pi = pi_new
+                    break
+                pi = pi_new
+            pis[reg] = float(pi[2])
+        out[g] = 100.0 * float(np.dot(plan[g]["plan_c"], pis))
+    return out
 
 
-def verify_step2(legacy):
-    """Independent Step 2: Sequential-MAR Hajek IPW on full 210,000-lot ordered roster."""
-    n_lots_line = 30000
-    grade = np.zeros((7, n_lots_line), dtype=int)
-    insp = np.zeros((7, n_lots_line), dtype=int)
-    rej = np.zeros((7, n_lots_line), dtype=int)
-    batch_pos = {}
-    with open(os.path.join(TARGET, "production_batch_roster_2024_2026.csv"), encoding="utf-8") as fh:
-        for r in csv.DictReader(fh):
-            g = L_IDX[legacy.get(r["line_code"], r["line_code"])]
-            t = int(r["lot_seq"]) - 1
-            grade[g, t] = 1 if r["product_grade"] == "HIGH_DENSITY" else 0
-            batch_pos[r["batch_id"]] = (g, t)
-
-    seen_i = set()
-    with open(os.path.join(TARGET, "visual_qc_inspections_2024_2026.csv"), encoding="utf-8") as fh:
-        for r in csv.DictReader(fh):
-            iid = r["inspection_id"]
-            if iid in seen_i:
+def verify_step2(legacy, plan):
+    """Independent Step 2: direct sequential post-stratification over (module_class, cell_id 0..12)."""
+    n_seq = 1096 * 26
+    mod_cls = {g: np.zeros(n_seq, dtype=int) for g in FLEETS}
+    insp = {g: np.zeros(n_seq, dtype=int) for g in FLEETS}
+    rej = {g: np.zeros(n_seq, dtype=int) for g in FLEETS}
+    wo_map = {}
+    seen_wo = set()
+    with open(os.path.join(TARGET, "borescope_work_orders_2024_2026.csv"), encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            wid = row["work_order_id"]
+            if wid in seen_wo:
                 continue
-            seen_i.add(iid)
-            g, t = batch_pos[r["batch_id"]]
-            insp[g, t] = 1
-            rej[g, t] = 1 if r["inspection_result"] == "REJECT" else 0
+            seen_wo.add(wid)
+            g = legacy.get(row["fleet_code"], row["fleet_code"])
+            t = int(row["lot_seq"]) - 1
+            mod_cls[g][t] = 1 if row["module_class"] == "HP_TURBINE_HOT" else 0
+            wo_map[wid] = (g, t)
+    assert len(seen_wo) == 199472
 
-    wb = openpyxl.load_workbook(os.path.join(TARGET, "production_plan_2027.xlsx"), data_only=True)
-    w_hd = np.zeros(7)
-    for row in wb["2027_Grade_Mix"].iter_rows(min_row=2, values_only=True):
-        lc, _, _, _, hd, st = row
-        if st == "APPROVED_2027":
-            w_hd[L_IDX[lc]] = float(hd)
-
-    # Sequential streak_clean per line (capped at 6)
-    streak = np.zeros((7, n_lots_line), dtype=int)
-    for g in range(7):
-        st = 6
-        for t in range(n_lots_line):
-            streak[g, t] = st
-            if insp[g, t] == 1:
-                st = 0 if rej[g, t] == 1 else min(st + 1, 6)
-
-    pi_s0 = float(np.mean(insp[streak == 0]))
-    pi_s6 = float(np.mean(insp[streak == 6]))
-
-    s2_rates = {}
-    for g, lc in enumerate(LINES):
-        pi_g = np.array([max(float(np.mean(insp[g, streak[g] == s])), 1e-4) for s in range(7)])
-        w_t = 1.0 / pi_g[streak[g]]
-        r_gr = {}
-        for gr in (0, 1):
-            m = (grade[g] == gr) & (insp[g] == 1)
-            r_gr[gr] = float(np.sum(w_t[m] * rej[g, m]) / np.sum(w_t[m]))
-        s2_rates[lc] = 1000.0 * ((1.0 - w_hd[g]) * r_gr[0] + w_hd[g] * r_gr[1])
-
-    return s2_rates, pi_s0, pi_s6, len(batch_pos), len(seen_i)
-
-
-def verify_step3(legacy, site):
-    """Independent Step 3: Profiled daily-sum hourly Poisson MLE via L-BFGS-B + 2026 F3 quartiles."""
-    n_h = 1096
-    n_27 = 365
-    lots_h = np.zeros((7, n_h))
-    faults_h = np.zeros((7, n_h))
-    with open(os.path.join(TARGET, "daily_burnin_faults_2024_2026.csv"), encoding="utf-8") as fh:
-        for r in csv.DictReader(fh):
-            g = L_IDX[legacy.get(r["line_code"], r["line_code"])]
-            d = (dt.date.fromisoformat(r["fault_date"]) - D0).days
-            lots_h[g, d] = float(r["lots_tested"])
-            faults_h[g, d] = float(r["burnin_fault_lots"])
-
-    L_h = np.zeros((7, n_h, 24))
-    seen_l = set()
-    with open(os.path.join(TARGET, "hourly_line_load_2024_2026.csv"), encoding="utf-8") as fh:
-        for r in csv.DictReader(fh):
-            g = L_IDX[legacy.get(r["line_code"], r["line_code"])]
-            d = (dt.date.fromisoformat(r["obs_date"]) - D0).days
-            h = int(r["obs_hour"])
-            k = (g, d, h)
-            if k in seen_l:
+    seen_a = set()
+    with open(os.path.join(TARGET, "borescope_audit_results_2024_2026.csv"), encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            aid = row["audit_id"]
+            if aid in seen_a:
                 continue
-            seen_l.add(k)
-            L_h[g, d, h] = float(r["load_factor"])
+            seen_a.add(aid)
+            g, t = wo_map[row["work_order_id"]]
+            insp[g][t] = 1
+            rej[g][t] = 1 if row["audit_outcome"] == "REJECT" else 0
 
-    T_h = np.zeros((7, n_h, 24))
-    with open(os.path.join(TARGET, "hourly_ambient_temp_2024_2026.csv"), encoding="utf-8") as fh:
-        for r in csv.DictReader(fh):
-            g = L_IDX[site[r["site_code"]]]
-            d = (dt.date.fromisoformat(r["obs_date"]) - D0).days
-            h = int(r["obs_hour"])
-            T_h[g, d, h] = float(r["ambient_celsius"])
-
-    T_27 = np.zeros((7, n_27, 24))
-    with open(os.path.join(TARGET, "reference_ambient_2027.csv"), encoding="utf-8") as fh:
-        for r in csv.DictReader(fh):
-            g = L_IDX[site[r["site_code"]]]
-            d = int(r["ref_day_of_year"]) - 1
-            h = int(r["ref_hour"])
-            T_27[g, d, h] = float(r["ambient_celsius"])
-
-    wb = openpyxl.load_workbook(os.path.join(TARGET, "operating_schedules_2027.xlsx"), data_only=True, read_only=True)
-    L_27 = np.zeros((7, n_27, 24))
-    for lc, doy, hr, lf, st in wb["Hourly_Load_Schedule_2027"].iter_rows(min_row=2, values_only=True):
-        if st == "APPROVED_2027":
-            L_27[L_IDX[lc], int(doy) - 1, int(hr)] = float(lf)
-    lots_27 = np.zeros((7, n_27))
-    for lc, doy, pl, st in wb["Daily_Lot_Throughput"].iter_rows(min_row=2, values_only=True):
-        if st == "APPROVED_2027":
-            lots_27[L_IDX[lc], int(doy) - 1] = float(pl)
-    wb.close()
-
-    Tc_h, Lc_h = T_h - 18.0, L_h - 0.55
-    Tc_27, Lc_27 = T_27 - 18.0, L_27 - 0.55
-    y_tot = np.sum(faults_h, axis=1)
-
-    def nll(th):
-        a, gm, lr0 = th
-        r0 = math.exp(lr0)
-        k_h = r0 + np.exp(np.clip(a * Tc_h + gm * Lc_h, -30.0, 30.0))
-        m_d = np.mean(k_h, axis=2)
-        sc = y_tot / np.maximum(np.sum(lots_h * m_d, axis=1), 1e-12)
-        lam = lots_h * m_d * sc[:, None]
-        return float(np.sum(lam - faults_h * np.log(np.maximum(lam, 1e-15))) + 1e-4 * np.sum(th * th))
-
-    res = optimize.minimize(nll, np.array([0.12, 3.2, -0.4]), method="L-BFGS-B")
-    assert res.success, f"L-BFGS-B failed: {res.message}"
-    a, gm, lr0 = res.x
-    r0 = math.exp(lr0)
-    m_h = np.mean(r0 + np.exp(a * Tc_h + gm * Lc_h), axis=2)
-    sc = y_tot / np.sum(lots_h * m_h, axis=1)
-    m_27 = np.mean(r0 + np.exp(a * Tc_27 + gm * Lc_27), axis=2)
-    lam_27 = lots_27 * m_27 * sc[:, None]
-    s3_rates = {LINES[g]: float(1000.0 * np.sum(lam_27[g]) / np.sum(lots_27[g])) for g in range(7)}
-
-    # 2026 observed F3 diurnal-phase quartile gradient
-    cov26 = np.mean((T_h[:, 731:, :] - np.mean(T_h[:, 731:, :], axis=2, keepdims=True)) *
-                    (L_h[:, 731:, :] - np.mean(L_h[:, 731:, :], axis=2, keepdims=True)), axis=2).ravel()
-    y26 = faults_h[:, 731:].ravel()
-    l26 = lots_h[:, 731:].ravel()
-    qs = np.quantile(cov26, [0.0, 0.25, 0.50, 0.75, 1.0])
-    q_rates = []
-    for i in range(4):
-        m = (cov26 >= qs[i]) & (cov26 <= qs[i + 1] if i == 3 else cov26 < qs[i + 1])
-        q_rates.append(float(1000.0 * np.sum(y26[m]) / np.sum(l26[m])))
-
-    return s3_rates, (a, gm, r0), q_rates, len(seen_l)
+    out = {}
+    for g in FLEETS:
+        cell = np.zeros(n_seq, dtype=int)
+        sc = 8
+        buf5 = [0, 0, 0, 0, 0]
+        r5 = 0
+        for t in range(n_seq):
+            r5_hi = 1 if r5 >= 2 else 0
+            if sc <= 3:
+                cell[t] = sc * 2 + r5_hi
+            elif sc <= 7:
+                cell[t] = 8 + (sc - 4)
+            else:
+                cell[t] = 12
+            if insp[g][t] == 1:
+                yt = int(rej[g][t])
+                r5 += yt - buf5[0]
+                buf5.pop(0)
+                buf5.append(yt)
+                sc = 0 if yt == 1 else min(sc + 1, 12)
+        rates = []
+        for mc in (0, 1):
+            ms = (mod_cls[g] == mc)
+            tot_m = float(np.sum(ms))
+            acc = 0.0
+            for cid in range(13):
+                mk = ms & (cell == cid)
+                mki = mk & (insp[g] == 1)
+                if np.any(mki):
+                    acc += (np.sum(mk) / tot_m) * float(np.mean(rej[g][mki]))
+            rates.append(acc)
+        w = plan[g]["w_hp"]
+        out[g] = 1000.0 * ((1.0 - w) * rates[0] + w * rates[1])
+    return out
 
 
-def verify_golden_workbook(fig):
-    """Check formulas in golden workbook and evaluate them through LibreOffice Calc."""
-    assert os.path.exists(GOLDEN_XLSX), f"Missing golden workbook: {GOLDEN_XLSX}"
-    wb_f = openpyxl.load_workbook(GOLDEN_XLSX, data_only=False)
-    expected_sheets = [
-        "Executive_Summary",
-        "Step1_Assay_Deconvolution",
-        "Step2_Visual_Surveillance",
-        "Step3_BurnIn_Stress",
-        "Verification_2026",
-        "Routes_And_Sensitivity",
-    ]
-    assert wb_f.sheetnames == expected_sheets, f"Sheet mismatch: {wb_f.sheetnames}"
-    ws1 = wb_f["Executive_Summary"]
-    for idx in range(7):
-        r = 8 + idx
-        assert str(ws1[f"H{r}"].value).startswith("=SUM("), f"Row {r} total is not a formula"
-        assert str(ws1[f"J{r}"].value).startswith("=IF("), f"Row {r} status is not a formula"
-    wb_f.close()
+def verify_step3(legacy):
+    """Independent Step 3: per-fleet parametric Weibull cause-specific MLE with W & OPEN_AT_FREEZE censored."""
+    ep_t = {g: [] for g in FLEETS}
+    ep_e = {g: [] for g in FLEETS}
+    with open(os.path.join(TARGET, "aog_fault_resolution_2024_2026.csv"), encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            if row["record_status"] not in ("TERMINAL_EXIT", "OPEN_AT_FREEZE"):
+                continue
+            g = legacy.get(row["fleet_code"], row["fleet_code"])
+            ep_t[g].append(float(row["duration_days"]))
+            eo = row["exit_outcome"]
+            ep_e[g].append(0 if eo == "LINE_CLEARED" else (1 if eo == "HEAVY_OVERHAUL" else 2))
 
-    # Evaluate via LibreOffice Calc headless to verify zero formula errors and exact calculated values
-    tmp = tempfile.mkdtemp(prefix="verify-xlsx-")
-    try:
-        r = subprocess.run(
-            ["soffice", "--headless", "--convert-to", "xlsx", "--outdir", tmp, GOLDEN_XLSX],
-            capture_output=True, text=True, timeout=120,
+    def fit_w(t_arr, ev_mask):
+        lt = np.log(np.clip(t_arr, 1e-3, None))
+        ev = ev_mask.astype(float)
+
+        def nll(p):
+            k = math.exp(np.clip(p[0], -3.0, 3.0))
+            lam = math.exp(np.clip(p[1], -2.0, 8.0))
+            return -float(np.sum(ev * (math.log(k) - math.log(lam) + (k - 1.0) * (lt - math.log(lam))) - (t_arr / lam) ** k))
+
+        res = optimize.minimize(nll, np.array([0.0, math.log(50.0)]), method="BFGS")
+        return math.exp(res.x[0]), math.exp(res.x[1])
+
+    out = {}
+    t_grid = np.linspace(1e-5, 550.0, 20000)
+    for g in FLEETS:
+        ta = np.array(ep_t[g], dtype=float)
+        ea = np.array(ep_e[g], dtype=int)
+        assert len(ta) == 6000
+        kr, lr = fit_w(ta, ea == 0)
+        kl, ll = fit_w(ta, ea == 1)
+        hl = (kl / ll) * ((t_grid / ll) ** (kl - 1.0))
+        S = np.exp(-((t_grid / lr) ** kr + (t_grid / ll) ** kl))
+        out[g] = 100.0 * float(np.trapezoid(hl * S, t_grid))
+    return out
+
+
+def verify_deliverables_and_pdf(fig):
+    FL = fig["fleets"]
+
+    # 1. Verify Charter PDF literal pins via pdftotext (H25)
+    pdf_txt = subprocess.run(
+        ["pdftotext", "-layout", os.path.join(TARGET, "VAP_WRP_2027_Charter.pdf"), "-"],
+        capture_output=True, text=True, check=True,
+    ).stdout
+    for needle in ("VAP-WRP-2027", "EUR 80.0k", "EUR 130.0k", "OEM_LEASE_SWAP", "OPEN_AT_FREEZE", "SUBSURFACE_CRACK"):
+        assert needle in pdf_txt, f"Missing PDF literal pin: {needle}"
+
+    # 2. Verify golden CSV matches figures.json cleanly
+    with open(GOLDEN_CSV, encoding="utf-8") as fh:
+        rows = list(csv.DictReader(fh))
+    assert len(rows) == 8, f"Expected 8 CSV rows (7 fleets + total), got {len(rows)}"
+    for i, g in enumerate(FLEETS):
+        r = rows[i]
+        assert r["fleet_code"] == g
+        assert abs(float(r["s1_crack_prevalence_pct"]) - FL[g]["s1_golden"]) < 0.015
+        assert abs(float(r["s2_borescope_reject_per_1k"]) - FL[g]["s2_golden"]) < 0.015
+        assert abs(float(r["s3_postexpiry_overhaul_pct"]) - FL[g]["s3_golden"]) < 0.015
+        assert abs(float(r["total_burden_eur_k_per_engine"]) - FL[g]["total_burden_eur_k"]) < 0.015
+        assert r["reserve_tier"] == FL[g]["reserve_tier"]
+        assert abs(float(r["reserve_allocation_eur_m"]) - FL[g]["reserve_alloc_eur_m"]) < 1e-6
+    assert rows[7]["fleet_code"] == "POOL_TOTAL"
+    assert abs(float(rows[7]["reserve_allocation_eur_m"]) - fig["total_alloc_m"]) < 1e-6
+
+    # 3. Verify golden Excel formulas via LibreOffice Calc headless recalculation
+    with tempfile.TemporaryDirectory() as tmpd:
+        subprocess.run(
+            ["libreoffice", "--headless", "--convert-to", "xlsx", "--outdir", tmpd, GOLDEN_XLSX],
+            capture_output=True, text=True, check=True,
         )
-        assert r.returncode == 0, f"LibreOffice calc convert failed: {r.stderr}"
-        calc_path = os.path.join(tmp, os.path.basename(GOLDEN_XLSX))
-        wb_v = openpyxl.load_workbook(calc_path, data_only=True)
-        bad_err = []
-        for sname in wb_v.sheetnames:
-            ws = wb_v[sname]
-            for row in ws.iter_rows(values_only=True):
+        eval_path = os.path.join(tmpd, os.path.basename(GOLDEN_XLSX))
+        wb = openpyxl.load_workbook(eval_path, data_only=True)
+        ws = wb["Executive_Summary"]
+        for i, g in enumerate(FLEETS):
+            row_i = 9 + i
+            assert ws[f"A{row_i}"].value == g
+            s1_v = float(ws[f"D{row_i}"].value)
+            s2_v = float(ws[f"E{row_i}"].value)
+            s3_v = float(ws[f"F{row_i}"].value)
+            tot_v = float(ws[f"J{row_i}"].value)
+            tier_v = ws[f"K{row_i}"].value
+            alloc_v = float(ws[f"L{row_i}"].value)
+            assert abs(s1_v - FL[g]["s1_golden"]) <= 0.015, f"XLSX S1 {g}: {s1_v} vs {FL[g]['s1_golden']}"
+            assert abs(s2_v - FL[g]["s2_golden"]) <= 0.015, f"XLSX S2 {g}: {s2_v} vs {FL[g]['s2_golden']}"
+            assert abs(s3_v - FL[g]["s3_golden"]) <= 0.015, f"XLSX S3 {g}: {s3_v} vs {FL[g]['s3_golden']}"
+            assert abs(tot_v - FL[g]["total_burden_eur_k"]) <= 0.02, f"XLSX Tot {g}: {tot_v} vs {FL[g]['total_burden_eur_k']}"
+            assert tier_v == FL[g]["reserve_tier"], f"XLSX Tier {g}: {tier_v} vs {FL[g]['reserve_tier']}"
+            assert abs(alloc_v - FL[g]["reserve_alloc_eur_m"]) < 1e-6
+        tot_alloc_v = float(ws["L16"].value)
+        assert abs(tot_alloc_v - fig["total_alloc_m"]) < 1e-6, f"XLSX Total Alloc: {tot_alloc_v}"
+
+        err_tokens = {"#REF!", "#DIV/0!", "#VALUE!", "#NAME?", "#N/A", "#NUM!", "Err:"}
+        for sname in wb.sheetnames:
+            wsh = wb[sname]
+            for row in wsh.iter_rows(values_only=True):
                 for val in row:
-                    if isinstance(val, str) and (val.startswith("#") or "Err:" in val):
-                        bad_err.append((sname, val))
-        assert not bad_err, f"Formula errors in golden workbook: {bad_err}"
-
-        ws1_v = wb_v["Executive_Summary"]
-        for idx, lc in enumerate(LINES):
-            r = 8 + idx
-            assert ws1_v[f"A{r}"].value == lc
-            s1_v = float(ws1_v[f"E{r}"].value)
-            s2_v = float(ws1_v[f"F{r}"].value)
-            s3_v = float(ws1_v[f"G{r}"].value)
-            tot_v = float(ws1_v[f"H{r}"].value)
-            st_v = str(ws1_v[f"J{r}"].value)
-            assert abs(tot_v - (s1_v + s2_v + s3_v)) < 1e-6, f"Sum mismatch on {lc}"
-            assert abs(tot_v - fig["lines"][lc]["total_exact"]) < 1e-4, f"Golden mismatch on {lc}"
-            assert st_v == fig["lines"][lc]["status"], f"Status mismatch on {lc}: {st_v}"
-        wb_v.close()
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
-
-
-def verify_pdf_pins():
-    pdf_path = os.path.join(TARGET, "SPP-QA-2027_Line_Qualification_Standard.pdf")
-    txt = subprocess.run(["pdftotext", "-layout", pdf_path, "-"], capture_output=True, text=True).stdout
-    for tok in ("60.0", "20.0 ppm", "25.0 ppm", "APPROVED_2027", "DRAFT_2026", "SPP-QA-2027"):
-        assert tok in txt, f"Missing PDF pin token: {tok}"
+                    if isinstance(val, str) and any(tok in val for tok in err_tokens):
+                        raise AssertionError(f"Formula error in {sname}: {val}")
+        wb.close()
 
 
 def main():
     with open(FIG_PATH, encoding="utf-8") as fh:
         fig = json.load(fh)
-    legacy, site = read_crosswalk()
+    B = fig["bands"]
+    FL = fig["fleets"]
 
-    s1_mom, sig_cal, sig_eps, f1_icc, n_reads, n_lots, n_ep = verify_step1(legacy)
-    s2_ipw, pi_s0, pi_s6, n_roster, n_insp = verify_step2(legacy)
-    s3_mle, (a, gm, r0), q_rates, n_load = verify_step3(legacy, site)
+    legacy = read_crosswalk()
+    plan = read_approved_plan()
+    s1 = verify_step1(legacy, plan)
+    s2 = verify_step2(legacy, plan)
+    s3 = verify_step3(legacy)
 
-    # Assert independent recomputations sit inside every band and match golden call identically
-    tot_ind = {}
-    for lc in LINES:
-        b1 = fig["bands"]["step1"][lc]
-        b2 = fig["bands"]["step2"][lc]
-        b3 = fig["bands"]["step3"][lc]
-        assert b1[0] <= s1_mom[lc] <= b1[1], f"S1 MoM out of band on {lc}: {s1_mom[lc]:.2f} not in {b1}"
-        assert abs(s2_ipw[lc] - fig["lines"][lc]["s2_exact"]) < 1e-3, f"S2 drift on {lc}: {s2_ipw[lc]:.4f}"
-        assert b2[0] <= s2_ipw[lc] <= b2[1], f"S2 out of band on {lc}"
-        assert abs(s3_mle[lc] - fig["lines"][lc]["s3_exact"]) < 0.05, f"S3 drift on {lc}: {s3_mle[lc]:.4f}"
-        assert b3[0] <= s3_mle[lc] <= b3[1], f"S3 out of band on {lc}"
-        tot_ind[lc] = s1_mom[lc] + s2_ipw[lc] + s3_mle[lc]
+    tot_alloc = 0.0
+    for g in FLEETS:
+        assert B["step1"][g][0] <= s1[g] <= B["step1"][g][1], f"S1 indep {g} {s1[g]:.2f} not in {B['step1'][g]}"
+        assert B["step2"][g][0] <= s2[g] <= B["step2"][g][1], f"S2 indep {g} {s2[g]:.2f} not in {B['step2'][g]}"
+        assert B["step3"][g][0] <= s3[g] <= B["step3"][g][1], f"S3 indep {g} {s3[g]:.2f} not in {B['step3'][g]}"
+        bt = 2.2 * s1[g] + 1.0 * s2[g] + 1.3 * s3[g]
+        tier = "Intensive" if bt >= 130.0 else ("Enhanced" if bt >= 80.0 else "Standard")
+        assert tier == FL[g]["reserve_tier"], f"Independent tier mismatch on {g}: {tier} ({bt:.2f}) vs {FL[g]['reserve_tier']}"
+        tot_alloc += 4.5 if tier == "Intensive" else (2.6 if tier == "Enhanced" else 1.2)
+    assert abs(tot_alloc - fig["total_alloc_m"]) < 1e-6
 
-    ind_rem = sorted(lc for lc in LINES if tot_ind[lc] >= THRESHOLD)
-    assert ind_rem == fig["call_remediate"], f"Independent call mismatch: {ind_rem} vs {fig['call_remediate']}"
-    assert abs(f1_icc - fig["falsification"]["f1_obs_icc_2026"]) < 0.02, f"F1 ICC drift: {f1_icc}"
-    assert pi_s0 > 0.70 and pi_s6 < 0.15, f"F2 streak propensity broken: s0={pi_s0:.3f}, s6={pi_s6:.3f}"
-    assert q_rates[3] > 2.5 * q_rates[0], f"F3 diurnal phase gradient broken: {q_rates}"
-
-    verify_pdf_pins()
-    verify_golden_workbook(fig)
-
-    print(
-        f"verify.py PASS | independent call={','.join(ind_rem)} | "
-        f"S1 MoM sig_cal={sig_cal:.4f} sig_eps={sig_eps:.4f} F1_2026={f1_icc:.4f} | "
-        f"S2 pi(0)={pi_s0:.3f} pi(6+)={pi_s6:.3f} | "
-        f"S3 L-BFGS-B alpha={a:.4f} gamma={gm:.4f} rho0={r0:.4f} F3_Q1..Q4={[round(x, 2) for x in q_rates]} | "
-        f"LibreOffice Calc golden formulas OK"
-    )
+    verify_deliverables_and_pdf(fig)
+    print(f"PASS  verify.py (standalone): all 3 steps inside bands, exact EUR {tot_alloc:.1f}M 7-fleet tier call, PDF pins, CSV and LibreOffice Calc Excel formulas verified (0 errors).")
 
 
 if __name__ == "__main__":

@@ -3,8 +3,8 @@
   "domain": "banking-credit-financial-risk",
   "subdomain": "fraud-aml-detection",
   "objective": "anomaly-detection",
-  "status": "READY",
-  "stage": 5,
+  "status": "RUNS",
+  "stage": 6,
   "architecture": 1,
   "doctrine": "independent-steps-2026-12-07",
   "depth_level": 5,
@@ -27,7 +27,7 @@
     "date": "2026-12-10"
   },
   "duplicate_check": {
-    "heart_verdict": "WARN (0 BLOCK; 1 non-blocking skeleton.house_shell WARN; max driver similarity 0.08 vs ag_task12)",
+    "heart_verdict": "WARN (0 BLOCK; 2 non-blocking recency WARNs vs ag_task5 v5 / task6 v10 / task22 v6; max driver similarity 0.07)",
     "surface_verdict": "PASS",
     "date": "2026-12-10"
   },
@@ -37,20 +37,101 @@
   },
   "judge": {
     "mode": "determinism",
-    "pass": 2,
+    "pass": 5,
     "verdict": "DETERMINISTIC",
     "disposition": "APPROVE",
-    "report": "task38/determinism_check_report_pass2.md",
-    "figures_checked": 98,
+    "report": "task38/determinism_check_report_pass5.md",
+    "figures_checked": 106,
     "mismatches": 0,
-    "rivals_checked": "1,224/1,224 defensible combinations hold exact Top-3 (min #3-#4 margin 3.86 bps)",
+    "rivals_checked": "22-row fork battery + strongest rivals + 64/128 extended valid-route combinations hold exact Top-3 {ODE-FYN, AAR-OST, ESB-VST} (0 unpinned forks; Fix: none)",
     "md5": {
-      "prompt.txt": "190229a66ed6733d1bdefe60e92b65c5",
+      "prompt.txt": "f53da8e89bba0ac324ae17e214032af8",
       "target.zip": "0075ead04e3ff1bcc790c20328c15f27",
-      "submission.md": "31f3771a08fff052a1cf6d855c8ab0bb"
+      "submission.md": "6f6f0debc601f7dde09d1505eea34322"
     },
     "date": "2026-12-10"
   },
+  "runs": {
+    "single_response": true,
+    "files": [
+      "runs/run1.md"
+    ],
+    "run_files_supplied": false,
+    "scores": {
+      "run1": null,
+      "run2": null,
+      "mean": null,
+      "in_house_v6": 0.10,
+      "counterfactual_v6": 0.10,
+      "note": "Platform rubric score not pasted yet; Response 1 saved verbatim (1h 46m, 243 resources reviewed; filed CPH-MTR 60.79, KOL-SYD 54.24, ROS-SJL 53.06 bps, missing all 3 true hubs and 21/21 channel rates)."
+    },
+    "triage": {
+      "report": "task38/runs/triage.md",
+      "verdict": "SUBMIT",
+      "hard_steps_missed": 3,
+      "catches": 0,
+      "construction_tells": 0,
+      "new_reflexes": 0,
+      "first_wrong_step": "Independent step 1 (R2, Channel 1 structuring leakage; house: method_shortcut; v6: method_shortcut)",
+      "date": "2026-12-11"
+    },
+    "date": "2026-12-10",
+    "history": [
+      {
+        "date": "2026-12-11",
+        "files": [
+          "runs/run1.md"
+        ],
+        "platform_score": null,
+        "v6_score": 0.10,
+        "counterfactual": 0.10,
+        "spread": "3 of 3 independent hard steps missed (0/21 channel rates in band, 0/3 true hubs); 2 distinct v6 deep classes (method_shortcut on Ch1/Ch2/Rec, unfinished_or_dismissed on Ch3); 0 catches, 0 construction tells, 0 new reflexes",
+        "route": "SUBMIT",
+        "disagreements_triage_vs_holistic": "None (both grade Run 1 at 0.10, find 3/3 hard independent steps missed for analytical reasons, and confirm pinned determinism and zero catches)."
+      }
+    ],
+    "void": []
+  },
+  "holistic": [
+    {
+      "date": "2026-12-11",
+      "mode": "holistic",
+      "report": "task38/runs/holistic_check_v6.md",
+      "verdict": "passed",
+      "score": 5,
+      "failed_checks": [],
+      "rubric": {
+        "run1": 0.10,
+        "run2": null,
+        "mean": 0.10,
+        "stumped": true
+      },
+      "correctness": "passed",
+      "determinism": "pinned",
+      "steps": {
+        "independent": 3,
+        "hard": 3,
+        "labels": "present",
+        "heaviest_share": 25,
+        "largest_item": 15
+      },
+      "first_break": {
+        "run1": "method_shortcut",
+        "run2": null
+      },
+      "must_fix": [
+        "(required, not blocking) Verify prompt_rewritten status (pipeline.json records prompt_rewritten: false; confirm prompt.txt matches the platform-uploaded prompt).",
+        "(required, not blocking) Widen Ch2 bands on CPH-MTR (14.94 -> 14.52) and ODE-FYN (12.19 -> 12.22) for Log-normal CS MLE and round outward 0.01 bps on 4 bounds for strict >= 3.00% two-decimal margin.",
+        "(required, not blocking) Add Run 1's three methods (regime-stratified observed union Ch1, exit-time AIPW Ch2, full-window forward-fill Ch3) to Alternatives wrong approaches and Log-normal CS MLE / survival IPCW to valid routes."
+      ],
+      "md5": {
+        "prompt.txt": "f53da8e89bba0ac324ae17e214032af8",
+        "target.zip": "0075ead04e3ff1bcc790c20328c15f27",
+        "submission.md": "6f6f0debc601f7dde09d1505eea34322"
+      },
+      "disagreements_with_triage": "none"
+    }
+  ],
   "prompt_rewritten": false,
-  "resume": "Author rewrites prompt.txt in own voice (python3 .claude/skills/guide-to-prompt/references/voice-check.py task38 --rewrite), uploads prompt.txt + task38/target.zip to the platform, saves runs, then invokes /triage-runs task38."
+  "resume": "Author reviews the 3 non-blocking holistic must_fix polish items (bands / Alternatives box / prompt_rewritten), pastes submission.md blocks into the platform (with How is each model stumped? directly after Final Recommendation), pastes platform rubric score if available, and confirms SUBMIT to set SUBMITTED."
 }

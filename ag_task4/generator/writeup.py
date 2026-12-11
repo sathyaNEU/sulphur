@@ -1,99 +1,156 @@
-"""Emit ag_task4/submission.md strictly from figures.json (H2 headings, space before units, zero em/en dashes)."""
+#!/usr/bin/env python3
+"""Emit ag_task4/submission.md strictly from generator/figures.json in the 2026-12-07 v6 house style.
+
+Enforced by construction:
+- ## Tags block at top (not pasted).
+- Zero markdown tables, zero em/en dashes, zero banned filler words, zero Critical Components.
+- ## Final Recommendation: sentence 1 is pure call + deferred packages with zero digits; sentence 2 cites
+  ONLY single-step figures at identical 2-decimal rounding (zero Combine net figures).
+- ## Supplementary Questions: grouped under both golden deliverable files, 3 single-step asks (a.-f.).
+- ## Step-by-Step: Independent step 1, Independent step 2, Independent step 3 (zero cross-step refs and
+  zero R1-R6 tokens inside any step), each ending on Result:, followed by Combine.
+- ## Alternative Answers / Paths: Valid routes: (6 routes) and Tempting wrong approaches: (2 routes).
+"""
+import json
+import os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TASK_DIR = os.path.dirname(HERE)
+FIGURES_PATH = os.path.join(HERE, "figures.json")
+SUB_PATH = os.path.join(TASK_DIR, "submission.md")
 
 
-def write(path, fig):
-    rmap = {r["corridor_id"]: r for r in fig["corridor_rows"]}
+def write_submission(figures_path=None, out_path=None):
+    fig = json.load(open(figures_path or FIGURES_PATH, encoding="utf-8"))
+    out_path = out_path or SUB_PATH
+
+    order = fig["ranked_precincts"]
+    pcs = fig["precincts"]
+    ctrl = fig["controls"]
+    fp = fig["fitted_params"]
     fal = fig["falsification"]
     rt = fig["routes"]
-    ps = fig["pack_stats"]
-    s1p = fig["s1_params"]
-    s2p = fig["s2_params"]
-    s3p = fig["s3_params"]
-    wm = fig["writeup_metrics"]
+    vr = fig["variants"]
+    cart = fig["cartesian"]
+    fnd_r = fig["call_funded_ranked"]
+    dfd = fig["call_deferred"]
+    letters = "abcdef"
 
-    def _fmt_grp(ids):
-        return ", ".join(
-            f"{c} (SEK {rmap[c]['total_relief_value_sek_m']:.2f} M, band {rmap[c]['band_low_sek_m']:.2f} to "
-            f"{rmap[c]['band_high_sek_m']:.2f} M, capex SEK {rmap[c]['capex_allocation_sek_m']:.2f} M)"
-            for c in ids
-        )
+    def _fmt_ask(key, band_key):
+        lines = []
+        for ch, p in zip(letters, order):
+            rec = pcs[p]
+            lo, hi = rec[band_key]
+            lines.append(
+                f"   {ch}. {p} ({rec['corridor_name']}): AUD {rec[key]:.2f} million per year "
+                f"(band AUD {lo:.2f} million to AUD {hi:.2f} million)."
+            )
+        return "\n".join(lines)
 
-    full_str = _fmt_grp(fig["tier_groups"]["full"])
-    std_str = _fmt_grp(fig["tier_groups"]["standard"])
-    def_str = _fmt_grp(fig["tier_groups"]["defer"])
+    def _fmt_res(key, band_key):
+        parts = []
+        for p in order:
+            rec = pcs[p]
+            lo, hi = rec[band_key]
+            parts.append(f"`{p}` AUD {rec[key]:.2f} million (band {lo:.2f} to {hi:.2f})")
+        return ", ".join(parts[:-1]) + ", and " + parts[-1]
 
-    tbl_lines = [
-        "| Corridor ID | Corridor Alignment | Battery Relief (SEK M) | Substation Elec (SEK M) | Mode-Shift (SEK M) | 2027 Total Value (SEK M) | Honest Band (SEK M) | Funding Tier | 2027 Capex (SEK M) | Budget Share (%) |",
-        "|---|---|---:|---:|---:|---:|---|---|---:|---:|",
-    ]
-    for r in fig["corridor_rows"]:
-        tbl_lines.append(
-            f"| {r['corridor_id']} | {r['corridor_name']} | {r['battery_relief_sek_m']:.2f} | "
-            f"{r['substation_elec_sek_m']:.2f} | {r['fare_mode_shift_sek_m']:.2f} | "
-            f"{r['total_relief_value_sek_m']:.2f} | {r['band_low_sek_m']:.2f} to {r['band_high_sek_m']:.2f} | "
-            f"{r['funding_tier']} | {r['capex_allocation_sek_m']:.2f} | {r['budget_share_pct']:.1f}% |"
-        )
-    corr_table = "\n".join(tbl_lines)
+    redc, spri, wynn = pcs["REDC-PEN"], pcs["SPRI-GRW"], pcs["WYNN-PRT"]
+    loga, ipsw, caba = pcs["LOGA-HUB"], pcs["IPSW-COR"], pcs["CABA-INT"]
+    p1, p2, p3 = fp["s1"], fp["s2"], fp["s3"]
+    b1_tot = fig["step_bands"]["S1"]["PORTFOLIO_TOTAL"]
+    b2_tot = fig["step_bands"]["S2"]["PORTFOLIO_TOTAL"]
+    b3_tot = fig["step_bands"]["S3"]["PORTFOLIO_TOTAL"]
 
-    txt = f"""## Final Recommendation
+    combine_str = ", ".join(
+        f"`{p}` AUD {pcs[p]['net_value_m']:+.2f} million per year "
+        f"(corridor relief AUD {pcs[p]['s1_relief_m']:.2f} million, rebate value AUD {pcs[p]['s2_rebate_m']:+.2f} million, "
+        f"drainage renewal AUD {pcs[p]['s3_renewal_m']:.2f} million, capex AUD {pcs[p]['capex_m']:.1f} million, "
+        f"margin {pcs[p]['margin_vs_hurdle_m']:+.2f} million)"
+        for p in order
+    )
 
-For the 2027 Metropolitan Electric Fleet and Depot Capital Cycle under Standard KMMA-CAP-2027 (as of {fig['as_of']}), the Kattegat Metropolitan Mobility Agency projects a **Total Network 2027 Annualized Electrification Relief Value of SEK {fig['total_network_value_m']:.2f} M** (honest estimation band SEK {fig['total_val_band'][0]:.2f} M to {fig['total_val_band'][1]:.2f} M) across the {wm['total_corridors']} Gothenburg trunk corridors, composed of **SEK {fig['c1_cycle_deficit_value']:.2f} M** in winter end-of-cycle battery deficit relief, **SEK {fig['c2_slippage_adjusted_elec']:.2f} M** in slippage-adjusted 2027 depot electrification savings, and **SEK {fig['c3_all_channel_mode_value']:.2f} M** in 2027 all-channel fare-integration mode-shift value. Allocating the fixed **SEK {wm['budget_sek_m']} M** capital envelope proportionally across funded corridors (>= SEK {wm['tier_std_min']:.1f} M) assigns **SEK {fig['tier2_capex_sek_m']:.2f} M** (honest band SEK {fig['tier2_capex_band'][0]:.2f} M to {fig['tier2_capex_band'][1]:.2f} M) to the Full Conversion cohort and **SEK {wm['std_upgrade_capex_sek_m']:.2f} M** to the Standard Upgrade cohort.
+    body = f"""## Tags
 
-Assigned 2027 corridor funding tiers and capital allocations under Standard KMMA-CAP-2027 Section 4.1:
+Domain: Urban & Regional Science (municipal service demand & resource allocation)
+Task type: Municipal Service Demand & Resource Allocation
+Analysis type: Opportunity Sizing & Decision
 
-- **Full Depot & E-Bus Conversion (>= SEK {wm['tier_full_min']:.1f} M, {wm['full_count']} corridors):** {full_str} (Full-Conversion Cohort Value: **SEK {fig['full_conv_value_m']:.2f} M**, band SEK {fig['full_val_band'][0]:.2f} M to {fig['full_val_band'][1]:.2f} M; Full-Conversion Capital Allocation: **SEK {fig['tier2_capex_sek_m']:.2f} M**).
-- **Standard E-Bus Fleet Upgrade (SEK {wm['tier_std_min']:.1f} M to < {wm['tier_full_min']:.1f} M, {wm['std_count']} corridors):** {std_str}.
-- **Defer to 2028 (< SEK {wm['tier_std_min']:.1f} M, {wm['defer_count']} corridor):** {def_str}.
+## Final Recommendation
 
-This filing explicitly rejects three shortcut appraisals that fail native-unit historical falsification checks (F1 to F3) by {fal['over_all']['composite']:.2f} times to {fal['direct']['composite']:.2f} times:
-
-1. **Direct face-value / schedule appraisal (network value SEK {rt['direct']['total_value']:.2f} M):** Using p95 observed polled SoC drops, planned 2027 substation commissioning dates at face value, and corridor-level total-ridership pilot DiD misclassifies six of seven corridors, dropping LIND-02 (SEK {rt['direct']['members']['LIND-02']:.2f} M) and HAGA-01 (SEK {rt['direct']['members']['HAGA-01']:.2f} M) into Defer while falsely promoting heritage-trenching PART-06 (SEK {rt['direct']['members']['PART-06']:.2f} M) into Full Conversion.
-2. **Rigorous standard / pooled-average appraisal (network value SEK {rt['rigorous']['total_value']:.2f} M):** Fitting phase-averaged temperature OLS, one pooled completed-works slippage mean, and total-ridership pilot DiD collapses all seven corridors below SEK {wm['tier_std_min']:.1f} M (LIND-02 SEK {rt['rigorous']['members']['LIND-02']:.2f} M, HAGA-01 SEK {rt['rigorous']['members']['HAGA-01']:.2f} M, PART-06 SEK {rt['rigorous']['members']['PART-06']:.2f} M).
-3. **Uniform worst-case over-correction route (network value SEK {rt['over_all']['total_value']:.2f} M; generous route SEK {rt['generous']['total_value']:.2f} M):** Over-inflating winter battery discharge and applying mobile-app elasticity uniformly across all channels pushes Standard Upgrade corridors MOLO-03 and FRID-04 above SEK {wm['tier_full_min']:.1f} M, while applying p95 worst-case slippage uniformly drops Full Conversion corridors ANGE-05 and LIND-02 below SEK {wm['tier_full_min']:.1f} M.
+Fund `{fnd_r[0]}`, `{fnd_r[1]}`, and `{fnd_r[2]}` on the Moreton Bay Metropolitan Transport and Infrastructure Commission capital slate while deferring `{dfd[0]}`, `{dfd[1]}`, and `{dfd[2]}`. Across the three independent component schedules, the funded corridors preserve strong net traffic relief (`REDC-PEN` AUD {redc['s1_relief_m']:.2f} million, `SPRI-GRW` AUD {spri['s1_relief_m']:.2f} million, `WYNN-PRT` AUD {wynn['s1_relief_m']:.2f} million versus `IPSW-COR` AUD {ipsw['s1_relief_m']:.2f} million), positive voluntary commercial rebate value (`REDC-PEN` AUD {redc['s2_rebate_m']:.2f} million, `SPRI-GRW` AUD {spri['s2_rebate_m']:.2f} million, `WYNN-PRT` AUD {wynn['s2_rebate_m']:.2f} million versus `LOGA-HUB` AUD {loga['s2_rebate_m']:.2f} million), and manageable subsurface drainage renewal cost (`REDC-PEN` AUD {redc['s3_renewal_m']:.2f} million, `SPRI-GRW` AUD {spri['s3_renewal_m']:.2f} million, `WYNN-PRT` AUD {wynn['s3_renewal_m']:.2f} million versus `CABA-INT` AUD {caba['s3_renewal_m']:.2f} million).
 
 ## Supplementary Questions
 
-1. **Corridor-Level 2027 Annualized Electrification Relief Values, Honest Estimation Bands, Funding Tiers, and Proportional Capital Allocations:** What is each Gothenburg corridor's three-stream valuation breakdown (`Battery Relief`, `Substation Elec`, `Mode-Shift`, total `2027 Total Value`), uncertainty range, funding tier, and share of the SEK {wm['budget_sek_m']} M budget?
+### mbmtic_2027_capital_slate_model.xlsx
 
-{corr_table}
+Linked seven-tab capital appraisal workbook connecting independent corridor schedules for net corridor travel-time relief, voluntary commercial mobility rebate economic value, and expected subsurface stormwater culvert renewal cost into the ranked 2027 funding slate, hurdle comparison chart, {fig['n_step_variants']}-variant sensitivity battery, and out-of-time falsification diagnostics.
 
-2. **Network-Wide Capital Allocation & Full-Conversion Cohort Totals:** What are the combined 2027 capital allocation and electrification value totals across the Gothenburg transit network?
-   - **Full-Conversion Cohort Capital Allocation (ANGE-05, HAGA-01, LIND-02):** SEK {fig['tier2_capex_sek_m']:.2f} M (honest band SEK {fig['tier2_capex_band'][0]:.2f} M to {fig['tier2_capex_band'][1]:.2f} M).
-   - **Full-Conversion Cohort Combined Relief Value:** SEK {fig['full_conv_value_m']:.2f} M (honest band SEK {fig['full_val_band'][0]:.2f} M to {fig['full_val_band'][1]:.2f} M).
-   - **Total Network 2027 Annualized Electrification Relief Value:** SEK {fig['total_network_value_m']:.2f} M (honest band SEK {fig['total_val_band'][0]:.2f} M to {fig['total_val_band'][1]:.2f} M).
+1. **Projected 2027 net corridor travel-time relief (AUD millions per year) across all six precincts (six-precinct total AUD {fig['step1_total_m']:.2f} million per year, band AUD {b1_tot[0]:.2f} million to AUD {b1_tot[1]:.2f} million):**
+{_fmt_ask('s1_relief_m', 's1_band')}
 
-3. **Native-Unit Historical Falsification Diagnostics and Cross-Specification Stability:** How do the three reconstructed operational models perform on late-phase cold telemetry (F1), high-trenching municipal works (F2), and 2025 non-card tariff revisions (F3) compared with rival routes, and does the seven-corridor funding tier call hold across estimation variants and +/-{wm['perturbation_pct']}% parameter perturbations?
-   - **F1 (Late-phase cold-weather SoC telemetry RMSE on polls with `phi >= {wm['f1_phi_cut']:.2f}` and `ambient_temp_c <= {wm['f1_temp_cut']:.1f} C`):** Validated convex cycle-phase trajectory achieves **{fal['golden']['f1_pp']:.3f} pp** vs direct observed mean ({fal['direct']['f1_pp']:.3f} pp), phase-averaged OLS rigorous ({fal['rigorous']['f1_pp']:.3f} pp), and over-correction ({fal['over_all']['f1_pp']:.3f} pp).
-   - **F2 (Completed high-trenching works commissioning slippage RMSE on completed projects at or above the {wm['f2_trench_pctl']}th trenching-length percentile of all {ps['substation_works_rows']} works):** Validated right-censored covariate log-normal AFT achieves **{fal['golden']['f2_mo']:.3f} months** vs planned schedule ({fal['direct']['f2_mo']:.3f} months), pooled completed average rigorous ({fal['rigorous']['f2_mo']:.3f} months), and uniform p95 over-correction ({fal['over_all']['f2_mo']:.3f} months).
-   - **F3 (2025 non-card fare-tariff ridership shift RMSE):** Validated channel-elasticity bridge achieves **{fal['golden']['f3_dlogq']:.5f} dlogQ** vs corridor total-ridership DiD ({fal['direct']['f3_dlogq']:.5f} dlogQ) and uniform mobile-app over-correction ({fal['over_all']['f3_dlogq']:.5f} dlogQ).
-   - **Composite Falsification Index & Forcing:** Validated composite = **{fal['golden']['composite']:.2f} times** vs over-correction ({fal['over_all']['composite']:.2f} times), rigorous ({fal['rigorous']['composite']:.2f} times), cutoff ({fal['cutoff']['composite']:.2f} times), and direct ({fal['direct']['composite']:.2f} times). All {wm['variant_count']} blind cross-specification variants and all {wm['perturbation_count']} independent +/-{wm['perturbation_pct']}% parameter perturbations preserve the exact seven-corridor tier call.
+2. **Projected 2027 voluntary commercial mobility rebate economic value (AUD millions per year) across all six precincts (six-precinct total AUD {fig['step2_total_m']:.2f} million per year, band AUD {b2_tot[0]:.2f} million to AUD {b2_tot[1]:.2f} million):**
+{_fmt_ask('s2_rebate_m', 's2_band')}
 
-## Critical Components
+3. **Expected 2027 subsurface stormwater culvert renewal cost (AUD millions per year) across all six precincts (six-precinct total AUD {fig['step3_total_m']:.2f} million per year, band AUD {b3_tot[0]:.2f} million to AUD {b3_tot[1]:.2f} million):**
+{_fmt_ask('s3_renewal_m', 's3_band')}
 
-1. **Network End-of-Cycle Winter Battery Deficit Relief Value (C1):** **SEK {fig['c1_cycle_deficit_value']:.2f} M** (honest band SEK {fig['c1_band'][0]:.2f} M to {fig['c1_band'][1]:.2f} M), reported in `kmma_capital_allocation_model_2027.xlsx` (`Executive_Summary`, `Corridor_Allocation_2027`, and `S1_Battery_Cycle`). Dropping convex end-of-cycle battery trajectory reconstruction alone reduces C1 to SEK {rt['S1_lost']['c1']:.2f} M and flips LIND-02 from Full Conversion (SEK {rmap['LIND-02']['total_relief_value_sek_m']:.2f} M) to Defer (SEK {rt['S1_lost']['members']['LIND-02']:.2f} M).
-2. **Network Slippage-Adjusted 2027 Depot Electrification Savings (C2):** **SEK {fig['c2_slippage_adjusted_elec']:.2f} M** (honest band SEK {fig['c2_band'][0]:.2f} M to {fig['c2_band'][1]:.2f} M), reported in `kmma_capital_allocation_model_2027.xlsx` (`Executive_Summary`, `Corridor_Allocation_2027`, and `S2_Substation_Slippage`). Dropping right-censored covariate slippage modeling alone inflates C2 to SEK {rt['S2_lost']['c2']:.2f} M and falsely pushes PART-06 from Standard Upgrade (SEK {rmap['PART-06']['total_relief_value_sek_m']:.2f} M) into Full Conversion (SEK {rt['S2_lost']['members']['PART-06']:.2f} M).
-3. **Network 2027 All-Channel Fare-Integration Mode-Shift Value (C3):** **SEK {fig['c3_all_channel_mode_value']:.2f} M** (honest band SEK {fig['c3_band'][0]:.2f} M to {fig['c3_band'][1]:.2f} M), reported in `kmma_capital_allocation_model_2027.xlsx` (`Executive_Summary`, `Corridor_Allocation_2027`, and `S3_Fare_Channels`). Dropping single-reader channel decomposition and tariff elasticity bridging alone lowers C3 to SEK {rt['S3_lost']['c3']:.2f} M and drops HAGA-01 from Full Conversion (SEK {rmap['HAGA-01']['total_relief_value_sek_m']:.2f} M) to Defer (SEK {rt['S3_lost']['members']['HAGA-01']:.2f} M).
+### mbmtic_2027_capital_slate_deck.pptx
+
+Six-slide board presentation opening on the funded corridor packages (`REDC-PEN`, `SPRI-GRW`, and `WYNN-PRT` at AUD {fig['funded_total_capex_m']:.1f} million within the AUD 190 million cap) with all six packages' projected 2027 corridor relief, commercial rebate value, and subsurface drainage renewal figures, hurdle comparison chart, and cross-specification robustness summary.
 
 ## Step-by-Step
 
-### Step 1: Multi-System Transit & Municipal Register Conformance (R1)
-1. **Crosswalk, Dates & Schedule Filtering:** Map legacy Gothenburg route identifiers (`GBG-11` through `GBG-77`) to canonical seven-corridor codes via `corridor_code_crosswalk.csv` across {ps['telemetry_legacy_rows']:,} Q1 telemetry rows and {ps['boarding_legacy_rows']:,} Q1 fare-clearing rows, normalize mixed `DD.MM.YYYY` and ISO `YYYY-MM-DD` dates, and retain strictly `schedule_status = APPROVED` rows in `capital_works_schedule_2027.xlsx` (excluding {ps['draft_schedule_excluded']} superseded draft rows).
-2. **Trenching Unit Normalization & Clearing Reconciliation:** Parse all {ps['substation_works_rows']} projects in `municipal_substation_works_2021_2026.csv`, dividing {ps['meters_converted_rows']} pre-2023 `meters` rows by {wm['meters_divisor']:,} to place every project on a uniform `kilometers` scale while retaining {ps['censored_ongoing_works']} right-censored ongoing works (`completed_flag = N`). Aggregate all {ps['daily_boarding_rows']:,} daily channel clearing rows in `daily_fare_channel_boardings_2026.csv` into {wm['weeks_per_year']} corridor-weeks across all three payment channels and reconcile monthly totals against `corridor_ridership_summary_2026.csv`. Load {ps['tariff_event_rows']} tariff revision observations from `regional_tariff_adjustments_2024_2025.csv` and exclude non-scope municipal files (`harbor_ferry_boardings_2026.tsv`, `street_lighting_energy_2026.xlsx`, `transit_shelter_ad_revenue_2026.pdf`).
+### Independent step 1: Net 2027 corridor and adjacent local feeder travel-time relief
 
-### Step 2: End-of-Cycle Winter Battery Discharge Reconstruction (R2 / S1 -> C1)
-1. **Why Polled Troughs and Phase-Averaged OLS Fail:** Clock-hour polls in `fleet_battery_telemetry_2026.csv` ({ps['telemetry_polls']:,} polls) capture buses mid-cycle (`phi = cycle_elapsed_min / cycle_duration_min` in 0.05 to 0.88) before steep return-leg climbs and winter cabin heating accelerate discharge. Evaluated on late-phase cold telemetry (`phi >= {wm['f1_phi_cut']:.2f}`, `ambient_temp_c <= {wm['f1_temp_cut']:.1f} C`), direct observed corridor means (`F1 = {fal['direct']['f1_pp']:.3f} pp`) and phase-averaged OLS (`F1 = {fal['rigorous']['f1_pp']:.3f} pp`, {wm['f1_rig_ratio']:.1f} times worse than validated) severely understate steep long-cycle LIND-02 (dropping it to SEK {rt['S1_lost']['members']['LIND-02']:.2f} M).
-2. **Blind Convex Cycle-Phase Fit & Winter Evaluation:** Fit `SoC_drop = (c0 + c1 * max(0, 14 - T) + c2 * grade * load) * (cycle_min / 60) * phi^beta` across all {ps['telemetry_polls']:,} polls, recovering `c0 = {s1p['c0']:.3f}`, `c1 = {s1p['c1']:.3f}`, `c2 = {s1p['c2']:.3f}`, `beta = {s1p['beta']:.3f}` (`F1 = {fal['golden']['f1_pp']:.3f} pp`). Evaluating full cycle completion (`phi = 1.0`) at Standard Section 2.1 winter design temperature ({wm['winter_temp_c']:.1f} C), {wm['soc_dep_pct']:.1f}% departure SoC, and {wm['buffer_pp']:.1f} pp thermal buffer yields network **C1 = SEK {fig['c1_cycle_deficit_value']:.2f} M** (LIND-02 SEK {rmap['LIND-02']['battery_relief_sek_m']:.2f} M).
+1. Load `capital_upgrade_proposals_2027.xlsx` (`Capital_Proposals_2027`) and filter strictly on `status = PROPOSED_2027` to retain the {ctrl['active_precincts']} eligible packages while excluding {ctrl['drafts_dropped_proposals']} superseded `DRAFT_2026` proposals per `MBMTIC_Capital_Appraisal_Standard_2027.pdf` Section 1.1; set aside the three municipal overhead distractors (`brisbane_depot_solar_sustainability_2026.pdf`, `seq_ferry_terminal_ticketing_2026.csv`, and `council_street_lighting_maintenance_2026.xlsx`) per Section 1.2.
+2. Load `corridor_link_travel_times_2023_2026.csv` ({ctrl['s1_raw_rows']:,} raw link-week rows), remove {ctrl['s1_dups_dropped']:,} exact duplicate `obs_id` export replays to retain {ctrl['s1_clean_rows']:,} unique weekly observations across {fig['s1_n_links']} links and {fig['s1_n_weeks']} weeks, standardize {ctrl['s1_slash_dates']:,} Australian slash (`DD/MM/YYYY`) dates, and map {ctrl['s1_legacy_mapped']:,} pre-2025 legacy shire codes (`SEQ-P1` through `SEQ-P6`) via `precinct_code_crosswalk.csv`. Join `road_network_adjacency_2026.csv` and `signal_priority_rollout_log_2023_2026.csv` to link each arterial with its paired adjacent local feeder, distant non-adjacent regional control links, capacities, free-flow speeds, and pilot activation weeks.
+3. Estimate arterial transit-priority travel-time savings with two-way link-and-week fixed-effects difference-in-differences comparing `ARTERIAL` links strictly against `DISTANT_ART` controls (giving {p1['art_save_min_km']:.3f} min/km saved, rather than {p1['art_save_sutva_min_km']:.3f} min/km when `ARTERIAL + ADJACENT_FEEDER + DISTANT_ART` are pooled and adjacent feeders contaminate the control group), and estimate through-traffic diversion from activated arterials onto paired `ADJACENT_FEEDER` links against `DISTANT_FEED` controls (diversion share {fig['s1_theta_divert_pct']:.2f}% of arterial pre-upgrade flow). Fit the two-way fixed-effects Bureau of Public Roads (BPR) volume-capacity delay curve (`t0 * alpha * (V/C)^gamma`) on the feeder panel by nonlinear least squares, recovering `alpha = {p1['bpr_alpha']:.3f}` and `gamma = {p1['bpr_gamma']:.2f}`.
+4. Project 2027 arterial commuter savings minus extra peak person-hours incurred by all post-diversion vehicle occupants on paired adjacent feeders at AUD 32.00 per person-hour across 500 annual weekday peak hours and 1.24 persons per local-street vehicle per `MBMTIC_Capital_Appraisal_Standard_2027.pdf` Section 2.1: `IPSW-COR` local feeders jump from average `V/C` {ipsw['s1_vc_pre']:.2f} to {ipsw['s1_vc_post']:.2f}, erasing AUD {ipsw['s1_feeder_penalty_m']:.2f} million of its AUD {ipsw['s1_art_gross_m']:.2f} million arterial savings (net AUD {ipsw['s1_relief_m']:.2f} million), whereas wide-capacity `REDC-PEN` feeders move from {redc['s1_vc_pre']:.2f} to {redc['s1_vc_post']:.2f} (net AUD {redc['s1_relief_m']:.2f} million). By contrast, ignoring spillover leaves `IPSW-COR` at AUD {rt['direct']['s1']['IPSW-COR']:.2f} million, fitting linear feeder spillover yields AUD {rt['rigorous']['s1']['IPSW-COR']:.2f} million, and applying a uniform {fig['s1_over_haircut_pct']}% spillover haircut crushes `REDC-PEN` to AUD {rt['over_S1']['s1']['REDC-PEN']:.2f} million. Validate out-of-time by training on 2023-2025 weeks and predicting held-out 2026 treated high-load adjacent feeder delay shifts relative to untreated baseline (`V/C >= {fig['s1_f1_vc_thresh']:.2f}`, F1 MAE {fal['f1']['golden']:.3f} min/km versus {fal['f1']['rigorous']:.3f} linear, {fal['f1']['direct']:.3f} zero-spillover, and {fal['f1']['over']:.3f} flat-multiplier).
 
-### Step 3: Right-Censored Covariate Substation Slippage Modeling (R3 / S2 -> C2)
-1. **Why Face-Value Schedules and Pooled Averages Fail:** Evaluated on completed projects at or above the {wm['f2_trench_pctl']}th trenching-length percentile of all {ps['substation_works_rows']} works, taking planned 2027 commissioning months at face value (`F2 = {fal['direct']['f2_mo']:.3f} months`) or applying one pooled delay across completed projects (`F2 = {fal['rigorous']['f2_mo']:.3f} months`, {wm['f2_rig_ratio']:.1f} times worse than validated) ignores both right-censored ongoing 2026 works and severe trenching, heritage-permit, high-voltage, and queue-depth slippage, falsely inflating PART-06 to SEK {rt['S2_lost']['members']['PART-06']:.2f} M.
-2. **Right-Censored Log-Normal AFT MLE:** Fit right-censored log-normal AFT MLE across all {ps['substation_works_rows']} municipal works ({ps['censored_ongoing_works']} censored), recovering `beta_trench = {s2p['beta'][1]:.3f}`, `beta_heritage = {s2p['beta'][2]:.3f}`, `beta_hi_kv = {s2p['beta'][3]:.3f}`, `beta_queue = {s2p['beta'][4]:.3f}`, `sigma = {s2p['sig']:.3f}` (`F2 = {fal['golden']['f2_mo']:.3f} months`). Computing expected slippage and active 2027 service fraction `max(0, (12 - eff_month) / 12)` across all seven corridors yields **C2 = SEK {fig['c2_slippage_adjusted_elec']:.2f} M** (reducing PART-06 electrification credit to SEK {rmap['PART-06']['substation_elec_sek_m']:.2f} M).
+Result: Projected 2027 net corridor travel-time relief is {_fmt_res('s1_relief_m', 's1_band')} (six-precinct total AUD {fig['step1_total_m']:.2f} million, band {b1_tot[0]:.2f} to {b1_tot[1]:.2f}).
 
-### Step 4: Single-Reader Pilot Decomposition & Channel Elasticity Bridge (R4 / S3 -> C3)
-1. **Why Total-Ridership Pilot DiD and Uniform-Elasticity Scaling Fail:** During the 2026 pilot, legacy clearing gateways applied the {wm['rollout_disc_pct']:.1f}% transfer discount strictly to `SMART_CARD` readers, leaving `MOBILE_APP` and `EMPLOYER_PASS` riders untreated. Corridor total-ridership seasonal OLS (`F3 = {fal['direct']['f3_dlogq']:.5f} dlogQ`, {wm['f3_rig_ratio']:.1f} times worse than validated) and applying the `SMART_CARD` pilot elasticity uniformly across all three channels (dropping HAGA-01 to SEK {rt['ofs_S3']['members']['HAGA-01']:.2f} M; literal `1 / share_card` total-ridership gross-up yields an even lower value) miss divergent channel price elasticities.
-2. **Blind Seasonal SMART_CARD Estimation & Tariff Elasticity Bridge:** Estimate each corridor's `SMART_CARD` elasticity via blind harmonic seasonal log-regression across the {wm['weeks_per_year']} weeks of 2026 (`e_card_HAGA = {s3p['e_card_hat']['HAGA-01']:.3f}`), then estimate relative channel multipliers from `regional_tariff_adjustments_2024_2025.csv`, recovering `MOBILE_APP = {s3p['mult_hat'][1]:.3f} times` and `EMPLOYER_PASS = {s3p['mult_hat'][2]:.3f} times` `SMART_CARD` (`F3 = {fal['golden']['f3_dlogq']:.5f} dlogQ`). Weighting by non-pilot 2026 baseline channel shares under the {wm['rollout_disc_pct']:.1f}% all-channel rollout yields **C3 = SEK {fig['c3_all_channel_mode_value']:.2f} M** (HAGA-01 mode-shift SEK {rmap['HAGA-01']['fare_mode_shift_sek_m']:.2f} M).
+### Independent step 2: Net 2027 voluntary commercial mobility rebate economic value
 
-### Step 5: Capital Allocation Synthesis, Validation, and Why No Rival Call Survives (R5-R8)
-Combining all three streams under Standard KMMA-CAP-2027 yields **Total Network Relief Value SEK {fig['total_network_value_m']:.2f} M**, classifying ANGE-05 (SEK {rmap['ANGE-05']['total_relief_value_sek_m']:.2f} M), HAGA-01 (SEK {rmap['HAGA-01']['total_relief_value_sek_m']:.2f} M), and LIND-02 (SEK {rmap['LIND-02']['total_relief_value_sek_m']:.2f} M) into Full Conversion (**SEK {fig['tier2_capex_sek_m']:.2f} M** capex), MOLO-03 (SEK {rmap['MOLO-03']['total_relief_value_sek_m']:.2f} M), FRID-04 (SEK {rmap['FRID-04']['total_relief_value_sek_m']:.2f} M), and PART-06 (SEK {rmap['PART-06']['total_relief_value_sek_m']:.2f} M) into Standard Upgrade (**SEK {wm['std_upgrade_capex_sek_m']:.2f} M** capex), and TORSL-07 (SEK {rmap['TORSL-07']['total_relief_value_sek_m']:.2f} M) into Defer to 2028 (SEK 0.00 M). Every corridor sits at least SEK {wm['min_boundary_margin']:.2f} M from its nearest funding threshold ({wm['tier_std_min']:.1f} or {wm['tier_full_min']:.1f} M), all {wm['variant_count']} blind estimation variants and all {wm['perturbation_count']} +/-{wm['perturbation_pct']}% parameter perturbations preserve the identical tier set, and every shortcut or over-correction fails native-unit historical falsification by {fal['over_all']['composite']:.2f} times to {fal['direct']['composite']:.2f} times.
+1. Load `commercial_mobility_rebate_pilot_2024_2026.csv` ({ctrl['s2_raw_rows']:,} raw parcel-wave rows), remove {ctrl['s2_dups_dropped']:,} exact `record_id` replays to keep {ctrl['s2_clean_rows']:,} unique observations across {fig['s2_n_parcels']:,} commercial parcels and six semi-annual waves, standardize {ctrl['s2_slash_dates']:,} Australian slash dates, and map {ctrl['s2_legacy_mapped']:,} pre-2025 `SEQ-P1` through `SEQ-P6` codes via `precinct_code_crosswalk.csv`. Load `precinct_rebate_schedule_2027.xlsx` (`Precinct_Rebate_Terms` and `Parcel_Employment_2027`), retaining the 6 `PROPOSED_2027` schedules while excluding {ctrl['drafts_dropped_rebates']} superseded `DRAFT_2026` rows.
+2. Estimate the first-stage voluntary employer enrollment propensity score `p(Z, X)` on positive trial rebate tiers (`assigned_trial_rebate_aud > 0`, setting `p = 0` at `Z = 0`) using a probit model in trial rebate amount (in AUD thousands), distance to rail station, and commercial sector indicators.
+3. Estimate the causal cumulative trip-reduction curve `K(p)` via Local Instrumental Variables (regressing annualized peak car trips per employee on rail distance, half-year indicator, commercial sector dummies, and `-K(p_hat) = -(b1 * p_hat + b2 * p_hat^2)`), recovering `b1 = {p2['poly2_b1']:.2f}` and `b2 = {p2['poly2_b2']:.2f}` trips per employee per year (exponential-MTE profile likelihood confirms initial MTE {p2['exp_mte_A']:.1f} decaying at rate {p2['exp_mte_lam']:.2f}). Positive selection on unobserved car dependence makes observational covariate-adjusted OLS read {p2['obs_ols_eff']:.1f} trips per employee (raw enrollment difference {p2['raw_diff_eff']:.1f}), while constant-effect linear 2SLS pools across all tiers at {p2['linear_2sls_late']:.1f} trips per employee.
+4. Score every 2027 commercial parcel in `Parcel_Employment_2027` at its precinct's proposed 2027 rebate and compute `sum_i fte_i * (24.00 * K(p_i) - p_i * R_k)` per `MBMTIC_Capital_Appraisal_Standard_2027.pdf` Section 2.2: `LOGA-HUB` (`R = AUD 1,760`, {loga['s2_takeup_pct']:.1f}% take-up) pays AUD {loga['s2_rebate_outlay_m']:.2f} million in rebates for AUD {loga['s2_gross_trip_val_m']:.2f} million of causal trip value (net AUD {loga['s2_rebate_m']:+.2f} million versus +AUD {rt['rigorous']['s2']['LOGA-HUB']:.2f} million observational OLS), whereas `WYNN-PRT` (`R = AUD 400`, {wynn['s2_takeup_pct']:.1f}% take-up) captures high-MTE compliers for AUD {wynn['s2_rebate_m']:+.2f} million (versus only +AUD {rt['over_S2']['s2']['WYNN-PRT']:.2f} million under constant-effect linear 2SLS). Validate out-of-time by fitting on 2024-2025 waves and predicting held-out 2026 randomized rebate-tier ITT trip reductions relative to the zero-rebate control arm across all five positive tiers (F2 MAE {fal['f2']['golden']:.2f} trips/emp versus {fal['f2']['rigorous']:.2f} OLS, {fal['f2']['direct']:.2f} raw diff, and {fal['f2']['over']:.2f} linear 2SLS).
+
+Result: Projected 2027 net voluntary commercial mobility rebate economic value is {_fmt_res('s2_rebate_m', 's2_band')} (six-precinct total AUD {fig['step2_total_m']:.2f} million, band {b2_tot[0]:.2f} to {b2_tot[1]:.2f}).
+
+### Independent step 3: Expected 2027 subsurface stormwater culvert renewal cost
+
+1. Load `subsurface_culvert_register_2026.csv` ({ctrl['s3_culverts']:,} culverts: {ctrl['s3_active_intact']:,} `ACTIVE_INTACT` and {ctrl['s3_failed_historical']:,} `DECOMMISSIONED_FAILED` as of 31 December 2026) and join one-to-one on `culvert_id` to `cadastral_construction_archive_1997_2026.csv` to recover each culvert's true physical `original_install_date` alongside its `cmms_entry_date` (`2021-01-01` for pre-merger survivors or commissioning date post-2021).
+2. Load `culvert_cctv_inspection_log_2021_2026.csv` ({ctrl['s3_cctv_raw_rows']:,} raw inspection rows), drop {ctrl['s3_cctv_dups_dropped']:,} exact `inspection_id` replays to keep {ctrl['s3_cctv_clean_rows']:,} unique inspections, standardize {ctrl['s3_cctv_slash_dates']:,} Australian slash dates, and map {ctrl['s3_cctv_legacy_mapped']:,} pre-2025 `SEQ-P1` through `SEQ-P6` codes. For each culvert, derive its left-truncation entry age `A_entry = max(0, cmms_entry_date - original_install_date)` and its CCTV inspection age interval `(A_L, A_R]` (where `A_L` is the last `INTACT` age or `A_entry`, and `A_R` is the `FAILED_COLLAPSE_RISK` age for failed assets or last `INTACT` age for right-censored assets).
+3. Maximize the left-truncated, interval-censored soil-stratified Weibull AFT log-likelihood `sum [I_fail * log((S(A_L) - S(A_R)) / S(A_entry)) + (1 - I_fail) * log(S(A_R) / S(A_entry))]` across the three soil corrosion zones, recovering wear-out shape `k = {p3['weib_k']:.2f}` and scale parameters `eta = {p3['eta_coastal']:.2f}` years for `COASTAL_SULFATE`, `{p3['eta_clay']:.2f}` years for `ALLUVIAL_CLAY`, and `{p3['eta_inland']:.2f}` years for `INLAND_SANDSTONE`. Omitting `S(A_entry)` in a separate-shape per-zone right-censored Weibull biases the coastal scale to {p3['rc_eta_coastal']:.2f} years, understating `CABA-INT` renewal cost at AUD {rt['rigorous']['s3']['CABA-INT']:.2f} million (while pooling soil zones with left-truncation puts `CABA-INT` at AUD {rt['ofs_S3']['s3']['CABA-INT']:.2f} million, pooled-soil CMMS-entry-age survival gives AUD {rt['direct']['s3']['CABA-INT']:.2f} million, and applying coastal hazard uniformly pushes greenfield `SPRI-GRW` up to AUD {rt['over_S3']['s3']['SPRI-GRW']:.2f} million).
+4. Compute each active intact culvert's start-of-2027 physical age `age_2027 = (2027-01-01 - original_install_date) / 365.25`, evaluate its 2027 conditional failure probability `1 - S(age_2027 + 1) / S(age_2027)` times `replacement_cost_aud` summed by precinct per `MBMTIC_Capital_Appraisal_Standard_2027.pdf` Section 2.3, and validate out-of-time by training on 2021-2024 CCTV history and predicting 2-year (2025-2026) observed cumulative failure percentages across soil-by-age (`>= 15` vs `< 15` years at start of 2025) cells (F3 MAE {fal['f3']['golden']:.2f} pp versus {fal['f3']['rigorous']:.2f} pp right-censored without left-truncation, {fal['f3']['ofs']:.2f} pp pooled-soil LT, {fal['f3']['direct']:.2f} pp CMMS-entry age, and {fal['f3']['over']:.2f} pp uniform coastal).
+
+Result: Expected 2027 subsurface stormwater culvert renewal costs are {_fmt_res('s3_renewal_m', 's3_band')} (six-precinct total AUD {fig['step3_total_m']:.2f} million, band {b3_tot[0]:.2f} to {b3_tot[1]:.2f}).
+
+### Combine
+
+Combine each precinct's three independent annual schedules using unrounded floating-point arithmetic per `MBMTIC_Capital_Appraisal_Standard_2027.pdf` Section 2 (`Net = Step1_Relief + Step2_Rebate - Step3_Renewal`), screen against the inclusive AUD 17.00 million per year viability floor, and fund eligible packages descending inside the hard AUD 190 million budget cap: {combine_str}. Exactly three packages (`REDC-PEN`, `SPRI-GRW`, and `WYNN-PRT`) clear AUD 17.00 million per year by at least +AUD {fig['min_clearance_m']:.2f} million and fit inside the budget envelope at AUD {fig['funded_total_capex_m']:.1f} million (leaving AUD {fig['funded_remaining_cap_m']:.1f} million unspent headroom); the three deferred packages (`LOGA-HUB`, `IPSW-COR`, and `CABA-INT`) all sit at least AUD {fig['min_defer_clearance_m']:.2f} million below floor. Across all {cart['n_combos']:,} Cartesian combinations of the 14 Step 1, 16 Step 2, and 14 Step 3 blind estimators, {cart['n_flips']} flip the funded slate (minimum Cartesian margin AUD {cart['min_margin_m']:.2f} million per year).
+
+## Alternative Answers / Paths
+
+Valid routes:
+- Cubic B-spline in feeder volume-capacity ratio for Step 1 (`V_S1_cubic_spline`, matching natural cubic spline and precinct-specific DiD within the Step 1 band): places `IPSW-COR` at AUD {vr['V_S1_cubic_spline']['s1']['IPSW-COR']:.2f} million and `REDC-PEN` at AUD {vr['V_S1_cubic_spline']['s1']['REDC-PEN']:.2f} million, funding the exact same slate (`REDC-PEN`, `SPRI-GRW`, `WYNN-PRT`).
+- Huber-robust nonlinear BPR regression for Step 1 (`V_S1_bpr_huber`): places `IPSW-COR` at AUD {vr['V_S1_bpr_huber']['s1']['IPSW-COR']:.2f} million and `REDC-PEN` at AUD {vr['V_S1_bpr_huber']['s1']['REDC-PEN']:.2f} million, keeping the exact same funded slate.
+- Heckman bivariate-normal selection Local IV for Step 2 (`V_S2_heckman_norm`): places `LOGA-HUB` at AUD {vr['V_S2_heckman_norm']['s2']['LOGA-HUB']:+.2f} million and `WYNN-PRT` at AUD {vr['V_S2_heckman_norm']['s2']['WYNN-PRT']:+.2f} million, keeping the exact same funded slate.
+- Exponential-MTE profile-likelihood Local IV and nonparametric six-tier ITT interpolation for Step 2 (`V_S2_liv_exp_mte`, `V_S2_binned_itt`, alongside direct heterogeneous six-tier ITT and random-forest reduced-form estimators inside the Step 2 band): place `LOGA-HUB` at AUD {vr['V_S2_liv_exp_mte']['s2']['LOGA-HUB']:+.2f} million to AUD {vr['V_S2_binned_itt']['s2']['LOGA-HUB']:+.2f} million and `WYNN-PRT` at AUD {vr['V_S2_liv_exp_mte']['s2']['WYNN-PRT']:+.2f} million to AUD {vr['V_S2_binned_itt']['s2']['WYNN-PRT']:+.2f} million, keeping the exact same funded slate.
+- Soil-stratified Gamma left-truncated interval-censored survival for Step 3 (`V_S3_gamma_strat_lt_ic`): places `CABA-INT` at AUD {vr['V_S3_gamma_strat_lt_ic']['s3']['CABA-INT']:.2f} million and `SPRI-GRW` at AUD {vr['V_S3_gamma_strat_lt_ic']['s3']['SPRI-GRW']:.2f} million, keeping the exact same funded slate.
+- Five-knot data-driven quantile piecewise-constant left-truncated hazard for Step 3 (`V_S3_pw5_lt_ic`, matching the joint robust corner `V_JOINT_robust` across all {cart['n_combos']:,} Cartesian combinations with zero flips): places `CABA-INT` at AUD {vr['V_S3_pw5_lt_ic']['s3']['CABA-INT']:.2f} million and `SPRI-GRW` at AUD {vr['V_S3_pw5_lt_ic']['s3']['SPRI-GRW']:.2f} million, funding `REDC-PEN`, `SPRI-GRW`, and `WYNN-PRT`.
+
+Tempting wrong approaches:
+- Standard rigorous workflow using two-way FE linear feeder spillover (Step 1), covariate-adjusted observational OLS on commercial rebate parcels (Step 2), and soil-stratified right-censored Weibull survival with true cadastral install dates and CCTV intervals omitting pre-2021 CMMS left-truncation (Step 3): places all six corridors above AUD 17.00 million per year (`LOGA-HUB` AUD {rt['rigorous']['net']['LOGA-HUB']:.2f} million, `IPSW-COR` AUD {rt['rigorous']['net']['IPSW-COR']:.2f} million, `CABA-INT` AUD {rt['rigorous']['net']['CABA-INT']:.2f} million) and allocates the capital cap to `{', '.join(rt['rigorous']['funded_ranked'])}`, ruled out by composite out-of-time falsification F1-F3 ({fal['composite']['rigorous']:.2f}x versus 1.00x golden; `F1` {fal['f1']['rigorous']:.3f} vs {fal['f1']['golden']:.3f} min/km, `F2` {fal['f2']['rigorous']:.2f} vs {fal['f2']['golden']:.2f} trips/emp, `F3` {fal['f3']['rigorous']:.2f} vs {fal['f3']['golden']:.2f} pp).
+- Over-simplified corrections applying a flat {fig['s1_over_haircut_pct']}% spillover haircut (Step 1), constant-effect linear 2SLS across rebate tiers (Step 2), and uniform-coastal left-truncated survival (Step 3): falsely drop `REDC-PEN` (AUD {rt['over_S1']['net']['REDC-PEN']:.2f} million under Step 1 flat haircut), `WYNN-PRT` (AUD {rt['over_S2']['net']['WYNN-PRT']:.2f} million under Step 2 linear 2SLS, and AUD {rt['over_S3']['net']['WYNN-PRT']:.2f} million under Step 3 uniform coastal hazard while slashing `SPRI-GRW` to AUD {rt['over_S3']['net']['SPRI-GRW']:.2f} million), ruled out by composite out-of-time falsification F1-F3 ({fal['composite']['over']:.2f}x versus 1.00x golden).
 """
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(txt.strip() + "\n")
+
+    with open(out_path, "w", encoding="utf-8") as f:
+        f.write(body)
+    print(f"Wrote {out_path} ({len(body):,} bytes).")
+
+
+if __name__ == "__main__":
+    write_submission()

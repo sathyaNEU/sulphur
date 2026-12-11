@@ -1,128 +1,125 @@
 {
-  "as_of": "2027-01-12",
-  "decision": "2027 Automotive Grade-1 qualification status (Full Grade-1 Renewal vs Mandatory Line Remediation) across Setouchi Precision Photonics K.K.'s Kansai wafer fabrication lines under engineering quality standard SPP-QA-2027",
+  "as_of": "2027-01-14",
+  "decision": "2027 statutory engine warranty reserve funding and fleet-level reserve tier allocation (Standard, Enhanced, Intensive) across Veltro AeroPropulsion S.p.A.'s seven Italian regional operator fleets under Charter VAP-WRP-2027",
   "deliverables": [
-    "a single Excel workbook"
+    "a CSV summary",
+    "an accompanying Excel workbook"
   ],
   "distractor_files": [
-    "cleanroom_consumables_spend_2024_2026.csv",
-    "operator_training_certifications_2026.csv"
+    "jet_fuel_and_lubricant_index_2024_2026.csv",
+    "regional_airfield_weather_2024_2026.csv",
+    "spare_engine_transport_tariffs_2024_2026.xlsx"
   ],
   "stated_inputs": [
     "2024",
     "2025",
     "2026",
     "2027",
-    "60",
-    "60.0",
+    "80",
+    "80.0",
+    "80.00",
+    "130",
+    "130.0",
+    "130.00",
+    "220",
+    "220,000",
+    "50",
+    "50,000",
+    "325",
+    "325,000",
+    "1.2",
+    "2.6",
+    "4.5",
     "20",
-    "20.0",
-    "25",
-    "25.0",
+    "0.40",
+    "2.2",
+    "1.0",
+    "1.3",
     "1000",
     "1,000"
   ],
   "field_terms": [
-    "ICP-MS",
-    "wafer",
-    "Kansai",
-    "Grade-1",
-    "ppm",
-    "burn-in",
-    "SCADA",
-    "ESD",
-    "SPP-QA-2027"
+    "NDI",
+    "borescope",
+    "AOG",
+    "turboprop",
+    "metallurgical",
+    "spalling",
+    "VAP-WRP-2027",
+    "OEM"
   ],
   "files": {
-    "SPP-QA-2027_Line_Qualification_Standard.pdf": {
-      "covers": "Engineering quality standard SPP-QA-2027 defining 2027 Grade-1 qualification scope, ceiling, component definitions, and reporting requirements",
-      "pulled": "2026-11-18",
-      "source": "Generated deterministically by the Kansai wafer fabrication operational process simulator for Setouchi Precision Photonics K.K. (no external or public datasets).",
-      "license": "proprietary, internal manufacturing quality simulation"
+    "VAP_WRP_2027_Charter.pdf": {
+      "covers": "2027 Warranty Reserve Pool Charter VAP-WRP-2027 defining seven-fleet scope, statutory cost weights, tier cuts, lease-swap pool expiry, freeze status rules, and deliverables",
+      "pulled": "2026-11-17",
+      "source": "Generated deterministically by the Italian regional turbine MRO and engine warranty pool process simulator for Veltro AeroPropulsion S.p.A. (no external or public datasets).",
+      "license": "proprietary, internal engine reliability and warranty reserve planning simulation"
     },
-    "Q4_2026_Pre_Audit_Closeout_Summary.docx": {
-      "covers": "Q4 2026 internal pre-audit data freeze and closeout memorandum from Quality Engineering",
-      "pulled": "2027-01-08",
-      "source": "Generated deterministically by the Kansai wafer fabrication operational process simulator for Setouchi Precision Photonics K.K. (no external or public datasets).",
-      "license": "proprietary, internal manufacturing quality simulation"
+    "board_warranty_committee_minutes_nov2026.docx": {
+      "covers": "November 2026 Engine Warranty Reserve Committee minutes confirming OEM lease-swap expiry, teardown reference lab scope, and APPROVED_2027 operating plan approval",
+      "pulled": "2026-11-25",
+      "source": "Generated deterministically by the Italian regional turbine MRO and engine warranty pool process simulator for Veltro AeroPropulsion S.p.A. (no external or public datasets).",
+      "license": "proprietary, internal engine reliability and warranty reserve planning simulation"
     },
-    "lot_assay_readings_2024_2026.csv": {
-      "covers": "2024 to 2026 central Kansai metrology laboratory ICP-MS replicate lot trace-impurity assay readings",
-      "pulled": "2027-01-07",
-      "source": "Generated deterministically by the Kansai wafer fabrication operational process simulator for Setouchi Precision Photonics K.K. (no external or public datasets).",
-      "license": "proprietary, internal manufacturing quality simulation"
+    "fleet_code_crosswalk.csv": {
+      "covers": "Master crosswalk mapping legacy Q1 2024 maintenance-ERP fleet codes to canonical Italian operator fleet and OEM teardown lab identifiers",
+      "pulled": "2026-10-19",
+      "source": "Generated deterministically by the Italian regional turbine MRO and engine warranty pool process simulator for Veltro AeroPropulsion S.p.A. (no external or public datasets).",
+      "license": "proprietary, internal engine reliability and warranty reserve planning simulation"
     },
-    "analyzer_calibration_log_2024_2026.csv": {
-      "covers": "2024 to 2026 central metrology laboratory analyzer equipment maintenance and calibration service register",
-      "pulled": "2027-01-06",
-      "source": "Generated deterministically by the Kansai wafer fabrication operational process simulator for Setouchi Precision Photonics K.K. (no external or public datasets).",
-      "license": "proprietary, internal manufacturing quality simulation"
-    },
-    "production_batch_roster_2024_2026.csv": {
-      "covers": "2024 to 2026 sequential wafer fabrication production batch roster with product grade and wafer count",
-      "pulled": "2027-01-08",
-      "source": "Generated deterministically by the Kansai wafer fabrication operational process simulator for Setouchi Precision Photonics K.K. (no external or public datasets).",
-      "license": "proprietary, internal manufacturing quality simulation"
-    },
-    "visual_qc_inspections_2024_2026.csv": {
-      "covers": "2024 to 2026 floor visual quality-control lot inspection outcomes keyed by batch identifier",
-      "pulled": "2027-01-09",
-      "source": "Generated deterministically by the Kansai wafer fabrication operational process simulator for Setouchi Precision Photonics K.K. (no external or public datasets).",
-      "license": "proprietary, internal manufacturing quality simulation"
-    },
-    "daily_burnin_faults_2024_2026.csv": {
-      "covers": "2024 to 2026 daily end-of-line burn-in stress tested lot counts and fault lot tallies by line",
-      "pulled": "2027-01-10",
-      "source": "Generated deterministically by the Kansai wafer fabrication operational process simulator for Setouchi Precision Photonics K.K. (no external or public datasets).",
-      "license": "proprietary, internal manufacturing quality simulation"
-    },
-    "hourly_line_load_2024_2026.csv": {
-      "covers": "2024 to 2026 hourly facility SCADA equipment utilization load factors by fabrication line",
-      "pulled": "2027-01-11",
-      "source": "Generated deterministically by the Kansai wafer fabrication operational process simulator for Setouchi Precision Photonics K.K. (no external or public datasets).",
-      "license": "proprietary, internal manufacturing quality simulation"
-    },
-    "hourly_ambient_temp_2024_2026.csv": {
-      "covers": "2024 to 2026 hourly Kansai fabrication campus ambient temperature historian records",
-      "pulled": "2027-01-11",
-      "source": "Generated deterministically by the Kansai wafer fabrication operational process simulator for Setouchi Precision Photonics K.K. (no external or public datasets).",
-      "license": "proprietary, internal manufacturing quality simulation"
-    },
-    "production_plan_2027.xlsx": {
-      "covers": "2027 production plan workbook carrying approved and draft product-grade mixes and campus crosswalk",
-      "pulled": "2026-12-19",
-      "source": "Generated deterministically by the Kansai wafer fabrication operational process simulator for Setouchi Precision Photonics K.K. (no external or public datasets).",
-      "license": "proprietary, internal manufacturing quality simulation"
-    },
-    "operating_schedules_2027.xlsx": {
-      "covers": "2027 operating schedules workbook carrying hourly load profiles and daily lot throughput plans",
-      "pulled": "2026-12-22",
-      "source": "Generated deterministically by the Kansai wafer fabrication operational process simulator for Setouchi Precision Photonics K.K. (no external or public datasets).",
-      "license": "proprietary, internal manufacturing quality simulation"
-    },
-    "reference_ambient_2027.csv": {
-      "covers": "Kansai Reference Meteorological Year hourly ambient temperature profile by campus",
-      "pulled": "2026-11-26",
-      "source": "Generated deterministically by the Kansai wafer fabrication operational process simulator for Setouchi Precision Photonics K.K. (no external or public datasets).",
-      "license": "proprietary, internal manufacturing quality simulation"
-    },
-    "line_code_crosswalk.csv": {
-      "covers": "Master crosswalk mapping legacy Q1 2024 line codes, canonical Kansai line codes, site codes, and metrology hubs",
-      "pulled": "2026-10-29",
-      "source": "Generated deterministically by the Kansai wafer fabrication operational process simulator for Setouchi Precision Photonics K.K. (no external or public datasets).",
-      "license": "proprietary, internal manufacturing quality simulation"
-    },
-    "cleanroom_consumables_spend_2024_2026.csv": {
-      "covers": "2024 to 2026 monthly cleanroom consumables expenditure summary in JPY by fabrication campus",
+    "oem_teardown_reference_2024_2026.csv": {
+      "covers": "2024 to 2026 OEM teardown reference cell three-channel blade NDI readings paired with destructive metallurgical sectioning classifications",
       "pulled": "2027-01-05",
-      "source": "Generated deterministically by the Kansai wafer fabrication operational process simulator for Setouchi Precision Photonics K.K. (no external or public datasets).",
-      "license": "proprietary, internal manufacturing quality simulation"
+      "source": "Generated deterministically by the Italian regional turbine MRO and engine warranty pool process simulator for Veltro AeroPropulsion S.p.A. (no external or public datasets).",
+      "license": "proprietary, internal engine reliability and warranty reserve planning simulation"
     },
-    "operator_training_certifications_2026.csv": {
-      "covers": "2026 annual cleanroom safety and ESD operator recertification register by fabrication line",
+    "blade_ndi_telemetry_2024_2026.csv": {
+      "covers": "2024 to 2026 commercial operator fleet three-channel hot-section blade NDI telemetry extract by operating duty regime",
+      "pulled": "2027-01-06",
+      "source": "Generated deterministically by the Italian regional turbine MRO and engine warranty pool process simulator for Veltro AeroPropulsion S.p.A. (no external or public datasets).",
+      "license": "proprietary, internal engine reliability and warranty reserve planning simulation"
+    },
+    "borescope_work_orders_2024_2026.csv": {
+      "covers": "2024 to 2026 sequential shop maintenance work-order roster by operator fleet and engine module class",
+      "pulled": "2027-01-07",
+      "source": "Generated deterministically by the Italian regional turbine MRO and engine warranty pool process simulator for Veltro AeroPropulsion S.p.A. (no external or public datasets).",
+      "license": "proprietary, internal engine reliability and warranty reserve planning simulation"
+    },
+    "borescope_audit_results_2024_2026.csv": {
+      "covers": "2024 to 2026 floor borescope audit inspection outcomes keyed by work_order_id",
+      "pulled": "2027-01-08",
+      "source": "Generated deterministically by the Italian regional turbine MRO and engine warranty pool process simulator for Veltro AeroPropulsion S.p.A. (no external or public datasets).",
+      "license": "proprietary, internal engine reliability and warranty reserve planning simulation"
+    },
+    "aog_fault_resolution_2024_2026.csv": {
+      "covers": "2024 to 2026 unscheduled AOG fault status and resolution ledger across all seven Italian regional operator fleets through the 31 December 2026 freeze",
+      "pulled": "2027-01-10",
+      "source": "Generated deterministically by the Italian regional turbine MRO and engine warranty pool process simulator for Veltro AeroPropulsion S.p.A. (no external or public datasets).",
+      "license": "proprietary, internal engine reliability and warranty reserve planning simulation"
+    },
+    "fleet_operating_plan_2027.xlsx": {
+      "covers": "2027 fleet operating plan workbook carrying APPROVED_2027 and superseded DRAFT_2026 duty-regime mixes, module-class mixes, insured engine counts, and statutory exposure constants",
+      "pulled": "2026-12-17",
+      "source": "Generated deterministically by the Italian regional turbine MRO and engine warranty pool process simulator for Veltro AeroPropulsion S.p.A. (no external or public datasets).",
+      "license": "proprietary, internal engine reliability and warranty reserve planning simulation"
+    },
+    "jet_fuel_and_lubricant_index_2024_2026.csv": {
+      "covers": "2024 to 2026 monthly Italian airport Jet-A1 fuel and synthetic turbine lubricant vendor index prices",
+      "pulled": "2027-01-03",
+      "source": "Generated deterministically by the Italian regional turbine MRO and engine warranty pool process simulator for Veltro AeroPropulsion S.p.A. (no external or public datasets).",
+      "license": "proprietary, internal engine reliability and warranty reserve planning simulation"
+    },
+    "regional_airfield_weather_2024_2026.csv": {
+      "covers": "2024 to 2026 daily airfield runway crosswind, relative humidity, and barometric pressure readings across the seven hubs",
       "pulled": "2027-01-04",
-      "source": "Generated deterministically by the Kansai wafer fabrication operational process simulator for Setouchi Precision Photonics K.K. (no external or public datasets).",
-      "license": "proprietary, internal manufacturing quality simulation"
+      "source": "Generated deterministically by the Italian regional turbine MRO and engine warranty pool process simulator for Veltro AeroPropulsion S.p.A. (no external or public datasets).",
+      "license": "proprietary, internal engine reliability and warranty reserve planning simulation"
+    },
+    "spare_engine_transport_tariffs_2024_2026.xlsx": {
+      "covers": "2024 to 2026 historical air-ride heavy-haulage spare engine transport tariff and customs bond schedule workbook",
+      "pulled": "2026-12-22",
+      "source": "Generated deterministically by the Italian regional turbine MRO and engine warranty pool process simulator for Veltro AeroPropulsion S.p.A. (no external or public datasets).",
+      "license": "proprietary, internal engine reliability and warranty reserve planning simulation"
     }
   }
 }

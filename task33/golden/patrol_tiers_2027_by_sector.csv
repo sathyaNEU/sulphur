@@ -1,0 +1,8 @@
+sector_code,sector,expected_genuine_discharges_2027,patrol_tier,share_of_discharges_radar_reported,genuine_share_of_alerts,transits_2027
+CAL-01,Avon Lane,97.9,weekly,0.266,0.429,28930
+CAL-02,Brannock Deep,98.0,weekly,0.210,0.638,6940
+CAL-03,Carrick Inshore,61.9,radar only,0.253,0.434,14190
+CAL-04,Dunmore Lane,186.1,daily,0.237,0.584,18030
+CAL-05,Ellery Bank,405.1,daily,0.208,0.890,10790
+CAL-06,Fenwick Shoal,26.4,radar only,0.220,0.374,4170
+CAL-07,Glasson Outer,88.9,weekly,0.205,0.580,7950

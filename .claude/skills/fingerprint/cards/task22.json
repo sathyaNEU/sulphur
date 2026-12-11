@@ -1,154 +1,153 @@
 {
   "task": "task22",
   "project": "sulfur",
-  "architecture": "v5",
-  "drawn": "2026-12-09",
-  "slot_note": "re-root of task22 after architecture 4 (Arizona electric cooperative outage reliability SAIDI) cracked Step 1 and Step 2 unprompted on its single-response platform run (57.5/100 >= 50); fresh world in Energy Systems & Utilities / distribution-losses-energy-balance under etl; Level 5 core proved in generator/core.py (3 all-hard independent steps at 25/25/25 + 15 REC + 10 IF, CORE PASS level 5 and AUDIT PASS on seed 22501)",
+  "architecture": "v6",
+  "drawn": "2026-12-10",
+  "slot_note": "re-root of task22 after architecture 5 (Moravian district heating, Schedule DH-7 slate) lost one hard step on its single-response platform run (about 60): both physical steps were fitted and back-tested on shipped held-out years; new world in Energy Systems & Utilities / distribution-losses-energy-balance under etl, a new decision form (count to standard) and three steps whose corrections no shipped file can score; CORE PASS level 5 on seed 22601",
   "domain": "energy-systems-utilities",
   "subdomain": "distribution-losses-energy-balance",
   "client_domain": "energy-systems-utilities",
-  "client_subdomain": "Energy Systems & Utilities (distribution losses and energy balance; closest client task type: distribution losses and energy balance, conforming multi-system thermal, hydraulic, and substation records into a loop-level modernization schedule)",
-  "niche": "a regional Moravian district heating utility conforming eight hot-water secondary loops' projected 2027 annual distribution energy burden per route kilometer under Schedule DH-7 from three independent subsystems: 30-year hydrologically normalized underground conductive trunk heat loss, low-temperature hydraulic pumping electricity under heat-exchanger pinch, and substation primary control-valve bypass thermal loss under state-dependent inspection and staggered ceramic conversion",
+  "client_subdomain": "Energy Systems & Utilities (distribution losses and energy balance; closest client task type: distribution losses and energy balance, conforming three operational record sets into a district-level commercial-loss estimate for loss-energy procurement)",
+  "niche": "an electricity distribution operator sizing its 2027 commercial-loss energy cover in half-megawatt baseload lots by supply district from three operational record sets: no-contract consumption once the vacant-supply disconnection round is withdrawn, bypass energy left on the revenue-assurance watch list through the 2027 inspection plan, and the excess burn of unmetered street lanterns whose photocell has failed on",
   "objective": "etl",
   "shape": "15",
-  "decision_type": "conformed_dataset",
-  "answer_unit": "set_of_items",
-  "answer": "Direct the three 2027 Schedule DH-7 thermal modernization slots to Bystrice, Hradiste, and Dolina (projected 2027 annual distribution energy burden 2,524.6, 2,307.5, and 2,223.1 thousand CZK per route km, all clearing the 1,710 thousand CZK/km screen), with Kamenice next in line as #4 runner-up (1,808.5 thousand CZK/km); Slatina (1,634.8), Luhy (1,628.9), Skalka (1,368.1), and Brezova (1,134.5) sit below the screen.",
-  "answer_source": "generator/core.py, seed 22501, golden Schedule DH-7 burden table",
+  "decision_type": "quantity_figure",
+  "answer_unit": "count",
+  "answer": "Buy 29 half-megawatt 2027 baseload lots for commercial loss: Karlovac 3, Pula 6, Rijeka 6, Sisak 3, Varazdin 4 and Zadar 7 (central 2027 estimates 15.35, 28.55, 28.54, 15.54, 20.02 and 32.56 GWh against 4.38 GWh a lot, each the largest whole number of lots that does not exceed the estimate); it rejects the 56 lots (6, 12, 9, 8, 6 and 15) that last year's recorded level on each line would buy.",
+  "answer_source": "generator/core.py, seed 22601, the Members table and the golden call line",
   "gap": [
     "time",
-    "objective"
+    "population"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
+    "G3",
     "G13",
-    "G16",
-    "G3"
+    "G16"
   ],
   "gate_g": "etl_conformance",
-  "calibration_form": "physical_verification",
-  "stump_strategy": "decomposition_attribution",
+  "calibration_form": "none",
+  "stump_strategy": "informative_censoring",
   "decisive_rule_filed": true,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "published_series",
+  "context_artifact": "none",
   "stump_class": "analytical",
-  "analyst_test": "A careful but hurried pass cleans all duplicates and ERP codes, uses recent 2024-2026 air-temperature normalized conductive losses (or contemporaneous precipitation OLS), projects pumping from normal-regime return temperatures and quadratic/linear scaling, and prices valve bypass from observed visit shares or midpoint intervals on year-end valve counts; those direct and rigorous standard passes name Kamenice, Skalka, and Slatina (or Kamenice, Slatina, and Hradiste) instead of Bystrice, Hradiste, and Dolina, earning 10/100 on the v6 rubric.",
-  "domain_test": "Every step is native to district heating thermal and hydraulic engineering: buried pre-insulated and ducted trunk-pipe soil conductivity driven by lagged antecedent soil recharge over a 30-year CHMI hydrological archive, building radiator heat-exchanger return-temperature pinch under low-temperature supply schedules driving cubic Darcy-Weisbach pumping surges, and primary control-valve bypass loss governed by state-dependent fault dispatch against Weibull scheduled preventive maintenance and staggered brass-to-ceramic valve renewal. Swapping nouns to another domain destroys the physics and the natural-experiment derate identification.",
-  "layer2_family": "field_method",
-  "layer2_pattern": "own:hydrological_soil_conduction_hx_pinch_pumping_and_renewal_valve_conversion",
+  "analyst_test": "A careful but hurried pass cleans the three record sets, carries 2026's recorded no-contract energy into 2027 (or fits spell length with every exit pooled, or drops the disconnected spells), applies the inspection ledger's hit rate or a score-only curve to the whole watch list, and prices day-burning from the lanterns found in 2026 at half their visit interval (or reads the photocell's failure rate off the visits as if their timing were arbitrary); those passes buy 2, 5, 4, 2, 3 and 6 lots on the first line alone, 6, 12, 10, 8, 7 and 16 on the second and one lot too many in Pula, Rijeka and Zadar on the third, and earn 10 of 100 together.",
+  "domain_test": "Each line is a quantity a distribution operator estimates for its loss account: energy drawn at supplies with no contract in force, assessed unauthorised consumption on flagged supplies under the regulator's order, and the burn of unmetered lighting outside the lighting-up table. The analyses are the field's own: time to a new supply contract with disconnection as a competing exit that field services withdraw, revenue-assurance yield on a score-ordered inspection queue, and photocell and lamp life on burn hours seen only at fault and round visits. Swap the nouns for another field and the burn-hour clock, the lighting-up table, the assessed quantity and the baseload lot stop meaning anything.",
+  "layer2_family": "estimand_identification",
+  "layer2_pattern": "own:withdrawn_exit_stock_run_off_scored_queue_depletion_and_state_triggered_visits",
   "layer1": [
-    "duplicate SCADA telemetry intervals and re-pulled weekly branch meter rows from historian retries",
-    "pre-2023 regional ERP loop and branch code migration requiring crosswalk resolution",
-    "mixed Czech and ISO timestamp formats and maintenance test/cancelled work orders in valve logs",
-    "summer dry-run test logs and scheduled flush readings beside normal heating operation",
-    "decommissioned substation tags still appearing in archived register extracts",
-    "unlabelled operational distractors (CHP coal/biomass fuel mix, billing arrears, service van mileage)"
+    "re-keyed supply point identifiers after the July 2024 billing migration (supply_id_crosswalk_2024.csv)",
+    "pre-migration open-spell snapshots and re-export duplicates with extract_date precedence",
+    "mixed Croatian DD.MM.YYYY and ISO YYYY-MM-DD date formats in the billing export",
+    "same-day administrative reopenings with zero consumption (admin_reopen)",
+    "duplicate re-export rows in the inspection ledger",
+    "cancelled and test work orders plus handheld re-sync duplicates in the lighting visit log",
+    "unlabelled operational distractors (transformer loading, contact-centre contacts, fleet mileage)"
   ],
   "stakeholder_role": "not stated in the prompt",
-  "role_family": "field_unit_lead",
+  "role_family": "procurement_lead",
   "scoring_unit": "other",
   "spine": {
-    "file": "scada_hydraulic_halfday_2021_2026.csv",
-    "rows": 35040,
-    "entity": "one row is one loop half-day SCADA hydraulic telemetry interval (outdoor temperature, heat load, supply and return temperatures, mass flow, pumping electricity)",
-    "grain": "half-day loop interval",
+    "file": "lighting_visit_log_2021_2026.csv",
+    "rows": 1562924,
+    "entity": "one row is one attended visit to one street lantern (date, fault or round, photocell found failed on or sound)",
+    "grain": "lantern visit",
     "source": "synthetic"
   },
-  "forum": "regulator_or_inspector",
-  "forcing_event": "statutory_or_regulatory_filing",
+  "forum": "customer_or_counterparty",
+  "forcing_event": "purchase_order_or_contract",
   "org_family": "utility_or_infrastructure",
   "world": {
-    "geography": "Moravia, Czechia (fictional regional district heating utility serving eight secondary loops across three hydrological river basins)",
-    "currency": "CZK",
-    "org_type": "regional district heating utility operating eight physically independent hot-water secondary distribution loops (207.0 route km total, 2,400 building substations)",
+    "geography": "Croatia (fictional distribution operator Sjeverojadranska Distribucija d.o.o. with six supply districts: Karlovac, Pula, Rijeka, Sisak, Varazdin, Zadar)",
+    "currency": "EUR",
+    "org_type": "regional electricity distribution operator that buys its loss energy forward in annual baseload lots, six supply districts, about 0.9 million supply points and 0.5 million unmetered street lanterns",
     "invented_names": [
-      "Moravske Teplarenske Site a.s.",
-      "Schedule DH-7 (2027 Thermal Modernization Allocation)",
-      "Brezova loop",
-      "Bystrice loop",
-      "Dolina loop",
-      "Hradiste loop",
-      "Kamenice loop",
-      "Luhy loop",
-      "Skalka loop",
-      "Slatina loop"
+      "Sjeverojadranska Distribucija d.o.o.",
+      "SJD",
+      "Loss Cover Procedure LC-27",
+      "Order on Assessed Unauthorised Consumption",
+      "2027 Field Services Plan",
+      "vacant-supply disconnection round",
+      "revenue-assurance watch list"
     ],
     "people": [
-      "Antonín Kratochvíl",
-      "Helena Petrová",
-      "Kamila Valentová",
-      "Ján Kraus"
+      "Zvonko Krpan",
+      "Rozalija Puljiz",
+      "Darko Stupalo",
+      "Danica Hren"
     ]
   },
   "deliverables": [
-    "schedule_dh7_conformed_loops_2027.csv",
-    "mts_2027_modernization_slate.xlsx"
+    "commercial_loss_cover_2027.csv",
+    "sjd_2027_commercial_loss_cover.xlsx"
   ],
   "opening_move": "question-first",
-  "question_form": "where",
-  "driver": "Each unit's forward burden sums three independent physical loss subsystems whose raw records are systematically distorted along three orthogonal axes: an unusually dry recent climate window hides lagged subsurface moisture conductivity in buried conduits relative to a 30-year hydrological normal; a filed supply-temperature cut pushes legacy heat exchangers past a return-temperature pinch only visible during historical cold plant derates and magnified cubically in pumping flow; and state-dependent fault dispatch inflates observed malfunction shares while staggered hardware replacements during the forward year shift fleet failure rates asymmetrically across units.",
-  "driver_concrete": "Bystrice projected 2027 normal-climate trunk conductive loss climbs to 81,386 GJ/yr (2.42x its dry 2024-2026 average) once lagged subsurface soil recharge across soil classes is fitted on 2019-2026 branch telemetry and evaluated over the 1997-2026 CHMI archive; Dolina 2027 pumping electricity reaches 7,648.7 MWh/yr (3.16x naive scaling) once legacy radiator pinch is identified from historical cold plant derates and integrated through the cubic hydraulic curve; Hradiste 2027 valve bypass loss reaches 42,944 GJ/yr (6.97x raw visit-rate scaling) once slow unmanned-loop detection and Weibull preventive maintenance are inverted via renewal MLE and propagated with staggered GEN1-to-GEN2 ceramic conversions.",
-  "stump": "Direct, rigorous standard, calibrated, hedge, generous, and cutoff routes each miss at least two hard steps and file distinct wrong top-3 slates (Kamenice/Skalka/Slatina, Kamenice/Slatina/Hradiste, Bystrice/Slatina/Kamenice, Bystrice/Dolina/Kamenice, Dolina/Brezova/Bystrice), earning 10/100 on the v6 rubric.",
+  "question_form": "how-many",
+  "driver": "Each unit's forward quantity sums three independently recorded streams, and each stream's record was shaped by an operating routine that the forward year changes or that selected what was recorded: one stream's episodes were cut short by a second exit route that is withdrawn, so their natural length is a censored estimate and the forward year is a stock still running off into a longer regime; one stream's known yields come from the units a score put first, leaving a worked-over pool that the forward plan depletes from the top; and one stream's state is seen only at attendances that the state itself brings forward, so its onset and the life that ends it are fitted together and replayed unit by unit.",
+  "driver_concrete": "Varazdin's 2027 no-contract energy is 11.78 GWh against 5.77 GWh recorded in 2026 once the disconnection round's spells are treated as censored sign-up times and the open stock is run off through the year; Sisak's watch-list bypass energy is 5.91 GWh against 29.40 GWh at the ledger's hit rate once visit history and score are fitted on the pooled ledger and the 2027 plan is replayed; Rijeka's day-burn excess is 7.13 GWh against 10.31 GWh from the 2026 finds at half their interval once photocell failure and burn-hour lamp life are fitted jointly on fault and round visits and replayed through the rota and the conversion plan.",
+  "stump": "A competent solver buys 22 lots on last year's recorded no-contract energy (Karlovac 2, Pula 5, Rijeka 4, Sisak 2, Varazdin 3, Zadar 6), 31 to 35 with the most rigorous standard design on all three lines (4, 7, 7, 4, 5, 9), 20 on the confirmed finds only (2, 4, 4, 2, 3, 5), or 72 on the over-corrected forms (8, 14, 17, 7, 12, 14): the records never hold the sign-up time of a disconnected supply, the state of an uninspected supply or the date a photocell failed.",
   "answer_shape": "reconciled-table",
-  "weight": "validation",
+  "weight": "modeling",
   "chain_signature": [
     "assembly-reconciliation",
+    "missingness-measurement",
     "modeling",
     "forecasting",
     "modeling",
-    "missingness-measurement",
-    "validation",
+    "uncertainty",
     "synthesis"
   ],
-  "results": "R1 independent step 1 (Hard, S1, 25 pts): 2027 normal-climate trunk conductive heat loss (GJ/yr) by loop from lagged subsurface soil-moisture conductivity normalized over the 30-year CHMI archive; R2 independent step 2 (Hard, S2, 25 pts): 2027 low-temperature hydraulic pumping electricity (MWh/yr) by loop from cold-derate HX return-temperature pinch and cubic pumping integration over 730 half-days; R3 independent step 3 (Hard, S3, 25 pts): 2027 substation primary control-valve bypass thermal loss (GJ/yr) by loop from competing-risk renewal MLE and staggered GEN1-to-GEN2 ceramic conversion propagation; R4 held-out 2025-2026 falsification checks F1, F2, and F3 verifying each subsystem out of time; R5 Combine (15 pts REC, call only): Schedule DH-7 annual burden per route km and Top-3 + #4 runner-up slate.",
-  "one_fact_test": "No single fact rescues more than one subsystem or reaches the call: naming dry soil conductivity alone (one-fact precipitation ratio) keeps 0% of Step 1 and files Kamenice/Hradiste/Dolina; naming return-temperature pinch alone (one-fact flat delta-T rule) keeps 0% of Step 2; naming biased valve visits and conversion alone (one-fact global interval ratio and 35% flat conversion) keeps 0% of Step 3 and files Bystrice/Dolina/Kamenice. Even fully solving any one hard step alone earns only 35/100 and leaves the call wrong.",
+  "results": "R1 independent step 1 (hard, S1, 25): 2027 no-contract energy by district (GWh) from sign-up time with the withdrawn round's spells censored and a stock and flow replay of 2027; R2 independent step 2 (hard, S2, 25): 2027 bypass energy left on the December 2026 watch list by district (GWh) from visit history and score on the pooled ledger replayed through the 2027 inspection plan; R3 independent step 3 (hard, S3, 25): 2027 day-burn excess by district (GWh) from a joint fit of photocell failure and burn-hour lamp life on fault and round visits replayed per lantern through the rota and the LED conversion plan; Combine (not graded): district estimate and whole lots; the call (15): lots by district.",
+  "one_fact_test": "No sentence rescues more than one line: told the round's spells are censored sign-up times, the one-step fix (mean censored length times closures) files 15.11 to 35.11 GWh where the golden has 6.81 to 14.97 and keeps none of step 1; told the visited supplies are a worked-over pool, visit-history hit rates without score or plan file 2.0 to 2.8 times the golden and keep none of step 2; told fault visits are brought on by the state, the rounds-only reading files 0.70 to 0.76 of the golden and keeps none of step 3. Fixing any one step alone on the reflex route earns 35 of 100 and leaves the call wrong.",
   "strategy_label": "UNTESTED",
   "doctrine": "independent-steps-2026-12-07",
   "depth_level": 5,
   "skeleton": {
-    "decision_form": "top_k_with_screen_runner_up",
-    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "decision_form": "count_to_standard",
+    "answer_pattern": "each_correction_alone_flips",
     "lessons": [
-      "normal_period_correction",
-      "curved_response_at_the_margin",
-      "staggered_conversion_at_renewal"
+      "route_pre_emption",
+      "target_subset_selected_by_score",
+      "outcome_follows_other_clock"
     ],
     "mechanisms": [
-      "lagged_subsurface_soil_moisture_conductivity_in_buried_dh_trunks",
-      "drought_2024_2026_masks_alluvial_duct_heat_loss_against_30yr_chmi_normal",
-      "low_temp_2027_supply_schedule_triggers_legacy_radiator_hx_return_pinch",
-      "cubic_darcy_weisbach_pumping_surge_on_winter_half_days",
-      "state_dependent_fault_dispatch_against_weibull_scheduled_pm_visits",
-      "staggered_gen1_brass_to_gen2_ceramic_valve_conversion_during_2027"
+      "vacant_supply_disconnection_round_withdrawn_in_forward_year",
+      "no_contract_spell_stock_running_off_into_longer_regime",
+      "score_ordered_inspection_queue_with_rest_period",
+      "worked_over_watch_list_pool_depleted_from_the_top_by_plan",
+      "photocell_failed_on_ages_lamp_on_burn_hours",
+      "fault_visit_timing_brought_forward_by_day_burning",
+      "led_conversion_by_route_month_ends_photocell_exposure"
     ],
     "detection": [
-      "natural_experiment_in_record",
-      "residual_by_subgroup",
+      "selection_rule_in_the_record",
+      "record_time_against_event_time",
       "layout_or_physics",
-      "back_test_on_held_out_period"
+      "naive_depends_on_what_it_should_not"
     ],
     "moves": [
-      "long_record_normalisation",
-      "extrapolate_form_chosen_at_edge",
-      "simulate_with_fitted_inputs",
       "censored_survival_model",
+      "replay_event_by_event",
+      "survival_model_with_score",
+      "simulate_with_fitted_inputs",
       "variant_sweep_holds_call"
     ],
     "file_roles": [
       "governing_standard",
       "primary_record",
-      "exogenous_long_record",
       "schedule_or_plan",
       "reference_register",
-      "crosswalk_or_migration_map",
-      "quotes_or_costs",
+      "frame_or_roster",
+      "calendar_or_closures",
+      "field_legend_or_dictionary",
       "unused_distractor"
     ]
   },
-  "notes": "Level 5 on the spec of 2026-12-07: three all-hard independent steps (25/25/25 + 15 REC + 10 IF) across three disjoint physical subsystems and axes (when, what, who), each opening a distinct member of the top-3 slate (Bystrice by S1, Dolina by S2, Hradiste by S3) with Kamenice #4 runner-up. All three skeleton lessons (normal_period_correction, curved_response_at_the_margin, staggered_conversion_at_renewal) are zero-build open lessons. All 16 run routes and standard passes earn 10/100; 2,366 Cartesian variants produce 0 flips.",
+  "notes": "Level 5 on the spec of 2026-12-07: three all-hard independent steps (25 / 25 / 25 + 15 REC + 10 IF), profile each, on three disjoint record sets and three axes (when, who, what), opening Varazdin (S1), Sisak (S2) and Rijeka (S3). No shipped file observes a 2027 quantity or any of the three unrecorded parts; the falsification checks are statistics of the records themselves. Every wrong route core.py runs lands none of the 18 graded figures.",
   "lineage": [
     {
       "architecture": "v1",
@@ -543,19 +542,112 @@
       },
       "subdomain": "grid-reliability-outage-analysis",
       "niche": "a rural electric cooperative's reporting-year SAIDI by circuit conformed from the outage ledger, the member call log, the switching log and the connectivity map, where the ledger counts every service behind a three-unit recloser bank when one phase's unit locked out, and starts a fuse or transformer outage at the first member call"
+    },
+    {
+      "answer": "Direct the three 2027 Schedule DH-7 thermal modernization slots to Bystrice, Hradiste, and Dolina (projected 2027 annual distribution energy burden 2,524.6, 2,307.5, and 2,223.1 thousand CZK per route km, all clearing the 1,710 thousand CZK/km screen), with Kamenice next in line as #4 runner-up (1,808.5 thousand CZK/km); Slatina (1,634.8), Luhy (1,628.9), Skalka (1,368.1), and Brezova (1,134.5) sit below the screen.",
+      "answer_shape": "reconciled-table",
+      "architecture": "v5",
+      "chain_signature": [
+        "assembly-reconciliation",
+        "modeling",
+        "forecasting",
+        "modeling",
+        "missingness-measurement",
+        "validation",
+        "synthesis"
+      ],
+      "decision_type": "conformed_dataset",
+      "driver": "Each unit's forward burden sums three independent physical loss subsystems whose raw records are systematically distorted along three orthogonal axes: an unusually dry recent climate window hides lagged subsurface moisture conductivity in buried conduits relative to a 30-year hydrological normal; a filed supply-temperature cut pushes legacy heat exchangers past a return-temperature pinch only visible during historical cold plant derates and magnified cubically in pumping flow; and state-dependent fault dispatch inflates observed malfunction shares while staggered hardware replacements during the forward year shift fleet failure rates asymmetrically across units.",
+      "gap": [
+        "time",
+        "objective"
+      ],
+      "gate_g": "etl_conformance",
+      "niche": "a regional Moravian district heating utility conforming eight hot-water secondary loops' projected 2027 annual distribution energy burden per route kilometer under Schedule DH-7 from three independent subsystems: 30-year hydrologically normalized underground conductive trunk heat loss, low-temperature hydraulic pumping electricity under heat-exchanger pinch, and substation primary control-valve bypass thermal loss under state-dependent inspection and staggered ceramic conversion",
+      "pattern": [
+        "none"
+      ],
+      "question_form": "where",
+      "shell": {
+        "question form": "where",
+        "second-sentence opener": "schedule",
+        "deliverable set": "csv+xlsx"
+      },
+      "skeleton": {
+        "decision_form": "top_k_with_screen_runner_up",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "normal_period_correction",
+          "curved_response_at_the_margin",
+          "staggered_conversion_at_renewal"
+        ],
+        "mechanisms": [
+          "lagged_subsurface_soil_moisture_conductivity_in_buried_dh_trunks",
+          "drought_2024_2026_masks_alluvial_duct_heat_loss_against_30yr_chmi_normal",
+          "low_temp_2027_supply_schedule_triggers_legacy_radiator_hx_return_pinch",
+          "cubic_darcy_weisbach_pumping_surge_on_winter_half_days",
+          "state_dependent_fault_dispatch_against_weibull_scheduled_pm_visits",
+          "staggered_gen1_brass_to_gen2_ceramic_valve_conversion_during_2027"
+        ],
+        "detection": [
+          "natural_experiment_in_record",
+          "residual_by_subgroup",
+          "layout_or_physics",
+          "back_test_on_held_out_period"
+        ],
+        "moves": [
+          "long_record_normalisation",
+          "extrapolate_form_chosen_at_edge",
+          "simulate_with_fitted_inputs",
+          "censored_survival_model",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "exogenous_long_record",
+          "schedule_or_plan",
+          "reference_register",
+          "crosswalk_or_migration_map",
+          "quotes_or_costs",
+          "unused_distractor"
+        ]
+      },
+      "stump": "Direct, rigorous standard, calibrated, hedge, generous, and cutoff routes each miss at least two hard steps and file distinct wrong top-3 slates (Kamenice/Skalka/Slatina, Kamenice/Slatina/Hradiste, Bystrice/Slatina/Kamenice, Bystrice/Dolina/Kamenice, Dolina/Brezova/Bystrice), earning 10/100 on the v6 rubric.",
+      "subdomain": "distribution-losses-energy-balance",
+      "weight": "validation",
+      "world": {
+        "geography": "Moravia, Czechia (fictional regional district heating utility serving eight secondary loops across three hydrological river basins)",
+        "currency": "CZK",
+        "org_type": "regional district heating utility operating eight physically independent hot-water secondary distribution loops (207.0 route km total, 2,400 building substations)",
+        "invented_names": [
+          "Moravske Teplarenske Site a.s.",
+          "Schedule DH-7 (2027 Thermal Modernization Allocation)",
+          "Brezova loop",
+          "Bystrice loop",
+          "Dolina loop",
+          "Hradiste loop",
+          "Kamenice loop",
+          "Luhy loop",
+          "Skalka loop",
+          "Slatina loop"
+        ],
+        "people": [
+          "Antonín Kratochvíl",
+          "Helena Petrová",
+          "Kamila Valentová",
+          "Ján Kraus"
+        ]
+      },
+      "fate": "spent 2026-12-10 on its single-response platform run (runs/v5_run1.md, triage runs/v5_triage.md): response 1 filed the golden's three loops, made Step 1 (trunk loss carried to the climate normal, now reflex R130) and Step 2 (the low-temperature return pinch, now reflex R131), both checkable on shipped held-out years, and lost only Step 3 (valve bypass under state-dependent visits and the forward conversion wave), which moved only the runner-up: one hard step, about 60; re-rooted to architecture 6 in a new world (an electricity operator's commercial-loss cover) with a new decision form and three steps nothing shipped can score"
     }
   ],
   "differentiation": {
-    "task13": "task13 v7 replays 69 kV electric fault switching logs to rank line sections under a cap; task22 v5 conforms three independent district-heating physical subsystems (30-year soil-moisture trunk conduction, cold-derate HX-pinch cubic pumping, and renewal-MLE staggered valve conversion) with zero switching-replay or outage overlap",
-    "task6": "task6 v7 estimates cluster-sampled trace latency weights; task22 v5 has no survey sample or inclusion weights and models three continuous thermodynamic/hydraulic/renewal subsystems over full operational exports",
-    "task37": "task37 estimates causal judicial bail disparities across criminal courts; task22 v5 is an energy-systems ETL conformation task with three independent engineering models and zero causal-panel overlap",
-    "ag_task10": "ag_task10 prices motor fleet insurance triangles and competing-risks subrogation; task22 v5 uses zero actuarial triangles or subrogation recovery and operates on district-heating telemetry, SCADA half-days, and valve PM renewals",
-    "task8": "task8 v17 equates regional examining board marks onto a common education standard via shared raters; task22 v5 models three continuous district-heating physical subsystems (30-year soil-moisture trunk conduction, cold-derate HX-pinch cubic pumping, and renewal-MLE staggered valve conversion) with zero educational testing or rater-equating overlap"
+    "task8": "task8 v17 equates regional examining boards' marks onto one standard through shared raters; task22 v6 sizes an electricity operator's commercial-loss cover from three operational record sets (a withdrawn disconnection round's censored sign-up times and stock run-off, a score-ordered inspection queue's worked-over pool, and photocell and lamp life on burn hours seen at fault and round visits), with no raters, marks or equating"
   },
-  "registered": "2026-12-09T15:31:55Z",
   "shell": {
-    "question form": "where",
-    "second-sentence opener": "schedule",
+    "question form": "how-many",
+    "second-sentence opener": "a",
     "deliverable set": "csv+xlsx"
   },
   "lineage_shells": [
@@ -573,6 +665,12 @@
       "question form": "what",
       "second-sentence opener": "count",
       "deliverable set": "csv"
+    },
+    {
+      "question form": "where",
+      "second-sentence opener": "schedule",
+      "deliverable set": "csv+xlsx"
     }
-  ]
+  ],
+  "registered": "2026-12-11T00:21:19Z"
 }

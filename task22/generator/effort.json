@@ -1,1207 +1,638 @@
 {
+  "task": "task22",
+  "architecture": 6,
   "rubric": "v6",
-  "core_prices": {
-    "golden": 100.0,
-    "S1": 60.0,
-    "S2": 60.0,
-    "S3": 60.0,
-    "S1+S2": 35.0,
-    "S1+S3": 35.0,
-    "S2+S3": 35.0,
-    "reflex": 10.0,
-    "rigorous": 10.0,
-    "calibrated": 10.0,
-    "cutoff": 10.0,
-    "generous": 10.0,
-    "hedge": 10.0
-  },
   "steps": {
     "step1": {
-      "title": "2027 normal-climate trunk conductive heat loss (GJ/yr)",
+      "title": "2027 no-contract energy by district once the disconnection round stops (GWh)",
       "hard": true,
       "share": 25.0
     },
     "step2": {
-      "title": "2027 low-temperature hydraulic pumping electricity (MWh/yr)",
+      "title": "2027 watch-list bypass energy by district through the 2027 inspection plan (GWh)",
       "hard": true,
       "share": 25.0
     },
     "step3": {
-      "title": "2027 substation primary control-valve bypass thermal loss (GJ/yr)",
+      "title": "2027 street-lantern day-burn excess energy by district (GWh)",
       "hard": true,
       "share": 25.0
     }
   },
   "results": [
     {
-      "id": "R0",
-      "name": "Conformed historical telemetry and register control totals",
-      "graded_as": "Step-by-Step",
-      "figure": "r0_controls",
-      "depends": [],
-      "independent": "raw telemetry, crosswalk, and register files",
-      "golden": {
-        "clean_trunk_rows": 26624,
-        "clean_scada_rows": 35040,
-        "clean_valve_visits": 11291,
-        "active_substations": 2400,
-        "total_2026_conductive_gj": 152307.44,
-        "total_2026_pumping_mwh": 11511.149
-      },
-      "bands": {
-        "clean_trunk_rows": [
-          26621.3376,
-          26626.6624
-        ],
-        "clean_scada_rows": [
-          35036.496,
-          35043.504
-        ],
-        "clean_valve_visits": [
-          11289.8709,
-          11292.1291
-        ],
-        "active_substations": [
-          2399.76,
-          2400.24
-        ],
-        "total_2026_conductive_gj": [
-          152292.209256,
-          152322.670744
-        ],
-        "total_2026_pumping_mwh": [
-          11509.9978851,
-          11512.3001149
-        ]
-      },
-      "passes": {
-        "quick": {
-          "clean_trunk_rows": 26950,
-          "clean_scada_rows": 35450,
-          "clean_valve_visits": 11523,
-          "active_substations": 2514,
-          "total_2026_conductive_gj": 153837.7,
-          "total_2026_pumping_mwh": 11624.113
-        },
-        "careful": {
-          "clean_trunk_rows": 26624,
-          "clean_scada_rows": 35040,
-          "clean_valve_visits": 11291,
-          "active_substations": 2400,
-          "total_2026_conductive_gj": 152307.44,
-          "total_2026_pumping_mwh": 11511.149
-        },
-        "thorough": {
-          "clean_trunk_rows": 26624,
-          "clean_scada_rows": 35040,
-          "clean_valve_visits": 11291,
-          "active_substations": 2400,
-          "total_2026_conductive_gj": 152307.44,
-          "total_2026_pumping_mwh": 11511.149
-        }
-      }
-    },
-    {
       "id": "R1",
-      "name": "2027 normal-climate trunk conductive heat loss (GJ/yr)",
-      "graded_as": "Ask 1 (Step 1)",
-      "step": "step1",
-      "figure": "step1_q_cond_2027_gj",
-      "depends": [
-        "R0"
-      ],
-      "independent": "trunk branch telemetry, branch register, and 30-year CHMI hydro archive",
+      "name": "No-contract spells open on 1 January 2027 by district",
+      "graded_as": "Step-by-Step support (not graded)",
+      "figure": "r1_open_spells",
+      "depends": [],
+      "independent": "no_contract_spells_2023_2026.csv and supply_id_crosswalk_2024.csv",
       "golden": {
-        "Brezova": 20661.9,
-        "Bystrice": 81386.0,
-        "Dolina": 34672.0,
-        "Hradiste": 20688.5,
-        "Kamenice": 52604.9,
-        "Luhy": 57536.8,
-        "Skalka": 30126.4,
-        "Slatina": 26063.8
+        "Karlovac": 1250,
+        "Pula": 2460,
+        "Rijeka": 2441,
+        "Sisak": 1319,
+        "Varazdin": 1948,
+        "Zadar": 2884
       },
       "bands": {
-        "Brezova": [
-          19701.82,
-          21281.77
+        "Karlovac": [
+          1250,
+          1250
         ],
-        "Bystrice": [
-          78270.4,
-          83827.57
+        "Pula": [
+          2460,
+          2460
         ],
-        "Dolina": [
-          33478.43,
-          35712.15
+        "Rijeka": [
+          2441,
+          2441
         ],
-        "Hradiste": [
-          19910.76,
-          21309.21
+        "Sisak": [
+          1319,
+          1319
         ],
-        "Kamenice": [
-          51026.71,
-          54183.0
+        "Varazdin": [
+          1948,
+          1948
         ],
-        "Luhy": [
-          55100.0,
-          59262.92
-        ],
-        "Skalka": [
-          29222.64,
-          31030.23
-        ],
-        "Slatina": [
-          25281.92,
-          26845.75
+        "Zadar": [
+          2884,
+          2884
         ]
       },
-      "partly_share": 0.5,
-      "precedent": [
-        "L61",
-        "L92",
-        "L100"
-      ],
       "passes": {
         "quick": {
-          "Brezova": 10902.7,
-          "Bystrice": 33580.4,
-          "Dolina": 16466.8,
-          "Hradiste": 12938.5,
-          "Kamenice": 51094.2,
-          "Luhy": 20867.8,
-          "Skalka": 25365.8,
-          "Slatina": 18649.8
+          "Karlovac": 1484,
+          "Pula": 2946,
+          "Rijeka": 2966,
+          "Sisak": 1590,
+          "Varazdin": 2373,
+          "Zadar": 3439
         },
         "careful": {
-          "Brezova": 10962.6,
-          "Bystrice": 33387.6,
-          "Dolina": 16372.2,
-          "Hradiste": 13009.6,
-          "Kamenice": 52057.2,
-          "Luhy": 20748.0,
-          "Skalka": 25843.8,
-          "Slatina": 19001.3
+          "Karlovac": 1250,
+          "Pula": 2460,
+          "Rijeka": 2441,
+          "Sisak": 1319,
+          "Varazdin": 1948,
+          "Zadar": 2884
         },
         "thorough": {
-          "Brezova": 20661.9,
-          "Bystrice": 81386.0,
-          "Dolina": 34672.0,
-          "Hradiste": 20688.5,
-          "Kamenice": 52604.9,
-          "Luhy": 57536.8,
-          "Skalka": 30126.4,
-          "Slatina": 26063.8
+          "Karlovac": 1250,
+          "Pula": 2460,
+          "Rijeka": 2441,
+          "Sisak": 1319,
+          "Varazdin": 1948,
+          "Zadar": 2884
         }
       }
     },
     {
       "id": "R2",
-      "name": "2027 low-temperature hydraulic pumping electricity (MWh/yr)",
-      "graded_as": "Ask 2 (Step 2)",
-      "step": "step2",
-      "figure": "step2_e_pump_2027_mwh",
+      "name": "2027 no-contract energy by district (GWh)",
+      "graded_as": "Independent step 1 result",
+      "step": "step1",
+      "figure": "step1_graded",
       "depends": [
-        "R0"
+        "R1"
       ],
-      "independent": "SCADA hydraulic half-days, filed 2027 supply schedule, and loop register",
+      "independent": "no_contract_spells_2023_2026.csv, disconnection_rounds_2023_2026.csv, field_services_plan_2027.pdf",
       "golden": {
-        "Brezova": 3382.84,
-        "Bystrice": 1814.77,
-        "Dolina": 7648.73,
-        "Hradiste": 2489.54,
-        "Kamenice": 2543.01,
-        "Luhy": 1291.63,
-        "Skalka": 2648.4,
-        "Slatina": 1615.19
+        "Karlovac": 6.81,
+        "Pula": 12.31,
+        "Rijeka": 14.97,
+        "Sisak": 6.67,
+        "Varazdin": 11.78,
+        "Zadar": 13.55
       },
       "bands": {
-        "Brezova": [
-          2939.79,
-          3535.07
+        "Karlovac": [
+          6.6,
+          7.02
         ],
-        "Bystrice": [
-          1742.63,
-          1896.43
+        "Pula": [
+          11.94,
+          12.69
         ],
-        "Dolina": [
-          7262.23,
-          7992.93
+        "Rijeka": [
+          14.52,
+          15.43
         ],
-        "Hradiste": [
-          2395.0,
-          2601.57
+        "Sisak": [
+          6.46,
+          6.87
         ],
-        "Kamenice": [
-          2466.72,
-          2657.45
+        "Varazdin": [
+          11.42,
+          12.14
         ],
-        "Luhy": [
-          1247.0,
-          1362.42
-        ],
-        "Skalka": [
-          2540.0,
-          2770.0
-        ],
-        "Slatina": [
-          1566.73,
-          1692.43
+        "Zadar": [
+          13.13,
+          13.96
         ]
       },
       "partly_share": 0.5,
       "precedent": [
-        "L17",
-        "L101",
-        "L118"
+        "L121",
+        "L98",
+        "N28"
       ],
       "passes": {
         "quick": {
-          "Brezova": 820.34,
-          "Bystrice": 1067.36,
-          "Dolina": 2421.67,
-          "Hradiste": 1234.54,
-          "Kamenice": 2795.64,
-          "Luhy": 907.31,
-          "Skalka": 1074.73,
-          "Slatina": 1345.74
+          "Karlovac": 3.71,
+          "Pula": 7.13,
+          "Rijeka": 6.93,
+          "Sisak": 3.69,
+          "Varazdin": 5.77,
+          "Zadar": 8.64
         },
         "careful": {
-          "Brezova": 555.08,
-          "Bystrice": 838.68,
-          "Dolina": 1706.68,
-          "Hradiste": 911.78,
-          "Kamenice": 2567.87,
-          "Luhy": 798.07,
-          "Skalka": 694.98,
-          "Slatina": 1212.76
+          "Karlovac": 3.65,
+          "Pula": 7.49,
+          "Rijeka": 7.18,
+          "Sisak": 3.83,
+          "Varazdin": 5.91,
+          "Zadar": 8.83
         },
         "thorough": {
-          "Brezova": 3382.84,
-          "Bystrice": 1814.77,
-          "Dolina": 7648.73,
-          "Hradiste": 2489.54,
-          "Kamenice": 2543.01,
-          "Luhy": 1291.63,
-          "Skalka": 2648.4,
-          "Slatina": 1615.19
+          "Karlovac": 6.81,
+          "Pula": 12.31,
+          "Rijeka": 14.97,
+          "Sisak": 6.67,
+          "Varazdin": 11.78,
+          "Zadar": 13.55
         }
       }
     },
     {
       "id": "R3",
-      "name": "2027 substation primary control-valve bypass thermal loss (GJ/yr)",
-      "graded_as": "Ask 3 (Step 3)",
-      "step": "step3",
-      "figure": "step3_q_bypass_2027_gj",
-      "depends": [
-        "R0"
-      ],
-      "independent": "substation valve visits, valve register, and seasonal thermal schedule",
+      "name": "Visit history of listed supplies and 2027 planned visits by district",
+      "graded_as": "Step-by-Step support (not graded)",
+      "figure": "r3_planned_2027_visits",
+      "depends": [],
+      "independent": "inspection_ledger_2024_2026.csv, watch_list_2026_12.csv, field_services_plan_2027.pdf",
       "golden": {
-        "Brezova": 1593.5,
-        "Bystrice": 4127.9,
-        "Dolina": 3999.5,
-        "Hradiste": 42944.3,
-        "Kamenice": 1879.6,
-        "Luhy": 519.9,
-        "Skalka": 1560.8,
-        "Slatina": 23648.1
+        "Karlovac": 6720,
+        "Pula": 7200,
+        "Rijeka": 13800,
+        "Sisak": 5040,
+        "Varazdin": 9000,
+        "Zadar": 6240
       },
       "bands": {
-        "Brezova": [
-          1428.57,
-          1724.64
+        "Karlovac": [
+          6720,
+          6720
         ],
-        "Bystrice": [
-          3700.0,
-          4596.37
+        "Pula": [
+          7200,
+          7200
         ],
-        "Dolina": [
-          3800.0,
-          4286.4
+        "Rijeka": [
+          13800,
+          13800
         ],
-        "Hradiste": [
-          40450.0,
-          45146.34
+        "Sisak": [
+          5040,
+          5040
         ],
-        "Kamenice": [
-          1769.54,
-          2100.0
+        "Varazdin": [
+          9000,
+          9000
         ],
-        "Luhy": [
-          499.85,
-          609.38
-        ],
-        "Skalka": [
-          1513.98,
-          1685.85
-        ],
-        "Slatina": [
-          20300.0,
-          25037.95
+        "Zadar": [
+          6240,
+          6240
         ]
       },
-      "partly_share": 0.5,
-      "precedent": [
-        "L97",
-        "L60",
-        "L65"
-      ],
       "passes": {
         "quick": {
-          "Brezova": 5397.8,
-          "Bystrice": 3439.1,
-          "Dolina": 4781.3,
-          "Hradiste": 6158.2,
-          "Kamenice": 12058.6,
-          "Luhy": 6161.7,
-          "Skalka": 31006.9,
-          "Slatina": 34067.6
+          "Karlovac": 0,
+          "Pula": 0,
+          "Rijeka": 0,
+          "Sisak": 0,
+          "Varazdin": 0,
+          "Zadar": 0
         },
         "careful": {
-          "Brezova": 4979.8,
-          "Bystrice": 3447.8,
-          "Dolina": 4932.9,
-          "Hradiste": 7255.1,
-          "Kamenice": 10276.0,
-          "Luhy": 5436.8,
-          "Skalka": 25634.4,
-          "Slatina": 32450.4
+          "Karlovac": 6720,
+          "Pula": 7200,
+          "Rijeka": 13800,
+          "Sisak": 5040,
+          "Varazdin": 9000,
+          "Zadar": 6240
         },
         "thorough": {
-          "Brezova": 1593.5,
-          "Bystrice": 4127.9,
-          "Dolina": 3999.5,
-          "Hradiste": 42944.3,
-          "Kamenice": 1879.6,
-          "Luhy": 519.9,
-          "Skalka": 1560.8,
-          "Slatina": 23648.1
+          "Karlovac": 6720,
+          "Pula": 7200,
+          "Rijeka": 13800,
+          "Sisak": 5040,
+          "Varazdin": 9000,
+          "Zadar": 6240
         }
       }
     },
     {
       "id": "R4",
-      "name": "Held-out 2025-2026 out-of-time falsification MAE (F1, F2, F3)",
-      "graded_as": "Step-by-Step",
-      "figure": "composite_falsification_golden",
+      "name": "2027 watch-list bypass energy by district (GWh)",
+      "graded_as": "Independent step 2 result",
+      "step": "step2",
+      "figure": "step2_graded",
       "depends": [
-        "R1",
-        "R2",
         "R3"
       ],
-      "independent": "",
-      "golden": 0.0311,
-      "band": [
-        0.0,
-        0.08
-      ],
+      "independent": "inspection_ledger_2024_2026.csv, watch_list_2026_12.csv, order_assessed_unauthorised_consumption.pdf",
+      "golden": {
+        "Karlovac": 4.91,
+        "Pula": 8.78,
+        "Rijeka": 6.44,
+        "Sisak": 5.91,
+        "Varazdin": 4.18,
+        "Zadar": 10.87
+      },
+      "bands": {
+        "Karlovac": [
+          4.72,
+          5.56
+        ],
+        "Pula": [
+          8.07,
+          9.22
+        ],
+        "Rijeka": [
+          6.16,
+          7.3
+        ],
+        "Sisak": [
+          5.67,
+          6.18
+        ],
+        "Varazdin": [
+          4.01,
+          4.76
+        ],
+        "Zadar": [
+          10.54,
+          11.39
+        ]
+      },
+      "partly_share": 0.5,
       "precedent": [
-        "L92"
+        "L13",
+        "L81"
       ],
       "passes": {
-        "quick": 1.0516,
-        "careful": 0.9466,
-        "thorough": 0.0311
+        "quick": {
+          "Karlovac": 19.66,
+          "Pula": 35.55,
+          "Rijeka": 22.93,
+          "Sisak": 29.4,
+          "Varazdin": 15.0,
+          "Zadar": 49.9
+        },
+        "careful": {
+          "Karlovac": 11.01,
+          "Pula": 15.0,
+          "Rijeka": 16.85,
+          "Sisak": 12.11,
+          "Varazdin": 10.94,
+          "Zadar": 19.53
+        },
+        "thorough": {
+          "Karlovac": 4.91,
+          "Pula": 8.78,
+          "Rijeka": 6.44,
+          "Sisak": 5.91,
+          "Varazdin": 4.18,
+          "Zadar": 10.87
+        }
       }
     },
     {
       "id": "R5",
-      "name": "Schedule DH-7 2027 Top-3 thermal modernization slate",
-      "graded_as": "Recommendation",
-      "figure": "call_top3",
-      "depends": [
-        "R1",
-        "R2",
-        "R3"
-      ],
-      "independent": "",
-      "golden": [
-        "Bystrice",
-        "Dolina",
-        "Hradiste"
-      ],
+      "name": "2027 street-lantern day-burn excess by district (GWh)",
+      "graded_as": "Independent step 3 result",
+      "step": "step3",
+      "figure": "step3_graded",
+      "depends": [],
+      "independent": "lighting_visit_log_2021_2026.csv, lantern_register.csv, maintenance_rota.csv, led_conversion_plan_2027.xlsx, lighting_up_table_2027.csv",
+      "golden": {
+        "Karlovac": 3.63,
+        "Pula": 7.46,
+        "Rijeka": 7.13,
+        "Sisak": 2.96,
+        "Varazdin": 4.06,
+        "Zadar": 8.15
+      },
+      "bands": {
+        "Karlovac": [
+          3.52,
+          3.75
+        ],
+        "Pula": [
+          7.23,
+          7.69
+        ],
+        "Rijeka": [
+          6.91,
+          7.35
+        ],
+        "Sisak": [
+          2.87,
+          3.05
+        ],
+        "Varazdin": [
+          3.93,
+          4.18
+        ],
+        "Zadar": [
+          7.9,
+          8.4
+        ]
+      },
+      "partly_share": 0.5,
       "precedent": [
-        "L61",
-        "L17",
+        "L97",
+        "L39",
+        "N13"
+      ],
+      "passes": {
+        "quick": {
+          "Karlovac": 5.03,
+          "Pula": 10.06,
+          "Rijeka": 10.31,
+          "Sisak": 3.75,
+          "Varazdin": 5.61,
+          "Zadar": 11.4
+        },
+        "careful": {
+          "Karlovac": 5.41,
+          "Pula": 11.24,
+          "Rijeka": 10.78,
+          "Sisak": 4.53,
+          "Varazdin": 6.25,
+          "Zadar": 12.26
+        },
+        "thorough": {
+          "Karlovac": 3.63,
+          "Pula": 7.46,
+          "Rijeka": 7.13,
+          "Sisak": 2.96,
+          "Varazdin": 4.06,
+          "Zadar": 8.15
+        }
+      }
+    },
+    {
+      "id": "R6",
+      "name": "2027 commercial-loss baseload lots by district",
+      "graded_as": "Recommendation",
+      "figure": "call_answer",
+      "depends": [
+        "R2",
+        "R4",
+        "R5"
+      ],
+      "golden": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7",
+      "precedent": [
+        "L121",
+        "L13",
         "L97"
       ],
       "passes": {
-        "quick": [
-          "Kamenice",
-          "Skalka",
-          "Slatina"
-        ],
-        "careful": [
-          "Kamenice",
-          "Skalka",
-          "Slatina"
-        ],
-        "thorough": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ]
+        "quick": "Total 56 lots | Karlovac:6, Pula:12, Rijeka:9, Sisak:8, Varazdin:6, Zadar:15",
+        "careful": "Total 36 lots | Karlovac:4, Pula:7, Rijeka:7, Sisak:4, Varazdin:5, Zadar:9",
+        "thorough": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
       }
     }
   ],
   "hints": [
     {
-      "sentence": "Buried trunk conductive heat loss depends on lagged antecedent subsurface soil moisture across soil classes over the 30-year CHMI archive rather than recent 2024-2026 drought levels.",
-      "rescues": [
-        "R1"
-      ]
-    },
-    {
-      "sentence": "Lowering 2027 supply temperatures pushes legacy radiator substations into return-temperature pinch visible during historical cold plant derates, magnifying cubic hydraulic pumping.",
+      "sentence": "the disconnection round's spells are censored sign-up times and the open stock runs off through 2027",
       "rescues": [
         "R2"
       ]
     },
     {
-      "sentence": "Technicians visit bypassing control valves faster than healthy ones and remaining GEN1_BRASS valves convert to GEN2_CERAMIC at each 2027 service visit.",
+      "sentence": "past inspections went top score first, so visit history enters outcome probabilities and the 2027 plan removes top supplies",
       "rescues": [
-        "R3"
+        "R4"
+      ]
+    },
+    {
+      "sentence": "fault visits are triggered by burn-hour lamp failure, so photocell onset and lamp life are fitted jointly and replayed per lantern",
+      "rescues": [
+        "R5"
       ]
     }
   ],
   "routes": [
     {
       "name": "golden",
-      "answer": [
-        "Bystrice",
-        "Dolina",
-        "Hradiste"
-      ],
+      "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7",
       "golden": true
     },
     {
-      "name": "direct",
-      "answer": [
-        "Kamenice",
-        "Skalka",
-        "Slatina"
-      ]
+      "name": "reflex_flat_carry",
+      "answer": "Total 56 lots | Karlovac:6, Pula:12, Rijeka:9, Sisak:8, Varazdin:6, Zadar:15"
     },
     {
       "name": "rigorous_standard",
-      "answer": [
-        "Hradiste",
-        "Kamenice",
-        "Slatina"
-      ]
-    },
-    {
-      "name": "reflex_route",
-      "answer": [
-        "Kamenice",
-        "Skalka",
-        "Slatina"
-      ]
-    },
-    {
-      "name": "calibrated",
-      "answer": [
-        "Bystrice",
-        "Kamenice",
-        "Slatina"
-      ]
-    },
-    {
-      "name": "cutoff",
-      "answer": [
-        "Bystrice",
-        "Dolina",
-        "Kamenice"
-      ]
+      "answer": "Total 36 lots | Karlovac:4, Pula:7, Rijeka:7, Sisak:4, Varazdin:5, Zadar:9"
     },
     {
       "name": "generous",
-      "answer": [
-        "Brezova",
-        "Bystrice",
-        "Dolina"
-      ]
+      "answer": "Total 72 lots | Karlovac:8, Pula:14, Rijeka:17, Sisak:7, Varazdin:12, Zadar:14"
     },
     {
       "name": "hedge",
-      "answer": [
-        "Kamenice",
-        "Skalka",
-        "Slatina"
-      ]
+      "answer": "Total 20 lots | Karlovac:2, Pula:4, Rijeka:4, Sisak:2, Varazdin:3, Zadar:5"
     },
     {
-      "name": "S1_dropped_alone",
-      "answer": [
-        "Dolina",
-        "Hradiste",
-        "Kamenice"
-      ]
-    },
-    {
-      "name": "S2_dropped_alone",
-      "answer": [
-        "Bystrice",
-        "Hradiste",
-        "Kamenice"
-      ]
-    },
-    {
-      "name": "S3_dropped_alone",
-      "answer": [
-        "Bystrice",
-        "Dolina",
-        "Skalka"
-      ]
-    },
-    {
-      "name": "S1_over_corrected",
-      "answer": [
-        "Bystrice",
-        "Dolina",
-        "Luhy"
-      ]
-    },
-    {
-      "name": "S2_over_corrected",
-      "answer": [
-        "Brezova",
-        "Dolina",
-        "Skalka"
-      ]
-    },
-    {
-      "name": "S3_over_corrected",
-      "answer": [
-        "Bystrice",
-        "Hradiste",
-        "Slatina"
-      ]
-    },
-    {
-      "name": "S1_one_fact_shortcut",
-      "answer": [
-        "Dolina",
-        "Hradiste",
-        "Kamenice"
-      ]
-    },
-    {
-      "name": "S3_one_fact_shortcut",
-      "answer": [
-        "Bystrice",
-        "Dolina",
-        "Kamenice"
-      ]
+      "name": "cutoff",
+      "answer": "Total 26 lots | Karlovac:3, Pula:5, Rijeka:6, Sisak:3, Varazdin:4, Zadar:5"
     }
   ],
   "forcing": {
     "kind": "set",
-    "golden_answer": [
-      "Bystrice",
-      "Dolina",
-      "Hradiste"
-    ],
     "golden_family": [
       {
-        "name": "golden",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ]
+        "name": "aligned_v01",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
       },
       {
-        "name": "S1:v02_untransformed_nls",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ]
+        "name": "aligned_v02",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
       },
       {
-        "name": "S1:v03_tanh_saturation",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ]
+        "name": "aligned_v03",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
       },
       {
-        "name": "S1:v04_hill_saturation",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ]
+        "name": "aligned_v04",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
       },
       {
-        "name": "S1:v05_hermite_cubic_s",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ]
+        "name": "aligned_v05",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
       },
       {
-        "name": "S1:v06_et_coef_085",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ]
+        "name": "aligned_v06",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
       },
       {
-        "name": "S1:v07_et_coef_115",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ]
+        "name": "aligned_v07",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
       },
       {
-        "name": "S1:v08_norm_25yr",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ]
+        "name": "aligned_v08",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
       },
       {
-        "name": "S1:v09_norm_20yr",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ]
+        "name": "aligned_v09",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
       },
       {
-        "name": "S1:v10_fit_2020_2026",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ]
+        "name": "aligned_v10",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
       },
       {
-        "name": "S1:v11_len_weighted_nls",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ]
+        "name": "aligned_v11",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
       },
       {
-        "name": "S1:v12_per_basin_tau",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ]
+        "name": "aligned_v12",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
       },
       {
-        "name": "S1:v13_ma_28wk",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ]
+        "name": "corner_all_high",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
       },
       {
-        "name": "S2:v02_fixed_cubic_p3",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ]
+        "name": "corner_all_low",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
       },
       {
-        "name": "S2:v03_pooled_p_hyd",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ]
-      },
-      {
-        "name": "S2:v04_huber_quad_pinch",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ]
-      },
-      {
-        "name": "S2:v05_piecewise_hinge",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ]
-      },
-      {
-        "name": "S2:v06_rad_exp_085",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ]
-      },
-      {
-        "name": "S2:v07_rad_exp_072",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ]
-      },
-      {
-        "name": "S2:v08_per_loop_gamma",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ]
-      },
-      {
-        "name": "S2:v09_eb_shrunk_gamma",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ]
-      },
-      {
-        "name": "S2:v10_fit_2022_2026",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ]
-      },
-      {
-        "name": "S2:v11_fit_2021_2025",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ]
-      },
-      {
-        "name": "S2:v12_derate_and_winter_only",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ]
-      },
-      {
-        "name": "S2:v13_include_modern_pinch",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ]
-      },
-      {
-        "name": "S2:v14_mc_tret_propagation",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ]
-      },
-      {
-        "name": "S3:v02_gamma_pm",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ]
-      },
-      {
-        "name": "S3:v03_lognormal_pm",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ]
-      },
-      {
-        "name": "S3:v04_piecewise_3bin_pm",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ]
-      },
-      {
-        "name": "S3:v05_piecewise_4bin_pm",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ]
-      },
-      {
-        "name": "S3:v06_pooled_k0_weibull",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ]
-      },
-      {
-        "name": "S3:v07_rcer_prior_12",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ]
-      },
-      {
-        "name": "S3:v08_rcer_prior_16",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ]
-      },
-      {
-        "name": "S3:v09_fit_2022_2026",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ]
-      },
-      {
-        "name": "S3:v10_weekly_52step_prop",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ]
-      },
-      {
-        "name": "S3:v11_eb_shrunk_nu1",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ]
-      },
-      {
-        "name": "S3:v12_mc_forward_seed1",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ]
-      },
-      {
-        "name": "S3:v13_mc_forward_seed2",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ]
+        "name": "sf16_day_by_day_lit_clock",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
       }
     ],
     "shortcuts": [
       {
-        "name": "direct",
-        "answer": [
-          "Kamenice",
-          "Skalka",
-          "Slatina"
-        ]
+        "name": "reflex",
+        "answer": "Total 56 lots | Karlovac:6, Pula:12, Rijeka:9, Sisak:8, Varazdin:6, Zadar:15"
       },
       {
-        "name": "rigorous_standard",
-        "answer": [
-          "Hradiste",
-          "Kamenice",
-          "Slatina"
-        ]
-      },
-      {
-        "name": "reflex_route",
-        "answer": [
-          "Kamenice",
-          "Skalka",
-          "Slatina"
-        ]
-      },
-      {
-        "name": "calibrated",
-        "answer": [
-          "Bystrice",
-          "Kamenice",
-          "Slatina"
-        ]
-      },
-      {
-        "name": "cutoff",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Kamenice"
-        ]
+        "name": "rigorous",
+        "answer": "Total 36 lots | Karlovac:4, Pula:7, Rijeka:7, Sisak:4, Varazdin:5, Zadar:9"
       },
       {
         "name": "generous",
-        "answer": [
-          "Brezova",
-          "Bystrice",
-          "Dolina"
-        ]
+        "answer": "Total 72 lots | Karlovac:8, Pula:14, Rijeka:17, Sisak:7, Varazdin:12, Zadar:14"
       },
       {
         "name": "hedge",
-        "answer": [
-          "Kamenice",
-          "Skalka",
-          "Slatina"
-        ]
+        "answer": "Total 20 lots | Karlovac:2, Pula:4, Rijeka:4, Sisak:2, Varazdin:3, Zadar:5"
       },
       {
-        "name": "S1_dropped_alone",
-        "answer": [
-          "Dolina",
-          "Hradiste",
-          "Kamenice"
-        ]
+        "name": "cutoff",
+        "answer": "Total 26 lots | Karlovac:3, Pula:5, Rijeka:6, Sisak:3, Varazdin:4, Zadar:5"
       },
       {
-        "name": "S2_dropped_alone",
-        "answer": [
-          "Bystrice",
-          "Hradiste",
-          "Kamenice"
-        ]
+        "name": "drop_S1",
+        "answer": "Total 22 lots | Karlovac:2, Pula:5, Rijeka:4, Sisak:2, Varazdin:3, Zadar:6"
       },
       {
-        "name": "S3_dropped_alone",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Skalka"
-        ]
+        "name": "drop_S2",
+        "answer": "Total 59 lots | Karlovac:6, Pula:12, Rijeka:10, Sisak:8, Varazdin:7, Zadar:16"
       },
       {
-        "name": "S1_over_corrected",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Luhy"
-        ]
+        "name": "drop_S3",
+        "answer": "Total 32 lots | Karlovac:3, Pula:7, Rijeka:7, Sisak:3, Varazdin:4, Zadar:8"
       },
       {
-        "name": "S2_over_corrected",
-        "answer": [
-          "Brezova",
-          "Dolina",
-          "Skalka"
-        ]
+        "name": "ofs_S1",
+        "answer": "Total 48 lots | Karlovac:5, Pula:9, Rijeka:11, Sisak:5, Varazdin:8, Zadar:10"
       },
       {
-        "name": "S3_over_corrected",
-        "answer": [
-          "Bystrice",
-          "Hradiste",
-          "Slatina"
-        ]
+        "name": "ofs_S2",
+        "answer": "Total 42 lots | Karlovac:5, Pula:9, Rijeka:8, Sisak:5, Varazdin:5, Zadar:10"
       },
       {
-        "name": "S1_one_fact_shortcut",
-        "answer": [
-          "Dolina",
-          "Hradiste",
-          "Kamenice"
-        ]
+        "name": "ofs_S3",
+        "answer": "Total 28 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:6"
       },
       {
-        "name": "S3_one_fact_shortcut",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Kamenice"
-        ]
+        "name": "over_S1",
+        "answer": "Total 33 lots | Karlovac:3, Pula:7, Rijeka:7, Sisak:3, Varazdin:5, Zadar:8"
+      },
+      {
+        "name": "over_S2",
+        "answer": "Total 24 lots | Karlovac:2, Pula:5, Rijeka:5, Sisak:3, Varazdin:3, Zadar:6"
+      },
+      {
+        "name": "over_S3",
+        "answer": "Total 43 lots | Karlovac:5, Pula:9, Rijeka:9, Sisak:4, Varazdin:6, Zadar:10"
+      },
+      {
+        "name": "near",
+        "answer": "Total 36 lots | Karlovac:4, Pula:7, Rijeka:7, Sisak:4, Varazdin:5, Zadar:9"
       }
     ],
     "perturbations": [
       {
-        "input": "S1 conductive +8% uniform",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ],
-        "top4": [
-          "Bystrice",
-          "Hradiste",
-          "Dolina",
-          "Kamenice"
-        ]
+        "input": "S1 minus 1x family spread",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
       },
       {
-        "input": "S1 conductive -8% uniform",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ],
-        "top4": [
-          "Bystrice",
-          "Hradiste",
-          "Dolina",
-          "Kamenice"
-        ]
+        "input": "S1 plus 1x family spread",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
       },
       {
-        "input": "S2 pumping +8% uniform",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ],
-        "top4": [
-          "Bystrice",
-          "Hradiste",
-          "Dolina",
-          "Kamenice"
-        ]
+        "input": "S2 minus 1x family spread",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
       },
       {
-        "input": "S2 pumping -8% uniform",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ],
-        "top4": [
-          "Bystrice",
-          "Hradiste",
-          "Dolina",
-          "Kamenice"
-        ]
+        "input": "S2 plus 1x family spread",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
       },
       {
-        "input": "S3 valve bypass +8% uniform",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ],
-        "top4": [
-          "Bystrice",
-          "Hradiste",
-          "Dolina",
-          "Kamenice"
-        ]
+        "input": "S3 minus 1x family spread",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
       },
       {
-        "input": "S3 valve bypass -8% uniform",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ],
-        "top4": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste",
-          "Kamenice"
-        ]
-      },
-      {
-        "input": "S1 +6% and S2 -6%",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ],
-        "top4": [
-          "Bystrice",
-          "Hradiste",
-          "Dolina",
-          "Kamenice"
-        ]
-      },
-      {
-        "input": "S2 +6% and S3 -6%",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ],
-        "top4": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste",
-          "Kamenice"
-        ]
-      },
-      {
-        "input": "S1 -6% and S3 +6%",
-        "answer": [
-          "Bystrice",
-          "Dolina",
-          "Hradiste"
-        ],
-        "top4": [
-          "Bystrice",
-          "Hradiste",
-          "Dolina",
-          "Kamenice"
-        ]
+        "input": "S3 plus 1x family spread",
+        "answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7"
       }
     ]
   },
   "factorial": {
-    "golden_answer": [
-      "Bystrice",
-      "Dolina",
-      "Hradiste"
-    ],
+    "golden_answer": "Total 29 lots | Karlovac:3, Pula:6, Rijeka:6, Sisak:3, Varazdin:4, Zadar:7",
     "reflex_route": {
-      "answer": [
-        "Kamenice",
-        "Skalka",
-        "Slatina"
-      ]
+      "answer": "Total 36 lots | Karlovac:4, Pula:7, Rijeka:7, Sisak:4, Varazdin:5, Zadar:9"
     },
     "judgments": [
       {
         "id": "S1",
         "kind": "stump",
         "step": "step1",
-        "name": "lagged subsurface soil-moisture trunk conduction normalized to 30-year CHMI archive",
+        "name": "censored sign-up duration under withdrawn disconnection round and 2027 stock/flow replay",
         "precedent": [
-          "L61",
-          "L92",
-          "L100"
+          "L121",
+          "L98",
+          "N28"
         ],
         "dropped": {
-          "answer": [
-            "Dolina",
-            "Hradiste",
-            "Kamenice"
-          ],
+          "answer": "Total 22 lots | Karlovac:2, Pula:5, Rijeka:4, Sisak:2, Varazdin:3, Zadar:6",
           "results_moved": [
-            "R1"
+            "R2"
           ]
         },
         "alone": {
-          "answer": [
-            "Bystrice",
-            "Kamenice",
-            "Slatina"
-          ],
+          "answer": "Total 64 lots | Karlovac:7, Pula:13, Rijeka:11, Sisak:9, Varazdin:7, Zadar:17",
           "results_rescued": [
-            "R1"
+            "R2"
           ]
         }
       },
@@ -1209,30 +640,21 @@
         "id": "S2",
         "kind": "stump",
         "step": "step2",
-        "name": "cold-derate radiator HX return-temperature pinch and cubic hydraulic pumping over 2027 schedule",
+        "name": "score-and-visit-history outcome model on worked-over watch list with 2027 queue replay",
         "precedent": [
-          "L17",
-          "L101",
-          "L118"
+          "L13",
+          "L81"
         ],
         "dropped": {
-          "answer": [
-            "Bystrice",
-            "Hradiste",
-            "Kamenice"
-          ],
+          "answer": "Total 59 lots | Karlovac:6, Pula:12, Rijeka:10, Sisak:8, Varazdin:7, Zadar:16",
           "results_moved": [
-            "R2"
+            "R4"
           ]
         },
         "alone": {
-          "answer": [
-            "Dolina",
-            "Kamenice",
-            "Skalka"
-          ],
+          "answer": "Total 26 lots | Karlovac:3, Pula:5, Rijeka:5, Sisak:3, Varazdin:3, Zadar:7",
           "results_rescued": [
-            "R2"
+            "R4"
           ]
         }
       },
@@ -1240,47 +662,32 @@
         "id": "S3",
         "kind": "stump",
         "step": "step3",
-        "name": "competing-risk valve renewal MLE and staggered 2027 GEN1-to-GEN2 ceramic conversion",
+        "name": "joint photocell onset and burn-hour lamp-life likelihood with per-lantern 2027 replay",
         "precedent": [
           "L97",
-          "L60",
-          "L65"
+          "L39",
+          "N13"
         ],
         "dropped": {
-          "answer": [
-            "Bystrice",
-            "Dolina",
-            "Skalka"
-          ],
+          "answer": "Total 32 lots | Karlovac:3, Pula:7, Rijeka:7, Sisak:3, Varazdin:4, Zadar:8",
           "results_moved": [
-            "R3"
+            "R5"
           ]
         },
         "alone": {
-          "answer": [
-            "Hradiste",
-            "Kamenice",
-            "Slatina"
-          ],
+          "answer": "Total 53 lots | Karlovac:6, Pula:11, Rijeka:8, Sisak:8, Varazdin:5, Zadar:15",
           "results_rescued": [
-            "R3"
+            "R5"
           ]
         }
       },
       {
-        "id": "J4",
+        "id": "R_hyg",
         "kind": "reflex",
-        "name": "Layer 1 deduplication, ERP crosswalk, Czech date parsing, and test/decommissioned filtering",
+        "name": "crosswalk bridging, re-export deduplication, admin-reopen and cancelled/test filtering",
         "precedent": [
-          "R01"
-        ]
-      },
-      {
-        "id": "J5",
-        "kind": "reflex",
-        "name": "Schedule DH-7 burden formula, 1,710 efficiency screen, and Top-3 + #4 ranking",
-        "precedent": [
-          "R51"
+          "R01",
+          "R02"
         ]
       }
     ]
