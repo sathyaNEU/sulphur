@@ -577,8 +577,7 @@
     "thorough": {
      "mean life h": 7.95
     }
-   },
-   "step": "R1"
+   }
   },
   {
    "bands": {
@@ -649,18 +648,17 @@
     "thorough": {
      "Avon Lane chance rate": 0.1519
     }
-   },
-   "step": "R2"
+   }
   },
   {
    "bands": {
     "F3 Avon Lane": [
-     0.5302,
-     0.563
+     0.4899,
+     0.5202
     ],
     "F4 Dunmore Lane": [
-     0.4404,
-     0.509
+     0.3804,
+     0.4402
     ]
    },
    "depends": [
@@ -668,8 +666,8 @@
    ],
    "figure": "effort R4",
    "golden": {
-    "F3 Avon Lane": 0.5466,
-    "F4 Dunmore Lane": 0.4752
+    "F3 Avon Lane": 0.5051,
+    "F4 Dunmore Lane": 0.4106
    },
    "graded_as": "Independent step 2 result",
    "id": "R4",
@@ -685,8 +683,8 @@
      "F4 Dunmore Lane": 0.2363
     },
     "thorough": {
-     "F3 Avon Lane": 0.5466,
-     "F4 Dunmore Lane": 0.4752
+     "F3 Avon Lane": 0.5051,
+     "F4 Dunmore Lane": 0.4106
     }
    },
    "precedent": [

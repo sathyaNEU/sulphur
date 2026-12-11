@@ -29,8 +29,6 @@ N = C.NAMES
 KEYS = C.KEYS
 TIER = {0: "radar only", 1: "weekly", 2: "daily"}
 FIG_SECTOR = {"F1": "BR", "F2": "GL", "F3": "AV", "F4": "DU", "F5": "CA", "F6": "DU"}
-BOOT_SEED, BOOT_DRAWS = 37, 200
-ALERT_COLS = ("a_t", "named", "pas", "plac", "plac_off", "tasked", "delay", "oil", "a_real")
 
 
 def pack_world():
@@ -82,69 +80,6 @@ def call_list(tot):
 
 def r4(x):
     return round(float(x), 4)
-
-
-# ------------------------------------------------------------------------------------------ step 2's other routes
-def strat_share(WW, k, find):
-    """The OIL share among a sector's flown alerts by named status, weighted by its named share; `find` gives each
-    flight's chance of finding a genuine slick (None: every genuine slick flown is found)."""
-    w = WW[k]
-    m = float(w["named"].mean())
-    out = 0.0
-    for s, wt in ((True, m), (False, 1 - m)):
-        fl = w["tasked"] & (w["named"] == s)
-        den = float(fl.sum()) if find is None else float(np.sum(find(w["delay"][fl])))
-        out += wt * (float(w["oil"][fl].sum()) / den if den > 0 else 0.0)
-    return float(min(out, 1.0))
-
-
-def joint_fit(WW, seq, f_free=True):
-    """The matching runs and the flights in one likelihood: an alert is genuine with its sector's share g; a genuine
-    alert names a ship with chance a + (1 - a) c, a look-alike with c (the shifted-date runs binomial in c); a flown
-    genuine alert is found with chance f times its slick's remaining life at the flight's delay (f free, or the
-    manual's 0.90), a flown look-alike never. Tasking enters through named status only, so it cancels."""
-    from scipy import optimize as opt, special as sp
-    idx, nm, fl, oil, q0, ks, ns = [], [], [], [], [], [], []
-    for i, k in enumerate(KEYS):
-        w = WW[k]
-        idx.append(np.full(w["a_t"].size, i))
-        nm.append(w["named"].astype(float))
-        fl.append(w["tasked"])
-        oil.append(w["oil"])
-        q0.append(np.where(w["tasked"], seq(w["delay"]), 0.0))
-        ks.append(float(w["plac"].sum()))
-        ns.append(float(w["plac"].size))
-    idx, nm, fl, oil, q0 = (np.concatenate(x) for x in (idx, nm, fl, oil, q0))
-    ks, ns = np.array(ks), np.array(ns)
-
-    def nll(x):
-        g = sp.expit(x[:7])[idx]
-        a = sp.expit(x[7])
-        c = sp.expit(x[8:15])
-        cs = c[idx]
-        f = sp.expit(x[15]) if f_free else C.P_SEE
-        q = np.clip(q0 * f, 1e-12, 1 - 1e-12)
-        pg = a + (1 - a) * cs
-        lg = np.where(nm == 1, pg, 1 - pg) * np.where(fl, np.where(oil, q, 1 - q), 1.0)
-        ln = np.where(nm == 1, cs, 1 - cs) * np.where(fl, np.where(oil, 0.0, 1.0), 1.0)
-        return -(np.log(g * lg + (1 - g) * ln + 1e-300).sum() + (ks * np.log(c) + (ns - ks) * np.log(1 - c)).sum())
-    x0 = np.concatenate([np.full(7, 0.0), [0.2], np.full(7, -2.0), [1.5]])
-    r = opt.minimize(nll, x0, method="BFGS")
-    return {k: float(sp.expit(r.x[i])) for i, k in enumerate(KEYS)}, float(sp.expit(r.x[7])), \
-        (float(sp.expit(r.x[15])) if f_free else C.P_SEE)
-
-
-def step2_routes(WW, seq):
-    a = C.a_hat(WW)
-    out = {"golden": {k: C.share(WW, k, a) for k in KEYS},
-           "flights by named status, raw": {k: strat_share(WW, k, None) for k in KEYS},
-           "flights by named status, survival and the 0.90 sighting rate":
-               {k: strat_share(WW, k, lambda d: C.P_SEE * seq(d)) for k in KEYS},
-           "flights by named status, survival with no find correction":
-               {k: strat_share(WW, k, seq) for k in KEYS}}
-    out["joint likelihood, find chance fitted"] = joint_fit(WW, seq, True)[0]
-    out["joint likelihood, the 0.90 sighting rate"] = joint_fit(WW, seq, False)[0]
-    return out
 
 
 # ------------------------------------------------------------------------------------------ step 3's other routes
@@ -217,7 +152,7 @@ def compute():
 
     # ---------------------------------------------------------------- the graded figures
     def shown(fid, g):
-        return int(round(g)) if fid in ("F5", "F6") else round(g, 3)
+        return int(round(g)) if fid in ("F5", "F6") else round(g, 4)
     F["figures"] = {}
     for fid, f in figs.items():
         own = {"R1": "S1", "R2": "S2", "R3": "S3"}[f["step"]]
@@ -288,9 +223,16 @@ def compute():
         w = W[k]
         tk[N[k]] = [round(float(w["tasked"][w["named"]].mean()), 3), round(float(w["tasked"][~w["named"]].mean()), 3)]
     allW = {c: np.concatenate([W[k][c] for k in KEYS]) for c in ("named", "oil", "tasked")}
-    F["step2"] = {"naming rate": round(B["A"]["golden"], 4), "naming rate as they come": round(B["A"]["rigorous"], 4),
-                  "naming rate pooled tasking": round(B["A"]["pooled"], 4),
-                  "naming rate halves": [round(B["A"]["half%d" % i], 4) for i in range(4)],
+    ed, Hg = B["ages_g"]
+    mids = (ed[1:] + ed[:-1]) / 2
+    sg = C.surv_delay(gform, th, B["ages_g"])
+    se = C.surv_delay(gform, th)
+    dl = np.array([1.0, 2.0, 3.0, 4.0])
+    J = B["J"]
+    F["step2"] = {"naming rate": round(B["A"]["golden"], 4), "find chance": round(B["A"]["find"], 4),
+                  "naming rate tasking-weighted": round(B["A"]["tasking"], 4),
+                  "naming rate tasking pooled": round(B["A"]["pooled"], 4),
+                  "naming rate as they come": round(B["A"]["rigorous"], 4),
                   "tasking by named status": tk,
                   "tasking pooled": [round(float(allW["tasked"][allW["named"]].mean()), 3),
                                      round(float(allW["tasked"][~allW["named"]].mean()), 3)],
@@ -298,39 +240,41 @@ def compute():
                   "flights": int(allW["tasked"].sum()),
                   "chance rate": {N[k]: round(C.chance_rate(W[k]), 4) for k in KEYS},
                   "share": {N[k]: round(R2["golden"][k], 4) for k in KEYS},
-                  "share as they come": {N[k]: round(R2["rigorous"][k], 4) for k in KEYS},
-                  "flights' raw oil share": {N[k]: round(R2["flights"][k], 4) for k in KEYS},
+                  "age law": [[int(ed[i]), int(ed[i + 1]), round(float(Hg[i]), 4)] for i in range(Hg.size)],
+                  "age mean h": round(float((Hg * mids).sum()), 2),
+                  "age over 8 h": round(float(Hg[ed[:-1] >= 8].sum()), 3),
+                  "survival given age 1 to 4 h": [round(float(x), 3) for x in sg(dl)],
+                  "survival equilibrium 1 to 4 h": [round(float(x), 3) for x in se(dl)],
+                  "family": {v: {"F3": r4(R2[v]["AV"]), "F4": r4(R2[v]["DU"]), "naming rate": round(J[v][1], 3),
+                                 "find chance": round(J[v][2], 3)} for v in ["golden"] + B["V2"]},
                   "shifted runs": C.N_PLAC}
-    seq = lambda d: C.surv_eq(gform, th, d)   # noqa: E731
-    base = step2_routes(W, seq)
-    jf = joint_fit(W, seq, True)
-    rng = np.random.default_rng(BOOT_SEED)
-    draws = {lab: [] for lab in base}
-    for _ in range(BOOT_DRAWS):
-        WW = {}
-        for k in KEYS:
-            w = W[k]
-            ii = rng.integers(0, w["a_t"].size, w["a_t"].size)
-            WW[k] = {c: (w[c][ii] if c in ALERT_COLS else w[c]) for c in w}
-        r = step2_routes(WW, seq)
-        for lab in base:
-            draws[lab].append(r[lab])
+    ROUTES2 = (("golden", "the golden: one likelihood over names, shifted-date runs and flights"),
+               ("hurried", "every genuine slick named (a = 1)"), ("rigorous", "the found slicks as they come"),
+               ("over", "the found slicks over-weighted"), ("flights", "the raw OIL share of flights"),
+               ("tasking", "the naming rate alone, tasking-weighted"), ("pooled", "the same, tasking pooled"),
+               ("eq_fit", "one likelihood, equilibrium life, find chance fitted"),
+               ("eq_090", "one likelihood, equilibrium life, find chance 0.90"),
+               ("strat_cond", "flights by named status, age-given life, find chance fitted"),
+               ("strat_cond_090", "flights by named status, age-given life, find chance 0.90"),
+               ("strat_eq_090", "flights by named status, equilibrium life, 0.90"),
+               ("strat_eq_1", "flights by named status, equilibrium life, no find chance"),
+               ("strat_raw", "flights by named status, raw"))
     alt2 = {}
-    for lab, v in base.items():
+    for tag, lab in ROUTES2:
+        v = R2[tag]
         tt = {N[k]: C.discharges(W, k, R1["golden"][k][1], R1["golden"][k][2], v[k], R3["golden"][k]) for k in KEYS}
-        sd = {fid: float(np.std([d[FIG_SECTOR[fid]] for d in draws[lab]], ddof=1)) for fid in ("F3", "F4")}
-        alt2[lab] = {"F3": r4(v["AV"]), "F4": r4(v["DU"]), "sd F3": r4(sd["F3"]), "sd F4": r4(sd["F4"]),
+        alt2[lab] = {"key": tag, "F3": r4(v["AV"]), "F4": r4(v["DU"]),
                      "inside F3 band": figs["F3"]["band"][0] <= v["AV"] <= figs["F3"]["band"][1],
                      "inside F4 band": figs["F4"]["band"][0] <= v["DU"] <= figs["F4"]["band"][1],
                      "shares": {N[k]: round(v[k], 3) for k in KEYS},
                      "totals": {a: round(b, 1) for a, b in tt.items()}, "call": call_of(tt),
                      "same call": call_of(tt) == call}
-    g = alt2["golden"]
-    for lab, v in alt2.items():
-        v["tighter than the golden"] = lab != "golden" and (v["sd F3"] < g["sd F3"] or v["sd F4"] < g["sd F4"])
+        if tag in B["TIGHT"]:
+            t = B["TIGHT"][tag]
+            alt2[lab].update({"sd F3": r4(t["AV"][1]), "sd F4": r4(t["DU"][1]), "cv F3": round(t["AV"][2], 3),
+                              "cv F4": round(t["DU"][2], 3)})
     F["step2 routes"] = alt2
-    F["bootstrap"] = {"seed": BOOT_SEED, "draws": BOOT_DRAWS, "resampled": "alerts within each sector"}
-    F["joint"] = {"naming rate": round(jf[1], 3), "find chance": round(jf[2], 3)}
+    F["bootstrap"] = {"seed": C.BOOT["seed"], "draws": C.BOOT["draws"], "resampled": "alerts within each sector"}
 
     # ---------------------------------------------------------------- step 3 working and its other routes
     alt3_raw, shares, own27, q27, fit_share = step3_routes(W)
@@ -391,6 +335,28 @@ def compute():
     hi2 = max(figs["F3"]["band"][1], figs["F4"]["band"][1])
     F["class A share"] = {"by sector": clsA, "step 2 bands": [r4(lo2), r4(hi2)],
                           "outside": all(not (lo2 <= v <= hi2) for v in clsA.values())}
+    # each sector's margin against twice the largest single step's family spread on its total (core's margins table)
+    def tot3(a, b_, c_):
+        return {k: C.discharges(W, k, R1[a][k][1], R1[a][k][2], R2[b_][k], R3[c_][k]) for k in KEYS}
+    gt = tot3("golden", "golden", "golden")
+    msteps = {}
+    for k in KEYS:
+        sps = []
+        for V, pos in ((B["V1"], 0), (B["V2"], 1), (B["V3"], 2)):
+            vals = []
+            for tag in V:
+                key = ["golden", "golden", "golden"]
+                key[pos] = tag
+                vals.append(tot3(*key)[k])
+            sps.append(round(max(abs(x - gt[k]) for x in vals), 2))
+        mg_ = min(abs(gt[k] - x) for x in C.LINES)
+        msteps[N[k]] = {"margin": round(mg_, 1), "step spreads": sps,
+                        "margin over twice the largest": round(mg_ / (2 * max(sps)), 2)}
+    F["margins by step"] = msteps
+    F["conventions"] = {"tracking hours": C.GAP_MAX, "shifted runs": C.N_PLAC, "flight delay h": [1, 4],
+                        "age bins h": [1, 2, 3], "variants": nfam, "V2 rebuilds": len(B["V2"])}
+    s3r = F["step3 routes"]["the offshore share in the record's last quarter carried through 2027"]
+    F["Carrick Inshore last quarter"] = s3r["totals"]["Carrick Inshore"]
     F["dedup"] = meta["duplicate alert rows"]
     F["offset rows"] = meta["alert rows with an offset"]
     F["prices"] = {"golden": 100, "one hard step lost": 60, "two hard steps lost": 35, "reflex": 10, "rigorous": 10,
@@ -450,7 +416,7 @@ def effort(spec, B, figs, golden, lat, rr, fam_calls, F):
     quick_call = call_list(lat["S1+S2+S3"])
     results = [
         {"id": "R1", "name": "the tracking log's lifetime law and each sector's scene schedule",
-         "graded_as": "Step 1 working (Step-by-Step only)", "step": "R1", "figure": "effort R1", "depends": [],
+         "graded_as": "Step 1 working (Step-by-Step only)", "figure": "effort R1", "depends": [],
          "golden": F["effort R1"], "bands": {"mean life h": [round(min(means) * 0.97, 2), round(max(means) * 1.03, 2)]},
          "passes": {"quick": {"mean life h": round(C.mean_life("exp", B["laws"]["exp"]), 2)},
                     "careful": F["effort R1"], "thorough": F["effort R1"]}},
@@ -461,7 +427,7 @@ def effort(spec, B, figs, golden, lat, rr, fam_calls, F):
          "passes": {"quick": fv(("F1", "F2"), "quick"), "careful": fv(("F1", "F2"), "careful"),
                     "thorough": gold["R2"]}},
         {"id": "R3", "name": "each sector's chance-name rate from the twenty shifted-date runs",
-         "graded_as": "Step 2 working (Step-by-Step only)", "step": "R2", "figure": "effort R3", "depends": [],
+         "graded_as": "Step 2 working (Step-by-Step only)", "figure": "effort R3", "depends": [],
          "golden": F["effort R3"],
          "bands": {"Avon Lane chance rate": [round(min(halves) * 0.97, 4), round(max(halves) * 1.03, 4)]},
          "passes": {"quick": {"Avon Lane chance rate": 0.0}, "careful": F["effort R3"], "thorough": F["effort R3"]}},
@@ -546,6 +512,8 @@ if __name__ == "__main__":
         print(fid, f["sector"], f["shown"], f["band shown"], "own stump lost", f["own stump lost"])
     for key in ("step1 routes", "step2 routes", "step3 routes"):
         for lab, v in F[key].items():
-            print(key, "|", lab, "|", {a: b for a, b in v.items() if a not in ("totals", "shares", "call")})
+            print(key, "|", lab, "|", {a: b for a, b in v.items() if a not in ("totals", "shares", "call")},
+                  {a: b for a, b in v["call"].items() if b != F["call"][a]})
+    for n, x in F["sectors"].items():
+        print(n, x["discharges 2027"], x["tier"], "margin", x["margin"], "spread", x["battery spread"])
     print("class A:", F["class A share"])
-    print("joint:", F["joint"])

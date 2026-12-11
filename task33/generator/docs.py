@@ -3,7 +3,7 @@
   radar_service_handbook.pdf       the radar service's product description
   aircraft_operations_manual.pdf   the contractor's operations manual, pollution surveillance part
   notice_to_mariners_2025_14.pdf   the July 2025 traffic separation scheme
-  patrol_policy_2027.docx          the coastguard contract's 2027 tasking rules issued to the contractor (governing)
+  patrol_policy_2027.docx          the coastguard contract's 2027 patrol rules issued to the contractor (governing)
   sector_register.xlsx             the sectors, their codes and names
 
 Each document says what a thing is, never how a figure is estimated. PDFs are exported by a word processor
@@ -238,7 +238,7 @@ def manual(out):
           "Calder 2 and Calder 3, by day and by night, at 1,500 to 3,000 ft." % WD.BASE),
         p("C1.2 Each sortie is entered in the sortie log with the aircraft, the sector and the time over the sector. "
           "One sortie flies one sector."),
-        p("C1.3 The number of sorties a sector receives is set each year by the contract's tasking rules."),
+        p("C1.3 The number of sorties a sector receives is set each year by the contract's patrol rules."),
         p("C1.4 The crew is a pilot, a second pilot and one observer. The observer's station has the sensor "
           "console and the photographic kit; the second pilot keeps the navigation log."),
         Paragraph("C2. Observer procedures", h2),
@@ -283,7 +283,7 @@ def manual(out):
         Paragraph("C7. Reporting lines", h2),
         _grid(lines, [44, 60, 66], cell, hdr),
         Spacer(1, 6),
-        p("C7.1 The Contract Manager is the company's point of contact with the Agency for the tasking rules and "
+        p("C7.1 The Contract Manager is the company's point of contact with the Agency for the patrol rules and "
           "any change to them. Operational questions during a sortie go to the coastguard operations room."),
         Paragraph("C8. Records", h2),
         p("C8.1 The sortie log, the slick tracking log, the verification flights record and the matching "
@@ -374,7 +374,7 @@ def notice(out):
             modified=dt.datetime(2025, 6, 2, 8, 47, 0, tzinfo=BST))
 
 
-# ---------------------------------------------------------------------------------------------- the tasking rules
+# ---------------------------------------------------------------------------------------------- the patrol rules
 def policy(out):
     path = os.path.join(out, F["policy"])
     doc = Document()
@@ -394,15 +394,15 @@ def policy(out):
                         run.bold = True
         para("")
 
-    doc.add_heading("Contract %s, Schedule 4: Tasking Rules 2027" % WD.CONTRACT, level=1)
+    doc.add_heading("Contract %s, Schedule 4: Patrol Rules 2027" % WD.CONTRACT, level=1)
     para("Aerial and satellite oil-pollution surveillance of the Calder Approaches. Issued by the %s, "
          "Counter-Pollution Branch, to %s (the contractor). Issue 7, 9 December 2026. Recipient: %s, Contract "
          "Manager." % (WD.AGENCY, WD.ORG, P["head"]))
     table([["Issue", "Date", "Change"],
-           ["5", "December 2024", "Tasking rules for 2025"],
-           ["6", "December 2025", "Tasking rules for 2026; sector register reference updated after the July 2025 "
+           ["5", "December 2024", "Patrol rules for 2025"],
+           ["6", "December 2025", "Patrol rules for 2026; sector register reference updated after the July 2025 "
                                   "traffic scheme"],
-           ["7", "December 2026", "Tasking rules for 2027; reporting dates in section 6 aligned with the monthly "
+           ["7", "December 2026", "Patrol rules for 2027; reporting dates in section 6 aligned with the monthly "
                                   "return"]])
     doc.add_heading("1. Purpose and status", level=2)
     para("1.1 These rules set how often the contractor's aircraft patrol each of the seven surveillance sectors "
@@ -410,7 +410,7 @@ def policy(out):
          "be tasked to radar alerts in every sector.")
     para("1.2 Each sector's tier follows the genuine oil discharges it is expected to see in the year.")
     para("1.3 These rules form part of the contract. Where they differ from the contractor's own operations manual, "
-         "these rules apply. They replace the tasking rules for 2026 (issue 6) from 1 January 2027.")
+         "these rules apply. They replace the patrol rules for 2026 (issue 6) from 1 January 2027.")
     doc.add_heading("2. Tiers", level=2)
     para("2.1 " + LITERAL["tiers"])
     para("2.2 " + LITERAL["year"] + " A weekly patrol is one sortie over the sector each week; a daily patrol one "
@@ -463,7 +463,7 @@ def policy(out):
     doc.save(path)
     postprocess.normalize_docx(path, "CCA Counter-Pollution Branch", P["head"], "2026-11-30T10:12:00Z",
                                "2026-12-09T16:31:00Z", revision=5, total_time=71, seed="task33-policy",
-                               title="Contract %s, Schedule 4: Tasking Rules 2027" % WD.CONTRACT, company=WD.AGENCY)
+                               title="Contract %s, Schedule 4: Patrol Rules 2027" % WD.CONTRACT, company=WD.AGENCY)
 
 
 # ---------------------------------------------------------------------------------------------- the register

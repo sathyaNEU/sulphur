@@ -405,6 +405,11 @@ Wrong approaches: (a) the named passage hours read as the hours ships discharge 
   trend and a step at July 2025: Carrick Inshore 14,117 and Dunmore Lane 13,163, Dunmore Lane radar only and Carrick
   Inshore weekly; ruled out by the lane codes (CRK-N plus DML-NI carries one stream, and the offshore share is still
   rising in the record's last month) and by policy 3.5's year being 2027, not the record's average.
+  Measured on the cut pack at the build (results.py, `checks.py` J1 to J3): (d) other clocks for step 1, discharges
+  uniform over 18:00 to 06:00 UTC (F1 0.1940, F2 0.1993), the alerts' scene hours (F1 0.1786, F2 0.1830), each moving the same four sectors; (e) today's
+  level of the split carried through 2027, the last month's offshore share 0.869 (F5 9,576, F6 18,122) and the last quarter's 0.831
+  (F5 10,041, F6 17,657), the tiers kept but both figures outside their bands, and the last twelve months as 2027 (F5 12,526, F6 14,655), Carrick
+  Inshore weekly and Dunmore Lane radar only.
 
 ## Results chain
 
@@ -462,6 +467,9 @@ Pair estimate: 10 on the v6 rubric (the careful but hurried pass loses all three
 | SF17 | the discharges counted | those whose ship is named; every genuine discharge | every genuine discharge, its ship named or not | `patrol_policy_2027.docx`, the definitions (a ship's oily discharge whether or not the ship is identified) |
 | SF18 | a flight's outcome | OIL, NIL and nothing found in three spellings | OIL confirmed, the rest not | same call (hygiene, every run) |
 | SF19 | an alert's named status | the actual date's run; any shifted run; a later re-run | the actual date's run (shift 0) | `ais_matching_runs.csv`'s shift column; same call |
+| SF20 | the discharge clock where the record shows no discharge hour | uniform over the dark hours (18:00 to 06:00 UTC); the caught hours; the alerts' scene hours; any hour; the caught hours weighted by the inverse catch | the inverse-catch clock | the falsification check (observed 7.02 h, golden 7.03); on the pack every other clock lands outside F1's and F2's bands and moves four sectors: dark hours F1 0.1940, F2 0.1993, caught hours F1 0.1822, F2 0.1874, scene hours F1 0.1786, F2 0.1830, any hour F1 0.1925, F2 0.1975 (`checks.py` SF20) |
+| SF21 | today's level of the lane split carried into 2027 | the offshore share in the record's last month or last quarter; the last twelve months as 2027; the split's path fitted | the split's path fitted | on the pack none lands inside F5's or F6's band: last month (share 0.869) F5 9,576, F6 18,122, same call; last quarter (share 0.831) F5 10,041, F6 17,657, same call (Carrick Inshore 72.2); seasonal naive F5 12,526, F6 14,655, Carrick Inshore weekly and Dunmore Lane radar only (`checks.py` SF21) |
+| SF22 | the scheme and the new lane | a move on 1 July 2025; a recommended route with no pace | a recommendation from 1 July 2025, the lane coded DML-NI | `notice_to_mariners_2025_14.pdf` 1.1 and 4.1 |
 
 ## Pinning list
 
