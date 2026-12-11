@@ -1,70 +1,90 @@
+## Tags
+
+Domain: Quantitative Finance (strategy backtesting evaluation)
+Task type: Strategy Backtesting & Evaluation
+Analysis type: Forecasting & Predictive Modeling
+
 ## Final Recommendation
 
-For the 2027 syndicate liquidity facility renewal under Policy LCT-LR-2027 (as of 2027-01-12), Limmat Clearing & Treasury AG requires a **Total Pool 2027 5-Day ES95 Stress Liquidity Reserve of CHF 348.25 M** (honest estimation band CHF 328.25 M to 367.41 M), composed of **CHF 221.99 M** in book-summed net intraday variation-margin draw (sum of book-level `D_gross * (1 - theta_b)` across CHF 278.08 M gross intraday draw, representing a 20.17% draw-weighted effective reduction alongside the 21.32% Policy Section 2.3 schedule-weighted omnibus cross-margin offset) plus **CHF 126.26 M** in stressed wrong-way collateral haircut gap at V=44.0.
-
-Assigned 2027 credit-line facility dispositions across the six client clearing books:
-
-- **Expand Credit Line (>= CHF 60.0 M):** ALPEN-IR (CHF 78.79 M, band 70.84 to 83.84 M), JURA-CM (CHF 74.12 M, band 70.73 to 80.21 M), NORD-EQ (CHF 73.99 M, band 71.33 to 77.87 M) (Expand-tier subtotal: **CHF 226.90 M**, band CHF 213.26 M to 240.16 M).
-- **Maintain / Renew (CHF 35.0 M to < 60.0 M):** SUD-CR (CHF 49.55 M, band 46.86 to 52.26 M), RHEIN-FX (CHF 46.37 M, band 44.00 to 48.49 M).
-- **Step Down (< CHF 35.0 M):** AARE-HY (CHF 25.43 M, band 24.13 to 26.50 M).
-
-This filing explicitly rejects three standard shortcut conclusions that fail 2026 native-unit out-of-regime falsification checks by 7.76 times to 25.57 times:
-
-1. **Direct face-value / EOD route (pool total CHF 151.42 M):** Reading 2026 EOD net settlements, 2026 peak weekly haircuts, and 2026 mean omnibus offsets misclassifies five of six books, placing every Expand book (NORD-EQ CHF 22.84 M, ALPEN-IR CHF 32.32 M, JURA-CM CHF 33.61 M) into Step Down.
-2. **Rigorous standard route (pool total CHF 193.88 M):** Fitting constant-rate intraday stock-flow (kappa=0), standalone-issuer haircut OLS, and linear-encumbrance offset OLS still drops all three Expand books below CHF 60.0 M (NORD-EQ CHF 42.43 M, ALPEN-IR CHF 35.22 M, JURA-CM CHF 40.62 M) and misplaces SUD-CR and RHEIN-FX into Step Down.
-3. **Full-stress over-correction / generous route (pool total CHF 560.45 M):** Assuming zero intraday client-wire clearance, uniform worst-case wrong-way haircuts, or collapsed omnibus relief across all books erroneously pushes Renew books RHEIN-FX (CHF 92.21 M) and SUD-CR (CHF 95.25 M) above CHF 60.0 M and pushes Step-Down book AARE-HY (CHF 51.76 M) above CHF 35.0 M.
+Approve `OREN-VAL`, `KATT-VOL`, and `JYLL-QUAL` for Nordhavn Systematic Capital live production deployment while holding `BALT-CAR`, `NORD-MOM`, and `SKAG-REV` in research. Across the three independent component models, the approved sleeves preserve strong selection-adjusted gross active returns (`OREN-VAL` 9.89%, `KATT-VOL` 11.38%, `JYLL-QUAL` 8.21% versus `NORD-MOM` 4.54%), manageable production execution costs (`OREN-VAL` 0.84%, `KATT-VOL` 3.25%, `JYLL-QUAL` 0.55% versus `SKAG-REV` 8.32%), and low post-footprint short-leg financing costs (`OREN-VAL` 1.07%, `KATT-VOL` 1.10%, `JYLL-QUAL` 1.27% versus `BALT-CAR` 6.25%).
 
 ## Supplementary Questions
 
-1. **Book-Level 2027 5-Day ES95 Stress Liquidity Reserves, Honest Estimation Bands, and Facility Renewal Tiers:** What is each clearing book's 2027 reserve breakdown (`D_gross`, `theta_eff`, `Net VM Draw`, `H_stress`, total `R_b`), honest uncertainty range, and renewal classification under Policy LCT-LR-2027?
+### nsc_sleeve_deployment_review_2027.xlsx
 
-| Book ID | Gross Intraday Draw (CHF M) | Effective Offset (%) | Net VM Draw (CHF M) | Stressed Haircut Gap (CHF M) | 2027 Stress Reserve (CHF M) | Honest Band (CHF M) | Renewal Tier |
-|---|---:|---:|---:|---:|---:|---:|---|
-| ALPEN-IR | 34.50 | 19.96% | 27.61 | 51.18 | 78.79 | 70.84 to 83.84 | Expand Credit Line |
-| JURA-CM | 62.17 | 8.75% | 56.73 | 17.39 | 74.12 | 70.73 to 80.21 | Expand Credit Line |
-| NORD-EQ | 73.75 | 19.67% | 59.24 | 14.75 | 73.99 | 71.33 to 77.87 | Expand Credit Line |
-| SUD-CR | 43.32 | 25.92% | 32.09 | 17.46 | 49.55 | 46.86 to 52.26 | Maintain / Renew |
-| RHEIN-FX | 41.29 | 27.33% | 30.01 | 16.36 | 46.37 | 44.00 to 48.49 | Maintain / Renew |
-| AARE-HY | 23.06 | 29.24% | 16.32 | 9.11 | 25.43 | 24.13 to 26.50 | Step Down |
+Linked seven-tab valuation workbook connecting independent sleeve schedules for selection-adjusted gross active return, causal EUR 250 million execution cost, and post-footprint short-leg financing cost into the 2027 launch decision table, comparison chart, variant battery, and falsification diagnostics.
 
-2. **Pool-Level 2027 Liquidity Facility Totals and Expand-Tier Sizing:** What are the combined 2027 pool totals across all six books and for the Expand-tier cohort?
-   - **Total Pool 2027 Stress Liquidity Reserve:** CHF 348.25 M (honest band CHF 328.25 M to 367.41 M).
-   - **Expand-Tier Reserve Subtotal (ALPEN-IR, JURA-CM, NORD-EQ):** CHF 226.90 M (honest band CHF 213.26 M to 240.16 M).
-   - **Pool Net Intraday VM Draw (post cross-margin offset):** CHF 221.99 M (honest band CHF 216.49 M to 238.25 M).
+1. **Expected 2027 annualized gross active return (% per year) across all six sleeves:**
+   a. OREN-VAL (Oresund Value Equity): 9.89% (band 9.00% to 10.25%).
+   b. KATT-VOL (Kattegat Volatility Dispersion): 11.38% (band 10.79% to 12.06%).
+   c. JYLL-QUAL (Jutland Quality Compounders): 8.21% (band 7.37% to 8.53%).
+   d. BALT-CAR (Baltic Dividend & Carry Neutral): 9.46% (band 9.08% to 10.59%).
+   e. NORD-MOM (Nordic Cross-Sectional Momentum): 4.54% (band 3.77% to 5.03%).
+   f. SKAG-REV (Skagerrak Short-Term Reversal): 10.35% (band 10.02% to 11.40%).
 
-3. **Out-of-Regime 2026 Model Validation and Sensitivity Across Honest Variants:** How do the three calibrated stress models perform on 2026 native-unit out-of-regime falsification checks (F1-F3) relative to rival routes, and does the 6-book renewal call hold across estimation variants and +/-20% parameter perturbations?
-   - **F1 (High-volatility 15:00 snapshot RMSE):** Validated nonlinear stock-flow achieves **0.232 CHF M** vs direct EOD (2.856 CHF M), constant-rate rigorous (1.795 CHF M), snapshot-max cutoff (2.257 CHF M), and zero-clearance over-correction (7.113 CHF M).
-   - **F2 (2026 mini-stress high-wrong-way bond haircut RMSE):** Validated multi-hop parent convex model achieves **0.243 pp** vs direct 2026 peak (1.952 pp), standalone-issuer rigorous (3.779 pp), linear-parent cutoff (2.695 pp), and uniform worst-case (4.293 pp).
-   - **F3 (2026 tight-headroom / high-demand omnibus offset RMSE):** Validated hyperbolic headroom saturation achieves **1.349 pp** vs direct full-year mean (4.437 pp), linear-encumbrance rigorous (4.216 pp), delivery-day mean cutoff (3.328 pp), and zero-offset over-correction (38.376 pp).
-   - **Composite Falsification Index & Forcing:** Validated composite = **1.00 times** vs cutoff (7.76 times), direct (7.87 times), rigorous (8.80 times), and over-correction (25.57 times). All 22 blind estimation variants and all 6 independent +/-20% perturbations preserve the exact 6-book renewal classification.
+2. **Expected 2027 annualized execution and market-impact cost (% per year at EUR 250 million sleeve capital) across all six sleeves:**
+   a. OREN-VAL (Oresund Value Equity): 0.84% (band 0.62% to 1.04%).
+   b. KATT-VOL (Kattegat Volatility Dispersion): 3.25% (band 2.80% to 3.46%).
+   c. JYLL-QUAL (Jutland Quality Compounders): 0.55% (band 0.33% to 0.76%).
+   d. BALT-CAR (Baltic Dividend & Carry Neutral): 0.77% (band 0.55% to 0.98%).
+   e. NORD-MOM (Nordic Cross-Sectional Momentum): 0.99% (band 0.75% to 1.22%).
+   f. SKAG-REV (Skagerrak Short-Term Reversal): 8.32% (band 7.69% to 8.52%).
 
-## Critical Components
+3. **Expected 2027 annualized short-leg stock-loan and mandatory recall financing cost (% per year across the EUR 250 million target short basket) across all six sleeves (six-sleeve equal-weight mean 1.98%, band 1.88% to 2.11%):**
+   a. OREN-VAL (Oresund Value Equity): 1.07% (band 0.89% to 1.23%).
+   b. KATT-VOL (Kattegat Volatility Dispersion): 1.10% (band 0.88% to 1.26%).
+   c. JYLL-QUAL (Jutland Quality Compounders): 1.27% (band 0.86% to 1.46%).
+   d. BALT-CAR (Baltic Dividend & Carry Neutral): 6.25% (band 5.91% to 6.95%).
+   e. NORD-MOM (Nordic Cross-Sectional Momentum): 1.12% (band 0.88% to 1.29%).
+   f. SKAG-REV (Skagerrak Short-Term Reversal): 1.09% (band 0.88% to 1.26%).
 
-1. **Pool 2027 Gross 5-Day ES95 Intraday Variation-Margin Draw (C1):** **CHF 278.08 M** (honest band CHF 275.70 M to 281.05 M), reported in `limmat_facility_renewal_model_2027.xlsx` (`Executive_Summary`, `Book_Reserves_2027`, and `S1_Intraday_StockFlow`) and summed from `limmat_liquidity_reserve_forecast_2027.csv`. Dropping volatility-congested stock-flow dynamics alone drops C1 to CHF 214.17 M and flips NORD-EQ from Expand (CHF 73.99 M) to Maintain/Renew (CHF 57.64 M).
-2. **Pool 2027 Stressed Wrong-Way Collateral Haircut Gap at V=44.0 (C2):** **CHF 126.26 M** (honest band CHF 107.66 M to 138.36 M), reported in `limmat_facility_renewal_model_2027.xlsx` (`Executive_Summary`, `Book_Reserves_2027`, and `S2_WrongWay_Haircuts`) and summed from `limmat_liquidity_reserve_forecast_2027.csv`. Dropping multi-hop ultimate-parent wrong-way convexity alone drops C2 to CHF 57.42 M and flips ALPEN-IR from Expand (CHF 78.79 M) to Maintain/Renew (CHF 45.06 M).
-3. **2027 Delivery-Window Schedule-Weighted Effective Omnibus Cross-Margin Offset (C3):** **21.32%** (honest band 15.73% to 23.26%), reported in `limmat_facility_renewal_model_2027.xlsx` (`Executive_Summary`, `Book_Reserves_2027`, and `S3_Omnibus_Offset`). Dropping hyperbolic delivery-encumbrance saturation alone raises C3 to 40.90% and flips JURA-CM from Expand (CHF 74.12 M) to Maintain/Renew (CHF 55.59 M).
+### nsc_sleeve_deployment_manifest_2027.json
+
+Order-management JSON deployment manifest listing the approved and held sleeve sets alongside each sleeve's approval status, expected 2027 gross active return, execution cost, short-leg financing cost, net active return, margin versus the 4.50 percent hurdle, and component sensitivity bands.
 
 ## Step-by-Step
 
-### Step 1: Multi-System Clearing Register Conformance (R1)
-1. **Sub-Account & Currency Harmonization:** Parse all 36,288 hourly clearing rows in `hourly_ccp_calls_2026.csv` (normalizing both `DD.MM.YYYY` Q1 dates and ISO `YYYY-MM-DD` Q2-Q4 dates), map legacy `ACCT-` sub-account codes to active clearing books via `clearing_subaccount_crosswalk.csv` (18 active sub-accounts across 6 books), and divide the 12,096 `CHF_K` rows by 1,000 to express every hourly variation-margin call and mark-to-market return notice in CHF millions. Reconcile daily net totals against `eod_margin_settlements_2026.csv` across all 252 trading days.
-2. **Collateral & Guarantee Hierarchy Resolution:** Filter `collateral_pledge_inventory_2026.csv` to active `2026-12-31` records (removing 43 superseded Q3 draft rows to leave 288 active ISINs). Traverse `entity_guarantee_hierarchy.csv` using records active on `2026-12-31` (excluding 31 pre-M&A expired guarantee links) across 1 to 3 hops to resolve every issuing SPV/subsidiary to its ultimate parent guarantor (`ULT-01` to `ULT-24`). Join ultimate-parent consolidated leverage from `guarantor_financials_2026.csv` and compute each bond's book-to-ultimate-parent macro risk-factor cosine alignment clipped to `[0, 1]` from `guarantor_factor_betas_2026.csv`.
-3. **Omnibus Pool Headroom & 2027 Delivery Calendar:** Aggregate the 21,420 daily lot rows in `collateral_allocation_lots_2026.csv` to confirm daily `Encumbered + Free = CHF 240.0 M` across all 252 trading days. Sweep calendar-year 2027 windows in `exchange_delivery_calendar_2026_2027.csv` to identify the peak concurrent delivery/IMM/auction encumbrance of **CHF 178.00 M** on 2027-09-15 (leaving 2027 free omnibus headroom `H_avail = CHF 62.00 M`). Exclude unlabelled non-policy files (`basel_rwa_capital_summary_2026.xlsx`, `swift_wire_ack_latency_2026.csv`, `clearing_venue_fee_schedule_2026.pdf`).
+### Independent step 1: Selection-adjusted 2027 expected gross active return
 
-### Step 2: Volatility-Congested Intraday Stock-Flow Reconstruction (R2 / S1 -> C1)
-1. **Why EOD and Constant-Rate Models Fail:** Reading `eod_margin_settlements_2026.csv` nets out midday call surges that reverse by 17:00 CET (`F1 = 2.856 CHF M`). Fitting a constant-rate hourly stock-flow model (`kappa = 0`) to `treasury_pool_snapshots_2026.csv` fits calm days well but severely under-predicts 15:00 uncollected balances during high-volatility stress days (`F1 = 1.795 CHF M`, 7.7 times worse than validated).
-2. **Blind Profile-NLS Estimation:** Fit the nonlinear volatility-congested hourly queue `U[d,h] = max(0, (1 - alpha[b,d]) * U[d,h-1] + C_pos[b,d,h] - gamma_b * C_neg[b,d,h])` with `alpha[b,d] = alpha0_b / (1 + kappa_b * (V_d / V_med)^p)` directly against the 11:00 and 15:00 CET snapshots across all 252 days (using coarse-to-fine profile-NLS grid over shared exponent `p`), recovering `p = 2.650` and per-book `(alpha0, kappa, gamma)` (e.g., NORD-EQ `alpha0 = 0.9155`, `kappa = 1.9949`, `gamma = 0.1644`), slashing high-volatility F1 RMSE to **0.232 CHF M**.
-3. **2027 Projection & ES95:** Apply each book's 2027 notional multiplier (`clearing_schedule_2027.xlsx`) to hourly cash flows and the 2027 volatility scaling (`1.18` ratio) strictly to daily `vol_index` per Policy Section 2.1, compute daily 8-hour intraday peak balances `max_h U_2027`, and average the worst 13 of 248 rolling 5-day sums. Pool Gross Intraday Draw **C1 = CHF 278.08 M** (NORD-EQ CHF 73.75 M, JURA-CM CHF 62.17 M, SUD-CR CHF 43.32 M, RHEIN-FX CHF 41.29 M, ALPEN-IR CHF 34.50 M, AARE-HY CHF 23.06 M).
+1. Load `sleeve_deployment_plan_2027.xlsx` (`Production_Deployment_2027`) and filter strictly on `status = PROPOSED_2027` to retain the 6 eligible sleeves while excluding 2 superseded `DRAFT_2026` rows per `NSC_Sleeve_Deployment_Policy_2027.pdf` Section 1.1; set aside the three firm-wide overhead distractors (`office_facilities_sustainability_2026.pdf`, `copenhagen_vendor_market_data_invoices_2026.csv`, and `research_compute_cluster_usage_2026.xlsx`) per Section 1.2.
+2. Load `research_backtest_trials_2017_2026.csv` (55,920 trial-months across 466 candidate configurations and 120 monthly observations from January 2017 through December 2026) and `sleeve_champion_registry_2026.csv`, mapping 11,778 pre-2024 legacy codes (`NSC-S1` through `NSC-S6`) through `sleeve_code_crosswalk.csv` per `NSC_Trading_Operations_Handbook_2026.pdf` Section 1.1.
+3. For each sleeve's 120-month by M configuration return panel, separate the common monthly sleeve factor from idiosyncratic trial-level noise to estimate each sleeve's annualized idiosyncratic mean-error variance and true cross-configuration alpha dispersion (`NORD-MOM` spans 200 nearly orthogonal configurations with mean cross-trial correlation 0.089 and Empirical Bayes shrinkage factor 0.076, pulling its raw champion from 10.36% down to 4.54%; `OREN-VAL` spans 120 tightly correlated configurations with mean correlation 0.932 and shrinkage factor 0.538, preserving 9.89% from its 11.02% champion). By contrast, taking raw or 2%-Winsorized champion returns leaves `NORD-MOM` inflated at 10.36% to 10.41%, whereas applying a naive independent-trial multiple-testing haircut on raw M and total champion volatility crushes `OREN-VAL` down to 5.10% (or 3.62% at full extreme-value scaling).
+4. Validate on five-block out-of-sample selected-champion excess return over the sleeve cross-sectional mean (selecting the winner on four contiguous two-year blocks and scoring its excess return on the held-out two-year block): covariance-aware Empirical Bayes reaches 1.768 pp MAE versus 2.627 pp direct, 2.714 pp Winsorized champion, 2.491 pp top-5 trial average, 3.326 pp raw-M independent haircut, and 3.989 pp full independent extreme-value haircut.
 
-### Step 3: Ultimate-Parent Wrong-Way Collateral Haircut Convexity (R3 / S2 -> C2)
-1. **Why Standalone & Linear Models Fail:** Issuing covered-bond SPVs carry benign standalone leverage and ratings, so standalone-issuer OLS fails 2026 mini-stress high-wrong-way residuals by 15.5 times (`F2 = 3.779 pp`). Even resolving ultimate parents with a linear-in-volatility regression omits both stress convexity and book-parent factor alignment (`F2 = 2.695 pp`, dropping ALPEN-IR to CHF 48.09 M).
-2. **Blind Convex NLS Fit:** Fit `dh[i,w] = b_dur * dur_i * (V_w - 14)/30 + (b_lev * Lev_ult + b_ww * rho_{b,ult} * Lev_ult) * ((V_w - v0)/10)^q` across all 14,976 bond-week observations in `collateral_haircut_history_2026.csv`, recovering `b_dur = 0.2364`, `b_lev = 0.0333`, `b_ww = 0.0968`, `q = 2.5230`, `v0 = 8.9487` and cutting F2 RMSE to **0.243 pp**.
-3. **2027 Stress Evaluation at V=44.0:** Evaluate `MV_2027 * dh(V=44.0) / 100` across all 288 ISINs per Policy Section 2.2. Pool Stressed Haircut Gap **C2 = CHF 126.26 M** (ALPEN-IR CHF 51.18 M, SUD-CR CHF 17.46 M, JURA-CM CHF 17.39 M, RHEIN-FX CHF 16.36 M, NORD-EQ CHF 14.75 M, AARE-HY CHF 9.11 M).
+Result: Expected 2027 annualized gross active returns are `OREN-VAL` 9.89% (band 9.00% to 10.25%), `KATT-VOL` 11.38% (band 10.79% to 12.06%), `JYLL-QUAL` 8.21% (band 7.37% to 8.53%), `BALT-CAR` 9.46% (band 9.08% to 10.59%), `NORD-MOM` 4.54% (band 3.77% to 5.03%), and `SKAG-REV` 10.35% (band 10.02% to 11.40%).
 
-### Step 4: Omnibus Cross-Margin Delivery-Encumbrance Saturation (R4 / S3 -> C3)
-1. **Why Averages & Linear Dummies Fail:** 2026 full-year means (`F3 = 4.437 pp`), 2026 delivery-day averages (`F3 = 3.328 pp`), and linear-encumbrance OLS (`F3 = 4.216 pp`) miss multiplicative contention when free pool headroom shrinks simultaneously with surging stress VM demand.
-2. **Blind Michaelis-Menten Fit:** Fit `theta[b,d] = theta_max_b * H_avail_d / (H_avail_d + psi_b * L[b,d])` per book on `omnibus_offset_history_2026.csv` paired with daily lot headroom `H_avail_d` (e.g., JURA-CM `theta_max = 0.6551`, `psi = 11.8254`), reducing F3 tight-headroom RMSE to **1.349 pp**.
-3. **2027 Peak Overlap Projection:** Evaluate at `H_avail_2027 = CHF 62.00 M` and each book's 2027 stress VM demand from `clearing_schedule_2027.xlsx`. JURA-CM's offset drops to **8.75%** while the remaining five books retain 19.67% to 29.24%. Fixed schedule-weighted average **C3 = 21.32%**.
+### Independent step 2: Causal EUR 250 million 2027 execution and market-impact cost
 
-### Step 5: Reserve Synthesis, Falsification, and Why No Rival Conclusion Survives (R5-R8)
-Combining `R_b = D_{b,gross,2027} * (1 - theta_{b,eff,2027}) + H_{b,stress,2027}` yields **Total Pool Reserve CHF 348.25 M** and **Expand-Tier Subtotal CHF 226.90 M** across ALPEN-IR (CHF 78.79 M), JURA-CM (CHF 74.12 M), and NORD-EQ (CHF 73.99 M). Every book sits at least CHF 9.57 M away from its nearest policy boundary (35.0 M or 60.0 M), all 22 honest estimation variants and all 6 independent +/-20% perturbations file the exact same six-book tier classification, and every alternative shortcut or over-correction fails native-unit 2026 falsification residuals by 7.76 times to 25.57 times.
+1. Load `execution_parent_orders_2024_2026.csv` (33,820 raw rows), remove 220 exact duplicate `order_id` export replays to retain 33,600 unique parent orders, standardize 7,585 European slash (`DD/MM/YYYY`) trade dates to ISO format, and map 1,455 Q1 2024 legacy sleeve codes via `sleeve_code_crosswalk.csv`.
+2. Join `fund_capital_flows_2024_2026.csv` (756 daily commingled-fund subscription and redemption records) one-to-one on standardized `trade_date` to compute daily exogenous external LP flow intensity (`abs(net_flow_eur_m) / fund_nav_eur_m`) alongside each order's participation rate (`order_notional_eur / adv_eur`), daily volatility, and quoted half-spread.
+3. Fit the nonlinear Control Function execution impact model using linear and quadratic daily external LP flow intensity (`abs(net_flow_eur_m) / fund_nav_eur_m` and its square), `log(adv_eur)`, `log(daily_vol_bps)`, and sleeve indicators in the `log(pov)` first stage to isolate smart-router toxicity throttling (`v_hat`), then estimate second-stage arrival implementation shortfall with a volatility-scaled toxicity control term (`IS = c0 * half_spread + Y * daily_vol * pov^delta + gamma * daily_vol * v_hat`, equivalently volatility-normalized `IS / daily_vol`, giving `c0 = 0.883`, structural impact coefficient `Y = 0.501`, concave exponent `delta = 0.515`). By contrast, observational nonlinear least squares without LP-flow identification yields an attenuated yet realistic positive slope (`Y_ols = 0.081`), projecting `SKAG-REV` at only 3.31% (and pilot carry at 2.99%), whereas instrumenting linearly in participation (`delta = 1.0`) extrapolates `KATT-VOL`'s 10.0x capital scale-up linearly and explodes its execution cost to 8.78% under linear-in-POV GMM (or 8.13% under linear-in-POV 2SLS).
+4. Scale each sleeve's historical parent order notionals proportionally from pilot capital to EUR 250.0 million (`target_aum_eur_m / pilot_aum_eur_m`), weight predicted 2027 implementation shortfall in basis points by 2027 scaled order notional, multiply by `planned_annual_turnover_2027` converting basis points to annualized percentage points per `NSC_Sleeve_Deployment_Policy_2027.pdf` Section 2.2, and verify on five held-out 2026 exogenous LP-flow quantile bins (F2 MAE 0.570 bps versus 4.271 bps pilot carry, 3.470 bps observational NLS, 3.132 bps equal-weight NLS, 1.047 bps linear-in-POV GMM IV, and 0.997 bps linear-in-POV 2SLS).
+
+Result: Expected 2027 annualized execution and market-impact costs are `OREN-VAL` 0.84% (band 0.62% to 1.04%), `KATT-VOL` 3.25% (band 2.80% to 3.46%), `JYLL-QUAL` 0.55% (band 0.33% to 0.76%), `BALT-CAR` 0.77% (band 0.55% to 0.98%), `NORD-MOM` 0.99% (band 0.75% to 1.22%), and `SKAG-REV` 8.32% (band 7.69% to 8.52%).
+
+### Independent step 3: Post-footprint 2027 short-leg stock-loan and mandatory recall financing cost
+
+1. Load `prime_broker_borrow_invoices_2024_2026.csv` (21,740 raw rows), deduplicate 140 exact `invoice_id` replays to keep 21,600 unique monthly short-position records, and map 771 Q1 2024 legacy sleeve codes via `sleeve_code_crosswalk.csv`.
+2. Left-join `prime_broker_recall_notices_2024_2026.csv` (1,519 mandatory recall and forced buy-in notices) one-to-one on `invoice_id` so every position-month records both ongoing annualized borrow fee (`12 * invoiced_borrow_fee_eur / short_notional_eur`, expressed as an annualized percentage) and forced recall buy-in cost (`12 * buyin_cost_eur / short_notional_eur`, expressed as an annualized percentage) per `NSC_Sleeve_Deployment_Policy_2027.pdf` Section 2.3.
+3. Fit the two-part specialness-boundary model across the dense historical utilization support (22.0% to 95.5%): a piecewise spline for ongoing invoiced borrow fees plus a kinked-logit monthly mandatory recall probability model paired with conditional buy-in penalty severity, showing sharp escalation past roughly 78% stock-loan utilization where mid-month recalls censor ongoing borrow invoices. Compute each target equity's 2027 post-footprint market utilization from `stock_loan_availability_2026.csv` and `target_short_baskets_2027.csv` (`(market_borrowed_ex_nsc_eur_m + target_short_notional_eur_m) / lendable_supply_eur_m`): `BALT-CAR` shifts from 70.7% pilot utilization to 88.4% post-footprint utilization (ongoing borrow fee 2.09% plus recall buy-in drag 4.15% equals 6.25% under unrounded component arithmetic), while `JYLL-QUAL` moves from 67.9% to 71.8% (safely below the specialness boundary at 1.27%). By contrast, pilot utilization carry leaves `BALT-CAR` at 1.25%, fitting ongoing borrow invoices alone puts `BALT-CAR` at 2.09% (adding the pooled general-collateral average recall drag below 75% utilization gives 2.15%), and linear utilization OLS on total cost puts `BALT-CAR` at 4.65%.
+4. Weight stock-level predicted 2027 total financing rates by `short_weight` across all 30 equities per sleeve and validate on held-out 2026 high-utilization bins (utilization >= 75%, F3 MAE 0.320 pp versus 4.146 pp pilot carry, 3.406 pp invoice-only spline, 3.351 pp flat-recall spline, and 2.999 pp linear utilization).
+
+Result: Expected 2027 annualized short-leg financing costs are `OREN-VAL` 1.07% (band 0.89% to 1.23%), `KATT-VOL` 1.10% (band 0.88% to 1.26%), `JYLL-QUAL` 1.27% (band 0.86% to 1.46%), `BALT-CAR` 6.25% (band 5.91% to 6.95%), `NORD-MOM` 1.12% (band 0.88% to 1.29%), and `SKAG-REV` 1.09% (band 0.88% to 1.26%) (six-sleeve equal-weight mean 1.98%, band 1.88% to 2.11%).
+
+### Combine
+
+Subtract each sleeve's Step 2 execution cost and Step 3 short-leg financing cost from its Step 1 gross active return using unrounded component arithmetic per `NSC_Sleeve_Deployment_Policy_2027.pdf` Section 2 (`Net = Gross_Alpha - Execution_Cost - Short_Financing_Cost`) and compare against the inclusive 4.50% launch hurdle: `OREN-VAL` +7.98% per year (gross 9.89%, execution 0.84%, short financing 1.07%, margin +3.48 pp), `KATT-VOL` +7.03% per year (gross 11.38%, execution 3.25%, short financing 1.10%, margin +2.53 pp), `JYLL-QUAL` +6.40% per year (gross 8.21%, execution 0.55%, short financing 1.27%, margin +1.90 pp), `BALT-CAR` +2.44% per year (gross 9.46%, execution 0.77%, short financing 6.25%, margin -2.06 pp), `NORD-MOM` +2.44% per year (gross 4.54%, execution 0.99%, short financing 1.12%, margin -2.06 pp), `SKAG-REV` +0.94% per year (gross 10.35%, execution 8.32%, short financing 1.09%, margin -3.56 pp). Three sleeves (`OREN-VAL`, `KATT-VOL`, and `JYLL-QUAL`) clear 4.50% by at least +1.90 pp and are approved for 2027 live production deployment; three sleeves (`NORD-MOM`, `SKAG-REV`, and `BALT-CAR`) fall below 4.50% by at least 2.06 pp and remain held in research. Across all 3,600 Cartesian combinations of the 16 Step 1, 15 Step 2, and 15 Step 3 blind estimators, 0 flip any sleeve's deployment call (minimum Cartesian clearance 0.99 pp).
+
+## Alternative Answers / Paths
+
+Valid routes:
+- REML Normal-Normal hierarchical Empirical Bayes for Step 1 (`V_S1_eb_reml`): places `NORD-MOM` at 4.54% and `OREN-VAL` at 10.00%, approving the same three sleeves (`OREN-VAL`, `KATT-VOL`, `JYLL-QUAL`).
+- Ten-block Combinatorial Purged Cross-Validation re-selection for Step 1 (`V_S1_cv_cpcv10_5`): places `NORD-MOM` at 4.40% and `OREN-VAL` at 9.32%, keeping the exact same approval set.
+- Empirical-Bayes-recentered three-month circular multivariate block bootstrap Winner's Curse debiasing for Step 1 (`V_S1_boot_mbb3`, centering simulated candidate means at `mu_bar + sqrt(B_shrink) * (ann - mu_bar)` across 300 resamples with fixed seed `17 + len(sleeve_code)`, invariant across alternative seeds): places `NORD-MOM` at 4.22% and `OREN-VAL` at 9.81%, keeping the exact same approval set.
+- Two-step nonlinear GMM using separate LP subscription and redemption flow instruments for Step 2 (`V_S2_gmm_subred`): places `SKAG-REV` at 7.94% and `KATT-VOL` at 3.01%, keeping the exact same approval set.
+- Nonparametric 20-bin exogenous LP-flow Wald estimator for Step 2 (`V_S2_wald_bins20`): places `SKAG-REV` at 7.89% and `KATT-VOL` at 3.00%, keeping the exact same approval set.
+- Joint piecewise-hinge total short-financing regression on invoice plus recall cost for Step 3 (`V_S3_joint_profile_hinge`, matching the joint robust corner `V_JOINT_robust` across all 3,600 Cartesian combinations with zero flips): places `BALT-CAR` at 6.27% and `JYLL-QUAL` at 1.30%, approving `OREN-VAL`, `KATT-VOL`, and `JYLL-QUAL`.
+
+Tempting wrong approaches:
+- Standard rigorous workflow using 2%-Winsorized full-sample champion gross returns, observational square-root nonlinear least squares on parent execution orders (yielding a realistic positive attenuated impact slope), and a post-footprint nonlinear borrow-invoice spline omitting forced recall buy-ins: approves all six sleeves (`NORD-MOM` 8.83%, `SKAG-REV` 8.35%, `BALT-CAR` 8.96%), ruled out by composite out-of-time falsification F1-F3 (6.09x versus 1.00x golden; `F1` 2.714 vs 1.768 pp, `F2` 3.470 vs 0.570 bps, `F3` 3.406 vs 0.320 pp).
+- Over-simplified multiple-testing and linear-impact correction applying a raw-M independent-trial haircut without cross-trial correlation alongside causal linear-in-participation 2SLS (`delta = 1.0`): falsely holds `OREN-VAL` (1.71% net under Step 1 over-correction) and `KATT-VOL` (2.15% net under Step 2 linear-in-POV 2SLS), ruled out by F1 (3.989 pp) and F2 (0.997 bps linear-in-POV 2SLS on five 2026 exogenous LP-flow quantile bins, composite 5.65x).

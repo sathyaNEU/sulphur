@@ -1,41 +1,45 @@
 # leak check, ag_task1
 
-**Verdict: REVIEW.** 19 files read, 91 golden figures and 25 candidate names taken from submission.md, 25 stump terms taken from the design note.
+**Verdict: REVIEW.** 16 files read, 55 golden figures and 10 candidate names taken from submission.md, 25 stump terms taken from the design note.
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: missed, omnibus, haircuts, nord-eq, wrong-way, alpen-ir, jura-cm, policy, lct-lr-, collateral, haircut, offset, intraday, shortcut, stock-flow, expand, snapshots, family, volatility, offsets, method, golden, falsification, ultimate-parent, alignment
-
-## 3 answer figures in the pack (REVIEW 2)
-- **REVIEW** `limmat_liquidity_reserve_policy_2027.pdf`: golden figure 2.3 appears: ...e sum of H_{b,stress,2027} across all six books. 2.3 Effective Omnibus Cross-Margin Offset (theta_{b,e...
-- **REVIEW** `limmat_liquidity_reserve_policy_2027.pdf`: carries 5 of 5 distinctive words of the committed call: 'Total Pool 2027 5-Day ES95 Stress Liquidity Reserve of CHF 348.25 M'
+Stump terms swept: borrow, balt-car, recall, nord-mom, skag-rev, oren-val, katt-vol, rigorous, champion, invoices, post-footprint, cutoff, correlated, utilization, approves, shortcut, jyll-qual, direct, parent, orders, missed, native-unit, annualized, production, forced
 
 ## 4 design-note vocabulary (REVIEW 2)
-- **REVIEW** `limmat_liquidity_reserve_policy_2027.pdf`: 13 of 25 stump-paragraph terms appear (omnibus, nord-eq, alpen-ir, jura-cm, policy, lct-lr-); read whether the document names the move
-- **REVIEW** `treasury_liquidity_committee_brief_2027.pdf`: 5 of 25 stump-paragraph terms appear (nord-eq, alpen-ir, jura-cm, policy, lct-lr-); read whether the document names the move
+- **REVIEW** `NSC_Sleeve_Deployment_Policy_2027.pdf`: 9 of 25 stump-paragraph terms appear (borrow, recall, champion, utilization, direct, parent); read whether the document names the move
+- **REVIEW** `NSC_Trading_Operations_Handbook_2026.pdf`: 14 of 25 stump-paragraph terms appear (borrow, balt-car, recall, nord-mom, skag-rev, oren-val); read whether the document names the move
 
-## 5 announcements (REVIEW 1)
-- **REVIEW** `treasury_liquidity_committee_brief_2027.pdf`: Book-level dispositions must be supported by full reconciliation schedules.
+## 6 ranking artifacts (REVIEW 2, INFO 2)
+- **REVIEW** `historical_sleeve_cost_summary_2024_2026.xlsx`: names 9 of 10 answer-set candidates beside numbers; confirm it does not rank them on the decision question
+- **REVIEW** `sleeve_deployment_plan_2027.xlsx`: names 9 of 10 answer-set candidates beside numbers; confirm it does not rank them on the decision question
+- **INFO** `sleeve_champion_registry_2026.csv`: names 9 of 10 answer-set candidates; confirm it does not rank them on the decision question
+- **INFO** `sleeve_code_crosswalk.csv`: names 9 of 10 answer-set candidates; confirm it does not rank them on the decision question
 
-## 6 ranking artifacts (REVIEW 1, INFO 1)
-- **REVIEW** `limmat_liquidity_reserve_policy_2027.pdf`: names 13 of 25 answer-set candidates beside numbers; confirm it does not rank them on the decision question
-- **INFO** `treasury_liquidity_committee_brief_2027.pdf`: names 4 of 25 answer-set candidates; confirm it does not rank them on the decision question
-
-## 9 dates after the setting (REVIEW 3)
-- **REVIEW** `clearing_subaccount_crosswalk.csv`: 18 ISO dates after 2027-01-12, e.g. 2099-12-31
-- **REVIEW** `entity_guarantee_hierarchy.csv`: 216 ISO dates after 2027-01-12, e.g. 2099-12-31
-- **REVIEW** `exchange_delivery_calendar_2026_2027.csv`: 19 ISO dates after 2027-01-12, e.g. 2027-03-15, 2027-03-16, 2027-03-18, 2027-06-14, 2027-06-15
+## 9 dates after the setting (REVIEW 2)
+- **REVIEW** `sleeve_deployment_plan_2027.xlsx`: 6 ISO dates after 2026-12-31, e.g. 2027-01-01
+- **REVIEW** `target_short_baskets_2027.csv`: 180 ISO dates after 2026-12-31, e.g. 2027-01-01
 
 ## 10 container metadata (INFO 1)
 - **INFO** `-`: container gate PASS (PASS: 0 FAIL, 0 WARN)
 
 ## 12 client quality check (INFO 2)
-- **INFO** `-`: 19 usable files (10 or more required)
+- **INFO** `-`: 16 usable files (10 or more required)
 - **INFO** `-`: 2 file categories: document, spreadsheet (2 or more required)
+
+## 13 task metadata (REVIEW 4)
+- **REVIEW** `metadata.json`: files[1].description shares the design note's stump vocabulary (borrow, recall, parent): say what the task decides, not how
+- **REVIEW** `metadata.json`: files[5].description shares the design note's stump vocabulary (borrow, recall, champion, annualized): say what the task decides, not how
+- **REVIEW** `metadata.json`: files[7].description shares the design note's stump vocabulary (borrow, recall, utilization): say what the task decides, not how
+- **REVIEW** `metadata.json`: files[8].description shares the design note's stump vocabulary (recall, utilization, forced): say what the task decides, not how
 
 ## 1 file names (clean)
 
 ## 2 author vocabulary (clean)
+
+## 3 answer figures in the pack (clean)
+
+## 5 announcements (clean)
 
 ## 7 hidden content (clean)
 
@@ -43,14 +47,25 @@ Stump terms swept: missed, omnibus, haircuts, nord-eq, wrong-way, alpen-ir, jura
 
 ## 11 prompt gate (clean)
 
-## Solver's-eye read (Pass 2, isolated `leak-reader` 1afb29cf4c1240243fc3d4d1b8cb0af1)
 
-- **Verdict:** `PASS (clean)`
-- **Scope:** Read-only audit of `/tmp/leak-ag_task1/` (`prompt.txt`, all 19 input files including extracted PDFs and `office_text/*.xlsx.txt`). Never solved the task.
-- **Pass 1 resolutions verified:** `VOL_SCALE_2027 = 1.18x` pinned cleanly in Policy Section 2.1, `standing baseline reserve` pinned cleanly in Policy Section 2.3, 252 trading days pinned cleanly in Policy Section 1.2, zero raw formula cues, zero method/stump leaks.
-- **Adjudication of `leak.py` REVIEW lines:**
-  - Sweep 3 (`limmat_liquidity_reserve_policy_2027.pdf`): `harmless` (defines the policy KPI name only; carries zero forecast values).
-  - Sweep 4 (`limmat_liquidity_reserve_policy_2027.pdf`, `treasury_liquidity_committee_brief_2027.pdf`): `harmless` (domain terms and book identifiers; zero methodological hints or stump naming).
-  - Sweep 5 (`treasury_liquidity_committee_brief_2027.pdf`): `harmless` (standard board governance phrasing).
-  - Sweep 6 (`limmat_liquidity_reserve_policy_2027.pdf`): `harmless` (lists all 6 books neutrally without ranking or classification).
-  - Sweep 9 (`clearing_subaccount_crosswalk.csv`, `entity_guarantee_hierarchy.csv`, `exchange_delivery_calendar_2026_2027.csv`): `harmless` (sentinel `2099-12-31` open-ended validity dates and forward 2027 scheduled exchange delivery calendar dates required by the prompt).
+## Solver's-eye read
+
+Isolated Stage 4 `leak-reader` read strictly on scratch copy (`/tmp/leak-ag_task1-v2/` holding `prompt.txt` and `target/`):
+
+### Questions 1 to 6
+1. **A method or step announced.** None for any analytical or econometric estimation method (no mention of multiple-testing/selection-bias shrinkage, order-size endogeneity or IV estimation with LP flows, nonlinear/convex stock-loan utilization pricing, recall hazard modeling, or day-count annualization). Scope, exclusions, data hygiene, and estimand counterfactual definitions are filed in `NSC_Sleeve_Deployment_Policy_2027.pdf` (Sec. 1.1, 1.2, 2.1, 2.2, 2.3) and `NSC_Trading_Operations_Handbook_2026.pdf` (Sec. 1.1-1.2).
+2. **Candidates already ranked (Gate G).** none.
+3. **A helper-only artifact.** none. All 16 shipped files serve plausible organisational functions.
+4. **An answer leak.** none. No projected 2027 gross return, 2027 execution cost, 2027 short-leg financing cost, 2027 net expected active return, or Approve/Hold call appears anywhere in the pack.
+5. **A filed sentence read literally.** Policy Sec. 1.1 (`PROPOSED_2027` in scope, `DRAFT_2026` excluded, inclusive 4.50% binary threshold allowing zero approvals), Sec. 1.2 (firm-wide overhead excluded), Sec. 2 / 2.1 / 2.2 / 2.3 (additive net-return identity, arithmetic 12x annualization, proportional EUR 250M order scaling + 2027 notional weighting * planned two-way turnover, post-deployment utilization including ongoing borrow + forced recall buy-ins), and Handbook Sec. 1.2 (retain one record per unique ID).
+6. **One thing.** No single shortcut makes the prompt routine; the three rate components turn on independent analytical problems (multiple-testing/correlation selection bias, LP-flow-identified concave execution impact, and post-footprint stock-loan specialness/recall buy-ins).
+
+### REVIEW verdicts
+- `NSC_Sleeve_Deployment_Policy_2027.pdf`: `harmless` (governance policy pinning scope, hurdle, and estimand definitions without naming analytical methods).
+- `NSC_Trading_Operations_Handbook_2026.pdf`: `harmless` (internal systems/operations handbook documenting code migration, mixed dates/replays, and archive schemas neutrally).
+- `historical_sleeve_cost_summary_2024_2026.xlsx`: `harmless` (historical raw champion/pilot summary in desk-code order; no 2027 forecast, net return, ranking, or call).
+- `sleeve_deployment_plan_2027.xlsx`: `harmless` (proposal register in proposal-ID order; no cost/return estimates, scores, or approval calls; `effective_date = 2027-01-01` is scheduled launch start).
+- `target_short_baskets_2027.csv`: `harmless` (`effective_date = 2027-01-01` is planned 2027 deployment start, not realized post-cutoff data).
+- `metadata.json` (`files[1,5,7,8].description`): `harmless` (factual table-content descriptions without naming analytical moves).
+
+Verdict: CLEAR

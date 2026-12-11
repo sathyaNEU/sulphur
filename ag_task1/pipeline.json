@@ -1,18 +1,60 @@
 {
   "task": "ag_task1",
-  "status": "DRAWN",
+  "status": "READY",
+  "stage": "READY",
   "architecture": "v2",
   "doctrine": "independent-steps-2026-12-07",
   "domain": "quantitative-finance",
   "subdomain": "strategy-backtesting-evaluation",
   "objective": "forecasting",
   "drawn": "2026-12-10",
+  "ready_at": "2026-12-11T00:34:00Z",
+  "deliverables": [
+    "nsc_sleeve_deployment_review_2027.xlsx",
+    "nsc_sleeve_deployment_manifest_2027.json"
+  ],
   "gates": {
-    "corelib": "CORE PASS level 5; AUDIT PASS (0/3,360 Cartesian flips, min per-sleeve margin/spread 2.61x, min Cartesian margin 1.002 pp, 12/12 ae23e84 PASS, composite F1-F3 4.65x-7.11x)",
-    "precut": "PASS (117 checks, 0 FAIL, 2 expected pre-stage-3 WARNs)",
+    "corelib": "CORE PASS level 5; AUDIT PASS (0/3,600 Cartesian flips, min per-sleeve margin/spread 2.60x, min Cartesian margin 0.991 pp, 12/12 ae23e84 PASS)",
+    "precut": "PASS (0 FAIL)",
+    "effort": "PASS (v6 careful 22.5 <= 35, 1-step lost 60/60/60, 2-step lost 35/35/35, 46/46 golden family agree)",
+    "figures_check": "PASS (0 absent)",
+    "steps_block_check": "PASS",
     "voice_check": "PASS (29/29, 0 FAIL, 0 WARN)",
+    "construction_tells": "PASS (0 FAIL, 0 WARN)",
+    "audit_containers": "PASS (0 FAIL, 0 WARN)",
     "skeleton": "PASS (0 BLOCK, 0 WARN, severity none)",
-    "heart": "0 BLOCK (max driver similarity 0.04)"
+    "heart": "PASS (0 BLOCK, max driver similarity 0.04)",
+    "surface": "PASS",
+    "checks": "PASS (719 assertions, 95 Calc-verified formulas, 0 errors)",
+    "verify": "PASS (independent zero-shared-code reproduction 18/18 inside bands)",
+    "rebuild": "PASS (byte-identical across all 16 shipped files)"
+  },
+  "stage4_reviews": {
+    "leak_reader": {
+      "pass": 1,
+      "verdict": "CLEAR",
+      "report": "ag_task1/leak_check_report.md",
+      "prompt_md5": "f83137c84ebf37cfc51b18f60488249a",
+      "target_zip_md5": "cc73b79afbf95216c2a075299fc26e01"
+    },
+    "determinism_judge": {
+      "pass": 1,
+      "mode": "determinism",
+      "verdict": "DETERMINISTIC",
+      "disposition": "FIX_NOW_CLOSED",
+      "report": "ag_task1/determinism_check_report.md",
+      "figures_checked": 31,
+      "mismatches": 0,
+      "unpinned_forks": 0,
+      "rivals_tested": "42 consistent independent rivals + 2,730 simultaneous Cartesian cross-step combinations (0 flips, min clearance +0.882 pp)",
+      "fix_now_closed": [
+        "Documented quadratic LP-flow first stage and volatility-scaled second-stage toxicity control term (gamma * daily_vol * v_hat) in Step 2 item 3",
+        "Documented EB-recentering formula, 300 resamples, and fixed seed (17 + len(sleeve_code)) for V_S1_boot_mbb3 in Alternatives box",
+        "Removed redundant coincident 4.146 pp early-kink F3 citation, clarified general-collateral (<75% util) pooled recall baseline, and noted unrounded component arithmetic in Step 3 and Combine",
+        "Aligned F2 linear-in-POV GMM (1.047 bps) and 2SLS (0.997 bps) labels on five 2026 exogenous LP-flow quantile bins across Step-by-Step and Alternatives box"
+      ],
+      "prompt_target_unchanged": true
+    }
   },
   "history": [
     {
@@ -24,6 +66,11 @@
       "stage": "DRAWN",
       "at": "2026-12-10T15:54:00Z",
       "note": "v2 redesign: Nordhavn Systematic Capital A/S (Copenhagen, Denmark, EUR) quantitative equity sleeve 2027 live deployment review across 3 zero-build open lessons (scored_on_selection_data, marginal_not_average, response_at_crossing_point). core.py CORE PASS level 5 + AUDIT PASS, precut.py 0 FAIL, voice-check.py 29/29 PASS, card registered."
+    },
+    {
+      "stage": "READY",
+      "at": "2026-12-11T00:34:00Z",
+      "note": "Stage 3-5 complete: 16-file pack, Calc-verified workbook + OMS JSON manifest, all 15 gates.py --full checks PASS, isolated leak-reader CLEAR, isolated determinism-judge-pre DETERMINISTIC (0 flips / 2,730 Cartesian combos, all 4 FIX_NOW submission.md items closed without modifying prompt.txt or target.zip)."
     }
   ]
 }
