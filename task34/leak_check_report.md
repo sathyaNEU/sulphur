@@ -40,3 +40,44 @@ Stump terms swept: record, trigger, golden, spread, national, family, carried, e
 ## 8 column names (clean)
 
 ## 9 dates after the setting (clean)
+
+## Solver's-eye read
+
+Stage 4, 2026-12-11: one isolated leak reader on a fresh copy of `prompt.txt` and `target/` (11 files), reading
+nothing else.
+
+### Questions 1 to 6
+1. **Method announced:** none. The framework fixes definitions and the filed capital formula (3.2, 4.3 to 4.13); 4.10
+   names the record an asset correlation is estimated from, not the estimator; 6.1 states the standard ("as tight as
+   the credit union's own records can honestly support") and names no method or window.
+2. **Candidates ranked:** none. No file ranks or scores the books on return.
+3. **Helper-only artifact:** none. `branch_staffing_2026.xlsx`, `deposit_rate_sheet_2026.csv` and the board minutes
+   read as context.
+4. **Answer leak:** none. The filed default rates, LGDs, margins and balances read as inputs.
+5. **Filed sentences read literally:** 4.6 (market value at 31 December 2026), 4.3 (loans performing at the balance
+   date, each counted once), 4.5 (sale costs 6 and 5 per cent of value, workout 6 per cent of balance), 4.8
+   (loan-years from the 1 January counts), 4.2 (the default event); each fixes a definition, none an estimator.
+6. **One thing:** none. The deciding parts turn on analysis: the personal and vehicle 2027 rates from the trigger
+   panel, the commercial collateral at market value from the appraisal-based indices against the national pair, and
+   the asset correlations from a 37-year annual record. The superseded rows and the desk-review rows read as hygiene;
+   both are asserted neutral (`checks.py` R2a and R2c: each mishandled keeps its graded figures in band).
+
+### Realism and dates
+No template leftover, impossible timestamp or artificial sorting. The January 2027 extract times fall inside the
+framework's timetable (Annex A); the budget's forecast balances differ from the register's actual balances as a
+December forecast does; the default record carries Auto to 2021 and Vehicle and equipment from 2022, which the
+framework explains. The reader asked whether 6.2 ("interest rates and margins are taken as they stood at
+31 December 2026") lets the tape's loan rates rebuild the margin: 4.12 pins the net margin to "Finance's budgeted
+2027 net margin per dollar of balance ... as filed in the 2027 budget", so the margin has one reading.
+
+### REVIEW verdicts
+- `growth_framework_2027.pdf` (design-note vocabulary): **harmless**. The shared words are the policy's own
+  definitions (the record, appraisals, defaults); no sentence names a model, adjustment, test or window.
+- `prompt.txt` (templating signal, the closing sentence on the deliverables): **harmless**, a person saying what they
+  need with a reason for each file and no list structure. The shell-quota warning (question form "which") is left to
+  the author's voice rewrite.
+- `metadata.json` (three `covers` lines sharing the note's vocabulary): **harmless** (ruled by the build; the reader
+  does not read metadata). Each line says what the file holds (its rows and columns), never how a result is made, and
+  metadata sits outside the ZIP.
+
+**Verdict: clean** (no LEAK; every REVIEW line harmless).

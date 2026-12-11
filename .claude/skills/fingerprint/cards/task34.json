@@ -11,8 +11,8 @@
   "shape": "03",
   "decision_type": "pick_one_of_n",
   "answer_unit": "named_option",
-  "answer": "Give the 2027 growth allowance to the Agriculture book: on 2027 return after expected credit losses per dollar of credit capital it earns about 60 per cent, ahead of Vehicle and equipment (about 51.5), Commercial real estate (about 51.2), Personal loans (about 36.0) and Residential mortgages (about 33.9); read with the personal book's 2027 default rate from a trigger model fitted on the history, or from the history's trigger rates within each class carried whole into 2026, Personal loans would win, with the commercial collateral on the appraisal index as booked, or lifted by the national transaction gap, Commercial real estate would win, and with each book's correlation fitted to its annual default rates as recorded Vehicle and equipment would win.",
-  "answer_source": "task34/generator/core.py (architecture 3, seed 2731), to be recomputed on the cut pack",
+  "answer": "Give the 2027 growth allowance to the Agriculture book: on 2027 return after expected credit losses per dollar of credit capital it earns about 60.2 per cent, ahead of Vehicle and equipment (about 51.5), Commercial real estate (about 51.1), Personal loans (about 36.0) and Residential mortgages (about 33.9); read with the personal book's 2027 default rate from a trigger model fitted on the history, or from the history's trigger rates within each class carried whole into 2026, Personal loans would win, with the commercial collateral on the appraisal index as booked, or lifted by the national transaction gap, Commercial real estate would win, and with each book's correlation fitted to its annual default rates as recorded Vehicle and equipment would win.",
+  "answer_source": "task34/generator/figures.json: recomputed on the cut pack from core.py's world (architecture 3, seed 2731)",
   "gap": [
     "time",
     "population"
@@ -50,7 +50,7 @@
   "scoring_unit": "other",
   "spine": {
     "file": "trigger_panel_2016_2026.csv",
-    "rows": 164101,
+    "rows": 159894,
     "entity": "one row is one consumer loan at one December snapshot: book, the four early-warning triggers, balance, and default within the next twelve months where known",
     "grain": "loan x December snapshot",
     "source": "synthetic"
@@ -84,7 +84,7 @@
   "opening_move": "question-first",
   "question_form": "which",
   "driver": "Each member's return is a margin less a forward loss rate times a severity, over a tail capital charge set by a correlation; each input is read on a record whose naive reading is biased for a different reason. The forward event rate comes from signals whose class mix moved and one of whose rates within the classes moved with it, so neither a posterior fitted on the history nor the history's class rates carried whole transport, and only a test of which rates carry on the new unlabelled counts identifies the mix; the severity comes from a heavily smoothed value series whose own autocorrelation cannot separate the smoothing from momentum and whose lag is larger locally than on the national pair that identifies the smoothing, so the smoothing transports and the national gap does not; and the correlation comes from event counts whose dispersion is mostly counting noise in the small early years.",
-  "driver_concrete": "Personal loans' 2027 default rate from the 2026 trigger patterns with the dishonoured-payment trigger's class rates freed (likelihood gain 263.5 against 8.2 to 35.5 for the others, the information criterion 18.3) and the other three held is 6.75 per cent, where label-shift EM with every rate held gives 4.60 and the history-fitted logit 3.25; the commercial book's severity on the local index unsmoothed with the smoothing read off the national pair (0.128) is 8.20 per cent, where the booked index gives 6.08, the national gap carried onto it 6.78, a literature constant of 0.25 gives 6.61 and the first-order reverse filter (0.068) 13.01; the farm book's asset correlation from the binomial-mixture fit is 2.58 per cent, where the Vasicek fit to the rates gives 5.58.",
+  "driver_concrete": "Personal loans' 2027 default rate from the 2026 trigger patterns with the dishonoured-payment trigger's class rates freed (likelihood gain 263.5 against 8.2 to 35.5 for the others, the information criterion 18.3) and the other three held is 6.75 per cent, where label-shift EM with every rate held gives 4.60 and the history-fitted logit 3.25; the commercial book's severity on the local index unsmoothed with the smoothing read off the national pair (0.128) is 8.21 per cent, where the booked index gives 6.08, the national gap carried onto it 6.78, a literature constant of 0.25 gives 6.61 and the first-order reverse filter (0.068) 13.00; the farm book's asset correlation from the binomial-mixture fit is 2.58 per cent, where the Vasicek fit to the rates gives 5.58.",
   "stump": "A competent solver gives the allowance to Personal loans: its 2027 default rate from a history-fitted logit (3.3 per cent) or from label-shift EM with every class trigger rate held (4.6) against 6.8 puts its return at 0.74 or more against 0.36, and on the other inputs the booked, gap-lifted or literature-unsmoothed collateral moves the commercial book and the rate-fitted correlations move the farm book.",
   "answer_shape": "composite-score",
   "weight": "measurement",
@@ -97,7 +97,7 @@
     "synthesis"
   ],
   "results": "R1 each book's long-run default rate 1990-2026; R2 the personal and vehicle books' 2027 default rates (step 1, hard, S1: the triggers whose class rates moved found on the 2026 patterns by likelihood-ratio tests and freed, the share by EM on the rest); R3 the commercial real estate book's loss on default at market value and R4 the local office market's move since 2022 (step 2, hard, S2: the appraisal smoothing identified on the national pair and carried to the local index); R5 the farm and commercial books' asset correlations (step 3, hard, S3: binomial-mixture fit to the default counts); R6 each book's 2027 return per dollar of credit capital; R7 the book that takes the allowance",
-  "one_fact_test": "The most useful sentence names the moved trigger (the dishonoured-payment trigger fires less among loans heading for default in 2026); for a run that already has label-shift EM it rescues step 1 (2 of 6 graded figures: with the trigger left out personal 6.68 and vehicle 1.53 per cent), and the collateral, correlation and call figures stay as the run had them; for a run on the history logit it rescues none (3.68 and 2.11, Personal loans). The sentence that one trigger moved, unnamed, gives the single-trigger consensus: personal 6.56 per cent inside its band, vehicle 1.65 just outside 1.40 to 1.60.",
+  "one_fact_test": "The most useful sentence names the moved trigger (the dishonoured-payment trigger fires less among loans heading for default in 2026); for a run that already has label-shift EM it rescues step 1 (2 of 6 graded figures: with the trigger left out personal 6.68 and vehicle 1.53 per cent), and the collateral, correlation and call figures stay as the run had them; for a run on the history logit it rescues none (3.68 and 2.11, Personal loans). The sentence that one trigger moved, unnamed, gives the single-trigger consensus: personal 6.56 per cent inside its band, vehicle 1.65 just outside 1.43 to 1.57.",
   "strategy_label": "UNTESTED",
   "mechanism_source": "design_note",
   "differentiation": {
