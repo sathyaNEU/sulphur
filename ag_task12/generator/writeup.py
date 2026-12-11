@@ -63,11 +63,19 @@ def write_submission(figures_path=None, out_path=None):
     stra = regs["STRA-GES"]
     lill = regs["LILL-HDF"]
 
+    p1_bord = fp["s1"]["BORD-NAQ"]
     p1_lyon = fp["s1"]["LYON-ARA"]
+    p1_toul = fp["s1"]["TOUL-OCC"]
+    p1_nant = fp["s1"]["NANT-PDL"]
+    p1_stra = fp["s1"]["STRA-GES"]
     p1_lill = fp["s1"]["LILL-HDF"]
     s1_sev = fp["s1_sev"]
-    p2_stra = fp["s2"]["STRA-GES"]
     p2_bord = fp["s2"]["BORD-NAQ"]
+    p2_lyon = fp["s2"]["LYON-ARA"]
+    p2_toul = fp["s2"]["TOUL-OCC"]
+    p2_nant = fp["s2"]["NANT-PDL"]
+    p2_stra = fp["s2"]["STRA-GES"]
+    p2_lill = fp["s2"]["LILL-HDF"]
     s3_m = fp["s3"]["post_multipliers"]
     s3_nat = fp["s3"]["nat_by_fy"]
     s3_nant = fp["s3"]["nant_by_fy"]
@@ -78,6 +86,73 @@ def write_submission(figures_path=None, out_path=None):
         for rc in order
     )
 
+    stump_section = ""
+    run1_path = os.path.join(TASK_DIR, "runs", "run1.md")
+    if os.path.isfile(run1_path):
+        run1_text = open(run1_path, encoding="utf-8").read()
+        quotes = {
+            "s1_tlearner": (
+                "I therefore used a region-specific status-standardized T-learner: multinomial logistic model for "
+                "CURED/OPEN/WRITTEN_OFF on bureau score, collateral ratio, principal, sector and default year, fit "
+                "separately by track; linear recovery models within each status on bureau score, collateral ratio "
+                "and principal; predictions averaged over every eligible account in the region, treated minus control."
+            ),
+            "s1_manual": "Manual 1.4 says accounts remain standard until committee approval",
+            "s1_unselective": (
+                "Committee approval in Bordeaux/Lyon/Toulouse is essentially unselective and raw/adjusted lifts agree; "
+                "in the three converted regions selection is the dominant bias and is removed."
+            ),
+            "s2_broken": (
+                "Plans maturing on/before 31 Dec 2026 had rolled off; 3,206 future-maturity register plans absent "
+                "from the live ledger were treated as broken and excluded. The register was never used as the active set."
+            ),
+            "s2_thin": "Strasbourg's live ledger is thin (666 plans, 20.11 EUR M)",
+            "s2_wls": (
+                "Per region I fit weighted least squares of monthly cash/scheduled x 100 on borrower tier, plan age "
+                "in months, and snapshot-month seasonality (July-August and December collection dips), weights = "
+                "scheduled installment."
+            ),
+            "rec_call": (
+                "Approve conversion of 3 regional SME default portfolios - Strasbourg / Grand Est (STRA-GES), "
+                "Nantes / Pays de la Loire (NANT-PDL), and Lille / Hauts-de-France (LILL-HDF) - to Valois in-house "
+                "workout servicing for 2027; Bordeaux / Nouvelle-Aquitaine (BORD-NAQ), Lyon / Auvergne-Rhone-Alpes "
+                "(LYON-ARA), and Toulouse / Occitanie (TOUL-OCC) remain with external DCA servicing."
+            ),
+        }
+        for qk, qv in quotes.items():
+            assert qv in run1_text, f"Quote {qk} missing from runs/run1.md"
+        for tok in (
+            "-3.645", "-3.275", "-4.800", "+25.322", "+25.016", "+26.512",
+            "82.481%", "81.391%", "80.895%", "86.691%", "89.470%", "86.966%",
+            "4.199%", "4.033%", "4.583%", "14.931%", "13.723%", "12.946%",
+            "19,617", "3,206", "14,099", "6,022", "15,000", "666",
+        ):
+            assert tok in run1_text, f"Run 1 figure token {tok!r} missing from runs/run1.md"
+
+        broken_unmatured = ctrl["s2_unmatured"] - ctrl["s2_active_dec26"]
+        assert broken_unmatured == 3206
+        stump_section = f"""
+## How is each model stumped?
+
+### Independent step 1: 2027 consensual restructuring 24-month recovery lift
+
+**Where it fails.** Response 1 reconciled all {ctrl['s1_dockets_approved']:,} approved restructuring dockets one-to-one with `CONSENSUAL_RESTRUCTURING`, restricted to mature defaults on or before 31 December 2024 (19,617 accounts), noticed baseline credit selection in Lille, Nantes, and Strasbourg, and fit a static status-standardized T-learner adjusting for five baseline covariates ("{quotes['s1_tlearner']}"). Despite explicitly citing Operations Manual Section 1.4 ("{quotes['s1_manual']}"), Response 1 conditioned statically on final track membership without incorporating `committee_date` approval timing, concluding that baseline covariate adjustment removed all bias ("{quotes['s1_unselective']}"). That immortal-time shortcut missed all six regions outside band and inverted the sign on every true winner: filing `BORD-NAQ` at -3.645 pp versus validated {bord['s1_lift_pp']:.2f} pp (band {bord['s1_band'][0]:.2f} to {bord['s1_band'][1]:.2f} pp), `LYON-ARA` at -3.275 pp versus {lyon['s1_lift_pp']:.2f} pp ({lyon['s1_band'][0]:.2f} to {lyon['s1_band'][1]:.2f} pp), and `TOUL-OCC` at -4.800 pp versus {toul['s1_lift_pp']:.2f} pp ({toul['s1_band'][0]:.2f} to {toul['s1_band'][1]:.2f} pp), while inflating `LILL-HDF` to +26.512 pp versus {lill['s1_lift_pp']:.2f} pp ({lill['s1_band'][0]:.2f} to {lill['s1_band'][1]:.2f} pp), `NANT-PDL` to +25.322 pp versus {nant['s1_lift_pp']:.2f} pp ({nant['s1_band'][0]:.2f} to {nant['s1_band'][1]:.2f} pp), and `STRA-GES` to +25.016 pp versus {stra['s1_lift_pp']:.2f} pp ({stra['s1_band'][0]:.2f} to {stra['s1_band'][1]:.2f} pp).
+
+**Why it's fair.** All required timing and outcome fields sit directly across `sme_workout_outcomes_2021_2026.csv` ({ctrl['s1_clean_rows']:,} deduplicated defaults with `default_date`, `close_date`, `final_status`, covariates, and recoveries), `restructuring_committee_dockets_2021_2026.csv` ({ctrl['s1_dockets_approved']:,} `APPROVED` dockets with `committee_date`), Charter Section 2.1 (assigning a newly defaulted SME account to consensual restructuring at intake over 24 months), and Operations Manual Section 1.4 (accounts remain in standard recovery until committee approval). The timing structure operates across all six regions, not in a single planted subgroup: zero accounts are approved on or after closure, and median approval takes {p1_stra['median_enroll_m']:.2f} to {p1_toul['median_enroll_m']:.2f} months. In `LYON-ARA`, `BORD-NAQ`, and `TOUL-OCC`, early self-cures under 4 months make up {p1_lyon['early_cure_share_pct']:.2f}%, {p1_bord['early_cure_share_pct']:.2f}%, and {p1_toul['early_cure_share_pct']:.2f}% of all defaults, mechanically inflating static standard recovery, whereas in `LILL-HDF`, `NANT-PDL`, and `STRA-GES`, early write-offs under 4 months make up {p1_lill['early_wo_share_pct']:.2f}%, {p1_nant['early_wo_share_pct']:.2f}%, and {p1_stra['early_wo_share_pct']:.2f}% of all defaults, mechanically depressing static standard recovery. Comparing active risk sets after month 4 immediately contradicts Response 1's negative lifts in `BORD-NAQ`, `LYON-ARA`, and `TOUL-OCC`.
+
+**Why it takes reasoning.** Static covariate balance cannot remove immortal pre-approval waiting time, and crude exclusion cutoffs also fail. Raw static averages leave `LYON-ARA` at {rt['direct']['s1']['LYON-ARA']:.2f} pp and `LILL-HDF` at {rt['direct']['s1']['LILL-HDF']:.2f} pp (held-out active-risk-set MAE {fal['f1']['direct']:.3f} pp); static covariate-balanced AIPW leaves {rt['rigorous']['s1']['LYON-ARA']:.2f} pp and {rt['rigorous']['s1']['LILL-HDF']:.2f} pp (MAE {fal['f1']['rigorous']:.3f} pp vs golden {fal['f1']['golden']:.3f} pp), closely matching Response 1's five-covariate T-learner; dropping early exits under 3 months still leaves `LYON-ARA` at {rt['ofs_S1']['s1']['LYON-ARA']:.2f} pp and `LILL-HDF` at {rt['ofs_S1']['s1']['LILL-HDF']:.2f} pp (MAE {fal['f1']['ofs']:.3f} pp, converting `{', '.join(rt['ofs_S1']['qualifying'])}`); and dropping under 4 months with AIPW still leaves `LYON-ARA` at {rt['cutoff_s1_only']['s1']['LYON-ARA']:.2f} pp and `LILL-HDF` at {rt['cutoff_s1_only']['s1']['LILL-HDF']:.2f} pp (MAE {fal['f1']['cutoff']:.3f} pp, converting `{', '.join(rt['cutoff_s1_only']['qualifying'])}`). Recovering the intake-to-24-month lift requires splitting each account's follow-up exposure at `committee_date` into pre-approval standard person-time (`Z(t) = 0`) and post-approval restructuring person-time (`Z(t) = 1`), fitting covariate-adjusted time-varying cause-specific hazards for cure and write-off (`LYON-ARA` cure HR {p1_lyon['hr_cure']:.3f}, write-off HR {p1_lyon['hr_wo']:.3f}; `LILL-HDF` cure HR {p1_lill['hr_cure']:.3f}, write-off HR {p1_lill['hr_wo']:.3f}), and integrating counterfactual 24-month cure, write-off, and open probabilities weighted by collateral-adjusted conditional recovery severities.
+
+### Independent step 2: 2027 active payment-plan realizable collection yield
+
+**Where it fails.** Response 1 reconciled `arrangement_origination_register_2021_2026.csv` ({ctrl['s2_orig_clean']:,} contracts) against `active_arrangement_payments_2024_2026.csv` ({ctrl['s2_active_dec26']:,} active plans), separated naturally matured contracts ({ctrl['s2_matured']:,}), explicitly counted all {broken_unmatured:,} broken unmatured plans ("{quotes['s2_broken']}"), and even noted Strasbourg's depleted live roster ("{quotes['s2_thin']}"). Yet Response 1 dismissed that attrition evidence and projected 2027 cash solely from a live-survivor weighted least squares paying-ratio regression ("{quotes['s2_wls']}"), implicitly assuming zero plan breakage during 2027. That survivorship omission overstated all six regions outside band: `STRA-GES` at 89.470% versus validated {stra['s2_yield_pct']:.2f}% (band {stra['s2_band'][0]:.2f}% to {stra['s2_band'][1]:.2f}%), `LILL-HDF` at 86.966% versus {lill['s2_yield_pct']:.2f}% ({lill['s2_band'][0]:.2f}% to {lill['s2_band'][1]:.2f}%), `NANT-PDL` at 86.691% versus {nant['s2_yield_pct']:.2f}% ({nant['s2_band'][0]:.2f}% to {nant['s2_band'][1]:.2f}%), `TOUL-OCC` at 80.895% versus {toul['s2_yield_pct']:.2f}% ({toul['s2_band'][0]:.2f}% to {toul['s2_band'][1]:.2f}%), `BORD-NAQ` at 82.481% versus {bord['s2_yield_pct']:.2f}% ({bord['s2_band'][0]:.2f}% to {bord['s2_band'][1]:.2f}%), and `LYON-ARA` at 81.391% versus {lyon['s2_yield_pct']:.2f}% ({lyon['s2_band'][0]:.2f}% to {lyon['s2_band'][1]:.2f}%).
+
+**Why it's fair.** Charter Section 2.2 explicitly defines the yield as expected calendar-year 2027 gross cash collected from plans active on 31 December 2026 divided by total scheduled 2027 installments across their remaining contractual tenor months in 2027, and Operations Manual Section 2.1 explains that both naturally matured plans and broken plans exit the live servicing ledger while the permanent origination register keeps all {ctrl['s2_orig_clean']:,} historical contracts. Comparing the {ctrl['s2_unmatured']:,} unmatured originations (`origination_date + plan_tenor_months > 2026-12-31`) against the {ctrl['s2_active_dec26']:,} active December 2026 survivors across all six regions exposes stark regional attrition differences: `STRA-GES` retains only {p2_stra['unmatured_survival_pct']:.2f}% ({p2_stra['active_dec26_n']:,} of {p2_stra['unmatured_n']:,} unmatured plans), `LILL-HDF` {p2_lill['unmatured_survival_pct']:.2f}% ({p2_lill['active_dec26_n']:,} of {p2_lill['unmatured_n']:,}), and `NANT-PDL` {p2_nant['unmatured_survival_pct']:.2f}% ({p2_nant['active_dec26_n']:,} of {p2_nant['unmatured_n']:,}), versus durable survival in `BORD-NAQ` ({p2_bord['unmatured_survival_pct']:.2f}%), `LYON-ARA` ({p2_lyon['unmatured_survival_pct']:.2f}%), and `TOUL-OCC` ({p2_toul['unmatured_survival_pct']:.2f}%).
+
+**Why it takes reasoning.** Counting broken plans in the register does not automatically deliver the right 2027 collection yield. Projecting the live survivor tape with zero 2027 breakage files `STRA-GES` at {rt['rigorous']['s2']['STRA-GES']:.2f}% and `BORD-NAQ` at {rt['rigorous']['s2']['BORD-NAQ']:.2f}% (held-out even-month unmatured survival MAE {fal['f2']['rigorous']:.3f} pp vs golden {fal['f2']['golden']:.3f} pp), flipping `STRA-GES` into the top three even when Step 1 is corrected. Conversely, taking raw `active / all originated` without removing the {ctrl['s2_matured']:,} naturally matured paid-off contracts misclassifies mature paid-off schedules in `BORD-NAQ` ({p2_bord['raw_active_over_all_pct']:.2f}% raw active share vs {p2_bord['unmatured_survival_pct']:.2f}% unmatured survival) as broken, crushing `BORD-NAQ` to {rt['ofs_S2']['s2']['BORD-NAQ']:.2f}% (MAE {fal['f2']['ofs']:.3f} pp, converting {rt['ofs_S2']['count']} regions). Applying a pooled national breakage curve leaves `STRA-GES` at {rt['cutoff_s2_only']['s2']['STRA-GES']:.2f}% and `BORD-NAQ` at {rt['cutoff_s2_only']['s2']['BORD-NAQ']:.2f}% (MAE {fal['f2']['cutoff']:.3f} pp, converting `{', '.join(rt['cutoff_s2_only']['qualifying'])}`). Solving the step requires isolating the {ctrl['s2_unmatured']:,} unmatured originations, fitting flexible region- and tier-specific current-status survival curves `S(a | region, tier)` (`STRA-GES` Weibull `k = {p2_stra['weibull_k']:.3f}`, scale `{p2_stra['weibull_lam_m']:.2f}` months vs `BORD-NAQ` `k = {p2_bord['weibull_k']:.3f}`, scale `{p2_bord['weibull_lam_m']:.2f}` months), and integrating conditional 2027 monthly survival `S(age_0 + u - 0.5 | tier) / S(age_0 | tier)` with expected monthly paying ratios over each active plan's remaining 2027 contractual months.
+
+On independence, Response 1 passed archive hygiene, `BINDING_2027` filtering, distractor exclusion, and both Excel and CSV deliverables, and made `Independent step 3` cleanly across all six regions (`BORD-NAQ` 4.199%, `LYON-ARA` 4.033%, `TOUL-OCC` 4.583%, `NANT-PDL` 14.931%, `STRA-GES` 13.723%, `LILL-HDF` 12.946%, all six inside canonical bands), while losing both `Independent step 1` (0 of 6 in band) and `Independent step 2` (0 of 6 in band) for genuine analytical reasons (immortal-time bias and dismissed survivorship breakage, not a misread rule or planted defect), inverting all six conversion calls on `Final Recommendation` ("{quotes['rec_call']}").
+"""
+
     body = f"""## Tags
 
 Domain: Banking, Credit & Financial Risk (collections and recovery)
@@ -87,7 +162,7 @@ Analysis type: Opportunity Sizing & Decision Support
 ## Final Recommendation
 
 Convert three regional SME default portfolios (`{qual[0]}`, `{qual[1]}`, and `{qual[2]}`) to Valois Credit Recouvrement in-house workout servicing while retaining external debt collection agency servicing on `{ret[0]}`, `{ret[1]}`, and `{ret[2]}`. Across the three independent regional servicing models, the three converted portfolios post strong consensual restructuring recovery lifts (`BORD-NAQ` {bord['s1_lift_pp']:.2f} pp, `LYON-ARA` {lyon['s1_lift_pp']:.2f} pp, `TOUL-OCC` {toul['s1_lift_pp']:.2f} pp versus `LILL-HDF` {lill['s1_lift_pp']:.2f} pp), durable active payment-plan collection yields (`BORD-NAQ` {bord['s2_yield_pct']:.2f}%, `LYON-ARA` {lyon['s2_yield_pct']:.2f}%, `TOUL-OCC` {toul['s2_yield_pct']:.2f}% versus `STRA-GES` {stra['s2_yield_pct']:.2f}%), and low post-reform judicial enforcement cost rates (`BORD-NAQ` {bord['s3_cost_pct']:.2f}%, `LYON-ARA` {lyon['s3_cost_pct']:.2f}%, `TOUL-OCC` {toul['s3_cost_pct']:.2f}% versus `NANT-PDL` {nant['s3_cost_pct']:.2f}%).
-
+{stump_section}
 ## Supplementary Questions
 
 ### valois_mandate_conversion_2027.xlsx

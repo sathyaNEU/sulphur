@@ -1,0 +1,171 @@
+In-house replay of the platform's Holistic Audit v6, 2026-12-11; prompt.txt 374312431ae1943fa6917718ddec5340, target.zip e58ee8648364b3eeaf9dcca67986cd2e, submission.md 25ba5e1e23e4c916b08eda5eebf5c784; pair runs/run1.md (single-response mode: Run 2 omitted per v6 No output rule); the runs' files supplied: no
+
+## verdict
+failed
+
+## score
+2
+
+## failed_checks
+- wrong or incomplete answer: false shortcut claim in the alternatives box (claiming unstratified post-reform closed enforcement filings wrongly converts NANT-PDL at EUR +2.479M, when under the three-region onboarding cap NANT-PDL ranks fourth behind LYON-ARA, BORD-NAQ, and TOUL-OCC and is not converted) and inconsistent held-out 2026 cell-MAE reporting for unstratified post-reform enforcement cost in Independent step 3
+
+## summary
+- correctness: failed (all 24 deciding regional figures and the conversion call reproduce accurately, but the alternatives box makes a false call claim for unstratified post-reform closed filings under the three-region cap, and Step 3 mislabels the held-out 2026 cell MAE for that shortcut)
+- determinism: pinned (every answer-changing alternative has a real pin in the Charter, Operations Manual, court registry log, or standard statistical practice; 0 flips across 1,100 cross-specification combinations)
+- gate: Run 1 0.31, Run 2 n/a, mean 0.31, passed (below 0.50; single-response mode, gate rests on one run, thin evidence; graded from Run 1 response as run files were not supplied)
+- steps: 3 independent steps (2 hard: steps 1 and 2; step 3 independent non-trivial but not hard), labels present, heaviest step share 27%, largest item 15%
+- verdict: failed (score 2; one failed check in Part A, fixable in the written answer without re-running the solver)
+
+## figures_checked
+- Conversion call and qualifying count: ours 3 portfolios convert (BORD-NAQ, LYON-ARA, TOUL-OCC) and 3 remain external DCA (NANT-PDL, STRA-GES, LILL-HDF) | author 3 convert (BORD-NAQ, LYON-ARA, TOUL-OCC), 3 remain outsourced (NANT-PDL, STRA-GES, LILL-HDF) | agree
+- Step 1 lift BORD-NAQ (pp): ours 13.51 (1-month time-varying PWE, 30.4375 d/m) | author 13.52 | agree (0.01 pp day-divisor rounding)
+- Step 1 lift LYON-ARA (pp): ours 14.15 (cure HR 2.059, write-off HR 0.509) | author 14.15 (cure HR 2.060, write-off HR 0.509) | agree
+- Step 1 lift TOUL-OCC (pp): ours 12.39 | author 12.39 | agree
+- Step 1 lift NANT-PDL (pp): ours 6.86 | author 6.87 | agree (0.01 pp rounding)
+- Step 1 lift STRA-GES (pp): ours 8.11 | author 8.10 | agree (0.01 pp rounding)
+- Step 1 lift LILL-HDF (pp): ours 6.01 (cure HR 1.338, write-off HR 0.820) | author 6.02 (cure HR 1.338, write-off HR 0.820) | agree (0.01 pp rounding)
+- Step 2 yield BORD-NAQ (%): ours 78.76 (pooled mid-month pay OLS + Weibull current-status survival, k=1.021, scale=138.5m) | author 78.77 (k=1.021, scale=138.62m) | agree (0.01 pp rounding)
+- Step 2 yield LYON-ARA (%): ours 77.68 | author 77.68 | agree
+- Step 2 yield TOUL-OCC (%): ours 77.04 | author 77.04 | agree
+- Step 2 yield NANT-PDL (%): ours 73.95 | author 73.96 | agree (0.01 pp rounding)
+- Step 2 yield STRA-GES (%): ours 65.66 (k=1.619, scale=25.5m) | author 65.67 (k=1.619, scale=25.56m) | agree (0.01 pp rounding)
+- Step 2 yield LILL-HDF (%): ours 73.54 | author 73.56 | agree (0.02 pp rounding)
+- Step 3 enforcement cost rate BORD-NAQ (%): ours 4.22 (Gamma log-link GLM, post-reform mult 0.535x) | author 4.22 (0.536x) | agree
+- Step 3 enforcement cost rate LYON-ARA (%): ours 4.10 (mult 0.554x) | author 4.10 (0.554x) | agree
+- Step 3 enforcement cost rate TOUL-OCC (%): ours 4.58 (mult 0.383x) | author 4.58 (0.383x) | agree
+- Step 3 enforcement cost rate NANT-PDL (%): ours 14.99 (mult 2.237x) | author 14.99 (2.237x) | agree
+- Step 3 enforcement cost rate STRA-GES (%): ours 13.72 (mult 1.794x) | author 13.72 (1.794x) | agree
+- Step 3 enforcement cost rate LILL-HDF (%): ours 12.87 (mult 1.737x) | author 12.87 (1.737x) | agree
+- Combine Net Conversion Surplus BORD-NAQ (EUR M): ours +6.024 (flow +5.624, plan +2.020, enf 1.620 from 2-dp rates; +6.024 unrounded) | author +6.024 (flow +5.625, plan +2.020, enf 1.621) | agree
+- Combine Net Conversion Surplus LYON-ARA (EUR M): ours +5.981 from 2-dp rates (+5.984 unrounded) | author +5.984 (flow +6.297, plan +1.289, enf 1.601) | agree
+- Combine Net Conversion Surplus TOUL-OCC (EUR M): ours +4.161 from 2-dp rates (+4.163 unrounded) | author +4.163 (flow +4.983, plan +1.389, enf 2.209) | agree
+- Combine Net Conversion Surplus NANT-PDL (EUR M): ours +0.057 from 2-dp rates (+0.055 unrounded) | author +0.055 (flow +2.913, plan +4.309, enf 7.167) | agree
+- Combine Net Conversion Surplus STRA-GES (EUR M): ours -2.745 from 2-dp rates (-2.743 unrounded) | author -2.743 (flow +3.192, plan -0.241, enf 5.694) | agree
+- Combine Net Conversion Surplus LILL-HDF (EUR M): ours -3.028 from 2-dp rates (-3.031 unrounded) | author -3.031 (flow +2.635, plan -0.493, enf 5.173) | agree
+- Combined converted surplus (EUR M): ours 16.171 | author 16.171 | agree
+- Shortcut claim check (Step 3 unstratified post-reform closed filings): ours NANT-PDL 9.92% gives surplus EUR +2.478M / +2.479M, which clears EUR 1.80M as a fourth region, while LYON-ARA (+6.492M), BORD-NAQ (+6.464M), and TOUL-OCC (+4.717M) still take the 3 cap slots, so NANT-PDL is NOT converted; cell-level held-out 2026 (region, case_type) MAE is 5.093 pp (in-sample 5.309 pp) vs 0.358 pp for stratified GLM | author claims unstratified post-reform "wrongly converting NANT-PDL at ... EUR +2.479M" and cites "0.400 pp unstratified post-reform versus 0.171 pp post-reform stratified GLM" under "(region, case_type)" | disagree (author error on shortcut claim in alternatives box and Step 3 MAE label; does not change the task's own recommendation or golden figures)
+- Completeness note: every asked figure appears in the written answer across Final Recommendation, Supplementary Answers, and Step-by-Step Combine, although the six regional Net Conversion Surpluses appear only in Step-by-Step Combine and are omitted from the CSV summary block in Supplementary Answers.
+
+## alternatives_table
+- Step 1: Time-varying Weibull competing-risks hazard (`V_S1_weibull_tv`) | source: box valid route | figures: BORD 13.01, LYON 13.01 (sep-k 12.82), TOUL 11.36, NANT 6.95, STRA 7.30, LILL 6.35 pp; call: convert BORD-NAQ, LYON-ARA, TOUL-OCC (reaches author's answer) | pin: valid route, feeds Step 1 bands | class: n/a
+- Step 1: Discrete-time monthly logistic and cloglog competing-risks hazards (`V_S1_disc_logit` / `V_S1_disc_cloglog`) | source: box valid route | figures: midpoint logit LYON 12.05, LILL 6.87 (BORD 12.20, TOUL 10.40, NANT 6.97, STRA 8.01); midpoint cloglog LYON 11.93, LILL 6.96; start-of-month logit BORD 11.55, LYON 11.57; call: convert BORD-NAQ, LYON-ARA, TOUL-OCC (reaches author's answer) | pin: valid route, feeds Step 1 bands | class: n/a
+- Step 1: PWE-1m on 2021-2024 full-24m defaults only, PWE-3m, period-split non-PH PWE, and covariate-interacted PWE | source: choice point / you | figures: PWE<=2024 BORD 13.08, LYON 13.94, TOUL 12.82, NANT 6.77, STRA 7.27, LILL 5.07; PWE-3m BORD 12.65, LYON 12.97, TOUL 11.58, NANT 8.07, STRA 9.49, LILL 7.58; Z-by-period BORD 14.37, LYON 14.20; call: convert BORD-NAQ, LYON-ARA, TOUL-OCC (all reach author's answer) | pin: valid routes, feed Step 1 bands | class: n/a
+- Step 1: Static covariate-adjusted AIPW or status-standardized T-learner on `workout_track` (Run 1 method) | source: box wrong approach / run / notes | figures: static AIPW BORD -3.44, LYON -3.18, TOUL -4.61, NANT +25.08, STRA +24.58, LILL +26.30 pp; Run 1 T-learner BORD -3.65 (our code -3.56), LYON -3.28 (-3.24), TOUL -4.80 (-4.81), NANT +25.32 (+25.14), STRA +25.02 (+24.97), LILL +26.51 (+26.35) pp; call: flips to LILL-HDF, NANT-PDL, STRA-GES | pin: Charter 2.1 ("assigning a newly defaulted SME account to Valois's consensual restructuring track at intake versus standard non-restructured collection"), Operations Manual 1.4 ("Defaulted SME accounts remain in standard recovery until a formal consensual restructuring application is reviewed and approved by the regional restructuring committee"), data check (0 of 14,099 approved workouts close before `committee_date`; 44.93% of LYON-ARA accounts self-cure under 4m while 40.24% of LILL-HDF accounts write off under 4m), and standard practice against immortal-time bias | class: stated (and forced by standard practice)
+- Step 1: Raw static contrast, 3-month early-exit drop, or unadjusted time-varying PWE (omitting bureau_score and collateral_ratio) | source: box wrong approach / notes / choice point | figures: raw static LYON -4.46, LILL +30.99 pp (flips to LILL, NANT, STRA); drop <3m LYON +6.39 to +6.55, LILL +23.42 to +23.65 pp (flips to LILL, NANT, STRA on 2021-2024 cohort and NANT, LILL, BORD on all non-null); unadjusted PWE BORD 17.42, LYON 17.84, TOUL 17.79, NANT 11.33, STRA 13.24, LILL 11.04 pp (same top-3 call, outside bands by +4 to +5 pp) | pin: Charter 2.1 + Manual 1.4 + standard practice against immortal-time bias (for raw and <3m drop) and baseline confounding (committee approval HR per 1-SD is 1.10 to 1.23 on `bureau_score` and 1.09 to 1.17 on `collateral_ratio` across all 6 regions) | class: stated / standard practice
+- Step 2: Nonparametric isotonic PAVA (3-month bins), PWE-6m, Log-Logistic, Log-Normal, WLS pay ratio, and start/end-of-month timing | source: box valid route / choice point | figures: PAVA BORD 78.73%, STRA 65.57%; PWE-6m BORD 78.74%, STRA 65.46%; Log-Logistic BORD 78.76%, STRA 65.26%; Log-Normal BORD 78.75%, STRA 65.07%; End/Start-of-month STRA 63.71% to 67.63%; call: convert BORD-NAQ, LYON-ARA, TOUL-OCC (all reach author's answer) | pin: valid routes, feed Step 2 bands | class: n/a
+- Step 2: Constant-hazard Exponential (`k=1`) current-status survival on unmatured originations | source: choice point | figures: BORD 78.81%, LYON 77.83%, TOUL 77.23%, NANT 75.79%, STRA 68.98%, LILL 75.71%; call: convert BORD-NAQ, LYON-ARA, TOUL-OCC (STRA-GES surplus EUR -1.230M, same call) | pin: same call; rejected on STRA-GES/NANT-PDL/LILL-HDF shape by likelihood-ratio test (STRA-GES LRT = 83.18, p < 1e-16; NANT LRT = 44.22, p = 2.9e-11; LILL LRT = 47.19, p = 6.4e-12) and held-out even-month survival MAE (4.536 pp vs 2.917 pp Weibull); passes 5 of 6 regional bands and 2 of 3 on Item 5 | class: note (same call)
+- Step 2: Zero-breakage live-tape survivor WLS/OLS projection (Run 1 method) or live-tape mean | source: box wrong approach / run / notes | figures: zero-breakage BORD 82.53% (Run 1 82.48%), LYON 81.34% (81.39%), TOUL 80.88% (80.90%), NANT 86.63% (86.69%), STRA 89.38% (89.47%), LILL 87.02% (86.97%); live mean STRA 90.58%, BORD 83.46%; call: flips to BORD-NAQ, LYON-ARA, STRA-GES (STRA-GES surplus EUR +8.113M) | pin: Charter 2.2 ("Total gross cash expected to be collected during calendar year 2027 from installment payment plans active on 31 December 2026, divided by total scheduled 2027 installments across the remaining contractual tenor months of those active accounts in 2027"), Operations Manual 2.1 ("plans that break prior to scheduled maturity also exit the live ledger... while the live monthly payment extract records installment receipts only for plans active on 31 December 2026"), data check (3,206 of 9,228 unmatured plans broke, including 62.05% in STRA-GES), and standard practice against survivorship bias | class: stated (and forced by standard practice)
+- Step 2: Raw `active / all originated` without excluding matured plans | source: box wrong approach / notes | figures: `raw_all^((u-0.5)/18)` gives BORD 64.59%, LYON 63.77%, TOUL 64.16% (converts 0 regions); Weibull fitted on all 15,000 plans gives BORD 69.63%, LYON 68.66%, TOUL 68.72% (converts only 2 regions, dropping TOUL-OCC at EUR +0.898M) | pin: Operations Manual 2.1 ("Accounts that reach the end of their contractual tenor on or before 31 December 2026 mature normally as paid-off schedules and roll off the live active-servicing ledger") | class: stated
+- Step 3: Uniform Q4-2025 or 2026 filing-date cutoff, IPCW post-reform GLM, pre-tariff cell OLS times regional factor (Run 1 method), Log-OLS with Duan smearing, Gamma GLM with log(principal), post-only GLM, and post-reform empirical cell averages (`case_type x collateral` or `case_type` only) | source: box valid route / run / choice point | figures: all 10 variants cluster tightly (BORD 4.16% to 4.22%, LYON 3.85% to 4.10%, TOUL 4.55% to 4.65%, NANT 14.70% to 15.26%, STRA 13.69% to 13.77%, LILL 12.71% to 12.95%); Run 1 OLS factor gives 4.20%, 4.03%, 4.58%, 14.93%, 13.72%, 12.95%; call: convert BORD-NAQ, LYON-ARA, TOUL-OCC (all reach author's answer) | pin: valid routes, feed Step 3 bands | class: n/a
+- Step 3: Pooled 2021-2026 Gamma GLM with year trend, raw 2021-2026 closed mean, or raw 2026 closed-year mean | source: box wrong approach / notes | figures: pooled GLM TOUL 10.77%, NANT 7.66% (flips to BORD, LYON, NANT); raw 2021-2026 TOUL 10.29%, NANT 6.93% (flips to BORD, LYON, NANT); raw 2026 closed-year TOUL 7.64%, NANT 9.26% (flips to BORD, LYON, NANT at EUR +2.794M vs TOUL +2.689M) | pin: Operations Manual 3.1 ("tariffs follow the regional schedule in effect on the case filing date"), `regional_court_registry_log_2021_2026.csv` (`TARIFF_SCHEDULE_UPDATE`: "governing new judicial enforcement filings submitted on or after effective date"), and Charter 2.3 ("under the commercial-tribunal tariff schedules applicable to 2027 filings") | class: stated
+- Step 3: Unstratified post-reform closed filings average | source: box wrong approach / notes | figures: BORD 3.08%, LYON 2.80%, TOUL 3.43%, NANT 9.92%, STRA 9.53%, LILL 9.34%; surplus: LYON +6.492M, BORD +6.464M, TOUL +4.717M, NANT +2.478M (clears 1.80M hurdle as 4th region, but capped at rank 4, so top-3 converted call stays BORD-NAQ, LYON-ARA, TOUL-OCC while all 6 cost rates miss bands by 1.15 to 5.07 pp) | pin: Charter 2.3 ("projected across the region's 2027 target judicial enforcement caseload") and standard practice against right-truncation selection bias (73.5% to 80.9% of post-reform `CONTESTED_COURT` filings remain `IN_LITIGATION` vs 4.4% to 6.4% of `ORDER_TO_PAY`) | class: stated / standard practice
+- Alternatives box status: filled (6 valid routes, 2 tempting wrong approaches), but contains one false call claim inside wrong approach #2 (stating unstratified post-reform closed filings wrongly converts `NANT-PDL` at EUR +2.479M, whereas `NANT-PDL` ranks 4th behind `TOUL-OCC` EUR +4.717M under the 3-region cap).
+
+## prompt_instructions
+- "How many regional SME default portfolios, if any, qualify for Valois Credit Recouvrement's 2027 in-house workout conversion under the EUR 1.80 million net hurdle and three-region cap?" -> Literal solver filters `mandate_conversion_schedule_2027.xlsx` to `BINDING_2027` rows, applies Charter Section 2's additive EUR M surplus identity, tests against EUR 1.80M inclusive and top-3 cap, and reports the qualifying count and conversion calls. Author's answer matches literally (3 portfolios convert: BORD-NAQ, LYON-ARA, TOUL-OCC; 3 remain outsourced: NANT-PDL, STRA-GES, LILL-HDF).
+- "Conversion decisions and each region's 2027 consensual restructuring recovery lift, active payment-plan collection yield, direct judicial enforcement cost rate, and net conversion surplus belong in an Excel workbook." -> Literal solver builds a linked Excel workbook containing all four regional metrics and conversion decisions for all six binding portfolios. Author's answer matches literally.
+- "A matching CSV file carries each region's conversion call and headline figures." -> Literal solver delivers a matching 6-row CSV schedule carrying each region's conversion call and headline metrics. Author's answer matches literally.
+
+## margin
+- Deciding figures and lines: Net Conversion Surplus vs EUR 1.80M inclusive hurdle (and rank-3 vs rank-4 under the 3-region cap). Lowest converted portfolio is TOUL-OCC at EUR +4.163M (EUR +2.363M above EUR 1.80M); highest excluded portfolio is NANT-PDL at EUR +0.055M (EUR -1.745M below EUR 1.80M; rank-3 vs rank-4 gap EUR 4.108M).
+- Across the 6 valid routes listed in the alternatives box, TOUL-OCC spread is EUR 0.878M (gap 2.69x spread) and NANT-PDL spread is EUR 0.356M (gap 4.90x spread). Across our broader 1,100-combination Cartesian grid (11 Step 1 x 10 Step 2 x 10 Step 3 variants including 3-month PWE, 2021-2024 cohort, start/end-of-month timing, and case-type-only empirical averages), 0 flips occur: TOUL-OCC spans EUR +3.142M to +4.509M (worst clearance EUR +1.342M, spread EUR 1.367M), NANT-PDL spans EUR -0.965M to +1.170M (worst margin below hurdle EUR 0.630M, spread EUR 2.136M), and the smallest rank-3 vs rank-4 gap is EUR +2.749M.
+- Classification: clear (zero variants cross the EUR 1.80M hurdle or reverse the top-3 ranking; note under improve that under the widest 1,100-combination cross-spec grid including extreme month-endpoint timings, NANT-PDL's combined cross-spec spread of EUR 2.136M exceeds half its EUR 1.745M hurdle distance, though it still stays at least EUR 0.630M below EUR 1.80M and EUR 2.749M behind TOUL-OCC).
+
+## reproducibility
+no random step (all estimators across Steps 1, 2, and 3 use deterministic MLE, OLS, or isotonic PAVA with zero random sampling, bootstrap, or stochastic splits)
+
+## result_map
+- R1 | 2027 consensual restructuring 24-month recovery lift across all six binding regions | label: Independent step 1 | hard: yes | depends_on: none | weight share: 27% (Items 2 and 3)
+- R2 | 2027 active payment-plan realizable collection yield across all six binding regions | label: Independent step 2 | hard: yes | depends_on: none | weight share: 27% (Items 4 and 5)
+- R3 | 2027 principal-weighted direct judicial and bailiff enforcement cost rate across all six binding regions | label: Independent step 3 | hard: no (independent non-trivial analytical step, but once the 2025 filing-date tariff reform and target case-type stratification are named, even plain post-reform case-type-only empirical cell averages reproduce all six rates inside band, and Run 1 solved it cleanly) | depends_on: none | weight share: 21% (Items 6 and 7)
+- Combine / Recommendation | 2027 Net Conversion Surplus identity on BINDING_2027 rows, EUR 1.80M hurdle, 3-region cap, and final conversion decision | label: Combine | hard: n/a | depends_on: R1, R2, R3 (recommendation item counted on its own at 15%; Net Conversion Surplus presence sits in IF, not double-graded across steps)
+- Pair test R1 vs R2: A solver who splits defaulted account exposure at `committee_date` to fix immortal-time bias (passing R1) can still project 2027 payment-plan yields from the live survivor tape with zero 2027 breakage (failing R2), and vice versa; disjoint files and statistical mechanisms.
+- Pair test R1 vs R3: A solver who extracts 2025 regional tribunal tariff circulars and stratifies post-reform closed cases onto the 2027 target roster (passing R3, as Run 1 did) can still fit a static T-learner on `workout_track` and invert all six lifts via immortal-time bias (failing R1), and vice versa.
+- Pair test R2 vs R3: A solver who solves post-reform judicial enforcement cost rates (passing R3, as Run 1 did) can still ignore 2027 plan breakage in the survivor-only payment tape and overstate STRA-GES yield by 24 pp (failing R2), and vice versa.
+- Independent steps count: 3 independent steps pass the pair test (2 of them hard: R1 and R2; 1 independent non-trivial not hard: R3).
+- One main recommendation: yes (one conversion decision identifying how many and which regional portfolios convert to in-house servicing for 2027 under the EUR 1.80M hurdle and 3-region cap).
+- One-insight sentence: "Split each defaulted account's post-default exposure at committee approval date to remove immortal-time bias" (27% share, unlocks R1 only; routine analysis still fails R2 and the final recommendation) or "Estimate 2027 payment-plan breakage hazard from unmatured originations in the origination register" (27% share, unlocks R2 only; routine analysis still fails R1 and the final recommendation). No single sentence makes the rest of the task routine.
+
+## insight_type
+none (3 independent steps pass the pair test with 2 hard methodological steps; neither Step 1 nor Step 2 is a planted defect, rule application, shallow hidden factor, data semantics trick, or replay; both require genuine survival/competing-risks modeling with realistic noise and covariate structure, and no single insight decides the rubric)
+
+## fairness_table
+| Check | Result |
+|---|---|
+| Largest item weight (must be below 20) | 15 (Item 1; largest non-REC item is 14) |
+| Final recommendation item weight (must be 15), and it contains no figure, count or band | 15, yes |
+| Share per step (list each, target 20 to 30, none above 30, recommendation item not included) | R1 27%, R2 27%, R3 21% (none above 30%; R3 at low end since hard=no) |
+| Independent steps (count from C0, three or more) and how many are hard (two or more) | 3 independent steps, 2 hard (R1, R2) |
+| Step-by-step labels | present (Independent step 1, Independent step 2, Independent step 3, Combine) |
+| Instruction following plus small supporting asks (total, about 10) | 10 (10 IF items at 1 point each) |
+| No criterion is graded against another step's result, and no own-basis or follow-through credit | yes |
+| Every band contains your value, the author's value and every same-conclusion variant in the alternatives table | yes |
+| Narrowest band on a modelled or estimated figure, as % of value (3% or more each side) | 3.00% each side (NANT-PDL S2/S3, LYON-ARA S2, TOUL-OCC S2) |
+| Linked bands agree by arithmetic | yes (no derived Combine figures are double-graded as separate banded items) |
+| No two criteria grade the same number, the same claim, or a constant multiple of one | yes |
+| No set or order criterion is all-or-nothing on marginal members | yes (all six metric items use "at least 2 of 3" within band; converted set has EUR 2.75M+ worst-case gap to rank 4) |
+| Every criterion is asked for by the prompt, or is the deciding figure | yes |
+| Method or process items total 5 points or less, and only when the prompt asks how | yes (0 points) |
+| Location of each criterion follows the prompt | yes (conversion call and regional metrics in Excel workbook; matching schedule in CSV; file delivery and qualifying count presence in either) |
+| No zero or negative weights | yes |
+| The author's written answer would pass every criterion | yes |
+
+## run_scores
+- Run 1: 0.31 (substantively graded from Run 1's final response because `run1_files/` was not supplied; under strict missing-file grading where workbook-located Items 6 and 7 fail automatically for missing files, Run 1 would score 0.10; substantive response grading of 0.31 reflects the realistic platform score when Run 1's delivered workbook and CSV are present)
+- Run 2: n/a (No output: single-response mode per v6 No output rule; left out of the gate average)
+- Mean of usable runs: 0.31 (passed, below 0.50; gate rests on one run, thin evidence)
+- Usable runs: 1 (Run 1 only)
+- Instruction-following points assumed: 10 points (10 items at 1 point each: Excel workbook present, CSV file present, 6 BINDING_2027 rows included and 2 DRAFT_2026 excluded, HQ IT/macro/SLA excluded, Net Conversion Surplus displayed per region, EUR 1.80M hurdle and 3-region cap applied, CSV carries 6 regional calls, CSV headline figures match workbook, qualifying count stated, canonical jurisdiction codes mapped)
+- Shape (C3): weight neither usable run earned = 69 points (Items 1, 2, 3, 4, 5: REC 15, R1 27, R2 27); weight Run 1 earned = 31 points (Items 6 and 7: R3 21, plus IF 10 assumed); highest run score = 0.31; Run 1 passed Step 3 entirely and failed Steps 1, 2, and REC.
+- Criteria graded from files: none (run deliverable files were not supplied in `run1_files/`; all content items were graded from Run 1's final response, which explicitly quotes cell locations in its workbook and CSV).
+- Run 1 first-break label: `method_shortcut` | Evidence: Run 1 reconciled `APPROVED` dockets 1-to-1 and explicitly counted 3,206 broken future-maturity plans in `arrangement_origination_register_2021_2026.csv`, yet fit a static status-standardized T-learner on `workout_track` (ignoring pre-approval immortal time, reporting LYON-ARA -3.275 pp and LILL-HDF +26.512 pp) and projected live-survivor WLS payment ratios with zero 2027 breakage (reporting STRA-GES 89.470% and BORD-NAQ 82.481%) | Noticed the deciding issue: no (did not recognize immortal-time bias in Step 1 or forward survivorship breakage in Step 2; did notice and solve Step 3's 2025 tariff reform and target roster mix).
+
+## lost_points
+Run 1:
+- Item 1 (15 pts, REC): Failed. Recommended converting STRA-GES, NANT-PDL, and LILL-HDF and retaining external DCA on BORD-NAQ, LYON-ARA, and TOUL-OCC (Run 1 Section 1 and Section 2, citing Workbook 00 A6/A13:I18 and CSV rows 2-7), inverting the true conversion call.
+- Item 2 (14 pts, R1): Failed. Reported BORD-NAQ -3.645 pp (band 11.50 to 14.40 pp), LYON-ARA -3.275 pp (band 11.20 to 15.40 pp), and TOUL-OCC -4.800 pp (band 9.50 to 14.30 pp), 0 of 3 in band (Run 1 Section 2, citing Workbook 02 H5/H7/H10).
+- Item 3 (13 pts, R1): Failed. Reported NANT-PDL +25.322 pp (band 5.80 to 8.55 pp), STRA-GES +25.016 pp (band 6.65 to 10.05 pp), and LILL-HDF +26.512 pp (band 4.45 to 8.20 pp), 0 of 3 in band (Run 1 Section 2, citing Workbook 02 H8/H9/H6).
+- Item 4 (13 pts, R2): Failed. Reported BORD-NAQ 82.481% (band 76.40% to 81.15%), LYON-ARA 81.391% (band 75.35% to 80.02%), and TOUL-OCC 80.895% (band 74.73% to 79.36%), 0 of 3 in band (Run 1 Section 2, citing Workbook 03 H5/H7/H10).
+- Item 5 (14 pts, R2): Failed. Reported NANT-PDL 86.691% (band 71.74% to 76.18%), STRA-GES 89.470% (band 63.14% to 67.65%), and LILL-HDF 86.966% (band 71.34% to 75.77%), 0 of 3 in band (Run 1 Section 2, citing Workbook 03 H8/H9/H6).
+Run 2:
+- n/a (no output; single-response mode).
+
+## must_fix
+- (blocking) In `Alternative Answers / Paths` (`Tempting wrong approaches`, item 2), correct the claim that unstratified post-reform closed enforcement filings puts `NANT-PDL` at 9.92% `(wrongly converting NANT-PDL at ... EUR +2.479M)`. When computed under Charter Section 1.1's EUR 1.80M hurdle and three-region onboarding cap, unstratified post-reform closed filings gives `NANT-PDL` EUR +2.479M (falsely clearing the EUR 1.80M hurdle as a fourth qualifying portfolio, while missing all six Step 3 rates by 1.15 to 5.07 pp), whereas `LYON-ARA` (EUR +6.492M), `BORD-NAQ` (EUR +6.464M), and `TOUL-OCC` (EUR +4.717M) still take the three cap slots and keep `NANT-PDL` excluded at rank 4. Keep the conversion-flip claim strictly on raw 2026 closed-year enforcement costs (`NANT-PDL` 9.26%, EUR +2.794M, ranking #3 ahead of `TOUL-OCC` EUR +2.689M).
+- (blocking) In `Step-by-Step` (`Independent step 3`, paragraph 3), correct the held-out 2026 validation line so the reported MAE matches the evaluation level stated: evaluated by `(region, case_type)` on held-out 2026 closed filings (trained through 2025), unstratified post-reform closed filings has MAE 5.093 pp (5.309 pp in-sample) versus 0.358 pp for the post-reform stratified GLM (and 5.925 to 6.036 pp for raw/pooled averages), rather than `0.400 pp` (which reflects `case_type`-stratified cell error, not unstratified regional averages).
+- (required, not blocking) In `Supplementary Questions` under `valois_conversion_schedule_2027.csv`, list the six regional Net Conversion Surpluses (`BORD-NAQ` EUR +6.024M, `LYON-ARA` EUR +5.984M, `TOUL-OCC` EUR +4.163M, `NANT-PDL` EUR +0.055M, `STRA-GES` EUR -2.743M, `LILL-HDF` EUR -3.031M; combined EUR 16.171M) and each region's conversion call explicitly rather than leaving those figures only in `Step-by-Step` `Combine`.
+
+## improve
+- Widen the stated `BORD-NAQ` Step 1 band slightly from `11.65 pp to 14.29 pp` to `11.50 pp to 14.40 pp` so it encompasses start-of-month discrete-time logistic (`11.55 pp`) and period-split non-PH PWE (`14.37 pp`).
+- Add a brief note in `Step-by-Step` `Independent step 2` showing the likelihood-ratio test rejecting constant-hazard Exponential (`k=1`) breakage in `STRA-GES` (LRT = 83.18, p < 1e-16), since constant-hazard Exponential still reaches the same conversion call while landing slightly above the `STRA-GES` upper band at 68.98%.
+- Collect a second independent solver run and save the solver's deliverable `.xlsx` and `.csv` files alongside the response so the difficulty gate does not rest on a single response without files.
+
+## reasoning
+Step 0 passed with complete inputs and written answers matching Valois Credit Recouvrement SAS's six French SME regional portfolios. In Part A, all 18 regional rates across Steps 1, 2, and 3, all six Net Conversion Surpluses, the EUR 16.171M aggregate surplus, and the three-region conversion call (`BORD-NAQ`, `LYON-ARA`, `TOUL-OCC`) reproduced accurately from first principles, and every listed valid route reproduced the same decision. However, Part A failed because one explicit shortcut claim in the Alternatives Box is false when computed under Charter Section 1.1: unstratified post-reform closed enforcement filings puts `NANT-PDL` at EUR +2.479M (falsely clearing the EUR 1.80M hurdle as a fourth region), but ranks it fourth behind `LYON-ARA` (+6.492M), `BORD-NAQ` (+6.464M), and `TOUL-OCC` (+4.717M), so the three-region cap prevents it from converting `NANT-PDL`; in addition, Step 3 reports `0.400 pp` as the `(region, case_type)` held-out 2026 MAE for unstratified post-reform filings whereas flat regional post-reform averages produce 5.093 pp MAE across `(region, case_type)` cells. Part B passed (determinism pinned): every answer-changing alternative is ruled out by the Charter, Operations Manual, court registry log, and standard practice against immortal-time bias, survivorship bias, and right-truncation, with zero flips across 1,100 cross-specification combinations and no random step. Part C passed: on a frozen 100-point rubric built from our reproduction, Run 1 scored 0.31 (passing Step 3 and assumed instruction following while missing Steps 1, 2, and the recommendation), well below 0.50 (Run 2 omitted per single-response No output rule). Part D passed with three independent steps passing the pair test (Steps 1 and 2 hard; Step 3 independent and non-trivial, though not hard enough to stump once post-reform case-type stratification is named, confirmed by Run 1 acing Step 3). Because exactly one check failed (Part A's inaccurate shortcut claim), the verdict is failed with score 2, resolvable solely by updating the written answer.
+
+## feedback
+Your task builds a strong three-stream workout valuation with genuine analytical depth in Step 1 (immortal-time bias from committee approval waiting times) and Step 2 (survivorship breakage in the unmatured origination register), and all 24 deciding regional figures plus your three-region conversion call (`BORD-NAQ`, `LYON-ARA`, `TOUL-OCC`) reproduce accurately with Run 1 scoring 0.31.
+
+The one blocking problem is a false claim in your answer about what a shortcut gives. In your alternatives box, you state that unstratified post-reform closed enforcement filings puts `NANT-PDL` at 9.92% and wrongly converts `NANT-PDL` at EUR +2.479M. Under the Charter's three-region cap, `NANT-PDL` clears the EUR 1.80M hurdle at EUR +2.479M, but `LYON-ARA` (+6.492M), `BORD-NAQ` (+6.464M), and `TOUL-OCC` (+4.717M) still take the three cap slots, leaving `NANT-PDL` capped out at rank 4 (whereas raw 2026 closed-year costs converts `NANT-PDL` at +2.794M ahead of `TOUL-OCC` +2.689M). Step 3 also reports 0.400 pp as the `(region, case_type)` held-out 2026 MAE for unstratified post-reform filings, whereas flat regional averages give 5.093 pp at the `(region, case_type)` cell level versus 0.358 pp for the stratified GLM.
+
+Please correct that shortcut claim, align the Step 3 held-out MAE level, and list the six Net Conversion Surpluses under the CSV section of your supplementary answers. For what we are looking for, see https://project-sulfur.learn.joinhandshake.com/nov-09-updates.
+
+**How your task was graded**
+
+| # | Criterion | Points | Step | Run 1 | Run 2 |
+|---|---|---|---|---|---|
+| 1 | Excel workbook recommends converting BORD-NAQ, LYON-ARA, and TOUL-OCC and retaining external DCA on NANT-PDL, STRA-GES, and LILL-HDF. | 15 | Rec | Fail | n/a |
+| 2 | Workbook 24-month lift in band for at least 2 of 3: BORD-NAQ 11.50-14.40, LYON-ARA 11.20-15.40, TOUL-OCC 9.50-14.30 pp. | 14 | 1 | Fail | n/a |
+| 3 | Workbook 24-month lift in band for at least 2 of 3: NANT-PDL 5.80-8.55, STRA-GES 6.65-10.05, LILL-HDF 4.45-8.20 pp. | 13 | 1 | Fail | n/a |
+| 4 | Workbook 2027 plan yield in band for at least 2 of 3: BORD-NAQ 76.40-81.15%, LYON-ARA 75.35-80.02%, TOUL-OCC 74.73-79.36%. | 13 | 2 | Fail | n/a |
+| 5 | Workbook 2027 plan yield in band for at least 2 of 3: NANT-PDL 71.74-76.18%, STRA-GES 63.14-67.65%, LILL-HDF 71.34-75.77%. | 14 | 2 | Fail | n/a |
+| 6 | Workbook 2027 enforcement cost rate in band for at least 2 of 3: BORD-NAQ 4.09-4.39%, LYON-ARA 3.75-4.37%, TOUL-OCC 4.44-4.73%. | 10 | 3 | Pass | n/a |
+| 7 | Workbook 2027 enforcement cost rate in band for at least 2 of 3: NANT-PDL 14.54-15.45%, STRA-GES 12.97-14.14%, LILL-HDF 12.48-13.26%. | 11 | 3 | Pass | n/a |
+| IF | Instruction following (10 items, 1 point each) | 10 | | 10/10 | n/a |
+| | **Score** | 100 | | 0.31 | n/a |
+
+Stumped both runs: items 1, 2, 3, 4, 5 (steps Rec, 1, 2; single usable run: Run 1 only, Run 2 n/a).
+Both runs got right: items 6, 7 (step 3; single usable run: Run 1 only, Run 2 n/a).
+Step no usable run missed: step 3 (items 6 and 7), so step 3 did not stump Run 1.
+
+Routes: `submission-writeup` (fix the unstratified post-reform shortcut claim in `Alternative Answers / Paths`, align the Step 3 held-out 2026 cell-MAE wording in `Step-by-Step`, and list the six regional Net Conversion Surpluses and conversion calls explicitly under `valois_conversion_schedule_2027.csv` in `Supplementary Questions`; no pack, prompt, or golden-figure changes needed, and no solver re-run required). Also record `prompt_rewritten` in `pipeline.json` per the harness warning.
