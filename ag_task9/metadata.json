@@ -1,50 +1,131 @@
 {
   "task": "ag_task9",
-  "domain": "physical-environmental-sciences",
-  "subdomain": "hydrology-flood-frequency",
-  "objective": "forecasting",
-  "organisation": "Rijn-Maas Waterschap (Netherlands)",
-  "currency": "EUR",
-  "as_of": "2026-10-31",
-  "as_of_date": "2026-10-31",
-  "source": "Synthetic in-house deterministic Dutch Rhine-Meuse estuarine polder hydrology simulator (ag_task9/generator/core.py & pack.py, Seed 9109)",
-  "pull_date": "2026-10-31",
-  "license": "CC0-1.0 (in-house synthetic)",
-  "file_count": 13,
-  "usable_files": [
-    "estuary_river_gauge_hydrographs_2022_2026.csv",
-    "borehole_piezometer_stratigraphy_2022_2026.csv",
-    "ditch_salinity_conductivity_2022_2026.tsv",
-    "hourly_sluice_pump_scada_2022_2026.csv",
-    "civil_works_closeout_ledger_2023_2026.csv",
-    "capital_works_schedule_2026_2027.csv",
-    "storm_design_hydrograph_72h.csv",
-    "polder_hydraulic_asset_register.xlsx",
-    "RMW_Delta_Safety_Standard_2027.pdf",
-    "Telemetry_Station_Cutover_Note_2024.pdf"
-  ],
-  "distractor_files": [
-    "recreational_lock_passages_2026.csv",
-    "dike_grass_mowing_inspection_2026.csv",
-    "agricultural_irrigation_permits_2026.json"
-  ],
-  "deliverables": [
-    "rijnmaas_freeboard_schedule_2027.csv",
-    "rijnmaas_hydraulic_reconciliation_2027.xlsx"
-  ],
+  "world": "British Columbia River Basin Flood Authority (BCRBFA), Canada",
+  "as_of_date": "2026-12-31",
+  "source": "Synthetic in-house hydrometric simulation (seed 9031)",
+  "pull_date": "2026-12-31",
+  "license": "CC0-1.0",
+  "file_count": 15,
   "files": [
-    "RMW_Delta_Safety_Standard_2027.pdf",
-    "Telemetry_Station_Cutover_Note_2024.pdf",
-    "agricultural_irrigation_permits_2026.json",
-    "borehole_piezometer_stratigraphy_2022_2026.csv",
-    "capital_works_schedule_2026_2027.csv",
-    "civil_works_closeout_ledger_2023_2026.csv",
-    "dike_grass_mowing_inspection_2026.csv",
-    "ditch_salinity_conductivity_2022_2026.tsv",
-    "estuary_river_gauge_hydrographs_2022_2026.csv",
-    "hourly_sluice_pump_scada_2022_2026.csv",
-    "polder_hydraulic_asset_register.xlsx",
-    "recreational_lock_passages_2026.csv",
-    "storm_design_hydrograph_72h.csv"
+    {
+      "filename": "BCRBFA_Freshet_Levee_Standard_2027.pdf",
+      "size_bytes": 56319,
+      "source": "Synthetic in-house generation (ag_task9/generator/pack.py and docs.py, seed 9031)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic)",
+      "description": "Statutory circular BCRBFA-FLD-2027 setting active sub-basin scope, the 320 cm levee reinforcement threshold, and three hydraulic stage components."
+    },
+    {
+      "filename": "BCRBFA_Hydrometric_Operations_Manual_2026.pdf",
+      "size_bytes": 55494,
+      "source": "Synthetic in-house generation (ag_task9/generator/pack.py and docs.py, seed 9031)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic)",
+      "description": "Hydrometric telemetry and registry operations manual documenting 2024 to 2026 feed conventions, legacy station codes, and archive schemas."
+    },
+    {
+      "filename": "annual_hydrometric_bulletin_2024_2026.xlsx",
+      "size_bytes": 7324,
+      "source": "Synthetic in-house generation (ag_task9/generator/pack.py and docs.py, seed 9031)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic)",
+      "description": "Annual basin gauging activity summary covering active station counts, telemetry uptime percentages, field inspections, and service days."
+    },
+    {
+      "filename": "basin_code_crosswalk.csv",
+      "size_bytes": 623,
+      "source": "Synthetic in-house generation (ag_task9/generator/pack.py and docs.py, seed 9031)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic)",
+      "description": "One-to-one mapping between pre-2025 five-character legacy sub-basin codes (BC-B1 to BC-B6) and canonical eight-character BCRBFA identifiers."
+    },
+    {
+      "filename": "basin_levee_roster_2027.xlsx",
+      "size_bytes": 7120,
+      "source": "Synthetic in-house generation (ag_task9/generator/pack.py and docs.py, seed 9031)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic)",
+      "description": "2027 provincial sub-basin levee compliance roster listing active and preliminary draft sub-basin records, watershed areas, and active gauges."
+    },
+    {
+      "filename": "bcrbfa_vehicle_fleet_review_2026.pdf",
+      "size_bytes": 57945,
+      "source": "Synthetic in-house generation (ag_task9/generator/pack.py and docs.py, seed 9031)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic)",
+      "description": "Administrative ten-month 2026 district yard 4x4 utility vehicle utilization, mileage, and workshop maintenance summary."
+    },
+    {
+      "filename": "bridge_pier_backwater_log_2024_2026.csv",
+      "size_bytes": 500642,
+      "source": "Synthetic in-house generation (ag_task9/generator/pack.py and docs.py, seed 9031)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic)",
+      "description": "Event-level 2024 to 2026 cross-section hydraulic survey log of channel discharge, surface woody-debris index, and bridge-pier water stage."
+    },
+    {
+      "filename": "bypass_channel_rating_log_2024_2026.csv",
+      "size_bytes": 32312,
+      "source": "Synthetic in-house generation (ag_task9/generator/pack.py and docs.py, seed 9031)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic)",
+      "description": "Scheduled 2024 to 2026 off-storm bypass channel calibration releases recording test bypass discharges and measured downstream stage drawdowns."
+    },
+    {
+      "filename": "daily_catchment_storage_2024_2026.csv",
+      "size_bytes": 338603,
+      "source": "Synthetic in-house generation (ag_task9/generator/pack.py and docs.py, seed 9031)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic)",
+      "description": "Daily 2024 to 2026 catchment rainfall-snowmelt inflow, end-of-day soil-and-channel storage index, and detention gauge stage records."
+    },
+    {
+      "filename": "daily_storm_gauge_bypass_2024_2026.csv",
+      "size_bytes": 418575,
+      "source": "Synthetic in-house generation (ag_task9/generator/pack.py and docs.py, seed 9031)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic)",
+      "description": "Daily 2024 to 2026 sub-basin storm inflow, emergency spillway bypass diversion, downstream compliance gauge stage, and gate operational status log."
+    },
+    {
+      "filename": "depot_fuel_invoices_2026.csv",
+      "size_bytes": 17607,
+      "source": "Synthetic in-house generation (ag_task9/generator/pack.py and docs.py, seed 9031)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic)",
+      "description": "2026 administrative vehicle fuel purchase invoices across six provincial district yards."
+    },
+    {
+      "filename": "design_storm_bypass_plan_2027.xlsx",
+      "size_bytes": 6812,
+      "source": "Synthetic in-house generation (ag_task9/generator/pack.py and docs.py, seed 9031)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic)",
+      "description": "2027 sub-basin design-storm inflow and permitted emergency bypass allowance schedule across active and preliminary draft versions."
+    },
+    {
+      "filename": "freshet_inflow_scenario_2027.xlsx",
+      "size_bytes": 6901,
+      "source": "Synthetic in-house generation (ag_task9/generator/pack.py and docs.py, seed 9031)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic)",
+      "description": "2027 spring freshet 6-day design inflow profiles and Day-0 antecedent catchment storage baselines across active and draft schedules."
+    },
+    {
+      "filename": "station_office_utilities_2026.xlsx",
+      "size_bytes": 8898,
+      "source": "Synthetic in-house generation (ag_task9/generator/pack.py and docs.py, seed 9031)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic)",
+      "description": "Monthly 2026 regional depot office electricity and natural gas utility billing records."
+    },
+    {
+      "filename": "watershed_debris_outlook_2027.xlsx",
+      "size_bytes": 6873,
+      "source": "Synthetic in-house generation (ag_task9/generator/pack.py and docs.py, seed 9031)",
+      "pull_date": "2026-12-31",
+      "license": "CC0-1.0 (synthetic)",
+      "description": "2027 watershed peak flow and timber-salvage woody-debris loading outlook across active and preliminary draft planning records."
+    }
   ]
 }

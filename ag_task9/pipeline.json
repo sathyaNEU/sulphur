@@ -1,20 +1,31 @@
 {
   "task": "ag_task9",
-  "stage": "ready",
+  "architecture": "v3",
+  "stage": "READY",
+  "status": "READY",
   "domain": "physical-environmental-sciences",
   "subdomain": "hydrology-flood-frequency",
-  "analysis_type": "forecasting",
-  "answer_shape": "schedule-capacity",
+  "objective": "forecasting",
+  "world": "British Columbia River Basin Flood Authority (Canada, cm projected 2027 Freshet Peak Flood Stage Index)",
+  "core_level": 5,
   "deliverables": [
-    "rijnmaas_freeboard_schedule_2027.csv",
-    "rijnmaas_hydraulic_reconciliation_2027.xlsx"
+    "bcrbfa_2027_freshet_stage_model.xlsx",
+    "bcrbfa_2027_levee_mandates.json"
   ],
-  "card": ".claude/skills/fingerprint/cards/ag_task9.json",
-  "core": "ag_task9/generator/core.py",
-  "updated": "2026-12-05T21:12:00Z",
-  "stage4_pass5": {
-    "gates": "13/13 PASS (0 FAIL, 2 WARN)",
-    "leak_reader": "CLEAR (all 11 REVIEW lines harmless)",
-    "determinism_judge": "DETERMINISTIC / APPROVE (0/83 mismatches, 0 unpinned forks across 392 Cartesian combos and 39 forks, giveaway_check PASS)"
+  "drawn_at": "2026-12-11T04:36:00Z",
+  "ready_at": "2026-12-11T05:24:00Z",
+  "gates": {
+    "corelib": "CORE PASS level 5",
+    "audit_core": "AUDIT PASS (0/2744 flips, min_margin=23.89, cart_min_margin=22.93, 12/12 ae23e84)",
+    "gates_full": "PASS (15/15, 0 FAIL)",
+    "containers": "PASS (0 FAIL, 0 WARN)",
+    "leak_reader": "CLEAR (c67f2dc1; 9/9 REVIEW + 1 INFO harmless)",
+    "determinism_judge": "DETERMINISTIC / APPROVE (7f121026; 0/2744 author flips, 0/8280 adversarial flips, 0 unpinned forks, giveaway_check clean)"
+  },
+  "md5": {
+    "prompt.txt": "598606decd2cac1d883a302206a8b1f8",
+    "target.zip": "65add1c93c7492ec257287ee75f928e4",
+    "submission.md": "cab228cf29b067df87bf7c73320cf95f",
+    "golden.zip": "1f1ce2115e80a9b03f3e53051b939dc8"
   }
 }

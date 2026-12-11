@@ -1,2444 +1,1437 @@
 {
-  "task": "ag_task9",
-  "r1_gauge_rows": 38911,
-  "r2_c1_albl_seepage_cm": 54.08,
-  "r3_c2_krim_storage_cm": 48.0,
-  "r4_c3_voor_putt_spread_cm": 25.28,
-  "r5_fal_composite": 1.0,
-  "r6_compartment_freeboards": {
-    "ALBL-NOORD": 14.68,
-    "KRIM-OOST": 9.73,
-    "PUTT-MIDD": 18.65,
-    "BIES-RIV": 46.34,
-    "SCHI-DOCK": 37.56,
-    "VOOR-WEST": 75.9,
-    "HOEK-ZUID": 91.86
-  },
-  "r7_network_subtotals": {
-    "emergency_group_mean_cm": 14.35,
-    "compliant_group_mean_cm": 83.88,
-    "network_mean_freeboard_cm": 42.1,
-    "total_compliance_deficit_cm": 148.04
-  },
-  "r8_tier_call": [
-    "ALBL-NOORD: Emergency Reinforcement",
-    "BIES-RIV: Scheduled Reinforcement",
-    "HOEK-ZUID: Compliant",
-    "KRIM-OOST: Emergency Reinforcement",
-    "PUTT-MIDD: Emergency Reinforcement",
-    "SCHI-DOCK: Scheduled Reinforcement",
-    "VOOR-WEST: Compliant"
-  ],
-  "priority_order": [
-    "KRIM-OOST",
-    "ALBL-NOORD",
-    "PUTT-MIDD",
-    "SCHI-DOCK",
-    "BIES-RIV",
-    "VOOR-WEST",
-    "HOEK-ZUID"
-  ],
-  "conformance": {
-    "d1_gauge_rows": 38911,
-    "d2_borehole_rows": 3744,
-    "d2b_salinity_rows": 621,
-    "d3_scada_rows": 28435,
-    "d4_contract_rows": 482,
-    "d5a_active_projects": 14,
-    "d5a_superseded_projects": 4,
-    "d5b_design_storm_rows": 504,
-    "d6_active_compartments": 7,
-    "d6_draft_compartments": 4,
-    "d6_perimeter_segments": 69
-  },
-  "writeup_metrics": {
-    "hurdle_emergency": 25.0,
-    "hurdle_compliant": 55.0,
-    "n_compartments": 7,
-    "n_variants": 22,
-    "n_cart_combos": 392,
-    "n_cart_flips": 0,
-    "n_cart_rank_swaps": 0,
-    "n_perturbations": 6,
-    "n_pert_flips": 0,
-    "n_commissioned_d4": 370,
-    "n_in_progress_d4": 112,
-    "n_mature_d4": 178,
-    "s3_weibull_params": {
-      "beta": [
-        3.5522260095386513,
-        0.9219946827901663,
-        1.3726686536003654,
-        0.653959296292257
+  "line_cm": 320.0,
+  "basins": {
+    "FRAS-LOW": {
+      "basin_code": "FRAS-LOW",
+      "basin_name": "Fraser Lower Mainland Basin",
+      "primary_gauge_id": "HYD-08MH-024",
+      "q27": 310.0,
+      "d27": 60.0,
+      "s0_27": 55.0,
+      "i_seq_27": [
+        30.0,
+        32.0,
+        34.0,
+        36.0,
+        38.0,
+        40.0
       ],
-      "scale_sigma": 0.5720327814266825,
-      "shape_k": 1.748151561359723
+      "s6_27": 137.5867717597086,
+      "f27": 165.0,
+      "w27": 0.45,
+      "s1_h1": 158.84143715991362,
+      "s1_band": [
+        155.57,
+        161.95
+      ],
+      "s2_h2": 125.91703538376393,
+      "s2_band": [
+        122.99,
+        130.14
+      ],
+      "s3_h3": 101.35675591555555,
+      "s3_band": [
+        98.74,
+        104.13
+      ],
+      "total_cm": 386.1152284592331,
+      "margin_cm": 66.1152284592331,
+      "tier": "LEVEE_REINFORCEMENT_REQUIRED"
     },
-    "s3_projects": [
-      {
-        "project_id": "CAP-2027-05",
-        "compartment_code": "ALBL-NOORD",
-        "work_class": "DIKE_EARTHWORKS",
-        "permit_regime": "NATURA2000_REVIEW",
-        "planned_date": "2027-03-22",
-        "slack_days": 224,
-        "gain_cm": 20.0,
-        "prob_on_time": 0.13839465775109017,
-        "expected_gain_cm": 2.7678931550218033
-      },
-      {
-        "project_id": "CAP-2027-06",
-        "compartment_code": "ALBL-NOORD",
-        "work_class": "DIKE_EARTHWORKS",
-        "permit_regime": "NATURA2000_REVIEW",
-        "planned_date": "2027-04-17",
-        "slack_days": 198,
-        "gain_cm": 16.0,
-        "prob_on_time": 0.11313141653371528,
-        "expected_gain_cm": 1.8101026645394445
-      },
-      {
-        "project_id": "CAP-2027-09",
-        "compartment_code": "KRIM-OOST",
-        "work_class": "DIKE_EARTHWORKS",
-        "permit_regime": "NATURA2000_REVIEW",
-        "planned_date": "2027-03-28",
-        "slack_days": 218,
-        "gain_cm": 19.0,
-        "prob_on_time": 0.13242470140946339,
-        "expected_gain_cm": 2.5160693267798044
-      },
-      {
-        "project_id": "CAP-2027-10",
-        "compartment_code": "KRIM-OOST",
-        "work_class": "DIKE_EARTHWORKS",
-        "permit_regime": "NATURA2000_REVIEW",
-        "planned_date": "2027-04-23",
-        "slack_days": 192,
-        "gain_cm": 15.0,
-        "prob_on_time": 0.10753745627656952,
-        "expected_gain_cm": 1.6130618441485427
-      },
-      {
-        "project_id": "CAP-2027-13",
-        "compartment_code": "PUTT-MIDD",
-        "work_class": "DIKE_EARTHWORKS",
-        "permit_regime": "NATURA2000_REVIEW",
-        "planned_date": "2027-02-22",
-        "slack_days": 252,
-        "gain_cm": 30.0,
-        "prob_on_time": 0.16724411485198987,
-        "expected_gain_cm": 5.017323445559696
-      },
-      {
-        "project_id": "CAP-2027-14",
-        "compartment_code": "PUTT-MIDD",
-        "work_class": "DIKE_EARTHWORKS",
-        "permit_regime": "NATURA2000_REVIEW",
-        "planned_date": "2027-03-18",
-        "slack_days": 228,
-        "gain_cm": 26.0,
-        "prob_on_time": 0.14241843719725156,
-        "expected_gain_cm": 3.7028793671285403
-      },
-      {
-        "project_id": "CAP-2027-01",
-        "compartment_code": "BIES-RIV",
-        "work_class": "DIKE_EARTHWORKS",
-        "permit_regime": "STANDARD_PERMIT",
-        "planned_date": "2027-06-08",
-        "slack_days": 146,
-        "gain_cm": 12.0,
-        "prob_on_time": 0.9125167621151828,
-        "expected_gain_cm": 10.950201145382195
-      },
-      {
-        "project_id": "CAP-2027-02",
-        "compartment_code": "BIES-RIV",
-        "work_class": "DIKE_EARTHWORKS",
-        "permit_regime": "NATURA2000_REVIEW",
-        "planned_date": "2027-04-10",
-        "slack_days": 205,
-        "gain_cm": 20.0,
-        "prob_on_time": 0.11977376641899751,
-        "expected_gain_cm": 2.39547532837995
-      },
-      {
-        "project_id": "CAP-2027-11",
-        "compartment_code": "SCHI-DOCK",
-        "work_class": "DIKE_EARTHWORKS",
-        "permit_regime": "STANDARD_PERMIT",
-        "planned_date": "2027-06-16",
-        "slack_days": 138,
-        "gain_cm": 10.0,
-        "prob_on_time": 0.890051382115667,
-        "expected_gain_cm": 8.90051382115667
-      },
-      {
-        "project_id": "CAP-2027-12",
-        "compartment_code": "SCHI-DOCK",
-        "work_class": "PUMP_BOOSTER",
-        "permit_regime": "NATURA2000_REVIEW",
-        "planned_date": "2027-06-20",
-        "slack_days": 134,
-        "gain_cm": 12.0,
-        "prob_on_time": 0.6147277409479668,
-        "expected_gain_cm": 7.376732891375601
-      },
-      {
-        "project_id": "CAP-2027-07",
-        "compartment_code": "VOOR-WEST",
-        "work_class": "PUMP_BOOSTER",
-        "permit_regime": "STANDARD_PERMIT",
-        "planned_date": "2027-06-12",
-        "slack_days": 142,
-        "gain_cm": 20.0,
-        "prob_on_time": 0.9999911171550226,
-        "expected_gain_cm": 19.999822343100455
-      },
-      {
-        "project_id": "CAP-2027-08",
-        "compartment_code": "VOOR-WEST",
-        "work_class": "PUMP_BOOSTER",
-        "permit_regime": "STANDARD_PERMIT",
-        "planned_date": "2027-07-06",
-        "slack_days": 118,
-        "gain_cm": 14.0,
-        "prob_on_time": 0.9997785448215308,
-        "expected_gain_cm": 13.996899627501431
-      },
-      {
-        "project_id": "CAP-2027-03",
-        "compartment_code": "HOEK-ZUID",
-        "work_class": "PUMP_BOOSTER",
-        "permit_regime": "STANDARD_PERMIT",
-        "planned_date": "2027-06-28",
-        "slack_days": 126,
-        "gain_cm": 9.0,
-        "prob_on_time": 0.9999203456094163,
-        "expected_gain_cm": 8.999283110484747
-      },
-      {
-        "project_id": "CAP-2027-04",
-        "compartment_code": "HOEK-ZUID",
-        "work_class": "DIKE_EARTHWORKS",
-        "permit_regime": "STANDARD_PERMIT",
-        "planned_date": "2027-06-22",
-        "slack_days": 132,
-        "gain_cm": 8.0,
-        "prob_on_time": 0.8703190993829041,
-        "expected_gain_cm": 6.962552795063233
-      }
-    ],
-    "c3_voor_cm": 33.99672197060188,
-    "c3_putt_cm": 8.720202812688235,
-    "scheduled_group_mean_cm": 41.94879900688608,
-    "scheduled_group_band_low_cm": 40.4302381480076,
-    "scheduled_group_band_high_cm": 43.10600228342615,
-    "q_head_ref_cm": 350,
-    "seconds_per_hour": 3600,
-    "m3_per_cm_per_ha": 100,
-    "mature_min_fu_days": 730,
-    "f3_horizon_days": 180,
-    "min_toe_gap_m": 1.3,
-    "putt_overcredit_vs_planned_cm": 47.279797187311765,
-    "b_shallow_min": 0.03443348921697662,
-    "b_shallow_max": 0.03611591848364114,
-    "b_deep_min": 0.17803512186451065,
-    "b_deep_max": 0.18939766233386307
-  },
-  "compartments": {
-    "ALBL-NOORD": {
-      "priority_rank": 2,
-      "compartment_name": "Alblasserwaard Noord",
-      "station_code": "RWS-03",
-      "crest_nap_cm": 417.0,
-      "design_datum_nap_cm": 330.0,
-      "static_clearance_cm": 87.0,
-      "design_surge_excess_cm": 326.0,
-      "area_ha": 255.0,
-      "w_deep_km_pct": 84.77970627503338,
-      "w_deep_cnt_pct": 45.45454545454545,
-      "total_perimeter_km": 14.98,
-      "b_shallow": 0.034912653717362296,
-      "b_deep": 0.18939766233386307,
-      "lockout_hours_72h": 70,
-      "q_pump_at_350cm": 8.32996148913622,
-      "planned_capex_cm": 36.0,
-      "c1_seepage_cm": 54.078376425213676,
-      "c2_pump_storage_cm": 22.82096821200579,
-      "c3_capex_gain_cm": 4.577995819561248,
-      "net_freeboard_cm": 14.678651182341781,
-      "band_low_cm": 13.658831342935365,
-      "band_high_cm": 18.38724664583618,
-      "compliance_shortfall_cm": 40.32134881765822,
-      "statutory_tier": "Emergency Reinforcement",
-      "min_margin_cm": 10.321348817658219,
-      "reflex_freeboard_cm": 73.21523064025202,
-      "direct_freeboard_cm": 123.0,
-      "mean_cl_spike_mgl": 854.3574468085105,
-      "base_cl_mgl": 116.08510638297871
+    "THOM-KAM": {
+      "basin_code": "THOM-KAM",
+      "basin_name": "Thompson Kamloops Interior Basin",
+      "primary_gauge_id": "HYD-08LF-051",
+      "q27": 325.0,
+      "d27": 25.0,
+      "s0_27": 48.0,
+      "i_seq_27": [
+        16.0,
+        18.0,
+        18.0,
+        20.0,
+        22.0,
+        24.0
+      ],
+      "s6_27": 82.76704951355535,
+      "f27": 140.0,
+      "w27": 0.2,
+      "s1_h1": 192.53281746169725,
+      "s1_band": [
+        189.15,
+        195.59
+      ],
+      "s2_h2": 80.36363111130717,
+      "s2_band": [
+        77.72,
+        84.8
+      ],
+      "s3_h3": 79.8020722388558,
+      "s3_band": [
+        77.11,
+        82.49
+      ],
+      "total_cm": 352.69852081186025,
+      "margin_cm": 32.69852081186025,
+      "tier": "LEVEE_REINFORCEMENT_REQUIRED"
     },
-    "KRIM-OOST": {
-      "priority_rank": 1,
-      "compartment_name": "Krimpen Oost",
-      "station_code": "RWS-05",
-      "crest_nap_cm": 402.0,
-      "design_datum_nap_cm": 324.0,
-      "static_clearance_cm": 78.0,
-      "design_surge_excess_cm": 358.0,
-      "area_ha": 240.0,
-      "w_deep_km_pct": 22.004889975550125,
-      "w_deep_cnt_pct": 25.0,
-      "total_perimeter_km": 12.27,
-      "b_shallow": 0.03611591848364114,
-      "b_deep": 0.18165513048592585,
-      "lockout_hours_72h": 70,
-      "q_pump_at_350cm": 6.218644137823309,
-      "planned_capex_cm": 34.0,
-      "c1_seepage_cm": 24.394714980257497,
-      "c2_pump_storage_cm": 48.001891982365876,
-      "c3_capex_gain_cm": 4.129131170928347,
-      "net_freeboard_cm": 9.732524208304973,
-      "band_low_cm": 9.21158455969934,
-      "band_high_cm": 12.459788112946455,
-      "compliance_shortfall_cm": 45.26747579169503,
-      "statutory_tier": "Emergency Reinforcement",
-      "min_margin_cm": 15.267475791695027,
-      "reflex_freeboard_cm": 39.6451295555415,
-      "direct_freeboard_cm": 112.0,
-      "mean_cl_spike_mgl": 231.44186046511624,
-      "base_cl_mgl": 114.77674418604653
+    "SKEE-TER": {
+      "basin_code": "SKEE-TER",
+      "basin_name": "Skeena Terrace Coastal Basin",
+      "primary_gauge_id": "HYD-08EF-001",
+      "q27": 240.0,
+      "d27": 30.0,
+      "s0_27": 52.0,
+      "i_seq_27": [
+        42.0,
+        46.0,
+        50.0,
+        52.0,
+        54.0,
+        56.0
+      ],
+      "s6_27": 189.180177375054,
+      "f27": 150.0,
+      "w27": 0.3,
+      "s1_h1": 98.9602812266129,
+      "s1_band": [
+        96.28,
+        102.26
+      ],
+      "s2_h2": 157.14049528177674,
+      "s2_band": [
+        154.04,
+        161.54
+      ],
+      "s3_h3": 87.78287279915942,
+      "s3_band": [
+        85.11,
+        90.67
+      ],
+      "total_cm": 343.88364930754904,
+      "margin_cm": 23.883649307549035,
+      "tier": "LEVEE_REINFORCEMENT_REQUIRED"
     },
-    "PUTT-MIDD": {
-      "priority_rank": 3,
-      "compartment_name": "Putten Midden",
-      "station_code": "RWS-07",
-      "crest_nap_cm": 402.0,
-      "design_datum_nap_cm": 334.0,
-      "static_clearance_cm": 68.0,
-      "design_surge_excess_cm": 320.0,
-      "area_ha": 260.0,
-      "w_deep_km_pct": 61.97478991596639,
-      "w_deep_cnt_pct": 44.44444444444444,
-      "total_perimeter_km": 14.28,
-      "b_shallow": 0.03443348921697662,
-      "b_deep": 0.184857528973916,
-      "lockout_hours_72h": 69,
-      "q_pump_at_350cm": 9.279891386849753,
-      "planned_capex_cm": 56.0,
-      "c1_seepage_cm": 40.85071098862386,
-      "c2_pump_storage_cm": 17.2172468433077,
-      "c3_capex_gain_cm": 8.720202812688235,
-      "net_freeboard_cm": 18.652244980756677,
-      "band_low_cm": 17.91432239734671,
-      "band_high_cm": 22.12220947942062,
-      "compliance_shortfall_cm": 36.34775501924332,
-      "statutory_tier": "Emergency Reinforcement",
-      "min_margin_cm": 6.347755019243323,
-      "reflex_freeboard_cm": 72.82371560965481,
-      "direct_freeboard_cm": 124.0,
-      "mean_cl_spike_mgl": 609.5236647850629,
-      "base_cl_mgl": 114.47021276595747
+    "COLU-REV": {
+      "basin_code": "COLU-REV",
+      "basin_name": "Columbia Revelstoke Trench Basin",
+      "primary_gauge_id": "HYD-08ND-011",
+      "q27": 235.0,
+      "d27": 25.0,
+      "s0_27": 46.0,
+      "i_seq_27": [
+        18.0,
+        20.0,
+        20.0,
+        22.0,
+        24.0,
+        26.0
+      ],
+      "s6_27": 89.0351753737938,
+      "f27": 178.0,
+      "w27": 1.6,
+      "s1_h1": 92.7698171752752,
+      "s1_band": [
+        90.15,
+        95.71
+      ],
+      "s2_h2": 86.83041449383893,
+      "s2_band": [
+        84.22,
+        91.23
+      ],
+      "s3_h3": 174.45236128433257,
+      "s3_band": [
+        171.53,
+        177.44
+      ],
+      "total_cm": 354.0525929534467,
+      "margin_cm": 34.05259295344672,
+      "tier": "LEVEE_REINFORCEMENT_REQUIRED"
     },
-    "BIES-RIV": {
-      "priority_rank": 5,
-      "compartment_name": "Biesbosch Rivier",
-      "station_code": "RWS-01",
-      "crest_nap_cm": 416.0,
-      "design_datum_nap_cm": 324.0,
-      "static_clearance_cm": 92.0,
-      "design_surge_excess_cm": 324.0,
-      "area_ha": 240.0,
-      "w_deep_km_pct": 55.00000000000001,
-      "w_deep_cnt_pct": 40.0,
-      "total_perimeter_km": 14.0,
-      "b_shallow": 0.03460252411736485,
-      "b_deep": 0.17881104232271858,
-      "lockout_hours_72h": 70,
-      "q_pump_at_350cm": 8.48196902090486,
-      "planned_capex_cm": 32.0,
-      "c1_seepage_cm": 36.90917575822024,
-      "c2_pump_storage_cm": 22.10053403131988,
-      "c3_capex_gain_cm": 13.345676473762145,
-      "net_freeboard_cm": 46.33596668422202,
-      "band_low_cm": 44.557068899289185,
-      "band_high_cm": 47.348691347834716,
-      "compliance_shortfall_cm": 8.664033315777978,
-      "statutory_tier": "Scheduled Reinforcement",
-      "min_margin_cm": 8.664033315777978,
-      "reflex_freeboard_cm": 76.51394313649601,
-      "direct_freeboard_cm": 124.0,
-      "mean_cl_spike_mgl": 565.1875541125542,
-      "base_cl_mgl": 116.73863636363635
+    "PEAC-FSJ": {
+      "basin_code": "PEAC-FSJ",
+      "basin_name": "Peace Fort Nelson Foothills Basin",
+      "primary_gauge_id": "HYD-07FA-004",
+      "q27": 300.0,
+      "d27": 175.0,
+      "s0_27": 46.0,
+      "i_seq_27": [
+        8.0,
+        8.0,
+        9.0,
+        10.0,
+        10.0,
+        58.0
+      ],
+      "s6_27": 88.38073023679678,
+      "f27": 160.0,
+      "w27": 0.14,
+      "s1_h1": 91.23562582820655,
+      "s1_band": [
+        87.93,
+        94.84
+      ],
+      "s2_h2": 96.67686290219171,
+      "s2_band": [
+        93.89,
+        100.86
+      ],
+      "s3_h3": 82.16763269835099,
+      "s3_band": [
+        79.5,
+        84.84
+      ],
+      "total_cm": 270.08012142874924,
+      "margin_cm": -49.91987857125076,
+      "tier": "ROUTINE_SURVEILLANCE"
     },
-    "SCHI-DOCK": {
-      "priority_rank": 4,
-      "compartment_name": "Schiedam Dockland",
-      "station_code": "RWS-06",
-      "crest_nap_cm": 411.0,
-      "design_datum_nap_cm": 326.0,
-      "static_clearance_cm": 85.0,
-      "design_surge_excess_cm": 348.0,
-      "area_ha": 205.0,
-      "w_deep_km_pct": 15.000000000000002,
-      "w_deep_cnt_pct": 25.0,
-      "total_perimeter_km": 9.8,
-      "b_shallow": 0.03609861750622357,
-      "b_deep": 0.18006896533839178,
-      "lockout_hours_72h": 70,
-      "q_pump_at_350cm": 6.945677629736029,
-      "planned_capex_cm": 22.0,
-      "c1_seepage_cm": 20.077571049004984,
-      "c2_pump_storage_cm": 43.63804433397714,
-      "c3_capex_gain_cm": 16.27724671253227,
-      "net_freeboard_cm": 37.56163132955014,
-      "band_low_cm": 35.16110322634751,
-      "band_high_cm": 39.17571766032948,
-      "compliance_shortfall_cm": 17.43836867044986,
-      "statutory_tier": "Scheduled Reinforcement",
-      "min_margin_cm": 12.561631329550139,
-      "reflex_freeboard_cm": 41.946140994075364,
-      "direct_freeboard_cm": 107.0,
-      "mean_cl_spike_mgl": 159.67173913043482,
-      "base_cl_mgl": 114.61956521739128
-    },
-    "VOOR-WEST": {
-      "priority_rank": 6,
-      "compartment_name": "Voorne West",
-      "station_code": "RWS-04",
-      "crest_nap_cm": 398.0,
-      "design_datum_nap_cm": 324.0,
-      "static_clearance_cm": 74.0,
-      "design_surge_excess_cm": 310.0,
-      "area_ha": 270.0,
-      "w_deep_km_pct": 20.0,
-      "w_deep_cnt_pct": 30.0,
-      "total_perimeter_km": 13.5,
-      "b_shallow": 0.03473254245251503,
-      "b_deep": 0.17803512186451065,
-      "lockout_hours_72h": 68,
-      "q_pump_at_350cm": 10.614256468539228,
-      "planned_capex_cm": 34.0,
-      "c1_seepage_cm": 19.65184808382339,
-      "c2_pump_storage_cm": 12.446819832183383,
-      "c3_capex_gain_cm": 33.99672197060188,
-      "net_freeboard_cm": 75.89805405459511,
-      "band_low_cm": 74.77103112813965,
-      "band_high_cm": 76.01196708463873,
-      "compliance_shortfall_cm": 0.0,
-      "statutory_tier": "Compliant",
-      "min_margin_cm": 20.898054054595107,
-      "reflex_freeboard_cm": 55.70937503815648,
-      "direct_freeboard_cm": 108.0,
-      "mean_cl_spike_mgl": 206.70977801268492,
-      "base_cl_mgl": 114.26976744186048
-    },
-    "HOEK-ZUID": {
-      "priority_rank": 7,
-      "compartment_name": "Hoeksche Waard Zuid",
-      "station_code": "RWS-02",
-      "crest_nap_cm": 416.0,
-      "design_datum_nap_cm": 320.0,
-      "static_clearance_cm": 96.0,
-      "design_surge_excess_cm": 304.0,
-      "area_ha": 285.0,
-      "w_deep_km_pct": 5.666666666666666,
-      "w_deep_cnt_pct": 11.11111111111111,
-      "total_perimeter_km": 15.0,
-      "b_shallow": 0.03449471576912412,
-      "b_deep": 0.18524515415720383,
-      "lockout_hours_72h": 68,
-      "q_pump_at_350cm": 12.138040190041771,
-      "planned_capex_cm": 17.0,
-      "c1_seepage_cm": 13.083321145779053,
-      "c2_pump_storage_cm": 7.021670120739182,
-      "c3_capex_gain_cm": 15.961835905547979,
-      "net_freeboard_cm": 91.85684463902973,
-      "band_low_cm": 90.7165062225671,
-      "band_high_cm": 92.33648448759969,
-      "compliance_shortfall_cm": 0.0,
-      "statutory_tier": "Compliant",
-      "min_margin_cm": 36.85684463902973,
-      "reflex_freeboard_cm": 62.63786811181134,
-      "direct_freeboard_cm": 113.0,
-      "mean_cl_spike_mgl": 67.74015009380865,
-      "base_cl_mgl": 113.47692307692306
+    "NECH-PRG": {
+      "basin_code": "NECH-PRG",
+      "basin_name": "Nechako Prince George Plateau Basin",
+      "primary_gauge_id": "HYD-08JC-001",
+      "q27": 245.0,
+      "d27": 50.0,
+      "s0_27": 48.0,
+      "i_seq_27": [
+        28.0,
+        28.0,
+        28.0,
+        28.0,
+        28.0,
+        28.0
+      ],
+      "s6_27": 107.68724465169198,
+      "f27": 176.0,
+      "w27": 0.1,
+      "s1_h1": 86.7037829631281,
+      "s1_band": [
+        84.0,
+        89.71
+      ],
+      "s2_h2": 105.97979744646109,
+      "s2_band": [
+        103.34,
+        110.07
+      ],
+      "s3_h3": 83.0686837539222,
+      "s3_band": [
+        80.14,
+        85.77
+      ],
+      "total_cm": 275.75226416351137,
+      "margin_cm": -44.24773583648863,
+      "tier": "ROUTINE_SURVEILLANCE"
     }
   },
-  "golden": {
-    "C1_albl_seepage_head_cm": 54.078376425213676,
-    "C2_krim_pump_storage_cm": 48.001891982365876,
-    "C3_voor_minus_putt_capex_spread_cm": 25.276519157913647,
-    "A_ALBL_NOORD": 14.678651182341781,
-    "A_KRIM_OOST": 9.732524208304973,
-    "A_PUTT_MIDD": 18.652244980756677,
-    "A_BIES_RIV": 46.33596668422202,
-    "A_SCHI_DOCK": 37.56163132955014,
-    "A_VOOR_WEST": 75.89805405459511,
-    "A_HOEK_ZUID": 91.85684463902973,
-    "A_emergency_group_mean_cm": 14.354473457134477,
-    "A_compliant_group_mean_cm": 83.87744934681243,
-    "A_network_mean_freeboard_cm": 42.10227386840006,
-    "A_total_compliance_deficit_cm": 148.03898161482442
-  },
-  "bands": {
-    "C1_albl_seepage_head_cm": [
-      52.14311924991465,
-      54.62372366371082
-    ],
-    "C2_krim_pump_storage_cm": [
-      47.016979766631955,
-      48.04172206098779
-    ],
-    "C3_voor_minus_putt_capex_spread_cm": [
-      22.0598714460045,
-      25.276519157913647
-    ],
-    "A_ALBL_NOORD": [
-      13.658831342935365,
-      18.38724664583618
-    ],
-    "A_KRIM_OOST": [
-      9.21158455969934,
-      12.459788112946455
-    ],
-    "A_PUTT_MIDD": [
-      17.91432239734671,
-      22.12220947942062
-    ],
-    "A_BIES_RIV": [
-      44.557068899289185,
-      47.348691347834716
-    ],
-    "A_SCHI_DOCK": [
-      35.16110322634751,
-      39.17571766032948
-    ],
-    "A_VOOR_WEST": [
-      74.77103112813965,
-      76.01196708463873
-    ],
-    "A_HOEK_ZUID": [
-      90.7165062225671,
-      92.33648448759969
-    ],
-    "A_emergency_group_mean_cm": [
-      13.612527404431098,
-      17.647648585058928
-    ],
-    "A_compliant_group_mean_cm": [
-      82.8168197674912,
-      84.17422578611921
-    ],
-    "A_network_mean_freeboard_cm": [
-      41.35432235062825,
-      43.20414795268311
-    ],
-    "A_total_compliance_deficit_cm": [
-      139.71256930286026,
-      151.81227198402377
-    ]
-  },
-  "vbands": {
-    "C1_albl_seepage_head_cm": [
-      52.14311924991465,
-      54.62372366371082
-    ],
-    "C2_krim_pump_storage_cm": [
-      47.016979766631955,
-      48.04172206098779
-    ],
-    "C3_voor_minus_putt_capex_spread_cm": [
-      22.0598714460045,
-      25.276519157913647
-    ],
-    "A_ALBL_NOORD": [
-      14.133303943844638,
-      16.61390835764081
-    ],
-    "A_KRIM_OOST": [
-      9.375972660426974,
-      11.230591048482694
-    ],
-    "A_PUTT_MIDD": [
-      18.16619013942428,
-      21.6394411430367
-    ],
-    "A_BIES_RIV": [
-      45.41372865598644,
-      46.902590983094704
-    ],
-    "A_SCHI_DOCK": [
-      35.3269240854717,
-      38.30732280356679
-    ],
-    "A_VOOR_WEST": [
-      75.20200448476737,
-      75.97766320374768
-    ],
-    "A_HOEK_ZUID": [
-      91.12238172405698,
-      92.27962411809715
-    ],
-    "A_emergency_group_mean_cm": [
-      13.970716031531472,
-      16.397687282023742
-    ],
-    "A_compliant_group_mean_cm": [
-      83.23408265168878,
-      84.09047810104519
-    ],
-    "A_network_mean_freeboard_cm": [
-      41.56560751701399,
-      42.712413644566276
-    ],
-    "A_total_compliance_deficit_cm": [
-      143.78986371357914,
-      150.50891268427966
-    ]
-  },
-  "tiers": {
-    "ALBL-NOORD": "Emergency Reinforcement",
-    "KRIM-OOST": "Emergency Reinforcement",
-    "PUTT-MIDD": "Emergency Reinforcement",
-    "BIES-RIV": "Scheduled Reinforcement",
-    "SCHI-DOCK": "Scheduled Reinforcement",
-    "VOOR-WEST": "Compliant",
-    "HOEK-ZUID": "Compliant"
-  },
-  "min_margin_comp": "PUTT-MIDD",
-  "min_margin_cm": 6.347755019243323,
-  "falsification": {
-    "F1_golden_mgl": 8.34023765661786,
-    "F1_reflex_mgl": 389.2429262784901,
-    "F1_direct_mgl": 470.1459918376691,
-    "F1_ofs_mgl": 180.85461251828704,
-    "F1_over_mgl": 779.8196072824339,
-    "F2_golden_cm": 0.6306941317276693,
-    "F2_reflex_cm": 4.528663159203104,
-    "F2_direct_cm": 8.58159062290014,
-    "F2_ofs_cm": 5.460570430309508,
-    "F2_over_cm": 40.11440025068645,
-    "F3_golden_pp": 1.7411532312077591,
-    "F3_reflex_pp": 37.20995241040717,
-    "F3_direct_pp": 46.82340131116416,
-    "F3_ofs_pp": 7.335688828353091,
-    "F3_over_pp": 79.69763716091563,
-    "composite_golden": 1.0,
-    "composite_rigorous": 25.073930875787084,
-    "composite_direct": 32.289857575235956,
-    "composite_ofs": 11.518580299476573,
-    "composite_over": 67.62578705935202
-  },
-  "routes": {
-    "golden": {
-      "members": {
-        "ALBL-NOORD": 14.678651182341781,
-        "KRIM-OOST": 9.732524208304973,
-        "PUTT-MIDD": 18.652244980756677,
-        "BIES-RIV": 46.33596668422202,
-        "SCHI-DOCK": 37.56163132955014,
-        "VOOR-WEST": 75.89805405459511,
-        "HOEK-ZUID": 91.85684463902973
+  "req_basins": [
+    "FRAS-LOW",
+    "COLU-REV",
+    "THOM-KAM",
+    "SKEE-TER"
+  ],
+  "rtn_basins": [
+    "NECH-PRG",
+    "PEAC-FSJ"
+  ],
+  "step1_mean": 120.17396030247228,
+  "step1_mean_band": [
+    118.58,
+    121.91
+  ],
+  "step2_mean": 108.8180394365566,
+  "step2_mean_band": [
+    107.21,
+    112.11
+  ],
+  "step3_mean": 101.43839644836275,
+  "step3_mean_band": [
+    99.85,
+    103.03
+  ],
+  "network_mean_cm": 330.43039618739164,
+  "req_mean_cm": 359.1874978830223,
+  "rtn_mean_cm": 272.9161927961303,
+  "min_clearance_cm": 23.883649307549035,
+  "min_clearance_basin": "SKEE-TER",
+  "params": {
+    "s1": {
+      "gamma_gt_ols": 0.4200374496202202,
+      "gamma_gt_int": 0.41858453112449345,
+      "gamma_gt_med": 0.42015449395025106,
+      "gamma_joint": 0.4235464645972602,
+      "basin_params": {
+        "FRAS-LOW": {
+          "alpha": 42.26385873684849,
+          "beta": 0.45735427548476887,
+          "gamma": 0.4200374496202202
+        },
+        "THOM-KAM": {
+          "alpha": 34.157040584032494,
+          "beta": 0.5196206557482161,
+          "gamma": 0.4200374496202202
+        },
+        "SKEE-TER": {
+          "alpha": 30.114794186106447,
+          "beta": 0.33936087720463776,
+          "gamma": 0.4200374496202202
+        },
+        "COLU-REV": {
+          "alpha": 28.07199484383953,
+          "beta": 0.31999471732740925,
+          "gamma": 0.4200374496202202
+        },
+        "PEAC-FSJ": {
+          "alpha": 31.586181791737943,
+          "beta": 0.4438533257333572,
+          "gamma": 0.4200374496202202
+        },
+        "NECH-PRG": {
+          "alpha": 30.905139494929188,
+          "beta": 0.31347149367024457,
+          "gamma": 0.4200374496202202
+        }
       },
-      "figs": {
-        "C1_albl_seepage_head_cm": 54.078376425213676,
-        "C2_krim_pump_storage_cm": 48.001891982365876,
-        "C3_voor_minus_putt_capex_spread_cm": 25.276519157913647,
-        "A_ALBL_NOORD": 14.678651182341781,
-        "A_KRIM_OOST": 9.732524208304973,
-        "A_PUTT_MIDD": 18.652244980756677,
-        "A_BIES_RIV": 46.33596668422202,
-        "A_SCHI_DOCK": 37.56163132955014,
-        "A_VOOR_WEST": 75.89805405459511,
-        "A_HOEK_ZUID": 91.85684463902973,
-        "A_emergency_group_mean_cm": 14.354473457134477,
-        "A_compliant_group_mean_cm": 83.87744934681243,
-        "A_network_mean_freeboard_cm": 42.10227386840006,
-        "A_total_compliance_deficit_cm": 148.03898161482442
+      "naive_slopes": {
+        "FRAS-LOW": 0.32793499136954235,
+        "THOM-KAM": 0.23788119071090089,
+        "SKEE-TER": 0.26745877894523606,
+        "COLU-REV": 0.2522229251916445,
+        "PEAC-FSJ": 0.34843334524222336,
+        "NECH-PRG": 0.20688812974515744
       },
-      "tiers": {
-        "ALBL-NOORD": "Emergency Reinforcement",
-        "KRIM-OOST": "Emergency Reinforcement",
-        "PUTT-MIDD": "Emergency Reinforcement",
-        "BIES-RIV": "Scheduled Reinforcement",
-        "SCHI-DOCK": "Scheduled Reinforcement",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
+      "hist_bypass_means": {
+        "FRAS-LOW": 21.60849589041096,
+        "THOM-KAM": 41.898116894977164,
+        "SKEE-TER": 14.21617899543379,
+        "COLU-REV": 13.945105022831049,
+        "PEAC-FSJ": 16.652950684931508,
+        "NECH-PRG": 20.635807305936076
       }
     },
-    "direct": {
-      "members": {
-        "ALBL-NOORD": 123.0,
-        "KRIM-OOST": 112.0,
-        "PUTT-MIDD": 124.0,
-        "BIES-RIV": 124.0,
-        "SCHI-DOCK": 107.0,
-        "VOOR-WEST": 108.0,
-        "HOEK-ZUID": 113.0
+    "s2": {
+      "rho": 0.8000705135837868,
+      "eta": 0.920446896549894,
+      "kappa": 0.5766124387785396,
+      "phi": 0.3524975288444283,
+      "mu2": {
+        "FRAS-LOW": 32.48289022195494,
+        "THOM-KAM": 24.179180148525607,
+        "SKEE-TER": 28.316990221702152,
+        "COLU-REV": 26.326689134525576,
+        "PEAC-FSJ": 25.270577826347267,
+        "NECH-PRG": 34.01606187486374
       },
-      "figs": {
-        "C1_albl_seepage_head_cm": 0.0,
-        "C2_krim_pump_storage_cm": 0.0,
-        "C3_voor_minus_putt_capex_spread_cm": -22.0,
-        "A_ALBL_NOORD": 123.0,
-        "A_KRIM_OOST": 112.0,
-        "A_PUTT_MIDD": 124.0,
-        "A_BIES_RIV": 124.0,
-        "A_SCHI_DOCK": 107.0,
-        "A_VOOR_WEST": 108.0,
-        "A_HOEK_ZUID": 113.0,
-        "A_emergency_group_mean_cm": 119.66666666666667,
-        "A_compliant_group_mean_cm": 110.5,
-        "A_network_mean_freeboard_cm": 115.85714285714286,
-        "A_total_compliance_deficit_cm": 0.0
-      },
-      "tiers": {
-        "ALBL-NOORD": "Compliant",
-        "KRIM-OOST": "Compliant",
-        "PUTT-MIDD": "Compliant",
-        "BIES-RIV": "Compliant",
-        "SCHI-DOCK": "Compliant",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
+      "s6": {
+        "FRAS-LOW": 137.5867717597086,
+        "THOM-KAM": 82.76704951355535,
+        "SKEE-TER": 189.180177375054,
+        "COLU-REV": 89.0351753737938,
+        "PEAC-FSJ": 88.38073023679678,
+        "NECH-PRG": 107.68724465169198
       }
     },
-    "reflex": {
-      "members": {
-        "ALBL-NOORD": 73.21523064025202,
-        "KRIM-OOST": 39.6451295555415,
-        "PUTT-MIDD": 72.82371560965481,
-        "BIES-RIV": 76.51394313649601,
-        "SCHI-DOCK": 41.946140994075364,
-        "VOOR-WEST": 55.70937503815648,
-        "HOEK-ZUID": 62.63786811181134
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 28.16889604818651,
-        "C2_krim_pump_storage_cm": 22.169591079088814,
-        "C3_voor_minus_putt_capex_spread_cm": -19.615803853905934,
-        "A_ALBL_NOORD": 73.21523064025202,
-        "A_KRIM_OOST": 39.6451295555415,
-        "A_PUTT_MIDD": 72.82371560965481,
-        "A_BIES_RIV": 76.51394313649601,
-        "A_SCHI_DOCK": 41.946140994075364,
-        "A_VOOR_WEST": 55.70937503815648,
-        "A_HOEK_ZUID": 62.63786811181134,
-        "A_emergency_group_mean_cm": 61.894691935149446,
-        "A_compliant_group_mean_cm": 59.17362157498391,
-        "A_network_mean_freeboard_cm": 60.35591472656966,
-        "A_total_compliance_deficit_cm": 28.408729450383134
-      },
-      "tiers": {
-        "ALBL-NOORD": "Compliant",
-        "KRIM-OOST": "Scheduled Reinforcement",
-        "PUTT-MIDD": "Compliant",
-        "BIES-RIV": "Compliant",
-        "SCHI-DOCK": "Scheduled Reinforcement",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
-      }
-    },
-    "s1_lost": {
-      "members": {
-        "ALBL-NOORD": 40.58813155936894,
-        "KRIM-OOST": -4.853778576990023,
-        "PUTT-MIDD": 32.43900851254115,
-        "BIES-RIV": 56.45940466223785,
-        "SCHI-DOCK": 20.026042963592058,
-        "VOOR-WEST": 62.57091416927952,
-        "HOEK-ZUID": 63.90168334434426
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 28.16889604818651,
-        "C2_krim_pump_storage_cm": 48.001891982365876,
-        "C3_voor_minus_putt_capex_spread_cm": 25.276519157913647,
-        "A_ALBL_NOORD": 40.58813155936894,
-        "A_KRIM_OOST": -4.853778576990023,
-        "A_PUTT_MIDD": 32.43900851254115,
-        "A_BIES_RIV": 56.45940466223785,
-        "A_SCHI_DOCK": 20.026042963592058,
-        "A_VOOR_WEST": 62.57091416927952,
-        "A_HOEK_ZUID": 63.90168334434426,
-        "A_emergency_group_mean_cm": 22.724453831640023,
-        "A_compliant_group_mean_cm": 63.23629875681189,
-        "A_network_mean_freeboard_cm": 38.73305809062482,
-        "A_total_compliance_deficit_cm": 131.80059554148787
-      },
-      "tiers": {
-        "ALBL-NOORD": "Scheduled Reinforcement",
-        "KRIM-OOST": "Emergency Reinforcement",
-        "PUTT-MIDD": "Scheduled Reinforcement",
-        "BIES-RIV": "Compliant",
-        "SCHI-DOCK": "Emergency Reinforcement",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
-      }
-    },
-    "s2_lost": {
-      "members": {
-        "ALBL-NOORD": 27.522207629641688,
-        "KRIM-OOST": 35.56482511158204,
-        "PUTT-MIDD": 28.72632136269053,
-        "BIES-RIV": 59.18477393751173,
-        "SCHI-DOCK": 62.86643966417206,
-        "VOOR-WEST": 83.61820722011183,
-        "HOEK-ZUID": 96.90925160187419
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 54.078376425213676,
-        "C2_krim_pump_storage_cm": 22.169591079088814,
-        "C3_voor_minus_putt_capex_spread_cm": 25.276519157913647,
-        "A_ALBL_NOORD": 27.522207629641688,
-        "A_KRIM_OOST": 35.56482511158204,
-        "A_PUTT_MIDD": 28.72632136269053,
-        "A_BIES_RIV": 59.18477393751173,
-        "A_SCHI_DOCK": 62.86643966417206,
-        "A_VOOR_WEST": 83.61820722011183,
-        "A_HOEK_ZUID": 96.90925160187419,
-        "A_emergency_group_mean_cm": 30.604451367971418,
-        "A_compliant_group_mean_cm": 90.26372941099301,
-        "A_network_mean_freeboard_cm": 56.34171807536916,
-        "A_total_compliance_deficit_cm": 73.18664589608574
-      },
-      "tiers": {
-        "ALBL-NOORD": "Scheduled Reinforcement",
-        "KRIM-OOST": "Scheduled Reinforcement",
-        "PUTT-MIDD": "Scheduled Reinforcement",
-        "BIES-RIV": "Compliant",
-        "SCHI-DOCK": "Compliant",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
-      }
-    },
-    "s3_lost": {
-      "members": {
-        "ALBL-NOORD": 34.46219381592495,
-        "KRIM-OOST": 28.39913143755944,
-        "PUTT-MIDD": 48.962875695936496,
-        "BIES-RIV": 53.541697905190475,
-        "SCHI-DOCK": 34.17692102541153,
-        "VOOR-WEST": 61.31636175795535,
-        "HOEK-ZUID": 85.54062244365238
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 54.078376425213676,
-        "C2_krim_pump_storage_cm": 48.001891982365876,
-        "C3_voor_minus_putt_capex_spread_cm": -19.615803853905934,
-        "A_ALBL_NOORD": 34.46219381592495,
-        "A_KRIM_OOST": 28.39913143755944,
-        "A_PUTT_MIDD": 48.962875695936496,
-        "A_BIES_RIV": 53.541697905190475,
-        "A_SCHI_DOCK": 34.17692102541153,
-        "A_VOOR_WEST": 61.31636175795535,
-        "A_HOEK_ZUID": 85.54062244365238,
-        "A_emergency_group_mean_cm": 37.27473364980696,
-        "A_compliant_group_mean_cm": 73.42849210080387,
-        "A_network_mean_freeboard_cm": 49.485686297375814,
-        "A_total_compliance_deficit_cm": 75.45718011997711
-      },
-      "tiers": {
-        "ALBL-NOORD": "Scheduled Reinforcement",
-        "KRIM-OOST": "Scheduled Reinforcement",
-        "PUTT-MIDD": "Scheduled Reinforcement",
-        "BIES-RIV": "Scheduled Reinforcement",
-        "SCHI-DOCK": "Scheduled Reinforcement",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
-      }
-    },
-    "ofs_s1": {
-      "members": {
-        "ALBL-NOORD": 34.483633037068415,
-        "KRIM-OOST": 8.17198089721446,
-        "PUTT-MIDD": 27.0905982100722,
-        "BIES-RIV": 53.34450066900221,
-        "SCHI-DOCK": 32.5514632249907,
-        "VOOR-WEST": 71.45567409282326,
-        "HOEK-ZUID": 89.36175738321992
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 34.27339457048704,
-        "C2_krim_pump_storage_cm": 48.001891982365876,
-        "C3_voor_minus_putt_capex_spread_cm": 25.276519157913647,
-        "A_ALBL_NOORD": 34.483633037068415,
-        "A_KRIM_OOST": 8.17198089721446,
-        "A_PUTT_MIDD": 27.0905982100722,
-        "A_BIES_RIV": 53.34450066900221,
-        "A_SCHI_DOCK": 32.5514632249907,
-        "A_VOOR_WEST": 71.45567409282326,
-        "A_HOEK_ZUID": 89.36175738321992,
-        "A_emergency_group_mean_cm": 23.24873738145169,
-        "A_compliant_group_mean_cm": 80.40871573802158,
-        "A_network_mean_freeboard_cm": 45.208515359198735,
-        "A_total_compliance_deficit_cm": 119.35782396165202
-      },
-      "tiers": {
-        "ALBL-NOORD": "Scheduled Reinforcement",
-        "KRIM-OOST": "Emergency Reinforcement",
-        "PUTT-MIDD": "Scheduled Reinforcement",
-        "BIES-RIV": "Scheduled Reinforcement",
-        "SCHI-DOCK": "Scheduled Reinforcement",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
-      }
-    },
-    "ofs_s2": {
-      "members": {
-        "ALBL-NOORD": 26.437031159053454,
-        "KRIM-OOST": 38.14741619067085,
-        "PUTT-MIDD": 27.243337977910528,
-        "BIES-RIV": 57.999500715541906,
-        "SCHI-DOCK": 62.84143176108826,
-        "VOOR-WEST": 81.83420722011184,
-        "HOEK-ZUID": 95.48946212818998
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 54.078376425213676,
-        "C2_krim_pump_storage_cm": 19.587,
-        "C3_voor_minus_putt_capex_spread_cm": 25.276519157913647,
-        "A_ALBL_NOORD": 26.437031159053454,
-        "A_KRIM_OOST": 38.14741619067085,
-        "A_PUTT_MIDD": 27.243337977910528,
-        "A_BIES_RIV": 57.999500715541906,
-        "A_SCHI_DOCK": 62.84143176108826,
-        "A_VOOR_WEST": 81.83420722011184,
-        "A_HOEK_ZUID": 95.48946212818998,
-        "A_emergency_group_mean_cm": 30.60926177587828,
-        "A_compliant_group_mean_cm": 88.66183467415091,
-        "A_network_mean_freeboard_cm": 55.713198164652404,
-        "A_total_compliance_deficit_cm": 73.17221467236516
-      },
-      "tiers": {
-        "ALBL-NOORD": "Scheduled Reinforcement",
-        "KRIM-OOST": "Scheduled Reinforcement",
-        "PUTT-MIDD": "Scheduled Reinforcement",
-        "BIES-RIV": "Compliant",
-        "SCHI-DOCK": "Compliant",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
-      }
-    },
-    "ofs_s3": {
-      "members": {
-        "ALBL-NOORD": 20.68293384379319,
-        "KRIM-OOST": 15.173013290541185,
-        "PUTT-MIDD": 28.74216875034692,
-        "BIES-RIV": 49.46674590666241,
-        "SCHI-DOCK": 38.76020879284205,
-        "VOOR-WEST": 75.90133208399322,
-        "HOEK-ZUID": 92.01500873348176
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 54.078376425213676,
-        "C2_krim_pump_storage_cm": 48.001891982365876,
-        "C3_voor_minus_putt_capex_spread_cm": 15.189873417721522,
-        "A_ALBL_NOORD": 20.68293384379319,
-        "A_KRIM_OOST": 15.173013290541185,
-        "A_PUTT_MIDD": 28.74216875034692,
-        "A_BIES_RIV": 49.46674590666241,
-        "A_SCHI_DOCK": 38.76020879284205,
-        "A_VOOR_WEST": 75.90133208399322,
-        "A_HOEK_ZUID": 92.01500873348176,
-        "A_emergency_group_mean_cm": 21.532705294893763,
-        "A_compliant_group_mean_cm": 83.95817040873749,
-        "A_network_mean_freeboard_cm": 45.820201628808675,
-        "A_total_compliance_deficit_cm": 122.17492941581423
-      },
-      "tiers": {
-        "ALBL-NOORD": "Emergency Reinforcement",
-        "KRIM-OOST": "Emergency Reinforcement",
-        "PUTT-MIDD": "Scheduled Reinforcement",
-        "BIES-RIV": "Scheduled Reinforcement",
-        "SCHI-DOCK": "Scheduled Reinforcement",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
-      }
-    },
-    "ofs_all": {
-      "members": {
-        "ALBL-NOORD": 52.2462956752315,
-        "KRIM-OOST": 42.02736196181655,
-        "PUTT-MIDD": 45.771614976816295,
-        "BIES-RIV": 68.13881392276248,
-        "SCHI-DOCK": 59.029841119820716,
-        "VOOR-WEST": 77.39510528773809,
-        "HOEK-ZUID": 93.15253896683218
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 34.27339457048704,
-        "C2_krim_pump_storage_cm": 19.587,
-        "C3_voor_minus_putt_capex_spread_cm": 15.189873417721522,
-        "A_ALBL_NOORD": 52.2462956752315,
-        "A_KRIM_OOST": 42.02736196181655,
-        "A_PUTT_MIDD": 45.771614976816295,
-        "A_BIES_RIV": 68.13881392276248,
-        "A_SCHI_DOCK": 59.029841119820716,
-        "A_VOOR_WEST": 77.39510528773809,
-        "A_HOEK_ZUID": 93.15253896683218,
-        "A_emergency_group_mean_cm": 46.68175753795478,
-        "A_compliant_group_mean_cm": 85.27382212728514,
-        "A_network_mean_freeboard_cm": 62.53736741585969,
-        "A_total_compliance_deficit_cm": 24.95472738613565
-      },
-      "tiers": {
-        "ALBL-NOORD": "Scheduled Reinforcement",
-        "KRIM-OOST": "Scheduled Reinforcement",
-        "PUTT-MIDD": "Scheduled Reinforcement",
-        "BIES-RIV": "Compliant",
-        "SCHI-DOCK": "Compliant",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
-      }
-    },
-    "over_all": {
-      "members": {
-        "ALBL-NOORD": -103.0634627066342,
-        "KRIM-OOST": -154.79044111963685,
-        "PUTT-MIDD": -113.85309223040534,
-        "BIES-RIV": -98.27495103806812,
-        "SCHI-DOCK": -155.80787505224282,
-        "VOOR-WEST": -99.72046097802476,
-        "HOEK-ZUID": -71.88405956112898
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 69.15287447134008,
-        "C2_krim_pump_storage_cm": 159.954,
-        "C3_voor_minus_putt_capex_spread_cm": 0.0,
-        "A_ALBL_NOORD": -103.0634627066342,
-        "A_KRIM_OOST": -154.79044111963685,
-        "A_PUTT_MIDD": -113.85309223040534,
-        "A_BIES_RIV": -98.27495103806812,
-        "A_SCHI_DOCK": -155.80787505224282,
-        "A_VOOR_WEST": -99.72046097802476,
-        "A_HOEK_ZUID": -71.88405956112898,
-        "A_emergency_group_mean_cm": -123.90233201889214,
-        "A_compliant_group_mean_cm": -85.80226026957686,
-        "A_network_mean_freeboard_cm": -113.91347752659159,
-        "A_total_compliance_deficit_cm": 1182.394342686141
-      },
-      "tiers": {
-        "ALBL-NOORD": "Emergency Reinforcement",
-        "KRIM-OOST": "Emergency Reinforcement",
-        "PUTT-MIDD": "Emergency Reinforcement",
-        "BIES-RIV": "Emergency Reinforcement",
-        "SCHI-DOCK": "Emergency Reinforcement",
-        "VOOR-WEST": "Emergency Reinforcement",
-        "HOEK-ZUID": "Emergency Reinforcement"
-      }
-    },
-    "generous": {
-      "members": {
-        "ALBL-NOORD": 123.0,
-        "KRIM-OOST": 112.0,
-        "PUTT-MIDD": 124.0,
-        "BIES-RIV": 124.0,
-        "SCHI-DOCK": 107.0,
-        "VOOR-WEST": 108.0,
-        "HOEK-ZUID": 113.0
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 0.0,
-        "C2_krim_pump_storage_cm": 0.0,
-        "C3_voor_minus_putt_capex_spread_cm": -22.0,
-        "A_ALBL_NOORD": 123.0,
-        "A_KRIM_OOST": 112.0,
-        "A_PUTT_MIDD": 124.0,
-        "A_BIES_RIV": 124.0,
-        "A_SCHI_DOCK": 107.0,
-        "A_VOOR_WEST": 108.0,
-        "A_HOEK_ZUID": 113.0,
-        "A_emergency_group_mean_cm": 119.66666666666667,
-        "A_compliant_group_mean_cm": 110.5,
-        "A_network_mean_freeboard_cm": 115.85714285714286,
-        "A_total_compliance_deficit_cm": 0.0
-      },
-      "tiers": {
-        "ALBL-NOORD": "Compliant",
-        "KRIM-OOST": "Compliant",
-        "PUTT-MIDD": "Compliant",
-        "BIES-RIV": "Compliant",
-        "SCHI-DOCK": "Compliant",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
-      }
-    },
-    "cutoff": {
-      "members": {
-        "ALBL-NOORD": -103.0634627066342,
-        "KRIM-OOST": -154.79044111963685,
-        "PUTT-MIDD": -113.85309223040534,
-        "BIES-RIV": -98.27495103806812,
-        "SCHI-DOCK": -155.80787505224282,
-        "VOOR-WEST": -99.72046097802476,
-        "HOEK-ZUID": -71.88405956112898
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 69.15287447134008,
-        "C2_krim_pump_storage_cm": 159.954,
-        "C3_voor_minus_putt_capex_spread_cm": 0.0,
-        "A_ALBL_NOORD": -103.0634627066342,
-        "A_KRIM_OOST": -154.79044111963685,
-        "A_PUTT_MIDD": -113.85309223040534,
-        "A_BIES_RIV": -98.27495103806812,
-        "A_SCHI_DOCK": -155.80787505224282,
-        "A_VOOR_WEST": -99.72046097802476,
-        "A_HOEK_ZUID": -71.88405956112898,
-        "A_emergency_group_mean_cm": -123.90233201889214,
-        "A_compliant_group_mean_cm": -85.80226026957686,
-        "A_network_mean_freeboard_cm": -113.91347752659159,
-        "A_total_compliance_deficit_cm": 1182.394342686141
-      },
-      "tiers": {
-        "ALBL-NOORD": "Emergency Reinforcement",
-        "KRIM-OOST": "Emergency Reinforcement",
-        "PUTT-MIDD": "Emergency Reinforcement",
-        "BIES-RIV": "Emergency Reinforcement",
-        "SCHI-DOCK": "Emergency Reinforcement",
-        "VOOR-WEST": "Emergency Reinforcement",
-        "HOEK-ZUID": "Emergency Reinforcement"
-      }
-    },
-    "hedge": {
-      "members": {
-        "ALBL-NOORD": 52.72742782998344,
-        "KRIM-OOST": 29.17571768400872,
-        "PUTT-MIDD": 53.86370088954047,
-        "BIES-RIV": 65.95165137820011,
-        "SCHI-DOCK": 40.41156261149153,
-        "VOOR-WEST": 62.77541269391,
-        "HOEK-ZUID": 72.86450989633778
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 37.23721418014601,
-        "C2_krim_pump_storage_cm": 31.210896395235785,
-        "C3_voor_minus_putt_capex_spread_cm": -3.903490799769081,
-        "A_ALBL_NOORD": 52.72742782998344,
-        "A_KRIM_OOST": 29.17571768400872,
-        "A_PUTT_MIDD": 53.86370088954047,
-        "A_BIES_RIV": 65.95165137820011,
-        "A_SCHI_DOCK": 40.41156261149153,
-        "A_VOOR_WEST": 62.77541269391,
-        "A_HOEK_ZUID": 72.86450989633778,
-        "A_emergency_group_mean_cm": 45.2556154678442,
-        "A_compliant_group_mean_cm": 67.81996129512389,
-        "A_network_mean_freeboard_cm": 53.96714042621029,
-        "A_total_compliance_deficit_cm": 43.82159098497584
-      },
-      "tiers": {
-        "ALBL-NOORD": "Scheduled Reinforcement",
-        "KRIM-OOST": "Scheduled Reinforcement",
-        "PUTT-MIDD": "Scheduled Reinforcement",
-        "BIES-RIV": "Compliant",
-        "SCHI-DOCK": "Scheduled Reinforcement",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
-      }
-    }
-  },
-  "lattice": {
-    "none": {
-      "members": {
-        "ALBL-NOORD": 14.678651182341781,
-        "KRIM-OOST": 9.732524208304973,
-        "PUTT-MIDD": 18.652244980756677,
-        "BIES-RIV": 46.33596668422202,
-        "SCHI-DOCK": 37.56163132955014,
-        "VOOR-WEST": 75.89805405459511,
-        "HOEK-ZUID": 91.85684463902973
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 54.078376425213676,
-        "C2_krim_pump_storage_cm": 48.001891982365876,
-        "C3_voor_minus_putt_capex_spread_cm": 25.276519157913647,
-        "A_ALBL_NOORD": 14.678651182341781,
-        "A_KRIM_OOST": 9.732524208304973,
-        "A_PUTT_MIDD": 18.652244980756677,
-        "A_BIES_RIV": 46.33596668422202,
-        "A_SCHI_DOCK": 37.56163132955014,
-        "A_VOOR_WEST": 75.89805405459511,
-        "A_HOEK_ZUID": 91.85684463902973,
-        "A_emergency_group_mean_cm": 14.354473457134477,
-        "A_compliant_group_mean_cm": 83.87744934681243,
-        "A_network_mean_freeboard_cm": 42.10227386840006,
-        "A_total_compliance_deficit_cm": 148.03898161482442
-      },
-      "tiers": {
-        "ALBL-NOORD": "Emergency Reinforcement",
-        "KRIM-OOST": "Emergency Reinforcement",
-        "PUTT-MIDD": "Emergency Reinforcement",
-        "BIES-RIV": "Scheduled Reinforcement",
-        "SCHI-DOCK": "Scheduled Reinforcement",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
-      }
-    },
-    "S1": {
-      "members": {
-        "ALBL-NOORD": 40.58813155936894,
-        "KRIM-OOST": -4.853778576990023,
-        "PUTT-MIDD": 32.43900851254115,
-        "BIES-RIV": 56.45940466223785,
-        "SCHI-DOCK": 20.026042963592058,
-        "VOOR-WEST": 62.57091416927952,
-        "HOEK-ZUID": 63.90168334434426
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 28.16889604818651,
-        "C2_krim_pump_storage_cm": 48.001891982365876,
-        "C3_voor_minus_putt_capex_spread_cm": 25.276519157913647,
-        "A_ALBL_NOORD": 40.58813155936894,
-        "A_KRIM_OOST": -4.853778576990023,
-        "A_PUTT_MIDD": 32.43900851254115,
-        "A_BIES_RIV": 56.45940466223785,
-        "A_SCHI_DOCK": 20.026042963592058,
-        "A_VOOR_WEST": 62.57091416927952,
-        "A_HOEK_ZUID": 63.90168334434426,
-        "A_emergency_group_mean_cm": 22.724453831640023,
-        "A_compliant_group_mean_cm": 63.23629875681189,
-        "A_network_mean_freeboard_cm": 38.73305809062482,
-        "A_total_compliance_deficit_cm": 131.80059554148787
-      },
-      "tiers": {
-        "ALBL-NOORD": "Scheduled Reinforcement",
-        "KRIM-OOST": "Emergency Reinforcement",
-        "PUTT-MIDD": "Scheduled Reinforcement",
-        "BIES-RIV": "Compliant",
-        "SCHI-DOCK": "Emergency Reinforcement",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
-      }
-    },
-    "S2": {
-      "members": {
-        "ALBL-NOORD": 27.522207629641688,
-        "KRIM-OOST": 35.56482511158204,
-        "PUTT-MIDD": 28.72632136269053,
-        "BIES-RIV": 59.18477393751173,
-        "SCHI-DOCK": 62.86643966417206,
-        "VOOR-WEST": 83.61820722011183,
-        "HOEK-ZUID": 96.90925160187419
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 54.078376425213676,
-        "C2_krim_pump_storage_cm": 22.169591079088814,
-        "C3_voor_minus_putt_capex_spread_cm": 25.276519157913647,
-        "A_ALBL_NOORD": 27.522207629641688,
-        "A_KRIM_OOST": 35.56482511158204,
-        "A_PUTT_MIDD": 28.72632136269053,
-        "A_BIES_RIV": 59.18477393751173,
-        "A_SCHI_DOCK": 62.86643966417206,
-        "A_VOOR_WEST": 83.61820722011183,
-        "A_HOEK_ZUID": 96.90925160187419,
-        "A_emergency_group_mean_cm": 30.604451367971418,
-        "A_compliant_group_mean_cm": 90.26372941099301,
-        "A_network_mean_freeboard_cm": 56.34171807536916,
-        "A_total_compliance_deficit_cm": 73.18664589608574
-      },
-      "tiers": {
-        "ALBL-NOORD": "Scheduled Reinforcement",
-        "KRIM-OOST": "Scheduled Reinforcement",
-        "PUTT-MIDD": "Scheduled Reinforcement",
-        "BIES-RIV": "Compliant",
-        "SCHI-DOCK": "Compliant",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
-      }
-    },
-    "S3": {
-      "members": {
-        "ALBL-NOORD": 34.46219381592495,
-        "KRIM-OOST": 28.39913143755944,
-        "PUTT-MIDD": 48.962875695936496,
-        "BIES-RIV": 53.541697905190475,
-        "SCHI-DOCK": 34.17692102541153,
-        "VOOR-WEST": 61.31636175795535,
-        "HOEK-ZUID": 85.54062244365238
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 54.078376425213676,
-        "C2_krim_pump_storage_cm": 48.001891982365876,
-        "C3_voor_minus_putt_capex_spread_cm": -19.615803853905934,
-        "A_ALBL_NOORD": 34.46219381592495,
-        "A_KRIM_OOST": 28.39913143755944,
-        "A_PUTT_MIDD": 48.962875695936496,
-        "A_BIES_RIV": 53.541697905190475,
-        "A_SCHI_DOCK": 34.17692102541153,
-        "A_VOOR_WEST": 61.31636175795535,
-        "A_HOEK_ZUID": 85.54062244365238,
-        "A_emergency_group_mean_cm": 37.27473364980696,
-        "A_compliant_group_mean_cm": 73.42849210080387,
-        "A_network_mean_freeboard_cm": 49.485686297375814,
-        "A_total_compliance_deficit_cm": 75.45718011997711
-      },
-      "tiers": {
-        "ALBL-NOORD": "Scheduled Reinforcement",
-        "KRIM-OOST": "Scheduled Reinforcement",
-        "PUTT-MIDD": "Scheduled Reinforcement",
-        "BIES-RIV": "Scheduled Reinforcement",
-        "SCHI-DOCK": "Scheduled Reinforcement",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
-      }
-    },
-    "S1+S2": {
-      "members": {
-        "ALBL-NOORD": 53.43168800666885,
-        "KRIM-OOST": 20.978522326287038,
-        "PUTT-MIDD": 42.513084894475,
-        "BIES-RIV": 69.30821191552755,
-        "SCHI-DOCK": 45.33085129821397,
-        "VOOR-WEST": 70.29106733479624,
-        "HOEK-ZUID": 68.9540903071887
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 28.16889604818651,
-        "C2_krim_pump_storage_cm": 22.169591079088814,
-        "C3_voor_minus_putt_capex_spread_cm": 25.276519157913647,
-        "A_ALBL_NOORD": 53.43168800666885,
-        "A_KRIM_OOST": 20.978522326287038,
-        "A_PUTT_MIDD": 42.513084894475,
-        "A_BIES_RIV": 69.30821191552755,
-        "A_SCHI_DOCK": 45.33085129821397,
-        "A_VOOR_WEST": 70.29106733479624,
-        "A_HOEK_ZUID": 68.9540903071887,
-        "A_emergency_group_mean_cm": 38.97443174247696,
-        "A_compliant_group_mean_cm": 69.62257882099246,
-        "A_network_mean_freeboard_cm": 52.972502297593905,
-        "A_total_compliance_deficit_cm": 57.745853474355144
-      },
-      "tiers": {
-        "ALBL-NOORD": "Scheduled Reinforcement",
-        "KRIM-OOST": "Emergency Reinforcement",
-        "PUTT-MIDD": "Scheduled Reinforcement",
-        "BIES-RIV": "Compliant",
-        "SCHI-DOCK": "Scheduled Reinforcement",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
-      }
-    },
-    "S1+S3": {
-      "members": {
-        "ALBL-NOORD": 60.371674192952106,
-        "KRIM-OOST": 13.812828652264443,
-        "PUTT-MIDD": 62.74963922772097,
-        "BIES-RIV": 63.665135883206304,
-        "SCHI-DOCK": 16.641332659453443,
-        "VOOR-WEST": 47.98922187263976,
-        "HOEK-ZUID": 57.5854611489669
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 28.16889604818651,
-        "C2_krim_pump_storage_cm": 48.001891982365876,
-        "C3_voor_minus_putt_capex_spread_cm": -19.615803853905934,
-        "A_ALBL_NOORD": 60.371674192952106,
-        "A_KRIM_OOST": 13.812828652264443,
-        "A_PUTT_MIDD": 62.74963922772097,
-        "A_BIES_RIV": 63.665135883206304,
-        "A_SCHI_DOCK": 16.641332659453443,
-        "A_VOOR_WEST": 47.98922187263976,
-        "A_HOEK_ZUID": 57.5854611489669,
-        "A_emergency_group_mean_cm": 45.6447140243125,
-        "A_compliant_group_mean_cm": 52.78734151080333,
-        "A_network_mean_freeboard_cm": 46.116470519600554,
-        "A_total_compliance_deficit_cm": 86.55661681564236
-      },
-      "tiers": {
-        "ALBL-NOORD": "Compliant",
-        "KRIM-OOST": "Emergency Reinforcement",
-        "PUTT-MIDD": "Compliant",
-        "BIES-RIV": "Compliant",
-        "SCHI-DOCK": "Emergency Reinforcement",
-        "VOOR-WEST": "Scheduled Reinforcement",
-        "HOEK-ZUID": "Compliant"
-      }
-    },
-    "S2+S3": {
-      "members": {
-        "ALBL-NOORD": 47.30575026322485,
-        "KRIM-OOST": 54.231432340836506,
-        "PUTT-MIDD": 59.03695207787035,
-        "BIES-RIV": 66.39050515848018,
-        "SCHI-DOCK": 59.48172936003344,
-        "VOOR-WEST": 69.03651492347207,
-        "HOEK-ZUID": 90.59302940649683
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 54.078376425213676,
-        "C2_krim_pump_storage_cm": 22.169591079088814,
-        "C3_voor_minus_putt_capex_spread_cm": -19.615803853905934,
-        "A_ALBL_NOORD": 47.30575026322485,
-        "A_KRIM_OOST": 54.231432340836506,
-        "A_PUTT_MIDD": 59.03695207787035,
-        "A_BIES_RIV": 66.39050515848018,
-        "A_SCHI_DOCK": 59.48172936003344,
-        "A_VOOR_WEST": 69.03651492347207,
-        "A_HOEK_ZUID": 90.59302940649683,
-        "A_emergency_group_mean_cm": 53.5247115606439,
-        "A_compliant_group_mean_cm": 79.81477216498445,
-        "A_network_mean_freeboard_cm": 63.72513050434488,
-        "A_total_compliance_deficit_cm": 8.462817395938643
-      },
-      "tiers": {
-        "ALBL-NOORD": "Scheduled Reinforcement",
-        "KRIM-OOST": "Scheduled Reinforcement",
-        "PUTT-MIDD": "Compliant",
-        "BIES-RIV": "Compliant",
-        "SCHI-DOCK": "Compliant",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
-      }
-    },
-    "S1+S2+S3": {
-      "members": {
-        "ALBL-NOORD": 73.21523064025202,
-        "KRIM-OOST": 39.6451295555415,
-        "PUTT-MIDD": 72.82371560965481,
-        "BIES-RIV": 76.51394313649601,
-        "SCHI-DOCK": 41.946140994075364,
-        "VOOR-WEST": 55.70937503815648,
-        "HOEK-ZUID": 62.63786811181134
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 28.16889604818651,
-        "C2_krim_pump_storage_cm": 22.169591079088814,
-        "C3_voor_minus_putt_capex_spread_cm": -19.615803853905934,
-        "A_ALBL_NOORD": 73.21523064025202,
-        "A_KRIM_OOST": 39.6451295555415,
-        "A_PUTT_MIDD": 72.82371560965481,
-        "A_BIES_RIV": 76.51394313649601,
-        "A_SCHI_DOCK": 41.946140994075364,
-        "A_VOOR_WEST": 55.70937503815648,
-        "A_HOEK_ZUID": 62.63786811181134,
-        "A_emergency_group_mean_cm": 61.894691935149446,
-        "A_compliant_group_mean_cm": 59.17362157498391,
-        "A_network_mean_freeboard_cm": 60.35591472656966,
-        "A_total_compliance_deficit_cm": 28.408729450383134
-      },
-      "tiers": {
-        "ALBL-NOORD": "Compliant",
-        "KRIM-OOST": "Scheduled Reinforcement",
-        "PUTT-MIDD": "Compliant",
-        "BIES-RIV": "Compliant",
-        "SCHI-DOCK": "Scheduled Reinforcement",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
+    "s3": {
+      "c1": 0.48308193637397423,
+      "c2": 0.03911948776033958,
+      "theta3": 0.7793498055080752,
+      "knot": 100.0,
+      "profile_knot": 100.0,
+      "mu3": {
+        "FRAS-LOW": 27.70981376262485,
+        "THOM-KAM": 23.69430064698018,
+        "SKEE-TER": 25.828457691123887,
+        "COLU-REV": 25.82999187422087,
+        "PEAC-FSJ": 24.965731429065336,
+        "NECH-PRG": 25.8643505248776
       }
     }
   },
   "variants": {
-    "s1_ols_origin": {
-      "vals": {
-        "ALBL-NOORD": 14.678651182341781,
-        "KRIM-OOST": 9.732524208304973,
-        "PUTT-MIDD": 18.652244980756677,
-        "BIES-RIV": 46.33596668422202,
-        "SCHI-DOCK": 37.56163132955014,
-        "VOOR-WEST": 75.89805405459511,
-        "HOEK-ZUID": 91.85684463902973
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 54.078376425213676,
-        "C2_krim_pump_storage_cm": 48.001891982365876,
-        "C3_voor_minus_putt_capex_spread_cm": 25.276519157913647,
-        "A_ALBL_NOORD": 14.678651182341781,
-        "A_KRIM_OOST": 9.732524208304973,
-        "A_PUTT_MIDD": 18.652244980756677,
-        "A_BIES_RIV": 46.33596668422202,
-        "A_SCHI_DOCK": 37.56163132955014,
-        "A_VOOR_WEST": 75.89805405459511,
-        "A_HOEK_ZUID": 91.85684463902973,
-        "A_emergency_group_mean_cm": 14.354473457134477,
-        "A_compliant_group_mean_cm": 83.87744934681243,
-        "A_network_mean_freeboard_cm": 42.10227386840006,
-        "A_total_compliance_deficit_cm": 148.03898161482442
-      },
-      "tiers": {
-        "ALBL-NOORD": "Emergency Reinforcement",
-        "KRIM-OOST": "Emergency Reinforcement",
-        "PUTT-MIDD": "Emergency Reinforcement",
-        "BIES-RIV": "Scheduled Reinforcement",
-        "SCHI-DOCK": "Scheduled Reinforcement",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
+    "V_S1_2stage_gt_ols": {
+      "s1": {
+        "FRAS-LOW": 158.84143715991362,
+        "THOM-KAM": 192.53281746169725,
+        "SKEE-TER": 98.9602812266129,
+        "COLU-REV": 92.7698171752752,
+        "PEAC-FSJ": 91.23562582820655,
+        "NECH-PRG": 86.7037829631281
       }
     },
-    "s1_ols_intercept": {
-      "vals": {
-        "ALBL-NOORD": 14.133303943844638,
-        "KRIM-OOST": 9.643656267915375,
-        "PUTT-MIDD": 18.17171144181949,
-        "BIES-RIV": 46.3992941178445,
-        "SCHI-DOCK": 37.7460570670293,
-        "VOOR-WEST": 75.83887007320757,
-        "HOEK-ZUID": 91.83437079877945
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 54.62372366371082,
-        "C2_krim_pump_storage_cm": 48.001891982365876,
-        "C3_voor_minus_putt_capex_spread_cm": 25.276519157913647,
-        "A_ALBL_NOORD": 14.133303943844638,
-        "A_KRIM_OOST": 9.643656267915375,
-        "A_PUTT_MIDD": 18.17171144181949,
-        "A_BIES_RIV": 46.3992941178445,
-        "A_SCHI_DOCK": 37.7460570670293,
-        "A_VOOR_WEST": 75.83887007320757,
-        "A_HOEK_ZUID": 91.83437079877945,
-        "A_emergency_group_mean_cm": 13.982890551193167,
-        "A_compliant_group_mean_cm": 83.83662043599351,
-        "A_network_mean_freeboard_cm": 41.96675195863433,
-        "A_total_compliance_deficit_cm": 148.9059771615467
-      },
-      "tiers": {
-        "ALBL-NOORD": "Emergency Reinforcement",
-        "KRIM-OOST": "Emergency Reinforcement",
-        "PUTT-MIDD": "Emergency Reinforcement",
-        "BIES-RIV": "Scheduled Reinforcement",
-        "SCHI-DOCK": "Scheduled Reinforcement",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
+    "V_S1_2stage_gt_int": {
+      "s1": {
+        "FRAS-LOW": 158.81045565173707,
+        "THOM-KAM": 192.30484769801467,
+        "SKEE-TER": 98.9528041456126,
+        "COLU-REV": 92.75816483171944,
+        "PEAC-FSJ": 91.40465549890934,
+        "NECH-PRG": 86.69978439467695
       }
     },
-    "s1_wls_inv_de": {
-      "vals": {
-        "ALBL-NOORD": 14.919003789548206,
-        "KRIM-OOST": 9.767082857971815,
-        "PUTT-MIDD": 18.82008569165822,
-        "BIES-RIV": 46.31150055436991,
-        "SCHI-DOCK": 37.50843422214567,
-        "VOOR-WEST": 75.92907990608805,
-        "HOEK-ZUID": 91.86855948818791
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 53.83802381800725,
-        "C2_krim_pump_storage_cm": 48.001891982365876,
-        "C3_voor_minus_putt_capex_spread_cm": 25.276519157913647,
-        "A_ALBL_NOORD": 14.919003789548206,
-        "A_KRIM_OOST": 9.767082857971815,
-        "A_PUTT_MIDD": 18.82008569165822,
-        "A_BIES_RIV": 46.31150055436991,
-        "A_SCHI_DOCK": 37.50843422214567,
-        "A_VOOR_WEST": 75.92907990608805,
-        "A_HOEK_ZUID": 91.86855948818791,
-        "A_emergency_group_mean_cm": 14.502057446392747,
-        "A_compliant_group_mean_cm": 83.89881969713798,
-        "A_network_mean_freeboard_cm": 42.16053521570997,
-        "A_total_compliance_deficit_cm": 147.67389288430618
-      },
-      "tiers": {
-        "ALBL-NOORD": "Emergency Reinforcement",
-        "KRIM-OOST": "Emergency Reinforcement",
-        "PUTT-MIDD": "Emergency Reinforcement",
-        "BIES-RIV": "Scheduled Reinforcement",
-        "SCHI-DOCK": "Scheduled Reinforcement",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
+    "V_S1_2stage_gt_med": {
+      "s1": {
+        "FRAS-LOW": 158.84393297084756,
+        "THOM-KAM": 192.55118226903915,
+        "SKEE-TER": 98.96088356593123,
+        "COLU-REV": 92.77075586574459,
+        "PEAC-FSJ": 91.22200912181809,
+        "NECH-PRG": 86.70410508014066
       }
     },
-    "s1_median_ratio": {
-      "vals": {
-        "ALBL-NOORD": 14.675880069908558,
-        "KRIM-OOST": 9.778915370614278,
-        "PUTT-MIDD": 18.985836087172352,
-        "BIES-RIV": 46.5920346486746,
-        "SCHI-DOCK": 37.44877503986956,
-        "VOOR-WEST": 75.84892045658157,
-        "HOEK-ZUID": 91.81937956292089
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 54.0811475376469,
-        "C2_krim_pump_storage_cm": 48.001891982365876,
-        "C3_voor_minus_putt_capex_spread_cm": 25.276519157913647,
-        "A_ALBL_NOORD": 14.675880069908558,
-        "A_KRIM_OOST": 9.778915370614278,
-        "A_PUTT_MIDD": 18.985836087172352,
-        "A_BIES_RIV": 46.5920346486746,
-        "A_SCHI_DOCK": 37.44877503986956,
-        "A_VOOR_WEST": 75.84892045658157,
-        "A_HOEK_ZUID": 91.81937956292089,
-        "A_emergency_group_mean_cm": 14.48021050923173,
-        "A_compliant_group_mean_cm": 83.83415000975123,
-        "A_network_mean_freeboard_cm": 42.16424874796311,
-        "A_total_compliance_deficit_cm": 147.51855878376065
-      },
-      "tiers": {
-        "ALBL-NOORD": "Emergency Reinforcement",
-        "KRIM-OOST": "Emergency Reinforcement",
-        "PUTT-MIDD": "Emergency Reinforcement",
-        "BIES-RIV": "Scheduled Reinforcement",
-        "SCHI-DOCK": "Scheduled Reinforcement",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
+    "V_S1_2stage_huber": {
+      "s1": {
+        "FRAS-LOW": 158.76093015799268,
+        "THOM-KAM": 192.47925720779966,
+        "SKEE-TER": 98.97907415813812,
+        "COLU-REV": 92.74191384787837,
+        "PEAC-FSJ": 90.88982553230484,
+        "NECH-PRG": 86.62735643505333
       }
     },
-    "s1_huber": {
-      "vals": {
-        "ALBL-NOORD": 14.137991768970885,
-        "KRIM-OOST": 9.60796618619925,
-        "PUTT-MIDD": 18.16619013942428,
-        "BIES-RIV": 46.371756114607585,
-        "SCHI-DOCK": 37.762400642373606,
-        "VOOR-WEST": 75.87329968733864,
-        "HOEK-ZUID": 91.82301104789303
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 54.61903583858457,
-        "C2_krim_pump_storage_cm": 48.001891982365876,
-        "C3_voor_minus_putt_capex_spread_cm": 25.276519157913647,
-        "A_ALBL_NOORD": 14.137991768970885,
-        "A_KRIM_OOST": 9.60796618619925,
-        "A_PUTT_MIDD": 18.16619013942428,
-        "A_BIES_RIV": 46.371756114607585,
-        "A_SCHI_DOCK": 37.762400642373606,
-        "A_VOOR_WEST": 75.87329968733864,
-        "A_HOEK_ZUID": 91.82301104789303,
-        "A_emergency_group_mean_cm": 13.970716031531472,
-        "A_compliant_group_mean_cm": 83.84815536761585,
-        "A_network_mean_freeboard_cm": 41.963230798115326,
-        "A_total_compliance_deficit_cm": 148.9536951484244
-      },
-      "tiers": {
-        "ALBL-NOORD": "Emergency Reinforcement",
-        "KRIM-OOST": "Emergency Reinforcement",
-        "PUTT-MIDD": "Emergency Reinforcement",
-        "BIES-RIV": "Scheduled Reinforcement",
-        "SCHI-DOCK": "Scheduled Reinforcement",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
+    "V_S1_2stage_wls": {
+      "s1": {
+        "FRAS-LOW": 158.64375876342905,
+        "THOM-KAM": 192.24219431682988,
+        "SKEE-TER": 99.33309550769685,
+        "COLU-REV": 92.65230602964019,
+        "PEAC-FSJ": 91.56120683346676,
+        "NECH-PRG": 86.7102372809191
       }
     },
-    "s1_high_surge_only": {
-      "vals": {
-        "ALBL-NOORD": 14.398940824946706,
-        "KRIM-OOST": 9.703908358928224,
-        "PUTT-MIDD": 18.430124970199074,
-        "BIES-RIV": 46.46936250025473,
-        "SCHI-DOCK": 37.652093365123505,
-        "VOOR-WEST": 75.8174612731597,
-        "HOEK-ZUID": 91.83236816962429
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 54.35808678260875,
-        "C2_krim_pump_storage_cm": 48.001891982365876,
-        "C3_voor_minus_putt_capex_spread_cm": 25.276519157913647,
-        "A_ALBL_NOORD": 14.398940824946706,
-        "A_KRIM_OOST": 9.703908358928224,
-        "A_PUTT_MIDD": 18.430124970199074,
-        "A_BIES_RIV": 46.46936250025473,
-        "A_SCHI_DOCK": 37.652093365123505,
-        "A_VOOR_WEST": 75.8174612731597,
-        "A_HOEK_ZUID": 91.83236816962429,
-        "A_emergency_group_mean_cm": 14.177658051358002,
-        "A_compliant_group_mean_cm": 83.82491472139199,
-        "A_network_mean_freeboard_cm": 42.04346563746232,
-        "A_total_compliance_deficit_cm": 148.34556998054776
-      },
-      "tiers": {
-        "ALBL-NOORD": "Emergency Reinforcement",
-        "KRIM-OOST": "Emergency Reinforcement",
-        "PUTT-MIDD": "Emergency Reinforcement",
-        "BIES-RIV": "Scheduled Reinforcement",
-        "SCHI-DOCK": "Scheduled Reinforcement",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
+    "V_S1_2stage_seas": {
+      "s1": {
+        "FRAS-LOW": 158.51405512725916,
+        "THOM-KAM": 192.39233983281085,
+        "SKEE-TER": 98.82098646621411,
+        "COLU-REV": 93.20756562994592,
+        "PEAC-FSJ": 91.2623743771337,
+        "NECH-PRG": 86.50220803915929
       }
     },
-    "s1_pooled_by_layer": {
-      "vals": {
-        "ALBL-NOORD": 16.61390835764081,
-        "KRIM-OOST": 9.976809057034814,
-        "PUTT-MIDD": 19.071363813378383,
-        "BIES-RIV": 45.637665836105796,
-        "SCHI-DOCK": 37.754939140113066,
-        "VOOR-WEST": 75.55322538991801,
-        "HOEK-ZUID": 91.75037363165262
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 52.14311924991465,
-        "C2_krim_pump_storage_cm": 48.001891982365876,
-        "C3_voor_minus_putt_capex_spread_cm": 25.276519157913647,
-        "A_ALBL_NOORD": 16.61390835764081,
-        "A_KRIM_OOST": 9.976809057034814,
-        "A_PUTT_MIDD": 19.071363813378383,
-        "A_BIES_RIV": 45.637665836105796,
-        "A_SCHI_DOCK": 37.754939140113066,
-        "A_VOOR_WEST": 75.55322538991801,
-        "A_HOEK_ZUID": 91.75037363165262,
-        "A_emergency_group_mean_cm": 15.220693742684668,
-        "A_compliant_group_mean_cm": 83.65179951078531,
-        "A_network_mean_freeboard_cm": 42.33689788940621,
-        "A_total_compliance_deficit_cm": 145.94531379572715
-      },
-      "tiers": {
-        "ALBL-NOORD": "Emergency Reinforcement",
-        "KRIM-OOST": "Emergency Reinforcement",
-        "PUTT-MIDD": "Emergency Reinforcement",
-        "BIES-RIV": "Scheduled Reinforcement",
-        "SCHI-DOCK": "Scheduled Reinforcement",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
+    "V_S1_2stage_ridge": {
+      "s1": {
+        "FRAS-LOW": 158.83048216285508,
+        "THOM-KAM": 192.51823697080715,
+        "SKEE-TER": 98.95551317021817,
+        "COLU-REV": 92.76555634254682,
+        "PEAC-FSJ": 91.22371787380904,
+        "NECH-PRG": 86.69840144930413
       }
     },
-    "s2_hinge_quad": {
-      "vals": {
-        "ALBL-NOORD": 14.678651182341781,
-        "KRIM-OOST": 9.732524208304973,
-        "PUTT-MIDD": 18.652244980756677,
-        "BIES-RIV": 46.33596668422202,
-        "SCHI-DOCK": 37.56163132955014,
-        "VOOR-WEST": 75.89805405459511,
-        "HOEK-ZUID": 91.85684463902973
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 54.078376425213676,
-        "C2_krim_pump_storage_cm": 48.001891982365876,
-        "C3_voor_minus_putt_capex_spread_cm": 25.276519157913647,
-        "A_ALBL_NOORD": 14.678651182341781,
-        "A_KRIM_OOST": 9.732524208304973,
-        "A_PUTT_MIDD": 18.652244980756677,
-        "A_BIES_RIV": 46.33596668422202,
-        "A_SCHI_DOCK": 37.56163132955014,
-        "A_VOOR_WEST": 75.89805405459511,
-        "A_HOEK_ZUID": 91.85684463902973,
-        "A_emergency_group_mean_cm": 14.354473457134477,
-        "A_compliant_group_mean_cm": 83.87744934681243,
-        "A_network_mean_freeboard_cm": 42.10227386840006,
-        "A_total_compliance_deficit_cm": 148.03898161482442
-      },
-      "tiers": {
-        "ALBL-NOORD": "Emergency Reinforcement",
-        "KRIM-OOST": "Emergency Reinforcement",
-        "PUTT-MIDD": "Emergency Reinforcement",
-        "BIES-RIV": "Scheduled Reinforcement",
-        "SCHI-DOCK": "Scheduled Reinforcement",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
+    "V_S1_joint_ols": {
+      "s1": {
+        "FRAS-LOW": 158.91626212533637,
+        "THOM-KAM": 193.08339845948177,
+        "SKEE-TER": 98.97833949298638,
+        "COLU-REV": 92.79795932376412,
+        "PEAC-FSJ": 90.82739395022806,
+        "NECH-PRG": 86.71344010262263
       }
     },
-    "s2_hinge_linear": {
-      "vals": {
-        "ALBL-NOORD": 14.592743145655575,
-        "KRIM-OOST": 9.692694129683062,
-        "PUTT-MIDD": 18.600660807945342,
-        "BIES-RIV": 46.177607775641,
-        "SCHI-DOCK": 37.50866676010652,
-        "VOOR-WEST": 75.83339967078889,
-        "HOEK-ZUID": 91.80445011627305
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 54.078376425213676,
-        "C2_krim_pump_storage_cm": 48.04172206098779,
-        "C3_voor_minus_putt_capex_spread_cm": 25.276519157913647,
-        "A_ALBL_NOORD": 14.592743145655575,
-        "A_KRIM_OOST": 9.692694129683062,
-        "A_PUTT_MIDD": 18.600660807945342,
-        "A_BIES_RIV": 46.177607775641,
-        "A_SCHI_DOCK": 37.50866676010652,
-        "A_VOOR_WEST": 75.83339967078889,
-        "A_HOEK_ZUID": 91.80445011627305,
-        "A_emergency_group_mean_cm": 14.295366027761327,
-        "A_compliant_group_mean_cm": 83.81892489353098,
-        "A_network_mean_freeboard_cm": 42.03003177229906,
-        "A_total_compliance_deficit_cm": 148.4276273809685
-      },
-      "tiers": {
-        "ALBL-NOORD": "Emergency Reinforcement",
-        "KRIM-OOST": "Emergency Reinforcement",
-        "PUTT-MIDD": "Emergency Reinforcement",
-        "BIES-RIV": "Scheduled Reinforcement",
-        "SCHI-DOCK": "Scheduled Reinforcement",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
+    "V_S1_joint_huber": {
+      "s1": {
+        "FRAS-LOW": 158.8541592529922,
+        "THOM-KAM": 193.09255146961536,
+        "SKEE-TER": 98.997445924716,
+        "COLU-REV": 92.77394615164576,
+        "PEAC-FSJ": 90.4292560059666,
+        "NECH-PRG": 86.640314834679
       }
     },
-    "s2_poly2_full": {
-      "vals": {
-        "ALBL-NOORD": 14.705059572516728,
-        "KRIM-OOST": 10.145389377275414,
-        "PUTT-MIDD": 18.601378470657668,
-        "BIES-RIV": 46.52599908450946,
-        "SCHI-DOCK": 37.81412899168069,
-        "VOOR-WEST": 75.81423245236692,
-        "HOEK-ZUID": 91.557440144917
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 54.078376425213676,
-        "C2_krim_pump_storage_cm": 47.589026813395435,
-        "C3_voor_minus_putt_capex_spread_cm": 25.276519157913647,
-        "A_ALBL_NOORD": 14.705059572516728,
-        "A_KRIM_OOST": 10.145389377275414,
-        "A_PUTT_MIDD": 18.601378470657668,
-        "A_BIES_RIV": 46.52599908450946,
-        "A_SCHI_DOCK": 37.81412899168069,
-        "A_VOOR_WEST": 75.81423245236692,
-        "A_HOEK_ZUID": 91.557440144917,
-        "A_emergency_group_mean_cm": 14.48394247348327,
-        "A_compliant_group_mean_cm": 83.68583629864196,
-        "A_network_mean_freeboard_cm": 42.16623258484627,
-        "A_total_compliance_deficit_cm": 147.20804450336004
-      },
-      "tiers": {
-        "ALBL-NOORD": "Emergency Reinforcement",
-        "KRIM-OOST": "Emergency Reinforcement",
-        "PUTT-MIDD": "Emergency Reinforcement",
-        "BIES-RIV": "Scheduled Reinforcement",
-        "SCHI-DOCK": "Scheduled Reinforcement",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
+    "V_S1_joint_wls": {
+      "s1": {
+        "FRAS-LOW": 158.7490766634205,
+        "THOM-KAM": 192.90077770980875,
+        "SKEE-TER": 99.35886460887252,
+        "COLU-REV": 92.68933447006067,
+        "PEAC-FSJ": 91.084424632536,
+        "NECH-PRG": 86.72067506186087
       }
     },
-    "s2_huber_quad": {
-      "vals": {
-        "ALBL-NOORD": 14.678120638844614,
-        "KRIM-OOST": 9.713739793629905,
-        "PUTT-MIDD": 18.659210033907915,
-        "BIES-RIV": 46.336414631127035,
-        "SCHI-DOCK": 37.56042772989514,
-        "VOOR-WEST": 75.88333469932832,
-        "HOEK-ZUID": 91.8533192503163
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 54.078376425213676,
-        "C2_krim_pump_storage_cm": 48.020676397040944,
-        "C3_voor_minus_putt_capex_spread_cm": 25.276519157913647,
-        "A_ALBL_NOORD": 14.678120638844614,
-        "A_KRIM_OOST": 9.713739793629905,
-        "A_PUTT_MIDD": 18.659210033907915,
-        "A_BIES_RIV": 46.336414631127035,
-        "A_SCHI_DOCK": 37.56042772989514,
-        "A_VOOR_WEST": 75.88333469932832,
-        "A_HOEK_ZUID": 91.8533192503163,
-        "A_emergency_group_mean_cm": 14.350356822127479,
-        "A_compliant_group_mean_cm": 83.86832697482231,
-        "A_network_mean_freeboard_cm": 42.09779525386417,
-        "A_total_compliance_deficit_cm": 148.0520871725954
-      },
-      "tiers": {
-        "ALBL-NOORD": "Emergency Reinforcement",
-        "KRIM-OOST": "Emergency Reinforcement",
-        "PUTT-MIDD": "Emergency Reinforcement",
-        "BIES-RIV": "Scheduled Reinforcement",
-        "SCHI-DOCK": "Scheduled Reinforcement",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
+    "V_S1_joint_seas": {
+      "s1": {
+        "FRAS-LOW": 158.87801974070013,
+        "THOM-KAM": 193.03586233757474,
+        "SKEE-TER": 98.95261421274246,
+        "COLU-REV": 92.7741920646415,
+        "PEAC-FSJ": 90.7807957873915,
+        "NECH-PRG": 86.686040688096
       }
     },
-    "s2_binned_empirical": {
-      "vals": {
-        "ALBL-NOORD": 14.54458705746994,
-        "KRIM-OOST": 9.888357199105364,
-        "PUTT-MIDD": 18.61967217281625,
-        "BIES-RIV": 46.26961321295325,
-        "SCHI-DOCK": 37.55676476405253,
-        "VOOR-WEST": 75.87971628752994,
-        "HOEK-ZUID": 91.78549235176646
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 54.078376425213676,
-        "C2_krim_pump_storage_cm": 47.846058991565485,
-        "C3_voor_minus_putt_capex_spread_cm": 25.276519157913647,
-        "A_ALBL_NOORD": 14.54458705746994,
-        "A_KRIM_OOST": 9.888357199105364,
-        "A_PUTT_MIDD": 18.61967217281625,
-        "A_BIES_RIV": 46.26961321295325,
-        "A_SCHI_DOCK": 37.55676476405253,
-        "A_VOOR_WEST": 75.87971628752994,
-        "A_HOEK_ZUID": 91.78549235176646,
-        "A_emergency_group_mean_cm": 14.350872143130518,
-        "A_compliant_group_mean_cm": 83.8326043196482,
-        "A_network_mean_freeboard_cm": 42.07774329224196,
-        "A_total_compliance_deficit_cm": 148.12100559360266
-      },
-      "tiers": {
-        "ALBL-NOORD": "Emergency Reinforcement",
-        "KRIM-OOST": "Emergency Reinforcement",
-        "PUTT-MIDD": "Emergency Reinforcement",
-        "BIES-RIV": "Scheduled Reinforcement",
-        "SCHI-DOCK": "Scheduled Reinforcement",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
+    "V_S1_joint_basin_gam": {
+      "s1": {
+        "FRAS-LOW": 159.3301837772731,
+        "THOM-KAM": 192.26167602163082,
+        "SKEE-TER": 98.95926312246961,
+        "COLU-REV": 92.67004798193271,
+        "PEAC-FSJ": 91.58471214099352,
+        "NECH-PRG": 86.71278747824181
       }
     },
-    "s2_isotonic_pava": {
-      "vals": {
-        "ALBL-NOORD": 14.8076109983271,
-        "KRIM-OOST": 10.717436424038894,
-        "PUTT-MIDD": 18.689596001492426,
-        "BIES-RIV": 46.422678749371975,
-        "SCHI-DOCK": 38.30732280356679,
-        "VOOR-WEST": 75.81190936264449,
-        "HOEK-ZUID": 91.75913474913355
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 54.078376425213676,
-        "C2_krim_pump_storage_cm": 47.016979766631955,
-        "C3_voor_minus_putt_capex_spread_cm": 25.276519157913647,
-        "A_ALBL_NOORD": 14.8076109983271,
-        "A_KRIM_OOST": 10.717436424038894,
-        "A_PUTT_MIDD": 18.689596001492426,
-        "A_BIES_RIV": 46.422678749371975,
-        "A_SCHI_DOCK": 38.30732280356679,
-        "A_VOOR_WEST": 75.81190936264449,
-        "A_HOEK_ZUID": 91.75913474913355,
-        "A_emergency_group_mean_cm": 14.738214474619474,
-        "A_compliant_group_mean_cm": 83.78552205588902,
-        "A_network_mean_freeboard_cm": 42.35938415551074,
-        "A_total_compliance_deficit_cm": 146.05535502320282
-      },
-      "tiers": {
-        "ALBL-NOORD": "Emergency Reinforcement",
-        "KRIM-OOST": "Emergency Reinforcement",
-        "PUTT-MIDD": "Emergency Reinforcement",
-        "BIES-RIV": "Scheduled Reinforcement",
-        "SCHI-DOCK": "Scheduled Reinforcement",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
+    "V_S1_yr2526_only": {
+      "s1": {
+        "FRAS-LOW": 159.45016573282925,
+        "THOM-KAM": 192.94887967109196,
+        "SKEE-TER": 98.7794171281262,
+        "COLU-REV": 92.66930430164008,
+        "PEAC-FSJ": 91.41084672569612,
+        "NECH-PRG": 87.2079202952948
       }
     },
-    "s2_substep_15min": {
-      "vals": {
-        "ALBL-NOORD": 14.797476104803739,
-        "KRIM-OOST": 9.983369692003151,
-        "PUTT-MIDD": 18.715894484518895,
-        "BIES-RIV": 46.44837827356003,
-        "SCHI-DOCK": 37.71666283198256,
-        "VOOR-WEST": 75.97766320374768,
-        "HOEK-ZUID": 91.9019901593741
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 54.078376425213676,
-        "C2_krim_pump_storage_cm": 47.7510464986677,
-        "C3_voor_minus_putt_capex_spread_cm": 25.276519157913647,
-        "A_ALBL_NOORD": 14.797476104803739,
-        "A_KRIM_OOST": 9.983369692003151,
-        "A_PUTT_MIDD": 18.715894484518895,
-        "A_BIES_RIV": 46.44837827356003,
-        "A_SCHI_DOCK": 37.71666283198256,
-        "A_VOOR_WEST": 75.97766320374768,
-        "A_HOEK_ZUID": 91.9019901593741,
-        "A_emergency_group_mean_cm": 14.498913427108596,
-        "A_compliant_group_mean_cm": 83.93982668156089,
-        "A_network_mean_freeboard_cm": 42.2202049642843,
-        "A_total_compliance_deficit_cm": 147.33821861313163
-      },
-      "tiers": {
-        "ALBL-NOORD": "Emergency Reinforcement",
-        "KRIM-OOST": "Emergency Reinforcement",
-        "PUTT-MIDD": "Emergency Reinforcement",
-        "BIES-RIV": "Scheduled Reinforcement",
-        "SCHI-DOCK": "Scheduled Reinforcement",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
+    "V_S1_storm_q120": {
+      "s1": {
+        "FRAS-LOW": 158.06920257932185,
+        "THOM-KAM": 191.65242345922428,
+        "SKEE-TER": 99.76034311573358,
+        "COLU-REV": 92.92128359913333,
+        "PEAC-FSJ": 92.34410444521644,
+        "NECH-PRG": 86.68379643788427
       }
     },
-    "s2_dynamic_sluice": {
-      "vals": {
-        "ALBL-NOORD": 14.678651182341781,
-        "KRIM-OOST": 9.732524208304973,
-        "PUTT-MIDD": 18.652244980756677,
-        "BIES-RIV": 46.33596668422202,
-        "SCHI-DOCK": 37.56163132955014,
-        "VOOR-WEST": 75.89805405459511,
-        "HOEK-ZUID": 91.85684463902973
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 54.078376425213676,
-        "C2_krim_pump_storage_cm": 48.001891982365876,
-        "C3_voor_minus_putt_capex_spread_cm": 25.276519157913647,
-        "A_ALBL_NOORD": 14.678651182341781,
-        "A_KRIM_OOST": 9.732524208304973,
-        "A_PUTT_MIDD": 18.652244980756677,
-        "A_BIES_RIV": 46.33596668422202,
-        "A_SCHI_DOCK": 37.56163132955014,
-        "A_VOOR_WEST": 75.89805405459511,
-        "A_HOEK_ZUID": 91.85684463902973,
-        "A_emergency_group_mean_cm": 14.354473457134477,
-        "A_compliant_group_mean_cm": 83.87744934681243,
-        "A_network_mean_freeboard_cm": 42.10227386840006,
-        "A_total_compliance_deficit_cm": 148.03898161482442
-      },
-      "tiers": {
-        "ALBL-NOORD": "Emergency Reinforcement",
-        "KRIM-OOST": "Emergency Reinforcement",
-        "PUTT-MIDD": "Emergency Reinforcement",
-        "BIES-RIV": "Scheduled Reinforcement",
-        "SCHI-DOCK": "Scheduled Reinforcement",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
+    "V_S2_ssm_ols": {
+      "s2": {
+        "FRAS-LOW": 125.91703538376393,
+        "THOM-KAM": 80.36363111130717,
+        "SKEE-TER": 157.14049528177674,
+        "COLU-REV": 86.83041449383893,
+        "PEAC-FSJ": 96.67686290219171,
+        "NECH-PRG": 105.97979744646109
       }
     },
-    "s3_weibull_int": {
-      "vals": {
-        "ALBL-NOORD": 14.678651182341781,
-        "KRIM-OOST": 9.732524208304973,
-        "PUTT-MIDD": 18.652244980756677,
-        "BIES-RIV": 46.33596668422202,
-        "SCHI-DOCK": 37.56163132955014,
-        "VOOR-WEST": 75.89805405459511,
-        "HOEK-ZUID": 91.85684463902973
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 54.078376425213676,
-        "C2_krim_pump_storage_cm": 48.001891982365876,
-        "C3_voor_minus_putt_capex_spread_cm": 25.276519157913647,
-        "A_ALBL_NOORD": 14.678651182341781,
-        "A_KRIM_OOST": 9.732524208304973,
-        "A_PUTT_MIDD": 18.652244980756677,
-        "A_BIES_RIV": 46.33596668422202,
-        "A_SCHI_DOCK": 37.56163132955014,
-        "A_VOOR_WEST": 75.89805405459511,
-        "A_HOEK_ZUID": 91.85684463902973,
-        "A_emergency_group_mean_cm": 14.354473457134477,
-        "A_compliant_group_mean_cm": 83.87744934681243,
-        "A_network_mean_freeboard_cm": 42.10227386840006,
-        "A_total_compliance_deficit_cm": 148.03898161482442
-      },
-      "tiers": {
-        "ALBL-NOORD": "Emergency Reinforcement",
-        "KRIM-OOST": "Emergency Reinforcement",
-        "PUTT-MIDD": "Emergency Reinforcement",
-        "BIES-RIV": "Scheduled Reinforcement",
-        "SCHI-DOCK": "Scheduled Reinforcement",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
+    "V_S2_ssm_huber": {
+      "s2": {
+        "FRAS-LOW": 125.91794412373724,
+        "THOM-KAM": 80.38540040951473,
+        "SKEE-TER": 157.16629331781968,
+        "COLU-REV": 86.84166584605751,
+        "PEAC-FSJ": 96.62491291121476,
+        "NECH-PRG": 105.96453676419728
       }
     },
-    "s3_weibull_add": {
-      "vals": {
-        "ALBL-NOORD": 16.32302965455183,
-        "KRIM-OOST": 11.230591048482694,
-        "PUTT-MIDD": 21.6394411430367,
-        "BIES-RIV": 46.249868726121434,
-        "SCHI-DOCK": 35.3269240854717,
-        "VOOR-WEST": 75.9006543544906,
-        "HOEK-ZUID": 91.12238172405698
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 54.078376425213676,
-        "C2_krim_pump_storage_cm": 48.001891982365876,
-        "C3_voor_minus_putt_capex_spread_cm": 22.291923295529116,
-        "A_ALBL_NOORD": 16.32302965455183,
-        "A_KRIM_OOST": 11.230591048482694,
-        "A_PUTT_MIDD": 21.6394411430367,
-        "A_BIES_RIV": 46.249868726121434,
-        "A_SCHI_DOCK": 35.3269240854717,
-        "A_VOOR_WEST": 75.9006543544906,
-        "A_HOEK_ZUID": 91.12238172405698,
-        "A_emergency_group_mean_cm": 16.397687282023742,
-        "A_compliant_group_mean_cm": 83.5115180392738,
-        "A_network_mean_freeboard_cm": 42.54184153374457,
-        "A_total_compliance_deficit_cm": 144.23014534233565
-      },
-      "tiers": {
-        "ALBL-NOORD": "Emergency Reinforcement",
-        "KRIM-OOST": "Emergency Reinforcement",
-        "PUTT-MIDD": "Emergency Reinforcement",
-        "BIES-RIV": "Scheduled Reinforcement",
-        "SCHI-DOCK": "Scheduled Reinforcement",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
+    "V_S2_ssm_wls": {
+      "s2": {
+        "FRAS-LOW": 126.19959292186437,
+        "THOM-KAM": 80.52133131233016,
+        "SKEE-TER": 157.41581449094394,
+        "COLU-REV": 87.01194587148446,
+        "PEAC-FSJ": 96.81013566979378,
+        "NECH-PRG": 106.14416195804816
       }
     },
-    "s3_lognormal_int": {
-      "vals": {
-        "ALBL-NOORD": 15.890769010941396,
-        "KRIM-OOST": 10.78296889713923,
-        "PUTT-MIDD": 21.26080351611273,
-        "BIES-RIV": 46.21566011991659,
-        "SCHI-DOCK": 36.71565841142111,
-        "VOOR-WEST": 75.28996487804201,
-        "HOEK-ZUID": 91.28350619237143
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 54.078376425213676,
-        "C2_krim_pump_storage_cm": 48.001891982365876,
-        "C3_voor_minus_putt_capex_spread_cm": 22.0598714460045,
-        "A_ALBL_NOORD": 15.890769010941396,
-        "A_KRIM_OOST": 10.78296889713923,
-        "A_PUTT_MIDD": 21.26080351611273,
-        "A_BIES_RIV": 46.21566011991659,
-        "A_SCHI_DOCK": 36.71565841142111,
-        "A_VOOR_WEST": 75.28996487804201,
-        "A_HOEK_ZUID": 91.28350619237143,
-        "A_emergency_group_mean_cm": 15.978180474731118,
-        "A_compliant_group_mean_cm": 83.28673553520673,
-        "A_network_mean_freeboard_cm": 42.49133300370636,
-        "A_total_compliance_deficit_cm": 144.13414004446895
-      },
-      "tiers": {
-        "ALBL-NOORD": "Emergency Reinforcement",
-        "KRIM-OOST": "Emergency Reinforcement",
-        "PUTT-MIDD": "Emergency Reinforcement",
-        "BIES-RIV": "Scheduled Reinforcement",
-        "SCHI-DOCK": "Scheduled Reinforcement",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
+    "V_S2_ssm_ridge10": {
+      "s2": {
+        "FRAS-LOW": 125.91689723694226,
+        "THOM-KAM": 80.36358043092879,
+        "SKEE-TER": 157.1402757580413,
+        "COLU-REV": 86.83035664624632,
+        "PEAC-FSJ": 96.67673739081063,
+        "NECH-PRG": 105.97971466772653
       }
     },
-    "s3_loglogistic_int": {
-      "vals": {
-        "ALBL-NOORD": 14.33824270630435,
-        "KRIM-OOST": 9.375972660426974,
-        "PUTT-MIDD": 18.451961411490444,
-        "BIES-RIV": 45.41372865598644,
-        "SCHI-DOCK": 36.91118188151212,
-        "VOOR-WEST": 75.20200448476737,
-        "HOEK-ZUID": 91.26616081861019
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 54.078376425213676,
-        "C2_krim_pump_storage_cm": 48.001891982365876,
-        "C3_voor_minus_putt_capex_spread_cm": 24.780753157352144,
-        "A_ALBL_NOORD": 14.33824270630435,
-        "A_KRIM_OOST": 9.375972660426974,
-        "A_PUTT_MIDD": 18.451961411490444,
-        "A_BIES_RIV": 45.41372865598644,
-        "A_SCHI_DOCK": 36.91118188151212,
-        "A_VOOR_WEST": 75.20200448476737,
-        "A_HOEK_ZUID": 91.26616081861019,
-        "A_emergency_group_mean_cm": 14.055392259407256,
-        "A_compliant_group_mean_cm": 83.23408265168878,
-        "A_network_mean_freeboard_cm": 41.56560751701399,
-        "A_total_compliance_deficit_cm": 150.50891268427966
-      },
-      "tiers": {
-        "ALBL-NOORD": "Emergency Reinforcement",
-        "KRIM-OOST": "Emergency Reinforcement",
-        "PUTT-MIDD": "Emergency Reinforcement",
-        "BIES-RIV": "Scheduled Reinforcement",
-        "SCHI-DOCK": "Scheduled Reinforcement",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
+    "V_S2_ssm_ridge50": {
+      "s2": {
+        "FRAS-LOW": 125.91634465476498,
+        "THOM-KAM": 80.36337771236275,
+        "SKEE-TER": 157.1393976706757,
+        "COLU-REV": 86.83012525910416,
+        "PEAC-FSJ": 96.67623536325043,
+        "NECH-PRG": 105.97938355516393
       }
     },
-    "s3_cox_breslow": {
-      "vals": {
-        "ALBL-NOORD": 15.478594219563977,
-        "KRIM-OOST": 10.412871208051468,
-        "PUTT-MIDD": 20.02892660923585,
-        "BIES-RIV": 46.902590983094704,
-        "SCHI-DOCK": 38.229256873489376,
-        "VOOR-WEST": 75.90035258902952,
-        "HOEK-ZUID": 92.03430302949904
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 54.078376425213676,
-        "C2_krim_pump_storage_cm": 48.001891982365876,
-        "C3_voor_minus_putt_capex_spread_cm": 23.90213606386889,
-        "A_ALBL_NOORD": 15.478594219563977,
-        "A_KRIM_OOST": 10.412871208051468,
-        "A_PUTT_MIDD": 20.02892660923585,
-        "A_BIES_RIV": 46.902590983094704,
-        "A_SCHI_DOCK": 38.229256873489376,
-        "A_VOOR_WEST": 75.90035258902952,
-        "A_HOEK_ZUID": 92.03430302949904,
-        "A_emergency_group_mean_cm": 15.306797345617099,
-        "A_compliant_group_mean_cm": 83.96732780926428,
-        "A_network_mean_freeboard_cm": 42.712413644566276,
-        "A_total_compliance_deficit_cm": 143.94776010656463
-      },
-      "tiers": {
-        "ALBL-NOORD": "Emergency Reinforcement",
-        "KRIM-OOST": "Emergency Reinforcement",
-        "PUTT-MIDD": "Emergency Reinforcement",
-        "BIES-RIV": "Scheduled Reinforcement",
-        "SCHI-DOCK": "Scheduled Reinforcement",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
+    "V_S2_ssm_basin_dyn": {
+      "s2": {
+        "FRAS-LOW": 125.5583755283063,
+        "THOM-KAM": 80.46601636596876,
+        "SKEE-TER": 157.4324806089386,
+        "COLU-REV": 86.76757718535605,
+        "PEAC-FSJ": 96.78152853477691,
+        "NECH-PRG": 106.03527205328452
       }
     },
-    "s3_stratum_km": {
-      "vals": {
-        "ALBL-NOORD": 15.678266466556384,
-        "KRIM-OOST": 10.624328898875888,
-        "PUTT-MIDD": 19.987735675804025,
-        "BIES-RIV": 46.748979722296795,
-        "SCHI-DOCK": 38.17082552288778,
-        "VOOR-WEST": 75.55789774055889,
-        "HOEK-ZUID": 91.7921699702797
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 54.078376425213676,
-        "C2_krim_pump_storage_cm": 48.001891982365876,
-        "C3_voor_minus_putt_capex_spread_cm": 23.600872148830078,
-        "A_ALBL_NOORD": 15.678266466556384,
-        "A_KRIM_OOST": 10.624328898875888,
-        "A_PUTT_MIDD": 19.987735675804025,
-        "A_BIES_RIV": 46.748979722296795,
-        "A_SCHI_DOCK": 38.17082552288778,
-        "A_VOOR_WEST": 75.55789774055889,
-        "A_HOEK_ZUID": 91.7921699702797,
-        "A_emergency_group_mean_cm": 15.430110347078767,
-        "A_compliant_group_mean_cm": 83.67503385541929,
-        "A_network_mean_freeboard_cm": 42.65145771389421,
-        "A_total_compliance_deficit_cm": 143.78986371357914
-      },
-      "tiers": {
-        "ALBL-NOORD": "Emergency Reinforcement",
-        "KRIM-OOST": "Emergency Reinforcement",
-        "PUTT-MIDD": "Emergency Reinforcement",
-        "BIES-RIV": "Scheduled Reinforcement",
-        "SCHI-DOCK": "Scheduled Reinforcement",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
+    "V_S2_ssm_yr2425": {
+      "s2": {
+        "FRAS-LOW": 125.91746825663485,
+        "THOM-KAM": 80.3562117587748,
+        "SKEE-TER": 157.5273304328797,
+        "COLU-REV": 86.76363856344194,
+        "PEAC-FSJ": 96.71531645929709,
+        "NECH-PRG": 105.95625368825364
       }
     },
-    "s3_mature_empirical": {
-      "vals": {
-        "ALBL-NOORD": 14.930844042025814,
-        "KRIM-OOST": 9.810940207187947,
-        "PUTT-MIDD": 19.441476130332592,
-        "BIES-RIV": 46.639056538471486,
-        "SCHI-DOCK": 38.0347219989342,
-        "VOOR-WEST": 75.90133208399322,
-        "HOEK-ZUID": 92.27962411809715
-      },
-      "figs": {
-        "C1_albl_seepage_head_cm": 54.078376425213676,
-        "C2_krim_pump_storage_cm": 48.001891982365876,
-        "C3_voor_minus_putt_capex_spread_cm": 24.49056603773585,
-        "A_ALBL_NOORD": 14.930844042025814,
-        "A_KRIM_OOST": 9.810940207187947,
-        "A_PUTT_MIDD": 19.441476130332592,
-        "A_BIES_RIV": 46.639056538471486,
-        "A_SCHI_DOCK": 38.0347219989342,
-        "A_VOOR_WEST": 75.90133208399322,
-        "A_HOEK_ZUID": 92.27962411809715,
-        "A_emergency_group_mean_cm": 14.727753459848785,
-        "A_compliant_group_mean_cm": 84.09047810104519,
-        "A_network_mean_freeboard_cm": 42.433999302720345,
-        "A_total_compliance_deficit_cm": 146.14296108304796
-      },
-      "tiers": {
-        "ALBL-NOORD": "Emergency Reinforcement",
-        "KRIM-OOST": "Emergency Reinforcement",
-        "PUTT-MIDD": "Emergency Reinforcement",
-        "BIES-RIV": "Scheduled Reinforcement",
-        "SCHI-DOCK": "Scheduled Reinforcement",
-        "VOOR-WEST": "Compliant",
-        "HOEK-ZUID": "Compliant"
+    "V_S2_ssm_yr2526": {
+      "s2": {
+        "FRAS-LOW": 125.8972449524858,
+        "THOM-KAM": 80.22416492726441,
+        "SKEE-TER": 156.87321482996126,
+        "COLU-REV": 86.78393723516197,
+        "PEAC-FSJ": 96.52329636216926,
+        "NECH-PRG": 105.97917443829049
+      }
+    },
+    "V_S2_ssm_yr2026": {
+      "s2": {
+        "FRAS-LOW": 126.03876490730566,
+        "THOM-KAM": 80.3956600115208,
+        "SKEE-TER": 156.54071790767216,
+        "COLU-REV": 87.02599748623739,
+        "PEAC-FSJ": 96.60889709864601,
+        "NECH-PRG": 106.07379917152
+      }
+    },
+    "V_S2_ssm_wet_s45": {
+      "s2": {
+        "FRAS-LOW": 126.13232185166657,
+        "THOM-KAM": 80.45898580412738,
+        "SKEE-TER": 157.31023746404722,
+        "COLU-REV": 86.97959851536558,
+        "PEAC-FSJ": 96.87308504752774,
+        "NECH-PRG": 106.20787118890337
+      }
+    },
+    "V_S2_ssm_wet_i15": {
+      "s2": {
+        "FRAS-LOW": 126.30151309249501,
+        "THOM-KAM": 80.48461525054407,
+        "SKEE-TER": 157.2983096005821,
+        "COLU-REV": 86.99309988469075,
+        "PEAC-FSJ": 96.3923352745595,
+        "NECH-PRG": 105.84073523761498
+      }
+    },
+    "V_S2_ssm_no_skee_dyn": {
+      "s2": {
+        "FRAS-LOW": 125.87293205152557,
+        "THOM-KAM": 80.34394298096328,
+        "SKEE-TER": 157.07600422643318,
+        "COLU-REV": 86.8085757533098,
+        "PEAC-FSJ": 96.74070660545487,
+        "NECH-PRG": 105.93968540514997
+      }
+    },
+    "V_S2_reduced_koyck": {
+      "s2": {
+        "FRAS-LOW": 127.64046783782122,
+        "THOM-KAM": 82.30397668259552,
+        "SKEE-TER": 159.04164322444012,
+        "COLU-REV": 88.72850960428129,
+        "PEAC-FSJ": 98.35870178586106,
+        "NECH-PRG": 107.57251689410077
+      }
+    },
+    "V_S2_ssm_2stage_b": {
+      "s2": {
+        "FRAS-LOW": 125.49410181816093,
+        "THOM-KAM": 80.36024413823077,
+        "SKEE-TER": 157.5947719685734,
+        "COLU-REV": 86.71620373540237,
+        "PEAC-FSJ": 96.4513399595042,
+        "NECH-PRG": 106.13403500653035
+      }
+    },
+    "V_S3_hinge100_ols": {
+      "s3": {
+        "FRAS-LOW": 101.35675591555555,
+        "THOM-KAM": 79.8020722388558,
+        "SKEE-TER": 87.78287279915942,
+        "COLU-REV": 174.45236128433257,
+        "PEAC-FSJ": 82.16763269835099,
+        "NECH-PRG": 83.0686837539222
+      }
+    },
+    "V_S3_profile_knot": {
+      "s3": {
+        "FRAS-LOW": 101.35675591555555,
+        "THOM-KAM": 79.8020722388558,
+        "SKEE-TER": 87.78287279915942,
+        "COLU-REV": 174.45236128433257,
+        "PEAC-FSJ": 82.16763269835099,
+        "NECH-PRG": 83.0686837539222
+      }
+    },
+    "V_S3_hinge98_ols": {
+      "s3": {
+        "FRAS-LOW": 101.36886169878227,
+        "THOM-KAM": 79.62575386260313,
+        "SKEE-TER": 87.71377926877484,
+        "COLU-REV": 174.0294154053246,
+        "PEAC-FSJ": 82.15487921207234,
+        "NECH-PRG": 83.22663917258078
+      }
+    },
+    "V_S3_hinge102_ols": {
+      "s3": {
+        "FRAS-LOW": 101.3515676811938,
+        "THOM-KAM": 79.98505913283287,
+        "SKEE-TER": 87.85482367287362,
+        "COLU-REV": 174.86840724680178,
+        "PEAC-FSJ": 82.19380553714306,
+        "NECH-PRG": 82.92638619847465
+      }
+    },
+    "V_S3_hinge100_huber": {
+      "s3": {
+        "FRAS-LOW": 101.36468897804826,
+        "THOM-KAM": 79.80838175522325,
+        "SKEE-TER": 87.80414552210729,
+        "COLU-REV": 174.31310148310592,
+        "PEAC-FSJ": 82.19869584093053,
+        "NECH-PRG": 83.12269947670806
+      }
+    },
+    "V_S3_hinge100_wls": {
+      "s3": {
+        "FRAS-LOW": 101.36275005058464,
+        "THOM-KAM": 79.82024658529883,
+        "SKEE-TER": 87.87804013918539,
+        "COLU-REV": 174.42890934224755,
+        "PEAC-FSJ": 82.13622891605253,
+        "NECH-PRG": 83.04207954045906
+      }
+    },
+    "V_S3_hinge100_ridge": {
+      "s3": {
+        "FRAS-LOW": 101.3567176532889,
+        "THOM-KAM": 79.8021175439506,
+        "SKEE-TER": 87.78288900299958,
+        "COLU-REV": 174.45141032523554,
+        "PEAC-FSJ": 82.16778258268309,
+        "NECH-PRG": 83.06892932255037
+      }
+    },
+    "V_S3_softplus_ols": {
+      "s3": {
+        "FRAS-LOW": 101.36443503345652,
+        "THOM-KAM": 79.76451930193119,
+        "SKEE-TER": 87.76713913227496,
+        "COLU-REV": 174.44819280030765,
+        "PEAC-FSJ": 82.17826895929274,
+        "NECH-PRG": 83.097422498294
+      }
+    },
+    "V_S3_hinge_add_w": {
+      "s3": {
+        "FRAS-LOW": 101.35712644597787,
+        "THOM-KAM": 79.7974959139239,
+        "SKEE-TER": 87.78096597509426,
+        "COLU-REV": 174.44749216492636,
+        "PEAC-FSJ": 82.16716285100593,
+        "NECH-PRG": 83.07187287966757
+      }
+    },
+    "V_S3_overbank_slice": {
+      "s3": {
+        "FRAS-LOW": 101.34563538786169,
+        "THOM-KAM": 79.85387382521927,
+        "SKEE-TER": 88.17216653823267,
+        "COLU-REV": 174.2744553901749,
+        "PEAC-FSJ": 82.01535191690354,
+        "NECH-PRG": 83.00194983742084
+      }
+    },
+    "V_S3_yr2425_only": {
+      "s3": {
+        "FRAS-LOW": 101.23511318098994,
+        "THOM-KAM": 79.894720519661,
+        "SKEE-TER": 87.8708835249112,
+        "COLU-REV": 174.27175678952017,
+        "PEAC-FSJ": 82.25183117605334,
+        "NECH-PRG": 83.27356228833719
+      }
+    },
+    "V_S3_yr2526_only": {
+      "s3": {
+        "FRAS-LOW": 101.42620619057121,
+        "THOM-KAM": 79.77189501176562,
+        "SKEE-TER": 87.7607069083058,
+        "COLU-REV": 174.56462656814494,
+        "PEAC-FSJ": 82.3409464893817,
+        "NECH-PRG": 83.10933616443754
+      }
+    },
+    "V_S3_yr2026_only": {
+      "s3": {
+        "FRAS-LOW": 101.62780349264341,
+        "THOM-KAM": 79.6073494026814,
+        "SKEE-TER": 87.61127597616925,
+        "COLU-REV": 174.94342798411014,
+        "PEAC-FSJ": 82.00336781961597,
+        "NECH-PRG": 82.64112618752446
+      }
+    },
+    "V_S3_high_flow80": {
+      "s3": {
+        "FRAS-LOW": 101.2416648501626,
+        "THOM-KAM": 79.86248570433945,
+        "SKEE-TER": 87.89799720563984,
+        "COLU-REV": 174.49661298658566,
+        "PEAC-FSJ": 82.15821190638027,
+        "NECH-PRG": 82.97939301860423
       }
     }
   },
-  "perturbations": {
-    "C1_-5": {
-      "flips": [],
-      "n_flips": 0,
-      "net_mean_cm": 43.595457571478086,
-      "deficit_cm": 139.2234541547584,
-      "members": {
-        "ALBL-NOORD": 17.382570003602467,
-        "KRIM-OOST": 10.95225995731785,
-        "PUTT-MIDD": 20.69478053018787,
-        "BIES-RIV": 48.181425472133036,
-        "SCHI-DOCK": 38.565509882000384,
-        "VOOR-WEST": 76.88064645878629,
-        "HOEK-ZUID": 92.51101069631869
+  "n_s1_variants": 14,
+  "n_s2_variants": 14,
+  "n_s3_variants": 14,
+  "n_step_variants": 42,
+  "cartesian": {
+    "n_combos": 2744,
+    "n_flips": 0,
+    "min_margin": 22.93141101196761
+  },
+  "falsification": {
+    "f1": {
+      "golden": 4.740864465030725,
+      "rigorous": 15.363401762291312,
+      "direct": 15.362722970885887,
+      "ofs": 14.071546504048253,
+      "over": 22.82863758002194,
+      "n_eval": 173
+    },
+    "f2": {
+      "golden": 4.630219494099808,
+      "rigorous": 62.653694514259755,
+      "direct": 47.27958940564842,
+      "ofs": 44.9012155156036,
+      "over": 85.60409932502434,
+      "n_eval": 8
+    },
+    "f3": {
+      "golden": 4.214414148085452,
+      "rigorous": 18.304916011839065,
+      "direct": 22.46356385077146,
+      "ofs": 18.419322469364612,
+      "over": 60.534491107632505,
+      "n_eval": 703
+    },
+    "composite": {
+      "golden": 1.0,
+      "rigorous": 5.753540323807868,
+      "direct": 5.608000899654525,
+      "ofs": 5.010630948009982,
+      "over": 10.854097218755445
+    }
+  },
+  "routes": {
+    "golden": {
+      "s1": {
+        "FRAS-LOW": 158.84143715991362,
+        "THOM-KAM": 192.53281746169725,
+        "SKEE-TER": 98.9602812266129,
+        "COLU-REV": 92.7698171752752,
+        "PEAC-FSJ": 91.23562582820655,
+        "NECH-PRG": 86.7037829631281
+      },
+      "s2": {
+        "FRAS-LOW": 125.91703538376393,
+        "THOM-KAM": 80.36363111130717,
+        "SKEE-TER": 157.14049528177674,
+        "COLU-REV": 86.83041449383893,
+        "PEAC-FSJ": 96.67686290219171,
+        "NECH-PRG": 105.97979744646109
+      },
+      "s3": {
+        "FRAS-LOW": 101.35675591555555,
+        "THOM-KAM": 79.8020722388558,
+        "SKEE-TER": 87.78287279915942,
+        "COLU-REV": 174.45236128433257,
+        "PEAC-FSJ": 82.16763269835099,
+        "NECH-PRG": 83.0686837539222
+      },
+      "tot": {
+        "FRAS-LOW": 386.1152284592331,
+        "THOM-KAM": 352.69852081186025,
+        "SKEE-TER": 343.88364930754904,
+        "COLU-REV": 354.0525929534467,
+        "PEAC-FSJ": 270.08012142874924,
+        "NECH-PRG": 275.75226416351137
+      },
+      "tiers": {
+        "FRAS-LOW": "LEVEE_REINFORCEMENT_REQUIRED",
+        "THOM-KAM": "LEVEE_REINFORCEMENT_REQUIRED",
+        "SKEE-TER": "LEVEE_REINFORCEMENT_REQUIRED",
+        "COLU-REV": "LEVEE_REINFORCEMENT_REQUIRED",
+        "PEAC-FSJ": "ROUTINE_SURVEILLANCE",
+        "NECH-PRG": "ROUTINE_SURVEILLANCE"
       }
     },
-    "C1_+5": {
-      "flips": [],
-      "n_flips": 0,
-      "net_mean_cm": 40.60909016532204,
-      "deficit_cm": 156.85450907489042,
-      "members": {
-        "ALBL-NOORD": 11.974732361081095,
-        "KRIM-OOST": 8.512788459292096,
-        "PUTT-MIDD": 16.609709431325484,
-        "BIES-RIV": 44.49050789631101,
-        "SCHI-DOCK": 36.55775277709989,
-        "VOOR-WEST": 74.91546165040394,
-        "HOEK-ZUID": 91.20267858174077
+    "direct": {
+      "s1": {
+        "FRAS-LOW": 149.88471060014962,
+        "THOM-KAM": 126.62696079498726,
+        "SKEE-TER": 96.79866373519016,
+        "COLU-REV": 89.40113497896309,
+        "PEAC-FSJ": 140.1019538438123,
+        "NECH-PRG": 85.54780036722892
+      },
+      "s2": {
+        "FRAS-LOW": 96.89692086400422,
+        "THOM-KAM": 72.5407789147817,
+        "SKEE-TER": 109.59772376558588,
+        "COLU-REV": 77.54071384748211,
+        "PEAC-FSJ": 105.37094351928309,
+        "NECH-PRG": 86.78576626367845
+      },
+      "s3": {
+        "FRAS-LOW": 98.78619061383448,
+        "THOM-KAM": 86.28003359457702,
+        "SKEE-TER": 91.01200370428953,
+        "COLU-REV": 101.7437585581763,
+        "PEAC-FSJ": 94.35042765627374,
+        "NECH-PRG": 100.45111524925989
+      },
+      "tot": {
+        "FRAS-LOW": 345.5678220779883,
+        "THOM-KAM": 285.447773304346,
+        "SKEE-TER": 297.4083912050655,
+        "COLU-REV": 268.6856073846215,
+        "PEAC-FSJ": 339.8233250193691,
+        "NECH-PRG": 272.7846818801672
+      },
+      "tiers": {
+        "FRAS-LOW": "LEVEE_REINFORCEMENT_REQUIRED",
+        "THOM-KAM": "ROUTINE_SURVEILLANCE",
+        "SKEE-TER": "ROUTINE_SURVEILLANCE",
+        "COLU-REV": "ROUTINE_SURVEILLANCE",
+        "PEAC-FSJ": "LEVEE_REINFORCEMENT_REQUIRED",
+        "NECH-PRG": "ROUTINE_SURVEILLANCE"
       }
     },
-    "C2_-5": {
-      "flips": [],
-      "n_flips": 0,
-      "net_mean_cm": 43.33975369237077,
-      "deficit_cm": 140.35004734467557,
-      "members": {
-        "ALBL-NOORD": 15.819699592942072,
-        "KRIM-OOST": 12.13261880742327,
-        "PUTT-MIDD": 19.513107322922064,
-        "BIES-RIV": 47.44099338578801,
-        "SCHI-DOCK": 39.743533546249,
-        "VOOR-WEST": 76.52039504620427,
-        "HOEK-ZUID": 92.20792814506672
+    "rigorous": {
+      "s1": {
+        "FRAS-LOW": 142.43951216597944,
+        "THOM-KAM": 119.88694429822151,
+        "SKEE-TER": 96.67585996016884,
+        "COLU-REV": 89.02682327042616,
+        "PEAC-FSJ": 137.84346318612637,
+        "NECH-PRG": 84.97658253409064
+      },
+      "s2": {
+        "FRAS-LOW": 78.29647550855174,
+        "THOM-KAM": 60.316517902161785,
+        "SKEE-TER": 78.04069865347421,
+        "COLU-REV": 62.01579706829354,
+        "PEAC-FSJ": 72.23960668313693,
+        "NECH-PRG": 71.56338974387764
+      },
+      "s3": {
+        "FRAS-LOW": 99.44771498106266,
+        "THOM-KAM": 83.11056249326859,
+        "SKEE-TER": 89.58650216978357,
+        "COLU-REV": 114.12400439354217,
+        "PEAC-FSJ": 91.74574481513302,
+        "NECH-PRG": 98.32662039457809
+      },
+      "tot": {
+        "FRAS-LOW": 320.18370265559383,
+        "THOM-KAM": 263.31402469365185,
+        "SKEE-TER": 264.3030607834266,
+        "COLU-REV": 265.1666247322619,
+        "PEAC-FSJ": 301.8288146843963,
+        "NECH-PRG": 254.86659267254635
+      },
+      "tiers": {
+        "FRAS-LOW": "LEVEE_REINFORCEMENT_REQUIRED",
+        "THOM-KAM": "ROUTINE_SURVEILLANCE",
+        "SKEE-TER": "ROUTINE_SURVEILLANCE",
+        "COLU-REV": "ROUTINE_SURVEILLANCE",
+        "PEAC-FSJ": "ROUTINE_SURVEILLANCE",
+        "NECH-PRG": "ROUTINE_SURVEILLANCE"
       }
     },
-    "C2_+5": {
-      "flips": [],
-      "n_flips": 0,
-      "net_mean_cm": 40.86479404442935,
-      "deficit_cm": 155.72791588497324,
-      "members": {
-        "ALBL-NOORD": 13.53760277174149,
-        "KRIM-OOST": 7.3324296091866765,
-        "PUTT-MIDD": 17.79138263859129,
-        "BIES-RIV": 45.230939982656025,
-        "SCHI-DOCK": 35.37972911285128,
-        "VOOR-WEST": 75.27571306298594,
-        "HOEK-ZUID": 91.50576113299277
+    "ofs_S1": {
+      "s1": {
+        "FRAS-LOW": 133.75884112687362,
+        "THOM-KAM": 133.7248027189378,
+        "SKEE-TER": 90.1688678151701,
+        "COLU-REV": 84.75766508693366,
+        "PEAC-FSJ": 73.59026309462371,
+        "NECH-PRG": 73.21373975785761
+      },
+      "s2": {
+        "FRAS-LOW": 125.91703538376393,
+        "THOM-KAM": 80.36363111130717,
+        "SKEE-TER": 157.14049528177674,
+        "COLU-REV": 86.83041449383893,
+        "PEAC-FSJ": 96.67686290219171,
+        "NECH-PRG": 105.97979744646109
+      },
+      "s3": {
+        "FRAS-LOW": 101.35675591555555,
+        "THOM-KAM": 79.8020722388558,
+        "SKEE-TER": 87.78287279915942,
+        "COLU-REV": 174.45236128433257,
+        "PEAC-FSJ": 82.16763269835099,
+        "NECH-PRG": 83.0686837539222
+      },
+      "tot": {
+        "FRAS-LOW": 361.03263242619306,
+        "THOM-KAM": 293.89050606910075,
+        "SKEE-TER": 335.0922358961063,
+        "COLU-REV": 346.04044086510515,
+        "PEAC-FSJ": 252.4347586951664,
+        "NECH-PRG": 262.2622209582409
+      },
+      "tiers": {
+        "FRAS-LOW": "LEVEE_REINFORCEMENT_REQUIRED",
+        "THOM-KAM": "ROUTINE_SURVEILLANCE",
+        "SKEE-TER": "LEVEE_REINFORCEMENT_REQUIRED",
+        "COLU-REV": "LEVEE_REINFORCEMENT_REQUIRED",
+        "PEAC-FSJ": "ROUTINE_SURVEILLANCE",
+        "NECH-PRG": "ROUTINE_SURVEILLANCE"
       }
     },
-    "C3_-10": {
-      "flips": [],
-      "n_flips": 0,
-      "net_mean_cm": 40.7164337131769,
-      "deficit_cm": 152.7440069137716,
-      "members": {
-        "ALBL-NOORD": 14.220851600385656,
-        "KRIM-OOST": 9.319611091212138,
-        "PUTT-MIDD": 17.780224699487853,
-        "BIES-RIV": 45.001399036845804,
-        "SCHI-DOCK": 35.93390665829692,
-        "VOOR-WEST": 72.49838185753492,
-        "HOEK-ZUID": 90.26066104847494
+    "ofs_S2": {
+      "s1": {
+        "FRAS-LOW": 158.84143715991362,
+        "THOM-KAM": 192.53281746169725,
+        "SKEE-TER": 98.9602812266129,
+        "COLU-REV": 92.7698171752752,
+        "PEAC-FSJ": 91.23562582820655,
+        "NECH-PRG": 86.7037829631281
+      },
+      "s2": {
+        "FRAS-LOW": 93.18562011894201,
+        "THOM-KAM": 67.52077723720302,
+        "SKEE-TER": 101.76754682667539,
+        "COLU-REV": 70.51210232039871,
+        "PEAC-FSJ": 97.71962808838683,
+        "NECH-PRG": 80.89061359806196
+      },
+      "s3": {
+        "FRAS-LOW": 101.35675591555555,
+        "THOM-KAM": 79.8020722388558,
+        "SKEE-TER": 87.78287279915942,
+        "COLU-REV": 174.45236128433257,
+        "PEAC-FSJ": 82.16763269835099,
+        "NECH-PRG": 83.0686837539222
+      },
+      "tot": {
+        "FRAS-LOW": 353.3838131944112,
+        "THOM-KAM": 339.85566693775604,
+        "SKEE-TER": 288.5107008524477,
+        "COLU-REV": 337.73428078000643,
+        "PEAC-FSJ": 271.1228866149444,
+        "NECH-PRG": 250.66308031511227
+      },
+      "tiers": {
+        "FRAS-LOW": "LEVEE_REINFORCEMENT_REQUIRED",
+        "THOM-KAM": "LEVEE_REINFORCEMENT_REQUIRED",
+        "SKEE-TER": "ROUTINE_SURVEILLANCE",
+        "COLU-REV": "LEVEE_REINFORCEMENT_REQUIRED",
+        "PEAC-FSJ": "ROUTINE_SURVEILLANCE",
+        "NECH-PRG": "ROUTINE_SURVEILLANCE"
       }
     },
-    "C3_+10": {
-      "flips": [],
-      "n_flips": 0,
-      "net_mean_cm": 43.48811402362323,
-      "deficit_cm": 143.33395631587717,
-      "members": {
-        "ALBL-NOORD": 15.136450764297905,
-        "KRIM-OOST": 10.14543732539781,
-        "PUTT-MIDD": 19.5242652620255,
-        "BIES-RIV": 47.67053433159823,
-        "SCHI-DOCK": 39.18935600080337,
-        "VOOR-WEST": 79.29772625165529,
-        "HOEK-ZUID": 93.45302822958453
+    "ofs_S3": {
+      "s1": {
+        "FRAS-LOW": 158.84143715991362,
+        "THOM-KAM": 192.53281746169725,
+        "SKEE-TER": 98.9602812266129,
+        "COLU-REV": 92.7698171752752,
+        "PEAC-FSJ": 91.23562582820655,
+        "NECH-PRG": 86.7037829631281
+      },
+      "s2": {
+        "FRAS-LOW": 125.91703538376393,
+        "THOM-KAM": 80.36363111130717,
+        "SKEE-TER": 157.14049528177674,
+        "COLU-REV": 86.83041449383893,
+        "PEAC-FSJ": 96.67686290219171,
+        "NECH-PRG": 105.97979744646109
+      },
+      "s3": {
+        "FRAS-LOW": 100.61879894740937,
+        "THOM-KAM": 83.04100502919488,
+        "SKEE-TER": 90.02171393810009,
+        "COLU-REV": 116.05730772440005,
+        "PEAC-FSJ": 92.60596810889523,
+        "NECH-PRG": 100.01606477982864
+      },
+      "tot": {
+        "FRAS-LOW": 385.37727149108696,
+        "THOM-KAM": 355.9374536021993,
+        "SKEE-TER": 346.12249044648973,
+        "COLU-REV": 295.6575393935142,
+        "PEAC-FSJ": 280.5184568392935,
+        "NECH-PRG": 292.6996451894178
+      },
+      "tiers": {
+        "FRAS-LOW": "LEVEE_REINFORCEMENT_REQUIRED",
+        "THOM-KAM": "LEVEE_REINFORCEMENT_REQUIRED",
+        "SKEE-TER": "LEVEE_REINFORCEMENT_REQUIRED",
+        "COLU-REV": "ROUTINE_SURVEILLANCE",
+        "PEAC-FSJ": "ROUTINE_SURVEILLANCE",
+        "NECH-PRG": "ROUTINE_SURVEILLANCE"
+      }
+    },
+    "over_S1": {
+      "s1": {
+        "FRAS-LOW": 184.04368413712683,
+        "THOM-KAM": 203.03375370220274,
+        "SKEE-TER": 111.56140471521951,
+        "COLU-REV": 103.2707534157807,
+        "PEAC-FSJ": 164.7421795117451,
+        "NECH-PRG": 107.70565544413911
+      },
+      "s2": {
+        "FRAS-LOW": 125.91703538376393,
+        "THOM-KAM": 80.36363111130717,
+        "SKEE-TER": 157.14049528177674,
+        "COLU-REV": 86.83041449383893,
+        "PEAC-FSJ": 96.67686290219171,
+        "NECH-PRG": 105.97979744646109
+      },
+      "s3": {
+        "FRAS-LOW": 101.35675591555555,
+        "THOM-KAM": 79.8020722388558,
+        "SKEE-TER": 87.78287279915942,
+        "COLU-REV": 174.45236128433257,
+        "PEAC-FSJ": 82.16763269835099,
+        "NECH-PRG": 83.0686837539222
+      },
+      "tot": {
+        "FRAS-LOW": 411.3174754364463,
+        "THOM-KAM": 363.1994570523657,
+        "SKEE-TER": 356.48477279615565,
+        "COLU-REV": 364.55352919395216,
+        "PEAC-FSJ": 343.5866751122878,
+        "NECH-PRG": 296.7541366445224
+      },
+      "tiers": {
+        "FRAS-LOW": "LEVEE_REINFORCEMENT_REQUIRED",
+        "THOM-KAM": "LEVEE_REINFORCEMENT_REQUIRED",
+        "SKEE-TER": "LEVEE_REINFORCEMENT_REQUIRED",
+        "COLU-REV": "LEVEE_REINFORCEMENT_REQUIRED",
+        "PEAC-FSJ": "LEVEE_REINFORCEMENT_REQUIRED",
+        "NECH-PRG": "ROUTINE_SURVEILLANCE"
+      }
+    },
+    "over_S2": {
+      "s1": {
+        "FRAS-LOW": 158.84143715991362,
+        "THOM-KAM": 192.53281746169725,
+        "SKEE-TER": 98.9602812266129,
+        "COLU-REV": 92.7698171752752,
+        "PEAC-FSJ": 91.23562582820655,
+        "NECH-PRG": 86.7037829631281
+      },
+      "s2": {
+        "FRAS-LOW": 189.75211276356396,
+        "THOM-KAM": 122.94397121688294,
+        "SKEE-TER": 237.26303758920596,
+        "COLU-REV": 131.01214394044396,
+        "PEAC-FSJ": 126.9059430510715,
+        "NECH-PRG": 160.7278995478874
+      },
+      "s3": {
+        "FRAS-LOW": 101.35675591555555,
+        "THOM-KAM": 79.8020722388558,
+        "SKEE-TER": 87.78287279915942,
+        "COLU-REV": 174.45236128433257,
+        "PEAC-FSJ": 82.16763269835099,
+        "NECH-PRG": 83.0686837539222
+      },
+      "tot": {
+        "FRAS-LOW": 449.9503058390331,
+        "THOM-KAM": 395.27886091743596,
+        "SKEE-TER": 424.00619161497826,
+        "COLU-REV": 398.2343224000517,
+        "PEAC-FSJ": 300.30920157762904,
+        "NECH-PRG": 330.5003662649377
+      },
+      "tiers": {
+        "FRAS-LOW": "LEVEE_REINFORCEMENT_REQUIRED",
+        "THOM-KAM": "LEVEE_REINFORCEMENT_REQUIRED",
+        "SKEE-TER": "LEVEE_REINFORCEMENT_REQUIRED",
+        "COLU-REV": "LEVEE_REINFORCEMENT_REQUIRED",
+        "PEAC-FSJ": "ROUTINE_SURVEILLANCE",
+        "NECH-PRG": "LEVEE_REINFORCEMENT_REQUIRED"
+      }
+    },
+    "over_S3": {
+      "s1": {
+        "FRAS-LOW": 158.84143715991362,
+        "THOM-KAM": 192.53281746169725,
+        "SKEE-TER": 98.9602812266129,
+        "COLU-REV": 92.7698171752752,
+        "PEAC-FSJ": 91.23562582820655,
+        "NECH-PRG": 86.7037829631281
+      },
+      "s2": {
+        "FRAS-LOW": 125.91703538376393,
+        "THOM-KAM": 80.36363111130717,
+        "SKEE-TER": 157.14049528177674,
+        "COLU-REV": 86.83041449383893,
+        "PEAC-FSJ": 96.67686290219171,
+        "NECH-PRG": 105.97979744646109
+      },
+      "s3": {
+        "FRAS-LOW": 159.61315387728416,
+        "THOM-KAM": 123.445661347308,
+        "SKEE-TER": 138.44061015718432,
+        "COLU-REV": 174.45236128433257,
+        "PEAC-FSJ": 150.43867566085837,
+        "NECH-PRG": 171.91456158184278
+      },
+      "tot": {
+        "FRAS-LOW": 444.3716264209617,
+        "THOM-KAM": 396.3421099203124,
+        "SKEE-TER": 394.54138666557395,
+        "COLU-REV": 354.0525929534467,
+        "PEAC-FSJ": 338.3511643912566,
+        "NECH-PRG": 364.59814199143193
+      },
+      "tiers": {
+        "FRAS-LOW": "LEVEE_REINFORCEMENT_REQUIRED",
+        "THOM-KAM": "LEVEE_REINFORCEMENT_REQUIRED",
+        "SKEE-TER": "LEVEE_REINFORCEMENT_REQUIRED",
+        "COLU-REV": "LEVEE_REINFORCEMENT_REQUIRED",
+        "PEAC-FSJ": "LEVEE_REINFORCEMENT_REQUIRED",
+        "NECH-PRG": "LEVEE_REINFORCEMENT_REQUIRED"
+      }
+    },
+    "drop_S1": {
+      "s1": {
+        "FRAS-LOW": 142.43951216597944,
+        "THOM-KAM": 119.88694429822151,
+        "SKEE-TER": 96.67585996016884,
+        "COLU-REV": 89.02682327042616,
+        "PEAC-FSJ": 137.84346318612637,
+        "NECH-PRG": 84.97658253409064
+      },
+      "s2": {
+        "FRAS-LOW": 125.91703538376393,
+        "THOM-KAM": 80.36363111130717,
+        "SKEE-TER": 157.14049528177674,
+        "COLU-REV": 86.83041449383893,
+        "PEAC-FSJ": 96.67686290219171,
+        "NECH-PRG": 105.97979744646109
+      },
+      "s3": {
+        "FRAS-LOW": 101.35675591555555,
+        "THOM-KAM": 79.8020722388558,
+        "SKEE-TER": 87.78287279915942,
+        "COLU-REV": 174.45236128433257,
+        "PEAC-FSJ": 82.16763269835099,
+        "NECH-PRG": 83.0686837539222
+      },
+      "tot": {
+        "FRAS-LOW": 369.7133034652989,
+        "THOM-KAM": 280.05264764838444,
+        "SKEE-TER": 341.599228041105,
+        "COLU-REV": 350.30959904859765,
+        "PEAC-FSJ": 316.68795878666907,
+        "NECH-PRG": 274.0250637344739
+      },
+      "tiers": {
+        "FRAS-LOW": "LEVEE_REINFORCEMENT_REQUIRED",
+        "THOM-KAM": "ROUTINE_SURVEILLANCE",
+        "SKEE-TER": "LEVEE_REINFORCEMENT_REQUIRED",
+        "COLU-REV": "LEVEE_REINFORCEMENT_REQUIRED",
+        "PEAC-FSJ": "ROUTINE_SURVEILLANCE",
+        "NECH-PRG": "ROUTINE_SURVEILLANCE"
+      }
+    },
+    "drop_S2": {
+      "s1": {
+        "FRAS-LOW": 158.84143715991362,
+        "THOM-KAM": 192.53281746169725,
+        "SKEE-TER": 98.9602812266129,
+        "COLU-REV": 92.7698171752752,
+        "PEAC-FSJ": 91.23562582820655,
+        "NECH-PRG": 86.7037829631281
+      },
+      "s2": {
+        "FRAS-LOW": 78.29647550855174,
+        "THOM-KAM": 60.316517902161785,
+        "SKEE-TER": 78.04069865347421,
+        "COLU-REV": 62.01579706829354,
+        "PEAC-FSJ": 72.23960668313693,
+        "NECH-PRG": 71.56338974387764
+      },
+      "s3": {
+        "FRAS-LOW": 101.35675591555555,
+        "THOM-KAM": 79.8020722388558,
+        "SKEE-TER": 87.78287279915942,
+        "COLU-REV": 174.45236128433257,
+        "PEAC-FSJ": 82.16763269835099,
+        "NECH-PRG": 83.0686837539222
+      },
+      "tot": {
+        "FRAS-LOW": 338.4946685840209,
+        "THOM-KAM": 332.6514076027148,
+        "SKEE-TER": 264.78385267924654,
+        "COLU-REV": 329.2379755279013,
+        "PEAC-FSJ": 245.64286520969446,
+        "NECH-PRG": 241.33585646092791
+      },
+      "tiers": {
+        "FRAS-LOW": "LEVEE_REINFORCEMENT_REQUIRED",
+        "THOM-KAM": "LEVEE_REINFORCEMENT_REQUIRED",
+        "SKEE-TER": "ROUTINE_SURVEILLANCE",
+        "COLU-REV": "LEVEE_REINFORCEMENT_REQUIRED",
+        "PEAC-FSJ": "ROUTINE_SURVEILLANCE",
+        "NECH-PRG": "ROUTINE_SURVEILLANCE"
+      }
+    },
+    "drop_S3": {
+      "s1": {
+        "FRAS-LOW": 158.84143715991362,
+        "THOM-KAM": 192.53281746169725,
+        "SKEE-TER": 98.9602812266129,
+        "COLU-REV": 92.7698171752752,
+        "PEAC-FSJ": 91.23562582820655,
+        "NECH-PRG": 86.7037829631281
+      },
+      "s2": {
+        "FRAS-LOW": 125.91703538376393,
+        "THOM-KAM": 80.36363111130717,
+        "SKEE-TER": 157.14049528177674,
+        "COLU-REV": 86.83041449383893,
+        "PEAC-FSJ": 96.67686290219171,
+        "NECH-PRG": 105.97979744646109
+      },
+      "s3": {
+        "FRAS-LOW": 99.44771498106266,
+        "THOM-KAM": 83.11056249326859,
+        "SKEE-TER": 89.58650216978357,
+        "COLU-REV": 114.12400439354217,
+        "PEAC-FSJ": 91.74574481513302,
+        "NECH-PRG": 98.32662039457809
+      },
+      "tot": {
+        "FRAS-LOW": 384.20618752474024,
+        "THOM-KAM": 356.007011066273,
+        "SKEE-TER": 345.6872786781732,
+        "COLU-REV": 293.7242360626563,
+        "PEAC-FSJ": 279.6582335455313,
+        "NECH-PRG": 291.01020080416725
+      },
+      "tiers": {
+        "FRAS-LOW": "LEVEE_REINFORCEMENT_REQUIRED",
+        "THOM-KAM": "LEVEE_REINFORCEMENT_REQUIRED",
+        "SKEE-TER": "LEVEE_REINFORCEMENT_REQUIRED",
+        "COLU-REV": "ROUTINE_SURVEILLANCE",
+        "PEAC-FSJ": "ROUTINE_SURVEILLANCE",
+        "NECH-PRG": "ROUTINE_SURVEILLANCE"
       }
     }
   },
-  "figures": [
-    {
-      "id": "C1_albl_seepage_head_cm",
-      "golden": 54.08,
-      "exact": 54.078376425213676,
-      "band": [
-        52.14311924991465,
-        54.62372366371082
-      ]
-    },
-    {
-      "id": "C2_krim_pump_storage_cm",
-      "golden": 48.0,
-      "exact": 48.001891982365876,
-      "band": [
-        47.016979766631955,
-        48.04172206098779
-      ]
-    },
-    {
-      "id": "C3_voor_minus_putt_capex_spread_cm",
-      "golden": 25.28,
-      "exact": 25.276519157913647,
-      "band": [
-        22.0598714460045,
-        25.276519157913647
-      ]
-    },
-    {
-      "id": "A_ALBL_NOORD",
-      "golden": 14.68,
-      "exact": 14.678651182341781,
-      "band": [
-        13.658831342935365,
-        18.38724664583618
-      ]
-    },
-    {
-      "id": "A_KRIM_OOST",
-      "golden": 9.73,
-      "exact": 9.732524208304973,
-      "band": [
-        9.21158455969934,
-        12.459788112946455
-      ]
-    },
-    {
-      "id": "A_PUTT_MIDD",
-      "golden": 18.65,
-      "exact": 18.652244980756677,
-      "band": [
-        17.91432239734671,
-        22.12220947942062
-      ]
-    },
-    {
-      "id": "A_BIES_RIV",
-      "golden": 46.34,
-      "exact": 46.33596668422202,
-      "band": [
-        44.557068899289185,
-        47.348691347834716
-      ]
-    },
-    {
-      "id": "A_SCHI_DOCK",
-      "golden": 37.56,
-      "exact": 37.56163132955014,
-      "band": [
-        35.16110322634751,
-        39.17571766032948
-      ]
-    },
-    {
-      "id": "A_VOOR_WEST",
-      "golden": 75.9,
-      "exact": 75.89805405459511,
-      "band": [
-        74.77103112813965,
-        76.01196708463873
-      ]
-    },
-    {
-      "id": "A_HOEK_ZUID",
-      "golden": 91.86,
-      "exact": 91.85684463902973,
-      "band": [
-        90.7165062225671,
-        92.33648448759969
-      ]
-    },
-    {
-      "id": "A_emergency_group_mean_cm",
-      "golden": 14.35,
-      "exact": 14.354473457134477,
-      "band": [
-        13.612527404431098,
-        17.647648585058928
-      ]
-    },
-    {
-      "id": "A_compliant_group_mean_cm",
-      "golden": 83.88,
-      "exact": 83.87744934681243,
-      "band": [
-        82.8168197674912,
-        84.17422578611921
-      ]
-    },
-    {
-      "id": "A_network_mean_freeboard_cm",
-      "golden": 42.1,
-      "exact": 42.10227386840006,
-      "band": [
-        41.35432235062825,
-        43.20414795268311
-      ]
-    },
-    {
-      "id": "A_total_compliance_deficit_cm",
-      "golden": 148.04,
-      "exact": 148.03898161482442,
-      "band": [
-        139.71256930286026,
-        151.81227198402377
-      ]
-    }
-  ]
+  "controls": {
+    "active_basins": 6,
+    "drafts_dropped_roster": 2,
+    "drafts_dropped_s1": 2,
+    "drafts_dropped_s2": 2,
+    "drafts_dropped_s3": 2,
+    "s1_raw_rows": 6700,
+    "s1_clean_rows": 6570,
+    "s1_dups_dropped": 130,
+    "s1_slash_dates": 1454,
+    "s1_legacy_mapped": 2190,
+    "gt_raw_rows": 492,
+    "gt_clean_rows": 480,
+    "gt_dups_dropped": 12,
+    "gt_slash_dates": 102,
+    "gt_legacy_mapped": 170,
+    "s2_raw_rows": 6700,
+    "s2_clean_rows": 6570,
+    "s2_dups_dropped": 130,
+    "s2_slash_dates": 1413,
+    "s2_legacy_mapped": 2190,
+    "s2_lag_pairs": 6564,
+    "s3_raw_rows": 9750,
+    "s3_clean_rows": 9600,
+    "s3_dups_dropped": 150,
+    "s3_slash_dates": 2068,
+    "s3_legacy_mapped": 3139
+  },
+  "summary_scalars": {
+    "bankfull_m3s": 100.0,
+    "days_horizon": 6,
+    "year_2027": 2027,
+    "year_2026": 2026,
+    "year_2025": 2025,
+    "year_2024": 2024,
+    "line_cm_int": 320,
+    "thom_hist_bypass_mean": 41.898116894977164,
+    "thom_naive_slope": 0.23788119071090089,
+    "thom_nat_slope": 0.5196206557482161,
+    "skee_s6_ratio": 3.638080334135654,
+    "colu_s3_excess_flow": 78.0,
+    "nech_s3_excess_flow": 76.0,
+    "s1_thom_gap": 72.64587316347574,
+    "s2_skee_gap": 79.09979662830253,
+    "s3_colu_gap": 60.3283568907904
+  },
+  "alt_ranges": {
+    "s1_2st_thom": [
+      192.24,
+      192.55
+    ],
+    "s1_2st_peac": [
+      90.89,
+      91.56
+    ],
+    "s1_jnt_thom": [
+      192.26,
+      193.09
+    ],
+    "s1_jnt_peac": [
+      90.43,
+      91.58
+    ],
+    "s2_ssm_skee": [
+      157.14,
+      157.43
+    ],
+    "s2_ssm_peac": [
+      96.62,
+      96.81
+    ],
+    "s2_alt_skee": [
+      156.87,
+      159.04
+    ],
+    "s2_alt_peac": [
+      96.52,
+      98.36
+    ],
+    "s3_hng_colu": [
+      174.31,
+      174.45
+    ],
+    "s3_hng_nech": [
+      83.04,
+      83.12
+    ],
+    "s3_slc_colu": [
+      174.27,
+      174.56
+    ],
+    "s3_slc_nech": [
+      83.0,
+      83.11
+    ]
+  },
+  "call_summary": "REQ:COLU-REV,FRAS-LOW,SKEE-TER,THOM-KAM|RTN:NECH-PRG,PEAC-FSJ",
+  "r1_controls": {
+    "active_basins": 6,
+    "drafts_dropped_total": 8,
+    "s1_clean_rows": 6570,
+    "s2_clean_rows": 6570,
+    "s3_clean_rows": 9600
+  },
+  "step1_key": {
+    "THOM-KAM": 192.53,
+    "PEAC-FSJ": 91.24
+  },
+  "step2_key": {
+    "SKEE-TER": 157.14,
+    "PEAC-FSJ": 96.68
+  },
+  "step3_key": {
+    "COLU-REV": 174.45,
+    "NECH-PRG": 83.07
+  },
+  "composite_falsification_golden": 1.0
 }

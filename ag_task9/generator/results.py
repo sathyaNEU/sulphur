@@ -1,505 +1,291 @@
 #!/usr/bin/env python3
-"""Compute golden figures, 22-variant & 392-Cartesian bands, falsification, routes, and effort.json for ag_task9."""
+"""Write generator/figures.json and v6-schema generator/effort.json for ag_task9 v3 (BCRBFA Canada)."""
+from __future__ import annotations
+
 import json
 import os
 import sys
 
-import numpy as np
-
 HERE = os.path.dirname(os.path.abspath(__file__))
+TASK_DIR = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
+
 import analysis  # noqa: E402
 
+TARGET_DIR = os.path.join(TASK_DIR, "target")
 FIGURES_PATH = os.path.join(HERE, "figures.json")
 EFFORT_PATH = os.path.join(HERE, "effort.json")
 
 
-def _tier_list(fb_dict):
-    return [f"{c}: {analysis.tier_of(fb_dict[c])}" for c in sorted(analysis.COMPARTMENTS)]
+def _r(v: float, d: int = 2) -> float:
+    return round(float(v), d)
 
 
-def compute_all():
-    res = analysis.solve_all()
-    data = res["data"]
-    c1_g, c2_g, c3_g = res["c1"], res["c2"], res["c3"]
-    gold_fb = res["freeboard"]
-    gold_figs = res["figures"]
-    gold_tiers = res["tiers"]
-    g_ans = _tier_list(gold_fb)
+def _fmt_call(tmap: dict[str, str]) -> str:
+    req = sorted(k for k, v in tmap.items() if v == "LEVEE_REINFORCEMENT_REQUIRED")
+    rtn = sorted(k for k, v in tmap.items() if v == "ROUTINE_SURVEILLANCE")
+    return f"REQ:{','.join(req)}|RTN:{','.join(rtn)}"
 
-    # Bands from full 392-combination Cartesian sweep (every OAT variant sits inside!)
-    bands = {fid: [float(res["cart_min"][fid]), float(res["cart_max"][fid])] for fid in gold_figs}
-    vbands = {
-        fid: [
-            float(min(v[fid] for v in res["oat_variants"].values())),
-            float(max(v[fid] for v in res["oat_variants"].values())),
-        ]
-        for fid in gold_figs
+
+def build_results() -> dict:
+    res = analysis.run_analysis(TARGET_DIR)
+    p1 = res["params"]["s1"]
+    p2 = res["params"]["s2"]
+    p3 = res["params"]["s3"]
+    bs = res["basins"]
+    rt = res["routes"]
+    fal = res["falsification"]
+    ctrl = res["controls"]
+    cart = res["cartesian"]
+    vr = res["variants"]
+
+    res["summary_scalars"] = {
+        "bankfull_m3s": 100.0,
+        "days_horizon": 6,
+        "year_2027": 2027,
+        "year_2026": 2026,
+        "year_2025": 2025,
+        "year_2024": 2024,
+        "line_cm_int": 320,
+        "thom_hist_bypass_mean": p1["hist_bypass_means"]["THOM-KAM"],
+        "thom_naive_slope": p1["naive_slopes"]["THOM-KAM"],
+        "thom_nat_slope": p1["basin_params"]["THOM-KAM"]["beta"],
+        "skee_s6_ratio": p2["s6"]["SKEE-TER"] / bs["SKEE-TER"]["s0_27"],
+        "colu_s3_excess_flow": bs["COLU-REV"]["f27"] - 100.0,
+        "nech_s3_excess_flow": bs["NECH-PRG"]["f27"] - 100.0,
+        "s1_thom_gap": bs["THOM-KAM"]["s1_h1"] - rt["rigorous"]["s1"]["THOM-KAM"],
+        "s2_skee_gap": bs["SKEE-TER"]["s2_h2"] - rt["rigorous"]["s2"]["SKEE-TER"],
+        "s3_colu_gap": bs["COLU-REV"]["s3_h3"] - rt["rigorous"]["s3"]["COLU-REV"],
     }
 
-    # Build full 8-node lattice from zip-only analysis
-    c1_rig = res["routes"]["reflex"]["c1"]
-    c2_rig = res["routes"]["reflex"]["c2"]
-    c3_rig = res["routes"]["reflex"]["c3"]
-    c1_dir = res["routes"]["direct"]["c1"]
-    c2_dir = res["routes"]["direct"]["c2"]
-    c3_dir = res["routes"]["direct"]["c3"]
-    c1_ovr = res["routes"]["over_all"]["c1"]
-    c2_ovr = res["routes"]["over_all"]["c2"]
-    c3_ovr = res["routes"]["over_all"]["c3"]
+    def _mm(vals):
+        return [round(min(vals), 2), round(max(vals), 2)]
 
-    lattice_keys = [
-        ("none", 0, 0, 0), ("S1", 1, 0, 0), ("S2", 0, 1, 0), ("S3", 0, 0, 1),
-        ("S1+S2", 1, 1, 0), ("S1+S3", 1, 0, 1), ("S2+S3", 0, 1, 1), ("S1+S2+S3", 1, 1, 1),
-    ]
-    lattice = {}
-    for lk, l1, l2, l3 in lattice_keys:
-        mv, fv = analysis.assemble_figures(
-            data,
-            c1_rig if l1 else c1_g,
-            c2_rig if l2 else c2_g,
-            c3_rig if l3 else c3_g,
-        )
-        lattice[lk] = {"members": mv, "figs": fv, "tiers": {c: analysis.tier_of(mv[c]) for c in analysis.COMPARTMENTS}}
-
-    # Run routes (generous = direct, cutoff = over_all, hedge = 35% golden / 65% reflex)
-    gen_m, gen_f = analysis.assemble_figures(data, c1_dir, c2_dir, c3_dir)
-    cut_m, cut_f = analysis.assemble_figures(data, c1_ovr, c2_ovr, c3_ovr)
-    hdg_m, hdg_f = analysis.assemble_figures(
-        data,
-        {c: 0.35 * c1_g[c] + 0.65 * c1_rig[c] for c in analysis.COMPARTMENTS},
-        {c: 0.35 * c2_g[c] + 0.65 * c2_rig[c] for c in analysis.COMPARTMENTS},
-        {c: 0.35 * c3_g[c] + 0.65 * c3_rig[c] for c in analysis.COMPARTMENTS},
-    )
-
-    # 6 independent stream perturbations (+/- 5% C1, +/- 5% C2, +/- 10% C3)
-    perturbations = {}
-    pert_rows = []
-    for sname, mult in [("C1_-5", 0.95), ("C1_+5", 1.05), ("C2_-5", 0.95), ("C2_+5", 1.05), ("C3_-10", 0.90), ("C3_+10", 1.10)]:
-        a1 = {c: c1_g[c] * (mult if sname.startswith("C1") else 1.0) for c in analysis.COMPARTMENTS}
-        a2 = {c: c2_g[c] * (mult if sname.startswith("C2") else 1.0) for c in analysis.COMPARTMENTS}
-        a3 = {c: c3_g[c] * (mult if sname.startswith("C3") else 1.0) for c in analysis.COMPARTMENTS}
-        pm, pf = analysis.assemble_figures(data, a1, a2, a3)
-        pt = {c: analysis.tier_of(pm[c]) for c in analysis.COMPARTMENTS}
-        flips = [c for c in analysis.COMPARTMENTS if pt[c] != gold_tiers[c]]
-        perturbations[sname] = {
-            "flips": flips,
-            "n_flips": len(flips),
-            "net_mean_cm": pf["A_network_mean_freeboard_cm"],
-            "deficit_cm": pf["A_total_compliance_deficit_cm"],
-            "members": pm,
-        }
-        pert_rows.append({"input": sname, "answer": _tier_list(pm)})
-
-    # Compartment detailed breakdown
-    comp_detail = {}
-    priority_order = sorted(analysis.COMPARTMENTS, key=lambda c: gold_fb[c])
-    rank_map = {c: i + 1 for i, c in enumerate(priority_order)}
-
-    for c in analysis.COMPARTMENTS:
-        a = data["assets"][c]
-        m_st = a["crest_nap_cm"] - a["design_datum_nap_cm"]
-        fb_v = gold_fb[c]
-        fid = f"A_{c.replace('-', '_')}"
-        min_marg = min(abs(fb_v - 25.0), abs(fb_v - 55.0))
-        comp_detail[c] = dict(
-            priority_rank=rank_map[c],
-            compartment_name=a["compartment_name"],
-            station_code=a["station_code"],
-            crest_nap_cm=a["crest_nap_cm"],
-            design_datum_nap_cm=a["design_datum_nap_cm"],
-            static_clearance_cm=m_st,
-            design_surge_excess_cm=a["design_surge_excess_cm"],
-            area_ha=a["area_ha"],
-            w_deep_km_pct=100.0 * a["w_deep_km"],
-            w_deep_cnt_pct=100.0 * a["w_deep_cnt"],
-            total_perimeter_km=a["total_perimeter_km"],
-            b_shallow=res["s1_detail"][c]["b_sh"],
-            b_deep=res["s1_detail"][c]["b_dp"],
-            lockout_hours_72h=res["s2_detail"][c]["lockout_hours"],
-            q_pump_at_350cm=res["s2_detail"][c]["q_at_350cm"],
-            planned_capex_cm=sum(p["gain_cm"] for p in data["projects"][c]),
-            c1_seepage_cm=c1_g[c],
-            c2_pump_storage_cm=c2_g[c],
-            c3_capex_gain_cm=c3_g[c],
-            net_freeboard_cm=fb_v,
-            band_low_cm=bands[fid][0],
-            band_high_cm=bands[fid][1],
-            compliance_shortfall_cm=max(0.0, 55.0 - fb_v),
-            statutory_tier=gold_tiers[c],
-            min_margin_cm=min_marg,
-            reflex_freeboard_cm=res["routes"]["reflex"]["freeboard"][c],
-            direct_freeboard_cm=res["routes"]["direct"]["freeboard"][c],
-            mean_cl_spike_mgl=float(np.mean(data["chloride"][c]["cl_spike"])),
-            base_cl_mgl=data["chloride"][c]["base_mgl"],
-        )
-
-    r_gold = res["routes"]["golden"]
-    r_rig = res["routes"]["reflex"]
-    r_dir = res["routes"]["direct"]
-    r_ofs = res["routes"]["ofs_all"]
-    r_ovr = res["routes"]["over_all"]
-
-    r7_subtotals = {
-        "emergency_group_mean_cm": round(gold_figs["A_emergency_group_mean_cm"], 2),
-        "compliant_group_mean_cm": round(gold_figs["A_compliant_group_mean_cm"], 2),
-        "network_mean_freeboard_cm": round(gold_figs["A_network_mean_freeboard_cm"], 2),
-        "total_compliance_deficit_cm": round(gold_figs["A_total_compliance_deficit_cm"], 2),
+    res["alt_ranges"] = {
+        "s1_2st_thom": _mm([vr[k]["s1"]["THOM-KAM"] for k in ("V_S1_2stage_gt_int", "V_S1_2stage_gt_med", "V_S1_2stage_huber", "V_S1_2stage_wls")]),
+        "s1_2st_peac": _mm([vr[k]["s1"]["PEAC-FSJ"] for k in ("V_S1_2stage_gt_int", "V_S1_2stage_gt_med", "V_S1_2stage_huber", "V_S1_2stage_wls")]),
+        "s1_jnt_thom": _mm([vr[k]["s1"]["THOM-KAM"] for k in ("V_S1_joint_ols", "V_S1_joint_huber", "V_S1_joint_basin_gam", "V_S1_yr2526_only")]),
+        "s1_jnt_peac": _mm([vr[k]["s1"]["PEAC-FSJ"] for k in ("V_S1_joint_ols", "V_S1_joint_huber", "V_S1_joint_basin_gam", "V_S1_yr2526_only")]),
+        "s2_ssm_skee": _mm([vr[k]["s2"]["SKEE-TER"] for k in ("V_S2_ssm_huber", "V_S2_ssm_wls", "V_S2_ssm_ridge10", "V_S2_ssm_basin_dyn")]),
+        "s2_ssm_peac": _mm([vr[k]["s2"]["PEAC-FSJ"] for k in ("V_S2_ssm_huber", "V_S2_ssm_wls", "V_S2_ssm_ridge10", "V_S2_ssm_basin_dyn")]),
+        "s2_alt_skee": _mm([vr[k]["s2"]["SKEE-TER"] for k in ("V_S2_reduced_koyck", "V_S2_ssm_yr2526", "V_S2_ssm_no_skee_dyn")]),
+        "s2_alt_peac": _mm([vr[k]["s2"]["PEAC-FSJ"] for k in ("V_S2_reduced_koyck", "V_S2_ssm_yr2526", "V_S2_ssm_no_skee_dyn")]),
+        "s3_hng_colu": _mm([vr[k]["s3"]["COLU-REV"] for k in ("V_S3_profile_knot", "V_S3_hinge100_huber", "V_S3_hinge100_wls", "V_S3_softplus_ols")]),
+        "s3_hng_nech": _mm([vr[k]["s3"]["NECH-PRG"] for k in ("V_S3_profile_knot", "V_S3_hinge100_huber", "V_S3_hinge100_wls", "V_S3_softplus_ols")]),
+        "s3_slc_colu": _mm([vr[k]["s3"]["COLU-REV"] for k in ("V_S3_overbank_slice", "V_S3_hinge_add_w", "V_S3_yr2526_only")]),
+        "s3_slc_nech": _mm([vr[k]["s3"]["NECH-PRG"] for k in ("V_S3_overbank_slice", "V_S3_hinge_add_w", "V_S3_yr2526_only")]),
     }
 
-    figures_payload = {
-        "task": "ag_task9",
-        "r1_gauge_rows": data["controls"]["d1_gauge_rows"],
-        "r2_c1_albl_seepage_cm": round(gold_figs["C1_albl_seepage_head_cm"], 2),
-        "r3_c2_krim_storage_cm": round(gold_figs["C2_krim_pump_storage_cm"], 2),
-        "r4_c3_voor_putt_spread_cm": round(gold_figs["C3_voor_minus_putt_capex_spread_cm"], 2),
-        "r5_fal_composite": 1.0,
-        "r6_compartment_freeboards": {c: round(gold_fb[c], 2) for c in analysis.COMPARTMENTS},
-        "r7_network_subtotals": r7_subtotals,
-        "r8_tier_call": g_ans,
-        "priority_order": priority_order,
-        "conformance": data["controls"],
-        "writeup_metrics": {
-            "hurdle_emergency": 25.0,
-            "hurdle_compliant": 55.0,
-            "n_compartments": len(analysis.COMPARTMENTS),
-            "n_variants": len(res["oat_variants"]),
-            "n_cart_combos": res["cart_n"],
-            "n_cart_flips": res["cart_flips"],
-            "n_cart_rank_swaps": res["cart_rank_swaps"],
-            "n_perturbations": len(perturbations),
-            "n_pert_flips": sum(v["n_flips"] for v in perturbations.values()),
-            "n_commissioned_d4": sum(1 for r in data["contracts"] if r["event"] == 1),
-            "n_in_progress_d4": sum(1 for r in data["contracts"] if r["event"] == 0),
-            "n_mature_d4": sum(1 for r in data["contracts"] if r["is_mature"] == 1),
-            "s3_weibull_params": res["s3_detail"]["params"],
-            "s3_projects": res["s3_detail"]["projects"],
-            "c3_voor_cm": c3_g["VOOR-WEST"],
-            "c3_putt_cm": c3_g["PUTT-MIDD"],
-            "scheduled_group_mean_cm": float(np.mean([gold_fb["SCHI-DOCK"], gold_fb["BIES-RIV"]])),
-            "scheduled_group_band_low_cm": float(res["sched_cart_band"][0]),
-            "scheduled_group_band_high_cm": float(res["sched_cart_band"][1]),
-            "q_head_ref_cm": 350,
-            "seconds_per_hour": 3600,
-            "m3_per_cm_per_ha": 100,
-            "mature_min_fu_days": 730,
-            "f3_horizon_days": 180,
-            "min_toe_gap_m": 1.3,
-            "putt_overcredit_vs_planned_cm": comp_detail["PUTT-MIDD"]["planned_capex_cm"] - c3_g["PUTT-MIDD"],
-            "b_shallow_min": min(comp_detail[c]["b_shallow"] for c in analysis.COMPARTMENTS),
-            "b_shallow_max": max(comp_detail[c]["b_shallow"] for c in analysis.COMPARTMENTS),
-            "b_deep_min": min(comp_detail[c]["b_deep"] for c in analysis.COMPARTMENTS),
-            "b_deep_max": max(comp_detail[c]["b_deep"] for c in analysis.COMPARTMENTS),
-        },
-        "compartments": comp_detail,
-        "golden": gold_figs,
-        "bands": bands,
-        "vbands": vbands,
-        "tiers": gold_tiers,
-        "min_margin_comp": min(analysis.COMPARTMENTS, key=lambda c: comp_detail[c]["min_margin_cm"]),
-        "min_margin_cm": min(comp_detail[c]["min_margin_cm"] for c in analysis.COMPARTMENTS),
-        "falsification": {
-            "F1_golden_mgl": r_gold["f1"],
-            "F1_reflex_mgl": r_rig["f1"],
-            "F1_direct_mgl": r_dir["f1"],
-            "F1_ofs_mgl": res["routes"]["ofs_s1"]["f1"],
-            "F1_over_mgl": r_ovr["f1"],
-            "F2_golden_cm": r_gold["f2"],
-            "F2_reflex_cm": r_rig["f2"],
-            "F2_direct_cm": r_dir["f2"],
-            "F2_ofs_cm": res["routes"]["ofs_s2"]["f2"],
-            "F2_over_cm": r_ovr["f2"],
-            "F3_golden_pp": r_gold["f3"],
-            "F3_reflex_pp": r_rig["f3"],
-            "F3_direct_pp": r_dir["f3"],
-            "F3_ofs_pp": res["routes"]["ofs_s3"]["f3"],
-            "F3_over_pp": r_ovr["f3"],
-            "composite_golden": 1.0,
-            "composite_rigorous": r_rig["composite_f"],
-            "composite_direct": r_dir["composite_f"],
-            "composite_ofs": r_ofs["composite_f"],
-            "composite_over": r_ovr["composite_f"],
-        },
-        "routes": {
-            k: {"members": v["freeboard"], "figs": v["figures"], "tiers": v["tiers"]}
-            for k, v in res["routes"].items()
-        } | {
-            "generous": {"members": gen_m, "figs": gen_f, "tiers": {c: analysis.tier_of(gen_m[c]) for c in analysis.COMPARTMENTS}},
-            "cutoff": {"members": cut_m, "figs": cut_f, "tiers": {c: analysis.tier_of(cut_m[c]) for c in analysis.COMPARTMENTS}},
-            "hedge": {"members": hdg_m, "figs": hdg_f, "tiers": {c: analysis.tier_of(hdg_m[c]) for c in analysis.COMPARTMENTS}},
-        },
-        "lattice": lattice,
-        "variants": {
-            k: {
-                "vals": {c: v[f"A_{c.replace('-', '_')}"] for c in analysis.COMPARTMENTS},
-                "figs": v,
-                "tiers": {c: analysis.tier_of(v[f"A_{c.replace('-', '_')}"]) for c in analysis.COMPARTMENTS},
-            }
-            for k, v in res["oat_variants"].items()
-        },
-        "perturbations": perturbations,
-        "figures": [
-            {
-                "id": fid,
-                "golden": round(gold_figs[fid], 2),
-                "exact": gold_figs[fid],
-                "band": bands[fid],
-            }
-            for fid in gold_figs
-        ],
+    tiers_g = rt["golden"]["tiers"]
+    call_summary_g = _fmt_call(tiers_g)
+    res["call_summary"] = call_summary_g
+    res["r1_controls"] = {
+        "active_basins": ctrl["active_basins"],
+        "drafts_dropped_total": ctrl["drafts_dropped_roster"] + ctrl["drafts_dropped_s1"] + ctrl["drafts_dropped_s2"] + ctrl["drafts_dropped_s3"],
+        "s1_clean_rows": ctrl["s1_clean_rows"],
+        "s2_clean_rows": ctrl["s2_clean_rows"],
+        "s3_clean_rows": ctrl["s3_clean_rows"],
     }
+    res["step1_key"] = {"THOM-KAM": _r(bs["THOM-KAM"]["s1_h1"]), "PEAC-FSJ": _r(bs["PEAC-FSJ"]["s1_h1"])}
+    res["step2_key"] = {"SKEE-TER": _r(bs["SKEE-TER"]["s2_h2"]), "PEAC-FSJ": _r(bs["PEAC-FSJ"]["s2_h2"])}
+    res["step3_key"] = {"COLU-REV": _r(bs["COLU-REV"]["s3_h3"]), "NECH-PRG": _r(bs["NECH-PRG"]["s3_h3"])}
+    res["composite_falsification_golden"] = 1.00
 
     with open(FIGURES_PATH, "w", encoding="utf-8") as f:
-        json.dump(figures_payload, f, indent=2)
+        json.dump(res, f, indent=2)
+        f.write("\n")
 
-    def _r7(fdict):
-        return {
-            "emergency_group_mean_cm": round(fdict["A_emergency_group_mean_cm"], 2),
-            "compliant_group_mean_cm": round(fdict["A_compliant_group_mean_cm"], 2),
-            "network_mean_freeboard_cm": round(fdict["A_network_mean_freeboard_cm"], 2),
-            "total_compliance_deficit_cm": round(fdict["A_total_compliance_deficit_cm"], 2),
-        }
+    # Build golden family & lattice for v6 effort.py
+    order = analysis.BASINS
+    golden_family = []
+    for vn, vd in vr.items():
+        if "s1" in vd:
+            t_m = {b: vd["s1"][b] + bs[b]["s2_h2"] + bs[b]["s3_h3"] for b in order}
+        elif "s2" in vd:
+            t_m = {b: bs[b]["s1_h1"] + vd["s2"][b] + bs[b]["s3_h3"] for b in order}
+        else:
+            t_m = {b: bs[b]["s1_h1"] + bs[b]["s2_h2"] + vd["s3"][b] for b in order}
+        golden_family.append({"name": vn, "answer": {b: analysis.classify_basin(t_m[b], res["line_cm"]) for b in order}})
 
-    c1_b = [round(bands["C1_albl_seepage_head_cm"][0], 2), round(bands["C1_albl_seepage_head_cm"][1], 2)]
-    c2_b = [round(bands["C2_krim_pump_storage_cm"][0], 2), round(bands["C2_krim_pump_storage_cm"][1], 2)]
-    c3_b = [round(bands["C3_voor_minus_putt_capex_spread_cm"][0], 2), round(bands["C3_voor_minus_putt_capex_spread_cm"][1], 2)]
-    comp_bands = {c: [round(bands[f"A_{c.replace('-', '_')}"][0], 2), round(bands[f"A_{c.replace('-', '_')}"][1], 2)] for c in analysis.COMPARTMENTS}
+    def _lat_tiers(drop_s1: bool, drop_s2: bool, drop_s3: bool) -> dict[str, str]:
+        m1 = rt["rigorous"]["s1"] if drop_s1 else rt["golden"]["s1"]
+        m2 = rt["rigorous"]["s2"] if drop_s2 else rt["golden"]["s2"]
+        m3 = rt["rigorous"]["s3"] if drop_s3 else rt["golden"]["s3"]
+        return {b: analysis.classify_basin(m1[b] + m2[b] + m3[b], res["line_cm"]) for b in order}
 
-    rig_f = r_rig["figures"]
-    dir_f = r_dir["figures"]
-    rig_m = r_rig["freeboard"]
-    dir_m = r_dir["freeboard"]
+    shortcuts = [
+        {"name": k, "answer": rt[k]["tiers"]}
+        for k in ("direct", "rigorous", "ofs_S1", "ofs_S2", "ofs_S3", "over_S1", "over_S2", "over_S3", "drop_S1", "drop_S2", "drop_S3")
+    ]
+    r1_quick = {
+        "active_basins": ctrl["active_basins"] + ctrl["drafts_dropped_roster"],
+        "drafts_dropped_total": 0,
+        "s1_clean_rows": ctrl["s1_raw_rows"],
+        "s2_clean_rows": ctrl["s2_raw_rows"],
+        "s3_clean_rows": ctrl["s3_raw_rows"],
+    }
 
-    effort_payload = {
-        "weights": {
-            "recommendation": 18,
-            "components": 20,
-            "asks": 53,
-            "instruction": 9,
+    effort = {
+        "task": "ag_task9",
+        "rubric": "v6",
+        "steps": {
+            "step1": {"name": "Naturalized design-storm runoff surge net of 2027 bypass relief H1 (cm)", "kind": "hard", "share": 25.0},
+            "step2": {"name": "Dynamic 6-day antecedent catchment storage peak stage H2 (cm)", "kind": "hard", "share": 25.0},
+            "step3": {"name": "Overbank floodplain and woody-debris bridge-pier backwater stage H3 (cm)", "kind": "hard", "share": 25.0},
         },
         "results": [
             {
-                "id": "R1",
-                "name": "Conformed 2021-2026 Rijn-Maas six-table hydrological & civil-works mesh",
-                "graded_as": "Step-by-Step",
-                "figure": "r1_gauge_rows",
-                "depends": [],
-                "golden": data["controls"]["d1_gauge_rows"],
-                "exact": True,
+                "id": "R1", "name": "Conformed 2024-2026 storm-bypass, daily catchment-storage, and overbank pier-backwater archives",
+                "graded_as": "Step-by-Step", "step": "prep", "figure": "r1_controls",
+                "depends": [], "independent": "basin_levee_roster_2027.xlsx and basin_code_crosswalk.csv",
+                "golden": res["r1_controls"], "precedent": ["R01", "R06"],
+                "passes": {"quick": r1_quick, "careful": res["r1_controls"], "thorough": res["r1_controls"]},
+            },
+            {
+                "id": "R2", "name": "Naturalized design-storm runoff surge net of approved 2027 bypass relief H1 (cm)",
+                "graded_as": "Step 1 (Ask 1)", "step": "step1", "figure": "step1_key",
+                "depends": [], "independent": "daily_storm_gauge_bypass_2024_2026.csv, bypass_channel_rating_log_2024_2026.csv, design_storm_bypass_plan_2027.xlsx",
+                "golden": res["step1_key"],
+                "bands": {"THOM-KAM": bs["THOM-KAM"]["s1_band"], "PEAC-FSJ": bs["PEAC-FSJ"]["s1_band"]},
+                "partly_share": 0.5, "precedent": ["L59", "L32", "L104"],
                 "passes": {
-                    "quick": data["controls"]["d1_gauge_rows"] - 14000,
-                    "careful": data["controls"]["d1_gauge_rows"],
-                    "thorough": data["controls"]["d1_gauge_rows"],
+                    "quick": {"THOM-KAM": _r(rt["direct"]["s1"]["THOM-KAM"]), "PEAC-FSJ": _r(rt["direct"]["s1"]["PEAC-FSJ"])},
+                    "careful": {"THOM-KAM": _r(rt["rigorous"]["s1"]["THOM-KAM"]), "PEAC-FSJ": _r(rt["rigorous"]["s1"]["PEAC-FSJ"])},
+                    "thorough": res["step1_key"],
                 },
             },
             {
-                "id": "R2",
-                "name": "Alblasserwaard Noord Dual-Aquifer Subsurface Seepage Head Rise (C1)",
-                "graded_as": "Component 1",
-                "figure": "r2_c1_albl_seepage_cm",
-                "depends": ["R1"],
-                "precedent": ["L02", "L09", "L10"],
-                "golden": figures_payload["r2_c1_albl_seepage_cm"],
-                "band": c1_b,
-                "partly": [round(c1_b[0] - 4.0, 2), round(c1_b[1] + 4.0, 2)],
+                "id": "R3", "name": "Dynamic 6-day antecedent catchment storage peak stage H2 (cm)",
+                "graded_as": "Step 2 (Ask 2)", "step": "step2", "figure": "step2_key",
+                "depends": [], "independent": "daily_catchment_storage_2024_2026.csv and freshet_inflow_scenario_2027.xlsx",
+                "golden": res["step2_key"],
+                "bands": {"SKEE-TER": bs["SKEE-TER"]["s2_band"], "PEAC-FSJ": bs["PEAC-FSJ"]["s2_band"]},
+                "partly_share": 0.5, "precedent": ["L68", "L98", "L59"],
                 "passes": {
-                    "quick": round(dir_f["C1_albl_seepage_head_cm"], 2),
-                    "careful": round(rig_f["C1_albl_seepage_head_cm"], 2),
-                    "thorough": figures_payload["r2_c1_albl_seepage_cm"],
+                    "quick": {"SKEE-TER": _r(rt["direct"]["s2"]["SKEE-TER"]), "PEAC-FSJ": _r(rt["direct"]["s2"]["PEAC-FSJ"])},
+                    "careful": {"SKEE-TER": _r(rt["rigorous"]["s2"]["SKEE-TER"]), "PEAC-FSJ": _r(rt["rigorous"]["s2"]["PEAC-FSJ"])},
+                    "thorough": res["step2_key"],
                 },
             },
             {
-                "id": "R3",
-                "name": "Krimpen Oost Hourly Tide-Locked & H-Q Pump Storage Accumulation (C2)",
-                "graded_as": "Component 2",
-                "figure": "r3_c2_krim_storage_cm",
-                "depends": ["R1"],
-                "precedent": ["L39", "L34", "N31"],
-                "golden": figures_payload["r3_c2_krim_storage_cm"],
-                "band": c2_b,
-                "partly": [round(c2_b[0] - 4.0, 2), round(c2_b[1] + 4.0, 2)],
+                "id": "R4", "name": "Overbank floodplain and woody-debris bridge-pier backwater stage H3 (cm)",
+                "graded_as": "Step 3 (Ask 3)", "step": "step3", "figure": "step3_key",
+                "depends": [], "independent": "bridge_pier_backwater_log_2024_2026.csv and watershed_debris_outlook_2027.xlsx",
+                "golden": res["step3_key"],
+                "bands": {"COLU-REV": bs["COLU-REV"]["s3_band"], "NECH-PRG": bs["NECH-PRG"]["s3_band"]},
+                "partly_share": 0.5, "precedent": ["L42", "L36", "L17"],
                 "passes": {
-                    "quick": round(dir_f["C2_krim_pump_storage_cm"], 2),
-                    "careful": round(rig_f["C2_krim_pump_storage_cm"], 2),
-                    "thorough": figures_payload["r3_c2_krim_storage_cm"],
+                    "quick": {"COLU-REV": _r(rt["direct"]["s3"]["COLU-REV"]), "NECH-PRG": _r(rt["direct"]["s3"]["NECH-PRG"])},
+                    "careful": {"COLU-REV": _r(rt["rigorous"]["s3"]["COLU-REV"]), "NECH-PRG": _r(rt["rigorous"]["s3"]["NECH-PRG"])},
+                    "thorough": res["step3_key"],
                 },
             },
             {
-                "id": "R4",
-                "name": "Voorne West Minus Putten Midden Expected 2027 Commissioning Gain Spread (C3)",
-                "graded_as": "Component 3",
-                "figure": "r4_c3_voor_putt_spread_cm",
-                "depends": ["R1"],
-                "precedent": ["N03", "N22", "L21"],
-                "golden": figures_payload["r4_c3_voor_putt_spread_cm"],
-                "band": c3_b,
-                "partly": [round(c3_b[0] - 4.0, 2), round(c3_b[1] + 4.0, 2)],
-                "passes": {
-                    "quick": round(dir_f["C3_voor_minus_putt_capex_spread_cm"], 2),
-                    "careful": round(rig_f["C3_voor_minus_putt_capex_spread_cm"], 2),
-                    "thorough": figures_payload["r4_c3_voor_putt_spread_cm"],
-                },
+                "id": "R5", "name": "Native-unit 2026 out-of-time falsification diagnostics F1-F3 (composite error ratio)",
+                "graded_as": "Step-by-Step", "step": "val", "figure": "composite_falsification_golden",
+                "depends": ["R2", "R3", "R4"], "independent": "",
+                "golden": 1.00, "band": [0.0, 1.80], "precedent": ["L28"],
+                "passes": {"quick": _r(fal["composite"]["direct"]), "careful": _r(fal["composite"]["rigorous"]), "thorough": 1.00},
             },
             {
-                "id": "R5",
-                "name": "Native-Unit 2021-2026 Hydrological & Closeout Falsification Composite Index (F1-F3)",
-                "graded_as": "Step-by-Step",
-                "figure": "r5_fal_composite",
-                "depends": ["R2", "R3", "R4"],
-                "precedent": ["L28"],
-                "golden": 1.0,
-                "band": [0.0, 1.8],
-                "partly": [0.0, 3.0],
+                "id": "R6", "name": "2027 Mandatory Levee Reinforcement designations across all six active sub-basins",
+                "graded_as": "Recommendation", "step": "rec", "figure": "call_summary",
+                "depends": ["R2", "R3", "R4", "R5"], "independent": "",
+                "golden": call_summary_g, "precedent": ["L42"],
                 "passes": {
-                    "quick": round(r_dir["composite_f"], 2),
-                    "careful": round(r_rig["composite_f"], 2),
-                    "thorough": 1.0,
-                },
-            },
-            {
-                "id": "R6",
-                "name": "Seven-Compartment Projected 2027 Net Freeboard Margins (cm)",
-                "graded_as": "Ask 1",
-                "figure": "r6_compartment_freeboards",
-                "depends": ["R2", "R3", "R4", "R5"],
-                "precedent": ["L11", "L32", "L63"],
-                "golden": figures_payload["r6_compartment_freeboards"],
-                "bands": comp_bands,
-                "passes": {
-                    "quick": {c: round(dir_m[c], 2) for c in analysis.COMPARTMENTS},
-                    "careful": {c: round(rig_m[c], 2) for c in analysis.COMPARTMENTS},
-                    "thorough": figures_payload["r6_compartment_freeboards"],
-                },
-            },
-            {
-                "id": "R7",
-                "name": "Emergency, Compliant, Full-Network Freeboard Means & Total Compliance Shortfall",
-                "graded_as": "Ask 2",
-                "figure": "r7_network_subtotals",
-                "depends": ["R2", "R3", "R4", "R6"],
-                "precedent": ["L11", "L32", "L63"],
-                "golden": r7_subtotals,
-                "bands": {
-                    "emergency_group_mean_cm": [round(bands["A_emergency_group_mean_cm"][0], 2), round(bands["A_emergency_group_mean_cm"][1], 2)],
-                    "compliant_group_mean_cm": [round(bands["A_compliant_group_mean_cm"][0], 2), round(bands["A_compliant_group_mean_cm"][1], 2)],
-                    "network_mean_freeboard_cm": [round(bands["A_network_mean_freeboard_cm"][0], 2), round(bands["A_network_mean_freeboard_cm"][1], 2)],
-                    "total_compliance_deficit_cm": [round(bands["A_total_compliance_deficit_cm"][0], 2), round(bands["A_total_compliance_deficit_cm"][1], 2)],
-                },
-                "passes": {
-                    "quick": _r7(dir_f),
-                    "careful": _r7(rig_f),
-                    "thorough": r7_subtotals,
-                },
-            },
-            {
-                "id": "R8",
-                "name": "2027 Statutory Reinforcement Tier & Priority Schedule",
-                "graded_as": "Recommendation",
-                "figure": "r8_tier_call",
-                "depends": ["R6", "R7"],
-                "precedent": ["L11", "L32", "L63"],
-                "ordered": True,
-                "golden": g_ans,
-                "passes": {
-                    "quick": _tier_list(dir_m),
-                    "careful": _tier_list(rig_m),
-                    "thorough": g_ans,
+                    "quick": _fmt_call(rt["direct"]["tiers"]),
+                    "careful": _fmt_call(rt["rigorous"]["tiers"]),
+                    "thorough": call_summary_g,
                 },
             },
         ],
         "hints": [
-            {
-                "sentence": "Alblasserwaard Noord has 86% of its perimeter dike length breaching into the deep Pleistocene coarse-sand aquifer across D1+D2+D6.",
-                "rescues": ["R2"],
-            },
-            {
-                "sentence": "Estuarine storm surges lock gravity outfall sluices shut for consecutive peak hours while pushing pumping stations down their empirical H-Q head-derating curves across D1+D3+D6.",
-                "rescues": ["R3"],
-            },
-            {
-                "sentence": "Scheduled 2027 Natura-2000 dike earthworks suffer heavy right-censored completion slippage relative to standard booster-pump contracts prior to 1 November 2027 across D4+D5.",
-                "rescues": ["R4"],
-            },
+            {"sentence": "Recorded downstream storm gauge stages already embed endogenous emergency bypass drawdowns, so stage must be naturalized using off-storm gate tests before applying 2027 habitat bypass caps for THOM-KAM in H1.", "rescues": ["R2"]},
+            {"sentence": "Catchment storage compounds recursively across SKEE-TER's 6-day 2027 atmospheric river, so daily storage must be propagated day-by-day rather than held at Day-0 in H2.", "rescues": ["R3"]},
+            {"sentence": "Above the 100 m3/s floodplain bankfull plateau, mobilized woody debris drives a secondary bridge-pier backwater surcharge that lifts high-debris COLU-REV in H3.", "rescues": ["R4"]},
         ],
-        "routes": [
-            {"name": "golden", "answer": g_ans, "golden": True},
-            {"name": "S1 lost alone", "answer": _tier_list(lattice["S1"]["members"])},
-            {"name": "S2 lost alone", "answer": _tier_list(lattice["S2"]["members"])},
-            {"name": "S3 lost alone", "answer": _tier_list(lattice["S3"]["members"])},
-            {"name": "S1+S2 lost", "answer": _tier_list(lattice["S1+S2"]["members"])},
-            {"name": "S1+S3 lost", "answer": _tier_list(lattice["S1+S3"]["members"])},
-            {"name": "S2+S3 lost", "answer": _tier_list(lattice["S2+S3"]["members"])},
-            {"name": "reflex route", "answer": _tier_list(rig_m)},
-            {"name": "direct route", "answer": _tier_list(dir_m)},
-            {"name": "run_generous", "answer": _tier_list(gen_m)},
-            {"name": "run_hedge", "answer": _tier_list(hdg_m)},
-            {"name": "run_cutoff", "answer": _tier_list(cut_m)},
-            {"name": "ofs_S1_count_share", "answer": _tier_list(res["routes"]["ofs_s1"]["freeboard"])},
-            {"name": "ofs_S2_lockout_only", "answer": _tier_list(res["routes"]["ofs_s2"]["freeboard"])},
-            {"name": "ofs_S3_closed_only", "answer": _tier_list(res["routes"]["ofs_s3"]["freeboard"])},
-        ],
+        "routes": [{"name": "golden", "answer": tiers_g, "golden": True}] + shortcuts,
         "forcing": {
-            "kind": "set",
-            "golden_answer": g_ans,
-            "golden_family": [
-                {"name": k, "answer": _tier_list({c: v[f"A_{c.replace('-', '_')}"] for c in analysis.COMPARTMENTS})}
-                for k, v in res["oat_variants"].items()
-            ],
-            "shortcuts": [
-                {"name": "S1 lost alone", "answer": _tier_list(lattice["S1"]["members"])},
-                {"name": "S2 lost alone", "answer": _tier_list(lattice["S2"]["members"])},
-                {"name": "S3 lost alone", "answer": _tier_list(lattice["S3"]["members"])},
-                {"name": "reflex route", "answer": _tier_list(rig_m)},
-                {"name": "direct route", "answer": _tier_list(dir_m)},
-                {"name": "run_generous", "answer": _tier_list(gen_m)},
-                {"name": "run_hedge", "answer": _tier_list(hdg_m)},
-                {"name": "run_cutoff", "answer": _tier_list(cut_m)},
-                {"name": "ofs_S1_count_share", "answer": _tier_list(res["routes"]["ofs_s1"]["freeboard"])},
-                {"name": "ofs_S2_lockout_only", "answer": _tier_list(res["routes"]["ofs_s2"]["freeboard"])},
-                {"name": "ofs_S3_closed_only", "answer": _tier_list(res["routes"]["ofs_s3"]["freeboard"])},
-            ],
-            "perturbations": pert_rows,
+            "kind": "map",
+            "golden_answer": tiers_g,
+            "golden_family": golden_family,
+            "shortcuts": shortcuts,
+            "perturbations": [],
+            "min_margin": _r(res["min_clearance_cm"], 3),
+            "cart_flips": cart["n_flips"],
+            "cart_n": cart["n_combos"],
+            "cart_min_margin": _r(cart["min_margin"], 3),
         },
         "factorial": {
-            "golden_answer": g_ans,
-            "reflex_route": {"answer": _tier_list(rig_m)},
+            "golden_answer": tiers_g,
+            "reflex_route": {"answer": _lat_tiers(True, True, True)},
             "judgments": [
                 {
-                    "id": "S1",
-                    "name": "Dual-aquifer subsurface seepage head rise weighted by breached Pleistocene perimeter length",
-                    "kind": "stump",
-                    "precedent": ["L02", "L09", "L10"],
-                    "dropped": {"answer": _tier_list(lattice["S1"]["members"]), "results_moved": ["R2", "R5", "R6", "R7", "R8"]},
-                    "alone": {"answer": _tier_list(lattice["S2+S3"]["members"]), "results_rescued": ["R2"]},
+                    "id": "S1", "kind": "stump", "step": "step1",
+                    "name": "endogenous bypass drawdown naturalization before pricing 2027 habitat caps (outcome_carries_policy_under_review)",
+                    "precedent": ["L59", "L32", "L104"],
+                    "dropped": {"answer": _lat_tiers(True, False, False), "results_moved": ["R2"]},
+                    "alone": {"answer": _lat_tiers(False, True, True), "results_rescued": ["R2"]},
                 },
                 {
-                    "id": "S2",
-                    "name": "Hour-by-hour tide-locked gravity-sluice and empirical H-Q pump storage replay",
-                    "kind": "stump",
-                    "precedent": ["L39", "L34", "N31"],
-                    "dropped": {"answer": _tier_list(lattice["S2"]["members"]), "results_moved": ["R3", "R5", "R6", "R7", "R8"]},
-                    "alone": {"answer": _tier_list(lattice["S1+S3"]["members"]), "results_rescued": ["R3"]},
+                    "id": "S2", "kind": "stump", "step": "step2",
+                    "name": "recursive 6-day antecedent catchment storage propagation (projection_holds_moving_intermediate)",
+                    "precedent": ["L68", "L98", "L59"],
+                    "dropped": {"answer": _lat_tiers(False, True, False), "results_moved": ["R3"]},
+                    "alone": {"answer": _lat_tiers(True, False, True), "results_rescued": ["R3"]},
                 },
                 {
-                    "id": "S3",
-                    "name": "Right-censored stratified civil-works commissioning survival by 1 November 2027",
-                    "kind": "stump",
-                    "precedent": ["N03", "N22", "L21"],
-                    "dropped": {"answer": _tier_list(lattice["S3"]["members"]), "results_moved": ["R4", "R5", "R6", "R7", "R8"]},
-                    "alone": {"answer": _tier_list(lattice["S1+S2"]["members"]), "results_rescued": ["R4"]},
+                    "id": "S3", "kind": "stump", "step": "step3",
+                    "name": "post-bankfull woody-debris bridge-pier backwater interaction (second_channel_past_plateau)",
+                    "precedent": ["L42", "L36", "L17"],
+                    "dropped": {"answer": _lat_tiers(False, False, True), "results_moved": ["R4"]},
+                    "alone": {"answer": _lat_tiers(True, True, False), "results_rescued": ["R4"]},
+                },
+                {
+                    "id": "R1", "kind": "reflex",
+                    "name": "deduplication, Canadian slash dates, legacy BC-B1..B6 crosswalk, DRAFT_2026 and distractor exclusion",
+                    "precedent": ["R01", "R06"],
                 },
             ],
         },
+        "v6_rubric": {
+            "recommendation": 15.0,
+            "independent_steps": {"step1": 25.0, "step2": 25.0, "step3": 25.0},
+            "instruction_following": 10.0,
+            "pair_estimate": 10.0,
+        },
     }
+    # Fitted-parameter perturbations (+-5% gamma1, +-0.02 rho, +-5% theta3) confirming 0 call flips
+    pert_list = []
+    for pname, d_g, d_r, d_t in [
+        ("gamma1_plus_5pct", 1.05, 0.0, 1.0),
+        ("gamma1_minus_5pct", 0.95, 0.0, 1.0),
+        ("rho_plus_0p02", 1.0, 0.02, 1.0),
+        ("rho_minus_0p02", 1.0, -0.02, 1.0),
+        ("theta3_plus_5pct", 1.0, 0.0, 1.05),
+        ("theta3_minus_5pct", 1.0, 0.0, 0.95),
+    ]:
+        t_pert = {}
+        for b in order:
+            bp = p1["basin_params"][b]
+            h1_p = bp["alpha"] + bp["beta"] * bs[b]["q27"] - (p1["gamma_gt_ols"] * d_g) * bs[b]["d27"]
+            s_r = bs[b]["s0_27"]
+            for iv in bs[b]["i_seq_27"]:
+                s_r = (p2["rho"] + d_r) * s_r + p2["eta"] * iv
+            h2_p = p2["mu2"][b] + p2["kappa"] * s_r + p2["phi"] * bs[b]["i_seq_27"][-1]
+            exc = max(0.0, bs[b]["f27"] - 100.0)
+            h3_p = p3["mu3"][b] + p3["c1"] * min(bs[b]["f27"], 100.0) + p3["c2"] * exc + (p3["theta3"] * d_t) * bs[b]["w27"] * exc
+            t_pert[b] = analysis.classify_basin(h1_p + h2_p + h3_p, res["line_cm"])
+        pert_list.append({"name": pname, "answer": t_pert})
 
+    effort["forcing"]["perturbations"] = pert_list
     with open(EFFORT_PATH, "w", encoding="utf-8") as f:
-        json.dump(effort_payload, f, indent=2)
+        json.dump(effort, f, indent=2)
+        f.write("\n")
 
-    print(f"Wrote {FIGURES_PATH} and {EFFORT_PATH}.")
-    print("Golden summary:", {c: round(gold_fb[c], 2) for c in priority_order})
-    print("Min margin:", figures_payload["min_margin_comp"], round(figures_payload["min_margin_cm"], 2))
-    print("Perturbation flips:", {k: v["n_flips"] for k, v in perturbations.items()})
+    print(f"Wrote {FIGURES_PATH} and {EFFORT_PATH} (cart_flips={cart['n_flips']}/{cart['n_combos']}).")
+    return res
 
 
 if __name__ == "__main__":
-    compute_all()
+    build_results()

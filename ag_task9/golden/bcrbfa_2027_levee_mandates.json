@@ -1,0 +1,200 @@
+{
+  "authority": "British Columbia River Basin Flood Authority",
+  "standard_ref": "BCRBFA-FLD-2027",
+  "as_of_date": "2026-12-31",
+  "evaluation_window": "2027_SPRING_FRESHET",
+  "statutory_threshold_cm": 320.0,
+  "threshold_rule": "inclusive (>= 320.0 cm -> LEVEE_REINFORCEMENT_REQUIRED)",
+  "summary": {
+    "active_basin_count": 6,
+    "required_count": 4,
+    "routine_count": 2,
+    "required_basins": [
+      "FRAS-LOW",
+      "COLU-REV",
+      "THOM-KAM",
+      "SKEE-TER"
+    ],
+    "routine_basins": [
+      "NECH-PRG",
+      "PEAC-FSJ"
+    ],
+    "network_mean_stage_cm": 330.43,
+    "required_mean_stage_cm": 359.19,
+    "routine_mean_stage_cm": 272.92,
+    "min_clearance_cm": 23.88,
+    "min_clearance_basin": "SKEE-TER",
+    "cartesian_variants_tested": 2744,
+    "cartesian_flips": 0
+  },
+  "basins": [
+    {
+      "rank": 1,
+      "basin_code": "FRAS-LOW",
+      "basin_name": "Fraser Lower Mainland Basin",
+      "primary_gauge_id": "HYD-08MH-024",
+      "h1_storm_bypass_cm": 158.84,
+      "h2_storage_routing_cm": 125.92,
+      "h3_overbank_debris_cm": 101.36,
+      "projected_peak_stage_cm": 386.12,
+      "statutory_threshold_cm": 320.0,
+      "margin_vs_threshold_cm": 66.12,
+      "classification": "LEVEE_REINFORCEMENT_REQUIRED",
+      "dispatch_action": "Authorize pre-freshet levee crest reinforcement works",
+      "component_bands_cm": {
+        "h1": [
+          155.57,
+          161.95
+        ],
+        "h2": [
+          122.99,
+          130.14
+        ],
+        "h3": [
+          98.74,
+          104.13
+        ]
+      }
+    },
+    {
+      "rank": 2,
+      "basin_code": "COLU-REV",
+      "basin_name": "Columbia Revelstoke Trench Basin",
+      "primary_gauge_id": "HYD-08ND-011",
+      "h1_storm_bypass_cm": 92.77,
+      "h2_storage_routing_cm": 86.83,
+      "h3_overbank_debris_cm": 174.45,
+      "projected_peak_stage_cm": 354.05,
+      "statutory_threshold_cm": 320.0,
+      "margin_vs_threshold_cm": 34.05,
+      "classification": "LEVEE_REINFORCEMENT_REQUIRED",
+      "dispatch_action": "Authorize pre-freshet levee crest reinforcement works",
+      "component_bands_cm": {
+        "h1": [
+          90.15,
+          95.71
+        ],
+        "h2": [
+          84.22,
+          91.23
+        ],
+        "h3": [
+          171.53,
+          177.44
+        ]
+      }
+    },
+    {
+      "rank": 3,
+      "basin_code": "THOM-KAM",
+      "basin_name": "Thompson Kamloops Interior Basin",
+      "primary_gauge_id": "HYD-08LF-051",
+      "h1_storm_bypass_cm": 192.53,
+      "h2_storage_routing_cm": 80.36,
+      "h3_overbank_debris_cm": 79.8,
+      "projected_peak_stage_cm": 352.7,
+      "statutory_threshold_cm": 320.0,
+      "margin_vs_threshold_cm": 32.7,
+      "classification": "LEVEE_REINFORCEMENT_REQUIRED",
+      "dispatch_action": "Authorize pre-freshet levee crest reinforcement works",
+      "component_bands_cm": {
+        "h1": [
+          189.15,
+          195.59
+        ],
+        "h2": [
+          77.72,
+          84.8
+        ],
+        "h3": [
+          77.11,
+          82.49
+        ]
+      }
+    },
+    {
+      "rank": 4,
+      "basin_code": "SKEE-TER",
+      "basin_name": "Skeena Terrace Coastal Basin",
+      "primary_gauge_id": "HYD-08EF-001",
+      "h1_storm_bypass_cm": 98.96,
+      "h2_storage_routing_cm": 157.14,
+      "h3_overbank_debris_cm": 87.78,
+      "projected_peak_stage_cm": 343.88,
+      "statutory_threshold_cm": 320.0,
+      "margin_vs_threshold_cm": 23.88,
+      "classification": "LEVEE_REINFORCEMENT_REQUIRED",
+      "dispatch_action": "Authorize pre-freshet levee crest reinforcement works",
+      "component_bands_cm": {
+        "h1": [
+          96.28,
+          102.26
+        ],
+        "h2": [
+          154.04,
+          161.54
+        ],
+        "h3": [
+          85.11,
+          90.67
+        ]
+      }
+    },
+    {
+      "rank": 5,
+      "basin_code": "NECH-PRG",
+      "basin_name": "Nechako Prince George Plateau Basin",
+      "primary_gauge_id": "HYD-08JC-001",
+      "h1_storm_bypass_cm": 86.7,
+      "h2_storage_routing_cm": 105.98,
+      "h3_overbank_debris_cm": 83.07,
+      "projected_peak_stage_cm": 275.75,
+      "statutory_threshold_cm": 320.0,
+      "margin_vs_threshold_cm": -44.25,
+      "classification": "ROUTINE_SURVEILLANCE",
+      "dispatch_action": "Continue standard spring freshet gauge surveillance",
+      "component_bands_cm": {
+        "h1": [
+          84.0,
+          89.71
+        ],
+        "h2": [
+          103.34,
+          110.07
+        ],
+        "h3": [
+          80.14,
+          85.77
+        ]
+      }
+    },
+    {
+      "rank": 6,
+      "basin_code": "PEAC-FSJ",
+      "basin_name": "Peace Fort Nelson Foothills Basin",
+      "primary_gauge_id": "HYD-07FA-004",
+      "h1_storm_bypass_cm": 91.24,
+      "h2_storage_routing_cm": 96.68,
+      "h3_overbank_debris_cm": 82.17,
+      "projected_peak_stage_cm": 270.08,
+      "statutory_threshold_cm": 320.0,
+      "margin_vs_threshold_cm": -49.92,
+      "classification": "ROUTINE_SURVEILLANCE",
+      "dispatch_action": "Continue standard spring freshet gauge surveillance",
+      "component_bands_cm": {
+        "h1": [
+          87.93,
+          94.84
+        ],
+        "h2": [
+          93.89,
+          100.86
+        ],
+        "h3": [
+          79.5,
+          84.84
+        ]
+      }
+    }
+  ]
+}
