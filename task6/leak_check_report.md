@@ -58,7 +58,7 @@ Stump terms swept: pooled, per-ring, missed, shortcut, generous, frontier, refle
 
 ## Solver's-eye read
 
-Pass 2 isolated `leak-reader` review on a scratch copy of `prompt.txt` (`80d7d19ccd3ed2ee983440b1cc5f3e39`) and `target/` (`target.zip` `c272061068d90e1a8c1c4976764df62c`), 2026-12-11 (prompt subsequently shortened to `5f271565173f254c7d000ab8e6344fca`, 504 chars, removing methodology/metric boilerplate while keeping `target.zip` bit-identical and `voice-check.py` 29/29 PASS; Sweep 4 now lists 5 ordinary domain/Charter words `amplifier, approved, checks, hgf-sla-, inspection`, still `harmless`):
+Pass 2 isolated `leak-reader` review on a scratch copy of `prompt.txt` (`80d7d19ccd3ed2ee983440b1cc5f3e39`) and `target/` (`target.zip` `c272061068d90e1a8c1c4976764df62c`), 2026-12-11 (prompt subsequently rewritten for naturalness and Domain Fit to `a4e73e7df803da4264fdb3e081edd4ad`, 652 chars, removing methodology/metric boilerplate and framing 2027 distribution estimation, 2026 checks, and modeling sensitivity while keeping `target.zip` bit-identical and `voice-check.py` 29/29 PASS; Sweep 4 lists 5 ordinary domain/Charter words `amplifier, approved, checks, hgf-sla-, inspection`, still `harmless`):
 
 ### Questions 1 to 6
 
