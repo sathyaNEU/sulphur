@@ -1,0 +1,7 @@
+zone,substation_bay_outage_mwh,corridor_outage_mwh,ffr_firming_relief_mwh,net_eue_mwh,statutory_ceiling_mwh,certification_status,mandatory_standby_reserve_mwh
+Atacama,244.83,621.05,540.77,325.12,500.00,COMPLIANT,0
+Biobio,1107.54,1100.38,601.95,1605.98,1460.00,BREACH,480
+Coquimbo,227.99,551.60,566.34,213.25,460.00,COMPLIANT,0
+Los Lagos,856.42,1347.26,528.79,1674.89,1380.00,BREACH,370
+Maule,279.61,579.91,499.99,359.53,580.00,COMPLIANT,0
+Valparaiso,1205.33,1254.71,544.99,1915.05,1580.00,BREACH,540

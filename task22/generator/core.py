@@ -608,9 +608,10 @@ def s2_world():
     length_km = rng.uniform(18.0, 95.0, size=n_c)
     age_yr = rng.uniform(5.0, 42.0, size=n_c)
     volt_kv = rng.choice([66, 110, 220], size=n_c, p=[0.30, 0.45, 0.25])
-    rating_mw = np.where(volt_kv == 66, rng.uniform(60, 110, n_c),
-                         np.where(volt_kv == 110, rng.uniform(140, 240, n_c),
-                                  rng.uniform(320, 520, n_c)))
+    r66 = rng.uniform(60, 110, n_c)
+    r110 = rng.uniform(140, 240, n_c)
+    r220 = rng.uniform(320, 520, n_c)
+    rating_mw = np.where(volt_kv == 66, r66, np.where(volt_kv == 110, r110, r220))
 
     # EXACT 50/50 split of net-importing (r > 0) and net-exporting (r < 0) corridors in EVERY zone!
     # So both system-wide AND per-zone regressions on delta_load without corridor bus-flow regime yield ~0 slope!

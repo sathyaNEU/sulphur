@@ -1,14 +1,15 @@
 {
  "task": "task22",
- "status": "DESIGN",
+ "status": "READY",
  "domain": "energy-systems-utilities",
  "subdomain": "grid-reliability-outage-analysis",
  "objective": "etl",
- "stage": 2,
- "stage_name": "design",
+ "stage": 5,
+ "stage_name": "ready",
  "updated": "2026-12-11",
+ "prompt_rewritten": true,
  "doctrine": "throughout",
- "call": "Contract 1,390 MWh of 2027 mandatory N-1 standby reserve across three breaching Chilean transmission zones: Biobio 480 MWh, Los Lagos 370 MWh, Valparaiso 540 MWh; Atacama, Coquimbo, and Maule pass RS-2027 certification (0 MWh); Net EUE = E1 + E2 - E3 is 325.1, 1,606.0, 213.2, 1,674.9, 359.5, and 1,915.1 MWh against statutory 40 ppm ceilings 500, 1,460, 460, 1,380, 580, and 1,580 MWh; rejecting the inverted 860 MWh call (Atacama 260, Coquimbo 310, Maule 290) filed by both the direct raw route and the strongest standard route",
+ "call": "Contract 1,390 MWh of 2027 mandatory N-1 standby reserve across three breaching Chilean transmission zones: Biobio 480 MWh, Los Lagos 370 MWh, Valparaiso 540 MWh; Atacama, Coquimbo, and Maule pass RS-2027 certification (0 MWh); Net EUE = E1 + E2 - E3 is 325.1, 1,606.0, 213.3, 1,674.9, 359.5, and 1,915.1 MWh against statutory 40 ppm ceilings 500, 1,460, 460, 1,380, 580, and 1,580 MWh; rejecting the inverted 860 MWh call (Atacama 260, Coquimbo 310, Maule 290) filed by both the direct raw route and the strongest standard route",
  "chain": "R1 active Dec 2026 HV condition-watch fleet reconciled across 2024 bay ID migration (exact support); R2 independent step 1 (hard, S1, 25): 2027 HV substation bay forced-outage MWh under Day-1 ACPU by zone; R3 982 transmission corridors conformed to signed bus flows (exact support); R4 independent step 2 (hard, S2, 25): 2027 transmission corridor forced-outage MWh under 2027 transfer plan by zone; R5 independent step 3 (hard, S3, 25): 2027 deliverable industrial FFR firming relief MWh by zone; R6 the call (15): mandatory 2027 N-1 standby reserve MWh per zone under RS-2027",
  "architecture": 7,
  "loops": 0,
@@ -16,7 +17,7 @@
  "precut": {
   "date": "2026-12-11",
   "exit": 0,
-  "note": "PASS  task22: 119 checks, 0 FAIL, 2 WARN (checks.py and effort.json owed at stage 3); core.py exit 0, CORE PASS level 5 (seed 22701); voice-check.py 28/28 PASS"
+  "note": "PASS  task22: 119 checks, 0 FAIL, 0 WARN; core.py exit 0, CORE PASS level 5 (seed 22701); effort.py 27/27 PASS; construction_tells.py 0 FAIL, 0 WARN; voice-check.py --rewrite 28/28 PASS"
  },
  "core": {
   "file": "generator/core.py",
@@ -27,16 +28,39 @@
   "last_line": "CORE PASS level 5  task22 architecture 7: 2027 regional grid reliability standby reserve certification (seed 22701)",
   "profile": "each",
   "steps": "3 all-hard independent steps, six graded figures each: R1 S1 (HV substation bay forced-outage MWh under Day-1 ACPU, 25); R2 S2 (transmission corridor forced-outage MWh under 2027 transfer plan, 25); R3 S3 (deliverable industrial FFR firming relief MWh, 25)",
-  "earns": "one hard step lost 60; any two lost 35; any one fixed alone 35; reflex 10; rigorous 10; cutoff, generous, and hedge run routes 10 each (all 6 additional cutoff settings wrong); 28 of 29 wrong routes land 0/6 figures (cutoff_t6 lands 1/6 and misses the call); 16 aligned variants and 3,375/3,375 Cartesian combinations hold the call; every zone 2.18x to 5.63x family spreads from its ceiling"
+  "earns": "one hard step lost 60; any two lost 35; any one fixed alone 35; reflex 10; rigorous 10; cutoff, generous, and hedge run routes 10 each (all 6 additional cutoff settings wrong); 28 of 29 wrong routes land 0/6 figures (cutoff_t6 lands 1/6 and misses the call); 16 aligned variants and 3,375/3,375 Cartesian combinations hold the call; every zone 2.19x to 5.63x family spreads from its ceiling"
  },
  "duplicate_check": {
-  "heart": "WARN only, 0 BLOCK (guard.py check/register, 2026-12-11): template.chain_near against ag_task1 v2 differentiated in DESIGN_NOTE.md; skeleton.house_lesson on survivor_selected_sample; max driver cosine 0.05",
+  "heart": "WARN only, 0 BLOCK (guard.py heart, 2026-12-11): template.chain_near against ag_task1 v2 differentiated in DESIGN_NOTE.md; skeleton.house_lesson on survivor_selected_sample; max driver cosine 0.05",
   "skeleton": "WARN only, 0 BLOCK, severity none against every card, lineage entry, and client example (decision form certify_figure_against_line; lessons immortal_time_exposure, customer_specific_response, survivor_selected_sample)",
   "registered": "2026-12-11T13:35:00Z",
-  "surface": "pending stage 3 pack cut"
+  "surface": "PASS (guard.py surface, exit 0, 2026-12-11); guard.py validate: 52 cards, 0 invalid"
  },
- "leak": null,
- "judge": null,
+ "leak": {
+  "date": "2026-12-11",
+  "leak_py": "REVIEW (exit 1, 0 LEAK; 1 benign Sweep 4 domain-noun overlap on rs_2027_reliability_standard.pdf ruled harmless in DESIGN_NOTE.md Pre-ship check)",
+  "reader": "Pass 2 isolated read clean (0 method leaks, 0 ranked candidates, 0 helper-only files, 0 answer leaks, all literal rules consistent, all 3 streams confirmed analytical; Pass 1 watch_entry_date tension and 5 realism items fixed in generator)",
+  "report": "task22/leak_check_report.md"
+ },
+ "judge": {
+  "date": "2026-12-11",
+  "mode": "determinism",
+  "verdict": "DETERMINISTIC",
+  "disposition": "APPROVE",
+  "passes": 2,
+  "correctness": "correct",
+  "mismatches": 0,
+  "unpinned_forks": "none",
+  "giveaways": "none",
+  "note": "Pass 1 SEND_BACK on unpinned watch_entry_date clock in watch_fleet_2026_12.csv -> fixed in docs.py Section 3.1 (fresh 12-month cycle starting monitoring month 1 on 1 Jan 2027, sole scoring roster) and pack.py (Dec 2026 assessment_date) plus Rule 6 submission.md cleanups; Pass 2 APPROVE with 0 mismatches across 39-row fork/strongest-rival battery and 0/3,375 Cartesian flips (Gates A-E all PASS)",
+  "manifest_md5": {
+   "prompt.txt": "7b5cfd59aca365f399028a633d34fee3",
+   "target.zip": "8f6a088f5c813d56754bdabc40441395",
+   "submission.md": "ab682213376b20d88026af71aa8d37a4",
+   "golden.zip": "5ae50b92bc6fbf4910b2c1c2fb3f0fa0"
+  },
+  "report": "task22/determinism_check_report.md"
+ },
  "paper_pair": 10.0,
  "effort": {
   "rubric": "v6",
@@ -249,7 +273,7 @@
    "note": "architecture 7 drawn on a fresh Chilean bulk-transmission grid reliability world (Red Austral de Transmision S.A., RS-2027 mandatory N-1 standby reserve certification across six zones, seed 22701): three independent all-hard steps built on undefeated Dec 2026 frontier losses L123 (immortal-time staggered ACPU protection), L127+customer_specific_response (opposing-sign bidirectional corridor flow cancellation), and L124/L125 (ongoing industrial FFR roster attrition); CORE PASS level 5 (35/35 PASS, 0/3,375 Cartesian flips); dead architecture 6 build artifacts removed (runs/ preserved)"
   }
  ],
- "resume": "/build task22 from 3",
+ "resume": "upload target.zip, prompt.txt, submission.md, and golden.zip to platform -> /triage-runs task22 once Response 1 arrives",
  "approved": null,
  "submitted": null,
  "portal": {
@@ -262,6 +286,21 @@
   "decision": "architecture 6 spent after Response 1 cracked Steps 1 (R141) and 2 (R142) plus Step 3 core MLE (R143) and landed the 29-lot call via 2.0 GWh lot cushions; architecture 7 moves to Red Austral de Transmision S.A. (Chile, 6 regional HV transmission zones, RS-2027 mandatory N-1 standby reserve certification, seed 22701) built entirely on undefeated Dec 2026 frontier failure classes L123, L127+customer_specific_response, and L124/L125 with zero cushion traps",
   "hard_step_test": "every hard step defeats a sophisticated 90-minute JAX/SciPy in-file model that passes its own diagnostics: static 5-covariate T-learner (L123, 0/6), pooled/per-zone FE quadratic corridor panel under 50/50 bidirectional flow cancellation (L127, 0/6), and live-roster zero-attrition WLS availability with contractual maturities (L124/L125, 0/6); every step coded one-fact shortcut lands 0 of 6 figures"
  },
- "gates": null,
+ "gates": {
+  "date": "2026-12-11",
+  "full_suite": "15/15 PASS (0 FAIL, 2 benign WARNs: leak Sweep 4 domain nouns + heart chain_near/house_lesson; 0 BLOCK, 0 LEAK)",
+  "precut": "PASS (119/119, 0 FAIL, 0 WARN)",
+  "effort": "PASS (27/27, careful 10.0, 1-lost 60, 2-lost 35)",
+  "tells": "PASS (0 construction tells)",
+  "voice": "PASS (28/28, --rewrite)",
+  "figures": "PASS (413/413 figures traced to figures.json)",
+  "stump": "PASS",
+  "steps": "PASS",
+  "containers": "PASS (0 FAIL, 0 WARN)",
+  "checks": "PASS (all IG1-IG4, R1-R7, SF1-SF18, H16/H37, 3% bands, distractor deletion invariance, golden CSV/XLSX/PPTX)",
+  "verify": "PASS (independent E1/E2/E3 <0.05 MWh, dual PDF, LibreOffice Calc 0 errors, PPTX & submission.md)",
+  "rebuild": "PASS (2 consecutive builds byte-for-byte identical)",
+  "cut": "PASS (target.zip matches target/ byte-for-byte)"
+ },
  "v4_hardened": true
 }

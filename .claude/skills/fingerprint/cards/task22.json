@@ -56,9 +56,9 @@
     "red_austral_2027_committee_briefing.pptx"
   ],
   "shell": {
-    "question form": "how-many",
-    "second-sentence opener": "a",
-    "deliverable set": "csv+xlsx"
+    "question form": "how-much",
+    "second-sentence opener": "committee",
+    "deliverable set": "csv+pptx+xlsx"
   },
   "world": {
     "organisation": "Red Austral de Transmision S.A. (fictional Chilean high-voltage transmission and renewable-integration grid operator)",
@@ -711,7 +711,7 @@
   ],
   "spine": {
     "file": "ffr_monthly_telemetry_2021_2026.csv",
-    "rows": 215000,
+    "rows": 121330,
     "entity": "one row is one active industrial FFR facility-month (or one HV bay watch spell / transmission corridor-year on the other two conformed operational tables)",
     "grain": "facility-month / bay-spell / corridor-year conformed to zone-year",
     "source": "synthetic"
@@ -724,7 +724,7 @@
   "client_domain": "energy-systems-utilities",
   "client_subdomain": "grid-reliability-outage-analysis",
   "answer": "Contract 1,390 MWh of 2027 mandatory N-1 standby reserve across three breaching zones: Biobio 480 MWh, Los Lagos 370 MWh, Valparaiso 540 MWh; Atacama, Coquimbo, and Maule pass RS-2027 certification (0 MWh).",
-  "answer_source": "generator/core.py (seed 22701)",
+  "answer_source": "generator/build.py -> generator/figures.json (seed 22701)",
   "strategy_label": "three independent structural observation biases (immortal-time staggered retrofit conditioning, bidirectional corridor flow-regime cancellation, survivor-selected active FFR roster ongoing attrition)",
   "one_fact_test": "largest single hint rescues 1 of 6 results (R2) and still leaves four dependent steps; every step coded one-fact shortcut lands 0 of 6 figures",
   "layer1": "2024 substation bay ID migration crosswalk, SCADA export duplicates, mixed ISO/DMY date formats, cancelled test work orders, and unlabelled operational distractors",

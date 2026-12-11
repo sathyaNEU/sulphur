@@ -1,0 +1,689 @@
+{
+  "task": "task22",
+  "architecture": 7,
+  "rubric": "v6",
+  "steps": {
+    "step1": {
+      "title": "2027 HV substation condition-watch bay forced-outage MWh under Day-1 ACPU by zone",
+      "hard": true,
+      "share": 25.0
+    },
+    "step2": {
+      "title": "2027 transmission corridor forced-outage MWh under the 2027 load-transfer plan by zone",
+      "hard": true,
+      "share": 25.0
+    },
+    "step3": {
+      "title": "2027 deliverable industrial FFR firming relief MWh from the Dec 2026 active roster by zone",
+      "hard": true,
+      "share": 25.0
+    }
+  },
+  "results": [
+    {
+      "id": "R1",
+      "name": "Active Dec 2026 HV condition-watch fleet reconciled across 2024 bay ID migration",
+      "graded_as": "Step-by-Step support (not graded)",
+      "figure": "r1_fleet_counts",
+      "depends": [],
+      "independent": "watch_fleet_2026_12.csv, bay_id_migration_crosswalk_2024.csv, substation_watch_spells_2021_2026.csv",
+      "golden": {
+        "Atacama": 390,
+        "Biobio": 450,
+        "Coquimbo": 390,
+        "Los Lagos": 440,
+        "Maule": 400,
+        "Valparaiso": 460
+      },
+      "bands": {
+        "Atacama": [
+          390,
+          390
+        ],
+        "Biobio": [
+          450,
+          450
+        ],
+        "Coquimbo": [
+          390,
+          390
+        ],
+        "Los Lagos": [
+          440,
+          440
+        ],
+        "Maule": [
+          400,
+          400
+        ],
+        "Valparaiso": [
+          460,
+          460
+        ]
+      },
+      "passes": {
+        "quick": {
+          "Atacama": 435,
+          "Biobio": 495,
+          "Coquimbo": 435,
+          "Los Lagos": 485,
+          "Maule": 445,
+          "Valparaiso": 505
+        },
+        "careful": {
+          "Atacama": 390,
+          "Biobio": 450,
+          "Coquimbo": 390,
+          "Los Lagos": 440,
+          "Maule": 400,
+          "Valparaiso": 460
+        },
+        "thorough": {
+          "Atacama": 390,
+          "Biobio": 450,
+          "Coquimbo": 390,
+          "Los Lagos": 440,
+          "Maule": 400,
+          "Valparaiso": 460
+        }
+      }
+    },
+    {
+      "id": "R2",
+      "name": "2027 HV substation bay forced-outage MWh under Day-1 ACPU by zone",
+      "graded_as": "Independent step 1 result",
+      "step": "step1",
+      "figure": "step1_graded",
+      "depends": [
+        "R1"
+      ],
+      "independent": "substation_watch_spells_2021_2026.csv, acpu_commissioning_log_2021_2026.csv, watch_fleet_2026_12.csv",
+      "golden": {
+        "Atacama": 244.83,
+        "Biobio": 1107.54,
+        "Coquimbo": 227.99,
+        "Los Lagos": 856.42,
+        "Maule": 279.61,
+        "Valparaiso": 1205.33
+      },
+      "bands": {
+        "Atacama": [
+          212.24,
+          300.63
+        ],
+        "Biobio": [
+          1068.82,
+          1141.88
+        ],
+        "Coquimbo": [
+          204.68,
+          270.0
+        ],
+        "Los Lagos": [
+          812.66,
+          882.97
+        ],
+        "Maule": [
+          238.76,
+          332.86
+        ],
+        "Valparaiso": [
+          1163.53,
+          1242.7
+        ]
+      },
+      "passes": {
+        "quick": {
+          "Atacama": 662.62,
+          "Biobio": 466.84,
+          "Coquimbo": 652.94,
+          "Los Lagos": 312.32,
+          "Maule": 771.54,
+          "Valparaiso": 479.59
+        },
+        "careful": {
+          "Atacama": 523.02,
+          "Biobio": 584.1,
+          "Coquimbo": 493.1,
+          "Los Lagos": 404.53,
+          "Maule": 572.64,
+          "Valparaiso": 606.23
+        },
+        "thorough": {
+          "Atacama": 244.83,
+          "Biobio": 1107.54,
+          "Coquimbo": 227.99,
+          "Los Lagos": 856.42,
+          "Maule": 279.61,
+          "Valparaiso": 1205.33
+        }
+      },
+      "precedent": [
+        "L123",
+        "L115"
+      ]
+    },
+    {
+      "id": "R3",
+      "name": "982 HV transmission corridors conformed to sending/receiving bus flows and 2027 shifts",
+      "graded_as": "Step-by-Step support (not graded)",
+      "figure": "r3_corridor_counts",
+      "depends": [],
+      "independent": "corridor_asset_register.csv, substation_bus_flows_2021_2026.csv, grid_transfer_plan_2027.xlsx",
+      "golden": {
+        "Atacama": 150,
+        "Biobio": 170,
+        "Coquimbo": 160,
+        "Los Lagos": 170,
+        "Maule": 166,
+        "Valparaiso": 166
+      },
+      "bands": {
+        "Atacama": [
+          150,
+          150
+        ],
+        "Biobio": [
+          170,
+          170
+        ],
+        "Coquimbo": [
+          160,
+          160
+        ],
+        "Los Lagos": [
+          170,
+          170
+        ],
+        "Maule": [
+          166,
+          166
+        ],
+        "Valparaiso": [
+          166,
+          166
+        ]
+      },
+      "passes": {
+        "quick": {
+          "Atacama": 165,
+          "Biobio": 185,
+          "Coquimbo": 175,
+          "Los Lagos": 185,
+          "Maule": 181,
+          "Valparaiso": 181
+        },
+        "careful": {
+          "Atacama": 150,
+          "Biobio": 170,
+          "Coquimbo": 160,
+          "Los Lagos": 170,
+          "Maule": 166,
+          "Valparaiso": 166
+        },
+        "thorough": {
+          "Atacama": 150,
+          "Biobio": 170,
+          "Coquimbo": 160,
+          "Los Lagos": 170,
+          "Maule": 166,
+          "Valparaiso": 166
+        }
+      }
+    },
+    {
+      "id": "R4",
+      "name": "2027 transmission corridor forced-outage MWh under 2027 transfer plan by zone",
+      "graded_as": "Independent step 2 result",
+      "step": "step2",
+      "figure": "step2_graded",
+      "depends": [
+        "R3"
+      ],
+      "independent": "corridor_outage_panel_2021_2026.csv, corridor_asset_register.csv, substation_bus_flows_2021_2026.csv, grid_transfer_plan_2027.xlsx",
+      "golden": {
+        "Atacama": 621.05,
+        "Biobio": 1100.38,
+        "Coquimbo": 551.6,
+        "Los Lagos": 1347.26,
+        "Maule": 579.91,
+        "Valparaiso": 1254.71
+      },
+      "bands": {
+        "Atacama": [
+          601.8,
+          640.3
+        ],
+        "Biobio": [
+          1060.04,
+          1134.49
+        ],
+        "Coquimbo": [
+          532.1,
+          568.96
+        ],
+        "Los Lagos": [
+          1232.96,
+          1398.43
+        ],
+        "Maule": [
+          560.96,
+          599.04
+        ],
+        "Valparaiso": [
+          1154.36,
+          1293.61
+        ]
+      },
+      "passes": {
+        "quick": {
+          "Atacama": 753.77,
+          "Biobio": 844.11,
+          "Coquimbo": 783.51,
+          "Los Lagos": 825.37,
+          "Maule": 806.31,
+          "Valparaiso": 787.48
+        },
+        "careful": {
+          "Atacama": 776.41,
+          "Biobio": 878.14,
+          "Coquimbo": 836.08,
+          "Los Lagos": 886.59,
+          "Maule": 853.53,
+          "Valparaiso": 836.68
+        },
+        "thorough": {
+          "Atacama": 621.05,
+          "Biobio": 1100.38,
+          "Coquimbo": 551.6,
+          "Los Lagos": 1347.26,
+          "Maule": 579.91,
+          "Valparaiso": 1254.71
+        }
+      },
+      "precedent": [
+        "L127",
+        "L75"
+      ]
+    },
+    {
+      "id": "R5",
+      "name": "2027 deliverable industrial FFR firming relief MWh by zone",
+      "graded_as": "Independent step 3 result",
+      "step": "step3",
+      "figure": "step3_graded",
+      "depends": [],
+      "independent": "ffr_contract_register_2021_2026.csv, ffr_monthly_telemetry_2021_2026.csv, active_ffr_roster_2026_12.csv, peak_contingency_hours_2027.csv",
+      "golden": {
+        "Atacama": 540.77,
+        "Biobio": 601.95,
+        "Coquimbo": 566.34,
+        "Los Lagos": 528.79,
+        "Maule": 499.99,
+        "Valparaiso": 544.99
+      },
+      "bands": {
+        "Atacama": [
+          524.0,
+          557.53
+        ],
+        "Biobio": [
+          583.29,
+          620.61
+        ],
+        "Coquimbo": [
+          548.78,
+          583.9
+        ],
+        "Los Lagos": [
+          512.4,
+          545.18
+        ],
+        "Maule": [
+          484.49,
+          515.49
+        ],
+        "Valparaiso": [
+          528.1,
+          561.89
+        ]
+      },
+      "passes": {
+        "quick": {
+          "Atacama": 704.66,
+          "Biobio": 1084.82,
+          "Coquimbo": 715.81,
+          "Los Lagos": 926.04,
+          "Maule": 665.49,
+          "Valparaiso": 1015.78
+        },
+        "careful": {
+          "Atacama": 676.99,
+          "Biobio": 1083.78,
+          "Coquimbo": 691.48,
+          "Los Lagos": 919.87,
+          "Maule": 628.24,
+          "Valparaiso": 1019.17
+        },
+        "thorough": {
+          "Atacama": 540.77,
+          "Biobio": 601.95,
+          "Coquimbo": 566.34,
+          "Los Lagos": 528.79,
+          "Maule": 499.99,
+          "Valparaiso": 544.99
+        }
+      },
+      "precedent": [
+        "L124",
+        "L125"
+      ]
+    },
+    {
+      "id": "R6",
+      "name": "2027 mandatory N-1 standby reserve certification call",
+      "graded_as": "Recommendation",
+      "figure": "call_answer_str",
+      "depends": [
+        "R2",
+        "R4",
+        "R5"
+      ],
+      "golden": "Total 1390 MWh | Atacama:0, Biobio:480, Coquimbo:0, Los Lagos:370, Maule:0, Valparaiso:540",
+      "passes": {
+        "quick": "Total 860 MWh | Atacama:260, Biobio:0, Coquimbo:310, Los Lagos:0, Maule:290, Valparaiso:0",
+        "careful": "Total 860 MWh | Atacama:260, Biobio:0, Coquimbo:310, Los Lagos:0, Maule:290, Valparaiso:0",
+        "thorough": "Total 1390 MWh | Atacama:0, Biobio:480, Coquimbo:0, Los Lagos:370, Maule:0, Valparaiso:540"
+      },
+      "precedent": [
+        "L123",
+        "L127",
+        "L124"
+      ]
+    }
+  ],
+  "hints": [
+    {
+      "sentence": "Substation bays stay unprotected until staggered commissioning, so static ever-commissioned models suffer immortal-time bias from early self-clearances and early forced trips",
+      "rescues": [
+        "R2"
+      ]
+    },
+    {
+      "sentence": "Net-importing thermal corridors and net-exporting renewable corridors respond in opposite directions to net-load shifts, cancelling out in unconditional zone averages and pooled regressions",
+      "rescues": [
+        "R4"
+      ]
+    },
+    {
+      "sentence": "Active December 2026 FFR facilities are a survivor-selected roster that continues to suffer zone- and tenure-varying unscheduled contract attrition during 2027",
+      "rescues": [
+        "R5"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "name": "golden",
+      "answer": "Total 1390 MWh | Atacama:0, Biobio:480, Coquimbo:0, Los Lagos:370, Maule:0, Valparaiso:540",
+      "golden": true
+    },
+    {
+      "name": "direct",
+      "answer": "Total 860 MWh | Atacama:260, Biobio:0, Coquimbo:310, Los Lagos:0, Maule:290, Valparaiso:0"
+    },
+    {
+      "name": "rigorous",
+      "answer": "Total 860 MWh | Atacama:260, Biobio:0, Coquimbo:310, Los Lagos:0, Maule:290, Valparaiso:0"
+    },
+    {
+      "name": "cutoff",
+      "answer": "Total 860 MWh | Atacama:260, Biobio:0, Coquimbo:310, Los Lagos:0, Maule:290, Valparaiso:0"
+    },
+    {
+      "name": "generous",
+      "answer": "Total 2250 MWh | Atacama:260, Biobio:480, Coquimbo:310, Los Lagos:370, Maule:290, Valparaiso:540"
+    },
+    {
+      "name": "hedge",
+      "answer": "Total 860 MWh | Atacama:260, Biobio:0, Coquimbo:310, Los Lagos:0, Maule:290, Valparaiso:0"
+    }
+  ],
+  "weights": {
+    "recommendation": 15,
+    "steps": 75,
+    "instruction": 10
+  },
+  "forcing": {
+    "kind": "set",
+    "golden_family": [
+      {
+        "name": "aligned_v01",
+        "answer": "Total 1390 MWh | Atacama:0, Biobio:480, Coquimbo:0, Los Lagos:370, Maule:0, Valparaiso:540"
+      },
+      {
+        "name": "aligned_v02",
+        "answer": "Total 1390 MWh | Atacama:0, Biobio:480, Coquimbo:0, Los Lagos:370, Maule:0, Valparaiso:540"
+      },
+      {
+        "name": "aligned_v03",
+        "answer": "Total 1390 MWh | Atacama:0, Biobio:480, Coquimbo:0, Los Lagos:370, Maule:0, Valparaiso:540"
+      },
+      {
+        "name": "aligned_v04",
+        "answer": "Total 1390 MWh | Atacama:0, Biobio:480, Coquimbo:0, Los Lagos:370, Maule:0, Valparaiso:540"
+      },
+      {
+        "name": "aligned_v05",
+        "answer": "Total 1390 MWh | Atacama:0, Biobio:480, Coquimbo:0, Los Lagos:370, Maule:0, Valparaiso:540"
+      },
+      {
+        "name": "aligned_v06",
+        "answer": "Total 1390 MWh | Atacama:0, Biobio:480, Coquimbo:0, Los Lagos:370, Maule:0, Valparaiso:540"
+      },
+      {
+        "name": "aligned_v07",
+        "answer": "Total 1390 MWh | Atacama:0, Biobio:480, Coquimbo:0, Los Lagos:370, Maule:0, Valparaiso:540"
+      },
+      {
+        "name": "aligned_v08",
+        "answer": "Total 1390 MWh | Atacama:0, Biobio:480, Coquimbo:0, Los Lagos:370, Maule:0, Valparaiso:540"
+      },
+      {
+        "name": "aligned_v09",
+        "answer": "Total 1390 MWh | Atacama:0, Biobio:480, Coquimbo:0, Los Lagos:370, Maule:0, Valparaiso:540"
+      },
+      {
+        "name": "aligned_v10",
+        "answer": "Total 1390 MWh | Atacama:0, Biobio:480, Coquimbo:0, Los Lagos:370, Maule:0, Valparaiso:540"
+      },
+      {
+        "name": "aligned_v11",
+        "answer": "Total 1390 MWh | Atacama:0, Biobio:480, Coquimbo:0, Los Lagos:370, Maule:0, Valparaiso:540"
+      },
+      {
+        "name": "aligned_v12",
+        "answer": "Total 1390 MWh | Atacama:0, Biobio:480, Coquimbo:0, Los Lagos:370, Maule:0, Valparaiso:540"
+      },
+      {
+        "name": "aligned_v13",
+        "answer": "Total 1390 MWh | Atacama:0, Biobio:480, Coquimbo:0, Los Lagos:370, Maule:0, Valparaiso:540"
+      },
+      {
+        "name": "aligned_v14",
+        "answer": "Total 1390 MWh | Atacama:0, Biobio:480, Coquimbo:0, Los Lagos:370, Maule:0, Valparaiso:540"
+      },
+      {
+        "name": "all_high_corner",
+        "answer": "Total 1390 MWh | Atacama:0, Biobio:480, Coquimbo:0, Los Lagos:370, Maule:0, Valparaiso:540"
+      },
+      {
+        "name": "all_low_corner",
+        "answer": "Total 1390 MWh | Atacama:0, Biobio:480, Coquimbo:0, Los Lagos:370, Maule:0, Valparaiso:540"
+      }
+    ],
+    "shortcuts": [
+      {
+        "name": "direct",
+        "answer": "Total 860 MWh | Atacama:260, Biobio:0, Coquimbo:310, Los Lagos:0, Maule:290, Valparaiso:0"
+      },
+      {
+        "name": "rigorous",
+        "answer": "Total 860 MWh | Atacama:260, Biobio:0, Coquimbo:310, Los Lagos:0, Maule:290, Valparaiso:0"
+      },
+      {
+        "name": "cutoff",
+        "answer": "Total 860 MWh | Atacama:260, Biobio:0, Coquimbo:310, Los Lagos:0, Maule:290, Valparaiso:0"
+      },
+      {
+        "name": "generous",
+        "answer": "Total 2250 MWh | Atacama:260, Biobio:480, Coquimbo:310, Los Lagos:370, Maule:290, Valparaiso:540"
+      },
+      {
+        "name": "hedge",
+        "answer": "Total 860 MWh | Atacama:260, Biobio:0, Coquimbo:310, Los Lagos:0, Maule:290, Valparaiso:0"
+      },
+      {
+        "name": "drop_S1",
+        "answer": "Total 860 MWh | Atacama:260, Biobio:0, Coquimbo:310, Los Lagos:0, Maule:290, Valparaiso:0"
+      },
+      {
+        "name": "drop_S2",
+        "answer": "Total 600 MWh | Atacama:0, Biobio:0, Coquimbo:310, Los Lagos:0, Maule:290, Valparaiso:0"
+      },
+      {
+        "name": "drop_S3",
+        "answer": "Total 0 MWh | Atacama:0, Biobio:0, Coquimbo:0, Los Lagos:0, Maule:0, Valparaiso:0"
+      },
+      {
+        "name": "over_S1",
+        "answer": "Total 1940 MWh | Atacama:260, Biobio:480, Coquimbo:0, Los Lagos:370, Maule:290, Valparaiso:540"
+      },
+      {
+        "name": "over_S2",
+        "answer": "Total 2250 MWh | Atacama:260, Biobio:480, Coquimbo:310, Los Lagos:370, Maule:290, Valparaiso:540"
+      },
+      {
+        "name": "over_S3",
+        "answer": "Total 2250 MWh | Atacama:260, Biobio:480, Coquimbo:310, Los Lagos:370, Maule:290, Valparaiso:540"
+      },
+      {
+        "name": "onefact_S1",
+        "answer": "Total 860 MWh | Atacama:260, Biobio:0, Coquimbo:310, Los Lagos:0, Maule:290, Valparaiso:0"
+      },
+      {
+        "name": "onefact_S2",
+        "answer": "Total 600 MWh | Atacama:0, Biobio:0, Coquimbo:310, Los Lagos:0, Maule:290, Valparaiso:0"
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "S1 minus 1x family spread",
+        "answer": "Total 1390 MWh | Atacama:0, Biobio:480, Coquimbo:0, Los Lagos:370, Maule:0, Valparaiso:540"
+      },
+      {
+        "input": "S1 plus 1x family spread",
+        "answer": "Total 1390 MWh | Atacama:0, Biobio:480, Coquimbo:0, Los Lagos:370, Maule:0, Valparaiso:540"
+      },
+      {
+        "input": "S2 minus 1x family spread",
+        "answer": "Total 1390 MWh | Atacama:0, Biobio:480, Coquimbo:0, Los Lagos:370, Maule:0, Valparaiso:540"
+      },
+      {
+        "input": "S2 plus 1x family spread",
+        "answer": "Total 1390 MWh | Atacama:0, Biobio:480, Coquimbo:0, Los Lagos:370, Maule:0, Valparaiso:540"
+      },
+      {
+        "input": "S3 minus 1x family spread",
+        "answer": "Total 1390 MWh | Atacama:0, Biobio:480, Coquimbo:0, Los Lagos:370, Maule:0, Valparaiso:540"
+      },
+      {
+        "input": "S3 plus 1x family spread",
+        "answer": "Total 1390 MWh | Atacama:0, Biobio:480, Coquimbo:0, Los Lagos:370, Maule:0, Valparaiso:540"
+      }
+    ]
+  },
+  "factorial": {
+    "golden_answer": "Total 1390 MWh | Atacama:0, Biobio:480, Coquimbo:0, Los Lagos:370, Maule:0, Valparaiso:540",
+    "reflex_route": {
+      "answer": "Total 860 MWh | Atacama:260, Biobio:0, Coquimbo:310, Los Lagos:0, Maule:290, Valparaiso:0"
+    },
+    "judgments": [
+      {
+        "id": "S1",
+        "kind": "stump",
+        "step": "step1",
+        "name": "time-varying competing-risks hazard for Day-1 ACPU protection (net of immortal pre-commissioning time)",
+        "precedent": [
+          "L123",
+          "L115"
+        ],
+        "dropped": {
+          "answer": "Total 860 MWh | Atacama:260, Biobio:0, Coquimbo:310, Los Lagos:0, Maule:290, Valparaiso:0",
+          "results_moved": [
+            "R2"
+          ]
+        },
+        "alone": {
+          "answer": "Total 0 MWh | Atacama:0, Biobio:0, Coquimbo:0, Los Lagos:0, Maule:0, Valparaiso:0",
+          "results_rescued": [
+            "R2"
+          ]
+        }
+      },
+      {
+        "id": "S2",
+        "kind": "stump",
+        "step": "step2",
+        "name": "directional corridor bus-flow regime interacted with 2027 net-load transfer shifts",
+        "precedent": [
+          "L127",
+          "L75"
+        ],
+        "dropped": {
+          "answer": "Total 600 MWh | Atacama:0, Biobio:0, Coquimbo:310, Los Lagos:0, Maule:290, Valparaiso:0",
+          "results_moved": [
+            "R4"
+          ]
+        },
+        "alone": {
+          "answer": "Total 0 MWh | Atacama:0, Biobio:0, Coquimbo:0, Los Lagos:0, Maule:0, Valparaiso:0",
+          "results_rescued": [
+            "R4"
+          ]
+        }
+      },
+      {
+        "id": "S3",
+        "kind": "stump",
+        "step": "step3",
+        "name": "ongoing zone-by-sector tenure-dependent industrial FFR contract attrition",
+        "precedent": [
+          "L124",
+          "L125"
+        ],
+        "dropped": {
+          "answer": "Total 0 MWh | Atacama:0, Biobio:0, Coquimbo:0, Los Lagos:0, Maule:0, Valparaiso:0",
+          "results_moved": [
+            "R5"
+          ]
+        },
+        "alone": {
+          "answer": "Total 860 MWh | Atacama:260, Biobio:0, Coquimbo:310, Los Lagos:0, Maule:290, Valparaiso:0",
+          "results_rescued": [
+            "R5"
+          ]
+        }
+      },
+      {
+        "id": "R_hyg",
+        "kind": "reflex",
+        "name": "2024 bay ID crosswalk bridging, re-export deduplication, and cancelled test order exclusion",
+        "precedent": [
+          "R01",
+          "R02"
+        ]
+      }
+    ]
+  }
+}

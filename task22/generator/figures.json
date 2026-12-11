@@ -1,0 +1,1831 @@
+{
+  "task": "task22",
+  "architecture": 7,
+  "seed": 22701,
+  "as_of": "2027-01-12",
+  "call_answer": [
+    0,
+    1,
+    0,
+    1,
+    0,
+    1
+  ],
+  "call_answer_str": "Total 1390 MWh | Atacama:0, Biobio:480, Coquimbo:0, Los Lagos:370, Maule:0, Valparaiso:540",
+  "r1_fleet_counts": {
+    "Atacama": 390,
+    "Biobio": 450,
+    "Coquimbo": 390,
+    "Los Lagos": 440,
+    "Maule": 400,
+    "Valparaiso": 460
+  },
+  "r3_corridor_counts": {
+    "Atacama": 150,
+    "Biobio": 170,
+    "Coquimbo": 160,
+    "Los Lagos": 170,
+    "Maule": 166,
+    "Valparaiso": 166
+  },
+  "step1_graded": {
+    "Atacama": 244.83,
+    "Biobio": 1107.54,
+    "Coquimbo": 227.99,
+    "Los Lagos": 856.42,
+    "Maule": 279.61,
+    "Valparaiso": 1205.33
+  },
+  "step2_graded": {
+    "Atacama": 621.05,
+    "Biobio": 1100.38,
+    "Coquimbo": 551.6,
+    "Los Lagos": 1347.26,
+    "Maule": 579.91,
+    "Valparaiso": 1254.71
+  },
+  "step3_graded": {
+    "Atacama": 540.77,
+    "Biobio": 601.95,
+    "Coquimbo": 566.34,
+    "Los Lagos": 528.79,
+    "Maule": 499.99,
+    "Valparaiso": 544.99
+  },
+  "total_standby_mwh": 1390,
+  "total_e1_mwh": 3921.73,
+  "total_e2_mwh": 5454.9,
+  "total_e3_mwh": 3282.82,
+  "total_net_eue_mwh": 6093.8,
+  "cartesian_combos": 3375,
+  "cartesian_flips": 0,
+  "worst_cartesian_margin_mwh": 79.2,
+  "worst_cartesian_zone": "Biobio",
+  "min_margin_mwh": 146.0,
+  "min_margin_to_spread": 2.19,
+  "zones": {
+    "Atacama": {
+      "load_twh_2027": 12.5,
+      "ceiling_mwh": 500.0,
+      "standby_block_mwh": 260,
+      "s1_golden": 244.83,
+      "s1_truth": 279.16,
+      "s1_direct": 662.62,
+      "s1_rigorous": 523.02,
+      "s1_onefact": 930.26,
+      "s1_onefact_lm": 884.47,
+      "s1_over": 528.36,
+      "s1_cutoff": 605.11,
+      "s1_hedge": 441.79,
+      "s1_generous": 713.29,
+      "s1_raw_all": 360.56,
+      "s2_golden": 621.05,
+      "s2_truth": 615.69,
+      "s2_r2026": 621.1,
+      "s2_direct": 753.77,
+      "s2_rigorous": 776.41,
+      "s2_per_zone_no_r": 787.19,
+      "s2_onefact": 781.1,
+      "s2_over": 1034.12,
+      "s2_cutoff": 769.25,
+      "s2_hedge": 753.77,
+      "s2_generous": 1034.12,
+      "s3_golden": 540.77,
+      "s3_truth": 548.77,
+      "s3_direct": 704.66,
+      "s3_rigorous": 676.99,
+      "s3_onefact": 428.68,
+      "s3_over": 191.97,
+      "s3_cutoff": 430.05,
+      "s3_cutoff_t6": 582.44,
+      "s3_hedge": 609.29,
+      "s3_generous": 191.97,
+      "net_eue_mwh": 325.1,
+      "net_eue_exact": 325.12,
+      "margin_mwh": -174.9,
+      "abs_margin_mwh": 174.9,
+      "family_spread_mwh": 56.6,
+      "margin_to_spread": 3.09,
+      "breach": false,
+      "status": "COMPLIANT",
+      "contracted_standby_mwh": 0
+    },
+    "Biobio": {
+      "load_twh_2027": 36.5,
+      "ceiling_mwh": 1460.0,
+      "standby_block_mwh": 480,
+      "s1_golden": 1107.54,
+      "s1_truth": 1061.01,
+      "s1_direct": 466.84,
+      "s1_rigorous": 584.1,
+      "s1_onefact": 721.39,
+      "s1_onefact_lm": 497.56,
+      "s1_over": 1317.75,
+      "s1_cutoff": 625.32,
+      "s1_hedge": 951.78,
+      "s1_generous": 1778.96,
+      "s1_raw_all": 1319.47,
+      "s2_golden": 1100.38,
+      "s2_truth": 1088.82,
+      "s2_r2026": 1098.71,
+      "s2_direct": 844.11,
+      "s2_rigorous": 878.14,
+      "s2_per_zone_no_r": 876.57,
+      "s2_onefact": 879.2,
+      "s2_over": 1250.94,
+      "s2_cutoff": 872.02,
+      "s2_hedge": 844.11,
+      "s2_generous": 1250.94,
+      "s3_golden": 601.95,
+      "s3_truth": 610.23,
+      "s3_direct": 1084.82,
+      "s3_rigorous": 1083.78,
+      "s3_onefact": 680.89,
+      "s3_over": 84.87,
+      "s3_cutoff": 416.29,
+      "s3_cutoff_t6": 803.33,
+      "s3_hedge": 975.4,
+      "s3_generous": 84.87,
+      "net_eue_mwh": 1606.0,
+      "net_eue_exact": 1605.98,
+      "margin_mwh": 146.0,
+      "abs_margin_mwh": 146.0,
+      "family_spread_mwh": 66.8,
+      "margin_to_spread": 2.19,
+      "breach": true,
+      "status": "BREACH",
+      "contracted_standby_mwh": 480
+    },
+    "Coquimbo": {
+      "load_twh_2027": 11.5,
+      "ceiling_mwh": 460.0,
+      "standby_block_mwh": 310,
+      "s1_golden": 227.99,
+      "s1_truth": 259.73,
+      "s1_direct": 652.94,
+      "s1_rigorous": 493.1,
+      "s1_onefact": 861.19,
+      "s1_onefact_lm": 848.65,
+      "s1_over": 458.63,
+      "s1_cutoff": 590.66,
+      "s1_hedge": 410.69,
+      "s1_generous": 619.15,
+      "s1_raw_all": 328.27,
+      "s2_golden": 551.6,
+      "s2_truth": 547.74,
+      "s2_r2026": 551.41,
+      "s2_direct": 783.51,
+      "s2_rigorous": 836.08,
+      "s2_per_zone_no_r": 817.97,
+      "s2_onefact": 818.59,
+      "s2_over": 1501.28,
+      "s2_cutoff": 960.15,
+      "s2_hedge": 783.51,
+      "s2_generous": 1501.28,
+      "s3_golden": 566.34,
+      "s3_truth": 568.7,
+      "s3_direct": 715.81,
+      "s3_rigorous": 691.48,
+      "s3_onefact": 437.49,
+      "s3_over": 198.96,
+      "s3_cutoff": 461.98,
+      "s3_cutoff_t6": 593.75,
+      "s3_hedge": 622.33,
+      "s3_generous": 198.96,
+      "net_eue_mwh": 213.3,
+      "net_eue_exact": 213.25,
+      "margin_mwh": -246.7,
+      "abs_margin_mwh": 246.7,
+      "family_spread_mwh": 43.8,
+      "margin_to_spread": 5.63,
+      "breach": false,
+      "status": "COMPLIANT",
+      "contracted_standby_mwh": 0
+    },
+    "Los Lagos": {
+      "load_twh_2027": 34.5,
+      "ceiling_mwh": 1380.0,
+      "standby_block_mwh": 370,
+      "s1_golden": 856.42,
+      "s1_truth": 886.31,
+      "s1_direct": 312.32,
+      "s1_rigorous": 404.53,
+      "s1_onefact": 489.85,
+      "s1_onefact_lm": 350.57,
+      "s1_over": 1132.15,
+      "s1_cutoff": 429.88,
+      "s1_hedge": 738.97,
+      "s1_generous": 1528.4,
+      "s1_raw_all": 1073.42,
+      "s2_golden": 1347.26,
+      "s2_truth": 1311.17,
+      "s2_r2026": 1346.32,
+      "s2_direct": 825.37,
+      "s2_rigorous": 886.59,
+      "s2_per_zone_no_r": 854.56,
+      "s2_onefact": 862.83,
+      "s2_over": 1707.03,
+      "s2_cutoff": 1035.82,
+      "s2_hedge": 825.37,
+      "s2_generous": 1707.03,
+      "s3_golden": 528.79,
+      "s3_truth": 527.89,
+      "s3_direct": 926.04,
+      "s3_rigorous": 919.87,
+      "s3_onefact": 579.14,
+      "s3_over": 65.48,
+      "s3_cutoff": 409.5,
+      "s3_cutoff_t6": 714.97,
+      "s3_hedge": 827.88,
+      "s3_generous": 65.48,
+      "net_eue_mwh": 1674.9,
+      "net_eue_exact": 1674.89,
+      "margin_mwh": 294.9,
+      "abs_margin_mwh": 294.9,
+      "family_spread_mwh": 126.9,
+      "margin_to_spread": 2.32,
+      "breach": true,
+      "status": "BREACH",
+      "contracted_standby_mwh": 370
+    },
+    "Maule": {
+      "load_twh_2027": 14.5,
+      "ceiling_mwh": 580.0,
+      "standby_block_mwh": 290,
+      "s1_golden": 279.61,
+      "s1_truth": 286.66,
+      "s1_direct": 771.54,
+      "s1_rigorous": 572.64,
+      "s1_onefact": 1019.56,
+      "s1_onefact_lm": 1028.18,
+      "s1_over": 553.85,
+      "s1_cutoff": 734.6,
+      "s1_hedge": 483.94,
+      "s1_generous": 747.7,
+      "s1_raw_all": 395.24,
+      "s2_golden": 579.91,
+      "s2_truth": 579.22,
+      "s2_r2026": 579.32,
+      "s2_direct": 806.31,
+      "s2_rigorous": 853.53,
+      "s2_per_zone_no_r": 835.41,
+      "s2_onefact": 838.04,
+      "s2_over": 1487.85,
+      "s2_cutoff": 958.05,
+      "s2_hedge": 806.31,
+      "s2_generous": 1487.85,
+      "s3_golden": 499.99,
+      "s3_truth": 504.57,
+      "s3_direct": 665.49,
+      "s3_rigorous": 628.24,
+      "s3_onefact": 398.52,
+      "s3_over": 159.76,
+      "s3_cutoff": 373.95,
+      "s3_cutoff_t6": 520.29,
+      "s3_hedge": 565.42,
+      "s3_generous": 159.76,
+      "net_eue_mwh": 359.5,
+      "net_eue_exact": 359.53,
+      "margin_mwh": -220.5,
+      "abs_margin_mwh": 220.5,
+      "family_spread_mwh": 55.8,
+      "margin_to_spread": 3.95,
+      "breach": false,
+      "status": "COMPLIANT",
+      "contracted_standby_mwh": 0
+    },
+    "Valparaiso": {
+      "load_twh_2027": 39.5,
+      "ceiling_mwh": 1580.0,
+      "standby_block_mwh": 540,
+      "s1_golden": 1205.33,
+      "s1_truth": 1204.21,
+      "s1_direct": 479.59,
+      "s1_rigorous": 606.23,
+      "s1_onefact": 751.1,
+      "s1_onefact_lm": 502.54,
+      "s1_over": 1452.65,
+      "s1_cutoff": 630.42,
+      "s1_hedge": 1030.44,
+      "s1_generous": 1961.08,
+      "s1_raw_all": 1454.65,
+      "s2_golden": 1254.71,
+      "s2_truth": 1205.92,
+      "s2_r2026": 1254.13,
+      "s2_direct": 787.48,
+      "s2_rigorous": 836.68,
+      "s2_per_zone_no_r": 826.28,
+      "s2_onefact": 817.32,
+      "s2_over": 1558.33,
+      "s2_cutoff": 965.89,
+      "s2_hedge": 787.48,
+      "s2_generous": 1558.33,
+      "s3_golden": 544.99,
+      "s3_truth": 561.52,
+      "s3_direct": 1015.78,
+      "s3_rigorous": 1019.17,
+      "s3_onefact": 640.76,
+      "s3_over": 67.35,
+      "s3_cutoff": 323.19,
+      "s3_cutoff_t6": 720.7,
+      "s3_hedge": 917.25,
+      "s3_generous": 67.35,
+      "net_eue_mwh": 1915.1,
+      "net_eue_exact": 1915.05,
+      "margin_mwh": 335.1,
+      "abs_margin_mwh": 335.1,
+      "family_spread_mwh": 117.7,
+      "margin_to_spread": 2.85,
+      "breach": true,
+      "status": "BREACH",
+      "contracted_standby_mwh": 540
+    }
+  },
+  "bands": {
+    "step1": {
+      "Atacama": [
+        212.24,
+        300.63
+      ],
+      "Biobio": [
+        1068.82,
+        1141.88
+      ],
+      "Coquimbo": [
+        204.68,
+        270.0
+      ],
+      "Los Lagos": [
+        812.66,
+        882.97
+      ],
+      "Maule": [
+        238.76,
+        332.86
+      ],
+      "Valparaiso": [
+        1163.53,
+        1242.7
+      ]
+    },
+    "step2": {
+      "Atacama": [
+        601.8,
+        640.3
+      ],
+      "Biobio": [
+        1060.04,
+        1134.49
+      ],
+      "Coquimbo": [
+        532.1,
+        568.96
+      ],
+      "Los Lagos": [
+        1232.96,
+        1398.43
+      ],
+      "Maule": [
+        560.96,
+        599.04
+      ],
+      "Valparaiso": [
+        1154.36,
+        1293.61
+      ]
+    },
+    "step3": {
+      "Atacama": [
+        524.0,
+        557.53
+      ],
+      "Biobio": [
+        583.29,
+        620.61
+      ],
+      "Coquimbo": [
+        548.78,
+        583.9
+      ],
+      "Los Lagos": [
+        512.4,
+        545.18
+      ],
+      "Maule": [
+        484.49,
+        515.49
+      ],
+      "Valparaiso": [
+        528.1,
+        561.89
+      ]
+    }
+  },
+  "cleaning": {
+    "s1_spells_raw_rows": 38400,
+    "s1_spells_test_dropped": 780,
+    "s1_spells_dups_dropped": 1620,
+    "s1_spells_clean_rows": 36000,
+    "s1_legacy_bridged": 18453,
+    "s1_crosswalk_rows": 18453,
+    "s1_comm_raw_rows": 9563,
+    "s1_comm_test_dropped": 140,
+    "s1_comm_dups_dropped": 340,
+    "s1_comm_clean_rows": 9083,
+    "s1_fleet_total": 2530,
+    "s1_fleet_by_zone": {
+      "Atacama": 390,
+      "Biobio": 450,
+      "Coquimbo": 390,
+      "Los Lagos": 440,
+      "Maule": 400,
+      "Valparaiso": 460
+    },
+    "s1_forced_trips": 14187,
+    "s1_cleared_no_trip": 15449,
+    "s1_open_or_cycle_end": 6364,
+    "s2_corridors_total": 982,
+    "s2_corridors_by_zone": {
+      "Atacama": 150,
+      "Biobio": 170,
+      "Coquimbo": 160,
+      "Los Lagos": 170,
+      "Maule": 166,
+      "Valparaiso": 166
+    },
+    "s2_importing_by_zone": {
+      "Atacama": 75,
+      "Biobio": 85,
+      "Coquimbo": 80,
+      "Los Lagos": 85,
+      "Maule": 83,
+      "Valparaiso": 83
+    },
+    "s2_exporting_by_zone": {
+      "Atacama": 75,
+      "Biobio": 85,
+      "Coquimbo": 80,
+      "Los Lagos": 85,
+      "Maule": 83,
+      "Valparaiso": 83
+    },
+    "s2_panel_raw_rows": 6272,
+    "s2_panel_test_dropped": 90,
+    "s2_panel_dups_dropped": 290,
+    "s2_panel_clean_rows": 5892,
+    "s2_bus_flow_rows": 23568,
+    "s2_uncond_mean_by_zone": {
+      "Atacama": 5.025,
+      "Biobio": 4.965,
+      "Coquimbo": 4.897,
+      "Los Lagos": 4.855,
+      "Maule": 4.857,
+      "Valparaiso": 4.744
+    },
+    "s3_enrolled_total": 10800,
+    "s3_enrolled_per_zone": 1800,
+    "s3_tel_raw_rows": 121330,
+    "s3_tel_test_dropped": 2400,
+    "s3_tel_dups_dropped": 3600,
+    "s3_tel_clean_rows": 115330,
+    "s3_exited_early_total": 8534,
+    "s3_matured_pre_dec26": 314,
+    "s3_matured_dec26": 10,
+    "s3_matured_total": 324,
+    "s3_roster_total": 1942,
+    "s3_roster_by_zone": {
+      "Atacama": 482,
+      "Biobio": 184,
+      "Coquimbo": 494,
+      "Los Lagos": 173,
+      "Maule": 445,
+      "Valparaiso": 164
+    },
+    "s3_roster_mw_by_zone": {
+      "Atacama": 205.45,
+      "Biobio": 318.17,
+      "Coquimbo": 208.98,
+      "Los Lagos": 272.71,
+      "Maule": 194.38,
+      "Valparaiso": 298.09
+    },
+    "s3_peak_hours_total": 4.0
+  },
+  "models": {
+    "s1_acpu_log_odds_by_zone": {
+      "Atacama": -1.165,
+      "Biobio": -0.44,
+      "Coquimbo": -1.053,
+      "Los Lagos": -0.604,
+      "Maule": -1.098,
+      "Valparaiso": -0.457
+    },
+    "s2_kappa_hat": 4.418,
+    "s2_smear": 1.0362,
+    "s3_tenure_log_slope": -0.338,
+    "s3_zone_base_haz_12m": {
+      "Atacama": 0.0355,
+      "Biobio": 0.0862,
+      "Coquimbo": 0.0323,
+      "Los Lagos": 0.0818,
+      "Maule": 0.0353,
+      "Valparaiso": 0.0922
+    }
+  },
+  "variants_s1": {
+    "v01_cloglog": {
+      "Atacama": 245.42,
+      "Biobio": 1101.37,
+      "Coquimbo": 225.4,
+      "Los Lagos": 847.85,
+      "Maule": 277.74,
+      "Valparaiso": 1198.9
+    },
+    "v02_piecewise_6": {
+      "Atacama": 246.88,
+      "Biobio": 1107.47,
+      "Coquimbo": 226.65,
+      "Los Lagos": 855.11,
+      "Maule": 282.07,
+      "Valparaiso": 1204.62
+    },
+    "v03_piecewise_4": {
+      "Atacama": 269.41,
+      "Biobio": 1080.31,
+      "Coquimbo": 251.87,
+      "Los Lagos": 827.49,
+      "Maule": 304.04,
+      "Valparaiso": 1173.98
+    },
+    "v04_poly3": {
+      "Atacama": 250.93,
+      "Biobio": 1098.71,
+      "Coquimbo": 238.73,
+      "Los Lagos": 850.28,
+      "Maule": 289.3,
+      "Valparaiso": 1198.95
+    },
+    "v05_year_fe": {
+      "Atacama": 250.68,
+      "Biobio": 1111.65,
+      "Coquimbo": 215.57,
+      "Los Lagos": 863.6,
+      "Maule": 254.44,
+      "Valparaiso": 1206.25
+    },
+    "v06_complete_21_25": {
+      "Atacama": 237.93,
+      "Biobio": 1090.2,
+      "Coquimbo": 225.59,
+      "Los Lagos": 834.2,
+      "Maule": 289.37,
+      "Valparaiso": 1188.98
+    },
+    "v07_win_22_26": {
+      "Atacama": 242.6,
+      "Biobio": 1126.28,
+      "Coquimbo": 236.18,
+      "Los Lagos": 856.62,
+      "Maule": 280.6,
+      "Valparaiso": 1208.11
+    },
+    "v08_sev_per_zone": {
+      "Atacama": 243.14,
+      "Biobio": 1106.79,
+      "Coquimbo": 229.08,
+      "Los Lagos": 855.64,
+      "Maule": 279.25,
+      "Valparaiso": 1205.48
+    },
+    "v09_sev_with_acpu": {
+      "Atacama": 244.87,
+      "Biobio": 1107.81,
+      "Coquimbo": 228.03,
+      "Los Lagos": 856.63,
+      "Maule": 279.65,
+      "Valparaiso": 1205.62
+    },
+    "v10_sev_ols": {
+      "Atacama": 240.59,
+      "Biobio": 1102.89,
+      "Coquimbo": 225.05,
+      "Los Lagos": 858.41,
+      "Maule": 278.08,
+      "Valparaiso": 1215.79
+    },
+    "v11_clear_no_acpu": {
+      "Atacama": 285.9,
+      "Biobio": 1108.51,
+      "Coquimbo": 259.11,
+      "Los Lagos": 859.53,
+      "Maule": 317.18,
+      "Valparaiso": 1208.0
+    },
+    "v12_cov_x_acpu": {
+      "Atacama": 246.99,
+      "Biobio": 1105.62,
+      "Coquimbo": 229.02,
+      "Los Lagos": 856.31,
+      "Maule": 278.16,
+      "Valparaiso": 1204.33
+    },
+    "v13_cloglog_21_25": {
+      "Atacama": 240.59,
+      "Biobio": 1082.81,
+      "Coquimbo": 221.86,
+      "Los Lagos": 822.85,
+      "Maule": 289.48,
+      "Valparaiso": 1180.61
+    },
+    "v14_win_23_26": {
+      "Atacama": 226.97,
+      "Biobio": 1109.74,
+      "Coquimbo": 243.28,
+      "Los Lagos": 850.44,
+      "Maule": 281.11,
+      "Valparaiso": 1210.11
+    }
+  },
+  "variants_s2": {
+    "v01_wls": {
+      "Atacama": 620.66,
+      "Biobio": 1099.26,
+      "Coquimbo": 545.43,
+      "Los Lagos": 1330.02,
+      "Maule": 577.86,
+      "Valparaiso": 1246.83
+    },
+    "v02_huber": {
+      "Atacama": 621.71,
+      "Biobio": 1099.38,
+      "Coquimbo": 551.4,
+      "Los Lagos": 1348.06,
+      "Maule": 579.72,
+      "Valparaiso": 1252.61
+    },
+    "v03_ridge": {
+      "Atacama": 633.25,
+      "Biobio": 1069.27,
+      "Coquimbo": 562.82,
+      "Los Lagos": 1260.54,
+      "Maule": 591.19,
+      "Valparaiso": 1177.54
+    },
+    "v04_gamma_glm": {
+      "Atacama": 620.64,
+      "Biobio": 1100.98,
+      "Coquimbo": 552.1,
+      "Los Lagos": 1349.71,
+      "Maule": 579.88,
+      "Valparaiso": 1258.65
+    },
+    "v05_poisson_glm": {
+      "Atacama": 621.87,
+      "Biobio": 1102.34,
+      "Coquimbo": 551.14,
+      "Los Lagos": 1339.74,
+      "Maule": 581.08,
+      "Valparaiso": 1256.83
+    },
+    "v06_u_sq": {
+      "Atacama": 620.17,
+      "Biobio": 1097.84,
+      "Coquimbo": 548.72,
+      "Los Lagos": 1339.26,
+      "Maule": 576.95,
+      "Valparaiso": 1247.25
+    },
+    "v07_regime_sign": {
+      "Atacama": 621.21,
+      "Biobio": 1100.07,
+      "Coquimbo": 552.65,
+      "Los Lagos": 1346.88,
+      "Maule": 581.14,
+      "Valparaiso": 1254.6
+    },
+    "v08_abs_u_diff": {
+      "Atacama": 620.41,
+      "Biobio": 1097.4,
+      "Coquimbo": 549.72,
+      "Los Lagos": 1338.02,
+      "Maule": 578.15,
+      "Valparaiso": 1246.57
+    },
+    "v09_year_fe": {
+      "Atacama": 618.48,
+      "Biobio": 1095.87,
+      "Coquimbo": 549.41,
+      "Los Lagos": 1342.07,
+      "Maule": 577.6,
+      "Valparaiso": 1249.85
+    },
+    "v10_zone_slope": {
+      "Atacama": 619.87,
+      "Biobio": 1100.51,
+      "Coquimbo": 554.53,
+      "Los Lagos": 1354.77,
+      "Maule": 575.35,
+      "Valparaiso": 1238.6
+    },
+    "v11_no_quad": {
+      "Atacama": 620.4,
+      "Biobio": 1093.98,
+      "Coquimbo": 538.24,
+      "Los Lagos": 1307.74,
+      "Maule": 567.31,
+      "Valparaiso": 1220.81
+    },
+    "v12_win_22_26": {
+      "Atacama": 620.05,
+      "Biobio": 1106.19,
+      "Coquimbo": 550.56,
+      "Los Lagos": 1361.73,
+      "Maule": 582.6,
+      "Valparaiso": 1255.91
+    },
+    "v13_win_23_26": {
+      "Atacama": 620.87,
+      "Biobio": 1100.66,
+      "Coquimbo": 558.83,
+      "Los Lagos": 1370.85,
+      "Maule": 592.69,
+      "Valparaiso": 1270.27
+    },
+    "v14_gamma_usq": {
+      "Atacama": 619.2,
+      "Biobio": 1098.04,
+      "Coquimbo": 548.67,
+      "Los Lagos": 1341.67,
+      "Maule": 576.26,
+      "Valparaiso": 1251.05
+    }
+  },
+  "variants_s3": {
+    "v01_logit_logten": {
+      "Atacama": 541.7,
+      "Biobio": 599.73,
+      "Coquimbo": 567.43,
+      "Los Lagos": 527.06,
+      "Maule": 500.78,
+      "Valparaiso": 542.23
+    },
+    "v02_piecewise_ten": {
+      "Atacama": 539.26,
+      "Biobio": 592.77,
+      "Coquimbo": 564.98,
+      "Los Lagos": 522.88,
+      "Maule": 499.04,
+      "Valparaiso": 535.71
+    },
+    "v03_poly_logten": {
+      "Atacama": 540.27,
+      "Biobio": 602.02,
+      "Coquimbo": 565.75,
+      "Los Lagos": 528.58,
+      "Maule": 499.63,
+      "Valparaiso": 545.25
+    },
+    "v04_km_zone_sec": {
+      "Atacama": 539.94,
+      "Biobio": 607.63,
+      "Coquimbo": 567.4,
+      "Los Lagos": 533.82,
+      "Maule": 494.57,
+      "Valparaiso": 542.51
+    },
+    "v05_per_zone_alpha": {
+      "Atacama": 537.45,
+      "Biobio": 609.8,
+      "Coquimbo": 567.46,
+      "Los Lagos": 534.71,
+      "Maule": 496.02,
+      "Valparaiso": 553.46
+    },
+    "v06_year_fe": {
+      "Atacama": 541.56,
+      "Biobio": 604.44,
+      "Coquimbo": 567.01,
+      "Los Lagos": 530.62,
+      "Maule": 500.68,
+      "Valparaiso": 547.44
+    },
+    "v07_mw_weighted": {
+      "Atacama": 542.46,
+      "Biobio": 609.22,
+      "Coquimbo": 569.62,
+      "Los Lagos": 529.84,
+      "Maule": 501.29,
+      "Valparaiso": 552.68
+    },
+    "v08_av_ols": {
+      "Atacama": 540.64,
+      "Biobio": 601.9,
+      "Coquimbo": 566.19,
+      "Los Lagos": 528.73,
+      "Maule": 499.87,
+      "Valparaiso": 544.96
+    },
+    "v09_av_wls_zone": {
+      "Atacama": 541.16,
+      "Biobio": 601.73,
+      "Coquimbo": 566.2,
+      "Los Lagos": 528.55,
+      "Maule": 500.14,
+      "Valparaiso": 545.02
+    },
+    "v10_av_flat_seas": {
+      "Atacama": 546.1,
+      "Biobio": 607.82,
+      "Coquimbo": 571.91,
+      "Los Lagos": 533.99,
+      "Maule": 504.88,
+      "Valparaiso": 550.3
+    },
+    "v11_win_22_26": {
+      "Atacama": 541.26,
+      "Biobio": 600.4,
+      "Coquimbo": 566.19,
+      "Los Lagos": 529.35,
+      "Maule": 499.29,
+      "Valparaiso": 544.18
+    },
+    "v12_win_23_26": {
+      "Atacama": 542.1,
+      "Biobio": 598.57,
+      "Coquimbo": 567.72,
+      "Los Lagos": 532.16,
+      "Maule": 499.62,
+      "Valparaiso": 544.07
+    },
+    "v13_logit_pza": {
+      "Atacama": 537.58,
+      "Biobio": 610.41,
+      "Coquimbo": 567.56,
+      "Los Lagos": 535.38,
+      "Maule": 496.05,
+      "Valparaiso": 554.13
+    },
+    "v14_pw_av_zone": {
+      "Atacama": 539.65,
+      "Biobio": 592.56,
+      "Coquimbo": 564.84,
+      "Los Lagos": 522.65,
+      "Maule": 499.19,
+      "Valparaiso": 535.74
+    }
+  },
+  "routes": {
+    "golden": {
+      "net_eue": {
+        "Atacama": 325.1,
+        "Biobio": 1606.0,
+        "Coquimbo": 213.3,
+        "Los Lagos": 1674.9,
+        "Maule": 359.5,
+        "Valparaiso": 1915.1
+      },
+      "call": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      "standby_by_zone": {
+        "Atacama": 0,
+        "Biobio": 480,
+        "Coquimbo": 0,
+        "Los Lagos": 370,
+        "Maule": 0,
+        "Valparaiso": 540
+      },
+      "total_standby_mwh": 1390,
+      "breach_zones": [
+        "Biobio",
+        "Los Lagos",
+        "Valparaiso"
+      ]
+    },
+    "direct": {
+      "net_eue": {
+        "Atacama": 711.7,
+        "Biobio": 226.1,
+        "Coquimbo": 720.6,
+        "Los Lagos": 211.7,
+        "Maule": 912.4,
+        "Valparaiso": 251.3
+      },
+      "call": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "standby_by_zone": {
+        "Atacama": 260,
+        "Biobio": 0,
+        "Coquimbo": 310,
+        "Los Lagos": 0,
+        "Maule": 290,
+        "Valparaiso": 0
+      },
+      "total_standby_mwh": 860,
+      "breach_zones": [
+        "Atacama",
+        "Coquimbo",
+        "Maule"
+      ]
+    },
+    "rigorous": {
+      "net_eue": {
+        "Atacama": 622.4,
+        "Biobio": 378.5,
+        "Coquimbo": 637.7,
+        "Los Lagos": 371.2,
+        "Maule": 797.9,
+        "Valparaiso": 423.7
+      },
+      "call": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "standby_by_zone": {
+        "Atacama": 260,
+        "Biobio": 0,
+        "Coquimbo": 310,
+        "Los Lagos": 0,
+        "Maule": 290,
+        "Valparaiso": 0
+      },
+      "total_standby_mwh": 860,
+      "breach_zones": [
+        "Atacama",
+        "Coquimbo",
+        "Maule"
+      ]
+    },
+    "reflex": {
+      "net_eue": {
+        "Atacama": 622.4,
+        "Biobio": 378.5,
+        "Coquimbo": 637.7,
+        "Los Lagos": 371.2,
+        "Maule": 797.9,
+        "Valparaiso": 423.7
+      },
+      "call": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "standby_by_zone": {
+        "Atacama": 260,
+        "Biobio": 0,
+        "Coquimbo": 310,
+        "Los Lagos": 0,
+        "Maule": 290,
+        "Valparaiso": 0
+      },
+      "total_standby_mwh": 860,
+      "breach_zones": [
+        "Atacama",
+        "Coquimbo",
+        "Maule"
+      ]
+    },
+    "cutoff": {
+      "net_eue": {
+        "Atacama": 944.3,
+        "Biobio": 1081.1,
+        "Coquimbo": 1088.8,
+        "Los Lagos": 1056.2,
+        "Maule": 1318.7,
+        "Valparaiso": 1273.1
+      },
+      "call": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "standby_by_zone": {
+        "Atacama": 260,
+        "Biobio": 0,
+        "Coquimbo": 310,
+        "Los Lagos": 0,
+        "Maule": 290,
+        "Valparaiso": 0
+      },
+      "total_standby_mwh": 860,
+      "breach_zones": [
+        "Atacama",
+        "Coquimbo",
+        "Maule"
+      ]
+    },
+    "generous": {
+      "net_eue": {
+        "Atacama": 1555.4,
+        "Biobio": 2945.0,
+        "Coquimbo": 1921.5,
+        "Los Lagos": 3169.9,
+        "Maule": 2075.8,
+        "Valparaiso": 3452.1
+      },
+      "call": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "standby_by_zone": {
+        "Atacama": 260,
+        "Biobio": 480,
+        "Coquimbo": 310,
+        "Los Lagos": 370,
+        "Maule": 290,
+        "Valparaiso": 540
+      },
+      "total_standby_mwh": 2250,
+      "breach_zones": [
+        "Atacama",
+        "Biobio",
+        "Coquimbo",
+        "Los Lagos",
+        "Maule",
+        "Valparaiso"
+      ]
+    },
+    "hedge": {
+      "net_eue": {
+        "Atacama": 586.3,
+        "Biobio": 820.5,
+        "Coquimbo": 571.9,
+        "Los Lagos": 736.5,
+        "Maule": 724.8,
+        "Valparaiso": 900.7
+      },
+      "call": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "standby_by_zone": {
+        "Atacama": 260,
+        "Biobio": 0,
+        "Coquimbo": 310,
+        "Los Lagos": 0,
+        "Maule": 290,
+        "Valparaiso": 0
+      },
+      "total_standby_mwh": 860,
+      "breach_zones": [
+        "Atacama",
+        "Coquimbo",
+        "Maule"
+      ]
+    },
+    "drop_s1": {
+      "net_eue": {
+        "Atacama": 603.3,
+        "Biobio": 1082.5,
+        "Coquimbo": 478.4,
+        "Los Lagos": 1223.0,
+        "Maule": 652.6,
+        "Valparaiso": 1316.0
+      },
+      "call": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "standby_by_zone": {
+        "Atacama": 260,
+        "Biobio": 0,
+        "Coquimbo": 310,
+        "Los Lagos": 0,
+        "Maule": 290,
+        "Valparaiso": 0
+      },
+      "total_standby_mwh": 860,
+      "breach_zones": [
+        "Atacama",
+        "Coquimbo",
+        "Maule"
+      ]
+    },
+    "drop_s2": {
+      "net_eue": {
+        "Atacama": 480.5,
+        "Biobio": 1383.7,
+        "Coquimbo": 497.7,
+        "Los Lagos": 1214.2,
+        "Maule": 633.2,
+        "Valparaiso": 1497.0
+      },
+      "call": [
+        0,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "standby_by_zone": {
+        "Atacama": 0,
+        "Biobio": 0,
+        "Coquimbo": 310,
+        "Los Lagos": 0,
+        "Maule": 290,
+        "Valparaiso": 0
+      },
+      "total_standby_mwh": 600,
+      "breach_zones": [
+        "Coquimbo",
+        "Maule"
+      ]
+    },
+    "drop_s3": {
+      "net_eue": {
+        "Atacama": 188.9,
+        "Biobio": 1124.1,
+        "Coquimbo": 88.1,
+        "Los Lagos": 1283.8,
+        "Maule": 231.3,
+        "Valparaiso": 1440.9
+      },
+      "call": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "standby_by_zone": {
+        "Atacama": 0,
+        "Biobio": 0,
+        "Coquimbo": 0,
+        "Los Lagos": 0,
+        "Maule": 0,
+        "Valparaiso": 0
+      },
+      "total_standby_mwh": 0,
+      "breach_zones": []
+    },
+    "drop_s1_s2": {
+      "net_eue": {
+        "Atacama": 758.7,
+        "Biobio": 860.3,
+        "Coquimbo": 762.8,
+        "Los Lagos": 762.3,
+        "Maule": 926.2,
+        "Valparaiso": 897.9
+      },
+      "call": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "standby_by_zone": {
+        "Atacama": 260,
+        "Biobio": 0,
+        "Coquimbo": 310,
+        "Los Lagos": 0,
+        "Maule": 290,
+        "Valparaiso": 0
+      },
+      "total_standby_mwh": 860,
+      "breach_zones": [
+        "Atacama",
+        "Coquimbo",
+        "Maule"
+      ]
+    },
+    "drop_s1_s3": {
+      "net_eue": {
+        "Atacama": 467.1,
+        "Biobio": 600.7,
+        "Coquimbo": 353.2,
+        "Los Lagos": 831.9,
+        "Maule": 524.3,
+        "Valparaiso": 841.8
+      },
+      "call": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "standby_by_zone": {
+        "Atacama": 0,
+        "Biobio": 0,
+        "Coquimbo": 0,
+        "Los Lagos": 0,
+        "Maule": 0,
+        "Valparaiso": 0
+      },
+      "total_standby_mwh": 0,
+      "breach_zones": []
+    },
+    "drop_s2_s3": {
+      "net_eue": {
+        "Atacama": 344.2,
+        "Biobio": 901.9,
+        "Coquimbo": 372.6,
+        "Los Lagos": 823.1,
+        "Maule": 504.9,
+        "Valparaiso": 1022.8
+      },
+      "call": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "standby_by_zone": {
+        "Atacama": 0,
+        "Biobio": 0,
+        "Coquimbo": 0,
+        "Los Lagos": 0,
+        "Maule": 0,
+        "Valparaiso": 0
+      },
+      "total_standby_mwh": 0,
+      "breach_zones": []
+    },
+    "fix_s1_only": {
+      "net_eue": {
+        "Atacama": 344.2,
+        "Biobio": 901.9,
+        "Coquimbo": 372.6,
+        "Los Lagos": 823.1,
+        "Maule": 504.9,
+        "Valparaiso": 1022.8
+      },
+      "call": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "standby_by_zone": {
+        "Atacama": 0,
+        "Biobio": 0,
+        "Coquimbo": 0,
+        "Los Lagos": 0,
+        "Maule": 0,
+        "Valparaiso": 0
+      },
+      "total_standby_mwh": 0,
+      "breach_zones": []
+    },
+    "fix_s2_only": {
+      "net_eue": {
+        "Atacama": 467.1,
+        "Biobio": 600.7,
+        "Coquimbo": 353.2,
+        "Los Lagos": 831.9,
+        "Maule": 524.3,
+        "Valparaiso": 841.8
+      },
+      "call": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "standby_by_zone": {
+        "Atacama": 0,
+        "Biobio": 0,
+        "Coquimbo": 0,
+        "Los Lagos": 0,
+        "Maule": 0,
+        "Valparaiso": 0
+      },
+      "total_standby_mwh": 0,
+      "breach_zones": []
+    },
+    "fix_s3_only": {
+      "net_eue": {
+        "Atacama": 758.7,
+        "Biobio": 860.3,
+        "Coquimbo": 762.8,
+        "Los Lagos": 762.3,
+        "Maule": 926.2,
+        "Valparaiso": 897.9
+      },
+      "call": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "standby_by_zone": {
+        "Atacama": 260,
+        "Biobio": 0,
+        "Coquimbo": 310,
+        "Los Lagos": 0,
+        "Maule": 290,
+        "Valparaiso": 0
+      },
+      "total_standby_mwh": 860,
+      "breach_zones": [
+        "Atacama",
+        "Coquimbo",
+        "Maule"
+      ]
+    },
+    "over_s1": {
+      "net_eue": {
+        "Atacama": 608.7,
+        "Biobio": 1816.2,
+        "Coquimbo": 443.9,
+        "Los Lagos": 1950.6,
+        "Maule": 633.8,
+        "Valparaiso": 2162.4
+      },
+      "call": [
+        1,
+        1,
+        0,
+        1,
+        1,
+        1
+      ],
+      "standby_by_zone": {
+        "Atacama": 260,
+        "Biobio": 480,
+        "Coquimbo": 0,
+        "Los Lagos": 370,
+        "Maule": 290,
+        "Valparaiso": 540
+      },
+      "total_standby_mwh": 1940,
+      "breach_zones": [
+        "Atacama",
+        "Biobio",
+        "Los Lagos",
+        "Maule",
+        "Valparaiso"
+      ]
+    },
+    "over_s2": {
+      "net_eue": {
+        "Atacama": 738.2,
+        "Biobio": 1756.5,
+        "Coquimbo": 1162.9,
+        "Los Lagos": 2034.7,
+        "Maule": 1267.5,
+        "Valparaiso": 2218.7
+      },
+      "call": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "standby_by_zone": {
+        "Atacama": 260,
+        "Biobio": 480,
+        "Coquimbo": 310,
+        "Los Lagos": 370,
+        "Maule": 290,
+        "Valparaiso": 540
+      },
+      "total_standby_mwh": 2250,
+      "breach_zones": [
+        "Atacama",
+        "Biobio",
+        "Coquimbo",
+        "Los Lagos",
+        "Maule",
+        "Valparaiso"
+      ]
+    },
+    "over_s3": {
+      "net_eue": {
+        "Atacama": 673.9,
+        "Biobio": 2123.1,
+        "Coquimbo": 580.6,
+        "Los Lagos": 2138.2,
+        "Maule": 699.8,
+        "Valparaiso": 2392.7
+      },
+      "call": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "standby_by_zone": {
+        "Atacama": 260,
+        "Biobio": 480,
+        "Coquimbo": 310,
+        "Los Lagos": 370,
+        "Maule": 290,
+        "Valparaiso": 540
+      },
+      "total_standby_mwh": 2250,
+      "breach_zones": [
+        "Atacama",
+        "Biobio",
+        "Coquimbo",
+        "Los Lagos",
+        "Maule",
+        "Valparaiso"
+      ]
+    },
+    "onefact_s1": {
+      "net_eue": {
+        "Atacama": 1010.5,
+        "Biobio": 1219.8,
+        "Coquimbo": 846.4,
+        "Los Lagos": 1308.3,
+        "Maule": 1099.5,
+        "Valparaiso": 1460.8
+      },
+      "call": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "standby_by_zone": {
+        "Atacama": 260,
+        "Biobio": 0,
+        "Coquimbo": 310,
+        "Los Lagos": 0,
+        "Maule": 290,
+        "Valparaiso": 0
+      },
+      "total_standby_mwh": 860,
+      "breach_zones": [
+        "Atacama",
+        "Coquimbo",
+        "Maule"
+      ]
+    },
+    "onefact_s2": {
+      "net_eue": {
+        "Atacama": 485.2,
+        "Biobio": 1384.8,
+        "Coquimbo": 480.2,
+        "Los Lagos": 1190.5,
+        "Maule": 617.7,
+        "Valparaiso": 1477.7
+      },
+      "call": [
+        0,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "standby_by_zone": {
+        "Atacama": 0,
+        "Biobio": 0,
+        "Coquimbo": 310,
+        "Los Lagos": 0,
+        "Maule": 290,
+        "Valparaiso": 0
+      },
+      "total_standby_mwh": 600,
+      "breach_zones": [
+        "Coquimbo",
+        "Maule"
+      ]
+    },
+    "onefact_s3": {
+      "net_eue": {
+        "Atacama": 437.2,
+        "Biobio": 1527.0,
+        "Coquimbo": 342.1,
+        "Los Lagos": 1624.5,
+        "Maule": 461.0,
+        "Valparaiso": 1819.3
+      },
+      "call": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      "standby_by_zone": {
+        "Atacama": 0,
+        "Biobio": 480,
+        "Coquimbo": 0,
+        "Los Lagos": 370,
+        "Maule": 0,
+        "Valparaiso": 540
+      },
+      "total_standby_mwh": 1390,
+      "breach_zones": [
+        "Biobio",
+        "Los Lagos",
+        "Valparaiso"
+      ]
+    },
+    "cutoff_s1_m3": {
+      "net_eue": {
+        "Atacama": 636.0,
+        "Biobio": 1252.3,
+        "Coquimbo": 497.8,
+        "Los Lagos": 1308.1,
+        "Maule": 938.1,
+        "Valparaiso": 1505.0
+      },
+      "call": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "standby_by_zone": {
+        "Atacama": 260,
+        "Biobio": 0,
+        "Coquimbo": 310,
+        "Los Lagos": 0,
+        "Maule": 290,
+        "Valparaiso": 0
+      },
+      "total_standby_mwh": 860,
+      "breach_zones": [
+        "Atacama",
+        "Coquimbo",
+        "Maule"
+      ]
+    },
+    "cutoff_s1_m5": {
+      "net_eue": {
+        "Atacama": 755.1,
+        "Biobio": 1056.6,
+        "Coquimbo": 663.2,
+        "Los Lagos": 1199.1,
+        "Maule": 868.9,
+        "Valparaiso": 1270.3
+      },
+      "call": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "standby_by_zone": {
+        "Atacama": 260,
+        "Biobio": 0,
+        "Coquimbo": 310,
+        "Los Lagos": 0,
+        "Maule": 290,
+        "Valparaiso": 0
+      },
+      "total_standby_mwh": 860,
+      "breach_zones": [
+        "Atacama",
+        "Coquimbo",
+        "Maule"
+      ]
+    },
+    "cutoff_s2_10": {
+      "net_eue": {
+        "Atacama": 511.8,
+        "Biobio": 1478.6,
+        "Coquimbo": 669.0,
+        "Los Lagos": 1387.7,
+        "Maule": 809.5,
+        "Valparaiso": 1665.4
+      },
+      "call": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "standby_by_zone": {
+        "Atacama": 260,
+        "Biobio": 480,
+        "Coquimbo": 310,
+        "Los Lagos": 370,
+        "Maule": 290,
+        "Valparaiso": 540
+      },
+      "total_standby_mwh": 2250,
+      "breach_zones": [
+        "Atacama",
+        "Biobio",
+        "Coquimbo",
+        "Los Lagos",
+        "Maule",
+        "Valparaiso"
+      ]
+    },
+    "cutoff_s2_18": {
+      "net_eue": {
+        "Atacama": 473.3,
+        "Biobio": 1371.4,
+        "Coquimbo": 526.3,
+        "Los Lagos": 1276.5,
+        "Maule": 644.4,
+        "Valparaiso": 1533.3
+      },
+      "call": [
+        0,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "standby_by_zone": {
+        "Atacama": 0,
+        "Biobio": 0,
+        "Coquimbo": 310,
+        "Los Lagos": 0,
+        "Maule": 290,
+        "Valparaiso": 0
+      },
+      "total_standby_mwh": 600,
+      "breach_zones": [
+        "Coquimbo",
+        "Maule"
+      ]
+    },
+    "cutoff_s3_t6": {
+      "net_eue": {
+        "Atacama": 283.4,
+        "Biobio": 1404.6,
+        "Coquimbo": 185.8,
+        "Los Lagos": 1488.7,
+        "Maule": 339.2,
+        "Valparaiso": 1739.3
+      },
+      "call": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        1
+      ],
+      "standby_by_zone": {
+        "Atacama": 0,
+        "Biobio": 0,
+        "Coquimbo": 0,
+        "Los Lagos": 370,
+        "Maule": 0,
+        "Valparaiso": 540
+      },
+      "total_standby_mwh": 910,
+      "breach_zones": [
+        "Los Lagos",
+        "Valparaiso"
+      ]
+    },
+    "cutoff_s3_t18": {
+      "net_eue": {
+        "Atacama": 560.0,
+        "Biobio": 1938.8,
+        "Coquimbo": 431.6,
+        "Los Lagos": 2000.1,
+        "Maule": 609.4,
+        "Valparaiso": 2269.3
+      },
+      "call": [
+        1,
+        1,
+        0,
+        1,
+        1,
+        1
+      ],
+      "standby_by_zone": {
+        "Atacama": 260,
+        "Biobio": 480,
+        "Coquimbo": 0,
+        "Los Lagos": 370,
+        "Maule": 290,
+        "Valparaiso": 540
+      },
+      "total_standby_mwh": 1940,
+      "breach_zones": [
+        "Atacama",
+        "Biobio",
+        "Los Lagos",
+        "Maule",
+        "Valparaiso"
+      ]
+    }
+  },
+  "falsification": {
+    "s1_obs_grpB_minus_A": 0.1986,
+    "s1_golden_grpB_minus_A": 0.1986,
+    "s1_static_grpB_minus_A": 0.1192,
+    "s1_tv_mae": 0.0,
+    "s1_static_mae": 0.0437,
+    "s2_obs_gap": 0.7898,
+    "s2_golden_gap": 0.7683,
+    "s2_rigorous_gap": -0.0097,
+    "s2_pooled_delta_t": -1.11,
+    "s3_obs_ret_hi": 0.525,
+    "s3_golden_ret_hi": 0.5199,
+    "s3_zero_ret_hi": 1.0,
+    "s3_hedge_ret_hi": 0.9,
+    "s3_pooled_ret_hi": 0.617,
+    "s3_gold_mae": 0.0157,
+    "s3_zero_mae": 0.3464,
+    "s3_pool_mae": 0.1264,
+    "s3_obs_ret_by_zone": {
+      "Atacama": 0.7879,
+      "Biobio": 0.5502,
+      "Coquimbo": 0.7993,
+      "Los Lagos": 0.5152,
+      "Maule": 0.7593,
+      "Valparaiso": 0.5097
+    },
+    "s3_gold_ret_by_zone": {
+      "Atacama": 0.7797,
+      "Biobio": 0.5253,
+      "Coquimbo": 0.801,
+      "Los Lagos": 0.5367,
+      "Maule": 0.7853,
+      "Valparaiso": 0.4977
+    }
+  },
+  "constants": {
+    "hist_end_year": 2026,
+    "s1_comm_month_min": 3,
+    "s1_comm_month_max": 9,
+    "s1_hazard_sum_cap": 0.99,
+    "s1_piecewise_bin_edges": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      12
+    ],
+    "s2_falsification_shift_min_pct": 10,
+    "s2_falsification_shift_pos": 0.06,
+    "s2_falsification_shift_neg": -0.06,
+    "s2_voltage_kv_classes": [
+      66,
+      110,
+      220,
+      500
+    ],
+    "s3_hedge_haircut_pct": 10,
+    "total_step_variants": 42
+  }
+}
