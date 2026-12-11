@@ -1,6 +1,6 @@
 {
   "task": "task33",
-  "status": "RUNS",
+  "status": "DESIGN",
   "domain": "physical-environmental-sciences",
   "subdomain": "geophysical-retrieval-remote-sensing",
   "objective": "data-quality-monitoring",
@@ -158,6 +158,10 @@
     {
       "date": "2026-12-11",
       "event": "RUNS: architecture 4 Response 1 saved to runs/run1.md (single-response); call missed on four sectors"
+    },
+    {
+      "date": "2026-12-11",
+      "event": "Response 1 read (triage and holistic agents stopped at the author's word): steps 1 and 3 made, step 2 missed, call missed on Avon Lane, Brannock Deep, Glasson Outer and Dunmore Lane; one hard step only, so not a valid stump (about 57.5). Route REDESIGN at the author's word: a level 5 core with three hard steps, harder mathematics, no leaks, pins in business words only. R140 and L128 filed in precedents.json. Status DESIGN."
     }
   ],
   "analysis_type": "Data Quality, Monitoring & Alerting",
@@ -205,7 +209,14 @@
         "file": "runs/run1.md",
         "saved": "2026-12-11",
         "score": null,
-        "call": "Ellery Bank daily; Dunmore Lane weekly (125.5); Avon Lane 66.5, Brannock Deep 66.9, Carrick Inshore 41.7, Fenwick Shoal 18.1, Glasson Outer 60.7 radar only (missed: golden Dunmore daily, Avon/Brannock/Glasson weekly)"
+        "call": "Ellery Bank daily; Dunmore Lane weekly (125.5); Avon Lane 66.5, Brannock Deep 66.9, Carrick Inshore 41.7, Fenwick Shoal 18.1, Glasson Outer 60.7 radar only (missed: golden Dunmore daily, Avon/Brannock/Glasson weekly)",
+        "steps": {
+          "1": "made (hard): 12-hour share 0.2513 against 0.2512 (band 0.203 to 0.295), Glasson Outer catch 0.2074 against 0.2055 (band 0.178 to 0.227); length-biased residual life fitted and inverted, scene schedule replayed (reflex R140)",
+          "2": "missed (hard): genuine share with the naming rate taken from the fishing licence register (0.813) instead of the confirmed slicks (0.566): Avon Lane 0.299 against 0.429, Brannock Deep 0.445 against 0.638; reported 'really oil' as the flights' raw share 0.253 / 0.571 (L128)",
+          "3": "made: Carrick Inshore 14,259 (band 13,760 to 14,620), Dunmore Lane 17,905 (band 17,450 to 18,580)"
+        },
+        "counterfactual": 57.5,
+        "verdict": "not a valid stump: the call is missed through one hard step only (step 2); steps 1 and 3 made, so about 57.5 on the v6 rubric"
       },
       "single_response": true
     },

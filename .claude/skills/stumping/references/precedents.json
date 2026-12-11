@@ -2480,6 +2480,22 @@
       "move": "per-fleet censored two-component Weibull resolution-time modeling (cross-checked with Aalen-Johansen and Gamma) treating an explicitly expiring competing exit (OEM_LEASE_SWAP) and archive-freeze spells (OPEN_AT_FREEZE) as independent right-censoring even when all 21 baseline covariate tests are balanced and pooled duration quartiles cancel (landed exact call and 5/7 fleets inside band)",
       "source": "task6/runs/arch11_round1_run1.md (arch 11 platform response 1 pasted 2026-12-10)",
       "quote": "Swap was treated as temporary diversion/censoring removed on 1 January 2027, and freeze as censored at elapsed duration... For each fleet I fitted a two-component Weibull resolution-time mixture... TOR-01/TRS-07/VCE-03 have slow heavy resolution relative to line while BLQ/GOA/MXP/VRN are fast... simple Aalen-Johansen was retained as a nonparametric check... TOR-01 26.099921%, VCE-03 39.633636%, GOA-05 41.196202%."
+    },
+    {
+      "id": "R140",
+      "kind": "reflex",
+      "class": "missingness-measurement",
+      "move": "length-biased residual-life fit on a tracking log of slicks found alive (each check modelled as sighting chance times the residual survivor), inverted to the lifetime law through the equilibrium identity, the one-hour counting filter applied, then a Monte-Carlo replay of each sector's actual usable-scene schedule at the per-scene report chance to give the share of discharges the radar picked up, when the tracking log, the flight log, the handbook's scene chance and the scene catalogue all ship",
+      "source": "task33/runs/run1.md (architecture 4 platform run 1 pasted 2026-12-11)",
+      "quote": "tracking hours measure residual life R from the find, not age since discharge or total lifetime D. I fit R, then inverted... The requested counted-slick share is therefore 0.219275/0.872588=0.251293 = 25.13%... For each sector I simulated 200,000 new discharges, drawing month in proportion to that sector's actual monthly transits... independent 0.85 success per usable overlapping scene"
+    },
+    {
+      "id": "L128",
+      "kind": "loss",
+      "class": "dismissed own evidence",
+      "move": "netting chance names with the shifted-date runs correctly, then taking the naming rate of a genuine slick from an outside proxy (the share of AIS-fitted boats in a fishing licence register, 0.813) instead of identifying it from the confirmed slicks' own named share netted for chance (0.566), so every sector's genuine share came out about 0.70 of the golden (Avon Lane 0.299 against 0.429, Brannock Deep 0.445 against 0.638) and four sectors dropped a tier; the flights' raw OIL share was kept as the reported share after a slope test on hours after the scene found no decay (a level correction a slope test cannot see)",
+      "source": "task33/runs/run1.md (architecture 4 platform run 1 pasted 2026-12-11)",
+      "quote": "Solve G=((m0/N)-f)/(a(1-f)). The fishing register gives a=335/412=0.813107 (77 of 412 licences not AIS; no sector-specific register exists)... hours-after-scene coefficient was 0.024 per 2 hours (SE 0.243); no outcome decay over 1.5-5.0 hours, so I did not apply a survival correction to flights"
     }
   ]
 }

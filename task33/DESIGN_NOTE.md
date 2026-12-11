@@ -602,3 +602,4 @@ Rulings on `leak_check_report.md`'s REVIEW lines (2026-12-11):
   the cut cannot see) and is held at a 1,000-hour tail; a 3,000-hour tail made the fit's coordinate search unstable.
 - Route 6's growth at the world's own yearly 2.5 per cent (2026-12-11): a constant only core.py knew; the fitted trend.
 - The matching run named as the tightest estimate under 3.6 (2026-12-11): the joint fit of runs and flights is tighter; it is now a valid route inside F3's and F4's bands, same tiers.
+- Architecture 4 as built (2026-12-11): Response 1 made step 1 by reflex (the residual-life inversion and the scene replay, R140) and step 3, and missed only step 2 (the naming rate from the fishing register, L128); one hard step lost is level 3 in practice. Redesigned for three hard steps.
