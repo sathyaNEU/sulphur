@@ -90,7 +90,7 @@ def build_blocks(fig):
 
     w(f"### {WD.GOLDEN_CSV}\n")
     w(
-        "Six-row compliance portal CSV (one row per transmission zone, no portfolio total row) carrying all three "
+        "Six-row grid planning CSV (one row per transmission zone, no portfolio total row) carrying all three "
         f"2027 reliability streams in MWh, Net EUE, statutory ceiling, certification status, and contracted standby "
         f"reserve ({fmt_int(fig['total_standby_mwh'])} MWh total: Biobio {Z['Biobio']['contracted_standby_mwh']} MWh, "
         f"Los Lagos {Z['Los Lagos']['contracted_standby_mwh']} MWh, Valparaiso {Z['Valparaiso']['contracted_standby_mwh']} MWh; "

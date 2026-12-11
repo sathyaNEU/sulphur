@@ -34,11 +34,11 @@
   ],
   "gate_g": "etl_conformance",
   "calibration_form": "none",
-  "context_artifact": "filed_standard",
+  "context_artifact": "none",
   "role_family": "capacity_planner",
   "stakeholder_role": "Transmission Reliability & Reserve Adequacy Lead",
-  "forum": "regulator_or_inspector",
-  "forcing_event": "statutory_or_regulatory_filing",
+  "forum": "committee_or_panel",
+  "forcing_event": "purchase_order_or_contract",
   "org_family": "utility_or_infrastructure",
   "stump_strategy": "population_selection",
   "stump_class": "analytical",
@@ -57,7 +57,7 @@
   ],
   "shell": {
     "question form": "how-much",
-    "second-sentence opener": "committee",
+    "second-sentence opener": "since",
     "deliverable set": "csv+pptx+xlsx"
   },
   "world": {

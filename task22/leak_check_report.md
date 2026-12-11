@@ -37,13 +37,16 @@ Stump terms swept: corridor, coquimbo, atacama, commissioning, biobio, active, g
 
 ## Solver's-eye read
 
-Isolated `leak-reader` Pass 2 on a fresh scratch unzip of `target.zip` (`md5=8f6a088f5c813d56754bdabc40441395`) and `prompt.txt` (`md5=7b5cfd59aca365f399028a633d34fee3`), following the Pass 1 fixes to `rs_2027_reliability_standard.pdf` and `watch_fleet_2026_12.csv`:
+Isolated `leak-reader` Pass 3 on a fresh scratch copy of `target/` (`target.zip` `md5=5e8b40cd9f02105d5287197263d8fca4`) and revised `prompt.txt` (`md5=ba6512c830b64de47d538cc11198cc84`), following the Energy Systems & Utilities domain-fit prompt rewrite and `grid planning system` wording sync in `rs_2027_reliability_standard.pdf` Section 6.1:
 
-1. **A method or step announced:** None. No statistical, econometric, or survival-modeling estimator is announced anywhere in `prompt.txt` or `target/`. `rs_2027_reliability_standard.pdf` states only operational record-conformation rules, estimands, populations, windows, and statutory ceilings (`substation_bus_flows_2021_2026.csv` is completely unmentioned).
+**Verdict: CLEAN**
+
+1. **A method or step announced:** None. No statistical, econometric, or survival-modeling estimator is announced anywhere in `prompt.txt` or `target/`. `"modeled net expected unserved energy"`, `"forecast from 2021 to 2026 grid records"`, and `"test whether the reserve call holds across modeling assumptions"` name no model, bias, confounder, or estimator; `rs_2027_reliability_standard.pdf` states only operational record-conformation rules, estimands, populations, windows, and statutory ceilings (`substation_bus_flows_2021_2026.csv` is completely unmentioned).
 2. **Candidates already ranked:** None. All six transmission zones appear alphabetically with statutory policy inputs only.
 3. **A helper-only artifact:** None. Every file is an organisational standard, operational register, telemetry log, 2024 EMS crosswalk, filed 2027 operating plan, or routine unlabelled distractor; zero READMEs, data dictionaries, or hidden workbook tabs.
 4. **An answer leak:** None. No expected outage MWh, deliverable FFR MWh, Net EUE, breach calls, or contracted totals appear anywhere in `target/` or `prompt.txt`.
-5. **A filed sentence read literally:** All operative estimand, population, fresh-cycle clock (RS-2027 Section 3.1), monthly ACPU cutover (Section 3.2), corridor age/shift basis (Section 4.1), FFR roster/expiration/hours (Sections 5.1-5.3), and 6-row portal CSV rules (Section 6.1) execute cleanly with zero contradictions.
-6. **One thing:** None. All three independent streams turn purely on genuine empirical analysis; the final standby reserve call applies RS-2027 Section 2 arithmetic to the three independent estimates.
+5. **A filed sentence read literally:** All six sentences in `prompt.txt` and all operative clauses in `rs_2027_reliability_standard.pdf` (Sections 1.3, 2.1-2.2, 3.1-3.2, 4.1, 5.1-5.3, and 6.1) align with zero contradictions.
+6. **One thing:** None. All three independent streams turn purely on genuine empirical reliability modeling rather than a rule lookup; the final standby reserve call combines the three independent forecasts against the RS-2027 ceiling.
 7. **Realism and dates:** Dates and export stamps are coherent with the January 2027 filing setting (archive close 31 Dec 2026, final exports 6-9 Jan 2027, Southern Hemisphere peak hours); zero sorting tells or template leftovers.
 8. **REVIEW ruling:** Sweep 4 REVIEW on `rs_2027_reliability_standard.pdf` (11 of 25 stump-paragraph terms: `corridor`, `coquimbo`, `atacama`, `commissioning`, `biobio`, `active`, etc.) ruled **harmless** (domain/geography nouns required by the standard; zero method hints or Never-filed terms).
+

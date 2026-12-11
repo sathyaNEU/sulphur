@@ -31,7 +31,7 @@
   "earns": "one hard step lost 60; any two lost 35; any one fixed alone 35; reflex 10; rigorous 10; cutoff, generous, and hedge run routes 10 each (all 6 additional cutoff settings wrong); 28 of 29 wrong routes land 0/6 figures (cutoff_t6 lands 1/6 and misses the call); 16 aligned variants and 3,375/3,375 Cartesian combinations hold the call; every zone 2.19x to 5.63x family spreads from its ceiling"
  },
  "duplicate_check": {
-  "heart": "WARN only, 0 BLOCK (guard.py heart, 2026-12-11): template.chain_near against ag_task1 v2 differentiated in DESIGN_NOTE.md; skeleton.house_lesson on survivor_selected_sample; max driver cosine 0.05",
+  "heart": "WARN only, 0 BLOCK (guard.py heart, 2026-12-11): card updated to context_artifact=none, forum=committee_or_panel, forcing_event=purchase_order_or_contract, shell opener=since; template.chain_near against ag_task1 v2 differentiated in DESIGN_NOTE.md; max driver cosine 0.05",
   "skeleton": "WARN only, 0 BLOCK, severity none against every card, lineage entry, and client example (decision form certify_figure_against_line; lessons immortal_time_exposure, customer_specific_response, survivor_selected_sample)",
   "registered": "2026-12-11T13:35:00Z",
   "surface": "PASS (guard.py surface, exit 0, 2026-12-11); guard.py validate: 52 cards, 0 invalid"
@@ -39,7 +39,7 @@
  "leak": {
   "date": "2026-12-11",
   "leak_py": "REVIEW (exit 1, 0 LEAK; 1 benign Sweep 4 domain-noun overlap on rs_2027_reliability_standard.pdf ruled harmless in DESIGN_NOTE.md Pre-ship check)",
-  "reader": "Pass 2 isolated read clean (0 method leaks, 0 ranked candidates, 0 helper-only files, 0 answer leaks, all literal rules consistent, all 3 streams confirmed analytical; Pass 1 watch_entry_date tension and 5 realism items fixed in generator)",
+  "reader": "Pass 3 isolated read CLEAN on domain-fit prompt rewrite and synced pack (0 method leaks, 0 ranked candidates, 0 helper-only files, 0 answer leaks, all 6 prompt sentences literally consistent with RS-2027, authentic Energy Systems & Utilities reliability modeling)",
   "report": "task22/leak_check_report.md"
  },
  "judge": {
@@ -47,16 +47,16 @@
   "mode": "determinism",
   "verdict": "DETERMINISTIC",
   "disposition": "APPROVE",
-  "passes": 2,
+  "passes": 3,
   "correctness": "correct",
   "mismatches": 0,
   "unpinned_forks": "none",
   "giveaways": "none",
-  "note": "Pass 1 SEND_BACK on unpinned watch_entry_date clock in watch_fleet_2026_12.csv -> fixed in docs.py Section 3.1 (fresh 12-month cycle starting monitoring month 1 on 1 Jan 2027, sole scoring roster) and pack.py (Dec 2026 assessment_date) plus Rule 6 submission.md cleanups; Pass 2 APPROVE with 0 mismatches across 39-row fork/strongest-rival battery and 0/3,375 Cartesian flips (Gates A-E all PASS)",
+  "note": "Pass 3 APPROVE after Energy Systems & Utilities domain-fit prompt.txt rewrite and Section 6.1 grid planning system wording sync (0.00 MWh drift, byte-identical golden.zip): 0 mismatches across 25 deciding figures, 0 unpinned forks across 20 tested forks and 9 independent strongest rivals, 0/4,320 Cartesian call flips, all 6 prompt sentences verified literally",
   "manifest_md5": {
-   "prompt.txt": "7b5cfd59aca365f399028a633d34fee3",
-   "target.zip": "8f6a088f5c813d56754bdabc40441395",
-   "submission.md": "ab682213376b20d88026af71aa8d37a4",
+   "prompt.txt": "ba6512c830b64de47d538cc11198cc84",
+   "target.zip": "5e8b40cd9f02105d5287197263d8fca4",
+   "submission.md": "1cbfa66b259f8ccf7b88584d001f9973",
    "golden.zip": "5ae50b92bc6fbf4910b2c1c2fb3f0fa0"
   },
   "report": "task22/determinism_check_report.md"

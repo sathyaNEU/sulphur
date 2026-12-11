@@ -12,7 +12,7 @@ Contract mandatory 2027 N-1 standby reserve blocks for Biobio, Los Lagos, and Va
 
 ### red_austral_2027_standby_reserve.csv
 
-Six-row compliance portal CSV (one row per transmission zone, no portfolio total row) carrying all three 2027 reliability streams in MWh, Net EUE, statutory ceiling, certification status, and contracted standby reserve (1,390 MWh total: Biobio 480 MWh, Los Lagos 370 MWh, Valparaiso 540 MWh; Atacama, Coquimbo, and Maule 0 MWh).
+Six-row grid planning CSV (one row per transmission zone, no portfolio total row) carrying all three 2027 reliability streams in MWh, Net EUE, statutory ceiling, certification status, and contracted standby reserve (1,390 MWh total: Biobio 480 MWh, Los Lagos 370 MWh, Valparaiso 540 MWh; Atacama, Coquimbo, and Maule 0 MWh).
 
 1. Expected 2027 forced-outage MWh for condition-watch HV substation bays under Day-1 automated protection by zone:
    a. Atacama: 244.83 MWh (band 212.24 to 300.63 MWh)

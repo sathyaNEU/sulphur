@@ -99,9 +99,9 @@ LITERAL_RS2027 = {
         "year across the winter and summer peak seasons)."
     ),
     "filing_package": (
-        "The compliance portal loads a six-row CSV (one row per zone, no portfolio total row) carrying "
+        "The grid planning system loads a six-row CSV (one row per zone, no portfolio total row) carrying "
         "the three reliability streams in MWh, Net EUE in MWh, the statutory ceiling, certification "
-        "status, and contracted standby reserve in MWh, accompanied by a zone build-up spreadsheet and "
+        "status, and contracted standby reserve in MWh, accompanied by a zone reliability spreadsheet and "
         "a committee slide deck opening on the standby reserve call."
     ),
 }
