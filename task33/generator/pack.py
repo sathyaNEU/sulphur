@@ -188,7 +188,8 @@ def ais_runs(path, A):
                 d = day + dt.timedelta(days=s)
                 if w["plac"][i, c]:
                     m = pool[int(r.integers(0, len(pool)))]
-                    tp = w["a_t"][i] + 24.0 * s - float(r.uniform(0, 12))
+                    r.uniform(0, 12)        # spent, so the identifiers drawn after it stay where they were
+                    tp = w["a_t"][i] + 24.0 * s - float(w["plac_off"][i, c])
                     rows.append((a["alert_id"], s, d.isoformat(), fmt(m), iso_z(WD.when(tp))))
                 else:
                     rows.append((a["alert_id"], s, d.isoformat(), "", ""))
@@ -210,7 +211,7 @@ def verification(path, A):
                 continue
             t = WD.when(w["a_t"][i] + w["delay"][i])
             out = "OIL" if w["conf"][i] else nil[int(r.integers(0, 3))]
-            rows.append([t, a["alert_id"], WD.AIRCRAFT[int(r.integers(0, 3))], iso_z(t), "%.2f" % w["delay"][i], out])
+            rows.append([t, a["alert_id"], (WD.AIRCRAFT + (WD.CHARTER,))[int(r.integers(0, 3))], iso_z(t), "%.2f" % w["delay"][i], out])
     rows.sort(key=lambda x: x[0])
     seq = {}
     out = []
@@ -236,16 +237,16 @@ def patrol_table():
             pats.append(dict(k=k, n=n, h=h, take=on0 - transit - float(r.uniform(0.1, 0.25)), on0=on0, on1=on1,
                              land=on1 + transit + float(r.uniform(0.05, 0.2))))
     pats.sort(key=lambda p: (p["take"], p["k"]))
-    free = {a: -1e9 for a in WD.AIRCRAFT}
+    free = {a: -1e9 for a in WD.AIRCRAFT + WD.CHARTERS}
     spare = 0
     for p in pats:
         ok = [a for a in WD.AIRCRAFT if free[a] <= p["take"] - 0.75]
         if ok:
             a = ok[int(r.integers(0, len(ok)))]
-            free[a] = p["land"]
         else:
-            a = "Calder 4 (hired)"
+            a = [c for c in WD.CHARTERS if free[c] <= p["take"] - 0.75][0]
             spare += 1
+        free[a] = p["land"]
         p["ac"] = a
     seq = {}
     for p in pats:

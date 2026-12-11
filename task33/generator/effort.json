@@ -555,27 +555,27 @@
   {
    "bands": {
     "median life h": [
-     1.71,
-     5.14
+     1.67,
+     5.05
     ]
    },
    "depends": [],
    "figure": "effort R1",
    "golden": {
-    "median life h": 4.99
+    "median life h": 4.83
    },
    "graded_as": "Step 1 working (Step-by-Step only)",
    "id": "R1",
    "name": "the residual-life law of the found slicks inverted to the lifetime of counted slicks",
    "passes": {
     "careful": {
-     "median life h": 8.41
+     "median life h": 8.14
     },
     "quick": {
-     "median life h": 8.41
+     "median life h": 8.14
     },
     "thorough": {
-     "median life h": 4.99
+     "median life h": 4.83
     }
    },
    "precedent": [
@@ -586,12 +586,12 @@
   {
    "bands": {
     "Glasson Outer": [
-     0.2031,
-     0.218
+     0.1911,
+     0.2198
     ],
     "all sectors": [
-     0.2479,
-     0.2733
+     0.2331,
+     0.2677
     ]
    },
    "depends": [
@@ -599,8 +599,8 @@
    ],
    "figure": "effort R2",
    "golden": {
-    "Glasson Outer": 0.2117,
-    "all sectors": 0.2654
+    "Glasson Outer": 0.2055,
+    "all sectors": 0.2512
    },
    "graded_as": "Independent step 1 result",
    "id": "R2",
@@ -608,16 +608,16 @@
    "name": "the share of counted slicks lasting 12 hours or more and Glasson Outer's catch",
    "passes": {
     "careful": {
-     "Glasson Outer": 0.3278,
-     "all sectors": 0.4456
+     "Glasson Outer": 0.3216,
+     "all sectors": 0.4326
     },
     "quick": {
-     "Glasson Outer": 0.3278,
-     "all sectors": 0.4456
+     "Glasson Outer": 0.3216,
+     "all sectors": 0.4326
     },
     "thorough": {
-     "Glasson Outer": 0.2117,
-     "all sectors": 0.2654
+     "Glasson Outer": 0.2055,
+     "all sectors": 0.2512
     }
    },
    "precedent": [

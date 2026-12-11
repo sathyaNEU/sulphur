@@ -9,7 +9,7 @@
  "updated": "2026-12-11",
  "doctrine": "throughout",
  "architecture": 4,
- "resume": "stage 3: apply the note's Build brief, Send-back repair (results.py rerun, pack.py and reader.py plac_off, the contractor in world.py, docs, metadata and writeup, the manual's back-track and discharge-hours sentence, documents 2 to 4 pages, SF13 to SF15 asserted in checks.py), then gates.py --full",
+ "resume": "stage 4: leak reader and determinism judge",
  "history": [
   {
    "date": "2026-12-07",
@@ -126,6 +126,10 @@
   {
    "date": "2026-12-11",
    "event": "send-back repair of gates.py --full on ba40500 (stump-architect, nothing committed): F1 and F2 by exact integration in place of 3,000 draws (F1 0.2654 to 0.2512, band 0.2331 to 0.2677; F2 0.2094 to 0.2054, band 0.1911 to 0.2198 with room for a solver's quadrature), births weighted by recorded monthly transits (filed), the 12-hour matching pin dropped for the back-track with no limit and the chance ships' offsets measured from the shifted-date runs (core's plac_off), a discharge-hours sentence for the manual (SF14), the quadrature fork SF15; card redrawn to the surveillance contractor (professional_services) and hard-to-measure weight, heart WARN 0 BLOCK; core.py CORE PASS level 4 (Glasson Outer 13.9 over 75, 3.9 spreads; prices unchanged, generous 44); note's Pair estimate line leads with 30, Leak review written; precut 1 FAIL owed by the build's checks.py (SF13 to SF15)"
+  },
+  {
+   "date": "2026-12-11",
+   "event": "send-back repair items 1 to 7 applied by the build thread (Opus 5.5): pack.py's shifted-date passages from core's plac_off, reader.py's plac_off (n by 20, NaN where no ship), the contractor Calder Aerial Surveillance Ltd through world.py, docs.py, deliver.py, metadata.py and writeup.py (two patrol aircraft, overflow on chartered aircraft), patrol_policy_2027.docx as contract CCA/AS/2020/04 Schedule 4 tasking rules, the manual's back-track to the first ship track with no time limit and the discharge-hours sentence, no 12-hour window in any document, the four documents at 2 to 3 pages (revision tables, scope, contacts, safety, reporting lines), checks.py 93 assertions with SF13 to SF15; core.main() on the pack CORE PASS level 4: F1 0.2512 (0.2331 to 0.2677), F2 0.2055 (0.1911 to 0.2198), F3 0.4291, F4 0.6384, F5 14,190, F6 18,030, call unchanged, Glasson Outer 88.9 (13.9 over 75, 3.8 spreads), Brannock Deep 98.0, prices 58/58/30, reflex 30, generous 44; verify.py 17 checks 0 FAIL (F2 0.2053 on its 44-minute grid); gates.py --full 15 gates 0 FAIL, 2 WARN (leak REVIEW 6 lines, no LEAK; heart WARN); audit_containers 0 FAIL; zips not cut; not committed"
   }
  ],
  "analysis_type": "Data Quality, Monitoring & Alerting",
@@ -226,7 +230,7 @@
    "kind": "hard",
    "stump": "S1",
    "title": "how long a slick lasts and the share of each sector's discharges the radar reported",
-   "figures": "share of counted slicks lasting 12 h or more 0.2512 (0.2331 to 0.2677); Glasson Outer's catch 0.2054 (0.1911 to 0.2198)",
+   "figures": "share of counted slicks lasting 12 h or more 0.2512 (0.2331 to 0.2677); Glasson Outer's catch 0.2055 (0.1911 to 0.2198)",
    "share": 27.5
   },
   "2": {

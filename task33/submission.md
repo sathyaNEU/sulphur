@@ -10,7 +10,7 @@
 
 Fly daily patrols over Dunmore Lane and Ellery Bank, weekly patrols over Avon Lane, Brannock Deep and Glasson Outer, and keep Carrick Inshore and Fenwick Shoal on radar only with aircraft on alert, rather than the plan the raw re-sightings and the probable-polluter matches give, which drops Avon Lane, Brannock Deep and Glasson Outer to radar only and Dunmore Lane to weekly.
 
-Only 0.265 of counted slicks are still visible after 12 hours, so the radar picked up 0.212 of Glasson Outer's discharges. 0.429 of Avon Lane's radar alerts and 0.638 of Brannock Deep's were genuine oil. Dunmore Lane carries 18,030 transits in 2027 against Carrick Inshore's 14,190 now that the July 2025 scheme moved the northbound traffic.
+Only 0.251 of counted slicks are still visible after 12 hours, so the radar picked up 0.205 of Glasson Outer's discharges. 0.429 of Avon Lane's radar alerts and 0.638 of Brannock Deep's were genuine oil. Dunmore Lane carries 18,030 transits in 2027 against Carrick Inshore's 14,190 now that the July 2025 scheme moved the northbound traffic.
 
 ## Supplementary Questions
 
@@ -19,9 +19,9 @@ Only 0.265 of counted slicks are still visible after 12 hours, so the radar pick
 One row per sector: the expected genuine discharges in 2027, the tier, the share of its discharges the radar reported, the genuine share of its alerts and its 2027 transits.
 
 1. How long slicks last: the share of counted slicks still visible after 12 hours.
-   a. All sectors: 0.265 (band 0.247 to 0.274)
+   a. All sectors: 0.251 (band 0.233 to 0.268)
 2. The share of each sector's discharges the satellite radar picked up.
-   a. Glasson Outer: 0.212 (band 0.203 to 0.218)
+   a. Glasson Outer: 0.205 (band 0.191 to 0.220)
 3. The share of each sector's radar alerts that were really oil.
    a. Avon Lane: 0.429 (band 0.416 to 0.442)
    b. Brannock Deep: 0.638 (band 0.619 to 0.658)
@@ -38,10 +38,10 @@ The tiers on the first sheet, then the lifetime fit, the genuine shares, the tra
 Independent step 1: how long a slick lasts, and the share of each sector's discharges the radar picked up
 
 1. Read `slick_tracking_log.csv`: 994 finds and 2,594 checks, each a usable radar scene within 48 hours of the find or the aircraft's return leg, with the hours after the find and whether the slick was seen again. A scene reports a live slick 0.85 of the time (`radar_service_handbook.pdf`) and the return leg sights it 0.90 of the time (`aircraft_operations_manual.pdf`).
-2. A patrol finds the slicks alive at its pass (the times on task in `patrol_flights.csv`; no record holds a discharge time), so a found slick is a length-biased draw and its checks time only what is left of its life. Read as lifetimes, the re-sightings give a lognormal of (2.097, 1.496) and 0.446 of counted slicks lasting 12 hours or more; that is the hurried figure.
-3. Fitted the residual life of a slick found alive, the lifetime's survivor integrated from the gap and divided by the mean life, by likelihood over every check with the two sighting rates: lognormal lifetime (1.581, 1.212), log-likelihood -1271.1 against Weibull -1271.5 and Erlang-2 -1315.9 (refused, 44.8 below).
-4. Kept slicks visible an hour or more (`patrol_policy_2027.docx`) and took the share lasting 12 hours or more. For each sector, spread discharges over 2021 to 2026 like its monthly transits and counted the usable scenes each slick's life covers in `radar_scenes_2021_2026.csv`; the share reported is the mean of one less 0.15 to the power of that count (3,000 lifetime draws and 1,500 discharge times per sector, seed 37).
-5. Result: 0.265 of counted slicks last 12 hours or more (band 0.247 to 0.274); the radar reported 0.212 of Glasson Outer's discharges (band 0.203 to 0.218).
+2. A patrol finds the slicks alive at its pass (the times on task in `patrol_flights.csv`; no record holds a discharge time), so a found slick is a length-biased draw and its checks time only what is left of its life. Read as lifetimes, the re-sightings give a lognormal of (2.097, 1.496) and 0.433 of counted slicks lasting 12 hours or more; that is the hurried figure.
+3. Fitted the residual life of a slick found alive, the lifetime's survivor integrated from the gap and divided by the mean life, by likelihood over every check with the two sighting rates: lognormal lifetime (1.574, 1.215), log-likelihood -1271.1 against Weibull -1271.5 and Erlang-2 -1315.9 (refused, 44.8 below).
+4. Kept slicks visible an hour or more (`patrol_policy_2027.docx`) and took the share lasting 12 hours or more. For each sector, spread discharges over 2021 to 2026 at any hour, evenly within each month in proportion to its transits (`aircraft_operations_manual.pdf`: discharges are made at any hour of the day or night), and counted the usable scenes each slick's life covers in `radar_scenes_2021_2026.csv`; the share reported is the mean of one less 0.15 to the power of that count, integrated exactly over discharge times between the scenes' breakpoints and over the lifetime law.
+5. Result: 0.251 of counted slicks last 12 hours or more (band 0.233 to 0.268); the radar reported 0.205 of Glasson Outer's discharges (band 0.191 to 0.220).
 
 Independent step 2: the share of each sector's radar alerts that were genuine oil
 
@@ -60,15 +60,15 @@ Independent step 3: each sector's ship transits in 2027 after the July 2025 sche
 
 Combine
 
-Each sector's expected genuine discharges in 2027 are its alerts times its genuine share over the share reported, per 2021 to 2026 transit, times its 2027 transits: Avon Lane 95.6 (weekly); Brannock Deep 95.6 (weekly); Carrick Inshore 58.8 (radar only); Dunmore Lane 182.3 (daily); Ellery Bank 401.1 (daily); Fenwick Shoal 26.0 (radar only); Glasson Outer 86.3 (weekly). Against the policy's lines of 75 and 150 that is the call.
-Each hard step alone moves it: the re-sightings read as lifetimes leave Avon Lane radar only, Brannock Deep radar only, Dunmore Lane weekly and Glasson Outer radar only; the probable-polluter share leaves Brannock Deep radar only, Dunmore Lane weekly and Glasson Outer radar only; both together leave Avon Lane radar only, Brannock Deep radar only, Dunmore Lane weekly and Glasson Outer radar only. The transits move no tier by themselves. Across 21 rebuilds (lifetime law and window, halves of the shifted dates, transit models, crossed) 21 file the same tiers. The thinnest margin is Glasson Outer, 11.3 over the 75 line against a largest rebuild move of 3.5. The falsification check, the mean hours from a named vessel's passage to first report over 80 confirmed alerts, is 9.80 observed against 10.33 under the lifetime used and 15.23 with the re-sightings read as lifetimes.
+Each sector's expected genuine discharges in 2027 are its alerts times its genuine share over the share reported, per 2021 to 2026 transit, times its 2027 transits: Avon Lane 97.9 (weekly); Brannock Deep 98.0 (weekly); Carrick Inshore 61.9 (radar only); Dunmore Lane 186.1 (daily); Ellery Bank 405.1 (daily); Fenwick Shoal 26.4 (radar only); Glasson Outer 88.9 (weekly). Against the tasking rules' lines of 75 and 150 that is the call.
+Each hard step alone moves it: the re-sightings read as lifetimes leave Avon Lane radar only, Brannock Deep radar only, Dunmore Lane weekly and Glasson Outer radar only; the probable-polluter share leaves Brannock Deep radar only, Dunmore Lane weekly and Glasson Outer radar only; both together leave Avon Lane radar only, Brannock Deep radar only, Dunmore Lane weekly and Glasson Outer radar only. The transits move no tier by themselves. Across 21 rebuilds (lifetime law and tracking cut, halves of the shifted dates, transit models, crossed) 21 file the same tiers. The thinnest margin is Glasson Outer, 13.9 over the 75 line against a largest rebuild move of 3.6. The falsification check, the mean hours from a named vessel's passage to first report over 80 confirmed alerts, is 9.80 observed against 9.95 under the lifetime used and 14.97 with the re-sightings read as lifetimes.
 
 ## Alternative Answers / Paths
 
 Valid routes:
 
-1. A Weibull lifetime in the residual-life law: 0.256 of counted slicks last 12 hours or more and Glasson Outer's share reported is 0.207; same tiers.
-2. The tracking log cut at 36 or 24 hours, either law: 0.251 to 0.260 lasting 12 hours or more; same tiers.
+1. A Weibull lifetime in the residual-life law: 0.259 of counted slicks last 12 hours or more and Glasson Outer's share reported is 0.205; same tiers.
+2. The tracking log cut at 36 or 24 hours, either law: 0.239 to 0.262 lasting 12 hours or more; same tiers.
 3. Any half of the 20 shifted dates for each sector's chance share: Brannock Deep 0.629 to 0.648, Avon Lane 0.423 to 0.435; same tiers.
 4. Monthly dummies in place of the harmonic season: Carrick Inshore 14,190, Dunmore Lane 18,040 transits.
 5. The months since the scheme alone, season and trend from before: Carrick Inshore 14,170, Dunmore Lane 18,020.
@@ -76,5 +76,5 @@ Valid routes:
 
 Tempting wrong approaches:
 
-1. The re-sightings read as lifetimes (an interval-censored lognormal lifetime): 0.446 of counted slicks last 12 hours or more and Glasson Outer's share reported is 0.328, filing Avon Lane radar only, Brannock Deep radar only, Dunmore Lane weekly and Glasson Outer radar only. The patrol flight log rules it out: each find is a slick alive at the patrol's pass, so its checks time only the rest of its life; the falsification check predicts 15.23 hours for the 9.80 observed.
+1. The re-sightings read as lifetimes (an interval-censored lognormal lifetime): 0.433 of counted slicks last 12 hours or more and Glasson Outer's share reported is 0.322, filing Avon Lane radar only, Brannock Deep radar only, Dunmore Lane weekly and Glasson Outer radar only. The patrol flight log rules it out: each find is a slick alive at the patrol's pass, so its checks time only the rest of its life; the falsification check predicts 14.97 hours for the 9.80 observed.
 2. A named vessel or a flight's oil taken as proof of oil: Brannock Deep 0.417 and Avon Lane 0.391 genuine, filing Brannock Deep radar only, Dunmore Lane weekly and Glasson Outer radar only. The data check rules it out: the shifted-date runs name vessels at 0.160 of Avon Lane's alerts where none can be the polluter, and 0.39 of the confirmed slicks have no named vessel.

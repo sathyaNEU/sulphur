@@ -47,7 +47,7 @@ def build(target):
     docs.write_all(target)
     for name, creator, last, created, modified in docs.OFFICE:
         postprocess.normalize_ooxml(os.path.join(target, name), creator, last, created, modified, excel=True,
-                                    company=WD.AGENCY)
+                                    company=WD.ORG)
     postprocess.own_mtimes(target, EXPORTED)
 
 

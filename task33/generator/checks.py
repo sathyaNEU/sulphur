@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """checks.py: the build's assertions on the cut pack (dataset-generation 7.1 and 11): the bar block R1 to R7, every
 graded figure in its band with the hurried figure outside it, the architect's thin spots, every fork-table row SF1 to
-SF12, the input gates, the realism sweep, mess neutrality, the distractor deletion tests and the golden files.
+SF15, the input gates, the realism sweep, mess neutrality, the distractor deletion tests and the golden files.
 core.main() runs on the pack through results.compute() and must agree with figures.json.
 
     python3 task33/generator/checks.py
@@ -171,12 +171,12 @@ def main():
     ok("P5", F["run route calls"]["generous"] != F["call"] and all(c != F["call"] for c in F["run route calls"].values()),
        "every run route files a wrong call")
 
-    # ------------------------------------------------------------------ the fork table, SF1 to SF12
+    # ------------------------------------------------------------------ the fork table, SF1 to SF15
     pol = flat(docx_text(WD.FILES["policy"]))
     hb = flat(pdf_text(WD.FILES["handbook"]))
     man = flat(pdf_text(WD.FILES["manual"]))
     ntm = flat(pdf_text(WD.FILES["notice"]))
-    ok("PC0", "Aerial Surveillance Patrol Policy 2027" in pol and "Oil Spill Detection Service" in hb,
+    ok("PC0", "Tasking Rules 2027" in pol and "Oil Spill Detection Service" in hb,
        "positive control: titles found by the same extractors")
     ok("SF1", docs.LITERAL["count"] in pol and C.L_MIN == 1.0, "a discharge counts when its slick is visible an hour")
     ok("SF2", docs.LITERAL["genuine"] in pol, "genuine: oil from a ship, confirmed or not")
@@ -208,6 +208,63 @@ def main():
         post[N[k]] = n_a * B["PPV"]["golden"][k] / B["CATCH"]["golden"][k] / w["tr"][p].sum() * B["TR"]["golden"][k]
     ok("SF12", results.call_of(post) == F["call"], "the record since the scheme alone files the same tiers (%s)" %
        ", ".join("%s %.1f" % (a, b) for a, b in post.items()))
+    # SF13: the matching run's reach is the back-track with no time limit, the passage as recorded; no document
+    # files a window, the own-ship passages run far past twelve hours and the chance offsets are measured
+    wt, _ = WD.WORLD()
+    docs_all = pol + " " + hb + " " + man + " " + ntm
+    named = np.concatenate([(Wr[k]["a_t"] - Wr[k]["pas"])[Wr[k]["match"]] for k in C.KEYS])
+    own = np.concatenate([(wt[k]["a_t"] - wt[k]["pas"])[wt[k]["own"] & wt[k]["match"]] for k in C.KEYS])
+    offs = np.concatenate([Wr[k]["plac_off"][Wr[k]["plac"]] for k in C.KEYS])
+    offs_w = np.concatenate([wt[k]["plac_off"][wt[k]["plac"]] for k in C.KEYS])
+    nan_ok = all(np.isnan(Wr[k]["plac_off"][~Wr[k]["plac"]]).all() and not np.isnan(Wr[k]["plac_off"][Wr[k]["plac"]]).any()
+                 for k in C.KEYS)
+    ok("SF13", "to the first ship track it meets, with no time limit" in man and
+       not re.search(r"12.hour|twelve.hour|within 12 h|12 hours (?:before|of the)", docs_all, re.I) and
+       int((named > 12).sum()) == int((own > 12).sum()) and float(named.max()) > 100 and nan_ok and
+       abs(offs.mean() - offs_w.mean()) < 0.01 and abs(round(float(offs.mean()), 2) - 6.09) < 0.006,
+       "back-track with no limit filed, no window in any document; %d of %d own-ship passages over 12 h (pack %d named, "
+       "longest %.0f h); chance offsets from the shifted-date runs mean %.2f h (world %.2f)" % (
+           int((own > 12).sum()), own.size, int((named > 12).sum()), float(named.max()), offs.mean(), offs_w.mean()))
+    # SF14: discharges at any hour, evenly within each month in proportion to its recorded transits; a flat
+    # weighting moves Glasson Outer's catch by a few thousandths, inside F2's band and on the same call
+    th_g = B["th_g"]
+    g_gl = B["CATCH"]["golden"]["GL"]
+    mw, C._month_weight = C._month_weight, (lambda w, m: np.ones_like(np.asarray(m, dtype=float)))
+    saved = dict(C._CACHE)
+    C._CACHE.clear()
+    flat_gl = C.catch_share(Wr["GL"], "lognormal", th_g)
+    C._month_weight = mw
+    C._CACHE.clear()
+    C._CACHE.update(saved)
+    bF2 = figs["F2"]["band"]
+    ok("SF14", "discharges are made at any hour of the day or night" in man and abs(flat_gl - g_gl) < 0.006 and
+       bF2[0] <= flat_gl <= bF2[1],
+       "the manual's sentence filed; Glasson Outer's catch %.4f transit-weighted, %.4f flat (band %.4f to %.4f)" % (
+           g_gl, flat_gl, bF2[0], bF2[1]))
+    # SF15: any honest quadrature over births lands in F2's band: 10,000 random births and an hour's grid
+    w = Wr["GL"]
+    s_ok = w["sc"][w["ok"]]
+    Fl = C.cdf("lognormal", th_g, C.L_EDGES)
+    mass = np.diff(Fl) / (1.0 - Fl[0])
+    m_w = w["tr"].astype(float)
+
+    def quad(births, bw):
+        lo = np.searchsorted(s_ok, births)
+        tot = 0.0
+        for L, pm in zip(C.L_MID, mass):
+            n = np.searchsorted(s_ok, births + L) - lo
+            tot += pm * float(np.sum(bw * (1 - (1 - C.P_DET) ** n)))
+        return tot / float(np.sum(bw))
+
+    rq = np.random.default_rng(15)
+    mi = rq.choice(m_w.size, 10000, p=m_w / m_w.sum())
+    rand_b = rq.uniform(mi * C.MONTH_H, (mi + 1) * C.MONTH_H)
+    q_rand = quad(rand_b, np.ones(rand_b.size))
+    grid = np.arange(0.5, C.T_H, 1.0)
+    q_hour = quad(grid, m_w[np.minimum((grid / C.MONTH_H).astype(int), m_w.size - 1)])
+    ok("SF15", all(bF2[0] <= q <= bF2[1] for q in (q_rand, q_hour)) and abs(q_hour - g_gl) < 0.005,
+       "Glasson Outer's catch: exact %.4f, 10,000 random births %.4f, an hour's grid %.4f, all in F2's band" % (
+           g_gl, q_rand, q_hour))
     ok("PIN1", docs.LITERAL["scheme"] in ntm and docs.LITERAL["track"] in man and docs.LITERAL["return"] in man,
        "the scheme date, the 48-hour tracking practice and the return leg filed")
 
@@ -257,12 +314,12 @@ def main():
        "no round sector totals")
     pats = rows(WD.FILES["patrols"])
     over = 0
-    for a in WD.AIRCRAFT:
+    for a in WD.AIRCRAFT + WD.CHARTERS:
         mine = sorted((r["take_off_utc"], r["landed_utc"]) for r in pats if r["aircraft"] == a)
         over += sum(1 for i in range(1, len(mine)) if mine[i][0] < mine[i - 1][1])
     ok("S6", over == 0, "no aircraft flies two sorties at once")
-    hired = sum(1 for r in pats if "hired" in r["aircraft"])
-    ok("S7", hired < 0.05 * len(pats), "%d sorties on the hired aircraft" % hired)
+    hired = sum(1 for r in pats if "chartered" in r["aircraft"])
+    ok("S7", hired < 0.25 * len(pats), "%d sorties on chartered aircraft" % hired)
     notes = [r["observer_note"] for r in rows(WD.FILES["track"]) if r["observer_note"]]
     ok("S8", len(notes) == len(set(notes)) and len(notes) > 100, "%d observer notes, none repeated" % len(notes))
     tl = rows(WD.FILES["track"])

@@ -116,6 +116,9 @@ def read_all(target=TARGET):
         W[k]["match"] = np.array([runs[a][0][0] for a in ids])
         W[k]["pas"] = np.array([runs[a][0][1] for a in ids])
         W[k]["plac"] = np.array([[runs[a][s][0] for s in SHIFTS] for a in ids], dtype=bool).reshape(len(ids), 20)
+        # each shifted-date match's passage before the shifted search time (hours), NaN where no ship is named
+        W[k]["plac_off"] = np.array([[(t + 24.0 * s - runs[a][s][1]) if runs[a][s][0] else np.nan for s in SHIFTS]
+                                     for a, t in A], dtype=float).reshape(len(ids), 20)
         W[k]["ver"] = np.array([a in ver for a in ids])
         W[k]["delay"] = np.array([ver[a][0] if a in ver else np.nan for a in ids])
         W[k]["conf"] = np.array([a in ver and ver[a][1] for a in ids])

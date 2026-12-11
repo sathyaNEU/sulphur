@@ -1,5 +1,5 @@
 """The golden deliverables the prompt asks for: the CSV the patrol planner loads (one row per sector: the expected
-genuine discharges in 2027 and the tier, with the figures behind them) and the unit's workbook (the tiers on its first
+genuine discharges in 2027 and the tier, with the figures behind them) and the contractor's workbook (the tiers on its first
 sheet, then how each sector's figures were reached). Every number comes from figures.json, which results.py wrote from
 the cut pack.
 
@@ -24,7 +24,7 @@ sys.path.insert(0, WRITERS)
 import postprocess  # noqa: E402
 
 FILES = {"csv": "patrol_tiers_2027_by_sector.csv", "wb": "patrol_tiers_2027.xlsx"}
-ORG = "Calder Coastguard Agency"
+ORG = "Calder Aerial Surveillance Ltd"
 AUTHOR = "Graham Thomas"
 REVIEWER = "Kate Reid"
 SECTORS = ["Avon Lane", "Brannock Deep", "Carrick Inshore", "Dunmore Lane", "Ellery Bank", "Fenwick Shoal",
@@ -114,8 +114,8 @@ def write_csv(F, path):
 def sheet_tiers(wb, F):
     ws = wb.active
     ws.title = "Tiers 2027"
-    _title(ws, "Aerial patrol tiers for 2027", "Calder Approaches Marine Pollution Unit, prepared for the Head of Unit, "
-           "January 2027")
+    _title(ws, "Aerial patrol tiers for 2027", "Calder Aerial Surveillance Ltd, prepared for the Contract Manager, January "
+           "2027")
     c = ws.cell(row=3, column=1, value=call_sentence(F))
     c.font = BOLD
     c.alignment = Alignment(wrap_text=True, vertical="top")
@@ -177,8 +177,8 @@ def sheet_life(wb, F):
              [None, "#,##0", "#,##0", "0.000", "0.000"])
         r += 1
     r += 1
-    _note(ws, r, "Discharges spread over 2021 to 2026 like the monthly transits; %d lifetime draws and %d discharge "
-                 "times per sector, seed %d." % (s1["draws"], s1["births per sector"], s1["seed"]))
+    _note(ws, r, "Discharges at any hour, spread evenly within each month of 2021 to 2026 in proportion to its "
+                 "transits; the share reported integrated exactly over discharge times and the lifetime law.")
 
 
 def sheet_genuine(wb, F):
@@ -245,7 +245,7 @@ def sheet_checks(wb, F):
         r += 1
     r += 1
     b = F["battery"]
-    _row(ws, r, ["Rebuilds with other lifetime laws, windows, shifted-date halves and transit models", b["variants"]],
+    _row(ws, r, ["Rebuilds with other lifetime laws, tracking cuts, shifted-date halves and transit models", b["variants"]],
          [None, "0"])
     _row(ws, r + 1, ["  filing the same tiers", b["calls agreeing"]], [None, "0"])
     r += 3

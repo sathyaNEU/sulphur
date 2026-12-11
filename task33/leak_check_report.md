@@ -4,11 +4,13 @@
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: golden, chance, report, district, earned, fitted, carran, inside, record, reflex, lifetime, second, traffic, approach, brannock, missed, replaced, constant, passage, rigorous, spread, glasson, graded, architecture, unmonitored
+Stump terms swept: golden, chance, report, district, carran, earned, record, fitted, inside, approach, traffic, lifetime, reflex, brannock, second, glasson, passage, dunmore, missed, replaced, constant, tracking, rigorous, spread, graded
 
-## 4 design-note vocabulary (REVIEW 2)
-- **REVIEW** `aircraft_operations_manual.pdf`: 3 of 25 stump-paragraph terms appear (report, record, approach); read whether the document names the move
-- **REVIEW** `notice_to_mariners_2025_14.pdf`: 3 of 25 stump-paragraph terms appear (report, traffic, approach); read whether the document names the move
+## 4 design-note vocabulary (REVIEW 4)
+- **REVIEW** `aircraft_operations_manual.pdf`: 6 of 25 stump-paragraph terms appear (report, record, approach, second, passage, tracking); read whether the document names the move
+- **REVIEW** `notice_to_mariners_2025_14.pdf`: 4 of 25 stump-paragraph terms appear (report, approach, traffic, dunmore); read whether the document names the move
+- **REVIEW** `patrol_policy_2027.docx`: 5 of 25 stump-paragraph terms appear (report, record, approach, traffic, tracking); read whether the document names the move
+- **REVIEW** `radar_service_handbook.pdf`: 4 of 25 stump-paragraph terms appear (report, record, second, replaced); read whether the document names the move
 
 ## 6 ranking artifacts (REVIEW 2, INFO 1)
 - **REVIEW** `patrol_flights.csv`: names 7 of 11 answer-set candidates beside numbers; confirm it does not rank them on the decision question

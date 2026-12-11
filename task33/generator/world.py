@@ -19,8 +19,9 @@ import core as C  # noqa: E402
 
 UTC = dt.timezone.utc
 T0 = dt.datetime(2021, 1, 1, tzinfo=UTC)          # core.py's hour 0
-ORG = "Calder Approaches Marine Pollution Unit"
-AGENCY = "Calder Coastguard Agency"
+ORG = "Calder Aerial Surveillance Ltd"           # the contractor that flies the coastguard's surveillance
+AGENCY = "Calder Coastguard Agency"               # the coastguard, the contract's client
+CONTRACT = "CCA/AS/2020/04"
 SERVICE = "Northsat Ocean Services"
 AS_OF = "2027-01-12"
 PEOPLE = {"head": "Peter Blake", "ops": "Kate Reid", "analyst": "Graham Thomas"}
@@ -64,7 +65,9 @@ TSS_LANE = "DML-NI"            # the Dunmore lane's new inshore northbound lane,
 SAT_FIXED = {"am": ("NS-RA1", "NSR-1A"), "pm": ("NS-RA2", "NSR-1B")}
 SAT_COMM = ("TERRAVUE-3", "TERRAVUE-4")
 RENAME = dt.datetime(2024, 3, 1, tzinfo=UTC)
-AIRCRAFT = ("Calder 1", "Calder 2", "Calder 3")
+AIRCRAFT = ("Calder 1", "Calder 2")             # the contractor's two patrol aircraft
+CHARTERS = ("G-RVBA (chartered)", "G-RVBC (chartered)", "G-RVBE (chartered)", "G-OCSL (chartered)", "G-OCSM (chartered)", "G-NHAV (chartered)")   # chartered when both are committed
+CHARTER = CHARTERS[0]
 BASE = "Ravensby airfield"
 
 

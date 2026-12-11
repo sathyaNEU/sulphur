@@ -67,6 +67,18 @@ def run_core():
     return got["spec"], got["B"], buf.getvalue(), code, meta
 
 
+def median_life(form, th):
+    """The lifetime law's median, by bisection on core's own distribution function."""
+    lo, hi = 1e-6, 1e5
+    for _ in range(200):
+        mid = math.sqrt(lo * hi)
+        if float(C.cdf(form, th, mid)) < 0.5:
+            lo = mid
+        else:
+            hi = mid
+    return math.sqrt(lo * hi)
+
+
 def tier(v):
     return 0 if v < C.LINES[0] else (1 if v <= C.LINES[1] else 2)
 
@@ -146,8 +158,7 @@ def compute():
     th_g, th_n = B["th_g"], B["th_n"]
     lt = {}
     for name in ("golden", "hurried", "rigorous", "v_weibull", "v_w36", "v_24", "v_36", "v_w24", "cut24", "over"):
-        lv = C.life_draws(*LAW[name])
-        lt[name] = {"median h": round(float(np.median(lv)), 2), "12 h share": round(EL[name], 3),
+        lt[name] = {"median h": round(median_life(*LAW[name]), 2), "12 h share": round(EL[name], 3),
                     "Glasson Outer catch": round(CATCH[name]["GL"], 3)}
     import re
     m = re.search(r"lognormal loglik (-?[\d.]+), Weibull (-?[\d.]+), Erlang-2 (-?[\d.]+)", printout)
@@ -157,7 +168,7 @@ def compute():
                              "Erlang-2": float(m.group(3))},
                   "Erlang-2 below": round(float(m.group(1)) - float(m.group(3)), 1),
                   "laws": lt, "re-sighting half-life h": round(B["half"], 2),
-                  "draws": C.NQ, "births per sector": C.NB, "seed": C.SEED,
+                  "quadrature": "exact over births and the law's mass", "seed": C.SEED,
                   "checks": int(sum(len(f[0]) + 1 for k in KEYS for f in W[k]["finds"])),
                   "report chance": C.P_DET, "sighting rate": C.P_SEE, "tracking hours": C.GAP_MAX,
                   "counted from h": C.L_MIN}

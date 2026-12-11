@@ -127,10 +127,11 @@ def main():
           d3(s1["lognormal"][0]), d3(s1["lognormal"][1]), d1(s1["loglik"]["lognormal"]), d1(s1["loglik"]["Weibull"]),
           d1(s1["loglik"]["Erlang-2"]), d1(s1["Erlang-2 below"])))
     w("4. Kept slicks visible an hour or more (`patrol_policy_2027.docx`) and took the share lasting 12 hours or "
-      "more. For each sector, spread discharges over 2021 to 2026 like its monthly transits and counted the usable "
-      "scenes each slick's life covers in `radar_scenes_2021_2026.csv`; the share reported is the mean of one less "
-      "%s to the power of that count (%s lifetime draws and %s discharge times per sector, seed %d)." % (
-          "%.2f" % cv["miss per usable scene"], n0(s1["draws"]), n0(s1["births per sector"]), s1["seed"]))
+      "more. For each sector, spread discharges over 2021 to 2026 at any hour, evenly within each month in "
+      "proportion to its transits (`aircraft_operations_manual.pdf`: discharges are made at any hour of the day or "
+      "night), and counted the usable scenes each slick's life covers in `radar_scenes_2021_2026.csv`; the share "
+      "reported is the mean of one less %s to the power of that count, integrated exactly over discharge times "
+      "between the scenes' breakpoints and over the lifetime law." % ("%.2f" % cv["miss per usable scene"]))
     w("5. Result: %s of counted slicks last 12 hours or more (band %s); the radar reported %s of Glasson Outer's "
       "discharges (band %s)." % (d3(G["F1"]["shown"]), band("F1"), d3(G["F2"]["shown"]), band("F2")))
     w("")
@@ -170,10 +171,10 @@ def main():
     w("Each sector's expected genuine discharges in 2027 are its alerts times its genuine share over the share "
       "reported, per 2021 to 2026 transit, times its 2027 transits: " + "; ".join(
           "%s %s (%s)" % (n, d1(S[n]["discharges 2027"]), S[n]["tier"]) for n in SECTORS) +
-      ". Against the policy's lines of 75 and 150 that is the call.")
+      ". Against the tasking rules' lines of 75 and 150 that is the call.")
     w("Each hard step alone moves it: the re-sightings read as lifetimes leave %s; the probable-polluter share leaves "
       "%s; both together leave %s. The transits move no tier by themselves. Across %d rebuilds (lifetime law and "
-      "window, halves of the shifted dates, transit models, crossed) %d file the same tiers. The thinnest margin is "
+      "tracking cut, halves of the shifted dates, transit models, crossed) %d file the same tiers. The thinnest margin is "
       "Glasson Outer, %s over the 75 line against a largest rebuild move of %s. The falsification check, the mean "
       "hours from a named vessel's passage to first report over %d confirmed alerts, is %s observed against %s under "
       "the lifetime used and %s with the re-sightings read as lifetimes." % (
