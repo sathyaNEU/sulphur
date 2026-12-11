@@ -9,7 +9,7 @@
  "updated": "2026-12-11",
  "doctrine": "throughout",
  "architecture": 4,
- "resume": "stage 4: leak reader and determinism judge",
+ "resume": "stage 3: apply the note's Build brief, Send-back repair (results.py rerun, pack.py and reader.py plac_off, the contractor in world.py, docs, metadata and writeup, the manual's back-track and discharge-hours sentence, documents 2 to 4 pages, SF13 to SF15 asserted in checks.py), then gates.py --full",
  "history": [
   {
    "date": "2026-12-07",
@@ -122,11 +122,15 @@
   {
    "date": "2026-12-11",
    "event": "stage 3 built on architecture 4 (build thread, Opus 5.5): architecture 3's target/ and golden/ removed; world.py (core.world() run once with a recording generator to recover each patrol's time), pack.py, docs.py, build.py, reader.py, results.py, deliver.py, writeup.py, metadata.py, checks.py (89 assertions) and verify.py (independent: own residual-life likelihood, Nelder-Mead, quadrature catch, log-linear and Poisson transits) rewritten; 15 files (ais_matching_runs 39,312 rows, wave_buoy_hourly 26,304, radar_scenes 16,518); core.main() on the pack CORE PASS level 4: F1 0.265 (0.248 to 0.273), F2 0.212 (0.203 to 0.218), F3 0.429 (0.416 to 0.442), F4 0.638 (0.619 to 0.658), F5 14,190, F6 18,030, call unchanged, prices 58/58/30, reflex 30, generous 44, Glasson Outer 11.3 over 75 (3.2 spreads), Avon Lane's flag 0.391 0.025 under its band; gates.py --full 15 gates, 3 FAIL (precut and effort: the note's Pair estimate line parses as 1.0 from 'steps 1 and 2', a one-line note fix for the architect, confirmed on a copy; heart BLOCK ban.org_family government_agency against ag_task4 v2, a card-level finding), 1 WARN (leak REVIEW, four lines), checks, verify, rebuild, containers, figures, steps, surface PASS; zips not cut; not committed"
+  },
+  {
+   "date": "2026-12-11",
+   "event": "send-back repair of gates.py --full on ba40500 (stump-architect, nothing committed): F1 and F2 by exact integration in place of 3,000 draws (F1 0.2654 to 0.2512, band 0.2331 to 0.2677; F2 0.2094 to 0.2054, band 0.1911 to 0.2198 with room for a solver's quadrature), births weighted by recorded monthly transits (filed), the 12-hour matching pin dropped for the back-track with no limit and the chance ships' offsets measured from the shifted-date runs (core's plac_off), a discharge-hours sentence for the manual (SF14), the quadrature fork SF15; card redrawn to the surveillance contractor (professional_services) and hard-to-measure weight, heart WARN 0 BLOCK; core.py CORE PASS level 4 (Glasson Outer 13.9 over 75, 3.9 spreads; prices unchanged, generous 44); note's Pair estimate line leads with 30, Leak review written; precut 1 FAIL owed by the build's checks.py (SF13 to SF15)"
   }
  ],
  "analysis_type": "Data Quality, Monitoring & Alerting",
  "level": 4,
- "call": "Daily patrols for Dunmore Lane and Ellery Bank (183.6 and 405.1 expected genuine discharges in 2027), weekly for Avon Lane, Brannock Deep and Glasson Outer (95.7, 97.5 and 87.3), radar only for Carrick Inshore and Fenwick Shoal (59.2 and 26.3); rejecting the plan that drops Avon Lane, Brannock Deep and Glasson Outer to radar only and Dunmore Lane to weekly (the re-sightings read as lifetimes, the probable-oil flag); the sector totals are a Combine and not graded, only the call",
+ "call": "Daily patrols for Dunmore Lane and Ellery Bank (186.1 and 405.1 expected genuine discharges in 2027), weekly for Avon Lane, Brannock Deep and Glasson Outer (97.9, 98.0 and 88.9), radar only for Carrick Inshore and Fenwick Shoal (61.9 and 26.4); rejecting the plan that drops Avon Lane, Brannock Deep and Glasson Outer to radar only and Dunmore Lane to weekly (the re-sightings read as lifetimes, the probable-oil flag); the sector totals are a Combine and not graded, only the call (figures on core.py's world; the build's pack figures follow results.py)",
  "core": {
   "file": "generator/core.py",
   "seed": 37,
@@ -137,14 +141,15 @@
   "rubric": "v6",
   "profile": "each",
   "prices": "golden 100; each hard step lost alone 58; both lost 30; reflex 30; rigorous 30; calibrated 30, cutoff 30, generous 44, hedge 30; each stump fixed alone 58",
-  "nearest_approach": "Glasson Outer 12.3 over the 75 line (3.5 spreads of 3.54); Dunmore Lane 33.6 over 150 (3.8 spreads); every other member 5.1 spreads or more",
+  "nearest_approach": "Glasson Outer 13.9 over the 75 line (3.9 spreads of 3.61); Dunmore Lane 36.1 over 150 (6.0 spreads); every other member 5.3 spreads or more",
   "battery": "21 variants (lifetime law form and window, shifted-date half runs, transit model, six crossed), one call; Erlang-2 refused by likelihood (45 below)",
-  "falsification": "mean age at first report of 80 confirmed ship-named alerts: observed 9.80 h, golden 10.34, rivals 12.97 to 15.70 (5.9 times the golden's error or more)"
+  "falsification": "mean age at first report of 80 confirmed ship-named alerts: observed 9.80 h, golden 10.34, rivals 12.97 to 15.70 (5.9 times the golden's error or more)",
+  "integration": "exact: F1 the law's tail ratio, F2 and every catch the report curve integrated between scene breakpoints with births weighted by each month's recorded transits, the age check by breakpoints and 2-point Gauss; no random draws in an estimator; F2's band widened by QUAD_ROOM 0.07 for a solver's own quadrature"
  },
  "precut": {
   "date": "2026-12-11",
   "exit": 1,
-  "note": "in place: 101 checks, 1 FAIL (effort measured on the cut pack: architecture 3's stale generator/effort.json fails effort.py; the SF row passes only on architecture 3's stale checks.py); on a copy without the stale files: 102 checks, 0 FAIL, 2 WARN (checks.py and effort.json not written yet). The build removes or rewrites both before stage 3's gates."
+  "note": "in place after the send-back repair: 101 checks, 1 FAIL (semantic forks asserted: SF13, SF14 and SF15 are new rows the build's checks.py owes); effort.py exit 0 with the Pair estimate line starting at 30; every other row PASS"
  },
  "runs": {
   "architecture_2": {
@@ -208,8 +213,8 @@
  },
  "guard": {
   "date": "2026-12-11",
-  "check": "0 BLOCK, 6 WARN answered in the card's notes (ban.strategy, overuse.gate_g, repeat.deliverables, repeat.question_form, skeleton.lesson_once, skeleton.house_shell)",
-  "skeleton": "WARN (lesson_once length_biased_sampling against handbook:12; house_shell dial_or_cap_setting), no BLOCK against the lineage",
+  "check": "heart WARN, 0 BLOCK after the redraw of org_family (government_agency to professional_services, the surveillance contractor) and weight (measurement to hard-to-measure); WARNs answered in the card's notes (overuse.weight, repeat.gate_g, overuse.gate_g, repeat.deliverables, skeleton.lesson_once, skeleton.house_shell)",
+  "skeleton": "WARN (lesson_once length_biased_sampling against handbook:12; house_shell dial_or_cap_setting), no BLOCK",
   "registered": "2026-12-11"
  },
  "voice_check": {
@@ -221,7 +226,7 @@
    "kind": "hard",
    "stump": "S1",
    "title": "how long a slick lasts and the share of each sector's discharges the radar reported",
-   "figures": "share of counted slicks lasting 12 h or more 0.265 (0.248 to 0.273); Glasson Outer's catch 0.209 (0.201 to 0.216)",
+   "figures": "share of counted slicks lasting 12 h or more 0.2512 (0.2331 to 0.2677); Glasson Outer's catch 0.2054 (0.1911 to 0.2198)",
    "share": 27.5
   },
   "2": {

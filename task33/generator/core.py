@@ -55,6 +55,7 @@ MED_L, SIG_L = 4.0, 1.30                    # slick lifetime: median 4 h, log-sp
 A_TRUE = 0.55                               # chance a genuine slick's own ship is named (AIS on, track upwind)
 N_PLAC = 20                                 # the shifted-date runs: -10 to -1 and +1 to +10 days
 GAP_MAX = 48.0                              # the tracking log follows a found slick for 48 hours
+QUAD_ROOM = {"F2": 0.07}                     # F2's band holds a solver's own quadrature of the catch (see the note)
 L_MIN = 1.0                                 # a discharge counts when its slick lasts an hour or more (the policy)
 
 # sector: transits a year before the scheme, discharges per 1,000 transits, mean wind (m/s), radar scenes a day,
@@ -175,6 +176,8 @@ def world():
         # the named ship's passage: its own ship's at the discharge; a chance ship's anywhere in the 12 hours
         pas = np.where(own, a_t - np.nan_to_num(a_age), a_t - r.uniform(0, 12, n_a))
         plac = r.random((n_a, N_PLAC)) < p["chance"]
+        # each shifted-date match's passage before the shifted scene time, on its own stream (the pack writes it)
+        plac_off = rng("placebo_passage", k).uniform(0, 12, (n_a, N_PLAC))
         ver = r.random(n_a) < p["ver"]
         delay = r.uniform(1.5, 5.0, n_a)
         conf = ver & a_real & (np.nan_to_num(a_life - a_age) > delay) & (r.random(n_a) < 0.95)
@@ -196,7 +199,8 @@ def world():
                 seen_back = bool(births[i] + life[i] > t + back and r.random() < P_SEE)
                 F.append((sc[js] - t, ok[js].copy(), seen, back, seen_back))
         W[k] = dict(sc=sc, wind=wind, ok=ok, tr=tr, mean_tr=mean_tr, mid=mid, births=births, life=life, a_t=a_t,
-                    a_real=a_real, a_age=a_age, match=match, own=own, pas=pas, plac=plac, ver=ver, delay=delay,
+                    a_real=a_real, a_age=a_age, match=match, own=own, pas=pas, plac=plac, plac_off=plac_off,
+                    ver=ver, delay=delay,
                     conf=conf, finds=F, nd=nd)
     return W
 
@@ -257,7 +261,7 @@ def fit_life(GS, form="lognormal", model="eq"):
     best = list(grid[int(np.argmax(vals))])
     cur = max(vals)
     step = [0.1 * abs(x) + 0.05 for x in best]
-    for _ in range(80):
+    for _ in range(400):
         moved = False
         for d in range(len(best)):
             for sgn in (1, -1):
@@ -270,72 +274,107 @@ def fit_life(GS, form="lognormal", model="eq"):
                     best, cur, moved = trial, v, True
         if not moved:
             step = [x / 2 for x in step]
-            if max(step) < 5e-4:
+            if max(step) < 1e-6:
                 break
     return tuple(best), cur
 
 
-NQ = 3000
-ZQ = rng("quad").standard_normal(NQ)
-UQ = rng("quadu").random(NQ)
-UQ2 = rng("quadg").random(NQ)
-
-
-def life_draws(form, th):
-    if form == "lognormal":
-        return np.exp(th[0] + th[1] * ZQ)
-    if form == "weibull":
-        return th[1] * (-np.log(1 - UQ)) ** (1 / th[0])
-    if form == "gamma2":
-        return -th[0] * (np.log(1 - UQ) + np.log(1 - UQ2))
+def cdf(form, th, x):
+    """Lifetime distribution function; exp takes (mean,)."""
+    x = np.maximum(np.asarray(x, dtype=float), 1e-12)
     if form == "exp":
-        return -th[0] * np.log(1 - UQ)
-    raise ValueError(form)
+        return 1.0 - np.exp(-x / th[0])
+    return 1.0 - surv(form, th, x)
 
 
-NB = 1500
+def share_beyond(form, th, hours=12.0):
+    """The share of counted slicks (visible L_MIN hours or more) that last `hours` or more, exactly."""
+    sx = 1.0 - cdf(form, th, hours)
+    s1 = 1.0 - cdf(form, th, L_MIN)
+    return float(sx / s1)
 
 
-def _births(w):
-    r = rng("births", int(w["sc"].size))
-    wt = w["mean_tr"] / w["mean_tr"].sum()
-    mi = r.choice(wt.size, NB, p=wt)
-    return r.uniform(mi * T_H / 72, (mi + 1) * T_H / 72)
+# lifetimes on a fine log grid: catch and age checks integrate each law's mass bin by bin (no random draws)
+L_EDGES = np.exp(np.linspace(math.log(L_MIN), math.log(3000.0), 1201))
+L_MID = np.sqrt(L_EDGES[1:] * L_EDGES[:-1])
+A_EDGES = np.exp(np.linspace(math.log(0.05), math.log(3000.0), 151))
+A_MID = np.sqrt(A_EDGES[1:] * A_EDGES[:-1])
+MONTH_H = T_H / (YEARS * 12)
+_CACHE = {}
 
 
-def catch_share(w, lives):
-    """Share of the record's discharges (slicks of an hour or more) the radar reported: births spread like the
-    transits, lives from the law."""
-    lives = lives[lives >= L_MIN]
-    b = _births(w)
-    cum = np.concatenate([[0], np.cumsum(w["ok"])])
-    lo = np.searchsorted(w["sc"], b)
-    hi = np.searchsorted(w["sc"], (b[:, None] + lives[None, :]).ravel()).reshape(b.size, lives.size)
-    n_ok = cum[hi] - cum[lo][:, None]
-    return float(np.mean(1 - (1 - P_DET) ** n_ok))
+def _month_weight(w, m):
+    """Discharges per hour at time m, up to a constant: births spread evenly within each month in proportion to
+    that month's recorded transits."""
+    mi = np.minimum((m / MONTH_H).astype(int), YEARS * 12 - 1)
+    return w["tr"].astype(float)[mi]
 
 
-def age_check(w, lives):
-    """Mean age at first report of the alerts a flight confirmed, predicted by a lifetime law."""
-    b = _births(w)
-    r = rng("agecheck", int(w["sc"].size))
-    oks = w["sc"][w["ok"]]
-    num, den = 0.0, 0.0
-    for j in range(4):
-        L = lives[r.integers(0, lives.size, b.size)]
-        lo = np.searchsorted(oks, b)
-        hi = np.searchsorted(oks, b + L)
-        rr = r.random((b.size, 16))
-        dd = r.uniform(1.5, 5.0, b.size)
-        for i in np.where(hi > lo)[0]:
-            n = min(hi[i] - lo[i], 16)
-            rep = rr[i, :n] < P_DET
-            if rep.any():
-                age = oks[lo[i] + int(np.argmax(rep))] - b[i]
-                if L[i] - age > dd[i]:
-                    num += age
-                    den += 1
-    return num / max(den, 1)
+def report_curve(w):
+    """For each lifetime on L_MID, the share of slicks born in the record (weighted by the monthly transits) that the
+    radar reported: births integrated exactly between the breakpoints where a window scene enters or leaves."""
+    key = ("rep", id(w))
+    if key in _CACHE:
+        return _CACHE[key]
+    s = w["sc"][w["ok"]]
+    edges_m = np.arange(YEARS * 12 + 1) * MONTH_H
+    out = np.empty(L_MID.size)
+    for i, L in enumerate(L_MID):
+        bp = np.unique(np.clip(np.concatenate([s, s - L, edges_m]), 0.0, T_H))
+        m = (bp[:-1] + bp[1:]) / 2
+        d = np.diff(bp) * _month_weight(w, m)
+        n = np.searchsorted(s, m + L) - np.searchsorted(s, m)
+        out[i] = float(np.sum(d * (1 - (1 - P_DET) ** n)) / np.sum(d))
+    _CACHE[key] = out
+    return out
+
+
+def catch_share(w, form, th):
+    """Share of the record's counted discharges (slicks of L_MIN hours or more) the radar reported, exactly: the
+    report curve integrated over the law's mass above L_MIN."""
+    g = report_curve(w)
+    F = cdf(form, th, L_EDGES)
+    mass = np.diff(F)
+    tail = 1.0 - F[-1]
+    return float((np.sum(g * mass) + g[-1] * tail) / (1.0 - F[0]))
+
+
+_GL2 = (np.array([-1.0, 1.0]) / math.sqrt(3.0), np.array([1.0, 1.0]))
+
+
+def age_check(w, form, th, nmax=9):
+    """Mean age at first report of the alerts a flight confirmed (the flight 1.5 to 5 hours after the scene finds the
+    slick if it is still there), predicted by a lifetime law, by exact integration over births between breakpoints
+    and over the law's mass on A_MID."""
+    s = w["sc"][w["ok"]]
+    edges_m = np.arange(YEARS * 12 + 1) * MONTH_H
+    F = cdf(form, th, A_EDGES)
+    mass = np.diff(F)
+    num = den = 0.0
+    q = 1.0 - P_DET
+    for L, pm in zip(A_MID, mass):
+        if pm < 1e-12:
+            continue
+        bp = np.unique(np.clip(np.concatenate([s, s - L, s - L + 1.5, s - L + 5.0, edges_m]), 0.0, T_H))
+        a, b = bp[:-1], bp[1:]
+        mid, half = (a + b) / 2, (b - a) / 2
+        wt = _month_weight(w, mid)
+        lo = np.searchsorted(s, mid)
+        n = np.searchsorted(s, mid + L) - lo
+        for i in range(nmax):
+            has = n > i
+            if not has.any():
+                break
+            sj = s[np.minimum(lo + i, s.size - 1)]
+            pr = q ** i * (1 - q)
+            for xg, wg in zip(*_GL2):
+                bb = mid + half * xg
+                age = sj - bb
+                c = np.clip((L - age - 1.5) / 3.5, 0.0, 1.0)
+                f = np.where(has, wt * half * wg * pr * c, 0.0)
+                num += pm * float(np.sum(f * age))
+                den += pm * float(np.sum(f))
+    return num / max(den, 1e-300)
 
 
 # ---------------------------------------------------------------- step R2: the share of alerts that are oil
@@ -454,13 +493,9 @@ def build():
            "halflife": ("exp", (half / math.log(2),)),
            "v_weibull": ("weibull", th_w), "v_w36": ("weibull", th_w36), "v_24": ("lognormal", th_g24),
            "v_36": ("lognormal", th_g36), "v_w24": ("weibull", th_w24)}
-    EL = {}
-    for n, (f, th) in LAW.items():
-        lv = life_draws(f, th)
-        lv = lv[lv >= L_MIN]
-        EL[n] = float(np.mean(lv >= 12.0))          # the share of counted slicks that last 12 hours or more
-    CATCH = {n: {k: catch_share(W[k], life_draws(f, th)) for k in KEYS} for n, (f, th) in LAW.items()}
-    C_true = {k: catch_share(W[k], np.exp(math.log(MED_L) + SIG_L * ZQ)) for k in KEYS}
+    EL = {n: share_beyond(f, th) for n, (f, th) in LAW.items()}     # the share of counted slicks lasting 12 h+
+    CATCH = {n: {k: catch_share(W[k], f, th) for k in KEYS} for n, (f, th) in LAW.items()}
+    C_true = {k: catch_share(W[k], "lognormal", (math.log(MED_L), SIG_L)) for k in KEYS}
     V1 = ["golden", "v_weibull", "v_w36", "v_24", "v_36", "v_w24"]
     print("tracking-log fits (residual-life law): lognormal loglik %.1f, Weibull %.1f, Erlang-2 %.1f (refused, %.0f "
           "below)" % (ll_g, ll_w, ll_e, ll_g - ll_e))
@@ -527,20 +562,22 @@ def main():
 
     # the falsification check: the mean age at first report (hours since the named ship passed) of the alerts a
     # flight confirmed and a ship was named for; a named ship is the slick's own (age from the lifetime law through
-    # the radar schedule) or a chance one (anywhere in the twelve-hour window, six hours on average)
+    # the radar schedule) or a chance one (its passage offset as the shifted-date runs record theirs)
     sel = {k: W[k]["conf"] & W[k]["match"] for k in KEYS}
     obs_ages = np.concatenate([(W[k]["a_t"] - W[k]["pas"])[sel[k]] for k in KEYS])
     fal_truth = float(obs_ages.mean())
     ah = a_hat(W)
     wts = {k: float(sel[k].sum()) for k in KEYS}
 
+    chance_off = float(np.concatenate([W[k]["plac_off"][W[k]["plac"]] for k in KEYS]).mean())
+
     def age_pred(name):
-        lv = life_draws(*LAW[name])
+        f, th = LAW[name]
         num = 0.0
         for k in KEYS:
             c = chance_rate(W[k])
             p_own = ah / (ah + (1 - ah) * c)
-            num += wts[k] * (p_own * age_check(W[k], lv) + (1 - p_own) * 6.0)
+            num += wts[k] * (p_own * age_check(W[k], f, th) + (1 - p_own) * chance_off)
         return num / sum(wts.values())
 
     fal_g = age_pred("golden")
@@ -574,6 +611,8 @@ def main():
         lo, hi = min(fam + [g]), max(fam + [g])
         room = corelib.BAND_ROOM * (hi - lo)
         band = [min(lo - room, g * (1 - corelib.BAND_FLOOR)), max(hi + room, g * (1 + corelib.BAND_FLOOR))]
+        if fid in QUAD_ROOM:      # a solver's own quadrature over births (random times, an hour's grid or finer)
+            band = [min(band[0], g * (1 - QUAD_ROOM[fid])), max(band[1], g * (1 + QUAD_ROOM[fid]))]
         f = {"id": fid, "step": step, "title": title, "golden": round(g, 4), "family": [round(v, 4) for v in fam],
              "band": [round(band[0], 4), round(band[1], 4)],
              "lattice": {key: round(c[k][j], 4) for key, c in lat_c.items()},
@@ -614,8 +653,9 @@ def main():
                       "R3": {"title": "the 2027 transits after the traffic scheme", "stumps": [], "share": 20.0}},
             "figures": [{a: b for a, b in f.items() if a != "title"} for f in figures],
             "falsification": {"check": "the mean age at first report (hours since the named ship passed) of the "
-                                       "alerts a flight confirmed in the quiet sectors, against each lifetime law's "
-                                       "prediction through the radar schedule",
+                                       "alerts a flight confirmed and a ship was named for, against each lifetime "
+                                       "law's prediction through the radar schedule, chance ships at the shifted-date "
+                                       "runs' own passage offsets",
                               "observes_target": False, "truth": round(fal_truth, 3), "golden": round(fal_g, 3),
                               "rivals": {a: round(b, 3) for a, b in fal_r.items()}},
             "run_routes": rr}
@@ -624,8 +664,7 @@ def main():
     print("tracking log: %d finds; lifetime golden lognormal (%.3f, %.3f); read as lifetime (%.3f, %.3f); "
           "re-sighting half-life %.2f h" % (len(B["F"]), B["th_g"][0], B["th_g"][1], B["th_n"][0], B["th_n"][1],
                                            B["half"]))
-    tl = np.exp(math.log(MED_L) + SIG_L * ZQ)
-    print("share of counted slicks lasting 12 h or more: world %.3f; " % float(np.mean(tl[tl >= L_MIN] >= 12)) +
+    print("share of counted slicks lasting 12 h or more: world %.3f; " % share_beyond("lognormal", (math.log(MED_L), SIG_L)) +
           ", ".join("%s %.3f" % (v, EL[v]) for v in V1 + ["hurried", "rigorous", "over", "halflife", "cut24"]))
     print("attribution rate from the confirmed alerts %.3f (world %.2f)" % (a_hat(W), A_TRUE))
     hdr = ("sector", "Ctrue", "Cg", "Cn", "Ptrue", "Pg", "Pflag", "Pfl", "Tg", "Tmean", "Ttrue", "alerts", "truth",
@@ -656,8 +695,8 @@ def main():
     print("run routes:")
     for k, v in sorted(rr.items()):
         print("  %-34s %s" % (k, ", ".join("%s %.1f" % (a[:6], b) for a, b in v.items())))
-    print("falsification: observed %.2f h (n %d); golden %.2f; rivals %s" % (
-        fal_truth, obs_ages.size, fal_g, {a: round(b, 2) for a, b in fal_r.items()}))
+    print("falsification: observed %.2f h (n %d); golden %.2f; rivals %s; chance-ship offset from the shifted-date "
+          "runs %.2f h" % (fal_truth, obs_ages.size, fal_g, {a: round(b, 2) for a, b in fal_r.items()}, chance_off))
     print()
     return corelib.run(spec)
 

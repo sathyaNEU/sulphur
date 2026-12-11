@@ -3,15 +3,15 @@
  "project": "sulfur",
  "architecture": "v4",
  "drawn": "2026-12-11",
- "slot_note": "re-root of task33 (architecture 1, strut workshops, spent at design; architecture 2, Corran lantern retrofit, spent 2026-12-10 after run 1 made step 1 by R124; architecture 3, Lorne Firth flood alerts, spent 2026-12-11 on an unbelievable gauge loss); Data Quality, Monitoring & Alerting in physical-environmental-sciences; architecture 4 drawn 2026-12-11 by the stump-architect on Opus 5.5: seven banded calls fed by two independent hard steps and one demanding step, profile each, core proved in generator/core.py (CORE PASS level 4, seed 37)",
+ "slot_note": "re-root of task33 (architecture 1, strut workshops, spent at design; architecture 2, Corran lantern retrofit, spent 2026-12-10 after run 1 made step 1 by R124; architecture 3, Lorne Firth flood alerts, spent 2026-12-11 on an unbelievable gauge loss); Data Quality, Monitoring & Alerting in physical-environmental-sciences; architecture 4 drawn 2026-12-11 by the stump-architect on Opus 5.5: seven banded calls fed by two independent hard steps and one demanding step, profile each, core proved in generator/core.py (CORE PASS level 4, seed 37; 2026-12-11 send-back: exact quadrature for the catch and the 12-hour share, the organisation redrawn as the surveillance contractor, the weight as hard-to-measure)",
  "domain": "physical-environmental-sciences",
  "subdomain": "geophysical-retrieval-remote-sensing",
- "niche": "a coastguard pollution unit's 2027 aerial patrol tier per sea sector, from the genuine oil discharges each sector will see, where the satellite radar reports only the slicks alive in a usable wind, the patrol finds the long-lived ones and the ship-matching names chance ships in busy lanes and no ship for dark ones",
+ "niche": "an aerial surveillance contractor's 2027 patrol tier per sea sector under its coastguard contract, from the genuine oil discharges each sector will see, where the satellite radar reports only the slicks alive in a usable wind, the patrol finds the long-lived ones and the ship-matching names chance ships in busy lanes and no ship for dark ones",
  "objective": "data-quality-monitoring",
  "shape": "10",
  "decision_type": "dial_setting",
  "answer_unit": "count",
- "answer": "Daily patrols for Dunmore Lane and Ellery Bank (184 and 405 expected genuine discharges in 2027), weekly patrols for Avon Lane, Brannock Deep and Glasson Outer (96, 98 and 87), radar only for Carrick Inshore and Fenwick Shoal (59 and 26); it rejects the plan that drops Avon Lane, Brannock Deep and Glasson Outer to radar only and Dunmore Lane to weekly, which the re-sightings read as lifetimes and the unit's probable-oil flag file.",
+ "answer": "Daily patrols for Dunmore Lane and Ellery Bank (186 and 405 expected genuine discharges in 2027), weekly patrols for Avon Lane, Brannock Deep and Glasson Outer (98, 98 and 89), radar only for Carrick Inshore and Fenwick Shoal (62 and 26); it rejects the plan that drops Avon Lane, Brannock Deep and Glasson Outer to radar only and Dunmore Lane to weekly, which the re-sightings read as lifetimes and the unit's probable-oil flag file.",
  "answer_source": "generator/core.py, seed 37, the golden row of the core table",
  "gap": [
   "time",
@@ -56,11 +56,11 @@
  },
  "forum": "operations_desk",
  "forcing_event": "season_or_peak",
- "org_family": "government_agency",
+ "org_family": "professional_services",
  "world": {
   "geography": "an invented sea area off the north-east coast of the UK, seven surveillance sectors",
   "currency": "GBP",
-  "org_type": "a coastguard marine pollution unit with two patrol aircraft and a satellite radar contract",
+  "org_type": "Calder Aerial Surveillance Ltd, the contractor that runs the coastguard's oil-pollution surveillance of the Calder Approaches under contract: the satellite radar subscription, the ship-matching desk and two patrol aircraft; the contract's tasking rules set each sector's patrol tier from its expected genuine discharges",
   "invented_names": [
    "Avon Lane",
    "Brannock Deep",
@@ -86,7 +86,7 @@
  "driver_concrete": "Each sector's 2027 genuine discharges are its 2021 to 2026 alerts times the share genuine (the probable-polluter share netted for the shifted-date chance rate and scaled by the matched share of flight-confirmed oil) over the share of discharges the radar reported (the residual-life law fitted to the tracking log's re-sightings and return legs, inverted to the lifetime and run through each sector's overpass schedule and wind window), per transit, times the 2027 transits fitted on the record with the July 2025 traffic separation scheme's step.",
  "stump": "A competent solver fits a lifetime to the re-sightings as if they were lifetimes and takes the probable-oil flag or the flights' confirmed share as the genuine share, so it files Avon Lane, Brannock Deep and Glasson Outer for radar only and Dunmore Lane for a weekly patrol, and files the lost steps' sector figures outside their bands; the length-biased correction applied to the re-sightings as if they were whole lives pushes the other way and puts every sector but Fenwick Shoal on a higher tier.",
  "answer_shape": "defined-metric",
- "weight": "measurement",
+ "weight": "hard-to-measure",
  "chain_signature": [
   "data-discovery",
   "missingness-measurement",
@@ -96,7 +96,7 @@
   "forecasting",
   "synthesis"
  ],
- "results": "R1 the residual-life law fitted to the tracking log and inverted to the lifetime; R2 independent step 1: the share of counted slicks lasting 12 hours or more (0.265) and the share of Glasson Outer's discharges the radar reported (0.209); R3 the shifted-date chance rate per sector and the matched share of confirmed oil; R4 independent step 2: the genuine share of Avon Lane's alerts (0.429) and Brannock Deep's (0.638); R5 independent step 3: the 2027 transits of Carrick Inshore (14,190) and Dunmore Lane (18,030) after the scheme; R6 the sector figures against 75 and 150 and the tiers",
+ "results": "R1 the residual-life law fitted to the tracking log and inverted to the lifetime; R2 independent step 1: the share of counted slicks lasting 12 hours or more (0.251) and the share of Glasson Outer's discharges the radar reported (0.205); R3 the shifted-date chance rate per sector and the matched share of confirmed oil; R4 independent step 2: the genuine share of Avon Lane's alerts (0.429) and Brannock Deep's (0.638); R5 independent step 3: the 2027 transits of Carrick Inshore (14,190) and Dunmore Lane (18,030) after the scheme; R6 the sector figures against 75 and 150 and the tiers",
  "one_fact_test": "The most useful sentence is that a patrol finds the slicks that last and the tracking log times only what is left of each; it rescues R1 and R2 (2 of 6 results) once a run fits the residual-life law, and leaves the call wrong while the genuine share is read from the flag (S1 fixed alone on the reflex route earns 58 on the v6 rubric); its obvious one-step fix (the length-biased lognormal shift on the lifetime fit) keeps none of step 1's figures in band and lifts every sector a tier.",
  "strategy_label": "UNTESTED",
  "mechanism_source": "design_note",
@@ -105,7 +105,7 @@
   "task33 v3": "architecture 3 summed three gauge streams per town against one line; here one estimand per sector, built from a detector's catch, a genuine share and an exposure forecast, against two lines, and no gauge, tide or rainfall.",
   "task5": "task5 v4 counts covered jobs as reports stood on a date, reading outstanding reports by cause; here no report is late: each sector's discharges are rebuilt from a detector's catch through the slicks' life (read from finds that are a length-biased sample) and a genuine share netted for chance ship matches, then carried to 2027 transits."
  },
- "notes": "Level 4 on the spec of 2026-12-07: seven banded calls (radar only, weekly, daily) fed by two independent hard steps (S1 the residual life of length-biased finds inverted to the radar's catch, S2 the chance-netted, dark-scaled genuine share) and one demanding step (2027 transits after the July 2025 scheme), profile each; decision form dial_or_cap_setting, off v1's banded_call_on_figure, v2's ranked_list_under_cap and v3's set_over_threshold. Guard WARNs answered: ban.strategy population_selection against ag_task1 v2 (a backtest's survivor universe; here the selected sample is slicks a patrol found alive, read through their residual life, a different estimator and evidence); overuse.gate_g method_or_model_selection (the step is choosing the residual-life law over the lifetime reading, which the tracking log's own structure forces); repeat.deliverables csv+xlsx (the CSV loads the sector tiers into the patrol planner, the workbook carries the steps; no document added for variety); skeleton.lesson_once length_biased_sampling (handbook:12 teaches it on an inspection sample of durations read whole; here only the remaining life is observed, so the inverse is the equilibrium law, and it feeds a detector's catch through an overpass schedule); skeleton.house_shell dial_or_cap_setting (the decision is a patrol frequency per sector, a dial by its nature, and it is off every dead architecture of this slot). repeat.question_form how-many against task22 v6: the question is how often to patrol each sector, a frequency by its nature; the opener and the deliverable set differ from task22's.",
+ "notes": "Level 4 on the spec of 2026-12-07: seven banded calls (radar only, weekly, daily) fed by two independent hard steps (S1 the residual life of length-biased finds inverted to the radar's catch, S2 the chance-netted, dark-scaled genuine share) and one demanding step (2027 transits after the July 2025 scheme), profile each; decision form dial_or_cap_setting, off v1's banded_call_on_figure, v2's ranked_list_under_cap and v3's set_over_threshold. Guard WARNs answered: ban.strategy population_selection against ag_task1 v2 (a backtest's survivor universe; here the selected sample is slicks a patrol found alive, read through their residual life, a different estimator and evidence); overuse.gate_g method_or_model_selection (the step is choosing the residual-life law over the lifetime reading, which the tracking log's own structure forces); repeat.deliverables csv+xlsx (the CSV loads the sector tiers into the patrol planner, the workbook carries the steps; no document added for variety); skeleton.lesson_once length_biased_sampling (handbook:12 teaches it on an inspection sample of durations read whole; here only the remaining life is observed, so the inverse is the equilibrium law, and it feeds a detector's catch through an overpass schedule); skeleton.house_shell dial_or_cap_setting (the decision is a patrol frequency per sector, a dial by its nature, and it is off every dead architecture of this slot). repeat.question_form how-many against task22 v6: the question is how often to patrol each sector, a frequency by its nature; the opener and the deliverable set differ from task22's. Heart send-back 2026-12-11: ban.org_family government_agency (against ag_task4 v2) answered by redrawing who runs the surveillance: the radar subscription, matching desk and aircraft are a contractor's under the coastguard's contract (as the UK's aerial pollution surveillance is flown by a contractor), and the contractor applies the contract's tasking rules; ban.weight measurement (against ag_task2 v2) answered by placing the weight where it sits: an unobserved count (the discharges no record holds) rebuilt from a detector's catch and a genuine share, hard-to-measure. Further WARNs answered: overuse.weight hard-to-measure against task6 v11 (task6 rebuilds an engine programme's cost; here the unobserved quantity is a count of slicks rebuilt from a detector's catch); repeat.gate_g and repeat.deliverables against ag_task2 v2 (a register's quality estimate; here the method choice is the residual-life law against the lifetime reading, and the CSV loads the tiers into the patrol planner).",
  "skeleton": {
   "decision_form": "dial_or_cap_setting",
   "answer_pattern": "each_correction_alone_flips",
@@ -300,5 +300,5 @@
   }
  ],
  "architecture_spent": false,
- "registered": "2026-12-11T02:59:53Z"
+ "registered": "2026-12-11T03:37:58Z"
 }
