@@ -10,7 +10,7 @@
  "doctrine": "throughout",
  "data_route": "simulated process (dataset-generation section 2): the generator simulates Larkspur Prairie Credit Union's consumer early-warning panel, collateral tape, regional and national property indices, provincial farmland series and annual default record from core.py's world functions (world_triggers, world_values, world_collateral, world_record)",
  "call": "Give the 2027 growth allowance to the Agriculture book: 2027 return after expected credit losses per dollar of credit capital Agriculture 0.601, Vehicle and equipment 0.515, Commercial real estate 0.512, Personal 0.360, Residential 0.339 (core.py seed 2731; recomputed on the cut pack)",
- "chain": "R1 each book's long-run default rate 1990-2026 (assembly, not graded); R2 the personal and vehicle books' 2027 default rates (step 1, hard, S1: the 2026 distress share from the trigger patterns, the triggers whose class rates did not carry freed by a likelihood-ratio test on the 2026 counts, F1 6.72, F2 1.39 per cent); R3 and R4 commercial real estate loss on default at market value and the local office move since 2022Q4 (step 2, hard, S2: appraisal smoothing identified on the national pair, F3 8.24 per cent, F4 -32.8 per cent); R5 the agriculture and CRE asset correlations (step 3, hard, S3: binomial-mixture fit to the default counts, F5 2.87, F6 4.16 per cent); R6 each book's return (combine, not graded); R7 the book picked",
+ "chain": "R1 each book's long-run default rate 1990-2026 (assembly, not graded); R2 the personal and vehicle books' 2027 default rates (step 1, hard, S1: the 2026 distress share from the trigger patterns, the triggers whose class rates did not carry freed on the 2026 counts by the information criterion, F1 6.75, F2 1.53 per cent); R3 and R4 commercial real estate loss on default at market value and the local office move since 2022Q4 (step 2, hard, S2: appraisal smoothing identified on the national pair, F3 8.20 per cent, F4 -32.8 per cent); R5 the agriculture and CRE asset correlations (step 3, hard, S3: binomial-mixture fit to the default counts, F5 2.58, F6 4.06 per cent); R6 each book's return (combine, not graded); R7 the book picked",
  "architecture": 3,
  "loops": 0,
  "history": [
@@ -137,21 +137,25 @@
   {
    "date": "2026-12-11",
    "event": "DESIGN revision: S1 hardened against R137 (the 2026 skip-a-payment holiday moves the dishonoured-payment trigger within the classes; golden frees the triggers the 2026 pattern counts reject), S2 re-dialled (a 0.13, national office fall 0.25 of local) so the national-gap, literature-a and booked-index routes miss both bands; core level 5, precut exit 0"
+  },
+  {
+   "date": "2026-12-11",
+   "event": "core fixed by the stump-architect on the coordinator's three findings (one default history for the consumer books, loan counts on an exact formula, round count anchors): world_triggers reads the personal and vehicle snapshots' populations and twelve-month defaults from world_record (2026 drawn at the 2027 share); each book's counts on a noisy growth path (SD 3.5 points, dips 2009, 2015-2016, 2020) on a stream spawned from the record's; anchors NLOANS PER 9,412, VEH 7,583, RES 6,287, CRE 637, AGR 853, REC 1990 AGR 117, CRE 36, PER 2,486, RES 1,793, VEH 1,214 and 2026 AGR 907, CRE 633, RES 6,248; HOLIDAY 0.25 and 0.70; the golden frees triggers by the information criterion (the 5 per cent test frees a second trigger that did not move 20 to 25 per cent of the time, size_s1); S1's coded one-fact route the all-held label-shift EM; step 3's check printed on both small books. Margins re-placed on TARGET. F1 6.751, F2 1.529, F3 8.204, F4 -32.78, F5 2.577, F6 4.060 per cent; returns AGR 0.601, VEH 0.515, CRE 0.512, PER 0.360, RES 0.339; every run route and setting Personal loans. core.py CORE PASS level 5, precut exit 0 (101 checks, 0 FAIL, 0 WARN); card text not re-registered (a new BLOCK ban.answer_shape against task6 v12, whose READY commit changed its answer shape after this card was filed)"
   }
  ],
  "resume": "/build task34 from 3",
  "precut": {
   "exit": 0,
   "date": "2026-12-11",
-  "last_line": "PASS  task34: 101 checks, 0 FAIL, 2 WARN",
-  "note": "after the hardening on the coordinator's two findings; WARN rows: checks.py and effort.json not yet written (stage 3); skeleton screen clear with 4 WARN"
+  "last_line": "PASS  task34: 101 checks, 0 FAIL, 0 WARN",
+  "note": "after the core fix (one process, growth paths, non-round anchors); effort and checks rows read the earlier cut's generator files, which the re-cut replaces"
  },
  "core": {
   "exit": 0,
   "date": "2026-12-11",
   "last_line": "CORE PASS level 5  task34",
   "seed": 2731,
-  "note": "hardened: S1 golden tests which class trigger rates carry (the 2026 skip-a-payment holiday moves the dishonoured-payment trigger), S2 re-dialled (a 0.13, national office fall 0.25 of local, appraisal noise 0.0005), S3 family carries the flat-prior variational mixed model; about 100 seconds a run (statsmodels)"
+  "note": "core fix on the coordinator's third review: the trigger panel and the default record one process (the personal and vehicle snapshots' populations and twelve-month defaults are the record's 2017-2026 rows), noisy growth paths with the region's dips, non-round anchors (AGR's 1990 book 117 loans), the holiday at 0.25 and 0.70, triggers freed by the information criterion; margins AGR 0.001733, CRE 0.003036, PER 0.063355, RES 0.003002, VEH 0.017852; about 105 seconds a run (statsmodels)"
  },
  "level": 5,
  "guard_heart": {

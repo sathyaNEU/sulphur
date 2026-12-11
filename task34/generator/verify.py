@@ -2,7 +2,8 @@
 on its own code path (no import of core.py, reader.py or results.py), and compares with generator/figures.json.
 
   step 1  the 2027 share by EM on the 2026 pattern counts, class trigger rates from 2016-2025, triggers freed in turn
-          by the likelihood-ratio test (5.99), written here from the panel's rows
+          while twice the likelihood gain clears the information criterion (2 ln N on the December 2026 loans),
+          written here from the panel's rows
   step 2  the smoothing share from the national appraisal and transaction levels (pooled office, retail, industrial;
           farmland from 2012), the regional index unsmoothed, each loan's market value, the balance-weighted loss
   step 3  the one-factor model fitted to the annual counts by maximum likelihood on a dense grid of the factor
@@ -102,14 +103,16 @@ def step1():
     out = {}
     for b in ("PER", "VEH"):
         cd, cn = hist[b]
+        crit = 2 * math.log(now[b].sum())
         free, ll = [], em(cd, cn, now[b], [])[1]
         while len(free) < 2:
             best = max((2 * (em(cd, cn, now[b], free + [j])[1] - ll), j) for j in range(4) if j not in free)
-            if best[0] <= 5.99:
+            if best[0] <= crit:
                 break
             free.append(best[1])
             ll = em(cd, cn, now[b], free)[1]
         out[b] = em(cd, cn, now[b], free)[0]
+        out[b + " freed"] = [FLAGS[j] for j in free]
     return out
 
 
@@ -242,6 +245,8 @@ def main():
     s3 = step3()
     ok("V1 Personal loans 2027 rate", abs(100 * s1["PER"] - float(FIG["F1"])) < 0.006, "%.3f" % (100 * s1["PER"]))
     ok("V2 Vehicle and equipment 2027 rate", abs(100 * s1["VEH"] - float(FIG["F2"])) < 0.006, "%.3f" % (100 * s1["VEH"]))
+    ok("V2b the triggers freed by the criterion", len(s1["PER freed"]) == len(FIG["freed triggers"]["PER"]) and
+       len(s1["VEH freed"]) == len(FIG["freed triggers"]["VEH"]), "PER %s; VEH %s" % (s1["PER freed"], s1["VEH freed"]))
     ok("V3 commercial severity", abs(100 * sev["CRE"] - float(FIG["F3"])) < 0.006, "%.3f (a %.4f, farm %.4f)" % (
         100 * sev["CRE"], a_c, a_f))
     ok("V4 local office move", abs(100 * office - float(FIG["F4"])) < 0.06, "%.2f" % (100 * office))
@@ -252,7 +257,7 @@ def main():
     pd27 = {r[0]: r[2] / 100 for r in sheet_rows(wb["Risk-rating 2027"])}
     wb2 = load_workbook(os.path.join(TGT, "budget_2027_net_margins.xlsx"), read_only=True, data_only=True)
     margin = {r[0]: r[6] / 100 for r in sheet_rows(wb2["Net margin 2027"])}
-    pd27.update(s1)
+    pd27.update({b: s1[b] for b in ("PER", "VEH")})
     lgd.update(sev)
     z = norm.ppf(0.999)
     ret = {}

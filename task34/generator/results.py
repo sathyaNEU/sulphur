@@ -150,6 +150,26 @@ def call(m):
     return [NAME[top(m)]]
 
 
+def placebo(TW):
+    """The selection threshold tried where nothing moved: each December snapshot 2016-2025 in turn taken as the year
+    under test, the other nine years as the history; how many years each threshold frees a trigger in, and the largest
+    single-trigger gain any such year shows."""
+    out = {}
+    for b in C.PANEL:
+        hist = TW[b][:-1]
+        res = {"years": len(hist), "five per cent": 0, "criterion": 0, "largest gain": 0.0}
+        for r in hist:
+            ys = [x["year"] for x in hist if x["year"] != r["year"]]
+            rows_y = [x for x in hist if x["year"] != r["year"]] + [r]
+            res["five per cent"] += bool(C.s1_freed(rows_y, ys, "lr5"))
+            res["criterion"] += bool(C.s1_freed(rows_y, ys, "bic"))
+            _, l0 = C.s1_em_free(rows_y, years=ys)
+            res["largest gain"] = max([res["largest gain"]] + [2 * (C.s1_em_free(rows_y, free=(j,), years=ys)[1] - l0)
+                                                              for j in range(4)])
+        out[b] = res
+    return out
+
+
 def compute(target=TARGET):
     Wp, reg, Cc, D, spec, code, out, prices, R_of = core_on_pack(target)
     s1, sev, s3, off, a = Cc["s1"], Cc["sev"], Cc["s3"], Cc["office"], Cc["a"]
@@ -203,6 +223,10 @@ def compute(target=TARGET):
     o["s1_freed"] = {b: [C.TRIG[j] for j in C.s1_freed(Wp["TW"][b])] for b in C.PANEL}
     o["s1_lr"] = {b: s1[b]["lr"] for b in C.PANEL}
     o["s1_oot"] = {b: s1[b]["oot"] for b in C.PANEL}
+    o["s1_crit"] = {b: 2 * math.log(float((Wp["TW"][b][-1]["cd"] + Wp["TW"][b][-1]["cn"]).sum())) for b in C.PANEL}
+    o["s1_step5"] = {b: s1[b]["stepwise5"] for b in C.PANEL}
+    o["s1_step5_freed"] = {b: [C.TRIG[j] for j in C.s1_freed(Wp["TW"][b], crit="lr5")] for b in C.PANEL}
+    o["placebo"] = placebo(Wp["TW"])
     o["lr_pd"] = {b: s3[b]["pd"] for b in C.BOOKS}
     o["lr_mean_annual"] = {b: float(np.mean(R[b]["d"] / R[b]["n"])) for b in C.BOOKS}
     # the decision on every route
@@ -280,6 +304,12 @@ def figures(o):
         "smoothing a": {"commercial": s(o["a"]["cre"], 3), "farmland": s(o["a"]["farm"], 3),
                         "commercial textbook": s(o["a"]["cre_ar1"], 3), "farmland textbook": s(o["a"]["farm_ar1"], 3)},
         "freed triggers": o["s1_freed"],
+        "criterion": {b: s(v, 2) for b, v in o["s1_crit"].items()},
+        "selection at 5 per cent": {b: {"figure": s(100 * o["s1_step5"][b]), "freed": o["s1_step5_freed"][b]}
+                                    for b in C.PANEL},
+        "selection placebo": {b: {"years": v["years"], "five per cent": v["five per cent"],
+                                  "criterion": v["criterion"], "largest gain": s(v["largest gain"], 1)}
+                              for b, v in o["placebo"].items()},
         "likelihood ratios": {b: [s(x, 1) for x in o["s1_lr"][b]] for b in C.PANEL},
         "out of time 2025": {b: [s(o["s1_oot"][b][0], 1), o["s1_oot"][b][1]] for b in C.PANEL},
         "long-run mean of annual rates pct": {NAME[b]: s(100 * o["lr_mean_annual"][b]) for b in ORDER},
@@ -301,7 +331,16 @@ def figures(o):
                                       list(o["fv"]["s2"]["rivals"].items())},
                           "s3 zero years": {k: s(v, 1) for k, v in [("observed", o["fv"]["s3"]["truth"]),
                                                                      ("golden", o["fv"]["s3"]["golden"])] +
-                                            list(o["fv"]["s3"]["rivals"].items())}},
+                                            list(o["fv"]["s3"]["rivals"].items())},
+                          "s3 zero years by book": {
+                              b: {k: s(v, 2) for k, v in [("observed", o["fv"]["s3_" + b]["truth"]),
+                                                          ("golden", o["fv"]["s3_" + b]["golden"])] +
+                                  list(o["fv"]["s3_" + b]["rivals"].items())} for b in ("AGR", "CRE")},
+                          "s3 spread": {
+                              b: {w: {"mean loans": s(v[0], 0), "spread pct": s(100 * v[1], 2),
+                                      "counting alone pct": s(100 * v[2], 2)}
+                                  for w, v in zip(("1990-2007", "2008-2026"), o["fv"]["s3_" + b]["spread"])}
+                              for b in ("AGR", "CRE")}},
     }
     named = {"golden": o["returns"], "quick (last year's rate, booked index, raw dispersion)": o["quick"],
              "careful (label shift held, national gap, Vasicek)": o["careful"],

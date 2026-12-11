@@ -196,6 +196,16 @@ def main():
     ok("SF10 severity per dollar of balance (framework 4.4); per loan: %s" % top(r10), lit["lgd"] in fw)
     ok("SF11 the freed triggers' alternatives inside F1 and F2",
        all(inside(float(FIG["hint routes"]["moved trigger left out"][b]) / 100, k) for b, k in (("PER", "F1"), ("VEH", "F2"))))
+    s5 = FIG["selection at 5 per cent"]
+    pl = FIG["selection placebo"]
+    r5, *_ = golden_light(TGT, s1={b: float(s5[b]["figure"]) / 100 for b in C.PANEL}, rho=grho)
+    ok("SF11b the 5 per cent selection: frees a trigger in history years where nothing moved, the criterion in none; "
+       "same call", all(pl[b]["criterion"] == 0 for b in C.PANEL) and sum(pl[b]["five per cent"] for b in C.PANEL) >= 3
+       and all(float(FIG["likelihood ratios"][b][0]) > float(FIG["criterion"][b]) > float(pl[b]["largest gain"])
+               for b in C.PANEL) and top(r5) == call,
+       "placebo at 5.99: PER %d of %d, VEH %d of %d; it files %s (VEH %s)" % (
+           pl["PER"]["five per cent"], pl["PER"]["years"], pl["VEH"]["five per cent"], pl["VEH"]["years"], top(r5),
+           s5["VEH"]["figure"]))
     vb = FIG["variational default prior pct"]
     rvb, *_ = golden_light(TGT, s1=gpd, rho={**grho, "AGR": float(vb["AGR"]) / 100, "CRE": float(vb["CRE"]) / 100})
     ok("SF12 a package-default prior refused by the method sentence; it files %s" % top(rvb), top(rvb) == call,
@@ -269,8 +279,11 @@ def main():
             snaps.setdefault(r["snapshot_date"], []).append(r["balance_cad"])
     ok("R4b no two snapshots alike", len({tuple(sorted(v)[:50]) for v in snaps.values()}) == len(snaps))
     lr0 = [float(x) for x in FIG["likelihood ratios"]["VEH"]]
-    ok("R5a the moved trigger shows in both consumer books (VEH's own test clears 5.99 too)", lr0[0] > 5.99,
-       "VEH %.1f" % lr0[0])
+    crit_veh = 2 * math.log(sum(1 for r in panel if r["record_status"] == "ACTIVE" and r["snapshot_date"] ==
+                                "2026-12-31" and RD.CODE[r["product"]] == "VEH"))
+    ok("R5a the moved trigger shows in both consumer books (VEH's own gain clears its criterion too)",
+       lr0[0] > crit_veh and abs(crit_veh - float(FIG["criterion"]["VEH"])) < 0.006,
+       "VEH %.1f against %.2f" % (lr0[0], crit_veh))
     sm = {k: float(np.corrcoef(np.diff(Vp["loc_" + k]["appr"])[1:], np.diff(Vp["loc_" + k]["appr"])[:-1])[0, 1])
           for k in ("office", "retail", "industrial", "farm")}
     ok("R5b appraisal smoothing shows in every sector's index (lag-one autocorrelation 0.5 or more)",

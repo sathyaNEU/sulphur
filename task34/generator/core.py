@@ -21,10 +21,13 @@ book's own asset correlation in the one-factor convention. Three independent ste
          December 2026, every consumer loan) was taken most by members heading for default, so their instalments were
          not presented and the dishonoured-payment trigger fires far less among them. Nothing in the pack names it.
          Golden: each trigger's 2026 class rates freed in turn against the all-held fit on the 2026 sixteen-cell
-         pattern counts (likelihood ratio), those that did not carry freed in turn, the others held at the labelled
-         history's rates, the 2026 share by maximum likelihood (EM). Wrong routes on both readings of the history: the
-         history-fitted logit (its 2025 out-of-time check passing) carries the old share, and label-shift EM with
-         every class rate held (R137's move) reads the holiday's missing dishonours as a lower share.
+         pattern counts, freed while the likelihood gain clears the information criterion, the others held at the
+         labelled history's rates, the 2026 share by maximum likelihood (EM). The panel and the default record are
+         one process: each December snapshot is the record's population at 1 January of the next year and its
+         twelve-month defaults are the record's defaults that year, so the history's share moves with the regional
+         factor. Wrong routes on both readings of the history: the history-fitted logit carries the history's share,
+         and label-shift EM with every class rate held (R137's move) reads the holiday's missing dishonours as a
+         lower share.
   step 2 (hard, S2, what): severity at market value for the CRE and agricultural books. The credit union's
          collateral indices are appraisal-based and heavily smoothed, each quarter a small partial move toward the
          market (log V_t = a log P_t + (1 - a) log V_{t-1}, a = 0.13); the local office market fell through 2023-2026,
@@ -44,8 +47,10 @@ book's own asset correlation in the one-factor convention. Three independent ste
 The admission rule every step uses (the business words "as tight as the record can honestly support"): an estimator
 that throws away information the record holds is refused where its sampling spread on the world's own design is
 more than a third above the golden's (printed); a form that nests the golden's is admitted only when its added
-parameters raise the log-likelihood by more than the 5 per cent chi-square; a Bayesian form is admitted at a prior the
-record overrides (its estimate stable as the prior widens), not at a default prior that moves it.
+parameters raise the log-likelihood by more than the 5 per cent chi-square, and where that test does not hold its size
+on the world's own design (step 1, whose held class rates are themselves estimated from the history: printed) by more
+than the information criterion (2 ln N for two parameters); a Bayesian form is admitted at a prior the record
+overrides (its estimate stable as the prior widens), not at a default prior that moves it.
 
 Arithmetic on the architect's world; nothing here reads a prompt or solves a task.
 """
@@ -112,7 +117,7 @@ QD = {"PER": (0.46, 0.36, 0.44, 0.30), "VEH": (0.41, 0.22, 0.43, 0.34), "RES": (
 QN = {"PER": (0.031, 0.052, 0.026, 0.013), "VEH": (0.023, 0.021, 0.021, 0.011), "RES": (0.006, 0.011, 0.008, 0.004),
       "CRE": (0.016, 0.031, 0.011, 0.009), "AGR": (0.021, 0.046, 0.013, 0.011)}
 SNAP = list(range(2016, 2027))           # December snapshots; 2016-2025 carry their next-year outcome
-NLOANS = {"PER": 9400, "VEH": 7600, "RES": 6300, "CRE": 640, "AGR": 860}
+NLOANS = {"PER": 9412, "VEH": 7583, "RES": 6287, "CRE": 637, "AGR": 853}   # performing at 31 December 2026
 PANEL = ("PER", "VEH")                    # the consumer early-warning panel; the other books carry risk-rating PDs
 GROW = {"PER": 0.025, "VEH": 0.03, "RES": 0.02, "CRE": 0.04, "AGR": 0.035}
 PI_BASE = {"PER": 0.0265, "VEH": 0.0248, "RES": 0.0042, "CRE": 0.0145, "AGR": 0.0122}
@@ -120,7 +125,7 @@ PI_2026 = {"PER": 0.0715, "VEH": 0.0128, "RES": 0.0044, "CRE": 0.0150, "AGR": 0.
 # The November-December 2026 skip-a-payment holiday (the credit union's first, on every consumer loan): members heading
 # for default took it most, so their instalments were not presented and the dishonoured-payment trigger fires less among
 # them at the December 2026 snapshot (and a little less among the rest). Nothing in the pack names it.
-HOLIDAY = {"trigger": 0, "D": 0.35, "N": 0.80}
+HOLIDAY = {"trigger": 0, "D": 0.25, "N": 0.70}
 
 
 def pattern_probs(q):
@@ -128,16 +133,33 @@ def pattern_probs(q):
     return np.prod(np.where(PATTERNS > 0, q, 1 - q), axis=1)
 
 
-def world_triggers(rng):
+def panel_n(b, y, R=None):
+    """Loans performing at the book's December snapshot of year y (for the panel's books the record's count at 1 January
+    y + 1, on the book's own growth path; the other books, internal only, on their trend)."""
+    if R is not None and b in PANEL:
+        return int(R[b]["path"][YEARS.index(y) + 1])
+    return int(round(NLOANS[b] * (1 + GROW[b]) ** (SNAP.index(y) - 10)))
+
+
+def world_triggers(rng, R):
     """Per book and snapshot: loans, the 16 trigger-pattern counts among loans that default within twelve months
-    and among those that do not (history), and for 2026 the pattern counts only (the outcome is the forward truth)."""
+    and among those that do not (history), and for 2026 the pattern counts only (the outcome is the forward truth).
+    One process with the default record: for the panel's books, the December y snapshot is the record's population at
+    1 January y + 1 and its twelve-month defaults are the record's defaults in y + 1 (drawn there, on the regional
+    factor), so the panel's history share moves with the factor year by year."""
     W = {}
     for b in BOOKS:
         rows = []
         for i, y in enumerate(SNAP):
-            n = int(round(NLOANS[b] * (1 + GROW[b]) ** (i - 10)))
-            pi = PI_2026[b] if y == 2026 else PI_BASE[b] * math.exp(0.06 * rng.standard_normal())
-            nd = rng.binomial(n, pi)
+            n = panel_n(b, y, R)
+            if y == 2026:
+                nd = rng.binomial(n, PI_2026[b])
+            elif b in PANEL:
+                j = YEARS.index(y + 1)
+                assert int(R[b]["n"][j]) == n
+                nd = int(R[b]["d"][j])
+            else:
+                nd = rng.binomial(n, PI_BASE[b] * math.exp(0.06 * rng.standard_normal()))
             qd, qn = np.array(QD[b], float), np.array(QN[b], float)
             if y == 2026 and b in PANEL:
                 qd[HOLIDAY["trigger"]] *= HOLIDAY["D"]
@@ -270,25 +292,34 @@ def s1_select(rows, years=range(2016, 2026)):
     return (j if lr[j] > 5.99 else None), lr
 
 
-def s1_freed(rows, years=range(2016, 2026)):
+def s1_freed(rows, years=range(2016, 2026), crit="bic"):
     """Which triggers' class rates did not carry into 2026: freed one at a time, each time the trigger whose freeing
-    raises the 2026 likelihood most, while that gain clears the 5 per cent chi-square on two parameters (5.99), at
-    most two."""
+    raises the 2026 likelihood most, while that gain clears the threshold, at most two. The golden's threshold is the
+    information criterion on the 2026 counts (two parameters, 2 ln N); "lr5" is the 5 per cent chi-square (5.99), which
+    treats the history's class rates as exact and so frees a trigger that did not move far more often than one time in
+    twenty on this record (size_s1 prints it); the admission rule refuses it."""
+    c26 = rows[-1]["cd"] + rows[-1]["cn"]
+    thr = 2 * math.log(float(c26.sum())) if crit == "bic" else 5.99
     free, (_, ll) = [], s1_em_free(rows, years=years)
     while len(free) < 2:
         gains = [(2 * (s1_em_free(rows, free=tuple(free + [j]), years=years)[1] - ll), j) for j in range(4) if j not in free]
         g, j = max(gains)
-        if g <= 5.99:
+        if g <= thr:
             break
         free.append(j)
         ll = s1_em_free(rows, free=tuple(free), years=years)[1]
     return tuple(free)
 
 
+def s1_stepwise5(rows, years=range(2016, 2026)):
+    """Triggers freed in turn while the 5 per cent chi-square rejects holding them (refused by the admission rule)."""
+    return s1_em_free(rows, free=s1_freed(rows, years, "lr5"), years=years)[0]
+
+
 def s1_golden(rows, years=range(2016, 2026), form="ci", smooth=0.5):
-    """The golden: the triggers whose class rates moved found by likelihood-ratio tests on the 2026 patterns (freed in
-    turn while the test rejects holding them), their 2026 rates freed, the rest held at the history's, the 2026 share
-    by maximum likelihood (EM)."""
+    """The golden: the triggers whose class rates moved found on the 2026 patterns (freed in turn while the likelihood
+    gain clears the information criterion), their 2026 rates freed, the rest held at the history's, the 2026 share by
+    maximum likelihood (EM)."""
     return s1_em_free(rows, free=s1_freed(rows, years), years=years, form=form, smooth=smooth)[0]
 
 
@@ -507,7 +538,7 @@ def world_collateral(rng, V):
     L = {}
     T = NQ - 1
     # CRE: office, retail, industrial; full appraisal at origination or five-year renewal
-    n = 640
+    n = NLOANS["CRE"]
     kinds = rng.choice(["office", "retail", "industrial"], size=n, p=[0.48, 0.26, 0.26])
     s = rng.integers(qidx(2017), T + 1, size=n)
     s = np.where(rng.random(n) < 0.55, rng.integers(qidx(2021, 3), qidx(2024, 4) + 1, size=n), s)
@@ -518,7 +549,7 @@ def world_collateral(rng, V):
                   for i in range(n)])
     L["CRE"] = {"kind": kinds, "s": s, "A": A, "B": ltv * A * amort}
     # AGR: farmland, many re-appraised at the 2022-2024 peak at renewal
-    n = 860
+    n = NLOANS["AGR"]
     s = rng.integers(qidx(2015), T + 1, size=n)
     s = np.where(rng.random(n) < 0.55, rng.integers(qidx(2022), qidx(2024, 4) + 1, size=n), s)
     ltv = np.clip(rng.beta(5.5, 2.6, size=n) * 0.98, 0.25, 0.88)
@@ -614,9 +645,9 @@ def office_change(V, a, mode):
 
 # ===================================================================================== step 3: the default record
 YEARS = list(range(1990, 2027))
-REC = {  # loans performing at 1 January: first year, last year (geometric), the long-run rate and the asset correlation
-    "AGR": (38, 900, 0.0130, 0.035), "CRE": (36, 640, 0.0150, 0.050),
-    "PER": (2500, 9400, 0.0265, 0.035), "RES": (1800, 6300, 0.0042, 0.110), "VEH": (1200, 7600, 0.0245, 0.050)}
+REC = {  # 1 January counts in the first and last year (the growth path's anchors), long-run rate, asset correlation
+    "AGR": (117, 907, 0.0130, 0.035), "CRE": (36, 633, 0.0150, 0.050),
+    "PER": (2486, 9412, 0.0265, 0.035), "RES": (1793, 6248, 0.0042, 0.110), "VEH": (1214, 7583, 0.0245, 0.050)}
 
 
 def cond_p(k, rho, z):
@@ -647,17 +678,45 @@ def u_of(pd, rho):
     return float(np.ravel(Phi((Phinv(pd)[0] + math.sqrt(rho) * Z999) / math.sqrt(1 - rho)))[0]) - pd
 
 
+# Each book's count of performing loans grows along its own path: log growth about the book's trend with a year-to-year
+# sd of GROWTH_SD, less the region's dips (2009; the 2015-2016 farm and energy downturn; 2020), pinned to the anchors
+# (REC's first year and last year; for the panel's books the December 2026 snapshot, NLOANS).
+GROWTH_SD = 0.035
+DIPS = {2009: {"AGR": 0.03, "CRE": 0.06, "PER": 0.05, "RES": 0.04, "VEH": 0.07},
+        2015: {"AGR": 0.05, "CRE": 0.04, "VEH": 0.05},
+        2016: {"AGR": 0.06, "CRE": 0.05, "VEH": 0.03},
+        2020: {"CRE": 0.04, "PER": 0.07, "RES": 0.01, "VEH": 0.06}}
+
+
+def book_path(rng, b):
+    """Loans performing at 1 January of each record year (and, for the panel's books, at 1 January 2027: the
+    December 2026 snapshot), drawn on the record's own stream and bridged onto the anchors."""
+    n0, n1 = REC[b][0], REC[b][1]
+    yrs = YEARS + ([YEARS[-1] + 1] if b in PANEL else [])
+    last = NLOANS[b] if b in PANEL else n1
+    k = len(yrs) - 1
+    g = GROWTH_SD * rng.standard_normal(k) - np.array([DIPS.get(y, {}).get(b, 0.0) for y in yrs[:-1]])
+    lg = math.log(n0) + np.concatenate([[0.0], np.cumsum(g)])
+    lg += np.arange(k + 1) / k * (math.log(last) - lg[-1])
+    return np.round(np.exp(lg)).astype(int)
+
+
 def world_record(rng):
+    """Loans performing at 1 January and defaults in the year, per book, on one regional factor. The counts follow each
+    book's growth path (book_path, on a stream spawned from the record's); for the panel's books the 1 January counts
+    from 2017 are the December snapshots' (one population, two systems)."""
+    rg = rng.spawn(1)[0]
     z = rng.standard_normal(len(YEARS))     # one regional factor; each book loads on it with its own correlation
     R = {}
     for b in BOOKS:
         n0, n1, pd, rho = REC[b]
-        n = np.round(np.geomspace(n0, n1, len(YEARS))).astype(int)
+        path = book_path(rg, b)
+        n = path[:len(YEARS)]
         e = rng.standard_normal(len(YEARS))
         zb = 0.55 * z + math.sqrt(1 - 0.55 ** 2) * e
         p = cond_p(float(Phinv(pd)[0]), rho, zb)
         d = rng.binomial(n, p)
-        R[b] = {"n": n, "d": d}
+        R[b] = {"n": n, "d": d, "p": p, "path": path}
     return R
 
 
@@ -914,10 +973,10 @@ def place_margins(pd27, lgd, u, target):
 
 def core(seed=SEED):
     rng = np.random.default_rng(seed)
-    TW = world_triggers(np.random.default_rng(seed + 1))
+    R = world_record(np.random.default_rng(seed + 4))
+    TW = world_triggers(np.random.default_rng(seed + 1), R)
     V = world_values(np.random.default_rng(seed + 2))
     L = world_collateral(np.random.default_rng(seed + 3), V)
-    R = world_record(np.random.default_rng(seed + 4))
     del rng
 
     # ---- step 1 figures per book on each route
@@ -932,6 +991,7 @@ def core(seed=SEED):
             "drop": s1_drop(rows),
             "scale": s1_scale(rows),
             "consensus": s1_consensus(rows),
+            "stepwise5": s1_stepwise5(rows),
             "logit": s1_apply(rows, p),
             "logit_int": s1_apply(rows, s1_logit(rows, inter=True)),
             "share": s1_share_route(rows),
@@ -1129,7 +1189,7 @@ def decide(C):
     run["cutoff:scaled"] = R_of("scale", ("cut", 2023), ("cut", 200))
     over = {"S1": R_of("over", "golden", "golden"), "S2": R_of("golden", "over", "golden"),
             "S3": R_of("golden", "golden", "over")}
-    ofs = {"S1": R_of("consensus", "golden", "golden"), "S2": R_of("golden", "national", "golden"),
+    ofs = {"S1": R_of("inv", "golden", "golden"), "S2": R_of("golden", "national", "golden"),
            "S3": R_of("golden", "golden", "net_unw")}
     return {"margin": margin, "truth": truth, "golden": golden, "lattice": lattice, "family": fam, "direct": direct,
             "rigorous": rigorous, "run": run, "over": over, "ofs": ofs, "inputs": inputs_g}
@@ -1143,9 +1203,10 @@ def top(m):
 def falsify_values(C):
     """Step 2's check: the national appraisal-based index's 2023-2026 move, observed, against the move each route's
     smoothing produces when the national transaction-based index is passed through it (the pair the golden reads a
-    on; the textbook filter's a comes from the local index). Step 3's check: the agricultural record's count of years
-    with no default, observed, against the count each route's model expects (a model that reads the rates as the
-    book's own rates expects none)."""
+    on; the textbook filter's a comes from the local index). Step 3's check, on each small book (AGR, CRE): the
+    record's count of years with no default, observed, against the count each route's model expects (a model that
+    reads the rates as the book's own rates expects none), and the spread of the annual rates in the small-book years
+    (1990-2007) and after (2008-2026) against the spread binomial counting alone gives at the book's mean size."""
     V, s3, R = C["V"], C["s3"], C["R"]
     i0, i1 = qidx(2022, 4), NQ - 1
 
@@ -1164,22 +1225,27 @@ def falsify_values(C):
             v = smooth(nat["txn"], a, nat["appr"][0])
             pred[name].append(v[i1] - v[i0])
     rmse = {k: float(np.sqrt(np.mean((np.array(v) - np.array(obs)) ** 2))) for k, v in pred.items()}
-    n, d = R["AGR"]["n"], R["AGR"]["d"]
-    zeros = int((d == 0).sum())
-
-    def expected_zeros(rho):
-        pd = s3["AGR"]["pd"]
-        k = float(Phinv(pd)[0])
+    def expected_zeros(b, rho):
+        k = float(Phinv(s3[b]["pd"])[0])
         x, w = gh(80)
         P = cond_p(k, rho, x)
-        return float(sum((w * (1 - P) ** nt).sum() for nt in n))
-    return {"s2": {"truth": 0.0, "golden": rmse["golden"],
-                   "rivals": {"textbook reverse filter": rmse["textbook reverse filter"],
-                              "index at face value": rmse["index at face value"]},
-                   "observed_moves": [float(x) for x in obs]},
-            "s3": {"truth": float(zeros), "golden": expected_zeros(s3["AGR"]["golden"]),
-                   "rivals": {"Vasicek on the observed rates": 0.0,
-                              "raw dispersion with binomial draws": expected_zeros(s3["AGR"]["raw"])}}}
+        return float(sum((w * (1 - P) ** nt).sum() for nt in R[b]["n"]))
+
+    def spread(b, lo, hi):
+        sel = np.array([lo <= y <= hi for y in YEARS])
+        n, r, pd = R[b]["n"][sel], (R[b]["d"] / R[b]["n"])[sel], s3[b]["pd"]
+        return float(n.mean()), float(r.std(ddof=1)), float(math.sqrt(pd * (1 - pd) / n.mean()))
+    out = {"s2": {"truth": 0.0, "golden": rmse["golden"],
+                  "rivals": {"textbook reverse filter": rmse["textbook reverse filter"],
+                             "index at face value": rmse["index at face value"]},
+                  "observed_moves": [float(x) for x in obs]}}
+    for b in ("AGR", "CRE"):
+        out["s3_" + b] = {"truth": float(int((R[b]["d"] == 0).sum())), "golden": expected_zeros(b, s3[b]["golden"]),
+                          "rivals": {"Vasicek on the observed rates": 0.0,
+                                     "raw dispersion with binomial draws": expected_zeros(b, s3[b]["raw"])},
+                          "spread": [spread(b, 1990, 2007), spread(b, 2008, 2026)]}
+    out["s3"] = out["s3_AGR"]    # the agricultural check under its earlier key (the build's results.py reads it)
+    return out
 
 
 def admission_s1(C, boots=60):
@@ -1191,7 +1257,8 @@ def admission_s1(C, boots=60):
         rows = C["TW"][b]
         c26 = rows[-1]["cd"] + rows[-1]["cn"]
         N, f = int(c26.sum()), c26 / c26.sum()
-        est = {"golden": [], "moved trigger left out": [], "rogan any": [], "least squares": []}
+        est = {"golden": [], "moved trigger left out": [], "rogan any": [], "least squares": [],
+               "freed at the 5 per cent test": []}
         for _ in range(boots):
             c = rng.multinomial(N, f)
             rr = list(rows[:-1]) + [{"year": 2026, "n": N, "nd": 0, "cd": c, "cn": np.zeros(16, int)}]
@@ -1199,8 +1266,31 @@ def admission_s1(C, boots=60):
             est["moved trigger left out"].append(s1_drop(rr))
             est["rogan any"].append(s1_rogan(rr, "any"))
             est["least squares"].append(s1_lsq(rr))
+            est["freed at the 5 per cent test"].append(s1_stepwise5(rr))
         sd = {k: float(np.std(v)) for k, v in est.items()}
         out[b] = {k: sd[k] / sd["golden"] for k in sd}
+    return out
+
+
+def size_s1(C, reps=40):
+    """The admission rule on step 1's selection: fresh 2026 snapshots drawn from the world (only the dishonoured-payment
+    trigger moved), the share of draws in which each selection rule frees a second trigger (nominal size 0.05)."""
+    rng = np.random.default_rng(SEED + 8)
+    out = {}
+    for b in PANEL:
+        rows = C["TW"][b]
+        n = rows[-1]["n"]
+        qd, qn = np.array(QD[b], float), np.array(QN[b], float)
+        qd[HOLIDAY["trigger"]] *= HOLIDAY["D"]
+        qn[HOLIDAY["trigger"]] *= HOLIDAY["N"]
+        hit = {"5 per cent test": 0, "information criterion": 0}
+        for _ in range(reps):
+            nd = rng.binomial(n, PI_2026[b])
+            rr = list(rows[:-1]) + [{"year": 2026, "n": n, "nd": int(nd), "cd": rng.multinomial(nd, pattern_probs(qd)),
+                                     "cn": rng.multinomial(n - nd, pattern_probs(qn))}]
+            hit["5 per cent test"] += len(s1_freed(rr, crit="lr5")) > 1
+            hit["information criterion"] += len(s1_freed(rr)) > 1
+        out[b] = {k: v / reps for k, v in hit.items()}
     return out
 
 
@@ -1244,12 +1334,13 @@ def build_spec(C, D):
                             "hedge:label-shift": x["raw"], "cutoff:scaled": x["cut"][200]}))
     stumps = {
         "S1": {"axis": "against", "opens": "PER",
-               "said_out_loud": "the share of loans heading for default moved in 2026, and one trigger's relation to "
-                                "default moved with it, so neither the history's posterior nor the history's class "
-                                "trigger rates carry to the 2026 snapshot as they stand",
+               "said_out_loud": "the share of loans heading for default moved in 2026, so the posterior of a model "
+                                "fitted on the history does not carry to the 2026 snapshot (the field's fix, label-shift "
+                                "EM with the history's class trigger rates held, is the coded shortcut: one of those "
+                                "rates moved in 2026, which only a transport test on the 2026 counts shows)",
                "steps_left": 4, "precedents": ["L86", "L93"], "sides": {"over": D["over"]["S1"]},
                "one_fact_shortcut": {"members": D["ofs"]["S1"],
-                                     "figures": {"F1": s1["PER"]["consensus"], "F2": s1["VEH"]["consensus"]}}},
+                                     "figures": {"F1": s1["PER"]["inv"], "F2": s1["VEH"]["inv"]}}},
         "S2": {"axis": "what", "opens": "CRE",
                "said_out_loud": "the credit union's collateral index is appraisal-based, each quarter a partial move "
                                 "toward the market, and its own autocorrelation mixes that smoothing with the "
@@ -1311,15 +1402,19 @@ def report(C, D, spec):
     for b in PANEL:
         x = s1[b]
         print("S1 %s truth %.4f golden %.4f [%.4f, %.4f] label-shift-all-held %.4f moved-left-out %.4f logit %.4f share %.4f "
-              "calibrated %.4f own2026 %.4f scaled %.4f cut1-3 %.4f %.4f %.4f rogan-any %.4f consensus %.4f; "
+              "calibrated %.4f own2026 %.4f scaled %.4f cut1-3 %.4f %.4f %.4f rogan-any %.4f consensus %.4f freed-at-5pct %.4f; "
               "out-of-time 2025: predicted %.1f realized %d; moved trigger %s, LR by trigger %s"
               % (b, x["truth"], x["golden"], min(x["family"]), max(x["family"]), x["inv"], x["drop"], x["logit"],
                  x["share"], x["calibrated"], x["own2026"], x["scale"], x["cut1"], x["cut2"], x["cut3"],
-                 x["rogan_any"], x["consensus"], x["oot"][0], x["oot"][1], TRIG[x["moved"]] if x["moved"] is not None
+                 x["rogan_any"], x["consensus"], x["stepwise5"], x["oot"][0], x["oot"][1], TRIG[x["moved"]] if x["moved"] is not None
                  else "none", ", ".join("%.1f" % v for v in x["lr"])))
     adm = admission_s1(C)
     for b in PANEL:
         print("S1 admission %s (sampling spread over the golden's): %s" % (b, ", ".join("%s %.2f" % kv for kv in adm[b].items())))
+    size = size_s1(C)
+    for b in PANEL:
+        print("S1 selection size %s (a second trigger freed when only one moved; nominal 0.05): %s" % (
+            b, ", ".join("%s %.2f" % kv for kv in size[b].items())))
     a = C["a"]
     print("S2 a: national pair CRE %.3f farm %.3f; textbook reverse filter CRE %.3f farm %.3f (world: %.2f, %.2f)"
           % (a["cre"], a["farm"], a["cre_ar1"], a["farm_ar1"], A_CRE, A_FARM))
@@ -1339,9 +1434,13 @@ def report(C, D, spec):
     print("check S2: national appraisal index 2022Q4-2026Q4 moves %s; reconstruction error from the transaction index: "
           "golden a %.4f, %s" % (", ".join("%.3f" % x for x in v["observed_moves"]), v["golden"],
                                  ", ".join("%s %.4f" % kv for kv in v["rivals"].items())))
-    v = fv["s3"]
-    print("check S3: agriculture years with no default observed %d; expected golden %.2f, %s" % (
-        v["truth"], v["golden"], ", ".join("%s %.2f" % kv for kv in v["rivals"].items())))
+    for b in ("AGR", "CRE"):
+        v = fv["s3_" + b]
+        print("check S3 %s: years with no default observed %d; expected golden %.2f, %s; spread of the annual rates "
+              "1990-2007 %.4f at a mean %.0f loans (binomial alone %.4f), 2008-2026 %.4f at %.0f (binomial alone %.4f)" % (
+                  b, v["truth"], v["golden"], ", ".join("%s %.2f" % kv for kv in v["rivals"].items()),
+                  v["spread"][0][1], v["spread"][0][0], v["spread"][0][2], v["spread"][1][1], v["spread"][1][0],
+                  v["spread"][1][2]))
 
 
 if __name__ == "__main__" and "--explore" not in sys.argv and "--decide" not in sys.argv:

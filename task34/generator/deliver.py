@@ -132,11 +132,13 @@ def write_xlsx(F):
                       "Triggers whose rates within each class moved in 2026", "2026 realized rate %",
                       "History model applied to 2026 %"], rows,
               [None, "#,##0", "0.00", "0.00", "0.00", None, "0.00", "0.00"], [24, 16, 14, 12, 12, 44, 14, 18])
-    ws.cell(row=r + 1, column=1, value="Likelihood-ratio statistic for each trigger freed alone against all held "
-            "(chi-square, two degrees of freedom; 5.99 at 5 per cent)").font = SUB
-    table(ws, r + 2, ["Book"] + ["Dishonoured payment", "Over limit", "Delinquent elsewhere", "Deferral request"],
-          [[NAME[b]] + [f(x) for x in F["likelihood ratios"][b]] for b in ("PER", "VEH")],
-          [None, "0.0", "0.0", "0.0", "0.0"])
+    ws.cell(row=r + 1, column=1, value="Twice the 2026 log-likelihood gain from freeing each trigger's class rates "
+            "alone, against all held; a trigger is freed while its gain clears the information criterion on the "
+            "December 2026 loans (2 ln N)").font = SUB
+    table(ws, r + 2, ["Book"] + ["Dishonoured payment", "Over limit", "Delinquent elsewhere", "Deferral request",
+                                 "Criterion"],
+          [[NAME[b]] + [f(x) for x in F["likelihood ratios"][b]] + [f(F["criterion"][b])] for b in ("PER", "VEH")],
+          [None, "0.0", "0.0", "0.0", "0.0", "0.00"])
     ws.freeze_panes = "A5"
 
     ws = wb.create_sheet("Collateral at market value")

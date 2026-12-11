@@ -114,19 +114,35 @@ def main():
       "counts say the share moved."
       % (R["F1"]["the 2026 realized rate carried"], R["F2"]["the 2026 realized rate carried"],
          R["F1"]["history logit"], R["F2"]["history logit"], oot_txt))
+    crit = F["criterion"]
+    pl = F["selection placebo"]
+    s5 = F["selection at 5 per cent"]
     w("3. Holding each class's trigger rates at the history's and fitting only the 2026 share by EM on the 2026 "
       "pattern counts gives %s and %s per cent, but the 2026 counts reject holding them: freeing one trigger's two "
-      "class rates at a time raises the 2026 log-likelihood by a likelihood-ratio statistic of %s (dishonoured "
-      "payment), %s, %s and %s for Personal loans and %s, %s, %s and %s for Vehicle and equipment, against 5.99 at "
-      "5 per cent on two parameters."
+      "class rates at a time raises twice the 2026 log-likelihood by %s (dishonoured payment), %s (over limit), %s "
+      "(delinquent elsewhere) and %s (deferral request) for Personal loans and by %s, %s, %s and %s for Vehicle and "
+      "equipment."
       % (R["F1"]["label shift, every class rate held"], R["F2"]["label shift, every class rate held"],
          lr["PER"][0], lr["PER"][1], lr["PER"][2], lr["PER"][3], lr["VEH"][0], lr["VEH"][1], lr["VEH"][2],
          lr["VEH"][3]))
-    w("4. Freed the triggers in turn, each the one whose freeing raises the likelihood most while the statistic "
-      "clears 5.99 (Personal loans: %s; Vehicle and equipment: %s), and fitted the 2026 share by EM with those "
-      "triggers' class rates estimated on the 2026 counts and the other triggers' rates held at the 2016 to 2025 "
-      "history's, the triggers independent within each class."
-      % (lst(freed["PER"]), lst(freed["VEH"])))
+    extra = []
+    for bk, nm in (("PER", "Personal loans"), ("VEH", "Vehicle and equipment")):
+        more = [t for t in s5[bk]["freed"] if t not in freed[bk]]
+        if more:
+            extra.append("%s too, and %s at %s per cent" % (lst(more), nm, s5[bk]["figure"]))
+    five = ("; at 5.99 it would free %s" % "; ".join(extra)) if extra else "; at 5.99 it frees the same triggers here"
+    w("4. Freed the triggers in turn, each the one whose freeing raises the likelihood most, while the gain clears "
+      "the information criterion on the December 2026 loans (2 ln N: %s for Personal loans, %s for Vehicle and "
+      "equipment), not the 5 per cent chi-square (5.99), because the history's class rates are themselves "
+      "estimates: tested against the other nine years, each December 2016 to 2025 would have a trigger freed in %d "
+      "of %d personal and %d of %d vehicle years at 5.99, years in which nothing moved, and in none at the "
+      "criterion (the largest single-trigger gain in any of them %s). The criterion frees %s for Personal loans and "
+      "%s for Vehicle and equipment, nothing after it%s. Fitted the 2026 share by EM with the freed triggers' class "
+      "rates estimated on the 2026 counts and the other triggers' rates held at the 2016 to 2025 history's, the "
+      "triggers independent within each class."
+      % (crit["PER"], crit["VEH"], pl["PER"]["five per cent"], pl["PER"]["years"], pl["VEH"]["five per cent"],
+         pl["VEH"]["years"], max(pl["PER"]["largest gain"], pl["VEH"]["largest gain"], key=float),
+         lst(freed["PER"]), lst(freed["VEH"]), five))
     w("5. Result: share of the performing loans that default during 2027, Personal loans %s per cent (%s) and "
       "Vehicle and equipment %s per cent (%s).\n" % (F["F1"], b("F1"), F["F2"], b("F2")))
 
@@ -168,13 +184,21 @@ def main():
       % (FILES["record"], n(c["record_rows"]), n(c["transfer_rows"]), n(c["loan_years"]["AGR"]),
          n(c["defaults"]["AGR"]), n(c["loan_years"]["CRE"]), n(c["defaults"]["CRE"]),
          I["Agriculture"]["long-run default rate pct"], I["Commercial real estate"]["long-run default rate pct"]))
+    sp = F["falsification"]["s3 spread"]
+    zb = F["falsification"]["s3 zero years by book"]
     w("2. The field's fit reads each year's default rate as the book's conditional rate and takes the correlation "
-      "from their spread on the probit scale: Agriculture %s and Commercial real estate %s per cent. In the early "
-      "years these books held a few dozen loans, and most of that spread is counting noise: Agriculture has %d "
-      "years with no default, the binomial model fitted below expects %s such years, and a model that reads each "
-      "year's rate as the book's own expects none."
-      % (R["F5"]["Vasicek fit to the rates"], R["F6"]["Vasicek fit to the rates"], round(float(z["observed"])),
-         z["golden"]))
+      "from their spread on the probit scale: Agriculture %s and Commercial real estate %s per cent. Most of that "
+      "spread is counting noise: from 1990 to 2007 Agriculture held %s loans a year on average and its annual rates "
+      "spread %s points, where binomial counting alone at that size gives %s; Commercial real estate held %s and "
+      "spread %s points against %s. Commercial real estate also has %d years with no default and Agriculture %d, "
+      "which a model that reads each year's rate as the book's own cannot produce; the binomial model fitted below "
+      "expects %s and %s."
+      % (R["F5"]["Vasicek fit to the rates"], R["F6"]["Vasicek fit to the rates"],
+         sp["AGR"]["1990-2007"]["mean loans"], sp["AGR"]["1990-2007"]["spread pct"],
+         sp["AGR"]["1990-2007"]["counting alone pct"], sp["CRE"]["1990-2007"]["mean loans"],
+         sp["CRE"]["1990-2007"]["spread pct"], sp["CRE"]["1990-2007"]["counting alone pct"],
+         round(float(zb["CRE"]["observed"])), round(float(zb["AGR"]["observed"])), zb["CRE"]["golden"],
+         zb["AGR"]["golden"]))
     w("3. Fitted the one-factor model to the counts themselves: each year's defaults binomial on its loans at a rate "
       "set by the long-run threshold and the year's common factor, the factor standard normal, integrated by "
       "20-node adaptive Gauss-Hermite quadrature and maximized over the threshold and the factor loading.")
@@ -227,21 +251,22 @@ def main():
     w("Tempting wrong approaches:")
     w("1. The consumer books' 2027 rate read off the history, the other steps as above: the logit on the triggers "
       "(Personal loans %s per cent, a return of %s) or label shift with every class rate held (%s per cent, %s). "
-      "Personal loans then takes the allowance. The 2026 counts rule it out: holding the dishonoured-payment "
-      "trigger's class rates fails the likelihood-ratio test at %s against 5.99."
+      "Personal loans then takes the allowance. A data check on the 2026 counts rules it out: freeing the "
+      "dishonoured-payment trigger's class rates raises twice the log-likelihood by %s, against a criterion of %s "
+      "and a largest gain of %s in any history year where nothing moved."
       % (R["F1"]["history logit"], ret("alone S1 history logit", "Personal loans"),
          R["F1"]["label shift, every class rate held"], ret("alone S1 label shift held", "Personal loans"),
-         lr["PER"][0]))
+         lr["PER"][0], crit["PER"], max(pl["PER"]["largest gain"], pl["VEH"]["largest gain"], key=float)))
     w("2. The commercial collateral on the booked index (loss %s per cent, Commercial real estate returns %s and "
       "takes the allowance) or with the national gap carried onto it (%s per cent, %s); or the asset correlations "
       "read off the spread of the annual rates (Agriculture %s per cent, Vehicle and equipment takes the allowance "
       "at %s). A data check rules them out: the national office market fell far less than the local one, so its gap "
-      "understates the local smoothing, and Agriculture's %d years with no default cannot occur if each year's rate "
-      "is read as the book's own."
+      "understates the local smoothing, and Commercial real estate's %d years with no default cannot occur if each "
+      "year's rate is read as the book's own."
       % (R["F3"]["booked appraisal index"], ret("alone S2 booked appraisal index", "Commercial real estate"),
          R["F3"]["national gap carried"], ret("alone S2 national gap carried", "Commercial real estate"),
          R["F5"]["Vasicek fit to the rates"], ret("alone S3 Vasicek fit to the rates", "Vehicle and equipment"),
-         round(float(z["observed"]))))
+         round(float(F["falsification"]["s3 zero years by book"]["CRE"]["observed"]))))
     with open(os.path.join(TASK, "submission.md"), "w") as fh:
         fh.write("\n".join(text).rstrip() + "\n")
 
