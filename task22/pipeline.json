@@ -1,11 +1,11 @@
 {
  "task": "task22",
- "status": "READY",
+ "status": "RUNS",
  "domain": "energy-systems-utilities",
  "subdomain": "grid-reliability-outage-analysis",
  "objective": "etl",
- "stage": 5,
- "stage_name": "ready",
+ "stage": 6,
+ "stage_name": "runs",
  "updated": "2026-12-11",
  "prompt_rewritten": true,
  "doctrine": "throughout",
@@ -71,19 +71,65 @@
   "two_hard_steps_lost": 35.0,
   "largest_hint": "substation bays stay unprotected until staggered commissioning, so static ever-commissioned models suffer immortal-time bias from early self-clearances and early forced trips (rescues R2 only, 1 of 6 results, 0% of step 1 under one-step shortcut)"
  },
- "holistic": [],
+ "holistic": [
+  {
+   "date": "2026-12-11",
+   "architecture": 7,
+   "mode": "holistic",
+   "single_response": true,
+   "verdict": "passed",
+   "score": 5,
+   "run1_score": 0.35,
+   "run2_score": null,
+   "correctness": "passed",
+   "determinism": "pinned",
+   "independent_steps": "3 independent steps, 3 hard (R1 25%, R2 25%, R3 25%, REC 15%, Other+IF 10%; insight_type=none)",
+   "must_fix": [],
+   "report": "task22/runs/holistic_check_v6.md",
+   "note": "Holistic Audit v6 passed 5/5 (run1_score 0.35: Rec 0/15, Step 1 25/25, Step 2 0/25, Step 3 0/25, Other+IF 10/10; Run 2 omitted per No-output rule; 0/3,375 Cartesian flips; zero disagreement with run-triage SUBMIT verdict)"
+  }
+ ],
  "runs": {
+  "files": [
+   "runs/v7_run1.md"
+  ],
+  "single_response": true,
   "run1": null,
+  "run1_estimated": 35.0,
+  "holistic_run1": 35.0,
   "run2": null,
   "average": null,
+  "counterfactual_estimated": 35.0,
+  "triage_file": "runs/triage.md",
+  "holistic_file": "runs/holistic_check_v6.md",
+  "route": "SUBMIT",
   "history": [
+   {
+    "architecture": 7,
+    "recorded": "2026-12-11",
+    "single_response": true,
+    "file": "runs/v7_run1.md",
+    "triage_file": "runs/triage.md",
+    "holistic_file": "runs/holistic_check_v6.md",
+    "run1": null,
+    "run1_estimated": 35.0,
+    "holistic_run1": 35.0,
+    "run2": null,
+    "average": null,
+    "counterfactual_estimated": 35.0,
+    "spread": "run 1 lost 3 results (R4 step 2, R5 step 3, R6 recommendation; 12 of 18 step figures plus the call) to 2 deep classes (method_shortcut, unfinished_or_dismissed); spread across R4 and R5; hard steps missed: 2 of 3 (catches: 0)",
+    "first_wrong_step": {
+     "run1": "R4 (Independent step 2, S2) method_shortcut (L130): discarded substation_bus_flows_2021_2026.csv (23,568 rows) without empirical testing and fitted flow-blind Gamma/Ridge/LightGBM on unsigned |shift| under 50/50 bidirectional regime cancellation (0/6 in band, -30.6% to +59.2%); independently missed R5 (Independent step 3, S3) unfinished_or_dismissed (L131): discarded 82,279 non-survivor telemetry rows (8,534 early exits) and projected 1,942 Dec 2026 survivors with zero ongoing 2027 attrition (0/6 in band, +22.0% to +86.8%); landed Step 1 (6/6, reflex R152) and filed 0 MWh everywhere vs golden 1,390 MWh"
+    },
+    "triage": "SUBMIT: Response 1 missed the call (0 MWh in all six zones vs golden 1,390 MWh across Biobio 480, Los Lagos 370, Valparaiso 540) and missed two independent hard steps (0/6 on Step 2, L130; 0/6 on Step 3, L131) for fair analytical reasons (0 catches, 0 surface risks, 0 determinism forks), scoring estimated 35.0/100 (counterfactual 35.0/100); Holistic Audit v6 passed 5/5 (run1_score 0.35, correctness passed, determinism pinned, must_fix none); Step 1 landed 6/6 as new reflex R152, leaving S2 and S3 necessary and insufficient. Stump block emitted into submission.md and verified PASS."
+   },
    {
     "architecture": 6,
     "recorded": "2026-12-11",
     "single_response": true,
     "file": "runs/v6_run1.md",
-    "triage_file": "runs/triage.md",
-    "holistic_file": "runs/holistic_check_v6.md",
+    "triage_file": "runs/v6_triage.md",
+    "holistic_file": "runs/v6_holistic_check_v6.md",
     "run1": null,
     "run1_estimated": 75.0,
     "holistic_run1": 74.0,
@@ -273,7 +319,7 @@
    "note": "architecture 7 drawn on a fresh Chilean bulk-transmission grid reliability world (Red Austral de Transmision S.A., RS-2027 mandatory N-1 standby reserve certification across six zones, seed 22701): three independent all-hard steps built on undefeated Dec 2026 frontier losses L123 (immortal-time staggered ACPU protection), L127+customer_specific_response (opposing-sign bidirectional corridor flow cancellation), and L124/L125 (ongoing industrial FFR roster attrition); CORE PASS level 5 (35/35 PASS, 0/3,375 Cartesian flips); dead architecture 6 build artifacts removed (runs/ preserved)"
   }
  ],
- "resume": "upload target.zip, prompt.txt, submission.md, and golden.zip to platform -> /triage-runs task22 once Response 1 arrives",
+ "resume": "Route SUBMIT (Response 1 estimated 35.0/100, Holistic Audit v6 PASSED 5/5): paste Final Recommendation, How is each model stumped?, Supplementary Questions, Step-by-Step, and Alternative Answers / Paths from submission.md on platform -> confirm submission to set SUBMITTED",
  "approved": null,
  "submitted": null,
  "portal": {

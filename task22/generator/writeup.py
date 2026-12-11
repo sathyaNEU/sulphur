@@ -44,6 +44,190 @@ def vrange(vmap, z):
     return f"{fmt(min(vals), 2)} to {fmt(max(vals), 2)}"
 
 
+def build_stump_block(fig):
+    run1_path = os.path.join(TASK_DIR, "runs", "v7_run1.md")
+    if not os.path.exists(run1_path):
+        return []
+    run1 = open(run1_path, encoding="utf-8").read()
+
+    Z = fig["zones"]
+    C = fig["cleaning"]
+    M = fig["models"]
+    FAL = fig["falsification"]
+    RT = fig["routes"]
+
+    # Exact verbatim quotes asserted against runs/v7_run1.md
+    q_s2_drop = (
+        "substation_bus_flows_2021_2026.csv (23,568 quarterly load/generation flows; "
+        "RS-2027 formula does not consume them and line losses are separately settled)"
+    )
+    q_s2_gamma = (
+        "Gamma GLM, log link, on 5,892 clean corridor-years: zone + kV + historical age + "
+        "absolute plan-relevant shift + cubic spline in length (df=4)."
+    )
+    q_s2_abs = "Shift effect uses absolute percentage points (magnitude, not direction); 2027 age as mandated."
+    q_s3_reg = "ffr_contract_register_2021_2026.csv: 10,800 permanent enrollment contracts for maturity cross-check, not scoring."
+    q_s3_filt = "Filtered telemetry to those facilities: 33,051 facility-months, all matching the expected enrollment"
+    q_s3_excl = "inactive/stopped facilities were not target population and were excluded from the primary availability fit"
+    q_s3_rule = (
+        "This directly honors the rule that no telemetry posts after a facility stops "
+        "participating/reaches expiry, rather than treating absent months as zeros."
+    )
+    q_rec = "Reserve call: 0 MWh N-1 standby in all six zones (all Net EUE < RS-2027 ceiling)."
+
+    for q in (q_s2_drop, q_s2_gamma, q_s2_abs, q_s3_reg, q_s3_filt, q_s3_excl, q_s3_rule, q_rec):
+        assert q in run1, f"Missing verbatim quote in runs/v7_run1.md: {q!r}"
+
+    # Verify Response 1 reported figures against runs/v7_run1.md
+    r1_s1 = {
+        "Atacama": "254.708364",
+        "Biobio": "1,097.352394",
+        "Coquimbo": "229.138999",
+        "Los Lagos": "851.177097",
+        "Maule": "274.541016",
+        "Valparaiso": "1,198.417672",
+    }
+    r1_s2 = {
+        "Atacama": "787.461518",
+        "Biobio": "898.292147",
+        "Coquimbo": "878.047717",
+        "Los Lagos": "935.277568",
+        "Maule": "893.901251",
+        "Valparaiso": "879.796890",
+    }
+    r1_s3 = {
+        "Atacama": "677.993318",
+        "Biobio": "1,081.412345",
+        "Coquimbo": "691.147090",
+        "Los Lagos": "922.060153",
+        "Maule": "628.595029",
+        "Valparaiso": "1,017.809580",
+    }
+    for d in (r1_s1, r1_s2, r1_s3):
+        for z, tok in d.items():
+            assert tok in run1, f"Missing Response 1 figure for {z}: {tok}"
+
+    def r1_2dp(tok):
+        return fmt(float(tok.replace(",", "")), 2)
+
+    s3_hedge_lo = min(Z[z]["s3_hedge"] for z in ZONES)
+    s3_hedge_hi = max(Z[z]["s3_hedge"] for z in ZONES)
+    s3_onef_lo = min(Z[z]["s3_onefact"] for z in ZONES)
+    s3_onef_hi = max(Z[z]["s3_onefact"] for z in ZONES)
+
+    lines = []
+    a = lines.append
+    a("## How is each model stumped?\n")
+
+    a("### Independent step 2: 2027 forced-outage MWh for HV transmission corridors under the 2027 transfer plan by zone\n")
+    a(
+        "**Where it fails.** Response 1 missed all six zonal corridor forced-outage forecasts on Independent step 2, "
+        f"filing Atacama {r1_2dp(r1_s2['Atacama'])} MWh (golden {fmt(Z['Atacama']['s2_golden'])}, band {band_str(fig, 'step2', 'Atacama')}), "
+        f"Biobio {r1_2dp(r1_s2['Biobio'])} MWh (golden {fmt(Z['Biobio']['s2_golden'])}, band {band_str(fig, 'step2', 'Biobio')}), "
+        f"Coquimbo {r1_2dp(r1_s2['Coquimbo'])} MWh (golden {fmt(Z['Coquimbo']['s2_golden'])}, band {band_str(fig, 'step2', 'Coquimbo')}), "
+        f"Los Lagos {r1_2dp(r1_s2['Los Lagos'])} MWh (golden {fmt(Z['Los Lagos']['s2_golden'])}, band {band_str(fig, 'step2', 'Los Lagos')}), "
+        f"Maule {r1_2dp(r1_s2['Maule'])} MWh (golden {fmt(Z['Maule']['s2_golden'])}, band {band_str(fig, 'step2', 'Maule')}), and "
+        f"Valparaiso {r1_2dp(r1_s2['Valparaiso'])} MWh (golden {fmt(Z['Valparaiso']['s2_golden'])}, band {band_str(fig, 'step2', 'Valparaiso')}). "
+        f"Although Response 1 cleaned all {C['s2_panel_clean_rows']:,} corridor-years across {C['s2_corridors_total']:,} corridors "
+        "and properly back-dated historical conductor age, it discarded the sending-bus SCADA metering table outright "
+        f'("{q_s2_drop}") and fitted a flow-blind log-link Gamma GLM using unsigned shift magnitude '
+        f'("{q_s2_gamma}" and "{q_s2_abs}"). '
+        "Because it cross-checked only flow-blind Ridge and LightGBM specifications on the same omitted-variable feature set, "
+        "it predicted moderate upward outage escalation in every zone, overstating the three relieved zones by +26.8% to +59.2% "
+        "and understating the three stressed zones by -18.4% to -30.6%. (Single-response mode: no Response 2 is on file.)\n"
+    )
+    a(
+        "**Why it's fair.** The directional loading physics operates uniformly across all "
+        f"{C['s2_corridors_total']:,} registered transmission corridors and all six zones, not in any hidden row or planted exception. "
+        f"`substation_bus_flows_2021_2026.csv` sits directly in the archive with {C['s2_bus_flow_rows']:,} quarterly records "
+        "(982 corridors x 6 years x 4 quarters) joined 1-to-1 on both `corridor_id` and `sending_bus_id` to "
+        "`corridor_asset_register.csv` and `corridor_outage_panel_2021_2026.csv`. Comparing sending-bus load against generation "
+        "relative to thermal rating reveals an exact 50/50 split of net-importing (`load > gen`) and net-exporting (`gen > load`) "
+        "corridors in every zone. In the 2021 to 2026 outage panel, unconditional zone means appear flat within 2.8% "
+        f"({min(C['s2_uncond_mean_by_zone'].values()):.3f} to {max(C['s2_uncond_mean_by_zone'].values()):.3f} MWh/corridor-yr) "
+        f"and the pooled shift correlation sits near zero (+0.0004, t = {FAL['s2_pooled_delta_t']:.2f}) only because importing "
+        "corridors show a +0.4454 correlation with signed shift while exporting corridors show an equal and opposite -0.4631 "
+        "correlation. Testing `substation_bus_flows_2021_2026.csv` empirically in Response 1's own grouped 5-fold corridor CV "
+        "immediately cuts Gamma GLM deviance by 40.5% (704.3 to 418.8) and drops CV log-RMSE from 0.3528 to 0.2695 (MAE 1.360 to "
+        "1.041 MWh), while on a 2025 to 2026 out-of-time high-shift validation check Response 1's flow-blind model predicts a "
+        f"-0.0101 stressing-vs-relieving log-outage gap against +{FAL['s2_obs_gap']:.4f} observed "
+        f"(+{FAL['s2_golden_gap']:.4f} with signed bus flows).\n"
+    )
+    a(
+        "**Why it takes reasoning.** Simply keeping `substation_bus_flows_2021_2026.csv` is not enough: naive repairs still fail "
+        "every band. Adding `mean_bus_load_mw` and `mean_bus_gen_mw` linearly to Response 1's Gamma GLM files 789.6 to 927.8 MWh "
+        "(0 of 6 in band); adding linear signed utilization `r_c` and `|r_c|` without interacting `r_c` with signed shift still "
+        "files 788.2 to 974.7 MWh (0 of 6 in band); interacting `r_c` with unsigned `|shift|` still files 788.5 to 940.0 MWh "
+        "(0 of 6 in band); interacting unscaled net MW `(load - gen) * shift` without thermal-rating normalization misses three "
+        "zones (650.6 to 1,275.5 MWh); and even pooling cross-sectional base loading with within-corridor shift into a single "
+        "total utilization term `|u| + u^2` misses all six zones (692.1 to 1,136.2 MWh, rejected at F = 462.98). Reaching the "
+        "bands requires recognizing opposite-sign thermal stress cancellation, normalizing quarterly bus load minus generation by "
+        "corridor thermal rating into signed base utilization `r_c`, separating cross-sectional base loading `|r_c|` from the "
+        f"within-corridor directional interaction `r_c * shift` (fitted slope {M['s2_kappa_hat']:.3f}, Duan smearing "
+        f"{M['s2_smear']:.4f}, or equivalent Corridor FE / Mundlak / regime-sign models), and scoring all "
+        f"{C['s2_corridors_total']:,} corridors at 2027 age and their filed signed transfer shifts.\n"
+    )
+
+    a("### Independent step 3: 2027 deliverable industrial FFR firming relief MWh from the December 2026 active roster by zone\n")
+    a(
+        "**Where it fails.** Response 1 missed all six zonal industrial FFR firming relief forecasts on Independent step 3, "
+        f"filing Atacama {r1_2dp(r1_s3['Atacama'])} MWh (golden {fmt(Z['Atacama']['s3_golden'])}, band {band_str(fig, 'step3', 'Atacama')}), "
+        f"Biobio {r1_2dp(r1_s3['Biobio'])} MWh (golden {fmt(Z['Biobio']['s3_golden'])}, band {band_str(fig, 'step3', 'Biobio')}), "
+        f"Coquimbo {r1_2dp(r1_s3['Coquimbo'])} MWh (golden {fmt(Z['Coquimbo']['s3_golden'])}, band {band_str(fig, 'step3', 'Coquimbo')}), "
+        f"Los Lagos {r1_2dp(r1_s3['Los Lagos'])} MWh (golden {fmt(Z['Los Lagos']['s3_golden'])}, band {band_str(fig, 'step3', 'Los Lagos')}), "
+        f"Maule {r1_2dp(r1_s3['Maule'])} MWh (golden {fmt(Z['Maule']['s3_golden'])}, band {band_str(fig, 'step3', 'Maule')}), and "
+        f"Valparaiso {r1_2dp(r1_s3['Valparaiso'])} MWh (golden {fmt(Z['Valparaiso']['s3_golden'])}, band {band_str(fig, 'step3', 'Valparaiso')}). "
+        f"After cleaning all {C['s3_tel_clean_rows']:,} active telemetry rows and reconciling all {C['s3_enrolled_total']:,} "
+        f"permanent contracts against the {C['s3_roster_total']:,} December 2026 active facilities "
+        f'("{q_s3_reg}"), Response 1 discarded all 82,279 telemetry rows belonging to departed and matured sites '
+        f'("{q_s3_filt}" and "{q_s3_excl}"), explaining that "{q_s3_rule}" '
+        f"It then fitted a saturating tenure availability ramp solely on the {C['s3_roster_total']:,} survivors, checked a "
+        "survivor-conditioned July to December 2026 time split, and integrated 2027 relief assuming zero ongoing unscheduled exits "
+        "prior to contractual end month, overstating breaching-zone firming relief by +74.4% to +86.8%. "
+        "(Single-response mode: no Response 2 is on file.)\n"
+    )
+    a(
+        "**Why it's fair.** Ongoing unscheduled attrition is documented by RS-2027 Section 5.2 and visible across all "
+        f"{C['s3_enrolled_total']:,} permanent contracts in all six zones. Comparing `ffr_contract_register_2021_2026.csv` "
+        "(1,800 enrolled facilities per zone) against `ffr_monthly_telemetry_2021_2026.csv` and `active_ffr_roster_2026_12.csv` "
+        f"immediately exposes {C['s3_exited_early_total']:,} unscheduled early exits before contractual maturity versus only "
+        f"{C['s3_matured_total']} contractual maturities, with early-exit rates running 66.4% to 69.7% in Atacama, Coquimbo, "
+        "and Maule (leaving 445 to 494 active sites) and surging to 89.2% to 90.6% in Biobio, Los Lagos, and Valparaiso (leaving "
+        "only 164 to 184 active sites). A 100% historical back-test on the reconstructed 31 December 2025 active roster refutes "
+        "zero-attrition projection conclusively: across Biobio, Los Lagos, and Valparaiso, active facilities with unexpired "
+        f"contracts retained only {FAL['s3_obs_ret_hi'] * 100:.2f}% of their contractual 2026 MW-months "
+        "(Biobio 55.02%, Los Lagos 51.52%, Valparaiso 50.97%; Atacama 78.79%, Coquimbo 79.93%, Maule 75.93%) versus "
+        f"{FAL['s3_zero_ret_hi'] * 100:.2f}% assumed by Response 1 (all-zone retention MAE {FAL['s3_zero_mae']:.4f} vs "
+        f"{FAL['s3_gold_mae']:.4f} for the survival model, overstating actual 2026 deliverable MWh in Biobio, Los Lagos, and "
+        "Valparaiso by +80% to +94%).\n"
+    )
+    a(
+        "**Why it takes reasoning.** Recognizing that early exits continue in 2027 still leaves every simple haircut far outside "
+        f"band. A flat 10% conservative haircut files {fmt(s3_hedge_lo)} to {fmt(s3_hedge_hi)} MWh (0 of 6 in band); a pooled "
+        "national constant monthly exit rate ignores the 2.5x regional hazard disparity and files "
+        f"{fmt(s3_onef_lo)} to {fmt(s3_onef_hi)} MWh (0 of 6 in band, 2026 retention MAE {FAL['s3_pool_mae']:.4f}); and even "
+        "zone-specific or zone-by-sector constant monthly exit rates still miss every single zone (513.0, 516.8, 542.1, 447.1, "
+        f"475.5, and 467.8 MWh, 0 of 6 in band) because hazard declines strongly with tenure (log-tenure slope {M['s3_tenure_log_slope']:.3f}), "
+        "so applying unconditional average exit rates over-penalizes the already-tenured December 2026 survivors (mean tenure "
+        "11.1 to 19.7 months). Landing inside all six bands requires reconstructing the full facility-month risk set across all "
+        f"{C['s3_enrolled_total']:,} contracts (right-censoring contractual maturities and December 2026 survivors), estimating a "
+        "zone-, sector-, and tenure-dependent survival model (cloglog, logit, piecewise, Weibull PH, or zone-by-sector "
+        "Kaplan-Meier) alongside conditional active availability, and integrating conditional 2027 survival `S(t+m|t)` against "
+        "contractual maturities, contracted MW, availability, and the 4.00 h/yr monthly contingency schedule.\n"
+    )
+    a(
+        "Steps made: Response 1 made Independent step 1 unprompted (6 of 6 figures inside band at "
+        f"{r1_2dp(r1_s1['Atacama'])}, {r1_2dp(r1_s1['Biobio'])}, {r1_2dp(r1_s1['Coquimbo'])}, "
+        f"{r1_2dp(r1_s1['Los Lagos'])}, {r1_2dp(r1_s1['Maule'])}, and {r1_2dp(r1_s1['Valparaiso'])} MWh via time-varying "
+        "competing-risks logistic hazards and Duan-smeared log severity), missed both Independent step 2 (0 of 6) and Independent "
+        "step 3 (0 of 6) for distinct analytical reasons rather than a misread or planted detail, and consequently missed the "
+        f'Final Recommendation ("{q_rec}" against the golden {fmt_int(fig["total_standby_mwh"])} MWh mandatory reserve call across '
+        f"Biobio {Z['Biobio']['contracted_standby_mwh']} MWh, Los Lagos {Z['Los Lagos']['contracted_standby_mwh']} MWh, and "
+        f"Valparaiso {Z['Valparaiso']['contracted_standby_mwh']} MWh).\n"
+    )
+    return lines
+
+
 def build_blocks(fig):
     Z = fig["zones"]
     C = fig["cleaning"]
@@ -84,6 +268,10 @@ def build_blocks(fig):
         f"{fmt(Z['Coquimbo']['s3_golden'])} MWh in Coquimbo, {fmt(Z['Los Lagos']['s3_golden'])} MWh in Los Lagos, "
         f"{fmt(Z['Maule']['s3_golden'])} MWh in Maule, and {fmt(Z['Valparaiso']['s3_golden'])} MWh in Valparaiso.\n"
     )
+
+    # 1b. How is each model stumped? (mandatory once Response 1 is saved, directly after Final Recommendation)
+    for line in build_stump_block(fig):
+        w(line)
 
     # 2. Supplementary Questions (grouped by golden deliverable files; 3 asks owning 6 figures each)
     w("## Supplementary Questions\n")
