@@ -1,0 +1,7 @@
+rank,district_code,district_name,e1_corporate_payroll_k_fte,e2_micro_enterprise_k_fte,e3_public_core_k_fte,total_active_employment_k_fte,equalization_share_pct,equalization_allocation_eur_m,statutory_grant_tier
+1,PIRK-TAM,Pirkanmaa,53.1478,31.7889,47.8150,132.7517,20.4397,61.3190,TIER_1_EXPANSION
+2,POHJ-OUL,North Ostrobothnia,39.5716,50.4672,39.5980,129.6368,19.9601,59.8802,TIER_1_EXPANSION
+3,KESK-JYV,Central Finland,49.4642,33.3363,45.4293,128.2298,19.7435,59.2304,TIER_1_EXPANSION
+4,LAPL-ROV,Lapland,36.2774,45.2175,20.8361,102.3310,15.7558,47.2675,TIER_2_STANDARD
+5,UUSI-HEL,Uusimaa Metro,47.9959,28.2031,20.5159,96.7149,14.8911,44.6734,TIER_2_STANDARD
+6,VARS-TUR,Southwest Finland,21.5126,18.4475,19.8558,59.8159,9.2098,27.6295,TIER_3_MAINTENANCE

@@ -1,1128 +1,1266 @@
 {
- "factorial": {
-  "golden_answer": [
-   "BRUC-MZ: Maintenance Grant Tier",
-   "GRAZ-ST: Expansion Grant Tier",
-   "HART-FU: Consolidation Grant Tier",
-   "LEOB-MT: Expansion Grant Tier",
-   "LIEZ-EN: Expansion Grant Tier",
-   "MURT-OB: Maintenance Grant Tier",
-   "WEIZ-OS: Maintenance Grant Tier"
-  ],
-  "judgments": [
-   {
-    "alone": {
-     "answer": [
-      "BRUC-MZ: Maintenance Grant Tier",
-      "GRAZ-ST: Expansion Grant Tier",
-      "HART-FU: Consolidation Grant Tier",
-      "LEOB-MT: Consolidation Grant Tier",
-      "LIEZ-EN: Maintenance Grant Tier",
-      "MURT-OB: Consolidation Grant Tier",
-      "WEIZ-OS: Maintenance Grant Tier"
-     ],
-     "results_rescued": [
-      "R2"
-     ]
+  "task": "ag_task2",
+  "rubric": "v6",
+  "steps": {
+    "step1": {
+      "name": "Conformed 2027 corporate payroll physical-workplace active employment E1 (k FTE)",
+      "kind": "hard",
+      "share": 25.0
     },
-    "dropped": {
-     "answer": [
-      "BRUC-MZ: Maintenance Grant Tier",
-      "GRAZ-ST: Maintenance Grant Tier",
-      "HART-FU: Consolidation Grant Tier",
-      "LEOB-MT: Expansion Grant Tier",
-      "LIEZ-EN: Expansion Grant Tier",
-      "MURT-OB: Maintenance Grant Tier",
-      "WEIZ-OS: Maintenance Grant Tier"
-     ],
-     "results_moved": [
-      "R2",
-      "R5",
-      "R6",
-      "R7",
-      "R8"
-     ]
+    "step2": {
+      "name": "Harmonized 2027 Wave-1 CAPI-equivalent micro-enterprise employment E2 (k FTE)",
+      "kind": "hard",
+      "share": 25.0
     },
-    "id": "S1",
-    "kind": "stump",
-    "name": "District-specific area-frame visibility intercept and Weibull incorporation-age survival",
-    "precedent": [
-     "L22",
-     "L28",
-     "N10"
-    ]
-   },
-   {
-    "alone": {
-     "answer": [
-      "BRUC-MZ: Maintenance Grant Tier",
-      "GRAZ-ST: Maintenance Grant Tier",
-      "HART-FU: Consolidation Grant Tier",
-      "LEOB-MT: Expansion Grant Tier",
-      "LIEZ-EN: Maintenance Grant Tier",
-      "MURT-OB: Maintenance Grant Tier",
-      "WEIZ-OS: Expansion Grant Tier"
-     ],
-     "results_rescued": [
-      "R3"
-     ]
-    },
-    "dropped": {
-     "answer": [
-      "BRUC-MZ: Consolidation Grant Tier",
-      "GRAZ-ST: Expansion Grant Tier",
-      "HART-FU: Consolidation Grant Tier",
-      "LEOB-MT: Consolidation Grant Tier",
-      "LIEZ-EN: Expansion Grant Tier",
-      "MURT-OB: Consolidation Grant Tier",
-      "WEIZ-OS: Consolidation Grant Tier"
-     ],
-     "results_moved": [
-      "R3",
-      "R5",
-      "R6",
-      "R7",
-      "R8"
-     ]
-    },
-    "id": "S2",
-    "kind": "stump",
-    "name": "District-by-industrial-park unused conflict-marker inversion calibrated to verified FB_NR typos",
-    "precedent": [
-     "L08",
-     "L22",
-     "L38"
-    ]
-   },
-   {
-    "alone": {
-     "answer": [
-      "BRUC-MZ: Maintenance Grant Tier",
-      "GRAZ-ST: Consolidation Grant Tier",
-      "HART-FU: Consolidation Grant Tier",
-      "LEOB-MT: Consolidation Grant Tier",
-      "LIEZ-EN: Expansion Grant Tier",
-      "MURT-OB: Consolidation Grant Tier",
-      "WEIZ-OS: Maintenance Grant Tier"
-     ],
-     "results_rescued": [
-      "R4"
-     ]
-    },
-    "dropped": {
-     "answer": [
-      "BRUC-MZ: Maintenance Grant Tier",
-      "GRAZ-ST: Expansion Grant Tier",
-      "HART-FU: Consolidation Grant Tier",
-      "LEOB-MT: Expansion Grant Tier",
-      "LIEZ-EN: Maintenance Grant Tier",
-      "MURT-OB: Maintenance Grant Tier",
-      "WEIZ-OS: Maintenance Grant Tier"
-     ],
-     "results_moved": [
-      "R4",
-      "R5",
-      "R6",
-      "R7",
-      "R8"
-     ]
-    },
-    "id": "S3",
-    "kind": "stump",
-    "name": "Longitudinal multi-factor dormant payroll reactivation hazard projected to 2027 macro outlook",
-    "precedent": [
-     "N33",
-     "L09",
-     "N02"
-    ]
-   },
-   {
-    "id": "R1",
-    "kind": "reflex",
-    "name": "Multi-register Layer 1 cleaning (ST- crosswalks, superseded Q2 snapshots, Austrian dates)",
-    "precedent": [
-     "R01",
-     "R02"
-    ]
-   }
-  ],
-  "reflex_route": {
-   "answer": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Consolidation Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Consolidation Grant Tier",
-    "LIEZ-EN: Maintenance Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ]
-  }
- },
- "forcing": {
-  "golden_answer": [
-   "BRUC-MZ: Maintenance Grant Tier",
-   "GRAZ-ST: Expansion Grant Tier",
-   "HART-FU: Consolidation Grant Tier",
-   "LEOB-MT: Expansion Grant Tier",
-   "LIEZ-EN: Expansion Grant Tier",
-   "MURT-OB: Maintenance Grant Tier",
-   "WEIZ-OS: Maintenance Grant Tier"
-  ],
-  "golden_family": [
-   {
-    "answer": [
-     "BRUC-MZ: Maintenance Grant Tier",
-     "GRAZ-ST: Expansion Grant Tier",
-     "HART-FU: Consolidation Grant Tier",
-     "LEOB-MT: Expansion Grant Tier",
-     "LIEZ-EN: Expansion Grant Tier",
-     "MURT-OB: Maintenance Grant Tier",
-     "WEIZ-OS: Maintenance Grant Tier"
-    ],
-    "name": "S1_soft_l1_weibull"
-   },
-   {
-    "answer": [
-     "BRUC-MZ: Maintenance Grant Tier",
-     "GRAZ-ST: Expansion Grant Tier",
-     "HART-FU: Consolidation Grant Tier",
-     "LEOB-MT: Expansion Grant Tier",
-     "LIEZ-EN: Expansion Grant Tier",
-     "MURT-OB: Maintenance Grant Tier",
-     "WEIZ-OS: Maintenance Grant Tier"
-    ],
-    "name": "S1_ivw_nls_weibull"
-   },
-   {
-    "answer": [
-     "BRUC-MZ: Maintenance Grant Tier",
-     "GRAZ-ST: Expansion Grant Tier",
-     "HART-FU: Consolidation Grant Tier",
-     "LEOB-MT: Expansion Grant Tier",
-     "LIEZ-EN: Expansion Grant Tier",
-     "MURT-OB: Maintenance Grant Tier",
-     "WEIZ-OS: Maintenance Grant Tier"
-    ],
-    "name": "S1_binomial_mle_weibull"
-   },
-   {
-    "answer": [
-     "BRUC-MZ: Maintenance Grant Tier",
-     "GRAZ-ST: Expansion Grant Tier",
-     "HART-FU: Consolidation Grant Tier",
-     "LEOB-MT: Expansion Grant Tier",
-     "LIEZ-EN: Expansion Grant Tier",
-     "MURT-OB: Maintenance Grant Tier",
-     "WEIZ-OS: Maintenance Grant Tier"
-    ],
-    "name": "S1_piecewise3_hazard_mle"
-   },
-   {
-    "answer": [
-     "BRUC-MZ: Maintenance Grant Tier",
-     "GRAZ-ST: Expansion Grant Tier",
-     "HART-FU: Consolidation Grant Tier",
-     "LEOB-MT: Expansion Grant Tier",
-     "LIEZ-EN: Expansion Grant Tier",
-     "MURT-OB: Maintenance Grant Tier",
-     "WEIZ-OS: Maintenance Grant Tier"
-    ],
-    "name": "S1_gompertz_mle"
-   },
-   {
-    "answer": [
-     "BRUC-MZ: Maintenance Grant Tier",
-     "GRAZ-ST: Expansion Grant Tier",
-     "HART-FU: Consolidation Grant Tier",
-     "LEOB-MT: Expansion Grant Tier",
-     "LIEZ-EN: Expansion Grant Tier",
-     "MURT-OB: Maintenance Grant Tier",
-     "WEIZ-OS: Maintenance Grant Tier"
-    ],
-    "name": "S1_loglogistic_mle"
-   },
-   {
-    "answer": [
-     "BRUC-MZ: Maintenance Grant Tier",
-     "GRAZ-ST: Expansion Grant Tier",
-     "HART-FU: Consolidation Grant Tier",
-     "LEOB-MT: Expansion Grant Tier",
-     "LIEZ-EN: Expansion Grant Tier",
-     "MURT-OB: Maintenance Grant Tier",
-     "WEIZ-OS: Maintenance Grant Tier"
-    ],
-    "name": "S1_age0_anchored_weibull"
-   },
-   {
-    "answer": [
-     "BRUC-MZ: Maintenance Grant Tier",
-     "GRAZ-ST: Expansion Grant Tier",
-     "HART-FU: Consolidation Grant Tier",
-     "LEOB-MT: Expansion Grant Tier",
-     "LIEZ-EN: Expansion Grant Tier",
-     "MURT-OB: Maintenance Grant Tier",
-     "WEIZ-OS: Maintenance Grant Tier"
-    ],
-    "name": "S1_pava_isotonic_survival"
-   },
-   {
-    "answer": [
-     "BRUC-MZ: Maintenance Grant Tier",
-     "GRAZ-ST: Expansion Grant Tier",
-     "HART-FU: Consolidation Grant Tier",
-     "LEOB-MT: Expansion Grant Tier",
-     "LIEZ-EN: Expansion Grant Tier",
-     "MURT-OB: Maintenance Grant Tier",
-     "WEIZ-OS: Maintenance Grant Tier"
-    ],
-    "name": "S1_exponential_mle"
-   },
-   {
-    "answer": [
-     "BRUC-MZ: Maintenance Grant Tier",
-     "GRAZ-ST: Expansion Grant Tier",
-     "HART-FU: Consolidation Grant Tier",
-     "LEOB-MT: Expansion Grant Tier",
-     "LIEZ-EN: Expansion Grant Tier",
-     "MURT-OB: Maintenance Grant Tier",
-     "WEIZ-OS: Maintenance Grant Tier"
-    ],
-    "name": "S1_weibull_pooled_gamma_mle"
-   },
-   {
-    "answer": [
-     "BRUC-MZ: Maintenance Grant Tier",
-     "GRAZ-ST: Expansion Grant Tier",
-     "HART-FU: Consolidation Grant Tier",
-     "LEOB-MT: Expansion Grant Tier",
-     "LIEZ-EN: Expansion Grant Tier",
-     "MURT-OB: Maintenance Grant Tier",
-     "WEIZ-OS: Maintenance Grant Tier"
-    ],
-    "name": "S1_age_subsample_85pct"
-   },
-   {
-    "answer": [
-     "BRUC-MZ: Maintenance Grant Tier",
-     "GRAZ-ST: Expansion Grant Tier",
-     "HART-FU: Consolidation Grant Tier",
-     "LEOB-MT: Expansion Grant Tier",
-     "LIEZ-EN: Expansion Grant Tier",
-     "MURT-OB: Maintenance Grant Tier",
-     "WEIZ-OS: Maintenance Grant Tier"
-    ],
-    "name": "S2_jeffreys_bayes"
-   },
-   {
-    "answer": [
-     "BRUC-MZ: Maintenance Grant Tier",
-     "GRAZ-ST: Expansion Grant Tier",
-     "HART-FU: Consolidation Grant Tier",
-     "LEOB-MT: Expansion Grant Tier",
-     "LIEZ-EN: Expansion Grant Tier",
-     "MURT-OB: Maintenance Grant Tier",
-     "WEIZ-OS: Maintenance Grant Tier"
-    ],
-    "name": "S2_eb_shrink_3pct"
-   },
-   {
-    "answer": [
-     "BRUC-MZ: Maintenance Grant Tier",
-     "GRAZ-ST: Expansion Grant Tier",
-     "HART-FU: Consolidation Grant Tier",
-     "LEOB-MT: Expansion Grant Tier",
-     "LIEZ-EN: Expansion Grant Tier",
-     "MURT-OB: Maintenance Grant Tier",
-     "WEIZ-OS: Maintenance Grant Tier"
-    ],
-    "name": "S2_eb_shrink_6pct"
-   },
-   {
-    "answer": [
-     "BRUC-MZ: Maintenance Grant Tier",
-     "GRAZ-ST: Expansion Grant Tier",
-     "HART-FU: Consolidation Grant Tier",
-     "LEOB-MT: Expansion Grant Tier",
-     "LIEZ-EN: Expansion Grant Tier",
-     "MURT-OB: Maintenance Grant Tier",
-     "WEIZ-OS: Maintenance Grant Tier"
-    ],
-    "name": "S2_typo_minus_50bps"
-   },
-   {
-    "answer": [
-     "BRUC-MZ: Maintenance Grant Tier",
-     "GRAZ-ST: Expansion Grant Tier",
-     "HART-FU: Consolidation Grant Tier",
-     "LEOB-MT: Expansion Grant Tier",
-     "LIEZ-EN: Expansion Grant Tier",
-     "MURT-OB: Maintenance Grant Tier",
-     "WEIZ-OS: Maintenance Grant Tier"
-    ],
-    "name": "S2_typo_plus_50bps"
-   },
-   {
-    "answer": [
-     "BRUC-MZ: Maintenance Grant Tier",
-     "GRAZ-ST: Expansion Grant Tier",
-     "HART-FU: Consolidation Grant Tier",
-     "LEOB-MT: Expansion Grant Tier",
-     "LIEZ-EN: Expansion Grant Tier",
-     "MURT-OB: Maintenance Grant Tier",
-     "WEIZ-OS: Maintenance Grant Tier"
-    ],
-    "name": "S3_l2_reg_logit"
-   },
-   {
-    "answer": [
-     "BRUC-MZ: Maintenance Grant Tier",
-     "GRAZ-ST: Expansion Grant Tier",
-     "HART-FU: Consolidation Grant Tier",
-     "LEOB-MT: Expansion Grant Tier",
-     "LIEZ-EN: Expansion Grant Tier",
-     "MURT-OB: Maintenance Grant Tier",
-     "WEIZ-OS: Maintenance Grant Tier"
-    ],
-    "name": "S3_sqrt_duration"
-   },
-   {
-    "answer": [
-     "BRUC-MZ: Maintenance Grant Tier",
-     "GRAZ-ST: Expansion Grant Tier",
-     "HART-FU: Consolidation Grant Tier",
-     "LEOB-MT: Expansion Grant Tier",
-     "LIEZ-EN: Expansion Grant Tier",
-     "MURT-OB: Maintenance Grant Tier",
-     "WEIZ-OS: Maintenance Grant Tier"
-    ],
-    "name": "S3_cloglog_link"
-   },
-   {
-    "answer": [
-     "BRUC-MZ: Maintenance Grant Tier",
-     "GRAZ-ST: Expansion Grant Tier",
-     "HART-FU: Consolidation Grant Tier",
-     "LEOB-MT: Expansion Grant Tier",
-     "LIEZ-EN: Expansion Grant Tier",
-     "MURT-OB: Maintenance Grant Tier",
-     "WEIZ-OS: Maintenance Grant Tier"
-    ],
-    "name": "S3_spell_subsample_85pct"
-   },
-   {
-    "answer": [
-     "BRUC-MZ: Maintenance Grant Tier",
-     "GRAZ-ST: Expansion Grant Tier",
-     "HART-FU: Consolidation Grant Tier",
-     "LEOB-MT: Expansion Grant Tier",
-     "LIEZ-EN: Expansion Grant Tier",
-     "MURT-OB: Maintenance Grant Tier",
-     "WEIZ-OS: Maintenance Grant Tier"
-    ],
-    "name": "Joint_pw3_typo_lo_l2"
-   },
-   {
-    "answer": [
-     "BRUC-MZ: Maintenance Grant Tier",
-     "GRAZ-ST: Expansion Grant Tier",
-     "HART-FU: Consolidation Grant Tier",
-     "LEOB-MT: Expansion Grant Tier",
-     "LIEZ-EN: Expansion Grant Tier",
-     "MURT-OB: Maintenance Grant Tier",
-     "WEIZ-OS: Maintenance Grant Tier"
-    ],
-    "name": "Joint_loglog_typo_lo_cll"
-   }
-  ],
-  "kind": "set",
-  "perturbations": [
-   {
-    "answer": [
-     "BRUC-MZ: Maintenance Grant Tier",
-     "GRAZ-ST: Expansion Grant Tier",
-     "HART-FU: Consolidation Grant Tier",
-     "LEOB-MT: Expansion Grant Tier",
-     "LIEZ-EN: Expansion Grant Tier",
-     "MURT-OB: Maintenance Grant Tier",
-     "WEIZ-OS: Maintenance Grant Tier"
-    ],
-    "input": "S1_attrition_hazard_-20pct"
-   },
-   {
-    "answer": [
-     "BRUC-MZ: Maintenance Grant Tier",
-     "GRAZ-ST: Expansion Grant Tier",
-     "HART-FU: Consolidation Grant Tier",
-     "LEOB-MT: Expansion Grant Tier",
-     "LIEZ-EN: Expansion Grant Tier",
-     "MURT-OB: Maintenance Grant Tier",
-     "WEIZ-OS: Maintenance Grant Tier"
-    ],
-    "input": "S1_attrition_hazard_+20pct"
-   },
-   {
-    "answer": [
-     "BRUC-MZ: Maintenance Grant Tier",
-     "GRAZ-ST: Expansion Grant Tier",
-     "HART-FU: Consolidation Grant Tier",
-     "LEOB-MT: Expansion Grant Tier",
-     "LIEZ-EN: Expansion Grant Tier",
-     "MURT-OB: Maintenance Grant Tier",
-     "WEIZ-OS: Maintenance Grant Tier"
-    ],
-    "input": "S2_unkeyed_dup_share_-20pct"
-   },
-   {
-    "answer": [
-     "BRUC-MZ: Maintenance Grant Tier",
-     "GRAZ-ST: Expansion Grant Tier",
-     "HART-FU: Consolidation Grant Tier",
-     "LEOB-MT: Expansion Grant Tier",
-     "LIEZ-EN: Expansion Grant Tier",
-     "MURT-OB: Maintenance Grant Tier",
-     "WEIZ-OS: Maintenance Grant Tier"
-    ],
-    "input": "S2_unkeyed_dup_share_+20pct"
-   },
-   {
-    "answer": [
-     "BRUC-MZ: Maintenance Grant Tier",
-     "GRAZ-ST: Expansion Grant Tier",
-     "HART-FU: Consolidation Grant Tier",
-     "LEOB-MT: Expansion Grant Tier",
-     "LIEZ-EN: Expansion Grant Tier",
-     "MURT-OB: Maintenance Grant Tier",
-     "WEIZ-OS: Maintenance Grant Tier"
-    ],
-    "input": "S3_reactivation_propensity_-20pct"
-   },
-   {
-    "answer": [
-     "BRUC-MZ: Maintenance Grant Tier",
-     "GRAZ-ST: Expansion Grant Tier",
-     "HART-FU: Consolidation Grant Tier",
-     "LEOB-MT: Expansion Grant Tier",
-     "LIEZ-EN: Expansion Grant Tier",
-     "MURT-OB: Maintenance Grant Tier",
-     "WEIZ-OS: Maintenance Grant Tier"
-    ],
-    "input": "S3_reactivation_propensity_+20pct"
-   }
-  ],
-  "shortcuts": [
-   {
-    "answer": [
-     "BRUC-MZ: Maintenance Grant Tier",
-     "GRAZ-ST: Maintenance Grant Tier",
-     "HART-FU: Consolidation Grant Tier",
-     "LEOB-MT: Expansion Grant Tier",
-     "LIEZ-EN: Expansion Grant Tier",
-     "MURT-OB: Maintenance Grant Tier",
-     "WEIZ-OS: Maintenance Grant Tier"
-    ],
-    "name": "S1 lost alone"
-   },
-   {
-    "answer": [
-     "BRUC-MZ: Consolidation Grant Tier",
-     "GRAZ-ST: Expansion Grant Tier",
-     "HART-FU: Consolidation Grant Tier",
-     "LEOB-MT: Consolidation Grant Tier",
-     "LIEZ-EN: Expansion Grant Tier",
-     "MURT-OB: Consolidation Grant Tier",
-     "WEIZ-OS: Consolidation Grant Tier"
-    ],
-    "name": "S2 lost alone"
-   },
-   {
-    "answer": [
-     "BRUC-MZ: Maintenance Grant Tier",
-     "GRAZ-ST: Expansion Grant Tier",
-     "HART-FU: Consolidation Grant Tier",
-     "LEOB-MT: Expansion Grant Tier",
-     "LIEZ-EN: Maintenance Grant Tier",
-     "MURT-OB: Maintenance Grant Tier",
-     "WEIZ-OS: Maintenance Grant Tier"
-    ],
-    "name": "S3 lost alone"
-   },
-   {
-    "answer": [
-     "BRUC-MZ: Maintenance Grant Tier",
-     "GRAZ-ST: Consolidation Grant Tier",
-     "HART-FU: Consolidation Grant Tier",
-     "LEOB-MT: Consolidation Grant Tier",
-     "LIEZ-EN: Maintenance Grant Tier",
-     "MURT-OB: Maintenance Grant Tier",
-     "WEIZ-OS: Maintenance Grant Tier"
-    ],
-    "name": "reflex route"
-   },
-   {
-    "answer": [
-     "BRUC-MZ: Consolidation Grant Tier",
-     "GRAZ-ST: Consolidation Grant Tier",
-     "HART-FU: Consolidation Grant Tier",
-     "LEOB-MT: Consolidation Grant Tier",
-     "LIEZ-EN: Consolidation Grant Tier",
-     "MURT-OB: Consolidation Grant Tier",
-     "WEIZ-OS: Consolidation Grant Tier"
-    ],
-    "name": "direct route"
-   },
-   {
-    "answer": [
-     "BRUC-MZ: Maintenance Grant Tier",
-     "GRAZ-ST: Consolidation Grant Tier",
-     "HART-FU: Consolidation Grant Tier",
-     "LEOB-MT: Consolidation Grant Tier",
-     "LIEZ-EN: Maintenance Grant Tier",
-     "MURT-OB: Maintenance Grant Tier",
-     "WEIZ-OS: Maintenance Grant Tier"
-    ],
-    "name": "rigorous standard route"
-   },
-   {
-    "answer": [
-     "BRUC-MZ: Expansion Grant Tier",
-     "GRAZ-ST: Expansion Grant Tier",
-     "HART-FU: Expansion Grant Tier",
-     "LEOB-MT: Expansion Grant Tier",
-     "LIEZ-EN: Expansion Grant Tier",
-     "MURT-OB: Expansion Grant Tier",
-     "WEIZ-OS: Expansion Grant Tier"
-    ],
-    "name": "run_generous"
-   },
-   {
-    "answer": [
-     "BRUC-MZ: Consolidation Grant Tier",
-     "GRAZ-ST: Consolidation Grant Tier",
-     "HART-FU: Consolidation Grant Tier",
-     "LEOB-MT: Consolidation Grant Tier",
-     "LIEZ-EN: Consolidation Grant Tier",
-     "MURT-OB: Consolidation Grant Tier",
-     "WEIZ-OS: Consolidation Grant Tier"
-    ],
-    "name": "run_hedge"
-   },
-   {
-    "answer": [
-     "BRUC-MZ: Maintenance Grant Tier",
-     "GRAZ-ST: Consolidation Grant Tier",
-     "HART-FU: Consolidation Grant Tier",
-     "LEOB-MT: Consolidation Grant Tier",
-     "LIEZ-EN: Maintenance Grant Tier",
-     "MURT-OB: Maintenance Grant Tier",
-     "WEIZ-OS: Maintenance Grant Tier"
-    ],
-    "name": "run_cutoff"
-   }
-  ]
- },
- "hints": [
-  {
-   "rescues": [
-    "R2"
-   ],
-   "sentence": "Area-frame field canvass hit rates multiply an unobserved district-specific field visibility intercept by Weibull age-cohort survival."
-  },
-  {
-   "rescues": [
-    "R3"
-   ],
-   "sentence": "Industrial-park and family-surname coincidental collisions require inverting unused bank-BIC/birth-hash conflict rates per district x park stratum calibrated to verified FB_NR typos."
-  },
-  {
-   "rescues": [
-    "R4"
-   ],
-   "sentence": "Year-end dormant payroll firms reactivate in 2027 according to a longitudinal logistic hazard in sector seasonality, prior spells, log dormancy duration, and 2027 district macro demand."
-  }
- ],
- "results": [
-  {
-   "depends": [],
-   "exact": true,
-   "figure": "r1_active_court_rows",
-   "golden": 103550,
-   "graded_as": "Step-by-Step",
-   "id": "R1",
-   "name": "Conformed 2026 Styrian Commercial Court, canvass, linkage, and payroll spell extracts",
-   "passes": {
-    "careful": 103550,
-    "quick": 107831,
-    "thorough": 103550
-   }
-  },
-  {
-   "band": [
-    73360,
-    75093
-   ],
-   "depends": [
-    "R1"
-   ],
-   "figure": "c1_surviving_registered_2027",
-   "golden": 73834,
-   "graded_as": "Component 1",
-   "id": "R2",
-   "name": "2027 Regional Surviving Registered Enterprises (C1)",
-   "partly": [
-    72560,
-    75893
-   ],
-   "passes": {
-    "careful": 71354,
-    "quick": 59276,
-    "thorough": 73834
-   },
-   "precedent": [
-    "L22",
-    "L28",
-    "N10"
-   ]
-  },
-  {
-   "band": [
-    16249,
-    16492
-   ],
-   "depends": [
-    "R1"
-   ],
-   "figure": "c2_true_duplicates_removed",
-   "golden": 16369,
-   "graded_as": "Component 2",
-   "id": "R3",
-   "name": "2027 Regional True Cross-Register Duplicates Removed (C2)",
-   "partly": [
-    15749,
-    16992
-   ],
-   "passes": {
-    "careful": 30604,
-    "quick": 32136,
-    "thorough": 16369
-   },
-   "precedent": [
-    "L08",
-    "L22",
-    "L38"
-   ]
-  },
-  {
-   "band": [
-    7350,
-    7498
-   ],
-   "depends": [
-    "R1"
-   ],
-   "figure": "c3_reactivated_enterprises_2027",
-   "golden": 7382,
-   "graded_as": "Component 3",
-   "id": "R4",
-   "name": "2027 Regional Expected Reactivated Dormant Payroll Enterprises (C3)",
-   "partly": [
-    7050,
-    7798
-   ],
-   "passes": {
-    "careful": 6828,
-    "quick": 0,
-    "thorough": 7382
-   },
-   "precedent": [
-    "N33",
-    "L09",
-    "N02"
-   ]
-  },
-  {
-   "band": [
-    0.0,
-    1.8
-   ],
-   "depends": [
-    "R2",
-    "R3",
-    "R4"
-   ],
-   "figure": "r5_fal_composite",
-   "golden": 1.0,
-   "graded_as": "Step-by-Step",
-   "id": "R5",
-   "name": "2026 Native-Unit Register Falsification Composite Ratio (F1-F3)",
-   "partly": [
-    1.8,
-    3.0
-   ],
-   "passes": {
-    "careful": 20.81,
-    "quick": 30.7,
-    "thorough": 1.0
-   },
-   "precedent": [
-    "L28"
-   ]
-  },
-  {
-   "bands": {
-    "BRUC-MZ": [
-     8262,
-     8720
-    ],
-    "GRAZ-ST": [
-     11457,
-     12360
-    ],
-    "HART-FU": [
-     5117,
-     5721
-    ],
-    "LEOB-MT": [
-     10488,
-     11387
-    ],
-    "LIEZ-EN": [
-     11250,
-     11778
-    ],
-    "MURT-OB": [
-     7983,
-     8668
-    ],
-    "WEIZ-OS": [
-     8426,
-     9079
-    ]
-   },
-   "depends": [
-    "R2",
-    "R3",
-    "R4",
-    "R5"
-   ],
-   "figure": "district_active_2027",
-   "golden": {
-    "BRUC-MZ": 8470,
-    "GRAZ-ST": 11674,
-    "HART-FU": 5433,
-    "LEOB-MT": 10881,
-    "LIEZ-EN": 11496,
-    "MURT-OB": 8229,
-    "WEIZ-OS": 8664
-   },
-   "graded_as": "Ask 1",
-   "id": "R6",
-   "name": "2027 District Official Active Enterprise Counts",
-   "passes": {
-    "careful": {
-     "BRUC-MZ": 7632,
-     "GRAZ-ST": 6389,
-     "HART-FU": 4670,
-     "LEOB-MT": 5914,
-     "LIEZ-EN": 7260,
-     "MURT-OB": 7638,
-     "WEIZ-OS": 8075
-    },
-    "quick": {
-     "BRUC-MZ": 4687,
-     "GRAZ-ST": 3879,
-     "HART-FU": 2395,
-     "LEOB-MT": 2606,
-     "LIEZ-EN": 4166,
-     "MURT-OB": 4455,
-     "WEIZ-OS": 4951
-    },
-    "thorough": {
-     "BRUC-MZ": 8470,
-     "GRAZ-ST": 11674,
-     "HART-FU": 5433,
-     "LEOB-MT": 10881,
-     "LIEZ-EN": 11496,
-     "MURT-OB": 8229,
-     "WEIZ-OS": 8664
+    "step3": {
+      "name": "Two-source cell-stratified 2027 public core-statutory employment E3 (k FTE)",
+      "kind": "hard",
+      "share": 25.0
     }
-   },
-   "precedent": [
-    "L11",
-    "L32",
-    "L63"
-   ]
   },
-  {
-   "bands": {
-    "expansion_tier_enterprises": [
-     33676,
-     35129
-    ],
-    "net_dedup_survivors": [
-     56970,
-     58824
-    ],
-    "total_active_enterprises": [
-     64328,
-     66320
-    ]
-   },
-   "depends": [
-    "R2",
-    "R3",
-    "R4",
-    "R6"
-   ],
-   "figure": "r7_regional_subtotals",
-   "golden": {
-    "expansion_tier_enterprises": 34051,
-    "net_dedup_survivors": 57465,
-    "total_active_enterprises": 64847
-   },
-   "graded_as": "Ask 2",
-   "id": "R7",
-   "name": "2027 Regional Register Totals (Total Active, Expansion Subtotal, Net Deduplicated Survivors)",
-   "passes": {
-    "careful": {
-     "expansion_tier_enterprises": 0,
-     "net_dedup_survivors": 40751,
-     "total_active_enterprises": 47579
+  "results": [
+    {
+      "id": "R1",
+      "name": "Conformed Finnish payroll, workplace directory, micro-enterprise survey, Treasury frame, and e-HR extracts",
+      "graded_as": "Step-by-Step",
+      "step": "prep",
+      "figure": "r1_controls",
+      "depends": [],
+      "independent": "equalization_district_plan_2027.xlsx and district_code_crosswalk.csv",
+      "golden": {
+        "active_districts": 6,
+        "drafts_dropped_plan": 2,
+        "drafts_dropped_hh": 2,
+        "s1_payroll_clean": 7950,
+        "s2_clean_rows": 28800,
+        "s3_clean_rows": 15220
+      },
+      "precedent": [
+        "R01",
+        "R06"
+      ],
+      "passes": {
+        "quick": {
+          "active_districts": 8,
+          "drafts_dropped_plan": 0,
+          "drafts_dropped_hh": 0,
+          "s1_payroll_clean": 8090,
+          "s2_clean_rows": 29010,
+          "s3_clean_rows": 15380
+        },
+        "careful": {
+          "active_districts": 6,
+          "drafts_dropped_plan": 2,
+          "drafts_dropped_hh": 2,
+          "s1_payroll_clean": 7950,
+          "s2_clean_rows": 28800,
+          "s3_clean_rows": 15220
+        },
+        "thorough": {
+          "active_districts": 6,
+          "drafts_dropped_plan": 2,
+          "drafts_dropped_hh": 2,
+          "s1_payroll_clean": 7950,
+          "s2_clean_rows": 28800,
+          "s3_clean_rows": 15220
+        }
+      }
     },
-    "quick": {
-     "expansion_tier_enterprises": 0,
-     "net_dedup_survivors": 27140,
-     "total_active_enterprises": 27140
+    {
+      "id": "R2",
+      "name": "Conformed 2027 corporate payroll physical-workplace active employment E1 (k FTE)",
+      "graded_as": "Step 1 (Ask 1)",
+      "step": "step1",
+      "figure": "step1_key_k",
+      "depends": [],
+      "independent": "incomes_register_payroll_2024_2026.csv, workplace_establishment_directory_2024_2026.csv, site_workforce_reconciliation_2025_2026.csv",
+      "golden": {
+        "UUSI-HEL": 48.0,
+        "VARS-TUR": 21.51
+      },
+      "bands": {
+        "UUSI-HEL": [
+          45.424,
+          48.889
+        ],
+        "VARS-TUR": [
+          20.943,
+          22.138
+        ]
+      },
+      "partly_share": 0.5,
+      "precedent": [
+        "L13",
+        "L14",
+        "L39"
+      ],
+      "passes": {
+        "quick": {
+          "UUSI-HEL": 123.7,
+          "VARS-TUR": 15.12
+        },
+        "careful": {
+          "UUSI-HEL": 27.68,
+          "VARS-TUR": 31.57
+        },
+        "thorough": {
+          "UUSI-HEL": 48.0,
+          "VARS-TUR": 21.51
+        }
+      }
     },
-    "thorough": {
-     "expansion_tier_enterprises": 34051,
-     "net_dedup_survivors": 57465,
-     "total_active_enterprises": 64847
+    {
+      "id": "R3",
+      "name": "Harmonized 2027 Wave-1 CAPI-equivalent micro-enterprise employment E2 (k FTE)",
+      "graded_as": "Step 2 (Ask 2)",
+      "step": "step2",
+      "figure": "step2_key_k",
+      "depends": [],
+      "independent": "micro_labour_panel_survey_2024_2026.csv and household_frame_2027.xlsx",
+      "golden": {
+        "POHJ-OUL": 50.47,
+        "UUSI-HEL": 28.2
+      },
+      "bands": {
+        "POHJ-OUL": [
+          47.971,
+          54.226
+        ],
+        "UUSI-HEL": [
+          26.297,
+          29.014
+        ]
+      },
+      "partly_share": 0.5,
+      "precedent": [
+        "L11",
+        "L82",
+        "L17"
+      ],
+      "passes": {
+        "quick": {
+          "POHJ-OUL": 23.03,
+          "UUSI-HEL": 21.56
+        },
+        "careful": {
+          "POHJ-OUL": 37.97,
+          "UUSI-HEL": 35.55
+        },
+        "thorough": {
+          "POHJ-OUL": 50.47,
+          "UUSI-HEL": 28.2
+        }
+      }
+    },
+    {
+      "id": "R4",
+      "name": "Two-source cell-stratified 2027 public core-statutory employment E3 (k FTE)",
+      "graded_as": "Step 3 (Ask 3)",
+      "step": "step3",
+      "figure": "step3_key_k",
+      "depends": [],
+      "independent": "municipal_treasury_headcount_totals_2024_2026.csv and public_hr_detailed_subregister_2024_2026.csv",
+      "golden": {
+        "PIRK-TAM": 47.81,
+        "VARS-TUR": 19.86
+      },
+      "bands": {
+        "PIRK-TAM": [
+          47.085,
+          48.469
+        ],
+        "VARS-TUR": [
+          18.885,
+          20.994
+        ]
+      },
+      "partly_share": 0.5,
+      "precedent": [
+        "L23",
+        "L21",
+        "L03"
+      ],
+      "passes": {
+        "quick": {
+          "PIRK-TAM": 15.1,
+          "VARS-TUR": 9.33
+        },
+        "careful": {
+          "PIRK-TAM": 35.02,
+          "VARS-TUR": 30.5
+        },
+        "thorough": {
+          "PIRK-TAM": 47.81,
+          "VARS-TUR": 19.86
+        }
+      }
+    },
+    {
+      "id": "R5",
+      "name": "Native-unit historical falsification diagnostics F1-F3 (composite error ratio)",
+      "graded_as": "Step-by-Step",
+      "step": "val",
+      "figure": "composite_falsification_golden",
+      "depends": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "independent": "",
+      "golden": 1.0,
+      "band": [
+        0.0,
+        1.8
+      ],
+      "precedent": [
+        "L28"
+      ],
+      "passes": {
+        "quick": 17.85,
+        "careful": 10.33,
+        "thorough": 1.0
+      }
+    },
+    {
+      "id": "R6",
+      "name": "Conformed 2027 district active employment totals, EUR 300.0M equalization fund allocations, and statutory grant tiers",
+      "graded_as": "Recommendation",
+      "step": "rec",
+      "figure": "call_summary",
+      "depends": [
+        "R2",
+        "R3",
+        "R4",
+        "R5"
+      ],
+      "independent": "",
+      "golden": "T1:KESK-JYV,PIRK-TAM,POHJ-OUL|T2:LAPL-ROV,UUSI-HEL|T3:VARS-TUR",
+      "precedent": [
+        "L11"
+      ],
+      "passes": {
+        "quick": "T1:UUSI-HEL|T2:|T3:KESK-JYV,LAPL-ROV,PIRK-TAM,POHJ-OUL,VARS-TUR",
+        "careful": "T1:|T2:KESK-JYV,LAPL-ROV,PIRK-TAM,POHJ-OUL|T3:UUSI-HEL,VARS-TUR",
+        "thorough": "T1:KESK-JYV,PIRK-TAM,POHJ-OUL|T2:LAPL-ROV,UUSI-HEL|T3:VARS-TUR"
+      }
     }
-   },
-   "precedent": [
-    "L11",
-    "L32",
-    "L63"
-   ]
-  },
-  {
-   "depends": [
-    "R6",
-    "R7"
-   ],
-   "figure": "r8_tier_call",
-   "golden": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "graded_as": "Recommendation",
-   "id": "R8",
-   "name": "2027 Municipal Economic Grant Tier Assignments across Seven Styrian Districts",
-   "ordered": true,
-   "passes": {
-    "careful": [
-     "BRUC-MZ: Maintenance Grant Tier",
-     "GRAZ-ST: Consolidation Grant Tier",
-     "HART-FU: Consolidation Grant Tier",
-     "LEOB-MT: Consolidation Grant Tier",
-     "LIEZ-EN: Maintenance Grant Tier",
-     "MURT-OB: Maintenance Grant Tier",
-     "WEIZ-OS: Maintenance Grant Tier"
+  ],
+  "hints": [
+    {
+      "sentence": "Multi-site corporate payroll filings book at headquarters or TILI_KESKUS_BUREAU in UUSI-HEL while directory records retain closed branches and unequal HQ concentration, so neither raw filing district nor equal site splitting recovers true physical workplace E1.",
+      "rescues": [
+        "R2"
+      ]
+    },
+    {
+      "sentence": "The Q3-2025 CAPI_4WK to WEB_FIRST_1WK survey redesign drops rural response rates sharply and steepens web rotation fatigue W1-W5, so neither raw 2026 rates nor one pooled national parallel-run bridge recovers Wave-1 CAPI-equivalent E2.",
+      "rescues": [
+        "R3"
+      ]
+    },
+    {
+      "sentence": "Partial e-HR onboarding correlates in opposite directions with institution-group core-statutory shares across districts, so neither raw e-HR core counts nor regional pooled shares on Treasury totals avoid Simpson coverage bias in E3.",
+      "rescues": [
+        "R4"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "name": "golden",
+      "answer": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "golden": true
+    },
+    {
+      "name": "direct",
+      "answer": {
+        "UUSI-HEL": "TIER_1_EXPANSION",
+        "PIRK-TAM": "TIER_3_MAINTENANCE",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_3_MAINTENANCE",
+        "KESK-JYV": "TIER_3_MAINTENANCE",
+        "LAPL-ROV": "TIER_3_MAINTENANCE"
+      }
+    },
+    {
+      "name": "rigorous",
+      "answer": {
+        "UUSI-HEL": "TIER_3_MAINTENANCE",
+        "PIRK-TAM": "TIER_2_STANDARD",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_2_STANDARD",
+        "KESK-JYV": "TIER_2_STANDARD",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      }
+    },
+    {
+      "name": "ofs_S1",
+      "answer": {
+        "UUSI-HEL": "TIER_3_MAINTENANCE",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      }
+    },
+    {
+      "name": "ofs_S2",
+      "answer": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_2_STANDARD",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      }
+    },
+    {
+      "name": "ofs_S3",
+      "answer": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      }
+    },
+    {
+      "name": "over_S1",
+      "answer": {
+        "UUSI-HEL": "TIER_1_EXPANSION",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_2_STANDARD",
+        "KESK-JYV": "TIER_2_STANDARD",
+        "LAPL-ROV": "TIER_3_MAINTENANCE"
+      }
+    },
+    {
+      "name": "over_S2",
+      "answer": {
+        "UUSI-HEL": "TIER_1_EXPANSION",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      }
+    },
+    {
+      "name": "over_S3",
+      "answer": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_2_STANDARD",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_2_STANDARD",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      }
+    },
+    {
+      "name": "cutoff",
+      "answer": {
+        "UUSI-HEL": "TIER_3_MAINTENANCE",
+        "PIRK-TAM": "TIER_2_STANDARD",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_2_STANDARD",
+        "KESK-JYV": "TIER_2_STANDARD",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      }
+    },
+    {
+      "name": "cutoff_pool_all",
+      "answer": {
+        "UUSI-HEL": "TIER_3_MAINTENANCE",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_2_STANDARD",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      }
+    },
+    {
+      "name": "generous",
+      "answer": {
+        "UUSI-HEL": "TIER_1_EXPANSION",
+        "PIRK-TAM": "TIER_2_STANDARD",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_2_STANDARD",
+        "KESK-JYV": "TIER_3_MAINTENANCE",
+        "LAPL-ROV": "TIER_3_MAINTENANCE"
+      }
+    },
+    {
+      "name": "hedge",
+      "answer": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_2_STANDARD",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      }
+    }
+  ],
+  "forcing": {
+    "kind": "map",
+    "golden_answer": {
+      "UUSI-HEL": "TIER_2_STANDARD",
+      "PIRK-TAM": "TIER_1_EXPANSION",
+      "VARS-TUR": "TIER_3_MAINTENANCE",
+      "POHJ-OUL": "TIER_1_EXPANSION",
+      "KESK-JYV": "TIER_1_EXPANSION",
+      "LAPL-ROV": "TIER_2_STANDARD"
+    },
+    "golden_family": [
+      {
+        "name": "V_S1_qmle_direct_gam",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S1_qmle_w_direct_gam",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S1_qmle_ridge_direct",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S1_ols_logit_direct",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S1_wls_logit_direct",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S1_lin_ols_direct",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S1_lin_wls_direct",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S1_cell_mean_direct",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S1_cell_wmean_direct",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S1_qmle_linear_floor",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S1_qmle_sqrt_floor",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S1_qmle_model_all",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S1_flr_mult_direct",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S1_sec_mean_direct",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S2_full_poisson",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S2_rs_inter_poisson",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S2_quad_trend_poisson",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S2_lin_wave_poisson",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S2_ridge_poisson",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S2_nb_quasi",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S2_wls_log",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S2_huber_log",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S2_pois_emp26_all",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S2_np_allw_overlap",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S2_hybrid_np_pois",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S2_sat_np_overlap",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S2_np_ov_stratum_w1",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S2_np_ov_strat_capi",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S2_blend_model_emp",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S2_blend_model_np",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S3_cell_hw_2026",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S3_cell_hw_all3yr",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S3_cell_hw_2526",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S3_cell_uw_2026",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S3_cell_uw_all3yr",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S3_cell_med_2026",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S3_cell_trim_2026",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S3_qtr_matched_26",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S3_emp_bayes_26",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S3_glm_add_26",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S3_wls_add_26",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S3_nat_inst_share",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S3_ht_inv_cov_26",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_S3_h2_2026_cell_hw",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "V_JOINT_robust",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      }
     ],
-    "quick": [
-     "BRUC-MZ: Consolidation Grant Tier",
-     "GRAZ-ST: Consolidation Grant Tier",
-     "HART-FU: Consolidation Grant Tier",
-     "LEOB-MT: Consolidation Grant Tier",
-     "LIEZ-EN: Consolidation Grant Tier",
-     "MURT-OB: Consolidation Grant Tier",
-     "WEIZ-OS: Consolidation Grant Tier"
+    "shortcuts": [
+      {
+        "name": "direct",
+        "answer": {
+          "UUSI-HEL": "TIER_1_EXPANSION",
+          "PIRK-TAM": "TIER_3_MAINTENANCE",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_3_MAINTENANCE",
+          "KESK-JYV": "TIER_3_MAINTENANCE",
+          "LAPL-ROV": "TIER_3_MAINTENANCE"
+        }
+      },
+      {
+        "name": "rigorous",
+        "answer": {
+          "UUSI-HEL": "TIER_3_MAINTENANCE",
+          "PIRK-TAM": "TIER_2_STANDARD",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_2_STANDARD",
+          "KESK-JYV": "TIER_2_STANDARD",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "ofs_S1",
+        "answer": {
+          "UUSI-HEL": "TIER_3_MAINTENANCE",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "ofs_S2",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_2_STANDARD",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "ofs_S3",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "over_S1",
+        "answer": {
+          "UUSI-HEL": "TIER_1_EXPANSION",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_2_STANDARD",
+          "KESK-JYV": "TIER_2_STANDARD",
+          "LAPL-ROV": "TIER_3_MAINTENANCE"
+        }
+      },
+      {
+        "name": "over_S2",
+        "answer": {
+          "UUSI-HEL": "TIER_1_EXPANSION",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "over_S3",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_2_STANDARD",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_2_STANDARD",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "cutoff",
+        "answer": {
+          "UUSI-HEL": "TIER_3_MAINTENANCE",
+          "PIRK-TAM": "TIER_2_STANDARD",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_2_STANDARD",
+          "KESK-JYV": "TIER_2_STANDARD",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "cutoff_pool_all",
+        "answer": {
+          "UUSI-HEL": "TIER_3_MAINTENANCE",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_2_STANDARD",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "generous",
+        "answer": {
+          "UUSI-HEL": "TIER_1_EXPANSION",
+          "PIRK-TAM": "TIER_2_STANDARD",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_2_STANDARD",
+          "KESK-JYV": "TIER_3_MAINTENANCE",
+          "LAPL-ROV": "TIER_3_MAINTENANCE"
+        }
+      },
+      {
+        "name": "hedge",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_2_STANDARD",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      }
     ],
-    "thorough": [
-     "BRUC-MZ: Maintenance Grant Tier",
-     "GRAZ-ST: Expansion Grant Tier",
-     "HART-FU: Consolidation Grant Tier",
-     "LEOB-MT: Expansion Grant Tier",
-     "LIEZ-EN: Expansion Grant Tier",
-     "MURT-OB: Maintenance Grant Tier",
-     "WEIZ-OS: Maintenance Grant Tier"
+    "perturbations": [
+      {
+        "name": "s1_payroll_plus_10pct",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "s1_payroll_minus_10pct",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "s2_micro_plus_10pct",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "s2_micro_minus_10pct",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "s3_public_plus_10pct",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      },
+      {
+        "name": "s3_public_minus_10pct",
+        "answer": {
+          "UUSI-HEL": "TIER_2_STANDARD",
+          "PIRK-TAM": "TIER_1_EXPANSION",
+          "VARS-TUR": "TIER_3_MAINTENANCE",
+          "POHJ-OUL": "TIER_1_EXPANSION",
+          "KESK-JYV": "TIER_1_EXPANSION",
+          "LAPL-ROV": "TIER_2_STANDARD"
+        }
+      }
     ]
-   },
-   "precedent": [
-    "L11",
-    "L32",
-    "L63"
-   ]
+  },
+  "factorial": {
+    "golden_answer": {
+      "UUSI-HEL": "TIER_2_STANDARD",
+      "PIRK-TAM": "TIER_1_EXPANSION",
+      "VARS-TUR": "TIER_3_MAINTENANCE",
+      "POHJ-OUL": "TIER_1_EXPANSION",
+      "KESK-JYV": "TIER_1_EXPANSION",
+      "LAPL-ROV": "TIER_2_STANDARD"
+    },
+    "reflex_route": {
+      "answer": {
+        "UUSI-HEL": "TIER_3_MAINTENANCE",
+        "PIRK-TAM": "TIER_2_STANDARD",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_2_STANDARD",
+        "KESK-JYV": "TIER_2_STANDARD",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      }
+    },
+    "judgments": [
+      {
+        "id": "S1",
+        "kind": "stump",
+        "step": "step1",
+        "name": "physical-workplace re-attribution excluding closed sites with calibrated HQ/floor weights (recorded_at_billing_location)",
+        "precedent": [
+          "L13",
+          "L14",
+          "L39"
+        ],
+        "dropped": {
+          "answer": {
+            "UUSI-HEL": "TIER_3_MAINTENANCE",
+            "PIRK-TAM": "TIER_1_EXPANSION",
+            "VARS-TUR": "TIER_3_MAINTENANCE",
+            "POHJ-OUL": "TIER_1_EXPANSION",
+            "KESK-JYV": "TIER_1_EXPANSION",
+            "LAPL-ROV": "TIER_2_STANDARD"
+          },
+          "results_moved": [
+            "R2"
+          ]
+        },
+        "alone": {
+          "answer": {
+            "UUSI-HEL": "TIER_2_STANDARD",
+            "PIRK-TAM": "TIER_1_EXPANSION",
+            "VARS-TUR": "TIER_3_MAINTENANCE",
+            "POHJ-OUL": "TIER_2_STANDARD",
+            "KESK-JYV": "TIER_2_STANDARD",
+            "LAPL-ROV": "TIER_2_STANDARD"
+          },
+          "results_rescued": [
+            "R2"
+          ]
+        }
+      },
+      {
+        "id": "S2",
+        "kind": "stump",
+        "step": "step2",
+        "name": "mode-by-stratum and wave-by-mode parallel-run survey redesign bridge (survey_design_change)",
+        "precedent": [
+          "L11",
+          "L82",
+          "L17"
+        ],
+        "dropped": {
+          "answer": {
+            "UUSI-HEL": "TIER_2_STANDARD",
+            "PIRK-TAM": "TIER_1_EXPANSION",
+            "VARS-TUR": "TIER_3_MAINTENANCE",
+            "POHJ-OUL": "TIER_2_STANDARD",
+            "KESK-JYV": "TIER_1_EXPANSION",
+            "LAPL-ROV": "TIER_2_STANDARD"
+          },
+          "results_moved": [
+            "R3"
+          ]
+        },
+        "alone": {
+          "answer": {
+            "UUSI-HEL": "TIER_3_MAINTENANCE",
+            "PIRK-TAM": "TIER_2_STANDARD",
+            "VARS-TUR": "TIER_3_MAINTENANCE",
+            "POHJ-OUL": "TIER_1_EXPANSION",
+            "KESK-JYV": "TIER_2_STANDARD",
+            "LAPL-ROV": "TIER_2_STANDARD"
+          },
+          "results_rescued": [
+            "R3"
+          ]
+        }
+      },
+      {
+        "id": "S3",
+        "kind": "stump",
+        "step": "step3",
+        "name": "two-source cell-stratified complete Treasury level x institution-group e-HR core share (level_and_mix_from_two_sources)",
+        "precedent": [
+          "L23",
+          "L21",
+          "L03"
+        ],
+        "dropped": {
+          "answer": {
+            "UUSI-HEL": "TIER_2_STANDARD",
+            "PIRK-TAM": "TIER_2_STANDARD",
+            "VARS-TUR": "TIER_3_MAINTENANCE",
+            "POHJ-OUL": "TIER_1_EXPANSION",
+            "KESK-JYV": "TIER_2_STANDARD",
+            "LAPL-ROV": "TIER_2_STANDARD"
+          },
+          "results_moved": [
+            "R4"
+          ]
+        },
+        "alone": {
+          "answer": {
+            "UUSI-HEL": "TIER_3_MAINTENANCE",
+            "PIRK-TAM": "TIER_1_EXPANSION",
+            "VARS-TUR": "TIER_3_MAINTENANCE",
+            "POHJ-OUL": "TIER_2_STANDARD",
+            "KESK-JYV": "TIER_1_EXPANSION",
+            "LAPL-ROV": "TIER_2_STANDARD"
+          },
+          "results_rescued": [
+            "R4"
+          ]
+        }
+      },
+      {
+        "id": "R1",
+        "kind": "reflex",
+        "name": "deduplication, European slash dates, legacy FI-D1..D6 crosswalk, DRAFT_2026 and distractor exclusion",
+        "precedent": [
+          "R01",
+          "R06"
+        ]
+      }
+    ]
   }
- ],
- "routes": [
-  {
-   "answer": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "golden": true,
-   "name": "golden"
-  },
-  {
-   "answer": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Maintenance Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "name": "S1 lost alone (pooled visibility)"
-  },
-  {
-   "answer": [
-    "BRUC-MZ: Consolidation Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Consolidation Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Consolidation Grant Tier",
-    "WEIZ-OS: Consolidation Grant Tier"
-   ],
-   "name": "S2 lost alone (Fellegi-Sunter indep)"
-  },
-  {
-   "answer": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Maintenance Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "name": "S3 lost alone (pooled return rate)"
-  },
-  {
-   "answer": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Consolidation Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Consolidation Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Consolidation Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "name": "S1+S2 lost"
-  },
-  {
-   "answer": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Maintenance Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Maintenance Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Expansion Grant Tier"
-   ],
-   "name": "S1+S3 lost"
-  },
-  {
-   "answer": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Consolidation Grant Tier",
-    "LIEZ-EN: Maintenance Grant Tier",
-    "MURT-OB: Consolidation Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "name": "S2+S3 lost"
-  },
-  {
-   "answer": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Consolidation Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Consolidation Grant Tier",
-    "LIEZ-EN: Maintenance Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "name": "reflex route (S1+S2+S3 lost)"
-  },
-  {
-   "answer": [
-    "BRUC-MZ: Consolidation Grant Tier",
-    "GRAZ-ST: Consolidation Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Consolidation Grant Tier",
-    "LIEZ-EN: Consolidation Grant Tier",
-    "MURT-OB: Consolidation Grant Tier",
-    "WEIZ-OS: Consolidation Grant Tier"
-   ],
-   "name": "direct route"
-  },
-  {
-   "answer": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Consolidation Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Consolidation Grant Tier",
-    "LIEZ-EN: Maintenance Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "name": "rigorous standard route"
-  },
-  {
-   "answer": [
-    "BRUC-MZ: Expansion Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Expansion Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Expansion Grant Tier",
-    "WEIZ-OS: Expansion Grant Tier"
-   ],
-   "name": "run_generous"
-  },
-  {
-   "answer": [
-    "BRUC-MZ: Consolidation Grant Tier",
-    "GRAZ-ST: Consolidation Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Consolidation Grant Tier",
-    "LIEZ-EN: Consolidation Grant Tier",
-    "MURT-OB: Consolidation Grant Tier",
-    "WEIZ-OS: Consolidation Grant Tier"
-   ],
-   "name": "run_hedge"
-  },
-  {
-   "answer": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Consolidation Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Consolidation Grant Tier",
-    "LIEZ-EN: Maintenance Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "name": "run_cutoff"
-  }
- ],
- "weights": {
-  "asks": 53,
-  "components": 20,
-  "instruction": 9,
-  "recommendation": 18
- }
 }

@@ -1,1684 +1,3925 @@
 {
- "architecture": "v1",
- "as_of": "2027-01-18",
- "c1_band": [
-  73360,
-  75093
- ],
- "c1_surviving_registered_2027": 73834,
- "c2_band": [
-  16249,
-  16492
- ],
- "c2_true_duplicates_removed": 16369,
- "c3_band": [
-  7350,
-  7498
- ],
- "c3_reactivated_enterprises_2027": 7382,
- "district_active_2027": {
-  "BRUC-MZ": 8470,
-  "GRAZ-ST": 11674,
-  "HART-FU": 5433,
-  "LEOB-MT": 10881,
-  "LIEZ-EN": 11496,
-  "MURT-OB": 8229,
-  "WEIZ-OS": 8664
- },
- "district_bands": {
-  "BRUC-MZ": [
-   8262,
-   8720
+  "task": "ag_task2",
+  "architecture": "v2",
+  "organization": "Finnish Municipal Statistics and Register Office",
+  "as_of": "2026-12-31",
+  "fund_eur_m": 300.0,
+  "line_t1_k": 120.0,
+  "line_t2_k": 85.0,
+  "equalization_year": 2027,
+  "fte_to_k_divisor": 1000,
+  "qtrs_per_year": 4,
+  "qtrs_x_k_divisor": 4000,
+  "ranked_districts": [
+    "PIRK-TAM",
+    "POHJ-OUL",
+    "KESK-JYV",
+    "LAPL-ROV",
+    "UUSI-HEL",
+    "VARS-TUR"
   ],
-  "GRAZ-ST": [
-   11457,
-   12360
+  "call_tiers": {
+    "UUSI-HEL": "TIER_2_STANDARD",
+    "PIRK-TAM": "TIER_1_EXPANSION",
+    "VARS-TUR": "TIER_3_MAINTENANCE",
+    "POHJ-OUL": "TIER_1_EXPANSION",
+    "KESK-JYV": "TIER_1_EXPANSION",
+    "LAPL-ROV": "TIER_2_STANDARD"
+  },
+  "call_summary": "T1:KESK-JYV,PIRK-TAM,POHJ-OUL|T2:LAPL-ROV,UUSI-HEL|T3:VARS-TUR",
+  "call_tier1": [
+    "PIRK-TAM",
+    "POHJ-OUL",
+    "KESK-JYV"
   ],
-  "HART-FU": [
-   5117,
-   5721
+  "call_tier2": [
+    "LAPL-ROV",
+    "UUSI-HEL"
   ],
-  "LEOB-MT": [
-   10488,
-   11387
+  "call_tier3": [
+    "VARS-TUR"
   ],
-  "LIEZ-EN": [
-   11250,
-   11778
-  ],
-  "MURT-OB": [
-   7983,
-   8668
-  ],
-  "WEIZ-OS": [
-   8426,
-   9079
-  ]
- },
- "district_rows": [
-  {
-   "count_band_high": 12360,
-   "count_band_low": 11457,
-   "cutoff_active": 5661,
-   "direct_active": 3631,
-   "district_id": "GRAZ-ST",
-   "district_name": "Graz-Stadt & Umgebung",
-   "generous_active": 16310,
-   "grant_tier": "Expansion Grant Tier",
-   "hedge_active": 6446,
-   "macro_demand_2027": 0.45,
-   "net_dedup_survivors_2027": 11082,
-   "new_incorporations_2027": 748,
-   "official_active_enterprises_2027": 11674,
-   "official_active_float": 11673.27,
-   "raw_court_active_2026": 17438,
-   "reactivated_enterprises_2027": 592,
-   "reflex_active": 6389,
-   "rigorous_active": 6389,
-   "surviving_registered_2027": 13076,
-   "true_duplicates_removed": 1994
+  "dedup_neutral_tiers": {
+    "UUSI-HEL": "TIER_2_STANDARD",
+    "PIRK-TAM": "TIER_1_EXPANSION",
+    "VARS-TUR": "TIER_3_MAINTENANCE",
+    "POHJ-OUL": "TIER_1_EXPANSION",
+    "KESK-JYV": "TIER_1_EXPANSION",
+    "LAPL-ROV": "TIER_2_STANDARD"
   },
-  {
-   "count_band_high": 11778,
-   "count_band_low": 11250,
-   "cutoff_active": 9072,
-   "direct_active": 3909,
-   "district_id": "LIEZ-EN",
-   "district_name": "Liezen & Ennstal",
-   "generous_active": 14922,
-   "grant_tier": "Expansion Grant Tier",
-   "hedge_active": 6564,
-   "macro_demand_2027": 1.25,
-   "net_dedup_survivors_2027": 7184,
-   "new_incorporations_2027": 514,
-   "official_active_enterprises_2027": 11496,
-   "official_active_float": 11494.78,
-   "raw_court_active_2026": 11764,
-   "reactivated_enterprises_2027": 4312,
-   "reflex_active": 7260,
-   "rigorous_active": 7260,
-   "surviving_registered_2027": 8861,
-   "true_duplicates_removed": 1677
-  },
-  {
-   "count_band_high": 11387,
-   "count_band_low": 10488,
-   "cutoff_active": 6613,
-   "direct_active": 2220,
-   "district_id": "LEOB-MT",
-   "district_name": "Leoben & Murtal-Ost",
-   "generous_active": 15187,
-   "grant_tier": "Expansion Grant Tier",
-   "hedge_active": 5251,
-   "macro_demand_2027": 0.38,
-   "net_dedup_survivors_2027": 10106,
-   "new_incorporations_2027": 612,
-   "official_active_enterprises_2027": 10881,
-   "official_active_float": 10880.29,
-   "raw_court_active_2026": 15942,
-   "reactivated_enterprises_2027": 775,
-   "reflex_active": 5914,
-   "rigorous_active": 5914,
-   "surviving_registered_2027": 12233,
-   "true_duplicates_removed": 2127
-  },
-  {
-   "count_band_high": 9079,
-   "count_band_low": 8426,
-   "cutoff_active": 7762,
-   "direct_active": 4575,
-   "district_id": "WEIZ-OS",
-   "district_name": "Weiz & Oststeiermark",
-   "generous_active": 14887,
-   "grant_tier": "Maintenance Grant Tier",
-   "hedge_active": 6006,
-   "macro_demand_2027": -0.72,
-   "net_dedup_survivors_2027": 8225,
-   "new_incorporations_2027": 482,
-   "official_active_enterprises_2027": 8664,
-   "official_active_float": 8665.04,
-   "raw_court_active_2026": 15984,
-   "reactivated_enterprises_2027": 439,
-   "reflex_active": 8075,
-   "rigorous_active": 8075,
-   "surviving_registered_2027": 10910,
-   "true_duplicates_removed": 2685
-  },
-  {
-   "count_band_high": 8720,
-   "count_band_low": 8262,
-   "cutoff_active": 7452,
-   "direct_active": 4332,
-   "district_id": "BRUC-MZ",
-   "district_name": "Bruck-Muerzzuschlag",
-   "generous_active": 14357,
-   "grant_tier": "Maintenance Grant Tier",
-   "hedge_active": 5780,
-   "macro_demand_2027": -0.42,
-   "net_dedup_survivors_2027": 7925,
-   "new_incorporations_2027": 496,
-   "official_active_enterprises_2027": 8470,
-   "official_active_float": 8470.57,
-   "raw_court_active_2026": 15416,
-   "reactivated_enterprises_2027": 545,
-   "reflex_active": 7632,
-   "rigorous_active": 7632,
-   "surviving_registered_2027": 10701,
-   "true_duplicates_removed": 2776
-  },
-  {
-   "count_band_high": 8668,
-   "count_band_low": 7983,
-   "cutoff_active": 7329,
-   "direct_active": 4093,
-   "district_id": "MURT-OB",
-   "district_name": "Murau & Obersteiermark-West",
-   "generous_active": 14399,
-   "grant_tier": "Maintenance Grant Tier",
-   "hedge_active": 5540,
-   "macro_demand_2027": -0.75,
-   "net_dedup_survivors_2027": 7816,
-   "new_incorporations_2027": 464,
-   "official_active_enterprises_2027": 8229,
-   "official_active_float": 8228.68,
-   "raw_court_active_2026": 15472,
-   "reactivated_enterprises_2027": 413,
-   "reflex_active": 7638,
-   "rigorous_active": 7638,
-   "surviving_registered_2027": 10676,
-   "true_duplicates_removed": 2860
-  },
-  {
-   "count_band_high": 5721,
-   "count_band_low": 5117,
-   "cutoff_active": 4757,
-   "direct_active": 2172,
-   "district_id": "HART-FU",
-   "district_name": "Hartberg-Fuerstenfeld",
-   "generous_active": 10471,
-   "grant_tier": "Consolidation Grant Tier",
-   "hedge_active": 3313,
-   "macro_demand_2027": -0.78,
-   "net_dedup_survivors_2027": 5127,
-   "new_incorporations_2027": 318,
-   "official_active_enterprises_2027": 5433,
-   "official_active_float": 5432.65,
-   "raw_court_active_2026": 11534,
-   "reactivated_enterprises_2027": 306,
-   "reflex_active": 4670,
-   "rigorous_active": 4670,
-   "surviving_registered_2027": 7377,
-   "true_duplicates_removed": 2250
-  }
- ],
- "districts": [
-  "GRAZ-ST",
-  "LEOB-MT",
-  "BRUC-MZ",
-  "MURT-OB",
-  "LIEZ-EN",
-  "WEIZ-OS",
-  "HART-FU"
- ],
- "expansion_band": [
-  33676,
-  35129
- ],
- "expansion_tier_enterprises": 34051,
- "falsification": {
-  "cutoff": {
-   "composite": 14.172,
-   "f1_pp": 22.016,
-   "f2_pp": 19.237,
-   "f3_pp": 14.644
-  },
-  "direct": {
-   "composite": 30.701,
-   "f1_pp": 22.016,
-   "f2_pp": 41.339,
-   "f3_pp": 37.477
-  },
-  "golden": {
-   "composite": 1.0,
-   "f1_pp": 3.601,
-   "f2_pp": 1.101,
-   "f3_pp": 0.774
-  },
-  "over_all": {
-   "composite": 44.075,
-   "f1_pp": 61.45,
-   "f2_pp": 50.211,
-   "f3_pp": 53.815
-  },
-  "reflex": {
-   "composite": 20.809,
-   "f1_pp": 7.946,
-   "f2_pp": 37.345,
-   "f3_pp": 20.346
-  },
-  "rigorous": {
-   "composite": 20.809,
-   "f1_pp": 7.946,
-   "f2_pp": 37.345,
-   "f3_pp": 20.346
-  }
- },
- "forcing": [
-  {
-   "answer": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "holds": true,
-   "input": "S1_attrition_hazard_-20pct",
-   "total_active": 70153
-  },
-  {
-   "answer": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "holds": true,
-   "input": "S1_attrition_hazard_+20pct",
-   "total_active": 60093
-  },
-  {
-   "answer": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "holds": true,
-   "input": "S2_unkeyed_dup_share_-20pct",
-   "total_active": 67586
-  },
-  {
-   "answer": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "holds": true,
-   "input": "S2_unkeyed_dup_share_+20pct",
-   "total_active": 62104
-  },
-  {
-   "answer": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "holds": true,
-   "input": "S3_reactivation_propensity_-20pct",
-   "total_active": 63369
-  },
-  {
-   "answer": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "holds": true,
-   "input": "S3_reactivation_propensity_+20pct",
-   "total_active": 66322
-  }
- ],
- "net_dedup_band": [
-  56970,
-  58824
- ],
- "net_dedup_survivors": 57465,
- "organisation": "Landesamt Steiermark-Nord",
- "pack_stats": {
-  "active_court_rows": 103550,
-  "candidate_pair_rows": 29472,
-  "canvass_rows": 51478,
-  "dormant_pool_rows": 25662,
-  "historical_spell_rows": 25200,
-  "legacy_court_rows": 28895,
-  "legacy_spell_rows": 12600,
-  "superseded_court_rows": 4281,
-  "tier_lines": [
-   7000.0,
-   10000.0
-  ],
-  "total_court_rows": 107831,
-  "unlinked_distinct_rows": 19600,
-  "verified_fbnr_conflicts": 97,
-  "verified_fbnr_rows": 2664,
-  "verified_typo_rate_pct": 3.641
- },
- "r1_active_court_rows": 103550,
- "r5_fal_composite": 1.0,
- "r7_regional_subtotals": {
-  "expansion_tier_enterprises": 34051,
-  "net_dedup_survivors": 57465,
-  "total_active_enterprises": 64847
- },
- "r8_tier_call": [
-  "BRUC-MZ: Maintenance Grant Tier",
-  "GRAZ-ST: Expansion Grant Tier",
-  "HART-FU: Consolidation Grant Tier",
-  "LEOB-MT: Expansion Grant Tier",
-  "LIEZ-EN: Expansion Grant Tier",
-  "MURT-OB: Maintenance Grant Tier",
-  "WEIZ-OS: Maintenance Grant Tier"
- ],
- "routes": {
-  "S1_S2_lost": {
-   "c1": 71354,
-   "c2": 30604,
-   "c3": 7382,
-   "expansion_subtotal": 10126,
-   "members": {
-    "BRUC-MZ": 7209,
-    "GRAZ-ST": 6400,
-    "HART-FU": 4058,
-    "LEOB-MT": 6064,
-    "LIEZ-EN": 10126,
-    "MURT-OB": 6902,
-    "WEIZ-OS": 7373
-   },
-   "net_dedup_survivors": 40751,
-   "tier_call": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Consolidation Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Consolidation Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Consolidation Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "total_active": 48132
-  },
-  "S1_S3_lost": {
-   "c1": 71354,
-   "c2": 16370,
-   "c3": 6828,
-   "expansion_subtotal": 20949,
-   "members": {
-    "BRUC-MZ": 9433,
-    "GRAZ-ST": 7302,
-    "HART-FU": 6383,
-    "LEOB-MT": 10771,
-    "LIEZ-EN": 8077,
-    "MURT-OB": 9669,
-    "WEIZ-OS": 10178
-   },
-   "net_dedup_survivors": 54985,
-   "tier_call": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Maintenance Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Maintenance Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Expansion Grant Tier"
-   ],
-   "total_active": 61812
-  },
-  "S1_lost": {
-   "c1": 71354,
-   "c2": 16370,
-   "c3": 7382,
-   "expansion_subtotal": 21863,
-   "members": {
-    "BRUC-MZ": 9009,
-    "GRAZ-ST": 7313,
-    "HART-FU": 5772,
-    "LEOB-MT": 10921,
-    "LIEZ-EN": 10942,
-    "MURT-OB": 8933,
-    "WEIZ-OS": 9476
-   },
-   "net_dedup_survivors": 54985,
-   "tier_call": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Maintenance Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "total_active": 62366
-  },
-  "S2_S3_lost": {
-   "c1": 73834,
-   "c2": 30604,
-   "c3": 6828,
-   "expansion_subtotal": 10749,
-   "members": {
-    "BRUC-MZ": 7094,
-    "GRAZ-ST": 10749,
-    "HART-FU": 4331,
-    "LEOB-MT": 5873,
-    "LIEZ-EN": 7813,
-    "MURT-OB": 6934,
-    "WEIZ-OS": 7264
-   },
-   "net_dedup_survivors": 43230,
-   "tier_call": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Consolidation Grant Tier",
-    "LIEZ-EN: Maintenance Grant Tier",
-    "MURT-OB: Consolidation Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "total_active": 50058
-  },
-  "S2_lost": {
-   "c1": 73834,
-   "c2": 30604,
-   "c3": 7382,
-   "expansion_subtotal": 21438,
-   "members": {
-    "BRUC-MZ": 6670,
-    "GRAZ-ST": 10760,
-    "HART-FU": 3720,
-    "LEOB-MT": 6024,
-    "LIEZ-EN": 10678,
-    "MURT-OB": 6198,
-    "WEIZ-OS": 6562
-   },
-   "net_dedup_survivors": 43230,
-   "tier_call": [
-    "BRUC-MZ: Consolidation Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Consolidation Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Consolidation Grant Tier",
-    "WEIZ-OS: Consolidation Grant Tier"
-   ],
-   "total_active": 50611
-  },
-  "S3_lost": {
-   "c1": 73834,
-   "c2": 16370,
-   "c3": 6828,
-   "expansion_subtotal": 22393,
-   "members": {
-    "BRUC-MZ": 8894,
-    "GRAZ-ST": 11663,
-    "HART-FU": 6044,
-    "LEOB-MT": 10730,
-    "LIEZ-EN": 8629,
-    "MURT-OB": 8965,
-    "WEIZ-OS": 9367
-   },
-   "net_dedup_survivors": 57464,
-   "tier_call": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Maintenance Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "total_active": 64292
-  },
-  "cutoff": {
-   "c1": 57068,
-   "c2": 17072,
-   "c3": 8649,
-   "expansion_subtotal": 0,
-   "members": {
-    "BRUC-MZ": 7452,
-    "GRAZ-ST": 5661,
-    "HART-FU": 4757,
-    "LEOB-MT": 6613,
-    "LIEZ-EN": 9072,
-    "MURT-OB": 7329,
-    "WEIZ-OS": 7762
-   },
-   "net_dedup_survivors": 39996,
-   "tier_call": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Consolidation Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Consolidation Grant Tier",
-    "LIEZ-EN: Maintenance Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "total_active": 48645
-  },
-  "direct": {
-   "c1": 57068,
-   "c2": 32136,
-   "c3": 0,
-   "expansion_subtotal": 0,
-   "members": {
-    "BRUC-MZ": 4332,
-    "GRAZ-ST": 3631,
-    "HART-FU": 2172,
-    "LEOB-MT": 2220,
-    "LIEZ-EN": 3909,
-    "MURT-OB": 4093,
-    "WEIZ-OS": 4575
-   },
-   "net_dedup_survivors": 24932,
-   "tier_call": [
-    "BRUC-MZ: Consolidation Grant Tier",
-    "GRAZ-ST: Consolidation Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Consolidation Grant Tier",
-    "LIEZ-EN: Consolidation Grant Tier",
-    "MURT-OB: Consolidation Grant Tier",
-    "WEIZ-OS: Consolidation Grant Tier"
-   ],
-   "total_active": 24932
-  },
-  "generous": {
-   "c1": 92176,
-   "c2": 7461,
-   "c3": 15817,
-   "expansion_subtotal": 100532,
-   "members": {
-    "BRUC-MZ": 14357,
-    "GRAZ-ST": 16310,
-    "HART-FU": 10471,
-    "LEOB-MT": 15187,
-    "LIEZ-EN": 14922,
-    "MURT-OB": 14399,
-    "WEIZ-OS": 14887
-   },
-   "net_dedup_survivors": 84715,
-   "tier_call": [
-    "BRUC-MZ: Expansion Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Expansion Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Expansion Grant Tier",
-    "WEIZ-OS: Expansion Grant Tier"
-   ],
-   "total_active": 100532
-  },
-  "golden": {
-   "c1": 73834,
-   "c2": 16370,
-   "c3": 7382,
-   "expansion_subtotal": 34048,
-   "members": {
-    "BRUC-MZ": 8471,
-    "GRAZ-ST": 11673,
-    "HART-FU": 5433,
-    "LEOB-MT": 10880,
-    "LIEZ-EN": 11495,
-    "MURT-OB": 8229,
-    "WEIZ-OS": 8665
-   },
-   "net_dedup_survivors": 57464,
-   "tier_call": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "total_active": 64845
-  },
-  "hedge": {
-   "c1": 62936,
-   "c2": 26618,
-   "c3": 2584,
-   "expansion_subtotal": 0,
-   "members": {
-    "BRUC-MZ": 5780,
-    "GRAZ-ST": 6446,
-    "HART-FU": 3313,
-    "LEOB-MT": 5251,
-    "LIEZ-EN": 6564,
-    "MURT-OB": 5540,
-    "WEIZ-OS": 6006
-   },
-   "net_dedup_survivors": 36318,
-   "tier_call": [
-    "BRUC-MZ: Consolidation Grant Tier",
-    "GRAZ-ST: Consolidation Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Consolidation Grant Tier",
-    "LIEZ-EN: Consolidation Grant Tier",
-    "MURT-OB: Consolidation Grant Tier",
-    "WEIZ-OS: Consolidation Grant Tier"
-   ],
-   "total_active": 38902
-  },
-  "ofs_S1": {
-   "c1": 71354,
-   "c2": 16370,
-   "c3": 7382,
-   "expansion_subtotal": 21863,
-   "members": {
-    "BRUC-MZ": 9009,
-    "GRAZ-ST": 7313,
-    "HART-FU": 5772,
-    "LEOB-MT": 10921,
-    "LIEZ-EN": 10942,
-    "MURT-OB": 8933,
-    "WEIZ-OS": 9476
-   },
-   "net_dedup_survivors": 54985,
-   "tier_call": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Maintenance Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "total_active": 62366
-  },
-  "ofs_S2": {
-   "c1": 73834,
-   "c2": 17072,
-   "c3": 7382,
-   "expansion_subtotal": 23685,
-   "members": {
-    "BRUC-MZ": 8703,
-    "GRAZ-ST": 11953,
-    "HART-FU": 5511,
-    "LEOB-MT": 9169,
-    "LIEZ-EN": 11732,
-    "MURT-OB": 8375,
-    "WEIZ-OS": 8700
-   },
-   "net_dedup_survivors": 56762,
-   "tier_call": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Maintenance Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "total_active": 64143
-  },
-  "ofs_S3": {
-   "c1": 73834,
-   "c2": 16370,
-   "c3": 6828,
-   "expansion_subtotal": 22393,
-   "members": {
-    "BRUC-MZ": 8894,
-    "GRAZ-ST": 11663,
-    "HART-FU": 6044,
-    "LEOB-MT": 10730,
-    "LIEZ-EN": 8629,
-    "MURT-OB": 8965,
-    "WEIZ-OS": 9367
-   },
-   "net_dedup_survivors": 57464,
-   "tier_call": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Maintenance Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "total_active": 64292
-  },
-  "over_S1": {
-   "c1": 107184,
-   "c2": 16370,
-   "c3": 7382,
-   "expansion_subtotal": 88288,
-   "members": {
-    "BRUC-MZ": 13681,
-    "GRAZ-ST": 16783,
-    "HART-FU": 9908,
-    "LEOB-MT": 15202,
-    "LIEZ-EN": 14912,
-    "MURT-OB": 13489,
-    "WEIZ-OS": 14221
-   },
-   "net_dedup_survivors": 90814,
-   "tier_call": [
-    "BRUC-MZ: Expansion Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Maintenance Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Expansion Grant Tier",
-    "WEIZ-OS: Expansion Grant Tier"
-   ],
-   "total_active": 98196
-  },
-  "over_S2": {
-   "c1": 73834,
-   "c2": 2664,
-   "c3": 7382,
-   "expansion_subtotal": 71132,
-   "members": {
-    "BRUC-MZ": 10863,
-    "GRAZ-ST": 13216,
-    "HART-FU": 7419,
-    "LEOB-MT": 12539,
-    "LIEZ-EN": 12846,
-    "MURT-OB": 10694,
-    "WEIZ-OS": 10974
-   },
-   "net_dedup_survivors": 71170,
-   "tier_call": [
-    "BRUC-MZ: Expansion Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Maintenance Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Expansion Grant Tier",
-    "WEIZ-OS: Expansion Grant Tier"
-   ],
-   "total_active": 78551
-  },
-  "over_S3": {
-   "c1": 73834,
-   "c2": 16370,
-   "c3": 21441,
-   "expansion_subtotal": 71329,
-   "members": {
-    "BRUC-MZ": 10914,
-    "GRAZ-ST": 13046,
-    "HART-FU": 7576,
-    "LEOB-MT": 12299,
-    "LIEZ-EN": 12610,
-    "MURT-OB": 11019,
-    "WEIZ-OS": 11441
-   },
-   "net_dedup_survivors": 57464,
-   "tier_call": [
-    "BRUC-MZ: Expansion Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Maintenance Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Expansion Grant Tier",
-    "WEIZ-OS: Expansion Grant Tier"
-   ],
-   "total_active": 78905
-  },
-  "over_all": {
-   "c1": 107184,
-   "c2": 2664,
-   "c3": 21441,
-   "expansion_subtotal": 125961,
-   "members": {
-    "BRUC-MZ": 18517,
-    "GRAZ-ST": 19698,
-    "HART-FU": 14037,
-    "LEOB-MT": 18280,
-    "LIEZ-EN": 17379,
-    "MURT-OB": 18745,
-    "WEIZ-OS": 19305
-   },
-   "net_dedup_survivors": 104520,
-   "tier_call": [
-    "BRUC-MZ: Expansion Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Expansion Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Expansion Grant Tier",
-    "WEIZ-OS: Expansion Grant Tier"
-   ],
-   "total_active": 125961
-  },
-  "raw_reg": {
-   "c1": 107184,
-   "c2": 32136,
-   "c3": 0,
-   "expansion_subtotal": 48498,
-   "members": {
-    "BRUC-MZ": 11110,
-    "GRAZ-ST": 15152,
-    "HART-FU": 7686,
-    "LEOB-MT": 9192,
-    "LIEZ-EN": 9672,
-    "MURT-OB": 10798,
-    "WEIZ-OS": 11438
-   },
-   "net_dedup_survivors": 75048,
-   "tier_call": [
-    "BRUC-MZ: Expansion Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Maintenance Grant Tier",
-    "LEOB-MT: Maintenance Grant Tier",
-    "LIEZ-EN: Maintenance Grant Tier",
-    "MURT-OB: Expansion Grant Tier",
-    "WEIZ-OS: Expansion Grant Tier"
-   ],
-   "total_active": 75048
-  },
-  "reflex": {
-   "c1": 71354,
-   "c2": 30604,
-   "c3": 6828,
-   "expansion_subtotal": 0,
-   "members": {
-    "BRUC-MZ": 7632,
-    "GRAZ-ST": 6389,
-    "HART-FU": 4670,
-    "LEOB-MT": 5914,
-    "LIEZ-EN": 7260,
-    "MURT-OB": 7638,
-    "WEIZ-OS": 8075
-   },
-   "net_dedup_survivors": 40751,
-   "tier_call": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Consolidation Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Consolidation Grant Tier",
-    "LIEZ-EN: Maintenance Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "total_active": 47579
-  },
-  "rigorous": {
-   "c1": 71354,
-   "c2": 30604,
-   "c3": 6828,
-   "expansion_subtotal": 0,
-   "members": {
-    "BRUC-MZ": 7632,
-    "GRAZ-ST": 6389,
-    "HART-FU": 4670,
-    "LEOB-MT": 5914,
-    "LIEZ-EN": 7260,
-    "MURT-OB": 7638,
-    "WEIZ-OS": 8075
-   },
-   "net_dedup_survivors": 40751,
-   "tier_call": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Consolidation Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Consolidation Grant Tier",
-    "LIEZ-EN: Maintenance Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "total_active": 47579
-  }
- },
- "s1_params": {
-  "BRUC-MZ": {
-   "gam": 1.0651,
-   "lam": 0.0485,
-   "v_vis": 0.8051
-  },
-  "GRAZ-ST": {
-   "gam": 0.8693,
-   "lam": 0.0336,
-   "v_vis": 0.4618
-  },
-  "HART-FU": {
-   "gam": 1.1258,
-   "lam": 0.0603,
-   "v_vis": 0.8039
-  },
-  "LEOB-MT": {
-   "gam": 0.8968,
-   "lam": 0.0309,
-   "v_vis": 0.7473
-  },
-  "LIEZ-EN": {
-   "gam": 1.1114,
-   "lam": 0.0409,
-   "v_vis": 0.6907
-  },
-  "MURT-OB": {
-   "gam": 1.0688,
-   "lam": 0.0489,
-   "v_vis": 0.8227
-  },
-  "WEIZ-OS": {
-   "gam": 1.0831,
-   "lam": 0.0506,
-   "v_vis": 0.8316
-  }
- },
- "s2_params": {
-  "eps_hat": 0.0364,
-  "strata": {
-   "BRUC-MZ": {
-    "NON_PARK": {
-     "c_obs": 0.2374,
-     "c_rand": 0.9321,
-     "pi_hat": 0.7757
+  "districts": {
+    "PIRK-TAM": {
+      "rank": 1,
+      "schedule_id": "EQP-2027-02",
+      "district_code": "PIRK-TAM",
+      "district_name": "Pirkanmaa",
+      "e1_corp_k": 53.1478,
+      "e1_band": [
+        52.392,
+        53.653
+      ],
+      "hh_metro_k": 130.0,
+      "hh_rural_k": 90.0,
+      "e2_micro_k": 31.7889,
+      "e2_band": [
+        29.684,
+        32.689
+      ],
+      "treasury_total_2026_k": 66.016,
+      "e3_public_k": 47.815,
+      "e3_band": [
+        47.085,
+        48.469
+      ],
+      "total_active_k": 132.7517,
+      "fund_share_pct": 20.4397,
+      "fund_alloc_eur_m": 61.319,
+      "margin_vs_nearest_line_k": 12.7517,
+      "grant_tier": "TIER_1_EXPANSION",
+      "hist_direct_e1_k": 46.5,
+      "hist_rigorous_e1_k": 51.72,
+      "hist_ofs_e1_k": 52.53,
+      "hist_over_e1_k": 46.5,
+      "hist_direct_e2_k": 19.85,
+      "hist_rigorous_e2_k": 32.74,
+      "hist_ofs_e2_k": 28.81,
+      "hist_over_e2_k": 55.57,
+      "hist_direct_e3_k": 15.1,
+      "hist_rigorous_e3_k": 35.02,
+      "hist_ofs_e3_k": 40.14,
+      "hist_over_e3_k": 18.48,
+      "alloc_band_eur_m": [
+        60.43,
+        61.82
+      ]
     },
-    "PARK": {
-     "c_obs": 0.552,
-     "c_rand": 0.84,
-     "pi_hat": 0.3584
-    }
-   },
-   "GRAZ-ST": {
-    "NON_PARK": {
-     "c_obs": 0.2715,
-     "c_rand": 0.9043,
-     "pi_hat": 0.7291
+    "POHJ-OUL": {
+      "rank": 2,
+      "schedule_id": "EQP-2027-04",
+      "district_code": "POHJ-OUL",
+      "district_name": "North Ostrobothnia",
+      "e1_corp_k": 39.5716,
+      "e1_band": [
+        38.992,
+        40.631
+      ],
+      "hh_metro_k": 25.0,
+      "hh_rural_k": 225.0,
+      "e2_micro_k": 50.4672,
+      "e2_band": [
+        47.971,
+        54.226
+      ],
+      "treasury_total_2026_k": 55.985,
+      "e3_public_k": 39.598,
+      "e3_band": [
+        38.669,
+        40.187
+      ],
+      "total_active_k": 129.6368,
+      "fund_share_pct": 19.9601,
+      "fund_alloc_eur_m": 59.8802,
+      "margin_vs_nearest_line_k": 9.6368,
+      "grant_tier": "TIER_1_EXPANSION",
+      "hist_direct_e1_k": 23.07,
+      "hist_rigorous_e1_k": 42.23,
+      "hist_ofs_e1_k": 44.67,
+      "hist_over_e1_k": 23.07,
+      "hist_direct_e2_k": 23.03,
+      "hist_rigorous_e2_k": 37.97,
+      "hist_ofs_e2_k": 32.37,
+      "hist_over_e2_k": 64.45,
+      "hist_direct_e3_k": 33.74,
+      "hist_rigorous_e3_k": 39.55,
+      "hist_ofs_e3_k": 34.04,
+      "hist_over_e3_k": 58.85,
+      "alloc_band_eur_m": [
+        59.21,
+        61.12
+      ]
     },
-    "PARK": {
-     "c_obs": 0.4897,
-     "c_rand": 0.8414,
-     "pi_hat": 0.4369
-    }
-   },
-   "HART-FU": {
-    "NON_PARK": {
-     "c_obs": 0.2147,
-     "c_rand": 0.9286,
-     "pi_hat": 0.8002
+    "KESK-JYV": {
+      "rank": 3,
+      "schedule_id": "EQP-2027-05",
+      "district_code": "KESK-JYV",
+      "district_name": "Central Finland",
+      "e1_corp_k": 49.4642,
+      "e1_band": [
+        48.939,
+        50.777
+      ],
+      "hh_metro_k": 30.0,
+      "hh_rural_k": 180.0,
+      "e2_micro_k": 33.3363,
+      "e2_band": [
+        32.214,
+        35.181
+      ],
+      "treasury_total_2026_k": 63.001,
+      "e3_public_k": 45.4293,
+      "e3_band": [
+        44.824,
+        46.123
+      ],
+      "total_active_k": 128.2298,
+      "fund_share_pct": 19.7435,
+      "fund_alloc_eur_m": 59.2304,
+      "margin_vs_nearest_line_k": 8.2298,
+      "grant_tier": "TIER_1_EXPANSION",
+      "hist_direct_e1_k": 22.38,
+      "hist_rigorous_e1_k": 50.88,
+      "hist_ofs_e1_k": 55.51,
+      "hist_over_e1_k": 22.38,
+      "hist_direct_e2_k": 15.51,
+      "hist_rigorous_e2_k": 25.57,
+      "hist_ofs_e2_k": 31.07,
+      "hist_over_e2_k": 43.41,
+      "hist_direct_e3_k": 11.27,
+      "hist_rigorous_e3_k": 29.83,
+      "hist_ofs_e3_k": 38.31,
+      "hist_over_e3_k": 13.02,
+      "alloc_band_eur_m": [
+        58.83,
+        59.96
+      ]
     },
-    "PARK": {
-     "c_obs": 0.5843,
-     "c_rand": 0.8407,
-     "pi_hat": 0.3188
-    }
-   },
-   "LEOB-MT": {
-    "NON_PARK": {
-     "c_obs": 0.4154,
-     "c_rand": 0.895,
-     "pi_hat": 0.5586
+    "LAPL-ROV": {
+      "rank": 4,
+      "schedule_id": "EQP-2027-06",
+      "district_code": "LAPL-ROV",
+      "district_name": "Lapland",
+      "e1_corp_k": 36.2774,
+      "e1_band": [
+        35.748,
+        37.345
+      ],
+      "hh_metro_k": 12.0,
+      "hh_rural_k": 228.0,
+      "e2_micro_k": 45.2175,
+      "e2_band": [
+        43.214,
+        47.401
+      ],
+      "treasury_total_2026_k": 35.023,
+      "e3_public_k": 20.8361,
+      "e3_band": [
+        20.285,
+        21.723
+      ],
+      "total_active_k": 102.331,
+      "fund_share_pct": 15.7558,
+      "fund_alloc_eur_m": 47.2675,
+      "margin_vs_nearest_line_k": 17.331,
+      "grant_tier": "TIER_2_STANDARD",
+      "hist_direct_e1_k": 17.19,
+      "hist_rigorous_e1_k": 43.9,
+      "hist_ofs_e1_k": 41.64,
+      "hist_over_e1_k": 17.19,
+      "hist_direct_e2_k": 19.53,
+      "hist_rigorous_e2_k": 32.21,
+      "hist_ofs_e2_k": 39.66,
+      "hist_over_e2_k": 54.67,
+      "hist_direct_e3_k": 14.97,
+      "hist_rigorous_e3_k": 24.19,
+      "hist_ofs_e3_k": 21.29,
+      "hist_over_e3_k": 19.42,
+      "alloc_band_eur_m": [
+        46.68,
+        48.02
+      ]
     },
-    "PARK": {
-     "c_obs": 0.6774,
-     "c_rand": 0.7779,
-     "pi_hat": 0.1355
-    }
-   },
-   "LIEZ-EN": {
-    "NON_PARK": {
-     "c_obs": 0.2759,
-     "c_rand": 0.9186,
-     "pi_hat": 0.7286
+    "UUSI-HEL": {
+      "rank": 5,
+      "schedule_id": "EQP-2027-01",
+      "district_code": "UUSI-HEL",
+      "district_name": "Uusimaa Metro",
+      "e1_corp_k": 47.9959,
+      "e1_band": [
+        45.424,
+        48.889
+      ],
+      "hh_metro_k": 215.0,
+      "hh_rural_k": 15.0,
+      "e2_micro_k": 28.2031,
+      "e2_band": [
+        26.297,
+        29.014
+      ],
+      "treasury_total_2026_k": 36.989,
+      "e3_public_k": 20.5159,
+      "e3_band": [
+        19.96,
+        21.127
+      ],
+      "total_active_k": 96.7149,
+      "fund_share_pct": 14.8911,
+      "fund_alloc_eur_m": 44.6734,
+      "margin_vs_nearest_line_k": 11.7149,
+      "grant_tier": "TIER_2_STANDARD",
+      "hist_direct_e1_k": 123.7,
+      "hist_rigorous_e1_k": 27.68,
+      "hist_ofs_e1_k": 30.45,
+      "hist_over_e1_k": 77.35,
+      "hist_direct_e2_k": 21.56,
+      "hist_rigorous_e2_k": 35.55,
+      "hist_ofs_e2_k": 26.46,
+      "hist_over_e2_k": 60.35,
+      "hist_direct_e3_k": 16.25,
+      "hist_rigorous_e3_k": 20.18,
+      "hist_ofs_e3_k": 22.49,
+      "hist_over_e3_k": 18.8,
+      "alloc_band_eur_m": [
+        43.4,
+        45.17
+      ]
     },
-    "PARK": {
-     "c_obs": 0.4868,
-     "c_rand": 0.8364,
-     "pi_hat": 0.437
+    "VARS-TUR": {
+      "rank": 6,
+      "schedule_id": "EQP-2027-03",
+      "district_code": "VARS-TUR",
+      "district_name": "Southwest Finland",
+      "e1_corp_k": 21.5126,
+      "e1_band": [
+        20.943,
+        22.138
+      ],
+      "hh_metro_k": 100.0,
+      "hh_rural_k": 55.0,
+      "e2_micro_k": 18.4475,
+      "e2_band": [
+        17.208,
+        19.159
+      ],
+      "treasury_total_2026_k": 46.007,
+      "e3_public_k": 19.8558,
+      "e3_band": [
+        18.885,
+        20.994
+      ],
+      "total_active_k": 59.8159,
+      "fund_share_pct": 9.2098,
+      "fund_alloc_eur_m": 27.6295,
+      "margin_vs_nearest_line_k": -25.1841,
+      "grant_tier": "TIER_3_MAINTENANCE",
+      "hist_direct_e1_k": 15.12,
+      "hist_rigorous_e1_k": 31.57,
+      "hist_ofs_e1_k": 23.17,
+      "hist_over_e1_k": 15.12,
+      "hist_direct_e2_k": 11.96,
+      "hist_rigorous_e2_k": 19.73,
+      "hist_ofs_e2_k": 17.92,
+      "hist_over_e2_k": 33.49,
+      "hist_direct_e3_k": 9.33,
+      "hist_rigorous_e3_k": 30.5,
+      "hist_ofs_e3_k": 27.97,
+      "hist_over_e3_k": 11.22,
+      "alloc_band_eur_m": [
+        27.07,
+        28.25
+      ]
     }
-   },
-   "MURT-OB": {
-    "NON_PARK": {
-     "c_obs": 0.2245,
-     "c_rand": 0.9121,
-     "pi_hat": 0.7852
+  },
+  "step1_e1_k": {
+    "UUSI-HEL": 48.0,
+    "PIRK-TAM": 53.15,
+    "VARS-TUR": 21.51,
+    "POHJ-OUL": 39.57,
+    "KESK-JYV": 49.46,
+    "LAPL-ROV": 36.28
+  },
+  "step1_total_k": 247.97,
+  "step1_key_k": {
+    "UUSI-HEL": 48.0,
+    "VARS-TUR": 21.51
+  },
+  "step2_e2_k": {
+    "UUSI-HEL": 28.2,
+    "PIRK-TAM": 31.79,
+    "VARS-TUR": 18.45,
+    "POHJ-OUL": 50.47,
+    "KESK-JYV": 33.34,
+    "LAPL-ROV": 45.22
+  },
+  "step2_total_k": 207.46,
+  "step2_key_k": {
+    "POHJ-OUL": 50.47,
+    "UUSI-HEL": 28.2
+  },
+  "step3_e3_k": {
+    "UUSI-HEL": 20.52,
+    "PIRK-TAM": 47.81,
+    "VARS-TUR": 19.86,
+    "POHJ-OUL": 39.6,
+    "KESK-JYV": 45.43,
+    "LAPL-ROV": 20.84
+  },
+  "step3_total_k": 194.05,
+  "step3_key_k": {
+    "PIRK-TAM": 47.81,
+    "VARS-TUR": 19.86
+  },
+  "national_total_active_k": 649.48,
+  "fund_alloc_eur_m": {
+    "UUSI-HEL": 44.67,
+    "PIRK-TAM": 61.32,
+    "VARS-TUR": 27.63,
+    "POHJ-OUL": 59.88,
+    "KESK-JYV": 59.23,
+    "LAPL-ROV": 47.27
+  },
+  "step_bands": {
+    "S1": {
+      "UUSI-HEL": [
+        45.424,
+        48.889
+      ],
+      "PIRK-TAM": [
+        52.392,
+        53.653
+      ],
+      "VARS-TUR": [
+        20.943,
+        22.138
+      ],
+      "POHJ-OUL": [
+        38.992,
+        40.631
+      ],
+      "KESK-JYV": [
+        48.939,
+        50.777
+      ],
+      "LAPL-ROV": [
+        35.748,
+        37.345
+      ],
+      "NATIONAL_TOTAL": [
+        246.969,
+        248.969
+      ]
     },
-    "PARK": {
-     "c_obs": 0.5716,
-     "c_rand": 0.8379,
-     "pi_hat": 0.3322
-    }
-   },
-   "WEIZ-OS": {
-    "NON_PARK": {
-     "c_obs": 0.2186,
-     "c_rand": 0.92,
-     "pi_hat": 0.7938
+    "S2": {
+      "UUSI-HEL": [
+        26.297,
+        29.014
+      ],
+      "PIRK-TAM": [
+        29.684,
+        32.689
+      ],
+      "VARS-TUR": [
+        17.208,
+        19.159
+      ],
+      "POHJ-OUL": [
+        47.971,
+        54.226
+      ],
+      "KESK-JYV": [
+        32.214,
+        35.181
+      ],
+      "LAPL-ROV": [
+        43.214,
+        47.401
+      ],
+      "NATIONAL_TOTAL": [
+        198.723,
+        213.904
+      ]
     },
-    "PARK": {
-     "c_obs": 0.6055,
-     "c_rand": 0.8364,
-     "pi_hat": 0.2887
+    "S3": {
+      "UUSI-HEL": [
+        19.96,
+        21.127
+      ],
+      "PIRK-TAM": [
+        47.085,
+        48.469
+      ],
+      "VARS-TUR": [
+        18.885,
+        20.994
+      ],
+      "POHJ-OUL": [
+        38.669,
+        40.187
+      ],
+      "KESK-JYV": [
+        44.824,
+        46.123
+      ],
+      "LAPL-ROV": [
+        20.285,
+        21.723
+      ],
+      "NATIONAL_TOTAL": [
+        192.764,
+        195.564
+      ]
+    },
+    "ALLOC": {
+      "UUSI-HEL": [
+        43.4,
+        45.17
+      ],
+      "PIRK-TAM": [
+        60.43,
+        61.82
+      ],
+      "VARS-TUR": [
+        27.07,
+        28.25
+      ],
+      "POHJ-OUL": [
+        59.21,
+        61.12
+      ],
+      "KESK-JYV": [
+        58.83,
+        59.96
+      ],
+      "LAPL-ROV": [
+        46.68,
+        48.02
+      ]
     }
-   }
-  }
- },
- "s3_params": {
-  "intercept": 0.1466,
-  "log1p_dormancy_q": -0.839,
-  "macro_demand_idx": 0.6475,
-  "prior_spells": 0.8772,
-  "sec_construction": -0.6009,
-  "sec_manufacturing": -1.7944,
-  "sec_retail_services": -1.3836
- },
- "seed": 2022,
- "task": "ag_task2",
- "tier_call": [
-  "BRUC-MZ: Maintenance Grant Tier",
-  "GRAZ-ST: Expansion Grant Tier",
-  "HART-FU: Consolidation Grant Tier",
-  "LEOB-MT: Expansion Grant Tier",
-  "LIEZ-EN: Expansion Grant Tier",
-  "MURT-OB: Maintenance Grant Tier",
-  "WEIZ-OS: Maintenance Grant Tier"
- ],
- "tier_groups": {
-  "consolidation": [
-   "HART-FU"
+  },
+  "family_spread_k": {
+    "UUSI-HEL": 1.9939,
+    "PIRK-TAM": 1.6047,
+    "VARS-TUR": 0.7389,
+    "POHJ-OUL": 2.7162,
+    "KESK-JYV": 1.3452,
+    "LAPL-ROV": 1.485
+  },
+  "min_clearance_k": 8.23,
+  "r1_controls": {
+    "active_districts": 6,
+    "drafts_dropped_plan": 2,
+    "drafts_dropped_hh": 2,
+    "s1_payroll_clean": 7950,
+    "s2_clean_rows": 28800,
+    "s3_clean_rows": 15220
+  },
+  "controls": {
+    "active_districts": 6,
+    "drafts_dropped_plan": 2,
+    "drafts_dropped_hh": 2,
+    "s1_employers": 2650,
+    "s1_payroll_raw": 8090,
+    "s1_payroll_clean": 7950,
+    "s1_payroll_dups": 140,
+    "s1_payroll_slash": 2226,
+    "s1_payroll_legacy": 2650,
+    "s1_sites_raw": 11315,
+    "s1_sites_clean": 11230,
+    "s1_sites_dups": 85,
+    "s1_recon_rows": 5357,
+    "s2_raw_rows": 29010,
+    "s2_clean_rows": 28800,
+    "s2_dups_dropped": 210,
+    "s2_slash_dates": 7470,
+    "s2_legacy_mapped": 9600,
+    "s3_frame_rows": 288,
+    "s3_frame_legacy": 96,
+    "s3_raw_rows": 15380,
+    "s3_clean_rows": 15220,
+    "s3_dups_dropped": 160,
+    "s3_slash_dates": 3990,
+    "s3_legacy_mapped": 3956
+  },
+  "n_step_variants": 44,
+  "s3_cell_table": {
+    "UUSI-HEL__HEALTH_WELFARE": {
+      "L_2026_k": 8.0022,
+      "p_core_2026": 0.8989
+    },
+    "UUSI-HEL__EDUCATION_RESEARCH": {
+      "L_2026_k": 6.9978,
+      "p_core_2026": 0.8713
+    },
+    "UUSI-HEL__MUNICIPAL_ADMIN": {
+      "L_2026_k": 9.9952,
+      "p_core_2026": 0.4194
+    },
+    "UUSI-HEL__PUBLIC_UTILITIES": {
+      "L_2026_k": 11.9935,
+      "p_core_2026": 0.253
+    },
+    "PIRK-TAM__HEALTH_WELFARE": {
+      "L_2026_k": 24.0004,
+      "p_core_2026": 0.9046
+    },
+    "PIRK-TAM__EDUCATION_RESEARCH": {
+      "L_2026_k": 22.014,
+      "p_core_2026": 0.8697
+    },
+    "PIRK-TAM__MUNICIPAL_ADMIN": {
+      "L_2026_k": 9.9914,
+      "p_core_2026": 0.4387
+    },
+    "PIRK-TAM__PUBLIC_UTILITIES": {
+      "L_2026_k": 10.0099,
+      "p_core_2026": 0.2573
+    },
+    "VARS-TUR__HEALTH_WELFARE": {
+      "L_2026_k": 5.0011,
+      "p_core_2026": 0.8784
+    },
+    "VARS-TUR__EDUCATION_RESEARCH": {
+      "L_2026_k": 4.5001,
+      "p_core_2026": 0.8513
+    },
+    "VARS-TUR__MUNICIPAL_ADMIN": {
+      "L_2026_k": 16.0033,
+      "p_core_2026": 0.4164
+    },
+    "VARS-TUR__PUBLIC_UTILITIES": {
+      "L_2026_k": 20.5027,
+      "p_core_2026": 0.2423
+    },
+    "POHJ-OUL__HEALTH_WELFARE": {
+      "L_2026_k": 19.5007,
+      "p_core_2026": 0.9114
+    },
+    "POHJ-OUL__EDUCATION_RESEARCH": {
+      "L_2026_k": 17.4859,
+      "p_core_2026": 0.8773
+    },
+    "POHJ-OUL__MUNICIPAL_ADMIN": {
+      "L_2026_k": 9.0037,
+      "p_core_2026": 0.4325
+    },
+    "POHJ-OUL__PUBLIC_UTILITIES": {
+      "L_2026_k": 9.9949,
+      "p_core_2026": 0.2591
+    },
+    "KESK-JYV__HEALTH_WELFARE": {
+      "L_2026_k": 22.9898,
+      "p_core_2026": 0.89
+    },
+    "KESK-JYV__EDUCATION_RESEARCH": {
+      "L_2026_k": 21.0159,
+      "p_core_2026": 0.8768
+    },
+    "KESK-JYV__MUNICIPAL_ADMIN": {
+      "L_2026_k": 9.4997,
+      "p_core_2026": 0.4261
+    },
+    "KESK-JYV__PUBLIC_UTILITIES": {
+      "L_2026_k": 9.4953,
+      "p_core_2026": 0.2628
+    },
+    "LAPL-ROV__HEALTH_WELFARE": {
+      "L_2026_k": 9.0096,
+      "p_core_2026": 0.891
+    },
+    "LAPL-ROV__EDUCATION_RESEARCH": {
+      "L_2026_k": 8.0031,
+      "p_core_2026": 0.8616
+    },
+    "LAPL-ROV__MUNICIPAL_ADMIN": {
+      "L_2026_k": 9.0109,
+      "p_core_2026": 0.4162
+    },
+    "LAPL-ROV__PUBLIC_UTILITIES": {
+      "L_2026_k": 8.9989,
+      "p_core_2026": 0.2403
+    }
+  },
+  "fitted_params": {
+    "s1": {
+      "b0_hq": 0.593,
+      "b1_log_nbr": -0.751,
+      "b2_tech": 0.619,
+      "b3_forest": -0.301,
+      "gamma_floor": 0.847,
+      "hq_flr_mult": 1.525,
+      "n_recon_firms": 616,
+      "n_multi_firms": 1100,
+      "n_single_firms": 1550,
+      "n_closed_sites": 3067
+    },
+    "s2": {
+      "mode_metro": 0.941,
+      "mode_rural": 0.499,
+      "web_w2": 0.912,
+      "web_w3": 0.806,
+      "web_w4": 0.743,
+      "web_w5": 0.716,
+      "capi_w5": 0.909,
+      "np_mode_metro": 0.993,
+      "np_mode_rural": 0.489,
+      "pooled_nat_scalar": 0.606,
+      "over_rur_w5_scalar": 0.357
+    },
+    "s3": {
+      "p_nat_health_pct": 90.0325,
+      "p_nat_edu_pct": 86.9868,
+      "p_nat_admin_pct": 42.7465,
+      "p_nat_util_pct": 25.5396,
+      "p_nat_pool_pct": 60.8011,
+      "cov_vars_health_pct": 95.8017,
+      "cov_vars_util_pct": 16.792,
+      "cov_pirk_health_pct": 19.5524,
+      "cov_pirk_util_pct": 92.5952
+    }
+  },
+  "falsification": {
+    "f1": {
+      "golden": 3.44,
+      "rigorous": 24.703,
+      "direct": 60.967,
+      "ofs": 19.99,
+      "cutoff": 24.703,
+      "over": 53.649
+    },
+    "f2": {
+      "golden": 9.187,
+      "rigorous": 49.61,
+      "direct": 60.215,
+      "ofs": 12.282,
+      "cutoff": 49.61,
+      "over": 133.745
+    },
+    "f3": {
+      "golden": 1.59,
+      "rigorous": 29.251,
+      "direct": 46.55,
+      "ofs": 27.939,
+      "cutoff": 29.251,
+      "over": 31.944
+    },
+    "composite": {
+      "golden": 1.0,
+      "direct": 17.85,
+      "rigorous": 10.33,
+      "ofs": 8.24,
+      "cutoff": 10.33,
+      "over": 16.75
+    }
+  },
+  "composite_falsification_golden": 1.0,
+  "variants": {
+    "V_S1_qmle_direct_gam": {
+      "step": "Step1",
+      "name": "V_S1_qmle_direct_gam",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 8.23,
+      "s1": {
+        "UUSI-HEL": 48.0,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.51,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.46,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 28.2,
+        "PIRK-TAM": 31.79,
+        "VARS-TUR": 18.45,
+        "POHJ-OUL": 50.47,
+        "KESK-JYV": 33.34,
+        "LAPL-ROV": 45.22
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.81,
+        "VARS-TUR": 19.86,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 45.43,
+        "LAPL-ROV": 20.84
+      },
+      "tot": {
+        "UUSI-HEL": 96.715,
+        "PIRK-TAM": 132.752,
+        "VARS-TUR": 59.816,
+        "POHJ-OUL": 129.637,
+        "KESK-JYV": 128.23,
+        "LAPL-ROV": 102.331
+      },
+      "alloc": {
+        "UUSI-HEL": 44.67,
+        "PIRK-TAM": 61.32,
+        "VARS-TUR": 27.63,
+        "POHJ-OUL": 59.88,
+        "KESK-JYV": 59.23,
+        "LAPL-ROV": 47.27
+      }
+    },
+    "V_S1_qmle_w_direct_gam": {
+      "step": "Step1",
+      "name": "V_S1_qmle_w_direct_gam",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 8.232,
+      "s1": {
+        "UUSI-HEL": 47.99,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.52,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.47,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 28.2,
+        "PIRK-TAM": 31.79,
+        "VARS-TUR": 18.45,
+        "POHJ-OUL": 50.47,
+        "KESK-JYV": 33.34,
+        "LAPL-ROV": 45.22
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.81,
+        "VARS-TUR": 19.86,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 45.43,
+        "LAPL-ROV": 20.84
+      },
+      "tot": {
+        "UUSI-HEL": 96.705,
+        "PIRK-TAM": 132.753,
+        "VARS-TUR": 59.819,
+        "POHJ-OUL": 129.639,
+        "KESK-JYV": 128.232,
+        "LAPL-ROV": 102.332
+      },
+      "alloc": {
+        "UUSI-HEL": 44.67,
+        "PIRK-TAM": 61.32,
+        "VARS-TUR": 27.63,
+        "POHJ-OUL": 59.88,
+        "KESK-JYV": 59.23,
+        "LAPL-ROV": 47.27
+      }
+    },
+    "V_S1_qmle_ridge_direct": {
+      "step": "Step1",
+      "name": "V_S1_qmle_ridge_direct",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 8.23,
+      "s1": {
+        "UUSI-HEL": 47.96,
+        "PIRK-TAM": 53.14,
+        "VARS-TUR": 21.52,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 49.46,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 28.2,
+        "PIRK-TAM": 31.79,
+        "VARS-TUR": 18.45,
+        "POHJ-OUL": 50.47,
+        "KESK-JYV": 33.34,
+        "LAPL-ROV": 45.22
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.81,
+        "VARS-TUR": 19.86,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 45.43,
+        "LAPL-ROV": 20.84
+      },
+      "tot": {
+        "UUSI-HEL": 96.682,
+        "PIRK-TAM": 132.741,
+        "VARS-TUR": 59.827,
+        "POHJ-OUL": 129.663,
+        "KESK-JYV": 128.23,
+        "LAPL-ROV": 102.336
+      },
+      "alloc": {
+        "UUSI-HEL": 44.66,
+        "PIRK-TAM": 61.31,
+        "VARS-TUR": 27.63,
+        "POHJ-OUL": 59.89,
+        "KESK-JYV": 59.23,
+        "LAPL-ROV": 47.27
+      }
+    },
+    "V_S1_ols_logit_direct": {
+      "step": "Step1",
+      "name": "V_S1_ols_logit_direct",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 8.236,
+      "s1": {
+        "UUSI-HEL": 47.98,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.51,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.47,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 28.2,
+        "PIRK-TAM": 31.79,
+        "VARS-TUR": 18.45,
+        "POHJ-OUL": 50.47,
+        "KESK-JYV": 33.34,
+        "LAPL-ROV": 45.22
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.81,
+        "VARS-TUR": 19.86,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 45.43,
+        "LAPL-ROV": 20.84
+      },
+      "tot": {
+        "UUSI-HEL": 96.702,
+        "PIRK-TAM": 132.75,
+        "VARS-TUR": 59.817,
+        "POHJ-OUL": 129.639,
+        "KESK-JYV": 128.236,
+        "LAPL-ROV": 102.336
+      },
+      "alloc": {
+        "UUSI-HEL": 44.67,
+        "PIRK-TAM": 61.32,
+        "VARS-TUR": 27.63,
+        "POHJ-OUL": 59.88,
+        "KESK-JYV": 59.23,
+        "LAPL-ROV": 47.27
+      }
+    },
+    "V_S1_wls_logit_direct": {
+      "step": "Step1",
+      "name": "V_S1_wls_logit_direct",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 8.238,
+      "s1": {
+        "UUSI-HEL": 47.97,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.52,
+        "POHJ-OUL": 39.58,
+        "KESK-JYV": 49.47,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 28.2,
+        "PIRK-TAM": 31.79,
+        "VARS-TUR": 18.45,
+        "POHJ-OUL": 50.47,
+        "KESK-JYV": 33.34,
+        "LAPL-ROV": 45.22
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.81,
+        "VARS-TUR": 19.86,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 45.43,
+        "LAPL-ROV": 20.84
+      },
+      "tot": {
+        "UUSI-HEL": 96.691,
+        "PIRK-TAM": 132.751,
+        "VARS-TUR": 59.82,
+        "POHJ-OUL": 129.642,
+        "KESK-JYV": 128.238,
+        "LAPL-ROV": 102.337
+      },
+      "alloc": {
+        "UUSI-HEL": 44.66,
+        "PIRK-TAM": 61.32,
+        "VARS-TUR": 27.63,
+        "POHJ-OUL": 59.88,
+        "KESK-JYV": 59.23,
+        "LAPL-ROV": 47.27
+      }
+    },
+    "V_S1_lin_ols_direct": {
+      "step": "Step1",
+      "name": "V_S1_lin_ols_direct",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 8.224,
+      "s1": {
+        "UUSI-HEL": 48.01,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.51,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.46,
+        "LAPL-ROV": 36.27
+      },
+      "s2": {
+        "UUSI-HEL": 28.2,
+        "PIRK-TAM": 31.79,
+        "VARS-TUR": 18.45,
+        "POHJ-OUL": 50.47,
+        "KESK-JYV": 33.34,
+        "LAPL-ROV": 45.22
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.81,
+        "VARS-TUR": 19.86,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 45.43,
+        "LAPL-ROV": 20.84
+      },
+      "tot": {
+        "UUSI-HEL": 96.729,
+        "PIRK-TAM": 132.755,
+        "VARS-TUR": 59.813,
+        "POHJ-OUL": 129.631,
+        "KESK-JYV": 128.224,
+        "LAPL-ROV": 102.328
+      },
+      "alloc": {
+        "UUSI-HEL": 44.68,
+        "PIRK-TAM": 61.32,
+        "VARS-TUR": 27.63,
+        "POHJ-OUL": 59.88,
+        "KESK-JYV": 59.23,
+        "LAPL-ROV": 47.27
+      }
+    },
+    "V_S1_lin_wls_direct": {
+      "step": "Step1",
+      "name": "V_S1_lin_wls_direct",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 8.227,
+      "s1": {
+        "UUSI-HEL": 48.0,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.51,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.46,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 28.2,
+        "PIRK-TAM": 31.79,
+        "VARS-TUR": 18.45,
+        "POHJ-OUL": 50.47,
+        "KESK-JYV": 33.34,
+        "LAPL-ROV": 45.22
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.81,
+        "VARS-TUR": 19.86,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 45.43,
+        "LAPL-ROV": 20.84
+      },
+      "tot": {
+        "UUSI-HEL": 96.715,
+        "PIRK-TAM": 132.756,
+        "VARS-TUR": 59.818,
+        "POHJ-OUL": 129.636,
+        "KESK-JYV": 128.227,
+        "LAPL-ROV": 102.329
+      },
+      "alloc": {
+        "UUSI-HEL": 44.67,
+        "PIRK-TAM": 61.32,
+        "VARS-TUR": 27.63,
+        "POHJ-OUL": 59.88,
+        "KESK-JYV": 59.23,
+        "LAPL-ROV": 47.27
+      }
+    },
+    "V_S1_cell_mean_direct": {
+      "step": "Step1",
+      "name": "V_S1_cell_mean_direct",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 8.26,
+      "s1": {
+        "UUSI-HEL": 47.95,
+        "PIRK-TAM": 53.12,
+        "VARS-TUR": 21.47,
+        "POHJ-OUL": 39.62,
+        "KESK-JYV": 49.49,
+        "LAPL-ROV": 36.31
+      },
+      "s2": {
+        "UUSI-HEL": 28.2,
+        "PIRK-TAM": 31.79,
+        "VARS-TUR": 18.45,
+        "POHJ-OUL": 50.47,
+        "KESK-JYV": 33.34,
+        "LAPL-ROV": 45.22
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.81,
+        "VARS-TUR": 19.86,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 45.43,
+        "LAPL-ROV": 20.84
+      },
+      "tot": {
+        "UUSI-HEL": 96.667,
+        "PIRK-TAM": 132.723,
+        "VARS-TUR": 59.774,
+        "POHJ-OUL": 129.688,
+        "KESK-JYV": 128.26,
+        "LAPL-ROV": 102.368
+      },
+      "alloc": {
+        "UUSI-HEL": 44.65,
+        "PIRK-TAM": 61.31,
+        "VARS-TUR": 27.61,
+        "POHJ-OUL": 59.9,
+        "KESK-JYV": 59.24,
+        "LAPL-ROV": 47.28
+      }
+    },
+    "V_S1_cell_wmean_direct": {
+      "step": "Step1",
+      "name": "V_S1_cell_wmean_direct",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 8.286,
+      "s1": {
+        "UUSI-HEL": 47.88,
+        "PIRK-TAM": 53.11,
+        "VARS-TUR": 21.48,
+        "POHJ-OUL": 39.64,
+        "KESK-JYV": 49.52,
+        "LAPL-ROV": 36.33
+      },
+      "s2": {
+        "UUSI-HEL": 28.2,
+        "PIRK-TAM": 31.79,
+        "VARS-TUR": 18.45,
+        "POHJ-OUL": 50.47,
+        "KESK-JYV": 33.34,
+        "LAPL-ROV": 45.22
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.81,
+        "VARS-TUR": 19.86,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 45.43,
+        "LAPL-ROV": 20.84
+      },
+      "tot": {
+        "UUSI-HEL": 96.6,
+        "PIRK-TAM": 132.714,
+        "VARS-TUR": 59.784,
+        "POHJ-OUL": 129.709,
+        "KESK-JYV": 128.286,
+        "LAPL-ROV": 102.388
+      },
+      "alloc": {
+        "UUSI-HEL": 44.62,
+        "PIRK-TAM": 61.3,
+        "VARS-TUR": 27.61,
+        "POHJ-OUL": 59.91,
+        "KESK-JYV": 59.26,
+        "LAPL-ROV": 47.29
+      }
+    },
+    "V_S1_qmle_linear_floor": {
+      "step": "Step1",
+      "name": "V_S1_qmle_linear_floor",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 8.244,
+      "s1": {
+        "UUSI-HEL": 47.99,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.54,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.48,
+        "LAPL-ROV": 36.25
+      },
+      "s2": {
+        "UUSI-HEL": 28.2,
+        "PIRK-TAM": 31.79,
+        "VARS-TUR": 18.45,
+        "POHJ-OUL": 50.47,
+        "KESK-JYV": 33.34,
+        "LAPL-ROV": 45.22
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.81,
+        "VARS-TUR": 19.86,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 45.43,
+        "LAPL-ROV": 20.84
+      },
+      "tot": {
+        "UUSI-HEL": 96.713,
+        "PIRK-TAM": 132.75,
+        "VARS-TUR": 59.841,
+        "POHJ-OUL": 129.631,
+        "KESK-JYV": 128.244,
+        "LAPL-ROV": 102.301
+      },
+      "alloc": {
+        "UUSI-HEL": 44.67,
+        "PIRK-TAM": 61.32,
+        "VARS-TUR": 27.64,
+        "POHJ-OUL": 59.88,
+        "KESK-JYV": 59.24,
+        "LAPL-ROV": 47.25
+      }
+    },
+    "V_S1_qmle_sqrt_floor": {
+      "step": "Step1",
+      "name": "V_S1_qmle_sqrt_floor",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 8.204,
+      "s1": {
+        "UUSI-HEL": 48.0,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.45,
+        "POHJ-OUL": 39.58,
+        "KESK-JYV": 49.44,
+        "LAPL-ROV": 36.35
+      },
+      "s2": {
+        "UUSI-HEL": 28.2,
+        "PIRK-TAM": 31.79,
+        "VARS-TUR": 18.45,
+        "POHJ-OUL": 50.47,
+        "KESK-JYV": 33.34,
+        "LAPL-ROV": 45.22
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.81,
+        "VARS-TUR": 19.86,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 45.43,
+        "LAPL-ROV": 20.84
+      },
+      "tot": {
+        "UUSI-HEL": 96.719,
+        "PIRK-TAM": 132.757,
+        "VARS-TUR": 59.755,
+        "POHJ-OUL": 129.646,
+        "KESK-JYV": 128.204,
+        "LAPL-ROV": 102.399
+      },
+      "alloc": {
+        "UUSI-HEL": 44.68,
+        "PIRK-TAM": 61.32,
+        "VARS-TUR": 27.6,
+        "POHJ-OUL": 59.88,
+        "KESK-JYV": 59.22,
+        "LAPL-ROV": 47.3
+      }
+    },
+    "V_S1_qmle_model_all": {
+      "step": "Step1",
+      "name": "V_S1_qmle_model_all",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 8.245,
+      "s1": {
+        "UUSI-HEL": 48.31,
+        "PIRK-TAM": 52.97,
+        "VARS-TUR": 21.44,
+        "POHJ-OUL": 39.49,
+        "KESK-JYV": 49.48,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 28.2,
+        "PIRK-TAM": 31.79,
+        "VARS-TUR": 18.45,
+        "POHJ-OUL": 50.47,
+        "KESK-JYV": 33.34,
+        "LAPL-ROV": 45.22
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.81,
+        "VARS-TUR": 19.86,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 45.43,
+        "LAPL-ROV": 20.84
+      },
+      "tot": {
+        "UUSI-HEL": 97.031,
+        "PIRK-TAM": 132.57,
+        "VARS-TUR": 59.746,
+        "POHJ-OUL": 129.557,
+        "KESK-JYV": 128.245,
+        "LAPL-ROV": 102.331
+      },
+      "alloc": {
+        "UUSI-HEL": 44.82,
+        "PIRK-TAM": 61.24,
+        "VARS-TUR": 27.6,
+        "POHJ-OUL": 59.84,
+        "KESK-JYV": 59.24,
+        "LAPL-ROV": 47.27
+      }
+    },
+    "V_S1_flr_mult_direct": {
+      "step": "Step1",
+      "name": "V_S1_flr_mult_direct",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 9.042,
+      "s1": {
+        "UUSI-HEL": 46.0,
+        "PIRK-TAM": 53.08,
+        "VARS-TUR": 21.64,
+        "POHJ-OUL": 40.13,
+        "KESK-JYV": 50.28,
+        "LAPL-ROV": 36.85
+      },
+      "s2": {
+        "UUSI-HEL": 28.2,
+        "PIRK-TAM": 31.79,
+        "VARS-TUR": 18.45,
+        "POHJ-OUL": 50.47,
+        "KESK-JYV": 33.34,
+        "LAPL-ROV": 45.22
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.81,
+        "VARS-TUR": 19.86,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 45.43,
+        "LAPL-ROV": 20.84
+      },
+      "tot": {
+        "UUSI-HEL": 94.721,
+        "PIRK-TAM": 132.681,
+        "VARS-TUR": 59.942,
+        "POHJ-OUL": 130.196,
+        "KESK-JYV": 129.042,
+        "LAPL-ROV": 102.899
+      },
+      "alloc": {
+        "UUSI-HEL": 43.75,
+        "PIRK-TAM": 61.29,
+        "VARS-TUR": 27.69,
+        "POHJ-OUL": 60.14,
+        "KESK-JYV": 59.61,
+        "LAPL-ROV": 47.53
+      }
+    },
+    "V_S1_sec_mean_direct": {
+      "step": "Step1",
+      "name": "V_S1_sec_mean_direct",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 8.371,
+      "s1": {
+        "UUSI-HEL": 47.51,
+        "PIRK-TAM": 52.89,
+        "VARS-TUR": 21.6,
+        "POHJ-OUL": 39.88,
+        "KESK-JYV": 49.61,
+        "LAPL-ROV": 36.49
+      },
+      "s2": {
+        "UUSI-HEL": 28.2,
+        "PIRK-TAM": 31.79,
+        "VARS-TUR": 18.45,
+        "POHJ-OUL": 50.47,
+        "KESK-JYV": 33.34,
+        "LAPL-ROV": 45.22
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.81,
+        "VARS-TUR": 19.86,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 45.43,
+        "LAPL-ROV": 20.84
+      },
+      "tot": {
+        "UUSI-HEL": 96.229,
+        "PIRK-TAM": 132.496,
+        "VARS-TUR": 59.899,
+        "POHJ-OUL": 129.941,
+        "KESK-JYV": 128.371,
+        "LAPL-ROV": 102.544
+      },
+      "alloc": {
+        "UUSI-HEL": 44.45,
+        "PIRK-TAM": 61.2,
+        "VARS-TUR": 27.67,
+        "POHJ-OUL": 60.02,
+        "KESK-JYV": 59.3,
+        "LAPL-ROV": 47.37
+      }
+    },
+    "V_S2_full_poisson": {
+      "step": "Step2",
+      "name": "V_S2_full_poisson",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 8.23,
+      "s1": {
+        "UUSI-HEL": 48.0,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.51,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.46,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 28.2,
+        "PIRK-TAM": 31.79,
+        "VARS-TUR": 18.45,
+        "POHJ-OUL": 50.47,
+        "KESK-JYV": 33.34,
+        "LAPL-ROV": 45.22
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.81,
+        "VARS-TUR": 19.86,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 45.43,
+        "LAPL-ROV": 20.84
+      },
+      "tot": {
+        "UUSI-HEL": 96.715,
+        "PIRK-TAM": 132.752,
+        "VARS-TUR": 59.816,
+        "POHJ-OUL": 129.637,
+        "KESK-JYV": 128.23,
+        "LAPL-ROV": 102.331
+      },
+      "alloc": {
+        "UUSI-HEL": 44.67,
+        "PIRK-TAM": 61.32,
+        "VARS-TUR": 27.63,
+        "POHJ-OUL": 59.88,
+        "KESK-JYV": 59.23,
+        "LAPL-ROV": 47.27
+      }
+    },
+    "V_S2_rs_inter_poisson": {
+      "step": "Step2",
+      "name": "V_S2_rs_inter_poisson",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 8.404,
+      "s1": {
+        "UUSI-HEL": 48.0,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.51,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.46,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 28.32,
+        "PIRK-TAM": 31.76,
+        "VARS-TUR": 18.45,
+        "POHJ-OUL": 50.7,
+        "KESK-JYV": 33.51,
+        "LAPL-ROV": 45.08
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.81,
+        "VARS-TUR": 19.86,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 45.43,
+        "LAPL-ROV": 20.84
+      },
+      "tot": {
+        "UUSI-HEL": 96.831,
+        "PIRK-TAM": 132.721,
+        "VARS-TUR": 59.821,
+        "POHJ-OUL": 129.868,
+        "KESK-JYV": 128.404,
+        "LAPL-ROV": 102.192
+      },
+      "alloc": {
+        "UUSI-HEL": 44.7,
+        "PIRK-TAM": 61.27,
+        "VARS-TUR": 27.62,
+        "POHJ-OUL": 59.95,
+        "KESK-JYV": 59.28,
+        "LAPL-ROV": 47.18
+      }
+    },
+    "V_S2_quad_trend_poisson": {
+      "step": "Step2",
+      "name": "V_S2_quad_trend_poisson",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 8.342,
+      "s1": {
+        "UUSI-HEL": 48.0,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.51,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.46,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 28.29,
+        "PIRK-TAM": 31.89,
+        "VARS-TUR": 18.51,
+        "POHJ-OUL": 50.63,
+        "KESK-JYV": 33.45,
+        "LAPL-ROV": 45.37
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.81,
+        "VARS-TUR": 19.86,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 45.43,
+        "LAPL-ROV": 20.84
+      },
+      "tot": {
+        "UUSI-HEL": 96.806,
+        "PIRK-TAM": 132.856,
+        "VARS-TUR": 59.876,
+        "POHJ-OUL": 129.8,
+        "KESK-JYV": 128.342,
+        "LAPL-ROV": 102.482
+      },
+      "alloc": {
+        "UUSI-HEL": 44.67,
+        "PIRK-TAM": 61.3,
+        "VARS-TUR": 27.63,
+        "POHJ-OUL": 59.89,
+        "KESK-JYV": 59.22,
+        "LAPL-ROV": 47.29
+      }
+    },
+    "V_S2_lin_wave_poisson": {
+      "step": "Step2",
+      "name": "V_S2_lin_wave_poisson",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 7.967,
+      "s1": {
+        "UUSI-HEL": 48.0,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.51,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.46,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 27.98,
+        "PIRK-TAM": 31.53,
+        "VARS-TUR": 18.3,
+        "POHJ-OUL": 50.12,
+        "KESK-JYV": 33.07,
+        "LAPL-ROV": 44.85
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.81,
+        "VARS-TUR": 19.86,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 45.43,
+        "LAPL-ROV": 20.84
+      },
+      "tot": {
+        "UUSI-HEL": 96.49,
+        "PIRK-TAM": 132.493,
+        "VARS-TUR": 59.667,
+        "POHJ-OUL": 129.291,
+        "KESK-JYV": 127.967,
+        "LAPL-ROV": 101.964
+      },
+      "alloc": {
+        "UUSI-HEL": 44.68,
+        "PIRK-TAM": 61.35,
+        "VARS-TUR": 27.63,
+        "POHJ-OUL": 59.87,
+        "KESK-JYV": 59.26,
+        "LAPL-ROV": 47.21
+      }
+    },
+    "V_S2_ridge_poisson": {
+      "step": "Step2",
+      "name": "V_S2_ridge_poisson",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 8.226,
+      "s1": {
+        "UUSI-HEL": 48.0,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.51,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.46,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 28.2,
+        "PIRK-TAM": 31.79,
+        "VARS-TUR": 18.45,
+        "POHJ-OUL": 50.46,
+        "KESK-JYV": 33.33,
+        "LAPL-ROV": 45.21
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.81,
+        "VARS-TUR": 19.86,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 45.43,
+        "LAPL-ROV": 20.84
+      },
+      "tot": {
+        "UUSI-HEL": 96.712,
+        "PIRK-TAM": 132.748,
+        "VARS-TUR": 59.814,
+        "POHJ-OUL": 129.628,
+        "KESK-JYV": 128.226,
+        "LAPL-ROV": 102.325
+      },
+      "alloc": {
+        "UUSI-HEL": 44.67,
+        "PIRK-TAM": 61.32,
+        "VARS-TUR": 27.63,
+        "POHJ-OUL": 59.88,
+        "KESK-JYV": 59.23,
+        "LAPL-ROV": 47.27
+      }
+    },
+    "V_S2_nb_quasi": {
+      "step": "Step2",
+      "name": "V_S2_nb_quasi",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 7.705,
+      "s1": {
+        "UUSI-HEL": 48.0,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.51,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.46,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 27.6,
+        "PIRK-TAM": 31.34,
+        "VARS-TUR": 18.45,
+        "POHJ-OUL": 49.01,
+        "KESK-JYV": 32.81,
+        "LAPL-ROV": 44.44
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.81,
+        "VARS-TUR": 19.86,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 45.43,
+        "LAPL-ROV": 20.84
+      },
+      "tot": {
+        "UUSI-HEL": 96.108,
+        "PIRK-TAM": 132.306,
+        "VARS-TUR": 59.819,
+        "POHJ-OUL": 128.183,
+        "KESK-JYV": 127.705,
+        "LAPL-ROV": 101.552
+      },
+      "alloc": {
+        "UUSI-HEL": 44.65,
+        "PIRK-TAM": 61.47,
+        "VARS-TUR": 27.79,
+        "POHJ-OUL": 59.56,
+        "KESK-JYV": 59.34,
+        "LAPL-ROV": 47.18
+      }
+    },
+    "V_S2_wls_log": {
+      "step": "Step2",
+      "name": "V_S2_wls_log",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 8.423,
+      "s1": {
+        "UUSI-HEL": 48.0,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.51,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.46,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 28.47,
+        "PIRK-TAM": 32.1,
+        "VARS-TUR": 18.66,
+        "POHJ-OUL": 50.48,
+        "KESK-JYV": 33.53,
+        "LAPL-ROV": 45.31
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.81,
+        "VARS-TUR": 19.86,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 45.43,
+        "LAPL-ROV": 20.84
+      },
+      "tot": {
+        "UUSI-HEL": 96.984,
+        "PIRK-TAM": 133.067,
+        "VARS-TUR": 60.027,
+        "POHJ-OUL": 129.652,
+        "KESK-JYV": 128.423,
+        "LAPL-ROV": 102.424
+      },
+      "alloc": {
+        "UUSI-HEL": 44.72,
+        "PIRK-TAM": 61.36,
+        "VARS-TUR": 27.68,
+        "POHJ-OUL": 59.79,
+        "KESK-JYV": 59.22,
+        "LAPL-ROV": 47.23
+      }
+    },
+    "V_S2_huber_log": {
+      "step": "Step2",
+      "name": "V_S2_huber_log",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 8.532,
+      "s1": {
+        "UUSI-HEL": 48.0,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.51,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.46,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 28.51,
+        "PIRK-TAM": 32.19,
+        "VARS-TUR": 18.6,
+        "POHJ-OUL": 50.54,
+        "KESK-JYV": 33.64,
+        "LAPL-ROV": 45.32
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.81,
+        "VARS-TUR": 19.86,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 45.43,
+        "LAPL-ROV": 20.84
+      },
+      "tot": {
+        "UUSI-HEL": 97.026,
+        "PIRK-TAM": 133.151,
+        "VARS-TUR": 59.967,
+        "POHJ-OUL": 129.709,
+        "KESK-JYV": 128.532,
+        "LAPL-ROV": 102.429
+      },
+      "alloc": {
+        "UUSI-HEL": 44.73,
+        "PIRK-TAM": 61.38,
+        "VARS-TUR": 27.64,
+        "POHJ-OUL": 59.79,
+        "KESK-JYV": 59.25,
+        "LAPL-ROV": 47.22
+      }
+    },
+    "V_S2_pois_emp26_all": {
+      "step": "Step2",
+      "name": "V_S2_pois_emp26_all",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 8.473,
+      "s1": {
+        "UUSI-HEL": 48.0,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.51,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.46,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 28.3,
+        "PIRK-TAM": 31.55,
+        "VARS-TUR": 18.6,
+        "POHJ-OUL": 51.32,
+        "KESK-JYV": 33.58,
+        "LAPL-ROV": 44.82
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.81,
+        "VARS-TUR": 19.86,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 45.43,
+        "LAPL-ROV": 20.84
+      },
+      "tot": {
+        "UUSI-HEL": 96.812,
+        "PIRK-TAM": 132.515,
+        "VARS-TUR": 59.968,
+        "POHJ-OUL": 130.489,
+        "KESK-JYV": 128.473,
+        "LAPL-ROV": 101.931
+      },
+      "alloc": {
+        "UUSI-HEL": 44.67,
+        "PIRK-TAM": 61.14,
+        "VARS-TUR": 27.67,
+        "POHJ-OUL": 60.21,
+        "KESK-JYV": 59.28,
+        "LAPL-ROV": 47.03
+      }
+    },
+    "V_S2_np_allw_overlap": {
+      "step": "Step2",
+      "name": "V_S2_np_allw_overlap",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 9.124,
+      "s1": {
+        "UUSI-HEL": 48.0,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.51,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.46,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 27.2,
+        "PIRK-TAM": 31.14,
+        "VARS-TUR": 18.29,
+        "POHJ-OUL": 52.42,
+        "KESK-JYV": 34.23,
+        "LAPL-ROV": 45.93
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.81,
+        "VARS-TUR": 19.86,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 45.43,
+        "LAPL-ROV": 20.84
+      },
+      "tot": {
+        "UUSI-HEL": 95.709,
+        "PIRK-TAM": 132.1,
+        "VARS-TUR": 59.662,
+        "POHJ-OUL": 131.594,
+        "KESK-JYV": 129.124,
+        "LAPL-ROV": 103.045
+      },
+      "alloc": {
+        "UUSI-HEL": 44.09,
+        "PIRK-TAM": 60.85,
+        "VARS-TUR": 27.48,
+        "POHJ-OUL": 60.62,
+        "KESK-JYV": 59.48,
+        "LAPL-ROV": 47.47
+      }
+    },
+    "V_S2_hybrid_np_pois": {
+      "step": "Step2",
+      "name": "V_S2_hybrid_np_pois",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 8.875,
+      "s1": {
+        "UUSI-HEL": 48.0,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.51,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.46,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 26.99,
+        "PIRK-TAM": 30.9,
+        "VARS-TUR": 18.16,
+        "POHJ-OUL": 52.05,
+        "KESK-JYV": 33.98,
+        "LAPL-ROV": 45.59
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.81,
+        "VARS-TUR": 19.86,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 45.43,
+        "LAPL-ROV": 20.84
+      },
+      "tot": {
+        "UUSI-HEL": 95.503,
+        "PIRK-TAM": 131.861,
+        "VARS-TUR": 59.529,
+        "POHJ-OUL": 131.224,
+        "KESK-JYV": 128.875,
+        "LAPL-ROV": 102.707
+      },
+      "alloc": {
+        "UUSI-HEL": 44.1,
+        "PIRK-TAM": 60.89,
+        "VARS-TUR": 27.49,
+        "POHJ-OUL": 60.59,
+        "KESK-JYV": 59.51,
+        "LAPL-ROV": 47.43
+      }
+    },
+    "V_S2_sat_np_overlap": {
+      "step": "Step2",
+      "name": "V_S2_sat_np_overlap",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 9.192,
+      "s1": {
+        "UUSI-HEL": 48.0,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.51,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.46,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 27.36,
+        "PIRK-TAM": 31.48,
+        "VARS-TUR": 18.47,
+        "POHJ-OUL": 52.54,
+        "KESK-JYV": 34.3,
+        "LAPL-ROV": 46.09
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.81,
+        "VARS-TUR": 19.86,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 45.43,
+        "LAPL-ROV": 20.84
+      },
+      "tot": {
+        "UUSI-HEL": 95.875,
+        "PIRK-TAM": 132.446,
+        "VARS-TUR": 59.843,
+        "POHJ-OUL": 131.706,
+        "KESK-JYV": 129.192,
+        "LAPL-ROV": 103.201
+      },
+      "alloc": {
+        "UUSI-HEL": 44.1,
+        "PIRK-TAM": 60.92,
+        "VARS-TUR": 27.52,
+        "POHJ-OUL": 60.58,
+        "KESK-JYV": 59.42,
+        "LAPL-ROV": 47.47
+      }
+    },
+    "V_S2_np_ov_stratum_w1": {
+      "step": "Step2",
+      "name": "V_S2_np_ov_stratum_w1",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 7.608,
+      "s1": {
+        "UUSI-HEL": 48.0,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.51,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.46,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 26.8,
+        "PIRK-TAM": 30.18,
+        "VARS-TUR": 17.71,
+        "POHJ-OUL": 49.94,
+        "KESK-JYV": 32.71,
+        "LAPL-ROV": 43.91
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.81,
+        "VARS-TUR": 19.86,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 45.43,
+        "LAPL-ROV": 20.84
+      },
+      "tot": {
+        "UUSI-HEL": 95.309,
+        "PIRK-TAM": 131.147,
+        "VARS-TUR": 59.077,
+        "POHJ-OUL": 129.106,
+        "KESK-JYV": 127.608,
+        "LAPL-ROV": 101.025
+      },
+      "alloc": {
+        "UUSI-HEL": 44.45,
+        "PIRK-TAM": 61.16,
+        "VARS-TUR": 27.55,
+        "POHJ-OUL": 60.21,
+        "KESK-JYV": 59.51,
+        "LAPL-ROV": 47.11
+      }
+    },
+    "V_S2_np_ov_strat_capi": {
+      "step": "Step2",
+      "name": "V_S2_np_ov_strat_capi",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 9.575,
+      "s1": {
+        "UUSI-HEL": 48.0,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.51,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.46,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 26.98,
+        "PIRK-TAM": 31.41,
+        "VARS-TUR": 18.42,
+        "POHJ-OUL": 53.18,
+        "KESK-JYV": 34.68,
+        "LAPL-ROV": 46.7
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.81,
+        "VARS-TUR": 19.86,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 45.43,
+        "LAPL-ROV": 20.84
+      },
+      "tot": {
+        "UUSI-HEL": 95.495,
+        "PIRK-TAM": 132.369,
+        "VARS-TUR": 59.786,
+        "POHJ-OUL": 132.353,
+        "KESK-JYV": 129.575,
+        "LAPL-ROV": 103.816
+      },
+      "alloc": {
+        "UUSI-HEL": 43.85,
+        "PIRK-TAM": 60.78,
+        "VARS-TUR": 27.45,
+        "POHJ-OUL": 60.77,
+        "KESK-JYV": 59.49,
+        "LAPL-ROV": 47.67
+      }
+    },
+    "V_S2_blend_model_emp": {
+      "step": "Step2",
+      "name": "V_S2_blend_model_emp",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 8.351,
+      "s1": {
+        "UUSI-HEL": 48.0,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.51,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.46,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 28.25,
+        "PIRK-TAM": 31.67,
+        "VARS-TUR": 18.52,
+        "POHJ-OUL": 50.89,
+        "KESK-JYV": 33.46,
+        "LAPL-ROV": 45.02
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.81,
+        "VARS-TUR": 19.86,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 45.43,
+        "LAPL-ROV": 20.84
+      },
+      "tot": {
+        "UUSI-HEL": 96.764,
+        "PIRK-TAM": 132.633,
+        "VARS-TUR": 59.892,
+        "POHJ-OUL": 130.063,
+        "KESK-JYV": 128.351,
+        "LAPL-ROV": 102.131
+      },
+      "alloc": {
+        "UUSI-HEL": 44.67,
+        "PIRK-TAM": 61.23,
+        "VARS-TUR": 27.65,
+        "POHJ-OUL": 60.04,
+        "KESK-JYV": 59.25,
+        "LAPL-ROV": 47.15
+      }
+    },
+    "V_S2_blend_model_np": {
+      "step": "Step2",
+      "name": "V_S2_blend_model_np",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 8.677,
+      "s1": {
+        "UUSI-HEL": 48.0,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.51,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.46,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 27.7,
+        "PIRK-TAM": 31.46,
+        "VARS-TUR": 18.37,
+        "POHJ-OUL": 51.45,
+        "KESK-JYV": 33.78,
+        "LAPL-ROV": 45.57
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.81,
+        "VARS-TUR": 19.86,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 45.43,
+        "LAPL-ROV": 20.84
+      },
+      "tot": {
+        "UUSI-HEL": 96.212,
+        "PIRK-TAM": 132.426,
+        "VARS-TUR": 59.739,
+        "POHJ-OUL": 130.615,
+        "KESK-JYV": 128.677,
+        "LAPL-ROV": 102.688
+      },
+      "alloc": {
+        "UUSI-HEL": 44.38,
+        "PIRK-TAM": 61.09,
+        "VARS-TUR": 27.56,
+        "POHJ-OUL": 60.25,
+        "KESK-JYV": 59.36,
+        "LAPL-ROV": 47.37
+      }
+    },
+    "V_S3_cell_hw_2026": {
+      "step": "Step3",
+      "name": "V_S3_cell_hw_2026",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 8.23,
+      "s1": {
+        "UUSI-HEL": 48.0,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.51,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.46,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 28.2,
+        "PIRK-TAM": 31.79,
+        "VARS-TUR": 18.45,
+        "POHJ-OUL": 50.47,
+        "KESK-JYV": 33.34,
+        "LAPL-ROV": 45.22
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.81,
+        "VARS-TUR": 19.86,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 45.43,
+        "LAPL-ROV": 20.84
+      },
+      "tot": {
+        "UUSI-HEL": 96.715,
+        "PIRK-TAM": 132.752,
+        "VARS-TUR": 59.816,
+        "POHJ-OUL": 129.637,
+        "KESK-JYV": 128.23,
+        "LAPL-ROV": 102.331
+      },
+      "alloc": {
+        "UUSI-HEL": 44.67,
+        "PIRK-TAM": 61.32,
+        "VARS-TUR": 27.63,
+        "POHJ-OUL": 59.88,
+        "KESK-JYV": 59.23,
+        "LAPL-ROV": 47.27
+      }
+    },
+    "V_S3_cell_hw_all3yr": {
+      "step": "Step3",
+      "name": "V_S3_cell_hw_all3yr",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 8.133,
+      "s1": {
+        "UUSI-HEL": 48.0,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.51,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.46,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 28.2,
+        "PIRK-TAM": 31.79,
+        "VARS-TUR": 18.45,
+        "POHJ-OUL": 50.47,
+        "KESK-JYV": 33.34,
+        "LAPL-ROV": 45.22
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.93,
+        "VARS-TUR": 19.85,
+        "POHJ-OUL": 39.65,
+        "KESK-JYV": 45.33,
+        "LAPL-ROV": 20.78
+      },
+      "tot": {
+        "UUSI-HEL": 96.719,
+        "PIRK-TAM": 132.862,
+        "VARS-TUR": 59.814,
+        "POHJ-OUL": 129.685,
+        "KESK-JYV": 128.133,
+        "LAPL-ROV": 102.28
+      },
+      "alloc": {
+        "UUSI-HEL": 44.67,
+        "PIRK-TAM": 61.37,
+        "VARS-TUR": 27.63,
+        "POHJ-OUL": 59.9,
+        "KESK-JYV": 59.18,
+        "LAPL-ROV": 47.24
+      }
+    },
+    "V_S3_cell_hw_2526": {
+      "step": "Step3",
+      "name": "V_S3_cell_hw_2526",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 8.174,
+      "s1": {
+        "UUSI-HEL": 48.0,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.51,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.46,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 28.2,
+        "PIRK-TAM": 31.79,
+        "VARS-TUR": 18.45,
+        "POHJ-OUL": 50.47,
+        "KESK-JYV": 33.34,
+        "LAPL-ROV": 45.22
+      },
+      "s3": {
+        "UUSI-HEL": 20.5,
+        "PIRK-TAM": 47.88,
+        "VARS-TUR": 19.86,
+        "POHJ-OUL": 39.63,
+        "KESK-JYV": 45.37,
+        "LAPL-ROV": 20.81
+      },
+      "tot": {
+        "UUSI-HEL": 96.7,
+        "PIRK-TAM": 132.814,
+        "VARS-TUR": 59.825,
+        "POHJ-OUL": 129.671,
+        "KESK-JYV": 128.174,
+        "LAPL-ROV": 102.301
+      },
+      "alloc": {
+        "UUSI-HEL": 44.67,
+        "PIRK-TAM": 61.35,
+        "VARS-TUR": 27.63,
+        "POHJ-OUL": 59.9,
+        "KESK-JYV": 59.2,
+        "LAPL-ROV": 47.25
+      }
+    },
+    "V_S3_cell_uw_2026": {
+      "step": "Step3",
+      "name": "V_S3_cell_uw_2026",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 8.246,
+      "s1": {
+        "UUSI-HEL": 48.0,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.51,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.46,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 28.2,
+        "PIRK-TAM": 31.79,
+        "VARS-TUR": 18.45,
+        "POHJ-OUL": 50.47,
+        "KESK-JYV": 33.34,
+        "LAPL-ROV": 45.22
+      },
+      "s3": {
+        "UUSI-HEL": 20.46,
+        "PIRK-TAM": 47.89,
+        "VARS-TUR": 19.87,
+        "POHJ-OUL": 39.64,
+        "KESK-JYV": 45.45,
+        "LAPL-ROV": 20.86
+      },
+      "tot": {
+        "UUSI-HEL": 96.659,
+        "PIRK-TAM": 132.83,
+        "VARS-TUR": 59.827,
+        "POHJ-OUL": 129.683,
+        "KESK-JYV": 128.246,
+        "LAPL-ROV": 102.351
+      },
+      "alloc": {
+        "UUSI-HEL": 44.64,
+        "PIRK-TAM": 61.34,
+        "VARS-TUR": 27.63,
+        "POHJ-OUL": 59.89,
+        "KESK-JYV": 59.23,
+        "LAPL-ROV": 47.27
+      }
+    },
+    "V_S3_cell_uw_all3yr": {
+      "step": "Step3",
+      "name": "V_S3_cell_uw_all3yr",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 8.125,
+      "s1": {
+        "UUSI-HEL": 48.0,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.51,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.46,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 28.2,
+        "PIRK-TAM": 31.79,
+        "VARS-TUR": 18.45,
+        "POHJ-OUL": 50.47,
+        "KESK-JYV": 33.34,
+        "LAPL-ROV": 45.22
+      },
+      "s3": {
+        "UUSI-HEL": 20.47,
+        "PIRK-TAM": 47.97,
+        "VARS-TUR": 19.85,
+        "POHJ-OUL": 39.68,
+        "KESK-JYV": 45.32,
+        "LAPL-ROV": 20.82
+      },
+      "tot": {
+        "UUSI-HEL": 96.67,
+        "PIRK-TAM": 132.906,
+        "VARS-TUR": 59.814,
+        "POHJ-OUL": 129.719,
+        "KESK-JYV": 128.125,
+        "LAPL-ROV": 102.316
+      },
+      "alloc": {
+        "UUSI-HEL": 44.65,
+        "PIRK-TAM": 61.38,
+        "VARS-TUR": 27.63,
+        "POHJ-OUL": 59.91,
+        "KESK-JYV": 59.18,
+        "LAPL-ROV": 47.26
+      }
+    },
+    "V_S3_cell_med_2026": {
+      "step": "Step3",
+      "name": "V_S3_cell_med_2026",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 8.141,
+      "s1": {
+        "UUSI-HEL": 48.0,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.51,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.46,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 28.2,
+        "PIRK-TAM": 31.79,
+        "VARS-TUR": 18.45,
+        "POHJ-OUL": 50.47,
+        "KESK-JYV": 33.34,
+        "LAPL-ROV": 45.22
+      },
+      "s3": {
+        "UUSI-HEL": 20.53,
+        "PIRK-TAM": 47.68,
+        "VARS-TUR": 19.99,
+        "POHJ-OUL": 39.69,
+        "KESK-JYV": 45.34,
+        "LAPL-ROV": 20.84
+      },
+      "tot": {
+        "UUSI-HEL": 96.724,
+        "PIRK-TAM": 132.615,
+        "VARS-TUR": 59.95,
+        "POHJ-OUL": 129.726,
+        "KESK-JYV": 128.141,
+        "LAPL-ROV": 102.333
+      },
+      "alloc": {
+        "UUSI-HEL": 44.68,
+        "PIRK-TAM": 61.26,
+        "VARS-TUR": 27.69,
+        "POHJ-OUL": 59.92,
+        "KESK-JYV": 59.19,
+        "LAPL-ROV": 47.27
+      }
+    },
+    "V_S3_cell_trim_2026": {
+      "step": "Step3",
+      "name": "V_S3_cell_trim_2026",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 8.22,
+      "s1": {
+        "UUSI-HEL": 48.0,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.51,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.46,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 28.2,
+        "PIRK-TAM": 31.79,
+        "VARS-TUR": 18.45,
+        "POHJ-OUL": 50.47,
+        "KESK-JYV": 33.34,
+        "LAPL-ROV": 45.22
+      },
+      "s3": {
+        "UUSI-HEL": 20.48,
+        "PIRK-TAM": 47.81,
+        "VARS-TUR": 19.93,
+        "POHJ-OUL": 39.63,
+        "KESK-JYV": 45.42,
+        "LAPL-ROV": 20.85
+      },
+      "tot": {
+        "UUSI-HEL": 96.679,
+        "PIRK-TAM": 132.745,
+        "VARS-TUR": 59.888,
+        "POHJ-OUL": 129.673,
+        "KESK-JYV": 128.22,
+        "LAPL-ROV": 102.34
+      },
+      "alloc": {
+        "UUSI-HEL": 44.65,
+        "PIRK-TAM": 61.31,
+        "VARS-TUR": 27.66,
+        "POHJ-OUL": 59.89,
+        "KESK-JYV": 59.22,
+        "LAPL-ROV": 47.27
+      }
+    },
+    "V_S3_qtr_matched_26": {
+      "step": "Step3",
+      "name": "V_S3_qtr_matched_26",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 8.23,
+      "s1": {
+        "UUSI-HEL": 48.0,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.51,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.46,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 28.2,
+        "PIRK-TAM": 31.79,
+        "VARS-TUR": 18.45,
+        "POHJ-OUL": 50.47,
+        "KESK-JYV": 33.34,
+        "LAPL-ROV": 45.22
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.82,
+        "VARS-TUR": 19.86,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 45.43,
+        "LAPL-ROV": 20.84
+      },
+      "tot": {
+        "UUSI-HEL": 96.715,
+        "PIRK-TAM": 132.752,
+        "VARS-TUR": 59.816,
+        "POHJ-OUL": 129.637,
+        "KESK-JYV": 128.23,
+        "LAPL-ROV": 102.331
+      },
+      "alloc": {
+        "UUSI-HEL": 44.67,
+        "PIRK-TAM": 61.32,
+        "VARS-TUR": 27.63,
+        "POHJ-OUL": 59.88,
+        "KESK-JYV": 59.23,
+        "LAPL-ROV": 47.27
+      }
+    },
+    "V_S3_emp_bayes_26": {
+      "step": "Step3",
+      "name": "V_S3_emp_bayes_26",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 8.263,
+      "s1": {
+        "UUSI-HEL": 48.0,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.51,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.46,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 28.2,
+        "PIRK-TAM": 31.79,
+        "VARS-TUR": 18.45,
+        "POHJ-OUL": 50.47,
+        "KESK-JYV": 33.34,
+        "LAPL-ROV": 45.22
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.78,
+        "VARS-TUR": 20.0,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 45.46,
+        "LAPL-ROV": 20.88
+      },
+      "tot": {
+        "UUSI-HEL": 96.723,
+        "PIRK-TAM": 132.718,
+        "VARS-TUR": 59.961,
+        "POHJ-OUL": 129.607,
+        "KESK-JYV": 128.263,
+        "LAPL-ROV": 102.373
+      },
+      "alloc": {
+        "UUSI-HEL": 44.67,
+        "PIRK-TAM": 61.29,
+        "VARS-TUR": 27.69,
+        "POHJ-OUL": 59.85,
+        "KESK-JYV": 59.23,
+        "LAPL-ROV": 47.27
+      }
+    },
+    "V_S3_glm_add_26": {
+      "step": "Step3",
+      "name": "V_S3_glm_add_26",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 8.383,
+      "s1": {
+        "UUSI-HEL": 48.0,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.51,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.46,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 28.2,
+        "PIRK-TAM": 31.79,
+        "VARS-TUR": 18.45,
+        "POHJ-OUL": 50.47,
+        "KESK-JYV": 33.34,
+        "LAPL-ROV": 45.22
+      },
+      "s3": {
+        "UUSI-HEL": 20.51,
+        "PIRK-TAM": 47.86,
+        "VARS-TUR": 19.39,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 45.58,
+        "LAPL-ROV": 20.82
+      },
+      "tot": {
+        "UUSI-HEL": 96.714,
+        "PIRK-TAM": 132.8,
+        "VARS-TUR": 59.345,
+        "POHJ-OUL": 129.637,
+        "KESK-JYV": 128.383,
+        "LAPL-ROV": 102.313
+      },
+      "alloc": {
+        "UUSI-HEL": 44.69,
+        "PIRK-TAM": 61.37,
+        "VARS-TUR": 27.42,
+        "POHJ-OUL": 59.91,
+        "KESK-JYV": 59.33,
+        "LAPL-ROV": 47.28
+      }
+    },
+    "V_S3_wls_add_26": {
+      "step": "Step3",
+      "name": "V_S3_wls_add_26",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 8.423,
+      "s1": {
+        "UUSI-HEL": 48.0,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.51,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.46,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 28.2,
+        "PIRK-TAM": 31.79,
+        "VARS-TUR": 18.45,
+        "POHJ-OUL": 50.47,
+        "KESK-JYV": 33.34,
+        "LAPL-ROV": 45.22
+      },
+      "s3": {
+        "UUSI-HEL": 20.51,
+        "PIRK-TAM": 47.95,
+        "VARS-TUR": 19.67,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 45.62,
+        "LAPL-ROV": 20.86
+      },
+      "tot": {
+        "UUSI-HEL": 96.713,
+        "PIRK-TAM": 132.883,
+        "VARS-TUR": 59.627,
+        "POHJ-OUL": 129.637,
+        "KESK-JYV": 128.423,
+        "LAPL-ROV": 102.355
+      },
+      "alloc": {
+        "UUSI-HEL": 44.66,
+        "PIRK-TAM": 61.36,
+        "VARS-TUR": 27.54,
+        "POHJ-OUL": 59.87,
+        "KESK-JYV": 59.31,
+        "LAPL-ROV": 47.27
+      }
+    },
+    "V_S3_nat_inst_share": {
+      "step": "Step3",
+      "name": "V_S3_nat_inst_share",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 8.266,
+      "s1": {
+        "UUSI-HEL": 48.0,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.51,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.46,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 28.2,
+        "PIRK-TAM": 31.79,
+        "VARS-TUR": 18.45,
+        "POHJ-OUL": 50.47,
+        "KESK-JYV": 33.34,
+        "LAPL-ROV": 45.22
+      },
+      "s3": {
+        "UUSI-HEL": 20.63,
+        "PIRK-TAM": 47.58,
+        "VARS-TUR": 20.49,
+        "POHJ-OUL": 39.17,
+        "KESK-JYV": 45.47,
+        "LAPL-ROV": 21.22
+      },
+      "tot": {
+        "UUSI-HEL": 96.826,
+        "PIRK-TAM": 132.522,
+        "VARS-TUR": 60.454,
+        "POHJ-OUL": 129.208,
+        "KESK-JYV": 128.266,
+        "LAPL-ROV": 102.718
+      },
+      "alloc": {
+        "UUSI-HEL": 44.69,
+        "PIRK-TAM": 61.16,
+        "VARS-TUR": 27.9,
+        "POHJ-OUL": 59.63,
+        "KESK-JYV": 59.2,
+        "LAPL-ROV": 47.41
+      }
+    },
+    "V_S3_ht_inv_cov_26": {
+      "step": "Step3",
+      "name": "V_S3_ht_inv_cov_26",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 8.23,
+      "s1": {
+        "UUSI-HEL": 48.0,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.51,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.46,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 28.2,
+        "PIRK-TAM": 31.79,
+        "VARS-TUR": 18.45,
+        "POHJ-OUL": 50.47,
+        "KESK-JYV": 33.34,
+        "LAPL-ROV": 45.22
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.81,
+        "VARS-TUR": 19.86,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 45.43,
+        "LAPL-ROV": 20.84
+      },
+      "tot": {
+        "UUSI-HEL": 96.715,
+        "PIRK-TAM": 132.752,
+        "VARS-TUR": 59.816,
+        "POHJ-OUL": 129.637,
+        "KESK-JYV": 128.23,
+        "LAPL-ROV": 102.331
+      },
+      "alloc": {
+        "UUSI-HEL": 44.67,
+        "PIRK-TAM": 61.32,
+        "VARS-TUR": 27.63,
+        "POHJ-OUL": 59.88,
+        "KESK-JYV": 59.23,
+        "LAPL-ROV": 47.27
+      }
+    },
+    "V_S3_h2_2026_cell_hw": {
+      "step": "Step3",
+      "name": "V_S3_h2_2026_cell_hw",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 8.245,
+      "s1": {
+        "UUSI-HEL": 48.0,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.51,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.46,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 28.2,
+        "PIRK-TAM": 31.79,
+        "VARS-TUR": 18.45,
+        "POHJ-OUL": 50.47,
+        "KESK-JYV": 33.34,
+        "LAPL-ROV": 45.22
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.85,
+        "VARS-TUR": 19.85,
+        "POHJ-OUL": 39.58,
+        "KESK-JYV": 45.44,
+        "LAPL-ROV": 20.85
+      },
+      "tot": {
+        "UUSI-HEL": 96.716,
+        "PIRK-TAM": 132.792,
+        "VARS-TUR": 59.81,
+        "POHJ-OUL": 129.618,
+        "KESK-JYV": 128.245,
+        "LAPL-ROV": 102.344
+      },
+      "alloc": {
+        "UUSI-HEL": 44.67,
+        "PIRK-TAM": 61.33,
+        "VARS-TUR": 27.62,
+        "POHJ-OUL": 59.87,
+        "KESK-JYV": 59.23,
+        "LAPL-ROV": 47.27
+      }
+    },
+    "V_JOINT_robust": {
+      "step": "Joint",
+      "name": "V_JOINT_robust",
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "min_clearance_k": 9.083,
+      "s1": {
+        "UUSI-HEL": 47.88,
+        "PIRK-TAM": 53.11,
+        "VARS-TUR": 21.48,
+        "POHJ-OUL": 39.64,
+        "KESK-JYV": 49.52,
+        "LAPL-ROV": 36.33
+      },
+      "s2": {
+        "UUSI-HEL": 27.2,
+        "PIRK-TAM": 31.14,
+        "VARS-TUR": 18.29,
+        "POHJ-OUL": 52.42,
+        "KESK-JYV": 34.23,
+        "LAPL-ROV": 45.93
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.93,
+        "VARS-TUR": 19.85,
+        "POHJ-OUL": 39.65,
+        "KESK-JYV": 45.33,
+        "LAPL-ROV": 20.78
+      },
+      "tot": {
+        "UUSI-HEL": 95.598,
+        "PIRK-TAM": 132.172,
+        "VARS-TUR": 59.628,
+        "POHJ-OUL": 131.715,
+        "KESK-JYV": 129.083,
+        "LAPL-ROV": 103.051
+      },
+      "alloc": {
+        "UUSI-HEL": 44.04,
+        "PIRK-TAM": 60.89,
+        "VARS-TUR": 27.47,
+        "POHJ-OUL": 60.67,
+        "KESK-JYV": 59.46,
+        "LAPL-ROV": 47.47
+      }
+    }
+  },
+  "routes": {
+    "direct": {
+      "tiers": {
+        "UUSI-HEL": "TIER_1_EXPANSION",
+        "PIRK-TAM": "TIER_3_MAINTENANCE",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_3_MAINTENANCE",
+        "KESK-JYV": "TIER_3_MAINTENANCE",
+        "LAPL-ROV": "TIER_3_MAINTENANCE"
+      },
+      "s1": {
+        "UUSI-HEL": 123.7,
+        "PIRK-TAM": 46.5,
+        "VARS-TUR": 15.12,
+        "POHJ-OUL": 23.07,
+        "KESK-JYV": 22.38,
+        "LAPL-ROV": 17.19
+      },
+      "s2": {
+        "UUSI-HEL": 21.56,
+        "PIRK-TAM": 19.85,
+        "VARS-TUR": 11.96,
+        "POHJ-OUL": 23.03,
+        "KESK-JYV": 15.51,
+        "LAPL-ROV": 19.53
+      },
+      "s3": {
+        "UUSI-HEL": 16.25,
+        "PIRK-TAM": 15.1,
+        "VARS-TUR": 9.33,
+        "POHJ-OUL": 33.74,
+        "KESK-JYV": 11.27,
+        "LAPL-ROV": 14.97
+      },
+      "tot": {
+        "UUSI-HEL": 161.5128,
+        "PIRK-TAM": 81.455,
+        "VARS-TUR": 36.42,
+        "POHJ-OUL": 79.8358,
+        "KESK-JYV": 49.1572,
+        "LAPL-ROV": 51.6949
+      },
+      "alloc": {
+        "UUSI-HEL": 105.32,
+        "PIRK-TAM": 53.11,
+        "VARS-TUR": 23.75,
+        "POHJ-OUL": 52.06,
+        "KESK-JYV": 32.05,
+        "LAPL-ROV": 33.71
+      }
+    },
+    "rigorous": {
+      "tiers": {
+        "UUSI-HEL": "TIER_3_MAINTENANCE",
+        "PIRK-TAM": "TIER_2_STANDARD",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_2_STANDARD",
+        "KESK-JYV": "TIER_2_STANDARD",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "s1": {
+        "UUSI-HEL": 27.68,
+        "PIRK-TAM": 51.72,
+        "VARS-TUR": 31.57,
+        "POHJ-OUL": 42.23,
+        "KESK-JYV": 50.88,
+        "LAPL-ROV": 43.9
+      },
+      "s2": {
+        "UUSI-HEL": 35.55,
+        "PIRK-TAM": 32.74,
+        "VARS-TUR": 19.73,
+        "POHJ-OUL": 37.97,
+        "KESK-JYV": 25.57,
+        "LAPL-ROV": 32.21
+      },
+      "s3": {
+        "UUSI-HEL": 20.18,
+        "PIRK-TAM": 35.02,
+        "VARS-TUR": 30.5,
+        "POHJ-OUL": 39.55,
+        "KESK-JYV": 29.83,
+        "LAPL-ROV": 24.19
+      },
+      "tot": {
+        "UUSI-HEL": 83.4139,
+        "PIRK-TAM": 119.4742,
+        "VARS-TUR": 81.7905,
+        "POHJ-OUL": 119.746,
+        "KESK-JYV": 106.2776,
+        "LAPL-ROV": 100.2915
+      },
+      "alloc": {
+        "UUSI-HEL": 40.96,
+        "PIRK-TAM": 58.66,
+        "VARS-TUR": 40.16,
+        "POHJ-OUL": 58.8,
+        "KESK-JYV": 52.18,
+        "LAPL-ROV": 49.24
+      }
+    },
+    "ofs_S1": {
+      "tiers": {
+        "UUSI-HEL": "TIER_3_MAINTENANCE",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "s1": {
+        "UUSI-HEL": 30.45,
+        "PIRK-TAM": 52.53,
+        "VARS-TUR": 23.17,
+        "POHJ-OUL": 44.67,
+        "KESK-JYV": 55.51,
+        "LAPL-ROV": 41.64
+      },
+      "s2": {
+        "UUSI-HEL": 28.2,
+        "PIRK-TAM": 31.79,
+        "VARS-TUR": 18.45,
+        "POHJ-OUL": 50.47,
+        "KESK-JYV": 33.34,
+        "LAPL-ROV": 45.22
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.81,
+        "VARS-TUR": 19.86,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 45.43,
+        "LAPL-ROV": 20.84
+      },
+      "tot": {
+        "UUSI-HEL": 79.1677,
+        "PIRK-TAM": 132.1362,
+        "VARS-TUR": 61.4701,
+        "POHJ-OUL": 134.7303,
+        "KESK-JYV": 134.2774,
+        "LAPL-ROV": 107.6983
+      },
+      "alloc": {
+        "UUSI-HEL": 36.57,
+        "PIRK-TAM": 61.03,
+        "VARS-TUR": 28.39,
+        "POHJ-OUL": 62.23,
+        "KESK-JYV": 62.02,
+        "LAPL-ROV": 49.75
+      }
+    },
+    "ofs_S2": {
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_2_STANDARD",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "s1": {
+        "UUSI-HEL": 48.0,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.51,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.46,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 26.46,
+        "PIRK-TAM": 28.81,
+        "VARS-TUR": 17.92,
+        "POHJ-OUL": 32.37,
+        "KESK-JYV": 31.07,
+        "LAPL-ROV": 39.66
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.81,
+        "VARS-TUR": 19.86,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 45.43,
+        "LAPL-ROV": 20.84
+      },
+      "tot": {
+        "UUSI-HEL": 94.9762,
+        "PIRK-TAM": 129.7751,
+        "VARS-TUR": 59.2889,
+        "POHJ-OUL": 111.535,
+        "KESK-JYV": 125.9673,
+        "LAPL-ROV": 96.7728
+      },
+      "alloc": {
+        "UUSI-HEL": 46.08,
+        "PIRK-TAM": 62.97,
+        "VARS-TUR": 28.77,
+        "POHJ-OUL": 54.12,
+        "KESK-JYV": 61.12,
+        "LAPL-ROV": 46.95
+      }
+    },
+    "ofs_S3": {
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "s1": {
+        "UUSI-HEL": 48.0,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.51,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.46,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 28.2,
+        "PIRK-TAM": 31.79,
+        "VARS-TUR": 18.45,
+        "POHJ-OUL": 50.47,
+        "KESK-JYV": 33.34,
+        "LAPL-ROV": 45.22
+      },
+      "s3": {
+        "UUSI-HEL": 22.49,
+        "PIRK-TAM": 40.14,
+        "VARS-TUR": 27.97,
+        "POHJ-OUL": 34.04,
+        "KESK-JYV": 38.31,
+        "LAPL-ROV": 21.29
+      },
+      "tot": {
+        "UUSI-HEL": 98.6885,
+        "PIRK-TAM": 125.075,
+        "VARS-TUR": 67.933,
+        "POHJ-OUL": 124.0784,
+        "KESK-JYV": 121.1057,
+        "LAPL-ROV": 102.789
+      },
+      "alloc": {
+        "UUSI-HEL": 46.28,
+        "PIRK-TAM": 58.66,
+        "VARS-TUR": 31.86,
+        "POHJ-OUL": 58.19,
+        "KESK-JYV": 56.8,
+        "LAPL-ROV": 48.21
+      }
+    },
+    "over_S1": {
+      "tiers": {
+        "UUSI-HEL": "TIER_1_EXPANSION",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_2_STANDARD",
+        "KESK-JYV": "TIER_2_STANDARD",
+        "LAPL-ROV": "TIER_3_MAINTENANCE"
+      },
+      "s1": {
+        "UUSI-HEL": 77.35,
+        "PIRK-TAM": 46.5,
+        "VARS-TUR": 15.12,
+        "POHJ-OUL": 23.07,
+        "KESK-JYV": 22.38,
+        "LAPL-ROV": 17.19
+      },
+      "s2": {
+        "UUSI-HEL": 28.2,
+        "PIRK-TAM": 31.79,
+        "VARS-TUR": 18.45,
+        "POHJ-OUL": 50.47,
+        "KESK-JYV": 33.34,
+        "LAPL-ROV": 45.22
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.81,
+        "VARS-TUR": 19.86,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 45.43,
+        "LAPL-ROV": 20.84
+      },
+      "tot": {
+        "UUSI-HEL": 126.0641,
+        "PIRK-TAM": 126.1085,
+        "VARS-TUR": 53.4278,
+        "POHJ-OUL": 113.1338,
+        "KESK-JYV": 101.1446,
+        "LAPL-ROV": 83.2425
+      },
+      "alloc": {
+        "UUSI-HEL": 62.71,
+        "PIRK-TAM": 62.73,
+        "VARS-TUR": 26.58,
+        "POHJ-OUL": 56.27,
+        "KESK-JYV": 50.31,
+        "LAPL-ROV": 41.41
+      }
+    },
+    "over_S2": {
+      "tiers": {
+        "UUSI-HEL": "TIER_1_EXPANSION",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "s1": {
+        "UUSI-HEL": 48.0,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.51,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.46,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 60.35,
+        "PIRK-TAM": 55.57,
+        "VARS-TUR": 33.49,
+        "POHJ-OUL": 64.45,
+        "KESK-JYV": 43.41,
+        "LAPL-ROV": 54.67
+      },
+      "s3": {
+        "UUSI-HEL": 20.52,
+        "PIRK-TAM": 47.81,
+        "VARS-TUR": 19.86,
+        "POHJ-OUL": 39.6,
+        "KESK-JYV": 45.43,
+        "LAPL-ROV": 20.84
+      },
+      "tot": {
+        "UUSI-HEL": 128.8631,
+        "PIRK-TAM": 156.5348,
+        "VARS-TUR": 74.8544,
+        "POHJ-OUL": 143.6242,
+        "KESK-JYV": 138.3027,
+        "LAPL-ROV": 111.7865
+      },
+      "alloc": {
+        "UUSI-HEL": 51.27,
+        "PIRK-TAM": 62.28,
+        "VARS-TUR": 29.78,
+        "POHJ-OUL": 57.15,
+        "KESK-JYV": 55.03,
+        "LAPL-ROV": 44.48
+      }
+    },
+    "over_S3": {
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_2_STANDARD",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_2_STANDARD",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "s1": {
+        "UUSI-HEL": 48.0,
+        "PIRK-TAM": 53.15,
+        "VARS-TUR": 21.51,
+        "POHJ-OUL": 39.57,
+        "KESK-JYV": 49.46,
+        "LAPL-ROV": 36.28
+      },
+      "s2": {
+        "UUSI-HEL": 28.2,
+        "PIRK-TAM": 31.79,
+        "VARS-TUR": 18.45,
+        "POHJ-OUL": 50.47,
+        "KESK-JYV": 33.34,
+        "LAPL-ROV": 45.22
+      },
+      "s3": {
+        "UUSI-HEL": 18.8,
+        "PIRK-TAM": 18.48,
+        "VARS-TUR": 11.22,
+        "POHJ-OUL": 58.85,
+        "KESK-JYV": 13.02,
+        "LAPL-ROV": 19.42
+      },
+      "tot": {
+        "UUSI-HEL": 95.0033,
+        "PIRK-TAM": 103.4123,
+        "VARS-TUR": 51.1755,
+        "POHJ-OUL": 148.8925,
+        "KESK-JYV": 95.8228,
+        "LAPL-ROV": 100.9139
+      },
+      "alloc": {
+        "UUSI-HEL": 47.88,
+        "PIRK-TAM": 52.12,
+        "VARS-TUR": 25.79,
+        "POHJ-OUL": 75.04,
+        "KESK-JYV": 48.3,
+        "LAPL-ROV": 50.86
+      }
+    },
+    "cutoff": {
+      "tiers": {
+        "UUSI-HEL": "TIER_3_MAINTENANCE",
+        "PIRK-TAM": "TIER_2_STANDARD",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_2_STANDARD",
+        "KESK-JYV": "TIER_2_STANDARD",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "s1": {
+        "UUSI-HEL": 27.68,
+        "PIRK-TAM": 51.72,
+        "VARS-TUR": 31.57,
+        "POHJ-OUL": 42.23,
+        "KESK-JYV": 50.88,
+        "LAPL-ROV": 43.9
+      },
+      "s2": {
+        "UUSI-HEL": 35.55,
+        "PIRK-TAM": 32.74,
+        "VARS-TUR": 19.73,
+        "POHJ-OUL": 37.97,
+        "KESK-JYV": 25.57,
+        "LAPL-ROV": 32.21
+      },
+      "s3": {
+        "UUSI-HEL": 20.18,
+        "PIRK-TAM": 35.02,
+        "VARS-TUR": 30.5,
+        "POHJ-OUL": 39.55,
+        "KESK-JYV": 29.83,
+        "LAPL-ROV": 24.19
+      },
+      "tot": {
+        "UUSI-HEL": 83.4139,
+        "PIRK-TAM": 119.4742,
+        "VARS-TUR": 81.7905,
+        "POHJ-OUL": 119.746,
+        "KESK-JYV": 106.2776,
+        "LAPL-ROV": 100.2915
+      },
+      "alloc": {
+        "UUSI-HEL": 40.96,
+        "PIRK-TAM": 58.66,
+        "VARS-TUR": 40.16,
+        "POHJ-OUL": 58.8,
+        "KESK-JYV": 52.18,
+        "LAPL-ROV": 49.24
+      }
+    },
+    "cutoff_pool_all": {
+      "tiers": {
+        "UUSI-HEL": "TIER_3_MAINTENANCE",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_2_STANDARD",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "s1": {
+        "UUSI-HEL": 30.45,
+        "PIRK-TAM": 52.53,
+        "VARS-TUR": 23.17,
+        "POHJ-OUL": 44.67,
+        "KESK-JYV": 55.51,
+        "LAPL-ROV": 41.64
+      },
+      "s2": {
+        "UUSI-HEL": 26.46,
+        "PIRK-TAM": 28.81,
+        "VARS-TUR": 17.92,
+        "POHJ-OUL": 32.37,
+        "KESK-JYV": 31.07,
+        "LAPL-ROV": 39.66
+      },
+      "s3": {
+        "UUSI-HEL": 22.49,
+        "PIRK-TAM": 40.14,
+        "VARS-TUR": 27.97,
+        "POHJ-OUL": 34.04,
+        "KESK-JYV": 38.31,
+        "LAPL-ROV": 21.29
+      },
+      "tot": {
+        "UUSI-HEL": 79.4026,
+        "PIRK-TAM": 121.4829,
+        "VARS-TUR": 69.0601,
+        "POHJ-OUL": 111.0703,
+        "KESK-JYV": 124.8907,
+        "LAPL-ROV": 102.5982
+      },
+      "alloc": {
+        "UUSI-HEL": 39.15,
+        "PIRK-TAM": 59.89,
+        "VARS-TUR": 34.05,
+        "POHJ-OUL": 54.76,
+        "KESK-JYV": 61.57,
+        "LAPL-ROV": 50.58
+      }
+    },
+    "generous": {
+      "tiers": {
+        "UUSI-HEL": "TIER_1_EXPANSION",
+        "PIRK-TAM": "TIER_2_STANDARD",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_2_STANDARD",
+        "KESK-JYV": "TIER_3_MAINTENANCE",
+        "LAPL-ROV": "TIER_3_MAINTENANCE"
+      },
+      "s1": {
+        "UUSI-HEL": 100.99,
+        "PIRK-TAM": 48.5,
+        "VARS-TUR": 17.04,
+        "POHJ-OUL": 28.02,
+        "KESK-JYV": 30.5,
+        "LAPL-ROV": 22.92
+      },
+      "s2": {
+        "UUSI-HEL": 23.55,
+        "PIRK-TAM": 23.43,
+        "VARS-TUR": 13.91,
+        "POHJ-OUL": 31.26,
+        "KESK-JYV": 20.86,
+        "LAPL-ROV": 27.24
+      },
+      "s3": {
+        "UUSI-HEL": 17.53,
+        "PIRK-TAM": 24.91,
+        "VARS-TUR": 12.49,
+        "POHJ-OUL": 35.5,
+        "KESK-JYV": 21.52,
+        "LAPL-ROV": 16.73
+      },
+      "tot": {
+        "UUSI-HEL": 142.0735,
+        "PIRK-TAM": 96.844,
+        "VARS-TUR": 43.4388,
+        "POHJ-OUL": 94.7761,
+        "KESK-JYV": 72.879,
+        "LAPL-ROV": 66.8857
+      },
+      "alloc": {
+        "UUSI-HEL": 82.46,
+        "PIRK-TAM": 56.21,
+        "VARS-TUR": 25.21,
+        "POHJ-OUL": 55.01,
+        "KESK-JYV": 42.3,
+        "LAPL-ROV": 38.82
+      }
+    },
+    "hedge": {
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_2_STANDARD",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "s1": {
+        "UUSI-HEL": 37.84,
+        "PIRK-TAM": 52.43,
+        "VARS-TUR": 26.54,
+        "POHJ-OUL": 40.9,
+        "KESK-JYV": 50.17,
+        "LAPL-ROV": 40.09
+      },
+      "s2": {
+        "UUSI-HEL": 31.88,
+        "PIRK-TAM": 32.26,
+        "VARS-TUR": 19.09,
+        "POHJ-OUL": 44.22,
+        "KESK-JYV": 29.45,
+        "LAPL-ROV": 38.71
+      },
+      "s3": {
+        "UUSI-HEL": 20.35,
+        "PIRK-TAM": 41.42,
+        "VARS-TUR": 25.18,
+        "POHJ-OUL": 39.58,
+        "KESK-JYV": 37.63,
+        "LAPL-ROV": 22.51
+      },
+      "tot": {
+        "UUSI-HEL": 90.0644,
+        "PIRK-TAM": 126.113,
+        "VARS-TUR": 70.8032,
+        "POHJ-OUL": 124.6914,
+        "KESK-JYV": 117.2537,
+        "LAPL-ROV": 101.3112
+      },
+      "alloc": {
+        "UUSI-HEL": 42.87,
+        "PIRK-TAM": 60.03,
+        "VARS-TUR": 33.7,
+        "POHJ-OUL": 59.35,
+        "KESK-JYV": 55.81,
+        "LAPL-ROV": 48.23
+      }
+    }
+  },
+  "lattice": {
+    "none": {
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "tot": {
+        "UUSI-HEL": 96.715,
+        "PIRK-TAM": 132.752,
+        "VARS-TUR": 59.816,
+        "POHJ-OUL": 129.637,
+        "KESK-JYV": 128.23,
+        "LAPL-ROV": 102.331
+      }
+    },
+    "S3": {
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_2_STANDARD",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_2_STANDARD",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "tot": {
+        "UUSI-HEL": 96.38,
+        "PIRK-TAM": 119.958,
+        "VARS-TUR": 70.455,
+        "POHJ-OUL": 129.592,
+        "KESK-JYV": 112.631,
+        "LAPL-ROV": 105.683
+      }
+    },
+    "S2": {
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_2_STANDARD",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "tot": {
+        "UUSI-HEL": 104.062,
+        "PIRK-TAM": 133.698,
+        "VARS-TUR": 61.094,
+        "POHJ-OUL": 117.137,
+        "KESK-JYV": 120.464,
+        "LAPL-ROV": 89.319
+      }
+    },
+    "S2+S3": {
+      "tiers": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_2_STANDARD",
+        "KESK-JYV": "TIER_2_STANDARD",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "tot": {
+        "UUSI-HEL": 103.727,
+        "PIRK-TAM": 120.905,
+        "VARS-TUR": 71.733,
+        "POHJ-OUL": 117.092,
+        "KESK-JYV": 104.865,
+        "LAPL-ROV": 92.671
+      }
+    },
+    "S1": {
+      "tiers": {
+        "UUSI-HEL": "TIER_3_MAINTENANCE",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "tot": {
+        "UUSI-HEL": 76.402,
+        "PIRK-TAM": 131.321,
+        "VARS-TUR": 69.873,
+        "POHJ-OUL": 132.29,
+        "KESK-JYV": 129.642,
+        "LAPL-ROV": 109.951
+      }
+    },
+    "S1+S3": {
+      "tiers": {
+        "UUSI-HEL": "TIER_3_MAINTENANCE",
+        "PIRK-TAM": "TIER_2_STANDARD",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_2_STANDARD",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "tot": {
+        "UUSI-HEL": 76.066,
+        "PIRK-TAM": 118.528,
+        "VARS-TUR": 80.513,
+        "POHJ-OUL": 132.245,
+        "KESK-JYV": 114.043,
+        "LAPL-ROV": 113.303
+      }
+    },
+    "S1+S2": {
+      "tiers": {
+        "UUSI-HEL": "TIER_3_MAINTENANCE",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_2_STANDARD",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "tot": {
+        "UUSI-HEL": 83.749,
+        "PIRK-TAM": 132.268,
+        "VARS-TUR": 71.151,
+        "POHJ-OUL": 119.791,
+        "KESK-JYV": 121.877,
+        "LAPL-ROV": 96.94
+      }
+    },
+    "S1+S2+S3": {
+      "tiers": {
+        "UUSI-HEL": "TIER_3_MAINTENANCE",
+        "PIRK-TAM": "TIER_2_STANDARD",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_2_STANDARD",
+        "KESK-JYV": "TIER_2_STANDARD",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "tot": {
+        "UUSI-HEL": 83.414,
+        "PIRK-TAM": 119.474,
+        "VARS-TUR": 81.791,
+        "POHJ-OUL": 119.746,
+        "KESK-JYV": 106.278,
+        "LAPL-ROV": 100.292
+      }
+    }
+  },
+  "cartesian": {
+    "n_combos": 3136,
+    "n_flips": 0,
+    "min_margin_k": 7.477
+  },
+  "perturbations": [
+    {
+      "name": "s1_payroll_plus_10pct",
+      "answer": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "same_call": true,
+      "min_margin_k": 13.176
+    },
+    {
+      "name": "s1_payroll_minus_10pct",
+      "answer": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "same_call": true,
+      "min_margin_k": 3.283
+    },
+    {
+      "name": "s2_micro_plus_10pct",
+      "answer": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "same_call": true,
+      "min_margin_k": 11.563
+    },
+    {
+      "name": "s2_micro_minus_10pct",
+      "answer": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "same_call": true,
+      "min_margin_k": 4.59
+    },
+    {
+      "name": "s3_public_plus_10pct",
+      "answer": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "same_call": true,
+      "min_margin_k": 12.773
+    },
+    {
+      "name": "s3_public_minus_10pct",
+      "answer": {
+        "UUSI-HEL": "TIER_2_STANDARD",
+        "PIRK-TAM": "TIER_1_EXPANSION",
+        "VARS-TUR": "TIER_3_MAINTENANCE",
+        "POHJ-OUL": "TIER_1_EXPANSION",
+        "KESK-JYV": "TIER_1_EXPANSION",
+        "LAPL-ROV": "TIER_2_STANDARD"
+      },
+      "same_call": true,
+      "min_margin_k": 3.687
+    }
   ],
-  "expansion": [
-   "GRAZ-ST",
-   "LIEZ-EN",
-   "LEOB-MT"
-  ],
-  "maintenance": [
-   "WEIZ-OS",
-   "BRUC-MZ",
-   "MURT-OB"
-  ]
- },
- "tier_lines": [
-  7000.0,
-  10000.0
- ],
- "total_active_enterprises": 64847,
- "total_band": [
-  64328,
-  66320
- ],
- "variants": [
-  {
-   "answer": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "c1": 73661,
-   "c2": 16370,
-   "c3": 7382,
-   "members": {
-    "BRUC-MZ": 8467,
-    "GRAZ-ST": 11608,
-    "HART-FU": 5400,
-    "LEOB-MT": 10809,
-    "LIEZ-EN": 11502,
-    "MURT-OB": 8213,
-    "WEIZ-OS": 8674
-   },
-   "name": "S1_soft_l1_weibull",
-   "total_active": 64672
-  },
-  {
-   "answer": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "c1": 73756,
-   "c2": 16370,
-   "c3": 7382,
-   "members": {
-    "BRUC-MZ": 8442,
-    "GRAZ-ST": 11657,
-    "HART-FU": 5415,
-    "LEOB-MT": 10835,
-    "LIEZ-EN": 11496,
-    "MURT-OB": 8229,
-    "WEIZ-OS": 8694
-   },
-   "name": "S1_ivw_nls_weibull",
-   "total_active": 64768
-  },
-  {
-   "answer": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "c1": 73847,
-   "c2": 16370,
-   "c3": 7382,
-   "members": {
-    "BRUC-MZ": 8453,
-    "GRAZ-ST": 11662,
-    "HART-FU": 5420,
-    "LEOB-MT": 10848,
-    "LIEZ-EN": 11501,
-    "MURT-OB": 8264,
-    "WEIZ-OS": 8711
-   },
-   "name": "S1_binomial_mle_weibull",
-   "total_active": 64859
-  },
-  {
-   "answer": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "c1": 73962,
-   "c2": 16370,
-   "c3": 7382,
-   "members": {
-    "BRUC-MZ": 8432,
-    "GRAZ-ST": 11927,
-    "HART-FU": 5328,
-    "LEOB-MT": 11074,
-    "LIEZ-EN": 11435,
-    "MURT-OB": 8125,
-    "WEIZ-OS": 8653
-   },
-   "name": "S1_piecewise3_hazard_mle",
-   "total_active": 64974
-  },
-  {
-   "answer": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "c1": 73800,
-   "c2": 16370,
-   "c3": 7382,
-   "members": {
-    "BRUC-MZ": 8421,
-    "GRAZ-ST": 11794,
-    "HART-FU": 5380,
-    "LEOB-MT": 10999,
-    "LIEZ-EN": 11420,
-    "MURT-OB": 8194,
-    "WEIZ-OS": 8603
-   },
-   "name": "S1_gompertz_mle",
-   "total_active": 64811
-  },
-  {
-   "answer": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "c1": 74805,
-   "c2": 16370,
-   "c3": 7382,
-   "members": {
-    "BRUC-MZ": 8624,
-    "GRAZ-ST": 11827,
-    "HART-FU": 5577,
-    "LEOB-MT": 10970,
-    "LIEZ-EN": 11596,
-    "MURT-OB": 8370,
-    "WEIZ-OS": 8853
-   },
-   "name": "S1_loglogistic_mle",
-   "total_active": 65816
-  },
-  {
-   "answer": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "c1": 74242,
-   "c2": 16370,
-   "c3": 7382,
-   "members": {
-    "BRUC-MZ": 8384,
-    "GRAZ-ST": 11693,
-    "HART-FU": 5376,
-    "LEOB-MT": 10667,
-    "LIEZ-EN": 11658,
-    "MURT-OB": 8554,
-    "WEIZ-OS": 8921
-   },
-   "name": "S1_age0_anchored_weibull",
-   "total_active": 65254
-  },
-  {
-   "answer": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "c1": 74094,
-   "c2": 16370,
-   "c3": 7382,
-   "members": {
-    "BRUC-MZ": 8375,
-    "GRAZ-ST": 11646,
-    "HART-FU": 5358,
-    "LEOB-MT": 10638,
-    "LIEZ-EN": 11690,
-    "MURT-OB": 8428,
-    "WEIZ-OS": 8970
-   },
-   "name": "S1_pava_isotonic_survival",
-   "total_active": 65105
-  },
-  {
-   "answer": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "c1": 73649,
-   "c2": 16370,
-   "c3": 7382,
-   "members": {
-    "BRUC-MZ": 8338,
-    "GRAZ-ST": 12037,
-    "HART-FU": 5217,
-    "LEOB-MT": 11098,
-    "LIEZ-EN": 11338,
-    "MURT-OB": 8097,
-    "WEIZ-OS": 8535
-   },
-   "name": "S1_exponential_mle",
-   "total_active": 64660
-  },
-  {
-   "answer": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "c1": 74566,
-   "c2": 16370,
-   "c3": 7382,
-   "members": {
-    "BRUC-MZ": 8475,
-    "GRAZ-ST": 12210,
-    "HART-FU": 5323,
-    "LEOB-MT": 11237,
-    "LIEZ-EN": 11440,
-    "MURT-OB": 8228,
-    "WEIZ-OS": 8665
-   },
-   "name": "S1_weibull_pooled_gamma_mle",
-   "total_active": 65577
-  },
-  {
-   "answer": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "c1": 73940,
-   "c2": 16370,
-   "c3": 7382,
-   "members": {
-    "BRUC-MZ": 8476,
-    "GRAZ-ST": 11772,
-    "HART-FU": 5430,
-    "LEOB-MT": 10894,
-    "LIEZ-EN": 11503,
-    "MURT-OB": 8170,
-    "WEIZ-OS": 8707
-   },
-   "name": "S1_age_subsample_85pct",
-   "total_active": 64952
-  },
-  {
-   "answer": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "c1": 73834,
-   "c2": 16364,
-   "c3": 7382,
-   "members": {
-    "BRUC-MZ": 8471,
-    "GRAZ-ST": 11674,
-    "HART-FU": 5433,
-    "LEOB-MT": 10882,
-    "LIEZ-EN": 11495,
-    "MURT-OB": 8230,
-    "WEIZ-OS": 8666
-   },
-   "name": "S2_jeffreys_bayes",
-   "total_active": 64851
-  },
-  {
-   "answer": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "c1": 73834,
-   "c2": 16370,
-   "c3": 7382,
-   "members": {
-    "BRUC-MZ": 8478,
-    "GRAZ-ST": 11678,
-    "HART-FU": 5438,
-    "LEOB-MT": 10848,
-    "LIEZ-EN": 11499,
-    "MURT-OB": 8235,
-    "WEIZ-OS": 8669
-   },
-   "name": "S2_eb_shrink_3pct",
-   "total_active": 64845
-  },
-  {
-   "answer": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "c1": 73834,
-   "c2": 16370,
-   "c3": 7382,
-   "members": {
-    "BRUC-MZ": 8486,
-    "GRAZ-ST": 11683,
-    "HART-FU": 5443,
-    "LEOB-MT": 10816,
-    "LIEZ-EN": 11504,
-    "MURT-OB": 8242,
-    "WEIZ-OS": 8672
-   },
-   "name": "S2_eb_shrink_6pct",
-   "total_active": 64845
-  },
-  {
-   "answer": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "c1": 73834,
-   "c2": 16289,
-   "c3": 7382,
-   "members": {
-    "BRUC-MZ": 8484,
-    "GRAZ-ST": 11682,
-    "HART-FU": 5444,
-    "LEOB-MT": 10891,
-    "LIEZ-EN": 11503,
-    "MURT-OB": 8243,
-    "WEIZ-OS": 8678
-   },
-   "name": "S2_typo_minus_50bps",
-   "total_active": 64926
-  },
-  {
-   "answer": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "c1": 73834,
-   "c2": 16451,
-   "c3": 7382,
-   "members": {
-    "BRUC-MZ": 8457,
-    "GRAZ-ST": 11664,
-    "HART-FU": 5421,
-    "LEOB-MT": 10870,
-    "LIEZ-EN": 11487,
-    "MURT-OB": 8214,
-    "WEIZ-OS": 8651
-   },
-   "name": "S2_typo_plus_50bps",
-   "total_active": 64764
-  },
-  {
-   "answer": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "c1": 73834,
-   "c2": 16370,
-   "c3": 7378,
-   "members": {
-    "BRUC-MZ": 8472,
-    "GRAZ-ST": 11675,
-    "HART-FU": 5434,
-    "LEOB-MT": 10880,
-    "LIEZ-EN": 11484,
-    "MURT-OB": 8230,
-    "WEIZ-OS": 8666
-   },
-   "name": "S3_l2_reg_logit",
-   "total_active": 64842
-  },
-  {
-   "answer": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "c1": 73834,
-   "c2": 16370,
-   "c3": 7380,
-   "members": {
-    "BRUC-MZ": 8472,
-    "GRAZ-ST": 11675,
-    "HART-FU": 5432,
-    "LEOB-MT": 10884,
-    "LIEZ-EN": 11487,
-    "MURT-OB": 8229,
-    "WEIZ-OS": 8666
-   },
-   "name": "S3_sqrt_duration",
-   "total_active": 64844
-  },
-  {
-   "answer": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "c1": 73834,
-   "c2": 16370,
-   "c3": 7473,
-   "members": {
-    "BRUC-MZ": 8477,
-    "GRAZ-ST": 11647,
-    "HART-FU": 5465,
-    "LEOB-MT": 10842,
-    "LIEZ-EN": 11541,
-    "MURT-OB": 8266,
-    "WEIZ-OS": 8699
-   },
-   "name": "S3_cloglog_link",
-   "total_active": 64937
-  },
-  {
-   "answer": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "c1": 73834,
-   "c2": 16370,
-   "c3": 7374,
-   "members": {
-    "BRUC-MZ": 8468,
-    "GRAZ-ST": 11673,
-    "HART-FU": 5431,
-    "LEOB-MT": 10880,
-    "LIEZ-EN": 11498,
-    "MURT-OB": 8226,
-    "WEIZ-OS": 8663
-   },
-   "name": "S3_spell_subsample_85pct",
-   "total_active": 64838
-  },
-  {
-   "answer": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "c1": 73962,
-   "c2": 16289,
-   "c3": 7378,
-   "members": {
-    "BRUC-MZ": 8447,
-    "GRAZ-ST": 11938,
-    "HART-FU": 5341,
-    "LEOB-MT": 11085,
-    "LIEZ-EN": 11432,
-    "MURT-OB": 8141,
-    "WEIZ-OS": 8668
-   },
-   "name": "Joint_pw3_typo_lo_l2",
-   "total_active": 65051
-  },
-  {
-   "answer": [
-    "BRUC-MZ: Maintenance Grant Tier",
-    "GRAZ-ST: Expansion Grant Tier",
-    "HART-FU: Consolidation Grant Tier",
-    "LEOB-MT: Expansion Grant Tier",
-    "LIEZ-EN: Expansion Grant Tier",
-    "MURT-OB: Maintenance Grant Tier",
-    "WEIZ-OS: Maintenance Grant Tier"
-   ],
-   "c1": 74805,
-   "c2": 16289,
-   "c3": 7473,
-   "members": {
-    "BRUC-MZ": 8644,
-    "GRAZ-ST": 11810,
-    "HART-FU": 5621,
-    "LEOB-MT": 10942,
-    "LIEZ-EN": 11650,
-    "MURT-OB": 8422,
-    "WEIZ-OS": 8900
-   },
-   "name": "Joint_loglog_typo_lo_cll",
-   "total_active": 65988
-  }
- ],
- "writeup_metrics": {
-  "consolidation_count": 1,
-  "dormancy_over_quarters": 8,
-  "eps_hat_pct": 3.64,
-  "expansion_count": 3,
-  "f2_plugin_pp": 0.0,
-  "graz_s1_gap": 4361,
-  "graz_vis_pct": 46.2,
-  "leob_park_cobs_pct": 67.7,
-  "leob_park_crand_pct": 77.8,
-  "leob_park_pi_pct": 13.5,
-  "leob_s2_gap": 4857,
-  "maintenance_count": 3,
-  "max_age_years": 24,
-  "min_boundary_margin": 881,
-  "perturbation_count": 6,
-  "perturbation_pct": 20,
-  "rural_vis_max_pct": 83.2,
-  "rural_vis_min_pct": 69.1,
-  "variant_count": 22
- }
+  "n_flips_perturbations": 0
 }
