@@ -8,7 +8,7 @@
   "subdomain": "strategy-backtesting-evaluation",
   "objective": "forecasting",
   "drawn": "2026-12-10",
-  "ready_at": "2026-12-11T00:34:00Z",
+  "ready_at": "2026-12-11T21:00:00Z",
   "deliverables": [
     "nsc_sleeve_deployment_review_2027.xlsx",
     "nsc_sleeve_deployment_manifest_2027.json"
@@ -19,11 +19,11 @@
     "effort": "PASS (v6 careful 22.5 <= 35, 1-step lost 60/60/60, 2-step lost 35/35/35, 46/46 golden family agree)",
     "figures_check": "PASS (0 absent)",
     "steps_block_check": "PASS",
-    "voice_check": "PASS (29/29, 0 FAIL, 0 WARN)",
+    "voice_check": "PASS (29/29, 0 FAIL, 0 WARN, 977 chars)",
     "construction_tells": "PASS (0 FAIL, 0 WARN)",
     "audit_containers": "PASS (0 FAIL, 0 WARN)",
     "skeleton": "PASS (0 BLOCK, 0 WARN, severity none)",
-    "heart": "PASS (0 BLOCK, max driver similarity 0.04)",
+    "heart": "PASS (0 BLOCK, G14 primary, vote_or_meeting forcing_event, max driver similarity 0.04)",
     "surface": "PASS",
     "checks": "PASS (719 assertions, 95 Calc-verified formulas, 0 errors)",
     "verify": "PASS (independent zero-shared-code reproduction 18/18 inside bands)",
@@ -31,29 +31,37 @@
   },
   "stage4_reviews": {
     "leak_reader": {
-      "pass": 1,
+      "pass": 2,
       "verdict": "CLEAR",
       "report": "ag_task1/leak_check_report.md",
-      "prompt_md5": "f83137c84ebf37cfc51b18f60488249a",
+      "prompt_md5": "77441d2ac00b23790295d23c2c1b815e",
       "target_zip_md5": "cc73b79afbf95216c2a075299fc26e01"
     },
     "determinism_judge": {
-      "pass": 1,
+      "pass": 2,
       "mode": "determinism",
       "verdict": "DETERMINISTIC",
       "disposition": "FIX_NOW_CLOSED",
-      "report": "ag_task1/determinism_check_report.md",
-      "figures_checked": 31,
+      "report": "ag_task1/determinism_check_report_pass2.md",
+      "prompt_md5": "77441d2ac00b23790295d23c2c1b815e",
+      "target_zip_md5": "cc73b79afbf95216c2a075299fc26e01",
+      "submission_md5": "e1ecef65c8006511228e8b7f860fbd0d",
+      "golden_zip_md5": "a55e6d89c4494ccbe04fb5430bfdf974",
+      "figures_checked": 56,
       "mismatches": 0,
       "unpinned_forks": 0,
-      "rivals_tested": "42 consistent independent rivals + 2,730 simultaneous Cartesian cross-step combinations (0 flips, min clearance +0.882 pp)",
+      "prompt_replay": "CLEAN PASS (6/6 sentences obeyed literally)",
+      "rivals_tested": "46 consistent independent rivals + 3,536 simultaneous Cartesian cross-step combinations (0 flips, min clearance +1.21 pp approved / -1.15 pp held)",
       "fix_now_closed": [
-        "Documented quadratic LP-flow first stage and volatility-scaled second-stage toxicity control term (gamma * daily_vol * v_hat) in Step 2 item 3",
-        "Documented EB-recentering formula, 300 resamples, and fixed seed (17 + len(sleeve_code)) for V_S1_boot_mbb3 in Alternatives box",
-        "Removed redundant coincident 4.146 pp early-kink F3 citation, clarified general-collateral (<75% util) pooled recall baseline, and noted unrounded component arithmetic in Step 3 and Combine",
-        "Aligned F2 linear-in-POV GMM (1.047 bps) and 2SLS (0.997 bps) labels on five 2026 exogenous LP-flow quantile bins across Step-by-Step and Alternatives box"
+        "Pass 1: Documented quadratic LP-flow first stage and volatility-scaled second-stage toxicity control term (gamma * daily_vol * v_hat) in Step 2 item 3",
+        "Pass 1: Documented EB-recentering formula, 300 resamples, and fixed seed (17 + len(sleeve_code)) for V_S1_boot_mbb3 in Alternatives box",
+        "Pass 1: Removed redundant coincident 4.146 pp early-kink F3 citation, clarified general-collateral (<75% util) pooled recall baseline, and noted unrounded component arithmetic in Step 3 and Combine",
+        "Pass 1: Aligned F2 linear-in-POV GMM (1.047 bps) and 2SLS (0.997 bps) labels across Step-by-Step and Alternatives box",
+        "Pass 2: Specified constrained concave exponent (delta = 0.52) for observational NLS benchmark, exact 3-term LP-flow first stage, and exact 2026 F2 5-bin quantile cutpoints (0, 50, 70, 85, 94, 100%) in Step 2 items 3-4",
+        "Pass 2: Led both Alternatives-box wrong approaches with governing policy (Sec 2.3) and standard-practice/structural rejections computed in analysis.py -> figures.json (92.4% noise variance, rho = 0.932, F = 9,063.2, t = -122.4, delta = 1.0 rejected at t = -43.6) before citing F1-F3",
+        "Pass 2: Replaced ambiguous 3-step 5.65x composite in Wrong Approach 2 with explicit 2-step F1+F2 mean (2.00x vs 1.00x golden) holding Step 3 at golden"
       ],
-      "prompt_target_unchanged": true
+      "prompt_target_unchanged_after_fix_now": true
     }
   },
   "history": [
@@ -71,6 +79,11 @@
       "stage": "READY",
       "at": "2026-12-11T00:34:00Z",
       "note": "Stage 3-5 complete: 16-file pack, Calc-verified workbook + OMS JSON manifest, all 15 gates.py --full checks PASS, isolated leak-reader CLEAR, isolated determinism-judge-pre DETERMINISTIC (0 flips / 2,730 Cartesian combos, all 4 FIX_NOW submission.md items closed without modifying prompt.txt or target.zip)."
+    },
+    {
+      "stage": "READY",
+      "at": "2026-12-11T21:00:00Z",
+      "note": "Domain-fit prompt rewrite for Quantitative Finance alpha/market-impact/stock-loan modeling (977 chars, voice-check.py 29/29 PASS, 0.00 pp drift, target.zip & golden.zip byte-identical): Pass 2 isolated leak-reader CLEAR, Pass 2 isolated determinism-judge DETERMINISTIC (CLEAN PASS 6/6 prompt replay, 0/3,536 Cartesian flips, all 3 FIX_NOW submission.md prose items closed in generator/writeup.py), card updated (G14 primary, vote_or_meeting forcing_event, shell opener since), all 15/15 gates.py --full checks PASS."
     }
   ]
 }

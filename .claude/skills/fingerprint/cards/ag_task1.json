@@ -21,8 +21,8 @@
     "none"
   ],
   "generators": [
-    "G16",
     "G14",
+    "G16",
     "G8"
   ],
   "gate_g": "decomposition_attribution",
@@ -46,7 +46,7 @@
   "stakeholder_role": "Head of Quantitative Portfolio Risk & Allocation",
   "role_family": "portfolio_manager",
   "forum": "executive_team",
-  "forcing_event": "launch_or_rollout",
+  "forcing_event": "vote_or_meeting",
   "org_family": "professional_services",
   "world": {
     "geography": "Denmark (Copenhagen, fictional quantitative research partnership Nordhavn Systematic Capital A/S)",
@@ -186,7 +186,7 @@
   "drawn": "2026-12-10",
   "shell": {
     "question form": "whether",
-    "second-sentence opener": "each",
+    "second-sentence opener": "since",
     "deliverable set": "xlsx"
   },
   "one_fact_test": "Naming correlated search selection rescues only Step 1 (1 of 6 results, +25 pts); coded one-fact shortcuts (raw-M independent DSR crushing OREN-VAL, causal linear-in-POV IV crushing KATT-VOL, post-footprint invoice spline with flat recall approving BALT-CAR) all fail the launch call and keep <= 50% (S1) or 0% (S2, S3) of their own step.",

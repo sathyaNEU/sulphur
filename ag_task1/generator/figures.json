@@ -393,6 +393,8 @@
   "s3_f3_thresh_pct": 75.0,
   "s1_boot_mbb3_n": 300,
   "s1_boot_seed_base": 17,
+  "s1_nord_noise_share_pct": 92.4,
+  "over_s1_s2_mean": 2.0,
   "controls": {
     "active_sleeves": 6,
     "drafts_dropped": 2,
@@ -486,6 +488,17 @@
       "delta_ols": 0.52,
       "c0_liniv": 2.7525204517810655,
       "Y_liniv": 1.2056644370822283,
+      "first_stage_iv_f": 9063.2,
+      "cf_hausman_t": -122.4,
+      "delta_eq_1_t": -43.6,
+      "f2_quantiles_pct": [
+        0,
+        50,
+        70,
+        85,
+        94,
+        100
+      ],
       "by_sleeve": {
         "OREN-VAL": {
           "pilot_aum_m": 85.0,

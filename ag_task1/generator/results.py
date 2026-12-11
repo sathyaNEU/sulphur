@@ -165,6 +165,8 @@ def compute_all(target_dir=None):
         "s3_f3_thresh_pct": 75.0,
         "s1_boot_mbb3_n": 300,
         "s1_boot_seed_base": 17,
+        "s1_nord_noise_share_pct": _r(100.0 * (1.0 - res["r1"]["params"]["NORD-MOM"]["shrinkage_B"]), 1),
+        "over_s1_s2_mean": _r(0.5 * (f1["over"] / f1["golden"] + f2["over"] / f2["golden"]), 2),
         "controls": ctrl,
         "fitted_params": {
             "s1": {

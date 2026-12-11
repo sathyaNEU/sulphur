@@ -69,3 +69,27 @@ Isolated Stage 4 `leak-reader` read strictly on scratch copy (`/tmp/leak-ag_task
 - `metadata.json` (`files[1,5,7,8].description`): `harmless` (factual table-content descriptions without naming analytical moves).
 
 Verdict: CLEAR
+
+### Pass 2 read (domain-fit prompt rewrite, `prompt.txt` md5 `77441d2ac00b23790295d23c2c1b815e`, `target.zip` md5 `cc73b79afbf95216c2a075299fc26e01`)
+
+Isolated Stage 4 `leak-reader` Pass 2 read strictly on scratch copy holding rewritten `prompt.txt` and unpacked `target/` (plus plain-text Office/PDF dumps inside the scratch copy):
+
+1. **A method or step announced.** None of the three core quantitative methods (multi-trial selection-bias/shrinkage debiasing, market-impact functional form or LP-flow IV correction, or nonlinear stock-loan fee/recall-hazard/partial-month modeling) is announced anywhere. `prompt.txt` sentence 3 uses `"market-impact execution cost"` (mild domain framing without naming any impact law or IV step); scope, exclusions, accounting identities, and data hygiene are pinned in `NSC_Sleeve_Deployment_Policy_2027.pdf` (Sec. 1.1, 1.2, 2.1, 2.2, 2.3) and `NSC_Trading_Operations_Handbook_2026.pdf` (Sec. 1.1-1.2).
+2. **Candidates already ranked (Gate G).** none.
+3. **A helper-only artifact.** none.
+4. **An answer leak.** none. Zero 2027 forecasts, net active returns, approval/hold calls, hidden sheets/rows/cols, comments, defined names, or PDF annotations appear anywhere in the pack.
+5. **A filed sentence read literally.** All policy and handbook rules read literally; reader flagged one mild literal nuance on `prompt.txt` sentence 3 (`"market-impact execution cost"` vs Policy Sec. 2.2 `"total execution and implementation-shortfall cost"`). Main-thread ruling: cleared by isolated `determinism-judge` Pass 2 (`determinism_check_report_pass2.md`, CLEAN PASS 6/6 on literal prompt-sentence replay, `prompt.txt` edits: none), since Policy Sec. 2.2 pins total implementation shortfall and sentence 6 names `"execution cost"`.
+6. **One thing.** No single file, sentence, column, or pattern makes the ask routine; every core part turns on genuine Quantitative Finance analysis (post-selection alpha modeling across 20-200 trials per sleeve, causal market-impact modeling across 33,600 parent orders with external LP flows, and nonlinear post-footprint stock-loan borrow and recall modeling across 21,600 invoices and 1,519 recall notices).
+
+### Pass 2 Realism and dates notes
+- Reader noted pre-existing v2 pack characteristics (2026-12-28 / 2026-12-30 workbook save stamps on full-December files, 252-weekday flow calendar, `EU030-EU599` non-target historical stock-loan tickers, and Policy Sec. 1.2 naming the facilities distractor). Main-thread ruling: all pre-existing v2 pack items passed `audit_containers.py` (0 FAIL, 0 WARN) and `determinism-judge` Pass 2 (`target.zip: None`, zero giveaways, zero unpinned forks); `target.zip` kept byte-identical (`cc73b79afbf95216c2a075299fc26e01`).
+
+### Pass 2 REVIEW verdicts
+- `NSC_Sleeve_Deployment_Policy_2027.pdf` (sweep 4, main-thread ruling): `harmless` (governance policy pinning scope, hurdle, and estimand definitions without naming analytical methods).
+- `NSC_Trading_Operations_Handbook_2026.pdf` (sweep 4, main-thread ruling): `harmless` (operations handbook documenting code migration, mixed dates/replays, and archive schemas neutrally).
+- `historical_sleeve_cost_summary_2024_2026.xlsx` (sweep 6): `harmless` (historical backtest and pilot-scale cost summary in fixed `NSC-S1..S6` order; no 2027 forecasts, net returns, or rankings).
+- `sleeve_deployment_plan_2027.xlsx` (sweeps 6 & 9): `harmless` (proposal register listing planning inputs only; `effective_date = 2027-01-01` is planned calendar-year 2027 launch start).
+- `target_short_baskets_2027.csv` (sweep 9): `harmless` (`effective_date = 2027-01-01` is planned 2027 target short basket start, not realized post-cutoff data).
+- `metadata.json` (`files[1,5,7,8].description`, sweep 13, main-thread ruling): `harmless` (factual table-content descriptions without naming analytical moves).
+
+Verdict: CLEAR (Pass 2, zero leaks; all 6 REVIEW groups ruled harmless; prompt.txt sentence 3 literal compliance verified 6/6 by determinism-judge Pass 2)

@@ -727,7 +727,8 @@ def solve_step2(d, plan):
               / np.sum(d["q_m"][tr & (d["sleeve"] == si)]))
         for si in range(len(SLEEVES))
     ])
-    f_edges = np.quantile(te_fl, [0.0, 0.50, 0.70, 0.85, 0.94, 1.0])
+    f2_quantiles_pct = [0, 50, 70, 85, 94, 100]
+    f_edges = np.quantile(te_fl, [q / 100.0 for q in f2_quantiles_pct])
     f_edges[0] -= 1e-9
     f_edges[-1] += 1e-9
     preds = {
@@ -746,10 +747,38 @@ def solve_step2(d, plan):
             for q in range(5)
         ]))
 
+    # Structural identification diagnostics on the full 2024-2026 sample (33,600 orders)
+    sl_a, vol_a, spr_a, adv_a, pov_a, fl_a, y_a = (
+        d["sleeve"], d["vol"], d["spr"], d["adv_m"], d["pov"], d["flow_pct"], d["is_bps"]
+    )
+    lp_a = np.log(pov_a)
+    fe_cols = [(sl_a == si).astype(float) for si in range(1, len(SLEEVES))]
+    X1_base = np.column_stack([np.ones_like(fl_a), np.log(adv_a), np.log(vol_a)] + fe_cols)
+    X1_full = np.column_stack([np.ones_like(fl_a), fl_a, np.sqrt(np.maximum(1e-8, fl_a)), fl_a ** 2, np.log(adv_a), np.log(vol_a)] + fe_cols)
+    b1_base, _, _, _ = np.linalg.lstsq(X1_base, lp_a, rcond=None)
+    b1_full, _, _, _ = np.linalg.lstsq(X1_full, lp_a, rcond=None)
+    rss_b = float(np.sum((lp_a - X1_base @ b1_base) ** 2))
+    rss_f = float(np.sum((lp_a - X1_full @ b1_full) ** 2))
+    q_iv = X1_full.shape[1] - X1_base.shape[1]
+    first_stage_iv_f = ((rss_b - rss_f) / q_iv) / (rss_f / (len(lp_a) - X1_full.shape[1]))
+    v_hat_a = lp_a - X1_full @ b1_full
+    X2_a = np.column_stack([spr_a, vol_a * (pov_a ** dl_g), vol_a * v_hat_a])
+    b2_a, _, _, _ = np.linalg.lstsq(X2_a, y_a, rcond=None)
+    res2_a = y_a - X2_a @ b2_a
+    J_a = np.column_stack([spr_a, vol_a * (pov_a ** dl_g), Y_g * vol_a * (pov_a ** dl_g) * np.log(pov_a), vol_a * v_hat_a])
+    s2_a = float(np.sum(res2_a ** 2)) / (len(y_a) - J_a.shape[1])
+    se_a = np.sqrt(np.diag(s2_a * np.linalg.inv(J_a.T @ J_a)))
+    cf_hausman_t = float(b2_a[2] / se_a[3])
+    delta_eq_1_t = float((dl_g - 1.0) / se_a[2])
+
     params = {
         "c0_cf": c0_g, "Y_cf": Y_g, "delta_cf": dl_g,
         "c0_ols": rig_p[0], "Y_ols": rig_p[1], "delta_ols": rig_p[2],
         "c0_liniv": ofs_p[0], "Y_liniv": ofs_p[1],
+        "first_stage_iv_f": round(float(first_stage_iv_f), 1),
+        "cf_hausman_t": round(float(cf_hausman_t), 1),
+        "delta_eq_1_t": round(float(delta_eq_1_t), 1),
+        "f2_quantiles_pct": f2_quantiles_pct,
         "by_sleeve": {
             sl: {
                 "pilot_aum_m": plan[sl]["pilot_aum_eur_m"],
