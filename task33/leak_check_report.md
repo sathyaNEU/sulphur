@@ -4,12 +4,12 @@
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: golden, chance, report, district, fitted, carran, earned, inside, record, lifetime, approach, traffic, reflex, brannock, glasson, admitted, confirmed, second, dunmore, passage, spread, missed, replaced, constant, tracking
+Stump terms swept: golden, chance, report, district, fitted, carran, earned, inside, record, lifetime, approach, traffic, reflex, brannock, glasson, admitted, confirmed, second, dunmore, passage, counts, spread, missed, replaced, constant
 
 ## 4 design-note vocabulary (REVIEW 4)
-- **REVIEW** `aircraft_operations_manual.pdf`: 7 of 25 stump-paragraph terms appear (report, record, approach, confirmed, second, passage); read whether the document names the move
+- **REVIEW** `aircraft_operations_manual.pdf`: 6 of 25 stump-paragraph terms appear (report, record, approach, confirmed, second, passage); read whether the document names the move
 - **REVIEW** `notice_to_mariners_2025_14.pdf`: 4 of 25 stump-paragraph terms appear (report, approach, traffic, dunmore); read whether the document names the move
-- **REVIEW** `patrol_policy_2027.docx`: 6 of 25 stump-paragraph terms appear (report, record, approach, traffic, confirmed, tracking); read whether the document names the move
+- **REVIEW** `patrol_policy_2027.docx`: 5 of 25 stump-paragraph terms appear (report, record, approach, traffic, confirmed); read whether the document names the move
 - **REVIEW** `radar_service_handbook.pdf`: 4 of 25 stump-paragraph terms appear (report, record, second, replaced); read whether the document names the move
 
 ## 6 ranking artifacts (REVIEW 2, INFO 1)

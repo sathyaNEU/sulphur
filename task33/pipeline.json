@@ -150,6 +150,10 @@
     {
       "date": "2026-12-11",
       "event": "READY: gates.py --full 0 FAIL 2 WARN (leak REVIEW ruled harmless, heart WARN), audit_containers PASS, target.zip and task33_golden.zip cut from the final build. Call: daily Dunmore Lane and Ellery Bank; weekly Avon Lane, Brannock Deep, Glasson Outer; radar only Carrick Inshore and Fenwick Shoal."
+    },
+    {
+      "date": "2026-12-11",
+      "event": "prompt reworded on the author's voice-scan feedback (NATURAL, 2 of 9 signals): tier lines folded into a plain consequence sentence after the question, the one-hour counting rule kept as its own short sentence (a pin the tier count needs, also filed in policy 3.x), the asks split one per sentence, 'genuine' said once; 860 to 777 characters; voice-check --rewrite PASS with no WARN, leak.py REVIEW unchanged (no LEAK). Same population, window, units and golden; no figure moved."
     }
   ],
   "analysis_type": "Data Quality, Monitoring & Alerting",
