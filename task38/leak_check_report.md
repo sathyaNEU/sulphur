@@ -4,13 +4,13 @@
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: ode-fyn, aar-ost, ros-sjl, esb-vst, kol-syd, cph-mtr, missed, clawback, misses, reflex, standard, result, counts, post-sunset, bilateral, operational, hurried, reviews, texture, definition, freeze, checks, marginal, calendar, contrast
+Stump terms swept: ode-fyn, aar-ost, ros-sjl, esb-vst, kol-syd, cph-mtr, missed, clawback, examination, misses, reflex, standard, result, counts, post-sunset, bilateral, operational, hurried, reviews, texture, definition, freeze, checks, marginal, calendar
 
 ## 1 file names (REVIEW 1)
 - **REVIEW** `clearing_etl_ingest_pipeline.py`: code shipped in the input pack, confirm it is in-fiction and carries no construction of the answer
 
 ## 4 design-note vocabulary (REVIEW 1)
-- **REVIEW** `KPR_AML_2027_audit_standard.pdf`: 17 of 25 stump-paragraph terms appear (ode-fyn, aar-ost, ros-sjl, esb-vst, kol-syd, cph-mtr); read whether the document names the move
+- **REVIEW** `KPR_AML_2027_audit_standard.pdf`: 18 of 25 stump-paragraph terms appear (ode-fyn, aar-ost, ros-sjl, esb-vst, kol-syd, cph-mtr); read whether the document names the move
 
 ## 9 dates after the setting (REVIEW 1)
 - **REVIEW** `clearing_hub_crosswalk_and_2027_plan.xlsx`: 32 ISO dates after 2027-01-09, e.g. 2027-01-19, 2027-01-20, 2027-02-01, 2027-02-15, 2027-03-01
@@ -39,7 +39,7 @@ Stump terms swept: ode-fyn, aar-ost, ros-sjl, esb-vst, kol-syd, cph-mtr, missed,
 
 ## Solver's-eye read
 
-Isolated `leak-reader` Pass 2 read on fresh scratch copy of `prompt.txt` (`190229a66ed6733d1bdefe60e92b65c5`) and `target.zip` (`0075ead04e3ff1bcc790c20328c15f27`), 2026-12-10; `prompt.txt` was subsequently shortened (`51d512e8086e99045d04f98a9337ee1d`, removing the Section 4.1 wording repeat and tightening channel/deliverable sentences with zero new hints or pack mentions) while `target.zip` remained byte-identical (`0075ead04e3ff1bcc790c20328c15f27`):
+Isolated `leak-reader` Pass 2 read on fresh scratch copy of `prompt.txt` (`190229a66ed6733d1bdefe60e92b65c5`) and `target.zip` (`0075ead04e3ff1bcc790c20328c15f27`), 2026-12-10; `prompt.txt` was subsequently tightened to `f53da8e89bba0ac324ae17e214032af8` (removing the Section 4.1 wording repeat, channel taxonomy enumeration, and internal file-layout specs, with zero new hints or pack mentions) while `target.zip` remained byte-identical (`0075ead04e3ff1bcc790c20328c15f27`):
 
 ### Questions 1 to 6
 
@@ -66,7 +66,7 @@ Isolated `leak-reader` Pass 2 read on fresh scratch copy of `prompt.txt` (`19022
 ### REVIEW verdicts
 
 1. **Sweep 1 (`clearing_etl_ingest_pipeline.py`) - `harmless`.** Genuine in-fiction production S3 batch staging ingestor (`kpr-clearing-etl-ingestor` v4.18.2, deployed `2026-11-24`). Handles only S3 drop discovery, `getETLLastDate()` watermark and 5-minute dwell-buffer filtering, rail-scope filtering, schema validation, header-payload inner joins, and SQLite staging persistence; carries no construction of any audit figure, projection, or hub ranking.
-2. **Sweep 4 (`KPR_AML_2027_audit_standard.pdf`, main-thread ruling per H35) - `harmless`.** Matched terms are the 6 regional clearing hub names (`ode-fyn`, `aar-ost`, `ros-sjl`, `esb-vst`, `kol-syd`, `cph-mtr`) plus generic governance words (`standard`, `post-sunset`, `bilateral`, `clawback`, `operational`, `reviews`, `freeze`, `counts`, `checks`, `calendar`). The PDF states only declarative WHAT scope, population, and cutover definitions and never names or hints at capture-recapture, competing risks, Weibull, Nelson-Aalen, MMPP, or length-biased sampling.
+2. **Sweep 4 (`KPR_AML_2027_audit_standard.pdf`, main-thread ruling per H35) - `harmless`.** Matched terms are the 6 regional clearing hub names (`ode-fyn`, `aar-ost`, `ros-sjl`, `esb-vst`, `kol-syd`, `cph-mtr`) plus generic governance words (`examination`, `standard`, `post-sunset`, `bilateral`, `clawback`, `operational`, `reviews`, `freeze`, `counts`, `checks`, `calendar`). The PDF states only declarative WHAT scope, population, and cutover definitions and never names or hints at capture-recapture, competing risks, Weibull, Nelson-Aalen, MMPP, or length-biased sampling.
 3. **Sweep 9 (`clearing_hub_crosswalk_and_2027_plan.xlsx`: 32 ISO dates after `2027-01-09`) - `harmless`.** All 32 post-`2027-01-09` ISO dates are forward-looking scheduled `start_date`/`end_date` entries on `ops_schedule_2027` for calendar year 2027 (`2027-01-19` to `2027-12-15`), authored in Nov-Dec 2026; no historical record or file timestamp postdates `2027-01-09`.
 
 **Final leak-check verdict:** `PASS` (0 leaks; all 3 REVIEW lines ruled `harmless`).

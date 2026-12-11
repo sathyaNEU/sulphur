@@ -27,7 +27,7 @@
     "date": "2026-12-10"
   },
   "duplicate_check": {
-    "heart_verdict": "WARN (0 BLOCK; 1 non-blocking skeleton.house_shell WARN; max driver similarity 0.08 vs ag_task12)",
+    "heart_verdict": "WARN (0 BLOCK; 2 non-blocking recency WARNs vs ag_task5 v5 / task6 v10 / task22 v6; max driver similarity 0.07)",
     "surface_verdict": "PASS",
     "date": "2026-12-10"
   },
@@ -37,15 +37,15 @@
   },
   "judge": {
     "mode": "determinism",
-    "pass": 3,
+    "pass": 5,
     "verdict": "DETERMINISTIC",
     "disposition": "APPROVE",
-    "report": "task38/determinism_check_report_pass3.md",
-    "figures_checked": 96,
+    "report": "task38/determinism_check_report_pass5.md",
+    "figures_checked": 106,
     "mismatches": 0,
-    "rivals_checked": "24 adversarial forks + 64 Cartesian combinations hold exact Top-3 {ODE-FYN, AAR-OST, ESB-VST} (min #3-#4 margin 3.92 bps; 0 unpinned forks on tightened prompt.txt)",
+    "rivals_checked": "22-row fork battery + strongest rivals + 64/128 extended valid-route combinations hold exact Top-3 {ODE-FYN, AAR-OST, ESB-VST} (0 unpinned forks; Fix: none)",
     "md5": {
-      "prompt.txt": "51d512e8086e99045d04f98a9337ee1d",
+      "prompt.txt": "f53da8e89bba0ac324ae17e214032af8",
       "target.zip": "0075ead04e3ff1bcc790c20328c15f27",
       "submission.md": "6f6f0debc601f7dde09d1505eea34322"
     },
