@@ -1,44 +1,58 @@
-"""Build ag_task3/target/ cleanly from core.simulate_world(SEED) with distinct pre-setting NZDT timestamps."""
+#!/usr/bin/env python3
+"""Build ag_task3 v2 target/ directory and deterministic target.zip with distinct Europe/Lisbon timestamps."""
+from __future__ import annotations
+
+import argparse
 import datetime as dt
 import os
 import shutil
 import sys
+from zoneinfo import ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-WRITERS = os.path.join(os.path.dirname(os.path.dirname(HERE)), ".claude", "skills", "reduce-house-fixes", "scripts",
-                       "writers")
+TASK_DIR = os.path.dirname(HERE)
+REPO = os.path.dirname(TASK_DIR)
 sys.path.insert(0, HERE)
-sys.path.insert(0, WRITERS)
-import core as C  # noqa: E402
-import docs as DC  # noqa: E402
-import pack as PK  # noqa: E402
+sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "reduce-house-fixes", "scripts", "writers"))
+
+import docs  # noqa: E402
+import pack  # noqa: E402
 import postprocess  # noqa: E402
 
-NZDT = dt.timezone(dt.timedelta(hours=13))
+LIS = ZoneInfo("Europe/Lisbon")
 
-MTIMES = {
-    PK.FILES["xwalk"]: dt.datetime(2026, 11, 18, 9, 14, 22, tzinfo=NZDT),
-    DC.FILES["standard"]: dt.datetime(2026, 12, 11, 15, 42, 18, tzinfo=NZDT),
-    PK.FILES["aliquots"]: dt.datetime(2026, 12, 18, 11, 8, 41, tzinfo=NZDT),
-    PK.FILES["tripartite"]: dt.datetime(2027, 1, 6, 10, 27, 15, tzinfo=NZDT),
-    PK.FILES["wastewater"]: dt.datetime(2027, 1, 9, 14, 51, 33, tzinfo=NZDT),
-    PK.FILES["swabs"]: dt.datetime(2027, 1, 12, 16, 19, 48, tzinfo=NZDT),
-    PK.FILES["clinic_sum"]: dt.datetime(2027, 1, 13, 9, 44, 12, tzinfo=NZDT),
-    PK.FILES["serology"]: dt.datetime(2027, 1, 14, 15, 3, 29, tzinfo=NZDT),
-    DC.FILES["immun"]: dt.datetime(2027, 1, 15, 14, 5, 11, tzinfo=NZDT),
-    PK.FILES["ambulance_csv"]: dt.datetime(2027, 1, 18, 10, 32, 54, tzinfo=NZDT),
-    PK.FILES["bed_xlsx"]: dt.datetime(2027, 1, 19, 15, 22, 5, tzinfo=NZDT),
-    PK.FILES["outlook_xlsx"]: dt.datetime(2027, 1, 24, 17, 41, 12, tzinfo=NZDT),
-    DC.FILES["brief"]: dt.datetime(2027, 1, 25, 16, 12, 44, tzinfo=NZDT),
+CSV_MTIMES = {
+    "hospital_canteen_procurement_2026.csv": dt.datetime(2026, 12, 23, 16, 14, 22, tzinfo=LIS),
+    "district_code_crosswalk.csv": dt.datetime(2026, 12, 28, 9, 12, 34, tzinfo=LIS),
+    "interdistrict_referral_flow_matrix_2026.csv": dt.datetime(2026, 12, 28, 14, 48, 10, tzinfo=LIS),
+    "ehr_platform_cutover_log_2026.csv": dt.datetime(2026, 12, 29, 10, 26, 44, tzinfo=LIS),
+    "paired_assay_qc_panel_2025_2026.csv": dt.datetime(2026, 12, 30, 11, 32, 18, tzinfo=LIS),
+    "ehr_patient_encounter_history_2020_2026.csv": dt.datetime(2026, 12, 30, 15, 50, 36, tzinfo=LIS),
+    "clinic_weekly_syndromic_panel_2024_2026.csv": dt.datetime(2026, 12, 31, 8, 22, 12, tzinfo=LIS),
+    "sentinel_exposure_surveillance_2024_2026.csv": dt.datetime(2026, 12, 31, 9, 44, 54, tzinfo=LIS),
 }
 
 
-def build(out_dir):
-    if os.path.isdir(out_dir):
-        shutil.rmtree(out_dir)
-    os.makedirs(out_dir, exist_ok=True)
-    data = C.simulate_world(C.SEED)
-    PK.write_all(out_dir, data)
-    DC.write_all(out_dir)
-    postprocess.own_mtimes(out_dir, MTIMES)
-    return data
+def build_pack(out_dir: str | None = None, zip_path: str | None = None) -> None:
+    target_dir = out_dir or os.path.join(TASK_DIR, "target")
+    if os.path.exists(target_dir):
+        shutil.rmtree(target_dir)
+    os.makedirs(target_dir, exist_ok=True)
+    pack.generate_pack(target_dir)
+    docs.build_all_pdfs(target_dir)
+    stamps = postprocess.own_mtimes(target_dir, CSV_MTIMES)
+    if zip_path:
+        postprocess.zip_folder(target_dir, zip_path, zone="Europe/Lisbon")
+        print(f"Built {zip_path} with {len(stamps)} files.")
+    else:
+        print(f"Built scratch pack in {target_dir} with {len(stamps)} files.")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default=None, help="Optional scratch directory for deterministic rebuild tests")
+    args = ap.parse_args()
+    if args.out:
+        build_pack(args.out, None)
+    else:
+        build_pack(os.path.join(TASK_DIR, "target"), os.path.join(TASK_DIR, "target.zip"))

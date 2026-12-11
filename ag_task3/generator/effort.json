@@ -1,1166 +1,1317 @@
 {
- "factorial": {
-  "golden_answer": [
-   "CLUT-05: Outbreak Alert",
-   "DUNE-01: Elevated Watch",
-   "FIOR-07: Outbreak Alert",
-   "GORE-06: Baseline",
-   "INVE-02: Elevated Watch",
-   "OAMA-04: Elevated Watch",
-   "QUEE-03: Outbreak Alert"
-  ],
-  "judgments": [
-   {
-    "alone": {
-     "answer": [
-      "CLUT-05: Elevated Watch",
-      "DUNE-01: Elevated Watch",
-      "FIOR-07: Elevated Watch",
-      "GORE-06: Baseline",
-      "INVE-02: Elevated Watch",
-      "OAMA-04: Baseline",
-      "QUEE-03: Outbreak Alert"
-     ],
-     "results_rescued": [
-      "R2"
-     ]
+  "task": "ag_task3",
+  "rubric": "v6",
+  "steps": {
+    "step1": {
+      "name": "Local-origin transmission anomaly A1 (per 100k resident-months)",
+      "kind": "hard",
+      "share": 25.0
     },
-    "dropped": {
-     "answer": [
-      "CLUT-05: Outbreak Alert",
-      "DUNE-01: Elevated Watch",
-      "FIOR-07: Outbreak Alert",
-      "GORE-06: Baseline",
-      "INVE-02: Elevated Watch",
-      "OAMA-04: Elevated Watch",
-      "QUEE-03: Elevated Watch"
-     ],
-     "results_moved": [
-      "R2",
-      "R5",
-      "R6",
-      "R7",
-      "R8"
-     ]
+    "step2": {
+      "name": "36-month washout incident episode excess A2 (per 100k resident-months)",
+      "kind": "hard",
+      "share": 25.0
     },
-    "id": "S1",
-    "kind": "stump",
-    "name": "Blind Hui-Walter tripartite swab EM and platform-aware catchment inversion",
-    "precedent": [
-     "L22",
-     "L28",
-     "N10"
-    ]
-   },
-   {
-    "alone": {
-     "answer": [
-      "CLUT-05: Elevated Watch",
-      "DUNE-01: Elevated Watch",
-      "FIOR-07: Outbreak Alert",
-      "GORE-06: Baseline",
-      "INVE-02: Elevated Watch",
-      "OAMA-04: Elevated Watch",
-      "QUEE-03: Elevated Watch"
-     ],
-     "results_rescued": [
-      "R3"
-     ]
-    },
-    "dropped": {
-     "answer": [
-      "CLUT-05: Outbreak Alert",
-      "DUNE-01: Elevated Watch",
-      "FIOR-07: Elevated Watch",
-      "GORE-06: Baseline",
-      "INVE-02: Elevated Watch",
-      "OAMA-04: Elevated Watch",
-      "QUEE-03: Outbreak Alert"
-     ],
-     "results_moved": [
-      "R3",
-      "R5",
-      "R6",
-      "R7",
-      "R8"
-     ]
-    },
-    "id": "S2",
-    "kind": "stump",
-    "name": "Nonlinear storm-water inflow dilution and 11-day biological shedding deconvolution",
-    "precedent": [
-     "L08",
-     "L22",
-     "L38"
-    ]
-   },
-   {
-    "alone": {
-     "answer": [
-      "CLUT-05: Outbreak Alert",
-      "DUNE-01: Elevated Watch",
-      "FIOR-07: Elevated Watch",
-      "GORE-06: Baseline",
-      "INVE-02: Elevated Watch",
-      "OAMA-04: Elevated Watch",
-      "QUEE-03: Elevated Watch"
-     ],
-     "results_rescued": [
-      "R4"
-     ]
-    },
-    "dropped": {
-     "answer": [
-      "CLUT-05: Elevated Watch",
-      "DUNE-01: Elevated Watch",
-      "FIOR-07: Outbreak Alert",
-      "GORE-06: Baseline",
-      "INVE-02: Elevated Watch",
-      "OAMA-04: Elevated Watch",
-      "QUEE-03: Outbreak Alert"
-     ],
-     "results_moved": [
-      "R4",
-      "R5",
-      "R6",
-      "R7",
-      "R8"
-     ]
-    },
-    "id": "S3",
-    "kind": "stump",
-    "name": "Per-laboratory affine inter-lab transfer-aliquot DBS IgG calibration",
-    "precedent": [
-     "N33",
-     "L09",
-     "N02"
-    ]
-   },
-   {
-    "id": "R1",
-    "kind": "reflex",
-    "name": "Surveillance Layer 1 cleaning (legacy DHB codes, INTERIM filtering, copies/L unit fix)",
-    "precedent": [
-     "R01",
-     "R02"
-    ]
-   }
-  ],
-  "reflex_route": {
-   "answer": [
-    "CLUT-05: Elevated Watch",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Elevated Watch",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Elevated Watch"
-   ]
-  }
- },
- "forcing": {
-  "golden_answer": [
-   "CLUT-05: Outbreak Alert",
-   "DUNE-01: Elevated Watch",
-   "FIOR-07: Outbreak Alert",
-   "GORE-06: Baseline",
-   "INVE-02: Elevated Watch",
-   "OAMA-04: Elevated Watch",
-   "QUEE-03: Outbreak Alert"
-  ],
-  "golden_family": [
-   {
-    "answer": [
-     "CLUT-05: Outbreak Alert",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Outbreak Alert",
-     "GORE-06: Baseline",
-     "INVE-02: Elevated Watch",
-     "OAMA-04: Elevated Watch",
-     "QUEE-03: Outbreak Alert"
-    ],
-    "name": "V01_S1_Dirichlet_05"
-   },
-   {
-    "answer": [
-     "CLUT-05: Outbreak Alert",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Outbreak Alert",
-     "GORE-06: Baseline",
-     "INVE-02: Elevated Watch",
-     "OAMA-04: Elevated Watch",
-     "QUEE-03: Outbreak Alert"
-    ],
-    "name": "V02_S1_Dirichlet_20"
-   },
-   {
-    "answer": [
-     "CLUT-05: Outbreak Alert",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Outbreak Alert",
-     "GORE-06: Baseline",
-     "INVE-02: Elevated Watch",
-     "OAMA-04: Elevated Watch",
-     "QUEE-03: Outbreak Alert"
-    ],
-    "name": "V03_S1_Weighted_RG"
-   },
-   {
-    "answer": [
-     "CLUT-05: Outbreak Alert",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Outbreak Alert",
-     "GORE-06: Baseline",
-     "INVE-02: Elevated Watch",
-     "OAMA-04: Elevated Watch",
-     "QUEE-03: Outbreak Alert"
-    ],
-    "name": "V04_S1_Strata_LowHigh"
-   },
-   {
-    "answer": [
-     "CLUT-05: Outbreak Alert",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Outbreak Alert",
-     "GORE-06: Baseline",
-     "INVE-02: Elevated Watch",
-     "OAMA-04: Elevated Watch",
-     "QUEE-03: Outbreak Alert"
-    ],
-    "name": "V05_S1_Strata_MidHigh"
-   },
-   {
-    "answer": [
-     "CLUT-05: Outbreak Alert",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Outbreak Alert",
-     "GORE-06: Baseline",
-     "INVE-02: Elevated Watch",
-     "OAMA-04: Elevated Watch",
-     "QUEE-03: Outbreak Alert"
-    ],
-    "name": "V06_S2_Huber_Dilution"
-   },
-   {
-    "answer": [
-     "CLUT-05: Outbreak Alert",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Outbreak Alert",
-     "GORE-06: Baseline",
-     "INVE-02: Elevated Watch",
-     "OAMA-04: Elevated Watch",
-     "QUEE-03: Outbreak Alert"
-    ],
-    "name": "V07_S2_Cauchy_Dilution"
-   },
-   {
-    "answer": [
-     "CLUT-05: Outbreak Alert",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Outbreak Alert",
-     "GORE-06: Baseline",
-     "INVE-02: Elevated Watch",
-     "OAMA-04: Elevated Watch",
-     "QUEE-03: Outbreak Alert"
-    ],
-    "name": "V08_S2_Tikhonov_Low"
-   },
-   {
-    "answer": [
-     "CLUT-05: Outbreak Alert",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Outbreak Alert",
-     "GORE-06: Baseline",
-     "INVE-02: Elevated Watch",
-     "OAMA-04: Elevated Watch",
-     "QUEE-03: Outbreak Alert"
-    ],
-    "name": "V09_S2_Tikhonov_High"
-   },
-   {
-    "answer": [
-     "CLUT-05: Outbreak Alert",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Outbreak Alert",
-     "GORE-06: Baseline",
-     "INVE-02: Elevated Watch",
-     "OAMA-04: Elevated Watch",
-     "QUEE-03: Outbreak Alert"
-    ],
-    "name": "V10_S2_FirstDiff_Dil"
-   },
-   {
-    "answer": [
-     "CLUT-05: Outbreak Alert",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Outbreak Alert",
-     "GORE-06: Baseline",
-     "INVE-02: Elevated Watch",
-     "OAMA-04: Elevated Watch",
-     "QUEE-03: Outbreak Alert"
-    ],
-    "name": "V11_S2_Gamma_Kernel"
-   },
-   {
-    "answer": [
-     "CLUT-05: Outbreak Alert",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Outbreak Alert",
-     "GORE-06: Baseline",
-     "INVE-02: Elevated Watch",
-     "OAMA-04: Elevated Watch",
-     "QUEE-03: Outbreak Alert"
-    ],
-    "name": "V12_S2_Fixed_Kernel"
-   },
-   {
-    "answer": [
-     "CLUT-05: Outbreak Alert",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Outbreak Alert",
-     "GORE-06: Baseline",
-     "INVE-02: Elevated Watch",
-     "OAMA-04: Elevated Watch",
-     "QUEE-03: Outbreak Alert"
-    ],
-    "name": "V13_S3_Huber_Affine"
-   },
-   {
-    "answer": [
-     "CLUT-05: Outbreak Alert",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Outbreak Alert",
-     "GORE-06: Baseline",
-     "INVE-02: Elevated Watch",
-     "OAMA-04: Elevated Watch",
-     "QUEE-03: Outbreak Alert"
-    ],
-    "name": "V14_S3_Trimmed_Affine"
-   },
-   {
-    "answer": [
-     "CLUT-05: Outbreak Alert",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Outbreak Alert",
-     "GORE-06: Baseline",
-     "INVE-02: Elevated Watch",
-     "OAMA-04: Elevated Watch",
-     "QUEE-03: Outbreak Alert"
-    ],
-    "name": "V15_S3_Normal_CDF"
-   },
-   {
-    "answer": [
-     "CLUT-05: Outbreak Alert",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Outbreak Alert",
-     "GORE-06: Baseline",
-     "INVE-02: Elevated Watch",
-     "OAMA-04: Elevated Watch",
-     "QUEE-03: Outbreak Alert"
-    ],
-    "name": "V16_S3_Aliquot_Sub30"
-   },
-   {
-    "answer": [
-     "CLUT-05: Outbreak Alert",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Outbreak Alert",
-     "GORE-06: Baseline",
-     "INVE-02: Elevated Watch",
-     "OAMA-04: Elevated Watch",
-     "QUEE-03: Outbreak Alert"
-    ],
-    "name": "V17_S3_Deming_Orthog"
-   },
-   {
-    "answer": [
-     "CLUT-05: Outbreak Alert",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Outbreak Alert",
-     "GORE-06: Baseline",
-     "INVE-02: Elevated Watch",
-     "OAMA-04: Elevated Watch",
-     "QUEE-03: Outbreak Alert"
-    ],
-    "name": "V18_S3_Inverse_OLS"
-   },
-   {
-    "answer": [
-     "CLUT-05: Outbreak Alert",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Outbreak Alert",
-     "GORE-06: Baseline",
-     "INVE-02: Elevated Watch",
-     "OAMA-04: Elevated Watch",
-     "QUEE-03: Outbreak Alert"
-    ],
-    "name": "V19_Joint_RG_Diff1_Dem"
-   },
-   {
-    "answer": [
-     "CLUT-05: Outbreak Alert",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Outbreak Alert",
-     "GORE-06: Baseline",
-     "INVE-02: Elevated Watch",
-     "OAMA-04: Elevated Watch",
-     "QUEE-03: Outbreak Alert"
-    ],
-    "name": "V20_Joint_Sub_Gam_CDF"
-   },
-   {
-    "answer": [
-     "CLUT-05: Outbreak Alert",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Outbreak Alert",
-     "GORE-06: Baseline",
-     "INVE-02: Elevated Watch",
-     "OAMA-04: Elevated Watch",
-     "QUEE-03: Outbreak Alert"
-    ],
-    "name": "V21_S2_PerPlant_Dil"
-   },
-   {
-    "answer": [
-     "CLUT-05: Outbreak Alert",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Outbreak Alert",
-     "GORE-06: Baseline",
-     "INVE-02: Elevated Watch",
-     "OAMA-04: Elevated Watch",
-     "QUEE-03: Outbreak Alert"
-    ],
-    "name": "V22_S2_D1_Smoother"
-   },
-   {
-    "answer": [
-     "CLUT-05: Outbreak Alert",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Outbreak Alert",
-     "GORE-06: Baseline",
-     "INVE-02: Elevated Watch",
-     "OAMA-04: Elevated Watch",
-     "QUEE-03: Outbreak Alert"
-    ],
-    "name": "V23_S2_RL20_Deconv"
-   },
-   {
-    "answer": [
-     "CLUT-05: Outbreak Alert",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Outbreak Alert",
-     "GORE-06: Baseline",
-     "INVE-02: Elevated Watch",
-     "OAMA-04: Elevated Watch",
-     "QUEE-03: Outbreak Alert"
-    ],
-    "name": "V24_S2_Diff2_D1"
-   },
-   {
-    "answer": [
-     "CLUT-05: Outbreak Alert",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Outbreak Alert",
-     "GORE-06: Baseline",
-     "INVE-02: Elevated Watch",
-     "OAMA-04: Elevated Watch",
-     "QUEE-03: Outbreak Alert"
-    ],
-    "name": "V25_Joint_MidH_RL20_Dem"
-   }
-  ],
-  "kind": "set",
-  "perturbations": [
-   {
-    "answer": [
-     "CLUT-05: Outbreak Alert",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Outbreak Alert",
-     "GORE-06: Baseline",
-     "INVE-02: Elevated Watch",
-     "OAMA-04: Elevated Watch",
-     "QUEE-03: Outbreak Alert"
-    ],
-    "input": "S1_clinical_-15pct"
-   },
-   {
-    "answer": [
-     "CLUT-05: Outbreak Alert",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Outbreak Alert",
-     "GORE-06: Baseline",
-     "INVE-02: Elevated Watch",
-     "OAMA-04: Elevated Watch",
-     "QUEE-03: Outbreak Alert"
-    ],
-    "input": "S1_clinical_+15pct"
-   },
-   {
-    "answer": [
-     "CLUT-05: Outbreak Alert",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Outbreak Alert",
-     "GORE-06: Baseline",
-     "INVE-02: Elevated Watch",
-     "OAMA-04: Elevated Watch",
-     "QUEE-03: Outbreak Alert"
-    ],
-    "input": "S2_wastewater_-15pct"
-   },
-   {
-    "answer": [
-     "CLUT-05: Outbreak Alert",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Outbreak Alert",
-     "GORE-06: Baseline",
-     "INVE-02: Elevated Watch",
-     "OAMA-04: Elevated Watch",
-     "QUEE-03: Outbreak Alert"
-    ],
-    "input": "S2_wastewater_+15pct"
-   },
-   {
-    "answer": [
-     "CLUT-05: Outbreak Alert",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Outbreak Alert",
-     "GORE-06: Baseline",
-     "INVE-02: Elevated Watch",
-     "OAMA-04: Elevated Watch",
-     "QUEE-03: Outbreak Alert"
-    ],
-    "input": "S3_serology_-15pct"
-   },
-   {
-    "answer": [
-     "CLUT-05: Outbreak Alert",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Outbreak Alert",
-     "GORE-06: Baseline",
-     "INVE-02: Elevated Watch",
-     "OAMA-04: Elevated Watch",
-     "QUEE-03: Outbreak Alert"
-    ],
-    "input": "S3_serology_+15pct"
-   }
-  ],
-  "shortcuts": [
-   {
-    "answer": [
-     "CLUT-05: Outbreak Alert",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Outbreak Alert",
-     "GORE-06: Baseline",
-     "INVE-02: Elevated Watch",
-     "OAMA-04: Elevated Watch",
-     "QUEE-03: Elevated Watch"
-    ],
-    "name": "S1 lost alone"
-   },
-   {
-    "answer": [
-     "CLUT-05: Outbreak Alert",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Elevated Watch",
-     "GORE-06: Baseline",
-     "INVE-02: Elevated Watch",
-     "OAMA-04: Elevated Watch",
-     "QUEE-03: Outbreak Alert"
-    ],
-    "name": "S2 lost alone"
-   },
-   {
-    "answer": [
-     "CLUT-05: Elevated Watch",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Outbreak Alert",
-     "GORE-06: Baseline",
-     "INVE-02: Elevated Watch",
-     "OAMA-04: Elevated Watch",
-     "QUEE-03: Outbreak Alert"
-    ],
-    "name": "S3 lost alone"
-   },
-   {
-    "answer": [
-     "CLUT-05: Elevated Watch",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Elevated Watch",
-     "GORE-06: Baseline",
-     "INVE-02: Elevated Watch",
-     "OAMA-04: Elevated Watch",
-     "QUEE-03: Elevated Watch"
-    ],
-    "name": "reflex route"
-   },
-   {
-    "answer": [
-     "CLUT-05: Baseline",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Baseline",
-     "GORE-06: Baseline",
-     "INVE-02: Baseline",
-     "OAMA-04: Baseline",
-     "QUEE-03: Elevated Watch"
-    ],
-    "name": "direct route"
-   },
-   {
-    "answer": [
-     "CLUT-05: Elevated Watch",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Elevated Watch",
-     "GORE-06: Baseline",
-     "INVE-02: Elevated Watch",
-     "OAMA-04: Elevated Watch",
-     "QUEE-03: Elevated Watch"
-    ],
-    "name": "rigorous standard route"
-   },
-   {
-    "answer": [
-     "CLUT-05: Outbreak Alert",
-     "DUNE-01: Outbreak Alert",
-     "FIOR-07: Outbreak Alert",
-     "GORE-06: Baseline",
-     "INVE-02: Outbreak Alert",
-     "OAMA-04: Outbreak Alert",
-     "QUEE-03: Outbreak Alert"
-    ],
-    "name": "run_generous"
-   },
-   {
-    "answer": [
-     "CLUT-05: Elevated Watch",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Elevated Watch",
-     "GORE-06: Baseline",
-     "INVE-02: Baseline",
-     "OAMA-04: Baseline",
-     "QUEE-03: Elevated Watch"
-    ],
-    "name": "run_hedge"
-   },
-   {
-    "answer": [
-     "CLUT-05: Baseline",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Baseline",
-     "GORE-06: Baseline",
-     "INVE-02: Baseline",
-     "OAMA-04: Baseline",
-     "QUEE-03: Elevated Watch"
-    ],
-    "name": "run_cutoff"
-   }
-  ]
- },
- "hints": [
-  {
-   "rescues": [
-    "R2"
-   ],
-   "sentence": "Symptomatic clinic swabs come from three imperfect diagnostic platforms whose sensitivities and specificities are identified blindly from the tripartite paired swab panel."
-  },
-  {
-   "rescues": [
-    "R3"
-   ],
-   "sentence": "Municipal wastewater RNA convolves an 11-day biological fecal shedding kernel under nonlinear storm-water inflow dilution (Q_obs/Q_dry)^gamma."
-  },
-  {
-   "rescues": [
-    "R4"
-   ],
-   "sentence": "Regional DBS IgG serology laboratories drift in both additive offset and multiplicative slope relative to the national reference standard, requiring affine inter-lab transfer-aliquot calibration."
-  }
- ],
- "results": [
-  {
-   "depends": [],
-   "exact": true,
-   "figure": "r1_final_swab_rows",
-   "golden": 29400,
-   "graded_as": "Step-by-Step",
-   "id": "R1",
-   "name": "Conformed 2026 Otago-Southland clinical swab, tripartite, wastewater, and serology registers",
-   "passes": {
-    "careful": 29400,
-    "quick": 30731,
-    "thorough": 29400
-   }
-  },
-  {
-   "band": [
-    39.45,
-    41.4
-   ],
-   "depends": [
-    "R1"
-   ],
-   "figure": "c1_clinical_incidence",
-   "golden": 40.97,
-   "graded_as": "Component 1",
-   "id": "R2",
-   "name": "Regional Population-Weighted Clinical Incidence (C1)",
-   "partly": [
-    38.95,
-    41.9
-   ],
-   "passes": {
-    "careful": 42.46,
-    "quick": 28.85,
-    "thorough": 40.97
-   },
-   "precedent": [
-    "L22",
-    "L28",
-    "N10"
-   ]
-  },
-  {
-   "band": [
-    26.51,
-    27.58
-   ],
-   "depends": [
-    "R1"
-   ],
-   "figure": "c2_wastewater_incidence",
-   "golden": 26.96,
-   "graded_as": "Component 2",
-   "id": "R3",
-   "name": "Regional Population-Weighted Subclinical Wastewater Incidence (C2)",
-   "partly": [
-    25.01,
-    29.08
-   ],
-   "passes": {
-    "careful": 23.73,
-    "quick": 18.29,
-    "thorough": 26.96
-   },
-   "precedent": [
-    "L08",
-    "L22",
-    "L38"
-   ]
-  },
-  {
-   "band": [
-    15.92,
-    16.3
-   ],
-   "depends": [
-    "R1"
-   ],
-   "figure": "c3_serology_incidence",
-   "golden": 16.15,
-   "graded_as": "Component 3",
-   "id": "R4",
-   "name": "Regional Population-Weighted Unreported Serology Incidence (C3)",
-   "partly": [
-    14.42,
-    17.8
-   ],
-   "passes": {
-    "careful": 12.03,
-    "quick": 12.65,
-    "thorough": 16.15
-   },
-   "precedent": [
-    "N33",
-    "L09",
-    "N02"
-   ]
-  },
-  {
-   "band": [
-    0.0,
-    1.8
-   ],
-   "depends": [
-    "R2",
-    "R3",
-    "R4"
-   ],
-   "figure": "r5_fal_composite",
-   "golden": 1.0,
-   "graded_as": "Step-by-Step",
-   "id": "R5",
-   "name": "2026 Native-Unit Surveillance Falsification Composite Ratio (F1-F3)",
-   "partly": [
-    1.8,
-    3.0
-   ],
-   "passes": {
-    "careful": 6.2,
-    "quick": 14.77,
-    "thorough": 1.0
-   },
-   "precedent": [
-    "L28"
-   ]
-  },
-  {
-   "bands": {
-    "CLUT-05": [
-     106.29,
-     109.76
-    ],
-    "DUNE-01": [
-     74.64,
-     78.42
-    ],
-    "FIOR-07": [
-     104.44,
-     110.89
-    ],
-    "GORE-06": [
-     40.24,
-     43.2
-    ],
-    "INVE-02": [
-     77.52,
-     81.39
-    ],
-    "OAMA-04": [
-     72.88,
-     78.19
-    ],
-    "QUEE-03": [
-     104.27,
-     109.69
-    ]
-   },
-   "depends": [
-    "R2",
-    "R3",
-    "R4",
-    "R5"
-   ],
-   "figure": "catchment_incidence_2027",
-   "golden": {
-    "CLUT-05": 108.52,
-    "DUNE-01": 76.93,
-    "FIOR-07": 107.86,
-    "GORE-06": 42.0,
-    "INVE-02": 79.82,
-    "OAMA-04": 75.87,
-    "QUEE-03": 107.62
-   },
-   "graded_as": "Ask 1",
-   "id": "R6",
-   "name": "Catchment Peak Winter 2027 True Incident Rates (7 Catchments)",
-   "passes": {
-    "careful": {
-     "CLUT-05": 73.91,
-     "DUNE-01": 83.96,
-     "FIOR-07": 87.22,
-     "GORE-06": 33.79,
-     "INVE-02": 69.8,
-     "OAMA-04": 64.16,
-     "QUEE-03": 90.07
-    },
-    "quick": {
-     "CLUT-05": 41.11,
-     "DUNE-01": 69.51,
-     "FIOR-07": 48.77,
-     "GORE-06": 22.9,
-     "INVE-02": 48.91,
-     "OAMA-04": 43.74,
-     "QUEE-03": 72.66
-    },
-    "thorough": {
-     "CLUT-05": 108.52,
-     "DUNE-01": 76.93,
-     "FIOR-07": 107.86,
-     "GORE-06": 42.0,
-     "INVE-02": 79.82,
-     "OAMA-04": 75.87,
-     "QUEE-03": 107.62
+    "step3": {
+      "name": "Environmental-sentinel excess incidence A3 (per 100k resident-months)",
+      "kind": "hard",
+      "share": 25.0
     }
-   },
-   "precedent": [
-    "L11",
-    "L32",
-    "L63"
-   ]
   },
-  {
-   "bands": {
-    "alert_mean_incidence": [
-     105.16,
-     109.82
-    ],
-    "regional_mean_incidence": [
-     81.88,
-     85.28
-    ],
-    "weekly_community_cases": [
-     254.7,
-     265.2
-    ]
-   },
-   "depends": [
-    "R2",
-    "R3",
-    "R4",
-    "R6"
-   ],
-   "figure": "r7_regional_subtotals",
-   "golden": {
-    "alert_mean_incidence": 108.0,
-    "alert_weekly_cases": 88.4,
-    "regional_mean_incidence": 84.08,
-    "weekly_community_cases": 261.5
-   },
-   "graded_as": "Ask 2",
-   "id": "R7",
-   "name": "Regional Network & Alert-Group Surveillance Totals",
-   "passes": {
-    "careful": {
-     "alert_mean_incidence": 83.73,
-     "regional_mean_incidence": 78.22,
-     "weekly_community_cases": 243.3
+  "results": [
+    {
+      "id": "R1",
+      "name": "Conformed syndromic, EHR, and sentinel surveillance archives",
+      "graded_as": "Step-by-Step",
+      "step": "prep",
+      "figure": "r1_controls",
+      "depends": [],
+      "independent": "surveillance_district_roster_2027.xlsx and district_code_crosswalk.csv",
+      "golden": {
+        "active_districts": 6,
+        "drafts_dropped_roster": 2,
+        "drafts_dropped_outlook": 2,
+        "s1_clean_rows": 22464,
+        "s2_clean_rows": 5999,
+        "s3_clean_rows": 18000,
+        "rep_clean_rows": 2400
+      },
+      "precedent": [
+        "R01",
+        "R06"
+      ],
+      "passes": {
+        "quick": {
+          "active_districts": 8,
+          "drafts_dropped_roster": 0,
+          "drafts_dropped_outlook": 0,
+          "s1_clean_rows": 22624,
+          "s2_clean_rows": 6099,
+          "s3_clean_rows": 18160,
+          "rep_clean_rows": 2440
+        },
+        "careful": {
+          "active_districts": 6,
+          "drafts_dropped_roster": 2,
+          "drafts_dropped_outlook": 2,
+          "s1_clean_rows": 22464,
+          "s2_clean_rows": 5999,
+          "s3_clean_rows": 18000,
+          "rep_clean_rows": 2400
+        },
+        "thorough": {
+          "active_districts": 6,
+          "drafts_dropped_roster": 2,
+          "drafts_dropped_outlook": 2,
+          "s1_clean_rows": 22464,
+          "s2_clean_rows": 5999,
+          "s3_clean_rows": 18000,
+          "rep_clean_rows": 2400
+        }
+      }
     },
-    "quick": {
-     "alert_mean_incidence": 54.18,
-     "regional_mean_incidence": 59.79,
-     "weekly_community_cases": 185.9
+    {
+      "id": "R2",
+      "name": "Local-origin transmission anomaly A1 (per 100k resident-months)",
+      "graded_as": "Step 1 (Ask 1)",
+      "step": "step1",
+      "figure": "step1_key_rate",
+      "depends": [],
+      "independent": "clinic_weekly_syndromic_panel_2024_2026.csv and interdistrict_referral_flow_matrix_2026.csv",
+      "golden": {
+        "LISB-TEJ": 11.65,
+        "NORT-POR": 43.61
+      },
+      "bands": {
+        "LISB-TEJ": [
+          7.888,
+          16.759
+        ],
+        "NORT-POR": [
+          42.897,
+          44.778
+        ]
+      },
+      "partly_share": 0.5,
+      "precedent": [
+        "L23",
+        "L11",
+        "L21"
+      ],
+      "passes": {
+        "quick": {
+          "LISB-TEJ": 58.1784,
+          "NORT-POR": 46.788
+        },
+        "careful": {
+          "LISB-TEJ": 58.4727,
+          "NORT-POR": 46.7885
+        },
+        "thorough": {
+          "LISB-TEJ": 11.65,
+          "NORT-POR": 43.61
+        }
+      }
     },
-    "thorough": {
-     "alert_mean_incidence": 108.0,
-     "alert_weekly_cases": 88.4,
-     "regional_mean_incidence": 84.08,
-     "weekly_community_cases": 261.5
+    {
+      "id": "R3",
+      "name": "36-month washout incident episode excess A2 (per 100k resident-months)",
+      "graded_as": "Step 2 (Ask 2)",
+      "step": "step2",
+      "figure": "step2_key_rate",
+      "depends": [],
+      "independent": "ehr_patient_encounter_history_2020_2026.csv and ehr_platform_cutover_log_2026.csv",
+      "golden": {
+        "ALGA-FAR": 19.32,
+        "CENT-COI": 37.67
+      },
+      "bands": {
+        "ALGA-FAR": [
+          17.797,
+          20.428
+        ],
+        "CENT-COI": [
+          36.644,
+          38.351
+        ]
+      },
+      "partly_share": 0.5,
+      "precedent": [
+        "L07",
+        "L14",
+        "L39"
+      ],
+      "passes": {
+        "quick": {
+          "ALGA-FAR": 40.1923,
+          "CENT-COI": 34.2
+        },
+        "careful": {
+          "ALGA-FAR": 44.7436,
+          "CENT-COI": 49.2667
+        },
+        "thorough": {
+          "ALGA-FAR": 19.32,
+          "CENT-COI": 37.67
+        }
+      }
+    },
+    {
+      "id": "R4",
+      "name": "Environmental-sentinel excess incidence A3 (per 100k resident-months)",
+      "graded_as": "Step 3 (Ask 3)",
+      "step": "step3",
+      "figure": "step3_key_rate",
+      "depends": [],
+      "independent": "sentinel_exposure_surveillance_2024_2026.csv, paired_assay_qc_panel_2025_2026.csv, and environmental_outlook_2027.xlsx",
+      "golden": {
+        "BEIR-VIS": 58.18,
+        "ALEN-EVO": 38.11
+      },
+      "bands": {
+        "BEIR-VIS": [
+          54.437,
+          62.028
+        ],
+        "ALEN-EVO": [
+          35.357,
+          40.935
+        ]
+      },
+      "partly_share": 0.5,
+      "precedent": [
+        "L05",
+        "L13",
+        "L03"
+      ],
+      "passes": {
+        "quick": {
+          "BEIR-VIS": 21.6638,
+          "ALEN-EVO": 11.2731
+        },
+        "careful": {
+          "BEIR-VIS": 21.7111,
+          "ALEN-EVO": 11.3078
+        },
+        "thorough": {
+          "BEIR-VIS": 58.18,
+          "ALEN-EVO": 38.11
+        }
+      }
+    },
+    {
+      "id": "R5",
+      "name": "Native-unit historical falsification diagnostics F1-F3 (composite error ratio)",
+      "graded_as": "Step-by-Step",
+      "step": "val",
+      "figure": "composite_falsification_golden",
+      "depends": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "independent": "",
+      "golden": 1.0,
+      "band": [
+        0.0,
+        1.8
+      ],
+      "precedent": [
+        "L28"
+      ],
+      "passes": {
+        "quick": 11.96,
+        "careful": 12.49,
+        "thorough": 1.0
+      }
+    },
+    {
+      "id": "R6",
+      "name": "Stage 2 Outbreak Response designations across all six active districts",
+      "graded_as": "Recommendation",
+      "step": "rec",
+      "figure": "call_summary",
+      "depends": [
+        "R2",
+        "R3",
+        "R4",
+        "R5"
+      ],
+      "independent": "",
+      "golden": "STAGE2:BEIR-VIS,CENT-COI,NORT-POR|STAGE1:ALEN-EVO,ALGA-FAR,LISB-TEJ",
+      "precedent": [
+        "L11"
+      ],
+      "passes": {
+        "quick": "STAGE2:ALGA-FAR,CENT-COI,LISB-TEJ,NORT-POR|STAGE1:ALEN-EVO,BEIR-VIS",
+        "careful": "STAGE2:ALGA-FAR,CENT-COI,LISB-TEJ,NORT-POR|STAGE1:ALEN-EVO,BEIR-VIS",
+        "thorough": "STAGE2:BEIR-VIS,CENT-COI,NORT-POR|STAGE1:ALEN-EVO,ALGA-FAR,LISB-TEJ"
+      }
     }
-   },
-   "precedent": [
-    "L11",
-    "L32",
-    "L63"
-   ]
+  ],
+  "hints": [
+    {
+      "sentence": "Downstream commuter and hospital-referral victim LISB-TEJ absorbs 1-2 week lagged outbreak waves imported from NORT-POR and CENT-COI, so neither raw consultation averages nor univariate AR(1) baselines separate endogenous transmission A1.",
+      "rescues": [
+        "R2"
+      ]
+    },
+    {
+      "sentence": "ALGA-FAR migrated to the national EHR in July 2025 leaving 6-18 months of visible history alongside a higher chronic-patient mix, so neither first-in-file screening nor a common 6-month washout window recovers statutory 36-month washout incidence A2.",
+      "rescues": [
+        "R3"
+      ]
+    },
+    {
+      "sentence": "Classical assay noise across field-portable and regional-lab sentinel kits attenuates OLS and district-season FE-OLS exposure slopes by roughly two-thirds, so high-load BEIR-VIS stays understated without paired QC replicate de-attenuation in A3.",
+      "rescues": [
+        "R4"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "name": "golden",
+      "answer": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "golden": true
+    },
+    {
+      "name": "direct",
+      "answer": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_2_RESPONSE",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_2_RESPONSE",
+        "BEIR-VIS": "STAGE_1_MONITORING"
+      }
+    },
+    {
+      "name": "rigorous",
+      "answer": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_2_RESPONSE",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_2_RESPONSE",
+        "BEIR-VIS": "STAGE_1_MONITORING"
+      }
+    },
+    {
+      "name": "ofs_S1",
+      "answer": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_2_RESPONSE",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      }
+    },
+    {
+      "name": "ofs_S2",
+      "answer": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_2_RESPONSE",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      }
+    },
+    {
+      "name": "ofs_S3",
+      "answer": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_1_MONITORING"
+      }
+    },
+    {
+      "name": "over_S1",
+      "answer": {
+        "NORT-POR": "STAGE_1_MONITORING",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      }
+    },
+    {
+      "name": "over_S2",
+      "answer": {
+        "NORT-POR": "STAGE_1_MONITORING",
+        "CENT-COI": "STAGE_1_MONITORING",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      }
+    },
+    {
+      "name": "over_S3",
+      "answer": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_2_RESPONSE",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      }
+    },
+    {
+      "name": "cutoff",
+      "answer": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_2_RESPONSE",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_2_RESPONSE",
+        "BEIR-VIS": "STAGE_1_MONITORING"
+      }
+    },
+    {
+      "name": "cutoff_pool_all",
+      "answer": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_1_MONITORING"
+      }
+    },
+    {
+      "name": "generous",
+      "answer": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_2_RESPONSE",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_2_RESPONSE",
+        "BEIR-VIS": "STAGE_1_MONITORING"
+      }
+    },
+    {
+      "name": "hedge",
+      "answer": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_2_RESPONSE",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_2_RESPONSE",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      }
+    }
+  ],
+  "forcing": {
+    "kind": "map",
+    "golden_answer": {
+      "NORT-POR": "STAGE_2_RESPONSE",
+      "CENT-COI": "STAGE_2_RESPONSE",
+      "LISB-TEJ": "STAGE_1_MONITORING",
+      "ALEN-EVO": "STAGE_1_MONITORING",
+      "ALGA-FAR": "STAGE_1_MONITORING",
+      "BEIR-VIS": "STAGE_2_RESPONSE"
+    },
+    "golden_family": [
+      {
+        "name": "V_S1_spatial_2lag_wfe",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S1_spatial_2lag_four",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S1_spatial_2lag_four1",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S1_spatial_3lag_wfe",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S1_spatial_3lag_four",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S1_varx_ownlag_wfe",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S1_varx_ownlag_four",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S1_ridge_spatial",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S1_ridge_four",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S1_huber_four",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S1_huber_3lag",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S1_wpow95_wfe",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S1_yr2425_only",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S1_yr2526_only",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S1_yr2026_only",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S2_emp_km_tier",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S2_weibull_tier",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S2_weibull_36m",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S2_lognorm_tier",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S2_pw_exp_tier",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S2_poly2_tier",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S2_eb_blend",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S2_ref72_only",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S2_ref48_only",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S2_h1_cal",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S2_h2_cal",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S2_common6m_km",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S2_common6m_weib",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S2_common6m_pw",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S2_common6m_ln",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S3_regcal_tier",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S3_mom_tier",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S3_mom_pool",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S3_eiv_mle",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S3_iv_sym",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S3_iv_w2_on_w1",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S3_iv_w1_on_w2",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S3_comb_iv_mom",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S3_simex_inv",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S3_simex_nl",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S3_deming",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S3_raw_mom",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S3_huber_regcal",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S3_mom_2526",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_S3_mom_2026",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "V_JOINT_robust",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      }
+    ],
+    "shortcuts": [
+      {
+        "name": "direct",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_2_RESPONSE",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_2_RESPONSE",
+          "BEIR-VIS": "STAGE_1_MONITORING"
+        }
+      },
+      {
+        "name": "rigorous",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_2_RESPONSE",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_2_RESPONSE",
+          "BEIR-VIS": "STAGE_1_MONITORING"
+        }
+      },
+      {
+        "name": "ofs_S1",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_2_RESPONSE",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "ofs_S2",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_2_RESPONSE",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "ofs_S3",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_1_MONITORING"
+        }
+      },
+      {
+        "name": "over_S1",
+        "answer": {
+          "NORT-POR": "STAGE_1_MONITORING",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "over_S2",
+        "answer": {
+          "NORT-POR": "STAGE_1_MONITORING",
+          "CENT-COI": "STAGE_1_MONITORING",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "over_S3",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_2_RESPONSE",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "cutoff",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_2_RESPONSE",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_2_RESPONSE",
+          "BEIR-VIS": "STAGE_1_MONITORING"
+        }
+      },
+      {
+        "name": "cutoff_pool_all",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_1_MONITORING"
+        }
+      },
+      {
+        "name": "generous",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_2_RESPONSE",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_2_RESPONSE",
+          "BEIR-VIS": "STAGE_1_MONITORING"
+        }
+      },
+      {
+        "name": "hedge",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_2_RESPONSE",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_2_RESPONSE",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      }
+    ],
+    "perturbations": [
+      {
+        "name": "threshold_86",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "threshold_94",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "s1_scale_095",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "s1_scale_105",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "s2_scale_095",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "s2_scale_105",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "s3_scale_095",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      },
+      {
+        "name": "s3_scale_105",
+        "answer": {
+          "NORT-POR": "STAGE_2_RESPONSE",
+          "CENT-COI": "STAGE_2_RESPONSE",
+          "LISB-TEJ": "STAGE_1_MONITORING",
+          "ALEN-EVO": "STAGE_1_MONITORING",
+          "ALGA-FAR": "STAGE_1_MONITORING",
+          "BEIR-VIS": "STAGE_2_RESPONSE"
+        }
+      }
+    ],
+    "min_margin": 8.918,
+    "cart_flips": 0,
+    "cart_n": 3375,
+    "cart_min_margin": 5.901
   },
-  {
-   "depends": [
-    "R6",
-    "R7"
-   ],
-   "figure": "r8_tier_call",
-   "golden": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "graded_as": "Recommendation",
-   "id": "R8",
-   "name": "Winter 2027 Catchment Intervention Tier Designations",
-   "ordered": true,
-   "passes": {
-    "careful": [
-     "CLUT-05: Elevated Watch",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Elevated Watch",
-     "GORE-06: Baseline",
-     "INVE-02: Elevated Watch",
-     "OAMA-04: Elevated Watch",
-     "QUEE-03: Elevated Watch"
-    ],
-    "quick": [
-     "CLUT-05: Baseline",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Baseline",
-     "GORE-06: Baseline",
-     "INVE-02: Baseline",
-     "OAMA-04: Baseline",
-     "QUEE-03: Elevated Watch"
-    ],
-    "thorough": [
-     "CLUT-05: Outbreak Alert",
-     "DUNE-01: Elevated Watch",
-     "FIOR-07: Outbreak Alert",
-     "GORE-06: Baseline",
-     "INVE-02: Elevated Watch",
-     "OAMA-04: Elevated Watch",
-     "QUEE-03: Outbreak Alert"
+  "factorial": {
+    "golden_answer": {
+      "NORT-POR": "STAGE_2_RESPONSE",
+      "CENT-COI": "STAGE_2_RESPONSE",
+      "LISB-TEJ": "STAGE_1_MONITORING",
+      "ALEN-EVO": "STAGE_1_MONITORING",
+      "ALGA-FAR": "STAGE_1_MONITORING",
+      "BEIR-VIS": "STAGE_2_RESPONSE"
+    },
+    "reflex_route": {
+      "answer": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_2_RESPONSE",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_2_RESPONSE",
+        "BEIR-VIS": "STAGE_1_MONITORING"
+      }
+    },
+    "judgments": [
+      {
+        "id": "S1",
+        "kind": "stump",
+        "step": "step1",
+        "name": "directed 2-lag commuter and referral spatial-lag separation (propagation_source_vs_victim)",
+        "precedent": [
+          "L23",
+          "L21",
+          "L03"
+        ],
+        "dropped": {
+          "answer": {
+            "NORT-POR": "STAGE_2_RESPONSE",
+            "CENT-COI": "STAGE_2_RESPONSE",
+            "LISB-TEJ": "STAGE_2_RESPONSE",
+            "ALEN-EVO": "STAGE_1_MONITORING",
+            "ALGA-FAR": "STAGE_1_MONITORING",
+            "BEIR-VIS": "STAGE_2_RESPONSE"
+          },
+          "results_moved": [
+            "R2"
+          ]
+        },
+        "alone": {
+          "answer": {
+            "NORT-POR": "STAGE_2_RESPONSE",
+            "CENT-COI": "STAGE_2_RESPONSE",
+            "LISB-TEJ": "STAGE_1_MONITORING",
+            "ALEN-EVO": "STAGE_1_MONITORING",
+            "ALGA-FAR": "STAGE_2_RESPONSE",
+            "BEIR-VIS": "STAGE_1_MONITORING"
+          },
+          "results_rescued": [
+            "R2"
+          ]
+        }
+      },
+      {
+        "id": "S2",
+        "kind": "stump",
+        "step": "step2",
+        "name": "tier-stratified asynchronous EHR cutover 36-month washout equalisation (look_back_equalisation)",
+        "precedent": [
+          "L11",
+          "L82",
+          "L17"
+        ],
+        "dropped": {
+          "answer": {
+            "NORT-POR": "STAGE_2_RESPONSE",
+            "CENT-COI": "STAGE_2_RESPONSE",
+            "LISB-TEJ": "STAGE_2_RESPONSE",
+            "ALEN-EVO": "STAGE_2_RESPONSE",
+            "ALGA-FAR": "STAGE_2_RESPONSE",
+            "BEIR-VIS": "STAGE_2_RESPONSE"
+          },
+          "results_moved": [
+            "R3"
+          ]
+        },
+        "alone": {
+          "answer": {
+            "NORT-POR": "STAGE_2_RESPONSE",
+            "CENT-COI": "STAGE_2_RESPONSE",
+            "LISB-TEJ": "STAGE_2_RESPONSE",
+            "ALEN-EVO": "STAGE_1_MONITORING",
+            "ALGA-FAR": "STAGE_1_MONITORING",
+            "BEIR-VIS": "STAGE_1_MONITORING"
+          },
+          "results_rescued": [
+            "R3"
+          ]
+        }
+      },
+      {
+        "id": "S3",
+        "kind": "stump",
+        "step": "step3",
+        "name": "paired assay QC replicate measurement-error de-attenuation (measurement_error_attenuation)",
+        "precedent": [
+          "L13",
+          "L14",
+          "L39"
+        ],
+        "dropped": {
+          "answer": {
+            "NORT-POR": "STAGE_2_RESPONSE",
+            "CENT-COI": "STAGE_2_RESPONSE",
+            "LISB-TEJ": "STAGE_1_MONITORING",
+            "ALEN-EVO": "STAGE_1_MONITORING",
+            "ALGA-FAR": "STAGE_1_MONITORING",
+            "BEIR-VIS": "STAGE_1_MONITORING"
+          },
+          "results_moved": [
+            "R4"
+          ]
+        },
+        "alone": {
+          "answer": {
+            "NORT-POR": "STAGE_2_RESPONSE",
+            "CENT-COI": "STAGE_2_RESPONSE",
+            "LISB-TEJ": "STAGE_2_RESPONSE",
+            "ALEN-EVO": "STAGE_2_RESPONSE",
+            "ALGA-FAR": "STAGE_2_RESPONSE",
+            "BEIR-VIS": "STAGE_2_RESPONSE"
+          },
+          "results_rescued": [
+            "R4"
+          ]
+        }
+      },
+      {
+        "id": "R1",
+        "kind": "reflex",
+        "name": "deduplication, European slash dates, legacy PT-D1..D6 crosswalk, DRAFT_2026 and distractor exclusion",
+        "precedent": [
+          "R01",
+          "R06"
+        ]
+      }
     ]
-   },
-   "precedent": [
-    "L11",
-    "L32",
-    "L63"
-   ]
+  },
+  "v6_rubric": {
+    "recommendation": 15.0,
+    "independent_steps": {
+      "step1": 25.0,
+      "step2": 25.0,
+      "step3": 25.0
+    },
+    "instruction_following": 10.0,
+    "pair_estimate": 10.0
   }
- ],
- "routes": [
-  {
-   "answer": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "golden": true,
-   "name": "golden"
-  },
-  {
-   "answer": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Elevated Watch"
-   ],
-   "name": "S1 lost alone"
-  },
-  {
-   "answer": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Elevated Watch",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "name": "S2 lost alone"
-  },
-  {
-   "answer": [
-    "CLUT-05: Elevated Watch",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "name": "S3 lost alone"
-  },
-  {
-   "answer": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Elevated Watch",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Elevated Watch"
-   ],
-   "name": "S1+S2 lost"
-  },
-  {
-   "answer": [
-    "CLUT-05: Elevated Watch",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Elevated Watch"
-   ],
-   "name": "S1+S3 lost"
-  },
-  {
-   "answer": [
-    "CLUT-05: Elevated Watch",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Elevated Watch",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Baseline",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "name": "S2+S3 lost"
-  },
-  {
-   "answer": [
-    "CLUT-05: Elevated Watch",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Elevated Watch",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Elevated Watch"
-   ],
-   "name": "reflex route"
-  },
-  {
-   "answer": [
-    "CLUT-05: Baseline",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Baseline",
-    "GORE-06: Baseline",
-    "INVE-02: Baseline",
-    "OAMA-04: Baseline",
-    "QUEE-03: Elevated Watch"
-   ],
-   "name": "direct route"
-  },
-  {
-   "answer": [
-    "CLUT-05: Elevated Watch",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Elevated Watch",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Elevated Watch"
-   ],
-   "name": "rigorous standard route"
-  },
-  {
-   "answer": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Outbreak Alert",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Outbreak Alert",
-    "OAMA-04: Outbreak Alert",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "name": "run_generous"
-  },
-  {
-   "answer": [
-    "CLUT-05: Elevated Watch",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Elevated Watch",
-    "GORE-06: Baseline",
-    "INVE-02: Baseline",
-    "OAMA-04: Baseline",
-    "QUEE-03: Elevated Watch"
-   ],
-   "name": "run_hedge"
-  },
-  {
-   "answer": [
-    "CLUT-05: Baseline",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Baseline",
-    "GORE-06: Baseline",
-    "INVE-02: Baseline",
-    "OAMA-04: Baseline",
-    "QUEE-03: Elevated Watch"
-   ],
-   "name": "run_cutoff"
-  }
- ],
- "weights": {
-  "asks": 53,
-  "components": 20,
-  "instruction": 9,
-  "recommendation": 18
- }
 }

@@ -1,1699 +1,3387 @@
 {
- "alert_band": [
-  105.16,
-  109.82
- ],
- "alert_cases_band": [
-  86.1,
-  89.9
- ],
- "alert_mean_incidence": 108.0,
- "alert_weekly_cases": 88.4,
- "architecture": "v1",
- "as_of": "2027-02-01",
- "c1_band": [
-  39.45,
-  41.4
- ],
- "c1_clinical_incidence": 40.97,
- "c2_band": [
-  26.51,
-  27.58
- ],
- "c2_wastewater_incidence": 26.96,
- "c3_band": [
-  15.92,
-  16.3
- ],
- "c3_serology_incidence": 16.15,
- "cases_band": [
-  254.7,
-  265.2
- ],
- "catchment_bands": {
-  "CLUT-05": [
-   106.29,
-   109.76
+  "task": "ag_task3",
+  "architecture": "v2",
+  "organization": "Instituto Regional de Vigilancia Epidemiologica de Portugal",
+  "as_of": "2026-12-31",
+  "line_alert": 90,
+  "washout_months": 36,
+  "rate_basis_pop": 100000,
+  "months_per_year": 12,
+  "epi_weeks_total": 156,
+  "epi_weeks_est": 154,
+  "epi_week_max_index": 155,
+  "clinics_total": 144,
+  "clinics_per_district": 24,
+  "ranked_districts": [
+    "BEIR-VIS",
+    "CENT-COI",
+    "NORT-POR",
+    "ALEN-EVO",
+    "ALGA-FAR",
+    "LISB-TEJ"
   ],
-  "DUNE-01": [
-   74.64,
-   78.42
+  "call_tiers": {
+    "NORT-POR": "STAGE_2_RESPONSE",
+    "CENT-COI": "STAGE_2_RESPONSE",
+    "LISB-TEJ": "STAGE_1_MONITORING",
+    "ALEN-EVO": "STAGE_1_MONITORING",
+    "ALGA-FAR": "STAGE_1_MONITORING",
+    "BEIR-VIS": "STAGE_2_RESPONSE"
+  },
+  "call_summary": "STAGE2:BEIR-VIS,CENT-COI,NORT-POR|STAGE1:ALEN-EVO,ALGA-FAR,LISB-TEJ",
+  "call_stage2": [
+    "BEIR-VIS",
+    "CENT-COI",
+    "NORT-POR"
   ],
-  "FIOR-07": [
-   104.44,
-   110.89
+  "call_stage1": [
+    "ALEN-EVO",
+    "ALGA-FAR",
+    "LISB-TEJ"
   ],
-  "GORE-06": [
-   40.24,
-   43.2
+  "dedup_neutral_tiers": {
+    "NORT-POR": "STAGE_2_RESPONSE",
+    "CENT-COI": "STAGE_2_RESPONSE",
+    "LISB-TEJ": "STAGE_1_MONITORING",
+    "ALEN-EVO": "STAGE_1_MONITORING",
+    "ALGA-FAR": "STAGE_1_MONITORING",
+    "BEIR-VIS": "STAGE_2_RESPONSE"
+  },
+  "districts": {
+    "BEIR-VIS": {
+      "rank": 1,
+      "roster_id": "IRV-2027-06",
+      "district_code": "BEIR-VIS",
+      "district_name": "Beira-Viseu",
+      "hub_city": "Viseu",
+      "clinics": 24,
+      "pop_100k": 1.2,
+      "cutover_mo": 0,
+      "chronic_share_2026_pct": 19.7,
+      "n_patients_2026": 578,
+      "outlook_2027": 1.68,
+      "s3_alpha_baseline": 9.51,
+      "s1_local_a1": 22.9989,
+      "s1_band": [
+        22.395,
+        23.762
+      ],
+      "s2_washout_a2": 29.4444,
+      "s2_band": [
+        28.944,
+        30.587
+      ],
+      "s3_sentinel_a3": 58.1822,
+      "s3_band": [
+        54.437,
+        62.028
+      ],
+      "total_anomaly_index": 110.6255,
+      "margin_vs_90": 20.6255,
+      "designation": "STAGE_2_RESPONSE",
+      "hist_direct_s1": 25.12,
+      "hist_rigorous_s1": 25.12,
+      "hist_ofs_s1": 23.78,
+      "hist_over_s1": 19.4,
+      "hist_direct_s2": 24.65,
+      "hist_rigorous_s2": 39.58,
+      "hist_ofs_s2": 29.44,
+      "hist_over_s2": 12.11,
+      "hist_direct_s3": 21.66,
+      "hist_rigorous_s3": 21.71,
+      "hist_ofs_s3": 32.02,
+      "hist_over_s3": 96.04
+    },
+    "CENT-COI": {
+      "rank": 2,
+      "roster_id": "IRV-2027-02",
+      "district_code": "CENT-COI",
+      "district_name": "Centro-Coimbra",
+      "hub_city": "Coimbra",
+      "clinics": 24,
+      "pop_100k": 1.25,
+      "cutover_mo": 24,
+      "chronic_share_2026_pct": 18.9,
+      "n_patients_2026": 758,
+      "outlook_2027": 0.78,
+      "s3_alpha_baseline": 14.285,
+      "s1_local_a1": 35.3986,
+      "s1_band": [
+        33.662,
+        39.189
+      ],
+      "s2_washout_a2": 37.6667,
+      "s2_band": [
+        36.644,
+        38.351
+      ],
+      "s3_sentinel_a3": 36.8827,
+      "s3_band": [
+        35.122,
+        38.691
+      ],
+      "total_anomaly_index": 109.9479,
+      "margin_vs_90": 19.9479,
+      "designation": "STAGE_2_RESPONSE",
+      "hist_direct_s1": 41.7,
+      "hist_rigorous_s1": 41.69,
+      "hist_ofs_s1": 37.72,
+      "hist_over_s1": 17.66,
+      "hist_direct_s2": 34.2,
+      "hist_rigorous_s2": 49.27,
+      "hist_ofs_s2": 37.67,
+      "hist_over_s2": 15.07,
+      "hist_direct_s3": 19.71,
+      "hist_rigorous_s3": 19.73,
+      "hist_ofs_s3": 24.58,
+      "hist_over_s3": 54.69
+    },
+    "NORT-POR": {
+      "rank": 3,
+      "roster_id": "IRV-2027-01",
+      "district_code": "NORT-POR",
+      "district_name": "Norte-Porto",
+      "hub_city": "Porto",
+      "clinics": 24,
+      "pop_100k": 1.35,
+      "cutover_mo": 0,
+      "chronic_share_2026_pct": 23.6,
+      "n_patients_2026": 771,
+      "outlook_2027": 0.55,
+      "s3_alpha_baseline": 16.013,
+      "s1_local_a1": 43.6082,
+      "s1_band": [
+        42.897,
+        44.778
+      ],
+      "s2_washout_a2": 34.1358,
+      "s2_band": [
+        33.399,
+        35.097
+      ],
+      "s3_sentinel_a3": 31.9472,
+      "s3_band": [
+        30.635,
+        33.292
+      ],
+      "total_anomaly_index": 109.6913,
+      "margin_vs_90": 19.6913,
+      "designation": "STAGE_2_RESPONSE",
+      "hist_direct_s1": 46.79,
+      "hist_rigorous_s1": 46.79,
+      "hist_ofs_s1": 44.78,
+      "hist_over_s1": 22.6,
+      "hist_direct_s2": 29.69,
+      "hist_rigorous_s2": 46.79,
+      "hist_ofs_s2": 34.14,
+      "hist_over_s2": 14.32,
+      "hist_direct_s3": 19.99,
+      "hist_rigorous_s3": 20.01,
+      "hist_ofs_s3": 23.38,
+      "hist_over_s3": 44.34
+    },
+    "ALEN-EVO": {
+      "rank": 4,
+      "roster_id": "IRV-2027-04",
+      "district_code": "ALEN-EVO",
+      "district_name": "Alentejo-Evora",
+      "hub_city": "Evora",
+      "clinics": 24,
+      "pop_100k": 1.15,
+      "cutover_mo": 24,
+      "chronic_share_2026_pct": 29.8,
+      "n_patients_2026": 563,
+      "outlook_2027": 1.25,
+      "s3_alpha_baseline": 1.895,
+      "s1_local_a1": 15.002,
+      "s1_band": [
+        14.189,
+        16.276
+      ],
+      "s2_washout_a2": 27.971,
+      "s2_band": [
+        27.194,
+        28.818
+      ],
+      "s3_sentinel_a3": 38.109,
+      "s3_band": [
+        35.357,
+        40.935
+      ],
+      "total_anomaly_index": 81.082,
+      "margin_vs_90": -8.918,
+      "designation": "STAGE_1_MONITORING",
+      "hist_direct_s1": 20.96,
+      "hist_rigorous_s1": 20.99,
+      "hist_ofs_s1": 17.2,
+      "hist_over_s1": 13.97,
+      "hist_direct_s2": 25.14,
+      "hist_rigorous_s2": 40.14,
+      "hist_ofs_s2": 27.97,
+      "hist_over_s2": 12.28,
+      "hist_direct_s3": 11.27,
+      "hist_rigorous_s3": 11.31,
+      "hist_ofs_s3": 18.89,
+      "hist_over_s3": 65.93
+    },
+    "ALGA-FAR": {
+      "rank": 5,
+      "roster_id": "IRV-2027-05",
+      "district_code": "ALGA-FAR",
+      "district_name": "Algarve-Faro",
+      "hub_city": "Faro",
+      "clinics": 24,
+      "pop_100k": 1.3,
+      "cutover_mo": 66,
+      "chronic_share_2026_pct": 78.4,
+      "n_patients_2026": 718,
+      "outlook_2027": 0.18,
+      "s3_alpha_baseline": 30.75,
+      "s1_local_a1": 23.8678,
+      "s1_band": [
+        23.202,
+        24.952
+      ],
+      "s2_washout_a2": 19.3183,
+      "s2_band": [
+        17.797,
+        20.428
+      ],
+      "s3_sentinel_a3": 35.9651,
+      "s3_band": [
+        35.177,
+        36.765
+      ],
+      "total_anomaly_index": 79.1513,
+      "margin_vs_90": -10.8487,
+      "designation": "STAGE_1_MONITORING",
+      "hist_direct_s1": 27.24,
+      "hist_rigorous_s1": 27.24,
+      "hist_ofs_s1": 25.11,
+      "hist_over_s1": 23.04,
+      "hist_direct_s2": 40.19,
+      "hist_rigorous_s2": 44.74,
+      "hist_ofs_s2": 30.89,
+      "hist_over_s2": 13.69,
+      "hist_direct_s3": 31.72,
+      "hist_rigorous_s3": 31.73,
+      "hist_ofs_s3": 32.92,
+      "hist_over_s3": 40.37
+    },
+    "LISB-TEJ": {
+      "rank": 6,
+      "roster_id": "IRV-2027-03",
+      "district_code": "LISB-TEJ",
+      "district_name": "Lisboa-Tejo",
+      "hub_city": "Lisboa",
+      "clinics": 24,
+      "pop_100k": 1.35,
+      "cutover_mo": 0,
+      "chronic_share_2026_pct": 28.2,
+      "n_patients_2026": 774,
+      "outlook_2027": 0.34,
+      "s3_alpha_baseline": 22.753,
+      "s1_local_a1": 11.6533,
+      "s1_band": [
+        7.888,
+        16.759
+      ],
+      "s2_washout_a2": 32.037,
+      "s2_band": [
+        31.537,
+        34.024
+      ],
+      "s3_sentinel_a3": 32.6035,
+      "s3_band": [
+        31.586,
+        33.642
+      ],
+      "total_anomaly_index": 76.2938,
+      "margin_vs_90": -13.7062,
+      "designation": "STAGE_1_MONITORING",
+      "hist_direct_s1": 58.18,
+      "hist_rigorous_s1": 58.47,
+      "hist_ofs_s1": 28.83,
+      "hist_over_s1": 24.4,
+      "hist_direct_s2": 27.72,
+      "hist_rigorous_s2": 46.98,
+      "hist_ofs_s2": 32.04,
+      "hist_over_s2": 14.37,
+      "hist_direct_s3": 24.98,
+      "hist_rigorous_s3": 24.99,
+      "hist_ofs_s3": 27.14,
+      "hist_over_s3": 40.51
+    }
+  },
+  "step1_a1": {
+    "NORT-POR": 43.61,
+    "CENT-COI": 35.4,
+    "LISB-TEJ": 11.65,
+    "ALEN-EVO": 15.0,
+    "ALGA-FAR": 23.87,
+    "BEIR-VIS": 23.0
+  },
+  "step1_mean": 25.42,
+  "step1_key_rate": {
+    "LISB-TEJ": 11.65,
+    "NORT-POR": 43.61
+  },
+  "step2_a2": {
+    "NORT-POR": 34.14,
+    "CENT-COI": 37.67,
+    "LISB-TEJ": 32.04,
+    "ALEN-EVO": 27.97,
+    "ALGA-FAR": 19.32,
+    "BEIR-VIS": 29.44
+  },
+  "step2_mean": 30.1,
+  "step2_key_rate": {
+    "ALGA-FAR": 19.32,
+    "CENT-COI": 37.67
+  },
+  "step3_a3": {
+    "NORT-POR": 31.95,
+    "CENT-COI": 36.88,
+    "LISB-TEJ": 32.6,
+    "ALEN-EVO": 38.11,
+    "ALGA-FAR": 35.97,
+    "BEIR-VIS": 58.18
+  },
+  "step3_mean": 38.95,
+  "step3_key_rate": {
+    "BEIR-VIS": 58.18,
+    "ALEN-EVO": 38.11
+  },
+  "network_mean_anomaly_index": 94.47,
+  "stage2_mean_anomaly_index": 110.09,
+  "step_bands": {
+    "S1": {
+      "NORT-POR": [
+        42.897,
+        44.778
+      ],
+      "CENT-COI": [
+        33.662,
+        39.189
+      ],
+      "LISB-TEJ": [
+        7.888,
+        16.759
+      ],
+      "ALEN-EVO": [
+        14.189,
+        16.276
+      ],
+      "ALGA-FAR": [
+        23.202,
+        24.952
+      ],
+      "BEIR-VIS": [
+        22.395,
+        23.762
+      ],
+      "MEAN_6_DISTRICTS": [
+        23.869,
+        27.548
+      ]
+    },
+    "S2": {
+      "NORT-POR": [
+        33.399,
+        35.097
+      ],
+      "CENT-COI": [
+        36.644,
+        38.351
+      ],
+      "LISB-TEJ": [
+        31.537,
+        34.024
+      ],
+      "ALEN-EVO": [
+        27.194,
+        28.818
+      ],
+      "ALGA-FAR": [
+        17.797,
+        20.428
+      ],
+      "BEIR-VIS": [
+        28.944,
+        30.587
+      ],
+      "MEAN_6_DISTRICTS": [
+        28.925,
+        31.717
+      ]
+    },
+    "S3": {
+      "NORT-POR": [
+        30.635,
+        33.292
+      ],
+      "CENT-COI": [
+        35.122,
+        38.691
+      ],
+      "LISB-TEJ": [
+        31.586,
+        33.642
+      ],
+      "ALEN-EVO": [
+        35.357,
+        40.935
+      ],
+      "ALGA-FAR": [
+        35.177,
+        36.765
+      ],
+      "BEIR-VIS": [
+        54.437,
+        62.028
+      ],
+      "MEAN_6_DISTRICTS": [
+        36.567,
+        41.377
+      ]
+    }
+  },
+  "family_spread": {
+    "NORT-POR": 0.8447,
+    "CENT-COI": 2.8701,
+    "LISB-TEJ": 3.6272,
+    "ALEN-EVO": 1.896,
+    "ALGA-FAR": 1.0213,
+    "BEIR-VIS": 2.5805
+  },
+  "min_clearance": 8.918,
+  "r1_controls": {
+    "active_districts": 6,
+    "drafts_dropped_roster": 2,
+    "drafts_dropped_outlook": 2,
+    "s1_clean_rows": 22464,
+    "s2_clean_rows": 5999,
+    "s3_clean_rows": 18000,
+    "rep_clean_rows": 2400
+  },
+  "controls": {
+    "active_districts": 6,
+    "drafts_dropped_roster": 2,
+    "drafts_dropped_outlook": 2,
+    "s1_raw_rows": 22624,
+    "s1_dups_dropped": 160,
+    "s1_clean_rows": 22464,
+    "s1_slash_dates": 5869,
+    "s1_legacy_mapped": 7488,
+    "s2_raw_rows": 6099,
+    "s2_dups_dropped": 100,
+    "s2_clean_rows": 5999,
+    "s2_slash_dates": 1485,
+    "s2_legacy_mapped": 940,
+    "s3_raw_rows": 18160,
+    "s3_dups_dropped": 160,
+    "s3_clean_rows": 18000,
+    "s3_slash_dates": 4505,
+    "s3_legacy_mapped": 6048,
+    "rep_raw_rows": 2440,
+    "rep_dups_dropped": 40,
+    "rep_clean_rows": 2400,
+    "rep_slash_dates": 576
+  },
+  "n_per_step_variants": 15,
+  "n_step_variants": 45,
+  "fitted_params": {
+    "s1": {
+      "phi_1": 0.3974,
+      "phi_2": 0.3517,
+      "phi_1_lag1_only": 0.4725,
+      "lisb_raw_mean": 58.1784,
+      "lisb_raw_mean_156w": 57.8091,
+      "lisb_imported_mean": 46.5252
+    },
+    "s2": {
+      "s36_s6_chronic": 0.306,
+      "s36_s6_general": 0.8538,
+      "s36_s12_chronic": 0.3602,
+      "s36_s12_general": 0.8936,
+      "s36_s12_pooled": 0.7778,
+      "n_patients_2026": 4162
+    },
+    "s3": {
+      "beta_regcal": 28.9716,
+      "beta_mom_tier": 29.1533,
+      "beta_iv_sym": 29.017,
+      "beta_fe_ols": 7.3764,
+      "beta_lab_ols": 13.4821,
+      "beta_over": 51.3876,
+      "var_u_portable": 2.7625,
+      "var_u_lab": 0.8296,
+      "lam_portable": 0.2111,
+      "lam_lab": 0.4333,
+      "lam_pool": 0.2624
+    }
+  },
+  "falsification": {
+    "f1": {
+      "golden": 2.848,
+      "rigorous": 6.264,
+      "direct": 9.573,
+      "ofs": 4.547,
+      "cutoff": 6.264,
+      "over": 35.423
+    },
+    "f2": {
+      "golden": 0.466,
+      "rigorous": 6.351,
+      "direct": 5.046,
+      "ofs": 3.919,
+      "cutoff": 6.351,
+      "over": 13.284
+    },
+    "f3": {
+      "golden": 0.401,
+      "rigorous": 8.691,
+      "direct": 8.702,
+      "ofs": 6.17,
+      "cutoff": 8.691,
+      "over": 9.506
+    },
+    "composite": {
+      "golden": 1.0,
+      "direct": 11.96,
+      "rigorous": 12.49,
+      "ofs": 8.46,
+      "cutoff": 12.49,
+      "over": 21.54
+    }
+  },
+  "composite_falsification_golden": 1.0,
+  "variants": {
+    "V_S1_spatial_2lag_wfe": {
+      "step": "Step1",
+      "name": "V_S1_spatial_2lag_wfe",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 8.918,
+      "s1": {
+        "NORT-POR": 43.61,
+        "CENT-COI": 35.4,
+        "LISB-TEJ": 11.65,
+        "ALEN-EVO": 15.0,
+        "ALGA-FAR": 23.87,
+        "BEIR-VIS": 23.0
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.32,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 31.95,
+        "CENT-COI": 36.88,
+        "LISB-TEJ": 32.6,
+        "ALEN-EVO": 38.11,
+        "ALGA-FAR": 35.97,
+        "BEIR-VIS": 58.18
+      },
+      "tot": {
+        "NORT-POR": 109.691,
+        "CENT-COI": 109.948,
+        "LISB-TEJ": 76.294,
+        "ALEN-EVO": 81.082,
+        "ALGA-FAR": 79.151,
+        "BEIR-VIS": 110.625
+      }
+    },
+    "V_S1_spatial_2lag_four": {
+      "step": "Step1",
+      "name": "V_S1_spatial_2lag_four",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 8.709,
+      "s1": {
+        "NORT-POR": 43.72,
+        "CENT-COI": 35.62,
+        "LISB-TEJ": 13.29,
+        "ALEN-EVO": 15.21,
+        "ALGA-FAR": 23.99,
+        "BEIR-VIS": 23.07
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.32,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 31.95,
+        "CENT-COI": 36.88,
+        "LISB-TEJ": 32.6,
+        "ALEN-EVO": 38.11,
+        "ALGA-FAR": 35.97,
+        "BEIR-VIS": 58.18
+      },
+      "tot": {
+        "NORT-POR": 109.803,
+        "CENT-COI": 110.169,
+        "LISB-TEJ": 77.928,
+        "ALEN-EVO": 81.291,
+        "ALGA-FAR": 79.269,
+        "BEIR-VIS": 110.7
+      }
+    },
+    "V_S1_spatial_2lag_four1": {
+      "step": "Step1",
+      "name": "V_S1_spatial_2lag_four1",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 9.211,
+      "s1": {
+        "NORT-POR": 43.45,
+        "CENT-COI": 35.09,
+        "LISB-TEJ": 9.37,
+        "ALEN-EVO": 14.71,
+        "ALGA-FAR": 23.7,
+        "BEIR-VIS": 22.89
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.32,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 31.95,
+        "CENT-COI": 36.88,
+        "LISB-TEJ": 32.6,
+        "ALEN-EVO": 38.11,
+        "ALGA-FAR": 35.97,
+        "BEIR-VIS": 58.18
+      },
+      "tot": {
+        "NORT-POR": 109.535,
+        "CENT-COI": 109.638,
+        "LISB-TEJ": 74.007,
+        "ALEN-EVO": 80.789,
+        "ALGA-FAR": 78.985,
+        "BEIR-VIS": 110.521
+      }
+    },
+    "V_S1_spatial_3lag_wfe": {
+      "step": "Step1",
+      "name": "V_S1_spatial_3lag_wfe",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 8.71,
+      "s1": {
+        "NORT-POR": 43.66,
+        "CENT-COI": 35.6,
+        "LISB-TEJ": 13.62,
+        "ALEN-EVO": 15.21,
+        "ALGA-FAR": 23.97,
+        "BEIR-VIS": 23.03
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.32,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 31.95,
+        "CENT-COI": 36.88,
+        "LISB-TEJ": 32.6,
+        "ALEN-EVO": 38.11,
+        "ALGA-FAR": 35.97,
+        "BEIR-VIS": 58.18
+      },
+      "tot": {
+        "NORT-POR": 109.739,
+        "CENT-COI": 110.151,
+        "LISB-TEJ": 78.264,
+        "ALEN-EVO": 81.29,
+        "ALGA-FAR": 79.256,
+        "BEIR-VIS": 110.652
+      }
+    },
+    "V_S1_spatial_3lag_four": {
+      "step": "Step1",
+      "name": "V_S1_spatial_3lag_four",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 8.681,
+      "s1": {
+        "NORT-POR": 43.67,
+        "CENT-COI": 35.63,
+        "LISB-TEJ": 13.84,
+        "ALEN-EVO": 15.24,
+        "ALGA-FAR": 23.99,
+        "BEIR-VIS": 23.04
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.32,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 31.95,
+        "CENT-COI": 36.88,
+        "LISB-TEJ": 32.6,
+        "ALEN-EVO": 38.11,
+        "ALGA-FAR": 35.97,
+        "BEIR-VIS": 58.18
+      },
+      "tot": {
+        "NORT-POR": 109.755,
+        "CENT-COI": 110.181,
+        "LISB-TEJ": 78.484,
+        "ALEN-EVO": 81.319,
+        "ALGA-FAR": 79.273,
+        "BEIR-VIS": 110.663
+      }
+    },
+    "V_S1_varx_ownlag_wfe": {
+      "step": "Step1",
+      "name": "V_S1_varx_ownlag_wfe",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 8.944,
+      "s1": {
+        "NORT-POR": 43.59,
+        "CENT-COI": 35.37,
+        "LISB-TEJ": 11.45,
+        "ALEN-EVO": 14.98,
+        "ALGA-FAR": 23.85,
+        "BEIR-VIS": 22.99
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.32,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 31.95,
+        "CENT-COI": 36.88,
+        "LISB-TEJ": 32.6,
+        "ALEN-EVO": 38.11,
+        "ALGA-FAR": 35.97,
+        "BEIR-VIS": 58.18
+      },
+      "tot": {
+        "NORT-POR": 109.677,
+        "CENT-COI": 109.92,
+        "LISB-TEJ": 76.089,
+        "ALEN-EVO": 81.056,
+        "ALGA-FAR": 79.137,
+        "BEIR-VIS": 110.616
+      }
+    },
+    "V_S1_varx_ownlag_four": {
+      "step": "Step1",
+      "name": "V_S1_varx_ownlag_four",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 8.791,
+      "s1": {
+        "NORT-POR": 43.68,
+        "CENT-COI": 35.53,
+        "LISB-TEJ": 12.65,
+        "ALEN-EVO": 15.13,
+        "ALGA-FAR": 23.94,
+        "BEIR-VIS": 23.04
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.32,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 31.95,
+        "CENT-COI": 36.88,
+        "LISB-TEJ": 32.6,
+        "ALEN-EVO": 38.11,
+        "ALGA-FAR": 35.97,
+        "BEIR-VIS": 58.18
+      },
+      "tot": {
+        "NORT-POR": 109.759,
+        "CENT-COI": 110.082,
+        "LISB-TEJ": 77.288,
+        "ALEN-EVO": 81.209,
+        "ALGA-FAR": 79.223,
+        "BEIR-VIS": 110.671
+      }
+    },
+    "V_S1_ridge_spatial": {
+      "step": "Step1",
+      "name": "V_S1_ridge_spatial",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 8.917,
+      "s1": {
+        "NORT-POR": 43.61,
+        "CENT-COI": 35.4,
+        "LISB-TEJ": 11.66,
+        "ALEN-EVO": 15.0,
+        "ALGA-FAR": 23.87,
+        "BEIR-VIS": 23.0
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.32,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 31.95,
+        "CENT-COI": 36.88,
+        "LISB-TEJ": 32.6,
+        "ALEN-EVO": 38.11,
+        "ALGA-FAR": 35.97,
+        "BEIR-VIS": 58.18
+      },
+      "tot": {
+        "NORT-POR": 109.692,
+        "CENT-COI": 109.949,
+        "LISB-TEJ": 76.299,
+        "ALEN-EVO": 81.083,
+        "ALGA-FAR": 79.152,
+        "BEIR-VIS": 110.626
+      }
+    },
+    "V_S1_ridge_four": {
+      "step": "Step1",
+      "name": "V_S1_ridge_four",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 8.709,
+      "s1": {
+        "NORT-POR": 43.72,
+        "CENT-COI": 35.62,
+        "LISB-TEJ": 13.29,
+        "ALEN-EVO": 15.21,
+        "ALGA-FAR": 23.99,
+        "BEIR-VIS": 23.07
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.32,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 31.95,
+        "CENT-COI": 36.88,
+        "LISB-TEJ": 32.6,
+        "ALEN-EVO": 38.11,
+        "ALGA-FAR": 35.97,
+        "BEIR-VIS": 58.18
+      },
+      "tot": {
+        "NORT-POR": 109.803,
+        "CENT-COI": 110.169,
+        "LISB-TEJ": 77.932,
+        "ALEN-EVO": 81.291,
+        "ALGA-FAR": 79.27,
+        "BEIR-VIS": 110.7
+      }
+    },
+    "V_S1_huber_four": {
+      "step": "Step1",
+      "name": "V_S1_huber_four",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 8.61,
+      "s1": {
+        "NORT-POR": 43.77,
+        "CENT-COI": 35.72,
+        "LISB-TEJ": 14.06,
+        "ALEN-EVO": 15.31,
+        "ALGA-FAR": 24.04,
+        "BEIR-VIS": 23.11
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.32,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 31.95,
+        "CENT-COI": 36.88,
+        "LISB-TEJ": 32.6,
+        "ALEN-EVO": 38.11,
+        "ALGA-FAR": 35.97,
+        "BEIR-VIS": 58.18
+      },
+      "tot": {
+        "NORT-POR": 109.855,
+        "CENT-COI": 110.273,
+        "LISB-TEJ": 78.698,
+        "ALEN-EVO": 81.39,
+        "ALGA-FAR": 79.325,
+        "BEIR-VIS": 110.735
+      }
+    },
+    "V_S1_huber_3lag": {
+      "step": "Step1",
+      "name": "V_S1_huber_3lag",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 8.568,
+      "s1": {
+        "NORT-POR": 43.73,
+        "CENT-COI": 35.75,
+        "LISB-TEJ": 14.73,
+        "ALEN-EVO": 15.35,
+        "ALGA-FAR": 24.05,
+        "BEIR-VIS": 23.08
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.32,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 31.95,
+        "CENT-COI": 36.88,
+        "LISB-TEJ": 32.6,
+        "ALEN-EVO": 38.11,
+        "ALGA-FAR": 35.97,
+        "BEIR-VIS": 58.18
+      },
+      "tot": {
+        "NORT-POR": 109.815,
+        "CENT-COI": 110.3,
+        "LISB-TEJ": 79.367,
+        "ALEN-EVO": 81.432,
+        "ALGA-FAR": 79.337,
+        "BEIR-VIS": 110.703
+      }
+    },
+    "V_S1_wpow95_wfe": {
+      "step": "Step1",
+      "name": "V_S1_wpow95_wfe",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 8.965,
+      "s1": {
+        "NORT-POR": 43.56,
+        "CENT-COI": 35.35,
+        "LISB-TEJ": 11.4,
+        "ALEN-EVO": 14.96,
+        "ALGA-FAR": 23.84,
+        "BEIR-VIS": 22.97
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.32,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 31.95,
+        "CENT-COI": 36.88,
+        "LISB-TEJ": 32.6,
+        "ALEN-EVO": 38.11,
+        "ALGA-FAR": 35.97,
+        "BEIR-VIS": 58.18
+      },
+      "tot": {
+        "NORT-POR": 109.642,
+        "CENT-COI": 109.897,
+        "LISB-TEJ": 76.038,
+        "ALEN-EVO": 81.035,
+        "ALGA-FAR": 79.122,
+        "BEIR-VIS": 110.593
+      }
+    },
+    "V_S1_yr2425_only": {
+      "step": "Step1",
+      "name": "V_S1_yr2425_only",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 8.144,
+      "s1": {
+        "NORT-POR": 43.6,
+        "CENT-COI": 34.58,
+        "LISB-TEJ": 14.6,
+        "ALEN-EVO": 15.78,
+        "ALGA-FAR": 24.23,
+        "BEIR-VIS": 23.25
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.32,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 31.95,
+        "CENT-COI": 36.88,
+        "LISB-TEJ": 32.6,
+        "ALEN-EVO": 38.11,
+        "ALGA-FAR": 35.97,
+        "BEIR-VIS": 58.18
+      },
+      "tot": {
+        "NORT-POR": 109.678,
+        "CENT-COI": 109.133,
+        "LISB-TEJ": 79.241,
+        "ALEN-EVO": 81.856,
+        "ALGA-FAR": 79.511,
+        "BEIR-VIS": 110.879
+      }
+    },
+    "V_S1_yr2526_only": {
+      "step": "Step1",
+      "name": "V_S1_yr2526_only",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 8.693,
+      "s1": {
+        "NORT-POR": 43.4,
+        "CENT-COI": 35.77,
+        "LISB-TEJ": 13.21,
+        "ALEN-EVO": 15.23,
+        "ALGA-FAR": 24.45,
+        "BEIR-VIS": 23.26
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.32,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 31.95,
+        "CENT-COI": 36.88,
+        "LISB-TEJ": 32.6,
+        "ALEN-EVO": 38.11,
+        "ALGA-FAR": 35.97,
+        "BEIR-VIS": 58.18
+      },
+      "tot": {
+        "NORT-POR": 109.48,
+        "CENT-COI": 110.32,
+        "LISB-TEJ": 77.85,
+        "ALEN-EVO": 81.307,
+        "ALGA-FAR": 79.735,
+        "BEIR-VIS": 110.888
+      }
+    },
+    "V_S1_yr2026_only": {
+      "step": "Step1",
+      "name": "V_S1_yr2026_only",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 9.231,
+      "s1": {
+        "NORT-POR": 44.28,
+        "CENT-COI": 38.27,
+        "LISB-TEJ": 15.28,
+        "ALEN-EVO": 14.69,
+        "ALGA-FAR": 23.84,
+        "BEIR-VIS": 22.93
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.32,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 31.95,
+        "CENT-COI": 36.88,
+        "LISB-TEJ": 32.6,
+        "ALEN-EVO": 38.11,
+        "ALGA-FAR": 35.97,
+        "BEIR-VIS": 58.18
+      },
+      "tot": {
+        "NORT-POR": 110.361,
+        "CENT-COI": 112.818,
+        "LISB-TEJ": 79.921,
+        "ALEN-EVO": 80.769,
+        "ALGA-FAR": 79.128,
+        "BEIR-VIS": 110.557
+      }
+    },
+    "V_S2_emp_km_tier": {
+      "step": "Step2",
+      "name": "V_S2_emp_km_tier",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 8.918,
+      "s1": {
+        "NORT-POR": 43.61,
+        "CENT-COI": 35.4,
+        "LISB-TEJ": 11.65,
+        "ALEN-EVO": 15.0,
+        "ALGA-FAR": 23.87,
+        "BEIR-VIS": 23.0
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.32,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 31.95,
+        "CENT-COI": 36.88,
+        "LISB-TEJ": 32.6,
+        "ALEN-EVO": 38.11,
+        "ALGA-FAR": 35.97,
+        "BEIR-VIS": 58.18
+      },
+      "tot": {
+        "NORT-POR": 109.691,
+        "CENT-COI": 109.948,
+        "LISB-TEJ": 76.294,
+        "ALEN-EVO": 81.082,
+        "ALGA-FAR": 79.151,
+        "BEIR-VIS": 110.625
+      }
+    },
+    "V_S2_weibull_tier": {
+      "step": "Step2",
+      "name": "V_S2_weibull_tier",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 8.918,
+      "s1": {
+        "NORT-POR": 43.61,
+        "CENT-COI": 35.4,
+        "LISB-TEJ": 11.65,
+        "ALEN-EVO": 15.0,
+        "ALGA-FAR": 23.87,
+        "BEIR-VIS": 23.0
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.28,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 31.95,
+        "CENT-COI": 36.88,
+        "LISB-TEJ": 32.6,
+        "ALEN-EVO": 38.11,
+        "ALGA-FAR": 35.97,
+        "BEIR-VIS": 58.18
+      },
+      "tot": {
+        "NORT-POR": 109.691,
+        "CENT-COI": 109.948,
+        "LISB-TEJ": 76.294,
+        "ALEN-EVO": 81.082,
+        "ALGA-FAR": 79.111,
+        "BEIR-VIS": 110.625
+      }
+    },
+    "V_S2_weibull_36m": {
+      "step": "Step2",
+      "name": "V_S2_weibull_36m",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 8.918,
+      "s1": {
+        "NORT-POR": 43.61,
+        "CENT-COI": 35.4,
+        "LISB-TEJ": 11.65,
+        "ALEN-EVO": 15.0,
+        "ALGA-FAR": 23.87,
+        "BEIR-VIS": 23.0
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 18.3,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 31.95,
+        "CENT-COI": 36.88,
+        "LISB-TEJ": 32.6,
+        "ALEN-EVO": 38.11,
+        "ALGA-FAR": 35.97,
+        "BEIR-VIS": 58.18
+      },
+      "tot": {
+        "NORT-POR": 109.691,
+        "CENT-COI": 109.948,
+        "LISB-TEJ": 76.294,
+        "ALEN-EVO": 81.082,
+        "ALGA-FAR": 78.13,
+        "BEIR-VIS": 110.625
+      }
+    },
+    "V_S2_lognorm_tier": {
+      "step": "Step2",
+      "name": "V_S2_lognorm_tier",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 8.918,
+      "s1": {
+        "NORT-POR": 43.61,
+        "CENT-COI": 35.4,
+        "LISB-TEJ": 11.65,
+        "ALEN-EVO": 15.0,
+        "ALGA-FAR": 23.87,
+        "BEIR-VIS": 23.0
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.73,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 31.95,
+        "CENT-COI": 36.88,
+        "LISB-TEJ": 32.6,
+        "ALEN-EVO": 38.11,
+        "ALGA-FAR": 35.97,
+        "BEIR-VIS": 58.18
+      },
+      "tot": {
+        "NORT-POR": 109.691,
+        "CENT-COI": 109.948,
+        "LISB-TEJ": 76.294,
+        "ALEN-EVO": 81.082,
+        "ALGA-FAR": 79.563,
+        "BEIR-VIS": 110.625
+      }
+    },
+    "V_S2_pw_exp_tier": {
+      "step": "Step2",
+      "name": "V_S2_pw_exp_tier",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 8.918,
+      "s1": {
+        "NORT-POR": 43.61,
+        "CENT-COI": 35.4,
+        "LISB-TEJ": 11.65,
+        "ALEN-EVO": 15.0,
+        "ALGA-FAR": 23.87,
+        "BEIR-VIS": 23.0
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.56,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 31.95,
+        "CENT-COI": 36.88,
+        "LISB-TEJ": 32.6,
+        "ALEN-EVO": 38.11,
+        "ALGA-FAR": 35.97,
+        "BEIR-VIS": 58.18
+      },
+      "tot": {
+        "NORT-POR": 109.691,
+        "CENT-COI": 109.948,
+        "LISB-TEJ": 76.294,
+        "ALEN-EVO": 81.082,
+        "ALGA-FAR": 79.397,
+        "BEIR-VIS": 110.625
+      }
+    },
+    "V_S2_poly2_tier": {
+      "step": "Step2",
+      "name": "V_S2_poly2_tier",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 8.918,
+      "s1": {
+        "NORT-POR": 43.61,
+        "CENT-COI": 35.4,
+        "LISB-TEJ": 11.65,
+        "ALEN-EVO": 15.0,
+        "ALGA-FAR": 23.87,
+        "BEIR-VIS": 23.0
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.74,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 31.95,
+        "CENT-COI": 36.88,
+        "LISB-TEJ": 32.6,
+        "ALEN-EVO": 38.11,
+        "ALGA-FAR": 35.97,
+        "BEIR-VIS": 58.18
+      },
+      "tot": {
+        "NORT-POR": 109.691,
+        "CENT-COI": 109.948,
+        "LISB-TEJ": 76.294,
+        "ALEN-EVO": 81.082,
+        "ALGA-FAR": 79.568,
+        "BEIR-VIS": 110.625
+      }
+    },
+    "V_S2_eb_blend": {
+      "step": "Step2",
+      "name": "V_S2_eb_blend",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 8.918,
+      "s1": {
+        "NORT-POR": 43.61,
+        "CENT-COI": 35.4,
+        "LISB-TEJ": 11.65,
+        "ALEN-EVO": 15.0,
+        "ALGA-FAR": 23.87,
+        "BEIR-VIS": 23.0
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.31,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 31.95,
+        "CENT-COI": 36.88,
+        "LISB-TEJ": 32.6,
+        "ALEN-EVO": 38.11,
+        "ALGA-FAR": 35.97,
+        "BEIR-VIS": 58.18
+      },
+      "tot": {
+        "NORT-POR": 109.691,
+        "CENT-COI": 109.948,
+        "LISB-TEJ": 76.294,
+        "ALEN-EVO": 81.082,
+        "ALGA-FAR": 79.147,
+        "BEIR-VIS": 110.625
+      }
+    },
+    "V_S2_ref72_only": {
+      "step": "Step2",
+      "name": "V_S2_ref72_only",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 8.918,
+      "s1": {
+        "NORT-POR": 43.61,
+        "CENT-COI": 35.4,
+        "LISB-TEJ": 11.65,
+        "ALEN-EVO": 15.0,
+        "ALGA-FAR": 23.87,
+        "BEIR-VIS": 23.0
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.18,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 31.95,
+        "CENT-COI": 36.88,
+        "LISB-TEJ": 32.6,
+        "ALEN-EVO": 38.11,
+        "ALGA-FAR": 35.97,
+        "BEIR-VIS": 58.18
+      },
+      "tot": {
+        "NORT-POR": 109.691,
+        "CENT-COI": 109.948,
+        "LISB-TEJ": 76.294,
+        "ALEN-EVO": 81.082,
+        "ALGA-FAR": 79.013,
+        "BEIR-VIS": 110.625
+      }
+    },
+    "V_S2_ref48_only": {
+      "step": "Step2",
+      "name": "V_S2_ref48_only",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 8.918,
+      "s1": {
+        "NORT-POR": 43.61,
+        "CENT-COI": 35.4,
+        "LISB-TEJ": 11.65,
+        "ALEN-EVO": 15.0,
+        "ALGA-FAR": 23.87,
+        "BEIR-VIS": 23.0
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.55,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 31.95,
+        "CENT-COI": 36.88,
+        "LISB-TEJ": 32.6,
+        "ALEN-EVO": 38.11,
+        "ALGA-FAR": 35.97,
+        "BEIR-VIS": 58.18
+      },
+      "tot": {
+        "NORT-POR": 109.691,
+        "CENT-COI": 109.948,
+        "LISB-TEJ": 76.294,
+        "ALEN-EVO": 81.082,
+        "ALGA-FAR": 79.381,
+        "BEIR-VIS": 110.625
+      }
+    },
+    "V_S2_h1_cal": {
+      "step": "Step2",
+      "name": "V_S2_h1_cal",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 8.918,
+      "s1": {
+        "NORT-POR": 43.61,
+        "CENT-COI": 35.4,
+        "LISB-TEJ": 11.65,
+        "ALEN-EVO": 15.0,
+        "ALGA-FAR": 23.87,
+        "BEIR-VIS": 23.0
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.62,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 31.95,
+        "CENT-COI": 36.88,
+        "LISB-TEJ": 32.6,
+        "ALEN-EVO": 38.11,
+        "ALGA-FAR": 35.97,
+        "BEIR-VIS": 58.18
+      },
+      "tot": {
+        "NORT-POR": 109.691,
+        "CENT-COI": 109.948,
+        "LISB-TEJ": 76.294,
+        "ALEN-EVO": 81.082,
+        "ALGA-FAR": 79.45,
+        "BEIR-VIS": 110.625
+      }
+    },
+    "V_S2_h2_cal": {
+      "step": "Step2",
+      "name": "V_S2_h2_cal",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 8.918,
+      "s1": {
+        "NORT-POR": 43.61,
+        "CENT-COI": 35.4,
+        "LISB-TEJ": 11.65,
+        "ALEN-EVO": 15.0,
+        "ALGA-FAR": 23.87,
+        "BEIR-VIS": 23.0
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 18.96,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 31.95,
+        "CENT-COI": 36.88,
+        "LISB-TEJ": 32.6,
+        "ALEN-EVO": 38.11,
+        "ALGA-FAR": 35.97,
+        "BEIR-VIS": 58.18
+      },
+      "tot": {
+        "NORT-POR": 109.691,
+        "CENT-COI": 109.948,
+        "LISB-TEJ": 76.294,
+        "ALEN-EVO": 81.082,
+        "ALGA-FAR": 78.795,
+        "BEIR-VIS": 110.625
+      }
+    },
+    "V_S2_common6m_km": {
+      "step": "Step2",
+      "name": "V_S2_common6m_km",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 9.164,
+      "s1": {
+        "NORT-POR": 43.61,
+        "CENT-COI": 35.4,
+        "LISB-TEJ": 11.65,
+        "ALEN-EVO": 15.0,
+        "ALGA-FAR": 23.87,
+        "BEIR-VIS": 23.0
+      },
+      "s2": {
+        "NORT-POR": 33.93,
+        "CENT-COI": 37.17,
+        "LISB-TEJ": 32.84,
+        "ALEN-EVO": 27.72,
+        "ALGA-FAR": 19.1,
+        "BEIR-VIS": 29.53
+      },
+      "s3": {
+        "NORT-POR": 31.95,
+        "CENT-COI": 36.88,
+        "LISB-TEJ": 32.6,
+        "ALEN-EVO": 38.11,
+        "ALGA-FAR": 35.97,
+        "BEIR-VIS": 58.18
+      },
+      "tot": {
+        "NORT-POR": 109.484,
+        "CENT-COI": 109.45,
+        "LISB-TEJ": 77.092,
+        "ALEN-EVO": 80.836,
+        "ALGA-FAR": 78.931,
+        "BEIR-VIS": 110.715
+      }
+    },
+    "V_S2_common6m_weib": {
+      "step": "Step2",
+      "name": "V_S2_common6m_weib",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 9.105,
+      "s1": {
+        "NORT-POR": 43.61,
+        "CENT-COI": 35.4,
+        "LISB-TEJ": 11.65,
+        "ALEN-EVO": 15.0,
+        "ALGA-FAR": 23.87,
+        "BEIR-VIS": 23.0
+      },
+      "s2": {
+        "NORT-POR": 33.99,
+        "CENT-COI": 37.22,
+        "LISB-TEJ": 32.9,
+        "ALEN-EVO": 27.78,
+        "ALGA-FAR": 19.25,
+        "BEIR-VIS": 29.58
+      },
+      "s3": {
+        "NORT-POR": 31.95,
+        "CENT-COI": 36.88,
+        "LISB-TEJ": 32.6,
+        "ALEN-EVO": 38.11,
+        "ALGA-FAR": 35.97,
+        "BEIR-VIS": 58.18
+      },
+      "tot": {
+        "NORT-POR": 109.543,
+        "CENT-COI": 109.502,
+        "LISB-TEJ": 77.16,
+        "ALEN-EVO": 80.895,
+        "ALGA-FAR": 79.078,
+        "BEIR-VIS": 110.759
+      }
+    },
+    "V_S2_common6m_pw": {
+      "step": "Step2",
+      "name": "V_S2_common6m_pw",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 8.571,
+      "s1": {
+        "NORT-POR": 43.61,
+        "CENT-COI": 35.4,
+        "LISB-TEJ": 11.65,
+        "ALEN-EVO": 15.0,
+        "ALGA-FAR": 23.87,
+        "BEIR-VIS": 23.0
+      },
+      "s2": {
+        "NORT-POR": 34.6,
+        "CENT-COI": 37.85,
+        "LISB-TEJ": 33.52,
+        "ALEN-EVO": 28.32,
+        "ALGA-FAR": 19.93,
+        "BEIR-VIS": 30.09
+      },
+      "s3": {
+        "NORT-POR": 31.95,
+        "CENT-COI": 36.88,
+        "LISB-TEJ": 32.6,
+        "ALEN-EVO": 38.11,
+        "ALGA-FAR": 35.97,
+        "BEIR-VIS": 58.18
+      },
+      "tot": {
+        "NORT-POR": 110.152,
+        "CENT-COI": 110.132,
+        "LISB-TEJ": 77.781,
+        "ALEN-EVO": 81.429,
+        "ALGA-FAR": 79.761,
+        "BEIR-VIS": 111.268
+      }
+    },
+    "V_S2_common6m_ln": {
+      "step": "Step2",
+      "name": "V_S2_common6m_ln",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 9.195,
+      "s1": {
+        "NORT-POR": 43.61,
+        "CENT-COI": 35.4,
+        "LISB-TEJ": 11.65,
+        "ALEN-EVO": 15.0,
+        "ALGA-FAR": 23.87,
+        "BEIR-VIS": 23.0
+      },
+      "s2": {
+        "NORT-POR": 33.9,
+        "CENT-COI": 37.14,
+        "LISB-TEJ": 32.8,
+        "ALEN-EVO": 27.69,
+        "ALGA-FAR": 19.02,
+        "BEIR-VIS": 29.51
+      },
+      "s3": {
+        "NORT-POR": 31.95,
+        "CENT-COI": 36.88,
+        "LISB-TEJ": 32.6,
+        "ALEN-EVO": 38.11,
+        "ALGA-FAR": 35.97,
+        "BEIR-VIS": 58.18
+      },
+      "tot": {
+        "NORT-POR": 109.455,
+        "CENT-COI": 109.425,
+        "LISB-TEJ": 77.058,
+        "ALEN-EVO": 80.805,
+        "ALGA-FAR": 78.849,
+        "BEIR-VIS": 110.694
+      }
+    },
+    "V_S3_regcal_tier": {
+      "step": "Step3",
+      "name": "V_S3_regcal_tier",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 8.918,
+      "s1": {
+        "NORT-POR": 43.61,
+        "CENT-COI": 35.4,
+        "LISB-TEJ": 11.65,
+        "ALEN-EVO": 15.0,
+        "ALGA-FAR": 23.87,
+        "BEIR-VIS": 23.0
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.32,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 31.95,
+        "CENT-COI": 36.88,
+        "LISB-TEJ": 32.6,
+        "ALEN-EVO": 38.11,
+        "ALGA-FAR": 35.97,
+        "BEIR-VIS": 58.18
+      },
+      "tot": {
+        "NORT-POR": 109.691,
+        "CENT-COI": 109.948,
+        "LISB-TEJ": 76.294,
+        "ALEN-EVO": 81.082,
+        "ALGA-FAR": 79.151,
+        "BEIR-VIS": 110.625
+      }
+    },
+    "V_S3_mom_tier": {
+      "step": "Step3",
+      "name": "V_S3_mom_tier",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 8.692,
+      "s1": {
+        "NORT-POR": 43.61,
+        "CENT-COI": 35.4,
+        "LISB-TEJ": 11.65,
+        "ALEN-EVO": 15.0,
+        "ALGA-FAR": 23.87,
+        "BEIR-VIS": 23.0
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.32,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 32.05,
+        "CENT-COI": 37.03,
+        "LISB-TEJ": 32.67,
+        "ALEN-EVO": 38.33,
+        "ALGA-FAR": 36.0,
+        "BEIR-VIS": 58.49
+      },
+      "tot": {
+        "NORT-POR": 109.792,
+        "CENT-COI": 110.092,
+        "LISB-TEJ": 76.358,
+        "ALEN-EVO": 81.308,
+        "ALGA-FAR": 79.187,
+        "BEIR-VIS": 110.932
+      }
+    },
+    "V_S3_mom_pool": {
+      "step": "Step3",
+      "name": "V_S3_mom_pool",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 9.981,
+      "s1": {
+        "NORT-POR": 43.61,
+        "CENT-COI": 35.4,
+        "LISB-TEJ": 11.65,
+        "ALEN-EVO": 15.0,
+        "ALGA-FAR": 23.87,
+        "BEIR-VIS": 23.0
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.32,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 31.47,
+        "CENT-COI": 36.2,
+        "LISB-TEJ": 32.3,
+        "ALEN-EVO": 37.05,
+        "ALGA-FAR": 35.8,
+        "BEIR-VIS": 56.74
+      },
+      "tot": {
+        "NORT-POR": 109.218,
+        "CENT-COI": 109.268,
+        "LISB-TEJ": 75.992,
+        "ALEN-EVO": 80.019,
+        "ALGA-FAR": 78.983,
+        "BEIR-VIS": 109.179
+      }
+    },
+    "V_S3_eiv_mle": {
+      "step": "Step3",
+      "name": "V_S3_eiv_mle",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 7.022,
+      "s1": {
+        "NORT-POR": 43.61,
+        "CENT-COI": 35.4,
+        "LISB-TEJ": 11.65,
+        "ALEN-EVO": 15.0,
+        "ALGA-FAR": 23.87,
+        "BEIR-VIS": 23.0
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.32,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 32.79,
+        "CENT-COI": 38.1,
+        "LISB-TEJ": 33.14,
+        "ALEN-EVO": 40.01,
+        "ALGA-FAR": 36.27,
+        "BEIR-VIS": 60.76
+      },
+      "tot": {
+        "NORT-POR": 110.536,
+        "CENT-COI": 111.161,
+        "LISB-TEJ": 76.833,
+        "ALEN-EVO": 82.978,
+        "ALGA-FAR": 79.451,
+        "BEIR-VIS": 113.206
+      }
+    },
+    "V_S3_iv_sym": {
+      "step": "Step3",
+      "name": "V_S3_iv_sym",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 8.862,
+      "s1": {
+        "NORT-POR": 43.61,
+        "CENT-COI": 35.4,
+        "LISB-TEJ": 11.65,
+        "ALEN-EVO": 15.0,
+        "ALGA-FAR": 23.87,
+        "BEIR-VIS": 23.0
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.32,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 31.97,
+        "CENT-COI": 36.92,
+        "LISB-TEJ": 32.62,
+        "ALEN-EVO": 38.17,
+        "ALGA-FAR": 35.97,
+        "BEIR-VIS": 58.26
+      },
+      "tot": {
+        "NORT-POR": 109.716,
+        "CENT-COI": 109.984,
+        "LISB-TEJ": 76.31,
+        "ALEN-EVO": 81.138,
+        "ALGA-FAR": 79.16,
+        "BEIR-VIS": 110.702
+      }
+    },
+    "V_S3_iv_w2_on_w1": {
+      "step": "Step3",
+      "name": "V_S3_iv_w2_on_w1",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 9.934,
+      "s1": {
+        "NORT-POR": 43.61,
+        "CENT-COI": 35.4,
+        "LISB-TEJ": 11.65,
+        "ALEN-EVO": 15.0,
+        "ALGA-FAR": 23.87,
+        "BEIR-VIS": 23.0
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.32,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 31.49,
+        "CENT-COI": 36.23,
+        "LISB-TEJ": 32.31,
+        "ALEN-EVO": 37.09,
+        "ALGA-FAR": 35.8,
+        "BEIR-VIS": 56.8
+      },
+      "tot": {
+        "NORT-POR": 109.239,
+        "CENT-COI": 109.298,
+        "LISB-TEJ": 76.005,
+        "ALEN-EVO": 80.066,
+        "ALGA-FAR": 78.991,
+        "BEIR-VIS": 109.243
+      }
+    },
+    "V_S3_iv_w1_on_w2": {
+      "step": "Step3",
+      "name": "V_S3_iv_w1_on_w2",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 7.79,
+      "s1": {
+        "NORT-POR": 43.61,
+        "CENT-COI": 35.4,
+        "LISB-TEJ": 11.65,
+        "ALEN-EVO": 15.0,
+        "ALGA-FAR": 23.87,
+        "BEIR-VIS": 23.0
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.32,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 32.45,
+        "CENT-COI": 37.6,
+        "LISB-TEJ": 32.92,
+        "ALEN-EVO": 39.24,
+        "ALGA-FAR": 36.14,
+        "BEIR-VIS": 59.72
+      },
+      "tot": {
+        "NORT-POR": 110.194,
+        "CENT-COI": 110.67,
+        "LISB-TEJ": 76.614,
+        "ALEN-EVO": 82.21,
+        "ALGA-FAR": 79.33,
+        "BEIR-VIS": 112.161
+      }
+    },
+    "V_S3_comb_iv_mom": {
+      "step": "Step3",
+      "name": "V_S3_comb_iv_mom",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 8.743,
+      "s1": {
+        "NORT-POR": 43.61,
+        "CENT-COI": 35.4,
+        "LISB-TEJ": 11.65,
+        "ALEN-EVO": 15.0,
+        "ALGA-FAR": 23.87,
+        "BEIR-VIS": 23.0
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.32,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 32.03,
+        "CENT-COI": 36.99,
+        "LISB-TEJ": 32.65,
+        "ALEN-EVO": 38.28,
+        "ALGA-FAR": 35.99,
+        "BEIR-VIS": 58.42
+      },
+      "tot": {
+        "NORT-POR": 109.769,
+        "CENT-COI": 110.06,
+        "LISB-TEJ": 76.343,
+        "ALEN-EVO": 81.257,
+        "ALGA-FAR": 79.179,
+        "BEIR-VIS": 110.863
+      }
+    },
+    "V_S3_simex_inv": {
+      "step": "Step3",
+      "name": "V_S3_simex_inv",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 9.975,
+      "s1": {
+        "NORT-POR": 43.61,
+        "CENT-COI": 35.4,
+        "LISB-TEJ": 11.65,
+        "ALEN-EVO": 15.0,
+        "ALGA-FAR": 23.87,
+        "BEIR-VIS": 23.0
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.32,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 31.48,
+        "CENT-COI": 36.21,
+        "LISB-TEJ": 32.3,
+        "ALEN-EVO": 37.05,
+        "ALGA-FAR": 35.8,
+        "BEIR-VIS": 56.74
+      },
+      "tot": {
+        "NORT-POR": 109.22,
+        "CENT-COI": 109.271,
+        "LISB-TEJ": 75.993,
+        "ALEN-EVO": 80.025,
+        "ALGA-FAR": 78.984,
+        "BEIR-VIS": 109.187
+      }
+    },
+    "V_S3_simex_nl": {
+      "step": "Step3",
+      "name": "V_S3_simex_nl",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 9.941,
+      "s1": {
+        "NORT-POR": 43.61,
+        "CENT-COI": 35.4,
+        "LISB-TEJ": 11.65,
+        "ALEN-EVO": 15.0,
+        "ALGA-FAR": 23.87,
+        "BEIR-VIS": 23.0
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.32,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 31.49,
+        "CENT-COI": 36.23,
+        "LISB-TEJ": 32.31,
+        "ALEN-EVO": 37.09,
+        "ALGA-FAR": 35.8,
+        "BEIR-VIS": 56.79
+      },
+      "tot": {
+        "NORT-POR": 109.235,
+        "CENT-COI": 109.293,
+        "LISB-TEJ": 76.003,
+        "ALEN-EVO": 80.059,
+        "ALGA-FAR": 78.989,
+        "BEIR-VIS": 109.233
+      }
+    },
+    "V_S3_deming": {
+      "step": "Step3",
+      "name": "V_S3_deming",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 9.981,
+      "s1": {
+        "NORT-POR": 43.61,
+        "CENT-COI": 35.4,
+        "LISB-TEJ": 11.65,
+        "ALEN-EVO": 15.0,
+        "ALGA-FAR": 23.87,
+        "BEIR-VIS": 23.0
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.32,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 31.47,
+        "CENT-COI": 36.2,
+        "LISB-TEJ": 32.3,
+        "ALEN-EVO": 37.05,
+        "ALGA-FAR": 35.8,
+        "BEIR-VIS": 56.74
+      },
+      "tot": {
+        "NORT-POR": 109.218,
+        "CENT-COI": 109.268,
+        "LISB-TEJ": 75.992,
+        "ALEN-EVO": 80.019,
+        "ALGA-FAR": 78.983,
+        "BEIR-VIS": 109.179
+      }
+    },
+    "V_S3_raw_mom": {
+      "step": "Step3",
+      "name": "V_S3_raw_mom",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 10.136,
+      "s1": {
+        "NORT-POR": 43.61,
+        "CENT-COI": 35.4,
+        "LISB-TEJ": 11.65,
+        "ALEN-EVO": 15.0,
+        "ALGA-FAR": 23.87,
+        "BEIR-VIS": 23.0
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.32,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 31.4,
+        "CENT-COI": 36.1,
+        "LISB-TEJ": 32.26,
+        "ALEN-EVO": 36.89,
+        "ALGA-FAR": 35.77,
+        "BEIR-VIS": 56.52
+      },
+      "tot": {
+        "NORT-POR": 109.148,
+        "CENT-COI": 109.168,
+        "LISB-TEJ": 75.948,
+        "ALEN-EVO": 79.864,
+        "ALGA-FAR": 78.959,
+        "BEIR-VIS": 108.967
+      }
+    },
+    "V_S3_huber_regcal": {
+      "step": "Step3",
+      "name": "V_S3_huber_regcal",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 8.624,
+      "s1": {
+        "NORT-POR": 43.61,
+        "CENT-COI": 35.4,
+        "LISB-TEJ": 11.65,
+        "ALEN-EVO": 15.0,
+        "ALGA-FAR": 23.87,
+        "BEIR-VIS": 23.0
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.32,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 32.08,
+        "CENT-COI": 37.07,
+        "LISB-TEJ": 32.69,
+        "ALEN-EVO": 38.4,
+        "ALGA-FAR": 36.01,
+        "BEIR-VIS": 58.58
+      },
+      "tot": {
+        "NORT-POR": 109.822,
+        "CENT-COI": 110.136,
+        "LISB-TEJ": 76.377,
+        "ALEN-EVO": 81.376,
+        "ALGA-FAR": 79.198,
+        "BEIR-VIS": 111.026
+      }
+    },
+    "V_S3_mom_2526": {
+      "step": "Step3",
+      "name": "V_S3_mom_2526",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 10.719,
+      "s1": {
+        "NORT-POR": 43.61,
+        "CENT-COI": 35.4,
+        "LISB-TEJ": 11.65,
+        "ALEN-EVO": 15.0,
+        "ALGA-FAR": 23.87,
+        "BEIR-VIS": 23.0
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.32,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 31.14,
+        "CENT-COI": 35.73,
+        "LISB-TEJ": 32.09,
+        "ALEN-EVO": 36.31,
+        "ALGA-FAR": 35.68,
+        "BEIR-VIS": 55.73
+      },
+      "tot": {
+        "NORT-POR": 108.889,
+        "CENT-COI": 108.795,
+        "LISB-TEJ": 75.782,
+        "ALEN-EVO": 79.281,
+        "ALGA-FAR": 78.866,
+        "BEIR-VIS": 108.174
+      }
+    },
+    "V_S3_mom_2026": {
+      "step": "Step3",
+      "name": "V_S3_mom_2026",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 10.74,
+      "s1": {
+        "NORT-POR": 43.61,
+        "CENT-COI": 35.4,
+        "LISB-TEJ": 11.65,
+        "ALEN-EVO": 15.0,
+        "ALGA-FAR": 23.87,
+        "BEIR-VIS": 23.0
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.32,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 31.14,
+        "CENT-COI": 35.72,
+        "LISB-TEJ": 32.09,
+        "ALEN-EVO": 36.29,
+        "ALGA-FAR": 35.68,
+        "BEIR-VIS": 55.7
+      },
+      "tot": {
+        "NORT-POR": 108.879,
+        "CENT-COI": 108.782,
+        "LISB-TEJ": 75.776,
+        "ALEN-EVO": 79.26,
+        "ALGA-FAR": 78.863,
+        "BEIR-VIS": 108.145
+      }
+    },
+    "V_JOINT_robust": {
+      "step": "Joint",
+      "name": "V_JOINT_robust",
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "min_clearance": 8.625,
+      "s1": {
+        "NORT-POR": 43.67,
+        "CENT-COI": 35.63,
+        "LISB-TEJ": 13.84,
+        "ALEN-EVO": 15.24,
+        "ALGA-FAR": 23.99,
+        "BEIR-VIS": 23.04
+      },
+      "s2": {
+        "NORT-POR": 34.14,
+        "CENT-COI": 37.67,
+        "LISB-TEJ": 32.04,
+        "ALEN-EVO": 27.97,
+        "ALGA-FAR": 19.28,
+        "BEIR-VIS": 29.44
+      },
+      "s3": {
+        "NORT-POR": 31.97,
+        "CENT-COI": 36.92,
+        "LISB-TEJ": 32.62,
+        "ALEN-EVO": 38.17,
+        "ALGA-FAR": 35.97,
+        "BEIR-VIS": 58.26
+      },
+      "tot": {
+        "NORT-POR": 109.78,
+        "CENT-COI": 110.217,
+        "LISB-TEJ": 78.5,
+        "ALEN-EVO": 81.375,
+        "ALGA-FAR": 79.242,
+        "BEIR-VIS": 110.739
+      }
+    }
+  },
+  "routes": {
+    "direct": {
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_2_RESPONSE",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_2_RESPONSE",
+        "BEIR-VIS": "STAGE_1_MONITORING"
+      },
+      "s1": {
+        "NORT-POR": 46.788,
+        "CENT-COI": 41.6965,
+        "LISB-TEJ": 58.1784,
+        "ALEN-EVO": 20.9605,
+        "ALGA-FAR": 27.2398,
+        "BEIR-VIS": 25.1155
+      },
+      "s2": {
+        "NORT-POR": 29.6914,
+        "CENT-COI": 34.2,
+        "LISB-TEJ": 27.716,
+        "ALEN-EVO": 25.1449,
+        "ALGA-FAR": 40.1923,
+        "BEIR-VIS": 24.6528
+      },
+      "s3": {
+        "NORT-POR": 19.9912,
+        "CENT-COI": 19.7098,
+        "LISB-TEJ": 24.9796,
+        "ALEN-EVO": 11.2731,
+        "ALGA-FAR": 31.7202,
+        "BEIR-VIS": 21.6638
+      },
+      "tot": {
+        "NORT-POR": 96.4706,
+        "CENT-COI": 95.6063,
+        "LISB-TEJ": 110.8741,
+        "ALEN-EVO": 57.3785,
+        "ALGA-FAR": 99.1524,
+        "BEIR-VIS": 71.432
+      }
+    },
+    "rigorous": {
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_2_RESPONSE",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_2_RESPONSE",
+        "BEIR-VIS": "STAGE_1_MONITORING"
+      },
+      "s1": {
+        "NORT-POR": 46.7885,
+        "CENT-COI": 41.6942,
+        "LISB-TEJ": 58.4727,
+        "ALEN-EVO": 20.9933,
+        "ALGA-FAR": 27.2391,
+        "BEIR-VIS": 25.125
+      },
+      "s2": {
+        "NORT-POR": 46.7901,
+        "CENT-COI": 49.2667,
+        "LISB-TEJ": 46.9753,
+        "ALEN-EVO": 40.1449,
+        "ALGA-FAR": 44.7436,
+        "BEIR-VIS": 39.5833
+      },
+      "s3": {
+        "NORT-POR": 20.0067,
+        "CENT-COI": 19.732,
+        "LISB-TEJ": 24.9894,
+        "ALEN-EVO": 11.3078,
+        "ALGA-FAR": 31.7257,
+        "BEIR-VIS": 21.7111
+      },
+      "tot": {
+        "NORT-POR": 113.5853,
+        "CENT-COI": 110.6929,
+        "LISB-TEJ": 130.4374,
+        "ALEN-EVO": 72.4461,
+        "ALGA-FAR": 103.7084,
+        "BEIR-VIS": 86.4194
+      }
+    },
+    "ofs_S1": {
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_2_RESPONSE",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "s1": {
+        "NORT-POR": 44.7811,
+        "CENT-COI": 37.7218,
+        "LISB-TEJ": 28.8334,
+        "ALEN-EVO": 17.1984,
+        "ALGA-FAR": 25.1105,
+        "BEIR-VIS": 23.7792
+      },
+      "s2": {
+        "NORT-POR": 34.1358,
+        "CENT-COI": 37.6667,
+        "LISB-TEJ": 32.037,
+        "ALEN-EVO": 27.971,
+        "ALGA-FAR": 19.3183,
+        "BEIR-VIS": 29.4444
+      },
+      "s3": {
+        "NORT-POR": 31.9472,
+        "CENT-COI": 36.8827,
+        "LISB-TEJ": 32.6035,
+        "ALEN-EVO": 38.109,
+        "ALGA-FAR": 35.9651,
+        "BEIR-VIS": 58.1822
+      },
+      "tot": {
+        "NORT-POR": 110.8641,
+        "CENT-COI": 112.2712,
+        "LISB-TEJ": 93.474,
+        "ALEN-EVO": 83.2785,
+        "ALGA-FAR": 80.394,
+        "BEIR-VIS": 111.4058
+      }
+    },
+    "ofs_S2": {
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_2_RESPONSE",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "s1": {
+        "NORT-POR": 43.6082,
+        "CENT-COI": 35.3986,
+        "LISB-TEJ": 11.6533,
+        "ALEN-EVO": 15.002,
+        "ALGA-FAR": 23.8678,
+        "BEIR-VIS": 22.9989
+      },
+      "s2": {
+        "NORT-POR": 34.1358,
+        "CENT-COI": 37.6667,
+        "LISB-TEJ": 32.037,
+        "ALEN-EVO": 27.971,
+        "ALGA-FAR": 30.893,
+        "BEIR-VIS": 29.4444
+      },
+      "s3": {
+        "NORT-POR": 31.9472,
+        "CENT-COI": 36.8827,
+        "LISB-TEJ": 32.6035,
+        "ALEN-EVO": 38.109,
+        "ALGA-FAR": 35.9651,
+        "BEIR-VIS": 58.1822
+      },
+      "tot": {
+        "NORT-POR": 109.6913,
+        "CENT-COI": 109.9479,
+        "LISB-TEJ": 76.2938,
+        "ALEN-EVO": 81.082,
+        "ALGA-FAR": 90.7259,
+        "BEIR-VIS": 110.6255
+      }
+    },
+    "ofs_S3": {
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_1_MONITORING"
+      },
+      "s1": {
+        "NORT-POR": 43.6082,
+        "CENT-COI": 35.3986,
+        "LISB-TEJ": 11.6533,
+        "ALEN-EVO": 15.002,
+        "ALGA-FAR": 23.8678,
+        "BEIR-VIS": 22.9989
+      },
+      "s2": {
+        "NORT-POR": 34.1358,
+        "CENT-COI": 37.6667,
+        "LISB-TEJ": 32.037,
+        "ALEN-EVO": 27.971,
+        "ALGA-FAR": 19.3183,
+        "BEIR-VIS": 29.4444
+      },
+      "s3": {
+        "NORT-POR": 23.3827,
+        "CENT-COI": 24.5811,
+        "LISB-TEJ": 27.1422,
+        "ALEN-EVO": 18.8855,
+        "ALGA-FAR": 32.9244,
+        "BEIR-VIS": 32.0227
+      },
+      "tot": {
+        "NORT-POR": 101.1267,
+        "CENT-COI": 97.6463,
+        "LISB-TEJ": 70.8325,
+        "ALEN-EVO": 61.8585,
+        "ALGA-FAR": 76.1105,
+        "BEIR-VIS": 84.4661
+      }
+    },
+    "over_S1": {
+      "tiers": {
+        "NORT-POR": "STAGE_1_MONITORING",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "s1": {
+        "NORT-POR": 22.6029,
+        "CENT-COI": 17.6646,
+        "LISB-TEJ": 24.3984,
+        "ALEN-EVO": 13.97,
+        "ALGA-FAR": 23.0374,
+        "BEIR-VIS": 19.4038
+      },
+      "s2": {
+        "NORT-POR": 34.1358,
+        "CENT-COI": 37.6667,
+        "LISB-TEJ": 32.037,
+        "ALEN-EVO": 27.971,
+        "ALGA-FAR": 19.3183,
+        "BEIR-VIS": 29.4444
+      },
+      "s3": {
+        "NORT-POR": 31.9472,
+        "CENT-COI": 36.8827,
+        "LISB-TEJ": 32.6035,
+        "ALEN-EVO": 38.109,
+        "ALGA-FAR": 35.9651,
+        "BEIR-VIS": 58.1822
+      },
+      "tot": {
+        "NORT-POR": 88.686,
+        "CENT-COI": 92.214,
+        "LISB-TEJ": 89.0389,
+        "ALEN-EVO": 80.05,
+        "ALGA-FAR": 78.3209,
+        "BEIR-VIS": 107.0304
+      }
+    },
+    "over_S2": {
+      "tiers": {
+        "NORT-POR": "STAGE_1_MONITORING",
+        "CENT-COI": "STAGE_1_MONITORING",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "s1": {
+        "NORT-POR": 43.6082,
+        "CENT-COI": 35.3986,
+        "LISB-TEJ": 11.6533,
+        "ALEN-EVO": 15.002,
+        "ALGA-FAR": 23.8678,
+        "BEIR-VIS": 22.9989
+      },
+      "s2": {
+        "NORT-POR": 14.3164,
+        "CENT-COI": 15.0741,
+        "LISB-TEJ": 14.373,
+        "ALEN-EVO": 12.2831,
+        "ALGA-FAR": 13.6902,
+        "BEIR-VIS": 12.1113
+      },
+      "s3": {
+        "NORT-POR": 31.9472,
+        "CENT-COI": 36.8827,
+        "LISB-TEJ": 32.6035,
+        "ALEN-EVO": 38.109,
+        "ALGA-FAR": 35.9651,
+        "BEIR-VIS": 58.1822
+      },
+      "tot": {
+        "NORT-POR": 89.8718,
+        "CENT-COI": 87.3554,
+        "LISB-TEJ": 58.6298,
+        "ALEN-EVO": 65.3942,
+        "ALGA-FAR": 73.5232,
+        "BEIR-VIS": 93.2924
+      }
+    },
+    "over_S3": {
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_2_RESPONSE",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "s1": {
+        "NORT-POR": 43.6082,
+        "CENT-COI": 35.3986,
+        "LISB-TEJ": 11.6533,
+        "ALEN-EVO": 15.002,
+        "ALGA-FAR": 23.8678,
+        "BEIR-VIS": 22.9989
+      },
+      "s2": {
+        "NORT-POR": 34.1358,
+        "CENT-COI": 37.6667,
+        "LISB-TEJ": 32.037,
+        "ALEN-EVO": 27.971,
+        "ALGA-FAR": 19.3183,
+        "BEIR-VIS": 29.4444
+      },
+      "s3": {
+        "NORT-POR": 44.3416,
+        "CENT-COI": 54.6852,
+        "LISB-TEJ": 40.507,
+        "ALEN-EVO": 65.9288,
+        "ALGA-FAR": 40.3657,
+        "BEIR-VIS": 96.0394
+      },
+      "tot": {
+        "NORT-POR": 122.0856,
+        "CENT-COI": 127.7505,
+        "LISB-TEJ": 84.1973,
+        "ALEN-EVO": 108.9018,
+        "ALGA-FAR": 83.5518,
+        "BEIR-VIS": 148.4828
+      }
+    },
+    "cutoff": {
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_2_RESPONSE",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_2_RESPONSE",
+        "BEIR-VIS": "STAGE_1_MONITORING"
+      },
+      "s1": {
+        "NORT-POR": 46.7885,
+        "CENT-COI": 41.6942,
+        "LISB-TEJ": 58.4727,
+        "ALEN-EVO": 20.9933,
+        "ALGA-FAR": 27.2391,
+        "BEIR-VIS": 25.125
+      },
+      "s2": {
+        "NORT-POR": 46.7901,
+        "CENT-COI": 49.2667,
+        "LISB-TEJ": 46.9753,
+        "ALEN-EVO": 40.1449,
+        "ALGA-FAR": 44.7436,
+        "BEIR-VIS": 39.5833
+      },
+      "s3": {
+        "NORT-POR": 20.0067,
+        "CENT-COI": 19.732,
+        "LISB-TEJ": 24.9894,
+        "ALEN-EVO": 11.3078,
+        "ALGA-FAR": 31.7257,
+        "BEIR-VIS": 21.7111
+      },
+      "tot": {
+        "NORT-POR": 113.5853,
+        "CENT-COI": 110.6929,
+        "LISB-TEJ": 130.4374,
+        "ALEN-EVO": 72.4461,
+        "ALGA-FAR": 103.7084,
+        "BEIR-VIS": 86.4194
+      }
+    },
+    "cutoff_pool_all": {
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_1_MONITORING"
+      },
+      "s1": {
+        "NORT-POR": 44.7811,
+        "CENT-COI": 37.7218,
+        "LISB-TEJ": 28.8334,
+        "ALEN-EVO": 17.1984,
+        "ALGA-FAR": 25.1105,
+        "BEIR-VIS": 23.7792
+      },
+      "s2": {
+        "NORT-POR": 34.1358,
+        "CENT-COI": 37.6667,
+        "LISB-TEJ": 32.037,
+        "ALEN-EVO": 27.971,
+        "ALGA-FAR": 30.893,
+        "BEIR-VIS": 29.4444
+      },
+      "s3": {
+        "NORT-POR": 23.3827,
+        "CENT-COI": 24.5811,
+        "LISB-TEJ": 27.1422,
+        "ALEN-EVO": 18.8855,
+        "ALGA-FAR": 32.9244,
+        "BEIR-VIS": 32.0227
+      },
+      "tot": {
+        "NORT-POR": 102.2996,
+        "CENT-COI": 99.9696,
+        "LISB-TEJ": 88.0127,
+        "ALEN-EVO": 64.055,
+        "ALGA-FAR": 88.9279,
+        "BEIR-VIS": 85.2464
+      }
+    },
+    "generous": {
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_2_RESPONSE",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_2_RESPONSE",
+        "BEIR-VIS": "STAGE_1_MONITORING"
+      },
+      "s1": {
+        "NORT-POR": 45.8341,
+        "CENT-COI": 39.8071,
+        "LISB-TEJ": 44.2209,
+        "ALEN-EVO": 19.1729,
+        "ALGA-FAR": 26.2282,
+        "BEIR-VIS": 24.4805
+      },
+      "s2": {
+        "NORT-POR": 31.0247,
+        "CENT-COI": 35.24,
+        "LISB-TEJ": 29.0123,
+        "ALEN-EVO": 25.9928,
+        "ALGA-FAR": 33.9301,
+        "BEIR-VIS": 26.0903
+      },
+      "s3": {
+        "NORT-POR": 23.578,
+        "CENT-COI": 24.8617,
+        "LISB-TEJ": 27.2668,
+        "ALEN-EVO": 19.3239,
+        "ALGA-FAR": 32.9937,
+        "BEIR-VIS": 32.6193
+      },
+      "tot": {
+        "NORT-POR": 100.4368,
+        "CENT-COI": 99.9088,
+        "LISB-TEJ": 100.5,
+        "ALEN-EVO": 64.4896,
+        "ALGA-FAR": 93.1521,
+        "BEIR-VIS": 83.1901
+      }
+    },
+    "hedge": {
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_2_RESPONSE",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_2_RESPONSE",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "s1": {
+        "NORT-POR": 45.1983,
+        "CENT-COI": 38.5464,
+        "LISB-TEJ": 35.063,
+        "ALEN-EVO": 17.9977,
+        "ALGA-FAR": 25.5534,
+        "BEIR-VIS": 24.0619
+      },
+      "s2": {
+        "NORT-POR": 40.463,
+        "CENT-COI": 43.4667,
+        "LISB-TEJ": 39.5062,
+        "ALEN-EVO": 34.058,
+        "ALGA-FAR": 32.031,
+        "BEIR-VIS": 34.5139
+      },
+      "s3": {
+        "NORT-POR": 25.977,
+        "CENT-COI": 28.3074,
+        "LISB-TEJ": 28.7965,
+        "ALEN-EVO": 24.7084,
+        "ALGA-FAR": 33.8454,
+        "BEIR-VIS": 39.9466
+      },
+      "tot": {
+        "NORT-POR": 111.6383,
+        "CENT-COI": 110.3204,
+        "LISB-TEJ": 103.3656,
+        "ALEN-EVO": 76.7641,
+        "ALGA-FAR": 91.4298,
+        "BEIR-VIS": 98.5224
+      }
+    }
+  },
+  "lattice": {
+    "none": {
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "tot": {
+        "NORT-POR": 109.691,
+        "CENT-COI": 109.948,
+        "LISB-TEJ": 76.294,
+        "ALEN-EVO": 81.082,
+        "ALGA-FAR": 79.151,
+        "BEIR-VIS": 110.625
+      }
+    },
+    "S3": {
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_1_MONITORING"
+      },
+      "tot": {
+        "NORT-POR": 97.751,
+        "CENT-COI": 92.797,
+        "LISB-TEJ": 68.68,
+        "ALEN-EVO": 54.281,
+        "ALGA-FAR": 74.912,
+        "BEIR-VIS": 74.154
+      }
+    },
+    "S2": {
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_2_RESPONSE",
+        "ALEN-EVO": "STAGE_2_RESPONSE",
+        "ALGA-FAR": "STAGE_2_RESPONSE",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "tot": {
+        "NORT-POR": 122.346,
+        "CENT-COI": 121.548,
+        "LISB-TEJ": 91.232,
+        "ALEN-EVO": 93.256,
+        "ALGA-FAR": 104.577,
+        "BEIR-VIS": 120.764
+      }
+    },
+    "S2+S3": {
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_2_RESPONSE",
+        "BEIR-VIS": "STAGE_1_MONITORING"
+      },
+      "tot": {
+        "NORT-POR": 110.405,
+        "CENT-COI": 104.397,
+        "LISB-TEJ": 83.618,
+        "ALEN-EVO": 66.455,
+        "ALGA-FAR": 100.337,
+        "BEIR-VIS": 84.293
+      }
+    },
+    "S1": {
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_2_RESPONSE",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "tot": {
+        "NORT-POR": 112.872,
+        "CENT-COI": 116.244,
+        "LISB-TEJ": 123.113,
+        "ALEN-EVO": 87.073,
+        "ALGA-FAR": 82.522,
+        "BEIR-VIS": 112.752
+      }
+    },
+    "S1+S3": {
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_2_RESPONSE",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_1_MONITORING"
+      },
+      "tot": {
+        "NORT-POR": 100.931,
+        "CENT-COI": 99.093,
+        "LISB-TEJ": 115.499,
+        "ALEN-EVO": 60.272,
+        "ALGA-FAR": 78.283,
+        "BEIR-VIS": 76.28
+      }
+    },
+    "S1+S2": {
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_2_RESPONSE",
+        "ALEN-EVO": "STAGE_2_RESPONSE",
+        "ALGA-FAR": "STAGE_2_RESPONSE",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      },
+      "tot": {
+        "NORT-POR": 125.526,
+        "CENT-COI": 127.844,
+        "LISB-TEJ": 138.052,
+        "ALEN-EVO": 99.247,
+        "ALGA-FAR": 107.948,
+        "BEIR-VIS": 122.89
+      }
+    },
+    "S1+S2+S3": {
+      "tiers": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_2_RESPONSE",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_2_RESPONSE",
+        "BEIR-VIS": "STAGE_1_MONITORING"
+      },
+      "tot": {
+        "NORT-POR": 113.585,
+        "CENT-COI": 110.693,
+        "LISB-TEJ": 130.437,
+        "ALEN-EVO": 72.446,
+        "ALGA-FAR": 103.708,
+        "BEIR-VIS": 86.419
+      }
+    }
+  },
+  "cartesian": {
+    "n_combos": 3375,
+    "n_flips": 0,
+    "min_margin": 5.901
+  },
+  "perturbations": [
+    {
+      "name": "threshold_86",
+      "same_call": true,
+      "answer": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      }
+    },
+    {
+      "name": "threshold_94",
+      "same_call": true,
+      "answer": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      }
+    },
+    {
+      "name": "s1_scale_095",
+      "same_call": true,
+      "answer": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      }
+    },
+    {
+      "name": "s1_scale_105",
+      "same_call": true,
+      "answer": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      }
+    },
+    {
+      "name": "s2_scale_095",
+      "same_call": true,
+      "answer": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      }
+    },
+    {
+      "name": "s2_scale_105",
+      "same_call": true,
+      "answer": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      }
+    },
+    {
+      "name": "s3_scale_095",
+      "same_call": true,
+      "answer": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      }
+    },
+    {
+      "name": "s3_scale_105",
+      "same_call": true,
+      "answer": {
+        "NORT-POR": "STAGE_2_RESPONSE",
+        "CENT-COI": "STAGE_2_RESPONSE",
+        "LISB-TEJ": "STAGE_1_MONITORING",
+        "ALEN-EVO": "STAGE_1_MONITORING",
+        "ALGA-FAR": "STAGE_1_MONITORING",
+        "BEIR-VIS": "STAGE_2_RESPONSE"
+      }
+    }
   ],
-  "INVE-02": [
-   77.52,
-   81.39
-  ],
-  "OAMA-04": [
-   72.88,
-   78.19
-  ],
-  "QUEE-03": [
-   104.27,
-   109.69
-  ]
- },
- "catchment_incidence_2027": {
-  "CLUT-05": 108.52,
-  "DUNE-01": 76.93,
-  "FIOR-07": 107.86,
-  "GORE-06": 42.0,
-  "INVE-02": 79.82,
-  "OAMA-04": 75.87,
-  "QUEE-03": 107.62
- },
- "catchment_rows": [
-  {
-   "band_high": 109.76,
-   "band_low": 106.29,
-   "catchment_id": "CLUT-05",
-   "catchment_name": "Clutha & Balclutha Valley",
-   "clinical_incidence_2027": 19.29,
-   "cutoff_incidence": 54.62,
-   "direct_incidence": 41.11,
-   "generous_incidence": 120.35,
-   "hedge_incidence": 64.7,
-   "intervention_tier": "Outbreak Alert",
-   "over_all_incidence": 130.03,
-   "pop_k": 19.0,
-   "pop_weight": 0.061093,
-   "rigorous_incidence": 73.91,
-   "serology_incidence_2027": 67.58,
-   "serology_lab": "LAB_ALPINE",
-   "total_incidence_2027": 108.52,
-   "wastewater_incidence_2027": 21.65,
-   "wastewater_plant": "WWTP-BALCLUTHA",
-   "weekly_cases_2027": 20.6
-  },
-  {
-   "band_high": 110.89,
-   "band_low": 104.44,
-   "catchment_id": "FIOR-07",
-   "catchment_name": "Fiordland & Western Southland",
-   "clinical_incidence_2027": 23.67,
-   "cutoff_incidence": 54.59,
-   "direct_incidence": 48.77,
-   "generous_incidence": 216.13,
-   "hedge_incidence": 69.45,
-   "intervention_tier": "Outbreak Alert",
-   "over_all_incidence": 304.71,
-   "pop_k": 11.0,
-   "pop_weight": 0.03537,
-   "rigorous_incidence": 87.22,
-   "serology_incidence_2027": 11.24,
-   "serology_lab": "LAB_SOUTH",
-   "total_incidence_2027": 107.86,
-   "wastewater_incidence_2027": 72.94,
-   "wastewater_plant": "WWTP-TEANAU",
-   "weekly_cases_2027": 11.9
-  },
-  {
-   "band_high": 109.69,
-   "band_low": 104.27,
-   "catchment_id": "QUEE-03",
-   "catchment_name": "Queenstown-Lakes & Wakatipu",
-   "clinical_incidence_2027": 78.84,
-   "cutoff_incidence": 84.34,
-   "direct_incidence": 72.66,
-   "generous_incidence": 131.94,
-   "hedge_incidence": 84.9,
-   "intervention_tier": "Outbreak Alert",
-   "over_all_incidence": 151.84,
-   "pop_k": 52.0,
-   "pop_weight": 0.167203,
-   "rigorous_incidence": 90.07,
-   "serology_incidence_2027": 9.08,
-   "serology_lab": "LAB_NORTH",
-   "total_incidence_2027": 107.62,
-   "wastewater_incidence_2027": 19.7,
-   "wastewater_plant": "WWTP-SHOTOVER",
-   "weekly_cases_2027": 56.0
-  },
-  {
-   "band_high": 81.39,
-   "band_low": 77.52,
-   "catchment_id": "INVE-02",
-   "catchment_name": "Invercargill & Bluff Basin",
-   "clinical_incidence_2027": 39.2,
-   "cutoff_incidence": 58.06,
-   "direct_incidence": 48.91,
-   "generous_incidence": 111.6,
-   "hedge_incidence": 59.73,
-   "intervention_tier": "Elevated Watch",
-   "over_all_incidence": 137.6,
-   "pop_k": 58.0,
-   "pop_weight": 0.186495,
-   "rigorous_incidence": 69.8,
-   "serology_incidence_2027": 13.44,
-   "serology_lab": "LAB_SOUTH",
-   "total_incidence_2027": 79.82,
-   "wastewater_incidence_2027": 27.18,
-   "wastewater_plant": "WWTP-CLIFTON",
-   "weekly_cases_2027": 46.3
-  },
-  {
-   "band_high": 78.42,
-   "band_low": 74.64,
-   "catchment_id": "DUNE-01",
-   "catchment_name": "Dunedin Metropolitan & Peninsula",
-   "clinical_incidence_2027": 35.55,
-   "cutoff_incidence": 82.71,
-   "direct_incidence": 69.51,
-   "generous_incidence": 120.71,
-   "hedge_incidence": 72.11,
-   "intervention_tier": "Elevated Watch",
-   "over_all_incidence": 156.53,
-   "pop_k": 134.0,
-   "pop_weight": 0.430868,
-   "rigorous_incidence": 83.96,
-   "serology_incidence_2027": 13.3,
-   "serology_lab": "LAB_NORTH",
-   "total_incidence_2027": 76.93,
-   "wastewater_incidence_2027": 28.08,
-   "wastewater_plant": "WWTP-TAHUNA",
-   "weekly_cases_2027": 103.1
-  },
-  {
-   "band_high": 78.19,
-   "band_low": 72.88,
-   "catchment_id": "OAMA-04",
-   "catchment_name": "Waitaki & Oamaru Coastal",
-   "clinical_incidence_2027": 32.26,
-   "cutoff_incidence": 46.16,
-   "direct_incidence": 43.74,
-   "generous_incidence": 95.64,
-   "hedge_incidence": 54.99,
-   "intervention_tier": "Elevated Watch",
-   "over_all_incidence": 111.82,
-   "pop_k": 24.0,
-   "pop_weight": 0.07717,
-   "rigorous_incidence": 64.16,
-   "serology_incidence_2027": 18.16,
-   "serology_lab": "LAB_ALPINE",
-   "total_incidence_2027": 75.87,
-   "wastewater_incidence_2027": 25.46,
-   "wastewater_plant": "WWTP-OAMARU",
-   "weekly_cases_2027": 18.2
-  },
-  {
-   "band_high": 43.2,
-   "band_low": 40.24,
-   "catchment_id": "GORE-06",
-   "catchment_name": "Gore & Eastern Southland",
-   "clinical_incidence_2027": 15.64,
-   "cutoff_incidence": 22.98,
-   "direct_incidence": 22.9,
-   "generous_incidence": 53.94,
-   "hedge_incidence": 29.58,
-   "intervention_tier": "Baseline",
-   "over_all_incidence": 63.71,
-   "pop_k": 13.0,
-   "pop_weight": 0.041801,
-   "rigorous_incidence": 33.79,
-   "serology_incidence_2027": 11.08,
-   "serology_lab": "LAB_ALPINE",
-   "total_incidence_2027": 42.0,
-   "wastewater_incidence_2027": 15.28,
-   "wastewater_plant": "WWTP-MATAURA",
-   "weekly_cases_2027": 5.5
-  }
- ],
- "catchments": [
-  "DUNE-01",
-  "INVE-02",
-  "QUEE-03",
-  "OAMA-04",
-  "CLUT-05",
-  "GORE-06",
-  "FIOR-07"
- ],
- "falsification": {
-  "cutoff": {
-   "composite": 10.824,
-   "f1_pp": 5.536,
-   "f2_pct": 22.831,
-   "f3_iu100": 39.29
-  },
-  "direct": {
-   "composite": 14.767,
-   "f1_pp": 9.012,
-   "f2_pct": 31.569,
-   "f3_iu100": 37.534
-  },
-  "golden": {
-   "composite": 1.0,
-   "f1_pp": 0.35,
-   "f2_pct": 3.699,
-   "f3_iu100": 3.747
-  },
-  "over_all": {
-   "composite": 16.056,
-   "f1_pp": 5.451,
-   "f2_pct": 30.809,
-   "f3_iu100": 90.916
-  },
-  "rigorous": {
-   "composite": 6.197,
-   "f1_pp": 3.948,
-   "f2_pct": 9.686,
-   "f3_iu100": 17.591
-  }
- },
- "forcing": [
-  {
-   "answer": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "holds": true,
-   "input": "S1_clinical_-15pct",
-   "regional_mean": 77.93
-  },
-  {
-   "answer": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "holds": true,
-   "input": "S1_clinical_+15pct",
-   "regional_mean": 90.23
-  },
-  {
-   "answer": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "holds": true,
-   "input": "S2_wastewater_-15pct",
-   "regional_mean": 80.04
-  },
-  {
-   "answer": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "holds": true,
-   "input": "S2_wastewater_+15pct",
-   "regional_mean": 88.12
-  },
-  {
-   "answer": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "holds": true,
-   "input": "S3_serology_-15pct",
-   "regional_mean": 81.66
-  },
-  {
-   "answer": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "holds": true,
-   "input": "S3_serology_+15pct",
-   "regional_mean": 86.5
-  }
- ],
- "organisation": "Otago & Southland Public Health Directorate",
- "pack_stats": {
-  "aliquot_readings": 108,
-  "aliquot_standards": 36,
-  "final_serology_rows": 12600,
-  "final_swab_rows": 29400,
-  "interim_serology_rows": 567,
-  "interim_swab_rows": 1331,
-  "legacy_swab_rows": 9839,
-  "total_pop_k": 311.0,
-  "tripartite_rows": 4500,
-  "wastewater_converted_rows": 360,
-  "wastewater_rows": 1260
- },
- "r1_final_swab_rows": 29400,
- "r5_fal_composite": 1.0,
- "r7_regional_subtotals": {
-  "alert_mean_incidence": 108.0,
-  "alert_weekly_cases": 88.4,
-  "regional_mean_incidence": 84.08,
-  "weekly_community_cases": 261.5
- },
- "r8_tier_call": [
-  "CLUT-05: Outbreak Alert",
-  "DUNE-01: Elevated Watch",
-  "FIOR-07: Outbreak Alert",
-  "GORE-06: Baseline",
-  "INVE-02: Elevated Watch",
-  "OAMA-04: Elevated Watch",
-  "QUEE-03: Outbreak Alert"
- ],
- "regional_band": [
-  81.88,
-  85.28
- ],
- "regional_mean_incidence": 84.08,
- "routes": {
-  "S1_S2_lost": {
-   "alert_mean": 97.16,
-   "alert_weekly_cases": 77.4,
-   "c1": 42.46,
-   "c2": 23.73,
-   "c3": 16.15,
-   "members": {
-    "CLUT-05": 111.04,
-    "DUNE-01": 82.27,
-    "FIOR-07": 91.66,
-    "GORE-06": 43.07,
-    "INVE-02": 75.76,
-    "OAMA-04": 78.89,
-    "QUEE-03": 88.79
-   },
-   "regional_mean": 82.34,
-   "tier_call": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Elevated Watch",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Elevated Watch"
-   ],
-   "weekly_cases": 256.1
-  },
-  "S1_S3_lost": {
-   "alert_mean": 91.63,
-   "alert_weekly_cases": 73.6,
-   "c1": 42.46,
-   "c2": 26.96,
-   "c3": 12.03,
-   "members": {
-    "CLUT-05": 75.31,
-    "DUNE-01": 86.82,
-    "FIOR-07": 108.42,
-    "GORE-06": 35.98,
-    "INVE-02": 73.43,
-    "OAMA-04": 66.98,
-    "QUEE-03": 91.15
-   },
-   "regional_mean": 81.45,
-   "tier_call": [
-    "CLUT-05: Elevated Watch",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Elevated Watch"
-   ],
-   "weekly_cases": 253.3
-  },
-  "S1_lost": {
-   "alert_mean": 105.06,
-   "alert_weekly_cases": 80.5,
-   "c1": 42.46,
-   "c2": 26.96,
-   "c3": 16.15,
-   "members": {
-    "CLUT-05": 112.44,
-    "DUNE-01": 85.13,
-    "FIOR-07": 112.86,
-    "GORE-06": 45.26,
-    "INVE-02": 79.39,
-    "OAMA-04": 81.71,
-    "QUEE-03": 89.87
-   },
-   "regional_mean": 85.57,
-   "tier_call": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Elevated Watch"
-   ],
-   "weekly_cases": 266.1
-  },
-  "S2_S3_lost": {
-   "alert_mean": 86.67,
-   "alert_weekly_cases": 78.4,
-   "c1": 40.97,
-   "c2": 23.73,
-   "c3": 12.03,
-   "members": {
-    "CLUT-05": 69.99,
-    "DUNE-01": 75.76,
-    "FIOR-07": 82.22,
-    "GORE-06": 30.52,
-    "INVE-02": 70.22,
-    "OAMA-04": 58.31,
-    "QUEE-03": 107.81
-   },
-   "regional_mean": 76.72,
-   "tier_call": [
-    "CLUT-05: Elevated Watch",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Elevated Watch",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Baseline",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "weekly_cases": 238.6
-  },
-  "S2_lost": {
-   "alert_mean": 100.1,
-   "alert_weekly_cases": 85.3,
-   "c1": 40.97,
-   "c2": 23.73,
-   "c3": 16.15,
-   "members": {
-    "CLUT-05": 107.12,
-    "DUNE-01": 74.07,
-    "FIOR-07": 86.65,
-    "GORE-06": 39.8,
-    "INVE-02": 76.18,
-    "OAMA-04": 73.05,
-    "QUEE-03": 106.53
-   },
-   "regional_mean": 80.84,
-   "tier_call": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Elevated Watch",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "weekly_cases": 251.4
-  },
-  "S3_lost": {
-   "alert_mean": 94.57,
-   "alert_weekly_cases": 81.6,
-   "c1": 40.97,
-   "c2": 26.96,
-   "c3": 12.03,
-   "members": {
-    "CLUT-05": 71.39,
-    "DUNE-01": 78.62,
-    "FIOR-07": 103.42,
-    "GORE-06": 32.72,
-    "INVE-02": 73.86,
-    "OAMA-04": 61.14,
-    "QUEE-03": 108.9
-   },
-   "regional_mean": 79.96,
-   "tier_call": [
-    "CLUT-05: Elevated Watch",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "weekly_cases": 248.7
-  },
-  "cutoff": {
-   "alert_mean": 64.51,
-   "alert_weekly_cases": 60.2,
-   "c1": 30.29,
-   "c2": 18.02,
-   "c3": 22.05,
-   "members": {
-    "CLUT-05": 54.62,
-    "DUNE-01": 82.71,
-    "FIOR-07": 54.59,
-    "GORE-06": 22.98,
-    "INVE-02": 58.06,
-    "OAMA-04": 46.16,
-    "QUEE-03": 84.34
-   },
-   "regional_mean": 70.36,
-   "tier_call": [
-    "CLUT-05: Baseline",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Baseline",
-    "GORE-06: Baseline",
-    "INVE-02: Baseline",
-    "OAMA-04: Baseline",
-    "QUEE-03: Elevated Watch"
-   ],
-   "weekly_cases": 218.8
-  },
-  "direct": {
-   "alert_mean": 54.18,
-   "alert_weekly_cases": 51.0,
-   "c1": 28.85,
-   "c2": 18.29,
-   "c3": 12.65,
-   "members": {
-    "CLUT-05": 41.11,
-    "DUNE-01": 69.51,
-    "FIOR-07": 48.77,
-    "GORE-06": 22.9,
-    "INVE-02": 48.91,
-    "OAMA-04": 43.74,
-    "QUEE-03": 72.66
-   },
-   "regional_mean": 59.79,
-   "tier_call": [
-    "CLUT-05: Baseline",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Baseline",
-    "GORE-06: Baseline",
-    "INVE-02: Baseline",
-    "OAMA-04: Baseline",
-    "QUEE-03: Elevated Watch"
-   ],
-   "weekly_cases": 185.9
-  },
-  "generous": {
-   "alert_mean": 156.14,
-   "alert_weekly_cases": 115.2,
-   "c1": 47.81,
-   "c2": 40.6,
-   "c3": 31.1,
-   "members": {
-    "CLUT-05": 120.35,
-    "DUNE-01": 120.71,
-    "FIOR-07": 216.13,
-    "GORE-06": 53.94,
-    "INVE-02": 111.6,
-    "OAMA-04": 95.64,
-    "QUEE-03": 131.94
-   },
-   "regional_mean": 119.51,
-   "tier_call": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Outbreak Alert",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Outbreak Alert",
-    "OAMA-04: Outbreak Alert",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "weekly_cases": 371.7
-  },
-  "golden": {
-   "alert_mean": 108.0,
-   "alert_weekly_cases": 88.4,
-   "c1": 40.97,
-   "c2": 26.96,
-   "c3": 16.15,
-   "members": {
-    "CLUT-05": 108.52,
-    "DUNE-01": 76.93,
-    "FIOR-07": 107.86,
-    "GORE-06": 42.0,
-    "INVE-02": 79.82,
-    "OAMA-04": 75.87,
-    "QUEE-03": 107.62
-   },
-   "regional_mean": 84.08,
-   "tier_call": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "weekly_cases": 261.5
-  },
-  "hedge": {
-   "alert_mean": 73.02,
-   "alert_weekly_cases": 64.1,
-   "c1": 33.09,
-   "c2": 21.32,
-   "c3": 13.87,
-   "members": {
-    "CLUT-05": 64.7,
-    "DUNE-01": 72.11,
-    "FIOR-07": 69.45,
-    "GORE-06": 29.58,
-    "INVE-02": 59.73,
-    "OAMA-04": 54.99,
-    "QUEE-03": 84.9
-   },
-   "regional_mean": 68.29,
-   "tier_call": [
-    "CLUT-05: Elevated Watch",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Elevated Watch",
-    "GORE-06: Baseline",
-    "INVE-02: Baseline",
-    "OAMA-04: Baseline",
-    "QUEE-03: Elevated Watch"
-   ],
-   "weekly_cases": 212.4
-  },
-  "ofs_S1": {
-   "alert_mean": 105.06,
-   "alert_weekly_cases": 80.5,
-   "c1": 42.46,
-   "c2": 26.96,
-   "c3": 16.15,
-   "members": {
-    "CLUT-05": 112.44,
-    "DUNE-01": 85.13,
-    "FIOR-07": 112.86,
-    "GORE-06": 45.26,
-    "INVE-02": 79.39,
-    "OAMA-04": 81.71,
-    "QUEE-03": 89.87
-   },
-   "regional_mean": 85.57,
-   "tier_call": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Elevated Watch"
-   ],
-   "weekly_cases": 266.1
-  },
-  "ofs_S2": {
-   "alert_mean": 100.1,
-   "alert_weekly_cases": 85.3,
-   "c1": 40.97,
-   "c2": 23.73,
-   "c3": 16.15,
-   "members": {
-    "CLUT-05": 107.12,
-    "DUNE-01": 74.07,
-    "FIOR-07": 86.65,
-    "GORE-06": 39.8,
-    "INVE-02": 76.18,
-    "OAMA-04": 73.05,
-    "QUEE-03": 106.53
-   },
-   "regional_mean": 80.84,
-   "tier_call": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Elevated Watch",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "weekly_cases": 251.4
-  },
-  "ofs_S3": {
-   "alert_mean": 94.57,
-   "alert_weekly_cases": 81.6,
-   "c1": 40.97,
-   "c2": 26.96,
-   "c3": 12.03,
-   "members": {
-    "CLUT-05": 71.39,
-    "DUNE-01": 78.62,
-    "FIOR-07": 103.42,
-    "GORE-06": 32.72,
-    "INVE-02": 73.86,
-    "OAMA-04": 61.14,
-    "QUEE-03": 108.9
-   },
-   "regional_mean": 79.96,
-   "tier_call": [
-    "CLUT-05: Elevated Watch",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "weekly_cases": 248.7
-  },
-  "over_S1": {
-   "alert_mean": 113.87,
-   "alert_weekly_cases": 90.8,
-   "c1": 53.4,
-   "c2": 26.96,
-   "c3": 16.15,
-   "members": {
-    "CLUT-05": 115.7,
-    "DUNE-01": 96.73,
-    "FIOR-07": 118.6,
-    "GORE-06": 47.77,
-    "INVE-02": 88.95,
-    "OAMA-04": 91.2,
-    "QUEE-03": 107.32
-   },
-   "regional_mean": 96.51,
-   "tier_call": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Outbreak Alert",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "weekly_cases": 300.1
-  },
-  "over_S2": {
-   "alert_mean": 171.36,
-   "alert_weekly_cases": 114.9,
-   "c1": 40.97,
-   "c2": 51.76,
-   "c3": 16.15,
-   "members": {
-    "CLUT-05": 121.7,
-    "DUNE-01": 98.43,
-    "FIOR-07": 273.75,
-    "GORE-06": 57.37,
-    "INVE-02": 105.86,
-    "OAMA-04": 95.54,
-    "QUEE-03": 118.65
-   },
-   "regional_mean": 108.88,
-   "tier_call": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Outbreak Alert",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Outbreak Alert",
-    "OAMA-04: Outbreak Alert",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "weekly_cases": 338.6
-  },
-  "over_S3": {
-   "alert_mean": 126.28,
-   "alert_weekly_cases": 108.3,
-   "c1": 40.97,
-   "c2": 26.96,
-   "c3": 43.34,
-   "members": {
-    "CLUT-05": 109.67,
-    "DUNE-01": 115.22,
-    "FIOR-07": 128.08,
-    "GORE-06": 42.56,
-    "INVE-02": 102.43,
-    "OAMA-04": 76.82,
-    "QUEE-03": 141.1
-   },
-   "regional_mean": 111.28,
-   "tier_call": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Outbreak Alert",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Outbreak Alert",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "weekly_cases": 346.1
-  },
-  "over_all": {
-   "alert_mean": 195.52,
-   "alert_weekly_cases": 137.2,
-   "c1": 53.4,
-   "c2": 51.76,
-   "c3": 43.34,
-   "members": {
-    "CLUT-05": 130.03,
-    "DUNE-01": 156.53,
-    "FIOR-07": 304.71,
-    "GORE-06": 63.71,
-    "INVE-02": 137.6,
-    "OAMA-04": 111.82,
-    "QUEE-03": 151.84
-   },
-   "regional_mean": 148.51,
-   "tier_call": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Outbreak Alert",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Elevated Watch",
-    "INVE-02: Outbreak Alert",
-    "OAMA-04: Outbreak Alert",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "weekly_cases": 461.9
-  },
-  "reflex": {
-   "alert_mean": 83.73,
-   "alert_weekly_cases": 70.5,
-   "c1": 42.46,
-   "c2": 23.73,
-   "c3": 12.03,
-   "members": {
-    "CLUT-05": 73.91,
-    "DUNE-01": 83.96,
-    "FIOR-07": 87.22,
-    "GORE-06": 33.79,
-    "INVE-02": 69.8,
-    "OAMA-04": 64.16,
-    "QUEE-03": 90.07
-   },
-   "regional_mean": 78.22,
-   "tier_call": [
-    "CLUT-05: Elevated Watch",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Elevated Watch",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Elevated Watch"
-   ],
-   "weekly_cases": 243.3
-  },
-  "rigorous": {
-   "alert_mean": 83.73,
-   "alert_weekly_cases": 70.5,
-   "c1": 42.46,
-   "c2": 23.73,
-   "c3": 12.03,
-   "members": {
-    "CLUT-05": 73.91,
-    "DUNE-01": 83.96,
-    "FIOR-07": 87.22,
-    "GORE-06": 33.79,
-    "INVE-02": 69.8,
-    "OAMA-04": 64.16,
-    "QUEE-03": 90.07
-   },
-   "regional_mean": 78.22,
-   "tier_call": [
-    "CLUT-05: Elevated Watch",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Elevated Watch",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Elevated Watch"
-   ],
-   "weekly_cases": 243.3
-  }
- },
- "s1_params": {
-  "p_hat": {
-   "CLUT-05": 0.15812984897852905,
-   "DUNE-01": 0.26933028272966847,
-   "FIOR-07": 0.1972786190457938,
-   "GORE-06": 0.15333106380552444,
-   "INVE-02": 0.3015019941555522,
-   "OAMA-04": 0.2560173694439608,
-   "QUEE-03": 0.48666549695229033
-  },
-  "se": [
-   0.39448653681407003,
-   0.784769663697398,
-   0.9139902005112315
-  ],
-  "sp": [
-   0.9324916419220376,
-   0.9846158072262,
-   0.9984186528276197
-  ]
- },
- "s2_params": {
-  "dec_k": 0.34301137563755646,
-  "gamma_dil": 1.4195911618690429,
-  "mu_k": 2.227650347925131
- },
- "s3_params": {
-  "a_hat": [
-   0.06882696449525147,
-   0.11854060662375775,
-   0.14590942213889452
-  ],
-  "b_hat": [
-   1.077030710711946,
-   0.7798246856062294,
-   0.5431262463173842
-  ]
- },
- "seed": 3033,
- "task": "ag_task3",
- "tier_call": [
-  "CLUT-05: Outbreak Alert",
-  "DUNE-01: Elevated Watch",
-  "FIOR-07: Outbreak Alert",
-  "GORE-06: Baseline",
-  "INVE-02: Elevated Watch",
-  "OAMA-04: Elevated Watch",
-  "QUEE-03: Outbreak Alert"
- ],
- "tier_groups": {
-  "alert": [
-   "CLUT-05",
-   "FIOR-07",
-   "QUEE-03"
-  ],
-  "baseline": [
-   "GORE-06"
-  ],
-  "watch": [
-   "INVE-02",
-   "DUNE-01",
-   "OAMA-04"
-  ]
- },
- "tier_lines": [
-  60.0,
-  95.0
- ],
- "variants": [
-  {
-   "alert_weekly_cases": 88.4,
-   "answer": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "c1": 40.99,
-   "c2": 26.96,
-   "c3": 16.15,
-   "members": {
-    "CLUT-05": 108.54,
-    "DUNE-01": 76.99,
-    "FIOR-07": 107.89,
-    "GORE-06": 42.01,
-    "INVE-02": 79.83,
-    "OAMA-04": 75.92,
-    "QUEE-03": 107.54
-   },
-   "name": "V01_S1_Dirichlet_05",
-   "regional_mean": 84.1,
-   "weekly_cases": 261.6
-  },
-  {
-   "alert_weekly_cases": 88.3,
-   "answer": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "c1": 41.05,
-   "c2": 26.96,
-   "c3": 16.15,
-   "members": {
-    "CLUT-05": 108.61,
-    "DUNE-01": 77.16,
-    "FIOR-07": 107.98,
-    "GORE-06": 42.06,
-    "INVE-02": 79.85,
-    "OAMA-04": 76.05,
-    "QUEE-03": 107.3
-   },
-   "name": "V02_S1_Dirichlet_20",
-   "regional_mean": 84.16,
-   "weekly_cases": 261.7
-  },
-  {
-   "alert_weekly_cases": 88.4,
-   "answer": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "c1": 40.97,
-   "c2": 26.96,
-   "c3": 16.15,
-   "members": {
-    "CLUT-05": 108.5,
-    "DUNE-01": 76.97,
-    "FIOR-07": 107.78,
-    "GORE-06": 42.0,
-    "INVE-02": 79.78,
-    "OAMA-04": 75.8,
-    "QUEE-03": 107.58
-   },
-   "name": "V03_S1_Weighted_RG",
-   "regional_mean": 84.08,
-   "weekly_cases": 261.5
-  },
-  {
-   "alert_weekly_cases": 88.1,
-   "answer": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "c1": 41.08,
-   "c2": 26.96,
-   "c3": 16.15,
-   "members": {
-    "CLUT-05": 108.8,
-    "DUNE-01": 77.29,
-    "FIOR-07": 108.16,
-    "GORE-06": 42.23,
-    "INVE-02": 79.95,
-    "OAMA-04": 76.21,
-    "QUEE-03": 106.8
-   },
-   "name": "V04_S1_Strata_LowHigh",
-   "regional_mean": 84.19,
-   "weekly_cases": 261.8
-  },
-  {
-   "alert_weekly_cases": 87.1,
-   "answer": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "c1": 39.78,
-   "c2": 26.96,
-   "c3": 16.15,
-   "members": {
-    "CLUT-05": 107.53,
-    "DUNE-01": 75.92,
-    "FIOR-07": 106.88,
-    "GORE-06": 41.21,
-    "INVE-02": 78.62,
-    "OAMA-04": 74.81,
-    "QUEE-03": 105.68
-   },
-   "name": "V05_S1_Strata_MidHigh",
-   "regional_mean": 82.89,
-   "weekly_cases": 257.8
-  },
-  {
-   "alert_weekly_cases": 88.5,
-   "answer": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "c1": 40.97,
-   "c2": 26.98,
-   "c3": 16.15,
-   "members": {
-    "CLUT-05": 108.52,
-    "DUNE-01": 76.94,
-    "FIOR-07": 108.0,
-    "GORE-06": 42.01,
-    "INVE-02": 79.84,
-    "OAMA-04": 75.89,
-    "QUEE-03": 107.62
-   },
-   "name": "V06_S2_Huber_Dilution",
-   "regional_mean": 84.1,
-   "weekly_cases": 261.5
-  },
-  {
-   "alert_weekly_cases": 88.5,
-   "answer": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "c1": 40.97,
-   "c2": 26.99,
-   "c3": 16.15,
-   "members": {
-    "CLUT-05": 108.53,
-    "DUNE-01": 76.95,
-    "FIOR-07": 108.09,
-    "GORE-06": 42.02,
-    "INVE-02": 79.85,
-    "OAMA-04": 75.9,
-    "QUEE-03": 107.63
-   },
-   "name": "V07_S2_Cauchy_Dilution",
-   "regional_mean": 84.11,
-   "weekly_cases": 261.6
-  },
-  {
-   "alert_weekly_cases": 88.5,
-   "answer": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "c1": 40.97,
-   "c2": 27.01,
-   "c3": 16.15,
-   "members": {
-    "CLUT-05": 108.57,
-    "DUNE-01": 76.93,
-    "FIOR-07": 107.91,
-    "GORE-06": 42.07,
-    "INVE-02": 79.84,
-    "OAMA-04": 75.92,
-    "QUEE-03": 107.78
-   },
-   "name": "V08_S2_Tikhonov_Low",
-   "regional_mean": 84.13,
-   "weekly_cases": 261.6
-  },
-  {
-   "alert_weekly_cases": 88.4,
-   "answer": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "c1": 40.97,
-   "c2": 27.0,
-   "c3": 16.15,
-   "members": {
-    "CLUT-05": 108.53,
-    "DUNE-01": 77.01,
-    "FIOR-07": 107.96,
-    "GORE-06": 42.01,
-    "INVE-02": 79.84,
-    "OAMA-04": 75.89,
-    "QUEE-03": 107.56
-   },
-   "name": "V09_S2_Tikhonov_High",
-   "regional_mean": 84.12,
-   "weekly_cases": 261.6
-  },
-  {
-   "alert_weekly_cases": 88.4,
-   "answer": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "c1": 40.97,
-   "c2": 26.89,
-   "c3": 16.15,
-   "members": {
-    "CLUT-05": 108.48,
-    "DUNE-01": 76.86,
-    "FIOR-07": 107.24,
-    "GORE-06": 41.94,
-    "INVE-02": 79.72,
-    "OAMA-04": 75.81,
-    "QUEE-03": 107.6
-   },
-   "name": "V10_S2_FirstDiff_Dil",
-   "regional_mean": 84.0,
-   "weekly_cases": 261.2
-  },
-  {
-   "alert_weekly_cases": 88.5,
-   "answer": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "c1": 40.97,
-   "c2": 27.22,
-   "c3": 16.15,
-   "members": {
-    "CLUT-05": 108.6,
-    "DUNE-01": 77.3,
-    "FIOR-07": 108.26,
-    "GORE-06": 42.06,
-    "INVE-02": 80.05,
-    "OAMA-04": 76.11,
-    "QUEE-03": 107.65
-   },
-   "name": "V11_S2_Gamma_Kernel",
-   "regional_mean": 84.33,
-   "weekly_cases": 262.3
-  },
-  {
-   "alert_weekly_cases": 88.4,
-   "answer": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "c1": 40.97,
-   "c2": 26.94,
-   "c3": 16.15,
-   "members": {
-    "CLUT-05": 108.52,
-    "DUNE-01": 76.9,
-    "FIOR-07": 107.81,
-    "GORE-06": 42.0,
-    "INVE-02": 79.8,
-    "OAMA-04": 75.84,
-    "QUEE-03": 107.61
-   },
-   "name": "V12_S2_Fixed_Kernel",
-   "regional_mean": 84.06,
-   "weekly_cases": 261.4
-  },
-  {
-   "alert_weekly_cases": 88.5,
-   "answer": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "c1": 40.97,
-   "c2": 26.96,
-   "c3": 16.16,
-   "members": {
-    "CLUT-05": 108.52,
-    "DUNE-01": 76.93,
-    "FIOR-07": 107.86,
-    "GORE-06": 42.0,
-    "INVE-02": 79.86,
-    "OAMA-04": 75.87,
-    "QUEE-03": 107.66
-   },
-   "name": "V13_S3_Huber_Affine",
-   "regional_mean": 84.09,
-   "weekly_cases": 261.5
-  },
-  {
-   "alert_weekly_cases": 88.4,
-   "answer": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "c1": 40.97,
-   "c2": 26.96,
-   "c3": 16.01,
-   "members": {
-    "CLUT-05": 108.52,
-    "DUNE-01": 76.55,
-    "FIOR-07": 108.09,
-    "GORE-06": 42.08,
-    "INVE-02": 80.06,
-    "OAMA-04": 75.91,
-    "QUEE-03": 107.42
-   },
-   "name": "V14_S3_Trimmed_Affine",
-   "regional_mean": 83.94,
-   "weekly_cases": 261.1
-  },
-  {
-   "alert_weekly_cases": 88.8,
-   "answer": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "c1": 40.97,
-   "c2": 26.96,
-   "c3": 16.23,
-   "members": {
-    "CLUT-05": 108.63,
-    "DUNE-01": 76.85,
-    "FIOR-07": 108.02,
-    "GORE-06": 42.19,
-    "INVE-02": 80.04,
-    "OAMA-04": 75.11,
-    "QUEE-03": 108.32
-   },
-   "name": "V15_S3_Normal_CDF",
-   "regional_mean": 84.17,
-   "weekly_cases": 261.8
-  },
-  {
-   "alert_weekly_cases": 88.5,
-   "answer": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "c1": 40.97,
-   "c2": 26.96,
-   "c3": 16.22,
-   "members": {
-    "CLUT-05": 108.52,
-    "DUNE-01": 77.05,
-    "FIOR-07": 107.82,
-    "GORE-06": 42.04,
-    "INVE-02": 79.82,
-    "OAMA-04": 75.91,
-    "QUEE-03": 107.74
-   },
-   "name": "V16_S3_Aliquot_Sub30",
-   "regional_mean": 84.16,
-   "weekly_cases": 261.7
-  },
-  {
-   "alert_weekly_cases": 88.4,
-   "answer": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "c1": 40.97,
-   "c2": 26.96,
-   "c3": 16.1,
-   "members": {
-    "CLUT-05": 108.46,
-    "DUNE-01": 76.89,
-    "FIOR-07": 107.82,
-    "GORE-06": 42.0,
-    "INVE-02": 79.82,
-    "OAMA-04": 75.65,
-    "QUEE-03": 107.58
-   },
-   "name": "V17_S3_Deming_Orthog",
-   "regional_mean": 84.03,
-   "weekly_cases": 261.3
-  },
-  {
-   "alert_weekly_cases": 88.3,
-   "answer": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "c1": 40.97,
-   "c2": 26.96,
-   "c3": 15.98,
-   "members": {
-    "CLUT-05": 108.05,
-    "DUNE-01": 76.89,
-    "FIOR-07": 107.78,
-    "GORE-06": 41.68,
-    "INVE-02": 79.65,
-    "OAMA-04": 75.13,
-    "QUEE-03": 107.54
-   },
-   "name": "V18_S3_Inverse_OLS",
-   "regional_mean": 83.92,
-   "weekly_cases": 261.0
-  },
-  {
-   "alert_weekly_cases": 88.3,
-   "answer": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "c1": 40.97,
-   "c2": 26.89,
-   "c3": 16.1,
-   "members": {
-    "CLUT-05": 108.42,
-    "DUNE-01": 76.87,
-    "FIOR-07": 107.13,
-    "GORE-06": 41.94,
-    "INVE-02": 79.68,
-    "OAMA-04": 75.52,
-    "QUEE-03": 107.51
-   },
-   "name": "V19_Joint_RG_Diff1_Dem",
-   "regional_mean": 83.95,
-   "weekly_cases": 261.1
-  },
-  {
-   "alert_weekly_cases": 88.6,
-   "answer": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "c1": 41.08,
-   "c2": 27.22,
-   "c3": 16.23,
-   "members": {
-    "CLUT-05": 109.0,
-    "DUNE-01": 77.59,
-    "FIOR-07": 108.73,
-    "GORE-06": 42.47,
-    "INVE-02": 80.4,
-    "OAMA-04": 75.69,
-    "QUEE-03": 107.53
-   },
-   "name": "V20_Joint_Sub_Gam_CDF",
-   "regional_mean": 84.53,
-   "weekly_cases": 262.9
-  },
-  {
-   "alert_weekly_cases": 88.2,
-   "answer": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "c1": 40.97,
-   "c2": 27.1,
-   "c3": 16.15,
-   "members": {
-    "CLUT-05": 108.67,
-    "DUNE-01": 77.2,
-    "FIOR-07": 106.94,
-    "GORE-06": 41.85,
-    "INVE-02": 79.94,
-    "OAMA-04": 76.92,
-    "QUEE-03": 107.3
-   },
-   "name": "V21_S2_PerPlant_Dil",
-   "regional_mean": 84.22,
-   "weekly_cases": 261.9
-  },
-  {
-   "alert_weekly_cases": 88.2,
-   "answer": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "c1": 40.97,
-   "c2": 26.71,
-   "c3": 16.15,
-   "members": {
-    "CLUT-05": 108.32,
-    "DUNE-01": 76.66,
-    "FIOR-07": 107.31,
-    "GORE-06": 41.92,
-    "INVE-02": 79.57,
-    "OAMA-04": 75.6,
-    "QUEE-03": 107.37
-   },
-   "name": "V22_S2_D1_Smoother",
-   "regional_mean": 83.82,
-   "weekly_cases": 260.7
-  },
-  {
-   "alert_weekly_cases": 88.9,
-   "answer": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "c1": 40.97,
-   "c2": 27.4,
-   "c3": 16.15,
-   "members": {
-    "CLUT-05": 108.78,
-    "DUNE-01": 77.27,
-    "FIOR-07": 109.28,
-    "GORE-06": 42.29,
-    "INVE-02": 80.36,
-    "OAMA-04": 76.3,
-    "QUEE-03": 108.08
-   },
-   "name": "V23_S2_RL20_Deconv",
-   "regional_mean": 84.52,
-   "weekly_cases": 262.8
-  },
-  {
-   "alert_weekly_cases": 88.2,
-   "answer": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "c1": 40.97,
-   "c2": 26.69,
-   "c3": 16.15,
-   "members": {
-    "CLUT-05": 108.36,
-    "DUNE-01": 76.68,
-    "FIOR-07": 106.57,
-    "GORE-06": 41.87,
-    "INVE-02": 79.53,
-    "OAMA-04": 75.59,
-    "QUEE-03": 107.41
-   },
-   "name": "V24_S2_Diff2_D1",
-   "regional_mean": 83.81,
-   "weekly_cases": 260.6
-  },
-  {
-   "alert_weekly_cases": 87.6,
-   "answer": [
-    "CLUT-05: Outbreak Alert",
-    "DUNE-01: Elevated Watch",
-    "FIOR-07: Outbreak Alert",
-    "GORE-06: Baseline",
-    "INVE-02: Elevated Watch",
-    "OAMA-04: Elevated Watch",
-    "QUEE-03: Outbreak Alert"
-   ],
-   "c1": 39.78,
-   "c2": 27.4,
-   "c3": 16.1,
-   "members": {
-    "CLUT-05": 107.75,
-    "DUNE-01": 76.21,
-    "FIOR-07": 108.26,
-    "GORE-06": 41.5,
-    "INVE-02": 79.16,
-    "OAMA-04": 75.02,
-    "QUEE-03": 106.11
-   },
-   "name": "V25_Joint_MidH_RL20_Dem",
-   "regional_mean": 83.28,
-   "weekly_cases": 259.0
-  }
- ],
- "weekly_community_cases": 261.5,
- "writeup_metrics": {
-  "alert_count": 3,
-  "baseline_count": 1,
-  "f1_rig_ratio": 11.3,
-  "f2_rig_ratio": 2.6,
-  "f3_rig_ratio": 4.7,
-  "min_boundary_margin": 12.62,
-  "peak_top_days": 14,
-  "perturbation_count": 6,
-  "perturbation_pct": 15,
-  "pop_rate_denom_k": 100,
-  "season_days": 180,
-  "sero_cutoff_iu_ml": 1.65,
-  "tier_alert_min": 95.0,
-  "tier_watch_min": 60.0,
-  "total_catchments": 7,
-  "unit_scale_divisor": 1000,
-  "variant_count": 25,
-  "watch_count": 3
- }
+  "n_flips_perturbations": 0
 }

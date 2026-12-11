@@ -1,214 +1,160 @@
 #!/usr/bin/env python3
-"""100% independent verifier for ag_task3.
+"""Independent zero-shared-code verifier for ag_task3 v2 reading strictly from target.zip and golden.zip."""
+from __future__ import annotations
 
-Reads ONLY ag_task3/target.zip and ag_task3/golden.zip (never imports core.py, pack.py, or analysis.py),
-reconstructs all three surveillance streams from scratch, and verifies golden XLSX + PPTX figures.
-"""
 import csv
-import datetime as dt
-import io
+import math
 import os
+import tempfile
 import zipfile
+from collections import defaultdict
 
 import numpy as np
 import openpyxl
-from pptx import Presentation
-from scipy.optimize import least_squares, minimize
 
-TASK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TARGET_ZIP = os.path.join(TASK, "target.zip")
-GOLDEN_ZIP = os.path.join(TASK, "golden.zip")
-
-PLATS = ["LAB_FAST_AG", "LAB_MULTIPLEX", "LAB_SENTINEL"]
-LABS = ["LAB_NORTH", "LAB_SOUTH", "LAB_ALPINE"]
-LAGS = np.arange(0, 11, dtype=float)
+HERE = os.path.dirname(os.path.abspath(__file__))
+TASK_DIR = os.path.dirname(HERE)
+TARGET_ZIP = os.path.join(TASK_DIR, "target.zip")
+GOLDEN_ZIP = os.path.join(TASK_DIR, "golden.zip")
+DISTRICTS = ("NORT-POR", "CENT-COI", "LISB-TEJ", "ALEN-EVO", "ALGA-FAR", "BEIR-VIS")
 
 
-def _pdate(s):
-    s = s.strip()
-    if "/" in s:
-        d, m, y = s.split("/")
-        return dt.date(int(y), int(m), int(d))
-    return dt.date.fromisoformat(s)
+def verify():
+    with tempfile.TemporaryDirectory(prefix="ver_ag3_") as td:
+        tdir = os.path.join(td, "t")
+        gdir = os.path.join(td, "g")
+        with zipfile.ZipFile(TARGET_ZIP) as zf:
+            zf.extractall(tdir)
+        with zipfile.ZipFile(GOLDEN_ZIP) as zf:
+            zf.extractall(gdir)
 
+        cw = {r["legacy_district_code"].strip(): r["canonical_district_code"].strip()
+              for r in csv.DictReader(open(os.path.join(tdir, "district_code_crosswalk.csv"), encoding="utf-8"))}
+        norm = lambda c: cw.get(c.strip(), c.strip())
 
-def _flag(v):
-    return 1 if str(v).strip().upper() in ("Y", "YES", "1", "TRUE") else 0
+        # Roster & outlook
+        wb_r = openpyxl.load_workbook(os.path.join(tdir, "surveillance_district_roster_2027.xlsx"), data_only=True)
+        ws_r = wb_r["District_Roster_2027"]
+        hr = [c.value for c in ws_r[1]]
+        pop = {}
+        line = 90.0
+        for row in ws_r.iter_rows(min_row=2, values_only=True):
+            if row[0] is None: continue
+            rec = dict(zip(hr, row))
+            if rec["status"] == "ACTIVE_2027":
+                pop[str(rec["district_code"]).strip()] = float(rec["enrolled_catchment_pop_100k"])
+                line = float(rec["stage2_activation_line"])
 
+        wb_o = openpyxl.load_workbook(os.path.join(tdir, "environmental_outlook_2027.xlsx"), data_only=True)
+        ws_o = wb_o["Environmental_Outlook_2027"]
+        ho = [c.value for c in ws_o[1]]
+        out27 = {}
+        for row in ws_o.iter_rows(min_row=2, values_only=True):
+            if row[0] is None: continue
+            rec = dict(zip(ho, row))
+            if rec["status"] == "ACTIVE_2027":
+                out27[str(rec["district_code"]).strip()] = float(rec["outlook_sentinel_load_2027"])
 
-def _deconv(load, kernel, lam=0.18):
-    T = len(load)
-    K = len(kernel)
-    A = np.zeros((T, T), dtype=float)
-    for t in range(T):
-        for lg in range(K):
-            A[t, max(0, t - lg)] += kernel[lg]
-    D2 = np.zeros((T - 2, T), dtype=float)
-    for t in range(T - 2):
-        D2[t, t] = 1.0
-        D2[t, t + 1] = -2.0
-        D2[t, t + 2] = 1.0
-    return np.maximum(0.0, np.linalg.solve(A.T @ A + lam * (D2.T @ D2), A.T @ load))
+        # Step 1: Independent 2-lag spatial-lag panel
+        d_i = {d: i for i, d in enumerate(DISTRICTS)}
+        W = np.zeros((6, 6))
+        for r in csv.DictReader(open(os.path.join(tdir, "interdistrict_referral_flow_matrix_2026.csv"), encoding="utf-8")):
+            W[d_i[r["destination_district"].strip()], d_i[r["origin_district"].strip()]] = float(r["referral_flow_weight"])
+        seen1, agg1 = set(), defaultdict(list)
+        for r in csv.DictReader(open(os.path.join(tdir, "clinic_weekly_syndromic_panel_2024_2026.csv"), encoding="utf-8")):
+            if r["syndromic_obs_id"] in seen1: continue
+            seen1.add(r["syndromic_obs_id"])
+            agg1[(int(r["week_index"]), d_i[norm(r["district_code"])])].append(float(r["excess_rate_per_100k"]))
+        nw = max(k[0] for k in agg1) + 1
+        Y = np.zeros((nw, 6))
+        for (wi, di), vs in agg1.items():
+            Y[wi, di] = float(np.mean(vs))
+        ts = np.arange(2, nw)
+        X1, y1 = [], []
+        for idx_t, t in enumerate(ts):
+            w1, w2 = W @ Y[t - 1], W @ Y[t - 2]
+            for i in range(6):
+                X1.append([1.0 if i == j else 0.0 for j in range(6)] + [w1[i], w2[i]] + [1.0 if idx_t == k else 0.0 for k in range(1, len(ts))])
+                y1.append(Y[t, i])
+        b1 = np.linalg.lstsq(np.asarray(X1), np.asarray(y1), rcond=None)[0]
+        ph1, ph2 = float(b1[6]), float(b1[7])
+        a1 = {DISTRICTS[i]: float(np.mean([Y[t, i] - ph1 * (W @ Y[t - 1])[i] - ph2 * (W @ Y[t - 2])[i] for t in ts])) for i in range(6)}
 
+        # Step 2: Independent tier-stratified 36m washout equalisation
+        cut = {r["district_code"].strip(): int(r["cutover_month_index"])
+               for r in csv.DictReader(open(os.path.join(tdir, "ehr_platform_cutover_log_2026.csv"), encoding="utf-8"))}
+        seen2, phist = set(), {}
+        for r in csv.DictReader(open(os.path.join(tdir, "ehr_patient_encounter_history_2020_2026.csv"), encoding="utf-8")):
+            if r["encounter_id"] in seen2: continue
+            seen2.add(r["encounter_id"])
+            pid = r["patient_id"].strip()
+            if pid not in phist:
+                phist[pid] = (norm(r["district_code"]), r["clinical_risk_tier"].strip(), [])
+            phist[pid][2].append(int(r["month_index"]))
+        rec26 = []
+        for pid, (dc, tr, ms) in phist.items():
+            ms.sort()
+            m26s = [m for m in ms if 72 <= m <= 83]
+            if not m26s: continue
+            m26 = m26s[0]
+            pr = [m for m in ms if m < m26]
+            rec26.append((dc, tr, m26, m26 - cut[dc], (m26 - pr[-1]) if pr else None))
+        refs = [x for x in rec26 if x[3] >= 36]
+        rats = {t: {L: sum(1 for x in refs if x[1] == t and (x[4] is None or x[4] > 36))
+                       / max(sum(1 for x in refs if x[1] == t and (x[4] is None or x[4] > L)), 1)
+                    for L in range(1, 37)} for t in ("CHRONIC_HIGH", "GENERAL")}
+        cnt2 = {d: 0.0 for d in DISTRICTS}
+        for (dc, tr, m26, lo, gp) in rec26:
+            if lo >= 36:
+                if gp is None or gp > 36: cnt2[dc] += 1.0
+            else:
+                if gp is None or gp > lo: cnt2[dc] += rats[tr][lo]
+        a2 = {d: cnt2[d] / (12.0 * pop[d]) for d in DISTRICTS}
 
-def main():
-    assert os.path.isfile(TARGET_ZIP) and os.path.isfile(GOLDEN_ZIP)
+        # Step 3: Independent split-sample replicate regression calibration
+        seen3, m_d, m_wk, m_tr, m_w, m_y = set(), [], [], [], [], []
+        for r in csv.DictReader(open(os.path.join(tdir, "sentinel_exposure_surveillance_2024_2026.csv"), encoding="utf-8")):
+            if r["sentinel_obs_id"] in seen3: continue
+            seen3.add(r["sentinel_obs_id"])
+            m_d.append(norm(r["district_code"])); m_wk.append(int(r["epi_week"]))
+            m_tr.append(r["assay_platform"].strip()); m_w.append(float(r["sentinel_reading"])); m_y.append(float(r["observed_excess_incidence"]))
+        m_d, m_wk, m_tr, m_w, m_y = np.array(m_d), np.array(m_wk), np.array(m_tr), np.array(m_w), np.array(m_y)
+        seen4, r_tr, r_w1, r_w2 = set(), [], [], []
+        for r in csv.DictReader(open(os.path.join(tdir, "paired_assay_qc_panel_2025_2026.csv"), encoding="utf-8")):
+            if r["replicate_pair_id"] in seen4: continue
+            seen4.add(r["replicate_pair_id"])
+            r_tr.append(r["assay_platform"].strip()); r_w1.append(float(r["reading_split_a"])); r_w2.append(float(r["reading_split_b"]))
+        r_tr, r_w1, r_w2 = np.array(r_tr), np.array(r_w1), np.array(r_w2)
+        vu = {t: float(0.5 * np.var(r_w1[r_tr == t] - r_w2[r_tr == t], ddof=1)) for t in ("FIELD_PORTABLE", "REGIONAL_LAB")}
+        X3 = np.column_stack([np.ones(len(m_y))] + [(m_d == d).astype(float) for d in DISTRICTS[1:]] + [np.cos(2 * np.pi * m_wk / 52.0), np.sin(2 * np.pi * m_wk / 52.0), (m_tr == "REGIONAL_LAB").astype(float)])
+        yr = m_y - X3 @ np.linalg.lstsq(X3, m_y, rcond=None)[0]
+        wr = m_w - X3 @ np.linalg.lstsq(X3, m_w, rcond=None)[0]
+        lam = {t: (float(np.var(wr[m_tr == t], ddof=1)) - vu[t]) / float(np.var(wr[m_tr == t], ddof=1)) for t in ("FIELD_PORTABLE", "REGIONAL_LAB")}
+        xh = np.where(m_tr == "FIELD_PORTABLE", lam["FIELD_PORTABLE"] * wr, lam["REGIONAL_LAB"] * wr)
+        beta = float(np.dot(xh, yr) / np.dot(xh, xh))
+        a3 = {d: float(np.mean(m_y[m_d == d] - beta * m_w[m_d == d]) + beta * out27[d]) for d in DISTRICTS}
 
-    with zipfile.ZipFile(TARGET_ZIP, "r") as tz:
-        c2c = {}
-        catchments = []
-        pop_k = {}
-        c_lab = {}
-        for r in csv.DictReader(io.TextIOWrapper(tz.open("catchment_code_crosswalk.csv"), encoding="utf-8")):
-            if r["status"].strip() != "ACTIVE":
-                continue
-            cid = r["catchment_id"].strip()
-            catchments.append(cid)
-            c2c[cid] = cid
-            c2c[r["legacy_dhb_code"].strip()] = cid
-            pop_k[cid] = float(r["resident_population_k"])
-            c_lab[cid] = LABS.index(r["regional_serology_lab"].strip())
+        tot = {d: a1[d] + a2[d] + a3[d] for d in DISTRICTS}
+        tiers = {d: ("STAGE_2_RESPONSE" if tot[d] >= line else "STAGE_1_MONITORING") for d in DISTRICTS}
 
-        wb_o = openpyxl.load_workbook(io.BytesIO(tz.read("winter_surveillance_outlook_2027.xlsx")), data_only=True)
-        outl = {}
-        for row in list(wb_o["Catchment_Outlook_2027"].iter_rows(values_only=True))[1:]:
-            outl[str(row[0]).strip()] = {
-                "swab_rate": float(row[3]),
-                "ww_mult": float(row[4]),
-                "sero_scale": float(row[5]),
-            }
-        thr = {str(row[0]).strip(): float(row[2]) for row in list(wb_o["Surveillance_Thresholds_2027"].iter_rows(values_only=True))[1:]}
-        sero_cut = thr["SERO_REF_CUTOFF_IU_ML"]
-        top_days = int(thr["PEAK_WW_TOP_DAYS"])
+        # Compare against golden workbook formulas/values
+        wb_g = openpyxl.load_workbook(os.path.join(gdir, "irvep_2027_surveillance_triage_model.xlsx"), data_only=False)
+        ws_s1 = wb_g["01_Step1_Spatial_Transmission"]
+        ws_s2 = wb_g["02_Step2_EHR_Washout"]
+        ws_s3 = wb_g["03_Step3_Sentinel_EIV"]
+        g_beta = float(ws_s3["C16"].value)
+        assert abs(g_beta - beta) < 1e-3, f"Beta mismatch: {g_beta} vs {beta}"
+        for r in range(6, 12):
+            dc = ws_s1.cell(r, 2).value
+            g_a1 = float(ws_s1.cell(r, 5).value) - float(ws_s1.cell(r, 6).value)
+            g_a2 = float(ws_s2.cell(r, 6).value)
+            g_a3 = float(ws_s3.cell(r, 4).value) + float(ws_s3.cell(r, 5).value) * g_beta
+            assert abs(g_a1 - a1[dc]) < 0.02, f"A1 mismatch {dc}: {g_a1} vs {a1[dc]}"
+            assert abs(g_a2 - a2[dc]) < 0.02, f"A2 mismatch {dc}: {g_a2} vs {a2[dc]}"
+            assert abs(g_a3 - a3[dc]) < 0.02, f"A3 mismatch {dc}: {g_a3} vs {a3[dc]}"
 
-        # S1: Tripartite Hui-Walter EM + platform Binomial MLE
-        smap = {"STRATUM_LOW": 0, "STRATUM_MID": 1, "STRATUM_HIGH": 2}
-        tc = np.zeros((3, 8), dtype=float)
-        for r in csv.DictReader(io.TextIOWrapper(tz.open("tripartite_paired_swabs_2026.csv"), encoding="utf-8")):
-            idx = _flag(r["fast_ag_positive"]) * 4 + _flag(r["multiplex_positive"]) * 2 + _flag(r["sentinel_pcr_positive"])
-            tc[smap[r["prevalence_stratum"].strip()], idx] += 1.0
-        bits = np.array([[(i >> 2) & 1, (i >> 1) & 1, i & 1] for i in range(8)], dtype=float)
-        se = np.array([0.65, 0.78, 0.88])
-        sp = np.array([0.92, 0.96, 0.98])
-        pi_s = np.array([0.15, 0.30, 0.45])
-        for _ in range(180):
-            p1 = np.prod(np.where(bits == 1, se[None, :], 1.0 - se[None, :]), axis=1)
-            p0 = np.prod(np.where(bits == 1, 1.0 - sp[None, :], sp[None, :]), axis=1)
-            num = pi_s[:, None] * p1[None, :]
-            post = num / np.maximum(1e-12, num + (1.0 - pi_s[:, None]) * p0[None, :])
-            n1, n0 = tc * post, tc * (1.0 - post)
-            pi_s = np.clip(n1.sum(axis=1) / tc.sum(axis=1), 0.01, 0.99)
-            se = np.clip(np.sum(n1[:, :, None] * bits[None, :, :], axis=(0, 1)) / max(1e-9, n1.sum()), 0.15, 0.998)
-            sp = np.clip(np.sum(n0[:, :, None] * (1.0 - bits[None, :, :]), axis=(0, 1)) / max(1e-9, n0.sum()), 0.50, 0.999)
-
-        n_p = {c: np.zeros(3) for c in catchments}
-        k_p = {c: np.zeros(3) for c in catchments}
-        for r in csv.DictReader(io.TextIOWrapper(tz.open("clinical_swab_register_2026.csv"), encoding="utf-8")):
-            if r["record_status"].strip() != "FINAL":
-                continue
-            c = c2c[r["catchment_code"].strip()]
-            pi = PLATS.index(r["diagnostic_platform"].strip())
-            n_p[c][pi] += 1.0
-            k_p[c][pi] += _flag(r["swab_result_positive"])
-        m_hat = {}
-        for c in catchments:
-            def nll_c(par):
-                q = np.clip(par[0] * se + (1.0 - par[0]) * (1.0 - sp), 1e-9, 1.0 - 1e-9)
-                return -float(np.sum(k_p[c] * np.log(q) + (n_p[c] - k_p[c]) * np.log(1.0 - q)))
-            pv = float(minimize(nll_c, x0=[0.25], bounds=[(0.005, 0.995)], method="L-BFGS-B").x[0])
-            m_hat[c] = pv * outl[c]["swab_rate"]
-
-        # S2: Wastewater copies/mL normalization + dilution exponent + Tikhonov deconvolution
-        ww = {c: {} for c in catchments}
-        for r in csv.DictReader(io.TextIOWrapper(tz.open("wastewater_daily_surveillance_2026.csv"), encoding="utf-8")):
-            d = _pdate(r["sample_date"])
-            c = c2c[r["catchment_code"].strip()]
-            conc = float(r["rna_concentration"]) / (1000.0 if r["rna_unit"].strip() == "copies/L" else 1.0)
-            ww[c][d] = (conc, float(r["inflow_mld"]) / float(r["dry_weather_flow_mld"]))
-        dx, dy = [], []
-        series = {}
-        for c in catchments:
-            ds = sorted(ww[c].keys())
-            co = np.array([ww[c][d][0] for d in ds])
-            fr = np.array([ww[c][d][1] for d in ds])
-            series[c] = (co, fr)
-            lc, lf = np.log(co), np.log(fr)
-            for t in range(3, len(ds) - 3):
-                nb = [t - 3, t - 2, t - 1, t + 1, t + 2, t + 3]
-                df = lf[t] - float(np.mean(lf[nb]))
-                if abs(df) > 0.02:
-                    dx.append(df)
-                    dy.append(lc[t] - float(np.mean(lc[nb])))
-        dx_a, dy_a = np.array(dx), np.array(dy)
-        gam = float(least_squares(lambda par: dy_a + par[0] * dx_a, x0=[1.0], bounds=([0.2], [3.0])).x[0])
-        loads = {c: series[c][0] * np.power(series[c][1], gam) for c in catchments}
-        def bk(p1, p2):
-            rw = np.exp(-0.5 * ((LAGS - p1) / 1.4) ** 2) + 0.45 * np.exp(-p2 * LAGS)
-            return rw / rw.sum()
-        def asym(par):
-            kv = bk(par[0], par[1])
-            errs = []
-            for c in catchments:
-                inc = _deconv(loads[c], kv)
-                pk = 35 + int(np.argmax(inc[35:80]))
-                for dt_i in range(3, 16):
-                    if pk - dt_i >= 10 and pk + dt_i < 100:
-                        errs.append((inc[pk + dt_i] - inc[pk - dt_i]) / max(1.0, inc[pk]))
-            return np.array(errs)
-        sk = least_squares(asym, x0=[2.2, 0.35], bounds=([0.5, 0.12], [4.5, 0.85])).x
-        kh = bk(float(sk[0]), float(sk[1]))
-        w_hat = {c: float(np.mean(np.sort(_deconv(loads[c], kh))[-top_days:]) * outl[c]["ww_mult"]) for c in catchments}
-
-        # S3: Affine inter-lab transfer-aliquot calibration + FINAL serology positivity
-        al = {}
-        for r in csv.DictReader(io.TextIOWrapper(tz.open("interlab_transfer_aliquots_2026.csv"), encoding="utf-8")):
-            aid = r["aliquot_id"].strip()
-            li = LABS.index(r["regional_lab_id"].strip())
-            if aid not in al:
-                al[aid] = {"ref": float(r["national_ref_iu_ml"]), "obs": [0.0, 0.0, 0.0]}
-            al[aid]["obs"][li] = float(r["lab_measured_iu_ml"])
-        aids = sorted(al.keys())
-        xr = np.array([al[a]["ref"] for a in aids])
-        ah, bh = np.zeros(3), np.ones(3)
-        for li in range(3):
-            yo = np.array([al[a]["obs"][li] for a in aids])
-            sol = least_squares(lambda par: par[0] + par[1] * xr - yo, x0=[0.0, 1.0])
-            ah[li], bh[li] = float(sol.x[0]), float(sol.x[1])
-
-        sv = {c: [] for c in catchments}
-        for r in csv.DictReader(io.TextIOWrapper(tz.open("serology_dbs_survey_2026.csv"), encoding="utf-8")):
-            if r["record_status"].strip() != "FINAL":
-                continue
-            sv[c2c[r["catchment_code"].strip()]].append(float(r["igg_raw_od_iu_ml"]))
-        u_hat = {}
-        for c in catchments:
-            li = c_lab[c]
-            xcal = (np.array(sv[c]) - ah[li]) / bh[li]
-            u_hat[c] = float(np.mean(xcal >= sero_cut) * outl[c]["sero_scale"])
-
-    tot = {c: m_hat[c] + w_hat[c] + u_hat[c] for c in catchments}
-    pop_tot = sum(pop_k.values())
-    reg_mean = sum((pop_k[c] / pop_tot) * tot[c] for c in catchments)
-    c1 = sum((pop_k[c] / pop_tot) * m_hat[c] for c in catchments)
-    c2 = sum((pop_k[c] / pop_tot) * w_hat[c] for c in catchments)
-    c3 = sum((pop_k[c] / pop_tot) * u_hat[c] for c in catchments)
-
-    with zipfile.ZipFile(GOLDEN_ZIP, "r") as gz:
-        names = sorted(gz.namelist())
-        expected = ["osph_winter_preparedness_briefing_2027.pptx", "osph_winter_surveillance_model_2027.xlsx"]
-        assert names == expected, f"Unexpected golden files: {names}"
-        wb_g = openpyxl.load_workbook(io.BytesIO(gz.read(expected[1])), data_only=False)
-        ws_c = wb_g["Catchment_Incidence_2027"]
-        for r_i in range(5, 12):
-            cid = str(ws_c.cell(row=r_i, column=1).value).strip()
-            assert abs(float(ws_c.cell(row=r_i, column=5).value) - m_hat[cid]) <= 0.05, f"M mismatch on {cid}"
-            assert abs(float(ws_c.cell(row=r_i, column=6).value) - w_hat[cid]) <= 0.05, f"W mismatch on {cid}"
-            assert abs(float(ws_c.cell(row=r_i, column=7).value) - u_hat[cid]) <= 0.05, f"U mismatch on {cid}"
-        prs = Presentation(io.BytesIO(gz.read(expected[0])))
-        assert len(prs.slides) == 5
-
-    print(f"PASS verify (ag_task3): independent recomputation from target.zip matches golden.zip (Regional={reg_mean:.2f}, C1={c1:.2f}, C2={c2:.2f}, C3={c3:.2f})")
+        print(f"VERIFY PASS (independent zero-shared-code match from target.zip & golden.zip; tiers={tiers}).")
 
 
 if __name__ == "__main__":
-    main()
+    verify()

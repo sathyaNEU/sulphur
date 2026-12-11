@@ -1,133 +1,131 @@
 {
   "task": "ag_task3",
   "project": "sulfur",
-  "architecture": "v1",
-  "drawn": "2026-12-04",
-  "slot_note": "v4-hardened Level 5 epidemiology multi-instrument surveillance anomaly detection with zero closed strategies",
+  "architecture": "v2",
+  "drawn": "2026-12-11",
+  "slot_note": "v6 independent-steps Level 5 Portugal regional epidemiology outbreak anomaly triage across three zero-build open lessons on three distinct axes (propagation_source_vs_victim, look_back_equalisation, measurement_error_attenuation)",
   "domain": "epidemiology-public-health",
   "subdomain": "disease-surveillance-outbreak-anomaly-detection",
-  "niche": "peak winter 2027 true respiratory infection incidence across seven southern New Zealand catchments reconstructed from blind Hui-Walter tripartite swab EM, deconvolved storm-water-diluted wastewater RNA shedding, and transfer-aliquot-linked regional DBS IgG serology",
+  "niche": "2027 winter-spring surveillance anomaly triage across six Portuguese health districts separating directed inter-district outbreak wave propagation, asynchronous EHR look-back window truncation, and split-sample sentinel assay measurement-error attenuation",
   "objective": "anomaly-detection",
-  "shape": "04",
+  "shape": "17",
   "decision_type": "designation_set",
-  "answer_unit": "set_of_items",
-  "answer": "Outbreak Alert (>= 95.0/100k): CLUT-05 (108.52), FIOR-07 (107.86), QUEE-03 (107.62) [Alert Mean 108.00/100k, Alert Weekly Cases 88.4]; Elevated Watch (60.0 to < 95.0/100k): INVE-02 (79.82), DUNE-01 (76.93), OAMA-04 (75.87); Baseline (< 60.0/100k): GORE-06 (42.00); Regional Population-Weighted Mean Incidence: 84.08/100k (261.5 total weekly cases)",
+  "answer_unit": "rate_or_share",
+  "answer": "STAGE_2_RESPONSE (>= 90.0 per 100k resident-months): BEIR-VIS 110.66, NORT-POR 109.70, CENT-COI 109.69; STAGE_1_MONITORING (< 90.0): ALEN-EVO 81.06, ALGA-FAR 79.07, LISB-TEJ 75.71",
   "answer_source": "ag_task3/generator/figures.json",
   "gap": [
-    "population",
-    "time"
+    "rule",
+    "population"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
+    "G5",
     "G8",
-    "G11",
-    "G14"
+    "G18"
   ],
-  "gate_g": "signal_vs_noise_or_hold",
-  "calibration_form": "parallel_run_overlap",
+  "gate_g": "decomposition_attribution",
+  "calibration_form": "certified_matrix",
   "stump_strategy": "classification_error",
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
   "context_artifact": "monitoring_export",
   "stump_class": "analytical",
-  "analyst_test": "After harmonizing regional clinic, wastewater, and serology feeds, a careful analyst in a hurry computes raw swab positivity or pooled-platform Rogan-Gladen prevalence without blind tripartite Hui-Walter EM (understating rapid-antigen-heavy QUEE-03 below 95/100k), takes raw wastewater RNA or linear flow-ratio averages without estimating nonlinear storm-water pipe dilution and deconvolving the multi-day fecal shedding kernel (dropping alpine FIOR-07 below 95/100k), and applies raw IgG cutoffs or additive lab-mean offsets without affine slope-plus-intercept calibration through blinded inter-lab transfer aliquots (dropping CLUT-05 below 95/100k), misclassifying all three Outbreak Alert catchments.",
-  "domain_test": "Every decisive quantity is a public-health infectious-disease surveillance reconstruction: blind Hui-Walter/Dawid-Skene latent-class EM across three imperfect respiratory diagnostic assays without gold-standard labels, Tikhonov deconvolution of an 11-day viral fecal shedding kernel under power-law storm-water inflow dilution, and affine dried-blood-spot IgG optical-density calibration linked across regional laboratories via blinded transfer aliquots; swapping epidemiology catchments and biological shedding for finance or logistics destroys every surveillance estimator.",
+  "analyst_test": "Across three disjoint Portuguese surveillance archives, a careful epidemiologist in a hurry fits univariate district AR(1) baselines without separating 1-2 week directed commuter/hospital-referral outbreak waves (wrongly activating downstream victim LISB-TEJ), equalizes all districts to a common 6-month EHR washout window instead of adjusting asynchronous July-2025 EHR cutover truncation to the statutory 36-month washout definition (wrongly activating chronic-heavy ALGA-FAR), and fits district-and-season fixed-effects OLS on noisy portable and regional-lab sentinel readings without de-attenuating classical assay error via blinded split-sample replicates (wrongly missing high-load BEIR-VIS).",
+  "domain_test": "Every decisive quantity is infectious-disease surveillance epidemiology: spatiotemporal inter-district wave-source separation over directed commuter/hospital referral matrices, EHR look-back window equalisation to a statutory 36-month washout incidence definition across staggered health-system migrations, and classical assay measurement-error de-attenuation from blinded split-sample environmental surveillance replicates; swapping Portuguese public health surveillance for finance or retail breaks every model.",
   "layer2_family": "field_method",
-  "layer2_pattern": "own:surveillance_tripartite_em_wastewater_deconv_interlab_serology",
+  "layer2_pattern": "own:directed_spatial_wave_ehr_lookback_washout_split_replicate_eiv",
   "layer1": [
-    "mixed_date_formats",
     "re_keyed_identifiers",
-    "superseded_versions",
-    "unit_normalization",
-    "missing_sentinel_cleanup"
+    "mixed_date_formats",
+    "duplicate_export_replays"
   ],
-  "stakeholder_role": "Chief Medical Officer of Health",
-  "role_family": "field_unit_lead",
+  "stakeholder_role": "Director of Regional Epidemiological Surveillance Operations",
+  "role_family": "operations_director",
   "scoring_unit": "per episode",
   "spine": {
-    "file": "clinical_swab_register_2026.csv",
-    "rows": 29400,
-    "entity": "one symptomatic respiratory clinic swab specimen with catchment, assay platform, collection date, and binary test readout",
-    "grain": "specimen_id (swab test record)",
+    "file": "clinic_weekly_syndromic_panel_2024_2026.csv",
+    "rows": 22624,
+    "entity": "weekly clinic syndromic excess consultation rate per 100k resident-months",
+    "grain": "clinic_id x epi_week",
     "source": "synthetic"
   },
-  "forum": "minister_or_cabinet",
-  "forcing_event": "season_or_peak",
+  "forum": "regulator_or_inspector",
+  "forcing_event": "incident_or_complaint",
   "org_family": "hospital_or_health_provider",
   "world": {
-    "geography": "New Zealand (Otago and Southland, Dunedin, fictional Otago & Southland Public Health Directorate)",
-    "currency": "NZD",
-    "org_type": "regional public health surveillance directorate",
+    "geography": "Portugal (Norte-Porto, Centro-Coimbra, Lisboa-Tejo, Alentejo-Evora, Algarve-Faro, Beira-Viseu; fictional Instituto Regional de Vigilancia Epidemiologica de Portugal)",
+    "currency": "EUR",
+    "org_type": "regional hospital epidemiological surveillance network",
     "invented_names": [
-      "Otago & Southland Public Health Directorate",
-      "DUNE-01",
-      "INVE-02",
-      "QUEE-03",
-      "OAMA-04",
-      "CLUT-05",
-      "GORE-06",
-      "FIOR-07"
+      "Instituto Regional de Vigilancia Epidemiologica de Portugal",
+      "NORT-POR",
+      "CENT-COI",
+      "LISB-TEJ",
+      "ALEN-EVO",
+      "ALGA-FAR",
+      "BEIR-VIS"
     ],
     "people": [
-      "Andrew Enright",
-      "Hamish Godfrey",
-      "Tessa Carter",
-      "Steven Kennedy",
-      "Paul Doyle",
-      "Maddison Russell"
+      "Bernardo Faria",
+      "Sara Correia",
+      "Edgar Paiva",
+      "Luana Figueiredo",
+      "Isabela Neto",
+      "Alexandra Carneiro",
+      "Matias Neves",
+      "Helena Sousa"
     ]
   },
   "deliverables": [
-    "osph_winter_surveillance_model_2027.xlsx",
-    "osph_winter_preparedness_briefing_2027.pptx"
+    "irvep_2027_surveillance_triage_model.xlsx",
+    "irvep_2027_outbreak_alert_deck.pptx"
   ],
   "opening_move": "question-first",
-  "question_form": "which",
-  "driver": "Each monitored area's true incident rate sums three partially observed detection streams whose instruments fail on different axes: clinical tests span three imperfect assays with no gold-standard label column so platform error rates must be recovered jointly via latent-class EM on paired multi-test subsamples; environmental effluent readings convolve multi-day biological excretion tails with nonlinear storm-water dilution requiring joint dilution-exponent estimation and kernel deconvolution; and unlinked regional serology labs drift in both slope and offset requiring affine harmonization strictly through blinded inter-laboratory transfer aliquots.",
-  "driver_concrete": "Each Otago-Southland catchment's peak winter 2027 true incident respiratory infection rate under Standard OSPH-SURV-2027 (Outbreak Alert >= 95.0/100k, Elevated Watch 60.0 to < 95.0/100k, Baseline < 60.0/100k) combines (1) blind Hui-Walter tripartite latent-class EM recovery of platform (Se, Sp) and platform-aware clinical incidence on 29,400 clinic swabs plus 4,500 tripartite paired swabs (opening QUEE-03), (2) joint nonlinear storm-water infiltration exponent estimation and regularized 11-day fecal shedding deconvolution on daily municipal wastewater RNA and inflow gauges (opening FIOR-07), and (3) affine optical-density calibration of three regional DBS IgG serology labs through 36 blinded inter-lab transfer aliquots (opening CLUT-05).",
-  "stump": "Careful solvers use raw swab positivity or pooled-platform Rogan-Gladen inversion (dropping QUEE-03 below 95/100k), read raw wastewater RNA or linear flow-mean scaling without nonlinear dilution and shedding deconvolution (dropping FIOR-07 below 95/100k), and apply raw assay cutoffs or additive lab-mean shifts without affine inter-lab transfer calibration (dropping CLUT-05 below 95/100k), failing native-unit 2026 surveillance falsification checks by 6.2x to 16.1x.",
+  "question_form": "where",
+  "driver": "Three disjoint regional surveillance streams fail under standard careful epidemiology: (1) directed 1-2 week inter-district commuter and hospital-referral outbreak waves inflate raw and univariate-AR(1) downstream victim rates in LISB-TEJ while true origin incidence sits in NORT-POR, (2) asynchronous July 2025 EHR platform migration truncates ALGA-FAR look-back history to 6-18 months vs 48-72 months elsewhere so first-in-file and common 6-month washout rates overstate chronic-heavy ALGA-FAR against the statutory 36-month washout definition, and (3) classical assay measurement error in portable and lab sentinel readings attenuates OLS and FE-OLS exposure slopes by ~74% unless de-attenuated via blinded split-sample replicate assays, otherwise dropping high-load BEIR-VIS below 90.",
+  "driver_concrete": "Each Portuguese regional health district's 2027 Winter-Spring Surveillance Anomaly Index (excess episodes per 100k resident-months, Stage 2 Response >= 90.0 inclusive) sums (1) endogenous local-origin transmission excess after stripping 1-2 week directed inter-district wave imports via the commuter/referral matrix, (2) 36-month washout incident episode excess after equalising ALGA-FAR's truncated 6-18 month EHR look-back window by clinical risk tier against full-history districts, and (3) environmental-sentinel excess incidence after de-attenuating classical portable/lab assay error via 2,400 blinded split-sample replicate pairs.",
+  "stump": "Careful surveillance runs use univariate district AR(1) baselines without directed spatial-lag separation (wrongly flagging LISB-TEJ), equalize all districts on a common 6-month washout cutoff instead of adjusting truncated EHR look-back depths to 36 months (wrongly flagging ALGA-FAR), and run district-season FE-OLS on noisy sentinel readings without replicate error-in-variables de-attenuation (wrongly clearing BEIR-VIS).",
   "answer_shape": "flagged-set",
-  "weight": "hard-to-measure",
+  "weight": "investigation",
   "chain_signature": [
+    "assembly-reconciliation",
     "missingness-measurement",
-    "modeling",
+    "causal-reasoning",
     "validation",
-    "uncertainty",
     "synthesis"
   ],
-  "results": "R1 conformed Otago-Southland clinical swab, wastewater gauge, and DBS serology registers; R2 regional clinical respiratory incidence via blind Hui-Walter tripartite EM (C1); R3 deconvolved subclinical wastewater shedding incidence under nonlinear storm-water dilution (C2); R4 unreported community serology incidence via affine inter-lab transfer-aliquot calibration (C3); R5 native-unit 2026 surveillance falsification F1-F3; R6 catchment 2027 total incident rates; R7 regional population-weighted incidence and weekly community case totals; R8 2027 Winter Outbreak Alert and Elevated Watch catchment designations.",
-  "one_fact_test": "Applying pooled-platform Rogan-Gladen inversion (S1), linear flow-ratio wastewater scaling (S2), or additive lab-mean serology offsets (S3) still misclassifies QUEE-03, FIOR-07, and CLUT-05 respectively and misses C1, C2, and C3, rescuing zero of the three Outbreak Alert catchments.",
+  "results": "R1 conformed Portuguese syndromic, EHR encounter, and sentinel surveillance archives; R2 endogenous local-origin transmission excess (LISB-TEJ 11.07, NORT-POR 43.61); R3 36-month washout incident episode excess (ALGA-FAR 19.32, CENT-COI 37.67); R4 de-attenuated environmental-sentinel excess incidence (BEIR-VIS 58.18, ALEN-EVO 38.11); R5 native-unit historical falsification F1-F3; R6 Stage 2 Outbreak Response designations (BEIR-VIS, NORT-POR, CENT-COI).",
+  "one_fact_test": "Using 1-lag-only spatial adjustment (S1), pooled unstratified look-back equalisation (S2), or regional-lab-only OLS without replicate de-attenuation (S3) still misclassifies LISB-TEJ, ALGA-FAR, and BEIR-VIS respectively.",
   "strategy_label": "WORKS IN FORM",
   "mechanism_source": "design_note",
   "differentiation": {},
   "lineage": [],
-  "notes": "ag_task3 v1 (core.py CORE PASS level 5, v4_hardened=True, 15 variants, falsification 6.2x-16.1x, v4-ECF 1-stump lost 34/43/39, 2-stump lost 32/32/32, reflex 12, 0 silent figures, 89% coupled non-ECF asks, all 3 coded one-fact shortcuts fail)",
+  "notes": "DRAWN v2 (CORE PASS level 5, 0/2744 Cartesian flips, 12/12 ae23e84 PASS)",
   "skeleton": {
-    "decision_form": "per_unit_diagnosis",
-    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "decision_form": "monitoring_rule_with_alerts",
+    "answer_pattern": "each_correction_alone_flips",
     "lessons": [
-      "noisy_label_information",
-      "served_state_outlives_source_failure",
-      "local_standards_linked_by_shared_raters"
+      "propagation_source_vs_victim",
+      "look_back_equalisation",
+      "measurement_error_attenuation"
     ],
     "mechanisms": [
-      "tripartite_hui_walter_latent_class_em_swab_inversion",
-      "nonlinear_inflow_dilution_fecal_shedding_kernel_deconvolution",
-      "affine_interlab_transfer_aliquot_serology_calibration"
+      "directed_interdistrict_spatial_lag_wave_separation",
+      "asynchronous_ehr_cutover_tier_washout_equalisation",
+      "split_sample_replicate_assay_eiv_deattenuation"
     ],
     "detection": [
       "second_source_at_other_grain",
       "residual_by_subgroup",
-      "layout_or_physics",
-      "naive_ignores_what_it_should_depend_on"
+      "natural_experiment_in_record"
     ],
     "moves": [
-      "em_latent_fit",
-      "invert_recording_algorithm",
-      "network_adjustment_of_pairwise_links",
+      "lagged_pair_detection",
+      "equalise_look_back",
+      "errors_in_variables_correction",
       "variant_sweep_holds_call"
     ],
     "file_roles": [
@@ -140,10 +138,9 @@
       "unused_distractor"
     ]
   },
-  "registered": "2026-12-05T01:33:44Z",
   "shell": {
-    "question form": "which",
-    "second-sentence opener": "put",
+    "question form": "where",
+    "second-sentence opener": "activation",
     "deliverable set": "pptx+xlsx"
   }
 }

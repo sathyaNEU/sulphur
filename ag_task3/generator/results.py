@@ -1,434 +1,344 @@
-"""Compute figures.json and effort.json strictly from ag_task3/target/ via analysis.py."""
+#!/usr/bin/env python3
+"""Generate ag_task3/generator/figures.json and effort.json strictly from blind target/."""
+from __future__ import annotations
+
+import json
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+TASK_DIR = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
-import analysis as AN  # noqa: E402
-import core as C  # noqa: E402
-import pack as PK  # noqa: E402
+
+import analysis  # noqa: E402
+
+FIGURES_PATH = os.path.join(HERE, "figures.json")
+EFFORT_PATH = os.path.join(HERE, "effort.json")
 
 
-def _band(vals, gold, ndig=2):
-    lo = min(min(vals), gold)
-    hi = max(max(vals), gold)
-    room = 0.25 * (hi - lo)
-    return [round(lo - room, ndig), round(hi + room, ndig)]
+def _r(val, nd=4):
+    return round(float(val), nd)
 
 
-def _tier_list(asm):
-    return [f"{c}: {AN.tier_label(asm['members'][c])}" for c in sorted(C.CATCHMENTS)]
+def compute_all(target_dir: str | None = None):
+    target_dir = target_dir or os.path.join(TASK_DIR, "target")
+    res = analysis.solve_all(target_dir, dedup=True)
+    raw_res = analysis.solve_all(target_dir, dedup=False)
 
+    data = res["data"]
+    roster, pol, ctrl = data["roster"], data["policy"], data["controls"]
+    line = pol["line_alert"]
+    ranked = res["ranked"]
+    tiers = res["gold_tiers"]
+    g1, g2, g3 = res["s1_gold"], res["s2_gold"], res["s3_gold"]
 
-def run(target_dir):
-    res = AN.run_from_pack(target_dir)
-    g = res["gold_asm"]
-    m_g, w_g, u_g = res["m_g"], res["w_g"], res["u_g"]
-    variants = res["named_variants"]
-    env_v = res["env_variants"]
-    lat = res["lattice_asm"]
-    fal = res["falsification"]
+    districts_out = {}
+    for rk_i, d in enumerate(ranked, start=1):
+        rm = roster[d]
+        a1, a2, a3 = float(g1[d]), float(g2[d]), float(g3[d])
+        tot = a1 + a2 + a3
+        districts_out[d] = {
+            "rank": rk_i,
+            "roster_id": rm["roster_id"],
+            "district_code": d,
+            "district_name": rm["district_name"],
+            "hub_city": rm["hub_city"],
+            "clinics": rm["clinics"],
+            "pop_100k": rm["pop_100k"],
+            "cutover_mo": data["s2"]["cutover_mo"][d],
+            "chronic_share_2026_pct": _r(100.0 * res["r2"]["chronic_share_26"][d], 1),
+            "n_patients_2026": res["r2"]["n_pat_26"][d],
+            "outlook_2027": _r(data["s3"]["outlook_2027"][d], 3),
+            "s3_alpha_baseline": _r(res["r3"]["alpha_d"][d], 3),
+            "s1_local_a1": _r(a1, 4), "s1_band": res["s1_bands"][d],
+            "s2_washout_a2": _r(a2, 4), "s2_band": res["s2_bands"][d],
+            "s3_sentinel_a3": _r(a3, 4), "s3_band": res["s3_bands"][d],
+            "total_anomaly_index": _r(tot, 4),
+            "margin_vs_90": _r(tot - line, 4),
+            "designation": tiers[d],
+            "hist_direct_s1": _r(res["r1"]["direct"][d], 2),
+            "hist_rigorous_s1": _r(res["r1"]["rigorous"][d], 2),
+            "hist_ofs_s1": _r(res["r1"]["ofs"][d], 2),
+            "hist_over_s1": _r(res["r1"]["over"][d], 2),
+            "hist_direct_s2": _r(res["r2"]["direct"][d], 2),
+            "hist_rigorous_s2": _r(res["r2"]["rigorous"][d], 2),
+            "hist_ofs_s2": _r(res["r2"]["ofs"][d], 2),
+            "hist_over_s2": _r(res["r2"]["over"][d], 2),
+            "hist_direct_s3": _r(res["r3"]["direct"][d], 2),
+            "hist_rigorous_s3": _r(res["r3"]["rigorous"][d], 2),
+            "hist_ofs_s3": _r(res["r3"]["ofs"][d], 2),
+            "hist_over_s3": _r(res["r3"]["over"][d], 2),
+        }
 
-    catch_bands = {
-        c: _band([v["members"][c] for v in env_v], g["members"][c])
-        for c in C.CATCHMENTS
-    }
-    c1_band = _band([v["C1_clinical_incidence"] for v in env_v], g["C1_clinical_incidence"])
-    c2_band = _band([v["C2_wastewater_incidence"] for v in env_v], g["C2_wastewater_incidence"])
-    c3_band = _band([v["C3_serology_incidence"] for v in env_v], g["C3_serology_incidence"])
-    reg_band = _band([v["A_regional_mean_incidence"] for v in env_v], g["A_regional_mean_incidence"])
-    alert_band = _band([v["A_alert_mean_incidence"] for v in env_v], g["A_alert_mean_incidence"])
-    alert_cases_band = _band([v["A_alert_weekly_cases"] for v in env_v], g["A_alert_weekly_cases"], ndig=1)
-    cases_band = _band([v["A_weekly_community_cases"] for v in env_v], g["A_weekly_community_cases"], ndig=1)
+    def _v_entry(step_lbl, name, m1, m2, m3):
+        nm = analysis.combine_tot(m1, m2, m3)
+        td = analysis.call_dict(nm, line)
+        clr = min(abs(nm[d] - line) for d in analysis.DISTRICTS)
+        return {
+            "step": step_lbl, "name": name, "tiers": td, "min_clearance": _r(clr, 3),
+            "s1": {d: _r(m1[d], 2) for d in analysis.DISTRICTS},
+            "s2": {d: _r(m2[d], 2) for d in analysis.DISTRICTS},
+            "s3": {d: _r(m3[d], 2) for d in analysis.DISTRICTS},
+            "tot": {d: _r(nm[d], 3) for d in analysis.DISTRICTS},
+        }
 
-    # +/-15% independent parameter forcing perturbations (all hold exact 7-catchment tier call)
-    g_ans = _tier_list(g)
-    pert_rows = []
-    for name, idx in [("S1_clinical", 1), ("S2_wastewater", 2), ("S3_serology", 3)]:
-        for delta in (-0.15, 0.15):
-            mult = 1.0 + delta
-            mp = {c: m_g[c] * mult for c in C.CATCHMENTS} if idx == 1 else m_g
-            wp = {c: w_g[c] * mult for c in C.CATCHMENTS} if idx == 2 else w_g
-            up = {c: u_g[c] * mult for c in C.CATCHMENTS} if idx == 3 else u_g
-            ap = C.assemble(mp, wp, up)
-            ans_p = _tier_list(ap)
-            pert_rows.append({
-                "input": f"{name}_{int(round(delta * 100)):+d}pct",
-                "holds": ans_p == g_ans,
-                "answer": ans_p,
-                "regional_mean": round(ap["A_regional_mean_incidence"], 2),
-            })
+    variants_out = {}
+    for vn, vm in res["r1"]["variants"].items(): variants_out[vn] = _v_entry("Step1", vn, vm, g2, g3)
+    for vn, vm in res["r2"]["variants"].items(): variants_out[vn] = _v_entry("Step2", vn, g1, vm, g3)
+    for vn, vm in res["r3"]["variants"].items(): variants_out[vn] = _v_entry("Step3", vn, g1, g2, vm)
+    variants_out["V_JOINT_robust"] = _v_entry(
+        "Joint", "V_JOINT_robust",
+        res["r1"]["variants"]["V_S1_spatial_3lag_four"],
+        res["r2"]["variants"]["V_S2_weibull_tier"],
+        res["r3"]["variants"]["V_S3_iv_sym"],
+    )
 
-    catch_rows = []
-    for c in sorted(C.CATCHMENTS, key=lambda x: -g["members"][x]):
-        cm = round(m_g[c], 2)
-        cw = round(w_g[c], 2)
-        cu = round(u_g[c], 2)
-        tot = round(g["members"][c], 2)
-        catch_rows.append({
-            "catchment_id": c,
-            "catchment_name": PK.CATCH_META[c][1],
-            "pop_k": float(C.POP_K[c]),
-            "pop_weight": round(C.POP_W[c], 6),
-            "serology_lab": PK.CATCH_META[c][3],
-            "wastewater_plant": PK.CATCH_META[c][2],
-            "clinical_incidence_2027": cm,
-            "wastewater_incidence_2027": cw,
-            "serology_incidence_2027": cu,
-            "total_incidence_2027": tot,
-            "weekly_cases_2027": round(g["members"][c] * (C.POP_K[c] / 100.0), 1),
-            "band_low": catch_bands[c][0],
-            "band_high": catch_bands[c][1],
-            "intervention_tier": AN.tier_label(g["members"][c]),
-            "direct_incidence": round(res["direct_asm"]["members"][c], 2),
-            "rigorous_incidence": round(res["rigorous_asm"]["members"][c], 2),
-            "generous_incidence": round(res["generous_asm"]["members"][c], 2),
-            "over_all_incidence": round(res["over_all_asm"]["members"][c], 2),
-            "cutoff_incidence": round(res["cutoff_asm"]["members"][c], 2),
-            "hedge_incidence": round(res["hedge_asm"]["members"][c], 2),
-        })
-
-    alert_c = [r["catchment_id"] for r in catch_rows if r["intervention_tier"] == "Outbreak Alert"]
-    watch_c = [r["catchment_id"] for r in catch_rows if r["intervention_tier"] == "Elevated Watch"]
-    base_c = [r["catchment_id"] for r in catch_rows if r["intervention_tier"] == "Baseline"]
+    fam_tots = [v["tot"] for v in variants_out.values()]
+    fam_spread = {d: _r(max(abs(ft[d] - res["gold_tot"][d]) for ft in fam_tots), 4) for d in analysis.DISTRICTS}
+    min_clr = min(abs(res["gold_tot"][d] - line) for d in analysis.DISTRICTS)
 
     routes_out = {}
-    for rname, rasm in [
-        ("golden", g), ("S1_lost", lat["S1"]), ("S2_lost", lat["S2"]), ("S3_lost", lat["S3"]),
-        ("S1_S2_lost", lat["S1+S2"]), ("S1_S3_lost", lat["S1+S3"]), ("S2_S3_lost", lat["S2+S3"]),
-        ("reflex", lat["S1+S2+S3"]), ("direct", res["direct_asm"]), ("rigorous", res["rigorous_asm"]),
-        ("generous", res["generous_asm"]), ("over_all", res["over_all_asm"]),
-        ("hedge", res["hedge_asm"]), ("cutoff", res["cutoff_asm"]),
-        ("over_S1", res["over"]["S1"]), ("over_S2", res["over"]["S2"]), ("over_S3", res["over"]["S3"]),
-        ("ofs_S1", res["ofs"]["S1"]), ("ofs_S2", res["ofs"]["S2"]), ("ofs_S3", res["ofs"]["S3"]),
-    ]:
+    for rname, rv in res["routes"].items():
         routes_out[rname] = {
-            "tier_call": _tier_list(rasm),
-            "members": {c: round(rasm["members"][c], 2) for c in C.CATCHMENTS},
-            "c1": round(rasm["C1_clinical_incidence"], 2),
-            "c2": round(rasm["C2_wastewater_incidence"], 2),
-            "c3": round(rasm["C3_serology_incidence"], 2),
-            "regional_mean": round(rasm["A_regional_mean_incidence"], 2),
-            "alert_mean": round(rasm["A_alert_mean_incidence"], 2),
-            "alert_weekly_cases": round(rasm["A_alert_weekly_cases"], 1),
-            "weekly_cases": round(rasm["A_weekly_community_cases"], 1),
+            "tiers": rv["tiers"],
+            "s1": {d: _r(rv["s1"][d], 4) for d in analysis.DISTRICTS},
+            "s2": {d: _r(rv["s2"][d], 4) for d in analysis.DISTRICTS},
+            "s3": {d: _r(rv["s3"][d], 4) for d in analysis.DISTRICTS},
+            "tot": {d: _r(rv["tot"][d], 4) for d in analysis.DISTRICTS},
         }
 
-    variants_out = [
-        {
-            "name": vn,
-            "answer": _tier_list(va),
-            "members": {c: round(va["members"][c], 2) for c in C.CATCHMENTS},
-            "c1": round(va["C1_clinical_incidence"], 2),
-            "c2": round(va["C2_wastewater_incidence"], 2),
-            "c3": round(va["C3_serology_incidence"], 2),
-            "regional_mean": round(va["A_regional_mean_incidence"], 2),
-            "alert_weekly_cases": round(va["A_alert_weekly_cases"], 1),
-            "weekly_cases": round(va["A_weekly_community_cases"], 1),
-        }
-        for vn, va in variants
-    ]
+    lattice_out = {}
+    for k, nmap in res["lattice"].items():
+        lattice_out[k] = {"tiers": analysis.call_dict(nmap, line), "tot": {d: _r(nmap[d], 3) for d in analysis.DISTRICTS}}
 
-    min_margin = min(min(abs(r["total_incidence_2027"] - ln) for ln in C.TIER_LINES) for r in catch_rows)
-    writeup_metrics = {
-        "min_boundary_margin": round(float(min_margin), 2),
-        "variant_count": len(variants_out),
-        "perturbation_count": len(pert_rows),
-        "perturbation_pct": 15,
-        "alert_count": len(alert_c),
-        "watch_count": len(watch_c),
-        "baseline_count": len(base_c),
-        "total_catchments": len(C.CATCHMENTS),
-        "season_days": int(C.N_DAYS),
-        "peak_top_days": 14,
-        "sero_cutoff_iu_ml": float(C.SERO_CUTOFF_REF),
-        "unit_scale_divisor": 1000,
-        "pop_rate_denom_k": 100,
-        "tier_alert_min": float(C.TIER_LINES[1]),
-        "tier_watch_min": float(C.TIER_LINES[0]),
-        "f1_rig_ratio": round(fal["rigorous"]["f1_pp"] / fal["golden"]["f1_pp"], 1),
-        "f2_rig_ratio": round(fal["rigorous"]["f2_pct"] / fal["golden"]["f2_pct"], 1),
-        "f3_rig_ratio": round(fal["rigorous"]["f3_iu100"] / fal["golden"]["f3_iu100"], 1),
+    f1, f2, f3 = res["r1"]["f1"], res["r2"]["f2"], res["r3"]["f3"]
+    _comp = lambda k: _r((f1[k] / f1["golden"] + f2[k] / f2["golden"] + f3[k] / f3["golden"]) / 3.0, 2)
+    falsification = {
+        "f1": {k: _r(v, 3) for k, v in f1.items()},
+        "f2": {k: _r(v, 3) for k, v in f2.items()},
+        "f3": {k: _r(v, 3) for k, v in f3.items()},
+        "composite": {k: _comp(k) for k in ("golden", "direct", "rigorous", "ofs", "cutoff", "over")},
     }
 
-    catch_inc_map = {r["catchment_id"]: r["total_incidence_2027"] for r in catch_rows}
-    r7_subtotals = {
-        "regional_mean_incidence": round(g["A_regional_mean_incidence"], 2),
-        "alert_mean_incidence": round(g["A_alert_mean_incidence"], 2),
-        "alert_weekly_cases": round(g["A_alert_weekly_cases"], 1),
-        "weekly_community_cases": round(g["A_weekly_community_cases"], 1),
+    s1_mean = sum(g1.values()) / len(analysis.DISTRICTS)
+    s2_mean = sum(g2.values()) / len(analysis.DISTRICTS)
+    s3_mean = sum(g3.values()) / len(analysis.DISTRICTS)
+
+    r1_controls = {
+        "active_districts": ctrl["active_districts"],
+        "drafts_dropped_roster": ctrl["drafts_dropped_roster"],
+        "drafts_dropped_outlook": ctrl["drafts_dropped_outlook"],
+        "s1_clean_rows": ctrl["s1_clean_rows"],
+        "s2_clean_rows": ctrl["s2_clean_rows"],
+        "s3_clean_rows": ctrl["s3_clean_rows"],
+        "rep_clean_rows": ctrl["rep_clean_rows"],
+    }
+    r1_quick = {
+        "active_districts": ctrl["active_districts"] + ctrl["drafts_dropped_roster"],
+        "drafts_dropped_roster": 0, "drafts_dropped_outlook": 0,
+        "s1_clean_rows": ctrl["s1_raw_rows"], "s2_clean_rows": ctrl["s2_raw_rows"],
+        "s3_clean_rows": ctrl["s3_raw_rows"], "rep_clean_rows": ctrl["rep_raw_rows"],
     }
 
-    fig = {
-        "task": "ag_task3",
-        "architecture": "v1",
-        "as_of": PK.AS_OF,
-        "seed": C.SEED,
-        "organisation": PK.ORG,
-        "tier_lines": list(C.TIER_LINES),
-        "catchments": list(C.CATCHMENTS),
-        "writeup_metrics": writeup_metrics,
-        "r1_final_swab_rows": res["data"]["pack_stats"]["final_swab_rows"],
-        "r5_fal_composite": 1.0,
-        "r7_regional_subtotals": r7_subtotals,
-        "r8_tier_call": g_ans,
-        "catchment_incidence_2027": catch_inc_map,
-        "catchment_bands": catch_bands,
-        "c1_clinical_incidence": round(g["C1_clinical_incidence"], 2),
-        "c2_wastewater_incidence": round(g["C2_wastewater_incidence"], 2),
-        "c3_serology_incidence": round(g["C3_serology_incidence"], 2),
-        "regional_mean_incidence": round(g["A_regional_mean_incidence"], 2),
-        "alert_mean_incidence": round(g["A_alert_mean_incidence"], 2),
-        "alert_weekly_cases": round(g["A_alert_weekly_cases"], 1),
-        "weekly_community_cases": round(g["A_weekly_community_cases"], 1),
-        "c1_band": c1_band,
-        "c2_band": c2_band,
-        "c3_band": c3_band,
-        "regional_band": reg_band,
-        "alert_band": alert_band,
-        "alert_cases_band": alert_cases_band,
-        "cases_band": cases_band,
-        "tier_call": g_ans,
-        "tier_groups": {"alert": alert_c, "watch": watch_c, "baseline": base_c},
-        "catchment_rows": catch_rows,
-        "s1_params": res["s1_par"],
-        "s2_params": res["s2_par"],
-        "s3_params": res["s3_par"],
-        "pack_stats": res["data"]["pack_stats"],
-        "falsification": {
-            k: {mk: round(float(mv), 3) for mk, mv in v.items()}
-            for k, v in fal.items()
+    s1_key_g = {"LISB-TEJ": _r(g1["LISB-TEJ"], 2), "NORT-POR": _r(g1["NORT-POR"], 2)}
+    s2_key_g = {"ALGA-FAR": _r(g2["ALGA-FAR"], 2), "CENT-COI": _r(g2["CENT-COI"], 2)}
+    s3_key_g = {"BEIR-VIS": _r(g3["BEIR-VIS"], 2), "ALEN-EVO": _r(g3["ALEN-EVO"], 2)}
+
+    stage2_list = [d for d in ranked if tiers[d] == "STAGE_2_RESPONSE"]
+    stage1_list = [d for d in ranked if tiers[d] == "STAGE_1_MONITORING"]
+
+    def _fmt_call(tmap):
+        s2_s = sorted(d for d, t in tmap.items() if t == "STAGE_2_RESPONSE")
+        s1_s = sorted(d for d, t in tmap.items() if t == "STAGE_1_MONITORING")
+        return f"STAGE2:{','.join(s2_s)}|STAGE1:{','.join(s1_s)}"
+
+    call_summary_g = _fmt_call(tiers)
+
+    figures = {
+        "task": "ag_task3", "architecture": "v2",
+        "organization": "Instituto Regional de Vigilancia Epidemiologica de Portugal",
+        "as_of": "2026-12-31",
+        "line_alert": int(line), "washout_months": 36, "rate_basis_pop": 100000,
+        "months_per_year": 12, "epi_weeks_total": 156, "epi_weeks_est": 154, "epi_week_max_index": 155,
+        "clinics_total": 144, "clinics_per_district": 24,
+        "ranked_districts": ranked, "call_tiers": tiers, "call_summary": call_summary_g,
+        "call_stage2": stage2_list, "call_stage1": stage1_list,
+        "dedup_neutral_tiers": raw_res["gold_tiers"],
+        "districts": districts_out,
+        "step1_a1": {d: _r(g1[d], 2) for d in analysis.DISTRICTS},
+        "step1_mean": _r(s1_mean, 2), "step1_key_rate": s1_key_g,
+        "step2_a2": {d: _r(g2[d], 2) for d in analysis.DISTRICTS},
+        "step2_mean": _r(s2_mean, 2), "step2_key_rate": s2_key_g,
+        "step3_a3": {d: _r(g3[d], 2) for d in analysis.DISTRICTS},
+        "step3_mean": _r(s3_mean, 2), "step3_key_rate": s3_key_g,
+        "network_mean_anomaly_index": _r(s1_mean + s2_mean + s3_mean, 2),
+        "stage2_mean_anomaly_index": _r(sum(res["gold_tot"][d] for d in stage2_list) / len(stage2_list), 2),
+        "step_bands": {"S1": res["s1_bands"], "S2": res["s2_bands"], "S3": res["s3_bands"]},
+        "family_spread": fam_spread, "min_clearance": _r(min_clr, 3),
+        "r1_controls": r1_controls, "controls": ctrl,
+        "n_per_step_variants": len(res["r1"]["variants"]),
+        "n_step_variants": len(res["r1"]["variants"]) + len(res["r2"]["variants"]) + len(res["r3"]["variants"]),
+        "fitted_params": {
+            "s1": {k: _r(v, 4) for k, v in res["r1"]["params"].items()},
+            "s2": {k: (_r(v, 4) if isinstance(v, float) else v) for k, v in res["r2"]["params"].items()},
+            "s3": {k: _r(v, 4) for k, v in res["r3"]["params"].items()},
         },
-        "routes": routes_out,
-        "variants": variants_out,
-        "forcing": pert_rows,
+        "falsification": falsification, "composite_falsification_golden": 1.00,
+        "variants": variants_out, "routes": routes_out, "lattice": lattice_out,
+        "cartesian": {"n_combos": res["cart_n"], "n_flips": res["cart_flips"], "min_margin": _r(res["cart_min_margin"], 3)},
+        "perturbations": res["perturbations"],
+        "n_flips_perturbations": sum(1 for p in res["perturbations"] if not p["same_call"]),
     }
 
-    def _r7(asm):
-        return {
-            "regional_mean_incidence": round(asm["A_regional_mean_incidence"], 2),
-            "alert_mean_incidence": round(asm["A_alert_mean_incidence"], 2),
-            "weekly_community_cases": round(asm["A_weekly_community_cases"], 1),
-        }
+    golden_family = [{"name": vn, "answer": vv["tiers"]} for vn, vv in variants_out.items()]
+    shortcuts = [
+        {"name": k, "answer": routes_out[k]["tiers"]}
+        for k in ("direct", "rigorous", "ofs_S1", "ofs_S2", "ofs_S3", "over_S1", "over_S2", "over_S3", "cutoff", "cutoff_pool_all", "generous", "hedge")
+    ]
+    perturb_list = [{"name": p["name"], "answer": p["answer"]} for p in res["perturbations"]]
 
-    E = {
-        "weights": {
-            "recommendation": 18,
-            "components": 20,
-            "asks": 53,
-            "instruction": 9,
+    effort = {
+        "task": "ag_task3", "rubric": "v6",
+        "steps": {
+            "step1": {"name": "Local-origin transmission anomaly A1 (per 100k resident-months)", "kind": "hard", "share": 25.0},
+            "step2": {"name": "36-month washout incident episode excess A2 (per 100k resident-months)", "kind": "hard", "share": 25.0},
+            "step3": {"name": "Environmental-sentinel excess incidence A3 (per 100k resident-months)", "kind": "hard", "share": 25.0},
         },
         "results": [
             {
-                "id": "R1",
-                "name": "Conformed 2026 Otago-Southland clinical swab, tripartite, wastewater, and serology registers",
-                "graded_as": "Step-by-Step",
-                "figure": "r1_final_swab_rows",
-                "depends": [],
-                "golden": res["data"]["pack_stats"]["final_swab_rows"],
-                "exact": True,
+                "id": "R1", "name": "Conformed syndromic, EHR, and sentinel surveillance archives",
+                "graded_as": "Step-by-Step", "step": "prep", "figure": "r1_controls",
+                "depends": [], "independent": "surveillance_district_roster_2027.xlsx and district_code_crosswalk.csv",
+                "golden": r1_controls, "precedent": ["R01", "R06"],
+                "passes": {"quick": r1_quick, "careful": r1_controls, "thorough": r1_controls},
+            },
+            {
+                "id": "R2", "name": "Local-origin transmission anomaly A1 (per 100k resident-months)",
+                "graded_as": "Step 1 (Ask 1)", "step": "step1", "figure": "step1_key_rate",
+                "depends": [], "independent": "clinic_weekly_syndromic_panel_2024_2026.csv and interdistrict_referral_flow_matrix_2026.csv",
+                "golden": s1_key_g,
+                "bands": {"LISB-TEJ": res["s1_bands"]["LISB-TEJ"], "NORT-POR": res["s1_bands"]["NORT-POR"]},
+                "partly_share": 0.5, "precedent": ["L23", "L11", "L21"],
                 "passes": {
-                    "quick": res["data"]["pack_stats"]["final_swab_rows"] + res["data"]["pack_stats"]["interim_swab_rows"],
-                    "careful": res["data"]["pack_stats"]["final_swab_rows"],
-                    "thorough": res["data"]["pack_stats"]["final_swab_rows"],
+                    "quick": {"LISB-TEJ": routes_out["direct"]["s1"]["LISB-TEJ"], "NORT-POR": routes_out["direct"]["s1"]["NORT-POR"]},
+                    "careful": {"LISB-TEJ": routes_out["rigorous"]["s1"]["LISB-TEJ"], "NORT-POR": routes_out["rigorous"]["s1"]["NORT-POR"]},
+                    "thorough": s1_key_g,
                 },
             },
             {
-                "id": "R2",
-                "name": "Regional Population-Weighted Clinical Incidence (C1)",
-                "graded_as": "Component 1",
-                "figure": "c1_clinical_incidence",
-                "depends": ["R1"],
-                "precedent": ["L22", "L28", "N10"],
-                "golden": fig["c1_clinical_incidence"],
-                "band": c1_band,
-                "partly": [round(c1_band[0] - 0.5, 2), round(c1_band[1] + 0.5, 2)],
+                "id": "R3", "name": "36-month washout incident episode excess A2 (per 100k resident-months)",
+                "graded_as": "Step 2 (Ask 2)", "step": "step2", "figure": "step2_key_rate",
+                "depends": [], "independent": "ehr_patient_encounter_history_2020_2026.csv and ehr_platform_cutover_log_2026.csv",
+                "golden": s2_key_g,
+                "bands": {"ALGA-FAR": res["s2_bands"]["ALGA-FAR"], "CENT-COI": res["s2_bands"]["CENT-COI"]},
+                "partly_share": 0.5, "precedent": ["L07", "L14", "L39"],
                 "passes": {
-                    "quick": routes_out["direct"]["c1"],
-                    "careful": routes_out["rigorous"]["c1"],
-                    "thorough": fig["c1_clinical_incidence"],
+                    "quick": {"ALGA-FAR": routes_out["direct"]["s2"]["ALGA-FAR"], "CENT-COI": routes_out["direct"]["s2"]["CENT-COI"]},
+                    "careful": {"ALGA-FAR": routes_out["rigorous"]["s2"]["ALGA-FAR"], "CENT-COI": routes_out["rigorous"]["s2"]["CENT-COI"]},
+                    "thorough": s2_key_g,
                 },
             },
             {
-                "id": "R3",
-                "name": "Regional Population-Weighted Subclinical Wastewater Incidence (C2)",
-                "graded_as": "Component 2",
-                "figure": "c2_wastewater_incidence",
-                "depends": ["R1"],
-                "precedent": ["L08", "L22", "L38"],
-                "golden": fig["c2_wastewater_incidence"],
-                "band": c2_band,
-                "partly": [round(c2_band[0] - 1.5, 2), round(c2_band[1] + 1.5, 2)],
+                "id": "R4", "name": "Environmental-sentinel excess incidence A3 (per 100k resident-months)",
+                "graded_as": "Step 3 (Ask 3)", "step": "step3", "figure": "step3_key_rate",
+                "depends": [], "independent": "sentinel_exposure_surveillance_2024_2026.csv, paired_assay_qc_panel_2025_2026.csv, and environmental_outlook_2027.xlsx",
+                "golden": s3_key_g,
+                "bands": {"BEIR-VIS": res["s3_bands"]["BEIR-VIS"], "ALEN-EVO": res["s3_bands"]["ALEN-EVO"]},
+                "partly_share": 0.5, "precedent": ["L05", "L13", "L03"],
                 "passes": {
-                    "quick": routes_out["direct"]["c2"],
-                    "careful": routes_out["rigorous"]["c2"],
-                    "thorough": fig["c2_wastewater_incidence"],
+                    "quick": {"BEIR-VIS": routes_out["direct"]["s3"]["BEIR-VIS"], "ALEN-EVO": routes_out["direct"]["s3"]["ALEN-EVO"]},
+                    "careful": {"BEIR-VIS": routes_out["rigorous"]["s3"]["BEIR-VIS"], "ALEN-EVO": routes_out["rigorous"]["s3"]["ALEN-EVO"]},
+                    "thorough": s3_key_g,
                 },
             },
             {
-                "id": "R4",
-                "name": "Regional Population-Weighted Unreported Serology Incidence (C3)",
-                "graded_as": "Component 3",
-                "figure": "c3_serology_incidence",
-                "depends": ["R1"],
-                "precedent": ["N33", "L09", "N02"],
-                "golden": fig["c3_serology_incidence"],
-                "band": c3_band,
-                "partly": [round(c3_band[0] - 1.5, 2), round(c3_band[1] + 1.5, 2)],
-                "passes": {
-                    "quick": routes_out["direct"]["c3"],
-                    "careful": routes_out["rigorous"]["c3"],
-                    "thorough": fig["c3_serology_incidence"],
-                },
+                "id": "R5", "name": "Native-unit historical falsification diagnostics F1-F3 (composite error ratio)",
+                "graded_as": "Step-by-Step", "step": "val", "figure": "composite_falsification_golden",
+                "depends": ["R2", "R3", "R4"], "independent": "",
+                "golden": 1.00, "band": [0.0, 1.80], "precedent": ["L28"],
+                "passes": {"quick": falsification["composite"]["direct"], "careful": falsification["composite"]["rigorous"], "thorough": 1.00},
             },
             {
-                "id": "R5",
-                "name": "2026 Native-Unit Surveillance Falsification Composite Ratio (F1-F3)",
-                "graded_as": "Step-by-Step",
-                "figure": "r5_fal_composite",
-                "depends": ["R2", "R3", "R4"],
-                "precedent": ["L28"],
-                "golden": 1.0,
-                "band": [0.0, 1.8],
-                "partly": [1.8, 3.0],
+                "id": "R6", "name": "Stage 2 Outbreak Response designations across all six active districts",
+                "graded_as": "Recommendation", "step": "rec", "figure": "call_summary",
+                "depends": ["R2", "R3", "R4", "R5"], "independent": "",
+                "golden": call_summary_g, "precedent": ["L11"],
                 "passes": {
-                    "quick": round(fal["direct"]["composite"], 2),
-                    "careful": round(fal["rigorous"]["composite"], 2),
-                    "thorough": 1.0,
-                },
-            },
-            {
-                "id": "R6",
-                "name": "Catchment Peak Winter 2027 True Incident Rates (7 Catchments)",
-                "graded_as": "Ask 1",
-                "figure": "catchment_incidence_2027",
-                "depends": ["R2", "R3", "R4", "R5"],
-                "precedent": ["L11", "L32", "L63"],
-                "golden": catch_inc_map,
-                "bands": catch_bands,
-                "passes": {
-                    "quick": routes_out["direct"]["members"],
-                    "careful": routes_out["rigorous"]["members"],
-                    "thorough": catch_inc_map,
-                },
-            },
-            {
-                "id": "R7",
-                "name": "Regional Network & Alert-Group Surveillance Totals",
-                "graded_as": "Ask 2",
-                "figure": "r7_regional_subtotals",
-                "depends": ["R2", "R3", "R4", "R6"],
-                "precedent": ["L11", "L32", "L63"],
-                "golden": r7_subtotals,
-                "bands": {
-                    "regional_mean_incidence": reg_band,
-                    "alert_mean_incidence": alert_band,
-                    "weekly_community_cases": cases_band,
-                },
-                "passes": {
-                    "quick": _r7(res["direct_asm"]),
-                    "careful": _r7(res["rigorous_asm"]),
-                    "thorough": r7_subtotals,
-                },
-            },
-            {
-                "id": "R8",
-                "name": "Winter 2027 Catchment Intervention Tier Designations",
-                "graded_as": "Recommendation",
-                "figure": "r8_tier_call",
-                "depends": ["R6", "R7"],
-                "precedent": ["L11", "L32", "L63"],
-                "ordered": True,
-                "golden": g_ans,
-                "passes": {
-                    "quick": _tier_list(res["direct_asm"]),
-                    "careful": _tier_list(res["rigorous_asm"]),
-                    "thorough": g_ans,
+                    "quick": _fmt_call(routes_out["direct"]["tiers"]),
+                    "careful": _fmt_call(routes_out["rigorous"]["tiers"]),
+                    "thorough": call_summary_g,
                 },
             },
         ],
         "hints": [
-            {
-                "sentence": "Symptomatic clinic swabs come from three imperfect diagnostic platforms whose sensitivities and specificities are identified blindly from the tripartite paired swab panel.",
-                "rescues": ["R2"],
-            },
-            {
-                "sentence": "Municipal wastewater RNA convolves an 11-day biological fecal shedding kernel under nonlinear storm-water inflow dilution (Q_obs/Q_dry)^gamma.",
-                "rescues": ["R3"],
-            },
-            {
-                "sentence": "Regional DBS IgG serology laboratories drift in both additive offset and multiplicative slope relative to the national reference standard, requiring affine inter-lab transfer-aliquot calibration.",
-                "rescues": ["R4"],
-            },
+            {"sentence": "Downstream commuter and hospital-referral victim LISB-TEJ absorbs 1-2 week lagged outbreak waves imported from NORT-POR and CENT-COI, so neither raw consultation averages nor univariate AR(1) baselines separate endogenous transmission A1.", "rescues": ["R2"]},
+            {"sentence": "ALGA-FAR migrated to the national EHR in July 2025 leaving 6-18 months of visible history alongside a higher chronic-patient mix, so neither first-in-file screening nor a common 6-month washout window recovers statutory 36-month washout incidence A2.", "rescues": ["R3"]},
+            {"sentence": "Classical assay noise across field-portable and regional-lab sentinel kits attenuates OLS and district-season FE-OLS exposure slopes by roughly two-thirds, so high-load BEIR-VIS stays understated without paired QC replicate de-attenuation in A3.", "rescues": ["R4"]},
         ],
-        "routes": [
-            {"name": "golden", "answer": g_ans, "golden": True},
-            {"name": "S1 lost alone", "answer": _tier_list(lat["S1"])},
-            {"name": "S2 lost alone", "answer": _tier_list(lat["S2"])},
-            {"name": "S3 lost alone", "answer": _tier_list(lat["S3"])},
-            {"name": "S1+S2 lost", "answer": _tier_list(lat["S1+S2"])},
-            {"name": "S1+S3 lost", "answer": _tier_list(lat["S1+S3"])},
-            {"name": "S2+S3 lost", "answer": _tier_list(lat["S2+S3"])},
-            {"name": "reflex route", "answer": _tier_list(lat["S1+S2+S3"])},
-            {"name": "direct route", "answer": _tier_list(res["direct_asm"])},
-            {"name": "rigorous standard route", "answer": _tier_list(res["rigorous_asm"])},
-            {"name": "run_generous", "answer": _tier_list(res["generous_asm"])},
-            {"name": "run_hedge", "answer": _tier_list(res["hedge_asm"])},
-            {"name": "run_cutoff", "answer": _tier_list(res["cutoff_asm"])},
-        ],
+        "routes": [{"name": "golden", "answer": tiers, "golden": True}] + shortcuts,
         "forcing": {
-            "kind": "set",
-            "golden_answer": g_ans,
-            "golden_family": [{"name": v["name"], "answer": v["answer"]} for v in variants_out],
-            "shortcuts": [
-                {"name": "S1 lost alone", "answer": _tier_list(lat["S1"])},
-                {"name": "S2 lost alone", "answer": _tier_list(lat["S2"])},
-                {"name": "S3 lost alone", "answer": _tier_list(lat["S3"])},
-                {"name": "reflex route", "answer": _tier_list(lat["S1+S2+S3"])},
-                {"name": "direct route", "answer": _tier_list(res["direct_asm"])},
-                {"name": "rigorous standard route", "answer": _tier_list(res["rigorous_asm"])},
-                {"name": "run_generous", "answer": _tier_list(res["generous_asm"])},
-                {"name": "run_hedge", "answer": _tier_list(res["hedge_asm"])},
-                {"name": "run_cutoff", "answer": _tier_list(res["cutoff_asm"])},
-            ],
-            "perturbations": [{"input": r["input"], "answer": r["answer"]} for r in pert_rows],
+            "kind": "map",
+            "golden_answer": tiers,
+            "golden_family": golden_family,
+            "shortcuts": shortcuts,
+            "perturbations": perturb_list,
+            "min_margin": _r(min_clr, 3),
+            "cart_flips": res["cart_flips"],
+            "cart_n": res["cart_n"],
+            "cart_min_margin": _r(res["cart_min_margin"], 3),
         },
         "factorial": {
-            "golden_answer": g_ans,
-            "reflex_route": {"answer": _tier_list(lat["S1+S2+S3"])},
+            "golden_answer": tiers,
+            "reflex_route": {"answer": lattice_out["S1+S2+S3"]["tiers"]},
             "judgments": [
                 {
-                    "id": "S1",
-                    "name": "Blind Hui-Walter tripartite swab EM and platform-aware catchment inversion",
-                    "kind": "stump",
-                    "precedent": ["L22", "L28", "N10"],
-                    "dropped": {"answer": _tier_list(lat["S1"]), "results_moved": ["R2", "R5", "R6", "R7", "R8"]},
-                    "alone": {"answer": _tier_list(lat["S2+S3"]), "results_rescued": ["R2"]},
+                    "id": "S1", "kind": "stump", "step": "step1",
+                    "name": "directed 2-lag commuter and referral spatial-lag separation (propagation_source_vs_victim)",
+                    "precedent": ["L23", "L21", "L03"],
+                    "dropped": {"answer": lattice_out["S1"]["tiers"], "results_moved": ["R2"]},
+                    "alone": {"answer": lattice_out["S2+S3"]["tiers"], "results_rescued": ["R2"]},
                 },
                 {
-                    "id": "S2",
-                    "name": "Nonlinear storm-water inflow dilution and 11-day biological shedding deconvolution",
-                    "kind": "stump",
-                    "precedent": ["L08", "L22", "L38"],
-                    "dropped": {"answer": _tier_list(lat["S2"]), "results_moved": ["R3", "R5", "R6", "R7", "R8"]},
-                    "alone": {"answer": _tier_list(lat["S1+S3"]), "results_rescued": ["R3"]},
+                    "id": "S2", "kind": "stump", "step": "step2",
+                    "name": "tier-stratified asynchronous EHR cutover 36-month washout equalisation (look_back_equalisation)",
+                    "precedent": ["L11", "L82", "L17"],
+                    "dropped": {"answer": lattice_out["S2"]["tiers"], "results_moved": ["R3"]},
+                    "alone": {"answer": lattice_out["S1+S3"]["tiers"], "results_rescued": ["R3"]},
                 },
                 {
-                    "id": "S3",
-                    "name": "Per-laboratory affine inter-lab transfer-aliquot DBS IgG calibration",
-                    "kind": "stump",
-                    "precedent": ["N33", "L09", "N02"],
-                    "dropped": {"answer": _tier_list(lat["S3"]), "results_moved": ["R4", "R5", "R6", "R7", "R8"]},
-                    "alone": {"answer": _tier_list(lat["S1+S2"]), "results_rescued": ["R4"]},
+                    "id": "S3", "kind": "stump", "step": "step3",
+                    "name": "paired assay QC replicate measurement-error de-attenuation (measurement_error_attenuation)",
+                    "precedent": ["L13", "L14", "L39"],
+                    "dropped": {"answer": lattice_out["S3"]["tiers"], "results_moved": ["R4"]},
+                    "alone": {"answer": lattice_out["S1+S2"]["tiers"], "results_rescued": ["R4"]},
                 },
                 {
-                    "id": "R1",
-                    "name": "Surveillance Layer 1 cleaning (legacy DHB codes, INTERIM filtering, copies/L unit fix)",
-                    "kind": "reflex",
-                    "precedent": ["R01", "R02"],
+                    "id": "R1", "kind": "reflex",
+                    "name": "deduplication, European slash dates, legacy PT-D1..D6 crosswalk, DRAFT_2026 and distractor exclusion",
+                    "precedent": ["R01", "R06"],
                 },
             ],
+        },
+        "v6_rubric": {
+            "recommendation": 15.0,
+            "independent_steps": {"step1": 25.0, "step2": 25.0, "step3": 25.0},
+            "instruction_following": 10.0,
+            "pair_estimate": 10.0,
         },
     }
 
-    return res, fig, E
+    with open(FIGURES_PATH, "w", encoding="utf-8") as f:
+        json.dump(figures, f, indent=2)
+        f.write("\n")
+    with open(EFFORT_PATH, "w", encoding="utf-8") as f:
+        json.dump(effort, f, indent=2)
+        f.write("\n")
+    print(
+        f"Wrote figures.json and effort.json: stage2={stage2_list}, stage1={stage1_list}, "
+        f"cart_flips={res['cart_flips']}/{res['cart_n']}, pert_flips={figures['n_flips_perturbations']}."
+    )
+    return figures, effort
+
+
+if __name__ == "__main__":
+    compute_all()
