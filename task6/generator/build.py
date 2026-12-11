@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""task6/generator/build.py (Architecture 13): Clean rebuild of task6/target/
+"""task6/generator/build.py (Architecture 14): Clean deterministic rebuild of task6/target/
 (2 narrative documents + 11 tabular files = 13 files across 4 formats) with exact distinct mtimes.
+Supports --out <dir> for scratch rebuild checks.
 """
+import argparse
 import os
 import shutil
 import sys
@@ -25,7 +27,6 @@ import world as WD   # noqa: E402
 
 
 def main(argv=None):
-    import argparse
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=TARGET, help="Target output directory")
     args = ap.parse_args(argv)
@@ -35,12 +36,10 @@ def main(argv=None):
         shutil.rmtree(out_dir)
     os.makedirs(out_dir, exist_ok=True)
 
-    docs.write_charter_pdf(out_dir)
+    docs.write_basis_pdf(out_dir)
     docs.write_minutes_docx(out_dir)
     pack.write_all_tables(out_dir)
 
-    # Set distinct per-file modification times before AS_OF (H1 container gate):
-    # containers take their own internal modified stamp, CSVs take FILE_MTIMES.
     csv_fallback = {
         fname: stamp for fname, stamp in WD.FILE_MTIMES.items()
         if not fname.endswith((".xlsx", ".docx", ".pdf"))

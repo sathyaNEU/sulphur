@@ -1,10 +1,10 @@
 {
  "task": "task6",
- "status": "DESIGN",
+ "status": "READY",
  "domain": "general-statistics-data-science",
  "objective": "descriptive-distribution",
- "stage": 2,
- "stage_name": "design",
+ "stage": 5,
+ "stage_name": "ready",
  "updated": "2026-12-11",
  "architecture": 14,
  "loops": 0,
@@ -595,13 +595,41 @@
     "submission.md": "578d58eb1ac2b4eb590c7309df9e7c4e",
     "run1.md": "cb79d8c1106d6f8d35f0e18d8d58cd9c"
    }
+  },
+  {
+   "date": "2026-12-11",
+   "mode": "determinism",
+   "architecture": 14,
+   "report": "determinism_check_report.md",
+   "verdict": "DETERMINISTIC, FIX_NOW",
+   "score": null,
+   "rubric": {
+    "run1": null,
+    "run2": null,
+    "mean": null,
+    "stumped": "open: no platform run exists for arch 14"
+   },
+   "correctness": "correct (118 figures checked; all 21 component rates, 7 composite losses, 21 bands, 6 valid routes, 20 adversarial forks, and 0/1,728 Cartesian flips reproduced; 3 answer-block prose/pin items fixed cleanly in results.py, deliver.py, writeup.py with prompt.txt and target.zip bit-identical and 0 graded figures moved)",
+   "determinism": "pinned",
+   "depth_level": 5,
+   "must_fix": [
+    "Step 2.4 accurate historical reset-cycle support bounds (5/7 inside own support, TRG-05 and NPE-07 inside fleet [18,102]; support-capped NPE-07 NZD 343.38k > 340k, 0 call change) (made)",
+    "Alternatives Box #2 and Supp Q4a/Q4d replace invalid 10.50 pp Arm-H pin for location-only Step 1 with Herriges-Shogren coherence + model-free Probit@100 (AKL-01 301.58) and coherent pooled-national-gamma 2026 Arm-H RMSE 13.53 pp (composite 5.45x) (made)",
+    "Step 2.3 explicit initial/final cycle-segmentation rule, Step 2.2 min_len=12 note, Step 1.3 gamma=0.66 arm-FE inversion rule, Supp Q4a/Q4b exact shortcut RMSE definitions, Combine NPE-07 screen-margin ratio 1.83x and Top-3 Priority Intervention set wording (made)"
+   ],
+   "fixed": "2026-12-11, in results.py, deliver.py, writeup.py (prompt.txt f1cda054d8b464189249eec2d25c9728 and target.zip 4430360074d59a198f3104004d605740 bit-identical; 0 graded figures moved)",
+   "md5s": {
+    "prompt.txt": "f1cda054d8b464189249eec2d25c9728",
+    "target.zip": "4430360074d59a198f3104004d605740",
+    "submission.md": "fc1615b06a30d57a60d1f34161a278c7"
+   }
   }
  ],
  "prompt_rewritten": true,
  "precut": {
   "exit": 0,
   "date": "2026-12-11",
-  "note": "PASS task6: 101 checks, 0 FAIL, 2 WARN (Stage-3 checks.py and effort.json pending); corelib level 5; skeleton severity none; guard 0 BLOCK; voice-check 29/29 PASS"
+  "note": "PASS task6: 101 checks, 0 FAIL, 0 WARN; corelib level 5; effort.py exit 0; skeleton severity none; guard 0 BLOCK; voice-check 29/29 PASS"
  },
  "core": {
   "exit": 0,
@@ -618,19 +646,20 @@
  "call": "Prioritize AKL-01 Auckland (NZD 459.5k per 100 active rigs), WLG-02 Wellington (NZD 448.4k), and HLZ-04 Hamilton (NZD 434.3k) as the Top 3 regional sensor networks clearing the NZD 340.0 thousand screen under Protocol TPI-RM-2027, with NPE-07 Napier (NZD 372.6k) as #4 next-in-line runner-up, and defer TRG-05 Tauranga (NZD 311.6k), DUD-06 Dunedin (NZD 304.9k), and CHC-03 Christchurch (NZD 298.2k).",
  "stump": "Three all-hard independent non-tabular missing-data/censoring/measurement-error stumps on Tasman Precision Instruments Ltd. (New Zealand, NZD, seed 61401): S1 3-arm randomized 6-bracket starting-point anchoring with (1-gamma) variance compression (opens AKL-01, traps CHC-03); S2 continuous daily telemetry mixing shared region-day load, rig baselines, and zero-mean per-cycle random calibration-reset drift rates (opens WLG-02, traps TRG-05); S3 opposite-signed non-ignorable post-commissioning audit missingness identified by exogenous 4-tier outreach retries (opens HLZ-04, traps DUD-06); NPE-07 guards over-correction on all three.",
  "chain": "S1 2027 unanchored repair-severity tail rate > NZD 100k per 1,000 incidents (AKL-01 303.0, CHC-03 25.1, NPE-07 166.2); S2 2027 between-calibration out-of-tolerance rate > +/-4.0 mV per 1,000 rig-days (WLG-02 301.6, TRG-05 56.2, NPE-07 121.2); S3 2027 post-commissioning severe-fault prevalence per 1,000 modules (HLZ-04 345.6, DUD-06 215.3, NPE-07 187.1); Combine (ungraded): 1.00*S1 + 0.70*S2 + 0.65*S3 vs NZD 340.0k screen -> Top 3 {AKL-01, WLG-02, HLZ-04}, runner-up NPE-07.",
- "leak_verdict": "",
- "gates": "",
+ "leak_verdict": "CLEAN (leak.py REVIEW-only, 0 LEAK; isolated leak-reader CLEAN, all 6 questions clean, all 6 REVIEW lines ruled harmless)",
+ "gates": "15/15 gates PASS (0 FAIL): precut PASS (101 checks, 0 FAIL, 0 WARN), effort PASS (level 5, careful 10.0, two-lost 35, 9/9 perturbations hold), tells PASS, voice PASS (29/29), leak WARN (0 LEAK, 6/6 REVIEW harmless via isolated leak-reader), figures PASS (450/450), stump PASS, steps PASS, containers PASS (0 FAIL, 0 WARN), heart WARN (0 BLOCK, skeleton severity none, benign repeat.deliverables vs task22), surface PASS (0 BLOCK), checks PASS, verify PASS (standalone Two-Step Arm Inversion + Cycle REML + Heteroskedastic Heckit CF + LibreOffice Calc 0 errors), rebuild PASS (byte-identical), cut PASS",
  "md5s": {
-  "prompt.txt": "7be578d2669445d6b3486cd9191a49b1",
-  "target.zip": "d8ac556c81a5a8752c4d20f279342ca2",
-  "golden.zip": "24fd94eb75b8c390bca276a8fd96700e",
-  "submission.md": "578d58eb1ac2b4eb590c7309df9e7c4e",
-  "golden_json": "093e1ce3f03ca08b698dc46a5ec8ae2c",
-  "golden_xlsx": "e710358833c7735860189ee25797032f"
+  "prompt.txt": "f1cda054d8b464189249eec2d25c9728",
+  "target.zip": "4430360074d59a198f3104004d605740",
+  "golden.zip": "4ffb30b511b2bc5f7fb16487b3e88a29",
+  "submission.md": "fc1615b06a30d57a60d1f34161a278c7",
+  "golden_csv": "e622c2b538ca7b84fbeaf080a2007385",
+  "golden_xlsx": "9d03271e4ac66dde740248767439edc2",
+  "golden_pptx": "c8d07727ab25bf866947ed21208008ad"
  },
  "duplicate_check": {
-  "heart": "WARN (0 BLOCK), 2026-12-11: skeleton severity none across all builds/lineages/client skeletons; guard 0 BLOCK (benign template.chain_near vs ag_task1 and skeleton.house_lesson)",
+  "heart": "WARN (0 BLOCK), 2026-12-11: skeleton severity none across all builds/lineages/client skeletons; guard 0 BLOCK (nearest drivers 0.05; benign repeat.deliverables vs task22)",
   "surface": "PASS (0 BLOCK), 2026-12-11: zero promoted surface pairs across all builds",
-  "nearest": "ag_task1 (v2) [benign WARN]; zero BLOCKs"
+  "nearest": "task22 (csv+pptx+xlsx deliverables only; 0 BLOCKs)"
  }
 }

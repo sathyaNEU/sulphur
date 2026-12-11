@@ -1,126 +1,134 @@
 {
   "as_of": "2027-01-15",
-  "decision": "2027 Wave-1 modernization sequence within the national engineering crew-week capacity cap across Boreal Intermodal Freight Corp.'s seven Canadian regional rail-port terminals under Standard BIF-OPS-2027",
+  "decision": "2027 priority intervention triage (top three clearing regional sensor networks plus fourth-ranked runner-up) across Tasman Precision Instruments Ltd.'s seven New Zealand networks under Standard TPI-RM-2027",
   "deliverables": [
-    "a JSON file",
-    "an Excel workbook"
+    "a CSV file",
+    "an Excel workbook",
+    "an executive slide deck"
   ],
   "distractor_files": [
-    "cn_cpkc_locomotive_diesel_index_2024_2026.csv",
-    "provincial_drayage_bridge_tolls_2024_2026.csv",
-    "terminal_winter_snow_removal_ledger_2024_2026.xlsx"
+    "nz_industrial_power_tariffs_2024_2026.csv",
+    "depot_fleet_fuel_and_lease_ledger_2024_2026.xlsx",
+    "spare_sensor_freight_log_2024_2026.csv"
   ],
   "stated_inputs": [
     "2024",
     "2025",
     "2026",
     "2027",
-    "2028",
-    "110",
     "1,000",
-    "72",
-    "72.0",
-    "450",
+    "100",
+    "100.0",
+    "340",
+    "340.0",
     "250",
+    "750",
+    "4.0",
     "1.00",
-    "0.45",
-    "0.25",
-    "34",
-    "35",
-    "36",
-    "38"
+    "0.70",
+    "0.65",
+    "20",
+    "52",
+    "155",
+    "62",
+    "88",
+    "72",
+    "66",
+    "64"
   ],
   "field_terms": [
-    "TEU",
+    "NZD",
+    "mV",
+    "TPI-RM-2027",
     "EDI",
-    "RTG",
-    "PRIORITY_LANE",
-    "RAIL_CUTOFF_MISS",
-    "EXTENDED_STORAGE",
-    "EXPRESS_REEFER",
-    "HEAVY_BULK",
-    "BIF-OPS-2027",
-    "drayage",
-    "demurrage"
+    "NZDT",
+    "LOAD_CELL_ARRAY",
+    "TORQUE_TRANSDUCER",
+    "PROCESS_WEIGH_BRIDGE",
+    "APPROVED_2027",
+    "DRAFT_2026",
+    "SEVERE_FAULT",
+    "UNRETURNED",
+    "BENCH_REZERO"
   ],
   "files": {
-    "BIF_OPS_2027_Charter.pdf": {
-      "covers": "2027 Terminal Modernization Sequencing Standard BIF-OPS-2027 defining seven-terminal scope, archive conformance, statutory exposure weights, national engineering crew-week Wave-1 cap, and reporting deliverables",
+    "TPI_RM_2027_Reliability_Measurement_Basis.pdf": {
+      "covers": "2027 Regional Sensor-Network Reliability Measurement Basis TPI-RM-2027 defining seven-network scope, archive conformance, exposure weights, priority screen, and reporting deliverables",
       "pulled": "2026-12-16",
-      "source": "Generated deterministically by the Canadian regional rail-port intermodal terminal operations simulator for Boreal Intermodal Freight Corp. (no external or public datasets).",
-      "license": "proprietary, internal intermodal terminal operations and capital rollout simulation"
+      "source": "Generated deterministically by the New Zealand regional industrial sensor-network operations simulator for Tasman Precision Instruments Ltd. (no external or public datasets).",
+      "license": "proprietary, internal industrial sensor reliability and fleet quality simulation"
     },
-    "terminal_ops_review_minutes_dec2026.docx": {
-      "covers": "December 2026 Monthly National Terminal Operations Review minutes covering winter crane de-icing, Montreal chassis staging, APPROVED_2027 schedule ratification, and year-end archive freeze",
+    "board_reliability_review_minutes_dec2026.docx": {
+      "covers": "December 2026 National Field Reliability Review Committee minutes covering North Island load-cell staging, Cook Strait rig transfers, APPROVED_2027 ratification, and year-end archive freeze",
       "pulled": "2026-12-15",
-      "source": "Generated deterministically by the Canadian regional rail-port intermodal terminal operations simulator for Boreal Intermodal Freight Corp. (no external or public datasets).",
-      "license": "proprietary, internal intermodal terminal operations and capital rollout simulation"
+      "source": "Generated deterministically by the New Zealand regional industrial sensor-network operations simulator for Tasman Precision Instruments Ltd. (no external or public datasets).",
+      "license": "proprietary, internal industrial sensor reliability and fleet quality simulation"
     },
-    "terminal_code_crosswalk.csv": {
-      "covers": "Master terminal crosswalk mapping legacy Q1 2024 Canadian regional yard codes to canonical terminal codes, provinces, freight corridors, and rail partners",
-      "pulled": "2026-10-19",
-      "source": "Generated deterministically by the Canadian regional rail-port intermodal terminal operations simulator for Boreal Intermodal Freight Corp. (no external or public datasets).",
-      "license": "proprietary, internal intermodal terminal operations and capital rollout simulation"
+    "network_code_crosswalk.csv": {
+      "covers": "Master network crosswalk mapping legacy Q1 2024 New Zealand depot codes to canonical network codes, islands, industrial corridors, regional depots, and active rig counts",
+      "pulled": "2026-10-22",
+      "source": "Generated deterministically by the New Zealand regional industrial sensor-network operations simulator for Tasman Precision Instruments Ltd. (no external or public datasets).",
+      "license": "proprietary, internal industrial sensor reliability and fleet quality simulation"
     },
-    "terminal_operating_plan_2027.xlsx": {
-      "covers": "2027 terminal operating plan workbook holding Board-ratified APPROVED_2027 and superseded DRAFT_2026 crew-week allocations, rail-window compression schedules, shipper-class mixes, and three-window gate surcharge tables",
-      "pulled": "2026-12-11",
-      "source": "Generated deterministically by the Canadian regional rail-port intermodal terminal operations simulator for Boreal Intermodal Freight Corp. (no external or public datasets).",
-      "license": "proprietary, internal intermodal terminal operations and capital rollout simulation"
+    "network_calibration_plan_2027.xlsx": {
+      "covers": "2027 network calibration plan workbook holding Board-ratified APPROVED_2027 and superseded DRAFT_2026 active rig counts, operating-day calibration cadences, thresholds, and exposure weights",
+      "pulled": "2026-12-14",
+      "source": "Generated deterministically by the New Zealand regional industrial sensor-network operations simulator for Tasman Precision Instruments Ltd. (no external or public datasets).",
+      "license": "proprietary, internal industrial sensor reliability and fleet quality simulation"
     },
-    "import_container_dwell_2024_2026.csv": {
-      "covers": "2024 to 2026 import container dwell spell export recording discharge and exit timestamps, dwell hours, final handling lane, exit disposition, penalty charges, customs risk score, and vessel delay across all seven terminals",
-      "pulled": "2027-01-09",
-      "source": "Generated deterministically by the Canadian regional rail-port intermodal terminal operations simulator for Boreal Intermodal Freight Corp. (no external or public datasets).",
-      "license": "proprietary, internal intermodal terminal operations and capital rollout simulation"
-    },
-    "priority_lane_activations_2024_2026.csv": {
-      "covers": "2024 to 2026 terminal operating system log of PRIORITY_LANE activation timestamps, elapsed hours since discharge, and dispatch channel by container spell",
-      "pulled": "2027-01-08",
-      "source": "Generated deterministically by the Canadian regional rail-port intermodal terminal operations simulator for Boreal Intermodal Freight Corp. (no external or public datasets).",
-      "license": "proprietary, internal intermodal terminal operations and capital rollout simulation"
-    },
-    "yard_turnaround_events_2024_2026.csv": {
-      "covers": "2024 to 2026 yard crane turnaround event log recording agreement reference, shipper class, ambient temperature, yard utilization, and rehandle-overrun hours per 1,000 lifts across all seven terminals",
-      "pulled": "2027-01-11",
-      "source": "Generated deterministically by the Canadian regional rail-port intermodal terminal operations simulator for Boreal Intermodal Freight Corp. (no external or public datasets).",
-      "license": "proprietary, internal intermodal terminal operations and capital rollout simulation"
-    },
-    "shipper_service_agreements_2024_2026.csv": {
-      "covers": "2024 to 2026 annual shipper service agreement register recording contract year, shipper cargo class, rail-window compression percentage, and contract tier by terminal",
-      "pulled": "2027-01-06",
-      "source": "Generated deterministically by the Canadian regional rail-port intermodal terminal operations simulator for Boreal Intermodal Freight Corp. (no external or public datasets).",
-      "license": "proprietary, internal intermodal terminal operations and capital rollout simulation"
-    },
-    "terminal_gate_volumes_2024_2026.csv": {
-      "covers": "2024 to 2026 daily terminal gate appointment volume export across PEAK_DAY, EVENING, and OVERNIGHT windows with regional rail freight index and statutory holiday flag",
-      "pulled": "2027-01-12",
-      "source": "Generated deterministically by the Canadian regional rail-port intermodal terminal operations simulator for Boreal Intermodal Freight Corp. (no external or public datasets).",
-      "license": "proprietary, internal intermodal terminal operations and capital rollout simulation"
-    },
-    "gate_surcharge_tariffs_2024_2026.csv": {
-      "covers": "2024 to 2026 effective-dated three-window drayage gate appointment surcharge tariff schedules and notice references by terminal",
+    "field_severity_brackets_2024_2026.csv": {
+      "covers": "2024 to 2026 field repair severity assessment export recording incident date, six fixed NZD severity brackets, asset class, and crew response tier across all seven regional networks",
       "pulled": "2027-01-07",
-      "source": "Generated deterministically by the Canadian regional rail-port intermodal terminal operations simulator for Boreal Intermodal Freight Corp. (no external or public datasets).",
-      "license": "proprietary, internal intermodal terminal operations and capital rollout simulation"
+      "source": "Generated deterministically by the New Zealand regional industrial sensor-network operations simulator for Tasman Precision Instruments Ltd. (no external or public datasets).",
+      "license": "proprietary, internal industrial sensor reliability and fleet quality simulation"
     },
-    "cn_cpkc_locomotive_diesel_index_2024_2026.csv": {
-      "covers": "2024 to 2026 monthly Canadian regional rack diesel prices and Class I rail fuel surcharge indices by province",
+    "field_assessment_dispatch_2024_2026.csv": {
+      "covers": "2024 to 2026 field assessment dispatch packet log recording assessment identifier, dispatch date, protocol form code, opening reference band, and regional desk",
+      "pulled": "2027-01-06",
+      "source": "Generated deterministically by the New Zealand regional industrial sensor-network operations simulator for Tasman Precision Instruments Ltd. (no external or public datasets).",
+      "license": "proprietary, internal industrial sensor reliability and fleet quality simulation"
+    },
+    "daily_rig_telemetry_2024_2026.csv": {
+      "covers": "2024 to 2026 daily active rig telemetry export recording millivolt sensor readings, air celsius temperature, and operating shift across 308 rigs and 750 active operating days",
+      "pulled": "2027-01-10",
+      "source": "Generated deterministically by the New Zealand regional industrial sensor-network operations simulator for Tasman Precision Instruments Ltd. (no external or public datasets).",
+      "license": "proprietary, internal industrial sensor reliability and fleet quality simulation"
+    },
+    "calibration_reset_log_2024_2026.csv": {
+      "covers": "2024 to 2026 zero-point calibration reset log recording rig identifier, reset date, calibration team, and service mode across all seven regional networks",
+      "pulled": "2027-01-08",
+      "source": "Generated deterministically by the New Zealand regional industrial sensor-network operations simulator for Tasman Precision Instruments Ltd. (no external or public datasets).",
+      "license": "proprietary, internal industrial sensor reliability and fleet quality simulation"
+    },
+    "commissioning_verification_2024_2026.csv": {
+      "covers": "2024 to 2026 newly commissioned sensor module verification export recording commission date, baseline risk index, module family, verification status, and audit outcome",
+      "pulled": "2027-01-12",
+      "source": "Generated deterministically by the New Zealand regional industrial sensor-network operations simulator for Tasman Precision Instruments Ltd. (no external or public datasets).",
+      "license": "proprietary, internal industrial sensor reliability and fleet quality simulation"
+    },
+    "outreach_contact_attempts_2024_2026.csv": {
+      "covers": "2024 to 2026 commissioning audit outreach schedule log recording module identifier, scheduled outreach date, contact tier, scheduled retry rounds, and contact channel",
+      "pulled": "2027-01-11",
+      "source": "Generated deterministically by the New Zealand regional industrial sensor-network operations simulator for Tasman Precision Instruments Ltd. (no external or public datasets).",
+      "license": "proprietary, internal industrial sensor reliability and fleet quality simulation"
+    },
+    "nz_industrial_power_tariffs_2024_2026.csv": {
+      "covers": "2024 to 2026 monthly New Zealand regional industrial electricity tariffs and peak demand charges by island grid zone",
       "pulled": "2027-01-04",
-      "source": "Generated deterministically by the Canadian regional rail-port intermodal terminal operations simulator for Boreal Intermodal Freight Corp. (no external or public datasets).",
-      "license": "proprietary, internal intermodal terminal operations and capital rollout simulation"
+      "source": "Generated deterministically by the New Zealand regional industrial sensor-network operations simulator for Tasman Precision Instruments Ltd. (no external or public datasets).",
+      "license": "proprietary, internal industrial sensor reliability and fleet quality simulation"
     },
-    "provincial_drayage_bridge_tolls_2024_2026.csv": {
-      "covers": "2024 to 2026 quarterly provincial five-axle drayage bridge and freight corridor peak and off-peak toll schedules",
+    "depot_fleet_fuel_and_lease_ledger_2024_2026.xlsx": {
+      "covers": "2024 to 2026 quarterly regional service-van fleet lease and diesel expenditure ledger workbook by depot",
+      "pulled": "2027-01-04",
+      "source": "Generated deterministically by the New Zealand regional industrial sensor-network operations simulator for Tasman Precision Instruments Ltd. (no external or public datasets).",
+      "license": "proprietary, internal industrial sensor reliability and fleet quality simulation"
+    },
+    "spare_sensor_freight_log_2024_2026.csv": {
+      "covers": "2024 to 2026 monthly domestic and Cook Strait spare sensor parcel freight log recording shipment counts, median transit hours, and freight spend",
       "pulled": "2027-01-05",
-      "source": "Generated deterministically by the Canadian regional rail-port intermodal terminal operations simulator for Boreal Intermodal Freight Corp. (no external or public datasets).",
-      "license": "proprietary, internal intermodal terminal operations and capital rollout simulation"
-    },
-    "terminal_winter_snow_removal_ledger_2024_2026.xlsx": {
-      "covers": "2024 to 2026 seasonal winter yard snow-clearing contractor event counts, plow hours, and invoice totals workbook",
-      "pulled": "2027-01-03",
-      "source": "Generated deterministically by the Canadian regional rail-port intermodal terminal operations simulator for Boreal Intermodal Freight Corp. (no external or public datasets).",
-      "license": "proprietary, internal intermodal terminal operations and capital rollout simulation"
+      "source": "Generated deterministically by the New Zealand regional industrial sensor-network operations simulator for Tasman Precision Instruments Ltd. (no external or public datasets).",
+      "license": "proprietary, internal industrial sensor reliability and fleet quality simulation"
     }
   }
 }

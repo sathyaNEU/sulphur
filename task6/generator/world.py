@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""task6/generator/world.py (Architecture 13): Institutional constants, Canadian national
-intermodal rail-port terminal metadata, file names, distinct container timestamps, and frozen
-core.py references for Boreal Intermodal Freight Corp. (BIF).
+"""task6/generator/world.py (Architecture 14): Institutional constants, New Zealand regional
+industrial sensor network metadata, file names, distinct container timestamps, and frozen
+core.py references for Tasman Precision Instruments Ltd. (TPI).
 """
 import datetime as dt
 import os
@@ -12,225 +12,291 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 import core  # noqa: E402
 
-ORG = "Boreal Intermodal Freight Corp."
-SHORT_ORG = "BIF"
-STANDARD_ID = "BIF-OPS-2027"
+ORG = "Tasman Precision Instruments Ltd."
+SHORT_ORG = "TPI"
+STANDARD_ID = "TPI-RM-2027"
 AS_OF = "2027-01-15"
 UTC = dt.timezone.utc
 
-SEED = core.SEED  # 61301
-TERMINALS = list(core.TERMINALS)  # ["VAN-01", "PRU-02", "CGY-03", "WPG-04", "TOR-05", "MTL-06", "HAL-07"]
-CREW_WEEKS = dict(core.CREW_WEEKS)
-WAVE1_CAP_WEEKS = int(core.WAVE1_CAP_WEEKS)  # 110
+SEED = core.SEED  # 61401
 
-W1 = float(core.W1)  # 1.00 CAD k / CAD k S1 penalty per 1,000 lifts
-W2 = float(core.W2)  # 0.45 CAD k / crane rehandle-overrun hour (CAD 450/hr)
-W3 = float(core.W3)  # 0.25 CAD k / diverted TEU (CAD 250/TEU)
+# Core canonical order (matches core.py) and neutral station-ID display order (01..07, non-alphabetical,
+# non-answer-ordered: Top-3 sit at indices 0, 1, 3; runner-up at 6; deferred at 2, 4, 5).
+NETWORKS_CORE = list(core.NETWORKS)
+NETWORKS = ["AKL-01", "WLG-02", "CHC-03", "HLZ-04", "TRG-05", "DUD-06", "NPE-07"]
 
-S2_RATE_CAD_PER_HR = 450.0
-S3_MARGIN_CAD_PER_TEU = 250.0
-DWELL_HORIZON_HRS = 72.0
+W1 = float(core.W1)  # 1.00 NZD k per 1/1,000 point of R1 per 100 active rigs
+W2 = float(core.W2)  # 0.70 NZD k per 1/1,000 point of R2 per 100 active rigs
+W3 = float(core.W3)  # 0.65 NZD k per 1/1,000 point of R3 per 100 active rigs
+SCREEN_NZD_K = float(core.SCREEN_NZD_K)  # 340.0
 
-# Exact affine physical-unit encodings (zero clipping -> exact linear invariance with core.py)
-CUSTOMS_RISK_BASE = 55.0
-CUSTOMS_RISK_SCALE = 10.0
-VESSEL_DELAY_BASE_HRS = 24.0
-VESSEL_DELAY_SCALE_HRS = 4.0
-AMBIENT_TEMP_BASE_C = 6.0
-AMBIENT_TEMP_SCALE_C = 9.0
-YARD_UTIL_BASE_PCT = 72.0
-YARD_UTIL_SCALE_PCT = 5.5
-RAIL_FREIGHT_IDX_BASE = 100.0
-RAIL_FREIGHT_IDX_SCALE = 8.0
+S1_TAU_NZD_K = float(core.S1_TAU)       # 100.0 NZD k
+S2_TOL_MV = float(core.S2_TOL_MV)       # +/- 4.0 mV
+S2_OP_DAYS_PER_YR = 250                 # 250 active industrial operating days/yr (750 across 2024-2026)
 
-OUTCOME_LABELS = ("EXPRESS_CLEAR", "RAIL_CUTOFF_MISS", "EXTENDED_STORAGE")
-SHIPPER_CLASSES = tuple(core.S2_CLASSES)
-GATE_WINDOWS = tuple(core.S3_WINDOWS)
+# Exact affine scaling for Step 3 baseline risk index (zero clipping -> exact linear invariance with core.py)
+RISK_IDX_BASE = 50.0
+RISK_IDX_SCALE = 12.0
 
-# West-to-east Canadian regional intermodal rail-port terminal metadata (non-alphabetical order)
-TERMINAL_META = {
-    "VAN-01": {
-        "name": "Vancouver",
-        "legacy": "CA-BC-V1",
-        "province": "BC",
-        "corridor": "Pacific Gateway",
-        "rail_partner": "CN/CPKC West",
-        "crew_weeks": CREW_WEEKS["VAN-01"],
-        "annual_lifts_k": 342,
-        "draft_comp_2027": 2.5,
-        "draft_mix_2027": (0.48, 0.14, 0.38),
-        "draft_plan_fee": (58.0, 43.0, 30.8),
-        "bridge_corridor": "Fraser River Port Access / Golden Ears",
+# Exact Step 1 bracket labels and randomized form protocol codes
+S1_BRACKET_LABELS = (
+    "UNDER_25K",
+    "25K_TO_45K",
+    "45K_TO_70K",
+    "70K_TO_100K",
+    "100K_TO_145K",
+    "145K_AND_OVER",
+)
+S1_FORM_CODES = ("FORM_A20", "FORM_B52", "FORM_C155")
+S1_ARM_VALUES = tuple(float(v) for v in core.S1_ARMS)  # (20.0, 52.0, 155.0)
+
+# Exact Step 3 outreach tier labels and channels
+S3_TIER_LABELS = ("TIER_1", "TIER_2", "TIER_3", "TIER_4")
+S3_TIER_CHANNELS = ("EMAIL_ONLY", "EMAIL_SMS", "PHONE_CALLBACK", "ONSITE_REMINDER")
+
+# Neutral station-ID order metadata (CHC-03 is the largest network by active rigs yet defers)
+NETWORK_META = {
+    "AKL-01": {
+        "name": "Auckland",
+        "legacy": "NZ-NI-A1",
+        "island": "North Island",
+        "corridor": "Upper North Industrial",
+        "depot": "Penrose Metrology Centre",
+        "active_rigs": 198,
+        "draft_c_2027": 56,
+        "base_temp_c": 16.4,
+        "temp_amp_c": 4.9,
+        "tariff_base_nzd_mwh": 178.4,
+        "freight_lane": "Auckland Local / Northland Linehaul",
+        "date_fmt": "iso",
     },
-    "PRU-02": {
-        "name": "Prince Rupert",
-        "legacy": "CA-BC-P2",
-        "province": "BC",
-        "corridor": "Skeena Rail",
-        "rail_partner": "CN North",
-        "crew_weeks": CREW_WEEKS["PRU-02"],
-        "annual_lifts_k": 218,
-        "draft_comp_2027": 3.0,
-        "draft_mix_2027": (0.46, 0.14, 0.40),
-        "draft_plan_fee": (58.5, 43.2, 30.8),
-        "bridge_corridor": "Ridley Island Commercial Access Corridor",
+    "WLG-02": {
+        "name": "Wellington",
+        "legacy": "NZ-NI-W2",
+        "island": "North Island",
+        "corridor": "Lower North Basin",
+        "depot": "Seaview Calibration Hub",
+        "active_rigs": 164,
+        "draft_c_2027": 52,
+        "base_temp_c": 13.8,
+        "temp_amp_c": 4.2,
+        "tariff_base_nzd_mwh": 171.2,
+        "freight_lane": "Lower North / Cook Strait Terminal",
+        "date_fmt": "iso",
     },
-    "CGY-03": {
-        "name": "Calgary",
-        "legacy": "CA-AB-C3",
-        "province": "AB",
-        "corridor": "Foothills Inland",
-        "rail_partner": "CPKC Prairie",
-        "crew_weeks": CREW_WEEKS["CGY-03"],
-        "annual_lifts_k": 196,
-        "draft_comp_2027": -6.0,
-        "draft_mix_2027": (0.68, 0.12, 0.20),
-        "draft_plan_fee": (58.0, 43.5, 30.6),
-        "bridge_corridor": "SE Calgary Heavy-Haul Permit Route",
+    "CHC-03": {
+        "name": "Christchurch",
+        "legacy": "NZ-SI-C3",
+        "island": "South Island",
+        "corridor": "Canterbury Plains",
+        "depot": "Hornby Precision Depot",
+        "active_rigs": 214,
+        "draft_c_2027": 66,
+        "base_temp_c": 12.6,
+        "temp_amp_c": 5.8,
+        "tariff_base_nzd_mwh": 159.8,
+        "freight_lane": "Cook Strait Ferry -> Canterbury",
+        "date_fmt": "dmy",
     },
-    "WPG-04": {
-        "name": "Winnipeg",
-        "legacy": "CA-MB-W4",
-        "province": "MB",
-        "corridor": "Prairie Hub",
-        "rail_partner": "CN Symington",
-        "crew_weeks": CREW_WEEKS["WPG-04"],
-        "annual_lifts_k": 184,
-        "draft_comp_2027": 3.0,
-        "draft_mix_2027": (0.44, 0.16, 0.40),
-        "draft_plan_fee": (64.0, 45.0, 29.0),
-        "bridge_corridor": "CentrePort Canada Commercial Access",
+    "HLZ-04": {
+        "name": "Hamilton",
+        "legacy": "NZ-NI-H4",
+        "island": "North Island",
+        "corridor": "Waikato Processing Belt",
+        "depot": "Te Rapa Service Station",
+        "active_rigs": 146,
+        "draft_c_2027": 64,
+        "base_temp_c": 14.5,
+        "temp_amp_c": 5.4,
+        "tariff_base_nzd_mwh": 173.6,
+        "freight_lane": "Waikato Express Corridor",
+        "date_fmt": "iso",
     },
-    "TOR-05": {
-        "name": "Toronto-Vaughan",
-        "legacy": "CA-ON-T5",
-        "province": "ON",
-        "corridor": "Golden Horseshoe",
-        "rail_partner": "CPKC / CN Central",
-        "crew_weeks": CREW_WEEKS["TOR-05"],
-        "annual_lifts_k": 412,
-        "draft_comp_2027": 11.5,
-        "draft_mix_2027": (0.74, 0.12, 0.14),
-        "draft_plan_fee": (59.0, 43.6, 31.0),
-        "bridge_corridor": "Highway 407 ETR Freight Corridor",
+    "TRG-05": {
+        "name": "Tauranga",
+        "legacy": "NZ-NI-T5",
+        "island": "North Island",
+        "corridor": "Bay of Plenty Port",
+        "depot": "Mount Maunganui Workshop",
+        "active_rigs": 132,
+        "draft_c_2027": 48,
+        "base_temp_c": 15.6,
+        "temp_amp_c": 4.8,
+        "tariff_base_nzd_mwh": 175.1,
+        "freight_lane": "Bay of Plenty Port Shuttle",
+        "date_fmt": "iso",
     },
-    "MTL-06": {
-        "name": "Montreal",
-        "legacy": "CA-QC-M6",
-        "province": "QC",
-        "corridor": "St. Lawrence",
-        "rail_partner": "CN / CPKC East",
-        "crew_weeks": CREW_WEEKS["MTL-06"],
-        "annual_lifts_k": 315,
-        "draft_comp_2027": 10.0,
-        "draft_mix_2027": (0.16, 0.10, 0.74),
-        "draft_plan_fee": (64.0, 45.2, 26.8),
-        "bridge_corridor": "Autoroute 25 / 30 Tolled Bridge Corridor",
+    "DUD-06": {
+        "name": "Dunedin",
+        "legacy": "NZ-SI-D6",
+        "island": "South Island",
+        "corridor": "Otago Southland",
+        "depot": "Kaikorai Valley Lab",
+        "active_rigs": 118,
+        "draft_c_2027": 60,
+        "base_temp_c": 11.4,
+        "temp_amp_c": 4.6,
+        "tariff_base_nzd_mwh": 154.3,
+        "freight_lane": "Cook Strait Ferry -> Southern Linehaul",
+        "date_fmt": "dmy",
     },
-    "HAL-07": {
-        "name": "Halifax",
-        "legacy": "CA-NS-H7",
-        "province": "NS",
-        "corridor": "Atlantic Gateway",
-        "rail_partner": "CN Atlantic",
-        "crew_weeks": CREW_WEEKS["HAL-07"],
-        "annual_lifts_k": 204,
-        "draft_comp_2027": 3.5,
-        "draft_mix_2027": (0.44, 0.16, 0.40),
-        "draft_plan_fee": (64.5, 45.5, 29.0),
-        "bridge_corridor": "Halifax Harbour MacKay Bridge",
+    "NPE-07": {
+        "name": "Napier",
+        "legacy": "NZ-NI-N7",
+        "island": "North Island",
+        "corridor": "Hawke's Bay Basin",
+        "depot": "Onekawa Instrumentation Depot",
+        "active_rigs": 128,
+        "draft_c_2027": 54,
+        "base_temp_c": 14.9,
+        "temp_amp_c": 5.3,
+        "tariff_base_nzd_mwh": 176.9,
+        "freight_lane": "East Coast Arterial Freight",
+        "date_fmt": "iso",
     },
 }
 
-LEGACY_TO_CANON = {v["legacy"]: k for k, v in TERMINAL_META.items()}
+LEGACY_TO_CANON = {v["legacy"]: k for k, v in NETWORK_META.items()}
 
+# Strictly drawn from guard.py names --geo "New Zealand" --seed 61401
 PEOPLE = {
-    "ops_dir": "Courtney Bruce",
-    "rail_lead": "Tara Lucero",
-    "yard_lead": "Jessica Peters",
-    "gate_lead": "Nicholas Huber",
-    "plan_lead": "Joshua Perez",
-    "gov_lead": "Cindy Newton",
-    "fin_lead": "David Fields",
-    "eng_lead": "John Hendricks",
+    "ops_dir": "Vincent Gardiner",
+    "sev_lead": "Bernard Beattie",
+    "cal_lead": "Shane Hanson",
+    "comm_lead": "Andrea Stokes",
+    "plan_lead": "Sarah Robson",
+    "gov_lead": "Lisa Franklin",
+    "fin_lead": "Abby Gore",
 }
 
 FILES = {
-    "charter_pdf": "BIF_OPS_2027_Charter.pdf",
-    "minutes_docx": "terminal_ops_review_minutes_dec2026.docx",
-    "crosswalk": "terminal_code_crosswalk.csv",
-    "plan_xlsx": "terminal_operating_plan_2027.xlsx",
-    "dwell_csv": "import_container_dwell_2024_2026.csv",
-    "activations_csv": "priority_lane_activations_2024_2026.csv",
-    "turnaround_csv": "yard_turnaround_events_2024_2026.csv",
-    "agreements_csv": "shipper_service_agreements_2024_2026.csv",
-    "gate_vol_csv": "terminal_gate_volumes_2024_2026.csv",
-    "tariffs_csv": "gate_surcharge_tariffs_2024_2026.csv",
-    "dist_diesel": "cn_cpkc_locomotive_diesel_index_2024_2026.csv",
-    "dist_tolls": "provincial_drayage_bridge_tolls_2024_2026.csv",
-    "dist_snow": "terminal_winter_snow_removal_ledger_2024_2026.xlsx",
+    "basis_pdf": "TPI_RM_2027_Reliability_Measurement_Basis.pdf",
+    "minutes_docx": "board_reliability_review_minutes_dec2026.docx",
+    "crosswalk": "network_code_crosswalk.csv",
+    "plan_xlsx": "network_calibration_plan_2027.xlsx",
+    "brackets_csv": "field_severity_brackets_2024_2026.csv",
+    "dispatch_csv": "field_assessment_dispatch_2024_2026.csv",
+    "telemetry_csv": "daily_rig_telemetry_2024_2026.csv",
+    "resets_csv": "calibration_reset_log_2024_2026.csv",
+    "verif_csv": "commissioning_verification_2024_2026.csv",
+    "outreach_csv": "outreach_contact_attempts_2024_2026.csv",
+    "dist_power": "nz_industrial_power_tariffs_2024_2026.csv",
+    "dist_fleet": "depot_fleet_fuel_and_lease_ledger_2024_2026.xlsx",
+    "dist_freight": "spare_sensor_freight_log_2024_2026.csv",
 }
 
 GOLDEN_FILES = {
-    "json": "boreal_2027_wave1_schedule.json",
-    "xlsx": "boreal_2027_terminal_risk_model.xlsx",
+    "csv": "tasman_2027_network_triage.csv",
+    "xlsx": "tasman_2027_quality_loss_model.xlsx",
+    "pptx": "tasman_2027_board_briefing.pptx",
 }
 
 # Strictly distinct per-file timestamps (every pack file <= 2027-01-14 < AS_OF 2027-01-15)
-# officepdf.build takes aware datetimes (created, modified); postprocess takes ISO UTC strings ending Z
-# (Word normalize_docx requires :00Z seconds).
 PDF_STAMP = (
-    FILES["charter_pdf"],
+    FILES["basis_pdf"],
     PEOPLE["ops_dir"],
-    dt.datetime(2026, 12, 16, 14, 15, 0, tzinfo=UTC),
-    dt.datetime(2026, 12, 16, 15, 22, 10, tzinfo=UTC),
+    dt.datetime(2026, 12, 16, 2, 18, 0, tzinfo=UTC),
+    dt.datetime(2026, 12, 16, 3, 41, 12, tzinfo=UTC),
 )
 
 DOCX_STAMP = (
     FILES["minutes_docx"],
     PEOPLE["gov_lead"],
     PEOPLE["ops_dir"],
-    "2026-12-14T16:40:00Z",
-    "2026-12-15T11:14:00Z",
+    "2026-12-14T22:35:00Z",
+    "2026-12-15T04:12:00Z",
 )
 
 XLSX_STAMPS = {
     FILES["plan_xlsx"]: (
         PEOPLE["plan_lead"],
         PEOPLE["ops_dir"],
-        "2026-12-09T13:18:42Z",
-        "2026-12-11T17:05:19Z",
+        "2026-12-10T21:14:27Z",
+        "2026-12-14T03:49:18Z",
     ),
-    FILES["dist_snow"]: (
+    FILES["dist_fleet"]: (
         PEOPLE["fin_lead"],
         PEOPLE["fin_lead"],
-        "2027-01-02T10:11:25Z",
-        "2027-01-03T14:37:51Z",
+        "2027-01-03T21:08:33Z",
+        "2027-01-04T02:27:49Z",
     ),
 }
 
 FILE_MTIMES = {
-    FILES["crosswalk"]: dt.datetime(2026, 10, 19, 14, 8, 12, tzinfo=UTC),
-    FILES["plan_xlsx"]: dt.datetime(2026, 12, 11, 17, 5, 19, tzinfo=UTC),
-    FILES["minutes_docx"]: dt.datetime(2026, 12, 15, 11, 14, 0, tzinfo=UTC),
-    FILES["charter_pdf"]: dt.datetime(2026, 12, 16, 15, 22, 10, tzinfo=UTC),
-    FILES["dist_snow"]: dt.datetime(2027, 1, 3, 14, 37, 51, tzinfo=UTC),
-    FILES["dist_diesel"]: dt.datetime(2027, 1, 4, 9, 14, 27, tzinfo=UTC),
-    FILES["dist_tolls"]: dt.datetime(2027, 1, 5, 11, 42, 9, tzinfo=UTC),
-    FILES["agreements_csv"]: dt.datetime(2027, 1, 6, 10, 29, 44, tzinfo=UTC),
-    FILES["tariffs_csv"]: dt.datetime(2027, 1, 7, 15, 16, 38, tzinfo=UTC),
-    FILES["activations_csv"]: dt.datetime(2027, 1, 8, 13, 51, 17, tzinfo=UTC),
-    FILES["dwell_csv"]: dt.datetime(2027, 1, 9, 16, 23, 54, tzinfo=UTC),
-    FILES["turnaround_csv"]: dt.datetime(2027, 1, 11, 12, 7, 31, tzinfo=UTC),
-    FILES["gate_vol_csv"]: dt.datetime(2027, 1, 12, 18, 4, 46, tzinfo=UTC),
+    FILES["crosswalk"]: dt.datetime(2026, 10, 22, 1, 14, 29, tzinfo=UTC),
+    FILES["plan_xlsx"]: dt.datetime(2026, 12, 14, 3, 49, 18, tzinfo=UTC),
+    FILES["minutes_docx"]: dt.datetime(2026, 12, 15, 4, 12, 0, tzinfo=UTC),
+    FILES["basis_pdf"]: dt.datetime(2026, 12, 16, 3, 41, 12, tzinfo=UTC),
+    FILES["dist_fleet"]: dt.datetime(2027, 1, 4, 2, 27, 49, tzinfo=UTC),
+    FILES["dist_power"]: dt.datetime(2027, 1, 4, 22, 41, 15, tzinfo=UTC),
+    FILES["dist_freight"]: dt.datetime(2027, 1, 5, 23, 19, 37, tzinfo=UTC),
+    FILES["dispatch_csv"]: dt.datetime(2027, 1, 6, 21, 52, 11, tzinfo=UTC),
+    FILES["brackets_csv"]: dt.datetime(2027, 1, 7, 23, 8, 44, tzinfo=UTC),
+    FILES["resets_csv"]: dt.datetime(2027, 1, 8, 22, 33, 52, tzinfo=UTC),
+    FILES["telemetry_csv"]: dt.datetime(2027, 1, 10, 1, 47, 19, tzinfo=UTC),
+    FILES["outreach_csv"]: dt.datetime(2027, 1, 11, 2, 11, 28, tzinfo=UTC),
+    FILES["verif_csv"]: dt.datetime(2027, 1, 12, 4, 36, 41, tzinfo=UTC),
 }
 
-GOLDEN_STAMPS = {
-    GOLDEN_FILES["json"]: dt.datetime(2027, 1, 16, 14, 19, 28, tzinfo=UTC),
-    GOLDEN_FILES["xlsx"]: (
-        PEOPLE["eng_lead"],
-        PEOPLE["plan_lead"],
-        "2027-01-16T15:42:11Z",
-        "2027-01-17T10:28:37Z",
-    ),
+# Strictly distinct golden stamps (> AS_OF 2027-01-15, <= 2027-01-19)
+GOLDEN_XLSX_STAMP = (
+    GOLDEN_FILES["xlsx"],
+    PEOPLE["plan_lead"],
+    PEOPLE["ops_dir"],
+    "2027-01-16T21:14:32Z",
+    "2027-01-17T03:48:19Z",
+)
+
+GOLDEN_PPTX_STAMP = (
+    GOLDEN_FILES["pptx"],
+    PEOPLE["ops_dir"],
+    PEOPLE["gov_lead"],
+    "2027-01-17T22:09:44Z",
+    "2027-01-18T02:51:26Z",
+)
+
+GOLDEN_EXPORTED = {
+    GOLDEN_FILES["csv"]: dt.datetime(2027, 1, 16, 4, 23, 17, tzinfo=UTC),
+    GOLDEN_FILES["xlsx"]: dt.datetime(2027, 1, 17, 3, 48, 19, tzinfo=UTC),
+    GOLDEN_FILES["pptx"]: dt.datetime(2027, 1, 18, 2, 51, 26, tzinfo=UTC),
 }
+
+
+def build_operating_calendar():
+    """Return exactly 750 New Zealand industrial operating dates (250/yr across 2024-2026),
+    skipping weekends, Waitangi Day (6 Feb), ANZAC Day (25 Apr), Christmas/Boxing Day,
+    and New Year shutdown days, strictly <= 2026-12-31.
+    """
+    out = []
+    # Standard NZ national statutory public holidays (leaves 250-251 industrial weekdays/yr)
+    fixed_closed = {(1, 1), (1, 2), (2, 6), (4, 25), (12, 25), (12, 26)}
+    # Easter, King's Birthday, Matariki, Labour Day weekdays per year
+    extra_closed = {
+        2024: {
+            dt.date(2024, 3, 29), dt.date(2024, 4, 1), dt.date(2024, 6, 3),
+            dt.date(2024, 6, 28), dt.date(2024, 10, 28),
+        },
+        2025: {
+            dt.date(2025, 4, 18), dt.date(2025, 4, 21), dt.date(2025, 6, 2),
+            dt.date(2025, 6, 20), dt.date(2025, 10, 27),
+        },
+        2026: {
+            dt.date(2026, 4, 3), dt.date(2026, 4, 6), dt.date(2026, 6, 1),
+            dt.date(2026, 7, 10), dt.date(2026, 10, 26),
+        },
+    }
+    for yr in (2024, 2025, 2026):
+        yr_days = []
+        d = dt.date(yr, 1, 1)
+        end = dt.date(yr, 12, 31)
+        while d <= end:
+            if d.weekday() < 5 and (d.month, d.day) not in fixed_closed and d not in extra_closed[yr]:
+                yr_days.append(d)
+            d += dt.timedelta(days=1)
+        # Keep exact 250 active industrial operating days per year (trim trailing Dec 30-31 stocktake days)
+        assert len(yr_days) >= S2_OP_DAYS_PER_YR, f"{yr}: only {len(yr_days)} open weekdays"
+        yr_days = yr_days[:S2_OP_DAYS_PER_YR]
+        out.extend(yr_days)
+    assert len(out) == core.S2_T_DAYS, f"Expected {core.S2_T_DAYS}, got {len(out)}"
+    assert out[-1] <= dt.date(2026, 12, 31)
+    return out

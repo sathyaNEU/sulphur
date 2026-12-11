@@ -82,7 +82,7 @@ Files:
 10. `outreach_contact_attempts_2024_2026.csv` (84,000 rows keyed by `module_id`, recording scheduled exogenous 4-tier contact retry intensity `TIER_1` to `TIER_4`).
 11. `nz_industrial_power_tariffs_2024_2026.csv` (unlabelled distractor: monthly regional electricity tariff rates, unused in TPI-RM-2027).
 12. `depot_fleet_fuel_and_lease_ledger_2024_2026.xlsx` (unlabelled distractor workbook: regional service-van leasing and fuel spend, unused in TPI-RM-2027).
-13. `spare_sensor_freight_manifest_2024_2026.csv` (unlabelled distractor: inter-island parcel transit logs, unused in TPI-RM-2027).
+13. `spare_sensor_freight_log_2024_2026.csv` (unlabelled distractor: inter-island parcel transit logs, unused in TPI-RM-2027).
 
 Never filed: Never use words such as "anchoring", "variance compression", "decompression", "zero-mean drift", "random slope", "Empirical Bayes", "REML", "MNAR", "Heckman", "bivariate probit", "selection bias", "non-ignorable", "true_rate", "is_fault", or any data dictionary/README explaining the traps. Never warn in `prompt.txt` or any document that historical averages fail.
 
