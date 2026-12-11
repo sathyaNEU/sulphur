@@ -1,461 +1,484 @@
-"""Larkspur Prairie Credit Union's documents and workbooks in target/, beside the exports pack.py writes:
+#!/usr/bin/env python3
+"""task34/generator/docs.py: Generate the three text/document files under task34/target/:
+  1) SKH-CRD-2027.pdf                (binding credit standard via officepdf.build, 3-4 pages)
+  2) close_out_summary_2026.pdf      (neutral alphabetical operational close-out memo via officepdf.build, 2 pages; Gate G safe)
+  3) audit_correspondence_2026q4.txt (strictly neutral operational timetable & archive cut-off thread)
 
-  growth_framework_2027.pdf                the board's growth framework: the allowance rule and every term it uses
-  board_minutes_extract_2026-12-09.pdf     the board's resolution on the 2027 allowance (size and timing)
-  book_parameters_2027.xlsx                the filed loss severities, the risk-rating 2027 rates, the books' balances
-  budget_2027_net_margins.xlsx             Finance's 2027 net margin per dollar of balance by book
-  branch_staffing_2026.xlsx                branch staffing (the golden never reads it)
-
-Each document says what a thing is, never how a figure is estimated. PDFs come from a word processor
-(officepdf.build); workbooks pass through postprocess.normalize_ooxml in build.py.
+Zero method hints, zero rankings, zero naive net spreads, zero em/en dashes.
 """
-import datetime as dt
 import os
 import sys
 
-import numpy as np
-from openpyxl import Workbook
-from openpyxl.styles import Alignment, Font, PatternFill
 from reportlab.lib import colors
-from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-from reportlab.platypus import KeepTogether, PageBreak, Paragraph, Spacer, Table, TableStyle
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.platypus import KeepTogether, PageBreak, Paragraph, Spacer, Table
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-WRITERS = os.path.join(os.path.dirname(os.path.dirname(HERE)), ".claude", "skills", "reduce-house-fixes", "scripts",
-                       "writers")
-sys.path.insert(0, WRITERS)
-sys.dont_write_bytecode = True
-import officepdf as O  # noqa: E402
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
 import world as WD  # noqa: E402
 
-F = WD.FILES
-P = WD.PEOPLE
-UTC = dt.timezone.utc
-# (file, creator, last saved by, created, modified)
-OFFICE = [
-    (F["params"], "Richard Porter", "Richard Porter", "2021-01-19T16:42:00Z", "2027-01-08T22:14:37Z"),
-    (F["budget"], "Kevin Clark", "Kevin Clark", "2026-09-28T15:05:00Z", "2026-12-17T20:41:09Z"),
-    (F["staff"], "People and Culture", "People and Culture", "2025-11-03T17:20:00Z", "2026-11-30T21:56:44Z"),
-]
-# the filed sentences the design note's pinning list homes, held verbatim for checks.py and verify.py
-LITERAL = {
-    "rule": "The 2027 growth allowance goes to the one lending book whose loans performing at 31 December 2026 are "
-            "expected to earn the most during 2027, after expected credit losses, per dollar of the credit capital "
-            "they need.",
-    "return": "A book's return is its net margin per dollar of balance less its expected credit loss per dollar of "
-              "balance, divided by its credit capital per dollar of balance. Expected credit loss per dollar is the "
-              "book's 2027 default rate times its loss given default.",
-    "pd27": "A book's 2027 default rate is the share of its loans performing at 31 December 2026 that reach default "
-            "during calendar 2027, each loan counted once.",
-    "default": "A loan is in default from the first month end at which it is 90 days or more past due, or from the "
-               "date it is charged off if that is earlier.",
-    "performing": "A loan is performing at a date if it is on the books at that date and not in default.",
-    "lgd": "Loss given default is the loss per dollar of balance when a loan defaults, weighted by balance across the "
-           "book's loans performing at 31 December 2026: the amount by which the loan's balance at that date exceeds "
-           "what a sale of its security would fetch at market value at that date, net of the costs of sale, plus the "
-           "workout cost, divided by the balance.",
-    "costs": "The costs of sale are 6 per cent of value for commercial property and 5 per cent of value for "
-             "farmland. The workout cost is 6 per cent of the balance on every defaulted loan.",
-    "market": "Market value is the price the property would fetch in an arm's-length sale at 31 December 2026.",
-    "filed": "For Residential mortgages, Personal loans and Vehicle and equipment, loss given default is the figure "
-             "filed in the book parameters register.",
-    "lr": "A book's long-run default rate is the number of defaults in its annual default record from 1990 to 2026 "
-          "divided by the number of loan-years in the record, a loan-year being a loan performing at 1 January of "
-          "a year.",
-    "capital": "Credit capital per dollar of balance is the book's loss given default times the excess of the "
-               "default rate a large pool of the book's loans would reach in its worst year in a thousand over the "
-               "book's long-run default rate.",
-    "factor": "The worst-year default rate is read in the one-factor convention: each borrower defaults when its "
-              "asset value falls below a threshold set by the long-run default rate, and every borrower's asset "
-              "value moves partly with one common factor. A book's asset correlation is the correlation of each "
-              "borrower's asset value with that common factor, estimated from the book's own annual default record "
-              "1990 to 2026.",
-    "formula": "With N the standard normal distribution function, p the long-run default rate and r the asset "
-               "correlation, the worst-year default rate is N((N^-1(p) + r^0.5 x N^-1(0.999)) / (1 - r)^0.5). No "
-               "maturity adjustment is applied.",
-    "pdfiled": "For Agriculture, Commercial real estate and Residential mortgages, the 2027 default rate is the "
-               "rate the risk-rating system assigns to the book for 2027, as filed in the book parameters register.",
-    "margin": "Net margin is Finance's budgeted 2027 net margin per dollar of balance, after funding costs, operating "
-              "costs and the charge for interest-rate and operational risk capital, as filed in the 2027 budget.",
-    "held": "Collateral values, interest rates and margins are taken as they stood at 31 December 2026.",
-    "tight": "Each estimate is as tight as the credit union's own records can honestly support.",
-}
-BOOKS = [
-    ("RES", "Residential mortgages", "First mortgages on owner-occupied homes, written at the branches and through "
-     "the mortgage specialists"),
-    ("PER", "Personal loans", "Unsecured instalment loans to members for consolidation, home improvement and "
-     "personal purposes"),
-    ("CRE", "Commercial real estate", "Term loans secured on office, retail and industrial property in "
-     "Saskatchewan"),
-    ("AGR", "Agriculture", "Term loans to farm operations secured on farmland"),
-    ("VEH", "Vehicle and equipment", "Instalment loans for cars, light trucks, recreational vehicles and small "
-     "equipment, written at the branches and through dealers (named Auto until 2022)"),
-]
+if WD.WRITERS_DIR not in sys.path:
+    sys.path.insert(0, WD.WRITERS_DIR)
+import officepdf  # noqa: E402
 
 
 def _styles():
-    ss = getSampleStyleSheet()
-    body = ParagraphStyle("body", parent=ss["Normal"], fontName="Helvetica", fontSize=10.6, leading=15.0, spaceAfter=7)
-    h1 = ParagraphStyle("h1", parent=ss["Heading1"], fontName="Helvetica-Bold", fontSize=13.0, leading=16.2,
-                        spaceAfter=4)
-    h2 = ParagraphStyle("h2", parent=ss["Heading2"], fontName="Helvetica-Bold", fontSize=11.4, leading=14.6,
-                        spaceBefore=12, spaceAfter=4, keepWithNext=1)
-    cell = ParagraphStyle("cell", fontName="Helvetica", fontSize=9.4, leading=12.2)
-    hdr = ParagraphStyle("hdr", fontName="Helvetica-Bold", fontSize=9.4, leading=12.2)
-    return body, h1, h2, cell, hdr
+    navy = colors.HexColor("#1B365D")
+    slate = colors.HexColor("#475569")
+    return {
+        "title": ParagraphStyle("T", fontName="Helvetica-Bold", fontSize=13.5, textColor=navy, spaceBefore=0, spaceAfter=4),
+        "sub": ParagraphStyle("S", fontName="Helvetica-Oblique", fontSize=9.0, textColor=slate, spaceBefore=0, spaceAfter=6),
+        "h1": ParagraphStyle("H1", fontName="Helvetica-Bold", fontSize=10.5, textColor=navy, spaceBefore=9, spaceAfter=4),
+        "body": ParagraphStyle("B", fontName="Helvetica", fontSize=9.1, textColor=colors.black, spaceBefore=0, spaceAfter=4.5),
+        "small": ParagraphStyle("SM", fontName="Helvetica", fontSize=8.0, textColor=slate, spaceBefore=3, spaceAfter=3),
+    }
 
 
-def _grid(rows, widths, cell, hdr):
-    styled = [[Paragraph(str(c), hdr if i == 0 else cell) for c in r] for i, r in enumerate(rows)]
-    t = Table(styled, colWidths=[w * 2.83 for w in widths], repeatRows=1)
-    t.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#9AA0AB")),
-                           ("VALIGN", (0, 0), (-1, -1), "TOP")]))
-    return t
+def write_standard_pdf(out_dir=WD.TARGET_DIR):
+    st = _styles()
+    ccro_n, ccro_t = WD.PERSONAS["ccro"]
+    mod_n, mod_t = WD.PERSONAS["modelling_head"]
+    aud_n, aud_t = WD.PERSONAS["audit_head"]
 
-
-def framework(out):
-    body, h1, h2, cell, hdr = _styles()
-    p = lambda t: Paragraph(t, body)
-    s = [
-        Paragraph("LARKSPUR PRAIRIE CREDIT UNION | BOARD POLICY", h2),
-        Paragraph("Growth Framework 2027: allocating the annual growth allowance among the lending books", h1),
-        p("Policy BP-14, version 3.0. Approved by the Board of Directors on 18 November 2026. Policy owner: " +
-          P["cro"] + ", Chief Risk Officer. Finance lead: " + P["cfo"] + ", Chief Financial Officer."),
-        _grid([["Document control", ""],
-               ["Policy", "BP-14 Growth Framework"],
-               ["Version", "3.0, replacing version 2.1 of November 2025"],
-               ["Approved", "Board of Directors, 18 November 2026, on the recommendation of the Risk Committee"],
-               ["Applies to", "The 2027 growth allowance and each later allowance until replaced"],
-               ["Next review", "November 2027"],
-               ["Classification", "Internal"]], [40, 126], cell, hdr),
+    story = [
+        Paragraph("SVEALAND KREDIT- OCH HANDELSBANK AB | GROUP CREDIT RISK GOVERNANCE", st["sub"]),
+        Paragraph("SKH-CRD-2027: Regional SME Credit-Expansion Standard and 2027 Sleeve Allocation Framework", st["title"]),
+        Paragraph(
+            f"Document Ref: SKH-CRD-2027-01 | Issued: 18 December 2026 | Effective: FY2027 Credit Expansion Cycle | "
+            f"Author: {ccro_n} ({ccro_t}) | Technical Review: {mod_n} ({mod_t})",
+            st["small"],
+        ),
         Spacer(1, 4),
-        Paragraph("1. Purpose", h2),
-        p("1.1 Each year the Board sets a growth allowance: lending capacity above the plan that the credit union can "
-          "support from retained earnings without drawing down the capital buffer set in the Capital Plan. The "
-          "allowance is given to one lending book, so that the additional lending goes where the credit union's "
-          "capital earns most."),
-        p("1.2 This framework sets the rule that chooses the book and defines every term the rule uses. It does not "
-          "set the size of the allowance, which the Board resolves each December."),
-        p("1.3 The credit union serves members across southern and central Saskatchewan from seventeen branches and a "
-          "member contact centre. Its lending is spread across consumer, residential, commercial and agricultural "
-          "books whose margins, losses and capital needs differ widely, so the Board asked in 2023 for one rule, "
-          "stated in advance, that compares them on the same footing."),
-        p("1.4 The rule compares what each book's existing loans are expected to earn in the coming year against the "
-          "capital they tie up. It is applied to the loans on the books at the balance date because those are the "
-          "loans whose performance the credit union can measure; the allowance itself is new lending written on the "
-          "same terms."),
-        Paragraph("2. Scope", h2),
-        p("2.1 The framework covers the five lending books below. Credit cards, overdrafts and lines of credit, and "
-          "the lending of the credit union's insurance subsidiary are outside it."),
-        _grid([["Code", "Book", "Loans in the book"]] + [list(r) for r in BOOKS], [14, 40, 112], cell, hdr),
-        Spacer(1, 4),
-        p("2.2 A loan belongs to the book its servicing system records. A loan moved between books keeps its history "
-          "in the book it was in on the date of each record."),
-        Paragraph("3. The allowance rule", h2),
-        p("3.1 " + LITERAL["rule"]),
-        p("3.2 " + LITERAL["return"]),
-        p("3.3 The book with the highest return receives the whole allowance."),
-        p("3.4 The return is a forward measure of the loans on the books at the balance date. It is not a measure of "
-          "new lending, and it does not include fee income, deposit relationships or the allowance's own growth."),
-        Paragraph("4. Definitions", h2),
-        p("4.1 " + LITERAL["performing"]),
-        p("4.2 " + LITERAL["default"]),
-        p("4.3 " + LITERAL["pd27"] + " " + LITERAL["pdfiled"]),
-        p("4.4 " + LITERAL["lgd"]),
-        p("4.5 " + LITERAL["costs"]),
-        p("4.6 " + LITERAL["market"]),
-        p("4.7 " + LITERAL["filed"]),
-        p("4.8 " + LITERAL["lr"]),
-        p("4.9 " + LITERAL["capital"]),
-        p("4.10 " + LITERAL["factor"]),
-        p("4.11 " + LITERAL["formula"]),
-        p("4.12 " + LITERAL["margin"]),
-        p("4.13 Balances are the principal outstanding at the balance date in Canadian dollars, as the servicing "
-          "systems hold them."),
-        Paragraph("5. Credit capital and the Capital Plan", h2),
-        p("5.1 Credit capital in this framework is the credit union's internal measure of the capital a book's loans "
-          "need against credit losses beyond those expected. It is used to compare the books with one another and "
-          "for nothing else: it is not the regulatory capital requirement, and it is not the allowance for credit "
-          "losses in the financial statements."),
-        p("5.2 The capital buffer that limits the size of the allowance is set in the Capital Plan on the regulatory "
-          "measure. The Board's December resolution turns the room above the buffer into lending capacity; this "
-          "framework decides only where that capacity goes."),
-        p("5.3 Expected credit losses are charged against the margin in the return, so credit capital covers only the "
-          "losses beyond them. Interest-rate and operational risk are covered by the charge inside the net margin and "
-          "are not part of credit capital."),
-        Paragraph("6. Estimation standard", h2),
-        p("6.1 " + LITERAL["tight"] + " Where the records support more than one estimate of a quantity, the paper "
-          "uses the one the records support most tightly and says why."),
-        p("6.2 " + LITERAL["held"]),
-        p("6.3 The paper uses the credit union's own records as its systems hold them, extracted after the December "
-          "month end is closed, and the published property series the credit union subscribes to. Records are not "
-          "adjusted by hand; corrections are made in the source system and re-extracted."),
-        p("6.4 Figures in the paper are stated per dollar of balance unless the paper says otherwise. Default rates, "
-          "loss given default and asset correlations are stated in per cent."),
-        p("6.5 An estimate is made once, for the paper, from the records as extracted. Where a later extract or a "
-          "revised published series would change a figure, the change is reported to the Risk Committee and the "
-          "allocation stands unless the Board decides otherwise."),
-        Paragraph("7. The decision paper", h2),
-        p("7.1 The Chief Risk Officer presents the decision paper to the Board at its February meeting. The paper "
-          "names the book that receives the allowance and states, for each book, the return and the inputs behind "
-          "it: the net margin, the 2027 default rate, the loss given default, the long-run default rate, the asset "
-          "correlation and the credit capital per dollar."),
-        p("7.2 The paper is accompanied by the workbook behind it and by a file of one row per book for the planning "
-          "system, which loads the allowance into the 2027 lending plan."),
-        p("7.3 For each estimate the paper names the records it rests on and the period they cover."),
-        p("7.4 Internal Audit reviews the paper's figures against the records before the February meeting."),
-        Paragraph("8. Use of the allowance during the year", h2),
-        p("8.1 Lending under the allowance follows the receiving book's credit policy, delegated limits and pricing. "
-          "No exception to the credit policy is made because a loan is written under the allowance."),
-        p("8.2 Finance reports the allowance's drawdown each month to the Asset Liability Committee and each quarter "
-          "to the Risk Committee, beside the book's arrears and the pipeline of approved loans not yet advanced."),
-        p("8.3 Any part of the allowance not lent by 31 December of the year lapses. It is not carried into the "
-          "next year and it is not moved to another book during the year."),
-        p("8.4 If the receiving book's arrears or losses during the year run well above what the paper expected, "
-          "the Chief Risk Officer may ask the Board to pause further lending under the allowance."),
-        Paragraph("9. Roles", h2),
-        _grid([["Role", "Holder", "Responsibility under this framework"],
-               ["Policy owner", P["cro"] + ", Chief Risk Officer", "The decision paper; the estimates of default "
-                "rates, loss given default and asset correlation"],
-               ["Finance lead", P["cfo"] + ", Chief Financial Officer", "The 2027 budget and its net margins; the "
-                "balances at the balance date"],
-               ["Credit analytics", P["analytics"] + ", Manager, Credit Analytics", "The records: the December "
-                "snapshots, the collateral tape, the default record and the book parameters register"],
-               ["Commercial and agricultural lending", P["lending"] + ", Vice-President, Commercial Lending",
-                "Appraisals and desk reviews of commercial and farm security"],
-               ["Approval", "Board of Directors (chair " + P["chair"] + ")", "Approves the framework and the "
-                "allocation"]], [38, 50, 78], cell, hdr),
-        Spacer(1, 4),
-        Paragraph("10. Governance and review", h2),
-        p("10.1 The Chief Risk Officer reviews this framework each year and brings any change to the Board's Risk "
-          "Committee before the Board approves it. Exceptions require a Board resolution."),
-        p("10.2 Changes from version 2.1 (approved November 2025): the Vehicle and equipment book's name follows the "
-          "2022 product review throughout; 4.10 and 4.11 now state the one-factor convention in full; 4.8 now counts "
-          "loan-years from 1990, when the annual default record begins; the costs of sale in 4.5 were reviewed "
-          "against the credit union's recent sales and are unchanged."),
-        p("10.3 Internal Audit reviews compliance with this framework every second year and reports to the Audit "
-          "Committee."),
+        Paragraph("1. Scope, Governance Perimeter, and Archive Conformance", st["h1"]),
+        Paragraph(
+            "1.1 Purpose. This standard governs the Board of Governors 2027 capital allocation for the Svealand "
+            "Kredit- och Handelsbank AB SME Credit-Expansion Programme ahead of the spring 2027 internal credit "
+            "audit. It establishes the eligible regional commercial desk perimeter, the binding policy schedules, "
+            "the 12-month forward default-rate definitions across the three SME lending books, and the formula "
+            "determining each regional desk's 2027 risk-adjusted net credit spread.",
+            st["body"],
+        ),
+        Paragraph(
+            "1.2 Eligible Regional Perimeter and Scope Exclusions. The expansion mandate applies strictly to the "
+            "bank's seven Swedish regional commercial desks: Jonkoping (JNK), Karlstad (KRL), Linkoping (LNK), "
+            "Malmo (MLM), Orebro (ORB), Umea (UME), and Uppsala (UPP). Each regional sleeve combines three "
+            "disjoint SME commercial lending books defined in Section 3: Working-Capital Expansion Lines (WC), "
+            "Active SME Term Loans (TL), and Commercial Real Estate SPV Lending (CRE). Non-commercial or "
+            "operating-overhead schedules circulated alongside the year-end governance pack, specifically regional "
+            "branch staffing and premises lease records and consumer retail residential mortgage arrears "
+            "benchmarks, fall outside the SME commercial credit-expansion perimeter and are excluded from all "
+            "2027 PD and net credit spread calculations.",
+            st["body"],
+        ),
+        Paragraph(
+            "1.3 Policy Supersession. Regional 2027 net lending margins, sub-book sleeve weights, loss given default "
+            "(LGD) parameters, hurdle spread, 2027 working-capital cohort expansion counts, and the 2027 macro "
+            "credit-stress baseline are binding strictly under table version APPROVED_2027 ratified on 14 December "
+            "2026 in book_parameters_2027.xlsx. Earlier preliminary schedules stored on sheet DRAFT_2026 (dated "
+            "22 September 2026) remain in the workbook solely for internal audit traceability and are superseded "
+            "in full by APPROVED_2027.",
+            st["body"],
+        ),
+        Paragraph(
+            "1.4 Core-Banking Archive Conformance. Closed historical extracts from 2022 through 2026 span routine "
+            "regional ledger migrations across Sweden and therefore contain mixed ISO (YYYY-MM-DD) and European "
+            "(DD/MM/YYYY) origination dates, legacy provincial desk identifiers and display names mapped 1-to-1 on "
+            "sheet REGIONAL_CROSSWALK of book_parameters_2027.xlsx, mixed casing or whitespace padding in regional "
+            "code fields, and occasional end-of-day batch retransmissions bearing a subsequent extraction date. "
+            "Standard data preparation removes exact duplicate retransmissions on natural operational facility, "
+            "loan, or SPV identifiers, normalizes all calendar dates, and maps every regional alias to its "
+            "three-letter canonical desk code prior to statistical estimation.",
+            st["body"],
+        ),
+        Paragraph("2. Capital Budget, Sleeve Allocation Rule, and Net Credit Spread Identity", st["h1"]),
+        Paragraph(
+            "2.1 SEK 900 Million Budget and Equal Sleeve Allocation. Total approved 2027 SME credit-expansion "
+            "capital is SEK 900.0 million, deployed strictly in three equal sleeves of SEK 300.0 million each. "
+            "Sleeves are awarded to the top three regional commercial desks ranked in descending "
+            "order of projected 2027 Risk-Adjusted Net Credit Spread (NetSpread_b, in basis points), subject to "
+            "each funded desk clearing the mandatory minimum hurdle screen of 200.0 basis points. "
+            "No fractional or proportional capital splits are permitted; each selected desk receives "
+            "SEK 300.0 million and the remaining four desks receive SEK 0.0 million, with the fourth-ranked desk "
+            "reported to the Board of Governors as the nearest runner-up.",
+            st["body"],
+        ),
+        Paragraph(
+            "2.2 Binding Risk-Adjusted Net Credit Spread Identity. For every regional commercial desk b in "
+            "{JNK, KRL, LNK, MLM, ORB, UME, UPP}, the 2027 risk-adjusted net credit spread (bps) is defined "
+            "literally by the linear expected-loss identity:",
+            st["body"],
+        ),
+        Paragraph(
+            "<b>NetSpread_b = Margin_b - 100 * (0.35 * 0.65 * PD_WC_b + 0.35 * 0.60 * PD_TL_b + 0.30 * 0.56 * PD_CRE_b)</b>",
+            st["body"],
+        ),
+        Paragraph(
+            "where Margin_b is the desk's binding 2027 net lending margin in basis points from APPROVED_2027, "
+            "the sub-book sleeve weights are 0.35 for Working-Capital Expansion Lines, 0.35 for Active SME Term "
+            "Loans, and 0.30 for Commercial Real Estate SPV Lending, the binding through-the-cycle LGDs are 0.65 "
+            "(WC), 0.60 (TL), and 0.56 (CRE), and PD_WC_b, PD_TL_b, and PD_CRE_b denote each sub-book's projected "
+            "2027 12-month probability of default expressed in percentage points (for example, a 3.000% default rate "
+            "enters the formula as 3.000, contributing 100 * 0.35 * 0.65 * 3.000 = 68.25 bps of expected loss on WC). "
+            "Equivalently, expected credit loss in basis points equals 22.75 * PD_WC_b + 21.00 * PD_TL_b + "
+            "16.80 * PD_CRE_b.",
+            st["body"],
+        ),
+        Paragraph(
+            "2.3 Macro Credit-Stress Baseline Setting. All 2027 forward credit projections are evaluated under "
+            "the Board-approved neutral Swedish macroeconomic baseline M_2027 = 0.00 filed on APPROVED_2027 and "
+            "recorded as row 2027-FY (POLICY_BASELINE) in macro_credit_index_2022_2027.csv.",
+            st["body"],
+        ),
+        KeepTogether([
+            Paragraph("Table 1. Summary of Binding SKH-CRD-2027 Sub-Book Weights, LGDs, and Allocation Parameters", st["small"]),
+            Table(
+                [
+                    ["Sub-Book / Parameter", "Sleeve Weight", "Binding LGD", "EL Factor (bps per 1% PD)", "Governing Source"],
+                    ["Working-Capital Expansion (WC)", "0.35", "0.65", "22.75 bps", "APPROVED_2027"],
+                    ["Active SME Term Loans (TL)", "0.35", "0.60", "21.00 bps", "APPROVED_2027"],
+                    ["Commercial Real Estate SPV (CRE)", "0.30", "0.56", "16.80 bps", "APPROVED_2027"],
+                    ["Total Budget / Sleeve / Hurdle", "SEK 900.0M", "3 x SEK 300.0M", "Min 200.0 bps screen", "SKH-CRD-2027 Sec 2.1"],
+                    ["2027 Macro Stress Baseline", "M_2027 = 0.00", "Neutral baseline", "Annual policy setting", "macro_credit_index_2022_2027.csv"],
+                ],
+                colWidths=[150, 75, 78, 112, 95],
+            ),
+        ]),
         PageBreak(),
-        Paragraph("Annex A. Timetable for the 2027 allowance", h2),
-        _grid([["Date", "Step"],
-               ["9 December 2026", "Board resolves the size of the 2027 allowance"],
-               ["31 December 2026", "Balance date"],
-               ["Early January 2027", "Month-end close; the servicing systems' December extracts"],
-               ["January 2027", "Credit Analytics prepares the estimates; Finance confirms the net margins"],
-               ["Early February 2027", "Internal Audit review"],
-               ["February 2027 Board meeting", "Decision paper; the Board allocates the allowance"],
-               ["March 2027", "The planning system loads the allowance into the 2027 lending plan"]],
-              [48, 118], cell, hdr),
+        Paragraph("3. Sub-Book 12-Month Default Estimand Definitions (Books Close 31 December 2026)", st["h1"]),
+        Paragraph(
+            "3.1 Working-Capital Expansion Book (PD_WC_b). PD_WC_b is defined as the expected 12-month default rate "
+            "(%) of the planned 2027 regional SME working-capital expansion cohort whose planned facility counts "
+            "across UC credit tiers T1, T2, and T3 are specified on sheet WC_EXPANSION_PLAN_2027 of "
+            "book_parameters_2027.xlsx. The cohort is drawn from each region's remaining unbanked eligible SME "
+            "commercial deposit universe as of 31 December 2026 (sme_deposit_universe_2022_2026.csv and "
+            "sme_unbanked_pool_2026q4.csv) and evaluated at the neutral 2027 macro baseline M_2027 = 0.00. Regional "
+            "PD_WC_b is the facility-count-weighted average expected 12-month default rate across the three UC tiers "
+            "in that desk's planned 2027 expansion cohort. Each historical annual expansion wave in "
+            "wc_origination_waves_2022_2026.csv (FY2022 through FY2026, indexed by performance year) was booked in "
+            "Q4 of the preceding calendar year (October through mid-December) so that every facility completed its "
+            "full 12-month default observation window (90-days-past-due or unlikely-to-pay) on or before "
+            "31 December 2026 under that performance year's annual macro credit-stress index.",
+            st["body"],
+        ),
+        Paragraph(
+            "3.2 Active SME Term-Loan Portfolio (PD_TL_b). PD_TL_b is defined as the expected 2027 12-month default "
+            "rate (%) across all performing active SME term loans on each regional desk as of 31 December 2026 "
+            "(tl_quarterly_ratings_2026.csv), weighted equally by active loan count. Each active loan in both the "
+            "2022 to 2025 closed cohort archive (tl_quarterly_ratings_2022_2025.csv) and the 2026 active portfolio "
+            "carries four consecutive quarterly internal credit grades (G1 strongest through G4 weakest across Q1 "
+            "to Q4 of the calendar year). Subsequent-year default realization denotes entry into credit default at "
+            "any point during the 12 calendar months immediately following Q4 books close.",
+            st["body"],
+        ),
+        Paragraph(
+            "3.3 Commercial Real Estate SPV Portfolio (PD_CRE_b). PD_CRE_b is defined as the expected 2027 12-month "
+            "default rate (%) across all performing commercial real estate special-purpose vehicle (SPV) exposures "
+            "on each regional desk as of 31 December 2026 (cre_spv_book_2026q4.csv, strictly active exposures marked "
+            "PERFORMING; any previously defaulted exposures are outside the performing book and excluded), weighted "
+            "equally by SPV count. Under Swedish corporate-group credit governance, each SPV belongs to a parent "
+            "property holding group recorded in parent_group_register.csv whose consolidated assets, refinancing "
+            "liquidity capacity, and quarterly bank and Nordic bond debt obligations are tracked in "
+            "nordic_debt_maturity_schedule.csv. Historical default realizations in cre_spv_history_2022_2025.csv "
+            "measure SPV credit default within 12 months following the snapshot year.",
+            st["body"],
+        ),
+        KeepTogether([
+            Paragraph("Table 2. Binding Regional 2027 Net Lending Margins (APPROVED_2027, Alphabetical by Code)", st["small"]),
+            Table(
+                [
+                    ["Desk Code", "Regional Desk", "Swedish County", "APPROVED_2027 Margin (bps)", "Minimum Hurdle (bps)"],
+                    ["JNK", "Jonkoping", "Jonkopings lan", "784.6", "200.0"],
+                    ["KRL", "Karlstad", "Varmlands lan", "621.8", "200.0"],
+                    ["LNK", "Linkoping", "Ostergotlands lan", "534.6", "200.0"],
+                    ["MLM", "Malmo", "Skane lan", "507.1", "200.0"],
+                    ["ORB", "Orebro", "Orebro lan", "590.8", "200.0"],
+                    ["UME", "Umea", "Vasterbottens lan", "400.0", "200.0"],
+                    ["UPP", "Uppsala", "Uppsala lan", "459.5", "200.0"],
+                ],
+                colWidths=[65, 85, 115, 135, 110],
+            ),
+        ]),
+        Paragraph("4. Model Selection Standard, Audit Verification, and Board Deliverables", st["h1"]),
+        Paragraph(
+            "4.1 Empirical Model Selection and Verification Clause. Credit default forecasting models for each "
+            "book shall be selected and verified on out-of-sample predictive accuracy and cross-archive empirical "
+            "consistency across closed 2022 to 2026 historical periods. Where alternative statistical link "
+            "functions, estimation windows, or functional parameterizations satisfy closed-archive empirical "
+            "consistency, analysts shall document sensitivity across reasonable specifications to verify stability "
+            "of the Top-3 regional capital allocation call.",
+            st["body"],
+        ),
+        Paragraph(
+            "4.2 Governance Sign-Off and Audit Trail. Credit Audit and Model Validation "
+            f"(led by {aud_n}, {aud_t}) requires every submitted 2027 regional default rate and net credit spread "
+            "to reproduce directly from the frozen 12 January 2027 core-banking archive cut without manual overrides "
+            "or undisclosed adjustments. Any historical operational close-out memoranda circulated by Regional "
+            "Corporate Banking provide realized backward-looking context only and do not constitute approved 2027 "
+            "credit forecasts.",
+            st["body"],
+        ),
+        Paragraph(
+            "4.3 Required Board of Governors Deliverables. Each complete submission under SKH-CRD-2027 comprises "
+            "three coordinated work products carrying a single consistent set of regional numbers: "
+            "(a) a structured CSV summary exporting every regional desk's 2027 12-month default rate by book "
+            "(WC, TL, CRE), combined 2027 risk-adjusted net credit spread (bps), funding status, and allocated "
+            "SEK million sleeve; (b) an Excel workbook containing the underlying regional calculations, live "
+            "spread and allocation formulas, book-level analytical schedules, and modeling sensitivity checks; "
+            "and (c) a concise PowerPoint presentation for the Credit Governance Board opening with the recommended "
+            "funded desks, identifying the nearest runner-up, and presenting the empirical evidence behind each "
+            "book's 2027 credit-risk outlook.",
+            st["body"],
+        ),
         Spacer(1, 6),
-        Paragraph("Annex B. Glossary", h2),
-        _grid([["Term", "Meaning in this framework"],
-               ["Balance date", "31 December 2026"],
-               ["Book", "One of the five lending books in section 2"],
-               ["Net margin", "Section 4.12"],
-               ["2027 default rate", "Section 4.3"],
-               ["Loss given default", "Sections 4.4 to 4.7"],
-               ["Long-run default rate", "Section 4.8"],
-               ["Asset correlation", "Section 4.10"],
-               ["Credit capital", "Sections 4.9 to 4.11"],
-               ["Return", "Section 3.2"],
-               ["Appraisal", "A full valuation of a property by an accredited appraiser, with its date and value"],
-               ["Desk review", "A review of a property's file without a site visit; it confirms or questions the "
-                "last appraisal and records no new value"],
-               ["Allowance", "Lending capacity above the plan resolved by the Board for one year"],
-               ["Capital Plan", "The Board's plan for the credit union's capital, its target range and buffer"]],
-              [40, 126], cell, hdr),
-        PageBreak(),
-        Paragraph("Annex C. The decision paper's table by book", h2),
-        p("The paper sets out one row per book in the order of section 2, with the figures below. Each is stated as "
-          "section 6.4 sets out."),
-        _grid([["Column", "Meaning"],
-               ["Book", "Code and name as in section 2"],
-               ["Net margin", "Section 4.12, per cent of balance a year"],
-               ["2027 default rate", "Section 4.3, per cent of loans"],
-               ["Loss given default", "Sections 4.4 to 4.7, per cent of balance"],
-               ["Expected credit loss", "Section 3.2, per cent of balance"],
-               ["Long-run default rate", "Section 4.8, per cent"],
-               ["Asset correlation", "Section 4.10, per cent"],
-               ["Credit capital", "Sections 4.9 to 4.11, per cent of balance"],
-               ["Return", "Section 3.2"],
-               ["Receives the allowance", "Yes for one book, no for the others"]], [44, 122], cell, hdr),
+        Paragraph(
+            f"Approved for FY2027 Governance Distribution: {ccro_n} ({ccro_t}) | {mod_n} ({mod_t}) | "
+            f"Svealand Kredit- och Handelsbank AB, Stockholm.",
+            st["small"],
+        ),
     ]
-    O.build(os.path.join(out, F["framework"]), s,
-            title="Growth Framework 2027: allocating the annual growth allowance among the lending books",
-            author=P["cro"], subject="Board policy BP-14, version 3.0",
-            footer="Larkspur Prairie Credit Union | BP-14 Growth Framework, version 3.0",
-            header=WD.ORG + " | Board Policy", page_of=True,
-            created=dt.datetime(2026, 11, 19, 15, 26, 0, tzinfo=UTC),
-            modified=dt.datetime(2026, 11, 19, 16, 3, 0, tzinfo=UTC))
+
+    out_path = os.path.join(out_dir, WD.FILES["standard_pdf"])
+    c_dt, m_dt = WD.TARGET_STAMPS[WD.FILES["standard_pdf"]]
+    officepdf.build(
+        out_path,
+        story,
+        title="SKH-CRD-2027 Regional SME Credit-Expansion Standard",
+        author=ccro_n,
+        subject="FY2027 SME Credit Expansion Governance Standard",
+        footer="Svealand Kredit- och Handelsbank AB | SKH-CRD-2027",
+        created=c_dt,
+        modified=m_dt,
+        producer="LibreOffice 24.8",
+        header="SKH-CRD-2027 | Group Credit Risk Governance",
+        page_of=True,
+    )
 
 
-def minute(out, allowance_m):
-    body, h1, h2, cell, hdr = _styles()
-    p = lambda t: Paragraph(t, body)
-    s = [
-        Paragraph("LARKSPUR PRAIRIE CREDIT UNION", h2),
-        Paragraph("Extract from the minutes of the meeting of the Board of Directors, 9 December 2026", h1),
-        p("Held at the Regina office, Victoria Avenue, and by video link. Present: " + P["chair"] + " (chair), " +
-          P["director"] + ", " + P["director2"] + " and six other directors. In attendance: " + P["ceo"] +
-          " (Chief Executive Officer), " + P["cfo"] + " (Chief Financial Officer), " + P["cro"] +
-          " (Chief Risk Officer). Secretary: " + P["secretary"] + "."),
+def write_closeout_pdf(out_dir, closeout_stats):
+    """Neutral alphabetical 2025-2026 historical close-out operational memo (Gate G compliant:
+    NEVER computes net credit spreads, NEVER ranks desks, NEVER recommends any desk).
+    """
+    st = _styles()
+    dir_n, dir_t = WD.PERSONAS["corp_dir"]
+    ccro_n, ccro_t = WD.PERSONAS["ccro"]
+
+    alpha_regs = sorted(WD.REGIONS)
+    tbl_rows = [[
+        "Desk", "Region", "WC Realized 2025-26 PD (%)", "TL Realized 2024-25 PD (%)",
+        "CRE Realized 2024-25 PD (%)", "Active TL 2026", "Active CRE 2026",
+    ]]
+    for reg in alpha_regs:
+        s = closeout_stats[reg]
+        tbl_rows.append([
+            reg,
+            WD.REGION_NAMES[reg],
+            f"{s['wc_2025_2026_pd_pct']:.2f}%",
+            f"{s['tl_2024_2025_pd_pct']:.2f}%",
+            f"{s['cre_2024_2025_pd_pct']:.2f}%",
+            f"{s['tl_active_2026']:,}",
+            f"{s['cre_active_2026']:,}",
+        ])
+
+    tbl_25 = [[
+        "Desk", "Region", "WC 2026 Cohort PD (%)", "TL 2025 Cohort PD (%)",
+        "CRE 2025 Cohort PD (%)", "Unbanked SME Pool Dec-26",
+    ]]
+    for reg in alpha_regs:
+        s = closeout_stats[reg]
+        tbl_25.append([
+            reg,
+            WD.REGION_NAMES[reg],
+            f"{s['wc_2026_pd_pct']:.2f}%",
+            f"{s['tl_2025_pd_pct']:.2f}%",
+            f"{s['cre_2025_pd_pct']:.2f}%",
+            f"{s['wc_unbanked_dec26']:,}",
+        ])
+
+    story = [
+        Paragraph("SVEALAND KREDIT- OCH HANDELSBANK AB | REGIONAL CORPORATE BANKING", st["sub"]),
+        Paragraph("Year-End 2026 Historical Commercial Portfolio Close-Out Summary", st["title"]),
+        Paragraph(
+            f"Memorandum Ref: SKH-RCB-2027-02 | Date: 9 January 2027 | "
+            f"Prepared by: {dir_n} ({dir_t}) | Distribution: {ccro_n} ({ccro_t}), Regional Desk Heads",
+            st["small"],
+        ),
         Spacer(1, 4),
-        Paragraph("Item 7. 2027 growth allowance", h2),
-        p("7.1 The Chief Financial Officer presented the 2027 Capital Plan update. Retained earnings for 2026 are "
-          "expected to exceed plan, and the capital ratio at 31 December 2026 is expected to stand above the "
-          "Board's target range."),
-        p("7.2 The Board resolved that the growth allowance for 2027 be CAD %d million of lending above the 2027 "
-          "plan, to be allocated under the Growth Framework (BP-14, version 3.0) at the February 2027 meeting on the "
-          "recommendation of the Chief Risk Officer." % allowance_m),
-        p("7.3 The Board noted that the allowance is drawn during 2027 and that any amount not lent by 31 December "
-          "2027 lapses."),
-        p("7.4 The Chief Risk Officer will present the decision paper, the workbook behind it and the planning file "
-          "in the February meeting papers."),
+        Paragraph("1. Purpose and Governance Boundary", st["h1"]),
+        Paragraph(
+            "This memorandum records the closed-period realized default experience and 31 December 2026 active "
+            "exposure counts across Svealand Kredit- och Handelsbank AB's seven regional commercial desks, listed "
+            "in alphabetical order by desk code. All figures reconcile directly to the core-banking year-end "
+            "archive extracts cut for the spring 2027 credit audit.",
+            st["body"],
+        ),
+        Paragraph(
+            "Operational Context Notice: This close-out summary reports historical realized default rates and "
+            "year-end portfolio counts for operational governance tracking only. In accordance with SKH-CRD-2027 "
+            "Section 4.2, this memorandum does not compute 2027 risk-adjusted net credit spreads, does not rank "
+            "the regional commercial desks, and issues no 2027 funding recommendation. Forward 2027 "
+            "default projections and capital allocation proposals rest with Commercial Credit Modelling under "
+            "SKH-CRD-2027.",
+            st["body"],
+        ),
+        Paragraph("2. Closed-Archive Realized Default Rates and Year-End Active Counts (Alphabetical)", st["h1"]),
+        KeepTogether([
+            Paragraph("Table 1. Two-Year Closed-Period Realized Default Rates and Active Exposure Counts (31 Dec 2026)", st["small"]),
+            Table(tbl_rows, colWidths=[42, 68, 86, 86, 88, 70, 70]),
+        ]),
+        Paragraph(
+            "Across the seven desks, active year-end 2026 commercial exposure counts total "
+            f"{sum(closeout_stats[r]['tl_active_2026'] for r in alpha_regs):,} active SME term loans and "
+            f"{sum(closeout_stats[r]['cre_active_2026'] for r in alpha_regs):,} performing commercial real estate "
+            "SPV facilities. Realized historical default rates reflect the closed 2025 to 2026 origination waves "
+            "for Working Capital and the closed 2024 to 2025 annual cohorts for Active Term Loans and Commercial "
+            "Real Estate SPVs (2026 annual cohorts for TL and CRE remain in their active 12-month observation window "
+            "through December 2027).",
+            st["body"],
+        ),
+        PageBreak(),
+        Paragraph("3. Latest Closed Single-Year Cohort Realizations and Unbanked SME Deposit Pool", st["h1"]),
+        KeepTogether([
+            Paragraph("Table 2. Most Recent Closed Cohort Realized Default Rates and Dec-2026 Unbanked Deposit Counts", st["small"]),
+            Table(tbl_25, colWidths=[48, 78, 92, 92, 92, 108]),
+        ]),
+        Paragraph(
+            "Commercial deposit relationships across the seven regions provide "
+            f"{sum(closeout_stats[r]['wc_unbanked_dec26'] for r in alpha_regs):,} unbanked eligible SME deposit "
+            "accounts as of 31 December 2026 across UC credit tiers T1, T2, and T3. Regional Corporate Banking "
+            "operations teams completed year-end account reconciliation on 6 January 2027 ahead of the formal "
+            "archive freeze.",
+            st["body"],
+        ),
+        Paragraph("4. Operational Handover Notes", st["h1"]),
+        Paragraph(
+            "Regional branch premises cost schedules and retail residential mortgage arrears benchmarks have been "
+            "archived separately by Group Premises and Retail Credit Operations for their respective committee "
+            "packs and are not part of the SME commercial credit close-out reconciliation.",
+            st["body"],
+        ),
         Spacer(1, 6),
-        p("Certified a true extract. " + P["secretary"] + ", Corporate Secretary, 12 December 2026."),
+        Paragraph(
+            f"Submitted for Operational Archive Record: {dir_n}, {dir_t} | 9 January 2027.",
+            st["small"],
+        ),
     ]
-    O.build(os.path.join(out, F["minute"]), s, title="Board minutes extract, 9 December 2026, item 7",
-            author=P["secretary"], subject="2027 growth allowance",
-            footer="Larkspur Prairie Credit Union | Board of Directors | Extract", header=WD.ORG,
-            created=dt.datetime(2026, 12, 12, 17, 48, 0, tzinfo=UTC),
-            modified=dt.datetime(2026, 12, 12, 17, 55, 0, tzinfo=UTC))
+
+    out_path = os.path.join(out_dir, WD.FILES["closeout_pdf"])
+    c_dt, m_dt = WD.TARGET_STAMPS[WD.FILES["closeout_pdf"]]
+    officepdf.build(
+        out_path,
+        story,
+        title="Year-End 2026 Historical Commercial Portfolio Close-Out Summary",
+        author=dir_n,
+        subject="FY2026 Commercial Portfolio Realized Close-Out Record",
+        footer="Svealand Kredit- och Handelsbank AB | Regional Corporate Banking",
+        created=c_dt,
+        modified=m_dt,
+        producer="LibreOffice 24.8",
+        header="SKH-RCB-2027-02 | Historical Portfolio Close-Out",
+        page_of=True,
+    )
 
 
-TITLE = Font(name="Calibri", size=13, bold=True)
-NOTE = Font(name="Calibri", size=9, italic=True, color="555555")
-HEAD = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
-FILL = PatternFill("solid", fgColor="35556B")
+def write_audit_correspondence_txt(out_dir=WD.TARGET_DIR):
+    """Strictly neutral operational correspondence on the spring 2027 credit audit timetable,
+    data extract cut-off dates, APPROVED_2027 governance sign-off, and Board deliverables.
+    Zero hints about rating noise, interim feeds, cream-skimming, depletion, or Nordic bond walls.
+    """
+    aud_n, aud_t = WD.PERSONAS["audit_head"]
+    mod_n, mod_t = WD.PERSONAS["modelling_head"]
+    ccro_n, ccro_t = WD.PERSONAS["ccro"]
+
+    text = "\n".join([
+        "SVEALAND KREDIT- OCH HANDELSBANK AB - INTERNAL CREDIT AUDIT CORRESPONDENCE ARCHIVE",
+        "Thread ID: SKH-AUD-2027-Q1-04",
+        "Subject: Spring 2027 Credit Audit Timetable, Archive Cut-Off Dates, and Board Pack Schedule",
+        "======================================================================================",
+        "",
+        f"From: {aud_n} <dagmar.hansson@svealandkredit.se> ({aud_t})",
+        f"To: {mod_n} <marie.stromberg@svealandkredit.se> ({mod_t})",
+        f"Cc: {ccro_n} <oscar.berg@svealandkredit.se> ({ccro_t})",
+        "Date: 2027-01-05 09:18 CET",
+        "Subject: Spring 2027 Credit Audit Timetable and Books-Close Cut-Off Confirmation",
+        "",
+        "Marie,",
+        "",
+        "Ahead of the Board of Governors meeting for the 2027 SME Credit-Expansion Programme,",
+        "Credit Audit confirms the data freeze and review timetable for the spring audit pack:",
+        "",
+        "  - Portfolio books close: 2026-12-31 (all active 2026 exposures and 2022 to 2026",
+        "    closed cohorts reconciled to year-end general ledger balances).",
+        "  - Core-banking archive extraction window: 2027-01-05 through 2027-01-10.",
+        "  - Final data-room freeze date: 2027-01-12.",
+        "  - Board of Governors submission deadline: mid-January 2027.",
+        "",
+        "Please confirm that the 14 December 2026 APPROVED_2027 schedule in book_parameters_2027.xlsx",
+        "is the sole binding parameter source and that the September DRAFT_2026 tab stays clearly",
+        "flagged as superseded for audit traceability.",
+        "",
+        "Best regards,",
+        aud_n,
+        aud_t,
+        "",
+        "--------------------------------------------------------------------------------------",
+        "",
+        f"From: {mod_n} <marie.stromberg@svealandkredit.se> ({mod_t})",
+        f"To: {aud_n} <dagmar.hansson@svealandkredit.se> ({aud_t})",
+        f"Cc: {ccro_n} <oscar.berg@svealandkredit.se> ({ccro_t})",
+        "Date: 2027-01-08 14:42 CET",
+        "Subject: Re: Spring 2027 Credit Audit Timetable and Books-Close Cut-Off Confirmation",
+        "",
+        "Dagmar,",
+        "",
+        "Confirmed on all dates. Core Banking Operations completed the working-capital, term-loan,",
+        "and commercial property SPV extracts between 5 January and 8 January, and the parent",
+        "holding-group register and debt maturity schedules are scheduled to post by 10 January.",
+        "A handful of automated nightly extracts carried re-run batch lines under the next morning's",
+        "extraction timestamp and mixed legacy branch codes from the regional migration table; standard",
+        "deduplication and crosswalk mapping reconcile every count cleanly to year-end control totals.",
+        "",
+        "APPROVED_2027 is confirmed as the binding schedule under SKH-CRD-2027, superseding DRAFT_2026.",
+        "All shared year-end governance folder uploads will be locked ahead of the 12 January freeze.",
+        "",
+        "Regards,",
+        mod_n,
+        mod_t,
+        "",
+        "--------------------------------------------------------------------------------------",
+        "",
+        f"From: {aud_n} <dagmar.hansson@svealandkredit.se> ({aud_t})",
+        f"To: {mod_n} <marie.stromberg@svealandkredit.se> ({mod_t})",
+        "Date: 2027-01-11 16:08 CET",
+        "Subject: Re: Spring 2027 Credit Audit Timetable and Books-Close Cut-Off Confirmation",
+        "",
+        "Marie,",
+        "",
+        "Thank you. Credit Audit has logged the archive freeze for 2027-01-12 and verified the",
+        "three required Board of Governors deliverables under SKH-CRD-2027 Section 4.3:",
+        "the regional CSV forecast export, the Excel calculation and sensitivity workbook, and",
+        "the executive PowerPoint briefing highlighting the funded desks and nearest runner-up.",
+        "",
+        "Best regards,",
+        aud_n,
+        aud_t,
+        "",
+    ])
+    out_path = os.path.join(out_dir, WD.FILES["audit_txt"])
+    with open(out_path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(text)
 
 
-def _sheet(ws, title, sub, header, rows, widths, start=4, freeze_col=2):
-    ws["A1"] = title
-    ws["A1"].font = TITLE
-    if sub:
-        ws["A2"] = sub
-        ws["A2"].font = NOTE
-    for j, h in enumerate(header, 1):
-        c = ws.cell(row=start, column=j, value=h)
-        c.font, c.fill = HEAD, FILL
-        c.alignment = Alignment(wrap_text=True, vertical="center")
-    for i, r in enumerate(rows, start + 1):
-        for j, v in enumerate(r, 1):
-            ws.cell(row=i, column=j, value=v)
-    for j, w in enumerate(widths):
-        col = ws.cell(row=start, column=j + 1).column_letter
-        ws.column_dimensions[col].width = w
-    ws.freeze_panes = ws.cell(row=start + 1, column=freeze_col)
+def build_docs(out_dir=WD.TARGET_DIR, closeout_stats=None):
+    os.makedirs(out_dir, exist_ok=True)
+    write_standard_pdf(out_dir=out_dir)
+    if closeout_stats is None:
+        import pack
+        closeout_stats = pack.build_pack(out_dir=out_dir)["closeout_stats"]
+    write_closeout_pdf(out_dir=out_dir, closeout_stats=closeout_stats)
+    write_audit_correspondence_txt(out_dir=out_dir)
 
 
-def params(out, totals):
-    """The book parameters register: the filed loss given default, the risk-rating 2027 rates, the balances."""
-    wb = Workbook()
-    ws = wb.active
-    ws.title = "Loss given default"
-    rows = []
-    for b in WD.ORDER:
-        if b in WD.LGD_FILED:
-            rows.append([b, WD.BOOK_NAME[b], WD.LGD_FILED[b] * 100, "Filed", "2026-10-21",
-                         "Workout study 2016 to 2025, Credit Analytics"])
-        else:
-            rows.append([b, WD.BOOK_NAME[b], None, "Collateral", "", "Per Growth Framework 4.4 to 4.6, from the "
-                         "collateral tape"])
-    _sheet(ws, "Loss given default by book", "Per cent of balance at default. Filed figures are reviewed each "
-           "October.", ["Code", "Book", "Loss given default, %", "Basis", "Reviewed", "Source"], rows,
-           [8, 26, 20, 12, 12, 52])
-    for r in range(5, 5 + len(rows)):
-        ws.cell(row=r, column=3).number_format = "0.0"
-    ws2 = wb.create_sheet("Risk-rating 2027")
-    rows2 = []
-    for b in WD.ORDER:
-        if b in WD.PD_FILED:
-            rows2.append([b, WD.BOOK_NAME[b], WD.PD_FILED[b] * 100, "Risk-rating system, December 2026 run",
-                          "2027-01-06"])
-    _sheet(ws2, "2027 default rate assigned by the risk-rating system", "Per cent of loans performing at 31 "
-           "December 2026. Commercial, agricultural and residential books only.",
-           ["Code", "Book", "2027 default rate, %", "Source", "Run date"], rows2, [8, 26, 20, 38, 12])
-    for r in range(5, 5 + len(rows2)):
-        ws2.cell(row=r, column=3).number_format = "0.00"
-    ws3 = wb.create_sheet("Balances")
-    rows3 = [[b, WD.BOOK_NAME[b], totals[b][0], round(totals[b][1], 2)] for b in WD.ORDER]
-    _sheet(ws3, "Performing loans and balances at 31 December 2026", "Balances in Canadian dollars, principal "
-           "outstanding.", ["Code", "Book", "Performing loans", "Balance, CAD"], rows3, [8, 26, 18, 20])
-    for r in range(5, 5 + len(rows3)):
-        ws3.cell(row=r, column=3).number_format = "#,##0"
-        ws3.cell(row=r, column=4).number_format = "#,##0.00"
-    wb.save(os.path.join(out, F["params"]))
-
-
-# Finance's 2027 assumptions by book (per cent a year of the balance): funding and operating cost, and the charge for
-# interest-rate and operational risk capital about the level each book carries; the gross yield is the book's
-# budgeted yield to two decimals, and the charge is what the budget leaves between it and the net margin
-FUND = {"RES": 3.40, "PER": 3.30, "CRE": 3.60, "AGR": 3.55, "VEH": 3.35}
-OPEX = {"RES": 0.88, "PER": 2.40, "CRE": 1.05, "AGR": 0.98, "VEH": 1.95}
-CHARGE = {"RES": 0.37, "PER": 0.53, "CRE": 0.39, "AGR": 0.34, "VEH": 0.44}
-
-
-def forecast_2026(totals):
-    """Finance's year-end forecast of each book's balance, made for the budget in early December (to the thousand,
-    off the actual close by the month's runoff and drawdowns it could not see)."""
-    rs = np.random.default_rng(WD.TEX + 61)
-    return {b: round(totals[b][1] * (1 + float(rs.normal(0, 0.006))), -3) for b in WD.ORDER}
-
-
-def budget(out, totals, margin):
-    fc = forecast_2026(totals)
-    wb = Workbook()
-    ws = wb.active
-    ws.title = "Net margin 2027"
-    rows = []
-    for b in WD.ORDER:
-        net = round(margin[b] * 100, 4)
-        yld = round(net + FUND[b] + OPEX[b] + CHARGE[b], 2)
-        charge = round(yld - FUND[b] - OPEX[b] - net, 4)
-        assert abs(charge - CHARGE[b]) <= 0.0051 and abs(yld - FUND[b] - OPEX[b] - charge - net) < 1e-9, (b, charge)
-        rows.append([b, WD.BOOK_NAME[b], yld, FUND[b], OPEX[b], charge, net, fc[b]])
-    _sheet(ws, "2027 budget: net margin per dollar of balance by book", "Per cent a year of the balance. The charge "
-           "covers interest-rate and operational risk capital. Approved with the 2027 budget, 16 December 2026.",
-           ["Code", "Book", "Gross yield, %", "Funding cost, %", "Operating cost, %", "Risk capital charge, %",
-            "Net margin, %", "Forecast balance at 31 Dec 2026, CAD"], rows, [8, 26, 14, 14, 16, 20, 14, 30])
-    for r in range(5, 5 + len(rows)):
-        for c in range(3, 8):
-            ws.cell(row=r, column=c).number_format = "0.0000"
-        ws.cell(row=r, column=8).number_format = "#,##0"
-    ws2 = wb.create_sheet("Plan balances")
-    rs = np.random.default_rng(WD.TEX + 60)
-    rows2 = []
-    for b in WD.ORDER:
-        g = {"RES": 0.031, "PER": 0.018, "CRE": 0.027, "AGR": 0.024, "VEH": 0.022}[b] + float(rs.normal(0, 0.002))
-        rows2.append([b, WD.BOOK_NAME[b], fc[b], round(fc[b] * (1 + g), -3)])
-    _sheet(ws2, "2027 plan: closing balances before any growth allowance", "Canadian dollars. The 2026 close is "
-           "Finance's December forecast.",
-           ["Code", "Book", "Forecast balance at 31 Dec 2026", "Plan balance at 31 Dec 2027"], rows2, [8, 26, 30, 26])
-    for r in range(5, 5 + len(rows2)):
-        ws2.cell(row=r, column=3).number_format = "#,##0"
-        ws2.cell(row=r, column=4).number_format = "#,##0"
-    wb.save(os.path.join(out, F["budget"]))
-
-
-def staffing(out):
-    """Branch staffing at 30 November 2026 (texture: the golden never reads it)."""
-    rs = np.random.default_rng(WD.TEX + 70)
-    rows = []
-    for code, name, town in WD.BRANCHES:
-        lend = round(float(rs.uniform(1.0, 5.5)), 1)
-        serv = round(float(rs.uniform(2.0, 9.0)), 1)
-        rows.append([code, name, town, lend, serv, round(lend + serv + 1.0, 1), int(rs.integers(0, 3))])
-    wb = Workbook()
-    ws = wb.active
-    ws.title = "Staffing"
-    _sheet(ws, "Branch staffing, 30 November 2026", "Full-time equivalents, including the branch manager.",
-           ["Branch", "Name", "Community", "Lending FTE", "Member service FTE", "Total FTE", "Open vacancies"],
-           rows, [9, 30, 18, 12, 18, 11, 14], freeze_col=3)
-    wb.save(os.path.join(out, F["staff"]))
-
-
-def write_all(out, totals, margin, allowance_m=85):
-    framework(out)
-    minute(out, allowance_m)
-    params(out, totals)
-    budget(out, totals, margin)
-    staffing(out)
+if __name__ == "__main__":
+    build_docs()
+    print("Documents built cleanly.")

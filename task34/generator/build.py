@@ -1,59 +1,74 @@
-"""Build target/: Larkspur Prairie Credit Union's system exports written around core.py's world (pack.py), the
-policy and the minute exported by a word processor and the three workbooks (docs.py), every workbook through
-postprocess, and each file stamped with its own export or save time.
+#!/usr/bin/env python3
+"""task34/generator/build.py: Complete deterministic Stage 3 build orchestrator for task34.
 
-    python3 task34/generator/build.py                 -> writes task34/target/
-    python3 task34/generator/build.py --out <folder>  -> writes into <folder> (gates.py's rebuild check)
+Usage:
+  python3 task34/generator/build.py --out <dir>   # Build input pack only (used by gates.py byte-identical rebuild check)
+  python3 task34/generator/build.py               # Full pipeline: target/ -> results.py -> deliver.py -> writeup.py
+                                                  # -> metadata.py -> own_mtimes -> target.zip & task34_golden.zip
 """
-import datetime as dt
+import argparse
 import os
 import shutil
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-WRITERS = os.path.join(os.path.dirname(os.path.dirname(HERE)), ".claude", "skills", "reduce-house-fixes", "scripts",
-                       "writers")
-sys.path.insert(0, WRITERS)
-os.environ.setdefault("OMP_NUM_THREADS", "1")
-sys.dont_write_bytecode = True
-import postprocess  # noqa: E402
+TASK_DIR = os.path.dirname(HERE)
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import deliver  # noqa: E402
 import docs  # noqa: E402
+import metadata  # noqa: E402
 import pack  # noqa: E402
+import results  # noqa: E402
 import world as WD  # noqa: E402
+import writeup  # noqa: E402
 
-UTC = dt.timezone.utc
-F = WD.FILES
-# the exports' own times (a CSV carries no stamp of its own): the consumer and commercial lending extracts ran once the
-# December month end was closed; the default record after risk management's year-end update; the published series
-# were downloaded after their fourth-quarter releases; Treasury's rate sheet after its last change of 2026
-EXPORTED = {
-    F["panel"]: dt.datetime(2027, 1, 6, 15, 12, 41, tzinfo=UTC),
-    F["tape"]: dt.datetime(2027, 1, 6, 16, 3, 27, tzinfo=UTC),
-    F["record"]: dt.datetime(2027, 1, 8, 19, 44, 2, tzinfo=UTC),
-    F["regional"]: dt.datetime(2027, 1, 11, 14, 21, 55, tzinfo=UTC),
-    F["national"]: dt.datetime(2027, 1, 14, 15, 37, 18, tzinfo=UTC),
-    F["deposits"]: dt.datetime(2026, 12, 15, 17, 9, 33, tzinfo=UTC),
-}
+if WD.WRITERS_DIR not in sys.path:
+    sys.path.insert(0, WD.WRITERS_DIR)
+import postprocess  # noqa: E402
 
 
-def build(target):
-    if os.path.isdir(target):
-        shutil.rmtree(target)
-    os.makedirs(target)
-    tot, nrows = pack.write_all(target)
-    _, margin = WD.golden_inputs()
-    docs.write_all(target, tot, margin)
-    for name, creator, last, created, modified in docs.OFFICE:
-        postprocess.normalize_ooxml(os.path.join(target, name), creator, last, created, modified, excel=True,
-                                    company=WD.ORG)
-    postprocess.own_mtimes(target, EXPORTED)
-    return nrows
+def build_target_pack(out_dir=None):
+    out_dir = os.path.abspath(out_dir) if out_dir else WD.TARGET_DIR
+    if os.path.isdir(out_dir):
+        shutil.rmtree(out_dir)
+    os.makedirs(out_dir, exist_ok=True)
+    info = pack.build_pack(out_dir=out_dir)
+    docs.build_docs(out_dir=out_dir, closeout_stats=info["closeout_stats"])
+    fallback = {fname: m_dt for fname, (_, m_dt) in WD.TARGET_STAMPS.items()}
+    postprocess.own_mtimes(out_dir, fallback)
+    files = sorted(os.listdir(out_dir))
+    assert set(files) == set(WD.FILES.values()), f"Target manifest mismatch: {set(files) ^ set(WD.FILES.values())}"
+    print(f"Built {len(files)} target files cleanly under {out_dir}")
+    return info
+
+
+def build_full():
+    build_target_pack(out_dir=WD.TARGET_DIR)
+    figs, _ = results.run_all(target_dir=WD.TARGET_DIR, write_files=True)
+    deliver.main()
+    writeup.main()
+    metadata.write_metadata()
+
+    target_zip = os.path.join(TASK_DIR, "target.zip")
+    golden_zip = os.path.join(TASK_DIR, WD.GOLDEN_ZIP_NAME)
+    # Remove any legacy golden.zip from earlier architectures so only task34_golden.zip exists
+    legacy_gzip = os.path.join(TASK_DIR, "golden.zip")
+    if os.path.exists(legacy_gzip) and legacy_gzip != golden_zip:
+        os.remove(legacy_gzip)
+
+    postprocess.zip_folder(WD.TARGET_DIR, target_zip, zone="UTC")
+    postprocess.zip_folder(WD.GOLDEN_DIR, golden_zip, zone="UTC")
+    print(f"Cut {target_zip} ({os.path.getsize(target_zip):,} bytes)")
+    print(f"Cut {golden_zip} ({os.path.getsize(golden_zip):,} bytes)")
+    print(f"Call: {figs['call_ranked']} (runner-up {figs['runner_up']}), top3_gap={figs['golden_top3_gap_bps']} bps")
 
 
 if __name__ == "__main__":
-    out = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else os.path.join(os.path.dirname(HERE), "target")
-    n = build(out)
-    for name in sorted(os.listdir(out)):
-        print("%11d  %s" % (os.path.getsize(os.path.join(out, name)), name))
-    print(n)
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default=None, help="Output folder for pack-only byte-identical rebuild checks")
+    args = ap.parse_args()
+    if args.out:
+        build_target_pack(out_dir=args.out)
+    else:
+        build_full()

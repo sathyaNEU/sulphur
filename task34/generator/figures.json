@@ -1,1064 +1,2781 @@
 {
- "F1": "6.75",
- "F2": "1.53",
- "F3": "8.21",
- "F4": "-32.8",
- "F5": "2.58",
- "F6": "4.06",
- "agr severity": "6.07",
- "appraisal basis": {
-  "agricultural": "6.01",
-  "figure": "8.87",
-  "forms": {
-   "averaged transaction index": "8.39",
-   "each sector's own": "8.82",
-   "from 2010": "8.82",
-   "from 2014": "8.88",
-   "from 2018": "8.90",
-   "golden": "8.87",
-   "with an intercept": "9.04"
+  "seed": 3404,
+  "as_of": "2027-01-12",
+  "books_close": "2026-12-31",
+  "standard_code": "SKH-CRD-2027",
+  "budget_sekm": 900.0,
+  "sleeve_sekm": 300.0,
+  "top_k": 3,
+  "hurdle_bps": 200.0,
+  "weights": {
+    "wc": 0.35,
+    "tl": 0.35,
+    "cre": 0.3
   },
-  "range": [
-   "8.39",
-   "9.04"
-  ]
- },
- "balances": {
-  "Agriculture": [
-   853,
-   "1090660904.57"
-  ],
-  "Commercial real estate": [
-   637,
-   "1788926777.17"
-  ],
-  "Personal loans": [
-   9412,
-   "83579038.71"
-  ],
-  "Residential mortgages": [
-   6287,
-   "1578418834.99"
-  ],
-  "Vehicle and equipment": [
-   7583,
-   "141731548.73"
-  ]
- },
- "bands": {
-  "F1": [
-   "6.55",
-   "7.46"
-  ],
-  "F2": [
-   "1.43",
-   "1.57"
-  ],
-  "F3": [
-   "7.83",
-   "9.04"
-  ],
-  "F4": [
-   "-33.7",
-   "-31.8"
-  ],
-  "F5": [
-   "2.35",
-   "2.65"
-  ],
-  "F6": [
-   "3.70",
-   "4.23"
-  ]
- },
- "bands also": {
-  "F2": {
-   "band": [
-    "2.15",
-    "2.31"
-   ],
-   "where": "the payment-deferral trigger's class rates are freed as well"
-  }
- },
- "call": "Agriculture",
- "call code": "AGR",
- "core prices": {
-  "S1 fixed alone": 35,
-  "S2 fixed alone": 35,
-  "S3 fixed alone": 35,
-  "calibrated run route": 10,
-  "cutoff run route": 10,
-  "generous run route": 10,
-  "golden": 100,
-  "hedge run route": 10,
-  "reflex route (every stump lost)": 10,
-  "rigorous standard route": 10,
-  "step1 and step2 lost": 35,
-  "step1 and step3 lost": 35,
-  "step1 lost alone": 60,
-  "step2 and step3 lost": 35,
-  "step2 lost alone": 60,
-  "step3 lost alone": 60
- },
- "counts": {
-  "agr_zero_years": 1,
-  "annual_rows": 185,
-  "cre_zero_years": 8,
-  "defaults": {
-   "AGR": 184,
-   "CRE": 135,
-   "PER": 4682,
-   "RES": 765,
-   "VEH": 3371
+  "lgds": {
+    "wc": 0.65,
+    "tl": 0.6,
+    "cre": 0.56
   },
-  "desk_reviews": 80,
-  "loan_years": {
-   "AGR": 14113,
-   "CRE": 8736,
-   "PER": 199272,
-   "RES": 134060,
-   "VEH": 145483
+  "el_factors_bps_per_pct": {
+    "wc": 22.75,
+    "tl": 21.0,
+    "cre": 16.8
   },
-  "national_rows": 649,
-  "old_dates": 210,
-  "panel_2026": {
-   "PER": 9412,
-   "VEH": 7583
+  "margins_bps": {
+    "UPP": 459.5,
+    "LNK": 534.6,
+    "MLM": 507.1,
+    "UME": 400.0,
+    "ORB": 590.8,
+    "JNK": 784.6,
+    "KRL": 621.8
   },
-  "panel_history_loans": {
-   "PER": 81509,
-   "VEH": 61319
+  "call_top3": [
+    "LNK",
+    "MLM",
+    "UPP"
+  ],
+  "call_ranked": [
+    "LNK",
+    "UPP",
+    "MLM"
+  ],
+  "runner_up": "UME",
+  "declined_desks": [
+    "UME",
+    "ORB",
+    "KRL",
+    "JNK"
+  ],
+  "golden_top3_gap_bps": 44.84,
+  "cartesian_variant_count": 2197,
+  "cartesian_flips": 0,
+  "cartesian_min_top3_gap_bps": 31.97,
+  "min_margin_to_spread_ratio": 2.6,
+  "F1_UPP": 2.669,
+  "F1_ORB": 8.339,
+  "F2_LNK": 1.952,
+  "F2_JNK": 12.378,
+  "F3_MLM": 3.289,
+  "F3_KRL": 10.569,
+  "step1_golden": {
+    "UPP": 2.669,
+    "LNK": 6.2,
+    "MLM": 5.401,
+    "UME": 3.025,
+    "ORB": 8.339,
+    "JNK": 10.385,
+    "KRL": 7.336
   },
-  "panel_rows": 159894,
-  "record_rows": 187,
-  "record_years": 37,
-  "revised_periods": 1,
-  "superseded_rows": 71,
-  "tape": {
-   "AGR": 853,
-   "CRE": 637
+  "step2_golden": {
+    "UPP": 2.859,
+    "LNK": 1.952,
+    "MLM": 3.238,
+    "UME": 3.751,
+    "ORB": 4.297,
+    "JNK": 12.378,
+    "KRL": 4.628
   },
-  "tape_rows": 1490,
-  "transfer_rows": 2
- },
- "criterion": {
-  "PER": "18.30",
-  "VEH": "17.87"
- },
- "criterion at 5 per cent, two rates": "5.99",
- "effort R1": {
-  "Agriculture": 1.3,
-  "Commercial real estate": 1.55,
-  "Personal loans": 2.35,
-  "Residential mortgages": 0.57,
-  "Vehicle and equipment": 2.32
- },
- "effort R2": {
-  "Personal loans": 6.75,
-  "Vehicle and equipment": 1.53
- },
- "effort R3": 8.21,
- "effort R4": -32.75,
- "effort R5": {
-  "Agriculture": 2.58,
-  "Commercial real estate": 4.06
- },
- "effort R6": {
-  "Agriculture": 0.602,
-  "Commercial real estate": 0.511,
-  "Personal loans": 0.36,
-  "Residential mortgages": 0.339,
-  "Vehicle and equipment": 0.515
- },
- "effort R7": [
-  "Agriculture"
- ],
- "falsification": {
-  "s2 rmse": {
-   "golden": "0.0016",
-   "index at face value": "0.0485",
-   "textbook reverse filter": "0.0367"
+  "step3_golden": {
+    "UPP": 4.228,
+    "LNK": 5.002,
+    "MLM": 3.289,
+    "UME": 2.159,
+    "ORB": 7.161,
+    "JNK": 7.356,
+    "KRL": 10.569
   },
-  "s3 spread": {
-   "AGR": {
-    "1990-2007": {
-     "counting alone pct": "0.80",
-     "mean loans": "204",
-     "spread pct": "0.78"
+  "step1_bands": {
+    "UPP": [
+      1.567,
+      2.949
+    ],
+    "LNK": [
+      5.452,
+      6.599
+    ],
+    "MLM": [
+      5.052,
+      5.771
+    ],
+    "UME": [
+      2.754,
+      3.267
+    ],
+    "ORB": [
+      7.423,
+      8.854
+    ],
+    "JNK": [
+      8.751,
+      11.103
+    ],
+    "KRL": [
+      6.979,
+      8.036
+    ]
+  },
+  "step2_bands": {
+    "UPP": [
+      2.772,
+      2.945
+    ],
+    "LNK": [
+      1.739,
+      2.266
+    ],
+    "MLM": [
+      3.141,
+      3.336
+    ],
+    "UME": [
+      3.616,
+      3.91
+    ],
+    "ORB": [
+      4.168,
+      4.426
+    ],
+    "JNK": [
+      11.679,
+      12.761
+    ],
+    "KRL": [
+      4.489,
+      4.767
+    ]
+  },
+  "step3_bands": {
+    "UPP": [
+      4.06,
+      4.638
+    ],
+    "LNK": [
+      4.616,
+      5.33
+    ],
+    "MLM": [
+      2.783,
+      3.688
+    ],
+    "UME": [
+      1.839,
+      2.558
+    ],
+    "ORB": [
+      5.978,
+      7.554
+    ],
+    "JNK": [
+      6.911,
+      7.87
+    ],
+    "KRL": [
+      8.931,
+      11.795
+    ]
+  },
+  "region_table": [
+    {
+      "rank": 1,
+      "region_code": "LNK",
+      "region_name": "Linkoping",
+      "margin_2027_bps": 534.6,
+      "wc_pd_2027_pct": 6.2,
+      "wc_band_pct": [
+        5.452,
+        6.599
+      ],
+      "tl_pd_2027_pct": 1.952,
+      "tl_band_pct": [
+        1.739,
+        2.266
+      ],
+      "cre_pd_2027_pct": 5.002,
+      "cre_band_pct": [
+        4.616,
+        5.33
+      ],
+      "el_wc_bps": 141.06,
+      "el_tl_bps": 41.0,
+      "el_cre_bps": 84.03,
+      "total_el_bps": 266.09,
+      "net_spread_2027_bps": 268.51,
+      "family_spread_bps": 12.66,
+      "margin_to_line_bps": 52.38,
+      "margin_to_spread_ratio": 4.14,
+      "clears_200bps_hurdle": true,
+      "funding_decision": "FUND",
+      "allocated_sleeve_sekm": 300.0
     },
-    "2008-2026": {
-     "counting alone pct": "0.48",
-     "mean loans": "550",
-     "spread pct": "0.83"
-    }
-   },
-   "CRE": {
-    "1990-2007": {
-     "counting alone pct": "1.30",
-     "mean loans": "90",
-     "spread pct": "1.41"
+    {
+      "rank": 2,
+      "region_code": "UPP",
+      "region_name": "Uppsala",
+      "margin_2027_bps": 459.5,
+      "wc_pd_2027_pct": 2.669,
+      "wc_band_pct": [
+        1.567,
+        2.949
+      ],
+      "tl_pd_2027_pct": 2.859,
+      "tl_band_pct": [
+        2.772,
+        2.945
+      ],
+      "cre_pd_2027_pct": 4.228,
+      "cre_band_pct": [
+        4.06,
+        4.638
+      ],
+      "el_wc_bps": 60.71,
+      "el_tl_bps": 60.03,
+      "el_cre_bps": 71.02,
+      "total_el_bps": 191.77,
+      "net_spread_2027_bps": 267.73,
+      "family_spread_bps": 19.82,
+      "margin_to_line_bps": 51.6,
+      "margin_to_spread_ratio": 2.6,
+      "clears_200bps_hurdle": true,
+      "funding_decision": "FUND",
+      "allocated_sleeve_sekm": 300.0
     },
-    "2008-2026": {
-     "counting alone pct": "0.64",
-     "mean loans": "374",
-     "spread pct": "1.03"
+    {
+      "rank": 3,
+      "region_code": "MLM",
+      "region_name": "Malmo",
+      "margin_2027_bps": 507.1,
+      "wc_pd_2027_pct": 5.401,
+      "wc_band_pct": [
+        5.052,
+        5.771
+      ],
+      "tl_pd_2027_pct": 3.238,
+      "tl_band_pct": [
+        3.141,
+        3.336
+      ],
+      "cre_pd_2027_pct": 3.289,
+      "cre_band_pct": [
+        2.783,
+        3.688
+      ],
+      "el_wc_bps": 122.87,
+      "el_tl_bps": 68.01,
+      "el_cre_bps": 55.25,
+      "total_el_bps": 246.12,
+      "net_spread_2027_bps": 260.98,
+      "family_spread_bps": 9.07,
+      "margin_to_line_bps": 44.84,
+      "margin_to_spread_ratio": 4.94,
+      "clears_200bps_hurdle": true,
+      "funding_decision": "FUND",
+      "allocated_sleeve_sekm": 300.0
+    },
+    {
+      "rank": 4,
+      "region_code": "UME",
+      "region_name": "Umea",
+      "margin_2027_bps": 400.0,
+      "wc_pd_2027_pct": 3.025,
+      "wc_band_pct": [
+        2.754,
+        3.267
+      ],
+      "tl_pd_2027_pct": 3.751,
+      "tl_band_pct": [
+        3.616,
+        3.91
+      ],
+      "cre_pd_2027_pct": 2.159,
+      "cre_band_pct": [
+        1.839,
+        2.558
+      ],
+      "el_wc_bps": 68.81,
+      "el_tl_bps": 78.78,
+      "el_cre_bps": 36.28,
+      "total_el_bps": 183.87,
+      "net_spread_2027_bps": 216.13,
+      "family_spread_bps": 4.4,
+      "margin_to_line_bps": 44.84,
+      "margin_to_spread_ratio": 10.19,
+      "clears_200bps_hurdle": true,
+      "funding_decision": "RUNNER_UP",
+      "allocated_sleeve_sekm": 0.0
+    },
+    {
+      "rank": 5,
+      "region_code": "ORB",
+      "region_name": "Orebro",
+      "margin_2027_bps": 590.8,
+      "wc_pd_2027_pct": 8.339,
+      "wc_band_pct": [
+        7.423,
+        8.854
+      ],
+      "tl_pd_2027_pct": 4.297,
+      "tl_band_pct": [
+        4.168,
+        4.426
+      ],
+      "cre_pd_2027_pct": 7.161,
+      "cre_band_pct": [
+        5.978,
+        7.554
+      ],
+      "el_wc_bps": 189.72,
+      "el_tl_bps": 90.24,
+      "el_cre_bps": 120.3,
+      "total_el_bps": 400.26,
+      "net_spread_2027_bps": 190.54,
+      "family_spread_bps": 27.08,
+      "margin_to_line_bps": 70.43,
+      "margin_to_spread_ratio": 2.6,
+      "clears_200bps_hurdle": false,
+      "funding_decision": "DECLINE",
+      "allocated_sleeve_sekm": 0.0
+    },
+    {
+      "rank": 6,
+      "region_code": "KRL",
+      "region_name": "Karlstad",
+      "margin_2027_bps": 621.8,
+      "wc_pd_2027_pct": 7.336,
+      "wc_band_pct": [
+        6.979,
+        8.036
+      ],
+      "tl_pd_2027_pct": 4.628,
+      "tl_band_pct": [
+        4.489,
+        4.767
+      ],
+      "cre_pd_2027_pct": 10.569,
+      "cre_band_pct": [
+        8.931,
+        11.795
+      ],
+      "el_wc_bps": 166.88,
+      "el_tl_bps": 97.19,
+      "el_cre_bps": 177.55,
+      "total_el_bps": 441.63,
+      "net_spread_2027_bps": 180.17,
+      "family_spread_bps": 19.48,
+      "margin_to_line_bps": 80.8,
+      "margin_to_spread_ratio": 4.15,
+      "clears_200bps_hurdle": false,
+      "funding_decision": "DECLINE",
+      "allocated_sleeve_sekm": 0.0
+    },
+    {
+      "rank": 7,
+      "region_code": "JNK",
+      "region_name": "Jonkoping",
+      "margin_2027_bps": 784.6,
+      "wc_pd_2027_pct": 10.385,
+      "wc_band_pct": [
+        8.751,
+        11.103
+      ],
+      "tl_pd_2027_pct": 12.378,
+      "tl_band_pct": [
+        11.679,
+        12.761
+      ],
+      "cre_pd_2027_pct": 7.356,
+      "cre_band_pct": [
+        6.911,
+        7.87
+      ],
+      "el_wc_bps": 236.25,
+      "el_tl_bps": 259.93,
+      "el_cre_bps": 123.57,
+      "total_el_bps": 619.76,
+      "net_spread_2027_bps": 164.84,
+      "family_spread_bps": 28.24,
+      "margin_to_line_bps": 96.13,
+      "margin_to_spread_ratio": 3.4,
+      "clears_200bps_hurdle": false,
+      "funding_decision": "DECLINE",
+      "allocated_sleeve_sekm": 0.0
     }
-   }
+  ],
+  "routes": {
+    "golden": {
+      "wc": {
+        "UPP": 2.669,
+        "LNK": 6.2,
+        "MLM": 5.401,
+        "UME": 3.025,
+        "ORB": 8.339,
+        "JNK": 10.385,
+        "KRL": 7.336
+      },
+      "tl": {
+        "UPP": 2.859,
+        "LNK": 1.952,
+        "MLM": 3.238,
+        "UME": 3.751,
+        "ORB": 4.297,
+        "JNK": 12.378,
+        "KRL": 4.628
+      },
+      "cre": {
+        "UPP": 4.228,
+        "LNK": 5.002,
+        "MLM": 3.289,
+        "UME": 2.159,
+        "ORB": 7.161,
+        "JNK": 7.356,
+        "KRL": 10.569
+      },
+      "net_spread_bps": {
+        "UPP": 267.73,
+        "LNK": 268.51,
+        "MLM": 260.98,
+        "UME": 216.13,
+        "ORB": 190.54,
+        "JNK": 164.84,
+        "KRL": 180.17
+      },
+      "call": [
+        "LNK",
+        "MLM",
+        "UPP"
+      ],
+      "ranked": [
+        "LNK",
+        "UPP",
+        "MLM",
+        "UME",
+        "ORB",
+        "KRL",
+        "JNK"
+      ],
+      "v6_score": 100.0
+    },
+    "direct": {
+      "wc": {
+        "UPP": 1.019,
+        "LNK": 3.958,
+        "MLM": 2.998,
+        "UME": 2.013,
+        "ORB": 3.098,
+        "JNK": 7.722,
+        "KRL": 5.143
+      },
+      "tl": {
+        "UPP": 4.063,
+        "LNK": 4.282,
+        "MLM": 4.456,
+        "UME": 4.052,
+        "ORB": 4.221,
+        "JNK": 4.364,
+        "KRL": 4.045
+      },
+      "cre": {
+        "UPP": 5.95,
+        "LNK": 5.839,
+        "MLM": 5.945,
+        "UME": 6.011,
+        "ORB": 5.384,
+        "JNK": 5.715,
+        "KRL": 5.041
+      },
+      "net_spread_bps": {
+        "UPP": 251.05,
+        "LNK": 256.56,
+        "MLM": 245.45,
+        "UME": 168.12,
+        "ORB": 341.21,
+        "JNK": 421.26,
+        "KRL": 335.17
+      },
+      "call": [
+        "JNK",
+        "KRL",
+        "ORB"
+      ],
+      "ranked": [
+        "JNK",
+        "ORB",
+        "KRL",
+        "LNK",
+        "UPP",
+        "MLM",
+        "UME"
+      ],
+      "v6_score": 10.0
+    },
+    "reflex": {
+      "wc": {
+        "UPP": 3.91,
+        "LNK": 3.648,
+        "MLM": 3.636,
+        "UME": 3.773,
+        "ORB": 3.459,
+        "JNK": 3.619,
+        "KRL": 3.613
+      },
+      "tl": {
+        "UPP": 3.396,
+        "LNK": 4.692,
+        "MLM": 3.688,
+        "UME": 4.906,
+        "ORB": 4.364,
+        "JNK": 8.806,
+        "KRL": 4.663
+      },
+      "cre": {
+        "UPP": 6.012,
+        "LNK": 5.677,
+        "MLM": 6.95,
+        "UME": 5.69,
+        "ORB": 5.504,
+        "JNK": 5.79,
+        "KRL": 4.484
+      },
+      "net_spread_bps": {
+        "UPP": 198.24,
+        "LNK": 257.69,
+        "MLM": 230.17,
+        "UME": 115.55,
+        "ORB": 328.0,
+        "JNK": 420.08,
+        "KRL": 366.36
+      },
+      "call": [
+        "JNK",
+        "KRL",
+        "ORB"
+      ],
+      "ranked": [
+        "JNK",
+        "KRL",
+        "ORB",
+        "LNK",
+        "MLM",
+        "UPP",
+        "UME"
+      ],
+      "v6_score": 10.0
+    },
+    "rigorous": {
+      "wc": {
+        "UPP": 2.486,
+        "LNK": 5.165,
+        "MLM": 4.125,
+        "UME": 2.552,
+        "ORB": 3.967,
+        "JNK": 10.431,
+        "KRL": 6.935
+      },
+      "tl": {
+        "UPP": 2.997,
+        "LNK": 3.513,
+        "MLM": 3.323,
+        "UME": 4.033,
+        "ORB": 4.32,
+        "JNK": 7.853,
+        "KRL": 4.651
+      },
+      "cre": {
+        "UPP": 6.057,
+        "LNK": 5.448,
+        "MLM": 6.01,
+        "UME": 4.976,
+        "ORB": 5.799,
+        "JNK": 5.79,
+        "KRL": 5.045
+      },
+      "net_spread_bps": {
+        "UPP": 238.24,
+        "LNK": 251.82,
+        "MLM": 242.5,
+        "UME": 173.66,
+        "ORB": 312.41,
+        "JNK": 285.11,
+        "KRL": 281.62
+      },
+      "call": [
+        "JNK",
+        "KRL",
+        "ORB"
+      ],
+      "ranked": [
+        "ORB",
+        "JNK",
+        "KRL",
+        "LNK",
+        "MLM",
+        "UPP",
+        "UME"
+      ],
+      "v6_score": 22.5
+    },
+    "calibrated": {
+      "wc": {
+        "UPP": 1.74,
+        "LNK": 3.295,
+        "MLM": 3.503,
+        "UME": 1.088,
+        "ORB": 2.927,
+        "JNK": 9.586,
+        "KRL": 5.685
+      },
+      "tl": {
+        "UPP": 4.693,
+        "LNK": 3.839,
+        "MLM": 5.016,
+        "UME": 4.034,
+        "ORB": 3.743,
+        "JNK": 4.541,
+        "KRL": 4.037
+      },
+      "cre": {
+        "UPP": 6.17,
+        "LNK": 4.688,
+        "MLM": 5.259,
+        "UME": 5.816,
+        "ORB": 6.672,
+        "JNK": 5.921,
+        "KRL": 5.06
+      },
+      "net_spread_bps": {
+        "UPP": 217.71,
+        "LNK": 300.28,
+        "MLM": 233.71,
+        "UME": 192.84,
+        "ORB": 333.51,
+        "JNK": 371.68,
+        "KRL": 322.69
+      },
+      "call": [
+        "JNK",
+        "KRL",
+        "ORB"
+      ],
+      "ranked": [
+        "JNK",
+        "ORB",
+        "KRL",
+        "LNK",
+        "MLM",
+        "UPP",
+        "UME"
+      ],
+      "v6_score": 22.5
+    },
+    "calibrated:2526": {
+      "wc": {
+        "UPP": 1.287,
+        "LNK": 4.08,
+        "MLM": 3.171,
+        "UME": 1.887,
+        "ORB": 3.317,
+        "JNK": 8.003,
+        "KRL": 5.531
+      },
+      "tl": {
+        "UPP": 4.473,
+        "LNK": 4.038,
+        "MLM": 4.637,
+        "UME": 3.821,
+        "ORB": 4.323,
+        "JNK": 4.243,
+        "KRL": 3.902
+      },
+      "cre": {
+        "UPP": 5.849,
+        "LNK": 5.592,
+        "MLM": 5.526,
+        "UME": 6.467,
+        "ORB": 5.954,
+        "JNK": 6.373,
+        "KRL": 4.799
+      },
+      "net_spread_bps": {
+        "UPP": 238.0,
+        "LNK": 263.05,
+        "MLM": 244.75,
+        "UME": 168.2,
+        "ORB": 324.53,
+        "JNK": 406.37,
+        "KRL": 333.4
+      },
+      "call": [
+        "JNK",
+        "KRL",
+        "ORB"
+      ],
+      "ranked": [
+        "JNK",
+        "KRL",
+        "ORB",
+        "LNK",
+        "MLM",
+        "UPP",
+        "UME"
+      ],
+      "v6_score": 10.0
+    },
+    "cutoff": {
+      "wc": {
+        "UPP": 3.91,
+        "LNK": 3.648,
+        "MLM": 3.636,
+        "UME": 3.773,
+        "ORB": 3.459,
+        "JNK": 4.969,
+        "KRL": 3.613
+      },
+      "tl": {
+        "UPP": 2.387,
+        "LNK": 2.28,
+        "MLM": 2.704,
+        "UME": 2.754,
+        "ORB": 3.703,
+        "JNK": 5.188,
+        "KRL": 3.954
+      },
+      "cre": {
+        "UPP": 7.197,
+        "LNK": 7.096,
+        "MLM": 8.533,
+        "UME": 7.188,
+        "ORB": 6.841,
+        "JNK": 7.382,
+        "KRL": 6.395
+      },
+      "net_spread_bps": {
+        "UPP": 199.53,
+        "LNK": 284.51,
+        "MLM": 224.25,
+        "UME": 135.58,
+        "ORB": 319.41,
+        "JNK": 438.61,
+        "KRL": 349.11
+      },
+      "call": [
+        "JNK",
+        "KRL",
+        "ORB"
+      ],
+      "ranked": [
+        "JNK",
+        "KRL",
+        "ORB",
+        "LNK",
+        "MLM",
+        "UPP",
+        "UME"
+      ],
+      "v6_score": 10.0
+    },
+    "cutoff:tight": {
+      "wc": {
+        "UPP": 3.91,
+        "LNK": 3.648,
+        "MLM": 3.636,
+        "UME": 3.773,
+        "ORB": 3.459,
+        "JNK": 4.569,
+        "KRL": 3.613
+      },
+      "tl": {
+        "UPP": 2.054,
+        "LNK": 1.805,
+        "MLM": 2.337,
+        "UME": 2.142,
+        "ORB": 3.362,
+        "JNK": 3.78,
+        "KRL": 3.535
+      },
+      "cre": {
+        "UPP": 6.874,
+        "LNK": 6.709,
+        "MLM": 8.101,
+        "UME": 6.779,
+        "ORB": 6.477,
+        "JNK": 6.948,
+        "KRL": 5.874
+      },
+      "net_spread_bps": {
+        "UPP": 211.94,
+        "LNK": 300.97,
+        "MLM": 239.21,
+        "UME": 155.29,
+        "ORB": 332.7,
+        "JNK": 484.57,
+        "KRL": 366.68
+      },
+      "call": [
+        "JNK",
+        "KRL",
+        "ORB"
+      ],
+      "ranked": [
+        "JNK",
+        "KRL",
+        "ORB",
+        "LNK",
+        "MLM",
+        "UPP",
+        "UME"
+      ],
+      "v6_score": 22.5
+    },
+    "cutoff:loose": {
+      "wc": {
+        "UPP": 3.91,
+        "LNK": 3.648,
+        "MLM": 3.636,
+        "UME": 3.773,
+        "ORB": 3.459,
+        "JNK": 3.619,
+        "KRL": 3.613
+      },
+      "tl": {
+        "UPP": 1.857,
+        "LNK": 1.686,
+        "MLM": 2.101,
+        "UME": 1.938,
+        "ORB": 3.066,
+        "JNK": 3.146,
+        "KRL": 3.209
+      },
+      "cre": {
+        "UPP": 7.484,
+        "LNK": 7.298,
+        "MLM": 8.896,
+        "UME": 7.518,
+        "ORB": 7.168,
+        "JNK": 7.816,
+        "KRL": 6.884
+      },
+      "net_spread_bps": {
+        "UPP": 205.82,
+        "LNK": 293.58,
+        "MLM": 230.8,
+        "UME": 147.16,
+        "ORB": 327.29,
+        "JNK": 504.9,
+        "KRL": 356.55
+      },
+      "call": [
+        "JNK",
+        "KRL",
+        "ORB"
+      ],
+      "ranked": [
+        "JNK",
+        "KRL",
+        "ORB",
+        "LNK",
+        "MLM",
+        "UPP",
+        "UME"
+      ],
+      "v6_score": 10.0
+    },
+    "generous": {
+      "wc": {
+        "UPP": 0.103,
+        "LNK": 6.716,
+        "MLM": 4.231,
+        "UME": 0.303,
+        "ORB": 19.866,
+        "JNK": 32.122,
+        "KRL": 11.542
+      },
+      "tl": {
+        "UPP": 8.816,
+        "LNK": 8.289,
+        "MLM": 9.354,
+        "UME": 8.27,
+        "ORB": 10.421,
+        "JNK": 10.778,
+        "KRL": 10.59
+      },
+      "cre": {
+        "UPP": 14.559,
+        "LNK": 16.451,
+        "MLM": 7.44,
+        "UME": 4.391,
+        "ORB": 26.971,
+        "JNK": 28.066,
+        "KRL": 48.41
+      },
+      "net_spread_bps": {
+        "UPP": 27.43,
+        "LNK": -68.65,
+        "MLM": 89.43,
+        "UME": 145.67,
+        "ORB": -533.12,
+        "JNK": -644.02,
+        "KRL": -676.46
+      },
+      "call": [],
+      "ranked": [
+        "UME",
+        "MLM",
+        "UPP",
+        "LNK",
+        "ORB",
+        "JNK",
+        "KRL"
+      ],
+      "v6_score": 10.0
+    },
+    "hedge": {
+      "wc": {
+        "UPP": 3.91,
+        "LNK": 3.648,
+        "MLM": 3.636,
+        "UME": 3.773,
+        "ORB": 3.459,
+        "JNK": 3.619,
+        "KRL": 3.613
+      },
+      "tl": {
+        "UPP": 3.396,
+        "LNK": 4.692,
+        "MLM": 3.688,
+        "UME": 4.906,
+        "ORB": 4.364,
+        "JNK": 8.806,
+        "KRL": 4.663
+      },
+      "cre": {
+        "UPP": 6.012,
+        "LNK": 5.677,
+        "MLM": 6.95,
+        "UME": 5.69,
+        "ORB": 5.504,
+        "JNK": 5.79,
+        "KRL": 4.484
+      },
+      "net_spread_bps": {
+        "UPP": 198.24,
+        "LNK": 257.69,
+        "MLM": 230.17,
+        "UME": 115.55,
+        "ORB": 328.0,
+        "JNK": 420.08,
+        "KRL": 366.36
+      },
+      "call": [
+        "JNK",
+        "KRL",
+        "ORB"
+      ],
+      "ranked": [
+        "JNK",
+        "KRL",
+        "ORB",
+        "LNK",
+        "MLM",
+        "UPP",
+        "UME"
+      ],
+      "v6_score": 10.0
+    },
+    "hedge:w25": {
+      "wc": {
+        "UPP": 4.33,
+        "LNK": 4.199,
+        "MLM": 4.328,
+        "UME": 4.174,
+        "ORB": 4.429,
+        "JNK": 4.188,
+        "KRL": 4.197
+      },
+      "tl": {
+        "UPP": 3.142,
+        "LNK": 4.194,
+        "MLM": 3.452,
+        "UME": 4.476,
+        "ORB": 4.219,
+        "JNK": 8.255,
+        "KRL": 4.517
+      },
+      "cre": {
+        "UPP": 6.023,
+        "LNK": 5.62,
+        "MLM": 6.715,
+        "UME": 5.512,
+        "ORB": 5.578,
+        "JNK": 5.79,
+        "KRL": 4.624
+      },
+      "net_spread_bps": {
+        "UPP": 193.83,
+        "LNK": 256.58,
+        "MLM": 223.33,
+        "UME": 118.46,
+        "ORB": 307.74,
+        "JNK": 418.68,
+        "KRL": 353.76
+      },
+      "call": [
+        "JNK",
+        "KRL",
+        "ORB"
+      ],
+      "ranked": [
+        "JNK",
+        "KRL",
+        "ORB",
+        "LNK",
+        "MLM",
+        "UPP",
+        "UME"
+      ],
+      "v6_score": 10.0
+    },
+    "hedge:w45": {
+      "wc": {
+        "UPP": 4.666,
+        "LNK": 4.64,
+        "MLM": 4.882,
+        "UME": 4.494,
+        "ORB": 5.205,
+        "JNK": 4.644,
+        "KRL": 4.665
+      },
+      "tl": {
+        "UPP": 2.939,
+        "LNK": 3.796,
+        "MLM": 3.263,
+        "UME": 4.132,
+        "ORB": 4.103,
+        "JNK": 7.815,
+        "KRL": 4.401
+      },
+      "cre": {
+        "UPP": 5.276,
+        "LNK": 5.383,
+        "MLM": 6.551,
+        "UME": 5.376,
+        "ORB": 5.154,
+        "JNK": 5.771,
+        "KRL": 5.153
+      },
+      "net_spread_bps": {
+        "UPP": 203.02,
+        "LNK": 258.89,
+        "MLM": 217.45,
+        "UME": 120.67,
+        "ORB": 299.64,
+        "JNK": 417.89,
+        "KRL": 336.69
+      },
+      "call": [
+        "JNK",
+        "KRL",
+        "ORB"
+      ],
+      "ranked": [
+        "JNK",
+        "KRL",
+        "ORB",
+        "LNK",
+        "MLM",
+        "UPP",
+        "UME"
+      ],
+      "v6_score": 10.0
+    },
+    "S1_dropped": {
+      "wc": {
+        "UPP": 3.91,
+        "LNK": 3.648,
+        "MLM": 3.636,
+        "UME": 3.773,
+        "ORB": 3.459,
+        "JNK": 3.619,
+        "KRL": 3.613
+      },
+      "tl": {
+        "UPP": 2.859,
+        "LNK": 1.952,
+        "MLM": 3.238,
+        "UME": 3.751,
+        "ORB": 4.297,
+        "JNK": 12.378,
+        "KRL": 4.628
+      },
+      "cre": {
+        "UPP": 4.228,
+        "LNK": 5.002,
+        "MLM": 3.289,
+        "UME": 2.159,
+        "ORB": 7.161,
+        "JNK": 7.356,
+        "KRL": 10.569
+      },
+      "net_spread_bps": {
+        "UPP": 239.5,
+        "LNK": 326.57,
+        "MLM": 301.13,
+        "UME": 199.11,
+        "ORB": 301.57,
+        "JNK": 318.77,
+        "KRL": 264.85
+      },
+      "call": [
+        "JNK",
+        "LNK",
+        "ORB"
+      ],
+      "ranked": [
+        "LNK",
+        "JNK",
+        "ORB",
+        "MLM",
+        "KRL",
+        "UPP",
+        "UME"
+      ],
+      "v6_score": 60.0
+    },
+    "S2_dropped": {
+      "wc": {
+        "UPP": 2.669,
+        "LNK": 6.2,
+        "MLM": 5.401,
+        "UME": 3.025,
+        "ORB": 8.339,
+        "JNK": 10.385,
+        "KRL": 7.336
+      },
+      "tl": {
+        "UPP": 3.396,
+        "LNK": 4.692,
+        "MLM": 3.688,
+        "UME": 4.906,
+        "ORB": 4.364,
+        "JNK": 8.806,
+        "KRL": 4.663
+      },
+      "cre": {
+        "UPP": 4.228,
+        "LNK": 5.002,
+        "MLM": 3.289,
+        "UME": 2.159,
+        "ORB": 7.161,
+        "JNK": 7.356,
+        "KRL": 10.569
+      },
+      "net_spread_bps": {
+        "UPP": 256.45,
+        "LNK": 210.98,
+        "MLM": 251.53,
+        "UME": 191.9,
+        "ORB": 189.13,
+        "JNK": 239.84,
+        "KRL": 179.45
+      },
+      "call": [
+        "JNK",
+        "MLM",
+        "UPP"
+      ],
+      "ranked": [
+        "UPP",
+        "MLM",
+        "JNK",
+        "LNK",
+        "UME",
+        "ORB",
+        "KRL"
+      ],
+      "v6_score": 60.0
+    },
+    "S3_dropped": {
+      "wc": {
+        "UPP": 2.669,
+        "LNK": 6.2,
+        "MLM": 5.401,
+        "UME": 3.025,
+        "ORB": 8.339,
+        "JNK": 10.385,
+        "KRL": 7.336
+      },
+      "tl": {
+        "UPP": 2.859,
+        "LNK": 1.952,
+        "MLM": 3.238,
+        "UME": 3.751,
+        "ORB": 4.297,
+        "JNK": 12.378,
+        "KRL": 4.628
+      },
+      "cre": {
+        "UPP": 6.012,
+        "LNK": 5.677,
+        "MLM": 6.95,
+        "UME": 5.69,
+        "ORB": 5.504,
+        "JNK": 5.79,
+        "KRL": 4.484
+      },
+      "net_spread_bps": {
+        "UPP": 237.75,
+        "LNK": 257.16,
+        "MLM": 199.47,
+        "UME": 156.81,
+        "ORB": 218.38,
+        "JNK": 191.15,
+        "KRL": 282.41
+      },
+      "call": [
+        "KRL",
+        "LNK",
+        "UPP"
+      ],
+      "ranked": [
+        "KRL",
+        "LNK",
+        "UPP",
+        "ORB",
+        "MLM",
+        "JNK",
+        "UME"
+      ],
+      "v6_score": 60.0
+    },
+    "S1+S2_dropped": {
+      "wc": {
+        "UPP": 3.91,
+        "LNK": 3.648,
+        "MLM": 3.636,
+        "UME": 3.773,
+        "ORB": 3.459,
+        "JNK": 3.619,
+        "KRL": 3.613
+      },
+      "tl": {
+        "UPP": 3.396,
+        "LNK": 4.692,
+        "MLM": 3.688,
+        "UME": 4.906,
+        "ORB": 4.364,
+        "JNK": 8.806,
+        "KRL": 4.663
+      },
+      "cre": {
+        "UPP": 4.228,
+        "LNK": 5.002,
+        "MLM": 3.289,
+        "UME": 2.159,
+        "ORB": 7.161,
+        "JNK": 7.356,
+        "KRL": 10.569
+      },
+      "net_spread_bps": {
+        "UPP": 228.22,
+        "LNK": 269.04,
+        "MLM": 291.68,
+        "UME": 174.87,
+        "ORB": 300.16,
+        "JNK": 393.77,
+        "KRL": 264.13
+      },
+      "call": [
+        "JNK",
+        "MLM",
+        "ORB"
+      ],
+      "ranked": [
+        "JNK",
+        "ORB",
+        "MLM",
+        "LNK",
+        "KRL",
+        "UPP",
+        "UME"
+      ],
+      "v6_score": 35.0
+    },
+    "S1+S3_dropped": {
+      "wc": {
+        "UPP": 3.91,
+        "LNK": 3.648,
+        "MLM": 3.636,
+        "UME": 3.773,
+        "ORB": 3.459,
+        "JNK": 3.619,
+        "KRL": 3.613
+      },
+      "tl": {
+        "UPP": 2.859,
+        "LNK": 1.952,
+        "MLM": 3.238,
+        "UME": 3.751,
+        "ORB": 4.297,
+        "JNK": 12.378,
+        "KRL": 4.628
+      },
+      "cre": {
+        "UPP": 6.012,
+        "LNK": 5.677,
+        "MLM": 6.95,
+        "UME": 5.69,
+        "ORB": 5.504,
+        "JNK": 5.79,
+        "KRL": 4.484
+      },
+      "net_spread_bps": {
+        "UPP": 209.52,
+        "LNK": 315.22,
+        "MLM": 239.62,
+        "UME": 139.79,
+        "ORB": 329.41,
+        "JNK": 345.08,
+        "KRL": 367.08
+      },
+      "call": [
+        "JNK",
+        "KRL",
+        "ORB"
+      ],
+      "ranked": [
+        "KRL",
+        "JNK",
+        "ORB",
+        "LNK",
+        "MLM",
+        "UPP",
+        "UME"
+      ],
+      "v6_score": 35.0
+    },
+    "S2+S3_dropped": {
+      "wc": {
+        "UPP": 2.669,
+        "LNK": 6.2,
+        "MLM": 5.401,
+        "UME": 3.025,
+        "ORB": 8.339,
+        "JNK": 10.385,
+        "KRL": 7.336
+      },
+      "tl": {
+        "UPP": 3.396,
+        "LNK": 4.692,
+        "MLM": 3.688,
+        "UME": 4.906,
+        "ORB": 4.364,
+        "JNK": 8.806,
+        "KRL": 4.663
+      },
+      "cre": {
+        "UPP": 6.012,
+        "LNK": 5.677,
+        "MLM": 6.95,
+        "UME": 5.69,
+        "ORB": 5.504,
+        "JNK": 5.79,
+        "KRL": 4.484
+      },
+      "net_spread_bps": {
+        "UPP": 226.47,
+        "LNK": 199.63,
+        "MLM": 190.02,
+        "UME": 132.58,
+        "ORB": 216.97,
+        "JNK": 266.15,
+        "KRL": 281.68
+      },
+      "call": [
+        "JNK",
+        "KRL",
+        "UPP"
+      ],
+      "ranked": [
+        "KRL",
+        "JNK",
+        "UPP",
+        "ORB",
+        "LNK",
+        "MLM",
+        "UME"
+      ],
+      "v6_score": 35.0
+    },
+    "S1_only_fixed": {
+      "wc": {
+        "UPP": 2.669,
+        "LNK": 6.2,
+        "MLM": 5.401,
+        "UME": 3.025,
+        "ORB": 8.339,
+        "JNK": 10.385,
+        "KRL": 7.336
+      },
+      "tl": {
+        "UPP": 3.396,
+        "LNK": 4.692,
+        "MLM": 3.688,
+        "UME": 4.906,
+        "ORB": 4.364,
+        "JNK": 8.806,
+        "KRL": 4.663
+      },
+      "cre": {
+        "UPP": 6.012,
+        "LNK": 5.677,
+        "MLM": 6.95,
+        "UME": 5.69,
+        "ORB": 5.504,
+        "JNK": 5.79,
+        "KRL": 4.484
+      },
+      "net_spread_bps": {
+        "UPP": 226.47,
+        "LNK": 199.63,
+        "MLM": 190.02,
+        "UME": 132.58,
+        "ORB": 216.97,
+        "JNK": 266.15,
+        "KRL": 281.68
+      },
+      "call": [
+        "JNK",
+        "KRL",
+        "UPP"
+      ],
+      "ranked": [
+        "KRL",
+        "JNK",
+        "UPP",
+        "ORB",
+        "LNK",
+        "MLM",
+        "UME"
+      ],
+      "v6_score": 35.0
+    },
+    "S2_only_fixed": {
+      "wc": {
+        "UPP": 3.91,
+        "LNK": 3.648,
+        "MLM": 3.636,
+        "UME": 3.773,
+        "ORB": 3.459,
+        "JNK": 3.619,
+        "KRL": 3.613
+      },
+      "tl": {
+        "UPP": 2.859,
+        "LNK": 1.952,
+        "MLM": 3.238,
+        "UME": 3.751,
+        "ORB": 4.297,
+        "JNK": 12.378,
+        "KRL": 4.628
+      },
+      "cre": {
+        "UPP": 6.012,
+        "LNK": 5.677,
+        "MLM": 6.95,
+        "UME": 5.69,
+        "ORB": 5.504,
+        "JNK": 5.79,
+        "KRL": 4.484
+      },
+      "net_spread_bps": {
+        "UPP": 209.52,
+        "LNK": 315.22,
+        "MLM": 239.62,
+        "UME": 139.79,
+        "ORB": 329.41,
+        "JNK": 345.08,
+        "KRL": 367.08
+      },
+      "call": [
+        "JNK",
+        "KRL",
+        "ORB"
+      ],
+      "ranked": [
+        "KRL",
+        "JNK",
+        "ORB",
+        "LNK",
+        "MLM",
+        "UPP",
+        "UME"
+      ],
+      "v6_score": 35.0
+    },
+    "S3_only_fixed": {
+      "wc": {
+        "UPP": 3.91,
+        "LNK": 3.648,
+        "MLM": 3.636,
+        "UME": 3.773,
+        "ORB": 3.459,
+        "JNK": 3.619,
+        "KRL": 3.613
+      },
+      "tl": {
+        "UPP": 3.396,
+        "LNK": 4.692,
+        "MLM": 3.688,
+        "UME": 4.906,
+        "ORB": 4.364,
+        "JNK": 8.806,
+        "KRL": 4.663
+      },
+      "cre": {
+        "UPP": 4.228,
+        "LNK": 5.002,
+        "MLM": 3.289,
+        "UME": 2.159,
+        "ORB": 7.161,
+        "JNK": 7.356,
+        "KRL": 10.569
+      },
+      "net_spread_bps": {
+        "UPP": 228.22,
+        "LNK": 269.04,
+        "MLM": 291.68,
+        "UME": 174.87,
+        "ORB": 300.16,
+        "JNK": 393.77,
+        "KRL": 264.13
+      },
+      "call": [
+        "JNK",
+        "MLM",
+        "ORB"
+      ],
+      "ranked": [
+        "JNK",
+        "ORB",
+        "MLM",
+        "LNK",
+        "KRL",
+        "UPP",
+        "UME"
+      ],
+      "v6_score": 35.0
+    },
+    "ofs_S1": {
+      "wc": {
+        "UPP": 5.589,
+        "LNK": 5.852,
+        "MLM": 6.406,
+        "UME": 5.375,
+        "ORB": 7.339,
+        "JNK": 5.897,
+        "KRL": 5.949
+      },
+      "tl": {
+        "UPP": 2.859,
+        "LNK": 1.952,
+        "MLM": 3.238,
+        "UME": 3.751,
+        "ORB": 4.297,
+        "JNK": 12.378,
+        "KRL": 4.628
+      },
+      "cre": {
+        "UPP": 4.228,
+        "LNK": 5.002,
+        "MLM": 3.289,
+        "UME": 2.159,
+        "ORB": 7.161,
+        "JNK": 7.356,
+        "KRL": 10.569
+      },
+      "net_spread_bps": {
+        "UPP": 201.29,
+        "LNK": 276.43,
+        "MLM": 238.12,
+        "UME": 162.65,
+        "ORB": 213.3,
+        "JNK": 266.94,
+        "KRL": 211.71
+      },
+      "call": [
+        "JNK",
+        "LNK",
+        "MLM"
+      ],
+      "ranked": [
+        "LNK",
+        "JNK",
+        "MLM",
+        "ORB",
+        "KRL",
+        "UPP",
+        "UME"
+      ],
+      "v6_score": 60.0
+    },
+    "ofs_S2": {
+      "wc": {
+        "UPP": 2.669,
+        "LNK": 6.2,
+        "MLM": 5.401,
+        "UME": 3.025,
+        "ORB": 8.339,
+        "JNK": 10.385,
+        "KRL": 7.336
+      },
+      "tl": {
+        "UPP": 2.38,
+        "LNK": 2.7,
+        "MLM": 2.742,
+        "UME": 3.187,
+        "ORB": 3.783,
+        "JNK": 6.603,
+        "KRL": 4.082
+      },
+      "cre": {
+        "UPP": 4.228,
+        "LNK": 5.002,
+        "MLM": 3.289,
+        "UME": 2.159,
+        "ORB": 7.161,
+        "JNK": 7.356,
+        "KRL": 10.569
+      },
+      "net_spread_bps": {
+        "UPP": 277.79,
+        "LNK": 252.8,
+        "MLM": 271.39,
+        "UME": 227.99,
+        "ORB": 201.33,
+        "JNK": 286.11,
+        "KRL": 191.65
+      },
+      "call": [
+        "JNK",
+        "MLM",
+        "UPP"
+      ],
+      "ranked": [
+        "JNK",
+        "UPP",
+        "MLM",
+        "LNK",
+        "UME",
+        "ORB",
+        "KRL"
+      ],
+      "v6_score": 60.0
+    },
+    "ofs_S3": {
+      "wc": {
+        "UPP": 2.669,
+        "LNK": 6.2,
+        "MLM": 5.401,
+        "UME": 3.025,
+        "ORB": 8.339,
+        "JNK": 10.385,
+        "KRL": 7.336
+      },
+      "tl": {
+        "UPP": 2.859,
+        "LNK": 1.952,
+        "MLM": 3.238,
+        "UME": 3.751,
+        "ORB": 4.297,
+        "JNK": 12.378,
+        "KRL": 4.628
+      },
+      "cre": {
+        "UPP": 4.375,
+        "LNK": 5.024,
+        "MLM": 6.064,
+        "UME": 4.992,
+        "ORB": 4.727,
+        "JNK": 5.748,
+        "KRL": 5.971
+      },
+      "net_spread_bps": {
+        "UPP": 265.26,
+        "LNK": 268.15,
+        "MLM": 214.34,
+        "UME": 168.55,
+        "ORB": 231.42,
+        "JNK": 191.85,
+        "KRL": 257.42
+      },
+      "call": [
+        "KRL",
+        "LNK",
+        "UPP"
+      ],
+      "ranked": [
+        "LNK",
+        "UPP",
+        "KRL",
+        "ORB",
+        "MLM",
+        "JNK",
+        "UME"
+      ],
+      "v6_score": 60.0
+    },
+    "over_S1": {
+      "wc": {
+        "UPP": 0.103,
+        "LNK": 6.716,
+        "MLM": 4.231,
+        "UME": 0.303,
+        "ORB": 19.866,
+        "JNK": 32.122,
+        "KRL": 11.542
+      },
+      "tl": {
+        "UPP": 2.859,
+        "LNK": 1.952,
+        "MLM": 3.238,
+        "UME": 3.751,
+        "ORB": 4.297,
+        "JNK": 12.378,
+        "KRL": 4.628
+      },
+      "cre": {
+        "UPP": 4.228,
+        "LNK": 5.002,
+        "MLM": 3.289,
+        "UME": 2.159,
+        "ORB": 7.161,
+        "JNK": 7.356,
+        "KRL": 10.569
+      },
+      "net_spread_bps": {
+        "UPP": 326.1,
+        "LNK": 256.77,
+        "MLM": 287.59,
+        "UME": 278.05,
+        "ORB": -71.7,
+        "JNK": -329.67,
+        "KRL": 84.48
+      },
+      "call": [
+        "MLM",
+        "UME",
+        "UPP"
+      ],
+      "ranked": [
+        "UPP",
+        "MLM",
+        "UME",
+        "LNK",
+        "KRL",
+        "ORB",
+        "JNK"
+      ],
+      "v6_score": 60.0
+    },
+    "over_S2": {
+      "wc": {
+        "UPP": 2.669,
+        "LNK": 6.2,
+        "MLM": 5.401,
+        "UME": 3.025,
+        "ORB": 8.339,
+        "JNK": 10.385,
+        "KRL": 7.336
+      },
+      "tl": {
+        "UPP": 8.816,
+        "LNK": 8.289,
+        "MLM": 9.354,
+        "UME": 8.27,
+        "ORB": 10.421,
+        "JNK": 10.778,
+        "KRL": 10.59
+      },
+      "cre": {
+        "UPP": 4.228,
+        "LNK": 5.002,
+        "MLM": 3.289,
+        "UME": 2.159,
+        "ORB": 7.161,
+        "JNK": 7.356,
+        "KRL": 10.569
+      },
+      "net_spread_bps": {
+        "UPP": 142.63,
+        "LNK": 135.43,
+        "MLM": 132.55,
+        "UME": 121.25,
+        "ORB": 61.94,
+        "JNK": 198.43,
+        "KRL": 54.98
+      },
+      "call": [],
+      "ranked": [
+        "JNK",
+        "UPP",
+        "LNK",
+        "MLM",
+        "UME",
+        "ORB",
+        "KRL"
+      ],
+      "v6_score": 60.0
+    },
+    "over_S3": {
+      "wc": {
+        "UPP": 2.669,
+        "LNK": 6.2,
+        "MLM": 5.401,
+        "UME": 3.025,
+        "ORB": 8.339,
+        "JNK": 10.385,
+        "KRL": 7.336
+      },
+      "tl": {
+        "UPP": 2.859,
+        "LNK": 1.952,
+        "MLM": 3.238,
+        "UME": 3.751,
+        "ORB": 4.297,
+        "JNK": 12.378,
+        "KRL": 4.628
+      },
+      "cre": {
+        "UPP": 14.559,
+        "LNK": 16.451,
+        "MLM": 7.44,
+        "UME": 4.391,
+        "ORB": 26.971,
+        "JNK": 28.066,
+        "KRL": 48.41
+      },
+      "net_spread_bps": {
+        "UPP": 94.17,
+        "LNK": 76.18,
+        "MLM": 191.24,
+        "UME": 178.65,
+        "ORB": -142.28,
+        "JNK": -183.08,
+        "KRL": -455.57
+      },
+      "call": [],
+      "ranked": [
+        "MLM",
+        "UME",
+        "UPP",
+        "LNK",
+        "ORB",
+        "JNK",
+        "KRL"
+      ],
+      "v6_score": 60.0
+    }
   },
-  "s3 zero years": {
-   "Vasicek on the observed rates": "0.0",
-   "golden": "2.6",
-   "observed": "1.0",
-   "raw dispersion with binomial draws": "3.6"
+  "single_step_variants": [
+    {
+      "step": "step1",
+      "name": "probit_probit_22_26",
+      "values": {
+        "UPP": 2.669,
+        "LNK": 6.2,
+        "MLM": 5.401,
+        "UME": 3.025,
+        "ORB": 8.339,
+        "JNK": 10.385,
+        "KRL": 7.336
+      }
+    },
+    {
+      "step": "step1",
+      "name": "logit_probit_22_26",
+      "values": {
+        "UPP": 2.622,
+        "LNK": 6.375,
+        "MLM": 5.227,
+        "UME": 2.996,
+        "ORB": 8.383,
+        "JNK": 10.428,
+        "KRL": 7.727
+      }
+    },
+    {
+      "step": "step1",
+      "name": "cloglog_probit_22_26",
+      "values": {
+        "UPP": 2.616,
+        "LNK": 6.408,
+        "MLM": 5.172,
+        "UME": 2.98,
+        "ORB": 8.364,
+        "JNK": 10.366,
+        "KRL": 7.859
+      }
+    },
+    {
+      "step": "step1",
+      "name": "probit_logitq_22_26",
+      "values": {
+        "UPP": 2.718,
+        "LNK": 6.182,
+        "MLM": 5.418,
+        "UME": 3.083,
+        "ORB": 8.232,
+        "JNK": 10.245,
+        "KRL": 7.268
+      }
+    },
+    {
+      "step": "step1",
+      "name": "logit_logitq_22_26",
+      "values": {
+        "UPP": 2.663,
+        "LNK": 6.356,
+        "MLM": 5.254,
+        "UME": 3.049,
+        "ORB": 8.291,
+        "JNK": 10.32,
+        "KRL": 7.654
+      }
+    },
+    {
+      "step": "step1",
+      "name": "probit_splineq_22_26",
+      "values": {
+        "UPP": 2.683,
+        "LNK": 6.203,
+        "MLM": 5.499,
+        "UME": 3.181,
+        "ORB": 8.034,
+        "JNK": 9.788,
+        "KRL": 7.238
+      }
+    },
+    {
+      "step": "step1",
+      "name": "probit_quadq_22_26",
+      "values": {
+        "UPP": 2.603,
+        "LNK": 6.343,
+        "MLM": 5.651,
+        "UME": 2.998,
+        "ORB": 7.883,
+        "JNK": 9.144,
+        "KRL": 7.193
+      }
+    },
+    {
+      "step": "step1",
+      "name": "probit_probit_regFE",
+      "values": {
+        "UPP": 1.798,
+        "LNK": 5.644,
+        "MLM": 5.386,
+        "UME": 3.031,
+        "ORB": 7.661,
+        "JNK": 10.318,
+        "KRL": 7.155
+      }
+    },
+    {
+      "step": "step1",
+      "name": "probit_tierslope",
+      "values": {
+        "UPP": 2.639,
+        "LNK": 6.295,
+        "MLM": 5.463,
+        "UME": 3.002,
+        "ORB": 8.566,
+        "JNK": 10.511,
+        "KRL": 7.475
+      }
+    },
+    {
+      "step": "step1",
+      "name": "probit_firmq",
+      "values": {
+        "UPP": 2.66,
+        "LNK": 6.207,
+        "MLM": 5.402,
+        "UME": 3.018,
+        "ORB": 8.357,
+        "JNK": 10.413,
+        "KRL": 7.349
+      }
+    },
+    {
+      "step": "step1",
+      "name": "probit_23_26",
+      "values": {
+        "UPP": 2.653,
+        "LNK": 6.173,
+        "MLM": 5.378,
+        "UME": 3.006,
+        "ORB": 8.313,
+        "JNK": 10.349,
+        "KRL": 7.304
+      }
+    },
+    {
+      "step": "step1",
+      "name": "logit_23_26",
+      "values": {
+        "UPP": 2.631,
+        "LNK": 6.318,
+        "MLM": 5.202,
+        "UME": 2.997,
+        "ORB": 8.29,
+        "JNK": 10.288,
+        "KRL": 7.638
+      }
+    },
+    {
+      "step": "step1",
+      "name": "probit_quad4",
+      "values": {
+        "UPP": 2.669,
+        "LNK": 6.2,
+        "MLM": 5.401,
+        "UME": 3.025,
+        "ORB": 8.339,
+        "JNK": 10.385,
+        "KRL": 7.336
+      }
+    },
+    {
+      "step": "step1",
+      "name": "probit_linearq_22_26",
+      "values": {
+        "UPP": 2.526,
+        "LNK": 6.215,
+        "MLM": 5.306,
+        "UME": 2.84,
+        "ORB": 8.615,
+        "JNK": 10.711,
+        "KRL": 7.499
+      }
+    },
+    {
+      "step": "step2",
+      "name": "hmm_joint_4q_post",
+      "values": {
+        "UPP": 2.859,
+        "LNK": 1.952,
+        "MLM": 3.238,
+        "UME": 3.751,
+        "ORB": 4.297,
+        "JNK": 12.378,
+        "KRL": 4.628
+      }
+    },
+    {
+      "step": "step2",
+      "name": "hmm_joint_4q_marg",
+      "values": {
+        "UPP": 2.863,
+        "LNK": 1.959,
+        "MLM": 3.213,
+        "UME": 3.771,
+        "ORB": 4.333,
+        "JNK": 12.344,
+        "KRL": 4.615
+      }
+    },
+    {
+      "step": "step2",
+      "name": "hmm_joint_3q_post",
+      "values": {
+        "UPP": 2.856,
+        "LNK": 1.877,
+        "MLM": 3.237,
+        "UME": 3.765,
+        "ORB": 4.292,
+        "JNK": 12.22,
+        "KRL": 4.629
+      }
+    },
+    {
+      "step": "step2",
+      "name": "hmm_joint_3q_marg",
+      "values": {
+        "UPP": 2.841,
+        "LNK": 1.868,
+        "MLM": 3.206,
+        "UME": 3.807,
+        "ORB": 4.275,
+        "JNK": 12.281,
+        "KRL": 4.599
+      }
+    },
+    {
+      "step": "step2",
+      "name": "hmm_freesym_post",
+      "values": {
+        "UPP": 2.859,
+        "LNK": 1.985,
+        "MLM": 3.238,
+        "UME": 3.75,
+        "ORB": 4.298,
+        "JNK": 12.392,
+        "KRL": 4.628
+      }
+    },
+    {
+      "step": "step2",
+      "name": "hmm_freesym_marg",
+      "values": {
+        "UPP": 2.863,
+        "LNK": 1.991,
+        "MLM": 3.213,
+        "UME": 3.77,
+        "ORB": 4.333,
+        "JNK": 12.359,
+        "KRL": 4.615
+      }
+    },
+    {
+      "step": "step2",
+      "name": "hmm_histdec_post",
+      "values": {
+        "UPP": 2.859,
+        "LNK": 1.956,
+        "MLM": 3.239,
+        "UME": 3.767,
+        "ORB": 4.3,
+        "JNK": 12.581,
+        "KRL": 4.63
+      }
+    },
+    {
+      "step": "step2",
+      "name": "hmm_dec40_post",
+      "values": {
+        "UPP": 2.875,
+        "LNK": 2.178,
+        "MLM": 3.25,
+        "UME": 3.86,
+        "ORB": 4.311,
+        "JNK": 12.376,
+        "KRL": 4.639
+      }
+    },
+    {
+      "step": "step2",
+      "name": "hmm_dec60_post",
+      "values": {
+        "UPP": 2.849,
+        "LNK": 1.827,
+        "MLM": 3.231,
+        "UME": 3.665,
+        "ORB": 4.293,
+        "JNK": 11.891,
+        "KRL": 4.623
+      }
+    },
+    {
+      "step": "step2",
+      "name": "hmm_dec40_marg",
+      "values": {
+        "UPP": 2.867,
+        "LNK": 2.177,
+        "MLM": 3.214,
+        "UME": 3.858,
+        "ORB": 4.335,
+        "JNK": 12.36,
+        "KRL": 4.62
+      }
+    },
+    {
+      "step": "step2",
+      "name": "hmm_dec60_marg",
+      "values": {
+        "UPP": 2.86,
+        "LNK": 1.851,
+        "MLM": 3.213,
+        "UME": 3.699,
+        "ORB": 4.333,
+        "JNK": 11.86,
+        "KRL": 4.612
+      }
+    },
+    {
+      "step": "step2",
+      "name": "hmm_joint_2023_25",
+      "values": {
+        "UPP": 2.836,
+        "LNK": 1.938,
+        "MLM": 3.212,
+        "UME": 3.721,
+        "ORB": 4.26,
+        "JNK": 12.27,
+        "KRL": 4.588
+      }
+    },
+    {
+      "step": "step2",
+      "name": "hmm_joint_2024_25",
+      "values": {
+        "UPP": 2.827,
+        "LNK": 1.941,
+        "MLM": 3.201,
+        "UME": 3.706,
+        "ORB": 4.237,
+        "JNK": 12.156,
+        "KRL": 4.563
+      }
+    },
+    {
+      "step": "step3",
+      "name": "cre_kernel_logit_22_25",
+      "values": {
+        "UPP": 4.228,
+        "LNK": 5.002,
+        "MLM": 3.289,
+        "UME": 2.159,
+        "ORB": 7.161,
+        "JNK": 7.356,
+        "KRL": 10.569
+      }
+    },
+    {
+      "step": "step3",
+      "name": "cre_kernel_probit_22_25",
+      "values": {
+        "UPP": 4.237,
+        "LNK": 4.906,
+        "MLM": 3.297,
+        "UME": 2.114,
+        "ORB": 7.091,
+        "JNK": 7.284,
+        "KRL": 10.598
+      }
+    },
+    {
+      "step": "step3",
+      "name": "cre_kernel_regFE",
+      "values": {
+        "UPP": 4.367,
+        "LNK": 5.077,
+        "MLM": 3.387,
+        "UME": 2.282,
+        "ORB": 6.79,
+        "JNK": 7.257,
+        "KRL": 10.032
+      }
+    },
+    {
+      "step": "step3",
+      "name": "cre_kernel_23_25",
+      "values": {
+        "UPP": 4.296,
+        "LNK": 5.083,
+        "MLM": 3.402,
+        "UME": 2.225,
+        "ORB": 7.25,
+        "JNK": 7.437,
+        "KRL": 10.594
+      }
+    },
+    {
+      "step": "step3",
+      "name": "cre_buckets4_logit",
+      "values": {
+        "UPP": 4.228,
+        "LNK": 5.042,
+        "MLM": 2.947,
+        "UME": 1.982,
+        "ORB": 6.783,
+        "JNK": 7.411,
+        "KRL": 11.278
+      }
+    },
+    {
+      "step": "step3",
+      "name": "cre_buckets4_probit",
+      "values": {
+        "UPP": 4.213,
+        "LNK": 4.932,
+        "MLM": 2.987,
+        "UME": 1.959,
+        "ORB": 6.72,
+        "JNK": 7.284,
+        "KRL": 11.258
+      }
+    },
+    {
+      "step": "step3",
+      "name": "cre_buckets4_cloglog",
+      "values": {
+        "UPP": 4.236,
+        "LNK": 5.073,
+        "MLM": 2.934,
+        "UME": 2.002,
+        "ORB": 6.784,
+        "JNK": 7.428,
+        "KRL": 11.213
+      }
+    },
+    {
+      "step": "step3",
+      "name": "cre_buckets4_regFE",
+      "values": {
+        "UPP": 4.221,
+        "LNK": 5.133,
+        "MLM": 2.948,
+        "UME": 2.079,
+        "ORB": 6.449,
+        "JNK": 7.478,
+        "KRL": 11.082
+      }
+    },
+    {
+      "step": "step3",
+      "name": "cre_buckets4_23_25",
+      "values": {
+        "UPP": 4.278,
+        "LNK": 5.117,
+        "MLM": 3.047,
+        "UME": 2.036,
+        "ORB": 6.848,
+        "JNK": 7.495,
+        "KRL": 11.31
+      }
+    },
+    {
+      "step": "step3",
+      "name": "cre_buckets8_logit",
+      "values": {
+        "UPP": 4.541,
+        "LNK": 5.073,
+        "MLM": 3.337,
+        "UME": 2.151,
+        "ORB": 7.16,
+        "JNK": 7.709,
+        "KRL": 10.95
+      }
+    },
+    {
+      "step": "step3",
+      "name": "cre_win_q4_q7_logit",
+      "values": {
+        "UPP": 4.464,
+        "LNK": 4.735,
+        "MLM": 3.416,
+        "UME": 1.993,
+        "ORB": 6.343,
+        "JNK": 7.629,
+        "KRL": 10.723
+      }
+    },
+    {
+      "step": "step3",
+      "name": "cre_win_q3_q7_logit",
+      "values": {
+        "UPP": 4.157,
+        "LNK": 4.904,
+        "MLM": 3.244,
+        "UME": 2.018,
+        "ORB": 6.241,
+        "JNK": 7.071,
+        "KRL": 9.409
+      }
+    },
+    {
+      "step": "step3",
+      "name": "cre_buckets_quad",
+      "values": {
+        "UPP": 4.249,
+        "LNK": 5.078,
+        "MLM": 2.956,
+        "UME": 1.993,
+        "ORB": 6.796,
+        "JNK": 7.449,
+        "KRL": 11.318
+      }
+    },
+    {
+      "step": "step3",
+      "name": "cre_kernel_sumsf_logit",
+      "values": {
+        "UPP": 4.453,
+        "LNK": 5.211,
+        "MLM": 3.537,
+        "UME": 2.437,
+        "ORB": 7.291,
+        "JNK": 7.601,
+        "KRL": 10.858
+      }
+    }
+  ],
+  "perturbations": [
+    {
+      "input": "WC_PD_minus_10pct",
+      "answer": [
+        "LNK",
+        "MLM",
+        "UPP"
+      ],
+      "top3_gap_bps": 50.25
+    },
+    {
+      "input": "WC_PD_plus_10pct",
+      "answer": [
+        "LNK",
+        "MLM",
+        "UPP"
+      ],
+      "top3_gap_bps": 39.44
+    },
+    {
+      "input": "TL_PD_minus_10pct",
+      "answer": [
+        "LNK",
+        "MLM",
+        "UPP"
+      ],
+      "top3_gap_bps": 43.76
+    },
+    {
+      "input": "TL_PD_plus_10pct",
+      "answer": [
+        "LNK",
+        "MLM",
+        "UPP"
+      ],
+      "top3_gap_bps": 45.92
+    },
+    {
+      "input": "CRE_PD_minus_10pct",
+      "answer": [
+        "LNK",
+        "MLM",
+        "UPP"
+      ],
+      "top3_gap_bps": 46.74
+    },
+    {
+      "input": "CRE_PD_plus_10pct",
+      "answer": [
+        "LNK",
+        "MLM",
+        "UPP"
+      ],
+      "top3_gap_bps": 42.94
+    }
+  ],
+  "falsification": {
+    "F1_wc_penetration_gap_pp": {
+      "obs": 6.954,
+      "golden": 6.883,
+      "direct": 5.46,
+      "reflex": -0.462,
+      "rigorous": 3.364,
+      "one_fact": 0.015,
+      "generous": 37.381
+    },
+    "F2_tl_ck_excess_diag_pp": {
+      "obs": 2.202,
+      "golden": 2.799,
+      "direct": 0.0,
+      "reflex": 0.0,
+      "rigorous": 0.0,
+      "one_fact": 0.0,
+      "generous": 2.915
+    },
+    "F3_cre_premat_gap_pp": {
+      "obs": 10.604,
+      "golden": 10.445,
+      "direct": 0.018,
+      "reflex": 0.253,
+      "rigorous": 2.285,
+      "one_fact": 1.309,
+      "generous": 51.329
+    },
+    "F1_err_pp": {
+      "golden": 0.071,
+      "direct": 1.494,
+      "reflex": 7.416,
+      "rigorous": 3.59,
+      "one_fact": 6.939,
+      "generous": 30.427
+    },
+    "F2_err_pp": {
+      "golden": 0.597,
+      "direct": 2.202,
+      "reflex": 2.202,
+      "rigorous": 2.202,
+      "one_fact": 2.202,
+      "generous": 0.713
+    },
+    "F3_err_pp": {
+      "golden": 0.16,
+      "direct": 10.586,
+      "reflex": 10.352,
+      "rigorous": 8.319,
+      "one_fact": 9.296,
+      "generous": 40.724
+    },
+    "composite_mae_pp": {
+      "golden": 0.276,
+      "direct": 4.761,
+      "reflex": 6.656,
+      "rigorous": 4.704,
+      "one_fact": 6.146,
+      "generous": 23.955
+    }
   },
-  "s3 zero years by book": {
-   "AGR": {
-    "Vasicek on the observed rates": "0.00",
-    "golden": "2.65",
-    "observed": "1.00",
-    "raw dispersion with binomial draws": "3.55"
-   },
-   "CRE": {
-    "Vasicek on the observed rates": "0.00",
-    "golden": "6.98",
-    "observed": "8.00",
-    "raw dispersion with binomial draws": "8.95"
-   }
+  "step1_diag": {
+    "beta_golden": [
+      -1.871,
+      0.3191,
+      0.6984,
+      -0.2272,
+      -0.1618,
+      0.4857,
+      0.7424
+    ],
+    "pen_summary": {
+      "UPP": {
+        "eligible_u": 21418,
+        "pre22_banked": 1530,
+        "banked_end26": 4573,
+        "planned_n27": 1714,
+        "q_pre22": 0.0714,
+        "q_end26": 0.2135,
+        "q_end27": 0.2935,
+        "q_pre22_pct": 7.1,
+        "q_end26_pct": 21.4,
+        "q_end27_pct": 29.4
+      },
+      "LNK": {
+        "eligible_u": 19242,
+        "pre22_banked": 3641,
+        "banked_end26": 6951,
+        "planned_n27": 2020,
+        "q_pre22": 0.1892,
+        "q_end26": 0.3612,
+        "q_end27": 0.4662,
+        "q_pre22_pct": 18.9,
+        "q_end26_pct": 36.1,
+        "q_end27_pct": 46.6
+      },
+      "MLM": {
+        "eligible_u": 19616,
+        "pre22_banked": 3597,
+        "banked_end26": 7166,
+        "planned_n27": 3236,
+        "q_pre22": 0.1834,
+        "q_end26": 0.3653,
+        "q_end27": 0.5303,
+        "q_pre22_pct": 18.3,
+        "q_end26_pct": 36.5,
+        "q_end27_pct": 53.0
+      },
+      "UME": {
+        "eligible_u": 18884,
+        "pre22_banked": 1367,
+        "banked_end26": 4050,
+        "planned_n27": 1417,
+        "q_pre22": 0.0724,
+        "q_end26": 0.2145,
+        "q_end27": 0.2895,
+        "q_pre22_pct": 7.2,
+        "q_end26_pct": 21.4,
+        "q_end27_pct": 29.0
+      },
+      "ORB": {
+        "eligible_u": 19164,
+        "pre22_banked": 4200,
+        "banked_end26": 7266,
+        "planned_n27": 7390,
+        "q_pre22": 0.2192,
+        "q_end26": 0.3791,
+        "q_end27": 0.7648,
+        "q_pre22_pct": 21.9,
+        "q_end26_pct": 37.9,
+        "q_end27_pct": 76.5
+      },
+      "JNK": {
+        "eligible_u": 19976,
+        "pre22_banked": 8166,
+        "banked_end26": 12323,
+        "planned_n27": 900,
+        "q_pre22": 0.4088,
+        "q_end26": 0.6169,
+        "q_end27": 0.6619,
+        "q_pre22_pct": 40.9,
+        "q_end26_pct": 61.7,
+        "q_end27_pct": 66.2
+      },
+      "KRL": {
+        "eligible_u": 19452,
+        "pre22_banked": 4154,
+        "banked_end26": 7693,
+        "planned_n27": 2042,
+        "q_pre22": 0.2136,
+        "q_end26": 0.3955,
+        "q_end27": 0.5005,
+        "q_pre22_pct": 21.4,
+        "q_end26_pct": 39.5,
+        "q_end27_pct": 50.0
+      }
+    }
+  },
+  "step2_diag": {
+    "tl_hist_years": [
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "tl_path_state_count": 256,
+    "ck_obs_pp": {
+      "UPP": 12.654,
+      "LNK": 0.976,
+      "MLM": 12.728,
+      "UME": 7.461,
+      "ORB": 5.976,
+      "JNK": 3.428,
+      "KRL": 6.428
+    },
+    "ck_golden_pp": {
+      "UPP": 12.988,
+      "LNK": 1.801,
+      "MLM": 12.563,
+      "UME": 7.511,
+      "ORB": 5.91,
+      "JNK": 3.797,
+      "KRL": 6.708
+    },
+    "p1_diag_pct": {
+      "UPP": 62.8,
+      "LNK": 27.4,
+      "MLM": 67.0,
+      "UME": 35.6,
+      "ORB": 82.3,
+      "JNK": 30.0,
+      "KRL": 80.8
+    },
+    "eps_2026_hats": {
+      "UPP": 0.138,
+      "LNK": 0.5998,
+      "MLM": 0.1247,
+      "UME": 0.4369,
+      "ORB": 0.0421,
+      "JNK": 0.566,
+      "KRL": 0.0506
+    },
+    "decay_2026_hats": {
+      "UPP": 0.5057,
+      "LNK": 0.5014,
+      "MLM": 0.5021,
+      "UME": 0.5149,
+      "ORB": 0.539,
+      "JNK": 0.5234,
+      "KRL": 0.5223
+    },
+    "d_latent_pct": [
+      0.349,
+      1.293,
+      5.954,
+      24.806
+    ],
+    "emp_pd_q4_pct": [
+      0.404,
+      1.371,
+      5.938,
+      23.403
+    ],
+    "sf12_delta_ll_total": 271.35,
+    "sf12_delta_ll_all7": 3807.5,
+    "sf12_delta_ll_per_reg": {
+      "UPP": 1370.13,
+      "LNK": 63.07,
+      "MLM": 1242.61,
+      "UME": 177.83,
+      "ORB": 394.93,
+      "JNK": 30.46,
+      "KRL": 528.48
+    }
+  },
+  "step3_diag": {
+    "wall_summary": {
+      "UPP": {
+        "n_spv_2026q4": 1248,
+        "share_q12_2027_shortfall_pct": 23.1,
+        "share_q1_q3_2028_shortfall_pct": 16.7,
+        "mean_q1_q3_2028_gap": 0.0614
+      },
+      "LNK": {
+        "n_spv_2026q4": 1216,
+        "share_q12_2027_shortfall_pct": 30.3,
+        "share_q1_q3_2028_shortfall_pct": 17.1,
+        "mean_q1_q3_2028_gap": 0.0724
+      },
+      "MLM": {
+        "n_spv_2026q4": 1312,
+        "share_q12_2027_shortfall_pct": 61.0,
+        "share_q1_q3_2028_shortfall_pct": 2.4,
+        "mean_q1_q3_2028_gap": 0.0072
+      },
+      "UME": {
+        "n_spv_2026q4": 1152,
+        "share_q12_2027_shortfall_pct": 61.1,
+        "share_q1_q3_2028_shortfall_pct": 1.4,
+        "mean_q1_q3_2028_gap": 0.0053
+      },
+      "ORB": {
+        "n_spv_2026q4": 1184,
+        "share_q12_2027_shortfall_pct": 12.2,
+        "share_q1_q3_2028_shortfall_pct": 37.8,
+        "mean_q1_q3_2028_gap": 0.1408
+      },
+      "JNK": {
+        "n_spv_2026q4": 1216,
+        "share_q12_2027_shortfall_pct": 17.1,
+        "share_q1_q3_2028_shortfall_pct": 31.6,
+        "mean_q1_q3_2028_gap": 0.1292
+      },
+      "KRL": {
+        "n_spv_2026q4": 1344,
+        "share_q12_2027_shortfall_pct": 2.4,
+        "share_q1_q3_2028_shortfall_pct": 82.1,
+        "mean_q1_q3_2028_gap": 0.3269
+      }
+    },
+    "hist_next_q1q3_obs_pd_pct": 12.27,
+    "hist_curr_q1q2_obs_pd_pct": 1.67,
+    "kernel_mle_nll": 6226.84,
+    "kernel_sumsf_nll": 6248.5
+  },
+  "model_constants": {
+    "macro_2027": 0.0,
+    "f3_hi_thresh_pct": 12.0,
+    "f3_lo_thresh_pct": 5.0,
+    "over_s1_mult": 3.5,
+    "over_s2_eps": 0.66,
+    "over_s3_mult": 2.2
+  },
+  "archive_meta": {
+    "wc_waves_raw": 23658,
+    "wc_waves_unique": 23367,
+    "wc_unbanked_rows": 87730,
+    "wc_total_n27": 18719,
+    "tl_hist_raw": 110236,
+    "tl_hist_unique": 109353,
+    "tl_2026_raw": 28976,
+    "tl_2026_unique": 28775,
+    "cre_hist_raw": 34991,
+    "cre_hist_unique": 34688,
+    "cre_book26_rows": 8672,
+    "cre_parents_rows": 5883,
+    "cre_maturity_rows": 51637,
+    "cre_parent_spv_count_min": 3,
+    "cre_parent_spv_count_max": 16,
+    "cre_parent_spv_distinct_counts": 12
   }
- },
- "family range": {
-  "F1": [
-   "6.63",
-   "7.28"
-  ],
-  "F2": [
-   "1.43",
-   "1.56"
-  ],
-  "F3": [
-   "7.83",
-   "8.24"
-  ],
-  "F4": [
-   "-32.8",
-   "-31.8"
-  ],
-  "F5": [
-   "2.35",
-   "2.65"
-  ],
-  "F6": [
-   "3.70",
-   "4.23"
-  ]
- },
- "farmland pooled": {
-  "F": "476.1",
-  "agricultural loss pct": "6.46",
-  "call": "Commercial real estate",
-  "commercial loss pct": "7.46",
-  "df": [
-   1,
-   234
-  ],
-  "returns": {
-   "Agriculture": "0.536",
-   "Commercial real estate": "0.598",
-   "Personal loans": "0.360",
-   "Residential mortgages": "0.339",
-   "Vehicle and equipment": "0.515"
-  }
- },
- "filed costs pct": {
-  "agricultural sale": "5",
-  "commercial sale": "6",
-  "value kept on a commercial sale": "94",
-  "workout": "6"
- },
- "freed triggers": {
-  "PER": [
-   "dishonoured payment"
-  ],
-  "VEH": [
-   "dishonoured payment"
-  ]
- },
- "hint routes": {
-  "history logit without it": {
-   "PER": "3.68",
-   "VEH": "2.11"
-  },
-  "moments net of binomial noise": {
-   "AGR": "2.39",
-   "CRE": "3.70"
-  },
-  "moments net of binomial noise, unweighted": {
-   "AGR": "1.37",
-   "CRE": "2.39"
-  },
-  "moved trigger left out": {
-   "PER": "6.68",
-   "VEH": "1.53"
-  },
-  "single-trigger consensus": {
-   "PER": "6.56",
-   "VEH": "1.65"
-  }
- },
- "inputs": {
-  "Agriculture": {
-   "2027 default rate pct": "1.24",
-   "asset correlation pct": "2.58",
-   "credit capital per dollar pct": "0.163",
-   "expected loss per dollar pct": "0.075",
-   "long-run default rate pct": "1.30",
-   "loss given default pct": "6.07",
-   "net margin pct": "0.1733",
-   "return": "0.602"
-  },
-  "Commercial real estate": {
-   "2027 default rate pct": "1.50",
-   "asset correlation pct": "4.06",
-   "credit capital per dollar pct": "0.353",
-   "expected loss per dollar pct": "0.123",
-   "long-run default rate pct": "1.55",
-   "loss given default pct": "8.21",
-   "net margin pct": "0.3036",
-   "return": "0.511"
-  },
-  "Personal loans": {
-   "2027 default rate pct": "6.75",
-   "asset correlation pct": "3.91",
-   "credit capital per dollar pct": "4.092",
-   "expected loss per dollar pct": "4.861",
-   "long-run default rate pct": "2.35",
-   "loss given default pct": "72.00",
-   "net margin pct": "6.3355",
-   "return": "0.360"
-  },
-  "Residential mortgages": {
-   "2027 default rate pct": "0.44",
-   "asset correlation pct": "9.36",
-   "credit capital per dollar pct": "0.678",
-   "expected loss per dollar pct": "0.070",
-   "long-run default rate pct": "0.57",
-   "loss given default pct": "16.00",
-   "net margin pct": "0.3002",
-   "return": "0.339"
-  },
-  "Vehicle and equipment": {
-   "2027 default rate pct": "1.53",
-   "asset correlation pct": "2.94",
-   "credit capital per dollar pct": "2.102",
-   "expected loss per dollar pct": "0.703",
-   "long-run default rate pct": "2.32",
-   "loss given default pct": "46.00",
-   "net margin pct": "1.7852",
-   "return": "0.515"
-  }
- },
- "likelihood ratios": {
-  "PER": [
-   "263.5",
-   "8.2",
-   "35.5",
-   "20.5"
-  ],
-  "VEH": [
-   "45.5",
-   "9.2",
-   "10.0",
-   "0.7"
-  ]
- },
- "long-run mean of annual rates pct": {
-  "Agriculture": "1.31",
-  "Commercial real estate": "1.41",
-  "Personal loans": "2.34",
-  "Residential mortgages": "0.53",
-  "Vehicle and equipment": "2.40"
- },
- "margin": {
-  "family nearest gap": "0.046",
-  "golden gap": "0.087",
-  "grid calls": [
-   "Agriculture"
-  ],
-  "grid forms": [
-   18,
-   20,
-   12
-  ],
-  "grid nearest at": [
-   "consumer family 4",
-   "market basis with an intercept",
-   "correlation family 10"
-  ],
-  "grid nearest gap": "0.022",
-  "grid size": 4320,
-  "runner-up": "Vehicle and equipment"
- },
- "out of time 2025": {
-  "PER": [
-   "148.8",
-   44
-  ],
-  "VEH": [
-   "182.9",
-   180
-  ]
- },
- "perturbations": [
-  {
-   "call": "Agriculture",
-   "input": "F1 at its band's low edge (6.55 per cent)"
-  },
-  {
-   "call": "Agriculture",
-   "input": "F1 at its band's high edge (7.46 per cent)"
-  },
-  {
-   "call": "Agriculture",
-   "input": "F2 at its band's low edge (1.43 per cent)"
-  },
-  {
-   "call": "Agriculture",
-   "input": "F2 at its band's high edge (1.57 per cent)"
-  },
-  {
-   "call": "Agriculture",
-   "input": "F3 at its band's low edge (7.83 per cent)"
-  },
-  {
-   "call": "Agriculture",
-   "input": "F3 at its band's high edge (9.04 per cent)"
-  },
-  {
-   "call": "Agriculture",
-   "input": "F5 at its band's low edge (2.35 per cent)"
-  },
-  {
-   "call": "Agriculture",
-   "input": "F5 at its band's high edge (2.65 per cent)"
-  },
-  {
-   "call": "Agriculture",
-   "input": "F6 at its band's low edge (3.70 per cent)"
-  },
-  {
-   "call": "Agriculture",
-   "input": "F6 at its band's high edge (4.23 per cent)"
-  },
-  {
-   "call": "Agriculture",
-   "input": "F2 at its accepted interval's low edge (2.15 per cent)"
-  },
-  {
-   "call": "Agriculture",
-   "input": "F2 at its accepted interval's high edge (2.31 per cent)"
-  }
- ],
- "returns": {
-  "Agriculture": "0.602",
-  "Commercial real estate": "0.511",
-  "Personal loans": "0.360",
-  "Residential mortgages": "0.339",
-  "Vehicle and equipment": "0.515"
- },
- "route calls": {
-  "alone S1 2026 realized rate carried": "Personal loans",
-  "alone S1 history logit": "Personal loans",
-  "alone S1 label shift held": "Personal loans",
-  "alone S2 booked appraisal index": "Commercial real estate",
-  "alone S2 national gap carried": "Commercial real estate",
-  "alone S2 textbook reverse filter": "Vehicle and equipment",
-  "alone S3 Vasicek fit to the rates": "Vehicle and equipment",
-  "alone S3 raw dispersion": "Vehicle and equipment",
-  "careful (label shift held, national gap, Vasicek)": "Personal loans",
-  "family 0": "Agriculture",
-  "family 1": "Agriculture",
-  "family 10": "Agriculture",
-  "family 11": "Agriculture",
-  "family 2": "Agriculture",
-  "family 3": "Agriculture",
-  "family 4": "Agriculture",
-  "family 5": "Agriculture",
-  "family 6": "Agriculture",
-  "family 7": "Agriculture",
-  "family 8": "Agriculture",
-  "family 9": "Agriculture",
-  "fixed alone S1": "Vehicle and equipment",
-  "fixed alone S2": "Personal loans",
-  "fixed alone S3": "Personal loans",
-  "golden": "Agriculture",
-  "lattice S1": "Personal loans",
-  "lattice S1+S2": "Personal loans",
-  "lattice S1+S2+S3": "Personal loans",
-  "lattice S1+S3": "Personal loans",
-  "lattice S2": "Commercial real estate",
-  "lattice S2+S3": "Vehicle and equipment",
-  "lattice S3": "Vehicle and equipment",
-  "over-corrected S1": "Personal loans",
-  "over-corrected S2": "Vehicle and equipment",
-  "over-corrected S3": "Residential mortgages",
-  "quick (last year's rate, booked index, raw dispersion)": "Personal loans",
-  "rigorous (history logit, reverse filter, Vasicek)": "Personal loans",
-  "run calibrated": "Personal loans",
-  "run calibrated:gap-smoothed": "Personal loans",
-  "run calibrated:national-only": "Personal loans",
-  "run cutoff": "Personal loans",
-  "run cutoff:c1": "Personal loans",
-  "run cutoff:c3": "Personal loans",
-  "run cutoff:scaled": "Personal loans",
-  "run generous": "Personal loans",
-  "run generous:label-shift": "Personal loans",
-  "run generous:literature-a": "Personal loans",
-  "run hedge": "Personal loans",
-  "run hedge:label-shift": "Personal loans",
-  "run hedge:share-kept": "Personal loans"
- },
- "route returns": {
-  "alone S1 2026 realized rate carried": {
-   "Agriculture": "0.602",
-   "Commercial real estate": "0.511",
-   "Personal loans": "1.461",
-   "Residential mortgages": "0.339",
-   "Vehicle and equipment": "0.326"
-  },
-  "alone S1 history logit": {
-   "Agriculture": "0.602",
-   "Commercial real estate": "0.511",
-   "Personal loans": "0.976",
-   "Residential mortgages": "0.339",
-   "Vehicle and equipment": "0.474"
-  },
-  "alone S1 label shift held": {
-   "Agriculture": "0.602",
-   "Commercial real estate": "0.511",
-   "Personal loans": "0.738",
-   "Residential mortgages": "0.339",
-   "Vehicle and equipment": "0.684"
-  },
-  "alone S2 booked appraisal index": {
-   "Agriculture": "0.613",
-   "Commercial real estate": "0.812",
-   "Personal loans": "0.360",
-   "Residential mortgages": "0.339",
-   "Vehicle and equipment": "0.515"
-  },
-  "alone S2 national gap carried": {
-   "Agriculture": "0.612",
-   "Commercial real estate": "0.693",
-   "Personal loans": "0.360",
-   "Residential mortgages": "0.339",
-   "Vehicle and equipment": "0.515"
-  },
-  "alone S2 textbook reverse filter": {
-   "Agriculture": "0.403",
-   "Commercial real estate": "0.194",
-   "Personal loans": "0.360",
-   "Residential mortgages": "0.339",
-   "Vehicle and equipment": "0.515"
-  },
-  "alone S3 Vasicek fit to the rates": {
-   "Agriculture": "0.331",
-   "Commercial real estate": "0.318",
-   "Personal loans": "0.347",
-   "Residential mortgages": "0.295",
-   "Vehicle and equipment": "0.478"
-  },
-  "alone S3 raw dispersion": {
-   "Agriculture": "0.364",
-   "Commercial real estate": "0.258",
-   "Personal loans": "0.404",
-   "Residential mortgages": "0.255",
-   "Vehicle and equipment": "0.547"
-  },
-  "careful (label shift held, national gap, Vasicek)": {
-   "Agriculture": "0.337",
-   "Commercial real estate": "0.431",
-   "Personal loans": "0.712",
-   "Residential mortgages": "0.295",
-   "Vehicle and equipment": "0.635"
-  },
-  "family 0": {
-   "Agriculture": "0.608",
-   "Commercial real estate": "0.553",
-   "Personal loans": "0.368",
-   "Residential mortgages": "0.339",
-   "Vehicle and equipment": "0.526"
-  },
-  "family 1": {
-   "Agriculture": "0.602",
-   "Commercial real estate": "0.515",
-   "Personal loans": "0.367",
-   "Residential mortgages": "0.339",
-   "Vehicle and equipment": "0.523"
-  },
-  "family 10": {
-   "Agriculture": "0.642",
-   "Commercial real estate": "0.492",
-   "Personal loans": "0.413",
-   "Residential mortgages": "0.228",
-   "Vehicle and equipment": "0.587"
-  },
-  "family 11": {
-   "Agriculture": "0.596",
-   "Commercial real estate": "0.515",
-   "Personal loans": "0.279",
-   "Residential mortgages": "0.015",
-   "Vehicle and equipment": "0.475"
-  },
-  "family 2": {
-   "Agriculture": "0.602",
-   "Commercial real estate": "0.510",
-   "Personal loans": "0.297",
-   "Residential mortgages": "0.339",
-   "Vehicle and equipment": "0.514"
-  },
-  "family 3": {
-   "Agriculture": "0.598",
-   "Commercial real estate": "0.509",
-   "Personal loans": "0.362",
-   "Residential mortgages": "0.316",
-   "Vehicle and equipment": "0.513"
-  },
-  "family 4": {
-   "Agriculture": "0.591",
-   "Commercial real estate": "0.497",
-   "Personal loans": "0.266",
-   "Residential mortgages": "0.338",
-   "Vehicle and equipment": "0.535"
-  },
-  "family 5": {
-   "Agriculture": "0.590",
-   "Commercial real estate": "0.500",
-   "Personal loans": "0.344",
-   "Residential mortgages": "0.291",
-   "Vehicle and equipment": "0.485"
-  },
-  "family 6": {
-   "Agriculture": "0.590",
-   "Commercial real estate": "0.500",
-   "Personal loans": "0.348",
-   "Residential mortgages": "0.288",
-   "Vehicle and equipment": "0.492"
-  },
-  "family 7": {
-   "Agriculture": "0.622",
-   "Commercial real estate": "0.525",
-   "Personal loans": "0.412",
-   "Residential mortgages": "0.393",
-   "Vehicle and equipment": "0.552"
-  },
-  "family 8": {
-   "Agriculture": "0.610",
-   "Commercial real estate": "0.514",
-   "Personal loans": "0.379",
-   "Residential mortgages": "0.341",
-   "Vehicle and equipment": "0.522"
-  },
-  "family 9": {
-   "Agriculture": "0.636",
-   "Commercial real estate": "0.547",
-   "Personal loans": "0.343",
-   "Residential mortgages": "0.261",
-   "Vehicle and equipment": "0.590"
-  },
-  "fixed alone S1": {
-   "Agriculture": "0.337",
-   "Commercial real estate": "0.431",
-   "Personal loans": "0.347",
-   "Residential mortgages": "0.295",
-   "Vehicle and equipment": "0.478"
-  },
-  "fixed alone S2": {
-   "Agriculture": "0.331",
-   "Commercial real estate": "0.318",
-   "Personal loans": "0.712",
-   "Residential mortgages": "0.295",
-   "Vehicle and equipment": "0.635"
-  },
-  "fixed alone S3": {
-   "Agriculture": "0.612",
-   "Commercial real estate": "0.693",
-   "Personal loans": "0.738",
-   "Residential mortgages": "0.339",
-   "Vehicle and equipment": "0.684"
-  },
-  "golden": {
-   "Agriculture": "0.602",
-   "Commercial real estate": "0.511",
-   "Personal loans": "0.360",
-   "Residential mortgages": "0.339",
-   "Vehicle and equipment": "0.515"
-  },
-  "lattice S1": {
-   "Agriculture": "0.602",
-   "Commercial real estate": "0.511",
-   "Personal loans": "0.738",
-   "Residential mortgages": "0.339",
-   "Vehicle and equipment": "0.684"
-  },
-  "lattice S1+S2": {
-   "Agriculture": "0.612",
-   "Commercial real estate": "0.693",
-   "Personal loans": "0.738",
-   "Residential mortgages": "0.339",
-   "Vehicle and equipment": "0.684"
-  },
-  "lattice S1+S2+S3": {
-   "Agriculture": "0.337",
-   "Commercial real estate": "0.431",
-   "Personal loans": "0.712",
-   "Residential mortgages": "0.295",
-   "Vehicle and equipment": "0.635"
-  },
-  "lattice S1+S3": {
-   "Agriculture": "0.331",
-   "Commercial real estate": "0.318",
-   "Personal loans": "0.712",
-   "Residential mortgages": "0.295",
-   "Vehicle and equipment": "0.635"
-  },
-  "lattice S2": {
-   "Agriculture": "0.612",
-   "Commercial real estate": "0.693",
-   "Personal loans": "0.360",
-   "Residential mortgages": "0.339",
-   "Vehicle and equipment": "0.515"
-  },
-  "lattice S2+S3": {
-   "Agriculture": "0.337",
-   "Commercial real estate": "0.431",
-   "Personal loans": "0.347",
-   "Residential mortgages": "0.295",
-   "Vehicle and equipment": "0.478"
-  },
-  "lattice S3": {
-   "Agriculture": "0.331",
-   "Commercial real estate": "0.318",
-   "Personal loans": "0.347",
-   "Residential mortgages": "0.295",
-   "Vehicle and equipment": "0.478"
-  },
-  "over-corrected S1": {
-   "Agriculture": "0.602",
-   "Commercial real estate": "0.511",
-   "Personal loans": "0.738",
-   "Residential mortgages": "0.339",
-   "Vehicle and equipment": "0.684"
-  },
-  "over-corrected S2": {
-   "Agriculture": "0.403",
-   "Commercial real estate": "0.194",
-   "Personal loans": "0.360",
-   "Residential mortgages": "0.339",
-   "Vehicle and equipment": "0.515"
-  },
-  "over-corrected S3": {
-   "Agriculture": "2.732",
-   "Commercial real estate": "2.314",
-   "Personal loans": "1.295",
-   "Residential mortgages": "2.992",
-   "Vehicle and equipment": "1.787"
-  },
-  "quick (last year's rate, booked index, raw dispersion)": {
-   "Agriculture": "0.371",
-   "Commercial real estate": "0.410",
-   "Personal loans": "1.636",
-   "Residential mortgages": "0.255",
-   "Vehicle and equipment": "0.347"
-  },
-  "rigorous (history logit, reverse filter, Vasicek)": {
-   "Agriculture": "0.222",
-   "Commercial real estate": "0.121",
-   "Personal loans": "0.941",
-   "Residential mortgages": "0.295",
-   "Vehicle and equipment": "0.441"
-  },
-  "run calibrated": {
-   "Agriculture": "0.337",
-   "Commercial real estate": "0.431",
-   "Personal loans": "1.236",
-   "Residential mortgages": "0.295",
-   "Vehicle and equipment": "0.447"
-  },
-  "run calibrated:gap-smoothed": {
-   "Agriculture": "0.337",
-   "Commercial real estate": "0.463",
-   "Personal loans": "1.236",
-   "Residential mortgages": "0.295",
-   "Vehicle and equipment": "0.447"
-  },
-  "run calibrated:national-only": {
-   "Agriculture": "0.371",
-   "Commercial real estate": "0.418",
-   "Personal loans": "1.093",
-   "Residential mortgages": "0.255",
-   "Vehicle and equipment": "0.505"
-  },
-  "run cutoff": {
-   "Agriculture": "0.367",
-   "Commercial real estate": "0.595",
-   "Personal loans": "1.082",
-   "Residential mortgages": "0.255",
-   "Vehicle and equipment": "0.470"
-  },
-  "run cutoff:c1": {
-   "Agriculture": "0.371",
-   "Commercial real estate": "0.505",
-   "Personal loans": "1.221",
-   "Residential mortgages": "0.255",
-   "Vehicle and equipment": "0.424"
-  },
-  "run cutoff:c3": {
-   "Agriculture": "0.407",
-   "Commercial real estate": "0.487",
-   "Personal loans": "1.249",
-   "Residential mortgages": "0.255",
-   "Vehicle and equipment": "0.408"
-  },
-  "run cutoff:scaled": {
-   "Agriculture": "0.367",
-   "Commercial real estate": "0.595",
-   "Personal loans": "1.212",
-   "Residential mortgages": "0.255",
-   "Vehicle and equipment": "0.440"
-  },
-  "run generous": {
-   "Agriculture": "0.228",
-   "Commercial real estate": "0.124",
-   "Personal loans": "0.750",
-   "Residential mortgages": "0.304",
-   "Vehicle and equipment": "0.562"
-  },
-  "run generous:label-shift": {
-   "Agriculture": "0.337",
-   "Commercial real estate": "0.431",
-   "Personal loans": "0.712",
-   "Residential mortgages": "0.295",
-   "Vehicle and equipment": "0.635"
-  },
-  "run generous:literature-a": {
-   "Agriculture": "0.344",
-   "Commercial real estate": "0.460",
-   "Personal loans": "0.750",
-   "Residential mortgages": "0.304",
-   "Vehicle and equipment": "0.562"
-  },
-  "run hedge": {
-   "Agriculture": "0.371",
-   "Commercial real estate": "0.410",
-   "Personal loans": "1.093",
-   "Residential mortgages": "0.255",
-   "Vehicle and equipment": "0.505"
-  },
-  "run hedge:label-shift": {
-   "Agriculture": "0.371",
-   "Commercial real estate": "0.410",
-   "Personal loans": "0.827",
-   "Residential mortgages": "0.255",
-   "Vehicle and equipment": "0.727"
-  },
-  "run hedge:share-kept": {
-   "Agriculture": "0.371",
-   "Commercial real estate": "0.410",
-   "Personal loans": "0.849",
-   "Residential mortgages": "0.255",
-   "Vehicle and equipment": "0.627"
-  }
- },
- "routes": {
-  "F1": {
-   "history logit": "3.25",
-   "history logit with interactions": "3.25",
-   "label shift, every class rate held": "4.60",
-   "logit recalibrated": "1.51",
-   "logit with the snapshot share": "4.49",
-   "proportional scaling": "2.65",
-   "the 2026 realized rate carried": "0.50",
-   "two or more triggers": "3.31"
-  },
-  "F2": {
-   "history logit": "1.71",
-   "history logit with interactions": "1.71",
-   "label shift, every class rate held": "0.76",
-   "logit recalibrated": "1.68",
-   "logit with the snapshot share": "1.19",
-   "proportional scaling": "1.99",
-   "the 2026 realized rate carried": "2.39",
-   "two or more triggers": "1.86"
-  },
-  "F3": {
-   "appraisals from 2023 at face": "6.07",
-   "booked appraisal index": "6.08",
-   "farmland pooled with the commercial pairs": "7.46",
-   "literature constant": "6.61",
-   "national gap carried": "6.78",
-   "national gap, four-quarter mean": "6.45",
-   "national transaction index": "6.00",
-   "textbook reverse filter": "13.00",
-   "textbook reverse filter, pooled": "13.87"
-  },
-  "F4": {
-   "booked appraisal index": "-22.2",
-   "literature constant": "-27.0",
-   "national gap carried": "-27.6",
-   "national gap, four-quarter mean": "-25.5",
-   "national transaction index": "-16.3",
-   "textbook reverse filter": "-41.9",
-   "textbook reverse filter, pooled": "-43.4"
-  },
-  "F5": {
-   "Vasicek fit to the rates": "5.58",
-   "Vasicek with its bootstrap": "5.40",
-   "default correlation": "0.24",
-   "raw dispersion": "4.96",
-   "raw dispersion, loan-weighted": "4.90",
-   "years with 200 loans or more": "5.02"
-  },
-  "F6": {
-   "Vasicek fit to the rates": "7.30",
-   "Vasicek with its bootstrap": "7.07",
-   "default correlation": "0.43",
-   "raw dispersion": "9.28",
-   "raw dispersion, loan-weighted": "7.06",
-   "years with 200 loans or more": "6.02"
-  }
- },
- "s3 family forms": [
-  "probit-normal ML, 20 adaptive nodes (golden)",
-  "probit-normal ML, 10 nodes",
-  "probit-normal ML, 40 nodes",
-  "probit-normal ML, mean held at the pooled rate",
-  "probit-normal ML, Monte Carlo integration",
-  "logit-normal ML, mapped by variance",
-  "cloglog-normal ML, mapped by variance",
-  "beta-binomial ML, mapped",
-  "probit-normal ML, Laplace approximation (one adaptive node)",
-  "moments net of binomial noise, loan-weighted",
-  "moments net of binomial noise, at the ML mean",
-  "logit-normal variational Bayes, flat prior on the year effect's scale"
- ],
- "selection at 5 per cent": {
-  "PER": {
-   "figure": "6.88",
-   "freed": [
-    "dishonoured payment",
-    "payment deferral request"
-   ]
-  },
-  "VEH": {
-   "figure": "2.22",
-   "freed": [
-    "dishonoured payment",
-    "payment deferral request"
-   ]
-  }
- },
- "selection more": {
-  "PER": {
-   "figure": "6.88",
-   "freed": [
-    "dishonoured payment",
-    "payment deferral request"
-   ],
-   "range": [
-    "6.88",
-    "7.46"
-   ],
-   "second gains": {
-    "delinquent elsewhere on the bureau": "3.98",
-    "over limit": "0.01",
-    "payment deferral request": "8.80"
-   }
-  },
-  "VEH": {
-   "figure": "2.22",
-   "freed": [
-    "dishonoured payment",
-    "payment deferral request"
-   ],
-   "range": [
-    "2.16",
-    "2.31"
-   ],
-   "second gains": {
-    "delinquent elsewhere on the bureau": "1.01",
-    "over limit": "7.21",
-    "payment deferral request": "11.05"
-   }
-  }
- },
- "selection placebo": {
-  "PER": {
-   "criterion": 0,
-   "five per cent": 5,
-   "largest gain": "12.3",
-   "largest second gain": "7.33",
-   "years": 10
-  },
-  "VEH": {
-   "criterion": 0,
-   "five per cent": 2,
-   "largest gain": "8.1",
-   "largest second gain": "4.98",
-   "years": 10
-  }
- },
- "smoothing a": {
-  "commercial": "0.128",
-  "commercial from 2012": "0.129",
-  "commercial textbook": "0.068",
-  "commercial textbook pooled": "0.063",
-  "farmland": "0.215",
-  "farmland textbook": "0.123",
-  "four pairs pooled from 2012": "0.158"
- },
- "smoothing with an intercept": {
-  "agricultural loss pct": "6.12",
-  "commercial loss pct": "8.34",
-  "commercial share": "0.124",
-  "farmland share": "0.195",
-  "office move pct": "-33.1"
- },
- "tape margins": {
-  "both": {
-   "call": "Agriculture",
-   "returns": {
-    "Agriculture": "1.743",
-    "Commercial real estate": "1.679",
-    "Personal loans": "0.360",
-    "Residential mortgages": "0.339",
-    "Vehicle and equipment": "0.515"
-   }
-  },
-  "commercial alone": {
-   "call": "Commercial real estate",
-   "returns": {
-    "Agriculture": "0.602",
-    "Commercial real estate": "1.679",
-    "Personal loans": "0.360",
-    "Residential mortgages": "0.339",
-    "Vehicle and equipment": "0.515"
-   }
-  },
-  "gross yield pct": {
-   "Agriculture": "5.04",
-   "Commercial real estate": "5.34"
-  },
-  "margin pct": {
-   "Agriculture": "0.359",
-   "Commercial real estate": "0.716"
-  },
-  "tape rate pct": {
-   "Agriculture": "5.23",
-   "Commercial real estate": "5.75"
-  }
- },
- "variational default prior pct": {
-  "AGR": "2.89",
-  "CRE": "4.40"
- }
 }

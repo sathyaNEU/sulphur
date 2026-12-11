@@ -1,898 +1,1091 @@
 {
- "core_prices": {
-  "S1 fixed alone": 35,
-  "S2 fixed alone": 35,
-  "S3 fixed alone": 35,
-  "calibrated run route": 10,
-  "cutoff run route": 10,
-  "generous run route": 10,
-  "golden": 100,
-  "hedge run route": 10,
-  "reflex route (every stump lost)": 10,
-  "rigorous standard route": 10,
-  "step1 and step2 lost": 35,
-  "step1 and step3 lost": 35,
-  "step1 lost alone": 60,
-  "step2 and step3 lost": 35,
-  "step2 lost alone": 60,
-  "step3 lost alone": 60
- },
- "factorial": {
-  "golden_answer": [
-   "Agriculture"
-  ],
-  "judgments": [
-   {
-    "alone": {
-     "answer": [
-      "Vehicle and equipment"
-     ],
-     "results_rescued": [
-      "R2"
-     ]
+  "rubric": "v6",
+  "steps": {
+    "step1": {
+      "title": "Working-capital expansion 2027 PD under finite-pool depletion (S1)",
+      "hard": true,
+      "share": 25.0
     },
-    "dropped": {
-     "answer": [
-      "Personal loans"
-     ],
-     "results_moved": [
-      "R2"
-     ]
+    "step2": {
+      "title": "Active SME term-loan 2027 PD under diverging 2026 rating noise (S2)",
+      "hard": true,
+      "share": 25.0
     },
-    "id": "S1",
-    "kind": "stump",
-    "name": "the 2026 default share from the trigger counts with the class rates that did not carry into 2026 freed by a likelihood-ratio test on the 2026 counts",
-    "precedent": [
-     "L86",
-     "L93"
-    ],
-    "step": "step1"
-   },
-   {
-    "alone": {
-     "answer": [
-      "Personal loans"
-     ],
-     "results_rescued": [
-      "R3",
-      "R4"
-     ]
-    },
-    "dropped": {
-     "answer": [
-      "Commercial real estate"
-     ],
-     "results_moved": [
-      "R3",
-      "R4"
-     ]
-    },
-    "id": "S2",
-    "kind": "stump",
-    "name": "the local appraisal index desmoothed at the smoothing the national appraisal and transaction pair identifies",
-    "precedent": [
-     "L95",
-     "L22"
-    ],
-    "step": "step2"
-   },
-   {
-    "alone": {
-     "answer": [
-      "Personal loans"
-     ],
-     "results_rescued": [
-      "R5"
-     ]
-    },
-    "dropped": {
-     "answer": [
-      "Vehicle and equipment"
-     ],
-     "results_moved": [
-      "R5"
-     ]
-    },
-    "id": "S3",
-    "kind": "stump",
-    "name": "the asset correlation by the probit-normal mixture likelihood on the counts, net of the binomial noise in small books",
-    "precedent": [
-     "L33",
-     "L88"
-    ],
-    "step": "step3"
-   },
-   {
-    "id": "J4",
-    "kind": "reflex",
-    "name": "superseded re-keyed rows dropped; the snapshot dated 4 January 2021 read as December 2020's",
-    "precedent": [
-     "R01"
-    ],
-    "step": "step1"
-   },
-   {
-    "id": "J5",
-    "kind": "reflex",
-    "name": "day/month/year dates before the 2019 system change; the last full appraisal's date, not a desk review's; the latest release of a revised quarter",
-    "precedent": [
-     "R01"
-    ],
-    "step": "step2"
-   },
-   {
-    "id": "J6",
-    "kind": "reflex",
-    "name": "transfer rows read as already inside the annual rows; the renamed vehicle book joined",
-    "precedent": [
-     "R01"
-    ],
-    "step": "step3"
-   }
-  ],
-  "reflex_route": {
-   "answer": [
-    "Personal loans"
-   ]
-  }
- },
- "forcing": {
-  "golden_answer": [
-   "Agriculture"
-  ],
-  "golden_family": [
-   {
-    "answer": [
-     "Agriculture"
-    ],
-    "name": "family member 0"
-   },
-   {
-    "answer": [
-     "Agriculture"
-    ],
-    "name": "family member 1"
-   },
-   {
-    "answer": [
-     "Agriculture"
-    ],
-    "name": "family member 2"
-   },
-   {
-    "answer": [
-     "Agriculture"
-    ],
-    "name": "family member 3"
-   },
-   {
-    "answer": [
-     "Agriculture"
-    ],
-    "name": "family member 4"
-   },
-   {
-    "answer": [
-     "Agriculture"
-    ],
-    "name": "family member 5"
-   },
-   {
-    "answer": [
-     "Agriculture"
-    ],
-    "name": "family member 6"
-   },
-   {
-    "answer": [
-     "Agriculture"
-    ],
-    "name": "family member 7"
-   },
-   {
-    "answer": [
-     "Agriculture"
-    ],
-    "name": "family member 8"
-   },
-   {
-    "answer": [
-     "Agriculture"
-    ],
-    "name": "family member 9"
-   },
-   {
-    "answer": [
-     "Agriculture"
-    ],
-    "name": "family member 10"
-   },
-   {
-    "answer": [
-     "Agriculture"
-    ],
-    "name": "family member 11"
-   }
-  ],
-  "kind": "set",
-  "perturbations": [
-   {
-    "answer": [
-     "Agriculture"
-    ],
-    "input": "F1 at its band's low edge (6.55 per cent)"
-   },
-   {
-    "answer": [
-     "Agriculture"
-    ],
-    "input": "F1 at its band's high edge (7.46 per cent)"
-   },
-   {
-    "answer": [
-     "Agriculture"
-    ],
-    "input": "F2 at its band's low edge (1.43 per cent)"
-   },
-   {
-    "answer": [
-     "Agriculture"
-    ],
-    "input": "F2 at its band's high edge (1.57 per cent)"
-   },
-   {
-    "answer": [
-     "Agriculture"
-    ],
-    "input": "F3 at its band's low edge (7.83 per cent)"
-   },
-   {
-    "answer": [
-     "Agriculture"
-    ],
-    "input": "F3 at its band's high edge (9.04 per cent)"
-   },
-   {
-    "answer": [
-     "Agriculture"
-    ],
-    "input": "F5 at its band's low edge (2.35 per cent)"
-   },
-   {
-    "answer": [
-     "Agriculture"
-    ],
-    "input": "F5 at its band's high edge (2.65 per cent)"
-   },
-   {
-    "answer": [
-     "Agriculture"
-    ],
-    "input": "F6 at its band's low edge (3.70 per cent)"
-   },
-   {
-    "answer": [
-     "Agriculture"
-    ],
-    "input": "F6 at its band's high edge (4.23 per cent)"
-   },
-   {
-    "answer": [
-     "Agriculture"
-    ],
-    "input": "F2 at its accepted interval's low edge (2.15 per cent)"
-   },
-   {
-    "answer": [
-     "Agriculture"
-    ],
-    "input": "F2 at its accepted interval's high edge (2.31 per cent)"
-   }
-  ],
-  "shortcuts": [
-   {
-    "answer": [
-     "Personal loans"
-    ],
-    "name": "lattice S1"
-   },
-   {
-    "answer": [
-     "Commercial real estate"
-    ],
-    "name": "lattice S2"
-   },
-   {
-    "answer": [
-     "Vehicle and equipment"
-    ],
-    "name": "lattice S3"
-   },
-   {
-    "answer": [
-     "Personal loans"
-    ],
-    "name": "lattice S1+S2"
-   },
-   {
-    "answer": [
-     "Personal loans"
-    ],
-    "name": "lattice S1+S3"
-   },
-   {
-    "answer": [
-     "Vehicle and equipment"
-    ],
-    "name": "lattice S2+S3"
-   },
-   {
-    "answer": [
-     "Personal loans"
-    ],
-    "name": "lattice S1+S2+S3"
-   },
-   {
-    "answer": [
-     "Personal loans"
-    ],
-    "name": "run generous"
-   },
-   {
-    "answer": [
-     "Personal loans"
-    ],
-    "name": "run calibrated"
-   },
-   {
-    "answer": [
-     "Personal loans"
-    ],
-    "name": "run hedge"
-   },
-   {
-    "answer": [
-     "Personal loans"
-    ],
-    "name": "run cutoff:c1"
-   },
-   {
-    "answer": [
-     "Personal loans"
-    ],
-    "name": "run cutoff"
-   },
-   {
-    "answer": [
-     "Personal loans"
-    ],
-    "name": "run cutoff:c3"
-   },
-   {
-    "answer": [
-     "Personal loans"
-    ],
-    "name": "run hedge:share-kept"
-   },
-   {
-    "answer": [
-     "Personal loans"
-    ],
-    "name": "run calibrated:national-only"
-   },
-   {
-    "answer": [
-     "Personal loans"
-    ],
-    "name": "run calibrated:gap-smoothed"
-   },
-   {
-    "answer": [
-     "Personal loans"
-    ],
-    "name": "run generous:literature-a"
-   },
-   {
-    "answer": [
-     "Personal loans"
-    ],
-    "name": "run generous:label-shift"
-   },
-   {
-    "answer": [
-     "Personal loans"
-    ],
-    "name": "run hedge:label-shift"
-   },
-   {
-    "answer": [
-     "Personal loans"
-    ],
-    "name": "run cutoff:scaled"
-   },
-   {
-    "answer": [
-     "Personal loans"
-    ],
-    "name": "rigorous standard route"
-   }
-  ]
- },
- "hints": [
-  {
-   "rescues": [
-    "R2"
-   ],
-   "sentence": "the dishonoured-payment trigger fires less among the loans heading for default in 2026 than in the history"
-  },
-  {
-   "rescues": [],
-   "sentence": "the regional index is built from appraisals, and appraisals trail the market"
-  },
-  {
-   "rescues": [
-    "R5"
-   ],
-   "sentence": "most of the year-to-year spread of a small book's default rate is counting noise"
-  }
- ],
- "results": [
-  {
-   "bands": {
-    "Agriculture": [
-     1.29,
-     1.31
-    ],
-    "Commercial real estate": [
-     1.54,
-     1.56
-    ],
-    "Personal loans": [
-     2.3400000000000003,
-     2.36
-    ],
-    "Residential mortgages": [
-     0.5599999999999999,
-     0.58
-    ],
-    "Vehicle and equipment": [
-     2.31,
-     2.3299999999999996
-    ]
-   },
-   "depends": [],
-   "figure": "effort R1",
-   "golden": {
-    "Agriculture": 1.3,
-    "Commercial real estate": 1.55,
-    "Personal loans": 2.35,
-    "Residential mortgages": 0.57,
-    "Vehicle and equipment": 2.32
-   },
-   "graded_as": "Step-by-Step only",
-   "id": "R1",
-   "independent": "",
-   "name": "each book's long-run default rate, all defaults over all loan-years 1990 to 2026",
-   "passes": {
-    "careful": {
-     "Agriculture": 1.3,
-     "Commercial real estate": 1.55,
-     "Personal loans": 2.35,
-     "Residential mortgages": 0.57,
-     "Vehicle and equipment": 2.32
-    },
-    "quick": {
-     "Agriculture": 1.31,
-     "Commercial real estate": 1.41,
-     "Personal loans": 2.34,
-     "Residential mortgages": 0.53,
-     "Vehicle and equipment": 2.4
-    },
-    "thorough": {
-     "Agriculture": 1.3,
-     "Commercial real estate": 1.55,
-     "Personal loans": 2.35,
-     "Residential mortgages": 0.57,
-     "Vehicle and equipment": 2.32
+    "step3": {
+      "title": "Commercial real estate SPV 2027 PD under parent pre-maturity walls (S3)",
+      "hard": true,
+      "share": 25.0
     }
-   }
   },
-  {
-   "bands": {
-    "Personal loans": [
-     6.55,
-     7.46
-    ],
-    "Vehicle and equipment": [
-     1.43,
-     1.57
-    ]
-   },
-   "depends": [],
-   "figure": "effort R2",
-   "golden": {
-    "Personal loans": 6.75,
-    "Vehicle and equipment": 1.53
-   },
-   "graded_as": "Step 1 result",
-   "id": "R2",
-   "independent": "",
-   "name": "the share of the personal and vehicle books' performing loans that default during 2027",
-   "passes": {
-    "careful": {
-     "Personal loans": 4.6,
-     "Vehicle and equipment": 0.76
+  "results": [
+    {
+      "id": "R1a",
+      "name": "Uppsala 2027 WC expansion PD (%)",
+      "graded_as": "Step 1 result",
+      "step": "step1",
+      "figure": "F1_UPP",
+      "depends": [],
+      "independent": "Archive 1 WC originations, deposit universe, unbanked pool, and 2027 plan",
+      "golden": 2.669,
+      "band": [
+        1.567,
+        2.949
+      ],
+      "precedent": [
+        "L81",
+        "L14"
+      ],
+      "passes": {
+        "quick": 3.91,
+        "careful": 2.486,
+        "thorough": 2.669
+      }
     },
-    "quick": {
-     "Personal loans": 0.5,
-     "Vehicle and equipment": 2.39
+    {
+      "id": "R1b",
+      "name": "Orebro 2027 WC expansion PD (%)",
+      "graded_as": "Step 1 result",
+      "step": "step1",
+      "figure": "F1_ORB",
+      "depends": [],
+      "independent": "Archive 1 WC originations, deposit universe, unbanked pool, and 2027 plan",
+      "golden": 8.339,
+      "band": [
+        7.423,
+        8.854
+      ],
+      "precedent": [
+        "L93",
+        "L28"
+      ],
+      "passes": {
+        "quick": 3.459,
+        "careful": 3.967,
+        "thorough": 8.339
+      }
     },
-    "thorough": {
-     "Personal loans": 6.75,
-     "Vehicle and equipment": 1.53
+    {
+      "id": "R2a",
+      "name": "Linkoping 2027 TL portfolio PD (%)",
+      "graded_as": "Step 2 result",
+      "step": "step2",
+      "figure": "F2_LNK",
+      "depends": [],
+      "independent": "Archive 2 2022-2025 labelled TL panel and 2026Q1-Q4 rating panel",
+      "golden": 1.952,
+      "band": [
+        1.739,
+        2.266
+      ],
+      "precedent": [
+        "L86",
+        "L97"
+      ],
+      "passes": {
+        "quick": 4.692,
+        "careful": 3.513,
+        "thorough": 1.952
+      }
+    },
+    {
+      "id": "R2b",
+      "name": "Jonkoping 2027 TL portfolio PD (%)",
+      "graded_as": "Step 2 result",
+      "step": "step2",
+      "figure": "F2_JNK",
+      "depends": [],
+      "independent": "Archive 2 2022-2025 labelled TL panel and 2026Q1-Q4 rating panel",
+      "golden": 12.378,
+      "band": [
+        11.679,
+        12.761
+      ],
+      "precedent": [
+        "L01",
+        "L07"
+      ],
+      "passes": {
+        "quick": 8.806,
+        "careful": 7.853,
+        "thorough": 12.378
+      }
+    },
+    {
+      "id": "R3a",
+      "name": "Malmo 2027 CRE SPV PD (%)",
+      "graded_as": "Step 3 result",
+      "step": "step3",
+      "figure": "F3_MLM",
+      "depends": [],
+      "independent": "Archive 3 CRE SPV history, active book, parent register, and Nordic maturity schedule",
+      "golden": 3.289,
+      "band": [
+        2.783,
+        3.688
+      ],
+      "precedent": [
+        "L91",
+        "L99"
+      ],
+      "passes": {
+        "quick": 6.95,
+        "careful": 6.01,
+        "thorough": 3.289
+      }
+    },
+    {
+      "id": "R3b",
+      "name": "Karlstad 2027 CRE SPV PD (%)",
+      "graded_as": "Step 3 result",
+      "step": "step3",
+      "figure": "F3_KRL",
+      "depends": [],
+      "independent": "Archive 3 CRE SPV history, active book, parent register, and Nordic maturity schedule",
+      "golden": 10.569,
+      "band": [
+        8.931,
+        11.795
+      ],
+      "precedent": [
+        "L11",
+        "L32"
+      ],
+      "passes": {
+        "quick": 4.484,
+        "careful": 5.045,
+        "thorough": 10.569
+      }
+    },
+    {
+      "id": "R7",
+      "name": "2027 SEK 900M Top-3 regional allocation slate",
+      "graded_as": "Recommendation",
+      "figure": "call_top3",
+      "depends": [
+        "R1a",
+        "R1b",
+        "R2a",
+        "R2b",
+        "R3a",
+        "R3b"
+      ],
+      "independent": "",
+      "ordered": false,
+      "golden": [
+        "LNK",
+        "MLM",
+        "UPP"
+      ],
+      "precedent": [
+        "L107",
+        "N25"
+      ],
+      "passes": {
+        "quick": [
+          "JNK",
+          "KRL",
+          "ORB"
+        ],
+        "careful": [
+          "JNK",
+          "KRL",
+          "ORB"
+        ],
+        "thorough": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ]
+      }
     }
-   },
-   "precedent": [
-    "L86",
-    "L93"
-   ],
-   "step": "step1"
-  },
-  {
-   "band": [
-    7.83,
-    9.04
-   ],
-   "depends": [],
-   "figure": "effort R3",
-   "golden": 8.21,
-   "graded_as": "Step 2 result",
-   "id": "R3",
-   "independent": "",
-   "name": "commercial real estate loss per dollar of balance on a default at today's market value",
-   "passes": {
-    "careful": 6.78,
-    "quick": 6.08,
-    "thorough": 8.21
-   },
-   "precedent": [
-    "L22",
-    "L95"
-   ],
-   "step": "step2"
-  },
-  {
-   "band": [
-    -33.74,
-    -31.77
-   ],
-   "depends": [],
-   "figure": "effort R4",
-   "golden": -32.75,
-   "graded_as": "Step 2 result",
-   "id": "R4",
-   "independent": "",
-   "name": "how far local office property has moved in market value since the end of 2022",
-   "passes": {
-    "careful": -27.57,
-    "quick": -22.25,
-    "thorough": -32.75
-   },
-   "precedent": [
-    "L95",
-    "L22"
-   ],
-   "step": "step2"
-  },
-  {
-   "bands": {
-    "Agriculture": [
-     2.35,
-     2.65
-    ],
-    "Commercial real estate": [
-     3.7,
-     4.23
-    ]
-   },
-   "depends": [],
-   "figure": "effort R5",
-   "golden": {
-    "Agriculture": 2.58,
-    "Commercial real estate": 4.06
-   },
-   "graded_as": "Step 3 result",
-   "id": "R5",
-   "independent": "",
-   "name": "the asset correlation of the agriculture and commercial real estate books",
-   "passes": {
-    "careful": {
-     "Agriculture": 5.58,
-     "Commercial real estate": 7.3
+  ],
+  "hints": [
+    {
+      "sentence": "The eligible regional SME deposit pool depletes in unobserved credit quality as prior origination waves penetrate it, including pre-2022 legacy banked firms.",
+      "rescues": [
+        "R1b"
+      ]
     },
-    "quick": {
-     "Agriculture": 4.96,
-     "Commercial real estate": 9.28
+    {
+      "sentence": "2026 quarterly internal term-loan ratings carry diverging symmetric ordinal misclassification noise across regions, distorting boundary grades G1 and G4.",
+      "rescues": [
+        "R2a",
+        "R2b"
+      ]
     },
-    "thorough": {
-     "Agriculture": 2.58,
-     "Commercial real estate": 4.06
+    {
+      "sentence": "Commercial property SPVs default when their parent holding group faces an unrefinanced debt maturity wall 3 to 15 months ahead rather than on standalone SPV metrics or same-year maturities.",
+      "rescues": [
+        "R3a",
+        "R3b"
+      ]
     }
-   },
-   "precedent": [
-    "L33",
-    "L88"
-   ],
-   "step": "step3"
-  },
-  {
-   "bands": {
-    "Agriculture": [
-     0.549,
-     0.654
-    ],
-    "Commercial real estate": [
-     0.451,
-     0.572
-    ],
-    "Personal loans": [
-     0.214,
-     0.507
-    ],
-    "Residential mortgages": [
-     -0.039,
-     0.717
-    ],
-    "Vehicle and equipment": [
-     0.4,
-     0.63
-    ]
-   },
-   "depends": [
-    "R1",
-    "R2",
-    "R3",
-    "R5"
-   ],
-   "figure": "effort R6",
-   "golden": {
-    "Agriculture": 0.602,
-    "Commercial real estate": 0.511,
-    "Personal loans": 0.36,
-    "Residential mortgages": 0.339,
-    "Vehicle and equipment": 0.515
-   },
-   "graded_as": "Step-by-Step only",
-   "id": "R6",
-   "independent": "",
-   "name": "each book's 2027 return per dollar of credit capital",
-   "passes": {
-    "careful": {
-     "Agriculture": 0.337,
-     "Commercial real estate": 0.431,
-     "Personal loans": 0.712,
-     "Residential mortgages": 0.295,
-     "Vehicle and equipment": 0.635
+  ],
+  "routes": [
+    {
+      "name": "golden",
+      "answer": [
+        "LNK",
+        "MLM",
+        "UPP"
+      ],
+      "golden": true
     },
-    "quick": {
-     "Agriculture": 0.371,
-     "Commercial real estate": 0.41,
-     "Personal loans": 1.636,
-     "Residential mortgages": 0.255,
-     "Vehicle and equipment": 0.347
+    {
+      "name": "direct",
+      "answer": [
+        "JNK",
+        "KRL",
+        "ORB"
+      ]
     },
-    "thorough": {
-     "Agriculture": 0.602,
-     "Commercial real estate": 0.511,
-     "Personal loans": 0.36,
-     "Residential mortgages": 0.339,
-     "Vehicle and equipment": 0.515
+    {
+      "name": "reflex",
+      "answer": [
+        "JNK",
+        "KRL",
+        "ORB"
+      ]
+    },
+    {
+      "name": "rigorous",
+      "answer": [
+        "JNK",
+        "KRL",
+        "ORB"
+      ]
+    },
+    {
+      "name": "calibrated",
+      "answer": [
+        "JNK",
+        "KRL",
+        "ORB"
+      ]
+    },
+    {
+      "name": "calibrated:2526",
+      "answer": [
+        "JNK",
+        "KRL",
+        "ORB"
+      ]
+    },
+    {
+      "name": "cutoff",
+      "answer": [
+        "JNK",
+        "KRL",
+        "ORB"
+      ]
+    },
+    {
+      "name": "cutoff:tight",
+      "answer": [
+        "JNK",
+        "KRL",
+        "ORB"
+      ]
+    },
+    {
+      "name": "cutoff:loose",
+      "answer": [
+        "JNK",
+        "KRL",
+        "ORB"
+      ]
+    },
+    {
+      "name": "generous",
+      "answer": []
+    },
+    {
+      "name": "hedge",
+      "answer": [
+        "JNK",
+        "KRL",
+        "ORB"
+      ]
+    },
+    {
+      "name": "hedge:w25",
+      "answer": [
+        "JNK",
+        "KRL",
+        "ORB"
+      ]
+    },
+    {
+      "name": "hedge:w45",
+      "answer": [
+        "JNK",
+        "KRL",
+        "ORB"
+      ]
+    },
+    {
+      "name": "S1_dropped",
+      "answer": [
+        "JNK",
+        "LNK",
+        "ORB"
+      ]
+    },
+    {
+      "name": "S2_dropped",
+      "answer": [
+        "JNK",
+        "MLM",
+        "UPP"
+      ]
+    },
+    {
+      "name": "S3_dropped",
+      "answer": [
+        "KRL",
+        "LNK",
+        "UPP"
+      ]
+    },
+    {
+      "name": "ofs_S1",
+      "answer": [
+        "JNK",
+        "LNK",
+        "MLM"
+      ]
+    },
+    {
+      "name": "ofs_S2",
+      "answer": [
+        "JNK",
+        "MLM",
+        "UPP"
+      ]
+    },
+    {
+      "name": "ofs_S3",
+      "answer": [
+        "KRL",
+        "LNK",
+        "UPP"
+      ]
+    },
+    {
+      "name": "over_S1",
+      "answer": [
+        "MLM",
+        "UME",
+        "UPP"
+      ]
+    },
+    {
+      "name": "over_S2",
+      "answer": []
+    },
+    {
+      "name": "over_S3",
+      "answer": []
     }
-   },
-   "precedent": [
-    "L63"
-   ]
-  },
-  {
-   "depends": [
-    "R6"
-   ],
-   "figure": "effort R7",
-   "golden": [
-    "Agriculture"
-   ],
-   "graded_as": "Recommendation",
-   "id": "R7",
-   "independent": "",
-   "name": "the book that takes the 2027 growth allowance",
-   "passes": {
-    "careful": {
-     "grade": "missed",
-     "value": [
-      "Personal loans"
-     ],
-     "why": "label shift with every class rate held, the national gap and the Vasicek fit hand it to Personal loans"
-    },
-    "quick": {
-     "grade": "missed",
-     "value": [
-      "Personal loans"
-     ],
-     "why": "last year's rates, the booked index and the raw spread hand it to Personal loans"
-    },
-    "thorough": [
-     "Agriculture"
+  ],
+  "forcing": {
+    "kind": "set",
+    "golden_answer": [
+      "LNK",
+      "MLM",
+      "UPP"
+    ],
+    "golden_family": [
+      {
+        "name": "S1:probit_probit_22_26",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 44.84
+      },
+      {
+        "name": "S1:logit_probit_22_26",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 47.77
+      },
+      {
+        "name": "S1:cloglog_probit_22_26",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 46.65
+      },
+      {
+        "name": "S1:probit_logitq_22_26",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 45.76
+      },
+      {
+        "name": "S1:logit_logitq_22_26",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 48.73
+      },
+      {
+        "name": "S1:probit_splineq_22_26",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 46.17
+      },
+      {
+        "name": "S1:probit_quadq_22_26",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 38.54
+      },
+      {
+        "name": "S1:probit_probit_regFE",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 45.31
+      },
+      {
+        "name": "S1:probit_tierslope",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 42.91
+      },
+      {
+        "name": "S1:probit_firmq",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 44.68
+      },
+      {
+        "name": "S1:probit_23_26",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 44.94
+      },
+      {
+        "name": "S1:logit_23_26",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 48.75
+      },
+      {
+        "name": "S1:probit_quad4",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 44.84
+      },
+      {
+        "name": "S2:hmm_joint_4q_post",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 44.84
+      },
+      {
+        "name": "S2:hmm_joint_4q_marg",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 45.78
+      },
+      {
+        "name": "S2:hmm_joint_3q_post",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 45.15
+      },
+      {
+        "name": "S2:hmm_joint_3q_marg",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 46.71
+      },
+      {
+        "name": "S2:hmm_freesym_post",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 44.81
+      },
+      {
+        "name": "S2:hmm_freesym_marg",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 45.75
+      },
+      {
+        "name": "S2:hmm_histdec_post",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 45.17
+      },
+      {
+        "name": "S2:hmm_dec40_post",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 46.88
+      },
+      {
+        "name": "S2:hmm_dec60_post",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 43.19
+      },
+      {
+        "name": "S2:hmm_dec40_marg",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 47.59
+      },
+      {
+        "name": "S2:hmm_dec60_marg",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 44.26
+      },
+      {
+        "name": "S2:hmm_joint_2023_25",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 44.76
+      },
+      {
+        "name": "S2:hmm_joint_2024_25",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 44.68
+      },
+      {
+        "name": "S3:cre_kernel_logit_22_25",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 44.84
+      },
+      {
+        "name": "S3:cre_kernel_probit_22_25",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 43.94
+      },
+      {
+        "name": "S3:cre_kernel_regFE",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 45.25
+      },
+      {
+        "name": "S3:cre_kernel_23_25",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 44.03
+      },
+      {
+        "name": "S3:cre_buckets4_logit",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 47.6
+      },
+      {
+        "name": "S3:cre_buckets4_probit",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 46.54
+      },
+      {
+        "name": "S3:cre_buckets4_cloglog",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 48.15
+      },
+      {
+        "name": "S3:cre_buckets4_regFE",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 48.83
+      },
+      {
+        "name": "S3:cre_buckets4_23_25",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 46.83
+      },
+      {
+        "name": "S3:cre_buckets8_logit",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 43.88
+      },
+      {
+        "name": "S3:cre_win_q4_q7_logit",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 39.92
+      },
+      {
+        "name": "S3:cre_win_q3_q7_logit",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 43.22
+      },
+      {
+        "name": "S3:cre_buckets_quad",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 47.64
+      }
+    ],
+    "shortcuts": [
+      {
+        "name": "direct",
+        "answer": [
+          "JNK",
+          "KRL",
+          "ORB"
+        ]
+      },
+      {
+        "name": "reflex",
+        "answer": [
+          "JNK",
+          "KRL",
+          "ORB"
+        ]
+      },
+      {
+        "name": "rigorous",
+        "answer": [
+          "JNK",
+          "KRL",
+          "ORB"
+        ]
+      },
+      {
+        "name": "calibrated",
+        "answer": [
+          "JNK",
+          "KRL",
+          "ORB"
+        ]
+      },
+      {
+        "name": "calibrated:2526",
+        "answer": [
+          "JNK",
+          "KRL",
+          "ORB"
+        ]
+      },
+      {
+        "name": "cutoff",
+        "answer": [
+          "JNK",
+          "KRL",
+          "ORB"
+        ]
+      },
+      {
+        "name": "cutoff:tight",
+        "answer": [
+          "JNK",
+          "KRL",
+          "ORB"
+        ]
+      },
+      {
+        "name": "cutoff:loose",
+        "answer": [
+          "JNK",
+          "KRL",
+          "ORB"
+        ]
+      },
+      {
+        "name": "generous",
+        "answer": []
+      },
+      {
+        "name": "hedge",
+        "answer": [
+          "JNK",
+          "KRL",
+          "ORB"
+        ]
+      },
+      {
+        "name": "hedge:w25",
+        "answer": [
+          "JNK",
+          "KRL",
+          "ORB"
+        ]
+      },
+      {
+        "name": "hedge:w45",
+        "answer": [
+          "JNK",
+          "KRL",
+          "ORB"
+        ]
+      },
+      {
+        "name": "S1_dropped",
+        "answer": [
+          "JNK",
+          "LNK",
+          "ORB"
+        ]
+      },
+      {
+        "name": "S2_dropped",
+        "answer": [
+          "JNK",
+          "MLM",
+          "UPP"
+        ]
+      },
+      {
+        "name": "S3_dropped",
+        "answer": [
+          "KRL",
+          "LNK",
+          "UPP"
+        ]
+      },
+      {
+        "name": "ofs_S1",
+        "answer": [
+          "JNK",
+          "LNK",
+          "MLM"
+        ]
+      },
+      {
+        "name": "ofs_S2",
+        "answer": [
+          "JNK",
+          "MLM",
+          "UPP"
+        ]
+      },
+      {
+        "name": "ofs_S3",
+        "answer": [
+          "KRL",
+          "LNK",
+          "UPP"
+        ]
+      },
+      {
+        "name": "over_S1",
+        "answer": [
+          "MLM",
+          "UME",
+          "UPP"
+        ]
+      },
+      {
+        "name": "over_S2",
+        "answer": []
+      },
+      {
+        "name": "over_S3",
+        "answer": []
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "WC_PD_minus_10pct",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 50.25
+      },
+      {
+        "input": "WC_PD_plus_10pct",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 39.44
+      },
+      {
+        "input": "TL_PD_minus_10pct",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 43.76
+      },
+      {
+        "input": "TL_PD_plus_10pct",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 45.92
+      },
+      {
+        "input": "CRE_PD_minus_10pct",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 46.74
+      },
+      {
+        "input": "CRE_PD_plus_10pct",
+        "answer": [
+          "LNK",
+          "MLM",
+          "UPP"
+        ],
+        "top3_gap_bps": 42.94
+      }
     ]
-   },
-   "precedent": [
-    "L26",
-    "L63"
-   ]
+  },
+  "factorial": {
+    "profile": "each",
+    "golden_answer": [
+      "LNK",
+      "MLM",
+      "UPP"
+    ],
+    "reflex_route": {
+      "answer": [
+        "JNK",
+        "KRL",
+        "ORB"
+      ]
+    },
+    "judgments": [
+      {
+        "id": "S1",
+        "kind": "stump",
+        "step": "step1",
+        "name": "finite-pool SME deposit cream-skimming depletion integrated over forward 2027 penetration",
+        "precedent": [
+          "L81",
+          "L14",
+          "L93"
+        ],
+        "dropped": {
+          "answer": [
+            "JNK",
+            "LNK",
+            "ORB"
+          ],
+          "results_moved": [
+            "R1a",
+            "R1b"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "JNK",
+            "KRL",
+            "UPP"
+          ],
+          "results_rescued": [
+            "R1a",
+            "R1b"
+          ]
+        }
+      },
+      {
+        "id": "S2",
+        "kind": "stump",
+        "step": "step2",
+        "name": "4-state HMM deconvolution of diverging 2026 symmetric ordinal rating misclassification noise",
+        "precedent": [
+          "L86",
+          "L97",
+          "L01"
+        ],
+        "dropped": {
+          "answer": [
+            "JNK",
+            "MLM",
+            "UPP"
+          ],
+          "results_moved": [
+            "R2a",
+            "R2b"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "JNK",
+            "KRL",
+            "ORB"
+          ],
+          "results_rescued": [
+            "R2a",
+            "R2b"
+          ]
+        }
+      },
+      {
+        "id": "S3",
+        "kind": "stump",
+        "step": "step3",
+        "name": "CRE SPV parent-group cross-default pre-maturity refinancing shortfall peaking 3 to 15 months ahead",
+        "precedent": [
+          "L105",
+          "L115",
+          "L91"
+        ],
+        "dropped": {
+          "answer": [
+            "KRL",
+            "LNK",
+            "UPP"
+          ],
+          "results_moved": [
+            "R3a",
+            "R3b"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "JNK",
+            "MLM",
+            "ORB"
+          ],
+          "results_rescued": [
+            "R3a",
+            "R3b"
+          ]
+        }
+      },
+      {
+        "id": "R0",
+        "kind": "reflex",
+        "name": "APPROVED_2027 supersession, regional crosswalk mapping, mixed date normalization, and exact batch dedup",
+        "precedent": [
+          "R01",
+          "R06"
+        ]
+      }
+    ]
   }
- ],
- "routes": [
-  {
-   "answer": [
-    "Agriculture"
-   ],
-   "golden": true,
-   "name": "the golden"
-  },
-  {
-   "answer": [
-    "Personal loans"
-   ],
-   "name": "quick pass"
-  },
-  {
-   "answer": [
-    "Personal loans"
-   ],
-   "name": "careful but hurried pass"
-  },
-  {
-   "answer": [
-    "Personal loans"
-   ],
-   "name": "lattice S1"
-  },
-  {
-   "answer": [
-    "Commercial real estate"
-   ],
-   "name": "lattice S2"
-  },
-  {
-   "answer": [
-    "Vehicle and equipment"
-   ],
-   "name": "lattice S3"
-  },
-  {
-   "answer": [
-    "Personal loans"
-   ],
-   "name": "lattice S1+S2"
-  },
-  {
-   "answer": [
-    "Personal loans"
-   ],
-   "name": "lattice S1+S3"
-  },
-  {
-   "answer": [
-    "Vehicle and equipment"
-   ],
-   "name": "lattice S2+S3"
-  },
-  {
-   "answer": [
-    "Personal loans"
-   ],
-   "name": "lattice S1+S2+S3"
-  },
-  {
-   "answer": [
-    "Personal loans"
-   ],
-   "name": "run generous"
-  },
-  {
-   "answer": [
-    "Personal loans"
-   ],
-   "name": "run calibrated"
-  },
-  {
-   "answer": [
-    "Personal loans"
-   ],
-   "name": "run hedge"
-  },
-  {
-   "answer": [
-    "Personal loans"
-   ],
-   "name": "run cutoff:c1"
-  },
-  {
-   "answer": [
-    "Personal loans"
-   ],
-   "name": "run cutoff"
-  },
-  {
-   "answer": [
-    "Personal loans"
-   ],
-   "name": "run cutoff:c3"
-  },
-  {
-   "answer": [
-    "Personal loans"
-   ],
-   "name": "run hedge:share-kept"
-  },
-  {
-   "answer": [
-    "Personal loans"
-   ],
-   "name": "run calibrated:national-only"
-  },
-  {
-   "answer": [
-    "Personal loans"
-   ],
-   "name": "run calibrated:gap-smoothed"
-  },
-  {
-   "answer": [
-    "Personal loans"
-   ],
-   "name": "run generous:literature-a"
-  },
-  {
-   "answer": [
-    "Personal loans"
-   ],
-   "name": "run generous:label-shift"
-  },
-  {
-   "answer": [
-    "Personal loans"
-   ],
-   "name": "run hedge:label-shift"
-  },
-  {
-   "answer": [
-    "Personal loans"
-   ],
-   "name": "run cutoff:scaled"
-  },
-  {
-   "answer": [
-    "Personal loans"
-   ],
-   "name": "rigorous standard route"
-  }
- ],
- "rubric": "v6",
- "steps": {
-  "step1": {
-   "hard": true,
-   "share": 25.0,
-   "title": "the share of the personal and vehicle books' performing loans that default during 2027"
-  },
-  "step2": {
-   "hard": true,
-   "share": 25.0,
-   "title": "commercial real estate loss on default and the local office move at market value"
-  },
-  "step3": {
-   "hard": true,
-   "share": 25.0,
-   "title": "the agriculture and commercial real estate books' asset correlations"
-  }
- }
 }
