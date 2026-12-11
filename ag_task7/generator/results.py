@@ -1,508 +1,335 @@
 #!/usr/bin/env python3
-"""Compute golden figures, 24-variant bands, Cartesian bounds, falsification, routes, and effort.json for ag_task7."""
+"""Generate ag_task7/generator/figures.json and ag_task7/generator/effort.json strictly from blind target/."""
+from __future__ import annotations
+
 import json
 import os
 import sys
-import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+TASK_DIR = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
+
 import analysis  # noqa: E402
-import core  # noqa: E402
 
 FIGURES_PATH = os.path.join(HERE, "figures.json")
 EFFORT_PATH = os.path.join(HERE, "effort.json")
 
 
-def tier_of(v: float) -> str:
-    if v >= 11500.0:
-        return "Remediation Required"
-    if v >= 9800.0:
-        return "Peer Watchlist"
-    return "Benchmark Efficient"
+def _r(val, nd=4):
+    return round(float(val), nd)
 
 
-def _tier_list(m_dict):
-    return [f"{h}: {tier_of(m_dict[h])}" for h in sorted(core.HOSPITALS)]
+def compute_all(target_dir: str | None = None):
+    target_dir = target_dir or os.path.join(TASK_DIR, "target")
+    res = analysis.solve_all(target_dir, dedup=True)
+    raw_res = analysis.solve_all(target_dir, dedup=False)
 
+    data = res["data"]
+    roster, ctrl = data["roster"], data["controls"]
+    line = data["line_chf"]
+    ranked = res["ranked"]
+    tiers = res["gold_tiers"]
+    g1, g2, g3 = res["s1_gold"], res["s2_gold"], res["s3_gold"]
 
-def compute_all():
-    data, conf = analysis.load_conformed()
-
-    # Golden blind fits on conformed target/ data
-    c1_g, p1_g, f1_g = core.fit_s1_golden(data)
-    c2_g, p2_g, f2_g = core.fit_s2_golden(data)
-    c3_g, p3_g, f3_g = core.fit_s3_golden(data)
-    gold_vals, gold_figs = core.assemble(data, c1_g, c2_g, c3_g)
-
-    # Shortcuts
-    s1_sc = core.fit_s1_shortcuts(data)
-    s2_sc = core.fit_s2_shortcuts(data)
-    s3_sc = core.fit_s3_shortcuts(data)
-
-    c1_dir, f1_dir = s1_sc["direct"]
-    c1_flt, f1_flt = s1_sc["flat_per_order"]
-    c1_ofs, f1_ofs = s1_sc["ofs_hub_flat"]
-    c1_ovr, f1_ovr = s1_sc["over"]
-
-    c2_dir, f2_dir = s2_sc["direct"]
-    c2_emp, f2_emp = s2_sc["emp_2026_mean"]
-    c2_lin, f2_lin = s2_sc["linear_occ"]
-    c2_ofs, f2_ofs = s2_sc["ofs_own_occ"]
-    c2_ovr, f2_ovr = s2_sc["over"]
-
-    c3_dir, f3_dir = s3_sc["direct"]
-    c3_raw, f3_raw = s3_sc["raw_audit_mean"]
-    c3_ofs, f3_ofs = s3_sc["ofs_naive_demean"]
-    c3_ovr, f3_ovr = s3_sc["over"]
-
-    # 24-variant battery + full Cartesian extremes
-    variants, cart = core.run_variant_battery(data, return_cartesian=True)
-    cart_figs = [f for _, f in cart]
-
-    def band_of(fid):
-        vals = [f[fid] for f in cart_figs]
-        return [float(min(vals)), float(max(vals))]
-
-    def vband_of(fid):
-        vals = [v["figs"][fid] for v in variants.values()]
-        return [float(min(vals)), float(max(vals))]
-
-    bands = {fid: band_of(fid) for fid in gold_figs}
-    vbands = {fid: vband_of(fid) for fid in gold_figs}
-
-    # Routes & lattice
-    lattice_keys = [
-        ("none", 0, 0, 0), ("S1", 1, 0, 0), ("S2", 0, 1, 0), ("S3", 0, 0, 1),
-        ("S1+S2", 1, 1, 0), ("S1+S3", 1, 0, 1), ("S2+S3", 0, 1, 1), ("S1+S2+S3", 1, 1, 1),
-    ]
-    lattice = {}
-    for lk, l1, l2, l3 in lattice_keys:
-        mv, fv = core.assemble(data, c1_flt if l1 else c1_g, c2_emp if l2 else c2_g, c3_raw if l3 else c3_g)
-        lattice[lk] = {"members": mv, "figs": fv, "tiers": {h: tier_of(mv[h]) for h in core.HOSPITALS}}
-
-    dir_m, dir_f = core.assemble(data, c1_dir, c2_dir, c3_dir)
-    rig_m, rig_f = lattice["S1+S2+S3"]["members"], lattice["S1+S2+S3"]["figs"]
-    lin2_m, lin2_f = core.assemble(data, c1_g, c2_lin, c3_g)
-    ofs1_m, ofs1_f = core.assemble(data, c1_ofs, c2_g, c3_g)
-    ofs2_m, ofs2_f = core.assemble(data, c1_g, c2_ofs, c3_g)
-    ofs3_m, ofs3_f = core.assemble(data, c1_g, c2_g, c3_ofs)
-    gen_m, gen_f = core.assemble(data, c1_ovr, c2_ovr, c3_ovr)
-
-    def _blend(a):
-        return core.assemble(
-            data,
-            {h: a * c1_g[h] + (1.0 - a) * c1_flt[h] for h in core.HOSPITALS},
-            {h: a * c2_g[h] + (1.0 - a) * c2_emp[h] for h in core.HOSPITALS},
-            {h: a * c3_g[h] + (1.0 - a) * c3_raw[h] for h in core.HOSPITALS},
-        )
-    hdg_m, hdg_f = _blend(0.35)
-
-    def f_idx(f1, f2, f3):
-        return float(np.mean([f1 / f1_g, f2 / f2_g, f3 / f3_g]))
-
-    # 6 +/-10% independent stream perturbations
-    gold_tiers = {h: tier_of(gold_vals[h]) for h in core.HOSPITALS}
-    g_ans = _tier_list(gold_vals)
-    perturbations = {}
-    pert_rows = []
-    for sname, mult in [("C1_-10", 0.9), ("C1_+10", 1.1), ("C2_-10", 0.9), ("C2_+10", 1.1), ("C3_-10", 0.9), ("C3_+10", 1.1)]:
-        a1 = {h: c1_g[h] * (mult if sname.startswith("C1") else 1.0) for h in core.HOSPITALS}
-        a2 = {h: c2_g[h] * (mult if sname.startswith("C2") else 1.0) for h in core.HOSPITALS}
-        a3 = {h: c3_g[h] * (mult if sname.startswith("C3") else 1.0) for h in core.HOSPITALS}
-        pm, pf = core.assemble(data, a1, a2, a3)
-        pt = {h: tier_of(pm[h]) for h in core.HOSPITALS}
-        flips = [h for h in core.HOSPITALS if pt[h] != gold_tiers[h]]
-        perturbations[sname] = {
-            "flips": flips, "n_flips": len(flips),
-            "sys_weighted": pf["A_system_weighted_episode_cost"],
-            "sys_spend_m": pf["A_system_total_spend_m"],
-            "members": pm,
-        }
-        pert_rows.append({"input": sname, "answer": _tier_list(pm)})
-
-    # Per-hospital detailed breakdown
-    hospitals_detail = {}
-    for h in core.HOSPITALS:
-        hp = core.HOSP_PARAMS[h]
-        xf_h = [r for r in data["transfers"] if r["orig_hosp"] == h]
-        xrate = len(xf_h) / float(data["d1_ep"][h]["n_ep"])
-        occ26_mean = float(np.mean([r["recv_occ"] for r in xf_h]))
-        alc26_mean = float(np.mean([r["alc_days"] for r in xf_h]))
-        ex27 = max(0.0, hp["recv_occ_2027"] - p2_g["thresh"])
-        alc27_hat = p2_g["a0"] + p2_g["a1"] * (ex27 ** p2_g["gamma"])
-        raw_gap = float(np.mean([r["gap"] for r in data["audits"] if r["hosp"] == h]))
-        fid = f"A_{h.replace('-', '_')}"
-        v_tot = gold_vals[h]
-        min_marg = min(abs(v_tot - 9800.0), abs(v_tot - 11500.0))
-        hospitals_detail[h] = {
-            "episodes_2027": data["d1_ep"][h]["n_ep"],
-            "raw_cmi": data["d1_ep"][h]["cmi_mean"],
-            "base_direct_cost": data["d1_ep"][h]["direct_per_raw_cmi"],
-            "orders_per_ep": [float(v) for v in data["d2_orders"][h]["orders_per_ep_obs"]],
-            "total_orders": data["d2_orders"][h]["total_orders"],
-            "c1_hub_diag": c1_g[h],
-            "xfer_count": len(xf_h),
-            "xfer_rate": xrate,
-            "recv_occ_2026_mean": occ26_mean,
-            "recv_occ_2027": hp["recv_occ_2027"],
-            "own_occ_base": hp["own_occ_base"],
-            "alc_days_2026_emp": alc26_mean,
-            "alc_days_2027_hat": alc27_hat,
-            "c2_xfer_alc": c2_g[h],
-            "raw_audit_gap": raw_gap,
-            "bipartite_alpha": p3_g["alpha_hat"][h],
-            "true_cmi_hat": data["d1_ep"][h]["cmi_mean"] - p3_g["alpha_hat"][h],
-            "c3_coding_bias": c3_g[h],
-            "true_episode_cost": v_tot,
-            "band": bands[fid],
-            "vband": vbands[fid],
-            "min_margin": min_marg,
-            "tier": gold_tiers[h],
-            "total_spend_m": v_tot * data["d1_ep"][h]["n_ep"] / 1e6,
+    networks_out = {}
+    for rk_i, h in enumerate(ranked, start=1):
+        m = roster[h]
+        c1, c2, c3 = float(g1[h]), float(g2[h]), float(g3[h])
+        tot = c1 + c2 + c3
+        tl = tiers[h]
+        networks_out[h] = {
+            "rank": rk_i,
+            "roster_id": m["roster_id"],
+            "hospital_code": h,
+            "network_name": m["network_name"],
+            "canton": m["canton"],
+            "surgical_beds": m["surgical_beds"],
+            "ep_denom": m["ep_denom"],
+            "s1_comp_c1": _r(c1, 2), "s1_band": res["s1_bands"][h],
+            "s1_trf_out_pct": _r(100.0 * res["r1"]["trf_out_share"][h], 2),
+            "s1_ortho_pct": _r(100.0 * res["r1"]["ortho_share"][h], 2),
+            "s2_mean_y": _r(res["r2"]["mean_y"][h], 4),
+            "s2_mean_w": _r(res["r2"]["mean_w"][h], 6),
+            "s2_base_c2": _r(c2, 2), "s2_band": res["s2_bands"][h],
+            "s3_surg_inc_cnt": res["r3"]["surg_cnt"][h],
+            "s3_total_inc_cnt": res["r3"]["total_inc_cnt"][h],
+            "s3_signoff_surg_cnt": res["r3"]["signoff_surg_cnt"][h],
+            "s3_surg_sum_chf": _r(res["r3"]["surg_sum_chf"][h], 4),
+            "s3_overrun_c3": _r(c3, 2), "s3_band": res["s3_bands"][h],
+            "total_episode_cost_chf": _r(tot, 2),
+            "margin_vs_30500": _r(tot - line, 2),
+            "verdict": tl,
+            "hist_direct_s1": _r(res["r1"]["direct"][h], 2),
+            "hist_rigorous_s1": _r(res["r1"]["rigorous"][h], 2),
+            "hist_ofs_s1": _r(res["r1"]["ofs"][h], 2),
+            "hist_over_s1": _r(res["r1"]["over"][h], 2),
+            "hist_direct_s2": _r(res["r2"]["direct"][h], 2),
+            "hist_rigorous_s2": _r(res["r2"]["rigorous"][h], 2),
+            "hist_ofs_s2": _r(res["r2"]["ofs"][h], 2),
+            "hist_over_s2": _r(res["r2"]["over"][h], 2),
+            "hist_direct_s3": _r(res["r3"]["direct"][h], 2),
+            "hist_rigorous_s3": _r(res["r3"]["rigorous"][h], 2),
+            "hist_ofs_s3": _r(res["r3"]["ofs"][h], 2),
+            "hist_over_s3": _r(res["r3"]["over"][h], 2),
         }
 
-    for h in core.HOSPITALS:
-        lo, hi = hospitals_detail[h]["band"]
-        assert tier_of(lo) == tier_of(hi) == gold_tiers[h], f"Straddling band on {h}: [{lo}, {hi}]"
-
-    # Explicit writeup_metrics covering every formatted prose figure so figures_check.py finds 0 absent!
-    writeup_metrics = {
-        "tier_watch_min": 9800,
-        "tier_rem_min": 11500,
-        "alc_bed_day_cad": 640,
-        "transport_cad": 820,
-        "nominal_flat_cad": 305.0,
-        "d2_total_units_thousands": round(conf["d2_total_units"] / 1000.0, 2),
-        "d2_total_units": conf["d2_total_units"],
-        "pg_xfer_rate_pct": round(hospitals_detail["PG-NORTH"]["xfer_rate"] * 100.0, 1),
-        "pg_recv_occ_2027_pct": round(hospitals_detail["PG-NORTH"]["recv_occ_2027"] * 100.0, 1),
-        "pg_recv_occ_2026_pct": round(hospitals_detail["PG-NORTH"]["recv_occ_2026_mean"] * 100.0, 1),
-        "s2_thresh_pct": round(p2_g["thresh"] * 100.0, 2),
-        "aud_lenient_lo": 0.18,
-        "aud_lenient_hi": 0.22,
-        "f2_occ_cutoff": 0.95,
-        "pet_top_pct": 30,
-        "n_variants": 24,
-        "n_perturbations": 6,
-        "pert_pct": 10,
-        "cadk_mult": 1000,
-        "n_hubs": 3,
-        "n_weeks": 52,
-        "n_hub_weeks": 156,
-        "cmi_scale": 100,
-    }
-
-    r7_subtotals = {
-        "remediation_cohort_mean": round(gold_figs["A_remediation_cohort_mean"], 0),
-        "watchlist_cohort_mean": round(gold_figs["A_watchlist_cohort_mean"], 0),
-        "system_weighted_episode_cost": round(gold_figs["A_system_weighted_episode_cost"], 0),
-        "system_total_spend_m": round(gold_figs["A_system_total_spend_m"], 1),
-    }
-
-    figures_payload = {
-        "task": "ag_task7",
-        "seed": core.SEED,
-        "conformance": conf,
-        "writeup_metrics": writeup_metrics,
-        "r1_episodes": conf["d1_rows"],
-        "r2_c1_kamloops": round(gold_figs["C1_kamloops_hub_diag_cost"], 0),
-        "r3_c2_princegeorge": round(gold_figs["C2_princegeorge_transfer_alc_cost"], 0),
-        "r4_c3_vernon": round(gold_figs["C3_vernon_coding_bias_cost"], 0),
-        "r5_fal_composite": 1.0,
-        "r6_hospital_costs": {h: round(gold_vals[h], 0) for h in core.HOSPITALS},
-        "r7_system_subtotals": r7_subtotals,
-        "r8_tier_call": g_ans,
-        "parameters": {
-            "s1_mod_costs": p1_g["mod_costs"],
-            "s1_flat_unit_cad": float(sum(r["actual_gl_cad"] for r in data["hub_weeks"]) / sum(r["total_units"] for r in data["hub_weeks"])),
-            "s2_alc_curve": p2_g,
-            "s3_alpha_hat": p3_g["alpha_hat"],
-            "s3_delta_hat": p3_g["delta_hat"],
-        },
-        "hospitals": hospitals_detail,
-        "golden": gold_figs,
-        "bands": bands,
-        "vbands": vbands,
-        "tiers": gold_tiers,
-        "min_margin_hospital": min(core.HOSPITALS, key=lambda h: hospitals_detail[h]["min_margin"]),
-        "min_margin_cad": min(hospitals_detail[h]["min_margin"] for h in core.HOSPITALS),
-        "falsification": {
-            "F1_golden_k": f1_g, "F1_flat_k": f1_flt, "F1_direct_k": f1_dir, "F1_ofs_k": f1_ofs, "F1_over_k": f1_ovr,
-            "F2_golden_d": f2_g, "F2_emp26_d": f2_emp, "F2_linear_d": f2_lin, "F2_direct_d": f2_dir, "F2_ofs_d": f2_ofs, "F2_over_d": f2_ovr,
-            "F3_golden_pt": f3_g, "F3_raw_pt": f3_raw, "F3_direct_pt": f3_dir, "F3_ofs_pt": f3_ofs, "F3_over_pt": f3_ovr,
-            "composite_golden": 1.0,
-            "composite_rigorous": f_idx(f1_flt, f2_emp, f3_raw),
-            "composite_direct": f_idx(f1_dir, f2_dir, f3_dir),
-            "composite_over": f_idx(f1_ovr, f2_ovr, f3_ovr),
-        },
-        "routes": {
-            "direct": {"members": dir_m, "figs": dir_f, "tiers": {h: tier_of(dir_m[h]) for h in core.HOSPITALS}},
-            "rigorous": {"members": rig_m, "figs": rig_f, "tiers": {h: tier_of(rig_m[h]) for h in core.HOSPITALS}},
-            "linear_occ_s2": {"members": lin2_m, "figs": lin2_f, "tiers": {h: tier_of(lin2_m[h]) for h in core.HOSPITALS}},
-            "ofs_s1": {"members": ofs1_m, "figs": ofs1_f, "tiers": {h: tier_of(ofs1_m[h]) for h in core.HOSPITALS}},
-            "ofs_s2": {"members": ofs2_m, "figs": ofs2_f, "tiers": {h: tier_of(ofs2_m[h]) for h in core.HOSPITALS}},
-            "ofs_s3": {"members": ofs3_m, "figs": ofs3_f, "tiers": {h: tier_of(ofs3_m[h]) for h in core.HOSPITALS}},
-            "generous": {"members": gen_m, "figs": gen_f, "tiers": {h: tier_of(gen_m[h]) for h in core.HOSPITALS}},
-        },
-        "lattice": lattice,
-        "variants": {k: {"vals": v["vals"], "figs": v["figs"], "tiers": {h: tier_of(v["vals"][h]) for h in core.HOSPITALS}} for k, v in variants.items()},
-        "perturbations": perturbations,
-        "figures": [
-            {
-                "id": fid,
-                "golden": round(gold_figs[fid], 1 if fid == "A_system_total_spend_m" else 0),
-                "exact": gold_figs[fid],
-                "band": bands[fid],
-            }
-            for fid in gold_figs
-        ],
-    }
-
-    with open(FIGURES_PATH, "w", encoding="utf-8") as f:
-        json.dump(figures_payload, f, indent=2)
-
-    # Exact effort.py schema matching ag_task6/effort.json!
-    def _r7(fdict):
+    def _ve(step_lbl, name, s1m, s2m, s3m):
+        nm = analysis.combine_tot(s1m, s2m, s3m)
+        td = analysis.classify_all(nm, line)
+        clr = min(abs(nm[h] - line) for h in analysis.HOSPITALS)
         return {
-            "remediation_cohort_mean": round(fdict["A_remediation_cohort_mean"], 0),
-            "watchlist_cohort_mean": round(fdict["A_watchlist_cohort_mean"], 0),
-            "system_weighted_episode_cost": round(fdict["A_system_weighted_episode_cost"], 0),
-            "system_total_spend_m": round(fdict["A_system_total_spend_m"], 1),
+            "step": step_lbl, "name": name, "tiers": td, "min_clearance": _r(clr, 2),
+            "s1": {h: _r(s1m[h], 2) for h in analysis.HOSPITALS},
+            "s2": {h: _r(s2m[h], 2) for h in analysis.HOSPITALS},
+            "s3": {h: _r(s3m[h], 2) for h in analysis.HOSPITALS},
+            "tot": {h: _r(nm[h], 2) for h in analysis.HOSPITALS},
         }
 
-    c1_b = [round(bands["C1_kamloops_hub_diag_cost"][0], 0), round(bands["C1_kamloops_hub_diag_cost"][1], 0)]
-    c2_b = [round(bands["C2_princegeorge_transfer_alc_cost"][0], 0), round(bands["C2_princegeorge_transfer_alc_cost"][1], 0)]
-    c3_b = [round(bands["C3_vernon_coding_bias_cost"][0], 0), round(bands["C3_vernon_coding_bias_cost"][1], 0)]
-    hosp_bands = {h: [round(bands[f"A_{h.replace('-', '_')}"][0], 0), round(bands[f"A_{h.replace('-', '_')}"][1], 0)] for h in core.HOSPITALS}
+    variants_out = {}
+    for vn, vm in res["r1"]["variants"].items(): variants_out[vn] = _ve("Step1", vn, vm, g2, g3)
+    for vn, vm in res["r2"]["variants"].items(): variants_out[vn] = _ve("Step2", vn, g1, vm, g3)
+    for vn, vm in res["r3"]["variants"].items(): variants_out[vn] = _ve("Step3", vn, g1, g2, vm)
+    variants_out["V_JOINT_robust"] = _ve(
+        "Joint", "V_JOINT_robust",
+        res["r1"]["variants"]["V_S1_ols_hub_proc"],
+        res["r2"]["variants"]["V_S2_iv_sym"],
+        res["r3"]["variants"]["V_S3_mad_dow_z25"],
+    )
 
-    effort_payload = {
-        "weights": {
-            "recommendation": 18,
-            "components": 20,
-            "asks": 53,
-            "instruction": 9,
+    fam_tots = [v["tot"] for v in variants_out.values()]
+    fam_spread = {h: _r(max(abs(ft[h] - res["gold_tot"][h]) for ft in fam_tots), 2) for h in analysis.HOSPITALS}
+    min_clr = min(abs(res["gold_tot"][h] - line) for h in analysis.HOSPITALS)
+
+    routes_out = {}
+    for rname, rv in res["routes"].items():
+        routes_out[rname] = {
+            "tiers": rv["tiers"],
+            "s1": {h: _r(rv["s1"][h], 2) for h in analysis.HOSPITALS},
+            "s2": {h: _r(rv["s2"][h], 2) for h in analysis.HOSPITALS},
+            "s3": {h: _r(rv["s3"][h], 2) for h in analysis.HOSPITALS},
+            "tot": {h: _r(rv["tot"][h], 2) for h in analysis.HOSPITALS},
+        }
+
+    lattice_out = {k: {"tiers": analysis.classify_all(nm, line), "tot": {h: _r(nm[h], 2) for h in analysis.HOSPITALS}} for k, nm in res["lattice"].items()}
+
+    f1, f2, f3 = res["r1"]["f1"], res["r2"]["f2"], res["r3"]["f3"]
+    _comp = lambda k: _r((f1[k] / f1["golden"] + f2[k] / f2["golden"] + f3[k] / f3["golden"]) / 3.0, 2)
+    falsification = {
+        "f1": {k: _r(v, 3) for k, v in f1.items()},
+        "f2": {k: _r(v, 3) for k, v in f2.items()},
+        "f3": {k: _r(v, 3) for k, v in f3.items()},
+        "composite": {k: _comp(k) for k in ("golden", "direct", "rigorous", "ofs", "over")},
+    }
+
+    s1_mean = sum(g1.values()) / len(analysis.HOSPITALS)
+    s2_mean = sum(g2.values()) / len(analysis.HOSPITALS)
+    s3_mean = sum(g3.values()) / len(analysis.HOSPITALS)
+
+    r1_controls = {
+        "active_networks": ctrl["active_networks"],
+        "drafts_dropped_roster": ctrl["drafts_dropped_roster"],
+        "drafts_dropped_weights": ctrl["drafts_dropped_weights"],
+        "s1_clean_rows": ctrl["s1_clean_rows"],
+        "s2_clean_rows": ctrl["s2_clean_rows"],
+        "rep_clean_rows": ctrl["rep_clean_rows"],
+        "tele_clean_rows": ctrl["tele_clean_rows"],
+        "inc_clean_rows": ctrl["inc_clean_rows"],
+    }
+    r1_quick = {
+        "active_networks": ctrl["active_networks"] + ctrl["drafts_dropped_roster"],
+        "drafts_dropped_roster": 0, "drafts_dropped_weights": 0,
+        "s1_clean_rows": ctrl["s1_raw_rows"], "s2_clean_rows": ctrl["s2_raw_rows"],
+        "rep_clean_rows": ctrl["rep_raw_rows"], "tele_clean_rows": ctrl["tele_raw_rows"], "inc_clean_rows": ctrl["inc_raw_rows"],
+    }
+
+    s1_key_g = {"ZURI-KSP": _r(g1["ZURI-KSP"], 2), "TICI-EOC": _r(g1["TICI-EOC"], 2)}
+    s2_key_g = {"GENV-HUG": _r(g2["GENV-HUG"], 2), "VAUD-CHU": _r(g2["VAUD-CHU"], 2)}
+    s3_key_g = {"BASE-UNI": _r(g3["BASE-UNI"], 2), "TICI-EOC": _r(g3["TICI-EOC"], 2)}
+
+    rem_list = [h for h in ranked if tiers[h] == "REMEDIATION_REQUIRED"]
+    comp_list = [h for h in ranked if tiers[h] == "BENCHMARK_COMPLIANT"]
+
+    def _fmt_call(tmap):
+        rm = sorted(h for h, t in tmap.items() if t == "REMEDIATION_REQUIRED")
+        cp = sorted(h for h, t in tmap.items() if t == "BENCHMARK_COMPLIANT")
+        return f"REM:{','.join(rm)}|OK:{','.join(cp)}"
+
+    call_summary_g = _fmt_call(tiers)
+
+    figures = {
+        "task": "ag_task7", "architecture": "v2",
+        "organization": "Helvetic Mutual Hospital Quality Consortium",
+        "as_of": "2026-12-31",
+        "line_chf": int(line), "reference_acuity_x_star": data["x_star_ref"], "onset_z_threshold": 2.5,
+        "overrun_ep_denom_by_network": {h: int(data["ep_denom_map"][h]) for h in analysis.HOSPITALS},
+        "ranked_networks": ranked, "call_tiers": tiers, "call_summary": call_summary_g,
+        "call_remediation": rem_list, "call_compliant": comp_list,
+        "dedup_neutral_tiers": raw_res["gold_tiers"],
+        "networks": networks_out,
+        "s1_cell_table": {k: _r(v, 4) for k, v in res["r1"]["cell_table"].items()},
+        "step1_c1_chf": {h: _r(g1[h], 2) for h in analysis.HOSPITALS},
+        "step1_mean_chf": _r(s1_mean, 2), "step1_key_chf": s1_key_g,
+        "step2_c2_chf": {h: _r(g2[h], 2) for h in analysis.HOSPITALS},
+        "step2_mean_chf": _r(s2_mean, 2), "step2_key_chf": s2_key_g,
+        "step3_c3_chf": {h: _r(g3[h], 2) for h in analysis.HOSPITALS},
+        "step3_mean_chf": _r(s3_mean, 2), "step3_key_chf": s3_key_g,
+        "consortium_mean_episode_cost_chf": _r(s1_mean + s2_mean + s3_mean, 2),
+        "remediation_mean_episode_cost_chf": _r(sum(res["gold_tot"][h] for h in rem_list) / len(rem_list), 2),
+        "compliant_mean_episode_cost_chf": _r(sum(res["gold_tot"][h] for h in comp_list) / len(comp_list), 2),
+        "step_bands": {"S1": res["s1_bands"], "S2": res["s2_bands"], "S3": res["s3_bands"]},
+        "family_spread": fam_spread, "min_clearance": _r(min_clr, 2),
+        "r1_controls": r1_controls, "controls": ctrl,
+        "n_step_variants": len(res["r1"]["variants"]) + len(res["r2"]["variants"]) + len(res["r3"]["variants"]),
+        "fitted_params": {
+            "s1": {k: (_r(v, 4) if isinstance(v, float) else v) for k, v in res["r1"]["params"].items()},
+            "s2": {k: _r(v, 4) for k, v in res["r2"]["params"].items()},
+            "s3": {k: (_r(v, 4) if isinstance(v, float) else v) for k, v in res["r3"]["params"].items()},
+        },
+        "falsification": falsification, "composite_falsification_golden": 1.00,
+        "variants": variants_out, "routes": routes_out, "lattice": lattice_out,
+        "cartesian": {"n_combos": res["cart_n"], "n_flips": res["cart_flips"], "min_margin": _r(res["cart_min_margin"], 2)},
+        "perturbations": res["perturbations"],
+        "n_flips_perturbations": sum(1 for p in res["perturbations"] if not p["same_call"]),
+    }
+
+    golden_family = [{"name": vn, "answer": vv["tiers"]} for vn, vv in variants_out.items()]
+    shortcuts = [
+        {"name": k, "answer": routes_out[k]["tiers"]}
+        for k in ("direct", "rigorous", "ofs_S1", "ofs_S2", "ofs_S3", "over_S1", "over_S2", "over_S3", "cutoff", "cutoff_pool_all", "generous", "hedge")
+    ]
+    perturb_list = [{"name": p["name"], "answer": p["answer"]} for p in res["perturbations"]]
+
+    effort = {
+        "task": "ag_task7", "rubric": "v6",
+        "steps": {
+            "step1": {"name": "Originating-hub procedure-standardized bundled complication cost C1 (CHF/episode)", "kind": "hard", "share": 25.0},
+            "step2": {"name": "De-attenuated reference-acuity baseline surgical cost C2 (CHF/episode)", "kind": "hard", "share": 25.0},
+            "step3": {"name": "Surgical-originated bottleneck overrun cost C3 (CHF/episode)", "kind": "hard", "share": 25.0},
         },
         "results": [
             {
-                "id": "R1",
-                "name": "Conformed 2026 PCHA six-table clinical/diagnostic/transfer/GL/audit mesh",
-                "graded_as": "Step-by-Step",
-                "figure": "r1_episodes",
-                "depends": [],
-                "golden": conf["d1_rows"],
-                "exact": True,
+                "id": "R1", "name": "Conformed Swiss bundled complication, surgical acuity, paired workup, and ward telemetry archives",
+                "graded_as": "Step-by-Step", "step": "prep", "figure": "r1_controls",
+                "depends": [], "independent": "hospital_network_roster_2027.xlsx and hospital_code_crosswalk.csv",
+                "golden": r1_controls, "precedent": ["R01", "R06"],
+                "passes": {"quick": r1_quick, "careful": r1_controls, "thorough": r1_controls},
+            },
+            {
+                "id": "R2", "name": "Originating-hub procedure-standardized bundled complication cost C1 (CHF/episode)",
+                "graded_as": "Step 1 (Ask 1)", "step": "step1", "figure": "step1_key_chf",
+                "depends": [], "independent": "bundled_complication_ledger_2025_2026.csv and procedure_reference_weights_2027.xlsx",
+                "golden": s1_key_g,
+                "bands": {"ZURI-KSP": res["s1_bands"]["ZURI-KSP"], "TICI-EOC": res["s1_bands"]["TICI-EOC"]},
+                "partly_share": 0.5, "precedent": ["L03", "L11", "L23"],
                 "passes": {
-                    "quick": conf["d1_rows"] - conf["d1_legacy_q1"],
-                    "careful": conf["d1_rows"],
-                    "thorough": conf["d1_rows"],
+                    "quick": {"ZURI-KSP": routes_out["direct"]["s1"]["ZURI-KSP"], "TICI-EOC": routes_out["direct"]["s1"]["TICI-EOC"]},
+                    "careful": {"ZURI-KSP": routes_out["rigorous"]["s1"]["ZURI-KSP"], "TICI-EOC": routes_out["rigorous"]["s1"]["TICI-EOC"]},
+                    "thorough": s1_key_g,
                 },
             },
             {
-                "id": "R2",
-                "name": "Kamloops Riverside Shared Diagnostic Hub Cost per Episode (C1)",
-                "graded_as": "Component 1",
-                "figure": "r2_c1_kamloops",
-                "depends": ["R1"],
-                "precedent": ["L22", "N03", "N13"],
-                "golden": figures_payload["r2_c1_kamloops"],
-                "band": c1_b,
-                "partly": [c1_b[0] - 250.0, c1_b[1] + 250.0],
+                "id": "R3", "name": "De-attenuated reference-acuity baseline surgical cost C2 (CHF/episode)",
+                "graded_as": "Step 2 (Ask 2)", "step": "step2", "figure": "step2_key_chf",
+                "depends": [], "independent": "surgical_acuity_cost_panel_2024_2026.csv and paired_acuity_workups_2025_2026.csv",
+                "golden": s2_key_g,
+                "bands": {"GENV-HUG": res["s2_bands"]["GENV-HUG"], "VAUD-CHU": res["s2_bands"]["VAUD-CHU"]},
+                "partly_share": 0.5, "precedent": ["L13", "L14", "L39"],
                 "passes": {
-                    "quick": round(dir_f["C1_kamloops_hub_diag_cost"], 0),
-                    "careful": round(rig_f["C1_kamloops_hub_diag_cost"], 0),
-                    "thorough": figures_payload["r2_c1_kamloops"],
+                    "quick": {"GENV-HUG": routes_out["direct"]["s2"]["GENV-HUG"], "VAUD-CHU": routes_out["direct"]["s2"]["VAUD-CHU"]},
+                    "careful": {"GENV-HUG": routes_out["rigorous"]["s2"]["GENV-HUG"], "VAUD-CHU": routes_out["rigorous"]["s2"]["VAUD-CHU"]},
+                    "thorough": s2_key_g,
                 },
             },
             {
-                "id": "R3",
-                "name": "Prince George Northern Transfer & Step-Down ALC Congestion Cost (C2)",
-                "graded_as": "Component 2",
-                "figure": "r3_c2_princegeorge",
-                "depends": ["R1"],
-                "precedent": ["L46", "N18", "N03"],
-                "golden": figures_payload["r3_c2_princegeorge"],
-                "band": c2_b,
-                "partly": [c2_b[0] - 250.0, c2_b[1] + 250.0],
+                "id": "R4", "name": "Surgical-originated bottleneck overrun cost C3 (CHF/episode)",
+                "graded_as": "Step 3 (Ask 3)", "step": "step3", "figure": "step3_key_chf",
+                "depends": [], "independent": "daily_ward_telemetry_2024_2026.csv, ward_overrun_incidents_2024_2026.csv, and hospital_network_roster_2027.xlsx",
+                "golden": s3_key_g,
+                "bands": {"BASE-UNI": res["s3_bands"]["BASE-UNI"], "TICI-EOC": res["s3_bands"]["TICI-EOC"]},
+                "partly_share": 0.5, "precedent": ["L21", "L17", "L82"],
                 "passes": {
-                    "quick": round(dir_f["C2_princegeorge_transfer_alc_cost"], 0),
-                    "careful": round(rig_f["C2_princegeorge_transfer_alc_cost"], 0),
-                    "thorough": figures_payload["r3_c2_princegeorge"],
+                    "quick": {"BASE-UNI": routes_out["direct"]["s3"]["BASE-UNI"], "TICI-EOC": routes_out["direct"]["s3"]["TICI-EOC"]},
+                    "careful": {"BASE-UNI": routes_out["rigorous"]["s3"]["BASE-UNI"], "TICI-EOC": routes_out["rigorous"]["s3"]["TICI-EOC"]},
+                    "thorough": s3_key_g,
                 },
             },
             {
-                "id": "R4",
-                "name": "Vernon Valley Bipartite Auditor-Adjusted Coding-Bias Cost Impact (C3)",
-                "graded_as": "Component 3",
-                "figure": "r4_c3_vernon",
-                "depends": ["R1"],
-                "precedent": ["L09", "N32", "L44"],
-                "golden": figures_payload["r4_c3_vernon"],
-                "band": c3_b,
-                "partly": [c3_b[0] - 250.0, c3_b[1] + 250.0],
-                "passes": {
-                    "quick": round(dir_f["C3_vernon_coding_bias_cost"], 0),
-                    "careful": round(rig_f["C3_vernon_coding_bias_cost"], 0),
-                    "thorough": figures_payload["r4_c3_vernon"],
-                },
+                "id": "R5", "name": "Native-unit historical falsification diagnostics F1-F3 (composite error ratio)",
+                "graded_as": "Step-by-Step", "step": "val", "figure": "composite_falsification_golden",
+                "depends": ["R2", "R3", "R4"], "independent": "",
+                "golden": 1.00, "band": [0.0, 1.80], "precedent": ["L28"],
+                "passes": {"quick": falsification["composite"]["direct"], "careful": falsification["composite"]["rigorous"], "thorough": 1.00},
             },
             {
-                "id": "R5",
-                "name": "Native-Unit 2026 Falsification Composite Index (F1-F3)",
-                "graded_as": "Step-by-Step",
-                "figure": "r5_fal_composite",
-                "depends": ["R2", "R3", "R4"],
-                "precedent": ["L28"],
-                "golden": 1.0,
-                "band": [0.0, 1.8],
-                "partly": [0.0, 3.5],
+                "id": "R6", "name": "2027 Remediation verdicts across all six active Swiss cantonal hospital networks",
+                "graded_as": "Recommendation", "step": "rec", "figure": "call_summary",
+                "depends": ["R2", "R3", "R4", "R5"], "independent": "",
+                "golden": call_summary_g, "precedent": ["L11"],
                 "passes": {
-                    "quick": round(f_idx(f1_dir, f2_dir, f3_dir), 2),
-                    "careful": round(f_idx(f1_flt, f2_emp, f3_raw), 2),
-                    "thorough": 1.0,
-                },
-            },
-            {
-                "id": "R6",
-                "name": "Seven-Hospital True 2027 Risk-Adjusted Acute Episode Costs (CAD)",
-                "graded_as": "Ask 1",
-                "figure": "r6_hospital_costs",
-                "depends": ["R2", "R3", "R4", "R5"],
-                "precedent": ["L11", "L32", "L63"],
-                "golden": figures_payload["r6_hospital_costs"],
-                "bands": hosp_bands,
-                "passes": {
-                    "quick": {h: round(dir_m[h], 0) for h in core.HOSPITALS},
-                    "careful": {h: round(rig_m[h], 0) for h in core.HOSPITALS},
-                    "thorough": figures_payload["r6_hospital_costs"],
-                },
-            },
-            {
-                "id": "R7",
-                "name": "Remediation, Watchlist, and Full-System 2027 Cost Totals",
-                "graded_as": "Ask 2",
-                "figure": "r7_system_subtotals",
-                "depends": ["R2", "R3", "R4", "R6"],
-                "precedent": ["L11", "L32", "L63"],
-                "golden": r7_subtotals,
-                "bands": {
-                    "remediation_cohort_mean": [round(bands["A_remediation_cohort_mean"][0], 0), round(bands["A_remediation_cohort_mean"][1], 0)],
-                    "watchlist_cohort_mean": [round(bands["A_watchlist_cohort_mean"][0], 0), round(bands["A_watchlist_cohort_mean"][1], 0)],
-                    "system_weighted_episode_cost": [round(bands["A_system_weighted_episode_cost"][0], 0), round(bands["A_system_weighted_episode_cost"][1], 0)],
-                    "system_total_spend_m": [round(bands["A_system_total_spend_m"][0], 1), round(bands["A_system_total_spend_m"][1], 1)],
-                },
-                "passes": {
-                    "quick": _r7(dir_f),
-                    "careful": _r7(rig_f),
-                    "thorough": r7_subtotals,
-                },
-            },
-            {
-                "id": "R8",
-                "name": "2027 BC Hospital Benchmarking Tier Decisions",
-                "graded_as": "Recommendation",
-                "figure": "r8_tier_call",
-                "depends": ["R6", "R7"],
-                "precedent": ["L11", "L32", "L63"],
-                "ordered": True,
-                "golden": g_ans,
-                "passes": {
-                    "quick": _tier_list(dir_m),
-                    "careful": _tier_list(rig_m),
-                    "thorough": g_ans,
+                    "quick": _fmt_call(routes_out["direct"]["tiers"]),
+                    "careful": _fmt_call(routes_out["rigorous"]["tiers"]),
+                    "thorough": call_summary_g,
                 },
             },
         ],
         "hints": [
-            {
-                "sentence": "Regional diagnostic hubs bill flat CAD 305 chargebacks leaving weekly GL variances driven by modality mix across MRI_3T, PET_CT, MOLECULAR_PATH, and ROUTINE_LAB in D2+D4.",
-                "rescues": ["R2"],
-            },
-            {
-                "sentence": "Inter-hospital acute-to-step-down transfers hit a nonlinear occupancy bed-block cliff above 91% receiving-site occupancy when evaluated at 2027 budgeted step-down consolidation loads in D3+D6.",
-                "rescues": ["R3"],
-            },
-            {
-                "sentence": "Travelling physician chart auditors carry opposing leniency biases anchored only via PROV-REF-PANEL on VICT-GEN and KELO-MED, requiring connected bipartite fixed effects on D5+D1.",
-                "rescues": ["R4"],
-            },
+            {"sentence": "ZURI-KSP transfers high-cost cardiac and vascular step-down discharges to TICI-EOC and VAUD-CHU while holding a skewed local ortho share, so neither discharge-hospital averages nor unstandardized staging-hub means recover true C1.", "rescues": ["R2"]},
+            {"sentence": "Pre-op clinical acuity scores carry channel-specific classical screening noise across primary-care and hospital pre-admission intakes, so OLS and FE-OLS risk-adjustment slopes understate acuity adjustment and inflate GENV-HUG in C2.", "rescues": ["R3"]},
+            {"sentence": "Ward length-of-stay overrun cascades start three days prior to discharge signoff across wards with distinct baseline scales, so signoff tickets, same-day peaks, and raw-unit deviations hide BASE-UNI surgical bottlenecks in C3.", "rescues": ["R4"]},
         ],
-        "routes": [
-            {"name": "golden", "answer": g_ans, "golden": True},
-            {"name": "S1 lost alone", "answer": _tier_list(lattice["S1"]["members"])},
-            {"name": "S2 lost alone", "answer": _tier_list(lattice["S2"]["members"])},
-            {"name": "S3 lost alone", "answer": _tier_list(lattice["S3"]["members"])},
-            {"name": "S1+S2 lost", "answer": _tier_list(lattice["S1+S2"]["members"])},
-            {"name": "S1+S3 lost", "answer": _tier_list(lattice["S1+S3"]["members"])},
-            {"name": "S2+S3 lost", "answer": _tier_list(lattice["S2+S3"]["members"])},
-            {"name": "reflex route", "answer": _tier_list(rig_m)},
-            {"name": "direct route", "answer": _tier_list(dir_m)},
-            {"name": "rigorous standard route", "answer": _tier_list(rig_m)},
-            {"name": "run_generous", "answer": _tier_list(gen_m)},
-            {"name": "run_hedge", "answer": _tier_list(hdg_m)},
-            {"name": "run_cutoff", "answer": _tier_list(dir_m)},
-            {"name": "ofs_S1_hub_flat", "answer": _tier_list(ofs1_m)},
-            {"name": "ofs_S2_own_occ", "answer": _tier_list(ofs2_m)},
-            {"name": "ofs_S3_naive_demean", "answer": _tier_list(ofs3_m)},
-            {"name": "s2_linear_occ", "answer": _tier_list(lin2_m)},
-        ],
+        "routes": [{"name": "golden", "answer": tiers, "golden": True}] + shortcuts,
         "forcing": {
-            "kind": "set",
-            "golden_answer": g_ans,
-            "golden_family": [{"name": k, "answer": _tier_list(v["vals"])} for k, v in variants.items()],
-            "shortcuts": [
-                {"name": "S1 lost alone", "answer": _tier_list(lattice["S1"]["members"])},
-                {"name": "S2 lost alone", "answer": _tier_list(lattice["S2"]["members"])},
-                {"name": "S3 lost alone", "answer": _tier_list(lattice["S3"]["members"])},
-                {"name": "reflex route", "answer": _tier_list(rig_m)},
-                {"name": "direct route", "answer": _tier_list(dir_m)},
-                {"name": "run_generous", "answer": _tier_list(gen_m)},
-                {"name": "run_hedge", "answer": _tier_list(hdg_m)},
-                {"name": "ofs_S1_hub_flat", "answer": _tier_list(ofs1_m)},
-                {"name": "ofs_S2_own_occ", "answer": _tier_list(ofs2_m)},
-                {"name": "ofs_S3_naive_demean", "answer": _tier_list(ofs3_m)},
-                {"name": "s2_linear_occ", "answer": _tier_list(lin2_m)},
-            ],
-            "perturbations": pert_rows,
+            "kind": "map", "golden_answer": tiers, "golden_family": golden_family,
+            "shortcuts": shortcuts, "perturbations": perturb_list,
+            "min_margin": _r(min_clr, 2), "cart_flips": res["cart_flips"], "cart_n": res["cart_n"], "cart_min_margin": _r(res["cart_min_margin"], 2),
         },
         "factorial": {
-            "golden_answer": g_ans,
-            "reflex_route": {"answer": _tier_list(rig_m)},
+            "golden_answer": tiers,
+            "reflex_route": {"answer": lattice_out["S1+S2+S3"]["tiers"]},
             "judgments": [
                 {
-                    "id": "S1",
-                    "name": "Regional diagnostic hub 1:1 weekly GL modality conservation",
-                    "kind": "stump",
-                    "precedent": ["L22", "N03", "N13"],
-                    "dropped": {"answer": _tier_list(lattice["S1"]["members"]), "results_moved": ["R2", "R5", "R6", "R7", "R8"]},
-                    "alone": {"answer": _tier_list(lattice["S2+S3"]["members"]), "results_rescued": ["R2"]},
+                    "id": "S1", "kind": "stump", "step": "step1",
+                    "name": "originating staging-hub procedure-standardized complication attribution (inherited_attribute_from_other_unit)",
+                    "precedent": ["L03", "L11", "L23"],
+                    "dropped": {"answer": lattice_out["S1"]["tiers"], "results_moved": ["R2"]},
+                    "alone": {"answer": lattice_out["S2+S3"]["tiers"], "results_rescued": ["R2"]},
                 },
                 {
-                    "id": "S2",
-                    "name": "Referral-graph nonlinear step-down ALC occupancy bed-block",
-                    "kind": "stump",
-                    "precedent": ["L46", "N18", "N03"],
-                    "dropped": {"answer": _tier_list(lattice["S2"]["members"]), "results_moved": ["R3", "R5", "R6", "R7", "R8"]},
-                    "alone": {"answer": _tier_list(lattice["S1+S3"]["members"]), "results_rescued": ["R3"]},
+                    "id": "S2", "kind": "stump", "step": "step2",
+                    "name": "paired-workup channel-specific pre-op acuity EIV de-attenuation (errors_in_covariate)",
+                    "precedent": ["L13", "L14", "L39"],
+                    "dropped": {"answer": lattice_out["S2"]["tiers"], "results_moved": ["R3"]},
+                    "alone": {"answer": lattice_out["S1+S3"]["tiers"], "results_rescued": ["R3"]},
                 },
                 {
-                    "id": "S3",
-                    "name": "Connected bipartite travelling-auditor EHR coding-bias fixed effects",
-                    "kind": "stump",
-                    "precedent": ["L09", "N32", "L44"],
-                    "dropped": {"answer": _tier_list(lattice["S3"]["members"]), "results_moved": ["R4", "R5", "R6", "R7", "R8"]},
-                    "alone": {"answer": _tier_list(lattice["S1+S2"]["members"]), "results_rescued": ["R4"]},
+                    "id": "S3", "kind": "stump", "step": "step3",
+                    "name": "earliest own-norm multi-ward cascade onset dating (dated_cause_by_own_metric)",
+                    "precedent": ["L21", "L17", "L82"],
+                    "dropped": {"answer": lattice_out["S3"]["tiers"], "results_moved": ["R4"]},
+                    "alone": {"answer": lattice_out["S1+S2"]["tiers"], "results_rescued": ["R4"]},
+                },
+                {
+                    "id": "R1", "kind": "reflex",
+                    "name": "deduplication, European slash dates, legacy CH-H1..H6 crosswalk, DRAFT_2026 and distractor exclusion",
+                    "precedent": ["R01", "R06"],
                 },
             ],
+        },
+        "v6_rubric": {
+            "recommendation": 15.0,
+            "independent_steps": {"step1": 25.0, "step2": 25.0, "step3": 25.0},
+            "instruction_following": 10.0,
+            "pair_estimate": 10.0,
         },
     }
 
+    with open(FIGURES_PATH, "w", encoding="utf-8") as f:
+        json.dump(figures, f, indent=2); f.write("\n")
     with open(EFFORT_PATH, "w", encoding="utf-8") as f:
-        json.dump(effort_payload, f, indent=2)
-
-    print(f"Wrote {FIGURES_PATH} and {EFFORT_PATH}.")
-    print("Golden summary:", {h: round(gold_vals[h], 0) for h in core.HOSPITALS})
-    print("Min margin:", figures_payload["min_margin_hospital"], round(figures_payload["min_margin_cad"], 1))
+        json.dump(effort, f, indent=2); f.write("\n")
+    print(f"Wrote figures.json and effort.json: rem={rem_list}, ok={comp_list}, cart_flips={res['cart_flips']}/{res['cart_n']}, pert_flips={figures['n_flips_perturbations']}.")
+    return figures, effort
 
 
 if __name__ == "__main__":

@@ -1,185 +1,130 @@
 #!/usr/bin/env python3
-"""Independent zip-only verifier for ag_task7 (reads ONLY target.zip and golden.zip; zero imports from core/analysis)."""
+"""Zero-shared-code independent verifier for ag_task7 v2 reading strictly from target.zip and golden.zip."""
+from __future__ import annotations
+
 import csv
 import datetime as dt
-import io
 import os
-import re
+import tempfile
 import zipfile
+from collections import defaultdict
+
 import numpy as np
 import openpyxl
-from scipy.optimize import least_squares
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
-TARGET_ZIP = os.path.join(TASK_DIR, "target.zip")
-GOLDEN_ZIP = os.path.join(TASK_DIR, "golden.zip")
-SUBMISSION_MD = os.path.join(TASK_DIR, "submission.md")
-
-HOSPITALS = ["VICT-GEN", "NANA-REG", "KELO-MED", "KAML-RIV", "PG-NORTH", "VERN-VAL", "COUR-BAY"]
-MODALITIES = ["MRI_3T", "PET_CT", "MOLECULAR_PATH", "ROUTINE_LAB"]
+HOSPITALS = ("ZURI-KSP", "BERN-INS", "BASE-UNI", "GENV-HUG", "VAUD-CHU", "TICI-EOC")
+PROCS = ("CARDIAC_VALVE", "ORTHO_REVISION", "VASCULAR_GRAFT")
+UNITS = ("SURGICAL_THEATRE", "PHARMACY_DISPENSING", "REHAB_DISCHARGE")
+BASE_DATE = dt.date(2024, 1, 1)
 
 
-def _pdate(s: str) -> dt.date:
+def _pd(s: str) -> dt.date:
     s = s.strip()
-    return dt.datetime.strptime(s, "%d/%m/%Y").date() if "/" in s else dt.datetime.strptime(s, "%Y-%m-%d").date()
+    if "/" in s:
+        d, m, y = s.split("/")
+        return dt.date(int(y), int(m), int(d))
+    y, m, d = s.split("-")
+    return dt.date(int(y), int(m), int(d))
 
 
-def verify():
-    with zipfile.ZipFile(TARGET_ZIP, "r") as zt:
-        # 1. Crosswalk
-        xwalk = {}
-        hosp_hub = {}
-        with io.TextIOWrapper(zt.open("hospital_code_crosswalk.csv"), encoding="utf-8") as f:
-            for r in csv.DictReader(f):
-                xwalk[r["legacy_facility_code"]] = r["hospital_id"]
-                xwalk[r["hospital_id"]] = r["hospital_id"]
-                hosp_hub[r["hospital_id"]] = r["diagnostic_hub_id"]
+def verify() -> None:
+    with tempfile.TemporaryDirectory(prefix="ver_ag7_") as tmp:
+        tdir = os.path.join(tmp, "target")
+        gdir = os.path.join(tmp, "golden")
+        with zipfile.ZipFile(os.path.join(TASK_DIR, "target.zip")) as zf:
+            zf.extractall(tdir)
+        with zipfile.ZipFile(os.path.join(TASK_DIR, "golden.zip")) as zf:
+            zf.extractall(gdir)
 
-        # 2. D6 workbook
-        wb6 = openpyxl.load_workbook(io.BytesIO(zt.read("pcha_2027_hospital_gl_and_capacity.xlsx")), data_only=True)
-        ws_b = wb6["Hospital_Budget_2027"]
-        hb = [c.value for c in next(ws_b.iter_rows(min_row=1, max_row=1))]
-        bud = {}
-        for row in ws_b.iter_rows(min_row=2, values_only=True):
-            if row[0] is None:
-                continue
-            d = dict(zip(hb, row))
-            if d["budget_status"] == "APPROVED":
-                bud[d["hospital_id"]] = d
-        assert len(bud) == 7
+        cw = {r["legacy_code"].strip(): r["canonical_hospital_code"].strip()
+              for r in csv.DictReader(open(os.path.join(tdir, "hospital_code_crosswalk.csv"), encoding="utf-8"))}
+        nm = lambda c: cw.get(c.strip(), c.strip())
 
-        ws_o = wb6["Stepdown_Daily_Occupancy_2026"]
-        ho = [c.value for c in next(ws_o.iter_rows(min_row=1, max_row=1))]
-        occ_map = {}
-        for row in ws_o.iter_rows(min_row=2, values_only=True):
-            if row[0] is None:
-                continue
-            d = dict(zip(ho, row))
-            occ_map[(d["stepdown_id"], _pdate(str(d["obs_date"])))] = float(d["daily_bed_occupancy"])
+        # Step 1
+        seen, cells = set(), defaultdict(list)
+        for r in csv.DictReader(open(os.path.join(tdir, "bundled_complication_ledger_2025_2026.csv"), encoding="utf-8")):
+            if r["episode_id"] in seen: continue
+            seen.add(r["episode_id"])
+            cells[(nm(r["staging_hub"]), r["procedure_class"].strip())].append(float(r["complication_cost_chf"]))
+        c1 = {h: float(np.mean([float(np.mean(cells[(h, p)])) for p in PROCS])) for h in HOSPITALS}
 
-        # 3. D1 inpatient episodes
-        cmi_h = {h: [] for h in HOSPITALS}
-        dir_h = {h: [] for h in HOSPITALS}
-        with io.TextIOWrapper(zt.open("inpatient_episode_abstracts_2026.csv"), encoding="utf-8") as f:
-            for r in csv.DictReader(f):
-                h = xwalk[r["facility_code"]]
-                cmi_h[h].append(float(r["coded_cmi"]))
-                dir_h[h].append(float(r["direct_inpatient_cost_cad"]))
+        # Step 2
+        seen2, m_mo, m_h, m_ch, m_w, m_y = set(), [], [], [], [], []
+        for r in csv.DictReader(open(os.path.join(tdir, "surgical_acuity_cost_panel_2024_2026.csv"), encoding="utf-8")):
+            if r["case_id"] in seen2: continue
+            seen2.add(r["case_id"])
+            m_mo.append(_pd(r["surgery_date"]).month); m_h.append(nm(r["hospital_code"]))
+            m_ch.append(r["intake_channel"].strip()); m_w.append(float(r["preop_acuity_score"])); m_y.append(float(r["surgical_episode_cost_chf"]))
+        m_mo, m_h, m_ch, m_w, m_y = np.array(m_mo), np.array(m_h, dtype=object), np.array(m_ch, dtype=object), np.array(m_w), np.array(m_y)
 
-        base_c = {h: float(np.sum(dir_h[h]) / np.sum(cmi_h[h])) for h in HOSPITALS}
-        raw_cmi = {h: float(np.mean(cmi_h[h])) for h in HOSPITALS}
-        n_ep = {h: len(cmi_h[h]) for h in HOSPITALS}
+        seenr, r_ch, r_d = set(), [], []
+        for r in csv.DictReader(open(os.path.join(tdir, "paired_acuity_workups_2025_2026.csv"), encoding="utf-8")):
+            if r["workup_pair_id"] in seenr: continue
+            seenr.add(r["workup_pair_id"])
+            r_ch.append(r["intake_channel"].strip()); r_d.append(float(r["acuity_score_a"]) - float(r["acuity_score_b"]))
+        r_ch, r_d = np.array(r_ch, dtype=object), np.array(r_d)
+        vu = {ch: float(0.5 * np.var(r_d[r_ch == ch], ddof=1)) for ch in ("PRIMARY_CARE_REFERRAL", "HOSPITAL_PREADMIT")}
 
-        # 4. D4 hub weekly GL + D2 1:1 rollup
-        d4 = []
-        by_hub = {}
-        with io.TextIOWrapper(zt.open("regional_diagnostic_hub_gl_2026.csv"), encoding="utf-8") as f:
-            for r in csv.DictReader(f):
-                mult = 1000.0 if r["currency_unit"] == "CAD_K" else 1.0
-                rec = {
-                    "hub": r["diagnostic_hub_id"],
-                    "ws": _pdate(r["week_start_date"]),
-                    "we": _pdate(r["week_end_date"]),
-                    "units": int(r["total_test_units"]),
-                    "gl": float(r["actual_hub_gl_cost"]) * mult,
-                    "q": np.zeros(4, dtype=float),
-                }
-                d4.append(rec)
-                by_hub.setdefault(rec["hub"], []).append(rec)
-        for hn in by_hub:
-            by_hub[hn].sort(key=lambda x: x["ws"])
+        X = np.column_stack([np.ones(len(m_y))] + [(m_h == h).astype(float) for h in HOSPITALS[1:]] + [np.cos(2 * np.pi * m_mo / 12.0), np.sin(2 * np.pi * m_mo / 12.0), (m_ch == "HOSPITAL_PREADMIT").astype(float)])
+        yr = m_y - X @ np.linalg.lstsq(X, m_y, rcond=None)[0]
+        wr = m_w - X @ np.linalg.lstsq(X, m_w, rcond=None)[0]
+        lam = {ch: (float(np.var(wr[m_ch == ch], ddof=1)) - vu[ch]) / float(np.var(wr[m_ch == ch], ddof=1)) for ch in ("PRIMARY_CARE_REFERRAL", "HOSPITAL_PREADMIT")}
+        xh = np.where(m_ch == "PRIMARY_CARE_REFERRAL", lam["PRIMARY_CARE_REFERRAL"] * wr, lam["HOSPITAL_PREADMIT"] * wr)
+        beta = float(np.dot(xh, yr) / np.dot(xh, xh))
+        c2 = {h: float(np.mean(m_y[m_h == h] - beta * m_w[m_h == h])) for h in HOSPITALS}
 
-        q_h = {h: np.zeros(4, dtype=float) for h in HOSPITALS}
-        mi_map = {m: i for i, m in enumerate(MODALITIES)}
-        b0 = dt.date(2026, 1, 1)
-        with io.TextIOWrapper(zt.open("shared_diagnostic_orders_2026.csv"), encoding="utf-8") as f:
-            for r in csv.DictReader(f):
-                h = xwalk[r["ordering_facility_code"]]
-                od = _pdate(r["order_date"])
-                wk = (od - b0).days // 7
-                mi = mi_map[r["modality_code"]]
-                u = int(r["test_units"])
-                q_h[h][mi] += u
-                by_hub[hosp_hub[h]][wk]["q"][mi] += u
+        # Step 3
+        h_idx, u_idx = {h: i for i, h in enumerate(HOSPITALS)}, {u: i for i, u in enumerate(UNITS)}
+        seent, tv, md = set(), {}, 0
+        for r in csv.DictReader(open(os.path.join(tdir, "daily_ward_telemetry_2024_2026.csv"), encoding="utf-8")):
+            if r["telemetry_id"] in seent: continue
+            seent.add(r["telemetry_id"])
+            do = (_pd(r["obs_date"]) - BASE_DATE).days
+            md = max(md, do)
+            tv[(do, h_idx[nm(r["hospital_code"])], u_idx[r["ward_unit"].strip()])] = float(r["ward_load_index"])
+        tele = np.zeros((md + 1, 6, 3))
+        for k, v in tv.items(): tele[k] = v
+        Z = np.zeros_like(tele)
+        for hi in range(6):
+            for ui in range(3):
+                s = tele[:, hi, ui]; med = float(np.median(s)); mad = 1.4826 * float(np.median(np.abs(s - med)))
+                Z[:, hi, ui] = (s - med) / mad
+        seeni, c3_sum = set(), {h: 0.0 for h in HOSPITALS}
+        for r in csv.DictReader(open(os.path.join(tdir, "ward_overrun_incidents_2024_2026.csv"), encoding="utf-8")):
+            if r["incident_id"] in seeni: continue
+            seeni.add(r["incident_id"])
+            h = nm(r["hospital_code"]); hi = h_idx[h]; day = (_pd(r["discharge_date"]) - BASE_DATE).days
+            chosen = None
+            for lag in range(4, -1, -1):
+                if day - lag >= 0 and np.max(Z[day - lag, hi, :]) >= 2.5:
+                    chosen = int(np.argmax(Z[day - lag, hi, :])); break
+            if chosen == 0:
+                c3_sum[h] += float(r["overrun_cost_chf"])
+        # Read active per-network denominators from roster
+        wb_ros = openpyxl.load_workbook(os.path.join(tdir, "hospital_network_roster_2027.xlsx"), data_only=True)
+        ep_den = {}
+        for row in wb_ros["Network_Roster_2027"].iter_rows(min_row=2, values_only=True):
+            if row[0] is not None and str(row[7]).strip() == "ACTIVE_2027":
+                ep_den[str(row[1]).strip()] = float(row[5])
+        c3 = {h: c3_sum[h] / ep_den[h] for h in HOSPITALS}
 
-        for rec in d4:
-            assert int(round(float(np.sum(rec["q"])))) == rec["units"], "Independent D2->D4 1:1 mismatch"
-
-        Q = np.vstack([r["q"] for r in d4])
-        y_gl = np.array([r["gl"] for r in d4])
-        sol1 = least_squares(lambda c: Q @ c - y_gl, x0=[500.0, 1000.0, 400.0, 30.0], bounds=([5, 5, 5, 1], [5000, 8000, 4000, 500]))
-        c1 = {h: float((q_h[h] / n_ep[h]) @ sol1.x) for h in HOSPITALS}
-
-        # 5. D3 transfers -> D6 occupancy -> S2 curve
-        xf_occ, xf_days = [], []
-        xf_cnt = {h: 0 for h in HOSPITALS}
-        with io.TextIOWrapper(zt.open("interhospital_transfer_chains_2026.csv"), encoding="utf-8") as f:
-            for r in csv.DictReader(f):
-                h = xwalk[r["origin_facility_code"]]
-                xf_cnt[h] += 1
-                xf_occ.append(occ_map[(r["receiving_stepdown_id"], _pdate(r["transfer_request_date"]))])
-                xf_days.append(float(r["alc_wait_days"]))
-        xf_occ = np.array(xf_occ)
-        xf_days = np.array(xf_days)
-        sol2 = least_squares(
-            lambda p: (p[1] + p[2] * np.power(np.maximum(0.0, xf_occ - p[0]), p[3])) - xf_days,
-            x0=[0.912, 0.85, 5500.0, 2.3], bounds=([0.85, 0.0, 100.0, 1.05], [0.945, 4.0, 25000.0, 3.8]),
-        )
-        th2, a0, a1, g2 = sol2.x
-        c2 = {}
-        for h in HOSPITALS:
-            occ27 = float(bud[h]["proj_2027_stepdown_occ"])
-            d27 = a0 + a1 * (max(0.0, occ27 - th2) ** g2)
-            c2[h] = (xf_cnt[h] / n_ep[h]) * (float(bud[h]["interfacility_transport_cad"]) + d27 * float(bud[h]["alc_bed_day_rate_cad"]))
-
-        # 6. D5 bipartite travelling-auditor FE -> S3
-        aud_rows = []
-        aud_set = set()
-        with io.TextIOWrapper(zt.open("travelling_auditor_chart_reviews_2026.tsv"), encoding="utf-8") as f:
-            for r in csv.DictReader(f, delimiter="\t"):
-                h = xwalk[r["facility_code"]]
-                aid = r["auditor_id"]
-                if aid != "PROV-REF-PANEL":
-                    aud_set.add(aid)
-                aud_rows.append((h, aid, float(r["coded_cmi"]) - float(r["auditor_reviewed_cmi"])))
-        aud_list = sorted(aud_set)
-        X3 = np.zeros((len(aud_rows), len(HOSPITALS) + len(aud_list)))
-        y3 = np.zeros(len(aud_rows))
-        for i, (h, aid, gap) in enumerate(aud_rows):
-            X3[i, HOSPITALS.index(h)] = 1.0
-            if aid != "PROV-REF-PANEL":
-                X3[i, len(HOSPITALS) + aud_list.index(aid)] = -1.0
-            y3[i] = gap
-        b3, *_ = np.linalg.lstsq(X3, y3, rcond=None)
-        c3 = {}
-        for idx, h in enumerate(HOSPITALS):
-            alpha = float(b3[idx])
-            c3[h] = base_c[h] * (raw_cmi[h] / (raw_cmi[h] - alpha) - 1.0)
-
-        tot = {h: base_c[h] + c1[h] + c2[h] + c3[h] for h in HOSPITALS}
-        sys_w = sum(tot[h] * n_ep[h] for h in HOSPITALS) / sum(n_ep.values())
-        sys_m = sum(tot[h] * n_ep[h] for h in HOSPITALS) / 1e6
-
-    # Check golden.zip structure & verify submission.md carries exact independent figures
-    with zipfile.ZipFile(GOLDEN_ZIP, "r") as zg:
-        names = zg.namelist()
-        assert names == ["pcha_hospital_benchmarking_model_2027.xlsx"], f"Unexpected golden.zip contents: {names}"
-        wb_g = openpyxl.load_workbook(io.BytesIO(zg.read(names[0])), data_only=False)
-        assert len(wb_g.sheetnames) == 7
-
-    with open(SUBMISSION_MD, encoding="utf-8") as f:
-        sub = f.read()
-    for h in HOSPITALS:
-        tok = f"{tot[h]:,.0f}"
-        assert tok in sub, f"Independent figure {h}={tok} not found in submission.md"
-    assert f"CAD {sys_m:.1f}M" in sub, f"Independent system spend CAD {sys_m:.1f}M not found"
-    assert f"CAD {sys_w:,.0f}" in sub, f"Independent system cost CAD {sys_w:,.0f} not found"
-
-    print(
-        f"PASS ag_task7 independent verify.py: C1_KAML={c1['KAML-RIV']:.1f}, C2_PG={c2['PG-NORTH']:.1f}, "
-        f"C3_VERN={c3['VERN-VAL']:.1f}, Sys={sys_w:.1f} CAD/ep, Spend={sys_m:.2f}M."
-    )
+        # Compare against golden workbook
+        wb = openpyxl.load_workbook(os.path.join(gdir, "hmhqc_2027_surgical_cost_benchmark.xlsx"), data_only=False)
+        ws1, ws2, ws3 = wb["01_Step1_Hub_Complications"], wb["02_Step2_Acuity_EIV"], wb["03_Step3_Ward_Overruns"]
+        tiers = {}
+        for idx in range(6):
+            h = ws1.cell(6 + idx, 2).value
+            c1_xl = np.mean([ws1.cell(6 + idx, col).value for col in (3, 4, 5)])
+            c2_xl = ws2.cell(6 + idx, 4).value - ws2["C16"].value * ws2.cell(6 + idx, 5).value
+            c3_xl = ws3.cell(6 + idx, 5).value / ws3.cell(6 + idx, 6).value
+            assert abs(c1_xl - c1[h]) < 0.15, f"C1 mismatch {h}: {c1_xl} vs {c1[h]}"
+            assert abs(c2_xl - c2[h]) < 0.25, f"C2 mismatch {h}: {c2_xl} vs {c2[h]}"
+            assert abs(c3_xl - c3[h]) < 0.15, f"C3 mismatch {h}: {c3_xl} vs {c3[h]}"
+            tot = c1[h] + c2[h] + c3[h]
+            tiers[h] = "REMEDIATION_REQUIRED" if tot >= 30500.0 else "BENCHMARK_COMPLIANT"
+        print(f"VERIFY PASS (independent zero-shared-code match from target.zip & golden.zip; verdicts={tiers}).")
 
 
 if __name__ == "__main__":

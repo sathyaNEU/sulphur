@@ -1,200 +1,218 @@
 #!/usr/bin/env python3
-"""Generate authentic BC health-authority PDFs for ag_task7/target/ via officepdf.py (LibreOffice 24.2).
+"""Generate the 3 LibreOffice-stamped PDFs for ag_task7 v2 (HMHQC Switzerland) via officepdf.build."""
+from __future__ import annotations
 
-Uses ReportLab platypus Flowables (Paragraph, Spacer, Table) as required by officepdf.build().
-Pins all statutory accounting definitions (WHAT only, zero method announcements or leak cues).
-"""
 import datetime as dt
 import os
 import sys
+from zoneinfo import ZoneInfo
 
 from reportlab.lib import colors
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-from reportlab.platypus import KeepTogether, Paragraph, Spacer, Table, TableStyle
+from reportlab.lib.units import inch
+from reportlab.platypus import Paragraph, Spacer, Table, TableStyle
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(os.path.dirname(HERE))
-sys.path.insert(0, os.path.join(ROOT, ".claude", "skills", "reduce-house-fixes", "scripts", "writers"))
+TASK_DIR = os.path.dirname(HERE)
+REPO = os.path.dirname(TASK_DIR)
+sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "reduce-house-fixes", "scripts", "writers"))
 
 import officepdf  # noqa: E402
 
-TARGET_DIR = os.path.join(os.path.dirname(HERE), "target")
-PST = dt.timezone(dt.timedelta(hours=-8))
+ZUR = ZoneInfo("Europe/Zurich")
+ORG = "Helvetic Mutual Hospital Quality Consortium"
+NAVY = colors.HexColor("#1B365D")
+SLATE = colors.HexColor("#475569")
+ICE = colors.HexColor("#EDF2F8")
+GRID = colors.HexColor("#CBD5E1")
 
 
-def _styles(compact=False):
+def _styles():
     ss = getSampleStyleSheet()
-    if compact:
-        body = ParagraphStyle("body", parent=ss["Normal"], fontName="Helvetica", fontSize=8.4, leading=10.8, spaceAfter=3.0)
-        h1 = ParagraphStyle("h1", parent=ss["Heading1"], fontName="Helvetica-Bold", fontSize=11.4, leading=13.8, spaceAfter=2.2)
-        h2 = ParagraphStyle("h2", parent=ss["Heading2"], fontName="Helvetica-Bold", fontSize=9.2, leading=11.4,
-                            spaceBefore=4.5, spaceAfter=1.8, keepWithNext=1)
-        cell = ParagraphStyle("cell", fontName="Helvetica", fontSize=7.9, leading=9.8)
-        hdr = ParagraphStyle("hdr", fontName="Helvetica-Bold", fontSize=7.9, leading=9.8)
-    else:
-        body = ParagraphStyle("body", parent=ss["Normal"], fontName="Helvetica", fontSize=9.4, leading=12.8, spaceAfter=5.0)
-        h1 = ParagraphStyle("h1", parent=ss["Heading1"], fontName="Helvetica-Bold", fontSize=12.4, leading=15.4, spaceAfter=4.0)
-        h2 = ParagraphStyle("h2", parent=ss["Heading2"], fontName="Helvetica-Bold", fontSize=10.1, leading=13.2,
-                            spaceBefore=7.5, spaceAfter=3.0, keepWithNext=1)
-        cell = ParagraphStyle("cell", fontName="Helvetica", fontSize=8.5, leading=10.5)
-        hdr = ParagraphStyle("hdr", fontName="Helvetica-Bold", fontSize=8.5, leading=10.5)
-    return body, h1, h2, cell, hdr
+    return {
+        "title": ParagraphStyle("T", parent=ss["Title"], fontName="Helvetica-Bold", fontSize=15, leading=19, textColor=NAVY, alignment=0, spaceAfter=4),
+        "sub": ParagraphStyle("S", parent=ss["Normal"], fontName="Helvetica-Oblique", fontSize=9.5, leading=13, textColor=SLATE, spaceAfter=10),
+        "h2": ParagraphStyle("H2", parent=ss["Heading2"], fontName="Helvetica-Bold", fontSize=11, leading=14, textColor=NAVY, spaceBefore=10, spaceAfter=4),
+        "body": ParagraphStyle("B", parent=ss["Normal"], fontName="Helvetica", fontSize=9.5, leading=13.5, textColor=colors.HexColor("#111827"), spaceAfter=6),
+    }
 
 
-def _grid(rows, widths, cell, hdr):
-    styled = [[Paragraph(str(c), hdr if r_i == 0 else cell) for c in r] for r_i, r in enumerate(rows)]
-    t = Table(styled, colWidths=[w * 2.83 for w in widths], repeatRows=1)
+def _tbl(headers, rows, widths):
+    # Raw-string cells with explicit TableStyle BACKGROUND/TEXTCOLOR (clean rendering under officepdf.build)
+    data = [[str(h) for h in headers]] + [[str(c) for c in r] for r in rows]
+    t = Table(data, colWidths=[w * inch for w in widths], repeatRows=1)
     t.setStyle(TableStyle([
-        ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#9AA0AB")),
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#EDF1F7")),
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("BACKGROUND", (0, 0), (-1, 0), NAVY),
+        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 0), (-1, 0), 8.5),
+        ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+        ("FONTSIZE", (0, 1), (-1, -1), 8.5),
+        ("TEXTCOLOR", (0, 1), (-1, -1), colors.HexColor("#111827")),
+        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, ICE]),
+        ("GRID", (0, 0), (-1, -1), 0.5, GRID),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("TOPPADDING", (0, 0), (-1, -1), 4),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+        ("LEFTPADDING", (0, 0), (-1, -1), 5),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 5),
     ]))
     return t
 
 
-def generate_docs():
-    os.makedirs(TARGET_DIR, exist_ok=True)
-    body, h1, h2, cell, hdr = _styles(compact=True)
+def build_all_pdfs(target_dir: str) -> None:
+    st = _styles()
 
-    # 1. Governing Benchmarking Circular: pcha_2027_benchmarking_circular.pdf
-    story1 = [
-        Paragraph("PACIFIC CASCADE HEALTH AUTHORITY | FINANCE &amp; QUALITY CIRCULAR PCHA-2027-04", h2),
-        Paragraph("2027 Acute Inpatient Cost Benchmarking Review: Accounting Basis &amp; Tier Criteria", h1),
-        Paragraph("Issued: 2027-01-20 | From: Nicole Rose, Chief Financial Officer &amp; Elizabeth Keller, VP Clinical Quality", body),
-        Spacer(1, 2.5),
-        Paragraph("1. Scope and Additive Acute Episode Cost Definition", h2),
+    # 1. Governing Standard: HMHQC_Quality_Cost_Standard_2027.pdf
+    s1 = [
+        Paragraph("HMHQC-QUAL-2027: Surgical Episode Cost Remediation Standard", st["title"]),
+        Paragraph(f"{ORG} | Statutory Contracting Governance Circular | Effective 2027 Contracting Cycle (Issued December 2026)", st["sub"]),
+        Paragraph("1.1 Scope, Population, and Remediation Threshold", st["h2"]),
         Paragraph(
-            "1.1 For the 2027 provincial acute-care benchmarking review, all seven Pacific Cascade Health Authority "
-            "acute hospitals (VICT-GEN, NANA-REG, KELO-MED, KAML-RIV, PG-NORTH, VERN-VAL, and COUR-BAY) are evaluated on "
-            "true 2027 risk-adjusted acute inpatient cost per episode in Canadian dollars (CAD/episode), covering the "
-            "APPROVED 2027 acute inpatient volume schedule in pcha_2027_hospital_gl_and_capacity.xlsx.", body),
+            "This standard governs the annual trustees' benchmarking determination prior to the 2027 cantonal contracting freeze across "
+            "all active member hospital networks listed with status ACTIVE_2027 in the consortium network roster. Preliminary schedules marked "
+            "DRAFT_2026 are superseded planning records and are excluded from 2027 contracting determinations. Historical archives close at "
+            "31 December 2026. Each active cantonal hospital network is evaluated independently in Swiss francs (CHF) per comparable surgical "
+            "episode against an inclusive benchmark threshold of CHF 30,500 per episode: networks at or above CHF 30,500 are classified "
+            "REMEDIATION_REQUIRED, and networks strictly below CHF 30,500 are classified BENCHMARK_COMPLIANT.",
+            st["body"],
+        ),
+        Paragraph("1.2 Clinical Episode Accounting Boundary", st["h2"]),
         Paragraph(
-            "1.2 Hospital discharge abstracts capture direct acute ward and surgical care costs excluding regional "
-            "shared diagnostic hub operations, inter-hospital acute-to-step-down transfer and alternate-level-of-care (ALC) "
-            "carrying costs, and provincial case-mix index (CMI) audit restatements. Under authority double-entry cost "
-            "accounting, each hospital's true 2027 risk-adjusted acute cost per episode equals the exact additive sum of "
-            "four components (without rescaling diagnostic or transfer streams by CMI): (a) Baseline Direct Inpatient Cost "
-            "per Reported CMI Unit, defined as total hospital direct inpatient cost divided by total hospital reported CMI "
-            "units; plus (b) Shared Diagnostic Hub Cost per Acute Episode reconciling actual weekly regional hub "
-            "general-ledger expenditure across ordered diagnostic modalities; plus (c) Attributed Inter-Hospital Transfer "
-            "and ALC Wait Cost per Acute Episode evaluated directly at each hospital's budgeted 2027 steady-state step-down "
-            "occupancy (proj_2027_stepdown_occ in Hospital_Budget_2027) and approved 2027 ambulance and ALC bed-day rates; "
-            "plus (d) Case-Mix Cost Adjustment equal to total direct inpatient cost per reference-benchmarked CMI unit "
-            "minus baseline direct inpatient cost per reported CMI unit, anchored to the Provincial Reference Consensus "
-            "Panel standard at Victoria General Hospital and Kelowna Medical Centre (zero reference discrepancy).", body),
-        KeepTogether([
-            Paragraph("1.3 Hospitals are classified independently against 2027 benchmarking thresholds using inclusive lower bounds:", body),
-            _grid([
-                ["2027 Benchmarking Tier", "Risk-Adjusted Acute Cost (CAD/Episode)", "Governance Action"],
-                ["Remediation Required", "CAD 11,500 or more", "Mandatory clinical and operational cost remediation plan"],
-                ["Peer Watchlist", "CAD 9,800 to under CAD 11,500", "Quarterly finance and quality variance monitoring"],
-                ["Benchmark Efficient", "Under CAD 9,800", "Retained as provincial acute efficiency reference"],
-            ], [46, 54, 70], cell, hdr),
-        ]),
-        Spacer(1, 3.0),
-        Paragraph("2. Register Conventions and Benchmarking Deliverable", h2),
+            "Benchmark determinations cover direct clinical surgical episodes, settled post-operative complications, and acute inpatient ward "
+            "overruns only. Non-clinical facility operations and administrative support services sit outside clinical episode cost accounting "
+            "and do not enter any component.",
+            st["body"],
+        ),
+        Paragraph("2. Statutory Three-Component Episode Cost Definition", st["h2"]),
         Paragraph(
-            "2.1 All valuations rely strictly on APPROVED 2027 schedule rows in pcha_2027_hospital_gl_and_capacity.xlsx "
-            "rather than superseded fall planning drafts, with pre-April 2026 legacy facility codes resolved via "
-            "hospital_code_crosswalk.csv, calendar dates normalized across clinical and financial extracts, and regional "
-            "hub ledger amounts standardized into Canadian dollars (CAD).", body),
+            "Each active network's 2027 Total Comparable Surgical Episode Cost (CHF per episode) is the exact additive sum of three mutually "
+            "exclusive statutory components computed at full precision before final classification:",
+            st["body"],
+        ),
+        _tbl(
+            ["Component", "Statutory Title", "Basis and Accounting Scope"],
+            [
+                ["C1", "Originating-Hub Bundled Complication Cost", "Expected settled post-operative complication cost per episode attributed to the patient's pre-operative staging hub across the equal one-third reference procedure mix (CARDIAC_VALVE, ORTHO_REVISION, VASCULAR_GRAFT)."],
+                ["C2", "Reference-Acuity Baseline Surgical Cost", "Expected inpatient surgical episode cost per case evaluated at the consortium reference pre-operative clinical acuity level (X* = 0.0) across the network's surgical caseload."],
+                ["C3", "Surgical-Originated Bottleneck Overrun Cost", "Cumulative 2024 to 2026 ward length-of-stay overrun cost (CHF) for incidents originating in SURGICAL_THEATRE divided by the network's active overrun episode denominator in the 2027 roster."],
+            ],
+            [0.95, 1.95, 3.7],
+        ),
+        Spacer(1, 8),
+        Paragraph("3. Trustee Filing Requirements", st["h2"]),
         Paragraph(
-            "2.2 Finance and Analytics will deliver one Excel benchmarking workbook (pcha_hospital_benchmarking_model_2027.xlsx) "
-            "reporting each hospital's four-component CAD episode cost bridge, cross-specification sensitivity range across "
-            "alternative empirical estimators, and 2027 tier classification, alongside unweighted hospital averages for the "
-            "Remediation Required and Peer Watchlist groups, full-system episode-weighted acute cost per episode across "
-            "approved 2027 episodes, total 2027 risk-adjusted acute inpatient spend (CAD millions), and explicit breakouts "
-            "for Kamloops Riverside's shared diagnostic spend per episode, Prince George Northern's post-acute transfer and "
-            "wait cost per episode, and Vernon Valley's case-mix cost adjustment per episode.", body),
+            "The benchmarking submission to the Board of Trustees consists of a linked Excel workbook presenting each active network's "
+            "2027 compliance verdict (REMEDIATION_REQUIRED or BENCHMARK_COMPLIANT), Total Comparable Surgical Episode Cost, threshold margin "
+            "against CHF 30,500, and separate schedules reconciling C1, C2, and C3 with supporting historical verification checks.",
+            st["body"],
+        ),
     ]
     officepdf.build(
-        os.path.join(TARGET_DIR, "pcha_2027_benchmarking_circular.pdf"),
-        story1,
-        title="PCHA 2027 Acute Inpatient Cost Benchmarking Circular",
-        author="Nicole Rose",
-        subject="Circular PCHA-2027-04 Acute Benchmarking Definitions",
-        created=dt.datetime(2027, 1, 19, 10, 10, 0, tzinfo=PST),
-        modified=dt.datetime(2027, 1, 20, 8, 35, 14, tzinfo=PST),
-        header="Pacific Cascade Health Authority | Circular PCHA-2027-04",
-        footer="Issued 2027-01-20 | Finance & Quality Standards Secretariat",
-        producer="LibreOffice 24.2",
+        os.path.join(target_dir, "HMHQC_Quality_Cost_Standard_2027.pdf"),
+        s1,
+        title="HMHQC Surgical Episode Cost Remediation Standard 2027",
+        author="Reto Schurch",
+        subject="HMHQC-QUAL-2027 Statutory Cost Standard",
+        footer=f"{ORG} | HMHQC-QUAL-2027",
+        created=dt.datetime(2026, 12, 16, 10, 12, 0, tzinfo=ZUR),
+        modified=dt.datetime(2026, 12, 18, 14, 42, 0, tzinfo=ZUR),
     )
 
-    # 2. Operational Clinical Systems Note: regional_clinical_systems_note.pdf
-    b2, h1_2, h2_2, _, _ = _styles(compact=False)
-    story2 = [
-        Paragraph("PACIFIC CASCADE HEALTH AUTHORITY | CLINICAL INFORMATION &amp; SHARED SERVICES", h2_2),
-        Paragraph("Regional Diagnostic Hubs, Step-Down Transfers, and Chart Audit Operations (CS-2027-02)", h1_2),
-        Paragraph("Prepared by: Dennis Wells, Director of Diagnostic &amp; Transfer Operations &amp; Douglas Jordan, Health Information Management | Date: 2027-01-16", b2),
-        Spacer(1, 3.0),
-        Paragraph("1. Shared Regional Diagnostic Hubs and Legacy Chargebacks", h2_2),
+    # 2. Operational Manual: HMHQC_Clinical_Operations_Manual_2026.pdf
+    s2 = [
+        Paragraph("HMHQC Clinical Data Feeds & Cantonal Operations Manual (2026 Edition)", st["title"]),
+        Paragraph(f"{ORG} | Clinical Informatics & Inter-Cantonal Operations Desk | As of 31 December 2026", st["sub"]),
+        Paragraph("1. Member Network Registry and Data Feed Conventions", st["h2"]),
         Paragraph(
-            "Advanced imaging and pathology services across our seven hospitals are operated by three shared regional hubs: "
-            "Vancouver Island Hub (HUB-VAN-ISL), Okanagan-Thompson Hub (HUB-OKAN-THOMP), and Northern BC Hub (HUB-NORTH-BC). "
-            "Throughout 2026, clinical requisitions posted a legacy flat internal chargeback of CAD 305 per test unit across "
-            "all four modalities (3-Tesla MRI, PET-CT, molecular pathology, and routine automated lab panels), while actual "
-            "weekly hub operating costs were recorded on regional hub general-ledger statements. Prior to the April 1, 2026 "
-            "ERP cutover, Q1 hub ledger extracts reported values in thousands of Canadian dollars (CAD_K) alongside legacy "
-            "facility codes and Canadian day/month/year dates.", b2),
-        Paragraph("2. Acute-to-Step-Down Transfers and 2027 Northern Ward Consolidation", h2_2),
+            "Six cantonal hospital networks participate in the 2027 contracting cycle: Zurich Kantonsspital Network (ZURI-KSP), "
+            "Bern Insel Regional Network (BERN-INS), Basel Universitatsklinik Network (BASE-UNI), Geneva Cantonal Hospital Network (GENV-HUG), "
+            "Vaud Lausanne Hospital Network (VAUD-CHU), and Ticino Ente Ospedaliero Network (TICI-EOC). Prior to 1 January 2025, cantonal "
+            "billing feeds exported legacy five-character registry codes (CH-H1 through CH-H6), mapped one-to-one in the hospital crosswalk; "
+            "records dated on or after 1 January 2025 carry canonical eight-character network codes. Cantonal EHR extract engines emit mixed "
+            "ISO (YYYY-MM-DD) and European (DD/MM/YYYY) date strings, and nightly batch retries occasionally emit duplicate primary record "
+            "identifiers that are counted once.",
+            st["body"],
+        ),
+        Paragraph("2. Inter-Cantonal Step-Down Transfers and Bundled Complication Settlement", st["h2"]),
         Paragraph(
-            "Acute patients cleared for sub-acute rehabilitation or convalescent placement transfer to each hospital's "
-            "designated regional step-down facility via BC inter-facility ambulance transport. When receiving step-down "
-            "bed occupancy tightens during seasonal respiratory surges or bed closures, originating acute hospitals incur "
-            "alternate-level-of-care (ALC) waiting days until placement occurs. For fiscal 2027, Northern Health has "
-            "scheduled an 18-bed transitional ward renovation and consolidation at Northern Regional Step-Down (SD-NORTH-REG), "
-            "reflected in the approved 2027 steady-state step-down occupancy schedule.", b2),
-        Paragraph("3. Provincial Chart Review Programme", h2_2),
+            "Under consortium reciprocal agreements, patients undergoing pre-operative staging and index intervention at one cantonal hub "
+            "may transfer to a partner hospital for post-operative step-down recovery and final discharge. The bundled complication "
+            "settlement ledger logs both the pre-operative staging hub and the discharging hospital alongside procedure class "
+            "(CARDIAC_VALVE, ORTHO_REVISION, VASCULAR_GRAFT) and settled CHF complication spend.",
+            st["body"],
+        ),
+        Paragraph("3. Pre-Operative Clinical Acuity Intake Channels", st["h2"]),
         Paragraph(
-            "During 2026, twelve travelling physician reviewers audited sampled inpatient abstracts across overlapping "
-            "pairs of Pacific Cascade hospitals to compare hospital-coded CMI against bedside clinical charts. In parallel, "
-            "the Provincial Reference Consensus Panel conducted consensus reference chart reviews at Victoria General "
-            "Hospital and Kelowna Medical Centre to establish the provincial CMI reference benchmark.", b2),
+            "Patients enter surgical scheduling through two intake channels: PRIMARY_CARE_REFERRAL (community referring physician "
+            "assessment) and HOSPITAL_PREADMIT (in-hospital anaesthesiology clinic assessment). Both channels record pre-operative acuity "
+            "on a common numeric scale centered around zero. During 2025 and 2026, participating clinics also logged a routine paired "
+            "pre-operative assessment panel recording duplicate pre-operative intake assessments alongside realized surgical episode cost.",
+            st["body"],
+        ),
+        Paragraph("4. Multi-Ward Operational Telemetry and Overrun Incident Logs", st["h2"]),
+        Paragraph(
+            "Each network exports daily operational load indices across three care units: SURGICAL_THEATRE (theatre utilization minutes "
+            "per slot), PHARMACY_DISPENSING (compounding queue backlog units), and REHAB_DISCHARGE (bed-turnaround readiness index). "
+            "When an inpatient stay breaches length-of-stay overrun limits, the overrun incident log records the discharge date, total "
+            "overrun cost in CHF, and the ward closing the final discharge ticket.",
+            st["body"],
+        ),
     ]
     officepdf.build(
-        os.path.join(TARGET_DIR, "regional_clinical_systems_note.pdf"),
-        story2,
-        title="PCHA Regional Clinical Systems and Shared Services Note",
-        author="Dennis Wells",
-        subject="Shared Diagnostic Hubs, Transfers, and Coding Audit Operations",
-        created=dt.datetime(2027, 1, 15, 11, 5, 0, tzinfo=PST),
-        modified=dt.datetime(2027, 1, 16, 14, 22, 40, tzinfo=PST),
-        header="Pacific Cascade Health Authority | Memo CS-2027-02",
-        footer="Clinical Information & Shared Services | 2027-01-16",
-        producer="LibreOffice 24.2",
+        os.path.join(target_dir, "HMHQC_Clinical_Operations_Manual_2026.pdf"),
+        s2,
+        title="HMHQC Clinical Data Feeds and Operations Manual 2026",
+        author="Giuseppina Isler",
+        subject="Cantonal Hospital Network Data Feeds and Operational Context",
+        footer=f"{ORG} | Clinical Operations Manual 2026",
+        created=dt.datetime(2026, 12, 31, 9, 25, 0, tzinfo=ZUR),
+        modified=dt.datetime(2026, 12, 31, 16, 10, 0, tzinfo=ZUR),
     )
 
-    # 3. Distractor PDF: volunteer_auxiliary_report_2026.pdf
-    story3 = [
-        Paragraph("PACIFIC CASCADE HEALTH AUTHORITY | VOLUNTEER &amp; AUXILIARY SERVICES", h2_2),
-        Paragraph("2026 Hospital Volunteer Auxiliary Community Impact Summary", h1_2),
-        Paragraph("Prepared by: Colton Price, Volunteer Services Coordinator &amp; Robert Benton, Community Relations Lead | Date: 2027-01-14", b2),
-        Spacer(1, 3.0),
-        Paragraph("1. Volunteer Hours and Gift-Shop Fundraising", h2_2),
+    # 3. Unlabelled Administrative Distractor PDF: hmhqc_campus_parking_review_2026.pdf
+    s3 = [
+        Paragraph("Cantonal Hospital Campus Parking & Staff Shuttle Review (Jan-Oct 2026 YTD)", st["title"]),
+        Paragraph(f"{ORG} | Campus Mobility & Facilities Desk | Issued 20 November 2026", st["sub"]),
+        Paragraph("1. Staff Parking Occupancy and Permit Utilization", st["h2"]),
         Paragraph(
-            "During calendar 2026, 684 active hospital auxiliary volunteers contributed 41,280 community service hours "
-            "across information desks, patient wayfinding, inpatient book carts, and hospital gift shops throughout the "
-            "Pacific Cascade region. Auxiliary gift shops and seasonal charity raffles raised CAD 312,400 toward lobby "
-            "seating upgrades, pediatric playroom supplies, and patient family lounge amenities.", b2),
-        Paragraph("2. 2027 Community Recruitment Priorities", h2_2),
+            "Across all six cantonal hospital campuses from January through October 2026, structured staff parking decks averaged 81.4% "
+            "weekday peak occupancy between 07:30 and 15:30 CET. Electric vehicle charging bays expanded by 42 stalls consortium-wide, with "
+            "highest utilization recorded at Zurich and Geneva decks during winter months.",
+            st["body"],
+        ),
+        _tbl(
+            ["Facility", "Structured Bays", "Avg Weekday Peak (%)", "EV Charging Stalls", "YTD Shuttle Trips"],
+            [
+                ["Zurich Deck", "1,420", "86.2%", "64", "15,380"],
+                ["Bern Site", "1,180", "82.5%", "48", "11,840"],
+                ["Basel Park", "980", "80.1%", "44", "10,730"],
+                ["Geneva Hub", "1,110", "84.0%", "56", "13,030"],
+                ["Lausanne Lot", "1,040", "79.4%", "42", "10,940"],
+                ["Ticino Annex", "760", "76.2%", "32", "7,900"],
+            ],
+            [1.55, 1.15, 1.45, 1.25, 1.2],
+        ),
+        Spacer(1, 8),
+        Paragraph("2. Winter Gate Servicing and Shuttle Fleet Contracts", st["h2"]),
         Paragraph(
-            "Auxiliary chapters will launch weekend student orientation sessions across Vancouver Island and Okanagan "
-            "campuses in spring 2027 to expand outpatient clinic greeting coverage.", b2),
+            "Barrier-gate replacement and winter snow-clearance subcontract renewals are managed under municipal campus transport budgets "
+            "and scheduled for vendor review in Q1 2027.",
+            st["body"],
+        ),
     ]
     officepdf.build(
-        os.path.join(TARGET_DIR, "volunteer_auxiliary_report_2026.pdf"),
-        story3,
-        title="PCHA 2026 Hospital Volunteer Auxiliary Report",
-        author="Colton Price",
-        subject="2026 Volunteer Hours and Auxiliary Fundraising",
-        created=dt.datetime(2027, 1, 12, 9, 40, 0, tzinfo=PST),
-        modified=dt.datetime(2027, 1, 14, 15, 18, 10, tzinfo=PST),
-        header="Pacific Cascade Health Authority | Volunteer Services",
-        footer="Community Impact Summary | 2027-01-14",
-        producer="LibreOffice 24.2",
+        os.path.join(target_dir, "hmhqc_campus_parking_review_2026.pdf"),
+        s3,
+        title="HMHQC Campus Parking and Staff Shuttle Review Jan-Oct 2026 YTD",
+        author="Hanna Stauffer",
+        subject="Campus Transport and Staff Mobility Summary",
+        footer=f"{ORG} | Campus Mobility Review (Nov 2026)",
+        created=dt.datetime(2026, 11, 20, 11, 5, 0, tzinfo=ZUR),
+        modified=dt.datetime(2026, 11, 20, 15, 22, 0, tzinfo=ZUR),
     )
-    print("Generated 3 ag_task7 PDFs via officepdf.py.")
 
 
 if __name__ == "__main__":
-    generate_docs()
+    build_all_pdfs(os.path.join(TASK_DIR, "target"))
+    print("Built 3 PDFs for ag_task7.")
