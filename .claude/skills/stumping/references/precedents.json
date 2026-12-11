@@ -2480,6 +2480,22 @@
       "move": "per-fleet censored two-component Weibull resolution-time modeling (cross-checked with Aalen-Johansen and Gamma) treating an explicitly expiring competing exit (OEM_LEASE_SWAP) and archive-freeze spells (OPEN_AT_FREEZE) as independent right-censoring even when all 21 baseline covariate tests are balanced and pooled duration quartiles cancel (landed exact call and 5/7 fleets inside band)",
       "source": "task6/runs/arch11_round1_run1.md (arch 11 platform response 1 pasted 2026-12-10)",
       "quote": "Swap was treated as temporary diversion/censoring removed on 1 January 2027, and freeze as censored at elapsed duration... For each fleet I fitted a two-component Weibull resolution-time mixture... TOR-01/TRS-07/VCE-03 have slow heavy resolution relative to line while BLQ/GOA/MXP/VRN are fast... simple Aalen-Johansen was retained as a nonparametric check... TOR-01 26.099921%, VCE-03 39.633636%, GOA-05 41.196202%."
+    },
+    {
+      "id": "R140",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "per-sector appraisal smoothing fitted on the national appraisal and transaction pair (partial adjustment with a scale term, NLS on relative error) and the local appraisal index de-smoothed at it, when the pack ships a national pair beside a local appraisal-only index (landed the commercial loss in band)",
+      "source": "task34/runs/run1.md (architecture 3 platform Response 1, 2026-12-11)",
+      "quote": "The national subscriptions pair appraisal-based and transaction/sale-price indices by sector, which identify appraisal smoothing."
+    },
+    {
+      "id": "R141",
+      "kind": "reflex",
+      "class": "uncertainty",
+      "move": "one-factor asset correlation by binomial-mixture maximum likelihood on the annual default counts (quadrature, p held at the long-run rate), with a moment check net of binomial variance, when a small book's default record ships loans and defaults per year (landed both correlations in band)",
+      "source": "task34/runs/run1.md (architecture 3 platform Response 1, 2026-12-11)",
+      "quote": "estimated from each book's own annual record by maximum likelihood in the one-factor convention, not by a Basel formula or a variance plug-in."
     }
   ]
 }

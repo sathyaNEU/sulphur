@@ -1,11 +1,11 @@
 {
   "task": "task34",
-  "status": "READY",
+  "status": "DESIGN",
   "domain": "banking-credit-financial-risk",
   "subdomain": "stress-testing-capital",
   "objective": "forecasting",
-  "stage": 5,
-  "stage_name": "ready",
+  "stage": 2,
+  "stage_name": "design",
   "updated": "2026-12-11",
   "doctrine": "throughout",
   "data_route": "simulated process (dataset-generation section 2): the generator simulates Larkspur Prairie Credit Union's consumer early-warning panel, collateral tape, regional and national property indices, provincial farmland series and annual default record from core.py's world functions (world_triggers, world_values, world_collateral, world_record)",
@@ -151,7 +151,7 @@
       "event": "READY (architecture 3): leak reader clean; determinism judge pass 1 DETERMINISTIC, FIX_NOW applied in the blocks (two admitted rivals banded, three wordings, two pinned readings carried); call Agriculture 0.602 over Vehicle and equipment 0.515"
     }
   ],
-  "resume": "author: rewrite prompt.txt for voice (voice-check.py task34 --rewrite; the 'which' quota WARN), rule on the forced heart BLOCK, upload prompt.txt with target.zip, generate Response 1, then /triage-runs task34",
+  "resume": "/build task34 from 2: re-root (architecture 4) on the author's word; keep step 1's transport test, replace steps 2 and 3 with moves beyond R140 and R141",
   "precut": {
     "exit": 0,
     "date": "2026-12-11",
@@ -217,6 +217,34 @@
           "event": "run 1 pasted by the author and saved; it filed the golden's set, so the bar fails; triage REDESIGN (runs/arch2_triage.md); reflexes R134 to R136 added to precedents.json"
         }
       ]
+    },
+    "single_response": true,
+    "arch3": {
+      "run1": {
+        "saved": "runs/run1.md",
+        "date": "2026-12-11",
+        "cut": "6051880",
+        "call": "Personal loans (0.977 against Agriculture 0.590)",
+        "score": "not given by the platform; in-house estimates 47.5 (triage, v6 shape) and 0.58 (audit, band widened on F4)",
+        "counterfactual": 60.0,
+        "steps": {
+          "1": "missed (history logit 3.25 / 1.71)",
+          "2": "made (CRE loss 8.91 in band; office -34.24 on a levels de-smoothing the band should hold)",
+          "3": "made (binomial-mixture MLE 2.571 / 4.161)"
+        }
+      },
+      "history": [
+        {
+          "date": "2026-12-11",
+          "event": "Response 1 pasted by the author and saved; it files Personal loans, the call missed"
+        },
+        {
+          "date": "2026-12-11",
+          "event": "triage REDESIGN (one hard step missed, counterfactual 60; S2 and S3 made unprompted, reflexes R140 and R141); holistic audit failed as too easy (Run 1 0.58, score 2); stump answer written for step 1, stump gate PASS"
+        }
+      ],
+      "triage": "runs/triage.md",
+      "verdict": "REDESIGN"
     }
   },
   "leak_reread": {
@@ -282,5 +310,21 @@
     "verify": "0 FAIL",
     "target_zip_md5": "709a562aa4bfd0cef35de18a6f54f463",
     "golden_zip_md5": "9e535363e190bb1bd8db921baed7cef2"
+  },
+  "holistic": {
+    "date": "2026-12-11",
+    "architecture": 3,
+    "report": "runs/holistic_check_v6.md",
+    "verdict": "FAIL (too easy)",
+    "score": 2,
+    "run1": 0.58,
+    "must_fix": [
+      "blocking: a second hard step a careful run loses (stump-architect)",
+      "office move band to hold the levels de-smoothing (-34.7 to -31.8)",
+      "CRE loss band upper edge 9.9",
+      "drop the Vehicle second interval (the back-test rejects the 5.99 path)",
+      "box: correlation with p held at the long-run rate; calendar-day appraisal dating"
+    ],
+    "disagreement": "the triage scores Run 1 47.5 on the author's bands and 60 counterfactual; the audit widens F4 itself and scores 0.58; both find one hard step missed and route to a redesign"
   }
 }

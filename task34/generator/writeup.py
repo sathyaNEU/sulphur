@@ -74,6 +74,16 @@ def main():
       "books' annual default rates; with the 2026 trigger counts, the collateral at market value and the "
       "correlations net of counting noise, Agriculture earns the most in 2027 per dollar of credit capital.\n")
 
+    sb = os.path.join(HERE, "stump_block.md")
+    if os.path.exists(sb):
+        # the Valid Stump answer (triage-runs), every quote checked against the saved response
+        blk = open(sb).read().strip()
+        run = " ".join(open(os.path.join(TASK, "runs", "run1.md")).read().split())
+        for q in __import__("re").findall(r'"([^"]+)"', blk):
+            assert q in run, q
+        w("## How is each model stumped?\n")
+        w(blk + "\n")
+
     w("## Supplementary Questions\n")
     w("### %s" % "growth_allowance_2027.xlsx")
     w("Opens on the allocation (the book that takes the allowance and each book's return with its inputs), then the "
