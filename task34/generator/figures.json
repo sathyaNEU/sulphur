@@ -6,6 +6,23 @@
  "F5": "2.58",
  "F6": "4.06",
  "agr severity": "6.07",
+ "appraisal basis": {
+  "agricultural": "6.01",
+  "figure": "8.87",
+  "forms": {
+   "averaged transaction index": "8.39",
+   "each sector's own": "8.82",
+   "from 2010": "8.82",
+   "from 2014": "8.88",
+   "from 2018": "8.90",
+   "golden": "8.87",
+   "with an intercept": "9.04"
+  },
+  "range": [
+   "8.39",
+   "9.04"
+  ]
+ },
  "balances": {
   "Agriculture": [
    853,
@@ -31,7 +48,7 @@
  "bands": {
   "F1": [
    "6.55",
-   "7.28"
+   "7.46"
   ],
   "F2": [
    "1.43",
@@ -39,7 +56,7 @@
   ],
   "F3": [
    "7.83",
-   "8.45"
+   "9.04"
   ],
   "F4": [
    "-33.7",
@@ -53,6 +70,15 @@
    "3.70",
    "4.23"
   ]
+ },
+ "bands also": {
+  "F2": {
+   "band": [
+    "2.15",
+    "2.31"
+   ],
+   "where": "the payment-deferral trigger's class rates are freed as well"
+  }
  },
  "call": "Agriculture",
  "call code": "AGR",
@@ -226,6 +252,23 @@
    "4.23"
   ]
  },
+ "farmland pooled": {
+  "F": "476.1",
+  "agricultural loss pct": "6.46",
+  "call": "Commercial real estate",
+  "commercial loss pct": "7.46",
+  "df": [
+   1,
+   234
+  ],
+  "returns": {
+   "Agriculture": "0.536",
+   "Commercial real estate": "0.598",
+   "Personal loans": "0.360",
+   "Residential mortgages": "0.339",
+   "Vehicle and equipment": "0.515"
+  }
+ },
  "filed costs pct": {
   "agricultural sale": "5",
   "commercial sale": "6",
@@ -338,6 +381,21 @@
  "margin": {
   "family nearest gap": "0.046",
   "golden gap": "0.087",
+  "grid calls": [
+   "Agriculture"
+  ],
+  "grid forms": [
+   18,
+   20,
+   12
+  ],
+  "grid nearest at": [
+   "consumer family 4",
+   "market basis with an intercept",
+   "correlation family 10"
+  ],
+  "grid nearest gap": "0.022",
+  "grid size": 4320,
   "runner-up": "Vehicle and equipment"
  },
  "out of time 2025": {
@@ -357,7 +415,7 @@
   },
   {
    "call": "Agriculture",
-   "input": "F1 at its band's high edge (7.28 per cent)"
+   "input": "F1 at its band's high edge (7.46 per cent)"
   },
   {
    "call": "Agriculture",
@@ -373,7 +431,7 @@
   },
   {
    "call": "Agriculture",
-   "input": "F3 at its band's high edge (8.45 per cent)"
+   "input": "F3 at its band's high edge (9.04 per cent)"
   },
   {
    "call": "Agriculture",
@@ -390,6 +448,14 @@
   {
    "call": "Agriculture",
    "input": "F6 at its band's high edge (4.23 per cent)"
+  },
+  {
+   "call": "Agriculture",
+   "input": "F2 at its accepted interval's low edge (2.15 per cent)"
+  },
+  {
+   "call": "Agriculture",
+   "input": "F2 at its accepted interval's high edge (2.31 per cent)"
   }
  ],
  "returns": {
@@ -540,7 +606,7 @@
    "Agriculture": "0.596",
    "Commercial real estate": "0.515",
    "Personal loans": "0.279",
-   "Residential mortgages": "0.285",
+   "Residential mortgages": "0.015",
    "Vehicle and equipment": "0.475"
   },
   "family 2": {
@@ -827,11 +893,13 @@
   "F3": {
    "appraisals from 2023 at face": "6.07",
    "booked appraisal index": "6.08",
+   "farmland pooled with the commercial pairs": "7.46",
    "literature constant": "6.61",
    "national gap carried": "6.78",
    "national gap, four-quarter mean": "6.45",
    "national transaction index": "6.00",
-   "textbook reverse filter": "13.00"
+   "textbook reverse filter": "13.00",
+   "textbook reverse filter, pooled": "13.87"
   },
   "F4": {
    "booked appraisal index": "-22.2",
@@ -839,7 +907,8 @@
    "national gap carried": "-27.6",
    "national gap, four-quarter mean": "-25.5",
    "national transaction index": "-16.3",
-   "textbook reverse filter": "-41.9"
+   "textbook reverse filter": "-41.9",
+   "textbook reverse filter, pooled": "-43.4"
   },
   "F5": {
    "Vasicek fit to the rates": "5.58",
@@ -888,25 +957,105 @@
    ]
   }
  },
+ "selection more": {
+  "PER": {
+   "figure": "6.88",
+   "freed": [
+    "dishonoured payment",
+    "payment deferral request"
+   ],
+   "range": [
+    "6.88",
+    "7.46"
+   ],
+   "second gains": {
+    "delinquent elsewhere on the bureau": "3.98",
+    "over limit": "0.01",
+    "payment deferral request": "8.80"
+   }
+  },
+  "VEH": {
+   "figure": "2.22",
+   "freed": [
+    "dishonoured payment",
+    "payment deferral request"
+   ],
+   "range": [
+    "2.16",
+    "2.31"
+   ],
+   "second gains": {
+    "delinquent elsewhere on the bureau": "1.01",
+    "over limit": "7.21",
+    "payment deferral request": "11.05"
+   }
+  }
+ },
  "selection placebo": {
   "PER": {
    "criterion": 0,
    "five per cent": 5,
    "largest gain": "12.3",
+   "largest second gain": "7.33",
    "years": 10
   },
   "VEH": {
    "criterion": 0,
    "five per cent": 2,
    "largest gain": "8.1",
+   "largest second gain": "4.98",
    "years": 10
   }
  },
  "smoothing a": {
   "commercial": "0.128",
+  "commercial from 2012": "0.129",
   "commercial textbook": "0.068",
+  "commercial textbook pooled": "0.063",
   "farmland": "0.215",
-  "farmland textbook": "0.123"
+  "farmland textbook": "0.123",
+  "four pairs pooled from 2012": "0.158"
+ },
+ "smoothing with an intercept": {
+  "agricultural loss pct": "6.12",
+  "commercial loss pct": "8.34",
+  "commercial share": "0.124",
+  "farmland share": "0.195",
+  "office move pct": "-33.1"
+ },
+ "tape margins": {
+  "both": {
+   "call": "Agriculture",
+   "returns": {
+    "Agriculture": "1.743",
+    "Commercial real estate": "1.679",
+    "Personal loans": "0.360",
+    "Residential mortgages": "0.339",
+    "Vehicle and equipment": "0.515"
+   }
+  },
+  "commercial alone": {
+   "call": "Commercial real estate",
+   "returns": {
+    "Agriculture": "0.602",
+    "Commercial real estate": "1.679",
+    "Personal loans": "0.360",
+    "Residential mortgages": "0.339",
+    "Vehicle and equipment": "0.515"
+   }
+  },
+  "gross yield pct": {
+   "Agriculture": "5.04",
+   "Commercial real estate": "5.34"
+  },
+  "margin pct": {
+   "Agriculture": "0.359",
+   "Commercial real estate": "0.716"
+  },
+  "tape rate pct": {
+   "Agriculture": "5.23",
+   "Commercial real estate": "5.75"
+  }
  },
  "variational default prior pct": {
   "AGR": "2.89",

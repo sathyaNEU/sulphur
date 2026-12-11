@@ -1,15 +1,15 @@
 {
   "task": "task34",
-  "status": "BUILD",
+  "status": "READY",
   "domain": "banking-credit-financial-risk",
   "subdomain": "stress-testing-capital",
   "objective": "forecasting",
-  "stage": 3,
-  "stage_name": "build",
+  "stage": 5,
+  "stage_name": "ready",
   "updated": "2026-12-11",
   "doctrine": "throughout",
   "data_route": "simulated process (dataset-generation section 2): the generator simulates Larkspur Prairie Credit Union's consumer early-warning panel, collateral tape, regional and national property indices, provincial farmland series and annual default record from core.py's world functions (world_triggers, world_values, world_collateral, world_record)",
-  "call": "Give the 2027 growth allowance to the Agriculture book: 2027 return after expected credit losses per dollar of credit capital Agriculture 0.601, Vehicle and equipment 0.515, Commercial real estate 0.512, Personal 0.360, Residential 0.339 (core.py seed 2731; recomputed on the cut pack)",
+  "call": "Give the 2027 growth allowance to the Agriculture book: return per dollar of credit capital Agriculture 0.602, Vehicle and equipment 0.515, Commercial real estate 0.511, Personal loans 0.360, Residential mortgages 0.339 (core.py seed 2731; recomputed on the cut pack)",
   "chain": "R1 each book's long-run default rate 1990-2026 (assembly, not graded); R2 the personal and vehicle books' 2027 default rates (step 1, hard, S1: the 2026 distress share from the trigger patterns, the triggers whose class rates did not carry freed on the 2026 counts by the information criterion, F1 6.75, F2 1.53 per cent); R3 and R4 commercial real estate loss on default at market value and the local office move since 2022Q4 (step 2, hard, S2: appraisal smoothing identified on the national pair, F3 8.20 per cent, F4 -32.8 per cent); R5 the agriculture and CRE asset correlations (step 3, hard, S3: binomial-mixture fit to the default counts, F5 2.58, F6 4.06 per cent); R6 each book's return (combine, not graded); R7 the book picked",
   "architecture": 3,
   "loops": 0,
@@ -145,9 +145,13 @@
     {
       "date": "2026-12-11",
       "event": "stage 3 on the architect's one-process core: pack rebuilt (panel 159,894 rows, tape 637 and 853), figures recomputed (call Agriculture; F1 6.75, F2 1.53, F3 8.21, F4 -32.8, F5 2.58, F6 4.06), checks.py 70 checks 0 FAIL, verify.py 0 FAIL; the Auto to Vehicle and equipment rename moved out of the trigger panel into the default record only (a reader taking the new name alone filed F2 at 1.42 against its band of 1.43 to 1.57; checks R2b and R2b2); P3 matched loan for loan on the balance"
+    },
+    {
+      "date": "2026-12-11",
+      "event": "READY (architecture 3): leak reader clean; determinism judge pass 1 DETERMINISTIC, FIX_NOW applied in the blocks (two admitted rivals banded, three wordings, two pinned readings carried); call Agriculture 0.602 over Vehicle and equipment 0.515"
     }
   ],
-  "resume": "/build task34 from 3 (gates.py task34 --full, then stage 4: leak reader and determinism judge together)",
+  "resume": "author: rewrite prompt.txt for voice (voice-check.py task34 --rewrite; the 'which' quota WARN), rule on the forced heart BLOCK, upload prompt.txt with target.zip, generate Response 1, then /triage-runs task34",
   "precut": {
     "exit": 0,
     "date": "2026-12-11",
@@ -215,7 +219,14 @@
       ]
     }
   },
-  "judge": {
+  "leak_reread": {
+    "after": "prompt rewrite",
+    "verdict": "clean",
+    "notes": "six answers none; policy stump-term overlap and metadata vocabulary ruled harmless"
+  },
+  "call_correction": "the READY commits 8d209d3 and e6aafa9 summarised the call as Eastern district and Agri services; the golden's set was Eastern district, Agri services and Online personal (figures.json call), as run 1 filed",
+  "guard_note": "guard.py check BLOCK ban.pairing against task39 (drawn 2026-12-11 by another session): task34 has held banking-credit-financial-risk/forecasting since architecture 1 (2026-12-09); the re-root keeps the client domain and analysis type, so the pairing predates task39 and the card is registered with --force",
+  "judge_arch2": {
     "pass": 6,
     "verdict": "DETERMINISTIC",
     "disposition": "FIX_NOW (applied)",
@@ -227,11 +238,49 @@
       "margin: Online 3.67 against 3.44, 0.23 over twice its variants' spread (0.16)"
     ]
   },
-  "leak_reread": {
-    "after": "prompt rewrite",
-    "verdict": "clean",
-    "notes": "six answers none; policy stump-term overlap and metadata vocabulary ruled harmless"
+  "judge": {
+    "architecture": 3,
+    "pass": 1,
+    "date": "2026-12-11",
+    "verdict": "DETERMINISTIC",
+    "disposition": "FIX_NOW (applied, blocks only; no graded figure, prompt or pack moved, so no second pass)",
+    "report": "determinism_check_report.md",
+    "findings": [
+      "the payment-deferral trigger freed after the dishonoured payment admitted: F1 band to 7.46, F2 second accepted interval 2.15 to 2.31 (checks.py SF11c)",
+      "each appraisal on the appraisal-based index at its date admitted: F3 band to 9.04 (SF13)",
+      "three hurried-figure wordings: the rates fit's rule, the reverse filter's averaged and pooled shares, the nearest approach restated on results.py's grid (4,320 combinations, all Agriculture, nearest 0.022; R7b)",
+      "farmland pooled (F 476.1, SF15) and tape-rate margins (framework 4.12, SF16) carried in the blocks"
+    ],
+    "grid": {
+      "judge": "336 variants, all Agriculture, nearest 0.035",
+      "results.py": "4,320 combinations, all Agriculture, nearest 0.022"
+    }
   },
-  "call_correction": "the READY commits 8d209d3 and e6aafa9 summarised the call as Eastern district and Agri services; the golden's set was Eastern district, Agri services and Online personal (figures.json call), as run 1 filed",
-  "guard_note": "guard.py check BLOCK ban.pairing against task39 (drawn 2026-12-11 by another session): task34 has held banking-credit-financial-risk/forecasting since architecture 1 (2026-12-09); the re-root keeps the client domain and analysis type, so the pairing predates task39 and the card is registered with --force"
+  "leak": {
+    "architecture": 3,
+    "date": "2026-12-11",
+    "verdict": "clean",
+    "report": "leak_check_report.md",
+    "notes": "the reader answered none to all six questions; leak.py's two REVIEW lines harmless; desk-review and superseded rows hygiene (R2a, R2c)"
+  },
+  "effort": {
+    "date": "2026-12-11",
+    "level": 5,
+    "careful_but_hurried": 10.0,
+    "one_hard_lost": 60,
+    "two_hard_lost": 35,
+    "largest_hint": "rescues 1 of 7",
+    "shortcuts": "23 shortcuts, 3 distinct wrong answers",
+    "family": "12 variants agree",
+    "perturbations": "12 hold"
+  },
+  "gates": {
+    "date": "2026-12-11",
+    "full": "15 gates, 1 FAIL (heart, forced BLOCK: ban.answer_shape against task6 v12, ban.pairing against task39; the author's override), 2 WARN (voice 'which' quota 32 per cent; leak REVIEW, ruled)",
+    "final_cut": "12 gates, the same FAIL and WARNs",
+    "checks": "77 rows, 0 FAIL",
+    "verify": "0 FAIL",
+    "target_zip_md5": "709a562aa4bfd0cef35de18a6f54f463",
+    "golden_zip_md5": "9e535363e190bb1bd8db921baed7cef2"
+  }
 }

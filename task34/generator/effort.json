@@ -226,7 +226,7 @@
     "answer": [
      "Agriculture"
     ],
-    "input": "F1 at its band's high edge (7.28 per cent)"
+    "input": "F1 at its band's high edge (7.46 per cent)"
    },
    {
     "answer": [
@@ -250,7 +250,7 @@
     "answer": [
      "Agriculture"
     ],
-    "input": "F3 at its band's high edge (8.45 per cent)"
+    "input": "F3 at its band's high edge (9.04 per cent)"
    },
    {
     "answer": [
@@ -275,6 +275,18 @@
      "Agriculture"
     ],
     "input": "F6 at its band's high edge (4.23 per cent)"
+   },
+   {
+    "answer": [
+     "Agriculture"
+    ],
+    "input": "F2 at its accepted interval's low edge (2.15 per cent)"
+   },
+   {
+    "answer": [
+     "Agriculture"
+    ],
+    "input": "F2 at its accepted interval's high edge (2.31 per cent)"
    }
   ],
   "shortcuts": [
@@ -489,7 +501,7 @@
    "bands": {
     "Personal loans": [
      6.55,
-     7.28
+     7.46
     ],
     "Vehicle and equipment": [
      1.43,
@@ -529,7 +541,7 @@
   {
    "band": [
     7.83,
-    8.45
+    9.04
    ],
    "depends": [],
    "figure": "effort R3",
@@ -628,8 +640,8 @@
      0.507
     ],
     "Residential mortgages": [
-     0.175,
-     0.504
+     -0.039,
+     0.717
     ],
     "Vehicle and equipment": [
      0.4,

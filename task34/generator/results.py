@@ -157,17 +157,126 @@ def placebo(TW):
     out = {}
     for b in C.PANEL:
         hist = TW[b][:-1]
-        res = {"years": len(hist), "five per cent": 0, "criterion": 0, "largest gain": 0.0}
+        res = {"years": len(hist), "five per cent": 0, "criterion": 0, "largest gain": 0.0, "largest second gain": 0.0}
         for r in hist:
             ys = [x["year"] for x in hist if x["year"] != r["year"]]
             rows_y = [x for x in hist if x["year"] != r["year"]] + [r]
             res["five per cent"] += bool(C.s1_freed(rows_y, ys, "lr5"))
             res["criterion"] += bool(C.s1_freed(rows_y, ys, "bic"))
             _, l0 = C.s1_em_free(rows_y, years=ys)
-            res["largest gain"] = max([res["largest gain"]] + [2 * (C.s1_em_free(rows_y, free=(j,), years=ys)[1] - l0)
-                                                              for j in range(4)])
+            g1 = [2 * (C.s1_em_free(rows_y, free=(j,), years=ys)[1] - l0) for j in range(4)]
+            res["largest gain"] = max([res["largest gain"]] + g1)
+            j1 = int(np.argmax(g1))
+            l1 = C.s1_em_free(rows_y, free=(j1,), years=ys)[1]
+            res["largest second gain"] = max([res["largest second gain"]] +
+                                             [2 * (C.s1_em_free(rows_y, free=(j1, j), years=ys)[1] - l1)
+                                              for j in range(4) if j != j1])
         out[b] = res
     return out
+
+
+WINDOWS = {"2016-2025": range(2016, 2026), "2016-2024": range(2016, 2025), "2018-2025": range(2018, 2026),
+           "2019-2025": range(2019, 2026), "2020-2025": range(2020, 2026), "2021-2025": range(2021, 2026)}
+
+
+def s1_more(TW):
+    """The golden's freed triggers plus the next one a looser threshold frees (the 5 per cent test's set on the full
+    history; a threshold calibrated per book on the history years frees the same trigger on the vehicle book): each
+    book's 2027 share across the history windows, and the second gains after the golden's triggers."""
+    out = {}
+    for b in C.PANEL:
+        rows = TW[b]
+        gold, more = C.s1_freed(rows), C.s1_freed(rows, crit="lr5")
+        _, l1 = C.s1_em_free(rows, free=gold)
+        out[b] = {"gold": gold, "free": more,
+                  "by window": {w: C.s1_em_free(rows, free=more, years=ys)[0] for w, ys in WINDOWS.items()},
+                  "second gains": {j: 2 * (C.s1_em_free(rows, free=gold + (j,))[1] - l1) for j in range(4)
+                                   if j not in gold}}
+    return out
+
+
+def share_pair(V, kinds, form="levels", start=2006):
+    if tuple(kinds) == ("farm",):
+        start = max(start, FARM_FROM)
+    return C.s2_a_pair(V, kinds, form, start)
+
+
+def share_with_intercept(V, kinds, start):
+    """The smoothing share fitted on the national pairs with a common intercept: dv = c + a (x - v_lag)."""
+    X, Y = [], []
+    for k in kinds:
+        v, x = V["nat_" + k]["appr"], V["nat_" + k]["txn"]
+        i0 = C.qidx(start)
+        v, x = v[i0:], x[i0:]
+        Y.append(v[1:] - v[:-1])
+        X.append(x[1:] - v[:-1])
+    X, Y = np.concatenate(X), np.concatenate(Y)
+    return float(np.linalg.lstsq(np.column_stack([np.ones_like(X), X]), Y, rcond=None)[0][1])
+
+
+def share_forms(V):
+    """Each smoothing share a careful analyst could fit on the national pairs, as a share for each property kind."""
+    cre = ("office", "retail", "industrial")
+
+    def both(ac, af):
+        return lambda k: af if k == "farm" else ac
+    forms = {"golden": both(share_pair(V, cre), share_pair(V, ("farm",))),
+             "averaged transaction index": both(share_pair(V, cre, "smooth2"), share_pair(V, ("farm",), "smooth2"))}
+    for y in (2010, 2014, 2018):
+        forms["from %d" % y] = both(share_pair(V, cre, start=y), share_pair(V, ("farm",), start=y))
+    own = {k: share_pair(V, (k,)) for k in cre + ("farm",)}
+    forms["each sector's own"] = lambda k: own[k]
+    forms["with an intercept"] = both(share_with_intercept(V, cre, 2006), share_with_intercept(V, ("farm",), FARM_FROM))
+    return forms
+
+
+def appraisal_basis(V, L, a_of):
+    """Each appraisal read on the appraisal-based index at its date: its value times the market level at 2026Q4 over
+    the appraisal-based level at its quarter (the golden reads an appraisal as the market level at its quarter)."""
+    T = C.NQ - 1
+    out = {}
+    for b in ("CRE", "AGR"):
+        d = L[b]
+        m = {k: C.desmooth(V["loc_" + k]["appr"], a_of(k)) for k in set(str(x) for x in d["kind"])}
+        mv = np.array([d["A"][i] * math.exp(m[str(d["kind"][i])][T] - V["loc_" + str(d["kind"][i])]["appr"][d["s"][i]])
+                       for i in range(len(d["A"]))])
+        short = np.maximum(0.0, d["B"] - (1 - C.SALE[b]) * mv)
+        out[b] = float(short.sum() / d["B"].sum()) + C.WORKOUT
+    return out
+
+
+def ar1_pooled(V, kinds, years_from=2006):
+    """The textbook reverse filter's share from one autocorrelation pooled over the kinds' appraisal returns."""
+    num = den = 0.0
+    for k in kinds:
+        r = np.diff(V["loc_" + k]["appr"])[C.qidx(years_from):]
+        r = r - r.mean()
+        num += float((r[1:] * r[:-1]).sum())
+        den += float((r * r).sum())
+    return 1.0 - num / den
+
+
+def pooling_test(V, start):
+    """One smoothing share for the four national pairs from start against a commercial share and a farmland share:
+    the shares and the F statistic on one and n - 2 degrees of freedom."""
+    def stack(kinds):
+        X, Y = [], []
+        for k in kinds:
+            v, x = V["nat_" + k]["appr"], V["nat_" + k]["txn"]
+            i0 = C.qidx(start)
+            v, x = v[i0:], x[i0:]
+            Y.append(v[1:] - v[:-1])
+            X.append(x[1:] - v[:-1])
+        return np.concatenate(X), np.concatenate(Y)
+    Xc, Yc = stack(("office", "retail", "industrial"))
+    Xf, Yf = stack(("farm",))
+    X, Y = np.concatenate([Xc, Xf]), np.concatenate([Yc, Yf])
+    a0 = float((X * Y).sum() / (X * X).sum())
+    ac, af = float((Xc * Yc).sum() / (Xc * Xc).sum()), float((Xf * Yf).sum() / (Xf * Xf).sum())
+    ssr0 = float(((Y - a0 * X) ** 2).sum())
+    ssr1 = float(((Yc - ac * Xc) ** 2).sum() + ((Yf - af * Xf) ** 2).sum())
+    n = len(Y)
+    return {"a": a0, "commercial": ac, "farmland": af, "F": (ssr0 - ssr1) / (ssr1 / (n - 2)), "df": n - 2}
 
 
 def compute(target=TARGET):
@@ -190,7 +299,47 @@ def compute(target=TARGET):
             "F4": off["family"], "F5": s3["AGR"]["family"], "F6": s3["CRE"]["family"]}
     golds = {"F1": s1["PER"]["golden"], "F2": s1["VEH"]["golden"], "F3": sev["golden"]["CRE"], "F4": off["golden"],
              "F5": s3["AGR"]["golden"], "F6": s3["CRE"]["golden"]}
-    o["fig"] = {k: {"golden": golds[k], "family": list(fams[k]), "band": band(golds[k], fams[k])} for k in golds}
+    # rivals the determinism judge admitted (architecture 3, pass 1): the payment-deferral trigger freed after the
+    # golden's (Personal inside F1's band; Vehicle and equipment accepted as a second interval beside F2's), and each
+    # appraisal read on the appraisal-based index at its date (inside F3's band), each across its own forms
+    o["s1_more"] = s1_more(Wp["TW"])
+    forms = share_forms(Wp["V"])
+    appr = {k: appraisal_basis(Wp["V"], Wp["L"], f) for k, f in forms.items()}
+    o["s2_appr"] = {k: v["CRE"] for k, v in appr.items()}
+    o["s2_appr_agr"] = appr["golden"]["AGR"]
+    # the market basis at the shares fitted with an intercept (a form the judge ran; the golden fits through zero)
+    ic = forms["with an intercept"]
+    ic_sev = C.s2_routes(Wp["V"], Wp["L"], ic("office"), ic("farm"), "desmooth")
+    o["s2_intercept"] = {"commercial share": ic("office"), "farmland share": ic("farm"), "sev": ic_sev,
+                         "office": C.office_change(Wp["V"], ic("office"), "desmooth")}
+    admitted = {"F1": list(o["s1_more"]["PER"]["by window"].values()),
+                "F3": list(o["s2_appr"].values()) + [ic_sev["CRE"]], "F4": [o["s2_intercept"]["office"]]}
+    o["fig"] = {k: {"golden": golds[k], "family": list(fams[k]), "admitted": admitted.get(k, []),
+                    "band": band(golds[k], list(fams[k]) + admitted.get(k, []))} for k in golds}
+    veh_more = list(o["s1_more"]["VEH"]["by window"].values())
+    o["fig"]["F2"]["also"] = band(o["s1_more"]["VEH"]["by window"]["2016-2025"], veh_more)
+    # every combination of the valid routes, one convention per step applied to every book (Growth Framework 4.10):
+    # each consumer form (the family and the deferral-freed windows) by each collateral form (the family, the
+    # appraisal basis at each share, the market basis with an intercept) by each correlation form
+    s1_forms = list(range(len(s1["PER"]["family"]))) + [{b: o["s1_more"][b]["by window"][w] for b in C.PANEL}
+                                                        for w in WINDOWS]
+    s2_forms = list(range(len(sev["family"]))) + [appr[k] for k in appr] + [ic_sev]
+    s3_forms = list(range(min(len(s3[b]["family"]) for b in C.BOOKS)))
+    n1 = ["consumer family %d" % i for i in range(len(s1["PER"]["family"]))] + ["deferral freed as well, %s" % w
+                                                                                 for w in WINDOWS]
+    n2 = ["collateral family %d" % i for i in range(len(sev["family"]))] + ["appraisal basis, %s" % k for k in appr] + \
+        ["market basis with an intercept"]
+    grid = []
+    for i1, c1 in enumerate(s1_forms):
+        for i2, c2 in enumerate(s2_forms):
+            for c3 in s3_forms:
+                m = R_of(c1, c2, c3)
+                grid.append((top(m), m[top(m)] - max(m[b] for b in C.BOOKS if b != top(m)),
+                             (n1[i1], n2[i2], "correlation family %d" % c3)))
+    near = min((g for g in grid if g[0] == "AGR"), key=lambda g: g[1])
+    o["grid"] = {"size": len(grid), "calls": sorted(set(g[0] for g in grid)),
+                 "nearest": near[1] if all(g[0] == "AGR" for g in grid) else None, "nearest at": list(near[2]),
+                 "forms": [len(s1_forms), len(s2_forms), len(s3_forms)]}
     # every wrong route on each figure (the Alternative paths box, the effort passes, the bar block)
     wrong = {
         "F1": {"label shift, every class rate held": s1["PER"]["inv"], "history logit": s1["PER"]["logit"],
@@ -217,7 +366,23 @@ def compute(target=TARGET):
                "raw dispersion, loan-weighted": s3["CRE"]["raw_w"], "default correlation": s3["CRE"]["defcorr"],
                "Vasicek with its bootstrap": s3["CRE"]["generous"], "years with 200 loans or more": s3["CRE"]["cut"][200]},
     }
+    a_pool = ar1_pooled(Wp["V"], ("office", "retail", "industrial"))
+    o["a_ar1_pool"] = a_pool
+    wrong["F3"]["textbook reverse filter, pooled"] = C.s2_routes(Wp["V"], Wp["L"], a_pool, a["farm_ar1"], "desmooth")["CRE"]
+    wrong["F4"]["textbook reverse filter, pooled"] = C.office_change(Wp["V"], a_pool, "desmooth")
     o["wrong"] = wrong
+    pt = pooling_test(Wp["V"], FARM_FROM)
+    sev4 = C.s2_routes(Wp["V"], Wp["L"], pt["a"], pt["a"], "desmooth")
+    o["pool4"] = dict(pt, sev=sev4, returns=R_of("golden", {"CRE": sev4["CRE"], "AGR": sev4["AGR"]}, "golden"))
+    wrong["F3"]["farmland pooled with the commercial pairs"] = sev4["CRE"]
+    yld, tr = RD.budget_yield(target), RD.tape_rates(target)
+    m_tape = {b: reg["margin"][b] + tr[b] - yld[b] for b in ("CRE", "AGR")}
+    In = o["inputs"]
+
+    def with_margins(mm):
+        return {b: C.raroc(mm.get(b, In[b]["margin"]), In[b]["pd27"], In[b]["lgd"], In[b]["u"]) for b in C.BOOKS}
+    o["tape_margin"] = {"yield": {b: yld[b] for b in ("CRE", "AGR")}, "tape": tr, "margin": m_tape,
+                        "CRE alone": with_margins({"CRE": m_tape["CRE"]}), "both": with_margins(m_tape)}
     o["vb_default"] = {b: s3[b]["vb_default"] for b in ("AGR", "CRE")}
     o["a"] = a
     o["s1_freed"] = {b: [C.TRIG[j] for j in C.s1_freed(Wp["TW"][b])] for b in C.PANEL}
@@ -265,6 +430,10 @@ def compute(target=TARGET):
                 m = R_of("golden", "golden", {**{bb: s3[bb]["golden"] for bb in C.BOOKS}, b: x})
             pert.append({"input": "%s at its band's %s edge (%s per cent)" % (k, edge, s(100 * x)), "answer": call(m),
                          "returns": m})
+    for edge, x in zip(("low", "high"), o["fig"]["F2"]["also"]):
+        m = R_of({**{bb: s1[bb]["golden"] for bb in C.PANEL}, "VEH": x}, "golden", "golden")
+        pert.append({"input": "F2 at its accepted interval's %s edge (%s per cent)" % (edge, s(100 * x)),
+                     "answer": call(m), "returns": m})
     o["perturbations"] = pert
     # one sentence each: the hint's literal execution
     o["hint_drop"] = {b: s1[b]["drop"] for b in C.PANEL}
@@ -293,6 +462,8 @@ def figures(o):
         "F1": s(100 * g["F1"]), "F2": s(100 * g["F2"]), "F3": s(100 * g["F3"]), "F4": s(100 * g["F4"], 1),
         "F5": s(100 * g["F5"]), "F6": s(100 * g["F6"]),
         "bands": {k: [s(100 * bd[k][0], 1 if k == "F4" else 2), s(100 * bd[k][1], 1 if k == "F4" else 2)] for k in bd},
+        "bands also": {"F2": {"band": [s(100 * o["fig"]["F2"]["also"][0]), s(100 * o["fig"]["F2"]["also"][1])],
+                              "where": "the payment-deferral trigger's class rates are freed as well"}},
         "returns": {NAME[b]: s(o["returns"][b], 3) for b in ORDER},
         "inputs": {NAME[b]: {"2027 default rate pct": s(100 * I[b]["pd27"]), "loss given default pct": s(100 * I[b]["lgd"]),
                              "long-run default rate pct": s(100 * I[b]["pd_lr"]), "asset correlation pct": s(100 * I[b]["rho"]),
@@ -302,7 +473,33 @@ def figures(o):
                    for b in ORDER},
         "agr severity": s(100 * I["AGR"]["lgd"]),
         "smoothing a": {"commercial": s(o["a"]["cre"], 3), "farmland": s(o["a"]["farm"], 3),
-                        "commercial textbook": s(o["a"]["cre_ar1"], 3), "farmland textbook": s(o["a"]["farm_ar1"], 3)},
+                        "commercial textbook": s(o["a"]["cre_ar1"], 3), "farmland textbook": s(o["a"]["farm_ar1"], 3),
+                        "commercial textbook pooled": s(o["a_ar1_pool"], 3),
+                        "four pairs pooled from 2012": s(o["pool4"]["a"], 3),
+                        "commercial from 2012": s(o["pool4"]["commercial"], 3)},
+        "farmland pooled": {"commercial loss pct": s(100 * o["pool4"]["sev"]["CRE"]),
+                            "agricultural loss pct": s(100 * o["pool4"]["sev"]["AGR"]), "F": s(o["pool4"]["F"], 1),
+                            "df": [1, o["pool4"]["df"]], "returns": {NAME[b]: s(v, 3) for b, v in o["pool4"]["returns"].items()},
+                            "call": NAME[top(o["pool4"]["returns"])]},
+        "tape margins": {"tape rate pct": {NAME[b]: s(100 * o["tape_margin"]["tape"][b]) for b in ("CRE", "AGR")},
+                         "gross yield pct": {NAME[b]: s(100 * o["tape_margin"]["yield"][b]) for b in ("CRE", "AGR")},
+                         "margin pct": {NAME[b]: s(100 * o["tape_margin"]["margin"][b], 3) for b in ("CRE", "AGR")},
+                         "commercial alone": {"returns": {NAME[b]: s(v, 3) for b, v in o["tape_margin"]["CRE alone"].items()},
+                                              "call": NAME[top(o["tape_margin"]["CRE alone"])]},
+                         "both": {"returns": {NAME[b]: s(v, 3) for b, v in o["tape_margin"]["both"].items()},
+                                  "call": NAME[top(o["tape_margin"]["both"])]}},
+        "selection more": {b: {"freed": [C.TRIG[j] for j in v["free"]], "figure": s(100 * v["by window"]["2016-2025"]),
+                               "range": [s(100 * min(v["by window"].values())), s(100 * max(v["by window"].values()))],
+                               "second gains": {C.TRIG[j]: s(g, 2) for j, g in v["second gains"].items()}}
+                           for b, v in o["s1_more"].items()},
+        "smoothing with an intercept": {"commercial share": s(o["s2_intercept"]["commercial share"], 3),
+                                        "farmland share": s(o["s2_intercept"]["farmland share"], 3),
+                                        "commercial loss pct": s(100 * o["s2_intercept"]["sev"]["CRE"]),
+                                        "agricultural loss pct": s(100 * o["s2_intercept"]["sev"]["AGR"]),
+                                        "office move pct": s(100 * o["s2_intercept"]["office"], 1)},
+        "appraisal basis": {"figure": s(100 * o["s2_appr"]["golden"]), "agricultural": s(100 * o["s2_appr_agr"]),
+                            "range": [s(100 * min(o["s2_appr"].values())), s(100 * max(o["s2_appr"].values()))],
+                            "forms": {k: s(100 * v) for k, v in o["s2_appr"].items()}},
         "freed triggers": o["s1_freed"],
         "criterion": {b: s(v, 2) for b, v in o["s1_crit"].items()},
         "criterion at 5 per cent, two rates": s(-2 * math.log(0.05), 2),
@@ -313,7 +510,8 @@ def figures(o):
         "selection at 5 per cent": {b: {"figure": s(100 * o["s1_step5"][b]), "freed": o["s1_step5_freed"][b]}
                                     for b in C.PANEL},
         "selection placebo": {b: {"years": v["years"], "five per cent": v["five per cent"],
-                                  "criterion": v["criterion"], "largest gain": s(v["largest gain"], 1)}
+                                  "criterion": v["criterion"], "largest gain": s(v["largest gain"], 1),
+                                  "largest second gain": s(v["largest second gain"], 2)}
                               for b, v in o["placebo"].items()},
         "likelihood ratios": {b: [s(x, 1) for x in o["s1_lr"][b]] for b in C.PANEL},
         "out of time 2025": {b: [s(o["s1_oot"][b][0], 1), o["s1_oot"][b][1]] for b in C.PANEL},
@@ -535,7 +733,10 @@ def main():
     runner = max((b for b in C.BOOKS if b != o["call"]), key=lambda b: o["returns"][b])
     F["margin"] = {"runner-up": NAME[runner],
                    "golden gap": s(o["returns"][o["call"]] - o["returns"][runner], 3),
-                   "family nearest gap": s(min(gaps), 3)}
+                   "family nearest gap": s(min(gaps), 3),
+                   "grid nearest gap": s(o["grid"]["nearest"], 3), "grid size": o["grid"]["size"],
+                   "grid forms": o["grid"]["forms"], "grid nearest at": o["grid"]["nearest at"],
+                   "grid calls": [NAME[b] for b in o["grid"]["calls"]]}
     E = effort(o, F)
     with open(os.path.join(HERE, "figures.json"), "w") as fh:
         json.dump(F, fh, indent=1, sort_keys=True)

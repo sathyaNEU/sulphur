@@ -160,3 +160,21 @@ def register(target):
     wb2 = load_workbook(os.path.join(target, F["budget"]), read_only=True, data_only=True)
     margin = {r[0]: r[6] / 100.0 for r in _sheet_rows(wb2["Net margin 2027"])}
     return {"lgd": lgd, "pd27": pd27, "balances": bal, "margin": margin}
+
+
+def budget_yield(target):
+    """The budget's gross yield per book (per cent of balance), the line the net margin is built down from."""
+    wb = load_workbook(os.path.join(target, F["budget"]), read_only=True, data_only=True)
+    return {r[0]: r[2] / 100.0 for r in _sheet_rows(wb["Net margin 2027"])}
+
+
+def tape_rates(target):
+    """Each collateral book's loan interest rate on the tape, weighted by balance (per cent of balance)."""
+    acc = {}
+    with open(os.path.join(target, F["tape"]), newline="") as fh:
+        for r in csv.DictReader(fh):
+            cell = acc.setdefault(CODE[r["book"]], [0.0, 0.0])
+            w = float(r["balance_cad"])
+            cell[0] += w * float(r["interest_rate_pct"]) / 100.0
+            cell[1] += w
+    return {b: v[0] / v[1] for b, v in acc.items()}

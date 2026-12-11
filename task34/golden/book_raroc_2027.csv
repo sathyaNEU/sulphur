@@ -1,0 +1,6 @@
+book_code,book,net_margin_pct,default_rate_2027_pct,loss_given_default_pct,expected_credit_loss_pct,long_run_default_rate_pct,asset_correlation_pct,credit_capital_pct,return_on_credit_capital,receives_allowance
+RES,Residential mortgages,0.3002,0.44,16.00,0.070,0.57,9.36,0.678,0.339,N
+PER,Personal loans,6.3355,6.75,72.00,4.861,2.35,3.91,4.092,0.360,N
+CRE,Commercial real estate,0.3036,1.50,8.21,0.123,1.55,4.06,0.353,0.511,N
+AGR,Agriculture,0.1733,1.24,6.07,0.075,1.30,2.58,0.163,0.602,Y
+VEH,Vehicle and equipment,1.7852,1.53,46.00,0.703,2.32,2.94,2.102,0.515,N

@@ -1,13 +1,13 @@
 # leak check, task34
 
-**Verdict: REVIEW.** 11 files read, 18 golden figures and 0 candidate names taken from submission.md, 25 stump terms taken from the design note.
+**Verdict: REVIEW.** 11 files read, 20 golden figures and 0 candidate names taken from submission.md, 25 stump terms taken from the design note.
 
 LEAK stops the ship. REVIEW is a reader's call and the /leak-check command's solver's-eye pass reads every REVIEW line. INFO is a sweep that ran and found nothing or was skipped.
 
-Stump terms swept: record, trigger, golden, spread, national, family, carried, eastlake, appraisal, counts, defaults, refused, missed, inside, snapshot, january, months, triggers, history, points, fitted, farmland, investor, dropped, reflex
+Stump terms swept: record, trigger, golden, national, spread, family, carried, eastlake, appraisal, refused, counts, defaults, missed, inside, snapshot, january, history, months, triggers, farmland, points, fitted, second, investor, dropped
 
 ## 4 design-note vocabulary (REVIEW 1)
-- **REVIEW** `growth_framework_2027.pdf`: 11 of 25 stump-paragraph terms appear (record, spread, carried, appraisal, counts, defaults); read whether the document names the move
+- **REVIEW** `growth_framework_2027.pdf`: 12 of 25 stump-paragraph terms appear (record, spread, carried, appraisal, counts, defaults); read whether the document names the move
 
 ## 10 container metadata (INFO 1)
 - **INFO** `-`: container gate PASS (PASS: 0 FAIL, 0 WARN)
@@ -40,6 +40,7 @@ Stump terms swept: record, trigger, golden, spread, national, family, carried, e
 ## 8 column names (clean)
 
 ## 9 dates after the setting (clean)
+
 
 ## Solver's-eye read
 

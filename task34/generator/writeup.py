@@ -24,6 +24,9 @@ def n(x):
 
 def b(k):
     lo, hi = F["bands"][k]
+    also = F["bands also"].get(k)
+    if also:
+        return "band %s to %s; or %s to %s where %s" % (lo, hi, also["band"][0], also["band"][1], also["where"])
     return "band %s to %s" % (lo, hi)
 
 
@@ -130,25 +133,35 @@ def main():
             return "%s in both books" % lst(d["PER"])
         return "%s for Personal loans and %s for Vehicle and equipment" % (lst(d["PER"]) or "nothing",
                                                                            lst(d["VEH"]) or "nothing")
-    more = {bk: [t for t in s5[bk]["freed"] if t not in freed[bk]] for bk in ("PER", "VEH")}
-    five = ("; the 5 per cent chi-square would go on to free %s, filing Personal loans at %s and Vehicle and "
-            "equipment at %s per cent" % (by_book(more), s5["PER"]["figure"], s5["VEH"]["figure"])
-            if more["PER"] or more["VEH"] else "; the 5 per cent chi-square frees the same triggers here")
+    sm = F["selection more"]
+    dfr = "payment deferral request"
+    assert all(sm[bk]["freed"] == freed[bk] + [dfr] for bk in ("PER", "VEH")), (sm, freed)
+    assert all(float(sm[bk]["second gains"][dfr]) > float(pl[bk]["largest second gain"]) for bk in ("PER", "VEH"))
+    assert all(float(sm[bk]["second gains"][dfr]) < float(crit[bk]) for bk in ("PER", "VEH"))
+    assert all(s5[bk]["freed"] == sm[bk]["freed"] for bk in ("PER", "VEH"))
     w("4. Freed the triggers in turn, each the one whose freeing raises the likelihood most, while the gain clears "
-      "the information criterion on the loans in the December 2026 snapshot (2 ln N: %s for Personal loans, %s for Vehicle and "
-      "equipment), not the 5 per cent chi-square (5.99), because the history's class rates are themselves "
-      "estimates: tested against the other nine years, each December 2016 to 2025 would have a trigger freed in %d "
-      "of %d personal and %d of %d vehicle years at 5.99, years in which nothing moved, and in none at the "
-      "criterion (the largest single-trigger gain in any of them %s). The criterion frees %s and nothing after "
-      "it%s. Fitted the 2026 share by EM with the freed triggers' class "
-      "rates estimated on the 2026 counts and the other triggers' rates held at the 2016 to 2025 history's, the "
-      "triggers independent within each class."
+      "the information criterion on the loans in the December 2026 snapshot (2 ln N: %s for Personal loans, %s for "
+      "Vehicle and equipment) rather than the 5 per cent chi-square (5.99): the history's class rates are themselves "
+      "estimates, and tested against the other nine years each December 2016 to 2025 would have a trigger freed in "
+      "%d of %d personal and %d of %d vehicle years at 5.99, years in which nothing moved, and in none at the "
+      "criterion (the largest single-trigger gain in any of them %s). The criterion frees the %s and nothing after it, "
+      "and the 2026 share is fitted by EM with the freed trigger's class rates estimated on the 2026 counts, the "
+      "other triggers' rates held at the 2016 to 2025 history's and the triggers independent within each class; "
+      "freeing the %s as well (its gain after the first, %s for Personal loans and %s for Vehicle and equipment, is "
+      "under the criterion but above the largest second gain in any history year, %s and %s) is also accepted, at "
+      "%s and %s per cent (%s to %s and %s to %s across the history windows)."
       % (crit["PER"], crit["VEH"], pl["PER"]["five per cent"], pl["PER"]["years"], pl["VEH"]["five per cent"],
          pl["VEH"]["years"], max(pl["PER"]["largest gain"], pl["VEH"]["largest gain"], key=float),
-         by_book(freed), five))
+         ("%s trigger in both books" % lst(freed["PER"])) if freed["PER"] == freed["VEH"] else
+         "triggers %s" % by_book(freed), dfr, sm["PER"]["second gains"][dfr], sm["VEH"]["second gains"][dfr],
+         pl["PER"]["largest second gain"], pl["VEH"]["largest second gain"], sm["PER"]["figure"],
+         sm["VEH"]["figure"], sm["PER"]["range"][0], sm["PER"]["range"][1], sm["VEH"]["range"][0],
+         sm["VEH"]["range"][1]))
     w("5. Result: share of the performing loans that default during 2027, Personal loans %s per cent (%s) and "
       "Vehicle and equipment %s per cent (%s).\n" % (F["F1"], b("F1"), F["F2"], b("F2")))
 
+    fp = F["farmland pooled"]
+    ap = F["appraisal basis"]
     w("**Independent step 2: commercial real estate loss on default and the local office move at market value**")
     w("1. `%s` holds %s loans (%s commercial, %s agricultural), each with its security's last full appraisal date "
       "and value and its balance at 31 December 2026; %s dates written before the 2019 system change are "
@@ -162,23 +175,34 @@ def main():
       "values moved %s per cent since 2022Q4. Appraisal indices trail the market, but the repairs that come first do "
       "not fit: the national transaction-over-appraisal gap carried onto the local index gives %s and %s, because "
       "the national office market fell far less than the local one; the textbook reverse filter, which takes the "
-      "smoothing share as one less the index's own first-order autocorrelation (a share of %s a quarter), gives %s "
-      "and %s, because true values here carry momentum of their own and the filter takes it for smoothing."
+      "smoothing share as one less the first-order autocorrelation of the regional index's quarterly returns, "
+      "averaged over office, retail and industrial (a share of %s a quarter; %s with one autocorrelation pooled over "
+      "the three), gives %s and %s (%s and %s pooled), because true values here carry momentum of their own and the "
+      "filter takes it for smoothing."
       % (R["F3"]["booked appraisal index"], R["F4"]["booked appraisal index"], R["F3"]["national gap carried"],
-         R["F4"]["national gap carried"], F["smoothing a"]["commercial textbook"], R["F3"]["textbook reverse filter"],
-         R["F4"]["textbook reverse filter"]))
+         R["F4"]["national gap carried"], F["smoothing a"]["commercial textbook"],
+         F["smoothing a"]["commercial textbook pooled"], R["F3"]["textbook reverse filter"],
+         R["F4"]["textbook reverse filter"], R["F3"]["textbook reverse filter, pooled"],
+         R["F4"]["textbook reverse filter, pooled"]))
     w("3. The national pair identifies the smoothing: each quarter the appraisal-based index moves a share of the way "
       "to the transaction-based one, fitted on the log levels 2006 to 2026 pooled over office, retail and "
       "industrial (%s of the gap a quarter; farmland %s on the Prairie pair from 2012, when it turns quarterly). "
-      "Unsmoothed the regional index at that share: each quarter's market level is the appraisal level less the "
-      "carried part of the last quarter's, divided by the share."
-      % (F["smoothing a"]["commercial"], F["smoothing a"]["farmland"]))
+      "One share for all four pairs from 2012 (%s) does not fit them: the commercial pairs alone give %s over those "
+      "years and the farmland pair %s, an F statistic of %s on %d and %s degrees of freedom, and pooled it would put "
+      "the commercial loss at %s and the agricultural at %s per cent. Unsmoothed the regional index at each share: "
+      "each quarter's market level is the appraisal level less the carried part of the last quarter's, divided by "
+      "the share."
+      % (F["smoothing a"]["commercial"], F["smoothing a"]["farmland"], F["smoothing a"]["four pairs pooled from 2012"],
+         F["smoothing a"]["commercial from 2012"], F["smoothing a"]["farmland"], fp["F"], fp["df"][0], fp["df"][1],
+         fp["commercial loss pct"], fp["agricultural loss pct"]))
     w("4. Each loan's market value is its appraised value moved by the unsmoothed index from its appraisal quarter "
       "to 2026Q4; the loss is the balance less %s per cent of that value where positive (the %s per cent sale cost "
       "taken off), plus %s per cent of the balance for the workout, summed over the book and divided by the book's "
-      "balance (Growth Framework sections 4.4 and 4.5)."
+      "balance (Growth Framework sections 4.4 and 4.5). Reading each appraisal as sitting on the appraisal-based "
+      "index at its date instead (its value times the unsmoothed level at 2026Q4 over the appraisal-based level at "
+      "its quarter) gives %s per cent (%s to %s across the shares), inside the band."
       % (F["filed costs pct"]["value kept on a commercial sale"], F["filed costs pct"]["commercial sale"],
-         F["filed costs pct"]["workout"]))
+         F["filed costs pct"]["workout"], ap["figure"], ap["range"][0], ap["range"][1]))
     w("5. Result: commercial real estate loss per dollar of balance on a default, %s per cent (%s); local office "
       "market value %s per cent since the end of 2022 (%s).\n" % (F["F3"], b("F3"), F["F4"], b("F4")))
 
@@ -192,7 +216,8 @@ def main():
     sp = F["falsification"]["s3 spread"]
     zb = F["falsification"]["s3 zero years by book"]
     w("2. The field's fit reads each year's default rate as the book's conditional rate and takes the correlation "
-      "from their spread on the probit scale: Agriculture %s and Commercial real estate %s per cent. Most of that "
+      "from their spread on the probit scale (a year with no default floored at half a default, and the variance "
+      "taken over the years as a population): Agriculture %s and Commercial real estate %s per cent. Most of that "
       "spread is counting noise: from 1990 to 2007 Agriculture held %s loans a year on average and its annual rates "
       "spread %s points, where binomial counting alone at that size gives %s; Commercial real estate held %s and "
       "spread %s points against %s. Commercial real estate also has %d years with no default and Agriculture %d, "
@@ -226,9 +251,18 @@ def main():
       "another book too."
       % (lat["S1"], ret("lattice S1", lat["S1"]), lat["S2"], ret("lattice S2", lat["S2"]), lat["S3"],
          ret("lattice S3", lat["S3"])))
-    w("3. Every variant in the Alternative Answers files %s. The thinnest margin is %s over %s, %s; the nearest "
-      "any variant comes is %s." % (pick, pick, F["margin"]["runner-up"], F["margin"]["golden gap"],
-                                    F["margin"]["family nearest gap"]))
+    tm = F["tape margins"]
+    assert tm["commercial alone"]["call"] == "Commercial real estate" and fp["call"] == "Commercial real estate"
+    w("3. Every combination of the valid routes below, each step's route applied alike to every book it covers, "
+      "files %s. The thinnest margin is %s over %s, %s, and the nearest any combination comes is %s. Two readings "
+      "outside them would move it: Commercial real estate's net margin rebuilt from the tape's loan rates in place "
+      "of the budget's gross yield (%s against %s per cent) lifts its return to %s, but the net margin is the one "
+      "filed in the 2027 budget (Growth Framework section 4.12); and the farmland smoothing pooled with the "
+      "commercial pairs hands the allowance to Commercial real estate at %s, a share the farmland pair's own fit "
+      "refutes." % (pick, pick, F["margin"]["runner-up"], F["margin"]["golden gap"], F["margin"]["grid nearest gap"],
+                    tm["tape rate pct"]["Commercial real estate"], tm["gross yield pct"]["Commercial real estate"],
+                    tm["commercial alone"]["returns"]["Commercial real estate"],
+                    fp["returns"]["Commercial real estate"]))
     w("")
 
     w("## Alternative Answers / Paths\n")
@@ -241,12 +275,21 @@ def main():
       "cent (the moved trigger left out: %s and %s); same book."
       % (F["family range"]["F1"][0], F["family range"]["F1"][1], F["family range"]["F2"][0],
          F["family range"]["F2"][1], hr["moved trigger left out"]["PER"], hr["moved trigger left out"]["VEH"]))
-    w("2. The smoothing share fitted on one or two of the three sectors, from 2010, 2014 or 2018, with the "
-      "transaction index averaged over two quarters, or each sector's own national pair applied to its own regional "
-      "index: commercial loss %s to %s per cent, office move %s to %s per cent; same book."
-      % (F["family range"]["F3"][0], F["family range"]["F3"][1], F["family range"]["F4"][0],
-         F["family range"]["F4"][1]))
-    w("3. The correlation by 10 or 40 nodes, a Laplace approximation or importance sampling, the mean held at the "
+    w("2. The %s's class rates freed as well after the first trigger's, on any of the history windows above: "
+      "Personal loans %s to %s, Vehicle and equipment %s to %s per cent; same book."
+      % (dfr, sm["PER"]["range"][0], sm["PER"]["range"][1], sm["VEH"]["range"][0], sm["VEH"]["range"][1]))
+    wi = F["smoothing with an intercept"]
+    f3 = sorted([F["family range"]["F3"][0], F["family range"]["F3"][1], wi["commercial loss pct"]], key=float)
+    f4 = sorted([F["family range"]["F4"][0], F["family range"]["F4"][1], wi["office move pct"]], key=float)
+    w("3. The smoothing share fitted on one or two of the three sectors, from 2010, 2014 or 2018, with the "
+      "transaction index averaged over two quarters, with an intercept, or each sector's own national pair applied "
+      "to its own regional index: commercial loss %s to %s per cent, office move %s to %s per cent; same book."
+      % (f3[0], f3[-1], f4[0], f4[-1]))
+    w("4. Each appraisal read as sitting on the appraisal-based index at its date, its value times the unsmoothed "
+      "level at 2026Q4 over the appraisal-based level at its quarter, at any of those shares: commercial loss %s to "
+      "%s per cent (%s at the pooled share), the office move unchanged; same book."
+      % (ap["range"][0], ap["range"][1], ap["figure"]))
+    w("5. The correlation by 10 or 40 nodes, a Laplace approximation or importance sampling, the mean held at the "
       "pooled rate, logit or complementary log-log links, beta-binomial, loan-weighted moments net of binomial "
       "variance (at the "
       "pooled or the fitted mean), or a variational Bayes fit at a flat prior: Agriculture %s to %s, Commercial real "

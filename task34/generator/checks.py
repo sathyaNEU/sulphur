@@ -66,8 +66,10 @@ def band(k):
 
 
 def inside(v, k):
+    """Inside the figure's band, or inside its second accepted interval where the blocks grade one (F2)."""
     lo, hi = band(k)
-    return lo <= v <= hi
+    also = FIG["bands also"].get(k)
+    return lo <= v <= hi or bool(also) and float(also["band"][0]) / 100 <= v <= float(also["band"][1]) / 100
 
 
 def a_pair(V, kinds, start=2006):
@@ -215,10 +217,74 @@ def main():
        "placebo at 5.99: PER %d of %d, VEH %d of %d; it files %s (VEH %s)" % (
            pl["PER"]["five per cent"], pl["PER"]["years"], pl["VEH"]["five per cent"], pl["VEH"]["years"], top(r5),
            s5["VEH"]["figure"]))
+    sm = FIG["selection more"]
+    also = [float(x) / 100 for x in FIG["bands also"]["F2"]["band"]]
+    dfr = "payment deferral request"
+    ok("SF11c the deferral trigger freed as well after the dishonoured payment: its gain under the criterion and above "
+       "every history year's largest second gain; Personal inside its band and Vehicle inside its accepted interval "
+       "on every window; same call at both edges",
+       all(float(pl[b]["largest second gain"]) < float(sm[b]["second gains"][dfr]) < float(FIG["criterion"][b])
+           for b in C.PANEL) and all(inside(float(x) / 100, "F1") for x in sm["PER"]["range"]) and
+       all(also[0] <= float(x) / 100 <= also[1] for x in sm["VEH"]["range"]) and
+       not (band("F2")[0] <= float(sm["VEH"]["figure"]) / 100 <= band("F2")[1]) and
+       all(p["call"] == call for p in FIG["perturbations"] if "accepted interval" in p["input"]),
+       "second gains PER %s VEH %s against null %s and %s; PER %s to %s, VEH %s to %s" % (
+           sm["PER"]["second gains"][dfr], sm["VEH"]["second gains"][dfr], pl["PER"]["largest second gain"],
+           pl["VEH"]["largest second gain"], sm["PER"]["range"][0], sm["PER"]["range"][1], sm["VEH"]["range"][0],
+           sm["VEH"]["range"][1]))
     vb = FIG["variational default prior pct"]
     rvb, *_ = golden_light(TGT, s1=gpd, rho={**grho, "AGR": float(vb["AGR"]) / 100, "CRE": float(vb["CRE"]) / 100})
     ok("SF12 a package-default prior refused by the method sentence; it files %s" % top(rvb), top(rvb) == call,
        "AGR %s CRE %s" % (vb["AGR"], vb["CRE"]))
+    # the appraisal basis: each appraisal on the appraisal-based index at its date, recomputed here on its own path
+    a_g = {"farm": a_pair(Vp, ("farm",)), "cre": a_pair(Vp, CRE_KINDS)}
+    apb = {}
+    for b in ("CRE", "AGR"):
+        d = Lp[b]
+        um = {k: C.desmooth(Vp["loc_" + k]["appr"], a_g["farm" if k == "farm" else "cre"]) for k in set(d["kind"])}
+        mv = np.array([d["A"][i] * math.exp(um[d["kind"][i]][C.NQ - 1] - Vp["loc_" + d["kind"][i]]["appr"][d["s"][i]])
+                       for i in range(len(d["A"]))])
+        apb[b] = float(np.maximum(0, d["B"] - (1 - C.SALE[b]) * mv).sum() / d["B"].sum()) + C.WORKOUT
+    r13 = {b: C.raroc(reg["margin"][b], gpd[b], apb.get(b, glgd[b]), C.u_of(glr[b], grho[b])) for b in C.BOOKS}
+    ab = FIG["appraisal basis"]
+    ok("SF13 each appraisal read on the appraisal-based index at its date: inside the commercial loss band at every "
+       "share; it files %s" % top(r13), abs(100 * apb["CRE"] - float(ab["figure"])) < 0.006 and
+       all(inside(float(x) / 100, "F3") for x in ab["forms"].values()) and top(r13) == call,
+       "CRE %.2f (%s to %s), AGR %.2f" % (100 * apb["CRE"], ab["range"][0], ab["range"][1], 100 * apb["AGR"]))
+    wi = FIG["smoothing with an intercept"]
+    ok("SF14 the smoothing shares fitted with an intercept: inside the commercial loss and office bands",
+       inside(float(wi["commercial loss pct"]) / 100, "F3") and inside(float(wi["office move pct"]) / 100, "F4"),
+       "shares %s and %s; CRE %s, office %s" % (wi["commercial share"], wi["farmland share"], wi["commercial loss pct"],
+                                               wi["office move pct"]))
+    # one share for all four national pairs from 2012 against a commercial and a farmland share, on its own path
+    def pairs(kinds):
+        X, Y = [], []
+        for k in kinds:
+            v, x = Vp["nat_" + k]["appr"][C.qidx(2012):], Vp["nat_" + k]["txn"][C.qidx(2012):]
+            X.append(x[1:] - v[:-1])
+            Y.append(np.diff(v))
+        return np.concatenate(X), np.concatenate(Y)
+    Xc, Yc = pairs(CRE_KINDS)
+    Xf, Yf = pairs(("farm",))
+    Xa, Ya = np.concatenate([Xc, Xf]), np.concatenate([Yc, Yf])
+
+    def ssr(X, Y):
+        a_ = float((X * Y).sum() / (X * X).sum())
+        return float(((Y - a_ * X) ** 2).sum()), a_
+    s0, a0 = ssr(Xa, Ya)
+    (sc, ac), (sf, af) = ssr(Xc, Yc), ssr(Xf, Yf)
+    Fst = (s0 - sc - sf) / ((sc + sf) / (len(Ya) - 2))
+    fpool = FIG["farmland pooled"]
+    ok("SF15 farmland pooled with the commercial pairs: the data refuse one share (F on 1 and n - 2), and pooled it "
+       "files %s" % fpool["call"], Fst > 100 and abs(Fst - float(fpool["F"])) < 0.06 and len(Ya) - 2 == fpool["df"][1]
+       and abs(a0 - float(FIG["smoothing a"]["four pairs pooled from 2012"])) < 0.0006 and
+       fpool["call"] != call and not inside(float(fpool["commercial loss pct"]) / 100, "F3"),
+       "shares %.3f pooled, %.3f commercial, %.3f farmland; F %.1f on 1 and %d" % (a0, ac, af, Fst, len(Ya) - 2))
+    tmg = FIG["tape margins"]
+    ok("SF16 margins rebuilt from the tape's loan rates (it files %s) closed by the budget sentence (framework 4.12)"
+       % tmg["commercial alone"]["call"], lit["margin"] in fw and "as filed in the 2027 budget" in lit["margin"],
+       "CRE tape %s against gross yield %s" % (tmg["tape rate pct"]["Commercial real estate"],
+                                               tmg["gross yield pct"]["Commercial real estate"]))
     # ---------------------------------------------------------------- pins and the never-filed list
     pr = load_workbook(os.path.join(TGT, F["params"]), read_only=True)
     ok("PIN1 filed loss given default and risk-rating rates in the register",
@@ -331,6 +397,14 @@ def main():
     ok("R7 every family member files the call and every band edge does too",
        all(FIG["route calls"]["family %d" % i] == call for i in range(12)) and
        all(p["call"] == call for p in FIG["perturbations"]))
+    mg = FIG["margin"]
+    ok("R7b every combination of the valid routes files the call (the Combine's nearest approach)",
+       mg["grid calls"] == [call] and float(mg["grid nearest gap"]) > 0 and
+       mg["grid size"] == mg["grid forms"][0] * mg["grid forms"][1] * mg["grid forms"][2],
+       "%d combinations, nearest %s at %s" % (mg["grid size"], mg["grid nearest gap"], "; ".join(mg["grid nearest at"])))
+    wr = FIG["routes"]
+    inn = [(k, n_) for k in wr for n_, v in wr[k].items() if inside(float(v) / 100, k)]
+    ok("R7c no wrong route lands inside its band (Vehicle: inside neither accepted interval)", not inn, str(inn))
     # ---------------------------------------------------------------- distractors
     tmp = tempfile.mkdtemp()
     try:

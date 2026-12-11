@@ -135,10 +135,16 @@ def write_xlsx(F):
     ws.cell(row=r + 1, column=1, value="Twice the 2026 log-likelihood gain from freeing each trigger's class rates "
             "alone, against all held; a trigger is freed while its gain clears the information criterion on the "
             "December 2026 loans (2 ln N)").font = SUB
-    table(ws, r + 2, ["Book"] + ["Dishonoured payment", "Over limit", "Delinquent elsewhere", "Deferral request",
-                                 "Criterion"],
-          [[NAME[b]] + [f(x) for x in F["likelihood ratios"][b]] + [f(F["criterion"][b])] for b in ("PER", "VEH")],
-          [None, "0.0", "0.0", "0.0", "0.0", "0.00"])
+    r2 = table(ws, r + 2, ["Book"] + ["Dishonoured payment", "Over limit", "Delinquent elsewhere",
+                                      "Deferral request", "Criterion"],
+               [[NAME[b]] + [f(x) for x in F["likelihood ratios"][b]] + [f(F["criterion"][b])] for b in ("PER", "VEH")],
+               [None, "0.0", "0.0", "0.0", "0.0", "0.00"])
+    sm, also = F["selection more"], F["bands also"]["F2"]["band"]
+    ws.cell(row=r2 + 1, column=1, value="Freeing the deferral request's class rates as well, after the dishonoured "
+            "payment's, is also accepted: Personal loans %s per cent (%s to %s across the history windows, inside its "
+            "range); Vehicle and equipment %s per cent, accepted range %s to %s."
+            % (sm["PER"]["figure"], sm["PER"]["range"][0], sm["PER"]["range"][1], sm["VEH"]["figure"], also[0],
+               also[1])).font = SUB
     ws.freeze_panes = "A5"
 
     ws = wb.create_sheet("Collateral at market value")
