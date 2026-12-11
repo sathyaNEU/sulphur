@@ -3,8 +3,8 @@
   "domain": "banking-credit-financial-risk",
   "subdomain": "deposit-liquidity-behaviour",
   "objective": "forecasting",
-  "status": "READY",
-  "stage": 5,
+  "status": "RUNS",
+  "stage": 6,
   "architecture": 1,
   "doctrine": "independent-steps-2026-12-07",
   "depth_level": 5,
@@ -13,7 +13,7 @@
     "prompt.txt": "94a36b5b50d3881878446e7fe6f0438f",
     "target.zip": "5e26e18029d7352b84c954381c71bf5a",
     "golden.zip": "c85779ae05d2d76ee60121d5cff06b17",
-    "submission.md": "55e551d7d6a23920d65a0728abff9ff3"
+    "submission.md": "183513ffd95701f3490121c3b38e7f18"
   },
   "precut": {
     "verdict": "PASS",
@@ -25,8 +25,8 @@
     "effort": "PASS (Level 5, 25/25, reflex=10.0, rigorous=10.0, 1-lost=60.0, 2-lost=35.0)",
     "tells": "PASS (0 FAIL, 0 WARN)",
     "voice": "PASS",
-    "figures": "PASS (100%)",
-    "stump": "PASS",
+    "figures": "PASS (323/323, 0 absent)",
+    "stump": "PASS (1,714 words, Response 1 by name, 3 hard steps with all 3 parts, 11/11 quotes verbatim)",
     "steps": "PASS",
     "containers": "PASS (0 FAIL, 0 WARN)",
     "heart": "WARN (0 BLOCK; soft overuse.weight advisory vs ag_task11)",
@@ -72,6 +72,87 @@
     ],
     "date": "2026-12-11"
   },
+  "runs": {
+    "single_response": true,
+    "files": [
+      "runs/run1.md"
+    ],
+    "run_files_supplied": false,
+    "scores": {
+      "run1": null,
+      "run2": null,
+      "mean": null,
+      "in_house_v6": 0.10,
+      "counterfactual_v6": 0.10,
+      "note": "Platform rubric score owed; Response 1 saved verbatim (249 resources reviewed; filed 4 tranches / EUR 100M [RTM-RIJN:2, UTR-MIDD:2, other 5 books:0] vs golden 8 tranches / EUR 200M, missing 21/21 regional channel figures and all 6 open regional books)."
+    },
+    "triage": {
+      "report": "task39/runs/triage.md",
+      "verdict": "SUBMIT",
+      "hard_steps_made": 0,
+      "hard_steps_missed": 3,
+      "catches": 0,
+      "construction_tells": 0,
+      "new_reflexes": 0,
+      "first_wrong_step": "Independent step 1 (R2, Channel 1 sight deposits; house: self_confirming_check + method_shortcut; v6: method_shortcut)",
+      "date": "2026-12-11"
+    },
+    "saved_at": "2026-12-11",
+    "history": [
+      {
+        "date": "2026-12-11",
+        "files": [
+          "runs/run1.md"
+        ],
+        "platform_score": null,
+        "v6_score": 0.10,
+        "counterfactual": 0.10,
+        "spread": "3 of 3 independent hard steps missed (0/21 regional channel figures in band, 4 tranches / EUR 100M OFF_CALL vs 8 tranches / EUR 200M across all 6 open books); 2 distinct v6 deep classes (method_shortcut on Steps 1 & 2, unfinished_or_dismissed on Step 3 & Combine/Rec); 0 catches, 0 construction tells, 0 new reflexes",
+        "route": "SUBMIT",
+        "disagreements_triage_vs_holistic": "None (both grade Response 1 at 0.10, confirm 3/3 independent hard steps missed for analytical reasons, pinned determinism across 28 forks + 5 simultaneous multi-channel combinations, and zero must_fix blockers)."
+      }
+    ],
+    "void": []
+  },
+  "holistic": [
+    {
+      "date": "2026-12-11",
+      "mode": "holistic",
+      "report": "task39/runs/holistic_check_v6.md",
+      "verdict": "passed",
+      "disposition": "APPROVE",
+      "score": 5,
+      "failed_checks": [],
+      "rubric": {
+        "run1": 0.10,
+        "run2": null,
+        "mean": 0.10,
+        "stumped": true
+      },
+      "correctness": "passed",
+      "determinism": "pinned",
+      "steps": {
+        "independent": 3,
+        "hard": 3,
+        "labels": "present",
+        "heaviest_share": 25,
+        "largest_item": 15
+      },
+      "first_break": {
+        "run1": "method_shortcut",
+        "run2": null
+      },
+      "must_fix": [],
+      "routes": "none (APPROVE)",
+      "md5": {
+        "prompt.txt": "94a36b5b50d3881878446e7fe6f0438f",
+        "target.zip": "5e26e18029d7352b84c954381c71bf5a",
+        "submission.md_audited": "55e551d7d6a23920d65a0728abff9ff3",
+        "submission.md_with_stump_block": "183513ffd95701f3490121c3b38e7f18"
+      },
+      "disagreements_with_triage": "none"
+    }
+  ],
   "prompt_rewritten": false,
-  "resume": "Stage 6 RUNS: upload task39/prompt.txt and task39/target.zip to the platform, save the response verbatim under task39/runs/, and run /triage-runs."
+  "resume": "Route SUBMIT: paste task39/submission.md blocks into the platform (with How is each model stumped? directly after Final Recommendation), share the platform rubric score once returned so we can set status SUBMITTED and push."
 }

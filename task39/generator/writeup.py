@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """task39/generator/writeup.py: Emit task39/submission.md directly from generator/figures.json
-in exact 2026-12-07 paste order (Tags, Final Recommendation, Supplementary Questions, Step-by-Step
-with Independent step 1..3 + Combine, Alternative Answers / Paths). Zero markdown tables, zero
-em/en dashes, zero Combine EUR M totals in Final Recommendation, zero cross-step citations.
+in exact 2026-12-07 paste order (Tags, Final Recommendation, How is each model stumped? once
+runs/run1.md is saved, Supplementary Questions, Step-by-Step with Independent step 1..3 + Combine,
+Alternative Answers / Paths). Zero markdown tables, zero em/en dashes, zero Combine EUR M totals
+in Final Recommendation, zero cross-step citations.
 """
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -26,6 +28,244 @@ def _var_map(fig, step_name):
     return {x["name"]: x["values"] for x in fig["single_step_variants"] if x["step"] == step_name}
 
 
+def _norm_ws(s):
+    return re.sub(r"\s+", " ", s.replace("\u2019", "'").replace("\u2018", "'")).strip()
+
+
+def _parse_run1_table(run1_text):
+    """Extract Response 1's reported Ch1, Ch2 external, Ch3 placements/net, and total EUR M per book from runs/run1.md."""
+    out = {}
+    pat = re.compile(
+        r"^(ARN-GELD|EHV-BRAB|GRO-NOOR|MST-LIMB|RTM-RIJN|UTR-MIDD|ZWO-OVER)\t"
+        r"(-?[0-9]+\.[0-9]+)\t"
+        r"[^\t]*=\s*(-?[0-9]+\.[0-9]+)\t"
+        r"[^\t]*-\s*([0-9]+\.[0-9]+)\s*=\s*(-?[0-9]+\.[0-9]+)\t"
+        r"(-?[0-9]+\.[0-9]+)\t",
+        re.M,
+    )
+    for m in pat.finditer(run1_text):
+        out[m.group(1)] = {
+            "ch1": float(m.group(2)),
+            "ch2": float(m.group(3)),
+            "ch3_ret": float(m.group(4)),
+            "ch3": float(m.group(5)),
+            "tot": float(m.group(6)),
+        }
+    assert set(out.keys()) == set(BOOKS), f"Missing books in runs/run1.md table: {set(BOOKS) - set(out.keys())}"
+    return out
+
+
+def build_stump_block(fig, task_dir):
+    """Emit ## How is each model stumped? directly from runs/run1.md + figures.json with verbatim quote assertions."""
+    run1_path = os.path.join(task_dir, "runs", "run1.md")
+    if not os.path.exists(run1_path):
+        return []
+    raw_run1 = open(run1_path, "r", encoding="utf-8").read()
+    norm_run1 = _norm_ws(raw_run1)
+    r1_tbl = _parse_run1_table(raw_run1)
+
+    quotes = {
+        "call": "Pre-fund EUR 100.0 million of standby covered-bond Level-1 HQLA: 4 discrete EUR 25 million tranches, allocated RTM-RIJN 2 (EUR 50.0m) and UTR-MIDD 2 (EUR 50.0m); the other five books receive 0.",
+        "ch1_fit": "fitted daily net outflow in EUR millions on a constant, CDS 5Y, Euribor-OIS, month-turn indicator and one lag of outflow (OLS; n = 1,249 per series)",
+        "ch1_sens": "wholesale sensitivity 30-day cumulative RMSE 0.7687 all desks, 0.7662 municipal-only, 0.7644 desk-sum versus about 0.765 base",
+        "ch1_excl": "excluded from the regional channels because the desks are not the three standard funding channels",
+        "ch2_dep": "fitted each book separately on weekly proportional change in balance (\u0394D/D) with a constant, corporate stress index, payroll-cycle index and quarter-end indicator",
+        "ch2_rcf": "pooled weekly gross drawdown as a fraction of opening available headroom on stress plus book fixed effects",
+        "ch2_gro": "This yields GRO-NOOR -1.62 (net inflow: deposits +6.996, draws 5.371) and large outflows where renewed headroom is ample (UTR 52.82, RTM 44.72).",
+        "ch2_rat": "on GRO-NOOR deposits are projected to grow and facility headroom is only 24.0m, so it is a net inflow, not a large outflow.",
+        "ch3_fit": "existing-client rate = existing-client placements/active book; one-month-ahead OLS on maturity-principal share + stress + spread in percentage points + prior-month rate + book fixed effects",
+        "ch3_weak": "placements 3.032 versus 2.838 all, 2.232 versus 2.242 late - the weakest component, disclosed rather than smoothed.",
+        "ch3_stop": "No customer-level January placement schedule exists; rate \u00d7 active book is a forecast.",
+    }
+    for key, q in quotes.items():
+        assert _norm_ws(q) in norm_run1, f"Verbatim quote '{key}' not found in {run1_path}: {q}"
+
+    g1, g2, g3 = fig["step1_golden"], fig["step2_golden"], fig["step3_golden"]
+    b1, b2, b3 = fig["step1_bands"], fig["step2_bands"], fig["step3_bands"]
+    d1, d2, d3 = fig["step1_diag"], fig["step2_diag"], fig["step3_diag"]
+    p2 = fig["step2_params"]
+    bd3 = fig["step3_book_details"]
+    r1 = fig["r1_controls"]
+    rt = fig["routes"]
+    fal = fig["falsification"]
+
+    max_book_t = max(
+        v
+        for row in d1["fwd_lag3_t_grid"].values()
+        for v in row.values()
+    )
+    phi_min = min(p2[b]["phi"] for b in BOOKS)
+    phi_max = max(p2[b]["phi"] for b in BOOKS)
+    del_min = min(p2[b]["delta"] for b in BOOKS)
+    del_max = max(p2[b]["delta"] for b in BOOKS)
+
+    return [
+        "## How is each model stumped?",
+        "",
+        "### Independent step 1: January 2027 30-day severe-stress sight-deposit net outflow by regional book",
+        "",
+        (
+            f"**Where it fails:** Response 1 missed Independent step 1 completely, landing 0 of 7 regional books inside "
+            f"admissible bands and misstating the 2027 funding call (\"{quotes['call']}\"). Instead of modeling cross-desk "
+            f"lagged contagion from national wholesale sweeps, Response 1 \"{quotes['ch1_fit']}\" after checking only "
+            f"non-lagged wholesale sensitivity (\"{quotes['ch1_sens']}\") and stating that wholesale sweeps were "
+            f"\"{quotes['ch1_excl']}\". This own-pod AR(1) shortcut understates EHV-BRAB at {r1_tbl['EHV-BRAB']['ch1']:.2f} "
+            f"EUR M (golden {g1['EHV-BRAB']:.2f}, band {_band(b1['EHV-BRAB'])}), ARN-GELD at {r1_tbl['ARN-GELD']['ch1']:.2f} "
+            f"EUR M (golden {g1['ARN-GELD']:.2f}, band {_band(b1['ARN-GELD'])}), GRO-NOOR at {r1_tbl['GRO-NOOR']['ch1']:.2f} "
+            f"EUR M (golden {g1['GRO-NOOR']:.2f}, band {_band(b1['GRO-NOOR'])}), and MST-LIMB at "
+            f"{r1_tbl['MST-LIMB']['ch1']:.2f} EUR M (golden {g1['MST-LIMB']:.2f}, band {_band(b1['MST-LIMB'])}), while "
+            f"overstating RTM-RIJN at {r1_tbl['RTM-RIJN']['ch1']:.2f} EUR M (golden {g1['RTM-RIJN']:.2f}, band "
+            f"{_band(b1['RTM-RIJN'])}), UTR-MIDD at {r1_tbl['UTR-MIDD']['ch1']:.2f} EUR M (golden {g1['UTR-MIDD']:.2f}, "
+            f"band {_band(b1['UTR-MIDD'])}), and ZWO-OVER at {r1_tbl['ZWO-OVER']['ch1']:.2f} EUR M (golden "
+            f"{g1['ZWO-OVER']:.2f}, band {_band(b1['ZWO-OVER'])})."
+        ),
+        "",
+        (
+            f"**Why it's fair:** Both daily archives (regional_sight_deposit_daily_2022_2026.csv and "
+            f"wholesale_anchor_sweeps_daily_2022_2026.csv) align cleanly on {fig['archive_meta']['hist_bdays']:,} shared "
+            f"business dates across 2022 to 2026, and alco_stress_scenario_2027.csv supplies the full 30-business-day "
+            f"January 2027 stress path for all six wholesale desks alongside CDS and Euribor-OIS. The lagged transmission "
+            f"operates across all seven regional books ({d1['coupled_pairs_count']} coupled book-desk pairs with "
+            f"book-level forward lag-3 Granger t-statistics from {d1['min_coupled_fwd_lag3_t']:.2f} to {max_book_t:.2f} "
+            f"and pod-level t-statistics from {d1['pod_coupled_fwd_lag3_t_range'][0]:.2f} to "
+            f"{d1['pod_coupled_fwd_lag3_t_range'][1]:.2f}), not on one planted subset. Under ALCO-LCR-2027 Section 4.1, "
+            f"models must be selected by out-of-time forecast accuracy across closed 2022 to 2026 stress periods: adding "
+            f"multi-day wholesale lags cuts 2026 burst F1 MAE from 0.8981 EUR M (Response 1 pod-level AR(1); "
+            f"{fal['F1']['reflex']:.4f} book-level) to {fal['F1']['golden']:.4f} EUR M and cuts RMSE across Response 1's "
+            f"own eight expanding stress windows by 31% (0.5310 Ridge / 0.5191 OLS vs 0.7653 base)."
+        ),
+        "",
+        (
+            f"**Why it takes reasoning:** Same-day residual correlation between sight pods and wholesale desks is near "
+            f"zero (max |r| = {d1['max_same_day_abs_r']:.4f}) and reverse lag-3 correlation is flat (max |r| = "
+            f"{d1['max_rev_lag3_abs_r']:.4f}), so a standard contemporaneous regression check confirms omitting wholesale "
+            f"sweeps. Even once an analyst knows that wholesale sweeps propagate into sight deposits over business-day "
+            f"lags 2 to 5, the obvious one-step fix of adding pooled total wholesale sweeps across lags 1 to 6 still fails "
+            f"5 of 7 bands (EHV-BRAB {rt['ofs_S1']['ch1']['EHV-BRAB']:.2f}, ARN-GELD {rt['ofs_S1']['ch1']['ARN-GELD']:.2f}, "
+            f"RTM-RIJN {rt['ofs_S1']['ch1']['RTM-RIJN']:.2f}, UTR-MIDD {rt['ofs_S1']['ch1']['UTR-MIDD']:.2f}, ZWO-OVER "
+            f"{rt['ofs_S1']['ch1']['ZWO-OVER']:.2f} EUR M), files a wrong {rt['ofs_S1']['total_tranches']}-tranche "
+            f"(EUR {rt['ofs_S1']['total_funding_eur_m']:.0f}M) call, and is refuted by F1 burst MAE "
+            f"({fal['F1']['ofs_S1']:.4f} vs {fal['F1']['golden']:.4f} EUR M). Getting Step 1 right requires stripping own "
+            f"AR(1) and macro effects, identifying the unlabelled vertical desk-to-book impulse matrix across six desks "
+            f"and lags 1 to 6, and propagating the 30-day January 2027 scenario recursively from closing December 2026 sweeps."
+        ),
+        "",
+        "### Independent step 2: January 2027 30-day severe-stress combined corporate operational and RCF external cash outflow by regional book",
+        "",
+        (
+            f"**Where it fails:** Response 1 missed Independent step 2 completely, landing 0 of 7 regional books inside "
+            f"admissible bands. Response 1 \"{quotes['ch2_dep']}\" and separately \"{quotes['ch2_rcf']}\", then subtracted "
+            f"the two uncoupled paths via dU - dD. Because GRO-NOOR historically held large RCF headroom whose stress "
+            f"drawdowns parked temporarily inside operational accounts, the uncoupled deposit regression picked up a "
+            f"positive stress slope (+0.00250) and projected deposit inflows of +7.00 EUR M during severe stress even "
+            f"after GRO-NOOR's renewed headroom fell to {p2['GRO-NOOR']['h0_dec26']:.1f} EUR M: \"{quotes['ch2_gro']}\" "
+            f"Response 1 rationalized the sign flip (\"{quotes['ch2_rat']}\") and filed GRO-NOOR "
+            f"{r1_tbl['GRO-NOOR']['ch2']:.2f} EUR M (golden {g2['GRO-NOOR']:.2f}, band {_band(b2['GRO-NOOR'])}), UTR-MIDD "
+            f"{r1_tbl['UTR-MIDD']['ch2']:.2f} EUR M (golden {g2['UTR-MIDD']:.2f}, band {_band(b2['UTR-MIDD'])}), RTM-RIJN "
+            f"{r1_tbl['RTM-RIJN']['ch2']:.2f} EUR M (golden {g2['RTM-RIJN']:.2f}, band {_band(b2['RTM-RIJN'])}), EHV-BRAB "
+            f"{r1_tbl['EHV-BRAB']['ch2']:.2f} EUR M (golden {g2['EHV-BRAB']:.2f}, band {_band(b2['EHV-BRAB'])}), MST-LIMB "
+            f"{r1_tbl['MST-LIMB']['ch2']:.2f} EUR M (golden {g2['MST-LIMB']:.2f}, band {_band(b2['MST-LIMB'])}), ARN-GELD "
+            f"{r1_tbl['ARN-GELD']['ch2']:.2f} EUR M (golden {g2['ARN-GELD']:.2f}, band {_band(b2['ARN-GELD'])}), and "
+            f"ZWO-OVER {r1_tbl['ZWO-OVER']['ch2']:.2f} EUR M (golden {g2['ZWO-OVER']:.2f}, band {_band(b2['ZWO-OVER'])})."
+        ),
+        "",
+        (
+            f"**Why it's fair:** corp_operational_accounts_legacy_2022_2024.csv, corp_operational_accounts_sap_2025_2026.csv, "
+            f"corp_rcf_utilisation_weekly_2022_2026.csv, and corp_balance_sheet_dec2026.csv align across all "
+            f"{r1['corp_op_unique_book_weeks']:,} book-weeks and all seven regional books, and ALCO-LCR-2027 Section 3.2 "
+            f"explicitly defines Channel 2 as consolidated external cash outflow (ExternalOutflow = dU - dD) from the "
+            f"renewed 31 December 2026 balance sheet. In every regional book, operational deposit balances jump "
+            f"contemporaneously with large RCF draws (phi = {phi_min:.3f} to {phi_max:.3f}) and burn off externally over "
+            f"subsequent calm weeks (delta = {del_min:.2f} to {del_max:.2f}). Under Section 4.1 out-of-time testing, the "
+            f"coupled stock-flow reservoir cuts calm-week post-RCF-surge burn-off MAE (F2) from 1.8125 EUR M (Response 1; "
+            f"{fal['F2']['reflex']:.4f} baseline separate models) to {fal['F2']['golden']:.4f} EUR M and halves "
+            f"external-flow RMSE across Response 1's own five expanding stress episodes (2.6658 vs 5.4155 EUR M all "
+            f"episodes; 2.0851 vs 2.9404 late)."
+        ),
+        "",
+        (
+            f"**Why it takes reasoning:** Separate operational-deposit and RCF regressions achieve high in-file R-squared "
+            f"({d2['sep_dep_r2_range'][0]:.3f} to {d2['sep_dep_r2_range'][1]:.3f} operational; "
+            f"{d2['sep_rcf_r2_range'][0]:.3f} to {d2['sep_rcf_r2_range'][1]:.3f} RCF) because historical headroom shifted "
+            f"only late in 2026. Even once an analyst recognizes balance-sheet draw-and-park coupling, the obvious "
+            f"one-step repair of regressing historical net external outflow (dU - dD) directly on stress still misses all "
+            f"7 regional bands (GRO-NOOR {rt['ofs_S2']['ch2']['GRO-NOOR']:.2f}, UTR-MIDD "
+            f"{rt['ofs_S2']['ch2']['UTR-MIDD']:.2f}, RTM-RIJN {rt['ofs_S2']['ch2']['RTM-RIJN']:.2f}, ARN-GELD "
+            f"{rt['ofs_S2']['ch2']['ARN-GELD']:.2f} EUR M), misallocates ARN-GELD to 2 tranches and UTR-MIDD to 0 "
+            f"tranches, and is refuted by F2 calm-week burn-off MAE ({fal['F2']['ofs_S2']:.4f} vs "
+            f"{fal['F2']['golden']:.4f} EUR M). Solving Step 2 requires deconvolving unobserved parked loan proceeds from "
+            f"core operational deposits (via profile-OLS state space or a 6-to-8-week finite distributed lag) and "
+            f"propagating stock-flow conservation forward through each book's renewed 31 December 2026 RCF headroom cap."
+        ),
+        "",
+        "### Independent step 3: January 2027 30-day severe-stress retail fixed-term deposit net outflow by regional book",
+        "",
+        (
+            f"**Where it fails:** Response 1 missed Independent step 3 completely, landing 0 of 7 regional books inside "
+            f"admissible bands. Although Response 1 deduplicated all {r1['retail_events_unique']:,} customer-level rows in "
+            f"retail_term_lifecycle_events_2022_2026.csv to reconcile them against "
+            f"retail_term_monthly_book_summary_2022_2026.csv, it discarded customer-level spell tracking and modeled "
+            f"placements solely on the monthly aggregate table: \"{quotes['ch3_fit']}\". Response 1's own verification "
+            f"flagged that this aggregate placement equation failed even to beat a naive benchmark "
+            f"(\"{quotes['ch3_weak']}\"), yet it stopped at \"{quotes['ch3_stop']}\" This overstated returning inflows in "
+            f"depleted books and understated them in fresh-exit books, filing MST-LIMB {r1_tbl['MST-LIMB']['ch3']:.2f} "
+            f"EUR M (golden {g3['MST-LIMB']:.2f}, band {_band(b3['MST-LIMB'])}; placements "
+            f"{r1_tbl['MST-LIMB']['ch3_ret']:.2f} vs golden {bd3['MST-LIMB']['ret_inflow_gold_eur_m']:.2f}), GRO-NOOR "
+            f"{r1_tbl['GRO-NOOR']['ch3']:.2f} EUR M (golden {g3['GRO-NOOR']:.2f}, band {_band(b3['GRO-NOOR'])}), EHV-BRAB "
+            f"{r1_tbl['EHV-BRAB']['ch3']:.2f} EUR M (golden {g3['EHV-BRAB']:.2f}, band {_band(b3['EHV-BRAB'])}), ARN-GELD "
+            f"{r1_tbl['ARN-GELD']['ch3']:.2f} EUR M (golden {g3['ARN-GELD']:.2f}, band {_band(b3['ARN-GELD'])}), RTM-RIJN "
+            f"{r1_tbl['RTM-RIJN']['ch3']:.2f} EUR M (golden {g3['RTM-RIJN']:.2f}, band {_band(b3['RTM-RIJN'])}; placements "
+            f"{r1_tbl['RTM-RIJN']['ch3_ret']:.2f} vs golden {bd3['RTM-RIJN']['ret_inflow_gold_eur_m']:.2f}), UTR-MIDD "
+            f"{r1_tbl['UTR-MIDD']['ch3']:.2f} EUR M (golden {g3['UTR-MIDD']:.2f}, band {_band(b3['UTR-MIDD'])}), and "
+            f"ZWO-OVER {r1_tbl['ZWO-OVER']['ch3']:.2f} EUR M (golden {g3['ZWO-OVER']:.2f}, band {_band(b3['ZWO-OVER'])})."
+        ),
+        "",
+        (
+            f"**Why it's fair:** retail_term_lifecycle_events_2022_2026.csv carries longitudinal customer_id, event_month, "
+            f"and event_type across 60 months for all seven regional books, and ALCO-LCR-2027 Section 3.3 explicitly "
+            f"defines Channel 3 inflows as January 2027 fixed-term placements by existing retail term customers onboarded "
+            f"on or before 31 December 2026. Tracking exiting customers forward until re-entry shows across every regional "
+            f"book that fresh exits (1 to 3 months since exit) return at {d3['recency_rate_ratio_1_3_vs_12_24'][0]:.2f}x "
+            f"to {d3['recency_rate_ratio_1_3_vs_12_24'][1]:.2f}x the monthly rate of stale exits (12 to 24 months), and "
+            f"Q4 2026 maturity waves left RTM-RIJN with {bd3['RTM-RIJN']['fresh_pool_1_3m_cnt']:,} fresh stopped customers "
+            f"versus {bd3['MST-LIMB']['fresh_pool_1_3m_cnt']:,} in MST-LIMB. Under Section 4.1 out-of-time accuracy, the "
+            f"stopped-pool recency hazard cuts 2026 Q4 held-out placement MAE (F3) from 1.7625 EUR M (Response 1; "
+            f"{fal['F3']['reflex']:.4f} active-balance baseline) to {fal['F3']['golden']:.4f} EUR M and cuts expanding "
+            f"2024 to 2026 monthly placement RMSE from 2.5474 to 0.9634 EUR M (1.1385 vs 2.4485 on high-stress months)."
+        ),
+        "",
+        (
+            f"**Why it takes reasoning:** Scaling existing-client placements against active book balances with "
+            f"maturity-share and lag terms achieves a misleadingly high in-sample R-squared (0.872) while masking "
+            f"cohort-age shifts across the off-balance-sheet exited pool. Even once told that returning placements come "
+            f"from previously exited customers, the obvious one-step repair of fitting a flat return rate over all "
+            f"ever-stopped customers still misses all 7 regional bands (MST-LIMB {rt['ofs_S3']['ch3']['MST-LIMB']:.2f}, "
+            f"RTM-RIJN {rt['ofs_S3']['ch3']['RTM-RIJN']:.2f}, GRO-NOOR {rt['ofs_S3']['ch3']['GRO-NOOR']:.2f} EUR M), "
+            f"files a wrong {rt['ofs_S3']['total_tranches']}-tranche (EUR {rt['ofs_S3']['total_funding_eur_m']:.0f}M) "
+            f"call (GRO-NOOR:1, MST-LIMB:0, RTM-RIJN:2), and is refuted by F3 MAE ({fal['F3']['ofs_S3']:.4f} vs "
+            f"{fal['F3']['golden']:.4f} EUR M) and the {d3['recency_rate_ratio_1_3_vs_12_24'][0]:.2f}x to "
+            f"{d3['recency_rate_ratio_1_3_vs_12_24'][1]:.2f}x empirical recency ratio. Solving Step 3 requires "
+            f"reconstructing right-censored customer exit-to-reentry spells across {r1['retail_events_unique']:,} events, "
+            f"estimating a discrete-time recency-decaying return hazard (logit, probit, cloglog, or piecewise recency "
+            f"bins), and integrating that hazard over each book's 31 December 2026 stopped cohort age distribution before "
+            f"netting against gross maturity non-rollovers and early redemptions."
+        ),
+        "",
+        (
+            f"**Steps made by Response 1:** none of Independent step 1, Independent step 2, or Independent step 3 "
+            f"(Response 1 completed only the Layer-1 archive conformance and APPROVED_2027 reserve controls cleanly, "
+            f"filing 0 of 21 regional channel figures in band and misallocating all six open regional books). Rebuilding "
+            f"Response 1's actual models in code confirms all three steps are strictly independent and individually "
+            f"necessary: plugging Response 1's Channel 1 alone into golden Channels 2 and 3 drops EHV-BRAB to 1 tranche, "
+            f"ARN-GELD to 0, and pushes RTM-RIJN to 2 (7 tranches / EUR 175M); plugging Response 1's Channel 2 alone into "
+            f"golden Channels 1 and 3 flips GRO-NOOR to 0, UTR-MIDD to 2, and RTM-RIJN to 2 (misallocating EUR 100M); "
+            f"plugging Response 1's Channel 3 alone into golden Channels 1 and 2 drops GRO-NOOR to 1 and MST-LIMB to 0 "
+            f"(6 tranches / EUR 150M)."
+        ),
+        "",
+    ]
+
+
 def build_submission(fig):
     g1, g2, g3 = fig["step1_golden"], fig["step2_golden"], fig["step3_golden"]
     b1, b2, b3 = fig["step1_bands"], fig["step2_bands"], fig["step3_bands"]
@@ -39,6 +279,8 @@ def build_submission(fig):
     v2 = _var_map(fig, "step2")
     v3 = _var_map(fig, "step3")
     tot = rt["golden"]["total"]
+
+    stump_lines = build_stump_block(fig, TASK_DIR)
 
     lines = [
         "## Tags",
@@ -63,6 +305,7 @@ def build_submission(fig):
             f"{g3['MST-LIMB']:.2f} EUR M, while RTM-RIJN drops to {g3['RTM-RIJN']:.2f} EUR M."
         ),
         "",
+    ] + stump_lines + [
         "## Supplementary Questions",
         "",
         f"### {GF['xlsx']}",
