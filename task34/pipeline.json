@@ -9,8 +9,8 @@
  "updated": "2026-12-11",
  "doctrine": "throughout",
  "data_route": "simulated process (dataset-generation section 2): the generator simulates Larkspur Prairie Credit Union's consumer early-warning panel, collateral tape, regional and national property indices, provincial farmland series and annual default record from core.py's world functions (world_triggers, world_values, world_collateral, world_record)",
- "call": "Give the 2027 growth allowance to the Agriculture book: 2027 return after expected credit losses per dollar of credit capital Agriculture 0.601, Vehicle and equipment 0.515, Commercial real estate 0.512, Residential 0.339, Personal 0.253 (core.py seed 2731; recomputed on the cut pack)",
- "chain": "R1 each book's long-run default rate 1990-2026 (assembly, not graded); R2 the personal and vehicle books' 2027 default rates (step 1, hard, S1: the 2026 distress share from the trigger patterns with class trigger rates held, F1 7.38, F2 1.13 per cent); R3 and R4 commercial real estate loss on default at market value and the local office move since 2022Q4 (step 2, hard, S2: appraisal smoothing identified on the national pair, F3 8.17 per cent, F4 -32.4 per cent); R5 the agriculture and CRE asset correlations (step 3, hard, S3: binomial-mixture fit to the default counts, F5 2.87, F6 4.17 per cent); R6 each book's return (combine, not graded); R7 the book picked",
+ "call": "Give the 2027 growth allowance to the Agriculture book: 2027 return after expected credit losses per dollar of credit capital Agriculture 0.601, Vehicle and equipment 0.515, Commercial real estate 0.512, Personal 0.360, Residential 0.339 (core.py seed 2731; recomputed on the cut pack)",
+ "chain": "R1 each book's long-run default rate 1990-2026 (assembly, not graded); R2 the personal and vehicle books' 2027 default rates (step 1, hard, S1: the 2026 distress share from the trigger patterns, the triggers whose class rates did not carry freed by a likelihood-ratio test on the 2026 counts, F1 6.72, F2 1.39 per cent); R3 and R4 commercial real estate loss on default at market value and the local office move since 2022Q4 (step 2, hard, S2: appraisal smoothing identified on the national pair, F3 8.24 per cent, F4 -32.8 per cent); R5 the agriculture and CRE asset correlations (step 3, hard, S3: binomial-mixture fit to the default counts, F5 2.87, F6 4.16 per cent); R6 each book's return (combine, not graded); R7 the book picked",
  "architecture": 3,
  "loops": 0,
  "history": [
@@ -129,6 +129,14 @@
   {
    "date": "2026-12-11",
    "event": "DRAWN architecture 3: core level 5 (S1 trigger prior shift, S2 appraisal smoothing on the national pair, S3 binomial-mixture asset correlation), card v3 registered, note and prompt written; architecture 2 generator and pack removed; precut exit 0"
+  },
+  {
+   "date": "2026-12-11",
+   "event": "architecture 3 hardened by the stump-architect on the coordinator's two core findings: (1) S2's national-gap route landed both step 2 bands on the filed seed: the gap, its four-quarter mean, the literature constant 0.25 and the per-sector national pairs added as routes; the world re-dialled (a 0.13, farm 0.22, national office fall 0.25 of local, appraisal noise 0.0005): gap 6.84 and -27.6, gap4 6.50 and -25.5, literature 6.66 and -27.1, each filing Commercial real estate, per-sector inside; (2) S1's golden was R137 (cell-invariant label-shift EM): the 2026 skip-a-payment holiday moves the dishonoured-payment trigger's class rates, the golden frees the triggers the 2026 counts reject holding (likelihood ratio), and the all-held EM files PER 5.02 and VEH 0.82, the call Personal loans; proportional scaling and the statsmodels variational mixed model added to the batteries; core PASS level 5, precut exit 0, card re-registered (forced on ban.pairing only)"
+  },
+  {
+   "date": "2026-12-11",
+   "event": "DESIGN revision: S1 hardened against R137 (the 2026 skip-a-payment holiday moves the dishonoured-payment trigger within the classes; golden frees the triggers the 2026 pattern counts reject), S2 re-dialled (a 0.13, national office fall 0.25 of local) so the national-gap, literature-a and booked-index routes miss both bands; core level 5, precut exit 0"
   }
  ],
  "resume": "/build task34 from 3",
@@ -136,20 +144,23 @@
   "exit": 0,
   "date": "2026-12-11",
   "last_line": "PASS  task34: 101 checks, 0 FAIL, 2 WARN",
-  "note": "architecture 2's generator, pack, goldens and reports removed before the DRAWN commit (stage 3 writes architecture 3's); WARN rows: effort.json not yet written, skeleton screen clear with 4 WARN"
+  "note": "after the hardening on the coordinator's two findings; WARN rows: checks.py and effort.json not yet written (stage 3); skeleton screen clear with 4 WARN"
  },
  "core": {
   "exit": 0,
   "date": "2026-12-11",
   "last_line": "CORE PASS level 5  task34",
-  "seed": 2731
+  "seed": 2731,
+  "note": "hardened: S1 golden tests which class trigger rates carry (the 2026 skip-a-payment holiday moves the dishonoured-payment trigger), S2 re-dialled (a 0.13, national office fall 0.25 of local, appraisal noise 0.0005), S3 family carries the flat-prior variational mixed model; about 100 seconds a run (statsmodels)"
  },
  "level": 5,
  "guard_heart": {
   "date": "2026-12-11",
-  "verdict": "WARN",
-  "against": {},
-  "ruling": "architecture 3 registered (guard.py check WARN: lesson warnings only; weight measurement and context artifact published_series after modeling, hard-to-measure and filed_standard BLOCKed on recent builds); v1 and v2 in lineage"
+  "verdict": "BLOCK (forced)",
+  "against": {
+   "task39": "ban.pairing"
+  },
+  "ruling": "card v3 re-registered with --force after the hardening: generators G7 (decisive, the holiday window), G6, G3; forum executive_team, forcing event period_close, organisation cooperative_or_member_body; the only BLOCK left is ban.pairing against task39 (the assigned domain and analysis type), the reason in the card's notes; skeleton.py check WARN only (lesson warnings)"
  },
  "runs": {
   "arch1": {
@@ -213,5 +224,6 @@
   "verdict": "clean",
   "notes": "six answers none; policy stump-term overlap and metadata vocabulary ruled harmless"
  },
- "call_correction": "the READY commits 8d209d3 and e6aafa9 summarised the call as Eastern district and Agri services; the golden's set was Eastern district, Agri services and Online personal (figures.json call), as run 1 filed"
+ "call_correction": "the READY commits 8d209d3 and e6aafa9 summarised the call as Eastern district and Agri services; the golden's set was Eastern district, Agri services and Online personal (figures.json call), as run 1 filed",
+ "guard_note": "guard.py check BLOCK ban.pairing against task39 (drawn 2026-12-11 by another session): task34 has held banking-credit-financial-risk/forecasting since architecture 1 (2026-12-09); the re-root keeps the client domain and analysis type, so the pairing predates task39 and the card is registered with --force"
 }

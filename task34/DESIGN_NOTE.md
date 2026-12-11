@@ -1,6 +1,7 @@
 # task34: which lending book takes Larkspur Prairie Credit Union's 2027 growth allowance
 
-Architecture 3 (re-rooted 2026-12-11; v1 and v2 spent on platform run 1, R119, R120, R134 to R136). Domain
+Architecture 3 (re-rooted 2026-12-11; v1 and v2 spent on platform run 1, R119, R120, R134 to R136; hardened the same
+day on the coordinator's two core findings, see the last lines of Tried and rejected). Domain
 banking-credit-financial-risk, subdomain stress-testing-capital, analysis type forecasting. Level 5: three
 independent hard steps at 25 each, profile `each`, call `top_k` with k = 1.
 
@@ -11,25 +12,25 @@ highest 2027 return per dollar of credit capital, RAROC_b = (m_b - PD27_b x LGD_
 
 | Member | Line | Golden | Family spread | Reflex route | Direct | Rigorous | Opened by |
 |---|---|---|---|---|---|---|---|
-| AGR | top-k | 0.6012 | 0.0985 | 0.2731 | 0.2731 | 0.2797 | S3 |
-| CRE | top-k | 0.5117 | 0.0397 | 0.3248 | 0.3248 | 0.2425 | S2 |
-| PER | top-k | 0.2526 | 0.0258 | 0.8196 | 1.237 | 0.7507 | S1 |
+| AGR | top-k | 0.6013 | 0.0996 | 0.2734 | 0.2734 | 0.2208 | S3 |
+| CRE | top-k | 0.5117 | 0.0387 | 0.3797 | 0.3797 | 0.1335 | S2 |
+| PER | top-k | 0.3604 | 0.0532 | 1.021 | 1.215 | 0.9357 | S1 |
 | RES | top-k | 0.339 | 0.0807 | 0.2968 | 0.2968 | 0.31 | forced |
-| VEH | top-k | 0.5147 | 0.0539 | 0.4414 | 0.3101 | 0.3756 | forced |
+| VEH | top-k | 0.5147 | 0.0631 | 0.501 | 0.3561 | 0.4263 | forced |
 
 | Run route | Call | AGR | CRE | PER | RES | VEH |
 |---|---|---|---|---|---|---|
-| calibrated | wrong | 0.3535 | 0.5201 | 0.7554 | 0.31 | 0.3526 |
-| cutoff | wrong | 0.3696 | 0.4468 | 0.873 | 0.2968 | 0.4287 |
-| generous | wrong | 0.2873 | 0.2492 | 0.6225 | 0.319 | 0.3863 |
-| hedge | wrong | 0.2731 | 0.3248 | 0.8196 | 0.2968 | 0.4414 |
+| calibrated | wrong | 0.3533 | 0.4631 | 0.9401 | 0.31 | 0.4027 |
+| cutoff | wrong | 0.37 | 0.5076 | 1.018 | 0.2968 | 0.4901 |
+| generous | wrong | 0.2268 | 0.1371 | 0.886 | 0.319 | 0.4383 |
+| hedge | wrong | 0.2734 | 0.3797 | 1.021 | 0.2968 | 0.501 |
 
 | Figure | Step | Golden | Band (3% floor) | S1 lost | S2 lost | S3 lost | Reflex route |
 |---|---|---|---|---|---|---|---|
-| F1 | step1 | 0.07381 | 0.07254 to 0.0757 | moves | - | - | lost |
-| F2 | step1 | 0.01131 | 0.01065 to 0.01173 | moves | - | - | lost |
-| F3 | step2 | 0.08174 | 0.07703 to 0.08338 | - | moves | - | lost |
-| F4 | step2 | -0.3239 | -0.3284 to -0.3104 | - | moves | - | lost |
+| F1 | step1 | 0.06716 | 0.06634 to 0.06902 | moves | - | - | lost |
+| F2 | step1 | 0.01394 | 0.01301 to 0.01536 | moves | - | - | lost |
+| F3 | step2 | 0.08236 | 0.07816 to 0.08354 | - | moves | - | lost |
+| F4 | step2 | -0.3278 | -0.3313 to -0.3153 | - | moves | - | lost |
 | F5 | step3 | 0.02866 | 0.02169 to 0.03109 | - | - | moves | lost |
 | F6 | step3 | 0.04165 | 0.03718 to 0.04747 | - | - | moves | lost |
 
@@ -60,12 +61,13 @@ highest 2027 return per dollar of credit capital, RAROC_b = (m_b - PD27_b x LGD_
 
 Every row PASS; last line: `CORE PASS level 5  task34`.
 
-Golden inputs (PD27, LGD, u): Agriculture 0.0124, 0.0607, 0.0279; Commercial real estate 0.0150, 0.0817, 0.0444;
-Personal 0.0738, 0.7200, 0.0515; Residential 0.0044, 0.1600, 0.0427; Vehicle and equipment 0.0113, 0.4600, 0.0641.
-Golden returns: AGR 0.601, VEH 0.515, CRE 0.512, RES 0.339, PER 0.253 (AGR). Truth: AGR 0.518, VEH 0.476, CRE 0.425,
-RES 0.316, PER 0.316 (AGR). Lattice: S1 alone PER 0.780; S2 alone CRE 0.694; S3 alone VEH 0.577; S1+S2 PER; S1+S3 PER;
-S2+S3 VEH; all three PER 0.820. Over-corrected: S1 VEH 0.635, S2 VEH 0.515 over AGR 0.485, S3 RES. Family nearest
-approach of the runner-up 0.053 (golden margin 0.086).
+Golden inputs (PD27, LGD, u): Agriculture 0.0124, 0.0607, 0.0279; Commercial real estate 0.0150, 0.0824, 0.0444;
+Personal 0.0672, 0.7200, 0.0515; Residential 0.0044, 0.1600, 0.0427; Vehicle and equipment 0.0139, 0.4600, 0.0641.
+Golden returns: AGR 0.601, VEH 0.515, CRE 0.512, PER 0.360, RES 0.339 (AGR). Truth: AGR 0.519, VEH 0.514, CRE 0.430,
+RES 0.316, PER 0.294 (AGR). Lattice: S1 alone PER 0.972; S2 alone CRE 0.812; S3 alone VEH 0.577; S1+S2 PER; S1+S3 PER;
+S2+S3 VEH; all three PER 1.021. The other side: S1 by label-shift EM with every class rate held (R137's move) PER 0.689
+over VEH 0.604; S2 by the textbook reverse filter VEH 0.515 over AGR 0.383; S3 by the default correlation read as the
+asset correlation RES. Family nearest approach of the runner-up 0.046 (golden margin 0.087).
 
 Unobserved part: the decision's quantity is each book's 2027 return per dollar of one-in-a-thousand-year credit
 capital; three of its inputs are held by no record: the share of the personal and vehicle books' performing loans
@@ -73,58 +75,82 @@ heading for default in 2027 (the outcome is in the future and the 2026 trigger s
 value of the commercial and farm collateral at 31 December 2026 (only appraisal-based indices are recorded locally),
 and each book's asset correlation (only annual default counts, many of them on small books, are recorded).
 Instruments: the December trigger panel 2016-2026 (four triggers per loan, the next-year outcome for 2016-2025; blind
-to the 2026 outcome; read raw, a logit fitted on it files PER 4.66 and VEH 1.91 per cent); the local appraisal-based
-collateral indices (blind to the market's current level; read raw they file CRE severity 6.73 per cent and an office
-move of -27.5 per cent); the national appraisal-based and transaction-based indices and the provincial farmland pair
-(they see the smoothing, not the local market; read raw as the local market they file CRE severity 6.27 and an
-office move of -23.6); the annual default record 1990-2026 by book (loans performing at 1 January, defaults in the
-year; blind to the factor; read raw as a Vasicek distribution of rates it files an AGR correlation of 5.77 and CRE
-6.78 per cent).
+to the 2026 outcome, and in 2026 one trigger's relation to default moved with the share, because the November and
+December skip-a-payment holiday kept the instalments of the members heading for default from being presented; read
+raw, a logit fitted on it files PER 3.56 and VEH 1.83 per cent, and label-shift EM with every class rate held files
+PER 5.02 and VEH 0.82); the local appraisal-based collateral indices (blind to the market's current level; read raw
+they file CRE severity 6.09 per cent and an office move of -22.3 per cent); the national appraisal-based and
+transaction-based indices and the provincial farmland pair (they see the smoothing, not the local market; read raw as
+the local market they file CRE severity 6.00 and an office move of -16.3; their transaction-over-appraisal gap carried
+onto the local index files 6.84 and -27.6, and 6.50 and -25.5 averaged over four quarters); the annual default record
+1990-2026 by book (loans performing at 1 January, defaults in the year; blind to the factor; read raw as a Vasicek
+distribution of rates it files an AGR correlation of 5.77 and CRE 6.78 per cent).
 Referee: three falsification checks, none of which scores a target. Step 1: the share of 2026 loans with two or more
-triggers implied by each estimate through the history's class trigger rates against the observed share (PER observed
-0.0427; golden 0.0430, off by 0.00037; history logit 0.0290; logit recalibrated to 2026 0.0289; logit with the
-snapshot share 0.0330; the book's own 2026 rate 0.0185; VEH observed 0.00684, golden 0.00688, any-trigger correction
-0.00508, logit 0.01027, binomial SD 0.00095). Step 2: the national appraisal index rebuilt from the national
-transaction index through each route's smoothing (RMSE: golden a 0.0023, textbook reverse filter 0.0257, index at
-face value 0.0420). Step 3: the agriculture record's years with no default (observed 7; the golden mixture expects
-8.1, the Vasicek fit to the rates expects none since it treats the rates as the book's own default probabilities,
-the raw dispersion read with binomial draws expects 10.0).
+of the three triggers whose class rates carried (dishonoured payment left out), implied by each estimate through the
+history's class rates, against the observed share. PER observed 0.0233 on 9,400 loans (binomial SD 0.0016): golden
+0.0237 (0.3 SD); label-shift EM with every class rate held 0.0184 (3.2 SD under); history logit 0.0138 (6.1); logit
+with the snapshot share 0.0150 (5.3); logit recalibrated to 2026 0.0137 (6.2); proportional scaling by the any-trigger
+share 0.0121 (7.2); the book's own 2026 rate 0.0108 (8.1). VEH observed 0.00408 on 7,600 loans (SD 0.00073): golden
+0.00436, the all-held EM 0.00291, logit 0.00545, scaling 0.00644. Before any share is read, the 2026 pattern counts
+reject holding every class rate: freeing each trigger's 2026 rates in turn raises the likelihood by 129.2, 12.6, 20.0
+and 9.1 on PER and 19.3, 10.9, 1.9 and 11.0 on VEH (chi-square on two parameters, 5.99), dishonoured payment the
+largest on both; with it freed PER's other three gain 1.51, 0.11 and 4.01 (none), VEH's over-limit trigger 8.96 (freed
+too) and then none. Step 2: the national appraisal index rebuilt from the national transaction index through each
+route's smoothing (RMSE of the 2022Q4 to 2026Q4 move over office, retail and industrial: golden a 0.0016, textbook
+reverse filter 0.0368, index at face value 0.0485). Step 3: the agriculture record's years with no default (observed
+7; the golden mixture expects 8.1, the Vasicek fit to the rates expects none since it treats the rates as the book's
+own default probabilities, the raw dispersion read with binomial draws expects 10.0).
 Strongest standard route: PER (S1), a loan-level logit on the four triggers fitted 2016-2025 whose out-of-time check
-on the 2025 snapshot passes (242.0 predicted against 240 realized), applied to 2026: 4.66 per cent, return 0.751,
-refuted by the two-plus share. CRE (S2), the first-order reverse filter (a = 1 - lag-one autocorrelation of the local
-index returns, 0.136): severity 9.97 per cent, which drops CRE to 0.359 and AGR to 0.485 and hands the call to VEH,
-refuted by the national rebuild. AGR (S3), the Vasicek distribution fitted by maximum likelihood to the observed
-annual rates: 5.77 per cent, return 0.280, refuted by the zero-default years and by the rates' dispersion shrinking as
-the book grows. The rigorous route (all three) files PER at 0.751.
-Said out loud: S1, "the trigger rates among loans that default and among loans that do not hold steady, while the
-share heading for default moved in 2026"; left: the class trigger rates from the labelled history in a form the
-record supports, the 2026 share by maximum likelihood on the 2026 patterns per book, the two-plus check, the rate per
-book (four steps). S2, "the local indices are appraisal-smoothed and their own autocorrelation cannot separate the
-smoothing from momentum in the market"; left: the smoothing fitted on the national pair (pooled across sectors,
-farmland on the provincial pair), the local indices unsmoothed, each loan revalued from its appraisal quarter, the
+on the 2025 snapshot passes (242.0 predicted against 240 realized), applied to 2026: 3.56 per cent, return 0.972; and
+the label-shift reading a careful run reaches first (R137: EM on the 2026 patterns with the history's class rates
+held): 5.02 per cent, return 0.689, both refuted by the two-plus share and the all-held fit by the transport test.
+CRE (S2), the first-order reverse filter (a = 1 - lag-one autocorrelation of the local index returns, 0.068): severity
+13.07 per cent, which drops CRE to 0.198 and AGR to 0.383 and hands the call to VEH, refuted by the national rebuild;
+the national gap carried onto the local index (6.84 per cent, office -27.6) hands it to CRE at 0.685. AGR (S3), the
+Vasicek distribution fitted by maximum likelihood to the observed annual rates: 5.77 per cent, return 0.347 with VEH
+first at 0.491, refuted by the zero-default years and by the rates' dispersion shrinking as the book grows. The
+rigorous route (all three) files PER at 0.936.
+Said out loud: S1, "the share of loans heading for default moved in 2026, and one trigger's relation to default moved
+with it, so neither the history's posterior nor the history's class trigger rates carry to the 2026 snapshot as they
+stand"; left: which trigger moved, by freeing each trigger's 2026 class rates in turn on the 2026 pattern counts (a
+likelihood-ratio test), the class rates that carry held at the history's in a form the record supports, the 2026
+share by maximum likelihood, the two-plus check, the rate per book (five steps). S2, "the local indices are
+appraisal-smoothed, their own autocorrelation cannot separate the smoothing from momentum in the market, and the
+local lag is not the national one"; left: the smoothing fitted on the national pair (pooled across sectors, farmland
+on the provincial pair), the local indices unsmoothed with it, each loan revalued from its appraisal quarter, the
 shortfall net of sale costs plus the workout cost, balance-weighted (five steps). S3, "small books' annual default
 rates are mostly counting noise"; left: a binomial mixture over a normal factor with a probit link, its integral done
 numerically, maximum likelihood, the mapping to the asset correlation (three steps; the loan-weighted moment estimate
 net of binomial variance lands the band, see Valid routes).
-Worth: S1 0.527 on PER, 20.5 times the family spread 0.0258; S2 0.182 on CRE, 4.6 times 0.0397; S3 0.333 on AGR, 3.4
-times 0.0985. Bands (corelib, 3 per cent floor): F1 0.07254 to 0.0757, F2 0.01065 to 0.01173, F3 0.07703 to 0.08338,
-F4 -0.3284 to -0.3104, F5 0.02169 to 0.03109, F6 0.03718 to 0.04747.
-Regimes: S1 is checked on PER and VEH 2016-2025 (each year's class trigger rates) and on 2026 by the two-plus share;
-it moves the two books in opposite directions (PER's share up, VEH's down), so its correction is not a constant. S2 is
-checked on the national office, retail and industrial pairs and the provincial farmland pair; it cannot be checked on
-the local index (no local transaction series) and its size differs by sector (the office market fell fastest). S3 is
-checked on the large books (PER, RES, VEH, where every estimator agrees within the band) and binds only on the small
-books (AGR, CRE), where it more than halves the correlation.
-Sharp: S1 (1) the logit passes its 2025 out-of-time check; (2) the commitment is that class trigger rates transport,
-with the two-plus share as evidence; (3) the evidence is the 2026 unlabelled pattern counts against the labelled
+Worth: S1 0.612 on PER, 11.5 times the family spread 0.0532; S2 0.300 on CRE, 7.8 times 0.0387; S3 0.333 on AGR, 3.3
+times 0.0996. Bands (corelib, 3 per cent floor): F1 0.06634 to 0.06902, F2 0.01301 to 0.01536, F3 0.07816 to 0.08354,
+F4 -0.3313 to -0.3153, F5 0.02169 to 0.03109, F6 0.03718 to 0.04747.
+Regimes: S1 is checked on PER and VEH 2016-2025 (each year's class trigger rates) and on 2026 by the transport test
+and the two-plus share; the share moves the two books in opposite directions (PER's up, VEH's down) while the holiday
+moves the same trigger in both, so its correction is not a constant, and the all-held EM under-states both books (PER
+5.02 against 6.72, VEH 0.82 against 1.39) where the logit reads VEH on the other side (1.83).
+S2 is checked on the national office, retail and industrial pairs and the provincial farmland pair; it cannot be
+checked on the local index (no local transaction series) and its size differs by sector (the local office market fell
+about twice as far as the national one: -33.5 per cent at market value against the national transaction index's -16.3). S3 is checked on the large books (PER, RES, VEH, where every estimator agrees
+within the band) and binds only on the small books (AGR, CRE), where it more than halves the correlation.
+Sharp: S1 (1) the logit passes its 2025 out-of-time check, and the all-held EM is the field's named label-shift
+correction; (2) the commitment is that three class trigger rates transport and one does not, with the likelihood-ratio
+test and the two-plus share as evidence; (3) the evidence is the 2026 unlabelled pattern counts against the labelled
 history, a different grain from the outcome record; (4) it raises PER and lowers VEH; (5) F1 and F2. S2 (1) the face
-index is what the credit union books and the reverse filter is the textbook fix; (2) the commitment is that local and
-national appraisals smooth alike; (3) the evidence is the national transaction series, another record; (4) it moves
-office far more than industrial and moves farmland little; (5) F3 and F4. S3 (1) the Vasicek fit to the rates fits
-the large books well; (2) the commitment is the one-factor binomial mixture; (3) the evidence is the loan counts per
-year, which the rate fit discards; (4) it binds on the small books and not the large; (5) F5 and F6.
+index is what the credit union books and the reverse filter or a carried national gap is the textbook fix; (2) the
+commitment is that local and national appraisals smooth alike while the markets move apart; (3) the evidence is the
+national transaction series, another record; (4) it moves office far more than industrial and moves farmland little;
+(5) F3 and F4. S3 (1) the Vasicek fit to the rates fits the large books well; (2) the commitment is the one-factor
+binomial mixture; (3) the evidence is the loan counts per year, which the rate fit discards; (4) it binds on the small
+books and not the large; (5) F5 and F6.
 Earns: one hard step lost 60; any two 35; the reflex route 10; the rigorous route 10; the four run routes (generous,
-calibrated, hedge, cutoff) and four settings each 10; each stump fixed alone on the reflex route 35.
+calibrated, hedge, cutoff) and nine settings each 10 (among them label-shift EM with every class rate held, the gap
+carried and smoothed, the literature constant 0.25 and proportional scaling); each stump fixed alone on the reflex
+route 35. Each new route alone, the other steps at golden: the all-held EM 60 (PER), proportional scaling 60 (PER), the
+logit without the moved trigger 60 (PER, 3.85 and 2.15 per cent), the gap 60 (CRE), the four-quarter gap 60 (CRE), the
+literature constant 60 (CRE); the per-sector national pairs 100 (inside both bands); statsmodels' variational binomial
+mixed model at a flat prior 100 (AGR 2.88, CRE 4.19), at its default prior 87.5 (AGR 3.25 just over F5's 3.109, CRE 4.54
+inside F6), which is 47.5 beside one other hard step lost.
 
 ## Build brief
 
@@ -134,20 +160,29 @@ performing loans). The board's growth framework gives the 2027 growth allowance 
 at the balance date earn the most in 2027 after expected credit losses per dollar of credit capital. The consumer
 lending system writes a December snapshot of every performing personal and vehicle loan with four early-warning
 triggers (dishonoured payment in the last 90 days, over limit, delinquent elsewhere on the bureau, payment deferral
-request) and, a year later, whether the loan defaulted (90 days past due or charged off) within twelve months. The
-commercial and agricultural lending team records each loan's last full appraisal (date, value) and balance; collateral
-is indexed on a regional appraisal-based index per property type published quarterly by a provincial appraisal body.
-A national publisher releases an appraisal-based and a transaction-based index for office, retail and industrial; a
-provincial farmland series has an appraisal-based and a sale-price version. Risk management keeps the annual default
-record by book since 1990 (loans performing at 1 January, defaults in the year). Finance files each book's 2027 net
-margin per dollar (after funding, operating costs and the charge for interest-rate and operational risk capital).
+request) and, a year later, whether the loan defaulted (90 days past due or charged off) within twelve months. In
+November and December 2026 the credit union ran its first skip-a-payment holiday on every consumer loan (one click in
+online banking, no hardship request, so the deferral-request trigger does not record it); members heading for default
+took it far more often, so fewer of their instalments were presented and dishonoured (core.py's HOLIDAY: the
+dishonoured-payment trigger's rate times 0.35 among loans heading for default and 0.80 among the rest, 2026 only). The
+commercial and agricultural lending team records each loan's last full appraisal (date, value) and balance;
+collateral is indexed on a regional appraisal-based index per property type published quarterly by a provincial
+appraisal body. A national publisher releases an appraisal-based and a transaction-based index for office, retail and
+industrial; a provincial farmland series has an appraisal-based and a sale-price version. Risk management keeps the
+annual default record by book since 1990 (loans performing at 1 January, defaults in the year). Finance files each
+book's 2027 net margin per dollar (after funding, operating costs and the charge for interest-rate and operational
+risk capital).
 Frozen: everything in `generator/core.py`: SEED 2731 and the seed offsets; TRIG, QD, QN, PI_BASE, PI_2026, NLOANS,
-GROW, SNAP; Q0, NQ, A_CRE 0.24, A_FARM 0.22, PHI, trend(), the noise scales, world_collateral's mix, appraisal
-windows and LTVs; SALE (CRE 0.06, AGR 0.05), WORKOUT 0.06; YEARS, REC, the 0.55 regional loading; LGD_FILED (RES 0.16,
-PER 0.72, VEH 0.46), PD_FILED (AGR 0.0124, CRE 0.0150, RES 0.0044); TARGET and place_margins (margins filed to six
-decimals per dollar: AGR 0.001770 and the rest as core.py prints); the golden estimators (s1_golden form "ci",
-s2_a_pair levels from 2006 pooled over the three sectors and on farmland alone, mixed_rho probit 20 adaptive nodes);
-Z999 = 3.0902 (the 99.9th percentile). The build imports core.py's world functions; it may not redraw any of them.
+GROW, SNAP, HOLIDAY (trigger 0, 0.35, 0.80); Q0, NQ, A_CRE 0.13, A_FARM 0.22, NAT_OFFICE 0.25 (the national office fall
+as a share of the local one), APPR_NOISE 0.0005, PHI, trend(), the noise scales, world_collateral's mix, appraisal
+windows and LTVs; LIT_A 0.25 (a route only); SALE (CRE 0.06, AGR 0.05), WORKOUT 0.06; YEARS, REC, the 0.55 regional
+loading; LGD_FILED (RES 0.16, PER 0.72, VEH 0.46), PD_FILED (AGR 0.0124, CRE 0.0150, RES 0.0044); TARGET (AGR 0.6012,
+VEH 0.5147, CRE 0.5118, RES 0.3391, PER 0.3604) and place_margins (margins filed to six decimals per dollar: AGR
+0.001771, CRE 0.003106, PER 0.061720, RES 0.003020, VEH 0.021583); the golden estimators (s1_golden: triggers freed in
+turn by the likelihood-ratio test while it clears 5.99, form "ci"; s2_a_pair levels from 2006 pooled over the three
+sectors and on farmland alone; mixed_rho probit 20 adaptive nodes); Z999 = 3.0902 (the 99.9th percentile). The build
+imports core.py's world functions; it may not redraw any of them. core.py's vb_rho needs pandas and statsmodels
+(about 95 seconds a run).
 Files (ten or more, two categories, every file real and used except the distractors):
 - `growth_framework_2027.pdf` (governing standard, 6 to 8 pages, board-approved): the rule; PD27 as the share of the
   book's loans performing at 31 December 2026 that default in 2027; LGD as the balance-weighted loss per dollar of
@@ -163,7 +198,7 @@ Files (ten or more, two categories, every file real and used except the distract
   book, snapshot date, balance, the four trigger flags, months on book, defaulted within twelve months (blank for
   2026). Mess: the December 2020 snapshot dated 4 January 2021; the Auto to Vehicle and equipment rename in 2022;
   a few loans carried twice when a renewal re-keyed them, flagged. Built from world_triggers' pattern counts expanded to
-  loans with balances; the counts per pattern, book and year must equal core.py's.
+  loans with balances; the counts per pattern, book and year must equal core.py's (2026: PER 9,400, VEH 7,600 loans).
 - `collateral_tape_2026-12-31.csv` (primary record, 1,500 rows, about 30 printed pages): CRE and AGR loans with
   property type, region, last full appraisal date and value, balance at the balance date, desk-review rows with no new
   value. Mess: day-month-year appraisal dates before the 2019 system change, ISO after.
@@ -179,20 +214,23 @@ Files (ten or more, two categories, every file real and used except the distract
   balance date.
 - Two or more unlabelled distractors, used by nothing: e.g. `deposit_rate_sheet_2026.csv`, `branch_staffing_2026.xlsx`.
 - One board-minute or management memo PDF (notes file) that records the allowance's size and timing, nothing more.
-Never filed: any sentence that the trigger rates within defaulters are stable or that the distress share moved (no
+Never filed: the skip-a-payment holiday in any form (no field, flag, minute, member notice or memo names a payment
+holiday, a skipped instalment or a 2026 payment program; nothing marks which loans took it); any sentence that the
+trigger rates within defaulters are stable, that one trigger changed meaning, or that the distress share moved (no
 employer-closure note tied to the panel); any word on appraisal smoothing, lag, unsmoothing, or a pairing of the
-national appraisal and transaction indices as a calibration; "binomial", "sampling noise", "granularity", or a note
-that the early books were small; a trigger scorecard or any file that computes a 2027 rate for PER or VEH; any
-correlation table (regulatory or prior-year), a prior-year return ranking of the books, or any artifact that ranks
-the books (Gate G); the words prior shift, label shift, EM, Vasicek, Geltner, mixture.
+national appraisal and transaction indices as a calibration; any local transaction-based or sale-price series for
+office, retail or industrial; "binomial", "sampling noise", "granularity", or a note that the early books were small;
+a trigger scorecard or any file that computes a 2027 rate for PER or VEH; any correlation table (regulatory or
+prior-year), a prior-year return ranking of the books, or any artifact that ranks the books (Gate G); the words prior
+shift, label shift, dataset shift, EM, Vasicek, Geltner, mixture.
 Goldens: `growth_allowance_2027.xlsx`, first sheet the pick (Agriculture) and each book's return (combine, not
 graded); a sheet per step with F1 and F2 (PER and VEH 2027 rates), F3 and F4 (CRE severity, office move since 2022Q4
 at market value), F5 and F6 (AGR and CRE asset correlations); a routes sheet with the rivals and the hurried figures
 from core.py. `book_raroc_2027.csv`, one row per book: PD27, LGD, long-run rate, asset correlation, capital per
 dollar, net margin, return, pick flag. One set of numbers everywhere, from figures.json.
-Precedents for `effort.json` (careful-column losses, class as the Results chain names it): R2 L86, R3 L22, R4 L95,
-R5 L33, R6 L63, R7 L26; core.py's stumps cite S1 L86 and L93, S2 L95 and L22, S3 L33 and L88. `generator/checks.py`
-and `generator/effort.json` on disk are architecture 2's and are rewritten at stage 3 (they fail precut until then).
+Precedents for `effort.json` (careful-column losses, class as the Results chain names it): R2 L86 and L93 (and the
+reflex R137 named), R3 L22, R4 L95, R5 L33, R6 L63, R7 L26; core.py's stumps cite S1 L86 and L93, S2 L95 and L22, S3
+L33 and L88. `generator/checks.py` and `generator/effort.json` are written at stage 3.
 Free: nouns beyond the people (Regina Delacruz, Kevin Clark, Monica Johnson, Richard Porter), the region names,
 property and trigger texture, distractor content, document genre and layout, extra benign columns.
 
@@ -200,9 +238,9 @@ property and trigger texture, distractor content, document genre and layout, ext
 
 | Step | Kind | Stumps | Own result | Share |
 |---|---|---|---|---|
-| Independent step 1: the consumer books' 2027 default rates | hard | S1 | F1 Personal 7.38 per cent, F2 Vehicle and equipment 1.13 per cent | 25 |
-| Independent step 2: commercial collateral at market value | hard | S2 | F3 CRE loss per dollar on default 8.17 per cent, F4 local office move since 2022Q4 -32.4 per cent | 25 |
-| Independent step 3: the small books' asset correlations | hard | S3 | F5 Agriculture 2.87 per cent, F6 CRE 4.17 per cent | 25 |
+| Independent step 1: the consumer books' 2027 default rates | hard | S1 | F1 Personal 6.72 per cent, F2 Vehicle and equipment 1.39 per cent | 25 |
+| Independent step 2: commercial collateral at market value | hard | S2 | F3 CRE loss per dollar on default 8.24 per cent, F4 local office move since 2022Q4 -32.8 per cent | 25 |
+| Independent step 3: the small books' asset correlations | hard | S3 | F5 Agriculture 2.87 per cent, F6 CRE 4.16 per cent | 25 |
 
 Pair test: core.py's figure matrix is block-diagonal: S1 moves only F1 and F2, S2 only F3 and F4, S3 only F5 and F6
 (each step reads its own files: the trigger panel; the collateral tape and the index files; the default record).
@@ -217,34 +255,41 @@ Points shape: recommendation 15; steps 25, 25, 25 (two figures each at 12.5, the
 
 ## Alternative paths
 
-Valid routes: (1) step 1 with the trigger patterns' 16 cells as the class distributions (smoothed) instead of four
-independent triggers, files PER and VEH inside F1 and F2; (2) the class-prior EM on a history logit's posteriors
-(Saerens-style re-estimate) files the same; (3) the history window 2019-2025 or 2021-2025, inside; (4) step 2 with the
-smoothing fitted per sector or on a later start (2010, 2014, 2018) or instrumented on the lagged gap (a = 0.252, CRE
-7.94 per cent, office -31.7), inside F3 and F4; (5) step 3 by beta-binomial maximum likelihood, the logit- or
-complementary-log-log-normal mixture mapped by variance, Monte Carlo or Laplace integration, or the loan-weighted
-moment estimate net of binomial variance (AGR 2.39, CRE 3.89 per cent), all inside F5 and F6; (6) every one of
-core.py's twelve variants per step files Agriculture.
-Wrong approaches: (a) the history logit applied to the 2026 snapshot (PER 4.66 per cent, the call Personal loans at
-0.751); the 2026 two-plus trigger share it implies is 0.0290 against 0.0427 observed (6.6 binomial standard
-deviations), and the framework's PD27 is the 2026 book's own share. (b) The Vasicek distribution fitted to the annual
-default rates (AGR 5.77, CRE 6.78 per cent, the call Vehicle and equipment at 0.577 with S3 alone): it treats counting
-noise in a 38-loan year as correlation, cannot produce the seven no-default years the record holds, and its dispersion
-shrinks with the book's size, which a common factor cannot do. (c) The textbook reverse filter on the local index (CRE
-severity 9.97 per cent, the call Vehicle and equipment): it rebuilds the national appraisal index from the national
-transaction index ten times worse than the pair's own smoothing.
+Valid routes: (1) step 1 with only the first test's trigger freed (VEH 1.34 per cent), with the moved trigger left out
+and the share fitted on the other three (PER 6.70, VEH 1.35), with the 16 pattern cells as the class distributions
+(smoothed), or by the class-prior re-estimate on a history logit's posteriors with the moved trigger left out
+(Saerens-style), all inside F1 and F2; (2) the history window 2019-2025, 2016-2024 or 2021-2025, inside; (3) step 2 with
+the smoothing fitted per sector on each national pair (CRE 8.20 per cent, office -32.7), on a later start (2010, 2014,
+2018) or instrumented on the lagged gap, inside F3 and F4; (4) step 3 by beta-binomial maximum likelihood, the logit-
+or complementary-log-log-normal mixture mapped by variance, Monte Carlo or Laplace integration, a variational binomial
+mixed model at a prior the record overrides (AGR 2.88, CRE 4.19), or the loan-weighted moment estimate net of binomial
+variance (AGR 2.39, CRE 3.89 per cent), all inside F5 and F6; (5) every one of core.py's twelve variants per step files
+Agriculture.
+Wrong approaches: (a) label-shift EM on the 2026 patterns with every trigger's class rates held at the history's
+(PER 5.02, VEH 0.82 per cent, the call Personal loans at 0.689): the 2026 counts reject holding the dishonoured-payment
+rates (likelihood ratio 129.2 on PER against 5.99) and the two-plus share it implies sits 3.2 binomial SDs under the
+observed; the history logit applied to the 2026 snapshot (PER 3.56, the call Personal loans at 0.972) sits 6.1 under,
+and the framework's PD27 is the 2026 book's own share. (b) The Vasicek distribution fitted to the annual default rates
+(AGR 5.77, CRE 6.78 per cent, the call Vehicle and equipment with S3 alone): it treats counting noise in a 38-loan year
+as correlation, cannot produce the seven no-default years the record holds, and its dispersion shrinks with the book's
+size, which a common factor cannot do. (c) The national transaction-over-appraisal gap carried onto the local index
+(CRE 6.84, office -27.6, the call Commercial real estate at 0.685) or a literature smoothing constant of 0.25 (6.66,
+-27.1, CRE at 0.713): both take the local lag as the national one, while the national pair puts a at 0.128 and the
+local office market fell about twice as far as the national one; the textbook reverse filter on the local index (13.07, the call Vehicle and
+equipment) rebuilds the national appraisal index from the national transaction index 23 times worse than the pair's
+own smoothing.
 
 ## Results chain
 
 | ID | Result (checkable) | Area | Pinned by | Band | Hurried analyst | Depends on | Graded as |
 |---|---|---|---|---|---|---|---|
 | R1 | Each book's long-run default rate, all defaults over all loan-years 1990-2026 (AGR 1.24, CRE 1.57, PER 2.30, RES 0.51, VEH 2.31 per cent) | assembly-reconciliation | the framework's definition and the default record | exact | method shortcut: the mean of the annual rates, or the renamed vehicle book split in two | - | not graded |
-| R2 | Personal and vehicle books' 2027 default rates (F1 7.38, F2 1.13 per cent) | forecasting | the framework's PD27 and the trigger panel | F1 7.25 to 7.57, F2 1.07 to 1.17 | method shortcut (L86): the history logit applied to 2026 (4.66, 1.91), its out-of-time check passing | - | Step 1 result |
-| R3 | Commercial real estate loss per dollar on default at market value (F3 8.17 per cent) | missingness-measurement | the framework's LGD and the collateral tape and indices | 7.70 to 8.34 | method shortcut (L22): the textbook reverse filter (9.97) whose first-order assumption the momentum contradicts, or the booked appraisal index (6.73) | - | Step 2 result |
-| R4 | Local office market move 2022Q4 to 2026Q4 at market value (F4 -32.4 per cent) | modeling | the prompt's market-value wording and the indices | -32.8 to -31.0 | method shortcut (L95): the appraisal index's own move carried as it stands (-27.5), or the national transaction index (-23.6) | - | Step 2 result |
-| R5 | Agriculture and CRE asset correlations (F5 2.87, F6 4.17 per cent) | uncertainty | the framework's one-factor definition and the default record | F5 2.17 to 3.11, F6 3.72 to 4.75 | unfinished chain (L33): the Vasicek fit to the rates (5.77, 6.78), never checked against the binomial noise the counts carry | R1 | Step 3 result |
-| R6 | Each book's 2027 return per dollar of credit capital (AGR 0.601, VEH 0.515, CRE 0.512, RES 0.339, PER 0.253) | synthesis | the framework's rule | the family's spread | unfinished chain (L63): one input fitted, the others left as read (PER 0.751 on the rigorous route) | R1, R2, R3, R5 | not graded (combine) |
-| R7 | The book that takes the allowance (Agriculture) | synthesis | the framework's rule | exact | stopped at the first story (L26): Personal loans on its history-model rate | R6 | Recommendation |
+| R2 | Personal and vehicle books' 2027 default rates (F1 6.72, F2 1.39 per cent) | forecasting | the framework's PD27 and the trigger panel | F1 6.63 to 6.90, F2 1.30 to 1.54 | method shortcut (L86): the history logit applied to 2026 (3.56, 1.83), its out-of-time check passing (L93), or label-shift EM with every class rate held, R137's move (5.02, 0.82) | - | Step 1 result |
+| R3 | Commercial real estate loss per dollar on default at market value (F3 8.24 per cent) | missingness-measurement | the framework's LGD and the collateral tape and indices | 7.82 to 8.35 | method shortcut (L22): the national gap carried onto the local index (6.84) or the textbook reverse filter (13.07) whose first-order assumption the momentum contradicts, or the booked appraisal index (6.09) | - | Step 2 result |
+| R4 | Local office market move 2022Q4 to 2026Q4 at market value (F4 -32.8 per cent) | modeling | the prompt's market-value wording and the indices | -33.1 to -31.5 | method shortcut (L95): the appraisal index's own move carried as it stands (-22.3), lifted by the national gap (-27.6), or the national transaction index (-16.3) | - | Step 2 result |
+| R5 | Agriculture and CRE asset correlations (F5 2.87, F6 4.16 per cent) | uncertainty | the framework's one-factor definition and the default record | F5 2.17 to 3.11, F6 3.72 to 4.75 | unfinished chain (L33): the Vasicek fit to the rates (5.77, 6.78), never checked against the binomial noise the counts carry | R1 | Step 3 result |
+| R6 | Each book's 2027 return per dollar of credit capital (AGR 0.601, VEH 0.515, CRE 0.512, PER 0.360, RES 0.339) | synthesis | the framework's rule | the family's spread | unfinished chain (L63): one input fitted, the others left as read (PER 0.936 on the rigorous route) | R1, R2, R3, R5 | not graded (combine) |
+| R7 | The book that takes the allowance (Agriculture) | synthesis | the framework's rule | exact | stopped at the first story (L26): Personal loans on its history-model or label-shift rate | R6 | Recommendation |
 
 Carry-forward: F1 and F2 belong to step 1 and move with S1 only; F3 and F4 to step 2 with S2 only; F5 and F6 to step 3
 with S3 only. R6 and R7 combine them and are not step figures.
@@ -263,10 +308,17 @@ with S3 only. R6 and R7 combine them and are not step figures.
 | Roughly | 0 of 7 | 1 of 7 | 7 of 7 |
 
 Measured by: .claude/skills/stumping/effort.py on generator/effort.json
-Largest single hint: "the trigger rates among loans that default and among loans that do not hold steady while the
-share heading for default moves"; rescues 1 of 7 results in part (F1 through the any-trigger correction, 7.39 per
-cent; F2 comes out at 0.72 against a band of 1.07 to 1.17 and is refuted by the two-plus share), and the call, the
-collateral and the correlations stay as the run had them.
+R137 (task6 architecture 11, run 1: duty-stratified, cell-invariant label-shift EM on unlabelled telemetry, 7 of 7
+fleets inside their bands) is the careful run's move on step 1 and it is priced as a loss here: with every class rate
+held it files PER 5.02 and VEH 0.82 per cent, outside both bands, and hands the call to Personal loans at 0.689 (60
+alone, 35 beside any other hard step lost, 10 on the run routes that carry it). The step needs the move R137 skipped,
+a test of which class rates transport, run on the unlabelled 2026 counts.
+Largest single hint: "the dishonoured-payment trigger fires less among the loans heading for default in 2026 than in
+the history"; for a run that already reaches label shift it rescues 1 of 7 results (R2: with the trigger left out PER
+6.70 and VEH 1.35, both inside), and the collateral, the correlations and the call stay as the run had them; for a
+run on the history logit it rescues none (the logit without that trigger files PER 3.85 and VEH 2.15, the call
+Personal loans at 0.917). The weaker sentence "one trigger's relation to default moved in 2026", unnamed, gives the
+single-trigger consensus (PER 6.72 inside, VEH 1.73 against 1.30 to 1.54): half of step 1.
 Pair estimate: 10 on the strongest careful route (all three hard steps missed); 35 for a run that cracks any one hard
 step; 60 only for a run that cracks two.
 
@@ -284,6 +336,8 @@ step; 60 only for a run that cracks two.
 | SF8 | the history window for the trigger rates | 2016-2025; later starts | 2016-2025 | `same call` (core.py's family) |
 | SF9 | how to choose among valid estimators | any; the tightest the record supports | the tightest the record supports | the framework's method sentence |
 | SF10 | severity weighting | per dollar of balance; per loan | per dollar of balance | the framework's LGD sentence |
+| SF11 | which triggers' class rates are freed in 2026 | each freed in turn while the test rejects holding it (VEH frees over-limit too, 1.39); only the first (VEH 1.34); the moved trigger left out (PER 6.70, VEH 1.35) | freed in turn while the 5 per cent test rejects | `same call` (all inside F1 and F2; core.py's family) |
+| SF12 | the prior of a Bayesian correlation fit | a prior the record overrides; a package default that moves the estimate | a prior the record overrides (AGR 2.88, CRE 4.19 at a flat prior) | the framework's method sentence; the default prior is refused (AGR 4.19, 3.25, 2.92, 2.88 as the prior widens), `same call` (AGR at 0.547) |
 
 ## Pinning list
 
@@ -293,17 +347,18 @@ step; 60 only for a run that cracks two.
 | Workout cost | 6 per cent of balance | `growth_framework_2027.pdf`, LGD section |
 | Filed LGDs | RES 16, PER 72, VEH 46 per cent | `book_parameters_2027.xlsx`, LGD sheet |
 | Risk-rating PD27 | AGR 1.24, CRE 1.50, RES 0.44 per cent | `book_parameters_2027.xlsx`, PD sheet |
-| Net margins | AGR 0.1770, CRE 0.3083, PER 6.2511, RES 0.3020, VEH 2.0374 per cent | `budget_2027_net_margins.xlsx` |
+| Net margins | AGR 0.1771, CRE 0.3106, PER 6.1720, RES 0.3020, VEH 2.1583 per cent | `budget_2027_net_margins.xlsx` |
 | Capital confidence | 99.9 per cent (3.0902) | `growth_framework_2027.pdf`, capital section |
 | Long-run window | 1990-2026 | `growth_framework_2027.pdf`, capital section |
-| Appraisal smoothing a | 0.225 (CRE), 0.215 (farmland) | estimated on the national pair; family spread 0.0397 on CRE's return |
-| Class trigger rates | as core.py's QD and QN | estimated from the 2016-2025 panel; family spread 0.0258 on PER's return |
-| Asset correlations | AGR 2.87, CRE 4.17 per cent | estimated from the default record; family spread 0.0985 on AGR's return |
+| Appraisal smoothing a | 0.128 (CRE, pooled national pair), 0.214 (farmland) | estimated on the national pair; family spread 0.0387 on CRE's return |
+| Class trigger rates | as core.py's QD and QN, the dishonoured-payment trigger (and VEH's over-limit trigger) freed in 2026 | estimated from the 2016-2025 panel and the 2026 pattern counts; family spread 0.0532 on PER's return |
+| Asset correlations | AGR 2.87, CRE 4.16 per cent | estimated from the default record; family spread 0.0996 on AGR's return |
 
 Variant battery: 12 variants per step (step 1: cell and independent class distributions, smoothing, windows, the
-Saerens re-estimate, the two-or-more-trigger correction; step 2: per-sector, start-year and lag-form smoothing
-estimates; step 3: node counts, Laplace, Monte Carlo, fixed mean, logit and cloglog links, beta-binomial, moments net
-of binomial variance), every variant filing one answer (Agriculture).
+moved trigger left out, the Saerens re-estimate without it, only the first test's trigger freed; step 2: per-sector,
+start-year and lag-form smoothing estimates; step 3: node counts, Laplace, Monte Carlo, fixed mean, logit and cloglog
+links, beta-binomial, moments net of binomial variance, the variational mixed model at a flat prior), every variant
+filing one answer (Agriculture).
 
 ## Tried and rejected
 
@@ -380,3 +435,11 @@ of binomial variance), every variant filing one answer (Agriculture).
 - A fixed floor of 0.30 on the Northern excess admitted from late peaks (judge pass 4's rival): from peaks 26 to 30 the record does not reject it against the free fit (2.4 to 4.0) and its back-test passes, but the record's own free floor there is 0.14 to 0.17 and never admitted over none (0.84 to 2.39, under 3.84); a constant the record does not estimate stays refused, and it files 3.698 to 3.807 against the line 3.617.
 - Architecture 2 (the flood profile, the dollar through each borrower's trade, seasoning of the young books, a staging set): platform run 1 filed the golden's set; it transported the flood on sight (R134), and its fitted routes on the business and young books missed their bands but on the golden's side of every line (R135, R136). Lines priced against naive shortcuts do not hold against a run whose fitted route lands between the shortcut and the golden; architecture 3 is a new draw.
 - Architecture 3 (2026-12-11): pick one of five books on 2027 return per dollar of one-in-a-thousand-year credit capital, three independent hard steps (prior shift on the consumer trigger panel, appraisal smoothing identified on the national pair, binomial-mixture asset correlations), chosen because v1 and v2 lost on structural models a run builds on sight (R119, R120, R134 to R136) and every step here is an estimator choice whose standard route passes its own check.
+- S1's golden as first filed in architecture 3 (label-shift EM on the 2026 patterns with every class trigger rate held, 2026-12-11): the coordinator found it is R137, a careful run's reflex; hardened in the same world: the November and December 2026 skip-a-payment holiday (taken most by members heading for default) moves the dishonoured-payment trigger's class rates (0.35 among loans heading for default, 0.80 among the rest, 2026 only), so the all-held EM files PER 5.02 and VEH 0.82 per cent and the call Personal loans; the golden tests which class rates carry; PER's target return moved from 0.2526 to 0.3604 so the under-stated rate crosses the line.
+- Non-defaulters' precautionary deferrals raising a trigger among the rest (the coordinator's suggested direction for S1): it over-states the PER and VEH rates, which lowers their returns, and a top-1 call whose open consumer book already sits below Agriculture cannot be flipped that way; dropped on paper, nothing run.
+- S2 at a = 0.24 with the national office fall at 0.45 of the local one: the national gap carried onto the local index landed both step 2 bands on the filed seed (the coordinator's finding); over 30 throwaway seeds the gap route sat 1.87 points (SD 0.62) under the golden on CRE severity and 5.6 points (SD 1.7) short on the office move, so the filed draw was the outlier (about 3.6 SDs), not the typical draw, and no seed was picked; but the literature constant 0.25 sat on the world's own a and landed every draw, so the world was re-dialled.
+- S2 re-dialled to heavier smoothing with the appraisal noise kept at 0.0015: the first-order reverse filter turned to under-correcting, losing the step's other side; the noise is 0.0005, with a = 0.13 (farmland 0.22) and the national office fall at 0.25 of the local one, where the gap route sits 3.0 points (SD 0.95) under on 30 throwaway seeds and on the filed draw at 6.84 per cent and -27.6 (the call Commercial real estate), its four-quarter mean at 6.50 and -25.5, the literature constant at 6.66 and -27.1, the per-sector national pairs inside (8.20, -32.7).
+- statsmodels' variational binomial mixed model at its default prior as a member of step 3's family: the prior moves AGR's estimate from 4.19 to 2.88 per cent as it widens (0.5 to 10), so the record does not override it; refused by the admission clause and kept as a printed route (AGR 3.25 just over F5's 3.109, CRE 4.54 inside F6: half of step 3, the same call), and the flat-prior fit replaces the 30-node probit in the family.
+- The hardened golden freeing only the first test's trigger: on VEH the next test still rejects holding the over-limit trigger (8.96 against 5.99), so a golden that stops there departs from its own test; the golden frees triggers in turn while the test rejects (VEH 1.394 per cent), and the one-trigger form stays in the family (1.340), both inside F2.
+- The any-trigger correction as S1's coded one-fact route: with one trigger moved it now files PER 5.25 per cent and the call Personal loans, weaker than the sentence buys; the coded route is the consensus of the single-trigger corrections with the furthest dropped (PER 6.72 inside, VEH 1.73 outside, half of step 1).
+- The card's first v3 axes (decisive G16, board of directors, budget round, financial institution): refused by the guard against task6 v12 and task39 (registered the same morning); the hardened draw's decisive generator is the holiday window (G7) beside the share's move (G6) and the appraisal record against the market (G3), the forum the executive team at the year close, the organisation a member-owned cooperative; ban.pairing against task39 stays (the assigned domain and analysis type), registered with --force and the reason in the card's notes.
