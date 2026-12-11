@@ -9,18 +9,6 @@
 
 Give the 2027 growth allowance to Agriculture, not to Personal loans, Commercial real estate or Vehicle and equipment. Personal loans leads only when its 2027 default rate is read off the trigger history, Commercial real estate only when its collateral is valued on the appraisal index as booked or with the national gap carried onto it, and Vehicle and equipment only when the asset correlations are read off the spread of the books' annual default rates; with the 2026 trigger counts, the collateral at market value and the correlations net of counting noise, Agriculture earns the most in 2027 per dollar of credit capital.
 
-## How is each model stumped?
-
-**Independent step 1: the share of the personal and vehicle books' performing loans that default during 2027**
-
-**Where it fails.** Response 1 missed the step. It fitted a pooled logistic scorecard on the four triggers over the 2016 to 2025 snapshots and scored the December 2026 book with it: "I fitted separate logistic maximum likelihood models, no penalty, with each loan once". It files "Personal 3.251264%" against the golden's 6.75 per cent (band 6.55 to 7.46), and "Vehicle 1.712766%; expected defaults 129.879" against 1.53 per cent (band 1.43 to 1.57). Its own calibration showed the trouble and it set it aside: "2026 Personal actual was 0.4960% versus model 1.5636%, an extreme low year", and then "2026 Personal's extreme low year is retained, not adjusted". It read the gap as a common-year draw ("The model is deliberately an expected share across the open book's trigger mix, not a forecast of 2027's common year factor") and its window and year-effect variants all moved its own figure a little ("every tested estimation window leaves Personal first"), so Personal loans takes the allowance where the golden files Agriculture. Response 2 is not on file; no second response was run.
-
-**Why it's fair.** The evidence sits across the whole trigger panel, not in a planted row: every December snapshot 2016 to 2025 carries each loan's four triggers and its twelve-month outcome, and the December 2026 snapshot carries the 9,412 personal and 7,583 vehicle loans' trigger patterns. Comparing the 2026 pattern counts with the history's class rates shows that the history's rates for loans heading for default no longer fit: freeing the dishonoured-payment trigger's two class rates raises twice the 2026 log-likelihood by 263.5 on the personal book, against an information criterion of 18.30 and a largest gain of 12.3 in any history year where nothing moved. The run's own year table showed the same thing as a 3-fold miss on the latest year.
-
-**Why it takes reasoning.** The obvious repair is to recalibrate the logit or to re-weight it to the 2026 mix: label shift with every class rate held at the history's still files 4.60 and 0.76 per cent and still hands the allowance to Personal loans (0.738), because the 2026 counts reject holding the dishonoured-payment rates. Naming that trigger alone does not rescue a scorecard either: the logit without it files 3.68 and 2.11. The step needs the 2026 share fitted by EM on the unlabelled 2026 pattern counts, a test of which triggers' class rates transport, run at a threshold that holds its size on the history years, and the moved trigger's rates re-estimated on the 2026 counts.
-
-Response 1 made Independent step 2 (the collateral at market value, F3 in band; F4 lost only on a de-smoothing form the band should hold) and Independent step 3 (the asset correlations). Independent step 2 for F4: no honest entry (a determinism fork, not a stump).
-
 ## Supplementary Questions
 
 ### growth_allowance_2027.xlsx

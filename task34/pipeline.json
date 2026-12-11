@@ -1,17 +1,17 @@
 {
   "task": "task34",
-  "status": "DESIGN",
+  "status": "DRAWING",
   "domain": "banking-credit-financial-risk",
   "subdomain": "stress-testing-capital",
   "objective": "forecasting",
-  "stage": 2,
-  "stage_name": "design",
+  "stage": 1,
+  "stage_name": "draw",
   "updated": "2026-12-11",
   "doctrine": "throughout",
   "data_route": "simulated process (dataset-generation section 2): the generator simulates Larkspur Prairie Credit Union's consumer early-warning panel, collateral tape, regional and national property indices, provincial farmland series and annual default record from core.py's world functions (world_triggers, world_values, world_collateral, world_record)",
   "call": "Give the 2027 growth allowance to the Agriculture book: return per dollar of credit capital Agriculture 0.602, Vehicle and equipment 0.515, Commercial real estate 0.511, Personal loans 0.360, Residential mortgages 0.339 (core.py seed 2731; recomputed on the cut pack)",
   "chain": "R1 each book's long-run default rate 1990-2026 (assembly, not graded); R2 the personal and vehicle books' 2027 default rates (step 1, hard, S1: the 2026 distress share from the trigger patterns, the triggers whose class rates did not carry freed on the 2026 counts by the information criterion, F1 6.75, F2 1.53 per cent); R3 and R4 commercial real estate loss on default at market value and the local office move since 2022Q4 (step 2, hard, S2: appraisal smoothing identified on the national pair, F3 8.20 per cent, F4 -32.8 per cent); R5 the agriculture and CRE asset correlations (step 3, hard, S3: binomial-mixture fit to the default counts, F5 2.58, F6 4.06 per cent); R6 each book's return (combine, not graded); R7 the book picked",
-  "architecture": 3,
+  "architecture": 4,
   "loops": 0,
   "history": [
     {
@@ -149,9 +149,13 @@
     {
       "date": "2026-12-11",
       "event": "READY (architecture 3): leak reader clean; determinism judge pass 1 DETERMINISTIC, FIX_NOW applied in the blocks (two admitted rivals banded, three wordings, two pinned readings carried); call Agriculture 0.602 over Vehicle and equipment 0.515"
+    },
+    {
+      "date": "2026-12-11",
+      "event": "re-root to architecture 4 on the author's word: 'yes start architecture 4 make the stump harder keep what was stumped and whatever its missing attack on those'"
     }
   ],
-  "resume": "/build task34 from 2: re-root (architecture 4) on the author's word; keep step 1's transport test, replace steps 2 and 3 with moves beyond R144 and R145",
+  "resume": "/build task34 from 2: the stump-architect draws architecture 4 (keep step 1's stump; new hard steps beyond R144 and R145)",
   "precut": {
     "exit": 0,
     "date": "2026-12-11",
@@ -196,7 +200,7 @@
         }
       ]
     },
-    "note": "architectures 1 and 2's platform runs kept as arch1_* and arch2_*; the new cut's runs go to run1.md (and run2.md if a second is made)",
+    "note": "architectures 1 to 3's platform runs kept as arch1_* to arch3_*; architecture 4's runs go to run1.md",
     "arch2": {
       "run1": {
         "saved": "runs/arch2_run1.md",
@@ -221,7 +225,7 @@
     "single_response": true,
     "arch3": {
       "run1": {
-        "saved": "runs/run1.md",
+        "saved": "runs/arch3_run1.md",
         "date": "2026-12-11",
         "cut": "6051880",
         "call": "Personal loans (0.977 against Agriculture 0.590)",
@@ -243,8 +247,10 @@
           "event": "triage REDESIGN (one hard step missed, counterfactual 60; S2 and S3 made unprompted, reflexes R144 and R145); holistic audit failed as too easy (Run 1 0.58, score 2); stump answer written for step 1, stump gate PASS"
         }
       ],
-      "triage": "runs/triage.md",
-      "verdict": "REDESIGN"
+      "triage": "runs/arch3_triage.md",
+      "verdict": "REDESIGN",
+      "holistic": "runs/arch3_holistic_check_v6.md",
+      "stump_block": "runs/arch3_stump_block.md"
     }
   },
   "leak_reread": {
@@ -314,7 +320,7 @@
   "holistic": {
     "date": "2026-12-11",
     "architecture": 3,
-    "report": "runs/holistic_check_v6.md",
+    "report": "runs/arch3_holistic_check_v6.md",
     "verdict": "FAIL (too easy)",
     "score": 2,
     "run1": 0.58,
