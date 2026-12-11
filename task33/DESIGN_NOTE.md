@@ -270,7 +270,7 @@ alert level 2.92 m in the world) for the pairs room. The build changes:
      outside F1's and F2's bands (3.34 and 3.71 against 4.98; 3.19 and 3.96 against 5.13).
 Ruling of 2026-12-11 (finding 2, the wear's realism): the author ruled step 3 rebuilt; the rebuild did not clear (see
 Tried and rejected, 2026-12-11, and the hand-back), so nothing in pack, reader, results, docs, checks or verify changes
-yet. core.py keeps the
+yet. The level-4 rebuild that followed (S3 demanding) fails two rows that rest on frozen S2 (Tried and rejected, 2026-12-11), so core.py still keeps the
 present wear (field checks to 41 mm per 100 tips at 150 mm/h at Carran and Elmsford). Believable losses (a new
 bucket 3 per cent at 100 mm/h, the worst gauge about 20 per cent at 150 mm/h, 24 mm per 100 tips) take S3's worth on
 Carran from 2.25 to 0.51 alerts on the present storms and to 0.8 to 1.4 on convective bursts, while the rain step's
@@ -544,4 +544,20 @@ three physical estimators summed, no balance).
   - Profile each fails S2's over side (Brackley Quay and Elmsford are both on the list) and leaves 0.06 of room on
     Brackley Quay.
   - Level 4 (step 3 light) opens Brackley Quay alone.
+- Level 4 with S1 and S2 frozen and a demanding S3 (2026-12-11, the author's ruling).
+  - The world: storms of frontal rain with embedded showers at believable rates (wettest-hour annual medians 8.8 to
+    13.4 mm, thresholds 8.3 to 11.6 mm in 60 minutes, 0.7 to 3.9 alert storms a year). The tip loss is 0.00055 to
+    0.00066 per mm/h, inside the published range, and tip times are logged 2007 to 2026. The golden counts the tips'
+    wettest 60 minutes; the step's short route, the loggers' hourly summary, lands 27 to 40 per cent low, outside the
+    band. The referee holds: Glenarrow's weighing gauge, golden off 1.2 against the hourly summary 51, the tips binned
+    by the minute 19.2, and the hourly summary times 1.13 29.1.
+  - Profile pairs fails for structural reasons. Each hard step lost alone must keep the call, so fixing either stump on
+    the reflex route lands it (72 against 30, over a third). The lattice holds one wrong call, and only Brackley Quay
+    opens (the one town with both a coastal and a river count). The generous route earns 58, because S2's
+    over-correction stays in R2's band (4.357 and 6.333) and S3 is earned. With Carran and Elmsford off the list, the
+    cutoff routes file the golden's call.
+  - Profile each (Carran's surface water 3.80, Elmsford's 2.63) clears every row but two, both from frozen S2.
+    - S2 two-sided: S2 moves only Brackley Quay and Elmsford, both on the list, so its over-correction files the golden's
+      call.
+    - The generous route earns 58: R2 27.5, R3 20 and instructions 10.
 
