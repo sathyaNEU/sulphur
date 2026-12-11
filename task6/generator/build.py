@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""task6/generator/build.py (Architecture 11): Build task6/target/ from pack.py and docs.py,
+"""task6/generator/build.py (Architecture 12): Build task6/target/ from pack.py and docs.py,
 normalize every OOXML/DOCX container through postprocess.py, and stamp distinct per-file mtimes.
 
     python3 task6/generator/build.py                 -> writes task6/target/
@@ -51,10 +51,10 @@ def build(target):
         last_by,
         created,
         modified,
-        revision=3,
-        total_time=46,
+        revision=2,
+        total_time=38,
         seed=WD.SEED,
-        title="Engine Warranty Reserve Committee Minutes, 24 November 2026",
+        title="Monthly National Backbone Operations Review Minutes, 14 December 2026",
         company=WD.ORG,
     )
     postprocess.own_mtimes(target, WD.EXPORTED)

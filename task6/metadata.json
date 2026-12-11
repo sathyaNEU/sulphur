@@ -1,125 +1,116 @@
 {
   "as_of": "2027-01-14",
-  "decision": "2027 statutory engine warranty reserve funding and fleet-level reserve tier allocation (Standard, Enhanced, Intensive) across Veltro AeroPropulsion S.p.A.'s seven Italian regional operator fleets under Charter VAP-WRP-2027",
+  "decision": "2027 Mandatory Backbone Reinforcement versus Routine Maintenance designations across Helvetia Glasfaser AG's seven Swiss regional optical backbone rings under Charter HGF-SLA-2027",
   "deliverables": [
-    "a CSV summary",
+    "a JSON file",
     "an accompanying Excel workbook"
   ],
   "distractor_files": [
-    "jet_fuel_and_lubricant_index_2024_2026.csv",
-    "regional_airfield_weather_2024_2026.csv",
-    "spare_engine_transport_tariffs_2024_2026.xlsx"
+    "alpine_transit_power_tariffs_2024_2026.csv",
+    "cantonal_duct_lease_index_2024_2026.csv",
+    "spare_optics_warehouse_freight_2024_2026.xlsx"
   ],
   "stated_inputs": [
     "2024",
     "2025",
     "2026",
     "2027",
-    "80",
-    "80.0",
-    "80.00",
-    "130",
-    "130.0",
-    "130.00",
-    "220",
-    "220,000",
-    "50",
-    "50,000",
-    "325",
-    "325,000",
-    "1.2",
-    "2.6",
-    "4.5",
-    "20",
-    "0.40",
-    "2.2",
-    "1.0",
-    "1.3",
-    "1000",
-    "1,000"
+    "240",
+    "240.0",
+    "240.00",
+    "240,000",
+    "100",
+    "12.50",
+    "5.00",
+    "52",
+    "10",
+    "21",
+    "0.65",
+    "0.26",
+    "10.0"
   ],
   "field_terms": [
-    "NDI",
-    "borescope",
-    "AOG",
-    "turboprop",
-    "metallurgical",
-    "spalling",
-    "VAP-WRP-2027",
-    "OEM"
+    "DWDM",
+    "OTDR",
+    "FEC",
+    "SLA",
+    "NOC",
+    "transponder",
+    "microbend",
+    "HGF-SLA-2027"
   ],
   "files": {
-    "VAP_WRP_2027_Charter.pdf": {
-      "covers": "2027 Warranty Reserve Pool Charter VAP-WRP-2027 defining seven-fleet scope, statutory cost weights, tier cuts, lease-swap pool expiry, freeze status rules, and deliverables",
-      "pulled": "2026-11-17",
-      "source": "Generated deterministically by the Italian regional turbine MRO and engine warranty pool process simulator for Veltro AeroPropulsion S.p.A. (no external or public datasets).",
-      "license": "proprietary, internal engine reliability and warranty reserve planning simulation"
+    "HGF_SLA_2027_Charter.pdf": {
+      "covers": "2027 Optical Backbone SLA Reliability Charter HGF-SLA-2027 defining seven-ring scope, archive conformance, statutory reliability-cost weights, reinforcement threshold, and submission deliverables",
+      "pulled": "2026-12-16",
+      "source": "Generated deterministically by the Swiss regional optical-fiber backbone operations and reliability process simulator for Helvetia Glasfaser AG (no external or public datasets).",
+      "license": "proprietary, internal optical backbone reliability and capital reinforcement simulation"
     },
-    "board_warranty_committee_minutes_nov2026.docx": {
-      "covers": "November 2026 Engine Warranty Reserve Committee minutes confirming OEM lease-swap expiry, teardown reference lab scope, and APPROVED_2027 operating plan approval",
-      "pulled": "2026-11-25",
-      "source": "Generated deterministically by the Italian regional turbine MRO and engine warranty pool process simulator for Veltro AeroPropulsion S.p.A. (no external or public datasets).",
-      "license": "proprietary, internal engine reliability and warranty reserve planning simulation"
+    "network_ops_review_minutes_dec2026.docx": {
+      "covers": "December 2026 Monthly National Backbone Operations Review minutes covering winter patrols, bridge conduit relocation, APPROVED_2027 schedule ratification, and year-end archive freeze",
+      "pulled": "2026-12-15",
+      "source": "Generated deterministically by the Swiss regional optical-fiber backbone operations and reliability process simulator for Helvetia Glasfaser AG (no external or public datasets).",
+      "license": "proprietary, internal optical backbone reliability and capital reinforcement simulation"
     },
-    "fleet_code_crosswalk.csv": {
-      "covers": "Master crosswalk mapping legacy Q1 2024 maintenance-ERP fleet codes to canonical Italian operator fleet and OEM teardown lab identifiers",
-      "pulled": "2026-10-19",
-      "source": "Generated deterministically by the Italian regional turbine MRO and engine warranty pool process simulator for Veltro AeroPropulsion S.p.A. (no external or public datasets).",
-      "license": "proprietary, internal engine reliability and warranty reserve planning simulation"
+    "ring_code_crosswalk.csv": {
+      "covers": "Master crosswalk mapping legacy Q1 2024 Swiss cantonal ERP ring identifiers to canonical regional optical backbone ring codes and NOC depot hubs",
+      "pulled": "2026-10-16",
+      "source": "Generated deterministically by the Swiss regional optical-fiber backbone operations and reliability process simulator for Helvetia Glasfaser AG (no external or public datasets).",
+      "license": "proprietary, internal optical backbone reliability and capital reinforcement simulation"
     },
-    "oem_teardown_reference_2024_2026.csv": {
-      "covers": "2024 to 2026 OEM teardown reference cell three-channel blade NDI readings paired with destructive metallurgical sectioning classifications",
-      "pulled": "2027-01-05",
-      "source": "Generated deterministically by the Italian regional turbine MRO and engine warranty pool process simulator for Veltro AeroPropulsion S.p.A. (no external or public datasets).",
-      "license": "proprietary, internal engine reliability and warranty reserve planning simulation"
+    "backbone_schedule_2027.xlsx": {
+      "covers": "2027 backbone operating schedule workbook holding APPROVED_2027 and superseded DRAFT_2026 ring targets, route lengths, and statutory unit cost factors",
+      "pulled": "2026-12-11",
+      "source": "Generated deterministically by the Swiss regional optical-fiber backbone operations and reliability process simulator for Helvetia Glasfaser AG (no external or public datasets).",
+      "license": "proprietary, internal optical backbone reliability and capital reinforcement simulation"
     },
-    "blade_ndi_telemetry_2024_2026.csv": {
-      "covers": "2024 to 2026 commercial operator fleet three-channel hot-section blade NDI telemetry extract by operating duty regime",
+    "ring_traffic_and_sla_penalties_2024_2026.csv": {
+      "covers": "2024 to 2026 eight-hour shift SLA-breach protection-switching outage log, protection capacity allocation in Tbps, traffic load, and Alpine weather index across all seven rings",
       "pulled": "2027-01-06",
-      "source": "Generated deterministically by the Italian regional turbine MRO and engine warranty pool process simulator for Veltro AeroPropulsion S.p.A. (no external or public datasets).",
-      "license": "proprietary, internal engine reliability and warranty reserve planning simulation"
+      "source": "Generated deterministically by the Swiss regional optical-fiber backbone operations and reliability process simulator for Helvetia Glasfaser AG (no external or public datasets).",
+      "license": "proprietary, internal optical backbone reliability and capital reinforcement simulation"
     },
-    "borescope_work_orders_2024_2026.csv": {
-      "covers": "2024 to 2026 sequential shop maintenance work-order roster by operator fleet and engine module class",
+    "noc_transponder_availability_2024_2026.csv": {
+      "covers": "2024 to 2026 daily regional NOC depot planned optical capacity in Tbps, scheduled rack readiness percentage, and firmware cycle roster",
+      "pulled": "2027-01-05",
+      "source": "Generated deterministically by the Swiss regional optical-fiber backbone operations and reliability process simulator for Helvetia Glasfaser AG (no external or public datasets).",
+      "license": "proprietary, internal optical backbone reliability and capital reinforcement simulation"
+    },
+    "amplifier_thermal_load_and_ber_2024_2026.csv": {
+      "covers": "2024 to 2026 daily DWDM optical-amplifier drive power, weekly-equivalent FEC-degradation event rate per 100 route-km, vault thermal anomaly, and optical spectrum utilization across all seven rings",
       "pulled": "2027-01-07",
-      "source": "Generated deterministically by the Italian regional turbine MRO and engine warranty pool process simulator for Veltro AeroPropulsion S.p.A. (no external or public datasets).",
-      "license": "proprietary, internal engine reliability and warranty reserve planning simulation"
+      "source": "Generated deterministically by the Swiss regional optical-fiber backbone operations and reliability process simulator for Helvetia Glasfaser AG (no external or public datasets).",
+      "license": "proprietary, internal optical backbone reliability and capital reinforcement simulation"
     },
-    "borescope_audit_results_2024_2026.csv": {
-      "covers": "2024 to 2026 floor borescope audit inspection outcomes keyed by work_order_id",
-      "pulled": "2027-01-08",
-      "source": "Generated deterministically by the Italian regional turbine MRO and engine warranty pool process simulator for Veltro AeroPropulsion S.p.A. (no external or public datasets).",
-      "license": "proprietary, internal engine reliability and warranty reserve planning simulation"
+    "access_node_otdr_checks_2024_2026.csv": {
+      "covers": "2024 to 2026 individual field OTDR fiber-splice check log across regional access nodes and Swiss municipal feeder districts",
+      "pulled": "2027-01-09",
+      "source": "Generated deterministically by the Swiss regional optical-fiber backbone operations and reliability process simulator for Helvetia Glasfaser AG (no external or public datasets).",
+      "license": "proprietary, internal optical backbone reliability and capital reinforcement simulation"
     },
-    "aog_fault_resolution_2024_2026.csv": {
-      "covers": "2024 to 2026 unscheduled AOG fault status and resolution ledger across all seven Italian regional operator fleets through the 31 December 2026 freeze",
-      "pulled": "2027-01-10",
-      "source": "Generated deterministically by the Italian regional turbine MRO and engine warranty pool process simulator for Veltro AeroPropulsion S.p.A. (no external or public datasets).",
-      "license": "proprietary, internal engine reliability and warranty reserve planning simulation"
+    "node_emergency_repairs_2024_2026.csv": {
+      "covers": "2024 to 2026 annual access-node emergency fiber-splice repair expenditure ledger with distribution node age and cabinet class",
+      "pulled": "2027-01-11",
+      "source": "Generated deterministically by the Swiss regional optical-fiber backbone operations and reliability process simulator for Helvetia Glasfaser AG (no external or public datasets).",
+      "license": "proprietary, internal optical backbone reliability and capital reinforcement simulation"
     },
-    "fleet_operating_plan_2027.xlsx": {
-      "covers": "2027 fleet operating plan workbook carrying APPROVED_2027 and superseded DRAFT_2026 duty-regime mixes, module-class mixes, insured engine counts, and statutory exposure constants",
-      "pulled": "2026-12-17",
-      "source": "Generated deterministically by the Italian regional turbine MRO and engine warranty pool process simulator for Veltro AeroPropulsion S.p.A. (no external or public datasets).",
-      "license": "proprietary, internal engine reliability and warranty reserve planning simulation"
-    },
-    "jet_fuel_and_lubricant_index_2024_2026.csv": {
-      "covers": "2024 to 2026 monthly Italian airport Jet-A1 fuel and synthetic turbine lubricant vendor index prices",
+    "alpine_transit_power_tariffs_2024_2026.csv": {
+      "covers": "2024 to 2026 monthly cantonal electricity utility peak, off-peak, and grid surcharge tariff schedules for repeater huts",
       "pulled": "2027-01-03",
-      "source": "Generated deterministically by the Italian regional turbine MRO and engine warranty pool process simulator for Veltro AeroPropulsion S.p.A. (no external or public datasets).",
-      "license": "proprietary, internal engine reliability and warranty reserve planning simulation"
+      "source": "Generated deterministically by the Swiss regional optical-fiber backbone operations and reliability process simulator for Helvetia Glasfaser AG (no external or public datasets).",
+      "license": "proprietary, internal optical backbone reliability and capital reinforcement simulation"
     },
-    "regional_airfield_weather_2024_2026.csv": {
-      "covers": "2024 to 2026 daily airfield runway crosswind, relative humidity, and barometric pressure readings across the seven hubs",
+    "cantonal_duct_lease_index_2024_2026.csv": {
+      "covers": "2024 to 2026 quarterly Swiss cantonal municipal fiber duct lease rates and right-of-way cost indices",
       "pulled": "2027-01-04",
-      "source": "Generated deterministically by the Italian regional turbine MRO and engine warranty pool process simulator for Veltro AeroPropulsion S.p.A. (no external or public datasets).",
-      "license": "proprietary, internal engine reliability and warranty reserve planning simulation"
+      "source": "Generated deterministically by the Swiss regional optical-fiber backbone operations and reliability process simulator for Helvetia Glasfaser AG (no external or public datasets).",
+      "license": "proprietary, internal optical backbone reliability and capital reinforcement simulation"
     },
-    "spare_engine_transport_tariffs_2024_2026.xlsx": {
-      "covers": "2024 to 2026 historical air-ride heavy-haulage spare engine transport tariff and customs bond schedule workbook",
-      "pulled": "2026-12-22",
-      "source": "Generated deterministically by the Italian regional turbine MRO and engine warranty pool process simulator for Veltro AeroPropulsion S.p.A. (no external or public datasets).",
-      "license": "proprietary, internal engine reliability and warranty reserve planning simulation"
+    "spare_optics_warehouse_freight_2024_2026.xlsx": {
+      "covers": "2024 to 2026 historical Swiss rail and courier spare optical line-card freight tariff schedule workbook",
+      "pulled": "2026-12-21",
+      "source": "Generated deterministically by the Swiss regional optical-fiber backbone operations and reliability process simulator for Helvetia Glasfaser AG (no external or public datasets).",
+      "license": "proprietary, internal optical backbone reliability and capital reinforcement simulation"
     }
   }
 }

@@ -1,9 +1,0 @@
-fleet_code,fleet_name,s1_crack_prevalence_pct,s2_borescope_reject_per_1k,s3_postexpiry_overhaul_pct,burden_s1_eur_k,burden_s2_eur_k,burden_s3_eur_k,total_burden_eur_k_per_engine,reserve_tier,reserve_allocation_eur_m
-TOR-01,Torino,4.21,17.45,26.52,9.27,17.45,34.47,61.19,Standard,1.2
-MXP-02,Milano-Malpensa,6.02,56.55,30.03,13.25,56.55,39.04,108.84,Enhanced,2.6
-VCE-03,Venezia,14.13,18.02,42.83,31.09,18.02,55.68,104.79,Enhanced,2.6
-BLQ-04,Bologna,31.61,31.28,32.66,69.53,31.28,42.46,143.28,Intensive,4.5
-GOA-05,Genova,11.77,38.51,38.64,25.90,38.51,50.23,114.64,Enhanced,2.6
-VRN-06,Verona,6.22,7.98,20.35,13.69,7.98,26.45,48.12,Standard,1.2
-TRS-07,Trieste,32.68,42.57,33.61,71.90,42.57,43.69,158.16,Intensive,4.5
-POOL_TOTAL,All Seven Fleets,,,,,,,,TOTAL,19.2

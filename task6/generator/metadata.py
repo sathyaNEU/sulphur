@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""task6/generator/metadata.py (Architecture 11): Write task6/metadata.json outside target/
+"""task6/generator/metadata.py (Architecture 12): Write task6/metadata.json outside target/
 with per-file source, pull date, license, distractor list, as_of, stated_inputs, and field_terms.
 Zero graded figures and zero method vocabulary (leak.py sweep 13 clean).
 """
@@ -15,108 +15,107 @@ import world as WD  # noqa: E402
 
 F = WD.FILES
 SOURCE = (
-    "Generated deterministically by the Italian regional turbine MRO and engine warranty pool "
-    "process simulator for Veltro AeroPropulsion S.p.A. (no external or public datasets)."
+    "Generated deterministically by the Swiss regional optical-fiber backbone operations "
+    "and reliability process simulator for Helvetia Glasfaser AG (no external or public datasets)."
 )
-LIC = "proprietary, internal engine reliability and warranty reserve planning simulation"
+LIC = "proprietary, internal optical backbone reliability and capital reinforcement simulation"
 
 
 def write_metadata():
     meta = {
         "as_of": WD.AS_OF,
         "decision": (
-            "2027 statutory engine warranty reserve funding and fleet-level reserve tier allocation "
-            "(Standard, Enhanced, Intensive) across Veltro AeroPropulsion S.p.A.'s seven Italian "
-            "regional operator fleets under Charter VAP-WRP-2027"
+            "2027 Mandatory Backbone Reinforcement versus Routine Maintenance designations "
+            "across Helvetia Glasfaser AG's seven Swiss regional optical backbone rings "
+            "under Charter HGF-SLA-2027"
         ),
         "deliverables": [
-            "a CSV summary",
+            "a JSON file",
             "an accompanying Excel workbook",
         ],
         "distractor_files": [
-            F["dist_fuel"],
-            F["dist_weather"],
-            F["dist_haulage"],
+            F["dist_power"],
+            F["dist_duct"],
+            F["dist_freight"],
         ],
         "stated_inputs": [
             "2024", "2025", "2026", "2027",
-            "80", "80.0", "80.00", "130", "130.0", "130.00",
-            "220", "220,000", "50", "50,000", "325", "325,000",
-            "1.2", "2.6", "4.5", "20", "0.40", "2.2", "1.0", "1.3", "1000", "1,000",
+            "240", "240.0", "240.00", "240,000", "100",
+            "12.50", "5.00", "52", "10", "21", "0.65", "0.26", "10.0",
         ],
         "field_terms": [
-            "NDI", "borescope", "AOG", "turboprop", "metallurgical", "spalling", "VAP-WRP-2027", "OEM",
+            "DWDM", "OTDR", "FEC", "SLA", "NOC", "transponder", "microbend", "HGF-SLA-2027",
         ],
         "files": {
             F["charter_pdf"]: {
-                "covers": "2027 Warranty Reserve Pool Charter VAP-WRP-2027 defining seven-fleet scope, statutory cost weights, tier cuts, lease-swap pool expiry, freeze status rules, and deliverables",
-                "pulled": "2026-11-17",
+                "covers": "2027 Optical Backbone SLA Reliability Charter HGF-SLA-2027 defining seven-ring scope, archive conformance, statutory reliability-cost weights, reinforcement threshold, and submission deliverables",
+                "pulled": "2026-12-16",
                 "source": SOURCE,
                 "license": LIC,
             },
             F["minutes_docx"]: {
-                "covers": "November 2026 Engine Warranty Reserve Committee minutes confirming OEM lease-swap expiry, teardown reference lab scope, and APPROVED_2027 operating plan approval",
-                "pulled": "2026-11-25",
+                "covers": "December 2026 Monthly National Backbone Operations Review minutes covering winter patrols, bridge conduit relocation, APPROVED_2027 schedule ratification, and year-end archive freeze",
+                "pulled": "2026-12-15",
                 "source": SOURCE,
                 "license": LIC,
             },
             F["crosswalk"]: {
-                "covers": "Master crosswalk mapping legacy Q1 2024 maintenance-ERP fleet codes to canonical Italian operator fleet and OEM teardown lab identifiers",
-                "pulled": "2026-10-19",
+                "covers": "Master crosswalk mapping legacy Q1 2024 Swiss cantonal ERP ring identifiers to canonical regional optical backbone ring codes and NOC depot hubs",
+                "pulled": "2026-10-16",
                 "source": SOURCE,
                 "license": LIC,
             },
-            F["oem_ref"]: {
-                "covers": "2024 to 2026 OEM teardown reference cell three-channel blade NDI readings paired with destructive metallurgical sectioning classifications",
-                "pulled": "2027-01-05",
+            F["schedule_xlsx"]: {
+                "covers": "2027 backbone operating schedule workbook holding APPROVED_2027 and superseded DRAFT_2026 ring targets, route lengths, and statutory unit cost factors",
+                "pulled": "2026-12-11",
                 "source": SOURCE,
                 "license": LIC,
             },
-            F["ndi_comm"]: {
-                "covers": "2024 to 2026 commercial operator fleet three-channel hot-section blade NDI telemetry extract by operating duty regime",
+            F["sla_shifts"]: {
+                "covers": "2024 to 2026 eight-hour shift SLA-breach protection-switching outage log, protection capacity allocation in Tbps, traffic load, and Alpine weather index across all seven rings",
                 "pulled": "2027-01-06",
                 "source": SOURCE,
                 "license": LIC,
             },
-            F["work_orders"]: {
-                "covers": "2024 to 2026 sequential shop maintenance work-order roster by operator fleet and engine module class",
+            F["depot_avail"]: {
+                "covers": "2024 to 2026 daily regional NOC depot planned optical capacity in Tbps, scheduled rack readiness percentage, and firmware cycle roster",
+                "pulled": "2027-01-05",
+                "source": SOURCE,
+                "license": LIC,
+            },
+            F["amp_ber"]: {
+                "covers": "2024 to 2026 daily DWDM optical-amplifier drive power, weekly-equivalent FEC-degradation event rate per 100 route-km, vault thermal anomaly, and optical spectrum utilization across all seven rings",
                 "pulled": "2027-01-07",
                 "source": SOURCE,
                 "license": LIC,
             },
-            F["audit_results"]: {
-                "covers": "2024 to 2026 floor borescope audit inspection outcomes keyed by work_order_id",
-                "pulled": "2027-01-08",
+            F["otdr_checks"]: {
+                "covers": "2024 to 2026 individual field OTDR fiber-splice check log across regional access nodes and Swiss municipal feeder districts",
+                "pulled": "2027-01-09",
                 "source": SOURCE,
                 "license": LIC,
             },
-            F["aog_ledger"]: {
-                "covers": "2024 to 2026 unscheduled AOG fault status and resolution ledger across all seven Italian regional operator fleets through the 31 December 2026 freeze",
-                "pulled": "2027-01-10",
+            F["node_repairs"]: {
+                "covers": "2024 to 2026 annual access-node emergency fiber-splice repair expenditure ledger with distribution node age and cabinet class",
+                "pulled": "2027-01-11",
                 "source": SOURCE,
                 "license": LIC,
             },
-            F["plan_xlsx"]: {
-                "covers": "2027 fleet operating plan workbook carrying APPROVED_2027 and superseded DRAFT_2026 duty-regime mixes, module-class mixes, insured engine counts, and statutory exposure constants",
-                "pulled": "2026-12-17",
-                "source": SOURCE,
-                "license": LIC,
-            },
-            F["dist_fuel"]: {
-                "covers": "2024 to 2026 monthly Italian airport Jet-A1 fuel and synthetic turbine lubricant vendor index prices",
+            F["dist_power"]: {
+                "covers": "2024 to 2026 monthly cantonal electricity utility peak, off-peak, and grid surcharge tariff schedules for repeater huts",
                 "pulled": "2027-01-03",
                 "source": SOURCE,
                 "license": LIC,
             },
-            F["dist_weather"]: {
-                "covers": "2024 to 2026 daily airfield runway crosswind, relative humidity, and barometric pressure readings across the seven hubs",
+            F["dist_duct"]: {
+                "covers": "2024 to 2026 quarterly Swiss cantonal municipal fiber duct lease rates and right-of-way cost indices",
                 "pulled": "2027-01-04",
                 "source": SOURCE,
                 "license": LIC,
             },
-            F["dist_haulage"]: {
-                "covers": "2024 to 2026 historical air-ride heavy-haulage spare engine transport tariff and customs bond schedule workbook",
-                "pulled": "2026-12-22",
+            F["dist_freight"]: {
+                "covers": "2024 to 2026 historical Swiss rail and courier spare optical line-card freight tariff schedule workbook",
+                "pulled": "2026-12-21",
                 "source": SOURCE,
                 "license": LIC,
             },
