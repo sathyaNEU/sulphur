@@ -1,353 +1,261 @@
 {
-  "weights": {
-    "recommendation": 18,
-    "components": 20,
-    "asks": 53,
-    "instruction": 9
+  "task": "ag_task8",
+  "rubric": "v6",
+  "steps": {
+    "step1": {
+      "name": "Multi-cycle adverse discontinuation rate F1 (per 1,000 py)",
+      "kind": "hard",
+      "share": 25.0
+    },
+    "step2": {
+      "name": "Outreach-adjusted routine lapsing rate F2 (per 1,000 py)",
+      "kind": "hard",
+      "share": 25.0
+    },
+    "step3": {
+      "name": "Renewal-cohort formulary conversion discontinuation rate F3 (per 1,000 py)",
+      "kind": "hard",
+      "share": 25.0
+    }
   },
   "results": [
     {
       "id": "R1",
-      "name": "Conformed 2025-2026 Chesapeake six-table pharmacy/EHR/hospital/auto-refill/lab/NDC mesh",
+      "name": "Conformed refill-cycle, outreach-panel, and formulary-renewal archives",
       "graded_as": "Step-by-Step",
-      "figure": "r1_claims",
+      "step": "prep",
+      "figure": "r1_controls",
       "depends": [],
-      "golden": 62094,
-      "exact": true,
+      "independent": "regional_pharmacy_roster_2027.xlsx and region_code_crosswalk.csv",
+      "golden": {
+        "active_regions": 6,
+        "drafts_dropped_total": 8,
+        "s1_clean_rows": 36000,
+        "s2_clean_rows": 216,
+        "s3_clean_rows": 36000
+      },
+      "precedent": [
+        "R01",
+        "R06"
+      ],
       "passes": {
-        "quick": 28641,
-        "careful": 62094,
-        "thorough": 62094
+        "quick": {
+          "active_regions": 8,
+          "drafts_dropped_total": 0,
+          "s1_clean_rows": 36180,
+          "s2_clean_rows": 228,
+          "s3_clean_rows": 36180
+        },
+        "careful": {
+          "active_regions": 6,
+          "drafts_dropped_total": 8,
+          "s1_clean_rows": 36000,
+          "s2_clean_rows": 216,
+          "s3_clean_rows": 36000
+        },
+        "thorough": {
+          "active_regions": 6,
+          "drafts_dropped_total": 8,
+          "s1_clean_rows": 36000,
+          "s2_clean_rows": 216,
+          "s3_clean_rows": 36000
+        }
       }
     },
     {
       "id": "R2",
-      "name": "Annapolis Bay Continuous Pill Stock-Flow Supply Rate (C1)",
-      "graded_as": "Component 1",
-      "figure": "r2_c1_annapolis",
-      "depends": [
-        "R1"
-      ],
+      "name": "Multi-cycle adverse discontinuation rate F1 (per 1,000 py)",
+      "graded_as": "Step 1 (Ask 1)",
+      "step": "step1",
+      "figure": "step1_key_rate",
+      "depends": [],
+      "independent": "titration_cycle_adverse_events_2024_2026.csv and cohort_cycle_mix_plan_2027.xlsx",
+      "golden": {
+        "ROSK-SJA": 34.78,
+        "KOBE-HOV": 139.63
+      },
+      "bands": {
+        "ROSK-SJA": [
+          30.193,
+          38.303
+        ],
+        "KOBE-HOV": [
+          133.532,
+          149.174
+        ]
+      },
+      "partly_share": 0.5,
       "precedent": [
-        "L22",
-        "N03",
-        "N13"
-      ],
-      "golden": 72.24,
-      "band": [
-        70.86,
-        73.45
-      ],
-      "partly": [
-        66.86,
-        77.45
+        "L21",
+        "L11",
+        "L25"
       ],
       "passes": {
-        "quick": 40.52,
-        "careful": 41.72,
-        "thorough": 72.24
+        "quick": {
+          "ROSK-SJA": 67.51,
+          "KOBE-HOV": 22.91
+        },
+        "careful": {
+          "ROSK-SJA": 63.78,
+          "KOBE-HOV": 118.25
+        },
+        "thorough": {
+          "ROSK-SJA": 34.78,
+          "KOBE-HOV": 139.63
+        }
       }
     },
     {
       "id": "R3",
-      "name": "Frederick Valley 180-Day Post-Gap Re-Initiation Recovery Rate (C2)",
-      "graded_as": "Component 2",
-      "figure": "r3_c2_frederick",
-      "depends": [
-        "R1"
-      ],
+      "name": "Outreach-adjusted routine lapsing rate F2 (per 1,000 py)",
+      "graded_as": "Step 2 (Ask 2)",
+      "step": "step2",
+      "figure": "step2_key_rate",
+      "depends": [],
+      "independent": "monthly_outreach_lapsing_panel_2024_2026.csv and outreach_staffing_plan_2027.xlsx",
+      "golden": {
+        "ODEN-SYD": 91.21,
+        "AALB-NOR": 53.86
+      },
+      "bands": {
+        "ODEN-SYD": [
+          86.867,
+          100.598
+        ],
+        "AALB-NOR": [
+          45.231,
+          57.156
+        ]
+      },
+      "partly_share": 0.5,
       "precedent": [
-        "L46",
-        "N18",
-        "N03"
-      ],
-      "golden": 30.4,
-      "band": [
-        28.02,
-        30.54
-      ],
-      "partly": [
-        24.52,
-        34.04
+        "L14",
+        "L06",
+        "L17"
       ],
       "passes": {
-        "quick": 0.0,
-        "careful": 13.08,
-        "thorough": 30.4
+        "quick": {
+          "ODEN-SYD": 45.65,
+          "AALB-NOR": 100.26
+        },
+        "careful": {
+          "ODEN-SYD": 52.86,
+          "AALB-NOR": 87.89
+        },
+        "thorough": {
+          "ODEN-SYD": 91.21,
+          "AALB-NOR": 53.86
+        }
       }
     },
     {
       "id": "R4",
-      "name": "Mail-Order vs Salisbury Shore Fill-12 Automated-Refill Non-Consumption Spread (C3)",
-      "graded_as": "Component 3",
-      "figure": "r4_c3_spread",
-      "depends": [
-        "R1"
-      ],
+      "name": "Renewal-cohort formulary conversion discontinuation rate F3 (per 1,000 py)",
+      "graded_as": "Step 3 (Ask 3)",
+      "step": "step3",
+      "figure": "step3_key_rate",
+      "depends": [],
+      "independent": "formulary_renewal_discontinuations_2024_2026.csv and formulary_transition_schedule_2027.xlsx",
+      "golden": {
+        "ESBJ-VES": 78.1,
+        "AALB-NOR": 42.8
+      },
+      "bands": {
+        "ESBJ-VES": [
+          66.969,
+          83.155
+        ],
+        "AALB-NOR": [
+          37.258,
+          45.603
+        ]
+      },
+      "partly_share": 0.5,
       "precedent": [
-        "L09",
-        "N32",
-        "L44"
-      ],
-      "golden": 26.0,
-      "band": [
-        25.37,
-        27.31
-      ],
-      "partly": [
-        22.37,
-        30.31
+        "L07",
+        "L23",
+        "L39"
       ],
       "passes": {
-        "quick": 0.0,
-        "careful": 1.0,
-        "thorough": 26.0
+        "quick": {
+          "ESBJ-VES": 36.79,
+          "AALB-NOR": 24.0
+        },
+        "careful": {
+          "ESBJ-VES": 46.22,
+          "AALB-NOR": 27.37
+        },
+        "thorough": {
+          "ESBJ-VES": 78.1,
+          "AALB-NOR": 42.8
+        }
       }
     },
     {
       "id": "R5",
-      "name": "Native-Unit 2026 Falsification Composite Index (F1-F3)",
+      "name": "Native-unit historical falsification diagnostics F1-F3 (composite error ratio)",
       "graded_as": "Step-by-Step",
-      "figure": "r5_fal_composite",
+      "step": "val",
+      "figure": "composite_falsification_golden",
       "depends": [
         "R2",
         "R3",
         "R4"
       ],
-      "precedent": [
-        "L28"
-      ],
+      "independent": "",
       "golden": 1.0,
       "band": [
         0.0,
         1.8
       ],
-      "partly": [
-        0.0,
-        3.0
+      "precedent": [
+        "L28"
       ],
       "passes": {
-        "quick": 12.88,
-        "careful": 9.72,
+        "quick": 5.04,
+        "careful": 3.38,
         "thorough": 1.0
       }
     },
     {
       "id": "R6",
-      "name": "Seven-Hub True 12-Month Biologically Confirmed Persistence Rates (%)",
-      "graded_as": "Ask 1",
-      "figure": "r6_hub_rates",
+      "name": "2027 Mandatory Adherence Intervention designations across all six active regions",
+      "graded_as": "Recommendation",
+      "step": "rec",
+      "figure": "call_summary",
       "depends": [
         "R2",
         "R3",
         "R4",
         "R5"
       ],
+      "independent": "",
+      "golden": "INT:AARH-MID,ESBJ-VES,KOBE-HOV,ODEN-SYD|STD:AALB-NOR,ROSK-SJA",
       "precedent": [
-        "L11",
-        "L32",
-        "L63"
-      ],
-      "golden": {
-        "BALT-CEN": 67.0,
-        "ANNA-BAY": 91.38,
-        "FRED-VAL": 90.31,
-        "COLU-COR": 71.43,
-        "SALI-SHR": 83.1,
-        "HAGE-WST": 51.48,
-        "ROCK-MET": 69.49
-      },
-      "bands": {
-        "BALT-CEN": [
-          63.71,
-          69.09
-        ],
-        "ANNA-BAY": [
-          88.18,
-          93.19
-        ],
-        "FRED-VAL": [
-          87.18,
-          90.9
-        ],
-        "COLU-COR": [
-          65.69,
-          74.05
-        ],
-        "SALI-SHR": [
-          81.69,
-          84.15
-        ],
-        "HAGE-WST": [
-          49.72,
-          51.98
-        ],
-        "ROCK-MET": [
-          66.95,
-          70.75
-        ]
-      },
-      "passes": {
-        "quick": {
-          "BALT-CEN": 80.44,
-          "ANNA-BAY": 40.52,
-          "FRED-VAL": 45.54,
-          "COLU-COR": 53.71,
-          "SALI-SHR": 72.69,
-          "HAGE-WST": 41.73,
-          "ROCK-MET": 89.44
-        },
-        "careful": {
-          "BALT-CEN": 76.98,
-          "ANNA-BAY": 42.66,
-          "FRED-VAL": 54.0,
-          "COLU-COR": 58.08,
-          "SALI-SHR": 72.39,
-          "HAGE-WST": 55.17,
-          "ROCK-MET": 83.95
-        },
-        "thorough": {
-          "BALT-CEN": 67.0,
-          "ANNA-BAY": 91.38,
-          "FRED-VAL": 90.31,
-          "COLU-COR": 71.43,
-          "SALI-SHR": 83.1,
-          "HAGE-WST": 51.48,
-          "ROCK-MET": 69.49
-        }
-      }
-    },
-    {
-      "id": "R7",
-      "name": "Star Bonus, Standard, and Full-Network Persistence Totals",
-      "graded_as": "Ask 2",
-      "figure": "r7_network_subtotals",
-      "depends": [
-        "R2",
-        "R3",
-        "R4",
-        "R6"
-      ],
-      "precedent": [
-        "L11",
-        "L32",
-        "L63"
-      ],
-      "golden": {
-        "star_bonus_cohort_mean": 88.26,
-        "standard_cohort_mean": 69.31,
-        "network_persistence_pct": 74.63,
-        "network_persistent_patients": 3134.0
-      },
-      "bands": {
-        "star_bonus_cohort_mean": [
-          85.72,
-          89.19
-        ],
-        "standard_cohort_mean": [
-          66.58,
-          70.55
-        ],
-        "network_persistence_pct": [
-          72.25,
-          75.41
-        ],
-        "network_persistent_patients": [
-          3035.0,
-          3167.0
-        ]
-      },
-      "passes": {
-        "quick": {
-          "star_bonus_cohort_mean": 52.92,
-          "standard_cohort_mean": 74.53,
-          "network_persistence_pct": 62.12,
-          "network_persistent_patients": 2609.0
-        },
-        "careful": {
-          "star_bonus_cohort_mean": 56.35,
-          "standard_cohort_mean": 73.0,
-          "network_persistence_pct": 64.31,
-          "network_persistent_patients": 2701.0
-        },
-        "thorough": {
-          "star_bonus_cohort_mean": 88.26,
-          "standard_cohort_mean": 69.31,
-          "network_persistence_pct": 74.63,
-          "network_persistent_patients": 3134.0
-        }
-      }
-    },
-    {
-      "id": "R8",
-      "name": "2027 Payer Star-Rating Hub Tier Decisions",
-      "graded_as": "Recommendation",
-      "figure": "r8_tier_call",
-      "depends": [
-        "R6",
-        "R7"
-      ],
-      "precedent": [
-        "L11",
-        "L32",
-        "L63"
-      ],
-      "ordered": true,
-      "golden": [
-        "ANNA-BAY: Star Bonus Eligible",
-        "BALT-CEN: Standard Network Tier",
-        "COLU-COR: Standard Network Tier",
-        "FRED-VAL: Star Bonus Eligible",
-        "HAGE-WST: Remediation Required",
-        "ROCK-MET: Standard Network Tier",
-        "SALI-SHR: Star Bonus Eligible"
+        "L11"
       ],
       "passes": {
-        "quick": [
-          "ANNA-BAY: Remediation Required",
-          "BALT-CEN: Star Bonus Eligible",
-          "COLU-COR: Remediation Required",
-          "FRED-VAL: Remediation Required",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Star Bonus Eligible",
-          "SALI-SHR: Standard Network Tier"
-        ],
-        "careful": [
-          "ANNA-BAY: Remediation Required",
-          "BALT-CEN: Star Bonus Eligible",
-          "COLU-COR: Remediation Required",
-          "FRED-VAL: Remediation Required",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Star Bonus Eligible",
-          "SALI-SHR: Standard Network Tier"
-        ],
-        "thorough": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "quick": "INT:AALB-NOR,AARH-MID,ROSK-SJA|STD:ESBJ-VES,KOBE-HOV,ODEN-SYD",
+        "careful": "INT:AARH-MID,ESBJ-VES,KOBE-HOV,ROSK-SJA|STD:AALB-NOR,ODEN-SYD",
+        "thorough": "INT:AARH-MID,ESBJ-VES,KOBE-HOV,ODEN-SYD|STD:AALB-NOR,ROSK-SJA"
       }
     }
   ],
   "hints": [
     {
-      "sentence": "Annapolis Bay carries heavy outpatient EHR dose down-titrations and inpatient ward supply pauses extending physical pill supply across nominal claims gaps in D1+D2+D3+D6.",
+      "sentence": "Adverse discontinuation stays flat across consecutive refill cycles 1-4 before jumping sharply at cycles 5-6, so neither raw regional averages nor linear-in-cycle GLMs recover F1 for ROSK-SJA and KOBE-HOV.",
       "rescues": [
         "R2"
       ]
     },
     {
-      "sentence": "Verified 60-day physical supply interruptions re-initiate across nurse-navigator outreach and copay tiers while late cohorts are right-censored before year-end across D1+D4a+D6.",
+      "sentence": "Each clinical pharmacist outreach team resolves a fixed absolute count of impending lapses per team-year rather than a constant percentage of panel enrollment, so doubling ODEN-SYD's panel dilutes protection per 1,000 patients in F2.",
       "rescues": [
         "R3"
       ]
     },
     {
-      "sentence": "Automated mail-order refill streaks exhibit hub-specific trough-lab decay relative to manual refills evaluated at consecutive fill 12 rather than early-fill lab means in D4b+D5.",
+      "sentence": "Biosimilar pen conversion takes effect on each patient's annual prescription renewal anniversary month, so ESBJ-VES's July-2026 rollout exposed only 25% of H2-2026 patient-days versus 87.5% in 2027 in F3.",
       "rescues": [
         "R4"
       ]
@@ -356,839 +264,937 @@
   "routes": [
     {
       "name": "golden",
-      "answer": [
-        "ANNA-BAY: Star Bonus Eligible",
-        "BALT-CEN: Standard Network Tier",
-        "COLU-COR: Standard Network Tier",
-        "FRED-VAL: Star Bonus Eligible",
-        "HAGE-WST: Remediation Required",
-        "ROCK-MET: Standard Network Tier",
-        "SALI-SHR: Star Bonus Eligible"
-      ],
+      "answer": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
       "golden": true
     },
     {
-      "name": "S1 lost alone",
-      "answer": [
-        "ANNA-BAY: Remediation Required",
-        "BALT-CEN: Standard Network Tier",
-        "COLU-COR: Remediation Required",
-        "FRED-VAL: Star Bonus Eligible",
-        "HAGE-WST: Remediation Required",
-        "ROCK-MET: Standard Network Tier",
-        "SALI-SHR: Star Bonus Eligible"
-      ]
+      "name": "direct",
+      "answer": {
+        "KOBE-HOV": "STANDARD_MONITORING",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "STANDARD_MONITORING",
+        "AALB-NOR": "INTERVENTION_REQUIRED",
+        "ROSK-SJA": "INTERVENTION_REQUIRED",
+        "ESBJ-VES": "STANDARD_MONITORING"
+      }
     },
     {
-      "name": "S2 lost alone",
-      "answer": [
-        "ANNA-BAY: Star Bonus Eligible",
-        "BALT-CEN: Remediation Required",
-        "COLU-COR: Standard Network Tier",
-        "FRED-VAL: Standard Network Tier",
-        "HAGE-WST: Standard Network Tier",
-        "ROCK-MET: Standard Network Tier",
-        "SALI-SHR: Star Bonus Eligible"
-      ]
+      "name": "rigorous",
+      "answer": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "STANDARD_MONITORING",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "INTERVENTION_REQUIRED",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      }
     },
     {
-      "name": "S3 lost alone",
-      "answer": [
-        "ANNA-BAY: Star Bonus Eligible",
-        "BALT-CEN: Star Bonus Eligible",
-        "COLU-COR: Star Bonus Eligible",
-        "FRED-VAL: Star Bonus Eligible",
-        "HAGE-WST: Remediation Required",
-        "ROCK-MET: Star Bonus Eligible",
-        "SALI-SHR: Standard Network Tier"
-      ]
+      "name": "ofs_S1",
+      "answer": {
+        "KOBE-HOV": "STANDARD_MONITORING",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "INTERVENTION_REQUIRED",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      }
     },
     {
-      "name": "S1+S2 lost",
-      "answer": [
-        "ANNA-BAY: Remediation Required",
-        "BALT-CEN: Remediation Required",
-        "COLU-COR: Remediation Required",
-        "FRED-VAL: Remediation Required",
-        "HAGE-WST: Remediation Required",
-        "ROCK-MET: Standard Network Tier",
-        "SALI-SHR: Star Bonus Eligible"
-      ]
+      "name": "ofs_S2",
+      "answer": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "STANDARD_MONITORING",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      }
     },
     {
-      "name": "S1+S3 lost",
-      "answer": [
-        "ANNA-BAY: Remediation Required",
-        "BALT-CEN: Star Bonus Eligible",
-        "COLU-COR: Standard Network Tier",
-        "FRED-VAL: Standard Network Tier",
-        "HAGE-WST: Remediation Required",
-        "ROCK-MET: Star Bonus Eligible",
-        "SALI-SHR: Standard Network Tier"
-      ]
+      "name": "ofs_S3",
+      "answer": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "STANDARD_MONITORING"
+      }
     },
     {
-      "name": "S2+S3 lost",
-      "answer": [
-        "ANNA-BAY: Standard Network Tier",
-        "BALT-CEN: Star Bonus Eligible",
-        "COLU-COR: Standard Network Tier",
-        "FRED-VAL: Standard Network Tier",
-        "HAGE-WST: Remediation Required",
-        "ROCK-MET: Star Bonus Eligible",
-        "SALI-SHR: Star Bonus Eligible"
-      ]
+      "name": "over_S1",
+      "answer": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "INTERVENTION_REQUIRED",
+        "ROSK-SJA": "INTERVENTION_REQUIRED",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      }
     },
     {
-      "name": "reflex route",
-      "answer": [
-        "ANNA-BAY: Remediation Required",
-        "BALT-CEN: Star Bonus Eligible",
-        "COLU-COR: Remediation Required",
-        "FRED-VAL: Remediation Required",
-        "HAGE-WST: Remediation Required",
-        "ROCK-MET: Star Bonus Eligible",
-        "SALI-SHR: Standard Network Tier"
-      ]
+      "name": "over_S2",
+      "answer": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "INTERVENTION_REQUIRED",
+        "ROSK-SJA": "INTERVENTION_REQUIRED",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      }
     },
     {
-      "name": "direct route",
-      "answer": [
-        "ANNA-BAY: Remediation Required",
-        "BALT-CEN: Star Bonus Eligible",
-        "COLU-COR: Remediation Required",
-        "FRED-VAL: Remediation Required",
-        "HAGE-WST: Remediation Required",
-        "ROCK-MET: Star Bonus Eligible",
-        "SALI-SHR: Standard Network Tier"
-      ]
+      "name": "over_S3",
+      "answer": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "INTERVENTION_REQUIRED",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      }
     },
     {
-      "name": "run_generous",
-      "answer": [
-        "ANNA-BAY: Star Bonus Eligible",
-        "BALT-CEN: Star Bonus Eligible",
-        "COLU-COR: Star Bonus Eligible",
-        "FRED-VAL: Star Bonus Eligible",
-        "HAGE-WST: Star Bonus Eligible",
-        "ROCK-MET: Star Bonus Eligible",
-        "SALI-SHR: Star Bonus Eligible"
-      ]
+      "name": "cutoff",
+      "answer": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "STANDARD_MONITORING",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "INTERVENTION_REQUIRED",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      }
     },
     {
-      "name": "run_hedge",
-      "answer": [
-        "ANNA-BAY: Remediation Required",
-        "BALT-CEN: Standard Network Tier",
-        "COLU-COR: Standard Network Tier",
-        "FRED-VAL: Standard Network Tier",
-        "HAGE-WST: Remediation Required",
-        "ROCK-MET: Star Bonus Eligible",
-        "SALI-SHR: Star Bonus Eligible"
-      ]
+      "name": "cutoff_pool_all",
+      "answer": {
+        "KOBE-HOV": "STANDARD_MONITORING",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "STANDARD_MONITORING",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "INTERVENTION_REQUIRED",
+        "ESBJ-VES": "STANDARD_MONITORING"
+      }
     },
     {
-      "name": "run_cutoff",
-      "answer": [
-        "ANNA-BAY: Remediation Required",
-        "BALT-CEN: Remediation Required",
-        "COLU-COR: Remediation Required",
-        "FRED-VAL: Remediation Required",
-        "HAGE-WST: Remediation Required",
-        "ROCK-MET: Remediation Required",
-        "SALI-SHR: Remediation Required"
-      ]
+      "name": "generous",
+      "answer": {
+        "KOBE-HOV": "STANDARD_MONITORING",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "STANDARD_MONITORING",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "INTERVENTION_REQUIRED",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      }
     },
     {
-      "name": "ofs_S1_hosp_only",
-      "answer": [
-        "ANNA-BAY: Standard Network Tier",
-        "BALT-CEN: Standard Network Tier",
-        "COLU-COR: Remediation Required",
-        "FRED-VAL: Star Bonus Eligible",
-        "HAGE-WST: Remediation Required",
-        "ROCK-MET: Standard Network Tier",
-        "SALI-SHR: Star Bonus Eligible"
-      ]
-    },
-    {
-      "name": "ofs_S2_uncensored",
-      "answer": [
-        "ANNA-BAY: Star Bonus Eligible",
-        "BALT-CEN: Standard Network Tier",
-        "COLU-COR: Standard Network Tier",
-        "FRED-VAL: Star Bonus Eligible",
-        "HAGE-WST: Remediation Required",
-        "ROCK-MET: Standard Network Tier",
-        "SALI-SHR: Star Bonus Eligible"
-      ]
-    },
-    {
-      "name": "ofs_S3_early_support",
-      "answer": [
-        "ANNA-BAY: Star Bonus Eligible",
-        "BALT-CEN: Star Bonus Eligible",
-        "COLU-COR: Star Bonus Eligible",
-        "FRED-VAL: Star Bonus Eligible",
-        "HAGE-WST: Remediation Required",
-        "ROCK-MET: Star Bonus Eligible",
-        "SALI-SHR: Star Bonus Eligible"
-      ]
+      "name": "hedge",
+      "answer": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "STANDARD_MONITORING",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "INTERVENTION_REQUIRED",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      }
     }
   ],
   "forcing": {
-    "kind": "set",
-    "golden_answer": [
-      "ANNA-BAY: Star Bonus Eligible",
-      "BALT-CEN: Standard Network Tier",
-      "COLU-COR: Standard Network Tier",
-      "FRED-VAL: Star Bonus Eligible",
-      "HAGE-WST: Remediation Required",
-      "ROCK-MET: Standard Network Tier",
-      "SALI-SHR: Star Bonus Eligible"
-    ],
+    "kind": "map",
+    "golden_answer": {
+      "KOBE-HOV": "INTERVENTION_REQUIRED",
+      "AARH-MID": "INTERVENTION_REQUIRED",
+      "ODEN-SYD": "INTERVENTION_REQUIRED",
+      "AALB-NOR": "STANDARD_MONITORING",
+      "ROSK-SJA": "STANDARD_MONITORING",
+      "ESBJ-VES": "INTERVENTION_REQUIRED"
+    },
     "golden_family": [
       {
-        "name": "V01_base",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "V_S1_pois_add_fe",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "name": "V02_s1_gap58",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "V_S1_pois_add_ridge",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "name": "V03_s1_gap62",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "V_S1_wls_add_fe",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "name": "V04_s1_eff95",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "V_S1_wls_add_ridge",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "name": "V05_s1_eff98",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "V_S1_wls_pooled_k",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "name": "V06_s2_exp",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "V_S1_pois_log_fe",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "name": "V07_s2_loglog",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "V_S1_pois_log_ridge",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "name": "V08_s2_lognorm",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "V_S1_cell_eb300",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "name": "V09_s2_cox_breslow",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "V_S1_cell_eb600",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "name": "V10_s2_km_stratum",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "V_S1_hinge_spline",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "name": "V11_s2_km_hub",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "V_S1_poly4_fe",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "name": "V12_s2_early_logit",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "V_S1_yr2425_only",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "name": "V13_s3_logit_anch",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "V_S1_yr2526_only",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "name": "V14_s3_probit_k",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "V_S1_yr2026_only",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "name": "V15_s3_cloglog_k",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "V_S2_pois_mle_seas",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "name": "V16_s3_pooled_logit",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "V_S2_pois_mle_noseas",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "name": "V17_s3_logit_k2",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "V_S2_wls_seas",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "name": "V18_s3_nls_bin",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "V_S2_wls_noseas",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "name": "V19_s3_nls_huber",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "V_S2_ols_seas",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "name": "V20_s3_direct_k12",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "V_S2_ols_noseas",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "name": "V21_s3_isotonic_k",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "V_S2_huber_seas",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "name": "V22_s3_c1_only",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "V_S2_huber_noseas",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "name": "V23_s3_anch_k1",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "V_S2_ridge_wls",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "name": "V24_s3_man_k12",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "V_S2_count_ols",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "name": "V25_joint_a",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "V_S2_count_2526",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "name": "V26_joint_b",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "V_S2_first_diff",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "name": "V27_joint_c",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "V_S2_pois_2425",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "name": "V28_joint_d",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "V_S2_pois_2526",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "name": "V29_joint_e",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "V_S2_actlog_cal",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "name": "V30_joint_f",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "V_S2_joint_actlog_mle",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "name": "V31_joint_g",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "V_S3_pois_add",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
+      },
+      {
+        "name": "V_S3_pois_add_r01",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
+      },
+      {
+        "name": "V_S3_wls_cell",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
+      },
+      {
+        "name": "V_S3_wls_ridge",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
+      },
+      {
+        "name": "V_S3_pois_log",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
+      },
+      {
+        "name": "V_S3_did_2way",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
+      },
+      {
+        "name": "V_S3_rosk_anchor",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
+      },
+      {
+        "name": "V_S3_aarh_anchor",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
+      },
+      {
+        "name": "V_S3_cohort_mo_wls",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
+      },
+      {
+        "name": "V_S3_yr2425_only",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
+      },
+      {
+        "name": "V_S3_yr2526_only",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
+      },
+      {
+        "name": "V_S3_h2_2025_2026",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
+      },
+      {
+        "name": "V_S3_no_esbj_fit",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
+      },
+      {
+        "name": "V_S3_h1_2026_2425",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
+      },
+      {
+        "name": "V_JOINT_robust",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       }
     ],
     "shortcuts": [
       {
-        "name": "S1 lost alone",
-        "answer": [
-          "ANNA-BAY: Remediation Required",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Remediation Required",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "direct",
+        "answer": {
+          "KOBE-HOV": "STANDARD_MONITORING",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "STANDARD_MONITORING",
+          "AALB-NOR": "INTERVENTION_REQUIRED",
+          "ROSK-SJA": "INTERVENTION_REQUIRED",
+          "ESBJ-VES": "STANDARD_MONITORING"
+        }
       },
       {
-        "name": "S2 lost alone",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Remediation Required",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Standard Network Tier",
-          "HAGE-WST: Standard Network Tier",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "rigorous",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "STANDARD_MONITORING",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "INTERVENTION_REQUIRED",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "name": "S3 lost alone",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Star Bonus Eligible",
-          "COLU-COR: Star Bonus Eligible",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Star Bonus Eligible",
-          "SALI-SHR: Standard Network Tier"
-        ]
+        "name": "ofs_S1",
+        "answer": {
+          "KOBE-HOV": "STANDARD_MONITORING",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "INTERVENTION_REQUIRED",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "name": "reflex route",
-        "answer": [
-          "ANNA-BAY: Remediation Required",
-          "BALT-CEN: Star Bonus Eligible",
-          "COLU-COR: Remediation Required",
-          "FRED-VAL: Remediation Required",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Star Bonus Eligible",
-          "SALI-SHR: Standard Network Tier"
-        ]
+        "name": "ofs_S2",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "STANDARD_MONITORING",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "name": "direct route",
-        "answer": [
-          "ANNA-BAY: Remediation Required",
-          "BALT-CEN: Star Bonus Eligible",
-          "COLU-COR: Remediation Required",
-          "FRED-VAL: Remediation Required",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Star Bonus Eligible",
-          "SALI-SHR: Standard Network Tier"
-        ]
+        "name": "ofs_S3",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "STANDARD_MONITORING"
+        }
       },
       {
-        "name": "run_generous",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Star Bonus Eligible",
-          "COLU-COR: Star Bonus Eligible",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Star Bonus Eligible",
-          "ROCK-MET: Star Bonus Eligible",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "over_S1",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "INTERVENTION_REQUIRED",
+          "ROSK-SJA": "INTERVENTION_REQUIRED",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "name": "run_hedge",
-        "answer": [
-          "ANNA-BAY: Remediation Required",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Standard Network Tier",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Star Bonus Eligible",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "over_S2",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "INTERVENTION_REQUIRED",
+          "ROSK-SJA": "INTERVENTION_REQUIRED",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "name": "run_cutoff",
-        "answer": [
-          "ANNA-BAY: Remediation Required",
-          "BALT-CEN: Remediation Required",
-          "COLU-COR: Remediation Required",
-          "FRED-VAL: Remediation Required",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Remediation Required",
-          "SALI-SHR: Remediation Required"
-        ]
+        "name": "over_S3",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "INTERVENTION_REQUIRED",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "name": "ofs_S1_hosp_only",
-        "answer": [
-          "ANNA-BAY: Standard Network Tier",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Remediation Required",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "cutoff",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "STANDARD_MONITORING",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "INTERVENTION_REQUIRED",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "name": "ofs_S2_uncensored",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "cutoff_pool_all",
+        "answer": {
+          "KOBE-HOV": "STANDARD_MONITORING",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "STANDARD_MONITORING",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "INTERVENTION_REQUIRED",
+          "ESBJ-VES": "STANDARD_MONITORING"
+        }
       },
       {
-        "name": "ofs_S3_early_support",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Star Bonus Eligible",
-          "COLU-COR: Star Bonus Eligible",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Star Bonus Eligible",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "generous",
+        "answer": {
+          "KOBE-HOV": "STANDARD_MONITORING",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "STANDARD_MONITORING",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "INTERVENTION_REQUIRED",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
+      },
+      {
+        "name": "hedge",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "STANDARD_MONITORING",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "INTERVENTION_REQUIRED",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       }
     ],
     "perturbations": [
       {
-        "input": "C1_-5",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "threshold_155",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "input": "C1_+5",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "threshold_165",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "input": "C2_-10",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "s1_scale_095",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "input": "C2_+10",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "s1_scale_105",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "input": "C3_-10",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "s2_scale_095",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       },
       {
-        "input": "C3_+10",
-        "answer": [
-          "ANNA-BAY: Star Bonus Eligible",
-          "BALT-CEN: Standard Network Tier",
-          "COLU-COR: Standard Network Tier",
-          "FRED-VAL: Star Bonus Eligible",
-          "HAGE-WST: Remediation Required",
-          "ROCK-MET: Standard Network Tier",
-          "SALI-SHR: Star Bonus Eligible"
-        ]
+        "name": "s2_scale_105",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
+      },
+      {
+        "name": "s3_scale_095",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
+      },
+      {
+        "name": "s3_scale_105",
+        "answer": {
+          "KOBE-HOV": "INTERVENTION_REQUIRED",
+          "AARH-MID": "INTERVENTION_REQUIRED",
+          "ODEN-SYD": "INTERVENTION_REQUIRED",
+          "AALB-NOR": "STANDARD_MONITORING",
+          "ROSK-SJA": "STANDARD_MONITORING",
+          "ESBJ-VES": "INTERVENTION_REQUIRED"
+        }
       }
-    ]
+    ],
+    "min_margin": 11.962,
+    "cart_flips": 0,
+    "cart_n": 3136,
+    "cart_min_margin": 4.95
   },
   "factorial": {
-    "golden_answer": [
-      "ANNA-BAY: Star Bonus Eligible",
-      "BALT-CEN: Standard Network Tier",
-      "COLU-COR: Standard Network Tier",
-      "FRED-VAL: Star Bonus Eligible",
-      "HAGE-WST: Remediation Required",
-      "ROCK-MET: Standard Network Tier",
-      "SALI-SHR: Star Bonus Eligible"
-    ],
+    "golden_answer": {
+      "KOBE-HOV": "INTERVENTION_REQUIRED",
+      "AARH-MID": "INTERVENTION_REQUIRED",
+      "ODEN-SYD": "INTERVENTION_REQUIRED",
+      "AALB-NOR": "STANDARD_MONITORING",
+      "ROSK-SJA": "STANDARD_MONITORING",
+      "ESBJ-VES": "INTERVENTION_REQUIRED"
+    },
     "reflex_route": {
-      "answer": [
-        "ANNA-BAY: Remediation Required",
-        "BALT-CEN: Star Bonus Eligible",
-        "COLU-COR: Remediation Required",
-        "FRED-VAL: Remediation Required",
-        "HAGE-WST: Remediation Required",
-        "ROCK-MET: Star Bonus Eligible",
-        "SALI-SHR: Standard Network Tier"
-      ]
+      "answer": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "STANDARD_MONITORING",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "INTERVENTION_REQUIRED",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      }
     },
     "judgments": [
       {
         "id": "S1",
-        "name": "Daily patient pill stock-flow replay across EHR titrations and inpatient ward pauses",
         "kind": "stump",
+        "step": "step1",
+        "name": "nonlinear cumulative refill-cycle toxicity response across cycles 1-6 (repeated_exposure_response)",
         "precedent": [
-          "L22",
-          "N03",
-          "N13"
+          "L21",
+          "L11",
+          "L25"
         ],
         "dropped": {
-          "answer": [
-            "ANNA-BAY: Remediation Required",
-            "BALT-CEN: Standard Network Tier",
-            "COLU-COR: Remediation Required",
-            "FRED-VAL: Star Bonus Eligible",
-            "HAGE-WST: Remediation Required",
-            "ROCK-MET: Standard Network Tier",
-            "SALI-SHR: Star Bonus Eligible"
-          ],
+          "answer": {
+            "KOBE-HOV": "INTERVENTION_REQUIRED",
+            "AARH-MID": "INTERVENTION_REQUIRED",
+            "ODEN-SYD": "INTERVENTION_REQUIRED",
+            "AALB-NOR": "STANDARD_MONITORING",
+            "ROSK-SJA": "INTERVENTION_REQUIRED",
+            "ESBJ-VES": "INTERVENTION_REQUIRED"
+          },
           "results_moved": [
-            "R2",
-            "R5",
-            "R6",
-            "R7",
-            "R8"
+            "R2"
           ]
         },
         "alone": {
-          "answer": [
-            "ANNA-BAY: Standard Network Tier",
-            "BALT-CEN: Star Bonus Eligible",
-            "COLU-COR: Standard Network Tier",
-            "FRED-VAL: Standard Network Tier",
-            "HAGE-WST: Remediation Required",
-            "ROCK-MET: Star Bonus Eligible",
-            "SALI-SHR: Star Bonus Eligible"
-          ],
+          "answer": {
+            "KOBE-HOV": "INTERVENTION_REQUIRED",
+            "AARH-MID": "INTERVENTION_REQUIRED",
+            "ODEN-SYD": "STANDARD_MONITORING",
+            "AALB-NOR": "STANDARD_MONITORING",
+            "ROSK-SJA": "INTERVENTION_REQUIRED",
+            "ESBJ-VES": "STANDARD_MONITORING"
+          },
           "results_rescued": [
             "R2"
           ]
@@ -1196,41 +1202,36 @@
       },
       {
         "id": "S2",
-        "name": "Right-censored 180-day post-gap re-initiation survival recovery model",
         "kind": "stump",
+        "step": "step2",
+        "name": "fixed-count clinical pharmacist outreach capacity divided by 2027 enrollment (fixed_count_effect_rescaled)",
         "precedent": [
-          "L46",
-          "N18",
-          "N03"
+          "L14",
+          "L06",
+          "L17"
         ],
         "dropped": {
-          "answer": [
-            "ANNA-BAY: Star Bonus Eligible",
-            "BALT-CEN: Remediation Required",
-            "COLU-COR: Standard Network Tier",
-            "FRED-VAL: Standard Network Tier",
-            "HAGE-WST: Standard Network Tier",
-            "ROCK-MET: Standard Network Tier",
-            "SALI-SHR: Star Bonus Eligible"
-          ],
+          "answer": {
+            "KOBE-HOV": "INTERVENTION_REQUIRED",
+            "AARH-MID": "INTERVENTION_REQUIRED",
+            "ODEN-SYD": "STANDARD_MONITORING",
+            "AALB-NOR": "INTERVENTION_REQUIRED",
+            "ROSK-SJA": "STANDARD_MONITORING",
+            "ESBJ-VES": "INTERVENTION_REQUIRED"
+          },
           "results_moved": [
-            "R3",
-            "R5",
-            "R6",
-            "R7",
-            "R8"
+            "R3"
           ]
         },
         "alone": {
-          "answer": [
-            "ANNA-BAY: Remediation Required",
-            "BALT-CEN: Star Bonus Eligible",
-            "COLU-COR: Standard Network Tier",
-            "FRED-VAL: Standard Network Tier",
-            "HAGE-WST: Remediation Required",
-            "ROCK-MET: Star Bonus Eligible",
-            "SALI-SHR: Standard Network Tier"
-          ],
+          "answer": {
+            "KOBE-HOV": "INTERVENTION_REQUIRED",
+            "AARH-MID": "INTERVENTION_REQUIRED",
+            "ODEN-SYD": "INTERVENTION_REQUIRED",
+            "AALB-NOR": "STANDARD_MONITORING",
+            "ROSK-SJA": "INTERVENTION_REQUIRED",
+            "ESBJ-VES": "STANDARD_MONITORING"
+          },
           "results_rescued": [
             "R3"
           ]
@@ -1238,46 +1239,60 @@
       },
       {
         "id": "S3",
-        "name": "State-dependent auto-refill streak trough-lab decay at consecutive fill 12",
         "kind": "stump",
+        "step": "step3",
+        "name": "annual prescription renewal-anniversary staggered biosimilar exposure integration (staggered_conversion_at_renewal)",
         "precedent": [
-          "L09",
-          "N32",
-          "L44"
+          "L07",
+          "L23",
+          "L39"
         ],
         "dropped": {
-          "answer": [
-            "ANNA-BAY: Star Bonus Eligible",
-            "BALT-CEN: Star Bonus Eligible",
-            "COLU-COR: Star Bonus Eligible",
-            "FRED-VAL: Star Bonus Eligible",
-            "HAGE-WST: Remediation Required",
-            "ROCK-MET: Star Bonus Eligible",
-            "SALI-SHR: Standard Network Tier"
-          ],
+          "answer": {
+            "KOBE-HOV": "INTERVENTION_REQUIRED",
+            "AARH-MID": "INTERVENTION_REQUIRED",
+            "ODEN-SYD": "INTERVENTION_REQUIRED",
+            "AALB-NOR": "STANDARD_MONITORING",
+            "ROSK-SJA": "STANDARD_MONITORING",
+            "ESBJ-VES": "STANDARD_MONITORING"
+          },
           "results_moved": [
-            "R4",
-            "R5",
-            "R6",
-            "R7",
-            "R8"
+            "R4"
           ]
         },
         "alone": {
-          "answer": [
-            "ANNA-BAY: Remediation Required",
-            "BALT-CEN: Remediation Required",
-            "COLU-COR: Remediation Required",
-            "FRED-VAL: Remediation Required",
-            "HAGE-WST: Remediation Required",
-            "ROCK-MET: Standard Network Tier",
-            "SALI-SHR: Star Bonus Eligible"
-          ],
+          "answer": {
+            "KOBE-HOV": "INTERVENTION_REQUIRED",
+            "AARH-MID": "INTERVENTION_REQUIRED",
+            "ODEN-SYD": "STANDARD_MONITORING",
+            "AALB-NOR": "INTERVENTION_REQUIRED",
+            "ROSK-SJA": "INTERVENTION_REQUIRED",
+            "ESBJ-VES": "INTERVENTION_REQUIRED"
+          },
           "results_rescued": [
             "R4"
           ]
         }
+      },
+      {
+        "id": "R1",
+        "kind": "reflex",
+        "name": "deduplication, Danish slash dates, legacy DK-R1..R6 crosswalk, DRAFT_2026 and distractor exclusion",
+        "precedent": [
+          "R01",
+          "R06"
+        ]
       }
     ]
+  },
+  "v6_rubric": {
+    "recommendation": 15.0,
+    "independent_steps": {
+      "step1": 25.0,
+      "step2": 25.0,
+      "step3": 25.0
+    },
+    "instruction_following": 10.0,
+    "pair_estimate": 10.0
   }
 }

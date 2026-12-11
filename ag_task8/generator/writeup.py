@@ -1,289 +1,176 @@
 #!/usr/bin/env python3
-"""Generate ag_task8/submission.md dynamically from generator/figures.json (Pass 3, zero hardcoded numbers, zero em/en dashes)."""
+"""Emit ag_task8/submission.md strictly from generator/figures.json in 2026-12-07 v6 house style."""
+from __future__ import annotations
+
 import json
 import os
-import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
-sys.path.insert(0, HERE)
-import core  # noqa: E402
-import pack  # noqa: E402
-
 FIGURES_PATH = os.path.join(HERE, "figures.json")
-SUBMISSION_PATH = os.path.join(TASK_DIR, "submission.md")
+SUB_PATH = os.path.join(TASK_DIR, "submission.md")
 
 
-def generate_writeup():
-    with open(FIGURES_PATH, encoding="utf-8") as f:
-        fig = json.load(f)
+def write_submission(figures_path: str | None = None, out_path: str | None = None) -> None:
+    fig = json.load(open(figures_path or FIGURES_PATH, encoding="utf-8"))
+    out_path = out_path or SUB_PATH
 
-    hd = fig["hubs"]
-    g = fig["golden"]
-    b = fig["bands"]
-    cf = fig["conformance"]
-    wm = fig["writeup_metrics"]
-    fl = fig["falsification"]
+    order = fig["ranked_regions"]
+    rg = fig["regions"]
+    ctrl = fig["controls"]
+    fp = fig["fitted_params"]
+    fal = fig["falsification"]
     rt = fig["routes"]
-    lt = fig["lattice"]
+    vr = fig["variants"]
+    cart = fig["cartesian"]
+    int_list = fig["call_intervention"]
+    std_list = fig["call_standard"]
+    letters = "abcdef"
 
-    hub_order = sorted(core.HUBS, key=lambda h: hd[h]["true_persist_pct"], reverse=True)
+    def _fmt_ask(key: str, band_key: str) -> str:
+        lines = []
+        for ch, r in zip(letters, order):
+            rec = rg[r]
+            lo, hi = rec[band_key]
+            lines.append(
+                f"   {ch}. {r} ({rec['region_name']}): {rec[key]:.2f} per 1,000 patient-years "
+                f"(band {lo:.2f} to {hi:.2f})."
+            )
+        return "\n".join(lines)
 
-    def _pct(v):
-        return f"{v:.2f}%"
+    def _fmt_res(key: str, band_key: str) -> str:
+        parts = []
+        for r in order:
+            rec = rg[r]
+            lo, hi = rec[band_key]
+            parts.append(f"`{r}` {rec[key]:.2f} (band {lo:.2f} to {hi:.2f})")
+        return ", ".join(parts[:-1]) + ", and " + parts[-1]
 
-    def _bpct(fid):
-        return f"{b[fid][0]:.2f}% to {b[fid][1]:.2f}%"
+    kobe, aarh, oden = rg["KOBE-HOV"], rg["AARH-MID"], rg["ODEN-SYD"]
+    aalb, rosk, esbj = rg["AALB-NOR"], rg["ROSK-SJA"], rg["ESBJ-VES"]
+    p1, p2, p3 = fp["s1"], fp["s2"], fp["s3"]
+    b1_m = fig["step_bands"]["S1"]["MEAN_6_REGIONS"]
+    b2_m = fig["step_bands"]["S2"]["MEAN_6_REGIONS"]
+    b3_m = fig["step_bands"]["S3"]["MEAN_6_REGIONS"]
 
-    lines = []
-    lines.append("# ag_task8: Chesapeake Specialty Pharmacy Network 2027 Persistence Audit")
-    lines.append("")
-    lines.append("## Final Recommendation")
-    lines.append("")
-    lines.append(
-        f"Under the 2027 Chesapeake Specialty Pharmacy Network Star-Rating audit (Circular CSPN-2027-02, thresholds "
-        f"{wm['hurdle_rem']:.1f}% and {wm['hurdle_star']:.1f}% across {cf['total_patients_4200']:,} initiated chronic "
-        f"specialty patients, {wm['n_patients_min']} to {wm['n_patients_max']} patients per hub), assign **three hubs "
-        f"to Star Bonus Eligible (>= {wm['hurdle_star']:.1f}%)**, **three hubs to the Standard Network Tier "
-        f"({wm['hurdle_rem']:.1f}% to < {wm['hurdle_star']:.1f}%)**, and **one hub to Remediation Required "
-        f"(< {wm['hurdle_rem']:.1f}%)**:"
-    )
-    lines.append("")
-    lines.append(
-        f"- **Star Bonus Eligible (>= {wm['hurdle_star']:.1f}%):** "
-        f"`ANNA-BAY` ({_pct(hd['ANNA-BAY']['true_persist_pct'])}, band {_bpct('A_ANNA_BAY')}), "
-        f"`FRED-VAL` ({_pct(hd['FRED-VAL']['true_persist_pct'])}, band {_bpct('A_FRED_VAL')}), and "
-        f"`SALI-SHR` ({_pct(hd['SALI-SHR']['true_persist_pct'])}, band {_bpct('A_SALI_SHR')}). "
-        f"Star Bonus unweighted group mean: **{_pct(g['A_star_bonus_cohort_mean'])}** "
-        f"(band {_bpct('A_star_bonus_cohort_mean')})."
-    )
-    lines.append(
-        f"- **Standard Network Tier ({wm['hurdle_rem']:.1f}% to < {wm['hurdle_star']:.1f}%):** "
-        f"`COLU-COR` ({_pct(hd['COLU-COR']['true_persist_pct'])}, band {_bpct('A_COLU_COR')}), "
-        f"`ROCK-MET` ({_pct(hd['ROCK-MET']['true_persist_pct'])}, band {_bpct('A_ROCK_MET')}), and "
-        f"`BALT-CEN` ({_pct(hd['BALT-CEN']['true_persist_pct'])}, band {_bpct('A_BALT_CEN')}). "
-        f"Standard unweighted group mean: **{_pct(g['A_standard_cohort_mean'])}** "
-        f"(band {_bpct('A_standard_cohort_mean')})."
-    )
-    lines.append(
-        f"- **Remediation Required (< {wm['hurdle_rem']:.1f}%):** "
-        f"`HAGE-WST` ({_pct(hd['HAGE-WST']['true_persist_pct'])}, band {_bpct('A_HAGE_WST')})."
-    )
-    lines.append(
-        f"- **Full-Network Totals (Patient-Weighted):** Biologically confirmed twelve-month persistence of "
-        f"**{_pct(g['A_network_persistence_pct'])}** (band {_bpct('A_network_persistence_pct')}), representing "
-        f"**{g['A_network_persistent_patients']:,.0f}** persistent patients of {cf['total_patients_4200']:,} "
-        f"(band {b['A_network_persistent_patients'][0]:,.0f} to {b['A_network_persistent_patients'][1]:,.0f})."
-    )
-    lines.append("")
-    lines.append(
-        f"This call explicitly rejects both the raw claims face-value route (raw 60-day claims PDC, zero post-gap recovery, "
-        f"and zero auto-refill non-consumption deduction, which falsely awards Star Bonus to mail-order `ROCK-MET` at "
-        f"{_pct(rt['direct']['members']['ROCK-MET'])} and `BALT-CEN` at {_pct(rt['direct']['members']['BALT-CEN'])} while "
-        f"dropping `ANNA-BAY` to {_pct(rt['direct']['members']['ANNA-BAY'])}, `FRED-VAL` to "
-        f"{_pct(rt['direct']['members']['FRED-VAL'])}, `SALI-SHR` to {_pct(rt['direct']['members']['SALI-SHR'])}, and "
-        f"`COLU-COR` to {_pct(rt['direct']['members']['COLU-COR'])}) and the standard pooled-analytics route (fill-overlap "
-        f"date shifting, pooled network return rate, and flat system lab non-detection deduction, which misclassifies "
-        f"6 of 7 hubs: `ROCK-MET` at {_pct(rt['rigorous']['members']['ROCK-MET'])}, `BALT-CEN` at "
-        f"{_pct(rt['rigorous']['members']['BALT-CEN'])}, `ANNA-BAY` at {_pct(rt['rigorous']['members']['ANNA-BAY'])}, "
-        f"`FRED-VAL` at {_pct(rt['rigorous']['members']['FRED-VAL'])}, `SALI-SHR` at "
-        f"{_pct(rt['rigorous']['members']['SALI-SHR'])}, and `COLU-COR` at {_pct(rt['rigorous']['members']['COLU-COR'])}; "
-        f"composite falsification error {fl['composite_rigorous']:.2f} times vs 1.00 times). All {wm['n_variants']} "
-        f"specification variants ({wm['n_cart_combos']} Cartesian combinations including Cox PH + Breslow, empirical "
-        f"fill-12 rates, and Isotonic Regression) and all {wm['n_perturbations']} independent stream perturbations "
-        f"preserve the exact 7-hub classification with zero straddling bands (minimum threshold margin "
-        f"{fig['min_margin_pp']:.2f} pp on `{fig['min_margin_hub']}`)."
-    )
-    lines.append("")
-    lines.append(
-        "Deliverables produced: `chesapeake_persistence_funnel_2027.csv`, "
-        "`chesapeake_adherence_briefing_2027.pptx`, and `chesapeake_adherence_reconciliation_2027.xlsx`."
-    )
-    lines.append("")
+    int_str = ", ".join(f"`{r}` ({rg[r]['total_nonpersistence_rate']:.2f})" for r in int_list[:-1]) + f", and `{int_list[-1]}` ({rg[int_list[-1]]['total_nonpersistence_rate']:.2f})"
+    std_str = f"`{std_list[0]}` ({rg[std_list[0]]['total_nonpersistence_rate']:.2f}) and `{std_list[1]}` ({rg[std_list[1]]['total_nonpersistence_rate']:.2f})"
 
-    lines.append("## Supplementary Questions")
-    lines.append("")
-    lines.append("### 1. Seven-Hub Twelve-Month Biologically Confirmed Persistence Funnel, Uncertainty Ranges, and Tier Assignments")
-    lines.append("")
-    lines.append("| Hub ID | Hub Name | Patients | Raw Claims PDC (%) | C1 Stock-Flow (%) | C2 Post-Gap Recovery (%) | C3 Auto-Refill Deduct (%) | True 12-Mo Persist (%) | Uncertainty Range (%) | 2027 Star-Rating Tier |")
-    lines.append("|---|---|---:|---:|---:|---:|---:|---:|---|---|")
-    for h in hub_order:
-        r = hd[h]
-        fid = f"A_{h.replace('-', '_')}"
-        lines.append(
-            f"| {h} | {pack.HUB_META[h][0]} | {r['n_patients']} | {r['raw_claims_c1_pct']:.2f}% | "
-            f"{r['c1_stockflow_pct']:.2f}% | +{r['c2_reinit_pct']:.2f}% | -{r['c3_phantom_pct']:.2f}% | "
-            f"**{r['true_persist_pct']:.2f}%** | {b[fid][0]:.2f}% to {b[fid][1]:.2f}% | {r['tier']} |"
-        )
-    lines.append("")
-
-    lines.append("### 2. Star Bonus, Standard Network, and Full-Network Persistence Totals")
-    lines.append("")
-    lines.append(
-        f"- **Star Bonus Group (`ANNA-BAY`, `FRED-VAL`, `SALI-SHR`):** Unweighted mean twelve-month persistence of "
-        f"**{_pct(g['A_star_bonus_cohort_mean'])}** (band {_bpct('A_star_bonus_cohort_mean')})."
-    )
-    lines.append(
-        f"- **Standard Network Group (`COLU-COR`, `ROCK-MET`, `BALT-CEN`):** Unweighted mean twelve-month persistence of "
-        f"**{_pct(g['A_standard_cohort_mean'])}** (band {_bpct('A_standard_cohort_mean')})."
-    )
-    lines.append(
-        f"- **Full-Network Twelve-Month Persistence ({cf['total_patients_4200']:,} patients, patient-weighted):** "
-        f"**{_pct(g['A_network_persistence_pct'])}** (band {_bpct('A_network_persistence_pct')}), totaling "
-        f"**{g['A_network_persistent_patients']:,.0f}** biologically persistent patients "
-        f"(band {b['A_network_persistent_patients'][0]:,.0f} to {b['A_network_persistent_patients'][1]:,.0f})."
-    )
-    lines.append("")
-
-    lines.append("### 3. Three Decisive Clinical Breakouts and Native-Unit 2026 Validation")
-    lines.append("")
-    lines.append(
-        f"- **Annapolis Bay (`ANNA-BAY`) Continuous Stock-Flow Supply Rate (`C1`):** "
-        f"**{_pct(g['C1_annapolis_stockflow_pct'])}** (band {_bpct('C1_annapolis_stockflow_pct')}), lifting continuous supply "
-        f"from {_pct(hd['ANNA-BAY']['raw_claims_c1_pct'])} on raw 60-day claims by replaying daily pill carryovers across "
-        f"chronological EHR dose updates and inpatient ward supply pauses (F1 retail nominal-gap workup trough positivity RMSE "
-        f"{fl['F1_golden_pp']:.2f} pp vs {fl['F1_overlap_pp']:.2f} pp fill-overlap shift and {fl['F1_direct_pp']:.2f} pp raw claims)."
-    )
-    lines.append(
-        f"- **Frederick Valley (`FRED-VAL`) 180-Day Post-Gap Recovery Rate (`C2`):** "
-        f"**{_pct(g['C2_frederick_reinit_pct'])}** (band {_bpct('C2_frederick_reinit_pct')}), modeled via right-censored "
-        f"Weibull survival (`S(t) = exp(-(exp(b0 + b_out*outreach + b_cop*(copay_tier - 1)) * t)^k)`, shape "
-        f"`k = {wm['weibull_shape']:.3f}`, log-rate outreach `beta = +{wm['weibull_outreach']:.3f}` / PH log-HR "
-        f"`+{wm['weibull_ph_outreach']:.3f}`, log-rate copay `beta = {wm['weibull_copay']:.3f}` / PH log-HR "
-        f"`{wm['weibull_ph_copay']:.3f}`) strictly on verified 60-day physical supply interruptions (F2 uncensored "
-        f"180-day follow-up spell recovery RMSE {fl['F2_golden_pp']:.2f} pp vs {fl['F2_pooled_pp']:.2f} pp pooled return and "
-        f"{fl['F2_direct_pp']:.2f} pp permanent-stop)."
-    )
-    lines.append(
-        f"- **Mail-Order (`ROCK-MET`/`BALT-CEN` Mean) Minus Salisbury Shore (`SALI-SHR`) Non-Consumption Spread (`C3`):** "
-        f"**{g['C3_mailorder_phantom_spread_pct']:.2f} pp** (band {b['C3_mailorder_phantom_spread_pct'][0]:.2f} to "
-        f"{b['C3_mailorder_phantom_spread_pct'][1]:.2f} pp), contrasting mean mail-order Fill-12 excess non-consumption of "
-        f"{wm['c3_mailorder_mean']:.2f}% (`BALT-CEN` {_pct(hd['BALT-CEN']['c3_phantom_pct'])}, `ROCK-MET` "
-        f"{_pct(hd['ROCK-MET']['c3_phantom_pct'])}) against community-pickup `SALI-SHR` at "
-        f"{_pct(hd['SALI-SHR']['c3_phantom_pct'])} relative to network manual trough baseline {wm['p_manual_pct']:.2f}% "
-        f"(F3 late-streak `k >= 8` trough RMSE {fl['F3_golden_pp']:.2f} pp vs {fl['F3_flat_pp']:.2f} pp flat lab deduction)."
-    )
-    lines.append("")
-
-    lines.append("## Critical Components")
-    lines.append("")
-    lines.append(
-        f"1. **Annapolis Bay (`ANNA-BAY`) Continuous Stock-Flow Supply Rate (`C1`):** "
-        f"**{_pct(g['C1_annapolis_stockflow_pct'])}** (band {_bpct('C1_annapolis_stockflow_pct')}, reported across "
-        f"`chesapeake_persistence_funnel_2027.csv`, `chesapeake_adherence_briefing_2027.pptx`, and "
-        f"`chesapeake_adherence_reconciliation_2027.xlsx`). Dropping S1 alone lowers `ANNA-BAY` to "
-        f"{_pct(lt['S1']['members']['ANNA-BAY'])} (falsely dropping it out of Star Bonus)."
-    )
-    lines.append(
-        f"2. **Frederick Valley (`FRED-VAL`) 180-Day Post-Gap Recovery Rate (`C2`):** "
-        f"**{_pct(g['C2_frederick_reinit_pct'])}** (band {_bpct('C2_frederick_reinit_pct')}, reported across all three "
-        f"deliverables). Dropping S2 alone lowers `FRED-VAL` to {_pct(lt['S2']['members']['FRED-VAL'])} "
-        f"(falsely dropping it out of Star Bonus)."
-    )
-    lines.append(
-        f"3. **Mail-Order Minus Salisbury Shore Fill-12 Non-Consumption Spread (`C3 Spread`):** "
-        f"**{g['C3_mailorder_phantom_spread_pct']:.2f} pp** (band {b['C3_mailorder_phantom_spread_pct'][0]:.2f} to "
-        f"{b['C3_mailorder_phantom_spread_pct'][1]:.2f} pp, reported across all three deliverables). Dropping S3 alone "
-        f"drops `SALI-SHR` to {_pct(lt['S3']['members']['SALI-SHR'])} (out of Star Bonus) while pushing `ROCK-MET` to "
-        f"{_pct(lt['S3']['members']['ROCK-MET'])} and `BALT-CEN` to {_pct(lt['S3']['members']['BALT-CEN'])}."
-    )
-    lines.append("")
-
-    lines.append("## Step-by-Step Solution")
-    lines.append("")
-    lines.append("### Step 1: Six-Table Conformance and Layer 1 Harmonization")
-    lines.append("")
-    lines.append(
-        "Load and harmonize all six specialty pharmacy datasets using `hub_code_crosswalk.csv`, excluding the three "
-        "unrelated ancillary files (`otc_front_store_sales_2026.csv`, `delivery_courier_mileage_2026.xlsx`, "
-        "`clinic_waiting_room_survey_2026.pdf`):"
-    )
-    lines.append(f"- `pharmacy_dispense_claims_2025_2026.csv` (`D1`): {cf['d1_claims']:,} dispense claims across all {cf['total_patients_4200']:,} initiated patients ({cf['d1_legacy_q1']:,} pre-April legacy `MD-` branch codes resolved; mixed `MM/DD/YYYY` and `YYYY-MM-DD` dates normalized across 60-unit and 120-unit bottles).")
-    lines.append(f"- `ehr_prescribing_titrations_2026.csv` (`D2`): {cf['d2_ehr_encounters']:,} chronologically consistent clinical encounters tracking initiation, `DOSE_DECREASE`, `DOSE_INCREASE`, and `MAINTAIN` daily unit schedules.")
-    lines.append(f"- `inpatient_ed_admissions_2026.csv` (`D3`): {cf['d3_inpatient_stays']:,} `INPATIENT_WARD` stays pausing home pill consumption while hospital pharmacy supplies doses, distinct from {cf['d3_ed_visits']:,} same-day `ED_OBSERVATION` visits (`inpatient_days = 0`, no home-supply pause).")
-    lines.append(f"- `post_gap_outreach_register_2026.csv` (`D4a`) & `autorefill_rts_log_2026.json` (`D4b`): {cf['d4a_outreach_alerts']:,} CareNav outreach tickets through `2026-12-31` (comprising {cf['d4a_verified_gap_spells']:,} verified 60-day physical supply gaps and {cf['d4a_false_claims_alerts']:,} false claims alerts excluded after stock-flow replay) plus {cf['d4b_autorefill_patients']:,} patient auto-refill enrollment records.")
-    lines.append(f"- `drug_trough_lab_panels_2026.tsv` (`D5`): {cf['d5_total_labs']:,} clinical trough lab draws ({cf['d5_routine_labs']:,} `ROUTINE_MONITORING` across all 4,200 patients + {cf['d5_gap_workup_labs']:,} `GAP_WORKUP`, therapeutic threshold `>= 10.0 ng/mL`).")
-    lines.append(f"- `ndc_dosing_payer_schedule.xlsx` (`D6`): retain strictly the {cf['d6_active_hubs']} `ACTIVE` hub schedules (excluding {cf['d6_drafts_excluded']} superseded `DRAFT_2026` rows) and the 4 active specialty NDC pack/dosing specifications (`60` units at `2.0` units/day and `120` units at `4.0` units/day).")
-    lines.append("")
-
-    lines.append("### Step 2: Patient-Day Pill Stock-Flow Balance Replay (S1 / C1)")
-    lines.append("")
-    lines.append(
-        f"Replay each patient's exact daily pill balance from Fill 1 through `2026-12-31` across `D1` dispense fills, "
-        f"`D2` chronological EHR daily-dose records, `D3` `INPATIENT_WARD` stay dates (ignoring `ED_OBSERVATION`), and `D6` "
-        f"NDC pack dosing (`60` units at `2.0` units/day or `120` units at `4.0` units/day = `30` nominal days). Counting "
-        f"initiated patients whose physical zero-pill gap stays under 60 consecutive days lifts `ANNA-BAY` from "
-        f"{_pct(hd['ANNA-BAY']['raw_claims_c1_pct'])} on raw claims to **`C1` = {_pct(g['C1_annapolis_stockflow_pct'])}** "
-        f"(band {_bpct('C1_annapolis_stockflow_pct')}). On F1 (`GAP_WORKUP` non-auto-ship trough draws on nominal claims-gap "
-        f"patients), exact stock-flow replay achieves RMSE **{fl['F1_golden_pp']:.2f} pp** vs {fl['F1_overlap_pp']:.2f} pp "
-        f"(fill-overlap date shifting), {fl['F1_ofs_pp']:.2f} pp (hospital pauses only without EHR titrations, leaving "
-        f"`ANNA-BAY` at {_pct(rt['ofs_s1']['members']['ANNA-BAY'])}), and {fl['F1_direct_pp']:.2f} pp (raw claims)."
-    )
-    lines.append("")
-
-    lines.append("### Step 3: Right-Censored 180-Day Post-Gap Re-Initiation Survival Model (S2 / C2)")
-    lines.append("")
-    lines.append(
-        f"Filter `D4a` strictly to the {cf['d4a_verified_gap_spells']:,} verified physical 60-day supply gaps from Step 2 "
-        f"(excluding the {cf['d4a_false_claims_alerts']:,} false claims alerts where stock-flow remained continuous), "
-        f"derive each spell's available follow-up `min(180, (2026-12-31 - alert_date))` and observed duration directly from "
-        f"`alert_date` and `reinitiation_date`, and fit a right-censored Weibull survival model "
-        f"`S(t) = exp(-(exp(b0 + b_out*outreach + b_cop*(copay_tier - 1)) * t)^k)` across `D6` hub copay tiers (`Tier 1..3`) "
-        f"and nurse-navigator outreach (`YES`/`NO`), recovering log-rate / negative-AFT parameters baseline "
-        f"`{wm['weibull_b0']:.3f}`, outreach lift `+{wm['weibull_outreach']:.3f}`, copay penalty `{wm['weibull_copay']:.3f}`, "
-        f"and shape `k = {wm['weibull_shape']:.3f}` (equivalent PH log-hazard parameters `k * beta`: baseline "
-        f"`{wm['weibull_ph_b0']:.3f}`, outreach `+{wm['weibull_ph_outreach']:.3f}`, copay `{wm['weibull_ph_copay']:.3f}`). "
-        f"Evaluating full 180-day recovery yields `FRED-VAL` **`C2` = {_pct(g['C2_frederick_reinit_pct'])}** "
-        f"(band {_bpct('C2_frederick_reinit_pct')}). On F2 (uncensored spells with full 180-day follow-up), right-censored "
-        f"survival achieves RMSE **{fl['F2_golden_pp']:.2f} pp** vs {fl['F2_pooled_pp']:.2f} pp (pooled network return), "
-        f"{fl['F2_ofs_pp']:.2f} pp (uncensored hub return ignoring late-year right-censoring, leaving `FRED-VAL` at "
-        f"{_pct(rt['ofs_s2']['members']['FRED-VAL'])}), and {fl['F2_direct_pp']:.2f} pp (permanent-stop)."
-    )
-    lines.append("")
-
-    lines.append("### Step 4: State-Dependent Fill-12 Automated-Refill Non-Consumption (S3 / C3)")
-    lines.append("")
-    lines.append(
-        f"From `ROUTINE_MONITORING` trough labs in `D5` joined to `D4b` auto-refill enrollment, network-wide manual-refill "
-        f"therapeutic trough confirmation holds steady at **{wm['p_manual_pct']:.2f}%** across fill streaks, whereas "
-        f"automated mail-order streaks decay sharply with consecutive fill number `k`. Fitting a per-hub Logistic GLM "
-        f"`logit(P(therapeutic | auto, k)) = b0_h + b1_h * k` and evaluating excess non-consumption at consecutive fill "
-        f"`{wm['target_streak_k']}` (`max(0, 1 - P(therapeutic | auto, 12) / P(therapeutic | manual))`) applied strictly "
-        f"to continuously supplied enrolled auto-refill patients yields deductions of **{_pct(hd['BALT-CEN']['c3_phantom_pct'])}** "
-        f"(`BALT-CEN`, slope `{hd['BALT-CEN']['phantom_b1']:.4f}`) and **{_pct(hd['ROCK-MET']['c3_phantom_pct'])}** "
-        f"(`ROCK-MET`, slope `{hd['ROCK-MET']['phantom_b1']:.4f}`) versus **{_pct(hd['SALI-SHR']['c3_phantom_pct'])}** "
-        f"(`SALI-SHR`), for a mail-order minus Salisbury Shore spread of **`C3 Spread` = {g['C3_mailorder_phantom_spread_pct']:.2f} pp** "
-        f"(band {b['C3_mailorder_phantom_spread_pct'][0]:.2f} to {b['C3_mailorder_phantom_spread_pct'][1]:.2f} pp). On F3 "
-        f"(late-streak `k >= 8` auto-ship trough labs), Logistic GLM streak-decay achieves RMSE **{fl['F3_golden_pp']:.2f} pp** "
-        f"vs {fl['F3_flat_pp']:.2f} pp (flat lab deduction), {fl['F3_ofs_pp']:.2f} pp (raw early-fill hub lab means ignoring "
-        f"Fill-12 support, leaving `ROCK-MET` at {_pct(rt['ofs_s3']['members']['ROCK-MET'])}), and {fl['F3_direct_pp']:.2f} pp "
-        f"(zero deduction)."
-    )
-    lines.append("")
-
-    lines.append(f"### Step 5: Persistence Funnel Assembly, {wm['n_variants']}-Variant Uncertainty Battery, and Stress Testing")
-    lines.append("")
-    lines.append(
-        f"Combining `TruePersist_h = C1_h + C2_h - C3_h` across all seven hubs achieves composite 2026 clinical falsification "
-        f"index **1.00 times** (vs {fl['composite_rigorous']:.2f} times standard pooled shortcuts, {fl['composite_direct']:.2f} times raw claims, "
-        f"and {fl['composite_over']:.2f} times uniform over-correction). Across all {wm['n_variants']} specification variants "
-        f"and all {wm['n_cart_combos']} Cartesian combinations (58-62d cutoffs, 0.95-1.00 carryover, {wm['n_s2_models']} survival "
-        f"models including Weibull, Exponential, Log-Logistic AFT, Log-Normal AFT, Cox PH + Breslow, stratum Kaplan-Meier, "
-        f"hub Kaplan-Meier, and early-cohort logistic, plus {wm['n_s3_models']} parametric and nonparametric binary models "
-        f"including per-hub Logistic, Anchored Logistic at k=0 and k=1, Probit, Complementary Log-Log, Pooled Logistic, "
-        f"`k >= 2` Logistic, C1-only Logistic, Manual Fill-12 Benchmark Logistic, Weighted Bin NLS, Huber Bin NLS, Direct "
-        f"Empirical Fill-12, and Monotone Isotonic Regression) and all {wm['n_perturbations']} independent stream perturbations "
-        f"(`C1 +/-5%`, `C2 +/-10%`, `C3 +/-10%`), **zero hubs flip tiers** and **zero honest bands straddle "
-        f"{wm['hurdle_rem']:.1f}% or {wm['hurdle_star']:.1f}%** (minimum threshold margin {fig['min_margin_pp']:.2f} pp on "
-        f"`{fig['min_margin_hub']}`), confirming that no other Star-Rating classification survives the six-table clinical evidence."
+    combine_str = ", ".join(
+        f"`{r}` {rg[r]['total_nonpersistence_rate']:.2f} per 1,000 patient-years "
+        f"(F1 {rg[r]['s1_adverse_f1']:.2f}, F2 {rg[r]['s2_lapsing_f2']:.2f}, F3 {rg[r]['s3_formulary_f3']:.2f}, "
+        f"{rg[r]['classification']})"
+        for r in order
     )
 
-    text = "\n".join(lines) + "\n"
-    assert "\u2014" not in text and "\u2013" not in text, "Em/en dash detected in submission.md!"
-    with open(SUBMISSION_PATH, "w", encoding="utf-8") as f:
-        f.write(text)
-    print(f"Wrote {SUBMISSION_PATH} ({len(text)} bytes).")
+    body = f"""## Tags
+
+Domain: Pharmacology, Pharmacoepidemiology & Safety (medication adherence & persistence)
+Task type: Medication Adherence & Chronic Therapy Persistence Triage
+Analysis type: Descriptive Distribution
+
+## Final Recommendation
+
+Mandate **Adherence Intervention** (`INTERVENTION_REQUIRED`, inclusive `>= 160` expected discontinuations per 1,000 chronic patient-years under `DRPDN-ADH-2027`) in {int_str}, and retain **Standard Monitoring** (`STANDARD_MONITORING`, `< 160`) in {std_str} for calendar year 2027. Across the three independent clinical channels, estimating the nonlinear jump in adverse discontinuations at consecutive refill cycles 5 and 6 keeps middle-cycle `ROSK-SJA` at `F1 = {rosk['s1_adverse_f1']:.2f}` and lifts aging `KOBE-HOV` to `F1 = {kobe['s1_adverse_f1']:.2f}`, dividing fixed clinical pharmacist outreach capacity by 2027 enrolled panel size lifts expanding `ODEN-SYD` to `F2 = {oden['s2_lapsing_f2']:.2f}`, and integrating renewal-anniversary biosimilar exposure raises `ESBJ-VES` to `F3 = {esbj['s3_formulary_f3']:.2f}` while keeping April-2027 adopter `AALB-NOR` at `F3 = {aalb['s3_formulary_f3']:.2f}`.
+
+## Supplementary Questions
+
+### drpdn_2027_nonpersistence_model.xlsx
+
+Linked seven-tab pharmacovigilance model connecting independent schedules for multi-cycle adverse discontinuations (`F1`), fixed-capacity outreach-adjusted routine lapsing (`F2`), and renewal-anniversary formulary conversion discontinuations (`F3`) into the 2027 regional intervention decision table, threshold comparison chart, {fig['n_step_variants']}-variant sensitivity battery, and historical falsification diagnostics.
+
+### drpdn_2027_regional_interventions.csv
+
+Region-level six-row 2027 intervention classification register carrying each active Danish network's `F1`, `F2`, `F3`, combined non-persistence rate, margin versus 160, and final statutory classification.
+
+### drpdn_2027_safety_board_deck.pptx
+
+Six-slide executive safety briefing opening on the four flagged intervention regions (`{int_list[0]}`, `{int_list[1]}`, `{int_list[2]}`, `{int_list[3]}`) against the 160 line alongside each region's three-channel breakdown, identification diagnostics, and cross-specification robustness audit.
+
+1. **Multi-cycle adverse discontinuation rate `F1` (per 1,000 patient-years) across all six regions (six-region mean {fig['step1_mean']:.2f}, band {b1_m[0]:.2f} to {b1_m[1]:.2f}):**
+{_fmt_ask('s1_adverse_f1', 's1_band')}
+
+2. **Outreach-adjusted routine lapsing rate `F2` (per 1,000 patient-years) across all six regions (six-region mean {fig['step2_mean']:.2f}, band {b2_m[0]:.2f} to {b2_m[1]:.2f}):**
+{_fmt_ask('s2_lapsing_f2', 's2_band')}
+
+3. **Formulary conversion discontinuation rate `F3` (per 1,000 patient-years) across all six regions (six-region mean {fig['step3_mean']:.2f}, band {b3_m[0]:.2f} to {b3_m[1]:.2f}):**
+{_fmt_ask('s3_formulary_f3', 's3_band')}
+
+## Step-by-Step
+
+### Independent step 1: Multi-cycle adverse discontinuation rate (F1)
+
+1. Load `regional_pharmacy_roster_2027.xlsx` (`Regional_Roster_2027`) and `cohort_cycle_mix_plan_2027.xlsx` (`Cohort_Cycle_Mix_2027`), filtering strictly on `status = ACTIVE_2027` to retain the {ctrl['active_regions']} active Danish regions while dropping {ctrl['drafts_dropped_roster']} roster and {ctrl['drafts_dropped_mix']} cycle-mix `DRAFT_2026` rows per `DRPDN_Adherence_Intervention_Standard_2027.pdf` Section 1.1; exclude the three non-clinical support files (`drpdn_depot_courier_audit_2026.pdf`, `pharmacy_packaging_supplies_2026.csv`, and `warehouse_hvac_energy_2026.xlsx`) per Section 1.2.
+2. Load `titration_cycle_adverse_events_2024_2026.csv` ({ctrl['s1_raw_rows']:,} raw rows), drop {ctrl['s1_dups_dropped']:,} exact `cycle_obs_id` replays to keep {ctrl['s1_clean_rows']:,} unique patient-cycle observations, standardize {ctrl['s1_slash_dates']:,} Danish slash (`DD/MM/YYYY`) dates, and map {ctrl['s1_legacy_mapped']:,} pre-2025 legacy regional identifiers via `region_code_crosswalk.csv`.
+3. Fit an additive region plus discrete cycle-indicator (`k = 1..6`) Poisson rate model across all 36 region-by-cycle strata, recovering flat baseline adverse discontinuation through cycles 1 to 4 (`cycle_1 = {p1['cycle_1']:.2f}`, `cycle_4 = {p1['cycle_4']:.2f}` per 1,000 patient-years) followed by a steep threshold rise at cycles 5 and 6 (`cycle_5 = {p1['cycle_5']:.2f}`, `cycle_6 = {p1['cycle_6']:.2f}`). Weighting each region's fitted cycle rates by its approved 2027 cohort cycle mix per Section 2.1 puts middle-cycle `ROSK-SJA` at `F1 = {rosk['s1_adverse_f1']:.2f}` (versus {rt['rigorous']['s1']['ROSK-SJA']:.2f} under a linear-in-cycle regression and {rt['direct']['s1']['ROSK-SJA']:.2f} raw historical average) and aging `KOBE-HOV` ({kobe['mix_2027_c56_pct']:.1f}% in cycles 5-6) at `F1 = {kobe['s1_adverse_f1']:.2f}` (versus {rt['rigorous']['s1']['KOBE-HOV']:.2f} linear, {rt['ofs_S1']['s1']['KOBE-HOV']:.2f} binary repeated-cycle split, and {rt['direct']['s1']['KOBE-HOV']:.2f} raw average).
+4. Validate chronologically by training on 2024-2025 and scoring held-out 2026 cycle-level adverse rates across cycles 1 to 6: discrete cycle modeling achieves F1 RMSE {fal['f1']['golden']:.2f} versus {fal['f1']['rigorous']:.2f} linear-in-cycle, {fal['f1']['direct']:.2f} raw pooled mean, {fal['f1']['ofs']:.2f} binary split, and {fal['f1']['over']:.2f} uniform cycle-3+ peak assumption.
+
+Result: Multi-cycle adverse discontinuation rate `F1` is {_fmt_res('s1_adverse_f1', 's1_band')} (six-region mean {fig['step1_mean']:.2f}, band {b1_m[0]:.2f} to {b1_m[1]:.2f}).
+
+"""
+
+    def _mm(*vals):
+        return min(vals), max(vals)
+
+    s1_r_lo, s1_r_hi = _mm(vr['V_S1_wls_add_fe']['s1']['ROSK-SJA'], vr['V_S1_pois_log_fe']['s1']['ROSK-SJA'], vr['V_S1_hinge_spline']['s1']['ROSK-SJA'])
+    s1_k_lo, s1_k_hi = _mm(vr['V_S1_wls_add_fe']['s1']['KOBE-HOV'], vr['V_S1_pois_log_fe']['s1']['KOBE-HOV'], vr['V_S1_hinge_spline']['s1']['KOBE-HOV'])
+    s1_eb_r_lo, s1_eb_r_hi = _mm(vr['V_S1_cell_eb300']['s1']['ROSK-SJA'], vr['V_S1_yr2526_only']['s1']['ROSK-SJA'])
+    s1_eb_k_lo, s1_eb_k_hi = _mm(vr['V_S1_cell_eb300']['s1']['KOBE-HOV'], vr['V_S1_yr2526_only']['s1']['KOBE-HOV'])
+    s2_o_lo, s2_o_hi = _mm(vr['V_S2_wls_seas']['s2']['ODEN-SYD'], vr['V_S2_huber_seas']['s2']['ODEN-SYD'], vr['V_S2_pois_mle_noseas']['s2']['ODEN-SYD'])
+    s2_a_lo, s2_a_hi = _mm(vr['V_S2_wls_seas']['s2']['AALB-NOR'], vr['V_S2_huber_seas']['s2']['AALB-NOR'], vr['V_S2_pois_mle_noseas']['s2']['AALB-NOR'])
+    s2_cf_o_lo, s2_cf_o_hi = _mm(vr['V_S2_count_ols']['s2']['ODEN-SYD'], vr['V_S2_first_diff']['s2']['ODEN-SYD'])
+    s2_cf_a_lo, s2_cf_a_hi = _mm(vr['V_S2_count_ols']['s2']['AALB-NOR'], vr['V_S2_first_diff']['s2']['AALB-NOR'])
+    s2_al_o_lo, s2_al_o_hi = _mm(vr['V_S2_actlog_cal']['s2']['ODEN-SYD'], vr['V_S2_joint_actlog_mle']['s2']['ODEN-SYD'])
+    s2_al_a_lo, s2_al_a_hi = _mm(vr['V_S2_actlog_cal']['s2']['AALB-NOR'], vr['V_S2_joint_actlog_mle']['s2']['AALB-NOR'])
+    s2_al_r_lo, s2_al_r_hi = _mm(vr['V_S2_actlog_cal']['s2']['ROSK-SJA'], vr['V_S2_joint_actlog_mle']['s2']['ROSK-SJA'])
+    s3_e_lo, s3_e_hi = _mm(vr['V_S3_wls_cell']['s3']['ESBJ-VES'], vr['V_S3_pois_log']['s3']['ESBJ-VES'], vr['V_S3_did_2way']['s3']['ESBJ-VES'])
+    s3_a_lo, s3_a_hi = _mm(vr['V_S3_wls_cell']['s3']['AALB-NOR'], vr['V_S3_pois_log']['s3']['AALB-NOR'], vr['V_S3_did_2way']['s3']['AALB-NOR'])
+    s3_c_e_lo, s3_c_e_hi = _mm(vr['V_S3_cohort_mo_wls']['s3']['ESBJ-VES'], vr['V_S3_yr2526_only']['s3']['ESBJ-VES'])
+    s3_c_a_lo, s3_c_a_hi = _mm(vr['V_S3_cohort_mo_wls']['s3']['AALB-NOR'], vr['V_S3_yr2526_only']['s3']['AALB-NOR'])
+
+    body_step23 = f"""### Independent step 2: Outreach-adjusted routine lapsing rate (F2)
+
+1. Load `monthly_outreach_lapsing_panel_2024_2026.csv` ({ctrl['s2_raw_rows']:,} raw rows), drop {ctrl['s2_dups_dropped']:,} exact `panel_row_id` replays to keep {ctrl['s2_clean_rows']:,} balanced region-month observations, standardize {ctrl['s2_slash_dates']:,} Danish slash dates, and map {ctrl['s2_legacy_mapped']:,} pre-2025 legacy codes via `region_code_crosswalk.csv`. Load `outreach_staffing_plan_2027.xlsx` (`Outreach_Staffing_2027`), retaining the 6 `ACTIVE_2027` rows while dropping {ctrl['drafts_dropped_staff']} `DRAFT_2026` rows.
+2. Fit a seasonal Poisson maximum-likelihood rate model with regional gross baselines, first-order Fourier monthly seasonality (`season_t = 1 + c*cos(2*pi*m/12) + s*sin(2*pi*m/12)`), and fixed absolute outreach resolution per team-year (`rate_{{r,t}} = alpha_r * season_t - theta * (teams_{{r,t}} / enrolled_k_{{r,t}})`), recovering `theta = {p2['theta_pois_mle']:.2f}` averted lapses per team-year (corroborated by WLS `{p2['theta_wls']:.2f}`, monthly count OLS `{p2['theta_count_ols']:.2f}`, and weekly case closures in `clinical_outreach_activity_log_2026.csv` at `{p2['theta_actlog']:.2f}`).
+3. Evaluate each region at its approved 2027 enrolled panel and team count (`F2_r = alpha_r - theta * (planned_teams_r / planned_enrolled_k_r)`) per Section 2.2: expanding `ODEN-SYD` ({oden['plan_enr_k']:.2f}k enrolled patients on {oden['plan_teams']} team) reaches `F2 = {oden['s2_lapsing_f2']:.2f}` (versus {rt['rigorous']['s2']['ODEN-SYD']:.2f} under a proportional team-count rate model, {rt['ofs_S2']['s2']['ODEN-SYD']:.2f} under a log-proportional team model, and {rt['direct']['s2']['ODEN-SYD']:.2f} carrying 2026 rates forward), while contracting `AALB-NOR` ({aalb['plan_enr_k']:.2f}k on {aalb['plan_teams']} teams) drops to `F2 = {aalb['s2_lapsing_f2']:.2f}` (versus {rt['rigorous']['s2']['AALB-NOR']:.2f} proportional and {rt['over_S2']['s2']['AALB-NOR']:.2f} stripping outreach credit).
+4. Validate chronologically by training on 2024-2025 and predicting 2026 regional annual lapsing rates under observed organic enrollment shifts: fixed-count load-dilution modeling achieves F2 RMSE {fal['f2']['golden']:.2f} versus {fal['f2']['rigorous']:.2f} proportional team-count, {fal['f2']['direct']:.2f} 2025 carry-forward, {fal['f2']['ofs']:.2f} log-proportional team, and {fal['f2']['over']:.2f} zero-outreach gross baseline.
+
+Result: Outreach-adjusted routine lapsing rate `F2` is {_fmt_res('s2_lapsing_f2', 's2_band')} (six-region mean {fig['step2_mean']:.2f}, band {b2_m[0]:.2f} to {b2_m[1]:.2f}).
+
+### Independent step 3: Formulary conversion discontinuation rate (F3)
+
+1. Load `formulary_renewal_discontinuations_2024_2026.csv` ({ctrl['s3_raw_rows']:,} raw rows), drop {ctrl['s3_dups_dropped']:,} exact `formulary_obs_id` replays to keep {ctrl['s3_clean_rows']:,} patient-month observations, standardize {ctrl['s3_slash_dates']:,} Danish slash dates, and map {ctrl['s3_legacy_mapped']:,} pre-2025 legacy codes via `region_code_crosswalk.csv`. Load `formulary_transition_schedule_2027.xlsx` (`Formulary_Transition_2027`), retaining the 6 `ACTIVE_2027` schedules while dropping {ctrl['drafts_dropped_form']} `DRAFT_2026` drafts.
+2. For each historical patient record, determine exact biosimilar conversion status from the region's `transition_effective_date` and the patient's `renewal_anniversary_month` (`1..12`), since existing patients convert strictly on their first annual renewal anniversary on or after the regional policy effective date. Fit an additive Poisson rate model (`rate_{{r,c}} = alpha_r + delta_bio * converted`), recovering steady-state biosimilar excess discontinuation `delta_bio = {p3['delta_pois_add']:.2f}` per 1,000 patient-years (confirmed by cell WLS `{p3['delta_wls_cell']:.2f}`, converted-exposure-weighted within-region DiD `{p3['delta_did_2way']:.2f}`, and aggregate cohort-share monthly WLS `{p3['delta_cohort_wls']:.2f}`).
+3. Integrate each region's exact 2027 monthly biosimilar exposure share across all 12 calendar months per Section 2.3: `ESBJ-VES` (effective `2026-07-01`) moves from {p3['esbj_h2_2026_share_pct']:.1f}% exposure in H2-2026 to {p3['esbj_2027_share_pct']:.1f}% across 2027, lifting `F3` to {esbj['s3_formulary_f3']:.2f} (versus {rt['rigorous']['s3']['ESBJ-VES']:.2f} carrying H2-2026 post-policy run-rates forward and {rt['direct']['s3']['ESBJ-VES']:.2f} full-year 2026 average), while `AALB-NOR` (effective `2027-04-01`) carries {p3['aalb_2027_share_pct']:.1f}% 2027 exposure at `F3 = {aalb['s3_formulary_f3']:.2f}` (versus {rt['over_S3']['s3']['AALB-NOR']:.2f} under an immediate 100% policy-date jump).
+4. Validate chronologically by training on 2024-2025 and predicting 2026 half-year rates across converting regions (`AARH-MID`, `ROSK-SJA`, `ESBJ-VES`): renewal-anniversary exposure integration achieves F3 RMSE {fal['f3']['golden']:.2f} versus {fal['f3']['rigorous']:.2f} H2-2025 carry-forward, {fal['f3']['direct']:.2f} 2025 average, {fal['f3']['ofs']:.2f} unadjusted post-policy step, and {fal['f3']['over']:.2f} instant 100% policy-date conversion.
+
+Result: Formulary conversion discontinuation rate `F3` is {_fmt_res('s3_formulary_f3', 's3_band')} (six-region mean {fig['step3_mean']:.2f}, band {b3_m[0]:.2f} to {b3_m[1]:.2f}).
+
+### Combine
+
+Sum each region's three independent clinical channel rates at full precision per `DRPDN_Adherence_Intervention_Standard_2027.pdf` Section 2 (`Total = F1 + F2 + F3`) and classify against the inclusive `160` discontinuations per 1,000 patient-years threshold: {combine_str}. Six-region unweighted mean equals {fig['network_mean_rate']:.2f} (flagged four-region mean {fig['intervention_mean_rate']:.2f}; standard two-region mean {fig['standard_mean_rate']:.2f}), with minimum clearance from 160 equal to {fig['min_clearance']:.2f} (`ODEN-SYD`). Across all {cart['n_combos']:,} Cartesian combinations of the {fig['n_s1_variants']} Step 1, {fig['n_s2_variants']} Step 2, and {fig['n_s3_variants']} Step 3 blind estimators, {cart['n_flips']} flip any region's classification (minimum Cartesian margin {cart['min_margin']:.2f}).
+
+## Alternative Answers / Paths
+
+Valid routes:
+- Step 1 exposure-weighted additive cycle-factor WLS, log-link Poisson GLM, and piecewise hinge spline with knots at cycles 3 and 4: place `ROSK-SJA` at {s1_r_lo:.2f} to {s1_r_hi:.2f} and `KOBE-HOV` at {s1_k_lo:.2f} to {s1_k_hi:.2f}, keeping all six classifications unchanged.
+- Step 1 empirical-Bayes cell shrinkage and 2025-2026 sub-window cycle Poisson fits: place `ROSK-SJA` at {s1_eb_r_lo:.2f} to {s1_eb_r_hi:.2f} and `KOBE-HOV` at {s1_eb_k_lo:.2f} to {s1_eb_k_hi:.2f}, keeping all six classifications unchanged.
+- Step 2 exposure-weighted WLS, Huber-robust regression, and unseasonal Poisson MLE on `teams / enrolled_k`: place `ODEN-SYD` at {s2_o_lo:.2f} to {s2_o_hi:.2f} and `AALB-NOR` at {s2_a_lo:.2f} to {s2_a_hi:.2f}, keeping all six classifications unchanged.
+- Step 2 direct monthly count OLS, annual first-difference regression, direct activity-log calibration (`theta = {p2['theta_actlog']:.2f}`), and joint panel plus activity-log Poisson MLE (`theta = {p2['theta_joint_actlog']:.2f}`): place `ODEN-SYD` at {min(s2_cf_o_lo, s2_al_o_lo):.2f} to {max(s2_cf_o_hi, s2_al_o_hi):.2f}, `AALB-NOR` at {min(s2_cf_a_lo, s2_al_a_lo):.2f} to {max(s2_cf_a_hi, s2_al_a_hi):.2f}, and `ROSK-SJA` at {s2_al_r_lo:.2f} to {s2_al_r_hi:.2f}, keeping all six classifications unchanged.
+- Step 3 cell WLS, log-link Poisson GLM, and converted-exposure-weighted within-region difference-in-differences on renewal-converted patient exposure: place `ESBJ-VES` at {s3_e_lo:.2f} to {s3_e_hi:.2f} and `AALB-NOR` at {s3_a_lo:.2f} to {s3_a_hi:.2f}, keeping all six classifications unchanged.
+- Step 3 aggregate region-month theoretical cohort-share WLS and 2025-2026 sub-window Poisson estimation: place `ESBJ-VES` at {s3_c_e_lo:.2f} to {s3_c_e_hi:.2f} and `AALB-NOR` at {s3_c_a_lo:.2f} to {s3_c_a_hi:.2f}, filing identical intervention designations across all {cart['n_combos']:,} Cartesian combinations.
+
+Tempting wrong approaches:
+- Standard rigorous surveillance workflow using linear-in-cycle WLS (Step 1), proportional team-count rate regression ignoring 2027 enrollment dilution (Step 2), and H2-2026 post-policy run-rates ignoring staggered renewal exposure (Step 3): wrongly flags `ROSK-SJA` ({rt['rigorous']['tot']['ROSK-SJA']:.2f}) while wrongly clearing `ODEN-SYD` ({rt['rigorous']['tot']['ODEN-SYD']:.2f}), ruled out by composite out-of-time falsification F1-F3 ({fal['composite']['rigorous']:.2f}x versus 1.00x golden; `F1` {fal['f1']['rigorous']:.2f} vs {fal['f1']['golden']:.2f}, `F2` {fal['f2']['rigorous']:.2f} vs {fal['f2']['golden']:.2f}, `F3` {fal['f3']['rigorous']:.2f} vs {fal['f3']['golden']:.2f}).
+- Over-simplified uniform corrections applying peak cycle-6 hazard to all cycles 3-6 (Step 1), stripping clinical outreach protection entirely (Step 2), and assuming immediate 100% biosimilar conversion on policy effective date (Step 3): wrongly flag `ROSK-SJA` ({rt['over_S1']['tot']['ROSK-SJA']:.2f} under Step 1 over-correction) and `AALB-NOR` ({rt['over_S2']['tot']['AALB-NOR']:.2f} under Step 2 over-correction and {rt['over_S3']['tot']['AALB-NOR']:.2f} under Step 3 over-correction), ruled out by composite falsification F1-F3 ({fal['composite']['over']:.2f}x versus 1.00x golden).
+"""
+    body = body + body_step23
+
+    assert "\u2014" not in body and "\u2013" not in body, "Em/en dash found in submission.md!"
+    with open(out_path, "w", encoding="utf-8") as f:
+        f.write(body)
+    print(f"Wrote {out_path} ({len(body):,} bytes).")
 
 
 if __name__ == "__main__":
-    generate_writeup()
+    write_submission()

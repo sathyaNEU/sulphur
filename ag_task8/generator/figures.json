@@ -1,2461 +1,3415 @@
 {
   "task": "ag_task8",
-  "seed": 8091,
-  "conformance": {
-    "d1_claims": 62094,
-    "d1_legacy_q1": 33453,
-    "d2_ehr_encounters": 26483,
-    "d3_inpatient_stays": 1017,
-    "d3_ed_visits": 364,
-    "d4a_outreach_alerts": 1609,
-    "d4a_verified_gap_spells": 1095,
-    "d4a_false_claims_alerts": 514,
-    "d4b_autorefill_patients": 4200,
-    "d5_total_labs": 10574,
-    "d5_routine_labs": 9941,
-    "d5_gap_workup_labs": 633,
-    "d6_active_hubs": 7,
-    "d6_drafts_excluded": 4,
-    "total_patients_4200": 4200
-  },
-  "writeup_metrics": {
-    "hurdle_rem": 62.0,
-    "hurdle_star": 76.0,
-    "gap_days": 60,
-    "gap_low_days": 58,
-    "gap_high_days": 62,
-    "horizon_days": 180,
-    "day_365": 365,
-    "target_streak_k": 12,
-    "trough_cutoff_ng_ml": 10.0,
-    "p_manual_pct": 95.63,
-    "n_patients_min": 520,
-    "n_patients_max": 720,
-    "n_patients_total": 4200,
-    "n_hubs": 7,
-    "n_variants": 31,
-    "n_s2_models": 8,
-    "n_s3_models": 13,
-    "n_cart_combos": 520,
-    "n_perturbations": 6,
-    "early_mo_max": 4,
-    "late_streak_min": 8,
-    "pack_units_small": 60,
-    "pack_units_large": 120,
-    "dose_small": 2.0,
-    "dose_large": 4.0,
-    "dose_up_large": 8.0,
-    "weibull_shape": 1.371,
-    "weibull_b0": -6.336,
-    "weibull_outreach": 1.615,
-    "weibull_copay": -0.55,
-    "weibull_ph_b0": -8.687,
-    "weibull_ph_outreach": 2.213,
-    "weibull_ph_copay": -0.754,
-    "c3_mailorder_mean": 26.36,
-    "pert_5": 5,
-    "pert_10": 10,
-    "carryover_low": 0.95,
-    "carryover_high": 1.0
-  },
-  "r1_claims": 62094,
-  "r2_c1_annapolis": 72.24,
-  "r3_c2_frederick": 30.4,
-  "r4_c3_spread": 26.0,
-  "r5_fal_composite": 1.0,
-  "r6_hub_rates": {
-    "BALT-CEN": 67.0,
-    "ANNA-BAY": 91.38,
-    "FRED-VAL": 90.31,
-    "COLU-COR": 71.43,
-    "SALI-SHR": 83.1,
-    "HAGE-WST": 51.48,
-    "ROCK-MET": 69.49
-  },
-  "r7_network_subtotals": {
-    "star_bonus_cohort_mean": 88.26,
-    "standard_cohort_mean": 69.31,
-    "network_persistence_pct": 74.63,
-    "network_persistent_patients": 3134.0
-  },
-  "r8_tier_call": [
-    "ANNA-BAY: Star Bonus Eligible",
-    "BALT-CEN: Standard Network Tier",
-    "COLU-COR: Standard Network Tier",
-    "FRED-VAL: Star Bonus Eligible",
-    "HAGE-WST: Remediation Required",
-    "ROCK-MET: Standard Network Tier",
-    "SALI-SHR: Star Bonus Eligible"
+  "architecture": "v2",
+  "organization": "Danish Regional Pharmacovigilance and Dispensing Network",
+  "as_of": "2026-12-31",
+  "line_rate": 160,
+  "rate_basis_py": 1000,
+  "n_cycles": 6,
+  "n_months_year": 12,
+  "ranked_regions": [
+    "AARH-MID",
+    "KOBE-HOV",
+    "ESBJ-VES",
+    "ODEN-SYD",
+    "ROSK-SJA",
+    "AALB-NOR"
   ],
-  "parameters": {
-    "s2_weibull": {
-      "model": "weibull",
-      "beta": [
-        -6.3360356267089,
-        1.61450907072761,
-        -0.5501351199871771
+  "call_tiers": {
+    "KOBE-HOV": "INTERVENTION_REQUIRED",
+    "AARH-MID": "INTERVENTION_REQUIRED",
+    "ODEN-SYD": "INTERVENTION_REQUIRED",
+    "AALB-NOR": "STANDARD_MONITORING",
+    "ROSK-SJA": "STANDARD_MONITORING",
+    "ESBJ-VES": "INTERVENTION_REQUIRED"
+  },
+  "call_summary": "INT:AARH-MID,ESBJ-VES,KOBE-HOV,ODEN-SYD|STD:AALB-NOR,ROSK-SJA",
+  "call_intervention": [
+    "AARH-MID",
+    "KOBE-HOV",
+    "ESBJ-VES",
+    "ODEN-SYD"
+  ],
+  "call_standard": [
+    "ROSK-SJA",
+    "AALB-NOR"
+  ],
+  "dedup_neutral_tiers": {
+    "KOBE-HOV": "INTERVENTION_REQUIRED",
+    "AARH-MID": "INTERVENTION_REQUIRED",
+    "ODEN-SYD": "INTERVENTION_REQUIRED",
+    "AALB-NOR": "STANDARD_MONITORING",
+    "ROSK-SJA": "STANDARD_MONITORING",
+    "ESBJ-VES": "INTERVENTION_REQUIRED"
+  },
+  "regions": {
+    "AARH-MID": {
+      "rank": 1,
+      "roster_id": "DRP-2027-02",
+      "region_code": "AARH-MID",
+      "region_name": "Aarhus Central Jutland Region",
+      "hub_city": "Aarhus",
+      "pharmacies": 54,
+      "mix_2027": [
+        0.1,
+        0.12,
+        0.16,
+        0.2,
+        0.22,
+        0.2
       ],
-      "shape": 1.370979195151682
+      "mix_2027_c56_pct": 42.0,
+      "s1_alpha_offset": 6.2004,
+      "plan_enr_k": 6.2,
+      "plan_teams": 1,
+      "s2_alpha_base": 89.742,
+      "policy_date": "2025-07-01",
+      "share_2027": 1.0,
+      "share_2027_pct": 100.0,
+      "s3_alpha_leg": 28.4185,
+      "s1_adverse_f1": 86.4408,
+      "s1_band": [
+        77.594,
+        92.73
+      ],
+      "s2_lapsing_f2": 70.5068,
+      "s2_band": [
+        66.939,
+        73.069
+      ],
+      "s3_formulary_f3": 91.018,
+      "s3_band": [
+        79.645,
+        98.766
+      ],
+      "total_nonpersistence_rate": 247.9656,
+      "margin_vs_160": 87.9656,
+      "classification": "INTERVENTION_REQUIRED",
+      "hist_direct_s1": 78.1386,
+      "hist_rigorous_s1": 88.0733,
+      "hist_ofs_s1": 80.0998,
+      "hist_over_s1": 153.7007,
+      "hist_direct_s2": 64.0424,
+      "hist_rigorous_s2": 67.9228,
+      "hist_ofs_s2": 68.0799,
+      "hist_over_s2": 89.742,
+      "hist_direct_s3": 79.0554,
+      "hist_rigorous_s3": 85.5872,
+      "hist_ofs_s3": 92.0105,
+      "hist_over_s3": 92.0105
     },
-    "s3_p_manual": 0.9563218390804598,
-    "s3_hubs": {
-      "BALT-CEN": {
-        "model": "logit_k",
-        "b": [
-          3.103515767878616,
-          -0.23661995944561626
-        ],
-        "beta": 0.23661995944561626,
-        "phantom_365": 0.4085275092411905
+    "KOBE-HOV": {
+      "rank": 2,
+      "roster_id": "DRP-2027-04",
+      "region_code": "KOBE-HOV",
+      "region_name": "Copenhagen Capital Region",
+      "hub_city": "Copenhagen",
+      "pharmacies": 68,
+      "mix_2027": [
+        0.02,
+        0.03,
+        0.05,
+        0.08,
+        0.34,
+        0.48
+      ],
+      "mix_2027_c56_pct": 82.0,
+      "s1_alpha_offset": 0.0,
+      "plan_enr_k": 5.6,
+      "plan_teams": 2,
+      "s2_alpha_base": 76.1897,
+      "policy_date": "NONE_SCHEDULED",
+      "share_2027": 0.0,
+      "share_2027_pct": 0.0,
+      "s3_alpha_leg": 23.1628,
+      "s1_adverse_f1": 139.6279,
+      "s1_band": [
+        133.532,
+        149.174
+      ],
+      "s2_lapsing_f2": 33.5975,
+      "s2_band": [
+        31.373,
+        36.316
+      ],
+      "s3_formulary_f3": 23.1628,
+      "s3_band": [
+        20.076,
+        26.725
+      ],
+      "total_nonpersistence_rate": 196.3881,
+      "margin_vs_160": 36.3881,
+      "classification": "INTERVENTION_REQUIRED",
+      "hist_direct_s1": 22.9131,
+      "hist_rigorous_s1": 118.2494,
+      "hist_ofs_s1": 36.1055,
+      "hist_over_s1": 182.9471,
+      "hist_direct_s2": 46.2893,
+      "hist_rigorous_s2": 36.909,
+      "hist_ofs_s2": 35.6589,
+      "hist_over_s2": 76.1897,
+      "hist_direct_s3": 26.307,
+      "hist_rigorous_s3": 26.1216,
+      "hist_ofs_s3": 23.1628,
+      "hist_over_s3": 23.1628
+    },
+    "ESBJ-VES": {
+      "rank": 3,
+      "roster_id": "DRP-2027-03",
+      "region_code": "ESBJ-VES",
+      "region_name": "Esbjerg West Coast Region",
+      "hub_city": "Esbjerg",
+      "pharmacies": 39,
+      "mix_2027": [
+        0.16,
+        0.16,
+        0.18,
+        0.18,
+        0.16,
+        0.16
+      ],
+      "mix_2027_c56_pct": 32.0,
+      "s1_alpha_offset": -4.2614,
+      "plan_enr_k": 6.0,
+      "plan_teams": 2,
+      "s2_alpha_base": 83.7927,
+      "policy_date": "2026-07-01",
+      "share_2027": 0.895833,
+      "share_2027_pct": 89.6,
+      "s3_alpha_leg": 22.0212,
+      "s1_adverse_f1": 62.511,
+      "s1_band": [
+        59.13,
+        68.905
+      ],
+      "s2_lapsing_f2": 44.0399,
+      "s2_band": [
+        41.045,
+        47.159
+      ],
+      "s3_formulary_f3": 78.0999,
+      "s3_band": [
+        66.969,
+        83.155
+      ],
+      "total_nonpersistence_rate": 184.6508,
+      "margin_vs_160": 24.6508,
+      "classification": "INTERVENTION_REQUIRED",
+      "hist_direct_s1": 62.3786,
+      "hist_rigorous_s1": 67.2324,
+      "hist_ofs_s1": 63.2471,
+      "hist_over_s1": 136.4969,
+      "hist_direct_s2": 50.4738,
+      "hist_rigorous_s2": 48.1807,
+      "hist_ofs_s2": 45.8187,
+      "hist_over_s2": 83.7927,
+      "hist_direct_s3": 36.7938,
+      "hist_rigorous_s3": 46.2163,
+      "hist_ofs_s3": 46.2163,
+      "hist_over_s3": 84.4697
+    },
+    "ODEN-SYD": {
+      "rank": 4,
+      "roster_id": "DRP-2027-05",
+      "region_code": "ODEN-SYD",
+      "region_name": "Odense Southern Denmark Region",
+      "hub_city": "Odense",
+      "pharmacies": 48,
+      "mix_2027": [
+        0.18,
+        0.18,
+        0.2,
+        0.18,
+        0.14,
+        0.12
+      ],
+      "mix_2027_c56_pct": 26.0,
+      "s1_alpha_offset": 1.4979,
+      "plan_enr_k": 10.5,
+      "plan_teams": 1,
+      "s2_alpha_base": 102.5706,
+      "policy_date": "NONE_SCHEDULED",
+      "share_2027": 0.0,
+      "share_2027_pct": 0.0,
+      "s3_alpha_leg": 21.4425,
+      "s1_adverse_f1": 59.307,
+      "s1_band": [
+        55.03,
+        65.564
+      ],
+      "s2_lapsing_f2": 91.2127,
+      "s2_band": [
+        86.867,
+        100.598
+      ],
+      "s3_formulary_f3": 21.4425,
+      "s3_band": [
+        18.552,
+        23.329
+      ],
+      "total_nonpersistence_rate": 171.9622,
+      "margin_vs_160": 11.9622,
+      "classification": "INTERVENTION_REQUIRED",
+      "hist_direct_s1": 55.0523,
+      "hist_rigorous_s1": 59.7973,
+      "hist_ofs_s1": 55.8892,
+      "hist_over_s1": 129.6154,
+      "hist_direct_s2": 45.6477,
+      "hist_rigorous_s2": 52.8575,
+      "hist_ofs_s2": 51.4672,
+      "hist_over_s2": 102.5706,
+      "hist_direct_s3": 24.2293,
+      "hist_rigorous_s3": 19.5397,
+      "hist_ofs_s3": 21.4425,
+      "hist_over_s3": 21.4425
+    },
+    "ROSK-SJA": {
+      "rank": 5,
+      "roster_id": "DRP-2027-06",
+      "region_code": "ROSK-SJA",
+      "region_name": "Roskilde Zealand Region",
+      "hub_city": "Roskilde",
+      "pharmacies": 44,
+      "mix_2027": [
+        0.04,
+        0.06,
+        0.38,
+        0.44,
+        0.05,
+        0.03
+      ],
+      "mix_2027_c56_pct": 8.0,
+      "s1_alpha_offset": -1.1363,
+      "plan_enr_k": 5.0,
+      "plan_teams": 2,
+      "s2_alpha_base": 83.0316,
+      "policy_date": "2025-01-01",
+      "share_2027": 1.0,
+      "share_2027_pct": 100.0,
+      "s3_alpha_leg": 13.5337,
+      "s1_adverse_f1": 34.7778,
+      "s1_band": [
+        30.193,
+        38.303
+      ],
+      "s2_lapsing_f2": 35.3283,
+      "s2_band": [
+        32.08,
+        38.251
+      ],
+      "s3_formulary_f3": 76.1333,
+      "s3_band": [
+        65.629,
+        83.151
+      ],
+      "total_nonpersistence_rate": 146.2394,
+      "margin_vs_160": -13.7606,
+      "classification": "STANDARD_MONITORING",
+      "hist_direct_s1": 67.5056,
+      "hist_rigorous_s1": 63.7775,
+      "hist_ofs_s1": 71.6374,
+      "hist_over_s1": 174.3453,
+      "hist_direct_s2": 51.6466,
+      "hist_rigorous_s2": 43.2635,
+      "hist_ofs_s2": 40.7862,
+      "hist_over_s2": 83.0316,
+      "hist_direct_s3": 77.2336,
+      "hist_rigorous_s3": 82.2811,
+      "hist_ofs_s3": 75.6778,
+      "hist_over_s3": 75.6778
+    },
+    "AALB-NOR": {
+      "rank": 6,
+      "roster_id": "DRP-2027-01",
+      "region_code": "AALB-NOR",
+      "region_name": "Aalborg North Jutland Region",
+      "hub_city": "Aalborg",
+      "pharmacies": 41,
+      "mix_2027": [
+        0.22,
+        0.24,
+        0.24,
+        0.16,
+        0.08,
+        0.06
+      ],
+      "mix_2027_c56_pct": 14.0,
+      "s1_alpha_offset": -3.4092,
+      "plan_enr_k": 4.0,
+      "plan_teams": 2,
+      "s2_alpha_base": 113.4895,
+      "policy_date": "2027-04-01",
+      "share_2027": 0.3125,
+      "share_2027_pct": 31.2,
+      "s3_alpha_leg": 23.2376,
+      "s1_adverse_f1": 37.5375,
+      "s1_band": [
+        33.033,
+        44.541
+      ],
+      "s2_lapsing_f2": 53.8604,
+      "s2_band": [
+        45.231,
+        57.156
+      ],
+      "s3_formulary_f3": 42.8,
+      "s3_band": [
+        37.258,
+        45.603
+      ],
+      "total_nonpersistence_rate": 134.1979,
+      "margin_vs_160": -25.8021,
+      "classification": "STANDARD_MONITORING",
+      "hist_direct_s1": 42.841,
+      "hist_rigorous_s1": 39.4193,
+      "hist_ofs_s1": 43.4159,
+      "hist_over_s1": 112.4116,
+      "hist_direct_s2": 100.2565,
+      "hist_rigorous_s2": 87.8855,
+      "hist_ofs_s2": 76.5516,
+      "hist_over_s2": 113.4895,
+      "hist_direct_s3": 23.9994,
+      "hist_rigorous_s3": 27.3728,
+      "hist_ofs_s3": 35.4106,
+      "hist_over_s3": 85.8371
+    }
+  },
+  "step1_theta_k": [
+    20.0533,
+    19.4722,
+    22.2183,
+    30.4561,
+    127.1821,
+    191.3611
+  ],
+  "step1_f1": {
+    "KOBE-HOV": 139.63,
+    "AARH-MID": 86.44,
+    "ODEN-SYD": 59.31,
+    "AALB-NOR": 37.54,
+    "ROSK-SJA": 34.78,
+    "ESBJ-VES": 62.51
+  },
+  "step1_mean": 70.03,
+  "step1_key_rate": {
+    "ROSK-SJA": 34.78,
+    "KOBE-HOV": 139.63
+  },
+  "step2_f2": {
+    "KOBE-HOV": 33.6,
+    "AARH-MID": 70.51,
+    "ODEN-SYD": 91.21,
+    "AALB-NOR": 53.86,
+    "ROSK-SJA": 35.33,
+    "ESBJ-VES": 44.04
+  },
+  "step2_mean": 54.76,
+  "step2_key_rate": {
+    "ODEN-SYD": 91.21,
+    "AALB-NOR": 53.86
+  },
+  "step3_f3": {
+    "KOBE-HOV": 23.16,
+    "AARH-MID": 91.02,
+    "ODEN-SYD": 21.44,
+    "AALB-NOR": 42.8,
+    "ROSK-SJA": 76.13,
+    "ESBJ-VES": 78.1
+  },
+  "step3_mean": 55.44,
+  "step3_key_rate": {
+    "ESBJ-VES": 78.1,
+    "AALB-NOR": 42.8
+  },
+  "network_mean_rate": 180.23,
+  "intervention_mean_rate": 200.24,
+  "standard_mean_rate": 140.22,
+  "step_bands": {
+    "S1": {
+      "KOBE-HOV": [
+        133.532,
+        149.174
+      ],
+      "AARH-MID": [
+        77.594,
+        92.73
+      ],
+      "ODEN-SYD": [
+        55.03,
+        65.564
+      ],
+      "AALB-NOR": [
+        33.033,
+        44.541
+      ],
+      "ROSK-SJA": [
+        30.193,
+        38.303
+      ],
+      "ESBJ-VES": [
+        59.13,
+        68.905
+      ],
+      "MEAN_6_REGIONS": [
+        66.516,
+        75.514
+      ]
+    },
+    "S2": {
+      "KOBE-HOV": [
+        31.373,
+        36.316
+      ],
+      "AARH-MID": [
+        66.939,
+        73.069
+      ],
+      "ODEN-SYD": [
+        86.867,
+        100.598
+      ],
+      "AALB-NOR": [
+        45.231,
+        57.156
+      ],
+      "ROSK-SJA": [
+        32.08,
+        38.251
+      ],
+      "ESBJ-VES": [
+        41.045,
+        47.159
+      ],
+      "MEAN_6_REGIONS": [
+        53.349,
+        56.189
+      ]
+    },
+    "S3": {
+      "KOBE-HOV": [
+        20.076,
+        26.725
+      ],
+      "AARH-MID": [
+        79.645,
+        98.766
+      ],
+      "ODEN-SYD": [
+        18.552,
+        23.329
+      ],
+      "AALB-NOR": [
+        37.258,
+        45.603
+      ],
+      "ROSK-SJA": [
+        65.629,
+        83.151
+      ],
+      "ESBJ-VES": [
+        66.969,
+        83.155
+      ],
+      "MEAN_6_REGIONS": [
+        49.386,
+        58.528
+      ]
+    }
+  },
+  "family_spread": {
+    "KOBE-HOV": 6.9394,
+    "AARH-MID": 8.186,
+    "ODEN-SYD": 8.3853,
+    "AALB-NOR": 7.6294,
+    "ROSK-SJA": 7.5841,
+    "ESBJ-VES": 8.4331
+  },
+  "min_clearance": 11.962,
+  "r1_controls": {
+    "active_regions": 6,
+    "drafts_dropped_total": 8,
+    "s1_clean_rows": 36000,
+    "s2_clean_rows": 216,
+    "s3_clean_rows": 36000
+  },
+  "controls": {
+    "active_regions": 6,
+    "drafts_dropped_roster": 2,
+    "drafts_dropped_mix": 2,
+    "drafts_dropped_staff": 2,
+    "drafts_dropped_form": 2,
+    "drafts_dropped_total": 8,
+    "s1_raw_rows": 36180,
+    "s1_dups_dropped": 180,
+    "s1_clean_rows": 36000,
+    "s1_slash_dates": 8987,
+    "s1_legacy_mapped": 11963,
+    "s2_raw_rows": 228,
+    "s2_dups_dropped": 12,
+    "s2_clean_rows": 216,
+    "s2_slash_dates": 55,
+    "s2_legacy_mapped": 72,
+    "s3_raw_rows": 36180,
+    "s3_dups_dropped": 180,
+    "s3_clean_rows": 36000,
+    "s3_slash_dates": 8933,
+    "s3_legacy_mapped": 11904
+  },
+  "n_per_step_variants": 14,
+  "n_s1_variants": 14,
+  "n_s2_variants": 16,
+  "n_s3_variants": 14,
+  "n_step_variants": 44,
+  "rosk_s1_only_linear_tot": 175.24,
+  "fitted_params": {
+    "s1": {
+      "cycle_1": 19.7967,
+      "cycle_2": 19.2206,
+      "cycle_3": 21.9512,
+      "cycle_4": 29.9974,
+      "cycle_5": 127.3123,
+      "cycle_6": 191.549,
+      "theta_k1": 20.0533,
+      "theta_k4": 30.4561,
+      "theta_k5": 127.1821,
+      "theta_k6": 191.3611,
+      "linear_slope_per_cycle": 30.593
+    },
+    "s2": {
+      "theta_pois_mle": 119.2581,
+      "theta_wls": 119.7817,
+      "theta_count_ols": 119.128,
+      "theta_actlog": 139.1,
+      "theta_joint_actlog": 137.4326,
+      "linear_team_gamma": 11.7791
+    },
+    "s3": {
+      "delta_pois_add": 62.5995,
+      "delta_wls_cell": 61.942,
+      "delta_did_2way": 62.1891,
+      "delta_cohort_wls": 61.9802,
+      "esbj_h2_2026_share_pct": 28.0648,
+      "esbj_2027_share_pct": 89.5833,
+      "aalb_2027_share_pct": 31.25,
+      "esbj_h2_jump_naive": 24.3461
+    }
+  },
+  "falsification": {
+    "f1": {
+      "golden": 7.806,
+      "rigorous": 33.33,
+      "direct": 69.914,
+      "ofs": 65.812,
+      "cutoff": 33.33,
+      "over": 96.22
+    },
+    "f2": {
+      "golden": 4.086,
+      "rigorous": 13.484,
+      "direct": 9.974,
+      "ofs": 14.905,
+      "cutoff": 13.484,
+      "over": 36.502
+    },
+    "f3": {
+      "golden": 7.658,
+      "rigorous": 19.649,
+      "direct": 28.498,
+      "ofs": 28.108,
+      "cutoff": 19.649,
+      "over": 20.054
+    },
+    "composite": {
+      "golden": 1.0,
+      "direct": 5.04,
+      "rigorous": 3.38,
+      "ofs": 5.25,
+      "cutoff": 3.38,
+      "over": 7.96
+    }
+  },
+  "composite_falsification_golden": 1.0,
+  "variants": {
+    "V_S1_pois_add_fe": {
+      "step": "Step1",
+      "name": "V_S1_pois_add_fe",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
       },
-      "ANNA-BAY": {
-        "model": "logit_k",
-        "b": [
-          3.6930485819876684,
-          -0.11789136892291603
-        ],
-        "beta": 0.11789136892291603,
-        "phantom_365": 0.05150316858567505
+      "min_clearance": 11.962,
+      "s1": {
+        "KOBE-HOV": 139.6279,
+        "AARH-MID": 86.4408,
+        "ODEN-SYD": 59.307,
+        "AALB-NOR": 37.5375,
+        "ROSK-SJA": 34.7778,
+        "ESBJ-VES": 62.511
       },
-      "FRED-VAL": {
-        "model": "logit_k",
-        "b": [
-          2.6062260387435314,
-          0.01160350783378811
-        ],
-        "beta": -0.01160350783378811,
-        "phantom_365": 0.017426082153060518
+      "s2": {
+        "KOBE-HOV": 33.5975,
+        "AARH-MID": 70.5068,
+        "ODEN-SYD": 91.2127,
+        "AALB-NOR": 53.8604,
+        "ROSK-SJA": 35.3283,
+        "ESBJ-VES": 44.0399
       },
-      "COLU-COR": {
-        "model": "logit_k",
-        "b": [
-          3.227973527007135,
-          -0.20930397683485483
-        ],
-        "beta": 0.20930397683485483,
-        "phantom_365": 0.2975195229308045
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 91.018,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.8,
+        "ROSK-SJA": 76.1333,
+        "ESBJ-VES": 78.0999
       },
-      "SALI-SHR": {
-        "model": "logit_k",
-        "b": [
-          3.5890746424194946,
-          -0.10054497071747495
-        ],
-        "beta": 0.10054497071747495,
-        "phantom_365": 0.042701170255138754
+      "tot": {
+        "KOBE-HOV": 196.3881,
+        "AARH-MID": 247.9656,
+        "ODEN-SYD": 171.9622,
+        "AALB-NOR": 134.1979,
+        "ROSK-SJA": 146.2394,
+        "ESBJ-VES": 184.6508
+      }
+    },
+    "V_S1_pois_add_ridge": {
+      "step": "Step1",
+      "name": "V_S1_pois_add_ridge",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
       },
-      "HAGE-WST": {
-        "model": "logit_k",
-        "b": [
-          4.079395676496345,
-          -0.23197251930581375
-        ],
-        "beta": 0.23197251930581375,
-        "phantom_365": 0.17902669230256008
+      "min_clearance": 11.638,
+      "s1": {
+        "KOBE-HOV": 139.6031,
+        "AARH-MID": 84.7981,
+        "ODEN-SYD": 58.9832,
+        "AALB-NOR": 38.1268,
+        "ROSK-SJA": 34.9872,
+        "ESBJ-VES": 63.3804
       },
-      "ROCK-MET": {
-        "model": "logit_k",
-        "b": [
-          3.1105232096565323,
-          -0.201065295739225
-        ],
-        "beta": 0.201065295739225,
-        "phantom_365": 0.30181827058036215
+      "s2": {
+        "KOBE-HOV": 33.5975,
+        "AARH-MID": 70.5068,
+        "ODEN-SYD": 91.2127,
+        "AALB-NOR": 53.8604,
+        "ROSK-SJA": 35.3283,
+        "ESBJ-VES": 44.0399
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 91.018,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.8,
+        "ROSK-SJA": 76.1333,
+        "ESBJ-VES": 78.0999
+      },
+      "tot": {
+        "KOBE-HOV": 196.3634,
+        "AARH-MID": 246.3229,
+        "ODEN-SYD": 171.6383,
+        "AALB-NOR": 134.7872,
+        "ROSK-SJA": 146.4489,
+        "ESBJ-VES": 185.5203
+      }
+    },
+    "V_S1_wls_add_fe": {
+      "step": "Step1",
+      "name": "V_S1_wls_add_fe",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 12.269,
+      "s1": {
+        "KOBE-HOV": 139.1356,
+        "AARH-MID": 87.1228,
+        "ODEN-SYD": 59.6135,
+        "AALB-NOR": 35.1244,
+        "ROSK-SJA": 32.193,
+        "ESBJ-VES": 66.6144
+      },
+      "s2": {
+        "KOBE-HOV": 33.5975,
+        "AARH-MID": 70.5068,
+        "ODEN-SYD": 91.2127,
+        "AALB-NOR": 53.8604,
+        "ROSK-SJA": 35.3283,
+        "ESBJ-VES": 44.0399
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 91.018,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.8,
+        "ROSK-SJA": 76.1333,
+        "ESBJ-VES": 78.0999
+      },
+      "tot": {
+        "KOBE-HOV": 195.8959,
+        "AARH-MID": 248.6476,
+        "ODEN-SYD": 172.2686,
+        "AALB-NOR": 131.7848,
+        "ROSK-SJA": 143.6546,
+        "ESBJ-VES": 188.7542
+      }
+    },
+    "V_S1_wls_add_ridge": {
+      "step": "Step1",
+      "name": "V_S1_wls_add_ridge",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 12.249,
+      "s1": {
+        "KOBE-HOV": 139.154,
+        "AARH-MID": 87.0545,
+        "ODEN-SYD": 59.5934,
+        "AALB-NOR": 35.1759,
+        "ROSK-SJA": 32.2222,
+        "ESBJ-VES": 66.6126
+      },
+      "s2": {
+        "KOBE-HOV": 33.5975,
+        "AARH-MID": 70.5068,
+        "ODEN-SYD": 91.2127,
+        "AALB-NOR": 53.8604,
+        "ROSK-SJA": 35.3283,
+        "ESBJ-VES": 44.0399
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 91.018,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.8,
+        "ROSK-SJA": 76.1333,
+        "ESBJ-VES": 78.0999
+      },
+      "tot": {
+        "KOBE-HOV": 195.9143,
+        "AARH-MID": 248.5793,
+        "ODEN-SYD": 172.2485,
+        "AALB-NOR": 131.8363,
+        "ROSK-SJA": 143.6838,
+        "ESBJ-VES": 188.7524
+      }
+    },
+    "V_S1_wls_pooled_k": {
+      "step": "Step1",
+      "name": "V_S1_wls_pooled_k",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 10.278,
+      "s1": {
+        "KOBE-HOV": 139.6996,
+        "AARH-MID": 80.1163,
+        "ODEN-SYD": 57.6225,
+        "AALB-NOR": 40.714,
+        "ROSK-SJA": 35.5975,
+        "ESBJ-VES": 66.6113
+      },
+      "s2": {
+        "KOBE-HOV": 33.5975,
+        "AARH-MID": 70.5068,
+        "ODEN-SYD": 91.2127,
+        "AALB-NOR": 53.8604,
+        "ROSK-SJA": 35.3283,
+        "ESBJ-VES": 44.0399
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 91.018,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.8,
+        "ROSK-SJA": 76.1333,
+        "ESBJ-VES": 78.0999
+      },
+      "tot": {
+        "KOBE-HOV": 196.4599,
+        "AARH-MID": 241.6412,
+        "ODEN-SYD": 170.2776,
+        "AALB-NOR": 137.3744,
+        "ROSK-SJA": 147.0591,
+        "ESBJ-VES": 188.7512
+      }
+    },
+    "V_S1_pois_log_fe": {
+      "step": "Step1",
+      "name": "V_S1_pois_log_fe",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 12.437,
+      "s1": {
+        "KOBE-HOV": 138.3913,
+        "AARH-MID": 88.0462,
+        "ODEN-SYD": 59.7821,
+        "AALB-NOR": 36.0282,
+        "ROSK-SJA": 33.9784,
+        "ESBJ-VES": 66.6221
+      },
+      "s2": {
+        "KOBE-HOV": 33.5975,
+        "AARH-MID": 70.5068,
+        "ODEN-SYD": 91.2127,
+        "AALB-NOR": 53.8604,
+        "ROSK-SJA": 35.3283,
+        "ESBJ-VES": 44.0399
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 91.018,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.8,
+        "ROSK-SJA": 76.1333,
+        "ESBJ-VES": 78.0999
+      },
+      "tot": {
+        "KOBE-HOV": 195.1516,
+        "AARH-MID": 249.571,
+        "ODEN-SYD": 172.4373,
+        "AALB-NOR": 132.6886,
+        "ROSK-SJA": 145.44,
+        "ESBJ-VES": 188.762
+      }
+    },
+    "V_S1_pois_log_ridge": {
+      "step": "Step1",
+      "name": "V_S1_pois_log_ridge",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 12.433,
+      "s1": {
+        "KOBE-HOV": 138.3879,
+        "AARH-MID": 88.0352,
+        "ODEN-SYD": 59.7777,
+        "AALB-NOR": 36.0376,
+        "ROSK-SJA": 33.9803,
+        "ESBJ-VES": 66.6214
+      },
+      "s2": {
+        "KOBE-HOV": 33.5975,
+        "AARH-MID": 70.5068,
+        "ODEN-SYD": 91.2127,
+        "AALB-NOR": 53.8604,
+        "ROSK-SJA": 35.3283,
+        "ESBJ-VES": 44.0399
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 91.018,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.8,
+        "ROSK-SJA": 76.1333,
+        "ESBJ-VES": 78.0999
+      },
+      "tot": {
+        "KOBE-HOV": 195.1482,
+        "AARH-MID": 249.5601,
+        "ODEN-SYD": 172.4329,
+        "AALB-NOR": 132.698,
+        "ROSK-SJA": 145.4419,
+        "ESBJ-VES": 188.7613
+      }
+    },
+    "V_S1_cell_eb300": {
+      "step": "Step1",
+      "name": "V_S1_cell_eb300",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 11.711,
+      "s1": {
+        "KOBE-HOV": 137.656,
+        "AARH-MID": 85.4031,
+        "ODEN-SYD": 59.0555,
+        "AALB-NOR": 37.5836,
+        "ROSK-SJA": 34.3142,
+        "ESBJ-VES": 66.9053
+      },
+      "s2": {
+        "KOBE-HOV": 33.5975,
+        "AARH-MID": 70.5068,
+        "ODEN-SYD": 91.2127,
+        "AALB-NOR": 53.8604,
+        "ROSK-SJA": 35.3283,
+        "ESBJ-VES": 44.0399
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 91.018,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.8,
+        "ROSK-SJA": 76.1333,
+        "ESBJ-VES": 78.0999
+      },
+      "tot": {
+        "KOBE-HOV": 194.4163,
+        "AARH-MID": 246.928,
+        "ODEN-SYD": 171.7106,
+        "AALB-NOR": 134.244,
+        "ROSK-SJA": 145.7759,
+        "ESBJ-VES": 189.0452
+      }
+    },
+    "V_S1_cell_eb600": {
+      "step": "Step1",
+      "name": "V_S1_cell_eb600",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 11.426,
+      "s1": {
+        "KOBE-HOV": 138.6291,
+        "AARH-MID": 84.3351,
+        "ODEN-SYD": 58.7708,
+        "AALB-NOR": 38.24,
+        "ROSK-SJA": 34.5729,
+        "ESBJ-VES": 66.7829
+      },
+      "s2": {
+        "KOBE-HOV": 33.5975,
+        "AARH-MID": 70.5068,
+        "ODEN-SYD": 91.2127,
+        "AALB-NOR": 53.8604,
+        "ROSK-SJA": 35.3283,
+        "ESBJ-VES": 44.0399
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 91.018,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.8,
+        "ROSK-SJA": 76.1333,
+        "ESBJ-VES": 78.0999
+      },
+      "tot": {
+        "KOBE-HOV": 195.3893,
+        "AARH-MID": 245.8599,
+        "ODEN-SYD": 171.426,
+        "AALB-NOR": 134.9004,
+        "ROSK-SJA": 146.0345,
+        "ESBJ-VES": 188.9228
+      }
+    },
+    "V_S1_hinge_spline": {
+      "step": "Step1",
+      "name": "V_S1_hinge_spline",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 12.455,
+      "s1": {
+        "KOBE-HOV": 138.536,
+        "AARH-MID": 86.9092,
+        "ODEN-SYD": 59.7995,
+        "AALB-NOR": 35.5487,
+        "ROSK-SJA": 33.7882,
+        "ESBJ-VES": 66.6843
+      },
+      "s2": {
+        "KOBE-HOV": 33.5975,
+        "AARH-MID": 70.5068,
+        "ODEN-SYD": 91.2127,
+        "AALB-NOR": 53.8604,
+        "ROSK-SJA": 35.3283,
+        "ESBJ-VES": 44.0399
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 91.018,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.8,
+        "ROSK-SJA": 76.1333,
+        "ESBJ-VES": 78.0999
+      },
+      "tot": {
+        "KOBE-HOV": 195.2962,
+        "AARH-MID": 248.434,
+        "ODEN-SYD": 172.4547,
+        "AALB-NOR": 132.2091,
+        "ROSK-SJA": 145.2498,
+        "ESBJ-VES": 188.8241
+      }
+    },
+    "V_S1_poly4_fe": {
+      "step": "Step1",
+      "name": "V_S1_poly4_fe",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 12.415,
+      "s1": {
+        "KOBE-HOV": 138.9262,
+        "AARH-MID": 87.2162,
+        "ODEN-SYD": 59.7603,
+        "AALB-NOR": 35.2086,
+        "ROSK-SJA": 33.7599,
+        "ESBJ-VES": 66.6604
+      },
+      "s2": {
+        "KOBE-HOV": 33.5975,
+        "AARH-MID": 70.5068,
+        "ODEN-SYD": 91.2127,
+        "AALB-NOR": 53.8604,
+        "ROSK-SJA": 35.3283,
+        "ESBJ-VES": 44.0399
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 91.018,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.8,
+        "ROSK-SJA": 76.1333,
+        "ESBJ-VES": 78.0999
+      },
+      "tot": {
+        "KOBE-HOV": 195.6864,
+        "AARH-MID": 248.741,
+        "ODEN-SYD": 172.4154,
+        "AALB-NOR": 131.869,
+        "ROSK-SJA": 145.2215,
+        "ESBJ-VES": 188.8003
+      }
+    },
+    "V_S1_yr2425_only": {
+      "step": "Step1",
+      "name": "V_S1_yr2425_only",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 9.685,
+      "s1": {
+        "KOBE-HOV": 136.1392,
+        "AARH-MID": 84.5602,
+        "ODEN-SYD": 57.0302,
+        "AALB-NOR": 35.0325,
+        "ROSK-SJA": 34.1993,
+        "ESBJ-VES": 61.13
+      },
+      "s2": {
+        "KOBE-HOV": 33.5975,
+        "AARH-MID": 70.5068,
+        "ODEN-SYD": 91.2127,
+        "AALB-NOR": 53.8604,
+        "ROSK-SJA": 35.3283,
+        "ESBJ-VES": 44.0399
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 91.018,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.8,
+        "ROSK-SJA": 76.1333,
+        "ESBJ-VES": 78.0999
+      },
+      "tot": {
+        "KOBE-HOV": 192.8994,
+        "AARH-MID": 246.085,
+        "ODEN-SYD": 169.6853,
+        "AALB-NOR": 131.6929,
+        "ROSK-SJA": 145.6609,
+        "ESBJ-VES": 183.2699
+      }
+    },
+    "V_S1_yr2526_only": {
+      "step": "Step1",
+      "name": "V_S1_yr2526_only",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 12.686,
+      "s1": {
+        "KOBE-HOV": 144.38,
+        "AARH-MID": 86.6653,
+        "ODEN-SYD": 60.0306,
+        "AALB-NOR": 39.6316,
+        "ROSK-SJA": 34.9135,
+        "ESBJ-VES": 61.8945
+      },
+      "s2": {
+        "KOBE-HOV": 33.5975,
+        "AARH-MID": 70.5068,
+        "ODEN-SYD": 91.2127,
+        "AALB-NOR": 53.8604,
+        "ROSK-SJA": 35.3283,
+        "ESBJ-VES": 44.0399
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 91.018,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.8,
+        "ROSK-SJA": 76.1333,
+        "ESBJ-VES": 78.0999
+      },
+      "tot": {
+        "KOBE-HOV": 201.1402,
+        "AARH-MID": 248.1902,
+        "ODEN-SYD": 172.6858,
+        "AALB-NOR": 136.292,
+        "ROSK-SJA": 146.3751,
+        "ESBJ-VES": 184.0344
+      }
+    },
+    "V_S1_yr2026_only": {
+      "step": "Step1",
+      "name": "V_S1_yr2026_only",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 12.236,
+      "s1": {
+        "KOBE-HOV": 146.5672,
+        "AARH-MID": 90.2069,
+        "ODEN-SYD": 63.5636,
+        "AALB-NOR": 42.5408,
+        "ROSK-SJA": 36.3025,
+        "ESBJ-VES": 64.9034
+      },
+      "s2": {
+        "KOBE-HOV": 33.5975,
+        "AARH-MID": 70.5068,
+        "ODEN-SYD": 91.2127,
+        "AALB-NOR": 53.8604,
+        "ROSK-SJA": 35.3283,
+        "ESBJ-VES": 44.0399
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 91.018,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.8,
+        "ROSK-SJA": 76.1333,
+        "ESBJ-VES": 78.0999
+      },
+      "tot": {
+        "KOBE-HOV": 203.3275,
+        "AARH-MID": 251.7318,
+        "ODEN-SYD": 176.2187,
+        "AALB-NOR": 139.2012,
+        "ROSK-SJA": 147.7641,
+        "ESBJ-VES": 187.0433
+      }
+    },
+    "V_S2_pois_mle_seas": {
+      "step": "Step2",
+      "name": "V_S2_pois_mle_seas",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 11.962,
+      "s1": {
+        "KOBE-HOV": 139.6279,
+        "AARH-MID": 86.4408,
+        "ODEN-SYD": 59.307,
+        "AALB-NOR": 37.5375,
+        "ROSK-SJA": 34.7778,
+        "ESBJ-VES": 62.511
+      },
+      "s2": {
+        "KOBE-HOV": 33.5975,
+        "AARH-MID": 70.5068,
+        "ODEN-SYD": 91.2127,
+        "AALB-NOR": 53.8604,
+        "ROSK-SJA": 35.3283,
+        "ESBJ-VES": 44.0399
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 91.018,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.8,
+        "ROSK-SJA": 76.1333,
+        "ESBJ-VES": 78.0999
+      },
+      "tot": {
+        "KOBE-HOV": 196.3881,
+        "AARH-MID": 247.9656,
+        "ODEN-SYD": 171.9622,
+        "AALB-NOR": 134.1979,
+        "ROSK-SJA": 146.2394,
+        "ESBJ-VES": 184.6508
+      }
+    },
+    "V_S2_pois_mle_noseas": {
+      "step": "Step2",
+      "name": "V_S2_pois_mle_noseas",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 12.628,
+      "s1": {
+        "KOBE-HOV": 139.6279,
+        "AARH-MID": 86.4408,
+        "ODEN-SYD": 59.307,
+        "AALB-NOR": 37.5375,
+        "ROSK-SJA": 34.7778,
+        "ESBJ-VES": 62.511
+      },
+      "s2": {
+        "KOBE-HOV": 33.4931,
+        "AARH-MID": 70.6668,
+        "ODEN-SYD": 91.8787,
+        "AALB-NOR": 53.2005,
+        "ROSK-SJA": 35.0411,
+        "ESBJ-VES": 43.9708
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 91.018,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.8,
+        "ROSK-SJA": 76.1333,
+        "ESBJ-VES": 78.0999
+      },
+      "tot": {
+        "KOBE-HOV": 196.2838,
+        "AARH-MID": 248.1256,
+        "ODEN-SYD": 172.6282,
+        "AALB-NOR": 133.538,
+        "ROSK-SJA": 145.9522,
+        "ESBJ-VES": 184.5817
+      }
+    },
+    "V_S2_wls_seas": {
+      "step": "Step2",
+      "name": "V_S2_wls_seas",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 12.034,
+      "s1": {
+        "KOBE-HOV": 139.6279,
+        "AARH-MID": 86.4408,
+        "ODEN-SYD": 59.307,
+        "AALB-NOR": 37.5375,
+        "ROSK-SJA": 34.7778,
+        "ESBJ-VES": 62.511
+      },
+      "s2": {
+        "KOBE-HOV": 33.5254,
+        "AARH-MID": 70.4923,
+        "ODEN-SYD": 91.2846,
+        "AALB-NOR": 53.6661,
+        "ROSK-SJA": 35.2214,
+        "ESBJ-VES": 44.1971
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 91.018,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.8,
+        "ROSK-SJA": 76.1333,
+        "ESBJ-VES": 78.0999
+      },
+      "tot": {
+        "KOBE-HOV": 196.3161,
+        "AARH-MID": 247.9511,
+        "ODEN-SYD": 172.0341,
+        "AALB-NOR": 134.0035,
+        "ROSK-SJA": 146.1325,
+        "ESBJ-VES": 184.808
+      }
+    },
+    "V_S2_wls_noseas": {
+      "step": "Step2",
+      "name": "V_S2_wls_noseas",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 12.409,
+      "s1": {
+        "KOBE-HOV": 139.6279,
+        "AARH-MID": 86.4408,
+        "ODEN-SYD": 59.307,
+        "AALB-NOR": 37.5375,
+        "ROSK-SJA": 34.7778,
+        "ESBJ-VES": 62.511
+      },
+      "s2": {
+        "KOBE-HOV": 33.456,
+        "AARH-MID": 70.5629,
+        "ODEN-SYD": 91.6594,
+        "AALB-NOR": 53.3449,
+        "ROSK-SJA": 35.1064,
+        "ESBJ-VES": 44.1622
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 91.018,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.8,
+        "ROSK-SJA": 76.1333,
+        "ESBJ-VES": 78.0999
+      },
+      "tot": {
+        "KOBE-HOV": 196.2467,
+        "AARH-MID": 248.0217,
+        "ODEN-SYD": 172.4089,
+        "AALB-NOR": 133.6823,
+        "ROSK-SJA": 146.0175,
+        "ESBJ-VES": 184.7731
+      }
+    },
+    "V_S2_ols_seas": {
+      "step": "Step2",
+      "name": "V_S2_ols_seas",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 12.736,
+      "s1": {
+        "KOBE-HOV": 139.6279,
+        "AARH-MID": 86.4408,
+        "ODEN-SYD": 59.307,
+        "AALB-NOR": 37.5375,
+        "ROSK-SJA": 34.7778,
+        "ESBJ-VES": 62.511
+      },
+      "s2": {
+        "KOBE-HOV": 32.965,
+        "AARH-MID": 69.8029,
+        "ODEN-SYD": 91.9863,
+        "AALB-NOR": 53.0455,
+        "ROSK-SJA": 35.0244,
+        "ESBJ-VES": 45.1412
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 91.018,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.8,
+        "ROSK-SJA": 76.1333,
+        "ESBJ-VES": 78.0999
+      },
+      "tot": {
+        "KOBE-HOV": 195.7557,
+        "AARH-MID": 247.2618,
+        "ODEN-SYD": 172.7358,
+        "AALB-NOR": 133.3829,
+        "ROSK-SJA": 145.9354,
+        "ESBJ-VES": 185.7521
+      }
+    },
+    "V_S2_ols_noseas": {
+      "step": "Step2",
+      "name": "V_S2_ols_noseas",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 13.108,
+      "s1": {
+        "KOBE-HOV": 139.6279,
+        "AARH-MID": 86.4408,
+        "ODEN-SYD": 59.307,
+        "AALB-NOR": 37.5375,
+        "ROSK-SJA": 34.7778,
+        "ESBJ-VES": 62.511
+      },
+      "s2": {
+        "KOBE-HOV": 32.9075,
+        "AARH-MID": 69.8454,
+        "ODEN-SYD": 92.3584,
+        "AALB-NOR": 52.7047,
+        "ROSK-SJA": 34.9067,
+        "ESBJ-VES": 45.0903
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 91.018,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.8,
+        "ROSK-SJA": 76.1333,
+        "ESBJ-VES": 78.0999
+      },
+      "tot": {
+        "KOBE-HOV": 195.6981,
+        "AARH-MID": 247.3042,
+        "ODEN-SYD": 173.1079,
+        "AALB-NOR": 133.0421,
+        "ROSK-SJA": 145.8178,
+        "ESBJ-VES": 185.7012
+      }
+    },
+    "V_S2_huber_seas": {
+      "step": "Step2",
+      "name": "V_S2_huber_seas",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 11.659,
+      "s1": {
+        "KOBE-HOV": 139.6279,
+        "AARH-MID": 86.4408,
+        "ODEN-SYD": 59.307,
+        "AALB-NOR": 37.5375,
+        "ROSK-SJA": 34.7778,
+        "ESBJ-VES": 62.511
+      },
+      "s2": {
+        "KOBE-HOV": 32.794,
+        "AARH-MID": 71.3139,
+        "ODEN-SYD": 90.9093,
+        "AALB-NOR": 53.9301,
+        "ROSK-SJA": 37.2512,
+        "ESBJ-VES": 44.9365
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 91.018,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.8,
+        "ROSK-SJA": 76.1333,
+        "ESBJ-VES": 78.0999
+      },
+      "tot": {
+        "KOBE-HOV": 195.5846,
+        "AARH-MID": 248.7727,
+        "ODEN-SYD": 171.6588,
+        "AALB-NOR": 134.2675,
+        "ROSK-SJA": 148.1622,
+        "ESBJ-VES": 185.5474
+      }
+    },
+    "V_S2_huber_noseas": {
+      "step": "Step2",
+      "name": "V_S2_huber_noseas",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 11.35,
+      "s1": {
+        "KOBE-HOV": 139.6279,
+        "AARH-MID": 86.4408,
+        "ODEN-SYD": 59.307,
+        "AALB-NOR": 37.5375,
+        "ROSK-SJA": 34.7778,
+        "ESBJ-VES": 62.511
+      },
+      "s2": {
+        "KOBE-HOV": 33.017,
+        "AARH-MID": 71.2205,
+        "ODEN-SYD": 90.6002,
+        "AALB-NOR": 54.5181,
+        "ROSK-SJA": 34.8273,
+        "ESBJ-VES": 45.2083
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 91.018,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.8,
+        "ROSK-SJA": 76.1333,
+        "ESBJ-VES": 78.0999
+      },
+      "tot": {
+        "KOBE-HOV": 195.8076,
+        "AARH-MID": 248.6793,
+        "ODEN-SYD": 171.3497,
+        "AALB-NOR": 134.8555,
+        "ROSK-SJA": 145.7383,
+        "ESBJ-VES": 185.8192
+      }
+    },
+    "V_S2_ridge_wls": {
+      "step": "Step2",
+      "name": "V_S2_ridge_wls",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 12.026,
+      "s1": {
+        "KOBE-HOV": 139.6279,
+        "AARH-MID": 86.4408,
+        "ODEN-SYD": 59.307,
+        "AALB-NOR": 37.5375,
+        "ROSK-SJA": 34.7778,
+        "ESBJ-VES": 62.511
+      },
+      "s2": {
+        "KOBE-HOV": 33.5267,
+        "AARH-MID": 70.4913,
+        "ODEN-SYD": 91.2765,
+        "AALB-NOR": 53.6736,
+        "ROSK-SJA": 35.2242,
+        "ESBJ-VES": 44.1983
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 91.018,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.8,
+        "ROSK-SJA": 76.1333,
+        "ESBJ-VES": 78.0999
+      },
+      "tot": {
+        "KOBE-HOV": 196.3174,
+        "AARH-MID": 247.9501,
+        "ODEN-SYD": 172.026,
+        "AALB-NOR": 134.011,
+        "ROSK-SJA": 146.1353,
+        "ESBJ-VES": 184.8092
+      }
+    },
+    "V_S2_count_ols": {
+      "step": "Step2",
+      "name": "V_S2_count_ols",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 11.747,
+      "s1": {
+        "KOBE-HOV": 139.6279,
+        "AARH-MID": 86.4408,
+        "ODEN-SYD": 59.307,
+        "AALB-NOR": 37.5375,
+        "ROSK-SJA": 34.7778,
+        "ESBJ-VES": 62.511
+      },
+      "s2": {
+        "KOBE-HOV": 33.9919,
+        "AARH-MID": 71.2051,
+        "ODEN-SYD": 90.9973,
+        "AALB-NOR": 53.9637,
+        "ROSK-SJA": 35.3423,
+        "ESBJ-VES": 43.3579
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 91.018,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.8,
+        "ROSK-SJA": 76.1333,
+        "ESBJ-VES": 78.0999
+      },
+      "tot": {
+        "KOBE-HOV": 196.7826,
+        "AARH-MID": 248.6639,
+        "ODEN-SYD": 171.7468,
+        "AALB-NOR": 134.3011,
+        "ROSK-SJA": 146.2534,
+        "ESBJ-VES": 183.9688
+      }
+    },
+    "V_S2_count_2526": {
+      "step": "Step2",
+      "name": "V_S2_count_2526",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 8.617,
+      "s1": {
+        "KOBE-HOV": 139.6279,
+        "AARH-MID": 86.4408,
+        "ODEN-SYD": 59.307,
+        "AALB-NOR": 37.5375,
+        "ROSK-SJA": 34.7778,
+        "ESBJ-VES": 62.511
+      },
+      "s2": {
+        "KOBE-HOV": 35.3164,
+        "AARH-MID": 71.9656,
+        "ODEN-SYD": 87.8675,
+        "AALB-NOR": 56.1565,
+        "ROSK-SJA": 35.3551,
+        "ESBJ-VES": 42.0511
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 91.018,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.8,
+        "ROSK-SJA": 76.1333,
+        "ESBJ-VES": 78.0999
+      },
+      "tot": {
+        "KOBE-HOV": 198.1071,
+        "AARH-MID": 249.4244,
+        "ODEN-SYD": 168.617,
+        "AALB-NOR": 136.4939,
+        "ROSK-SJA": 146.2661,
+        "ESBJ-VES": 182.662
+      }
+    },
+    "V_S2_first_diff": {
+      "step": "Step2",
+      "name": "V_S2_first_diff",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 13.776,
+      "s1": {
+        "KOBE-HOV": 139.6279,
+        "AARH-MID": 86.4408,
+        "ODEN-SYD": 59.307,
+        "AALB-NOR": 37.5375,
+        "ROSK-SJA": 34.7778,
+        "ESBJ-VES": 62.511
+      },
+      "s2": {
+        "KOBE-HOV": 32.8043,
+        "AARH-MID": 69.9215,
+        "ODEN-SYD": 93.0261,
+        "AALB-NOR": 52.0933,
+        "ROSK-SJA": 34.6957,
+        "ESBJ-VES": 44.9989
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 91.018,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.8,
+        "ROSK-SJA": 76.1333,
+        "ESBJ-VES": 78.0999
+      },
+      "tot": {
+        "KOBE-HOV": 195.5949,
+        "AARH-MID": 247.3804,
+        "ODEN-SYD": 173.7756,
+        "AALB-NOR": 132.4307,
+        "ROSK-SJA": 145.6067,
+        "ESBJ-VES": 185.6098
+      }
+    },
+    "V_S2_pois_2425": {
+      "step": "Step2",
+      "name": "V_S2_pois_2425",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 14.245,
+      "s1": {
+        "KOBE-HOV": 139.6279,
+        "AARH-MID": 86.4408,
+        "ODEN-SYD": 59.307,
+        "AALB-NOR": 37.5375,
+        "ROSK-SJA": 34.7778,
+        "ESBJ-VES": 62.511
+      },
+      "s2": {
+        "KOBE-HOV": 32.3729,
+        "AARH-MID": 67.9386,
+        "ODEN-SYD": 93.495,
+        "AALB-NOR": 52.3564,
+        "ROSK-SJA": 34.8321,
+        "ESBJ-VES": 46.1586
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 91.018,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.8,
+        "ROSK-SJA": 76.1333,
+        "ESBJ-VES": 78.0999
+      },
+      "tot": {
+        "KOBE-HOV": 195.1635,
+        "AARH-MID": 245.3975,
+        "ODEN-SYD": 174.2445,
+        "AALB-NOR": 132.6938,
+        "ROSK-SJA": 145.7431,
+        "ESBJ-VES": 186.7695
+      }
+    },
+    "V_S2_pois_2526": {
+      "step": "Step2",
+      "name": "V_S2_pois_2526",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 10.464,
+      "s1": {
+        "KOBE-HOV": 139.6279,
+        "AARH-MID": 86.4408,
+        "ODEN-SYD": 59.307,
+        "AALB-NOR": 37.5375,
+        "ROSK-SJA": 34.7778,
+        "ESBJ-VES": 62.511
+      },
+      "s2": {
+        "KOBE-HOV": 34.6309,
+        "AARH-MID": 72.0694,
+        "ODEN-SYD": 89.715,
+        "AALB-NOR": 54.3181,
+        "ROSK-SJA": 35.3722,
+        "ESBJ-VES": 42.0447
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 91.018,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.8,
+        "ROSK-SJA": 76.1333,
+        "ESBJ-VES": 78.0999
+      },
+      "tot": {
+        "KOBE-HOV": 197.4216,
+        "AARH-MID": 249.5282,
+        "ODEN-SYD": 170.4645,
+        "AALB-NOR": 134.6555,
+        "ROSK-SJA": 146.2833,
+        "ESBJ-VES": 182.6556
+      }
+    },
+    "V_S2_actlog_cal": {
+      "step": "Step2",
+      "name": "V_S2_actlog_cal",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 16.009,
+      "s1": {
+        "KOBE-HOV": 139.6279,
+        "AARH-MID": 86.4408,
+        "ODEN-SYD": 59.307,
+        "AALB-NOR": 37.5375,
+        "ROSK-SJA": 34.7778,
+        "ESBJ-VES": 62.511
+      },
+      "s2": {
+        "KOBE-HOV": 32.5569,
+        "AARH-MID": 71.5836,
+        "ODEN-SYD": 99.598,
+        "AALB-NOR": 46.2311,
+        "ROSK-SJA": 33.0804,
+        "ESBJ-VES": 43.0445
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 91.018,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.8,
+        "ROSK-SJA": 76.1333,
+        "ESBJ-VES": 78.0999
+      },
+      "tot": {
+        "KOBE-HOV": 195.3476,
+        "AARH-MID": 249.0425,
+        "ODEN-SYD": 180.3475,
+        "AALB-NOR": 126.5685,
+        "ROSK-SJA": 143.9915,
+        "ESBJ-VES": 183.6554
+      }
+    },
+    "V_S2_joint_actlog_mle": {
+      "step": "Step2",
+      "name": "V_S2_joint_actlog_mle",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 15.827,
+      "s1": {
+        "KOBE-HOV": 139.6279,
+        "AARH-MID": 86.4408,
+        "ODEN-SYD": 59.307,
+        "AALB-NOR": 37.5375,
+        "ROSK-SJA": 34.7778,
+        "ESBJ-VES": 62.511
+      },
+      "s2": {
+        "KOBE-HOV": 32.6413,
+        "AARH-MID": 71.4925,
+        "ODEN-SYD": 98.8926,
+        "AALB-NOR": 46.8717,
+        "ROSK-SJA": 33.2622,
+        "ESBJ-VES": 43.1258
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 91.018,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.8,
+        "ROSK-SJA": 76.1333,
+        "ESBJ-VES": 78.0999
+      },
+      "tot": {
+        "KOBE-HOV": 195.4319,
+        "AARH-MID": 248.9513,
+        "ODEN-SYD": 179.6421,
+        "AALB-NOR": 127.2092,
+        "ROSK-SJA": 144.1732,
+        "ESBJ-VES": 183.7367
+      }
+    },
+    "V_S3_pois_add": {
+      "step": "Step3",
+      "name": "V_S3_pois_add",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 11.962,
+      "s1": {
+        "KOBE-HOV": 139.6279,
+        "AARH-MID": 86.4408,
+        "ODEN-SYD": 59.307,
+        "AALB-NOR": 37.5375,
+        "ROSK-SJA": 34.7778,
+        "ESBJ-VES": 62.511
+      },
+      "s2": {
+        "KOBE-HOV": 33.5975,
+        "AARH-MID": 70.5068,
+        "ODEN-SYD": 91.2127,
+        "AALB-NOR": 53.8604,
+        "ROSK-SJA": 35.3283,
+        "ESBJ-VES": 44.0399
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 91.018,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.8,
+        "ROSK-SJA": 76.1333,
+        "ESBJ-VES": 78.0999
+      },
+      "tot": {
+        "KOBE-HOV": 196.3881,
+        "AARH-MID": 247.9656,
+        "ODEN-SYD": 171.9622,
+        "AALB-NOR": 134.1979,
+        "ROSK-SJA": 146.2394,
+        "ESBJ-VES": 184.6508
+      }
+    },
+    "V_S3_pois_add_r01": {
+      "step": "Step3",
+      "name": "V_S3_pois_add_r01",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 11.962,
+      "s1": {
+        "KOBE-HOV": 139.6279,
+        "AARH-MID": 86.4408,
+        "ODEN-SYD": 59.307,
+        "AALB-NOR": 37.5375,
+        "ROSK-SJA": 34.7778,
+        "ESBJ-VES": 62.511
+      },
+      "s2": {
+        "KOBE-HOV": 33.5975,
+        "AARH-MID": 70.5068,
+        "ODEN-SYD": 91.2127,
+        "AALB-NOR": 53.8604,
+        "ROSK-SJA": 35.3283,
+        "ESBJ-VES": 44.0399
+      },
+      "s3": {
+        "KOBE-HOV": 23.1627,
+        "AARH-MID": 82.832,
+        "ODEN-SYD": 21.4426,
+        "AALB-NOR": 39.8035,
+        "ROSK-SJA": 68.5492,
+        "ESBJ-VES": 69.6668
+      },
+      "tot": {
+        "KOBE-HOV": 196.3881,
+        "AARH-MID": 239.7796,
+        "ODEN-SYD": 171.9623,
+        "AALB-NOR": 131.2014,
+        "ROSK-SJA": 138.6553,
+        "ESBJ-VES": 176.2177
+      }
+    },
+    "V_S3_wls_cell": {
+      "step": "Step3",
+      "name": "V_S3_wls_cell",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 11.962,
+      "s1": {
+        "KOBE-HOV": 139.6279,
+        "AARH-MID": 86.4408,
+        "ODEN-SYD": 59.307,
+        "AALB-NOR": 37.5375,
+        "ROSK-SJA": 34.7778,
+        "ESBJ-VES": 62.511
+      },
+      "s2": {
+        "KOBE-HOV": 33.5975,
+        "AARH-MID": 70.5068,
+        "ODEN-SYD": 91.2127,
+        "AALB-NOR": 53.8604,
+        "ROSK-SJA": 35.3283,
+        "ESBJ-VES": 44.0399
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 89.1562,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.5944,
+        "ROSK-SJA": 76.8259,
+        "ESBJ-VES": 77.9507
+      },
+      "tot": {
+        "KOBE-HOV": 196.3881,
+        "AARH-MID": 246.1038,
+        "ODEN-SYD": 171.9622,
+        "AALB-NOR": 133.9923,
+        "ROSK-SJA": 146.932,
+        "ESBJ-VES": 184.5017
+      }
+    },
+    "V_S3_wls_ridge": {
+      "step": "Step3",
+      "name": "V_S3_wls_ridge",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 11.962,
+      "s1": {
+        "KOBE-HOV": 139.6279,
+        "AARH-MID": 86.4408,
+        "ODEN-SYD": 59.307,
+        "AALB-NOR": 37.5375,
+        "ROSK-SJA": 34.7778,
+        "ESBJ-VES": 62.511
+      },
+      "s2": {
+        "KOBE-HOV": 33.5975,
+        "AARH-MID": 70.5068,
+        "ODEN-SYD": 91.2127,
+        "AALB-NOR": 53.8604,
+        "ROSK-SJA": 35.3283,
+        "ESBJ-VES": 44.0399
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 89.0121,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.5256,
+        "ROSK-SJA": 76.7208,
+        "ESBJ-VES": 77.7638
+      },
+      "tot": {
+        "KOBE-HOV": 196.3881,
+        "AARH-MID": 245.9597,
+        "ODEN-SYD": 171.9622,
+        "AALB-NOR": 133.9235,
+        "ROSK-SJA": 146.8269,
+        "ESBJ-VES": 184.3148
+      }
+    },
+    "V_S3_pois_log": {
+      "step": "Step3",
+      "name": "V_S3_pois_log",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 11.962,
+      "s1": {
+        "KOBE-HOV": 139.6279,
+        "AARH-MID": 86.4408,
+        "ODEN-SYD": 59.307,
+        "AALB-NOR": 37.5375,
+        "ROSK-SJA": 34.7778,
+        "ESBJ-VES": 62.511
+      },
+      "s2": {
+        "KOBE-HOV": 33.5975,
+        "AARH-MID": 70.5068,
+        "ODEN-SYD": 91.2127,
+        "AALB-NOR": 53.8604,
+        "ROSK-SJA": 35.3283,
+        "ESBJ-VES": 44.0399
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 94.498,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 44.1034,
+        "ROSK-SJA": 73.1623,
+        "ESBJ-VES": 79.895
+      },
+      "tot": {
+        "KOBE-HOV": 196.3881,
+        "AARH-MID": 251.4456,
+        "ODEN-SYD": 171.9622,
+        "AALB-NOR": 135.5013,
+        "ROSK-SJA": 143.2684,
+        "ESBJ-VES": 186.446
+      }
+    },
+    "V_S3_did_2way": {
+      "step": "Step3",
+      "name": "V_S3_did_2way",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 11.962,
+      "s1": {
+        "KOBE-HOV": 139.6279,
+        "AARH-MID": 86.4408,
+        "ODEN-SYD": 59.307,
+        "AALB-NOR": 37.5375,
+        "ROSK-SJA": 34.7778,
+        "ESBJ-VES": 62.511
+      },
+      "s2": {
+        "KOBE-HOV": 33.5975,
+        "AARH-MID": 70.5068,
+        "ODEN-SYD": 91.2127,
+        "AALB-NOR": 53.8604,
+        "ROSK-SJA": 35.3283,
+        "ESBJ-VES": 44.0399
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 91.6001,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.6716,
+        "ROSK-SJA": 75.2674,
+        "ESBJ-VES": 77.5813
+      },
+      "tot": {
+        "KOBE-HOV": 196.3881,
+        "AARH-MID": 248.5477,
+        "ODEN-SYD": 171.9622,
+        "AALB-NOR": 134.0696,
+        "ROSK-SJA": 145.3735,
+        "ESBJ-VES": 184.1322
+      }
+    },
+    "V_S3_rosk_anchor": {
+      "step": "Step3",
+      "name": "V_S3_rosk_anchor",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 11.416,
+      "s1": {
+        "KOBE-HOV": 139.6279,
+        "AARH-MID": 86.4408,
+        "ODEN-SYD": 59.307,
+        "AALB-NOR": 37.5375,
+        "ROSK-SJA": 34.7778,
+        "ESBJ-VES": 62.511
+      },
+      "s2": {
+        "KOBE-HOV": 33.5975,
+        "AARH-MID": 70.5068,
+        "ODEN-SYD": 91.2127,
+        "AALB-NOR": 53.8604,
+        "ROSK-SJA": 35.3283,
+        "ESBJ-VES": 44.0399
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 94.8107,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 43.675,
+        "ROSK-SJA": 78.478,
+        "ESBJ-VES": 80.4575
+      },
+      "tot": {
+        "KOBE-HOV": 196.3881,
+        "AARH-MID": 251.7583,
+        "ODEN-SYD": 171.9622,
+        "AALB-NOR": 135.0729,
+        "ROSK-SJA": 148.5841,
+        "ESBJ-VES": 187.0084
+      }
+    },
+    "V_S3_aarh_anchor": {
+      "step": "Step3",
+      "name": "V_S3_aarh_anchor",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 11.962,
+      "s1": {
+        "KOBE-HOV": 139.6279,
+        "AARH-MID": 86.4408,
+        "ODEN-SYD": 59.307,
+        "AALB-NOR": 37.5375,
+        "ROSK-SJA": 34.7778,
+        "ESBJ-VES": 62.511
+      },
+      "s2": {
+        "KOBE-HOV": 33.5975,
+        "AARH-MID": 70.5068,
+        "ODEN-SYD": 91.2127,
+        "AALB-NOR": 53.8604,
+        "ROSK-SJA": 35.3283,
+        "ESBJ-VES": 44.0399
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 84.9917,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 40.6065,
+        "ROSK-SJA": 68.659,
+        "ESBJ-VES": 71.6613
+      },
+      "tot": {
+        "KOBE-HOV": 196.3881,
+        "AARH-MID": 241.9393,
+        "ODEN-SYD": 171.9622,
+        "AALB-NOR": 132.0044,
+        "ROSK-SJA": 138.7651,
+        "ESBJ-VES": 178.2122
+      }
+    },
+    "V_S3_cohort_mo_wls": {
+      "step": "Step3",
+      "name": "V_S3_cohort_mo_wls",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 11.962,
+      "s1": {
+        "KOBE-HOV": 139.6279,
+        "AARH-MID": 86.4408,
+        "ODEN-SYD": 59.307,
+        "AALB-NOR": 37.5375,
+        "ROSK-SJA": 34.7778,
+        "ESBJ-VES": 62.511
+      },
+      "s2": {
+        "KOBE-HOV": 33.5975,
+        "AARH-MID": 70.5068,
+        "ODEN-SYD": 91.2127,
+        "AALB-NOR": 53.8604,
+        "ROSK-SJA": 35.3283,
+        "ESBJ-VES": 44.0399
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 88.9304,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.6064,
+        "ROSK-SJA": 76.7983,
+        "ESBJ-VES": 77.907
+      },
+      "tot": {
+        "KOBE-HOV": 196.3881,
+        "AARH-MID": 245.878,
+        "ODEN-SYD": 171.9622,
+        "AALB-NOR": 134.0043,
+        "ROSK-SJA": 146.9044,
+        "ESBJ-VES": 184.4579
+      }
+    },
+    "V_S3_yr2425_only": {
+      "step": "Step3",
+      "name": "V_S3_yr2425_only",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 9.663,
+      "s1": {
+        "KOBE-HOV": 139.6279,
+        "AARH-MID": 86.4408,
+        "ODEN-SYD": 59.307,
+        "AALB-NOR": 37.5375,
+        "ROSK-SJA": 34.7778,
+        "ESBJ-VES": 62.511
+      },
+      "s2": {
+        "KOBE-HOV": 33.5975,
+        "AARH-MID": 70.5068,
+        "ODEN-SYD": 91.2127,
+        "AALB-NOR": 53.8604,
+        "ROSK-SJA": 35.3283,
+        "ESBJ-VES": 44.0399
+      },
+      "s3": {
+        "KOBE-HOV": 21.5758,
+        "AARH-MID": 95.5791,
+        "ODEN-SYD": 20.0522,
+        "AALB-NOR": 43.8295,
+        "ROSK-SJA": 80.2307,
+        "ESBJ-VES": 79.6653
+      },
+      "tot": {
+        "KOBE-HOV": 194.8012,
+        "AARH-MID": 252.5267,
+        "ODEN-SYD": 170.572,
+        "AALB-NOR": 135.2274,
+        "ROSK-SJA": 150.3368,
+        "ESBJ-VES": 186.2162
+      }
+    },
+    "V_S3_yr2526_only": {
+      "step": "Step3",
+      "name": "V_S3_yr2526_only",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 11.173,
+      "s1": {
+        "KOBE-HOV": 139.6279,
+        "AARH-MID": 86.4408,
+        "ODEN-SYD": 59.307,
+        "AALB-NOR": 37.5375,
+        "ROSK-SJA": 34.7778,
+        "ESBJ-VES": 62.511
+      },
+      "s2": {
+        "KOBE-HOV": 33.5975,
+        "AARH-MID": 70.5068,
+        "ODEN-SYD": 91.2127,
+        "AALB-NOR": 53.8604,
+        "ROSK-SJA": 35.3283,
+        "ESBJ-VES": 44.0399
+      },
+      "s3": {
+        "KOBE-HOV": 22.9913,
+        "AARH-MID": 92.9625,
+        "ODEN-SYD": 20.6529,
+        "AALB-NOR": 41.4633,
+        "ROSK-SJA": 75.0482,
+        "ESBJ-VES": 80.2062
+      },
+      "tot": {
+        "KOBE-HOV": 196.2166,
+        "AARH-MID": 249.9101,
+        "ODEN-SYD": 171.1726,
+        "AALB-NOR": 132.8613,
+        "ROSK-SJA": 145.1543,
+        "ESBJ-VES": 186.7572
+      }
+    },
+    "V_S3_h2_2025_2026": {
+      "step": "Step3",
+      "name": "V_S3_h2_2025_2026",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 11.116,
+      "s1": {
+        "KOBE-HOV": 139.6279,
+        "AARH-MID": 86.4408,
+        "ODEN-SYD": 59.307,
+        "AALB-NOR": 37.5375,
+        "ROSK-SJA": 34.7778,
+        "ESBJ-VES": 62.511
+      },
+      "s2": {
+        "KOBE-HOV": 33.5975,
+        "AARH-MID": 70.5068,
+        "ODEN-SYD": 91.2127,
+        "AALB-NOR": 53.8604,
+        "ROSK-SJA": 35.3283,
+        "ESBJ-VES": 44.0399
+      },
+      "s3": {
+        "KOBE-HOV": 25.2247,
+        "AARH-MID": 86.9283,
+        "ODEN-SYD": 20.5962,
+        "AALB-NOR": 38.7583,
+        "ROSK-SJA": 78.5536,
+        "ESBJ-VES": 73.4034
+      },
+      "tot": {
+        "KOBE-HOV": 198.45,
+        "AARH-MID": 243.8759,
+        "ODEN-SYD": 171.1159,
+        "AALB-NOR": 130.1562,
+        "ROSK-SJA": 148.6597,
+        "ESBJ-VES": 179.9543
+      }
+    },
+    "V_S3_no_esbj_fit": {
+      "step": "Step3",
+      "name": "V_S3_no_esbj_fit",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 11.962,
+      "s1": {
+        "KOBE-HOV": 139.6279,
+        "AARH-MID": 86.4408,
+        "ODEN-SYD": 59.307,
+        "AALB-NOR": 37.5375,
+        "ROSK-SJA": 34.7778,
+        "ESBJ-VES": 62.511
+      },
+      "s2": {
+        "KOBE-HOV": 33.5975,
+        "AARH-MID": 70.5068,
+        "ODEN-SYD": 91.2127,
+        "AALB-NOR": 53.8604,
+        "ROSK-SJA": 35.3283,
+        "ESBJ-VES": 44.0399
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 90.9423,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.4661,
+        "ROSK-SJA": 74.6096,
+        "ESBJ-VES": 76.9921
+      },
+      "tot": {
+        "KOBE-HOV": 196.3881,
+        "AARH-MID": 247.8899,
+        "ODEN-SYD": 171.9622,
+        "AALB-NOR": 133.864,
+        "ROSK-SJA": 144.7157,
+        "ESBJ-VES": 183.543
+      }
+    },
+    "V_S3_h1_2026_2425": {
+      "step": "Step3",
+      "name": "V_S3_h1_2026_2425",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 12.349,
+      "s1": {
+        "KOBE-HOV": 139.6279,
+        "AARH-MID": 86.4408,
+        "ODEN-SYD": 59.307,
+        "AALB-NOR": 37.5375,
+        "ROSK-SJA": 34.7778,
+        "ESBJ-VES": 62.511
+      },
+      "s2": {
+        "KOBE-HOV": 33.5975,
+        "AARH-MID": 70.5068,
+        "ODEN-SYD": 91.2127,
+        "AALB-NOR": 53.8604,
+        "ROSK-SJA": 35.3283,
+        "ESBJ-VES": 44.0399
+      },
+      "s3": {
+        "KOBE-HOV": 22.5614,
+        "AARH-MID": 89.9316,
+        "ODEN-SYD": 21.829,
+        "AALB-NOR": 41.4529,
+        "ROSK-SJA": 74.369,
+        "ESBJ-VES": 75.8266
+      },
+      "tot": {
+        "KOBE-HOV": 195.7868,
+        "AARH-MID": 246.8792,
+        "ODEN-SYD": 172.3487,
+        "AALB-NOR": 132.8508,
+        "ROSK-SJA": 144.4751,
+        "ESBJ-VES": 182.3775
+      }
+    },
+    "V_JOINT_robust": {
+      "step": "Joint",
+      "name": "V_JOINT_robust",
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "min_clearance": 12.341,
+      "s1": {
+        "KOBE-HOV": 139.1356,
+        "AARH-MID": 87.1228,
+        "ODEN-SYD": 59.6135,
+        "AALB-NOR": 35.1244,
+        "ROSK-SJA": 32.193,
+        "ESBJ-VES": 66.6144
+      },
+      "s2": {
+        "KOBE-HOV": 33.5254,
+        "AARH-MID": 70.4923,
+        "ODEN-SYD": 91.2846,
+        "AALB-NOR": 53.6661,
+        "ROSK-SJA": 35.2214,
+        "ESBJ-VES": 44.1971
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 89.1562,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.5944,
+        "ROSK-SJA": 76.8259,
+        "ESBJ-VES": 77.9507
+      },
+      "tot": {
+        "KOBE-HOV": 195.8238,
+        "AARH-MID": 246.7713,
+        "ODEN-SYD": 172.3406,
+        "AALB-NOR": 131.3849,
+        "ROSK-SJA": 144.2403,
+        "ESBJ-VES": 188.7622
       }
     }
-  },
-  "hubs": {
-    "BALT-CEN": {
-      "n_patients": 680,
-      "copay_tier": 1,
-      "raw_claims_c1_pct": 80.44117647058823,
-      "c1_stockflow_pct": 85.58823529411764,
-      "gap_patient_count": 98,
-      "outreach_pct": 85.71428571428571,
-      "obs_uncensored_ret_pct": 62.244897959183675,
-      "c2_reinit_pct": 10.908684466834336,
-      "autoship_share_pct": 84.11764705882354,
-      "auto_cont_share_pct": 72.20588235294117,
-      "phantom_b0": 3.103515767878616,
-      "phantom_b1": -0.23661995944561626,
-      "phantom_beta": 0.23661995944561626,
-      "phantom_365_frac_pct": 40.85275092411905,
-      "c3_phantom_pct": 29.49808927020949,
-      "c3_phantom_neg_pct": -29.49808927020949,
-      "true_persist_pct": 66.99883049074248,
-      "persistent_patients": 455.5920473370489,
-      "band": [
-        63.714504964630336,
-        69.09276801065708
-      ],
-      "vband": [
-        64.55970256638183,
-        68.1006601844555
-      ],
-      "min_margin": 4.998830490742478,
-      "tier": "Standard Network Tier"
-    },
-    "ANNA-BAY": {
-      "n_patients": 580,
-      "copay_tier": 1,
-      "raw_claims_c1_pct": 40.51724137931034,
-      "c1_stockflow_pct": 72.24137931034483,
-      "gap_patient_count": 161,
-      "outreach_pct": 78.26086956521739,
-      "obs_uncensored_ret_pct": 50.31055900621118,
-      "c2_reinit_pct": 19.638789058733945,
-      "autoship_share_pct": 13.793103448275861,
-      "auto_cont_share_pct": 9.655172413793103,
-      "phantom_b0": 3.6930485819876684,
-      "phantom_b1": -0.11789136892291603,
-      "phantom_beta": 0.11789136892291603,
-      "phantom_365_frac_pct": 5.150316858567505,
-      "c3_phantom_pct": 0.4972719725513453,
-      "c3_phantom_neg_pct": -0.4972719725513453,
-      "true_persist_pct": 91.38289639652743,
-      "persistent_patients": 530.0207990998591,
-      "band": [
-        88.18189690718545,
-        93.1860488187988
-      ],
-      "vband": [
-        88.94901069422144,
-        93.1860488187988
-      ],
-      "min_margin": 15.382896396527428,
-      "tier": "Star Bonus Eligible"
-    },
-    "FRED-VAL": {
-      "n_patients": 560,
-      "copay_tier": 1,
-      "raw_claims_c1_pct": 45.535714285714285,
-      "c1_stockflow_pct": 60.0,
-      "gap_patient_count": 224,
-      "outreach_pct": 86.16071428571429,
-      "obs_uncensored_ret_pct": 54.91071428571429,
-      "c2_reinit_pct": 30.395626550639353,
-      "autoship_share_pct": 10.892857142857142,
-      "auto_cont_share_pct": 5.0,
-      "phantom_b0": 2.6062260387435314,
-      "phantom_b1": 0.01160350783378811,
-      "phantom_beta": -0.01160350783378811,
-      "phantom_365_frac_pct": 1.7426082153060518,
-      "c3_phantom_pct": 0.08713041076530259,
-      "c3_phantom_neg_pct": -0.08713041076530259,
-      "true_persist_pct": 90.30849613987405,
-      "persistent_patients": 505.72757838329466,
-      "band": [
-        87.18296131603627,
-        90.90163828646462
-      ],
-      "vband": [
-        87.48776328407082,
-        90.90163828646462
-      ],
-      "min_margin": 14.308496139874052,
-      "tier": "Star Bonus Eligible"
-    },
-    "COLU-COR": {
-      "n_patients": 620,
-      "copay_tier": 2,
-      "raw_claims_c1_pct": 53.70967741935484,
-      "c1_stockflow_pct": 71.7741935483871,
-      "gap_patient_count": 175,
-      "outreach_pct": 80.0,
-      "obs_uncensored_ret_pct": 33.714285714285715,
-      "c2_reinit_pct": 13.90673600376425,
-      "autoship_share_pct": 66.12903225806451,
-      "auto_cont_share_pct": 47.90322580645161,
-      "phantom_b0": 3.227973527007135,
-      "phantom_b1": -0.20930397683485483,
-      "phantom_beta": 0.20930397683485483,
-      "phantom_365_frac_pct": 29.751952293080453,
-      "c3_phantom_pct": 14.252144888782086,
-      "c3_phantom_neg_pct": -14.252144888782086,
-      "true_persist_pct": 71.42878466336927,
-      "persistent_patients": 442.8584649128895,
-      "band": [
-        65.69335376543881,
-        74.0536293799425
-      ],
-      "vband": [
-        68.06535378320912,
-        73.17844481524857
-      ],
-      "min_margin": 4.571215336630729,
-      "tier": "Standard Network Tier"
-    },
-    "SALI-SHR": {
-      "n_patients": 520,
-      "copay_tier": 2,
-      "raw_claims_c1_pct": 72.6923076923077,
-      "c1_stockflow_pct": 79.42307692307692,
-      "gap_patient_count": 107,
-      "outreach_pct": 20.5607476635514,
-      "obs_uncensored_ret_pct": 15.887850467289718,
-      "c2_reinit_pct": 4.034736765665537,
-      "autoship_share_pct": 10.0,
-      "auto_cont_share_pct": 8.461538461538462,
-      "phantom_b0": 3.5890746424194946,
-      "phantom_b1": -0.10054497071747495,
-      "phantom_beta": 0.10054497071747495,
-      "phantom_365_frac_pct": 4.270117025513875,
-      "c3_phantom_pct": 0.3613175944665587,
-      "c3_phantom_neg_pct": -0.3613175944665587,
-      "true_persist_pct": 83.0964960942759,
-      "persistent_patients": 432.1017796902347,
-      "band": [
-        81.69371041865675,
-        84.15303857779628
-      ],
-      "vband": [
-        82.32726532504513,
-        83.67341917119899
-      ],
-      "min_margin": 7.096496094275906,
-      "tier": "Star Bonus Eligible"
-    },
-    "HAGE-WST": {
-      "n_patients": 520,
-      "copay_tier": 3,
-      "raw_claims_c1_pct": 41.73076923076923,
-      "c1_stockflow_pct": 49.03846153846153,
-      "gap_patient_count": 265,
-      "outreach_pct": 10.18867924528302,
-      "obs_uncensored_ret_pct": 4.528301886792453,
-      "c2_reinit_pct": 3.8532335293883793,
-      "autoship_share_pct": 18.461538461538463,
-      "auto_cont_share_pct": 7.884615384615384,
-      "phantom_b0": 4.079395676496345,
-      "phantom_b1": -0.23197251930581375,
-      "phantom_beta": 0.23197251930581375,
-      "phantom_365_frac_pct": 17.90266923025601,
-      "c3_phantom_pct": 1.4115566123855698,
-      "c3_phantom_neg_pct": -1.4115566123855698,
-      "true_persist_pct": 51.48013845546434,
-      "persistent_patients": 267.6967199684146,
-      "band": [
-        49.719024077818304,
-        51.98428339179937
-      ],
-      "vband": [
-        50.387679238230064,
-        51.782556214748084
-      ],
-      "min_margin": 10.519861544535658,
-      "tier": "Remediation Required"
-    },
-    "ROCK-MET": {
-      "n_patients": 720,
-      "copay_tier": 2,
-      "raw_claims_c1_pct": 89.44444444444444,
-      "c1_stockflow_pct": 90.97222222222221,
-      "gap_patient_count": 65,
-      "outreach_pct": 20.0,
-      "obs_uncensored_ret_pct": 7.6923076923076925,
-      "c2_reinit_pct": 1.7449106400089807,
-      "autoship_share_pct": 84.44444444444444,
-      "auto_cont_share_pct": 76.94444444444444,
-      "phantom_b0": 3.1105232096565323,
-      "phantom_b1": -0.201065295739225,
-      "phantom_beta": 0.201065295739225,
-      "phantom_365_frac_pct": 30.181827058036216,
-      "c3_phantom_pct": 23.223239152988977,
-      "c3_phantom_neg_pct": -23.223239152988977,
-      "true_persist_pct": 69.49389370924222,
-      "persistent_patients": 500.35603470654394,
-      "band": [
-        66.9458444932846,
-        70.75038315529449
-      ],
-      "vband": [
-        67.73796476366076,
-        70.65218657741647
-      ],
-      "min_margin": 6.506106290757785,
-      "tier": "Standard Network Tier"
-    }
-  },
-  "golden": {
-    "C1_annapolis_stockflow_pct": 72.24137931034483,
-    "C2_frederick_reinit_pct": 30.395626550639353,
-    "C3_mailorder_phantom_spread_pct": 25.999346617132677,
-    "A_star_bonus_cohort_mean": 88.26262954355913,
-    "A_standard_cohort_mean": 69.30716962111798,
-    "A_network_persistence_pct": 74.6274624785306,
-    "A_network_persistent_patients": 3134.3534240982854,
-    "A_BALT_CEN": 66.99883049074248,
-    "A_ANNA_BAY": 91.38289639652743,
-    "A_FRED_VAL": 90.30849613987405,
-    "A_COLU_COR": 71.42878466336927,
-    "A_SALI_SHR": 83.0964960942759,
-    "A_HAGE_WST": 51.48013845546434,
-    "A_ROCK_MET": 69.49389370924222
-  },
-  "bands": {
-    "C1_annapolis_stockflow_pct": [
-      70.86206896551724,
-      73.44827586206897
-    ],
-    "C2_frederick_reinit_pct": [
-      28.02200839184182,
-      30.544495429321767
-    ],
-    "C3_mailorder_phantom_spread_pct": [
-      25.36641269604876,
-      27.31052014816364
-    ],
-    "A_star_bonus_cohort_mean": [
-      85.717617931564,
-      89.19161267631749
-    ],
-    "A_standard_cohort_mean": [
-      66.58253306747585,
-      70.54764936239057
-    ],
-    "A_network_persistence_pct": [
-      72.25285685032341,
-      75.41055167033367
-    ],
-    "A_network_persistent_patients": [
-      3034.619987713583,
-      3167.2431701540145
-    ],
-    "A_BALT_CEN": [
-      63.714504964630336,
-      69.09276801065708
-    ],
-    "A_ANNA_BAY": [
-      88.18189690718545,
-      93.1860488187988
-    ],
-    "A_FRED_VAL": [
-      87.18296131603627,
-      90.90163828646462
-    ],
-    "A_COLU_COR": [
-      65.69335376543881,
-      74.0536293799425
-    ],
-    "A_SALI_SHR": [
-      81.69371041865675,
-      84.15303857779628
-    ],
-    "A_HAGE_WST": [
-      49.719024077818304,
-      51.98428339179937
-    ],
-    "A_ROCK_MET": [
-      66.9458444932846,
-      70.75038315529449
-    ]
-  },
-  "vbands": {
-    "C1_annapolis_stockflow_pct": [
-      70.86206896551724,
-      73.44827586206897
-    ],
-    "C2_frederick_reinit_pct": [
-      28.02200839184182,
-      30.544495429321767
-    ],
-    "C3_mailorder_phantom_spread_pct": [
-      25.36641269604876,
-      27.31052014816364
-    ],
-    "A_star_bonus_cohort_mean": [
-      86.4200280174641,
-      89.19161267631749
-    ],
-    "A_standard_cohort_mean": [
-      67.75199082572264,
-      69.95432887880605
-    ],
-    "A_network_persistence_pct": [
-      73.5285019471717,
-      75.05603390710203
-    ],
-    "A_network_persistent_patients": [
-      3088.1970817812116,
-      3152.3534240982854
-    ],
-    "A_BALT_CEN": [
-      64.55970256638183,
-      68.1006601844555
-    ],
-    "A_ANNA_BAY": [
-      88.94901069422144,
-      93.1860488187988
-    ],
-    "A_FRED_VAL": [
-      87.48776328407082,
-      90.90163828646462
-    ],
-    "A_COLU_COR": [
-      68.06535378320912,
-      73.17844481524857
-    ],
-    "A_SALI_SHR": [
-      82.32726532504513,
-      83.67341917119899
-    ],
-    "A_HAGE_WST": [
-      50.387679238230064,
-      51.782556214748084
-    ],
-    "A_ROCK_MET": [
-      67.73796476366076,
-      70.65218657741647
-    ]
-  },
-  "tiers": {
-    "BALT-CEN": "Standard Network Tier",
-    "ANNA-BAY": "Star Bonus Eligible",
-    "FRED-VAL": "Star Bonus Eligible",
-    "COLU-COR": "Standard Network Tier",
-    "SALI-SHR": "Star Bonus Eligible",
-    "HAGE-WST": "Remediation Required",
-    "ROCK-MET": "Standard Network Tier"
-  },
-  "min_margin_hub": "COLU-COR",
-  "min_margin_pp": 4.571215336630729,
-  "falsification": {
-    "F1_golden_pp": 2.097953109791842,
-    "F1_overlap_pp": 24.849286172116248,
-    "F1_direct_pp": 27.982227340183204,
-    "F1_ofs_pp": 21.14719888554403,
-    "F1_over_pp": 71.38230085024195,
-    "F2_golden_pp": 4.696721197645999,
-    "F2_pooled_pp": 31.669169277095737,
-    "F2_direct_pp": 54.236262890006664,
-    "F2_ofs_pp": 15.420784144704097,
-    "F2_over_pp": 54.24446338003626,
-    "F3_golden_pp": 1.5033136172517287,
-    "F3_flat_pp": 15.897537021331766,
-    "F3_direct_pp": 20.661301806540315,
-    "F3_ofs_pp": 12.534870460240008,
-    "F3_over_pp": 40.74779084248602,
-    "composite_golden": 1.0,
-    "composite_rigorous": 9.720786818571055,
-    "composite_direct": 12.876465656946165,
-    "composite_over": 24.226494825856964
   },
   "routes": {
     "direct": {
-      "members": {
-        "BALT-CEN": 80.44117647058823,
-        "ANNA-BAY": 40.51724137931034,
-        "FRED-VAL": 45.535714285714285,
-        "COLU-COR": 53.70967741935484,
-        "SALI-SHR": 72.6923076923077,
-        "HAGE-WST": 41.73076923076923,
-        "ROCK-MET": 89.44444444444444
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 40.51724137931034,
-        "C2_frederick_reinit_pct": 0.0,
-        "C3_mailorder_phantom_spread_pct": 0.0,
-        "A_star_bonus_cohort_mean": 52.91508778577744,
-        "A_standard_cohort_mean": 74.5317661114625,
-        "A_network_persistence_pct": 62.11904761904762,
-        "A_network_persistent_patients": 2609.0,
-        "A_BALT_CEN": 80.44117647058823,
-        "A_ANNA_BAY": 40.51724137931034,
-        "A_FRED_VAL": 45.535714285714285,
-        "A_COLU_COR": 53.70967741935484,
-        "A_SALI_SHR": 72.6923076923077,
-        "A_HAGE_WST": 41.73076923076923,
-        "A_ROCK_MET": 89.44444444444444
-      },
       "tiers": {
-        "BALT-CEN": "Star Bonus Eligible",
-        "ANNA-BAY": "Remediation Required",
-        "FRED-VAL": "Remediation Required",
-        "COLU-COR": "Remediation Required",
-        "SALI-SHR": "Standard Network Tier",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Star Bonus Eligible"
+        "KOBE-HOV": "STANDARD_MONITORING",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "STANDARD_MONITORING",
+        "AALB-NOR": "INTERVENTION_REQUIRED",
+        "ROSK-SJA": "INTERVENTION_REQUIRED",
+        "ESBJ-VES": "STANDARD_MONITORING"
+      },
+      "s1": {
+        "KOBE-HOV": 22.9131,
+        "AARH-MID": 78.1386,
+        "ODEN-SYD": 55.0523,
+        "AALB-NOR": 42.841,
+        "ROSK-SJA": 67.5056,
+        "ESBJ-VES": 62.3786
+      },
+      "s2": {
+        "KOBE-HOV": 46.2893,
+        "AARH-MID": 64.0424,
+        "ODEN-SYD": 45.6477,
+        "AALB-NOR": 100.2565,
+        "ROSK-SJA": 51.6466,
+        "ESBJ-VES": 50.4738
+      },
+      "s3": {
+        "KOBE-HOV": 26.307,
+        "AARH-MID": 79.0554,
+        "ODEN-SYD": 24.2293,
+        "AALB-NOR": 23.9994,
+        "ROSK-SJA": 77.2336,
+        "ESBJ-VES": 36.7938
+      },
+      "tot": {
+        "KOBE-HOV": 95.5094,
+        "AARH-MID": 221.2364,
+        "ODEN-SYD": 124.9294,
+        "AALB-NOR": 167.0968,
+        "ROSK-SJA": 196.3858,
+        "ESBJ-VES": 149.6463
       }
     },
     "rigorous": {
-      "members": {
-        "BALT-CEN": 76.98078154801212,
-        "ANNA-BAY": 42.66050421783912,
-        "FRED-VAL": 53.99631368780961,
-        "COLU-COR": 58.07722752337184,
-        "SALI-SHR": 72.39463812962937,
-        "HAGE-WST": 55.17495487160691,
-        "ROCK-MET": 83.95218732428992
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 41.724137931034484,
-        "C2_frederick_reinit_pct": 13.077625570776258,
-        "C3_mailorder_phantom_spread_pct": 0.9978885479634023,
-        "A_star_bonus_cohort_mean": 56.35048534509269,
-        "A_standard_cohort_mean": 73.00339879855797,
-        "A_network_persistence_pct": 64.31371520542629,
-        "A_network_persistent_patients": 2701.1760386279047,
-        "A_BALT_CEN": 76.98078154801212,
-        "A_ANNA_BAY": 42.66050421783912,
-        "A_FRED_VAL": 53.99631368780961,
-        "A_COLU_COR": 58.07722752337184,
-        "A_SALI_SHR": 72.39463812962937,
-        "A_HAGE_WST": 55.17495487160691,
-        "A_ROCK_MET": 83.95218732428992
-      },
       "tiers": {
-        "BALT-CEN": "Star Bonus Eligible",
-        "ANNA-BAY": "Remediation Required",
-        "FRED-VAL": "Remediation Required",
-        "COLU-COR": "Remediation Required",
-        "SALI-SHR": "Standard Network Tier",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Star Bonus Eligible"
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "STANDARD_MONITORING",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "INTERVENTION_REQUIRED",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "s1": {
+        "KOBE-HOV": 118.2494,
+        "AARH-MID": 88.0733,
+        "ODEN-SYD": 59.7973,
+        "AALB-NOR": 39.4193,
+        "ROSK-SJA": 63.7775,
+        "ESBJ-VES": 67.2324
+      },
+      "s2": {
+        "KOBE-HOV": 36.909,
+        "AARH-MID": 67.9228,
+        "ODEN-SYD": 52.8575,
+        "AALB-NOR": 87.8855,
+        "ROSK-SJA": 43.2635,
+        "ESBJ-VES": 48.1807
+      },
+      "s3": {
+        "KOBE-HOV": 26.1216,
+        "AARH-MID": 85.5872,
+        "ODEN-SYD": 19.5397,
+        "AALB-NOR": 27.3728,
+        "ROSK-SJA": 82.2811,
+        "ESBJ-VES": 46.2163
+      },
+      "tot": {
+        "KOBE-HOV": 181.2799,
+        "AARH-MID": 241.5833,
+        "ODEN-SYD": 132.1945,
+        "AALB-NOR": 154.6776,
+        "ROSK-SJA": 189.322,
+        "ESBJ-VES": 161.6293
       }
     },
-    "ofs_s1": {
-      "members": {
-        "BALT-CEN": 62.1458893142719,
-        "ANNA-BAY": 66.55531018963087,
-        "FRED-VAL": 79.05849613987405,
-        "COLU-COR": 59.00942982465958,
-        "SALI-SHR": 77.71188070966053,
-        "HAGE-WST": 44.749369224695116,
-        "ROCK-MET": 68.38278259813112
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 47.41379310344828,
-        "C2_frederick_reinit_pct": 30.395626550639353,
-        "C3_mailorder_phantom_spread_pct": 25.999346617132677,
-        "A_star_bonus_cohort_mean": 74.44189567972182,
-        "A_standard_cohort_mean": 63.17936724568753,
-        "A_network_persistence_pct": 65.38936724043538,
-        "A_network_persistent_patients": 2746.3534240982854,
-        "A_BALT_CEN": 62.1458893142719,
-        "A_ANNA_BAY": 66.55531018963087,
-        "A_FRED_VAL": 79.05849613987405,
-        "A_COLU_COR": 59.00942982465958,
-        "A_SALI_SHR": 77.71188070966053,
-        "A_HAGE_WST": 44.749369224695116,
-        "A_ROCK_MET": 68.38278259813112
-      },
+    "ofs_S1": {
       "tiers": {
-        "BALT-CEN": "Standard Network Tier",
-        "ANNA-BAY": "Standard Network Tier",
-        "FRED-VAL": "Star Bonus Eligible",
-        "COLU-COR": "Remediation Required",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Standard Network Tier"
+        "KOBE-HOV": "STANDARD_MONITORING",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "INTERVENTION_REQUIRED",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "s1": {
+        "KOBE-HOV": 36.1055,
+        "AARH-MID": 80.0998,
+        "ODEN-SYD": 55.8892,
+        "AALB-NOR": 43.4159,
+        "ROSK-SJA": 71.6374,
+        "ESBJ-VES": 63.2471
+      },
+      "s2": {
+        "KOBE-HOV": 33.5975,
+        "AARH-MID": 70.5068,
+        "ODEN-SYD": 91.2127,
+        "AALB-NOR": 53.8604,
+        "ROSK-SJA": 35.3283,
+        "ESBJ-VES": 44.0399
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 91.018,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.8,
+        "ROSK-SJA": 76.1333,
+        "ESBJ-VES": 78.0999
+      },
+      "tot": {
+        "KOBE-HOV": 92.8658,
+        "AARH-MID": 241.6246,
+        "ODEN-SYD": 168.5444,
+        "AALB-NOR": 140.0763,
+        "ROSK-SJA": 183.0991,
+        "ESBJ-VES": 185.387
       }
     },
-    "ofs_s2": {
-      "members": {
-        "BALT-CEN": 65.06073425920226,
-        "ANNA-BAY": 85.70962457917278,
-        "FRED-VAL": 81.87715530352042,
-        "COLU-COR": 67.03817769186308,
-        "SALI-SHR": 82.33099009784114,
-        "HAGE-WST": 49.93459723376827,
-        "ROCK-MET": 68.44342751367768
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 72.24137931034483,
-        "C2_frederick_reinit_pct": 21.96428571428572,
-        "C3_mailorder_phantom_spread_pct": 25.999346617132677,
-        "A_star_bonus_cohort_mean": 83.30592332684478,
-        "A_standard_cohort_mean": 66.84744648824768,
-        "A_network_persistence_pct": 71.29169807461646,
-        "A_network_persistent_patients": 2994.2513191338912,
-        "A_BALT_CEN": 65.06073425920226,
-        "A_ANNA_BAY": 85.70962457917278,
-        "A_FRED_VAL": 81.87715530352042,
-        "A_COLU_COR": 67.03817769186308,
-        "A_SALI_SHR": 82.33099009784114,
-        "A_HAGE_WST": 49.93459723376827,
-        "A_ROCK_MET": 68.44342751367768
-      },
+    "ofs_S2": {
       "tiers": {
-        "BALT-CEN": "Standard Network Tier",
-        "ANNA-BAY": "Star Bonus Eligible",
-        "FRED-VAL": "Star Bonus Eligible",
-        "COLU-COR": "Standard Network Tier",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Standard Network Tier"
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "STANDARD_MONITORING",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "s1": {
+        "KOBE-HOV": 139.6279,
+        "AARH-MID": 86.4408,
+        "ODEN-SYD": 59.307,
+        "AALB-NOR": 37.5375,
+        "ROSK-SJA": 34.7778,
+        "ESBJ-VES": 62.511
+      },
+      "s2": {
+        "KOBE-HOV": 35.6589,
+        "AARH-MID": 68.0799,
+        "ODEN-SYD": 51.4672,
+        "AALB-NOR": 76.5516,
+        "ROSK-SJA": 40.7862,
+        "ESBJ-VES": 45.8187
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 91.018,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.8,
+        "ROSK-SJA": 76.1333,
+        "ESBJ-VES": 78.0999
+      },
+      "tot": {
+        "KOBE-HOV": 198.4495,
+        "AARH-MID": 245.5387,
+        "ODEN-SYD": 132.2167,
+        "AALB-NOR": 156.889,
+        "ROSK-SJA": 151.6973,
+        "ESBJ-VES": 186.4296
       }
     },
-    "ofs_s3": {
-      "members": {
-        "BALT-CEN": 85.1989713857977,
-        "ANNA-BAY": 91.8011762127964,
-        "FRED-VAL": 90.28301158408416,
-        "COLU-COR": 80.21261455184874,
-        "SALI-SHR": 83.38130128678843,
-        "HAGE-WST": 52.61144233188162,
-        "ROCK-MET": 83.21770311359259
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 72.24137931034483,
-        "C2_frederick_reinit_pct": 30.395626550639353,
-        "C3_mailorder_phantom_spread_pct": 10.322176659942391,
-        "A_star_bonus_cohort_mean": 88.488496361223,
-        "A_standard_cohort_mean": 82.87642968374635,
-        "A_network_persistence_pct": 81.45315789964114,
-        "A_network_persistent_patients": 3421.032631784928,
-        "A_BALT_CEN": 85.1989713857977,
-        "A_ANNA_BAY": 91.8011762127964,
-        "A_FRED_VAL": 90.28301158408416,
-        "A_COLU_COR": 80.21261455184874,
-        "A_SALI_SHR": 83.38130128678843,
-        "A_HAGE_WST": 52.61144233188162,
-        "A_ROCK_MET": 83.21770311359259
-      },
+    "ofs_S3": {
       "tiers": {
-        "BALT-CEN": "Star Bonus Eligible",
-        "ANNA-BAY": "Star Bonus Eligible",
-        "FRED-VAL": "Star Bonus Eligible",
-        "COLU-COR": "Star Bonus Eligible",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Star Bonus Eligible"
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "STANDARD_MONITORING"
+      },
+      "s1": {
+        "KOBE-HOV": 139.6279,
+        "AARH-MID": 86.4408,
+        "ODEN-SYD": 59.307,
+        "AALB-NOR": 37.5375,
+        "ROSK-SJA": 34.7778,
+        "ESBJ-VES": 62.511
+      },
+      "s2": {
+        "KOBE-HOV": 33.5975,
+        "AARH-MID": 70.5068,
+        "ODEN-SYD": 91.2127,
+        "AALB-NOR": 53.8604,
+        "ROSK-SJA": 35.3283,
+        "ESBJ-VES": 44.0399
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 92.0105,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 35.4106,
+        "ROSK-SJA": 75.6778,
+        "ESBJ-VES": 46.2163
+      },
+      "tot": {
+        "KOBE-HOV": 196.3881,
+        "AARH-MID": 248.9581,
+        "ODEN-SYD": 171.9622,
+        "AALB-NOR": 126.8085,
+        "ROSK-SJA": 145.7839,
+        "ESBJ-VES": 152.7672
+      }
+    },
+    "over_S1": {
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "INTERVENTION_REQUIRED",
+        "ROSK-SJA": "INTERVENTION_REQUIRED",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "s1": {
+        "KOBE-HOV": 182.9471,
+        "AARH-MID": 153.7007,
+        "ODEN-SYD": 129.6154,
+        "AALB-NOR": 112.4116,
+        "ROSK-SJA": 174.3453,
+        "ESBJ-VES": 136.4969
+      },
+      "s2": {
+        "KOBE-HOV": 33.5975,
+        "AARH-MID": 70.5068,
+        "ODEN-SYD": 91.2127,
+        "AALB-NOR": 53.8604,
+        "ROSK-SJA": 35.3283,
+        "ESBJ-VES": 44.0399
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 91.018,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.8,
+        "ROSK-SJA": 76.1333,
+        "ESBJ-VES": 78.0999
+      },
+      "tot": {
+        "KOBE-HOV": 239.7074,
+        "AARH-MID": 315.2255,
+        "ODEN-SYD": 242.2705,
+        "AALB-NOR": 209.072,
+        "ROSK-SJA": 285.8069,
+        "ESBJ-VES": 258.6367
+      }
+    },
+    "over_S2": {
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "INTERVENTION_REQUIRED",
+        "ROSK-SJA": "INTERVENTION_REQUIRED",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "s1": {
+        "KOBE-HOV": 139.6279,
+        "AARH-MID": 86.4408,
+        "ODEN-SYD": 59.307,
+        "AALB-NOR": 37.5375,
+        "ROSK-SJA": 34.7778,
+        "ESBJ-VES": 62.511
+      },
+      "s2": {
+        "KOBE-HOV": 76.1897,
+        "AARH-MID": 89.742,
+        "ODEN-SYD": 102.5706,
+        "AALB-NOR": 113.4895,
+        "ROSK-SJA": 83.0316,
+        "ESBJ-VES": 83.7927
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 91.018,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 42.8,
+        "ROSK-SJA": 76.1333,
+        "ESBJ-VES": 78.0999
+      },
+      "tot": {
+        "KOBE-HOV": 238.9803,
+        "AARH-MID": 267.2008,
+        "ODEN-SYD": 183.3201,
+        "AALB-NOR": 193.8269,
+        "ROSK-SJA": 193.9426,
+        "ESBJ-VES": 224.4036
+      }
+    },
+    "over_S3": {
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "INTERVENTION_REQUIRED",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "s1": {
+        "KOBE-HOV": 139.6279,
+        "AARH-MID": 86.4408,
+        "ODEN-SYD": 59.307,
+        "AALB-NOR": 37.5375,
+        "ROSK-SJA": 34.7778,
+        "ESBJ-VES": 62.511
+      },
+      "s2": {
+        "KOBE-HOV": 33.5975,
+        "AARH-MID": 70.5068,
+        "ODEN-SYD": 91.2127,
+        "AALB-NOR": 53.8604,
+        "ROSK-SJA": 35.3283,
+        "ESBJ-VES": 44.0399
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 92.0105,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 85.8371,
+        "ROSK-SJA": 75.6778,
+        "ESBJ-VES": 84.4697
+      },
+      "tot": {
+        "KOBE-HOV": 196.3881,
+        "AARH-MID": 248.9581,
+        "ODEN-SYD": 171.9622,
+        "AALB-NOR": 177.235,
+        "ROSK-SJA": 145.7839,
+        "ESBJ-VES": 191.0207
       }
     },
     "cutoff": {
-      "members": {
-        "BALT-CEN": 45.4760278855334,
-        "ANNA-BAY": 11.0046506255071,
-        "FRED-VAL": 21.024063731242855,
-        "COLU-COR": 24.387944901237134,
-        "SALI-SHR": 40.2457959006516,
-        "HAGE-WST": 21.697208681441623,
-        "ROCK-MET": 52.27978908986392
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 40.51724137931034,
-        "C2_frederick_reinit_pct": 0.0,
-        "C3_mailorder_phantom_spread_pct": 3.61839017816159,
-        "A_star_bonus_cohort_mean": 24.091503419133854,
-        "A_standard_cohort_mean": 40.71458729221148,
-        "A_network_persistence_pct": 31.917192471573888,
-        "A_network_persistent_patients": 1340.5220838061034,
-        "A_BALT_CEN": 45.4760278855334,
-        "A_ANNA_BAY": 11.0046506255071,
-        "A_FRED_VAL": 21.024063731242855,
-        "A_COLU_COR": 24.387944901237134,
-        "A_SALI_SHR": 40.2457959006516,
-        "A_HAGE_WST": 21.697208681441623,
-        "A_ROCK_MET": 52.27978908986392
-      },
       "tiers": {
-        "BALT-CEN": "Remediation Required",
-        "ANNA-BAY": "Remediation Required",
-        "FRED-VAL": "Remediation Required",
-        "COLU-COR": "Remediation Required",
-        "SALI-SHR": "Remediation Required",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Remediation Required"
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "STANDARD_MONITORING",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "INTERVENTION_REQUIRED",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "s1": {
+        "KOBE-HOV": 118.2494,
+        "AARH-MID": 88.0733,
+        "ODEN-SYD": 59.7973,
+        "AALB-NOR": 39.4193,
+        "ROSK-SJA": 63.7775,
+        "ESBJ-VES": 67.2324
+      },
+      "s2": {
+        "KOBE-HOV": 36.909,
+        "AARH-MID": 67.9228,
+        "ODEN-SYD": 52.8575,
+        "AALB-NOR": 87.8855,
+        "ROSK-SJA": 43.2635,
+        "ESBJ-VES": 48.1807
+      },
+      "s3": {
+        "KOBE-HOV": 26.1216,
+        "AARH-MID": 85.5872,
+        "ODEN-SYD": 19.5397,
+        "AALB-NOR": 27.3728,
+        "ROSK-SJA": 82.2811,
+        "ESBJ-VES": 46.2163
+      },
+      "tot": {
+        "KOBE-HOV": 181.2799,
+        "AARH-MID": 241.5833,
+        "ODEN-SYD": 132.1945,
+        "AALB-NOR": 154.6776,
+        "ROSK-SJA": 189.322,
+        "ESBJ-VES": 161.6293
+      }
+    },
+    "cutoff_pool_all": {
+      "tiers": {
+        "KOBE-HOV": "STANDARD_MONITORING",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "STANDARD_MONITORING",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "INTERVENTION_REQUIRED",
+        "ESBJ-VES": "STANDARD_MONITORING"
+      },
+      "s1": {
+        "KOBE-HOV": 36.1055,
+        "AARH-MID": 80.0998,
+        "ODEN-SYD": 55.8892,
+        "AALB-NOR": 43.4159,
+        "ROSK-SJA": 71.6374,
+        "ESBJ-VES": 63.2471
+      },
+      "s2": {
+        "KOBE-HOV": 35.6589,
+        "AARH-MID": 68.0799,
+        "ODEN-SYD": 51.4672,
+        "AALB-NOR": 76.5516,
+        "ROSK-SJA": 40.7862,
+        "ESBJ-VES": 45.8187
+      },
+      "s3": {
+        "KOBE-HOV": 23.1628,
+        "AARH-MID": 92.0105,
+        "ODEN-SYD": 21.4425,
+        "AALB-NOR": 35.4106,
+        "ROSK-SJA": 75.6778,
+        "ESBJ-VES": 46.2163
+      },
+      "tot": {
+        "KOBE-HOV": 94.9272,
+        "AARH-MID": 240.1902,
+        "ODEN-SYD": 128.7989,
+        "AALB-NOR": 155.3781,
+        "ROSK-SJA": 188.1015,
+        "ESBJ-VES": 155.2821
       }
     },
     "generous": {
-      "members": {
-        "BALT-CEN": 113.11176470588236,
-        "ANNA-BAY": 125.19310344827585,
-        "FRED-VAL": 135.72857142857143,
-        "COLU-COR": 125.16129032258064,
-        "SALI-SHR": 118.73846153846154,
-        "HAGE-WST": 145.53846153846155,
-        "ROCK-MET": 108.16666666666667
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 99.6551724137931,
-        "C2_frederick_reinit_pct": 36.800000000000004,
-        "C3_mailorder_phantom_spread_pct": 0.0,
-        "A_star_bonus_cohort_mean": 126.55337880510295,
-        "A_standard_cohort_mean": 115.47990723170989,
-        "A_network_persistence_pct": 123.43809523809523,
-        "A_network_persistent_patients": 5184.4,
-        "A_BALT_CEN": 113.11176470588236,
-        "A_ANNA_BAY": 125.19310344827585,
-        "A_FRED_VAL": 135.72857142857143,
-        "A_COLU_COR": 125.16129032258064,
-        "A_SALI_SHR": 118.73846153846154,
-        "A_HAGE_WST": 145.53846153846155,
-        "A_ROCK_MET": 108.16666666666667
-      },
       "tiers": {
-        "BALT-CEN": "Star Bonus Eligible",
-        "ANNA-BAY": "Star Bonus Eligible",
-        "FRED-VAL": "Star Bonus Eligible",
-        "COLU-COR": "Star Bonus Eligible",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Star Bonus Eligible",
-        "ROCK-MET": "Star Bonus Eligible"
+        "KOBE-HOV": "STANDARD_MONITORING",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "STANDARD_MONITORING",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "INTERVENTION_REQUIRED",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "s1": {
+        "KOBE-HOV": 57.9276,
+        "AARH-MID": 80.6292,
+        "ODEN-SYD": 56.3287,
+        "AALB-NOR": 41.2499,
+        "ROSK-SJA": 57.6873,
+        "ESBJ-VES": 62.4183
+      },
+      "s2": {
+        "KOBE-HOV": 42.4818,
+        "AARH-MID": 65.9817,
+        "ODEN-SYD": 59.3172,
+        "AALB-NOR": 86.3377,
+        "ROSK-SJA": 46.7511,
+        "ESBJ-VES": 48.5437
+      },
+      "s3": {
+        "KOBE-HOV": 25.3637,
+        "AARH-MID": 82.6442,
+        "ODEN-SYD": 23.3933,
+        "AALB-NOR": 29.6395,
+        "ROSK-SJA": 76.9035,
+        "ESBJ-VES": 49.1857
+      },
+      "tot": {
+        "KOBE-HOV": 125.773,
+        "AARH-MID": 229.2552,
+        "ODEN-SYD": 139.0392,
+        "AALB-NOR": 157.2271,
+        "ROSK-SJA": 181.3419,
+        "ESBJ-VES": 160.1477
       }
     },
     "hedge": {
-      "members": {
-        "BALT-CEN": 73.48709867796774,
-        "ANNA-BAY": 59.71334148038003,
-        "FRED-VAL": 66.70557754603217,
-        "COLU-COR": 62.750272522370935,
-        "SALI-SHR": 76.14028841725566,
-        "HAGE-WST": 53.88176912595701,
-        "ROCK-MET": 78.89178455902322
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 52.4051724137931,
-        "C2_frederick_reinit_pct": 19.138925913728343,
-        "C3_mailorder_phantom_spread_pct": 9.748398872172649,
-        "A_star_bonus_cohort_mean": 67.51973581455594,
-        "A_standard_cohort_mean": 71.70971858645396,
-        "A_network_persistence_pct": 67.92352675101279,
-        "A_network_persistent_patients": 2852.7881235425375,
-        "A_BALT_CEN": 73.48709867796774,
-        "A_ANNA_BAY": 59.71334148038003,
-        "A_FRED_VAL": 66.70557754603217,
-        "A_COLU_COR": 62.750272522370935,
-        "A_SALI_SHR": 76.14028841725566,
-        "A_HAGE_WST": 53.88176912595701,
-        "A_ROCK_MET": 78.89178455902322
-      },
       "tiers": {
-        "BALT-CEN": "Standard Network Tier",
-        "ANNA-BAY": "Remediation Required",
-        "FRED-VAL": "Standard Network Tier",
-        "COLU-COR": "Standard Network Tier",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Star Bonus Eligible"
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "STANDARD_MONITORING",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "INTERVENTION_REQUIRED",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "s1": {
+        "KOBE-HOV": 128.9386,
+        "AARH-MID": 87.257,
+        "ODEN-SYD": 59.5522,
+        "AALB-NOR": 38.4784,
+        "ROSK-SJA": 49.2776,
+        "ESBJ-VES": 64.8717
+      },
+      "s2": {
+        "KOBE-HOV": 35.2532,
+        "AARH-MID": 69.2148,
+        "ODEN-SYD": 72.0351,
+        "AALB-NOR": 70.873,
+        "ROSK-SJA": 39.2959,
+        "ESBJ-VES": 46.1103
+      },
+      "s3": {
+        "KOBE-HOV": 24.6422,
+        "AARH-MID": 88.3026,
+        "ODEN-SYD": 20.4911,
+        "AALB-NOR": 35.0864,
+        "ROSK-SJA": 79.2072,
+        "ESBJ-VES": 62.1581
+      },
+      "tot": {
+        "KOBE-HOV": 188.834,
+        "AARH-MID": 244.7744,
+        "ODEN-SYD": 152.0783,
+        "AALB-NOR": 144.4377,
+        "ROSK-SJA": 167.7807,
+        "ESBJ-VES": 173.1401
       }
     }
   },
   "lattice": {
     "none": {
-      "members": {
-        "BALT-CEN": 66.99883049074248,
-        "ANNA-BAY": 91.38289639652743,
-        "FRED-VAL": 90.30849613987405,
-        "COLU-COR": 71.42878466336927,
-        "SALI-SHR": 83.0964960942759,
-        "HAGE-WST": 51.48013845546434,
-        "ROCK-MET": 69.49389370924222
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 72.24137931034483,
-        "C2_frederick_reinit_pct": 30.395626550639353,
-        "C3_mailorder_phantom_spread_pct": 25.999346617132677,
-        "A_star_bonus_cohort_mean": 88.26262954355913,
-        "A_standard_cohort_mean": 69.30716962111798,
-        "A_network_persistence_pct": 74.6274624785306,
-        "A_network_persistent_patients": 3134.3534240982854,
-        "A_BALT_CEN": 66.99883049074248,
-        "A_ANNA_BAY": 91.38289639652743,
-        "A_FRED_VAL": 90.30849613987405,
-        "A_COLU_COR": 71.42878466336927,
-        "A_SALI_SHR": 83.0964960942759,
-        "A_HAGE_WST": 51.48013845546434,
-        "A_ROCK_MET": 69.49389370924222
-      },
       "tiers": {
-        "BALT-CEN": "Standard Network Tier",
-        "ANNA-BAY": "Star Bonus Eligible",
-        "FRED-VAL": "Star Bonus Eligible",
-        "COLU-COR": "Standard Network Tier",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Standard Network Tier"
-      }
-    },
-    "S1": {
-      "members": {
-        "BALT-CEN": 63.32235990250719,
-        "ANNA-BAY": 60.86565501721708,
-        "FRED-VAL": 77.98706756844548,
-        "COLU-COR": 56.59007498594991,
-        "SALI-SHR": 78.2888037865836,
-        "HAGE-WST": 46.48013845546435,
-        "ROCK-MET": 69.77167148702
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
       },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 41.724137931034484,
-        "C2_frederick_reinit_pct": 30.395626550639353,
-        "C3_mailorder_phantom_spread_pct": 25.999346617132677,
-        "A_star_bonus_cohort_mean": 72.38050879074872,
-        "A_standard_cohort_mean": 63.228035458492364,
-        "A_network_persistence_pct": 64.81793866900681,
-        "A_network_persistent_patients": 2722.3534240982854,
-        "A_BALT_CEN": 63.32235990250719,
-        "A_ANNA_BAY": 60.86565501721708,
-        "A_FRED_VAL": 77.98706756844548,
-        "A_COLU_COR": 56.59007498594991,
-        "A_SALI_SHR": 78.2888037865836,
-        "A_HAGE_WST": 46.48013845546435,
-        "A_ROCK_MET": 69.77167148702
-      },
-      "tiers": {
-        "BALT-CEN": "Standard Network Tier",
-        "ANNA-BAY": "Remediation Required",
-        "FRED-VAL": "Star Bonus Eligible",
-        "COLU-COR": "Remediation Required",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Standard Network Tier"
-      }
-    },
-    "S2": {
-      "members": {
-        "BALT-CEN": 60.80193758984959,
-        "ANNA-BAY": 80.81952853130632,
-        "FRED-VAL": 72.99049516001097,
-        "COLU-COR": 66.75021186478988,
-        "SALI-SHR": 85.789191713577,
-        "HAGE-WST": 64.28830288884379,
-        "ROCK-MET": 70.70053050708204
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 72.24137931034483,
-        "C2_frederick_reinit_pct": 13.077625570776258,
-        "C3_mailorder_phantom_spread_pct": 25.999346617132677,
-        "A_star_bonus_cohort_mean": 79.86640513496475,
-        "A_standard_cohort_mean": 66.08422665390717,
-        "A_network_persistence_pct": 71.29169807461646,
-        "A_network_persistent_patients": 2994.2513191338912,
-        "A_BALT_CEN": 60.80193758984959,
-        "A_ANNA_BAY": 80.81952853130632,
-        "A_FRED_VAL": 72.99049516001097,
-        "A_COLU_COR": 66.75021186478988,
-        "A_SALI_SHR": 85.789191713577,
-        "A_HAGE_WST": 64.28830288884379,
-        "A_ROCK_MET": 70.70053050708204
-      },
-      "tiers": {
-        "BALT-CEN": "Remediation Required",
-        "ANNA-BAY": "Star Bonus Eligible",
-        "FRED-VAL": "Standard Network Tier",
-        "COLU-COR": "Standard Network Tier",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Standard Network Tier",
-        "ROCK-MET": "Standard Network Tier"
+      "tot": {
+        "KOBE-HOV": 196.388,
+        "AARH-MID": 247.966,
+        "ODEN-SYD": 171.962,
+        "AALB-NOR": 134.198,
+        "ROSK-SJA": 146.239,
+        "ESBJ-VES": 184.651
       }
     },
     "S3": {
-      "members": {
-        "BALT-CEN": 86.8541450371403,
-        "ANNA-BAY": 83.74111346237058,
-        "FRED-VAL": 83.63574323910127,
-        "COLU-COR": 77.59450999937059,
-        "SALI-SHR": 74.50963481802059,
-        "HAGE-WST": 47.36679043822745,
-        "ROCK-MET": 82.4677727486723
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 72.24137931034483,
-        "C2_frederick_reinit_pct": 30.395626550639353,
-        "C3_mailorder_phantom_spread_pct": 0.9978885479634023,
-        "A_star_bonus_cohort_mean": 80.62883050649748,
-        "A_standard_cohort_mean": 82.3054759283944,
-        "A_network_persistence_pct": 77.45900341886424,
-        "A_network_persistent_patients": 3253.2781435922984,
-        "A_BALT_CEN": 86.8541450371403,
-        "A_ANNA_BAY": 83.74111346237058,
-        "A_FRED_VAL": 83.63574323910127,
-        "A_COLU_COR": 77.59450999937059,
-        "A_SALI_SHR": 74.50963481802059,
-        "A_HAGE_WST": 47.36679043822745,
-        "A_ROCK_MET": 82.4677727486723
-      },
       "tiers": {
-        "BALT-CEN": "Star Bonus Eligible",
-        "ANNA-BAY": "Star Bonus Eligible",
-        "FRED-VAL": "Star Bonus Eligible",
-        "COLU-COR": "Star Bonus Eligible",
-        "SALI-SHR": "Standard Network Tier",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Star Bonus Eligible"
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "STANDARD_MONITORING"
+      },
+      "tot": {
+        "KOBE-HOV": 199.347,
+        "AARH-MID": 242.535,
+        "ODEN-SYD": 170.059,
+        "AALB-NOR": 118.771,
+        "ROSK-SJA": 152.387,
+        "ESBJ-VES": 152.767
       }
     },
-    "S1+S2": {
-      "members": {
-        "BALT-CEN": 57.1254670016143,
-        "ANNA-BAY": 50.30228715199597,
-        "FRED-VAL": 60.66906658858238,
-        "COLU-COR": 51.911502187370516,
-        "SALI-SHR": 80.98149940588469,
-        "HAGE-WST": 59.2883028888438,
-        "ROCK-MET": 70.97830828485982
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 41.724137931034484,
-        "C2_frederick_reinit_pct": 13.077625570776258,
-        "C3_mailorder_phantom_spread_pct": 25.999346617132677,
-        "A_star_bonus_cohort_mean": 63.98428438215435,
-        "A_standard_cohort_mean": 60.005092491281545,
-        "A_network_persistence_pct": 61.48217426509265,
-        "A_network_persistent_patients": 2582.2513191338912,
-        "A_BALT_CEN": 57.1254670016143,
-        "A_ANNA_BAY": 50.30228715199597,
-        "A_FRED_VAL": 60.66906658858238,
-        "A_COLU_COR": 51.911502187370516,
-        "A_SALI_SHR": 80.98149940588469,
-        "A_HAGE_WST": 59.2883028888438,
-        "A_ROCK_MET": 70.97830828485982
-      },
+    "S2": {
       "tiers": {
-        "BALT-CEN": "Remediation Required",
-        "ANNA-BAY": "Remediation Required",
-        "FRED-VAL": "Remediation Required",
-        "COLU-COR": "Remediation Required",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Standard Network Tier"
-      }
-    },
-    "S1+S3": {
-      "members": {
-        "BALT-CEN": 83.17767444890501,
-        "ANNA-BAY": 53.22387208306023,
-        "FRED-VAL": 71.3143146676727,
-        "COLU-COR": 62.755800321951234,
-        "SALI-SHR": 69.70194251032828,
-        "HAGE-WST": 42.366790438227454,
-        "ROCK-MET": 82.7455505264501
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "STANDARD_MONITORING",
+        "AALB-NOR": "INTERVENTION_REQUIRED",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
       },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 41.724137931034484,
-        "C2_frederick_reinit_pct": 30.395626550639353,
-        "C3_mailorder_phantom_spread_pct": 0.9978885479634023,
-        "A_star_bonus_cohort_mean": 64.74670975368707,
-        "A_standard_cohort_mean": 76.22634176576878,
-        "A_network_persistence_pct": 67.64947960934045,
-        "A_network_persistent_patients": 2841.278143592299,
-        "A_BALT_CEN": 83.17767444890501,
-        "A_ANNA_BAY": 53.22387208306023,
-        "A_FRED_VAL": 71.3143146676727,
-        "A_COLU_COR": 62.755800321951234,
-        "A_SALI_SHR": 69.70194251032828,
-        "A_HAGE_WST": 42.366790438227454,
-        "A_ROCK_MET": 82.7455505264501
-      },
-      "tiers": {
-        "BALT-CEN": "Star Bonus Eligible",
-        "ANNA-BAY": "Remediation Required",
-        "FRED-VAL": "Standard Network Tier",
-        "COLU-COR": "Standard Network Tier",
-        "SALI-SHR": "Standard Network Tier",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Star Bonus Eligible"
+      "tot": {
+        "KOBE-HOV": 199.7,
+        "AARH-MID": 245.382,
+        "ODEN-SYD": 133.607,
+        "AALB-NOR": 168.223,
+        "ROSK-SJA": 154.174,
+        "ESBJ-VES": 188.792
       }
     },
     "S2+S3": {
-      "members": {
-        "BALT-CEN": 80.65725213624741,
-        "ANNA-BAY": 73.17774559714947,
-        "FRED-VAL": 66.31774225923819,
-        "COLU-COR": 72.91593720079119,
-        "SALI-SHR": 77.20233043732168,
-        "HAGE-WST": 60.17495487160689,
-        "ROCK-MET": 83.67440954651212
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 72.24137931034483,
-        "C2_frederick_reinit_pct": 13.077625570776258,
-        "C3_mailorder_phantom_spread_pct": 0.9978885479634023,
-        "A_star_bonus_cohort_mean": 72.23260609790312,
-        "A_standard_cohort_mean": 79.08253296118357,
-        "A_network_persistence_pct": 74.1232390149501,
-        "A_network_persistent_patients": 3113.1760386279043,
-        "A_BALT_CEN": 80.65725213624741,
-        "A_ANNA_BAY": 73.17774559714947,
-        "A_FRED_VAL": 66.31774225923819,
-        "A_COLU_COR": 72.91593720079119,
-        "A_SALI_SHR": 77.20233043732168,
-        "A_HAGE_WST": 60.17495487160689,
-        "A_ROCK_MET": 83.67440954651212
-      },
       "tiers": {
-        "BALT-CEN": "Star Bonus Eligible",
-        "ANNA-BAY": "Standard Network Tier",
-        "FRED-VAL": "Standard Network Tier",
-        "COLU-COR": "Standard Network Tier",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Star Bonus Eligible"
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "STANDARD_MONITORING",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "INTERVENTION_REQUIRED",
+        "ESBJ-VES": "STANDARD_MONITORING"
+      },
+      "tot": {
+        "KOBE-HOV": 202.658,
+        "AARH-MID": 239.951,
+        "ODEN-SYD": 131.704,
+        "AALB-NOR": 152.796,
+        "ROSK-SJA": 160.322,
+        "ESBJ-VES": 156.908
+      }
+    },
+    "S1": {
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "INTERVENTION_REQUIRED",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "tot": {
+        "KOBE-HOV": 175.01,
+        "AARH-MID": 249.598,
+        "ODEN-SYD": 172.452,
+        "AALB-NOR": 136.08,
+        "ROSK-SJA": 175.239,
+        "ESBJ-VES": 189.372
+      }
+    },
+    "S1+S3": {
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "INTERVENTION_REQUIRED",
+        "ESBJ-VES": "STANDARD_MONITORING"
+      },
+      "tot": {
+        "KOBE-HOV": 177.968,
+        "AARH-MID": 244.167,
+        "ODEN-SYD": 170.55,
+        "AALB-NOR": 120.652,
+        "ROSK-SJA": 181.387,
+        "ESBJ-VES": 157.489
+      }
+    },
+    "S1+S2": {
+      "tiers": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "STANDARD_MONITORING",
+        "AALB-NOR": "INTERVENTION_REQUIRED",
+        "ROSK-SJA": "INTERVENTION_REQUIRED",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "tot": {
+        "KOBE-HOV": 178.321,
+        "AARH-MID": 247.014,
+        "ODEN-SYD": 134.097,
+        "AALB-NOR": 170.105,
+        "ROSK-SJA": 183.174,
+        "ESBJ-VES": 193.513
       }
     },
     "S1+S2+S3": {
-      "members": {
-        "BALT-CEN": 76.98078154801212,
-        "ANNA-BAY": 42.66050421783912,
-        "FRED-VAL": 53.99631368780961,
-        "COLU-COR": 58.07722752337184,
-        "SALI-SHR": 72.39463812962937,
-        "HAGE-WST": 55.17495487160691,
-        "ROCK-MET": 83.95218732428992
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 41.724137931034484,
-        "C2_frederick_reinit_pct": 13.077625570776258,
-        "C3_mailorder_phantom_spread_pct": 0.9978885479634023,
-        "A_star_bonus_cohort_mean": 56.35048534509269,
-        "A_standard_cohort_mean": 73.00339879855797,
-        "A_network_persistence_pct": 64.31371520542629,
-        "A_network_persistent_patients": 2701.1760386279047,
-        "A_BALT_CEN": 76.98078154801212,
-        "A_ANNA_BAY": 42.66050421783912,
-        "A_FRED_VAL": 53.99631368780961,
-        "A_COLU_COR": 58.07722752337184,
-        "A_SALI_SHR": 72.39463812962937,
-        "A_HAGE_WST": 55.17495487160691,
-        "A_ROCK_MET": 83.95218732428992
-      },
       "tiers": {
-        "BALT-CEN": "Star Bonus Eligible",
-        "ANNA-BAY": "Remediation Required",
-        "FRED-VAL": "Remediation Required",
-        "COLU-COR": "Remediation Required",
-        "SALI-SHR": "Standard Network Tier",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Star Bonus Eligible"
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "STANDARD_MONITORING",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "INTERVENTION_REQUIRED",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      },
+      "tot": {
+        "KOBE-HOV": 181.28,
+        "AARH-MID": 241.583,
+        "ODEN-SYD": 132.194,
+        "AALB-NOR": 154.678,
+        "ROSK-SJA": 189.322,
+        "ESBJ-VES": 161.629
       }
     }
   },
-  "variants": {
-    "V01_base": {
-      "vals": {
-        "BALT-CEN": 66.99883049074248,
-        "ANNA-BAY": 91.38289639652743,
-        "FRED-VAL": 90.30849613987405,
-        "COLU-COR": 71.42878466336927,
-        "SALI-SHR": 83.0964960942759,
-        "HAGE-WST": 51.48013845546434,
-        "ROCK-MET": 69.49389370924222
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 72.24137931034483,
-        "C2_frederick_reinit_pct": 30.395626550639353,
-        "C3_mailorder_phantom_spread_pct": 25.999346617132677,
-        "A_star_bonus_cohort_mean": 88.26262954355913,
-        "A_standard_cohort_mean": 69.30716962111798,
-        "A_network_persistence_pct": 74.6274624785306,
-        "A_network_persistent_patients": 3134.3534240982854,
-        "A_BALT_CEN": 66.99883049074248,
-        "A_ANNA_BAY": 91.38289639652743,
-        "A_FRED_VAL": 90.30849613987405,
-        "A_COLU_COR": 71.42878466336927,
-        "A_SALI_SHR": 83.0964960942759,
-        "A_HAGE_WST": 51.48013845546434,
-        "A_ROCK_MET": 69.49389370924222
-      },
-      "tiers": {
-        "BALT-CEN": "Standard Network Tier",
-        "ANNA-BAY": "Star Bonus Eligible",
-        "FRED-VAL": "Star Bonus Eligible",
-        "COLU-COR": "Standard Network Tier",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Standard Network Tier"
-      }
-    },
-    "V02_s1_gap58": {
-      "vals": {
-        "BALT-CEN": 66.99883049074248,
-        "ANNA-BAY": 90.00358605169984,
-        "FRED-VAL": 89.77278185415977,
-        "COLU-COR": 70.46104272788538,
-        "SALI-SHR": 82.32726532504513,
-        "HAGE-WST": 50.90321537854127,
-        "ROCK-MET": 69.35500482035333
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 70.86206896551724,
-        "C2_frederick_reinit_pct": 30.395626550639353,
-        "C3_mailorder_phantom_spread_pct": 25.999346617132677,
-        "A_star_bonus_cohort_mean": 87.3678777436349,
-        "A_standard_cohort_mean": 68.93829267966039,
-        "A_network_persistence_pct": 74.03222438329252,
-        "A_network_persistent_patients": 3109.3534240982854,
-        "A_BALT_CEN": 66.99883049074248,
-        "A_ANNA_BAY": 90.00358605169984,
-        "A_FRED_VAL": 89.77278185415977,
-        "A_COLU_COR": 70.46104272788538,
-        "A_SALI_SHR": 82.32726532504513,
-        "A_HAGE_WST": 50.90321537854127,
-        "A_ROCK_MET": 69.35500482035333
-      },
-      "tiers": {
-        "BALT-CEN": "Standard Network Tier",
-        "ANNA-BAY": "Star Bonus Eligible",
-        "FRED-VAL": "Star Bonus Eligible",
-        "COLU-COR": "Standard Network Tier",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Standard Network Tier"
-      }
-    },
-    "V03_s1_gap62": {
-      "vals": {
-        "BALT-CEN": 67.1458893142719,
-        "ANNA-BAY": 92.58979294825157,
-        "FRED-VAL": 90.66563899701691,
-        "COLU-COR": 72.07394595369185,
-        "SALI-SHR": 83.67341917119899,
-        "HAGE-WST": 51.67244614777204,
-        "ROCK-MET": 69.49389370924222
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 73.44827586206897,
-        "C2_frederick_reinit_pct": 30.395626550639353,
-        "C3_mailorder_phantom_spread_pct": 25.999346617132677,
-        "A_star_bonus_cohort_mean": 88.97628370548915,
-        "A_standard_cohort_mean": 69.57124299240199,
-        "A_network_persistence_pct": 75.05603390710203,
-        "A_network_persistent_patients": 3152.3534240982854,
-        "A_BALT_CEN": 67.1458893142719,
-        "A_ANNA_BAY": 92.58979294825157,
-        "A_FRED_VAL": 90.66563899701691,
-        "A_COLU_COR": 72.07394595369185,
-        "A_SALI_SHR": 83.67341917119899,
-        "A_HAGE_WST": 51.67244614777204,
-        "A_ROCK_MET": 69.49389370924222
-      },
-      "tiers": {
-        "BALT-CEN": "Standard Network Tier",
-        "ANNA-BAY": "Star Bonus Eligible",
-        "FRED-VAL": "Star Bonus Eligible",
-        "COLU-COR": "Standard Network Tier",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Standard Network Tier"
-      }
-    },
-    "V04_s1_eff95": {
-      "vals": {
-        "BALT-CEN": 66.99883049074248,
-        "ANNA-BAY": 90.52082743101019,
-        "FRED-VAL": 89.95135328273119,
-        "COLU-COR": 70.62233305046604,
-        "SALI-SHR": 82.71188070966052,
-        "HAGE-WST": 51.09552307084896,
-        "ROCK-MET": 69.49389370924222
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 71.37931034482759,
-        "C2_frederick_reinit_pct": 30.395626550639353,
-        "C3_mailorder_phantom_spread_pct": 25.999346617132677,
-        "A_star_bonus_cohort_mean": 87.7280204744673,
-        "A_standard_cohort_mean": 69.0383524168169,
-        "A_network_persistence_pct": 74.24651009757822,
-        "A_network_persistent_patients": 3118.3534240982854,
-        "A_BALT_CEN": 66.99883049074248,
-        "A_ANNA_BAY": 90.52082743101019,
-        "A_FRED_VAL": 89.95135328273119,
-        "A_COLU_COR": 70.62233305046604,
-        "A_SALI_SHR": 82.71188070966052,
-        "A_HAGE_WST": 51.09552307084896,
-        "A_ROCK_MET": 69.49389370924222
-      },
-      "tiers": {
-        "BALT-CEN": "Standard Network Tier",
-        "ANNA-BAY": "Star Bonus Eligible",
-        "FRED-VAL": "Star Bonus Eligible",
-        "COLU-COR": "Standard Network Tier",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Standard Network Tier"
-      }
-    },
-    "V05_s1_eff98": {
-      "vals": {
-        "BALT-CEN": 66.99883049074248,
-        "ANNA-BAY": 91.38289639652743,
-        "FRED-VAL": 90.30849613987405,
-        "COLU-COR": 71.42878466336927,
-        "SALI-SHR": 83.0964960942759,
-        "HAGE-WST": 51.48013845546434,
-        "ROCK-MET": 69.49389370924222
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 72.24137931034483,
-        "C2_frederick_reinit_pct": 30.395626550639353,
-        "C3_mailorder_phantom_spread_pct": 25.999346617132677,
-        "A_star_bonus_cohort_mean": 88.26262954355913,
-        "A_standard_cohort_mean": 69.30716962111798,
-        "A_network_persistence_pct": 74.6274624785306,
-        "A_network_persistent_patients": 3134.3534240982854,
-        "A_BALT_CEN": 66.99883049074248,
-        "A_ANNA_BAY": 91.38289639652743,
-        "A_FRED_VAL": 90.30849613987405,
-        "A_COLU_COR": 71.42878466336927,
-        "A_SALI_SHR": 83.0964960942759,
-        "A_HAGE_WST": 51.48013845546434,
-        "A_ROCK_MET": 69.49389370924222
-      },
-      "tiers": {
-        "BALT-CEN": "Standard Network Tier",
-        "ANNA-BAY": "Star Bonus Eligible",
-        "FRED-VAL": "Star Bonus Eligible",
-        "COLU-COR": "Standard Network Tier",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Standard Network Tier"
-      }
-    },
-    "V06_s2_exp": {
-      "vals": {
-        "BALT-CEN": 66.16043640372655,
-        "ANNA-BAY": 89.86054198172148,
-        "FRED-VAL": 87.97354259316587,
-        "COLU-COR": 70.02452658108285,
-        "SALI-SHR": 82.72770464970726,
-        "HAGE-WST": 51.23198175266797,
-        "ROCK-MET": 69.33480342817697
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 72.24137931034483,
-        "C2_frederick_reinit_pct": 28.060673003931175,
-        "C3_mailorder_phantom_spread_pct": 25.999346617132677,
-        "A_star_bonus_cohort_mean": 86.85392974153154,
-        "A_standard_cohort_mean": 68.50658880432879,
-        "A_network_persistence_pct": 73.65921353188078,
-        "A_network_persistent_patients": 3093.686968338993,
-        "A_BALT_CEN": 66.16043640372655,
-        "A_ANNA_BAY": 89.86054198172148,
-        "A_FRED_VAL": 87.97354259316587,
-        "A_COLU_COR": 70.02452658108285,
-        "A_SALI_SHR": 82.72770464970726,
-        "A_HAGE_WST": 51.23198175266797,
-        "A_ROCK_MET": 69.33480342817697
-      },
-      "tiers": {
-        "BALT-CEN": "Standard Network Tier",
-        "ANNA-BAY": "Star Bonus Eligible",
-        "FRED-VAL": "Star Bonus Eligible",
-        "COLU-COR": "Standard Network Tier",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Standard Network Tier"
-      }
-    },
-    "V07_s2_loglog": {
-      "vals": {
-        "BALT-CEN": 66.34718162883433,
-        "ANNA-BAY": 90.32079212878759,
-        "FRED-VAL": 88.48317670569409,
-        "COLU-COR": 71.39998671028593,
-        "SALI-SHR": 83.15049690577933,
-        "HAGE-WST": 51.23261918034642,
-        "ROCK-MET": 69.51789605706732
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 72.24137931034483,
-        "C2_frederick_reinit_pct": 28.570307116459382,
-        "C3_mailorder_phantom_spread_pct": 25.999346617132677,
-        "A_star_bonus_cohort_mean": 87.31815524675368,
-        "A_standard_cohort_mean": 69.0883547987292,
-        "A_network_persistence_pct": 74.10781409136762,
-        "A_network_persistent_patients": 3112.52819183744,
-        "A_BALT_CEN": 66.34718162883433,
-        "A_ANNA_BAY": 90.32079212878759,
-        "A_FRED_VAL": 88.48317670569409,
-        "A_COLU_COR": 71.39998671028593,
-        "A_SALI_SHR": 83.15049690577933,
-        "A_HAGE_WST": 51.23261918034642,
-        "A_ROCK_MET": 69.51789605706732
-      },
-      "tiers": {
-        "BALT-CEN": "Standard Network Tier",
-        "ANNA-BAY": "Star Bonus Eligible",
-        "FRED-VAL": "Star Bonus Eligible",
-        "COLU-COR": "Standard Network Tier",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Standard Network Tier"
-      }
-    },
-    "V08_s2_lognorm": {
-      "vals": {
-        "BALT-CEN": 66.15363288899098,
-        "ANNA-BAY": 90.07662892348894,
-        "FRED-VAL": 87.93487798107653,
-        "COLU-COR": 71.01773289495361,
-        "SALI-SHR": 83.34330626537452,
-        "HAGE-WST": 51.183866229509846,
-        "ROCK-MET": 69.60443934778036
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 72.24137931034483,
-        "C2_frederick_reinit_pct": 28.02200839184182,
-        "C3_mailorder_phantom_spread_pct": 25.999346617132677,
-        "A_star_bonus_cohort_mean": 87.11827105664666,
-        "A_standard_cohort_mean": 68.92526837724165,
-        "A_network_persistence_pct": 73.94589696003649,
-        "A_network_persistent_patients": 3105.7276723215327,
-        "A_BALT_CEN": 66.15363288899098,
-        "A_ANNA_BAY": 90.07662892348894,
-        "A_FRED_VAL": 87.93487798107653,
-        "A_COLU_COR": 71.01773289495361,
-        "A_SALI_SHR": 83.34330626537452,
-        "A_HAGE_WST": 51.183866229509846,
-        "A_ROCK_MET": 69.60443934778036
-      },
-      "tiers": {
-        "BALT-CEN": "Standard Network Tier",
-        "ANNA-BAY": "Star Bonus Eligible",
-        "FRED-VAL": "Star Bonus Eligible",
-        "COLU-COR": "Standard Network Tier",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Standard Network Tier"
-      }
-    },
-    "V09_s2_cox_breslow": {
-      "vals": {
-        "BALT-CEN": 67.05234015022423,
-        "ANNA-BAY": 91.48188029452331,
-        "FRED-VAL": 90.45736501855647,
-        "COLU-COR": 71.58035496906277,
-        "SALI-SHR": 83.14555719510022,
-        "HAGE-WST": 51.547175135814626,
-        "ROCK-MET": 69.51516415908172
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 72.24137931034483,
-        "C2_frederick_reinit_pct": 30.544495429321767,
-        "C3_mailorder_phantom_spread_pct": 25.999346617132677,
-        "A_star_bonus_cohort_mean": 88.36160083606,
-        "A_standard_cohort_mean": 69.38261975945625,
-        "A_network_persistence_pct": 74.71003937400025,
-        "A_network_persistent_patients": 3137.8216537080107,
-        "A_BALT_CEN": 67.05234015022423,
-        "A_ANNA_BAY": 91.48188029452331,
-        "A_FRED_VAL": 90.45736501855647,
-        "A_COLU_COR": 71.58035496906277,
-        "A_SALI_SHR": 83.14555719510022,
-        "A_HAGE_WST": 51.547175135814626,
-        "A_ROCK_MET": 69.51516415908172
-      },
-      "tiers": {
-        "BALT-CEN": "Standard Network Tier",
-        "ANNA-BAY": "Star Bonus Eligible",
-        "FRED-VAL": "Star Bonus Eligible",
-        "COLU-COR": "Standard Network Tier",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Standard Network Tier"
-      }
-    },
-    "V10_s2_km_stratum": {
-      "vals": {
-        "BALT-CEN": 66.95398530386488,
-        "ANNA-BAY": 91.29567495562753,
-        "FRED-VAL": 90.18410077613962,
-        "COLU-COR": 72.21773884837721,
-        "SALI-SHR": 83.25560590115364,
-        "HAGE-WST": 51.65079421287032,
-        "ROCK-MET": 69.56197843925315
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 72.24137931034483,
-        "C2_frederick_reinit_pct": 30.271231186904913,
-        "C3_mailorder_phantom_spread_pct": 25.999346617132677,
-        "A_star_bonus_cohort_mean": 88.24512721097359,
-        "A_standard_cohort_mean": 69.57790086383174,
-        "A_network_persistence_pct": 74.76053536597115,
-        "A_network_persistent_patients": 3139.9424853707887,
-        "A_BALT_CEN": 66.95398530386488,
-        "A_ANNA_BAY": 91.29567495562753,
-        "A_FRED_VAL": 90.18410077613962,
-        "A_COLU_COR": 72.21773884837721,
-        "A_SALI_SHR": 83.25560590115364,
-        "A_HAGE_WST": 51.65079421287032,
-        "A_ROCK_MET": 69.56197843925315
-      },
-      "tiers": {
-        "BALT-CEN": "Standard Network Tier",
-        "ANNA-BAY": "Star Bonus Eligible",
-        "FRED-VAL": "Star Bonus Eligible",
-        "COLU-COR": "Standard Network Tier",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Standard Network Tier"
-      }
-    },
-    "V11_s2_km_hub": {
-      "vals": {
-        "BALT-CEN": 67.84387949341463,
-        "ANNA-BAY": 91.28981718182118,
-        "FRED-VAL": 89.36877326299805,
-        "COLU-COR": 73.17844481524857,
-        "SALI-SHR": 83.32149014370967,
-        "HAGE-WST": 51.66021369761391,
-        "ROCK-MET": 68.84066232775494
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 72.24137931034483,
-        "C2_frederick_reinit_pct": 29.455903673763338,
-        "C3_mailorder_phantom_spread_pct": 25.999346617132677,
-        "A_star_bonus_cohort_mean": 87.9933601961763,
-        "A_standard_cohort_mean": 69.95432887880605,
-        "A_network_persistence_pct": 74.82258183504358,
-        "A_network_persistent_patients": 3142.5484370718304,
-        "A_BALT_CEN": 67.84387949341463,
-        "A_ANNA_BAY": 91.28981718182118,
-        "A_FRED_VAL": 89.36877326299805,
-        "A_COLU_COR": 73.17844481524857,
-        "A_SALI_SHR": 83.32149014370967,
-        "A_HAGE_WST": 51.66021369761391,
-        "A_ROCK_MET": 68.84066232775494
-      },
-      "tiers": {
-        "BALT-CEN": "Standard Network Tier",
-        "ANNA-BAY": "Star Bonus Eligible",
-        "FRED-VAL": "Star Bonus Eligible",
-        "COLU-COR": "Standard Network Tier",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Standard Network Tier"
-      }
-    },
-    "V12_s2_early_logit": {
-      "vals": {
-        "BALT-CEN": 66.83499677257296,
-        "ANNA-BAY": 91.13602002979388,
-        "FRED-VAL": 89.8478458024727,
-        "COLU-COR": 73.06331676034424,
-        "SALI-SHR": 83.37738760157995,
-        "HAGE-WST": 51.638999037158605,
-        "ROCK-MET": 69.61336073695975
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 72.24137931034483,
-        "C2_frederick_reinit_pct": 29.934976213238002,
-        "C3_mailorder_phantom_spread_pct": 25.999346617132677,
-        "A_star_bonus_cohort_mean": 88.12041781128217,
-        "A_standard_cohort_mean": 69.83722475662564,
-        "A_network_persistence_pct": 74.82163815385316,
-        "A_network_persistent_patients": 3142.5088024618326,
-        "A_BALT_CEN": 66.83499677257296,
-        "A_ANNA_BAY": 91.13602002979388,
-        "A_FRED_VAL": 89.8478458024727,
-        "A_COLU_COR": 73.06331676034424,
-        "A_SALI_SHR": 83.37738760157995,
-        "A_HAGE_WST": 51.638999037158605,
-        "A_ROCK_MET": 69.61336073695975
-      },
-      "tiers": {
-        "BALT-CEN": "Standard Network Tier",
-        "ANNA-BAY": "Star Bonus Eligible",
-        "FRED-VAL": "Star Bonus Eligible",
-        "COLU-COR": "Standard Network Tier",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Standard Network Tier"
-      }
-    },
-    "V13_s3_logit_anch": {
-      "vals": {
-        "BALT-CEN": 67.05318737797135,
-        "ANNA-BAY": 91.4914753802518,
-        "FRED-VAL": 90.23083349116172,
-        "COLU-COR": 71.62497375972504,
-        "SALI-SHR": 83.1601301124461,
-        "HAGE-WST": 51.6119004573421,
-        "ROCK-MET": 69.54754209914944
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 72.24137931034483,
-        "C2_frederick_reinit_pct": 30.395626550639353,
-        "C3_mailorder_phantom_spread_pct": 26.008977996734828,
-        "A_star_bonus_cohort_mean": 88.29414632795321,
-        "A_standard_cohort_mean": 69.40856774561529,
-        "A_network_persistence_pct": 74.70325234079147,
-        "A_network_persistent_patients": 3137.536598313241,
-        "A_BALT_CEN": 67.05318737797135,
-        "A_ANNA_BAY": 91.4914753802518,
-        "A_FRED_VAL": 90.23083349116172,
-        "A_COLU_COR": 71.62497375972504,
-        "A_SALI_SHR": 83.1601301124461,
-        "A_HAGE_WST": 51.6119004573421,
-        "A_ROCK_MET": 69.54754209914944
-      },
-      "tiers": {
-        "BALT-CEN": "Standard Network Tier",
-        "ANNA-BAY": "Star Bonus Eligible",
-        "FRED-VAL": "Star Bonus Eligible",
-        "COLU-COR": "Standard Network Tier",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Standard Network Tier"
-      }
-    },
-    "V14_s3_probit_k": {
-      "vals": {
-        "BALT-CEN": 67.26859387455995,
-        "ANNA-BAY": 91.39042530678887,
-        "FRED-VAL": 90.31094251366058,
-        "COLU-COR": 71.32323329226666,
-        "SALI-SHR": 83.07639452213186,
-        "HAGE-WST": 51.454927210006296,
-        "ROCK-MET": 69.44766825277824
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 72.24137931034483,
-        "C2_frederick_reinit_pct": 30.395626550639353,
-        "C3_mailorder_phantom_spread_pct": 25.867476081311885,
-        "A_star_bonus_cohort_mean": 88.25925411419377,
-        "A_standard_cohort_mean": 69.34649847320162,
-        "A_network_persistence_pct": 74.64338842957281,
-        "A_network_persistent_patients": 3135.0223140420576,
-        "A_BALT_CEN": 67.26859387455995,
-        "A_ANNA_BAY": 91.39042530678887,
-        "A_FRED_VAL": 90.31094251366058,
-        "A_COLU_COR": 71.32323329226666,
-        "A_SALI_SHR": 83.07639452213186,
-        "A_HAGE_WST": 51.454927210006296,
-        "A_ROCK_MET": 69.44766825277824
-      },
-      "tiers": {
-        "BALT-CEN": "Standard Network Tier",
-        "ANNA-BAY": "Star Bonus Eligible",
-        "FRED-VAL": "Star Bonus Eligible",
-        "COLU-COR": "Standard Network Tier",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Standard Network Tier"
-      }
-    },
-    "V15_s3_cloglog_k": {
-      "vals": {
-        "BALT-CEN": 68.1006601844555,
-        "ANNA-BAY": 91.40059913553674,
-        "FRED-VAL": 90.3136320617875,
-        "COLU-COR": 71.23539528770064,
-        "SALI-SHR": 83.05412752947709,
-        "HAGE-WST": 51.457909569072775,
-        "ROCK-MET": 69.57319472809941
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 72.24137931034483,
-        "C2_frederick_reinit_pct": 30.395626550639353,
-        "C3_mailorder_phantom_spread_pct": 25.36641269604876,
-        "A_star_bonus_cohort_mean": 88.25611957560045,
-        "A_standard_cohort_mean": 69.63641673341851,
-        "A_network_persistence_pct": 74.78603213154618,
-        "A_network_persistent_patients": 3141.0133495249397,
-        "A_BALT_CEN": 68.1006601844555,
-        "A_ANNA_BAY": 91.40059913553674,
-        "A_FRED_VAL": 90.3136320617875,
-        "A_COLU_COR": 71.23539528770064,
-        "A_SALI_SHR": 83.05412752947709,
-        "A_HAGE_WST": 51.457909569072775,
-        "A_ROCK_MET": 69.57319472809941
-      },
-      "tiers": {
-        "BALT-CEN": "Standard Network Tier",
-        "ANNA-BAY": "Star Bonus Eligible",
-        "FRED-VAL": "Star Bonus Eligible",
-        "COLU-COR": "Standard Network Tier",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Standard Network Tier"
-      }
-    },
-    "V16_s3_pooled_logit": {
-      "vals": {
-        "BALT-CEN": 66.7957397057686,
-        "ANNA-BAY": 91.47431298457492,
-        "FRED-VAL": 90.21852430001121,
-        "COLU-COR": 71.50900477130479,
-        "SALI-SHR": 83.14816275438692,
-        "HAGE-WST": 51.59572050428083,
-        "ROCK-MET": 69.36778448567865
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 72.24137931034483,
-        "C2_frederick_reinit_pct": 30.395626550639353,
-        "C3_mailorder_phantom_spread_pct": 26.215613281512407,
-        "A_star_bonus_cohort_mean": 88.28033334632435,
-        "A_standard_cohort_mean": 69.22417632091735,
-        "A_network_persistence_pct": 74.60613933842552,
-        "A_network_persistent_patients": 3133.457852213872,
-        "A_BALT_CEN": 66.7957397057686,
-        "A_ANNA_BAY": 91.47431298457492,
-        "A_FRED_VAL": 90.21852430001121,
-        "A_COLU_COR": 71.50900477130479,
-        "A_SALI_SHR": 83.14816275438692,
-        "A_HAGE_WST": 51.59572050428083,
-        "A_ROCK_MET": 69.36778448567865
-      },
-      "tiers": {
-        "BALT-CEN": "Standard Network Tier",
-        "ANNA-BAY": "Star Bonus Eligible",
-        "FRED-VAL": "Star Bonus Eligible",
-        "COLU-COR": "Standard Network Tier",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Standard Network Tier"
-      }
-    },
-    "V17_s3_logit_k2": {
-      "vals": {
-        "BALT-CEN": 66.8455359587811,
-        "ANNA-BAY": 91.33727783792672,
-        "FRED-VAL": 90.35817128058068,
-        "COLU-COR": 71.46521197593394,
-        "SALI-SHR": 83.12588775871525,
-        "HAGE-WST": 51.478176960884475,
-        "ROCK-MET": 69.30983356971632
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 72.24137931034483,
-        "C2_frederick_reinit_pct": 30.395626550639353,
-        "C3_mailorder_phantom_spread_pct": 26.197415617315666,
-        "A_star_bonus_cohort_mean": 88.2737789590742,
-        "A_standard_cohort_mean": 69.20686050147712,
-        "A_network_persistence_pct": 74.58018732489536,
-        "A_network_persistent_patients": 3132.3678676456047,
-        "A_BALT_CEN": 66.8455359587811,
-        "A_ANNA_BAY": 91.33727783792672,
-        "A_FRED_VAL": 90.35817128058068,
-        "A_COLU_COR": 71.46521197593394,
-        "A_SALI_SHR": 83.12588775871525,
-        "A_HAGE_WST": 51.478176960884475,
-        "A_ROCK_MET": 69.30983356971632
-      },
-      "tiers": {
-        "BALT-CEN": "Standard Network Tier",
-        "ANNA-BAY": "Star Bonus Eligible",
-        "FRED-VAL": "Star Bonus Eligible",
-        "COLU-COR": "Standard Network Tier",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Standard Network Tier"
-      }
-    },
-    "V18_s3_nls_bin": {
-      "vals": {
-        "BALT-CEN": 66.43492687835942,
-        "ANNA-BAY": 91.33907270817662,
-        "FRED-VAL": 90.29965006394535,
-        "COLU-COR": 71.65880793774063,
-        "SALI-SHR": 83.1464426911203,
-        "HAGE-WST": 51.47386140697405,
-        "ROCK-MET": 69.41384778052839
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 72.24137931034483,
-        "C2_frederick_reinit_pct": 30.395626550639353,
-        "C3_mailorder_phantom_spread_pct": 26.371267984525513,
-        "A_star_bonus_cohort_mean": 88.26172182108076,
-        "A_standard_cohort_mean": 69.16919419887614,
-        "A_network_persistence_pct": 74.55457284243451,
-        "A_network_persistent_patients": 3131.292059382249,
-        "A_BALT_CEN": 66.43492687835942,
-        "A_ANNA_BAY": 91.33907270817662,
-        "A_FRED_VAL": 90.29965006394535,
-        "A_COLU_COR": 71.65880793774063,
-        "A_SALI_SHR": 83.1464426911203,
-        "A_HAGE_WST": 51.47386140697405,
-        "A_ROCK_MET": 69.41384778052839
-      },
-      "tiers": {
-        "BALT-CEN": "Standard Network Tier",
-        "ANNA-BAY": "Star Bonus Eligible",
-        "FRED-VAL": "Star Bonus Eligible",
-        "COLU-COR": "Standard Network Tier",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Standard Network Tier"
-      }
-    },
-    "V19_s3_nls_huber": {
-      "vals": {
-        "BALT-CEN": 67.27284777653308,
-        "ANNA-BAY": 91.39297507505351,
-        "FRED-VAL": 90.39562655063935,
-        "COLU-COR": 71.49448557490135,
-        "SALI-SHR": 83.29522399356915,
-        "HAGE-WST": 51.34684059642078,
-        "ROCK-MET": 69.98520579844686
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 72.24137931034483,
-        "C2_frederick_reinit_pct": 30.395626550639353,
-        "C3_mailorder_phantom_spread_pct": 25.815409828928303,
-        "A_star_bonus_cohort_mean": 88.36127520642067,
-        "A_standard_cohort_mean": 69.5841797166271,
-        "A_network_persistence_pct": 74.78686088524927,
-        "A_network_persistent_patients": 3141.0481571804694,
-        "A_BALT_CEN": 67.27284777653308,
-        "A_ANNA_BAY": 91.39297507505351,
-        "A_FRED_VAL": 90.39562655063935,
-        "A_COLU_COR": 71.49448557490135,
-        "A_SALI_SHR": 83.29522399356915,
-        "A_HAGE_WST": 51.34684059642078,
-        "A_ROCK_MET": 69.98520579844686
-      },
-      "tiers": {
-        "BALT-CEN": "Standard Network Tier",
-        "ANNA-BAY": "Star Bonus Eligible",
-        "FRED-VAL": "Star Bonus Eligible",
-        "COLU-COR": "Standard Network Tier",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Standard Network Tier"
-      }
-    },
-    "V20_s3_direct_k12": {
-      "vals": {
-        "BALT-CEN": 64.55970256638183,
-        "ANNA-BAY": 91.88016836907877,
-        "FRED-VAL": 90.39562655063935,
-        "COLU-COR": 68.06535378320912,
-        "SALI-SHR": 82.86116674594167,
-        "HAGE-WST": 50.77839070394458,
-        "ROCK-MET": 70.63091612757697
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 72.24137931034483,
-        "C2_frederick_reinit_pct": 30.395626550639353,
-        "C3_mailorder_phantom_spread_pct": 26.415070021811395,
-        "A_star_bonus_cohort_mean": 88.37898722188659,
-        "A_standard_cohort_mean": 67.75199082572264,
-        "A_network_persistence_pct": 73.89523692832125,
-        "A_network_persistent_patients": 3103.5999509894928,
-        "A_BALT_CEN": 64.55970256638183,
-        "A_ANNA_BAY": 91.88016836907877,
-        "A_FRED_VAL": 90.39562655063935,
-        "A_COLU_COR": 68.06535378320912,
-        "A_SALI_SHR": 82.86116674594167,
-        "A_HAGE_WST": 50.77839070394458,
-        "A_ROCK_MET": 70.63091612757697
-      },
-      "tiers": {
-        "BALT-CEN": "Standard Network Tier",
-        "ANNA-BAY": "Star Bonus Eligible",
-        "FRED-VAL": "Star Bonus Eligible",
-        "COLU-COR": "Standard Network Tier",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Standard Network Tier"
-      }
-    },
-    "V21_s3_isotonic_k": {
-      "vals": {
-        "BALT-CEN": 64.55970256638183,
-        "ANNA-BAY": 91.58688406717378,
-        "FRED-VAL": 90.09229376054809,
-        "COLU-COR": 69.85359223009311,
-        "SALI-SHR": 83.14836784072703,
-        "HAGE-WST": 50.59221938069587,
-        "ROCK-MET": 70.63091612757697
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 72.24137931034483,
-        "C2_frederick_reinit_pct": 30.395626550639353,
-        "C3_mailorder_phantom_spread_pct": 26.70227111659676,
-        "A_star_bonus_cohort_mean": 88.27584855614964,
-        "A_standard_cohort_mean": 68.3480703080173,
-        "A_network_persistence_pct": 74.09077789515725,
-        "A_network_persistent_patients": 3111.812671596604,
-        "A_BALT_CEN": 64.55970256638183,
-        "A_ANNA_BAY": 91.58688406717378,
-        "A_FRED_VAL": 90.09229376054809,
-        "A_COLU_COR": 69.85359223009311,
-        "A_SALI_SHR": 83.14836784072703,
-        "A_HAGE_WST": 50.59221938069587,
-        "A_ROCK_MET": 70.63091612757697
-      },
-      "tiers": {
-        "BALT-CEN": "Standard Network Tier",
-        "ANNA-BAY": "Star Bonus Eligible",
-        "FRED-VAL": "Star Bonus Eligible",
-        "COLU-COR": "Standard Network Tier",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Standard Network Tier"
-      }
-    },
-    "V22_s3_c1_only": {
-      "vals": {
-        "BALT-CEN": 66.88999971792089,
-        "ANNA-BAY": 91.36590513690801,
-        "FRED-VAL": 90.35136972671482,
-        "COLU-COR": 71.46017621765532,
-        "SALI-SHR": 83.1049663415877,
-        "HAGE-WST": 51.47688971360444,
-        "ROCK-MET": 69.51839133796784
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 72.24137931034483,
-        "C2_frederick_reinit_pct": 30.395626550639353,
-        "C3_mailorder_phantom_spread_pct": 26.04998343649245,
-        "A_star_bonus_cohort_mean": 88.27408040173684,
-        "A_standard_cohort_mean": 69.28952242451469,
-        "A_network_persistence_pct": 74.62269238131815,
-        "A_network_persistent_patients": 3134.1530800153623,
-        "A_BALT_CEN": 66.88999971792089,
-        "A_ANNA_BAY": 91.36590513690801,
-        "A_FRED_VAL": 90.35136972671482,
-        "A_COLU_COR": 71.46017621765532,
-        "A_SALI_SHR": 83.1049663415877,
-        "A_HAGE_WST": 51.47688971360444,
-        "A_ROCK_MET": 69.51839133796784
-      },
-      "tiers": {
-        "BALT-CEN": "Standard Network Tier",
-        "ANNA-BAY": "Star Bonus Eligible",
-        "FRED-VAL": "Star Bonus Eligible",
-        "COLU-COR": "Standard Network Tier",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Standard Network Tier"
-      }
-    },
-    "V23_s3_anch_k1": {
-      "vals": {
-        "BALT-CEN": 66.41523673769825,
-        "ANNA-BAY": 91.45463717258106,
-        "FRED-VAL": 90.24480518519962,
-        "COLU-COR": 71.35694216963881,
-        "SALI-SHR": 83.13735817806213,
-        "HAGE-WST": 51.537682349146294,
-        "ROCK-MET": 69.19492016632728
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 72.24137931034483,
-        "C2_frederick_reinit_pct": 30.395626550639353,
-        "C3_mailorder_phantom_spread_pct": 26.481492348898488,
-        "A_star_bonus_cohort_mean": 88.27893351194761,
-        "A_standard_cohort_mean": 68.98903302455479,
-        "A_network_persistence_pct": 74.48471647250564,
-        "A_network_persistent_patients": 3128.358091845237,
-        "A_BALT_CEN": 66.41523673769825,
-        "A_ANNA_BAY": 91.45463717258106,
-        "A_FRED_VAL": 90.24480518519962,
-        "A_COLU_COR": 71.35694216963881,
-        "A_SALI_SHR": 83.13735817806213,
-        "A_HAGE_WST": 51.537682349146294,
-        "A_ROCK_MET": 69.19492016632728
-      },
-      "tiers": {
-        "BALT-CEN": "Standard Network Tier",
-        "ANNA-BAY": "Star Bonus Eligible",
-        "FRED-VAL": "Star Bonus Eligible",
-        "COLU-COR": "Standard Network Tier",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Standard Network Tier"
-      }
-    },
-    "V24_s3_man_k12": {
-      "vals": {
-        "BALT-CEN": 65.60288545062254,
-        "ANNA-BAY": 91.08356166681898,
-        "FRED-VAL": 90.1479143012723,
-        "COLU-COR": 70.32886691742775,
-        "SALI-SHR": 82.83173263245617,
-        "HAGE-WST": 51.26856034207424,
-        "ROCK-MET": 67.73796476366076
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 72.24137931034483,
-        "C2_frederick_reinit_pct": 30.395626550639353,
-        "C3_mailorder_phantom_spread_pct": 27.31052014816364,
-        "A_star_bonus_cohort_mean": 88.02106953351581,
-        "A_standard_cohort_mean": 67.88990571057035,
-        "A_network_persistence_pct": 73.81634389221134,
-        "A_network_persistent_patients": 3100.286443472876,
-        "A_BALT_CEN": 65.60288545062254,
-        "A_ANNA_BAY": 91.08356166681898,
-        "A_FRED_VAL": 90.1479143012723,
-        "A_COLU_COR": 70.32886691742775,
-        "A_SALI_SHR": 82.83173263245617,
-        "A_HAGE_WST": 51.26856034207424,
-        "A_ROCK_MET": 67.73796476366076
-      },
-      "tiers": {
-        "BALT-CEN": "Standard Network Tier",
-        "ANNA-BAY": "Star Bonus Eligible",
-        "FRED-VAL": "Star Bonus Eligible",
-        "COLU-COR": "Standard Network Tier",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Standard Network Tier"
-      }
-    },
-    "V25_joint_a": {
-      "vals": {
-        "BALT-CEN": 66.61694501265181,
-        "ANNA-BAY": 88.94901069422144,
-        "FRED-VAL": 87.94990879376633,
-        "COLU-COR": 70.32669340369944,
-        "SALI-SHR": 82.36116456440452,
-        "HAGE-WST": 50.6304848579653,
-        "ROCK-MET": 69.33278171171446
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 70.86206896551724,
-        "C2_frederick_reinit_pct": 28.570307116459382,
-        "C3_mailorder_phantom_spread_pct": 25.867476081311885,
-        "A_star_bonus_cohort_mean": 86.4200280174641,
-        "A_standard_cohort_mean": 68.75880670935523,
-        "A_network_persistence_pct": 73.5285019471717,
-        "A_network_persistent_patients": 3088.1970817812116,
-        "A_BALT_CEN": 66.61694501265181,
-        "A_ANNA_BAY": 88.94901069422144,
-        "A_FRED_VAL": 87.94990879376633,
-        "A_COLU_COR": 70.32669340369944,
-        "A_SALI_SHR": 82.36116456440452,
-        "A_HAGE_WST": 50.6304848579653,
-        "A_ROCK_MET": 69.33278171171446
-      },
-      "tiers": {
-        "BALT-CEN": "Standard Network Tier",
-        "ANNA-BAY": "Star Bonus Eligible",
-        "FRED-VAL": "Star Bonus Eligible",
-        "COLU-COR": "Standard Network Tier",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Standard Network Tier"
-      }
-    },
-    "V26_joint_b": {
-      "vals": {
-        "BALT-CEN": 67.409324920969,
-        "ANNA-BAY": 91.08514127245493,
-        "FRED-VAL": 88.33582137222218,
-        "COLU-COR": 70.4762984957368,
-        "SALI-SHR": 83.26225916183152,
-        "HAGE-WST": 51.402060558584104,
-        "ROCK-MET": 69.41410444703416
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 73.44827586206897,
-        "C2_frederick_reinit_pct": 28.060673003931175,
-        "C3_mailorder_phantom_spread_pct": 25.36641269604876,
-        "A_star_bonus_cohort_mean": 87.56107393550288,
-        "A_standard_cohort_mean": 69.09990928791332,
-        "A_network_persistence_pct": 74.2463546134678,
-        "A_network_persistent_patients": 3118.3468937656476,
-        "A_BALT_CEN": 67.409324920969,
-        "A_ANNA_BAY": 91.08514127245493,
-        "A_FRED_VAL": 88.33582137222218,
-        "A_COLU_COR": 70.4762984957368,
-        "A_SALI_SHR": 83.26225916183152,
-        "A_HAGE_WST": 51.402060558584104,
-        "A_ROCK_MET": 69.41410444703416
-      },
-      "tiers": {
-        "BALT-CEN": "Standard Network Tier",
-        "ANNA-BAY": "Star Bonus Eligible",
-        "FRED-VAL": "Star Bonus Eligible",
-        "COLU-COR": "Standard Network Tier",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Standard Network Tier"
-      }
-    },
-    "V27_joint_c": {
-      "vals": {
-        "BALT-CEN": 65.9505421040171,
-        "ANNA-BAY": 89.3059765460192,
-        "FRED-VAL": 87.48776328407082,
-        "COLU-COR": 70.2915013899859,
-        "SALI-SHR": 83.01035754087015,
-        "HAGE-WST": 50.91483289371095,
-        "ROCK-MET": 69.4783301242168
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 71.37931034482759,
-        "C2_frederick_reinit_pct": 28.02200839184182,
-        "C3_mailorder_phantom_spread_pct": 26.215613281512407,
-        "A_star_bonus_cohort_mean": 86.60136579032006,
-        "A_standard_cohort_mean": 68.57345787273992,
-        "A_network_persistence_pct": 73.54362143897903,
-        "A_network_persistent_patients": 3088.832100437119,
-        "A_BALT_CEN": 65.9505421040171,
-        "A_ANNA_BAY": 89.3059765460192,
-        "A_FRED_VAL": 87.48776328407082,
-        "A_COLU_COR": 70.2915013899859,
-        "A_SALI_SHR": 83.01035754087015,
-        "A_HAGE_WST": 50.91483289371095,
-        "A_ROCK_MET": 69.4783301242168
-      },
-      "tiers": {
-        "BALT-CEN": "Standard Network Tier",
-        "ANNA-BAY": "Star Bonus Eligible",
-        "FRED-VAL": "Star Bonus Eligible",
-        "COLU-COR": "Standard Network Tier",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Standard Network Tier"
-      }
-    },
-    "V28_joint_d": {
-      "vals": {
-        "BALT-CEN": 67.00834219109376,
-        "ANNA-BAY": 91.4042539393519,
-        "FRED-VAL": 90.10643812742728,
-        "COLU-COR": 72.41392794473299,
-        "SALI-SHR": 83.31923991932383,
-        "HAGE-WST": 51.782556214748084,
-        "ROCK-MET": 69.61562682916038
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 72.24137931034483,
-        "C2_frederick_reinit_pct": 30.271231186904913,
-        "C3_mailorder_phantom_spread_pct": 26.008977996734828,
-        "A_star_bonus_cohort_mean": 88.27664399536768,
-        "A_standard_cohort_mean": 69.67929898832904,
-        "A_network_persistence_pct": 74.83632522823201,
-        "A_network_persistent_patients": 3143.125659585745,
-        "A_BALT_CEN": 67.00834219109376,
-        "A_ANNA_BAY": 91.4042539393519,
-        "A_FRED_VAL": 90.10643812742728,
-        "A_COLU_COR": 72.41392794473299,
-        "A_SALI_SHR": 83.31923991932383,
-        "A_HAGE_WST": 51.782556214748084,
-        "A_ROCK_MET": 69.61562682916038
-      },
-      "tiers": {
-        "BALT-CEN": "Standard Network Tier",
-        "ANNA-BAY": "Star Bonus Eligible",
-        "FRED-VAL": "Star Bonus Eligible",
-        "COLU-COR": "Standard Network Tier",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Standard Network Tier"
-      }
-    },
-    "V29_joint_e": {
-      "vals": {
-        "BALT-CEN": 66.2710931601899,
-        "ANNA-BAY": 89.71288599661548,
-        "FRED-VAL": 89.30328544082973,
-        "COLU-COR": 72.32559809923171,
-        "SALI-SHR": 82.65810342919357,
-        "HAGE-WST": 51.05579891174524,
-        "ROCK-MET": 69.39442591935703
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 70.86206896551724,
-        "C2_frederick_reinit_pct": 29.934976213238002,
-        "C3_mailorder_phantom_spread_pct": 26.371267984525513,
-        "A_star_bonus_cohort_mean": 87.22475828887961,
-        "A_standard_cohort_mean": 69.33037239292622,
-        "A_network_persistence_pct": 74.15351042251896,
-        "A_network_persistent_patients": 3114.447437745797,
-        "A_BALT_CEN": 66.2710931601899,
-        "A_ANNA_BAY": 89.71288599661548,
-        "A_FRED_VAL": 89.30328544082973,
-        "A_COLU_COR": 72.32559809923171,
-        "A_SALI_SHR": 82.65810342919357,
-        "A_HAGE_WST": 51.05579891174524,
-        "A_ROCK_MET": 69.39442591935703
-      },
-      "tiers": {
-        "BALT-CEN": "Standard Network Tier",
-        "ANNA-BAY": "Star Bonus Eligible",
-        "FRED-VAL": "Star Bonus Eligible",
-        "COLU-COR": "Standard Network Tier",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Standard Network Tier"
-      }
-    },
-    "V30_joint_f": {
-      "vals": {
-        "BALT-CEN": 64.760271049393,
-        "ANNA-BAY": 93.1860488187988,
-        "FRED-VAL": 90.90163828646462,
-        "COLU-COR": 68.86208537922519,
-        "SALI-SHR": 83.48715092368907,
-        "HAGE-WST": 51.037735076602566,
-        "ROCK-MET": 70.65218657741647
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 73.44827586206897,
-        "C2_frederick_reinit_pct": 30.544495429321767,
-        "C3_mailorder_phantom_spread_pct": 26.415070021811395,
-        "A_star_bonus_cohort_mean": 89.19161267631749,
-        "A_standard_cohort_mean": 68.09151433534488,
-        "A_network_persistence_pct": 74.40638525236234,
-        "A_network_persistent_patients": 3125.0681805992185,
-        "A_BALT_CEN": 64.760271049393,
-        "A_ANNA_BAY": 93.1860488187988,
-        "A_FRED_VAL": 90.90163828646462,
-        "A_COLU_COR": 68.86208537922519,
-        "A_SALI_SHR": 83.48715092368907,
-        "A_HAGE_WST": 51.037735076602566,
-        "A_ROCK_MET": 70.65218657741647
-      },
-      "tiers": {
-        "BALT-CEN": "Standard Network Tier",
-        "ANNA-BAY": "Star Bonus Eligible",
-        "FRED-VAL": "Star Bonus Eligible",
-        "COLU-COR": "Standard Network Tier",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Standard Network Tier"
-      }
-    },
-    "V31_joint_g": {
-      "vals": {
-        "BALT-CEN": 65.40475156905399,
-        "ANNA-BAY": 90.6317358869503,
-        "FRED-VAL": 88.79542802652922,
-        "COLU-COR": 70.79680076906918,
-        "SALI-SHR": 82.98874650554541,
-        "HAGE-WST": 50.387679238230064,
-        "ROCK-MET": 69.9776847460897
-      },
-      "figs": {
-        "C1_annapolis_stockflow_pct": 71.37931034482759,
-        "C2_frederick_reinit_pct": 29.455903673763338,
-        "C3_mailorder_phantom_spread_pct": 26.70227111659676,
-        "A_star_bonus_cohort_mean": 87.47197013967498,
-        "A_standard_cohort_mean": 68.72641236140429,
-        "A_network_persistence_pct": 73.90494487071786,
-        "A_network_persistent_patients": 3104.0076845701496,
-        "A_BALT_CEN": 65.40475156905399,
-        "A_ANNA_BAY": 90.6317358869503,
-        "A_FRED_VAL": 88.79542802652922,
-        "A_COLU_COR": 70.79680076906918,
-        "A_SALI_SHR": 82.98874650554541,
-        "A_HAGE_WST": 50.387679238230064,
-        "A_ROCK_MET": 69.9776847460897
-      },
-      "tiers": {
-        "BALT-CEN": "Standard Network Tier",
-        "ANNA-BAY": "Star Bonus Eligible",
-        "FRED-VAL": "Star Bonus Eligible",
-        "COLU-COR": "Standard Network Tier",
-        "SALI-SHR": "Star Bonus Eligible",
-        "HAGE-WST": "Remediation Required",
-        "ROCK-MET": "Standard Network Tier"
-      }
-    }
+  "cartesian": {
+    "n_combos": 3136,
+    "n_flips": 0,
+    "min_margin": 4.95
   },
-  "perturbations": {
-    "C1_-5": {
-      "flips": [],
-      "n_flips": 0,
-      "net_pct": 70.93103390710203,
-      "net_pts": 2979.1034240982854,
-      "members": {
-        "BALT-CEN": 62.719418726036594,
-        "ANNA-BAY": 87.77082743101019,
-        "FRED-VAL": 87.30849613987405,
-        "COLU-COR": 67.84007498594991,
-        "SALI-SHR": 79.12534224812205,
-        "HAGE-WST": 49.02821537854126,
-        "ROCK-MET": 64.9452825981311
+  "perturbations": [
+    {
+      "name": "threshold_155",
+      "same_call": true,
+      "answer": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
       }
     },
-    "C1_+5": {
-      "flips": [],
-      "n_flips": 0,
-      "net_pct": 78.32389104995919,
-      "net_pts": 3289.6034240982854,
-      "members": {
-        "BALT-CEN": 71.27824225544836,
-        "ANNA-BAY": 94.99496536204467,
-        "FRED-VAL": 93.30849613987405,
-        "COLU-COR": 75.01749434078863,
-        "SALI-SHR": 87.06764994042976,
-        "HAGE-WST": 53.93206153238742,
-        "ROCK-MET": 74.04250482035333
+    {
+      "name": "threshold_165",
+      "same_call": true,
+      "answer": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
       }
     },
-    "C2_-10": {
-      "flips": [],
-      "n_flips": 0,
-      "net_pct": 73.44150508575824,
-      "net_pts": 3084.5432136018458,
-      "members": {
-        "BALT-CEN": 65.90796204405905,
-        "ANNA-BAY": 89.41901749065403,
-        "FRED-VAL": 87.26893348481012,
-        "COLU-COR": 70.03811106299284,
-        "SALI-SHR": 82.69302241770934,
-        "HAGE-WST": 51.09481510252551,
-        "ROCK-MET": 69.31940264524131
+    {
+      "name": "s1_scale_095",
+      "same_call": true,
+      "answer": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
       }
     },
-    "C2_+10": {
-      "flips": [],
-      "n_flips": 0,
-      "net_pct": 75.81341987130297,
-      "net_pts": 3184.163634594725,
-      "members": {
-        "BALT-CEN": 68.08969893742592,
-        "ANNA-BAY": 93.34677530240083,
-        "FRED-VAL": 93.348058794938,
-        "COLU-COR": 72.8194582637457,
-        "SALI-SHR": 83.49996977084245,
-        "HAGE-WST": 51.86546180840318,
-        "ROCK-MET": 69.66838477324312
+    {
+      "name": "s1_scale_105",
+      "same_call": true,
+      "answer": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
       }
     },
-    "C3_-10": {
-      "flips": [],
-      "n_flips": 0,
-      "net_pct": 75.74353076630705,
-      "net_pts": 3181.228292184896,
-      "members": {
-        "BALT-CEN": 69.94863941776343,
-        "ANNA-BAY": 91.43262359378257,
-        "FRED-VAL": 90.31720918095057,
-        "COLU-COR": 72.85399915224748,
-        "SALI-SHR": 83.13262785372255,
-        "HAGE-WST": 51.6212941167029,
-        "ROCK-MET": 71.81621762454111
+    {
+      "name": "s2_scale_095",
+      "same_call": true,
+      "answer": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
       }
     },
-    "C3_+10": {
-      "flips": [],
-      "n_flips": 0,
-      "net_pct": 73.51139419075415,
-      "net_pts": 3087.4785560116743,
-      "members": {
-        "BALT-CEN": 64.04902156372152,
-        "ANNA-BAY": 91.33316919927229,
-        "FRED-VAL": 90.29978309879752,
-        "COLU-COR": 70.00357017449106,
-        "SALI-SHR": 83.06036433482925,
-        "HAGE-WST": 51.338982794225785,
-        "ROCK-MET": 67.17156979394332
+    {
+      "name": "s2_scale_105",
+      "same_call": true,
+      "answer": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      }
+    },
+    {
+      "name": "s3_scale_095",
+      "same_call": true,
+      "answer": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
+      }
+    },
+    {
+      "name": "s3_scale_105",
+      "same_call": true,
+      "answer": {
+        "KOBE-HOV": "INTERVENTION_REQUIRED",
+        "AARH-MID": "INTERVENTION_REQUIRED",
+        "ODEN-SYD": "INTERVENTION_REQUIRED",
+        "AALB-NOR": "STANDARD_MONITORING",
+        "ROSK-SJA": "STANDARD_MONITORING",
+        "ESBJ-VES": "INTERVENTION_REQUIRED"
       }
     }
-  },
-  "figures": [
-    {
-      "id": "C1_annapolis_stockflow_pct",
-      "golden": 72.24,
-      "exact": 72.24137931034483,
-      "band": [
-        70.86206896551724,
-        73.44827586206897
-      ]
-    },
-    {
-      "id": "C2_frederick_reinit_pct",
-      "golden": 30.4,
-      "exact": 30.395626550639353,
-      "band": [
-        28.02200839184182,
-        30.544495429321767
-      ]
-    },
-    {
-      "id": "C3_mailorder_phantom_spread_pct",
-      "golden": 26.0,
-      "exact": 25.999346617132677,
-      "band": [
-        25.36641269604876,
-        27.31052014816364
-      ]
-    },
-    {
-      "id": "A_star_bonus_cohort_mean",
-      "golden": 88.26,
-      "exact": 88.26262954355913,
-      "band": [
-        85.717617931564,
-        89.19161267631749
-      ]
-    },
-    {
-      "id": "A_standard_cohort_mean",
-      "golden": 69.31,
-      "exact": 69.30716962111798,
-      "band": [
-        66.58253306747585,
-        70.54764936239057
-      ]
-    },
-    {
-      "id": "A_network_persistence_pct",
-      "golden": 74.63,
-      "exact": 74.6274624785306,
-      "band": [
-        72.25285685032341,
-        75.41055167033367
-      ]
-    },
-    {
-      "id": "A_network_persistent_patients",
-      "golden": 3134.0,
-      "exact": 3134.3534240982854,
-      "band": [
-        3034.619987713583,
-        3167.2431701540145
-      ]
-    },
-    {
-      "id": "A_BALT_CEN",
-      "golden": 67.0,
-      "exact": 66.99883049074248,
-      "band": [
-        63.714504964630336,
-        69.09276801065708
-      ]
-    },
-    {
-      "id": "A_ANNA_BAY",
-      "golden": 91.38,
-      "exact": 91.38289639652743,
-      "band": [
-        88.18189690718545,
-        93.1860488187988
-      ]
-    },
-    {
-      "id": "A_FRED_VAL",
-      "golden": 90.31,
-      "exact": 90.30849613987405,
-      "band": [
-        87.18296131603627,
-        90.90163828646462
-      ]
-    },
-    {
-      "id": "A_COLU_COR",
-      "golden": 71.43,
-      "exact": 71.42878466336927,
-      "band": [
-        65.69335376543881,
-        74.0536293799425
-      ]
-    },
-    {
-      "id": "A_SALI_SHR",
-      "golden": 83.1,
-      "exact": 83.0964960942759,
-      "band": [
-        81.69371041865675,
-        84.15303857779628
-      ]
-    },
-    {
-      "id": "A_HAGE_WST",
-      "golden": 51.48,
-      "exact": 51.48013845546434,
-      "band": [
-        49.719024077818304,
-        51.98428339179937
-      ]
-    },
-    {
-      "id": "A_ROCK_MET",
-      "golden": 69.49,
-      "exact": 69.49389370924222,
-      "band": [
-        66.9458444932846,
-        70.75038315529449
-      ]
-    }
-  ]
+  ],
+  "n_flips_perturbations": 0
 }

@@ -1,45 +1,24 @@
 {
   "task": "ag_task8",
-  "stage": "READY",
-  "architecture": "v1",
+  "version": "v2",
+  "state": "READY",
   "domain": "pharmacology-pharmacoepidemiology-safety",
   "subdomain": "medication-adherence-persistence",
-  "objective": "descriptive-distribution",
-  "shape": "09",
-  "card": ".claude/skills/fingerprint/cards/ag_task8.json",
+  "analysis_type": "descriptive-distribution",
+  "world": "Danish Regional Pharmacovigilance and Dispensing Network (DRPDN), Denmark",
+  "core_seed": 8021,
   "core_level": 5,
-  "v4_hardened": true,
-  "pass": 4,
-  "seed": 8091,
+  "updated": "2026-12-11T04:49:00Z",
+  "md5": {
+    "prompt.txt": "4fe73c9dea462a60c64715e67a48e297",
+    "target.zip": "7650d24667972ecdc33db4b097944ba4",
+    "submission.md": "df8187b47fa7831cbfc79f97ce2a61b7",
+    "golden.zip": "52c78fc3521e6a52b4c4fda8ce896f9f"
+  },
   "gates": {
-    "status": "PASS",
-    "passed": 13,
-    "failed": 0,
-    "warn": 3,
-    "containers": "PASS (0 FAIL, 0 WARN)",
-    "figures_check": "PASS (269/269 traced, 0 absent)",
-    "rebuild": "PASS (byte-identical)"
+    "full_gates": "PASS (15/15, 0 FAIL, 2 WARN)",
+    "leak_reader": "CLEAR (7666f70b)",
+    "determinism_judge": "DETERMINISTIC / APPROVE (5d4a364e Pass 2, 0/3,136 Cartesian flips, 0/1,056 adversarial flips, 161/161 Calc cached formulas)"
   },
-  "stage4_reviews": {
-    "leak_reader": "CLEAR",
-    "determinism_judge": "DETERMINISTIC",
-    "determinism_action": "APPROVE",
-    "figures_checked": 65,
-    "mismatches": 0,
-    "cartesian_flips": "0/2200",
-    "perturbation_flips": "0/6"
-  },
-  "golden_summary": {
-    "Star Bonus Eligible": ["ANNA-BAY (91.38%)", "FRED-VAL (90.31%)", "SALI-SHR (83.10%)"],
-    "Standard Network Tier": ["COLU-COR (71.43%)", "ROCK-MET (69.49%)", "BALT-CEN (67.00%)"],
-    "Remediation Required": ["HAGE-WST (51.48%)"],
-    "star_mean_pct": 88.26,
-    "standard_mean_pct": 69.31,
-    "network_persistence_pct": 74.63,
-    "network_persistent_patients": 3134,
-    "C1_annapolis_stockflow_pct": 72.24,
-    "C2_frederick_reinit_pct": 30.40,
-    "C3_mailorder_phantom_spread_pp": 26.00
-  },
-  "updated": "2026-12-05"
+  "notes": "READY (ag_task8 v2): DRPDN Denmark Level 5 build on 3 zero-build open lessons (repeated_exposure_response, fixed_count_effect_rescaled, staggered_conversion_at_renewal)."
 }

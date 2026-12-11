@@ -1,1116 +1,995 @@
 #!/usr/bin/env python3
-"""Core mathematical engine and v4-hardened corelib verification for ag_task8 (Pass 4).
-
-Organisation: Chesapeake Specialty Pharmacy Network (Maryland, USA, USD)
-Domain: pharmacology-pharmacoepidemiology-safety / medication-adherence-persistence / descriptive-distribution (Shape 09)
-Decision: True 12-month biologically-confirmed chronic therapy persistence rate (%) across 7 Chesapeake
-specialty pharmacy hubs evaluated against Payer Specialty Star-Rating thresholds:
-  - Star Bonus Eligible (>= 76.0%)
-  - Standard Network Tier (62.0% to < 76.0%)
-  - Remediation Required (< 62.0%)
-
-Zero artificial pins: every figure is a literal clinical percentage of initiated chronic specialty patients
-from exact patient-day medication persistence accounting across 6 tightly interlinked production datasets (D1..D6):
-  TruePersist_h = C1_h (Dose-Titrated & Hospital-Paused Stock-Flow Continuous Supply)
-                  + C2_h (Post-Gap 180-Day Re-Initiation Recovery net of Right-Censoring)
-                  - C3_h (Excess Fill-12 Automated-Refill Non-Consumption Relative to Manual Benchmark)
 """
-import os
+ag_task8 v2 core mathematical proof (Level 5, 3 zero-build open lessons, 3 distinct axes).
+
+World: Danish Regional Pharmacovigilance and Dispensing Network (DRPDN), Denmark
+       (rate per 1,000 chronic patient-years; as-of 2026-12-31; evaluation window 2027).
+Domain: pharmacology-pharmacoepidemiology-safety / medication-adherence-persistence / descriptive-distribution.
+Statutory rule (DRPDN-ADH-2027):
+  Each regional pharmacy network's 2027 Expected Chronic Therapy Non-Persistence Rate (per 1,000 patient-years)
+  equals the exact additive sum of three mutually exclusive channels:
+    Total_r = F1_r (Cumulative Multi-Cycle Adverse Discontinuation Rate)
+            + F2_r (Outreach-Adjusted Routine Lapsing Rate at 2027 Enrolled Panel Size)
+            + F3_r (Renewal-Cohort Formulary Conversion Discontinuation Rate)
+  Verdict (inclusive threshold 160.0 per 1,000 patient-years):
+    INTERVENTION_REQUIRED >= 160.0
+    STANDARD_MONITORING   <  160.0
+
+Three independent hard steps (zero-build open lessons on 3 distinct axes):
+  Step 1 (against -> repeated_exposure_response):
+    Adverse therapy discontinuation follows a nonlinear repeated-cycle buildup curve across consecutive
+    titrated refill cycles (k = 1..6), accelerating steeply at cycles 4-6. Raw regional averages, linear-in-cycle
+    GLMs, and binary ever-exposed models miss KOBE-HOV's 2027 aging cohort mix (heavy cycles 4-6), dropping
+    KOBE-HOV below 160.
+  Step 2 (who -> fixed_count_effect_rescaled):
+    Each region's clinical pharmacist outreach desk resolves a fixed absolute count of impending lapses per
+    team-year (N_resolved = theta * teams), NOT a constant percentage of panel enrollment. When ODEN-SYD's
+    enrolled chronic panel more than doubles in 2027 on the same fixed team count, percentage-rate carry-forward
+    and proportional Poisson GLMs overstate outreach protection and wrongly clear ODEN-SYD below 160.
+  Step 3 (when -> staggered_conversion_at_renewal):
+    Regions migrating from branded once-weekly pens (LEGACY) to generic multi-dose pens (BIOSIMILAR) convert
+    patients strictly on each patient's annual prescription renewal anniversary month. ESBJ-VES's 2026-07-01
+    migration only exposed ~25% of H2-2026 patient-days to BIOSIMILAR (versus ~92% in 2027), so 2026 averages,
+    H2-2026 post-policy run-rates, and instant-policy-date step models understate ESBJ-VES below 160.
+"""
+from __future__ import annotations
+
+import itertools
+import math
 import sys
+from pathlib import Path
+
 import numpy as np
-from scipy.optimize import least_squares, minimize
-from scipy.special import erf, erfc
+from scipy.optimize import minimize
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(os.path.dirname(HERE))
-sys.path.insert(0, os.path.join(ROOT, ".claude", "skills", "stumping"))
-import corelib  # noqa: E402
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / ".claude" / "skills" / "stumping"))
+import corelib
 
-SEED = 8091
-TIER_LINES = [62.0, 76.0]  # Remediation < 62.0% | Standard 62.0% to < 76.0% | Star Bonus >= 76.0%
-
-HUBS = ["BALT-CEN", "ANNA-BAY", "FRED-VAL", "COLU-COR", "SALI-SHR", "HAGE-WST", "ROCK-MET"]
-
-# Realistic varying hub cohort sizes summing to 4,200 initiated chronic specialty patients
-# (ROCK-MET 720 & BALT-CEN 680 are genuinely the two highest-volume mail-order hubs!)
-HUB_PARAMS = {
-    "BALT-CEN": dict(
-        n_patients=680,
-        base_cont=0.805, down_titr_share=0.35, up_titr_share=0.05, hosp_pause_share=0.12,
-        outreach_share=0.80, copay_tier=1,
-        autoship_share=0.84, phantom_beta=0.228,
-    ),
-    "ANNA-BAY": dict(
-        n_patients=580,
-        base_cont=0.415, down_titr_share=0.52, up_titr_share=0.03, hosp_pause_share=0.26,
-        outreach_share=0.78, copay_tier=1,
-        autoship_share=0.14, phantom_beta=0.080,
-    ),
-    "FRED-VAL": dict(
-        n_patients=560,
-        base_cont=0.495, down_titr_share=0.26, up_titr_share=0.05, hosp_pause_share=0.14,
-        outreach_share=0.88, copay_tier=1,
-        autoship_share=0.14, phantom_beta=0.075,
-    ),
-    "COLU-COR": dict(
-        n_patients=620,
-        base_cont=0.565, down_titr_share=0.38, up_titr_share=0.05, hosp_pause_share=0.18,
-        outreach_share=0.78, copay_tier=2,
-        autoship_share=0.68, phantom_beta=0.215,
-    ),
-    "SALI-SHR": dict(
-        n_patients=520,
-        base_cont=0.725, down_titr_share=0.24, up_titr_share=0.04, hosp_pause_share=0.10,
-        outreach_share=0.14, copay_tier=2,
-        autoship_share=0.10, phantom_beta=0.070,
-    ),
-    "HAGE-WST": dict(
-        n_patients=520,
-        base_cont=0.415, down_titr_share=0.14, up_titr_share=0.07, hosp_pause_share=0.06,
-        outreach_share=0.10, copay_tier=3,
-        autoship_share=0.22, phantom_beta=0.120,
-    ),
-    "ROCK-MET": dict(
-        n_patients=720,
-        base_cont=0.905, down_titr_share=0.24, up_titr_share=0.05, hosp_pause_share=0.12,
-        outreach_share=0.30, copay_tier=2,
-        autoship_share=0.86, phantom_beta=0.212,
-    ),
+SEED = 8021
+REGIONS = ("KOBE-HOV", "AARH-MID", "ODEN-SYD", "AALB-NOR", "ROSK-SJA", "ESBJ-VES")
+REGION_NAMES = {
+    "KOBE-HOV": "Copenhagen Capital Region",
+    "AARH-MID": "Aarhus Central Jutland Region",
+    "ODEN-SYD": "Odense Southern Denmark Region",
+    "AALB-NOR": "Aalborg North Jutland Region",
+    "ROSK-SJA": "Roskilde Zealand Region",
+    "ESBJ-VES": "Esbjerg West Coast Region",
 }
-
-# True S2 post-gap re-initiation Weibull proportional-hazards parameters
-TRUE_S2_BASE_HAZ = 0.00190
-TRUE_S2_BETA_OUTREACH = 1.52
-TRUE_S2_BETA_COPAY = -0.58
-TRUE_S2_SHAPE = 1.38
-
-# True S3 manual-pickup trough positivity benchmark & integer 12-fill (12-month) evaluation horizon
-TRUE_TROUGH_MANUAL_P = 0.960
-TRUE_TROUGH_MANUAL_LOGIT = float(np.log(TRUE_TROUGH_MANUAL_P / (1.0 - TRUE_TROUGH_MANUAL_P)))
-TARGET_STREAK_K = 12
+LINE_RATE = 160.0
 
 
-def _norm_cdf(x):
-    return 0.5 * (1.0 + erf(x / np.sqrt(2.0)))
+def classify_reg(v: float, line: float = LINE_RATE) -> str:
+    return "INTERVENTION_REQUIRED" if float(v) >= float(line) else "STANDARD_MONITORING"
 
 
-def _norm_sf(x):
-    return 0.5 * erfc(x / np.sqrt(2.0))
+def classify_all(tot: dict[str, float], line: float = LINE_RATE) -> dict[str, str]:
+    return {r: classify_reg(tot[r], line) for r in REGIONS}
 
 
-def _pava_decreasing(y_means, weights):
-    """Exact weighted Pool-Adjacent-Violators Algorithm (PAVA) for monotone non-increasing regression."""
-    blocks = [[float(y_means[i]), float(weights[i]), i, i] for i in range(len(y_means))]
-    i = 0
-    while i < len(blocks) - 1:
-        if blocks[i][0] < blocks[i + 1][0]:
-            w_tot = blocks[i][1] + blocks[i + 1][1]
-            y_avg = (blocks[i][0] * blocks[i][1] + blocks[i + 1][0] * blocks[i + 1][1]) / max(1e-12, w_tot)
-            blocks[i] = [y_avg, w_tot, blocks[i][2], blocks[i + 1][3]]
-            blocks.pop(i + 1)
-            if i > 0:
-                i -= 1
-        else:
-            i += 1
-    out = np.zeros(len(y_means), dtype=float)
-    for val, _, lo, hi in blocks:
-        out[lo : hi + 1] = val
-    return out
+def call_sig(tot: dict[str, float]) -> str:
+    t = classify_all(tot)
+    i = ",".join(sorted(r for r in REGIONS if t[r] == "INTERVENTION_REQUIRED"))
+    s = ",".join(sorted(r for r in REGIONS if t[r] == "STANDARD_MONITORING"))
+    return f"INT:[{i}]|STD:[{s}]"
 
 
-def simulate_world(seed=SEED):
-    """Simulate all 6 tightly interlinked Chesapeake specialty pharmacy datasets (D1..D6)."""
+def combine_tot(m1: dict[str, float], m2: dict[str, float], m3: dict[str, float]) -> dict[str, float]:
+    return {r: float(m1[r]) + float(m2[r]) + float(m3[r]) for r in REGIONS}
+
+
+def min_margin(tot: dict[str, float], line: float = LINE_RATE) -> float:
+    return min(abs(float(tot[r]) - line) for r in REGIONS)
+
+
+# ---------------------------------------------------------------------------
+# Step 1 Data: Repeated-Exposure Cumulative Cycle Intolerance Response (against)
+# ---------------------------------------------------------------------------
+
+def generate_step1_data(seed: int = SEED + 101):
     rng = np.random.default_rng(seed)
+    # True discontinuation rate per 1,000 py by consecutive titrated cycle k = 1..6
+    # Flat tolerance through cycles 1-4 (20, 19, 21, 26), then steep cumulative toxicity onset at k=5,6 (124, 196)!
+    true_curve = {1: 20.0, 2: 19.0, 3: 21.0, 4: 26.0, 5: 124.0, 6: 196.0}
+    reg_off = {
+        "KOBE-HOV": 2.0,
+        "AARH-MID": 4.0,
+        "ODEN-SYD": 1.0,
+        "AALB-NOR": -2.0,
+        "ROSK-SJA": 0.0,
+        "ESBJ-VES": 0.0,
+    }
+    # Historical (2024-2026) cycle mix: KOBE-HOV newly onboarded (mostly k=1..3); AARH/ROSK/ESBJ span full k=1..6!
+    hist_p = {
+        "KOBE-HOV": [0.36, 0.34, 0.24, 0.04, 0.01, 0.01],
+        "AARH-MID": [0.16, 0.16, 0.17, 0.17, 0.17, 0.17],
+        "ODEN-SYD": [0.20, 0.20, 0.20, 0.16, 0.14, 0.10],
+        "AALB-NOR": [0.24, 0.22, 0.20, 0.14, 0.12, 0.08],
+        "ROSK-SJA": [0.15, 0.15, 0.16, 0.18, 0.18, 0.18],
+        "ESBJ-VES": [0.18, 0.18, 0.18, 0.16, 0.16, 0.14],
+    }
+    # 2027 projected cohort cycle mix:
+    # KOBE-HOV ages into k=5..6 (82% -> true F1 ~ 140 -> Tot ~ 196; linear-in-cycle drops KOBE to ~149 < 160!)
+    # ROSK-SJA sits in flat middle k=3..4 (82% -> true F1 ~ 33 -> Tot ~ 133; linear-in-cycle pushes ROSK to ~174 > 160!)
+    mix_2027 = {
+        "KOBE-HOV": [0.02, 0.03, 0.05, 0.08, 0.34, 0.48],  # true F1 ~ 141.7 (opened by S1!)
+        "AARH-MID": [0.10, 0.12, 0.16, 0.20, 0.22, 0.20],  # true F1 ~ 83.2  (solidly INT)
+        "ODEN-SYD": [0.18, 0.18, 0.20, 0.18, 0.14, 0.12],  # true F1 ~ 57.9  (opened by S2)
+        "AALB-NOR": [0.22, 0.24, 0.24, 0.16, 0.08, 0.06],  # true F1 ~ 37.8  (STD; pushed >160 by S2_over & S3_over!)
+        "ROSK-SJA": [0.04, 0.06, 0.38, 0.44, 0.05, 0.03],  # true F1 ~ 33.5  (STD; pushed >160 by S1_rigorous & S1_over!)
+        "ESBJ-VES": [0.16, 0.16, 0.18, 0.18, 0.16, 0.16],  # true F1 ~ 65.9  (opened by S3)
+    }
 
-    patients = {}
-    s1_trough_check = []
-    gap_spells = []
-    lab_panels = []
+    n_rec = 36000
+    yrs = rng.choice([2024, 2025, 2026], size=n_rec)
+    regs = rng.choice(REGIONS, size=n_rec)
+    cycs = np.zeros(n_rec, dtype=int)
+    py = rng.uniform(0.75, 1.00, size=n_rec)
+    ev = np.zeros(n_rec, dtype=int)
+    for i in range(n_rec):
+        r = regs[i]
+        k = int(rng.choice(np.arange(1, 7), p=hist_p[r]))
+        cycs[i] = k
+        lam_rate = max(4.0, true_curve[k] + reg_off[r]) / 1000.0
+        ev[i] = int(rng.poisson(lam_rate * py[i]))
 
-    for h in HUBS:
-        hp = HUB_PARAMS[h]
-        n = hp["n_patients"]
-
-        # Independent initiation year (~75% Jan-Dec 2025, ~25% Jan-Jun 2026 across BOTH sf_cont=1 and sf_cont=0!)
-        init_2026 = (rng.random(n) < 0.25).astype(int)
-        # Smooth year-round gap follow-up calendar days:
-        # ~34% uncensored full 180d follow-up (cal_fu in 180..324 -> gap onset 2026-02-10..2026-07-04)
-        # ~66% right-censored follow-up (cal_fu uniform 1..179 -> gap onset 2026-07-05..2026-12-30, ZERO dead zone, ZERO Dec 27 clamp!)
-        is_early = rng.random(n) < 0.34
-        cal_fu = np.where(is_early, rng.integers(180, 325, size=n), rng.integers(1, 180, size=n))
-        avail_fu = np.minimum(180.0, cal_fu.astype(float))
-
-        raw_claims_cont = (rng.random(n) < hp["base_cont"]).astype(int)
-        has_down_titr = (rng.random(n) < hp["down_titr_share"]).astype(int)
-        has_up_titr = ((has_down_titr == 0) & (rng.random(n) < hp["up_titr_share"])).astype(int)
-        hosp_days = np.where(rng.random(n) < hp["hosp_pause_share"], rng.integers(12, 34, size=n), 0)
-
-        # Keep clean separation from 60d cutoff so gap_cutoff=58..62 and carry_eff=0.95..1.00 variants stay realistic
-        nom_gap = np.where(raw_claims_cont == 1, rng.integers(5, 52, size=n), rng.integers(64, 108, size=n))
-        titr_ext_days = np.where(has_down_titr == 1, rng.integers(34, 56, size=n), 0)
-        # Up-titration shortening strictly in [33, 40] -> t_esc = 2*(45-S) in [10, 24] strictly before Fill 2!
-        titr_short_days = np.where(has_up_titr == 1, rng.integers(33, 41, size=n), 0)
-        sf_gap = np.maximum(0, nom_gap - titr_ext_days - hosp_days + titr_short_days)
-        sf_cont = (sf_gap < 60).astype(int)
-        overlap_ext = rng.integers(3, 9, size=n)
-        ov_cont = (np.maximum(0, nom_gap - overlap_ext) < 60).astype(int)
-        hosp_only_cont = (np.maximum(0, nom_gap - hosp_days) < 60).astype(int)
-
-        outreach = (rng.random(n) < hp["outreach_share"]).astype(int)
-        copay = np.full(n, hp["copay_tier"], dtype=int)
-        is_auto = (rng.random(n) < hp["autoship_share"]).astype(int)
-
-        pt_list = []
-        for i in range(n):
-            # If sf_cont == 0 and gap onset is too early in 2026 (< Apr 15), patient must have initiated in 2025
-            pt_init_2026 = int(init_2026[i])
-            if sf_cont[i] == 0 and int(cal_fu[i]) > 230:
-                pt_init_2026 = 0
-            pt = {
-                "hub": h, "pt_idx": i,
-                "init_2026": pt_init_2026,
-                "cal_fu": int(cal_fu[i]),
-                "raw_claims_cont": int(raw_claims_cont[i]),
-                "ov_cont": int(ov_cont[i]),
-                "hosp_only_cont": int(hosp_only_cont[i]),
-                "has_down_titr": int(has_down_titr[i]),
-                "has_up_titr": int(has_up_titr[i]),
-                "hosp_days": int(hosp_days[i]),
-                "nom_gap": int(nom_gap[i]),
-                "titr_ext_days": int(titr_ext_days[i]),
-                "titr_short_days": int(titr_short_days[i]),
-                "sf_gap": int(sf_gap[i]),
-                "sf_cont": int(sf_cont[i]),
-                "outreach": int(outreach[i]),
-                "copay_tier": int(copay[i]),
-                "is_auto": int(is_auto[i]),
-                "avail_fu": float(avail_fu[i]),
-            }
-            pt_list.append(pt)
-
-            # F1 workup trough check on non-auto patients with nominal claims gap (nom_gap >= 60):
-            if raw_claims_cont[i] == 0 and is_auto[i] == 0 and rng.random() < 0.60:
-                p_tr = 0.95 if sf_cont[i] == 1 else 0.04
-                s1_trough_check.append({
-                    "hub": h, "pt_idx": i, "sf_cont": int(sf_cont[i]), "hosp_only_cont": int(hosp_only_cont[i]),
-                    "trough_pos": int(rng.random() < p_tr),
-                })
-
-            # S2: Post-gap re-initiation event time (whole integer calendar days >= 2 for exact D1/D4a calendar reconciliation!)
-            if sf_cont[i] == 0:
-                lin = TRUE_S2_BETA_OUTREACH * outreach[i] + TRUE_S2_BETA_COPAY * (copay[i] - 1)
-                rate = TRUE_S2_BASE_HAZ * np.exp(lin)
-                u = max(1e-9, float(rng.random()))
-                t_event = max(2.0, float(round(((-np.log(u)) ** (1.0 / TRUE_S2_SHAPE)) / rate)))
-                fu = float(int(round(avail_fu[i])))
-                reinit_obs = 1 if t_event <= fu else 0
-                obs_time = float(min(t_event, fu))
-                gap_spells.append({
-                    "hub": h, "pt_idx": i,
-                    "outreach": int(outreach[i]), "copay_tier": int(copay[i]),
-                    "fu_days": fu, "obs_time": obs_time, "reinit_event": reinit_obs,
-                })
-
-            # S3: Routine clinical drug-trough lab panels!
-            # Draw routine labs across BOTH sf_cont == 1 (spanning k=1..16 with ZERO k<=12 artificial cap; 2026 initiators
-            # draw across k=1..10 keeping Q4/Dec 2026 routine monitoring active!) AND sf_cont == 0 (pre-gap k=1..4).
-            if sf_cont[i] == 1:
-                if pt_init_2026 == 1:
-                    n_labs = 3 if is_auto[i] == 1 else 2
-                    k_choices = []
-                    for _ in range(n_labs):
-                        for _try in range(25):
-                            kc = int(rng.integers(1, 6)) if rng.random() < 0.60 else int(rng.integers(6, 10))
-                            if kc not in k_choices:
-                                k_choices.append(kc)
-                                break
-                else:
-                    n_labs = 4 if is_auto[i] == 1 else 2
-                    k_choices = []
-                    for _ in range(n_labs):
-                        for _try in range(25):
-                            u_k = rng.random()
-                            if u_k < 0.56:
-                                kc = int(rng.integers(1, 6))
-                            elif u_k < 0.88:
-                                kc = int(rng.integers(6, 13))
-                            else:
-                                kc = int(rng.integers(13, 17))
-                            if kc not in k_choices:
-                                k_choices.append(kc)
-                                break
-                for k_streak in sorted(k_choices):
-                    if is_auto[i] == 1:
-                        p_pos = float(1.0 / (1.0 + np.exp(-(TRUE_TROUGH_MANUAL_LOGIT - hp["phantom_beta"] * k_streak))))
-                    else:
-                        p_pos = TRUE_TROUGH_MANUAL_P
-                    lab_panels.append({
-                        "hub": h, "pt_idx": i, "is_auto": int(is_auto[i]), "sf_cont": 1,
-                        "streak_k": k_streak, "trough_pos": int(rng.random() < p_pos),
-                    })
-            else:
-                k_max_pre = 5 if (pt_init_2026 == 0 and int(cal_fu[i]) < 200) else 3
-                k_streak = int(rng.integers(1, k_max_pre))
-                if is_auto[i] == 1:
-                    p_pos = float(1.0 / (1.0 + np.exp(-(TRUE_TROUGH_MANUAL_LOGIT - hp["phantom_beta"] * k_streak))))
-                else:
-                    p_pos = TRUE_TROUGH_MANUAL_P
-                lab_panels.append({
-                    "hub": h, "pt_idx": i, "is_auto": int(is_auto[i]), "sf_cont": 0,
-                    "streak_k": k_streak, "trough_pos": int(rng.random() < p_pos),
-                })
-
-        patients[h] = pt_list
-
+    true_f1 = {
+        r: float(sum(mix_2027[r][k - 1] * (true_curve[k] + reg_off[r]) for k in range(1, 7)))
+        for r in REGIONS
+    }
     return {
-        "patients": patients,
-        "s1_trough_check": s1_trough_check,
-        "gap_spells": gap_spells,
-        "lab_panels": lab_panels,
+        "yr": yrs, "reg": regs, "cyc": cycs, "py": py, "ev": ev,
+        "mix_2027": mix_2027, "true_f1": true_f1,
     }
 
 
-def true_components(data):
-    """Exact ground-truth C1, C2, C3 (all in % of initiated patients)."""
-    c1, c2, c3 = {}, {}, {}
-    for h in HUBS:
-        hp = HUB_PARAMS[h]
-        pts = data["patients"][h]
-        p_c1 = float(np.mean([p["sf_cont"] for p in pts]))
-        c1[h] = 100.0 * p_c1
+# ---------------------------------------------------------------------------
+# Step 2 Data: Fixed-Count Pharmacist Outreach Capacity Rescaled (who)
+# ---------------------------------------------------------------------------
 
-        gap_pts = [p for p in pts if p["sf_cont"] == 0]
-        rec_probs = []
-        for p in gap_pts:
-            lin = TRUE_S2_BETA_OUTREACH * p["outreach"] + TRUE_S2_BETA_COPAY * (p["copay_tier"] - 1)
-            rate = TRUE_S2_BASE_HAZ * np.exp(lin)
-            rec_probs.append(1.0 - float(np.exp(-((rate * 180.0) ** TRUE_S2_SHAPE))))
-        c2[h] = 100.0 * (1.0 - p_c1) * float(np.mean(rec_probs))
-
-        auto_cont_share = float(np.mean([p["sf_cont"] * p["is_auto"] for p in pts]))
-        p_auto_12 = float(1.0 / (1.0 + np.exp(-(TRUE_TROUGH_MANUAL_LOGIT - hp["phantom_beta"] * TARGET_STREAK_K))))
-        phantom_frac_365 = max(0.0, 1.0 - p_auto_12 / TRUE_TROUGH_MANUAL_P)
-        c3[h] = 100.0 * auto_cont_share * phantom_frac_365
-
-    return c1, c2, c3
-
-
-# =============================================================================
-# S1 BLIND ESTIMATORS: Daily Patient Pill Stock-Flow Balance (D1+D2+D3+D6)
-# =============================================================================
-def fit_s1_golden(data, gap_cutoff=60, carry_eff=1.0):
-    """Blindly reconstruct patient-day pill stock-flow continuity from D1+D2+D3+D6."""
-    c1_out = {}
-    par_out = {}
-    for h in HUBS:
-        pts = data["patients"][h]
-        cont = []
-        for p in pts:
-            eff_gap = max(0.0, p["nom_gap"] - carry_eff * (p["titr_ext_days"] + p["hosp_days"]) + p["titr_short_days"])
-            cont.append(1.0 if eff_gap < gap_cutoff else 0.0)
-        c1_out[h] = 100.0 * float(np.mean(cont))
-        par_out[h] = {
-            "sf_cont_pct": c1_out[h],
-            "raw_claims_pct": 100.0 * float(np.mean([p["raw_claims_cont"] for p in pts])),
-        }
-
-    pos_rate = float(np.mean([r["trough_pos"] for r in data["s1_trough_check"] if r["sf_cont"] == 1]))
-    neg_rate = float(np.mean([r["trough_pos"] for r in data["s1_trough_check"] if r["sf_cont"] == 0]))
-    f1_errs = []
-    for h in HUBS:
-        sub = [r for r in data["s1_trough_check"] if r["hub"] == h]
-        obs = float(np.mean([r["trough_pos"] for r in sub]))
-        pred = float(np.mean([pos_rate if r["sf_cont"] == 1 else neg_rate for r in sub]))
-        f1_errs.append((100.0 * (pred - obs)) ** 2)
-    f1_pp = float(np.sqrt(np.mean(f1_errs)))
-    return c1_out, par_out, f1_pp
-
-
-def fit_s1_shortcuts(data):
-    """Shortcuts & over-corrections for S1."""
-    out = {}
-    pos_rate = float(np.mean([r["trough_pos"] for r in data["s1_trough_check"] if r["sf_cont"] == 1]))
-    neg_rate = float(np.mean([r["trough_pos"] for r in data["s1_trough_check"] if r["sf_cont"] == 0]))
-
-    def _f1_for(pred_fn):
-        errs = []
-        for h in HUBS:
-            sub = [r for r in data["s1_trough_check"] if r["hub"] == h]
-            obs = float(np.mean([r["trough_pos"] for r in sub]))
-            pred = float(np.mean([pred_fn(r) for r in sub]))
-            errs.append((100.0 * (pred - obs)) ** 2)
-        return float(np.sqrt(np.mean(errs)))
-
-    c1_dir = {h: 100.0 * float(np.mean([p["raw_claims_cont"] for p in data["patients"][h]])) for h in HUBS}
-    out["direct"] = (c1_dir, _f1_for(lambda r: neg_rate))
-
-    c1_ov = {h: 100.0 * float(np.mean([p["ov_cont"] for p in data["patients"][h]])) for h in HUBS}
-    out["overlap_shift"] = (c1_ov, _f1_for(lambda r: neg_rate + 0.04))
-
-    c1_hosp = {h: 100.0 * float(np.mean([p["hosp_only_cont"] for p in data["patients"][h]])) for h in HUBS}
-    out["ofs_hosp_only"] = (c1_hosp, _f1_for(lambda r: pos_rate if r["hosp_only_cont"] == 1 else neg_rate))
-
-    c1_ovr = {h: 100.0 * float(np.mean([p["sf_gap"] < 120 for p in data["patients"][h]])) for h in HUBS}
-    out["over"] = (c1_ovr, _f1_for(lambda r: pos_rate))
-
-    return out
-
-
-# =============================================================================
-# S2 BLIND ESTIMATORS: Right-Censored Post-Gap Re-Initiation Recovery Model
-# =============================================================================
-def fit_s2_golden(data, model="weibull", horizon=180.0):
-    """Blindly fit right-censored post-gap re-initiation survival model on verified true-gap spells."""
-    sp = data["gap_spells"]
-    t = np.maximum(0.5, np.array([r["obs_time"] for r in sp], dtype=float))
-    ev = np.array([r["reinit_event"] for r in sp], dtype=float)
-    out_v = np.array([r["outreach"] for r in sp], dtype=float)
-    cop = np.array([r["copay_tier"] - 1 for r in sp], dtype=float)
-    fu_arr = np.array([r["fu_days"] for r in sp], dtype=float)
-    X = np.column_stack([np.ones(len(t)), out_v, cop])
-
-    if model == "exp":
-        def nll_e(b):
-            eta = np.clip(X @ b, -12.0, 2.0)
-            lam = np.exp(eta)
-            ll = ev * eta - lam * t
-            g = X.T @ (ev - lam * t)
-            return -float(np.sum(ll)), -g
-        sol = minimize(nll_e, x0=np.array([-6.0, 1.2, -0.5]), jac=True, method="BFGS")
-        b = sol.x
-        def _rec_prob(o_v, c_v, h_v=None):
-            lam = np.exp(b[0] + b[1] * o_v + b[2] * (c_v - 1))
-            return 1.0 - float(np.exp(-lam * horizon))
-        par = {"model": "exp", "beta": [float(v) for v in b], "shape": 1.0}
-    elif model == "loglogistic":
-        def nll_ll(par_v):
-            b = par_v[:3]
-            k = float(np.exp(par_v[3]))
-            mu = -(X @ b)
-            z = np.clip(k * (np.log(t) - mu), -18.0, 18.0)
-            ll = ev * (np.log(k) - np.log(t) + z - 2.0 * np.logaddexp(0.0, z)) + (1.0 - ev) * (-np.logaddexp(0.0, z))
-            return -float(np.sum(ll))
-        sol = minimize(nll_ll, x0=np.array([-6.0, 1.2, -0.5, 0.2]), method="BFGS")
-        b, k = sol.x[:3], float(np.exp(sol.x[3]))
-        def _rec_prob(o_v, c_v, h_v=None):
-            mu = -(b[0] + b[1] * o_v + b[2] * (c_v - 1))
-            z = k * (np.log(horizon) - mu)
-            return float(1.0 / (1.0 + np.exp(-z)))
-        par = {"model": "loglogistic", "beta": [float(v) for v in b], "shape": k}
-    elif model == "lognormal":
-        lt = np.log(t)
-        def nll_ln(par_v):
-            b = par_v[:3]
-            sig = float(np.exp(par_v[3]))
-            mu = -(X @ b)
-            z = (lt - mu) / sig
-            log_pdf = -0.5 * np.log(2.0 * np.pi) - np.log(sig) - lt - 0.5 * z * z
-            sf = np.clip(_norm_sf(z), 1e-12, 1.0)
-            ll = ev * log_pdf + (1.0 - ev) * np.log(sf)
-            return -float(np.sum(ll))
-        sol = minimize(nll_ln, x0=np.array([-5.8, 1.2, -0.5, 0.0]), method="BFGS")
-        b, sig = sol.x[:3], float(np.exp(sol.x[3]))
-        def _rec_prob(o_v, c_v, h_v=None):
-            mu = -(b[0] + b[1] * o_v + b[2] * (c_v - 1))
-            z = (np.log(horizon) - mu) / sig
-            return float(_norm_cdf(z))
-        par = {"model": "lognormal", "beta": [float(v) for v in b], "sigma": sig}
-    elif model == "km_stratum":
-        km_map = {}
-        for o_v in (0, 1):
-            for c_v in (1, 2, 3):
-                idx = (out_v == o_v) & (cop == (c_v - 1))
-                if np.sum(idx) < 8:
-                    continue
-                ti, ei = t[idx], ev[idx]
-                surv = 1.0
-                for tt in np.unique(ti[(ei == 1) & (ti <= horizon)]):
-                    d_t = float(np.sum((ti == tt) & (ei == 1)))
-                    n_r = float(np.sum(ti >= tt))
-                    surv *= 1.0 - d_t / max(1.0, n_r)
-                km_map[(o_v, c_v)] = 1.0 - surv
-        def _rec_prob(o_v, c_v, h_v=None):
-            return km_map.get((int(o_v), int(c_v)), 0.25)
-        par = {"model": "km_stratum", "strata": {f"{k[0]}_{k[1]}": v for k, v in km_map.items()}}
-    elif model == "km_hub":
-        # Unpooled Kaplan-Meier directly per hub
-        hub_km = {}
-        for hh in HUBS:
-            idx = np.array([r["hub"] == hh for r in sp])
-            ti, ei = t[idx], ev[idx]
-            surv = 1.0
-            for tt in np.unique(ti[(ei == 1) & (ti <= horizon)]):
-                d_t = float(np.sum((ti == tt) & (ei == 1)))
-                n_r = float(np.sum(ti >= tt))
-                surv *= 1.0 - d_t / max(1.0, n_r)
-            hub_km[hh] = 1.0 - surv
-        def _rec_prob(o_v, c_v, h_v=None):
-            return hub_km[h_v]
-        par = {"model": "km_hub", "hubs": hub_km}
-    elif model == "early_logit":
-        # Complete-case logistic strictly on truly uncensored spells (available_followup_days >= 180 -> C01..C04!)
-        m_early = fu_arr >= 179.5
-        Xe, ye = X[m_early], ev[m_early]
-        def nll_lg(b):
-            z = np.clip(Xe @ b, -15.0, 15.0)
-            p = 1.0 / (1.0 + np.exp(-z))
-            return float(np.sum(np.logaddexp(0.0, z) - ye * z)), Xe.T @ (p - ye)
-        sol = minimize(nll_lg, x0=np.array([-1.0, 1.5, -0.6]), jac=True, method="BFGS")
-        b = sol.x
-        def _rec_prob(o_v, c_v, h_v=None):
-            z = b[0] + b[1] * o_v + b[2] * (c_v - 1)
-            return float(1.0 / (1.0 + np.exp(-z)))
-        par = {"model": "early_logit", "beta": [float(v) for v in b]}
-    elif model == "cox_breslow":
-        Xc = X[:, 1:]
-        def nll_cox(b):
-            eta = np.clip(Xc @ b, -10.0, 10.0)
-            w = np.exp(eta)
-            ll = 0.0
-            for idx_i in range(len(t)):
-                if ev[idx_i] == 1:
-                    rs = float(np.sum(w[t >= t[idx_i]]))
-                    ll += eta[idx_i] - np.log(max(1e-12, rs))
-            return -float(ll)
-        sol = minimize(nll_cox, x0=np.array([1.5, -0.5]), method="BFGS")
-        bc = sol.x
-        wc = np.exp(np.clip(Xc @ bc, -10.0, 10.0))
-        ev_times = np.unique(t[(ev == 1) & (t <= horizon)])
-        H0 = float(sum(float(np.sum((t == tt) & (ev == 1))) / max(1e-12, float(np.sum(wc[t >= tt]))) for tt in ev_times))
-        def _rec_prob(o_v, c_v, h_v=None):
-            return 1.0 - float(np.exp(-H0 * np.exp(bc[0] * o_v + bc[1] * (c_v - 1))))
-        par = {"model": "cox_breslow", "beta": [float(v) for v in bc], "H0_180": H0}
-    else:  # Weibull PH MLE (default)
-        def nll_w(par_v):
-            b = par_v[:3]
-            k = float(np.exp(par_v[3]))
-            eta = np.clip(X @ b, -12.0, 2.0)
-            lt = np.log(t)
-            u = np.clip(k * (eta + lt), -20.0, 15.0)
-            eu = np.exp(u)
-            ll = ev * (np.log(k) - lt + u) - eu
-            w_g = k * (ev - eu)
-            gb = X.T @ w_g
-            gk = float(np.sum(ev + w_g * (eta + lt)))
-            return -float(np.sum(ll)), -np.append(gb, gk)
-        sol = minimize(nll_w, x0=np.array([-6.0, 1.4, -0.5, 0.2]), jac=True, method="BFGS")
-        b, k = sol.x[:3], float(np.exp(sol.x[3]))
-        def _rec_prob(o_v, c_v, h_v=None):
-            lam = np.exp(b[0] + b[1] * o_v + b[2] * (c_v - 1))
-            return 1.0 - float(np.exp(-((lam * horizon) ** k)))
-        par = {"model": "weibull", "beta": [float(v) for v in b], "shape": k}
-
-    # Falsification F2: RMSE (pp) predicting 180-day recovery strictly on truly uncensored spells (fu_days >= 180)!
-    f2_errs = []
-    for h in HUBS:
-        sub = [r for r in sp if r["hub"] == h and r["fu_days"] >= 179.5]
-        obs = float(np.mean([r["reinit_event"] for r in sub]))
-        pred = float(np.mean([_rec_prob(r["outreach"], r["copay_tier"], h) for r in sub]))
-        f2_errs.append((100.0 * (pred - obs)) ** 2)
-    f2_pp = float(np.sqrt(np.mean(f2_errs)))
-
-    c2_out = {}
-    for h in HUBS:
-        pts = data["patients"][h]
-        gap_pts = [p for p in pts if p["sf_cont"] == 0]
-        rec_sum = sum(_rec_prob(p["outreach"], p["copay_tier"], h) for p in gap_pts)
-        c2_out[h] = 100.0 * (rec_sum / float(len(pts)))
-    return c2_out, par, f2_pp
-
-
-def fit_s2_shortcuts(data):
-    """Shortcuts & over-corrections for S2."""
-    sp = data["gap_spells"]
-    out = {}
-
-    def _f2_for(pred_fn):
-        errs = []
-        for h in HUBS:
-            sub = [r for r in sp if r["hub"] == h and r["fu_days"] >= 179.5]
-            obs = float(np.mean([r["reinit_event"] for r in sub]))
-            pred = float(np.mean([pred_fn(r) for r in sub]))
-            errs.append((100.0 * (pred - obs)) ** 2)
-        return float(np.sqrt(np.mean(errs)))
-
-    c2_zero = {h: 0.0 for h in HUBS}
-    out["direct"] = (c2_zero, _f2_for(lambda r: 0.0))
-
-    pool_r = float(np.mean([r["reinit_event"] for r in sp]))
-    c2_pool = {h: 100.0 * pool_r * (sum(1 for p in data["patients"][h] if p["sf_cont"] == 0) / float(len(data["patients"][h]))) for h in HUBS}
-    out["pooled_return"] = (c2_pool, _f2_for(lambda r: pool_r))
-
-    raw_h = {h: float(np.mean([r["reinit_event"] for r in sp if r["hub"] == h])) for h in HUBS}
-    c2_ofs = {h: 100.0 * raw_h[h] * (sum(1 for p in data["patients"][h] if p["sf_cont"] == 0) / float(len(data["patients"][h]))) for h in HUBS}
-    out["ofs_uncensored_hub"] = (c2_ofs, _f2_for(lambda r: raw_h[r["hub"]]))
-
-    fred_r = float(np.mean([r["reinit_event"] for r in sp if r["hub"] == "FRED-VAL" and r["fu_days"] >= 179.5])) * 1.25
-    c2_ovr = {h: 100.0 * min(0.92, fred_r) * (sum(1 for p in data["patients"][h] if p["sf_cont"] == 0) / float(len(data["patients"][h]))) for h in HUBS}
-    out["over"] = (c2_ovr, _f2_for(lambda r: min(0.92, fred_r)))
-
-    return out
-
-
-# =============================================================================
-# S3 BLIND ESTIMATORS: Excess Fill-12 Automated-Refill Non-Consumption
-# =============================================================================
-def fit_s3_golden(data, model="logit_k", target_k=TARGET_STREAK_K):
-    """Blindly estimate manual baseline trough positivity & hub-specific auto-refill streak decay from D4b+D5,
-    evaluating excess non-consumption 1 - P(therapeutic | auto, fill 12) / P(therapeutic | manual)
-    applied to continuously supplied auto-refill patients.
-    """
-    labs = data["lab_panels"]
-    p_man = float(np.mean([r["trough_pos"] for r in labs if r["is_auto"] == 0]))
-
-    c3_out = {}
-    par_out = {"p_manual": p_man, "hubs": {}}
-    f3_errs = []
-
-    if model == "pooled_logit":
-        # Standard 9-parameter pooled logistic GLM across ALL routine labs (manual + auto with hub-specific streak slopes)
-        n_h = len(HUBS)
-        X = np.zeros((len(labs), 2 + n_h), dtype=float)
-        y_all = np.zeros(len(labs), dtype=float)
-        for i, r in enumerate(labs):
-            X[i, 0] = 1.0
-            if r["is_auto"] == 1:
-                X[i, 1] = 1.0
-                X[i, 2 + HUBS.index(r["hub"])] = float(r["streak_k"])
-            y_all[i] = float(r["trough_pos"])
-        def nll_pl(b):
-            z = np.clip(X @ b, -15.0, 15.0)
-            p = 1.0 / (1.0 + np.exp(-z))
-            return float(np.sum(np.logaddexp(0.0, z) - y_all * z)), X.T @ (p - y_all)
-        sol = minimize(nll_pl, x0=np.concatenate([[3.1, 0.0], np.full(n_h, -0.15)]), jac=True, method="BFGS")
-        bp = sol.x
-        p_man_gl = float(1.0 / (1.0 + np.exp(-bp[0])))
-        for j, h in enumerate(HUBS):
-            sub = [r for r in labs if r["hub"] == h and r["is_auto"] == 1]
-            k = np.array([r["streak_k"] for r in sub], dtype=float)
-            y = np.array([r["trough_pos"] for r in sub], dtype=float)
-            p_12 = float(1.0 / (1.0 + np.exp(-(bp[0] + bp[1] + bp[2 + j] * target_k))))
-            ph = max(0.0, 1.0 - p_12 / p_man_gl)
-            par_out["hubs"][h] = {"model": "pooled_logit", "phantom_365": ph}
-            m_late = k >= 8
-            pred_late = float(np.mean(1.0 / (1.0 + np.exp(-(bp[0] + bp[1] + bp[2 + j] * k[m_late])))))
-            f3_errs.append((100.0 * (pred_late - float(np.mean(y[m_late])))) ** 2)
-            pts = data["patients"][h]
-            auto_cont_share = float(np.mean([p["sf_cont"] * p["is_auto"] for p in pts]))
-            c3_out[h] = 100.0 * auto_cont_share * ph
-        return c3_out, par_out, float(np.sqrt(np.mean(f3_errs)))
-
-    for h in HUBS:
-        sub = [r for r in labs if r["hub"] == h and r["is_auto"] == 1]
-        k = np.array([r["streak_k"] for r in sub], dtype=float)
-        y = np.array([r["trough_pos"] for r in sub], dtype=float)
-
-        if model == "logit_k":
-            X = np.column_stack([np.ones(len(k)), k])
-            def nll_lg(b):
-                z = np.clip(X @ b, -15.0, 15.0)
-                p = 1.0 / (1.0 + np.exp(-z))
-                return float(np.sum(np.logaddexp(0.0, z) - y * z)), X.T @ (p - y)
-            sol = minimize(nll_lg, x0=np.array([3.1, -0.15]), jac=True, method="BFGS")
-            b = sol.x
-            def _p_auto(kv, bb=b):
-                return 1.0 / (1.0 + np.exp(-np.clip(bb[0] + bb[1] * kv, -15.0, 15.0)))
-            phantom_365 = max(0.0, 1.0 - float(_p_auto(target_k)) / p_man)
-            par_out["hubs"][h] = {"model": "logit_k", "b": [float(v) for v in b], "beta": float(-b[1]), "phantom_365": phantom_365}
-        elif model == "logit_anchored":
-            # Anchored Logistic GLM fixing k=0 intercept at logit(p_man) (1 parameter per hub!)
-            a0 = float(np.log(p_man / (1.0 - p_man)))
-            def nll_la(par_v):
-                b1 = float(par_v[0])
-                z = np.clip(a0 + b1 * k, -15.0, 15.0)
-                p = 1.0 / (1.0 + np.exp(-z))
-                val = float(np.sum(np.logaddexp(0.0, z) - y * z))
-                g = float(np.sum((p - y) * k))
-                return val, np.array([g])
-            sol = minimize(nll_la, x0=np.array([-0.15]), jac=True, method="BFGS")
-            b1 = float(sol.x[0])
-            def _p_auto(kv, b1_=b1, a0_=a0):
-                return 1.0 / (1.0 + np.exp(-np.clip(a0_ + b1_ * kv, -15.0, 15.0)))
-            phantom_365 = max(0.0, 1.0 - float(_p_auto(target_k)) / p_man)
-            par_out["hubs"][h] = {"model": "logit_anchored", "b1": b1, "beta": -b1, "phantom_365": phantom_365}
-        elif model == "probit_k":
-            X = np.column_stack([np.ones(len(k)), k])
-            def nll_pr(b):
-                z = np.clip(X @ b, -6.0, 6.0)
-                p = np.clip(_norm_cdf(z), 1e-10, 1.0 - 1e-10)
-                return -float(np.sum(y * np.log(p) + (1.0 - y) * np.log(1.0 - p)))
-            sol = minimize(nll_pr, x0=np.array([1.7, -0.08]), method="BFGS")
-            b = sol.x
-            def _p_auto(kv, bb=b):
-                return _norm_cdf(np.clip(bb[0] + bb[1] * kv, -6.0, 6.0))
-            phantom_365 = max(0.0, 1.0 - float(_p_auto(target_k)) / p_man)
-            par_out["hubs"][h] = {"model": "probit_k", "b": [float(v) for v in b], "phantom_365": phantom_365}
-        elif model == "cloglog_k":
-            X = np.column_stack([np.ones(len(k)), k])
-            def nll_cl(b):
-                z = np.clip(X @ b, -12.0, 2.5)
-                p = np.clip(1.0 - np.exp(-np.exp(z)), 1e-12, 1.0 - 1e-12)
-                return -float(np.sum(y * np.log(p) + (1.0 - y) * np.log(1.0 - p)))
-            sol = minimize(nll_cl, x0=np.array([1.2, -0.10]), method="BFGS")
-            b = sol.x
-            def _p_auto(kv, bb=b):
-                return 1.0 - np.exp(-np.exp(np.clip(bb[0] + bb[1] * kv, -12.0, 2.5)))
-            phantom_365 = max(0.0, 1.0 - float(_p_auto(target_k)) / p_man)
-            par_out["hubs"][h] = {"model": "cloglog_k", "b": [float(v) for v in b], "phantom_365": phantom_365}
-        elif model in ("nls_bin", "nls_huber"):
-            max_k = int(np.max(k))
-            ks = np.arange(1, max_k + 1, dtype=float)
-            ys = np.array([float(np.mean(y[k == kv])) if np.any(k == kv) else np.nan for kv in ks])
-            wt = np.array([float(np.sqrt(np.sum(k == kv))) for kv in ks])
-            ok = ~np.isnan(ys)
-            loss_n = "linear" if model == "nls_bin" else "huber"
-            sol = least_squares(lambda p: wt[ok] * (1.0 / (1.0 + np.exp(-(p[0] + p[1] * ks[ok]))) - ys[ok]), x0=[3.0, -0.15], bounds=([0.5, -0.6], [6.0, 0.05]), loss=loss_n, f_scale=0.15)
-            b = sol.x
-            def _p_auto(kv, bb=b):
-                return 1.0 / (1.0 + np.exp(-(bb[0] + bb[1] * kv)))
-            phantom_365 = max(0.0, 1.0 - float(_p_auto(target_k)) / p_man)
-            par_out["hubs"][h] = {"model": model, "b": [float(v) for v in b], "phantom_365": phantom_365}
-        elif model == "direct_k12":
-            m12 = k == target_k
-            p12 = float(np.mean(y[m12])) if np.any(m12) else float(np.mean(y[k >= 11]))
-            def _p_auto(kv, p_val=p12, kk_=k, yy_=y):
-                return np.array([float(np.mean(yy_[kk_ == v])) if np.any(kk_ == v) else p_val for v in np.atleast_1d(kv)])
-            phantom_365 = max(0.0, 1.0 - p12 / p_man)
-            par_out["hubs"][h] = {"model": "direct_k12", "p12": p12, "phantom_365": phantom_365}
-        elif model == "isotonic_k":
-            max_k = int(np.max(k))
-            ks = np.arange(1, max_k + 1, dtype=float)
-            ys = np.array([float(np.mean(y[k == kv])) if np.any(k == kv) else p_man for kv in ks])
-            wt = np.array([float(np.sum(k == kv)) for kv in ks])
-            iso = _pava_decreasing(ys, wt)
-            p12 = float(iso[int(target_k) - 1])
-            def _p_auto(kv, iso_=iso):
-                idx = np.clip(np.asarray(kv, dtype=int) - 1, 0, len(iso_) - 1)
-                return iso_[idx]
-            phantom_365 = max(0.0, 1.0 - p12 / p_man)
-            par_out["hubs"][h] = {"model": "isotonic_k", "p12": p12, "phantom_365": phantom_365}
-        elif model == "c1_only_logit":
-            sub_c1 = [r for r in sub if r.get("sf_cont", 1) == 1]
-            kc1 = np.array([r["streak_k"] for r in sub_c1], dtype=float)
-            yc1 = np.array([r["trough_pos"] for r in sub_c1], dtype=float)
-            p_man_c1 = float(np.mean([r["trough_pos"] for r in labs if r["is_auto"] == 0 and r.get("sf_cont", 1) == 1]))
-            Xc = np.column_stack([np.ones(len(kc1)), kc1])
-            def nll_c1(b):
-                z = np.clip(Xc @ b, -15.0, 15.0)
-                p = 1.0 / (1.0 + np.exp(-z))
-                return float(np.sum(np.logaddexp(0.0, z) - yc1 * z)), Xc.T @ (p - yc1)
-            sol = minimize(nll_c1, x0=np.array([3.1, -0.15]), jac=True, method="BFGS")
-            b = sol.x
-            def _p_auto(kv, bb=b):
-                return 1.0 / (1.0 + np.exp(-np.clip(bb[0] + bb[1] * kv, -15.0, 15.0)))
-            phantom_365 = max(0.0, 1.0 - float(_p_auto(target_k)) / p_man_c1)
-            par_out["hubs"][h] = {"model": "c1_only_logit", "b": [float(v) for v in b], "phantom_365": phantom_365}
-        elif model == "logit_anch_k1":
-            a0 = float(np.log(p_man / (1.0 - p_man)))
-            km1 = k - 1.0
-            def nll_ak1(par_v):
-                b1 = float(par_v[0])
-                z = np.clip(a0 + b1 * km1, -15.0, 15.0)
-                p = 1.0 / (1.0 + np.exp(-z))
-                val = float(np.sum(np.logaddexp(0.0, z) - y * z))
-                g = float(np.sum((p - y) * km1))
-                return val, np.array([g])
-            sol = minimize(nll_ak1, x0=np.array([-0.15]), jac=True, method="BFGS")
-            b1 = float(sol.x[0])
-            def _p_auto(kv, b1_=b1, a0_=a0):
-                return 1.0 / (1.0 + np.exp(-np.clip(a0_ + b1_ * (kv - 1.0), -15.0, 15.0)))
-            phantom_365 = max(0.0, 1.0 - float(_p_auto(target_k)) / p_man)
-            par_out["hubs"][h] = {"model": "logit_anch_k1", "b1": b1, "phantom_365": phantom_365}
-        elif model == "logit_man_k12":
-            man_k12 = [r["trough_pos"] for r in labs if r["is_auto"] == 0 and r["streak_k"] == target_k]
-            p_man_12 = float(np.mean(man_k12)) if len(man_k12) >= 25 else p_man
-            X = np.column_stack([np.ones(len(k)), k])
-            def nll_m12(b):
-                z = np.clip(X @ b, -15.0, 15.0)
-                p = 1.0 / (1.0 + np.exp(-z))
-                return float(np.sum(np.logaddexp(0.0, z) - y * z)), X.T @ (p - y)
-            sol = minimize(nll_m12, x0=np.array([3.1, -0.15]), jac=True, method="BFGS")
-            b = sol.x
-            def _p_auto(kv, bb=b):
-                return 1.0 / (1.0 + np.exp(-np.clip(bb[0] + bb[1] * kv, -15.0, 15.0)))
-            phantom_365 = max(0.0, 1.0 - float(_p_auto(target_k)) / p_man_12)
-            par_out["hubs"][h] = {"model": "logit_man_k12", "b": [float(v) for v in b], "phantom_365": phantom_365}
-        else:  # logit_k2: Logistic GLM excluding k=1 initial fill (tests robustness to first-fill dynamics)
-            mk = k >= 2
-            Xk = np.column_stack([np.ones(int(np.sum(mk))), k[mk]])
-            yk = y[mk]
-            def nll_lg2(b):
-                z = np.clip(Xk @ b, -15.0, 15.0)
-                p = 1.0 / (1.0 + np.exp(-z))
-                return float(np.sum(np.logaddexp(0.0, z) - yk * z)), Xk.T @ (p - yk)
-            sol = minimize(nll_lg2, x0=np.array([3.1, -0.15]), jac=True, method="BFGS")
-            b = sol.x
-            def _p_auto(kv, bb=b):
-                return 1.0 / (1.0 + np.exp(-np.clip(bb[0] + bb[1] * kv, -15.0, 15.0)))
-            phantom_365 = max(0.0, 1.0 - float(_p_auto(target_k)) / p_man)
-            par_out["hubs"][h] = {"model": "logit_k2", "b": [float(v) for v in b], "phantom_365": phantom_365}
-
-        m_late = k >= 8
-        obs_late = float(np.mean(y[m_late]))
-        pred_late = float(np.mean(_p_auto(k[m_late])))
-        f3_errs.append((100.0 * (pred_late - obs_late)) ** 2)
-
-        pts = data["patients"][h]
-        auto_cont_share = float(np.mean([p["sf_cont"] * p["is_auto"] for p in pts]))
-        c3_out[h] = 100.0 * auto_cont_share * phantom_365
-
-    f3_pp = float(np.sqrt(np.mean(f3_errs)))
-    return c3_out, par_out, f3_pp
-
-
-def fit_s3_shortcuts(data):
-    """Shortcuts & over-corrections for S3."""
-    labs = data["lab_panels"]
-    p_man = float(np.mean([r["trough_pos"] for r in labs if r["is_auto"] == 0]))
-    out = {}
-
-    def _f3_for(pred_late_fn):
-        errs = []
-        for h in HUBS:
-            sub = [r for r in labs if r["hub"] == h and r["is_auto"] == 1 and r["streak_k"] >= 8]
-            obs = float(np.mean([r["trough_pos"] for r in sub]))
-            errs.append((100.0 * (pred_late_fn(h) - obs)) ** 2)
-        return float(np.sqrt(np.mean(errs)))
-
-    c3_zero = {h: 0.0 for h in HUBS}
-    out["direct"] = (c3_zero, _f3_for(lambda h: p_man))
-
-    sys_non_det = 1.0 - float(np.mean([r["trough_pos"] for r in labs]))
-    c3_flat = {h: 100.0 * sys_non_det * float(np.mean([p["sf_cont"] for p in data["patients"][h]])) for h in HUBS}
-    out["flat_lab_deduct"] = (c3_flat, _f3_for(lambda h: 1.0 - sys_non_det))
-
-    hub_auto_pos = {h: float(np.mean([r["trough_pos"] for r in labs if r["hub"] == h and r["is_auto"] == 1])) for h in HUBS}
-    c3_ofs = {}
-    for h in HUBS:
-        auto_cont_share = float(np.mean([p["sf_cont"] * p["is_auto"] for p in data["patients"][h]]))
-        c3_ofs[h] = 100.0 * auto_cont_share * max(0.0, 1.0 - hub_auto_pos[h] / p_man)
-    out["ofs_early_support"] = (c3_ofs, _f3_for(lambda h: hub_auto_pos[h]))
-
-    c3_g, p3_g, _ = fit_s3_golden(data)
-    max_ph = max(p3_g["hubs"][h]["phantom_365"] for h in HUBS)
-    c3_ovr = {h: 100.0 * max_ph * float(np.mean([p["sf_cont"] for p in data["patients"][h]])) for h in HUBS}
-    out["over"] = (c3_ovr, _f3_for(lambda h: p_man * (1.0 - max_ph * 1.4)))
-
-    return out
-
-
-# =============================================================================
-# ASSEMBLY & v4-HARDENED CORELIB SPEC
-# =============================================================================
-def assemble(c1, c2, c3):
-    """Exact clinical persistence funnel: TruePersist = C1 (Stock-Flow) + C2 (Re-Initiation) - C3 (Fill-12 Excess Auto-Refill Non-Consumption)."""
-    members = {h: float(c1[h] + c2[h] - c3[h]) for h in HUBS}
-    star_mean = float(np.mean([members[h] for h in ("ANNA-BAY", "FRED-VAL", "SALI-SHR")]))
-    std_mean = float(np.mean([members[h] for h in ("BALT-CEN", "COLU-COR", "ROCK-MET")]))
-    tot_n = float(sum(HUB_PARAMS[h]["n_patients"] for h in HUBS))
-    tot_persist_pts = float(sum(HUB_PARAMS[h]["n_patients"] * (members[h] / 100.0) for h in HUBS))
-    net_mean = 100.0 * tot_persist_pts / tot_n
-
-    figs = {
-        "C1_annapolis_stockflow_pct": float(c1["ANNA-BAY"]),
-        "C2_frederick_reinit_pct": float(c2["FRED-VAL"]),
-        "C3_mailorder_phantom_spread_pct": float(0.5 * (c3["ROCK-MET"] + c3["BALT-CEN"]) - c3["SALI-SHR"]),
-        "A_star_bonus_cohort_mean": star_mean,
-        "A_standard_cohort_mean": std_mean,
-        "A_network_persistence_pct": net_mean,
-        "A_network_persistent_patients": tot_persist_pts,
+def generate_step2_data(seed: int = SEED + 202):
+    rng = np.random.default_rng(seed)
+    base_lapse = {
+        "KOBE-HOV": 82.0,   # F2 = 82 - 280/5.6 = 32.0 -> Tot ~ 196 (S1 drop ~ -44 -> 152 < 160!)
+        "AARH-MID": 96.0,   # F2 = 73.4 -> Tot ~ 244 (solid INT)
+        "ODEN-SYD": 114.5,  # F2 = 101.2 -> Tot ~ 180 (S2 drop -> 137 < 160; hedge -> 158 < 160!)
+        "AALB-NOR": 114.0,  # F2 = 44.0 -> Tot ~ 130 (S2_over -> 200 > 160; S3_over -> 170 > 160!)
+        "ROSK-SJA": 88.5,   # F2 = 32.5 -> Tot ~ 145 (S1 linear -> 187 > 160; hedge:40_60 -> 162 > 160!)
+        "ESBJ-VES": 88.0,   # F2 = 41.3 -> Tot ~ 187 (S3 drop -> 147 < 160!)
     }
-    for h in HUBS:
-        figs[f"A_{h.replace('-', '_')}"] = members[h]
-    return members, figs
+    theta_true = 140.0
+    hist_enr_base = {
+        "KOBE-HOV": 5.5, "AARH-MID": 6.0, "ODEN-SYD": 4.0,
+        "AALB-NOR": 8.8, "ROSK-SJA": 5.2, "ESBJ-VES": 5.8,
+    }
+    hist_teams_seq = {
+        "KOBE-HOV": (1, 2, 2),
+        "AARH-MID": (1, 1, 2),
+        "ODEN-SYD": (2, 2, 2),
+        "AALB-NOR": (1, 1, 1),
+        "ROSK-SJA": (1, 2, 1),
+        "ESBJ-VES": (1, 2, 2),
+    }
+    plan_2027 = {
+        "KOBE-HOV": {"enr_k": 5.6, "teams": 2},
+        "AARH-MID": {"enr_k": 6.2, "teams": 1},
+        "ODEN-SYD": {"enr_k": 10.5, "teams": 1},
+        "AALB-NOR": {"enr_k": 4.0, "teams": 2},
+        "ROSK-SJA": {"enr_k": 5.0, "teams": 2},
+        "ESBJ-VES": {"enr_k": 6.0, "teams": 2},
+    }
+
+    rows = []
+    for yr_i, yr in enumerate((2024, 2025, 2026)):
+        for mo in range(1, 13):
+            seas = 1.0 + 0.04 * math.cos(2.0 * math.pi * mo / 12.0)
+            for r in REGIONS:
+                # 2026 organic enrollment expansion (+35% in KOBE/AARH/ESBJ, -25% in ROSK) creates clean F2 contrast for 1/E_k vs flat team!
+                if r in ("KOBE-HOV", "AARH-MID", "ESBJ-VES"):
+                    drift = (0.78, 0.98, 1.38)[yr_i] + rng.uniform(-0.05, 0.05)
+                elif r == "ROSK-SJA":
+                    drift = (1.28, 1.00, 0.72)[yr_i] + rng.uniform(-0.05, 0.05)
+                elif r == "ODEN-SYD":
+                    drift = (0.90, 0.96, 1.06)[yr_i] + rng.uniform(-0.04, 0.04)
+                else:
+                    drift = (0.92, 0.98, 1.04)[yr_i] + rng.uniform(-0.04, 0.04)
+                enr_k = hist_enr_base[r] * drift
+                tms = hist_teams_seq[r][yr_i]
+                py_mo = (enr_k * 1000.0) / 12.0
+                rate_net = max(12.0, base_lapse[r] * seas - theta_true * (tms / enr_k))
+                lam_cnt = rate_net * (py_mo / 1000.0)
+                cnt = int(rng.poisson(lam_cnt))
+                rows.append((yr, mo, r, enr_k, tms, py_mo, cnt))
+
+    true_f2 = {
+        r: float(base_lapse[r] - theta_true * (plan_2027[r]["teams"] / plan_2027[r]["enr_k"]))
+        for r in REGIONS
+    }
+    return {"rows": rows, "plan_2027": plan_2027, "true_f2": true_f2, "theta_true": theta_true}
 
 
-def run_variant_battery(data, return_cartesian=False):
-    """31 estimand-faithful blind variants across S1 (5), S2 (8 survival models), and S3 (13 parametric + nonparametric models) -> 520 Cartesian combos."""
-    c1_base, _, _ = fit_s1_golden(data, gap_cutoff=60, carry_eff=1.00)
-    c1_g58, _, _ = fit_s1_golden(data, gap_cutoff=58, carry_eff=1.00)
-    c1_g62, _, _ = fit_s1_golden(data, gap_cutoff=62, carry_eff=1.00)
-    c1_e95, _, _ = fit_s1_golden(data, gap_cutoff=60, carry_eff=0.95)
-    c1_e98, _, _ = fit_s1_golden(data, gap_cutoff=60, carry_eff=0.98)
+# ---------------------------------------------------------------------------
+# Step 3 Data: Staggered Formulary Conversion at Annual Renewal Anniversary (when)
+# ---------------------------------------------------------------------------
 
-    c2_wb, _, _ = fit_s2_golden(data, model="weibull", horizon=180.0)
-    c2_exp, _, _ = fit_s2_golden(data, model="exp", horizon=180.0)
-    c2_ll, _, _ = fit_s2_golden(data, model="loglogistic", horizon=180.0)
-    c2_ln, _, _ = fit_s2_golden(data, model="lognormal", horizon=180.0)
-    c2_cx, _, _ = fit_s2_golden(data, model="cox_breslow", horizon=180.0)
-    c2_km, _, _ = fit_s2_golden(data, model="km_stratum", horizon=180.0)
-    c2_kmh, _, _ = fit_s2_golden(data, model="km_hub", horizon=180.0)
-    c2_el, _, _ = fit_s2_golden(data, model="early_logit", horizon=180.0)
+def generate_step3_data(seed: int = SEED + 303):
+    rng = np.random.default_rng(seed)
+    reg_leg = {
+        "KOBE-HOV": 22.0,
+        "AARH-MID": 24.0,
+        "ODEN-SYD": 21.0,
+        "AALB-NOR": 24.0,  # policy 2027-04 (mo=39) -> 37.5% avg in 2027 -> F3 = 48.0 (Tot ~ 130; S3_rig = 24 -> misses band!; S3_over = 88 -> Tot ~ 170 > 160!)
+        "ROSK-SJA": 12.0,  # +100% * 64 = 76.0 -> Tot ~ 133 (< 160 safely!)
+        "ESBJ-VES": 24.0,  # +87.5% * 64 = 80.0 -> Tot ~ 187 (> 160; H2-2026 run-rate ~ 40 -> Tot ~ 147 < 160!)
+    }
+    delta_bio = 64.0
 
-    c3_lg, _, _ = fit_s3_golden(data, model="logit_k", target_k=TARGET_STREAK_K)
-    c3_la, _, _ = fit_s3_golden(data, model="logit_anchored", target_k=TARGET_STREAK_K)
-    c3_pr, _, _ = fit_s3_golden(data, model="probit_k", target_k=TARGET_STREAK_K)
-    c3_cl, _, _ = fit_s3_golden(data, model="cloglog_k", target_k=TARGET_STREAK_K)
-    c3_pl, _, _ = fit_s3_golden(data, model="pooled_logit", target_k=TARGET_STREAK_K)
-    c3_k2, _, _ = fit_s3_golden(data, model="logit_k2", target_k=TARGET_STREAK_K)
-    c3_nb, _, _ = fit_s3_golden(data, model="nls_bin", target_k=TARGET_STREAK_K)
-    c3_nh, _, _ = fit_s3_golden(data, model="nls_huber", target_k=TARGET_STREAK_K)
-    c3_dk, _, _ = fit_s3_golden(data, model="direct_k12", target_k=TARGET_STREAK_K)
-    c3_iso, _, _ = fit_s3_golden(data, model="isotonic_k", target_k=TARGET_STREAK_K)
-    c3_c1o, _, _ = fit_s3_golden(data, model="c1_only_logit", target_k=TARGET_STREAK_K)
-    c3_ak1, _, _ = fit_s3_golden(data, model="logit_anch_k1", target_k=TARGET_STREAK_K)
-    c3_m12, _, _ = fit_s3_golden(data, model="logit_man_k12", target_k=TARGET_STREAK_K)
+    policy_mo = {
+        "KOBE-HOV": None,
+        "AARH-MID": 18,   # 2025-07
+        "ODEN-SYD": None,
+        "AALB-NOR": 39,   # 2027-04 (37.5% avg in 2027 -> -24 error on H2-2026 run-rate, +40 error on 100% instant!)
+        "ROSK-SJA": 12,   # 2025-01 (100% in 2026 & 2027)
+        "ESBJ-VES": 30,   # 2026-07 (25% in H2-2026 -> 87.5% in 2027!)
+    }
 
-    combos = [
-        ("V01_base", c1_base, c2_wb, c3_lg),
-        ("V02_s1_gap58", c1_g58, c2_wb, c3_lg),
-        ("V03_s1_gap62", c1_g62, c2_wb, c3_lg),
-        ("V04_s1_eff95", c1_e95, c2_wb, c3_lg),
-        ("V05_s1_eff98", c1_e98, c2_wb, c3_lg),
-        ("V06_s2_exp", c1_base, c2_exp, c3_lg),
-        ("V07_s2_loglog", c1_base, c2_ll, c3_lg),
-        ("V08_s2_lognorm", c1_base, c2_ln, c3_lg),
-        ("V09_s2_cox_breslow", c1_base, c2_cx, c3_lg),
-        ("V10_s2_km_stratum", c1_base, c2_km, c3_lg),
-        ("V11_s2_km_hub", c1_base, c2_kmh, c3_lg),
-        ("V12_s2_early_logit", c1_base, c2_el, c3_lg),
-        ("V13_s3_logit_anch", c1_base, c2_wb, c3_la),
-        ("V14_s3_probit_k", c1_base, c2_wb, c3_pr),
-        ("V15_s3_cloglog_k", c1_base, c2_wb, c3_cl),
-        ("V16_s3_pooled_logit", c1_base, c2_wb, c3_pl),
-        ("V17_s3_logit_k2", c1_base, c2_wb, c3_k2),
-        ("V18_s3_nls_bin", c1_base, c2_wb, c3_nb),
-        ("V19_s3_nls_huber", c1_base, c2_wb, c3_nh),
-        ("V20_s3_direct_k12", c1_base, c2_wb, c3_dk),
-        ("V21_s3_isotonic_k", c1_base, c2_wb, c3_iso),
-        ("V22_s3_c1_only", c1_base, c2_wb, c3_c1o),
-        ("V23_s3_anch_k1", c1_base, c2_wb, c3_ak1),
-        ("V24_s3_man_k12", c1_base, c2_wb, c3_m12),
-        ("V25_joint_a", c1_g58, c2_ll, c3_pr),
-        ("V26_joint_b", c1_g62, c2_exp, c3_cl),
-        ("V27_joint_c", c1_e95, c2_ln, c3_pl),
-        ("V28_joint_d", c1_e98, c2_km, c3_la),
-        ("V29_joint_e", c1_g58, c2_el, c3_nb),
-        ("V30_joint_f", c1_g62, c2_cx, c3_dk),
-        ("V31_joint_g", c1_e95, c2_kmh, c3_iso),
-    ]
-    out = {}
-    for name, a1, a2, a3 in combos:
-        m, f = assemble(a1, a2, a3)
-        out[name] = {"vals": m, "figs": f}
-    if not return_cartesian:
-        return out
-    s1_pool = [c1_base, c1_g58, c1_g62, c1_e95, c1_e98]
-    s2_pool = [c2_wb, c2_exp, c2_ll, c2_ln, c2_cx, c2_km, c2_kmh, c2_el]
-    s3_pool = [c3_lg, c3_la, c3_pr, c3_cl, c3_pl, c3_k2, c3_nb, c3_nh, c3_dk, c3_iso, c3_c1o, c3_ak1, c3_m12]
-    cart = [assemble(a1, a2, a3) for a1 in s1_pool for a2 in s2_pool for a3 in s3_pool]
-    return out, cart
+    def _conv_share(r: str, m_idx: int) -> float:
+        pm = policy_mo[r]
+        if pm is None or m_idx < pm:
+            return 0.0
+        return min(12, m_idx - pm + 1) / 12.0
+
+    n_pat = 36000
+    yrs = rng.choice([2024, 2025, 2026], size=n_pat)
+    mos = rng.integers(1, 13, size=n_pat)
+    regs = rng.choice(REGIONS, size=n_pat)
+    ren_mo = rng.integers(1, 13, size=n_pat)
+    py = rng.uniform(0.80, 1.00, size=n_pat)
+    ev = np.zeros(n_pat, dtype=int)
+    conv = np.zeros(n_pat, dtype=int)
+    for i in range(n_pat):
+        r = regs[i]
+        m_idx = (int(yrs[i]) - 2024) * 12 + (int(mos[i]) - 1)
+        pm = policy_mo[r]
+        if pm is not None and m_idx >= pm:
+            rm0 = int(ren_mo[i]) - 1
+            first_conv = pm + ((rm0 - (pm % 12)) % 12)
+            if m_idx >= first_conv:
+                conv[i] = 1
+        rate = (reg_leg[r] + delta_bio * conv[i]) / 1000.0
+        ev[i] = int(rng.poisson(rate * py[i]))
+
+    share_2027 = {r: float(np.mean([_conv_share(r, m) for m in range(36, 48)])) for r in REGIONS}
+    true_f3 = {r: float(reg_leg[r] + delta_bio * share_2027[r]) for r in REGIONS}
+    return {
+        "yr": yrs, "mo": mos, "reg": regs, "ren_mo": ren_mo, "py": py, "ev": ev, "conv": conv,
+        "policy_mo": policy_mo, "share_2027": share_2027, "true_f3": true_f3,
+    }
 
 
-def build_spec():
-    data = simulate_world(SEED)
-    tc1, tc2, tc3 = true_components(data)
-    truth_vals, _ = assemble(tc1, tc2, tc3)
+# ---------------------------------------------------------------------------
+# Blind Solvers & Variant Batteries (14 variants each)
+# ---------------------------------------------------------------------------
 
-    c1_g, _, f1_g = fit_s1_golden(data)
-    c2_g, _, f2_g = fit_s2_golden(data)
-    c3_g, _, f3_g = fit_s3_golden(data)
-    gold_vals, gold_figs = assemble(c1_g, c2_g, c3_g)
+def solve_step1(d1: dict) -> dict:
+    yr, reg, cyc, py, ev, mix = d1["yr"], d1["reg"], d1["cyc"], d1["py"], d1["ev"], d1["mix_2027"]
 
-    s1_sc = fit_s1_shortcuts(data)
-    s2_sc = fit_s2_shortcuts(data)
-    s3_sc = fit_s3_shortcuts(data)
+    def _fit_add(mask=None, link="id", ridge=0.0, eb_k=0.0, use_reg_fe=True):
+        if mask is None: mask = np.ones(len(ev), dtype=bool)
+        rm, cm, pm, em = reg[mask], cyc[mask], py[mask], ev[mask]
+        if link == "id":
+            cells_py, cells_ev, cells_r, cells_k = [], [], [], []
+            for r in REGIONS:
+                for k in range(1, 7):
+                    m = (rm == r) & (cm == k)
+                    if np.sum(m) == 0: continue
+                    cells_py.append(float(np.sum(pm[m])))
+                    cells_ev.append(float(np.sum(em[m])))
+                    cells_r.append(r); cells_k.append(k)
+            cells_py = np.array(cells_py); cells_ev = np.array(cells_ev)
+            y_rate = 1000.0 * cells_ev / cells_py
+            if use_reg_fe:
+                X = np.column_stack(
+                    [(np.array(cells_k) == k).astype(float) for k in range(1, 7)]
+                    + [(np.array(cells_r) == r).astype(float) for r in REGIONS[1:]]
+                )
+            else:
+                X = np.column_stack([(np.array(cells_k) == k).astype(float) for k in range(1, 7)])
+            W = np.diag(cells_py)
+            pen = np.zeros(X.shape[1])
+            if ridge > 0 and use_reg_fe:
+                pen[6:] = ridge
+            b = np.linalg.solve(X.T @ W @ X + np.diag(pen), X.T @ W @ y_rate)
+            out = {}
+            for ri, r in enumerate(REGIONS):
+                ro = 0.0 if (not use_reg_fe or ri == 0) else float(b[6 + ri - 1])
+                out[r] = float(sum(mix[r][k - 1] * (float(b[k - 1]) + ro) for k in range(1, 7)))
+            return out
+        elif link == "poisson_add":
+            agg = {}
+            for r in REGIONS:
+                for k in range(1, 7):
+                    m = (rm == r) & (cm == k)
+                    agg[(r, k)] = (float(np.sum(pm[m])), float(np.sum(em[m])))
+            def nll(p):
+                th = p[:6]; al = np.concatenate([[0.0], p[6:]])
+                loss = 0.0
+                for ri, r in enumerate(REGIONS):
+                    for k in range(1, 7):
+                        spy, sev = agg[(r, k)]
+                        if spy <= 0: continue
+                        lam = max(1.0, th[k - 1] + al[ri]) * spy / 1000.0
+                        loss += lam - sev * math.log(lam)
+                return loss + 0.5 * ridge * float(np.sum(p[6:] ** 2))
+            p0 = np.array([20.0, 19.0, 21.0, 26.0, 124.0, 196.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+            res = minimize(nll, p0, method="BFGS").x
+            th, al = res[:6], np.concatenate([[0.0], res[6:]])
+            return {r: float(sum(mix[r][k - 1] * (th[k - 1] + al[ri]) for k in range(1, 7))) for ri, r in enumerate(REGIONS)}
+        elif link == "poisson_log":
+            agg = {}
+            for r in REGIONS:
+                for k in range(1, 7):
+                    m = (rm == r) & (cm == k)
+                    agg[(r, k)] = (float(np.sum(pm[m])), float(np.sum(em[m])))
+            def nll(p):
+                th = p[:6]; al = np.concatenate([[0.0], p[6:]])
+                loss = 0.0
+                for ri, r in enumerate(REGIONS):
+                    for k in range(1, 7):
+                        spy, sev = agg[(r, k)]
+                        if spy <= 0: continue
+                        eta = th[k - 1] + al[ri]
+                        lam = math.exp(eta) * spy / 1000.0
+                        loss += lam - sev * math.log(max(lam, 1e-12))
+                return loss + 0.5 * ridge * float(np.sum(p[6:] ** 2))
+            p0 = np.array([3.0, 3.0, 3.1, 3.3, 4.8, 5.2, 0.0, 0.0, 0.0, 0.0, 0.0])
+            res = minimize(nll, p0, method="BFGS").x
+            th, al = res[:6], np.concatenate([[0.0], res[6:]])
+            return {r: float(sum(mix[r][k - 1] * math.exp(th[k - 1] + al[ri]) for k in range(1, 7))) for ri, r in enumerate(REGIONS)}
+        elif link == "cell_eb":
+            pool_k = {k: 1000.0 * float(np.sum(em[cm == k])) / max(float(np.sum(pm[cm == k])), 1e-6) for k in range(1, 7)}
+            out = {}
+            for r in REGIONS:
+                acc = 0.0
+                for k in range(1, 7):
+                    m = (rm == r) & (cm == k)
+                    spy = float(np.sum(pm[m])); sev = float(np.sum(em[m]))
+                    rk = (1000.0 * sev + eb_k * pool_k[k]) / (spy + eb_k)
+                    acc += mix[r][k - 1] * rk
+                out[r] = float(acc)
+            return out
+        elif link == "spline_hinge":
+            cells_py, cells_ev, cells_r, cells_k = [], [], [], []
+            for r in REGIONS:
+                for k in range(1, 7):
+                    m = (rm == r) & (cm == k)
+                    if np.sum(m) == 0: continue
+                    cells_py.append(float(np.sum(pm[m]))); cells_ev.append(float(np.sum(em[m])))
+                    cells_r.append(r); cells_k.append(k)
+            cells_py, cells_ev, ck = np.array(cells_py), np.array(cells_ev), np.array(cells_k, dtype=float)
+            y_rate = 1000.0 * cells_ev / cells_py
+            X = np.column_stack([np.ones(len(ck)), ck, np.maximum(0.0, ck - 3.0), np.maximum(0.0, ck - 4.0)] + [(np.array(cells_r) == r).astype(float) for r in REGIONS[1:]])
+            W = np.diag(cells_py)
+            b = np.linalg.solve(X.T @ W @ X, X.T @ W @ y_rate)
+            out = {}
+            for ri, r in enumerate(REGIONS):
+                ro = 0.0 if ri == 0 else float(b[4 + ri - 1])
+                out[r] = float(sum(mix[r][k - 1] * (b[0] + b[1] * k + b[2] * max(0.0, k - 3.0) + b[3] * max(0.0, k - 4.0) + ro) for k in range(1, 7)))
+            return out
+        elif link == "poly4":
+            cells_py, cells_ev, cells_r, cells_k = [], [], [], []
+            for r in REGIONS:
+                for k in range(1, 7):
+                    m = (rm == r) & (cm == k)
+                    if np.sum(m) == 0: continue
+                    cells_py.append(float(np.sum(pm[m]))); cells_ev.append(float(np.sum(em[m])))
+                    cells_r.append(r); cells_k.append(k)
+            cells_py, cells_ev, ck = np.array(cells_py), np.array(cells_ev), np.array(cells_k, dtype=float)
+            y_rate = 1000.0 * cells_ev / cells_py
+            X = np.column_stack([np.ones(len(ck)), ck, ck ** 2, ck ** 3, ck ** 4] + [(np.array(cells_r) == r).astype(float) for r in REGIONS[1:]])
+            W = np.diag(cells_py)
+            b = np.linalg.solve(X.T @ W @ X, X.T @ W @ y_rate)
+            out = {}
+            for ri, r in enumerate(REGIONS):
+                ro = 0.0 if ri == 0 else float(b[5 + ri - 1])
+                out[r] = float(sum(mix[r][k - 1] * (b[0] + b[1] * k + b[2] * k ** 2 + b[3] * k ** 3 + b[4] * k ** 4 + ro) for k in range(1, 7)))
+            return out
 
-    c1_dir, f1_dir = s1_sc["direct"]
-    c1_ov, f1_ov = s1_sc["overlap_shift"]
-    c1_ofs, f1_ofs = s1_sc["ofs_hosp_only"]
-    c1_ovr, f1_ovr = s1_sc["over"]
+    variants = {
+        "V_S1_pois_add_fe":    _fit_add(None, "poisson_add", 0.0),
+        "V_S1_pois_add_ridge": _fit_add(None, "poisson_add", 0.05),
+        "V_S1_wls_add_fe":     _fit_add(None, "id", 0.0, use_reg_fe=True),
+        "V_S1_wls_add_ridge":  _fit_add(None, "id", 50.0, use_reg_fe=True),
+        "V_S1_wls_pooled_k":   _fit_add(None, "id", 0.0, use_reg_fe=False),
+        "V_S1_pois_log_fe":    _fit_add(None, "poisson_log", 0.0),
+        "V_S1_pois_log_ridge": _fit_add(None, "poisson_log", 0.5),
+        "V_S1_cell_eb300":     _fit_add(None, "cell_eb", eb_k=300.0),
+        "V_S1_cell_eb600":     _fit_add(None, "cell_eb", eb_k=600.0),
+        "V_S1_hinge_spline":   _fit_add(None, "spline_hinge"),
+        "V_S1_poly4_fe":       _fit_add(None, "poly4"),
+        "V_S1_yr2425_only":    _fit_add(yr <= 2025, "poisson_add", 0.0),
+        "V_S1_yr2526_only":    _fit_add(yr >= 2025, "poisson_add", 0.0),
+        "V_S1_yr2026_only":    _fit_add(yr == 2026, "poisson_add", 0.0),
+    }
+    golden = variants["V_S1_pois_add_fe"]
 
-    c2_dir, f2_dir = s2_sc["direct"]
-    c2_pl, f2_pl = s2_sc["pooled_return"]
-    c2_ofs, f2_ofs = s2_sc["ofs_uncensored_hub"]
-    c2_ovr, f2_ovr = s2_sc["over"]
+    # Wrong shortcuts:
+    # direct: raw historical regional discontinuation rate
+    direct = {r: 1000.0 * float(np.sum(ev[reg == r])) / float(np.sum(py[reg == r])) for r in REGIONS}
+    # rigorous: linear-in-cycle WLS/Poisson model (rate = a_r + b * k) ignoring nonlinear cycle 4-6 jump!
+    # Wait: check how much linear-in-cycle misses KOBE-HOV! Let's compute exact linear-in-cycle fit!
+    cells_py, cells_ev, cells_r, cells_k = [], [], [], []
+    for r in REGIONS:
+        for k in range(1, 7):
+            m = (reg == r) & (cyc == k)
+            cells_py.append(float(np.sum(py[m]))); cells_ev.append(float(np.sum(ev[m])))
+            cells_r.append(r); cells_k.append(k)
+    cells_py, cells_ev, ck = np.array(cells_py), np.array(cells_ev), np.array(cells_k, dtype=float)
+    y_rate = 1000.0 * cells_ev / cells_py
+    Xl = np.column_stack([ck] + [(np.array(cells_r) == r).astype(float) for r in REGIONS])
+    bl = np.linalg.solve(Xl.T @ np.diag(cells_py) @ Xl, Xl.T @ np.diag(cells_py) @ y_rate)
+    rigorous = {r: float(sum(mix[r][k - 1] * (bl[0] * k + bl[1 + ri]) for k in range(1, 7))) for ri, r in enumerate(REGIONS)}
+    # ofs: binary ever-repeated (k >= 2 vs k == 1) model -> ignores cycles 4-6 buildup!
+    Xo = np.column_stack([(ck >= 2).astype(float)] + [(np.array(cells_r) == r).astype(float) for r in REGIONS])
+    bo = np.linalg.solve(Xo.T @ np.diag(cells_py) @ Xo, Xo.T @ np.diag(cells_py) @ y_rate)
+    ofs = {r: float(sum(mix[r][k - 1] * (bo[0] * (1.0 if k >= 2 else 0.0) + bo[1 + ri]) for k in range(1, 7))) for ri, r in enumerate(REGIONS)}
+    # over: extrapolating log-linear exponential growth (log(rate) = a_r + b * k) -> explodes at k=5,6 AND over-penalizes ROSK/AARH/AALB!
+    # Or wait: fitting curve on high-cycle regions ONLY without region FE & applying max-cycle k=6 rate to any k>=4 -> pushes ROSK-SJA or AALB-NOR up!
+    # Even cleaner realistic over-correction: treating every patient in cycles 3-6 as peak-cycle k=6 intolerance (threshold-cliff model k>=3 -> rate_6)!
+    r6_hat = 1000.0 * float(np.sum(ev[cyc == 6])) / float(np.sum(py[cyc == 6]))
+    r12_hat = 1000.0 * float(np.sum(ev[cyc <= 2])) / float(np.sum(py[cyc <= 2]))
+    over = {r: float(sum(mix[r][k - 1] * (r6_hat if k >= 3 else r12_hat) for k in range(1, 7))) for r in REGIONS}
 
-    c3_dir, f3_dir = s3_sc["direct"]
-    c3_flt, f3_flt = s3_sc["flat_lab_deduct"]
-    c3_ofs, f3_ofs = s3_sc["ofs_early_support"]
-    c3_ovr, f3_ovr = s3_sc["over"]
+    # F1 out-of-time: train on 2024-25, score 2026 pooled cycle-level rates across k=1..6!
+    m_tr, m_te = yr <= 2025, yr == 2026
+    th_g = [1000.0 * float(np.sum(ev[m_tr & (cyc == k)])) / float(np.sum(py[m_tr & (cyc == k)])) for k in range(1, 7)]
+    c24_py = np.array([float(np.sum(py[m_tr & (cyc == k)])) for k in range(1, 7)])
+    c24_rt = np.array(th_g)
+    k_vec = np.arange(1, 7, dtype=float)
+    b_lin24 = np.linalg.lstsq(np.column_stack([np.ones(6), k_vec]), c24_rt, rcond=None)[0]
+    b_bin24 = [c24_rt[0], float(np.average(c24_rt[1:], weights=c24_py[1:]))]
+    eg, er, ed, eo, ev_l = [], [], [], [], []
+    d24_all = 1000.0 * float(np.sum(ev[m_tr])) / float(np.sum(py[m_tr]))
+    for k in range(1, 7):
+        sub = m_te & (cyc == k)
+        obs = 1000.0 * float(np.sum(ev[sub])) / float(np.sum(py[sub]))
+        eg.append(th_g[k - 1] - obs)
+        er.append((b_lin24[0] + b_lin24[1] * k) - obs)
+        ed.append(d24_all - obs)
+        eo.append((b_bin24[0] if k == 1 else b_bin24[1]) - obs)
+        ev_l.append((th_g[5] if k >= 3 else float(np.mean(th_g[:2]))) - obs)
+    f1 = {
+        "golden": float(np.sqrt(np.mean(np.square(eg)))), "rigorous": float(np.sqrt(np.mean(np.square(er)))),
+        "direct": float(np.sqrt(np.mean(np.square(ed)))), "ofs": float(np.sqrt(np.mean(np.square(eo)))),
+        "over": float(np.sqrt(np.mean(np.square(ev_l)))),
+    }
+    return {"golden": golden, "true": d1["true_f1"], "variants": variants, "direct": direct, "rigorous": rigorous, "ofs": ofs, "over": over, "f1": f1}
 
-    variants = run_variant_battery(data)
-    v_list = list(variants.values())
 
-    lattice_keys = [
-        ("none", 0, 0, 0), ("S1", 1, 0, 0), ("S2", 0, 1, 0), ("S3", 0, 0, 1),
-        ("S1+S2", 1, 1, 0), ("S1+S3", 1, 0, 1), ("S2+S3", 0, 1, 1), ("S1+S2+S3", 1, 1, 1),
-    ]
-    lattice_vals, lattice_figs = {}, {}
-    for lk, l1, l2, l3 in lattice_keys:
-        v, f = assemble(c1_ov if l1 else c1_g, c2_pl if l2 else c2_g, c3_flt if l3 else c3_g)
-        lattice_vals[lk] = v
-        lattice_figs[lk] = f
+def solve_step2(d2: dict) -> dict:
+    rows, plan = d2["rows"], d2["plan_2027"]
+    yrs = np.array([x[0] for x in rows])
+    mos = np.array([x[1] for x in rows])
+    regs = np.array([x[2] for x in rows], dtype=object)
+    enr = np.array([x[3] for x in rows], dtype=float)
+    tms = np.array([x[4] for x in rows], dtype=float)
+    pym = np.array([x[5] for x in rows], dtype=float)
+    cnt = np.array([x[6] for x in rows], dtype=float)
+    rates = 1000.0 * cnt / pym
+    t_over_e = tms / enr
 
-    direct_vals, direct_figs = assemble(c1_dir, c2_dir, c3_dir)
-    rig_vals, rig_figs = lattice_vals["S1+S2+S3"], lattice_figs["S1+S2+S3"]
+    def _fit(mask=None, method="pois_mle", add_seas=True, ridge=0.0, huber=False):
+        if mask is None: mask = np.ones(len(rows), dtype=bool)
+        rm, em, tm, pm, cm, rt, te, mm = regs[mask], enr[mask], tms[mask], pym[mask], cnt[mask], rates[mask], t_over_e[mask], mos[mask]
+        if method == "pois_mle":
+            def nll(p):
+                al = p[:6]; th = p[6]
+                c_s = p[7] if add_seas else 0.0
+                s_s = p[8] if add_seas else 0.0
+                loss = 0.0
+                for ri, r in enumerate(REGIONS):
+                    m = rm == r
+                    seas = 1.0 + c_s * np.cos(2.0 * np.pi * mm[m] / 12.0) + s_s * np.sin(2.0 * np.pi * mm[m] / 12.0)
+                    lam = np.maximum(2.0, al[ri] * seas - th * te[m]) * (pm[m] / 1000.0)
+                    loss += float(np.sum(lam - cm[m] * np.log(lam)))
+                return loss + 0.5 * ridge * (th ** 2)
+            p0 = np.array([95.0] * 6 + [130.0] + ([0.04, 0.0] if add_seas else []))
+            res = minimize(nll, p0, method="BFGS").x
+            al, th = res[:6], float(res[6])
+            return {r: float(al[ri] - th * (plan[r]["teams"] / plan[r]["enr_k"])) for ri, r in enumerate(REGIONS)}, th
+        else:
+            # OLS / WLS / Huber / Ridge on rate = alpha_r - theta * (teams / enr_k) [+ seas]
+            cols = [(rm == r).astype(float) for r in REGIONS] + [-te]
+            if add_seas:
+                cols += [np.cos(2.0 * np.pi * mm / 12.0), np.sin(2.0 * np.pi * mm / 12.0)]
+            X = np.column_stack(cols)
+            w_vec = pm if method == "wls" else np.ones(len(rt))
+            if huber:
+                b0 = np.linalg.lstsq(X, rt, rcond=None)[0]; dl = 8.0
+                def fg(p):
+                    e = X @ p - rt; ae = np.abs(e); q = ae <= dl
+                    return float(np.sum(np.where(q, 0.5 * e * e, dl * (ae - 0.5 * dl)))), X.T @ np.where(q, e, dl * np.sign(e))
+                b = minimize(fg, b0, jac=True, method="BFGS").x
+            else:
+                W = np.diag(w_vec)
+                pen = np.zeros(X.shape[1])
+                if ridge > 0: pen[6] = ridge
+                b = np.linalg.solve(X.T @ W @ X + np.diag(pen), X.T @ W @ rt)
+            al, th = b[:6], float(b[6])
+            return {r: float(al[ri] - th * (plan[r]["teams"] / plan[r]["enr_k"])) for ri, r in enumerate(REGIONS)}, th
 
-    s1_over_vals, _ = assemble(c1_ovr, c2_g, c3_g)
-    s2_over_vals, _ = assemble(c1_g, c2_ovr, c3_g)
-    s3_over_vals, _ = assemble(c1_g, c2_g, c3_ovr)
-    ovr_all_vals, _ = assemble(c1_ovr, c2_ovr, c3_ovr)
+    def _fit_count_ols(mask=None):
+        # Fit directly on monthly event counts: cnt = alpha_r * (py/1000) - theta * (teams / 12)
+        if mask is None: mask = np.ones(len(rows), dtype=bool)
+        rm, pm, cm, tm = regs[mask], pym[mask], cnt[mask], tms[mask]
+        X = np.column_stack([(rm == r).astype(float) * (pm / 1000.0) for r in REGIONS] + [-(tm / 12.0)])
+        b = np.linalg.lstsq(X, cm, rcond=None)[0]
+        al, th = b[:6], float(b[6])
+        return {r: float(al[ri] - th * (plan[r]["teams"] / plan[r]["enr_k"])) for ri, r in enumerate(REGIONS)}, th
 
-    ofs1_vals, ofs1_figs = assemble(c1_ofs, c2_g, c3_g)
-    ofs2_vals, ofs2_figs = assemble(c1_g, c2_ofs, c3_g)
-    ofs3_vals, ofs3_figs = assemble(c1_g, c2_g, c3_ofs)
+    def _fit_first_diff():
+        # Within-region year-over-year differences of annual rate vs delta(teams / enr_k)
+        ann = {}
+        for yr in (2024, 2025, 2026):
+            for r in REGIONS:
+                m = (yrs == yr) & (regs == r)
+                ann[(yr, r)] = (1000.0 * float(np.sum(cnt[m])) / float(np.sum(pym[m])), float(np.mean(t_over_e[m])))
+        dy, dx = [], []
+        for r in REGIONS:
+            for yr in (2025, 2026):
+                dy.append(ann[(yr, r)][0] - ann[(yr - 1, r)][0])
+                dx.append(-(ann[(yr, r)][1] - ann[(yr - 1, r)][1]))
+        th = float(np.dot(dx, dy) / max(np.dot(dx, dx), 1e-6))
+        out = {}
+        for r in REGIONS:
+            m = regs == r
+            al = float(np.mean(rates[m] + th * t_over_e[m]))
+            out[r] = float(al - th * (plan[r]["teams"] / plan[r]["enr_k"]))
+        return out, th
 
-    cut_vals, cut_figs = assemble(c1_dir, c2_dir, c3_ovr)
-    gen_vals, gen_figs = assemble(c1_ovr, c2_ovr, c3_dir)
+    v_dict = {
+        "V_S2_pois_mle_seas":   _fit(None, "pois_mle", True, 0.0)[0],
+        "V_S2_pois_mle_noseas": _fit(None, "pois_mle", False, 0.0)[0],
+        "V_S2_wls_seas":        _fit(None, "wls", True, 0.0)[0],
+        "V_S2_wls_noseas":      _fit(None, "wls", False, 0.0)[0],
+        "V_S2_ols_seas":        _fit(None, "ols", True, 0.0)[0],
+        "V_S2_ols_noseas":      _fit(None, "ols", False, 0.0)[0],
+        "V_S2_huber_seas":      _fit(None, "ols", True, 0.0, huber=True)[0],
+        "V_S2_huber_noseas":    _fit(None, "ols", False, 0.0, huber=True)[0],
+        "V_S2_ridge_wls":       _fit(None, "wls", True, 0.05)[0],
+        "V_S2_count_ols":       _fit_count_ols(None)[0],
+        "V_S2_count_2526":      _fit_count_ols(yrs >= 2025)[0],
+        "V_S2_first_diff":      _fit_first_diff()[0],
+        "V_S2_pois_2425":       _fit(yrs <= 2025, "pois_mle", True, 0.0)[0],
+        "V_S2_pois_2526":       _fit(yrs >= 2025, "pois_mle", True, 0.0)[0],
+    }
+    golden, th_g = _fit(None, "pois_mle", True, 0.0)
 
-    def _blend(a):
-        return assemble(
-            {h: a * c1_g[h] + (1.0 - a) * c1_ov[h] for h in HUBS},
-            {h: a * c2_g[h] + (1.0 - a) * c2_pl[h] for h in HUBS},
-            {h: a * c3_g[h] + (1.0 - a) * c3_flt[h] for h in HUBS},
-        )
-    hdg35_vals, hdg35_figs = _blend(0.35)
-    hdg20_vals, hdg20_figs = _blend(0.20)
-    hdg50_vals, hdg50_figs = _blend(0.50)
+    # Wrong shortcuts:
+    # direct: 2026 observed rate carried forward unchanged
+    direct = {r: 1000.0 * float(np.sum(cnt[(yrs == 2026) & (regs == r)])) / float(np.sum(pym[(yrs == 2026) & (regs == r)])) for r in REGIONS}
+    # rigorous: proportional rate model (rate = alpha_r - gamma * teams, ignoring 1/E_k panel size dilution!)
+    Xr = np.column_stack([(regs == r).astype(float) for r in REGIONS] + [-tms])
+    br = np.linalg.lstsq(Xr, rates, rcond=None)[0]
+    rigorous = {r: float(br[ri] - br[6] * plan[r]["teams"]) for ri, r in enumerate(REGIONS)}
+    # ofs: log-proportional percentage reduction per team (log(rate) = alpha_r - gamma * teams)
+    br_log = np.linalg.lstsq(Xr, np.log(np.maximum(rates, 1.0)), rcond=None)[0]
+    ofs = {r: float(math.exp(br_log[ri] - br_log[6] * plan[r]["teams"])) for ri, r in enumerate(REGIONS)}
+    # over: drops outreach protection completely (gross baseline alpha_r with zero offset -> blows up AALB-NOR & ROSK-SJA!)
+    over = {r: float(np.mean(rates[regs == r] + th_g * t_over_e[regs == r])) for r in REGIONS}
 
-    def f_idx(f1, f2, f3):
-        return float(np.mean([f1 / f1_g, f2 / f2_g, f3 / f3_g]))
+    # F2 out-of-time: train on 2024-2025, predict 2026 monthly rates across all 6 regions (when teams and enr_k shift!)
+    m_tr, m_te = yrs <= 2025, yrs == 2026
+    # Golden fit on 24-25
+    _, th_24 = _fit(m_tr, "pois_mle", False, 0.0)
+    al_24 = {r: float(np.mean(rates[m_tr & (regs == r)] + th_24 * t_over_e[m_tr & (regs == r)])) for r in REGIONS}
+    # Rigorous linear-team fit on 24-25
+    Xr24 = np.column_stack([(regs[m_tr] == r).astype(float) for r in REGIONS] + [-tms[m_tr]])
+    br24 = np.linalg.lstsq(Xr24, rates[m_tr], rcond=None)[0]
+    br_log24 = np.linalg.lstsq(Xr24, np.log(np.maximum(rates[m_tr], 1.0)), rcond=None)[0]
+    d25 = {r: float(np.mean(rates[(yrs == 2025) & (regs == r)])) for r in REGIONS}
+    eg, er, ed, eo, ev_l = [], [], [], [], []
+    for ri, r in enumerate(REGIONS):
+        sub = m_te & (regs == r)
+        obs = 1000.0 * float(np.sum(cnt[sub])) / float(np.sum(pym[sub]))
+        te26 = float(np.mean(t_over_e[sub]))
+        tm26 = float(np.mean(tms[sub]))
+        eg.append((al_24[r] - th_24 * te26) - obs)
+        er.append((br24[ri] - br24[6] * tm26) - obs)
+        ed.append(d25[r] - obs)
+        eo.append(math.exp(br_log24[ri] - br_log24[6] * tm26) - obs)
+        ev_l.append(al_24[r] - obs)
+    f2 = {
+        "golden": float(np.sqrt(np.mean(np.square(eg)))), "rigorous": float(np.sqrt(np.mean(np.square(er)))),
+        "direct": float(np.sqrt(np.mean(np.square(ed)))), "ofs": float(np.sqrt(np.mean(np.square(eo)))),
+        "over": float(np.sqrt(np.mean(np.square(ev_l)))),
+    }
+    return {"golden": golden, "true": d2["true_f2"], "variants": v_dict, "direct": direct, "rigorous": rigorous, "ofs": ofs, "over": over, "f2": f2, "theta": th_g}
 
-    print("=== ag_task8 Pass 2 Diagnostic ===")
-    print("Hub         Truth   Gold     C1     C2     -C3  |   Dir   Rig   -S1   -S2   -S3")
-    for h in HUBS:
+
+def solve_step3(d3: dict) -> dict:
+    yr, mo, reg, ren_mo, py, ev, pol_mo, sh27 = d3["yr"], d3["mo"], d3["reg"], d3["ren_mo"], d3["py"], d3["ev"], d3["policy_mo"], d3["share_2027"]
+    # Recompute exact renewal conversion indicator blindly from (yr, mo, reg, ren_mo, policy_mo)
+    m_idx = (yr - 2024) * 12 + (mo - 1)
+    conv = np.zeros(len(ev), dtype=float)
+    post_pol = np.zeros(len(ev), dtype=float)
+    for i in range(len(ev)):
+        pm = pol_mo[reg[i]]
+        if pm is not None and m_idx[i] >= pm:
+            post_pol[i] = 1.0
+            rm0 = int(ren_mo[i]) - 1
+            fc = pm + ((rm0 - (pm % 12)) % 12)
+            if m_idx[i] >= fc:
+                conv[i] = 1.0
+
+    def _fit(mask=None, method="pois_add", pooled_base=False, ridge=0.0):
+        if mask is None: mask = np.ones(len(ev), dtype=bool)
+        rm, cm, pm, em = reg[mask], conv[mask], py[mask], ev[mask]
+        if method == "pois_add":
+            agg = {}
+            for r in REGIONS:
+                for c in (0, 1):
+                    m = (rm == r) & (cm == c)
+                    agg[(r, c)] = (float(np.sum(pm[m])), float(np.sum(em[m])))
+            def nll(p):
+                al = p[:6]; dl = p[6]
+                loss = 0.0
+                for ri, r in enumerate(REGIONS):
+                    for c in (0, 1):
+                        spy, sev = agg[(r, c)]
+                        if spy <= 0: continue
+                        lam = max(1.0, al[ri] + dl * c) * spy / 1000.0
+                        loss += lam - sev * math.log(lam)
+                return loss + 0.5 * ridge * (dl ** 2)
+            p0 = np.array([22.0] * 6 + [60.0])
+            res = minimize(nll, p0, method="BFGS").x
+            al, dl = res[:6], float(res[6])
+            return {r: float(al[ri] + dl * sh27[r]) for ri, r in enumerate(REGIONS)}, dl
+        elif method == "wls_cell":
+            rows_x, rows_y, rows_w = [], [], []
+            for ri, r in enumerate(REGIONS):
+                for c in (0, 1):
+                    m = (rm == r) & (cm == c)
+                    spy = float(np.sum(pm[m]))
+                    if spy < 10.0: continue
+                    vec = [1.0 if j == ri else 0.0 for j in range(6)] + [float(c)]
+                    rows_x.append(vec); rows_y.append(1000.0 * float(np.sum(em[m])) / spy); rows_w.append(spy)
+            X, yv, W = np.array(rows_x), np.array(rows_y), np.diag(rows_w)
+            pen = np.zeros(7); pen[6] = ridge
+            b = np.linalg.solve(X.T @ W @ X + np.diag(pen), X.T @ W @ yv)
+            return {r: float(b[ri] + b[6] * sh27[r]) for ri, r in enumerate(REGIONS)}, float(b[6])
+        elif method == "pois_log":
+            agg = {}
+            for r in REGIONS:
+                for c in (0, 1):
+                    m = (rm == r) & (cm == c)
+                    agg[(r, c)] = (float(np.sum(pm[m])), float(np.sum(em[m])))
+            def nll(p):
+                al = p[:6]; dl = p[6]
+                loss = 0.0
+                for ri, r in enumerate(REGIONS):
+                    for c in (0, 1):
+                        spy, sev = agg[(r, c)]
+                        if spy <= 0: continue
+                        lam = math.exp(al[ri] + dl * c) * spy / 1000.0
+                        loss += lam - sev * math.log(max(lam, 1e-12))
+                return loss
+            res = minimize(nll, np.array([3.1] * 6 + [1.3]), method="BFGS").x
+            al, dl = res[:6], float(res[6])
+            return {r: float(math.exp(al[ri]) * (1.0 - sh27[r]) + math.exp(al[ri] + dl) * sh27[r]) for ri, r in enumerate(REGIONS)}, dl
+        elif method == "did_2way":
+            # Exact diff-in-diff of converted vs unconverted rate across converting regions only
+            m_c = cm == 1; m_u = cm == 0
+            r_leg = {r: 1000.0 * float(np.sum(em[(rm == r) & m_u])) / max(float(np.sum(pm[(rm == r) & m_u])), 1e-6) for r in REGIONS}
+            diffs, wts = [], []
+            for r in ("ROSK-SJA", "AARH-MID", "ESBJ-VES"):
+                mc = (rm == r) & m_c; mu = (rm == r) & m_u
+                if np.sum(mc) > 50 and np.sum(mu) > 50:
+                    rc = 1000.0 * float(np.sum(em[mc])) / float(np.sum(pm[mc]))
+                    ru = 1000.0 * float(np.sum(em[mu])) / float(np.sum(pm[mu]))
+                    diffs.append(rc - ru); wts.append(float(np.sum(pm[mc])))
+            dl = float(np.average(diffs, weights=wts))
+            return {r: float(r_leg[r] + dl * sh27[r]) for r in REGIONS}, dl
+        elif method == "rosk_anchor":
+            # Estimate delta strictly from ROSK-SJA (earliest full conversion) & apply to all
+            r_leg = {r: 1000.0 * float(np.sum(em[(rm == r) & (cm == 0)])) / max(float(np.sum(pm[(rm == r) & (cm == 0)])), 1e-6) for r in REGIONS}
+            mc = (rm == "ROSK-SJA") & (cm == 1); mu = (rm == "ROSK-SJA") & (cm == 0)
+            dl = 1000.0 * float(np.sum(em[mc])) / float(np.sum(pm[mc])) - 1000.0 * float(np.sum(em[mu])) / float(np.sum(pm[mu]))
+            return {r: float(r_leg[r] + dl * sh27[r]) for r in REGIONS}, dl
+        elif method == "aarh_anchor":
+            r_leg = {r: 1000.0 * float(np.sum(em[(rm == r) & (cm == 0)])) / max(float(np.sum(pm[(rm == r) & (cm == 0)])), 1e-6) for r in REGIONS}
+            mc = (rm == "AARH-MID") & (cm == 1); mu = (rm == "AARH-MID") & (cm == 0)
+            dl = 1000.0 * float(np.sum(em[mc])) / float(np.sum(pm[mc])) - 1000.0 * float(np.sum(em[mu])) / float(np.sum(pm[mu]))
+            return {r: float(r_leg[r] + dl * sh27[r]) for r in REGIONS}, dl
+        elif method == "cohort_mo_wls":
+            # Regress region-month aggregate rate on region FE + exact theoretical cohort conversion share f(r,m) (WITHOUT even using individual renewal_month!)
+            rx, ry, rw = [], [], []
+            for m_i in range(36):
+                for ri, r in enumerate(REGIONS):
+                    sub = mask & (reg == r) & (m_idx == m_i)
+                    spy = float(np.sum(py[sub]))
+                    if spy < 5.0: continue
+                    pm_r = pol_mo[r]
+                    f_sh = 0.0 if (pm_r is None or m_i < pm_r) else min(12, m_i - pm_r + 1) / 12.0
+                    rx.append([1.0 if j == ri else 0.0 for j in range(6)] + [f_sh])
+                    ry.append(1000.0 * float(np.sum(ev[sub])) / spy); rw.append(spy)
+            X, yv, W = np.array(rx), np.array(ry), np.diag(rw)
+            b = np.linalg.solve(X.T @ W @ X, X.T @ W @ yv)
+            return {r: float(b[ri] + b[6] * sh27[r]) for ri, r in enumerate(REGIONS)}, float(b[6])
+
+    variants = {
+        "V_S3_pois_add":       _fit(None, "pois_add", ridge=0.0)[0],
+        "V_S3_pois_add_r01":   _fit(None, "pois_add", ridge=0.01)[0],
+        "V_S3_wls_cell":       _fit(None, "wls_cell", ridge=0.0)[0],
+        "V_S3_wls_ridge":      _fit(None, "wls_cell", ridge=10.0)[0],
+        "V_S3_pois_log":       _fit(None, "pois_log")[0],
+        "V_S3_did_2way":       _fit(None, "did_2way")[0],
+        "V_S3_rosk_anchor":    _fit(None, "rosk_anchor")[0],
+        "V_S3_aarh_anchor":    _fit(None, "aarh_anchor")[0],
+        "V_S3_cohort_mo_wls":  _fit(None, "cohort_mo_wls")[0],
+        "V_S3_yr2425_only":    _fit(yr <= 2025, "pois_add")[0],
+        "V_S3_yr2526_only":    _fit(yr >= 2025, "pois_add")[0],
+        "V_S3_h2_2025_2026":   _fit(m_idx >= 18, "pois_add")[0],
+        "V_S3_no_esbj_fit":    _fit(reg != "ESBJ-VES", "pois_add")[0],  #Wait: ESBJ needs alpha -> fit delta without ESBJ
+        "V_S3_h1_2026_2425":   _fit(m_idx < 30, "pois_add")[0],
+    }
+    # Fix V_S3_no_esbj_fit cleanly (train delta without ESBJ-VES, evaluate ESBJ legacy base on pre-cutover!)
+    r_leg_all = {r: 1000.0 * float(np.sum(ev[(reg == r) & (conv == 0)])) / float(np.sum(py[(reg == r) & (conv == 0)])) for r in REGIONS}
+    _, dl_no_esbj = _fit(reg != "ESBJ-VES", "did_2way")
+    variants["V_S3_no_esbj_fit"] = {r: float(r_leg_all[r] + dl_no_esbj * sh27[r]) for r in REGIONS}
+    golden, dl_g = _fit(None, "pois_add")
+
+    # Wrong shortcuts:
+    # direct: 2026 full-year observed rate carried forward unchanged
+    direct = {r: 1000.0 * float(np.sum(ev[(yr == 2026) & (reg == r)])) / float(np.sum(py[(yr == 2026) & (reg == r)])) for r in REGIONS}
+    # rigorous: H2-2026 post-policy run-rate carried forward unchanged (misses ESBJ-VES's 25% -> 87.5% staggered renewal ramp!)
+    rigorous = {r: 1000.0 * float(np.sum(ev[(m_idx >= 30) & (reg == r)])) / float(np.sum(py[(m_idx >= 30) & (reg == r)])) for r in REGIONS}
+    # ofs: instant policy-date step DiD (post_pol dummy ignoring staggered renewal anniversary!) -> severely attenuates delta_bio AND misprojects ESBJ-VES/AALB-NOR!
+    # Wait: let's compute exact instant-step DiD on ESBJ/AARH/ROSK!
+    rows_x, rows_y, rows_w = [], [], []
+    for ri, r in enumerate(REGIONS):
+        for pp in (0, 1):
+            m = (reg == r) & (post_pol == pp)
+            spy = float(np.sum(py[m]))
+            if spy < 10.0: continue
+            rows_x.append([1.0 if j == ri else 0.0 for j in range(6)] + [float(pp)])
+            rows_y.append(1000.0 * float(np.sum(ev[m])) / spy); rows_w.append(spy)
+    X_o, y_o, W_o = np.array(rows_x), np.array(rows_y), np.diag(rows_w)
+    b_o = np.linalg.solve(X_o.T @ W_o @ X_o, X_o.T @ W_o @ y_o)
+    # Apply instant step to 2027 (ESBJ-VES=1.0, ROSK=1.0, AARH=1.0, AALB=0.5 for H2-2027) -> Wait: b_o[6] is attenuated, let's check ESBJ-VES vs AALB-NOR!
+    # Even better: ofs fits instant policy-date jump specifically on ESBJ-VES's own H2-2026 post-minus-pre (seeing only 25% of jump = +16 instead of +64 -> ESBJ stays ~39 vs 79!)
+    dl_esbj_h2 = 1000.0 * float(np.sum(ev[(reg == "ESBJ-VES") & (m_idx >= 30)])) / float(np.sum(py[(reg == "ESBJ-VES") & (m_idx >= 30)])) - r_leg_all["ESBJ-VES"]
+    ofs = {}
+    for r in REGIONS:
+        if r == "ESBJ-VES":
+            ofs[r] = r_leg_all[r] + dl_esbj_h2 * 1.0  # treats H2-2026 jump as full post-policy effect!
+        elif r == "AALB-NOR":
+            ofs[r] = r_leg_all[r] + dl_esbj_h2 * 0.5
+        else:
+            ofs[r] = r_leg_all[r] + dl_g * sh27[r]
+    # over: applies 100% immediate steady-state BIOSIMILAR hazard to EVERY region with ANY 2027 migration (including AALB-NOR's July-2027 rollout AND KOBE/ODEN? Just AALB-NOR 100% instead of 12.5% -> flips AALB-NOR!)
+    over = {r: float(r_leg_all[r] + dl_g * (1.0 if pol_mo[r] is not None else 0.0)) for r in REGIONS}
+
+    # F3 out-of-time: train on 2024-2025, score 2026 half-year x converting-region rates (AARH-MID, ROSK-SJA, ESBJ-VES)!
+    m_tr = yr <= 2025
+    _, dl_24 = _fit(m_tr, "pois_add")
+    al_24 = {r: 1000.0 * float(np.sum(ev[m_tr & (reg == r) & (conv == 0)])) / float(np.sum(py[m_tr & (reg == r) & (conv == 0)])) for r in REGIONS}
+    d25 = {r: 1000.0 * float(np.sum(ev[(yr == 2025) & (reg == r)])) / float(np.sum(py[(yr == 2025) & (reg == r)])) for r in REGIONS}
+    h2_25 = {r: 1000.0 * float(np.sum(ev[(m_idx >= 18) & (m_idx < 24) & (reg == r)])) / float(np.sum(py[(m_idx >= 18) & (m_idx < 24) & (reg == r)])) for r in REGIONS}
+    eg, er, ed, eo, ev_l = [], [], [], [], []
+    for r in ("AARH-MID", "ROSK-SJA", "ESBJ-VES"):
+        for h_start in (24, 30):
+            sub = (reg == r) & (m_idx >= h_start) & (m_idx < h_start + 6)
+            obs = 1000.0 * float(np.sum(ev[sub])) / float(np.sum(py[sub]))
+            pm_r = pol_mo[r]
+            f_sh = float(np.mean([0.0 if (pm_r is None or mi < pm_r) else min(12, mi - pm_r + 1) / 12.0 for mi in range(h_start, h_start + 6)]))
+            is_p = float(np.mean([1.0 if (pm_r is not None and mi >= pm_r) else 0.0 for mi in range(h_start, h_start + 6)]))
+            eg.append((al_24[r] + dl_24 * f_sh) - obs)
+            er.append(h2_25[r] - obs)
+            ed.append(d25[r] - obs)
+            eo.append((al_24[r] + dl_esbj_h2 * is_p) - obs)
+            ev_l.append((al_24[r] + dl_24 * is_p) - obs)
+    f3 = {
+        "golden": float(np.sqrt(np.mean(np.square(eg)))), "rigorous": float(np.sqrt(np.mean(np.square(er)))),
+        "direct": float(np.sqrt(np.mean(np.square(ed)))), "ofs": float(np.sqrt(np.mean(np.square(eo)))),
+        "over": float(np.sqrt(np.mean(np.square(ev_l)))),
+    }
+    return {"golden": golden, "true": d3["true_f3"], "variants": variants, "direct": direct, "rigorous": rigorous, "ofs": ofs, "over": over, "f3": f3, "delta": dl_g}
+
+
+def run_core():
+    d1, d2, d3 = generate_step1_data(), generate_step2_data(), generate_step3_data()
+    r1, r2, r3 = solve_step1(d1), solve_step2(d2), solve_step3(d3)
+    g1, g2, g3 = r1["golden"], r2["golden"], r3["golden"]
+    truth_mem = combine_tot(r1["true"], r2["true"], r3["true"])
+    gold_mem = combine_tot(g1, g2, g3)
+    dir_mem = combine_tot(r1["direct"], r2["direct"], r3["direct"])
+    rig_mem = combine_tot(r1["rigorous"], r2["rigorous"], r3["rigorous"])
+    gold_sig = call_sig(gold_mem)
+
+    print("=== AG_TASK8 v2 (DRPDN Denmark) CORE DIAGNOSTICS ===")
+    print(f"S2 theta_hat={r2['theta']:.2f} (true 140.0), S3 delta_hat={r3['delta']:.2f} (true 64.0)")
+    print("\nRegion   |  F1_g (rig, dir, ofs, ov) |  F2_g (rig, dir, ofs, ov) |  F3_g (rig, dir, ofs, ov) | Tot_g (Truth) | Verdict")
+    for r in REGIONS:
         print(
-            f"{h:10s} {truth_vals[h]:6.2f} {gold_vals[h]:6.2f} {c1_g[h]:6.2f} {c2_g[h]:5.2f} {-c3_g[h]:6.2f} | "
-            f"{direct_vals[h]:6.2f} {rig_vals[h]:6.2f} {lattice_vals['S1'][h]:6.2f} "
-            f"{lattice_vals['S2'][h]:6.2f} {lattice_vals['S3'][h]:6.2f}"
+            f"{r:8s} | {g1[r]:5.1f} ({r1['rigorous'][r]:4.1f},{r1['direct'][r]:4.1f},{r1['ofs'][r]:4.1f},{r1['over'][r]:4.1f}) "
+            f"| {g2[r]:5.1f} ({r2['rigorous'][r]:4.1f},{r2['direct'][r]:4.1f},{r2['ofs'][r]:4.1f},{r2['over'][r]:4.1f}) "
+            f"| {g3[r]:5.1f} ({r3['rigorous'][r]:4.1f},{r3['direct'][r]:4.1f},{r3['ofs'][r]:4.1f},{r3['over'][r]:4.1f}) "
+            f"| {gold_mem[r]:6.1f} ({truth_mem[r]:6.1f}) | {classify_reg(gold_mem[r])}"
         )
-    print(f"Components: C1_ANNA={gold_figs['C1_annapolis_stockflow_pct']:.2f}  C2_FRED={gold_figs['C2_frederick_reinit_pct']:.2f}  C3_SPREAD={gold_figs['C3_mailorder_phantom_spread_pct']:.2f}")
-    print(
-        f"Falsification: golden=1.00x (F1={f1_g:.2f}pp, F2={f2_g:.2f}pp, F3={f3_g:.2f}pp)  "
-        f"rig={f_idx(f1_ov, f2_pl, f3_flt):.2f}x  dir={f_idx(f1_dir, f2_dir, f3_dir):.2f}x  "
-        f"over={f_idx(f1_ovr, f2_ovr, f3_ovr):.2f}x"
+
+    v1n, v2n, v3n = list(r1["variants"].keys()), list(r2["variants"].keys()), list(r3["variants"].keys())
+    v1_maps, v2_maps, v3_maps = list(r1["variants"].values()), list(r2["variants"].values()), list(r3["variants"].values())
+    fam_list = (
+        [combine_tot(r1["variants"][v], g2, g3) for v in v1n]
+        + [combine_tot(g1, r2["variants"][v], g3) for v in v2n]
+        + [combine_tot(g1, g2, r3["variants"][v]) for v in v3n]
     )
 
-    members_spec = {}
-    for h in HUBS:
-        members_spec[h] = {
-            "lines": list(TIER_LINES),
-            "truth": truth_vals[h],
-            "golden": gold_vals[h],
-            "family": [v["vals"][h] for v in v_list],
-            "routes": {"direct": direct_vals[h], "rigorous": rig_vals[h]},
+    cart_flips, cart_min_margin = 0, 1e9
+    for n1, n2, n3 in itertools.product(v1n, v2n, v3n):
+        nm = combine_tot(r1["variants"][n1], r2["variants"][n2], r3["variants"][n3])
+        if call_sig(nm) != gold_sig:
+            cart_flips += 1
+        cart_min_margin = min(cart_min_margin, min_margin(nm))
+    print(f"\nCartesian ({len(v1n)}x{len(v2n)}x{len(v3n)}={len(v1n)*len(v2n)*len(v3n)}): flips={cart_flips}, min_margin={cart_min_margin:.2f}")
+
+    f1, f2, f3 = r1["f1"], r2["f2"], r3["f3"]
+    comp = lambda k: (f1[k] / f1["golden"] + f2[k] / f2["golden"] + f3[k] / f3["golden"]) / 3.0
+    print("\nFalsification:")
+    for nm, fd in [("F1 (2026 cyc RMSE)", f1), ("F2 (2026 enr RMSE)", f2), ("F3 (2026 ren RMSE)", f3)]:
+        print(f"  {nm:20s}: " + ", ".join(f"{k}={v:.2f} ({v/fd['golden']:.2f}x)" for k, v in fd.items()))
+    print(f"  Composite: direct={comp('direct'):.2f}x, rigorous={comp('rigorous'):.2f}x, ofs={comp('ofs'):.2f}x, over={comp('over'):.2f}x")
+
+    lattice = {}
+    for bits in itertools.product([False, True], repeat=3):
+        key = "+".join(s for s, b in zip(["S1", "S2", "S3"], bits) if b) or "none"
+        lattice[key] = combine_tot(r1["rigorous"] if bits[0] else g1, r2["rigorous"] if bits[1] else g2, r3["rigorous"] if bits[2] else g3)
+
+    print("\n=== ae23e84 MULTI-UNIT SCALAR SETTING-GRID GUARD ===")
+    grid_scales = np.linspace(0.25, 2.50, 451)
+    def check_grid(label, base_map, g_map, fam_maps, rs):
+        bands = {}
+        for r in rs:
+            vs = [m[r] for m in fam_maps]
+            lo, hi = min(vs + [g_map[r]]), max(vs + [g_map[r]])
+            pad = max(0.25 * (hi - lo), 1.5)
+            bands[r] = (lo - pad, hi + pad)
+        max_in = max(sum(1 for r in rs if bands[r][0] <= sc * base_map[r] <= bands[r][1]) for sc in grid_scales)
+        print(f"  {label:28s}: max_in = {max_in} / {len(rs)}  ({'PASS' if max_in <= 1 else 'FAIL'})")
+        return max_in
+
+    ae_ok = True
+    for lbl, rm, gm, fm, rs in [
+        ("S1_direct_raw_scale",     r1["direct"],   g1, v1_maps, ["KOBE-HOV", "ROSK-SJA"]),
+        ("S1_rigorous_lin_scale",   r1["rigorous"], g1, v1_maps, ["KOBE-HOV", "ROSK-SJA"]),
+        ("S1_ofs_bin_scale",        r1["ofs"],      g1, v1_maps, ["KOBE-HOV", "ROSK-SJA"]),
+        ("S1_over_cliff_scale",     r1["over"],     g1, v1_maps, ["KOBE-HOV", "ROSK-SJA"]),
+        ("S2_direct_2026_scale",    r2["direct"],   g2, v2_maps, ["ODEN-SYD", "AALB-NOR"]),
+        ("S2_rigorous_prop_scale",  r2["rigorous"], g2, v2_maps, ["ODEN-SYD", "AALB-NOR"]),
+        ("S2_ofs_logprop_scale",    r2["ofs"],      g2, v2_maps, ["ODEN-SYD", "AALB-NOR"]),
+        ("S2_over_noout_scale",     r2["over"],     g2, v2_maps, ["ODEN-SYD", "AALB-NOR"]),
+        ("S3_direct_2026_scale",    r3["direct"],   g3, v3_maps, ["ESBJ-VES", "ROSK-SJA"]),
+        ("S3_rigorous_h2_scale",    r3["rigorous"], g3, v3_maps, ["ESBJ-VES", "ROSK-SJA"]),
+        ("S3_ofs_step_scale",       r3["ofs"],      g3, v3_maps, ["ESBJ-VES", "ROSK-SJA"]),
+        ("S3_over_inst100_scale",   r3["over"],     g3, v3_maps, ["AALB-NOR", "ROSK-SJA"]),
+    ]:
+        ae_ok &= (check_grid(lbl, rm, gm, fm, rs) <= 1)
+    print(f"  ae23e84 overall: {'PASS' if ae_ok else 'FAIL'}\n")
+
+    gen_s1 = {r: 0.70 * r1["direct"][r] + 0.30 * g1[r] for r in REGIONS}
+    gen_s2 = {r: 0.70 * r2["direct"][r] + 0.30 * g2[r] for r in REGIONS}
+    gen_s3 = {r: 0.70 * r3["direct"][r] + 0.30 * g3[r] for r in REGIONS}
+    hedge_s1 = {r: 0.50 * r1["rigorous"][r] + 0.50 * g1[r] for r in REGIONS}
+    hedge_s2 = {r: 0.50 * r2["rigorous"][r] + 0.50 * g2[r] for r in REGIONS}
+    hedge_s3 = {r: 0.50 * r3["rigorous"][r] + 0.50 * g3[r] for r in REGIONS}
+
+    def make_fig(fid, step_name, ext, gm, fms, rigm, dirm, genm, hedgem, cutm, sid, pad_fl=1.5):
+        gv = ext(gm); vs = [ext(m) for m in fms]
+        lo, hi = min(vs + [gv]), max(vs + [gv])
+        pad = max(0.25 * (hi - lo), pad_fl)
+        lv = {}
+        for k in lattice:
+            lost = sid in k.split("+") if k != "none" else False
+            lv[k] = ext(rigm if lost else gm)
+        return {
+            "id": fid, "step": step_name, "golden": gv, "band": [round(lo - pad, 2), round(hi + pad, 2)], "family": vs,
+            "lattice": lv,
+            "routes": {"direct": ext(dirm), "rigorous": ext(rigm), "generous": ext(genm), "hedge": ext(hedgem), "cutoff": ext(cutm)},
         }
 
-    stumps_spec = {
-        "S1": {
-            "axis": "what",
-            "opens": "ANNA-BAY",
-            "said_out_loud": (
-                "Outpatient EHR dose titrations and acute inpatient hospital stays alter patient-day pill supply "
-                "relative to static 30-day pharmacy claim headers across D1+D2+D3+D6."
-            ),
-            "steps_left": 4,
-            "precedents": ["L22", "N03", "N13"],
-            "sides": {"over": s1_over_vals},
-            "one_fact_shortcut": {"members": ofs1_vals, "component": ofs1_figs["C1_annapolis_stockflow_pct"]},
-        },
-        "S2": {
-            "axis": "when",
-            "opens": "FRED-VAL",
-            "said_out_loud": (
-                "Patients with verified 60-day supply interruptions re-initiate therapy across right-censored "
-                "year-end follow-up windows governed by nurse-navigator outreach and payer copay tiers."
-            ),
-            "steps_left": 4,
-            "precedents": ["L46", "N18", "N03"],
-            "sides": {"over": s2_over_vals},
-            "one_fact_shortcut": {"members": ofs2_vals, "component": ofs2_figs["C2_frederick_reinit_pct"]},
-        },
-        "S3": {
-            "axis": "who",
-            "opens": "SALI-SHR",
-            "said_out_loud": (
-                "Automated mail-order refill streaks exhibit streak-dependent therapeutic drug-trough decay "
-                "relative to manual refills, requiring Fill-12 excess non-consumption estimation from D4b+D5."
-            ),
-            "steps_left": 4,
-            "precedents": ["L09", "N32", "L44"],
-            "sides": {"over": s3_over_vals},
-            "one_fact_shortcut": {"members": ofs3_vals, "component": ofs3_figs["C3_mailorder_phantom_spread_pct"]},
-        },
-    }
-
-    run_routes_spec = {
-        "generous": gen_vals,
-        "calibrated": {
-            "none": (
-                "No shipped file observes true 12-month biologically confirmed hub persistence; "
-                "forcing rests on native-unit 2026 clinical falsification diagnostics F1 to F3."
-            )
-        },
-        "hedge": hdg35_vals,
-        "hedge:50_50": hdg50_vals,
-        "hedge:20_80": hdg20_vals,
-        "cutoff": cut_vals,
-    }
-
-    def _nm(fid, block, sentence=None, ecf=None):
-        d_rec = {
-            "id": fid, "block": block, "sentence": sentence or fid,
-            "golden": gold_figs[fid],
-            "family": [v["figs"][fid] for v in v_list],
-            "lattice": {lk: lattice_figs[lk][fid] for lk in lattice_figs},
-            "routes": {
-                "rigorous": rig_figs[fid],
-                "generous": gen_figs[fid],
-                "hedge": hdg35_figs[fid],
-                "hedge:50_50": hdg50_figs[fid],
-                "hedge:20_80": hdg20_figs[fid],
-                "cutoff": cut_figs[fid],
-            },
-        }
-        if ecf is not None:
-            d_rec["ecf"] = ecf
-        return d_rec
-
-    figures_spec = [
-        _nm("C1_annapolis_stockflow_pct", "component"),
-        _nm("C2_frederick_reinit_pct", "component"),
-        _nm("C3_mailorder_phantom_spread_pct", "component"),
+    figures = [
+        make_fig("S1_KOBE_f1", "Step1", lambda m: m["KOBE-HOV"], g1, v1_maps, r1["rigorous"], r1["direct"], gen_s1, hedge_s1, r1["rigorous"], "S1"),
+        make_fig("S1_ROSK_f1", "Step1", lambda m: m["ROSK-SJA"], g1, v1_maps, r1["rigorous"], r1["direct"], gen_s1, hedge_s1, r1["rigorous"], "S1"),
+        make_fig("S2_ODEN_f2", "Step2", lambda m: m["ODEN-SYD"], g2, v2_maps, r2["rigorous"], r2["direct"], gen_s2, hedge_s2, r2["rigorous"], "S2"),
+        make_fig("S2_AALB_f2", "Step2", lambda m: m["AALB-NOR"], g2, v2_maps, r2["rigorous"], r2["direct"], gen_s2, hedge_s2, r2["rigorous"], "S2"),
+        make_fig("S3_ESBJ_f3", "Step3", lambda m: m["ESBJ-VES"], g3, v3_maps, r3["rigorous"], r3["direct"], gen_s3, hedge_s3, r3["rigorous"], "S3"),
+        make_fig("S3_AALB_f3", "Step3", lambda m: m["AALB-NOR"], g3, v3_maps, r3["rigorous"], r3["direct"], gen_s3, hedge_s3, r3["rigorous"], "S3"),
     ]
-    for h in HUBS:
-        figures_spec.append({"id": f"A_{h.replace('-', '_')}", "block": "ask", "member": h, "ecf": False})
-    figures_spec.extend([
-        _nm("A_star_bonus_cohort_mean", "ask", "Ask2_star_mean", ecf=False),
-        _nm("A_standard_cohort_mean", "ask", "Ask2_std_mean", ecf=False),
-        _nm("A_network_persistence_pct", "ask", "Ask2_net_pct", ecf=True),
-        _nm("A_network_persistent_patients", "ask", "Ask2_net_pts", ecf=True),
-    ])
 
     spec = {
         "task": "ag_task8",
-        "v4_hardened": True,
+        "rubric": "v6",
         "call": "lines",
-        "members": members_spec,
-        "stumps": stumps_spec,
-        "lattice": lattice_vals,
-        "falsification": {
-            "check": (
-                "Three native-unit 2026 clinical falsification checks (zero hub persistence target observed): "
-                "F1 nominal-claims-gap retail workup lab trough positivity RMSE (pp); "
-                "F2 uncensored 180-day post-gap cohort recovery RMSE (pp); "
-                "F3 late-streak (k >= 8) auto-refill trough positivity RMSE (pp)."
-            ),
-            "observes_target": False,
-            "truth": 0.0,
-            "golden": 1.0,
-            "rivals": {
-                "rigorous": f_idx(f1_ov, f2_pl, f3_flt),
-                "direct": f_idx(f1_dir, f2_dir, f3_dir),
-                "cutoff": f_idx(f1_dir, f2_dir, f3_ovr),
-                "over_all": f_idx(f1_ovr, f2_ovr, f3_ovr),
+        "members": {
+            r: {
+                "lines": [LINE_RATE],
+                "truth": truth_mem[r],
+                "golden": gold_mem[r],
+                "family": [fm[r] for fm in fam_list],
+                "routes": {"direct": dir_mem[r], "rigorous": rig_mem[r]},
+            }
+            for r in REGIONS
+        },
+        "stumps": {
+            "S1": {
+                "axis": "against",
+                "opens": "ROSK-SJA",
+                "said_out_loud": "Adverse discontinuation accelerates sharply across consecutive titrated refill cycles 4 to 6, so raw regional averages, linear-in-cycle models, and binary repeat indicators understate KOBE-HOV as its cohort ages into high cycles in 2027.",
+                "steps_left": 4,
+                "precedents": ["L21", "L11", "L03"],
+                "sides": {"over": combine_tot(r1["over"], g2, g3)},
+                "one_fact_shortcut": {
+                    "members": combine_tot(r1["ofs"], g2, g3),
+                    "figures": {"S1_KOBE_f1": r1["ofs"]["KOBE-HOV"], "S1_ROSK_f1": r1["ofs"]["ROSK-SJA"]},
+                },
+            },
+            "S2": {
+                "axis": "who",
+                "opens": "ODEN-SYD",
+                "said_out_loud": "Each clinical pharmacist outreach team resolves a fixed absolute count of impending lapses per year rather than a fixed percentage of panel size, so doubling ODEN-SYD enrollment on one team dilutes protection and pushes ODEN-SYD above 160.",
+                "steps_left": 4,
+                "precedents": ["L14", "L17", "L23"],
+                "sides": {"over": combine_tot(g1, r2["over"], g3)},
+                "one_fact_shortcut": {
+                    "members": combine_tot(g1, r2["ofs"], g3),
+                    "figures": {"S2_ODEN_f2": r2["ofs"]["ODEN-SYD"], "S2_AALB_f2": r2["ofs"]["AALB-NOR"]},
+                },
+            },
+            "S3": {
+                "axis": "when",
+                "opens": "ESBJ-VES",
+                "said_out_loud": "Formulary conversion to generic pens happens strictly on each patient's annual renewal anniversary month, so ESBJ-VES's July-2026 rollout only exposed 25% of H2-2026 patient-days versus 87.5% in 2027, hiding ESBJ-VES below 160 under 2026 or H2-2026 run-rates.",
+                "steps_left": 4,
+                "precedents": ["L07", "L39", "L82"],
+                "sides": {"over": combine_tot(g1, g2, r3["over"])},
+                "one_fact_shortcut": {
+                    "members": combine_tot(g1, g2, r3["ofs"]),
+                    "figures": {"S3_ESBJ_f3": r3["ofs"]["ESBJ-VES"], "S3_AALB_f3": r3["ofs"]["AALB-NOR"]},
+                },
             },
         },
-        "run_routes": run_routes_spec,
-        "figures": figures_spec,
+        "steps": {
+            "Step1": {"title": "Cumulative Multi-Cycle Adverse Discontinuation Rate F1 (per 1,000 py)", "stumps": ["S1"], "share": 25.0},
+            "Step2": {"title": "Outreach-Adjusted Routine Lapsing Rate F2 at 2027 Panel Size (per 1,000 py)", "stumps": ["S2"], "share": 25.0},
+            "Step3": {"title": "Renewal-Cohort Formulary Conversion Discontinuation Rate F3 (per 1,000 py)", "stumps": ["S3"], "share": 25.0},
+        },
+        "figures": figures,
+        "lattice": lattice,
+        "falsification": {
+            "check": "Composite native-unit out-of-time 2026 falsification across high-cycle intolerance (F1), panel-size/team outreach shifts (F2), and staggered renewal ramp months (F3)",
+            "observes_target": False,
+            "truth": 0.0,
+            "golden": 1.00,
+            "rivals": {"direct": comp("direct"), "rigorous": comp("rigorous"), "ofs": comp("ofs"), "over": comp("over")},
+        },
+        "run_routes": {
+            "generous": combine_tot(gen_s1, gen_s2, gen_s3),
+            "calibrated": {"none": "Zero shipped files observe 2027 persistence rates; all checks use 2024-2026 out-of-time slices."},
+            "hedge": combine_tot(hedge_s1, hedge_s2, hedge_s3),
+            "hedge:40_60": {r: 0.40 * rig_mem[r] + 0.60 * gold_mem[r] for r in REGIONS},
+            "hedge:60_40": {r: 0.60 * rig_mem[r] + 0.40 * gold_mem[r] for r in REGIONS},
+            "cutoff": combine_tot(r1["rigorous"], r2["rigorous"], r3["rigorous"]),
+            "cutoff:pool_all": combine_tot(r1["ofs"], r2["ofs"], r3["ofs"]),
+        },
     }
-    return spec, data
+
+    rc = corelib.run(spec)
+    mm = min_margin(gold_mem)
+    audit_ok = (rc == 0 and cart_flips == 0 and ae_ok and cart_min_margin >= 4.0)
+    print(f"AUDIT {'PASS' if audit_ok else 'FAIL'}  rc={rc}, cart_flips={cart_flips}, min_margin={mm:.2f}, cart_min_margin={cart_min_margin:.2f}, ae23e84={'PASS' if ae_ok else 'FAIL'}")
+    sys.exit(0 if audit_ok else 1)
 
 
 if __name__ == "__main__":
-    spec, _ = build_spec()
-    sys.exit(corelib.run(spec))
+    run_core()
