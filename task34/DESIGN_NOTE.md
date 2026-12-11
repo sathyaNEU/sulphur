@@ -1,221 +1,309 @@
-# task34: which lending books move to lifetime expected-loss measurement at 31 December 2026
+# task34: which lending book takes Larkspur Prairie Credit Union's 2027 growth allowance
 
-Architecture 2 (re-rooted 2026-12-09). Every figure here is printed by `generator/core.py` (seed 3434, `CORE PASS level 4  task34`), arithmetic on the architect's world; the build recomputes each on the cut pack and moves nothing in `## Stump core`. Architecture 1 (the home-loan release, hold or top-up call, seed 3407) is spent: platform run 1 filed its golden call (runs/arch1_run1.md, runs/arch1_triage.md), and its card entry is in the card's lineage.
-
-Strengthened 2026-12-10 on the determinism judge's pass 4 (DETERMINISTIC; the Northern and Online margins thin under the audit's test, step 3 light, rivals to carry or refuse). The margins are moved in the world, never by a band: the flood's wave halves every seven months (nine before) at an amplitude of 3.3 on the Northern district (2.6), so its record shows the fade and 2026's own decline; a loan cannot reach 90 days past due before its fourth month (the seasoning curve sits at a tenth of its level at ages 0 to 2, where only a write-off of the first payments defaults a loan), and Online personal's lending rose from 500 to 2,000 loans a month through 2025 and settled at 1,100 a month in 2026, so its 2027 book is older than its 2026 book: its own 2026 rate sits under its line while the bank's curve at its 2027 ages carries it over. The approval calibrations are re-set on the new curve. One admission rule, stated in the blocks in these words, settles every fork the judge raised: where two forms nest, the fuller is admitted only when its added parameters raise the log-likelihood by more than the 5 per cent chi-square (1.92 a parameter); where two forms do not nest and carry as many parameters, a form more than 1.92 below the best is refused; a form of the Northern district's fading excess is refused where, fitted on the record to December 2025, it misses 2026's observed defaults by more than 2.58 standard errors (the 1 per cent two-sided test). That rule is the policy's "the bank's best estimate of 2027 from its record" made checkable, and it chooses the dollar's window, the age grid, whether a young book has a curve of its own, whether the Northern excess fades to a floor, and the tail's shape.
-
-## Draw
-
-Choice: a re-root, not a stage-2 redesign. The run built both v1 stumps on sight (R119, R120) and lost steps 2 and 3 only on their figures, by 8 to 14 per cent, inside a family that itself spanned 16 per cent on Investor; in that world a structural model one notch short could never be put across a line by twice the family's spread, and a redesign would have re-pointed a landed scaffold (the same books, decision form and policy). The new world changes the decision form (a set over a threshold, the staging test, in place of a three-way call against carried amounts), the deciding lessons (an earlier event's profile read at months the latest event has not reached; a response that runs through each borrower's own signed exposure), the product, the country and the shell.
-Subdomain: Banking, Credit & Financial Risk; task type Expected credit loss & allowance modeling (`expected-credit-loss-provisioning`); the staging test of the expected-loss standard (a significant increase in credit risk assessed collectively by book).
-Analysis type: Forecasting & Predictive Modeling: each book's default rate for calendar 2027, a window not yet open at the balance date.
-Answer shape: a forecast with bands and drivers: each book's 2027 rate in per cent with its range, against its line, and the set that moves.
-Weight: modeling (three fitted forecasts on their own records).
-Data-native sentence: the bank's record holds every loan's months and each business borrower's account flows, but the latest flood's distress is seen only in its first eleven months and the dollar's 2026 rise has not yet reached the business books' defaults, so 2027's rates are not in the history of either book.
-People: Mackenzie Duncan, Philip Fowler, Lisa Bird, Trevor McGrath (`guard.py names --geo NZ --seed 3434`); the prompt names nobody.
-Organisation: Kowhai Mutual Bank (invented), a mutual bank in New Zealand, NZD; six lending books, 95,475 performing loans and NZD 1,369 million at 31 December 2026 on core.py's world (the build files the cut pack's count).
-Guard: `guard.py check task34` WARN, no BLOCK; `guard.py heart task34` WARN (the v1 heart BLOCK against task33 v2 and ag_task12 v3 cleared by the redraw, no override). WARNs answered: modeling weight (three fitted forecasts are the work), the committee forum and the csv and xlsx set (the house set), the question form `which` (the decision is a set), `set_over_threshold` on eight live builds (the staging test is a set over a line by the standard's own construction), the deciding lesson taught once by handbook 13 (there a closure's load building against control counties; here a disaster's default profile by months since the event, scaled on the latest event's first months and read at months it has not reached).
+Architecture 3 (re-rooted 2026-12-11; v1 and v2 spent on platform run 1, R119, R120, R134 to R136). Domain
+banking-credit-financial-risk, subdomain stress-testing-capital, analysis type forecasting. Level 5: three
+independent hard steps at 25 each, profile `each`, call `top_k` with k = 1.
 
 ## Stump core
 
+`python3 task34/generator/core.py` (seed 2731) prints, among its rows, the following; the call is the book with the
+highest 2027 return per dollar of credit capital, RAROC_b = (m_b - PD27_b x LGD_b) / (LGD_b x u_b).
+
 | Member | Line | Golden | Family spread | Reflex route | Direct | Rigorous | Opened by |
 |---|---|---|---|---|---|---|---|
-| agri | 2.64322 | 3.321 | 0.316 | 2.272 | 2.133 | 2.154 | S2 |
-| east | 4.14205 | 5.276 | 0.351 | 3.835 | 3.709 | 2.352 | S1 |
-| green | 4.24877 | 3.343 | 0.0514 | 3.343 | 2.305 | 3.266 | forced |
-| north | 3.61741 | 3.107 | 0.0862 | 6.202 | 3.79 | 4.38 | forced |
-| online | 3.43571 | 3.67 | 0.0563 | 3.67 | 3.271 | 3.522 | forced |
-| trade | 4.70958 | 3.826 | 0.262 | 3.269 | 3.266 | 3.003 | forced |
+| AGR | top-k | 0.6012 | 0.0985 | 0.2731 | 0.2731 | 0.2797 | S3 |
+| CRE | top-k | 0.5117 | 0.0397 | 0.3248 | 0.3248 | 0.2425 | S2 |
+| PER | top-k | 0.2526 | 0.0258 | 0.8196 | 1.237 | 0.7507 | S1 |
+| RES | top-k | 0.339 | 0.0807 | 0.2968 | 0.2968 | 0.31 | forced |
+| VEH | top-k | 0.5147 | 0.0539 | 0.4414 | 0.3101 | 0.3756 | forced |
 
-| Run route | Call | agri | east | green | north | online | trade |
-|---|---|---|---|---|---|---|---|
-| calibrated | wrong | 2.143 | 2.954 | 2.743 | 4.074 | 3.394 | 3.132 |
-| cutoff | wrong | 2.296 | 2.324 | 3.343 | 2.857 | 3.67 | 3.193 |
-| generous | wrong | 2.272 | 2.806 | 3.343 | 3.622 | 3.67 | 3.269 |
-| hedge | wrong | 2.154 | 2.352 | 3.266 | 4.38 | 3.522 | 3.003 |
-
-| Figure | Step | Golden | Band (3% floor) | S1 lost | S2 lost | Reflex route |
+| Run route | Call | AGR | CRE | PER | RES | VEH |
 |---|---|---|---|---|---|---|
-| pd_east | step1 | 5.276 | 5.056 to 5.742 | flips | - | lost |
-| pd_north | step1 | 3.107 | 2.991 to 3.234 | flips | - | lost |
-| pd_agri | step2 | 3.321 | 2.874 to 3.661 | - | flips | lost |
-| pd_trade | step2 | 3.826 | 3.459 to 4.091 | - | moves | lost |
-| pd_green | step3 | 3.343 | 3.272 to 3.391 | - | - | earned |
-| pd_online | step3 | 3.67 | 3.593 to 3.714 | - | - | earned |
+| calibrated | wrong | 0.3535 | 0.5201 | 0.7554 | 0.31 | 0.3526 |
+| cutoff | wrong | 0.3696 | 0.4468 | 0.873 | 0.2968 | 0.4287 |
+| generous | wrong | 0.2873 | 0.2492 | 0.6225 | 0.319 | 0.3863 |
+| hedge | wrong | 0.2731 | 0.3248 | 0.8196 | 0.2968 | 0.4414 |
+
+| Figure | Step | Golden | Band (3% floor) | S1 lost | S2 lost | S3 lost | Reflex route |
+|---|---|---|---|---|---|---|---|
+| F1 | step1 | 0.07381 | 0.07254 to 0.0757 | moves | - | - | lost |
+| F2 | step1 | 0.01131 | 0.01065 to 0.01173 | moves | - | - | lost |
+| F3 | step2 | 0.08174 | 0.07703 to 0.08338 | - | moves | - | lost |
+| F4 | step2 | -0.3239 | -0.3284 to -0.3104 | - | moves | - | lost |
+| F5 | step3 | 0.02866 | 0.02169 to 0.03109 | - | - | moves | lost |
+| F6 | step3 | 0.04165 | 0.03718 to 0.04747 | - | - | moves | lost |
 
 | Step | Stumps | Share |
 |---|---|---|
-| step1 | S1 | 27.5 |
-| step2 | S2 | 27.5 |
-| step3 | none (demanding) | 20.0 |
+| step1 | S1 | 25.0 |
+| step2 | S2 | 25.0 |
+| step3 | S3 | 25.0 |
 
 | Route | Call | v6 rubric |
 |---|---|---|
 | golden | right | 100 |
-| step1 lost alone | wrong | 58 |
-| step2 lost alone | wrong | 58 |
-| step1 and step2 lost | wrong | 30 |
-| reflex route (every stump lost) | wrong | 30 |
-| rigorous standard route | wrong | 20 |
+| step1 lost alone | wrong | 60 |
+| step2 lost alone | wrong | 60 |
+| step3 lost alone | wrong | 60 |
+| step1 and step2 lost | wrong | 35 |
+| step1 and step3 lost | wrong | 35 |
+| step2 and step3 lost | wrong | 35 |
+| S1 fixed alone | wrong | 35 |
+| S2 fixed alone | wrong | 35 |
+| S3 fixed alone | wrong | 35 |
+| reflex route (every stump lost) | wrong | 10 |
+| rigorous standard route | wrong | 10 |
 | calibrated run route | wrong | 10 |
-| cutoff run route | wrong | 30 |
-| generous run route | wrong | 30 |
-| hedge run route | wrong | 20 |
+| cutoff run route | wrong | 10 |
+| generous run route | wrong | 10 |
+| hedge run route | wrong | 10 |
 
-Unobserved part: each book's 2027 default rate on the loans performing at 31 December 2026. No record holds (a) the Eastern district's default excess at months 11 to 22 after its February 2026 flood: the ledger shows months 0 to 10 only, a spike and the start of a wave; (b) the Northern district's excess at months 48 to 59 after its January 2023 flood, past the record's last month (47); (c) the business books' defaults after the dollar's March to September 2026 rise of sixteen points, which reaches defaults with a lag of about six to eighteen months and so falls almost wholly in 2027 (the published index 69.11 in February 2026, 80.12 in September, 80.33 in December); (d) the young books' defaults at the ages their loans reach in 2027 (Green was first written in September 2025, Online personal in January 2025; a new loan cannot reach 90 days past due before its fourth month, and Online personal's 2026 book was weighted to loans in their first year by the 2025 surge in its lending).
-Instruments: (1) the loan-month ledger sees every default as it happens, blind to months not yet lived; read raw as each book's own 2026 rate (the loans performing at December 2025 by their scheduled balance then) it files Eastern district 3.709 per cent (0.90 of its line), Northern district 3.790 (1.05), Trade business 3.266 (0.69), Agri services 2.133 (0.81), Green 2.305 (0.54), Online personal 3.271 (0.95); (2) the Northern district's own months since January 2023 see a whole flood profile (observed over expected, three-month means, 2.05 at months 0 to 2, 3.97 at months 18 to 20, 1.27 at months 45 to 47; 2026's quarters 1.41, 1.39, 1.18, 1.27, its own slope minus 0.0198 a month, likelihood ratio 5.3 against flat, p 0.021), blind to the Eastern flood's size; (3) the business accounts' foreign-currency receipts and payments see each borrower's signed exposure, blind to what it does to default; (4) the exchange-rate series sees the 2021 fall, the 2023 recovery and the 2026 rise, blind to who is hurt by which; (5) the register's industry code leans with the exposure's sign only loosely (55 per cent agreement by construction); (6) the register's origination months see each young book's lending path (Online personal 500 loans a month in January 2025, 2,000 in December 2025, 1,100 a month in 2026), blind to the risk at ages its loans have not reached.
-Referee: a falsification check on the business books' own record, holding no 2027 figure: in 2022, the year after the 2021 fall in the dollar, importers (net foreign-currency share under minus 0.4) defaulted at 3.017 times the rate of exporters (over 0.4); the borrower-level fit reproduces 3.042, the book-level sensitivity to the dollar 1.045 and no exchange-rate term 1.0. For step 1 the Northern flood's own months (three-month means 2.05, 2.44, 1.87, 1.83 at months 0 to 11 against 2.09, 3.44, 3.97, 3.34 at months 12 to 23) are the profile's check that the latest level is not the next year's; for the Northern tail every form is fitted on the record to December 2025 and read against 2026's defaults (the admitted decay forms within 2.28 standard errors, the twelve profile forms within 1.21; the holds of 2026's level, the last six and the last three months 17.96, 10.46 and 6.71 off; last year's straight lines 7.62 and 7.81 off; a fixed floor of 0.30 from peaks at months 17 to 25, 2.97 to 5.61 off), a free floor's likelihood ratio over none is 0.00 to 2.39 from every peak month (under 3.84, so the record fits no floor), and a floor of 0.30 against the free fit 25.0 from month 17, 22.0 from 18, 4.0 from 26. For step 3 each young book's own forms against the bank's curve with the book's own level (Online personal's own age tilt minus 0.0042 a month, likelihood ratio 0.26, p 0.61; its own observed over expected 1.014 at ages 0 to 11 and 0.976 at 12 on; every own form p 0.56 to 0.90 on Online personal and 0.08 to 0.63 on Green), and the age grid by the nesting test (two, four and six months refused against monthly, p 2.7e-17, 1.7e-35, 2.4e-95; three months admitted, p 0.107).
-Strongest standard route: one pooled default hazard on book, grade, loan age and calendar year over every loan-month, conditions held at 2026: Eastern district 2.352 per cent (0.57 of its line, kept on twelve months, refuted by the Northern profile's second wave), Northern district 4.380 (1.21, moved, refuted by the same profile's fading), Agri services 2.154 (0.81, kept, refuted by the importer-over-exporter check), Online personal 3.522 (1.03, moved, right but outside its band); the set Northern and Online.
-Said out loud: S1 "after a flood the district's default rate rises in a short spike and then in a larger wave of distress that builds for about a year and a half and then fades, so the Eastern district's eleven months since its February 2026 flood are not its 2027 level", after which four dependent steps remain (a base hazard fitted outside both floods, observed over expected by months since each flood, the Northern profile smoothed and scaled on the Eastern flood's months, each Eastern loan carried through its own 2027 months; and the Northern book's fading excess fitted from its peak and carried a year); S2 "exporters default more after the dollar rises and importers less, each by its own share of foreign-currency trade", after which four remain (each borrower's net share rebuilt from its account flows, the lag the record chooses, the response fitted on the share times the move, each borrower carried through 2027 at the reporting-date exchange rate).
-Worth: S1 1.44 points of rate on the Eastern district (the golden 5.276 against 3.835 with the floods as a level shift), 4.1 times the family's spread there (0.351); S2 1.05 on Agri services (3.321 against 2.272 with one sensitivity per book), 3.3 times the family's spread (0.316). Each graded figure's band is its family's range with a quarter of its width each side, graded never under 3 per cent each side.
-Regimes: second stump: the two corrections sit on separate records and open separate members (S1 the Eastern district, and the Northern district from the other side; S2 Agri services). S1's profile is checked on the Northern flood for every month 0 to 47 and on the Eastern flood for months 0 to 10, and cannot be checked on the Eastern flood at months 11 to 22; S2's response is checked on the 2021 fall and the 2023 recovery, and cannot be checked at a sixteen-point rise, which the record never saw.
-Sharp: S1: its wrong route passes its own back-test (a level shift fitted on 2026 predicts the Eastern book's latest months well); the right route commits to the Northern profile's shape for another district; the evidence sits in another district's months, aligned on months since the event, not the calendar; the correction is up on the Eastern book and down on the Northern; its own figures are the two district rates. S2: its wrong route passes its own back-test (a book-level sensitivity fits 2025 and 2026, when the dollar barely moved); the right route commits to a multiplicative response on each borrower's share; the evidence sits in the account flows at transaction grain; the correction is up on both business books and largest where exposure is widest; its own figures are the two business rates.
-Earns: on core.py's v6 table the golden earns 100; one hard step lost alone 58 (step 1 or step 2); both hard steps lost 30; the reflex route 30; the rigorous standard route 20; the calibrated, cut-off, generous and hedge run routes 10, 30, 30 and 20; the structural routes one notch short (step 1 as a level shift, step 2 as one sensitivity per book, and the two together) each file a wrong call. Each coded one-fact shortcut misses the call: S1's hump read from the Eastern flood's own months files 2.604 (0.63 of the line) and keeps none of step 1; S2's exporter and importer flag from the industry code files Agri services 2.530 (0.96) and keeps half of step 2 (Trade business 3.362 sits inside its near-miss reach). Step 3's short route alone (each young book's own 2026 rate, steps 1 and 2 golden) files Eastern and Agri, a wrong call: Online personal 3.271, 0.95 of its line, earning 65.
+Every row PASS; last line: `CORE PASS level 5  task34`.
 
-Margins (room is the golden's distance to its line; spread the family's largest distance from the golden; range the family's highest less its lowest, the audit's measure):
+Golden inputs (PD27, LGD, u): Agriculture 0.0124, 0.0607, 0.0279; Commercial real estate 0.0150, 0.0817, 0.0444;
+Personal 0.0738, 0.7200, 0.0515; Residential 0.0044, 0.1600, 0.0427; Vehicle and equipment 0.0113, 0.4600, 0.0641.
+Golden returns: AGR 0.601, VEH 0.515, CRE 0.512, RES 0.339, PER 0.253 (AGR). Truth: AGR 0.518, VEH 0.476, CRE 0.425,
+RES 0.316, PER 0.316 (AGR). Lattice: S1 alone PER 0.780; S2 alone CRE 0.694; S3 alone VEH 0.577; S1+S2 PER; S1+S3 PER;
+S2+S3 VEH; all three PER 0.820. Over-corrected: S1 VEH 0.635, S2 VEH 0.515 over AGR 0.485, S3 RES. Family nearest
+approach of the runner-up 0.053 (golden margin 0.086).
 
-| Book | Golden | Line | Room | Family | Spread | Room over spread | Range | Room over range |
-|---|---|---|---|---|---|---|---|---|
-| Eastern district | 5.276 | 4.142 | 1.134 | 5.170 to 5.627 | 0.351 | 3.23 | 0.457 | 2.48 |
-| Northern district | 3.107 | 3.617 | 0.510 | 3.031 to 3.193 | 0.086 | 5.92 | 0.162 | 3.15 |
-| Trade business | 3.826 | 4.710 | 0.884 | 3.564 to 3.986 | 0.262 | 3.38 | 0.422 | 2.10 |
-| Agri services | 3.321 | 2.643 | 0.678 | 3.005 to 3.530 | 0.316 | 2.15 | 0.524 | 1.29 |
-| Green | 3.343 | 4.249 | 0.906 | 3.292 to 3.371 | 0.051 | 17.63 | 0.079 | 11.41 |
-| Online personal | 3.670 | 3.436 | 0.234 | 3.613 to 3.694 | 0.056 | 4.16 | 0.080 | 2.91 |
-
-Agri services clears twice its spread but not twice its range: the line cannot sit lower than 2.643 without the industry-code flag (2.530) landing Agri services' call, and its family spans the five windows the record admits and both admitted age grids. Its nearest refused window files 3.008 ((4, 19), 1.99 below the best).
-
-The step figures, per cent (each over its line in brackets):
-
-| Route | Eastern | Northern | Trade | Agri | Green | Online |
-|---|---|---|---|---|---|---|
-| line (1.5 times the approval rate) | 4.142 | 3.617 | 4.710 | 2.643 | 4.249 | 3.436 |
-| the world's own values | 5.529 | 3.124 | 3.717 | 3.334 | 3.247 | 3.625 |
-| golden | 5.276 (1.27) | 3.107 (0.86) | 3.826 (0.81) | 3.321 (1.26) | 3.343 (0.79) | 3.670 (1.07) |
-| family, lowest | 5.170 | 3.031 | 3.564 | 3.005 | 3.292 | 3.613 |
-| family, highest | 5.627 | 3.193 | 3.986 | 3.530 | 3.371 | 3.694 |
-| one notch short: flood as a level shift over all its months (S1 lost) | 3.835 (0.93) | 6.202 (1.71) | | | | |
-| one notch short: flood held at its latest three months | 2.992 (0.72) | 3.622 (1.00) | | | | |
-| the Northern excess held at 2026's level, the last six months (refused) | | 3.724 (1.03), 3.486 (0.96) | | | | |
-| the Northern excess to a fixed floor of 0.30 (refused) | | 3.698 to 3.807 (1.02 to 1.05) | | | | |
-| the Northern log hazard ratio decaying from peaks at months 17 to 22 (refused) | | 3.240 to 3.358 (0.90 to 0.93) | | | | |
-| a trend on the Eastern flood's own months | 2.806 (0.68) | | | | | |
-| floods left out | 2.324 (0.56) | 2.857 (0.79) | | | | |
-| S1 over-corrected (the peak held all year) | 6.809 (1.64) | 11.444 (3.16) | | | | |
-| S1's one-fact shortcut (the hump from the Eastern flood's own months) | 2.604 (0.63) | | | | | |
-| one notch short: one sensitivity to the dollar per book (S2 lost) | | | 3.269 (0.69) | 2.272 (0.86) | | |
-| no exchange-rate term | | | 3.193 (0.68) | 2.296 (0.87) | | |
-| industry-code flag (S2's one-fact shortcut) | | | 3.362 (0.71) | 2.530 (0.96) | | |
-| S2 over-corrected (the response doubled) | | | 6.460 (1.37) | 6.734 (2.55) | | |
-| the refused windows nearest the rule ((4, 19) to (6, 19)) | | | 3.565 to 3.793 | 3.008 to 3.280 | | |
-| the book's own 2026 rate (direct, and step 3's short route) | 3.709 (0.90) | 3.790 (1.05) | 3.266 (0.69) | 2.133 (0.81) | 2.305 (0.54) | 3.271 (0.95) |
-| rigorous standard (pooled hazard, year held) | 2.352 (0.57) | 4.380 (1.21) | 3.003 (0.64) | 2.154 (0.81) | 3.266 (0.77) | 3.522 (1.03) |
-| each young book's own forms (refused at 5 per cent) | | | | | 2.659 to 4.837 | 3.562 to 3.792 |
-
-The batteries: step 1 forty-eight admitted forms of 115 tried (the twelve profile forms; the Northern tail from every peak month 17 to 30 by likelihood and by weighted least squares on the logged three-month means, 28, and the log hazard ratio decaying from peaks 23 to 30, 8; refused by their printed tests: 28 free floors, 14 fixed floors of 0.30, the log hazard ratio from peaks 17 to 22, 14 hazard ratios decaying to nothing, 2 straight lines, 3 holds); step 2 twenty-four (the five windows the likelihood test admits, (5, 18), (6, 18), (6, 17), (4, 18), (5, 19), out of 22 tried; (6, 18) and (5, 18) on twelve- and twenty-four-month shares, log and simple moves and the one- and three-month age grids, the other three on two forms each, and the fit from 2020 and from 2021); step 3 twelve (the bank's curve on the one- and three-month grids, held at 2026 or the mean of 2025 and 2026, over every book or the consumer books, without the dollar term, the fit from 2020 and from 2021; the two-, four- and six-month grids and each young book's ten own forms refused by their tests).
-
-Golden set: Eastern district, Agri services and Online personal move; Northern district, Trade business and Green stay. With S1 lost the set is Northern, Agri and Online; with S2 lost, Eastern and Online; with both, Northern and Online; with step 3's short route alone, Eastern and Agri.
-
-`CORE PASS level 4  task34`
+Unobserved part: the decision's quantity is each book's 2027 return per dollar of one-in-a-thousand-year credit
+capital; three of its inputs are held by no record: the share of the personal and vehicle books' performing loans
+heading for default in 2027 (the outcome is in the future and the 2026 trigger snapshot carries no label), the market
+value of the commercial and farm collateral at 31 December 2026 (only appraisal-based indices are recorded locally),
+and each book's asset correlation (only annual default counts, many of them on small books, are recorded).
+Instruments: the December trigger panel 2016-2026 (four triggers per loan, the next-year outcome for 2016-2025; blind
+to the 2026 outcome; read raw, a logit fitted on it files PER 4.66 and VEH 1.91 per cent); the local appraisal-based
+collateral indices (blind to the market's current level; read raw they file CRE severity 6.73 per cent and an office
+move of -27.5 per cent); the national appraisal-based and transaction-based indices and the provincial farmland pair
+(they see the smoothing, not the local market; read raw as the local market they file CRE severity 6.27 and an
+office move of -23.6); the annual default record 1990-2026 by book (loans performing at 1 January, defaults in the
+year; blind to the factor; read raw as a Vasicek distribution of rates it files an AGR correlation of 5.77 and CRE
+6.78 per cent).
+Referee: three falsification checks, none of which scores a target. Step 1: the share of 2026 loans with two or more
+triggers implied by each estimate through the history's class trigger rates against the observed share (PER observed
+0.0427; golden 0.0430, off by 0.00037; history logit 0.0290; logit recalibrated to 2026 0.0289; logit with the
+snapshot share 0.0330; the book's own 2026 rate 0.0185; VEH observed 0.00684, golden 0.00688, any-trigger correction
+0.00508, logit 0.01027, binomial SD 0.00095). Step 2: the national appraisal index rebuilt from the national
+transaction index through each route's smoothing (RMSE: golden a 0.0023, textbook reverse filter 0.0257, index at
+face value 0.0420). Step 3: the agriculture record's years with no default (observed 7; the golden mixture expects
+8.1, the Vasicek fit to the rates expects none since it treats the rates as the book's own default probabilities,
+the raw dispersion read with binomial draws expects 10.0).
+Strongest standard route: PER (S1), a loan-level logit on the four triggers fitted 2016-2025 whose out-of-time check
+on the 2025 snapshot passes (242.0 predicted against 240 realized), applied to 2026: 4.66 per cent, return 0.751,
+refuted by the two-plus share. CRE (S2), the first-order reverse filter (a = 1 - lag-one autocorrelation of the local
+index returns, 0.136): severity 9.97 per cent, which drops CRE to 0.359 and AGR to 0.485 and hands the call to VEH,
+refuted by the national rebuild. AGR (S3), the Vasicek distribution fitted by maximum likelihood to the observed
+annual rates: 5.77 per cent, return 0.280, refuted by the zero-default years and by the rates' dispersion shrinking as
+the book grows. The rigorous route (all three) files PER at 0.751.
+Said out loud: S1, "the trigger rates among loans that default and among loans that do not hold steady, while the
+share heading for default moved in 2026"; left: the class trigger rates from the labelled history in a form the
+record supports, the 2026 share by maximum likelihood on the 2026 patterns per book, the two-plus check, the rate per
+book (four steps). S2, "the local indices are appraisal-smoothed and their own autocorrelation cannot separate the
+smoothing from momentum in the market"; left: the smoothing fitted on the national pair (pooled across sectors,
+farmland on the provincial pair), the local indices unsmoothed, each loan revalued from its appraisal quarter, the
+shortfall net of sale costs plus the workout cost, balance-weighted (five steps). S3, "small books' annual default
+rates are mostly counting noise"; left: a binomial mixture over a normal factor with a probit link, its integral done
+numerically, maximum likelihood, the mapping to the asset correlation (three steps; the loan-weighted moment estimate
+net of binomial variance lands the band, see Valid routes).
+Worth: S1 0.527 on PER, 20.5 times the family spread 0.0258; S2 0.182 on CRE, 4.6 times 0.0397; S3 0.333 on AGR, 3.4
+times 0.0985. Bands (corelib, 3 per cent floor): F1 0.07254 to 0.0757, F2 0.01065 to 0.01173, F3 0.07703 to 0.08338,
+F4 -0.3284 to -0.3104, F5 0.02169 to 0.03109, F6 0.03718 to 0.04747.
+Regimes: S1 is checked on PER and VEH 2016-2025 (each year's class trigger rates) and on 2026 by the two-plus share;
+it moves the two books in opposite directions (PER's share up, VEH's down), so its correction is not a constant. S2 is
+checked on the national office, retail and industrial pairs and the provincial farmland pair; it cannot be checked on
+the local index (no local transaction series) and its size differs by sector (the office market fell fastest). S3 is
+checked on the large books (PER, RES, VEH, where every estimator agrees within the band) and binds only on the small
+books (AGR, CRE), where it more than halves the correlation.
+Sharp: S1 (1) the logit passes its 2025 out-of-time check; (2) the commitment is that class trigger rates transport,
+with the two-plus share as evidence; (3) the evidence is the 2026 unlabelled pattern counts against the labelled
+history, a different grain from the outcome record; (4) it raises PER and lowers VEH; (5) F1 and F2. S2 (1) the face
+index is what the credit union books and the reverse filter is the textbook fix; (2) the commitment is that local and
+national appraisals smooth alike; (3) the evidence is the national transaction series, another record; (4) it moves
+office far more than industrial and moves farmland little; (5) F3 and F4. S3 (1) the Vasicek fit to the rates fits
+the large books well; (2) the commitment is the one-factor binomial mixture; (3) the evidence is the loan counts per
+year, which the rate fit discards; (4) it binds on the small books and not the large; (5) F5 and F6.
+Earns: one hard step lost 60; any two 35; the reflex route 10; the rigorous route 10; the four run routes (generous,
+calibrated, hedge, cutoff) and four settings each 10; each stump fixed alone on the reflex route 35.
 
 ## Build brief
 
-Regenerate (the 2026-12-10 strengthening): the whole pack, both goldens, figures.json, effort.json and the blocks from this core. What changed in the world: the seasoning curve (`SEASON`: a tenth of the base at ages 0 to 2, then 0.55 + 0.95 x exp(1 - x) with x = (age - 3)/16; pack.py's defaults at ages under three stay write-offs and are now about a tenth as frequent); the flood wave halves every seven months (`HALF` 7) and the Northern amplitude is 3.3; Online personal's new lending follows `inflow_path` (500 loans in January 2025 rising evenly to 2,000 in December 2025, then 1,100 a month in 2026, still on its own stream, seed plus 71; about 2,000 fewer loans than before, so the ledger does not grow); the approval calibrations are 1.88, 1.36, 1.66, 1.27, 1.41 and 1.06 (Eastern, Northern, Trade, Agri, Green, Online), which re-set the lines on the new curve. Unchanged: the seed and its main stream, the books' sizes and second blocks, the flood dates (pack.py's declarations as they are), the index and its stream, FX_C, the lag the world applies, the share distributions. What changed in the estimators: the admission rule (`ADMIT` 1.92, `BACKTEST_Z` 2.58) and its tests (`bin_test`, `fx_lag_test`, `tail_fits`, `backtest`, `north_tail`, `young_own_forms`); step 2's full windows are (6, 18) and (5, 18) and steps 2 and 3 run on the admitted age grids (one and three months). results.py: core() now returns `bintest`, `f2_refused` and `y_refused`, and `ntest` carries `backtest`, `refused`, `profile_backtest` and `quarter_low` (no `wls_floor`); the Northern tail's refused forms (free floors, fixed floors of 0.30, the log hazard ratio from early peaks, the ratio decaying to nothing, last year's lines, the holds) and the young books' own forms are refused by core.py's printed tests, so results.py's `FIG["forms"]` carries only core.py's admitted families (f1, f2, f3) and a refused table carries the rest with each test. checks.py: SF12 as written holds (slope p 0.021, a floor of 0.30 refused from month 18 at 22.0, every admitted form under the line by 0.42 or more); SF13 is re-stated on the refusal (each young book's own form refused at 5 per cent and the two-, four- and six-month grids refused by the nesting test; the admitted step 3 forms inside the bands, the same set), since the young books' own forms no longer sit in the family and Green's own quadratic extrapolated past its oldest loan files 4.837.
-World: Kowhai Mutual Bank (invented), New Zealand, NZD, six lending books: Eastern district and Northern district (branch personal and vehicle loans in two districts), Trade business and Agri services (business loans to traders and to agricultural service firms, each with a business account at the bank), Green (solar and electric-vehicle loans, first written September 2025, 520 a month) and Online personal (first written January 2025, 500 a month rising to 2,000 by December 2025, 1,100 a month in 2026). `generator/core.py` `build_world()` is the process and the build wraps its arrays and adds no effect: every loan is written over 60 months; its monthly default hazard is the book's base times the grade multiplier (0.6, 1.0, 2.2 for grades 1 to 3, mix 45, 40, 15 per cent) times the seasoning curve (0.10 at ages 0 to 2, then 0.55 + 0.95 x exp(1 - x), x = (age - 3)/16) times the calendar (1.0 to 2022, 1.18 in 2023 and 2024, 1.05 from 2025, held in 2027) times, for the district books, one plus the flood amplitude (Eastern 2.2, Northern 3.3) times the flood profile (a spike (m/2.5) exp(1 - m/2.5) at half weight plus a wave ((m - 6)/12) squared from month 6 to month 18, then halving every seven months; Northern flood January 2023, Eastern February 2026), and, for the business books, exp(9 times the borrower's net foreign-currency share times the log move of the trade-weighted index from eighteen to six months back); early payout 1.1 per cent a month competes. The exchange-rate index: its path is 1.00 to December 2020, falling to 0.90 through 2021, 0.90 in 2022, 0.97 by December 2023, flat, rising to 1.13 from March to September 2026; the published index is 71 times that path times a month-to-month movement (an AR(1) in logs, coefficient 0.55, innovation sd 0.0032, on core.py's own stream SEED plus 61), at two decimals of index points (`core.fx_points()`: January 2019 70.70, February 2026 69.11, December 2026 80.33), and `core.FX` is those points over 71, held at December 2026 through 2027; the world's hazards and every estimator read that one array. File contract: `world.twi_series()` publishes `core.fx_points()` as they are for January 2019 to December 2026 after its own pre-2019 history (stream TEX plus 4, the walk only, level through 2016 to 2018 at January 2019's value), and `world.fx_for_core()` returns `core.FX` exactly. Net shares: Trade business normal about 0.00 with spread 0.62, Agri services about 0.20 with spread 0.70, clipped to minus one and one, read in the account flows with noise 0.09 over twelve months and 0.065 over twenty-four. The register's approval rate is the scorecard's twelve-month rate at approval under base conditions times the book's calibration (1.88, 1.36, 1.66, 1.27, 1.41, 1.06), rounded to 0.01 per cent. The world runs January 2019 to December 2026; 2027 is the forecast window.
-Frozen: everything core.py fixes, at its values: the seed 3434 and its main stream, and the index's monthly movement on its own stream (FX_SEED, seed plus 61); the dial block (book sizes, inflows and Online personal's path, first months, the second blocks and own streams, base hazards, flood dates and amplitudes, the profile's PEAK 18, HALF 7 and SPIKE 0.5, the seasoning curve SEASON, the exchange-rate path and its monthly movement (`fx_points()`, FX_SEED), FX_C 9, the lag (6, 18), the share distributions and observation noise, the industry code's 55 per cent agreement, the scorecard calibrations, THRESH 1.5, the payout rate, the term); the admission rule (ADMIT 1.92, BACKTEST_Z 2.58); the estimators of steps 1 to 3 and their batteries (step 1 forty-eight admitted forms of 115 tried, step 2 twenty-four of the five admitted windows out of 22 tried, step 3 twelve on the admitted grids, and every refused rival with its printed test); the routes in `## Stump core`; the golden set and every graded figure.
-Files: no data dictionary, readme or manifest. (1) `loan_month_ledger_2019_2026.csv`, the spine (about 6.9 million rows on the last cut; may ship as annual extracts; Online personal's new path writes about 2,000 fewer loans, so it does not grow): loan, month end, book, district, scheduled balance, instalment, days past due, status (current, arrears, default, paid out, matured); mess from the process as on the card's Layer 1. It must not carry a months-since-flood field, a flood flag, an exposure share, a hazard or any rate. (2) The loan register (CSV): loan, book, district, grade, origination month, amount, term, industry code for business loans, the approval rate (per cent), the borrower key for business loans; former numbers for loans refinanced inside the bank. (3) Business account flows (CSV or SQLite, monthly by borrower and currency): receipts and payments in NZD and in foreign currency with conversion rows; no share computed. (4) The trade-weighted exchange-rate index, monthly from 2000 (a published-style series; January 2019 to December 2026 exactly `core.fx_points()`). (5) The emergency declarations register: district, declared area, start and end dates of each declaration (the 2023 Northern and 2026 Eastern floods among other, minor declarations with no lending effect). (6) The allowance policy (PDF): the staging test (2027 twelve-month default rate, balance-weighted over loans performing at the balance date, against one and a half times the balance-weighted approval rate), the definition of default (90 days past due or written off), the 2027 settings (published interest rates, the trade-weighted index and price indices held at 31 December 2026), and that the rate is the bank's best estimate of 2027 from its record. (7) The lending-rate sheet. (8) At least two unlabelled distractors (a branch staffing roster, a marketing campaign calendar). Two large messy CSVs (the ledger and the account flows).
-Never filed: a sentence saying that distress after a flood builds or fades, that one flood resembles another, that exporters and importers respond to the dollar, that the response is lagged, or that a new loan's risk rises with its age; a flood flag on a loan, months since a declaration, an exposure share, an exporter flag beyond the industry code, a seasoning table, any default rate by book or period, a model's output, last year's staging decision or any document that ranks the books; the admission rule itself (it is the golden's method, stated in the blocks, never in the pack); file names that name a mechanism (flood, exposure, fx, shock, season).
-Goldens: `lifetime_staging_review_2026-12-31.xlsx`: first sheet the set that moves with a chart of each book's 2027 rate and range against its line; a sheet per step with its figures, range and backup (the base hazard and observed over expected by months since each flood, the Northern tail's forms with their 2026 back-tests; the likelihood test of the windows and the age grids, the fitted response and the importer-over-exporter check; the seasoning curve at the young books' 2027 ages and each young book's own forms with their tests); a routes sheet with the admitted forms and the refused rivals, each with its figure and its check, under the admission rule in the words of this note's opening. `book_staging_2026-12-31.csv`: one row per book with the 2027 rate, the approval rate, the line and the decision. Every figure from `figures.json`, the six rates and the set from core.py recomputed on the cut pack; each band the family's range with a quarter of its width each side, never under 3 per cent each side.
-Free: every file name but the spine's and the two deliverables'; the Layer 1 texture so long as no mess moves a default month, a district, a share, an origination month or an approval rate once cleaned; the distractors; the documents' genre and layout; which of the card's four people sign which document; the workbook's look.
+World: Larkspur Prairie Credit Union, Saskatchewan, CAD, balance date 31 December 2026, five lending books
+(Residential mortgages, Personal loans, Commercial real estate, Agriculture, Vehicle and equipment; about 25,000
+performing loans). The board's growth framework gives the 2027 growth allowance to the one book whose loans performing
+at the balance date earn the most in 2027 after expected credit losses per dollar of credit capital. The consumer
+lending system writes a December snapshot of every performing personal and vehicle loan with four early-warning
+triggers (dishonoured payment in the last 90 days, over limit, delinquent elsewhere on the bureau, payment deferral
+request) and, a year later, whether the loan defaulted (90 days past due or charged off) within twelve months. The
+commercial and agricultural lending team records each loan's last full appraisal (date, value) and balance; collateral
+is indexed on a regional appraisal-based index per property type published quarterly by a provincial appraisal body.
+A national publisher releases an appraisal-based and a transaction-based index for office, retail and industrial; a
+provincial farmland series has an appraisal-based and a sale-price version. Risk management keeps the annual default
+record by book since 1990 (loans performing at 1 January, defaults in the year). Finance files each book's 2027 net
+margin per dollar (after funding, operating costs and the charge for interest-rate and operational risk capital).
+Frozen: everything in `generator/core.py`: SEED 2731 and the seed offsets; TRIG, QD, QN, PI_BASE, PI_2026, NLOANS,
+GROW, SNAP; Q0, NQ, A_CRE 0.24, A_FARM 0.22, PHI, trend(), the noise scales, world_collateral's mix, appraisal
+windows and LTVs; SALE (CRE 0.06, AGR 0.05), WORKOUT 0.06; YEARS, REC, the 0.55 regional loading; LGD_FILED (RES 0.16,
+PER 0.72, VEH 0.46), PD_FILED (AGR 0.0124, CRE 0.0150, RES 0.0044); TARGET and place_margins (margins filed to six
+decimals per dollar: AGR 0.001770 and the rest as core.py prints); the golden estimators (s1_golden form "ci",
+s2_a_pair levels from 2006 pooled over the three sectors and on farmland alone, mixed_rho probit 20 adaptive nodes);
+Z999 = 3.0902 (the 99.9th percentile). The build imports core.py's world functions; it may not redraw any of them.
+Files (ten or more, two categories, every file real and used except the distractors):
+- `growth_framework_2027.pdf` (governing standard, 6 to 8 pages, board-approved): the rule; PD27 as the share of the
+  book's loans performing at 31 December 2026 that default in 2027; LGD as the balance-weighted loss per dollar of
+  balance on default with collateral at market value at the balance date (the price a sale would fetch then) less
+  sale costs (CRE 6 per cent, farmland 5 per cent of value) plus a workout cost of 6 per cent of balance, filed outright
+  for Residential, Personal and Vehicle (16, 72, 46 per cent); the long-run default rate as all defaults over all
+  loan-years 1990-2026 per book; credit capital per dollar as LGD times the default rate of a large pool of the book's
+  loans in its worst year in a thousand less the long-run rate, in the one-factor model with the book's own asset
+  correlation (the correlation of each borrower's asset value with the common factor, estimated from the book's own
+  record 1990-2026); PD27 for Agriculture, Commercial real estate and Residential from the risk-rating system; and the
+  method sentence "each estimate as tight as the credit union's own records can honestly support".
+- `trigger_panel_2016_2026.csv` (primary record, about 156,000 rows, loan x December snapshot, PER and VEH): loan id,
+  book, snapshot date, balance, the four trigger flags, months on book, defaulted within twelve months (blank for
+  2026). Mess: the December 2020 snapshot dated 4 January 2021; the Auto to Vehicle and equipment rename in 2022;
+  a few loans carried twice when a renewal re-keyed them, flagged. Built from world_triggers' pattern counts expanded to
+  loans with balances; the counts per pattern, book and year must equal core.py's.
+- `collateral_tape_2026-12-31.csv` (primary record, 1,500 rows, about 30 printed pages): CRE and AGR loans with
+  property type, region, last full appraisal date and value, balance at the balance date, desk-review rows with no new
+  value. Mess: day-month-year appraisal dates before the 2019 system change, ISO after.
+- `regional_appraisal_indices_2006_2026.csv` (second grain source, quarterly office, retail, industrial, farmland):
+  core.py's loc_*["appr"] as index levels (2006Q1 = 100).
+- `national_property_indices_2006_2026.csv` (published series): appraisal-based and transaction-based, office, retail,
+  industrial (nat_*), and the provincial farmland appraisal and sale-price series (nat_farm), with a vintage column and
+  one revision; the farmland series semiannual before 2012.
+- `default_record_1990_2026.csv` (exogenous long record): book, year, loans performing at 1 January, defaults in the
+  year (core.py's world_record), the book renamed in 2022, transfer rows flagged.
+- `book_parameters_2027.xlsx` (reference register): filed LGDs, the risk-rating PD27 for AGR, CRE, RES, balances.
+- `budget_2027_net_margins.xlsx` (costs): each book's 2027 net margin per dollar of balance and the balance at the
+  balance date.
+- Two or more unlabelled distractors, used by nothing: e.g. `deposit_rate_sheet_2026.csv`, `branch_staffing_2026.xlsx`.
+- One board-minute or management memo PDF (notes file) that records the allowance's size and timing, nothing more.
+Never filed: any sentence that the trigger rates within defaulters are stable or that the distress share moved (no
+employer-closure note tied to the panel); any word on appraisal smoothing, lag, unsmoothing, or a pairing of the
+national appraisal and transaction indices as a calibration; "binomial", "sampling noise", "granularity", or a note
+that the early books were small; a trigger scorecard or any file that computes a 2027 rate for PER or VEH; any
+correlation table (regulatory or prior-year), a prior-year return ranking of the books, or any artifact that ranks
+the books (Gate G); the words prior shift, label shift, EM, Vasicek, Geltner, mixture.
+Goldens: `growth_allowance_2027.xlsx`, first sheet the pick (Agriculture) and each book's return (combine, not
+graded); a sheet per step with F1 and F2 (PER and VEH 2027 rates), F3 and F4 (CRE severity, office move since 2022Q4
+at market value), F5 and F6 (AGR and CRE asset correlations); a routes sheet with the rivals and the hurried figures
+from core.py. `book_raroc_2027.csv`, one row per book: PD27, LGD, long-run rate, asset correlation, capital per
+dollar, net margin, return, pick flag. One set of numbers everywhere, from figures.json.
+Precedents for `effort.json` (careful-column losses, class as the Results chain names it): R2 L86, R3 L22, R4 L95,
+R5 L33, R6 L63, R7 L26; core.py's stumps cite S1 L86 and L93, S2 L95 and L22, S3 L33 and L88. `generator/checks.py`
+and `generator/effort.json` on disk are architecture 2's and are rewritten at stage 3 (they fail precut until then).
+Free: nouns beyond the people (Regina Delacruz, Kevin Clark, Monica Johnson, Richard Porter), the region names,
+property and trigger texture, distractor content, document genre and layout, extra benign columns.
 
 ## Independent steps
 
 | Step | Kind | Stumps | Own result | Share |
 |---|---|---|---|---|
-| Independent step 1: the 2027 default rate of the two district books | hard | S1 | Eastern district 5.276 and Northern district 3.107, per cent of performing balance (core.py; the cut pack's figures from the rebuild) | 27.5 |
-| Independent step 2: the 2027 default rate of the two business books | hard | S2 | Trade business 3.826 and Agri services 3.321, per cent | 27.5 |
-| Independent step 3: the 2027 default rate of the two young books | demanding | none | Green 3.343 and Online personal 3.670, per cent | 20 |
+| Independent step 1: the consumer books' 2027 default rates | hard | S1 | F1 Personal 7.38 per cent, F2 Vehicle and equipment 1.13 per cent | 25 |
+| Independent step 2: commercial collateral at market value | hard | S2 | F3 CRE loss per dollar on default 8.17 per cent, F4 local office move since 2022Q4 -32.4 per cent | 25 |
+| Independent step 3: the small books' asset correlations | hard | S3 | F5 Agriculture 2.87 per cent, F6 CRE 4.17 per cent | 25 |
 
-Pair test: from core.py's figure matrix no figure moves with another step's stump: with S2 lost both district rates are unchanged, with S1 lost both business rates, and with both lost the young books' rates. A realistic solver gets one and not another: a run that aligns the floods on months since the event but fits one sensitivity to the dollar per book files Eastern, Online (S2 lost alone, a wrong set); one that builds each borrower's share but puts the floods in as level shifts files Northern, Agri, Online (S1 lost alone); one that does both and reads each young book's own 2026 rate files Eastern, Agri (step 3's short route alone, a wrong set); left out together, Northern and Online, 30 points.
-Combine: each book moves where its own 2027 rate exceeds its own line; no figure needs two steps, so the set is the six comparisons and nothing is graded across steps.
-Points shape: the recommendation 15; step 1 and step 2 27.5 each, step 3 20 (75 in all, none above 30), two criteria per step (one per book); the largest item 13.75; instruction following 10. One hard step lost alone earns 58, both 30, the reflex route 30, step 3's short route alone 65 (the call and step 3 lost).
+Pair test: core.py's figure matrix is block-diagonal: S1 moves only F1 and F2, S2 only F3 and F4, S3 only F5 and F6
+(each step reads its own files: the trigger panel; the collateral tape and the index files; the default record).
+Each step lost alone files a wrong call (S1 PER, S2 CRE, S3 VEH) and earns 60; any two lost earn 35 (S1+S2 PER, S1+S3
+PER, S2+S3 VEH); all three earn 10.
+Combine: RAROC per book from the filed margin, PD27 (step 1 for PER and VEH, filed for the rest), LGD (step 2 for CRE
+and AGR, filed for the rest) and u from the long-run rate and the asset correlation (step 3 for AGR and CRE; the
+large books' correlations are estimated the same way, where every method agrees); the highest return takes the
+allowance. Each book's return needs two or three steps and is never graded.
+Points shape: recommendation 15; steps 25, 25, 25 (two figures each at 12.5, the largest item); instruction following
+10; one hard step lost 60, two 35, reflex 10.
 
 ## Alternative paths
 
-Valid routes: (1) the Northern profile by months since the event, scaled on the Eastern flood's months by ratio of sums or least squares, smoothed over one, three or five months, from month 0 or 3: Eastern 5.170 to 5.627 per cent; (2) the Northern excess as an exponential decay by likelihood or by weighted least squares on the logged three-month means from any peak month from 17 to 30, or its log hazard ratio decaying from peaks 23 to 30 (within 1.92 of the decay's log-likelihood): Northern 3.031 to 3.193 (line 3.617); (3) the borrower-level response at a window the likelihood test admits ((5, 18), (6, 18), (6, 17), (4, 18), (5, 19)), shares over twelve or twenty-four months, log or simple moves, the one- or three-month age grid, the fit from 2019, 2020 or 2021: Trade 3.564 to 3.986, Agri 3.005 to 3.530; (4) the bank's seasoning curve on the one- or three-month grid, 2026 conditions or the mean of 2025 and 2026, pooled over every book or over the consumer books, with or without the dollar term, the fit from 2019, 2020 or 2021: Green 3.292 to 3.371, Online 3.613 to 3.694. Every form files the golden set (core.py's battery, 84 forms, recomputed on the cut pack). Each refused rival files the golden set as well but three: the Northern holds of 2026's level (3.724) and a fixed floor of 0.30 (3.698 to 3.807), which move the Northern book and are refused by the 2026 back-test, 2026's own slope and the record's own floor (0.00 to 0.17, never admitted), and Green's own quadratic tilt extrapolated past its oldest loan (4.837, p 0.25).
-Wrong approaches: (1) the floods as a level shift from each flood's month (the structural route one notch short): Eastern 3.835 (0.93 of its line, stays) and Northern 6.202 (1.71, moves); ruled out by the Northern flood's own months, whose excess at months 12 to 23 (three-month means 2.09 to 3.97) stands well above months 0 to 11 (1.83 to 2.44) and fades to 1.27 by months 45 to 47; holding the Northern excess at 2026's level gives 3.724 (moves), refuted by 2026's quarters (1.41 falling to 1.27, the slope's p 0.021) and its back-test (17.96 standard errors). (2) One sensitivity to the dollar per book: Agri 2.272 (0.86, stays); ruled out by the 2022 importer-over-exporter ratio (3.017 observed, 1.045 on the book-level fit, 3.042 on the borrower-level fit). (3) Each young book's own 2026 rate: Online personal 3.271 (0.95, stays), the set Eastern and Agri; ruled out because the 2026 record is weighted to loans in their first months, which cannot yet reach 90 days past due, while the 2027 book is older, and the record refuses a curve of the book's own (p 0.56 to 0.90).
+Valid routes: (1) step 1 with the trigger patterns' 16 cells as the class distributions (smoothed) instead of four
+independent triggers, files PER and VEH inside F1 and F2; (2) the class-prior EM on a history logit's posteriors
+(Saerens-style re-estimate) files the same; (3) the history window 2019-2025 or 2021-2025, inside; (4) step 2 with the
+smoothing fitted per sector or on a later start (2010, 2014, 2018) or instrumented on the lagged gap (a = 0.252, CRE
+7.94 per cent, office -31.7), inside F3 and F4; (5) step 3 by beta-binomial maximum likelihood, the logit- or
+complementary-log-log-normal mixture mapped by variance, Monte Carlo or Laplace integration, or the loan-weighted
+moment estimate net of binomial variance (AGR 2.39, CRE 3.89 per cent), all inside F5 and F6; (6) every one of
+core.py's twelve variants per step files Agriculture.
+Wrong approaches: (a) the history logit applied to the 2026 snapshot (PER 4.66 per cent, the call Personal loans at
+0.751); the 2026 two-plus trigger share it implies is 0.0290 against 0.0427 observed (6.6 binomial standard
+deviations), and the framework's PD27 is the 2026 book's own share. (b) The Vasicek distribution fitted to the annual
+default rates (AGR 5.77, CRE 6.78 per cent, the call Vehicle and equipment at 0.577 with S3 alone): it treats counting
+noise in a 38-loan year as correlation, cannot produce the seven no-default years the record holds, and its dispersion
+shrinks with the book's size, which a common factor cannot do. (c) The textbook reverse filter on the local index (CRE
+severity 9.97 per cent, the call Vehicle and equipment): it rebuilds the national appraisal index from the national
+transaction index ten times worse than the pair's own smoothing.
 
 ## Results chain
 
 | ID | Result (checkable) | Area | Pinned by | Band | Hurried analyst | Depends on | Graded as |
 |---|---|---|---|---|---|---|---|
-| R1 | The loan-month panel of every loan performing at 31 December 2026 with its book, district, grade, age, balance and approval rate: 95,475 loans, NZD 1,369 million on core.py's world (the cut pack's count from the rebuild) | assembly-reconciliation | the ledger's month-end rows and the register; the policy's performing definition | counts exact; balances to the NZD million | narrow look: counts loans in arrears at the balance date as defaulted and leaves refinanced loans under their old numbers | - | sub-steps of Step 1, Step 2 and Step 3 (no criterion of its own) |
-| R2 | The 2027 default rate of the two district books, per cent: Eastern 5.276, Northern 3.107 | forecasting | the policy's staging test and 2027 settings; the ledger, the register, the declarations register | Eastern 5.056 to 5.742; Northern 2.991 to 3.234 (the family's range and a quarter of its width each side, never under 3 per cent each side) | first story: each flood as a level shift (Eastern 3.835, Northern 6.202) | R1 | Step 1 result |
-| R3 | The 2027 default rate of the two business books, per cent: Trade 3.826, Agri 3.321 | modeling | the policy's 2027 settings (the index held at December 2026); the account flows, the index | Trade 3.459 to 4.091; Agri 2.874 to 3.661 | method shortcut: one sensitivity to the dollar per book (Trade 3.269, Agri 2.272) | R1 | Step 2 result |
-| R4 | The 2027 default rate of the two young books, per cent: Green 3.343, Online 3.670 | forecasting | the policy's staging test; the ledger and the register | Green 3.272 to 3.391; Online 3.593 to 3.714 (graded never under 3 per cent each side) | unfinished chain: the book's own 2026 rate (Green 2.305, Online 3.271) | R1 | Step 3 result |
-| R5 | The importer-over-exporter check: 2022 default rate of importers over exporters in the business books per loan-month at risk, 3.017; the golden's fit 3.042 | validation | the ledger, the account flows | the observed ratio exact; the fit within 0.1 | self-confirming: a back-test of the book-level sensitivity on 2025 and 2026, when the dollar barely moved, which passes | R1, R3 | Step 2 sub-step (rules between routes; no criterion of its own) |
-| R6 | The set that moves to lifetime measurement: Eastern district, Agri services and Online personal | synthesis | the policy's staging test | the set exact | unfinished chain: the pooled hazard's set (Northern and Online) | R2, R3, R4 | Recommendation |
+| R1 | Each book's long-run default rate, all defaults over all loan-years 1990-2026 (AGR 1.24, CRE 1.57, PER 2.30, RES 0.51, VEH 2.31 per cent) | assembly-reconciliation | the framework's definition and the default record | exact | method shortcut: the mean of the annual rates, or the renamed vehicle book split in two | - | not graded |
+| R2 | Personal and vehicle books' 2027 default rates (F1 7.38, F2 1.13 per cent) | forecasting | the framework's PD27 and the trigger panel | F1 7.25 to 7.57, F2 1.07 to 1.17 | method shortcut (L86): the history logit applied to 2026 (4.66, 1.91), its out-of-time check passing | - | Step 1 result |
+| R3 | Commercial real estate loss per dollar on default at market value (F3 8.17 per cent) | missingness-measurement | the framework's LGD and the collateral tape and indices | 7.70 to 8.34 | method shortcut (L22): the textbook reverse filter (9.97) whose first-order assumption the momentum contradicts, or the booked appraisal index (6.73) | - | Step 2 result |
+| R4 | Local office market move 2022Q4 to 2026Q4 at market value (F4 -32.4 per cent) | modeling | the prompt's market-value wording and the indices | -32.8 to -31.0 | method shortcut (L95): the appraisal index's own move carried as it stands (-27.5), or the national transaction index (-23.6) | - | Step 2 result |
+| R5 | Agriculture and CRE asset correlations (F5 2.87, F6 4.17 per cent) | uncertainty | the framework's one-factor definition and the default record | F5 2.17 to 3.11, F6 3.72 to 4.75 | unfinished chain (L33): the Vasicek fit to the rates (5.77, 6.78), never checked against the binomial noise the counts carry | R1 | Step 3 result |
+| R6 | Each book's 2027 return per dollar of credit capital (AGR 0.601, VEH 0.515, CRE 0.512, RES 0.339, PER 0.253) | synthesis | the framework's rule | the family's spread | unfinished chain (L63): one input fitted, the others left as read (PER 0.751 on the rigorous route) | R1, R2, R3, R5 | not graded (combine) |
+| R7 | The book that takes the allowance (Agriculture) | synthesis | the framework's rule | exact | stopped at the first story (L26): Personal loans on its history-model rate | R6 | Recommendation |
 
-Carry-forward: the two district rates belong to Step 1 and move only with S1; the two business rates to Step 2 and move only with S2; the two young books' rates to Step 3, which has no stump and moves with neither. The set is the recommendation; no figure needs two steps.
+Carry-forward: F1 and F2 belong to step 1 and move with S1 only; F3 and F4 to step 2 with S2 only; F5 and F6 to step 3
+with S3 only. R6 and R7 combine them and are not step figures.
 
 ## Effort test
 
 | Result | Quick pass | Careful but hurried | Thorough |
 |---|---|---|---|
-| R1 the loan-month panel | Partly | Right | Right |
-| R2 district books' 2027 rates | Missed | Missed | Right |
-| R3 business books' 2027 rates | Missed | Missed | Right |
-| R4 young books' 2027 rates | Missed | Right | Right |
-| R5 the importer-over-exporter check | Missed | Missed | Right |
-| R6 the set | Missed | Missed | Right |
-| Roughly | 0.5 of 6 | 2 of 6 | 6 of 6 |
+| R1 long-run rates | Missed | Right | Right |
+| R2 consumer 2027 rates | Missed | Missed | Right |
+| R3 CRE loss on default | Missed | Missed | Right |
+| R4 office move | Missed | Missed | Right |
+| R5 asset correlations | Missed | Missed | Right |
+| R6 returns | Missed | Missed | Right |
+| R7 the book | Missed | Missed | Right |
+| Roughly | 0 of 7 | 1 of 7 | 7 of 7 |
 
-Measured by: .claude/skills/stumping/effort.py on generator/effort.json (the build writes effort.json at stage 3 from the routes core.py implements; at design the cells are core.py's).
-Largest single hint: "after a flood the default rate rises in a spike and then a larger wave that builds for about a year and a half"; rescues 1 of 6 results (R2), and only once the Northern profile is aligned on months since the event and scaled; the hump read from the Eastern flood's own months files 0.63 of the line.
-Pair estimate: 30 on the v6 rubric (the careful but hurried pass as core.py prices it: both hard steps lost one notch short, step 3 made; the rigorous standard route, which also loses Online personal's figure at 3.522 under its reach, earns 20).
-
-Ten minutes: each book's own 2026 rate against its line, the set Northern alone (Eastern 0.90, Online 0.95 of their lines). An afternoon: the panel, a pooled hazard with calendar years, each flood as a level shift and a sensitivity to the dollar per book, back-tested on 2025 and 2026: Northern and Online. Two days: the flood profile aligned and scaled, the Northern tail's forms tested on 2026, the borrower shares rebuilt and the window chosen by likelihood, the seasoning curve read at the young books' 2027 ages, the checks and the refused rivals.
+Measured by: .claude/skills/stumping/effort.py on generator/effort.json
+Largest single hint: "the trigger rates among loans that default and among loans that do not hold steady while the
+share heading for default moves"; rescues 1 of 7 results in part (F1 through the any-trigger correction, 7.39 per
+cent; F2 comes out at 0.72 against a band of 1.07 to 1.17 and is refuted by the two-plus share), and the call, the
+collateral and the correlations stay as the run had them.
+Pair estimate: 10 on the strongest careful route (all three hard steps missed); 35 for a run that cracks any one hard
+step; 60 only for a run that cracks two.
 
 ## Semantic fork table
 
 | ID | Term or convention | Readings | Golden | Ruled out by |
 |---|---|---|---|---|
-| SF1 | The 2027 default rate | count of loans; balance-weighted | balance-weighted over loans performing at 31 December 2026 | the prompt and the policy's staging test |
-| SF2 | The approval rate | the scorecard rate on the register; a rate rebuilt from history | the register's rate, balance-weighted on the same loans | the policy's staging test (the line is filed per loan) |
-| SF3 | The 2027 settings | rates, the index and prices held; the floods' excess held at its latest level as a "condition" | the published rates, the trade-weighted index and price indices held at 31 December 2026; distress is the estimate, not a setting | the prompt ("interest rates, the exchange rate and prices") and the policy's settings clause |
-| SF4 | Default | 90 days past due; written off; either | 90 days past due or written off, whichever first | the policy's default clause |
-| SF5 | Early payout in 2027 | none; the measured rate | the measured rate (1.1 per cent a month), competing | same call (asserted in checks.py on the cut pack: no payout and the rate doubled file the same set) |
-| SF6 | Loans that mature in 2027 | carried to December; stopped at maturity | stopped at maturity | the policy's performing definition and the term on the register |
-| SF7 | Loans refinanced inside the bank | a new loan; the old loan continued | the old loan continued under its new number | the register's former number column |
-| SF8 | The range | a sampling interval; the spread of defensible forms | the spread of defensible forms, never under 3 per cent each side | the answer blocks state the range's basis; same call |
-| SF9 | The balance a default counts at | the balance owed on 31 December 2026; the scheduled balance in the month of default; the balance the ledger holds at default | the balance owed on 31 December 2026 | the policy's rate definition (each defaulting loan counted at the balance it owed on the balance date), quoted; not the same call: at the scheduled balance in the month of default Online personal reads 3.241 against 3.436 and stays, at the ledger's balance at default 3.440 and moves (asserted in checks.py: the sentence is in the policy as shipped) |
-| SF10 | The base model step 1 reads its expected defaults from | the bank-wide hazard with the business borrowers' dollar term; the same without it | with it (the bank-wide model) | same call: without it every step 1 form sits inside the bands, asserted in checks.py on the cut pack |
-| SF11 | The dollar fit's window: its start, and the months of the index's move it reads | the whole record from 2019 on the published index, from 2020, from 2021; any window from 4 to 8 months back to 16 to 24 | the whole record on the index as published, the window (6, 18) | the admission rule (non-nested, as many parameters: a window more than 1.92 below the best is refused): (5, 18), (6, 18), (6, 17), (4, 18), (5, 19) admitted, all inside the bands; refused nearest the rule (4, 19) at 1.99 below (Trade 3.565, Agri 3.008), (4, 20) 2.03, (5, 17) 2.07, (5, 20) 2.14, (6, 19) 2.51 (Trade 3.793, Agri 3.280), each the same set; the published index is level through 2016 to 2018 at January 2019's value, so every start files the golden set inside the bands |
-| SF12 | The Northern excess's form in 2027 | exponential decay by likelihood or by weighted least squares on logged means, from peaks at months 17 to 30; its log hazard ratio decaying; to a free floor; to a fixed floor of 0.30; the hazard ratio decaying to nothing; last year's straight line, by month or by quarter; a flat hold of 2026's level, the last six or the last three months | the decay by weighted least squares on the logged three-month means from month 18 | the admission rule: 36 tail forms admitted (3.031 to 3.193 against the line 3.617, same call); refused: a free floor (likelihood ratio over none 0.00 to 2.39, under 3.84), a fixed floor of 0.30 (3.698 to 3.807; the record's own floor 0.00 to 0.17 is never admitted, the 0.30 floor against the free fit 25.0 from month 17 to 4.0 from 26, its back-test 2.97 to 5.61 standard errors off from peaks 17 to 25), the log hazard ratio from peaks 17 to 22 (1.92 to 7.19 below the decay, 3.240 to 3.358, same call), the ratio decaying to nothing (its 2027 ratio under one, 2.019 to 2.596), last year's lines (back-test 7.62 and 7.81 off), the holds (back-test 6.71 to 17.96 off; 2026's slope minus 0.0198 a month, p 0.021) |
-| SF13 | The young books' age curve | the bank's curve on a one-, two-, three-, four- or six-month grid; over every book or the consumer books; each young book's own age tilt (log-linear, log-age or quadratic, extrapolated or capped at its oldest loan), its own observed over expected by twelve- or six-month age band held, its own power on the curve with or without its own level | the bank's curve on the three-month grid | the admission rule: the two-, four- and six-month grids refused against the monthly grid that nests them (p 2.7e-17, 1.7e-35, 2.4e-95), three months admitted (p 0.107), one and three months inside the bands; each own form refused against the curve with the book's own level at 5 per cent (Online personal p 0.56 to 0.90, figures 3.562 to 3.792, all over its line; Green p 0.08 to 0.63, figures 2.659 to 4.837, the top the quadratic extrapolated to ages no Green loan has reached, capped 3.363) |
-| SF14 | Importer and exporter in the 2022 check | each borrower's own net share; a share bin's mean | each borrower's own share over the last four quarters of its summary, defaults per loan-month at risk | the blocks state the grain; the check rules between routes and carries no criterion |
+| SF1 | 2027 default rate | the 2026 performing book's share defaulting in 2027; an annual hazard on new lending; the 2026 realized rate | the performing book's share | the framework's PD27 sentence and the prompt's "performing loans that default during 2027" |
+| SF2 | loss given default | at market value at the balance date; at the appraised value; a downturn value | market value at the balance date less sale costs plus workout, balance-weighted | the framework's LGD sentence and the prompt's "at today's market value" |
+| SF3 | long-run default rate | pooled over loan-years; mean of annual rates; a recent window | pooled 1990-2026 | the framework's definition |
+| SF4 | asset correlation | one-factor asset correlation; default correlation; a regulatory value | the book's own one-factor asset correlation from its record | the framework's capital section |
+| SF5 | credit capital | LGD x (conditional rate at 99.9 per cent less long-run rate); with a maturity adjustment; at 99.5 per cent | LGD x (99.9 per cent conditional rate less long-run rate), no maturity term | the framework's capital formula |
+| SF6 | office market move | at market value; the appraisal index's move; national | the local market at market value, 2022Q4 to 2026Q4 | the prompt's "in market value since the end of 2022" |
+| SF7 | net margin | per dollar of balance after funding, operating and other-risk charges; gross yield | the budget's net margin | `budget_2027_net_margins.xlsx` and the framework |
+| SF8 | the history window for the trigger rates | 2016-2025; later starts | 2016-2025 | `same call` (core.py's family) |
+| SF9 | how to choose among valid estimators | any; the tightest the record supports | the tightest the record supports | the framework's method sentence |
+| SF10 | severity weighting | per dollar of balance; per loan | per dollar of balance | the framework's LGD sentence |
 
 ## Pinning list
 
 | Constant | Golden value | Home |
 |---|---|---|
-| The staging multiple | 1.5 times the approval rate | allowance_policy.pdf, staging clause |
-| The approval rate per loan | the register's value | loan_register.csv, approval rate column |
-| The 2027 settings | rates, the index and prices at 31 December 2026 | allowance_policy.pdf, settings clause; the prompt |
-| The flood profile's shape | estimated, half-life 5.8 to 6.8 months after the peak | the Northern district's months in loan_month_ledger_2019_2026.csv, spread of step 1's forms |
-| The Eastern flood's scale on the Northern profile | estimated (0.621 on the golden's form) | loan_month_ledger_2019_2026.csv months 0 to 10 since February 2026, spread of step 1's forms |
-| The window of the dollar's effect | estimated; admitted (5, 18), (6, 18), (6, 17), (4, 18), (5, 19) | the likelihood test on loan_month_ledger_2019_2026.csv and the index (.csv), spread of step 2's forms |
-| The exchange-rate response | 8.9 per unit of share times log move (fitted 8.894) | business account flows (.csv) and the index, spread of step 2's forms |
-| The seasoning curve | estimated on the three-month grid (one month admitted) | loan_month_ledger_2019_2026.csv, spread of step 3's forms |
+| Sale costs | CRE 6, farmland 5 per cent of value | `growth_framework_2027.pdf`, LGD section |
+| Workout cost | 6 per cent of balance | `growth_framework_2027.pdf`, LGD section |
+| Filed LGDs | RES 16, PER 72, VEH 46 per cent | `book_parameters_2027.xlsx`, LGD sheet |
+| Risk-rating PD27 | AGR 1.24, CRE 1.50, RES 0.44 per cent | `book_parameters_2027.xlsx`, PD sheet |
+| Net margins | AGR 0.1770, CRE 0.3083, PER 6.2511, RES 0.3020, VEH 2.0374 per cent | `budget_2027_net_margins.xlsx` |
+| Capital confidence | 99.9 per cent (3.0902) | `growth_framework_2027.pdf`, capital section |
+| Long-run window | 1990-2026 | `growth_framework_2027.pdf`, capital section |
+| Appraisal smoothing a | 0.225 (CRE), 0.215 (farmland) | estimated on the national pair; family spread 0.0397 on CRE's return |
+| Class trigger rates | as core.py's QD and QN | estimated from the 2016-2025 panel; family spread 0.0258 on PER's return |
+| Asset correlations | AGR 2.87, CRE 4.17 per cent | estimated from the default record; family spread 0.0985 on AGR's return |
 
-Variant battery: 84 variants (step 1 forty-eight, step 2 twenty-four, step 3 twelve), each step's figures over its own forms with the other steps at golden, all filing one set; refused by a printed test: 67 Northern tail forms (free floors, fixed floors of 0.30, the log hazard ratio from early peaks, the ratio decaying to nothing, last year's lines, the holds), 17 windows (1.99 to 60.2 below the best, against 1.92), the two-, four- and six-month age grids, and the young books' twenty own forms (p 0.08 to 0.90).
-
-## Leak rulings
-
-- Sweep 4, `credit_risk_policy_CRP-07_allowance.pdf` (months, northern, eastern, district, business, online): harmless. The policy's section 2 has to name its six books and their districts, and its definitions count month ends and term months; it names no flood, profile, exposure share, lag, window or estimator.
-- Sweep 11, `prompt.txt` "weighted": harmless. It is the policy's own staging basis (4.2: the rate and the approval rate weighted by the balances of loans performing at the balance date), a pin on the population and the weight, not a step.
-- Sweep 11, `prompt.txt` shell quota ("which" at 31 per cent of the corpus's prompts): harmless. It is a corpus-level wording quota; the author's voice rewrite may open at the role level.
-- Sweep 13, `metadata.json` covers line for the ledger (business, online, january): harmless. It names the products the servicing extract holds and its window; nothing in it says how the task is done.
+Variant battery: 12 variants per step (step 1: cell and independent class distributions, smoothing, windows, the
+Saerens re-estimate, the two-or-more-trigger correction; step 2: per-sector, start-year and lag-form smoothing
+estimates; step 3: node counts, Laplace, Monte Carlo, fixed mean, logit and cloglog links, beta-binomial, moments net
+of binomial variance), every variant filing one answer (Agriculture).
 
 ## Tried and rejected
 
@@ -291,3 +379,4 @@ Variant battery: 84 variants (step 1 forty-eight, step 2 twenty-four, step 3 twe
 - Agri services' line at 2.477 or 2.598 (calibrations 1.19 and 1.25): the industry-code flag (2.530) landed Agri's call at the first and sat at 0.97 of the line at the second; 1.27 puts the line at 2.643, the flag at 0.96.
 - A fixed floor of 0.30 on the Northern excess admitted from late peaks (judge pass 4's rival): from peaks 26 to 30 the record does not reject it against the free fit (2.4 to 4.0) and its back-test passes, but the record's own free floor there is 0.14 to 0.17 and never admitted over none (0.84 to 2.39, under 3.84); a constant the record does not estimate stays refused, and it files 3.698 to 3.807 against the line 3.617.
 - Architecture 2 (the flood profile, the dollar through each borrower's trade, seasoning of the young books, a staging set): platform run 1 filed the golden's set; it transported the flood on sight (R134), and its fitted routes on the business and young books missed their bands but on the golden's side of every line (R135, R136). Lines priced against naive shortcuts do not hold against a run whose fitted route lands between the shortcut and the golden; architecture 3 is a new draw.
+- Architecture 3 (2026-12-11): pick one of five books on 2027 return per dollar of one-in-a-thousand-year credit capital, three independent hard steps (prior shift on the consumer trigger panel, appraisal smoothing identified on the national pair, binomial-mixture asset correlations), chosen because v1 and v2 lost on structural models a run builds on sight (R119, R120, R134 to R136) and every step here is an estimator choice whose standard route passes its own check.

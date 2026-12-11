@@ -1,7 +1,0 @@
-book_code,book,default_rate_2027_pct,range_low_pct,range_high_pct,approval_rate_pct,line_pct,decision
-ED,Eastern district,5.28,4.81,5.79,2.76,4.14,move to lifetime
-ND,Northern district,3.11,2.99,3.23,2.41,3.62,stay on 12-month
-TB,Trade business,3.82,3.46,4.08,3.14,4.71,stay on 12-month
-AS,Agri services,3.32,2.88,3.65,1.76,2.64,move to lifetime
-GR,Green,3.34,3.24,3.44,2.83,4.25,stay on 12-month
-OP,Online personal,3.67,3.56,3.78,2.29,3.44,move to lifetime

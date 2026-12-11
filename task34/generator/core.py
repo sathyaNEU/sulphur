@@ -1,41 +1,50 @@
 #!/usr/bin/env python3
-"""task34 architecture 2: which of six lending books move to lifetime measurement at 31 December 2026.
+"""task34 architecture 3: which ONE of a credit union's five lending books gets the 2027 growth allowance.
 
-The world (Kowhai Mutual Bank, invented, New Zealand, NZD): six lending books, each loan's monthly default and payout
-simulated January 2019 to December 2026 and its 2027 hazard known. The allowance policy files the test (a book moves
-to lifetime measurement where its 2027 twelve-month default rate, balance-weighted over the loans performing at the
-balance date, exceeds one and a half times the balance-weighted default rate its loans were approved at, the approval
-rate filed per loan). The decision's quantity is each book's 2027 default rate; three independent steps estimate it,
-each on its own books and its own records:
+The world (an invented Canadian prairie credit union, CAD, balance date 31 December 2026): five lending books
+(residential mortgages RES, personal loans PER, commercial real estate CRE, agriculture AGR, vehicle and equipment VEH).
+The growth framework files the rule: the allowance goes to the one book whose loans performing at the balance date earn
+the most in 2027 after expected credit losses per dollar of the capital they need,
 
-  step 1 (hard, S1, when): the two district books. A flood struck the Northern district in January 2023 and the
-         Eastern district in February 2026. The excess default rate after a flood builds for about sixteen months and
-         then fades; the Northern district's record shows the whole profile, the Eastern district's only its first
-         eleven months. Golden: the profile read on the Northern flood by months since the event, scaled on the
-         Eastern flood's eleven months, carried through 2027. One notch short: the event fitted as a level shift
-         from the event month held at its latest level (the reporting-date setting held flat).
-  step 2 (hard, S2, who): the two business books. Exporters' default rate rises after the dollar appreciates and
-         importers' falls, each by its own share of foreign-currency trade, which only the business transaction
-         accounts record. The response is multiplicative, so with exporters and importers in one book the book-level
-         response is convex and averages to nothing in a linear fit. Golden: each borrower's net foreign-currency
-         share rebuilt from the account flows and the response fitted on it, carried to 2027 at the reporting-date
-         exchange rate. One notch short: a book-level linear sensitivity to the exchange rate.
-  step 3 (demanding): the two young consumer books, read at the ages their loans reach in 2027 on the bank's
-         seasoning curve. A loan cannot reach 90 days past due before its fourth month, so a book still growing has
-         its 2026 record weighted to months that carry little risk; Online personal's lending rose through 2025 and
-         settled lower in 2026, so its 2027 book is older than its 2026 book. Short route: the book's own 2026
-         default rate, which keeps Online personal under its line.
+    RAROC_b = (m_b - PD27_b * LGD_b) / (LGD_b * u_b),
 
-The admission rule every step uses (the business words "as close to what 2027 will bring as the record honestly
-supports"): where two forms nest, the fuller is admitted only when its added parameters raise the log-likelihood by
-more than the 5 per cent chi-square (1.92 for one parameter); where they do not nest and carry as many parameters,
-a form more than 1.92 below the best is refused; a form of the Northern district's fading excess is refused where,
-fitted on the record to December 2025, it misses 2026's observed defaults by more than the 1 per cent two-sided test
-(2.58 standard errors). So the record chooses the dollar's window, the age grid, whether a young book has a curve of
-its own, whether the Northern excess fades to a floor, and the tail's shape.
+m_b the budgeted net margin (filed), PD27_b the share of the book's performing loans that default in 2027, LGD_b the
+loss per dollar on default (market value at the balance date less the filed sale costs, plus the filed workout cost;
+filed outright for RES, PER and VEH), and u_b the worst-year-in-a-thousand default rate on a large pool of such loans
+less the long-run rate, on the book's long-run default rate (its pooled 1990-2026 record, filed definition) and the
+book's own asset correlation in the one-factor convention. Three independent steps, each on its own records:
+
+  step 1 (hard, S1, against): each book's 2027 default rate from the December early-warning trigger panel
+         (2016-2026). The share of performing loans heading for default moves; what a trigger looks like among loans
+         that default, and among loans that do not, does not. Personal loans' distress share jumped after an
+         employer's September 2026 closure; the vehicle book's fell as its 2022-2023 dealer vintages ran off. The
+         chance of default given a trigger pattern therefore moves with the share. Golden: the 2026 share per book by
+         maximum likelihood on the 2026 trigger patterns with each class's trigger rates read off the labelled
+         history. Strongest careful route: a loan-level logit per book on the triggers fitted 2016-2025, its
+         out-of-time check on the 2025 snapshot passing, applied to the 2026 snapshot.
+  step 2 (hard, S2, what): severity at market value for the CRE and agricultural books. The credit union's
+         collateral indices are appraisal-based, each quarter's value a partial move toward the market
+         (log V_t = a log P_t + (1 - a) log V_{t-1}); the local office market fell through 2023-2026, accelerating,
+         and local farmland fell through 2025-2026 after its run-up. The index's own autocorrelation cannot tell
+         smoothing from momentum (an AR(2) with exchangeable roots), so the textbook reverse filter that takes the
+         index's first-order autocorrelation as the smoothing over-corrects. Golden: a identified on the national
+         (provincial for farmland) appraisal-based and transaction-based pair, applied to the local index.
+  step 3 (hard, S3, unit): each book's asset correlation from its annual default record 1990-2026 (loans performing
+         at 1 January, defaults in the year), net of binomial sampling noise. The small books' records are small in
+         their early years, so the raw dispersion of the annual rates is mostly counting noise. Golden: the
+         one-factor binomial-mixture maximum likelihood (probit-normal, Gauss-Hermite). Strongest careful route: the
+         Vasicek distribution fitted to the observed annual rates, which fits well and reads the noise as
+         correlation.
+
+The admission rule every step uses (the business words "as tight as the record can honestly support"): an estimator
+that throws away information the record holds is refused where its sampling spread on the world's own design is
+more than a third above the golden's (printed), and where the 2026 two-or-more-trigger share refutes it; a form
+that nests the golden's is admitted only when its added parameters raise the log-likelihood by more than 1.92 (the 5
+per cent chi-square for one parameter).
 
 Arithmetic on the architect's world; nothing here reads a prompt or solves a task.
 """
+import math
 import os
 import sys
 
@@ -44,1122 +53,1150 @@ import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".claude", "skills", "stumping"))
 import corelib  # noqa: E402
 
-SEED = 3434
-T_OBS = 96              # January 2019 (t=0) to December 2026 (t=95)
-T_ALL = 108             # and 2027 (t=96 to 107)
-TERM = 60               # every loan is written over five years
-PAYOUT = 0.011          # early payout, a month
-GRADE_P = (0.45, 0.40, 0.15)
-GRADE_M = (0.60, 1.00, 2.20)
-THRESH = 1.5            # the policy's test: 2027 rate over the approval rate
-BOOKS = ("east", "north", "trade", "agri", "green", "online")
-TITLE = {"east": "Eastern district", "north": "Northern district", "trade": "Trade business",
-         "agri": "Agri services", "green": "Green", "online": "Online personal"}
-# per book: loans on book at January 2019, new loans a month, first month written, base monthly hazard, region event;
-# the Northern district's branch network is three times the Eastern's (its main-stream block plus a second block of
-# loans on its own stream, seed plus 81); the two business books each carry a second block half their main-stream size
-# (seed plus 83 for Trade business, plus 82 for Agri services); Online personal's loans are wholly on their own stream
-# (seed plus 71)
-DIALS = {
-    "east":   dict(n0=11000, inflow=270, start=0,  base=0.00160, event=85, amp=2.2, sc=1.88),
-    "north":  dict(n0=11500, inflow=280, start=0,  base=0.00195, event=48, amp=3.3, sc=1.36,
-                   extra=(81, 23000, 560)),
-    "trade":  dict(n0=7600,  inflow=180, start=0,  base=0.00205, emean=0.0, esd=0.62, sc=1.66,
-                   extra=(83, 3800, 90)),
-    "agri":   dict(n0=7200,  inflow=170, start=0,  base=0.00150, emean=0.20, esd=0.70, sc=1.27,
-                   extra=(82, 3600, 85)),
-    "green":  dict(n0=0,     inflow=520, start=80, base=0.00220, sc=1.41),
-    # Online personal: new lending rose from 500 to 2,000 a month through 2025 and settled at 1,100 a month in 2026
-    "online": dict(n0=0,     inflow=(500, 2000, 1100), start=72, base=0.00235, sc=1.06, own=71),
-}
-FX_C = 9.0              # a full exporter's hazard rises exp(9 x the 12-month log appreciation, lagged six months)
-LAG = (6, 18)           # the response reads the exchange rate's move from 18 to 6 months back
-PEAK, HALF, SPIKE = 18.0, 7.0, 0.5   # the flood profile: a spike at half the wave's height, the wave's peak at 18, halving every seven months
-ADMIT = 1.92            # the admission rule: half the 5 per cent chi-square on one degree of freedom
-BACKTEST_Z = 2.58       # the Northern tail's one-year back-test: the 1 per cent two-sided test
+SEED = 2731
+BOOKS = ("AGR", "CRE", "PER", "RES", "VEH")
+TITLE = {"AGR": "Agriculture", "CRE": "Commercial real estate", "PER": "Personal loans",
+         "RES": "Residential mortgages", "VEH": "Vehicle and equipment"}
+Z999 = 3.090232306167813
+
+# ---------------------------------------------------------------------------------------------------- numerics
+_erfc = np.vectorize(math.erfc)
 
 
-SEASON = dict(early=0.10, c0=0.55, c1=0.95, pk=16.0, delay=3)
+def Phi(x):
+    return 0.5 * _erfc(-np.asarray(x, float) / math.sqrt(2.0))
 
 
-def season(a):
-    """The bank's seasoning curve: a loan cannot reach 90 days past due before its fourth month (first-payment
-    write-offs apart, at a tenth of the base), then its hazard rises to a peak about sixteen months later and
-    settles."""
-    a = np.asarray(a, float)
-    s = SEASON
-    x = np.clip(a - s["delay"], 0, None) / s["pk"]
-    return np.where(a < s["delay"], s["early"], s["c0"] + s["c1"] * x * np.exp(1.0 - x))
+def Phinv(p):
+    p = np.atleast_1d(np.asarray(p, float))
+    a = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02, 1.383577518672690e+02,
+         -3.066479806614716e+01, 2.506628277459239e+00]
+    b = [-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02, 6.680131188771972e+01,
+         -1.328068155288572e+01]
+    c = [-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e+00, -2.549732539343734e+00,
+         4.374664141464968e+00, 2.938163982698783e+00]
+    d = [7.784695709041462e-03, 3.224671290700398e-01, 2.445134137142996e+00, 3.754408661907416e+00]
+    out = np.empty_like(p)
+    lo, hi = p < 0.02425, p > 1 - 0.02425
+    mid = ~(lo | hi)
+    q = np.sqrt(-2 * np.log(p[lo]))
+    out[lo] = (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)
+    q = np.sqrt(-2 * np.log(1 - p[hi]))
+    out[hi] = -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)
+    q = p[mid] - 0.5
+    r = q * q
+    out[mid] = (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q / (((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1)
+    return out
 
 
-def inflow_path(d):
-    """New loans a month from the book's first month: a constant, or (first, peak, settled) for a book whose lending
-    rose evenly over its first twelve months and then settled."""
-    n = T_OBS - d["start"]
-    v = d["inflow"]
-    if not isinstance(v, tuple):
-        return v
-    a, b, c = v
-    return np.array([a + (b - a) * i / 11.0 if i < 12 else c for i in range(n)])
+def gh(nodes):
+    x, w = np.polynomial.hermite_e.hermegauss(nodes)
+    return x, w / w.sum()
 
 
-def cal(t):
-    """Calendar conditions: the 2023 to 2024 rate rises lift every hazard; 2025 on at 1.05, held into 2027."""
-    t = np.asarray(t)
-    y = 2019 + t // 12
-    return np.where(y <= 2022, 1.0, np.where(y <= 2024, 1.18, 1.05))
+def sigmoid(x):
+    return 1.0 / (1.0 + np.exp(-x))
 
 
-def flood(m):
-    """The excess after a flood: a short spike of disruption (peaking about two and a half months in) and a larger
-    wave of financial distress that builds from month six to its peak and then halves every HALF months."""
-    m = np.asarray(m, float)
-    mm = np.clip(m, 0, None)
-    spike = (mm / 2.5) * np.exp(1.0 - mm / 2.5)
-    wave = np.where(mm < 6, 0.0, np.where(mm <= PEAK, ((mm - 6.0) / (PEAK - 6.0)) ** 2,
-                                           np.exp(-np.log(2) * (mm - PEAK) / HALF)))
-    return np.where(m < 0, 0.0, SPIKE * spike + wave)
+# ============================================================================================ step 1: the triggers
+TRIG = ("dishonoured payment", "over limit", "delinquent elsewhere on the bureau", "payment deferral request")
+PATTERNS = np.array([[(j >> k) & 1 for k in range(4)] for j in range(16)], float)
+# P(trigger at the December snapshot | the loan defaults in the next twelve months), and | it does not; stable in time
+QD = {"PER": (0.46, 0.36, 0.44, 0.30), "VEH": (0.41, 0.22, 0.43, 0.34), "RES": (0.36, 0.17, 0.41, 0.37),
+      "CRE": (0.31, 0.36, 0.26, 0.22), "AGR": (0.29, 0.41, 0.23, 0.27)}
+QN = {"PER": (0.031, 0.052, 0.026, 0.013), "VEH": (0.023, 0.021, 0.021, 0.011), "RES": (0.006, 0.011, 0.008, 0.004),
+      "CRE": (0.016, 0.031, 0.011, 0.009), "AGR": (0.021, 0.046, 0.013, 0.011)}
+SNAP = list(range(2016, 2027))           # December snapshots; 2016-2025 carry their next-year outcome
+NLOANS = {"PER": 9400, "VEH": 7600, "RES": 6300, "CRE": 640, "AGR": 860}
+PANEL = ("PER", "VEH")                    # the consumer early-warning panel; the other books carry risk-rating PDs
+GROW = {"PER": 0.025, "VEH": 0.03, "RES": 0.02, "CRE": 0.04, "AGR": 0.035}
+PI_BASE = {"PER": 0.0265, "VEH": 0.0248, "RES": 0.0042, "CRE": 0.0145, "AGR": 0.0122}
+PI_2026 = {"PER": 0.0715, "VEH": 0.0128, "RES": 0.0044, "CRE": 0.0150, "AGR": 0.0124}
 
 
-FX_SEED = SEED + 61     # the index's month-to-month movement: its own stream, never the main one
-FX_LEVEL = 71.0         # the published index's points at the path's 1.00
-FX_AR, FX_SD = 0.55, 0.0032
+def pattern_probs(q):
+    q = np.asarray(q, float)
+    return np.prod(np.where(PATTERNS > 0, q, 1 - q), axis=1)
 
 
-def fx_points():
-    """The trade-weighted index as published, index points, monthly January 2019 to December 2026: the path below
-    times the month-to-month movement every published monthly average carries (an AR(1) in logs, coefficient 0.55,
-    innovation sd 0.0032, on its own stream), at two decimals. The pack publishes these 96 values as they are."""
-    rng = np.random.default_rng(FX_SEED)
-    wig = np.zeros(T_OBS)
-    x = 0.0
-    for t in range(T_OBS):
-        x = FX_AR * x + rng.normal(0, FX_SD)
-        wig[t] = x
-    raw = FX_LEVEL * fx_trend()[:T_OBS] * np.exp(wig)
-    return np.array([float("%.2f" % v) for v in raw])
-
-
-def fx_path():
-    """The index as core.py reads it: the published points over 71, January 2019 to December 2026, held at December
-    2026 through 2027 (the policy's 2027 setting). The world's hazards and every estimator read this one array."""
-    pts = fx_points()
-    return np.concatenate([pts, np.full(T_ALL - T_OBS, pts[-1])]) / FX_LEVEL
-
-
-def fx_trend():
-    """The index's path under the monthly movement, January 2019 to December 2027 (held from December 2026)."""
-    x = np.ones(T_ALL)
-    for t in range(T_ALL):
-        if t < 24:
-            v = 1.0
-        elif t < 36:
-            v = 1.0 - 0.10 * (t - 23) / 12.0          # 2021: the dollar falls ten per cent
-        elif t < 48:
-            v = 0.90
-        elif t < 60:
-            v = 0.90 + 0.07 * (t - 47) / 12.0         # 2023: it recovers seven points
-        elif t < 86:
-            v = 0.97
-        elif t < 93:
-            v = 0.97 + 0.16 * (t - 85) / 7.0          # March to September 2026: up sixteen points
-        else:
-            v = 1.13
-        x[t] = v
-    return x
-
-
-FX = fx_path()
-
-
-def fx_delta(t, lag=LAG, form="log"):
-    t = np.asarray(t)
-    a = FX[np.clip(t - lag[0], 0, T_ALL - 1)]
-    b = FX[np.clip(t - lag[1], 0, T_ALL - 1)]
-    return np.log(a / b) if form == "log" else a / b - 1.0
-
-
-# ---------------------------------------------------------------- the world
-
-def _draw(rng, b, n0, inflow, start):
-    inflow = inflow_path(dict(DIALS[b], inflow=inflow, start=start))
-    """One block of a book's loans and their monthly draws, in the main stream's order (origination, grade, amount,
-    the business borrowers' shares and industry code, the default and payout uniforms, the shares as the flows read
-    them)."""
-    d = DIALS[b]
-    o0 = -rng.integers(0, TERM - 1, n0)
-    on = np.repeat(np.arange(start, T_OBS), rng.poisson(inflow, T_OBS - start))
-    o = np.concatenate([o0, on]).astype(int)
-    n = len(o)
-    grade = rng.choice(3, n, p=GRADE_P)
-    amount = np.round(np.exp(rng.normal(np.log(26000 if b in ("trade", "agri") else 17000), 0.45, n)), -2)
-    e = np.zeros(n)
-    ind = np.zeros(n, int)
-    if "emean" in d:
-        e = np.clip(rng.normal(d["emean"], d["esd"], n), -1.0, 1.0)
-        # the register's industry code: exporter-leaning (1), importer-leaning (2) or other (0); it follows the
-        # sign of the borrower's own foreign-currency share only loosely
-        lean = np.where(e > 0.25, 1, np.where(e < -0.25, 2, 0))
-        agree = rng.random(n) < 0.55
-        ind = np.where(agree, lean, rng.choice(3, n))
-    ud = rng.random((n, T_ALL))
-    up = rng.random((n, T_ALL))
-    e12 = np.clip(e + rng.normal(0, 0.09, n), -1, 1) if "emean" in d else e
-    e24 = np.clip(e + rng.normal(0, 0.065, n), -1, 1) if "emean" in d else e
-    return dict(o=o, grade=grade, amount=amount, e=e, ind=ind, ud=ud, up=up, e_obs12=e12, e_obs24=e24)
-
-
-def build_world(seed=SEED):
-    """Every book's loans on the main stream in BOOKS order, except a book with "own" (its loans wholly on its own
-    stream, seed plus that offset) and a book with "extra" (a second block of loans on its own stream, appended)."""
-    rng = np.random.default_rng(seed)
+def world_triggers(rng):
+    """Per book and snapshot: loans, the 16 trigger-pattern counts among loans that default within twelve months
+    and among those that do not (history), and for 2026 the pattern counts only (the outcome is the forward truth)."""
     W = {}
     for b in BOOKS:
-        d = DIALS[b]
-        if "own" in d:
-            B = _draw(np.random.default_rng(seed + d["own"]), b, d["n0"], d["inflow"], d["start"])
-        else:
-            B = _draw(rng, b, d["n0"], d["inflow"], d["start"])
-        if "extra" in d:
-            off, xn0, xin = d["extra"]
-            X = _draw(np.random.default_rng(seed + off), b, xn0, xin, d["start"])
-            B = {k: np.concatenate([B[k], X[k]]) for k in B}
-        o, grade, amount, e, ind, ud, up = (B[k] for k in ("o", "grade", "amount", "e", "ind", "ud", "up"))
-        n = len(o)
-        t = np.arange(T_ALL)[None, :]
-        age = t - o[:, None]
-        live = (age >= 0) & (age < TERM)
-        h = d["base"] * np.array(GRADE_M)[grade][:, None] * season(np.clip(age, 0, None)) * cal(t)
-        if "event" in d:
-            h = h * (1.0 + d["amp"] * flood(t - d["event"]))
-        if "emean" in d:
-            h = h * np.exp(FX_C * e[:, None] * fx_delta(t))
-        h = np.where(live, np.minimum(h, 0.5), 0.0)
-        dflt = live & (ud < h) & (t < T_OBS)
-        pay = live & ~dflt & (up < PAYOUT) & (t < T_OBS)
-        ev = dflt | pay
-        first = np.where(ev.any(1), ev.argmax(1), 10 ** 6)
-        mature = o + TERM
-        exit_t = np.minimum(first, mature)
-        defaulted = (first < mature) & dflt[np.arange(n), np.minimum(first, T_ALL - 1)]
-        at_risk = live & (t < np.minimum(exit_t, T_OBS)[:, None] + 1) & (t <= np.minimum(exit_t, T_OBS - 1)[:, None])
-        # performing at the balance date: written by December 2026 and still on book after it
-        perf = (o <= T_OBS - 1) & (exit_t > T_OBS - 1) & (o + TERM > T_OBS)
-        a95 = T_OBS - 1 - o
-        rate = 0.089
-        bal = amount * ((1 + rate / 12) ** TERM - (1 + rate / 12) ** np.clip(a95 + 1, 0, TERM)) / ((1 + rate / 12) ** TERM - 1)
-        # the approval rate on the register: the scorecard's twelve-month rate at approval, base conditions
-        a12 = np.arange(12)
-        hp = d["base"] * np.array(GRADE_M)[grade][:, None] * season(a12)[None, :]
-        p_app = np.round(d["sc"] * (1.0 - np.prod(1.0 - hp, axis=1)), 4)
-        # truth: each performing loan's 2027 default chance, payout competing, maturity ending it
-        h27 = h[:, T_OBS:]
-        W[b] = dict(o=o, n=n, grade=grade, amount=amount, e=e, ind=ind, h27=h27.copy(), dflt=dflt[:, :T_OBS].copy(),
-                    exit_t=exit_t, defaulted=defaulted, at_risk=at_risk[:, :T_OBS].copy(), perf=perf,
-                    bal=np.where(perf, bal, 0.0), p_app=p_app, e_obs12=B["e_obs12"], e_obs24=B["e_obs24"])
-        del h, ud, up, pay, ev, live, age, B
+        rows = []
+        for i, y in enumerate(SNAP):
+            n = int(round(NLOANS[b] * (1 + GROW[b]) ** (i - 10)))
+            pi = PI_2026[b] if y == 2026 else PI_BASE[b] * math.exp(0.06 * rng.standard_normal())
+            nd = rng.binomial(n, pi)
+            cd = rng.multinomial(nd, pattern_probs(QD[b]))
+            cn = rng.multinomial(n - nd, pattern_probs(QN[b]))
+            rows.append({"year": y, "n": n, "nd": int(nd), "cd": cd, "cn": cn})
+        W[b] = rows
     return W
 
 
-def incidence(h27, q):
-    """Twelve-month default chance from monthly hazards with a competing payout rate."""
-    s = np.ones(h27.shape[0])
-    p = np.zeros(h27.shape[0])
-    for k in range(h27.shape[1]):
-        p += s * h27[:, k]
-        s *= np.clip(1.0 - h27[:, k] - q * (h27[:, k] > 0), 0, 1)
-    return p
-
-
-def book_rate(W, b, h27, q=PAYOUT):
-    w = W[b]
-    pf = w["perf"]
-    return 100.0 * float(np.sum(w["bal"][pf] * incidence(h27[pf], q)) / np.sum(w["bal"][pf]))
-
-
-def line_of(W, b):
-    w = W[b]
-    pf = w["perf"]
-    return 100.0 * THRESH * float(np.sum(w["bal"][pf] * w["p_app"][pf]) / np.sum(w["bal"][pf]))
-
-
-# ---------------------------------------------------------------- the estimators (on what the files hold)
-
-def panel(W, ekey="e_obs12"):
-    """Loan-month cells: book, grade, age (months), calendar month, exposure bin; exposure, defaults, mean shares."""
-    parts = []
-    for bi, b in enumerate(BOOKS):
-        w = W[b]
-        ii, tt = np.nonzero(w["at_risk"])
-        a = tt - w["o"][ii]
-        y = w["dflt"][ii, tt].astype(float)
-        e12, e24 = w["e_obs12"][ii], w["e_obs24"][ii]
-        eb = np.round(w[ekey][ii] * 10).astype(int) + 10
-        key = ((w["grade"][ii] * TERM + a) * T_OBS + tt) * 21 + eb
-        uq, inv = np.unique(key, return_inverse=True)
-        n = np.bincount(inv).astype(float)
-        parts.append(dict(book=np.full(len(uq), bi), grade=uq // (21 * T_OBS * TERM), age=(uq // (21 * T_OBS)) % TERM,
-                          t=(uq // 21) % T_OBS, eb=uq % 21, n=n, y=np.bincount(inv, weights=y),
-                          e12=np.bincount(inv, weights=e12) / n, e24=np.bincount(inv, weights=e24) / n))
-    return {k: np.concatenate([p[k] for p in parts]) for k in parts[0]}
-
-
-def payout_rate(W):
-    n = d = 0.0
-    for b in BOOKS:
-        w = W[b]
-        ar = w["at_risk"][:, :T_OBS]
-        n += ar.sum()
-        pay = (w["exit_t"] < T_OBS) & ~w["defaulted"] & (w["exit_t"] < w["o"] + TERM)
-        d += pay.sum()
-    return d / n
-
-
-def poisson_fit(X, y, off, iters=30):
+def logit_fit(X, y1, y0, iters=40, ridge=1e-6):
+    """Grouped logistic regression by Newton-Raphson: rows X, successes y1, failures y0."""
     beta = np.zeros(X.shape[1])
-    beta[0] = np.log(max(y.sum(), 1) / np.exp(off).sum())
+    n = y1 + y0
     for _ in range(iters):
-        eta = X @ beta + off
-        mu = np.exp(eta)
-        z = eta - off + (y - mu) / mu
-        XtW = X.T * mu
-        new = np.linalg.solve(XtW @ X + 1e-8 * np.eye(X.shape[1]), XtW @ z)
-        if np.max(np.abs(new - beta)) < 1e-9:
-            beta = new
+        p = sigmoid(X @ beta)
+        g = X.T @ (y1 - n * p) - ridge * beta
+        H = (X * (n * p * (1 - p))[:, None]).T @ X + ridge * np.eye(X.shape[1])
+        step = np.linalg.solve(H, g)
+        beta += step
+        if np.abs(step).max() < 1e-10:
             break
-        beta = new
     return beta
 
 
-def aggregate(keys, y, n, x=None):
-    """Sum defaults and exposure over unique key rows (x averaged by exposure)."""
-    k = np.stack(keys, 1)
-    uq, inv = np.unique(k, axis=0, return_inverse=True)
-    inv = inv.ravel()
-    ns = np.bincount(inv, weights=n)
-    s = np.bincount(inv, weights=y)
-    xs = None if x is None else np.bincount(inv, weights=x * n) / ns
-    return uq, ns, s, xs
+def hist_counts(rows, years):
+    cd = sum(r["cd"] for r in rows if r["year"] in years)
+    cn = sum(r["cn"] for r in rows if r["year"] in years)
+    return cd, cn
 
 
-class Model:
-    """A Poisson hazard on loan-month cells: book, grade, age bin, calendar year; optional exchange-rate terms."""
+def s1_logit(rows, years=range(2016, 2026), inter=False):
+    """The careful run's model: a per-book logit on the four triggers (and their pairwise interactions when asked),
+    fitted on the labelled snapshots, applied to the 2026 patterns."""
+    cd, cn = hist_counts(rows, years)
+    X = np.column_stack([np.ones(16), PATTERNS])
+    if inter:
+        X = np.column_stack([X] + [PATTERNS[:, i] * PATTERNS[:, j] for i in range(4) for j in range(i + 1, 4)])
+    beta = logit_fit(X, cd.astype(float), cn.astype(float))
+    p = sigmoid(X @ beta)
+    return p
 
-    def __init__(self, P, mask, bin_w=3, fx=None, lag=LAG, form="log", ecol="e12", years=True):
-        self.bin_w, self.fx, self.lag, self.form, self.ecol, self.years = bin_w, fx, lag, form, ecol, years
-        ab = np.minimum(P["age"][mask] // bin_w, (TERM - 1) // bin_w)
-        yr = P["t"][mask] // 12
-        bk = P["book"][mask]
-        gr = P["grade"][mask]
-        y = P["y"][mask]
-        nn = P["n"][mask]
-        xfx = None
-        if fx == "borrower":
-            xfx = P[ecol][mask] * fx_delta(P["t"][mask], lag, form)
-            keys = [bk, gr, ab, yr, P["t"][mask], P["eb"][mask]]
-        elif fx == "book":
-            xfx = fx_delta(P["t"][mask], lag, form)
-            keys = [bk, gr, ab, yr, P["t"][mask]]
+
+def s1_apply(rows, ppat):
+    r = rows[-1]
+    c26 = r["cd"] + r["cn"]
+    return float((c26 * ppat).sum() / c26.sum())
+
+
+def s1_em(c26, fD, fN, iters=500):
+    pi = 0.05
+    for _ in range(iters):
+        num = pi * fD
+        post = num / (num + (1 - pi) * fN)
+        new = float((c26 * post).sum() / c26.sum())
+        if abs(new - pi) < 1e-12:
+            break
+        pi = new
+    return pi
+
+
+def s1_golden(rows, years=range(2016, 2026), form="ci", smooth=0.5):
+    """Class-conditional trigger rates from the labelled history; the 2026 share by EM on the 2026 patterns."""
+    cd, cn = hist_counts(rows, years)
+    c26 = rows[-1]["cd"] + rows[-1]["cn"]
+    if form == "ci":
+        qd = (PATTERNS * cd[:, None]).sum(0) / cd.sum()
+        qn = (PATTERNS * cn[:, None]).sum(0) / cn.sum()
+        return s1_em(c26, pattern_probs(qd), pattern_probs(qn))
+    if form == "cells":
+        fD = (cd + smooth) / (cd.sum() + 16 * smooth)
+        fN = (cn + smooth) / (cn.sum() + 16 * smooth)
+        return s1_em(c26, fD, fN)
+    raise ValueError(form)
+
+
+def s1_saerens(rows, inter=False, years=range(2016, 2026)):
+    """The logit's posteriors re-weighted to the new share and iterated (prior-shift EM on the classifier)."""
+    p = s1_logit(rows, years, inter)
+    cd, cn = hist_counts(rows, years)
+    pi0 = cd.sum() / (cd.sum() + cn.sum())
+    c26 = rows[-1]["cd"] + rows[-1]["cn"]
+    pi = pi0
+    for _ in range(500):
+        w1, w0 = pi / pi0, (1 - pi) / (1 - pi0)
+        post = w1 * p / (w1 * p + w0 * (1 - p))
+        new = float((c26 * post).sum() / c26.sum())
+        if abs(new - pi) < 1e-12:
+            break
+        pi = new
+    return pi
+
+
+def s1_rogan(rows, which="any", years=range(2016, 2026)):
+    cd, cn = hist_counts(rows, years)
+    c26 = rows[-1]["cd"] + rows[-1]["cn"]
+    if which == "any":
+        sel = PATTERNS.sum(1) >= 1
+    elif which == "two":
+        sel = PATTERNS.sum(1) >= 2
+    else:
+        sel = PATTERNS[:, which] > 0
+    se, fp = cd[sel].sum() / cd.sum(), cn[sel].sum() / cn.sum()
+    s = c26[sel].sum() / c26.sum()
+    return float((s - fp) / (se - fp))
+
+
+def s1_lsq(rows, years=range(2016, 2026)):
+    """The share that best reproduces the 2026 pattern frequencies (least squares on the 16 cells)."""
+    cd, cn = hist_counts(rows, years)
+    c26 = rows[-1]["cd"] + rows[-1]["cn"]
+    fD, fN = cd / cd.sum(), cn / cn.sum()
+    f = c26 / c26.sum()
+    dv = fD - fN
+    return float(((f - fN) * dv).sum() / (dv * dv).sum())
+
+
+def s1_cutoff(rows, cut, years=range(2016, 2026)):
+    """A cut instead of a model: the historical default rate of loans at or above the cut (and below it) carried to
+    2026's counts."""
+    cd, cn = hist_counts(rows, years)
+    c26 = rows[-1]["cd"] + rows[-1]["cn"]
+    sel = PATTERNS.sum(1) >= cut
+    pa = cd[sel].sum() / (cd[sel].sum() + cn[sel].sum())
+    pb = cd[~sel].sum() / (cd[~sel].sum() + cn[~sel].sum())
+    return float((c26[sel].sum() * pa + c26[~sel].sum() * pb) / c26.sum())
+
+
+def s1_share_route(rows, years=range(2016, 2026)):
+    """The generous run: the logit with each snapshot's own intercept, the intercepts regressed on the snapshot's
+    any-trigger share and carried to 2026's share."""
+    cd_all, cn_all = hist_counts(rows, years)
+    X = np.column_stack([np.ones(16), PATTERNS])
+    beta = logit_fit(X, cd_all.astype(float), cn_all.astype(float))
+    offs, shares = [], []
+    for r in rows:
+        if r["year"] not in years:
+            continue
+        lo, hi = -10.0, 10.0
+        c = r["cd"] + r["cn"]
+        for _ in range(80):
+            mid = 0.5 * (lo + hi)
+            if (c * sigmoid(X @ beta + mid)).sum() < r["nd"]:
+                lo = mid
+            else:
+                hi = mid
+        offs.append(0.5 * (lo + hi))
+        shares.append(c[PATTERNS.sum(1) >= 1].sum() / c.sum())
+    offs, shares = np.array(offs), np.array(shares)
+    A = np.column_stack([np.ones_like(shares), shares])
+    k = np.linalg.lstsq(A, offs, rcond=None)[0]
+    c26 = rows[-1]["cd"] + rows[-1]["cn"]
+    s26 = c26[PATTERNS.sum(1) >= 1].sum() / c26.sum()
+    off26 = k[0] + k[1] * s26
+    return float((c26 * sigmoid(X @ beta + off26)).sum() / c26.sum())
+
+
+def s1_calibrated(rows):
+    """The calibrated run: the logit's intercept moved so the 2025 snapshot reproduces 2026's realized defaults."""
+    p = s1_logit(rows)
+    r = rows[-2]
+    c = r["cd"] + r["cn"]
+    lo, hi = -10.0, 10.0
+    lp = np.log(p / (1 - p))
+    for _ in range(80):
+        mid = 0.5 * (lo + hi)
+        if (c * sigmoid(lp + mid)).sum() < r["nd"]:
+            lo = mid
         else:
-            keys = [bk, gr, ab, yr]
-        uq, n, s, xs = aggregate(keys, y, nn, xfx)
-        self.nb = (TERM - 1) // bin_w + 1
-        X = self.design(uq[:, 0], uq[:, 1], uq[:, 2], uq[:, 3], xs)
-        self.beta = poisson_fit(X, s, np.log(n))
-        mu = n * np.exp(X @ self.beta)
-        self.ll = float(np.sum(s * np.log(np.where(mu > 0, mu, 1.0)) - mu))
-
-    def design(self, bk, gr, ab, yr, xs=None):
-        cols = [np.ones(len(bk))]
-        for j in range(1, len(BOOKS)):
-            cols.append((bk == j).astype(float))
-        for j in (1, 2):
-            cols.append((gr == j).astype(float))
-        for j in range(1, self.nb):
-            cols.append((ab == j).astype(float))
-        if self.years:
-            for j in range(1, 8):
-                cols.append((yr == j).astype(float))
-        if self.fx == "borrower":
-            cols.append(np.where(bk >= 2, np.where(bk <= 3, xs, 0.0), 0.0))
-        elif self.fx == "book":
-            for j in (2, 3):
-                cols.append(np.where(bk == j, xs, 0.0))
-        return np.stack(cols, 1)
-
-    def hazard27(self, W, b, year_held=7, e=None):
-        """Monthly 2027 hazards for the book's performing loans, conditions held at the year given."""
-        w = W[b]
-        bi = BOOKS.index(b)
-        n = w["n"]
-        t = np.arange(T_OBS, T_ALL)
-        age = t[None, :] - w["o"][:, None]
-        live = (age >= 0) & (age < TERM)
-        ab = np.minimum(np.clip(age, 0, None) // self.bin_w, self.nb - 1)
-        out = np.zeros((n, 12))
-        for k in range(12):
-            if self.fx == "borrower":
-                xs = (w["e_obs" + self.ecol[1:]] if e is None else e) * fx_delta(t[k], self.lag, self.form)
-            elif self.fx == "book":
-                xs = np.full(n, fx_delta(t[k], self.lag, self.form))
-            else:
-                xs = None
-            if isinstance(year_held, tuple):
-                X = np.mean([self.design(np.full(n, bi), w["grade"], ab[:, k], np.full(n, yh), xs)
-                             for yh in year_held], axis=0)
-            else:
-                X = self.design(np.full(n, bi), w["grade"], ab[:, k], np.full(n, year_held), xs)
-            out[:, k] = np.exp(X @ self.beta)
-        return np.where(live, out, 0.0)
-
-    def expected(self, P, mask):
-        ab = np.minimum(P["age"][mask] // self.bin_w, self.nb - 1)
-        xs = None
-        if self.fx == "borrower":
-            xs = P[self.ecol][mask] * fx_delta(P["t"][mask], self.lag, self.form)
-        elif self.fx == "book":
-            xs = fx_delta(P["t"][mask], self.lag, self.form)
-        X = self.design(P["book"][mask], P["grade"][mask], ab, P["t"][mask] // 12, xs)
-        return P["n"][mask] * np.exp(X @ self.beta)
+            hi = mid
+    return s1_apply(rows, sigmoid(lp + 0.5 * (lo + hi)))
 
 
-def event_mask(P):
-    """Loan-months outside both floods' reach (the Northern book from January 2023, the Eastern from February 2026)."""
-    bk, t = P["book"], P["t"]
-    return ~(((bk == 0) & (t >= DIALS["east"]["event"])) | ((bk == 1) & (t >= DIALS["north"]["event"])))
+def two_plus_check(rows, pi, years=range(2016, 2026)):
+    """The falsification statistic: the share of 2026 loans with two or more triggers implied by a prevalence through
+    the history's class-conditional rates."""
+    cd, cn = hist_counts(rows, years)
+    sel = PATTERNS.sum(1) >= 2
+    return float(pi * cd[sel].sum() / cd.sum() + (1 - pi) * cn[sel].sum() / cn.sum())
 
 
-def oe_by_month(P, model, bi, ev):
-    m_all = P["t"] - ev
-    msk = (P["book"] == bi) & (m_all >= 0)
-    ex = model.expected(P, msk)
-    m = m_all[msk]
-    O = np.bincount(m, weights=P["y"][msk])
-    E = np.bincount(m, weights=ex)
-    return O, E
+# ======================================================================================== step 2: the collateral
+Q0 = 2006
+NQ = 84                                   # 2006Q1 .. 2026Q4
+A_CRE, A_FARM = 0.24, 0.22                # appraisal smoothing (share of the market move taken each quarter)
+PHI = {"office": 0.50, "retail": 0.50, "industrial": 0.50, "farm": 0.70}   # momentum in true quarterly returns
+SALE = {"CRE": 0.06, "AGR": 0.05}         # filed sale costs
+WORKOUT = 0.06                            # filed workout cost on every default, a share of the balance
 
 
-def flood_forms(W, P, base_model):
-    """Step 1's battery: the Northern flood's profile by months since the event, smoothed, scaled on the Eastern
-    flood's first months, and the Northern book's residual excess carried. Returns {form: {east, north}}."""
-    q = payout_rate(W)
-    On, En = oe_by_month(P, base_model, 1, DIALS["north"]["event"])
-    Oe, Ee = oe_by_month(P, base_model, 0, DIALS["east"]["event"])
-    forms = {}
-    halves = []
-    for win in (1, 3, 5):
-        k = np.ones(win) / win
-        rn = np.convolve(On, k, "same") / np.convolve(En, k, "same") - 1.0
-        rn_len = len(rn)
-        for scale in ("ratio", "lsq"):
-            for lo in (0, 3):
-                mm = np.arange(lo, len(Oe))
-                if scale == "ratio":
-                    A = (Oe[mm].sum() - Ee[mm].sum()) / np.sum(Ee[mm] * rn[mm])
-                else:
-                    r_e = Oe[mm] / Ee[mm] - 1.0
-                    A = np.sum(r_e * rn[mm] * Ee[mm]) / np.sum(rn[mm] ** 2 * Ee[mm])
-                res = {}
-                for b, ev, amp in (("east", DIALS["east"]["event"], A), ("north", DIALS["north"]["event"], 1.0)):
-                    h = base_model.hazard27(W, b)
-                    m27 = np.arange(T_OBS, T_ALL) - ev
-                    if b == "east":
-                        mult = 1.0 + amp * rn[np.clip(m27, 0, rn_len - 1)]
-                    else:   # the Northern flood's own fading excess, fitted from its peak on and carried a year
-                        m0 = 18 if lo == 0 else 24
-                        mm = np.arange(m0, len(On))
-                        ok = rn[mm] > 0
-                        wt = En[mm][ok] if scale == "ratio" else np.ones(ok.sum())
-                        sl, ic = np.polyfit(mm[ok], np.log(rn[mm][ok]), 1, w=np.sqrt(wt))
-                        mult = 1.0 + np.exp(ic + sl * m27)
-                    res[b] = book_rate(W, b, h * mult[None, :], q)
-                    if b == "north":
-                        res["north_halflife"] = -np.log(2) / sl
-                forms["smooth %d, %s, from month %d" % (win, scale, lo)] = {k: v for k, v in res.items() if k != "north_halflife"}
-                halves.append(res["north_halflife"])
-    flood_forms.halves = halves
-    return forms
+def qidx(year, q=1):
+    return (year - Q0) * 4 + (q - 1)
 
 
-def flood_routes(W, P, base_model):
-    """The ways a run reads the floods short of the profile."""
-    q = payout_rate(W)
-    On, En = oe_by_month(P, base_model, 1, DIALS["north"]["event"])
-    Oe, Ee = oe_by_month(P, base_model, 0, DIALS["east"]["event"])
-    he, hn = base_model.hazard27(W, "east"), base_model.hazard27(W, "north")
-    r = {}
-    # one notch short: each flood a level shift from its month, held at the level of its latest three months
-    r["latest"] = {"east": book_rate(W, "east", he * (Oe[-3:].sum() / Ee[-3:].sum()), q),
-                   "north": book_rate(W, "north", hn * (On[-3:].sum() / En[-3:].sum()), q)}
-    # the event as a step over all its months
-    r["step"] = {"east": book_rate(W, "east", he * (Oe.sum() / Ee.sum()), q),
-                 "north": book_rate(W, "north", hn * (On.sum() / En.sum()), q)}
-    # a linear trend in the excess over the Eastern flood's own months, carried on (generous)
-    m = np.arange(len(Oe))
-    re = Oe / Ee - 1.0
-    sl, ic = np.polyfit(m, re, 1, w=np.sqrt(Ee))
-    m27 = np.arange(T_OBS, T_ALL) - DIALS["east"]["event"]
-    r["trend"] = {"east": book_rate(W, "east", he * (1.0 + np.clip(ic + sl * m27, 0, None))[None, :], q),
-                  "north": book_rate(W, "north", hn * (On[-3:].sum() / En[-3:].sum()), q)}
-    # the floods left out of the fit and out of the forecast (cut-off)
-    r["cut"] = {"east": book_rate(W, "east", he, q), "north": book_rate(W, "north", hn, q)}
-    # over-corrected: the Northern flood's peak excess held for every 2027 month
-    rn = np.convolve(On, np.ones(3) / 3, "same") / np.convolve(En, np.ones(3) / 3, "same") - 1.0
-    A = (Oe.sum() - Ee.sum()) / np.sum(Ee * rn[:len(Oe)])
-    r["over"] = {"east": book_rate(W, "east", he * (1.0 + A * rn.max()), q),
-                 "north": book_rate(W, "north", hn * (1.0 + rn.max()), q)}
-    return r, dict(On=On, En=En, Oe=Oe, Ee=Ee, A=A)
+def trend(kind):
+    g = np.zeros(NQ)
+    for t in range(NQ):
+        y = Q0 + t // 4
+        if kind.endswith("office"):
+            g[t] = {2006: 0.010, 2007: 0.010, 2008: 0.004, 2009: -0.020}.get(y, 0.008 if y <= 2019 else 0.0)
+            if y == 2020:
+                g[t] = -0.010
+            if y >= 2023:
+                local = {2023: -0.014, 2024: -0.022, 2025: -0.032, 2026: -0.045}[y]
+                g[t] = local if kind.startswith("loc") else 0.45 * local
+        elif kind.endswith("retail"):
+            g[t] = 0.007 if y <= 2019 else (-0.008 if y == 2020 else 0.002)
+            if y >= 2023:
+                g[t] = -0.007 if kind.startswith("loc") else -0.003
+        elif kind.endswith("industrial"):
+            g[t] = 0.008 if y <= 2019 else 0.012
+            if y >= 2023:
+                g[t] = 0.006 if kind.startswith("loc") else 0.009
+        elif kind.endswith("farm"):
+            g[t] = 0.011 if y <= 2020 else 0.026
+            if y >= 2025:
+                g[t] = {2025: -0.016, 2026: -0.034}[y] if kind.startswith("loc") else -0.008
+    return g
 
 
-def _decay_nll(O, E, m, a, b, c):
-    mu = E * (1.0 + c + np.exp(a + b * m))
-    return -float(np.sum(O * np.log(mu) - mu))
+def world_values(rng):
+    """True log values (momentum around each market's trend), the appraisal-based series, the transaction series."""
+    V = {}
+    for kind in ("office", "retail", "industrial", "farm"):
+        for where in ("nat", "loc"):
+            k = where + "_" + kind
+            tr = trend(k)
+            g = np.zeros(NQ)
+            dev = 0.0
+            sig = 0.005 if kind != "farm" else 0.004
+            for t in range(NQ):
+                dev = PHI[kind] * dev + sig * rng.standard_normal()
+                g[t] = tr[t] + dev
+            x = np.cumsum(g)
+            a = A_FARM if kind == "farm" else A_CRE
+            v = np.zeros(NQ)
+            v[0] = x[0] - 0.02
+            for t in range(1, NQ):
+                v[t] = a * x[t] + (1 - a) * v[t - 1] + 0.0015 * rng.standard_normal()
+            txn = x + 0.010 * rng.standard_normal(NQ)
+            V[k] = {"true": x, "appr": v, "txn": txn}
+    return V
 
 
-def decay_mle(O, E, m, floor=False, cfix=None):
-    """The Northern excess as an exponential decay by Poisson likelihood on the raw months, observed ~ expected x
-    (1 + c + exp(a + b m)); c free and at or above zero with floor, fixed at cfix if given, else zero. Returns
-    (a, b, c, log-likelihood)."""
-    from scipy.optimize import minimize
-    r = np.where(E > 0, O / E - 1.0, 0.0)
-    ok = r > 0
-    sl, ic = np.polyfit(m[ok], np.log(r[ok]), 1, w=np.sqrt(E[ok]))
-    opt = {"xatol": 1e-10, "fatol": 1e-12, "maxiter": 40000, "maxfev": 40000}
-    if floor and cfix is None:
-        best = None
-        for c0 in (0.01, 0.1, 0.3):
-            res = minimize(lambda th: _decay_nll(O, E, m, th[0], th[1], np.exp(th[2])), [ic, sl, np.log(c0)],
-                           method="Nelder-Mead", options=opt)
-            if best is None or res.fun < best.fun:
-                best = res
-        return float(best.x[0]), float(best.x[1]), float(np.exp(best.x[2])), -float(best.fun)
-    c = 0.0 if cfix is None else cfix
-    res = minimize(lambda th: _decay_nll(O, E, m, th[0], th[1], c), [ic, sl], method="Nelder-Mead", options=opt)
-    return float(res.x[0]), float(res.x[1]), c, -float(res.fun)
+def world_collateral(rng, V):
+    """CRE and agricultural loans: type, the quarter of the last full appraisal, its value, the balance at 2026Q4."""
+    L = {}
+    T = NQ - 1
+    # CRE: office, retail, industrial; full appraisal at origination or five-year renewal
+    n = 640
+    kinds = rng.choice(["office", "retail", "industrial"], size=n, p=[0.48, 0.26, 0.26])
+    s = rng.integers(qidx(2017), T + 1, size=n)
+    s = np.where(rng.random(n) < 0.55, rng.integers(qidx(2021, 3), qidx(2024, 4) + 1, size=n), s)
+    ltv = rng.uniform(0.60, 0.80, size=n)
+    amort = np.exp(-0.012 * (T - s) / 4.0)
+    size = np.exp(rng.normal(14.6, 0.7, size=n))
+    A = np.array([size[i] * math.exp(V["loc_" + kinds[i]]["true"][s[i]] + 0.04 * rng.standard_normal())
+                  for i in range(n)])
+    L["CRE"] = {"kind": kinds, "s": s, "A": A, "B": ltv * A * amort}
+    # AGR: farmland, many re-appraised at the 2022-2024 peak at renewal
+    n = 860
+    s = rng.integers(qidx(2015), T + 1, size=n)
+    s = np.where(rng.random(n) < 0.55, rng.integers(qidx(2022), qidx(2024, 4) + 1, size=n), s)
+    ltv = np.clip(rng.beta(5.5, 2.6, size=n) * 0.98, 0.25, 0.88)
+    amort = np.exp(-0.025 * (T - s) / 4.0)
+    size = np.exp(rng.normal(13.3, 0.8, size=n))
+    A = size * np.exp(V["loc_farm"]["true"][s] + 0.05 * rng.standard_normal(n))
+    L["AGR"] = {"kind": np.array(["farm"] * n), "s": s, "A": A, "B": ltv * A * amort}
+    return L
 
 
-def decay_wls_floor(O, E, m):
-    """The judge's form: c + exp(a + b m), c at or above zero, by least squares on the raw observed over expected less
-    one, weighted by the expected defaults. Returns (a, b, c)."""
-    from scipy.optimize import least_squares
-    r = O / E - 1.0
-    ok = r > 0
-    sl, ic = np.polyfit(m[ok], np.log(r[ok]), 1, w=np.sqrt(E[ok]))
-    w = np.sqrt(E)
-    best = None
-    for c0 in (0.0, 0.1, 0.3):
-        res = least_squares(lambda th: w * (r - th[2] - np.exp(th[0] + th[1] * m)), [ic, sl, c0],
-                            bounds=([-np.inf, -np.inf, 0.0], [np.inf, np.inf, np.inf]))
-        if best is None or res.cost < best.cost:
-            best = res
-    return float(best.x[0]), float(best.x[1]), float(best.x[2])
+def ols_a(v, x):
+    """a from an appraisal series and the matching market series: v_t - v_{t-1} = a (x_t - v_{t-1})."""
+    dv = v[1:] - v[:-1]
+    gap = x[1:] - v[:-1]
+    return float((dv * gap).sum() / (gap * gap).sum())
 
 
-def loghr_mle(O, E, m):
-    """The Northern hazard ratio's logarithm decaying exponentially to nothing, observed ~ expected x
-    exp(exp(a + b m)), by Poisson likelihood (two parameters, as many as the excess decay). Returns (a, b,
-    log-likelihood)."""
-    from scipy.optimize import minimize
-    a0, b0, _, _ = decay_mle(O, E, m)
-    opt = {"xatol": 1e-10, "fatol": 1e-12, "maxiter": 40000, "maxfev": 40000}
-    best = None
-    for st in ([a0 - 0.7, b0 * 0.7], [a0 - 0.4, b0 * 0.85], [a0 - 1.0, b0 * 0.55]):
-        res = minimize(lambda th: -float(np.sum(O * (np.log(E) + np.exp(th[0] + th[1] * m))
-                                                 - E * np.exp(np.exp(th[0] + th[1] * m)))), st,
-                       method="Nelder-Mead", options=opt)
-        if best is None or res.fun < best.fun:
-            best = res
-    return float(best.x[0]), float(best.x[1]), -float(best.fun)
+def desmooth(v, a):
+    x = np.empty_like(v)
+    x[0] = v[0]
+    x[1:] = (v[1:] - (1 - a) * v[:-1]) / a
+    return x
 
 
-def tail_fits(On, En, upto):
-    """Every form of the Northern excess's fade, fitted on the months since the flood before `upto`: each as
-    (multiplier on the bank-wide hazard at months m, its admission test). The forms: from every peak month 17 to 30,
-    the exponential decay of the excess by likelihood, to a free floor by likelihood and by weighted least squares on
-    the raw months (a floor admitted only where the likelihood ratio of the free floor over none passes 3.84), to a
-    fixed floor of 0.30 by likelihood (refused: a floor the record does not estimate), by
-    weighted least squares on the logged three-month means, and the logarithm of the hazard ratio decaying (admitted
-    where its log-likelihood is within 1.92 of the excess decay's with as many parameters); the ratio itself decaying
-    to nothing (refused: it carries the district under its unflooded base); and on the last year's straight line, by
-    month and by quarter (clipped at one)."""
-    O, E = On[:upto], En[:upto]
-    k3 = np.ones(3) / 3
-    rn = np.convolve(O, k3, "same") / np.convolve(E, k3, "same") - 1.0
-    out = {}
-    for m0 in range(17, 31):
-        mm = np.arange(m0, upto)
-        a, b, _, llx = decay_mle(O[mm], E[mm], mm)
-        out["Northern tail by likelihood from month %d" % m0] = (
-            lambda m, a=a, b=b: 1.0 + np.exp(a + b * m), dict(kind="decay"))
-        a2, b2, c2, llf = decay_mle(O[mm], E[mm], mm, floor=True)
-        lrf = 2.0 * (llf - llx)
-        out["Northern tail to a floor by likelihood from month %d" % m0] = (
-            lambda m, a=a2, b=b2, c=c2: 1.0 + c + np.exp(a + b * m),
-            dict(kind="floor", lr=lrf, c=c2, ok=lrf > 2 * ADMIT))
-        a5, b5, _, ll5 = decay_mle(O[mm], E[mm], mm, cfix=0.30)
-        out["Northern tail to a fixed floor of 0.30 by likelihood from month %d" % m0] = (
-            lambda m, a=a5, b=b5: 1.30 + np.exp(a + b * m),
-            dict(kind="fixed floor", lr=lrf, c=c2, lr30=2.0 * (llf - ll5) if c2 < 0.30 else 0.0, ok=False))
-        a3, b3, c3 = decay_wls_floor(O[mm], E[mm], mm)
-        out["Northern tail to a floor by weighted least squares from month %d" % m0] = (
-            lambda m, a=a3, b=b3, c=c3: 1.0 + c + np.exp(a + b * m),
-            dict(kind="floor", lr=lrf, c=c3, ok=lrf > 2 * ADMIT))
-        ok = rn[mm] > 0
-        sl, ic = np.polyfit(mm[ok], np.log(rn[mm][ok]), 1, w=np.sqrt(E[mm][ok]))
-        out["Northern tail by weighted least squares on logged means from month %d" % m0] = (
-            lambda m, a=ic, b=sl: 1.0 + np.exp(a + b * m), dict(kind="decay"))
-        a4, b4, ll4 = loghr_mle(O[mm], E[mm], mm)
-        out["Northern log hazard ratio decaying, by likelihood from month %d" % m0] = (
-            lambda m, a=a4, b=b4: np.exp(np.exp(a + b * m)),
-            dict(kind="shape", dll=ll4 - llx, ok=ll4 - llx >= -ADMIT))
-        bt = poisson_fit(np.stack([np.ones(len(mm)), mm], 1), O[mm], np.log(E[mm]))
-        out["Northern hazard ratio decaying to nothing, by likelihood from month %d" % m0] = (
-            lambda m, a=bt[0], b=bt[1]: np.exp(a + b * m), dict(kind="below base", ok=False))
-    mm = np.arange(upto - 12, upto)
-    sl, ic = np.polyfit(mm, O[mm] / E[mm], 1, w=np.sqrt(E[mm]))
-    out["Northern observed over expected on the last year's straight line"] = (
-        lambda m, a=ic, b=sl: np.clip(a + b * m, 1.0, None), dict(kind="line"))
-    qm = np.array([upto - 12 + 1 + 3 * i for i in range(4)], float)
-    qo = np.array([O[upto - 12 + 3 * i:upto - 9 + 3 * i].sum() / E[upto - 12 + 3 * i:upto - 9 + 3 * i].sum()
-                   for i in range(4)])
-    qe = np.array([E[upto - 12 + 3 * i:upto - 9 + 3 * i].sum() for i in range(4)])
-    sl, ic = np.polyfit(qm, qo, 1, w=np.sqrt(qe))
-    out["Northern observed over expected on the last year's quarterly straight line"] = (
-        lambda m, a=ic, b=sl: np.clip(a + b * m, 1.0, None), dict(kind="line"))
-    for nm, n in (("the last year's level", 12), ("the last six months' level", 6), ("the last three months' level", 3)):
-        out["Northern excess held at %s" % nm] = (
-            lambda m, r=float(O[upto - n:upto].sum() / E[upto - n:upto].sum()): np.full(len(np.atleast_1d(m)), r),
-            dict(kind="hold", ok=False))
-    return out
+def ar1_a(v, years_from=2006):
+    """The textbook reverse filter: the appraisal returns' first-order autocorrelation read as the smoothing."""
+    r = np.diff(v)[qidx(years_from):]
+    r = r - r.mean()
+    rho1 = float((r[1:] * r[:-1]).sum() / (r * r).sum())
+    return 1.0 - rho1
 
 
-def backtest(On, En, mult, upto):
-    """A form fitted on the months before `upto` read against the twelve months from `upto`: (z, predicted observed
-    over expected, observed), z the observed defaults less the predicted over the predicted's square root."""
-    m = np.arange(upto, upto + 12)
-    Eh = float(np.sum(En[m] * mult(m)))
-    Ob = float(On[m].sum())
-    return (Ob - Eh) / np.sqrt(Eh), Eh / float(En[m].sum()), Ob / float(En[m].sum())
+def severity(L, b, index_of):
+    """Balance-weighted loss per dollar on default: the shortfall of the balance over the market value at the
+    balance date net of sale costs, plus the workout cost."""
+    d = L[b]
+    T = NQ - 1
+    mv = np.array([d["A"][i] * math.exp(index_of(d["kind"][i])[T] - index_of(d["kind"][i])[d["s"][i]])
+                   for i in range(len(d["A"]))])
+    short = np.maximum(0.0, d["B"] - (1 - SALE[b]) * mv)
+    return float(short.sum() / d["B"].sum()) + WORKOUT
 
 
-def north_tail(W, P, base_model, gold_east):
-    """Step 1's Northern tail beyond the golden's: every form tail_fits() gives, fitted on the whole record and
-    carried through 2027, and the record's tests that admit or refuse it. A form is admitted where its own test passes
-    (a floor's likelihood ratio, a shape's log-likelihood) and, fitted on the record to December 2025, it predicts
-    2026's observed defaults within BACKTEST_Z standard errors. The Eastern rate stays at the golden. Also 2026's own
-    slope (log-linear, likelihood ratio against flat), the flat holds' figures, and the lowest quarterly observed over
-    expected since the flood's third month (the floor a form decaying to nothing crosses)."""
-    from math import erfc, sqrt
-    q = payout_rate(W)
-    On, En = oe_by_month(P, base_model, 1, DIALS["north"]["event"])
-    L = len(On)
-    hn = base_model.hazard27(W, "north")
-    m27 = np.arange(T_OBS, T_ALL) - DIALS["north"]["event"]
-    full, early = tail_fits(On, En, L), tail_fits(On, En, L - 12)
-    forms, refused, tests_bt = {}, {}, {}
-    for name, (mult, meta) in full.items():
-        rate = book_rate(W, "north", hn * mult(m27)[None, :], q)
-        z, pr, ob = backtest(On, En, early[name][0], L - 12)
-        tests_bt[name] = dict(z=z, predicted=pr, observed=ob, rate=rate, mean27=float(np.mean(mult(m27))),
-                              **{k: (bool(v) if isinstance(v, (bool, np.bool_)) else v) for k, v in meta.items()})
-        why = []
-        if meta.get("ok") is False:
-            why.append({"floor": "the floor's likelihood ratio %.2f under 3.84" % meta.get("lr", 0.0),
-                        "shape": "log-likelihood %.2f below the excess decay's" % -meta.get("dll", 0.0),
-                        "below base": "its 2027 ratio %.3f under one" % float(np.mean(mult(m27))),
-                        "hold": "a hold",
-                        "fixed floor": "a floor the record does not estimate (its free floor %.2f, likelihood ratio %.2f "
-                                       "over none, under 3.84; the 0.30 floor against the free fit %.2f)" % (
-                                           meta.get("c", 0.0), meta.get("lr", 0.0), meta.get("lr30", 0.0))}[meta["kind"]])
-        if abs(z) > BACKTEST_Z:
-            why.append("its 2026 back-test %.2f standard errors off" % z)
-        if why:
-            refused[name] = (rate, "; ".join(why))
+def s2_a_pair(V, kinds, form="levels", start=2006):
+    """a identified on the national (provincial) appraisal-based and transaction-based pair, pooled over kinds."""
+    num = den = 0.0
+    for k in kinds:
+        v, x = V["nat_" + k]["appr"], V["nat_" + k]["txn"]
+        if form == "smooth2":
+            x = np.concatenate([[x[0]], 0.5 * (x[1:] + x[:-1])])
+        i0 = qidx(start)
+        v, x = v[i0:], x[i0:]
+        dv, gap = v[1:] - v[:-1], x[1:] - v[:-1]
+        num += (dv * gap).sum()
+        den += (gap * gap).sum()
+    return num / den
+
+
+def s2_routes(V, L, a_cre, a_farm, mode):
+    """Severity for CRE and AGR with each kind's local market index from one route."""
+    def idx(kind):
+        loc = V["loc_" + kind]
+        if mode == "face":
+            return loc["appr"]
+        if mode == "national":
+            return V["nat_" + kind]["txn"]
+        if mode == "truth":
+            return loc["true"]
+        a = a_farm if kind == "farm" else a_cre
+        return desmooth(loc["appr"], a)
+    return {b: severity(L, b, idx) for b in ("CRE", "AGR")}
+
+
+def office_change(V, a, mode):
+    """The local office market's move from 2022Q4 to 2026Q4 (log), on a route."""
+    loc = V["loc_office"]
+    if mode == "face":
+        x = loc["appr"]
+    elif mode == "national":
+        x = V["nat_office"]["txn"]
+    elif mode == "truth":
+        x = loc["true"]
+    else:
+        x = desmooth(loc["appr"], a)
+    return float(math.exp(x[NQ - 1] - x[qidx(2022, 4)]) - 1)
+
+
+# ===================================================================================== step 3: the default record
+YEARS = list(range(1990, 2027))
+REC = {  # loans performing at 1 January: first year, last year (geometric), the long-run rate and the asset correlation
+    "AGR": (38, 900, 0.0130, 0.035), "CRE": (36, 640, 0.0150, 0.050),
+    "PER": (2500, 9400, 0.0265, 0.035), "RES": (1800, 6300, 0.0042, 0.110), "VEH": (1200, 7600, 0.0245, 0.050)}
+
+
+def cond_p(k, rho, z):
+    return Phi((k - math.sqrt(rho) * z) / math.sqrt(1 - rho))
+
+
+def phi2(k, rho, nodes=80):
+    x, w = gh(nodes)
+    return float((w * cond_p(k, rho, x) ** 2).sum())
+
+
+def rho_from_var(p, v):
+    """The asset correlation whose one-factor default-rate variance at long-run rate p is v."""
+    k = float(Phinv(p)[0])
+    lo, hi = 1e-7, 0.95
+    if phi2(k, lo) - p * p >= v:
+        return lo
+    for _ in range(70):
+        m = 0.5 * (lo + hi)
+        if phi2(k, m) - p * p < v:
+            lo = m
         else:
-            forms[name] = {"east": gold_east, "north": rate}
-    mm = np.arange(L - 12, L)
-    X = np.stack([np.ones(12), mm - mm.mean()], 1)
-    bt = poisson_fit(X, On[mm], np.log(En[mm]))
-    mu1 = En[mm] * np.exp(X @ bt)
-    mu0 = En[mm] * On[mm].sum() / En[mm].sum()
-    lr = 2.0 * float(np.sum(On[mm] * np.log(mu1) - mu1) - np.sum(On[mm] * np.log(mu0) - mu0))
-    holds = {k: book_rate(W, "north", hn * (On[L - n:].sum() / En[L - n:].sum()), q)
-             for k, n in (("2026's level", 12), ("the last six months", 6), ("the last three months", 3))}
-    levels = {k: float(On[L - n:].sum() / En[L - n:].sum()) for k, n in (("2026's level", 12),
-              ("the last six months", 6), ("the last three months", 3))}
-    lr30 = {}
-    for m0 in range(17, 31):
-        mw = np.arange(m0, L)
-        a, b, c, llf = decay_mle(On[mw], En[mw], mw, floor=True)
-        ll3 = decay_mle(On[mw], En[mw], mw, cfix=0.30)[3]
-        lr30[m0] = 2.0 * (llf - ll3) if c < 0.30 else 0.0
-    qlow = min(float(On[i:i + 3].sum() / En[i:i + 3].sum()) for i in range(3, L - 2, 3))
-    tests = dict(lr30=lr30, slope=float(bt[1]), slope_lr=lr, slope_p=erfc(sqrt(max(lr, 0) / 2.0)),
-                 quarters=[float(On[i:i + 3].sum() / En[i:i + 3].sum()) for i in range(L - 12, L, 3)],
-                 holds=holds, levels=levels, quarter_low=qlow, backtest=tests_bt,
-                 refused={k: [float(v[0]), v[1]] for k, v in refused.items()})
-    return forms, tests
+            hi = m
+    return 0.5 * (lo + hi)
 
 
-# the windows tried: the full grid from 4 to 6 months back by 17 to 21, and the refused windows around it
-LAGS = ((6, 18), (6, 19), (6, 20), (6, 21), (5, 18), (5, 19), (5, 20), (5, 21), (4, 18), (4, 19), (4, 20), (4, 21),
-        (5, 17), (7, 19), (6, 17), (4, 16), (8, 20), (6, 12), (6, 24), (0, 12), (3, 15), (12, 24))
-FULL_LAGS = ((6, 18), (5, 18))   # every share basis, move form and admitted age grid; the other admitted windows two forms
-BINS = (1, 2, 3, 4, 6)           # the age grids tried, in months
+def u_of(pd, rho):
+    return float(np.ravel(Phi((Phinv(pd)[0] + math.sqrt(rho) * Z999) / math.sqrt(1 - rho)))[0]) - pd
 
 
-def fx_lag_test(P, mask):
-    """The lag the business books' record chooses: each window's log-likelihood on the borrower-level fit (as many
-    parameters in every window); a window more than ADMIT below the best is refused."""
-    ll = {lag: Model(P, mask, fx="borrower", lag=lag).ll for lag in LAGS}
-    best = max(ll.values())
-    return {lag: (v - best, bool(v - best >= -ADMIT)) for lag, v in ll.items()}
+def world_record(rng):
+    z = rng.standard_normal(len(YEARS))     # one regional factor; each book loads on it with its own correlation
+    R = {}
+    for b in BOOKS:
+        n0, n1, pd, rho = REC[b]
+        n = np.round(np.geomspace(n0, n1, len(YEARS))).astype(int)
+        e = rng.standard_normal(len(YEARS))
+        zb = 0.55 * z + math.sqrt(1 - 0.55 ** 2) * e
+        p = cond_p(float(Phinv(pd)[0]), rho, zb)
+        d = rng.binomial(n, p)
+        R[b] = {"n": n, "d": d}
+    return R
 
 
-def bin_test(P, mask):
-    """The age grid the record chooses: each grid's log-likelihood on the loan-month cells (the bank-wide model with
-    the business borrowers' dollar term, outside both floods), each grid refused where a finer grid that nests it
-    raises the log-likelihood by more than the 5 per cent chi-square on the parameters it adds. Returns {width:
-    (log-likelihood, parameters, admitted, the smallest nesting test's p)}."""
-    from scipy.stats import chi2
-    ll = {}
-    for bw in BINS:
-        M = Model(P, mask, bin_w=bw, fx="borrower")
-        mu = M.expected(P, mask)
-        y = P["y"][mask]
-        ll[bw] = (float(np.sum(y * np.log(mu) - mu)), M.nb)
-    out = {}
-    for bw in BINS:
-        ps = [float(chi2.sf(2.0 * (ll[f][0] - ll[bw][0]), ll[f][1] - ll[bw][1])) for f in BINS if f < bw and bw % f == 0]
-        pmin = min(ps) if ps else 1.0
-        out[bw] = (ll[bw][0], ll[bw][1], bool(pmin >= 0.05), pmin)
-    return out
+def _cdf(link, eta):
+    if link == "probit":
+        return Phi(eta)
+    if link == "logit":
+        return sigmoid(eta)
+    return 1 - np.exp(-np.exp(eta))                 # complementary log-log
 
 
-def fx_forms(W, P, mask, admitted, bins=(1, 3)):
-    q = payout_rate(W)
-    forms = {}
-    for lag in admitted:
-        grid = [(e, f, bw) for e in ("e12", "e24") for f in ("log", "simple") for bw in bins]
-        if lag not in FULL_LAGS:
-            grid = [("e12", "log", 3), ("e24", "simple", bins[0])]
-        for ecol, form, bw in grid:
-            mdl = Model(P, mask, bin_w=bw, fx="borrower", lag=lag, form=form, ecol=ecol)
-            forms["lag %s, %s, %s, age bins %d" % (lag, ecol, form, bw)] = {
-                b: book_rate(W, b, mdl.hazard27(W, b), q) for b in ("trade", "agri")}
-    for y0 in (1, 2):
-        mdl = Model(P, mask & (P["t"] >= 12 * y0), fx="borrower")
-        forms["lag (6, 18), the fit from January %d" % (2019 + y0)] = {b: book_rate(W, b, mdl.hazard27(W, b), q)
-                                                                       for b in ("trade", "agri")}
-    return forms
+def _inv(link, p):
+    if link == "probit":
+        return Phinv(p)
+    if link == "logit":
+        return np.log(p / (1 - p))
+    return np.log(-np.log(1 - p))
 
 
-def fx_refused(W, P, mask, lagtest, within=3.5):
-    """The refused windows nearest the rule, with their figures (the blocks quote them)."""
-    q = payout_rate(W)
-    out = {}
-    for lag, (d, ok) in sorted(lagtest.items(), key=lambda kv: -kv[1][0]):
-        if not ok and d >= -within:
-            mdl = Model(P, mask, fx="borrower", lag=lag)
-            out[lag] = (d, {b: book_rate(W, b, mdl.hazard27(W, b), q) for b in ("trade", "agri")})
-    return out
+def _ll_mix(n, d, a, s, link, x, w):
+    """The binomial-mixture log-likelihood, each year's integral over the factor by adaptive Gauss-Hermite
+    quadrature centred on that year's mode (fixed nodes cannot resolve a year of several thousand loans)."""
+    n = np.asarray(n, float)
+    d = np.asarray(d, float)
+
+    def g(z):
+        P = np.clip(_cdf(link, a + s * z), 1e-300, 1 - 1e-16)
+        return d * np.log(P) + (n - d) * np.log1p(-P) - 0.5 * z * z
+    z = (_inv(link, np.clip((d + 0.5) / (n + 1.0), 1e-9, 1 - 1e-9)) - a) / s
+    z = np.clip(z, -8, 8)
+    h = 1e-3
+    for _ in range(8):
+        g0, gp, gm = g(z), g(z + h), g(z - h)
+        d1 = (gp - gm) / (2 * h)
+        d2 = (gp - 2 * g0 + gm) / (h * h)
+        d2 = np.where(d2 < -1e-8, d2, -1.0)
+        z = np.clip(z - d1 / d2, -8, 8)
+    g0, gp, gm = g(z), g(z + h), g(z - h)
+    d2 = (gp - 2 * g0 + gm) / (h * h)
+    tau = 1.0 / np.sqrt(np.maximum(-d2, 1e-8))
+    Z = z[:, None] + tau[:, None] * x[None, :]
+    P = np.clip(_cdf(link, a + s * Z), 1e-300, 1 - 1e-16)
+    lt = (d[:, None] * np.log(P) + (n - d)[:, None] * np.log1p(-P) - 0.5 * (Z * Z - x[None, :] ** 2)
+          + np.log(w)[None, :] + np.log(tau)[:, None])
+    m = lt.max(1, keepdims=True)
+    return float((m[:, 0] + np.log(np.exp(lt - m).sum(1))).sum())
 
 
-def young_forms(W, P, mask, bins=(1, 3)):
-    q = payout_rate(W)
-    forms = {}
-    for bw in bins:
-        for held in (7, (6, 7)):
-            mdl = Model(P, mask, bin_w=bw, fx="borrower")
-            forms["age bins %d, year %s" % (bw, held)] = {b: book_rate(W, b, mdl.hazard27(W, b, year_held=held), q)
-                                                         for b in ("green", "online")}
-    for bw in bins:
-        for held in (7, (6, 7)):
-            mm = mask & ((P["book"] <= 1) | (P["book"] >= 4))
-            mdl = Model(P, mm, bin_w=bw, fx=None)
-            forms["age bins %d, year %s, consumer books only" % (bw, held)] = {
-                b: book_rate(W, b, mdl.hazard27(W, b, year_held=held), q) for b in ("green", "online")}
-    for bw in bins:
-        mdl = Model(P, mask, bin_w=bw, fx=None)
-        forms["age bins %d, year 7, no dollar term" % bw] = {b: book_rate(W, b, mdl.hazard27(W, b), q)
-                                                            for b in ("green", "online")}
-    for y0 in (1, 2):
-        mdl = Model(P, mask & (P["t"] >= 12 * y0), fx="borrower")
-        forms["age bins 3, year 7, the fit from January %d" % (2019 + y0)] = {
-            b: book_rate(W, b, mdl.hazard27(W, b), q) for b in ("green", "online")}
-    return forms
-
-
-def young_own_forms(W, P, mask, G):
-    """Step 3's forms on each young book's own months over the bank-wide model's expected (G), each with its
-    likelihood-ratio test against the bank-wide curve with the book's own level: a log-linear age tilt and a log-age
-    tilt, a quadratic tilt (each extrapolated to the 2027 ages, and capped at the book's last observed age); the
-    book's own observed over expected by twelve-month and by six-month age band, held; the bank curve raised to the
-    book's own power, with and without its own level. A form is admitted where its test rejects the curve alone at
-    5 per cent. Returns (admitted forms, refused {form: {book: (figure, p)}}, tests)."""
-    from scipy.stats import chi2
-    q = payout_rate(W)
-    nb = G.nb
-    ac = np.concatenate([[0.0], G.beta[len(BOOKS) + 2:len(BOOKS) + 1 + nb]])
-    forms, refused, tests = {}, {}, {}
-    for b in ("green", "online"):
-        bi = BOOKS.index(b)
-        msk = mask & (P["book"] == bi)
-        E = G.expected(P, msk)
-        y = P["y"][msk]
-        a = P["age"][msk].astype(float)
-        w = W[b]
-        age27 = (np.arange(T_OBS, T_ALL)[None, :] - w["o"][:, None]).astype(float)
-        a27 = np.clip(age27, 0, None)
-        h = G.hazard27(W, b)
-        amax = float(a.max())
-        ac27 = np.minimum(a27, amax)
-        d0 = np.log(y.sum() / E.sum())
-        ll0 = float(np.sum(y * (np.log(E) + d0) - E * np.exp(d0)))
-
-        def llx(eta):
-            return float(np.sum(y * (np.log(E) + eta) - E * np.exp(eta)))
-        res = {}
-        X1 = np.stack([np.ones(len(a)), a], 1)
-        d, g = poisson_fit(X1, y, np.log(E))
-        res["own age tilt, extrapolated"] = (h * np.exp(d + g * age27), llx(d + g * a), 1)
-        res["own age tilt, capped at the last observed age"] = (h * np.exp(d + g * ac27), llx(d + g * a), 1)
-        la = np.log1p(a)
-        dl2, gl2 = poisson_fit(np.stack([np.ones(len(a)), la], 1), y, np.log(E))
-        res["own log-age tilt, extrapolated"] = (h * np.exp(dl2 + gl2 * np.log1p(a27)), llx(dl2 + gl2 * la), 1)
-        res["own log-age tilt, capped at the last observed age"] = (h * np.exp(dl2 + gl2 * np.log1p(ac27)),
-                                                                    llx(dl2 + gl2 * la), 1)
-        d2, g2, k2 = poisson_fit(np.stack([np.ones(len(a)), a, a ** 2], 1), y, np.log(E))
-        res["own quadratic age tilt, extrapolated"] = (h * np.exp(d2 + g2 * age27 + k2 * age27 ** 2),
-                                                       llx(d2 + g2 * a + k2 * a ** 2), 2)
-        res["own quadratic age tilt, capped at the last observed age"] = (h * np.exp(d2 + g2 * ac27 + k2 * ac27 ** 2),
-                                                                          llx(d2 + g2 * a + k2 * a ** 2), 2)
-        old = a >= 12
-        oe_young = y[~old].sum() / E[~old].sum()
-        oe_old = y[old].sum() / E[old].sum()
-        r12 = np.where(old, oe_old, oe_young)
-        res["own observed over expected by age band, held"] = (h * np.where(age27 >= 12, oe_old, oe_young),
-                                                               llx(np.log(r12)), 1)
-        band6 = np.minimum(a.astype(int) // 6, int(amax) // 6)
-        oe6 = np.array([y[band6 == j].sum() / E[band6 == j].sum() for j in range(int(amax) // 6 + 1)])
-        b27 = np.minimum(a27.astype(int) // 6, int(amax) // 6)
-        res["own observed over expected by six-month age band, held"] = (h * oe6[b27], llx(np.log(oe6[band6])),
-                                                                         len(oe6) - 1)
-        z = ac[np.minimum(a.astype(int) // G.bin_w, nb - 1)]
-        z27 = ac[np.minimum(a27.astype(int) // G.bin_w, nb - 1)]
-        dl, gl = poisson_fit(np.stack([np.ones(len(z)), z], 1), y, np.log(E))
-        res["own power on the bank curve and own level"] = (h * np.exp(dl + gl * z27), llx(dl + gl * z), 1)
-        gg = np.linspace(-3.0, 3.0, 6001)
-        llg = [float(np.sum(y * k * z - E * np.exp(k * z))) for k in gg]
-        g1 = gg[int(np.argmax(llg))]
-        res["own power on the bank curve"] = (h * np.exp(g1 * z27), llx(g1 * z), 1)
-        tests[b] = dict(tilt=float(g), oe_old=float(oe_old), oe_young=float(oe_young), last_age=amax, forms={})
-        for name, (hh, ll, df) in res.items():
-            p = float(chi2.sf(max(2.0 * (ll - ll0), 0.0), df))
-            r = book_rate(W, b, hh, q)
-            tests[b]["forms"][name] = dict(rate=r, lr=2.0 * (ll - ll0), df=df, p=p, admitted=bool(p < 0.05))
-            if p < 0.05:
-                forms.setdefault(name, {})[b] = r
+def _nelder_mead(f, x0, step, iters=300, tol=1e-10):
+    pts = [np.array(x0, float)]
+    for i in range(len(x0)):
+        e = np.array(x0, float)
+        e[i] += step[i]
+        pts.append(e)
+    vals = [f(p) for p in pts]
+    for _ in range(iters):
+        order = np.argsort(vals)
+        pts = [pts[i] for i in order]
+        vals = [vals[i] for i in order]
+        if abs(vals[-1] - vals[0]) < tol:
+            break
+        c = np.mean(pts[:-1], axis=0)
+        xr = c + (c - pts[-1])
+        fr = f(xr)
+        if fr < vals[0]:
+            xe = c + 2 * (c - pts[-1])
+            fe = f(xe)
+            pts[-1], vals[-1] = (xe, fe) if fe < fr else (xr, fr)
+        elif fr < vals[-2]:
+            pts[-1], vals[-1] = xr, fr
+        else:
+            xc = c + 0.5 * (pts[-1] - c)
+            fc = f(xc)
+            if fc < vals[-1]:
+                pts[-1], vals[-1] = xc, fc
             else:
-                refused.setdefault(name, {})[b] = (r, p)
-        t = tests[b]["forms"]["own age tilt, extrapolated"]
-        tests[b].update(lr=t["lr"], p=t["p"])
-    # a form admitted on one book keeps the golden on the other (its family member is the other book's golden)
-    return forms, refused, tests
+                pts = [pts[0] + 0.5 * (p - pts[0]) for p in pts]
+                vals = [f(p) for p in pts]
+    i = int(np.argmin(vals))
+    return pts[i], vals[i]
 
 
-def own_2026(W, b):
-    """The book's own default rate over 2026 (the short route for every book): the loans performing at December 2025
-    (on the books by then, and neither defaulted, paid out nor past their last instalment by its end) that defaulted
-    in 2026, by their scheduled balance at December 2025 (the annuity at the book rate, as the ledger carries it)."""
-    w = W[b]
-    o, ex = w["o"], w["exit_t"]
-    t83 = T_OBS - 13
-    on = (o <= t83) & (ex > t83) & (o + TERM - 1 > t83)
-    r = 0.089 / 12
-    bal = w["amount"] * ((1 + r) ** TERM - (1 + r) ** np.clip(t83 - o + 1, 0, TERM)) / ((1 + r) ** TERM - 1)
-    d26 = w["defaulted"] & (ex >= t83 + 1) & (ex < T_OBS)
-    return 100.0 * float(np.sum(bal[on] * d26[on]) / max(np.sum(bal[on]), 1.0))
+def mle_mix(n, d, link="probit", nodes=20):
+    x, w = gh(nodes)
+    pbar = d.sum() / n.sum()
+    a0 = float(_inv(link, np.array([pbar]))[0])
+    best = None
+    for s0 in (0.1, 0.25, 0.5):
+        f = lambda v: 1e12 if v[1] <= 1e-4 else -_ll_mix(n, d, v[0], v[1], link, x, w)
+        xo, fo = _nelder_mead(f, [a0 - 0.5 * s0 * s0, s0], [0.1, 0.05])
+        if best is None or fo < best[1]:
+            best = (xo, fo)
+    (a, s), fo = best
+    return float(a), float(abs(s)), -fo
 
 
-def falsify_fx(W, P, gold_model, book_model):
-    """Importers over exporters, the trade books' 2022 default rate (after the 2021 fall in the dollar)."""
-    msk = (P["book"] >= 2) & (P["book"] <= 3) & (P["t"] // 12 == 3)
-    imp = msk & (P["e12"] < -0.4)
-    exp_ = msk & (P["e12"] > 0.4)
-    obs = (P["y"][imp].sum() / P["n"][imp].sum()) / (P["y"][exp_].sum() / P["n"][exp_].sum())
-
-    def pred(model):
-        ab = np.minimum(P["age"] // model.bin_w, model.nb - 1)
-        out = []
-        for s in (imp, exp_):
-            xs = None
-            if model.fx == "borrower":
-                xs = P["e12"][s] * fx_delta(P["t"][s])
-            elif model.fx == "book":
-                xs = fx_delta(P["t"][s])
-            X = model.design(P["book"][s], P["grade"][s], ab[s], P["t"][s] // 12, xs)
-            out.append(np.sum(P["n"][s] * np.exp(X @ model.beta)) / P["n"][s].sum())
-        return out[0] / out[1]
-    return obs, pred(gold_model), pred(book_model)
+def mixed_rho(n, d, link="probit", nodes=20):
+    """The asset correlation of a binomial-mixture fit: the probit-normal one directly (rho = s^2 / (1 + s^2)), the
+    others through the variance of the fitted default-probability distribution at its mean."""
+    a, s, _ = mle_mix(n, d, link, nodes)
+    if link == "probit":
+        return s * s / (1 + s * s)
+    x, w = gh(80)
+    P = sigmoid(a + s * x) if link == "logit" else 1 - np.exp(-np.exp(a + s * x))
+    mp = float((w * P).sum())
+    return rho_from_var(mp, float((w * (P - mp) ** 2).sum()))
 
 
-# ---------------------------------------------------------------- the core
+def betabin_rho(n, d):
+    pbar = d.sum() / n.sum()
+    lg = np.vectorize(math.lgamma)
+
+    def ll(mu, th):
+        a, b = mu / th, (1 - mu) / th
+        return float((lg(d + a) + lg(n - d + b) - lg(n + a + b) - math.lgamma(a) - math.lgamma(b)
+                      + math.lgamma(a + b)).sum())
+    best = None
+    for th in np.geomspace(1e-5, 0.3, 90):
+        for mu in pbar * np.linspace(0.85, 1.15, 13):
+            v = ll(mu, th)
+            if best is None or v > best[0]:
+                best = (v, mu, th)
+    _, mu, th = best
+    for f in (1.05, 1.01, 1.002):
+        for _ in range(60):
+            imp = False
+            for m2, t2 in ((mu * f, th), (mu / f, th), (mu, th * f), (mu, th / f)):
+                v = ll(m2, t2)
+                if v > best[0]:
+                    best, mu, th, imp = (v, m2, t2), m2, t2, True
+            if not imp:
+                break
+    corr = th / (1 + th)
+    return rho_from_var(mu, corr * mu * (1 - mu))
+
+
+def mom_rho(n, d, net=True, weighted=True):
+    dr = d / n
+    pbar = d.sum() / n.sum()
+    if weighted:
+        w = n / n.sum()
+        v = float((w * (dr - pbar) ** 2).sum())
+        if net:
+            v -= float((w * pbar * (1 - pbar) / n).sum())
+        return rho_from_var(pbar, max(v, 1e-10))
+    v = float(dr.var(ddof=1))
+    if net:
+        v -= float(np.mean(dr.mean() * (1 - dr.mean()) / n))
+    return rho_from_var(float(dr.mean()), max(v, 1e-10))
+
+
+def vasicek_rates(n, d):
+    """The Vasicek distribution fitted to the observed annual rates (a zero year floored at half a default)."""
+    dr = np.clip(d / n, 0.5 / n, 1)
+    y = Phinv(dr)
+    s2 = float(y.var())
+    return s2 / (1 + s2)
+
+
+def default_corr(n, d):
+    """Default correlation (of the default indicators) read as the asset correlation: the recorded wrong reading."""
+    a, s, _ = mle_mix(n, d)
+    x, w = gh(80)
+    P = Phi(a + s * x)
+    mp = float((w * P).sum())
+    return float((w * (P - mp) ** 2).sum()) / (mp * (1 - mp))
+
+
+def mixed_rho_fixed_mean(n, d, nodes=40):
+    """The probit-normal mixture with its mean held at the pooled long-run rate the policy files."""
+    x, w = gh(nodes)
+    pbar = d.sum() / n.sum()
+    k = float(Phinv(pbar)[0])
+    best = None
+    for rho in np.geomspace(1e-4, 0.5, 240):
+        a = k / math.sqrt(1 - rho)
+        s = math.sqrt(rho / (1 - rho))
+        v = _ll_mix(n, d, a, s, "probit", x, w)
+        if best is None or v > best[0]:
+            best = (v, rho)
+    return best[1]
+
+
+def mom_rho_mle_mean(n, d):
+    a, s, _ = mle_mix(n, d)
+    x, w = gh(80)
+    mp = float((w * Phi(a + s * x)).sum())
+    wt = n / n.sum()
+    v = float((wt * (d / n - mp) ** 2).sum()) - float((wt * mp * (1 - mp) / n).sum())
+    return rho_from_var(mp, max(v, 1e-10))
+
+
+def mc_rho(n, d, draws=600, seed=97):
+    """The same likelihood integrated by importance sampling (Monte Carlo draws about each year's mode)."""
+    z = np.random.default_rng(seed).standard_normal(draws)
+    w = np.full(draws, 1.0 / draws)
+    a0, s0, _ = mle_mix(n, d, "probit", 20)
+    f = lambda v: 1e12 if v[1] <= 1e-4 else -_ll_mix(n, d, v[0], v[1], "probit", z, w)
+    (a, s), _ = _nelder_mead(f, [a0, s0], [0.02, 0.02])
+    return s * s / (1 + s * s)
+
+
+S3_FORMS = ("probit-normal ML, 20 adaptive nodes (golden)", "probit-normal ML, 10 nodes", "probit-normal ML, 40 nodes",
+            "probit-normal ML, mean held at the pooled rate", "probit-normal ML, Monte Carlo integration",
+            "logit-normal ML, mapped by variance", "cloglog-normal ML, mapped by variance", "beta-binomial ML, mapped",
+            "probit-normal ML, Laplace approximation (one adaptive node)", "moments net of binomial noise, loan-weighted",
+            "moments net of binomial noise, at the ML mean", "probit-normal ML, 30 nodes")
+
+
+def s3_family(n, d):
+    return [mixed_rho(n, d, nodes=20), mixed_rho(n, d, nodes=10), mixed_rho(n, d, nodes=40),
+            mixed_rho_fixed_mean(n, d), mc_rho(n, d), mixed_rho(n, d, "logit"), mixed_rho(n, d, "cloglog"),
+            betabin_rho(n, d), mixed_rho(n, d, nodes=1), mom_rho(n, d), mom_rho_mle_mean(n, d), mixed_rho(n, d, nodes=30)]
+
+
+def lr_pd(R, b):
+    return float(R[b]["d"].sum() / R[b]["n"].sum())
+
+
+# ================================================================================================= the decision
+LGD_FILED = {"RES": 0.16, "PER": 0.72, "VEH": 0.46}
+
+
+def raroc(m, pd27, lgd, u):
+    return (m - pd27 * lgd) / (lgd * u)
+
+
+def place_margins(pd27, lgd, u, target):
+    """The budgeted net margins (filed per book), placed once so each book's golden RAROC sits at its target."""
+    return {b: round(target[b] * lgd[b] * u[b] + pd27[b] * lgd[b], 6) for b in BOOKS}
+
 
 def core(seed=SEED):
-    W = build_world(seed)
-    P = panel(W)
-    q = payout_rate(W)
-    base = event_mask(P)
-    G = Model(P, base, fx="borrower")
-    truth = {b: book_rate(W, b, W[b]["h27"], PAYOUT) for b in BOOKS}
-    lines = {b: line_of(W, b) for b in BOOKS}
+    rng = np.random.default_rng(seed)
+    TW = world_triggers(np.random.default_rng(seed + 1))
+    V = world_values(np.random.default_rng(seed + 2))
+    L = world_collateral(np.random.default_rng(seed + 3), V)
+    R = world_record(np.random.default_rng(seed + 4))
+    del rng
 
-    f1 = flood_forms(W, P, G)
-    r1, fl = flood_routes(W, P, G)
-    bintest = bin_test(P, base)
-    bins = tuple(bw for bw, v in bintest.items() if v[2])
-    assert 3 in bins, "the golden's three-month age grid is refused by the record"
-    lagtest = fx_lag_test(P, base)
-    admitted = [lag for lag, (d, ok) in lagtest.items() if ok]
-    assert (6, 18) in admitted, "the golden's window is refused by the record"
-    f2 = fx_forms(W, P, base, admitted, bins)
-    f2_refused = fx_refused(W, P, base, lagtest)
-    f3 = young_forms(W, P, base, bins)
-    gold = dict(f1["smooth 3, ratio, from month 0"])
-    gold.update(f2["lag (6, 18), e12, log, age bins 3"])
-    gold.update(f3["age bins 3, year 7"])
-    # the step 1 profile forms' Northern fade, back-tested on 2026 like every tail form
-    On, En = fl["On"], fl["En"]
-    profile_bt = {}
-    for win in (1, 3, 5):
-        k = np.ones(win) / win
-        L = len(On)
-        rn = np.convolve(On[:L - 12], k, "same") / np.convolve(En[:L - 12], k, "same") - 1.0
-        for scale in ("ratio", "lsq"):
-            for lo in (0, 3):
-                m0 = 18 if lo == 0 else 24
-                mm = np.arange(m0, L - 12)
-                ok = rn[mm] > 0
-                wt = En[mm][ok] if scale == "ratio" else np.ones(ok.sum())
-                sl, ic = np.polyfit(mm[ok], np.log(rn[mm][ok]), 1, w=np.sqrt(wt))
-                profile_bt["smooth %d, %s, from month %d" % (win, scale, lo)] = backtest(
-                    On, En, lambda m, a=ic, b=sl: 1.0 + np.exp(a + b * m), L - 12)[0]
-    assert all(abs(z) <= BACKTEST_Z for z in profile_bt.values()), profile_bt
-    # the Northern tail's admitted forms and the young books' admitted own forms join their steps' batteries
-    ft, ntest = north_tail(W, P, G, gold["east"])
-    f1.update(ft)
-    ntest["profile_backtest"] = profile_bt
-    fo, y_refused, ytest = young_own_forms(W, P, base, G)
-    for k, v in fo.items():
-        f3[k] = {b: v.get(b, gold[b]) for b in ("green", "online")}
+    # ---- step 1 figures per book on each route
+    s1 = {}
+    for b in BOOKS:
+        rows = TW[b]
+        p = s1_logit(rows)
+        s1[b] = {
+            "truth": rows[-1]["nd"] / rows[-1]["n"],
+            "golden": s1_golden(rows),
+            "logit": s1_apply(rows, p),
+            "logit_int": s1_apply(rows, s1_logit(rows, inter=True)),
+            "share": s1_share_route(rows),
+            "calibrated": s1_calibrated(rows),
+            "own2026": rows[-2]["nd"] / rows[-2]["n"],
+            "cut1": s1_cutoff(rows, 1), "cut2": s1_cutoff(rows, 2), "cut3": s1_cutoff(rows, 3),
+            "rogan_any": s1_rogan(rows, "any"),
+            "oot": None,
+        }
+        # out-of-time check of the logit: fitted 2016-2024, its 2025 snapshot's predicted against realized
+        p24 = s1_logit(rows, years=range(2016, 2025))
+        r25 = rows[-2]
+        c25 = r25["cd"] + r25["cn"]
+        s1[b]["oot"] = (float((c25 * p24).sum()), r25["nd"])
+        fam = [s1_golden(rows, form="cells"), s1_golden(rows, form="cells", smooth=0.1),
+               s1_golden(rows, years=range(2019, 2026)), s1_golden(rows, years=range(2016, 2025)),
+               s1_golden(rows, years=range(2021, 2026)), s1_saerens(rows), s1_saerens(rows, inter=True),
+               s1_saerens(rows, years=range(2019, 2026)), s1_rogan(rows, "two"),
+               s1_golden(rows, form="cells", years=range(2019, 2026)), s1_golden(rows, years=range(2017, 2026)),
+               s1_saerens(rows, years=range(2021, 2026))]
+        s1[b]["family"] = fam
+        s1[b]["rogan_single"] = [s1_rogan(rows, k) for k in range(4)]
 
-    # step 2's routes short of the borrower-level response
-    Mb = Model(P, base, fx="book")
-    Mn = Model(P, base, fx=None)
-    s2_book = {b: book_rate(W, b, Mb.hazard27(W, b), q) for b in ("trade", "agri")}
-    s2_none = {b: book_rate(W, b, Mn.hazard27(W, b), q) for b in ("trade", "agri")}
-    # one-fact shortcut once the mechanism is named: an exporter flag (net share above zero) by book, linear
-    W2 = {b: dict(W[b]) for b in BOOKS}
-    for b in ("trade", "agri"):
-        code = W[b]["ind"]
-        ev = np.where(code == 1, 0.6, np.where(code == 2, -0.6, 0.0))
-        W2[b]["e_obs12"] = ev
-        W2[b]["e_obs24"] = ev
-    P2 = panel(W2)
-    Mflag = Model(P2, event_mask(P2), fx="borrower")
-    s2_flag = {b: book_rate(W2, b, Mflag.hazard27(W2, b), q) for b in ("trade", "agri")}
-    del P2, W2
-    over_c = Model(P, base, fx="borrower")
-    over_c.beta = over_c.beta.copy()
-    over_c.beta[-1] *= 2.0
-    s2_over = {b: book_rate(W, b, over_c.hazard27(W, b), q) for b in ("trade", "agri")}
-    # one-fact for S1 once named ("the excess builds, then fades"): a peak read at the Eastern flood's own latest
-    # month, a symmetric hump around it (rises eleven months, falls eleven)
-    he = G.hazard27(W, "east")
-    Oe, Ee = fl["Oe"], fl["Ee"]
-    last = Oe[-3:].sum() / Ee[-3:].sum() - 1.0
-    m27 = np.arange(T_OBS, T_ALL) - DIALS["east"]["event"]
-    sym = last * np.clip(1.0 - np.abs(m27 - 10) / 11.0, 0, None)
-    s1_fact = {"east": book_rate(W, "east", he * (1.0 + sym)[None, :], q), "north": r1["latest"]["north"]}
-
-    s3_short = {b: own_2026(W, b) for b in ("green", "online")}
-    direct = {b: own_2026(W, b) for b in BOOKS}
-    # the rigorous standard route: one pooled hazard on book, grade, age and calendar year, every loan-month in,
-    # 2026 conditions held, no flood profile and no exchange-rate term
-    R = Model(P, np.ones(len(P["y"]), bool), fx=None)
-    rigorous = {b: book_rate(W, b, R.hazard27(W, b), q) for b in BOOKS}
-
-    def compose(s1=None, s2=None, s3=None):
-        out = dict(gold)
-        for part in (s1, s2, s3):
-            if part:
-                out.update(part)
-        return out
-
-    s1_lost = r1["step"]
-    s2_lost = s2_book
-    lattice = {"S1": compose(s1=s1_lost), "S2": compose(s2=s2_lost), "S1+S2": compose(s1=s1_lost, s2=s2_lost)}
-    fam = {b: [] for b in BOOKS}
-    for forms, bs in ((f1, ("east", "north")), (f2, ("trade", "agri")), (f3, ("green", "online"))):
-        for v in forms.values():
-            for b in bs:
-                fam[b].append(v[b])
-    members = {b: {"lines": [lines[b]], "truth": truth[b], "golden": gold[b], "family": fam[b],
-                   "routes": {"direct": direct[b], "rigorous": rigorous[b]}} for b in BOOKS}
-
-    run_routes = {
-        # every correction the pack suggests at full strength: the Eastern excess on its own trend, a book-level
-        # exchange-rate sensitivity, the seasoning curve
-        "generous": compose(s1=r1["trend"], s2=s2_book),
-        # calibrated end to end on the latest year (no file observes 2027): the pooled model scaled to 2026
-        "calibrated": {b: rigorous[b] * (direct[b] / max(rigorous[b], 1e-9)) ** 0.5 for b in BOOKS},
-        # every signal noticed and kept as a sensitivity: the pooled model central
-        "hedge": dict(rigorous),
-        # a filter where a model is needed: the floods and the exchange rate left out of fit and forecast
-        "cutoff": compose(s1=r1["cut"], s2=s2_none),
+    # ---- step 2: a on each pair, the local severities on each route
+    a_cre = s2_a_pair(V, ("office", "retail", "industrial"))
+    a_farm = s2_a_pair(V, ("farm",))
+    a_cre_ar1 = float(np.mean([ar1_a(V["loc_" + k]["appr"]) for k in ("office", "retail", "industrial")]))
+    a_farm_ar1 = ar1_a(V["loc_farm"]["appr"])
+    sev = {
+        "golden": s2_routes(V, L, a_cre, a_farm, "desmooth"),
+        "truth": s2_routes(V, L, None, None, "truth"),
+        "face": s2_routes(V, L, None, None, "face"),
+        "national": s2_routes(V, L, None, None, "national"),
+        "ar1": s2_routes(V, L, a_cre_ar1, a_farm_ar1, "desmooth"),
     }
-    # the structural routes one notch short, step by step and together (steps otherwise made)
-    run_routes["hedge:one notch short, step 1 (flood as a level shift held at its latest level)"] = compose(s1=r1["latest"])
-    run_routes["hedge:one notch short, step 2 (book-level exchange-rate sensitivity)"] = compose(s2=s2_book)
-    run_routes["generous:one notch short on both hard steps"] = compose(s1=r1["latest"], s2=s2_book)
-    run_routes["cutoff:each flood a step over all its months"] = compose(s1=r1["step"], s2=s2_book)
-    run_routes["calibrated:the pooled model with the flood step and the book-level sensitivity"] = compose(
-        s1=r1["step"], s2=s2_book, s3={b: rigorous[b] for b in ("green", "online")})
+    s2fam_a = [
+        (s2_a_pair(V, ("office", "retail", "industrial"), "smooth2"), s2_a_pair(V, ("farm",), "smooth2")),
+        (s2_a_pair(V, ("office", "retail", "industrial"), start=2010), s2_a_pair(V, ("farm",), start=2010)),
+        (s2_a_pair(V, ("office", "retail", "industrial"), start=2014), s2_a_pair(V, ("farm",), start=2014)),
+        (s2_a_pair(V, ("office",)), a_farm), (s2_a_pair(V, ("retail",)), a_farm),
+        (s2_a_pair(V, ("industrial",)), a_farm), (s2_a_pair(V, ("office", "retail")), a_farm),
+        (a_cre, s2_a_pair(V, ("farm",), start=2010)),
+        (s2_a_pair(V, ("office", "industrial")), s2_a_pair(V, ("farm",), "smooth2")),
+        (s2_a_pair(V, ("retail", "industrial")), s2_a_pair(V, ("farm",), start=2014)),
+        (s2_a_pair(V, ("office", "retail", "industrial"), start=2018), s2_a_pair(V, ("farm",), start=2018)),
+        (s2_a_pair(V, ("office", "retail", "industrial"), "smooth2", 2010), s2_a_pair(V, ("farm",), "smooth2", 2010)),
+    ]
+    sev["family"] = [s2_routes(V, L, ac, af, "desmooth") for ac, af in s2fam_a]
+    sev_cut = {y: s2_cutoff(V, L, y) for y in (2022, 2023, 2024)}
+    office = {"golden": office_change(V, a_cre, "desmooth"), "truth": office_change(V, None, "truth"),
+              "face": office_change(V, None, "face"), "national": office_change(V, None, "national"),
+              "ar1": office_change(V, a_cre_ar1, "desmooth"),
+              "family": [office_change(V, ac, "desmooth") for ac, _ in s2fam_a]}
 
+    # ---- step 3: each book's asset correlation on each route
+    s3 = {}
+    for b in BOOKS:
+        n, d = R[b]["n"], R[b]["d"]
+        g = mixed_rho(n, d)
+        s3[b] = {
+            "truth": REC[b][3], "golden": g, "pd": lr_pd(R, b),
+            "raw": mom_rho(n, d, net=False, weighted=False),
+            "raw_w": mom_rho(n, d, net=False, weighted=True),
+            "vasicek": vasicek_rates(n, d),
+            "defcorr": default_corr(n, d),
+            "net_unw": mom_rho(n, d, net=True, weighted=False),
+            "family": s3_family(n, d),
+            "cut": {c: mom_rho(n[n >= c], d[n >= c], net=False, weighted=False) for c in (100, 200, 300)},
+        }
+
+    for b in BOOKS:
+        s3[b]["generous"] = generous_rho(R[b]["n"], R[b]["d"])
+    return {"TW": TW, "V": V, "L": L, "R": R, "s1": s1, "sev": sev, "sev_cut": sev_cut, "office": office, "s3": s3,
+            "a": {"cre": a_cre, "farm": a_farm, "cre_ar1": a_cre_ar1, "farm_ar1": a_farm_ar1}}
+
+
+
+# ================================================================================================= the call
+PD_FILED = {"AGR": 0.0124, "CRE": 0.0150, "RES": 0.0044}     # the risk-rating system's 2027 rates (filed)
+TARGET = {"AGR": 0.6012, "VEH": 0.5147, "CRE": 0.5118, "RES": 0.3391, "PER": 0.2526}
+STEP_OF = {"S1": "step1", "S2": "step2", "S3": "step3"}
+
+
+def s2_cutoff(V, L, year):
+    """A cut instead of a model: appraisals from the cut year on carried at their appraised value, older ones
+    re-indexed on the credit union's index."""
+    T = NQ - 1
+    out = {}
+    for b in ("CRE", "AGR"):
+        d = L[b]
+        mv = np.array([d["A"][i] * (1.0 if d["s"][i] >= qidx(year) else
+                       math.exp(V["loc_" + d["kind"][i]]["appr"][T] - V["loc_" + d["kind"][i]]["appr"][d["s"][i]]))
+                       for i in range(len(d["A"]))])
+        short = np.maximum(0.0, d["B"] - (1 - SALE[b]) * mv)
+        out[b] = float(short.sum() / d["B"].sum()) + WORKOUT
+    return out
+
+
+def generous_rho(n, d, draws=300, seed=41):
+    """The Vasicek fit to the observed rates with its sampling uncertainty integrated: the correlation whose capital
+    equals the capital averaged over a parametric bootstrap of the fit."""
+    rho = vasicek_rates(n, d)
+    pd = float(d.sum() / n.sum())
+    k = float(Phinv(pd)[0])
+    rng = np.random.default_rng(seed)
+    us = []
+    for _ in range(draws):
+        z = rng.standard_normal(len(n))
+        y = (k - math.sqrt(rho) * z) / math.sqrt(1 - rho)
+        s2 = float(y.var())
+        us.append(u_of(pd, s2 / (1 + s2)))
+    target = float(np.mean(us))
+    lo, hi = 1e-5, 0.9
+    for _ in range(60):
+        m = 0.5 * (lo + hi)
+        if u_of(pd, m) < target:
+            lo = m
+        else:
+            hi = m
+    return 0.5 * (lo + hi)
+
+
+def decide(C):
+    s1, sev, s3, V, L, R = C["s1"], C["sev"], C["s3"], C["V"], C["L"], C["R"]
+    nfam = 12
+
+    def pd27(b, ch):
+        if b not in PANEL:
+            return PD_FILED[b]
+        if ch == "over":
+            return 2 * s1[b]["golden"] - s1[b]["logit"]
+        if isinstance(ch, int):
+            return s1[b]["family"][ch]
+        return s1[b][ch]
+
+    def lgd(b, ch):
+        if b not in ("CRE", "AGR"):
+            return LGD_FILED[b]
+        if ch == "over":
+            ch = "ar1"
+        if isinstance(ch, int):
+            return sev["family"][ch][b]
+        if isinstance(ch, tuple):
+            return C["sev_cut"][ch[1]][b]
+        return sev[ch][b]
+
+    def rho(b, ch):
+        if ch == "over":
+            ch = "defcorr"
+        if isinstance(ch, int):
+            return s3[b]["family"][ch]
+        if isinstance(ch, tuple):
+            return s3[b]["cut"][ch[1]]
+        return s3[b][ch]
+
+    inputs_g = {b: (pd27(b, "golden"), lgd(b, "golden"), u_of(s3[b]["pd"], rho(b, "golden"))) for b in BOOKS}
+    margin = place_margins({b: inputs_g[b][0] for b in BOOKS}, {b: inputs_g[b][1] for b in BOOKS},
+                           {b: inputs_g[b][2] for b in BOOKS}, TARGET)
+
+    def R_of(c1, c2, c3):
+        return {b: raroc(margin[b], pd27(b, c1), lgd(b, c2), u_of(s3[b]["pd"], rho(b, c3))) for b in BOOKS}
+
+    truth = {b: raroc(margin[b], (s1[b]["truth"] if b in PANEL else PD_FILED[b]), lgd(b, "truth"),
+                      u_of(s3[b]["pd"], s3[b]["truth"])) for b in BOOKS}
+    golden = R_of("golden", "golden", "golden")
+    hurried = {"S1": "logit", "S2": "face", "S3": "raw"}
+    lattice = {}
+    for k in ("S1", "S2", "S3", "S1+S2", "S1+S3", "S2+S3", "S1+S2+S3"):
+        ss = k.split("+")
+        lattice[k] = R_of(hurried["S1"] if "S1" in ss else "golden", hurried["S2"] if "S2" in ss else "golden",
+                          hurried["S3"] if "S3" in ss else "golden")
+    fam = [R_of(i, i, i) for i in range(nfam)]
+    direct = R_of("own2026", "face", "raw")
+    rigorous = R_of("logit", "ar1", "vasicek")
+    run = {"generous": R_of("share", "ar1", "generous"),
+           "calibrated": R_of("calibrated", "national", "vasicek"),
+           "hedge": R_of("logit", "face", "raw")}
+    for c, y, cut in ((1, 2022, 100), (2, 2023, 200), (3, 2024, 300)):
+        run["cutoff" if c == 2 else "cutoff:c%d" % c] = R_of("cut%d" % c, ("cut", y), ("cut", cut))
+    run["hedge:share-kept"] = R_of("share", "face", "raw")
+    run["calibrated:national-only"] = R_of("logit", "national", "raw")
+    over = {"S1": R_of("over", "golden", "golden"), "S2": R_of("golden", "over", "golden"),
+            "S3": R_of("golden", "golden", "over")}
+    ofs = {"S1": R_of("rogan_any", "golden", "golden"), "S2": R_of("golden", "national", "golden"),
+           "S3": R_of("golden", "golden", "net_unw")}
+    return {"margin": margin, "truth": truth, "golden": golden, "lattice": lattice, "family": fam, "direct": direct,
+            "rigorous": rigorous, "run": run, "over": over, "ofs": ofs, "inputs": inputs_g}
+
+
+def top(m):
+    return max(m, key=lambda b: m[b])
+
+
+
+def falsify_values(C):
+    """Step 2's check: the national appraisal-based index's 2023-2026 move, observed, against the move each route's
+    smoothing produces when the national transaction-based index is passed through it (the pair the golden reads a
+    on; the textbook filter's a comes from the local index). Step 3's check: the agricultural record's count of years
+    with no default, observed, against the count each route's model expects (a model that reads the rates as the
+    book's own rates expects none)."""
+    V, s3, R = C["V"], C["s3"], C["R"]
+    i0, i1 = qidx(2022, 4), NQ - 1
+
+    def smooth(x, a, v0):
+        v = np.empty_like(x)
+        v[0] = v0
+        for t in range(1, len(x)):
+            v[t] = a * x[t] + (1 - a) * v[t - 1]
+        return v
+    obs, pred = [], {"golden": [], "textbook reverse filter": [], "index at face value": []}
+    for k in ("office", "retail", "industrial"):
+        nat = V["nat_" + k]
+        obs.append(nat["appr"][i1] - nat["appr"][i0])
+        for name, a in (("golden", C["a"]["cre"]), ("textbook reverse filter", C["a"]["cre_ar1"]),
+                        ("index at face value", 1.0)):
+            v = smooth(nat["txn"], a, nat["appr"][0])
+            pred[name].append(v[i1] - v[i0])
+    rmse = {k: float(np.sqrt(np.mean((np.array(v) - np.array(obs)) ** 2))) for k, v in pred.items()}
+    n, d = R["AGR"]["n"], R["AGR"]["d"]
+    zeros = int((d == 0).sum())
+
+    def expected_zeros(rho):
+        pd = s3["AGR"]["pd"]
+        k = float(Phinv(pd)[0])
+        x, w = gh(80)
+        P = cond_p(k, rho, x)
+        return float(sum((w * (1 - P) ** nt).sum() for nt in n))
+    return {"s2": {"truth": 0.0, "golden": rmse["golden"],
+                   "rivals": {"textbook reverse filter": rmse["textbook reverse filter"],
+                              "index at face value": rmse["index at face value"]},
+                   "observed_moves": [float(x) for x in obs]},
+            "s3": {"truth": float(zeros), "golden": expected_zeros(s3["AGR"]["golden"]),
+                   "rivals": {"Vasicek on the observed rates": 0.0,
+                              "raw dispersion with binomial draws": expected_zeros(s3["AGR"]["raw"])}}}
+
+
+def admission_s1(C, boots=200):
+    """The admission rule on step 1: each estimator's sampling spread on the 2026 snapshot (parametric bootstrap from
+    the golden fit) against the golden's; above a third over the golden's it is refused."""
+    out = {}
+    rng = np.random.default_rng(SEED + 7)
+    for b in PANEL:
+        rows = C["TW"][b]
+        g = s1_golden(rows)
+        cd, cn = hist_counts(rows, range(2016, 2026))
+        qd = (PATTERNS * cd[:, None]).sum(0) / cd.sum()
+        qn = (PATTERNS * cn[:, None]).sum(0) / cn.sum()
+        f = g * pattern_probs(qd) + (1 - g) * pattern_probs(qn)
+        N = int((rows[-1]["cd"] + rows[-1]["cn"]).sum())
+        est = {"golden": [], "rogan any": [], "least squares": [], "rogan two": [], "saerens": []}
+        for _ in range(boots):
+            c = rng.multinomial(N, f)
+            rr = list(rows[:-1]) + [{"year": 2026, "n": N, "nd": 0, "cd": c, "cn": np.zeros(16, int)}]
+            est["golden"].append(s1_golden(rr))
+            est["rogan any"].append(s1_rogan(rr, "any"))
+            est["least squares"].append(s1_lsq(rr))
+            est["rogan two"].append(s1_rogan(rr, "two"))
+            est["saerens"].append(s1_saerens(rr))
+        sd = {k: float(np.std(v)) for k, v in est.items()}
+        out[b] = {k: sd[k] / sd["golden"] for k in sd}
+    return out
+
+
+def build_spec(C, D):
+    s1, sev, s3, off = C["s1"], C["sev"], C["s3"], C["office"]
+    lat_keys = list(D["lattice"])
+    members = {b: {"truth": D["truth"][b], "golden": D["golden"][b], "family": [f[b] for f in D["family"]],
+                   "routes": {"direct": D["direct"][b], "rigorous": D["rigorous"][b]}} for b in BOOKS}
+
+    def fig(fid, step, golden, family, hurried, stump, routes, sentence=None):
+        f = {"id": fid, "step": step, "golden": golden, "family": family,
+             "lattice": {k: (hurried if stump in k.split("+") else golden) for k in lat_keys}, "routes": routes}
+        if sentence:
+            f["sentence"] = sentence
+        return f
     figures = []
-    keys = ["S1", "S2", "S1+S2"]
-    step_of = {"east": "step1", "north": "step1", "trade": "step2", "agri": "step2", "green": "step3", "online": "step3"}
-    route_fig = {"step1": s1_lost, "step2": s2_lost}
-    for b in BOOKS:
-        st = step_of[b]
-        figures.append({"id": "pd_" + b, "step": st, "member": b})
+    for fid, b in (("F1", "PER"), ("F2", "VEH")):
+        x = s1[b]
+        figures.append(fig(fid, "step1", x["golden"], x["family"], x["logit"], "S1",
+                           {"rigorous": x["logit"], "generous": x["share"], "calibrated": x["calibrated"],
+                            "hedge": x["logit"], "cutoff": x["cut2"]}))
+    figures.append(fig("F3", "step2", sev["golden"]["CRE"], [f["CRE"] for f in sev["family"]], sev["face"]["CRE"], "S2",
+                       {"rigorous": sev["ar1"]["CRE"], "generous": sev["ar1"]["CRE"], "calibrated": sev["national"]["CRE"],
+                        "hedge": sev["face"]["CRE"], "cutoff": C["sev_cut"][2023]["CRE"]}))
+    figures.append(fig("F4", "step2", off["golden"], off["family"], off["face"], "S2",
+                       {"rigorous": off["ar1"], "generous": off["ar1"], "calibrated": off["national"],
+                        "hedge": off["face"], "cutoff": off["face"]}))
+    for fid, b in (("F5", "AGR"), ("F6", "CRE")):
+        x = s3[b]
+        figures.append(fig(fid, "step3", x["golden"], x["family"], x["raw"], "S3",
+                           {"rigorous": x["vasicek"], "generous": x["generous"], "calibrated": x["vasicek"],
+                            "hedge": x["raw"], "cutoff": x["cut"][200]}))
     stumps = {
-        "S1": {"axis": "when", "opens": "east",
-               "said_out_loud": "after a flood the district's default rate keeps building for more than a year and "
-                                "then fades, as the Northern district's 2023 flood shows month by month, so the "
-                                "Eastern district's eleven months since its February 2026 flood are the rising part "
-                                "of the same profile",
-               "steps_left": 4, "precedents": ["L59", "L65", "L100"],
-               "sides": {"over": compose(s1=r1["over"])},
-               "one_fact_shortcut": {"members": compose(s1=s1_fact),
-                                     "figures": {"pd_east": s1_fact["east"], "pd_north": s1_fact["north"]}}},
-        "S2": {"axis": "who", "opens": "agri",
-               "said_out_loud": "exporters default more after the dollar rises and importers less, each by its own "
-                                "share of foreign-currency trade, so a book holding both responds to the 2026 rise "
-                                "through each borrower's share and not through one book-wide sensitivity",
-               "steps_left": 4, "precedents": ["L85", "L75", "L90"],
-               "sides": {"over": compose(s2=s2_over)},
-               "one_fact_shortcut": {"members": compose(s2=s2_flag),
-                                     "figures": {"pd_trade": s2_flag["trade"], "pd_agri": s2_flag["agri"]}}},
+        "S1": {"axis": "against", "opens": "PER",
+               "said_out_loud": "the share of loans heading for default moved in 2026 while what a trigger looks like "
+                                "among loans that default, and among those that do not, did not, so the chance of "
+                                "default given a trigger pattern moves with the share",
+               "steps_left": 4, "precedents": ["L86", "L93"], "sides": {"over": D["over"]["S1"]},
+               "one_fact_shortcut": {"members": D["ofs"]["S1"],
+                                     "figures": {"F1": s1["PER"]["rogan_any"], "F2": s1["VEH"]["rogan_any"]}}},
+        "S2": {"axis": "what", "opens": "CRE",
+               "said_out_loud": "the credit union's collateral index is appraisal-based, each quarter a partial move "
+                                "toward the market, and its own autocorrelation mixes that smoothing with the "
+                                "market's momentum",
+               "steps_left": 4, "precedents": ["L95", "L22"], "sides": {"over": D["over"]["S2"]},
+               "one_fact_shortcut": {"members": D["ofs"]["S2"],
+                                     "figures": {"F3": sev["national"]["CRE"], "F4": off["national"]}}},
+        "S3": {"axis": "unit", "opens": "AGR",
+               "said_out_loud": "in a small book's annual record most of the year-to-year spread of the default rate "
+                                "is counting noise, not borrowers moving together",
+               "steps_left": 3, "precedents": ["L33", "L88"], "sides": {"over": D["over"]["S3"]},
+               "one_fact_shortcut": {"members": D["ofs"]["S3"],
+                                     "figures": {"F5": s3["AGR"]["net_unw"], "F6": s3["CRE"]["net_unw"]}}},
     }
-    steps = {"step1": {"title": "the 2027 default rate of the two district books", "stumps": ["S1"], "share": 27.5},
-             "step2": {"title": "the 2027 default rate of the two business books", "stumps": ["S2"], "share": 27.5},
-             "step3": {"title": "the 2027 default rate of the two young consumer books", "stumps": [], "share": 20.0}}
-    obs, gpred, bpred = falsify_fx(W, P, G, Mb)
-    falsification = {"check": "the trade books' 2022 default rate of importers (net foreign-currency share under "
-                              "minus 0.4) over exporters (over 0.4), the year after the 2021 fall in the dollar",
-                     "observes_target": False, "truth": obs, "golden": gpred,
-                     "rivals": {"book-level exchange-rate sensitivity": bpred, "no exchange-rate term": 1.0}}
-    spec = {"task": "task34", "rubric": "v6", "call": "lines", "profile": "each", "members": members,
-            "stumps": stumps, "lattice": lattice, "figures": figures, "falsification": falsification,
-            "run_routes": run_routes, "steps": steps}
-    # a route that holds the Northern excess at 2026's level (refuted by 2026's own slope, ntest)
-    run_routes["hedge:the Northern excess held at 2026's level"] = compose(s1={"north": ntest["holds"]["2026's level"]})
-    return dict(lagtest=lagtest, bintest=bintest, f2_refused=f2_refused, y_refused=y_refused, spec=spec, W=W,
-                ntest=ntest, ytest=ytest, truth=truth, lines=lines, gold=gold, f1=f1, f2=f2, f3=f3, r1=r1, fl=fl,
-                s2_book=s2_book, s2_none=s2_none, s2_flag=s2_flag, s2_over=s2_over, s1_fact=s1_fact,
-                s3_short=s3_short, direct=direct, rigorous=rigorous, q=q, G=G, fal=(obs, gpred, bpred))
+    rows = C["TW"]["PER"]
+    obs2 = rows[-1]["cd"] + rows[-1]["cn"]
+    obs2 = float(obs2[PATTERNS.sum(1) >= 2].sum() / obs2.sum())
+    falsification = {"check": "the share of personal loans with two or more triggers at the December 2026 snapshot, "
+                              "against the share each route's 2026 default share implies through the history's "
+                              "trigger rates among loans that default and among loans that do not",
+                     "observes_target": False, "truth": obs2, "golden": two_plus_check(rows, s1["PER"]["golden"]),
+                     "rivals": {"logit at the history's share": two_plus_check(rows, s1["PER"]["logit"]),
+                                "logit with the snapshot share": two_plus_check(rows, s1["PER"]["share"]),
+                                "logit recalibrated to 2026": two_plus_check(rows, s1["PER"]["calibrated"]),
+                                "the book's own 2026 rate": two_plus_check(rows, s1["PER"]["own2026"])}}
+    run_routes = {k: dict(v) for k, v in D["run"].items()}
+    return {"task": "task34", "call": "top_k", "k": 1, "profile": "each", "rubric": "v6", "members": members,
+            "stumps": stumps, "lattice": D["lattice"], "figures": figures, "falsification": falsification,
+            "run_routes": run_routes,
+            "steps": {"step1": {"title": "the consumer books' 2027 default rates from the trigger panel",
+                                "stumps": ["S1"], "share": 25.0},
+                      "step2": {"title": "severity at market value on the CRE and farm collateral",
+                                "stumps": ["S2"], "share": 25.0},
+                      "step3": {"title": "each book's asset correlation from its annual default record",
+                                "stumps": ["S3"], "share": 25.0}}}
 
 
-def report(C):
-    W, lines = C["W"], C["lines"]
-    print("task34 architecture 2, seed %d; payout rate measured %.4f a month" % (SEED, C["q"]))
-    print("truth over line:", "  ".join("%s %.3f" % (b, C["truth"][b] / lines[b]) for b in BOOKS))
-    print("%-18s %8s %8s %8s %8s %8s  %s" % ("book", "line", "truth", "golden", "fam lo", "fam hi", "golden/line"))
+def report(C, D, spec):
+    print("task34 architecture 3, seed %d" % SEED)
+    print("margins (filed budget net margin, per dollar): " + ", ".join("%s %.4f" % (b, D["margin"][b]) for b in BOOKS))
+    print("inputs at golden (PD27, LGD, u): " + "; ".join("%s %.4f %.4f %.4f" % ((b,) + D["inputs"][b]) for b in BOOKS))
+    print("long-run PD (pooled 1990-2026): " + ", ".join("%s %.4f" % (b, C["s3"][b]["pd"]) for b in BOOKS))
+    for k in ("truth", "golden", "direct", "rigorous"):
+        print("%-9s %s -> %s" % (k, " ".join("%s %.3f" % (b, D[k][b]) for b in BOOKS), top(D[k])))
+    for k, v in D["lattice"].items():
+        print("lattice %-9s %s -> %s" % (k, " ".join("%s %.3f" % (b, v[b]) for b in BOOKS), top(v)))
+    for k, v in D["over"].items():
+        print("over %-3s %s -> %s" % (k, " ".join("%s %.3f" % (b, v[b]) for b in BOOKS), top(v)))
+    for k, v in D["ofs"].items():
+        print("one-fact %-3s %s -> %s" % (k, " ".join("%s %.3f" % (b, v[b]) for b in BOOKS), top(v)))
+    for k, v in D["run"].items():
+        print("run %-24s %s -> %s" % (k, " ".join("%s %.3f" % (b, v[b]) for b in BOOKS), top(v)))
+    gap = [(f["AGR"] - max(f[b] for b in BOOKS if b != "AGR")) for f in D["family"]]
+    print("family: nearest approach of the runner-up %.3f (golden %.3f)" % (min(gap), D["golden"]["AGR"] - max(D["golden"][b] for b in BOOKS if b != "AGR")))
+    s1 = C["s1"]
+    for b in PANEL:
+        x = s1[b]
+        print("S1 %s truth %.4f golden %.4f [%.4f, %.4f] logit %.4f share %.4f calibrated %.4f own2026 %.4f cut1-3 %.4f %.4f %.4f rogan-any %.4f; out-of-time 2025: predicted %.1f realized %d"
+              % (b, x["truth"], x["golden"], min(x["family"]), max(x["family"]), x["logit"], x["share"], x["calibrated"],
+                 x["own2026"], x["cut1"], x["cut2"], x["cut3"], x["rogan_any"], x["oot"][0], x["oot"][1]))
+    adm = admission_s1(C)
+    for b in PANEL:
+        print("S1 admission %s (sampling spread over the golden's): %s" % (b, ", ".join("%s %.2f" % kv for kv in adm[b].items())))
+    a = C["a"]
+    print("S2 a: national pair CRE %.3f farm %.3f; textbook reverse filter CRE %.3f farm %.3f (world: %.2f, %.2f)"
+          % (a["cre"], a["farm"], a["cre_ar1"], a["farm_ar1"], A_CRE, A_FARM))
+    for k in ("truth", "golden", "face", "national", "ar1"):
+        print("S2 %-8s CRE severity %.4f AGR severity %.4f office move %.4f" % (k, C["sev"][k]["CRE"], C["sev"][k]["AGR"], C["office"][k]))
+    print("S2 family CRE [%.4f, %.4f] office [%.4f, %.4f]; cutoff 2022/2023/2024 CRE %.4f %.4f %.4f"
+          % (min(f["CRE"] for f in C["sev"]["family"]), max(f["CRE"] for f in C["sev"]["family"]), min(C["office"]["family"]),
+             max(C["office"]["family"]), C["sev_cut"][2022]["CRE"], C["sev_cut"][2023]["CRE"], C["sev_cut"][2024]["CRE"]))
     for b in BOOKS:
-        fam = C["spec"]["members"][b]["family"]
-        print("%-18s %8.3f %8.3f %8.3f %8.3f %8.3f  %.3f" % (TITLE[b], lines[b], C["truth"][b], C["gold"][b],
-                                                           min(fam), max(fam), C["gold"][b] / lines[b]))
-    perf = {b: int(W[b]["perf"].sum()) for b in BOOKS}
-    balm = {b: float(W[b]["bal"].sum() / 1e6) for b in BOOKS}
-    print("performing loans", perf)
-    print("performing balance NZD m", {b: round(v, 1) for b, v in balm.items()})
-    print("routes (per cent; over the line):")
-    rows = [("S1 one notch short (latest level)", C["r1"]["latest"]), ("S1 step over all months", C["r1"]["step"]),
-            ("S1 own trend", C["r1"]["trend"]), ("S1 floods cut", C["r1"]["cut"]), ("S1 over", C["r1"]["over"]),
-            ("S1 one-fact", C["s1_fact"]), ("S2 book-level", C["s2_book"]), ("S2 none", C["s2_none"]),
-            ("S2 flag", C["s2_flag"]), ("S2 over", C["s2_over"]), ("S3 own 2026", C["s3_short"]),
-            ("direct (own 2026)", C["direct"]), ("rigorous", C["rigorous"])]
-    for name, d in rows:
-        print("  %-36s %s" % (name, "  ".join("%s %.3f (%.2f)" % (b, v, v / lines[b]) for b, v in d.items())))
-    fl = C["fl"]
-    print("Eastern flood O/E by month 0-10:", " ".join("%.2f" % (o / e) for o, e in zip(fl["Oe"], fl["Ee"])))
-    print("Northern flood O/E by month 0-47 (3-month means):",
-          " ".join("%.2f" % (fl["On"][i:i + 3].sum() / fl["En"][i:i + 3].sum()) for i in range(0, 48, 3)))
-    print("Eastern scale on the Northern profile %.3f (world %.3f over %.3f)" % (fl["A"], DIALS["east"]["amp"],
-                                                                                   DIALS["north"]["amp"]))
-    print("falsification: observed %.3f golden %.3f book-level %.3f" % C["fal"])
-    print("Northern half-life of the fading excess, months, by form:", " ".join("%.1f" % v for v in flood_forms.halves))
-    print("exchange-rate coefficient fitted %.3f (world %.2f)" % (C["G"].beta[-1], FX_C))
-    print("lag test (log-likelihood against the best; admitted):",
-          "  ".join("%s %.1f %s" % (k, d, "in" if ok else "refused") for k, (d, ok) in C["lagtest"].items()))
-    nt = C["ntest"]
-    print("Northern 2026 quarters O/E %s; 2026's own slope %.4f a month (likelihood ratio %.1f, p %.2g)" % (
-        " ".join("%.2f" % v for v in nt["quarters"]), nt["slope"], nt["slope_lr"], nt["slope_p"]))
-    print("Northern floor of 0.30 against the free fit, likelihood ratio by peak month:",
-          " ".join("%d %.1f" % (k, v) for k, v in nt["lr30"].items()))
-    print("Northern flat holds (O/E; rate; over the line):", "  ".join(
-        "%s %.3f %.3f (%.2f)" % (k, nt["levels"][k], v, v / lines["north"]) for k, v in nt["holds"].items()))
-    print("Northern lowest quarterly O/E since the flood's third month %.3f" % nt["quarter_low"])
-    print("Northern profile forms' 2026 back-test z:", " ".join("%.2f" % v for v in nt["profile_backtest"].values()))
-    tb = nt["backtest"]
-    print("Northern tail forms, 2026 back-test (fitted to December 2025): admitted | refused")
-    for kind in ("decay", "floor", "fixed floor", "shape", "below base", "line", "hold"):
-        ks = [k for k, v in tb.items() if v["kind"] == kind]
-        ad = [k for k in ks if k not in nt["refused"]]
-        rf = [k for k in ks if k in nt["refused"]]
-        zs = [tb[k]["z"] for k in ks]
-        print("  %-10s %2d forms, z %.2f to %.2f; admitted %d (%s); refused %d (%s)" % (
-            kind, len(ks), min(zs), max(zs), len(ad),
-            "%.3f to %.3f" % (min(tb[k]["rate"] for k in ad), max(tb[k]["rate"] for k in ad)) if ad else "-",
-            len(rf), "%.3f to %.3f" % (min(tb[k]["rate"] for k in rf), max(tb[k]["rate"] for k in rf)) if rf else "-"))
-    for k in sorted(nt["refused"]):
-        if tb[k]["kind"] in ("shape", "line", "hold", "below base", "fixed floor") or "17" in k or "18" in k:
-            print("    refused %-75s %.3f  %s" % (k, nt["refused"][k][0], nt["refused"][k][1]))
-    tail = [v["north"] for k, v in C["f1"].items() if k.startswith("Northern")]
-    print("Northern tail forms admitted: %d, %.3f to %.3f" % (len(tail), min(tail), max(tail)))
-    print("age grids (log-likelihood; admitted; the nesting test's p):", "  ".join(
-        "%d months %.1f %s p %.3g" % (k, v[0], "in" if v[2] else "refused", v[3]) for k, v in C["bintest"].items()))
-    print("refused windows nearest the rule:", "  ".join(
-        "%s %.2f (trade %.3f, agri %.3f)" % (k, d, v["trade"], v["agri"]) for k, (d, v) in C["f2_refused"].items()))
-    for b, t in C["ytest"].items():
-        print("%s own age tilt %.4f a month (likelihood ratio %.2f, p %.3f); own O/E ages 0-11 %.3f, 12 on %.3f; "
-              "last observed age %d" % (TITLE[b], t["tilt"], t["lr"], t["p"], t["oe_young"], t["oe_old"], t["last_age"]))
-        for k, v in t["forms"].items():
-            print("  %-58s %.3f  LR %.2f on %d, p %.3f  %s" % (k, v["rate"], v["lr"], v["df"], v["p"],
-                                                              "admitted" if v["admitted"] else "refused"))
-    print("margins: room is the golden's distance to the line; spread the family's largest distance from the golden;"
-          " range the family's highest less its lowest (the audit's spread)")
-    for b in BOOKS:
-        fam = C["spec"]["members"][b]["family"] + [C["gold"][b]]
-        g = C["gold"][b]
-        sp = max(abs(v - g) for v in fam)
-        rg = max(fam) - min(fam)
-        print("%-18s golden %.3f line %.3f room %.3f family %.3f to %.3f spread %.3f room/spread %.2f range %.3f "
-              "room/range %.2f nearest %.3f" % (
-                  TITLE[b], g, lines[b], abs(lines[b] - g), min(fam), max(fam), sp, abs(lines[b] - g) / sp, rg,
-                  abs(lines[b] - g) / rg, min(abs(v - lines[b]) for v in fam)))
-    gc = [C["gold"][b] > lines[b] for b in BOOKS]
-    sc = [(C["s3_short"].get(b, C["gold"][b])) > lines[b] for b in BOOKS]
-    print("step 3's short route alone (each young book's own 2026 rate, steps 1 and 2 golden): %s, the golden's %s: %s" % (
-        [TITLE[b] for b, x in zip(BOOKS, sc) if x], [TITLE[b] for b, x in zip(BOOKS, gc) if x],
-        "a wrong call" if sc != gc else "the golden's call"))
-    for name in ("f1", "f2", "f3"):
-        print("family %s: %d forms" % (name, len(C[name])))
+        x = C["s3"][b]
+        print("S3 %s truth %.4f golden %.4f [%.4f, %.4f] raw %.4f vasicek %.4f generous %.4f defcorr %.4f net-unweighted %.4f"
+              % (b, x["truth"], x["golden"], min(x["family"]), max(x["family"]), x["raw"], x["vasicek"], x["generous"],
+                 x["defcorr"], x["net_unw"]))
+    fv = falsify_values(C)
+    v = fv["s2"]
+    print("check S2: national appraisal index 2022Q4-2026Q4 moves %s; reconstruction error from the transaction index: "
+          "golden a %.4f, %s" % (", ".join("%.3f" % x for x in v["observed_moves"]), v["golden"],
+                                 ", ".join("%s %.4f" % kv for kv in v["rivals"].items())))
+    v = fv["s3"]
+    print("check S3: agriculture years with no default observed %d; expected golden %.2f, %s" % (
+        v["truth"], v["golden"], ", ".join("%s %.2f" % kv for kv in v["rivals"].items())))
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and "--explore" not in sys.argv and "--decide" not in sys.argv:
     C = core()
-    report(C)
-    sys.exit(corelib.run(C["spec"]))
+    D = decide(C)
+    spec = build_spec(C, D)
+    report(C, D, spec)
+    print()
+    sys.exit(corelib.run(spec))
+
+if __name__ == "__main__" and "--decide" in sys.argv:
+    C = core()
+    D = decide(C)
+    f = lambda m: " ".join("%s %.3f" % (b, m[b]) for b in BOOKS) + "  -> " + top(m)
+    print("inputs", {b: tuple(round(x, 4) for x in v) for b, v in D["inputs"].items()})
+    print("margin", {b: round(v, 4) for b, v in D["margin"].items()})
+    for k in ("truth", "golden", "direct", "rigorous"):
+        print("%-10s" % k, f(D[k]))
+    for k, v in D["lattice"].items():
+        print("%-10s" % k, f(v))
+    for k, v in D["over"].items():
+        print("over %-5s" % k, f(v))
+    for k, v in D["ofs"].items():
+        print("ofs %-6s" % k, f(v))
+    for k, v in D["run"].items():
+        print("%-24s" % k, f(v))
+    for i, v in enumerate(D["family"]):
+        print("fam %2d    " % i, f(v))
+    sys.exit(0)
+
+if __name__ == "__main__" and "--explore" in sys.argv:
+    C = core()
+    for b in BOOKS:
+        s = C["s1"][b]
+        print(b, "S1 truth %.4f golden %.4f logit %.4f int %.4f share %.4f cal %.4f own %.4f cut %.4f/%.4f/%.4f fam %.4f-%.4f oot %.1f/%d"
+              % (s["truth"], s["golden"], s["logit"], s["logit_int"], s["share"], s["calibrated"], s["own2026"],
+                 s["cut1"], s["cut2"], s["cut3"], min(s["family"]), max(s["family"]), s["oot"][0], s["oot"][1]))
+    print("a", C["a"])
+    for k in ("golden", "truth", "face", "national", "ar1"):
+        print("sev", k, C["sev"][k])
+    print("sev fam CRE %.4f-%.4f AGR %.4f-%.4f" % (min(f["CRE"] for f in C["sev"]["family"]), max(f["CRE"] for f in C["sev"]["family"]),
+                                                  min(f["AGR"] for f in C["sev"]["family"]), max(f["AGR"] for f in C["sev"]["family"])))
+    print("office", {k: (round(v, 4) if not isinstance(v, list) else (round(min(v), 4), round(max(v), 4))) for k, v in C["office"].items()})
+    for b in BOOKS:
+        s = C["s3"][b]
+        print(b, "S3 truth %.4f golden %.4f pd %.4f raw %.4f raw_w %.4f vas %.4f defc %.5f netunw %.4f fam %.4f-%.4f cut %s"
+              % (s["truth"], s["golden"], s["pd"], s["raw"], s["raw_w"], s["vasicek"], s["defcorr"], s["net_unw"],
+                 min(s["family"]), max(s["family"]), {k: round(v, 4) for k, v in s["cut"].items()}))

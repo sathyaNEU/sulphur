@@ -1,16 +1,16 @@
 {
  "task": "task34",
- "status": "DRAWING",
+ "status": "DESIGN",
  "domain": "banking-credit-financial-risk",
- "subdomain": "expected-credit-loss-provisioning",
+ "subdomain": "stress-testing-capital",
  "objective": "forecasting",
- "stage": 1,
- "stage_name": "draw",
+ "stage": 2,
+ "stage_name": "design",
  "updated": "2026-12-11",
  "doctrine": "throughout",
- "data_route": "simulated process (dataset-generation section 2): the generator simulates the mutual bank's loan servicing, business accounts, emergency declarations and the exchange-rate series from core.py build_world()",
- "call": "At 31 December 2026 move the Eastern district, Agri services and Online personal books to lifetime measurement and keep the Northern district, Trade business and Green books on twelve months (each book's 2027 default rate against one and a half times its balance-weighted approval rate: Eastern 5.275 against 4.142, Agri 3.317 against 2.643, Online 3.669 against 3.436; Northern 3.107 against 3.617, Trade 3.822 against 4.710, Green 3.343 against 4.249; recomputed on the cut pack)",
- "chain": "R1 the loan-month panel rebuilt from the ledger and the register (reflex, Step-by-Step only); R2 the 2027 default rate of the two district books (step 1, hard, S1: the Northern flood's whole profile by months since the event, scaled on the Eastern flood's first eleven months and read at months 11 to 22; the Northern book's fading excess fitted and carried); R3 the 2027 default rate of the two business books (step 2, hard, S2: each borrower's net foreign-currency share rebuilt from its account flows and a multiplicative response to the dollar's lagged move fitted on it, at the lag the likelihood test admits); R4 the 2027 default rate of the two young books (step 3, demanding: the seasoning curve at their 2027 ages); R5 the importer-over-exporter check after the 2021 fall in the dollar; R6 the set moved to lifetime measurement",
+ "data_route": "simulated process (dataset-generation section 2): the generator simulates Larkspur Prairie Credit Union's consumer early-warning panel, collateral tape, regional and national property indices, provincial farmland series and annual default record from core.py's world functions (world_triggers, world_values, world_collateral, world_record)",
+ "call": "Give the 2027 growth allowance to the Agriculture book: 2027 return after expected credit losses per dollar of credit capital Agriculture 0.601, Vehicle and equipment 0.515, Commercial real estate 0.512, Residential 0.339, Personal 0.253 (core.py seed 2731; recomputed on the cut pack)",
+ "chain": "R1 each book's long-run default rate 1990-2026 (assembly, not graded); R2 the personal and vehicle books' 2027 default rates (step 1, hard, S1: the 2026 distress share from the trigger patterns with class trigger rates held, F1 7.38, F2 1.13 per cent); R3 and R4 commercial real estate loss on default at market value and the local office move since 2022Q4 (step 2, hard, S2: appraisal smoothing identified on the national pair, F3 8.17 per cent, F4 -32.4 per cent); R5 the agriculture and CRE asset correlations (step 3, hard, S3: binomial-mixture fit to the default counts, F5 2.87, F6 4.17 per cent); R6 each book's return (combine, not graded); R7 the book picked",
  "architecture": 3,
  "loops": 0,
  "history": [
@@ -121,26 +121,35 @@
   {
    "date": "2026-12-11",
    "event": "architecture 2's platform run 1 reached the golden's call (steps 2 and 3 missed on figures on the golden's side of every line); REDESIGN to architecture 3"
+  },
+  {
+   "date": "2026-12-11",
+   "event": "architecture 3 drawn and designed by the stump-architect (on Opus, Fable unavailable): Larkspur Prairie Credit Union, Saskatchewan, CAD; pick one of five lending books for the 2027 growth allowance on 2027 return after expected credit losses per dollar of one-in-a-thousand-year credit capital; three independent hard steps at 25 each, profile each: S1 prior shift on the consumer trigger panel (PER 7.38 against the history logit's 4.66), S2 appraisal smoothing identified on the national appraisal and transaction pair (CRE severity 8.17 against 6.73 booked and 9.97 reverse filter), S3 asset correlation from a binomial-mixture fit to the default counts (AGR 2.87 against 5.77 on the rates). core.py CORE PASS level 5 (any one step lost 60, any two 35, reflex, rigorous and four run routes 10); card v3 registered; DESIGN_NOTE rewritten (precut 2 FAIL only from architecture 2's checks.py and effort.json); prompt drafted, voice-check exit 0"
+  },
+  {
+   "date": "2026-12-11",
+   "event": "DRAWN architecture 3: core level 5 (S1 trigger prior shift, S2 appraisal smoothing on the national pair, S3 binomial-mixture asset correlation), card v3 registered, note and prompt written; architecture 2 generator and pack removed; precut exit 0"
   }
  ],
- "resume": "DRAWING architecture 3: a new draw in banking-credit-financial-risk (forecasting), new evidence and a pick-one decision; three independent hard steps whose most rigorous standard routes land across the call; /build resume task34",
+ "resume": "/build task34 from 3",
  "precut": {
   "exit": 0,
-  "date": "2026-12-10",
-  "last_line": "PASS  task34: 103 checks, 0 FAIL, 0 WARN"
+  "date": "2026-12-11",
+  "last_line": "PASS  task34: 101 checks, 0 FAIL, 2 WARN",
+  "note": "architecture 2's generator, pack, goldens and reports removed before the DRAWN commit (stage 3 writes architecture 3's); WARN rows: effort.json not yet written, skeleton screen clear with 4 WARN"
  },
  "core": {
   "exit": 0,
-  "date": "2026-12-10",
-  "last_line": "CORE PASS level 4  task34",
-  "seed": 3434
+  "date": "2026-12-11",
+  "last_line": "CORE PASS level 5  task34",
+  "seed": 2731
  },
- "level": 4,
+ "level": 5,
  "guard_heart": {
-  "date": "2026-12-10",
+  "date": "2026-12-11",
   "verdict": "WARN",
   "against": {},
-  "ruling": "architecture 2 registered without --force (guard.py check WARN, heart WARN); the v1 BLOCK against task33 v2 and ag_task12 v3 cleared by the redraw, no override"
+  "ruling": "architecture 3 registered (guard.py check WARN: lesson warnings only; weight measurement and context artifact published_series after modeling, hard-to-measure and filed_standard BLOCKed on recent builds); v1 and v2 in lineage"
  },
  "runs": {
   "arch1": {

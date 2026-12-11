@@ -1,18 +1,18 @@
 {
   "task": "task34",
   "project": "sulfur",
-  "architecture": "v2",
-  "drawn": "2026-12-09",
+  "architecture": "v3",
+  "drawn": "2026-12-11",
   "slot_note": "",
   "domain": "banking-credit-financial-risk",
-  "subdomain": "expected-credit-loss-provisioning",
-  "niche": "which of a New Zealand mutual bank's six lending books move to lifetime expected-loss measurement at 31 December 2026, each book's 2027 twelve-month default rate against one and a half times the rate its loans were approved at: two district books after floods, read at the months the latest flood has not reached on the earlier flood's whole profile; two business books after the 2026 rise in the dollar, read borrower by borrower through each one's own share of foreign-currency trade in its business accounts; and two young books read on the bank's seasoning curve",
+  "subdomain": "stress-testing-capital",
+  "niche": "which one of a Saskatchewan credit union's five lending books takes the 2027 growth allowance on its 2027 return after expected credit losses per dollar of one-in-a-thousand-year credit capital: the personal and vehicle books' 2027 default rates read off the December early-warning triggers when the share of loans heading for default has moved, the commercial property and farm books' loss on default at market value read through appraisal-based collateral indices, and each book's asset correlation read from small books' annual default counts since 1990",
   "objective": "forecasting",
-  "shape": "07",
-  "decision_type": "designation_set",
-  "answer_unit": "set_of_items",
-  "answer": "At 31 December 2026 move the Eastern district, Agri services and Online personal books to lifetime measurement and keep the Northern district, Trade business and Green books on twelve months: the Eastern flood's excess is still building into 2027 on the Northern flood's profile, and Agri services' exporters outweigh its importers after the dollar's 2026 rise; read as a level shift held flat, the floods would move the Northern book and keep the Eastern, and read through one book-wide sensitivity to the dollar, Agri services would stay on twelve months.",
-  "answer_source": "task34/generator/core.py (architecture 2, seed 3434), to be recomputed on the cut pack",
+  "shape": "03",
+  "decision_type": "pick_one_of_n",
+  "answer_unit": "named_option",
+  "answer": "Give the 2027 growth allowance to the Agriculture book: on 2027 return after expected credit losses per dollar of credit capital it earns about 60 per cent, ahead of Vehicle and equipment (about 51.5), Commercial real estate (about 51.2), Residential mortgages (about 33.9) and Personal loans (about 25.3); read with the personal book's 2027 default rate from a trigger model fitted on the history, Personal loans would win, with the commercial collateral on the appraisal index as booked Commercial real estate would win, and with each book's correlation fitted to its annual default rates as recorded Vehicle and equipment would win.",
+  "answer_source": "task34/generator/core.py (architecture 3, seed 2731), to be recomputed on the cut pack",
   "gap": [
     "time",
     "population"
@@ -25,80 +25,83 @@
     "G13",
     "G16"
   ],
-  "gate_g": "forecasting",
+  "gate_g": "method_or_model_selection",
   "calibration_form": "none",
   "stump_strategy": "forecast_method_backtest",
-  "decisive_rule_filed": false,
+  "decisive_rule_filed": true,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "register",
+  "context_artifact": "published_series",
   "stump_class": "analytical",
-  "analyst_test": "The careful but hurried pass fits one pooled default hazard on book, grade, loan age and calendar year, puts each flood in as a level shift from its month and the dollar in as one sensitivity per book, holds the reporting-date conditions for 2027 and back-tests on 2025 and 2026; it moves the Northern district (its 2023 flood still counted in) and keeps the Eastern district on twelve months (its flood held at a level that is still rising), and keeps Agri services on twelve months because a book-wide linear sensitivity averages its exporters' rise and its importers' fall to a small net.",
-  "domain_test": "The deciding analysis is the staging test of the expected-loss standard itself: each book's forward twelve-month default rate set against the rate its loans were approved at, built from a disaster's default profile by months since the event and from each business borrower's foreign-currency exposure; with another field's nouns there is no approval rate to compare against, no loan whose distress follows a flood through insurance and relief, and no borrower whose repayment capacity moves with the exchange rate through its own trade, so the call sentence stops meaning anything.",
-  "layer2_family": "forecast_uncertainty",
-  "layer2_pattern": "own:earlier_event_profile_scaled_on_current_event_and_borrower_level_exposure_response",
+  "analyst_test": "The careful but hurried pass fits a loan-level logit of next-year default on the four December triggers per consumer book over 2016-2025 (its 2025 out-of-time check passes) and applies it to the 2026 snapshot, revalues the commercial and farm collateral on the credit union's appraisal-based indices (or unsmooths them with the textbook first-order reverse filter), and fits each book's asset correlation to its annual default rates 1990-2026 as a Vasicek distribution; the personal book's 2027 rate comes out near 4.7 per cent against 7.4, the commercial severity near 6.7 or 10.0 per cent against 8.2, and the farm correlation near 5.8 per cent against 2.9, and the allowance goes to Personal loans.",
+  "domain_test": "The deciding analysis is credit capital allocation itself: a forward default rate per book under a changed distress share, a loss given default at market value on appraisal-lagged collateral, and an asset correlation in the one-factor capital formula read from default counts; with another field's nouns there is no expected loss netted from margin, no one-in-a-thousand-year conditional default rate and no appraisal-smoothed collateral, so the call sentence stops meaning anything.",
+  "layer2_family": "estimation_fit",
+  "layer2_pattern": "own:prior_shift_on_trigger_panel_and_appraisal_smoothing_identified_on_pair_and_binomial_mixture_correlation",
   "layer1": [
-    "a second loan-month row when a payment reversal is re-run after month end, the month-end row standing",
-    "the April 2021 servicing migration: day-month-year dates and one-letter statuses before it, ISO dates and three-letter statuses after",
-    "branch codes renumbered in July 2024, the register writing the code of the day and the branch list carrying both",
-    "loans restructured inside the bank closed under the old number (a transfer row) and re-opened under a new number from the same sequence, the old number on the new loan's register row",
-    "arrears that cure the next month, now and then after two",
-    "business relationship summaries by quarter and transaction currency at the NZD value on the day, eight to ten quarters per customer, a pure exporter's NZD receipts at nil"
+    "the trigger panel's December 2020 snapshot taken on 4 January 2021 (a holiday cut), its file name carrying the later date",
+    "the vehicle book renamed from Auto to Vehicle and equipment in 2022, both names in the default record by year",
+    "collateral appraisal dates as the appraiser wrote them (day-month-year before the 2019 system change, ISO after), a few desk reviews with no new value",
+    "the provincial farmland series semiannual before 2012 and quarterly after, both on one file",
+    "loans transferred between books at renewal appearing in both books' January counts for that year, flagged",
+    "national property indices published with a one-quarter lag and revised once, the vintage on each row"
   ],
   "stakeholder_role": "not stated in the prompt",
-  "role_family": "compliance_or_audit",
+  "role_family": "portfolio_manager",
   "scoring_unit": "other",
   "spine": {
-    "file": "loan_month_ledger_2019_2026.csv",
-    "rows": 3763868,
-    "entity": "one row is one loan in one month: book, district, balance, instalment, days past due, status",
-    "grain": "loan x month",
+    "file": "trigger_panel_2016_2026.csv",
+    "rows": 164101,
+    "entity": "one row is one consumer loan at one December snapshot: book, the four early-warning triggers, balance, and default within the next twelve months where known",
+    "grain": "loan x December snapshot",
     "source": "synthetic"
   },
-  "forum": "committee_or_panel",
-  "forcing_event": "period_close",
+  "forum": "board_of_directors",
+  "forcing_event": "budget_or_appropriation",
   "org_family": "financial_institution",
   "world": {
-    "geography": "New Zealand; an invented mutual bank, its books and its people are fictional",
-    "currency": "NZD",
-    "org_type": "mutual bank, six lending books, about 52,000 performing loans and NZD 750 million",
+    "geography": "Saskatchewan, Canada; an invented credit union, its books and its people are fictional",
+    "currency": "CAD",
+    "org_type": "credit union, five lending books, about 25,000 performing loans",
     "invented_names": [
-      "Kowhai Mutual Bank"
+      "Larkspur Prairie Credit Union"
     ],
     "people": [
-      "Mackenzie Duncan",
-      "Philip Fowler",
-      "Lisa Bird",
-      "Trevor McGrath"
+      "Regina Delacruz",
+      "Kevin Clark",
+      "Monica Johnson",
+      "Richard Porter"
     ]
   },
   "deliverables": [
-    "lifetime_staging_review_2026-12-31.xlsx",
-    "book_staging_2026-12-31.csv"
+    "growth_allowance_2027.xlsx",
+    "book_raroc_2027.csv"
   ],
   "opening_move": "question-first",
   "question_form": "which",
-  "driver": "Each member's forward event rate is a base rate on a shared age curve times a forward factor no history of the member itself shows. For two members a shock's excess builds for more than a year and then fades, so the window's rate is read at months the latest shock has not reached on an earlier shock's whole profile, scaled on the latest shock's first months; a level shift held at its latest value keeps the rising member out and the faded one in. For two others a driver's move acts on each unit in proportion to its own signed exposure, recorded only in a linked transaction record, and multiplicatively, so a member-level linear sensitivity averages the opposite responses to a small net while the member's rate rises.",
-  "driver_concrete": "The Eastern district's February 2026 flood is read on the Northern district's January 2023 flood by months since the event (a spike, then a wave of distress peaking about eighteen months in and fading after), scaled on the Eastern flood's first eleven months: 5.28 per cent for 2027 against a line of 4.14, where the flood as a level shift gives 3.84; the Northern book's own fading excess, fitted as a decay from its peak and kept only where it passes a one-year back-test, gives 3.11 against 3.62, where the level shift gives 6.20. Agri services' 2027 rate from each borrower's net foreign-currency share in its business relationship summaries and a response fitted on it is 3.32 against a line of 2.64, where one book-wide sensitivity to the dollar gives 2.27.",
-  "stump": "A competent solver keeps the Eastern district on twelve months (3.84 per cent against a 4.14 line) and moves the Northern district (6.20 against 3.62) by putting each flood into a pooled hazard as a level shift held at the reporting date, and keeps Agri services on twelve months (2.27 against 2.64) with one sensitivity to the dollar per book.",
-  "answer_shape": "forecast-bands-drivers",
-  "weight": "modeling",
+  "driver": "Each member's return is a margin less a forward loss rate times a severity, over a tail capital charge set by a correlation; each of the three inputs is read on a record whose naive reading is biased in a known direction for a different reason. The forward event rate comes from signals whose rates within each outcome class are stable while the class mix moved, so a posterior model fitted on the history carries the old mix; the severity comes from a value series that is a partial adjustment of the market and whose own autocorrelation cannot separate that adjustment from momentum in the market, so it is identified only on a second series pair; and the correlation comes from event counts whose dispersion is mostly counting noise in the small early years, so a fit to the observed rates reads noise as correlation.",
+  "driver_concrete": "Personal loans' 2027 default rate from the 2026 trigger patterns with each class's trigger rates read off 2016-2025 is 7.38 per cent, where the history-fitted logit gives 4.66; the commercial book's severity on the local index unsmoothed with the smoothing read off the national appraisal and transaction pair (0.225) is 8.17 per cent, where the booked index gives 6.73 and the first-order reverse filter (0.136) gives 9.97; the farm book's asset correlation from the binomial-mixture fit to its 1990-2026 counts is 2.87 per cent, where the Vasicek fit to the rates gives 5.77.",
+  "stump": "A competent solver gives the allowance to Personal loans: its 2027 default rate from a logit fitted on the 2016-2025 triggers is about 4.7 per cent against 7.4 (return 0.75 or more against 0.25), and on the other two inputs the booked or first-order-unsmoothed collateral and the rate-fitted correlations move the commercial and farm books.",
+  "answer_shape": "composite-score",
+  "weight": "measurement",
   "chain_signature": [
     "assembly-reconciliation",
     "forecasting",
+    "missingness-measurement",
     "modeling",
-    "forecasting",
-    "validation",
+    "uncertainty",
     "synthesis"
   ],
-  "results": "R1 the loan-month panel rebuilt from the ledger and the register; R2 the 2027 default rate of the two district books (step 1, hard, S1: the earlier flood's profile by months since the event, scaled on the latest flood's months); R3 the 2027 default rate of the two business books (step 2, hard, S2: each borrower's foreign-currency share from the account flows, the response fitted on it); R4 the 2027 default rate of the two young books (step 3, the seasoning curve at their 2027 ages); R5 the importer-over-exporter check after the 2021 fall in the dollar; R6 the set of books moved to lifetime measurement",
-  "one_fact_test": "The most useful sentence is that after a flood the default rate rises in a spike and then a larger wave that builds for about a year and a half; it rescues 1 of 6 results (the district books' rates), and only once the Northern profile is aligned on months since the event and scaled on the Eastern flood's months: the hump read from the Eastern flood's own months files 0.64 of the line, and the business books, the importer check and the call stay wrong.",
+  "results": "R1 the trigger panel and the default record assembled per book; R2 the personal and vehicle books' 2027 default rates (step 1, hard, S1: the 2026 distress share from the trigger patterns with class trigger rates held); R3 the commercial book's loss on default at market value and the local office market's move since 2022 (step 2, hard, S2: the appraisal smoothing identified on the national pair); R4 the farm and commercial books' asset correlations (step 3, hard, S3: binomial-mixture fit to the default counts); R5 each book's 2027 return per dollar of credit capital; R6 the book that takes the allowance",
+  "one_fact_test": "The most useful sentence is that the trigger rates among defaulting and non-defaulting loans hold steady while the share of loans heading for default moves; it rescues the personal book's rate (1 of 6 graded figures) through an any-trigger correction, but that correction gives the vehicle book 0.72 per cent against 1.13 (refuted by the 2026 two-or-more-trigger share), and the collateral, correlation and call figures stay wrong.",
   "strategy_label": "UNTESTED",
   "mechanism_source": "design_note",
   "differentiation": {
     "ag_task12": "ag_task12 sizes workout recoveries on already-defaulted pools from pooled settlements, employer remittances and court dockets; here the loans are performing and the call is each book's forward default rate against its approval rate, read from a flood profile by months since the event and from borrowers' foreign-currency exposure.",
     "task29": "task29 forecasts origination channels' default rates for new lending under a changed standard from declined referrals and income evidence; here the existing books' staging at a balance date turns on a disaster's default profile and an exchange-rate response by borrower, with no application or underwriter in the record.",
-    "task4": "task4 v12 forecasts spare-part demand from fault streams whose exposures moved together in the record and a fix embodied part by part; here each lending book's 2027 default rate against its approval rate turns on a flood's default profile read on an earlier flood by months since the event and on each business borrower's foreign-currency exposure in its accounts, with no host fault, swap stream or embodied fix."
+    "task4": "task4 v12 forecasts spare-part demand from fault streams whose exposures moved together in the record and a fix embodied part by part; here each lending book's 2027 default rate against its approval rate turns on a flood's default profile read on an earlier flood by months since the event and on each business borrower's foreign-currency exposure in its accounts, with no host fault, swap stream or embodied fix.",
+    "ag_task11": "ag_task11 re-estimates a class prior on unlabelled records inside a go or hold on a retail price change; here the prior shift is one of three independent inputs (with appraisal unsmoothing and a binomial-mixture correlation) to a credit capital return that picks one lending book.",
+    "task16": "task16 picks one option after inverting a recording algorithm and a chance-agreement fit; here the inversion is the partial-adjustment filter of an appraisal index identified on a national appraisal and transaction pair, beside a prior-shift default rate and a binomial-mixture asset correlation, and the pick is a lending book on return per dollar of credit capital.",
+    "task6": "task6 allocates a budget across units with a prior-shift re-estimate among competing-risk and censoring corrections; here one lending book is named on a one-factor capital return and the prior shift sits in a consumer early-warning panel."
   },
   "lineage": [
     {
@@ -151,36 +154,97 @@
     },
     {
       "architecture": "v2",
-      "fate": "spent 2026-12-11: platform run 1 of the cut at e6aafa9 filed the golden's set (Eastern district, Agri services and Online personal move); it transported the Northern flood profile on sight (R134), rebuilt each borrower's net foreign-currency share with a lagged dollar response (R135, figures above band) and seasoned the young books on a mature book's hazard with a fitted ratio (R136, figures below band); every fitted route landed on the golden's side of its line, so the call held"
+      "fate": "spent 2026-12-11: platform run 1 of the cut at e6aafa9 filed the golden's set (Eastern district, Agri services and Online personal move); it transported the Northern flood profile on sight (R134), rebuilt each borrower's net foreign-currency share with a lagged dollar response (R135, figures above band) and seasoned the young books on a mature book's hazard with a fitted ratio (R136, figures below band); every fitted route landed on the golden's side of its line, so the call held",
+      "driver": "Each member's forward event rate is a base rate on a shared age curve times a forward factor no history of the member itself shows. For two members a shock's excess builds for more than a year and then fades, so the window's rate is read at months the latest shock has not reached on an earlier shock's whole profile, scaled on the latest shock's first months; a level shift held at its latest value keeps the rising member out and the faded one in. For two others a driver's move acts on each unit in proportion to its own signed exposure, recorded only in a linked transaction record, and multiplicatively, so a member-level linear sensitivity averages the opposite responses to a small net while the member's rate rises.",
+      "skeleton": {
+        "decision_form": "set_over_threshold",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "analog_event_calibration",
+          "customer_specific_response",
+          "exposure_seen_only_in_linked_record",
+          "effect_fade_with_time"
+        ],
+        "mechanisms": [
+          "flood_excess_builds_then_fades_by_months_since_event",
+          "earlier_flood_profile_scaled_on_latest_flood_months",
+          "exporters_and_importers_respond_oppositely_to_the_exchange_rate",
+          "borrower_foreign_currency_share_from_account_flows",
+          "seasoning_curve_read_at_forward_ages"
+        ],
+        "detection": [
+          "natural_experiment_in_record",
+          "residual_by_subgroup",
+          "second_source_at_other_grain"
+        ],
+        "moves": [
+          "excess_hazard_on_base_table",
+          "measure_response_shape_from_events",
+          "rate_on_driver_exposure",
+          "fit_on_producing_state_read_at_target",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "exogenous_long_record",
+          "event_timeline",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "which",
+        "second-sentence opener": "under",
+        "deliverable set": "csv+xlsx"
+      },
+      "answer": "At 31 December 2026 move the Eastern district, Agri services and Online personal books to lifetime measurement and keep the Northern district, Trade business and Green books on twelve months: the Eastern flood's excess is still building into 2027 on the Northern flood's profile, and Agri services' exporters outweigh its importers after the dollar's 2026 rise; read as a level shift held flat, the floods would move the Northern book and keep the Eastern, and read through one book-wide sensitivity to the dollar, Agri services would stay on twelve months.",
+      "niche": "which of a New Zealand mutual bank's six lending books move to lifetime expected-loss measurement at 31 December 2026, each book's 2027 twelve-month default rate against one and a half times the rate its loans were approved at: two district books after floods, read at the months the latest flood has not reached on the earlier flood's whole profile; two business books after the 2026 rise in the dollar, read borrower by borrower through each one's own share of foreign-currency trade in its business accounts; and two young books read on the bank's seasoning curve",
+      "decision_type": "designation_set",
+      "subdomain": "expected-credit-loss-provisioning",
+      "world": {
+        "geography": "New Zealand; an invented mutual bank, its books and its people are fictional",
+        "currency": "NZD",
+        "org_type": "mutual bank, six lending books, about 52,000 performing loans and NZD 750 million",
+        "invented_names": [
+          "Kowhai Mutual Bank"
+        ],
+        "people": [
+          "Mackenzie Duncan",
+          "Philip Fowler",
+          "Lisa Bird",
+          "Trevor McGrath"
+        ]
+      }
     }
   ],
-  "notes": "Architecture 2 (re-root 2026-12-09, the v1 core spent on platform run 1, R119 and R120): level 4, three steps, two hard (S1 the earlier flood's profile read at months the latest flood has not reached; S2 each business borrower's foreign-currency share driving a multiplicative response to the dollar); step 3 the young books on the seasoning curve. Decision form: the set of books whose 2027 default rate exceeds one and a half times their approval rate (lifetime measurement).",
+  "notes": "Architecture 3 (re-root 2026-12-11, v1 and v2 spent on platform run 1, R119, R120, R134 to R136): level 5, three independent hard steps at 25/25/25 (S1 prior shift on the consumer trigger panel; S2 appraisal smoothing identified on the national pair; S3 asset correlation from a binomial-mixture fit to default counts). Decision form: pick one book on 2027 return after expected losses per dollar of one-in-a-thousand-year credit capital; profile each.",
   "skeleton": {
-    "decision_form": "set_over_threshold",
-    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "decision_form": "rank_n_name_one",
+    "answer_pattern": "each_correction_alone_flips",
     "lessons": [
-      "analog_event_calibration",
-      "customer_specific_response",
-      "exposure_seen_only_in_linked_record",
-      "effect_fade_with_time"
+      "unlabelled_pool_apportioned_by_varying_mix",
+      "record_algorithm_inversion",
+      "shared_group_event_covariance",
+      "variance_beyond_sampling_noise"
     ],
     "mechanisms": [
-      "flood_excess_builds_then_fades_by_months_since_event",
-      "earlier_flood_profile_scaled_on_latest_flood_months",
-      "exporters_and_importers_respond_oppositely_to_the_exchange_rate",
-      "borrower_foreign_currency_share_from_account_flows",
-      "seasoning_curve_read_at_forward_ages"
+      "trigger_rates_within_outcome_class_stable_while_distress_share_moves",
+      "appraisal_index_partial_adjustment_confounded_with_market_momentum",
+      "smoothing_identified_on_national_appraisal_and_transaction_pair",
+      "default_count_dispersion_mostly_binomial_in_small_early_years",
+      "one_factor_asset_correlation_from_binomial_mixture_of_counts"
     ],
     "detection": [
-      "natural_experiment_in_record",
-      "residual_by_subgroup",
-      "second_source_at_other_grain"
+      "naive_ignores_what_it_should_depend_on",
+      "second_source_at_other_grain",
+      "naive_depends_on_what_it_should_not"
     ],
     "moves": [
-      "excess_hazard_on_base_table",
-      "measure_response_shape_from_events",
-      "rate_on_driver_exposure",
-      "fit_on_producing_state_read_at_target",
+      "prior_shift_reestimate_on_unlabelled",
+      "invert_recording_algorithm",
+      "variance_components",
       "variant_sweep_holds_call"
     ],
     "file_roles": [
@@ -189,22 +253,27 @@
       "second_grain_source",
       "reference_register",
       "exogenous_long_record",
-      "event_timeline",
+      "quotes_or_costs",
       "unused_distractor"
     ]
   },
   "shell": {
     "question form": "which",
-    "second-sentence opener": "under",
+    "second-sentence opener": "it",
     "deliverable set": "csv+xlsx"
   },
-  "architecture_spent": null,
-  "registered": "2026-12-09T23:57:34Z",
+  "architecture_spent": false,
   "lineage_shells": [
     {
       "question form": "whether",
       "second-sentence opener": "the",
       "deliverable set": "csv+xlsx"
+    },
+    {
+      "question form": "which",
+      "second-sentence opener": "under",
+      "deliverable set": "csv+xlsx"
     }
-  ]
+  ],
+  "registered": "2026-12-11T06:54:14Z"
 }
