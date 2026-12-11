@@ -351,37 +351,37 @@ Decisive steps: S1 the censored sign-up curve and the stock and flow replay (ste
 
 | ID | Term or convention | Readings | Golden | Ruled out by |
 |---|---|---|---|---|
-| SF1 | commercial loss | the three lines only; or with technical loss, meter error or estimated reads added | the sum of the three lines | the prompt ("the sum of three lines") and LC-27 section 2, which lists the three lines and states that technical loss is covered under the regulator's formula |
-| SF2 | lots for a district | round down, round to nearest, round up | the most whole lots at or under the estimate | the prompt's sentence on whole lots |
-| SF3 | a lot | 0.5 MW for 8,760 hours; or a peak or seasonal product | 4.38 GWh | the prompt ("0.5 MW in every hour of 2027, so 4.38 GWh") |
+| SF1 | commercial loss | the three lines only; or with technical loss, meter error or estimated reads added | the sum of the three lines | LC-27 section 2.1, which defines expected 2027 commercial loss as the sum of the three lines and states that technical loss is covered separately under the regulator's tariff formula |
+| SF2 | lots for a district | round down, round to nearest, round up | the most whole lots at or under the estimate | LC-27 section 2.2 ("the largest whole number of 4.38 GWh lots at or under its expected 2027 commercial loss") |
+| SF3 | a lot | 0.5 MW for 8,760 hours; or a peak or seasonal product | 4.38 GWh | the prompt ("0.5 MW baseload lots") and LC-27 section 2.2 ("0.5 MW across all 8,760 hours of calendar year 2027, equal to 4.38 GWh per lot") |
 | SF4 | no-contract energy of 2027 | energy drawn in calendar 2027; or the kWh of spells that end in 2027 | drawn in calendar 2027 | LC-27 section 3.1 ("energy drawn in the calendar year at supplies with no contract in force on the day") |
 | SF5 | 2027 account closures | 2026's closures carried day for day; a trend; a forecast | 2026's by day, class and district | LC-27 section 3.2 (the planning basis for closures is the last full year's calendar) |
-| SF6 | the round in 2027 | none from 1 January; a phased end | none; supplies disconnected before 2027 stay disconnected | the field services plan's programme table (zero rounds and zero crew-days from 1 January 2027) and LC-27 section 3.3 |
+| SF6 | the round in 2027 | none from 1 January; a phased end | none; supplies disconnected before 2027 stay disconnected | the field services plan's programme table (zero rounds and zero crew-days from 1 January 2027) and LC-27 section 3.2 |
 | SF7 | sign-up behaviour with no round | unchanged; slower with no threat of disconnection | unchanged | the field services plan (the round gave no notice to the supply; the reminder letters at 14 and 45 days continue unchanged) |
 | SF8 | energy of a bypass | the Order's assessed annual quantity by connection class; or a metered shortfall | the assessed quantity, pro rata to the share of the year it runs | the Order's article on assessed quantities and LC-27 section 4.1 |
-| SF9 | which supplies the bypass line prices | the December 2026 watch list; or also supplies flagged during 2027 | the December 2026 list | the prompt ("the supplies sitting on the December 2026 watch list") and LC-27 section 4.2 |
-| SF10 | when a found bypass stops counting | the middle of its visit month; the month start or end | the middle of the visit month | LC-27 section 4.3 (half the month of the visit) |
-| SF11 | a supply regularised or cleared in 2027 | clean for the rest of 2027; may start again | clean for the rest of 2027 | LC-27 section 4.3 |
+| SF9 | which supplies the bypass line prices | the December 2026 watch list; or also supplies flagged during 2027 | the December 2026 list | the prompt ("supplies on the December 2026 watch list") and LC-27 section 4.1 |
+| SF10 | when a found bypass stops counting | the middle of its visit month; the month start or end | the middle of the visit month | LC-27 section 4.2 (half the month of the visit) |
+| SF11 | a supply regularised or cleared in 2027 | clean for the rest of 2027; may start again | clean for the rest of 2027 | LC-27 section 4.2 |
 | SF12 | the 2027 inspection queue | December scores, highest first, 24-month rest, the plan's visits per month; or rescored monthly | the December scores under the plan's rule | the field services plan's inspection table and queue rule |
 | SF13 | excess burn | hours lit outside the lighting-up table times circuit watts; or lamp nominal watts | circuit watts from the register, the table's hours by day | LC-27 section 5.1 and the register's circuit watts column |
 | SF14 | a dark lamp and a converted lantern | no excess once dark; none after conversion on the planned date | as stated; works on their planned dates | LC-27 section 5.2 (works are taken on their planned dates; a converted lantern has no photocell) |
 | SF15 | the replay's seed | any seed | 22601 (stream 4, seed 0), stated in the blocks | same call: seeds 1 to 3 are in the battery and file 3, 6, 6, 3, 4, 7 |
 | SF16 | burn hours of a lantern in normal operation | the table's annual total spread evenly (4,124.5 hours a year, 11.3 a day); or the table day by day | 11.3 hours a day | LC-27 section 5.1 (normal burn is settled at the table's annual total, 4,124.5 hours a year), and the generator ages lamps on that clock; the day-by-day form is not run in core.py (it moves a lamp's accumulated hours by about 200 in 16,000), so the build runs it in `checks.py` and asserts the same call and the step 3 bands before READY (a failure returns to the architect) |
-| SF17 | expected against simulated | the expectation of each line; or one simulated 2027 | the expectation | the prompt ("expected 2027 commercial loss") |
+| SF17 | expected against simulated | the expectation of each line; or one simulated 2027 | the expectation | the prompt ("expected 2027 energy", "expected to burn") and LC-27 section 2.2 ("evaluated on expected annual loss rather than a single year's random draw") |
 
 ## Pinning list
 
 | Constant | Golden value | Home |
 |---|---|---|
-| lot size | 4.38 GWh (0.5 MW for 8,760 hours) | prompt.txt; `loss_cover_procedure_LC-27.pdf` section 2 |
-| lot rule | the most whole lots at or under the estimate | prompt.txt |
-| the three lines and their sum | no-contract, watch-list bypass, lantern excess burn | `loss_cover_procedure_LC-27.pdf` section 2 |
+| lot size | 4.38 GWh (0.5 MW for 8,760 hours) | prompt.txt (0.5 MW baseload lots); `loss_cover_procedure_LC-27.pdf` section 2.2 |
+| lot rule | the most whole lots at or under the estimate | `loss_cover_procedure_LC-27.pdf` section 2.2 |
+| the three lines and their sum | no-contract, watch-list bypass, lantern excess burn | `loss_cover_procedure_LC-27.pdf` section 2.1 |
 | the round in 2027 | none from 1 January 2027 | `field_services_plan_2027.pdf`, programme table |
 | 2027 closures basis | 2026 closures by day, class and district | `loss_cover_procedure_LC-27.pdf` section 3.2 |
 | assessed annual quantity | 6.0, 14.0 and 32.0 MWh by connection class | `order_assessed_unauthorised_consumption.pdf`, the table in article 6 |
 | 2027 visits per month | 560, 600, 1,150, 420, 750, 520 by district | `field_services_plan_2027.pdf`, inspection table |
 | rest before a return visit | 24 months | `field_services_plan_2027.pdf`, queue rule |
-| mid-month convention | half the month of the visit | `loss_cover_procedure_LC-27.pdf` section 4.3 |
+| mid-month convention | half the month of the visit | `loss_cover_procedure_LC-27.pdf` section 4.2 |
 | lit hours by day | the 2027 lighting-up table (4,124.5 hours in the year, 11.3 a day on average) | `lighting_up_table_2027.csv`; `loss_cover_procedure_LC-27.pdf` section 5.1 |
 | circuit watts | 83, 116, 172 and 283 W by lamp class | `lantern_register.csv`, column circuit_w |
 | round and conversion dates | by route | `maintenance_rota.csv`; `led_conversion_plan_2027.xlsx` |
@@ -395,7 +395,7 @@ Variant battery: 14 variants of every modelled transport (twelve aligned rebuild
 
 ## Prompt contract
 
-A voice rewrite keeps: the question first (how many half-megawatt lots by district for 2027 commercial losses); the lot (0.5 MW in every hour of 2027, 4.38 GWh); the rule (the most whole lots at or under the expected loss); the sum of three lines under the loss cover procedure; the three results in these words (energy drawn at supplies with no contract in force; bypass energy on the supplies on the December 2026 watch list; energy street lanterns burn outside the lighting-up table), each by district in GWh for 2027; the district total and its lots; a CSV with one row per district and a spreadsheet opening on the lots. It adds no method, file name, role, district count, rounding or warning, and it does not name the round, the inspection plan or the conversion plan.
+A voice rewrite keeps: the question first (how many 0.5 MW baseload lots by supply district for 2027 commercial losses); the three results in plain operational words (expected 2027 energy drawn at supplies with no contract in force; 2027 bypass energy for supplies on the December 2026 watch list; energy street lanterns are expected to burn outside the lighting-up table in 2027), each by district in GWh; the district total and its lots; and the two deliverables woven into context where each explains why it is needed (a spreadsheet opening on the district lot schedule for reviewing the supporting numbers, and a tender-system CSV with one row per district carrying those lines in GWh, the district total, and its lots), never stacked together as a closing document list. The 4.38 GWh lot size, the whole-lot floor rule, and the three-line sum stay pinned in `loss_cover_procedure_LC-27.pdf` sections 2.1 and 2.2 rather than walked through in the prompt. It adds no method, formula walkthrough, file name, role, district count, rounding or warning, and it does not name the round, the inspection plan or the conversion plan.
 
 ## Tried and rejected
 
@@ -575,4 +575,5 @@ A voice rewrite keeps: the question first (how many half-megawatt lots by distri
   2. Added the three self-rebuilding wording clarifications in `writeup.py`: Step 1 item 2 specifies any-exit by district and premise class and how 2026 competing monthly rounds are held fixed in the 2026 open-stock sign-up check; Step 3 item 3 explicitly states that all 1,036,924 closed intervals and 520,000 right-censored open spells enter the joint likelihood; Alternatives Box item 4 specifies intervals starting in 2023 to 2026.
 - **`determinism-judge` Pass 2 (`determinism_check_report_pass2.md`):** Verdict `DETERMINISTIC`, `correctness: pass`, `0` mismatches across all 25 deciding headline figures and all 6 district totals, `decision_reproduces: yes` (29 lots), `determinism: pinned` (`0` flips across all 30 code-executed forks including full-history Line 2 two-wave GLMM/LCA and per-district logits), `giveaways: none`, `prompt` and `target/` require zero edits. Applied the answer-block-only `FIX_NOW` polish without moving any golden figure, `prompt.txt`, or `target.zip`: widened Line 2 bands (`Karlovac 4.72 to 5.56`, `Rijeka 6.16 to 7.30`, `Sisak 5.67 to 6.18`, `Varazdin 4.01 to 4.76 GWh`) to admit per-district separate logits and full-history two-wave random-intercept GLMM/LCA (verified in `results.py`, `0/2,016` extended Cartesian flips, worst margin `>= 1.03 GWh`), placed all three lines under `commercial_loss_cover_2027.csv` with `sjd_2027_commercial_loss_cover.xlsx` as supporting workbook in `Supplementary Questions`, and added the Step 1.3 (unweighted 12-month means) and Step 3.3 (closed-fault `8.39 d` vs all-fault `8.40 d` lag and day-by-day MLE) clarifications.
 - **Anti-repeat and prompt gates:** `guard.py heart task22` returns WARN only (0 BLOCK), `guard.py surface task22` PASS, `voice-check.py task22` PASS, `audit_containers.py task22` PASS (0 FAIL, 0 WARN).
+- **Prompt scanner trim (post-Pass-2):** Removed the middle formula walkthrough (4.38 GWh lot arithmetic, whole-lot floor rule, and "sum of three lines", all already pinned verbatim in `loss_cover_procedure_LC-27.pdf` sections 2.1 and 2.2) and split the two closing deliverable sentences so the review spreadsheet sits directly after the opening lots question and the tender-system CSV follows the three loss lines (`prompt.txt` trimmed from 852 to 615 chars, 103 words, longest sentence 28 words, 28/28 `voice-check.py` PASS in both draft and rewrite modes; zero changes to `target.zip`, `golden.zip`, `submission.md`, or `generator/core.py`).
 
