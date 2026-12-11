@@ -1,269 +1,387 @@
-"""submission.md, the answer blocks, drafted from figures.json (every figure emitted, none typed). The "How is each
-model stumped?" block is written after the platform's run, by /triage-runs.
+#!/usr/bin/env python3
+"""task33/generator/writeup.py: Emit task33/submission.md purely from generator/figures.json
+in exact 2026-12-07 paste order:
+  ## Tags
+  ## Final Recommendation  (call sentence has zero figures, followed by single-step deciding figures, zero Combine totals)
+  ## Supplementary Questions  (grouped by the 2 golden files, all 7 stations across all 3 channels with bands)
+  ## Step-by-Step  (Independent step 1, Independent step 2, Independent step 3, Combine; zero cross-step citations)
+  ## Alternative Answers / Paths  (6 valid routes + 2 tempting wrong approaches)
 
-    python3 task33/generator/writeup.py
+Zero markdown tables, zero em/en dashes, every figure emitted from figures.json.
 """
 import json
 import os
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TASK = os.path.dirname(HERE)
+TASK_DIR = os.path.dirname(HERE)
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import world as WD  # noqa: E402
+
+STATIONS = WD.STATIONS
+GF = WD.GOLDEN_FILES
 
 
-def c(x):
-    return "{:,}".format(int(x))
+def _band(b, dp=2):
+    return f"{b[0]:.{dp}f} to {b[1]:.{dp}f}"
 
 
-def f4(x):
-    return "%.4f" % x
+def _vmap(fig, step_name):
+    return {x["name"]: x["values"] for x in fig["single_step_variants"] if x["step"] == step_name}
 
 
-def jn(xs):
-    return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
+def build_submission(fig):
+    g1, g2, g3 = fig["step1_golden"], fig["step2_golden"], fig["step3_golden"]
+    b1, b2, b3 = fig["step1_bands"], fig["step2_bands"], fig["step3_bands"]
+    d1, d2, d3 = fig["step1_diag"], fig["step2_diag"], fig["step3_diag"]
+    p1 = fig["step1_params"]
+    c1 = fig["r1_controls"]
+    rt = fig["routes"]
+    fal = fig["falsification"]
+    f1m = fal["F1_turbidity_freshet_gap_h_d"]
+    f2m = fal["F2_nitrate_stale_limb_asymmetry_mg_l"]
+    f3m = fal["F3_cond_peaking_gap_h_d"]
+    crms = fal["composite_rms"]
+    v1 = _vmap(fig, "step1")
+    v2 = _vmap(fig, "step2")
+    v3 = _vmap(fig, "step3")
+    tot = rt["golden"]["total"]
+
+    mc = fig["model_constants"]
+    klo_row = next(r for r in fig["station_table"] if r["station_id"] == "ALP-KLO")
+    wtr = rt["wrong_tot_ratio"]
+    c27 = rt["cal2027_sensitivity"]
+
+    lines = [
+        "## Tags",
+        "",
+        "Domain: Physical & Environmental Sciences",
+        "Subdomain: Environmental Monitoring & Exceedance",
+        "Analysis type: Data Quality, Monitoring & Alerting",
+        "",
+        "## Final Recommendation",
+        "",
+        (
+            "Designate four Swiss alpine river catchments monitored by the Alpine Hydro-Chemical Monitoring Institute "
+            "as FLAGGED for calendar-2027 statutory compliance enforcement under AHMI-WQM-2027 (Albula Gorge ALP-ALB, "
+            "Binnatal Headwater ALP-BIN, Engelberg Aa ALP-ENG, and Reuss Goschenen ALP-REU) and three catchments as "
+            "ROUTINE (Klontal Outlet ALP-KLO, Maggia Upper ALP-MAG, and Simme Lenk ALP-SIM), rejecting the inverted "
+            "designation set produced by single-file flushing, telemetry, and daily-mean conductivity shortcuts that "
+            "flag Klontal Outlet, Maggia Upper, Reuss Goschenen, and Simme Lenk while clearing Albula Gorge, Binnatal "
+            "Headwater, and Engelberg Aa. "
+            f"For calendar-2027 glacial-silt turbidity above 45 NTU, Albula Gorge (ALP-ALB) reaches {g1['ALP-ALB']:.2f} "
+            f"hours/year and Klontal Outlet (ALP-KLO) drops to {g1['ALP-KLO']:.2f} hours/year. "
+            f"For calendar-2027 true river dissolved nitrate above 5.6 mg/L NO3-N, Binnatal Headwater (ALP-BIN) "
+            f"reaches {g2['ALP-BIN']:.2f} hours/year and Maggia Upper (ALP-MAG) declines to {g2['ALP-MAG']:.2f} hours/year. "
+            f"For calendar-2027 winter road-salt specific conductance above 650 uS/cm, Engelberg Aa (ALP-ENG) rises "
+            f"to {g3['ALP-ENG']:.2f} hours/year and Simme Lenk (ALP-SIM) falls to {g3['ALP-SIM']:.2f} hours/year."
+        ),
+        "",
+        "## Supplementary Questions",
+        "",
+        f"### {GF['xlsx']}",
+        "Multi-sheet compliance workbook placing the 7-by-3 station-by-channel calendar-2027 statutory grid with live formulas on Compliance_Grid alongside channel calculations, archive verification, variant sensitivity, and rival route audits.",
+        "",
+        "1. Expected calendar-2027 glacial-silt turbidity exceedance-hours (above 45 NTU) by catchment:",
+        f"a. ALP-ALB (Albula Gorge): {g1['ALP-ALB']:.2f} hours/year (admissible band {_band(b1['ALP-ALB'])} hours/year)",
+        f"b. ALP-BIN (Binnatal Headwater): {g1['ALP-BIN']:.2f} hours/year (admissible band {_band(b1['ALP-BIN'])} hours/year)",
+        f"c. ALP-ENG (Engelberg Aa): {g1['ALP-ENG']:.2f} hours/year (admissible band {_band(b1['ALP-ENG'])} hours/year)",
+        f"d. ALP-KLO (Klontal Outlet): {g1['ALP-KLO']:.2f} hours/year (admissible band {_band(b1['ALP-KLO'])} hours/year)",
+        f"e. ALP-MAG (Maggia Upper): {g1['ALP-MAG']:.2f} hours/year (admissible band {_band(b1['ALP-MAG'])} hours/year)",
+        f"f. ALP-REU (Reuss Goschenen): {g1['ALP-REU']:.2f} hours/year (admissible band {_band(b1['ALP-REU'])} hours/year)",
+        f"g. ALP-SIM (Simme Lenk): {g1['ALP-SIM']:.2f} hours/year (admissible band {_band(b1['ALP-SIM'])} hours/year)",
+        "",
+        "2. Expected calendar-2027 true river dissolved nitrate exceedance-hours (above 5.6 mg/L NO3-N) by catchment:",
+        f"a. ALP-ALB (Albula Gorge): {g2['ALP-ALB']:.2f} hours/year (admissible band {_band(b2['ALP-ALB'])} hours/year)",
+        f"b. ALP-BIN (Binnatal Headwater): {g2['ALP-BIN']:.2f} hours/year (admissible band {_band(b2['ALP-BIN'])} hours/year)",
+        f"c. ALP-ENG (Engelberg Aa): {g2['ALP-ENG']:.2f} hours/year (admissible band {_band(b2['ALP-ENG'])} hours/year)",
+        f"d. ALP-KLO (Klontal Outlet): {g2['ALP-KLO']:.2f} hours/year (admissible band {_band(b2['ALP-KLO'])} hours/year)",
+        f"e. ALP-MAG (Maggia Upper): {g2['ALP-MAG']:.2f} hours/year (admissible band {_band(b2['ALP-MAG'])} hours/year)",
+        f"f. ALP-REU (Reuss Goschenen): {g2['ALP-REU']:.2f} hours/year (admissible band {_band(b2['ALP-REU'])} hours/year)",
+        f"g. ALP-SIM (Simme Lenk): {g2['ALP-SIM']:.2f} hours/year (admissible band {_band(b2['ALP-SIM'])} hours/year)",
+        "",
+        "3. Expected calendar-2027 winter road-salt specific conductance exceedance-hours (above 650 uS/cm) by catchment:",
+        f"a. ALP-ALB (Albula Gorge): {g3['ALP-ALB']:.2f} hours/year (admissible band {_band(b3['ALP-ALB'])} hours/year)",
+        f"b. ALP-BIN (Binnatal Headwater): {g3['ALP-BIN']:.2f} hours/year (admissible band {_band(b3['ALP-BIN'])} hours/year)",
+        f"c. ALP-ENG (Engelberg Aa): {g3['ALP-ENG']:.2f} hours/year (admissible band {_band(b3['ALP-ENG'])} hours/year)",
+        f"d. ALP-KLO (Klontal Outlet): {g3['ALP-KLO']:.2f} hours/year (admissible band {_band(b3['ALP-KLO'])} hours/year)",
+        f"e. ALP-MAG (Maggia Upper): {g3['ALP-MAG']:.2f} hours/year (admissible band {_band(b3['ALP-MAG'])} hours/year)",
+        f"f. ALP-REU (Reuss Goschenen): {g3['ALP-REU']:.2f} hours/year (admissible band {_band(b3['ALP-REU'])} hours/year)",
+        f"g. ALP-SIM (Simme Lenk): {g3['ALP-SIM']:.2f} hours/year (admissible band {_band(b3['ALP-SIM'])} hours/year)",
+        "",
+        f"### {GF['pptx']}",
+        "Six-slide Cantonal Water Inspectorate briefing opening on Slide 1 with the four-station FLAGGED designation call and catchment totals plotted against the 340.0-hour statutory line, followed by channel analyses on Slides 2 to 4, archive verification on Slide 5, and the full compliance grid on Slide 6.",
+        "",
+        "## Step-by-Step",
+        "",
+        "### Independent step 1: Calendar-2027 glacial-silt turbidity exceedance-hours (above 45 NTU) by catchment",
+        (
+            f"1. Map pre-2024 legacy cantonal station codes via station_code_crosswalk.csv, normalize mixed Swiss "
+            f"DD.MM.YYYY and ISO dates, and deduplicate exact batch rows across turbidity_daily_2022_2026.csv "
+            f"({c1['turbidity_unique_rows']:,} station-days), alpine_hydrology_daily_2022_2026.csv "
+            f"({c1['hydrology_unique_rows']:,} station-days), and hydropower_flushing_log_2022_2026.csv "
+            f"({c1['flushing_unique_campaigns']} unique reservoir campaigns linked via reservoir_catchment_map.csv), "
+            f"then load the {c1['approved_2027_campaigns']} signed APPROVED_2027 campaigns from "
+            f"concession_flushing_plan_2027.xlsx per AHMI-WQM-2027 Sections 1.3 and 1.4."
+        ),
+        (
+            f"2. Fit the nonlinear Hill-function in-window flush transport equation "
+            f"phi(Q_flush) = Q_flush^gamma / (Q_flush^gamma + Q_half^gamma) with "
+            f"Y_campaign = a0 * dur + c_in * M_k * phi(Q_flush) (a0 = {p1['a0']:.4f}, "
+            f"c_in = {p1['c_in']:.5f}, Q_half = {p1['q_half']:.2f} m3/s, gamma = {p1['gamma']:.2f}, "
+            f"in-window R^2 = {d1['r2_in_window']:.3f}) across the {c1['flushing_unique_campaigns']} historical "
+            f"flushing campaigns to separate flushed sediment pass-through from fine silt deposited onto the gravel "
+            f"bed D_k = M_k * (1 - phi(Q_flush)). Although post-flush calendar days 1 to 14 look flat during calm "
+            f"regulated baseflow ({d1['post14_mean_h_d']:.3f} vs {d1['non_post14_mean_h_d']:.3f} hours/day) and "
+            f"non-flush Q splines show mean R^2 = {d1['non_flush_spline_r2_mean']:.3f}, tracking the daily gravel-bed "
+            f"silt stock B_(i,t) with exponential freshet mobilization "
+            f"r_(i,t) = 1 - exp(-kappa * max(Q_(i,t) - Q90_i, 0) / Q90_i), daily consolidation factor "
+            f"{mc['s1_overwinter_decay']:.4f}, and per-station natural power-law baseline "
+            f"c0_i + c1_i * max(Q_(i,t) / Q_med_i - {mc['s1_nat_q_offset']:.2f}, 0)^{mc['s1_nat_q_power']:.2f} "
+            f"reveals strong freshet resuspension (profiled kappa = {p1['kappa']:.2f}, c_resusp = {p1['c_resusp']:.5f})."
+        ),
+        (
+            f"3. Replay each catchment's signed APPROVED_2027 flushing schedule in cyclic steady state across all five "
+            f"closed 2022 to 2026 reference hydrological years and average per AHMI-WQM-2027 Section 3.2. A hurried "
+            f"in-window flush plus non-flush Q-spline route omits delayed bed-silt rebound and files ALP-ALB "
+            f"{rt['reflex']['s1']['ALP-ALB']:.2f} and ALP-KLO {rt['reflex']['s1']['ALP-KLO']:.2f} hours/year "
+            f"(rigorous 14-day calendar lag files {rt['rigorous']['s1']['ALP-ALB']:.2f} and "
+            f"{rt['rigorous']['s1']['ALP-KLO']:.2f}; 30-day low-outflow calendar dummy files "
+            f"{rt['ofs_S1']['s1']['ALP-ALB']:.2f} and {rt['ofs_S1']['s1']['ALP-KLO']:.2f}). All three shortcuts are "
+            f"ruled out by archive consistency check F1 (first two non-flush freshets above Q90 following low-outflow "
+            f"< {mc['f1_low_outflow_m3s']:.0f} m3/s vs high-outflow > {mc['f1_high_outflow_m3s']:.0f} m3/s campaigns: "
+            f"observed +{f1m['obs']:.3f} hours/day vs golden +{f1m['golden']:.3f}, reflex +{f1m['naive']:.3f}, "
+            f"rigorous +{f1m['rigorous']:.3f}, and 30-day dummy +{f1m['one_fact']:.3f})."
+        ),
+        (
+            f"4. Result: Calendar-2027 glacial-silt turbidity exceedance-hours are ALP-ALB {g1['ALP-ALB']:.2f} "
+            f"hours/year (band {_band(b1['ALP-ALB'])}), ALP-KLO {g1['ALP-KLO']:.2f} hours/year "
+            f"({_band(b1['ALP-KLO'])}), ALP-BIN {g1['ALP-BIN']:.2f} ({_band(b1['ALP-BIN'])}), ALP-ENG "
+            f"{g1['ALP-ENG']:.2f} ({_band(b1['ALP-ENG'])}), ALP-MAG {g1['ALP-MAG']:.2f} ({_band(b1['ALP-MAG'])}), "
+            f"ALP-REU {g1['ALP-REU']:.2f} ({_band(b1['ALP-REU'])}), and ALP-SIM {g1['ALP-SIM']:.2f} "
+            f"({_band(b1['ALP-SIM'])})."
+        ),
+        "",
+        "### Independent step 2: Calendar-2027 true river dissolved nitrate exceedance-hours (above 5.6 mg/L NO3-N) by catchment",
+        (
+            f"1. Conform station aliases, timestamps, and duplicate batch rows in nitrate_catchment_6h_2022_2026.csv "
+            f"({c1['nitrate_unique_rows']:,} six-hour station blocks), subsonde_refresh_events_2022_2026.csv "
+            f"({c1['refresh_unique_events']:,} REFRESH_FAIL and REFRESH_OK transitions), and "
+            f"lab_ic_reference_splits_2022_2026.csv ({c1['lab_splits_rows']} accredited central-lab ion-chromatography splits), join "
+            f"sub-catchment weights and relative concentration ratios from subsonde_hydro_weights.csv, and load signed "
+            f"APPROVED_2027 nitrogen load indices from nitrate_basin_plan_2027.xlsx per AHMI-WQM-2027 Sections 1.3 and 4.1."
+        ),
+        (
+            f"2. Replay each sub-sonde's 48-hour SCADA cache TTL state timeline block by block from REFRESH_FAIL until "
+            f"REFRESH_OK. Raw stale block shares are nearly uniform across all seven catchments "
+            f"({d2['stale_rate_min']:.3f} to {d2['stale_rate_max']:.3f}) and unconditional lab-versus-telemetry "
+            f"comparisons show R^2 = {d2['uncond_lab_r2']:.3f} with mean bias {d2['uncond_lab_bias_mg_l']:+.3f} mg/L. "
+            f"Using normalized effective weights eff_w_(i,k) = (w_(i,k) * r_(i,k)) / sum_j(w_(i,j) * r_(i,j)) and "
+            f"recursively inverting the served composite block by block via "
+            f"Y_hat_(i,t) = (X_(i,t) - sum_{{stale k}} eff_w_(i,k) * Y_hat_(i,last_ok(k))) / sum_{{live k}} eff_w_(i,k) "
+            f"(with Y_hat_(i,t) = X_(i,t) when all six sub-sondes are live) recovers true river nitrate and lifts "
+            f"lab-split alignment to R^2 = {d2['deconv_lab_r2']:.3f}, separating rising-limb peak masking at ALP-BIN "
+            f"from falling-limb peak-lock inflation at ALP-MAG."
+        ),
+        (
+            f"3. Scale each catchment's deconvolved historical six-hour nitrate series by its signed APPROVED_2027 "
+            f"nitrogen load index and average exceedance-hours above 5.6 mg/L across the five hydrological years per "
+            f"AHMI-WQM-2027 Section 4.2. Scaling raw served telemetry files ALP-BIN {rt['reflex']['s2']['ALP-BIN']:.2f} "
+            f"and ALP-MAG {rt['reflex']['s2']['ALP-MAG']:.2f} hours/year (lab regression with station fixed effects "
+            f"and concurrent failure ticks files {rt['rigorous']['s2']['ALP-BIN']:.2f} and "
+            f"{rt['rigorous']['s2']['ALP-MAG']:.2f}; direct sparse lab shares file "
+            f"{rt['calibrated']['s2']['ALP-BIN']:.2f} and {rt['calibrated']['s2']['ALP-MAG']:.2f}; uniform "
+            f"1/(1-stale_share) gross-up files {rt['ofs_S2']['s2']['ALP-BIN']:.2f} and "
+            f"{rt['ofs_S2']['s2']['ALP-MAG']:.2f}). All four shortcuts are ruled out by observable archive check F2 "
+            f"(stale lab splits with stale weight >= {mc['f2_stale_weight_cutoff']:.2f} stratified by observable "
+            f"telemetry drift from last live block >= +{mc['f2_drift_rising_mg_l']:.2f} vs <= "
+            f"{mc['f2_drift_falling_mg_l']:.2f} mg/L: observed +{f2m['obs']:.3f} mg/L vs golden +{f2m['golden']:.3f}, "
+            f"served telemetry 0.000, and concurrent-tick lab regression +{f2m['rigorous']:.3f})."
+        ),
+        (
+            f"4. Result: Calendar-2027 true river dissolved nitrate exceedance-hours are ALP-BIN {g2['ALP-BIN']:.2f} "
+            f"hours/year (band {_band(b2['ALP-BIN'])}), ALP-MAG {g2['ALP-MAG']:.2f} hours/year "
+            f"({_band(b2['ALP-MAG'])}), ALP-ALB {g2['ALP-ALB']:.2f} ({_band(b2['ALP-ALB'])}), ALP-ENG "
+            f"{g2['ALP-ENG']:.2f} ({_band(b2['ALP-ENG'])}), ALP-KLO {g2['ALP-KLO']:.2f} ({_band(b2['ALP-KLO'])}), "
+            f"ALP-REU {g2['ALP-REU']:.2f} ({_band(b2['ALP-REU'])}), and ALP-SIM {g2['ALP-SIM']:.2f} "
+            f"({_band(b2['ALP-SIM'])})."
+        ),
+        "",
+        "### Independent step 3: Calendar-2027 winter road-salt specific conductance exceedance-hours (above 650 uS/cm) by catchment",
+        (
+            f"1. Conform station aliases, timestamps, and duplicate rows in conductivity_daily_2022_2026.csv "
+            f"({c1['cond_unique_rows']:,} winter station-days across WY2022 to WY2026) and "
+            f"powerhouse_dispatch_4h_2022_2026.csv ({c1['dispatch_unique_rows']:,} four-hour plant generation blocks), "
+            f"join rated hydraulic head and plant efficiency from powerhouse_catchment_register.csv, and load signed "
+            f"APPROVED_2027 Art. 39a GSchG weekday and weekend peaking profiles from gschg_hydropeaking_plan_2027.xlsx "
+            f"per AHMI-WQM-2027 Sections 1.3 and 5.1."
+        ),
+        (
+            f"2. Convert each Pelton and Francis plant's four-hour electrical generation MW to turbine discharge via "
+            f"Q = P / (eta * 9,810 * H) per AHMI-WQM-2027 Section 5.1, recover daily natural baseflow from daily mean "
+            f"flow conservation Q_base_(i,d) = Q_daily_mean_(i,d) - Q_turb_mean_(i,d), and reconstruct total four-hour "
+            f"river discharge Q_(i,d,b) = Q_base_(i,d) + Q_turb_(i,d,b) (with 2027 profiles applying multipliers r_b to "
+            f"daily mean turbine discharge Q_(i,d,b) = Q_base_(i,d) + r_b * Q_turb_mean_(i,d), verified on historical "
+            f"weekends where q_turb / q_turb_mean averages {d3['wknd_qturb_ratio_mean']:.4f} matching the filed "
+            f"{mc['wknd_sunk_2027']:.2f} weekend ratio, whereas Q_tot / Q_mean is {d3['wknd_qtot_ratio_mean']:.4f}). "
+            f"Daily flow-weighted mean conductivity tracks daily salt/Q_mean tightly (R^2 = {d3['daily_mean_cond_r2']:.3f}) "
+            f"and is invariant to sub-daily peaking, so jointly estimate each catchment's sub-daily dilution law "
+            f"(C_bg, beta, sigma) via exact six-block Poisson-Binomial maximum likelihood on daily exceedance counts "
+            f"paired with daily mean conductivity Gaussian likelihood using Var(C_mean) = sigma^2 / {mc['s3_blocks_per_day']}."
+        ),
+        (
+            f"3. Integrate the fitted sub-daily dilution threshold probability over each catchment's signed "
+            f"APPROVED_2027 Art. 39a weekday peaking profile on historical weekdays and weekend profile "
+            f"({mc['wknd_sunk_2027']:.2f}) on historical weekends across the five winter seasons per AHMI-WQM-2027 "
+            f"Section 5.2. A daily-mean salt/Q spline files ALP-ENG {rt['reflex']['s3']['ALP-ENG']:.2f} and ALP-SIM "
+            f"{rt['reflex']['s3']['ALP-SIM']:.2f} hours/year (adding daily mean MW and weekday indicators files "
+            f"{rt['rigorous']['s3']['ALP-ENG']:.2f} and {rt['rigorous']['s3']['ALP-SIM']:.2f}; regressing daily "
+            f"exceedance on raw MW peak/trough ratio without head conversion files "
+            f"{rt['ofs_S3']['s3']['ALP-ENG']:.2f} and {rt['ofs_S3']['s3']['ALP-SIM']:.2f}). All three shortcuts are "
+            f"ruled out by archive check F3 (matched winter salt/Q_mean band {mc['f3_sq_band_low']:.0f} to "
+            f"{mc['f3_sq_band_high']:.0f} kg/(m3/s), high-peaking Q_max/Q_min >= {mc['f3_peak_ratio_min']:.1f} vs flat "
+            f"<= {mc['f3_flat_ratio_max']:.2f}: observed +{f3m['obs']:.3f} hours/day vs golden +{f3m['golden']:.3f}, "
+            f"daily spline +{f3m['naive']:.3f}, rigorous daily MW +{f3m['rigorous']:.3f}, and raw MW ratio "
+            f"+{f3m['one_fact']:.3f})."
+        ),
+        (
+            f"4. Result: Calendar-2027 winter road-salt specific conductance exceedance-hours are ALP-ENG "
+            f"{g3['ALP-ENG']:.2f} hours/year (band {_band(b3['ALP-ENG'])}), ALP-SIM {g3['ALP-SIM']:.2f} hours/year "
+            f"({_band(b3['ALP-SIM'])}), ALP-ALB {g3['ALP-ALB']:.2f} ({_band(b3['ALP-ALB'])}), ALP-BIN "
+            f"{g3['ALP-BIN']:.2f} ({_band(b3['ALP-BIN'])}), ALP-KLO {g3['ALP-KLO']:.2f} ({_band(b3['ALP-KLO'])}), "
+            f"ALP-MAG {g3['ALP-MAG']:.2f} ({_band(b3['ALP-MAG'])}), and ALP-REU {g3['ALP-REU']:.2f} "
+            f"({_band(b3['ALP-REU'])})."
+        ),
+        "",
+        "### Combine",
+        (
+            f"1. Sum each catchment's three disjoint unrounded calendar-2027 channel exceedance totals under "
+            f"AHMI-WQM-2027 Section 2.1 (excluding groundwater borehole temperature and lake bathymetry records per "
+            f"Section 1.2) and test against the uniform 340.0-hour statutory trigger: FLAGGED (>= 340.0 hours/year) "
+            f"are ALP-REU {tot['ALP-REU']:.1f}, ALP-ENG {tot['ALP-ENG']:.1f}, ALP-BIN {tot['ALP-BIN']:.1f}, and "
+            f"ALP-ALB {tot['ALP-ALB']:.1f} hours/year; ROUTINE (< 340.0 hours/year) are ALP-KLO {tot['ALP-KLO']:.1f}, "
+            f"ALP-MAG {tot['ALP-MAG']:.1f}, and ALP-SIM {tot['ALP-SIM']:.1f} hours/year (four FLAGGED, three ROUTINE; "
+            f"displayed 1-decimal totals reflect unrounded live workbook sums)."
+        ),
+        (
+            f"2. Step independence: dropping Step 1 alone flips ALP-ALB ({rt['S1_dropped']['total']['ALP-ALB']:.1f}) "
+            f"and ALP-KLO ({rt['S1_dropped']['total']['ALP-KLO']:.1f}), filing {rt['S1_dropped']['answer']}; dropping "
+            f"Step 2 alone flips ALP-BIN ({rt['S2_dropped']['total']['ALP-BIN']:.1f}) and ALP-MAG "
+            f"({rt['S2_dropped']['total']['ALP-MAG']:.1f}), filing {rt['S2_dropped']['answer']}; dropping Step 3 alone "
+            f"flips ALP-ENG ({rt['S3_dropped']['total']['ALP-ENG']:.1f}) and ALP-SIM "
+            f"({rt['S3_dropped']['total']['ALP-SIM']:.1f}), filing {rt['S3_dropped']['answer']}. Dropping all three "
+            f"(reflex route: {rt['reflex']['answer']}) misclassifies all six open catchments."
+        ),
+        (
+            f"3. Margins and archive verification: the thinnest margin across all seven catchments is "
+            f"{fig['min_station_margin_h']:.2f} hours on ALP-KLO ({tot['ALP-KLO']:.1f} vs 340.0 hours/year), equal to "
+            f"{fig['min_margin_to_spread_ratio']:.2f}x maximum 64-variant spread ({klo_row['family_spread_h']:.2f} "
+            f"hours). All 64 core Cartesian variants, all {fig['extended_cartesian_count']} extended Section 5.2-compliant "
+            f"combinations (minimum margin {fig['extended_cartesian_min_margin_h']:.2f} hours), and all six "
+            f"+/-{mc['perturbation_pct']}% channel structural-correction perturbations over the reflex baseline file "
+            f"the identical four-station FLAGGED set, while composite normalized RMS archive error across F1, F2, and "
+            f"F3 is {crms['golden']:.4f} vs {crms['rigorous']:.4f} rigorous and {crms['naive']:.4f} reflex."
+        ),
+        "",
+        "## Alternative Answers / Paths",
+        "",
+        "Valid routes:",
+        (
+            f"1. Varying Step 1 critical freshet discharge quantile to Q89 or Q91: Q89 gives ALP-ALB "
+            f"{v1['V1_q89_pow']['ALP-ALB']:.2f} and ALP-KLO {v1['V1_q89_pow']['ALP-KLO']:.2f} hours/year; Q91 gives "
+            f"ALP-ALB {v1['V1_q91_pow']['ALP-ALB']:.2f} and ALP-KLO {v1['V1_q91_pow']['ALP-KLO']:.2f} hours/year; "
+            f"both sit inside bands and preserve the exact four-station FLAGGED call."
+        ),
+        (
+            f"2. Replacing Step 1 power-law natural discharge baseline and overwinter consolidation with a quadratic "
+            f"baseline and zero overwinter decay (or using a 1-year steady-state spin-up): quadratic no-decay gives "
+            f"ALP-ALB {v1['V1_quad_nodecay']['ALP-ALB']:.2f} and ALP-KLO {v1['V1_quad_nodecay']['ALP-KLO']:.2f} "
+            f"hours/year (1-year spin-up gives {v1['V1_spin1']['ALP-ALB']:.2f} and {v1['V1_spin1']['ALP-KLO']:.2f}); "
+            f"both hold the exact four-station call."
+        ),
+        (
+            f"3. Using uniform sub-sonde concentration ratios (r = 1) or applying a post-deconvolution linear "
+            f"calibration against accredited central-lab IC splits on Step 2: uniform ratios give ALP-BIN "
+            f"{v2['V2_uniform_ratio']['ALP-BIN']:.2f} and ALP-MAG {v2['V2_uniform_ratio']['ALP-MAG']:.2f} hours/year; "
+            f"lab-calibrated deconvolution gives ALP-BIN {v2['V2_lab_calibrated']['ALP-BIN']:.2f} and ALP-MAG "
+            f"{v2['V2_lab_calibrated']['ALP-MAG']:.2f} hours/year; both stay inside bands and hold the call."
+        ),
+        (
+            f"4. Smoothing Step 2 threshold crossings with a probit measurement-noise model estimated from "
+            f"lab-versus-deconvolved residuals: probit deconvolution gives ALP-BIN "
+            f"{v2['V2_probit_deconv']['ALP-BIN']:.2f} and ALP-MAG {v2['V2_probit_deconv']['ALP-MAG']:.2f} "
+            f"hours/year, inside bands and holding the identical call."
+        ),
+        (
+            f"5. Substituting a logit link, pooled dispersion standard deviation, or two-stage mean-OLS plus "
+            f"Poisson-Binomial DP MLE on Step 3: logit gives ALP-ENG {v3['V3_logit_dp']['ALP-ENG']:.2f} and ALP-SIM "
+            f"{v3['V3_logit_dp']['ALP-SIM']:.2f} hours/year; pooled sigma gives {v3['V3_pooled_sig_dp']['ALP-ENG']:.2f} "
+            f"and {v3['V3_pooled_sig_dp']['ALP-SIM']:.2f}; two-stage OLS gives "
+            f"{v3['V3_two_stage_ols_dp']['ALP-ENG']:.2f} and {v3['V3_two_stage_ols_dp']['ALP-SIM']:.2f}; all land "
+            f"inside bands and keep the identical call."
+        ),
+        (
+            f"6. Substituting exact flow-weighted daily-mean variance (Var(C_mean) = sigma^2 * sum(w_b^2)), separate "
+            f"sub-daily and daily-mean dispersion parameters, pure six-block Poisson-Binomial count MLE, or exact 5/7 "
+            f"weekday plus 2/7 weekend analytical expectation on Step 3: flow-weighted variance gives ALP-ENG "
+            f"{v3['V3_joint_w2']['ALP-ENG']:.2f} and ALP-SIM {v3['V3_joint_w2']['ALP-SIM']:.2f}; separate-variance "
+            f"gives ALP-BIN {v3['V3_joint_free']['ALP-BIN']:.2f} and ALP-ENG {v3['V3_joint_free']['ALP-ENG']:.2f}; "
+            f"pure Poisson-Binomial gives ALP-BIN {v3['V3_pb_only']['ALP-BIN']:.2f} and ALP-SIM "
+            f"{v3['V3_pb_only']['ALP-SIM']:.2f}; 5/7 expectation gives ALP-KLO {v3['V3_exp_5_7']['ALP-KLO']:.2f} and "
+            f"ALP-ENG {v3['V3_exp_5_7']['ALP-ENG']:.2f}; every station sits inside its admissible band and all "
+            f"{fig['extended_cartesian_count']} extended combinations file the exact four-station FLAGGED set "
+            f"(remapping weekdays to calendar-2027 dates departs from AHMI-WQM-2027 Section 5.2's literal historical "
+            f"weekday/weekend rule yet still holds the identical call, with ALP-ENG {c27['s3']['ALP-ENG']:.2f} and "
+            f"ALP-SIM {c27['s3']['ALP-SIM']:.2f})."
+        ),
+        "",
+        "Tempting wrong approaches:",
+        (
+            f"1. Standard single-file models (in-window flushing plus non-flush Q spline and 14-day calendar lag, "
+            f"served nitrate telemetry or lab-on-telemetry regression with concurrent failure ticks, and cubic "
+            f"daily-mean salt/Q spline with daily mean MW): files ALP-ALB {rt['rigorous']['total']['ALP-ALB']:.1f}, "
+            f"ALP-BIN {rt['rigorous']['total']['ALP-BIN']:.1f}, ALP-ENG {rt['rigorous']['total']['ALP-ENG']:.1f}, "
+            f"ALP-KLO {rt['rigorous']['total']['ALP-KLO']:.1f}, ALP-MAG {rt['rigorous']['total']['ALP-MAG']:.1f}, "
+            f"and ALP-SIM {rt['rigorous']['total']['ALP-SIM']:.1f} hours/year, flagging {rt['rigorous']['answer']} "
+            f"(inverting all six open stations). Ruled out directly by AHMI-WQM-2027 Section 6.1 (cross-file physical "
+            f"consistency and out-of-sample accuracy) and closed-archive data checks F1 (+{f1m['rigorous']:.3f} vs "
+            f"+{f1m['obs']:.3f} hours/day), F2 (+{f2m['rigorous']:.3f} vs +{f2m['obs']:.3f} mg/L), and F3 "
+            f"(+{f3m['rigorous']:.3f} vs +{f3m['obs']:.3f} hours/day; composite RMS {crms['rigorous']:.4f} vs "
+            f"{crms['golden']:.4f})."
+        ),
+        (
+            f"2. Direct sparse central-lab exceedance shares, partial one-fact shortcuts, or applying Art. 39a GSchG "
+            f"sunk_flow_ratio multipliers directly to total daily river discharge Q_daily_mean instead of turbine "
+            f"discharge Q_turb_mean: taking direct lab-split exceedance shares gives ALP-BIN "
+            f"{rt['calibrated']['s2']['ALP-BIN']:.2f} and ALP-MAG {rt['calibrated']['s2']['ALP-MAG']:.2f} hours/year "
+            f"and flags all seven catchments ({rt['calibrated']['answer']}); 30-day low-outflow dummy gives ALP-ALB "
+            f"{rt['ofs_S1']['s1']['ALP-ALB']:.2f} ({rt['ofs_S1']['answer']}); uniform 1/(1-stale_share) gross-up "
+            f"gives ALP-MAG {rt['ofs_S2']['s2']['ALP-MAG']:.2f} ({rt['ofs_S2']['answer']}); daily OLS on raw MW "
+            f"peak/trough ratio gives ALP-ENG {rt['ofs_S3']['s3']['ALP-ENG']:.2f} ({rt['ofs_S3']['answer']}); and "
+            f"applying sunk_flow_ratio to total river discharge inflates ALP-KLO to {wtr['total']['ALP-KLO']:.1f} and "
+            f"ALP-MAG to {wtr['total']['ALP-MAG']:.1f} hours/year ({wtr['answer']}). Ruled out by AHMI-WQM-2027 "
+            f"Sections 5.1 and 6.1, gschg_hydropeaking_plan_2027.xlsx Cover_Notice (4-hour turbine operating profiles "
+            f"conserving daily natural baseflow, verified by historical weekend q_turb / q_turb_mean = "
+            f"{d3['wknd_qturb_ratio_mean']:.4f} vs Q_tot / Q_mean = {d3['wknd_qtot_ratio_mean']:.4f}), and archive "
+            f"checks F1, F2, and F3 (one-fact composite RMS {crms['one_fact']:.4f} vs {crms['golden']:.4f})."
+        ),
+        "",
+    ]
+    return "\n".join(lines)
 
 
-def text(F):
-    G = F["figures"]
-    s1, s2, s3 = F["step1"], F["step2"], F["step3"]
-    S = F["sectors"]
-    sets = F["call sets"]
-    r2 = {v["key"]: v for v in F["step2 routes"].values()}
-    r1 = F["step1 routes"]
-    r3 = F["step3 routes"]
-    fam = s2["family"]
-    v2 = [v for k, v in fam.items() if k != "golden"]
-    fa = F["falsification"]
-    lat = F["lattice totals"]
-    jf = F["judge forks"]
-    ar = jf["admitted range"]
-    b = lambda fid: "band %s to %s" % ((f4(G[fid]["band"][0]), f4(G[fid]["band"][1])) if fid in ("F1", "F2", "F3", "F4")
-                                       else (c(G[fid]["band shown"][0]), c(G[fid]["band shown"][1])))
-    g = lambda fid: f4(G[fid]["golden"]) if fid in ("F1", "F2", "F3", "F4") else c(G[fid]["shown"])
-    tk = s2["tasking by named status"]
-    tn = [v[0] for v in tk.values()]
-    tu = [v[1] for v in tk.values()]
-    lq = "the offshore share in the record's last quarter carried through 2027"
-    lm = "the offshore share in the record's last month carried through 2027"
-    sn = "the last twelve months of each sector's own lanes as 2027 (seasonal naive)"
-    out = []
-    w = out.append
-    w("# task33: the 2027 aerial patrol tiers\n")
-    w("## Tags\n")
-    w("- Domain: Physical & Environmental Sciences; subdomain: geophysical retrieval and remote sensing")
-    w("- Task type: setting each surveillance sector's patrol tier from the oil discharges it is expected to see")
-    w("- Analysis type: Data Quality, Monitoring & Alerting\n")
-
-    w("## Final Recommendation\n")
-    w("Fly daily patrols over %s, weekly patrols over %s, and keep %s on radar only with aircraft on alert, rather "
-      "than the plan the record gives at face value, which keeps only Ellery Bank on patrol and leaves every other "
-      "sector to the radar.\n" % (jn(sets["daily"]), jn(sets["weekly"]), jn(sets["radar only"])))
-    w("The radar reported only %s of Brannock Deep's genuine discharges from 2021 to 2026 and %s of Glasson Outer's, "
-      "because most ships discharge in the evening after the dusk pass. %s of Avon Lane's alerts and %s of Dunmore "
-      "Lane's were genuine discharges. Carrick Inshore will see %s transits in 2027 and Dunmore Lane %s, as the "
-      "northbound traffic is still moving to the new offshore lane.\n" % (
-          g("F1"), g("F2"), g("F3"), g("F4"), g("F5"), g("F6")))
-
-    w("## Supplementary Questions\n")
-    w("### patrol_tiers_2027_by_sector.csv\n")
-    w("One row per sector: the expected genuine discharges in 2027, the tier, the share of its 2021 to 2026 genuine "
-      "discharges the radar reported, the share of its 2021 to 2026 alerts that were genuine discharges and its 2027 "
-      "transits.\n")
-    def ask(no, title, vals, fmt, fids):
-        w("%d. %s" % (no, title))
-        for i, n in enumerate(sorted(vals)):
-            fid = [x for x in fids if G[x]["sector"] == n]
-            w("   %s. %s: %s%s" % ("abcdefg"[i], n, fmt(vals[n]), (" (%s)" % b(fid[0])) if fid else ""))
-    ask(1, "The share of each sector's 2021 to 2026 genuine discharges that the radar reported.", s1["catch"], f4,
-        ("F1", "F2"))
-    ask(2, "The share of each sector's 2021 to 2026 radar alerts that were genuine discharges.", s2["share"], f4,
-        ("F3", "F4"))
-    ask(3, "The vessel transits each sector will see in 2027.", s3["transits"], c, ("F5", "F6"))
-    w("")
-    w("### patrol_tiers_2027.xlsx\n")
-    w("The tiers and every sector's figures on the first sheet, then the working for each figure: the slick "
-      "lifetime fit, the radar's catch by hour, the discharge clock and its check, the age and survival tables, the "
-      "genuine-share likelihood and the estimates it was preferred to, the lane fits, and the rebuilds.\n")
-
-    w("## Step-by-Step\n")
-    w("**Independent step 1: the share of each sector's 2021 to 2026 genuine discharges the radar reported**\n")
-    w("1. Fitted the slick lifetime to `slick_tracking_log.csv` (%s finds, %s looks on station and on later sorties "
-      "within %d hours). A find is a slick alive at a random sortie time, so each find's looks follow its remaining "
-      "life, seen %s of the time per the operations manual. The log-logistic law is best by AIC, the lognormal "
-      "%s behind; Weibull, gamma and exponential fit far worse (%s to %s behind) but give the same tiers. Mean "
-      "life %s h, %s of slicks under an hour." % (
-          c(s1["finds"]), c(s1["looks"]), int(F["conventions"]["tracking hours"]), "%.2f" % s1["sighting rate"],
-          s1["aic over best"]["lognormal"], min(s1["aic over best"][f] for f in ("weibull", "gamma", "exp")),
-          max(s1["aic over best"][f] for f in ("weibull", "gamma", "exp")), s1["mean life h"],
-          "%.4f" % s1["under an hour"]))
-    w("2. From `radar_scenes_2021_2026.csv` (usable at %s to %s m/s, a live slick reported %s of the time per the "
-      "handbook), worked out each sector's chance of reporting a counted discharge made at each hour of the day. "
-      "A discharge just before the dawn or dusk pass is usually caught; one made after the dusk pass waits about "
-      "ten hours and is caught far less often." % ("%g" % s1["wind window"][0], "%g" % s1["wind window"][1], s1["report chance"]))
-    w("3. Took the named ships' passage hours on the scene date from `ais_matching_runs.csv` in 1-hour bins and "
-      "netted the chance names: with a sector's shifted-date rate c, its truly named alerts are (named - c x "
-      "alerts) / (1 - c), and c times the alerts not truly named come off, spread over the shifted runs' passage "
-      "hours. Each sector's netted hours over its catch at that hour, summed, give the clock: %s of discharges at 18 "
-      "to 21 h. Read as they come, the caught hours put %s at 15 to 18 h and give Brannock Deep %s and Glasson "
-      "Outer %s; discharges at any hour give %s and %s." % (
-          s1["clock 18 to 21"], s1["caught 15 to 18"], f4(s1["catch caught hours"]["Brannock Deep"]),
-          f4(s1["catch caught hours"]["Glasson Outer"]), f4(s1["catch any hour"]["Brannock Deep"]),
-          f4(s1["catch any hour"]["Glasson Outer"])))
-    w("4. Checked the clocks against the named alerts' mean age at first report, netted the same way (their ages "
-      "less c times the alerts not truly named times the shifted runs' mean age, over the truly named alerts): "
-      "observed %s h, the inverse-catch clock predicts %s h, the caught hours %s h and any hour %s h." % (
-          "%.2f" % fa["observed"], "%.2f" % fa["golden"], "%.2f" % fa["rivals"]["the caught hours read as the clock"],
-          "%.2f" % fa["rivals"]["discharges at any hour"]))
-    w("5. Result: the share of genuine discharges the radar reported, Brannock Deep %s (%s), Glasson Outer %s (%s).\n"
-      % (g("F1"), b("F1"), g("F2"), b("F2")))
-
-    w("**Independent step 2: the share of each sector's 2021 to 2026 radar alerts that were genuine discharges**\n")
-    w("1. Dropped the %d re-processed deliveries in `radar_alerts_2021_2026.csv` by alert id and read each alert's "
-      "named status from the scene-date run in `ais_matching_runs.csv`. The twenty shifted-date runs give each "
-      "sector's chance of naming a ship by accident (Avon Lane %s, Dunmore Lane %s)." % (
-          F["dedup"], f4(s2["chance rate"]["Avon Lane"]), f4(s2["chance rate"]["Dunmore Lane"])))
-    w("2. Built the age of a genuine slick at its first report from the named alerts' report time less the passage "
-      "time, the chance names' ages netted with the shifted-date offsets: mean %s h. With the tracking log's "
-      "lifetime law, averaged over the age law, a genuine slick at its first report is still there after 1 to 4 "
-      "hours with chance %s to %s (%s to %s at the mean age of %s h)." % (
-          "%.2f" % s2["age mean h"], "%.3f" % s2["survival given age 1 to 4 h"][0],
-          "%.3f" % s2["survival given age 1 to 4 h"][3], "%.3f" % jf["survival at the mean age 1 to 4 h"][0],
-          "%.3f" % jf["survival at the mean age 1 to 4 h"][3], "%.2f" % s2["age mean h"]))
-    w("3. Joined `verification_flights.csv`: flights went to %s to %s of named alerts against %s to %s of unnamed "
-      "ones, so the slicks found are mostly named ones. Taken as they come they give a naming rate of %s and genuine "
-      "shares of %s (Avon Lane) and %s (Dunmore Lane)." % (
-          min(tn), max(tn), min(tu), max(tu), "%.3f" % s2["naming rate as they come"], f4(r2["rigorous"]["F3"]),
-          f4(r2["rigorous"]["F4"])))
-    w("4. Fitted one likelihood over every alert's named status, each sector's shifted-date runs and every flight's "
-      "outcome: an alert is genuine with its sector's share, a genuine alert names a ship at the naming rate plus "
-      "chance and a look-alike by chance only, and a flown genuine slick is found at the find chance times its "
-      "survival over the delay given its age. Flights enter given the named status, so the tasking drops out. "
-      "Naming rate %s, find chance %s. The tasking-weighted naming rate alone (%s) gives %s and %s but leaves the "
-      "flights' NIL outcomes and delays unused." % (
-          "%.3f" % s2["naming rate"], "%.3f" % s2["find chance"], "%.3f" % s2["naming rate tasking-weighted"],
-          f4(r2["tasking"]["F3"]), f4(r2["tasking"]["F4"])))
-    w("5. Result: the share of alerts that were genuine discharges, Avon Lane %s (%s), Dunmore Lane %s (%s).\n" % (
-        g("F3"), b("F3"), g("F4"), b("F4")))
-
-    w("**Independent step 3: each sector's 2027 vessel transits**\n")
-    w("1. Summed `ais_monthly_transits.csv` by sector and lane code, keeping the %d receiver-outage months as "
-      "filled from the neighbouring station." % s3["filled lane rows"])
-    w("2. Treated CRK-N and DML-NI as one northbound stream, per the July 2025 notice to mariners. DML-NI's share of "
-      "it rose from %s in July 2025 to %s in December 2026 and is still rising." % (
-          "%.3f" % s3["offshore share by month"][0][1], "%.3f" % s3["offshore share last month"]))
-    w("3. Fitted the log monthly counts of CRK-S, DML and the northbound stream each on an intercept, 12 and "
-      "6-month harmonics and a linear trend by least squares over 2021 to 2026, back-transformed with the mean of "
-      "the exponentiated residuals: the stream carries %s in 2027. DML-NI's share is a least-squares line of its "
-      "logit on months since July 2025, read for each 2027 month and applied to that month's fitted stream; it "
-      "averages %s over 2027." % (
-          c(s3["northbound flow 2027"]), "%.3f" % s3["offshore share 2027 mean"]))
-    w("4. The usual model, each sector's total as log monthly counts on twelve monthly dummies, a linear trend and "
-      "a step from July 2025, least squares, back-transformed the same way, averages the first eighteen months of "
-      "the move: Carrick Inshore %s, Dunmore Lane %s." % (
-          c(s3["level step"]["Carrick Inshore"]), c(s3["level step"]["Dunmore Lane"])))
-    w("5. Result: transits in 2027, Carrick Inshore %s (%s), Dunmore Lane %s (%s).\n" % (
-        g("F5"), b("F5"), g("F6"), b("F6")))
-
-    w("**Combine**\n")
-    w("Each sector's expected genuine discharges in 2027 are its 2021 to 2026 alerts times its genuine share, times "
-      "the share of slicks lasting an hour or more over the radar's share of all slicks, per 2021 to 2026 transit, "
-      "times its 2027 transits (policy 3.5), against 75 and 150: %s. Each step left out alone moves the call: the "
-      "any-hour clock files Avon Lane %s and Glasson Outer %s weekly and Brannock Deep %s and Dunmore Lane %s radar "
-      "only; every genuine slick named files the same four lower (%s, %s, %s, %s); the level step files Dunmore "
-      "Lane %s radar only and Carrick Inshore %s weekly. Every admitted form of each step crossed with the "
-      "others' (%d combinations: the lifetime laws and clock bins, the likelihood's variants, the share paths and "
-      "season forms) keeps the call, but the margin is thin: Dunmore Lane sits %s over the line at 75 and runs "
-      "from %s to %s across them (%s to %s with half the shifted-date runs), its lowest %s above the line." % (
-          "; ".join("%s %s, %s" % (n, "%.1f" % S[n]["discharges 2027"], S[n]["tier"]) for n in S),
-          lat["S1"]["Avon Lane"], lat["S1"]["Glasson Outer"], lat["S1"]["Brannock Deep"], lat["S1"]["Dunmore Lane"],
-          lat["S2"]["Avon Lane"], lat["S2"]["Glasson Outer"], lat["S2"]["Brannock Deep"], lat["S2"]["Dunmore Lane"],
-          lat["S3"]["Dunmore Lane"], lat["S3"]["Carrick Inshore"], ar["combinations"], S["Dunmore Lane"]["margin"],
-          "%.1f" % ar["by sector"]["Dunmore Lane"][0], "%.1f" % ar["by sector"]["Dunmore Lane"][1],
-          "%.1f" % ar["Dunmore Lane half runs"][0], "%.1f" % ar["Dunmore Lane half runs"][1],
-          "%.1f" % ar["Dunmore Lane gap to 75"][0]))
-    w("")
-
-    w("## Alternative Answers / Paths\n")
-    f1r, f2r = G["F1"]["family range"], G["F2"]["family range"]
-    w("Valid routes:")
-    w("1. The lognormal lifetime law (admitted at %s behind) and the clock on 2 or 3-hour bins or on half the "
-      "shifted-date runs: Brannock Deep %s to %s, Glasson Outer %s to %s, the same tiers." % (
-          s1["aic over best"]["lognormal"], f4(f1r[0]), f4(f1r[1]), f4(f2r[0]), f4(f2r[1])))
-    w("2. The likelihood with the lognormal law, the find chance held at the manual's %s, the age law on 2 or "
-      "3-hour bins, or half the shifted-date runs: Avon Lane %s to %s, Dunmore Lane %s to %s, the same tiers." % (
-          "%.2f" % s1["sighting rate"], f4(min(v["F3"] for v in v2)), f4(max(v["F3"] for v in v2)),
-          f4(min(v["F4"] for v in v2)), f4(max(v["F4"] for v in v2))))
-    w("3. The likelihood with a flown slick's survival taken from a random find's remaining life instead of its "
-      "age at the report: Avon Lane %s and Dunmore Lane %s with the find chance fitted, %s and %s at %s, the same "
-      "tiers." % (f4(r2["eq_fit"]["F3"]), f4(r2["eq_fit"]["F4"]), f4(r2["eq_090"]["F3"]), f4(r2["eq_090"]["F4"]),
-                  "%.2f" % s1["sighting rate"]))
-    bt = s3["battery"]
-    w("4. The offshore share on a Gompertz or complementary log-log path (each a least-squares line of the "
-      "transformed share, as the logit is), or twelve monthly dummies for the season: "
-      "Carrick Inshore %s to %s, Dunmore Lane %s to %s, the same tiers." % (
-          c(min(v["Carrick Inshore"] for v in bt.values())), c(max(v["Carrick Inshore"] for v in bt.values())),
-          c(min(v["Dunmore Lane"] for v in bt.values())), c(max(v["Dunmore Lane"] for v in bt.values()))))
-    w("5. The naming rates alone, the found slicks weighted by the inverse of their alert's flight rate: Avon Lane "
-      "%s and Dunmore Lane %s, the same tiers, outside both bands; the prompt asks for the estimate that uses every "
-      "part of the record that bears on the figure, and this one leaves the flights' NIL outcomes, their delays and "
-      "the ages unused." % (f4(r2["tasking"]["F3"]), f4(r2["tasking"]["F4"])))
-    lw = jf["lifetime laws"]
-    bad = ("weibull", "gamma", "exp")
-    w("6. The Weibull, gamma or exponential lifetime law, which fit the tracking log far worse: Brannock Deep %s to "
-      "%s, Glasson Outer %s to %s, the same tiers.\n" % (
-          f4(min(lw[x]["F1"] for x in bad)), f4(max(lw[x]["F1"] for x in bad)), f4(min(lw[x]["F2"] for x in bad)),
-          f4(max(lw[x]["F2"] for x in bad))))
-
-    def mv(d):
-        return jn(["%s %s" % (a, t) for a, t in sorted(d.items())]) if d else "the same tiers"
-    ps = jf["naming rate per sector"]
-    w("Tempting wrong approaches:")
-    w("1. The found slicks taken as they come for the naming rate (%s): Avon Lane %s and Dunmore Lane %s, Avon Lane "
-      "and Glasson Outer weekly, Brannock Deep and Dunmore Lane radar only. Ruled out by a data check: "
-      "`verification_flights.csv` joined to the scene-date runs shows flights went to %s to %s of named alerts and "
-      "%s to %s of unnamed ones, so the found slicks are selected on being named. One naming rate per sector in the "
-      "same likelihood (Avon Lane %s, Dunmore Lane %s; Dunmore Lane %s discharges, radar only) is ruled out by the "
-      "prompt's rule to take the estimate that uses every part of the record that bears on the figure: one rate "
-      "uses every sector's flights, while Dunmore Lane's own rests on its %d flights and stops at %s, and the record "
-      "does not tell the rates apart (seven rates against one: likelihood ratio %s on %d degrees of freedom, p %s); "
-      "the operations manual runs the same matching tool on every alert." % (
-          "%.3f" % s2["naming rate as they come"], f4(r2["rigorous"]["F3"]), f4(r2["rigorous"]["F4"]),
-          min(tn), max(tn), min(tu), max(tu), f4(ps["F3"]), f4(ps["F4"]), "%.1f" % ps["totals"]["Dunmore Lane"],
-          ps["Dunmore Lane flights"], "%.3f" % ps["rates"]["Dunmore Lane"], "%.2f" % ps["likelihood ratio"], ps["df"],
-          "%.2f" % ps["p"]))
-    cb = jf["clock bins"]
-    pc = jf["clock per sector"]
-    w("2. The named passage hours read as the hours ships discharge: Brannock Deep %s and Glasson Outer %s, the "
-      "same four sectors a tier low. Ruled out by a data check: that clock predicts a mean age at first report of "
-      "%s h for the named alerts against %s h observed; the inverse-catch clock predicts %s h. The same check rules "
-      "out the clock on 4-hour bins (%s and %s; %s), which predicts %s h; 6-hour bins (%s and %s, %s) pool hours "
-      "whose catch differs (Brannock Deep's runs from %s to %s within 12 to 18 h), and the clock on its "
-      "quarter-hour points with no bins gives %s and %s. One clock per sector (Brannock Deep %s, Glasson Outer %s; "
-      "Dunmore Lane %s and %s discharges, radar only) is ruled out by the prompt's same rule: the pooled clock uses "
-      "every sector's names, while Dunmore Lane's own rests on %s truly named alerts. A level step in the transits "
-      "at July 2025 (Carrick Inshore %s, Dunmore Lane %s; %s), or DML-NI's share held at its December 2026 level "
-      "of %s (Carrick Inshore %s, Dunmore Lane %s, %s), is ruled out by the record itself: DML-NI's share of the "
-      "northbound stream is still rising in its last month.\n" % (
-          f4(r1["the caught hours read as the clock"]["F1"]), f4(r1["the caught hours read as the clock"]["F2"]),
-          "%.2f" % fa["rivals"]["the caught hours read as the clock"], "%.2f" % fa["observed"], "%.2f" % fa["golden"],
-          f4(cb["4 h"]["F1"]), f4(cb["4 h"]["F2"]), mv(cb["4 h"]["moved"]), "%.2f" % cb["4 h"]["predicted age h"],
-          f4(cb["6 h"]["F1"]), f4(cb["6 h"]["F2"]), mv(cb["6 h"]["moved"]),
-          "%.3f" % cb["Brannock Deep catch 12 to 18 h"][0], "%.3f" % cb["Brannock Deep catch 12 to 18 h"][1],
-          f4(cb["no bins"]["F1"]), f4(cb["no bins"]["F2"]), f4(pc["F1"]), f4(pc["F2"]),
-          f4(pc["sectors"]["Dunmore Lane"]["catch"]), "%.1f" % pc["totals"]["Dunmore Lane"],
-          "%.1f" % pc["sectors"]["Dunmore Lane"]["own names"],
-          c(s3["level step"]["Carrick Inshore"]), c(s3["level step"]["Dunmore Lane"]), mv(F["lattice moved"]["S3"]),
-          "%.3f" % s3["offshore share last month"], c(r3[lm]["F5"]), c(r3[lm]["F6"]), mv({a: t for a, t in r3[lm]["call"].items()
-                                                                  if t != F["call"][a]})))
-    return "\n".join(out)
-
-
-def write():
-    F = json.load(open(os.path.join(HERE, "figures.json")))
-    with open(os.path.join(TASK, "submission.md"), "w", encoding="utf-8") as f:
-        f.write(text(F))
-    return F
+def main():
+    with open(os.path.join(HERE, "figures.json"), "r", encoding="utf-8") as fh:
+        fig = json.load(fh)
+    text = build_submission(fig)
+    assert "\u2014" not in text and "\u2013" not in text, "Em/en dash detected in submission.md!"
+    assert "|---" not in text, "Markdown table detected in submission.md!"
+    out_path = os.path.join(TASK_DIR, "submission.md")
+    with open(out_path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(text)
+    print(f"Wrote {out_path} ({len(text):,} chars)")
 
 
 if __name__ == "__main__":
-    write()
-    print("submission.md written")
+    main()

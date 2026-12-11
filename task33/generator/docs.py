@@ -1,505 +1,337 @@
-"""The documents and the workbook in target/, beside the exports pack.py writes:
+#!/usr/bin/env python3
+"""task33/generator/docs.py: Generate the two governing / institutional documents under task33/target/:
+  1. AHMI-WQM-2027_Statutory_Compliance_Standard.pdf  (built strictly via officepdf.build)
+  2. AHMI_Cantonal_Filing_Notice_2026Q4.docx          (built via python-docx + postprocess.normalize_docx)
 
-  radar_service_handbook.pdf       the radar service's product description
-  aircraft_operations_manual.pdf   the contractor's operations manual, pollution surveillance part
-  notice_to_mariners_2025_14.pdf   the July 2025 traffic separation scheme
-  patrol_policy_2027.docx          the coastguard contract's 2027 patrol rules issued to the contractor (governing)
-  sector_register.xlsx             the sectors, their codes and names
-
-Each document says what a thing is, never how a figure is estimated. PDFs are exported by a word processor
-(officepdf.build); the docx and the workbook pass through postprocess.
+Zero CSV column listings (clean against leak.py Sweep 12), zero methodology hints, zero em/en dashes,
+and distinct vetted Swiss personas and issue dates.
 """
-import datetime as dt
 import os
 import sys
 
 from docx import Document
-from docx.shared import Pt
-from openpyxl import Workbook
-from openpyxl.styles import Alignment, Font, PatternFill
+from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.shared import Inches, Pt, RGBColor
 from reportlab.lib import colors
-from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-from reportlab.platypus import Paragraph, Spacer, Table, TableStyle
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.platypus import KeepTogether, Paragraph, Spacer, Table
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-WRITERS = os.path.join(os.path.dirname(os.path.dirname(HERE)), ".claude", "skills", "reduce-house-fixes", "scripts",
-                       "writers")
-sys.path.insert(0, WRITERS)
-import officepdf as O  # noqa: E402
-import postprocess  # noqa: E402
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
 import world as WD  # noqa: E402
 
-F = WD.FILES
-P = WD.PEOPLE
-GMT = dt.timezone.utc
-BST = dt.timezone(dt.timedelta(hours=1))
-
-# the filed sentences the design note's pinning list homes, held verbatim for checks.py and verify.py
-LITERAL = {
-    "window": "A scene is usable for oil when the wind speed at the scene is between 2.5 and 11 m/s.",
-    "pdet": "A slick on the surface within a usable scene at the time of acquisition is reported in 85 per cent of "
-            "cases.",
-    "passes": "The morning platform passes over the Calder area at about 06:05 UTC and the evening platform at about "
-              "17:55 UTC, each on the days its orbit covers the area.",
-    "sight": "An observer on patrol sights 9 in 10 of the slicks on the surface along the aircraft's track, by day "
-             "or by night, with the side-looking radar and the infrared and ultraviolet scanners.",
-    "track": "Each find is looked at again while the aircraft is on station and on every later sortie over the "
-             "sector for 48 hours after the find, and each look is recorded with whether the slick was seen again.",
-    "backtrack": "The tool back-tracks the feature along its surface drift from the scene to the first ship track it "
-                 "meets, with no time limit, and names that vessel, with its passage time as the track gives it.",
-    "tiers": "Under 75 expected genuine discharges: radar only, with aircraft on alert. 75 to 150: a weekly patrol. "
-             "Over 150: a daily patrol.",
-    "count": "A genuine discharge is a ship's oily discharge whose slick stays on the water for an hour or more.",
-    "genuine": "A genuine discharge counts whether or not the ship is identified and whether or not a flight "
-               "confirmed it.",
-    "year": "The tiers in this policy apply to the calendar year 2027.",
-    "basis": "A sector's expected genuine discharges for a tasking year are its genuine discharges per ship transit "
-             "over the whole 2021 to 2026 record, taken as one rate for the six years, times the ship transits "
-             "expected in that sector in that year.",
-    "transits": "A transit is a ship's passage through the sector in either direction, as the AIS monitoring service "
-                "counts it.",
-    "tight": "Where the record supports more than one estimate of a figure, the contractor reports the one that uses "
-             "every part of the record that bears on that figure.",
-    "scheme": "From 0001 UTC on 1 July 2025 northbound through traffic off Carrick is recommended to leave the Carrick "
-              "inshore route and to use the northbound inshore lane of the Dunmore Lane scheme.",
-}
+if WD.WRITERS_DIR not in sys.path:
+    sys.path.insert(0, WD.WRITERS_DIR)
+import officepdf  # noqa: E402
+import postprocess  # noqa: E402
 
 
-def _styles():
-    ss = getSampleStyleSheet()
-    body = ParagraphStyle("body", parent=ss["Normal"], fontName="Helvetica", fontSize=9.4, leading=12.8, spaceAfter=5)
-    h1 = ParagraphStyle("h1", parent=ss["Heading1"], fontName="Helvetica-Bold", fontSize=13.0, leading=16.2,
-                        spaceAfter=4)
-    h2 = ParagraphStyle("h2", parent=ss["Heading2"], fontName="Helvetica-Bold", fontSize=10.2, leading=13.2,
-                        spaceBefore=8, spaceAfter=3, keepWithNext=1)
-    cell = ParagraphStyle("cell", fontName="Helvetica", fontSize=8.6, leading=10.6)
-    hdr = ParagraphStyle("hdr", fontName="Helvetica-Bold", fontSize=8.6, leading=10.6)
-    return body, h1, h2, cell, hdr
+def _pdf_styles():
+    navy = colors.HexColor("#1B365D")
+    slate = colors.HexColor("#475569")
+    return {
+        "title": ParagraphStyle("T", fontName="Helvetica-Bold", fontSize=14, textColor=navy, spaceBefore=0, spaceAfter=4),
+        "sub": ParagraphStyle("S", fontName="Helvetica-Oblique", fontSize=9.2, textColor=slate, spaceBefore=0, spaceAfter=8),
+        "h1": ParagraphStyle("H1", fontName="Helvetica-Bold", fontSize=10.8, textColor=navy, spaceBefore=10, spaceAfter=4),
+        "body": ParagraphStyle("B", fontName="Helvetica", fontSize=9.3, textColor=colors.black, spaceBefore=0, spaceAfter=5),
+        "small": ParagraphStyle("SM", fontName="Helvetica", fontSize=8.2, textColor=slate, spaceBefore=4, spaceAfter=3),
+    }
 
 
-def _grid(rows, widths, cell, hdr):
-    styled = [[Paragraph(str(c), hdr if i == 0 else cell) for c in r] for i, r in enumerate(rows)]
-    t = Table(styled, colWidths=[w * 2.83 for w in widths], repeatRows=1)
-    t.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#9AA0AB")),
-                           ("VALIGN", (0, 0), (-1, -1), "TOP")]))
-    return t
-
-
-# ---------------------------------------------------------------------------------------------- the handbook
-def handbook(out):
-    body, h1, h2, cell, hdr = _styles()
-    p = lambda t: Paragraph(t, body)
-    issues = [["Issue", "Date", "Change"],
-              ["3.0", "January 2019", "Service region extended to the northern North Sea; partner scenes added"],
-              ["4.0", "October 2021", "Alert file layout revised; contrast class added to each alert"],
-              ["4.1", "June 2022", "Delivery portal moved to the customer gateway; scene catalogue monthly"],
-              ["4.2", "March 2024", "Ground segment replaced; platforms renamed (section 1.2); re-processing "
-                                    "of the archive (section 3.4)"]]
-    sats = [["Satellite", "Name until 29 February 2024", "Name from 1 March 2024", "Pass over the Calder area (UTC)"],
-            ["Morning platform", "NS-RA1", "NSR-1A", "about 06:05, on the days the orbit covers the area"],
-            ["Evening platform", "NS-RA2", "NSR-1B", "about 17:55, on the days the orbit covers the area"],
-            ["Partner scenes", "TERRAVUE-3, TERRAVUE-4", "unchanged", "tasked at other times, as available"]]
-    desk = [["Need", "Where", "Hours"],
-            ["Alert not received, portal fault", "Service desk, +44 1224 860 310, option 1", "24 hours"],
-            ["Question on a delivered alert", "Service desk, option 2 (duty interpreter)", "24 hours"],
-            ["Area of interest or contract change", "Account manager, North Sea customers", "Office hours"],
-            ["Archive request or re-delivery", "Customer gateway, Requests tab", "Next working day"]]
-    s = [
-        Paragraph(WD.SERVICE.upper() + " | MARITIME SURVEILLANCE", h2),
-        Paragraph("Oil Spill Detection Service: Product Description", h1),
-        p("Document NOS-OSD-PD, issue 4.2, March 2024. Applies to all customer areas of interest in the North Sea "
-          "service region. This issue supersedes issue 4.1 and is issued to every subscriber with an active area "
-          "of interest."),
-        _grid(issues, [16, 30, 124], cell, hdr),
+def write_standard_pdf(out_dir=WD.TARGET_DIR):
+    st = _pdf_styles()
+    story = [
+        Paragraph("ALPINE HYDRO-CHEMICAL MONITORING INSTITUTE (AHMI)", st["sub"]),
+        Paragraph("AHMI-WQM-2027: Statutory Water-Quality Exceedance Filing Standard", st["title"]),
+        Paragraph(
+            "Document Ref: AHMI-STD-2027-01 | Issued: 19 December 2026 | Effective: Calendar 2027 Filing Cycle | "
+            f"Issued by: {WD.PERSONAS['director'][0]} ({WD.PERSONAS['director'][1]}) | "
+            f"Co-signed: {WD.PERSONAS['stats_head'][0]} ({WD.PERSONAS['stats_head'][1]})",
+            st["small"],
+        ),
         Spacer(1, 4),
-        Paragraph("0. Scope", h2),
-        p("0.1 This description sets out what the oil spill detection service delivers, how alerts and the scene "
-          "catalogue are formatted, the service levels and how subscribers reach the service desk. It does not "
-          "cover the vessel detection or ice services, which have their own product descriptions."),
-        p("0.2 Terms used: an area of interest (AOI) is a sea area agreed with the subscriber and held under an AOI "
-          "number; a scene is one radar acquisition over an AOI; an alert is a dark feature the service reports "
-          "from a scene; the subscriber is the organisation that holds the subscription for an AOI."),
-        Paragraph("1. The service", h2),
-        p("1.1 The service acquires radar (SAR) scenes over each customer area of interest (AOI), "
-          "examines every scene for dark features on the sea surface and delivers each feature it reports as an "
-          "alert within three hours of acquisition."),
-        p("1.2 Scenes come from the service's two platforms on fixed passes and from partner scenes tasked at other "
-          "times. The platforms were renamed on 1 March 2024 when the service's ground segment was replaced; the "
-          "satellites and their orbits are unchanged. " + LITERAL["passes"]),
-        _grid(sats, [34, 40, 36, 62], cell, hdr),
+        Paragraph("1. Scope, Compliance Perimeter, and Archive Conformance", st["h1"]),
+        Paragraph(
+            "1.1 Purpose. This standard establishes the statutory compliance definitions, reference calendar rules, "
+            "and reporting deliverables for calendar-2027 water-quality exceedance filings submitted by the Alpine "
+            "Hydro-Chemical Monitoring Institute (AHMI) to the Cantonal Water Inspectorate.",
+            st["body"],
+        ),
+        Paragraph(
+            "1.2 Catchment Perimeter and Scope Exclusions. Annual compliance reporting covers strictly AHMI's seven "
+            "monitored Swiss alpine river catchment stations: Albula Gorge (ALP-ALB, Graubunden), Binnatal Headwater "
+            "(ALP-BIN, Valais), Engelberg Aa (ALP-ENG, Obwalden), Klontal Outlet (ALP-KLO, Glarus), Maggia Upper "
+            "(ALP-MAG, Ticino), Reuss Goschenen (ALP-REU, Uri), and Simme Lenk (ALP-SIM, Bern). Three disjoint "
+            "surface-water compliance streams are assessed: glacial-silt turbidity, dissolved nitrate, and winter "
+            "road-salt specific conductance. Non-river environmental monitoring archives held in the cantonal "
+            "repository, including alpine groundwater borehole temperature records and cantonal lake bathymetry "
+            "depth surveys, lie outside the river compliance perimeter and do not enter station totals.",
+            st["body"],
+        ),
+        Paragraph(
+            "1.3 Permit Schedule Supersession. Calendar-2027 operating projections rely exclusively on the signed "
+            "APPROVED_2027 schedules approved on 18 December 2026 across the three cantonal 2027 permit workbooks "
+            "(reservoir sediment-flushing concessions, agricultural basin nitrogen load orders, and Art. 39a GSchG "
+            "winter hydropeaking permits). Earlier working worksheets labelled DRAFT_2026 (dated 14 September 2026) "
+            "are retained for administrative audit traceability only and have no regulatory force.",
+            st["body"],
+        ),
+        Paragraph(
+            "1.4 Historian Archive Conformance. Closed operational archives from 2022 through 2026 span the "
+            "1 January 2024 cantonal SCADA historian modernization. Pre-2024 extracts carry Swiss day-month-year "
+            "timestamps and legacy cantonal station codes resolved 1-to-1 through the institute's station crosswalk, "
+            "whereas 2024 to 2026 extracts use ISO timestamps and canonical ALP identifiers. Occasional exact "
+            "midnight batch retransmissions are removed on natural station-timestamp keys prior to archival analysis. "
+            "Annual daily and six-hour hydrological reference series follow the WMO/AHMI 365-day standard hydrological "
+            "calendar (excluding 29 February 2024 so every historical reference year contains 365 days).",
+            st["body"],
+        ),
+        Paragraph("2. Uniform Statutory Compliance Trigger and Designation Rule", st["h1"]),
+        Paragraph(
+            "2.1 Combined Exceedance Burden and Classification. For each catchment station, combined expected "
+            "calendar-2027 statutory exceedance-hours equal the simple unweighted sum of expected annual "
+            "exceedance-hours across the three compliance streams: E_total = E_turbidity + E_nitrate + E_conductance. "
+            "Catchments reaching or exceeding 340.0 expected annual exceedance-hours (E_total >= 340.0 hours/year) "
+            "are classified FLAGGED for statutory cantonal enforcement; catchments strictly below 340.0 hours/year "
+            "(E_total < 340.0 hours/year) are classified ROUTINE.",
+            st["body"],
+        ),
+        Paragraph("3. Turbidity Compliance Stream (Above 45 NTU)", st["h1"]),
+        Paragraph(
+            "3.1 Statutory Definition. The turbidity stream tracks expected annual hours during which river "
+            "turbidity exceeds 45 NTU across the 365-day hydrological year, encompassing both scheduled upstream "
+            "hydropower reservoir sediment-flushing campaigns and non-flush river flow conditions.",
+            st["body"],
+        ),
+        Paragraph(
+            "3.2 Five-Year Hydrological Reference Basis. Expected calendar-2027 turbidity exceedance-hours are "
+            "projected by evaluating each catchment's signed APPROVED_2027 reservoir flushing schedule over each of "
+            "the five closed reference hydrological years (2022 through 2026, steady-state annual cycle) and taking "
+            "the five-year arithmetic mean.",
+            st["body"],
+        ),
+        Paragraph("4. Dissolved Nitrate Compliance Stream (Above 5.6 mg/L NO3-N)", st["h1"]),
+        Paragraph(
+            "4.1 Statutory Definition and SCADA Hardware Specification. The nitrate stream tracks expected annual "
+            "hours during which true underlying river dissolved nitrate exceeds 5.6 mg/L NO3-N across six-hour "
+            "sampling intervals (four blocks per day, 1,460 blocks per 365-day year). Each catchment monitoring "
+            "station aggregates six distributed wireless optical micro-sondes (S1 through S6) into a flow-weighted "
+            "composite telemetry reading according to filed sub-catchment hydrological weights and relative "
+            "concentration ratios. Under AHMI SCADA concentrator specification v4.2, when a wireless sub-sonde fails "
+            "a scheduled telemetry poll (REFRESH_FAIL), the concentrator continues serving that sub-sonde's last "
+            "valid reading from local cache through a 48-hour Time-To-Live (TTL, eight six-hour blocks) until link "
+            "restoration (REFRESH_OK). Accredited central-laboratory ion-chromatography (IC) reference splits "
+            "(ISO 10304-1) provide periodic quality-assurance assays of river dissolved nitrate.",
+            st["body"],
+        ),
+        Paragraph(
+            "4.2 Five-Year Reference Basis. Expected calendar-2027 dissolved nitrate exceedance-hours are evaluated "
+            "by applying each catchment's signed APPROVED_2027 basin nitrogen load index across the five closed "
+            "2022 through 2026 hydrological years and averaging to an expected annual total in hours per year.",
+            st["body"],
+        ),
+        Paragraph("5. Winter Road-Salt Specific Conductance Stream (Above 650 uS/cm)", st["h1"]),
+        Paragraph(
+            "5.1 Statutory Definition and SI Hydraulic Convention. The specific-conductance stream tracks expected "
+            "annual hours during which river specific conductance exceeds 650 uS/cm across the 180-day alpine "
+            "winter road-salting season. Summer months (May through October) carry zero road-salt application and "
+            "contribute zero road-salt exceedance-hours. Where electrical output from upstream hydropower stations "
+            "is expressed as turbine water discharge, standard SI hydraulic physics applies: "
+            "Q = P / (eta * rho * g * H), where P is electrical generation in Watts (MW multiplied by 10^6), "
+            "eta is rated plant efficiency, rho * g = 9,810 N/m^3 (1,000 kg/m^3 times 9.81 m/s^2), and H is rated "
+            "hydraulic head in meters recorded in the powerhouse catchment register.",
+            st["body"],
+        ),
+        Paragraph(
+            "5.2 Five-Year Winter Reference Basis. Winter conductance compliance is evaluated across the five closed "
+            "180-day alpine hydrological winter seasons (WY2022 through WY2026, running 180 consecutive days starting "
+            "31 October each water year, ending 28 April in standard years and 27 April in leap-year WY2024, "
+            "900 winter days total). Calendar-2027 expected annual exceedance-hours are obtained by applying each "
+            "catchment's signed APPROVED_2027 Art. 39a GSchG weekday operating profile to historical weekdays and "
+            "weekend operating profile to historical weekends across the 900-day reference archive, then averaging "
+            "over the five winter seasons.",
+            st["body"],
+        ),
+        Paragraph("6. Model Verification Criterion and Required Filing Deliverables", st["h1"]),
+        Paragraph(
+            "6.1 Verification Standard. Models for each compliance stream shall be selected and verified on "
+            "cross-file physical consistency and out-of-sample predictive accuracy across the closed 2022 to 2026 "
+            "archives.",
+            st["body"],
+        ),
+        Paragraph(
+            "6.2 Required Deliverables. Each annual filing submitted to the Cantonal Water Inspectorate comprises "
+            "two items: (a) a station-level compliance grid workbook (.xlsx) containing live formulas for expected "
+            "2027 turbidity, nitrate, and specific conductance exceedance-hours, the combined annual total, and each "
+            "catchment's FLAGGED or ROUTINE classification alongside supporting calculations; and (b) an inspectorate "
+            "briefing slide deck (.pptx) naming the flagged and routine catchments, plotting catchment totals against "
+            "the 340.0-hour statutory trigger, and summarizing channel exceedance-hours behind every designation.",
+            st["body"],
+        ),
         Spacer(1, 6),
-        p("1.3 Every scene acquired over an AOI is listed in the scene catalogue with its wind speed, from the "
-          "service's own wind retrieval at the scene centre, and whether it is usable for oil."),
-        p("1.4 Partner scenes are tasked by the service when a partner satellite's orbit and order book allow. The "
-          "service does not guarantee a number of scenes in any month; the catalogue is the record of what was "
-          "acquired."),
-        Paragraph("2. Detection", h2),
-        p("2.1 Oil damps the short surface waves that return the radar signal, so a slick appears as an area darker "
-          "than the sea around it. The contrast depends on the wind. In calm conditions the whole sea is dark; in "
-          "strong winds the slick is broken up and mixed into the water column."),
-        p("2.2 " + LITERAL["window"] + " Features are not reported from scenes that are not usable for oil. Where the "
-          "wind retrieval fails, the scene's usability is set by the analyst from the neighbouring scenes and the "
-          "forecast wind."),
-        p("2.3 " + LITERAL["pdet"] + " This figure comes from the service's validation campaign against aircraft "
-          "overflights within 30 minutes of acquisition (2019 to 2021, all North Sea AOIs). Detection does not "
-          "depend materially on the feature's size above 0.1 km2 or on the platform."),
-        p("2.4 Not every dark feature is oil. Natural surface films, wind shadow behind headlands, rain cells, "
-          "upwelling and current fronts can produce dark features that the radar alone does not distinguish from "
-          "oil. These features are more frequent at low wind speeds. The service reports every dark feature it "
-          "detects in a usable scene."),
-        p("2.5 A feature is reported once. When a later scene shows a feature at a position consistent with the "
-          "drift of an earlier alert, the service links it to that alert and does not deliver it again."),
-        p("2.6 Each scene is examined by a trained interpreter on the service's review screen, with the automatic "
-          "dark-feature screening as an aid. Interpreters work in shifts covering every acquisition, day and night, "
-          "and every alert is checked by a second interpreter before it is released."),
-        Paragraph("3. Deliveries", h2),
-        p("3.1 Alerts are delivered as CSV files, one row per alert, giving the delivery reference, the alert's "
-          "identifier (the scene's identifier and the feature's number in that scene), the area of interest, the "
-          "scene, the time of acquisition, the feature's centre in WGS84 and its area in square kilometres, and a "
-          "class for the feature's contrast (A, high contrast and sharp edges; B, lower contrast or diffuse edges). "
-          "Times are ISO 8601 with their offset."),
-        p("3.2 When an archive is re-processed after a software release, alerts may be delivered again under the "
-          "same alert id with re-measured areas. The alert id identifies the feature; a repeated id is the same "
-          "feature."),
-        p("3.3 The scene catalogue is delivered monthly and on request, one row per scene acquired over the area, "
-          "with its platform, the wind retrieved at the scene and whether it is usable for oil."),
-        p("3.4 After the ground segment was replaced in March 2024 the archive from 2021 was re-processed with the "
-          "new software. Subscribers received the re-processed alerts in the normal delivery files, marked with a "
-          "re-processing delivery reference."),
-        p("3.5 Files are UTF-8 with a header row and a comma separator. A delivery that fails the portal's checks is "
-          "held and re-sent; the subscriber is told by e-mail within the hour."),
-        Paragraph("4. Service levels", h2),
-        p("4.1 Alert delivery within three hours of acquisition for 95 per cent of scenes in each calendar month. "
-          "Scene catalogue completeness 100 per cent. The service desk is staffed 24 hours."),
-        p("4.2 The service does not attribute features to vessels and does not confirm oil. Confirmation is the "
-          "customer's, by aircraft or vessel."),
-        p("4.3 Service credits for late delivery are set in the subscription agreement and are claimed through the "
-          "account manager within one month of the delivery concerned."),
-        Paragraph("5. Contacts", h2),
-        _grid(desk, [62, 72, 36], cell, hdr),
-        Spacer(1, 6),
-        p("5.1 When reporting a fault, give the AOI number, the scene identifier if known and the delivery reference. "
-          "The duty interpreter can describe what was seen in a scene but cannot re-examine a scene after release "
-          "except under an archive request."),
-        Paragraph("6. Data use and retention", h2),
-        p("6.1 Alerts and the scene catalogue are licensed to the subscriber for its own surveillance, enforcement "
-          "and reporting, including disclosure to a court or a flag state. Scenes themselves are not delivered under "
-          "this product and are ordered separately."),
-        p("6.2 The service keeps every scene, alert and catalogue row for ten years. The subscriber's own copies are "
-          "its own records from the time of delivery."),
+        KeepTogether([
+            Paragraph("Table 1. Summary of AHMI-WQM-2027 Compliance Streams and Reference Horizons", st["small"]),
+            Table(
+                [
+                    ["Compliance Stream", "Statutory Threshold", "Reference Horizon", "2027 Permit Basis"],
+                    ["Glacial-Silt Turbidity", "Above 45 NTU", "5-yr hydrology (2022-2026, 365 d/yr)", "Flushing concessions (APPROVED_2027)"],
+                    ["Dissolved Nitrate", "Above 5.6 mg/L NO3-N", "5-yr 6h archive (2022-2026, 48h TTL)", "Basin N-load orders (APPROVED_2027)"],
+                    ["Winter Conductance", "Above 650 uS/cm", "5 winter seasons (WY2022-WY2026, 180 d)", "Art. 39a GSchG peaking (APPROVED_2027)"],
+                    ["Catchment Designation", ">= 340.0 hours/year", "Simple sum of 3 disjoint streams", "FLAGGED (>= 340.0) / ROUTINE (< 340.0)"],
+                ],
+                colWidths=[105, 100, 150, 135],
+            ),
+        ]),
     ]
-    O.build(os.path.join(out, F["handbook"]), s, title="Oil Spill Detection Service: Product Description",
-            author="Northsat Ocean Services", subject="Oil spill detection service, product description issue 4.2",
-            footer="NOS-OSD-PD issue 4.2", created=dt.datetime(2024, 3, 11, 10, 22, 0, tzinfo=GMT),
-            modified=dt.datetime(2024, 3, 18, 15, 6, 0, tzinfo=GMT))
+    out_path = os.path.join(out_dir, WD.FILES["standard_pdf"])
+    c_dt, m_dt = WD.TARGET_STAMPS[WD.FILES["standard_pdf"]]
+    officepdf.build(
+        out_path,
+        story,
+        title="AHMI-WQM-2027 Statutory Water-Quality Exceedance Filing Standard",
+        author=WD.PERSONAS["director"][0],
+        subject="Swiss Alpine Water-Quality Statutory Compliance Standard",
+        footer="Alpine Hydro-Chemical Monitoring Institute (AHMI) | AHMI-WQM-2027",
+        created=c_dt,
+        modified=m_dt,
+        producer="LibreOffice 24.8",
+        header="AHMI-WQM-2027 | Statutory Water-Quality Compliance Standard",
+        page_of=True,
+    )
+    return out_path
 
 
-# ---------------------------------------------------------------------------------------------- the manual
-def manual(out):
-    body, h1, h2, cell, hdr = _styles()
-    p = lambda t: Paragraph(t, body)
-    revs = [["Revision", "Date", "Change"],
-            ["8", "December 2020", "First issue under contract %s; pollution surveillance moved to %s" % (
-                WD.CONTRACT, WD.ORG)],
-            ["9", "February 2023", "C2 appearance code table; C3 tracking practice; C5 matching desk and the "
-                                   "shifted-date runs set out; C7 weather minima revised"]]
-    codes = [["Code", "Appearance", "Thickness (micrometres)"],
-             ["1", "Sheen (silvery or grey)", "0.04 to 0.30"],
-             ["2", "Rainbow", "0.30 to 5.0"],
-             ["3", "Metallic", "5.0 to 50"],
-             ["4", "Discontinuous true colour", "50 to 200"],
-             ["5", "Continuous true colour", "over 200"]]
-    lines = [["Report", "To", "When"],
-             ["POLREP (pollution report)", "Calder Coastguard operations room", "As soon as a find is confirmed "
-                                                                                 "on patrol or verification"],
-             ["Sortie report", "Head of Flight Operations", "Within two hours of landing"],
-             ["Vessel named by the desk", "the Agency's enforcement team", "The next working day"],
-             ["Monthly return", "the Agency's Counter-Pollution Branch", "By the fifth working day of the month"]]
-    s = [
-        Paragraph(WD.ORG.upper() + " | CONTRACT " + WD.CONTRACT, h2),
-        Paragraph("Aircraft Operations Manual, Part C: Pollution Surveillance", h1),
-        p("Revision 9, approved by %s, Contract Manager, 6 February 2023. Supersedes revision 8 (2020). Part C "
-          "applies to every crew member and analyst working on the %s surveillance contract." % (P["head"],
-                                                                                                 WD.AGENCY)),
-        _grid(revs, [20, 30, 120], cell, hdr),
-        Spacer(1, 4),
-        Paragraph("C0. Scope and background", h2),
-        p("C0.1 %s flies the oil-pollution surveillance of the Calder Approaches for the %s under contract %s. The "
-          "company holds the satellite radar subscription for the seven surveillance sectors, runs the ship-matching "
-          "desk and operates three patrol aircraft from %s." % (WD.ORG, WD.AGENCY, WD.CONTRACT, WD.BASE)),
-        p("C0.2 The contract pairs two sensors. The satellite radar sees through cloud and darkness on its "
-          "passes; the aircraft carry side-looking radar, infrared and ultraviolet scanners and cameras, and fly by "
-          "day and by night."),
-        p("C0.3 Part A of this manual covers general flight operations and Part B the aircraft; where Part C is "
-          "silent, Parts A and B apply."),
-        Paragraph("C1. Patrols", h2),
-        p("C1.1 The company flies patrol sorties over its seven sectors from %s with the aircraft Calder 1, "
-          "Calder 2 and Calder 3, by day and by night, at 1,500 to 3,000 ft." % WD.BASE),
-        p("C1.2 Each sortie is entered in the sortie log with the aircraft, the sector and the time over the sector. "
-          "One sortie flies one sector."),
-        p("C1.3 The number of sorties a sector receives is set each year by the contract's patrol rules."),
-        p("C1.4 The crew is a pilot, a second pilot and one observer. The observer's station has the sensor "
-          "console and the photographic kit; the second pilot keeps the navigation log."),
-        Paragraph("C2. Observer procedures", h2),
-        p("C2.1 The observer searches the sector with the side-looking radar, the infrared and ultraviolet "
-          "scanners and by eye. " + LITERAL["sight"] + " This figure is from the sighting trials of 2018 "
-          "and is reviewed at each revision of this part."),
-        p("C2.2 Each slick found is entered in the slick tracking log with its position, its appearance under the "
-          "Bonn Agreement Oil Appearance Code and an estimate of its length. Lengths may be entered in kilometres or "
-          "nautical miles."),
-        _grid(codes, [18, 80, 50], cell, hdr),
-        Spacer(1, 6),
-        p("C2.3 Photographs are taken of every find from at least two directions, with the aircraft's position "
-          "shown, and are kept with the sortie report. A vessel near a find is photographed so that its name and "
-          "port of registry can be read."),
-        Paragraph("C3. Tracking a find", h2),
-        p("C3.1 " + LITERAL["track"] + " Each look is a row of the slick tracking log under the find's reference, "
-          "with the sortie that made it, its time and the hours since the find."),
-        p("C3.2 A look on station is made on the aircraft's own passes over the find before it leaves the sector; a "
-          "look on a later sortie is made by the crew of that sortie from the find's drifted position."),
-        p("C3.3 The tracking log is closed 48 hours after the find."),
-        Paragraph("C4. Verification flights", h2),
-        p("C4.1 A verification flight is a sortie tasked by the duty officer to a radar alert. The flight reaches "
-          "the alert's drifted position some hours after the scene. The crew records OIL when oil is found on the "
-          "surface and NIL when nothing is found. A sample is taken where the sea state allows."),
-        p("C4.2 The verification sheet records the tasking reference, the alert id, the aircraft, the time on scene "
-          "and the hours after the scene, and the outcome; the verification flights record holds one row per sheet."),
-        Paragraph("C5. The ship-matching desk", h2),
-        p("C5.1 For each radar alert the duty analyst runs the AIS matching tool. " + LITERAL["backtrack"] + " "
-          "Where the back-track meets no track, the tool names none."),
-        p("C5.2 Each run is repeated with the search date moved by 1 to 10 days either way (twenty further runs), "
-          "as required by the Agency's 2019 audit of the matching tool. All runs are kept in the matching runs "
-          "record, with the vessel's MMSI and the time it passed."),
-        p("C5.3 A vessel named by the tool is entered in the pollution register for follow-up by the Agency's "
-          "enforcement team."),
-        Paragraph("C6. Safety", h2),
-        p("C6.1 Patrols are not flown below a cloud base of 1,000 ft or in visibility under 5 km. A descent to "
-          "photograph a vessel is made no lower than 500 ft and never across the vessel's bow."),
-        p("C6.2 Each aircraft carries a life raft, immersion suits for the crew and a personal locator beacon for "
-          "each crew member. A sortie more than 40 nm from the coast is flown with flight following by the "
-          "coastguard operations room."),
-        p("C6.3 Any incident or near miss is reported through the company's safety reporting scheme within 24 hours."),
-        Paragraph("C7. Reporting lines", h2),
-        _grid(lines, [44, 60, 66], cell, hdr),
-        Spacer(1, 6),
-        p("C7.1 The Contract Manager is the company's point of contact with the Agency for the patrol rules and "
-          "any change to them. Operational questions during a sortie go to the coastguard operations room."),
-        Paragraph("C8. Records", h2),
-        p("C8.1 The sortie log, the slick tracking log, the verification flights record and the matching "
-          "runs record are kept by the company's surveillance analyst (%s) and exported for the annual review with "
-          "the Agency." % P["analyst"]),
-        p("C8.2 Records are kept for seven years. A record is corrected by a new entry that refers to the old one; "
-          "entries are never deleted."),
-    ]
-    O.build(os.path.join(out, F["manual"]), s, title="Aircraft Operations Manual, Part C: Pollution Surveillance",
-            author=P["ops"], subject="Pollution surveillance procedures, revision 9",
-            footer="AOM Part C rev 9 | %s" % WD.ORG, created=dt.datetime(2023, 1, 24, 9, 41, 0, tzinfo=GMT),
-            modified=dt.datetime(2023, 2, 6, 14, 12, 0, tzinfo=GMT), producer="LibreOffice 7.4")
-
-
-# ---------------------------------------------------------------------------------------------- the notice
-def notice(out):
-    body, h1, h2, cell, hdr = _styles()
-    p = lambda t: Paragraph(t, body)
-    pts = [["Point", "Latitude", "Longitude", "Description"],
-           ["A", "54 52.40 N", "001 04.10 W", "northbound inshore lane, southern limit, west side"],
-           ["B", "54 52.40 N", "000 58.60 W", "northbound inshore lane, southern limit, east side"],
-           ["C", "55 03.90 N", "000 49.20 W", "northbound inshore lane, northern limit, east side"],
-           ["D", "55 03.90 N", "000 54.70 W", "northbound inshore lane, northern limit, west side"],
-           ["E", "54 49.80 N", "001 07.30 W", "Carrick inshore route, northern boundary, landward end"]]
-    sep = [["Point", "Latitude", "Longitude", "Description"],
-           ["F", "54 52.40 N", "000 57.80 W", "separation zone, southern limit, west side"],
-           ["G", "54 52.40 N", "000 56.90 W", "separation zone, southern limit, east side"],
-           ["H", "55 03.90 N", "000 47.50 W", "separation zone, northern limit, east side"],
-           ["J", "55 03.90 N", "000 48.40 W", "separation zone, northern limit, west side"]]
-    rep = [["Reporting point", "Position", "Report"],
-           ["CA1 (Carrick south)", "54 47.0 N 001 09.5 W", "Ships entering the Carrick inshore route"],
-           ["DM1 (Dunmore south)", "54 51.5 N 000 59.0 W", "Ships entering the northbound inshore lane"],
-           ["DM2 (Dunmore north)", "55 05.0 N 000 50.5 W", "Ships leaving the scheme to the north"]]
-    s = [
-        Paragraph("NOTICE TO MARINERS No. 14 of 2025", h2),
-        Paragraph("Calder Approaches: Traffic Separation Scheme and the Carrick Inshore Route", h1),
-        p("Issued 2 June 2025 by the Calder Approaches harbour authorities and the %s. In force from 1 July 2025. "
-          "This notice replaces Notice to Mariners No. 6 of 2025 (consultation)." % WD.AGENCY),
-        Spacer(1, 4),
-        Paragraph("1. Notice", h2),
-        p("1.1 " + LITERAL["scheme"] + " The northbound inshore lane lies within the Dunmore Lane scheme between "
-          "the points below (WGS84)."),
-        _grid(pts, [14, 30, 30, 96], cell, hdr),
-        Spacer(1, 6),
-        p("1.2 The Carrick inshore route remains available to southbound traffic and to vessels bound to or from "
-          "Ravensby and the Carrick anchorages."),
-        p("1.3 Rule 10 of the International Regulations for Preventing Collisions at Sea applies to the scheme."),
-        p("1.4 A separation zone divides the northbound inshore lane from the existing northbound lane of the "
-          "scheme, between the points below. Ships shall not enter the separation zone except in an emergency or "
-          "to cross the scheme."),
-        _grid(sep, [14, 30, 30, 96], cell, hdr),
-        Spacer(1, 6),
-        Paragraph("2. Background", h2),
-        p("2.1 The Carrick inshore route runs close to the Carrick shoals and the approaches to Ravensby. The "
-          "consultation of early 2025 (Notice No. 6 of 2025) proposed moving northbound through traffic offshore "
-          "into a new lane of the Dunmore Lane scheme, to separate it from local traffic and to keep deep-draught "
-          "ships clear of the shoals. The responses received are summarised in the consultation report, available "
-          "from the harbour authorities on request."),
-        Paragraph("3. Ship reporting", h2),
-        p("3.1 Ships of 300 gross tonnage and above using the scheme or the Carrick inshore route shall report to "
-          "Calder Approaches Vessel Traffic Service on VHF channel 14 at the reporting points below, giving name, "
-          "call sign, position, destination and any defect."),
-        _grid(rep, [40, 44, 86], cell, hdr),
-        Spacer(1, 6),
-        p("3.2 The Vessel Traffic Service gives traffic information and may give navigational warnings. It does not "
-          "direct the navigation of ships."),
-        Paragraph("4. AIS lane codes", h2),
-        p("4.1 From 1 July 2025 the AIS monitoring service reports transits in the northbound inshore lane under the "
-          "lane code DML-NI. The Carrick lane codes CRK-N (northbound) and CRK-S (southbound) and the Dunmore Lane "
-          "code DML are unchanged."),
-        Paragraph("5. Exemptions", h2),
-        p("5.1 Fishing vessels engaged in fishing, vessels under 20 m in length, sailing vessels and vessels engaged "
-          "in survey or buoy work may use the Carrick inshore route northbound. Vessels restricted in their ability "
-          "to manoeuvre shall inform the Vessel Traffic Service before entering the route."),
-        Paragraph("6. Charts and publications", h2),
-        p("6.1 Charts affected: CA 1191, CA 1234, CA 2567. New editions will be published in the third quarter of "
-          "2025. Until then mariners should plot the scheme from the positions in this notice."),
-        p("6.2 Sailing directions for the Calder Approaches, chapter 3, and the list of radio signals, volume 6, "
-          "will be amended in the next weekly edition of notices."),
-        Paragraph("7. Cancellation and enquiries", h2),
-        p("7.1 This notice will be cancelled when the new chart editions are published."),
-        p("7.2 Enquiries to the Calder Approaches Vessel Traffic Service, channel 14, or to the harbour master's "
-          "office at Ravensby during office hours."),
-    ]
-    O.build(os.path.join(out, F["notice"]), s, title="Notice to Mariners No. 14 of 2025",
-            author="Calder Approaches VTS", subject="Traffic separation scheme from 1 July 2025",
-            footer="NtM 14/2025", created=dt.datetime(2025, 5, 28, 11, 5, 0, tzinfo=BST),
-            modified=dt.datetime(2025, 6, 2, 8, 47, 0, tzinfo=BST))
-
-
-# ---------------------------------------------------------------------------------------------- the patrol rules
-def policy(out):
-    path = os.path.join(out, F["policy"])
+def write_notice_docx(out_dir=WD.TARGET_DIR):
+    """Neutral Swiss cantonal filing transmittal and administrative commissioning notice (no schema dictionary)."""
     doc = Document()
-    st = doc.styles["Normal"]
-    st.font.name = "Calibri"
-    st.font.size = Pt(10.5)
-    para = doc.add_paragraph
+    sec = doc.sections[0]
+    sec.top_margin = Inches(0.85)
+    sec.bottom_margin = Inches(0.85)
+    sec.left_margin = Inches(0.9)
+    sec.right_margin = Inches(0.9)
 
-    def table(rows):
-        t = doc.add_table(rows=len(rows), cols=len(rows[0]))
-        t.style = "Table Grid"
-        for i, r in enumerate(rows):
-            for j, c in enumerate(r):
-                t.cell(i, j).text = c
-                if i == 0:
-                    for run in t.cell(i, j).paragraphs[0].runs:
-                        run.bold = True
-        para("")
+    normal = doc.styles["Normal"]
+    normal.font.name = "Times New Roman"
+    normal.font.size = Pt(10.5)
 
-    doc.add_heading("Contract %s, Schedule 4: Patrol Rules 2027" % WD.CONTRACT, level=1)
-    para("Aerial and satellite oil-pollution surveillance of the Calder Approaches. Issued by the %s, "
-         "Counter-Pollution Branch, to %s (the contractor). Issue 7, 9 December 2026. Recipient: %s, Contract "
-         "Manager." % (WD.AGENCY, WD.ORG, P["head"]))
-    table([["Issue", "Date", "Change"],
-           ["5", "December 2024", "Patrol rules for 2025"],
-           ["6", "December 2025", "Patrol rules for 2026; sector register reference updated after the July 2025 "
-                                  "traffic scheme"],
-           ["7", "December 2026", "Patrol rules for 2027; reporting dates in section 6 aligned with the monthly "
-                                  "return"]])
-    doc.add_heading("1. Purpose and status", level=2)
-    para("1.1 These rules set how often the contractor's aircraft patrol each of the seven surveillance sectors "
-         "under the contract. Satellite radar covers every sector whatever its tier, and verification flights may "
-         "be tasked to radar alerts in every sector.")
-    para("1.2 Each sector's tier follows the genuine oil discharges it is expected to see in the year.")
-    para("1.3 These rules form part of the contract. Where they differ from the contractor's own operations manual, "
-         "these rules apply. They replace the patrol rules for 2026 (issue 6) from 1 January 2027.")
-    doc.add_heading("2. Tiers", level=2)
-    para("2.1 " + LITERAL["tiers"])
-    para("2.2 " + LITERAL["year"] + " A weekly patrol is one sortie over the sector each week; a daily patrol one "
-         "sortie each day, weather permitting.")
-    para("2.3 The contractor proposes each sector's tier for the year with the working behind it by 15 January. The "
-         "Counter-Pollution Branch confirms the tiers or asks for changes within ten working days. Patrols continue "
-         "at the previous year's tiers until the tiers are confirmed.")
-    para("2.4 A sortie lost to weather or to an unserviceable aircraft is flown at the next opportunity in the same "
-         "week where the tier allows; it is not carried into the following week.")
-    doc.add_heading("3. Definitions", level=2)
-    para("3.1 " + LITERAL["count"])
-    para("3.2 " + LITERAL["genuine"] + " Discharges from offshore installations are reported under the "
-         "installation regime and are not part of these rules.")
-    para("3.3 A sector is the sea area listed under its code in the sector register.")
-    para("3.4 A patrol is a sortie flown over one sector with a crew able to search, photograph and report. A "
-         "verification flight is a sortie tasked to a radar alert.")
-    para("3.5 " + LITERAL["basis"])
-    para("3.6 " + LITERAL["transits"])
-    para("3.7 " + LITERAL["tight"])
-    doc.add_heading("4. Response to radar alerts", level=2)
-    para("4.1 The contractor's duty officer reviews every radar alert as it is delivered. A verification flight "
-         "does not count as a patrol of the sector.")
-    para("4.2 Every alert is run through the ship-matching desk, whether or not a flight is tasked, and any vessel "
-         "named is passed to the Agency's enforcement team.")
-    doc.add_heading("5. Aircraft and crews", level=2)
-    para("5.1 The contractor provides three patrol aircraft equipped to the contract's sensor specification and "
-         "crews qualified under its operations manual. A chartered aircraft may stand in when one is unserviceable, "
-         "provided it carries an observer qualified under the manual.")
-    para("5.2 Planned maintenance is scheduled so that one aircraft is available on every day of the year.")
-    doc.add_heading("6. Reporting", level=2)
-    para("6.1 Each find on patrol or verification is reported to the Calder Coastguard operations room as a "
-         "pollution report as soon as it is confirmed.")
-    para("6.2 The contractor sends the Counter-Pollution Branch a monthly return by the fifth working day of the "
-         "following month: sorties flown and lost by sector, finds, alerts received and verified, and vessels "
-         "named.")
-    para("6.3 The contractor exports its sortie, tracking, verification and matching records with the radar "
-         "service's deliveries for the annual review each January.")
-    doc.add_heading("7. Changes during the year", level=2)
-    para("7.1 A sector may be moved between tiers during the year after a major incident, at the Branch's request "
-         "or on the contractor's proposal with the Branch's agreement. A change takes effect from the Monday after it "
-         "is agreed.")
-    doc.add_heading("8. Contacts", level=2)
-    table([["Role", "Organisation", "Contact"],
-           ["Contract Manager", WD.ORG, P["head"]],
-           ["Head of Flight Operations", WD.ORG, P["ops"]],
-           ["Surveillance analyst (matching desk and records)", WD.ORG, P["analyst"]],
-           ["Contract officer", WD.AGENCY + ", Counter-Pollution Branch", "Branch duty desk"],
-           ["Operations room (24 hours)", WD.AGENCY, "Calder Coastguard, VHF 16 or by telephone"]])
-    doc.core_properties.author = "CCA Counter-Pollution Branch"
-    doc.save(path)
-    postprocess.normalize_docx(path, "CCA Counter-Pollution Branch", P["head"], "2026-11-30T10:12:00Z",
-                               "2026-12-09T16:31:00Z", revision=5, total_time=71, seed="task33-policy",
-                               title="Contract %s, Schedule 4: Patrol Rules 2027" % WD.CONTRACT, company=WD.AGENCY)
+    navy = RGBColor(0x1B, 0x36, 0x5D)
+    slate = RGBColor(0x47, 0x55, 0x69)
+
+    def add_para(text, size=10.5, bold=False, color=None, before=0, after=6):
+        p = doc.add_paragraph()
+        p.paragraph_format.space_before = Pt(before)
+        p.paragraph_format.space_after = Pt(after)
+        r = p.add_run(text)
+        r.font.name = "Times New Roman"
+        r.font.size = Pt(size)
+        r.font.bold = bold
+        if color:
+            r.font.color.rgb = color
+        return p
+
+    add_para("ALPINE HYDRO-CHEMICAL MONITORING INSTITUTE (AHMI)", size=9.5, bold=True, color=slate, after=2)
+    add_para("Cantonal Filing Transmittal Notice: Calendar 2027 Statutory Compliance Cycle", size=14.5, bold=True, color=navy, after=6)
+    add_para(
+        f"Circular Ref: AHMI-ADM-2026-Q4-19 | Date: 22 December 2026 | "
+        f"From: {WD.PERSONAS['stats_head'][0]} ({WD.PERSONAS['stats_head'][1]}) | "
+        f"To: {WD.INSPECTORATE_NAME} (Bern / Zurich Inter-Cantonal Secretariat)",
+        size=9.0, color=slate, after=10,
+    )
+
+    add_para("1. Transmittal and Closed-Archive Sign-Off", size=11.5, bold=True, color=navy, before=4, after=4)
+    add_para(
+        "Following final sign-off of the 2027 cantonal operating permits on 18 December 2026, the Alpine "
+        "Hydro-Chemical Monitoring Institute confirms that the closed 2022 through 2026 hydro-chemical monitoring "
+        "archives and 2027 approved operating schedules are released for the calendar-2027 statutory water-quality "
+        "compliance filing under Standard AHMI-WQM-2027. Final archive extraction closes on 31 December 2026, with "
+        "the institute's formal compliance submission scheduled for 15 January 2027 (as-of package release 12 January 2027)."
+    )
+
+    add_para("2. Cantonal Monitoring Network and Operating Budget Allocation (CHF)", size=11.5, bold=True, color=navy, before=6, after=4)
+    add_para(
+        "The inter-cantonal alpine river monitoring network encompasses seven long-term compliance catchments "
+        "operated jointly with cantonal environmental offices across Graubunden, Valais, Obwalden, Glarus, "
+        "Ticino, Uri, and Bern. Total FY2027 network maintenance, accredited ion-chromatography laboratory "
+        "splits, and telemetry operating funding approved by the Inter-Cantonal Conference amounts to CHF 4.68 million, "
+        "allocated across the seven catchment offices as summarized in Table 1."
+    )
+
+    budgets_chf_k = {
+        "ALP-REU": "742", "ALP-ALB": "685", "ALP-KLO": "618", "ALP-ENG": "644",
+        "ALP-BIN": "631", "ALP-SIM": "652", "ALP-MAG": "708",
+    }
+    tbl = doc.add_table(rows=1, cols=5)
+    tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+    headers = ["Station ID", "Catchment", "Canton", "SCADA Hub", "FY2027 Operating Budget (CHF k)"]
+    widths = [Inches(1.0), Inches(1.7), Inches(1.1), Inches(1.1), Inches(1.7)]
+    hdr_cells = tbl.rows[0].cells
+    for ci, (h, w) in enumerate(zip(headers, widths)):
+        hdr_cells[ci].width = w
+        p = hdr_cells[ci].paragraphs[0]
+        p.paragraph_format.space_after = Pt(2)
+        r = p.add_run(h)
+        r.font.name = "Times New Roman"
+        r.font.size = Pt(9.5)
+        r.font.bold = True
+        r.font.color.rgb = navy
+
+    for st in ["ALP-REU", "ALP-ALB", "ALP-KLO", "ALP-ENG", "ALP-BIN", "ALP-SIM", "ALP-MAG"]:
+        m = WD.STATION_META[st]
+        row_cells = tbl.add_row().cells
+        vals = [st, m["name"], f"{m['canton_name']} ({m['canton_code']})", m["scada_hub_id"], budgets_chf_k[st]]
+        for ci, (v, w) in enumerate(zip(vals, widths)):
+            row_cells[ci].width = w
+            p = row_cells[ci].paragraphs[0]
+            p.paragraph_format.space_after = Pt(2)
+            r = p.add_run(v)
+            r.font.name = "Times New Roman"
+            r.font.size = Pt(9.2)
+
+    add_para("3. 2024 SCADA Historian Modernization Record", size=11.5, bold=True, color=navy, before=10, after=4)
+    add_para(
+        "On 1 January 2024, AHMI transitioned all seven cantonal telemetry hubs from legacy regional logger "
+        "exports to the unified federal-format SCADA historian. Historical series recorded prior to 1 January 2024 "
+        "retain original cantonal station identifiers and Swiss regional date notation, whereas post-cutover series "
+        "carry standardized ALP station identifiers and ISO timestamps. Routine midnight telemetry synchronizations "
+        "occasionally emitted duplicate transmission packets without altering measured readings."
+    )
+
+    add_para("4. Responsible Officers and Sign-Off Roster", size=11.5, bold=True, color=navy, before=6, after=4)
+    for key in ("director", "stats_head", "hydro_lead", "chem_lead", "grid_eng"):
+        nm, role = WD.PERSONAS[key]
+        add_para(f"{nm} - {role}", size=9.8, after=3)
+
+    add_para(
+        "Distribution: Cantonal Water Inspectorate Secretariat; Cantonal Offices for Environment (GR, VS, OW, GL, TI, UR, BE).",
+        size=8.8, color=slate, before=8, after=0,
+    )
+
+    out_path = os.path.join(out_dir, WD.FILES["notice_docx"])
+    doc.save(out_path)
+    c_dt, m_dt = WD.TARGET_STAMPS[WD.FILES["notice_docx"]]
+    postprocess.normalize_docx(
+        out_path,
+        creator=WD.PERSONAS["stats_head"][0],
+        last_by=WD.PERSONAS["director"][0],
+        created=WD.iso_z(c_dt),
+        modified=WD.iso_z(m_dt),
+        revision=3,
+        total_time=42,
+        seed="task33-ahmi-notice-2026q4",
+        title="AHMI Cantonal Filing Transmittal Notice Q4 2026",
+        company=WD.ORG_NAME,
+    )
+    return out_path
 
 
-# ---------------------------------------------------------------------------------------------- the register
-def register(out):
-    path = os.path.join(out, F["register"])
-    wb = Workbook()
-    ws = wb.active
-    ws.title = "Sectors"
-    hdr = ["Sector code", "Sector", "Radar service name", "Radar AOI", "Area (km2)", "Distance from base (nm)",
-           "AIS lane codes"]
-    lanes = {"AV": "AVL", "BR": "BRD", "CA": "CRK-N, CRK-S", "DU": "DML; DML-NI from 1 Jul 2025", "EL": "ELB",
-             "FE": "FNS", "GL": "GLO"}
-    ws.append(["%s: sector register, contract %s" % (WD.ORG, WD.CONTRACT)])
-    ws.append(["Kept by %s. Last reviewed December 2026." % P["analyst"]])
-    ws.append([])
-    ws.append(hdr)
-    for k in WD.KEYS:
-        code, aoi, name, sname, area, dist = WD.SECTORS[k]
-        ws.append([code, name, sname, aoi, area, dist, lanes[k]])
-    ws["A1"].font = Font(bold=True, size=12)
-    for c in ws[4]:
-        c.font = Font(bold=True)
-        c.fill = PatternFill("solid", fgColor="D9E2EC")
-        c.alignment = Alignment(wrap_text=True, vertical="top")
-    for col, w in zip("ABCDEFG", (12, 18, 24, 11, 11, 13, 30)):
-        ws.column_dimensions[col].width = w
-    ws.freeze_panes = "A5"
-    wb.save(path)
+def build_docs(out_dir=WD.TARGET_DIR):
+    os.makedirs(out_dir, exist_ok=True)
+    p1 = write_standard_pdf(out_dir=out_dir)
+    p2 = write_notice_docx(out_dir=out_dir)
+    return p1, p2
 
 
-OFFICE = [(F["register"], P["analyst"], P["analyst"], "2019-04-02T09:14:00Z", "2026-12-14T11:52:37Z")]
-
-
-def write_all(out):
-    handbook(out)
-    manual(out)
-    notice(out)
-    policy(out)
-    register(out)
+if __name__ == "__main__":
+    p1, p2 = build_docs()
+    print("Docs built cleanly:", os.path.basename(p1), os.path.basename(p2))

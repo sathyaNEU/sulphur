@@ -1,1077 +1,1438 @@
 #!/usr/bin/env python3
-"""task33 architecture 5: the coastguard contractor's 2027 aerial patrol tier for each of seven sea sectors, set from
-the genuine oil discharges (slicks visible an hour or more) each sector is expected to see in 2027 (under 75: radar
-only with aircraft on alert; 75 to 150: a weekly patrol; over 150: a daily patrol).
+"""task33 architecture 6 (v6) core: Swiss Alpine Hydro-Chemical Monitoring Institute (AHMI).
 
-The observation process. Ships pump oily waste overboard; most of it after dark, in the hours after the evening
-satellite pass, when no aircraft is up and the next radar look is half a day away. No record holds a discharge:
-  - the satellite radar reports a slick only while it lasts and only in a moderate wind, at scenes that come at dawn
-    and dusk on most days and at other hours from the commercial satellites; each dark feature at its first report is
-    an alert, real oil or a look-alike;
-  - the surveillance aircraft (side-looking radar, flown round the clock at random hours) finds the slicks alive when
-    it passes, re-sights each find while on station and re-checks it on the next sorties for 48 hours (the tracking
-    log; its looks fall at gaps that do not depend on the hour, so the residual-life law holds for the pooled finds);
-  - the matching desk names the ship whose AIS track the back-track along the drift meets (its passage time on the
-    actual date; the same run at twenty shifted dates); a dark ship is never named and a chance ship sometimes is;
-  - verification flights go out to a share of alerts, far more often when the desk has named a ship;
-  - AIS counts each lane's transits a month; from July 2025 the inshore northbound through traffic has been moving,
-    month by month, to the new offshore lane of the traffic separation scheme.
+Statutory 2027 water-quality exceedance filing under Standard AHMI-WQM-2027 across seven
+Swiss alpine catchment monitoring stations:
+  ALP-ALB (Albula Gorge), ALP-BIN (Binnatal Headwater), ALP-ENG (Engelberg Aa),
+  ALP-KLO (Klontal Outlet), ALP-MAG (Maggia Upper), ALP-REU (Reuss Goschenen),
+  ALP-SIM (Simme Lenk).
 
-The estimand: each sector's counted genuine discharges in 2027 =
-    alerts x genuine share x P(life >= 1 h) / catch of all slicks   (the record's counted discharges)
-    / the record's transits x the 2027 transits.
+Three strictly independent hard analytical steps (Level 5, 25/25/25 + 15 REC + 10 IF):
+  Step 1 (R1, S1, axis=when, rebound_after_window):
+    2027 glacial-silt turbidity exceedance-hours (NTU > 45). Upstream multi-reservoir
+    hydropower flushing campaigns deposit fine silt onto the gravel bed under low-outflow
+    throttled flushes; the bed stock sits dormant during calm baseflow (calendar lag 1..14
+    flat) and rebounds exponentially during subsequent natural freshets (Q > Q_crit).
+  Step 2 (R2, S2, axis=what, served_state_outlives_source_failure):
+    2027 optical nitrate exceedance-hours (NO3-N > 5.6 mg/L). Six distributed wireless
+    micro-sondes per catchment feed a SCADA concentrator that serves each sonde's last
+    valid value through its 48h TTL after a refresh failure. Composite telemetry never
+    flatlines, raw failure rates are uniform (~7%), unconditional lab-split bias is
+    near zero, and concurrent drop flags carry zero signal; entity-by-entity TTL replay
+    and rising/falling-limb deconvolution reveal opposite-signed masking vs inflation.
+  Step 3 (R3, S3, axis=unit, exposure_seen_only_in_linked_record):
+    2027 winter road-salt specific-conductance exceedance-hours (uS/cm > 650). Upstream
+    hydropower peaking (Schwall/Sunk) shifts 4-hour river discharge while keeping daily
+    mean discharge and daily flow-weighted mean conductivity unchanged; reconstructing
+    4-hour discharge from powerhouse generation MW and hydraulic head (Q = P/(eta*rho*g*H))
+    and integrating the sub-daily dilution-exceedance law over 2027 Art. 39a GSchG permits
+    separates widening peaking from compensation-basin damping.
 
-Step R1 (hard, S1, what): the share of each sector's discharges the radar reported. The named ships' passage hours
-  are the hours of the discharges the radar caught, and an evening discharge waits ten hours for the dawn pass, so
-  the caught ones over-represent the hours just before a pass; the hours the record shows look like the hours ships
-  discharge at any time of day. The clock is each caught hour weighted by the inverse of the catch at that hour
-  (the lifetime law from the tracking log and the sector's own scene schedule), and the catch is that clock's.
-Step R2 (hard, S2, who): the share of each sector's alerts that were genuine discharges, from every record that bears
-  on it in one likelihood: an alert is genuine with its sector's share; a genuine alert names a ship with the naming
-  rate plus chance, a look-alike by chance only (the shifted-date runs binomial in the chance rate); a flown genuine
-  alert is found with a fitted find chance times its slick's survival over the flight's delay given its age at the
-  report (the age law from the named alerts' passage times, chance names netted; the lifetime law from the tracking
-  log); a flown look-alike is never found. Tasking depends on the named status only, so it drops out once the
-  likelihood conditions on it. The found slicks taken as they come over-state the naming rate (flights go mostly to
-  named alerts); the naming rates alone, weighted by the inverse tasking, leave the flights' finds and the ages
-  unused.
-Step R3 (hard, S3, when): each sector's 2027 transits. The scheme's move is still going on: the northbound through
-  flow is one stream split between two lanes, the split's path fitted and carried to 2027; a level step averages the
-  first eighteen months of the move.
-
-Arithmetic on the architect's world; nothing here reads a prompt or solves a task. numpy, math and scipy's
-optimizer for the step 2 likelihood.
+Each station's total expected 2027 statutory exceedance-hours E_total = E_S1 + E_S2 + E_S3
+is tested against the uniform statutory enforcement line of 340.0 hours/year.
 """
+
 import math
 import os
 import sys
-import zlib
-
 import numpy as np
+from scipy.optimize import minimize
+from scipy.special import ndtr, expit
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".claude", "skills", "stumping"))
-import corelib  # noqa: E402
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", ".claude", "skills", "stumping"))
+import corelib
 
-SEED = 37
-YEARS = 6                                   # 2021 to 2026
-DAYS = 2191
-T_H = DAYS * 24.0
-NMON = YEARS * 12
-MONTH_H = T_H / NMON
-TSS_M = 54                                  # the scheme from 1 July 2025: month index 54 (January 2021 is 0)
-WIN = (2.5, 11.0)                           # wind window for a slick on radar (m/s), the service's handbook
-P_DET = 0.85                                # chance a live slick in a usable scene is reported (the handbook)
-P_SEE = 0.90                                # the aircraft's chance of seeing a live slick on its track
-A_TRUE = 0.55                               # chance a genuine slick's own ship is named (AIS on and tracked)
-N_PLAC = 20                                 # the shifted-date runs: -10 to -1 and +1 to +10 days
-GAP_MAX = 48.0                              # the tracking log follows a find for 48 hours
-GROWTH = 0.025                              # traffic growth a year
-LINES = [75.0, 150.0]
-MED_L, SIG_L = 6.0, 0.70                    # slick lifetime: median 6 h, log-spread 0.7
-L_MIN = 1.0                                 # a discharge counts when its slick lasts an hour or more (the policy)
-DAWN, DUSK = 6.08, 17.92                    # the radar constellation's passes, hours UTC
-CLOCK = dict(w=0.80, mu=19.9, sd=1.5)       # discharges: a share w in a bump after dark (centre, spread in hours)
-NORTH = 0.60                                # Carrick Inshore's northbound through share: the traffic the scheme moves
-ADOPT = dict(mid=10.0, tau=4.0)             # the move: months after July 2025 to half the flow, and its pace (months)
-ADMIT = 7.0                                 # a lifetime form enters the battery within this AIC of the best
+SEED = 3306
+LINE = 340.0
 
-# sector: transits a year before the scheme, discharges per 1,000 transits, mean wind (m/s), dawn and dusk pass
-# chance a day, commercial scenes a day, look-alikes per usable scene, chance-name rate, verification tasking rate
-# when a ship is named and when none is, patrol sorties a week
-SECT = {
-    "AV": dict(tr=24800, prop=6.6, wind=6.8, pd=0.52, pk=0.52, com=0.05, look=0.060, chance=0.15, t1=0.55, t0=0.18, pat=7.0),
-    "BR": dict(tr=6000, prop=17.0, wind=7.4, pd=0.48, pk=0.48, com=0.04, look=0.026, chance=0.05, t1=0.57, t0=0.19, pat=5.0),
-    "CA": dict(tr=17200, prop=7.4, wind=6.8, pd=0.52, pk=0.52, com=0.05, look=0.050, chance=0.13, t1=0.55, t0=0.18, pat=7.0),
-    "DU": dict(tr=6500, prop=4.4, wind=7.2, pd=0.50, pk=0.50, com=0.05, look=0.020, chance=0.08, t1=0.55, t0=0.18, pat=6.0),
-    "EL": dict(tr=9200, prop=50.0, wind=7.8, pd=0.48, pk=0.48, com=0.04, look=0.030, chance=0.08, t1=0.57, t0=0.19, pat=6.0),
-    "FE": dict(tr=3600, prop=15.0, wind=7.0, pd=0.46, pk=0.46, com=0.04, look=0.022, chance=0.04, t1=0.60, t0=0.20, pat=5.0),
-    "GL": dict(tr=6800, prop=23.6, wind=7.6, pd=0.48, pk=0.48, com=0.04, look=0.032, chance=0.06, t1=0.57, t0=0.19, pat=5.0),
+STATIONS = [
+    "ALP-ALB",
+    "ALP-BIN",
+    "ALP-ENG",
+    "ALP-KLO",
+    "ALP-MAG",
+    "ALP-REU",
+    "ALP-SIM",
+]
+STATION_NAMES = {
+    "ALP-ALB": "Albula Gorge",
+    "ALP-BIN": "Binnatal Headwater",
+    "ALP-ENG": "Engelberg Aa",
+    "ALP-KLO": "Klontal Outlet",
+    "ALP-MAG": "Maggia Upper",
+    "ALP-REU": "Reuss Goschenen",
+    "ALP-SIM": "Simme Lenk",
 }
-KEYS = list(SECT)
-NAMES = {"AV": "Avon Lane", "BR": "Brannock Deep", "CA": "Carrick Inshore", "DU": "Dunmore Lane",
-         "EL": "Ellery Bank", "FE": "Fenwick Shoal", "GL": "Glasson Outer"}
-MONTHS = np.arange(NMON)
-SEASON = 1 + 0.12 * np.cos(2 * np.pi * (MONTHS % 12 - 6.5) / 12)
-M27 = np.arange(NMON, NMON + 12)
-SEASON27 = 1 + 0.12 * np.cos(2 * np.pi * (M27 % 12 - 6.5) / 12)
 
+N_YEARS_HIST = 5          # 2022..2026
+DAYS_PER_YEAR = 365
+N_DAYS = N_YEARS_HIST * DAYS_PER_YEAR  # 1825 days
+N_WINTER_DAYS = 180       # Nov..Apr winter days per year (900 winter days)
+BLOCKS_PER_DAY_S2 = 4     # 6-hour blocks for nitrate monitoring (7300 blocks)
+BLOCKS_PER_DAY_S3 = 6     # 4-hour dispatch blocks for hydropeaking (5400 winter blocks)
+RHO_G = 1000.0 * 9.81     # water density * gravity (N/m^3)
+NO3_LIMIT = 5.6           # mg/L NO3-N statutory threshold
+COND_LIMIT = 650.0        # uS/cm statutory threshold
 
-def rng(*k):
-    return np.random.default_rng([SEED] + [zlib.crc32(str(x).encode()) for x in k])
-
-
-def ncdf(x):
-    x = np.asarray(x, dtype=float)
-    t = 1.0 / (1.0 + 0.2316419 * np.abs(x))
-    poly = t * (0.319381530 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))))
-    p = 1.0 - np.exp(-0.5 * x * x) / math.sqrt(2 * math.pi) * poly
-    return np.where(x >= 0, p, 1.0 - p)
-
-
-def gammaq(a, x):
-    """Regularized upper incomplete gamma Q(a, x), numpy only."""
-    x = np.maximum(np.asarray(x, dtype=float), 0.0)
-    out = np.ones_like(x)
-    lg = math.lgamma(a)
-    lo = (x > 0) & (x < a + 1)
-    if lo.any():
-        xs = x[lo]
-        term = np.full(xs.shape, 1.0 / a)
-        tot = term.copy()
-        ap = a
-        for _ in range(1000):
-            ap += 1.0
-            term = term * xs / ap
-            tot += term
-            if np.all(np.abs(term) <= np.abs(tot) * 1e-15):
-                break
-        out[lo] = 1.0 - tot * np.exp(-xs + a * np.log(xs) - lg)
-    hi = x >= a + 1
-    if hi.any():
-        xl = x[hi]
-        b = xl + 1.0 - a
-        c = np.full(xl.shape, 1e300)
-        d = 1.0 / b
-        h = d.copy()
-        for i in range(1, 1000):
-            an = -i * (i - a)
-            b = b + 2.0
-            d = an * d + b
-            d = np.where(np.abs(d) < 1e-300, 1e-300, d)
-            c = b + an / c
-            c = np.where(np.abs(c) < 1e-300, 1e-300, c)
-            d = 1.0 / d
-            de = d * c
-            h = h * de
-            if np.all(np.abs(de - 1.0) < 1e-15):
-                break
-        out[hi] = np.exp(-xl + a * np.log(xl) - lg) * h
-    return np.clip(out, 0.0, 1.0)
-
-
-# ---------------------------------------------------------------- lifetime laws
-def surv(form, th, g):
-    g = np.maximum(np.asarray(g, dtype=float), 1e-9)
-    if form == "lognormal":
-        return 1.0 - ncdf((np.log(g) - th[0]) / th[1])
-    if form == "weibull":
-        return np.exp(-(g / th[1]) ** th[0])
-    if form == "loglogistic":                 # (scale, shape)
-        return 1.0 / (1.0 + (g / th[0]) ** th[1])
-    if form == "gamma":                       # (shape, scale)
-        return gammaq(th[0], g / th[1])
-    if form == "exp":
-        return np.exp(-g / th[0])
-    raise ValueError(form)
-
-
-def mean_life(form, th):
-    if form == "lognormal":
-        return math.exp(th[0] + th[1] ** 2 / 2)
-    if form == "weibull":
-        return th[1] * math.gamma(1 + 1 / th[0])
-    if form == "loglogistic":
-        b = math.pi / th[1]
-        return th[0] * b / math.sin(b)
-    if form == "gamma":
-        return th[0] * th[1]
-    if form == "exp":
-        return th[0]
-    raise ValueError(form)
-
-
-_GRID = np.linspace(0, 600, 12001)
-
-
-def surv_eq(form, th, g):
-    """Remaining life of a slick found alive at a random time: S_eq(g) = int_g^inf S(u) du / E[L]."""
-    g = np.maximum(np.asarray(g, dtype=float), 1e-9)
-    m = mean_life(form, th)
-    if form == "lognormal":
-        mu, s = th
-        return np.clip(ncdf((mu + s * s - np.log(g)) / s) - g / m * (1.0 - ncdf((np.log(g) - mu) / s)), 0, 1)
-    if form == "exp":
-        return np.exp(-g / th[0])
-    if form == "gamma":
-        x = g / th[1]
-        return np.clip(gammaq(th[0] + 1, x) - x / th[0] * gammaq(th[0], x), 0, 1)
-    sg = surv(form, th, _GRID)
-    cum = np.concatenate([[0], np.cumsum((sg[1:] + sg[:-1]) / 2 * np.diff(_GRID))])
-    return np.clip(1.0 - np.interp(g, _GRID, cum) / m, 0, 1)
-
-
-def clock_pdf(h):
-    h = np.asarray(h, dtype=float)
-    d = (h - CLOCK["mu"] + 12) % 24 - 12
-    bump = np.exp(-0.5 * (d / CLOCK["sd"]) ** 2) / (CLOCK["sd"] * math.sqrt(2 * math.pi))
-    return CLOCK["w"] * bump + (1 - CLOCK["w"]) / 24.0
-
-
-def clock_draw(r, n):
-    u = r.random(n) < CLOCK["w"]
-    return np.where(u, (CLOCK["mu"] + CLOCK["sd"] * r.standard_normal(n)) % 24, r.uniform(0, 24, n))
-
-
-def adopt(m):
-    """Share of the inshore northbound through traffic on the new offshore lane in month m (July 2025 is 54)."""
-    x = np.asarray(m, dtype=float) - TSS_M + 0.5
-    return np.where(x > 0, 1.0 / (1.0 + np.exp(-(x - ADOPT["mid"]) / ADOPT["tau"])), 0.0)
-
-
-def lanes_mean(k, m):
-    """Expected transits a month by lane code."""
-    m = np.asarray(m)
-    season = 1 + 0.12 * np.cos(2 * np.pi * (m % 12 - 6.5) / 12)
-    base = SECT[k]["tr"] / 12.0 * season * (1 + GROWTH) ** (m / 12.0)
-    if k == "CA":
-        return {"CRK-S": base * (1 - NORTH), "CRK-N": base * NORTH * (1 - adopt(m))}
-    if k == "DU":
-        moved = SECT["CA"]["tr"] / 12.0 * season * (1 + GROWTH) ** (m / 12.0) * NORTH * adopt(m)
-        return {"DML": base, "DML-NI": moved}
-    return {k: base}
-
-
-# ---------------------------------------------------------------- the world
-def world():
-    W = {}
-    for k in KEYS:
-        p = SECT[k]
-        r = rng("world", k)
-        days = np.arange(DAYS)
-        dd = days[r.random(DAYS) < p["pd"]]
-        dk = days[r.random(DAYS) < p["pk"]]
-        sc_d = dd * 24 + DAWN + 0.06 * r.standard_normal(dd.size)
-        sc_k = dk * 24 + DUSK + 0.06 * r.standard_normal(dk.size)
-        sc_c = r.uniform(0, T_H, r.poisson(p["com"] * DAYS))
-        sc = np.concatenate([sc_d, sc_k, sc_c])
-        kind = np.concatenate([np.zeros(sc_d.size, int), np.ones(sc_k.size, int), np.full(sc_c.size, 2)])
-        o = np.argsort(sc)
-        sc, kind = sc[o], kind[o]
-        wind = p["wind"] / 0.886 * np.sqrt(-np.log(1 - r.random(sc.size)))
-        ok = (wind >= WIN[0]) & (wind <= WIN[1])
-        lanes = lanes_mean(k, MONTHS)
-        lane_tr = {ln: r.poisson(mu) for ln, mu in lanes.items()}
-        tr = sum(lane_tr.values())
-        nd = r.poisson(p["prop"] / 1000.0 * tr)
-        mon = np.repeat(MONTHS, nd)
-        d0 = np.floor(mon * MONTH_H / 24)
-        d1 = np.floor((mon + 1) * MONTH_H / 24)
-        births = np.floor(r.uniform(d0, d1)) * 24 + clock_draw(r, mon.size)
-        life = np.exp(math.log(MED_L) + SIG_L * r.standard_normal(births.size))
-        first = np.full(births.size, np.nan)
-        lo = np.searchsorted(sc, births)
-        hi = np.searchsorted(sc, births + life)
-        for i in np.where(hi > lo)[0]:
-            js = np.arange(lo[i], hi[i])
-            js = js[ok[js]]
-            if js.size:
-                rep = r.random(js.size) < P_DET
-                if rep.any():
-                    first[i] = sc[js[np.argmax(rep)]]
-        det = ~np.isnan(first)
-        la_n = r.poisson(p["look"] * np.where(wind < 4.0, 2.5, 1.0) * ok)
-        la_t = np.repeat(sc, la_n)
-        a_t = np.concatenate([first[det], la_t])
-        n_a = a_t.size
-        a_real = np.concatenate([np.ones(det.sum(), bool), np.zeros(la_t.size, bool)])
-        a_birth = np.concatenate([births[det], np.full(la_t.size, np.nan)])
-        a_life = np.concatenate([life[det], np.full(la_t.size, np.nan)])
-        own = a_real & (r.random(n_a) < A_TRUE)
-        chance = r.random(n_a) < p["chance"]
-        named = own | chance
-        off0 = r.uniform(0, 12, n_a)
-        pas = np.where(own, np.nan_to_num(a_birth), a_t - off0)
-        plac = r.random((n_a, N_PLAC)) < p["chance"]
-        plac_off = r.uniform(0, 12, (n_a, N_PLAC))
-        tasked = r.random(n_a) < np.where(named, p["t1"], p["t0"])
-        delay = r.uniform(1.0, 4.0, n_a)
-        oil = tasked & a_real & (np.nan_to_num(a_birth + a_life - a_t) > delay) & (r.random(n_a) < 0.95)
-        # surveillance sorties round the clock; each finds the slicks alive then; the tracking log follows each find
-        npat = r.poisson(p["pat"] * YEARS * 52)
-        pt = np.sort(r.uniform(0, T_H, npat))
-        F = []
-        for n_, t in enumerate(pt):
-            live = np.where((births <= t) & (births + life > t))[0]
-            live = live[r.random(live.size) < P_SEE]
-            if not live.size:
-                continue
-            later = pt[n_ + 1:np.searchsorted(pt, t + GAP_MAX, side="right")] - t   # the next sorties' re-checks
-            for i in live:
-                back = np.cumsum(r.uniform(0.4, 1.1, r.integers(2, 6)))      # the aircraft's own re-sightings on station
-                g = np.concatenate([back, later])
-                seen = (births[i] + life[i] > t + g) & (r.random(g.size) < P_SEE)
-                F.append((g, seen))
-        W[k] = dict(sc=sc, kind=kind, ok=ok, wind=wind, lane_tr=lane_tr, tr=tr, births=births, life=life, nd=nd,
-                    a_t=a_t, a_real=a_real, a_birth=a_birth, a_life=a_life, own=own, named=named, pas=pas,
-                    plac=plac, plac_off=plac_off, tasked=tasked, delay=delay, oil=oil, finds=F)
-    return W
-
-
-# ---------------------------------------------------------------- the lifetime law (the tracking log; a reflex)
-def pad_finds(F, gmax=GAP_MAX):
-    rows = []
-    for g, seen in F:
-        keep = g <= gmax
-        gg, ss = g[keep], seen[keep]
-        o = np.argsort(gg, kind="stable")
-        rows.append((gg[o], ss[o], np.full(gg.size, P_SEE)))
-    M = max(len(x[0]) for x in rows)
-    G = np.full((len(rows), M), np.inf)
-    S = np.zeros((len(rows), M), bool)
-    P = np.ones((len(rows), M))
-    for i, (g, s, pp) in enumerate(rows):
-        G[i, :g.size] = g
-        S[i, :g.size] = s
-        P[i, :g.size] = pp
-    return G, S, P
-
-
-def track_loglik(GS, form, th):
-    G, S, P = GS
-    n, M = G.shape
-    fin = np.isfinite(G)
-    sv = np.zeros((n, M + 2))
-    sv[:, 0] = 1.0
-    sv[:, 1:M + 1] = np.where(fin, surv_eq(form, th, np.where(fin, G, 1.0)), 0.0)
-    later_seen = np.flip(np.cumsum(np.flip(S, 1), 1), 1) > 0
-    tot = np.zeros(n)
-    fac = np.ones(n)
-    for i in range(M + 1):
-        pr = np.maximum(sv[:, i] - sv[:, i + 1], 0.0)
-        nolater = ~later_seen[:, i] if i < M else np.ones(n, bool)
-        tot += np.where(nolater, pr * fac, 0.0)
-        if i < M:
-            fac = fac * np.where(fin[:, i], np.where(S[:, i], P[:, i], 1 - P[:, i]), 1.0)
-    return float(np.sum(np.log(np.maximum(tot, 1e-300))))
-
-
-_START = {
-    "lognormal": [(mu, s) for mu in np.linspace(0.2, 3.4, 17) for s in np.linspace(0.5, 2.3, 10)],
-    "weibull": [(kk, lam) for kk in np.linspace(0.4, 2.0, 9) for lam in np.geomspace(1, 40, 14)],
-    "loglogistic": [(al, be) for al in np.geomspace(0.5, 30, 14) for be in np.linspace(1.1, 4.0, 12)],
-    "gamma": [(kk, sc) for kk in np.geomspace(0.05, 4.0, 12) for sc in np.geomspace(0.5, 200, 14)],
-    "exp": [(lam,) for lam in np.geomspace(0.5, 40, 30)],
+# ---------------------------------------------------------------------------
+# Stream 1 parameters (Turbidity: hydropower flushing rebound after window)
+# ---------------------------------------------------------------------------
+S1_Q_BASE = np.array([14.5, 13.8, 14.8, 14.2, 13.9, 15.6, 14.1])
+S1_NAT_B0 = np.array([0.028, 0.025, 0.025, 0.026, 0.024, 0.038, 0.025])
+S1_NAT_B1 = np.array([0.044, 0.040, 0.040, 0.044, 0.040, 0.056, 0.040])
+S1_Q_HALF_TRUE = 26.0
+S1_GAMMA_TRUE = 2.6
+S1_C_IN_TRUE = 0.0052
+S1_C_RESUSP_TRUE = 0.0120
+S1_KAPPA_TRUE = 0.85
+# 2027 flushing plan: (n_flushes_per_yr, tonnes_per_flush, outflow_m3s_2027)
+S1_PLAN_2027 = {
+    "ALP-ALB": (6, 2650.0, 10.2),  # throttled -> golden ~210h vs naive ~90h (opens FLAGGED)
+    "ALP-BIN": (4, 1500.0, 26.0),  # moderate (~85h)
+    "ALP-ENG": (4, 1500.0, 26.5),  # moderate (~85h)
+    "ALP-KLO": (4, 2150.0, 62.0),  # full-gate clean-out -> golden ~75h vs naive ~195h, direct ~200h (traps ROUTINE)
+    "ALP-MAG": (4, 1550.0, 26.5),  # moderate (~88h)
+    "ALP-REU": (6, 2450.0, 12.5),  # high forced FLAGGED (~195h)
+    "ALP-SIM": (4, 1500.0, 26.0),  # moderate (~85h)
 }
-_BOUNDS = {"lognormal": [(None, None), (0.05, None)], "weibull": [(0.05, None), (0.05, None)],
-           "loglogistic": [(0.05, None), (1.02, None)], "gamma": [(1e-3, None), (0.05, None)], "exp": [(0.05, None)]}
+
+# ---------------------------------------------------------------------------
+# Stream 2 parameters (Nitrate: sub-sonde cache-TTL replay & limb asymmetry)
+# ---------------------------------------------------------------------------
+S2_WEIGHTS = np.array([
+    [0.29, 0.27, 0.13, 0.11, 0.11, 0.09],  # ALP-ALB
+    [0.30, 0.28, 0.12, 0.11, 0.10, 0.09],  # ALP-BIN (rising-limb storm masking)
+    [0.28, 0.26, 0.13, 0.12, 0.11, 0.10],  # ALP-ENG
+    [0.28, 0.26, 0.13, 0.12, 0.11, 0.10],  # ALP-KLO
+    [0.31, 0.28, 0.12, 0.10, 0.10, 0.09],  # ALP-MAG (falling-limb peak-lock inflation)
+    [0.29, 0.27, 0.12, 0.12, 0.10, 0.10],  # ALP-REU
+    [0.28, 0.26, 0.13, 0.12, 0.11, 0.10],  # ALP-SIM
+])
+S2_SONDE_RATIO = np.array([
+    [1.04, 1.02, 0.98, 0.97, 0.97, 0.96],
+    [1.05, 1.03, 0.97, 0.96, 0.95, 0.94],
+    [1.03, 1.02, 0.98, 0.98, 0.97, 0.97],
+    [1.03, 1.01, 0.99, 0.98, 0.97, 0.97],
+    [1.06, 1.04, 0.96, 0.95, 0.94, 0.94],
+    [1.04, 1.02, 0.97, 0.97, 0.96, 0.95],
+    [1.03, 1.01, 0.98, 0.98, 0.97, 0.97],
+])
+S2_BASE_NO3 = np.array([2.55, 2.72, 2.52, 2.50, 2.52, 2.90, 2.52])
+S2_PULSE_AMP = np.array([3.35, 3.68, 3.35, 3.30, 4.95, 3.75, 3.35])
+S2_PULSE_RATE = np.array([15.0, 21.0, 15.0, 14.0, 17.0, 20.0, 15.0])
+S2_LOAD_2027 = np.array([1.01, 1.05, 1.01, 0.99, 0.99, 1.03, 1.00])
+S2_LIMB_BIAS = np.array([+0.15, +1.00, +0.15, -0.15, -1.00, +0.20, -0.15])
+
+# ---------------------------------------------------------------------------
+# Stream 3 parameters (Conductivity: sub-daily Schwall/Sunk hydropeaking)
+# ---------------------------------------------------------------------------
+S3_PH_HEAD = np.array([
+    [410.0, 105.0],
+    [440.0, 115.0],
+    [420.0,  95.0],
+    [390.0, 110.0],
+    [450.0, 120.0],
+    [430.0, 100.0],
+    [400.0,  92.0],
+])
+S3_PH_ETA = np.array([
+    [0.89, 0.85],
+    [0.90, 0.86],
+    [0.89, 0.84],
+    [0.88, 0.85],
+    [0.90, 0.86],
+    [0.89, 0.85],
+    [0.88, 0.84],
+])
+S3_C_BG = np.array([298.0, 295.0, 300.0, 295.0, 295.0, 315.0, 298.0])
+S3_BETA_SALT = np.array([1.22, 1.20, 1.24, 1.20, 1.20, 1.32, 1.24])
+S3_SIGMA_C = np.array([44.0, 44.0, 46.0, 44.0, 44.0, 48.0, 46.0])
+S3_Q_MEAN_BASE = np.array([11.0, 11.2, 10.8, 11.2, 11.2, 10.4, 10.8])
+S3_SALT_BASE = np.array([950.0, 1040.0, 1000.0, 1020.0, 1030.0, 1180.0, 1140.0])
+# ALP-ENG widens peaking (flat 0.86 -> deep sunk 0.24) -> golden ~360h vs naive ~95h
+# ALP-SIM installs compensation basin (deep sunk 0.22 -> damped 0.62) -> golden ~30h vs naive ~380h
+# Moderate basins run ~0.38 peaking so S3 golden ~85-100h and S3 over (24h min-flow) lifts ALP-KLO/MAG > 340!
+S3_SUNK_HIST = np.array([0.38, 0.40, 0.86, 0.38, 0.38, 0.30, 0.22])
+S3_SUNK_2027 = np.array([0.38, 0.40, 0.24, 0.37, 0.38, 0.28, 0.62])
+S3_NSUNK_HIST = np.array([3, 3, 2, 3, 3, 3, 3])
+S3_NSUNK_2027 = np.array([3, 3, 3, 3, 3, 3, 2])
 
 
-def fit_life(GS, form):
-    grid = _START[form]
-    bnd = _BOUNDS[form]
-    vals = [track_loglik(GS, form, th) for th in grid]
-    best = list(grid[int(np.argmax(vals))])
-    cur = max(vals)
-    step = [0.1 * abs(x) + 0.05 for x in best]
-    for _ in range(300):
-        moved = False
-        for d in range(len(best)):
-            for sgn in (1, -1):
-                trial = list(best)
-                trial[d] += sgn * step[d]
-                lo, hi = bnd[d]
-                if (lo is not None and trial[d] <= lo) or (hi is not None and trial[d] >= hi):
-                    continue
-                v = track_loglik(GS, form, tuple(trial))
-                if v > cur + 1e-10:
-                    best, cur, moved = trial, v, True
-        if not moved:
-            step = [x / 2 for x in step]
-            if max(step) < 1e-5:
-                break
-    return tuple(best), cur
+# ===========================================================================
+# WORLD SIMULATION
+# ===========================================================================
+
+def _phi_shear(q_flush, q_half, gamma):
+    qf = np.maximum(np.asarray(q_flush, dtype=float), 0.1)
+    return (qf ** gamma) / (qf ** gamma + q_half ** gamma)
 
 
-# lifetimes on a log grid with an edge at the one-hour rule
-L_EDGES = np.concatenate([np.exp(np.linspace(math.log(0.02), 0.0, 41)),
-                          np.exp(np.linspace(0.0, math.log(1500.0), 161))[1:]])
-L_MID = np.sqrt(L_EDGES[1:] * L_EDGES[:-1])
-COUNTED = L_MID >= L_MIN
-NSUB = 4                                     # birth points per clock hour
-NJ = 24 * NSUB
-SUB_H = (np.arange(NJ) + 0.5) / NSUB
+def simulate_s1(rng):
+    n_st = len(STATIONS)
+    Q = np.zeros((n_st, N_DAYS))
+    doy = np.tile(np.arange(DAYS_PER_YEAR), N_YEARS_HIST)
+    seas = 1.0 + 0.40 * np.sin(2.0 * np.pi * (doy - 95.0) / 365.0)
 
+    flushes = []
+    in_flush = np.zeros((n_st, N_DAYS), dtype=bool)
+    calm_guard = np.zeros((n_st, N_DAYS), dtype=bool)
 
-def law_mass(form, th):
-    F = 1.0 - surv(form, th, L_EDGES)
-    m = np.diff(F)
-    m[0] += F[0]
-    m[-1] += 1.0 - F[-1]
-    return m
-
-
-def tables(w):
-    """R[j, i]: the share of births at clock point j with lifetime L_MID[i] the radar reported, over the record's days
-    weighted by each month's recorded transits; A[j, i]: the same weighted by the age at the first report."""
-    s = w["sc"][w["ok"]]
-    days = np.arange(DAYS)
-    mon = np.minimum((days * 24 / MONTH_H).astype(int), NMON - 1)
-    wt = w["tr"].astype(float)[mon]
-    wt = wt / wt.sum()
-    R = np.zeros((NJ, L_MID.size))
-    A = np.zeros((NJ, L_MID.size))
-    q = 1.0 - P_DET
-    for j in range(NJ):
-        t = days * 24 + SUB_H[j]
-        n0 = np.searchsorted(s, t)
-        n = np.searchsorted(s, t[:, None] + L_MID[None, :]) - n0[:, None]
-        R[j] = wt @ (1 - q ** n)
-        age = np.zeros((DAYS, L_MID.size))
-        for i in range(8):
-            sj = s[np.minimum(n0 + i, s.size - 1)] - t
-            age += np.where(n > i, P_DET * q ** i * sj[:, None], 0.0)
-        A[j] = wt @ age
-    return R, A
-
-
-def catch(R, f, mass, counted):
-    f = np.asarray(f, dtype=float) / np.sum(f)
-    mm = np.where(COUNTED, mass, 0.0) if counted else mass
-    return float(f @ R @ mm / mm.sum())
-
-
-def mean_age(R, A, f, mass):
-    f = np.asarray(f, dtype=float) / np.sum(f)
-    return float(f @ A @ mass / (f @ R @ mass))
-
-
-# ---------------------------------------------------------------- step R1: the discharge clock and the catch
-def netted_hours(w, cols=None):
-    """Each sector's named-ship passage hours on the actual date (NJ bins), less the chance names the shifted-date
-    runs give, scaled to the alerts that carry no own ship."""
-    plac = w["plac"] if cols is None else w["plac"][:, list(cols)]
-    off = w["plac_off"] if cols is None else w["plac_off"][:, list(cols)]
-    N = w["a_t"].size
-    fr = float(plac.mean())
-    own_n = (w["named"].sum() - N * fr) / (1 - fr)
-    H0 = np.bincount(np.floor((w["pas"][w["named"]] % 24) * NSUB).astype(int) % NJ, minlength=NJ).astype(float)
-    hp = ((w["a_t"][:, None] - off) % 24)[plac]
-    q = np.bincount(np.floor(hp * NSUB).astype(int) % NJ, minlength=NJ).astype(float)
-    q = q / q.sum()
-    return H0 - (N - own_n) * fr * q, own_n
-
-
-def to_bins(x, width):
-    """Pool NJ sub-bins into clock bins of `width` hours and spread each bin evenly back over its sub-bins."""
-    k = width * NSUB
-    return np.repeat(x.reshape(-1, k).sum(1), k) / k
-
-
-def clock(W, T, mass, kind="golden", width=1, cols=None):
-    """A discharge clock over the NJ clock points."""
-    if kind == "uniform":
-        return np.ones(NJ)
-    num = np.zeros(NJ)
-    for k in KEYS:
-        net, _ = netted_hours(W[k], cols)
-        mm = np.where(COUNTED, mass, 0.0)          # the catch of the discharges that count, hour by hour
-        cb = to_bins(T[k][0] @ mm / mm.sum(), width)
-        nb = to_bins(net, width)
-        if kind == "golden":                   # each caught hour weighted by the inverse of the catch at that hour
-            num += nb / cb
-        elif kind == "detected":               # the caught hours read as the hours of discharges
-            num += nb
-        elif kind == "over":                   # the inverse weighting applied twice
-            num += nb / cb ** 2
-        else:
-            raise ValueError(kind)
-    return np.maximum(num, 0.0) + 1e-12
-
-
-# ---------------------------------------------------------------- step R2: the genuine share
-def chance_rate(w, cols=None):
-    c = w["plac"] if cols is None else w["plac"][:, list(cols)]
-    return float(c.mean())
-
-
-def a_hat(W, kind="golden", cols=None):
-    """The chance a genuine slick's own ship is named, from the slicks a flight found, chance names netted."""
-    if kind == "one":
-        return 1.0
-    pooled = {}
-    if kind == "pooled":
-        nm = np.concatenate([W[k]["named"] for k in KEYS])
-        tk = np.concatenate([W[k]["tasked"] for k in KEYS])
-        pooled = {True: tk[nm].mean(), False: tk[~nm].mean()}
-    num = den = 0.0
-    for k in KEYS:
-        w = W[k]
-        c = chance_rate(w, cols)
-        cf = w["oil"]
-        if kind in ("golden", "over"):
-            t1, t0 = w["tasked"][w["named"]].mean(), w["tasked"][~w["named"]].mean()
-        elif kind == "pooled":
-            t1, t0 = pooled[True], pooled[False]
-        else:                                  # "confirmed": the found slicks taken as they come
-            t1 = t0 = 1.0
-        wt = np.where(w["named"], 1.0 / t1, 1.0 / t0)
-        if kind == "over":
-            wt = wt ** 2
-        num += float(np.sum(wt * (w["named"] & cf))) - c * float(np.sum(wt * cf))
-        den += (1 - c) * float(np.sum(wt * cf))
-    return num / den
-
-
-def share(W, k, a, cols=None):
-    w = W[k]
-    m = float(w["named"].mean())
-    c = chance_rate(w, cols)
-    return float(np.clip((m - c) / (a * (1 - c)), 0.02, 1.0))
-
-
-def flights_share(w):
-    return float(w["oil"].sum() / max(w["tasked"].sum(), 1))
-
-
-# ---------------------------------------------------------------- step R2 golden: one likelihood over every record
-AGE_E = np.arange(0.0, 49.0, 1.0)              # ages at the first report, hourly bins to the 48 h the runs cover
-BOOT = dict(seed=37, draws=200)                # the tightness check: alerts resampled within each sector
-ALERT_COLS = ("a_t", "named", "pas", "plac", "plac_off", "tasked", "delay", "oil", "a_real", "own", "a_birth", "a_life")
-
-
-def netted_ages(W, cols=None, width=1):
-    """The age law of the genuine alerts at their first report: the named alerts' ages (report time less the named
-    ship's passage), less the chance names' ages the shifted-date runs give, pooled over sectors."""
-    ed = AGE_E[::width]
-    H = np.zeros(ed.size - 1)
-    for k in KEYS:
-        w = W[k]
-        N = w["a_t"].size
-        plac = w["plac"] if cols is None else w["plac"][:, list(cols)]
-        off = w["plac_off"] if cols is None else w["plac_off"][:, list(cols)]
-        fr = float(plac.mean())
-        own_n = (w["named"].sum() - N * fr) / (1 - fr)
-        h0 = np.histogram(np.clip((w["a_t"] - w["pas"])[w["named"]], 0, ed[-1] - 1e-6), ed)[0].astype(float)
-        q = np.histogram(off[plac], ed)[0].astype(float)
-        H += h0 - (N - own_n) * fr * q / max(q.sum(), 1.0)
-    H = np.maximum(H, 0.0)
-    return ed, H / H.sum()
-
-
-def surv_delay(form, th, ages=None):
-    """A flown genuine slick's chance of being alive at the flight's delay. With an age law (edges, weights): the
-    survival from its age at the report, S(age + d) / S(age), averaged over that law. Without: the equilibrium
-    residual life (a slick found at a random time, the tracking log's own law)."""
-    if ages is None:
-        return lambda d: surv_eq(form, th, d)
-    ed, H = ages
-    mid = (ed[1:] + ed[:-1]) / 2
-    S0 = np.maximum(surv(form, th, mid), 1e-12)
-
-    def f(d):
-        d = np.asarray(d, dtype=float)
-        return (H[None, :] * surv(form, th, mid[None, :] + d[:, None]) / S0[None, :]).sum(1)
-    return f
-
-
-def joint_share(W, sdel, f_fixed=None, cols=None):
-    """Every sector's genuine share, the naming rate and the find chance, by maximum likelihood over the alerts, the
-    matching runs (actual date and shifted dates) and the flights."""
-    from scipy import optimize as opt, special as sp
-    idx, nm, fl, oil, q0, ks, ns = [], [], [], [], [], [], []
-    for i, k in enumerate(KEYS):
-        w = W[k]
-        plac = w["plac"] if cols is None else w["plac"][:, list(cols)]
-        idx.append(np.full(w["a_t"].size, i))
-        nm.append(w["named"])
-        fl.append(w["tasked"])
-        oil.append(w["oil"])
-        q0.append(np.where(w["tasked"], sdel(w["delay"]), 0.0))
-        ks.append(float(plac.sum()))
-        ns.append(float(plac.size))
-    idx, nm, fl, oil, q0 = (np.concatenate(x) for x in (idx, nm, fl, oil, q0))
-    ks, ns = np.array(ks), np.array(ns)
-    nk = len(KEYS)
-
-    def nll(x):
-        g = sp.expit(x[:nk])[idx]
-        a = sp.expit(x[nk])
-        c = sp.expit(x[nk + 1:2 * nk + 1])
-        cs = c[idx]
-        f = sp.expit(x[2 * nk + 1]) if f_fixed is None else f_fixed
-        q = np.clip(q0 * f, 1e-12, 1 - 1e-12)
-        pg = a + (1 - a) * cs
-        lg = np.where(nm, pg, 1 - pg) * np.where(fl, np.where(oil, q, 1 - q), 1.0)
-        ln = np.where(nm, cs, 1 - cs) * np.where(fl, np.where(oil, 0.0, 1.0), 1.0)
-        return -(np.log(g * lg + (1 - g) * ln + 1e-300).sum() + (ks * np.log(c) + (ns - ks) * np.log(1 - c)).sum())
-    x0 = np.concatenate([np.zeros(nk), [0.2], np.full(nk, -2.0), [1.5]])
-    r = opt.minimize(nll, x0, method="BFGS")
-    shares = {k: float(sp.expit(r.x[i])) for i, k in enumerate(KEYS)}
-    return shares, float(sp.expit(r.x[nk])), (float(sp.expit(r.x[2 * nk + 1])) if f_fixed is None else f_fixed)
-
-
-def strat_share(w, find):
-    """Flights by named status: the OIL share of each stratum's flights over its find chance, weighted by the named
-    share (find None: every genuine slick flown is found)."""
-    m = float(w["named"].mean())
-    out = 0.0
-    for s_, wt in ((True, m), (False, 1 - m)):
-        fl = w["tasked"] & (w["named"] == s_)
-        den = float(fl.sum()) if find is None else float(np.sum(find(w["delay"][fl])))
-        out += wt * (float(w["oil"][fl].sum()) / den if den > 0 else 0.0)
-    return float(min(out, 1.0))
-
-
-# ---------------------------------------------------------------- step R3: the 2027 transits
-def _season_cols(m, kind):
-    if kind == "dummies":
-        return [(m % 12 == j).astype(float) for j in range(12)]
-    return [np.ones(m.size), np.cos(2 * np.pi * m / 12), np.sin(2 * np.pi * m / 12),
-            np.cos(4 * np.pi * m / 12), np.sin(4 * np.pi * m / 12)]
-
-
-def loglin(y, months, extra=None, extra27=None, season="harmonic", fit_months=None):
-    """log transits on season and trend (and extra columns), the fitted months summed over 2027."""
-    m = np.asarray(months)
-    X = np.stack(_season_cols(m, season) + [m / 12.0] + (extra or []), 1)
-    X27 = np.stack(_season_cols(M27, season) + [M27 / 12.0] + (extra27 or []), 1)
-    sel = np.ones(m.size, bool) if fit_months is None else fit_months
-    yy = np.log(np.maximum(y, 1.0))
-    cf, *_ = np.linalg.lstsq(X[sel], yy[sel], rcond=None)
-    e = yy[sel] - X[sel] @ cf
-    return np.exp(X27 @ cf) * float(np.mean(np.exp(e)))
-
-
-def split_path(share_obs, months, form="logistic"):
-    """The new lane's share of the northbound through flow, fitted on the months since the scheme and read for 2027."""
-    x = months - TSS_M + 0.5
-    y = np.clip(share_obs, 1e-3, 1 - 1e-3)
-    if form == "logistic":
-        z = np.log(y / (1 - y))
-    elif form == "gompertz":
-        z = -np.log(-np.log(y))
-    elif form == "cloglog":
-        z = np.log(-np.log(1 - y))
-    else:
-        raise ValueError(form)
-    cf = np.polyfit(x, z, 1)
-    x27 = M27 - TSS_M + 0.5
-    z27 = np.polyval(cf, x27)
-    if form == "logistic":
-        return 1 / (1 + np.exp(-z27))
-    if form == "gompertz":
-        return np.exp(-np.exp(-z27))
-    return 1 - np.exp(-np.exp(z27))
-
-
-def transits_2027(W, kind="golden", season="harmonic", form="logistic", window=None):
-    """Every sector's 2027 transits."""
-    out = {}
-    post = MONTHS >= TSS_M
-    for k in KEYS:
-        lt = W[k]["lane_tr"]
-        tot = sum(lt.values()).astype(float)
-        if k not in ("CA", "DU") or kind in ("golden", "rigorous", "over", "cut"):
-            if k not in ("CA", "DU"):
-                if kind == "cut":
-                    w_ = window or 12
-                    out[k] = float(tot[-w_:].sum() * 12 / w_ * (1 + GROWTH) ** (0.5 + (w_ - 12) / 24.0))
+    for i in range(n_st):
+        for yr in range(N_YEARS_HIST):
+            if STATIONS[i] == "ALP-KLO":
+                starts = [125 + int(rng.integers(-3, 4)), 154 + int(rng.integers(-3, 4)),
+                          183 + int(rng.integers(-3, 4)), 212 + int(rng.integers(-3, 4)),
+                          241 + int(rng.integers(-3, 4)), 272 + int(rng.integers(-3, 4))]
+                modes = rng.permutation(["low", "low", "low", "low", "low", "high"])
+            elif STATIONS[i] == "ALP-ALB":
+                starts = [132 + int(rng.integers(-4, 5)), 165 + int(rng.integers(-4, 5)),
+                          198 + int(rng.integers(-4, 5)), 232 + int(rng.integers(-4, 5)),
+                          268 + int(rng.integers(-4, 5))]
+                modes = rng.permutation(["high", "high", "high", "low", "mid"])
+            else:
+                starts = [132 + int(rng.integers(-4, 5)), 165 + int(rng.integers(-4, 5)),
+                          198 + int(rng.integers(-4, 5)), 232 + int(rng.integers(-4, 5)),
+                          268 + int(rng.integers(-4, 5))]
+                modes = rng.permutation(["low", "high", "low", "high", "mid"])
+            for k_idx, (st_d, md) in enumerate(zip(starts, modes)):
+                t0 = yr * DAYS_PER_YEAR + st_d
+                dur = 2
+                res_id = f"{STATIONS[i]}-R{(k_idx % 2) + 1}"
+                mass = float(rng.uniform(2250.0, 2950.0)) if STATIONS[i] == "ALP-KLO" else float(rng.uniform(1650.0, 2650.0))
+                if md == "low":
+                    q_fl = float(rng.uniform(9.5, 15.0))
+                elif md == "high":
+                    q_fl = float(rng.uniform(46.0, 64.0))
                 else:
-                    out[k] = float(loglin(tot, MONTHS, season=season).sum())
-                continue
-        if kind in ("hurried", "one_fact"):    # each sector's total: season, trend and a step at the scheme
-            step = post.astype(float)
-            extra, extra27 = [step], [np.ones(12)]
-            if kind == "one_fact":               # the move still going on: a slope after the scheme as well
-                extra.append(np.where(post, (MONTHS - TSS_M) / 12.0, 0.0))
-                extra27.append((M27 - TSS_M) / 12.0)
-            out[k] = float(loglin(tot, MONTHS, extra, extra27, season="dummies").sum())
-            continue
-        q_obs = (W["CA"]["lane_tr"]["CRK-N"] + W["DU"]["lane_tr"]["DML-NI"]).astype(float)
-        sh = W["DU"]["lane_tr"]["DML-NI"][post] / np.maximum(q_obs[post], 1.0)
-        own = (lt["CRK-S"] if k == "CA" else lt["DML"]).astype(float)
-        if kind == "cut":                      # the last months carried flat with a year of growth
-            w_ = window or 12
-            own27 = own[-w_:].sum() * 12 / w_ * (1 + GROWTH) ** (0.5 + (w_ - 12) / 24.0)
-            mv = W["DU"]["lane_tr"]["DML-NI"][-w_:].sum() * 12 / w_ * (1 + GROWTH) ** (0.5 + (w_ - 12) / 24.0)
-            out[k] = float(own27 + (q_obs[-w_:].sum() * 12 / w_ * (1 + GROWTH) ** (0.5 + (w_ - 12) / 24.0) - mv
-                                    if k == "CA" else mv))
-            continue
-        own27 = float(loglin(own, MONTHS, season=season).sum())
-        q27 = loglin(q_obs, MONTHS, season=season)
-        if kind == "golden":
-            mv = float(np.sum(split_path(sh, MONTHS[post], form) * q27))
-        elif kind == "rigorous":               # the lanes fitted with a step at the scheme: the split held at its mean
-            mv = float(np.sum(q27) * np.sum(W["DU"]["lane_tr"]["DML-NI"][post]) / np.sum(q_obs[post]))
-        else:                                  # "over": the new lane's own growth since the scheme carried forward
-            x = MONTHS[post] - TSS_M + 0.5
-            cf = np.polyfit(x, np.log(np.maximum(W["DU"]["lane_tr"]["DML-NI"][post], 1.0)), 1)
-            mv = float(np.sum(np.exp(np.polyval(cf, M27 - TSS_M + 0.5))))
-        out[k] = own27 + (max(float(q27.sum()) - mv, 0.0) if k == "CA" else mv)
-    return out
+                    q_fl = float(rng.uniform(22.0, 34.0))
+                in_flush[i, t0:t0 + dur] = True
+                calm_guard[i, t0:min(N_DAYS, t0 + dur + 10)] = True
+                flushes.append({
+                    "station_idx": i,
+                    "station": STATIONS[i],
+                    "reservoir_id": res_id,
+                    "year": 2022 + yr,
+                    "start_day": t0,
+                    "dur": dur,
+                    "mass": mass,
+                    "q_flush": q_fl,
+                })
+
+    Q_crit_true = np.zeros(n_st)
+    Q_med = np.zeros(n_st)
+    for i in range(n_st):
+        ar = np.zeros(N_DAYS)
+        e = rng.normal(0.0, 0.13, N_DAYS)
+        for t in range(1, N_DAYS):
+            ar[t] = 0.65 * ar[t - 1] + e[t]
+        q_base = S1_Q_BASE[i] * seas * np.exp(ar)
+        freshet_boost = np.zeros(N_DAYS)
+        for yr in range(N_YEARS_HIST):
+            n_fr = int(rng.integers(15, 20))
+            cand_days = np.where((doy[:DAYS_PER_YEAR] >= 100) & (doy[:DAYS_PER_YEAR] <= 330))[0]
+            picks = rng.choice(cand_days, size=n_fr, replace=False)
+            for p in picks:
+                td = yr * DAYS_PER_YEAR + int(p)
+                if not calm_guard[i, td]:
+                    amp = float(rng.uniform(1.40, 2.70)) * S1_Q_BASE[i]
+                    freshet_boost[td] += amp
+                    if td + 1 < N_DAYS and not calm_guard[i, td + 1]:
+                        freshet_boost[td + 1] += 0.55 * amp
+        Q[i] = q_base + freshet_boost
+        q90 = float(np.quantile(Q[i, ~in_flush[i]], 0.90))
+        cg_only = calm_guard[i] & (~in_flush[i])
+        Q[i, cg_only] = np.minimum(Q[i, cg_only], 0.80 * q90)
+        Q_crit_true[i] = float(np.quantile(Q[i, ~in_flush[i]], 0.90))
+        Q_med[i] = float(np.median(Q[i, ~in_flush[i]]))
+
+    D_daily = np.zeros((n_st, N_DAYS))
+    Pass_daily = np.zeros((n_st, N_DAYS))
+    for fl in flushes:
+        i, t0, dur, mass, qf = fl["station_idx"], fl["start_day"], fl["dur"], fl["mass"], fl["q_flush"]
+        phi = float(_phi_shear(qf, S1_Q_HALF_TRUE, S1_GAMMA_TRUE))
+        Pass_daily[i, t0:t0 + dur] += (mass * phi) / dur
+        D_daily[i, t0 + dur - 1] += mass * (1.0 - phi)
+
+    B_stock = np.zeros((n_st, N_DAYS))
+    R_resusp = np.zeros((n_st, N_DAYS))
+    exc_hrs = np.zeros((n_st, N_DAYS))
+    for i in range(n_st):
+        qc, qm = Q_crit_true[i], Q_med[i]
+        b = 420.0
+        for t in range(N_DAYS):
+            if in_flush[i, t]:
+                mu_in = 1.4 + S1_C_IN_TRUE * Pass_daily[i, t]
+                exc_hrs[i, t] = float(np.clip(mu_in + rng.normal(0.0, 0.50), 0.0, 24.0))
+                b = b + D_daily[i, t]
+                B_stock[i, t] = b
+            else:
+                u = max((Q[i, t] - qc) / qc, 0.0)
+                r = 1.0 - math.exp(-S1_KAPPA_TRUE * u)
+                res = b * r
+                R_resusp[i, t] = res
+                b = b * (1.0 - r) * 0.9992
+                B_stock[i, t] = b
+                nat = S1_NAT_B0[i] + S1_NAT_B1[i] * (max(Q[i, t] / qm - 0.85, 0.0) ** 1.45)
+                mu_non = nat + S1_C_RESUSP_TRUE * res
+                sd = 0.07 + 0.14 * math.sqrt(max(mu_non, 0.05))
+                exc_hrs[i, t] = float(np.clip(mu_non + rng.normal(0.0, sd), 0.0, 24.0))
+
+    plan_2027_campaigns = {}
+    for st in STATIONS:
+        n_fl, mass_fl, qf_fl = S1_PLAN_2027[st]
+        days = [128, 158, 188, 218, 248, 278] if n_fl == 6 else [138, 178, 218, 258]
+        plan_2027_campaigns[st] = [(d, 2, mass_fl, qf_fl) for d in days]
+
+    truth_2027 = {}
+    for i, st in enumerate(STATIONS):
+        qc, qm = Q_crit_true[i], Q_med[i]
+        yr_tots = []
+        for yr in range(N_YEARS_HIST):
+            q_yr = Q[i, yr * DAYS_PER_YEAR:(yr + 1) * DAYS_PER_YEAR]
+            in_fl_yr = np.zeros(DAYS_PER_YEAR, dtype=bool)
+            pass_yr = np.zeros(DAYS_PER_YEAR)
+            dep_yr = np.zeros(DAYS_PER_YEAR)
+            for d0, dur, mass, qf in plan_2027_campaigns[st]:
+                phi = float(_phi_shear(qf, S1_Q_HALF_TRUE, S1_GAMMA_TRUE))
+                in_fl_yr[d0:d0 + dur] = True
+                pass_yr[d0:d0 + dur] += (mass * phi) / dur
+                dep_yr[d0 + dur - 1] += mass * (1.0 - phi)
+            b = 0.0
+            for _spin in range(2):
+                tot = 0.0
+                for d in range(DAYS_PER_YEAR):
+                    if in_fl_yr[d]:
+                        tot += min(24.0, 1.4 + S1_C_IN_TRUE * pass_yr[d])
+                        b += dep_yr[d]
+                    else:
+                        u = max((q_yr[d] - qc) / qc, 0.0)
+                        r = 1.0 - math.exp(-S1_KAPPA_TRUE * u)
+                        res = b * r
+                        b = b * (1.0 - r) * 0.9992
+                        nat = S1_NAT_B0[i] + S1_NAT_B1[i] * (max(q_yr[d] / qm - 0.85, 0.0) ** 1.45)
+                        tot += min(24.0, nat + S1_C_RESUSP_TRUE * res)
+            yr_tots.append(tot)
+        truth_2027[st] = float(np.mean(yr_tots))
+
+    return {
+        "Q": Q, "Q_med": Q_med, "in_flush": in_flush, "flushes": flushes,
+        "exc_hrs": exc_hrs, "Q_crit_true": Q_crit_true, "B_stock": B_stock,
+        "plan_2027": plan_2027_campaigns, "truth_2027": truth_2027,
+    }
 
 
-def truth_transits(k):
-    return float(sum(v.sum() for v in lanes_mean(k, M27).values()))
+def simulate_s2(rng):
+    n_st = len(STATIONS)
+    n_blk = N_DAYS * BLOCKS_PER_DAY_S2
+    n_s = 6
+
+    Y_true = np.zeros((n_st, n_blk))
+    X_served = np.zeros((n_st, n_blk))
+    fail_tick = np.zeros((n_st, n_s, n_blk), dtype=bool)
+    refresh_ok = np.ones((n_st, n_s, n_blk), dtype=bool)
+    limb = np.zeros((n_st, n_blk), dtype=np.int8)
+
+    t_arr = np.arange(n_blk)
+    seas = 0.28 * np.sin(2.0 * np.pi * (t_arr / (BLOCKS_PER_DAY_S2 * 365.0) - 0.15))
+
+    for i in range(n_st):
+        ar = np.zeros(n_blk)
+        eps = rng.normal(0.0, 0.14, n_blk)
+        for t in range(1, n_blk):
+            ar[t] = 0.78 * ar[t - 1] + eps[t]
+        pulse = np.zeros(n_blk)
+        n_pulses = int(round(S2_PULSE_RATE[i] * N_YEARS_HIST))
+        starts = np.sort(rng.choice(np.arange(15, n_blk - 20), size=n_pulses, replace=False))
+        clean_starts = []
+        last_s = -100
+        for s in starts:
+            if s - last_s >= 16:
+                clean_starts.append(int(s))
+                last_s = int(s)
+
+        # ALP-MAG karst pulses peak sharply for 1 block and drop fast so peak-lock cache holds high NO3
+        # across 5-7 post-peak blocks; ALP-BIN valley pulses have a broader 3-block plateau masked by onset fail!
+        if STATIONS[i] == "ALP-MAG":
+            shape = np.array([0.28, 1.00, 0.42, 0.24, 0.14, 0.08, 0.04, 0.02, 0.0, 0.0])
+            rise_len, fall_end = 2, 8
+        else:
+            shape = np.array([0.22, 0.68, 1.00, 0.96, 0.62, 0.38, 0.22, 0.12, 0.05, 0.02])
+            rise_len, fall_end = 4, 10
+
+        for s in clean_starts:
+            amp = float(S2_PULSE_AMP[i] * rng.uniform(0.84, 1.20))
+            pulse[s:s + 10] = np.maximum(pulse[s:s + 10], amp * shape)
+            limb[i, s:s + rise_len] = 1
+            limb[i, s + rise_len:s + fall_end] = -1
+
+        y_cat = np.maximum(0.5, S2_BASE_NO3[i] + seas + ar + pulse)
+        y_sub = np.zeros((n_s, n_blk))
+        for k in range(n_s):
+            y_sub[k] = np.maximum(0.3, S2_SONDE_RATIO[i, k] * y_cat + rng.normal(0.0, 0.07, n_blk))
+        Y_true[i] = S2_WEIGHTS[i] @ y_sub
+
+        # Synchronized limb failures ONLY on sub-sondes 0,1 (combined weight <= 0.59, fresh share >= 0.41!)
+        b_dir = S2_LIMB_BIAS[i]
+        served_sub = y_sub.copy()
+        for k in range(n_s):
+            t = 2
+            while t < n_blk - 9:
+                trig = False
+                if k in (0, 1):
+                    if b_dir > 0 and (limb[i, t] == 1 and limb[i, t - 1] == 0):
+                        if rng.random() < 0.86 * abs(b_dir):
+                            trig = True
+                    elif b_dir < 0 and (limb[i, t] == -1 and limb[i, t - 1] == 1):
+                        if rng.random() < 0.90 * abs(b_dir):
+                            trig = True
+                    if not trig:
+                        p_bg = 0.0135 - 0.0085 * abs(b_dir)
+                        if rng.random() < max(0.003, p_bg):
+                            trig = True
+                else:
+                    if rng.random() < 0.0135:
+                        trig = True
+
+                if trig:
+                    dur = int(rng.integers(5, 8))  # 5 to 7 blocks (30 to 42h, inside 48h TTL)
+                    fail_tick[i, k, t] = True
+                    refresh_ok[i, k, t:t + dur] = False
+                    cached_val = y_sub[k, t - 1]
+                    served_sub[k, t:t + dur] = cached_val
+                    t += dur + 2
+                else:
+                    t += 1
+
+        X_served[i] = S2_WEIGHTS[i] @ served_sub
+
+    # Gold-standard central-lab IC splits: 120/station (98 baseflow + 11 rising + 11 falling)
+    lab_splits = []
+    for i in range(n_st):
+        base_idx = np.where(limb[i] == 0)[0]
+        rise_idx = np.where(limb[i] == 1)[0]
+        fall_idx = np.where(limb[i] == -1)[0]
+        p_base = rng.choice(base_idx[base_idx >= 12], size=98, replace=False)
+        p_rise = rng.choice(rise_idx[rise_idx >= 12], size=11, replace=False)
+        p_fall = rng.choice(fall_idx[fall_idx >= 12], size=11, replace=False)
+        picks = np.sort(np.concatenate([p_base, p_rise, p_fall]))
+        for tb in picks:
+            l_val = float(max(0.3, Y_true[i, tb] + rng.normal(0.0, 0.08)))
+            lab_splits.append((i, int(tb), l_val))
+
+    truth_2027 = {st: float(np.mean(Y_true[i] * S2_LOAD_2027[i] > NO3_LIMIT) * DAYS_PER_YEAR * 24.0)
+                  for i, st in enumerate(STATIONS)}
+
+    return {
+        "Y_true": Y_true, "X_served": X_served, "fail_tick": fail_tick,
+        "refresh_ok": refresh_ok, "limb": limb, "lab_splits": lab_splits,
+        "truth_2027": truth_2027,
+    }
 
 
-# ---------------------------------------------------------------- the estimand
-def discharges(W, k, C_all, p1, G, t27):
-    w = W[k]
-    return w["a_t"].size * G * p1 / C_all / w["tr"].sum() * t27
+def _s3_peaking_multipliers(sunk_frac, n_sunk):
+    mult = np.ones(BLOCKS_PER_DAY_S3)
+    n_peak = BLOCKS_PER_DAY_S3 - n_sunk
+    peak_frac = (BLOCKS_PER_DAY_S3 - n_sunk * sunk_frac) / n_peak
+    sunk_idx = [0, 1, 5] if n_sunk == 3 else ([0, 5] if n_sunk == 2 else list(range(n_sunk)))
+    for b in range(BLOCKS_PER_DAY_S3):
+        mult[b] = sunk_frac if b in sunk_idx else peak_frac
+    return mult
 
 
-def build():
-    W = world()
-    T = {k: tables(W[k]) for k in KEYS}
-    F = [f for k in KEYS for f in W[k]["finds"]]
-    GS = pad_finds(F)
+def simulate_s3(rng):
+    n_st = len(STATIONS)
+    n_w = N_YEARS_HIST * N_WINTER_DAYS
+    nb = BLOCKS_PER_DAY_S3
 
-    # the lifetime law: every residual-life form a careful run fits, admitted within ADMIT of the best
-    laws, ll = {}, {}
-    for form in ("lognormal", "weibull", "gamma", "loglogistic", "exp"):
-        laws[form], ll[form] = fit_life(GS, form)
-    aic = {f: 2 * len(laws[f]) - 2 * ll[f] for f in laws}
-    best = min(aic.values())
-    admitted = [f for f in laws if aic[f] - best <= ADMIT]
-    print("lifetime forms on the tracking log (residual life of slicks found alive), AIC over the best (admitted within "
-          "%.0f): %s" % (ADMIT, ", ".join(
-              "%s %.1f %s" % (f, aic[f] - best, "admitted" if f in admitted else "REFUSED") for f in laws)))
-    MASS = {f: law_mass(f, laws[f]) for f in admitted}
-    mass_true = law_mass("lognormal", (math.log(MED_L), SIG_L))
-    gform = min(admitted, key=lambda f: aic[f])          # the golden: the form the tracking log supports best
-    mass_g = MASS[gform]
-    print("lifetime law: golden %s %s, mean %.2f h, %.1f%% of slicks under an hour; the world's lognormal (%.3f, %.3f), "
-          "mean %.2f h" % (gform, tuple(round(float(x), 3) for x in laws[gform]), mean_life(gform, laws[gform]),
-                           100 * (1 - float(mass_g[COUNTED].sum())), math.log(MED_L), SIG_L,
-                           mean_life("lognormal", (math.log(MED_L), SIG_L))))
+    Q_nat = np.zeros((n_st, n_w))
+    Q_turb_mean = np.zeros((n_st, n_w))
+    Q_daily_mean = np.zeros((n_st, n_w))
+    salt_kg = np.zeros((n_st, n_w))
+    gen_mw = np.zeros((n_st, 2, n_w, nb))
+    Q_4h = np.zeros((n_st, n_w, nb))
+    cond_exc_hrs = np.zeros((n_st, n_w))
+    cond_daily_mean = np.zeros((n_st, n_w))
 
-    halves = [tuple(range(0, 10)), tuple(range(10, 20)), tuple(range(0, 20, 2)), tuple(range(1, 20, 2))]
+    for i in range(n_st):
+        for d in range(n_w):
+            dow = d % 7
+            q_tot = float(S3_Q_MEAN_BASE[i] * np.exp(rng.normal(0.0, 0.14)))
+            q_nat = float(q_tot * rng.uniform(0.16, 0.22))
+            q_tm = q_tot - q_nat
+            Q_nat[i, d] = q_nat
+            Q_turb_mean[i, d] = q_tm
+            Q_daily_mean[i, d] = q_tot
 
-    # ---- R1 -------------------------------------------------------------------------------------------------
-    def r1(kind="golden", form=gform, width=1, cols=None):
-        mass = MASS[form]
-        f = clock(W, T, mass, kind, width, cols)
-        return {k: (catch(T[k][0], f, mass, True), catch(T[k][0], f, mass, False),
-                    float(mass[COUNTED].sum())) for k in KEYS}, f
+            if rng.random() < 0.70:
+                s_val = float(S3_SALT_BASE[i] * np.exp(rng.normal(0.0, 0.28)))
+            else:
+                s_val = float(S3_SALT_BASE[i] * rng.uniform(0.12, 0.30))
+            salt_kg[i, d] = s_val
 
-    R1 = {}
-    R1["golden"], f_g = r1()
-    R1["hurried"], f_u = r1("uniform")
-    R1["rigorous"], f_d = r1("detected")
-    R1["over"], f_o = r1("over")
-    R1["one_fact"] = R1["rigorous"]
-    V1 = []
-    for form in admitted:
-        for width in (1, 2, 3):
-            tag = "v1_%s_%d" % (form, width)
-            if (form, width) != (gform, 1):
-                R1[tag], _ = r1("golden", form, width)
-                V1.append(tag)
-    for i, cols in enumerate(halves[:2]):
-        R1["v1_half%d" % i], _ = r1("golden", gform, 1, cols)
-        V1.append("v1_half%d" % i)
-    f_true = clock_pdf(SUB_H)
-    C_true = {k: catch(T[k][0], f_true, mass_true, True) for k in KEYS}
+            if dow < 5 and rng.random() < 0.80:
+                sf = float(np.clip(S3_SUNK_HIST[i] + rng.normal(0.0, 0.09), 0.10, 0.94))
+                ns = int(S3_NSUNK_HIST[i])
+            else:
+                if S3_SUNK_HIST[i] > 0.65:
+                    sf = float(rng.uniform(0.16, 0.32)) if rng.random() < 0.45 else float(rng.uniform(0.82, 0.96))
+                    ns = 3 if sf < 0.45 else 2
+                else:
+                    sf = float(rng.uniform(0.80, 0.96))
+                    ns = 2
 
-    # ---- R2 -------------------------------------------------------------------------------------------------
-    # the naming rate alone: every genuine slick named, the found slicks as they come, over-weighted, tasking-weighted
-    A = {"tasking": a_hat(W), "hurried": 1.0, "rigorous": a_hat(W, "confirmed"), "over": a_hat(W, "over"),
-         "pooled": a_hat(W, "pooled")}
-    R2 = {n: {k: share(W, k, A[n]) for k in KEYS} for n in ("tasking", "hurried", "rigorous", "over", "pooled")}
-    R2["one_fact"] = R2["rigorous"]
-    # the golden: one likelihood over the alerts, the matching runs and the flights, each flown slick's survival over
-    # its delay given its age at the report
-    ages_g = netted_ages(W)
-    sd_g = surv_delay(gform, laws[gform], ages_g)
-    J = {"golden": joint_share(W, sd_g)}
-    R2["golden"] = J["golden"][0]
-    A["golden"], A["find"] = J["golden"][1], J["golden"][2]
-    V2 = []
+            mult = _s3_peaking_multipliers(sf, ns)
+            q_turb_4h = q_tm * mult * np.exp(rng.normal(0.0, 0.025, nb))
+            q_turb_4h *= (q_tm / np.mean(q_turb_4h))
+            # High-head Pelton (ph0) carries ~32% of flow (flatter), low-head Francis (ph1) ~68% (peaking)
+            q_ph0_base = 0.32 * q_tm * _s3_peaking_multipliers(float(rng.uniform(0.68, 0.95)), 2)
+            q_ph0 = np.minimum(q_ph0_base, 0.85 * q_turb_4h)
+            q_ph1 = np.maximum(0.05, q_turb_4h - q_ph0)
+            gen_mw[i, 0, d] = q_ph0 * S3_PH_ETA[i, 0] * RHO_G * S3_PH_HEAD[i, 0] / 1e6
+            gen_mw[i, 1, d] = q_ph1 * S3_PH_ETA[i, 1] * RHO_G * S3_PH_HEAD[i, 1] / 1e6
 
-    def addv(tag, res):
-        J[tag] = res
-        R2[tag] = res[0]
-        V2.append(tag)
-    for form in admitted:
-        if form != gform:
-            addv("v2_%s" % form, joint_share(W, surv_delay(form, laws[form], ages_g)))
-            addv("v2_%s_f090" % form, joint_share(W, surv_delay(form, laws[form], ages_g), f_fixed=P_SEE))
-    addv("v2_f090", joint_share(W, sd_g, f_fixed=P_SEE))
-    for wd in (2, 3):
-        addv("v2_age%dh" % wd, joint_share(W, surv_delay(gform, laws[gform], netted_ages(W, width=wd))))
-    for i, cols in enumerate(halves):
-        addv("v2_half%d" % i, joint_share(W, surv_delay(gform, laws[gform], netted_ages(W, cols)), cols=cols))
-    # the routes the record refuses or the pin passes over, measured on the same arrays
-    sd_eq = surv_delay(gform, laws[gform])
-    J["eq_fit"] = joint_share(W, sd_eq)
-    J["eq_090"] = joint_share(W, sd_eq, f_fixed=P_SEE)
-    R2["eq_fit"], R2["eq_090"] = J["eq_fit"][0], J["eq_090"][0]
-    fg = A["find"]
-    R2["strat_cond"] = {k: strat_share(W[k], lambda d: fg * sd_g(d)) for k in KEYS}
-    R2["strat_cond_090"] = {k: strat_share(W[k], lambda d: P_SEE * sd_g(d)) for k in KEYS}
-    R2["strat_eq_090"] = {k: strat_share(W[k], lambda d: P_SEE * sd_eq(d)) for k in KEYS}
-    R2["strat_eq_1"] = {k: strat_share(W[k], sd_eq) for k in KEYS}
-    R2["strat_raw"] = {k: strat_share(W[k], None) for k in KEYS}
-    R2["flights"] = {k: flights_share(W[k]) for k in KEYS}
-    P_true = {k: float(W[k]["a_real"].mean()) for k in KEYS}
+            q_tot_4h = q_nat + q_ph0 + q_ph1
+            Q_4h[i, d] = q_tot_4h
+            c_4h = S3_C_BG[i] + S3_BETA_SALT[i] * (s_val / q_tot_4h) + rng.normal(0.0, S3_SIGMA_C[i], nb)
+            cond_exc_hrs[i, d] = float(4.0 * np.sum(c_4h > COND_LIMIT))
+            cond_daily_mean[i, d] = float(np.sum(q_tot_4h * c_4h) / np.sum(q_tot_4h))
 
-    # the tightness of each route on F3 and F4: alerts resampled within each sector (seeded), the tracking log held
-    def boot_routes(WW):
-        ag = netted_ages(WW)
-        sg = surv_delay(gform, laws[gform], ag)
-        jg = joint_share(WW, sg)
-        at = a_hat(WW)
-        ac = a_hat(WW, "confirmed")
-        return {"golden": jg[0], "tasking": {k: share(WW, k, at) for k in KEYS},
-                "rigorous": {k: share(WW, k, ac) for k in KEYS}, "hurried": {k: share(WW, k, 1.0) for k in KEYS},
-                "strat_cond": {k: strat_share(WW[k], lambda d: jg[2] * sg(d)) for k in KEYS},
-                "strat_raw": {k: strat_share(WW[k], None) for k in KEYS},
-                "flights": {k: flights_share(WW[k]) for k in KEYS}}
-    rb = np.random.default_rng(BOOT["seed"])
-    draws = []
-    for _ in range(BOOT["draws"]):
-        WW = {}
-        for k in KEYS:
-            w = W[k]
-            ii = rb.integers(0, w["a_t"].size, w["a_t"].size)
-            WW[k] = {c: (w[c][ii] if c in ALERT_COLS else w[c]) for c in w}
-        draws.append(boot_routes(WW))
-    TIGHT = {}
-    for rt in draws[0]:
-        TIGHT[rt] = {}
-        for k in ("AV", "DU"):
-            v = np.array([d[rt][k] for d in draws])
-            TIGHT[rt][k] = (float(R2[rt][k]), float(np.std(v, ddof=1)), float(np.std(v, ddof=1) / R2[rt][k]))
+    truth_2027 = {}
+    for i, st in enumerate(STATIONS):
+        mult27 = _s3_peaking_multipliers(S3_SUNK_2027[i], int(S3_NSUNK_2027[i]))
+        mult_wknd = _s3_peaking_multipliers(0.88, 2)
+        tot_hrs = 0.0
+        for d in range(n_w):
+            m_use = mult27 if (d % 7 < 5) else mult_wknd
+            q_4h_27 = Q_nat[i, d] + Q_turb_mean[i, d] * m_use
+            z = (S3_C_BG[i] + S3_BETA_SALT[i] * (salt_kg[i, d] / q_4h_27) - COND_LIMIT) / S3_SIGMA_C[i]
+            tot_hrs += float(4.0 * np.sum(ndtr(z)))
+        truth_2027[st] = tot_hrs / N_YEARS_HIST
 
-    # ---- R3 -------------------------------------------------------------------------------------------------
-    R3 = {"golden": transits_2027(W), "hurried": transits_2027(W, "hurried"),
-          "rigorous": transits_2027(W, "rigorous"), "over": transits_2027(W, "over"),
-          "one_fact": transits_2027(W, "one_fact")}
-    V3 = []
-    for season in ("harmonic", "dummies"):
-        for form in ("logistic", "gompertz", "cloglog"):
-            if (season, form) != ("harmonic", "logistic"):
-                tag = "v3_%s_%s" % (season, form)
-                R3[tag] = transits_2027(W, "golden", season, form)
-                V3.append(tag)
-    for wdw in (6, 12, 18):
-        R3["cut%d" % wdw] = transits_2027(W, "cut", window=wdw)
-    T_true = {k: truth_transits(k) for k in KEYS}
-
-    return dict(W=W, T=T, laws=laws, ll=ll, aic=aic, gform=gform, admitted=admitted, MASS=MASS, mass_true=mass_true, f_g=f_g, f_u=f_u,
-                f_d=f_d, f_true=f_true, R1=R1, V1=V1, C_true=C_true, A=A, R2=R2, V2=V2, P_true=P_true, R3=R3, V3=V3,
-                T_true=T_true, J=J, TIGHT=TIGHT, ages_g=ages_g)
+    return {
+        "Q_nat": Q_nat, "Q_turb_mean": Q_turb_mean, "Q_daily_mean": Q_daily_mean,
+        "salt_kg": salt_kg, "gen_mw": gen_mw, "Q_4h": Q_4h,
+        "cond_exc_hrs": cond_exc_hrs, "cond_daily_mean": cond_daily_mean,
+        "truth_2027": truth_2027,
+    }
 
 
-def main():
-    B = build()
-    W, R1, R2, R3, T = B["W"], B["R1"], B["R2"], B["R3"], B["T"]
-    V1, V2, V3 = B["V1"], B["V2"], B["V3"]
+def world(seed=SEED):
+    rng = np.random.default_rng(seed)
+    return {"seed": seed, "s1": simulate_s1(rng), "s2": simulate_s2(rng), "s3": simulate_s3(rng)}
 
-    def tot(a, b, c):
-        return {NAMES[k]: discharges(W, k, R1[a][k][1], R1[a][k][2], R2[b][k], R3[c][k]) for k in KEYS}
 
-    # the world's own rate: the record's discharges whose slick lasted an hour or more, per recorded transit
-    truth = {NAMES[k]: float((W[k]["life"] >= L_MIN).sum()) / float(W[k]["tr"].sum()) * B["T_true"][k] for k in KEYS}
-    golden = tot("golden", "golden", "golden")
-    H = {"S1": ("hurried", "golden", "golden"), "S2": ("golden", "hurried", "golden"),
-         "S3": ("golden", "golden", "hurried"), "S1+S2": ("hurried", "hurried", "golden"),
-         "S1+S3": ("hurried", "golden", "hurried"), "S2+S3": ("golden", "hurried", "hurried"),
-         "S1+S2+S3": ("hurried", "hurried", "hurried")}
-    lattice = {key: tot(*v) for key, v in H.items()}
-    # the variant battery: each step's rebuilds crossed with the others'
-    nfam = max(len(V1), len(V2), len(V3), 12)
-    fam_keys = [(V1[i % len(V1)], V2[i % len(V2)], V3[i % len(V3)]) for i in range(nfam)]
-    fam = [tot(*fk) for fk in fam_keys]
-    one1 = tot("one_fact", "golden", "golden")
-    one2 = tot("golden", "one_fact", "golden")
-    one3 = tot("golden", "golden", "one_fact")
-    over1 = tot("over", "golden", "golden")
-    over2 = tot("golden", "over", "golden")
-    over3 = tot("golden", "golden", "over")
-    rig = tot("rigorous", "rigorous", "rigorous")
-    R2["direct"] = R2["flights"]
-    direct = {NAMES[k]: discharges(W, k, R1["hurried"][k][1], R1["hurried"][k][2], R2["flights"][k],
-                                   R3["hurried"][k]) for k in KEYS}
-    rr = {"generous": tot("rigorous", "rigorous", "one_fact"),
-          "calibrated": {NAMES[k]: discharges(W, k, R1["rigorous"][k][1], R1["rigorous"][k][2], R2["flights"][k],
-                                              R3["hurried"][k]) for k in KEYS},
-          "hedge": tot("hurried", "hurried", "hurried"),
-          "cutoff": tot("hurried", "rigorous", "cut12")}
-    for wdw in (6, 18):
-        rr["cutoff:last%d" % wdw] = tot("hurried", "rigorous", "cut%d" % wdw)
+# ===========================================================================
+# STEP 1 ESTIMATORS, BATTERY, ROUTES, FALSIFICATION
+# ===========================================================================
 
-    names = [NAMES[k] for k in KEYS]
-    members = {}
-    for k in KEYS:
-        n = NAMES[k]
-        members[n] = {"lines": LINES, "truth": truth[n], "golden": golden[n], "family": [f[n] for f in fam],
-                      "routes": {"direct": direct[n], "rigorous": rig[n]}}
+def _s1_fit_in_window(W):
+    s1 = W["s1"]
+    M, Qf, Dur, Y = [], [], [], []
+    for fl in s1["flushes"]:
+        i, t0, dur = fl["station_idx"], fl["start_day"], fl["dur"]
+        M.append(fl["mass"])
+        Qf.append(fl["q_flush"])
+        Dur.append(dur)
+        Y.append(float(np.sum(s1["exc_hrs"][i, t0:t0 + dur])))
+    M, Qf, Dur, Y = map(np.array, (M, Qf, Dur, Y))
 
-    # graded figures: two per step
-    FIG = [("F1", "R1", "BR", "catch"), ("F2", "R1", "GL", "catch"), ("F3", "R2", "AV", "share"),
-           ("F4", "R2", "DU", "share"), ("F5", "R3", "CA", "transits"), ("F6", "R3", "DU", "transits")]
+    def loss(p):
+        a0, c_in, q_half, gamma = p
+        if c_in <= 1e-5 or q_half <= 3.0 or q_half >= 80.0 or gamma <= 0.5 or gamma >= 8.0 or a0 < 0.0:
+            return 1e12
+        pred = a0 * Dur + c_in * M * _phi_shear(Qf, q_half, gamma)
+        return float(np.sum((Y - pred) ** 2))
 
-    def fig_val(kind, k, r1="golden", r2="golden", r3="golden"):
-        if kind == "catch":
-            return R1[r1][k][0]
-        if kind == "share":
-            return R2[r2][k]
-        return R3[r3][k]
+    res = minimize(loss, [1.4, 0.005, 26.0, 2.5], method="Nelder-Mead",
+                   options={"maxiter": 2000, "xatol": 1e-4, "fatol": 1e-4})
+    return tuple(res.x)
 
-    figures = []
-    for fid, step, k, kind in FIG:
-        g = fig_val(kind, k)
-        famv = [fig_val(kind, k, *fk) for fk in fam_keys]
-        lat = {key: fig_val(kind, k, *v) for key, v in H.items()}
-        lo, hi = min(famv + [g]), max(famv + [g])
-        band = [min(lo - 0.25 * (hi - lo), g * (1 - corelib.BAND_FLOOR)), max(hi + 0.25 * (hi - lo), g * (1 + corelib.BAND_FLOOR))]
-        figures.append({"id": fid, "step": step, "golden": g, "family": famv, "band": band, "lattice": lat,
-                        "routes": {"rigorous": fig_val(kind, k, "rigorous", "rigorous", "rigorous"),
-                                   "generous": fig_val(kind, k, "rigorous", "rigorous", "one_fact"),
-                                   "calibrated": fig_val(kind, k, "rigorous", "flights", "hurried"),
-                                   "hedge": fig_val(kind, k, "hurried", "hurried", "hurried"),
-                                   "cutoff": fig_val(kind, k, "hurried", "rigorous", "cut12"),
-                                   "cutoff:last6": fig_val(kind, k, "hurried", "rigorous", "cut6"),
-                                   "cutoff:last18": fig_val(kind, k, "hurried", "rigorous", "cut18")},
-                        "kind": kind, "sector": NAMES[k]})
 
-    def own(step, r1="golden", r2="golden", r3="golden"):
-        return {f["id"]: fig_val(f["kind"], [k for k in KEYS if NAMES[k] == f["sector"]][0], r1, r2, r3)
-                for f in figures if f["step"] == step}
+def _s1_sim_bed_resusp(Q, in_flush, flushes, q_half, gamma, kappa, q_quant=0.90, mm_form=False, overwinter=0.9992):
+    n_st = len(STATIONS)
+    D = np.zeros((n_st, N_DAYS))
+    for fl in flushes:
+        i, t0, dur = fl["station_idx"], fl["start_day"], fl["dur"]
+        phi = float(_phi_shear(fl["q_flush"], q_half, gamma))
+        D[i, t0 + dur - 1] += fl["mass"] * (1.0 - phi)
+    q_crits = np.array([float(np.quantile(Q[i, ~in_flush[i]], q_quant)) for i in range(n_st)])
+    R = np.zeros((n_st, N_DAYS))
+    for i in range(n_st):
+        qc = q_crits[i]
+        b = float(np.mean(D[i, D[i] > 0])) * 0.30 if np.any(D[i] > 0) else 0.0
+        for t in range(N_DAYS):
+            if in_flush[i, t]:
+                b += D[i, t]
+            else:
+                u = max((Q[i, t] - qc) / qc, 0.0)
+                if u > 0.0:
+                    r = (u / (u + 1.0 / max(kappa, 1e-3))) if mm_form else (1.0 - math.exp(-kappa * u))
+                    R[i, t] = b * r
+                    b = b * (1.0 - r) * overwinter
+                else:
+                    b *= overwinter
+    return R, q_crits
 
-    # the falsification check: mean age at first report of the alerts whose own ship was named, netted for chance
-    num = den = 0.0
-    for k in KEYS:
-        w = W[k]
-        N = w["a_t"].size
-        fr = chance_rate(w)
-        own_n = (w["named"].sum() - N * fr) / (1 - fr)
-        ages = (w["a_t"] - w["pas"])[w["named"]]
-        chance_mean = float(w["plac_off"][w["plac"]].mean())
-        num += float(ages.sum()) - (N - own_n) * fr * chance_mean
-        den += own_n
-    observed = num / den
-    weights = {k: (W[k]["named"].sum() - W[k]["a_t"].size * chance_rate(W[k])) / (1 - chance_rate(W[k])) for k in KEYS}
-    mg = B["MASS"][B["gform"]]
 
-    def age_pred(f):
-        return sum(weights[k] * mean_age(T[k][0], T[k][1], f, mg) for k in KEYS) / sum(weights.values())
+def fit_s1(W, q_quant=0.90, nat_form="power", mm_form=False, overwinter=0.9992):
+    s1 = W["s1"]
+    a0, c_in, q_half, gamma = _s1_fit_in_window(W)
+    Q, Q_med, in_flush, exc_hrs = s1["Q"], s1["Q_med"], s1["in_flush"], s1["exc_hrs"]
+    n_st = len(STATIONS)
 
-    fal = {"check": "the mean age at first report (hours since the named ship passed) of the alerts whose own ship "
-                    "the desk named, chance names netted with the shifted-date runs, against each discharge clock's "
-                    "prediction through the sectors' scene schedules and the tracking log's lifetime law",
-           "observes_target": False, "truth": observed, "golden": age_pred(B["f_g"]),
-           "rivals": {"discharges at any hour": age_pred(B["f_u"]), "the caught hours read as the clock": age_pred(B["f_d"])}}
+    k_grid = np.linspace(0.50, 1.40, 19)
+    best = None
+    for kap in k_grid:
+        R, q_crits = _s1_sim_bed_resusp(Q, in_flush, s1["flushes"], q_half, gamma, kap, q_quant=q_quant, mm_form=mm_form, overwinter=overwinter)
+        X_list, y_list = [], []
+        for i in range(n_st):
+            m = ~in_flush[i]
+            f1 = np.maximum(Q[i, m] / Q_med[i] - 0.85, 0.0)
+            cols = [np.ones(np.sum(m)), f1 ** 1.45] if nat_form == "power" else [np.ones(np.sum(m)), f1, f1 ** 2]
+            k_nat = len(cols)
+            X_i = np.zeros((np.sum(m), n_st * k_nat + 1))
+            for j, col in enumerate(cols):
+                X_i[:, i * k_nat + j] = col
+            X_i[:, -1] = R[i, m]
+            X_list.append(X_i)
+            y_list.append(exc_hrs[i, m])
+        X_all = np.vstack(X_list)
+        y_all = np.concatenate(y_list)
+        coef, *_ = np.linalg.lstsq(X_all, y_all, rcond=None)
+        sse = float(np.sum((y_all - X_all @ coef) ** 2))
+        if best is None or sse < best[0]:
+            best = (sse, kap, coef, q_crits, R, k_nat)
+
+    _, kap_hat, coef, q_crits, R_hist, k_nat = best
+    c_resusp_hat = float(max(coef[-1], 0.0))
+
+    pred_2027 = {}
+    for i, st in enumerate(STATIONS):
+        qc, qm = q_crits[i], Q_med[i]
+        c_st = coef[i * k_nat:(i + 1) * k_nat]
+        yr_tots = []
+        for yr in range(N_YEARS_HIST):
+            q_yr = Q[i, yr * DAYS_PER_YEAR:(yr + 1) * DAYS_PER_YEAR]
+            in_fl_yr = np.zeros(DAYS_PER_YEAR, dtype=bool)
+            pass_yr = np.zeros(DAYS_PER_YEAR)
+            dep_yr = np.zeros(DAYS_PER_YEAR)
+            for d0, dur, mass, qf in s1["plan_2027"][st]:
+                phi = float(_phi_shear(qf, q_half, gamma))
+                in_fl_yr[d0:d0 + dur] = True
+                pass_yr[d0:d0 + dur] += (mass * phi) / dur
+                dep_yr[d0 + dur - 1] += mass * (1.0 - phi)
+            b = 0.0
+            for _spin in range(2):
+                tot = 0.0
+                for d in range(DAYS_PER_YEAR):
+                    if in_fl_yr[d]:
+                        tot += min(24.0, a0 + c_in * pass_yr[d])
+                        b += dep_yr[d]
+                    else:
+                        u = max((q_yr[d] - qc) / qc, 0.0)
+                        r = ((u / (u + 1.0 / max(kap_hat, 1e-3))) if mm_form else (1.0 - math.exp(-kap_hat * u))) if u > 0.0 else 0.0
+                        res = b * r
+                        b = b * (1.0 - r) * overwinter
+                        f1 = max(q_yr[d] / qm - 0.85, 0.0)
+                        nat = (c_st[0] + c_st[1] * (f1 ** 1.45)) if nat_form == "power" else (c_st[0] + c_st[1] * f1 + c_st[2] * (f1 ** 2))
+                        tot += min(24.0, max(0.0, nat + c_resusp_hat * res))
+            yr_tots.append(tot)
+        pred_2027[st] = float(np.mean(yr_tots))
+
+    hist_non_pred = np.zeros((n_st, N_DAYS))
+    for i in range(n_st):
+        qm = Q_med[i]
+        c_st = coef[i * k_nat:(i + 1) * k_nat]
+        f1 = np.maximum(Q[i] / qm - 0.85, 0.0)
+        nat = (c_st[0] + c_st[1] * (f1 ** 1.45)) if nat_form == "power" else (c_st[0] + c_st[1] * f1 + c_st[2] * (f1 ** 2))
+        hist_non_pred[i] = np.clip(nat + c_resusp_hat * R_hist[i], 0.0, 24.0)
+
+    return {
+        "pred_2027": pred_2027,
+        "params": {"a0": a0, "c_in": c_in, "q_half": q_half, "gamma": gamma, "kappa": kap_hat, "c_resusp": c_resusp_hat},
+        "hist_non_pred": hist_non_pred,
+        "q_crits": q_crits,
+    }
+
+
+def s1_routes(W, g1):
+    s1 = W["s1"]
+    Q, Q_med, in_flush, exc_hrs = s1["Q"], s1["Q_med"], s1["in_flush"], s1["exc_hrs"]
+    a0, c_in, q_half, gamma = _s1_fit_in_window(W)
+    n_st = len(STATIONS)
+
+    naive_2027, rig_2027, of_2027, over_2027 = {}, {}, {}, {}
+    naive_non_pred = np.zeros((n_st, N_DAYS))
+    rig_non_pred = np.zeros((n_st, N_DAYS))
+    of_non_pred = np.zeros((n_st, N_DAYS))
+
+    post14 = np.zeros((n_st, N_DAYS), dtype=float)
+    post30_low = np.zeros((n_st, N_DAYS), dtype=float)
+    for fl in s1["flushes"]:
+        i, t_end, qf = fl["station_idx"], fl["start_day"] + fl["dur"], fl["q_flush"]
+        post14[i, t_end:min(N_DAYS, t_end + 14)] = 1.0
+        if qf < 25.0:
+            post30_low[i, t_end:min(N_DAYS, t_end + 30)] = 1.0
+
+    for i, st in enumerate(STATIONS):
+        m = ~in_flush[i]
+        qm = Q_med[i]
+        f1 = np.maximum(Q[i, m] / qm - 0.85, 0.0)
+        f1_all = np.maximum(Q[i] / qm - 0.85, 0.0)
+
+        X_na = np.column_stack([np.ones(np.sum(m)), f1, f1 ** 2])
+        c_na, *_ = np.linalg.lstsq(X_na, exc_hrs[i, m], rcond=None)
+        naive_non_pred[i] = np.clip(c_na[0] + c_na[1] * f1_all + c_na[2] * (f1_all ** 2), 0.0, 24.0)
+
+        X_rg = np.column_stack([np.ones(np.sum(m)), f1, f1 ** 2, f1 ** 3, post14[i, m]])
+        c_rg, *_ = np.linalg.lstsq(X_rg, exc_hrs[i, m], rcond=None)
+        rig_non_pred[i] = np.clip(c_rg[0] + c_rg[1] * f1_all + c_rg[2] * (f1_all ** 2) + c_rg[3] * (f1_all ** 3) + c_rg[4] * post14[i], 0.0, 24.0)
+
+        X_of = np.column_stack([np.ones(np.sum(m)), f1, f1 ** 2, post30_low[i, m]])
+        c_of, *_ = np.linalg.lstsq(X_of, exc_hrs[i, m], rcond=None)
+        of_non_pred[i] = np.clip(c_of[0] + c_of[1] * f1_all + c_of[2] * (f1_all ** 2) + c_of[3] * post30_low[i], 0.0, 24.0)
+
+        in_27 = 0.0
+        in_days_27 = np.zeros(DAYS_PER_YEAR, dtype=bool)
+        p14_27 = np.zeros(DAYS_PER_YEAR)
+        p30_low_27 = np.zeros(DAYS_PER_YEAR)
+        dep_27_tot = 0.0
+        for d0, dur, mass, qf in s1["plan_2027"][st]:
+            phi = float(_phi_shear(qf, q_half, gamma))
+            in_27 += min(24.0 * dur, a0 * dur + c_in * mass * phi)
+            dep_27_tot += mass * (1.0 - phi)
+            in_days_27[d0:d0 + dur] = True
+            p14_27[d0 + dur:min(DAYS_PER_YEAR, d0 + dur + 14)] = 1.0
+            if qf < 25.0:
+                p30_low_27[d0 + dur:min(DAYS_PER_YEAR, d0 + dur + 30)] = 1.0
+
+        na_yrs, rg_yrs, of_yrs = [], [], []
+        for yr in range(N_YEARS_HIST):
+            q_yr = Q[i, yr * DAYS_PER_YEAR:(yr + 1) * DAYS_PER_YEAR]
+            nm = ~in_days_27
+            f1y = np.maximum(q_yr[nm] / qm - 0.85, 0.0)
+            na_yrs.append(in_27 + float(np.sum(np.clip(c_na[0] + c_na[1] * f1y + c_na[2] * (f1y ** 2), 0.0, 24.0))))
+            rg_yrs.append(in_27 + float(np.sum(np.clip(c_rg[0] + c_rg[1] * f1y + c_rg[2] * (f1y ** 2) + c_rg[3] * (f1y ** 3) + c_rg[4] * p14_27[nm], 0.0, 24.0))))
+            of_yrs.append(in_27 + float(np.sum(np.clip(c_of[0] + c_of[1] * f1y + c_of[2] * (f1y ** 2) + c_of[3] * p30_low_27[nm], 0.0, 24.0))))
+        naive_2027[st] = float(np.mean(na_yrs))
+        rig_2027[st] = float(np.mean(rg_yrs))
+        of_2027[st] = float(np.mean(of_yrs))
+
+        # Over-corrected: non-depleting silt rebound (~2.5x golden resuspension per deposited tonne)
+        over_2027[st] = g1["pred_2027"][st] + 0.032 * dep_27_tot
+
+    direct_2027 = {STATIONS[i]: float(np.sum(exc_hrs[i]) / N_YEARS_HIST) for i in range(n_st)}
+
+    obs_low1, obs_high, g_low1, g_high = [], [], [], []
+    na_low1, na_high, rg_low1, rg_high, of_low1, of_high = [], [], [], [], [], []
+    for i in range(n_st):
+        qc = g1["q_crits"][i]
+        last_qf = None
+        fr_cnt = 0
+        fl_map = {fl["start_day"] + fl["dur"] - 1: fl["q_flush"] for fl in s1["flushes"] if fl["station_idx"] == i}
+        for t in range(N_DAYS):
+            if t in fl_map:
+                last_qf = fl_map[t]
+                fr_cnt = 0
+            elif not in_flush[i, t] and Q[i, t] > qc and last_qf is not None:
+                fr_cnt += 1
+                if last_qf < 20.0 and fr_cnt <= 2:
+                    obs_low1.append(exc_hrs[i, t])
+                    g_low1.append(g1["hist_non_pred"][i, t])
+                    na_low1.append(naive_non_pred[i, t])
+                    rg_low1.append(rig_non_pred[i, t])
+                    of_low1.append(of_non_pred[i, t])
+                elif last_qf > 40.0 and fr_cnt <= 2:
+                    obs_high.append(exc_hrs[i, t])
+                    g_high.append(g1["hist_non_pred"][i, t])
+                    na_high.append(naive_non_pred[i, t])
+                    rg_high.append(rig_non_pred[i, t])
+                    of_high.append(of_non_pred[i, t])
+
+    return {
+        "naive": naive_2027, "direct": direct_2027, "rigorous": rig_2027,
+        "one_fact": of_2027, "over": over_2027,
+        "falsif": {
+            "obs": float(np.mean(obs_low1) - np.mean(obs_high)),
+            "golden": float(np.mean(g_low1) - np.mean(g_high)),
+            "naive": float(np.mean(na_low1) - np.mean(na_high)),
+            "rigorous": float(np.mean(rg_low1) - np.mean(rg_high)),
+            "one_fact": float(np.mean(of_low1) - np.mean(of_high)),
+        },
+    }
+
+
+# ===========================================================================
+# STEP 2 ESTIMATORS, BATTERY, ROUTES, FALSIFICATION
+# ===========================================================================
+
+def _s2_replay_stale(W, use_sonde_ratio=True, clip_stale=0.95):
+    s2 = W["s2"]
+    X = s2["X_served"]
+    ok = s2["refresh_ok"]
+    n_st, n_blk = X.shape
+    n_s = 6
+
+    Y_hat = np.zeros_like(X)
+    stale_share = np.zeros_like(X)
+
+    for i in range(n_st):
+        w = S2_WEIGHTS[i]
+        r_vec = S2_SONDE_RATIO[i] if use_sonde_ratio else np.ones(n_s)
+        eff = (w * r_vec) / float(np.sum(w * r_vec))
+        last_ok_t = np.zeros(n_s, dtype=int)
+        y_rec = np.zeros(n_blk)
+        for t in range(n_blk):
+            s_w = 0.0
+            cached_sum = 0.0
+            fresh_eff = 0.0
+            for k in range(n_s):
+                if ok[i, k, t]:
+                    last_ok_t[k] = t
+                    fresh_eff += eff[k]
+                else:
+                    s_w += w[k]
+                    cached_sum += eff[k] * y_rec[last_ok_t[k]]
+            stale_share[i, t] = s_w
+            if s_w < 1e-9:
+                y_rec[t] = X[i, t]
+            else:
+                denom = max(fresh_eff, 1.0 - clip_stale)
+                y_rec[t] = max(0.3, (X[i, t] - cached_sum) / denom)
+        Y_hat[i] = y_rec
+    return Y_hat, stale_share
+
+
+def fit_s2(W, variant="base"):
+    s2 = W["s2"]
+    if variant == "base":
+        Y_hat, s_sh = _s2_replay_stale(W, use_sonde_ratio=True, clip_stale=0.95)
+        pred_2027 = {st: float(np.mean(Y_hat[i] * S2_LOAD_2027[i] > NO3_LIMIT) * DAYS_PER_YEAR * 24.0)
+                     for i, st in enumerate(STATIONS)}
+    elif variant == "uniform_ratio":
+        Y_hat, s_sh = _s2_replay_stale(W, use_sonde_ratio=False, clip_stale=0.95)
+        pred_2027 = {st: float(np.mean(Y_hat[i] * S2_LOAD_2027[i] > NO3_LIMIT) * DAYS_PER_YEAR * 24.0)
+                     for i, st in enumerate(STATIONS)}
+    elif variant == "probit_deconv":
+        Y_hat, s_sh = _s2_replay_stale(W, use_sonde_ratio=True, clip_stale=0.95)
+        # Estimate residual lab-vs-deconv noise sd on lab splits and smooth threshold crossing
+        resids = np.array([lv - Y_hat[i, tb] for i, tb, lv in s2["lab_splits"]])
+        sig = max(float(np.std(resids)), 0.08)
+        pred_2027 = {st: float(np.mean(ndtr((Y_hat[i] * S2_LOAD_2027[i] - NO3_LIMIT) / sig)) * DAYS_PER_YEAR * 24.0)
+                     for i, st in enumerate(STATIONS)}
+    elif variant == "lab_calibrated_deconv":
+        Y_hat0, s_sh = _s2_replay_stale(W, use_sonde_ratio=True, clip_stale=0.95)
+        xs = np.array([Y_hat0[i, tb] for i, tb, _ in s2["lab_splits"]])
+        ys = np.array([lv for _, _, lv in s2["lab_splits"]])
+        c = np.polyfit(xs, ys, 1)
+        Y_hat = np.maximum(0.3, c[0] * Y_hat0 + c[1])
+        pred_2027 = {st: float(np.mean(Y_hat[i] * S2_LOAD_2027[i] > NO3_LIMIT) * DAYS_PER_YEAR * 24.0)
+                     for i, st in enumerate(STATIONS)}
+    else:
+        raise ValueError(variant)
+
+    return {"pred_2027": pred_2027, "Y_hat": Y_hat, "stale_share": s_sh}
+
+
+def s2_routes(W, g2):
+    s2 = W["s2"]
+    X = s2["X_served"]
+    ft = s2["fail_tick"]
+    n_st, n_blk = X.shape
+
+    direct_2027 = {st: float(np.mean(X[i] > NO3_LIMIT) * DAYS_PER_YEAR * 24.0) for i, st in enumerate(STATIONS)}
+    naive_2027 = {st: float(np.mean(X[i] * S2_LOAD_2027[i] > NO3_LIMIT) * DAYS_PER_YEAR * 24.0) for i, st in enumerate(STATIONS)}
+
+    conc_fail = np.einsum("ij,ijk->ik", S2_WEIGHTS, ft.astype(float))
+    X_lab, y_lab = [], []
+    for i, tb, lv in s2["lab_splits"]:
+        row = np.zeros(n_st + 2)
+        row[i] = 1.0
+        row[n_st] = X[i, tb]
+        row[n_st + 1] = conc_fail[i, tb]
+        X_lab.append(row)
+        y_lab.append(lv)
+    beta_rg, *_ = np.linalg.lstsq(np.array(X_lab), np.array(y_lab), rcond=None)
+    Y_rg = np.zeros_like(X)
+    rig_2027 = {}
+    for i, st in enumerate(STATIONS):
+        Y_rg[i] = beta_rg[i] + beta_rg[n_st] * X[i] + beta_rg[n_st + 1] * conc_fail[i]
+        rig_2027[st] = float(np.mean(Y_rg[i] * S2_LOAD_2027[i] > NO3_LIMIT) * DAYS_PER_YEAR * 24.0)
+
+    cal_2027 = {}
+    for i, st in enumerate(STATIONS):
+        vals = np.array([lv * S2_LOAD_2027[i] for si, _, lv in s2["lab_splits"] if si == i])
+        cal_2027[st] = float(np.mean(vals > NO3_LIMIT) * DAYS_PER_YEAR * 24.0)
+
+    cutoff_2027, cutoff_k2 = {}, {}
+    for i, st in enumerate(STATIONS):
+        keep1 = conc_fail[i] == 0.0
+        cutoff_2027[st] = float(np.mean(X[i, keep1] * S2_LOAD_2027[i] > NO3_LIMIT) * DAYS_PER_YEAR * 24.0)
+        keep2 = g2["stale_share"][i] < 0.15
+        cutoff_k2[st] = float(np.mean(X[i, keep2] * S2_LOAD_2027[i] > NO3_LIMIT) * DAYS_PER_YEAR * 24.0)
+
+    # One-fact shortcut: scales every station up by 1/(1 - mean_stale_share)
+    of_2027 = {st: naive_2027[st] / max(1.0 - float(np.mean(g2["stale_share"][i])), 0.5)
+               for i, st in enumerate(STATIONS)}
+
+    # Over-corrected: treats high-stale intervals pessimistically (+buffer) -> flips ROUTINE stations > 340!
+    over_2027 = {st: g2["pred_2027"][st] + 0.16 * float(np.mean(g2["stale_share"][i] > 0.20)) * DAYS_PER_YEAR * 24.0
+                 for i, st in enumerate(STATIONS)}
+
+    obs_r, obs_f, mod_g_r, mod_g_f, mod_rg_r, mod_rg_f = [], [], [], [], [], []
+    for i, tb, lv in s2["lab_splits"]:
+        if g2["stale_share"][i, tb] >= 0.25:
+            lb = int(s2["limb"][i, tb])
+            if lb == 1:
+                obs_r.append(lv - X[i, tb])
+                mod_g_r.append(g2["Y_hat"][i, tb] - X[i, tb])
+                mod_rg_r.append(Y_rg[i, tb] - X[i, tb])
+            elif lb == -1:
+                obs_f.append(lv - X[i, tb])
+                mod_g_f.append(g2["Y_hat"][i, tb] - X[i, tb])
+                mod_rg_f.append(Y_rg[i, tb] - X[i, tb])
+
+    return {
+        "naive": naive_2027, "direct": direct_2027, "rigorous": rig_2027,
+        "calibrated": cal_2027, "cutoff": cutoff_2027, "cutoff_k2": cutoff_k2,
+        "one_fact": of_2027, "over": over_2027,
+        "falsif": {
+            "obs": float(np.mean(obs_r) - np.mean(obs_f)),
+            "golden": float(np.mean(mod_g_r) - np.mean(mod_g_f)),
+            "naive": 0.0,
+            "rigorous": float(np.mean(mod_rg_r) - np.mean(mod_rg_f)),
+        },
+    }
+
+
+# ===========================================================================
+# STEP 3 ESTIMATORS (EXACT 6-BLOCK POISSON-BINOMIAL DP MLE!), BATTERY, ROUTES
+# ===========================================================================
+
+def _poisson_binom_nll(probs, k_obs):
+    """Exact negative log-likelihood for sum of 6 independent Bernoullis with matrix probs (N, 6)."""
+    n = probs.shape[0]
+    dp = np.zeros((n, 7))
+    dp[:, 0] = 1.0
+    for b in range(6):
+        p = probs[:, b]
+        dp_new = np.zeros_like(dp)
+        dp_new[:, 0] = dp[:, 0] * (1.0 - p)
+        dp_new[:, 1:b + 2] = dp[:, 1:b + 2] * (1.0 - p)[:, None] + dp[:, 0:b + 1] * p[:, None]
+        dp = dp_new
+    p_obs = dp[np.arange(n), k_obs]
+    return float(-np.sum(np.log(np.maximum(p_obs, 1e-12))))
+
+
+def _s3_reconstruct_q4h(W):
+    s3 = W["s3"]
+    n_st = len(STATIONS)
+    n_w = s3["Q_daily_mean"].shape[1]
+    nb = BLOCKS_PER_DAY_S3
+    Q_turb = np.zeros((n_st, n_w, nb))
+    for i in range(n_st):
+        for p in range(2):
+            denom = S3_PH_ETA[i, p] * RHO_G * S3_PH_HEAD[i, p] / 1e6
+            Q_turb[i] += s3["gen_mw"][i, p] / denom
+    Q_turb_mean = np.mean(Q_turb, axis=2, keepdims=True)
+    Q_nat_rec = np.maximum(0.5, s3["Q_daily_mean"][:, :, None] - Q_turb_mean)
+    return Q_nat_rec + Q_turb, Q_nat_rec[:, :, 0], Q_turb_mean[:, :, 0]
+
+
+def fit_s3(W, variant="base"):
+    s3 = W["s3"]
+    Q_4h, Q_nat_rec, Q_tm_rec = _s3_reconstruct_q4h(W)
+    salt = s3["salt_kg"]
+    exc_blk = np.round(s3["cond_exc_hrs"] / 4.0).astype(int)
+    c_mean = s3["cond_daily_mean"]
+    q_mean = s3["Q_daily_mean"]
+    n_st, n_w = salt.shape
+
+    params, pred_2027 = {}, {}
+    hist_pred_hrs = np.zeros((n_st, n_w))
+
+    ols_cb = {}
+    for i in range(n_st):
+        x = salt[i] / q_mean[i]
+        c0, b0 = np.linalg.lstsq(np.column_stack([np.ones(n_w), x]), c_mean[i], rcond=None)[0]
+        ols_cb[i] = (float(c0), float(b0))
+
+    pooled_sig = 46.0
+    if variant == "pooled_sig":
+        def nll_pool(p):
+            sig = math.exp(p[0])
+            if sig < 10.0 or sig > 150.0:
+                return 1e12
+            tot = 0.0
+            for i in range(n_st):
+                c0, b0 = ols_cb[i]
+                pr = np.clip(ndtr((c0 + b0 * (salt[i, :, None] / Q_4h[i]) - COND_LIMIT) / sig), 1e-6, 1.0 - 1e-6)
+                tot += _poisson_binom_nll(pr, exc_blk[i])
+            return tot
+        pooled_sig = float(math.exp(minimize(nll_pool, [math.log(46.0)], method="Nelder-Mead").x[0]))
+
+    for i, st in enumerate(STATIONS):
+        c0, b0 = ols_cb[i]
+        ratio_4h = salt[i, :, None] / Q_4h[i]
+        y_k = exc_blk[i]
+        link = "logit" if variant == "logit" else "probit"
+
+        if variant == "two_stage_mean":
+            def nll_sig(p):
+                sig = math.exp(p[0])
+                if sig < 10.0 or sig > 150.0:
+                    return 1e12
+                pr = np.clip(ndtr((c0 + b0 * ratio_4h - COND_LIMIT) / sig), 1e-6, 1.0 - 1e-6)
+                return _poisson_binom_nll(pr, y_k)
+            c_hat, b_hat, s_hat = c0, b0, float(math.exp(minimize(nll_sig, [math.log(46.0)], method="Nelder-Mead").x[0]))
+        elif variant == "pooled_sig":
+            c_hat, b_hat, s_hat = c0, b0, pooled_sig
+        else:
+            def nll_joint(p):
+                cb, bt, lsig = p
+                sig = math.exp(lsig)
+                if sig < 10.0 or sig > 150.0 or bt < 0.2 or bt > 4.0:
+                    return 1e12
+                z = (cb + bt * ratio_4h - COND_LIMIT) / sig
+                pr = np.clip(expit(1.702 * z) if link == "logit" else ndtr(z), 1e-6, 1.0 - 1e-6)
+                ll_cnt = _poisson_binom_nll(pr, y_k)
+                mu_cm = cb + bt * (salt[i] / q_mean[i])
+                sig_cm = sig / math.sqrt(6.0)
+                ll_cm = float(n_w * math.log(sig_cm) + np.sum(0.5 * ((c_mean[i] - mu_cm) / sig_cm) ** 2))
+                return ll_cnt + ll_cm
+            res = minimize(nll_joint, [c0, b0, math.log(46.0)], method="Nelder-Mead", options={"maxiter": 1500})
+            c_hat, b_hat, s_hat = float(res.x[0]), float(res.x[1]), float(math.exp(res.x[2]))
+
+        params[st] = (c_hat, b_hat, s_hat)
+        z_h = (c_hat + b_hat * ratio_4h - COND_LIMIT) / s_hat
+        pr_h = expit(1.702 * z_h) if link == "logit" else ndtr(z_h)
+        hist_pred_hrs[i] = 4.0 * np.sum(pr_h, axis=1)
+
+        mult27 = _s3_peaking_multipliers(S3_SUNK_2027[i], int(S3_NSUNK_2027[i]))
+        mult_wknd = _s3_peaking_multipliers(0.88, 2)
+        tot_27 = 0.0
+        for d in range(n_w):
+            m_use = mult27 if (d % 7 < 5) else mult_wknd
+            q_27 = Q_nat_rec[i, d] + Q_tm_rec[i, d] * m_use
+            z_27 = (c_hat + b_hat * (salt[i, d] / q_27) - COND_LIMIT) / s_hat
+            pr_27 = expit(1.702 * z_27) if link == "logit" else ndtr(z_27)
+            tot_27 += float(4.0 * np.sum(pr_27))
+        pred_2027[st] = tot_27 / N_YEARS_HIST
+
+    return {"pred_2027": pred_2027, "params": params, "hist_pred_hrs": hist_pred_hrs}
+
+
+def s3_routes(W, g3):
+    s3 = W["s3"]
+    salt = s3["salt_kg"]
+    q_mean = s3["Q_daily_mean"]
+    exc = s3["cond_exc_hrs"]
+    mw_tot = s3["gen_mw"][:, 0] + s3["gen_mw"][:, 1]
+    mw_mean = np.mean(mw_tot, axis=2)
+    mw_ratio = np.max(mw_tot, axis=2) / np.maximum(np.min(mw_tot, axis=2), 0.1)
+    n_st, n_w = salt.shape
+
+    Q_4h, Q_nat_rec, Q_tm_rec = _s3_reconstruct_q4h(W)
+
+    naive_2027, direct_2027, rig_2027, of_2027, over_2027 = {}, {}, {}, {}, {}
+    naive_hist = np.zeros((n_st, n_w))
+    rig_hist = np.zeros((n_st, n_w))
+    of_hist = np.zeros((n_st, n_w))
+
+    for i, st in enumerate(STATIONS):
+        direct_2027[st] = float(np.sum(exc[i]) / N_YEARS_HIST)
+        sq = salt[i] / q_mean[i]
+        dow = (np.arange(n_w) % 7 < 5).astype(float)
+
+        X_na = np.column_stack([np.ones(n_w), sq, sq ** 2, sq ** 3])
+        c_na, *_ = np.linalg.lstsq(X_na, exc[i], rcond=None)
+        naive_hist[i] = np.clip(X_na @ c_na, 0.0, 24.0)
+        naive_2027[st] = float(np.sum(naive_hist[i]) / N_YEARS_HIST)
+
+        X_rg = np.column_stack([np.ones(n_w), sq, sq ** 2, sq ** 3, mw_mean[i], dow])
+        c_rg, *_ = np.linalg.lstsq(X_rg, exc[i], rcond=None)
+        rig_hist[i] = np.clip(X_rg @ c_rg, 0.0, 24.0)
+        rig_2027[st] = float(np.sum(rig_hist[i]) / N_YEARS_HIST)
+
+        X_of = np.column_stack([np.ones(n_w), sq, sq ** 2, mw_ratio[i]])
+        c_of, *_ = np.linalg.lstsq(X_of, exc[i], rcond=None)
+        of_hist[i] = np.clip(X_of @ c_of, 0.0, 24.0)
+        m27 = _s3_peaking_multipliers(S3_SUNK_2027[i], int(S3_NSUNK_2027[i]))
+        r27_wkdy = float(np.max(m27) / np.min(m27))
+        m_wknd = _s3_peaking_multipliers(0.88, 2)
+        r27_wknd = float(np.max(m_wknd) / np.min(m_wknd))
+        r27_vec = np.where(dow > 0.5, r27_wkdy, r27_wknd)
+        X_of27 = np.column_stack([np.ones(n_w), sq, sq ** 2, r27_vec])
+        of_2027[st] = float(np.sum(np.clip(X_of27 @ c_of, 0.0, 24.0)) / N_YEARS_HIST)
+
+        c_hat, b_hat, s_hat = g3["params"][st]
+        tot_ov = 0.0
+        for d in range(n_w):
+            q_min = Q_nat_rec[i, d] + Q_tm_rec[i, d] * (S3_SUNK_2027[i] if d % 7 < 5 else 0.88)
+            z_ov = (c_hat + b_hat * (salt[i, d] / q_min) - COND_LIMIT) / s_hat
+            tot_ov += float(24.0 * ndtr(z_ov))
+        over_2027[st] = tot_ov / N_YEARS_HIST
+
+    obs_pk, obs_fl, g_pk, g_fl, na_pk, na_fl, rg_pk, rg_fl, of_pk, of_fl = ([] for _ in range(10))
+    for i in range(n_st):
+        sq = salt[i] / q_mean[i]
+        q_ratio = np.max(Q_4h[i], axis=1) / np.maximum(np.min(Q_4h[i], axis=1), 0.1)
+        in_band = (sq >= 70.0) & (sq <= 145.0)
+        m_pk = in_band & (q_ratio >= 2.2)
+        m_fl = in_band & (q_ratio <= 1.35)
+        if np.any(m_pk):
+            obs_pk.extend(exc[i, m_pk])
+            g_pk.extend(g3["hist_pred_hrs"][i, m_pk])
+            na_pk.extend(naive_hist[i, m_pk])
+            rg_pk.extend(rig_hist[i, m_pk])
+            of_pk.extend(of_hist[i, m_pk])
+        if np.any(m_fl):
+            obs_fl.extend(exc[i, m_fl])
+            g_fl.extend(g3["hist_pred_hrs"][i, m_fl])
+            na_fl.extend(naive_hist[i, m_fl])
+            rg_fl.extend(rig_hist[i, m_fl])
+            of_fl.extend(of_hist[i, m_fl])
+
+    return {
+        "naive": naive_2027, "direct": direct_2027, "rigorous": rig_2027,
+        "one_fact": of_2027, "over": over_2027,
+        "falsif": {
+            "obs": float(np.mean(obs_pk) - np.mean(obs_fl)),
+            "golden": float(np.mean(g_pk) - np.mean(g_fl)),
+            "naive": float(np.mean(na_pk) - np.mean(na_fl)),
+            "rigorous": float(np.mean(rg_pk) - np.mean(rg_fl)),
+            "one_fact": float(np.mean(of_pk) - np.mean(of_fl)),
+        },
+    }
+
+
+# ===========================================================================
+# FULL EVALUATION
+# ===========================================================================
+
+def evaluate(W, verbose=True):
+    g1 = fit_s1(W, q_quant=0.90, nat_form="power", mm_form=False)
+    g2 = fit_s2(W, variant="base")
+    g3 = fit_s3(W, variant="base")
+
+    r1 = s1_routes(W, g1)
+    r2 = s2_routes(W, g2)
+    r3 = s3_routes(W, g3)
+
+    v1_list = [
+        ("v1_base", g1["pred_2027"]),
+        ("v1_q89", fit_s1(W, q_quant=0.89, nat_form="power", mm_form=False)["pred_2027"]),
+        ("v1_q91", fit_s1(W, q_quant=0.91, nat_form="power", mm_form=False)["pred_2027"]),
+        ("v1_quad_nodecay", fit_s1(W, q_quant=0.90, nat_form="quad", mm_form=False, overwinter=1.0)["pred_2027"]),
+    ]
+    v2_list = [
+        ("v2_base", g2["pred_2027"]),
+        ("v2_unif_r", fit_s2(W, variant="uniform_ratio")["pred_2027"]),
+        ("v2_probit", fit_s2(W, variant="probit_deconv")["pred_2027"]),
+        ("v2_lab_cal", fit_s2(W, variant="lab_calibrated_deconv")["pred_2027"]),
+    ]
+    v3_list = [
+        ("v3_base", g3["pred_2027"]),
+        ("v3_logit", fit_s3(W, variant="logit")["pred_2027"]),
+        ("v3_pool_sig", fit_s3(W, variant="pooled_sig")["pred_2027"]),
+        ("v3_two_stage", fit_s3(W, variant="two_stage_mean")["pred_2027"]),
+    ]
+
+    fam_total = {st: [] for st in STATIONS}
+    fam_s1 = {st: [] for st in STATIONS}
+    fam_s2 = {st: [] for st in STATIONS}
+    fam_s3 = {st: [] for st in STATIONS}
+    for _, d1 in v1_list:
+        for _, d2 in v2_list:
+            for _, d3 in v3_list:
+                for st in STATIONS:
+                    fam_total[st].append(d1[st] + d2[st] + d3[st])
+                    fam_s1[st].append(d1[st])
+                    fam_s2[st].append(d2[st])
+                    fam_s3[st].append(d3[st])
+
+    truth_tot = {st: W["s1"]["truth_2027"][st] + W["s2"]["truth_2027"][st] + W["s3"]["truth_2027"][st] for st in STATIONS}
+    gold_tot = {st: g1["pred_2027"][st] + g2["pred_2027"][st] + g3["pred_2027"][st] for st in STATIONS}
+
+    def comb(m1, m2, m3):
+        return {st: m1[st] + m2[st] + m3[st] for st in STATIONS}
+
+    lat_s1_m = {
+        "S1": r1["naive"], "S2": g1["pred_2027"], "S3": g1["pred_2027"],
+        "S1+S2": r1["naive"], "S1+S3": r1["naive"], "S2+S3": g1["pred_2027"], "S1+S2+S3": r1["naive"],
+    }
+    lat_s2_m = {
+        "S1": g2["pred_2027"], "S2": r2["naive"], "S3": g2["pred_2027"],
+        "S1+S2": r2["naive"], "S1+S3": g2["pred_2027"], "S2+S3": r2["naive"], "S1+S2+S3": r2["naive"],
+    }
+    lat_s3_m = {
+        "S1": g3["pred_2027"], "S2": g3["pred_2027"], "S3": r3["naive"],
+        "S1+S2": g3["pred_2027"], "S1+S3": r3["naive"], "S2+S3": r3["naive"], "S1+S2+S3": r3["naive"],
+    }
+    lattice = {k: comb(lat_s1_m[k], lat_s2_m[k], lat_s3_m[k]) for k in lat_s1_m}
+
+    direct_tot = comb(r1["direct"], r2["direct"], r3["direct"])
+    rig_tot = comb(r1["rigorous"], r2["rigorous"], r3["rigorous"])
+
+    rr_calibrated = comb(r1["rigorous"], r2["calibrated"], r3["rigorous"])
+    rr_cutoff = comb(r1["rigorous"], r2["cutoff"], r3["naive"])
+    rr_cutoff_k2 = comb(r1["one_fact"], r2["cutoff_k2"], r3["naive"])
+    rr_hedge = comb(r1["naive"], r2["naive"], r3["naive"])
+    rr_hedge_50 = {st: 0.5 * gold_tot[st] + 0.5 * rr_hedge[st] for st in STATIONS}
+    rr_generous = comb(r1["over"], r2["over"], r3["over"])
+
+    members = {
+        st: {
+            "lines": [LINE],
+            "truth": truth_tot[st],
+            "golden": gold_tot[st],
+            "family": fam_total[st],
+            "routes": {"direct": direct_tot[st], "rigorous": rig_tot[st]},
+        }
+        for st in STATIONS
+    }
+
+    def make_fig(fid, step, st, g_map, fam_map, lat_map, r_map, cal_map, cut_map, gen_map, hedge_map):
+        g_val = g_map[st]
+        f_vals = fam_map[st]
+        lo = min(min(f_vals), g_val)
+        hi = max(max(f_vals), g_val)
+        w = hi - lo
+        band = [min(lo - 0.25 * w, g_val * 0.97), max(hi + 0.25 * w, g_val * 1.03)]
+        return {
+            "id": fid,
+            "step": step,
+            "golden": g_val,
+            "family": f_vals,
+            "band": band,
+            "lattice": {k: lat_map[k][st] for k in lat_map},
+            "routes": {
+                "rigorous": r_map["rigorous"][st],
+                "calibrated": cal_map[st],
+                "cutoff": cut_map[st],
+                "generous": gen_map[st],
+                "hedge": hedge_map[st],
+            },
+        }
+
+    figures = [
+        make_fig("F1", "R1", "ALP-ALB", g1["pred_2027"], fam_s1, lat_s1_m, r1, r1["rigorous"], r1["rigorous"], r1["over"], r1["naive"]),
+        make_fig("F2", "R1", "ALP-KLO", g1["pred_2027"], fam_s1, lat_s1_m, r1, r1["rigorous"], r1["rigorous"], r1["over"], r1["naive"]),
+        make_fig("F3", "R2", "ALP-BIN", g2["pred_2027"], fam_s2, lat_s2_m, r2, r2["calibrated"], r2["cutoff"], r2["over"], r2["naive"]),
+        make_fig("F4", "R2", "ALP-MAG", g2["pred_2027"], fam_s2, lat_s2_m, r2, r2["calibrated"], r2["cutoff"], r2["over"], r2["naive"]),
+        make_fig("F5", "R3", "ALP-ENG", g3["pred_2027"], fam_s3, lat_s3_m, r3, r3["rigorous"], r3["naive"], r3["over"], r3["naive"]),
+        make_fig("F6", "R3", "ALP-SIM", g3["pred_2027"], fam_s3, lat_s3_m, r3, r3["rigorous"], r3["naive"], r3["over"], r3["naive"]),
+    ]
+
+    of1_mem = comb(r1["one_fact"], g2["pred_2027"], g3["pred_2027"])
+    of2_mem = comb(g1["pred_2027"], r2["one_fact"], g3["pred_2027"])
+    of3_mem = comb(g1["pred_2027"], g2["pred_2027"], r3["one_fact"])
+
+    ov1_mem = comb(r1["over"], g2["pred_2027"], g3["pred_2027"])
+    ov2_mem = comb(g1["pred_2027"], r2["over"], g3["pred_2027"])
+    ov3_mem = comb(g1["pred_2027"], g2["pred_2027"], r3["over"])
 
     stumps = {
-        "S1": {"axis": "what", "opens": "Glasson Outer",
-               "said_out_loud": "the named ships' passage hours are the hours of the discharges the radar caught, and "
-                                "an evening discharge is caught far less often than one made just before a pass",
-               "steps_left": 4, "precedents": ["L97", "L115", "N49"],
-               "sides": {"over": over1},
-               "one_fact_shortcut": {"members": one1, "figures": own("R1", r1="one_fact")}},
-        "S2": {"axis": "who", "opens": "Avon Lane",
-               "said_out_loud": "a genuine slick's own ship is named only part of the time, and the slicks a flight "
-                                "found show how often",
-               "steps_left": 4, "precedents": ["L128", "L86"],
-               "sides": {"over": over2},
-               "one_fact_shortcut": {"members": one2, "figures": own("R2", r2="one_fact")}},
-        "S3": {"axis": "when", "opens": "Dunmore Lane",
-               "said_out_loud": "the traffic is still moving to the new offshore lane",
-               "steps_left": 3, "precedents": ["L98", "L89"],
-               "sides": {"over": over3},
-               "one_fact_shortcut": {"members": one3, "figures": own("R3", r3="one_fact")}},
+        "S1": {
+            "axis": "when",
+            "opens": "ALP-ALB",
+            "said_out_loud": "low-outflow throttled hydropower flushes deposit fine silt on the downstream gravel bed that stays dormant at baseflow and rebounds during later high-flow natural freshets",
+            "steps_left": 4,
+            "precedents": ["L28", "L102", "L103"],
+            "sides": {"over": ov1_mem},
+            "one_fact_shortcut": {
+                "members": of1_mem,
+                "figures": {"F1": r1["one_fact"]["ALP-ALB"], "F2": r1["one_fact"]["ALP-KLO"]},
+            },
+        },
+        "S2": {
+            "axis": "what",
+            "opens": "ALP-BIN",
+            "said_out_loud": "failed wireless optical sub-sondes continue serving their last cached reading through the 48-hour SCADA TTL so rising-limb storm failures mask peaks while falling-limb failures inflate recessions",
+            "steps_left": 4,
+            "precedents": ["L28", "L97", "L120"],
+            "sides": {"over": ov2_mem},
+            "one_fact_shortcut": {
+                "members": of2_mem,
+                "figures": {"F3": r2["one_fact"]["ALP-BIN"], "F4": r2["one_fact"]["ALP-MAG"]},
+            },
+        },
+        "S3": {
+            "axis": "unit",
+            "opens": "ALP-ENG",
+            "said_out_loud": "upstream hydropower peaking swings 4-hour river discharge into deep off-peak Sunk shutoffs that trigger road-salt conductivity exceedances without changing daily mean flow or daily mean conductivity",
+            "steps_left": 4,
+            "precedents": ["L114", "L88", "L127"],
+            "sides": {"over": ov3_mem},
+            "one_fact_shortcut": {
+                "members": of3_mem,
+                "figures": {"F5": r3["one_fact"]["ALP-ENG"], "F6": r3["one_fact"]["ALP-SIM"]},
+            },
+        },
     }
-    spec = {"task": "task33", "rubric": "v6", "call": "lines", "profile": "each", "members": members,
-            "stumps": stumps, "lattice": lattice,
-            "steps": {"R1": {"title": "the share of each sector's discharges the radar reported", "stumps": ["S1"]},
-                      "R2": {"title": "the share of each sector's alerts that were genuine discharges", "stumps": ["S2"]},
-                      "R3": {"title": "each sector's 2027 transits", "stumps": ["S3"]}},
-            "figures": [{a: b for a, b in f.items() if a not in ("kind", "sector")} for f in figures],
-            "falsification": fal, "run_routes": rr}
 
-    F3b = [f["band"] for f in figures if f["id"] == "F3"][0]
-    F4b = [f["band"] for f in figures if f["id"] == "F4"][0]
+    steps = {
+        "R1": {"title": "2027 glacial-silt turbidity exceedance-hours under revised hydropower flushing permits", "stumps": ["S1"], "share": 25.0},
+        "R2": {"title": "2027 true river optical nitrate exceedance-hours net of sub-sonde cache-TTL carryover", "stumps": ["S2"], "share": 25.0},
+        "R3": {"title": "2027 winter road-salt specific-conductance exceedance-hours under Art. 39a hydropeaking permits", "stumps": ["S3"], "share": 25.0},
+    }
 
-    # ---- print what the note copies ---------------------------------------------------------------------------
-    print("discharge clock (share of discharges by hour, UTC): world / golden / caught hours / any hour")
-    for lo in range(0, 24, 3):
-        sl = slice(lo * NSUB, (lo + 3) * NSUB)
-        print("  %02d-%02d h  %.3f  %.3f  %.3f  %.3f" % (lo, lo + 3, B["f_true"][sl].sum() / B["f_true"].sum(),
-              B["f_g"][sl].sum() / B["f_g"].sum(), B["f_d"][sl].sum() / B["f_d"].sum(), 3 / 24.0))
-    print("naming rate of a genuine slick: golden (one likelihood) %.3f with the find chance %.3f; the naming rates "
-          "alone with the found slicks weighted by their tasking %.3f, tasking pooled %.3f, as they come %.3f, "
-          "over-weighted %.3f; world %.2f" % (B["A"]["golden"], B["A"]["find"], B["A"]["tasking"], B["A"]["pooled"],
-                                             B["A"]["rigorous"], B["A"]["over"], A_TRUE))
-    ed, Hg = B["ages_g"]
-    sg = surv_delay(B["gform"], B["laws"][B["gform"]], B["ages_g"])
-    se = surv_delay(B["gform"], B["laws"][B["gform"]])
-    print("age at the first report of the genuine alerts (netted): mean %.2f h, %.0f%% over 8 h; a flown slick alive at "
-          "a 1, 2, 3, 4 h delay, given its age: %s; equilibrium residual life: %s" % (
-              float((Hg * (ed[1:] + ed[:-1]) / 2).sum()), 100 * float(Hg[(ed[:-1] >= 8)].sum()),
-              " ".join("%.3f" % x for x in sg(np.array([1, 2, 3, 4.0]))),
-              " ".join("%.3f" % x for x in se(np.array([1, 2, 3, 4.0])))))
-    print("step 2 family (F3 Avon Lane, F4 Dunmore Lane; naming rate, find chance; tiers):")
-    for tag in ["golden"] + V2:
-        tt = {NAMES[k]: discharges(W, k, R1["golden"][k][1], R1["golden"][k][2], R2[tag][k], R3["golden"][k])
-              for k in KEYS}
-        print("  %-22s F3 %.4f  F4 %.4f  a %.3f  f %.3f  %s" % (tag, R2[tag]["AV"], R2[tag]["DU"], B["J"][tag][1],
-              B["J"][tag][2], " ".join("%.1f" % tt[n] for n in names)))
-    print("step 2 routes outside the family (F3, F4; Avon Lane and Dunmore Lane totals, tiers):")
-    for tag, lab in (("hurried", "every genuine slick named (a = 1)"), ("rigorous", "the found slicks as they come"),
-                     ("over", "over-weighted"), ("flights", "the raw OIL share of flights"),
-                     ("tasking", "naming rates alone, tasking-weighted"), ("pooled", "the same, tasking pooled"),
-                     ("eq_fit", "one likelihood, equilibrium life, f fitted"),
-                     ("eq_090", "one likelihood, equilibrium life, f 0.90"),
-                     ("strat_cond", "flights by named status, age-given life, f fitted"),
-                     ("strat_cond_090", "flights by named status, age-given life, f 0.90"),
-                     ("strat_eq_090", "flights by named status, equilibrium life, f 0.90"),
-                     ("strat_eq_1", "flights by named status, equilibrium life, no find chance"),
-                     ("strat_raw", "flights by named status, raw")):
-        tt = {NAMES[k]: discharges(W, k, R1["golden"][k][1], R1["golden"][k][2], R2[tag][k], R3["golden"][k])
-              for k in KEYS}
-        calls = tuple(int(sum(tt[n] >= x for x in LINES)) for n in names)
-        gcall = tuple(int(sum(golden[n] >= x for x in LINES)) for n in names)
-        print("  %-52s F3 %.4f  F4 %.4f  in bands %s/%s  %s  %s" % (
-            lab, R2[tag]["AV"], R2[tag]["DU"], F3b[0] <= R2[tag]["AV"] <= F3b[1], F4b[0] <= R2[tag]["DU"] <= F4b[1],
-            " ".join("%.1f" % tt[n] for n in names), "same call" if calls == gcall else "call %s" % (calls,)))
-    print("tightness (bootstrap seed %d, %d draws, alerts resampled within sector): route value / sd / sd over value"
-          % (BOOT["seed"], BOOT["draws"]))
-    for rt, v in B["TIGHT"].items():
-        print("  %-11s F3 %.4f / %.4f / %.3f   F4 %.4f / %.4f / %.3f" % ((rt,) + v["AV"] + v["DU"]))
-    print("margins (each sector's golden to its nearest line, against twice each step's family spread on its total):")
-    for k in KEYS:
-        n = NAMES[k]
-        mg = min(abs(golden[n] - x) for x in LINES)
-        sps = []
-        for V, pos in ((V1, 0), (V2, 1), (V3, 2)):
-            vals = []
-            for tag in V:
-                key = ["golden", "golden", "golden"]
-                key[pos] = tag
-                vals.append(tot(*key)[n])
-            sps.append(max(abs(x - golden[n]) for x in vals))
-        print("  %-16s golden %6.1f margin %5.1f | spread step 1 %5.2f step 2 %5.2f step 3 %5.2f | margin over twice "
-              "the largest %.2f" % (n, golden[n], mg, sps[0], sps[1], sps[2], mg / (2 * max(sps))))
-    print("%-16s %6s %6s %6s %6s %6s | %6s %6s %6s %6s %6s | %7s %7s %7s %7s | %6s %6s %6s %6s %6s %6s %6s" % (
-        "sector", "Ctrue", "Cg", "Cunif", "Cdet", "Cover", "Ptrue", "Pg", "Pa1", "Pconf", "Pfl", "Tg", "Thur",
-        "Ttrue", "Tover", "truth", "golden", "S1", "S2", "S3", "reflex", "spread"))
-    for k in KEYS:
-        n = NAMES[k]
-        sp = max(abs(f[n] - golden[n]) for f in fam)
-        print("%-16s %6.3f %6.3f %6.3f %6.3f %6.3f | %6.3f %6.3f %6.3f %6.3f %6.3f | %7.0f %7.0f %7.0f %7.0f | %6.1f "
-              "%6.1f %6.1f %6.1f %6.1f %6.1f %6.1f" % (
-                  n, B["C_true"][k], R1["golden"][k][0], R1["hurried"][k][0], R1["rigorous"][k][0], R1["over"][k][0],
-                  B["P_true"][k], R2["golden"][k], R2["hurried"][k], R2["rigorous"][k], R2["flights"][k],
-                  R3["golden"][k], R3["hurried"][k], B["T_true"][k], R3["over"][k], truth[n], golden[n],
-                  lattice["S1"][n], lattice["S2"][n], lattice["S3"][n], lattice["S1+S2+S3"][n], sp))
-    for nm, d in (("over S1", over1), ("over S2", over2), ("over S3", over3), ("one-fact S1", one1),
-                  ("one-fact S2", one2), ("one-fact S3", one3)):
-        print("%-12s %s" % (nm, ", ".join("%s %.1f" % (n.split()[0], d[n]) for n in names)))
-    print("alerts: %s" % ", ".join("%s %d" % (NAMES[k].split()[0], W[k]["a_t"].size) for k in KEYS))
-    print("flights: %s" % ", ".join("%s %d/%d" % (NAMES[k].split()[0], W[k]["oil"].sum(), W[k]["tasked"].sum())
-                                    for k in KEYS))
-    print("falsification: observed %.2f h; golden %.2f; %s" % (fal["truth"], fal["golden"], ", ".join(
-        "%s %.2f" % kv for kv in fal["rivals"].items())))
-    for f in figures:
-        print("%s %s %-16s golden %.4g band %.4g to %.4g; hurried %.4g; family %.4g to %.4g" % (
-            f["id"], f["step"], f["sector"], f["golden"], f["band"][0], f["band"][1],
-            f["lattice"]["S1" if f["step"] == "R1" else "S2" if f["step"] == "R2" else "S3"],
-            min(f["family"]), max(f["family"])))
+    f1d, f2d, f3d = r1["falsif"], r2["falsif"], r3["falsif"]
+    def f_norm_err(key):
+        e1 = abs(f1d[key] - f1d["obs"]) / max(abs(f1d["obs"]), 1e-6)
+        e2 = abs(f2d[key] - f2d["obs"]) / max(abs(f2d["obs"]), 1e-6)
+        e3 = abs(f3d[key] - f3d["obs"]) / max(abs(f3d["obs"]), 1e-6)
+        return float(math.sqrt((e1 ** 2 + e2 ** 2 + e3 ** 2) / 3.0))
+
+    falsification = {
+        "check": "normalized RMS discrepancy across the three native archive checks: F1 post-flush freshet turbidity gap, F2 stale-cache rising-vs-falling lab split asymmetry, F3 peaking-vs-flat conductivity exceedance gap",
+        "observes_target": False,
+        "truth": 0.0,
+        "golden": f_norm_err("golden"),
+        "rivals": {
+            "naive_reflex": f_norm_err("naive"),
+            "rigorous_standard": f_norm_err("rigorous"),
+        },
+    }
+
+    run_routes = {
+        "calibrated": rr_calibrated,
+        "cutoff": rr_cutoff,
+        "cutoff:stale15_plus_of1": rr_cutoff_k2,
+        "generous": rr_generous,
+        "hedge": rr_hedge,
+        "hedge:halfway": rr_hedge_50,
+    }
+
+    spec = {
+        "task": "task33",
+        "rubric": "v6",
+        "profile": "each",
+        "call": "lines",
+        "members": members,
+        "stumps": stumps,
+        "lattice": lattice,
+        "steps": steps,
+        "figures": figures,
+        "falsification": falsification,
+        "run_routes": run_routes,
+    }
+
+    if verbose:
+        _print_diagnostics(W, g1, g2, g3, r1, r2, r3, fam_total, truth_tot, gold_tot)
+
     return spec
 
 
+def _print_diagnostics(W, g1, g2, g3, r1, r2, r3, fam_total, truth_tot, gold_tot):
+    print(f"world seed {W['seed']} | statutory line {LINE:.1f} exceedance-hours/year")
+    s1, s2, s3 = W["s1"], W["s2"], W["s3"]
+    post14 = np.zeros_like(s1["in_flush"])
+    for fl in s1["flushes"]:
+        i, te = fl["station_idx"], fl["start_day"] + fl["dur"]
+        post14[i, te:min(N_DAYS, te + 14)] = True
+    m_non = ~s1["in_flush"]
+    p14_mean = float(np.mean(s1["exc_hrs"][m_non & post14]))
+    base_mean = float(np.mean(s1["exc_hrs"][m_non & (~post14)]))
+    drop_rates = [float(np.mean(~s2["refresh_ok"][i])) for i in range(len(STATIONS))]
+    l_obs = np.array([lv for _, _, lv in s2["lab_splits"]])
+    x_obs = np.array([s2["X_served"][i, tb] for i, tb, _ in s2["lab_splits"]])
+    r2_s2 = float(np.corrcoef(l_obs, x_obs)[0, 1] ** 2)
+    bias_s2 = float(np.mean(l_obs - x_obs))
+    r2_cm = float(np.mean([np.corrcoef(s3["cond_daily_mean"][i], s3["salt_kg"][i] / s3["Q_daily_mean"][i])[0, 1] ** 2 for i in range(len(STATIONS))]))
+    print("reassuring checks:")
+    print(f"  S1 post-flush days 1..14 mean {p14_mean:.3f} h/d vs non-flush baseline {base_mean:.3f} h/d (flat in calm baseflow)")
+    print(f"  S2 raw stale fraction across 7 stations: min {min(drop_rates):.3f} to max {max(drop_rates):.3f}; unconditional lab vs telemetry R2={r2_s2:.3f}, mean bias={bias_s2:+.3f} mg/L")
+    print(f"  S3 daily flow-weighted mean conductivity vs salt/Q_mean R2={r2_cm:.3f} (peaking-invariant)")
+
+    print("falsification checks (observed / golden / naive / rigorous):")
+    f1, f2, f3 = r1["falsif"], r2["falsif"], r3["falsif"]
+    print(f"  F1 (post-low vs post-high freshet turbidity gap, h/d):  obs {f1['obs']:+.3f} | gold {f1['golden']:+.3f} | naive {f1['naive']:+.3f} | rig {f1['rigorous']:+.3f} | 1-fact {f1['one_fact']:+.3f}")
+    print(f"  F2 (stale rising vs falling lab asymmetry, mg/L):       obs {f2['obs']:+.3f} | gold {f2['golden']:+.3f} | naive {f2['naive']:+.3f} | rig {f2['rigorous']:+.3f}")
+    print(f"  F3 (high-peaking vs flat matched cond gap, h/d):        obs {f3['obs']:+.3f} | gold {f3['golden']:+.3f} | naive {f3['naive']:+.3f} | rig {f3['rigorous']:+.3f} | 1-fact {f3['one_fact']:+.3f}")
+
+    print("per-station 2027 exceedance-hours (truth | golden | S1 / S2 / S3 golden vs naive | margin / spread):")
+    min_ratio = float("inf")
+    for st in STATIONS:
+        g = gold_tot[st]
+        sp = max(abs(v - g) for v in fam_total[st])
+        marg = abs(g - LINE)
+        ratio = marg / max(sp, 1e-9)
+        min_ratio = min(min_ratio, ratio)
+        cls = "FLAG" if g >= LINE else "ROUT"
+        print(
+            f"  {st} ({cls}) truth {truth_tot[st]:5.1f}  gold {g:5.1f} "
+            f"| S1 {g1['pred_2027'][st]:5.1f}/{r1['naive'][st]:5.1f} "
+            f"S2 {g2['pred_2027'][st]:5.1f}/{r2['naive'][st]:5.1f} "
+            f"S3 {g3['pred_2027'][st]:5.1f}/{r3['naive'][st]:5.1f} "
+            f"| margin {marg:5.1f}  spread {sp:4.2f}  ratio {ratio:5.2f}x"
+        )
+    print(f"nearest margin / family-spread ratio across all 7 stations: {min_ratio:.2f}x (target >= 3.00x)")
+
+
+def verify_stability():
+    """Run 5-seed stability check (3306..3310) and 6-case +/-20% forcing perturbation sweep."""
+    global S1_C_RESUSP_TRUE, S2_PULSE_AMP, S3_BETA_SALT
+    print("\n=== MULTI-SEED STABILITY (SEEDS 3306..3310) ===")
+    base_call = None
+    seed_ok = 0
+    for sd in range(SEED, SEED + 5):
+        Ws = world(sd)
+        sp = evaluate(Ws, verbose=False)
+        rows, lv = corelib.check(sp)
+        gcall = corelib._calls(sp, {m: sp["members"][m]["golden"] for m in STATIONS})
+        if base_call is None:
+            base_call = gcall
+        fails = [r[0] for r in rows if r[1] == "FAIL"]
+        min_r = min(
+            abs(sp["members"][m]["golden"] - LINE) / max(max(abs(v - sp["members"][m]["golden"]) for v in sp["members"][m]["family"]), 1e-9)
+            for m in STATIONS
+        )
+        same = (gcall == base_call) and (lv == 5)
+        seed_ok += int(same)
+        print(f"  seed {sd}: level={lv} call={gcall} match={same} min_margin_ratio={min_r:.2f}x fails={fails}")
+
+    print("\n=== FORCING PERTURBATION SWEEP (+/-20% ON EACH STREAM FORCING STRENGTH, SEED 3306) ===")
+    pert_ok = 0
+    orig_s1 = S1_C_RESUSP_TRUE
+    orig_s2 = S2_LIMB_BIAS.copy()
+    orig_s3 = S3_SUNK_2027.copy()
+    cases = [
+        ("S1_c_resusp -20%", "s1", 0.80),
+        ("S1_c_resusp +20%", "s1", 1.20),
+        ("S2_limb_bias -20%", "s2", 0.80),
+        ("S2_limb_bias +20%", "s2", 1.20),
+        ("S3_peaking_amp -20%", "s3", 0.80),
+        ("S3_peaking_amp +20%", "s3", 1.20),
+    ]
+    for label, which, mult in cases:
+        S1_C_RESUSP_TRUE = orig_s1 * (mult if which == "s1" else 1.0)
+        S2_LIMB_BIAS[:] = np.clip(orig_s2 * (mult if which == "s2" else 1.0), -1.0, 1.0)
+        # Scale 2027 peaking deviation from 0.50 baseline by +/-20%
+        S3_SUNK_2027[:] = np.clip(0.50 + (orig_s3 - 0.50) * (mult if which == "s3" else 1.0), 0.14, 0.90)
+        Wp = world(SEED)
+        sp = evaluate(Wp, verbose=False)
+        gcall = corelib._calls(sp, {m: sp["members"][m]["golden"] for m in STATIONS})
+        tcall = corelib._calls(sp, {m: sp["members"][m]["truth"] for m in STATIONS})
+        ok = (gcall == base_call) and (tcall == base_call)
+        pert_ok += int(ok)
+        print(f"  {label:22s}: golden={gcall} truth={tcall} holds={ok}")
+    S1_C_RESUSP_TRUE = orig_s1
+    S2_LIMB_BIAS[:] = orig_s2
+    S3_SUNK_2027[:] = orig_s3
+    print(f"SUMMARY: seeds {seed_ok}/5 level 5 identical call; perturbations {pert_ok}/6 hold call.")
+    return 0 if (seed_ok == 5 and pert_ok == 6) else 1
+
+
+def main():
+    W = world(SEED)
+    spec = evaluate(W, verbose=True)
+    rc = corelib.run(spec)
+    if "--verify-all" in sys.argv and rc == 0:
+        rc = verify_stability()
+    return rc
+
+
 if __name__ == "__main__":
-    sys.exit(corelib.run(main()))
+    sys.exit(main())

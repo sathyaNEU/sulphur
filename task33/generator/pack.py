@@ -1,426 +1,719 @@
-"""The exports in target/ written around core.py's world (world.WORLD()):
+#!/usr/bin/env python3
+"""task33/generator/pack.py: Deterministic Swiss alpine hydro-chemical monitoring pack builder.
 
-  radar_alerts_2021_2026.csv     the radar service's alert deliveries (re-processed deliveries repeat an alert id;
-                                 the 2023 deliveries carry the scene time in UK local time with its offset)
-  radar_scenes_2021_2026.csv     the service's scene catalogue (platforms renamed in March 2024; a few winds missing)
-  ais_matching_runs.csv          the matching desk's run per alert on the scene date and twenty shifted dates
-  ais_monthly_transits.csv       monthly AIS transits per sector and lane code (three receiver-outage months filled
-                                 from the neighbouring station)
-  patrol_sorties.csv             the patrol sorties, one row per sector flown
-  slick_tracking_log.csv         each slick a sortie found and each later look at it within 48 hours
-  verification_flights.csv       the flights sent to alerts and what they found
-  aircraft_maintenance_log.csv, wave_buoy_hourly.csv, airfield_fuel_uplifts.csv
+Calls core.world(3306) without modifying any parameter, equation, threshold, or seed, and writes
+all 17 CSV/XLSX data files (15 core monitoring/permit files + 2 unlabelled Swiss alpine distractors)
+under task33/target/ (or --out dir). All three 2027 permit workbooks pass through
+postprocess.normalize_ooxml(..., excel=True, company=WD.ORG_NAME).
 
-Every row comes from the world's arrays; the texture (ids, coordinates, notes) from seeded draws of its own.
+Strict guarantees:
+  - NO gate_mode column in hydropower_flushing_log_2022_2026.csv
+  - NO limb or protocol column in lab_ic_reference_splits_2022_2026.csv
+  - NO pre-computed Q_4h or Q_turb in powerhouse_dispatch_4h_2022_2026.csv (electrical gen_mw only)
+  - Full 6-decimal precision on continuous telemetry so reader.py -> results.py matches core.py
+  - Authentic Layer 1 mess: pre-2024 Swiss DD.MM.YYYY dates & legacy cantonal station codes,
+    exact duplicate SCADA midnight batch rows (zero payload conflict), superseded DRAFT_2026
+    tabs beside APPROVED_2027, non-constant structured ID steps, non-alphabetical entity registers.
 """
 import csv
 import datetime as dt
 import math
 import os
 import sys
-import zlib
 
 import numpy as np
+import openpyxl
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from openpyxl.utils import get_column_letter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-import core as C  # noqa: E402
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import core  # noqa: E402
 import world as WD  # noqa: E402
 
+if WD.WRITERS_DIR not in sys.path:
+    sys.path.insert(0, WD.WRITERS_DIR)
+import postprocess  # noqa: E402
+
 F = WD.FILES
+# Non-alphabetical cantonal order for reference registers (realism sweep)
+CANTONAL_ORDER = ["ALP-REU", "ALP-ALB", "ALP-KLO", "ALP-ENG", "ALP-BIN", "ALP-SIM", "ALP-MAG"]
 
-def rng(*k):
-    return np.random.default_rng([C.SEED, 7707] + [zlib.crc32(str(x).encode()) for x in k])
+
+def _fmt_date(d, legacy_fmt):
+    return d.strftime("%d.%m.%Y") if legacy_fmt else d.strftime("%Y-%m-%d")
 
 
-def _write(path, header, rows):
-    with open(path, "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f, lineterminator="\r\n")
+def _fmt_ts(d, hour, legacy_fmt):
+    if legacy_fmt:
+        return f"{d.strftime('%d.%m.%Y')} {hour:02d}:00"
+    return f"{d.strftime('%Y-%m-%d')} {hour:02d}:00:00"
+
+
+def _code_for(st, legacy_code):
+    return WD.STATION_META[st]["legacy_code"] if legacy_code else st
+
+
+def _write_csv(path, header, rows):
+    with open(path, "w", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh)
         w.writerow(header)
         w.writerows(rows)
 
 
-def _local(t):
-    from zoneinfo import ZoneInfo
-    return t.astimezone(ZoneInfo("Europe/London"))
+def _style_sheet(ws, headers, rows, widths, num_fmts=None, start_row=1):
+    num_fmts = num_fmts or {}
+    navy = PatternFill("solid", fgColor="1B365D")
+    zebra = PatternFill("solid", fgColor="F5F8FB")
+    f_hdr = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
+    f_body = Font(name="Calibri", size=10, color="111827")
+    thin = Side(style="thin", color="CBD5E1")
+    bdr = Border(left=thin, right=thin, top=thin, bottom=thin)
 
+    for ci, h in enumerate(headers, start=1):
+        c = ws.cell(start_row, ci, h)
+        c.font = f_hdr
+        c.fill = navy
+        c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+        c.border = bdr
+    ws.row_dimensions[start_row].height = 24
 
-def iso_z(t):
-    return t.strftime("%Y-%m-%dT%H:%MZ")
-
-
-def iso_local(t):
-    lt = _local(t)
-    off = lt.utcoffset()
-    return lt.strftime("%Y-%m-%dT%H:%M") + ("+01:00" if off.total_seconds() == 3600 else "+00:00")
-
-
-# sector boxes (lat, lon of the south-west corner; height and width in degrees)
-BOX = {"AV": (54.92, -1.12, 0.22, 0.38), "BR": (55.18, -0.62, 0.30, 0.46), "CA": (54.70, -1.18, 0.16, 0.28),
-       "DU": (54.88, -0.74, 0.20, 0.40), "EL": (55.42, -0.24, 0.34, 0.52), "FE": (54.58, -0.66, 0.18, 0.34),
-       "GL": (55.62, 0.18, 0.36, 0.60)}
-
-
-def scene_table():
-    """Per sector: scene ids, UTC times (minute), satellite, wind (m/s, one decimal or blank), usable flag."""
-    W, _ = WD.WORLD()
-    out = {}
-    for k in WD.KEYS:
-        w = W[k]
-        r = rng("scenes", k)
-        aoi = WD.SECTORS[k][1]
-        ids, times, sats, winds, use = [], [], [], [], []
-        for j, h in enumerate(w["sc"]):
-            t = WD.when(h)
-            kd = int(w["kind"][j])
-            if kd in (0, 1):
-                sat = WD.SAT_FIXED[kd][int(t >= WD.RENAME)]
+    for idx, row in enumerate(rows):
+        ri = start_row + 1 + idx
+        fill = zebra if idx % 2 == 1 else None
+        for ci, val in enumerate(row, start=1):
+            c = ws.cell(ri, ci, val)
+            c.font = f_body
+            if fill:
+                c.fill = fill
+            c.border = bdr
+            if ci in num_fmts:
+                c.number_format = num_fmts[ci]
+                c.alignment = Alignment(horizontal="right", vertical="center")
             else:
-                sat = WD.SAT_COMM[int(r.random() < 0.4)]
-            sid = "%s_%s_%s" % (sat.replace("-", ""), t.strftime("%Y%m%dT%H%M"), aoi[-3:])
-            wv = "" if r.random() < 0.0105 else "%.1f" % w["wind"][j]
-            ids.append(sid)
-            times.append(t)
-            sats.append(sat)
-            winds.append(wv)
-            use.append("Y" if w["ok"][j] else "N")
-        assert len(set(ids)) == len(ids)
-        out[k] = dict(ids=ids, times=times, sats=sats, winds=winds, use=use)
-    return out
+                c.alignment = Alignment(horizontal="left", vertical="center")
+
+    for ci, w in enumerate(widths, start=1):
+        ws.column_dimensions[get_column_letter(ci)].width = w
+    ws.freeze_panes = f"A{start_row + 1}"
 
 
-def radar_scenes(path, S):
+def _add_cover_sheet(wb, doc_code, title_line, approval_note, owner_key, reviewer_key):
+    ws = wb.active
+    ws.title = "Cover_Notice"
+    f_title = Font(name="Calibri", size=13, bold=True, color="1B365D")
+    f_lbl = Font(name="Calibri", size=10, bold=True, color="1B365D")
+    f_val = Font(name="Calibri", size=10, color="111827")
+    ws["A1"] = title_line
+    ws["A1"].font = f_title
+    rows = [
+        ("Document Reference", doc_code),
+        ("Issuing Body", WD.ORG_NAME),
+        ("Statutory Filing Authority", WD.INSPECTORATE_NAME),
+        ("Governing Standard", WD.STANDARD_CODE),
+        ("Effective Permit Tab", "APPROVED_2027 (signed 18 December 2026)"),
+        ("Superseded Tab", "DRAFT_2026 (working schedule dated 14 September 2026, retained for audit trail only)"),
+        ("Prepared By", f"{WD.PERSONAS[owner_key][0]}, {WD.PERSONAS[owner_key][1]}"),
+        ("Reviewed By", f"{WD.PERSONAS[reviewer_key][0]}, {WD.PERSONAS[reviewer_key][1]}"),
+        ("Filing Basis", approval_note),
+    ]
+    for r_idx, (k, v) in enumerate(rows, start=3):
+        c1 = ws.cell(r_idx, 1, k)
+        c2 = ws.cell(r_idx, 2, v)
+        c1.font = f_lbl
+        c2.font = f_val
+        c2.alignment = Alignment(horizontal="left", vertical="center", wrap_text=True)
+    ws.column_dimensions["A"].width = 28
+    ws.column_dimensions["B"].width = 88
+
+
+def _write_crosswalk_and_registers(out_dir):
+    # 1. station_code_crosswalk.csv
     rows = []
-    for k in WD.KEYS:
-        s = S[k]
-        for j in range(len(s["ids"])):
-            mode = "WSM" if s["sats"][j].startswith(("NS", "NSR")) else "SCN-W"
-            rows.append((s["ids"][j], WD.SECTORS[k][1], iso_z(s["times"][j]), s["sats"][j], mode, s["winds"][j],
-                         s["use"][j]))
-    rows.sort(key=lambda x: (x[2], x[1]))
-    _write(path, ["scene_id", "aoi", "acquired_utc", "satellite", "beam_mode", "wind_speed_ms", "usable_for_oil"],
-           rows)
-    return len(rows)
+    for st in CANTONAL_ORDER:
+        m = WD.STATION_META[st]
+        rows.append([
+            st, m["name"], m["canton_code"], m["canton_name"],
+            m["legacy_code"], m["scada_hub_id"], m["elevation_m"], f"{m['catchment_area_km2']:.1f}",
+        ])
+    _write_csv(
+        os.path.join(out_dir, F["crosswalk_csv"]),
+        ["station_id", "station_name", "canton_code", "canton_name",
+         "legacy_cantonal_code", "scada_hub_id", "elevation_m", "catchment_area_km2"],
+        rows,
+    )
+
+    # 2. reservoir_catchment_map.csv
+    res_rows = []
+    for st in CANTONAL_ORDER:
+        m = WD.STATION_META[st]
+        for rid, rname, vol, elev, holder in m["reservoirs"]:
+            res_rows.append([rid, st, rname, m["canton_code"], f"{vol:.1f}", elev, holder])
+    _write_csv(
+        os.path.join(out_dir, F["reservoir_csv"]),
+        ["reservoir_id", "station_id", "reservoir_name", "canton_code",
+         "storage_mcm", "crest_elev_m", "concession_holder"],
+        res_rows,
+    )
+
+    # 3. subsonde_hydro_weights.csv
+    w_rows = []
+    comm_years = [2019, 2019, 2020, 2020, 2021, 2021]
+    for st in CANTONAL_ORDER:
+        i = WD.STATIONS.index(st)
+        sondes = WD.STATION_META[st]["sondes"]
+        for k in range(6):
+            w_rows.append([
+                st, f"S{k + 1}", sondes[k],
+                f"{core.S2_WEIGHTS[i, k]:.4f}", f"{core.S2_SONDE_RATIO[i, k]:.4f}",
+                comm_years[k] + (i % 2),
+            ])
+    _write_csv(
+        os.path.join(out_dir, F["weights_csv"]),
+        ["station_id", "sonde_id", "tributary_reach", "flow_weight",
+         "relative_conc_ratio", "commissioned_year"],
+        w_rows,
+    )
+
+    # 4. powerhouse_catchment_register.csv
+    ph_rows = []
+    for st in CANTONAL_ORDER:
+        i = WD.STATIONS.index(st)
+        for p_idx, (ph_id, pname, ttype, mw_cap, op_name) in enumerate(WD.STATION_META[st]["powerhouses"]):
+            ph_rows.append([
+                ph_id, st, pname, ttype,
+                f"{core.S3_PH_HEAD[i, p_idx]:.1f}", f"{core.S3_PH_ETA[i, p_idx]:.4f}",
+                f"{mw_cap:.1f}", op_name,
+            ])
+    _write_csv(
+        os.path.join(out_dir, F["powerhouse_csv"]),
+        ["powerhouse_id", "station_id", "plant_name", "turbine_type",
+         "rated_head_m", "rated_efficiency", "installed_mw", "operator_name"],
+        ph_rows,
+    )
 
 
-def alert_table(S):
-    """Per sector: one record per alert (the world's order), with its id and texture."""
-    W, _ = WD.WORLD()
-    out = {}
-    for k in WD.KEYS:
-        w = W[k]
-        r = rng("alerts", k)
-        sc = w["sc"]
-        idx = np.searchsorted(sc, w["a_t"])
-        assert np.all(sc[idx] == w["a_t"])
-        lat0, lon0, dlat, dlon = BOX[k]
-        per_scene = {}
-        recs = []
-        for i, j in enumerate(idx):
-            n = per_scene.get(j, 0) + 1
-            per_scene[j] = n
-            sid = S[k]["ids"][j]
-            area = float(np.exp(r.normal(0.9, 0.85)))
-            recs.append(dict(i=i, j=int(j), alert_id="%s-F%02d" % (sid, n), scene_id=sid, t=S[k]["times"][j],
-                             lat=lat0 + dlat * r.random(), lon=lon0 + dlon * r.random(), area=area,
-                             conf="A" if r.random() < 0.70 else "B"))
-        out[k] = recs
-    return out
+def _write_stream1_files(out_dir, W, prng, hist_dates):
+    s1 = W["s1"]
+    Q = s1["Q"]
+    exc = s1["exc_hrs"]
+    flushes = s1["flushes"]
+
+    # 5. turbidity_daily_2022_2026.csv
+    t_rows = []
+    tid = 10412
+    dup_count = 0
+    for i, st in enumerate(WD.STATIONS):
+        for t, d in enumerate(hist_dates):
+            tid += int(prng.integers(2, 11))
+            leg = d.year < 2024
+            eh = float(exc[i, t])
+            mean_ntu = max(2.1, 11.4 + 4.35 * eh + float(prng.normal(0.0, 2.4)))
+            status = "CALIB_CHK" if prng.random() < 0.014 else "OK"
+            row = [
+                f"TRB-{tid:06d}", _code_for(st, leg), _fmt_date(d, leg),
+                f"{eh:.6f}", f"{mean_ntu:.2f}", status,
+            ]
+            t_rows.append(row)
+            if prng.random() < 0.012:
+                t_rows.append(list(row))
+                dup_count += 1
+    _write_csv(
+        os.path.join(out_dir, F["turbidity_csv"]),
+        ["record_id", "station_code", "obs_date", "turbidity_exc_hours",
+         "mean_ntu_daily", "sensor_status"],
+        t_rows,
+    )
+
+    # 6. alpine_hydrology_daily_2022_2026.csv
+    h_rows = []
+    hid = 21805
+    doy_arr = np.tile(np.arange(WD.DAYS_PER_YEAR), WD.N_YEARS_HIST)
+    for i, st in enumerate(WD.STATIONS):
+        temp_ar = 0.0
+        for t, d in enumerate(hist_dates):
+            hid += int(prng.integers(3, 12))
+            leg = d.year < 2024
+            temp_ar = 0.72 * temp_ar + float(prng.normal(0.0, 0.45))
+            w_temp = float(np.clip(5.6 + 4.1 * math.sin(2.0 * math.pi * (doy_arr[t] - 110.0) / 365.0) + temp_ar, 0.6, 15.8))
+            g_qual = "VERIFIED" if prng.random() > 0.018 else "PROVISIONAL"
+            row = [
+                f"HYD-{hid:06d}", _code_for(st, leg), _fmt_date(d, leg),
+                f"{float(Q[i, t]):.6f}", f"{w_temp:.2f}", g_qual,
+            ]
+            h_rows.append(row)
+            if prng.random() < 0.011:
+                h_rows.append(list(row))
+    _write_csv(
+        os.path.join(out_dir, F["hydrology_csv"]),
+        ["hydro_rec_id", "station_code", "obs_date", "discharge_m3s",
+         "water_temperature_c", "gauge_quality"],
+        h_rows,
+    )
+
+    # 7. hydropower_flushing_log_2022_2026.csv (STRICTLY NO gate_mode column!)
+    fl_rows = []
+    fid = 3104
+    op_map = {st: WD.STATION_META[st]["reservoirs"][0][4] for st in WD.STATIONS}
+    for fl in sorted(flushes, key=lambda x: (x["start_day"], x["station"])):
+        fid += int(prng.integers(3, 14))
+        st = fl["station"]
+        d0 = hist_dates[fl["start_day"]]
+        d1 = hist_dates[fl["start_day"] + fl["dur"] - 1]
+        leg = d0.year < 2024
+        gate_h = float(np.clip(prng.normal(41.5, 4.2), 32.0, 47.6))
+        row = [
+            f"FLC-{d0.year}-{fid:04d}", fl["reservoir_id"], _code_for(st, leg),
+            _fmt_date(d0, leg), _fmt_date(d1, leg), f"{gate_h:.1f}",
+            f"{float(fl['mass']):.4f}", f"{float(fl['q_flush']):.4f}", op_map[st],
+        ]
+        fl_rows.append(row)
+        if prng.random() < 0.022:
+            fl_rows.append(list(row))
+    _write_csv(
+        os.path.join(out_dir, F["flushing_csv"]),
+        ["campaign_id", "reservoir_id", "station_code", "start_date", "end_date",
+         "active_gate_hours", "sediment_mass_tonnes", "flush_outflow_m3s", "concession_holder"],
+        fl_rows,
+    )
+
+    # 8. concession_flushing_plan_2027.xlsx (APPROVED_2027 + superseded DRAFT_2026)
+    wb = openpyxl.Workbook()
+    _add_cover_sheet(
+        wb,
+        "AHMI-CON-2027-01",
+        "Cantonal Hydropower Reservoir Sediment-Flushing Concession Schedule (Calendar 2027)",
+        "Approved calendar-2027 flushing campaigns, planned sediment volumes, and permitted flushing outflows per station.",
+        "hydro_lead",
+        "director",
+    )
+    ws_app = wb.create_sheet("APPROVED_2027")
+    app_rows = []
+    for st in CANTONAL_ORDER:
+        res_ids = [r[0] for r in WD.STATION_META[st]["reservoirs"]]
+        for c_idx, (d0, dur, mass, qf) in enumerate(s1["plan_2027"][st], start=1):
+            sd = WD.doy_to_2027_date(d0)
+            ed = WD.doy_to_2027_date(d0 + dur - 1)
+            app_rows.append([
+                "APPROVED_2027", "2026-12-18", st, res_ids[(c_idx - 1) % 2], c_idx,
+                sd.isoformat(), ed.isoformat(), int(dur), round(float(mass), 1), round(float(qf), 2),
+                f"CON-{WD.STATION_META[st]['canton_code']}-2027-{c_idx:02d}",
+            ])
+    _style_sheet(
+        ws_app,
+        ["permit_version", "approval_date", "station_id", "reservoir_id", "campaign_seq",
+         "start_date", "end_date", "duration_days", "planned_sediment_tonnes",
+         "permitted_outflow_m3s", "cantonal_permit_ref"],
+        app_rows,
+        [15, 13, 11, 14, 13, 12, 12, 13, 21, 20, 20],
+        num_fmts={5: "0", 8: "0", 9: "#,##0.0", 10: "0.00"},
+    )
+
+    ws_dr = wb.create_sheet("DRAFT_2026")
+    draft_qf = {
+        "ALP-ALB": 42.0, "ALP-BIN": 28.0, "ALP-ENG": 28.5, "ALP-KLO": 13.5,
+        "ALP-MAG": 29.0, "ALP-REU": 26.0, "ALP-SIM": 27.5,
+    }
+    draft_rows = []
+    for st in CANTONAL_ORDER:
+        res_ids = [r[0] for r in WD.STATION_META[st]["reservoirs"]]
+        for c_idx, (d0, dur, mass, _qf) in enumerate(s1["plan_2027"][st][:4], start=1):
+            sd = WD.doy_to_2027_date(d0)
+            ed = WD.doy_to_2027_date(d0 + dur - 1)
+            draft_rows.append([
+                "DRAFT_2026", "2026-09-14", st, res_ids[(c_idx - 1) % 2], c_idx,
+                sd.isoformat(), ed.isoformat(), int(dur), round(float(mass) * 0.92, 1), draft_qf[st],
+                "SUPERSEDED_WORKING_DRAFT",
+            ])
+    _style_sheet(
+        ws_dr,
+        ["permit_version", "draft_date", "station_id", "reservoir_id", "campaign_seq",
+         "start_date", "end_date", "duration_days", "planned_sediment_tonnes",
+         "permitted_outflow_m3s", "status_code"],
+        draft_rows,
+        [15, 13, 11, 14, 13, 12, 12, 13, 21, 20, 24],
+        num_fmts={5: "0", 8: "0", 9: "#,##0.0", 10: "0.00"},
+    )
+
+    out_xlsx = os.path.join(out_dir, F["flush_plan_xlsx"])
+    wb.save(out_xlsx)
+    c_dt, m_dt = WD.TARGET_STAMPS[F["flush_plan_xlsx"]]
+    postprocess.normalize_ooxml(
+        out_xlsx,
+        creator=WD.PERSONAS["hydro_lead"][0],
+        last_by=WD.PERSONAS["director"][0],
+        created=WD.iso_z(c_dt),
+        modified=WD.iso_z(m_dt),
+        title="AHMI 2027 Hydropower Reservoir Flushing Concession Plan",
+        excel=True,
+        company=WD.ORG_NAME,
+    )
+    return {"turbidity_rows": len(t_rows), "flushing_rows": len(fl_rows), "hydrology_rows": len(h_rows)}
 
 
-def radar_alerts(path, A):
-    r = rng("deliveries")
-    rows = []
-    for k in WD.KEYS:
-        for a in A[k]:
-            t = a["t"]
-            iso = iso_local(t) if t.year == 2023 else iso_z(t)
-            dlv = t + dt.timedelta(hours=float(r.uniform(0.6, 2.4)))
-            row = ["NSD-%s" % dlv.strftime("%y%m%d-%H%M"), a["alert_id"], WD.SECTORS[k][1], a["scene_id"], iso,
-                   "%.4f" % a["lat"], "%.4f" % a["lon"], "%.2f" % a["area"], a["conf"]]
-            rows.append((t, row))
-            if r.random() < 0.021:      # re-processed and delivered again, the area re-measured
-                t2 = t + dt.timedelta(days=float(r.uniform(9, 70)))
-                again = list(row)
-                again[0] = "NSD-RP-%s" % t2.strftime("%y%m%d")
-                again[7] = "%.2f" % (a["area"] * float(r.uniform(0.9, 1.1)))
-                rows.append((t2, again))
-    rows.sort(key=lambda x: (x[0], x[1][1]))
-    _write(path, ["delivery", "alert_id", "aoi", "scene_id", "scene_time", "centre_lat", "centre_lon", "area_km2",
-                  "confidence"], [x[1] for x in rows])
-    return len(rows)
+def _write_stream2_files(out_dir, W, prng, hist_dates):
+    s2 = W["s2"]
+    X = s2["X_served"]
+    ok = s2["refresh_ok"]
+    ft = s2["fail_tick"]
+    lab_splits = s2["lab_splits"]
+    n_blk = X.shape[1]
+    hours_6h = [0, 6, 12, 18]
+
+    # 9. nitrate_catchment_6h_2022_2026.csv (LARGE MESSY CSV #1: 51,100+ rows)
+    n_rows = []
+    nid = 40012
+    for i, st in enumerate(WD.STATIONS):
+        hub = WD.STATION_META[st]["scada_hub_id"]
+        for tb in range(n_blk):
+            nid += int(prng.integers(2, 9))
+            d = hist_dates[tb // 4]
+            hr = hours_6h[tb % 4]
+            leg = d.year < 2024
+            row = [
+                f"NO3-{nid:07d}", _code_for(st, leg), _fmt_ts(d, hr, leg),
+                f"{float(X[i, tb]):.6f}", hub,
+            ]
+            n_rows.append(row)
+            if prng.random() < 0.012:
+                n_rows.append(list(row))
+    _write_csv(
+        os.path.join(out_dir, F["nitrate_csv"]),
+        ["obs_id", "station_code", "block_timestamp", "composite_no3_mg_l", "scada_concentrator_id"],
+        n_rows,
+    )
+
+    # 10. subsonde_refresh_events_2022_2026.csv (REFRESH_FAIL onset & REFRESH_OK recovery events)
+    ev_records = []
+    for i, st in enumerate(WD.STATIONS):
+        for k in range(6):
+            sonde = f"S{k + 1}"
+            chan = f"LoRa-CH{(i * 2 + k) % 8 + 1}"
+            for tb in range(n_blk):
+                if ft[i, k, tb]:
+                    # Failure onset at tb
+                    ev_records.append((tb, st, sonde, "REFRESH_FAIL", chan))
+                    # Find exact recovery block where ok becomes True again
+                    t_rec = tb + 1
+                    while t_rec < n_blk and not ok[i, k, t_rec]:
+                        t_rec += 1
+                    if t_rec < n_blk:
+                        ev_records.append((t_rec, st, sonde, "REFRESH_OK", chan))
+    ev_records.sort(key=lambda x: (x[0], x[1], x[2], x[3]))
+    ev_rows = []
+    eid = 80511
+    for tb, st, sonde, status, chan in ev_records:
+        eid += int(prng.integers(3, 15))
+        d = hist_dates[tb // 4]
+        hr = hours_6h[tb % 4]
+        leg = d.year < 2024
+        row = [
+            f"SRF-{eid:06d}", _code_for(st, leg), sonde,
+            _fmt_ts(d, hr, leg), status, chan,
+        ]
+        ev_rows.append(row)
+        if prng.random() < 0.013:
+            ev_rows.append(list(row))
+    _write_csv(
+        os.path.join(out_dir, F["refresh_csv"]),
+        ["event_id", "station_code", "sonde_id", "event_timestamp", "event_status", "radio_channel"],
+        ev_rows,
+    )
+
+    # 11. lab_ic_reference_splits_2022_2026.csv (STRICTLY NO limb or protocol column!)
+    lab_rows = []
+    lid = 5109
+    lab_ids = ["SAS-IC-ZH01", "SAS-IC-BE02", "SAS-IC-BS03"]
+    for i, tb, lv in sorted(lab_splits, key=lambda x: (x[1], x[0])):
+        lid += int(prng.integers(2, 13))
+        st = WD.STATIONS[i]
+        d = hist_dates[tb // 4]
+        hr = hours_6h[tb % 4]
+        leg = d.year < 2024
+        lab_rows.append([
+            f"IC-{d.year}-{lid:05d}", _code_for(st, leg), _fmt_ts(d, hr, leg),
+            f"{float(lv):.6f}", "ISO-10304-1", lab_ids[i % len(lab_ids)],
+        ])
+    _write_csv(
+        os.path.join(out_dir, F["lab_csv"]),
+        ["lab_sample_id", "station_code", "sample_timestamp", "lab_no3_n_mg_l",
+         "ic_method_code", "accred_lab_id"],
+        lab_rows,
+    )
+
+    # 12. nitrate_basin_plan_2027.xlsx (APPROVED_2027 + superseded DRAFT_2026)
+    wb = openpyxl.Workbook()
+    _add_cover_sheet(
+        wb,
+        "AHMI-NIT-2027-02",
+        "Cantonal Agricultural Catchment Nitrogen Load Index Schedule (Calendar 2027)",
+        "Approved calendar-2027 catchment dissolved-nitrate load indices relative to the 2022-2026 baseline archive.",
+        "chem_lead",
+        "stats_head",
+    )
+    ws_app = wb.create_sheet("APPROVED_2027")
+    app_rows = []
+    for st in CANTONAL_ORDER:
+        i = WD.STATIONS.index(st)
+        app_rows.append([
+            "APPROVED_2027", "2026-12-18", st, WD.STATION_META[st]["canton_code"],
+            round(float(core.S2_LOAD_2027[i]), 4), WD.NO3_LIMIT,
+            f"AGR-{WD.STATION_META[st]['canton_code']}-2027",
+        ])
+    _style_sheet(
+        ws_app,
+        ["permit_version", "approval_date", "station_id", "canton_code",
+         "n_load_index_2027", "statutory_limit_mg_l", "cantonal_agri_order_ref"],
+        app_rows,
+        [15, 13, 11, 12, 18, 19, 22],
+        num_fmts={5: "0.0000", 6: "0.0"},
+    )
+
+    ws_dr = wb.create_sheet("DRAFT_2026")
+    draft_load = {
+        "ALP-ALB": 1.00, "ALP-BIN": 0.96, "ALP-ENG": 1.00, "ALP-KLO": 1.04,
+        "ALP-MAG": 1.06, "ALP-REU": 1.00, "ALP-SIM": 1.02,
+    }
+    dr_rows = []
+    for st in CANTONAL_ORDER:
+        dr_rows.append([
+            "DRAFT_2026", "2026-09-14", st, WD.STATION_META[st]["canton_code"],
+            draft_load[st], WD.NO3_LIMIT, "SUPERSEDED_WORKING_DRAFT",
+        ])
+    _style_sheet(
+        ws_dr,
+        ["permit_version", "draft_date", "station_id", "canton_code",
+         "n_load_index_2027", "statutory_limit_mg_l", "status_code"],
+        dr_rows,
+        [15, 13, 11, 12, 18, 19, 24],
+        num_fmts={5: "0.0000", 6: "0.0"},
+    )
+
+    out_xlsx = os.path.join(out_dir, F["nitrate_plan_xlsx"])
+    wb.save(out_xlsx)
+    c_dt, m_dt = WD.TARGET_STAMPS[F["nitrate_plan_xlsx"]]
+    postprocess.normalize_ooxml(
+        out_xlsx,
+        creator=WD.PERSONAS["chem_lead"][0],
+        last_by=WD.PERSONAS["stats_head"][0],
+        created=WD.iso_z(c_dt),
+        modified=WD.iso_z(m_dt),
+        title="AHMI 2027 Catchment Nitrate Basin Load Plan",
+        excel=True,
+        company=WD.ORG_NAME,
+    )
+    return {"nitrate_rows": len(n_rows), "refresh_rows": len(ev_rows), "lab_rows": len(lab_rows)}
 
 
-def _mmsi_pool():
-    r = rng("mmsi")
-    mids = [232, 235, 219, 244, 245, 257, 258, 211, 636, 538, 255, 209, 229, 249, 477, 563, 351, 305]
-    p = np.array([16, 9, 7, 10, 6, 8, 6, 7, 9, 8, 4, 3, 4, 3, 2, 2, 2, 3], float)
-    p /= p.sum()
-    pool = set()
-    while len(pool) < 3400:
-        mid = mids[r.choice(len(mids), p=p)]
-        pool.add(mid * 1000000 + int(r.integers(0, 1000000)))
-    return sorted(pool)
+def _write_stream3_files(out_dir, W, prng, w_dates, w_seasons, w_perm):
+    s3 = W["s3"]
+    Q_dm = s3["Q_daily_mean"]
+    salt = s3["salt_kg"]
+    c_dm = s3["cond_daily_mean"]
+    c_eh = s3["cond_exc_hrs"]
+    gen_mw = s3["gen_mw"]
+    hours_4h = [0, 4, 8, 12, 16, 20]
+
+    # 13. conductivity_daily_2022_2026.csv (6,300 unique rows + ~80 exact duplicates)
+    c_rows = []
+    cid = 60215
+    for i, st in enumerate(WD.STATIONS):
+        for j, (d, seas) in enumerate(zip(w_dates, w_seasons)):
+            core_d = int(w_perm[j])
+            cid += int(prng.integers(2, 11))
+            leg = d.year < 2024
+            row = [
+                f"CND-{cid:06d}", _code_for(st, leg), seas, _fmt_date(d, leg),
+                f"{float(Q_dm[i, core_d]):.6f}", f"{float(salt[i, core_d]):.6f}",
+                f"{float(c_dm[i, core_d]):.6f}", f"{float(c_eh[i, core_d]):.1f}",
+            ]
+            c_rows.append(row)
+            if prng.random() < 0.012:
+                c_rows.append(list(row))
+    _write_csv(
+        os.path.join(out_dir, F["cond_csv"]),
+        ["cond_rec_id", "station_code", "winter_season", "obs_date",
+         "q_daily_mean_m3s", "road_salt_load_kg", "cond_daily_mean_us_cm", "cond_exc_hours"],
+        c_rows,
+    )
+
+    # 14. powerhouse_dispatch_4h_2022_2026.csv (LARGE MESSY CSV #2: 75,600+ rows; electrical gen_mw ONLY!)
+    p_rows = []
+    pid = 100401
+    for i, st in enumerate(WD.STATIONS):
+        ph_ids = [ph[0] for ph in WD.STATION_META[st]["powerhouses"]]
+        for j, (d, seas) in enumerate(zip(w_dates, w_seasons)):
+            core_d = int(w_perm[j])
+            leg = d.year < 2024
+            sc = _code_for(st, leg)
+            for p_idx in range(2):
+                ph_id = ph_ids[p_idx]
+                for b_idx, hr in enumerate(hours_4h):
+                    pid += int(prng.integers(2, 8))
+                    row = [
+                        f"DSP-{pid:07d}", ph_id, sc, seas,
+                        _fmt_ts(d, hr, leg), f"{float(gen_mw[i, p_idx, core_d, b_idx]):.6f}",
+                    ]
+                    p_rows.append(row)
+                    if prng.random() < 0.012:
+                        p_rows.append(list(row))
+    _write_csv(
+        os.path.join(out_dir, F["dispatch_csv"]),
+        ["dispatch_id", "powerhouse_id", "station_code", "winter_season",
+         "block_start_ts", "gen_mw"],
+        p_rows,
+    )
+
+    # 15. gschg_hydropeaking_plan_2027.xlsx (APPROVED_2027 + superseded DRAFT_2026)
+    wb = openpyxl.Workbook()
+    _add_cover_sheet(
+        wb,
+        "AHMI-GSC-2027-03",
+        "Federal Water Protection Act Art. 39a GSchG Winter Hydropeaking Operating Permits (Calendar 2027)",
+        "Approved calendar-2027 weekday and weekend 4-hour turbine operating profiles per alpine catchment "
+        "(sunk flow ratio is the off-peak fraction of daily mean turbine discharge, conserving daily natural baseflow).",
+        "grid_eng",
+        "hydro_lead",
+    )
+    ws_app = wb.create_sheet("APPROVED_2027")
+    app_rows = []
+    for st in CANTONAL_ORDER:
+        i = WD.STATIONS.index(st)
+        ns = int(core.S3_NSUNK_2027[i])
+        idx_str = "0,1,5" if ns == 3 else "0,5"
+        app_rows.append([
+            "APPROVED_2027", "2026-12-18", st, WD.STATION_META[st]["canton_code"],
+            round(float(core.S3_SUNK_2027[i]), 4), ns, idx_str,
+            0.8800, 2, "0,5", WD.COND_LIMIT,
+            f"GSCHG-39A-{WD.STATION_META[st]['canton_code']}-2027",
+        ])
+    _style_sheet(
+        ws_app,
+        ["permit_version", "approval_date", "station_id", "canton_code",
+         "weekday_sunk_flow_ratio", "weekday_sunk_blocks_4h", "weekday_sunk_block_indices",
+         "weekend_sunk_flow_ratio", "weekend_sunk_blocks_4h", "weekend_sunk_block_indices",
+         "statutory_limit_us_cm", "gschg_art39a_order_ref"],
+        app_rows,
+        [15, 13, 11, 12, 22, 21, 24, 22, 21, 24, 19, 24],
+        num_fmts={5: "0.0000", 6: "0", 8: "0.0000", 9: "0", 11: "0.0"},
+    )
+
+    ws_dr = wb.create_sheet("DRAFT_2026")
+    dr_rows = []
+    for st in CANTONAL_ORDER:
+        i = WD.STATIONS.index(st)
+        ns_h = int(core.S3_NSUNK_HIST[i])
+        idx_h = "0,1,5" if ns_h == 3 else "0,5"
+        dr_rows.append([
+            "DRAFT_2026", "2026-09-14", st, WD.STATION_META[st]["canton_code"],
+            round(float(core.S3_SUNK_HIST[i]), 4), ns_h, idx_h,
+            0.8800, 2, "0,5", WD.COND_LIMIT, "SUPERSEDED_WORKING_DRAFT",
+        ])
+    _style_sheet(
+        ws_dr,
+        ["permit_version", "draft_date", "station_id", "canton_code",
+         "weekday_sunk_flow_ratio", "weekday_sunk_blocks_4h", "weekday_sunk_block_indices",
+         "weekend_sunk_flow_ratio", "weekend_sunk_blocks_4h", "weekend_sunk_block_indices",
+         "statutory_limit_us_cm", "status_code"],
+        dr_rows,
+        [15, 13, 11, 12, 22, 21, 24, 22, 21, 24, 19, 24],
+        num_fmts={5: "0.0000", 6: "0", 8: "0.0000", 9: "0", 11: "0.0"},
+    )
+
+    out_xlsx = os.path.join(out_dir, F["peaking_plan_xlsx"])
+    wb.save(out_xlsx)
+    c_dt, m_dt = WD.TARGET_STAMPS[F["peaking_plan_xlsx"]]
+    postprocess.normalize_ooxml(
+        out_xlsx,
+        creator=WD.PERSONAS["grid_eng"][0],
+        last_by=WD.PERSONAS["hydro_lead"][0],
+        created=WD.iso_z(c_dt),
+        modified=WD.iso_z(m_dt),
+        title="AHMI 2027 Art. 39a GSchG Winter Hydropeaking Operating Plan",
+        excel=True,
+        company=WD.ORG_NAME,
+    )
+    return {"cond_rows": len(c_rows), "dispatch_rows": len(p_rows)}
 
 
-def ais_runs(path, A):
-    W, _ = WD.WORLD()
-    pool = _mmsi_pool()
-    r = rng("runs")
-    shifts = list(range(-10, 0)) + list(range(1, 11))
-    rows = []
-    for k in WD.KEYS:
-        w = W[k]
-        own_ship = {}
-        for a in A[k]:
-            i = a["i"]
-            day = a["t"].date()
-            exp_2022 = a["t"].year == 2022
-            fmt = (lambda m: "%d.0" % m) if exp_2022 else (lambda m: "%d" % m)
-            if w["named"][i]:
-                m = pool[int(r.integers(0, len(pool)))]
-                rows.append((a["alert_id"], 0, day.isoformat(), fmt(m), iso_z(WD.when(w["pas"][i]))))
-            else:
-                rows.append((a["alert_id"], 0, day.isoformat(), "", ""))
-            for c, s in enumerate(shifts):
-                d = day + dt.timedelta(days=s)
-                if w["plac"][i, c]:
-                    m = pool[int(r.integers(0, len(pool)))]
-                    r.uniform(0, 12)        # spent, so the identifiers drawn after it stay where they were
-                    tp = w["a_t"][i] + 24.0 * s - float(w["plac_off"][i, c])
-                    rows.append((a["alert_id"], s, d.isoformat(), fmt(m), iso_z(WD.when(tp))))
-                else:
-                    rows.append((a["alert_id"], s, d.isoformat(), "", ""))
-    rows.sort(key=lambda x: (x[0], x[1]))
-    _write(path, ["alert_id", "date_shift_days", "search_date", "mmsi", "passage_utc"], rows)
-    return len(rows)
+def _write_distractors(out_dir, prng):
+    # 16. alpine_groundwater_temperature_2022_2026.csv (non-uniform piezometer counts per canton)
+    gw_counts = {"ALP-REU": 4, "ALP-ALB": 5, "ALP-KLO": 3, "ALP-ENG": 4, "ALP-BIN": 5, "ALP-SIM": 3, "ALP-MAG": 6}
+    gw_rows = []
+    gid = 70112
+    months = [(y, m) for y in range(2022, 2027) for m in range(1, 13)]
+    for st in CANTONAL_ORDER:
+        m_meta = WD.STATION_META[st]
+        cc = m_meta["canton_code"]
+        n_bh = gw_counts[st]
+        for b_idx in range(1, n_bh + 1):
+            bh_id = f"PZM-{cc}-{b_idx * 7 + 10:02d}"
+            base_t = float(prng.uniform(5.2, 8.6))
+            base_d = float(prng.uniform(4.8, 22.5))
+            phase = float(prng.uniform(0.0, 1.2))
+            for y, mo in months:
+                gid += int(prng.integers(2, 11))
+                obs_d = dt.date(y, mo, int(prng.integers(12, 25)))
+                temp_c = base_t + 1.45 * math.sin(2.0 * math.pi * (mo - 5.0) / 12.0 + phase) + float(prng.normal(0.0, 0.28))
+                wt_m = max(1.2, base_d - 1.15 * math.sin(2.0 * math.pi * (mo - 3.5) / 12.0) + float(prng.normal(0.0, 0.42)))
+                gw_rows.append([
+                    f"GWT-{gid:06d}", bh_id, st, cc, obs_d.isoformat(),
+                    f"{temp_c:.2f}", f"{wt_m:.2f}", "PIEZO-PT100",
+                ])
+    _write_csv(
+        os.path.join(out_dir, F["dist_gw_csv"]),
+        ["borehole_obs_id", "piezometer_id", "nearest_station_id", "canton_code",
+         "sample_date", "borehole_temperature_c", "water_table_depth_m", "probe_model"],
+        gw_rows,
+    )
+
+    # 17. cantonal_lake_bathymetry_survey_2025.csv (non-uniform transect counts per alpine lake)
+    lk_counts = {"ALP-REU": 63, "ALP-ALB": 52, "ALP-KLO": 71, "ALP-ENG": 48, "ALP-BIN": 55, "ALP-SIM": 59, "ALP-MAG": 64}
+    lk_rows = []
+    tid = 9104
+    base_depths = {"ALP-REU": 42.0, "ALP-ALB": 18.5, "ALP-KLO": 49.0, "ALP-ENG": 14.8, "ALP-BIN": 29.4, "ALP-SIM": 21.6, "ALP-MAG": 58.2}
+    for st in CANTONAL_ORDER:
+        m_meta = WD.STATION_META[st]
+        cc = m_meta["canton_code"]
+        lk_name = m_meta["lake_name"]
+        n_tr = lk_counts[st]
+        survey_base = dt.date(2025, 7, 4) + dt.timedelta(days=int(prng.integers(0, 48)))
+        for k in range(1, n_tr + 1):
+            tid += int(prng.integers(3, 14))
+            sd = survey_base + dt.timedelta(days=k // 18)
+            depth_m = max(1.8, base_depths[st] * float(prng.uniform(0.22, 1.08)) + float(prng.normal(0.0, 1.4)))
+            slope_deg = float(np.clip(abs(prng.normal(11.5, 5.2)), 0.8, 38.0))
+            backscatter_db = float(prng.normal(-24.6, 3.8))
+            lk_rows.append([
+                f"BTH-2025-{tid:05d}", lk_name, cc, st, sd.isoformat(),
+                f"TR-{k:03d}", f"{depth_m:.2f}", f"{slope_deg:.1f}", f"{backscatter_db:.1f}",
+            ])
+    _write_csv(
+        os.path.join(out_dir, F["dist_lake_csv"]),
+        ["transect_id", "lake_name", "canton_code", "catchment_station_id",
+         "survey_date", "line_code", "mean_depth_m", "bed_slope_deg", "sonar_backscatter_db"],
+        lk_rows,
+    )
+    return {"gw_rows": len(gw_rows), "lake_rows": len(lk_rows)}
 
 
-def verification(path, A):
-    W, _ = WD.WORLD()
-    r = rng("verification")
-    rows = []
-    nil = ("NIL", "nothing found", "NOTHING FOUND")
-    for k in WD.KEYS:
-        w = W[k]
-        for a in A[k]:
-            i = a["i"]
-            if not w["tasked"][i]:
-                continue
-            t = WD.when(w["a_t"][i] + w["delay"][i])
-            out = "OIL" if w["oil"][i] else nil[int(r.integers(0, 3))]
-            rows.append([t, a["alert_id"], WD.AIRCRAFT[int(r.integers(0, 3))], iso_z(t), "%.2f" % w["delay"][i], out])
-    rows.sort(key=lambda x: (x[0], x[1]))
-    seq = {}
-    out = []
-    for row in rows:
-        y = row[3][2:4]
-        seq[y] = seq.get(y, 0) + 1
-        out.append(["VF%s/%d" % (y, seq[y])] + row[1:])
-    _write(path, ["tasking_ref", "alert_id", "aircraft", "on_scene_utc", "hours_after_scene", "outcome"], out)
-    return len(out)
+def build_pack(out_dir=WD.TARGET_DIR):
+    os.makedirs(out_dir, exist_ok=True)
+    W = WD.load_core_world(WD.SEED)
+    prng = np.random.default_rng(WD.SEED * 100 + 7)
+    hist_dates = WD.hist_365_dates()
+    w_dates, w_seasons, w_perm = WD.winter_dates_and_perm()
+
+    _write_crosswalk_and_registers(out_dir)
+    info = {}
+    info.update(_write_stream1_files(out_dir, W, prng, hist_dates))
+    info.update(_write_stream2_files(out_dir, W, prng, hist_dates))
+    info.update(_write_stream3_files(out_dir, W, prng, w_dates, w_seasons, w_perm))
+    info.update(_write_distractors(out_dir, prng))
+    return info
 
 
-def sortie_table():
-    """Each sortie: sector, its time over the sector (around the world's sortie time), its aircraft and reference."""
-    W, P = WD.WORLD()
-    r = rng("sorties")
-    pats = []
-    for k in WD.KEYS:
-        w = W[k]
-        n_back = {}
-        for f_no, (g, seen) in enumerate(w["finds"]):
-            n = int(P[k]["find_sortie"][f_no])
-            later = int(np.searchsorted(P[k]["pt"], P[k]["pt"][n] + C.GAP_MAX, side="right")) - n - 1
-            n_back[n] = max(n_back.get(n, 0.0), float(g[len(g) - later - 1]))
-        for n, h in enumerate(P[k]["pt"]):
-            on0 = h - float(r.uniform(0.1, 0.45))
-            on1 = h + max(n_back.get(n, 0.0) + float(r.uniform(0.1, 0.3)), float(r.uniform(1.4, 3.2)))
-            pats.append(dict(k=k, n=n, h=h, on0=on0, on1=on1))
-    pats.sort(key=lambda p: (p["on0"], p["k"]))
-    free = {a: -1e9 for a in WD.AIRCRAFT}
-    for p in pats:
-        dist = WD.SECTORS[p["k"]][5] / 160.0
-        ok = [a for a in WD.AIRCRAFT if free[a] <= p["on0"] - dist - 0.5]
-        a = ok[int(r.integers(0, len(ok)))] if ok else min(free, key=free.get)
-        free[a] = max(free[a], p["on1"] + dist)
-        p["ac"] = a
-    seq = {}
-    for p in pats:
-        y = WD.when(p["on0"]).strftime("%y")
-        seq[y] = seq.get(y, 0) + 1
-        p["ref"] = "S%s-%04d" % (y, seq[y])
-    by = {(p["k"], p["n"]): p for p in pats}
-    return pats, by
-
-
-def sorties(path, pats):
-    rows = []
-    for p in pats:
-        rows.append((p["ref"], p["ac"], WD.SECTORS[p["k"]][2], WD.stamp(WD.when(p["on0"])),
-                     WD.stamp(WD.when(p["on1"]))))
-    _write(path, ["sortie_ref", "aircraft", "sector", "over_sector_from_utc", "over_sector_to_utc"], rows)
-    return len(rows)
-
-
-COLOURS = ("sheen", "silver sheen", "rainbow", "metallic", "discontinuous true colour", "true colour")
-SHAPES = ("streak", "patch", "windrows", "thin line", "broken patches", "feathered streak", "wedge")
-DIRS = ("NE", "E", "SE", "S", "SW", "W", "NW", "N")
-
-
-def tracking(path, by):
-    W, P = WD.WORLD()
-    r = rng("tracking")
-    rows = []
-    notes_seen = set()
-    for k in WD.KEYS:
-        w = W[k]
-        pt = P[k]["pt"]
-        for f_no, (g, seen) in enumerate(w["finds"]):
-            n = int(P[k]["find_sortie"][f_no])
-            p = by[(k, n)]
-            t = pt[n]
-            later = int(np.searchsorted(pt, t + C.GAP_MAX, side="right")) - n - 1
-            nb = len(g) - later
-            code = int(r.choice([1, 2, 3, 4, 5], p=[0.38, 0.30, 0.17, 0.10, 0.05]))
-            length = float(np.exp(r.normal(0.6, 0.8)))
-            size = ("%.1f nm" % (length / 1.852)) if r.random() < 0.35 else ("%.1f km" % length)
-            note = ""
-            if r.random() < 0.42:
-                for _ in range(5):
-                    note = "%s %s, drifting %s, wind from %s, approx %d m wide" % (
-                        COLOURS[int(r.integers(0, len(COLOURS)))], SHAPES[int(r.integers(0, len(SHAPES)))],
-                        DIRS[int(r.integers(0, 8))], DIRS[int(r.integers(0, 8))], int(r.integers(2, 60)) * 10)
-                    if note not in notes_seen:
-                        break
-                notes_seen.add(note)
-            looks = []
-            for q in range(len(g)):
-                src = p["ref"] if q < nb else by[(k, n + 1 + q - nb)]["ref"]
-                looks.append((float(g[q]), "on station" if q < nb else "later sortie", src, bool(seen[q])))
-            looks.sort(key=lambda c: c[0])
-            for c_no, (gq, kind, src, s) in enumerate(looks, 1):
-                rows.append(((k, f_no), p["ref"], WD.SECTORS[k][2], WD.stamp(WD.when(t)), code, size, c_no, kind, src,
-                             WD.stamp(WD.when(t + gq)), "%.2f" % gq, "Y" if s else "N", note if c_no == 1 else ""))
-    rows.sort(key=lambda x: (x[3], WD.KEYS.index(x[0][0]), x[0][1], x[6]))
-    refs, seq = {}, {}
-    for row in rows:
-        if row[0] not in refs:
-            y = row[3][2:4]
-            seq[y] = seq.get(y, 0) + 1
-            refs[row[0]] = "TR%s-%04d" % (y, seq[y])
-    rows = [(refs[x[0]],) + tuple(x[1:]) for x in rows]
-    _write(path, ["find_ref", "sortie_ref", "sector", "found_utc", "appearance_code", "length_est", "look_no",
-                  "look_type", "look_sortie_ref", "look_utc", "hours_after_find", "seen_again", "observer_note"], rows)
-    return len(rows)
-
-
-def transit_table():
-    """Per sector and lane code: the world's monthly counts; three receiver-outage months filled and flagged."""
-    W, _ = WD.WORLD()
-    r = rng("lanes")
-    rows = []
-    filled = {("AV", 17): 0, ("GL", 40): 0, ("FE", 63): 0}
-    for k in WD.KEYS:
-        for lane, cnt in W[k]["lane_tr"].items():
-            for m in range(C.NMON):
-                if lane == "DML-NI" and m < C.TSS_M:
-                    assert cnt[m] == 0
-                    continue
-                n = int(cnt[m])
-                src = "receiver"
-                if (k, m) in filled:
-                    n = int(round(n * float(r.uniform(0.97, 1.03))))
-                    src = "filled from neighbouring station"
-                    filled[(k, m)] = n
-                rows.append((WD.month_label(m), WD.SECTORS[k][0], WD.LANE_CODE[lane], n, src))
-    rows.sort(key=lambda x: (x[0], x[1], x[2]))
-    return rows, filled
-
-
-def transits(path, rows):
-    _write(path, ["month", "sector_code", "lane_code", "transits", "source"], rows)
-    return len(rows)
-
-
-# ------------------------------------------------------------------------------------------------- distractors
-def maintenance(path):
-    r = rng("maint")
-    rows = []
-    tasks = ("50 h check", "100 h check", "annual inspection", "propeller overhaul", "radar pod inspection",
-             "SLAR antenna alignment", "IR/UV scanner calibration", "tyre change", "oil and filter change",
-             "pitot heat fault rectified", "starter generator replaced", "avionics database update")
-    for ac in WD.AIRCRAFT:
-        hrs = float(r.uniform(6200, 9400))
-        d = dt.date(2021, 1, 4) + dt.timedelta(days=int(r.integers(0, 12)))
-        while d < dt.date(2026, 12, 20):
-            hrs += float(r.uniform(18, 52))
-            task = tasks[int(r.choice(len(tasks), p=[.22, .14, .05, .02, .07, .05, .08, .09, .12, .06, .04, .06]))]
-            rows.append((d.isoformat(), ac, "%.1f" % hrs, task, "%.1f" % float(r.uniform(1.5, 26)),
-                         "serviceable" if r.random() < 0.93 else "deferred defect"))
-            d += dt.timedelta(days=int(r.integers(9, 34)))
-    rows.sort()
-    _write(path, ["date", "aircraft", "airframe_hours", "task", "labour_hours", "status_after"], rows)
-    return len(rows)
-
-
-def buoy(path):
-    r = rng("buoy")
-    rows = []
-    t = dt.datetime(2024, 1, 1, tzinfo=WD.UTC)
-    end = dt.datetime(2026, 12, 31, 23, tzinfo=WD.UTC)
-    ws, hs = 7.0, 1.4
-    while t <= end:
-        doy = t.timetuple().tm_yday
-        mean_w = 7.4 + 1.6 * math.cos(2 * math.pi * (doy - 15) / 365.25)
-        ws = max(0.3, ws + 0.12 * (mean_w - ws) + float(r.normal(0, 0.9)))
-        hs = max(0.15, hs + 0.15 * (0.18 * ws - hs) + float(r.normal(0, 0.08)))
-        if r.random() < 0.006:
-            rows.append(("CA-WB2", t.strftime("%Y-%m-%dT%H:%MZ"), "", "", "", "", ""))
-        else:
-            rows.append(("CA-WB2", t.strftime("%Y-%m-%dT%H:%MZ"), "%.2f" % hs, "%.1f" % (4.2 + 1.3 * hs ** 0.5 +
-                         float(r.normal(0, 0.6))), "%.1f" % ws, "%d" % int(r.integers(0, 360)),
-                         "%.1f" % (9.5 - 3.5 * math.cos(2 * math.pi * (doy - 40) / 365.25) + float(r.normal(0, 0.3)))))
-        t += dt.timedelta(hours=1)
-    _write(path, ["buoy", "time_utc", "hs_m", "tp_s", "wind_speed_ms", "wind_dir_deg", "sea_temperature_c"], rows)
-    return len(rows)
-
-
-def fuel(path):
-    r = rng("fuel")
-    rows = []
-    fields = ("Ravensby", "Ravensby", "Ravensby", "Ravensby", "Hartle", "Blythemouth")
-    d = dt.date(2021, 1, 2)
-    while d <= dt.date(2026, 12, 30):
-        for _ in range(int(r.integers(0, 3))):
-            ac = WD.AIRCRAFT[int(r.integers(0, 3))]
-            litres = int(round(float(r.uniform(180, 1450)) / 5) * 5)
-            rows.append((d.isoformat(), "%02d:%02d" % (int(r.integers(6, 22)), int(r.integers(0, 60))), ac,
-                         fields[int(r.integers(0, len(fields)))], "Jet A-1", litres,
-                         "%.3f" % float(0.79 + 0.012 * r.standard_normal()),
-                         ("account", "account", "account", "card")[int(r.integers(0, 4))],
-                         "%d" % int(r.integers(100000, 999999))))
-        d += dt.timedelta(days=int(r.integers(1, 4)))
-    rows.sort()
-    _write(path, ["date", "time_local", "aircraft", "airfield", "fuel", "litres", "density_kg_l", "payment",
-                  "receipt_no"], rows)
-    return len(rows)
-
-
-def write_all(target):
-    S = scene_table()
-    A = alert_table(S)
-    pats, by = sortie_table()
-    trows, _ = transit_table()
-    n = {}
-    n[F["scenes"]] = radar_scenes(os.path.join(target, F["scenes"]), S)
-    n[F["alerts"]] = radar_alerts(os.path.join(target, F["alerts"]), A)
-    n[F["runs"]] = ais_runs(os.path.join(target, F["runs"]), A)
-    n[F["verif"]] = verification(os.path.join(target, F["verif"]), A)
-    n[F["sorties"]] = sorties(os.path.join(target, F["sorties"]), pats)
-    n[F["track"]] = tracking(os.path.join(target, F["track"]), by)
-    n[F["transits"]] = transits(os.path.join(target, F["transits"]), trows)
-    n[F["maint"]] = maintenance(os.path.join(target, F["maint"]))
-    n[F["buoy"]] = buoy(os.path.join(target, F["buoy"]))
-    n[F["fuel"]] = fuel(os.path.join(target, F["fuel"]))
-    return n
+if __name__ == "__main__":
+    stats = build_pack()
+    print("Pack CSV/XLSX built cleanly:", stats)

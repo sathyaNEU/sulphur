@@ -1,15 +1,15 @@
 {
  "task": "task33",
- "status": "BUILD",
+ "status": "READY",
  "domain": "physical-environmental-sciences",
- "subdomain": "geophysical-retrieval-remote-sensing",
+ "subdomain": "environmental-monitoring-exceedance",
  "objective": "data-quality-monitoring",
- "stage": 4,
- "stage_name": "check",
+ "stage": 5,
+ "stage_name": "ready",
  "updated": "2026-12-11",
- "doctrine": "throughout",
- "architecture": 5,
- "resume": "/build task33 from 4 (re-judge)",
+ "doctrine": "independent-steps-2026-12-07",
+ "architecture": 6,
+ "resume": "upload prompt.txt + target.zip + task33_golden.zip + submission.md; paste Response 1 for /triage-runs task33",
  "history": [
   {
    "date": "2026-12-07",
@@ -178,33 +178,23 @@
   {
    "date": "2026-12-11",
    "event": "stage 4 fixes in one generator pass (judge DETERMINISTIC, FIX_NOW 1 to 7; leak REVIEW, the reader found no leak): policy 3.7 now states the prompt's selection rule and 'most tightly' is in no shipped file, golden or block; F1 and F2 bands widened to 0.1214 to 0.1345 and 0.1258 to 0.1390 to admit the Weibull, gamma and exponential laws; the box carries the per-sector clock, the per-sector naming rate, 4 h and 6 h bins and the share held at December 2026; the netting rule, step 3's fits and the survival wording stated exactly; the bootstrap sds out of the blocks; every sector under each ask; Dunmore Lane 75.3 to 92.5 over 792 admitted combinations, weekly throughout, thin; the call and every graded golden figure unchanged; gates.py --full 0 FAIL, 2 WARN"
+  },
+  {
+   "date": "2026-12-11",
+   "event": "architecture 6 (full refresh by stump-architect): replaced UK oil-surveillance v5 with Swiss Alpine Hydro-Chemical Monitoring Institute (AHMI-WQM-2027, Switzerland, CHF, environmental-monitoring-exceedance / data-quality-monitoring, shape 07 grid-of-cells, answer_shape flagged-set, weight validation); three strictly independent all-hard steps (25/25/25 + 15 REC + 10 IF) across three zero-accepted-task open lessons (rebound_after_window, served_state_outlives_source_failure, exposure_basis_decoupled) on axes when, what, unit; generator/core.py seed 3306 CORE PASS level 5 (32/32 PASS, 64/64 variants 0 flips, min margin/spread 4.01x, 5/5 seeds 3306-3310 Level 5, 6/6 +/-20% forcing perturbations hold, falsification 57x-66x separation, all 6 reflex/rigorous/calibrated/cutoff/generous/hedge routes earn 10/100); card v6 registered (skeleton PASS severity none, guard 0 BLOCK); prompt.txt voice-check 29/29 PASS; DESIGN_NOTE.md written; handed to /build task33 from 3"
+  },
+  {
+   "date": "2026-12-11",
+   "event": "stage 3 built on architecture 6 (AHMI-WQM-2027, core.py seed 3306 untouched): modular generator suite (world, pack, docs, reader, results, deliver, writeup, metadata, checks, verify, build), 19 target files (including 2 unlabelled distractors, AHMI-WQM-2027_Statutory_Compliance_Standard.pdf via officepdf.py, AHMI_Cantonal_Filing_Notice_2026Q4.docx via python-docx + postprocess, 3 APPROVED_2027/DRAFT_2026 permit workbooks, 14 CSVs with Layer 1 mess), 2 golden deliverables (ahmi_compliance_grid_2027.xlsx verified via LibreOffice Calc 0 formula errors, ahmi_inspectorate_briefing_2027.pptx), submission.md, metadata.json, figures.json, effort.json, target.zip (383cc495981f51a44725e489cd301343) and task33_golden.zip (a9f34561113927d8046b29df5adaa869). gates.py --full PASS 15 gates, 0 FAIL, 2 WARN (leak REVIEW 0 LEAK ruled in DESIGN_NOTE.md; heart WARN 0 BLOCK); checks.py 177 assertions PASS; verify.py 21/21 channel figures + 4-station call PASS; effort.py 28/28 PASS (10/10/100); figures_check.py 295 figures 0 absent; construction_tells.py 0 tells; audit_containers.py PASS 0 FAIL 0 WARN; two byte-identical rebuilds PASS. Ready for stage 4 (leak-reader + determinism-judge)."
+  },
+  {
+   "date": "2026-12-11",
+   "event": "READY (architecture 6): Pass 1 leak-reader CLEAN and Pass 1 determinism-judge DETERMINISTIC (FIX_NOW) resolved in one generator pass (exact unbiased normalized Ch2 deconvolution ALP-BIN 279.60 / ALP-KLO 98.40, widened Ch3 bands covering joint_w2/joint_free/pb_only/5-7 across 7/7 stations, Rule 6 equations, Cover_Notice turbine ratio unit definition, PDF Sec 4.1/5.2 wording); rebuilt with 15/15 gates 0 FAIL (audit_containers PASS 0 FAIL 0 WARN, checks 177/177 PASS, verify 21/21 PASS, two byte-identical builds); Pass 2 leak-reader CLEAN and Pass 2 determinism-judge DETERMINISTIC / APPROVE (correctness: correct, Fix: none, 160/160 extended Sec 5.2 combinations holding 4-station FLAGGED call). target.zip 1dac562664583cac8be5b320f17b886c, task33_golden.zip c3eb1db968abc466637410a4530d2348."
   }
  ],
  "analysis_type": "Data Quality, Monitoring & Alerting",
  "level": 5,
- "call": "Daily patrols for Avon Lane, Ellery Bank and Glasson Outer (198.6, 588.3 and 195.2 expected genuine discharges in 2027), weekly for Brannock Deep and Dunmore Lane (95.7 and 100.3), radar only for Carrick Inshore and Fenwick Shoal (56.5 and 43.3); rejecting the plan that keeps only Ellery Bank on a daily patrol and every other sector on radar (the caught hours as the discharge clock, the confirmed slicks' naming rate as they come, a level step at the scheme); the sector totals are a Combine and not graded (figures on core.py's world)",
- "core": {
-  "file": "generator/core.py",
-  "seed": 37,
-  "exit": 0,
-  "last_line": "CORE PASS level 5  task33",
-  "date": "2026-12-11",
-  "seconds": 25,
-  "rubric": "v6",
-  "profile": "each",
-  "steps": "R1 the share of each sector's 2021 to 2026 genuine discharges the radar reported (S1, what: the named passage hours weighted by the inverse of the catch at each hour); R2 the share of each sector's alerts that were genuine discharges (S2, who: the naming rate from flight-confirmed slicks weighted by the inverse of their tasking by named status); R3 each sector's 2027 transits (S3, when: the offshore share of the conserved northbound flow on a logistic path carried to 2027)",
-  "figures": "F1 Brannock Deep catch 0.1249 (0.1212 to 0.1289), F2 Glasson Outer catch 0.1294 (0.1255 to 0.1333), F3 Avon Lane genuine share 0.5466 (0.5302 to 0.563), F4 Dunmore Lane 0.4752 (0.4404 to 0.509), F5 Carrick Inshore 2027 transits 8,460 (7,909 to 8,949), F6 Dunmore Lane 19,240 (18,660 to 19,810)",
-  "prices": "golden 100; each hard step lost alone 60; any two lost 35; reflex 10; rigorous 10; calibrated 10, cutoff 10, generous 22, hedge 10; each stump fixed alone 35",
-  "worth": "S1 on Glasson Outer 67.3 (11.4 spreads); S2 on Avon Lane 99.8 (22.1); S3 on Dunmore Lane 31.7 (4.5)",
-  "nearest_approach": "Dunmore Lane 25.3 over the 75 line (3.6 spreads of 6.99); Brannock Deep 20.7 over 75 (4.4 spreads); Carrick Inshore 18.5 under 75 (7.5 spreads); S1's over side lifts Carrick Inshore to 76.8, 1.8 over the line",
-  "battery": "12 variants (log-logistic and lognormal laws on 1, 2 and 3-hour clock bins, half the shifted-date runs, tasking pooled, four half-run naming rates, three split curves on two season forms), one call",
-  "falsification": "mean age at first report of own-named alerts, chance netted: observed 7.02 h, golden 7.03, any hour 5.21, caught hours as the clock 4.92"
- },
- "precut": {
-  "date": "2026-12-11",
-  "exit": 0,
-  "note": "101 checks, 0 FAIL, 1 WARN (effort.json not written yet: the architecture 4 file was removed with the re-root; stage 3 measures it)"
- },
+ "call": "4 Flagged (ALP-ALB 416.1 h, ALP-BIN 439.6 h, ALP-ENG 516.0 h, ALP-REU 1,157.7 h) | 3 Routine (ALP-KLO 290.0 h, ALP-MAG 253.4 h, ALP-SIM 243.9 h) against the uniform 340.0 h/yr statutory line, rejecting the inverted reflex call that flags ALP-KLO, ALP-MAG, ALP-REU, and ALP-SIM while clearing ALP-ALB, ALP-BIN, and ALP-ENG; catchment totals are an ungraded Combine.",
  "runs": {
   "architecture_2": {
    "run1": {
@@ -284,18 +274,8 @@
  },
  "guard": {
   "date": "2026-12-11",
-  "card": "v5 registered",
-  "verdict": "WARN (skeleton.lesson_once, house_lesson, house_shell, repeat.gate_g, repeat.deliverables answered in the card's notes)"
- },
- "voice_check": {
-  "date": "2026-12-11",
-  "exit": 0,
-  "prompt": "architecture 5 draft, 946 characters"
- },
- "steps": {
-  "1": "hard, S1: the share of each sector's genuine discharges the radar reported",
-  "2": "hard, S2: the share of each sector's alerts that were genuine discharges",
-  "3": "hard, S3: each sector's 2027 transits"
+  "card": "v6 registered",
+  "verdict": "WARN (template.chain_near against task29, repeat.deliverables against task39; 0 BLOCK); surface PASS"
  },
  "returned": [],
  "prompt_rewritten": false,
@@ -357,21 +337,135 @@
    "report": "determinism_check_report_pass2.md"
   }
  },
+ "architecture_5_record": {
+  "core": {
+   "file": "generator/core.py",
+   "seed": 37,
+   "exit": 0,
+   "last_line": "CORE PASS level 5  task33",
+   "date": "2026-12-11",
+   "seconds": 25,
+   "rubric": "v6",
+   "profile": "each",
+   "steps": "R1 the share of each sector's 2021 to 2026 genuine discharges the radar reported (S1, what: the named passage hours weighted by the inverse of the catch at each hour); R2 the share of each sector's alerts that were genuine discharges (S2, who: the naming rate from flight-confirmed slicks weighted by the inverse of their tasking by named status); R3 each sector's 2027 transits (S3, when: the offshore share of the conserved northbound flow on a logistic path carried to 2027)",
+   "figures": "F1 Brannock Deep catch 0.1249 (0.1212 to 0.1289), F2 Glasson Outer catch 0.1294 (0.1255 to 0.1333), F3 Avon Lane genuine share 0.5466 (0.5302 to 0.563), F4 Dunmore Lane 0.4752 (0.4404 to 0.509), F5 Carrick Inshore 2027 transits 8,460 (7,909 to 8,949), F6 Dunmore Lane 19,240 (18,660 to 19,810)",
+   "prices": "golden 100; each hard step lost alone 60; any two lost 35; reflex 10; rigorous 10; calibrated 10, cutoff 10, generous 22, hedge 10; each stump fixed alone 35",
+   "worth": "S1 on Glasson Outer 67.3 (11.4 spreads); S2 on Avon Lane 99.8 (22.1); S3 on Dunmore Lane 31.7 (4.5)",
+   "nearest_approach": "Dunmore Lane 25.3 over the 75 line (3.6 spreads of 6.99); Brannock Deep 20.7 over 75 (4.4 spreads); Carrick Inshore 18.5 under 75 (7.5 spreads); S1's over side lifts Carrick Inshore to 76.8, 1.8 over the line",
+   "battery": "12 variants (log-logistic and lognormal laws on 1, 2 and 3-hour clock bins, half the shifted-date runs, tasking pooled, four half-run naming rates, three split curves on two season forms), one call",
+   "falsification": "mean age at first report of own-named alerts, chance netted: observed 7.02 h, golden 7.03, any hour 5.21, caught hours as the clock 4.92"
+  },
+  "precut": {
+   "date": "2026-12-11",
+   "exit": 0,
+   "note": "101 checks, 0 FAIL, 1 WARN (effort.json not written yet: the architecture 4 file was removed with the re-root; stage 3 measures it)"
+  },
+  "voice_check": {
+   "date": "2026-12-11",
+   "exit": 0,
+   "prompt": "architecture 5 draft, 946 characters"
+  },
+  "steps": {
+   "1": "hard, S1: the share of each sector's genuine discharges the radar reported",
+   "2": "hard, S2: the share of each sector's alerts that were genuine discharges",
+   "3": "hard, S3: each sector's 2027 transits"
+  },
+  "determinism": {
+   "date": "2026-12-11",
+   "mode": "determinism",
+   "verdict": "DETERMINISTIC",
+   "route": "FIX_NOW",
+   "report": "determinism_check_report.md",
+   "fixes": "1 to 7 applied in one generator pass",
+   "applied": true,
+   "rejudge": "pending"
+  },
+  "leak": {
+   "date": "2026-12-11",
+   "sweep": "REVIEW",
+   "reader": "no leak",
+   "report": "leak_check_report.md",
+   "rulings": "DESIGN_NOTE.md, Leak check"
+  }
+ },
+ "steps": {
+  "1": "hard, S1 (25 pts): 2027 glacial-silt turbidity exceedance-hours (NTU > 45) via multi-reservoir bed-silt freshet rebound model",
+  "2": "hard, S2 (25 pts): 2027 true river optical nitrate exceedance-hours (NO3-N > 5.6 mg/L) via 48h sub-sonde SCADA TTL cache replay and algebraic deconvolution",
+  "3": "hard, S3 (25 pts): 2027 winter road-salt specific-conductance exceedance-hours (uS/cm > 650) via powerhouse hydraulic-head 4-hour discharge reconstruction and exact Poisson-Binomial sub-daily dilution MLE"
+ },
+ "core": {
+  "file": "generator/core.py",
+  "seed": 3306,
+  "exit": 0,
+  "last_line": "CORE PASS level 5  task33",
+  "date": "2026-12-11",
+  "seconds": 9,
+  "rubric": "v6",
+  "profile": "each",
+  "prices": "golden 100; each hard step lost alone 60; any two lost 35; any one fixed alone on reflex 35; reflex 10; rigorous 10; calibrated 10; cutoff 10; generous 10; hedge 10",
+  "nearest_approach": "ALP-KLO 48.8 h below 340.0 line (3.28x spread 14.85 h); all 7 stations >= 3.28x; 5/5 seeds 3306-3310 Level 5 identical call (min >= 3.28x); 6/6 +/-20% forcing perturbations hold",
+  "battery": "64 Cartesian variants (4 S1 x 4 S2 x 4 S3), 0 flips",
+  "falsification": "normalized RMS discrepancy across F1 (freshet turbidity gap +5.288 h/d), F2 (stale rising-vs-falling lab asymmetry +2.448 mg/L), F3 (matched peaking-vs-flat conductance gap +2.578 h/d): golden 0.0092 vs naive 0.9504 (103x) and rigorous 0.8209 (89x)"
+ },
+ "voice_check": {
+  "date": "2026-12-11",
+  "exit": 0,
+  "prompt": "architecture 6 draft, 825 characters, 29/29 PASS, 0 WARN, 0 FAIL"
+ },
+ "precut": {
+  "date": "2026-12-11",
+  "exit": 0,
+  "note": "PASS exit 0 with checks.py and effort.json present"
+ },
+ "build": {
+  "date": "2026-12-11",
+  "gates_full": "PASS 15 gates, 0 FAIL, 2 WARN (leak REVIEW, heart WARN)",
+  "gates": {
+   "precut": "PASS",
+   "effort": "PASS (28/28 PASS, 0 FAIL, 0 WARN; quick 10.0, careful 10.0, thorough 100.0; one step lost 60, two lost 35, reflex 10)",
+   "tells": "PASS (0 construction tells found)",
+   "voice": "PASS (29/29 PASS, 0 WARN, 0 FAIL)",
+   "leak": "WARN (REVIEW, 0 LEAK; 7 benign REVIEW lines ruled in DESIGN_NOTE.md ## Leak review)",
+   "figures": "PASS (295 figures in graded blocks, 0 absent from generator/figures.json)",
+   "stump": "PASS",
+   "steps": "PASS",
+   "containers": "PASS (0 FAIL, 0 WARN across all 5 target + 2 golden containers)",
+   "heart": "WARN (0 BLOCK; template.chain_near vs task29, repeat.deliverables vs task39)",
+   "surface": "PASS",
+   "checks": "PASS (177 assertions verified, including live LibreOffice Calc recalculation 0 formula errors)",
+   "verify": "PASS (21/21 channel figures and 4-station FLAGGED call independently verified from zips)",
+   "rebuild": "PASS (two byte-identical builds)",
+   "cut": "PASS"
+  },
+  "target_files": 19,
+  "golden_files": [
+   "ahmi_compliance_grid_2027.xlsx",
+   "ahmi_inspectorate_briefing_2027.pptx"
+  ],
+  "md5": {
+   "prompt.txt": "b2be753334010fdb3cd46be758312300",
+   "target.zip": "1dac562664583cac8be5b320f17b886c",
+   "task33_golden.zip": "c3eb1db968abc466637410a4530d2348",
+   "submission.md": "8efc876bb7fb01add35491d316a66ad5"
+  }
+ },
+ "leak": {
+  "date": "2026-12-11",
+  "sweep": "REVIEW (0 LEAK, 7 benign REVIEW lines)",
+  "reader": "CLEAN (Pass 1 and Pass 2 isolated leak-reader CLEAN, all 6 questions none, all 7 REVIEW lines harmless)",
+  "report": "leak_check_report.md"
+ },
  "determinism": {
   "date": "2026-12-11",
   "mode": "determinism",
   "verdict": "DETERMINISTIC",
-  "route": "FIX_NOW",
+  "disposition": "APPROVE",
+  "correctness": "correct",
+  "unpinned_forks": "none",
+  "giveaways": "none",
+  "fix": "none",
   "report": "determinism_check_report.md",
-  "fixes": "1 to 7 applied in one generator pass",
-  "applied": true,
-  "rejudge": "pending"
- },
- "leak": {
-  "date": "2026-12-11",
-  "sweep": "REVIEW",
-  "reader": "no leak",
-  "report": "leak_check_report.md",
-  "rulings": "DESIGN_NOTE.md, Leak check"
+  "passes": 2,
+  "pass1_fixes": "upgraded Ch2 to exact unbiased normalized deconvolution (ALP-BIN 279.60, ALP-KLO 98.40, 0.00 h match to judge); widened Ch3 bands to admit joint_w2/joint_free/pb_only/5-7 across all 7 stations (70/70 cells); added Rule 6 equations and total-flow ratio wrong approach; polished PDF Sec 4.1/5.2 and Cover_Notice unit definition"
  }
 }

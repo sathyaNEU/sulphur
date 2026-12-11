@@ -1,3419 +1,2746 @@
 {
- "Carrick Inshore last quarter": 72.2,
- "battery": {
-  "V1": [
-   "v1_lognormal_1",
-   "v1_lognormal_2",
-   "v1_lognormal_3",
-   "v1_loglogistic_2",
-   "v1_loglogistic_3",
-   "v1_half0",
-   "v1_half1"
+  "task": "task33",
+  "standard": "AHMI-WQM-2027",
+  "seed": 3306,
+  "as_of": "2027-01-12",
+  "statutory_line_h": 340.0,
+  "thresholds": {
+    "ntu": 45.0,
+    "no3_mg_l": 5.6,
+    "cond_us_cm": 650.0,
+    "scada_ttl_h": 48
+  },
+  "call_answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+  "call_tuple": [
+    1,
+    1,
+    1,
+    0,
+    0,
+    1,
+    0
   ],
-  "V2": [
-   "v2_lognormal",
-   "v2_lognormal_f090",
-   "v2_f090",
-   "v2_age2h",
-   "v2_age3h",
-   "v2_half0",
-   "v2_half1",
-   "v2_half2",
-   "v2_half3"
+  "flagged_count": 4,
+  "routine_count": 3,
+  "flagged_stations": [
+    "ALP-ALB",
+    "ALP-BIN",
+    "ALP-ENG",
+    "ALP-REU"
   ],
-  "V3": [
-   "v3_harmonic_gompertz",
-   "v3_harmonic_cloglog",
-   "v3_dummies_logistic",
-   "v3_dummies_gompertz",
-   "v3_dummies_cloglog"
+  "routine_stations": [
+    "ALP-KLO",
+    "ALP-MAG",
+    "ALP-SIM"
   ],
-  "calls agreeing": 12,
-  "range": {
-   "Avon Lane": [
-    178.9,
-    183.5
-   ],
-   "Brannock Deep": [
-    101.3,
-    104.4
-   ],
-   "Carrick Inshore": [
-    56.8,
-    63.7
-   ],
-   "Dunmore Lane": [
-    83.8,
-    89.1
-   ],
-   "Ellery Bank": [
-    562.6,
-    578.9
-   ],
-   "Fenwick Shoal": [
-    46.5,
-    49.0
-   ],
-   "Glasson Outer": [
-    190.3,
-    196.9
-   ]
+  "r1_controls": {
+    "turbidity_unique_rows": 12775,
+    "hydrology_unique_rows": 12775,
+    "flushing_unique_campaigns": 180,
+    "nitrate_unique_rows": 51100,
+    "refresh_unique_events": 7538,
+    "lab_splits_rows": 840,
+    "cond_unique_rows": 6300,
+    "dispatch_unique_rows": 75600,
+    "approved_2027_campaigns": 32
   },
-  "spread": {
-   "Avon Lane": 4.2,
-   "Brannock Deep": 2.8,
-   "Carrick Inshore": 4.1,
-   "Dunmore Lane": 2.6,
-   "Ellery Bank": 14.6,
-   "Fenwick Shoal": 1.3,
-   "Glasson Outer": 4.8
+  "raw_counts": {
+    "turbidity_raw_rows": 12971,
+    "hydrology_raw_rows": 12924,
+    "flushing_raw_rows": 184,
+    "nitrate_raw_rows": 51694,
+    "refresh_raw_rows": 7662,
+    "cond_raw_rows": 6380,
+    "dispatch_raw_rows": 76533
   },
-  "variants": 12
- },
- "bootstrap": {
-  "draws": 200,
-  "resampled": "alerts within each sector",
-  "seed": 37
- },
- "call": {
-  "Avon Lane": "daily",
-  "Brannock Deep": "weekly",
-  "Carrick Inshore": "radar only",
-  "Dunmore Lane": "weekly",
-  "Ellery Bank": "daily",
-  "Fenwick Shoal": "radar only",
-  "Glasson Outer": "daily"
- },
- "call sets": {
-  "daily": [
-   "Avon Lane",
-   "Ellery Bank",
-   "Glasson Outer"
-  ],
-  "radar only": [
-   "Carrick Inshore",
-   "Fenwick Shoal"
-  ],
-  "weekly": [
-   "Brannock Deep",
-   "Dunmore Lane"
-  ]
- },
- "class A share": {
-  "by sector": {
-   "Avon Lane": 0.737,
-   "Brannock Deep": 0.696,
-   "Carrick Inshore": 0.704,
-   "Dunmore Lane": 0.803,
-   "Ellery Bank": 0.712,
-   "Fenwick Shoal": 0.648,
-   "Glasson Outer": 0.74
+  "step1_golden": {
+    "ALP-ALB": 206.89,
+    "ALP-BIN": 84.73,
+    "ALP-ENG": 83.62,
+    "ALP-KLO": 85.8,
+    "ALP-MAG": 85.03,
+    "ALP-REU": 202.26,
+    "ALP-SIM": 85.03
   },
-  "outside": true,
-  "step 2 bands": [
-   0.3804,
-   0.5202
-  ]
- },
- "conventions": {
-  "V2 rebuilds": 9,
-  "age bins h": [
-   1,
-   2,
-   3
-  ],
-  "flight delay h": [
-   1,
-   4
-  ],
-  "shifted runs": 20,
-  "tracking hours": 48.0,
-  "variants": 12
- },
- "dedup": 27,
- "direct route": {
-  "Avon Lane": 78.8,
-  "Brannock Deep": 50.7,
-  "Carrick Inshore": 61.9,
-  "Dunmore Lane": 23.7,
-  "Ellery Bank": 233.6,
-  "Fenwick Shoal": 23.0,
-  "Glasson Outer": 96.5
- },
- "effort R1": {
-  "mean life h": 7.95
- },
- "effort R2": {
-  "F1 Brannock Deep": 0.1252,
-  "F2 Glasson Outer": 0.1297
- },
- "effort R3": {
-  "Avon Lane chance rate": 0.1519
- },
- "effort R4": {
-  "F3 Avon Lane": 0.5051,
-  "F4 Dunmore Lane": 0.4106
- },
- "effort R5": {
-  "F5 Carrick Inshore": 8459.8422,
-  "F6 Dunmore Lane": 19237.7185
- },
- "effort R6": [
-  "Avon Lane: daily",
-  "Brannock Deep: weekly",
-  "Carrick Inshore: radar only",
-  "Dunmore Lane: weekly",
-  "Ellery Bank: daily",
-  "Fenwick Shoal: radar only",
-  "Glasson Outer: daily"
- ],
- "falsification": {
-  "golden": 7.02,
-  "observed": 7.02,
-  "off": {
-   "discharges at any hour": 1.81,
-   "golden": 0.0,
-   "the caught hours read as the clock": 2.1
-  },
-  "rivals": {
-   "discharges at any hour": 5.21,
-   "the caught hours read as the clock": 4.91
-  }
- },
- "figures": {
-  "F1": {
-   "band": [
-    0.1214,
-    0.1345
-   ],
-   "band shown": [
-    0.1214,
-    0.1345
-   ],
-   "family range": [
-    0.125,
-    0.1285
-   ],
-   "golden": 0.1252,
-   "own stump lost": 0.1925,
-   "routes": {
-    "calibrated": 0.1822,
-    "cutoff": 0.1925,
-    "cutoff:last18": 0.1925,
-    "cutoff:last6": 0.1925,
-    "generous": 0.1822,
-    "hedge": 0.1925,
-    "rigorous": 0.1822
-   },
-   "sector": "Brannock Deep",
-   "shown": 0.1252,
-   "step": "R1"
-  },
-  "F2": {
-   "band": [
-    0.1258,
-    0.139
-   ],
-   "band shown": [
-    0.1258,
-    0.139
-   ],
-   "family range": [
-    0.1295,
-    0.1329
-   ],
-   "golden": 0.1297,
-   "own stump lost": 0.1975,
-   "routes": {
-    "calibrated": 0.1874,
-    "cutoff": 0.1975,
-    "cutoff:last18": 0.1975,
-    "cutoff:last6": 0.1975,
-    "generous": 0.1874,
-    "hedge": 0.1975,
-    "rigorous": 0.1874
-   },
-   "sector": "Glasson Outer",
-   "shown": 0.1297,
-   "step": "R1"
-  },
-  "F3": {
-   "band": [
-    0.4899,
-    0.5202
-   ],
-   "band shown": [
-    0.4899,
-    0.5202
-   ],
-   "family range": [
-    0.4993,
-    0.5069
-   ],
-   "golden": 0.5051,
-   "own stump lost": 0.2718,
-   "routes": {
-    "calibrated": 0.3299,
-    "cutoff": 0.3596,
-    "cutoff:last18": 0.3596,
-    "cutoff:last6": 0.3596,
-    "generous": 0.3596,
-    "hedge": 0.2718,
-    "rigorous": 0.3596
-   },
-   "sector": "Avon Lane",
-   "shown": 0.5051,
-   "step": "R2"
-  },
-  "F4": {
-   "band": [
-    0.3804,
-    0.4402
-   ],
-   "band shown": [
-    0.3804,
-    0.4402
-   ],
-   "family range": [
-    0.3904,
-    0.4302
-   ],
-   "golden": 0.4106,
-   "own stump lost": 0.2363,
-   "routes": {
-    "calibrated": 0.25,
-    "cutoff": 0.3126,
-    "cutoff:last18": 0.3126,
-    "cutoff:last6": 0.3126,
-    "generous": 0.3126,
-    "hedge": 0.2363,
-    "rigorous": 0.3126
-   },
-   "sector": "Dunmore Lane",
-   "shown": 0.4106,
-   "step": "R2"
-  },
-  "F5": {
-   "band": [
-    7908.6744,
-    8948.7791
-   ],
-   "band shown": [
-    7909,
-    8949
-   ],
-   "family range": [
-    8082,
-    8775
-   ],
-   "golden": 8459.8422,
-   "own stump lost": 14117,
-   "routes": {
-    "calibrated": 14117,
-    "cutoff": 12682,
-    "cutoff:last18": 14750,
-    "cutoff:last6": 11414,
-    "generous": 7660,
-    "hedge": 14117,
-    "rigorous": 14595
-   },
-   "sector": "Carrick Inshore",
-   "shown": 8460,
-   "step": "R3"
-  },
-  "F6": {
-   "band": [
-    18660.587,
-    19814.8501
-   ],
-   "band shown": [
-    18661,
-    19815
-   ],
-   "family range": [
-    18922,
-    19619
-   ],
-   "golden": 19237.7185,
-   "own stump lost": 13163,
-   "routes": {
-    "calibrated": 13163,
-    "cutoff": 14837,
-    "cutoff:last18": 13168,
-    "cutoff:last6": 17284,
-    "generous": 26199,
-    "hedge": 13163,
-    "rigorous": 13103
-   },
-   "sector": "Dunmore Lane",
-   "shown": 19238,
-   "step": "R3"
-  }
- },
- "judge forks": {
-  "admitted range": {
-   "Dunmore Lane gap to 75": [
-    0.3,
-    17.5
-   ],
-   "Dunmore Lane half runs": [
-    80.8,
-    92.4
-   ],
-   "by sector": {
-    "Avon Lane": [
-     166.9,
-     184.1
+  "step1_bands": {
+    "ALP-ALB": [
+      197.48,
+      217.9
     ],
-    "Brannock Deep": [
-     94.8,
-     105.8
+    "ALP-BIN": [
+      82.18,
+      87.28
     ],
-    "Carrick Inshore": [
-     53.0,
-     64.2
+    "ALP-ENG": [
+      81.05,
+      86.14
     ],
-    "Dunmore Lane": [
-     75.3,
-     92.5
+    "ALP-KLO": [
+      75.3,
+      94.77
     ],
-    "Ellery Bank": [
-     526.9,
-     580.0
+    "ALP-MAG": [
+      82.47,
+      87.59
     ],
-    "Fenwick Shoal": [
-     43.1,
-     49.1
+    "ALP-REU": [
+      195.52,
+      210.26
     ],
-    "Glasson Outer": [
-     178.5,
-     197.1
+    "ALP-SIM": [
+      82.48,
+      87.59
     ]
-   },
-   "combinations": 792,
-   "step 1 forms": 11,
-   "step 2 forms": 12,
-   "step 3 forms": 6,
-   "thin": true
   },
-  "clock bins": {
-   "1 h": {
-    "F1": 0.1252,
-    "F2": 0.1297,
-    "call": {
-     "Avon Lane": "daily",
-     "Brannock Deep": "weekly",
-     "Carrick Inshore": "radar only",
-     "Dunmore Lane": "weekly",
-     "Ellery Bank": "daily",
-     "Fenwick Shoal": "radar only",
-     "Glasson Outer": "daily"
-    },
-    "inside F1 band": true,
-    "inside F2 band": true,
-    "moved": {},
-    "predicted age h": 7.02,
-    "same call": true,
-    "totals": {
-     "Avon Lane": 183.1,
-     "Brannock Deep": 104.1,
-     "Carrick Inshore": 60.8,
-     "Dunmore Lane": 86.4,
-     "Ellery Bank": 577.2,
-     "Fenwick Shoal": 47.8,
-     "Glasson Outer": 195.1
-    }
-   },
-   "2 h": {
-    "F1": 0.125,
-    "F2": 0.1295,
-    "call": {
-     "Avon Lane": "daily",
-     "Brannock Deep": "weekly",
-     "Carrick Inshore": "radar only",
-     "Dunmore Lane": "weekly",
-     "Ellery Bank": "daily",
-     "Fenwick Shoal": "radar only",
-     "Glasson Outer": "daily"
-    },
-    "inside F1 band": true,
-    "inside F2 band": true,
-    "moved": {},
-    "predicted age h": 7.05,
-    "same call": true,
-    "totals": {
-     "Avon Lane": 183.4,
-     "Brannock Deep": 104.3,
-     "Carrick Inshore": 60.9,
-     "Dunmore Lane": 86.6,
-     "Ellery Bank": 577.7,
-     "Fenwick Shoal": 47.9,
-     "Glasson Outer": 195.3
-    }
-   },
-   "3 h": {
-    "F1": 0.1276,
-    "F2": 0.1321,
-    "call": {
-     "Avon Lane": "daily",
-     "Brannock Deep": "weekly",
-     "Carrick Inshore": "radar only",
-     "Dunmore Lane": "weekly",
-     "Ellery Bank": "daily",
-     "Fenwick Shoal": "radar only",
-     "Glasson Outer": "daily"
-    },
-    "inside F1 band": true,
-    "inside F2 band": true,
-    "moved": {},
-    "predicted age h": 7.01,
-    "same call": true,
-    "totals": {
-     "Avon Lane": 179.8,
-     "Brannock Deep": 102.2,
-     "Carrick Inshore": 59.7,
-     "Dunmore Lane": 84.9,
-     "Ellery Bank": 566.7,
-     "Fenwick Shoal": 46.9,
-     "Glasson Outer": 191.5
-    }
-   },
-   "4 h": {
-    "F1": 0.1639,
-    "F2": 0.1689,
-    "call": {
-     "Avon Lane": "weekly",
-     "Brannock Deep": "weekly",
-     "Carrick Inshore": "radar only",
-     "Dunmore Lane": "radar only",
-     "Ellery Bank": "daily",
-     "Fenwick Shoal": "radar only",
-     "Glasson Outer": "weekly"
-    },
-    "inside F1 band": false,
-    "inside F2 band": false,
-    "moved": {
-     "Avon Lane": "weekly",
-     "Dunmore Lane": "radar only",
-     "Glasson Outer": "weekly"
-    },
-    "predicted age h": 5.68,
-    "same call": false,
-    "totals": {
-     "Avon Lane": 140.8,
-     "Brannock Deep": 79.5,
-     "Carrick Inshore": 46.5,
-     "Dunmore Lane": 66.4,
-     "Ellery Bank": 439.0,
-     "Fenwick Shoal": 36.3,
-     "Glasson Outer": 149.8
-    }
-   },
-   "6 h": {
-    "F1": 0.1411,
-    "F2": 0.1458,
-    "call": {
-     "Avon Lane": "daily",
-     "Brannock Deep": "weekly",
-     "Carrick Inshore": "radar only",
-     "Dunmore Lane": "weekly",
-     "Ellery Bank": "daily",
-     "Fenwick Shoal": "radar only",
-     "Glasson Outer": "daily"
-    },
-    "inside F1 band": false,
-    "inside F2 band": false,
-    "moved": {},
-    "predicted age h": 6.88,
-    "same call": true,
-    "totals": {
-     "Avon Lane": 162.9,
-     "Brannock Deep": 92.4,
-     "Carrick Inshore": 54.2,
-     "Dunmore Lane": 77.0,
-     "Ellery Bank": 514.2,
-     "Fenwick Shoal": 42.5,
-     "Glasson Outer": 173.6
-    }
-   },
-   "Brannock Deep catch 12 to 18 h": [
-    0.193,
-    0.321
-   ],
-   "Brannock Deep catch 16 to 20 h": [
-    0.054,
-    0.321
-   ],
-   "no bins": {
-    "F1": 0.1256,
-    "F2": 0.1301,
-    "predicted age h": 7.01
-   }
+  "step1_graded": {
+    "ALP-ALB": 206.89,
+    "ALP-KLO": 85.8
   },
-  "clock per sector": {
-   "F1": 0.1196,
-   "F2": 0.1333,
-   "call": {
-    "Avon Lane": "daily",
-    "Brannock Deep": "weekly",
-    "Carrick Inshore": "radar only",
-    "Dunmore Lane": "radar only",
-    "Ellery Bank": "daily",
-    "Fenwick Shoal": "radar only",
-    "Glasson Outer": "daily"
-   },
-   "inside F1 band": false,
-   "inside F2 band": true,
-   "moved": {
-    "Dunmore Lane": "radar only"
-   },
-   "same call": false,
-   "sectors": {
-    "Avon Lane": {
-     "catch": 0.1531,
-     "own names": 77.5
-    },
-    "Brannock Deep": {
-     "catch": 0.1196,
-     "own names": 32.9
-    },
-    "Carrick Inshore": {
-     "catch": 0.1526,
-     "own names": 50.3
-    },
-    "Dunmore Lane": {
-     "catch": 0.1651,
-     "own names": 18.0
-    },
-    "Ellery Bank": {
-     "catch": 0.1168,
-     "own names": 194.8
-    },
-    "Fenwick Shoal": {
-     "catch": 0.1129,
-     "own names": 15.2
-    },
-    "Glasson Outer": {
-     "catch": 0.1333,
-     "own names": 68.2
-    }
-   },
-   "totals": {
-    "Avon Lane": 170.8,
-    "Brannock Deep": 108.9,
-    "Carrick Inshore": 58.3,
-    "Dunmore Lane": 72.7,
-    "Ellery Bank": 596.9,
-    "Fenwick Shoal": 53.1,
-    "Glasson Outer": 189.7
-   }
+  "step1_params": {
+    "a0": 1.31671,
+    "c_in": 0.00525,
+    "q_half": 25.15862,
+    "gamma": 2.63114,
+    "kappa": 0.85,
+    "c_resusp": 0.01188,
+    "r2_in_window": 0.96892
   },
-  "lifetime laws": {
-   "exp": {
-    "Dunmore Lane": 81.5,
-    "F1": 0.1316,
-    "F2": 0.1358,
-    "call": {
-     "Avon Lane": "daily",
-     "Brannock Deep": "weekly",
-     "Carrick Inshore": "radar only",
-     "Dunmore Lane": "weekly",
-     "Ellery Bank": "daily",
-     "Fenwick Shoal": "radar only",
-     "Glasson Outer": "daily"
-    },
-    "inside F1 band": true,
-    "inside F2 band": true,
-    "moved": {},
-    "same call": true,
-    "totals": {
-     "Avon Lane": 172.9,
-     "Brannock Deep": 97.7,
-     "Carrick Inshore": 57.4,
-     "Dunmore Lane": 81.5,
-     "Ellery Bank": 542.2,
-     "Fenwick Shoal": 44.8,
-     "Glasson Outer": 183.8
-    }
-   },
-   "gamma": {
-    "Dunmore Lane": 80.5,
-    "F1": 0.1335,
-    "F2": 0.1378,
-    "call": {
-     "Avon Lane": "daily",
-     "Brannock Deep": "weekly",
-     "Carrick Inshore": "radar only",
-     "Dunmore Lane": "weekly",
-     "Ellery Bank": "daily",
-     "Fenwick Shoal": "radar only",
-     "Glasson Outer": "daily"
-    },
-    "inside F1 band": true,
-    "inside F2 band": true,
-    "moved": {},
-    "same call": true,
-    "totals": {
-     "Avon Lane": 170.7,
-     "Brannock Deep": 96.5,
-     "Carrick Inshore": 56.7,
-     "Dunmore Lane": 80.5,
-     "Ellery Bank": 535.6,
-     "Fenwick Shoal": 44.3,
-     "Glasson Outer": 181.4
-    }
-   },
-   "loglogistic": {
-    "Dunmore Lane": 86.4,
-    "F1": 0.1252,
-    "F2": 0.1297,
-    "call": {
-     "Avon Lane": "daily",
-     "Brannock Deep": "weekly",
-     "Carrick Inshore": "radar only",
-     "Dunmore Lane": "weekly",
-     "Ellery Bank": "daily",
-     "Fenwick Shoal": "radar only",
-     "Glasson Outer": "daily"
-    },
-    "inside F1 band": true,
-    "inside F2 band": true,
-    "moved": {},
-    "same call": true,
-    "totals": {
-     "Avon Lane": 183.1,
-     "Brannock Deep": 104.1,
-     "Carrick Inshore": 60.8,
-     "Dunmore Lane": 86.4,
-     "Ellery Bank": 577.2,
-     "Fenwick Shoal": 47.8,
-     "Glasson Outer": 195.1
-    }
-   },
-   "lognormal": {
-    "Dunmore Lane": 85.4,
-    "F1": 0.127,
-    "F2": 0.1313,
-    "call": {
-     "Avon Lane": "daily",
-     "Brannock Deep": "weekly",
-     "Carrick Inshore": "radar only",
-     "Dunmore Lane": "weekly",
-     "Ellery Bank": "daily",
-     "Fenwick Shoal": "radar only",
-     "Glasson Outer": "daily"
-    },
-    "inside F1 band": true,
-    "inside F2 band": true,
-    "moved": {},
-    "same call": true,
-    "totals": {
-     "Avon Lane": 181.0,
-     "Brannock Deep": 102.6,
-     "Carrick Inshore": 60.1,
-     "Dunmore Lane": 85.4,
-     "Ellery Bank": 569.2,
-     "Fenwick Shoal": 47.1,
-     "Glasson Outer": 192.6
-    }
-   },
-   "weibull": {
-    "Dunmore Lane": 82.2,
-    "F1": 0.1305,
-    "F2": 0.1347,
-    "call": {
-     "Avon Lane": "daily",
-     "Brannock Deep": "weekly",
-     "Carrick Inshore": "radar only",
-     "Dunmore Lane": "weekly",
-     "Ellery Bank": "daily",
-     "Fenwick Shoal": "radar only",
-     "Glasson Outer": "daily"
-    },
-    "inside F1 band": true,
-    "inside F2 band": true,
-    "moved": {},
-    "same call": true,
-    "totals": {
-     "Avon Lane": 174.2,
-     "Brannock Deep": 98.5,
-     "Carrick Inshore": 57.9,
-     "Dunmore Lane": 82.2,
-     "Ellery Bank": 546.3,
-     "Fenwick Shoal": 45.2,
-     "Glasson Outer": 185.2
-    }
-   }
+  "step1_diag": {
+    "r2_in_window": 0.9689,
+    "non_flush_spline_r2_mean": 0.3393,
+    "post14_mean_h_d": 0.3288,
+    "non_post14_mean_h_d": 0.2531,
+    "n_low_freshets": 146,
+    "n_high_freshets": 134
   },
-  "naming rate per sector": {
-   "Dunmore Lane flights": 20,
-   "F3": 0.4706,
-   "F4": 0.237,
-   "call": {
-    "Avon Lane": "daily",
-    "Brannock Deep": "weekly",
-    "Carrick Inshore": "radar only",
-    "Dunmore Lane": "radar only",
-    "Ellery Bank": "daily",
-    "Fenwick Shoal": "radar only",
-    "Glasson Outer": "daily"
-   },
-   "df": 6,
-   "inside F3 band": false,
-   "inside F4 band": false,
-   "likelihood ratio": 6.69,
-   "moved": {
-    "Dunmore Lane": "radar only"
-   },
-   "p": 0.35,
-   "pooled rate": 0.498,
-   "pooled shares agree": true,
-   "rates": {
-    "Avon Lane": 0.561,
-    "Brannock Deep": 0.389,
-    "Carrick Inshore": 0.401,
-    "Dunmore Lane": 1.0,
-    "Ellery Bank": 0.516,
-    "Fenwick Shoal": 0.367,
-    "Glasson Outer": 0.5
-   },
-   "same call": false,
-   "shares": {
-    "Avon Lane": 0.4706,
-    "Brannock Deep": 0.675,
-    "Carrick Inshore": 0.6235,
-    "Dunmore Lane": 0.237,
-    "Ellery Bank": 0.8779,
-    "Fenwick Shoal": 0.4649,
-    "Glasson Outer": 0.7565
-   },
-   "totals": {
-    "Avon Lane": 170.6,
-    "Brannock Deep": 121.9,
-    "Carrick Inshore": 70.6,
-    "Dunmore Lane": 49.9,
-    "Ellery Bank": 565.7,
-    "Fenwick Shoal": 57.8,
-    "Glasson Outer": 194.5
-   }
+  "step2_golden": {
+    "ALP-ALB": 130.8,
+    "ALP-BIN": 279.6,
+    "ALP-ENG": 116.4,
+    "ALP-KLO": 98.4,
+    "ALP-MAG": 84.0,
+    "ALP-REU": 289.2,
+    "ALP-SIM": 128.4
   },
-  "netting": {
-   "chance names": {
-    "Avon Lane": 31.5,
-    "Brannock Deep": 5.1,
-    "Carrick Inshore": 20.7,
-    "Dunmore Lane": 5.0,
-    "Ellery Bank": 19.2,
-    "Fenwick Shoal": 2.8,
-    "Glasson Outer": 6.8
-   },
-   "truly named": {
-    "Avon Lane": 77.5,
-    "Brannock Deep": 32.9,
-    "Carrick Inshore": 50.3,
-    "Dunmore Lane": 18.0,
-    "Ellery Bank": 194.8,
-    "Fenwick Shoal": 15.2,
-    "Glasson Outer": 68.2
-   }
-  },
-  "survival at the mean age 1 to 4 h": [
-   0.784,
-   0.613,
-   0.481,
-   0.38
-  ]
- },
- "lattice calls": {
-  "S1": {
-   "Avon Lane": "weekly",
-   "Brannock Deep": "radar only",
-   "Carrick Inshore": "radar only",
-   "Dunmore Lane": "radar only",
-   "Ellery Bank": "daily",
-   "Fenwick Shoal": "radar only",
-   "Glasson Outer": "weekly"
-  },
-  "S1+S2": {
-   "Avon Lane": "radar only",
-   "Brannock Deep": "radar only",
-   "Carrick Inshore": "radar only",
-   "Dunmore Lane": "radar only",
-   "Ellery Bank": "daily",
-   "Fenwick Shoal": "radar only",
-   "Glasson Outer": "radar only"
-  },
-  "S1+S2+S3": {
-   "Avon Lane": "radar only",
-   "Brannock Deep": "radar only",
-   "Carrick Inshore": "radar only",
-   "Dunmore Lane": "radar only",
-   "Ellery Bank": "daily",
-   "Fenwick Shoal": "radar only",
-   "Glasson Outer": "radar only"
-  },
-  "S1+S3": {
-   "Avon Lane": "weekly",
-   "Brannock Deep": "radar only",
-   "Carrick Inshore": "radar only",
-   "Dunmore Lane": "radar only",
-   "Ellery Bank": "daily",
-   "Fenwick Shoal": "radar only",
-   "Glasson Outer": "weekly"
-  },
-  "S2": {
-   "Avon Lane": "weekly",
-   "Brannock Deep": "radar only",
-   "Carrick Inshore": "radar only",
-   "Dunmore Lane": "radar only",
-   "Ellery Bank": "daily",
-   "Fenwick Shoal": "radar only",
-   "Glasson Outer": "weekly"
-  },
-  "S2+S3": {
-   "Avon Lane": "weekly",
-   "Brannock Deep": "radar only",
-   "Carrick Inshore": "radar only",
-   "Dunmore Lane": "radar only",
-   "Ellery Bank": "daily",
-   "Fenwick Shoal": "radar only",
-   "Glasson Outer": "weekly"
-  },
-  "S3": {
-   "Avon Lane": "daily",
-   "Brannock Deep": "weekly",
-   "Carrick Inshore": "weekly",
-   "Dunmore Lane": "radar only",
-   "Ellery Bank": "daily",
-   "Fenwick Shoal": "radar only",
-   "Glasson Outer": "daily"
-  }
- },
- "lattice moved": {
-  "S1": {
-   "Avon Lane": "weekly",
-   "Brannock Deep": "radar only",
-   "Dunmore Lane": "radar only",
-   "Glasson Outer": "weekly"
-  },
-  "S1+S2": {
-   "Avon Lane": "radar only",
-   "Brannock Deep": "radar only",
-   "Dunmore Lane": "radar only",
-   "Glasson Outer": "radar only"
-  },
-  "S1+S2+S3": {
-   "Avon Lane": "radar only",
-   "Brannock Deep": "radar only",
-   "Dunmore Lane": "radar only",
-   "Glasson Outer": "radar only"
-  },
-  "S1+S3": {
-   "Avon Lane": "weekly",
-   "Brannock Deep": "radar only",
-   "Dunmore Lane": "radar only",
-   "Glasson Outer": "weekly"
-  },
-  "S2": {
-   "Avon Lane": "weekly",
-   "Brannock Deep": "radar only",
-   "Dunmore Lane": "radar only",
-   "Glasson Outer": "weekly"
-  },
-  "S2+S3": {
-   "Avon Lane": "weekly",
-   "Brannock Deep": "radar only",
-   "Dunmore Lane": "radar only",
-   "Glasson Outer": "weekly"
-  },
-  "S3": {
-   "Carrick Inshore": "weekly",
-   "Dunmore Lane": "radar only"
-  }
- },
- "lattice totals": {
-  "S1": {
-   "Avon Lane": 120.6,
-   "Brannock Deep": 67.7,
-   "Carrick Inshore": 39.8,
-   "Dunmore Lane": 57.0,
-   "Ellery Bank": 375.5,
-   "Fenwick Shoal": 31.0,
-   "Glasson Outer": 128.1
-  },
-  "S1+S2": {
-   "Avon Lane": 64.9,
-   "Brannock Deep": 30.9,
-   "Carrick Inshore": 18.4,
-   "Dunmore Lane": 32.8,
-   "Ellery Bank": 189.9,
-   "Fenwick Shoal": 13.9,
-   "Glasson Outer": 63.6
-  },
-  "S1+S2+S3": {
-   "Avon Lane": 64.9,
-   "Brannock Deep": 30.9,
-   "Carrick Inshore": 30.6,
-   "Dunmore Lane": 22.4,
-   "Ellery Bank": 189.9,
-   "Fenwick Shoal": 13.9,
-   "Glasson Outer": 63.6
-  },
-  "S1+S3": {
-   "Avon Lane": 120.6,
-   "Brannock Deep": 67.7,
-   "Carrick Inshore": 66.5,
-   "Dunmore Lane": 39.0,
-   "Ellery Bank": 375.5,
-   "Fenwick Shoal": 31.0,
-   "Glasson Outer": 128.1
-  },
-  "S2": {
-   "Avon Lane": 98.6,
-   "Brannock Deep": 47.5,
-   "Carrick Inshore": 28.0,
-   "Dunmore Lane": 49.8,
-   "Ellery Bank": 291.9,
-   "Fenwick Shoal": 21.5,
-   "Glasson Outer": 96.9
-  },
-  "S2+S3": {
-   "Avon Lane": 98.6,
-   "Brannock Deep": 47.5,
-   "Carrick Inshore": 46.8,
-   "Dunmore Lane": 34.0,
-   "Ellery Bank": 291.9,
-   "Fenwick Shoal": 21.5,
-   "Glasson Outer": 96.9
-  },
-  "S3": {
-   "Avon Lane": 183.1,
-   "Brannock Deep": 104.1,
-   "Carrick Inshore": 101.5,
-   "Dunmore Lane": 59.1,
-   "Ellery Bank": 577.2,
-   "Fenwick Shoal": 47.8,
-   "Glasson Outer": 195.1
-  }
- },
- "margins by step": {
-  "Avon Lane": {
-   "margin": 33.1,
-   "margin over twice the largest": 3.89,
-   "step spreads": [
-    4.26,
-    2.08,
-    0.07
-   ]
-  },
-  "Brannock Deep": {
-   "margin": 29.1,
-   "margin over twice the largest": 5.33,
-   "step spreads": [
-    2.73,
-    1.5,
-    0.06
-   ]
-  },
-  "Carrick Inshore": {
-   "margin": 14.2,
-   "margin over twice the largest": 2.6,
-   "step spreads": [
-    1.41,
-    0.92,
-    2.72
-   ]
-  },
-  "Dunmore Lane": {
-   "margin": 11.4,
-   "margin over twice the largest": 1.35,
-   "step spreads": [
-    2.03,
-    4.25,
-    1.71
-   ]
-  },
-  "Ellery Bank": {
-   "margin": 427.2,
-   "margin over twice the largest": 14.48,
-   "step spreads": [
-    14.75,
-    4.88,
-    0.21
-   ]
-  },
-  "Fenwick Shoal": {
-   "margin": 27.2,
-   "margin over twice the largest": 10.7,
-   "step spreads": [
-    1.27,
-    1.26,
-    0.0
-   ]
-  },
-  "Glasson Outer": {
-   "margin": 45.1,
-   "margin over twice the largest": 4.75,
-   "step spreads": [
-    4.74,
-    1.77,
-    0.01
-   ]
-  }
- },
- "offset rows": 234,
- "over sides": {
-  "S1": {
-   "Avon Lane": 246.7,
-   "Brannock Deep": 141.6,
-   "Carrick Inshore": 82.7,
-   "Dunmore Lane": 116.6,
-   "Ellery Bank": 790.5,
-   "Fenwick Shoal": 65.7,
-   "Glasson Outer": 263.3
-  },
-  "S2": {
-   "Avon Lane": 362.6,
-   "Brannock Deep": 180.5,
-   "Carrick Inshore": 113.2,
-   "Dunmore Lane": 210.5,
-   "Ellery Bank": 644.4,
-   "Fenwick Shoal": 106.3,
-   "Glasson Outer": 257.2
-  },
-  "S3": {
-   "Avon Lane": 183.1,
-   "Brannock Deep": 104.1,
-   "Carrick Inshore": 57.5,
-   "Dunmore Lane": 213.9,
-   "Ellery Bank": 577.2,
-   "Fenwick Shoal": 47.8,
-   "Glasson Outer": 195.1
-  }
- },
- "perturbations": [
-  {
-   "answer": [
-    "Avon Lane: daily",
-    "Brannock Deep: weekly",
-    "Carrick Inshore: radar only",
-    "Dunmore Lane: weekly",
-    "Ellery Bank: daily",
-    "Fenwick Shoal: radar only",
-    "Glasson Outer: daily"
-   ],
-   "input": "radar's catch -5%",
-   "totals": {
-    "Avon Lane": 192.8,
-    "Brannock Deep": 109.6,
-    "Carrick Inshore": 64.0,
-    "Dunmore Lane": 91.0,
-    "Ellery Bank": 607.6,
-    "Fenwick Shoal": 50.3,
-    "Glasson Outer": 205.3
-   }
-  },
-  {
-   "answer": [
-    "Avon Lane: daily",
-    "Brannock Deep: weekly",
-    "Carrick Inshore: radar only",
-    "Dunmore Lane: weekly",
-    "Ellery Bank: daily",
-    "Fenwick Shoal: radar only",
-    "Glasson Outer: daily"
-   ],
-   "input": "radar's catch +5%",
-   "totals": {
-    "Avon Lane": 174.4,
-    "Brannock Deep": 99.1,
-    "Carrick Inshore": 57.9,
-    "Dunmore Lane": 82.3,
-    "Ellery Bank": 549.7,
-    "Fenwick Shoal": 45.5,
-    "Glasson Outer": 185.8
-   }
-  },
-  {
-   "answer": [
-    "Avon Lane: daily",
-    "Brannock Deep: weekly",
-    "Carrick Inshore: radar only",
-    "Dunmore Lane: weekly",
-    "Ellery Bank: daily",
-    "Fenwick Shoal: radar only",
-    "Glasson Outer: daily"
-   ],
-   "input": "genuine share -5%",
-   "totals": {
-    "Avon Lane": 174.0,
-    "Brannock Deep": 98.9,
-    "Carrick Inshore": 57.8,
-    "Dunmore Lane": 82.1,
-    "Ellery Bank": 548.4,
-    "Fenwick Shoal": 45.4,
-    "Glasson Outer": 185.3
-   }
-  },
-  {
-   "answer": [
-    "Avon Lane: daily",
-    "Brannock Deep: weekly",
-    "Carrick Inshore: radar only",
-    "Dunmore Lane: weekly",
-    "Ellery Bank: daily",
-    "Fenwick Shoal: radar only",
-    "Glasson Outer: daily"
-   ],
-   "input": "genuine share +5%",
-   "totals": {
-    "Avon Lane": 192.3,
-    "Brannock Deep": 109.3,
-    "Carrick Inshore": 63.9,
-    "Dunmore Lane": 90.8,
-    "Ellery Bank": 606.1,
-    "Fenwick Shoal": 50.2,
-    "Glasson Outer": 204.8
-   }
-  },
-  {
-   "answer": [
-    "Avon Lane: daily",
-    "Brannock Deep: weekly",
-    "Carrick Inshore: radar only",
-    "Dunmore Lane: weekly",
-    "Ellery Bank: daily",
-    "Fenwick Shoal: radar only",
-    "Glasson Outer: daily"
-   ],
-   "input": "2027 transits -3%",
-   "totals": {
-    "Avon Lane": 177.6,
-    "Brannock Deep": 101.0,
-    "Carrick Inshore": 59.0,
-    "Dunmore Lane": 83.9,
-    "Ellery Bank": 559.9,
-    "Fenwick Shoal": 46.4,
-    "Glasson Outer": 189.2
-   }
-  },
-  {
-   "answer": [
-    "Avon Lane: daily",
-    "Brannock Deep: weekly",
-    "Carrick Inshore: radar only",
-    "Dunmore Lane: weekly",
-    "Ellery Bank: daily",
-    "Fenwick Shoal: radar only",
-    "Glasson Outer: daily"
-   ],
-   "input": "2027 transits +3%",
-   "totals": {
-    "Avon Lane": 188.6,
-    "Brannock Deep": 107.2,
-    "Carrick Inshore": 62.7,
-    "Dunmore Lane": 89.0,
-    "Ellery Bank": 594.6,
-    "Fenwick Shoal": 49.2,
-    "Glasson Outer": 200.9
-   }
-  }
- ],
- "prices": {
-  "calibrated": 10,
-  "cutoff": 10,
-  "generous": 22,
-  "golden": 100,
-  "hedge": 10,
-  "one hard step lost": 60,
-  "reflex": 10,
-  "rigorous": 10,
-  "two hard steps lost": 35
- },
- "rigorous route": {
-  "Avon Lane": 90.4,
-  "Brannock Deep": 43.2,
-  "Carrick Inshore": 43.9,
-  "Dunmore Lane": 31.0,
-  "Ellery Bank": 262.9,
-  "Fenwick Shoal": 19.3,
-  "Glasson Outer": 88.7
- },
- "run route calls": {
-  "calibrated": {
-   "Avon Lane": "weekly",
-   "Brannock Deep": "radar only",
-   "Carrick Inshore": "radar only",
-   "Dunmore Lane": "radar only",
-   "Ellery Bank": "daily",
-   "Fenwick Shoal": "radar only",
-   "Glasson Outer": "weekly"
-  },
-  "cutoff": {
-   "Avon Lane": "weekly",
-   "Brannock Deep": "radar only",
-   "Carrick Inshore": "radar only",
-   "Dunmore Lane": "radar only",
-   "Ellery Bank": "daily",
-   "Fenwick Shoal": "radar only",
-   "Glasson Outer": "weekly"
-  },
-  "cutoff:last18": {
-   "Avon Lane": "weekly",
-   "Brannock Deep": "radar only",
-   "Carrick Inshore": "radar only",
-   "Dunmore Lane": "radar only",
-   "Ellery Bank": "daily",
-   "Fenwick Shoal": "radar only",
-   "Glasson Outer": "weekly"
-  },
-  "cutoff:last6": {
-   "Avon Lane": "weekly",
-   "Brannock Deep": "radar only",
-   "Carrick Inshore": "radar only",
-   "Dunmore Lane": "radar only",
-   "Ellery Bank": "daily",
-   "Fenwick Shoal": "radar only",
-   "Glasson Outer": "weekly"
-  },
-  "generous": {
-   "Avon Lane": "weekly",
-   "Brannock Deep": "radar only",
-   "Carrick Inshore": "radar only",
-   "Dunmore Lane": "radar only",
-   "Ellery Bank": "daily",
-   "Fenwick Shoal": "radar only",
-   "Glasson Outer": "weekly"
-  },
-  "hedge": {
-   "Avon Lane": "radar only",
-   "Brannock Deep": "radar only",
-   "Carrick Inshore": "radar only",
-   "Dunmore Lane": "radar only",
-   "Ellery Bank": "daily",
-   "Fenwick Shoal": "radar only",
-   "Glasson Outer": "radar only"
-  }
- },
- "run routes": {
-  "calibrated": {
-   "Avon Lane": 83.0,
-   "Brannock Deep": 53.6,
-   "Carrick Inshore": 64.8,
-   "Dunmore Lane": 24.9,
-   "Ellery Bank": 244.4,
-   "Fenwick Shoal": 24.1,
-   "Glasson Outer": 101.7
-  },
-  "cutoff": {
-   "Avon Lane": 84.8,
-   "Brannock Deep": 39.8,
-   "Carrick Inshore": 36.4,
-   "Dunmore Lane": 33.5,
-   "Ellery Bank": 247.9,
-   "Fenwick Shoal": 18.1,
-   "Glasson Outer": 83.2
-  },
-  "cutoff:last18": {
-   "Avon Lane": 86.1,
-   "Brannock Deep": 40.3,
-   "Carrick Inshore": 42.4,
-   "Dunmore Lane": 29.7,
-   "Ellery Bank": 249.8,
-   "Fenwick Shoal": 18.4,
-   "Glasson Outer": 84.3
-  },
-  "cutoff:last6": {
-   "Avon Lane": 88.1,
-   "Brannock Deep": 40.5,
-   "Carrick Inshore": 32.8,
-   "Dunmore Lane": 39.0,
-   "Ellery Bank": 256.9,
-   "Fenwick Shoal": 19.0,
-   "Glasson Outer": 85.6
-  },
-  "generous": {
-   "Avon Lane": 90.4,
-   "Brannock Deep": 43.2,
-   "Carrick Inshore": 23.0,
-   "Dunmore Lane": 62.1,
-   "Ellery Bank": 262.9,
-   "Fenwick Shoal": 19.3,
-   "Glasson Outer": 88.7
-  },
-  "hedge": {
-   "Avon Lane": 64.9,
-   "Brannock Deep": 30.9,
-   "Carrick Inshore": 30.6,
-   "Dunmore Lane": 22.4,
-   "Ellery Bank": 189.9,
-   "Fenwick Shoal": 13.9,
-   "Glasson Outer": 63.6
-  }
- },
- "sectors": {
-  "Avon Lane": {
-   "alerts": 285,
-   "battery spread": 4.2,
-   "catch": 0.143,
-   "catch all slicks": 0.1424,
-   "catch raw": 0.1427866810353287,
-   "chance rate": 0.1519,
-   "counted 2021 to 2026": 1007.7,
-   "discharges 2027": 183.1,
-   "discharges raw": 183.12234867077984,
-   "finds": 316,
-   "flights": 97,
-   "flown named": 59,
-   "flown unnamed": 38,
-   "genuine share": 0.505,
-   "genuine share raw": 0.5050710690677542,
-   "margin": 33.1,
-   "margin over spread": 7.8,
-   "named": 109,
-   "named share": 0.382,
-   "nearest line": 150.0,
-   "oil found": 32,
-   "oil found named": 25,
-   "per 1,000 transits": 6.285,
-   "scenes": 2327,
-   "tasking named": 0.541,
-   "tasking unnamed": 0.216,
-   "tier": "daily",
-   "transits 2021 to 2026": 160327,
-   "transits 2027": 29134,
-   "transits raw": 29134.401352396584,
-   "usable scenes": 1785
-  },
-  "Brannock Deep": {
-   "alerts": 125,
-   "battery spread": 2.8,
-   "catch": 0.125,
-   "catch all slicks": 0.1249,
-   "catch raw": 0.12519200315619514,
-   "chance rate": 0.0556,
-   "counted 2021 to 2026": 575.5,
-   "discharges 2027": 104.1,
-   "discharges raw": 104.08459693103823,
-   "finds": 131,
-   "flights": 44,
-   "flown named": 22,
-   "flown unnamed": 22,
-   "genuine share": 0.577,
-   "genuine share raw": 0.576568756529547,
-   "margin": 29.1,
-   "margin over spread": 10.3,
-   "named": 38,
-   "named share": 0.304,
-   "nearest line": 75.0,
-   "oil found": 19,
-   "oil found named": 12,
-   "per 1,000 transits": 14.843,
-   "scenes": 2185,
-   "tasking named": 0.579,
-   "tasking unnamed": 0.253,
-   "tier": "weekly",
-   "transits 2021 to 2026": 38769,
-   "transits 2027": 7012,
-   "transits raw": 7012.214274520346,
-   "usable scenes": 1577
-  },
-  "Carrick Inshore": {
-   "alerts": 203,
-   "battery spread": 4.1,
-   "catch": 0.146,
-   "catch all slicks": 0.1458,
-   "catch raw": 0.14620617500908595,
-   "chance rate": 0.1357,
-   "counted 2021 to 2026": 745.8,
-   "discharges 2027": 60.8,
-   "discharges raw": 60.84197585541231,
-   "finds": 200,
-   "flights": 64,
-   "flown named": 47,
-   "flown unnamed": 17,
-   "genuine share": 0.537,
-   "genuine share raw": 0.5373583158384315,
-   "margin": -14.2,
-   "margin over spread": 3.5,
-   "named": 71,
-   "named share": 0.35,
-   "nearest line": 75.0,
-   "oil found": 32,
-   "oil found named": 27,
-   "per 1,000 transits": 7.192,
-   "scenes": 2408,
-   "tasking named": 0.662,
-   "tasking unnamed": 0.129,
-   "tier": "radar only",
-   "transits 2021 to 2026": 103700,
-   "transits 2027": 8460,
-   "transits raw": 8459.84216001116,
-   "usable scenes": 1843
-  },
-  "Dunmore Lane": {
-   "alerts": 76,
-   "battery spread": 2.6,
-   "catch": 0.139,
-   "catch all slicks": 0.1385,
-   "catch raw": 0.13884861222713807,
-   "chance rate": 0.0868,
-   "counted 2021 to 2026": 224.7,
-   "discharges 2027": 86.4,
-   "discharges raw": 86.44413389961274,
-   "finds": 49,
-   "flights": 20,
-   "flown named": 11,
-   "flown unnamed": 9,
-   "genuine share": 0.411,
-   "genuine share raw": 0.4105961625224763,
-   "margin": 11.4,
-   "margin over spread": 4.4,
-   "named": 23,
-   "named share": 0.303,
-   "nearest line": 75.0,
-   "oil found": 5,
-   "oil found named": 5,
-   "per 1,000 transits": 4.493,
-   "scenes": 2320,
-   "tasking named": 0.478,
-   "tasking unnamed": 0.17,
-   "tier": "weekly",
-   "transits 2021 to 2026": 49996,
-   "transits 2027": 19238,
-   "transits raw": 19237.71850817725,
-   "usable scenes": 1724
-  },
-  "Ellery Bank": {
-   "alerts": 430,
-   "battery spread": 14.6,
-   "catch": 0.121,
-   "catch all slicks": 0.1205,
-   "catch raw": 0.1207768560501108,
-   "chance rate": 0.0816,
-   "counted 2021 to 2026": 3188.0,
-   "discharges 2027": 577.2,
-   "discharges raw": 577.2334596762603,
-   "finds": 671,
-   "flights": 192,
-   "flown named": 141,
-   "flown unnamed": 51,
-   "genuine share": 0.896,
-   "genuine share raw": 0.8958070876756505,
-   "margin": 427.2,
-   "margin over spread": 29.2,
-   "named": 214,
-   "named share": 0.498,
-   "nearest line": 150.0,
-   "oil found": 107,
-   "oil found named": 83,
-   "per 1,000 transits": 53.407,
-   "scenes": 2187,
-   "tasking named": 0.659,
-   "tasking unnamed": 0.236,
-   "tier": "daily",
-   "transits 2021 to 2026": 59693,
-   "transits 2027": 10808,
-   "transits raw": 10808.196277321083,
-   "usable scenes": 1514
-  },
-  "Fenwick Shoal": {
-   "alerts": 88,
-   "battery spread": 1.3,
-   "catch": 0.125,
-   "catch all slicks": 0.125,
-   "catch raw": 0.12534135327774762,
-   "chance rate": 0.0381,
-   "counted 2021 to 2026": 270.1,
-   "discharges 2027": 47.8,
-   "discharges raw": 47.80951970363541,
-   "finds": 61,
-   "flights": 28,
-   "flown named": 9,
-   "flown unnamed": 19,
-   "genuine share": 0.385,
-   "genuine share raw": 0.3848986932633352,
-   "margin": -27.2,
-   "margin over spread": 21.1,
-   "named": 18,
-   "named share": 0.205,
-   "nearest line": 75.0,
-   "oil found": 8,
-   "oil found named": 4,
-   "per 1,000 transits": 11.58,
-   "scenes": 2097,
-   "tasking named": 0.5,
-   "tasking unnamed": 0.271,
-   "tier": "radar only",
-   "transits 2021 to 2026": 23326,
-   "transits 2027": 4129,
-   "transits raw": 4128.530429365722,
-   "usable scenes": 1583
-  },
-  "Glasson Outer": {
-   "alerts": 181,
-   "battery spread": 4.8,
-   "catch": 0.13,
-   "catch all slicks": 0.1294,
-   "catch raw": 0.12968698958943262,
-   "chance rate": 0.0605,
-   "counted 2021 to 2026": 1058.1,
-   "discharges 2027": 195.1,
-   "discharges raw": 195.05100749611125,
-   "finds": 218,
-   "flights": 63,
-   "flown named": 46,
-   "flown unnamed": 17,
-   "genuine share": 0.758,
-   "genuine share raw": 0.7584358162307896,
-   "margin": 45.1,
-   "margin over spread": 9.4,
-   "named": 75,
-   "named share": 0.414,
-   "nearest line": 150.0,
-   "oil found": 36,
-   "oil found named": 30,
-   "per 1,000 transits": 23.99,
-   "scenes": 2232,
-   "tasking named": 0.613,
-   "tasking unnamed": 0.16,
-   "tier": "daily",
-   "transits 2021 to 2026": 44107,
-   "transits 2027": 8131,
-   "transits raw": 8130.593055993699,
-   "usable scenes": 1619
-  }
- },
- "seed": 37,
- "step1": {
-  "admitted": [
-   "lognormal",
-   "loglogistic"
-  ],
-  "aic over best": {
-   "exp": 20.1,
-   "gamma": 21.8,
-   "loglogistic": 0.0,
-   "lognormal": 3.9,
-   "weibull": 22.0
-  },
-  "catch": {
-   "Avon Lane": 0.1428,
-   "Brannock Deep": 0.1252,
-   "Carrick Inshore": 0.1462,
-   "Dunmore Lane": 0.1388,
-   "Ellery Bank": 0.1208,
-   "Fenwick Shoal": 0.1253,
-   "Glasson Outer": 0.1297
-  },
-  "catch any hour": {
-   "Avon Lane": 0.2168,
-   "Brannock Deep": 0.1925,
-   "Carrick Inshore": 0.2233,
-   "Dunmore Lane": 0.2107,
-   "Ellery Bank": 0.1857,
-   "Fenwick Shoal": 0.1936,
-   "Glasson Outer": 0.1975
-  },
-  "catch by hour": {
-   "Avon Lane": [
-    0.2371,
-    0.281,
-    0.3214,
-    0.3506,
-    0.3688,
-    0.3777,
-    0.0816,
-    0.0784,
-    0.0966,
-    0.1194,
-    0.1499,
-    0.1876,
-    0.2292,
-    0.2717,
-    0.3084,
-    0.3353,
-    0.3505,
-    0.3409,
-    0.0664,
-    0.0808,
-    0.0993,
-    0.1235,
-    0.1547,
-    0.192
-   ],
-   "Brannock Deep": [
-    0.2075,
-    0.2469,
-    0.2832,
-    0.3094,
-    0.3258,
-    0.3337,
-    0.0756,
-    0.0724,
-    0.0883,
-    0.1085,
-    0.1354,
-    0.1691,
-    0.206,
-    0.2429,
-    0.2761,
-    0.3002,
-    0.3133,
-    0.3058,
-    0.0569,
-    0.069,
-    0.0853,
-    0.1071,
-    0.1349,
-    0.1677
-   ],
-   "Carrick Inshore": [
-    0.2346,
-    0.2787,
-    0.3187,
-    0.3482,
-    0.3656,
-    0.3746,
-    0.0867,
-    0.0851,
-    0.1051,
-    0.1302,
-    0.1603,
-    0.2004,
-    0.2447,
-    0.2893,
-    0.3282,
-    0.3567,
-    0.3732,
-    0.3623,
-    0.0674,
-    0.0813,
-    0.0996,
-    0.1235,
-    0.1546,
-    0.1899
-   ],
-   "Dunmore Lane": [
-    0.2258,
-    0.2684,
-    0.307,
-    0.3359,
-    0.354,
-    0.3628,
-    0.08,
-    0.0783,
-    0.0961,
-    0.1188,
-    0.1486,
-    0.1852,
-    0.2254,
-    0.2666,
-    0.3029,
-    0.3291,
-    0.3445,
-    0.3349,
-    0.0645,
-    0.0786,
-    0.0964,
-    0.1193,
-    0.1491,
-    0.1842
-   ],
-   "Ellery Bank": [
-    0.1919,
-    0.2285,
-    0.2624,
-    0.2875,
-    0.3029,
-    0.3106,
-    0.0739,
-    0.0695,
-    0.0863,
-    0.1074,
-    0.1346,
-    0.1682,
-    0.2059,
-    0.2436,
-    0.2766,
-    0.3009,
-    0.315,
-    0.3057,
-    0.0555,
-    0.0659,
-    0.0807,
-    0.101,
-    0.1254,
-    0.1557
-   ],
-   "Fenwick Shoal": [
-    0.2024,
-    0.2415,
-    0.2777,
-    0.3042,
-    0.3202,
-    0.3284,
-    0.0739,
-    0.0707,
-    0.0885,
-    0.1107,
-    0.139,
-    0.1744,
-    0.2126,
-    0.2516,
-    0.2864,
-    0.3118,
-    0.3264,
-    0.3177,
-    0.0561,
-    0.0681,
-    0.084,
-    0.1047,
-    0.1308,
-    0.1635
-   ],
-   "Glasson Outer": [
-    0.2134,
-    0.2528,
-    0.2901,
-    0.3165,
-    0.332,
-    0.34,
-    0.0768,
-    0.0733,
-    0.0894,
-    0.1105,
-    0.1387,
-    0.1732,
-    0.2114,
-    0.2501,
-    0.2837,
-    0.3079,
-    0.3215,
-    0.3121,
-    0.06,
-    0.0732,
-    0.0897,
-    0.1114,
-    0.1393,
-    0.1726
-   ]
-  },
-  "catch caught hours": {
-   "Avon Lane": 0.2058,
-   "Brannock Deep": 0.1822,
-   "Carrick Inshore": 0.213,
-   "Dunmore Lane": 0.2005,
-   "Ellery Bank": 0.1774,
-   "Fenwick Shoal": 0.1845,
-   "Glasson Outer": 0.1874
-  },
-  "caught 15 to 18": 0.276,
-  "clock 18 to 21": 0.544,
-  "clock by hour": [
-   [
-    0,
-    0.0073,
-    0.0102
-   ],
-   [
-    1,
-    0.0081,
-    0.0164
-   ],
-   [
-    2,
-    0.0072,
-    0.0156
-   ],
-   [
-    3,
-    0.0069,
-    0.0169
-   ],
-   [
-    4,
-    0.0084,
-    0.0208
-   ],
-   [
-    5,
-    0.0037,
-    0.0098
-   ],
-   [
-    6,
-    0.0048,
-    0.0029
-   ],
-   [
-    7,
-    0.0071,
-    0.0044
-   ],
-   [
-    8,
-    0.0076,
-    0.0058
-   ],
-   [
-    9,
-    0.001,
-    0.0002
-   ],
-   [
-    10,
-    0.0126,
-    0.0138
-   ],
-   [
-    11,
-    0.0057,
-    0.0081
-   ],
-   [
-    12,
-    0.0168,
-    0.028
-   ],
-   [
-    13,
-    0.0062,
-    0.013
-   ],
-   [
-    14,
-    0.0095,
-    0.0209
-   ],
-   [
-    15,
-    0.0183,
-    0.0448
-   ],
-   [
-    16,
-    0.0251,
-    0.063
-   ],
-   [
-    17,
-    0.0675,
-    0.1685
-   ],
-   [
-    18,
-    0.1556,
-    0.0726
-   ],
-   [
-    19,
-    0.235,
-    0.1279
-   ],
-   [
-    20,
-    0.153,
-    0.1004
-   ],
-   [
-    21,
-    0.1268,
-    0.1077
-   ],
-   [
-    22,
-    0.0557,
-    0.0603
-   ],
-   [
-    23,
-    0.0503,
-    0.0679
-   ]
-  ],
-  "counted from h": 1.0,
-  "finds": 1646,
-  "fits": {
-   "exp": [
-    6.4346
-   ],
-   "gamma": [
-    1.075,
-    6.1718
-   ],
-   "loglogistic": [
-    6.6368,
-    3.0746
-   ],
-   "lognormal": [
-    1.7812,
-    0.703
-   ],
-   "weibull": [
-    0.9851,
-    6.3122
-   ]
-  },
-  "law": "loglogistic",
-  "loglik": {
-   "exp": -3266.04,
-   "gamma": -3265.93,
-   "loglogistic": -3255.01,
-   "lognormal": -3256.94,
-   "weibull": -3266.02
-  },
-  "looks": 8639,
-  "mean life h": 7.95,
-  "netted hours": {
-   "Avon Lane": {
-    "named": 109,
-    "netted by hour": [
-     -1.82,
-     4.43,
-     2.58,
-     0.54,
-     0.47,
-     0.4,
-     -0.27,
-     1.13,
-     -0.09,
-     -0.13,
-     -1.13,
-     -0.2,
-     3.94,
-     2.94,
-     2.94,
-     1.73,
-     4.24,
-     12.76,
-     7.4,
-     6.65,
-     3.47,
-     8.73,
-     7.14,
-     9.62
+  "step2_bands": {
+    "ALP-ALB": [
+      126.87,
+      134.73
     ],
-    "own ships": 77.5
-   },
-   "Brannock Deep": {
-    "named": 38,
-    "netted by hour": [
-     -0.07,
-     0.59,
-     -0.07,
-     -0.26,
-     -0.37,
-     0.67,
-     -0.15,
-     -0.15,
-     -0.04,
-     -0.18,
-     -0.18,
-     -0.15,
-     1.74,
-     0.85,
-     -0.04,
-     1.74,
-     0.78,
-     3.85,
-     1.74,
-     3.67,
-     2.71,
-     9.67,
-     4.71,
-     1.82
+    "ALP-BIN": [
+      254.09,
+      287.99
     ],
-    "own ships": 32.9
-   },
-   "Carrick Inshore": {
-    "named": 71,
-    "netted by hour": [
-     0.13,
-     0.21,
-     -0.87,
-     3.21,
-     1.1,
-     -0.05,
-     0.95,
-     0.17,
-     1.25,
-     -1.17,
-     2.17,
-     2.13,
-     0.13,
-     1.29,
-     -0.83,
-     3.25,
-     0.98,
-     12.32,
-     4.1,
-     6.02,
-     2.29,
-     5.06,
-     2.21,
-     4.21
+    "ALP-ENG": [
+      112.83,
+      119.9
     ],
-    "own ships": 50.3
-   },
-   "Dunmore Lane": {
-    "named": 23,
-    "netted by hour": [
-     -0.27,
-     0.77,
-     -0.27,
-     -0.23,
-     0.66,
-     1.89,
-     -0.11,
-     0.85,
-     0.77,
-     -0.15,
-     -0.34,
-     -0.31,
-     1.73,
-     0.77,
-     0.66,
-     2.0,
-     0.96,
-     2.96,
-     1.85,
-     0.73,
-     -0.27,
-     1.89,
-     -0.31,
-     1.73
+    "ALP-KLO": [
+      93.9,
+      101.36
     ],
-    "own ships": 18.0
-   },
-   "Ellery Bank": {
-    "named": 214,
-    "netted by hour": [
-     6.23,
-     2.02,
-     4.1,
-     3.93,
-     4.96,
-     0.96,
-     1.26,
-     -0.49,
-     0.12,
-     2.4,
-     3.26,
-     2.37,
-     4.45,
-     0.45,
-     5.21,
-     8.29,
-     16.26,
-     26.29,
-     13.48,
-     28.07,
-     26.99,
-     18.07,
-     6.12,
-     9.99
+    "ALP-MAG": [
+      81.48,
+      86.52
     ],
-    "own ships": 194.8
-   },
-   "Fenwick Shoal": {
-    "named": 18,
-    "netted by hour": [
-     -0.04,
-     -0.12,
-     -0.17,
-     -0.12,
-     0.92,
-     -0.08,
-     -0.08,
-     -0.21,
-     0.88,
-     -0.25,
-     0.83,
-     -0.08,
-     -0.04,
-     -0.08,
-     0.0,
-     1.83,
-     0.83,
-     2.96,
-     -0.08,
-     5.71,
-     1.92,
-     -0.04,
-     -0.12,
-     0.88
+    "ALP-REU": [
+      280.52,
+      297.88
     ],
-    "own ships": 15.2
-   },
-   "Glasson Outer": {
-    "named": 75,
-    "netted by hour": [
-     0.47,
-     -0.41,
-     1.81,
-     0.63,
-     1.78,
-     0.69,
-     -0.25,
-     0.72,
-     -0.25,
-     -0.41,
-     1.69,
-     -0.06,
-     0.84,
-     -0.28,
-     1.59,
-     1.63,
-     4.72,
-     15.81,
-     4.69,
-     7.56,
-     8.78,
-     5.84,
-     7.78,
-     2.78
-    ],
-    "own ships": 68.2
-   }
+    "ALP-SIM": [
+      124.54,
+      132.26
+    ]
   },
-  "params": [
-   6.6368,
-   3.0746
+  "step2_graded": {
+    "ALP-BIN": 279.6,
+    "ALP-MAG": 84.0
+  },
+  "step2_diag": {
+    "stale_rate_min": 0.07,
+    "stale_rate_max": 0.0766,
+    "uncond_lab_r2": 0.8207,
+    "deconv_lab_r2": 0.9922,
+    "uncond_lab_bias_mg_l": 0.0091,
+    "n_stale_rise_lab": 29,
+    "n_stale_fall_lab": 19
+  },
+  "step3_golden": {
+    "ALP-ALB": 78.37,
+    "ALP-BIN": 83.65,
+    "ALP-ENG": 316.01,
+    "ALP-KLO": 107.05,
+    "ALP-MAG": 84.34,
+    "ALP-REU": 666.2,
+    "ALP-SIM": 30.52
+  },
+  "step3_bands": {
+    "ALP-ALB": [
+      74.98,
+      82.54
+    ],
+    "ALP-BIN": [
+      73.92,
+      89.53
+    ],
+    "ALP-ENG": [
+      306.52,
+      325.49
+    ],
+    "ALP-KLO": [
+      93.92,
+      112.61
+    ],
+    "ALP-MAG": [
+      76.64,
+      89.86
+    ],
+    "ALP-REU": [
+      646.21,
+      686.19
+    ],
+    "ALP-SIM": [
+      26.05,
+      35.59
+    ]
+  },
+  "step3_graded": {
+    "ALP-ENG": 316.01,
+    "ALP-SIM": 30.52
+  },
+  "step3_params": {
+    "ALP-ALB": {
+      "c_bg": 298.921,
+      "beta": 1.213,
+      "sigma": 46.691
+    },
+    "ALP-BIN": {
+      "c_bg": 295.049,
+      "beta": 1.191,
+      "sigma": 47.873
+    },
+    "ALP-ENG": {
+      "c_bg": 300.337,
+      "beta": 1.236,
+      "sigma": 46.586
+    },
+    "ALP-KLO": {
+      "c_bg": 295.16,
+      "beta": 1.191,
+      "sigma": 45.997
+    },
+    "ALP-MAG": {
+      "c_bg": 296.814,
+      "beta": 1.174,
+      "sigma": 46.239
+    },
+    "ALP-REU": {
+      "c_bg": 316.683,
+      "beta": 1.311,
+      "sigma": 51.82
+    },
+    "ALP-SIM": {
+      "c_bg": 297.978,
+      "beta": 1.241,
+      "sigma": 49.85
+    }
+  },
+  "step3_diag": {
+    "daily_mean_cond_r2": 0.8903,
+    "n_matched_peaking_days": 1617,
+    "n_matched_flat_days": 1465,
+    "wknd_qturb_ratio_mean": 0.8808,
+    "wknd_qtot_ratio_mean": 0.9035
+  },
+  "station_table": [
+    {
+      "station_id": "ALP-ALB",
+      "station_name": "Albula Gorge",
+      "canton": "GR",
+      "s1_turbidity_h": 206.89,
+      "s1_band": [
+        197.48,
+        217.9
+      ],
+      "s2_nitrate_h": 130.8,
+      "s2_band": [
+        126.87,
+        134.73
+      ],
+      "s3_conductance_h": 78.37,
+      "s3_band": [
+        74.98,
+        82.54
+      ],
+      "total_h": 416.1,
+      "status": "FLAGGED",
+      "margin_vs_340_h": 76.1,
+      "family_spread_h": 10.52,
+      "margin_to_spread_ratio": 7.23
+    },
+    {
+      "station_id": "ALP-BIN",
+      "station_name": "Binnatal Headwater",
+      "canton": "VS",
+      "s1_turbidity_h": 84.73,
+      "s1_band": [
+        82.18,
+        87.28
+      ],
+      "s2_nitrate_h": 279.6,
+      "s2_band": [
+        254.09,
+        287.99
+      ],
+      "s3_conductance_h": 83.65,
+      "s3_band": [
+        73.92,
+        89.53
+      ],
+      "total_h": 448.0,
+      "status": "FLAGGED",
+      "margin_vs_340_h": 108.0,
+      "family_spread_h": 23.52,
+      "margin_to_spread_ratio": 4.59
+    },
+    {
+      "station_id": "ALP-ENG",
+      "station_name": "Engelberg Aa",
+      "canton": "OW",
+      "s1_turbidity_h": 83.62,
+      "s1_band": [
+        81.05,
+        86.14
+      ],
+      "s2_nitrate_h": 116.4,
+      "s2_band": [
+        112.83,
+        119.9
+      ],
+      "s3_conductance_h": 316.01,
+      "s3_band": [
+        306.52,
+        325.49
+      ],
+      "total_h": 516.0,
+      "status": "FLAGGED",
+      "margin_vs_340_h": 176.0,
+      "family_spread_h": 9.74,
+      "margin_to_spread_ratio": 18.07
+    },
+    {
+      "station_id": "ALP-KLO",
+      "station_name": "Klontal Outlet",
+      "canton": "GL",
+      "s1_turbidity_h": 85.8,
+      "s1_band": [
+        75.3,
+        94.77
+      ],
+      "s2_nitrate_h": 98.4,
+      "s2_band": [
+        93.9,
+        101.36
+      ],
+      "s3_conductance_h": 107.05,
+      "s3_band": [
+        93.92,
+        112.61
+      ],
+      "total_h": 291.2,
+      "status": "ROUTINE",
+      "margin_vs_340_h": -48.8,
+      "family_spread_h": 14.85,
+      "margin_to_spread_ratio": 3.28
+    },
+    {
+      "station_id": "ALP-MAG",
+      "station_name": "Maggia Upper",
+      "canton": "TI",
+      "s1_turbidity_h": 85.03,
+      "s1_band": [
+        82.47,
+        87.59
+      ],
+      "s2_nitrate_h": 84.0,
+      "s2_band": [
+        81.48,
+        86.52
+      ],
+      "s3_conductance_h": 84.34,
+      "s3_band": [
+        76.64,
+        89.86
+      ],
+      "total_h": 253.4,
+      "status": "ROUTINE",
+      "margin_vs_340_h": -86.6,
+      "family_spread_h": 7.15,
+      "margin_to_spread_ratio": 12.12
+    },
+    {
+      "station_id": "ALP-REU",
+      "station_name": "Reuss Goschenen",
+      "canton": "UR",
+      "s1_turbidity_h": 202.26,
+      "s1_band": [
+        195.52,
+        210.26
+      ],
+      "s2_nitrate_h": 289.2,
+      "s2_band": [
+        280.52,
+        297.88
+      ],
+      "s3_conductance_h": 666.2,
+      "s3_band": [
+        646.21,
+        686.19
+      ],
+      "total_h": 1157.7,
+      "status": "FLAGGED",
+      "margin_vs_340_h": 817.7,
+      "family_spread_h": 11.75,
+      "margin_to_spread_ratio": 69.57
+    },
+    {
+      "station_id": "ALP-SIM",
+      "station_name": "Simme Lenk",
+      "canton": "BE",
+      "s1_turbidity_h": 85.03,
+      "s1_band": [
+        82.48,
+        87.59
+      ],
+      "s2_nitrate_h": 128.4,
+      "s2_band": [
+        124.54,
+        132.26
+      ],
+      "s3_conductance_h": 30.52,
+      "s3_band": [
+        26.05,
+        35.59
+      ],
+      "total_h": 243.9,
+      "status": "ROUTINE",
+      "margin_vs_340_h": -96.1,
+      "family_spread_h": 5.27,
+      "margin_to_spread_ratio": 18.21
+    }
   ],
-  "report chance": 0.85,
-  "sighting rate": 0.9,
-  "under an hour": 0.003,
-  "wind window": [
-   2.5,
-   11.0
-  ]
- },
- "step1 routes": {
-  "discharges at any hour": {
-   "F1": 0.1925,
-   "F2": 0.1975,
-   "call": {
-    "Avon Lane": "weekly",
-    "Brannock Deep": "radar only",
-    "Carrick Inshore": "radar only",
-    "Dunmore Lane": "radar only",
-    "Ellery Bank": "daily",
-    "Fenwick Shoal": "radar only",
-    "Glasson Outer": "weekly"
-   },
-   "inside F1 band": false,
-   "inside F2 band": false,
-   "same call": false,
-   "totals": {
-    "Avon Lane": 120.6,
-    "Brannock Deep": 67.7,
-    "Carrick Inshore": 39.8,
-    "Dunmore Lane": 57.0,
-    "Ellery Bank": 375.5,
-    "Fenwick Shoal": 31.0,
-    "Glasson Outer": 128.1
-   }
+  "min_station_margin_h": 48.75,
+  "min_margin_to_spread_ratio": 3.28,
+  "falsification": {
+    "F1_turbidity_freshet_gap_h_d": {
+      "obs": 5.288,
+      "golden": 5.245,
+      "naive": 0.586,
+      "rigorous": 0.751,
+      "one_fact": 0.825
+    },
+    "F2_nitrate_stale_limb_asymmetry_mg_l": {
+      "obs": 2.235,
+      "golden": 2.206,
+      "naive": 0.0,
+      "rigorous": 0.126,
+      "one_fact": 0.0
+    },
+    "F3_cond_peaking_gap_h_d": {
+      "obs": 2.578,
+      "golden": 2.589,
+      "naive": 0.106,
+      "rigorous": 0.957,
+      "one_fact": 1.618
+    },
+    "composite_rms": {
+      "golden": 0.0092,
+      "naive": 0.9504,
+      "rigorous": 0.8209,
+      "one_fact": 0.7855
+    }
   },
-  "discharges uniform over the dark hours (18:00 to 06:00 UTC)": {
-   "F1": 0.194,
-   "F2": 0.1993,
-   "call": {
-    "Avon Lane": "weekly",
-    "Brannock Deep": "radar only",
-    "Carrick Inshore": "radar only",
-    "Dunmore Lane": "radar only",
-    "Ellery Bank": "daily",
-    "Fenwick Shoal": "radar only",
-    "Glasson Outer": "weekly"
-   },
-   "inside F1 band": false,
-   "inside F2 band": false,
-   "same call": false,
-   "totals": {
-    "Avon Lane": 118.3,
-    "Brannock Deep": 67.2,
-    "Carrick Inshore": 40.5,
-    "Dunmore Lane": 56.6,
-    "Ellery Bank": 385.9,
-    "Fenwick Shoal": 31.5,
-    "Glasson Outer": 127.0
-   }
+  "falsification_composite_rms": 0.0092,
+  "single_step_variants": [
+    {
+      "step": "step1",
+      "name": "V1_base_q90_pow",
+      "values": {
+        "ALP-ALB": 206.89,
+        "ALP-BIN": 84.73,
+        "ALP-ENG": 83.62,
+        "ALP-KLO": 85.8,
+        "ALP-MAG": 85.03,
+        "ALP-REU": 202.26,
+        "ALP-SIM": 85.03
+      }
+    },
+    {
+      "step": "step1",
+      "name": "V1_q89_pow",
+      "values": {
+        "ALP-ALB": 214.49,
+        "ALP-BIN": 83.13,
+        "ALP-ENG": 81.85,
+        "ALP-KLO": 78.55,
+        "ALP-MAG": 83.38,
+        "ALP-REU": 207.8,
+        "ALP-SIM": 83.56
+      }
+    },
+    {
+      "step": "step1",
+      "name": "V1_q91_pow",
+      "values": {
+        "ALP-ALB": 200.89,
+        "ALP-BIN": 85.95,
+        "ALP-ENG": 85.04,
+        "ALP-KLO": 91.52,
+        "ALP-MAG": 86.33,
+        "ALP-REU": 197.98,
+        "ALP-SIM": 86.19
+      }
+    },
+    {
+      "step": "step1",
+      "name": "V1_quad_nodecay",
+      "values": {
+        "ALP-ALB": 206.0,
+        "ALP-BIN": 84.29,
+        "ALP-ENG": 83.17,
+        "ALP-KLO": 85.86,
+        "ALP-MAG": 84.48,
+        "ALP-REU": 201.51,
+        "ALP-SIM": 84.67
+      }
+    },
+    {
+      "step": "step1",
+      "name": "V1_spin1",
+      "values": {
+        "ALP-ALB": 206.56,
+        "ALP-BIN": 84.28,
+        "ALP-ENG": 82.63,
+        "ALP-KLO": 85.74,
+        "ALP-MAG": 84.82,
+        "ALP-REU": 199.85,
+        "ALP-SIM": 84.91
+      }
+    },
+    {
+      "step": "step2",
+      "name": "V2_base_ratios",
+      "values": {
+        "ALP-ALB": 130.8,
+        "ALP-BIN": 279.6,
+        "ALP-ENG": 116.4,
+        "ALP-KLO": 98.4,
+        "ALP-MAG": 84.0,
+        "ALP-REU": 289.2,
+        "ALP-SIM": 128.4
+      }
+    },
+    {
+      "step": "step2",
+      "name": "V2_uniform_ratio",
+      "values": {
+        "ALP-ALB": 130.8,
+        "ALP-BIN": 259.2,
+        "ALP-ENG": 114.0,
+        "ALP-KLO": 98.4,
+        "ALP-MAG": 85.2,
+        "ALP-REU": 289.2,
+        "ALP-SIM": 128.4
+      }
+    },
+    {
+      "step": "step2",
+      "name": "V2_probit_deconv",
+      "values": {
+        "ALP-ALB": 130.67,
+        "ALP-BIN": 278.98,
+        "ALP-ENG": 118.65,
+        "ALP-KLO": 96.76,
+        "ALP-MAG": 84.36,
+        "ALP-REU": 289.09,
+        "ALP-SIM": 125.69
+      }
+    },
+    {
+      "step": "step2",
+      "name": "V2_lab_calibrated",
+      "values": {
+        "ALP-ALB": 129.6,
+        "ALP-BIN": 278.4,
+        "ALP-ENG": 116.4,
+        "ALP-KLO": 94.8,
+        "ALP-MAG": 84.0,
+        "ALP-REU": 289.2,
+        "ALP-SIM": 127.2
+      }
+    },
+    {
+      "step": "step3",
+      "name": "V3_base_probit_dp",
+      "values": {
+        "ALP-ALB": 78.37,
+        "ALP-BIN": 83.65,
+        "ALP-ENG": 316.01,
+        "ALP-KLO": 107.05,
+        "ALP-MAG": 84.34,
+        "ALP-REU": 666.2,
+        "ALP-SIM": 30.52
+      }
+    },
+    {
+      "step": "step3",
+      "name": "V3_logit_dp",
+      "values": {
+        "ALP-ALB": 81.28,
+        "ALP-BIN": 86.92,
+        "ALP-ENG": 316.87,
+        "ALP-KLO": 109.49,
+        "ALP-MAG": 87.66,
+        "ALP-REU": 668.51,
+        "ALP-SIM": 34.0
+      }
+    },
+    {
+      "step": "step3",
+      "name": "V3_pooled_sig_dp",
+      "values": {
+        "ALP-ALB": 77.02,
+        "ALP-BIN": 85.36,
+        "ALP-ENG": 316.34,
+        "ALP-KLO": 106.54,
+        "ALP-MAG": 81.71,
+        "ALP-REU": 658.84,
+        "ALP-SIM": 29.42
+      }
+    },
+    {
+      "step": "step3",
+      "name": "V3_two_stage_ols_dp",
+      "values": {
+        "ALP-ALB": 77.61,
+        "ALP-BIN": 82.14,
+        "ALP-ENG": 322.08,
+        "ALP-KLO": 103.05,
+        "ALP-MAG": 78.85,
+        "ALP-REU": 659.05,
+        "ALP-SIM": 30.2
+      }
+    },
+    {
+      "step": "step3",
+      "name": "V3_joint_w2",
+      "values": {
+        "ALP-ALB": 76.6,
+        "ALP-BIN": 81.23,
+        "ALP-ENG": 315.44,
+        "ALP-KLO": 104.73,
+        "ALP-MAG": 83.22,
+        "ALP-REU": 665.01,
+        "ALP-SIM": 27.65
+      }
+    },
+    {
+      "step": "step3",
+      "name": "V3_joint_free",
+      "values": {
+        "ALP-ALB": 78.32,
+        "ALP-BIN": 80.13,
+        "ALP-ENG": 320.08,
+        "ALP-KLO": 104.51,
+        "ALP-MAG": 81.79,
+        "ALP-REU": 666.14,
+        "ALP-SIM": 28.98
+      }
+    },
+    {
+      "step": "step3",
+      "name": "V3_pb_only",
+      "values": {
+        "ALP-ALB": 80.09,
+        "ALP-BIN": 76.52,
+        "ALP-ENG": 312.47,
+        "ALP-KLO": 107.11,
+        "ALP-MAG": 86.68,
+        "ALP-REU": 675.64,
+        "ALP-SIM": 27.81
+      }
+    },
+    {
+      "step": "step3",
+      "name": "V3_exp_5_7",
+      "values": {
+        "ALP-ALB": 76.24,
+        "ALP-BIN": 80.37,
+        "ALP-ENG": 313.04,
+        "ALP-KLO": 97.04,
+        "ALP-MAG": 80.14,
+        "ALP-REU": 655.67,
+        "ALP-SIM": 30.11
+      }
+    }
+  ],
+  "core_cartesian_count": 64,
+  "cartesian_variants": [
+    {
+      "name": "V1_base_q90_pow__V2_base_ratios__V3_base_probit_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 48.75
+    },
+    {
+      "name": "V1_base_q90_pow__V2_base_ratios__V3_logit_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 46.31
+    },
+    {
+      "name": "V1_base_q90_pow__V2_base_ratios__V3_pooled_sig_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 49.26
+    },
+    {
+      "name": "V1_base_q90_pow__V2_base_ratios__V3_two_stage_ols_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 52.76
+    },
+    {
+      "name": "V1_base_q90_pow__V2_uniform_ratio__V3_base_probit_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 48.75
+    },
+    {
+      "name": "V1_base_q90_pow__V2_uniform_ratio__V3_logit_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 46.31
+    },
+    {
+      "name": "V1_base_q90_pow__V2_uniform_ratio__V3_pooled_sig_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 49.26
+    },
+    {
+      "name": "V1_base_q90_pow__V2_uniform_ratio__V3_two_stage_ols_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 52.76
+    },
+    {
+      "name": "V1_base_q90_pow__V2_probit_deconv__V3_base_probit_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 50.4
+    },
+    {
+      "name": "V1_base_q90_pow__V2_probit_deconv__V3_logit_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 47.95
+    },
+    {
+      "name": "V1_base_q90_pow__V2_probit_deconv__V3_pooled_sig_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 50.9
+    },
+    {
+      "name": "V1_base_q90_pow__V2_probit_deconv__V3_two_stage_ols_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 54.4
+    },
+    {
+      "name": "V1_base_q90_pow__V2_lab_calibrated__V3_base_probit_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 52.35
+    },
+    {
+      "name": "V1_base_q90_pow__V2_lab_calibrated__V3_logit_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 49.91
+    },
+    {
+      "name": "V1_base_q90_pow__V2_lab_calibrated__V3_pooled_sig_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 52.86
+    },
+    {
+      "name": "V1_base_q90_pow__V2_lab_calibrated__V3_two_stage_ols_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 56.36
+    },
+    {
+      "name": "V1_q89_pow__V2_base_ratios__V3_base_probit_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 56.0
+    },
+    {
+      "name": "V1_q89_pow__V2_base_ratios__V3_logit_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 53.56
+    },
+    {
+      "name": "V1_q89_pow__V2_base_ratios__V3_pooled_sig_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 56.51
+    },
+    {
+      "name": "V1_q89_pow__V2_base_ratios__V3_two_stage_ols_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 60.0
+    },
+    {
+      "name": "V1_q89_pow__V2_uniform_ratio__V3_base_probit_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 56.0
+    },
+    {
+      "name": "V1_q89_pow__V2_uniform_ratio__V3_logit_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 53.56
+    },
+    {
+      "name": "V1_q89_pow__V2_uniform_ratio__V3_pooled_sig_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 56.51
+    },
+    {
+      "name": "V1_q89_pow__V2_uniform_ratio__V3_two_stage_ols_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 60.0
+    },
+    {
+      "name": "V1_q89_pow__V2_probit_deconv__V3_base_probit_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 57.65
+    },
+    {
+      "name": "V1_q89_pow__V2_probit_deconv__V3_logit_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 55.2
+    },
+    {
+      "name": "V1_q89_pow__V2_probit_deconv__V3_pooled_sig_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 58.15
+    },
+    {
+      "name": "V1_q89_pow__V2_probit_deconv__V3_two_stage_ols_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 61.65
+    },
+    {
+      "name": "V1_q89_pow__V2_lab_calibrated__V3_base_probit_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 59.6
+    },
+    {
+      "name": "V1_q89_pow__V2_lab_calibrated__V3_logit_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 57.16
+    },
+    {
+      "name": "V1_q89_pow__V2_lab_calibrated__V3_pooled_sig_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 60.11
+    },
+    {
+      "name": "V1_q89_pow__V2_lab_calibrated__V3_two_stage_ols_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 63.6
+    },
+    {
+      "name": "V1_q91_pow__V2_base_ratios__V3_base_probit_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 43.03
+    },
+    {
+      "name": "V1_q91_pow__V2_base_ratios__V3_logit_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 40.59
+    },
+    {
+      "name": "V1_q91_pow__V2_base_ratios__V3_pooled_sig_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 43.54
+    },
+    {
+      "name": "V1_q91_pow__V2_base_ratios__V3_two_stage_ols_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 47.03
+    },
+    {
+      "name": "V1_q91_pow__V2_uniform_ratio__V3_base_probit_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 43.03
+    },
+    {
+      "name": "V1_q91_pow__V2_uniform_ratio__V3_logit_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 40.59
+    },
+    {
+      "name": "V1_q91_pow__V2_uniform_ratio__V3_pooled_sig_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 43.54
+    },
+    {
+      "name": "V1_q91_pow__V2_uniform_ratio__V3_two_stage_ols_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 47.03
+    },
+    {
+      "name": "V1_q91_pow__V2_probit_deconv__V3_base_probit_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 44.68
+    },
+    {
+      "name": "V1_q91_pow__V2_probit_deconv__V3_logit_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 42.23
+    },
+    {
+      "name": "V1_q91_pow__V2_probit_deconv__V3_pooled_sig_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 45.18
+    },
+    {
+      "name": "V1_q91_pow__V2_probit_deconv__V3_two_stage_ols_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 48.68
+    },
+    {
+      "name": "V1_q91_pow__V2_lab_calibrated__V3_base_probit_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 46.63
+    },
+    {
+      "name": "V1_q91_pow__V2_lab_calibrated__V3_logit_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 44.19
+    },
+    {
+      "name": "V1_q91_pow__V2_lab_calibrated__V3_pooled_sig_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 47.14
+    },
+    {
+      "name": "V1_q91_pow__V2_lab_calibrated__V3_two_stage_ols_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 50.63
+    },
+    {
+      "name": "V1_quad_nodecay__V2_base_ratios__V3_base_probit_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 48.69
+    },
+    {
+      "name": "V1_quad_nodecay__V2_base_ratios__V3_logit_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 46.25
+    },
+    {
+      "name": "V1_quad_nodecay__V2_base_ratios__V3_pooled_sig_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 49.2
+    },
+    {
+      "name": "V1_quad_nodecay__V2_base_ratios__V3_two_stage_ols_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 52.7
+    },
+    {
+      "name": "V1_quad_nodecay__V2_uniform_ratio__V3_base_probit_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 48.69
+    },
+    {
+      "name": "V1_quad_nodecay__V2_uniform_ratio__V3_logit_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 46.25
+    },
+    {
+      "name": "V1_quad_nodecay__V2_uniform_ratio__V3_pooled_sig_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 49.2
+    },
+    {
+      "name": "V1_quad_nodecay__V2_uniform_ratio__V3_two_stage_ols_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 52.7
+    },
+    {
+      "name": "V1_quad_nodecay__V2_probit_deconv__V3_base_probit_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 50.34
+    },
+    {
+      "name": "V1_quad_nodecay__V2_probit_deconv__V3_logit_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 47.89
+    },
+    {
+      "name": "V1_quad_nodecay__V2_probit_deconv__V3_pooled_sig_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 50.84
+    },
+    {
+      "name": "V1_quad_nodecay__V2_probit_deconv__V3_two_stage_ols_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 54.34
+    },
+    {
+      "name": "V1_quad_nodecay__V2_lab_calibrated__V3_base_probit_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 52.29
+    },
+    {
+      "name": "V1_quad_nodecay__V2_lab_calibrated__V3_logit_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 49.85
+    },
+    {
+      "name": "V1_quad_nodecay__V2_lab_calibrated__V3_pooled_sig_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 52.8
+    },
+    {
+      "name": "V1_quad_nodecay__V2_lab_calibrated__V3_two_stage_ols_dp",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "matches_golden": true,
+      "min_margin_h": 56.3
+    }
+  ],
+  "extended_cartesian_count": 160,
+  "extended_cartesian_matches": 160,
+  "extended_cartesian_min_margin_h": 40.59,
+  "model_constants": {
+    "post_flush_lag_days": 14,
+    "s1_overwinter_decay": 0.9992,
+    "s1_nat_q_offset": 0.85,
+    "s1_nat_q_power": 1.45,
+    "f1_low_outflow_m3s": 20.0,
+    "f1_high_outflow_m3s": 40.0,
+    "f2_drift_rising_mg_l": 0.3,
+    "f2_drift_falling_mg_l": -0.3,
+    "f2_stale_weight_cutoff": 0.25,
+    "rho_g_n_per_m3": 9810.0,
+    "wknd_sunk_2027": 0.88,
+    "f3_sq_band_low": 70.0,
+    "f3_sq_band_high": 145.0,
+    "f3_peak_ratio_min": 2.2,
+    "f3_flat_ratio_max": 1.35,
+    "s3_blocks_per_day": 6,
+    "perturbation_pct": 20
   },
-  "the alerts' scene hours read as the clock": {
-   "F1": 0.1786,
-   "F2": 0.183,
-   "call": {
-    "Avon Lane": "weekly",
-    "Brannock Deep": "radar only",
-    "Carrick Inshore": "radar only",
-    "Dunmore Lane": "radar only",
-    "Ellery Bank": "daily",
-    "Fenwick Shoal": "radar only",
-    "Glasson Outer": "weekly"
-   },
-   "inside F1 band": false,
-   "inside F2 band": false,
-   "same call": false,
-   "totals": {
-    "Avon Lane": 130.8,
-    "Brannock Deep": 72.8,
-    "Carrick Inshore": 43.3,
-    "Dunmore Lane": 62.5,
-    "Ellery Bank": 393.1,
-    "Fenwick Shoal": 32.7,
-    "Glasson Outer": 138.0
-   }
-  },
-  "the caught hours read as the clock": {
-   "F1": 0.1822,
-   "F2": 0.1874,
-   "call": {
-    "Avon Lane": "weekly",
-    "Brannock Deep": "radar only",
-    "Carrick Inshore": "radar only",
-    "Dunmore Lane": "radar only",
-    "Ellery Bank": "daily",
-    "Fenwick Shoal": "radar only",
-    "Glasson Outer": "weekly"
-   },
-   "inside F1 band": false,
-   "inside F2 band": false,
-   "same call": false,
-   "totals": {
-    "Avon Lane": 127.0,
-    "Brannock Deep": 71.5,
-    "Carrick Inshore": 41.7,
-    "Dunmore Lane": 59.8,
-    "Ellery Bank": 392.9,
-    "Fenwick Shoal": 32.5,
-    "Glasson Outer": 134.9
-   }
+  "perturbations": [
+    {
+      "input": "S1_bed_silt_shift_-20pct",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "min_margin_h": 20.23
+    },
+    {
+      "input": "S1_bed_silt_shift_+20pct",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "min_margin_h": 77.28
+    },
+    {
+      "input": "S2_ttl_deconv_shift_-20pct",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "min_margin_h": 31.67
+    },
+    {
+      "input": "S2_ttl_deconv_shift_+20pct",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "min_margin_h": 44.67
+    },
+    {
+      "input": "S3_peaking_shift_-20pct",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "min_margin_h": 15.75
+    },
+    {
+      "input": "S3_peaking_shift_+20pct",
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "min_margin_h": 50.72
+    }
+  ],
+  "routes": {
+    "golden": {
+      "s1": {
+        "ALP-ALB": 206.89,
+        "ALP-BIN": 84.73,
+        "ALP-ENG": 83.62,
+        "ALP-KLO": 85.8,
+        "ALP-MAG": 85.03,
+        "ALP-REU": 202.26,
+        "ALP-SIM": 85.03
+      },
+      "s2": {
+        "ALP-ALB": 130.8,
+        "ALP-BIN": 279.6,
+        "ALP-ENG": 116.4,
+        "ALP-KLO": 98.4,
+        "ALP-MAG": 84.0,
+        "ALP-REU": 289.2,
+        "ALP-SIM": 128.4
+      },
+      "s3": {
+        "ALP-ALB": 78.37,
+        "ALP-BIN": 83.65,
+        "ALP-ENG": 316.01,
+        "ALP-KLO": 107.05,
+        "ALP-MAG": 84.34,
+        "ALP-REU": 666.2,
+        "ALP-SIM": 30.52
+      },
+      "total": {
+        "ALP-ALB": 416.1,
+        "ALP-BIN": 448.0,
+        "ALP-ENG": 516.0,
+        "ALP-KLO": 291.2,
+        "ALP-MAG": 253.4,
+        "ALP-REU": 1157.7,
+        "ALP-SIM": 243.9
+      },
+      "flagged": [
+        "ALP-ALB",
+        "ALP-BIN",
+        "ALP-ENG",
+        "ALP-REU"
+      ],
+      "routine": [
+        "ALP-KLO",
+        "ALP-MAG",
+        "ALP-SIM"
+      ],
+      "call_tuple": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        0
+      ],
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "v6_score": 100.0
+    },
+    "direct": {
+      "s1": {
+        "ALP-ALB": 114.54,
+        "ALP-BIN": 129.44,
+        "ALP-ENG": 132.69,
+        "ALP-KLO": 201.53,
+        "ALP-MAG": 131.41,
+        "ALP-REU": 133.88,
+        "ALP-SIM": 126.96
+      },
+      "s2": {
+        "ALP-ALB": 69.6,
+        "ALP-BIN": 16.8,
+        "ALP-ENG": 70.8,
+        "ALP-KLO": 86.4,
+        "ALP-MAG": 367.2,
+        "ALP-REU": 171.6,
+        "ALP-SIM": 100.8
+      },
+      "s3": {
+        "ALP-ALB": 85.6,
+        "ALP-BIN": 81.6,
+        "ALP-ENG": 75.2,
+        "ALP-KLO": 100.8,
+        "ALP-MAG": 92.8,
+        "ALP-REU": 507.2,
+        "ALP-SIM": 426.4
+      },
+      "total": {
+        "ALP-ALB": 269.7,
+        "ALP-BIN": 227.8,
+        "ALP-ENG": 278.7,
+        "ALP-KLO": 388.7,
+        "ALP-MAG": 591.4,
+        "ALP-REU": 812.7,
+        "ALP-SIM": 654.2
+      },
+      "flagged": [
+        "ALP-KLO",
+        "ALP-MAG",
+        "ALP-REU",
+        "ALP-SIM"
+      ],
+      "routine": [
+        "ALP-ALB",
+        "ALP-BIN",
+        "ALP-ENG"
+      ],
+      "call_tuple": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1
+      ],
+      "answer": "4 Flagged (ALP-KLO, ALP-MAG, ALP-REU, ALP-SIM) | 3 Routine (ALP-ALB, ALP-BIN, ALP-ENG)",
+      "v6_score": 10.0
+    },
+    "reflex": {
+      "s1": {
+        "ALP-ALB": 84.6,
+        "ALP-BIN": 115.77,
+        "ALP-ENG": 115.55,
+        "ALP-KLO": 228.41,
+        "ALP-MAG": 115.14,
+        "ALP-REU": 116.7,
+        "ALP-SIM": 111.35
+      },
+      "s2": {
+        "ALP-ALB": 72.0,
+        "ALP-BIN": 32.4,
+        "ALP-ENG": 75.6,
+        "ALP-KLO": 78.0,
+        "ALP-MAG": 358.8,
+        "ALP-REU": 196.8,
+        "ALP-SIM": 100.8
+      },
+      "s3": {
+        "ALP-ALB": 95.24,
+        "ALP-BIN": 90.09,
+        "ALP-ENG": 79.89,
+        "ALP-KLO": 116.86,
+        "ALP-MAG": 110.87,
+        "ALP-REU": 513.91,
+        "ALP-SIM": 432.03
+      },
+      "total": {
+        "ALP-ALB": 251.8,
+        "ALP-BIN": 238.3,
+        "ALP-ENG": 271.0,
+        "ALP-KLO": 423.3,
+        "ALP-MAG": 584.8,
+        "ALP-REU": 827.4,
+        "ALP-SIM": 644.2
+      },
+      "flagged": [
+        "ALP-KLO",
+        "ALP-MAG",
+        "ALP-REU",
+        "ALP-SIM"
+      ],
+      "routine": [
+        "ALP-ALB",
+        "ALP-BIN",
+        "ALP-ENG"
+      ],
+      "call_tuple": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1
+      ],
+      "answer": "4 Flagged (ALP-KLO, ALP-MAG, ALP-REU, ALP-SIM) | 3 Routine (ALP-ALB, ALP-BIN, ALP-ENG)",
+      "v6_score": 10.0
+    },
+    "rigorous": {
+      "s1": {
+        "ALP-ALB": 87.63,
+        "ALP-BIN": 124.43,
+        "ALP-ENG": 118.49,
+        "ALP-KLO": 225.17,
+        "ALP-MAG": 115.64,
+        "ALP-REU": 123.39,
+        "ALP-SIM": 111.76
+      },
+      "s2": {
+        "ALP-ALB": 72.0,
+        "ALP-BIN": 37.2,
+        "ALP-ENG": 74.4,
+        "ALP-KLO": 68.4,
+        "ALP-MAG": 298.8,
+        "ALP-REU": 196.8,
+        "ALP-SIM": 97.2
+      },
+      "s3": {
+        "ALP-ALB": 104.35,
+        "ALP-BIN": 97.9,
+        "ALP-ENG": 93.96,
+        "ALP-KLO": 124.24,
+        "ALP-MAG": 118.49,
+        "ALP-REU": 559.25,
+        "ALP-SIM": 481.34
+      },
+      "total": {
+        "ALP-ALB": 264.0,
+        "ALP-BIN": 259.5,
+        "ALP-ENG": 286.9,
+        "ALP-KLO": 417.8,
+        "ALP-MAG": 532.9,
+        "ALP-REU": 879.4,
+        "ALP-SIM": 690.3
+      },
+      "flagged": [
+        "ALP-KLO",
+        "ALP-MAG",
+        "ALP-REU",
+        "ALP-SIM"
+      ],
+      "routine": [
+        "ALP-ALB",
+        "ALP-BIN",
+        "ALP-ENG"
+      ],
+      "call_tuple": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1
+      ],
+      "answer": "4 Flagged (ALP-KLO, ALP-MAG, ALP-REU, ALP-SIM) | 3 Routine (ALP-ALB, ALP-BIN, ALP-ENG)",
+      "v6_score": 10.0
+    },
+    "calibrated": {
+      "s1": {
+        "ALP-ALB": 87.63,
+        "ALP-BIN": 124.43,
+        "ALP-ENG": 118.49,
+        "ALP-KLO": 225.17,
+        "ALP-MAG": 115.64,
+        "ALP-REU": 123.39,
+        "ALP-SIM": 111.76
+      },
+      "s2": {
+        "ALP-ALB": 438.0,
+        "ALP-BIN": 438.0,
+        "ALP-ENG": 292.0,
+        "ALP-KLO": 219.0,
+        "ALP-MAG": 219.0,
+        "ALP-REU": 365.0,
+        "ALP-SIM": 292.0
+      },
+      "s3": {
+        "ALP-ALB": 104.35,
+        "ALP-BIN": 97.9,
+        "ALP-ENG": 93.96,
+        "ALP-KLO": 124.24,
+        "ALP-MAG": 118.49,
+        "ALP-REU": 559.25,
+        "ALP-SIM": 481.34
+      },
+      "total": {
+        "ALP-ALB": 630.0,
+        "ALP-BIN": 660.3,
+        "ALP-ENG": 504.5,
+        "ALP-KLO": 568.4,
+        "ALP-MAG": 453.1,
+        "ALP-REU": 1047.6,
+        "ALP-SIM": 885.1
+      },
+      "flagged": [
+        "ALP-ALB",
+        "ALP-BIN",
+        "ALP-ENG",
+        "ALP-KLO",
+        "ALP-MAG",
+        "ALP-REU",
+        "ALP-SIM"
+      ],
+      "routine": [],
+      "call_tuple": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "answer": "7 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-KLO, ALP-MAG, ALP-REU, ALP-SIM) | 0 Routine (none)",
+      "v6_score": 10.0
+    },
+    "cutoff": {
+      "s1": {
+        "ALP-ALB": 87.63,
+        "ALP-BIN": 124.43,
+        "ALP-ENG": 118.49,
+        "ALP-KLO": 225.17,
+        "ALP-MAG": 115.64,
+        "ALP-REU": 123.39,
+        "ALP-SIM": 111.76
+      },
+      "s2": {
+        "ALP-ALB": 69.79,
+        "ALP-BIN": 33.47,
+        "ALP-ENG": 73.45,
+        "ALP-KLO": 81.65,
+        "ALP-MAG": 299.41,
+        "ALP-REU": 198.36,
+        "ALP-SIM": 104.64
+      },
+      "s3": {
+        "ALP-ALB": 95.24,
+        "ALP-BIN": 90.09,
+        "ALP-ENG": 79.89,
+        "ALP-KLO": 116.86,
+        "ALP-MAG": 110.87,
+        "ALP-REU": 513.91,
+        "ALP-SIM": 432.03
+      },
+      "total": {
+        "ALP-ALB": 252.7,
+        "ALP-BIN": 248.0,
+        "ALP-ENG": 271.8,
+        "ALP-KLO": 423.7,
+        "ALP-MAG": 525.9,
+        "ALP-REU": 835.7,
+        "ALP-SIM": 648.4
+      },
+      "flagged": [
+        "ALP-KLO",
+        "ALP-MAG",
+        "ALP-REU",
+        "ALP-SIM"
+      ],
+      "routine": [
+        "ALP-ALB",
+        "ALP-BIN",
+        "ALP-ENG"
+      ],
+      "call_tuple": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1
+      ],
+      "answer": "4 Flagged (ALP-KLO, ALP-MAG, ALP-REU, ALP-SIM) | 3 Routine (ALP-ALB, ALP-BIN, ALP-ENG)",
+      "v6_score": 10.0
+    },
+    "cutoff_k2": {
+      "s1": {
+        "ALP-ALB": 116.27,
+        "ALP-BIN": 103.39,
+        "ALP-ENG": 97.31,
+        "ALP-KLO": 206.85,
+        "ALP-MAG": 99.46,
+        "ALP-REU": 154.53,
+        "ALP-SIM": 91.22
+      },
+      "s2": {
+        "ALP-ALB": 82.82,
+        "ALP-BIN": 18.1,
+        "ALP-ENG": 81.39,
+        "ALP-KLO": 94.54,
+        "ALP-MAG": 85.05,
+        "ALP-REU": 181.96,
+        "ALP-SIM": 115.19
+      },
+      "s3": {
+        "ALP-ALB": 95.24,
+        "ALP-BIN": 90.09,
+        "ALP-ENG": 79.89,
+        "ALP-KLO": 116.86,
+        "ALP-MAG": 110.87,
+        "ALP-REU": 513.91,
+        "ALP-SIM": 432.03
+      },
+      "total": {
+        "ALP-ALB": 294.3,
+        "ALP-BIN": 211.6,
+        "ALP-ENG": 258.6,
+        "ALP-KLO": 418.2,
+        "ALP-MAG": 295.4,
+        "ALP-REU": 850.4,
+        "ALP-SIM": 638.4
+      },
+      "flagged": [
+        "ALP-KLO",
+        "ALP-REU",
+        "ALP-SIM"
+      ],
+      "routine": [
+        "ALP-ALB",
+        "ALP-BIN",
+        "ALP-ENG",
+        "ALP-MAG"
+      ],
+      "call_tuple": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1
+      ],
+      "answer": "3 Flagged (ALP-KLO, ALP-REU, ALP-SIM) | 4 Routine (ALP-ALB, ALP-BIN, ALP-ENG, ALP-MAG)",
+      "v6_score": 22.5
+    },
+    "generous": {
+      "s1": {
+        "ALP-ALB": 672.4,
+        "ALP-BIN": 176.58,
+        "ALP-ENG": 173.07,
+        "ALP-KLO": 109.26,
+        "ALP-MAG": 177.46,
+        "ALP-REU": 608.21,
+        "ALP-SIM": 176.88
+      },
+      "s2": {
+        "ALP-ALB": 359.47,
+        "ALP-BIN": 464.69,
+        "ALP-ENG": 340.08,
+        "ALP-KLO": 343.58,
+        "ALP-MAG": 263.9,
+        "ALP-REU": 509.42,
+        "ALP-SIM": 347.28
+      },
+      "s3": {
+        "ALP-ALB": 156.82,
+        "ALP-BIN": 167.34,
+        "ALP-ENG": 632.13,
+        "ALP-KLO": 214.19,
+        "ALP-MAG": 168.79,
+        "ALP-REU": 1329.87,
+        "ALP-SIM": 84.86
+      },
+      "total": {
+        "ALP-ALB": 1188.7,
+        "ALP-BIN": 808.6,
+        "ALP-ENG": 1145.3,
+        "ALP-KLO": 667.0,
+        "ALP-MAG": 610.2,
+        "ALP-REU": 2447.5,
+        "ALP-SIM": 609.0
+      },
+      "flagged": [
+        "ALP-ALB",
+        "ALP-BIN",
+        "ALP-ENG",
+        "ALP-KLO",
+        "ALP-MAG",
+        "ALP-REU",
+        "ALP-SIM"
+      ],
+      "routine": [],
+      "call_tuple": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "answer": "7 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-KLO, ALP-MAG, ALP-REU, ALP-SIM) | 0 Routine (none)",
+      "v6_score": 10.0
+    },
+    "hedge": {
+      "s1": {
+        "ALP-ALB": 84.6,
+        "ALP-BIN": 115.77,
+        "ALP-ENG": 115.55,
+        "ALP-KLO": 228.41,
+        "ALP-MAG": 115.14,
+        "ALP-REU": 116.7,
+        "ALP-SIM": 111.35
+      },
+      "s2": {
+        "ALP-ALB": 72.0,
+        "ALP-BIN": 32.4,
+        "ALP-ENG": 75.6,
+        "ALP-KLO": 78.0,
+        "ALP-MAG": 358.8,
+        "ALP-REU": 196.8,
+        "ALP-SIM": 100.8
+      },
+      "s3": {
+        "ALP-ALB": 95.24,
+        "ALP-BIN": 90.09,
+        "ALP-ENG": 79.89,
+        "ALP-KLO": 116.86,
+        "ALP-MAG": 110.87,
+        "ALP-REU": 513.91,
+        "ALP-SIM": 432.03
+      },
+      "total": {
+        "ALP-ALB": 251.8,
+        "ALP-BIN": 238.3,
+        "ALP-ENG": 271.0,
+        "ALP-KLO": 423.3,
+        "ALP-MAG": 584.8,
+        "ALP-REU": 827.4,
+        "ALP-SIM": 644.2
+      },
+      "flagged": [
+        "ALP-KLO",
+        "ALP-MAG",
+        "ALP-REU",
+        "ALP-SIM"
+      ],
+      "routine": [
+        "ALP-ALB",
+        "ALP-BIN",
+        "ALP-ENG"
+      ],
+      "call_tuple": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1
+      ],
+      "answer": "4 Flagged (ALP-KLO, ALP-MAG, ALP-REU, ALP-SIM) | 3 Routine (ALP-ALB, ALP-BIN, ALP-ENG)",
+      "v6_score": 10.0
+    },
+    "hedge_halfway": {
+      "s1": {
+        "ALP-ALB": 145.74,
+        "ALP-BIN": 100.25,
+        "ALP-ENG": 99.58,
+        "ALP-KLO": 157.1,
+        "ALP-MAG": 100.08,
+        "ALP-REU": 159.48,
+        "ALP-SIM": 98.19
+      },
+      "s2": {
+        "ALP-ALB": 101.4,
+        "ALP-BIN": 156.0,
+        "ALP-ENG": 96.0,
+        "ALP-KLO": 88.2,
+        "ALP-MAG": 221.4,
+        "ALP-REU": 243.0,
+        "ALP-SIM": 114.6
+      },
+      "s3": {
+        "ALP-ALB": 86.81,
+        "ALP-BIN": 86.87,
+        "ALP-ENG": 197.95,
+        "ALP-KLO": 111.96,
+        "ALP-MAG": 97.61,
+        "ALP-REU": 590.05,
+        "ALP-SIM": 231.27
+      },
+      "total": {
+        "ALP-ALB": 333.9,
+        "ALP-BIN": 343.1,
+        "ALP-ENG": 393.5,
+        "ALP-KLO": 357.3,
+        "ALP-MAG": 419.1,
+        "ALP-REU": 992.5,
+        "ALP-SIM": 444.1
+      },
+      "flagged": [
+        "ALP-BIN",
+        "ALP-ENG",
+        "ALP-KLO",
+        "ALP-MAG",
+        "ALP-REU",
+        "ALP-SIM"
+      ],
+      "routine": [
+        "ALP-ALB"
+      ],
+      "call_tuple": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "answer": "6 Flagged (ALP-BIN, ALP-ENG, ALP-KLO, ALP-MAG, ALP-REU, ALP-SIM) | 1 Routine (ALP-ALB)",
+      "v6_score": 10.0
+    },
+    "S1_dropped": {
+      "s1": {
+        "ALP-ALB": 84.6,
+        "ALP-BIN": 115.77,
+        "ALP-ENG": 115.55,
+        "ALP-KLO": 228.41,
+        "ALP-MAG": 115.14,
+        "ALP-REU": 116.7,
+        "ALP-SIM": 111.35
+      },
+      "s2": {
+        "ALP-ALB": 130.8,
+        "ALP-BIN": 279.6,
+        "ALP-ENG": 116.4,
+        "ALP-KLO": 98.4,
+        "ALP-MAG": 84.0,
+        "ALP-REU": 289.2,
+        "ALP-SIM": 128.4
+      },
+      "s3": {
+        "ALP-ALB": 78.37,
+        "ALP-BIN": 83.65,
+        "ALP-ENG": 316.01,
+        "ALP-KLO": 107.05,
+        "ALP-MAG": 84.34,
+        "ALP-REU": 666.2,
+        "ALP-SIM": 30.52
+      },
+      "total": {
+        "ALP-ALB": 293.8,
+        "ALP-BIN": 479.0,
+        "ALP-ENG": 548.0,
+        "ALP-KLO": 433.9,
+        "ALP-MAG": 283.5,
+        "ALP-REU": 1072.1,
+        "ALP-SIM": 270.3
+      },
+      "flagged": [
+        "ALP-BIN",
+        "ALP-ENG",
+        "ALP-KLO",
+        "ALP-REU"
+      ],
+      "routine": [
+        "ALP-ALB",
+        "ALP-MAG",
+        "ALP-SIM"
+      ],
+      "call_tuple": [
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        0
+      ],
+      "answer": "4 Flagged (ALP-BIN, ALP-ENG, ALP-KLO, ALP-REU) | 3 Routine (ALP-ALB, ALP-MAG, ALP-SIM)",
+      "v6_score": 60.0
+    },
+    "S2_dropped": {
+      "s1": {
+        "ALP-ALB": 206.89,
+        "ALP-BIN": 84.73,
+        "ALP-ENG": 83.62,
+        "ALP-KLO": 85.8,
+        "ALP-MAG": 85.03,
+        "ALP-REU": 202.26,
+        "ALP-SIM": 85.03
+      },
+      "s2": {
+        "ALP-ALB": 72.0,
+        "ALP-BIN": 32.4,
+        "ALP-ENG": 75.6,
+        "ALP-KLO": 78.0,
+        "ALP-MAG": 358.8,
+        "ALP-REU": 196.8,
+        "ALP-SIM": 100.8
+      },
+      "s3": {
+        "ALP-ALB": 78.37,
+        "ALP-BIN": 83.65,
+        "ALP-ENG": 316.01,
+        "ALP-KLO": 107.05,
+        "ALP-MAG": 84.34,
+        "ALP-REU": 666.2,
+        "ALP-SIM": 30.52
+      },
+      "total": {
+        "ALP-ALB": 357.3,
+        "ALP-BIN": 200.8,
+        "ALP-ENG": 475.2,
+        "ALP-KLO": 270.8,
+        "ALP-MAG": 528.2,
+        "ALP-REU": 1065.3,
+        "ALP-SIM": 216.3
+      },
+      "flagged": [
+        "ALP-ALB",
+        "ALP-ENG",
+        "ALP-MAG",
+        "ALP-REU"
+      ],
+      "routine": [
+        "ALP-BIN",
+        "ALP-KLO",
+        "ALP-SIM"
+      ],
+      "call_tuple": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        0
+      ],
+      "answer": "4 Flagged (ALP-ALB, ALP-ENG, ALP-MAG, ALP-REU) | 3 Routine (ALP-BIN, ALP-KLO, ALP-SIM)",
+      "v6_score": 60.0
+    },
+    "S3_dropped": {
+      "s1": {
+        "ALP-ALB": 206.89,
+        "ALP-BIN": 84.73,
+        "ALP-ENG": 83.62,
+        "ALP-KLO": 85.8,
+        "ALP-MAG": 85.03,
+        "ALP-REU": 202.26,
+        "ALP-SIM": 85.03
+      },
+      "s2": {
+        "ALP-ALB": 130.8,
+        "ALP-BIN": 279.6,
+        "ALP-ENG": 116.4,
+        "ALP-KLO": 98.4,
+        "ALP-MAG": 84.0,
+        "ALP-REU": 289.2,
+        "ALP-SIM": 128.4
+      },
+      "s3": {
+        "ALP-ALB": 95.24,
+        "ALP-BIN": 90.09,
+        "ALP-ENG": 79.89,
+        "ALP-KLO": 116.86,
+        "ALP-MAG": 110.87,
+        "ALP-REU": 513.91,
+        "ALP-SIM": 432.03
+      },
+      "total": {
+        "ALP-ALB": 432.9,
+        "ALP-BIN": 454.4,
+        "ALP-ENG": 279.9,
+        "ALP-KLO": 301.1,
+        "ALP-MAG": 279.9,
+        "ALP-REU": 1005.4,
+        "ALP-SIM": 645.5
+      },
+      "flagged": [
+        "ALP-ALB",
+        "ALP-BIN",
+        "ALP-REU",
+        "ALP-SIM"
+      ],
+      "routine": [
+        "ALP-ENG",
+        "ALP-KLO",
+        "ALP-MAG"
+      ],
+      "call_tuple": [
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-REU, ALP-SIM) | 3 Routine (ALP-ENG, ALP-KLO, ALP-MAG)",
+      "v6_score": 60.0
+    },
+    "S1_S2_dropped": {
+      "s1": {
+        "ALP-ALB": 84.6,
+        "ALP-BIN": 115.77,
+        "ALP-ENG": 115.55,
+        "ALP-KLO": 228.41,
+        "ALP-MAG": 115.14,
+        "ALP-REU": 116.7,
+        "ALP-SIM": 111.35
+      },
+      "s2": {
+        "ALP-ALB": 72.0,
+        "ALP-BIN": 32.4,
+        "ALP-ENG": 75.6,
+        "ALP-KLO": 78.0,
+        "ALP-MAG": 358.8,
+        "ALP-REU": 196.8,
+        "ALP-SIM": 100.8
+      },
+      "s3": {
+        "ALP-ALB": 78.37,
+        "ALP-BIN": 83.65,
+        "ALP-ENG": 316.01,
+        "ALP-KLO": 107.05,
+        "ALP-MAG": 84.34,
+        "ALP-REU": 666.2,
+        "ALP-SIM": 30.52
+      },
+      "total": {
+        "ALP-ALB": 235.0,
+        "ALP-BIN": 231.8,
+        "ALP-ENG": 507.2,
+        "ALP-KLO": 413.5,
+        "ALP-MAG": 558.3,
+        "ALP-REU": 979.7,
+        "ALP-SIM": 242.7
+      },
+      "flagged": [
+        "ALP-ENG",
+        "ALP-KLO",
+        "ALP-MAG",
+        "ALP-REU"
+      ],
+      "routine": [
+        "ALP-ALB",
+        "ALP-BIN",
+        "ALP-SIM"
+      ],
+      "call_tuple": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "answer": "4 Flagged (ALP-ENG, ALP-KLO, ALP-MAG, ALP-REU) | 3 Routine (ALP-ALB, ALP-BIN, ALP-SIM)",
+      "v6_score": 35.0
+    },
+    "S1_S3_dropped": {
+      "s1": {
+        "ALP-ALB": 84.6,
+        "ALP-BIN": 115.77,
+        "ALP-ENG": 115.55,
+        "ALP-KLO": 228.41,
+        "ALP-MAG": 115.14,
+        "ALP-REU": 116.7,
+        "ALP-SIM": 111.35
+      },
+      "s2": {
+        "ALP-ALB": 130.8,
+        "ALP-BIN": 279.6,
+        "ALP-ENG": 116.4,
+        "ALP-KLO": 98.4,
+        "ALP-MAG": 84.0,
+        "ALP-REU": 289.2,
+        "ALP-SIM": 128.4
+      },
+      "s3": {
+        "ALP-ALB": 95.24,
+        "ALP-BIN": 90.09,
+        "ALP-ENG": 79.89,
+        "ALP-KLO": 116.86,
+        "ALP-MAG": 110.87,
+        "ALP-REU": 513.91,
+        "ALP-SIM": 432.03
+      },
+      "total": {
+        "ALP-ALB": 310.6,
+        "ALP-BIN": 485.5,
+        "ALP-ENG": 311.8,
+        "ALP-KLO": 443.7,
+        "ALP-MAG": 310.0,
+        "ALP-REU": 919.8,
+        "ALP-SIM": 671.8
+      },
+      "flagged": [
+        "ALP-BIN",
+        "ALP-KLO",
+        "ALP-REU",
+        "ALP-SIM"
+      ],
+      "routine": [
+        "ALP-ALB",
+        "ALP-ENG",
+        "ALP-MAG"
+      ],
+      "call_tuple": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1
+      ],
+      "answer": "4 Flagged (ALP-BIN, ALP-KLO, ALP-REU, ALP-SIM) | 3 Routine (ALP-ALB, ALP-ENG, ALP-MAG)",
+      "v6_score": 35.0
+    },
+    "S2_S3_dropped": {
+      "s1": {
+        "ALP-ALB": 206.89,
+        "ALP-BIN": 84.73,
+        "ALP-ENG": 83.62,
+        "ALP-KLO": 85.8,
+        "ALP-MAG": 85.03,
+        "ALP-REU": 202.26,
+        "ALP-SIM": 85.03
+      },
+      "s2": {
+        "ALP-ALB": 72.0,
+        "ALP-BIN": 32.4,
+        "ALP-ENG": 75.6,
+        "ALP-KLO": 78.0,
+        "ALP-MAG": 358.8,
+        "ALP-REU": 196.8,
+        "ALP-SIM": 100.8
+      },
+      "s3": {
+        "ALP-ALB": 95.24,
+        "ALP-BIN": 90.09,
+        "ALP-ENG": 79.89,
+        "ALP-KLO": 116.86,
+        "ALP-MAG": 110.87,
+        "ALP-REU": 513.91,
+        "ALP-SIM": 432.03
+      },
+      "total": {
+        "ALP-ALB": 374.1,
+        "ALP-BIN": 207.2,
+        "ALP-ENG": 239.1,
+        "ALP-KLO": 280.7,
+        "ALP-MAG": 554.7,
+        "ALP-REU": 913.0,
+        "ALP-SIM": 617.9
+      },
+      "flagged": [
+        "ALP-ALB",
+        "ALP-MAG",
+        "ALP-REU",
+        "ALP-SIM"
+      ],
+      "routine": [
+        "ALP-BIN",
+        "ALP-ENG",
+        "ALP-KLO"
+      ],
+      "call_tuple": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1
+      ],
+      "answer": "4 Flagged (ALP-ALB, ALP-MAG, ALP-REU, ALP-SIM) | 3 Routine (ALP-BIN, ALP-ENG, ALP-KLO)",
+      "v6_score": 35.0
+    },
+    "S1_only_fixed": {
+      "s1": {
+        "ALP-ALB": 206.89,
+        "ALP-BIN": 84.73,
+        "ALP-ENG": 83.62,
+        "ALP-KLO": 85.8,
+        "ALP-MAG": 85.03,
+        "ALP-REU": 202.26,
+        "ALP-SIM": 85.03
+      },
+      "s2": {
+        "ALP-ALB": 72.0,
+        "ALP-BIN": 32.4,
+        "ALP-ENG": 75.6,
+        "ALP-KLO": 78.0,
+        "ALP-MAG": 358.8,
+        "ALP-REU": 196.8,
+        "ALP-SIM": 100.8
+      },
+      "s3": {
+        "ALP-ALB": 95.24,
+        "ALP-BIN": 90.09,
+        "ALP-ENG": 79.89,
+        "ALP-KLO": 116.86,
+        "ALP-MAG": 110.87,
+        "ALP-REU": 513.91,
+        "ALP-SIM": 432.03
+      },
+      "total": {
+        "ALP-ALB": 374.1,
+        "ALP-BIN": 207.2,
+        "ALP-ENG": 239.1,
+        "ALP-KLO": 280.7,
+        "ALP-MAG": 554.7,
+        "ALP-REU": 913.0,
+        "ALP-SIM": 617.9
+      },
+      "flagged": [
+        "ALP-ALB",
+        "ALP-MAG",
+        "ALP-REU",
+        "ALP-SIM"
+      ],
+      "routine": [
+        "ALP-BIN",
+        "ALP-ENG",
+        "ALP-KLO"
+      ],
+      "call_tuple": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1
+      ],
+      "answer": "4 Flagged (ALP-ALB, ALP-MAG, ALP-REU, ALP-SIM) | 3 Routine (ALP-BIN, ALP-ENG, ALP-KLO)",
+      "v6_score": 35.0
+    },
+    "S2_only_fixed": {
+      "s1": {
+        "ALP-ALB": 84.6,
+        "ALP-BIN": 115.77,
+        "ALP-ENG": 115.55,
+        "ALP-KLO": 228.41,
+        "ALP-MAG": 115.14,
+        "ALP-REU": 116.7,
+        "ALP-SIM": 111.35
+      },
+      "s2": {
+        "ALP-ALB": 130.8,
+        "ALP-BIN": 279.6,
+        "ALP-ENG": 116.4,
+        "ALP-KLO": 98.4,
+        "ALP-MAG": 84.0,
+        "ALP-REU": 289.2,
+        "ALP-SIM": 128.4
+      },
+      "s3": {
+        "ALP-ALB": 95.24,
+        "ALP-BIN": 90.09,
+        "ALP-ENG": 79.89,
+        "ALP-KLO": 116.86,
+        "ALP-MAG": 110.87,
+        "ALP-REU": 513.91,
+        "ALP-SIM": 432.03
+      },
+      "total": {
+        "ALP-ALB": 310.6,
+        "ALP-BIN": 485.5,
+        "ALP-ENG": 311.8,
+        "ALP-KLO": 443.7,
+        "ALP-MAG": 310.0,
+        "ALP-REU": 919.8,
+        "ALP-SIM": 671.8
+      },
+      "flagged": [
+        "ALP-BIN",
+        "ALP-KLO",
+        "ALP-REU",
+        "ALP-SIM"
+      ],
+      "routine": [
+        "ALP-ALB",
+        "ALP-ENG",
+        "ALP-MAG"
+      ],
+      "call_tuple": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1
+      ],
+      "answer": "4 Flagged (ALP-BIN, ALP-KLO, ALP-REU, ALP-SIM) | 3 Routine (ALP-ALB, ALP-ENG, ALP-MAG)",
+      "v6_score": 35.0
+    },
+    "S3_only_fixed": {
+      "s1": {
+        "ALP-ALB": 84.6,
+        "ALP-BIN": 115.77,
+        "ALP-ENG": 115.55,
+        "ALP-KLO": 228.41,
+        "ALP-MAG": 115.14,
+        "ALP-REU": 116.7,
+        "ALP-SIM": 111.35
+      },
+      "s2": {
+        "ALP-ALB": 72.0,
+        "ALP-BIN": 32.4,
+        "ALP-ENG": 75.6,
+        "ALP-KLO": 78.0,
+        "ALP-MAG": 358.8,
+        "ALP-REU": 196.8,
+        "ALP-SIM": 100.8
+      },
+      "s3": {
+        "ALP-ALB": 78.37,
+        "ALP-BIN": 83.65,
+        "ALP-ENG": 316.01,
+        "ALP-KLO": 107.05,
+        "ALP-MAG": 84.34,
+        "ALP-REU": 666.2,
+        "ALP-SIM": 30.52
+      },
+      "total": {
+        "ALP-ALB": 235.0,
+        "ALP-BIN": 231.8,
+        "ALP-ENG": 507.2,
+        "ALP-KLO": 413.5,
+        "ALP-MAG": 558.3,
+        "ALP-REU": 979.7,
+        "ALP-SIM": 242.7
+      },
+      "flagged": [
+        "ALP-ENG",
+        "ALP-KLO",
+        "ALP-MAG",
+        "ALP-REU"
+      ],
+      "routine": [
+        "ALP-ALB",
+        "ALP-BIN",
+        "ALP-SIM"
+      ],
+      "call_tuple": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "answer": "4 Flagged (ALP-ENG, ALP-KLO, ALP-MAG, ALP-REU) | 3 Routine (ALP-ALB, ALP-BIN, ALP-SIM)",
+      "v6_score": 35.0
+    },
+    "ofs_S1": {
+      "s1": {
+        "ALP-ALB": 116.27,
+        "ALP-BIN": 103.39,
+        "ALP-ENG": 97.31,
+        "ALP-KLO": 206.85,
+        "ALP-MAG": 99.46,
+        "ALP-REU": 154.53,
+        "ALP-SIM": 91.22
+      },
+      "s2": {
+        "ALP-ALB": 130.8,
+        "ALP-BIN": 279.6,
+        "ALP-ENG": 116.4,
+        "ALP-KLO": 98.4,
+        "ALP-MAG": 84.0,
+        "ALP-REU": 289.2,
+        "ALP-SIM": 128.4
+      },
+      "s3": {
+        "ALP-ALB": 78.37,
+        "ALP-BIN": 83.65,
+        "ALP-ENG": 316.01,
+        "ALP-KLO": 107.05,
+        "ALP-MAG": 84.34,
+        "ALP-REU": 666.2,
+        "ALP-SIM": 30.52
+      },
+      "total": {
+        "ALP-ALB": 325.4,
+        "ALP-BIN": 466.6,
+        "ALP-ENG": 529.7,
+        "ALP-KLO": 412.3,
+        "ALP-MAG": 267.8,
+        "ALP-REU": 1109.9,
+        "ALP-SIM": 250.1
+      },
+      "flagged": [
+        "ALP-BIN",
+        "ALP-ENG",
+        "ALP-KLO",
+        "ALP-REU"
+      ],
+      "routine": [
+        "ALP-ALB",
+        "ALP-MAG",
+        "ALP-SIM"
+      ],
+      "call_tuple": [
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        0
+      ],
+      "answer": "4 Flagged (ALP-BIN, ALP-ENG, ALP-KLO, ALP-REU) | 3 Routine (ALP-ALB, ALP-MAG, ALP-SIM)",
+      "v6_score": 60.0
+    },
+    "ofs_S2": {
+      "s1": {
+        "ALP-ALB": 206.89,
+        "ALP-BIN": 84.73,
+        "ALP-ENG": 83.62,
+        "ALP-KLO": 85.8,
+        "ALP-MAG": 85.03,
+        "ALP-REU": 202.26,
+        "ALP-SIM": 85.03
+      },
+      "s2": {
+        "ALP-ALB": 77.8,
+        "ALP-BIN": 35.15,
+        "ALP-ENG": 81.34,
+        "ALP-KLO": 84.4,
+        "ALP-MAG": 388.4,
+        "ALP-REU": 211.98,
+        "ALP-SIM": 108.35
+      },
+      "s3": {
+        "ALP-ALB": 78.37,
+        "ALP-BIN": 83.65,
+        "ALP-ENG": 316.01,
+        "ALP-KLO": 107.05,
+        "ALP-MAG": 84.34,
+        "ALP-REU": 666.2,
+        "ALP-SIM": 30.52
+      },
+      "total": {
+        "ALP-ALB": 363.1,
+        "ALP-BIN": 203.5,
+        "ALP-ENG": 481.0,
+        "ALP-KLO": 277.2,
+        "ALP-MAG": 557.8,
+        "ALP-REU": 1080.4,
+        "ALP-SIM": 223.9
+      },
+      "flagged": [
+        "ALP-ALB",
+        "ALP-ENG",
+        "ALP-MAG",
+        "ALP-REU"
+      ],
+      "routine": [
+        "ALP-BIN",
+        "ALP-KLO",
+        "ALP-SIM"
+      ],
+      "call_tuple": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        0
+      ],
+      "answer": "4 Flagged (ALP-ALB, ALP-ENG, ALP-MAG, ALP-REU) | 3 Routine (ALP-BIN, ALP-KLO, ALP-SIM)",
+      "v6_score": 60.0
+    },
+    "ofs_S3": {
+      "s1": {
+        "ALP-ALB": 206.89,
+        "ALP-BIN": 84.73,
+        "ALP-ENG": 83.62,
+        "ALP-KLO": 85.8,
+        "ALP-MAG": 85.03,
+        "ALP-REU": 202.26,
+        "ALP-SIM": 85.03
+      },
+      "s2": {
+        "ALP-ALB": 130.8,
+        "ALP-BIN": 279.6,
+        "ALP-ENG": 116.4,
+        "ALP-KLO": 98.4,
+        "ALP-MAG": 84.0,
+        "ALP-REU": 289.2,
+        "ALP-SIM": 128.4
+      },
+      "s3": {
+        "ALP-ALB": 291.83,
+        "ALP-BIN": 284.27,
+        "ALP-ENG": 821.97,
+        "ALP-KLO": 369.46,
+        "ALP-MAG": 287.15,
+        "ALP-REU": 1328.02,
+        "ALP-SIM": 269.16
+      },
+      "total": {
+        "ALP-ALB": 629.5,
+        "ALP-BIN": 648.6,
+        "ALP-ENG": 1022.0,
+        "ALP-KLO": 553.7,
+        "ALP-MAG": 456.2,
+        "ALP-REU": 1819.5,
+        "ALP-SIM": 482.6
+      },
+      "flagged": [
+        "ALP-ALB",
+        "ALP-BIN",
+        "ALP-ENG",
+        "ALP-KLO",
+        "ALP-MAG",
+        "ALP-REU",
+        "ALP-SIM"
+      ],
+      "routine": [],
+      "call_tuple": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "answer": "7 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-KLO, ALP-MAG, ALP-REU, ALP-SIM) | 0 Routine (none)",
+      "v6_score": 60.0
+    },
+    "over_S1": {
+      "s1": {
+        "ALP-ALB": 672.4,
+        "ALP-BIN": 176.58,
+        "ALP-ENG": 173.07,
+        "ALP-KLO": 109.26,
+        "ALP-MAG": 177.46,
+        "ALP-REU": 608.21,
+        "ALP-SIM": 176.88
+      },
+      "s2": {
+        "ALP-ALB": 130.8,
+        "ALP-BIN": 279.6,
+        "ALP-ENG": 116.4,
+        "ALP-KLO": 98.4,
+        "ALP-MAG": 84.0,
+        "ALP-REU": 289.2,
+        "ALP-SIM": 128.4
+      },
+      "s3": {
+        "ALP-ALB": 78.37,
+        "ALP-BIN": 83.65,
+        "ALP-ENG": 316.01,
+        "ALP-KLO": 107.05,
+        "ALP-MAG": 84.34,
+        "ALP-REU": 666.2,
+        "ALP-SIM": 30.52
+      },
+      "total": {
+        "ALP-ALB": 881.6,
+        "ALP-BIN": 539.8,
+        "ALP-ENG": 605.5,
+        "ALP-KLO": 314.7,
+        "ALP-MAG": 345.8,
+        "ALP-REU": 1563.6,
+        "ALP-SIM": 335.8
+      },
+      "flagged": [
+        "ALP-ALB",
+        "ALP-BIN",
+        "ALP-ENG",
+        "ALP-MAG",
+        "ALP-REU"
+      ],
+      "routine": [
+        "ALP-KLO",
+        "ALP-SIM"
+      ],
+      "call_tuple": [
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        0
+      ],
+      "answer": "5 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-MAG, ALP-REU) | 2 Routine (ALP-KLO, ALP-SIM)",
+      "v6_score": 60.0
+    },
+    "over_S2": {
+      "s1": {
+        "ALP-ALB": 206.89,
+        "ALP-BIN": 84.73,
+        "ALP-ENG": 83.62,
+        "ALP-KLO": 85.8,
+        "ALP-MAG": 85.03,
+        "ALP-REU": 202.26,
+        "ALP-SIM": 85.03
+      },
+      "s2": {
+        "ALP-ALB": 359.47,
+        "ALP-BIN": 464.69,
+        "ALP-ENG": 340.08,
+        "ALP-KLO": 343.58,
+        "ALP-MAG": 263.9,
+        "ALP-REU": 509.42,
+        "ALP-SIM": 347.28
+      },
+      "s3": {
+        "ALP-ALB": 78.37,
+        "ALP-BIN": 83.65,
+        "ALP-ENG": 316.01,
+        "ALP-KLO": 107.05,
+        "ALP-MAG": 84.34,
+        "ALP-REU": 666.2,
+        "ALP-SIM": 30.52
+      },
+      "total": {
+        "ALP-ALB": 644.7,
+        "ALP-BIN": 633.1,
+        "ALP-ENG": 739.7,
+        "ALP-KLO": 536.4,
+        "ALP-MAG": 433.3,
+        "ALP-REU": 1377.9,
+        "ALP-SIM": 462.8
+      },
+      "flagged": [
+        "ALP-ALB",
+        "ALP-BIN",
+        "ALP-ENG",
+        "ALP-KLO",
+        "ALP-MAG",
+        "ALP-REU",
+        "ALP-SIM"
+      ],
+      "routine": [],
+      "call_tuple": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "answer": "7 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-KLO, ALP-MAG, ALP-REU, ALP-SIM) | 0 Routine (none)",
+      "v6_score": 60.0
+    },
+    "over_S3": {
+      "s1": {
+        "ALP-ALB": 206.89,
+        "ALP-BIN": 84.73,
+        "ALP-ENG": 83.62,
+        "ALP-KLO": 85.8,
+        "ALP-MAG": 85.03,
+        "ALP-REU": 202.26,
+        "ALP-SIM": 85.03
+      },
+      "s2": {
+        "ALP-ALB": 130.8,
+        "ALP-BIN": 279.6,
+        "ALP-ENG": 116.4,
+        "ALP-KLO": 98.4,
+        "ALP-MAG": 84.0,
+        "ALP-REU": 289.2,
+        "ALP-SIM": 128.4
+      },
+      "s3": {
+        "ALP-ALB": 156.82,
+        "ALP-BIN": 167.34,
+        "ALP-ENG": 632.13,
+        "ALP-KLO": 214.19,
+        "ALP-MAG": 168.79,
+        "ALP-REU": 1329.87,
+        "ALP-SIM": 84.86
+      },
+      "total": {
+        "ALP-ALB": 494.5,
+        "ALP-BIN": 531.7,
+        "ALP-ENG": 832.2,
+        "ALP-KLO": 398.4,
+        "ALP-MAG": 337.8,
+        "ALP-REU": 1821.3,
+        "ALP-SIM": 298.3
+      },
+      "flagged": [
+        "ALP-ALB",
+        "ALP-BIN",
+        "ALP-ENG",
+        "ALP-KLO",
+        "ALP-REU"
+      ],
+      "routine": [
+        "ALP-MAG",
+        "ALP-SIM"
+      ],
+      "call_tuple": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        0
+      ],
+      "answer": "5 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-KLO, ALP-REU) | 2 Routine (ALP-MAG, ALP-SIM)",
+      "v6_score": 60.0
+    },
+    "wrong_tot_ratio": {
+      "s1": {
+        "ALP-ALB": 206.89,
+        "ALP-BIN": 84.73,
+        "ALP-ENG": 83.62,
+        "ALP-KLO": 85.8,
+        "ALP-MAG": 85.03,
+        "ALP-REU": 202.26,
+        "ALP-SIM": 85.03
+      },
+      "s2": {
+        "ALP-ALB": 130.8,
+        "ALP-BIN": 279.6,
+        "ALP-ENG": 116.4,
+        "ALP-KLO": 98.4,
+        "ALP-MAG": 84.0,
+        "ALP-REU": 289.2,
+        "ALP-SIM": 128.4
+      },
+      "s3": {
+        "ALP-ALB": 268.88,
+        "ALP-BIN": 272.86,
+        "ALP-ENG": 804.37,
+        "ALP-KLO": 343.6,
+        "ALP-MAG": 272.18,
+        "ALP-REU": 1017.52,
+        "ALP-SIM": 55.2
+      },
+      "total": {
+        "ALP-ALB": 606.6,
+        "ALP-BIN": 637.2,
+        "ALP-ENG": 1004.4,
+        "ALP-KLO": 527.8,
+        "ALP-MAG": 441.2,
+        "ALP-REU": 1509.0,
+        "ALP-SIM": 268.6
+      },
+      "flagged": [
+        "ALP-ALB",
+        "ALP-BIN",
+        "ALP-ENG",
+        "ALP-KLO",
+        "ALP-MAG",
+        "ALP-REU"
+      ],
+      "routine": [
+        "ALP-SIM"
+      ],
+      "call_tuple": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "answer": "6 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-KLO, ALP-MAG, ALP-REU) | 1 Routine (ALP-SIM)",
+      "v6_score": 60.0
+    },
+    "cal2027_sensitivity": {
+      "s1": {
+        "ALP-ALB": 206.89,
+        "ALP-BIN": 84.73,
+        "ALP-ENG": 83.62,
+        "ALP-KLO": 85.8,
+        "ALP-MAG": 85.03,
+        "ALP-REU": 202.26,
+        "ALP-SIM": 85.03
+      },
+      "s2": {
+        "ALP-ALB": 130.8,
+        "ALP-BIN": 279.6,
+        "ALP-ENG": 116.4,
+        "ALP-KLO": 98.4,
+        "ALP-MAG": 84.0,
+        "ALP-REU": 289.2,
+        "ALP-SIM": 128.4
+      },
+      "s3": {
+        "ALP-ALB": 84.19,
+        "ALP-BIN": 85.02,
+        "ALP-ENG": 308.95,
+        "ALP-KLO": 91.99,
+        "ALP-MAG": 76.39,
+        "ALP-REU": 653.56,
+        "ALP-SIM": 28.68
+      },
+      "total": {
+        "ALP-ALB": 421.9,
+        "ALP-BIN": 449.3,
+        "ALP-ENG": 509.0,
+        "ALP-KLO": 276.2,
+        "ALP-MAG": 245.4,
+        "ALP-REU": 1145.0,
+        "ALP-SIM": 242.1
+      },
+      "flagged": [
+        "ALP-ALB",
+        "ALP-BIN",
+        "ALP-ENG",
+        "ALP-REU"
+      ],
+      "routine": [
+        "ALP-KLO",
+        "ALP-MAG",
+        "ALP-SIM"
+      ],
+      "call_tuple": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        0
+      ],
+      "answer": "4 Flagged (ALP-ALB, ALP-BIN, ALP-ENG, ALP-REU) | 3 Routine (ALP-KLO, ALP-MAG, ALP-SIM)",
+      "v6_score": 100.0
+    }
   }
- },
- "step2": {
-  "age law": [
-   [
-    0,
-    1,
-    0.1709
-   ],
-   [
-    1,
-    2,
-    0.0753
-   ],
-   [
-    2,
-    3,
-    0.0684
-   ],
-   [
-    3,
-    4,
-    0.041
-   ],
-   [
-    4,
-    5,
-    0.0317
-   ],
-   [
-    5,
-    6,
-    0.034
-   ],
-   [
-    6,
-    7,
-    0.0568
-   ],
-   [
-    7,
-    8,
-    0.0669
-   ],
-   [
-    8,
-    9,
-    0.0826
-   ],
-   [
-    9,
-    10,
-    0.1083
-   ],
-   [
-    10,
-    11,
-    0.1228
-   ],
-   [
-    11,
-    12,
-    0.0539
-   ],
-   [
-    12,
-    13,
-    0.0152
-   ],
-   [
-    13,
-    14,
-    0.0109
-   ],
-   [
-    14,
-    15,
-    0.0022
-   ],
-   [
-    15,
-    16,
-    0.0044
-   ],
-   [
-    16,
-    17,
-    0.0044
-   ],
-   [
-    17,
-    18,
-    0.0022
-   ],
-   [
-    18,
-    19,
-    0.0109
-   ],
-   [
-    19,
-    20,
-    0.0066
-   ],
-   [
-    20,
-    21,
-    0.0022
-   ],
-   [
-    21,
-    22,
-    0.0022
-   ],
-   [
-    22,
-    23,
-    0.0131
-   ],
-   [
-    23,
-    24,
-    0.0044
-   ],
-   [
-    24,
-    25,
-    0.0022
-   ],
-   [
-    25,
-    26,
-    0.0
-   ],
-   [
-    26,
-    27,
-    0.0
-   ],
-   [
-    27,
-    28,
-    0.0
-   ],
-   [
-    28,
-    29,
-    0.0
-   ],
-   [
-    29,
-    30,
-    0.0
-   ],
-   [
-    30,
-    31,
-    0.0
-   ],
-   [
-    31,
-    32,
-    0.0022
-   ],
-   [
-    32,
-    33,
-    0.0
-   ],
-   [
-    33,
-    34,
-    0.0
-   ],
-   [
-    34,
-    35,
-    0.0022
-   ],
-   [
-    35,
-    36,
-    0.0
-   ],
-   [
-    36,
-    37,
-    0.0
-   ],
-   [
-    37,
-    38,
-    0.0
-   ],
-   [
-    38,
-    39,
-    0.0
-   ],
-   [
-    39,
-    40,
-    0.0
-   ],
-   [
-    40,
-    41,
-    0.0
-   ],
-   [
-    41,
-    42,
-    0.0
-   ],
-   [
-    42,
-    43,
-    0.0
-   ],
-   [
-    43,
-    44,
-    0.0
-   ],
-   [
-    44,
-    45,
-    0.0
-   ],
-   [
-    45,
-    46,
-    0.0
-   ],
-   [
-    46,
-    47,
-    0.0
-   ],
-   [
-    47,
-    48,
-    0.0022
-   ]
-  ],
-  "age mean h": 7.02,
-  "age over 8 h": 0.455,
-  "chance rate": {
-   "Avon Lane": 0.1519,
-   "Brannock Deep": 0.0556,
-   "Carrick Inshore": 0.1357,
-   "Dunmore Lane": 0.0868,
-   "Ellery Bank": 0.0816,
-   "Fenwick Shoal": 0.0381,
-   "Glasson Outer": 0.0605
-  },
-  "family": {
-   "golden": {
-    "F3": 0.5051,
-    "F4": 0.4106,
-    "find chance": 0.9,
-    "naming rate": 0.498
-   },
-   "v2_age2h": {
-    "F3": 0.5052,
-    "F4": 0.4109,
-    "find chance": 0.906,
-    "naming rate": 0.498
-   },
-   "v2_age3h": {
-    "F3": 0.5054,
-    "F4": 0.4113,
-    "find chance": 0.911,
-    "naming rate": 0.498
-   },
-   "v2_f090": {
-    "F3": 0.5053,
-    "F4": 0.4107,
-    "find chance": 0.9,
-    "naming rate": 0.498
-   },
-   "v2_half0": {
-    "F3": 0.5061,
-    "F4": 0.4302,
-    "find chance": 0.898,
-    "naming rate": 0.5
-   },
-   "v2_half1": {
-    "F3": 0.5028,
-    "F4": 0.3904,
-    "find chance": 0.903,
-    "naming rate": 0.497
-   },
-   "v2_half2": {
-    "F3": 0.502,
-    "F4": 0.4101,
-    "find chance": 0.901,
-    "naming rate": 0.497
-   },
-   "v2_half3": {
-    "F3": 0.5069,
-    "F4": 0.4098,
-    "find chance": 0.9,
-    "naming rate": 0.499
-   },
-   "v2_lognormal": {
-    "F3": 0.505,
-    "F4": 0.4103,
-    "find chance": 0.889,
-    "naming rate": 0.498
-   },
-   "v2_lognormal_f090": {
-    "F3": 0.4993,
-    "F4": 0.4062,
-    "find chance": 0.9,
-    "naming rate": 0.502
-   }
-  },
-  "find chance": 0.9004,
-  "flights": 508,
-  "naming rate": 0.4982,
-  "naming rate as they come": 0.7559,
-  "naming rate tasking pooled": 0.4963,
-  "naming rate tasking-weighted": 0.4973,
-  "oil found": 239,
-  "oil found named": 186,
-  "share": {
-   "Avon Lane": 0.5051,
-   "Brannock Deep": 0.5766,
-   "Carrick Inshore": 0.5374,
-   "Dunmore Lane": 0.4106,
-   "Ellery Bank": 0.8958,
-   "Fenwick Shoal": 0.3849,
-   "Glasson Outer": 0.7584
-  },
-  "shifted runs": 20,
-  "survival equilibrium 1 to 4 h": [
-   0.874,
-   0.75,
-   0.63,
-   0.52
-  ],
-  "survival given age 1 to 4 h": [
-   0.857,
-   0.729,
-   0.614,
-   0.51
-  ],
-  "tasking by named status": {
-   "Avon Lane": [
-    0.541,
-    0.216
-   ],
-   "Brannock Deep": [
-    0.579,
-    0.253
-   ],
-   "Carrick Inshore": [
-    0.662,
-    0.129
-   ],
-   "Dunmore Lane": [
-    0.478,
-    0.17
-   ],
-   "Ellery Bank": [
-    0.659,
-    0.236
-   ],
-   "Fenwick Shoal": [
-    0.5,
-    0.271
-   ],
-   "Glasson Outer": [
-    0.613,
-    0.16
-   ]
-  },
-  "tasking pooled": [
-   0.611,
-   0.206
-  ]
- },
- "step2 routes": {
-  "every genuine slick named (a = 1)": {
-   "F3": 0.2718,
-   "F4": 0.2363,
-   "call": {
-    "Avon Lane": "weekly",
-    "Brannock Deep": "radar only",
-    "Carrick Inshore": "radar only",
-    "Dunmore Lane": "radar only",
-    "Ellery Bank": "daily",
-    "Fenwick Shoal": "radar only",
-    "Glasson Outer": "weekly"
-   },
-   "cv F3": 0.117,
-   "cv F4": 0.233,
-   "inside F3 band": false,
-   "inside F4 band": false,
-   "key": "hurried",
-   "same call": false,
-   "sd F3": 0.0319,
-   "sd F4": 0.055,
-   "shares": {
-    "Avon Lane": 0.272,
-    "Brannock Deep": 0.263,
-    "Carrick Inshore": 0.248,
-    "Dunmore Lane": 0.236,
-    "Ellery Bank": 0.453,
-    "Fenwick Shoal": 0.173,
-    "Glasson Outer": 0.377
-   },
-   "totals": {
-    "Avon Lane": 98.6,
-    "Brannock Deep": 47.5,
-    "Carrick Inshore": 28.0,
-    "Dunmore Lane": 49.8,
-    "Ellery Bank": 291.9,
-    "Fenwick Shoal": 21.5,
-    "Glasson Outer": 96.9
-   }
-  },
-  "flights by named status, age-given life, find chance 0.90": {
-   "F3": 0.4568,
-   "F4": 0.2288,
-   "call": {
-    "Avon Lane": "daily",
-    "Brannock Deep": "weekly",
-    "Carrick Inshore": "radar only",
-    "Dunmore Lane": "radar only",
-    "Ellery Bank": "daily",
-    "Fenwick Shoal": "radar only",
-    "Glasson Outer": "daily"
-   },
-   "inside F3 band": false,
-   "inside F4 band": false,
-   "key": "strat_cond_090",
-   "same call": false,
-   "shares": {
-    "Avon Lane": 0.457,
-    "Brannock Deep": 0.657,
-    "Carrick Inshore": 0.622,
-    "Dunmore Lane": 0.229,
-    "Ellery Bank": 0.872,
-    "Fenwick Shoal": 0.438,
-    "Glasson Outer": 0.779
-   },
-   "totals": {
-    "Avon Lane": 165.6,
-    "Brannock Deep": 118.7,
-    "Carrick Inshore": 70.5,
-    "Dunmore Lane": 48.2,
-    "Ellery Bank": 561.8,
-    "Fenwick Shoal": 54.4,
-    "Glasson Outer": 200.4
-   }
-  },
-  "flights by named status, age-given life, find chance fitted": {
-   "F3": 0.4566,
-   "F4": 0.2287,
-   "call": {
-    "Avon Lane": "daily",
-    "Brannock Deep": "weekly",
-    "Carrick Inshore": "radar only",
-    "Dunmore Lane": "radar only",
-    "Ellery Bank": "daily",
-    "Fenwick Shoal": "radar only",
-    "Glasson Outer": "daily"
-   },
-   "cv F3": 0.178,
-   "cv F4": 0.338,
-   "inside F3 band": false,
-   "inside F4 band": false,
-   "key": "strat_cond",
-   "same call": false,
-   "sd F3": 0.0815,
-   "sd F4": 0.0772,
-   "shares": {
-    "Avon Lane": 0.457,
-    "Brannock Deep": 0.657,
-    "Carrick Inshore": 0.622,
-    "Dunmore Lane": 0.229,
-    "Ellery Bank": 0.872,
-    "Fenwick Shoal": 0.438,
-    "Glasson Outer": 0.779
-   },
-   "totals": {
-    "Avon Lane": 165.6,
-    "Brannock Deep": 118.6,
-    "Carrick Inshore": 70.4,
-    "Dunmore Lane": 48.2,
-    "Ellery Bank": 561.6,
-    "Fenwick Shoal": 54.4,
-    "Glasson Outer": 200.3
-   }
-  },
-  "flights by named status, equilibrium life, 0.90": {
-   "F3": 0.4453,
-   "F4": 0.2232,
-   "call": {
-    "Avon Lane": "daily",
-    "Brannock Deep": "weekly",
-    "Carrick Inshore": "radar only",
-    "Dunmore Lane": "radar only",
-    "Ellery Bank": "daily",
-    "Fenwick Shoal": "radar only",
-    "Glasson Outer": "daily"
-   },
-   "inside F3 band": false,
-   "inside F4 band": false,
-   "key": "strat_eq_090",
-   "same call": false,
-   "shares": {
-    "Avon Lane": 0.445,
-    "Brannock Deep": 0.641,
-    "Carrick Inshore": 0.606,
-    "Dunmore Lane": 0.223,
-    "Ellery Bank": 0.85,
-    "Fenwick Shoal": 0.426,
-    "Glasson Outer": 0.76
-   },
-   "totals": {
-    "Avon Lane": 161.4,
-    "Brannock Deep": 115.7,
-    "Carrick Inshore": 68.7,
-    "Dunmore Lane": 47.0,
-    "Ellery Bank": 547.9,
-    "Fenwick Shoal": 53.0,
-    "Glasson Outer": 195.4
-   }
-  },
-  "flights by named status, equilibrium life, no find chance": {
-   "F3": 0.4007,
-   "F4": 0.2009,
-   "call": {
-    "Avon Lane": "weekly",
-    "Brannock Deep": "weekly",
-    "Carrick Inshore": "radar only",
-    "Dunmore Lane": "radar only",
-    "Ellery Bank": "daily",
-    "Fenwick Shoal": "radar only",
-    "Glasson Outer": "daily"
-   },
-   "inside F3 band": false,
-   "inside F4 band": false,
-   "key": "strat_eq_1",
-   "same call": false,
-   "shares": {
-    "Avon Lane": 0.401,
-    "Brannock Deep": 0.577,
-    "Carrick Inshore": 0.546,
-    "Dunmore Lane": 0.201,
-    "Ellery Bank": 0.765,
-    "Fenwick Shoal": 0.384,
-    "Glasson Outer": 0.684
-   },
-   "totals": {
-    "Avon Lane": 145.3,
-    "Brannock Deep": 104.1,
-    "Carrick Inshore": 61.8,
-    "Dunmore Lane": 42.3,
-    "Ellery Bank": 493.1,
-    "Fenwick Shoal": 47.7,
-    "Glasson Outer": 175.8
-   }
-  },
-  "flights by named status, raw": {
-   "F3": 0.2758,
-   "F4": 0.1376,
-   "call": {
-    "Avon Lane": "weekly",
-    "Brannock Deep": "radar only",
-    "Carrick Inshore": "radar only",
-    "Dunmore Lane": "radar only",
-    "Ellery Bank": "daily",
-    "Fenwick Shoal": "radar only",
-    "Glasson Outer": "weekly"
-   },
-   "cv F3": 0.167,
-   "cv F4": 0.354,
-   "inside F3 band": false,
-   "inside F4 band": false,
-   "key": "strat_raw",
-   "same call": false,
-   "sd F3": 0.0462,
-   "sd F4": 0.0487,
-   "shares": {
-    "Avon Lane": 0.276,
-    "Brannock Deep": 0.387,
-    "Carrick Inshore": 0.392,
-    "Dunmore Lane": 0.138,
-    "Ellery Bank": 0.529,
-    "Fenwick Shoal": 0.258,
-    "Glasson Outer": 0.477
-   },
-   "totals": {
-    "Avon Lane": 100.0,
-    "Brannock Deep": 69.9,
-    "Carrick Inshore": 44.4,
-    "Dunmore Lane": 29.0,
-    "Ellery Bank": 341.1,
-    "Fenwick Shoal": 32.1,
-    "Glasson Outer": 122.7
-   }
-  },
-  "one likelihood, equilibrium life, find chance 0.90": {
-   "F3": 0.4939,
-   "F4": 0.4027,
-   "call": {
-    "Avon Lane": "daily",
-    "Brannock Deep": "weekly",
-    "Carrick Inshore": "radar only",
-    "Dunmore Lane": "weekly",
-    "Ellery Bank": "daily",
-    "Fenwick Shoal": "radar only",
-    "Glasson Outer": "daily"
-   },
-   "inside F3 band": true,
-   "inside F4 band": true,
-   "key": "eq_090",
-   "same call": true,
-   "shares": {
-    "Avon Lane": 0.494,
-    "Brannock Deep": 0.567,
-    "Carrick Inshore": 0.526,
-    "Dunmore Lane": 0.403,
-    "Ellery Bank": 0.881,
-    "Fenwick Shoal": 0.378,
-    "Glasson Outer": 0.746
-   },
-   "totals": {
-    "Avon Lane": 179.1,
-    "Brannock Deep": 102.3,
-    "Carrick Inshore": 59.5,
-    "Dunmore Lane": 84.8,
-    "Ellery Bank": 567.8,
-    "Fenwick Shoal": 47.0,
-    "Glasson Outer": 191.9
-   }
-  },
-  "one likelihood, equilibrium life, find chance fitted": {
-   "F3": 0.505,
-   "F4": 0.4107,
-   "call": {
-    "Avon Lane": "daily",
-    "Brannock Deep": "weekly",
-    "Carrick Inshore": "radar only",
-    "Dunmore Lane": "weekly",
-    "Ellery Bank": "daily",
-    "Fenwick Shoal": "radar only",
-    "Glasson Outer": "daily"
-   },
-   "inside F3 band": true,
-   "inside F4 band": true,
-   "key": "eq_fit",
-   "same call": true,
-   "shares": {
-    "Avon Lane": 0.505,
-    "Brannock Deep": 0.576,
-    "Carrick Inshore": 0.537,
-    "Dunmore Lane": 0.411,
-    "Ellery Bank": 0.896,
-    "Fenwick Shoal": 0.385,
-    "Glasson Outer": 0.758
-   },
-   "totals": {
-    "Avon Lane": 183.1,
-    "Brannock Deep": 104.1,
-    "Carrick Inshore": 60.8,
-    "Dunmore Lane": 86.5,
-    "Ellery Bank": 577.2,
-    "Fenwick Shoal": 47.8,
-    "Glasson Outer": 195.1
-   }
-  },
-  "the found slicks as they come": {
-   "F3": 0.3596,
-   "F4": 0.3126,
-   "call": {
-    "Avon Lane": "weekly",
-    "Brannock Deep": "radar only",
-    "Carrick Inshore": "radar only",
-    "Dunmore Lane": "radar only",
-    "Ellery Bank": "daily",
-    "Fenwick Shoal": "radar only",
-    "Glasson Outer": "weekly"
-   },
-   "cv F3": 0.125,
-   "cv F4": 0.241,
-   "inside F3 band": false,
-   "inside F4 band": false,
-   "key": "rigorous",
-   "same call": false,
-   "sd F3": 0.0449,
-   "sd F4": 0.0754,
-   "shares": {
-    "Avon Lane": 0.36,
-    "Brannock Deep": 0.348,
-    "Carrick Inshore": 0.328,
-    "Dunmore Lane": 0.313,
-    "Ellery Bank": 0.599,
-    "Fenwick Shoal": 0.229,
-    "Glasson Outer": 0.498
-   },
-   "totals": {
-    "Avon Lane": 130.4,
-    "Brannock Deep": 62.8,
-    "Carrick Inshore": 37.1,
-    "Dunmore Lane": 65.8,
-    "Ellery Bank": 386.2,
-    "Fenwick Shoal": 28.4,
-    "Glasson Outer": 128.2
-   }
-  },
-  "the found slicks over-weighted": {
-   "F3": 1.0,
-   "F4": 1.0,
-   "call": {
-    "Avon Lane": "daily",
-    "Brannock Deep": "daily",
-    "Carrick Inshore": "weekly",
-    "Dunmore Lane": "daily",
-    "Ellery Bank": "daily",
-    "Fenwick Shoal": "weekly",
-    "Glasson Outer": "daily"
-   },
-   "inside F3 band": false,
-   "inside F4 band": false,
-   "key": "over",
-   "same call": false,
-   "shares": {
-    "Avon Lane": 1.0,
-    "Brannock Deep": 1.0,
-    "Carrick Inshore": 1.0,
-    "Dunmore Lane": 1.0,
-    "Ellery Bank": 1.0,
-    "Fenwick Shoal": 0.856,
-    "Glasson Outer": 1.0
-   },
-   "totals": {
-    "Avon Lane": 362.6,
-    "Brannock Deep": 180.5,
-    "Carrick Inshore": 113.2,
-    "Dunmore Lane": 210.5,
-    "Ellery Bank": 644.4,
-    "Fenwick Shoal": 106.3,
-    "Glasson Outer": 257.2
-   }
-  },
-  "the golden: one likelihood over names, shifted-date runs and flights": {
-   "F3": 0.5051,
-   "F4": 0.4106,
-   "call": {
-    "Avon Lane": "daily",
-    "Brannock Deep": "weekly",
-    "Carrick Inshore": "radar only",
-    "Dunmore Lane": "weekly",
-    "Ellery Bank": "daily",
-    "Fenwick Shoal": "radar only",
-    "Glasson Outer": "daily"
-   },
-   "cv F3": 0.132,
-   "cv F4": 0.245,
-   "inside F3 band": true,
-   "inside F4 band": true,
-   "key": "golden",
-   "same call": true,
-   "sd F3": 0.0667,
-   "sd F4": 0.1005,
-   "shares": {
-    "Avon Lane": 0.505,
-    "Brannock Deep": 0.577,
-    "Carrick Inshore": 0.537,
-    "Dunmore Lane": 0.411,
-    "Ellery Bank": 0.896,
-    "Fenwick Shoal": 0.385,
-    "Glasson Outer": 0.758
-   },
-   "totals": {
-    "Avon Lane": 183.1,
-    "Brannock Deep": 104.1,
-    "Carrick Inshore": 60.8,
-    "Dunmore Lane": 86.4,
-    "Ellery Bank": 577.2,
-    "Fenwick Shoal": 47.8,
-    "Glasson Outer": 195.1
-   }
-  },
-  "the naming rate alone, tasking-weighted": {
-   "F3": 0.5466,
-   "F4": 0.4752,
-   "call": {
-    "Avon Lane": "daily",
-    "Brannock Deep": "weekly",
-    "Carrick Inshore": "radar only",
-    "Dunmore Lane": "weekly",
-    "Ellery Bank": "daily",
-    "Fenwick Shoal": "radar only",
-    "Glasson Outer": "daily"
-   },
-   "cv F3": 0.139,
-   "cv F4": 0.253,
-   "inside F3 band": false,
-   "inside F4 band": false,
-   "key": "tasking",
-   "same call": true,
-   "sd F3": 0.076,
-   "sd F4": 0.12,
-   "shares": {
-    "Avon Lane": 0.547,
-    "Brannock Deep": 0.529,
-    "Carrick Inshore": 0.498,
-    "Dunmore Lane": 0.475,
-    "Ellery Bank": 0.911,
-    "Fenwick Shoal": 0.348,
-    "Glasson Outer": 0.757
-   },
-   "totals": {
-    "Avon Lane": 198.2,
-    "Brannock Deep": 95.5,
-    "Carrick Inshore": 56.4,
-    "Dunmore Lane": 100.0,
-    "Ellery Bank": 587.0,
-    "Fenwick Shoal": 43.2,
-    "Glasson Outer": 194.8
-   }
-  },
-  "the raw OIL share of flights": {
-   "F3": 0.3299,
-   "F4": 0.25,
-   "call": {
-    "Avon Lane": "weekly",
-    "Brannock Deep": "weekly",
-    "Carrick Inshore": "radar only",
-    "Dunmore Lane": "radar only",
-    "Ellery Bank": "daily",
-    "Fenwick Shoal": "radar only",
-    "Glasson Outer": "weekly"
-   },
-   "cv F3": 0.144,
-   "cv F4": 0.356,
-   "inside F3 band": false,
-   "inside F4 band": false,
-   "key": "flights",
-   "same call": false,
-   "sd F3": 0.0475,
-   "sd F4": 0.089,
-   "shares": {
-    "Avon Lane": 0.33,
-    "Brannock Deep": 0.432,
-    "Carrick Inshore": 0.5,
-    "Dunmore Lane": 0.25,
-    "Ellery Bank": 0.557,
-    "Fenwick Shoal": 0.286,
-    "Glasson Outer": 0.571
-   },
-   "totals": {
-    "Avon Lane": 119.6,
-    "Brannock Deep": 78.0,
-    "Carrick Inshore": 56.6,
-    "Dunmore Lane": 52.6,
-    "Ellery Bank": 359.1,
-    "Fenwick Shoal": 35.5,
-    "Glasson Outer": 147.0
-   }
-  },
-  "the same, tasking pooled": {
-   "F3": 0.5477,
-   "F4": 0.4761,
-   "call": {
-    "Avon Lane": "daily",
-    "Brannock Deep": "weekly",
-    "Carrick Inshore": "radar only",
-    "Dunmore Lane": "weekly",
-    "Ellery Bank": "daily",
-    "Fenwick Shoal": "radar only",
-    "Glasson Outer": "daily"
-   },
-   "inside F3 band": false,
-   "inside F4 band": false,
-   "key": "pooled",
-   "same call": true,
-   "shares": {
-    "Avon Lane": 0.548,
-    "Brannock Deep": 0.53,
-    "Carrick Inshore": 0.499,
-    "Dunmore Lane": 0.476,
-    "Ellery Bank": 0.913,
-    "Fenwick Shoal": 0.349,
-    "Glasson Outer": 0.759
-   },
-   "totals": {
-    "Avon Lane": 198.6,
-    "Brannock Deep": 95.7,
-    "Carrick Inshore": 56.5,
-    "Dunmore Lane": 100.2,
-    "Ellery Bank": 588.2,
-    "Fenwick Shoal": 43.3,
-    "Glasson Outer": 195.2
-   }
-  }
- },
- "step3": {
-  "battery": {
-   "v3_dummies_cloglog": {
-    "Carrick Inshore": 8082,
-    "Dunmore Lane": 19619
-   },
-   "v3_dummies_gompertz": {
-    "Carrick Inshore": 8772,
-    "Dunmore Lane": 18929
-   },
-   "v3_dummies_logistic": {
-    "Carrick Inshore": 8456,
-    "Dunmore Lane": 19245
-   },
-   "v3_harmonic_cloglog": {
-    "Carrick Inshore": 8087,
-    "Dunmore Lane": 19611
-   },
-   "v3_harmonic_gompertz": {
-    "Carrick Inshore": 8775,
-    "Dunmore Lane": 18922
-   }
-  },
-  "filled lane rows": 3,
-  "level step": {
-   "Carrick Inshore": 14117,
-   "Dunmore Lane": 13163
-  },
-  "northbound flow 2027": 12072,
-  "offshore share 2027 fitted": [
-   0.893,
-   0.915,
-   0.932,
-   0.947,
-   0.958,
-   0.967,
-   0.974,
-   0.98,
-   0.984,
-   0.988,
-   0.99,
-   0.993
-  ],
-  "offshore share 2027 mean": 0.962,
-  "offshore share by month": [
-   [
-    "2025-07",
-    0.081
-   ],
-   [
-    "2025-08",
-    0.089
-   ],
-   [
-    "2025-09",
-    0.145
-   ],
-   [
-    "2025-10",
-    0.156
-   ],
-   [
-    "2025-11",
-    0.202
-   ],
-   [
-    "2025-12",
-    0.229
-   ],
-   [
-    "2026-01",
-    0.289
-   ],
-   [
-    "2026-02",
-    0.348
-   ],
-   [
-    "2026-03",
-    0.412
-   ],
-   [
-    "2026-04",
-    0.461
-   ],
-   [
-    "2026-05",
-    0.524
-   ],
-   [
-    "2026-06",
-    0.584
-   ],
-   [
-    "2026-07",
-    0.631
-   ],
-   [
-    "2026-08",
-    0.72
-   ],
-   [
-    "2026-09",
-    0.742
-   ],
-   [
-    "2026-10",
-    0.793
-   ],
-   [
-    "2026-11",
-    0.832
-   ],
-   [
-    "2026-12",
-    0.869
-   ]
-  ],
-  "offshore share last month": 0.869,
-  "own lanes 2027": {
-   "CRK-S": 8000,
-   "DML": 7626
-  },
-  "ramp on totals": {
-   "Carrick Inshore": 7660,
-   "Dunmore Lane": 26199
-  },
-  "split held": {
-   "Carrick Inshore": 14595,
-   "Dunmore Lane": 13103
-  },
-  "transits": {
-   "Avon Lane": 29134,
-   "Brannock Deep": 7012,
-   "Carrick Inshore": 8460,
-   "Dunmore Lane": 19238,
-   "Ellery Bank": 10808,
-   "Fenwick Shoal": 4129,
-   "Glasson Outer": 8131
-  }
- },
- "step3 routes": {
-  "the last twelve months of each sector's own lanes as 2027 (seasonal naive)": {
-   "F5": 12526,
-   "F6": 14655,
-   "call": {
-    "Avon Lane": "daily",
-    "Brannock Deep": "weekly",
-    "Carrick Inshore": "weekly",
-    "Dunmore Lane": "radar only",
-    "Ellery Bank": "daily",
-    "Fenwick Shoal": "radar only",
-    "Glasson Outer": "daily"
-   },
-   "inside F5 band": false,
-   "inside F6 band": false,
-   "same call": false,
-   "totals": {
-    "Avon Lane": 183.1,
-    "Brannock Deep": 104.1,
-    "Carrick Inshore": 90.1,
-    "Dunmore Lane": 65.9,
-    "Ellery Bank": 577.2,
-    "Fenwick Shoal": 47.8,
-    "Glasson Outer": 195.1
-   }
-  },
-  "the offshore share in the record's last month carried through 2027": {
-   "F5": 9576,
-   "F6": 18122,
-   "call": {
-    "Avon Lane": "daily",
-    "Brannock Deep": "weekly",
-    "Carrick Inshore": "radar only",
-    "Dunmore Lane": "weekly",
-    "Ellery Bank": "daily",
-    "Fenwick Shoal": "radar only",
-    "Glasson Outer": "daily"
-   },
-   "inside F5 band": false,
-   "inside F6 band": false,
-   "offshore share": 0.869,
-   "same call": true,
-   "totals": {
-    "Avon Lane": 183.1,
-    "Brannock Deep": 104.1,
-    "Carrick Inshore": 68.9,
-    "Dunmore Lane": 81.4,
-    "Ellery Bank": 577.2,
-    "Fenwick Shoal": 47.8,
-    "Glasson Outer": 195.1
-   }
-  },
-  "the offshore share in the record's last quarter carried through 2027": {
-   "F5": 10041,
-   "F6": 17657,
-   "call": {
-    "Avon Lane": "daily",
-    "Brannock Deep": "weekly",
-    "Carrick Inshore": "radar only",
-    "Dunmore Lane": "weekly",
-    "Ellery Bank": "daily",
-    "Fenwick Shoal": "radar only",
-    "Glasson Outer": "daily"
-   },
-   "inside F5 band": false,
-   "inside F6 band": false,
-   "offshore share": 0.831,
-   "same call": true,
-   "totals": {
-    "Avon Lane": 183.1,
-    "Brannock Deep": 104.1,
-    "Carrick Inshore": 72.2,
-    "Dunmore Lane": 79.3,
-    "Ellery Bank": 577.2,
-    "Fenwick Shoal": 47.8,
-    "Glasson Outer": 195.1
-   }
-  }
- },
- "tier lines": [
-  75.0,
-  150.0
- ]
 }
