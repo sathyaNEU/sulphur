@@ -1,432 +1,314 @@
-"""Compute figures.json and effort.json strictly from ag_task6/target/ via analysis.py."""
+#!/usr/bin/env python3
+"""Generate ag_task6/generator/figures.json and ag_task6/generator/effort.json strictly from blind target/."""
+import json
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+TASK_DIR = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
-import analysis as AN  # noqa: E402
-import core as C  # noqa: E402
-import pack as PK  # noqa: E402
+
+import analysis  # noqa: E402
+
+FIGURES_PATH = os.path.join(HERE, "figures.json")
+EFFORT_PATH = os.path.join(HERE, "effort.json")
 
 
-def _band(vals, gold, ndig=2):
-    lo = min(min(vals), gold)
-    hi = max(max(vals), gold)
-    room = 0.25 * (hi - lo)
-    return [round(lo - room, ndig), round(hi + room, ndig)]
+def _r(val, nd=4):
+    return round(float(val), nd)
 
 
-def _tier_list(vals):
-    return [f"{e}: {AN.tier_label(vals[e])}" for e in sorted(C.ESTATES)]
+def compute_all(target_dir=None):
+    target_dir = target_dir or os.path.join(TASK_DIR, "target")
+    res = analysis.solve_all(target_dir, dedup=True)
+    raw_res = analysis.solve_all(target_dir, dedup=False)
 
+    data = res["data"]
+    plan, pol, ctrl = data["plan"], data["policy"], data["controls"]
+    lt, lr = pol["line_trans"], pol["line_renew"]
+    ranked = res["ranked"]
+    tiers = res["gold_tiers"]
+    g1, g2, g3 = res["s1_gold"], res["s2_gold"], res["s3_gold"]
 
-def run(target_dir):
-    res = AN.run_from_pack(target_dir)
-    gv, gf = res["gold"]["vals"], res["gold"]["figs"]
-    c1_g, c2_g, c3_g = res["c1_g"], res["c2_g"], res["c3_g"]
-    variants = res["named_variants"]
-    env_v = res["env_variants"]
-    lat = res["lattice_asm"]
-    fal = res["falsification"]
-    sched = res["data"]["schedule"]
+    clusters_out = {}
+    for rk_i, c in enumerate(ranked, start=1):
+        m = plan[c]
+        s1, s2, s3 = float(g1[c]), float(g2[c]), float(g3[c])
+        tot = s1 + s2 + s3
+        t_lbl = tiers[c]
+        margin = (tot - lr) if t_lbl == "FULL_RENEWAL" else (min(tot - lt, lr - tot) if t_lbl == "TRANSITION" else (tot - lt))
+        mix = data["s1"]["mix_2027"][c]
+        clusters_out[c] = {
+            "rank": rk_i,
+            "proposal_id": m["proposal_id"],
+            "cluster_code": c,
+            "cluster_name": m["cluster_name"],
+            "s1_micro_firms": mix[0], "s1_mid_firms": mix[1], "s1_large_firms": mix[2],
+            "s1_grant_m": _r(s1, 4), "s1_band": res["s1_bands"][c],
+            "s2_firms_2027": m["s2_firms_2027"],
+            "s2_mean_cap_int": _r(float(sum(data["s2"]["sched_2027"][c]) / len(data["s2"]["sched_2027"][c])), 3),
+            "s2_stab_m": _r(s2, 4), "s2_band": res["s2_bands"][c],
+            "s3_estab_2027": m["s3_estab_2027"],
+            "s3_local_share": _r(m["s3_local_share"], 2),
+            "s3_voucher_m": _r(s3, 4), "s3_band": res["s3_bands"][c],
+            "total_causal_va_m": _r(tot, 4),
+            "margin_vs_nearest_line_m": _r(margin, 4),
+            "renewal_tier": t_lbl,
+            "hist_direct_s1_m": _r(res["r1"]["direct"][c], 2),
+            "hist_rigorous_s1_m": _r(res["r1"]["rigorous"][c], 2),
+            "hist_ofs_s1_m": _r(res["r1"]["ofs"][c], 2),
+            "hist_over_s1_m": _r(res["r1"]["over"][c], 2),
+            "hist_direct_s2_m": _r(res["r2"]["direct"][c], 2),
+            "hist_rigorous_s2_m": _r(res["r2"]["rigorous"][c], 2),
+            "hist_ofs_s2_m": _r(res["r2"]["ofs"][c], 2),
+            "hist_over_s2_m": _r(res["r2"]["over"][c], 2),
+            "hist_direct_s3_m": _r(res["r3"]["direct"][c], 2),
+            "hist_rigorous_s3_m": _r(res["r3"]["rigorous"][c], 2),
+            "hist_ofs_s3_m": _r(res["r3"]["ofs"][c], 2),
+            "hist_over_s3_m": _r(res["r3"]["over"][c], 2),
+        }
 
-    estate_bands = {
-        e: _band([v[e] for v, _ in env_v], gv[e])
-        for e in C.ESTATES
-    }
-    c1_band = _band([f["C1_jurong_commodity_m"] for _, f in env_v], gf["C1_jurong_commodity_m"])
-    c2_band = _band([f["C2_highpress_bypass_m"] for _, f in env_v], gf["C2_highpress_bypass_m"])
-    c3_band = _band([f["C3_tampines_peak_m"] for _, f in env_v], gf["C3_tampines_peak_m"])
-    exp_band = _band([f["A_expansion_cohort_savings_m"] for _, f in env_v], gf["A_expansion_cohort_savings_m"])
-    pilot_band = _band([f["A_pilot_cohort_savings_m"] for _, f in env_v], gf["A_pilot_cohort_savings_m"])
-    port_band = _band([f["A_portfolio_net_savings_m"] for _, f in env_v], gf["A_portfolio_net_savings_m"])
+    def _v_entry(step_lbl, name, s1m, s2m, s3m):
+        nm = analysis.combine_net(s1m, s2m, s3m)
+        td = analysis.call_dict(nm, lt, lr)
+        clr = min(min(abs(nm[c] - lt), abs(nm[c] - lr)) for c in analysis.CLUSTERS)
+        return {
+            "step": step_lbl, "name": name, "tiers": td, "min_clearance_m": _r(clr, 3),
+            "s1": {c: _r(s1m[c], 2) for c in analysis.CLUSTERS},
+            "s2": {c: _r(s2m[c], 2) for c in analysis.CLUSTERS},
+            "s3": {c: _r(s3m[c], 2) for c in analysis.CLUSTERS},
+            "net": {c: _r(nm[c], 3) for c in analysis.CLUSTERS},
+        }
 
-    # +/-5% independent component forcing perturbations (verify exact 7-estate rollout call)
-    g_ans = _tier_list(gv)
-    pert_rows = []
-    for name, idx in [("S1_commodity_iv", 1), ("S2_bypass_cop", 2), ("S3_coincident_peak", 3)]:
-        for delta in (-0.05, 0.05):
-            mult = 1.0 + delta
-            p1 = {e: c1_g[e] * mult for e in C.ESTATES} if idx == 1 else c1_g
-            p2 = {e: c2_g[e] * mult for e in C.ESTATES} if idx == 2 else c2_g
-            p3 = {e: c3_g[e] * mult for e in C.ESTATES} if idx == 3 else c3_g
-            vp, fp = C.assemble(p1, p2, p3)
-            ans_p = _tier_list(vp)
-            pert_rows.append({
-                "input": f"{name}_{int(round(delta * 100)):+d}pct",
-                "holds": ans_p == g_ans,
-                "answer": ans_p,
-                "portfolio_net_savings_m": round(fp["A_portfolio_net_savings_m"], 2),
-            })
+    variants_out = {}
+    for vn, vm in res["r1"]["variants"].items(): variants_out[vn] = _v_entry("Step1", vn, vm, g2, g3)
+    for vn, vm in res["r2"]["variants"].items(): variants_out[vn] = _v_entry("Step2", vn, g1, vm, g3)
+    for vn, vm in res["r3"]["variants"].items(): variants_out[vn] = _v_entry("Step3", vn, g1, g2, vm)
+    variants_out["V_JOINT_robust"] = _v_entry(
+        "Joint", "V_JOINT_robust",
+        res["r1"]["variants"]["V_S1_aipw"],
+        res["r2"]["variants"]["V_S2_ancova_p3"],
+        res["r3"]["variants"]["V_S3_catchment_agg"],
+    )
 
-    estate_rows = []
-    for e in sorted(C.ESTATES, key=lambda x: -gv[x]):
-        tier = AN.tier_label(gv[e])
-        estate_rows.append({
-            "estate_id": e,
-            "estate_name": PK.ESTATE_META[e][1],
-            "planning_region": PK.ESTATE_META[e][2],
-            "tenants_2027": sched[e]["n_tenants_2027"],
-            "commodity_savings_sgd_m": round(c1_g[e], 2),
-            "bypass_penalty_sgd_m": round(c2_g[e], 2),
-            "peak_demand_savings_sgd_m": round(c3_g[e], 2),
-            "net_utility_savings_sgd_m": round(gv[e], 2),
-            "band_low_sgd_m": estate_bands[e][0],
-            "band_high_sgd_m": estate_bands[e][1],
-            "rollout_decision": tier,
-            "direct_sgd_m": round(res["direct"]["vals"][e], 2),
-            "rigorous_sgd_m": round(res["rigorous"]["vals"][e], 2),
-            "generous_sgd_m": round(res["generous"]["vals"][e], 2),
-            "cutoff_sgd_m": round(res["cutoff"]["vals"][e], 2),
-        })
-
-    exp_e = [r["estate_id"] for r in estate_rows if r["rollout_decision"].startswith("Full Estate")]
-    pil_e = [r["estate_id"] for r in estate_rows if r["rollout_decision"].startswith("Targeted")]
-    hld_e = [r["estate_id"] for r in estate_rows if r["rollout_decision"].startswith("Hold")]
+    fam_nets = [v["net"] for v in variants_out.values()]
+    fam_spread = {c: _r(max(abs(fn[c] - res["gold_net"][c]) for fn in fam_nets), 4) for c in analysis.CLUSTERS}
+    min_clr = min(min(abs(res["gold_net"][c] - lt), abs(res["gold_net"][c] - lr)) for c in analysis.CLUSTERS)
 
     routes_out = {}
-    for rname, robj in [
-        ("golden", res["gold"]), ("S1_lost", lat["S1"]), ("S2_lost", lat["S2"]), ("S3_lost", lat["S3"]),
-        ("S1_S2_lost", lat["S1+S2"]), ("S1_S3_lost", lat["S1+S3"]), ("S2_S3_lost", lat["S2+S3"]),
-        ("reflex", lat["S1+S2+S3"]), ("direct", res["direct"]), ("rigorous", res["rigorous"]),
-        ("generous", res["generous"]), ("over_all", res["over_all"]),
-        ("hedge", res["hedge"]), ("cutoff", res["cutoff"]),
-        ("over_S1", res["over"]["S1"]), ("over_S2", res["over"]["S2"]), ("over_S3", res["over"]["S3"]),
-        ("ofs_S1", res["ofs"]["S1"]), ("ofs_S2", res["ofs"]["S2"]), ("ofs_S3", res["ofs"]["S3"]),
-    ]:
-        rv, rf = robj["vals"], robj["figs"]
+    for rname, rv in res["routes"].items():
         routes_out[rname] = {
-            "tier_call": _tier_list(rv),
-            "members": {e: round(rv[e], 2) for e in C.ESTATES},
-            "c1": round(rf["C1_jurong_commodity_m"], 2),
-            "c2": round(rf["C2_highpress_bypass_m"], 2),
-            "c3": round(rf["C3_tampines_peak_m"], 2),
-            "expansion_total": round(rf["A_expansion_cohort_savings_m"], 2),
-            "pilot_total": round(rf["A_pilot_cohort_savings_m"], 2),
-            "portfolio_total": round(rf["A_portfolio_net_savings_m"], 2),
+            "tiers": rv["tiers"],
+            "s1": {c: _r(rv["s1"][c], 2) for c in analysis.CLUSTERS},
+            "s2": {c: _r(rv["s2"][c], 2) for c in analysis.CLUSTERS},
+            "s3": {c: _r(rv["s3"][c], 2) for c in analysis.CLUSTERS},
+            "net": {c: _r(rv["net"][c], 3) for c in analysis.CLUSTERS},
         }
 
-    variants_out = [
-        {
-            "name": vn,
-            "answer": _tier_list(vv),
-            "members": {e: round(vv[e], 2) for e in C.ESTATES},
-            "c1": round(vf["C1_jurong_commodity_m"], 2),
-            "c2": round(vf["C2_highpress_bypass_m"], 2),
-            "c3": round(vf["C3_tampines_peak_m"], 2),
-            "expansion_total": round(vf["A_expansion_cohort_savings_m"], 2),
-            "pilot_total": round(vf["A_pilot_cohort_savings_m"], 2),
-            "portfolio_total": round(vf["A_portfolio_net_savings_m"], 2),
-        }
-        for vn, vv, vf in variants
+    lattice_out = {}
+    for k, nmap in res["lattice"].items():
+        lattice_out[k] = {"tiers": analysis.call_dict(nmap, lt, lr), "net": {c: _r(nmap[c], 3) for c in analysis.CLUSTERS}}
+
+    f1, f2, f3 = res["r1"]["f1"], res["r2"]["f2"], res["r3"]["f3"]
+    _comp = lambda k: _r((f1[k] / f1["golden"] + f2[k] / f2["golden"] + f3[k] / f3["golden"]) / 3.0, 2)
+    falsification = {
+        "f1": {k: _r(v, 3) for k, v in f1.items()},
+        "f2": {k: _r(v, 3) for k, v in f2.items()},
+        "f3": {k: _r(v, 3) for k, v in f3.items()},
+        "composite": {k: _comp(k) for k in ("golden", "direct", "rigorous", "ofs", "cutoff", "over")},
+    }
+
+    s1_tot, s2_tot, s3_tot = sum(g1.values()), sum(g2.values()), sum(g3.values())
+    r1_controls = {
+        "active_clusters": ctrl["active_clusters"],
+        "drafts_dropped_proposals": ctrl["drafts_dropped_proposals"],
+        "drafts_dropped_firm_mix": ctrl["drafts_dropped_firm_mix"],
+        "s1_clean_rows": ctrl["s1_clean_rows"],
+        "s2_clean_rows": ctrl["s2_clean_rows"],
+        "s3_clean_rows": ctrl["s3_clean_rows"],
+    }
+    r1_quick = {
+        "active_clusters": ctrl["active_clusters"] + ctrl["drafts_dropped_proposals"],
+        "drafts_dropped_proposals": 0, "drafts_dropped_firm_mix": 0,
+        "s1_clean_rows": ctrl["s1_raw_rows"], "s2_clean_rows": ctrl["s2_raw_rows"], "s3_clean_rows": ctrl["s3_raw_rows"],
+    }
+
+    s1_key_g = {"VERD-FAB": _r(g1["VERD-FAB"], 2), "STEI-AGR": _r(g1["STEI-AGR"], 2)}
+    s2_key_g = {"STJO-LOG": _r(g2["STJO-LOG"], 2), "ORDA-MET": _r(g2["ORDA-MET"], 2)}
+    s3_key_g = {"NAMS-FOR": _r(g3["NAMS-FOR"], 2), "PORTFOLIO_TOTAL": _r(s3_tot, 2)}
+
+    full_renew = [c for c in ranked if tiers[c] == "FULL_RENEWAL"]
+    trans_list = [c for c in ranked if tiers[c] == "TRANSITION"]
+    sunset_list = [c for c in ranked if tiers[c] == "SUNSET"]
+
+    def _fmt_call(tmap):
+        fr = sorted(c for c, t in tmap.items() if t == "FULL_RENEWAL")
+        tr = sorted(c for c, t in tmap.items() if t == "TRANSITION")
+        su = sorted(c for c, t in tmap.items() if t == "SUNSET")
+        return f"FULL:{','.join(fr)}|TRANS:{','.join(tr)}|SUNSET:{','.join(su)}"
+
+    call_summary_g = _fmt_call(tiers)
+
+    figures = {
+        "task": "ag_task6", "architecture": "v2",
+        "organization": "Trondelag Regional Enterprise Board", "as_of": "2026-12-31",
+        "line_renew_nok_m": lr, "line_trans_nok_m": lt, "nok_k_to_m_divisor": 1000,
+        "ranked_clusters": ranked, "call_tiers": tiers, "call_summary": call_summary_g,
+        "call_full_renewal": full_renew, "call_transition": trans_list, "call_sunset": sunset_list,
+        "dedup_neutral_tiers": raw_res["gold_tiers"],
+        "clusters": clusters_out,
+        "step1_grant_m": {c: _r(g1[c], 2) for c in analysis.CLUSTERS},
+        "step1_total_m": _r(s1_tot, 2), "step1_key_m": s1_key_g,
+        "step2_stab_m": {c: _r(g2[c], 2) for c in analysis.CLUSTERS},
+        "step2_total_m": _r(s2_tot, 2), "step2_key_m": s2_key_g,
+        "step3_voucher_m": {c: _r(g3[c], 2) for c in analysis.CLUSTERS},
+        "step3_total_m": _r(s3_tot, 2), "step3_key_m": s3_key_g,
+        "portfolio_total_va_m": _r(s1_tot + s2_tot + s3_tot, 2),
+        "step_bands": {"S1": res["s1_bands"], "S2": res["s2_bands"], "S3": res["s3_bands"]},
+        "family_spread_m": fam_spread, "min_clearance_m": _r(min_clr, 3),
+        "r1_controls": r1_controls, "controls": ctrl,
+        "n_step_variants": len(res["r1"]["variants"]) + len(res["r2"]["variants"]) + len(res["r3"]["variants"]),
+        "s1_n_firms": 6000, "s2_n_quarters": 10, "s2_cutoff": -0.07, "s2_rd_bw": 0.14, "s2_over_const_q": 5.0, "s3_n_months": 48,
+        "s3_over_haircut_pct": 78, "s3_ofs_haircut_pct": 48,
+        "fitted_params": {
+            "s1": {k: _r(v, 4) for k, v in res["r1"]["params"].items()},
+            "s2": {k: (_r(v, 3) if isinstance(v, float) else v) for k, v in res["r2"]["params"].items()},
+            "s3": {k: _r(v, 3) for k, v in res["r3"]["params"].items()},
+        },
+        "falsification": falsification, "composite_falsification_golden": 1.00,
+        "variants": variants_out, "routes": routes_out, "lattice": lattice_out,
+        "cartesian": {"n_combos": res["cart_n"], "n_flips": res["cart_flips"], "min_margin_m": _r(res["cart_min_margin"], 3)},
+        "perturbations": res["perturbations"],
+        "n_flips_perturbations": sum(1 for p in res["perturbations"] if not p["same_call"]),
+    }
+
+    golden_family = [{"name": vn, "answer": vv["tiers"]} for vn, vv in variants_out.items()]
+    shortcuts = [
+        {"name": k, "answer": routes_out[k]["tiers"]}
+        for k in ("direct", "rigorous", "ofs_S1", "ofs_S2", "ofs_S3", "over_S1", "over_S2", "over_S3", "cutoff", "cutoff_pool_all", "generous", "hedge")
     ]
+    perturb_list = [{"name": p["name"], "answer": p["answer"]} for p in res["perturbations"]]
 
-    min_margin = min(min(abs(r["net_utility_savings_sgd_m"] - ln) for ln in C.TIER_LINES) for r in estate_rows)
-    s1p = res["s1_p"]
-    s2p = res["s2_p"]
-    s3p = res["s3_p"]
-    writeup_metrics = {
-        "min_boundary_margin": round(float(min_margin), 2),
-        "min_estate_compliance_pct": 50.0,
-        "variant_count": len(variants_out),
-        "perturbation_count": len(pert_rows),
-        "perturbation_pct": 5,
-        "expansion_count": len(exp_e),
-        "pilot_count": len(pil_e),
-        "hold_count": len(hld_e),
-        "total_estates": len(C.ESTATES),
-        "tier_exp_min": float(C.TIER_LINES[1]),
-        "tier_pilot_min": float(C.TIER_LINES[0]),
-        "tariff_rt_hr": float(C.TARIFF_RT_HR_SGD),
-        "tariff_plant_kwh": float(C.TARIFF_PLANT_KWH_SGD),
-        "tariff_peak_kw_mo": float(C.TARIFF_PEAK_KW_MO_SGD),
-        "months_per_year": 12,
-        "weeks_per_year": 52,
-        "kwh_per_mwh": 1000,
-        "cycle_days": 14,
-        "peak_window_hr": int(C.EMA_PEAK_WINDOW_HR),
-        "dp_hi_cut": 2.8,
-        "jurong_fs_pct": round(100.0 * s1p["JURONG-W"]["fs"], 1),
-        "jurong_frac_red_pct": round(100.0 * s1p["JURONG-W"]["frac_red"], 1),
-        "jurong_f_first": round(s1p["JURONG-W"]["f_first"], 1),
-        "f1_rig_ratio": round(fal["rigorous"]["f1_pp"] / fal["golden"]["f1_pp"], 1),
-        "f2_rig_ratio": round(fal["rigorous"]["f2_cop"] / fal["golden"]["f2_cop"], 1),
-        "f3_rig_ratio": round(fal["rigorous"]["f3_kwh"] / fal["golden"]["f3_kwh"], 1),
-    }
-
-    estate_val_map = {r["estate_id"]: r["net_utility_savings_sgd_m"] for r in estate_rows}
-    r7_subtotals = {
-        "expansion_cohort_savings_m": round(gf["A_expansion_cohort_savings_m"], 2),
-        "pilot_cohort_savings_m": round(gf["A_pilot_cohort_savings_m"], 2),
-        "portfolio_net_savings_m": round(gf["A_portfolio_net_savings_m"], 2),
-    }
-
-    fig = {
-        "task": "ag_task6",
-        "architecture": "v1",
-        "as_of": PK.AS_OF,
-        "seed": C.SEED,
-        "organisation": PK.ORG,
-        "tier_lines": list(C.TIER_LINES),
-        "estates": list(C.ESTATES),
-        "writeup_metrics": writeup_metrics,
-        "r1_meter_rows": res["data"]["pack_stats"]["meter_rows"],
-        "r5_fal_composite": 1.0,
-        "r7_portfolio_subtotals": r7_subtotals,
-        "r8_tier_call": g_ans,
-        "estate_savings_2027": estate_val_map,
-        "estate_bands": estate_bands,
-        "c1_jurong_commodity_m": round(gf["C1_jurong_commodity_m"], 2),
-        "c2_highpress_bypass_m": round(gf["C2_highpress_bypass_m"], 2),
-        "c3_tampines_peak_m": round(gf["C3_tampines_peak_m"], 2),
-        "expansion_cohort_savings_m": round(gf["A_expansion_cohort_savings_m"], 2),
-        "pilot_cohort_savings_m": round(gf["A_pilot_cohort_savings_m"], 2),
-        "portfolio_net_savings_m": round(gf["A_portfolio_net_savings_m"], 2),
-        "c1_band": c1_band,
-        "c2_band": c2_band,
-        "c3_band": c3_band,
-        "expansion_band": exp_band,
-        "pilot_band": pilot_band,
-        "portfolio_band": port_band,
-        "tier_call": g_ans,
-        "tier_groups": {"expansion": exp_e, "pilot": pil_e, "hold": hld_e},
-        "estate_rows": estate_rows,
-        "s1_params": s1p,
-        "s2_params": s2p,
-        "s3_params": s3p,
-        "pack_stats": res["data"]["pack_stats"],
-        "falsification": fal,
-        "routes": routes_out,
-        "variants": variants_out,
-        "forcing": pert_rows,
-    }
-
-    def _r7(robj):
-        rf = robj["figs"]
-        return {
-            "expansion_cohort_savings_m": round(rf["A_expansion_cohort_savings_m"], 2),
-            "pilot_cohort_savings_m": round(rf["A_pilot_cohort_savings_m"], 2),
-            "portfolio_net_savings_m": round(rf["A_portfolio_net_savings_m"], 2),
-        }
-
-    E = {
-        "weights": {
-            "recommendation": 18,
-            "components": 20,
-            "asks": 53,
-            "instruction": 9,
+    effort = {
+        "task": "ag_task6", "rubric": "v6",
+        "steps": {
+            "step1": {"name": "Projected 2027 SME modernization grant causal value-added (NOK M/yr)", "kind": "hard", "share": 25.0},
+            "step2": {"name": "Projected 2027 distress stabilization credit causal value-added (NOK M/yr)", "kind": "hard", "share": 25.0},
+            "step3": {"name": "Projected 2027 net catchment export-voucher value-added (NOK M/yr)", "kind": "hard", "share": 25.0},
         },
         "results": [
             {
-                "id": "R1",
-                "name": "Conformed 2025-2026 SIPA six-table chilled-water, chiller-plant, lottery, bypass, subbill, and tariff mesh",
-                "graded_as": "Step-by-Step",
-                "figure": "r1_meter_rows",
-                "depends": [],
-                "golden": res["data"]["pack_stats"]["meter_rows"],
-                "exact": True,
+                "id": "R1", "name": "Conformed grant, stabilization, and export voucher archives",
+                "graded_as": "Step-by-Step", "step": "prep", "figure": "r1_controls",
+                "depends": [], "independent": "cluster_renewal_proposals_2027.xlsx and cluster_code_crosswalk.csv",
+                "golden": r1_controls, "precedent": ["R01", "R06"],
+                "passes": {"quick": r1_quick, "careful": r1_controls, "thorough": r1_controls},
+            },
+            {
+                "id": "R2", "name": "Projected 2027 SME modernization grant causal value-added (NOK M/yr)",
+                "graded_as": "Step 1 (Ask 1)", "step": "step1", "figure": "step1_key_m",
+                "depends": [], "independent": "sme_modernization_grant_panel_2023_2026.csv and cluster_firm_register_2027.xlsx",
+                "golden": s1_key_g,
+                "bands": {"VERD-FAB": res["s1_bands"]["VERD-FAB"], "STEI-AGR": res["s1_bands"]["STEI-AGR"]},
+                "partly_share": 0.5, "precedent": ["L13", "L14", "L39"],
                 "passes": {
-                    "quick": res["data"]["pack_stats"]["meter_rows"] - res["data"]["pack_stats"]["legacy_meter_rows"],
-                    "careful": res["data"]["pack_stats"]["meter_rows"],
-                    "thorough": res["data"]["pack_stats"]["meter_rows"],
+                    "quick": {"VERD-FAB": routes_out["direct"]["s1"]["VERD-FAB"], "STEI-AGR": routes_out["direct"]["s1"]["STEI-AGR"]},
+                    "careful": {"VERD-FAB": routes_out["rigorous"]["s1"]["VERD-FAB"], "STEI-AGR": routes_out["rigorous"]["s1"]["STEI-AGR"]},
+                    "thorough": s1_key_g,
                 },
             },
             {
-                "id": "R2",
-                "name": "Jurong West Causal 2027 Chilled-Water Commodity Savings (C1)",
-                "graded_as": "Component 1",
-                "figure": "c1_jurong_commodity_m",
-                "depends": ["R1"],
-                "precedent": ["L22", "N03", "N13"],
-                "golden": fig["c1_jurong_commodity_m"],
-                "band": c1_band,
-                "partly": [round(c1_band[0] - 0.8, 2), round(c1_band[1] + 0.8, 2)],
+                "id": "R3", "name": "Projected 2027 distress stabilization credit causal value-added (NOK M/yr)",
+                "graded_as": "Step 2 (Ask 2)", "step": "step2", "figure": "step2_key_m",
+                "depends": [], "independent": "stabilization_credit_quarterly_panel_2024_2026.csv and stabilization_eligibility_2027.xlsx",
+                "golden": s2_key_g,
+                "bands": {"STJO-LOG": res["s2_bands"]["STJO-LOG"], "ORDA-MET": res["s2_bands"]["ORDA-MET"]},
+                "partly_share": 0.5, "precedent": ["L11", "L82", "L17"],
                 "passes": {
-                    "quick": routes_out["direct"]["c1"],
-                    "careful": routes_out["rigorous"]["c1"],
-                    "thorough": fig["c1_jurong_commodity_m"],
+                    "quick": {"STJO-LOG": routes_out["direct"]["s2"]["STJO-LOG"], "ORDA-MET": routes_out["direct"]["s2"]["ORDA-MET"]},
+                    "careful": {"STJO-LOG": routes_out["rigorous"]["s2"]["STJO-LOG"], "ORDA-MET": routes_out["rigorous"]["s2"]["ORDA-MET"]},
+                    "thorough": s2_key_g,
                 },
             },
             {
-                "id": "R3",
-                "name": "High-Pressure Legacy vs Tuas South Bypass Plant Energy Penalty Spread (C2)",
-                "graded_as": "Component 2",
-                "figure": "c2_highpress_bypass_m",
-                "depends": ["R1"],
-                "precedent": ["L46", "N18", "N03"],
-                "golden": fig["c2_highpress_bypass_m"],
-                "band": c2_band,
-                "partly": [round(c2_band[0] - 0.8, 2), round(c2_band[1] + 0.8, 2)],
+                "id": "R4", "name": "Projected 2027 net catchment export-voucher value-added (NOK M/yr)",
+                "graded_as": "Step 3 (Ask 3)", "step": "step3", "figure": "step3_key_m",
+                "depends": [], "independent": "export_voucher_establishment_sales_2023_2026.csv and catchment_market_structure_2026.csv",
+                "golden": s3_key_g,
+                "bands": {"NAMS-FOR": res["s3_bands"]["NAMS-FOR"], "PORTFOLIO_TOTAL": res["s3_bands"]["PORTFOLIO_TOTAL"]},
+                "partly_share": 0.5, "precedent": ["L23", "L21", "L03"],
                 "passes": {
-                    "quick": routes_out["direct"]["c2"],
-                    "careful": routes_out["rigorous"]["c2"],
-                    "thorough": fig["c2_highpress_bypass_m"],
+                    "quick": {"NAMS-FOR": routes_out["direct"]["s3"]["NAMS-FOR"], "PORTFOLIO_TOTAL": _r(sum(routes_out["direct"]["s3"].values()), 2)},
+                    "careful": {"NAMS-FOR": routes_out["rigorous"]["s3"]["NAMS-FOR"], "PORTFOLIO_TOTAL": _r(sum(routes_out["rigorous"]["s3"].values()), 2)},
+                    "thorough": s3_key_g,
                 },
             },
             {
-                "id": "R4",
-                "name": "Tampines Wafer Coincident-Peak Electricity Demand Savings (C3)",
-                "graded_as": "Component 3",
-                "figure": "c3_tampines_peak_m",
-                "depends": ["R1"],
-                "precedent": ["L09", "N32", "L44"],
-                "golden": fig["c3_tampines_peak_m"],
-                "band": c3_band,
-                "partly": [round(c3_band[0] - 0.6, 2), round(c3_band[1] + 0.6, 2)],
-                "passes": {
-                    "quick": routes_out["direct"]["c3"],
-                    "careful": routes_out["rigorous"]["c3"],
-                    "thorough": fig["c3_tampines_peak_m"],
-                },
+                "id": "R5", "name": "Native-unit historical falsification diagnostics F1-F3 (composite error ratio)",
+                "graded_as": "Step-by-Step", "step": "val", "figure": "composite_falsification_golden",
+                "depends": ["R2", "R3", "R4"], "independent": "",
+                "golden": 1.00, "band": [0.0, 1.80], "precedent": ["L28"],
+                "passes": {"quick": falsification["composite"]["direct"], "careful": falsification["composite"]["rigorous"], "thorough": 1.00},
             },
             {
-                "id": "R5",
-                "name": "Native-Unit 2026 Falsification Composite Ratio (F1-F3)",
-                "graded_as": "Step-by-Step",
-                "figure": "r5_fal_composite",
-                "depends": ["R2", "R3", "R4"],
-                "precedent": ["L28"],
-                "golden": 1.0,
-                "band": [0.0, 1.8],
-                "partly": [1.8, 3.0],
-                "passes": {
-                    "quick": round(fal["direct"]["composite"], 2),
-                    "careful": round(fal["rigorous"]["composite"], 2),
-                    "thorough": 1.0,
-                },
-            },
-            {
-                "id": "R6",
-                "name": "Seven-Estate True 2027 Annual Net Utility Savings (SGD M/yr)",
-                "graded_as": "Ask 1",
-                "figure": "estate_savings_2027",
-                "depends": ["R2", "R3", "R4", "R5"],
-                "precedent": ["L11", "L32", "L63"],
-                "golden": estate_val_map,
-                "bands": estate_bands,
-                "passes": {
-                    "quick": routes_out["direct"]["members"],
-                    "careful": routes_out["rigorous"]["members"],
-                    "thorough": estate_val_map,
-                },
-            },
-            {
-                "id": "R7",
-                "name": "Expansion, Pilot, and Portfolio 2027 Net Utility Savings Totals (SGD M/yr)",
-                "graded_as": "Ask 2",
-                "figure": "r7_portfolio_subtotals",
-                "depends": ["R2", "R3", "R4", "R6"],
-                "precedent": ["L11", "L32", "L63"],
-                "golden": r7_subtotals,
-                "bands": {
-                    "expansion_cohort_savings_m": exp_band,
-                    "pilot_cohort_savings_m": pilot_band,
-                    "portfolio_net_savings_m": port_band,
-                },
-                "passes": {
-                    "quick": _r7(res["direct"]),
-                    "careful": _r7(res["rigorous"]),
-                    "thorough": r7_subtotals,
-                },
-            },
-            {
-                "id": "R8",
-                "name": "2027 Singapore Industrial Estate Rollout Tier Decisions",
-                "graded_as": "Recommendation",
-                "figure": "r8_tier_call",
-                "depends": ["R6", "R7"],
-                "precedent": ["L11", "L32", "L63"],
-                "ordered": True,
-                "golden": g_ans,
-                "passes": {
-                    "quick": _tier_list(res["direct"]["vals"]),
-                    "careful": _tier_list(res["rigorous"]["vals"]),
-                    "thorough": g_ans,
-                },
+                "id": "R6", "name": "Three-tier 2027 cluster renewal classifications",
+                "graded_as": "Recommendation", "step": "rec", "figure": "call_summary",
+                "depends": ["R2", "R3", "R4", "R5"], "independent": "",
+                "golden": call_summary_g, "precedent": ["L11"],
+                "passes": {"quick": _fmt_call(routes_out["direct"]["tiers"]), "careful": _fmt_call(routes_out["rigorous"]["tiers"]), "thorough": call_summary_g},
             },
         ],
         "hints": [
-            {
-                "sentence": "Grant-lottery wave Z suffers estate-heterogeneous two-sided noncompliance and positive endogenous self-selection into D, requiring estate-specific 2SLS Wald IV on pre-post differenced tenant chilled-water meters.",
-                "rescues": ["R2"],
-            },
-            {
-                "sentence": "Full-estate valve penetration pushes narrow-bore legacy loops above bypass-valve cracking pressure and degrades central chiller plant COP, requiring nonlinear pressure-bypass replay rather than zero or flat losses.",
-                "rescues": ["R3"],
-            },
-            {
-                "sentence": "Backup-DX electric subbills run on staggered 14-day cycles asynchronous with calendar chilled-water weeks, requiring exact date-aligned cross-meter peak kW regression net of backup-DX offset.",
-                "rescues": ["R4"],
-            },
+            {"sentence": "SME grant lottery odds rise with firm size while grant CATE falls with firm size, so tier-FE OLS weights mid-sized firms by p(1-p) and misprices LARGE-heavy VERD-FAB and MICRO-heavy STEI-AGR.", "rescues": ["R2"]},
+            {"sentence": "Stabilization credit eligibility triggered on a 2-quarter revenue dip creates massive AR(1) regression-to-the-mean in before-after and TWFE DiD, inflating low-capital STJO-LOG while pooled RD underprices high-capital ORDA-MET.", "rescues": ["R3"]},
+            {"sentence": "Export vouchers carry cluster pre-trends and steal sales from paired same-catchment non-recipient competitors in proportion to local market share, erasing domestic NAMS-FOR while sparing export-oriented TROND-MAR.", "rescues": ["R4"]},
         ],
-        "routes": [
-            {"name": "golden", "answer": g_ans, "golden": True},
-            {"name": "S1 lost alone", "answer": _tier_list(lat["S1"]["vals"])},
-            {"name": "S2 lost alone", "answer": _tier_list(lat["S2"]["vals"])},
-            {"name": "S3 lost alone", "answer": _tier_list(lat["S3"]["vals"])},
-            {"name": "S1+S2 lost", "answer": _tier_list(lat["S1+S2"]["vals"])},
-            {"name": "S1+S3 lost", "answer": _tier_list(lat["S1+S3"]["vals"])},
-            {"name": "S2+S3 lost", "answer": _tier_list(lat["S2+S3"]["vals"])},
-            {"name": "reflex route", "answer": _tier_list(lat["S1+S2+S3"]["vals"])},
-            {"name": "direct route", "answer": _tier_list(res["direct"]["vals"])},
-            {"name": "rigorous standard route", "answer": _tier_list(res["rigorous"]["vals"])},
-            {"name": "run_generous", "answer": _tier_list(res["generous"]["vals"])},
-            {"name": "run_hedge", "answer": _tier_list(res["hedge"]["vals"])},
-            {"name": "run_cutoff", "answer": _tier_list(res["cutoff"]["vals"])},
-        ],
+        "routes": [{"name": "golden", "answer": tiers, "golden": True}] + shortcuts,
         "forcing": {
-            "kind": "set",
-            "golden_answer": g_ans,
-            "golden_family": [{"name": v["name"], "answer": v["answer"]} for v in variants_out],
-            "shortcuts": [
-                {"name": "S1 lost alone", "answer": _tier_list(lat["S1"]["vals"])},
-                {"name": "S2 lost alone", "answer": _tier_list(lat["S2"]["vals"])},
-                {"name": "S3 lost alone", "answer": _tier_list(lat["S3"]["vals"])},
-                {"name": "reflex route", "answer": _tier_list(lat["S1+S2+S3"]["vals"])},
-                {"name": "direct route", "answer": _tier_list(res["direct"]["vals"])},
-                {"name": "rigorous standard route", "answer": _tier_list(res["rigorous"]["vals"])},
-                {"name": "run_generous", "answer": _tier_list(res["generous"]["vals"])},
-                {"name": "run_hedge", "answer": _tier_list(res["hedge"]["vals"])},
-                {"name": "run_cutoff", "answer": _tier_list(res["cutoff"]["vals"])},
-            ],
-            "perturbations": [{"input": r["input"], "answer": r["answer"]} for r in pert_rows],
+            "kind": "map", "golden_answer": tiers, "golden_family": golden_family,
+            "shortcuts": shortcuts, "perturbations": perturb_list,
         },
         "factorial": {
-            "golden_answer": g_ans,
-            "reflex_route": {"answer": _tier_list(lat["S1+S2+S3"]["vals"])},
+            "golden_answer": tiers,
+            "reflex_route": {"answer": lattice_out["S1+S2+S3"]["tiers"]},
             "judgments": [
                 {
-                    "id": "S1",
-                    "name": "Estate-specific two-sided noncompliance 2SLS Wald IV chilled-water commodity savings",
-                    "kind": "stump",
-                    "precedent": ["L22", "N03", "N13"],
-                    "dropped": {"answer": _tier_list(lat["S1"]["vals"]), "results_moved": ["R2", "R5", "R6", "R7", "R8"]},
-                    "alone": {"answer": _tier_list(lat["S2+S3"]["vals"]), "results_rescued": ["R2"]},
+                    "id": "S1", "kind": "stump", "step": "step1",
+                    "name": "stratified-odds tier CATE post-stratification (assignment_odds_by_group)",
+                    "precedent": ["L13", "L14", "L39"],
+                    "dropped": {"answer": lattice_out["S1"]["tiers"], "results_moved": ["R2"]},
+                    "alone": {"answer": lattice_out["S2+S3"]["tiers"], "results_rescued": ["R2"]},
                 },
                 {
-                    "id": "S2",
-                    "name": "Nonlinear bypass-valve cracking pressure and central chiller plant COP replay",
-                    "kind": "stump",
-                    "precedent": ["L46", "N18", "N03"],
-                    "dropped": {"answer": _tier_list(lat["S2"]["vals"]), "results_moved": ["R3", "R5", "R6", "R7", "R8"]},
-                    "alone": {"answer": _tier_list(lat["S1+S3"]["vals"]), "results_rescued": ["R3"]},
+                    "id": "S2", "kind": "stump", "step": "step2",
+                    "name": "Ashenfelter-dip cutoff RD / pre-dip dynamic ANCOVA interacted with capital intensity (selection_on_peak_baseline)",
+                    "precedent": ["L11", "L82", "L17"],
+                    "dropped": {"answer": lattice_out["S2"]["tiers"], "results_moved": ["R3"]},
+                    "alone": {"answer": lattice_out["S1+S3"]["tiers"], "results_rescued": ["R3"]},
                 },
                 {
-                    "id": "S3",
-                    "name": "Exact date-aligned asynchronous cross-meter coincident-peak kW covariance",
-                    "kind": "stump",
-                    "precedent": ["L09", "N32", "L44"],
-                    "dropped": {"answer": _tier_list(lat["S3"]["vals"]), "results_moved": ["R4", "R5", "R6", "R7", "R8"]},
-                    "alone": {"answer": _tier_list(lat["S1+S2"]["vals"]), "results_rescued": ["R4"]},
+                    "id": "S3", "kind": "stump", "step": "step3",
+                    "name": "unit-trend catchment DiD netting local-share competitor cannibalization (cannibalisation_with_pretrend)",
+                    "precedent": ["L23", "L21", "L03"],
+                    "dropped": {"answer": lattice_out["S3"]["tiers"], "results_moved": ["R4"]},
+                    "alone": {"answer": lattice_out["S1+S2"]["tiers"], "results_rescued": ["R4"]},
                 },
                 {
-                    "id": "R1",
-                    "name": "Six-table SIPA utility, plant, lottery, bypass, subbill, and tariff conformance",
-                    "kind": "reflex",
-                    "precedent": ["R01", "R02"],
+                    "id": "R1", "kind": "reflex",
+                    "name": "deduplication, European slash dates, legacy TRD-C1..C6 mapping, DRAFT_2026 and distractor exclusion",
+                    "precedent": ["R01", "R06"],
                 },
             ],
         },
     }
 
-    return res, fig, E
+    with open(FIGURES_PATH, "w", encoding="utf-8") as f:
+        json.dump(figures, f, indent=2); f.write("\n")
+    with open(EFFORT_PATH, "w", encoding="utf-8") as f:
+        json.dump(effort, f, indent=2); f.write("\n")
+    print(f"Wrote figures.json and effort.json: full={full_renew}, trans={trans_list}, sunset={sunset_list}, cart_flips={res['cart_flips']}/{res['cart_n']}, pert_flips={figures['n_flips_perturbations']}.")
+    return figures
+
+
+if __name__ == "__main__":
+    compute_all()

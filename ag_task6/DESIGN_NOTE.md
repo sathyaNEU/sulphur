@@ -1,270 +1,212 @@
-# ag_task6: Straits Industrial Park Authority 2027 District Chilled-Water & Pressure Management Causal Evaluation
+# DESIGN_NOTE -- ag_task6 (v2): Trondelag Regional Enterprise Board 2027 Industrial Cluster Renewal Review
+
+## Intake
+
+- **Assigned slot:** `ag_task6` (re-drawn from retired pre-1207 v1 Straits Industrial Park Singapore district-cooling build under the 2026-12-07 v6 independent-steps doctrine).
+- **Domain / Subdomain / Objective:** `economics-econometrics` / `causal-identification-did-iv-rd-synthetic-control` / `experiment-causal`.
+- **World:** **Trondelag Regional Enterprise Board (TREB)**, Trondheim, Norway (currency: **NOK**, in NOK millions per year; as-of cutoff `2026-12-31`, operating evaluation year `2027`). Personas drawn via `guard.py names --geo Norway --seed 602`: `Anita Edvardsen`, `Sverre Mathisen`, `Synnove Hauge`, `Eli Strand`, `Hans Moen`, `Karoline Amundsen`.
+- **Decision:** Should the Trondelag Regional Enterprise Board place each of its six `PROPOSED_2027` regional enterprise clusters (`TROND-MAR`, `ORDA-MET`, `STEI-AGR`, `VERD-FAB`, `STJO-LOG`, `NAMS-FOR`; excluding 2 superseded `DRAFT_2026` rows) under **Full Renewal** (`>= NOK 44.00M/yr`), **Transition Support** (`NOK 28.00M/yr` to `< NOK 44.00M/yr`), or **Sunset** (`< NOK 28.00M/yr`) on Total Projected 2027 Net Causal Regional Value-Added (`Total = S1_Grant_VA + S2_Stabilization_VA + S3_Voucher_Net_VA`)?
+- **Deliverable:** Linked Excel workbook (`treb_2027_cluster_renewal_model.xlsx`).
 
 ## Draw
 
-Subdomain: Panel Data Estimation & Causal Evaluation
-Analysis type: Experiment & Causal Evaluation
-Answer shape: Scenarios with the point where the call flips (Shape 11)
-Weight: Modeling: estimating true causal 2027 annual net utility savings (literal SGD millions/yr under published Singapore industrial tariffs) across seven Straits Industrial Park estates by unwinding six interlinked production utility, chiller-plant, priority-queue, bypass-valve, staggered electric-subbill, and tariff feeds without any artificial policy constants; differs from recent builds (ag_task1 validation, ag_task2 assembly, ag_task3 hard-to-measure, ag_task4 allocation, ag_task5 investigation).
-Data-native sentence: Voluntary valve retrofits under the priority grant queue suffer two-sided noncompliance and positive self-selection, full active balancing dispatch pushes narrow-bore loops past bypass-relief cracking pressure and degrades central chiller COP off tenant meters, and staggered 14-day tenant backup-DX electric subbills offset gross central chiller substation peak reductions unless aligned over the daily 4-hour EMA peak window.
-People: Wei-Jie Lim, Kavitha Nair, Marcus Chew, Farah Abdullah, Desmond Goh, Rachel Yeo
-
-## Stump screen
-
-Three independent observation-process traps screened across all twenty-two tests (1 off the closed page, 2 not a reflex, 3 nothing filed, 4 clean data, 5 two records, 6 waved-through assumption with precedent, 7 plausible shallower story, 8 across the data, 9 worth >= 3x family spread, 10 rival ruled out by named data, 11 golden measures it blindly, 12 no easier route, 13 own member, 14 said out loud leaves >= 3 steps, 15 strongest standard route lands wrong, 16 falsification check without calibration target, 17 one sentence does not rescue > 1/3, 18 no validation handle, 19 four run routes miss on both sides, 20 forward window moves past history mean, 21 zero construction tells, 22 coded one-fact shortcut fails).
-
-| Candidate trap | The assumption a run waves through (precedent) | The second record that refutes it | Tests failed | Kept |
-|---|---|---|---|---|
-| S1 Two-sided noncompliance & endogenous selection in priority-queue valve adoption (`instrument_noncompliance`) | L22, N03, N13: as-treated DiD OLS on actual installation `D` or raw unscaled ITT on priority queue `Z` (or pooled compliance scaling) identifies causal full-rollout chilled-water savings | `grant_lottery_enrolment_log_2026.csv` estate-varying compliance (`0.52` on `JURONG-W` vs `0.62-0.84` elsewhere) joined to `estate_chilled_water_meters_2025_2026.csv` pre-post tenant trajectories & split-half ITT validation | none | kept |
-| S2 Nonlinear bypass-valve cracking & central chiller COP energy loss (`device_setting_replay`) | L46, N18, N03: tenant meter savings translate 1-for-1 to utility savings without central plant bypass losses, or a flat pooled distribution loss factor prices all estates equally | `loop_bypass_valve_inspections_2026.txt` nonlinear cracking threshold (`~2.15 bar`) joined to `chiller_plant_daily_dispatch_2026.csv` daily kWh/RT-hr degradation on elevated-pressure days (`dp >= 2.8 bar`) | none | kept |
-| S3 Asynchronous staggered 14-day tenant backup-DX electric subbills offsetting central chiller peak drop (`asynchronous_measurement_covariance`) | L09, N32, L44: gross chiller substation drop alone, pooled system-average backup-DX rebound, or unaligned calendar-week subbill regressions measure true net coincident peak savings | `tenant_electric_subbills_2026.csv` staggered 14-day billing cycles aligned by exact `[cycle_start_date, cycle_end_date]` to `estate_curtailment_events_2026.csv` daily 4-hour EMA peak curtailment RT and `chiller_plant_daily_dispatch_2026.csv` gross chiller peak kW | none | kept |
-| S4 Monsoon humidity pipe-insulation condensation loss | N01: wet-season condensation degrades chilled-water lines uniformly | `chiller_plant_daily_dispatch_2026.csv` | 9, 13, 15 (no open estate) | dropped |
-
-## Deep reasoning
-
-Task type: causal-identification-did-iv-rd-synthetic-control (Experiment & Causal Evaluation)
-Domain test: Every decisive quantity is applied econometrics and industrial district-cooling utility economics measured in literal `SGD` millions/yr under Singapore's published 2027 industrial tariff schedule (`SGD 0.215/RT-hr`, `SGD 0.215/kWh`, `SGD 45.00/kW-month`): estate-specific 2SLS Wald IV under two-sided enrollment noncompliance and endogenous growth selection, physical pressure-threshold bypass recirculation and central chiller plant COP conservation replay on 1:1 reconciled chilled-water output, and exact date-aligned gross-plant minus staggered-14-day tenant backup-DX electric subbill peak demand valuation over the daily 4-hour EMA peak window.
-Swap: Replacing Singapore industrial estates, RT-hr chilled-water meters, differential-pressure bypass cracking, chiller plant COP curves, and EMA coincident-peak kW demand charges with consumer software churn or airline seat revenue breaks every physical and econometric equation in the pack.
-Where the weight sits: Unwinding six interlinked production datasets (`D1..D6`: 47,528 weekly tenant chilled-water meters covering all 914 active tenants, 2,555 daily central chiller plant & substation feeder-peak dispatch rows reconciled 1:1 with baseline estate RT-hr output, 914 tenant priority-queue & installation records, 1,820 loop differential-pressure bypass inspections, 175 staggered biweekly tenant backup-DX electric subbills, and the published 2027 Singapore industrial utility tariff and EMA demand-response schedule) through exact utility bill conservation (`Net = C1 - C2 + C3`), validating each model on native-unit 2026 diagnostics (F1 split-half ITT, F2 elevated-pressure plant centi-kWh/RT-hr, F3 exact 14-day backup-DX subbill kWh), and issuing Full Expansion / Targeted Pilot / Hold decisions without a single invented scoring constant.
-Layer 1: Pre-2026 park codes (`SG-JW1`..`SG-SA7`) in 2025 meter archives requiring crosswalk resolution, mixed Singapore `DD/MM/YYYY` and ISO `YYYY-MM-DD` date strings across all calendar tables (zero synthetic day-index helpers), superseded draft 2027 tariff rows (`schedule_status = GAZETTED`), and `MWh` vs `kWh` unit drift in early backup-electric subbills; none decides any estate tier alone.
-Not one thing: Even if a run executes exact estate-specific 2SLS IV (S1, worth SGD 1.90M on `JURONG-W`), it still misclassifies `TUAS-STH` (S2) and `TAMP-WAF` (S3), misses `C2` and `C3`, and scores 23/100 under v4-ECF.
-One-fact test: Telling a run that `JURONG-W` had low priority-queue compliance (S1) rescues only R2 / `C1_jurong_commodity_m` (1 of 8 results) and still leaves 4 analytical steps (differencing 47,528 pre/post tenant rows with wet-bulb control, computing estate-level first-stage compliance, scaling reduced-form ITT to LATE, and valuing full 2027 estate load); every coded one-fact shortcut (`ofs_pooled_iv`, `flat_loss`, `ofs_unaligned_estate`) fails both the rollout call and its own component band.
-Not semantics: Every figure is literal `SGD` millions/yr derived by exact utility bill accounting (`commodity savings - central plant bypass electricity penalty + net EMA peak demand-charge savings`) using published Singapore utility rates. Zero artificial scoring multipliers exist anywhere in the pack.
-Not rule application: Circular SIPA-2027-03 states only the published 2027 Singapore tariffs, accounting definitions, and the authority's `SGD 2.50 M` / `SGD 4.50 M` expansion hurdles while prescribing zero IV estimator, bypass curve, or date-alignment algorithm.
-Estimand: Annual 2027 net utility savings (`SGD M/yr`) for each of the seven Singapore industrial estates defined by exact utility bill conservation (`Net_e = C1_e - C2_e + C3_e` under the gazetted 2027 tariff schedule in `sipa_2027_tariff_and_dr_schedule.xlsx`), classified against `[2.50, 4.50]` SGD M/yr.
-No decoy: No filed document recommends a wrong estate, endorses a shortcut estimator, or plants an error; every meter table, plant log, valve inspection, subbill export, and tariff table reflects one physically consistent Singapore district-cooling network.
-No replay: No 2027 estate net saving copies a 2026 historical summary; every 2027 figure projects full-estate causal valve adoption, full-dispatch (`1.0`) loop differential-pressure bypass losses, and registered 2027 EMA peak-curtailment net demand-charge reductions.
-Pinned: Across 22 blind cross-specification variants spanning S1 (2SLS DiD with/without wet-bulb, 2% trim, ANCOVA level IV, ratio IV, level-DiD IV), S2 (power-law linear/Huber/soft_l1, quadratic bp, observed-inspection COP with estate FE, quadratic dp extrapolation), S3 (exact daily OLS/Huber/soft_l1/trim3, weekly aligned, biweekly aligned, Fourier-2 DX seasonality), and joint combinations, every variant files the identical 7-estate rollout call with zero straddling bands while every rival fails native-unit 2026 falsification F1-F3 by 8.14x to 13.30x.
-Run forecast: Runs are expected to lose R2 via method shortcut (as-treated OLS biased by positive self-selection or raw ITT / pooled-compliance IV dropping `JURONG-W` below SGD 4.50M), R3 via dismissed own evidence / method shortcut (ignoring central bypass COP losses or applying a flat pooled plant loss factor that drops clean `TUAS-STH` below SGD 4.50M), R4 via method shortcut (ignoring backup-DX subbills, applying pooled average DX rebound, or regressing staggered subbills against unaligned calendar weeks), and R5-R8 via unfinished chain into all 7 estates and portfolio totals.
-Strategy label: WORKS IN FORM (six-table panel-econometrics & industrial utility physics evaluation validated on split-half ITT, elevated-pressure plant centi-kWh/RT-hr, and staggered 14-day backup-DX subbill kWh)
-Depth level: 5 on the client depth scale: three independent analytical judgments on distinct axes (`who`, `what`, `when`) opening three distinct industrial estates (`JURONG-W`, `TUAS-STH`, `TAMP-WAF`), with 7 distinct wrong rollout calls across the lattice and 3 distinct wrong calls across single-stump drops.
-Lesson: A model learns to recover estate-heterogeneous causal treatment effects under two-sided queue noncompliance, replay nonlinear physical valve-threshold plant penalties omitted from customer meters, and resolve asynchronous 14-day tenant backup-DX billing cycles when valuing net coincident peak demand charges; all three skeleton lessons (`instrument_noncompliance`, `device_setting_replay`, `asynchronous_measurement_covariance`) are 100% open off the client's 45 closed cards.
+- **Answer shape / Decision form:** Shape `11` (`scenarios-flip` / `go_hold_stop_on_figure`); `gate_g: signal_vs_noise_or_hold`; `role_family: research_desk`; `stump_strategy: decomposition_attribution`; `shell: whether | full | xlsx`.
+- **Three zero-build open lessons on three distinct axes:**
+  1. **Step 1 (`who` -> `assignment_odds_by_group`):** Stratified-lottery SME modernization grants with tier-varying assignment probabilities (`0.20` `MICRO_LOCAL`, `0.50` `MID_DOMESTIC`, `0.80` `LARGE_EXPORTER`) and steeply declining treatment effects by firm size, projected onto shifting 2027 cluster firm-size compositions (defeating raw treated-minus-control, Angrist variance-weighted tier-FE OLS, and un-post-stratified pooled IPW ATE).
+  2. **Step 2 (`when` -> `selection_on_peak_baseline`):** Distress stabilization credits triggered on a 2-quarter baseline revenue drop (`<= -0.10`), producing severe AR(1) Ashenfelter-dip regression-to-the-mean in before-after and standard TWFE DiD while true causal lifts vary sharply with firm capital intensity (identified via cutoff RD, pre-dip dynamic ANCOVA, or AR(1) counterfactual modeling interacted with capital intensity).
+  3. **Step 3 (`against` -> `cannibalisation_with_pretrend`):** Staggered export-marketing and apprenticeship vouchers exhibiting cluster-specific pre-trends alongside within-catchment competitor business-stealing proportional to each cluster's local-market sales share (separating domestic-cannibalized `NAMS-FOR` from export-oriented `TROND-MAR`).
 
 ## Results chain
 
-| ID | Result (checkable) | Area | Pinned by | Band | Hurried analyst | Depends on | Graded as |
-|---|---|---|---|---|---|---|---|
-| R1 | Conformed 2025-2026 SIPA six-table utility mesh: 47,528 weekly tenant chilled-water meters (`D1`), 2,555 daily chiller-plant & substation-peak rows (`D2`, reconciled 1:1 with tenant baseline RT-hr), 914 priority-queue enrollment records (`D3`), 1,820 bypass-valve inspections (`D4`), 175 staggered 14-day backup-DX subbills (`D5`), and gazetted 2027 tariff/DR schedule (`D6`) | assembly-reconciliation | Gazetted 2027 tariff workbook & estate crosswalk | exact control totals | method shortcut: leaves pre-2026 `SG-` codes, mixed dates, `MWh` subbills, or draft tariff rows unfiltered | - | Step-by-Step |
-| R2 | Jurong West (`JURONG-W`) Causal 2027 Chilled-Water Commodity Savings (`C1 = SGD 4.16M`) via estate-specific 2SLS Wald IV under two-sided priority-queue noncompliance (`F_first = 60.8`) | causal-reasoning | Gazetted SGD 0.215/RT-hr tariff + 25-variant battery | 3.78 to 4.49 SGD M | method shortcut (L22, N03, N13): as-treated DiD OLS or unscaled ITT / pooled compliance IV, dropping JURONG-W below SGD 4.50M | R1 | Component 1 |
-| R3 | Woodlands plus Changi minus Tuas South Bypass Plant Energy Penalty Spread (`C2 = SGD 6.02M`) via nonlinear valve-cracking & chiller COP replay | modeling | Gazetted SGD 0.215/kWh tariff + 25-variant battery | 5.78 to 6.29 SGD M | dismissed own evidence (L46, N18, N03): zero bypass penalty (falsely expanding WOODL/CHANG) or flat pooled loss (dropping TUAS-STH below SGD 4.50M) | R1 | Component 2 |
-| R4 | Tampines Wafer (`TAMP-WAF`) Net Coincident-Peak Electricity Demand Savings (`C3 = SGD 2.80M`) via exact date-aligned chiller substation drop minus 14-day backup-DX rebound over 4-hour EMA peak window | modeling | Gazetted SGD 45.00/kW-mo tariff + 25-variant battery | 2.78 to 2.83 SGD M | dismissed own evidence (L09, N32, L44): omits DX subbills (expanding PUNG-DIG) or uses pooled/unaligned DX rebound (dropping TAMP-WAF below SGD 4.50M) | R1 | Component 3 |
-| R5 | Native-Unit 2026 Falsification Diagnostics (F1 split-half ITT RMSE 2.852 pp, F2 elevated-pressure `dp >= 2.8 bar` plant centi-kWh/RT-hr RMSE 0.797, F3 exact 14-day backup-DX subbill RMSE 322.2 kWh/cycle; composite 1.00x vs rivals 8.14x-13.30x) | validation | Split-half queue ITT, elevated-pressure plant days, 14-day backup-DX cycles | 0.0 to 1.8x composite | self-confirming check (L28): evaluates pooled average plant efficiency or unaligned calendar-week subbill correlations | R2, R3, R4 | Step-by-Step |
-| R6 | Seven-Estate True 2027 Annual Net Utility Savings (`TAMP-WAF 5.22`, `JURONG-W 5.20`, `TUAS-STH 5.11`, `CHANG-BIZ 3.86`, `PUNG-DIG 3.51`, `WOODL-IND 3.35`, `SELET-AERO 1.74` SGD M/yr) | synthesis | Exact utility bill identity `C1 - C2 + C3` + 25-variant battery | per-estate bands in Stump core (0 straddling) | unfinished chain (L11, L32, L63): compounds S1-S3 errors into all 7 estates | R2, R3, R4, R5 | Ask 1 |
-| R7 | Cohort & Portfolio 2027 Net Utility Savings Totals (Expansion Cohort `SGD 15.53M`, Pilot Cohort `SGD 10.72M`, Full Portfolio `SGD 28.00M`) | synthesis | Gazetted tariffs + 25-variant battery | Exp 14.65-16.34; Pilot 9.88-11.22; Port 26.14-29.37 | unfinished chain (L11, L32, L63): severely understates expansion savings and portfolio total | R2, R3, R4, R6 | Ask 2 |
-| R8 | 2027 Estate Rollout Decisions (Full Expansion >= 4.50M: `TAMP-WAF`, `JURONG-W`, `TUAS-STH`; Targeted Pilot 2.50-4.50M: `CHANG-BIZ`, `PUNG-DIG`, `WOODL-IND`; Hold < 2.50M: `SELET-AERO`) | synthesis | Board rollout hurdles (`2.50M`, `4.50M` SGD/yr) | exact tier set | unfinished chain (L11, L32, L63): misclassifies JURONG-W, TUAS-STH, TAMP-WAF, and PUNG-DIG | R6, R7 | Recommendation |
+| ID | Result | Area | Graded as | Pinned | Band | Hurried | Depends | Independent evidence |
+|---|---|---|---|---|---|---|---|---|
+| R1 | Conformed 2023-2026 SME grant panel, 2024-2026 stabilization quarterly panel, and 2023-2026 export voucher establishment sales | assembly-reconciliation | Step-by-Step | Deduplicated IDs, ISO/NO dates, `TRD-C1..C6` mapped, `PROPOSED_2027` only | Exact counts | unfinished chain: leaves raw duplicate export replays or `DRAFT_2026` rows in tables | - | `cluster_renewal_proposals_2027.xlsx` and `cluster_code_crosswalk.csv` |
+| R2 | Projected 2027 SME modernization grant causal value-added (NOK M/yr) across all six clusters | causal-reasoning | Step 1 (Ask 1) | Tier-specific causal grant lifts weighted to 2027 cluster eligible firm-size mix | `VERD-FAB` 2.82-4.16M; `STEI-AGR` 24.51-26.08M | method shortcut: Angrist tier-FE OLS (`VERD-FAB` 14.1M) or pooled IPW ATE (`STEI-AGR` 14.1M) | - | `sme_modernization_grant_panel_2023_2026.csv` and `cluster_firm_register_2027.xlsx` |
+| R3 | Projected 2027 distress stabilization credit causal value-added (NOK M/yr) across all six clusters | modeling | Step 2 (Ask 2) | Annualized causal lift across each cluster's 2027 eligible firms by capital intensity | `STJO-LOG` -2.08 to 3.31M; `ORDA-MET` 20.09-28.63M | method shortcut: TWFE DiD across Ashenfelter dip (`STJO-LOG` 13.7M) or pooled RD (`ORDA-MET` 13.3M) | - | `stabilization_credit_quarterly_panel_2024_2026.csv` and `stabilization_eligibility_2027.xlsx` |
+| R4 | Projected 2027 net catchment export-voucher value-added (NOK M/yr) across all six clusters | missingness-measurement | Step 3 (Ask 3) | Annualized gross recipient lift net of same-catchment competitor displacement | `NAMS-FOR` 3.52-5.75M; Total 60.19-85.55M | dismissed own evidence: recipient-only trend DiD omitting local cannibalization (`NAMS-FOR` 21.2M) or flat 78% haircut (`TROND-MAR` 5.1M) | - | `export_voucher_establishment_sales_2023_2026.csv` and `catchment_market_structure_2026.csv` |
+| R5 | Native-unit historical falsification diagnostics F1-F3 (composite error ratio) | validation | Step-by-Step | 2026 tier grant lifts (F1), 2026-H1 cutoff RD lifts by capital intensity (F2), 2026 competitor cannibalization quartiles (F3) | Golden 1.00x vs >=8.33x rivals | self-confirming check: evaluates pooled aggregate fit without testing tier CATE divergence, cutoff-local capital slope, or local-share competitor drop | R2, R3, R4 | 2026 grant wave, 2026-H1 cutoff panel, 2026 non-recipient competitors |
+| R6 | Three-tier 2027 cluster renewal classifications (`ORDA-MET`, `STEI-AGR`, `TROND-MAR` Full Renewal; `VERD-FAB` Transition; `STJO-LOG`, `NAMS-FOR` Sunset) | synthesis | Recommendation | `Total = S1 + S2 + S3` against inclusive `NOK 44.00M` and `NOK 28.00M` thresholds | Exact 3-tier classification across 2,940 variants | unfinished chain: combines biased streams flipping `VERD-FAB` to Full Renewal and `STJO-LOG`/`NAMS-FOR` out of Sunset | R2, R3, R4, R5 | `TREB_Regional_Renewal_Policy_2027.pdf` Sec 1.1 & Sec 2 |
 
-Carry-forward: 9 of 9 non-ECF ask figures (100%) move under 2 or more independent stumps. Each stump owns exactly one independent critical component: S1 owns `C1_jurong_commodity_m` (SGD 4.16M), S2 owns `C2_highpress_bypass_m` (SGD 6.02M), and S3 owns `C3_tampines_peak_m` (SGD 2.80M).
-
-## Hidden factor record
-
-No hidden factor: every mechanism (priority grant queue with two-sided noncompliance, differential-pressure bypass-valve cracking across chiller loops, and staggered 14-day tenant backup-DX subbills over the 4-hour EMA peak window) spans all seven Singapore industrial estates as standard production utility operations.
+Carry-forward: R2 (`step1_key_m`, Step 1, 25 pts) moves only when S1 is dropped; R3 (`step2_key_m`, Step 2, 25 pts) moves only when S2 is dropped; R4 (`step3_key_m`, Step 3, 25 pts) moves only when S3 is dropped; R6 (`call_summary`, Recommendation, 15 pts) combines R2 + R3 + R4 and flips whenever any single stump (S1, S2, or S3) is dropped. No cross-step figure is double-graded.
 
 ## Effort test
 
-| Result | Quick pass | Careful but hurried | Thorough |
-|---|---|---|---|
-| R1 Six-table SIPA utility/plant/queue/subbill/tariff conformance | Missed | Right | Right |
-| R2 Jurong West 2SLS IV commodity savings (C1, S1) | Missed | Missed | Right |
-| R3 Woodlands + Changi vs Tuas bypass COP penalty spread (C2, S2) | Missed | Missed | Right |
-| R4 Tampines Wafer net coincident-peak demand savings (C3, S3) | Partly | Missed | Right |
-| R5 Native-unit 2026 falsification F1-F3 | Missed | Missed | Right |
-| R6 Seven-estate true 2027 annual net utility savings | Missed | Missed | Right |
-| R7 Expansion, Pilot, and Portfolio net savings totals | Missed | Missed | Right |
-| R8 2027 estate rollout tier decisions | Missed | Missed | Right |
-| Roughly | 0.5 of 8 | 1 of 8 | 8 of 8 |
+| Result | Quick | Careful | Thorough | Precedent |
+|---|---|---|---|---|
+| R1 Conformed archives | Missed | Right | Right | R01, R06 |
+| R2 Stratified grant causal VA (NOK M/yr) | Missed | Missed | Right | L13, L14, L39 |
+| R3 Stabilization credit causal VA (NOK M/yr) | Missed | Missed | Right | L11, L82, L17 |
+| R4 Net catchment export-voucher VA (NOK M/yr) | Missed | Missed | Right | L23, L21, L03 |
+| R5 Historical falsification F1-F3 | Missed | Missed | Right | L28 |
+| R6 Three-tier 2027 cluster renewal calls | Missed | Missed | Right | L11 |
 
-Measured by: .claude/skills/stumping/effort.py on generator/effort.json
-Largest single hint: Priority grant queue Z suffers lower estate-specific compliance on JURONG-W; rescues 1 of 8 results (R2 / C1 alone).
-Pair estimate: 22.2 (careful but hurried reflex route earns 12/100 on corelib's v4-ECF rubric with 0 silent figures; losing any single stump alone earns 34/34/39 v4-ECF).
+Largest single hint: Naming stratified-odds CATE post-stratification, Ashenfelter-dip cutoff RD, or local-share catchment cannibalization rescues 1 of 6 results (+25 pts on its own step, leaving the other two hard steps and the tier classifications missed).
+Pair estimate: 10.0 on the v6 rubric for the rigorous standard careful run (strictly <= 35; 10 points instruction following only, 0/75 across the three independent hard steps and 0/15 on the Recommendation); any single hard step lost earns 60/100; any two hard steps lost earn 35/100 (strictly under 50).
+Measured by: `python3 .claude/skills/stumping/effort.py ag_task6` against `ag_task6/generator/effort.json` (generated by `ag_task6/generator/results.py`).
 
 ## Stump core
 
-All figures below come directly from `python3 ag_task6/generator/core.py` (Seed 6067, `v4_hardened=True`, `CORE PASS level 5`).
+Unobserved part: (1) Heterogeneous firm-size tier grant CATEs masked behind 20%/50%/80% stratified lottery odds and shifting 2027 cluster mixes (`assignment_odds_by_group`); (2) AR(1) Ashenfelter-dip mean-reversion inside a 2-quarter revenue-drop eligibility window paired with capital-intensity-varying stabilization lifts (`selection_on_peak_baseline`); (3) Cluster-specific pre-trends paired with within-catchment competitor business-stealing proportional to local market share (`cannibalisation_with_pretrend`).
+Instruments: (1) Stratified randomized grant lottery indicators across `MICRO_LOCAL`, `MID_DOMESTIC`, and `LARGE_EXPORTER` tiers; (2) Sharp eligibility cutoff `score <= -0.10` with 5 pre-program quarterly outcomes (`2024-Q1` through `2025-Q1`) and observed firm capital intensity; (3) Staggered 2025 voucher rollout paired with same-catchment non-recipient competitors and distant out-of-catchment control establishments across 48 monthly periods.
+Referee: Native-unit out-of-time falsification F1 (2026 tier-specific grant lifts, `7.26` vs `85.8-411.0 kNOK`), F2 (2026-H1 cutoff RD lifts across capital-intensity quartiles, `4.50` vs `16.2-53.3 kNOK/qtr`), and F3 (2026 same-catchment competitor drops across local-share quartiles, `0.38` vs `3.65-7.06 kNOK/mo`); composite error ratio `1.00x` golden versus `11.93x` rigorous and `28.81x` direct (`observes_target: False`).
+Strongest standard route: Cleans all Layer 1 mess, then fits Angrist variance-weighted tier-FE OLS (S1), standard TWFE DiD across pre/post stabilization quarters (S2), and unit-trend recipient-only DiD omitting same-catchment competitors (S3) -> promotes `VERD-FAB` (`70.28M`), `STJO-LOG` (`48.92M`), and `NAMS-FOR` (`51.06M`) all into `FULL_RENEWAL`, earning `10/100` v6.
+Said out loud: (S1) Grant lottery odds rise with firm size while grant CATE falls with firm size, so pooled tier-FE OLS weights mid-sized firms by `p(1-p)` and misprices `LARGE`-heavy `VERD-FAB` and `MICRO`-heavy `STEI-AGR`; (S2) Stabilization credit eligibility on a 2-quarter revenue dip generates massive AR(1) regression-to-the-mean in before-after and TWFE DiD, inflating low-capital `STJO-LOG` while pooled RD underprices high-capital `ORDA-MET`; (S3) Export vouchers carry differential pre-trends and steal local sales from same-catchment competitors in proportion to local market share, erasing domestic `NAMS-FOR` while sparing export-oriented `TROND-MAR`.
+Worth: Dropping S1 shifts `VERD-FAB` by `+10.3M` (`3.6x` spread); dropping S2 shifts `STJO-LOG` by `+12.1M` (`4.3x` spread); dropping S3 shifts `NAMS-FOR` by `+16.0M` (`6.5x` spread); every single drop flips its cluster's tier.
+Regimes: Two-sided on all three steps: under-correction flips `VERD-FAB`, `STJO-LOG`, and `NAMS-FOR` upward; over-correction (uniform low grant lift, pure-RTM dismissal, flat 78% cannibalization haircut) drops `STEI-AGR`, `ORDA-MET`, and `TROND-MAR` out of `FULL_RENEWAL`.
+Sharp: `CORE PASS level 5` and `AUDIT PASS` in `ag_task6/generator/core.py` (Seed `6021`): `0/2,940` Cartesian flips across 43 blind variants, `min_margin = 5.463M`, `cart_min_margin = 1.948M`, `12/12` `ae23e84` guard PASS.
+Earns: Golden `100`; any 1 hard step lost `60/60/60`; any 2 hard steps lost `35/35/35`; reflex `10`; rigorous `10`; cutoff `10`; generous `10`; hedge `10`.
 
-| Member | Line | Golden | Family spread | Reflex route | Direct | Rigorous | Opened by |
-|---|---|---|---|---|---|---|---|
-| CHANG-BIZ | 2.5/4.5 | 3.864 | 0.238 | 2.85 | 6.901 | 2.85 | forced |
-| JURONG-W | 2.5/4.5 | 5.202 | 0.264 | 1.555 | 3.833 | 1.555 | S1 |
-| PUNG-DIG | 2.5/4.5 | 3.509 | 0.125 | 2.468 | 4.688 | 2.468 | forced |
-| SELET-AERO | 2.5/4.5 | 1.744 | 0.101 | 0.6692 | 2.279 | 0.6692 | forced |
-| TAMP-WAF | 2.5/4.5 | 5.221 | 0.236 | 2.49 | 4.231 | 2.49 | S3 |
-| TUAS-STH | 2.5/4.5 | 5.11 | 0.157 | 2.525 | 4.24 | 2.525 | S2 |
-| WOODL-IND | 2.5/4.5 | 3.35 | 0.247 | 2.657 | 6.866 | 2.657 | forced |
+## Build brief
 
-| Figure | Block | ECF | Golden | Band | S1 lost | S2 lost | S3 lost | Reflex route |
-|---|---|---|---|---|---|---|---|---|
-| C1_jurong_commodity_m | components | no | 4.159 | 3.785 to 4.489 | moves | - | - | lost |
-| C2_highpress_bypass_m | components | no | 6.023 | 5.778 to 6.287 | - | moves | - | lost |
-| C3_tampines_peak_m | components | no | 2.801 | 2.783 to 2.825 | - | - | moves | lost |
-| A_JURONG_W | asks | no | 5.202 | 4.817 to 5.546 | flips | flips | - | lost |
-| A_TUAS_STH | asks | no | 5.11 | 4.953 to 5.33 | flips | flips | moves | lost |
-| A_WOODL_IND | asks | no | 3.35 | 3.021 to 3.513 | flips | flips | moves | lost |
-| A_CHANG_BIZ | asks | no | 3.864 | 3.531 to 4.103 | flips | flips | moves | lost |
-| A_PUNG_DIG | asks | no | 3.509 | 3.346 to 3.572 | moves | flips | moves | lost |
-| A_TAMP_WAF | asks | no | 5.221 | 4.887 to 5.476 | moves | flips | flips | lost |
-| A_SELET_AERO | asks | no | 1.744 | 1.611 to 1.799 | moves | moves | moves | lost |
-| A_expansion_cohort_savings_m | asks | no | 15.53 | 14.66 to 16.33 | moves | moves | moves | lost |
-| A_pilot_cohort_savings_m | asks | no | 10.72 | 9.918 to 11.1 | moves | moves | moves | lost |
-| A_portfolio_net_savings_m | asks | yes | 28 | 26.21 to 29.17 | moves | moves | - | lost |
+World: Trondelag Regional Enterprise Board (TREB), Trondheim, Norway (currency `NOK`, as-of `2026-12-31`, evaluation year `2027`, personas `Anita Edvardsen`, `Sverre Mathisen`, `Synnove Hauge`, `Eli Strand`, `Hans Moen`, `Karoline Amundsen`).
+Frozen: Seed `6021` DGP parameters, six `PROPOSED_2027` clusters (`ORDA-MET`, `STEI-AGR`, `TROND-MAR` Full Renewal `>= 44.0M`; `VERD-FAB` Transition `28.0-<44.0M`; `STJO-LOG`, `NAMS-FOR` Sunset `< 28.0M`), and the 43-variant blind analysis contract.
+Files: 15 files under `ag_task6/target/` (`ag_task6/target.zip`): `TREB_Regional_Renewal_Policy_2027.pdf`, `TREB_Program_Data_Operations_Guide_2026.pdf`, `cluster_renewal_proposals_2027.xlsx`, `cluster_code_crosswalk.csv`, `historical_cluster_program_summary_2024_2026.xlsx`, `sme_modernization_grant_panel_2023_2026.csv`, `cluster_firm_register_2027.xlsx`, `stabilization_credit_quarterly_panel_2024_2026.csv`, `stabilization_eligibility_2027.xlsx`, `export_voucher_establishment_sales_2023_2026.csv`, `catchment_market_structure_2026.csv`, `voucher_rollout_schedule_2025_2026.csv`, plus 3 unlabelled distractors (`trondheim_office_facilities_report_2026.pdf`, `nordic_trade_fair_travel_expenses_2026.csv`, `regional_broadband_tower_uptime_2026.xlsx`).
+Never filed: No 2027 realized firm value-added, 2027 stabilization outcomes, or 2027 establishment sales; zero econometric method words, formulas, rankings, or tier calls in any input file or metadata description.
+Goldens: Linked Calc-verified Excel workbook `ag_task6/golden/treb_2027_cluster_renewal_model.xlsx` (7 live-formula tabs + chart) packed in `ag_task6/golden.zip`, plus `ag_task6/submission.md`.
+Free: Narrative prose, visual styling, chart layout, and exact cell coordinates (verified via `figures_check.py`, `checks.py`, and `verify.py`).
 
-| Route | Call | House rubric | v4-ECF rubric |
-|---|---|---|---|
-| golden | right | 100 | 100 |
-| S1 lost alone | wrong | 22 | 34 |
-| S2 lost alone | wrong | 22 | 34 |
-| S3 lost alone | wrong | 33 | 39 |
-| S1 fixed alone | wrong | 16 | 23 |
-| S2 fixed alone | wrong | 21 | 27 |
-| S3 fixed alone | wrong | 16 | 23 |
-| reflex route (every stump lost) | wrong | 9 | 12 |
-| rigorous standard route | wrong | 9 | 12 |
-| cutoff run route | wrong | 9 | 12 |
-| generous run route | wrong | 16 | 23 |
-| hedge run route | wrong | 14 | 16 |
+## Independent steps
 
-`CORE PASS level 5  ag_task6`
+| Step | Kind | Stumps | Own result | Share |
+|---|---|---|---|---|
+| Independent step 1: 2027 SME modernization grant causal value-added (NOK M/yr) | hard | S1 | Per-cluster grant VA (NOK M/yr): `VERD-FAB 3.78M` (band 2.82 to 4.16), `STEI-AGR 25.04M` (band 24.51 to 26.08); full 6-cluster schedule | 25.0 |
+| Independent step 2: 2027 distress stabilization credit causal value-added (NOK M/yr) | hard | S2 | Per-cluster stabilization VA (NOK M/yr): `STJO-LOG 1.60M` (band -2.08 to 3.31), `ORDA-MET 23.62M` (band 20.09 to 28.63); full 6-cluster schedule | 25.0 |
+| Independent step 3: 2027 net catchment export-voucher value-added (NOK M/yr) | hard | S3 | Per-cluster net voucher VA (NOK M/yr): `NAMS-FOR 5.19M` (band 3.52 to 5.75), 6-cluster total `78.39M` (band 60.19 to 85.55); full 6-cluster schedule | 25.0 |
 
-Unobserved part: Three unrecorded 2027 district-cooling outcomes: (1) true causal full-estate chilled-water reductions net of endogenous tenant growth selection under two-sided queue noncompliance, (2) full-dispatch (`1.0`) central chiller plant bypass recirculation kWh penalties unseen on tenant meters, and (3) true net coincident feeder peak kW reductions after subtracting tenant rooftop backup-DX rebound hidden inside staggered 14-day billing cycles.
-Instruments: `estate_chilled_water_meters_2025_2026.csv` and `grant_lottery_enrolment_log_2026.csv` track priority queue `Z` vs retrofit `D` (`direct` OLS files `JURONG-W 3.83`, `itt_unscaled` files `1.56`); `loop_bypass_valve_inspections_2026.txt` and `chiller_plant_daily_dispatch_2026.csv` record loop pressure and plant kWh/RT-hr (`direct` zero-bypass files `WOODL-IND 6.87`, `CHANG-BIZ 6.90`; `flat_loss` drops `TUAS-STH` below `4.50`); `tenant_electric_subbills_2026.csv` runs on staggered 14-day cycles (`direct` gross-only pushes `PUNG-DIG` to `4.69`, `pooled_dx` drops `TAMP-WAF` below `4.50`).
-Referee: None (no shipped file observes 2027 full-rollout utility bills); forcing rests on three native-unit 2026 falsification checks (`observes_target: False`): F1 split-half reduced-form ITT RMSE (2.852 pp vs 4.19-5.04 pp), F2 elevated-pressure (`dp >= 2.8 bar`) plant specific power RMSE (0.797 vs 6.36-10.19 centi-kWh/RT-hr), and F3 exact 14-day backup-DX subbill RMSE (322.2 vs 4,747-8,174 kWh/cycle); composite golden 1.00x vs rigorous 8.14x, direct 11.74x, cutoff 13.21x, over_all 13.30x.
-Strongest standard route: Unscaled ITT on priority queue `Z` + flat pooled plant loss + pooled backup-DX rebound files `JURONG-W 1.56`, `TUAS-STH 2.53`, `TAMP-WAF 2.49`, `PUNG-DIG 2.47` (misclassifying 4 of 7 estates and failing F1-F3 by 8.14x).
-Said out loud: (S1) Priority queue `Z` has estate-varying two-sided noncompliance and endogenous selection into `D`, leaving 4 steps (difference tenant pre/post log RT-hr controlling for D2 wet-bulb, compute estate first-stage compliance from D3, estimate estate Wald/2SLS LATE, value reconciled annual estate load at SGD 0.215/RT-hr); (S2) Full active valve dispatch pushes narrow-bore loops past bypass cracking pressure and degrades central chiller COP, leaving 4 steps (fit nonlinear pressure-bypass curve on D4, regress D2 plant kWh/RT-hr on wet-bulb and bypass fraction, project estate `dp(dispatch=1.0)` from D2, value full-dispatch plant penalty at SGD 0.215/kWh); (S3) Staggered 14-day tenant backup-DX subbills are asynchronous with daily EMA 4-hour peak curtailment and gross central chiller substation peaks, leaving 4 steps (regress daily chiller substation peak kW on wet-bulb and curtailment RT, sum daily 4-hour RT-hr curtailment strictly over exact subbill dates `[cycle_start_date, cycle_end_date]`, recover estate backup-DX rebound kW/RT controlling for seasonality, subtract DX rebound from gross chiller drop and value registered 2027 EMA curtailment RT at SGD 45.00/kW-mo x 12).
-Worth: S1 worth SGD 1.90M on `JURONG-W` (7.2x family spread 0.264; band 4.81-5.55); S2 worth SGD 1.33M on `TUAS-STH` (8.4x family spread 0.157; band 4.94-5.34); S3 worth SGD 1.05M on `TAMP-WAF` (4.4x family spread 0.236; band 4.87-5.48).
-Regimes: S1 opens `JURONG-W` upward (`>= 4.50M`), S2 opens `TUAS-STH` upward (`>= 4.50M`) while holding `WOODL-IND` and `CHANG-BIZ` below `4.50M`, S3 opens `TAMP-WAF` upward (`>= 4.50M`) while holding `PUNG-DIG` below `4.50M`; over-corrections push pilot/hold estates above `4.50M` (S1/S3 gross) or drop all Expansion estates below `4.50M` (S2/S3 worst-case).
-Sharp: S1 ITT & OLS fail split-half reduced-form ITT validation (F1 4.86 vs 2.85 pp), owns `C1_jurong_commodity_m`; S2 zero/flat loss fails elevated-pressure plant specific power (F2 6.36 vs 0.80), owns `C2_highpress_bypass_m`; S3 zero/pooled/unaligned DX fails exact 14-day backup-DX subbills (F3 4,747 vs 322 kWh/cycle), owns `C3_tampines_peak_m`.
-Earns: Single stump lost alone earns 22/22/33 house and 34/34/39 v4-ECF (all <= 50); two stumps lost earns 16/21/16 house and 23/27/23 v4-ECF (all <= 35); reflex, rigorous, and cutoff earn 9 house and 12 v4-ECF, hedge earns 14 house and 16 v4-ECF, generous earns 16 house and 23 v4-ECF (0 silent figures).
+Pair test: Verified arithmetically in `core.py`: zero Step 1 figures move when S2 or S3 is lost alone, zero Step 2 figures move when S1 or S3 is lost alone, and zero Step 3 figures move when S1 or S2 is lost alone. Dropping any single hard step earns 60/100; dropping any two hard steps earns 35/100 (strictly under 50).
+Combine: Sums `Total_Causal_VA = S1_Grant_VA + S2_Stabilization_VA + S3_Voucher_Net_VA` and classifies each cluster against inclusive `NOK 44.00M/yr` (Full Renewal) and `NOK 28.00M/yr` (Transition Support, else Sunset) for the 15-point Final Recommendation; totals sit in Combine and deliverables and are never double-graded across steps.
+Points shape: Step 1 = 25.0, Step 2 = 25.0, Step 3 = 25.0 (total 75.0; largest item 12.5 < 20), Final Recommendation = 15.0, instruction following = 10.0; one hard step lost earns 60, any two lost earn 35, and the reflex route earns 10.
+
+## Alternative paths
+
+Valid routes: Six blind cross-specification variants across all three independent steps land inside every band and file the exact same 3-tier classifications (`ORDA-MET`, `STEI-AGR`, `TROND-MAR` Full Renewal; `VERD-FAB` Transition; `STJO-LOG`, `NAMS-FOR` Sunset) with >= 1.95M worst-case margin across all 2,940 Cartesian combinations: (1) Stratified Doubly Robust AIPW for Step 1 (`V_S1_aipw`), (2) Stratified Hajek IPW and Huber regression for Step 1 (`V_S1_hajek_ipw`, `V_S1_huber`), (3) Pre-dip dynamic ANCOVA with cubic score controls for Step 2 (`V_S2_ancova_p3`), (4) Untreated-panel AR(1) dynamic counterfactual for Step 2 (`V_S2_dyn_cf_ar`), (5) Quadratic unit-trend joint DiD for Step 3 (`V_S3_trend2_joint`), and (6) Paired catchment-sum pre-detrended DiD for Step 3 (`V_S3_catchment_agg`).
+Wrong approaches: (1) Standard rigorous workflow using Angrist tier-FE OLS (S1), TWFE DiD across the Ashenfelter-dip eligibility window (S2), and recipient-only trend DiD omitting same-catchment competitors (S3) places all six clusters in `FULL_RENEWAL` (`VERD-FAB 70.28M`, `STJO-LOG 48.92M`, `NAMS-FOR 51.06M`), ruled out by composite out-of-time falsification F1-F3 (`11.93x` vs `1.00x` golden); (2) Over-simplified corrections applying a uniform low grant lift (S1), near-zero pure-RTM dismissal (S2), and flat 78% cannibalization haircut (S3) drop `STEI-AGR`, `ORDA-MET`, and `TROND-MAR` below `NOK 44.0M`, ruled out by F1-F3 (`12.84x`).
 
 ## Stump factorial
 
-Reflex route: Cleans all Layer 1 utility logs, resolves pre-2026 `SG-` codes and `MWh` subbills, then uses unscaled ITT on priority queue `Z` (S1), subtracts a flat pooled linear plant loss factor (S2), and applies a pooled average backup-DX rebound across all estates (S3); files `JURONG-W 1.56`, `TUAS-STH 2.53`, `TAMP-WAF 2.49`, `PUNG-DIG 2.47` -- misses 4 of 7 estates and earns 12/100 v4-ECF.
+Reflex route: Cleans all Layer 1 duplicates, European slash dates, legacy `TRD-C1..C6` codes, drops `DRAFT_2026` rows and distractors, then uses Angrist tier-FE OLS (S1), TWFE DiD across the revenue-dip window (S2), and recipient-only trend DiD without local catchment netting (S3); places all six clusters in `FULL_RENEWAL` and earns 10/100 on the v6 rubric.
 
 | Judgment | Kind | Hurried choice | Evidence | Dropped alone from the golden | Fixed alone on the reflex route | One routine step once told |
 |---|---|---|---|---|---|---|
-| S1 Estate-specific two-sided noncompliance 2SLS Wald IV | stump | As-treated DiD OLS or unscaled ITT / pooled IV | L22, N03, N13 | JURONG-W drops 5.20 -> 3.30 (Expansion -> Pilot); 34/100 v4-ECF | JURONG-W right, TUAS-STH & TAMP-WAF wrong; rescues C1 only (23/100 v4-ECF) | no |
-| S2 Nonlinear bypass-valve pressure & chiller COP conservation replay | stump | Zero bypass penalty or flat pooled distribution loss | L46, N18, N03 | TUAS-STH drops 5.11 -> 3.78 (Expansion -> Pilot); 34/100 v4-ECF | TUAS-STH right, JURONG-W & TAMP-WAF wrong; rescues C2 only (27/100 v4-ECF) | no |
-| S3 Exact date-aligned chiller peak minus 14-day backup-DX subbill rebound | stump | Gross chiller peak only, pooled DX rebound, or unaligned calendar-week subbill OLS | L09, N32, L44 | TAMP-WAF drops 5.22 -> 4.17 (Expansion -> Pilot); 39/100 v4-ECF | TAMP-WAF right, JURONG-W & TUAS-STH wrong; rescues C3 only (23/100 v4-ECF) | no |
-| R1 Six-table SIPA utility/plant/queue/subbill/tariff Layer 1 conformance | reflex | Uncleaned raw join | R01, R02 | Same call once cleaned | - | - |
+| S1 Stratified-odds tier CATE post-stratified to 2027 cluster mix | stump | Raw treated-control diff, Angrist tier-FE OLS, or pooled IPW ATE | L13, L14, L39 | VERD-FAB flips Transition -> Full Renewal (+48.8M); 60/100 v6 | STJO-LOG & NAMS-FOR still wrongly clear; 35/100 v6 | no |
+| S2 Ashenfelter-dip cutoff RD / pre-dip dynamic ANCOVA interacted with capital intensity | stump | Before-after bounce, TWFE DiD on dip window, or pooled cutoff RD | L11, L82, L17 | STJO-LOG flips Sunset -> Transition (+34.6M); 60/100 v6 | VERD-FAB & NAMS-FOR still wrongly clear; 35/100 v6 | no |
+| S3 Unit-trend catchment DiD netting local-share competitor cannibalization | stump | Recipient-only TWFE DiD, recipient-only trend DiD, or flat haircut | L23, L21, L03 | NAMS-FOR flips Sunset -> Transition (+36.0M); 60/100 v6 | VERD-FAB & STJO-LOG still wrongly clear; 35/100 v6 | no |
+| R1 Crosswalk, Norwegian slash dates, deduplication & draft filter | reflex | Uncleaned join | R01, R06 | Same call once cleaned | - | - |
 
-Level: 5 (three independent stumps on distinct axes opening three distinct industrial estates with 7 distinct wrong rollout calls across the lattice and 3 distinct wrong calls across single-stump drops).
+Level: 5 (three strictly independent all-hard causal identification steps on distinct axes `who`, `when`, `against`, two-sided traps on all three steps, and 12/12 `ae23e84` PASS).
 
 ## Open members
 
 | Member | Golden margin | Family spread | Reflex route | Direct route | Opened by |
 |---|---|---|---|---|---|
-| CHANG-BIZ | +1.36 above 2.5 / -0.64 below 4.5 | 0.238 | 2.85 (Pilot, outside band) | 6.90 (wrong: Expansion) | forced |
-| JURONG-W | +0.70 above 4.5 Expansion | 0.264 | 1.56 (wrong: Hold) | 3.83 (wrong: Pilot) | S1 |
-| PUNG-DIG | +1.01 above 2.5 / -0.99 below 4.5 | 0.125 | 2.47 (wrong: Hold) | 4.69 (wrong: Expansion) | forced |
-| SELET-AERO | -0.76 below 2.5 Hold | 0.101 | 0.67 (Hold, outside band) | 2.28 (Hold, outside band) | forced |
-| TAMP-WAF | +0.72 above 4.5 Expansion | 0.236 | 2.49 (wrong: Hold) | 4.23 (wrong: Pilot) | S3 |
-| TUAS-STH | +0.61 above 4.5 Expansion | 0.157 | 2.53 (wrong: Pilot) | 4.24 (wrong: Pilot) | S2 |
-| WOODL-IND | +0.85 above 2.5 / -1.15 below 4.5 | 0.247 | 2.66 (Pilot, outside band) | 6.87 (wrong: Expansion) | forced |
+| NAMS-FOR | -8.03 below 28.0M (Sunset, 19.97M) | 2.46 | 51.06 (wrong: Full Renewal) | 126.3 (wrong: Full Renewal) | S3 |
+| STJO-LOG | -5.46 below 28.0M (Sunset, 22.54M) | 2.78 | 48.92 (wrong: Full Renewal) | 115.4 (wrong: Full Renewal) | S2 |
+| VERD-FAB | -5.49 below 44.0M / +10.51 above 28.0M (Transition, 38.51M) | 2.84 | 70.28 (wrong: Full Renewal) | 113.8 (wrong: Full Renewal) | S1 |
+| ORDA-MET | +9.47 above 44.0M (Full Renewal, 53.47M) | 3.59 | 74.06 (Full Renewal) | 114.6 (Full Renewal) | forced |
+| STEI-AGR | +8.09 above 44.0M (Full Renewal, 52.09M) | 2.40 | 62.33 (Full Renewal) | 113.4 (Full Renewal) | forced |
+| TROND-MAR | +7.76 above 44.0M (Full Renewal, 51.76M) | 3.51 | 65.08 (Full Renewal) | 112.5 (Full Renewal) | forced |
 
-Direct route: Runs as-treated DiD OLS on `D`, ignores central bypass COP losses (`C2=0`), and prices gross central chiller peak drop without subtracting tenant backup-DX subbills; misclassifies 6 of 7 estates (`WOODL-IND 6.87`, `CHANG-BIZ 6.90`, and `PUNG-DIG 4.69` falsely pushed to Expansion while `JURONG-W 3.83`, `TUAS-STH 4.24`, and `TAMP-WAF 4.23` drop to Pilot).
+Direct route: Raw treated-control grant diff + before-after stabilization bounce + recipient-only TWFE voucher DiD puts all six clusters above `NOK 112M` (all six wrongly `FULL_RENEWAL`).
 
 ## Data provenance
 
-Source: Generated synthetically from a deterministic Singapore industrial district-cooling utility simulator (`ag_task6/generator/core.py` and `pack.py`, Seed 6067).
-Behaves like the real thing: Simulates seven Singapore industrial estates across randomized priority grant-queue valve retrofits with two-sided noncompliance, central district chiller plant dispatch reconciled 1:1 with tenant baseline RT-hr output under wet-bulb and differential-pressure bypass COP physics, and asynchronous staggered 14-day tenant backup-DX electric subbilling over Singapore's 4-hour EMA peak curtailment window (`14:00-18:00 SGT`).
-Genuine patterns: (1) Positive endogenous selection into voluntary valve retrofits by expanding tenants alongside estate-heterogeneous queue compliance (`F_first = 60.8` on `JURONG-W`); (2) Sharp physical valve-cracking pressure threshold (`~2.15 bar`) producing convex bypass recirculation and chiller COP degradation on narrow-bore loops (`WOODL-IND`, `CHANG-BIZ`) vs zero penalty on wide-bore `TUAS-STH`; (3) High thermal-electric coincident peak savings on 24/7 wafer fabs (`TAMP-WAF`) vs heavy tenant rooftop backup-DX offset elsewhere, hidden inside staggered 14-day billing cycles.
-Problems by process: Pre-2026 estate codes (`SG-JW1`..`SG-SA7`) in 2025 meter archives; mixed `DD/MM/YYYY` and `YYYY-MM-DD` date strings (zero synthetic day-index helpers); superseded draft 2027 tariff sheets (`schedule_status = GAZETTED`); `MWh` vs `kWh` unit drift in early backup-electric subbill batches.
-License: Synthetic (generated in-house, CC0).
-Used as is: Synthetic dataset; no external data altered.
-Breadth: 10 usable files + 3 unlabelled distractors spanning 4 formats (CSV, TXT, XLSX, PDF) across 7 estates, 47,528 weekly chilled-water meter rows covering all 914 active tenants, 2,555 daily chiller-plant and feeder-peak rows, 2,555 daily EMA curtailment event rows, 1,820 loop bypass inspections, 914 priority-queue tenant records, 175 staggered 14-day backup-DX subbills, and gazetted 2027 tariffs.
+Source: Generated deterministically in-house from `ag_task6/generator/core.py` and `pack.py` (Seed `6021`), simulating Trondelag Regional Enterprise Board SME modernization grants, distress stabilization credits, and export-voucher establishment panels across Norway.
+Behaves like the real thing: Simulates 24,000 SME firm-year modernization grant lottery records across 6,000 firms and 4 years; 50,000 quarterly firm operating value-added observations across 5,000 firms and 10 quarters around a distress dip cutoff; and 17,280 monthly establishment VAT turnover observations across 360 recipient, paired same-catchment non-recipient, and distant control establishments over 48 months.
+Genuine patterns: (1) Stratified SME grant lottery assignment odds (20%/50%/80% across `MICRO_LOCAL`/`MID_DOMESTIC`/`LARGE_EXPORTER`) paired with declining firm-size CATE and shifting 2027 cluster firm mixes; (2) 2-quarter revenue-dip stabilization eligibility trigger (`score <= -0.10`) generating AR(1) mean-reversion alongside capital-intensity-dependent true causal lifts; (3) Staggered 2025 export-voucher rollouts with cluster pre-trends and within-catchment competitor business-stealing proportional to local market share.
+Problems by process: Pre-2025 legacy county cluster codes (`TRD-C1..TRD-C6`), mixed ISO (`YYYY-MM-DD`) and European (`DD/MM/YYYY`) dates, exact duplicate batch-export replays (~440 across the three large CSV panels), and 2 superseded `DRAFT_2026` rows in planning workbooks.
+License: Synthetic (in-house CC0).
+Used as is: Synthetic regional enterprise econometrics simulation; no external datasets altered.
+Breadth: 12 usable operational files + 3 unlabelled administrative distractors = 15 files across 3 formats (CSV, XLSX, PDF) and 3 categories (structured, spreadsheet, document), including three large messy CSV panels (`stabilization_credit_quarterly_panel_2024_2026.csv` > 50,000 rows, `sme_modernization_grant_panel_2023_2026.csv` > 24,000 rows, `export_voucher_establishment_sales_2023_2026.csv` > 17,280 rows).
 
 ## Template check
 
 Chain signature: assembly-reconciliation -> causal-reasoning -> modeling -> validation -> synthesis
-Question form: whether (asks which Singapore industrial estates clear SGD 4.50M for Full Expansion, sit in 2.50M-4.50M for Targeted Pilot, or stay under 2.50M on Hold)
-Nearest build: `guard.py check` returns 0 BLOCK with nearest driver cosine 0.04 (`ag_task5`, `ag_task4`); differs completely from `task21` (Singapore district cooling econometrics, two-sided IV noncompliance + bypass-valve COP replay + asynchronous 14-day staggered backup-DX billing covariance, zero artificial pins, PPTX+XLSX deliverables).
+Question form: whether ("Should the Trondelag Regional Enterprise Board renew, scale back, or sunset its 2027 industrial programs in each regional cluster?")
+Nearest build: `ag_task6 v1` (retired pre-1207 Singapore SGD district-cooling build) and `ag_task11 v2` (marketing attribution); differs completely in geography (Norway / Trondelag, NOK), organization family (`cooperative_or_member_body`), role family (`research_desk`), deliverable (`xlsx` only), decision form (`go_hold_stop_on_figure` three-tier classification), and all three zero-build open causal lessons (`assignment_odds_by_group`, `selection_on_peak_baseline`, `cannibalisation_with_pretrend`).
 
 ## Frontier check
 
-Precedents: R2 uses L22, N03, N13; R3 uses L46, N18, N03; R4 uses L09, N32, L44; R5 uses L28; R6-R8 use L11, L32, L63 (same IDs in `generator/effort.json`).
-Shallow path checks: As-treated OLS and unscaled ITT fail split-half reduced-form ITT validation (F1 4.86 vs 2.852 pp); zero/flat plant loss fails elevated-pressure plant specific power (F2 6.36 vs 0.797 centi-kWh/RT-hr); gross-only, pooled, or unaligned DX subbill regressions fail exact 14-day backup-DX subbills (F3 4,747-8,174 vs 322.2 kWh/cycle).
-Assumption made false: Voluntary installation `D` being exogenous or priority-queue compliance being uniform across estates, tenant chilled-water savings passing to central plant bills with zero or flat bypass loss, and gross chiller peaks or unaligned calendar-week subbill regressions measuring net coincident peak savings are waved through by standard utility evaluations; D2/D3/D4/D5 refute all three simultaneously.
-Forcing: Board rollout hurdles at `SGD 2.50M` and `SGD 4.50M` per year; every honest variant (22/22) holds the exact 7-estate call with zero straddling bands while every open estate's stump worth is 4.4x to 8.4x its family spread. Shortcuts miss cleanly on both sides of the hurdles.
-Noun swap: `guard.py check` returns 0 BLOCK; swapping nouns carries zero lessons or mechanisms from any prior build.
-Closed strategies: All three deciding lessons (`instrument_noncompliance`, `device_setting_replay`, `asynchronous_measurement_covariance`) are 100% open off the 45 closed strategies in `overused-strategies-2026-11-21.md`.
-Decisive steps: (1) S1 owns `C1_jurong_commodity_m` (SGD 4.16M, prompt asks for Jurong West causal commodity bill savings, D1+D2+D3, 4 steps left once named); (2) S2 owns `C2_highpress_bypass_m` (SGD 6.02M, prompt asks for Woodlands plus Changi minus Tuas South bypass plant energy penalty spread, D4+D2, 4 steps left); (3) S3 owns `C3_tampines_peak_m` (SGD 2.80M, prompt asks for Tampines Wafer net coincident-peak demand savings, D1-curtail+D2+D5, 4 steps left). Independence lattice: drop S1/S2/S3 alone earns 34/34/39 v4-ECF; drop any pair earns 23/27/23 v4-ECF; drop all three earns 12 v4-ECF.
-Run routes: `generous` pushes 6 of 7 estates above SGD 4.50M (23 v4-ECF); `calibrated` is `none`; `hedge` (20/80, 35/65, 50/50) drops all three Expansion estates below 4.50M (16 v4-ECF); `cutoff` drops all 7 estates into Hold (12 v4-ECF).
-Validation handles: No shipped file observes 2027 full-rollout utility bills; forcing rests on F1-F3 (`observes_target: False`).
-Forward window: Calendar-year 2027 full estate rollout evaluates 100% tenant valve adoption, full active balancing valve dispatch (`1.0`), and registered 2027 EMA peak demand curtailment capacity (`RT`).
+Precedents: S1 cites L13 (selected/reweighted subset priced on wrong weights), L14 (confounded assignment odds across groups), L39 (pooled heterogeneous strata); S2 cites L11 (naive baseline comparison misclassifies units), L82 (temporary dip carried as permanent lift), L17 (average vs heterogeneous marginal response); S3 cites L23 (business-stealing displacement onto local neighbors omitted), L21 (differential pre-trend absorbed into treatment), L03 (paired non-recipient competitor record ignored).
+Shallow path checks: S1 tier-FE OLS balances within-tier covariates yet fails F1 2026 tier-specific grant lifts (`85.8 vs 7.26 kNOK`); S2 TWFE DiD fits panel FE cleanly yet fails F2 2026-H1 cutoff-local capital-intensity lifts (`26.9 vs 4.50 kNOK/qtr`); S3 recipient-only trend DiD removes pre-trends cleanly yet fails F3 2026 same-catchment competitor sales drops (`6.86 vs 0.38 kNOK/mo`).
+Assumption made false: (1) tier-FE OLS or pooled IPW ATE transfer unchanged across shifting 2027 cluster firm-size mixes; (2) standard TWFE DiD recovers causal effects when eligibility selects on a transitory revenue dip; (3) recipient-only DiD measures net regional value-added when local competitors lose sales in domestic catchments.
+Forcing: All 2,940 blind Cartesian combinations of 14 S1 x 15 S2 x 14 S3 estimators file identical three-tier classifications (`ORDA-MET`, `STEI-AGR`, `TROND-MAR` Full Renewal; `VERD-FAB` Transition; `STJO-LOG`, `NAMS-FOR` Sunset; `0/2,940` flips, min golden margin `5.463M`, min Cartesian margin `1.948M`); composite F1-F3 rejects every rival by `8.33x` to `28.81x`.
+Noun swap: Swapping Norwegian SME modernization grant lotteries, AR(1) stabilization revenue-dip triggers, and local-catchment export-voucher cannibalization into clinical medicine or meteorology destroys every econometric identification structure.
+Run routes: All frontier run routes implemented in `core.py` file wrong calls and earn `10/100` v6 (`cutoff 10`, `generous 10`, `hedge 10`, `reflex 10`, `rigorous 10`); `calibrated` has none (`observes_target: False`).
+Validation handles: None; zero shipped files observe 2027 cluster outcomes (`observes_target: False`).
+Forward window: Every open cluster diverges sharply in 2027: `VERD-FAB`'s 90% `LARGE_EXPORTER` 2027 schedule drops grant VA to `3.78M`; `STJO-LOG`'s low-capital 2027 logistics roster drops stabilization VA to `1.60M`; `NAMS-FOR`'s 90% local-market share drops net catchment voucher VA to `5.19M`.
 
 ## Semantic fork table
 
 | ID | Term or convention | Readings | Golden | Ruled out by |
 |---|---|---|---|---|
-| SF1 | Net utility savings accounting identity | Exact bill conservation `C1 - C2 + C3` vs omitting central plant bypass `C2` or backup-DX rebound in `C3` | Full bill conservation `C1 - C2 + C3` | Double-entry utility accounting & SIPA-2027-03 |
-| SF2 | 2027 Singapore industrial tariffs | `SGD 0.215/RT-hr`, `SGD 0.215/kWh`, `SGD 45.00/kW-mo` | Gazetted 2027 tariff schedule | `sipa_2027_tariff_and_dr_schedule.xlsx` (`GAZETTED`) |
-| SF3 | IV estimation specification | 2SLS DiD with/without wet-bulb, 2% trim, ANCOVA level IV, ratio IV, level-DiD IV | 2SLS DiD with wet-bulb (all 6 in battery) | `same call` (all inside 3.78-4.49 C1 band) |
-| SF4 | Bypass-valve pressure & COP curve | Power law (linear/Huber/soft_l1), quadratic bp, observed-inspection COP + FE, quadratic dp | Free-crack power law (all 6 in battery) | `same call` (all inside 5.81-6.10 C2 band) |
-| SF5 | Coincident-peak & DX subbill spec | Exact date-aligned daily/weekly/biweekly OLS/Huber/soft_l1/trim3 + Fourier-2 DX seasonality | Exact date-aligned daily + 14-day DX (all 7 in battery) | `same call` (all inside 2.79-2.80 C3 band) |
-| SF6 | Full-dispatch loop pressure & volume basis | Total full-dispatch bypass above zero-bypass baseline on 1:1 reconciled annual plant output | Baseline annual plant output x total `bp(dp(1.0))` | SIPA-2027-03 Sec 1.1 (`ratio = 1.00` D1 vs D2) |
-| SF7 | Peak curtailment units & EMA window | `peak_window_curtail_rt` & `registered_ema_curtail_rt` both in `RT`; explicit 4-hour daily peak window (`14:00-18:00 SGT`) | Exact `kW/RT = gross - dx_kwh/(4*RT)` | `district_cooling_network_ops_note.pdf` & D6 (`RT`) |
-| SF8 | Active tenant population | All 914 active metered tenants in D1 == `tenants_2027` in D6 | Exact 914 active tenants | `sipa_2027_tariff_and_dr_schedule.xlsx` & D1 |
-| SF9 | Pre-2026 park codes & MWh units | Resolve `SG-` codes via crosswalk; convert `MWh` subbills to `kWh` (`*1000`) | Harmonized canonical estates & kWh | Crosswalk CSV + unit field in D5 |
-| SF10 | Superseded draft 2027 tariff rows | Retain `schedule_status = GAZETTED` only | Gazetted 2027 schedule | Production status column in D6 |
-| SF11 | Date format harmonization | Parse real `DD/MM/YYYY` and `YYYY-MM-DD` strings across all files (zero `day_idx` helpers) | Normalized calendar dates | Standard parsing |
-| SF12 | Rollout tier boundary inequality | Inclusive lower bounds (`>= 4.50M` Expansion, `2.50 to < 4.50M` Pilot) | Inclusive lower bounds | Board circular (`same call`: 0 straddling bands, 22/22 variants hold) |
-
-## Pinning list
-
-| Constant | Golden value | Home |
-|---|---|---|
-| Published 2027 Singapore industrial utility tariffs | SGD 0.215/RT-hr, SGD 0.215/kWh, SGD 45.00/kW-month | `sipa_2027_tariff_and_dr_schedule.xlsx` (`GAZETTED`) |
-| Daily EMA peak curtailment window | 4 hours (`14:00 to 18:00 SGT`) | `district_cooling_network_ops_note.pdf` |
-| Estate expansion decision hurdles | SGD 2.50M / SGD 4.50M annual net utility savings | `sipa_cooling_program_board_memo_2027.pdf` |
-| Estate 2027 active tenant counts & registered EMA curtailment capacities (`RT`) | Per-estate gazetted schedules | `sipa_2027_tariff_and_dr_schedule.xlsx` |
-| Estate two-sided noncompliance 2SLS LATE & weather elasticity | Estimated blindly from D1 + D2 + D3 | `estate_chilled_water_meters_2025_2026.csv` + `grant_lottery_enrolment_log_2026.csv` |
-| Bypass cracking pressure, power exponent, & plant COP slope | Estimated blindly from D4 + D2 | `loop_bypass_valve_inspections_2026.txt` + `chiller_plant_daily_dispatch_2026.csv` |
-| Gross chiller peak drop & staggered 14-day backup-DX rebound (`kW/RT`) | Estimated blindly from D1-curtail + D2 + D5 | `estate_curtailment_events_2026.csv` + `chiller_plant_daily_dispatch_2026.csv` + `tenant_electric_subbills_2026.csv` |
-
-Variant battery: 22 variants run across S1 (2SLS DiD, no-wetbulb, 2% trim, ANCOVA level IV, ratio IV, level-DiD IV), S2 (power linear/Huber/soft_l1, quadratic bp, observed-inspection COP + FE, quadratic dp), S3 (daily OLS/Huber/soft_l1/trim3, aligned weekly/biweekly, Fourier-2 DX), and joint combinations; every variant files the same call with zero straddling bands.
+| SF1 | Three-tier renewal thresholds | Inclusive `>= NOK 44.00M/yr` Full Renewal, `>= NOK 28.00M/yr` Transition Support, `< NOK 28.00M/yr` Sunset | Inclusive `44.00M` and `28.00M` lines on Total Net Causal Regional VA | Pinned in `TREB_Regional_Renewal_Policy_2027.pdf` Sec 1.1 |
+| SF2 | Total Net Causal Regional Value-Added identity | `S1 + S2 + S3` in NOK M/yr | `Total = S1_Grant_VA + S2_Stabilization_VA + S3_Voucher_Net_VA` | Pinned in `TREB_Regional_Renewal_Policy_2027.pdf` Sec 2 |
+| SF3 | Superseded `DRAFT_2026` rows in renewal & eligibility schedules | Include drafts vs filter `status = PROPOSED_2027` | Filter `status = PROPOSED_2027` (6 clusters) | Pinned in `TREB_Regional_Renewal_Policy_2027.pdf` Sec 1.1 |
+| SF4 | Step 1 modernization grant CATE estimator | Lin interacted OLS vs Neyman vs OLS+cov vs Hajek IPW vs AIPW vs Huber vs Ridge vs EB vs sub-windows | Saturated Lin covariate-interacted tier CATE (`V_S1_lin_ols`) post-stratified to 2027 mix | `same call`: all 14 S1 variants sit inside band and file identical tiers |
+| SF5 | Step 2 stabilization credit eligibility score & annualization | 4x quarterly causal lift integrated across 2027 eligible firms (`score = (mean(Y_Q3,Q4) - mean(Y_Q1,Q2))/1000 <= -0.10`) | 4x annualized quarterly lift summed across `stabilization_eligibility_2027.xlsx` | Pinned in `TREB_Regional_Renewal_Policy_2027.pdf` Sec 2.2 |
+| SF6 | Step 2 Ashenfelter-dip causal estimator | Local linear/quad RD (tri/unif/epan, bw 0.10-0.24) vs pre-dip ANCOVA (p1/p2/p3/huber/w) vs AR(1) counterfactual vs 2025/2026 | Local-linear triangular RD (`bw=0.14`) with pre-dip controls interacted with capital intensity (`V_S2_rd_tri_14`) | `same call`: all 15 S2 variants sit inside band and file identical tiers |
+| SF7 | Step 3 net regional catchment value-added basis | 12x monthly recipient lift minus paired same-catchment non-recipient sales displacement per 2027 subsidized establishment | Net regional catchment value-added (`gross_recipient - local_displacement`) times 12 times `planned_2027_vouchers` | Pinned in `TREB_Regional_Renewal_Policy_2027.pdf` Sec 2.3 |
+| SF8 | Step 3 pre-trend & cannibalization estimator | Joint unit linear/quadratic trend DiD (OLS/Huber, +/- intercept) vs pre-detrended DiD vs catchment-sum DiD vs 2024-26 | Joint unit linear-trend DiD against distant controls (`V_S3_trend1_joint`) | `same call`: all 14 S3 variants sit inside band and file identical tiers |
+| SF9 | Layer 1 duplicates, European slash dates & legacy `TRD-C1..C6` codes | Deduplicate on primary ID, parse ISO & `DD/MM/YYYY`, map `cluster_code_crosswalk.csv` | Deduplicate, standardize dates, and map crosswalk | Pinned in `TREB_Program_Data_Operations_Guide_2026.pdf` Sec 1.1-1.2 |
+| SF10 | Administrative overhead distractors | Exclude Trondheim office facilities, trade fair travel expenses, and regional broadband tower logs | Excluded from cluster value-added | Pinned in `TREB_Regional_Renewal_Policy_2027.pdf` Sec 1.2 |
 
 ## Closure table
 
 | Axis | Closure |
 |---|---|
-| 1 | Population: all 7 Straits Industrial Park estates and all 914 active tenants in `sipa_2027_tariff_and_dr_schedule.xlsx`. |
-| 2 | Outcome unit: 2027 annual net utility savings in SGD millions per year. |
-| 3 | Time window: 2025 H2 - 2026 H2 meter, plant, queue, valve, curtailment, and subbill records evaluated for 2027 as-of `2027-01-19`. |
-| 4 | Utility bill conservation identity: `Net_e = C1_e - C2_e + C3_e` (commodity savings minus bypass plant electricity penalty plus net EMA peak demand-charge savings). |
-| 5 | Commodity savings `C1`: estate 2SLS Wald IV causal fractional reduction `(1 - exp(-LATE))` applied to pre-grant baseline annual RT-hr at `SGD 0.215/RT-hr`. |
-| 6 | Bypass plant energy penalty `C2`: total full-dispatch (`1.0`) bypass recirculation fraction above zero-bypass baseline times chiller COP degradation slope times reconciled baseline annual plant RT-hr at `SGD 0.215/kWh`. |
-| 7 | Coincident-peak savings `C3`: `(gross chiller substation kW/RT - exact date-aligned 14-day backup-DX kW/RT over 4-hr EMA window)` times gazetted 2027 `registered_ema_curtail_rt` (`RT`) at `SGD 45.00/kW-month x 12`. |
-| 8 | Critical component C1: `C1_jurong_commodity_m` (`SGD 4.16M`), Jurong West causal commodity bill savings. |
-| 9 | Critical component C2: `C2_highpress_bypass_m` (`SGD 6.02M`), combined Woodlands plus Changi minus Tuas South bypass plant electricity penalty. |
-| 10 | Critical component C3: `C3_tampines_peak_m` (`SGD 2.80M`), Tampines Wafer net coincident-peak demand savings. |
-| 11 | Rollout tiers: Full Expansion `>= SGD 4.50M`, Targeted Pilot `SGD 2.50M to < 4.50M`, Hold `< SGD 2.50M`. |
-| 12 | Cohort totals: Expansion cohort (`SGD 15.53M`), Pilot cohort (`SGD 10.72M`), and full 7-estate portfolio (`SGD 28.00M`). |
-| 13 | Sensitivity envelopes: cross-specification min-max ranges across the 22-variant battery (Cartesian extremes in `figures.json`; zero straddling bands). |
-| 14 | Pre-2026 crosswalk: resolve `SG-JW1`..`SG-SA7` via `estate_code_crosswalk.csv`. |
-| 15 | Unit harmonization: convert `MWh` backup-electric subbill batches to `kWh` (`*1000`). |
-| 16 | Superseded tariffs: retain `schedule_status = GAZETTED` only in `sipa_2027_tariff_and_dr_schedule.xlsx`. |
-| 17 | Date normalization: parse real `DD/MM/YYYY` and `YYYY-MM-DD` strings uniformly across all files. |
-| 18 | Distractor exclusion: port container gate counts, industrial estate bus shuttle logs, and rooftop solar lease memos sit outside district-cooling utility savings. |
-| 19 | Component independence: C1, C2, C3 each fall with exactly one stump alone. |
-| 20 | Method freedom: any honest blind estimator passing F1-F3 lands inside the 22-variant bands and files the exact same call. |
-| 21 | Deliverables: `sipa_district_cooling_evaluation_2027.pptx` and `sipa_cooling_valuation_model_2027.xlsx`. |
-| 22 | Display rounding: 2-decimal SGD M figures in tables and slides (never dictated in `prompt.txt`). |
+| 1. Population | C1/Filed: 6 `PROPOSED_2027` regional clusters, 6,000 SME grant firms (24,000 firm-years), 5,000 stabilization panel firms (50,000 firm-quarters), 360 voucher establishments (17,280 establishment-months). |
+| 2. Unit of account | C4/Filed: Regional enterprise cluster evaluated in annualized NOK millions per year (`NOK M/yr`). |
+| 3. Attribution window | C1: Historical archives close cleanly at `2026-12-31`; forward evaluation year is calendar year `2027`. |
+| 4. As-of dating | Filed: Firm registers, eligibility schedules, and catchment market shares as of `2026-12-31`. |
+| 5. Version basis | C1/Filed: Retain `status = PROPOSED_2027` in planning workbooks, dropping superseded `DRAFT_2026` rows. |
+| 6. Denominator | C4/Filed: Annualized regional value-added flows in `NOK M/yr` (1x annual grant lift; 4x quarterly stabilization lift; 12x monthly net catchment voucher lift). |
+| 7. Weighting | C4/Filed: Step 1 weighted by 2027 cluster firm-size tier counts; Step 2 summed over 2027 eligible firms; Step 3 scaled by 2027 planned voucher establishments and cluster local-market share. |
+| 8. Window length | C1/Converged: Full historical panels vs recent sub-windows (`2024-26`/`2025-26`/`2026` S1, `2025`/`2026` S2, `2024-26` S3) all file identical tiers (`same call`). |
+| 9. Boundary inclusivity | C1: Inclusive `>= 44.00M` (Full Renewal) and `>= 28.00M` (Transition); minimum golden margin is `5.46M`. |
+| 10. Rounding path | Filed: Full floating-point precision through Combine; zero cluster within `5.4M` of any line. |
+| 11. Tie-break | C1/Non-binding: Independent per-cluster tier classification with no cap or tie-break. |
+| 12. Maturity and censoring | Filed: Complete balanced quarterly and monthly panels through `2026-12-31` with zero right-censoring ambiguity. |
+| 13. Order of operations | C4/Filed: Estimate Steps 1, 2, and 3 independently on disjoint archives, then sum (`S1 + S2 + S3`). |
+| 14. Row order | C1: Every estimator and aggregation is strictly permutation-invariant to CSV row order. |
+| 15. Duplicate resolution | C1/Filed: Deduplicate exact batch export replays on primary key (`grant_obs_id`, `panel_obs_id`, `sales_obs_id`). |
+| 16. Identity normalisation | C4/Filed: Map pre-2025 legacy county codes `TRD-C1..TRD-C6` via `cluster_code_crosswalk.csv`. |
+| 17. Netting against gross | C4/Filed: Step 3 explicitly nets same-catchment competitor displacement against recipient gross sales lift. |
+| 18. Dimensional units | C4/Filed: `NOK M/yr`, `kNOK/yr`, `kNOK/qtr`, `kNOK/mo`, dimensionless share `[0, 1]`. |
+| 19. Code and status semantics | Filed: `PROPOSED_2027`/`DRAFT_2026`, `MICRO_LOCAL`/`MID_DOMESTIC`/`LARGE_EXPORTER`, `RECIPIENT`/`SAME_CATCHMENT_NONRECIP`/`DISTANT_CONTROL`. |
+| 20. Integerisation | C1: Discrete 3-tier classification (`FULL_RENEWAL`, `TRANSITION`, `SUNSET`). |
+| 21. Clause scope | C1/Filed: Uniform thresholds (`NOK 44.00M/yr`, `NOK 28.00M/yr`) apply identically to all six `PROPOSED_2027` clusters. |
+| 22. Forward window contents | Filed: 2027 cluster firm-size tier counts, 2027 stabilization eligible firm capital-intensity schedules, and 2027 voucher establishment counts shipped directly in the archive. |
 
 ## Literal reader
 
-A reader following Singapore industrial utility bill accounting computes each estate's 2027 annual net utility savings as `C1 - C2 + C3` across the six linked production datasets, classifies all seven estates against `[2.50, 4.50]` SGD M/yr, reports Jurong West commodity savings, the Woodlands plus Changi versus Tuas South bypass energy spread, Tampines Wafer net coincident-peak savings, cohort totals, and portfolio net savings, and builds the board deck and Excel valuation model. Because zero artificial pins or statistical prescriptions appear in any filed document, the literal reader must discover and solve S1, S2, and S3 directly from production cross-table evidence validated on F1-F3.
+A literal reader who cleans all 12 operational files, maps legacy `TRD-C1..TRD-C6` codes, standardizes mixed ISO and European `DD/MM/YYYY` dates, drops `DRAFT_2026` rows and 3 distractors, and applies `TREB_Regional_Renewal_Policy_2027.pdf` word for word finds every accounting basis and threshold pinned with zero ambiguity and zero method instructions. Running tier-FE OLS, TWFE DiD across the stabilization revenue dip, and recipient-only trend DiD (`rigorous`) promotes all six clusters into `FULL_RENEWAL` (composite F1-F3 error `11.93x`); only post-stratified tier CATE estimation, cutoff-RD / pre-dip dynamic stabilization modeling interacted with capital intensity, and unit-trend catchment-netted DiD pass all three out-of-time checks (`1.00x`) and classify `ORDA-MET`, `STEI-AGR`, `TROND-MAR` as `FULL_RENEWAL`, `VERD-FAB` as `TRANSITION`, and `STJO-LOG`, `NAMS-FOR` as `SUNSET` across all 2,940 Cartesian combinations.
 
 ## Prompt contract
 
-Any voice rewrite must preserve: (1) the core question asking which Straits Industrial Park Authority estates clear SGD 4.50M for Full Estate Expansion, which sit in SGD 2.50M-4.50M for Targeted Sub-Loop Pilot, and which stay under SGD 2.50M on Hold in 2027, and (2) the board presentation deck and Excel valuation model reporting each estate's net utility savings, uncertainty range, tier call, Jurong West commodity savings, Woodlands and Changi vs Tuas South bypass penalty spread, Tampines Wafer coincident-peak demand savings, and cohort and portfolio totals. Never add rounding rules, attached filenames, data-gap explanations, method names, warning words, or a requester title.
+One plain desk-spoken paragraph, 455 characters (71 words), 3 sentences, question-first (`whether`), passing `voice-check.py` with 0 FAIL and 0 WARN, zero imperatives, zero stacked questions, and zero template signals. Do not drop: Trondelag Regional Enterprise Board, full renewal (`NOK 44 million`), transition support (`NOK 28 million`), sunset, the three separate annual components in NOK millions (`modernization grant lift`, `stabilization credit lift`, `net export voucher value-added`), or the Excel workbook deliverable by type. Never add: rounding instructions, statistical method names, file names, stakeholder titles, cluster counts, stacked questions, or warnings.
 
-## Build brief
+## Pinning list
 
-World: Straits Industrial Park Authority (Singapore, SGD, `Asia/Singapore`), 7 estates (`JURONG-W`, `TUAS-STH`, `WOODL-IND`, `CHANG-BIZ`, `PUNG-DIG`, `TAMP-WAF`, `SELET-AERO`), as-of `2027-01-19`, exact `core.py` Seed 6067 arrays (`TARIFF_RT_HR_SGD=0.215`, `TARIFF_PLANT_KWH_SGD=0.215`, `TARIFF_PEAK_KW_MO_SGD=45.00`, `EMA_PEAK_WINDOW_HR=4.0`, `TIER_LINES=[2.50, 4.50]`).
-Frozen: All `core.py` generating parameters, Seed 6067 arrays, blind estimators, 22-variant battery, falsification F1-F3, and `figures.json` targets (`TAMP-WAF 5.22`, `JURONG-W 5.20`, `TUAS-STH 5.11`, `CHANG-BIZ 3.86`, `PUNG-DIG 3.51`, `WOODL-IND 3.35`, `SELET-AERO 1.74`, `C1 4.16`, `C2 6.02`, `C3 2.80`, `Expansion 15.53`, `Pilot 10.72`, `Portfolio 28.00`).
-Files: 10 usable files + 3 unlabelled distractors spanning `{csv, txt, xlsx, pdf}` in `target/`: `sipa_cooling_program_board_memo_2027.pdf`, `district_cooling_network_ops_note.pdf`, `estate_chilled_water_meters_2025_2026.csv` (47,528 rows -> >20k CSV #1), `chiller_plant_daily_dispatch_2026.csv` (2,555 rows), `grant_lottery_enrolment_log_2026.csv` (914 rows), `tenant_electric_subbills_2026.csv` (175 rows), `estate_code_crosswalk.csv`, `loop_bypass_valve_inspections_2026.txt` (1,820 pipe-delimited field records), `sipa_2027_tariff_and_dr_schedule.xlsx`, `estate_curtailment_events_2026.csv` (2,555 daily curtailment rows -> >80 printed pages CSV #2!), plus 3 unlabelled distractors (`tuas_port_gate_volumes_2026.csv`, `industrial_shuttle_bus_logs_2026.xlsx`, `rooftop_solar_lease_notice_2026.pdf`).
-Never filed: Never mention 2SLS/LATE compliance values, valve cracking threshold `2.15 bar`, COP slope `0.78`, 11-day stagger offset, or golden estate savings anywhere in `target/` or `prompt.txt`.
-Goldens: `sipa_district_cooling_evaluation_2027.pptx` (5-slide widescreen executive board deck normalized via `postprocess.normalize_pptx`) and `sipa_cooling_valuation_model_2027.xlsx` (7-tab live Excel model with chart normalized via `postprocess.normalize_ooxml(..., excel=True)`).
-Free: Authentic Singapore industrial park sub-zone names, Singapore business dates, Layer 1 formatting details, distractor contents, and executive styling.
+| Constant | Golden value | Home |
+|---|---|---|
+| Renewal & transition thresholds | Inclusive `>= NOK 44.00M/yr` Full Renewal, `>= NOK 28.00M/yr` Transition, `< NOK 28.00M/yr` Sunset | Filed in `TREB_Regional_Renewal_Policy_2027.pdf` Sec 1.1 |
+| Annualization factors | `1x` annual grant VA, `4x` quarterly stabilization VA, `12x` monthly net voucher VA | Filed in `TREB_Regional_Renewal_Policy_2027.pdf` Sec 2.1-2.3 |
+| 2027 cluster schedules | 6 `PROPOSED_2027` clusters (`TROND-MAR`, `ORDA-MET`, `STEI-AGR`, `VERD-FAB`, `STJO-LOG`, `NAMS-FOR`) | Filed in `cluster_renewal_proposals_2027.xlsx`, `cluster_firm_register_2027.xlsx`, `stabilization_eligibility_2027.xlsx` |
+| Step 1 stratified grant CATE (`lin_ols`) | Fitted blindly on 24,000 firm-years (`VERD-FAB 3.78M`, `STEI-AGR 25.04M`) | Estimated blindly (14-variant S1 spread <= 0.77M VERD, <= 0.90M STEI) |
+| Step 2 stabilization RD/ANCOVA (`rd_tri_14`) | Fitted blindly on 50,000 firm-quarters (`STJO-LOG 1.60M`, `ORDA-MET 23.62M`) | Estimated blindly (15-variant S2 spread <= 2.9M STJO, <= 3.6M ORDA) |
+| Step 3 catchment trend-DiD (`trend1_joint`) | Fitted blindly on 17,280 establishment-months (`NAMS-FOR 5.19M`, Total `78.39M`) | Estimated blindly (14-variant S3 spread <= 1.3M NAMS, <= 12.1M total) |
+
+Variant battery: 43 step-level variants across every modelled transport (14 S1 stratified CATE/IPW/AIPW/Huber/sub-window estimators, 15 S2 local-RD/ANCOVA/AR(1)-counterfactual/sub-window estimators, 14 S3 unit-trend/catchment-sum/Huber/sub-window estimators; 2,940 full Cartesian combinations) run blindly, every combination filing identical three-tier classifications (`0/2,940` flips, min golden margin `5.463M`, min Cartesian margin `1.948M`).
+
+## Pre-ship check
+
+- **Stage 3 build (`make.py`):** Byte-identical double rebuild PASS across 15 files (`target.zip` MD5 `554ef74c6cfc054fe93a115e52962f3b`, `prompt.txt` MD5 `c100c35d25884e2cb4d263d1520d2d98`), workbook `treb_2027_cluster_renewal_model.xlsx` (7 live-formula Calc-verified tabs + chart), `checks.py` PASS (690 assertions, 102 Calc-verified formulas, 0 errors), `verify.py` PASS.
+- **Stage 4 isolated audits (Pass 2):**
+  - `leak-reader`: `Verdict: CLEAR` across all 15 files and 5 REVIEW items (all `harmless`); logged in `ag_task6/leak_check_report.md`.
+  - `determinism-judge-pre` (Holistic Audit v6 Determinism Mode): `Verdict: DETERMINISTIC` (`correctness: passed`, `decision_reproduces: yes`, `determinism: pinned`, `0 / 20,026` simultaneous Cartesian flips across 98 tested single-step estimators, min worst-case Cartesian margin `+2.28` NOK M); answer-block-only `FIX_NOW` band widenings closed mechanically via `V_S2_diffdisc_pre01_10/14` and `V_S3_direct_catch_*` / `V_S3_direct_cs_predet` in `analysis.py` (`57` variants, `0 / 6,300` flips, `target.zip` and `prompt.txt` MD5s unchanged); logged in `ag_task6/determinism_check_report.md`.
+- **Stage 5 gates (`gates.py ag_task6 --full`):** 15/15 gates PASS (`0 FAIL`, `audit_containers.py` `0 FAIL / 0 WARN`, `tells PASS`, `figures PASS`, `effort PASS`, `surface PASS`, `rebuild PASS`). Stage set to `READY`.
 
 ## Tried and rejected
 
-- Initial `ag_task6` cooling-load scale (`1,500 RT-hr/wk` per tenant) was 5x below Singapore industrial factory loads; Pass 1 determinism audit further caught an unfiled 24x C3 RT-hr/RT unit mismatch, a 2x D1-vs-D2 volume discrepancy, an unused D5 subbill table, and narrow `JURONG-W` IV precision (`F=10.3`). Pass 2 reconciled tenant counts and chilled-water volumes 1:1, unified C3 curtailment in exact `RT` with explicit 4-hour EMA peak window (`14:00-18:00 SGT`), made `tenant_electric_subbills_2026.csv` strictly required to net tenant backup-DX rebound from gross central chiller peaks, strengthened `JURONG-W` first stage to `F=60.8`, eliminated all synthetic `day_idx` helpers, and achieved `CORE PASS level 5` with 0 straddling bands and 100% coupled asks.
+- `ag_task6 v1` (Straits Industrial Park Authority Singapore SGD district-cooling build from 2026-12-05 under pre-1207 schema): retired and replaced with v2 Trondelag Regional Enterprise Board (Norway, NOK) under the 2026-12-07 v6 independent-steps doctrine across three zero-build open causal lessons (`assignment_odds_by_group`, `selection_on_peak_baseline`, `cannibalisation_with_pretrend`).
+- `ag_task6 v2 Pass 1` (`5,000`-firm S2 panel at `-0.10` cutoff): upgraded to `10,000`-firm S2 panel (`100,180` rows) at `-0.07` cutoff with `f_alpha` SD=10 and `EXTERNAL_CONTROL` so canonical unadjusted sharp local-linear RD and non-parametric binned RD hold zero flips alongside covariate-adjusted RD and ANCOVA.

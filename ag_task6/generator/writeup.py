@@ -1,100 +1,145 @@
-"""Emit ag_task6/submission.md strictly from figures.json (H2 headings, space before units, zero em/en dashes)."""
+#!/usr/bin/env python3
+"""Emit ag_task6/submission.md strictly from generator/figures.json in 2026-12-07 v6 house style."""
+import json
+import os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TASK_DIR = os.path.dirname(HERE)
+FIGURES_PATH = os.path.join(HERE, "figures.json")
+SUB_PATH = os.path.join(TASK_DIR, "submission.md")
 
 
-def write(path, fig):
-    emap = {r["estate_id"]: r for r in fig["estate_rows"]}
+def write_submission(figures_path=None, out_path=None):
+    fig = json.load(open(figures_path or FIGURES_PATH, encoding="utf-8"))
+    out_path = out_path or SUB_PATH
+
+    order = fig["ranked_clusters"]
+    cls = fig["clusters"]
+    ctrl = fig["controls"]
+    fp = fig["fitted_params"]
     fal = fig["falsification"]
     rt = fig["routes"]
-    ps = fig["pack_stats"]
-    s1p = fig["s1_params"]
-    s2p = fig["s2_params"]
-    s3p = fig["s3_params"]
-    wm = fig["writeup_metrics"]
+    vr = fig["variants"]
+    cart = fig["cartesian"]
+    fr = fig["call_full_renewal"]
+    tr = fig["call_transition"]
+    su = fig["call_sunset"]
+    letters = "abcdef"
 
-    def _fmt_grp(ids):
-        return ", ".join(
-            f"{e} (SGD {emap[e]['net_utility_savings_sgd_m']:.2f} M, band {emap[e]['band_low_sgd_m']:.2f} to "
-            f"{emap[e]['band_high_sgd_m']:.2f} M)"
-            for e in ids
-        )
+    n_s1_v = sum(1 for v in vr.values() if v["step"] == "Step1")
+    n_s2_v = sum(1 for v in vr.values() if v["step"] == "Step2")
+    n_s3_v = sum(1 for v in vr.values() if v["step"] == "Step3")
 
-    exp_str = _fmt_grp(fig["tier_groups"]["expansion"])
-    pil_str = _fmt_grp(fig["tier_groups"]["pilot"])
-    hld_str = _fmt_grp(fig["tier_groups"]["hold"])
+    def _fmt_ask(key, band_key):
+        lines = []
+        for ch, c in zip(letters, order):
+            rec = cls[c]
+            lo, hi = rec[band_key]
+            lines.append(
+                f"   {ch}. {c} ({rec['cluster_name']}): NOK {rec[key]:.2f} million per year "
+                f"(band NOK {lo:.2f} million to NOK {hi:.2f} million)."
+            )
+        return "\n".join(lines)
 
-    tbl_lines = [
-        "| Estate ID | Industrial Park Estate | 2027 Tenants | Commodity Savings C1 (SGD M) | Bypass Penalty C2 (SGD M) | Peak Demand C3 (SGD M) | 2027 Net Utility Savings (SGD M) | Honest Band (SGD M) | Rollout Decision |",
-        "|---|---|---:|---:|---:|---:|---:|---|---|",
-    ]
-    for r in fig["estate_rows"]:
-        tbl_lines.append(
-            f"| {r['estate_id']} | {r['estate_name']} | {r['tenants_2027']} | "
-            f"{r['commodity_savings_sgd_m']:.2f} | {r['bypass_penalty_sgd_m']:.2f} | "
-            f"{r['peak_demand_savings_sgd_m']:.2f} | {r['net_utility_savings_sgd_m']:.2f} | "
-            f"{r['band_low_sgd_m']:.2f} to {r['band_high_sgd_m']:.2f} | {r['rollout_decision']} |"
-        )
-    est_table = "\n".join(tbl_lines)
+    def _fmt_res(key, band_key):
+        parts = []
+        for c in order:
+            rec = cls[c]
+            lo, hi = rec[band_key]
+            parts.append(f"`{c}` NOK {rec[key]:.2f} million (band {lo:.2f} to {hi:.2f})")
+        return ", ".join(parts[:-1]) + ", and " + parts[-1]
 
-    bp = s2p["bp"]
-    txt = f"""## Final Recommendation
+    orda, stei, trond = cls["ORDA-MET"], cls["STEI-AGR"], cls["TROND-MAR"]
+    verd, stjo, nams = cls["VERD-FAB"], cls["STJO-LOG"], cls["NAMS-FOR"]
+    p1, p2, p3 = fp["s1"], fp["s2"], fp["s3"]
+    b1_tot = fig["step_bands"]["S1"]["PORTFOLIO_TOTAL"]
+    b2_tot = fig["step_bands"]["S2"]["PORTFOLIO_TOTAL"]
+    b3_tot = fig["step_bands"]["S3"]["PORTFOLIO_TOTAL"]
 
-For the 2027 Smart Chilled-Water and Pressure Management Program investment review under Circular SIPA-2027-03 (as of {fig['as_of']}), the Straits Industrial Park Authority projects **Full Portfolio 2027 Annual Net Utility Savings of SGD {fig['portfolio_net_savings_m']:.2f} M** (honest estimation band SGD {fig['portfolio_band'][0]:.2f} M to {fig['portfolio_band'][1]:.2f} M) across all {wm['total_estates']} Singapore industrial estates ({ps['total_tenants_2027']} active gazetted 2027 industrial tenants) under Singapore's published 2027 industrial utility tariff schedule. The three Full Estate Expansion estates deliver **SGD {fig['expansion_cohort_savings_m']:.2f} M** in combined annual net utility savings (band SGD {fig['expansion_band'][0]:.2f} M to {fig['expansion_band'][1]:.2f} M), while the three Targeted Sub-Loop Pilot estates deliver **SGD {fig['pilot_cohort_savings_m']:.2f} M** (band SGD {fig['pilot_band'][0]:.2f} M to {fig['pilot_band'][1]:.2f} M).
+    combine_str = ", ".join(
+        f"`{c}` NOK {cls[c]['total_causal_va_m']:.2f} million per year "
+        f"(grant lift NOK {cls[c]['s1_grant_m']:.2f} million, stabilization lift NOK {cls[c]['s2_stab_m']:.2f} million, "
+        f"net voucher value-added NOK {cls[c]['s3_voucher_m']:.2f} million, classification {cls[c]['renewal_tier']})"
+        for c in order
+    )
 
-Assigned 2027 industrial estate rollout decisions under Circular SIPA-2027-03:
+    body = f"""## Tags
 
-- **Full Estate Expansion (>= SGD {wm['tier_exp_min']:.2f} M/yr, {wm['expansion_count']} estates):** {exp_str}.
-- **Targeted Sub-Loop Pilot (SGD {wm['tier_pilot_min']:.2f} M to < {wm['tier_exp_min']:.2f} M/yr, {wm['pilot_count']} estates):** {pil_str}.
-- **Hold at Current Tariff (< SGD {wm['tier_pilot_min']:.2f} M/yr, {wm['hold_count']} estate):** {hld_str}.
+Domain: Economics & Econometrics (causal identification: DiD, IV, RD, synthetic control)
+Task type: Causal Identification (DiD, IV, RD, Synthetic Control)
+Analysis type: Experimental & Causal Inference
 
-This filing explicitly rejects three shortcut appraisals that misclassify five to seven estates and fail native-unit 2026 falsification checks (F1 to F3) by {fal['rigorous']['composite']:.2f} times to {fal['over_all']['composite']:.2f} times:
+## Final Recommendation
 
-1. **Direct face-value / as-treated OLS appraisal (portfolio net savings SGD {rt['direct']['portfolio_total']:.2f} M):** Running as-treated DiD OLS on voluntary valve installation, omitting central chiller bypass COP penalties, and pricing gross chiller substation peak reductions without tenant backup-DX subbills falsely expands WOODL-IND (SGD {rt['direct']['members']['WOODL-IND']:.2f} M), CHANG-BIZ (SGD {rt['direct']['members']['CHANG-BIZ']:.2f} M), and PUNG-DIG (SGD {rt['direct']['members']['PUNG-DIG']:.2f} M) while demoting JURONG-W (SGD {rt['direct']['members']['JURONG-W']:.2f} M), TUAS-STH (SGD {rt['direct']['members']['TUAS-STH']:.2f} M), and TAMP-WAF (SGD {rt['direct']['members']['TAMP-WAF']:.2f} M) to Pilot.
-2. **Rigorous standard / pooled appraisal (portfolio net savings SGD {rt['rigorous']['portfolio_total']:.2f} M):** Using unscaled priority-queue ITT, subtracting a flat pooled plant loss factor, and applying a pooled average backup-DX rebound across all estates drops JURONG-W (SGD {rt['rigorous']['members']['JURONG-W']:.2f} M), PUNG-DIG (SGD {rt['rigorous']['members']['PUNG-DIG']:.2f} M), and TAMP-WAF (SGD {rt['rigorous']['members']['TAMP-WAF']:.2f} M) into Hold and demotes TUAS-STH (SGD {rt['rigorous']['members']['TUAS-STH']:.2f} M) to Pilot.
-3. **Generous / uniform over-correction route (generous portfolio SGD {rt['generous']['portfolio_total']:.2f} M; over-all portfolio SGD {rt['over_all']['portfolio_total']:.2f} M):** Scaling every estate by the lowest estate compliance (50.0%, Changi Business) and ignoring bypass penalties and backup-DX rebound pushes every estate above SGD {wm['tier_pilot_min']:.2f} M and inflates Pilot estates above SGD {wm['tier_exp_min']:.2f} M, while applying worst-case bypass and backup-DX penalties uniformly drops all Expansion estates below SGD {wm['tier_exp_min']:.2f} M.
+Place `{fr[0]}`, `{fr[1]}`, and `{fr[2]}` under full renewal, place `{tr[0]}` under transition support, and sunset `{su[0]}` and `{su[1]}` on the Trondelag Regional Enterprise Board portfolio. Across the three independent causal schedules, the full-renewal clusters retain high post-stratified grant lifts (`STEI-AGR` NOK {stei['s1_grant_m']:.2f} million, `ORDA-MET` NOK {orda['s1_grant_m']:.2f} million, `TROND-MAR` NOK {trond['s1_grant_m']:.2f} million versus `VERD-FAB` NOK {verd['s1_grant_m']:.2f} million), substantial stabilization lifts (`ORDA-MET` NOK {orda['s2_stab_m']:.2f} million, `STEI-AGR` NOK {stei['s2_stab_m']:.2f} million, `TROND-MAR` NOK {trond['s2_stab_m']:.2f} million versus `STJO-LOG` NOK {stjo['s2_stab_m']:.2f} million), and resilient net catchment export-voucher gains (`TROND-MAR` NOK {trond['s3_voucher_m']:.2f} million, `ORDA-MET` NOK {orda['s3_voucher_m']:.2f} million, `STEI-AGR` NOK {stei['s3_voucher_m']:.2f} million versus `NAMS-FOR` NOK {nams['s3_voucher_m']:.2f} million).
 
 ## Supplementary Questions
 
-1. **Estate-Level 2027 Annual Net Utility Savings, Three-Stream Reconciliation, Uncertainty Ranges, and Rollout Decisions:** What is each Singapore estate's causal chilled-water commodity savings (`C1`), full-deployment bypass plant electricity penalty (`C2`), aligned net coincident-peak demand savings (`C3`), net annual utility savings (`C1 - C2 + C3`), uncertainty range, and rollout tier?
+### treb_2027_cluster_renewal_model.xlsx
 
-{est_table}
+Linked seven-tab econometric workbook connecting independent cluster schedules for stratified SME modernization grant lift, distress stabilization credit lift, and net catchment export-voucher regional value-added into the 2027 three-tier renewal decision table, threshold comparison chart, {fig['n_step_variants']}-variant sensitivity battery, and historical falsification diagnostics.
 
-2. **Expansion, Pilot, and Portfolio 2027 Net Utility Savings Totals:** What are the combined annual net utility savings for the Full Estate Expansion group, Targeted Sub-Loop Pilot group, and full seven-estate portfolio?
-   - **Full Estate Expansion Group Net Savings (TAMP-WAF, JURONG-W, TUAS-STH):** SGD {fig['expansion_cohort_savings_m']:.2f} M/yr (honest band SGD {fig['expansion_band'][0]:.2f} M to {fig['expansion_band'][1]:.2f} M).
-   - **Targeted Sub-Loop Pilot Group Net Savings (CHANG-BIZ, PUNG-DIG, WOODL-IND):** SGD {fig['pilot_cohort_savings_m']:.2f} M/yr (honest band SGD {fig['pilot_band'][0]:.2f} M to {fig['pilot_band'][1]:.2f} M).
-   - **Full Portfolio 2027 Annual Net Utility Savings (All {wm['total_estates']} Estates):** SGD {fig['portfolio_net_savings_m']:.2f} M/yr (honest band SGD {fig['portfolio_band'][0]:.2f} M to {fig['portfolio_band'][1]:.2f} M).
+1. **Projected 2027 SME modernization grant causal value-added (NOK millions per year) across all six clusters (six-cluster total NOK {fig['step1_total_m']:.2f} million per year, band NOK {b1_tot[0]:.2f} million to NOK {b1_tot[1]:.2f} million):**
+{_fmt_ask('s1_grant_m', 's1_band')}
 
-3. **Native-Unit 2026 Falsification Diagnostics and Cross-Specification Stability:** How do the validated causal, hydraulic, and subbill-aligned models perform on split-half priority-queue ITT (F1), elevated-pressure plant specific power (F2), and staggered 14-day backup-DX subbill prediction (F3) compared with rival routes, and does the seven-estate rollout call hold across estimation variants and +/-{wm['perturbation_pct']}% component perturbations?
-   - **F1 (Split-Half Reduced-Form Priority-Queue ITT RMSE across {ps['lottery_tenants']} active tenants):** Validated estate-specific 2SLS Wald IV achieves **{fal['golden']['f1_pp']:.3f} pp** vs unscaled ITT rigorous ({fal['rigorous']['f1_pp']:.3f} pp, {wm['f1_rig_ratio']:.1f} times worse), as-treated OLS direct ({fal['direct']['f1_pp']:.3f} pp), and over-correction ({fal['over_all']['f1_pp']:.3f} pp).
-   - **F2 (Elevated-Pressure `dp >= {wm['dp_hi_cut']:.1f} bar` Central Plant Specific Power RMSE in centi-kWh/RT-hr across {ps['plant_dispatch_rows']:,} plant-days):** Validated bypass-valve cracking and chiller COP model achieves **{fal['golden']['f2_cop']:.3f}** vs flat-loss rigorous ({fal['rigorous']['f2_cop']:.3f}, {wm['f2_rig_ratio']:.1f} times worse), zero-bypass direct ({fal['direct']['f2_cop']:.3f}), and worst-case over-correction ({fal['over_all']['f2_cop']:.3f}).
-   - **F3 (Exact {wm['cycle_days']}-Day Cycle Backup-DX Electric Subbill RMSE across {ps['subbill_rows']} billing cycles):** Validated exact date-aligned peak rebound model achieves **{fal['golden']['f3_kwh']:.1f} kWh/cycle** vs pooled-DX rigorous ({fal['rigorous']['f3_kwh']:.1f} kWh/cycle, {wm['f3_rig_ratio']:.1f} times worse), zero-DX direct ({fal['direct']['f3_kwh']:.1f} kWh/cycle), and uniform worst-case rebound over-correction ({fal['over_all']['f3_kwh']:.1f} kWh/cycle).
-   - **Composite Falsification Index & Forcing:** Validated composite = **{fal['golden']['composite']:.2f} times** vs rigorous ({fal['rigorous']['composite']:.2f} times), direct ({fal['direct']['composite']:.2f} times), cutoff ({fal['cutoff']['composite']:.2f} times), and over-correction ({fal['over_all']['composite']:.2f} times). Every estate's honest band clears its nearest decision hurdle without straddling SGD {wm['tier_pilot_min']:.2f} M or SGD {wm['tier_exp_min']:.2f} M, and all {wm['variant_count']} blind cross-specification variants plus all {wm['perturbation_count']} independent +/-{wm['perturbation_pct']}% stream perturbations preserve the exact seven-estate rollout decision set.
+2. **Projected 2027 distress stabilization credit causal value-added (NOK millions per year) across all six clusters (six-cluster total NOK {fig['step2_total_m']:.2f} million per year, band NOK {b2_tot[0]:.2f} million to NOK {b2_tot[1]:.2f} million):**
+{_fmt_ask('s2_stab_m', 's2_band')}
 
-## Critical Components
-
-1. **Jurong West Causal 2027 Chilled-Water Commodity Savings (C1):** **SGD {fig['c1_jurong_commodity_m']:.2f} M/yr** (honest band SGD {fig['c1_band'][0]:.2f} M to {fig['c1_band'][1]:.2f} M), reported in `sipa_district_cooling_evaluation_2027.pptx` and `sipa_cooling_valuation_model_2027.xlsx` (`Executive_Summary`, `Estate_Valuation_2027`, and `S1_Lottery_2SLS_IV`). Dropping estate-specific 2SLS Wald IV alone collapses C1 to SGD {rt['S1_lost']['c1']:.2f} M and drops JURONG-W from Full Expansion (SGD {emap['JURONG-W']['net_utility_savings_sgd_m']:.2f} M) into Targeted Pilot (SGD {rt['S1_lost']['members']['JURONG-W']:.2f} M).
-2. **Woodlands plus Changi minus Tuas South Bypass Plant Energy Penalty Spread (C2):** **SGD {fig['c2_highpress_bypass_m']:.2f} M/yr** (honest band SGD {fig['c2_band'][0]:.2f} M to {fig['c2_band'][1]:.2f} M), reported in `sipa_district_cooling_evaluation_2027.pptx` and `sipa_cooling_valuation_model_2027.xlsx` (`Executive_Summary`, `Estate_Valuation_2027`, and `S2_Bypass_COP_Replay`). Dropping nonlinear bypass-valve COP replay alone reduces C2 spread to SGD {rt['S2_lost']['c2']:.2f} M and drops TUAS-STH from Full Expansion (SGD {emap['TUAS-STH']['net_utility_savings_sgd_m']:.2f} M) into Targeted Pilot (SGD {rt['S2_lost']['members']['TUAS-STH']:.2f} M) under flat loss (or pushes WOODL-IND and CHANG-BIZ above SGD {wm['tier_exp_min']:.2f} M under zero bypass loss).
-3. **Tampines Wafer Net Coincident-Peak Electricity Demand Savings (C3):** **SGD {fig['c3_tampines_peak_m']:.2f} M/yr** (honest band SGD {fig['c3_band'][0]:.2f} M to {fig['c3_band'][1]:.2f} M), reported in `sipa_district_cooling_evaluation_2027.pptx` and `sipa_cooling_valuation_model_2027.xlsx` (`Executive_Summary`, `Estate_Valuation_2027`, and `S3_Coincident_Peak`). Dropping exact date-aligned cross-meter backup-DX reconciliation alone reduces C3 to SGD {rt['S3_lost']['c3']:.2f} M and drops TAMP-WAF from Full Expansion (SGD {emap['TAMP-WAF']['net_utility_savings_sgd_m']:.2f} M) into Targeted Pilot (SGD {rt['S3_lost']['members']['TAMP-WAF']:.2f} M).
+3. **Projected 2027 net catchment export-voucher regional value-added (NOK millions per year) across all six clusters (six-cluster total NOK {fig['step3_total_m']:.2f} million per year, band NOK {b3_tot[0]:.2f} million to NOK {b3_tot[1]:.2f} million):**
+{_fmt_ask('s3_voucher_m', 's3_band')}
 
 ## Step-by-Step
 
-### Step 1: Six-Table Singapore Industrial Utility Conformance (R1)
-1. **Crosswalk, Calendar Dates & Gazetted Tariff Filtering:** Map pre-2026 park codes (`SG-JW1` through `SG-SA7`) to canonical identifiers via `estate_code_crosswalk.csv` across {ps['legacy_meter_rows']:,} pre-grant rows of `estate_chilled_water_meters_2025_2026.csv` ({ps['meter_rows']:,} total rows across {wm['weeks_per_year']} weeks covering all {ps['total_tenants_2027']} active tenants). Parse mixed `DD/MM/YYYY` and ISO `YYYY-MM-DD` date strings across all meter, dispatch, curtailment, inspection, and subbill records, and retain strictly `schedule_status = GAZETTED` rows in `sipa_2027_tariff_and_dr_schedule.xlsx` (excluding {ps['draft_tariff_excluded']} superseded `DRAFT_2026` rows).
-2. **Field Inspection Logs, Unit Harmonization & Distractor Exclusion:** Parse all {ps['bypass_inspections']:,} relief-valve inspection records from `loop_bypass_valve_inspections_2026.txt`, join {ps['plant_dispatch_rows']:,} daily chiller-plant dispatch rows (`chiller_plant_daily_dispatch_2026.csv`) and {ps['curtailment_rows']:,} daily EMA curtailment rows (`estate_curtailment_events_2026.csv`), load {ps['lottery_tenants']} tenant grant records (`grant_lottery_enrolment_log_2026.csv`), and convert {ps['mwh_converted_rows']} `MWh` rows in `tenant_electric_subbills_2026.csv` ({ps['subbill_rows']} staggered {wm['cycle_days']}-day cycles) to `kWh` (`* {wm['kwh_per_mwh']:,}`). Exclude non-cooling distractors (`tuas_port_gate_volumes_2026.csv`, `industrial_shuttle_bus_logs_2026.xlsx`, `rooftop_solar_lease_notice_2026.pdf`).
+### Independent step 1: Projected 2027 SME modernization grant causal value-added
 
-### Step 2: Estate-Specific Two-Sided Noncompliance 2SLS Wald IV (R2 / S1 -> C1)
-1. **Why As-Treated OLS, Unscaled ITT, and Pooled Compliance IV Fail:** Expanding factory tenants voluntarily self-selected into valve retrofits, biasing as-treated DiD OLS downward (`F1 = {fal['direct']['f1_pp']:.3f} pp`, JURONG-W SGD {rt['direct']['members']['JURONG-W']:.2f} M). Meanwhile, raw unscaled ITT (`F1 = {fal['rigorous']['f1_pp']:.3f} pp`) and pooled-average compliance scaling (JURONG-W SGD {rt['ofs_S1']['members']['JURONG-W']:.2f} M) miss Jurong West's sharply lower first-stage compliance ({wm['jurong_fs_pct']:.1f}%, first-stage `F = {wm['jurong_f_first']:.1f}`).
-2. **Blind Pre-Post Wet-Bulb Adjusted Wald IV:** Compute tenant-level pre-post log RT-hr differences net of pre-period wet-bulb temperature elasticity, divide each estate's reduced-form ITT by its own first-stage compliance (`JURONG-W LATE = {s1p['JURONG-W']['late_log']:.4f}`, fractional reduction {wm['jurong_frac_red_pct']:.1f}%, `F1 = {fal['golden']['f1_pp']:.3f} pp`), and price full annual estate baseline chilled-water volume (reconciled 1:1 with central chiller plant output) at SGD {wm['tariff_rt_hr']:.3f} per RT-hr, yielding **C1 = SGD {fig['c1_jurong_commodity_m']:.2f} M/yr** on JURONG-W.
+1. Load `cluster_renewal_proposals_2027.xlsx` (`Cluster_Renewal_Proposals`) and filter strictly on `status = PROPOSED_2027` to retain the {ctrl['active_clusters']} eligible regional clusters while dropping {ctrl['drafts_dropped_proposals']} superseded `DRAFT_2026` rows per `TREB_Regional_Renewal_Policy_2027.pdf` Section 1.1; set aside the three administrative overhead distractors (`trondheim_office_facilities_report_2026.pdf`, `nordic_trade_fair_travel_expenses_2026.csv`, and `regional_broadband_tower_uptime_2026.xlsx`) per Section 1.2.
+2. Load `sme_modernization_grant_panel_2023_2026.csv` ({ctrl['s1_raw_rows']:,} raw rows), drop {ctrl['s1_dups_dropped']:,} exact `grant_obs_id` replays to keep {ctrl['s1_clean_rows']:,} unique firm-year records across {fig['s1_n_firms']:,} SMEs, standardize {ctrl['s1_slash_dates']:,} European slash (`DD/MM/YYYY`) filing dates, and map {ctrl['s1_legacy_mapped']:,} pre-2025 legacy district codes (`TRD-C1` through `TRD-C6`) via `cluster_code_crosswalk.csv`. Load `cluster_firm_register_2027.xlsx` (`Eligible_Grant_Mix_2027`), retaining the 6 `PROPOSED_2027` firm-size schedules while dropping {ctrl['drafts_dropped_firm_mix']} superseded `DRAFT_2026` rows.
+3. Verify stratified lottery assignment odds by firm-size tier (`MICRO_LOCAL` {p1['obs_odds_micro_pct']:.1f}%, `MID_DOMESTIC` {p1['obs_odds_mid_pct']:.1f}%, `LARGE_EXPORTER` {p1['obs_odds_large_pct']:.1f}%) and fit Lin (2013) covariate-interacted OLS separately inside each tier (controlling for centered firm age, centered FTE employment, their treatment interactions, and fiscal-year dummies), recovering heterogeneous causal lifts of {p1['tau_micro_knok']:.2f} kNOK per `MICRO_LOCAL` firm, {p1['tau_mid_knok']:.2f} kNOK per `MID_DOMESTIC` firm, and {p1['tau_large_knok']:.2f} kNOK per `LARGE_EXPORTER` firm. By contrast, unadjusted treated-minus-control reads {p1['tau_raw_diff_knok']:.2f} kNOK per firm due to size-tier confounding, Angrist variance-weighted tier-FE OLS pools at {p1['tau_fe_angrist_knok']:.2f} kNOK per firm, and un-post-stratified pooled IPW reads {p1['tau_ipw_pool_knok']:.2f} kNOK per firm.
+4. Post-stratify each tier's CATE to each cluster's scheduled 2027 firm-size counts in `cluster_firm_register_2027.xlsx` and divide by 1,000 per `TREB_Regional_Renewal_Policy_2027.pdf` Section 2.1: `VERD-FAB` ({verd['s1_large_firms']} `LARGE_EXPORTER`, {verd['s1_mid_firms']} `MID_DOMESTIC`, {verd['s1_micro_firms']} `MICRO_LOCAL`) yields NOK {verd['s1_grant_m']:.2f} million (versus NOK {rt['rigorous']['s1']['VERD-FAB']:.2f} million under Angrist tier-FE OLS), while `STEI-AGR` ({stei['s1_micro_firms']} `MICRO_LOCAL`, {stei['s1_mid_firms']} `MID_DOMESTIC`, {stei['s1_large_firms']} `LARGE_EXPORTER`) yields NOK {stei['s1_grant_m']:.2f} million (versus NOK {rt['ofs_S1']['s1']['STEI-AGR']:.2f} million under pooled IPW ATE). Validate on 2023-2025 training predicting held-out 2026 tier-specific experimental lifts (F1 MAE {fal['f1']['golden']:.2f} kNOK versus {fal['f1']['rigorous']:.2f} kNOK tier-FE OLS, {fal['f1']['ofs']:.2f} kNOK pooled IPW, and {fal['f1']['direct']:.2f} kNOK unadjusted).
 
-### Step 3: Nonlinear Bypass-Valve Cracking & Central Chiller Plant COP Replay (R3 / S2 -> C2)
-1. **Why Zero-Bypass and Flat Distribution-Loss Factors Fail:** Omitting bypass recirculation (`F2 = {fal['direct']['f2_cop']:.3f}`) falsely inflates narrow-bore legacy loops WOODL-IND (SGD {rt['direct']['members']['WOODL-IND']:.2f} M) and CHANG-BIZ (SGD {rt['direct']['members']['CHANG-BIZ']:.2f} M) above SGD {wm['tier_exp_min']:.2f} M. Conversely, spreading pooled linear plant losses uniformly (`F2 = {fal['rigorous']['f2_cop']:.3f}`) unfairly penalizes wide-bore low-pressure TUAS-STH (dropping it to SGD {rt['S2_lost']['members']['TUAS-STH']:.2f} M).
-2. **Blind Hydraulic Valve Curve & Plant COP Estimation:** Fit `bypass_frac = k_bp * max(0, dp - dp_crack)^gamma` across all {ps['bypass_inspections']:,} inspections in `loop_bypass_valve_inspections_2026.txt` (`dp_crack = {bp['crack']:.3f} bar`, `k_bp = {bp['coef']:.3f}`, `gamma = {bp['exp']:.3f}`) and regress daily plant `kWh / RT-hr` on wet-bulb and fitted bypass flow (`alpha_cop = {s2p['alpha_cop']:.3f} kWh/RT-hr`, `F2 = {fal['golden']['f2_cop']:.3f}`). Evaluating full-dispatch loop pressure (`WOODL-IND {s2p['dp_full']['WOODL-IND']:.2f} bar`, `CHANG-BIZ {s2p['dp_full']['CHANG-BIZ']:.2f} bar` vs `TUAS-STH {s2p['dp_full']['TUAS-STH']:.2f} bar`) on baseline annual central plant output at SGD {wm['tariff_plant_kwh']:.3f} per kWh yields **C2 Spread = SGD {fig['c2_highpress_bypass_m']:.2f} M/yr**.
+Result: Projected 2027 SME modernization grant causal value-added is {_fmt_res('s1_grant_m', 's1_band')} (six-cluster total NOK {fig['step1_total_m']:.2f} million, band {b1_tot[0]:.2f} to {b1_tot[1]:.2f}).
 
-### Step 4: Exact Date-Aligned Coincident-Peak Substation & Backup-DX Reconciliation (R4 / S3 -> C3)
-1. **Why Ignoring Subbills, Pooled DX Rebound, and Unaligned Biweekly Regressions Fail:** Central plant substation meters (`chiller_feeder_peak_kw`) record central chiller plant electrical drop only; omitting tenant rooftop backup-DX subbills (`F3 = {fal['direct']['f3_kwh']:.1f} kWh/cycle`) falsely pushes PUNG-DIG to SGD {rt['direct']['members']['PUNG-DIG']:.2f} M. Applying a pooled average DX rebound (`F3 = {fal['rigorous']['f3_kwh']:.1f} kWh/cycle`) penalizes thermal-storage TAMP-WAF (dropping it to SGD {rt['S3_lost']['members']['TAMP-WAF']:.2f} M), while matching staggered {wm['cycle_days']}-day billing cycles against unaligned Monday-Sunday calendar weeks severely attenuates rebound on PUNG-DIG (SGD {rt['ofs_S3']['members']['PUNG-DIG']:.2f} M).
-2. **Exact Date-Aligned Gross-Minus-DX Peak Estimation:** Regress daily `chiller_feeder_peak_kw` on ambient wet-bulb and `peak_window_curtail_rt` (`RT`) to obtain gross central plant reduction (`TAMP-WAF {s3p['TAMP-WAF']['gross_kw_per_rt']:.4f} kW/RT`, `PUNG-DIG {s3p['PUNG-DIG']['gross_kw_per_rt']:.4f} kW/RT`). Sum daily curtailed cooling (`{wm['peak_window_hr']} hours/day * peak_window_curtail_rt`, in `RT-hr`) strictly over each subbill's exact `[cycle_start_date, cycle_end_date]` window and regress harmonized `backup_dx_elec` (`kWh`) with annual seasonality to isolate estate-specific backup-DX rebound (`TAMP-WAF {s3p['TAMP-WAF']['dx_rebound_kw_rt']:.4f} kW/RT`, `PUNG-DIG {s3p['PUNG-DIG']['dx_rebound_kw_rt']:.4f} kW/RT`; `F3 = {fal['golden']['f3_kwh']:.1f} kWh/cycle`). Subtracting DX rebound from gross chiller reduction gives TAMP-WAF net peak reduction `{s3p['TAMP-WAF']['net_kw_per_rt']:.4f} kW/RT`; pricing gazetted 2027 `registered_ema_curtail_rt` at SGD {wm['tariff_peak_kw_mo']:.2f} per kW-month x {wm['months_per_year']} months yields **C3 = SGD {fig['c3_tampines_peak_m']:.2f} M/yr** on TAMP-WAF.
+### Independent step 2: Projected 2027 distress stabilization credit causal value-added
 
-### Step 5: Portfolio Synthesis, Validation, and Why No Rival Call Survives (R5-R8)
-Combining `C1 - C2 + C3` yields **Portfolio Net Utility Savings SGD {fig['portfolio_net_savings_m']:.2f} M/yr**, placing TAMP-WAF (SGD {emap['TAMP-WAF']['net_utility_savings_sgd_m']:.2f} M), JURONG-W (SGD {emap['JURONG-W']['net_utility_savings_sgd_m']:.2f} M), and TUAS-STH (SGD {emap['TUAS-STH']['net_utility_savings_sgd_m']:.2f} M) into Full Estate Expansion (**SGD {fig['expansion_cohort_savings_m']:.2f} M**), CHANG-BIZ (SGD {emap['CHANG-BIZ']['net_utility_savings_sgd_m']:.2f} M), PUNG-DIG (SGD {emap['PUNG-DIG']['net_utility_savings_sgd_m']:.2f} M), and WOODL-IND (SGD {emap['WOODL-IND']['net_utility_savings_sgd_m']:.2f} M) into Targeted Sub-Loop Pilot (**SGD {fig['pilot_cohort_savings_m']:.2f} M**), and SELET-AERO (SGD {emap['SELET-AERO']['net_utility_savings_sgd_m']:.2f} M) on Hold. Every estate clears its nearest decision hurdle by at least SGD {wm['min_boundary_margin']:.2f} M with zero straddling honest bands, all {wm['variant_count']} blind cross-specification variants and all {wm['perturbation_count']} +/-{wm['perturbation_pct']}% component perturbations preserve the exact seven-estate rollout call, and every shortcut or over-correction fails 2026 native-unit falsification F1 to F3 by {fal['rigorous']['composite']:.2f} times to {fal['over_all']['composite']:.2f} times.
+1. Load `stabilization_credit_quarterly_panel_2024_2026.csv` ({ctrl['s2_raw_rows']:,} raw rows), deduplicate {ctrl['s2_dups_dropped']:,} exact `panel_obs_id` replays to keep {ctrl['s2_clean_rows']:,} unique firm-quarters across {ctrl['s2_firms']:,} firms and {fig['s2_n_quarters']} quarters (`2024-Q1` through `2026-Q2`), standardize {ctrl['s2_slash_dates']:,} European slash dates, and map {ctrl['s2_legacy_mapped']:,} pre-2025 legacy codes via `cluster_code_crosswalk.csv`. Reshape to one firm-level panel with pre-program quarters (`0` to `4`), post-program mean (`5` to `9`), `capital_intensity_index`, `baseline_dip_score`, and enrollment status ({p2['n_enrolled_hist']:,} enrolled firms at `baseline_dip_score <= {fig['s2_cutoff']:.2f}`).
+2. Fit a local-linear triangular-kernel regression discontinuity at `baseline_dip_score = {fig['s2_cutoff']:.2f}` (bandwidth {fig['s2_rd_bw']:.2f}) interacted with `capital_intensity_index` and controlling for pre-dip baseline quarters (`2024-Q1`/`2024-Q2` mean, `2024-Q3`, and `2024-Q4`/`2025-Q1` mean), recovering base quarterly causal lift `b0 = {p2['rd_b0_q']:.3f}` kNOK per quarter and capital-intensity slope `b1 = {p2['rd_b1_q']:.3f}` kNOK per quarter. Because program entry selects on a transitory two-quarter revenue dip, before-after bounce reads {p2['ba_lift_q']:.2f} kNOK per quarter and TWFE DiD differencing post quarters `5..9` against the `2024-Q3` through `2025-Q1` (`q2..q4`) pre-window absorbs AR(1) regression-to-the-mean (`b0_did = {p2['did_b0_q']:.2f}` kNOK per quarter), while pooled cutoff RD controlling for `capital_intensity_index` and pre-dip quarters without treatment interaction omits slope heterogeneity (`{p2['rd_pool_q']:.2f}` kNOK per quarter).
+3. Score every 2027 eligible applicant in `stabilization_eligibility_2027.xlsx` (`Eligible_Firms_2027`) at `4 * (b0 + b1 * capital_intensity_index) / 1000` per `TREB_Regional_Renewal_Policy_2027.pdf` Section 2.2: low-capital `STJO-LOG` (mean capital intensity {stjo['s2_mean_cap_int']:.3f}) yields NOK {stjo['s2_stab_m']:.2f} million (versus NOK {rt['rigorous']['s2']['STJO-LOG']:.2f} million under `q2..q4` TWFE DiD), whereas high-capital `ORDA-MET` (mean {orda['s2_mean_cap_int']:.3f}) yields NOK {orda['s2_stab_m']:.2f} million (versus NOK {rt['ofs_S2']['s2']['ORDA-MET']:.2f} million under pooled cutoff RD and NOK {rt['over_S2']['s2']['ORDA-MET']:.2f} million under flat {fig['s2_over_const_q']:.1f} kNOK/qtr dismissal).
+4. Validate by fitting each estimator on 2025 post quarters (`q5..q7`) and scoring MAE on held-out 2026-H1 (`2026-Q1`/`2026-Q2`) untreated-residualized near-cutoff (`|baseline_dip_score - ({fig['s2_cutoff']:.2f})| <= 0.09`) treated-minus-control lifts across four equal-width `capital_intensity_index` quartiles (F2 MAE {fal['f2']['golden']:.2f} kNOK/qtr versus {fal['f2']['rigorous']:.2f} `q2..q4` TWFE DiD, {fal['f2']['direct']:.2f} before-after, {fal['f2']['ofs']:.2f} pooled RD, and {fal['f2']['over']:.2f} flat {fig['s2_over_const_q']:.1f} kNOK/qtr dismissal).
+
+Result: Projected 2027 distress stabilization credit causal value-added is {_fmt_res('s2_stab_m', 's2_band')} (six-cluster total NOK {fig['step2_total_m']:.2f} million, band {b2_tot[0]:.2f} to {b2_tot[1]:.2f}).
+
+### Independent step 3: Projected 2027 net catchment export-voucher regional value-added
+
+1. Load `export_voucher_establishment_sales_2023_2026.csv` ({ctrl['s3_raw_rows']:,} raw rows), drop {ctrl['s3_dups_dropped']:,} exact `sales_obs_id` replays to keep {ctrl['s3_clean_rows']:,} unique establishment-months across {ctrl['s3_estabs']} establishments and {fig['s3_n_months']} monthly periods, standardize {ctrl['s3_slash_dates']:,} European slash dates, and map {ctrl['s3_legacy_mapped']:,} pre-2025 legacy codes. Join `catchment_market_structure_2026.csv` and `voucher_rollout_schedule_2025_2026.csv` to assign each establishment's role (`RECIPIENT`, paired `SAME_CATCHMENT_NONRECIP`, or `DISTANT_CONTROL`), staggered activation month, and catchment `local_market_share`.
+2. Subtract monthly `DISTANT_CONTROL` mean VAT value-added to absorb regional seasonality and macro drift, then fit unit-level linear-trend DiD regressions (`y_adj = a + b * month_index + tau * post`) separately across recipients and paired same-catchment non-recipient competitors, recovering gross monthly recipient lift `{p3['gross_m_knok']:.3f}` kNOK per month and local-share competitor cannibalization slope `{p3['cannib_slope_m_knok']:.3f}` kNOK per month per unit of `local_market_share` (implied business-stealing share `{p3['cannib_beta']:.3f}`).
+3. Project 2027 annualized net catchment value-added (`12 * planned_2027_voucher_estabs * (gross_m - cannib_slope * cluster_local_market_share) / 1000`) per `TREB_Regional_Renewal_Policy_2027.pdf` Section 2.3: domestic-focused `NAMS-FOR` (`local_market_share = {nams['s3_local_share']:.2f}`) nets NOK {nams['s3_voucher_m']:.2f} million (versus NOK {rt['rigorous']['s3']['NAMS-FOR']:.2f} million recipient-only trend DiD and NOK {rt['direct']['s3']['NAMS-FOR']:.2f} million recipient-only TWFE absorbing its upward pre-trend), while export-oriented `TROND-MAR` (`local_market_share = {trond['s3_local_share']:.2f}`) preserves NOK {trond['s3_voucher_m']:.2f} million (versus NOK {rt['over_S3']['s3']['TROND-MAR']:.2f} million under a flat {fig['s3_over_haircut_pct']}% cannibalization haircut).
+4. Validate by fitting pre-detrended slopes on 2023-2025 (`calendar_year < 2026`) and scoring MAE against held-out 2026 post-activation pre-detrended `SAME_CATCHMENT_NONRECIP` sales drops across four `local_market_share` quartiles (F3 MAE {fal['f3']['golden']:.3f} kNOK/mo versus {fal['f3']['rigorous']:.3f} recipient-only, {fal['f3']['ofs']:.3f} flat {fig['s3_ofs_haircut_pct']}% haircut, and {fal['f3']['over']:.3f} flat {fig['s3_over_haircut_pct']}% haircut).
+
+Result: Projected 2027 net catchment export-voucher regional value-added is {_fmt_res('s3_voucher_m', 's3_band')} (six-cluster total NOK {fig['step3_total_m']:.2f} million, band {b3_tot[0]:.2f} to {b3_tot[1]:.2f}).
+
+### Combine
+
+Sum each cluster's three independent causal schedules using unrounded floating-point arithmetic per `TREB_Regional_Renewal_Policy_2027.pdf` Section 2 (`Total = Step1_Grant + Step2_Stabilization + Step3_Net_Voucher`) and classify against the inclusive NOK 44 million full-renewal line and inclusive NOK 28 million transition-support line: {combine_str}. Portfolio total value-added across all six clusters equals NOK {fig['portfolio_total_va_m']:.2f} million per year, with every cluster clearing its nearest policy threshold by at least NOK {fig['min_clearance_m']:.2f} million per year. Across all {cart['n_combos']:,} Cartesian combinations of the {n_s1_v} Step 1, {n_s2_v} Step 2, and {n_s3_v} Step 3 blind estimators (including canonical unadjusted sharp local-linear RD and non-parametric binned RD), {cart['n_flips']} flip any cluster's classification (minimum Cartesian margin NOK {cart['min_margin_m']:.2f} million per year).
+
+## Alternative Answers / Paths
+
+Valid routes:
+- Stratified Doubly Robust AIPW for Step 1 (`V_S1_aipw`): places `VERD-FAB` at NOK {vr['V_S1_aipw']['s1']['VERD-FAB']:.2f} million and `STEI-AGR` at NOK {vr['V_S1_aipw']['s1']['STEI-AGR']:.2f} million, keeping every cluster's classification unchanged.
+- Stratified Hajek IPW and Huber-robust tier regression for Step 1 (`V_S1_hajek_ipw`, `V_S1_huber`): place `VERD-FAB` at NOK {vr['V_S1_hajek_ipw']['s1']['VERD-FAB']:.2f} million to NOK {vr['V_S1_huber']['s1']['VERD-FAB']:.2f} million and `STEI-AGR` at NOK {vr['V_S1_hajek_ipw']['s1']['STEI-AGR']:.2f} million to NOK {vr['V_S1_huber']['s1']['STEI-AGR']:.2f} million, keeping every classification unchanged.
+- Canonical unadjusted sharp local-linear RD (`V_S2_unadj_rd_14`, no pre-period covariates) and non-parametric 3-bin sharp RD (`V_S2_bin3_unadj`) for Step 2: place `STJO-LOG` at NOK {vr['V_S2_unadj_rd_14']['s2']['STJO-LOG']:.2f} million to NOK {vr['V_S2_bin3_unadj']['s2']['STJO-LOG']:.2f} million and `ORDA-MET` at NOK {vr['V_S2_unadj_rd_14']['s2']['ORDA-MET']:.2f} million to NOK {vr['V_S2_bin3_unadj']['s2']['ORDA-MET']:.2f} million, keeping every classification unchanged.
+- Pre-dip dynamic ANCOVA with cubic score controls (`V_S2_ancova_p3`) and untreated-panel AR(1) dynamic counterfactual (`V_S2_dyn_cf_ar`) for Step 2: place `STJO-LOG` at NOK {vr['V_S2_ancova_p3']['s2']['STJO-LOG']:.2f} million to NOK {vr['V_S2_dyn_cf_ar']['s2']['STJO-LOG']:.2f} million and `ORDA-MET` at NOK {vr['V_S2_ancova_p3']['s2']['ORDA-MET']:.2f} million to NOK {vr['V_S2_dyn_cf_ar']['s2']['ORDA-MET']:.2f} million, keeping every classification unchanged.
+- Quadratic unit-trend joint DiD for Step 3 (`V_S3_trend2_joint`): places `NAMS-FOR` at NOK {vr['V_S3_trend2_joint']['s3']['NAMS-FOR']:.2f} million and `TROND-MAR` at NOK {vr['V_S3_trend2_joint']['s3']['TROND-MAR']:.2f} million, keeping every classification unchanged.
+- Paired and direct cluster-by-cluster catchment-sum DiD for Step 3 (`V_S3_catchment_agg`, `V_S3_direct_catch_lin`, `V_S3_direct_catch_predet`, without linear-in-local-share pooling; matching `V_JOINT_robust` across all {cart['n_combos']:,} Cartesian combinations with zero flips): place `VERD-FAB` at NOK {vr['V_S3_direct_catch_lin']['s3']['VERD-FAB']:.2f} million to NOK {vr['V_S3_catchment_agg']['s3']['VERD-FAB']:.2f} million, `NAMS-FOR` at NOK {vr['V_S3_direct_catch_predet']['s3']['NAMS-FOR']:.2f} million to NOK {vr['V_S3_direct_catch_lin']['s3']['NAMS-FOR']:.2f} million, and `TROND-MAR` at NOK {vr['V_S3_direct_catch_predet']['s3']['TROND-MAR']:.2f} million to NOK {vr['V_S3_direct_catch_lin']['s3']['TROND-MAR']:.2f} million, filing identical classifications across all six clusters.
+
+Tempting wrong approaches:
+- Standard rigorous workflow using Angrist tier-FE OLS without tier-by-treatment post-stratification (Step 1), TWFE DiD differencing post quarters `5..9` against the `q2..q4` (`2024-Q3` through `2025-Q1`) pre-window across the revenue dip (Step 2), and recipient-only unit-trend DiD omitting same-catchment competitor displacement (Step 3): classifies all six clusters as `FULL_RENEWAL` (`VERD-FAB` NOK {rt['rigorous']['net']['VERD-FAB']:.2f} million, `STJO-LOG` NOK {rt['rigorous']['net']['STJO-LOG']:.2f} million, `NAMS-FOR` NOK {rt['rigorous']['net']['NAMS-FOR']:.2f} million), ruled out by composite out-of-time falsification F1-F3 ({fal['composite']['rigorous']:.2f}x versus 1.00x golden; `F1` {fal['f1']['rigorous']:.2f} vs {fal['f1']['golden']:.2f} kNOK, `F2` {fal['f2']['rigorous']:.2f} vs {fal['f2']['golden']:.2f} kNOK/qtr, `F3` {fal['f3']['rigorous']:.3f} vs {fal['f3']['golden']:.3f} kNOK/mo).
+- Over-simplified uniform corrections applying the uniform mid/large midpoint grant lift ({p1['tau_over_knok']:.2f} kNOK per firm per year in Step 1), flat {fig['s2_over_const_q']:.1f} kNOK per quarter pure-RTM dismissal (Step 2), and a flat {fig['s3_over_haircut_pct']}% cannibalization haircut (Step 3): falsely demote `STEI-AGR` (NOK {rt['over_S1']['net']['STEI-AGR']:.2f} million under Step 1 uniform low lift), `ORDA-MET` (NOK {rt['over_S2']['net']['ORDA-MET']:.2f} million under Step 2 flat {fig['s2_over_const_q']:.1f} kNOK/qtr dismissal), and `TROND-MAR` (NOK {rt['over_S3']['net']['TROND-MAR']:.2f} million under Step 3 flat {fig['s3_over_haircut_pct']}% haircut) out of `FULL_RENEWAL`, ruled out by composite falsification F1-F3 ({fal['composite']['over']:.2f}x versus 1.00x golden).
 """
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(txt.strip() + "\n")
+
+    with open(out_path, "w", encoding="utf-8") as f:
+        f.write(body)
+    print(f"Wrote {out_path} ({len(body):,} bytes).")
+
+
+if __name__ == "__main__":
+    write_submission()

@@ -1,1164 +1,1409 @@
 {
- "factorial": {
-  "golden_answer": [
-   "CHANG-BIZ: Targeted Sub-Loop Pilot",
-   "JURONG-W: Full Estate Expansion",
-   "PUNG-DIG: Targeted Sub-Loop Pilot",
-   "SELET-AERO: Hold at Current Tariff",
-   "TAMP-WAF: Full Estate Expansion",
-   "TUAS-STH: Full Estate Expansion",
-   "WOODL-IND: Targeted Sub-Loop Pilot"
-  ],
-  "judgments": [
-   {
-    "alone": {
-     "answer": [
-      "CHANG-BIZ: Full Estate Expansion",
-      "JURONG-W: Targeted Sub-Loop Pilot",
-      "PUNG-DIG: Targeted Sub-Loop Pilot",
-      "SELET-AERO: Hold at Current Tariff",
-      "TAMP-WAF: Targeted Sub-Loop Pilot",
-      "TUAS-STH: Targeted Sub-Loop Pilot",
-      "WOODL-IND: Full Estate Expansion"
-     ],
-     "results_rescued": [
-      "R2"
-     ]
+  "task": "ag_task6",
+  "rubric": "v6",
+  "steps": {
+    "step1": {
+      "name": "Projected 2027 SME modernization grant causal value-added (NOK M/yr)",
+      "kind": "hard",
+      "share": 25.0
     },
-    "dropped": {
-     "answer": [
-      "CHANG-BIZ: Hold at Current Tariff",
-      "JURONG-W: Targeted Sub-Loop Pilot",
-      "PUNG-DIG: Targeted Sub-Loop Pilot",
-      "SELET-AERO: Hold at Current Tariff",
-      "TAMP-WAF: Full Estate Expansion",
-      "TUAS-STH: Targeted Sub-Loop Pilot",
-      "WOODL-IND: Hold at Current Tariff"
-     ],
-     "results_moved": [
-      "R2",
-      "R5",
-      "R6",
-      "R7",
-      "R8"
-     ]
+    "step2": {
+      "name": "Projected 2027 distress stabilization credit causal value-added (NOK M/yr)",
+      "kind": "hard",
+      "share": 25.0
     },
-    "id": "S1",
-    "kind": "stump",
-    "name": "Estate-specific two-sided noncompliance 2SLS Wald IV chilled-water commodity savings",
-    "precedent": [
-     "L22",
-     "N03",
-     "N13"
-    ]
-   },
-   {
-    "alone": {
-     "answer": [
-      "CHANG-BIZ: Hold at Current Tariff",
-      "JURONG-W: Targeted Sub-Loop Pilot",
-      "PUNG-DIG: Targeted Sub-Loop Pilot",
-      "SELET-AERO: Hold at Current Tariff",
-      "TAMP-WAF: Targeted Sub-Loop Pilot",
-      "TUAS-STH: Targeted Sub-Loop Pilot",
-      "WOODL-IND: Hold at Current Tariff"
-     ],
-     "results_rescued": [
-      "R3"
-     ]
-    },
-    "dropped": {
-     "answer": [
-      "CHANG-BIZ: Full Estate Expansion",
-      "JURONG-W: Targeted Sub-Loop Pilot",
-      "PUNG-DIG: Hold at Current Tariff",
-      "SELET-AERO: Hold at Current Tariff",
-      "TAMP-WAF: Targeted Sub-Loop Pilot",
-      "TUAS-STH: Targeted Sub-Loop Pilot",
-      "WOODL-IND: Full Estate Expansion"
-     ],
-     "results_moved": [
-      "R3",
-      "R5",
-      "R6",
-      "R7",
-      "R8"
-     ]
-    },
-    "id": "S2",
-    "kind": "stump",
-    "name": "Nonlinear bypass-valve cracking pressure and central chiller plant COP replay",
-    "precedent": [
-     "L46",
-     "N18",
-     "N03"
-    ]
-   },
-   {
-    "alone": {
-     "answer": [
-      "CHANG-BIZ: Hold at Current Tariff",
-      "JURONG-W: Hold at Current Tariff",
-      "PUNG-DIG: Hold at Current Tariff",
-      "SELET-AERO: Hold at Current Tariff",
-      "TAMP-WAF: Targeted Sub-Loop Pilot",
-      "TUAS-STH: Targeted Sub-Loop Pilot",
-      "WOODL-IND: Hold at Current Tariff"
-     ],
-     "results_rescued": [
-      "R4"
-     ]
-    },
-    "dropped": {
-     "answer": [
-      "CHANG-BIZ: Targeted Sub-Loop Pilot",
-      "JURONG-W: Full Estate Expansion",
-      "PUNG-DIG: Targeted Sub-Loop Pilot",
-      "SELET-AERO: Hold at Current Tariff",
-      "TAMP-WAF: Targeted Sub-Loop Pilot",
-      "TUAS-STH: Full Estate Expansion",
-      "WOODL-IND: Targeted Sub-Loop Pilot"
-     ],
-     "results_moved": [
-      "R4",
-      "R5",
-      "R6",
-      "R7",
-      "R8"
-     ]
-    },
-    "id": "S3",
-    "kind": "stump",
-    "name": "Exact date-aligned asynchronous cross-meter coincident-peak kW covariance",
-    "precedent": [
-     "L09",
-     "N32",
-     "L44"
-    ]
-   },
-   {
-    "id": "R1",
-    "kind": "reflex",
-    "name": "Six-table SIPA utility, plant, lottery, bypass, subbill, and tariff conformance",
-    "precedent": [
-     "R01",
-     "R02"
-    ]
-   }
-  ],
-  "reflex_route": {
-   "answer": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Hold at Current Tariff",
-    "PUNG-DIG: Hold at Current Tariff",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Hold at Current Tariff",
-    "TUAS-STH: Targeted Sub-Loop Pilot",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ]
-  }
- },
- "forcing": {
-  "golden_answer": [
-   "CHANG-BIZ: Targeted Sub-Loop Pilot",
-   "JURONG-W: Full Estate Expansion",
-   "PUNG-DIG: Targeted Sub-Loop Pilot",
-   "SELET-AERO: Hold at Current Tariff",
-   "TAMP-WAF: Full Estate Expansion",
-   "TUAS-STH: Full Estate Expansion",
-   "WOODL-IND: Targeted Sub-Loop Pilot"
-  ],
-  "golden_family": [
-   {
-    "answer": [
-     "CHANG-BIZ: Targeted Sub-Loop Pilot",
-     "JURONG-W: Full Estate Expansion",
-     "PUNG-DIG: Targeted Sub-Loop Pilot",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Full Estate Expansion",
-     "TUAS-STH: Full Estate Expansion",
-     "WOODL-IND: Targeted Sub-Loop Pilot"
-    ],
-    "name": "V01_base"
-   },
-   {
-    "answer": [
-     "CHANG-BIZ: Targeted Sub-Loop Pilot",
-     "JURONG-W: Full Estate Expansion",
-     "PUNG-DIG: Targeted Sub-Loop Pilot",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Full Estate Expansion",
-     "TUAS-STH: Full Estate Expansion",
-     "WOODL-IND: Targeted Sub-Loop Pilot"
-    ],
-    "name": "V02_s1_nowb"
-   },
-   {
-    "answer": [
-     "CHANG-BIZ: Targeted Sub-Loop Pilot",
-     "JURONG-W: Full Estate Expansion",
-     "PUNG-DIG: Targeted Sub-Loop Pilot",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Full Estate Expansion",
-     "TUAS-STH: Full Estate Expansion",
-     "WOODL-IND: Targeted Sub-Loop Pilot"
-    ],
-    "name": "V03_s1_trim2"
-   },
-   {
-    "answer": [
-     "CHANG-BIZ: Targeted Sub-Loop Pilot",
-     "JURONG-W: Full Estate Expansion",
-     "PUNG-DIG: Targeted Sub-Loop Pilot",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Full Estate Expansion",
-     "TUAS-STH: Full Estate Expansion",
-     "WOODL-IND: Targeted Sub-Loop Pilot"
-    ],
-    "name": "V04_s1_level_iv"
-   },
-   {
-    "answer": [
-     "CHANG-BIZ: Targeted Sub-Loop Pilot",
-     "JURONG-W: Full Estate Expansion",
-     "PUNG-DIG: Targeted Sub-Loop Pilot",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Full Estate Expansion",
-     "TUAS-STH: Full Estate Expansion",
-     "WOODL-IND: Targeted Sub-Loop Pilot"
-    ],
-    "name": "V05_s1_ratio_iv"
-   },
-   {
-    "answer": [
-     "CHANG-BIZ: Targeted Sub-Loop Pilot",
-     "JURONG-W: Full Estate Expansion",
-     "PUNG-DIG: Targeted Sub-Loop Pilot",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Full Estate Expansion",
-     "TUAS-STH: Full Estate Expansion",
-     "WOODL-IND: Targeted Sub-Loop Pilot"
-    ],
-    "name": "V06_s1_level_did"
-   },
-   {
-    "answer": [
-     "CHANG-BIZ: Targeted Sub-Loop Pilot",
-     "JURONG-W: Full Estate Expansion",
-     "PUNG-DIG: Targeted Sub-Loop Pilot",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Full Estate Expansion",
-     "TUAS-STH: Full Estate Expansion",
-     "WOODL-IND: Targeted Sub-Loop Pilot"
-    ],
-    "name": "V07_s2_huber"
-   },
-   {
-    "answer": [
-     "CHANG-BIZ: Targeted Sub-Loop Pilot",
-     "JURONG-W: Full Estate Expansion",
-     "PUNG-DIG: Targeted Sub-Loop Pilot",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Full Estate Expansion",
-     "TUAS-STH: Full Estate Expansion",
-     "WOODL-IND: Targeted Sub-Loop Pilot"
-    ],
-    "name": "V08_s2_softl1"
-   },
-   {
-    "answer": [
-     "CHANG-BIZ: Targeted Sub-Loop Pilot",
-     "JURONG-W: Full Estate Expansion",
-     "PUNG-DIG: Targeted Sub-Loop Pilot",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Full Estate Expansion",
-     "TUAS-STH: Full Estate Expansion",
-     "WOODL-IND: Targeted Sub-Loop Pilot"
-    ],
-    "name": "V09_s2_quad_bp"
-   },
-   {
-    "answer": [
-     "CHANG-BIZ: Targeted Sub-Loop Pilot",
-     "JURONG-W: Full Estate Expansion",
-     "PUNG-DIG: Targeted Sub-Loop Pilot",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Full Estate Expansion",
-     "TUAS-STH: Full Estate Expansion",
-     "WOODL-IND: Targeted Sub-Loop Pilot"
-    ],
-    "name": "V10_s2_insp_fe"
-   },
-   {
-    "answer": [
-     "CHANG-BIZ: Targeted Sub-Loop Pilot",
-     "JURONG-W: Full Estate Expansion",
-     "PUNG-DIG: Targeted Sub-Loop Pilot",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Full Estate Expansion",
-     "TUAS-STH: Full Estate Expansion",
-     "WOODL-IND: Targeted Sub-Loop Pilot"
-    ],
-    "name": "V11_s2_quad_dp"
-   },
-   {
-    "answer": [
-     "CHANG-BIZ: Targeted Sub-Loop Pilot",
-     "JURONG-W: Full Estate Expansion",
-     "PUNG-DIG: Targeted Sub-Loop Pilot",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Full Estate Expansion",
-     "TUAS-STH: Full Estate Expansion",
-     "WOODL-IND: Targeted Sub-Loop Pilot"
-    ],
-    "name": "V12_s2_plant_fe"
-   },
-   {
-    "answer": [
-     "CHANG-BIZ: Targeted Sub-Loop Pilot",
-     "JURONG-W: Full Estate Expansion",
-     "PUNG-DIG: Targeted Sub-Loop Pilot",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Full Estate Expansion",
-     "TUAS-STH: Full Estate Expansion",
-     "WOODL-IND: Targeted Sub-Loop Pilot"
-    ],
-    "name": "V13_s2_plant_fe_quad"
-   },
-   {
-    "answer": [
-     "CHANG-BIZ: Targeted Sub-Loop Pilot",
-     "JURONG-W: Full Estate Expansion",
-     "PUNG-DIG: Targeted Sub-Loop Pilot",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Full Estate Expansion",
-     "TUAS-STH: Full Estate Expansion",
-     "WOODL-IND: Targeted Sub-Loop Pilot"
-    ],
-    "name": "V14_s3_huber"
-   },
-   {
-    "answer": [
-     "CHANG-BIZ: Targeted Sub-Loop Pilot",
-     "JURONG-W: Full Estate Expansion",
-     "PUNG-DIG: Targeted Sub-Loop Pilot",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Full Estate Expansion",
-     "TUAS-STH: Full Estate Expansion",
-     "WOODL-IND: Targeted Sub-Loop Pilot"
-    ],
-    "name": "V15_s3_softl1"
-   },
-   {
-    "answer": [
-     "CHANG-BIZ: Targeted Sub-Loop Pilot",
-     "JURONG-W: Full Estate Expansion",
-     "PUNG-DIG: Targeted Sub-Loop Pilot",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Full Estate Expansion",
-     "TUAS-STH: Full Estate Expansion",
-     "WOODL-IND: Targeted Sub-Loop Pilot"
-    ],
-    "name": "V16_s3_trim3"
-   },
-   {
-    "answer": [
-     "CHANG-BIZ: Targeted Sub-Loop Pilot",
-     "JURONG-W: Full Estate Expansion",
-     "PUNG-DIG: Targeted Sub-Loop Pilot",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Full Estate Expansion",
-     "TUAS-STH: Full Estate Expansion",
-     "WOODL-IND: Targeted Sub-Loop Pilot"
-    ],
-    "name": "V17_s3_weekly"
-   },
-   {
-    "answer": [
-     "CHANG-BIZ: Targeted Sub-Loop Pilot",
-     "JURONG-W: Full Estate Expansion",
-     "PUNG-DIG: Targeted Sub-Loop Pilot",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Full Estate Expansion",
-     "TUAS-STH: Full Estate Expansion",
-     "WOODL-IND: Targeted Sub-Loop Pilot"
-    ],
-    "name": "V18_s3_biweekly"
-   },
-   {
-    "answer": [
-     "CHANG-BIZ: Targeted Sub-Loop Pilot",
-     "JURONG-W: Full Estate Expansion",
-     "PUNG-DIG: Targeted Sub-Loop Pilot",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Full Estate Expansion",
-     "TUAS-STH: Full Estate Expansion",
-     "WOODL-IND: Targeted Sub-Loop Pilot"
-    ],
-    "name": "V19_s3_fourier2"
-   },
-   {
-    "answer": [
-     "CHANG-BIZ: Targeted Sub-Loop Pilot",
-     "JURONG-W: Full Estate Expansion",
-     "PUNG-DIG: Targeted Sub-Loop Pilot",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Full Estate Expansion",
-     "TUAS-STH: Full Estate Expansion",
-     "WOODL-IND: Targeted Sub-Loop Pilot"
-    ],
-    "name": "V20_s3_common_fe"
-   },
-   {
-    "answer": [
-     "CHANG-BIZ: Targeted Sub-Loop Pilot",
-     "JURONG-W: Full Estate Expansion",
-     "PUNG-DIG: Targeted Sub-Loop Pilot",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Full Estate Expansion",
-     "TUAS-STH: Full Estate Expansion",
-     "WOODL-IND: Targeted Sub-Loop Pilot"
-    ],
-    "name": "V21_joint_a"
-   },
-   {
-    "answer": [
-     "CHANG-BIZ: Targeted Sub-Loop Pilot",
-     "JURONG-W: Full Estate Expansion",
-     "PUNG-DIG: Targeted Sub-Loop Pilot",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Full Estate Expansion",
-     "TUAS-STH: Full Estate Expansion",
-     "WOODL-IND: Targeted Sub-Loop Pilot"
-    ],
-    "name": "V22_joint_b"
-   },
-   {
-    "answer": [
-     "CHANG-BIZ: Targeted Sub-Loop Pilot",
-     "JURONG-W: Full Estate Expansion",
-     "PUNG-DIG: Targeted Sub-Loop Pilot",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Full Estate Expansion",
-     "TUAS-STH: Full Estate Expansion",
-     "WOODL-IND: Targeted Sub-Loop Pilot"
-    ],
-    "name": "V23_joint_c"
-   },
-   {
-    "answer": [
-     "CHANG-BIZ: Targeted Sub-Loop Pilot",
-     "JURONG-W: Full Estate Expansion",
-     "PUNG-DIG: Targeted Sub-Loop Pilot",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Full Estate Expansion",
-     "TUAS-STH: Full Estate Expansion",
-     "WOODL-IND: Targeted Sub-Loop Pilot"
-    ],
-    "name": "V24_joint_d"
-   },
-   {
-    "answer": [
-     "CHANG-BIZ: Targeted Sub-Loop Pilot",
-     "JURONG-W: Full Estate Expansion",
-     "PUNG-DIG: Targeted Sub-Loop Pilot",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Full Estate Expansion",
-     "TUAS-STH: Full Estate Expansion",
-     "WOODL-IND: Targeted Sub-Loop Pilot"
-    ],
-    "name": "V25_joint_e"
-   }
-  ],
-  "kind": "set",
-  "perturbations": [
-   {
-    "answer": [
-     "CHANG-BIZ: Targeted Sub-Loop Pilot",
-     "JURONG-W: Full Estate Expansion",
-     "PUNG-DIG: Targeted Sub-Loop Pilot",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Full Estate Expansion",
-     "TUAS-STH: Full Estate Expansion",
-     "WOODL-IND: Targeted Sub-Loop Pilot"
-    ],
-    "input": "S1_commodity_iv_-5pct"
-   },
-   {
-    "answer": [
-     "CHANG-BIZ: Targeted Sub-Loop Pilot",
-     "JURONG-W: Full Estate Expansion",
-     "PUNG-DIG: Targeted Sub-Loop Pilot",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Full Estate Expansion",
-     "TUAS-STH: Full Estate Expansion",
-     "WOODL-IND: Targeted Sub-Loop Pilot"
-    ],
-    "input": "S1_commodity_iv_+5pct"
-   },
-   {
-    "answer": [
-     "CHANG-BIZ: Targeted Sub-Loop Pilot",
-     "JURONG-W: Full Estate Expansion",
-     "PUNG-DIG: Targeted Sub-Loop Pilot",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Full Estate Expansion",
-     "TUAS-STH: Full Estate Expansion",
-     "WOODL-IND: Targeted Sub-Loop Pilot"
-    ],
-    "input": "S2_bypass_cop_-5pct"
-   },
-   {
-    "answer": [
-     "CHANG-BIZ: Targeted Sub-Loop Pilot",
-     "JURONG-W: Full Estate Expansion",
-     "PUNG-DIG: Targeted Sub-Loop Pilot",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Full Estate Expansion",
-     "TUAS-STH: Full Estate Expansion",
-     "WOODL-IND: Targeted Sub-Loop Pilot"
-    ],
-    "input": "S2_bypass_cop_+5pct"
-   },
-   {
-    "answer": [
-     "CHANG-BIZ: Targeted Sub-Loop Pilot",
-     "JURONG-W: Full Estate Expansion",
-     "PUNG-DIG: Targeted Sub-Loop Pilot",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Full Estate Expansion",
-     "TUAS-STH: Full Estate Expansion",
-     "WOODL-IND: Targeted Sub-Loop Pilot"
-    ],
-    "input": "S3_coincident_peak_-5pct"
-   },
-   {
-    "answer": [
-     "CHANG-BIZ: Targeted Sub-Loop Pilot",
-     "JURONG-W: Full Estate Expansion",
-     "PUNG-DIG: Targeted Sub-Loop Pilot",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Full Estate Expansion",
-     "TUAS-STH: Full Estate Expansion",
-     "WOODL-IND: Targeted Sub-Loop Pilot"
-    ],
-    "input": "S3_coincident_peak_+5pct"
-   }
-  ],
-  "shortcuts": [
-   {
-    "answer": [
-     "CHANG-BIZ: Hold at Current Tariff",
-     "JURONG-W: Targeted Sub-Loop Pilot",
-     "PUNG-DIG: Targeted Sub-Loop Pilot",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Full Estate Expansion",
-     "TUAS-STH: Targeted Sub-Loop Pilot",
-     "WOODL-IND: Hold at Current Tariff"
-    ],
-    "name": "S1 lost alone"
-   },
-   {
-    "answer": [
-     "CHANG-BIZ: Full Estate Expansion",
-     "JURONG-W: Targeted Sub-Loop Pilot",
-     "PUNG-DIG: Hold at Current Tariff",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Targeted Sub-Loop Pilot",
-     "TUAS-STH: Targeted Sub-Loop Pilot",
-     "WOODL-IND: Full Estate Expansion"
-    ],
-    "name": "S2 lost alone"
-   },
-   {
-    "answer": [
-     "CHANG-BIZ: Targeted Sub-Loop Pilot",
-     "JURONG-W: Full Estate Expansion",
-     "PUNG-DIG: Targeted Sub-Loop Pilot",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Targeted Sub-Loop Pilot",
-     "TUAS-STH: Full Estate Expansion",
-     "WOODL-IND: Targeted Sub-Loop Pilot"
-    ],
-    "name": "S3 lost alone"
-   },
-   {
-    "answer": [
-     "CHANG-BIZ: Targeted Sub-Loop Pilot",
-     "JURONG-W: Hold at Current Tariff",
-     "PUNG-DIG: Hold at Current Tariff",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Hold at Current Tariff",
-     "TUAS-STH: Targeted Sub-Loop Pilot",
-     "WOODL-IND: Targeted Sub-Loop Pilot"
-    ],
-    "name": "reflex route"
-   },
-   {
-    "answer": [
-     "CHANG-BIZ: Full Estate Expansion",
-     "JURONG-W: Targeted Sub-Loop Pilot",
-     "PUNG-DIG: Full Estate Expansion",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Targeted Sub-Loop Pilot",
-     "TUAS-STH: Targeted Sub-Loop Pilot",
-     "WOODL-IND: Full Estate Expansion"
-    ],
-    "name": "direct route"
-   },
-   {
-    "answer": [
-     "CHANG-BIZ: Targeted Sub-Loop Pilot",
-     "JURONG-W: Hold at Current Tariff",
-     "PUNG-DIG: Hold at Current Tariff",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Hold at Current Tariff",
-     "TUAS-STH: Targeted Sub-Loop Pilot",
-     "WOODL-IND: Targeted Sub-Loop Pilot"
-    ],
-    "name": "rigorous standard route"
-   },
-   {
-    "answer": [
-     "CHANG-BIZ: Full Estate Expansion",
-     "JURONG-W: Full Estate Expansion",
-     "PUNG-DIG: Full Estate Expansion",
-     "SELET-AERO: Targeted Sub-Loop Pilot",
-     "TAMP-WAF: Full Estate Expansion",
-     "TUAS-STH: Full Estate Expansion",
-     "WOODL-IND: Full Estate Expansion"
-    ],
-    "name": "run_generous"
-   },
-   {
-    "answer": [
-     "CHANG-BIZ: Targeted Sub-Loop Pilot",
-     "JURONG-W: Targeted Sub-Loop Pilot",
-     "PUNG-DIG: Targeted Sub-Loop Pilot",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Targeted Sub-Loop Pilot",
-     "TUAS-STH: Targeted Sub-Loop Pilot",
-     "WOODL-IND: Targeted Sub-Loop Pilot"
-    ],
-    "name": "run_hedge"
-   },
-   {
-    "answer": [
-     "CHANG-BIZ: Hold at Current Tariff",
-     "JURONG-W: Hold at Current Tariff",
-     "PUNG-DIG: Hold at Current Tariff",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Hold at Current Tariff",
-     "TUAS-STH: Hold at Current Tariff",
-     "WOODL-IND: Hold at Current Tariff"
-    ],
-    "name": "run_cutoff"
-   }
-  ]
- },
- "hints": [
-  {
-   "rescues": [
-    "R2"
-   ],
-   "sentence": "Grant-lottery wave Z suffers estate-heterogeneous two-sided noncompliance and positive endogenous self-selection into D, requiring estate-specific 2SLS Wald IV on pre-post differenced tenant chilled-water meters."
-  },
-  {
-   "rescues": [
-    "R3"
-   ],
-   "sentence": "Full-estate valve penetration pushes narrow-bore legacy loops above bypass-valve cracking pressure and degrades central chiller plant COP, requiring nonlinear pressure-bypass replay rather than zero or flat losses."
-  },
-  {
-   "rescues": [
-    "R4"
-   ],
-   "sentence": "Backup-DX electric subbills run on staggered 14-day cycles asynchronous with calendar chilled-water weeks, requiring exact date-aligned cross-meter peak kW regression net of backup-DX offset."
-  }
- ],
- "results": [
-  {
-   "depends": [],
-   "exact": true,
-   "figure": "r1_meter_rows",
-   "golden": 47528,
-   "graded_as": "Step-by-Step",
-   "id": "R1",
-   "name": "Conformed 2025-2026 SIPA six-table chilled-water, chiller-plant, lottery, bypass, subbill, and tariff mesh",
-   "passes": {
-    "careful": 47528,
-    "quick": 23764,
-    "thorough": 47528
-   }
-  },
-  {
-   "band": [
-    3.78,
-    4.49
-   ],
-   "depends": [
-    "R1"
-   ],
-   "figure": "c1_jurong_commodity_m",
-   "golden": 4.16,
-   "graded_as": "Component 1",
-   "id": "R2",
-   "name": "Jurong West Causal 2027 Chilled-Water Commodity Savings (C1)",
-   "partly": [
-    2.98,
-    5.29
-   ],
-   "passes": {
-    "careful": 2.26,
-    "quick": 2.38,
-    "thorough": 4.16
-   },
-   "precedent": [
-    "L22",
-    "N03",
-    "N13"
-   ]
-  },
-  {
-   "band": [
-    5.78,
-    6.29
-   ],
-   "depends": [
-    "R1"
-   ],
-   "figure": "c2_highpress_bypass_m",
-   "golden": 6.02,
-   "graded_as": "Component 2",
-   "id": "R3",
-   "name": "High-Pressure Legacy vs Tuas South Bypass Plant Energy Penalty Spread (C2)",
-   "partly": [
-    4.98,
-    7.09
-   ],
-   "passes": {
-    "careful": 1.92,
-    "quick": 0.0,
-    "thorough": 6.02
-   },
-   "precedent": [
-    "L46",
-    "N18",
-    "N03"
-   ]
-  },
-  {
-   "band": [
-    2.78,
-    2.82
-   ],
-   "depends": [
-    "R1"
-   ],
-   "figure": "c3_tampines_peak_m",
-   "golden": 2.8,
-   "graded_as": "Component 3",
-   "id": "R4",
-   "name": "Tampines Wafer Coincident-Peak Electricity Demand Savings (C3)",
-   "partly": [
-    2.18,
-    3.42
-   ],
-   "passes": {
-    "careful": 1.76,
-    "quick": 3.0,
-    "thorough": 2.8
-   },
-   "precedent": [
-    "L09",
-    "N32",
-    "L44"
-   ]
-  },
-  {
-   "band": [
-    0.0,
-    1.8
-   ],
-   "depends": [
-    "R2",
-    "R3",
-    "R4"
-   ],
-   "figure": "r5_fal_composite",
-   "golden": 1.0,
-   "graded_as": "Step-by-Step",
-   "id": "R5",
-   "name": "Native-Unit 2026 Falsification Composite Ratio (F1-F3)",
-   "partly": [
-    1.8,
-    3.0
-   ],
-   "passes": {
-    "careful": 8.14,
-    "quick": 11.74,
-    "thorough": 1.0
-   },
-   "precedent": [
-    "L28"
-   ]
-  },
-  {
-   "bands": {
-    "CHANG-BIZ": [
-     3.4,
-     4.19
-    ],
-    "JURONG-W": [
-     4.81,
-     5.55
-    ],
-    "PUNG-DIG": [
-     3.35,
-     3.57
-    ],
-    "SELET-AERO": [
-     1.6,
-     1.8
-    ],
-    "TAMP-WAF": [
-     4.87,
-     5.5
-    ],
-    "TUAS-STH": [
-     4.94,
-     5.34
-    ],
-    "WOODL-IND": [
-     2.92,
-     3.56
-    ]
-   },
-   "depends": [
-    "R2",
-    "R3",
-    "R4",
-    "R5"
-   ],
-   "figure": "estate_savings_2027",
-   "golden": {
-    "CHANG-BIZ": 3.86,
-    "JURONG-W": 5.2,
-    "PUNG-DIG": 3.51,
-    "SELET-AERO": 1.74,
-    "TAMP-WAF": 5.22,
-    "TUAS-STH": 5.11,
-    "WOODL-IND": 3.35
-   },
-   "graded_as": "Ask 1",
-   "id": "R6",
-   "name": "Seven-Estate True 2027 Annual Net Utility Savings (SGD M/yr)",
-   "passes": {
-    "careful": {
-     "CHANG-BIZ": 2.85,
-     "JURONG-W": 1.56,
-     "PUNG-DIG": 2.47,
-     "SELET-AERO": 0.67,
-     "TAMP-WAF": 2.49,
-     "TUAS-STH": 2.53,
-     "WOODL-IND": 2.66
-    },
-    "quick": {
-     "CHANG-BIZ": 6.9,
-     "JURONG-W": 3.83,
-     "PUNG-DIG": 4.69,
-     "SELET-AERO": 2.28,
-     "TAMP-WAF": 4.23,
-     "TUAS-STH": 4.24,
-     "WOODL-IND": 6.87
-    },
-    "thorough": {
-     "CHANG-BIZ": 3.86,
-     "JURONG-W": 5.2,
-     "PUNG-DIG": 3.51,
-     "SELET-AERO": 1.74,
-     "TAMP-WAF": 5.22,
-     "TUAS-STH": 5.11,
-     "WOODL-IND": 3.35
+    "step3": {
+      "name": "Projected 2027 net catchment export-voucher value-added (NOK M/yr)",
+      "kind": "hard",
+      "share": 25.0
     }
-   },
-   "precedent": [
-    "L11",
-    "L32",
-    "L63"
-   ]
   },
-  {
-   "bands": {
-    "expansion_cohort_savings_m": [
-     14.64,
-     16.35
-    ],
-    "pilot_cohort_savings_m": [
-     9.7,
-     11.26
-    ],
-    "portfolio_net_savings_m": [
-     25.95,
-     29.4
-    ]
-   },
-   "depends": [
-    "R2",
-    "R3",
-    "R4",
-    "R6"
-   ],
-   "figure": "r7_portfolio_subtotals",
-   "golden": {
-    "expansion_cohort_savings_m": 15.53,
-    "pilot_cohort_savings_m": 10.72,
-    "portfolio_net_savings_m": 28.0
-   },
-   "graded_as": "Ask 2",
-   "id": "R7",
-   "name": "Expansion, Pilot, and Portfolio 2027 Net Utility Savings Totals (SGD M/yr)",
-   "passes": {
-    "careful": {
-     "expansion_cohort_savings_m": 6.57,
-     "pilot_cohort_savings_m": 7.97,
-     "portfolio_net_savings_m": 15.21
+  "results": [
+    {
+      "id": "R1",
+      "name": "Conformed grant, stabilization, and export voucher archives",
+      "graded_as": "Step-by-Step",
+      "step": "prep",
+      "figure": "r1_controls",
+      "depends": [],
+      "independent": "cluster_renewal_proposals_2027.xlsx and cluster_code_crosswalk.csv",
+      "golden": {
+        "active_clusters": 6,
+        "drafts_dropped_proposals": 2,
+        "drafts_dropped_firm_mix": 2,
+        "s1_clean_rows": 24000,
+        "s2_clean_rows": 100000,
+        "s3_clean_rows": 17280
+      },
+      "precedent": [
+        "R01",
+        "R06"
+      ],
+      "passes": {
+        "quick": {
+          "active_clusters": 8,
+          "drafts_dropped_proposals": 0,
+          "drafts_dropped_firm_mix": 0,
+          "s1_clean_rows": 24150,
+          "s2_clean_rows": 100180,
+          "s3_clean_rows": 17390
+        },
+        "careful": {
+          "active_clusters": 6,
+          "drafts_dropped_proposals": 2,
+          "drafts_dropped_firm_mix": 2,
+          "s1_clean_rows": 24000,
+          "s2_clean_rows": 100000,
+          "s3_clean_rows": 17280
+        },
+        "thorough": {
+          "active_clusters": 6,
+          "drafts_dropped_proposals": 2,
+          "drafts_dropped_firm_mix": 2,
+          "s1_clean_rows": 24000,
+          "s2_clean_rows": 100000,
+          "s3_clean_rows": 17280
+        }
+      }
     },
-    "quick": {
-     "expansion_cohort_savings_m": 12.31,
-     "pilot_cohort_savings_m": 18.45,
-     "portfolio_net_savings_m": 33.04
+    {
+      "id": "R2",
+      "name": "Projected 2027 SME modernization grant causal value-added (NOK M/yr)",
+      "graded_as": "Step 1 (Ask 1)",
+      "step": "step1",
+      "figure": "step1_key_m",
+      "depends": [],
+      "independent": "sme_modernization_grant_panel_2023_2026.csv and cluster_firm_register_2027.xlsx",
+      "golden": {
+        "VERD-FAB": 3.67,
+        "STEI-AGR": 26.01
+      },
+      "bands": {
+        "VERD-FAB": [
+          3.159,
+          4.242
+        ],
+        "STEI-AGR": [
+          24.403,
+          26.435
+        ]
+      },
+      "partly_share": 0.5,
+      "precedent": [
+        "L13",
+        "L14",
+        "L39"
+      ],
+      "passes": {
+        "quick": {
+          "VERD-FAB": 50.38,
+          "STEI-AGR": 54.5
+        },
+        "careful": {
+          "VERD-FAB": 13.58,
+          "STEI-AGR": 14.69
+        },
+        "thorough": {
+          "VERD-FAB": 3.67,
+          "STEI-AGR": 26.01
+        }
+      }
     },
-    "thorough": {
-     "expansion_cohort_savings_m": 15.53,
-     "pilot_cohort_savings_m": 10.72,
-     "portfolio_net_savings_m": 28.0
+    {
+      "id": "R3",
+      "name": "Projected 2027 distress stabilization credit causal value-added (NOK M/yr)",
+      "graded_as": "Step 2 (Ask 2)",
+      "step": "step2",
+      "figure": "step2_key_m",
+      "depends": [],
+      "independent": "stabilization_credit_quarterly_panel_2024_2026.csv and stabilization_eligibility_2027.xlsx",
+      "golden": {
+        "STJO-LOG": 4.76,
+        "ORDA-MET": 26.27
+      },
+      "bands": {
+        "STJO-LOG": [
+          1.781,
+          7.737
+        ],
+        "ORDA-MET": [
+          22.099,
+          28.516
+        ]
+      },
+      "partly_share": 0.5,
+      "precedent": [
+        "L11",
+        "L82",
+        "L17"
+      ],
+      "passes": {
+        "quick": {
+          "STJO-LOG": 31.55,
+          "ORDA-MET": 34.18
+        },
+        "careful": {
+          "STJO-LOG": 13.76,
+          "ORDA-MET": 36.93
+        },
+        "thorough": {
+          "STJO-LOG": 4.76,
+          "ORDA-MET": 26.27
+        }
+      }
+    },
+    {
+      "id": "R4",
+      "name": "Projected 2027 net catchment export-voucher value-added (NOK M/yr)",
+      "graded_as": "Step 3 (Ask 3)",
+      "step": "step3",
+      "figure": "step3_key_m",
+      "depends": [],
+      "independent": "export_voucher_establishment_sales_2023_2026.csv and catchment_market_structure_2026.csv",
+      "golden": {
+        "NAMS-FOR": 2.72,
+        "PORTFOLIO_TOTAL": 67.68
+      },
+      "bands": {
+        "NAMS-FOR": [
+          0.544,
+          6.665
+        ],
+        "PORTFOLIO_TOTAL": [
+          61.769,
+          80.51
+        ]
+      },
+      "partly_share": 0.5,
+      "precedent": [
+        "L23",
+        "L21",
+        "L03"
+      ],
+      "passes": {
+        "quick": {
+          "NAMS-FOR": 32.88,
+          "PORTFOLIO_TOTAL": 136.15
+        },
+        "careful": {
+          "NAMS-FOR": 19.59,
+          "PORTFOLIO_TOTAL": 120.69
+        },
+        "thorough": {
+          "NAMS-FOR": 2.72,
+          "PORTFOLIO_TOTAL": 67.68
+        }
+      }
+    },
+    {
+      "id": "R5",
+      "name": "Native-unit historical falsification diagnostics F1-F3 (composite error ratio)",
+      "graded_as": "Step-by-Step",
+      "step": "val",
+      "figure": "composite_falsification_golden",
+      "depends": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "independent": "",
+      "golden": 1.0,
+      "band": [
+        0.0,
+        1.8
+      ],
+      "precedent": [
+        "L28"
+      ],
+      "passes": {
+        "quick": 24.24,
+        "careful": 10.72,
+        "thorough": 1.0
+      }
+    },
+    {
+      "id": "R6",
+      "name": "Three-tier 2027 cluster renewal classifications",
+      "graded_as": "Recommendation",
+      "step": "rec",
+      "figure": "call_summary",
+      "depends": [
+        "R2",
+        "R3",
+        "R4",
+        "R5"
+      ],
+      "independent": "",
+      "golden": "FULL:ORDA-MET,STEI-AGR,TROND-MAR|TRANS:VERD-FAB|SUNSET:NAMS-FOR,STJO-LOG",
+      "precedent": [
+        "L11"
+      ],
+      "passes": {
+        "quick": "FULL:NAMS-FOR,ORDA-MET,STEI-AGR,STJO-LOG,TROND-MAR,VERD-FAB|TRANS:|SUNSET:",
+        "careful": "FULL:NAMS-FOR,ORDA-MET,STEI-AGR,STJO-LOG,TROND-MAR,VERD-FAB|TRANS:|SUNSET:",
+        "thorough": "FULL:ORDA-MET,STEI-AGR,TROND-MAR|TRANS:VERD-FAB|SUNSET:NAMS-FOR,STJO-LOG"
+      }
     }
-   },
-   "precedent": [
-    "L11",
-    "L32",
-    "L63"
-   ]
-  },
-  {
-   "depends": [
-    "R6",
-    "R7"
-   ],
-   "figure": "r8_tier_call",
-   "golden": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ],
-   "graded_as": "Recommendation",
-   "id": "R8",
-   "name": "2027 Singapore Industrial Estate Rollout Tier Decisions",
-   "ordered": true,
-   "passes": {
-    "careful": [
-     "CHANG-BIZ: Targeted Sub-Loop Pilot",
-     "JURONG-W: Hold at Current Tariff",
-     "PUNG-DIG: Hold at Current Tariff",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Hold at Current Tariff",
-     "TUAS-STH: Targeted Sub-Loop Pilot",
-     "WOODL-IND: Targeted Sub-Loop Pilot"
+  ],
+  "hints": [
+    {
+      "sentence": "SME grant lottery odds rise with firm size while grant CATE falls with firm size, so tier-FE OLS weights mid-sized firms by p(1-p) and misprices LARGE-heavy VERD-FAB and MICRO-heavy STEI-AGR.",
+      "rescues": [
+        "R2"
+      ]
+    },
+    {
+      "sentence": "Stabilization credit eligibility triggered on a 2-quarter revenue dip creates massive AR(1) regression-to-the-mean in before-after and TWFE DiD, inflating low-capital STJO-LOG while pooled RD underprices high-capital ORDA-MET.",
+      "rescues": [
+        "R3"
+      ]
+    },
+    {
+      "sentence": "Export vouchers carry cluster pre-trends and steal sales from paired same-catchment non-recipient competitors in proportion to local market share, erasing domestic NAMS-FOR while sparing export-oriented TROND-MAR.",
+      "rescues": [
+        "R4"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "name": "golden",
+      "answer": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "golden": true
+    },
+    {
+      "name": "direct",
+      "answer": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "FULL_RENEWAL",
+        "STJO-LOG": "FULL_RENEWAL",
+        "NAMS-FOR": "FULL_RENEWAL"
+      }
+    },
+    {
+      "name": "rigorous",
+      "answer": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "FULL_RENEWAL",
+        "STJO-LOG": "FULL_RENEWAL",
+        "NAMS-FOR": "FULL_RENEWAL"
+      }
+    },
+    {
+      "name": "ofs_S1",
+      "answer": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "TRANSITION",
+        "VERD-FAB": "FULL_RENEWAL",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      }
+    },
+    {
+      "name": "ofs_S2",
+      "answer": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "TRANSITION",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "TRANSITION",
+        "NAMS-FOR": "SUNSET"
+      }
+    },
+    {
+      "name": "ofs_S3",
+      "answer": {
+        "TROND-MAR": "TRANSITION",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      }
+    },
+    {
+      "name": "over_S1",
+      "answer": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "TRANSITION",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      }
+    },
+    {
+      "name": "over_S2",
+      "answer": {
+        "TROND-MAR": "TRANSITION",
+        "ORDA-MET": "TRANSITION",
+        "STEI-AGR": "TRANSITION",
+        "VERD-FAB": "SUNSET",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      }
+    },
+    {
+      "name": "over_S3",
+      "answer": {
+        "TROND-MAR": "TRANSITION",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      }
+    },
+    {
+      "name": "cutoff",
+      "answer": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "FULL_RENEWAL",
+        "STJO-LOG": "FULL_RENEWAL",
+        "NAMS-FOR": "FULL_RENEWAL"
+      }
+    },
+    {
+      "name": "cutoff_pool_all",
+      "answer": {
+        "TROND-MAR": "TRANSITION",
+        "ORDA-MET": "TRANSITION",
+        "STEI-AGR": "TRANSITION",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "TRANSITION",
+        "NAMS-FOR": "TRANSITION"
+      }
+    },
+    {
+      "name": "generous",
+      "answer": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "FULL_RENEWAL",
+        "STJO-LOG": "FULL_RENEWAL",
+        "NAMS-FOR": "FULL_RENEWAL"
+      }
+    },
+    {
+      "name": "hedge",
+      "answer": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "FULL_RENEWAL",
+        "STJO-LOG": "TRANSITION",
+        "NAMS-FOR": "TRANSITION"
+      }
+    }
+  ],
+  "forcing": {
+    "kind": "map",
+    "golden_answer": {
+      "TROND-MAR": "FULL_RENEWAL",
+      "ORDA-MET": "FULL_RENEWAL",
+      "STEI-AGR": "FULL_RENEWAL",
+      "VERD-FAB": "TRANSITION",
+      "STJO-LOG": "SUNSET",
+      "NAMS-FOR": "SUNSET"
+    },
+    "golden_family": [
+      {
+        "name": "V_S1_lin_ols",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S1_neyman",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S1_ols_cov",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S1_hajek_ipw",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S1_aipw",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S1_huber",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S1_emp_w",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S1_ridge",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S1_eb_shrink",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S1_trim1",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S1_log_ipw",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S1_2426",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S1_2526",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S1_2026",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S2_rd_tri_14",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S2_rd_tri_10",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S2_rd_tri_18",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S2_rd_tri_24",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S2_rd_unif_14",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S2_rd_epan_14",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S2_rd_quad_22",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S2_unadj_rd_10",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S2_unadj_rd_14",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S2_unadj_rd_20",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S2_unadj_quad_22",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S2_bin3_unadj",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S2_bin3_cov",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S2_bin4_unadj",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S2_bin4_cov",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S2_ancova_p1",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S2_ancova_p2",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S2_ancova_p3",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S2_ancova_w",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S2_ancova_huber",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S2_dyn_cf_ar",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S2_rd_2025",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S2_rd_2026",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S2_diffdisc_pre01_10",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S2_diffdisc_pre01_14",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S3_trend1_joint",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S3_trend1_int",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S3_trend1_huber",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S3_trend1_huber_int",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S3_trend1_predet",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S3_trend1_predet_int",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S3_trend1_predet_hub",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S3_trend2_joint",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S3_trend2_int",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S3_trend2_huber",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S3_catchment_agg",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S3_catchment_q2",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S3_2426_joint",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S3_2426_predet",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S3_direct_catch_lin",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S3_direct_catch_predet",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S3_direct_catch_q2",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_S3_direct_cs_predet",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "V_JOINT_robust",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      }
     ],
-    "quick": [
-     "CHANG-BIZ: Full Estate Expansion",
-     "JURONG-W: Targeted Sub-Loop Pilot",
-     "PUNG-DIG: Full Estate Expansion",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Targeted Sub-Loop Pilot",
-     "TUAS-STH: Targeted Sub-Loop Pilot",
-     "WOODL-IND: Full Estate Expansion"
+    "shortcuts": [
+      {
+        "name": "direct",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "FULL_RENEWAL",
+          "STJO-LOG": "FULL_RENEWAL",
+          "NAMS-FOR": "FULL_RENEWAL"
+        }
+      },
+      {
+        "name": "rigorous",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "FULL_RENEWAL",
+          "STJO-LOG": "FULL_RENEWAL",
+          "NAMS-FOR": "FULL_RENEWAL"
+        }
+      },
+      {
+        "name": "ofs_S1",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "TRANSITION",
+          "VERD-FAB": "FULL_RENEWAL",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "ofs_S2",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "TRANSITION",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "TRANSITION",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "ofs_S3",
+        "answer": {
+          "TROND-MAR": "TRANSITION",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "over_S1",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "TRANSITION",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "over_S2",
+        "answer": {
+          "TROND-MAR": "TRANSITION",
+          "ORDA-MET": "TRANSITION",
+          "STEI-AGR": "TRANSITION",
+          "VERD-FAB": "SUNSET",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "over_S3",
+        "answer": {
+          "TROND-MAR": "TRANSITION",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "cutoff",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "FULL_RENEWAL",
+          "STJO-LOG": "FULL_RENEWAL",
+          "NAMS-FOR": "FULL_RENEWAL"
+        }
+      },
+      {
+        "name": "cutoff_pool_all",
+        "answer": {
+          "TROND-MAR": "TRANSITION",
+          "ORDA-MET": "TRANSITION",
+          "STEI-AGR": "TRANSITION",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "TRANSITION",
+          "NAMS-FOR": "TRANSITION"
+        }
+      },
+      {
+        "name": "generous",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "FULL_RENEWAL",
+          "STJO-LOG": "FULL_RENEWAL",
+          "NAMS-FOR": "FULL_RENEWAL"
+        }
+      },
+      {
+        "name": "hedge",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "FULL_RENEWAL",
+          "STJO-LOG": "TRANSITION",
+          "NAMS-FOR": "TRANSITION"
+        }
+      }
     ],
-    "thorough": [
-     "CHANG-BIZ: Targeted Sub-Loop Pilot",
-     "JURONG-W: Full Estate Expansion",
-     "PUNG-DIG: Targeted Sub-Loop Pilot",
-     "SELET-AERO: Hold at Current Tariff",
-     "TAMP-WAF: Full Estate Expansion",
-     "TUAS-STH: Full Estate Expansion",
-     "WOODL-IND: Targeted Sub-Loop Pilot"
+    "perturbations": [
+      {
+        "name": "s1_grant_firms_plus_10pct",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "s1_grant_firms_minus_10pct",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "s2_stab_firms_plus_10pct",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "s2_stab_firms_minus_10pct",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "s3_voucher_estabs_plus_10pct",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      },
+      {
+        "name": "s3_voucher_estabs_minus_10pct",
+        "answer": {
+          "TROND-MAR": "FULL_RENEWAL",
+          "ORDA-MET": "FULL_RENEWAL",
+          "STEI-AGR": "FULL_RENEWAL",
+          "VERD-FAB": "TRANSITION",
+          "STJO-LOG": "SUNSET",
+          "NAMS-FOR": "SUNSET"
+        }
+      }
     ]
-   },
-   "precedent": [
-    "L11",
-    "L32",
-    "L63"
-   ]
+  },
+  "factorial": {
+    "golden_answer": {
+      "TROND-MAR": "FULL_RENEWAL",
+      "ORDA-MET": "FULL_RENEWAL",
+      "STEI-AGR": "FULL_RENEWAL",
+      "VERD-FAB": "TRANSITION",
+      "STJO-LOG": "SUNSET",
+      "NAMS-FOR": "SUNSET"
+    },
+    "reflex_route": {
+      "answer": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "FULL_RENEWAL",
+        "STJO-LOG": "FULL_RENEWAL",
+        "NAMS-FOR": "FULL_RENEWAL"
+      }
+    },
+    "judgments": [
+      {
+        "id": "S1",
+        "kind": "stump",
+        "step": "step1",
+        "name": "stratified-odds tier CATE post-stratification (assignment_odds_by_group)",
+        "precedent": [
+          "L13",
+          "L14",
+          "L39"
+        ],
+        "dropped": {
+          "answer": {
+            "TROND-MAR": "FULL_RENEWAL",
+            "ORDA-MET": "FULL_RENEWAL",
+            "STEI-AGR": "TRANSITION",
+            "VERD-FAB": "FULL_RENEWAL",
+            "STJO-LOG": "SUNSET",
+            "NAMS-FOR": "SUNSET"
+          },
+          "results_moved": [
+            "R2"
+          ]
+        },
+        "alone": {
+          "answer": {
+            "TROND-MAR": "FULL_RENEWAL",
+            "ORDA-MET": "FULL_RENEWAL",
+            "STEI-AGR": "FULL_RENEWAL",
+            "VERD-FAB": "FULL_RENEWAL",
+            "STJO-LOG": "TRANSITION",
+            "NAMS-FOR": "FULL_RENEWAL"
+          },
+          "results_rescued": [
+            "R2"
+          ]
+        }
+      },
+      {
+        "id": "S2",
+        "kind": "stump",
+        "step": "step2",
+        "name": "Ashenfelter-dip cutoff RD / pre-dip dynamic ANCOVA interacted with capital intensity (selection_on_peak_baseline)",
+        "precedent": [
+          "L11",
+          "L82",
+          "L17"
+        ],
+        "dropped": {
+          "answer": {
+            "TROND-MAR": "FULL_RENEWAL",
+            "ORDA-MET": "FULL_RENEWAL",
+            "STEI-AGR": "FULL_RENEWAL",
+            "VERD-FAB": "FULL_RENEWAL",
+            "STJO-LOG": "TRANSITION",
+            "NAMS-FOR": "SUNSET"
+          },
+          "results_moved": [
+            "R3"
+          ]
+        },
+        "alone": {
+          "answer": {
+            "TROND-MAR": "FULL_RENEWAL",
+            "ORDA-MET": "FULL_RENEWAL",
+            "STEI-AGR": "FULL_RENEWAL",
+            "VERD-FAB": "FULL_RENEWAL",
+            "STJO-LOG": "TRANSITION",
+            "NAMS-FOR": "TRANSITION"
+          },
+          "results_rescued": [
+            "R3"
+          ]
+        }
+      },
+      {
+        "id": "S3",
+        "kind": "stump",
+        "step": "step3",
+        "name": "unit-trend catchment DiD netting local-share competitor cannibalization (cannibalisation_with_pretrend)",
+        "precedent": [
+          "L23",
+          "L21",
+          "L03"
+        ],
+        "dropped": {
+          "answer": {
+            "TROND-MAR": "FULL_RENEWAL",
+            "ORDA-MET": "FULL_RENEWAL",
+            "STEI-AGR": "FULL_RENEWAL",
+            "VERD-FAB": "FULL_RENEWAL",
+            "STJO-LOG": "TRANSITION",
+            "NAMS-FOR": "TRANSITION"
+          },
+          "results_moved": [
+            "R4"
+          ]
+        },
+        "alone": {
+          "answer": {
+            "TROND-MAR": "FULL_RENEWAL",
+            "ORDA-MET": "FULL_RENEWAL",
+            "STEI-AGR": "FULL_RENEWAL",
+            "VERD-FAB": "FULL_RENEWAL",
+            "STJO-LOG": "TRANSITION",
+            "NAMS-FOR": "TRANSITION"
+          },
+          "results_rescued": [
+            "R4"
+          ]
+        }
+      },
+      {
+        "id": "R1",
+        "kind": "reflex",
+        "name": "deduplication, European slash dates, legacy TRD-C1..C6 mapping, DRAFT_2026 and distractor exclusion",
+        "precedent": [
+          "R01",
+          "R06"
+        ]
+      }
+    ]
   }
- ],
- "routes": [
-  {
-   "answer": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ],
-   "golden": true,
-   "name": "golden"
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Hold at Current Tariff",
-    "JURONG-W: Targeted Sub-Loop Pilot",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Targeted Sub-Loop Pilot",
-    "WOODL-IND: Hold at Current Tariff"
-   ],
-   "name": "S1 lost alone"
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Full Estate Expansion",
-    "JURONG-W: Targeted Sub-Loop Pilot",
-    "PUNG-DIG: Hold at Current Tariff",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Targeted Sub-Loop Pilot",
-    "TUAS-STH: Targeted Sub-Loop Pilot",
-    "WOODL-IND: Full Estate Expansion"
-   ],
-   "name": "S2 lost alone"
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Targeted Sub-Loop Pilot",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ],
-   "name": "S3 lost alone"
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Hold at Current Tariff",
-    "JURONG-W: Hold at Current Tariff",
-    "PUNG-DIG: Hold at Current Tariff",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Targeted Sub-Loop Pilot",
-    "TUAS-STH: Targeted Sub-Loop Pilot",
-    "WOODL-IND: Hold at Current Tariff"
-   ],
-   "name": "S1+S2 lost"
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Hold at Current Tariff",
-    "JURONG-W: Targeted Sub-Loop Pilot",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Targeted Sub-Loop Pilot",
-    "TUAS-STH: Targeted Sub-Loop Pilot",
-    "WOODL-IND: Hold at Current Tariff"
-   ],
-   "name": "S1+S3 lost"
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Full Estate Expansion",
-    "JURONG-W: Targeted Sub-Loop Pilot",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Targeted Sub-Loop Pilot",
-    "TUAS-STH: Targeted Sub-Loop Pilot",
-    "WOODL-IND: Full Estate Expansion"
-   ],
-   "name": "S2+S3 lost"
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Hold at Current Tariff",
-    "PUNG-DIG: Hold at Current Tariff",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Hold at Current Tariff",
-    "TUAS-STH: Targeted Sub-Loop Pilot",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ],
-   "name": "reflex route"
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Full Estate Expansion",
-    "JURONG-W: Targeted Sub-Loop Pilot",
-    "PUNG-DIG: Full Estate Expansion",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Targeted Sub-Loop Pilot",
-    "TUAS-STH: Targeted Sub-Loop Pilot",
-    "WOODL-IND: Full Estate Expansion"
-   ],
-   "name": "direct route"
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Hold at Current Tariff",
-    "PUNG-DIG: Hold at Current Tariff",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Hold at Current Tariff",
-    "TUAS-STH: Targeted Sub-Loop Pilot",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ],
-   "name": "rigorous standard route"
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Full Estate Expansion",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Full Estate Expansion",
-    "SELET-AERO: Targeted Sub-Loop Pilot",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Full Estate Expansion"
-   ],
-   "name": "run_generous"
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Targeted Sub-Loop Pilot",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Targeted Sub-Loop Pilot",
-    "TUAS-STH: Targeted Sub-Loop Pilot",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ],
-   "name": "run_hedge"
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Hold at Current Tariff",
-    "JURONG-W: Hold at Current Tariff",
-    "PUNG-DIG: Hold at Current Tariff",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Hold at Current Tariff",
-    "TUAS-STH: Hold at Current Tariff",
-    "WOODL-IND: Hold at Current Tariff"
-   ],
-   "name": "run_cutoff"
-  }
- ],
- "weights": {
-  "asks": 53,
-  "components": 20,
-  "instruction": 9,
-  "recommendation": 18
- }
 }

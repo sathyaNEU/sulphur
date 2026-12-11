@@ -1,1736 +1,3900 @@
 {
- "architecture": "v1",
- "as_of": "2027-01-19",
- "c1_band": [
-  3.78,
-  4.49
- ],
- "c1_jurong_commodity_m": 4.16,
- "c2_band": [
-  5.78,
-  6.29
- ],
- "c2_highpress_bypass_m": 6.02,
- "c3_band": [
-  2.78,
-  2.82
- ],
- "c3_tampines_peak_m": 2.8,
- "estate_bands": {
-  "CHANG-BIZ": [
-   3.4,
-   4.19
+  "task": "ag_task6",
+  "architecture": "v2",
+  "organization": "Trondelag Regional Enterprise Board",
+  "as_of": "2026-12-31",
+  "line_renew_nok_m": 44.0,
+  "line_trans_nok_m": 28.0,
+  "nok_k_to_m_divisor": 1000,
+  "ranked_clusters": [
+    "ORDA-MET",
+    "TROND-MAR",
+    "STEI-AGR",
+    "VERD-FAB",
+    "STJO-LOG",
+    "NAMS-FOR"
   ],
-  "JURONG-W": [
-   4.81,
-   5.55
+  "call_tiers": {
+    "TROND-MAR": "FULL_RENEWAL",
+    "ORDA-MET": "FULL_RENEWAL",
+    "STEI-AGR": "FULL_RENEWAL",
+    "VERD-FAB": "TRANSITION",
+    "STJO-LOG": "SUNSET",
+    "NAMS-FOR": "SUNSET"
+  },
+  "call_summary": "FULL:ORDA-MET,STEI-AGR,TROND-MAR|TRANS:VERD-FAB|SUNSET:NAMS-FOR,STJO-LOG",
+  "call_full_renewal": [
+    "ORDA-MET",
+    "TROND-MAR",
+    "STEI-AGR"
   ],
-  "PUNG-DIG": [
-   3.35,
-   3.57
+  "call_transition": [
+    "VERD-FAB"
   ],
-  "SELET-AERO": [
-   1.6,
-   1.8
+  "call_sunset": [
+    "STJO-LOG",
+    "NAMS-FOR"
   ],
-  "TAMP-WAF": [
-   4.87,
-   5.5
+  "dedup_neutral_tiers": {
+    "TROND-MAR": "FULL_RENEWAL",
+    "ORDA-MET": "FULL_RENEWAL",
+    "STEI-AGR": "FULL_RENEWAL",
+    "VERD-FAB": "TRANSITION",
+    "STJO-LOG": "SUNSET",
+    "NAMS-FOR": "SUNSET"
+  },
+  "clusters": {
+    "ORDA-MET": {
+      "rank": 1,
+      "proposal_id": "TRB-2027-02",
+      "cluster_code": "ORDA-MET",
+      "cluster_name": "Orkdal Metallurgy & Process Industry Cluster",
+      "s1_micro_firms": 39,
+      "s1_mid_firms": 34,
+      "s1_large_firms": 21,
+      "s1_grant_m": 15.3905,
+      "s1_band": [
+        14.446,
+        15.788
+      ],
+      "s2_firms_2027": 104,
+      "s2_mean_cap_int": 0.901,
+      "s2_stab_m": 26.2746,
+      "s2_band": [
+        22.099,
+        28.516
+      ],
+      "s3_estab_2027": 96,
+      "s3_local_share": 0.42,
+      "s3_voucher_m": 11.9684,
+      "s3_band": [
+        10.619,
+        16.359
+      ],
+      "total_causal_va_m": 53.6335,
+      "margin_vs_nearest_line_m": 9.6335,
+      "renewal_tier": "FULL_RENEWAL",
+      "hist_direct_s1_m": 48.33,
+      "hist_rigorous_s1_m": 13.03,
+      "hist_ofs_s1_m": 13.04,
+      "hist_over_s1_m": 7.37,
+      "hist_direct_s2_m": 34.18,
+      "hist_rigorous_s2_m": 36.93,
+      "hist_ofs_s2_m": 15.99,
+      "hist_over_s2_m": 2.08,
+      "hist_direct_s3_m": 21.76,
+      "hist_rigorous_s3_m": 20.01,
+      "hist_ofs_s3_m": 10.41,
+      "hist_over_s3_m": 4.4
+    },
+    "TROND-MAR": {
+      "rank": 2,
+      "proposal_id": "TRB-2027-01",
+      "cluster_code": "TROND-MAR",
+      "cluster_name": "Trondheim Maritime & Ocean-Tech Cluster",
+      "s1_micro_firms": 40,
+      "s1_mid_firms": 35,
+      "s1_large_firms": 29,
+      "s1_grant_m": 15.9452,
+      "s1_band": [
+        15.011,
+        16.342
+      ],
+      "s2_firms_2027": 96,
+      "s2_mean_cap_int": 0.546,
+      "s2_stab_m": 15.7821,
+      "s2_band": [
+        14.586,
+        16.351
+      ],
+      "s3_estab_2027": 112,
+      "s3_local_share": 0.08,
+      "s3_voucher_m": 21.5584,
+      "s3_band": [
+        19.435,
+        23.028
+      ],
+      "total_causal_va_m": 53.2857,
+      "margin_vs_nearest_line_m": 9.2857,
+      "renewal_tier": "FULL_RENEWAL",
+      "hist_direct_s1_m": 53.47,
+      "hist_rigorous_s1_m": 14.41,
+      "hist_ofs_s1_m": 14.43,
+      "hist_over_s1_m": 8.16,
+      "hist_direct_s2_m": 31.55,
+      "hist_rigorous_s2_m": 25.25,
+      "hist_ofs_s2_m": 14.76,
+      "hist_over_s2_m": 1.92,
+      "hist_direct_s3_m": 20.62,
+      "hist_rigorous_s3_m": 23.35,
+      "hist_ofs_s3_m": 12.14,
+      "hist_over_s3_m": 5.14
+    },
+    "STEI-AGR": {
+      "rank": 3,
+      "proposal_id": "TRB-2027-03",
+      "cluster_code": "STEI-AGR",
+      "cluster_name": "Steinkjer Bio-Economy & Agri-Processing Cluster",
+      "s1_micro_firms": 93,
+      "s1_mid_firms": 10,
+      "s1_large_firms": 3,
+      "s1_grant_m": 26.0078,
+      "s1_band": [
+        24.403,
+        26.435
+      ],
+      "s2_firms_2027": 92,
+      "s2_mean_cap_int": 0.528,
+      "s2_stab_m": 14.7068,
+      "s2_band": [
+        13.503,
+        15.316
+      ],
+      "s3_estab_2027": 98,
+      "s3_local_share": 0.42,
+      "s3_voucher_m": 12.2177,
+      "s3_band": [
+        10.442,
+        14.507
+      ],
+      "total_causal_va_m": 52.9323,
+      "margin_vs_nearest_line_m": 8.9323,
+      "renewal_tier": "FULL_RENEWAL",
+      "hist_direct_s1_m": 54.5,
+      "hist_rigorous_s1_m": 14.69,
+      "hist_ofs_s1_m": 14.71,
+      "hist_over_s1_m": 8.31,
+      "hist_direct_s2_m": 30.23,
+      "hist_rigorous_s2_m": 23.77,
+      "hist_ofs_s2_m": 14.14,
+      "hist_over_s2_m": 1.84,
+      "hist_direct_s3_m": 20.67,
+      "hist_rigorous_s3_m": 20.43,
+      "hist_ofs_s3_m": 10.62,
+      "hist_over_s3_m": 4.49
+    },
+    "VERD-FAB": {
+      "rank": 4,
+      "proposal_id": "TRB-2027-04",
+      "cluster_code": "VERD-FAB",
+      "cluster_name": "Verdal Offshore Fabrication & Yard Cluster",
+      "s1_micro_firms": 3,
+      "s1_mid_firms": 9,
+      "s1_large_firms": 86,
+      "s1_grant_m": 3.6742,
+      "s1_band": [
+        3.159,
+        4.242
+      ],
+      "s2_firms_2027": 106,
+      "s2_mean_cap_int": 0.78,
+      "s2_stab_m": 23.5861,
+      "s2_band": [
+        22.497,
+        24.836
+      ],
+      "s3_estab_2027": 95,
+      "s3_local_share": 0.38,
+      "s3_voucher_m": 12.6017,
+      "s3_band": [
+        10.578,
+        14.623
+      ],
+      "total_causal_va_m": 39.862,
+      "margin_vs_nearest_line_m": 4.138,
+      "renewal_tier": "TRANSITION",
+      "hist_direct_s1_m": 50.38,
+      "hist_rigorous_s1_m": 13.58,
+      "hist_ofs_s1_m": 13.6,
+      "hist_over_s1_m": 7.69,
+      "hist_direct_s2_m": 34.84,
+      "hist_rigorous_s2_m": 34.31,
+      "hist_ofs_s2_m": 16.3,
+      "hist_over_s2_m": 2.12,
+      "hist_direct_s3_m": 20.5,
+      "hist_rigorous_s3_m": 19.8,
+      "hist_ofs_s3_m": 10.3,
+      "hist_over_s3_m": 4.36
+    },
+    "STJO-LOG": {
+      "rank": 5,
+      "proposal_id": "TRB-2027-05",
+      "cluster_code": "STJO-LOG",
+      "cluster_name": "Stjordal Freight & Cold-Chain Logistics Cluster",
+      "s1_micro_firms": 17,
+      "s1_mid_firms": 33,
+      "s1_large_firms": 46,
+      "s1_grant_m": 9.917,
+      "s1_band": [
+        9.352,
+        10.291
+      ],
+      "s2_firms_2027": 96,
+      "s2_mean_cap_int": 0.086,
+      "s2_stab_m": 4.7585,
+      "s2_band": [
+        1.781,
+        7.737
+      ],
+      "s3_estab_2027": 84,
+      "s3_local_share": 0.65,
+      "s3_voucher_m": 6.6189,
+      "s3_band": [
+        5.635,
+        9.132
+      ],
+      "total_causal_va_m": 21.2944,
+      "margin_vs_nearest_line_m": -6.7056,
+      "renewal_tier": "SUNSET",
+      "hist_direct_s1_m": 49.36,
+      "hist_rigorous_s1_m": 13.3,
+      "hist_ofs_s1_m": 13.32,
+      "hist_over_s1_m": 7.53,
+      "hist_direct_s2_m": 31.55,
+      "hist_rigorous_s2_m": 13.76,
+      "hist_ofs_s2_m": 14.76,
+      "hist_over_s2_m": 1.92,
+      "hist_direct_s3_m": 19.72,
+      "hist_rigorous_s3_m": 17.51,
+      "hist_ofs_s3_m": 9.1,
+      "hist_over_s3_m": 3.85
+    },
+    "NAMS-FOR": {
+      "rank": 6,
+      "proposal_id": "TRB-2027-06",
+      "cluster_code": "NAMS-FOR",
+      "cluster_name": "Namdalen Forestry & Timber Products Cluster",
+      "s1_micro_firms": 21,
+      "s1_mid_firms": 28,
+      "s1_large_firms": 37,
+      "s1_grant_m": 10.1131,
+      "s1_band": [
+        9.488,
+        10.489
+      ],
+      "s2_firms_2027": 90,
+      "s2_mean_cap_int": 0.157,
+      "s2_stab_m": 6.0529,
+      "s2_band": [
+        3.475,
+        8.374
+      ],
+      "s3_estab_2027": 94,
+      "s3_local_share": 0.9,
+      "s3_voucher_m": 2.7197,
+      "s3_band": [
+        0.544,
+        6.665
+      ],
+      "total_causal_va_m": 18.8857,
+      "margin_vs_nearest_line_m": -9.1143,
+      "renewal_tier": "SUNSET",
+      "hist_direct_s1_m": 44.21,
+      "hist_rigorous_s1_m": 11.92,
+      "hist_ofs_s1_m": 11.93,
+      "hist_over_s1_m": 6.75,
+      "hist_direct_s2_m": 29.58,
+      "hist_rigorous_s2_m": 14.56,
+      "hist_ofs_s2_m": 13.84,
+      "hist_over_s2_m": 1.8,
+      "hist_direct_s3_m": 32.88,
+      "hist_rigorous_s3_m": 19.59,
+      "hist_ofs_s3_m": 10.19,
+      "hist_over_s3_m": 4.31
+    }
+  },
+  "step1_grant_m": {
+    "TROND-MAR": 15.95,
+    "ORDA-MET": 15.39,
+    "STEI-AGR": 26.01,
+    "VERD-FAB": 3.67,
+    "STJO-LOG": 9.92,
+    "NAMS-FOR": 10.11
+  },
+  "step1_total_m": 81.05,
+  "step1_key_m": {
+    "VERD-FAB": 3.67,
+    "STEI-AGR": 26.01
+  },
+  "step2_stab_m": {
+    "TROND-MAR": 15.78,
+    "ORDA-MET": 26.27,
+    "STEI-AGR": 14.71,
+    "VERD-FAB": 23.59,
+    "STJO-LOG": 4.76,
+    "NAMS-FOR": 6.05
+  },
+  "step2_total_m": 91.16,
+  "step2_key_m": {
+    "STJO-LOG": 4.76,
+    "ORDA-MET": 26.27
+  },
+  "step3_voucher_m": {
+    "TROND-MAR": 21.56,
+    "ORDA-MET": 11.97,
+    "STEI-AGR": 12.22,
+    "VERD-FAB": 12.6,
+    "STJO-LOG": 6.62,
+    "NAMS-FOR": 2.72
+  },
+  "step3_total_m": 67.68,
+  "step3_key_m": {
+    "NAMS-FOR": 2.72,
+    "PORTFOLIO_TOTAL": 67.68
+  },
+  "portfolio_total_va_m": 239.89,
+  "step_bands": {
+    "S1": {
+      "TROND-MAR": [
+        15.011,
+        16.342
+      ],
+      "ORDA-MET": [
+        14.446,
+        15.788
+      ],
+      "STEI-AGR": [
+        24.403,
+        26.435
+      ],
+      "VERD-FAB": [
+        3.159,
+        4.242
+      ],
+      "STJO-LOG": [
+        9.352,
+        10.291
+      ],
+      "NAMS-FOR": [
+        9.488,
+        10.489
+      ],
+      "PORTFOLIO_TOTAL": [
+        77.542,
+        82.056
+      ]
+    },
+    "S2": {
+      "TROND-MAR": [
+        14.586,
+        16.351
+      ],
+      "ORDA-MET": [
+        22.099,
+        28.516
+      ],
+      "STEI-AGR": [
+        13.503,
+        15.316
+      ],
+      "VERD-FAB": [
+        22.497,
+        24.836
+      ],
+      "STJO-LOG": [
+        1.781,
+        7.737
+      ],
+      "NAMS-FOR": [
+        3.475,
+        8.374
+      ],
+      "PORTFOLIO_TOTAL": [
+        83.608,
+        95.04
+      ]
+    },
+    "S3": {
+      "TROND-MAR": [
+        19.435,
+        23.028
+      ],
+      "ORDA-MET": [
+        10.619,
+        16.359
+      ],
+      "STEI-AGR": [
+        10.442,
+        14.507
+      ],
+      "VERD-FAB": [
+        10.578,
+        14.623
+      ],
+      "STJO-LOG": [
+        5.635,
+        9.132
+      ],
+      "NAMS-FOR": [
+        0.544,
+        6.665
+      ],
+      "PORTFOLIO_TOTAL": [
+        61.769,
+        80.51
+      ]
+    }
+  },
+  "family_spread_m": {
+    "TROND-MAR": 1.5247,
+    "ORDA-MET": 3.4335,
+    "STEI-AGR": 1.6117,
+    "VERD-FAB": 1.349,
+    "STJO-LOG": 1.9856,
+    "NAMS-FOR": 2.9253
+  },
+  "min_clearance_m": 4.138,
+  "r1_controls": {
+    "active_clusters": 6,
+    "drafts_dropped_proposals": 2,
+    "drafts_dropped_firm_mix": 2,
+    "s1_clean_rows": 24000,
+    "s2_clean_rows": 100000,
+    "s3_clean_rows": 17280
+  },
+  "controls": {
+    "active_clusters": 6,
+    "drafts_dropped_proposals": 2,
+    "drafts_dropped_firm_mix": 2,
+    "s1_raw_rows": 24150,
+    "s1_clean_rows": 24000,
+    "s1_dups_dropped": 150,
+    "s1_slash_dates": 6504,
+    "s1_legacy_mapped": 12000,
+    "s2_firms": 10000,
+    "s2_raw_rows": 100180,
+    "s2_clean_rows": 100000,
+    "s2_dups_dropped": 180,
+    "s2_slash_dates": 24991,
+    "s2_legacy_mapped": 40000,
+    "s3_rollout_estabs": 144,
+    "s3_estabs": 360,
+    "s3_raw_rows": 17390,
+    "s3_clean_rows": 17280,
+    "s3_dups_dropped": 110,
+    "s3_slash_dates": 4489,
+    "s3_legacy_mapped": 6912
+  },
+  "n_step_variants": 57,
+  "s1_n_firms": 6000,
+  "s2_n_quarters": 10,
+  "s2_cutoff": -0.07,
+  "s2_rd_bw": 0.14,
+  "s2_over_const_q": 5.0,
+  "s3_n_months": 48,
+  "s3_over_haircut_pct": 78,
+  "s3_ofs_haircut_pct": 48,
+  "fitted_params": {
+    "s1": {
+      "tau_micro_knok": 264.221,
+      "tau_mid_knok": 137.7952,
+      "tau_large_knok": 19.0863,
+      "obs_odds_micro_pct": 20.0684,
+      "obs_odds_mid_pct": 50.1499,
+      "obs_odds_large_pct": 79.3112,
+      "tau_fe_angrist_knok": 138.5749,
+      "tau_ipw_pool_knok": 138.7608,
+      "tau_raw_diff_knok": 514.1273,
+      "tau_over_knok": 78.4408
+    },
+    "s2": {
+      "rd_b0_q": 7.061,
+      "rd_b1_q": 62.287,
+      "did_b0_q": 30.275,
+      "did_b1_q": 64.942,
+      "ba_lift_q": 82.159,
+      "rd_pool_q": 38.434,
+      "n_enrolled_hist": 1244
+    },
+    "s3": {
+      "gross_m_knok": 17.37,
+      "cannib_slope_m_knok": 16.621,
+      "cannib_beta": 0.957
+    }
+  },
+  "falsification": {
+    "f1": {
+      "golden": 8.232,
+      "direct": 379.44,
+      "rigorous": 79.317,
+      "ofs": 79.267,
+      "cutoff": 79.317,
+      "over": 95.431
+    },
+    "f2": {
+      "golden": 4.554,
+      "direct": 41.865,
+      "rigorous": 23.191,
+      "ofs": 15.823,
+      "cutoff": 23.191,
+      "over": 29.178
+    },
+    "f3": {
+      "golden": 0.471,
+      "direct": 8.211,
+      "rigorous": 8.211,
+      "ofs": 3.344,
+      "cutoff": 8.211,
+      "over": 5.941
+    },
+    "composite": {
+      "golden": 1.0,
+      "direct": 24.24,
+      "rigorous": 10.72,
+      "ofs": 6.73,
+      "cutoff": 10.72,
+      "over": 10.2
+    }
+  },
+  "composite_falsification_golden": 1.0,
+  "variants": {
+    "V_S1_lin_ols": {
+      "step": "Step1",
+      "name": "V_S1_lin_ols",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 4.138,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.78,
+        "ORDA-MET": 26.27,
+        "STEI-AGR": 14.71,
+        "VERD-FAB": 23.59,
+        "STJO-LOG": 4.76,
+        "NAMS-FOR": 6.05
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 53.286,
+        "ORDA-MET": 53.633,
+        "STEI-AGR": 52.932,
+        "VERD-FAB": 39.862,
+        "STJO-LOG": 21.294,
+        "NAMS-FOR": 18.886
+      }
+    },
+    "V_S1_neyman": {
+      "step": "Step1",
+      "name": "V_S1_neyman",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 4.3,
+      "s1": {
+        "TROND-MAR": 15.85,
+        "ORDA-MET": 15.31,
+        "STEI-AGR": 25.9,
+        "VERD-FAB": 3.51,
+        "STJO-LOG": 9.82,
+        "NAMS-FOR": 10.03
+      },
+      "s2": {
+        "TROND-MAR": 15.78,
+        "ORDA-MET": 26.27,
+        "STEI-AGR": 14.71,
+        "VERD-FAB": 23.59,
+        "STJO-LOG": 4.76,
+        "NAMS-FOR": 6.05
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 53.193,
+        "ORDA-MET": 53.557,
+        "STEI-AGR": 52.823,
+        "VERD-FAB": 39.7,
+        "STJO-LOG": 21.196,
+        "NAMS-FOR": 18.799
+      }
+    },
+    "V_S1_ols_cov": {
+      "step": "Step1",
+      "name": "V_S1_ols_cov",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 4.14,
+      "s1": {
+        "TROND-MAR": 15.94,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.78,
+        "ORDA-MET": 26.27,
+        "STEI-AGR": 14.71,
+        "VERD-FAB": 23.59,
+        "STJO-LOG": 4.76,
+        "NAMS-FOR": 6.05
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 53.284,
+        "ORDA-MET": 53.632,
+        "STEI-AGR": 52.93,
+        "VERD-FAB": 39.86,
+        "STJO-LOG": 21.293,
+        "NAMS-FOR": 18.884
+      }
+    },
+    "V_S1_hajek_ipw": {
+      "step": "Step1",
+      "name": "V_S1_hajek_ipw",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 4.3,
+      "s1": {
+        "TROND-MAR": 15.85,
+        "ORDA-MET": 15.31,
+        "STEI-AGR": 25.9,
+        "VERD-FAB": 3.51,
+        "STJO-LOG": 9.82,
+        "NAMS-FOR": 10.03
+      },
+      "s2": {
+        "TROND-MAR": 15.78,
+        "ORDA-MET": 26.27,
+        "STEI-AGR": 14.71,
+        "VERD-FAB": 23.59,
+        "STJO-LOG": 4.76,
+        "NAMS-FOR": 6.05
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 53.193,
+        "ORDA-MET": 53.557,
+        "STEI-AGR": 52.823,
+        "VERD-FAB": 39.7,
+        "STJO-LOG": 21.196,
+        "NAMS-FOR": 18.799
+      }
+    },
+    "V_S1_aipw": {
+      "step": "Step1",
+      "name": "V_S1_aipw",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 4.134,
+      "s1": {
+        "TROND-MAR": 15.94,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 25.99,
+        "VERD-FAB": 3.68,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.78,
+        "ORDA-MET": 26.27,
+        "STEI-AGR": 14.71,
+        "VERD-FAB": 23.59,
+        "STJO-LOG": 4.76,
+        "NAMS-FOR": 6.05
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 53.281,
+        "ORDA-MET": 53.629,
+        "STEI-AGR": 52.918,
+        "VERD-FAB": 39.866,
+        "STJO-LOG": 21.294,
+        "NAMS-FOR": 18.884
+      }
+    },
+    "V_S1_huber": {
+      "step": "Step1",
+      "name": "V_S1_huber",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 4.184,
+      "s1": {
+        "TROND-MAR": 15.86,
+        "ORDA-MET": 15.31,
+        "STEI-AGR": 25.85,
+        "VERD-FAB": 3.63,
+        "STJO-LOG": 9.87,
+        "NAMS-FOR": 10.06
+      },
+      "s2": {
+        "TROND-MAR": 15.78,
+        "ORDA-MET": 26.27,
+        "STEI-AGR": 14.71,
+        "VERD-FAB": 23.59,
+        "STJO-LOG": 4.76,
+        "NAMS-FOR": 6.05
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 53.204,
+        "ORDA-MET": 53.557,
+        "STEI-AGR": 52.776,
+        "VERD-FAB": 39.816,
+        "STJO-LOG": 21.243,
+        "NAMS-FOR": 18.832
+      }
+    },
+    "V_S1_emp_w": {
+      "step": "Step1",
+      "name": "V_S1_emp_w",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 4.151,
+      "s1": {
+        "TROND-MAR": 15.99,
+        "ORDA-MET": 15.44,
+        "STEI-AGR": 26.09,
+        "VERD-FAB": 3.66,
+        "STJO-LOG": 9.94,
+        "NAMS-FOR": 10.14
+      },
+      "s2": {
+        "TROND-MAR": 15.78,
+        "ORDA-MET": 26.27,
+        "STEI-AGR": 14.71,
+        "VERD-FAB": 23.59,
+        "STJO-LOG": 4.76,
+        "NAMS-FOR": 6.05
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 53.333,
+        "ORDA-MET": 53.681,
+        "STEI-AGR": 53.01,
+        "VERD-FAB": 39.849,
+        "STJO-LOG": 21.318,
+        "NAMS-FOR": 18.912
+      }
+    },
+    "V_S1_ridge": {
+      "step": "Step1",
+      "name": "V_S1_ridge",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 4.158,
+      "s1": {
+        "TROND-MAR": 15.89,
+        "ORDA-MET": 15.34,
+        "STEI-AGR": 25.88,
+        "VERD-FAB": 3.65,
+        "STJO-LOG": 9.89,
+        "NAMS-FOR": 10.08
+      },
+      "s2": {
+        "TROND-MAR": 15.78,
+        "ORDA-MET": 26.27,
+        "STEI-AGR": 14.71,
+        "VERD-FAB": 23.59,
+        "STJO-LOG": 4.76,
+        "NAMS-FOR": 6.05
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 53.232,
+        "ORDA-MET": 53.583,
+        "STEI-AGR": 52.808,
+        "VERD-FAB": 39.842,
+        "STJO-LOG": 21.268,
+        "NAMS-FOR": 18.855
+      }
+    },
+    "V_S1_eb_shrink": {
+      "step": "Step1",
+      "name": "V_S1_eb_shrink",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 4.293,
+      "s1": {
+        "TROND-MAR": 15.85,
+        "ORDA-MET": 15.31,
+        "STEI-AGR": 25.89,
+        "VERD-FAB": 3.52,
+        "STJO-LOG": 9.82,
+        "NAMS-FOR": 10.03
+      },
+      "s2": {
+        "TROND-MAR": 15.78,
+        "ORDA-MET": 26.27,
+        "STEI-AGR": 14.71,
+        "VERD-FAB": 23.59,
+        "STJO-LOG": 4.76,
+        "NAMS-FOR": 6.05
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 53.193,
+        "ORDA-MET": 53.556,
+        "STEI-AGR": 52.817,
+        "VERD-FAB": 39.707,
+        "STJO-LOG": 21.198,
+        "NAMS-FOR": 18.8
+      }
+    },
+    "V_S1_trim1": {
+      "step": "Step1",
+      "name": "V_S1_trim1",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 4.303,
+      "s1": {
+        "TROND-MAR": 15.85,
+        "ORDA-MET": 15.31,
+        "STEI-AGR": 25.9,
+        "VERD-FAB": 3.51,
+        "STJO-LOG": 9.82,
+        "NAMS-FOR": 10.02
+      },
+      "s2": {
+        "TROND-MAR": 15.78,
+        "ORDA-MET": 26.27,
+        "STEI-AGR": 14.71,
+        "VERD-FAB": 23.59,
+        "STJO-LOG": 4.76,
+        "NAMS-FOR": 6.05
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 53.192,
+        "ORDA-MET": 53.556,
+        "STEI-AGR": 52.826,
+        "VERD-FAB": 39.697,
+        "STJO-LOG": 21.194,
+        "NAMS-FOR": 18.797
+      }
+    },
+    "V_S1_log_ipw": {
+      "step": "Step1",
+      "name": "V_S1_log_ipw",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 4.157,
+      "s1": {
+        "TROND-MAR": 15.9,
+        "ORDA-MET": 15.35,
+        "STEI-AGR": 25.91,
+        "VERD-FAB": 3.65,
+        "STJO-LOG": 9.9,
+        "NAMS-FOR": 10.09
+      },
+      "s2": {
+        "TROND-MAR": 15.78,
+        "ORDA-MET": 26.27,
+        "STEI-AGR": 14.71,
+        "VERD-FAB": 23.59,
+        "STJO-LOG": 4.76,
+        "NAMS-FOR": 6.05
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 53.243,
+        "ORDA-MET": 53.594,
+        "STEI-AGR": 52.83,
+        "VERD-FAB": 39.843,
+        "STJO-LOG": 21.274,
+        "NAMS-FOR": 18.861
+      }
+    },
+    "V_S1_2426": {
+      "step": "Step1",
+      "name": "V_S1_2426",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 4.189,
+      "s1": {
+        "TROND-MAR": 15.86,
+        "ORDA-MET": 15.31,
+        "STEI-AGR": 25.85,
+        "VERD-FAB": 3.62,
+        "STJO-LOG": 9.87,
+        "NAMS-FOR": 10.06
+      },
+      "s2": {
+        "TROND-MAR": 15.78,
+        "ORDA-MET": 26.27,
+        "STEI-AGR": 14.71,
+        "VERD-FAB": 23.59,
+        "STJO-LOG": 4.76,
+        "NAMS-FOR": 6.05
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 53.203,
+        "ORDA-MET": 53.557,
+        "STEI-AGR": 52.77,
+        "VERD-FAB": 39.811,
+        "STJO-LOG": 21.242,
+        "NAMS-FOR": 18.831
+      }
+    },
+    "V_S1_2526": {
+      "step": "Step1",
+      "name": "V_S1_2526",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 4.135,
+      "s1": {
+        "TROND-MAR": 15.85,
+        "ORDA-MET": 15.3,
+        "STEI-AGR": 25.92,
+        "VERD-FAB": 3.68,
+        "STJO-LOG": 9.85,
+        "NAMS-FOR": 10.05
+      },
+      "s2": {
+        "TROND-MAR": 15.78,
+        "ORDA-MET": 26.27,
+        "STEI-AGR": 14.71,
+        "VERD-FAB": 23.59,
+        "STJO-LOG": 4.76,
+        "NAMS-FOR": 6.05
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 53.195,
+        "ORDA-MET": 53.543,
+        "STEI-AGR": 52.842,
+        "VERD-FAB": 39.865,
+        "STJO-LOG": 21.23,
+        "NAMS-FOR": 18.825
+      }
+    },
+    "V_S1_2026": {
+      "step": "Step1",
+      "name": "V_S1_2026",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 3.921,
+      "s1": {
+        "TROND-MAR": 15.36,
+        "ORDA-MET": 14.8,
+        "STEI-AGR": 24.75,
+        "VERD-FAB": 3.89,
+        "STJO-LOG": 9.7,
+        "NAMS-FOR": 9.84
+      },
+      "s2": {
+        "TROND-MAR": 15.78,
+        "ORDA-MET": 26.27,
+        "STEI-AGR": 14.71,
+        "VERD-FAB": 23.59,
+        "STJO-LOG": 4.76,
+        "NAMS-FOR": 6.05
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 52.702,
+        "ORDA-MET": 53.039,
+        "STEI-AGR": 51.678,
+        "VERD-FAB": 40.079,
+        "STJO-LOG": 21.08,
+        "NAMS-FOR": 18.61
+      }
+    },
+    "V_S2_rd_tri_14": {
+      "step": "Step2",
+      "name": "V_S2_rd_tri_14",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 4.138,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.78,
+        "ORDA-MET": 26.27,
+        "STEI-AGR": 14.71,
+        "VERD-FAB": 23.59,
+        "STJO-LOG": 4.76,
+        "NAMS-FOR": 6.05
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 53.286,
+        "ORDA-MET": 53.633,
+        "STEI-AGR": 52.932,
+        "VERD-FAB": 39.862,
+        "STJO-LOG": 21.294,
+        "NAMS-FOR": 18.886
+      }
+    },
+    "V_S2_rd_tri_10": {
+      "step": "Step2",
+      "name": "V_S2_rd_tri_10",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 4.371,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.67,
+        "ORDA-MET": 25.99,
+        "STEI-AGR": 14.6,
+        "VERD-FAB": 23.35,
+        "STJO-LOG": 4.83,
+        "NAMS-FOR": 6.09
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 53.169,
+        "ORDA-MET": 53.351,
+        "STEI-AGR": 52.827,
+        "VERD-FAB": 39.629,
+        "STJO-LOG": 21.364,
+        "NAMS-FOR": 18.924
+      }
+    },
+    "V_S2_rd_tri_18": {
+      "step": "Step2",
+      "name": "V_S2_rd_tri_18",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 4.04,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.75,
+        "ORDA-MET": 26.44,
+        "STEI-AGR": 14.66,
+        "VERD-FAB": 23.68,
+        "STJO-LOG": 4.47,
+        "NAMS-FOR": 5.82
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 53.249,
+        "ORDA-MET": 53.8,
+        "STEI-AGR": 52.887,
+        "VERD-FAB": 39.96,
+        "STJO-LOG": 21.009,
+        "NAMS-FOR": 18.654
+      }
+    },
+    "V_S2_rd_tri_24": {
+      "step": "Step2",
+      "name": "V_S2_rd_tri_24",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 3.87,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.74,
+        "ORDA-MET": 26.7,
+        "STEI-AGR": 14.65,
+        "VERD-FAB": 23.85,
+        "STJO-LOG": 4.16,
+        "NAMS-FOR": 5.58
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 53.247,
+        "ORDA-MET": 54.055,
+        "STEI-AGR": 52.874,
+        "VERD-FAB": 40.13,
+        "STJO-LOG": 20.699,
+        "NAMS-FOR": 18.408
+      }
+    },
+    "V_S2_rd_unif_14": {
+      "step": "Step2",
+      "name": "V_S2_rd_unif_14",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 3.92,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.79,
+        "ORDA-MET": 26.59,
+        "STEI-AGR": 14.7,
+        "VERD-FAB": 23.8,
+        "STJO-LOG": 4.39,
+        "NAMS-FOR": 5.76
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 53.294,
+        "ORDA-MET": 53.953,
+        "STEI-AGR": 52.926,
+        "VERD-FAB": 40.08,
+        "STJO-LOG": 20.93,
+        "NAMS-FOR": 18.598
+      }
+    },
+    "V_S2_rd_epan_14": {
+      "step": "Step2",
+      "name": "V_S2_rd_epan_14",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 4.057,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.82,
+        "ORDA-MET": 26.38,
+        "STEI-AGR": 14.74,
+        "VERD-FAB": 23.67,
+        "STJO-LOG": 4.72,
+        "NAMS-FOR": 6.03
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 53.322,
+        "ORDA-MET": 53.734,
+        "STEI-AGR": 52.964,
+        "VERD-FAB": 39.943,
+        "STJO-LOG": 21.256,
+        "NAMS-FOR": 18.86
+      }
+    },
+    "V_S2_rd_quad_22": {
+      "step": "Step2",
+      "name": "V_S2_rd_quad_22",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 4.718,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.72,
+        "ORDA-MET": 25.45,
+        "STEI-AGR": 14.68,
+        "VERD-FAB": 23.01,
+        "STJO-LOG": 5.61,
+        "NAMS-FOR": 6.72
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 53.222,
+        "ORDA-MET": 52.805,
+        "STEI-AGR": 52.906,
+        "VERD-FAB": 39.282,
+        "STJO-LOG": 22.144,
+        "NAMS-FOR": 19.55
+      }
+    },
+    "V_S2_unadj_rd_10": {
+      "step": "Step2",
+      "name": "V_S2_unadj_rd_10",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 4.212,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.61,
+        "ORDA-MET": 26.26,
+        "STEI-AGR": 14.54,
+        "VERD-FAB": 23.51,
+        "STJO-LOG": 4.38,
+        "NAMS-FOR": 5.73
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 53.115,
+        "ORDA-MET": 53.62,
+        "STEI-AGR": 52.761,
+        "VERD-FAB": 39.788,
+        "STJO-LOG": 20.918,
+        "NAMS-FOR": 18.563
+      }
+    },
+    "V_S2_unadj_rd_14": {
+      "step": "Step2",
+      "name": "V_S2_unadj_rd_14",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 3.954,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.75,
+        "ORDA-MET": 26.57,
+        "STEI-AGR": 14.66,
+        "VERD-FAB": 23.77,
+        "STJO-LOG": 4.33,
+        "NAMS-FOR": 5.71
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 53.253,
+        "ORDA-MET": 53.927,
+        "STEI-AGR": 52.886,
+        "VERD-FAB": 40.046,
+        "STJO-LOG": 20.867,
+        "NAMS-FOR": 18.542
+      }
+    },
+    "V_S2_unadj_rd_20": {
+      "step": "Step2",
+      "name": "V_S2_unadj_rd_20",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 3.764,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.75,
+        "ORDA-MET": 26.85,
+        "STEI-AGR": 14.65,
+        "VERD-FAB": 23.96,
+        "STJO-LOG": 3.99,
+        "NAMS-FOR": 5.44
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 53.251,
+        "ORDA-MET": 54.21,
+        "STEI-AGR": 52.871,
+        "VERD-FAB": 40.236,
+        "STJO-LOG": 20.522,
+        "NAMS-FOR": 18.268
+      }
+    },
+    "V_S2_unadj_quad_22": {
+      "step": "Step2",
+      "name": "V_S2_unadj_quad_22",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 4.648,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.55,
+        "ORDA-MET": 25.64,
+        "STEI-AGR": 14.5,
+        "VERD-FAB": 23.08,
+        "STJO-LOG": 4.98,
+        "NAMS-FOR": 6.2
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 53.054,
+        "ORDA-MET": 53.004,
+        "STEI-AGR": 52.728,
+        "VERD-FAB": 39.352,
+        "STJO-LOG": 21.519,
+        "NAMS-FOR": 19.03
+      }
+    },
+    "V_S2_bin3_unadj": {
+      "step": "Step2",
+      "name": "V_S2_bin3_unadj",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 4.107,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.56,
+        "ORDA-MET": 23.29,
+        "STEI-AGR": 14.85,
+        "VERD-FAB": 23.62,
+        "STJO-LOG": 6.08,
+        "NAMS-FOR": 5.7
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 53.063,
+        "ORDA-MET": 50.653,
+        "STEI-AGR": 53.077,
+        "VERD-FAB": 39.893,
+        "STJO-LOG": 22.62,
+        "NAMS-FOR": 18.537
+      }
+    },
+    "V_S2_bin3_cov": {
+      "step": "Step2",
+      "name": "V_S2_bin3_cov",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 4.237,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.36,
+        "ORDA-MET": 23.17,
+        "STEI-AGR": 14.66,
+        "VERD-FAB": 23.49,
+        "STJO-LOG": 6.74,
+        "NAMS-FOR": 6.32
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 52.865,
+        "ORDA-MET": 50.527,
+        "STEI-AGR": 52.886,
+        "VERD-FAB": 39.763,
+        "STJO-LOG": 23.28,
+        "NAMS-FOR": 19.155
+      }
+    },
+    "V_S2_bin4_unadj": {
+      "step": "Step2",
+      "name": "V_S2_bin4_unadj",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 3.732,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.6,
+        "ORDA-MET": 24.9,
+        "STEI-AGR": 14.82,
+        "VERD-FAB": 23.99,
+        "STJO-LOG": 4.36,
+        "NAMS-FOR": 4.29
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 53.108,
+        "ORDA-MET": 52.255,
+        "STEI-AGR": 53.047,
+        "VERD-FAB": 40.268,
+        "STJO-LOG": 20.896,
+        "NAMS-FOR": 17.124
+      }
+    },
+    "V_S2_bin4_cov": {
+      "step": "Step2",
+      "name": "V_S2_bin4_cov",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 3.653,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.23,
+        "ORDA-MET": 25.1,
+        "STEI-AGR": 14.49,
+        "VERD-FAB": 24.07,
+        "STJO-LOG": 5.01,
+        "NAMS-FOR": 4.88
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 52.732,
+        "ORDA-MET": 52.459,
+        "STEI-AGR": 52.715,
+        "VERD-FAB": 40.347,
+        "STJO-LOG": 21.545,
+        "NAMS-FOR": 17.718
+      }
+    },
+    "V_S2_ancova_p1": {
+      "step": "Step2",
+      "name": "V_S2_ancova_p1",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 3.57,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.73,
+        "ORDA-MET": 27.15,
+        "STEI-AGR": 14.61,
+        "VERD-FAB": 24.15,
+        "STJO-LOG": 3.58,
+        "NAMS-FOR": 5.11
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 53.232,
+        "ORDA-MET": 54.51,
+        "STEI-AGR": 52.839,
+        "VERD-FAB": 40.43,
+        "STJO-LOG": 20.118,
+        "NAMS-FOR": 17.945
+      }
+    },
+    "V_S2_ancova_p2": {
+      "step": "Step2",
+      "name": "V_S2_ancova_p2",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 3.783,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.53,
+        "ORDA-MET": 26.95,
+        "STEI-AGR": 14.42,
+        "VERD-FAB": 23.94,
+        "STJO-LOG": 3.37,
+        "NAMS-FOR": 4.92
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 53.033,
+        "ORDA-MET": 54.305,
+        "STEI-AGR": 52.647,
+        "VERD-FAB": 40.217,
+        "STJO-LOG": 19.908,
+        "NAMS-FOR": 17.749
+      }
+    },
+    "V_S2_ancova_p3": {
+      "step": "Step2",
+      "name": "V_S2_ancova_p3",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 3.278,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.98,
+        "ORDA-MET": 27.45,
+        "STEI-AGR": 14.85,
+        "VERD-FAB": 24.45,
+        "STJO-LOG": 3.8,
+        "NAMS-FOR": 5.32
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 53.481,
+        "ORDA-MET": 54.806,
+        "STEI-AGR": 53.076,
+        "VERD-FAB": 40.722,
+        "STJO-LOG": 20.337,
+        "NAMS-FOR": 18.154
+      }
+    },
+    "V_S2_ancova_w": {
+      "step": "Step2",
+      "name": "V_S2_ancova_w",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 4.007,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.3,
+        "ORDA-MET": 26.74,
+        "STEI-AGR": 14.2,
+        "VERD-FAB": 23.72,
+        "STJO-LOG": 3.09,
+        "NAMS-FOR": 4.66
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 52.804,
+        "ORDA-MET": 54.1,
+        "STEI-AGR": 52.426,
+        "VERD-FAB": 39.993,
+        "STJO-LOG": 19.626,
+        "NAMS-FOR": 17.493
+      }
+    },
+    "V_S2_ancova_huber": {
+      "step": "Step2",
+      "name": "V_S2_ancova_huber",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 4.127,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.18,
+        "ORDA-MET": 26.63,
+        "STEI-AGR": 14.08,
+        "VERD-FAB": 23.6,
+        "STJO-LOG": 2.93,
+        "NAMS-FOR": 4.52
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 52.679,
+        "ORDA-MET": 53.991,
+        "STEI-AGR": 52.304,
+        "VERD-FAB": 39.873,
+        "STJO-LOG": 19.467,
+        "NAMS-FOR": 17.349
+      }
+    },
+    "V_S2_dyn_cf_ar": {
+      "step": "Step2",
+      "name": "V_S2_dyn_cf_ar",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 4.436,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 14.94,
+        "ORDA-MET": 26.31,
+        "STEI-AGR": 13.85,
+        "VERD-FAB": 23.29,
+        "STJO-LOG": 2.77,
+        "NAMS-FOR": 4.36
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 52.44,
+        "ORDA-MET": 53.665,
+        "STEI-AGR": 52.078,
+        "VERD-FAB": 39.564,
+        "STJO-LOG": 19.309,
+        "NAMS-FOR": 17.189
+      }
+    },
+    "V_S2_rd_2025": {
+      "step": "Step2",
+      "name": "V_S2_rd_2025",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 3.831,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.98,
+        "ORDA-MET": 26.62,
+        "STEI-AGR": 14.89,
+        "VERD-FAB": 23.89,
+        "STJO-LOG": 4.79,
+        "NAMS-FOR": 6.11
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 53.482,
+        "ORDA-MET": 53.981,
+        "STEI-AGR": 53.114,
+        "VERD-FAB": 40.169,
+        "STJO-LOG": 21.328,
+        "NAMS-FOR": 18.941
+      }
+    },
+    "V_S2_rd_2026": {
+      "step": "Step2",
+      "name": "V_S2_rd_2026",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 3.42,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 16.0,
+        "ORDA-MET": 27.22,
+        "STEI-AGR": 14.88,
+        "VERD-FAB": 24.3,
+        "STJO-LOG": 4.12,
+        "NAMS-FOR": 5.58
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 53.504,
+        "ORDA-MET": 54.581,
+        "STEI-AGR": 53.109,
+        "VERD-FAB": 40.58,
+        "STJO-LOG": 20.659,
+        "NAMS-FOR": 18.414
+      }
+    },
+    "V_S2_diffdisc_pre01_10": {
+      "step": "Step2",
+      "name": "V_S2_diffdisc_pre01_10",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 4.837,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.99,
+        "ORDA-MET": 25.12,
+        "STEI-AGR": 14.97,
+        "VERD-FAB": 22.89,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 7.56
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 53.49,
+        "ORDA-MET": 52.477,
+        "STEI-AGR": 53.191,
+        "VERD-FAB": 39.163,
+        "STJO-LOG": 23.155,
+        "NAMS-FOR": 20.391
+      }
+    },
+    "V_S2_diffdisc_pre01_14": {
+      "step": "Step2",
+      "name": "V_S2_diffdisc_pre01_14",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 4.78,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.94,
+        "ORDA-MET": 25.23,
+        "STEI-AGR": 14.91,
+        "VERD-FAB": 22.94,
+        "STJO-LOG": 6.38,
+        "NAMS-FOR": 7.36
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 53.444,
+        "ORDA-MET": 52.588,
+        "STEI-AGR": 53.139,
+        "VERD-FAB": 39.22,
+        "STJO-LOG": 22.914,
+        "NAMS-FOR": 20.193
+      }
+    },
+    "V_S3_trend1_joint": {
+      "step": "Step3",
+      "name": "V_S3_trend1_joint",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 4.138,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.78,
+        "ORDA-MET": 26.27,
+        "STEI-AGR": 14.71,
+        "VERD-FAB": 23.59,
+        "STJO-LOG": 4.76,
+        "NAMS-FOR": 6.05
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 53.286,
+        "ORDA-MET": 53.633,
+        "STEI-AGR": 52.932,
+        "VERD-FAB": 39.862,
+        "STJO-LOG": 21.294,
+        "NAMS-FOR": 18.886
+      }
+    },
+    "V_S3_trend1_int": {
+      "step": "Step3",
+      "name": "V_S3_trend1_int",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 4.106,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.78,
+        "ORDA-MET": 26.27,
+        "STEI-AGR": 14.71,
+        "VERD-FAB": 23.59,
+        "STJO-LOG": 4.76,
+        "NAMS-FOR": 6.05
+      },
+      "s3": {
+        "TROND-MAR": 21.64,
+        "ORDA-MET": 12.0,
+        "STEI-AGR": 12.25,
+        "VERD-FAB": 12.63,
+        "STJO-LOG": 6.61,
+        "NAMS-FOR": 2.68
+      },
+      "net": {
+        "TROND-MAR": 53.372,
+        "ORDA-MET": 53.661,
+        "STEI-AGR": 52.96,
+        "VERD-FAB": 39.894,
+        "STJO-LOG": 21.29,
+        "NAMS-FOR": 18.847
+      }
+    },
+    "V_S3_trend1_huber": {
+      "step": "Step3",
+      "name": "V_S3_trend1_huber",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 4.013,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.78,
+        "ORDA-MET": 26.27,
+        "STEI-AGR": 14.71,
+        "VERD-FAB": 23.59,
+        "STJO-LOG": 4.76,
+        "NAMS-FOR": 6.05
+      },
+      "s3": {
+        "TROND-MAR": 21.7,
+        "ORDA-MET": 12.1,
+        "STEI-AGR": 12.35,
+        "VERD-FAB": 12.73,
+        "STJO-LOG": 6.73,
+        "NAMS-FOR": 2.85
+      },
+      "net": {
+        "TROND-MAR": 53.431,
+        "ORDA-MET": 53.76,
+        "STEI-AGR": 53.062,
+        "VERD-FAB": 39.987,
+        "STJO-LOG": 21.406,
+        "NAMS-FOR": 19.013
+      }
+    },
+    "V_S3_trend1_huber_int": {
+      "step": "Step3",
+      "name": "V_S3_trend1_huber_int",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 3.914,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.78,
+        "ORDA-MET": 26.27,
+        "STEI-AGR": 14.71,
+        "VERD-FAB": 23.59,
+        "STJO-LOG": 4.76,
+        "NAMS-FOR": 6.05
+      },
+      "s3": {
+        "TROND-MAR": 21.96,
+        "ORDA-MET": 12.18,
+        "STEI-AGR": 12.43,
+        "VERD-FAB": 12.83,
+        "STJO-LOG": 6.72,
+        "NAMS-FOR": 2.74
+      },
+      "net": {
+        "TROND-MAR": 53.691,
+        "ORDA-MET": 53.844,
+        "STEI-AGR": 53.147,
+        "VERD-FAB": 40.086,
+        "STJO-LOG": 21.397,
+        "NAMS-FOR": 18.903
+      }
+    },
+    "V_S3_trend1_predet": {
+      "step": "Step3",
+      "name": "V_S3_trend1_predet",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 4.472,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.78,
+        "ORDA-MET": 26.27,
+        "STEI-AGR": 14.71,
+        "VERD-FAB": 23.59,
+        "STJO-LOG": 4.76,
+        "NAMS-FOR": 6.05
+      },
+      "s3": {
+        "TROND-MAR": 21.31,
+        "ORDA-MET": 11.61,
+        "STEI-AGR": 11.86,
+        "VERD-FAB": 12.27,
+        "STJO-LOG": 6.22,
+        "NAMS-FOR": 2.17
+      },
+      "net": {
+        "TROND-MAR": 53.039,
+        "ORDA-MET": 53.279,
+        "STEI-AGR": 52.57,
+        "VERD-FAB": 39.528,
+        "STJO-LOG": 20.899,
+        "NAMS-FOR": 18.34
+      }
+    },
+    "V_S3_trend1_predet_int": {
+      "step": "Step3",
+      "name": "V_S3_trend1_predet_int",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 4.423,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.78,
+        "ORDA-MET": 26.27,
+        "STEI-AGR": 14.71,
+        "VERD-FAB": 23.59,
+        "STJO-LOG": 4.76,
+        "NAMS-FOR": 6.05
+      },
+      "s3": {
+        "TROND-MAR": 21.44,
+        "ORDA-MET": 11.66,
+        "STEI-AGR": 11.9,
+        "VERD-FAB": 12.32,
+        "STJO-LOG": 6.22,
+        "NAMS-FOR": 2.12
+      },
+      "net": {
+        "TROND-MAR": 53.172,
+        "ORDA-MET": 53.321,
+        "STEI-AGR": 52.613,
+        "VERD-FAB": 39.577,
+        "STJO-LOG": 20.893,
+        "NAMS-FOR": 18.282
+      }
+    },
+    "V_S3_trend1_predet_hub": {
+      "step": "Step3",
+      "name": "V_S3_trend1_predet_hub",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 4.343,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.78,
+        "ORDA-MET": 26.27,
+        "STEI-AGR": 14.71,
+        "VERD-FAB": 23.59,
+        "STJO-LOG": 4.76,
+        "NAMS-FOR": 6.05
+      },
+      "s3": {
+        "TROND-MAR": 21.47,
+        "ORDA-MET": 11.74,
+        "STEI-AGR": 11.99,
+        "VERD-FAB": 12.4,
+        "STJO-LOG": 6.34,
+        "NAMS-FOR": 2.3
+      },
+      "net": {
+        "TROND-MAR": 53.195,
+        "ORDA-MET": 53.409,
+        "STEI-AGR": 52.703,
+        "VERD-FAB": 39.657,
+        "STJO-LOG": 21.011,
+        "NAMS-FOR": 18.463
+      }
+    },
+    "V_S3_trend2_joint": {
+      "step": "Step3",
+      "name": "V_S3_trend2_joint",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 3.376,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.78,
+        "ORDA-MET": 26.27,
+        "STEI-AGR": 14.71,
+        "VERD-FAB": 23.59,
+        "STJO-LOG": 4.76,
+        "NAMS-FOR": 6.05
+      },
+      "s3": {
+        "TROND-MAR": 22.11,
+        "ORDA-MET": 12.78,
+        "STEI-AGR": 13.04,
+        "VERD-FAB": 13.36,
+        "STJO-LOG": 7.53,
+        "NAMS-FOR": 3.99
+      },
+      "net": {
+        "TROND-MAR": 53.832,
+        "ORDA-MET": 54.444,
+        "STEI-AGR": 53.76,
+        "VERD-FAB": 40.624,
+        "STJO-LOG": 22.206,
+        "NAMS-FOR": 20.152
+      }
+    },
+    "V_S3_trend2_int": {
+      "step": "Step3",
+      "name": "V_S3_trend2_int",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 3.277,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.78,
+        "ORDA-MET": 26.27,
+        "STEI-AGR": 14.71,
+        "VERD-FAB": 23.59,
+        "STJO-LOG": 4.76,
+        "NAMS-FOR": 6.05
+      },
+      "s3": {
+        "TROND-MAR": 22.37,
+        "ORDA-MET": 12.86,
+        "STEI-AGR": 13.13,
+        "VERD-FAB": 13.46,
+        "STJO-LOG": 7.52,
+        "NAMS-FOR": 3.87
+      },
+      "net": {
+        "TROND-MAR": 54.096,
+        "ORDA-MET": 54.527,
+        "STEI-AGR": 53.844,
+        "VERD-FAB": 40.723,
+        "STJO-LOG": 22.193,
+        "NAMS-FOR": 20.035
+      }
+    },
+    "V_S3_trend2_huber": {
+      "step": "Step3",
+      "name": "V_S3_trend2_huber",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 3.299,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.78,
+        "ORDA-MET": 26.27,
+        "STEI-AGR": 14.71,
+        "VERD-FAB": 23.59,
+        "STJO-LOG": 4.76,
+        "NAMS-FOR": 6.05
+      },
+      "s3": {
+        "TROND-MAR": 22.19,
+        "ORDA-MET": 12.86,
+        "STEI-AGR": 13.13,
+        "VERD-FAB": 13.44,
+        "STJO-LOG": 7.6,
+        "NAMS-FOR": 4.07
+      },
+      "net": {
+        "TROND-MAR": 53.915,
+        "ORDA-MET": 54.523,
+        "STEI-AGR": 53.84,
+        "VERD-FAB": 40.701,
+        "STJO-LOG": 22.28,
+        "NAMS-FOR": 20.24
+      }
+    },
+    "V_S3_catchment_agg": {
+      "step": "Step3",
+      "name": "V_S3_catchment_agg",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 4.555,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.78,
+        "ORDA-MET": 26.27,
+        "STEI-AGR": 14.71,
+        "VERD-FAB": 23.59,
+        "STJO-LOG": 4.76,
+        "NAMS-FOR": 6.05
+      },
+      "s3": {
+        "TROND-MAR": 20.82,
+        "ORDA-MET": 11.58,
+        "STEI-AGR": 11.82,
+        "VERD-FAB": 12.18,
+        "STJO-LOG": 6.42,
+        "NAMS-FOR": 2.67
+      },
+      "net": {
+        "TROND-MAR": 52.546,
+        "ORDA-MET": 53.24,
+        "STEI-AGR": 52.531,
+        "VERD-FAB": 39.445,
+        "STJO-LOG": 21.093,
+        "NAMS-FOR": 18.834
+      }
+    },
+    "V_S3_catchment_q2": {
+      "step": "Step3",
+      "name": "V_S3_catchment_q2",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 2.791,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.78,
+        "ORDA-MET": 26.27,
+        "STEI-AGR": 14.71,
+        "VERD-FAB": 23.59,
+        "STJO-LOG": 4.76,
+        "NAMS-FOR": 6.05
+      },
+      "s3": {
+        "TROND-MAR": 22.05,
+        "ORDA-MET": 13.46,
+        "STEI-AGR": 13.74,
+        "VERD-FAB": 13.95,
+        "STJO-LOG": 8.55,
+        "NAMS-FOR": 5.65
+      },
+      "net": {
+        "TROND-MAR": 53.78,
+        "ORDA-MET": 55.12,
+        "STEI-AGR": 54.45,
+        "VERD-FAB": 41.209,
+        "STJO-LOG": 23.225,
+        "NAMS-FOR": 21.811
+      }
+    },
+    "V_S3_2426_joint": {
+      "step": "Step3",
+      "name": "V_S3_2426_joint",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 3.433,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.78,
+        "ORDA-MET": 26.27,
+        "STEI-AGR": 14.71,
+        "VERD-FAB": 23.59,
+        "STJO-LOG": 4.76,
+        "NAMS-FOR": 6.05
+      },
+      "s3": {
+        "TROND-MAR": 22.17,
+        "ORDA-MET": 12.71,
+        "STEI-AGR": 12.97,
+        "VERD-FAB": 13.31,
+        "STJO-LOG": 7.39,
+        "NAMS-FOR": 3.73
+      },
+      "net": {
+        "TROND-MAR": 53.899,
+        "ORDA-MET": 54.371,
+        "STEI-AGR": 53.685,
+        "VERD-FAB": 40.567,
+        "STJO-LOG": 22.065,
+        "NAMS-FOR": 19.901
+      }
+    },
+    "V_S3_2426_predet": {
+      "step": "Step3",
+      "name": "V_S3_2426_predet",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 3.061,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.78,
+        "ORDA-MET": 26.27,
+        "STEI-AGR": 14.71,
+        "VERD-FAB": 23.59,
+        "STJO-LOG": 4.76,
+        "NAMS-FOR": 6.05
+      },
+      "s3": {
+        "TROND-MAR": 22.43,
+        "ORDA-MET": 13.1,
+        "STEI-AGR": 13.37,
+        "VERD-FAB": 13.68,
+        "STJO-LOG": 7.84,
+        "NAMS-FOR": 4.36
+      },
+      "net": {
+        "TROND-MAR": 54.157,
+        "ORDA-MET": 54.767,
+        "STEI-AGR": 54.089,
+        "VERD-FAB": 40.939,
+        "STJO-LOG": 22.515,
+        "NAMS-FOR": 20.531
+      }
+    },
+    "V_S3_direct_catch_lin": {
+      "step": "Step3",
+      "name": "V_S3_direct_catch_lin",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 5.487,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.78,
+        "ORDA-MET": 26.27,
+        "STEI-AGR": 14.71,
+        "VERD-FAB": 23.59,
+        "STJO-LOG": 4.76,
+        "NAMS-FOR": 6.05
+      },
+      "s3": {
+        "TROND-MAR": 20.83,
+        "ORDA-MET": 13.07,
+        "STEI-AGR": 12.67,
+        "VERD-FAB": 11.25,
+        "STJO-LOG": 6.48,
+        "NAMS-FOR": 2.88
+      },
+      "net": {
+        "TROND-MAR": 52.555,
+        "ORDA-MET": 54.738,
+        "STEI-AGR": 53.388,
+        "VERD-FAB": 38.513,
+        "STJO-LOG": 21.154,
+        "NAMS-FOR": 19.048
+      }
+    },
+    "V_S3_direct_catch_predet": {
+      "step": "Step3",
+      "name": "V_S3_direct_catch_predet",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 5.423,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.78,
+        "ORDA-MET": 26.27,
+        "STEI-AGR": 14.71,
+        "VERD-FAB": 23.59,
+        "STJO-LOG": 4.76,
+        "NAMS-FOR": 6.05
+      },
+      "s3": {
+        "TROND-MAR": 20.27,
+        "ORDA-MET": 12.7,
+        "STEI-AGR": 11.97,
+        "VERD-FAB": 11.32,
+        "STJO-LOG": 6.46,
+        "NAMS-FOR": 2.16
+      },
+      "net": {
+        "TROND-MAR": 52.0,
+        "ORDA-MET": 54.37,
+        "STEI-AGR": 52.688,
+        "VERD-FAB": 38.577,
+        "STJO-LOG": 21.14,
+        "NAMS-FOR": 18.326
+      }
+    },
+    "V_S3_direct_catch_q2": {
+      "step": "Step3",
+      "name": "V_S3_direct_catch_q2",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 5.236,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.78,
+        "ORDA-MET": 26.27,
+        "STEI-AGR": 14.71,
+        "VERD-FAB": 23.59,
+        "STJO-LOG": 4.76,
+        "NAMS-FOR": 6.05
+      },
+      "s3": {
+        "TROND-MAR": 22.03,
+        "ORDA-MET": 14.65,
+        "STEI-AGR": 13.83,
+        "VERD-FAB": 11.5,
+        "STJO-LOG": 6.83,
+        "NAMS-FOR": 3.92
+      },
+      "net": {
+        "TROND-MAR": 53.759,
+        "ORDA-MET": 56.316,
+        "STEI-AGR": 54.544,
+        "VERD-FAB": 38.764,
+        "STJO-LOG": 21.503,
+        "NAMS-FOR": 20.085
+      }
+    },
+    "V_S3_direct_cs_predet": {
+      "step": "Step3",
+      "name": "V_S3_direct_cs_predet",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 4.577,
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.78,
+        "ORDA-MET": 26.27,
+        "STEI-AGR": 14.71,
+        "VERD-FAB": 23.59,
+        "STJO-LOG": 4.76,
+        "NAMS-FOR": 6.05
+      },
+      "s3": {
+        "TROND-MAR": 20.03,
+        "ORDA-MET": 15.4,
+        "STEI-AGR": 11.12,
+        "VERD-FAB": 12.16,
+        "STJO-LOG": 8.09,
+        "NAMS-FOR": 1.56
+      },
+      "net": {
+        "TROND-MAR": 51.761,
+        "ORDA-MET": 57.067,
+        "STEI-AGR": 51.834,
+        "VERD-FAB": 39.423,
+        "STJO-LOG": 22.764,
+        "NAMS-FOR": 17.73
+      }
+    },
+    "V_JOINT_robust": {
+      "step": "Joint",
+      "name": "V_JOINT_robust",
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "min_clearance_m": 3.691,
+      "s1": {
+        "TROND-MAR": 15.94,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 25.99,
+        "VERD-FAB": 3.68,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.98,
+        "ORDA-MET": 27.45,
+        "STEI-AGR": 14.85,
+        "VERD-FAB": 24.45,
+        "STJO-LOG": 3.8,
+        "NAMS-FOR": 5.32
+      },
+      "s3": {
+        "TROND-MAR": 20.82,
+        "ORDA-MET": 11.58,
+        "STEI-AGR": 11.82,
+        "VERD-FAB": 12.18,
+        "STJO-LOG": 6.42,
+        "NAMS-FOR": 2.67
+      },
+      "net": {
+        "TROND-MAR": 52.737,
+        "ORDA-MET": 54.408,
+        "STEI-AGR": 52.661,
+        "VERD-FAB": 40.309,
+        "STJO-LOG": 20.135,
+        "NAMS-FOR": 18.101
+      }
+    }
+  },
+  "routes": {
+    "direct": {
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "FULL_RENEWAL",
+        "STJO-LOG": "FULL_RENEWAL",
+        "NAMS-FOR": "FULL_RENEWAL"
+      },
+      "s1": {
+        "TROND-MAR": 53.47,
+        "ORDA-MET": 48.33,
+        "STEI-AGR": 54.5,
+        "VERD-FAB": 50.38,
+        "STJO-LOG": 49.36,
+        "NAMS-FOR": 44.21
+      },
+      "s2": {
+        "TROND-MAR": 31.55,
+        "ORDA-MET": 34.18,
+        "STEI-AGR": 30.23,
+        "VERD-FAB": 34.84,
+        "STJO-LOG": 31.55,
+        "NAMS-FOR": 29.58
+      },
+      "s3": {
+        "TROND-MAR": 20.62,
+        "ORDA-MET": 21.76,
+        "STEI-AGR": 20.67,
+        "VERD-FAB": 20.5,
+        "STJO-LOG": 19.72,
+        "NAMS-FOR": 32.88
+      },
+      "net": {
+        "TROND-MAR": 105.642,
+        "ORDA-MET": 104.264,
+        "STEI-AGR": 105.406,
+        "VERD-FAB": 105.725,
+        "STJO-LOG": 100.624,
+        "NAMS-FOR": 106.669
+      }
+    },
+    "rigorous": {
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "FULL_RENEWAL",
+        "STJO-LOG": "FULL_RENEWAL",
+        "NAMS-FOR": "FULL_RENEWAL"
+      },
+      "s1": {
+        "TROND-MAR": 14.41,
+        "ORDA-MET": 13.03,
+        "STEI-AGR": 14.69,
+        "VERD-FAB": 13.58,
+        "STJO-LOG": 13.3,
+        "NAMS-FOR": 11.92
+      },
+      "s2": {
+        "TROND-MAR": 25.25,
+        "ORDA-MET": 36.93,
+        "STEI-AGR": 23.77,
+        "VERD-FAB": 34.31,
+        "STJO-LOG": 13.76,
+        "NAMS-FOR": 14.56
+      },
+      "s3": {
+        "TROND-MAR": 23.35,
+        "ORDA-MET": 20.01,
+        "STEI-AGR": 20.43,
+        "VERD-FAB": 19.8,
+        "STJO-LOG": 17.51,
+        "NAMS-FOR": 19.59
+      },
+      "net": {
+        "TROND-MAR": 63.011,
+        "ORDA-MET": 69.963,
+        "STEI-AGR": 58.882,
+        "VERD-FAB": 67.689,
+        "STJO-LOG": 44.572,
+        "NAMS-FOR": 46.071
+      }
+    },
+    "ofs_S1": {
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "TRANSITION",
+        "VERD-FAB": "FULL_RENEWAL",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "s1": {
+        "TROND-MAR": 14.43,
+        "ORDA-MET": 13.04,
+        "STEI-AGR": 14.71,
+        "VERD-FAB": 13.6,
+        "STJO-LOG": 13.32,
+        "NAMS-FOR": 11.93
+      },
+      "s2": {
+        "TROND-MAR": 15.78,
+        "ORDA-MET": 26.27,
+        "STEI-AGR": 14.71,
+        "VERD-FAB": 23.59,
+        "STJO-LOG": 4.76,
+        "NAMS-FOR": 6.05
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 51.772,
+        "ORDA-MET": 51.287,
+        "STEI-AGR": 41.633,
+        "VERD-FAB": 49.786,
+        "STJO-LOG": 24.698,
+        "NAMS-FOR": 20.706
+      }
+    },
+    "ofs_S2": {
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "TRANSITION",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "TRANSITION",
+        "NAMS-FOR": "SUNSET"
+      },
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 14.76,
+        "ORDA-MET": 15.99,
+        "STEI-AGR": 14.14,
+        "VERD-FAB": 16.3,
+        "STJO-LOG": 14.76,
+        "NAMS-FOR": 13.84
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 52.262,
+        "ORDA-MET": 43.347,
+        "STEI-AGR": 52.369,
+        "VERD-FAB": 32.572,
+        "STJO-LOG": 31.294,
+        "NAMS-FOR": 26.669
+      }
+    },
+    "ofs_S3": {
+      "tiers": {
+        "TROND-MAR": "TRANSITION",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.78,
+        "ORDA-MET": 26.27,
+        "STEI-AGR": 14.71,
+        "VERD-FAB": 23.59,
+        "STJO-LOG": 4.76,
+        "NAMS-FOR": 6.05
+      },
+      "s3": {
+        "TROND-MAR": 12.14,
+        "ORDA-MET": 10.41,
+        "STEI-AGR": 10.62,
+        "VERD-FAB": 10.3,
+        "STJO-LOG": 9.1,
+        "NAMS-FOR": 10.19
+      },
+      "net": {
+        "TROND-MAR": 43.867,
+        "ORDA-MET": 52.07,
+        "STEI-AGR": 51.337,
+        "VERD-FAB": 37.557,
+        "STJO-LOG": 23.78,
+        "NAMS-FOR": 26.355
+      }
+    },
+    "over_S1": {
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "TRANSITION",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "s1": {
+        "TROND-MAR": 8.16,
+        "ORDA-MET": 7.37,
+        "STEI-AGR": 8.31,
+        "VERD-FAB": 7.69,
+        "STJO-LOG": 7.53,
+        "NAMS-FOR": 6.75
+      },
+      "s2": {
+        "TROND-MAR": 15.78,
+        "ORDA-MET": 26.27,
+        "STEI-AGR": 14.71,
+        "VERD-FAB": 23.59,
+        "STJO-LOG": 4.76,
+        "NAMS-FOR": 6.05
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 45.498,
+        "ORDA-MET": 45.616,
+        "STEI-AGR": 35.239,
+        "VERD-FAB": 43.875,
+        "STJO-LOG": 18.908,
+        "NAMS-FOR": 15.519
+      }
+    },
+    "over_S2": {
+      "tiers": {
+        "TROND-MAR": "TRANSITION",
+        "ORDA-MET": "TRANSITION",
+        "STEI-AGR": "TRANSITION",
+        "VERD-FAB": "SUNSET",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 1.92,
+        "ORDA-MET": 2.08,
+        "STEI-AGR": 1.84,
+        "VERD-FAB": 2.12,
+        "STJO-LOG": 1.92,
+        "NAMS-FOR": 1.8
+      },
+      "s3": {
+        "TROND-MAR": 21.56,
+        "ORDA-MET": 11.97,
+        "STEI-AGR": 12.22,
+        "VERD-FAB": 12.6,
+        "STJO-LOG": 6.62,
+        "NAMS-FOR": 2.72
+      },
+      "net": {
+        "TROND-MAR": 39.424,
+        "ORDA-MET": 29.439,
+        "STEI-AGR": 40.066,
+        "VERD-FAB": 18.396,
+        "STJO-LOG": 18.456,
+        "NAMS-FOR": 14.633
+      }
+    },
+    "over_S3": {
+      "tiers": {
+        "TROND-MAR": "TRANSITION",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "s1": {
+        "TROND-MAR": 15.95,
+        "ORDA-MET": 15.39,
+        "STEI-AGR": 26.01,
+        "VERD-FAB": 3.67,
+        "STJO-LOG": 9.92,
+        "NAMS-FOR": 10.11
+      },
+      "s2": {
+        "TROND-MAR": 15.78,
+        "ORDA-MET": 26.27,
+        "STEI-AGR": 14.71,
+        "VERD-FAB": 23.59,
+        "STJO-LOG": 4.76,
+        "NAMS-FOR": 6.05
+      },
+      "s3": {
+        "TROND-MAR": 5.14,
+        "ORDA-MET": 4.4,
+        "STEI-AGR": 4.49,
+        "VERD-FAB": 4.36,
+        "STJO-LOG": 3.85,
+        "NAMS-FOR": 4.31
+      },
+      "net": {
+        "TROND-MAR": 36.863,
+        "ORDA-MET": 46.067,
+        "STEI-AGR": 45.209,
+        "VERD-FAB": 31.617,
+        "STJO-LOG": 18.527,
+        "NAMS-FOR": 20.477
+      }
+    },
+    "cutoff": {
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "FULL_RENEWAL",
+        "STJO-LOG": "FULL_RENEWAL",
+        "NAMS-FOR": "FULL_RENEWAL"
+      },
+      "s1": {
+        "TROND-MAR": 14.41,
+        "ORDA-MET": 13.03,
+        "STEI-AGR": 14.69,
+        "VERD-FAB": 13.58,
+        "STJO-LOG": 13.3,
+        "NAMS-FOR": 11.92
+      },
+      "s2": {
+        "TROND-MAR": 25.25,
+        "ORDA-MET": 36.93,
+        "STEI-AGR": 23.77,
+        "VERD-FAB": 34.31,
+        "STJO-LOG": 13.76,
+        "NAMS-FOR": 14.56
+      },
+      "s3": {
+        "TROND-MAR": 23.35,
+        "ORDA-MET": 20.01,
+        "STEI-AGR": 20.43,
+        "VERD-FAB": 19.8,
+        "STJO-LOG": 17.51,
+        "NAMS-FOR": 19.59
+      },
+      "net": {
+        "TROND-MAR": 63.011,
+        "ORDA-MET": 69.963,
+        "STEI-AGR": 58.882,
+        "VERD-FAB": 67.689,
+        "STJO-LOG": 44.572,
+        "NAMS-FOR": 46.071
+      }
+    },
+    "cutoff_pool_all": {
+      "tiers": {
+        "TROND-MAR": "TRANSITION",
+        "ORDA-MET": "TRANSITION",
+        "STEI-AGR": "TRANSITION",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "TRANSITION",
+        "NAMS-FOR": "TRANSITION"
+      },
+      "s1": {
+        "TROND-MAR": 14.43,
+        "ORDA-MET": 13.04,
+        "STEI-AGR": 14.71,
+        "VERD-FAB": 13.6,
+        "STJO-LOG": 13.32,
+        "NAMS-FOR": 11.93
+      },
+      "s2": {
+        "TROND-MAR": 14.76,
+        "ORDA-MET": 15.99,
+        "STEI-AGR": 14.14,
+        "VERD-FAB": 16.3,
+        "STJO-LOG": 14.76,
+        "NAMS-FOR": 13.84
+      },
+      "s3": {
+        "TROND-MAR": 12.14,
+        "ORDA-MET": 10.41,
+        "STEI-AGR": 10.62,
+        "VERD-FAB": 10.3,
+        "STJO-LOG": 9.1,
+        "NAMS-FOR": 10.19
+      },
+      "net": {
+        "TROND-MAR": 41.329,
+        "ORDA-MET": 39.437,
+        "STEI-AGR": 39.475,
+        "VERD-FAB": 40.192,
+        "STJO-LOG": 37.184,
+        "NAMS-FOR": 35.958
+      }
+    },
+    "generous": {
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "FULL_RENEWAL",
+        "STJO-LOG": "FULL_RENEWAL",
+        "NAMS-FOR": "FULL_RENEWAL"
+      },
+      "s1": {
+        "TROND-MAR": 42.21,
+        "ORDA-MET": 38.45,
+        "STEI-AGR": 45.95,
+        "VERD-FAB": 36.37,
+        "STJO-LOG": 37.52,
+        "NAMS-FOR": 33.98
+      },
+      "s2": {
+        "TROND-MAR": 26.82,
+        "ORDA-MET": 31.81,
+        "STEI-AGR": 25.58,
+        "VERD-FAB": 31.46,
+        "STJO-LOG": 23.51,
+        "NAMS-FOR": 22.52
+      },
+      "s3": {
+        "TROND-MAR": 20.9,
+        "ORDA-MET": 18.82,
+        "STEI-AGR": 18.14,
+        "VERD-FAB": 18.13,
+        "STJO-LOG": 15.79,
+        "NAMS-FOR": 23.83
+      },
+      "net": {
+        "TROND-MAR": 89.935,
+        "ORDA-MET": 89.075,
+        "STEI-AGR": 89.664,
+        "VERD-FAB": 85.966,
+        "STJO-LOG": 76.825,
+        "NAMS-FOR": 80.334
+      }
+    },
+    "hedge": {
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "FULL_RENEWAL",
+        "STJO-LOG": "TRANSITION",
+        "NAMS-FOR": "TRANSITION"
+      },
+      "s1": {
+        "TROND-MAR": 15.18,
+        "ORDA-MET": 14.21,
+        "STEI-AGR": 20.35,
+        "VERD-FAB": 8.63,
+        "STJO-LOG": 11.61,
+        "NAMS-FOR": 11.02
+      },
+      "s2": {
+        "TROND-MAR": 20.52,
+        "ORDA-MET": 31.6,
+        "STEI-AGR": 19.24,
+        "VERD-FAB": 28.95,
+        "STJO-LOG": 9.26,
+        "NAMS-FOR": 10.31
+      },
+      "s3": {
+        "TROND-MAR": 22.45,
+        "ORDA-MET": 15.99,
+        "STEI-AGR": 16.32,
+        "VERD-FAB": 16.2,
+        "STJO-LOG": 12.06,
+        "NAMS-FOR": 11.16
+      },
+      "net": {
+        "TROND-MAR": 58.148,
+        "ORDA-MET": 61.798,
+        "STEI-AGR": 55.907,
+        "VERD-FAB": 53.775,
+        "STJO-LOG": 32.933,
+        "NAMS-FOR": 32.478
+      }
+    }
+  },
+  "lattice": {
+    "none": {
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "net": {
+        "TROND-MAR": 53.286,
+        "ORDA-MET": 53.633,
+        "STEI-AGR": 52.932,
+        "VERD-FAB": 39.862,
+        "STJO-LOG": 21.294,
+        "NAMS-FOR": 18.886
+      }
+    },
+    "S3": {
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "FULL_RENEWAL",
+        "STJO-LOG": "TRANSITION",
+        "NAMS-FOR": "TRANSITION"
+      },
+      "net": {
+        "TROND-MAR": 55.073,
+        "ORDA-MET": 61.675,
+        "STEI-AGR": 61.142,
+        "VERD-FAB": 47.062,
+        "STJO-LOG": 32.185,
+        "NAMS-FOR": 35.76
+      }
+    },
+    "S2": {
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "FULL_RENEWAL",
+        "STJO-LOG": "TRANSITION",
+        "NAMS-FOR": "SUNSET"
+      },
+      "net": {
+        "TROND-MAR": 62.757,
+        "ORDA-MET": 64.285,
+        "STEI-AGR": 61.991,
+        "VERD-FAB": 50.582,
+        "STJO-LOG": 30.296,
+        "NAMS-FOR": 27.392
+      }
+    },
+    "S2+S3": {
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "FULL_RENEWAL",
+        "STJO-LOG": "TRANSITION",
+        "NAMS-FOR": "FULL_RENEWAL"
+      },
+      "net": {
+        "TROND-MAR": 64.544,
+        "ORDA-MET": 72.327,
+        "STEI-AGR": 70.201,
+        "VERD-FAB": 57.783,
+        "STJO-LOG": 41.186,
+        "NAMS-FOR": 44.266
+      }
+    },
+    "S1": {
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "TRANSITION",
+        "VERD-FAB": "FULL_RENEWAL",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "net": {
+        "TROND-MAR": 51.752,
+        "ORDA-MET": 51.269,
+        "STEI-AGR": 41.613,
+        "VERD-FAB": 49.768,
+        "STJO-LOG": 24.681,
+        "NAMS-FOR": 20.69
+      }
+    },
+    "S1+S3": {
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "FULL_RENEWAL",
+        "STJO-LOG": "TRANSITION",
+        "NAMS-FOR": "TRANSITION"
+      },
+      "net": {
+        "TROND-MAR": 53.539,
+        "ORDA-MET": 59.311,
+        "STEI-AGR": 49.823,
+        "VERD-FAB": 56.968,
+        "STJO-LOG": 35.571,
+        "NAMS-FOR": 37.564
+      }
+    },
+    "S1+S2": {
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "FULL_RENEWAL",
+        "STJO-LOG": "TRANSITION",
+        "NAMS-FOR": "TRANSITION"
+      },
+      "net": {
+        "TROND-MAR": 61.224,
+        "ORDA-MET": 61.921,
+        "STEI-AGR": 50.672,
+        "VERD-FAB": 60.489,
+        "STJO-LOG": 33.682,
+        "NAMS-FOR": 29.197
+      }
+    },
+    "S1+S2+S3": {
+      "tiers": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "FULL_RENEWAL",
+        "STJO-LOG": "FULL_RENEWAL",
+        "NAMS-FOR": "FULL_RENEWAL"
+      },
+      "net": {
+        "TROND-MAR": 63.011,
+        "ORDA-MET": 69.963,
+        "STEI-AGR": 58.882,
+        "VERD-FAB": 67.689,
+        "STJO-LOG": 44.572,
+        "NAMS-FOR": 46.071
+      }
+    }
+  },
+  "cartesian": {
+    "n_combos": 6300,
+    "n_flips": 0,
+    "min_margin_m": 1.713
+  },
+  "perturbations": [
+    {
+      "name": "s1_grant_firms_plus_10pct",
+      "answer": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "same_call": true,
+      "min_margin_m": 3.771
+    },
+    {
+      "name": "s1_grant_firms_minus_10pct",
+      "answer": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "same_call": true,
+      "min_margin_m": 4.505
+    },
+    {
+      "name": "s2_stab_firms_plus_10pct",
+      "answer": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "same_call": true,
+      "min_margin_m": 1.779
+    },
+    {
+      "name": "s2_stab_firms_minus_10pct",
+      "answer": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "same_call": true,
+      "min_margin_m": 6.497
+    },
+    {
+      "name": "s3_voucher_estabs_plus_10pct",
+      "answer": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "same_call": true,
+      "min_margin_m": 2.878
+    },
+    {
+      "name": "s3_voucher_estabs_minus_10pct",
+      "answer": {
+        "TROND-MAR": "FULL_RENEWAL",
+        "ORDA-MET": "FULL_RENEWAL",
+        "STEI-AGR": "FULL_RENEWAL",
+        "VERD-FAB": "TRANSITION",
+        "STJO-LOG": "SUNSET",
+        "NAMS-FOR": "SUNSET"
+      },
+      "same_call": true,
+      "min_margin_m": 5.398
+    }
   ],
-  "TUAS-STH": [
-   4.94,
-   5.34
-  ],
-  "WOODL-IND": [
-   2.92,
-   3.56
-  ]
- },
- "estate_rows": [
-  {
-   "band_high_sgd_m": 5.5,
-   "band_low_sgd_m": 4.87,
-   "bypass_penalty_sgd_m": 0.0,
-   "commodity_savings_sgd_m": 2.42,
-   "cutoff_sgd_m": -0.25,
-   "direct_sgd_m": 4.23,
-   "estate_id": "TAMP-WAF",
-   "estate_name": "Tampines Wafer Fabrication & Cleanroom Park",
-   "generous_sgd_m": 6.58,
-   "net_utility_savings_sgd_m": 5.22,
-   "peak_demand_savings_sgd_m": 2.8,
-   "planning_region": "East Region",
-   "rigorous_sgd_m": 2.49,
-   "rollout_decision": "Full Estate Expansion",
-   "tenants_2027": 130
-  },
-  {
-   "band_high_sgd_m": 5.55,
-   "band_low_sgd_m": 4.81,
-   "bypass_penalty_sgd_m": 0.23,
-   "commodity_savings_sgd_m": 4.16,
-   "cutoff_sgd_m": -0.21,
-   "direct_sgd_m": 3.83,
-   "estate_id": "JURONG-W",
-   "estate_name": "Jurong West Precision Manufacturing Cluster",
-   "generous_sgd_m": 5.76,
-   "net_utility_savings_sgd_m": 5.2,
-   "peak_demand_savings_sgd_m": 1.27,
-   "planning_region": "West Region",
-   "rigorous_sgd_m": 1.56,
-   "rollout_decision": "Full Estate Expansion",
-   "tenants_2027": 150
-  },
-  {
-   "band_high_sgd_m": 5.34,
-   "band_low_sgd_m": 4.94,
-   "bypass_penalty_sgd_m": 0.0,
-   "commodity_savings_sgd_m": 3.59,
-   "cutoff_sgd_m": 0.4,
-   "direct_sgd_m": 4.24,
-   "estate_id": "TUAS-STH",
-   "estate_name": "Tuas South Advanced Logistics & Process Park",
-   "generous_sgd_m": 7.07,
-   "net_utility_savings_sgd_m": 5.11,
-   "peak_demand_savings_sgd_m": 1.51,
-   "planning_region": "West Region",
-   "rigorous_sgd_m": 2.53,
-   "rollout_decision": "Full Estate Expansion",
-   "tenants_2027": 136
-  },
-  {
-   "band_high_sgd_m": 4.19,
-   "band_low_sgd_m": 3.4,
-   "bypass_penalty_sgd_m": 2.97,
-   "commodity_savings_sgd_m": 5.94,
-   "cutoff_sgd_m": 2.09,
-   "direct_sgd_m": 6.9,
-   "estate_id": "CHANG-BIZ",
-   "estate_name": "Changi Business & Aviation Support Park",
-   "generous_sgd_m": 8.19,
-   "net_utility_savings_sgd_m": 3.86,
-   "peak_demand_savings_sgd_m": 0.89,
-   "planning_region": "East Region",
-   "rigorous_sgd_m": 2.85,
-   "rollout_decision": "Targeted Sub-Loop Pilot",
-   "tenants_2027": 132
-  },
-  {
-   "band_high_sgd_m": 3.57,
-   "band_low_sgd_m": 3.35,
-   "bypass_penalty_sgd_m": 0.0,
-   "commodity_savings_sgd_m": 3.07,
-   "cutoff_sgd_m": 0.72,
-   "direct_sgd_m": 4.69,
-   "estate_id": "PUNG-DIG",
-   "estate_name": "Punggol Digital & Data Campus",
-   "generous_sgd_m": 6.82,
-   "net_utility_savings_sgd_m": 3.51,
-   "peak_demand_savings_sgd_m": 0.44,
-   "planning_region": "North-East Region",
-   "rigorous_sgd_m": 2.47,
-   "rollout_decision": "Targeted Sub-Loop Pilot",
-   "tenants_2027": 124
-  },
-  {
-   "band_high_sgd_m": 3.56,
-   "band_low_sgd_m": 2.92,
-   "bypass_penalty_sgd_m": 3.05,
-   "commodity_savings_sgd_m": 5.46,
-   "cutoff_sgd_m": 2.06,
-   "direct_sgd_m": 6.87,
-   "estate_id": "WOODL-IND",
-   "estate_name": "Woodlands Industrial Legacy Loop",
-   "generous_sgd_m": 7.86,
-   "net_utility_savings_sgd_m": 3.35,
-   "peak_demand_savings_sgd_m": 0.94,
-   "planning_region": "North Region",
-   "rigorous_sgd_m": 2.66,
-   "rollout_decision": "Targeted Sub-Loop Pilot",
-   "tenants_2027": 132
-  },
-  {
-   "band_high_sgd_m": 1.8,
-   "band_low_sgd_m": 1.6,
-   "bypass_penalty_sgd_m": 0.0,
-   "commodity_savings_sgd_m": 1.45,
-   "cutoff_sgd_m": -0.35,
-   "direct_sgd_m": 2.28,
-   "estate_id": "SELET-AERO",
-   "estate_name": "Seletar Aerospace Maintenance Estate",
-   "generous_sgd_m": 2.95,
-   "net_utility_savings_sgd_m": 1.74,
-   "peak_demand_savings_sgd_m": 0.3,
-   "planning_region": "North-East Region",
-   "rigorous_sgd_m": 0.67,
-   "rollout_decision": "Hold at Current Tariff",
-   "tenants_2027": 110
-  }
- ],
- "estate_savings_2027": {
-  "CHANG-BIZ": 3.86,
-  "JURONG-W": 5.2,
-  "PUNG-DIG": 3.51,
-  "SELET-AERO": 1.74,
-  "TAMP-WAF": 5.22,
-  "TUAS-STH": 5.11,
-  "WOODL-IND": 3.35
- },
- "estates": [
-  "JURONG-W",
-  "TUAS-STH",
-  "WOODL-IND",
-  "CHANG-BIZ",
-  "PUNG-DIG",
-  "TAMP-WAF",
-  "SELET-AERO"
- ],
- "expansion_band": [
-  14.64,
-  16.35
- ],
- "expansion_cohort_savings_m": 15.53,
- "falsification": {
-  "cutoff": {
-   "composite": 13.21,
-   "f1_pp": 4.192,
-   "f2_cop": 10.19,
-   "f3_kwh": 8174.1
-  },
-  "direct": {
-   "composite": 11.74,
-   "f1_pp": 4.192,
-   "f2_cop": 7.687,
-   "f3_kwh": 7768.3
-  },
-  "golden": {
-   "composite": 1.0,
-   "f1_pp": 2.852,
-   "f2_cop": 0.797,
-   "f3_kwh": 322.2
-  },
-  "over_all": {
-   "composite": 13.3,
-   "f1_pp": 5.042,
-   "f2_cop": 10.19,
-   "f3_kwh": 8174.1
-  },
-  "rigorous": {
-   "composite": 8.14,
-   "f1_pp": 4.86,
-   "f2_cop": 6.359,
-   "f3_kwh": 4747.1
-  }
- },
- "forcing": [
-  {
-   "answer": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ],
-   "holds": true,
-   "input": "S1_commodity_iv_-5pct",
-   "portfolio_net_savings_m": 26.69
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ],
-   "holds": true,
-   "input": "S1_commodity_iv_+5pct",
-   "portfolio_net_savings_m": 29.3
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ],
-   "holds": true,
-   "input": "S2_bypass_cop_-5pct",
-   "portfolio_net_savings_m": 28.31
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ],
-   "holds": true,
-   "input": "S2_bypass_cop_+5pct",
-   "portfolio_net_savings_m": 27.69
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ],
-   "holds": true,
-   "input": "S3_coincident_peak_-5pct",
-   "portfolio_net_savings_m": 27.59
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ],
-   "holds": true,
-   "input": "S3_coincident_peak_+5pct",
-   "portfolio_net_savings_m": 28.41
-  }
- ],
- "organisation": "Straits Industrial Park Authority",
- "pack_stats": {
-  "bypass_inspections": 1820,
-  "curtailment_rows": 2555,
-  "draft_tariff_excluded": 3,
-  "legacy_meter_rows": 23764,
-  "lottery_tenants": 914,
-  "meter_rows": 47528,
-  "mwh_converted_rows": 16,
-  "plant_dispatch_rows": 2555,
-  "subbill_rows": 175,
-  "total_tenants_2027": 914
- },
- "pilot_band": [
-  9.7,
-  11.26
- ],
- "pilot_cohort_savings_m": 10.72,
- "portfolio_band": [
-  25.95,
-  29.4
- ],
- "portfolio_net_savings_m": 28.0,
- "r1_meter_rows": 47528,
- "r5_fal_composite": 1.0,
- "r7_portfolio_subtotals": {
-  "expansion_cohort_savings_m": 15.53,
-  "pilot_cohort_savings_m": 10.72,
-  "portfolio_net_savings_m": 28.0
- },
- "r8_tier_call": [
-  "CHANG-BIZ: Targeted Sub-Loop Pilot",
-  "JURONG-W: Full Estate Expansion",
-  "PUNG-DIG: Targeted Sub-Loop Pilot",
-  "SELET-AERO: Hold at Current Tariff",
-  "TAMP-WAF: Full Estate Expansion",
-  "TUAS-STH: Full Estate Expansion",
-  "WOODL-IND: Targeted Sub-Loop Pilot"
- ],
- "routes": {
-  "S1_S2_lost": {
-   "c1": 2.26,
-   "c2": 1.92,
-   "c3": 2.8,
-   "expansion_total": 8.63,
-   "members": {
-    "CHANG-BIZ": 2.44,
-    "JURONG-W": 2.0,
-    "PUNG-DIG": 1.73,
-    "SELET-AERO": 0.33,
-    "TAMP-WAF": 3.54,
-    "TUAS-STH": 3.1,
-    "WOODL-IND": 2.29
-   },
-   "pilot_total": 6.47,
-   "portfolio_total": 15.43,
-   "tier_call": [
-    "CHANG-BIZ: Hold at Current Tariff",
-    "JURONG-W: Hold at Current Tariff",
-    "PUNG-DIG: Hold at Current Tariff",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Targeted Sub-Loop Pilot",
-    "TUAS-STH: Targeted Sub-Loop Pilot",
-    "WOODL-IND: Hold at Current Tariff"
-   ]
-  },
-  "S1_S3_lost": {
-   "c1": 2.26,
-   "c2": 6.02,
-   "c3": 1.76,
-   "expansion_total": 10.36,
-   "members": {
-    "CHANG-BIZ": 1.5,
-    "JURONG-W": 2.86,
-    "PUNG-DIG": 3.74,
-    "SELET-AERO": 1.57,
-    "TAMP-WAF": 3.65,
-    "TUAS-STH": 3.85,
-    "WOODL-IND": 1.23
-   },
-   "pilot_total": 6.47,
-   "portfolio_total": 18.41,
-   "tier_call": [
-    "CHANG-BIZ: Hold at Current Tariff",
-    "JURONG-W: Targeted Sub-Loop Pilot",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Targeted Sub-Loop Pilot",
-    "TUAS-STH: Targeted Sub-Loop Pilot",
-    "WOODL-IND: Hold at Current Tariff"
-   ]
-  },
-  "S1_lost": {
-   "c1": 2.26,
-   "c2": 6.02,
-   "c3": 2.8,
-   "expansion_total": 12.42,
-   "members": {
-    "CHANG-BIZ": 1.09,
-    "JURONG-W": 3.31,
-    "PUNG-DIG": 3.0,
-    "SELET-AERO": 1.24,
-    "TAMP-WAF": 4.69,
-    "TUAS-STH": 4.43,
-    "WOODL-IND": 0.87
-   },
-   "pilot_total": 4.96,
-   "portfolio_total": 18.62,
-   "tier_call": [
-    "CHANG-BIZ: Hold at Current Tariff",
-    "JURONG-W: Targeted Sub-Loop Pilot",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Targeted Sub-Loop Pilot",
-    "WOODL-IND: Hold at Current Tariff"
-   ]
-  },
-  "S2_S3_lost": {
-   "c1": 4.16,
-   "c2": 1.92,
-   "c3": 1.76,
-   "expansion_total": 9.68,
-   "members": {
-    "CHANG-BIZ": 5.62,
-    "JURONG-W": 3.45,
-    "PUNG-DIG": 2.97,
-    "SELET-AERO": 1.18,
-    "TAMP-WAF": 3.02,
-    "TUAS-STH": 3.21,
-    "WOODL-IND": 5.14
-   },
-   "pilot_total": 13.73,
-   "portfolio_total": 24.59,
-   "tier_call": [
-    "CHANG-BIZ: Full Estate Expansion",
-    "JURONG-W: Targeted Sub-Loop Pilot",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Targeted Sub-Loop Pilot",
-    "TUAS-STH: Targeted Sub-Loop Pilot",
-    "WOODL-IND: Full Estate Expansion"
-   ]
-  },
-  "S2_lost": {
-   "c1": 4.16,
-   "c2": 1.92,
-   "c3": 2.8,
-   "expansion_total": 11.74,
-   "members": {
-    "CHANG-BIZ": 5.21,
-    "JURONG-W": 3.89,
-    "PUNG-DIG": 2.24,
-    "SELET-AERO": 0.84,
-    "TAMP-WAF": 4.06,
-    "TUAS-STH": 3.78,
-    "WOODL-IND": 4.78
-   },
-   "pilot_total": 12.23,
-   "portfolio_total": 24.8,
-   "tier_call": [
-    "CHANG-BIZ: Full Estate Expansion",
-    "JURONG-W: Targeted Sub-Loop Pilot",
-    "PUNG-DIG: Hold at Current Tariff",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Targeted Sub-Loop Pilot",
-    "TUAS-STH: Targeted Sub-Loop Pilot",
-    "WOODL-IND: Full Estate Expansion"
-   ]
-  },
-  "S3_lost": {
-   "c1": 4.16,
-   "c2": 6.02,
-   "c3": 1.76,
-   "expansion_total": 13.47,
-   "members": {
-    "CHANG-BIZ": 4.27,
-    "JURONG-W": 4.76,
-    "PUNG-DIG": 4.24,
-    "SELET-AERO": 2.08,
-    "TAMP-WAF": 4.18,
-    "TUAS-STH": 4.54,
-    "WOODL-IND": 3.71
-   },
-   "pilot_total": 12.23,
-   "portfolio_total": 27.78,
-   "tier_call": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Targeted Sub-Loop Pilot",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ]
-  },
-  "cutoff": {
-   "c1": 2.38,
-   "c2": 3.61,
-   "c3": 0.69,
-   "expansion_total": -0.05,
-   "members": {
-    "CHANG-BIZ": 2.09,
-    "JURONG-W": -0.21,
-    "PUNG-DIG": 0.72,
-    "SELET-AERO": -0.35,
-    "TAMP-WAF": -0.25,
-    "TUAS-STH": 0.4,
-    "WOODL-IND": 2.06
-   },
-   "pilot_total": 4.87,
-   "portfolio_total": 4.47,
-   "tier_call": [
-    "CHANG-BIZ: Hold at Current Tariff",
-    "JURONG-W: Hold at Current Tariff",
-    "PUNG-DIG: Hold at Current Tariff",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Hold at Current Tariff",
-    "TUAS-STH: Hold at Current Tariff",
-    "WOODL-IND: Hold at Current Tariff"
-   ]
-  },
-  "direct": {
-   "c1": 2.38,
-   "c2": 0.0,
-   "c3": 3.0,
-   "expansion_total": 12.31,
-   "members": {
-    "CHANG-BIZ": 6.9,
-    "JURONG-W": 3.83,
-    "PUNG-DIG": 4.69,
-    "SELET-AERO": 2.28,
-    "TAMP-WAF": 4.23,
-    "TUAS-STH": 4.24,
-    "WOODL-IND": 6.87
-   },
-   "pilot_total": 18.45,
-   "portfolio_total": 33.04,
-   "tier_call": [
-    "CHANG-BIZ: Full Estate Expansion",
-    "JURONG-W: Targeted Sub-Loop Pilot",
-    "PUNG-DIG: Full Estate Expansion",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Targeted Sub-Loop Pilot",
-    "TUAS-STH: Targeted Sub-Loop Pilot",
-    "WOODL-IND: Full Estate Expansion"
-   ]
-  },
-  "generous": {
-   "c1": 4.31,
-   "c2": 0.0,
-   "c3": 3.0,
-   "expansion_total": 19.42,
-   "members": {
-    "CHANG-BIZ": 8.19,
-    "JURONG-W": 5.76,
-    "PUNG-DIG": 6.82,
-    "SELET-AERO": 2.95,
-    "TAMP-WAF": 6.58,
-    "TUAS-STH": 7.07,
-    "WOODL-IND": 7.86
-   },
-   "pilot_total": 22.87,
-   "portfolio_total": 45.24,
-   "tier_call": [
-    "CHANG-BIZ: Full Estate Expansion",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Full Estate Expansion",
-    "SELET-AERO: Targeted Sub-Loop Pilot",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Full Estate Expansion"
-   ]
-  },
-  "golden": {
-   "c1": 4.16,
-   "c2": 6.02,
-   "c3": 2.8,
-   "expansion_total": 15.53,
-   "members": {
-    "CHANG-BIZ": 3.86,
-    "JURONG-W": 5.2,
-    "PUNG-DIG": 3.51,
-    "SELET-AERO": 1.74,
-    "TAMP-WAF": 5.22,
-    "TUAS-STH": 5.11,
-    "WOODL-IND": 3.35
-   },
-   "pilot_total": 10.72,
-   "portfolio_total": 28.0,
-   "tier_call": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ]
-  },
-  "hedge": {
-   "c1": 2.93,
-   "c2": 3.36,
-   "c3": 2.12,
-   "expansion_total": 9.71,
-   "members": {
-    "CHANG-BIZ": 3.2,
-    "JURONG-W": 2.83,
-    "PUNG-DIG": 2.83,
-    "SELET-AERO": 1.05,
-    "TAMP-WAF": 3.45,
-    "TUAS-STH": 3.43,
-    "WOODL-IND": 2.9
-   },
-   "pilot_total": 8.94,
-   "portfolio_total": 19.69,
-   "tier_call": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Targeted Sub-Loop Pilot",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Targeted Sub-Loop Pilot",
-    "TUAS-STH: Targeted Sub-Loop Pilot",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ]
-  },
-  "ofs_S1": {
-   "c1": 3.38,
-   "c2": 6.02,
-   "c3": 2.8,
-   "expansion_total": 15.86,
-   "members": {
-    "CHANG-BIZ": 2.63,
-    "JURONG-W": 4.43,
-    "PUNG-DIG": 4.23,
-    "SELET-AERO": 1.71,
-    "TAMP-WAF": 5.62,
-    "TUAS-STH": 5.81,
-    "WOODL-IND": 2.32
-   },
-   "pilot_total": 9.18,
-   "portfolio_total": 26.75,
-   "tier_call": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Targeted Sub-Loop Pilot",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Hold at Current Tariff"
-   ]
-  },
-  "ofs_S2": {
-   "c1": 4.16,
-   "c2": 1.92,
-   "c3": 2.8,
-   "expansion_total": 11.74,
-   "members": {
-    "CHANG-BIZ": 5.21,
-    "JURONG-W": 3.89,
-    "PUNG-DIG": 2.24,
-    "SELET-AERO": 0.84,
-    "TAMP-WAF": 4.06,
-    "TUAS-STH": 3.78,
-    "WOODL-IND": 4.78
-   },
-   "pilot_total": 12.23,
-   "portfolio_total": 24.8,
-   "tier_call": [
-    "CHANG-BIZ: Full Estate Expansion",
-    "JURONG-W: Targeted Sub-Loop Pilot",
-    "PUNG-DIG: Hold at Current Tariff",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Targeted Sub-Loop Pilot",
-    "TUAS-STH: Targeted Sub-Loop Pilot",
-    "WOODL-IND: Full Estate Expansion"
-   ]
-  },
-  "ofs_S3": {
-   "c1": 4.16,
-   "c2": 6.02,
-   "c3": 2.95,
-   "expansion_total": 15.88,
-   "members": {
-    "CHANG-BIZ": 5.07,
-    "JURONG-W": 5.31,
-    "PUNG-DIG": 5.0,
-    "SELET-AERO": 2.14,
-    "TAMP-WAF": 5.37,
-    "TUAS-STH": 5.2,
-    "WOODL-IND": 4.46
-   },
-   "pilot_total": 14.54,
-   "portfolio_total": 32.56,
-   "tier_call": [
-    "CHANG-BIZ: Full Estate Expansion",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Full Estate Expansion",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ]
-  },
-  "over_S1": {
-   "c1": 4.31,
-   "c2": 6.02,
-   "c3": 2.8,
-   "expansion_total": 18.66,
-   "members": {
-    "CHANG-BIZ": 3.86,
-    "JURONG-W": 5.35,
-    "PUNG-DIG": 5.23,
-    "SELET-AERO": 2.11,
-    "TAMP-WAF": 6.38,
-    "TUAS-STH": 6.92,
-    "WOODL-IND": 3.5
-   },
-   "pilot_total": 12.59,
-   "portfolio_total": 33.35,
-   "tier_call": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Full Estate Expansion",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ]
-  },
-  "over_S2": {
-   "c1": 4.16,
-   "c2": 3.61,
-   "c3": 2.8,
-   "expansion_total": 8.21,
-   "members": {
-    "CHANG-BIZ": 3.79,
-    "JURONG-W": 2.54,
-    "PUNG-DIG": 1.13,
-    "SELET-AERO": 0.05,
-    "TAMP-WAF": 3.05,
-    "TUAS-STH": 2.62,
-    "WOODL-IND": 3.35
-   },
-   "pilot_total": 8.26,
-   "portfolio_total": 16.52,
-   "tier_call": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Targeted Sub-Loop Pilot",
-    "PUNG-DIG: Hold at Current Tariff",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Targeted Sub-Loop Pilot",
-    "TUAS-STH: Targeted Sub-Loop Pilot",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ]
-  },
-  "over_S3": {
-   "c1": 4.16,
-   "c2": 6.02,
-   "c3": 0.69,
-   "expansion_total": 11.26,
-   "members": {
-    "CHANG-BIZ": 3.47,
-    "JURONG-W": 4.23,
-    "PUNG-DIG": 3.51,
-    "SELET-AERO": 1.65,
-    "TAMP-WAF": 3.11,
-    "TUAS-STH": 3.92,
-    "WOODL-IND": 2.9
-   },
-   "pilot_total": 9.88,
-   "portfolio_total": 22.79,
-   "tier_call": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Targeted Sub-Loop Pilot",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Targeted Sub-Loop Pilot",
-    "TUAS-STH: Targeted Sub-Loop Pilot",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ]
-  },
-  "over_all": {
-   "c1": 4.31,
-   "c2": 3.61,
-   "c3": 0.69,
-   "expansion_total": 7.06,
-   "members": {
-    "CHANG-BIZ": 3.39,
-    "JURONG-W": 1.72,
-    "PUNG-DIG": 2.85,
-    "SELET-AERO": 0.32,
-    "TAMP-WAF": 2.1,
-    "TUAS-STH": 3.24,
-    "WOODL-IND": 3.05
-   },
-   "pilot_total": 9.28,
-   "portfolio_total": 16.67,
-   "tier_call": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Hold at Current Tariff",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Hold at Current Tariff",
-    "TUAS-STH: Targeted Sub-Loop Pilot",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ]
-  },
-  "reflex": {
-   "c1": 2.26,
-   "c2": 1.92,
-   "c3": 1.76,
-   "expansion_total": 6.57,
-   "members": {
-    "CHANG-BIZ": 2.85,
-    "JURONG-W": 1.56,
-    "PUNG-DIG": 2.47,
-    "SELET-AERO": 0.67,
-    "TAMP-WAF": 2.49,
-    "TUAS-STH": 2.53,
-    "WOODL-IND": 2.66
-   },
-   "pilot_total": 7.97,
-   "portfolio_total": 15.21,
-   "tier_call": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Hold at Current Tariff",
-    "PUNG-DIG: Hold at Current Tariff",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Hold at Current Tariff",
-    "TUAS-STH: Targeted Sub-Loop Pilot",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ]
-  },
-  "rigorous": {
-   "c1": 2.26,
-   "c2": 1.92,
-   "c3": 1.76,
-   "expansion_total": 6.57,
-   "members": {
-    "CHANG-BIZ": 2.85,
-    "JURONG-W": 1.56,
-    "PUNG-DIG": 2.47,
-    "SELET-AERO": 0.67,
-    "TAMP-WAF": 2.49,
-    "TUAS-STH": 2.53,
-    "WOODL-IND": 2.66
-   },
-   "pilot_total": 7.97,
-   "portfolio_total": 15.21,
-   "tier_call": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Hold at Current Tariff",
-    "PUNG-DIG: Hold at Current Tariff",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Hold at Current Tariff",
-    "TUAS-STH: Targeted Sub-Loop Pilot",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ]
-  }
- },
- "s1_params": {
-  "CHANG-BIZ": {
-   "f_first": 44.99999999999999,
-   "frac_red": 0.23777422161893536,
-   "fs": 0.5,
-   "itt": -0.13575623504739634,
-   "late_log": 0.2715124700947927,
-   "rt_saved_ann": 27647832.921502322
-  },
-  "JURONG-W": {
-   "f_first": 60.7742980561555,
-   "frac_red": 0.17566745296787123,
-   "fs": 0.52,
-   "itt": -0.10045425207607567,
-   "late_log": 0.1931812539924532,
-   "rt_saved_ann": 19343310.40517695
-  },
-  "PUNG-DIG": {
-   "f_first": 265.7638190954774,
-   "frac_red": 0.15711413816676512,
-   "fs": 0.8225806451612904,
-   "itt": -0.1405985482821866,
-   "late_log": 0.1709237253626582,
-   "rt_saved_ann": 14257320.914084274
-  },
-  "SELET-AERO": {
-   "f_first": 82.48129675810475,
-   "frac_red": 0.10395047611701724,
-   "fs": 0.6363636363636364,
-   "itt": -0.06984701521880016,
-   "late_log": 0.10975959534382881,
-   "rt_saved_ann": 6728954.521577709
-  },
-  "TAMP-WAF": {
-   "f_first": 190.9307875894988,
-   "frac_red": 0.13583616661610054,
-   "fs": 0.7692307692307693,
-   "itt": -0.11230223552457645,
-   "late_log": 0.14599290618194938,
-   "rt_saved_ann": 11253629.430010477
-  },
-  "TUAS-STH": {
-   "f_first": 243.00000000000003,
-   "frac_red": 0.17598594263669465,
-   "fs": 0.7941176470588235,
-   "itt": -0.15371551798247107,
-   "late_log": 0.1935676893112599,
-   "rt_saved_ann": 16719443.619487703
-  },
-  "WOODL-IND": {
-   "f_first": 49.17539267015706,
-   "frac_red": 0.2184471404832189,
-   "fs": 0.5151515151515151,
-   "itt": -0.1269706781455845,
-   "late_log": 0.2464724928708405,
-   "rt_saved_ann": 25418221.74475347
-  }
- },
- "s2_params": {
-  "alpha_cop": 0.785384594732677,
-  "b0": 0.6400355714465834,
-  "bp": {
-   "coef": 0.09983978497261926,
-   "crack": 2.1262946155857603,
-   "exp": 1.6687638558584206,
-   "form": "power"
-  },
-  "bwb": 0.018050197200937302,
-  "dp_full": {
-   "CHANG-BIZ": 3.4092525787510772,
-   "JURONG-W": 2.413006280156808,
-   "PUNG-DIG": 2.02451807392858,
-   "SELET-AERO": 1.9945809574832865,
-   "TAMP-WAF": 2.1019841551332954,
-   "TUAS-STH": 2.014800356775296,
-   "WOODL-IND": 3.429542175086074
-  }
- },
- "s3_params": {
-  "CHANG-BIZ": {
-   "b0": 12401.676634384909,
-   "bwb": 209.94877710051927,
-   "dx_rebound_kw_rt": 0.39271879273537247,
-   "gross_kw_per_rt": 0.6505174257227804,
-   "net_kw_per_rt": 0.2577986329874079
-  },
-  "JURONG-W": {
-   "b0": 12402.9940713436,
-   "bwb": 211.0819622858101,
-   "dx_rebound_kw_rt": 0.07891305138557643,
-   "gross_kw_per_rt": 0.6406139071501413,
-   "net_kw_per_rt": 0.5617008557645649
-  },
-  "PUNG-DIG": {
-   "b0": 12399.198184483208,
-   "bwb": 210.36147283774557,
-   "dx_rebound_kw_rt": 0.5081236015101404,
-   "gross_kw_per_rt": 0.6497973498677379,
-   "net_kw_per_rt": 0.1416737483575975
-  },
-  "SELET-AERO": {
-   "b0": 12401.214634607682,
-   "bwb": 209.40325628239788,
-   "dx_rebound_kw_rt": 0.45784208340799754,
-   "gross_kw_per_rt": 0.6197786226598981,
-   "net_kw_per_rt": 0.1619365392519006
-  },
-  "TAMP-WAF": {
-   "b0": 12403.313227172337,
-   "bwb": 208.87373120574307,
-   "dx_rebound_kw_rt": 0.043580440146207745,
-   "gross_kw_per_rt": 0.6611172491921411,
-   "net_kw_per_rt": 0.6175368090459333
-  },
-  "TUAS-STH": {
-   "b0": 12400.755917553375,
-   "bwb": 210.01602773734407,
-   "dx_rebound_kw_rt": 0.05768454235939324,
-   "gross_kw_per_rt": 0.6301808694457194,
-   "net_kw_per_rt": 0.5724963270863261
-  },
-  "WOODL-IND": {
-   "b0": 12399.30847908104,
-   "bwb": 209.39537482135583,
-   "dx_rebound_kw_rt": 0.3790198349439754,
-   "gross_kw_per_rt": 0.6500961885928741,
-   "net_kw_per_rt": 0.2710763536488987
-  }
- },
- "seed": 6067,
- "task": "ag_task6",
- "tier_call": [
-  "CHANG-BIZ: Targeted Sub-Loop Pilot",
-  "JURONG-W: Full Estate Expansion",
-  "PUNG-DIG: Targeted Sub-Loop Pilot",
-  "SELET-AERO: Hold at Current Tariff",
-  "TAMP-WAF: Full Estate Expansion",
-  "TUAS-STH: Full Estate Expansion",
-  "WOODL-IND: Targeted Sub-Loop Pilot"
- ],
- "tier_groups": {
-  "expansion": [
-   "TAMP-WAF",
-   "JURONG-W",
-   "TUAS-STH"
-  ],
-  "hold": [
-   "SELET-AERO"
-  ],
-  "pilot": [
-   "CHANG-BIZ",
-   "PUNG-DIG",
-   "WOODL-IND"
-  ]
- },
- "tier_lines": [
-  2.5,
-  4.5
- ],
- "variants": [
-  {
-   "answer": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ],
-   "c1": 4.16,
-   "c2": 6.02,
-   "c3": 2.8,
-   "expansion_total": 15.53,
-   "members": {
-    "CHANG-BIZ": 3.86,
-    "JURONG-W": 5.2,
-    "PUNG-DIG": 3.51,
-    "SELET-AERO": 1.74,
-    "TAMP-WAF": 5.22,
-    "TUAS-STH": 5.11,
-    "WOODL-IND": 3.35
-   },
-   "name": "V01_base",
-   "pilot_total": 10.72,
-   "portfolio_total": 28.0
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ],
-   "c1": 4.16,
-   "c2": 6.02,
-   "c3": 2.8,
-   "expansion_total": 15.53,
-   "members": {
-    "CHANG-BIZ": 3.86,
-    "JURONG-W": 5.2,
-    "PUNG-DIG": 3.51,
-    "SELET-AERO": 1.74,
-    "TAMP-WAF": 5.22,
-    "TUAS-STH": 5.11,
-    "WOODL-IND": 3.35
-   },
-   "name": "V02_s1_nowb",
-   "pilot_total": 10.72,
-   "portfolio_total": 28.0
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ],
-   "c1": 3.9,
-   "c2": 6.02,
-   "c3": 2.8,
-   "expansion_total": 14.95,
-   "members": {
-    "CHANG-BIZ": 3.64,
-    "JURONG-W": 4.95,
-    "PUNG-DIG": 3.38,
-    "SELET-AERO": 1.64,
-    "TAMP-WAF": 4.99,
-    "TUAS-STH": 5.02,
-    "WOODL-IND": 3.12
-   },
-   "name": "V03_s1_trim2",
-   "pilot_total": 10.15,
-   "portfolio_total": 26.74
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ],
-   "c1": 4.09,
-   "c2": 6.02,
-   "c3": 2.8,
-   "expansion_total": 15.55,
-   "members": {
-    "CHANG-BIZ": 3.85,
-    "JURONG-W": 5.13,
-    "PUNG-DIG": 3.51,
-    "SELET-AERO": 1.74,
-    "TAMP-WAF": 5.29,
-    "TUAS-STH": 5.13,
-    "WOODL-IND": 3.34
-   },
-   "name": "V04_s1_level_iv",
-   "pilot_total": 10.7,
-   "portfolio_total": 28.0
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ],
-   "c1": 4.37,
-   "c2": 6.02,
-   "c3": 2.8,
-   "expansion_total": 16.03,
-   "members": {
-    "CHANG-BIZ": 3.93,
-    "JURONG-W": 5.41,
-    "PUNG-DIG": 3.49,
-    "SELET-AERO": 1.73,
-    "TAMP-WAF": 5.36,
-    "TUAS-STH": 5.26,
-    "WOODL-IND": 3.33
-   },
-   "name": "V05_s1_ratio_iv",
-   "pilot_total": 10.74,
-   "portfolio_total": 28.51
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ],
-   "c1": 4.37,
-   "c2": 6.02,
-   "c3": 2.8,
-   "expansion_total": 16.05,
-   "members": {
-    "CHANG-BIZ": 3.97,
-    "JURONG-W": 5.41,
-    "PUNG-DIG": 3.49,
-    "SELET-AERO": 1.77,
-    "TAMP-WAF": 5.38,
-    "TUAS-STH": 5.27,
-    "WOODL-IND": 3.37
-   },
-   "name": "V06_s1_level_did",
-   "pilot_total": 10.84,
-   "portfolio_total": 28.66
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ],
-   "c1": 4.16,
-   "c2": 6.02,
-   "c3": 2.8,
-   "expansion_total": 15.53,
-   "members": {
-    "CHANG-BIZ": 3.87,
-    "JURONG-W": 5.2,
-    "PUNG-DIG": 3.51,
-    "SELET-AERO": 1.74,
-    "TAMP-WAF": 5.22,
-    "TUAS-STH": 5.11,
-    "WOODL-IND": 3.35
-   },
-   "name": "V07_s2_huber",
-   "pilot_total": 10.73,
-   "portfolio_total": 28.0
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ],
-   "c1": 4.16,
-   "c2": 6.02,
-   "c3": 2.8,
-   "expansion_total": 15.53,
-   "members": {
-    "CHANG-BIZ": 3.87,
-    "JURONG-W": 5.2,
-    "PUNG-DIG": 3.51,
-    "SELET-AERO": 1.74,
-    "TAMP-WAF": 5.22,
-    "TUAS-STH": 5.11,
-    "WOODL-IND": 3.35
-   },
-   "name": "V08_s2_softl1",
-   "pilot_total": 10.73,
-   "portfolio_total": 28.01
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ],
-   "c1": 4.16,
-   "c2": 6.06,
-   "c3": 2.8,
-   "expansion_total": 15.52,
-   "members": {
-    "CHANG-BIZ": 3.85,
-    "JURONG-W": 5.19,
-    "PUNG-DIG": 3.51,
-    "SELET-AERO": 1.74,
-    "TAMP-WAF": 5.22,
-    "TUAS-STH": 5.11,
-    "WOODL-IND": 3.33
-   },
-   "name": "V09_s2_quad_bp",
-   "pilot_total": 10.69,
-   "portfolio_total": 27.96
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ],
-   "c1": 4.16,
-   "c2": 5.86,
-   "c3": 2.8,
-   "expansion_total": 15.54,
-   "members": {
-    "CHANG-BIZ": 3.94,
-    "JURONG-W": 5.21,
-    "PUNG-DIG": 3.51,
-    "SELET-AERO": 1.74,
-    "TAMP-WAF": 5.22,
-    "TUAS-STH": 5.11,
-    "WOODL-IND": 3.43
-   },
-   "name": "V10_s2_insp_fe",
-   "pilot_total": 10.88,
-   "portfolio_total": 28.17
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ],
-   "c1": 4.16,
-   "c2": 6.06,
-   "c3": 2.8,
-   "expansion_total": 15.53,
-   "members": {
-    "CHANG-BIZ": 3.9,
-    "JURONG-W": 5.2,
-    "PUNG-DIG": 3.51,
-    "SELET-AERO": 1.74,
-    "TAMP-WAF": 5.22,
-    "TUAS-STH": 5.11,
-    "WOODL-IND": 3.28
-   },
-   "name": "V11_s2_quad_dp",
-   "pilot_total": 10.69,
-   "portfolio_total": 27.96
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ],
-   "c1": 4.16,
-   "c2": 6.16,
-   "c3": 2.8,
-   "expansion_total": 15.53,
-   "members": {
-    "CHANG-BIZ": 3.8,
-    "JURONG-W": 5.2,
-    "PUNG-DIG": 3.51,
-    "SELET-AERO": 1.74,
-    "TAMP-WAF": 5.22,
-    "TUAS-STH": 5.11,
-    "WOODL-IND": 3.28
-   },
-   "name": "V12_s2_plant_fe",
-   "pilot_total": 10.59,
-   "portfolio_total": 27.86
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ],
-   "c1": 4.16,
-   "c2": 6.2,
-   "c3": 2.8,
-   "expansion_total": 15.52,
-   "members": {
-    "CHANG-BIZ": 3.78,
-    "JURONG-W": 5.19,
-    "PUNG-DIG": 3.51,
-    "SELET-AERO": 1.74,
-    "TAMP-WAF": 5.22,
-    "TUAS-STH": 5.11,
-    "WOODL-IND": 3.26
-   },
-   "name": "V13_s2_plant_fe_quad",
-   "pilot_total": 10.54,
-   "portfolio_total": 27.81
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ],
-   "c1": 4.16,
-   "c2": 6.02,
-   "c3": 2.8,
-   "expansion_total": 15.53,
-   "members": {
-    "CHANG-BIZ": 3.87,
-    "JURONG-W": 5.2,
-    "PUNG-DIG": 3.51,
-    "SELET-AERO": 1.75,
-    "TAMP-WAF": 5.22,
-    "TUAS-STH": 5.11,
-    "WOODL-IND": 3.35
-   },
-   "name": "V14_s3_huber",
-   "pilot_total": 10.72,
-   "portfolio_total": 28.0
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ],
-   "c1": 4.16,
-   "c2": 6.02,
-   "c3": 2.8,
-   "expansion_total": 15.53,
-   "members": {
-    "CHANG-BIZ": 3.86,
-    "JURONG-W": 5.2,
-    "PUNG-DIG": 3.51,
-    "SELET-AERO": 1.75,
-    "TAMP-WAF": 5.22,
-    "TUAS-STH": 5.11,
-    "WOODL-IND": 3.35
-   },
-   "name": "V15_s3_softl1",
-   "pilot_total": 10.72,
-   "portfolio_total": 28.0
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ],
-   "c1": 4.16,
-   "c2": 6.02,
-   "c3": 2.8,
-   "expansion_total": 15.53,
-   "members": {
-    "CHANG-BIZ": 3.86,
-    "JURONG-W": 5.2,
-    "PUNG-DIG": 3.51,
-    "SELET-AERO": 1.74,
-    "TAMP-WAF": 5.22,
-    "TUAS-STH": 5.11,
-    "WOODL-IND": 3.35
-   },
-   "name": "V16_s3_trim3",
-   "pilot_total": 10.72,
-   "portfolio_total": 28.0
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ],
-   "c1": 4.16,
-   "c2": 6.02,
-   "c3": 2.8,
-   "expansion_total": 15.53,
-   "members": {
-    "CHANG-BIZ": 3.87,
-    "JURONG-W": 5.2,
-    "PUNG-DIG": 3.51,
-    "SELET-AERO": 1.75,
-    "TAMP-WAF": 5.22,
-    "TUAS-STH": 5.11,
-    "WOODL-IND": 3.35
-   },
-   "name": "V17_s3_weekly",
-   "pilot_total": 10.73,
-   "portfolio_total": 28.0
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ],
-   "c1": 4.16,
-   "c2": 6.02,
-   "c3": 2.79,
-   "expansion_total": 15.53,
-   "members": {
-    "CHANG-BIZ": 3.86,
-    "JURONG-W": 5.21,
-    "PUNG-DIG": 3.51,
-    "SELET-AERO": 1.75,
-    "TAMP-WAF": 5.21,
-    "TUAS-STH": 5.11,
-    "WOODL-IND": 3.34
-   },
-   "name": "V18_s3_biweekly",
-   "pilot_total": 10.72,
-   "portfolio_total": 28.0
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ],
-   "c1": 4.16,
-   "c2": 6.02,
-   "c3": 2.8,
-   "expansion_total": 15.53,
-   "members": {
-    "CHANG-BIZ": 3.86,
-    "JURONG-W": 5.2,
-    "PUNG-DIG": 3.51,
-    "SELET-AERO": 1.74,
-    "TAMP-WAF": 5.22,
-    "TUAS-STH": 5.1,
-    "WOODL-IND": 3.35
-   },
-   "name": "V19_s3_fourier2",
-   "pilot_total": 10.72,
-   "portfolio_total": 27.98
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ],
-   "c1": 4.16,
-   "c2": 6.02,
-   "c3": 2.82,
-   "expansion_total": 15.54,
-   "members": {
-    "CHANG-BIZ": 3.84,
-    "JURONG-W": 5.2,
-    "PUNG-DIG": 3.53,
-    "SELET-AERO": 1.74,
-    "TAMP-WAF": 5.24,
-    "TUAS-STH": 5.1,
-    "WOODL-IND": 3.35
-   },
-   "name": "V20_s3_common_fe",
-   "pilot_total": 10.72,
-   "portfolio_total": 28.0
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ],
-   "c1": 4.09,
-   "c2": 6.02,
-   "c3": 2.8,
-   "expansion_total": 15.55,
-   "members": {
-    "CHANG-BIZ": 3.86,
-    "JURONG-W": 5.13,
-    "PUNG-DIG": 3.51,
-    "SELET-AERO": 1.75,
-    "TAMP-WAF": 5.29,
-    "TUAS-STH": 5.13,
-    "WOODL-IND": 3.34
-   },
-   "name": "V21_joint_a",
-   "pilot_total": 10.71,
-   "portfolio_total": 28.0
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ],
-   "c1": 3.9,
-   "c2": 6.06,
-   "c3": 2.8,
-   "expansion_total": 14.94,
-   "members": {
-    "CHANG-BIZ": 3.63,
-    "JURONG-W": 4.94,
-    "PUNG-DIG": 3.39,
-    "SELET-AERO": 1.64,
-    "TAMP-WAF": 4.98,
-    "TUAS-STH": 5.02,
-    "WOODL-IND": 3.1
-   },
-   "name": "V22_joint_b",
-   "pilot_total": 10.12,
-   "portfolio_total": 26.7
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ],
-   "c1": 4.37,
-   "c2": 5.86,
-   "c3": 2.79,
-   "expansion_total": 16.03,
-   "members": {
-    "CHANG-BIZ": 4.01,
-    "JURONG-W": 5.42,
-    "PUNG-DIG": 3.49,
-    "SELET-AERO": 1.74,
-    "TAMP-WAF": 5.35,
-    "TUAS-STH": 5.26,
-    "WOODL-IND": 3.4
-   },
-   "name": "V23_joint_c",
-   "pilot_total": 10.9,
-   "portfolio_total": 28.67
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ],
-   "c1": 4.37,
-   "c2": 6.16,
-   "c3": 2.8,
-   "expansion_total": 16.04,
-   "members": {
-    "CHANG-BIZ": 3.9,
-    "JURONG-W": 5.4,
-    "PUNG-DIG": 3.49,
-    "SELET-AERO": 1.76,
-    "TAMP-WAF": 5.38,
-    "TUAS-STH": 5.26,
-    "WOODL-IND": 3.3
-   },
-   "name": "V24_joint_d",
-   "pilot_total": 10.69,
-   "portfolio_total": 28.5
-  },
-  {
-   "answer": [
-    "CHANG-BIZ: Targeted Sub-Loop Pilot",
-    "JURONG-W: Full Estate Expansion",
-    "PUNG-DIG: Targeted Sub-Loop Pilot",
-    "SELET-AERO: Hold at Current Tariff",
-    "TAMP-WAF: Full Estate Expansion",
-    "TUAS-STH: Full Estate Expansion",
-    "WOODL-IND: Targeted Sub-Loop Pilot"
-   ],
-   "c1": 4.16,
-   "c2": 6.2,
-   "c3": 2.82,
-   "expansion_total": 15.53,
-   "members": {
-    "CHANG-BIZ": 3.75,
-    "JURONG-W": 5.19,
-    "PUNG-DIG": 3.53,
-    "SELET-AERO": 1.74,
-    "TAMP-WAF": 5.24,
-    "TUAS-STH": 5.1,
-    "WOODL-IND": 3.25
-   },
-   "name": "V25_joint_e",
-   "pilot_total": 10.54,
-   "portfolio_total": 27.81
-  }
- ],
- "writeup_metrics": {
-  "cycle_days": 14,
-  "dp_hi_cut": 2.8,
-  "expansion_count": 3,
-  "f1_rig_ratio": 1.7,
-  "f2_rig_ratio": 8.0,
-  "f3_rig_ratio": 14.7,
-  "hold_count": 1,
-  "jurong_f_first": 60.8,
-  "jurong_frac_red_pct": 17.6,
-  "jurong_fs_pct": 52.0,
-  "kwh_per_mwh": 1000,
-  "min_boundary_margin": 0.61,
-  "min_estate_compliance_pct": 50.0,
-  "months_per_year": 12,
-  "peak_window_hr": 4,
-  "perturbation_count": 6,
-  "perturbation_pct": 5,
-  "pilot_count": 3,
-  "tariff_peak_kw_mo": 45.0,
-  "tariff_plant_kwh": 0.215,
-  "tariff_rt_hr": 0.215,
-  "tier_exp_min": 4.5,
-  "tier_pilot_min": 2.5,
-  "total_estates": 7,
-  "variant_count": 25,
-  "weeks_per_year": 52
- }
+  "n_flips_perturbations": 0
 }
