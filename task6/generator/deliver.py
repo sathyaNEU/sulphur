@@ -339,9 +339,9 @@ def build_workbook(fig):
     ws1["A18"] = "Robustness and Decision Support Summary"
     ws1["A18"].font = F_SEC
     notes1 = [
-        f"Tier stability: 0 call flips across all {fig['cartesian_combos']:,} Cartesian combinations (12 valid estimators per step); worst Cartesian margin is USD {fig['worst_cartesian_margin']:.2f}/cage on {fig['worst_cartesian_zone']}.",
-        f"Nearest golden margin: {fig['nearest_margin_zone']} at USD {fig['nearest_margin_usd']:.2f}/cage ({fig['nearest_margin_spread_ratio']:.2f}x its 48-variant family half-spread).",
-        f"Rigorous standard shortcut (calibrated sentinel classifier + strain GLM + complete-case wellboat deletion) mis-tiers 4 of 7 zones at USD {fig['rigorous_alloc_m']:.1f}M; frontier day-HMM combination mis-tiers 3 zones at USD {fig['frontier_alloc_m']:.1f}M.",
+        f"Tier stability: 0 call flips across all {fig['cartesian_combos']:,} Cartesian combinations (12 valid estimators per step); worst Cartesian margin is USD {fig['worst_cartesian_margin']:.2f}/cage on {fig['worst_cartesian_zone']} ({fig['worst_cartesian_combo']}).",
+        f"Thinnest absolute golden margin: {fig['thinnest_abs_margin_zone']} at USD {fig['thinnest_abs_margin_usd']:.2f}/cage; thinnest margin-to-spread ratio: {fig['nearest_margin_zone']} at {fig['nearest_margin_spread_ratio']:.2f}x (USD {fig['nearest_margin_usd']:.2f}/cage).",
+        f"Rigorous standard shortcut (calibrated sentinel classifier + strain GLM + complete-case wellboat deletion) mis-tiers 4 of 7 zones at USD {fig['rigorous_alloc_m']:.1f}M; frontier joint (N_insp,d, R_d) day-HMM combination mis-tiers 3 zones at USD {fig['frontier_alloc_m']:.1f}M.",
         "Per CAA-BIO-2027 Sec 1.3, unrounded per-cage burdens govern tiering; Standard < USD 75.00 (USD 0.8M), Enhanced USD 75.00 to < USD 125.00 (USD 2.0M), Intensive >= USD 125.00 (USD 3.8M).",
     ]
     for i, txt in enumerate(notes1):

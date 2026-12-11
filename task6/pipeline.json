@@ -1,10 +1,10 @@
 {
  "task": "task6",
- "status": "BUILD",
+ "status": "READY",
  "domain": "general-statistics-data-science",
  "objective": "descriptive-distribution",
- "stage": 4,
- "stage_name": "check",
+ "stage": 5,
+ "stage_name": "ready",
  "updated": "2026-12-10",
  "architecture": 10,
  "loops": 0,
@@ -78,7 +78,7 @@
    "commit": "fc0310a"
   }
  ],
- "resume": "Stage 4 isolated leak-reader and determinism-judge running on arch 10",
+ "resume": "READY for author prompt voice review and platform upload; save Response 1 and run /triage-runs task6",
  "approved": null,
  "approval_source": "the author's report of 2026-11-11 (approved on review; architecture 7 levelled up, the cut on file; the run scores are not in the repo), already filed in corpus/approved.json and the run record; confirmed by the author on 2026-11-13",
  "delivered": null,
@@ -114,7 +114,7 @@
   },
   "triage": null,
   "recorded": "2026-12-10",
-  "note": "archived arch 9 runs; architecture 10 in DRAWING",
+  "note": "archived arch 9 runs; architecture 10 READY, awaiting platform run 1",
   "history": [
    {
     "architecture": 6,
@@ -294,31 +294,107 @@
     "target.zip": "febf5ea3452dedb171193487ecd765fe",
     "submission.md": "1250988fd99716c8e5fbcd907880f8e5"
    }
+  },
+  {
+   "date": "2026-12-10",
+   "mode": "determinism",
+   "report": "determinism_check_report.md",
+   "verdict": "DETERMINISTIC, FIX_NOW",
+   "score": null,
+   "rubric": {
+    "run1": null,
+    "run2": null,
+    "mean": null,
+    "stumped": "open: no platform run exists for arch 10"
+   },
+   "correctness": "minor_errors (6 answer-block clarifications fixed in generator; all 21 component figures, 7 burdens, 7 tiers, and USD 15.2M total unchanged)",
+   "determinism": "pinned",
+   "depth_level": 5,
+   "must_fix": [
+    "Combine thinnest absolute golden margin CHA-04 USD 12.23 vs margin-to-spread ratio MEL-05 3.23x (made)",
+    "Step 3 item 3 explicit last-20 non-diverted tail-closure rule and pure AJ check (made)",
+    "Step 1 item 2 exact optical quantile cutoff z1 > 1.3709 and 5-fold CV seed 61504 (made)",
+    "Step 2 item 2 and Alternatives Box joint (N_insp,d, R_d) production-day Binomial HMM wording (made)",
+    "Q4a sentinel archive scope and Step 3 item 1 ledger vs terminal legacy count 3,786 / 3,527 (made)",
+    "Alternatives Box hard BBSE p >= 0.25 cutoff and band-edge pad covering BFGS Seq-MAR HMM and LogNormal MLE (made)"
+   ],
+   "fixed": "2026-12-10, in results.py, deliver.py, and writeup.py (prompt.txt and target.zip bit-identical)",
+   "md5s": {
+    "prompt.txt": "b249ca444831c05668b54524d62cffd6",
+    "target.zip": "8fe61bcc26fccfabceec15622dbc2fa4",
+    "submission.md": "0033e14a2fef27a60d4470ec34004749"
+   }
   }
  ],
  "prompt_rewritten": false,
  "precut": {
   "exit": 0,
   "date": "2026-12-10",
-  "summary": "PASS  task6: 118 checks, 0 FAIL, 2 WARN (checks.py and effort.json owed at stage 3)"
+  "note": "118 checks, 0 FAIL, 0 WARN; corelib level 5; voice-check exit 0 (29/29 PASS, 0 WARN); construction_tells 0 tells"
  },
  "core": {
+  "exit": 0,
+  "date": "2026-12-10",
   "seed": 60999,
   "level": 5,
-  "profile": "each",
-  "cartesian_variants": 1728,
-  "cartesian_flips": 0,
-  "worst_cartesian_margin": 7.46,
-  "nearest_margin_over_spread": 3.23,
-  "frontier_combined_v6": 10,
-  "frontier_day_hmm_graded_hits": 0,
-  "setting_grids": {
-   "S1_mult": 1,
-   "S2_gapK": 1,
-   "S2_mult": 1,
-   "S3_tcut": 0,
-   "S3_mult": 1
+  "verdict": "CORE PASS level 5 task6 architecture 10 (seed 60999)",
+  "own_gates": "1,728 Cartesian crosses 0 flips; Day-HMM 0/3 graded hits + flips CHA-04 alone; Frontier combined 10/100; 21 Step 3 covariate balance tests min p=0.155; setting grids all <=1/3",
+  "margins": "thinnest absolute golden margin USD 12.23 on CHA-04; thinnest margin-to-spread ratio 3.23x on MEL-05; worst Cartesian margin USD 7.46 on CAL-01"
+ },
+ "gates_at_build": "gates.py task6 --full (2026-12-10, arch 10): 15/15 gates 0 FAIL (precut 118/118 0 FAIL 0 WARN, effort PASS 10.0/100 level 5, tells PASS 0 tells, voice PASS 29/29, leak WARN/REVIEW pending reader, figures PASS 100%, stump PASS, steps PASS, containers PASS 0 FAIL 0 WARN, heart WARN 0 BLOCK max sim 0.05, surface PASS, checks PASS 98/98, verify PASS + LibreOffice Calc 0 errors, rebuild PASS byte-identical, cut PASS)",
+ "seed_world": 60999,
+ "precut_exit": 0,
+ "paper_pair": 10.0,
+ "call": "Appropriate USD 15.2M in 2027 statutory biosecurity reserve funding under CAA-BIO-2027: Standard Tier (USD 0.8M each, <USD 75) CAL-01 (USD 62.16) and CIS-06 (USD 50.73); Enhanced Tier (USD 2.0M each, USD 75 to <125) ANC-02 (USD 87.58), QUE-03 (USD 90.26), and MEL-05 (USD 109.33); Intensive Tier (USD 3.8M each, >=USD 125) CHA-04 (USD 137.23) and AYS-07 (USD 153.22).",
+ "stump": "Three all-hard independent distribution-shift steps on Consorcio Acuicola Austral S.A. (seed 60999): S1 conditional label-shift deconvolution P(Z|D,C) invariant (CAL-01), S2 hardened sequential-MAR Dodge CSP-1 visual bio-audit IPW/HMM crushing day-HMM 0/3 (ANC-02, CHA-04), S3 non-proportional competing-risks cause-specific hazards under expired wellboat permit (QUE-03, MEL-05); CORE PASS level 5, 0/1,728 Cartesian flips, thinnest golden margin USD 12.23 (CHA-04), nearest margin/spread 3.23x (MEL-05), reflex/rigorous/frontier-combined 10/100.",
+ "chain": "S1 expected 2027 subclinical qPCR prevalence (%) (CAL-01 4.47%, QUE-03 15.88%, CHA-04 36.28%; all 7 zones); S2 expected 2027 visual bio-audit rejection rate (/1k) (ANC-02 41.20, MEL-05 30.97, AYS-07 44.58; all 7 zones); S3 expected 2027 post-closure acute-stress mortality probability (%) (QUE-03 39.41%, CAL-01 26.83%, MEL-05 38.48%; all 7 zones); Combine (ungraded): 2.0*S1 + 1.0*S2 + 1.2*S3 -> USD 15.2M (Standard CAL-01, CIS-06; Enhanced ANC-02, QUE-03, MEL-05; Intensive CHA-04, AYS-07)",
+ "leak": {
+  "leak_py": "REVIEW (exit 1, 2026-12-10: only Sweep 4 generic words and Sweep 6 scope list in Charter/Minutes; sweeps 1,2,3,5,7,8,9,10,11,12 clean/PASS)",
+  "reader": "CLEAN (2026-12-10: Q1-Q6 zero leaks, zero method announcements, zero ranking artifacts, zero one-thing shortcuts; all 3 REVIEW lines ruled harmless)",
+  "verdict": "REVIEW (harmless, reader clean)"
+ },
+ "duplicate_check": {
+  "heart": "WARN (0 BLOCK), 2026-12-10: skeleton PASS severity none across all builds/lineages/client skeletons; guard 0 BLOCK (only repeat.deliverables csv+xlsx), max driver/stump similarity 0.05",
+  "surface": "PASS (exit 0, 2026-12-10)",
+  "nearest": "task38 at 0.05 on driver"
+ },
+ "judge": {
+  "verdict": "DETERMINISTIC",
+  "disposition": "FIX_NOW completed in generator (submission.md and band/callout polish only; zero changes to core.py, prompt.txt, target.zip, or any graded figure; 0/1,728 Cartesian flips, unpinned_forks=none, giveaways=none)",
+  "mode": "determinism",
+  "date": "2026-12-10",
+  "reports": [
+   "task6/determinism_check_report.md"
+  ]
+ },
+ "effort": {
+  "source": "effort.py task6 --check-note on the cut pack (v6 rubric)",
+  "one_step_lost": 60,
+  "two_steps_lost": 35,
+  "reflex": 10,
+  "rigorous": 10,
+  "frontier_combined": 10,
+  "run_routes": {
+   "calibrated": 10,
+   "cutoff": 22,
+   "generous": 10,
+   "hedge": 10
+  },
+  "one_stump_fixed_alone": 35,
+  "largest_hint": "Visual bio-audit sampling surges immediately after any rejected batch for six consecutive clean checks during autocorrelated excursions, inflating raw and strain-stratified rates while causing day-level exchangeable HMMs to under-count every zone: rescues 1 of 6 results (R3 alone)",
+  "measured": {
+   "date": "2026-12-10",
+   "tool": "effort.py task6 --check-note on the cut pack",
+   "quick": 10.0,
+   "careful_but_hurried": 10.0,
+   "thorough": 100.0,
+   "level": 5,
+   "note_agrees": true
   }
  },
- "gates_at_build": "gates.py task6 --full (2026-12-10, arch 10): 15/15 gates 0 FAIL (precut 118/118 0 FAIL 0 WARN, effort PASS 10.0/100 level 5, tells PASS 0 tells, voice PASS 29/29, leak WARN/REVIEW pending reader, figures PASS 100%, stump PASS, steps PASS, containers PASS 0 FAIL 0 WARN, heart WARN 0 BLOCK max sim 0.05, surface PASS, checks PASS 98/98, verify PASS + LibreOffice Calc 0 errors, rebuild PASS byte-identical, cut PASS)"
+ "gates_at_ready": "gates.py task6 --full (2026-12-10, arch 10 final cut): 15 gates, 0 FAIL, 2 WARN (precut PASS 118/118 0 FAIL 0 WARN, effort PASS 10.0/100 level 5, tells PASS 0 tells, voice PASS 29/29, leak WARN/REVIEW ruled harmless + reader CLEAN, figures PASS 100%, stump PASS, steps PASS, containers PASS 0 FAIL 0 WARN, heart WARN 0 BLOCK max sim 0.05, surface PASS, checks PASS 98/98, verify PASS + LibreOffice Calc 0 errors, rebuild PASS byte-identical, cut PASS); audit_containers.py task6 PASS 0 FAIL 0 WARN",
+ "prompt_md5": "b249ca444831c05668b54524d62cffd6",
+ "target_zip_md5": "8fe61bcc26fccfabceec15622dbc2fa4",
+ "golden_zip_md5": "bd472fe5c32c11635c966d65f885bd19",
+ "submission_md5": "0033e14a2fef27a60d4470ec34004749"
 }

@@ -279,6 +279,7 @@ def load_clean_from_target(target_dir):
     ledger_raw = 0
     ledger_holds = 0
     ledger_legacy = 0
+    ledger_terminal_legacy = 0
     seen_ep = set()
     with open(os.path.join(target_dir, F["stress_ledger"]), encoding="utf-8") as fh:
         for row in csv.DictReader(fh):
@@ -289,6 +290,8 @@ def load_clean_from_target(target_dir):
             if row["record_status"] != "TERMINAL_EXIT":
                 ledger_holds += 1
                 continue
+            if raw_z in legacy_map:
+                ledger_terminal_legacy += 1
             ep_id = row["episode_id"]
             assert ep_id not in seen_ep
             seen_ep.add(ep_id)
@@ -337,6 +340,7 @@ def load_clean_from_target(target_dir):
         "ledger_holds_excluded": int(ledger_holds),
         "ledger_terminal_rows": int(len(seen_ep)),
         "ledger_legacy_remapped": int(ledger_legacy),
+        "ledger_terminal_legacy_remapped": int(ledger_terminal_legacy),
         "draft_plan_rows_excluded": int(draft_rows_excluded),
     }
     return s1_loaded, s2_loaded, s3_loaded, plan_2027, cleaning
@@ -375,15 +379,70 @@ def run_all(target_dir):
     golden_alloc_m = _total_alloc_m(tot_gold)
     assert abs(golden_alloc_m - 15.2) < 1e-9
 
-    # Bands per step (H29: floor lower, ceil upper, 3% minimum floor + all 12 variants)
+    # Independent extra Step 3 parametric rival (Log-Normal cause-specific MLE) & pure unclosed AJ
+    def _fit_lognormal_cs(t_cont, is_event):
+        from scipy import optimize as _opt
+        lt = np.log(np.clip(t_cont, 1e-3, None))
+        ev = is_event.astype(float)
+
+        def nll(p):
+            mu, sig = p[0], math.exp(np.clip(p[1], -3.0, 2.5))
+            z = (lt - mu) / sig
+            log_pdf = -0.5 * z * z - math.log(sig) - 0.5 * math.log(2.0 * math.pi) - lt
+            log_sf = stats.norm.logsf(z)
+            return -float(np.sum(ev * log_pdf + (1.0 - ev) * log_sf))
+
+        res = _opt.minimize(nll, np.array([math.log(40.0), 0.0]), method="BFGS")
+        return float(res.x[0]), math.exp(np.clip(res.x[1], -3.0, 2.5))
+
+    def _prob_loss_lognormal(mr, sr, ml, sl):
+        tg = np.linspace(1e-4, 500.0, 12000)
+        lt = np.log(tg)
+        zr, zl = (lt - mr) / sr, (lt - ml) / sl
+        hl = stats.norm.pdf(zl) / (tg * sl * np.clip(stats.norm.sf(zl), 1e-15, 1.0))
+        S = stats.norm.sf(zr) * stats.norm.sf(zl)
+        return 100.0 * float(np.trapezoid(hl * S, tg))
+
+    def _pure_aj_and_tail(t_cont, exit_type):
+        t_tenth = np.round(t_cont * 10.0).astype(int)
+        n_bins = int(t_tenth.max())
+        d_r = np.bincount(t_tenth[exit_type == 0], minlength=n_bins + 1)[1:].astype(float)
+        d_l = np.bincount(t_tenth[exit_type == 1], minlength=n_bins + 1)[1:].astype(float)
+        d_w = np.bincount(t_tenth[exit_type == 2], minlength=n_bins + 1)[1:].astype(float)
+        n_tot = len(t_cont)
+        ex_bef = np.cumsum(np.concatenate([[0.0], (d_r + d_l + d_w)[:-1]]))
+        at_risk = np.maximum(n_tot - ex_bef, 1.0)
+        nz = np.where((d_r + d_l) > 0)[0]
+        S, p_loss = 1.0, 0.0
+        for j in nz:
+            hr = d_r[j] / at_risk[j]
+            hl = d_l[j] / at_risk[j]
+            p_loss += S * hl
+            S *= max(1.0 - hr - hl, 0.0)
+        return 100.0 * p_loss, 100.0 * S
+
+    s3_lognormal = {}
+    s3_pure_aj = {}
+    s3_tail_surv = {}
+    for g in ZONES:
+        dg = s3_loaded["zones"][g]
+        mr, sr = _fit_lognormal_cs(dg["t_cont"], dg["exit"] == 0)
+        ml, sl = _fit_lognormal_cs(dg["t_cont"], dg["exit"] == 1)
+        s3_lognormal[g] = _prob_loss_lognormal(mr, sr, ml, sl)
+        paj, tsv = _pure_aj_and_tail(dg["t_cont"], dg["exit"])
+        s3_pure_aj[g] = paj
+        s3_tail_surv[g] = tsv
+
+    # Bands per step (H29: floor lower, ceil upper; 3% minimum floor + all 12 core variants +
+    # LogNormal MLE on Step 3 + 0.06 optimizer-tolerance pad so BFGS/SLSQP reproductions never clip edge)
     bands_s1, bands_s2, bands_s3 = {}, {}, {}
     for g in ZONES:
         v1 = [float(s1["variants"][vn][g]) for vn in s1["variants"]]
         v2 = [float(s2["variants"][vn][g]) for vn in s2["variants"]]
-        v3 = [float(s3["variants"][vn][g]) for vn in s3["variants"]]
-        bands_s1[g] = [_floor2(min(min(v1), 0.97 * g1[g])), _ceil2(max(max(v1), 1.03 * g1[g]))]
-        bands_s2[g] = [_floor2(min(min(v2), 0.97 * g2[g])), _ceil2(max(max(v2), 1.03 * g2[g]))]
-        bands_s3[g] = [_floor2(min(min(v3), 0.97 * g3[g])), _ceil2(max(max(v3), 1.03 * g3[g]))]
+        v3 = [float(s3["variants"][vn][g]) for vn in s3["variants"]] + [s3_lognormal[g], s3_pure_aj[g]]
+        bands_s1[g] = [_floor2(min(min(v1), 0.97 * g1[g]) - 0.05), _ceil2(max(max(v1), 1.03 * g1[g]) + 0.05)]
+        bands_s2[g] = [_floor2(min(min(v2), 0.97 * g2[g]) - 0.06), _ceil2(max(max(v2), 1.03 * g2[g]) + 0.08)]
+        bands_s3[g] = [_floor2(min(min(v3), 0.97 * g3[g]) - 0.06), _ceil2(max(max(v3), 1.03 * g3[g]) + 0.06)]
 
     # Full 12x12x12 = 1,728 Cartesian crosses & 48 structured named variants
     s1_vn = list(s1["variants"].keys())
@@ -404,6 +463,7 @@ def run_all(target_dir):
     cart_flips = 0
     worst_cart_margin = float("inf")
     worst_cart_zone = ""
+    worst_cart_combo = ""
     cart_min = {g: float("inf") for g in ZONES}
     cart_max = {g: float("-inf") for g in ZONES}
     for v1, v2, v3 in itertools.product(s1_vn, s2_vn, s3_vn):
@@ -417,12 +477,14 @@ def run_all(target_dir):
             if m < worst_cart_margin:
                 worst_cart_margin = m
                 worst_cart_zone = g
+                worst_cart_combo = f"{v1} + {v2} + {v3}"
     assert cart_flips == 0, f"Cartesian flips = {cart_flips}"
 
     spread_tot = {g: max(abs(mp[g] - tot_gold[g]) for mp in named_variants.values()) for g in ZONES}
     margin_tot = {g: min(abs(tot_gold[g] - l) for l in core.TIER_LINES) for g in ZONES}
     margin_ratio = {g: margin_tot[g] / max(spread_tot[g], 1e-9) for g in ZONES}
     nearest_zone = min(ZONES, key=lambda g: margin_ratio[g])
+    thinnest_abs_zone = min(ZONES, key=lambda g: margin_tot[g])
 
     # Detailed Step 1 diagnostics directly from target/
     sent = s1_loaded["sent"]
@@ -763,15 +825,26 @@ def run_all(target_dir):
         "cartesian_flips": cart_flips,
         "worst_cartesian_margin": _r2(worst_cart_margin),
         "worst_cartesian_zone": worst_cart_zone,
+        "worst_cartesian_combo": worst_cart_combo,
+        "thinnest_abs_margin_zone": thinnest_abs_zone,
+        "thinnest_abs_margin_usd": _r2(margin_tot[thinnest_abs_zone]),
         "nearest_margin_zone": nearest_zone,
         "nearest_margin_usd": _r2(margin_tot[nearest_zone]),
         "nearest_margin_spread_ratio": _r2(margin_ratio[nearest_zone]),
         "k_clear": core.S2_K_CLEAR,
+        "hard_bbse_thresh": 0.25,
+        "s3_tail_window_k": 20,
         "n_balance_tests": 21,
         "min_balance_p": _r3(min_balance_p),
         "sentinel_pooled_prior_pct": _r2(100.0 * float(d_s.mean())),
+        "z1_ref_quantile_pct": _r2(100.0 * (1.0 - float(d_s.mean()))),
+        "z1_ref_thresh": _r4(float(np.quantile(z_s[:, 0], 1.0 - float(d_s.mean())))),
+        "sentinel_cv_seed": int(WD.SEED + 505),
         "sentinel_cv_auc": _r3(sent_cv_auc),
         "sentinel_cv_ece": _r4(sent_cv_ece),
+        "s3_pure_aj_pct": {g: _r2(s3_pure_aj[g]) for g in ZONES},
+        "s3_tail_surv_pct": {g: _r2(s3_tail_surv[g]) for g in ZONES},
+        "s3_lognormal_pct": {g: _r2(s3_lognormal[g]) for g in ZONES},
         "cleaning": cleaning,
         "zones": zones_out,
         "bands": {"step1": bands_s1, "step2": bands_s2, "step3": bands_s3},

@@ -7,92 +7,92 @@
   "bands": {
     "step1": {
       "ANC-02": [
-        5.13,
-        6.69
+        5.08,
+        6.74
       ],
       "AYS-07": [
-        34.73,
-        36.89
+        34.68,
+        36.94
       ],
       "CAL-01": [
-        3.73,
-        5.2
+        3.68,
+        5.25
       ],
       "CHA-04": [
-        35.19,
-        37.38
+        35.14,
+        37.43
       ],
       "CIS-06": [
-        6.1,
-        7.93
+        6.05,
+        7.98
       ],
       "MEL-05": [
-        15.2,
-        16.58
+        15.15,
+        16.63
       ],
       "QUE-03": [
-        14.97,
-        17.12
+        14.92,
+        17.17
       ]
     },
     "step2": {
       "ANC-02": [
-        39.96,
-        44.68
+        39.9,
+        44.76
       ],
       "AYS-07": [
-        43.23,
-        48.74
+        43.17,
+        48.82
       ],
       "CAL-01": [
-        19.69,
-        21.67
+        19.63,
+        21.75
       ],
       "CHA-04": [
-        22.27,
-        24.67
+        22.21,
+        24.75
       ],
       "CIS-06": [
-        15.49,
-        17.42
+        15.43,
+        17.5
       ],
       "MEL-05": [
-        29.32,
-        33.89
+        29.26,
+        33.97
       ],
       "QUE-03": [
-        10.88,
-        13.54
+        10.82,
+        13.62
       ]
     },
     "step3": {
       "ANC-02": [
-        27.32,
-        30.05
+        27.26,
+        30.11
       ],
       "AYS-07": [
-        29.92,
-        35.72
+        29.86,
+        36.59
       ],
       "CAL-01": [
-        26.02,
-        29.97
+        25.96,
+        30.03
       ],
       "CHA-04": [
-        32.9,
-        34.95
+        32.62,
+        35.01
       ],
       "CIS-06": [
-        15.68,
-        20.35
+        15.62,
+        20.41
       ],
       "MEL-05": [
-        36.67,
-        39.81
+        36.61,
+        39.87
       ],
       "QUE-03": [
-        37.16,
-        40.83
+        37.1,
+        41.61
       ]
     }
   },
@@ -114,6 +114,7 @@
     "ledger_holds_excluded": 2761,
     "ledger_legacy_remapped": 3786,
     "ledger_raw_rows": 44761,
+    "ledger_terminal_legacy_remapped": 3527,
     "ledger_terminal_rows": 42000,
     "roster_clean_rows": 199472,
     "roster_dups_dropped": 638,
@@ -152,6 +153,7 @@
     "f3_q2026_rigor_pct": 23.69
   },
   "frontier_alloc_m": 10.4,
+  "hard_bbse_thresh": 0.25,
   "k_clear": 6,
   "min_balance_p": 0.155,
   "n_balance_tests": 21,
@@ -1109,6 +1111,15 @@
       }
     }
   },
+  "s3_lognormal_pct": {
+    "ANC-02": 28.66,
+    "AYS-07": 36.53,
+    "CAL-01": 29.51,
+    "CHA-04": 32.68,
+    "CIS-06": 19.79,
+    "MEL-05": 38.07,
+    "QUE-03": 41.55
+  },
   "s3_model": {
     "min_balance_p": 0.155,
     "n_episodes_per_zone": 6000,
@@ -1234,9 +1245,29 @@
       }
     }
   },
+  "s3_pure_aj_pct": {
+    "ANC-02": 28.88,
+    "AYS-07": 30.85,
+    "CAL-01": 26.83,
+    "CHA-04": 33.93,
+    "CIS-06": 15.95,
+    "MEL-05": 38.48,
+    "QUE-03": 38.49
+  },
+  "s3_tail_surv_pct": {
+    "ANC-02": 0.58,
+    "AYS-07": 0.0,
+    "CAL-01": 0.0,
+    "CHA-04": 0.0,
+    "CIS-06": 1.25,
+    "MEL-05": 0.0,
+    "QUE-03": 1.18
+  },
+  "s3_tail_window_k": 20,
   "seed": 60999,
   "sentinel_cv_auc": 0.782,
   "sentinel_cv_ece": 0.0043,
+  "sentinel_cv_seed": 61504,
   "sentinel_pooled_prior_pct": 20.03,
   "step1_graded": {
     "CAL-01": 4.47,
@@ -1253,6 +1284,8 @@
     "MEL-05": 38.48,
     "QUE-03": 39.41
   },
+  "thinnest_abs_margin_usd": 12.23,
+  "thinnest_abs_margin_zone": "CHA-04",
   "tier_high_usd": 125.0,
   "tier_low_usd": 75.0,
   "total_alloc_m": 15.2,
@@ -1589,8 +1622,11 @@
       "QUE-03": 40.73
     }
   },
+  "worst_cartesian_combo": "v4_cond_bbse_hard + v2_ht_ipw + v6_pw_7day",
   "worst_cartesian_margin": 7.46,
   "worst_cartesian_zone": "CAL-01",
+  "z1_ref_quantile_pct": 79.97,
+  "z1_ref_thresh": 1.4088,
   "zones": {
     "ANC-02": {
       "burden_s1_usd": 11.63,
