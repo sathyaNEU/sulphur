@@ -247,5 +247,10 @@
    "figures": "Carrick Inshore 14,190 (13,770 to 14,620); Dunmore Lane 18,030 (17,460 to 18,570)",
    "share": 20.0
   }
+ },
+ "leak": {
+  "verdict": "REVIEW",
+  "date": "2026-12-11",
+  "note": "isolated reader: no LEAK; six questions none; every REVIEW line (sweep 4 shared vocabulary, sweep 6 sector names in patrol and tracking logs) ruled harmless"
  }
 }
