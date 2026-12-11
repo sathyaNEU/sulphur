@@ -1,0 +1,18 @@
+{
+  "task": "task39",
+  "domain": "banking-credit-financial-risk",
+  "subdomain": "deposit-liquidity-behaviour",
+  "objective": "forecasting",
+  "status": "DESIGN",
+  "stage": 2,
+  "architecture": 1,
+  "doctrine": "independent-steps-2026-12-07",
+  "depth_level": 5,
+  "call": "Pre-fund EUR 200 million across 8 standby EUR 25 million HQLA liquidity tranches for January 2027 severe stress under ALCO-LCR-2027: 2 tranches (EUR 50M) each for EHV-BRAB (116.01M vs 75M/100M) and GRO-NOOR (110.08M vs 75M/100M); 1 tranche (EUR 25M) each for ARN-GELD (105.30M vs 90M/115M), MST-LIMB (98.81M vs 90M/115M), RTM-RIJN (75.22M vs 60M/85M), and UTR-MIDD (71.85M vs 60M/85M); and 0 tranches for ZWO-OVER (51.09M vs 85M/110M).",
+  "precut": {
+    "verdict": "PASS (122 checks, 0 FAIL, 2 stage-3 WARNs: checks.py and effort.json owed at stage 3)",
+    "date": "2026-12-11"
+  },
+  "prompt_rewritten": false,
+  "resume": "Stage 3 BUILD: execute DESIGN_NOTE.md Build brief (cut target/ pack of 14 files with Layer-1 mess and 3 distractors reproducing frozen core.py quantities, write generator/results.py, checks.py, effort.json, figures.json, golden workbook and slide deck, submission.md, then run full free gates + stage-4 leak-reader and determinism-judge)."
+}
