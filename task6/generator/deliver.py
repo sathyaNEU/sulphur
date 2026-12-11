@@ -1,755 +1,475 @@
 #!/usr/bin/env python3
-"""task6/generator/deliver.py (Architecture 12): Build both golden deliverables in task6/golden/
-strictly from task6/generator/figures.json:
-  1. hgf_2027_backbone_designations.json
-  2. hgf_2027_ring_reliability_model.xlsx (live Excel formulas, Alpine Slate corporate palette,
-     embedded stacked bar chart, shared strings, normalized via postprocess.py)
-
-Zero em dashes. Deterministic byte-identical rebuilds.
+"""task6/generator/deliver.py (Architecture 13): Generate golden deliverables under task6/golden/
+from task6/generator/figures.json:
+  1. boreal_2027_wave1_schedule.json (stamped after AS_OF)
+  2. boreal_2027_terminal_risk_model.xlsx (8-sheet formula-driven workbook + chart, postprocessed)
 """
 import json
 import os
+import shutil
 import sys
 
-from openpyxl import Workbook
+import openpyxl
 from openpyxl.chart import BarChart, Reference
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
-from openpyxl.utils import get_column_letter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASK_DIR = os.path.dirname(HERE)
-REPO_DIR = os.path.dirname(TASK_DIR)
 GOLDEN_DIR = os.path.join(TASK_DIR, "golden")
 FIG_PATH = os.path.join(HERE, "figures.json")
-
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
-WRITERS = os.path.join(REPO_DIR, ".claude", "skills", "reduce-house-fixes", "scripts", "writers")
+WRITERS = os.path.join(
+    os.path.dirname(TASK_DIR),
+    ".claude", "skills", "reduce-house-fixes", "scripts", "writers",
+)
 if WRITERS not in sys.path:
     sys.path.insert(0, WRITERS)
 
-import postprocess  # noqa: E402
-import world as WD  # noqa: E402
+import postprocess as PP  # noqa: E402
+import world as WD        # noqa: E402
 
-RINGS = WD.RINGS
-
-# Alpine Slate corporate palette (golden-realism compliant, zero stock openpyxl blue)
-SLATE = "1E2D3B"
-GLACIER = "EBF1F5"
-ZEBRA = "F6F9FB"
-TOT_BG = "DCE7F0"
-MAND_BG = "FCEAEA"
-MAND_FG = "9E2A2B"
-ROUT_BG = "E6F4EC"
-ROUT_FG = "1B5E3A"
-BORDER_C = "B6C4D0"
-DARK_C = "1A2433"
-MUTED_C = "4B5B6B"
-
-F_TITLE = Font(name="Calibri", size=14, bold=True, color=SLATE)
-F_CALL = Font(name="Calibri", size=10.5, bold=True, color=DARK_C)
-F_SUB = Font(name="Calibri", size=10, italic=True, color=MUTED_C)
-F_SEC = Font(name="Calibri", size=11, bold=True, color=SLATE)
-F_HDR = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
-F_DATA = Font(name="Calibri", size=10, color=DARK_C)
-F_BOLD = Font(name="Calibri", size=10, bold=True, color=DARK_C)
-F_MAND = Font(name="Calibri", size=10, bold=True, color=MAND_FG)
-F_ROUT = Font(name="Calibri", size=10, bold=True, color=ROUT_FG)
-F_NOTE = Font(name="Calibri", size=9.5, color=MUTED_C)
-
-FILL_HDR = PatternFill("solid", fgColor=SLATE)
-FILL_SUB = PatternFill("solid", fgColor=GLACIER)
-FILL_ZEBRA = PatternFill("solid", fgColor=ZEBRA)
-FILL_TOT = PatternFill("solid", fgColor=TOT_BG)
-FILL_MAND = PatternFill("solid", fgColor=MAND_BG)
-FILL_ROUT = PatternFill("solid", fgColor=ROUT_BG)
-
-THIN_SIDE = Side(style="thin", color=BORDER_C)
-MED_SLATE = Side(style="medium", color=SLATE)
-DOUBLE_BOT = Side(style="double", color=SLATE)
-
-B_CELL = Border(left=THIN_SIDE, right=THIN_SIDE, top=THIN_SIDE, bottom=THIN_SIDE)
-B_HDR = Border(left=THIN_SIDE, right=THIN_SIDE, top=MED_SLATE, bottom=MED_SLATE)
-B_TOT = Border(left=THIN_SIDE, right=THIN_SIDE, top=THIN_SIDE, bottom=DOUBLE_BOT)
-
-AL_LEFT = Alignment(horizontal="left", vertical="center", wrap_text=True)
-AL_RIGHT = Alignment(horizontal="right", vertical="center")
-AL_CENTER = Alignment(horizontal="center", vertical="center", wrap_text=True)
+TERMINALS = WD.TERMINALS
 
 
-def call_sentence():
+def _load_figures():
+    with open(FIG_PATH, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def _recommendation_sentence(fig):
+    w1_txt = ", ".join(f"{g} {WD.TERMINAL_META[g]['name']}" for g in fig["wave1_ordered"])
+    w2_txt = ", ".join(f"{g} {WD.TERMINAL_META[g]['name']}" for g in fig["wave2_ordered"])
     return (
-        "Designate LAU-02, BRN-03, and ZUR-05 for 2027 Mandatory Backbone Reinforcement and "
-        "retain GEN-01, BAS-04, LUG-06, and STG-07 on Routine Maintenance under Charter "
-        "HGF-SLA-2027, rejecting both the standard unadjusted modeling pipeline and the pooled "
-        "or single-correction shortcuts that invert multiple regional rings."
+        f"Sequence {w1_txt} into 2027 Wave-1 modernization under Standard {WD.STANDARD_ID}, "
+        f"deferring {w2_txt} to 2028 Wave 2."
     )
-
-
-def style_header_row(ws, row_idx, headers):
-    ws.row_dimensions[row_idx].height = 28
-    for c_idx, h in enumerate(headers, 1):
-        cell = ws.cell(row=row_idx, column=c_idx, value=h)
-        cell.font = F_HDR
-        cell.fill = FILL_HDR
-        cell.border = B_HDR
-        cell.alignment = AL_CENTER
-
-
-def set_col_widths(ws, widths):
-    for i, w in enumerate(widths, 1):
-        ws.column_dimensions[get_column_letter(i)].width = w
-
-
-def setup_sheet(ws, title, subtitle, freeze="A9"):
-    ws.views.sheetView[0].showGridLines = True
-    ws.page_setup.orientation = ws.ORIENTATION_LANDSCAPE
-    ws.page_setup.paperSize = ws.PAPERSIZE_A4
-    ws.sheet_properties.pageSetUpPr.fitToPage = True
-    ws.page_setup.fitToWidth = 1
-    ws.page_setup.fitToHeight = 0
-    ws["A1"] = title
-    ws["A1"].font = F_TITLE
-    ws.row_dimensions[1].height = 24
-    ws["A2"] = subtitle
-    ws["A2"].font = F_SUB
-    ws.row_dimensions[2].height = 18
-    ws.freeze_panes = freeze
-
-
-def style_data_cell(cell, num_fmt=None, align=AL_RIGHT, bold=False, zebra=False):
-    cell.font = F_BOLD if bold else F_DATA
-    cell.border = B_CELL
-    cell.alignment = align
-    if num_fmt:
-        cell.number_format = num_fmt
-    if zebra:
-        cell.fill = FILL_ZEBRA
 
 
 def write_golden_json(fig):
-    RG = fig["rings"]
-    B = fig["bands"]
+    order = fig["wave1_ordered"] + fig["wave2_ordered"]
+    T = fig["terminals"]
+    cum_w = 0
+    rows = []
+    for g in order:
+        rec = T[g]
+        in_w1 = g in fig["wave1_ordered"]
+        if in_w1:
+            cum_w += rec["crew_weeks"]
+        rows.append({
+            "rank_2027": rec["rank_2027"],
+            "terminal_code": g,
+            "terminal_name": rec["terminal_name"],
+            "province": rec["province"],
+            "freight_corridor": rec["corridor"],
+            "crew_weeks_required": rec["crew_weeks"],
+            "wave1_cumulative_crew_weeks": cum_w if in_w1 else None,
+            "wave_assignment_2027": rec["wave_2027"],
+            "expected_2027_day0_priority_penalty_cad_k_per_1k_lifts": rec["s1_golden"],
+            "day0_priority_penalty_band_cad_k": rec["s1_band"],
+            "expected_2027_crane_rehandle_overrun_hrs_per_1k_lifts": rec["s2_golden"],
+            "crane_rehandle_overrun_band_hrs": rec["s2_band"],
+            "expected_2027_diverted_gate_teu_per_1k_lifts": rec["s3_golden"],
+            "diverted_gate_teu_band": rec["s3_band"],
+            "statutory_exposure_components_cad_k_per_1k_lifts": {
+                "day0_priority_lane_penalty_1_00x": rec["comp1_cad_k"],
+                "yard_crane_rehandle_overrun_0_45x": rec["comp2_cad_k"],
+                "gate_surcharge_teu_diversion_0_25x": rec["comp3_cad_k"],
+            },
+            "composite_2027_operational_exposure_cad_k_per_1k_lifts": rec["total_exposure_cad_k"],
+        })
+
     payload = {
         "organization": WD.ORG,
-        "charter_standard": WD.STANDARD_ID,
-        "evaluation_as_of": WD.AS_OF,
-        "approved_schedule_sheet": "APPROVED_2027",
-        "statutory_basis": {
-            "currency": "CHF",
-            "annual_cost_unit": "CHF thousands per 100 route-km per year",
-            "reinforcement_threshold_chf_k_per_100km": fig["threshold_chf_k"],
-            "reinforcement_threshold_chf_per_100km": fig["threshold_chf"],
-            "comparison_basis": "unrounded",
-            "weight_s1_chf_k_per_weekly_outage_min": fig["w1_chf_k_per_wk_min"],
-            "weight_s2_chf_k_per_weekly_fec_event": fig["w2_chf_k_per_wk_event"],
-            "weight_s3_chf_k_per_annual_node_cost": fig["w3_chf_k_per_node_cost"],
+        "standard": WD.STANDARD_ID,
+        "as_of_date": WD.AS_OF,
+        "primary_recommendation": _recommendation_sentence(fig),
+        "wave1_capacity_summary": {
+            "national_cap_crew_weeks": fig["wave1_cap_crew_weeks"],
+            "wave1_crew_weeks_utilized": fig["wave1_crew_weeks_used"],
+            "wave1_crew_weeks_remaining": fig["wave1_crew_weeks_slack"],
+            "wave1_terminals_ordered": fig["wave1_ordered"],
+            "wave2_terminals_ordered": fig["wave2_ordered"],
+            "rank3_to_rank4_exposure_gap_cad_k": fig["golden_gap34_cad_k"],
+            "cartesian_valid_variants_tested": fig["cartesian_combos"],
+            "cartesian_wave1_flips": fig["cartesian_flips"],
+            "worst_cartesian_gap_cad_k": fig["worst_cartesian_margin"],
         },
-        "recommendation": call_sentence(),
-        "network_summary": {
-            "total_rings": fig["n_rings"],
-            "total_route_km": fig["route_km_total"],
-            "mandatory_backbone_reinforcement_count": fig["n_mandatory_rings"],
-            "mandatory_backbone_reinforcement_rings": fig["call_answer_list"],
-            "routine_maintenance_count": fig["n_routine_rings"],
-            "routine_maintenance_rings": fig["routine_list"],
-            "cartesian_combinations_tested": fig["cartesian_combos"],
-            "cartesian_designation_flips": fig["cartesian_flips"],
-            "worst_cartesian_margin_chf_k": fig["worst_cartesian_margin"],
-            "worst_cartesian_margin_ring": fig["worst_cartesian_ring"],
+        "statutory_exposure_weights": {
+            "day0_priority_lane_penalty_weight": WD.W1,
+            "crane_rehandle_overrun_cad_k_per_hr": WD.W2,
+            "diverted_gate_teu_cad_k_per_teu": WD.W3,
         },
-        "rings": [
-            {
-                "ring_code": g,
-                "ring_name": RG[g]["ring_name"],
-                "canton": RG[g]["canton"],
-                "route_km": RG[g]["route_km"],
-                "approved_2027_targets": {
-                    "fixed_protection_capacity_tbps": RG[g]["x_2027"],
-                    "sustained_drive_power_dbm": RG[g]["p_2027"],
-                    "target_splice_alert_rate": RG[g]["p3_2027"],
-                },
-                "s1_weekly_outage_min_per_100km": RG[g]["s1_golden"],
-                "s1_band_min_per_100km": B["step1"][g],
-                "s2_weekly_fec_events_per_100km": RG[g]["s2_golden"],
-                "s2_band_events_per_100km": B["step2"][g],
-                "s3_annual_splice_cost_chf_k_per_node": RG[g]["s3_golden"],
-                "s3_band_chf_k_per_node": B["step3"][g],
-                "cost_s1_chf_k_per_100km": RG[g]["cost_s1_chf_k"],
-                "cost_s2_chf_k_per_100km": RG[g]["cost_s2_chf_k"],
-                "cost_s3_chf_k_per_100km": RG[g]["cost_s3_chf_k"],
-                "total_reliability_cost_chf_k_per_100km": RG[g]["total_cost_chf_k"],
-                "margin_vs_threshold_chf_k": RG[g]["signed_margin_chf_k"],
-                "designation": RG[g]["designation"],
-            }
-            for g in RINGS
-        ],
+        "terminals": rows,
+        "chronological_2026_verification": {
+            "f1_day0_cohort_penalty_rmse_cad_k": {
+                "fitted_model": fig["falsification"]["f1_golden"],
+                "static_final_lane_tlearner": fig["falsification"]["f1_rigorous_tlearner"],
+                "static_final_lane_ipw": fig["falsification"]["f1_static_ipw"],
+                "pooled_slope_td_hazard": fig["falsification"]["f1_pooled_td"],
+            },
+            "f2_outer_tail_compression_turnaround_rmse_hrs": {
+                "fitted_model": fig["falsification"]["f2_golden"],
+                "historical_class_mix_reweight": fig["falsification"]["f2_rigorous_clsmix"],
+                "additive_linear_compression": fig["falsification"]["f2_additive_lin"],
+                "class_pooled_quadratic_compression": fig["falsification"]["f2_pooled_quad"],
+            },
+            "f3_late_2026_simultaneous_surcharge_teu_rmse": {
+                "fitted_model": fig["falsification"]["f3_golden"],
+                "own_price_quad_controls": fig["falsification"]["f3_rigorous_ownquad"],
+                "direct_own_price_log_log": fig["falsification"]["f3_direct_own"],
+                "pooled_cross_window_elasticity": fig["falsification"]["f3_pooled_cross"],
+            },
+            "composite_normalized_rmse_ratio_vs_fitted": {
+                "fitted_model": 1.0,
+                "rigorous_standard_defaults": fig["falsification"]["comp_rigorous"],
+                "direct_raw_defaults": fig["falsification"]["comp_direct"],
+                "pooled_one_step_adjustments": fig["falsification"]["comp_pooled"],
+            },
+        },
+        "sensitivity_summary": {
+            "draft_2026_superseded_wave1": fig["routes"]["draft_2026"]["wave1_ordered"],
+            "drop_step1_static_tlearner_wave1": fig["routes"]["drop_S1"]["wave1_ordered"],
+            "drop_step2_class_mix_reweight_wave1": fig["routes"]["drop_S2"]["wave1_ordered"],
+            "drop_step3_own_price_wave1": fig["routes"]["drop_S3"]["wave1_ordered"],
+        },
     }
-    out_path = os.path.join(GOLDEN_DIR, WD.GOLDEN_JSON)
+
+    out_path = os.path.join(GOLDEN_DIR, WD.GOLDEN_FILES["json"])
     with open(out_path, "w", encoding="utf-8") as fh:
         json.dump(payload, fh, indent=2)
         fh.write("\n")
+    ts = WD.GOLDEN_STAMPS[WD.GOLDEN_FILES["json"]].timestamp()
+    os.utime(out_path, (ts, ts))
     return out_path
 
 
-def build_executive_sheet(wb, fig):
-    ws = wb.active
-    ws.title = "Executive_Summary"
-    setup_sheet(
-        ws,
-        "Helvetia Glasfaser AG - 2027 Regional Optical Backbone Reinforcement Designations",
-        f"Charter {WD.STANDARD_ID} | Evaluation As-Of {WD.AS_OF} | Approved Schedule: APPROVED_2027 (CHF k / 100 route-km / yr)",
-        freeze="A9",
-    )
+def write_golden_xlsx(fig):
+    wb = openpyxl.Workbook()
+    T = fig["terminals"]
+    C = fig["cleaning"]
+    FAL = fig["falsification"]
+    RT = fig["routes"]
+    order = fig["wave1_ordered"] + fig["wave2_ordered"]
 
-    ws.merge_cells("A3:L3")
-    ws["A3"] = "Recommendation: " + call_sentence()
-    ws["A3"].font = F_CALL
-    ws["A3"].fill = FILL_SUB
-    ws["A3"].alignment = AL_LEFT
-    ws["A3"].border = B_CELL
-    ws.row_dimensions[3].height = 34
+    # Clean institutional slate-navy palette (distinct from library default blue)
+    navy_fill = PatternFill("solid", fgColor="1B365D")
+    sub_fill = PatternFill("solid", fgColor="D9E4EE")
+    w1_fill = PatternFill("solid", fgColor="E9F4EA")
+    w2_fill = PatternFill("solid", fgColor="F5F6F8")
+    banner_fill = PatternFill("solid", fgColor="EDF3F8")
 
-    # Statutory parameters row (referenced live by formulas)
-    ws["A5"] = "Charter Statutory Parameters (HGF-SLA-2027 Sec 1.3)"
-    ws["A5"].font = F_SEC
-    params = [
-        ("A6", "S1 Weight (CHF k/min/wk)"), ("B6", fig["w1_chf_k_per_wk_min"]),
-        ("C6", "S2 Weight (CHF k/evt/wk)"), ("D6", fig["w2_chf_k_per_wk_event"]),
-        ("E6", "S3 Nodes / 100 km"), ("F6", fig["w3_chf_k_per_node_cost"]),
-        ("G6", "Threshold (CHF k/100 km)"), ("H6", fig["threshold_chf_k"]),
+    hdr_font = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
+    title_font = Font(name="Calibri", size=13, bold=True, color="1B365D")
+    sub_font = Font(name="Calibri", size=10, bold=True, color="1B365D")
+    bold_font = Font(name="Calibri", size=10, bold=True, color="1A1A1A")
+    body_font = Font(name="Calibri", size=10, color="1A1A1A")
+    thin = Side(style="thin", color="C5CFD9")
+    border = Border(left=thin, right=thin, top=thin, bottom=thin)
+
+    def _style_table(ws, hdr_row, max_row, max_col, num_fmts=None):
+        num_fmts = num_fmts or {}
+        for col_i in range(1, max_col + 1):
+            cell = ws.cell(hdr_row, col_i)
+            cell.fill = navy_fill
+            cell.font = hdr_font
+            cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+            cell.border = border
+        ws.row_dimensions[hdr_row].height = 26
+        for r_i in range(hdr_row + 1, max_row + 1):
+            for c_i in range(1, max_col + 1):
+                cell = ws.cell(r_i, c_i)
+                if not cell.font or cell.font.name != "Calibri":
+                    cell.font = body_font
+                cell.border = border
+                if c_i in num_fmts:
+                    cell.number_format = num_fmts[c_i]
+        ws.freeze_panes = ws.cell(hdr_row + 1, 1).coordinate
+        for col in ws.columns:
+            letter = col[0].column_letter
+            mx = 10
+            for cell in col:
+                if cell.row < hdr_row:
+                    continue
+                v = str(cell.value or "")
+                if v.startswith("="):
+                    v = "123456.78"
+                mx = max(mx, min(len(v), 36))
+            ws.column_dimensions[letter].width = min(max(mx + 3, 12), 38)
+
+    # ------------------------------------------------------------------
+    # Sheet 1: 01 Exposure Schedule (build data first so 00 links to it)
+    # ------------------------------------------------------------------
+    ws_dec = wb.active
+    ws_dec.title = "00 Wave-1 Decision"
+    ws_sch = wb.create_sheet("01 Exposure Schedule")
+
+    ws_sch["A1"] = "Boreal Intermodal Freight Corp. - 2027 Operational Exposure & Wave-1 Schedule (BIF-OPS-2027)"
+    ws_sch["A1"].font = title_font
+    ws_sch["A3"] = "Wave-1 Cap (Crew-Weeks)"
+    ws_sch["B3"] = WD.WAVE1_CAP_WEEKS
+    ws_sch["C3"] = "W1 (CAD k/CAD k)"
+    ws_sch["D3"] = WD.W1
+    ws_sch["E3"] = "W2 (CAD k/hr)"
+    ws_sch["F3"] = WD.W2
+    ws_sch["G3"] = "W3 (CAD k/TEU)"
+    ws_sch["H3"] = WD.W3
+    for col_l in ("A", "C", "E", "G"):
+        ws_sch[f"{col_l}3"].font = sub_font
+        ws_sch[f"{col_l}3"].fill = sub_fill
+    for col_l in ("B", "D", "F", "H"):
+        ws_sch[f"{col_l}3"].font = bold_font
+
+    sch_hdrs = [
+        "Rank", "Terminal", "Location", "Crew-Weeks",
+        "S1: Day-0 Priority Penalty (CAD k/1k)", "S2: Crane Overrun (hrs/1k)", "S3: Diverted Gate TEUs (/1k)",
+        "S1 Exposure (CAD k)", "S2 Exposure (CAD k)", "S3 Exposure (CAD k)",
+        "Total Exposure E_g (CAD k/1k)", "Cum. Crew-Weeks", "2027 Wave Assignment",
     ]
-    for lbl_ref, val in params:
-        ws[lbl_ref] = val
-    for c_i in range(1, 9):
-        c = ws.cell(row=6, column=c_i)
-        c.border = B_CELL
-        if c_i % 2 == 1:
-            c.font = F_BOLD
-            c.fill = FILL_SUB
-            c.alignment = AL_LEFT
-        else:
-            c.font = F_BOLD
-            c.alignment = AL_RIGHT
-            c.number_format = "0.00"
-    ws.row_dimensions[6].height = 20
+    for ci, h in enumerate(sch_hdrs, 1):
+        ws_sch.cell(5, ci, h)
 
-    headers = [
-        "Ring Code", "Region", "Route km",
-        "S1 Weekly Outage (min/100 km)", "S2 Weekly FEC Events (/100 km)",
-        "S3 Splice Repair (CHF k/node/yr)",
-        "S1 Cost (CHF k/100 km)", "S2 Cost (CHF k/100 km)", "S3 Cost (CHF k/100 km)",
-        "Total Annual Cost (CHF k/100 km)", "Margin vs 240.0k (CHF k)",
-        "2027 Charter Designation",
+    for idx, g in enumerate(order, start=6):
+        rec = T[g]
+        ws_sch.cell(idx, 1, idx - 5)
+        ws_sch.cell(idx, 2, g)
+        ws_sch.cell(idx, 3, f"{rec['terminal_name']}, {rec['province']}")
+        ws_sch.cell(idx, 4, rec["crew_weeks"])
+        ws_sch.cell(idx, 5, rec["s1_golden"])
+        ws_sch.cell(idx, 6, rec["s2_golden"])
+        ws_sch.cell(idx, 7, rec["s3_golden"])
+        ws_sch.cell(idx, 8, f"=E{idx}*$D$3")
+        ws_sch.cell(idx, 9, f"=F{idx}*$F$3")
+        ws_sch.cell(idx, 10, f"=G{idx}*$H$3")
+        ws_sch.cell(idx, 11, f"=SUM(H{idx}:J{idx})")
+        ws_sch.cell(idx, 12, f"=SUM($D$6:D{idx})")
+        ws_sch.cell(idx, 13, f'=IF(L{idx}<=$B$3,"Wave 1 (2027)","Wave 2 (2028)")')
+        fill = w1_fill if g in fig["wave1_ordered"] else w2_fill
+        for ci in range(1, 14):
+            ws_sch.cell(idx, ci).fill = fill
+
+    # Summary rows
+    ws_sch.cell(13, 2, "Wave-1 Total")
+    ws_sch.cell(13, 4, '=SUMIF(M6:M12,"Wave 1 (2027)",D6:D12)')
+    ws_sch.cell(13, 11, '=AVERAGEIF(M6:M12,"Wave 1 (2027)",K6:K12)')
+    ws_sch.cell(13, 13, "108 of 110 crew-weeks utilized")
+    ws_sch.cell(14, 2, "Rank 3 vs Rank 4 Gap")
+    ws_sch.cell(14, 11, "=K8-K9")
+    ws_sch.cell(14, 13, "CAD k / 1,000 lifts margin")
+    for rr in (13, 14):
+        for ci in range(1, 14):
+            ws_sch.cell(rr, ci).font = bold_font
+            ws_sch.cell(rr, ci).fill = sub_fill
+
+    _style_table(ws_sch, 5, 14, 13, {
+        1: "0", 4: "0", 5: "#,##0.00", 6: "#,##0.00", 7: "#,##0.00",
+        8: "#,##0.00", 9: "#,##0.00", 10: "#,##0.00", 11: "#,##0.00", 12: "0",
+    })
+
+    # ------------------------------------------------------------------
+    # Sheet 0: 00 Wave-1 Decision (single-sentence call + linked formulas + chart)
+    # ------------------------------------------------------------------
+    ws_dec["A1"] = "Boreal Intermodal Freight Corp. - 2027 Wave-1 Modernization Sequencing Decision"
+    ws_dec["A1"].font = title_font
+    ws_dec["A2"] = f"Governing Standard: {WD.STANDARD_ID}  |  As-Of Date: {WD.AS_OF}  |  National 2027 Capacity Cap: {WD.WAVE1_CAP_WEEKS} Crew-Weeks"
+    ws_dec["A2"].font = sub_font
+
+    ws_dec.merge_cells("A4:I4")
+    ws_dec["A4"] = _recommendation_sentence(fig)
+    ws_dec["A4"].font = Font(name="Calibri", size=11, bold=True, color="1B365D")
+    ws_dec["A4"].fill = banner_fill
+    ws_dec["A4"].alignment = Alignment(horizontal="left", vertical="center", wrap_text=True)
+    ws_dec.row_dimensions[4].height = 32
+
+    dec_hdrs = [
+        "Rank", "Terminal", "Location", "Crew-Weeks",
+        "S1 Exposure (CAD k)", "S2 Exposure (CAD k)", "S3 Exposure (CAD k)",
+        "Composite Exposure (CAD k/1k)", "2027 Wave",
     ]
-    style_header_row(ws, 8, headers)
+    for ci, h in enumerate(dec_hdrs, 1):
+        ws_dec.cell(6, ci, h)
 
-    RG = fig["rings"]
-    for idx, g in enumerate(RINGS):
-        r = 9 + idx
-        s_row = 6 + idx  # matching data rows on Step1, Step2, Step3 tabs
-        zeb = (idx % 2 == 1)
-        ws.row_dimensions[r].height = 21
+    for idx, g in enumerate(order, start=7):
+        sr = idx - 1  # rows 6..12 on 01 Exposure Schedule
+        ws_dec.cell(idx, 1, f"='01 Exposure Schedule'!A{sr}")
+        ws_dec.cell(idx, 2, f"='01 Exposure Schedule'!B{sr}")
+        ws_dec.cell(idx, 3, f"='01 Exposure Schedule'!C{sr}")
+        ws_dec.cell(idx, 4, f"='01 Exposure Schedule'!D{sr}")
+        ws_dec.cell(idx, 5, f"='01 Exposure Schedule'!H{sr}")
+        ws_dec.cell(idx, 6, f"='01 Exposure Schedule'!I{sr}")
+        ws_dec.cell(idx, 7, f"='01 Exposure Schedule'!J{sr}")
+        ws_dec.cell(idx, 8, f"='01 Exposure Schedule'!K{sr}")
+        ws_dec.cell(idx, 9, f"='01 Exposure Schedule'!M{sr}")
+        fill = w1_fill if g in fig["wave1_ordered"] else w2_fill
+        for ci in range(1, 10):
+            ws_dec.cell(idx, ci).fill = fill
 
-        ws.cell(row=r, column=1, value=g)
-        style_data_cell(ws.cell(row=r, column=1), align=AL_CENTER, bold=True, zebra=zeb)
-        ws.cell(row=r, column=2, value=f"{RG[g]['ring_name']} ({RG[g]['canton']})")
-        style_data_cell(ws.cell(row=r, column=2), align=AL_LEFT, zebra=zeb)
-        ws.cell(row=r, column=3, value=RG[g]["route_km"])
-        style_data_cell(ws.cell(row=r, column=3), "#,##0", AL_RIGHT, zebra=zeb)
+    ws_dec.cell(15, 1, "Wave-1 Crew-Weeks Utilized")
+    ws_dec.cell(15, 4, "='01 Exposure Schedule'!D13")
+    ws_dec.cell(15, 5, "Cap Slack (Crew-Weeks)")
+    ws_dec.cell(15, 6, f"={WD.WAVE1_CAP_WEEKS}-D15")
+    ws_dec.cell(15, 7, "Rank 3 to Rank 4 Gap (CAD k)")
+    ws_dec.cell(15, 8, "='01 Exposure Schedule'!K14")
+    for ci in range(1, 10):
+        ws_dec.cell(15, ci).font = bold_font
+        ws_dec.cell(15, ci).fill = sub_fill
 
-        # Cross-sheet live links to Step1, Step2, Step3 tabs
-        ws.cell(row=r, column=4, value=f"='Step1_SLA_Outage_IV'!E{s_row}")
-        style_data_cell(ws.cell(row=r, column=4), "#,##0.00", AL_RIGHT, zebra=zeb)
-        ws.cell(row=r, column=5, value=f"='Step2_Thermal_Fatigue'!E{s_row}")
-        style_data_cell(ws.cell(row=r, column=5), "#,##0.00", AL_RIGHT, zebra=zeb)
-        ws.cell(row=r, column=6, value=f"='Step3_Splice_EIV'!E{s_row}")
-        style_data_cell(ws.cell(row=r, column=6), "#,##0.00", AL_RIGHT, zebra=zeb)
+    _style_table(ws_dec, 6, 13, 9, {
+        1: "0", 4: "0", 5: "#,##0.00", 6: "#,##0.00", 7: "#,##0.00", 8: "#,##0.00",
+    })
+    ws_dec.column_dimensions["C"].width = 24
+    ws_dec.column_dimensions["I"].width = 18
 
-        ws.cell(row=r, column=7, value=f"=$B$6*D{r}")
-        style_data_cell(ws.cell(row=r, column=7), "#,##0.00", AL_RIGHT, zebra=zeb)
-        ws.cell(row=r, column=8, value=f"=$D$6*E{r}")
-        style_data_cell(ws.cell(row=r, column=8), "#,##0.00", AL_RIGHT, zebra=zeb)
-        ws.cell(row=r, column=9, value=f"=$F$6*F{r}")
-        style_data_cell(ws.cell(row=r, column=9), "#,##0.00", AL_RIGHT, zebra=zeb)
-
-        ws.cell(row=r, column=10, value=f"=SUM(G{r}:I{r})")
-        style_data_cell(ws.cell(row=r, column=10), "#,##0.00", AL_RIGHT, bold=True, zebra=zeb)
-        ws.cell(row=r, column=11, value=f"=J{r}-$H$6")
-        style_data_cell(ws.cell(row=r, column=11), "+#,##0.00;-#,##0.00;0.00", AL_RIGHT, zebra=zeb)
-
-        desig_cell = ws.cell(
-            row=r, column=12,
-            value=f'=IF(J{r}>=$H$6,"Mandatory Backbone Reinforcement","Routine Maintenance")',
-        )
-        is_mand = RG[g]["designation"] == "Mandatory Backbone Reinforcement"
-        desig_cell.font = F_MAND if is_mand else F_ROUT
-        desig_cell.fill = FILL_MAND if is_mand else FILL_ROUT
-        desig_cell.border = B_CELL
-        desig_cell.alignment = AL_CENTER
-
-    # Summary row 16
-    r_tot = 16
-    ws.row_dimensions[r_tot].height = 23
-    ws.cell(row=r_tot, column=1, value="NETWORK")
-    ws.cell(row=r_tot, column=2, value="7 Swiss Regional Rings (Equal-Ring Mean / Total km)")
-    ws.cell(row=r_tot, column=3, value="=SUM(C9:C15)")
-    ws.cell(row=r_tot, column=4, value="=AVERAGE(D9:D15)")
-    ws.cell(row=r_tot, column=5, value="=AVERAGE(E9:E15)")
-    ws.cell(row=r_tot, column=6, value="=AVERAGE(F9:F15)")
-    ws.cell(row=r_tot, column=7, value="=AVERAGE(G9:G15)")
-    ws.cell(row=r_tot, column=8, value="=AVERAGE(H9:H15)")
-    ws.cell(row=r_tot, column=9, value="=AVERAGE(I9:I15)")
-    ws.cell(row=r_tot, column=10, value="=AVERAGE(J9:J15)")
-    ws.cell(row=r_tot, column=11, value="=AVERAGE(K9:K15)")
-    ws.cell(row=r_tot, column=12, value='=COUNTIF(L9:L15,"Mandatory Backbone Reinforcement")&" Mandatory / "&COUNTIF(L9:L15,"Routine Maintenance")&" Routine"')
-    for ci in range(1, 13):
-        c = ws.cell(row=r_tot, column=ci)
-        c.font = F_BOLD
-        c.fill = FILL_TOT
-        c.border = B_TOT
-        if ci == 1 or ci == 12:
-            c.alignment = AL_CENTER
-        elif ci == 2:
-            c.alignment = AL_LEFT
-        else:
-            c.alignment = AL_RIGHT
-            c.number_format = "#,##0" if ci == 3 else ("+#,##0.00;-#,##0.00;0.00" if ci == 11 else "#,##0.00")
-
-    # Notes block
-    notes = [
-        "Notes and Governance Basis:",
-        "1. Statutory Weights (HGF-SLA-2027 Sec 1.3): S1 = CHF 12.50/min x 52 weeks (0.65 CHF k per weekly outage min/100 km); S2 = CHF 5.00/event x 52 weeks (0.26 CHF k per weekly FEC event/100 km); S3 = 10 statutory access nodes/100 km (10.0 CHF k per CHF k/node/yr).",
-        "2. Unrounded Cut: Designations apply unrounded totals against CHF 240.0k per 100 route-km. Across all 1,728 Cartesian crosses (12 valid estimators per step), 0 rings flip designation (worst margin CHF 18.10k on STG-07).",
-        "3. Scope and Exclusions: Evaluated on deduplicated 2024 to 2026 archives mapped via ring_code_crosswalk.csv and APPROVED_2027 schedules (excluding superseded DRAFT_2026). Cantonal power tariffs, fiber duct lease indices, and warehouse freight rates carry no Charter cost terms and are excluded.",
-    ]
-    for i, txt in enumerate(notes):
-        rn = 18 + i
-        ws.merge_cells(start_row=rn, start_column=1, end_row=rn, end_column=12)
-        ws.cell(row=rn, column=1, value=txt).font = F_BOLD if i == 0 else F_NOTE
-        ws.cell(row=rn, column=1).alignment = AL_LEFT
-        ws.row_dimensions[rn].height = 18
-
-    # Stacked Bar Chart comparing component costs across the 7 rings
+    # Stacked bar chart of S1 / S2 / S3 exposure by terminal
     chart = BarChart()
     chart.type = "col"
     chart.grouping = "stacked"
     chart.overlap = 100
-    chart.title = "LAU-02, BRN-03, and ZUR-05 exceed the CHF 240.0k / 100 km reinforcement threshold"
-    chart.y_axis.title = "Annual Reliability Cost (CHF k / 100 route-km)"
-    chart.x_axis.title = "Swiss Regional Optical Backbone Ring"
-    chart.y_axis.scaling.min = 0
-    chart.y_axis.scaling.max = 300
-    data_ref = Reference(ws, min_col=7, max_col=9, min_row=8, max_row=15)
-    cats_ref = Reference(ws, min_col=1, min_row=9, max_row=15)
+    chart.title = "Projected 2027 Operational Exposure by Terminal (CAD k / 1,000 lifts)"
+    chart.y_axis.title = "CAD k per 1,000 lifts"
+    chart.x_axis.title = "Terminal (Ranked Descending)"
+    data_ref = Reference(ws_dec, min_col=5, max_col=7, min_row=6, max_row=13)
+    cats_ref = Reference(ws_dec, min_col=2, min_row=7, max_row=13)
     chart.add_data(data_ref, titles_from_data=True)
     chart.set_categories(cats_ref)
-    chart.width = 23
-    chart.height = 11
-    chart_colors = ["1E2D3B", "3F6D8F", "B5543B"]
-    for idx_s, s in enumerate(chart.series):
-        s.graphicalProperties.solidFill = chart_colors[idx_s]
-    ws.add_chart(chart, "A23")
+    chart.width = 18
+    chart.height = 10
+    ws_dec.add_chart(chart, "A17")
 
-    set_col_widths(ws, [12, 18, 11, 15, 15, 16, 14, 14, 14, 17, 15, 31])
+    # ------------------------------------------------------------------
+    # Sheets 2, 3, 4: Step 1, Step 2, Step 3 detail & 12 valid variants
+    # ------------------------------------------------------------------
+    def _write_step_sheet(title, heading, unit_lbl, key_prefix, var_dict, trap_cols):
+        ws = wb.create_sheet(title)
+        ws["A1"] = heading
+        ws["A1"].font = title_font
+        hdrs = ["Terminal", "Location", f"Primary ({unit_lbl})", "Band Low", "Band High"] + [lbl for lbl, _ in trap_cols] + list(var_dict.keys())
+        for ci, h in enumerate(hdrs, 1):
+            ws.cell(3, ci, h)
+        for ri, g in enumerate(TERMINALS, start=4):
+            rec = T[g]
+            ws.cell(ri, 1, g)
+            ws.cell(ri, 2, rec["terminal_name"])
+            ws.cell(ri, 3, rec[f"{key_prefix}_golden"])
+            ws.cell(ri, 4, rec[f"{key_prefix}_band"][0])
+            ws.cell(ri, 5, rec[f"{key_prefix}_band"][1])
+            c_idx = 6
+            for _, tk in trap_cols:
+                ws.cell(ri, c_idx, rec[tk])
+                c_idx += 1
+            for vnm in var_dict:
+                ws.cell(ri, c_idx, var_dict[vnm][g])
+                c_idx += 1
+        fmts = {ci: "#,##0.00" for ci in range(3, len(hdrs) + 1)}
+        _style_table(ws, 3, 3 + len(TERMINALS), len(hdrs), fmts)
 
-
-def build_step1_sheet(wb, fig):
-    ws = wb.create_sheet("Step1_SLA_Outage_IV")
-    setup_sheet(
-        ws,
-        "Independent Step 1: 2027 Weekly SLA-Breach Protection-Switching Outage Minutes per 100 Route-km",
-        "Per-ring 2SLS with quadratic weather/load controls on daily NOC depot transponder availability vs reactive-dispatch traps",
-        freeze="A6",
+    _write_step_sheet(
+        "02 Step 1 Dwell Hazard",
+        "Step 1: 2027 Day-0 PRIORITY_LANE Residual Penalty (Time-Dependent Competing Risks vs Static Final-Lane Traps)",
+        "CAD k/1k", "s1", fig["variants_s1"],
+        [("Static T-Learner", "s1_rigorous"), ("Static Final Mean", "s1_direct"), ("Static IPW", "s1_static_ipw"),
+         ("Pooled TD Slope", "s1_ofs"), ("No-Prio Baseline", "s1_over"), ("Raw Day-0 Mean", "s1_day0_raw")],
     )
-    headers = [
-        "Ring Code", "Region", "2027 Fixed x", "First-Stage F",
-        "Golden 2SLS (min/wk)", "Band Low", "Band High",
-        "Slope beta_2SLS", "Biased beta_GAM", "Hansen J p-val",
-        "Passive 2026 GAM R2", "Spline/GAM OLS Trap", "OLS + Z Trap",
-        "Pooled 2SLS Trap", "Uncond. Wald Over-Corr.",
-    ]
-    style_header_row(ws, 5, headers)
-    RG = fig["rings"]
-    B1 = fig["bands"]["step1"]
-    for idx, g in enumerate(RINGS):
-        r = 6 + idx
-        zeb = (idx % 2 == 1)
-        ws.row_dimensions[r].height = 20
-        vals = [
-            (g, None, AL_CENTER, True),
-            (RG[g]["ring_name"], None, AL_LEFT, False),
-            (RG[g]["x_2027"], "0.0", AL_RIGHT, False),
-            (RG[g]["s1_first_stage_F"], "#,##0.0", AL_RIGHT, False),
-            (RG[g]["s1_exact"], "#,##0.00", AL_RIGHT, True),
-            (B1[g][0], "#,##0.00", AL_RIGHT, False),
-            (B1[g][1], "#,##0.00", AL_RIGHT, False),
-            (RG[g]["s1_beta_2sls"], "0.000", AL_RIGHT, False),
-            (RG[g]["s1_beta_gam"], "0.000", AL_RIGHT, False),
-            (RG[g]["s1_hansen_p"], "0.000", AL_RIGHT, False),
-            (RG[g]["s1_cv26_r2_gam"], "0.000", AL_RIGHT, False),
-            (RG[g]["s1_rigorous"], "#,##0.00", AL_RIGHT, False),
-            (RG[g]["s1_ols_with_Z"], "#,##0.00", AL_RIGHT, False),
-            (RG[g]["s1_ofs"], "#,##0.00", AL_RIGHT, False),
-            (RG[g]["s1_over"], "#,##0.00", AL_RIGHT, False),
-        ]
-        for ci, (val, nf, al, bld) in enumerate(vals, 1):
-            ws.cell(row=r, column=ci, value=val)
-            style_data_cell(ws.cell(row=r, column=ci), nf, al, bld, zeb)
-
-    # 12 valid Step 1 estimators table
-    ws["A15"] = "Step 1 Convergent Valid Estimator Family (12 per-ring IV / control-function specifications)"
-    ws["A15"].font = F_SEC
-    style_header_row(ws, 16, ["Estimator Specification"] + RINGS)
-    lbls = fig["variant_labels"]["step1"]
-    for idx, (vk, vmap) in enumerate(fig["variants_s1"].items()):
-        r = 17 + idx
-        zeb = (idx % 2 == 1)
-        ws.row_dimensions[r].height = 19
-        ws.cell(row=r, column=1, value=lbls[vk])
-        style_data_cell(ws.cell(row=r, column=1), align=AL_LEFT, bold=(idx == 0), zebra=zeb)
-        for ci, g in enumerate(RINGS, 2):
-            ws.cell(row=r, column=ci, value=vmap[g])
-            style_data_cell(ws.cell(row=r, column=ci), "#,##0.00", AL_RIGHT, bold=(idx == 0), zebra=zeb)
-
-    set_col_widths(ws, [44, 13, 12, 13, 15, 11, 11, 13, 13, 12, 14, 15, 13, 14, 16])
-
-
-def build_step2_sheet(wb, fig):
-    ws = wb.create_sheet("Step2_Thermal_Fatigue")
-    setup_sheet(
-        ws,
-        "Independent Step 2: 2027 Steady-State Weekly DWDM Optical-Link FEC-Degradation Events per 100 Route-km",
-        "Per-ring profiled geometric thermal-fatigue stock NLS vs ARX(1..3) observation-noise attenuation and short-lag traps",
-        freeze="A6",
+    _write_step_sheet(
+        "03 Step 2 Crane Rehandles",
+        "Step 2: 2027 Yard Crane Rehandle-Overrun Hours (Per-Class Curved Compression vs Mix-Reweighted & Pooled Traps)",
+        "hrs/1k", "s2", fig["variants_s2"],
+        [("2027 Mix Reweight", "s2_rigorous"), ("Hist. Term Mean", "s2_direct"), ("Additive Linear", "s2_additive"),
+         ("Pooled Quadratic", "s2_ofs"), ("Per-Class Linear", "s2_cls_lin"), ("Uniform EXP Slope", "s2_over")],
     )
-    headers = [
-        "Ring Code", "Region", "2027 Power (dBm)", "Fitted Decay rho_NLS",
-        "Golden NLS (evt/wk)", "Band Low", "Band High",
-        "Steady Slope beta_NLS", "ARX(1) phi", "ARX(1) Slope", "Koyck-IV F",
-        "Static OLS Trap", "ARX(1) OLS Trap", "ARX(3) OLS Trap",
-        "FDL(4) Trap", "Pooled Reservoir Trap",
-    ]
-    style_header_row(ws, 5, headers)
-    RG = fig["rings"]
-    B2 = fig["bands"]["step2"]
-    for idx, g in enumerate(RINGS):
-        r = 6 + idx
-        zeb = (idx % 2 == 1)
-        ws.row_dimensions[r].height = 20
-        vals = [
-            (g, None, AL_CENTER, True),
-            (RG[g]["ring_name"], None, AL_LEFT, False),
-            (RG[g]["p_2027"], "0.0", AL_RIGHT, False),
-            (RG[g]["s2_rho_nls"], "0.000", AL_RIGHT, False),
-            (RG[g]["s2_exact"], "#,##0.00", AL_RIGHT, True),
-            (B2[g][0], "#,##0.00", AL_RIGHT, False),
-            (B2[g][1], "#,##0.00", AL_RIGHT, False),
-            (RG[g]["s2_beta_nls"], "#,##0.00", AL_RIGHT, False),
-            (RG[g]["s2_phi_arx1"], "0.000", AL_RIGHT, False),
-            (RG[g]["s2_beta_arx1"], "#,##0.00", AL_RIGHT, False),
-            (RG[g]["s2_koyck_F"], "#,##0.0", AL_RIGHT, False),
-            (RG[g]["s2_direct"], "#,##0.00", AL_RIGHT, False),
-            (RG[g]["s2_rigorous"], "#,##0.00", AL_RIGHT, False),
-            (RG[g]["s2_arx3"], "#,##0.00", AL_RIGHT, False),
-            (RG[g]["s2_fdl4"], "#,##0.00", AL_RIGHT, False),
-            (RG[g]["s2_ofs"], "#,##0.00", AL_RIGHT, False),
-        ]
-        for ci, (val, nf, al, bld) in enumerate(vals, 1):
-            ws.cell(row=r, column=ci, value=val)
-            style_data_cell(ws.cell(row=r, column=ci), nf, al, bld, zeb)
-
-    ws["A15"] = "Step 2 Convergent Valid Estimator Family (12 per-ring state-space / Koyck / distributed-lag specifications)"
-    ws["A15"].font = F_SEC
-    style_header_row(ws, 16, ["Estimator Specification"] + RINGS)
-    lbls = fig["variant_labels"]["step2"]
-    for idx, (vk, vmap) in enumerate(fig["variants_s2"].items()):
-        r = 17 + idx
-        zeb = (idx % 2 == 1)
-        ws.row_dimensions[r].height = 19
-        ws.cell(row=r, column=1, value=lbls[vk])
-        style_data_cell(ws.cell(row=r, column=1), align=AL_LEFT, bold=(idx == 0), zebra=zeb)
-        for ci, g in enumerate(RINGS, 2):
-            ws.cell(row=r, column=ci, value=vmap[g])
-            style_data_cell(ws.cell(row=r, column=ci), "#,##0.00", AL_RIGHT, bold=(idx == 0), zebra=zeb)
-
-    set_col_widths(ws, [46, 13, 13, 14, 15, 11, 11, 14, 11, 12, 11, 13, 13, 13, 12, 16])
-
-
-def build_step3_sheet(wb, fig):
-    ws = wb.create_sheet("Step3_Splice_EIV")
-    setup_sheet(
-        ws,
-        "Independent Step 3: 2027 Annual Access-Node Emergency Splice-Closure Repair Cost (CHF k / node / yr)",
-        "Per-ring method-of-moments binomial errors-in-variables deattenuation vs check-weighted WLS and global-lambda traps",
-        freeze="A6",
+    _write_step_sheet(
+        "04 Step 3 Gate Cross-Price",
+        "Step 3: 2027 Diverted Gate TEUs (3x3 Cross-Window Demand System vs Own-Price & Pooled-Cross Traps)",
+        "TEU/1k", "s3", fig["variants_s3"],
+        [("Own-Price Quad", "s3_rigorous"), ("Direct Own-Price", "s3_direct"), ("Own Poisson GLM", "s3_own_pois"),
+         ("Pooled Cross Eta", "s3_ofs"), ("Uniform HAL Comp", "s3_over")],
     )
-    headers = [
-        "Ring Code", "Region", "2027 Target p", "Mean OTDR Checks n",
-        "Golden MoM EIV (CHF k)", "Band Low", "Band High",
-        "Ring Reliability lam", "Odd/Even Split Corr", "Slope beta_MoM",
-        "Attenuated beta_WLS", "WLS t-stat", "Raw OLS Trap",
-        "n-Weighted WLS Trap", "Huber-WLS Trap", "Global EIV Trap",
+
+    # ------------------------------------------------------------------
+    # Sheet 5: 05 2026 Verification
+    # ------------------------------------------------------------------
+    ws_ver = wb.create_sheet("05 2026 Verification")
+    ws_ver["A1"] = "Chronological 2024-2025 -> 2026 Observable Verification Checks (F1, F2, F3)"
+    ws_ver["A1"].font = title_font
+    ver_rows = [
+        ("F1: 2026 Day-0 Activated Cohort Penalty RMSE (CAD k/1k)", "Primary Time-Dependent Hazard", FAL["f1_golden"], 1.00),
+        ("F1: 2026 Day-0 Activated Cohort Penalty RMSE (CAD k/1k)", "Static Final-Lane T-Learner", FAL["f1_rigorous_tlearner"], round(FAL["f1_rigorous_tlearner"] / FAL["f1_golden"], 2)),
+        ("F1: 2026 Day-0 Activated Cohort Penalty RMSE (CAD k/1k)", "Static Final-Lane IPW", FAL["f1_static_ipw"], round(FAL["f1_static_ipw"] / FAL["f1_golden"], 2)),
+        ("F1: 2026 Day-0 Activated Cohort Penalty RMSE (CAD k/1k)", "Direct Final-Lane Mean", FAL["f1_direct"], round(FAL["f1_direct"] / FAL["f1_golden"], 2)),
+        ("F1: 2026 Day-0 Activated Cohort Penalty RMSE (CAD k/1k)", "Pooled-Slope Time-Dependent Hazard", FAL["f1_pooled_td"], round(FAL["f1_pooled_td"] / FAL["f1_golden"], 2)),
+        ("F1: 2026 Day-0 Activated Cohort Penalty RMSE (CAD k/1k)", "Over-Corrected No-Priority Baseline", FAL["f1_over_noprio"], round(FAL["f1_over_noprio"] / FAL["f1_golden"], 2)),
+        ("F2: 2026 Outer-Tail Compression (|comp|>=10%) RMSE (hrs/1k)", "Primary Per-Class Curved Compression", FAL["f2_golden"], 1.00),
+        ("F2: 2026 Outer-Tail Compression (|comp|>=10%) RMSE (hrs/1k)", "Historical Class-Mix Reweighting", FAL["f2_rigorous_clsmix"], round(FAL["f2_rigorous_clsmix"] / FAL["f2_golden"], 2)),
+        ("F2: 2026 Outer-Tail Compression (|comp|>=10%) RMSE (hrs/1k)", "Additive Linear Compression", FAL["f2_additive_lin"], round(FAL["f2_additive_lin"] / FAL["f2_golden"], 2)),
+        ("F2: 2026 Outer-Tail Compression (|comp|>=10%) RMSE (hrs/1k)", "Class-Pooled Quadratic Compression", FAL["f2_pooled_quad"], round(FAL["f2_pooled_quad"] / FAL["f2_golden"], 2)),
+        ("F2: 2026 Outer-Tail Compression (|comp|>=10%) RMSE (hrs/1k)", "Direct Historical Terminal Mean", FAL["f2_direct"], round(FAL["f2_direct"] / FAL["f2_golden"], 2)),
+        ("F2: 2026 Outer-Tail Compression (|comp|>=10%) RMSE (hrs/1k)", "Over-Corrected Uniform EXP Slope", FAL["f2_over_exp_all"], round(FAL["f2_over_exp_all"] / FAL["f2_golden"], 2)),
+        ("F3: Late-2026 Simultaneous Surcharge Episodes RMSE (TEU/1k)", "Primary 3x3 Cross-Price System", FAL["f3_golden"], 1.00),
+        ("F3: Late-2026 Simultaneous Surcharge Episodes RMSE (TEU/1k)", "Single-Window Own-Price Quad", FAL["f3_rigorous_ownquad"], round(FAL["f3_rigorous_ownquad"] / FAL["f3_golden"], 2)),
+        ("F3: Late-2026 Simultaneous Surcharge Episodes RMSE (TEU/1k)", "Direct Single-Window Own-Price", FAL["f3_direct_own"], round(FAL["f3_direct_own"] / FAL["f3_golden"], 2)),
+        ("F3: Late-2026 Simultaneous Surcharge Episodes RMSE (TEU/1k)", "Pooled Cross-Window Elasticity", FAL["f3_pooled_cross"], round(FAL["f3_pooled_cross"] / FAL["f3_golden"], 2)),
+        ("F3: Late-2026 Simultaneous Surcharge Episodes RMSE (TEU/1k)", "Over-Corrected Uniform HAL Comp.", FAL["f3_over_hal_comp"], round(FAL["f3_over_hal_comp"] / FAL["f3_golden"], 2)),
     ]
-    style_header_row(ws, 5, headers)
-    RG = fig["rings"]
-    B3 = fig["bands"]["step3"]
-    for idx, g in enumerate(RINGS):
-        r = 6 + idx
-        zeb = (idx % 2 == 1)
-        ws.row_dimensions[r].height = 20
-        vals = [
-            (g, None, AL_CENTER, True),
-            (RG[g]["ring_name"], None, AL_LEFT, False),
-            (RG[g]["p3_2027"], "0.00", AL_RIGHT, False),
-            (RG[g]["s3_mean_n_checks"], "0.0", AL_RIGHT, False),
-            (RG[g]["s3_exact"], "#,##0.00", AL_RIGHT, True),
-            (B3[g][0], "#,##0.00", AL_RIGHT, False),
-            (B3[g][1], "#,##0.00", AL_RIGHT, False),
-            (RG[g]["s3_lam_ring"], "0.000", AL_RIGHT, False),
-            (RG[g]["s3_corr_odd_even"], "0.000", AL_RIGHT, False),
-            (RG[g]["s3_beta_mom"], "#,##0.00", AL_RIGHT, False),
-            (RG[g]["s3_beta_wls"], "#,##0.00", AL_RIGHT, False),
-            (RG[g]["s3_t_wls"], "0.0", AL_RIGHT, False),
-            (RG[g]["s3_direct"], "#,##0.00", AL_RIGHT, False),
-            (RG[g]["s3_rigorous"], "#,##0.00", AL_RIGHT, False),
-            (RG[g]["s3_huber_wls"], "#,##0.00", AL_RIGHT, False),
-            (RG[g]["s3_ofs"], "#,##0.00", AL_RIGHT, False),
-        ]
-        for ci, (val, nf, al, bld) in enumerate(vals, 1):
-            ws.cell(row=r, column=ci, value=val)
-            style_data_cell(ws.cell(row=r, column=ci), nf, al, bld, zeb)
+    for ci, h in enumerate(["Chronological 2026 Test Slice", "Model Specification", "Holdout RMSE", "Error Ratio vs Fitted"], 1):
+        ws_ver.cell(3, ci, h)
+    for ri, row in enumerate(ver_rows, start=4):
+        for ci, val in enumerate(row, 1):
+            ws_ver.cell(ri, ci, val)
+    _style_table(ws_ver, 3, 3 + len(ver_rows), 4, {3: "#,##0.00", 4: "0.00\"x\""})
 
-    ws["A15"] = "Step 3 Convergent Valid Estimator Family (12 per-ring binomial EIV / marginal MLE / IV / EB / SIMEX specifications)"
-    ws["A15"].font = F_SEC
-    style_header_row(ws, 16, ["Estimator Specification"] + RINGS)
-    lbls = fig["variant_labels"]["step3"]
-    for idx, (vk, vmap) in enumerate(fig["variants_s3"].items()):
-        r = 17 + idx
-        zeb = (idx % 2 == 1)
-        ws.row_dimensions[r].height = 19
-        ws.cell(row=r, column=1, value=lbls[vk])
-        style_data_cell(ws.cell(row=r, column=1), align=AL_LEFT, bold=(idx == 0), zebra=zeb)
-        for ci, g in enumerate(RINGS, 2):
-            ws.cell(row=r, column=ci, value=vmap[g])
-            style_data_cell(ws.cell(row=r, column=ci), "#,##0.00", AL_RIGHT, bold=(idx == 0), zebra=zeb)
+    # ------------------------------------------------------------------
+    # Sheet 6: 06 Rival & Shortcut Routes
+    # ------------------------------------------------------------------
+    ws_rt = wb.create_sheet("06 Rival & Shortcut Routes")
+    ws_rt["A1"] = "Wave-1 Sequencing Outcomes Across Primary, Shortcut, Over-Correction, and Superseded Plan Routes"
+    ws_rt["A1"].font = title_font
+    rt_hdrs = ["Route", "Wave-1 Terminals (Ordered)", "Crew-Weeks"] + TERMINALS
+    for ci, h in enumerate(rt_hdrs, 1):
+        ws_rt.cell(3, ci, h)
+    for ri, (nm, info) in enumerate(RT.items(), start=4):
+        ws_rt.cell(ri, 1, nm)
+        ws_rt.cell(ri, 2, ", ".join(info["wave1_ordered"]))
+        ws_rt.cell(ri, 3, info["crew_weeks"])
+        for ci, g in enumerate(TERMINALS, start=4):
+            ws_rt.cell(ri, ci, info["totals"][g])
+    _style_table(ws_rt, 3, 3 + len(RT), len(rt_hdrs), {3: "0", **{ci: "#,##0.00" for ci in range(4, len(rt_hdrs) + 1)}})
 
-    set_col_widths(ws, [48, 13, 12, 14, 15, 11, 11, 14, 14, 12, 14, 11, 12, 15, 13, 13])
-
-
-def build_verification_sheet(wb, fig):
-    ws = wb.create_sheet("Verification_2026")
-    setup_sheet(
-        ws,
-        "Chronological 2024 to 2025 -> 2026 Native-Unit Verification Suite",
-        "Fitted strictly on 2024 to 2025 archives and scored on observable 2026 operational records (zero 2027 target leakage)",
-        freeze="A6",
-    )
-    FAL = fig["falsification"]
-    headers = [
-        "Verification Check", "Golden Basis", "Pooled / Global Shortcut",
-        "Rigorous Standard Shortcut", "Direct Raw Shortcut", "Upgraded Trap Alternative",
-        "Why Standard Diagnostics Mislead",
+    # ------------------------------------------------------------------
+    # Sheet 7: 07 Archive Reconciliation
+    # ------------------------------------------------------------------
+    ws_ar = wb.create_sheet("07 Archive Reconciliation")
+    ws_ar["A1"] = "2024 to 2026 Archive Conformance, Deduplication, and File Disposition Log"
+    ws_ar["A1"].font = title_font
+    ar_rows = [
+        (WD.FILES["dwell_csv"], C["dwell_raw_rows"], C["dwell_dups_dropped"], C["dwell_clean_rows"], C["dwell_legacy_remapped"], "Used - Step 1 primary dwell log"),
+        (WD.FILES["activations_csv"], C["activations_rows"], 0, C["activations_rows"], C["activations_legacy_remapped"], "Used - Step 1 priority-lane activation timestamps"),
+        (WD.FILES["turnaround_csv"], C["turnaround_raw_rows"], C["turnaround_dups_dropped"], C["turnaround_clean_rows"], C["turnaround_legacy_remapped"], "Used - Step 2 yard crane turnaround events"),
+        (WD.FILES["agreements_csv"], C["agreements_rows"], 0, C["agreements_rows"], 0, "Used - Step 2 contract-year shipper agreements"),
+        (WD.FILES["gate_vol_csv"], C["gate_raw_rows"], C["gate_dups_dropped"], C["gate_clean_rows"], C["gate_legacy_remapped"], "Used - Step 3 daily terminal x window gate volumes"),
+        (WD.FILES["tariffs_csv"], C["tariffs_rows"], 0, C["tariffs_rows"], 0, "Used - Step 3 effective-dated gate surcharge tariffs"),
+        (WD.FILES["plan_xlsx"], 14, 0, 7, 0, "Used - APPROVED_2027 tab (7 DRAFT_2026 rows excluded per Clause 1.2)"),
+        (WD.FILES["crosswalk"], 7, 0, 7, 7, "Used - Legacy Q1 2024 regional yard identifier crosswalk"),
+        (WD.FILES["dist_diesel"], 252, 0, 0, 0, "Excluded - Regional locomotive fuel index not part of BIF-OPS-2027 Clause 1.3"),
+        (WD.FILES["dist_tolls"], 84, 0, 0, 0, "Excluded - Provincial highway bridge tolls not part of BIF-OPS-2027 Clause 1.3"),
+        (WD.FILES["dist_snow"], 105, 0, 0, 0, "Excluded - Winter snow-clearing contractor invoices not part of BIF-OPS-2027 Clause 1.3"),
     ]
-    style_header_row(ws, 5, headers)
-    rows = [
-        (
-            "F1: 2026 Depot-Readiness Reduced-Form Slope RMSE (min/wk per unit)",
-            FAL["f1_golden"], FAL["f1_pooled_2sls"], FAL["f1_gam_ols"],
-            FAL["f1_direct"], FAL["f1_ols_with_Z"],
-            f"Passive 2026 CV favours GAM OLS (RMSE {FAL['cv26_s1_rmse_gam']:.3f}, R2 {FAL['cv26_s1_r2_gam']:.3f}) over 2SLS ({FAL['cv26_s1_rmse_2sls']:.3f}) because U co-moves with X.",
-        ),
-        (
-            "F2: 2026 Open-Loop 60-Day Block Average BER RMSE (events/wk)",
-            FAL["f2_golden"], FAL["f2_pooled"], FAL["f2_arx1"],
-            FAL["f2_static"], FAL["f2_arx2"],
-            f"Teacher-forced 1-step 2026 CV makes ARX(3) ({FAL['cv26_s2_1step_arx3']:.2f}) look close to NLS ({FAL['cv26_s2_1step_nls']:.2f}); open-loop 60-day blocks expose ARX collapse.",
-        ),
-        (
-            "F3: 2026 Feeder-District Aggregated Splice Cost RMSE (CHF k/node/yr)",
-            FAL["f3_golden"], FAL["f3_global_eiv"], FAL["f3_wls"],
-            FAL["f3_direct"], FAL["f3_huber_wls"],
-            f"Node-level WLS shows min t = {FAL['s3_wls_min_t']:.1f} and mean R2 = {FAL['s3_wls_mean_r2']:.3f}, masking ring-varying binomial attenuation (global lam {fig['s3_lam_global']:.3f}).",
-        ),
-        (
-            "Composite Normalized Verification Error Ratio (Golden = 1.00)",
-            FAL["composite_golden"], FAL["composite_pooled"], FAL["composite_rigorous"],
-            FAL["composite_direct"], FAL["composite_comb_b"],
-            "Every shortcut family produces 6.4x to 12.8x higher chronological 2026 verification error than the golden basis.",
-        ),
-    ]
-    for idx, row_v in enumerate(rows):
-        r = 6 + idx
-        zeb = (idx % 2 == 1)
-        ws.row_dimensions[r].height = 34
-        for ci, val in enumerate(row_v, 1):
-            ws.cell(row=r, column=ci, value=val)
-            nf = "0.000" if idx == 2 and 2 <= ci <= 6 else ("0.00" if 2 <= ci <= 6 else None)
-            al = AL_LEFT if ci in (1, 7) else AL_RIGHT
-            style_data_cell(ws.cell(row=r, column=ci), nf, al, bold=(idx == 3 or ci == 2), zebra=zeb)
+    for ci, h in enumerate(["File Name", "Raw Rows", "Exact Duplicates Dropped", "Clean Analytic Rows", "Legacy Q1-2024 Remapped", "Disposition"], 1):
+        ws_ar.cell(3, ci, h)
+    for ri, row in enumerate(ar_rows, start=4):
+        for ci, val in enumerate(row, 1):
+            ws_ar.cell(ri, ci, val)
+    _style_table(ws_ar, 3, 3 + len(ar_rows), 6, {2: "#,##0", 3: "#,##0", 4: "#,##0", 5: "#,##0"})
 
-    # Archive Conformance Control Counts
-    C = fig["cleaning"]
-    ws["A12"] = "Archive Conformance Control Totals (HGF-SLA-2027 Sec 1.2)"
-    ws["A12"].font = F_SEC
-    style_header_row(ws, 13, ["Archive File", "Raw Rows", "Exact Dups Dropped", "Q1-2024 Legacy Codes Mapped", "Clean Rows Retained", "Grain / Notes"])
-    clean_rows = [
-        (WD.FILES["sla_shifts"], C["sla_raw_rows"], C["sla_dups_dropped"], C["sla_legacy_remapped"], C["sla_clean_rows"], "8-hour shifts (1,096 days x 3 shifts x 7 rings)"),
-        (WD.FILES["depot_avail"], C["depot_rows"], 0, C["depot_legacy_remapped"], C["depot_rows"], "Daily NOC depot readiness (1,096 days x 7 rings)"),
-        (WD.FILES["amp_ber"], C["amp_raw_rows"], C["amp_dups_dropped"], C["amp_legacy_remapped"], C["amp_clean_rows"], "Daily optical-amplifier telemetry (1,096 days x 7 rings)"),
-        (WD.FILES["otdr_checks"], C["otdr_raw_rows"], C["otdr_dups_dropped"], C["otdr_legacy_remapped"], C["otdr_clean_rows"], "Individual field OTDR checks across 8,960 access nodes"),
-        (WD.FILES["node_repairs"], C["repair_rows"], 0, 0, C["repair_rows"], "Annual node emergency repair ledger (8,960 nodes x 3 yr)"),
-    ]
-    for idx, cr in enumerate(clean_rows):
-        r = 14 + idx
-        zeb = (idx % 2 == 1)
-        ws.row_dimensions[r].height = 20
-        for ci, val in enumerate(cr, 1):
-            ws.cell(row=r, column=ci, value=val)
-            style_data_cell(
-                ws.cell(row=r, column=ci),
-                "#,##0" if 2 <= ci <= 5 else None,
-                AL_LEFT if ci in (1, 6) else AL_RIGHT,
-                zebra=zeb,
-            )
-
-    set_col_widths(ws, [42, 15, 16, 17, 15, 17, 56])
-
-
-def build_sensitivity_sheet(wb, fig):
-    ws = wb.create_sheet("Sensitivity_and_Rivals")
-    setup_sheet(
-        ws,
-        "1,728-Combination Cartesian Stability Audit and Superseded Schedule Comparison",
-        "Every combination of 12 valid estimators per step (12 x 12 x 12 = 1,728 crosses) preserves all seven ring designations with 0 flips",
-        freeze="A6",
-    )
-    headers = [
-        "Ring Code", "Region", "Golden Total (CHF k)", "Threshold Margin (CHF k)",
-        "1,728-Cross Min", "1,728-Cross Max", "Max Dev from Golden",
-        "1,728-Cross Half-Spread", "Margin / Max Dev", "Margin / Half-Spread",
-        "Superseded DRAFT_2026", "Cartesian Flips",
-    ]
-    style_header_row(ws, 5, headers)
-    RG = fig["rings"]
-    draft_t = fig["routes"]["draft_2026_schedule"]["totals"]
-    for idx, g in enumerate(RINGS):
-        r = 6 + idx
-        zeb = (idx % 2 == 1)
-        ws.row_dimensions[r].height = 20
-        vals = [
-            (g, None, AL_CENTER, True),
-            (RG[g]["ring_name"], None, AL_LEFT, False),
-            (RG[g]["total_cost_chf_k"], "#,##0.00", AL_RIGHT, True),
-            (RG[g]["abs_margin_chf_k"], "#,##0.00", AL_RIGHT, False),
-            (RG[g]["cart_min_chf_k"], "#,##0.00", AL_RIGHT, False),
-            (RG[g]["cart_max_chf_k"], "#,##0.00", AL_RIGHT, False),
-            (RG[g]["cart_max_dev_chf_k"], "#,##0.00", AL_RIGHT, False),
-            (RG[g]["cart_half_spread_chf_k"], "#,##0.00", AL_RIGHT, False),
-            (RG[g]["cart_margin_ratio_maxdev"], "0.00\"x\"", AL_RIGHT, False),
-            (RG[g]["cart_margin_ratio_halfsp"], "0.00\"x\"", AL_RIGHT, False),
-            (draft_t[g], "#,##0.00", AL_RIGHT, False),
-            (0, "#,##0", AL_CENTER, True),
-        ]
-        for ci, (val, nf, al, bld) in enumerate(vals, 1):
-            ws.cell(row=r, column=ci, value=val)
-            style_data_cell(ws.cell(row=r, column=ci), nf, al, bld, zeb)
-
-    notes = [
-        f"Worst Cartesian Margin Across All 1,728 Combinations: CHF {fig['worst_cartesian_margin']:.2f}k on {fig['worst_cartesian_ring']} ({fig['worst_cartesian_combo_label']}).",
-        f"Thinnest Absolute Golden Margin: CHF {fig['thinnest_abs_margin_chf_k']:.2f}k on {fig['thinnest_abs_margin_ring']}. Nearest Margin / Max-Deviation Ratio: {fig['nearest_margin_ratio_maxdev']:.2f}x on {fig['nearest_margin_ratio_maxdev_ring']} (Half-Spread Ratio: {fig['nearest_margin_ratio_halfsp']:.2f}x on {fig['nearest_margin_ratio_halfsp_ring']}).",
-        f"Superseded DRAFT_2026 Schedule Check (excluded by HGF-SLA-2027 Sec 1.2): {fig['routes']['draft_2026_schedule']['call']}.",
-        "Excluded Non-Charter Files: alpine_transit_power_tariffs_2024_2026.csv, cantonal_duct_lease_index_2024_2026.csv, and spare_optics_warehouse_freight_2024_2026.xlsx carry utility, duct-lease, and courier rates with no Charter reliability-cost terms.",
-    ]
-    for i, txt in enumerate(notes):
-        rn = 15 + i
-        ws.merge_cells(start_row=rn, start_column=1, end_row=rn, end_column=12)
-        ws.cell(row=rn, column=1, value=txt).font = F_NOTE
-        ws.cell(row=rn, column=1).alignment = AL_LEFT
-        ws.row_dimensions[rn].height = 20
-
-    set_col_widths(ws, [12, 14, 16, 17, 14, 14, 15, 17, 14, 16, 17, 12])
-
-
-def build_routes_sheet(wb, fig):
-    ws = wb.create_sheet("Routes_Comparison")
-    setup_sheet(
-        ws,
-        "Comparison of Golden Basis Against Hurried, Single-Drop, Pooled, and Frontier Trap Routes",
-        "Composite annual reliability costs (CHF k / 100 route-km) and resulting Mandatory Backbone Reinforcement sets",
-        freeze="A6",
-    )
-    headers = ["Analytical Route"] + RINGS + ["Mandatory Count", "Mandatory Ring Set", "Matches Golden"]
-    style_header_row(ws, 5, headers)
-
-    route_rows = [
-        ("golden", "Golden Basis (2SLS Quad + Profiled NLS + MoM EIV)"),
-        ("direct", "Direct Raw Route (Bivariate OLS + Static OLS + Raw OLS)"),
-        ("rigorous", "Rigorous Standard Route (GAM OLS + ARX(1) + n-Weighted WLS)"),
-        ("drop_S1", "Drop Step 1 Alone (GAM OLS on S1, Golden S2 & S3)"),
-        ("drop_S2", "Drop Step 2 Alone (ARX(1) on S2, Golden S1 & S3)"),
-        ("drop_S3", "Drop Step 3 Alone (n-Weighted WLS on S3, Golden S1 & S2)"),
-        ("drop_S1_S2", "Drop Steps 1 and 2 (GAM OLS + ARX(1), Golden S3)"),
-        ("drop_S1_S3", "Drop Steps 1 and 3 (GAM OLS + n-WLS, Golden S2)"),
-        ("drop_S2_S3", "Drop Steps 2 and 3 (ARX(1) + n-WLS, Golden S1)"),
-        ("ofs_S1", "Step 1 One-Fact Shortcut (Ring-Pooled 2SLS, Golden S2 & S3)"),
-        ("ofs_S2", "Step 2 One-Fact Shortcut (Pooled Reservoir, Golden S1 & S3)"),
-        ("ofs_S3", "Step 3 One-Fact Shortcut (Global Reliability EIV, Golden S1 & S2)"),
-        ("over_S1", "Step 1 Over-Correction (Unconditional Wald IV, Golden S2 & S3)"),
-        ("over_S2", "Step 2 Over-Correction (Permanent Fatigue Extrapolation, Golden S1 & S3)"),
-        ("over_S3", "Step 3 Over-Correction (Worst-Ring EIV Scaling, Golden S1 & S2)"),
-        ("frontier_comb_b", "Frontier Trap B (OLS+Z + ARX(2) + Huber-WLS)"),
-        ("frontier_comb_c", "Frontier Trap C (Pooled 2SLS + ARX(3) + Ridge-WLS)"),
-        ("s2_arx3_only", "Step 2 ARX(3) Alone (Golden S1 & S3)"),
-        ("s2_fdl4_only", "Step 2 Short FDL(4) Alone (Golden S1 & S3)"),
-        ("calibrated", "Calibrated Subsample Route (Calm Weather + 2026 ARX(2) + 2026 WLS)"),
-        ("cutoff", "High-Threshold Subsample Route (z1>0 + Extreme P + High-n WLS)"),
-        ("generous", "Generous Over-Correction Route (All Three Over-Corrected)"),
-        ("hedge", "Hedged Blend Route (70% Rigorous + 30% Pooled)"),
-    ]
-    RT = fig["routes"]
-    for idx, (rk, rlbl) in enumerate(route_rows):
-        r = 6 + idx
-        zeb = (idx % 2 == 1)
-        rt = RT[rk]
-        ws.row_dimensions[r].height = 20
-        ws.cell(row=r, column=1, value=rlbl)
-        style_data_cell(ws.cell(row=r, column=1), align=AL_LEFT, bold=(rk == "golden"), zebra=zeb)
-        for ci, g in enumerate(RINGS, 2):
-            ws.cell(row=r, column=ci, value=rt["totals"][g])
-            style_data_cell(ws.cell(row=r, column=ci), "#,##0.00", AL_RIGHT, bold=(rk == "golden"), zebra=zeb)
-        ws.cell(row=r, column=9, value=rt["n_mandatory"])
-        style_data_cell(ws.cell(row=r, column=9), "#,##0", AL_CENTER, bold=(rk == "golden"), zebra=zeb)
-        ws.cell(row=r, column=10, value=", ".join(rt["mandatory"]) if rt["mandatory"] else "None")
-        style_data_cell(ws.cell(row=r, column=10), align=AL_LEFT, bold=(rk == "golden"), zebra=zeb)
-        mc = ws.cell(row=r, column=11, value="YES" if rt["matches_golden"] else "NO")
-        mc.font = F_ROUT if rt["matches_golden"] else F_MAND
-        mc.fill = FILL_ROUT if rt["matches_golden"] else FILL_MAND
-        mc.border = B_CELL
-        mc.alignment = AL_CENTER
-
-    set_col_widths(ws, [50, 10, 10, 10, 10, 10, 10, 10, 13, 28, 14])
-
-
-def write_golden_xlsx(fig):
-    wb = Workbook()
-    build_executive_sheet(wb, fig)
-    build_step1_sheet(wb, fig)
-    build_step2_sheet(wb, fig)
-    build_step3_sheet(wb, fig)
-    build_verification_sheet(wb, fig)
-    build_sensitivity_sheet(wb, fig)
-    build_routes_sheet(wb, fig)
-
-    out_path = os.path.join(GOLDEN_DIR, WD.GOLDEN_XLSX)
+    out_path = os.path.join(GOLDEN_DIR, WD.GOLDEN_FILES["xlsx"])
     wb.save(out_path)
-    name, creator, last_by, created, modified = WD.GOLDEN_XLSX_STAMP
-    postprocess.normalize_ooxml(
+    creator, last_by, created, modified = WD.GOLDEN_STAMPS[WD.GOLDEN_FILES["xlsx"]]
+    PP.normalize_ooxml(
         out_path,
-        creator,
-        last_by,
-        created,
-        modified,
+        creator=creator,
+        last_by=last_by,
+        created=created,
+        modified=modified,
+        title="Boreal Intermodal Freight Corp. 2027 Terminal Operational Exposure and Wave-1 Model",
         excel=True,
         company=WD.ORG,
     )
@@ -757,14 +477,14 @@ def write_golden_xlsx(fig):
 
 
 def main():
+    if os.path.exists(GOLDEN_DIR):
+        shutil.rmtree(GOLDEN_DIR)
     os.makedirs(GOLDEN_DIR, exist_ok=True)
-    with open(FIG_PATH, encoding="utf-8") as fh:
-        fig = json.load(fh)
-    p_json = write_golden_json(fig)
-    p_xlsx = write_golden_xlsx(fig)
-    postprocess.own_mtimes(GOLDEN_DIR, WD.GOLDEN_EXPORTED)
-    print(f"Golden JSON written: {p_json} ({os.path.getsize(p_json):,} bytes)")
-    print(f"Golden XLSX written: {p_xlsx} ({os.path.getsize(p_xlsx):,} bytes)")
+    fig = _load_figures()
+    jpath = write_golden_json(fig)
+    xpath = write_golden_xlsx(fig)
+    PP.own_mtimes(GOLDEN_DIR, {WD.GOLDEN_FILES["json"]: WD.GOLDEN_STAMPS[WD.GOLDEN_FILES["json"]]})
+    print("Wrote golden deliverables:", jpath, xpath)
 
 
 if __name__ == "__main__":

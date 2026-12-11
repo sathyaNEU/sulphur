@@ -1,116 +1,126 @@
 {
-  "as_of": "2027-01-14",
-  "decision": "2027 Mandatory Backbone Reinforcement versus Routine Maintenance designations across Helvetia Glasfaser AG's seven Swiss regional optical backbone rings under Charter HGF-SLA-2027",
+  "as_of": "2027-01-15",
+  "decision": "2027 Wave-1 modernization sequence within the national engineering crew-week capacity cap across Boreal Intermodal Freight Corp.'s seven Canadian regional rail-port terminals under Standard BIF-OPS-2027",
   "deliverables": [
     "a JSON file",
-    "an accompanying Excel workbook"
+    "an Excel workbook"
   ],
   "distractor_files": [
-    "alpine_transit_power_tariffs_2024_2026.csv",
-    "cantonal_duct_lease_index_2024_2026.csv",
-    "spare_optics_warehouse_freight_2024_2026.xlsx"
+    "cn_cpkc_locomotive_diesel_index_2024_2026.csv",
+    "provincial_drayage_bridge_tolls_2024_2026.csv",
+    "terminal_winter_snow_removal_ledger_2024_2026.xlsx"
   ],
   "stated_inputs": [
     "2024",
     "2025",
     "2026",
     "2027",
-    "240",
-    "240.0",
-    "240.00",
-    "240,000",
-    "100",
-    "12.50",
-    "5.00",
-    "52",
-    "10",
-    "21",
-    "0.65",
-    "0.26",
-    "10.0"
+    "2028",
+    "110",
+    "1,000",
+    "72",
+    "72.0",
+    "450",
+    "250",
+    "1.00",
+    "0.45",
+    "0.25",
+    "34",
+    "35",
+    "36",
+    "38"
   ],
   "field_terms": [
-    "DWDM",
-    "OTDR",
-    "FEC",
-    "SLA",
-    "NOC",
-    "transponder",
-    "microbend",
-    "HGF-SLA-2027"
+    "TEU",
+    "EDI",
+    "RTG",
+    "PRIORITY_LANE",
+    "RAIL_CUTOFF_MISS",
+    "EXTENDED_STORAGE",
+    "EXPRESS_REEFER",
+    "HEAVY_BULK",
+    "BIF-OPS-2027",
+    "drayage",
+    "demurrage"
   ],
   "files": {
-    "HGF_SLA_2027_Charter.pdf": {
-      "covers": "2027 Optical Backbone SLA Reliability Charter HGF-SLA-2027 defining seven-ring scope, archive conformance, statutory reliability-cost weights, reinforcement threshold, and submission deliverables",
+    "BIF_OPS_2027_Charter.pdf": {
+      "covers": "2027 Terminal Modernization Sequencing Standard BIF-OPS-2027 defining seven-terminal scope, archive conformance, statutory exposure weights, national engineering crew-week Wave-1 cap, and reporting deliverables",
       "pulled": "2026-12-16",
-      "source": "Generated deterministically by the Swiss regional optical-fiber backbone operations and reliability process simulator for Helvetia Glasfaser AG (no external or public datasets).",
-      "license": "proprietary, internal optical backbone reliability and capital reinforcement simulation"
+      "source": "Generated deterministically by the Canadian regional rail-port intermodal terminal operations simulator for Boreal Intermodal Freight Corp. (no external or public datasets).",
+      "license": "proprietary, internal intermodal terminal operations and capital rollout simulation"
     },
-    "network_ops_review_minutes_dec2026.docx": {
-      "covers": "December 2026 Monthly National Backbone Operations Review minutes covering winter patrols, bridge conduit relocation, APPROVED_2027 schedule ratification, and year-end archive freeze",
+    "terminal_ops_review_minutes_dec2026.docx": {
+      "covers": "December 2026 Monthly National Terminal Operations Review minutes covering winter crane de-icing, Montreal chassis staging, APPROVED_2027 schedule ratification, and year-end archive freeze",
       "pulled": "2026-12-15",
-      "source": "Generated deterministically by the Swiss regional optical-fiber backbone operations and reliability process simulator for Helvetia Glasfaser AG (no external or public datasets).",
-      "license": "proprietary, internal optical backbone reliability and capital reinforcement simulation"
+      "source": "Generated deterministically by the Canadian regional rail-port intermodal terminal operations simulator for Boreal Intermodal Freight Corp. (no external or public datasets).",
+      "license": "proprietary, internal intermodal terminal operations and capital rollout simulation"
     },
-    "ring_code_crosswalk.csv": {
-      "covers": "Master crosswalk mapping legacy Q1 2024 Swiss cantonal ERP ring identifiers to canonical regional optical backbone ring codes and NOC depot hubs",
-      "pulled": "2026-10-16",
-      "source": "Generated deterministically by the Swiss regional optical-fiber backbone operations and reliability process simulator for Helvetia Glasfaser AG (no external or public datasets).",
-      "license": "proprietary, internal optical backbone reliability and capital reinforcement simulation"
+    "terminal_code_crosswalk.csv": {
+      "covers": "Master terminal crosswalk mapping legacy Q1 2024 Canadian regional yard codes to canonical terminal codes, provinces, freight corridors, and rail partners",
+      "pulled": "2026-10-19",
+      "source": "Generated deterministically by the Canadian regional rail-port intermodal terminal operations simulator for Boreal Intermodal Freight Corp. (no external or public datasets).",
+      "license": "proprietary, internal intermodal terminal operations and capital rollout simulation"
     },
-    "backbone_schedule_2027.xlsx": {
-      "covers": "2027 backbone operating schedule workbook holding APPROVED_2027 and superseded DRAFT_2026 ring targets, route lengths, and statutory unit cost factors",
+    "terminal_operating_plan_2027.xlsx": {
+      "covers": "2027 terminal operating plan workbook holding Board-ratified APPROVED_2027 and superseded DRAFT_2026 crew-week allocations, rail-window compression schedules, shipper-class mixes, and three-window gate surcharge tables",
       "pulled": "2026-12-11",
-      "source": "Generated deterministically by the Swiss regional optical-fiber backbone operations and reliability process simulator for Helvetia Glasfaser AG (no external or public datasets).",
-      "license": "proprietary, internal optical backbone reliability and capital reinforcement simulation"
+      "source": "Generated deterministically by the Canadian regional rail-port intermodal terminal operations simulator for Boreal Intermodal Freight Corp. (no external or public datasets).",
+      "license": "proprietary, internal intermodal terminal operations and capital rollout simulation"
     },
-    "ring_traffic_and_sla_penalties_2024_2026.csv": {
-      "covers": "2024 to 2026 eight-hour shift SLA-breach protection-switching outage log, protection capacity allocation in Tbps, traffic load, and Alpine weather index across all seven rings",
-      "pulled": "2027-01-06",
-      "source": "Generated deterministically by the Swiss regional optical-fiber backbone operations and reliability process simulator for Helvetia Glasfaser AG (no external or public datasets).",
-      "license": "proprietary, internal optical backbone reliability and capital reinforcement simulation"
-    },
-    "noc_transponder_availability_2024_2026.csv": {
-      "covers": "2024 to 2026 daily regional NOC depot planned optical capacity in Tbps, scheduled rack readiness percentage, and firmware cycle roster",
-      "pulled": "2027-01-05",
-      "source": "Generated deterministically by the Swiss regional optical-fiber backbone operations and reliability process simulator for Helvetia Glasfaser AG (no external or public datasets).",
-      "license": "proprietary, internal optical backbone reliability and capital reinforcement simulation"
-    },
-    "amplifier_thermal_load_and_ber_2024_2026.csv": {
-      "covers": "2024 to 2026 daily DWDM optical-amplifier drive power, weekly-equivalent FEC-degradation event rate per 100 route-km, vault thermal anomaly, and optical spectrum utilization across all seven rings",
-      "pulled": "2027-01-07",
-      "source": "Generated deterministically by the Swiss regional optical-fiber backbone operations and reliability process simulator for Helvetia Glasfaser AG (no external or public datasets).",
-      "license": "proprietary, internal optical backbone reliability and capital reinforcement simulation"
-    },
-    "access_node_otdr_checks_2024_2026.csv": {
-      "covers": "2024 to 2026 individual field OTDR fiber-splice check log across regional access nodes and Swiss municipal feeder districts",
+    "import_container_dwell_2024_2026.csv": {
+      "covers": "2024 to 2026 import container dwell spell export recording discharge and exit timestamps, dwell hours, final handling lane, exit disposition, penalty charges, customs risk score, and vessel delay across all seven terminals",
       "pulled": "2027-01-09",
-      "source": "Generated deterministically by the Swiss regional optical-fiber backbone operations and reliability process simulator for Helvetia Glasfaser AG (no external or public datasets).",
-      "license": "proprietary, internal optical backbone reliability and capital reinforcement simulation"
+      "source": "Generated deterministically by the Canadian regional rail-port intermodal terminal operations simulator for Boreal Intermodal Freight Corp. (no external or public datasets).",
+      "license": "proprietary, internal intermodal terminal operations and capital rollout simulation"
     },
-    "node_emergency_repairs_2024_2026.csv": {
-      "covers": "2024 to 2026 annual access-node emergency fiber-splice repair expenditure ledger with distribution node age and cabinet class",
+    "priority_lane_activations_2024_2026.csv": {
+      "covers": "2024 to 2026 terminal operating system log of PRIORITY_LANE activation timestamps, elapsed hours since discharge, and dispatch channel by container spell",
+      "pulled": "2027-01-08",
+      "source": "Generated deterministically by the Canadian regional rail-port intermodal terminal operations simulator for Boreal Intermodal Freight Corp. (no external or public datasets).",
+      "license": "proprietary, internal intermodal terminal operations and capital rollout simulation"
+    },
+    "yard_turnaround_events_2024_2026.csv": {
+      "covers": "2024 to 2026 yard crane turnaround event log recording agreement reference, shipper class, ambient temperature, yard utilization, and rehandle-overrun hours per 1,000 lifts across all seven terminals",
       "pulled": "2027-01-11",
-      "source": "Generated deterministically by the Swiss regional optical-fiber backbone operations and reliability process simulator for Helvetia Glasfaser AG (no external or public datasets).",
-      "license": "proprietary, internal optical backbone reliability and capital reinforcement simulation"
+      "source": "Generated deterministically by the Canadian regional rail-port intermodal terminal operations simulator for Boreal Intermodal Freight Corp. (no external or public datasets).",
+      "license": "proprietary, internal intermodal terminal operations and capital rollout simulation"
     },
-    "alpine_transit_power_tariffs_2024_2026.csv": {
-      "covers": "2024 to 2026 monthly cantonal electricity utility peak, off-peak, and grid surcharge tariff schedules for repeater huts",
-      "pulled": "2027-01-03",
-      "source": "Generated deterministically by the Swiss regional optical-fiber backbone operations and reliability process simulator for Helvetia Glasfaser AG (no external or public datasets).",
-      "license": "proprietary, internal optical backbone reliability and capital reinforcement simulation"
+    "shipper_service_agreements_2024_2026.csv": {
+      "covers": "2024 to 2026 annual shipper service agreement register recording contract year, shipper cargo class, rail-window compression percentage, and contract tier by terminal",
+      "pulled": "2027-01-06",
+      "source": "Generated deterministically by the Canadian regional rail-port intermodal terminal operations simulator for Boreal Intermodal Freight Corp. (no external or public datasets).",
+      "license": "proprietary, internal intermodal terminal operations and capital rollout simulation"
     },
-    "cantonal_duct_lease_index_2024_2026.csv": {
-      "covers": "2024 to 2026 quarterly Swiss cantonal municipal fiber duct lease rates and right-of-way cost indices",
+    "terminal_gate_volumes_2024_2026.csv": {
+      "covers": "2024 to 2026 daily terminal gate appointment volume export across PEAK_DAY, EVENING, and OVERNIGHT windows with regional rail freight index and statutory holiday flag",
+      "pulled": "2027-01-12",
+      "source": "Generated deterministically by the Canadian regional rail-port intermodal terminal operations simulator for Boreal Intermodal Freight Corp. (no external or public datasets).",
+      "license": "proprietary, internal intermodal terminal operations and capital rollout simulation"
+    },
+    "gate_surcharge_tariffs_2024_2026.csv": {
+      "covers": "2024 to 2026 effective-dated three-window drayage gate appointment surcharge tariff schedules and notice references by terminal",
+      "pulled": "2027-01-07",
+      "source": "Generated deterministically by the Canadian regional rail-port intermodal terminal operations simulator for Boreal Intermodal Freight Corp. (no external or public datasets).",
+      "license": "proprietary, internal intermodal terminal operations and capital rollout simulation"
+    },
+    "cn_cpkc_locomotive_diesel_index_2024_2026.csv": {
+      "covers": "2024 to 2026 monthly Canadian regional rack diesel prices and Class I rail fuel surcharge indices by province",
       "pulled": "2027-01-04",
-      "source": "Generated deterministically by the Swiss regional optical-fiber backbone operations and reliability process simulator for Helvetia Glasfaser AG (no external or public datasets).",
-      "license": "proprietary, internal optical backbone reliability and capital reinforcement simulation"
+      "source": "Generated deterministically by the Canadian regional rail-port intermodal terminal operations simulator for Boreal Intermodal Freight Corp. (no external or public datasets).",
+      "license": "proprietary, internal intermodal terminal operations and capital rollout simulation"
     },
-    "spare_optics_warehouse_freight_2024_2026.xlsx": {
-      "covers": "2024 to 2026 historical Swiss rail and courier spare optical line-card freight tariff schedule workbook",
-      "pulled": "2026-12-21",
-      "source": "Generated deterministically by the Swiss regional optical-fiber backbone operations and reliability process simulator for Helvetia Glasfaser AG (no external or public datasets).",
-      "license": "proprietary, internal optical backbone reliability and capital reinforcement simulation"
+    "provincial_drayage_bridge_tolls_2024_2026.csv": {
+      "covers": "2024 to 2026 quarterly provincial five-axle drayage bridge and freight corridor peak and off-peak toll schedules",
+      "pulled": "2027-01-05",
+      "source": "Generated deterministically by the Canadian regional rail-port intermodal terminal operations simulator for Boreal Intermodal Freight Corp. (no external or public datasets).",
+      "license": "proprietary, internal intermodal terminal operations and capital rollout simulation"
+    },
+    "terminal_winter_snow_removal_ledger_2024_2026.xlsx": {
+      "covers": "2024 to 2026 seasonal winter yard snow-clearing contractor event counts, plow hours, and invoice totals workbook",
+      "pulled": "2027-01-03",
+      "source": "Generated deterministically by the Canadian regional rail-port intermodal terminal operations simulator for Boreal Intermodal Freight Corp. (no external or public datasets).",
+      "license": "proprietary, internal intermodal terminal operations and capital rollout simulation"
     }
   }
 }

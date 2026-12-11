@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
-"""task6/generator/docs.py (Architecture 12): Governing narrative documents for
-Helvetia Glasfaser AG (HGF):
-  1. HGF_SLA_2027_Charter.pdf (Edition 3.4, issued 16 December 2026 after 11 Dec Board ratification)
-  2. network_ops_review_minutes_dec2026.docx (Meeting 14 Dec, issued 15 Dec; genuine Swiss telecom
-     operations review with routine winter/SBB/ticketing agenda, zero distractor callout, zero
-     repetition of Charter ETL checklist, zero telegraphing of modeling complications)
+"""task6/generator/docs.py (Architecture 13): Governing narrative documents for
+Boreal Intermodal Freight Corp. (BIF):
+  1. BIF_OPS_2027_Charter.pdf (Edition 2.6, issued 16 December 2026 after 10 Dec ratification)
+  2. terminal_ops_review_minutes_dec2026.docx (Meeting 14 Dec, issued 15 Dec; authentic Canadian
+     intermodal operations review with winter crane de-icing, Montreal chassis staging, APPROVED_2027
+     ratification, and year-end archive freeze; zero distractor callouts, zero method hints)
 
-Zero statistical method hints, zero link to noc_transponder_availability_2024_2026.csv, zero em dashes.
+Zero statistical method hints, zero em dashes, containers scrubbed via officepdf.py and postprocess.py.
 """
-import datetime as dt
 import os
 import sys
 
@@ -28,89 +27,90 @@ WRITERS = os.path.join(
 if WRITERS not in sys.path:
     sys.path.insert(0, WRITERS)
 
-import officepdf as O  # noqa: E402
-import world as WD     # noqa: E402
+import officepdf as O     # noqa: E402
+import postprocess as PP  # noqa: E402
+import world as WD        # noqa: E402
 
 F = WD.FILES
 ORG = WD.ORG
 PEOPLE = WD.PEOPLE
 
-# Exact literal pins verified by checks.py and verify.py
+# Exact literal WHAT pins verified by checks.py and verify.py (zero HOW / method hints)
 LITERAL = {
     "scope": (
-        "This charter governs the 2027 backbone reinforcement designation across Helvetia Glasfaser "
-        "AG's seven Swiss regional optical backbone rings: GEN-01 Geneve, LAU-02 Lausanne, BRN-03 "
-        "Bern, BAS-04 Basel, ZUR-05 Zurich, LUG-06 Lugano, and STG-07 St. Gallen."
+        "This standard governs the 2027 Wave-1 modernization sequence across Boreal Intermodal "
+        "Freight Corp.'s seven Canadian regional rail-port intermodal terminals: VAN-01 Vancouver, "
+        "PRU-02 Prince Rupert, CGY-03 Calgary, WPG-04 Winnipeg, TOR-05 Toronto-Vaughan, MTL-06 "
+        "Montreal, and HAL-07 Halifax."
     ),
     "hygiene": (
-        "Legacy Q1 2024 Swiss cantonal ERP ring identifiers map to canonical ring codes through "
-        "ring_code_crosswalk.csv. Exact duplicate ingestion records in shift SLA logs, daily "
-        "optical-amplifier logs, or field OTDR check exports are removed once on primary record "
-        "keys (shift_record_id, amp_day_id, and otdr_check_id). All 2027 operational targets use "
-        "the Board-ratified APPROVED_2027 worksheet in backbone_schedule_2027.xlsx and exclude the "
-        "superseded DRAFT_2026 working sheet."
+        "Legacy Q1 2024 Canadian regional yard identifiers map to canonical terminal codes through "
+        "terminal_code_crosswalk.csv. Exact duplicate ingestion records in import container dwell "
+        "logs, yard crane turnaround logs, or daily gate volume exports are removed once on primary "
+        "record keys (spell_id, turnaround_id, and gate_obs_id). All 2027 modernization inputs use "
+        "the Board-ratified APPROVED_2027 worksheet in terminal_operating_plan_2027.xlsx and "
+        "exclude the superseded DRAFT_2026 working tab."
     ),
     "formula": (
-        "Each regional ring's projected 2027 annual reliability cost per 100 route-km (CHF "
-        "thousands per 100 route-km per year) is the additive sum of three statutory cost streams: "
-        "(a) CHF 12.50 per SLA-breach outage minute multiplied by 52 operating weeks per year, "
-        "equal to 0.65 times expected 2027 weekly SLA-breach protection-switching outage minutes "
-        "per 100 route-km; (b) CHF 5.00 per optical-link FEC-degradation event multiplied by 52 "
-        "operating weeks per year, equal to 0.26 times expected 2027 steady-state weekly DWDM "
-        "optical-link error events per 100 route-km; and (c) the statutory access-node density of "
-        "10 distribution nodes per 100 route-km multiplied by expected 2027 annual emergency "
-        "splice-closure repair cost per distribution node in CHF thousands, equal to 10.0 times "
-        "the per-node annual repair cost."
+        "Each terminal's projected 2027 annual operational exposure per 1,000 container lifts "
+        "(CAD thousands per 1,000 lifts) is the additive sum of three statutory exposure streams: "
+        "(a) 1.00 times expected 2027 Day-0 PRIORITY_LANE residual demurrage and rail-cutoff "
+        "penalty per 1,000 containers (CAD thousands per 1,000 lifts); (b) CAD 450 per yard crane "
+        "rehandle-overrun hour, equal to 0.45 times expected 2027 yard crane rehandle-overrun "
+        "hours per 1,000 lifts; and (c) CAD 250 net contribution margin loss per diverted TEU, "
+        "equal to 0.25 times expected 2027 diverted gate TEUs per 1,000 baseline lifts."
     ),
-    "threshold": (
-        "Each ring is designated independently on an unrounded annual reliability cost basis "
-        "against the statutory threshold of CHF 240.0k (CHF 240,000) per 100 route-km per year: "
-        "rings at CHF 240.0k or higher are designated Mandatory Backbone Reinforcement, and rings "
-        "strictly below CHF 240.0k are retained on Routine Maintenance."
+    "cap_rule": (
+        "Terminals are sequenced into 2027 Wave 1 in strictly descending order of unrounded "
+        "projected 2027 annual operational exposure per 1,000 lifts until adding the next terminal "
+        "would exceed the national engineering capacity cap of 110 crew-weeks in 2027, using each "
+        "terminal's crew-week allocation in APPROVED_2027. Terminals not placed in Wave 1 are "
+        "scheduled for 2028 Wave 2."
     ),
     "step1": (
-        "Expected 2027 weekly SLA-breach protection-switching outage minutes per 100 route-km "
-        "measures expected weekly outage minutes across 21 eight-hour operating shifts per week "
-        "once Helvetia Glasfaser AG transitions on 1 January 2027 from real-time dynamic NOC "
-        "protection-capacity dispatching to fixed pre-assigned 2027 protection capacity allocations "
-        "(Tbps) set per ring in APPROVED_2027, evaluated under each ring's 2024 to 2026 traffic "
-        "load, Alpine weather, shift, and seasonal baseline."
+        "Expected 2027 Day-0 PRIORITY_LANE residual demurrage and rail-cutoff penalty per 1,000 "
+        "containers (CAD thousands per 1,000 lifts) measures expected container penalty over the "
+        "72-hour dwell horizon (combining RAIL_CUTOFF_MISS and EXTENDED_STORAGE charges, with "
+        "EXPRESS_CLEAR at CAD 0) once Boreal Intermodal transitions on 1 January 2027 to enrolling "
+        "all eligible import containers into PRIORITY_LANE continuously from discharge at gate-in "
+        "(hour 0), evaluated over each terminal's 2024 to 2026 customs risk, vessel delay, reefer, "
+        "and winter arrival baseline."
     ),
     "step2": (
-        "Expected 2027 steady-state weekly DWDM optical-link FEC-degradation events per 100 "
-        "route-km measures expected long-run steady-state weekly error events per 100 route-km "
-        "under continuous operation at each ring's approved 2027 sustained optical-amplifier drive "
-        "power level (dBm) in APPROVED_2027, evaluated under each ring's 2024 to 2026 vault "
-        "thermal and DWDM spectrum utilization baseline."
+        "Expected 2027 yard crane rehandle-overrun hours per 1,000 lifts measures expected crane "
+        "rehandle-overrun hours per 1,000 container lifts under each terminal's approved 2027 "
+        "rail-window compression percentage and approved 2027 shipper-class mix (EXPRESS_REEFER, "
+        "STANDARD_DOMESTIC, and HEAVY_BULK) in APPROVED_2027, evaluated across each terminal's "
+        "2024 to 2026 ambient temperature and yard utilization baseline."
     ),
     "step3": (
-        "Expected 2027 annual access-node emergency splice-closure repair cost per distribution "
-        "node (CHF thousands per node-year) measures expected annual emergency field repair "
-        "expenditure per distribution node at each ring's approved 2027 target node-level "
-        "microbend alert rate in APPROVED_2027 (where field OTDR splice inspections classify each "
-        "closure check as MICROBEND_ALERT or OK), evaluated across each ring's 2024 to 2026 "
-        "distribution-node age and cabinet-class profile."
+        "Expected 2027 diverted gate TEUs per 1,000 baseline lifts measures expected total daily "
+        "gate TEU volume reduction per 1,000 baseline TEUs across PEAK_DAY, EVENING, and OVERNIGHT "
+        "appointment windows when Boreal Intermodal moves simultaneously from each terminal's "
+        "baseline three-window gate surcharge schedule to its approved 2027 three-window surcharge "
+        "schedule in APPROVED_2027, evaluated at each terminal's 2024 to 2026 rail freight index, "
+        "statutory holiday, and seasonal baseline."
     ),
     "verification": (
-        "Estimates supporting 2027 backbone reinforcement designations shall be grounded in the "
-        "2024 to 2026 operating archives, corroborated by chronological 2026 historical "
-        "verification checks scored on observable 2026 operating records, and reported alongside "
-        "ring-level sensitivity across reasonable modeling alternatives."
+        "Estimates supporting the 2027 Wave-1 modernization sequence shall be grounded in the "
+        "2024 to 2026 terminal operating records, corroborated against observable 2026 actual "
+        "operating slices trained on 2024 to 2025 history, and accompanied by terminal-level "
+        "sensitivity across reasonable modeling alternatives."
     ),
 }
 
 
 def _styles():
     ss = getSampleStyleSheet()
-    body = ParagraphStyle("body", parent=ss["Normal"], fontName="Helvetica", fontSize=9.3, leading=12.8, spaceAfter=5)
-    h1 = ParagraphStyle("h1", parent=ss["Heading1"], fontName="Helvetica-Bold", fontSize=13.0, leading=16.2, spaceAfter=4)
+    body = ParagraphStyle("body", parent=ss["Normal"], fontName="Helvetica", fontSize=9.2, leading=12.6, spaceAfter=5)
+    h1 = ParagraphStyle("h1", parent=ss["Heading1"], fontName="Helvetica-Bold", fontSize=12.8, leading=16.0, spaceAfter=4)
     h2 = ParagraphStyle(
-        "h2", parent=ss["Heading2"], fontName="Helvetica-Bold", fontSize=10.2, leading=13.2,
+        "h2", parent=ss["Heading2"], fontName="Helvetica-Bold", fontSize=10.1, leading=13.0,
         spaceBefore=8, spaceAfter=3, keepWithNext=1,
     )
-    meta = ParagraphStyle("meta", parent=ss["Normal"], fontName="Helvetica", fontSize=8.5, leading=11.2, spaceAfter=3)
-    cell = ParagraphStyle("cell", fontName="Helvetica", fontSize=8.5, leading=10.6)
-    hdr = ParagraphStyle("hdr", fontName="Helvetica-Bold", fontSize=8.5, leading=10.6)
+    meta = ParagraphStyle("meta", parent=ss["Normal"], fontName="Helvetica", fontSize=8.4, leading=11.0, spaceAfter=3)
+    cell = ParagraphStyle("cell", fontName="Helvetica", fontSize=8.4, leading=10.5)
+    hdr = ParagraphStyle("hdr", fontName="Helvetica-Bold", fontSize=8.4, leading=10.5)
     return body, h1, h2, meta, cell, hdr
 
 
@@ -118,8 +118,8 @@ def _grid(rows, widths, cell, hdr):
     styled = [[Paragraph(str(c), hdr if i == 0 else cell) for c in r] for i, r in enumerate(rows)]
     t = Table(styled, colWidths=[w * 2.83 for w in widths], repeatRows=1)
     t.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#EBF1F5")),
-        ("GRID", (0, 0), (-1, -1), 0.35, colors.HexColor("#7A8C9E")),
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#E8EFF4")),
+        ("GRID", (0, 0), (-1, -1), 0.35, colors.HexColor("#73879B")),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("TOPPADDING", (0, 0), (-1, -1), 3),
         ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
@@ -132,158 +132,176 @@ def _grid(rows, widths, cell, hdr):
 def write_charter_pdf(target_dir):
     body, h1, h2, meta, cell, hdr = _styles()
     story = [
-        Paragraph("HELVETIA GLASFASER AG", meta),
-        Paragraph("2027 Optical Backbone SLA Reliability Charter (HGF-SLA-2027)", h1),
-        Paragraph("Swiss Regional Optical Backbone Annual Reliability Cost and Reinforcement Standard", meta),
+        Paragraph("BOREAL INTERMODAL FREIGHT CORP.", meta),
+        Paragraph("2027 Terminal Modernization Sequencing Standard (BIF-OPS-2027)", h1),
+        Paragraph("Canadian Regional Rail-Port Intermodal Operational Exposure and Wave-1 Capacity Standard", meta),
         Paragraph(
-            f"Charter Owner: {PEOPLE['ops_dir']}, Director of National Backbone Operations  |  "
-            "Effective Date: 1 January 2027  |  Issue Date: 16 December 2026  |  Edition: 3.4",
+            f"Standard Owner: {PEOPLE['ops_dir']}, VP National Terminal Operations  |  "
+            "Effective Date: 1 January 2027  |  Issue Date: 16 December 2026  |  Edition: 2.6",
             meta,
         ),
         Spacer(1, 6),
-        Paragraph("1. Scope, Archive Conformance, and Reinforcement Rule", h2),
-        Paragraph("1.1 Regional Ring Scope. " + LITERAL["scope"], body),
+        Paragraph("1. Scope, Archive Conformance, and Wave-1 Capacity Rule", h2),
+        Paragraph("1.1 Regional Terminal Scope. " + LITERAL["scope"], body),
         Paragraph("1.2 Archive Conformance. " + LITERAL["hygiene"], body),
-        Paragraph("1.3 Statutory Reliability Cost and Designation Threshold. " + LITERAL["formula"], body),
-        Paragraph(LITERAL["threshold"], body),
+        Paragraph("1.3 Statutory Exposure Formula and Wave-1 Cap. " + LITERAL["formula"], body),
+        Paragraph(LITERAL["cap_rule"], body),
         Spacer(1, 4),
         _grid(
             [
-                ["2027 Ring Designation", "Unrounded Annual Cost (CHF k / 100 route-km)", "Operational Disposition"],
-                ["Mandatory Backbone Reinforcement", "CHF 240.0k or higher (CHF 240,000+)", "Capital reinforcement program in 2027"],
-                ["Routine Maintenance", "Strictly below CHF 240.0k (< CHF 240,000)", "Standard operating maintenance budget"],
+                ["Modernization Wave", "Sequencing Criterion (Unrounded Exposure E_g)", "2027 Engineering Allocation"],
+                ["Wave 1 (2027)", "Highest-exposure terminals in descending order within 110 crew-weeks", "Up to 110 crew-weeks total"],
+                ["Wave 2 (2028)", "Remaining regional terminals beyond the 2027 110 crew-week cap", "Deferred to 2028 capital cycle"],
             ],
-            [52, 66, 54],
+            [42, 76, 54],
             cell,
             hdr,
         ),
         Spacer(1, 6),
         _grid(
             [
-                ["Reliability Cost Stream", "Statutory Unit Tariff and Scaling Basis", "Annual Weight (CHF k / 100 km)"],
-                ["Protection-Switching SLA Outages", "CHF 12.50 / outage min x 52 weeks / yr (21 shifts/wk)", "0.65 x weekly outage min / 100 km"],
-                ["DWDM Optical-Link FEC Degradation", "CHF 5.00 / error event x 52 weeks / yr", "0.26 x weekly error events / 100 km"],
-                ["Access-Node Emergency Splice Repairs", "10 statutory distribution nodes / 100 route-km", "10.0 x annual CHF k / node"],
+                ["Operational Exposure Stream", "Statutory Unit Rate and Scaling Basis", "Weight (CAD k / 1,000 lifts)"],
+                ["Day-0 PRIORITY_LANE Residual Penalty", "Direct penalty charge per 1,000 containers (72h dwell horizon)", "1.00 x CAD k / 1,000 lifts"],
+                ["Yard Crane Rehandle Overruns", "CAD 450 per overrun crane-hour per 1,000 lifts", "0.45 x overrun hours / 1,000 lifts"],
+                ["Gate Appointment Volume Diversion", "CAD 250 net contribution margin loss per diverted TEU", "0.25 x diverted TEUs / 1,000 lifts"],
             ],
-            [52, 74, 46],
+            [56, 68, 48],
             cell,
             hdr,
         ),
         Spacer(1, 6),
-        Paragraph("2. Reliability Stream Evaluation Definitions", h2),
-        Paragraph("2.1 Weekly SLA-Breach Protection-Switching Outage Minutes. " + LITERAL["step1"], body),
-        Paragraph("2.2 Steady-State Weekly DWDM Optical-Link Error Events. " + LITERAL["step2"], body),
-        Paragraph("2.3 Annual Access-Node Emergency Splice-Closure Repair Cost. " + LITERAL["step3"], body),
+        Paragraph("2. Operational Exposure Stream Definitions", h2),
+        Paragraph("2.1 Day-0 PRIORITY_LANE Residual Demurrage and Rail-Cutoff Penalty. " + LITERAL["step1"], body),
+        Paragraph("2.2 Yard Crane Rehandle-Overrun Hours. " + LITERAL["step2"], body),
+        Paragraph("2.3 Diverted Gate TEU Volume. " + LITERAL["step3"], body),
         Spacer(1, 4),
         Paragraph("3. Verification and Reporting Deliverables", h2),
-        Paragraph("3.1 Chronological Verification. " + LITERAL["verification"], body),
+        Paragraph("3.1 Chronological 2026 Checks. " + LITERAL["verification"], body),
         Paragraph(
-            "3.2 Submission Package. Each regional reinforcement review filing shall provide: "
-            "(i) a structured JSON summary file containing all seven rings' expected 2027 weekly "
-            "SLA outage minutes per 100 route-km, steady-state weekly optical-link error events "
-            "per 100 route-km, annual emergency splice repair cost per distribution node, statutory "
-            "component costs, composite annual reliability cost per 100 route-km, and 2027 "
-            "reinforcement designation; and (ii) an accompanying Excel workbook holding the full "
-            "ring breakdown, supporting 2024 to 2026 diagnostics, chronological 2026 verification "
-            "checks, and modeling sensitivity.",
+            "3.2 Submission Package. Each national sequencing review filing shall provide: "
+            "(i) a structured JSON summary file holding the 2027 Wave-1 modernization sequence, "
+            "crew-week utilization against the 110 crew-week cap, and all seven terminals' expected "
+            "2027 Day-0 priority-lane penalty, crane rehandle-overrun hours, diverted gate TEUs, "
+            "statutory component exposures, unrounded composite exposure, and wave assignment; and "
+            "(ii) an accompanying Excel workbook documenting the fitted terminal models, 2024 to 2026 "
+            "archive reconciliation, chronological 2026 checks, and sensitivity across reasonable "
+            "modeling alternatives.",
             body,
         ),
     ]
-    _, author, stamp = WD.PDF_STAMP
+    _, author, created, modified = WD.PDF_STAMP
     out_path = os.path.join(target_dir, F["charter_pdf"])
     O.build(
         out_path,
         story,
-        title="HGF-SLA-2027 Optical Backbone SLA Reliability Charter",
+        title="BIF-OPS-2027 Terminal Modernization Sequencing Standard",
         author=author,
-        subject="2027 Swiss Regional Optical Backbone Reinforcement Designation Standard",
-        footer="HGF-SLA-2027 | Helvetia Glasfaser AG",
-        created=stamp,
-        modified=stamp + dt.timedelta(hours=2, minutes=32),
+        subject="2027 Canadian Rail-Port Intermodal Wave-1 Modernization Sequencing Standard",
+        footer="BIF-OPS-2027 | Boreal Intermodal Freight Corp.",
+        created=created,
+        modified=modified,
     )
+    return out_path
 
 
 def write_minutes_docx(target_dir):
     doc = Document()
     for sec in doc.sections:
-        sec.top_margin = Mm(22)
-        sec.bottom_margin = Mm(22)
+        sec.top_margin = Mm(20)
+        sec.bottom_margin = Mm(20)
         sec.left_margin = Mm(22)
         sec.right_margin = Mm(22)
 
+    style = doc.styles["Normal"]
+    style.font.name = "Calibri"
+    style.font.size = Pt(10.5)
+
     p = doc.add_paragraph()
-    r = p.add_run("HELVETIA GLASFASER AG - MONTHLY NATIONAL BACKBONE OPERATIONS REVIEW")
+    r = p.add_run("BOREAL INTERMODAL FREIGHT CORP.")
     r.bold = True
-    r.font.name = "Calibri"
-    r.font.size = Pt(11.5)
+    r.font.size = Pt(12)
 
-    meta_lines = [
-        "Meeting Date: 14 December 2026 (Minutes Circulated: 15 December 2026)",
-        "Location: Bern Network Operations Centre, Worblaufenstrasse, Switzerland",
-        f"Chair: {PEOPLE['ops_dir']}, Director of National Backbone Operations",
-        f"Present: {PEOPLE['noc_lead']} (NOC Switching Operations), {PEOPLE['dwdm_lead']} (Optical Line Systems), "
-        f"{PEOPLE['field_lead']} (Field Access Engineering), {PEOPLE['plan_lead']} (Capital Planning), "
-        f"{PEOPLE['gov_lead']} (Infrastructure Governance)",
-        "Distribution: Regional NOC Managers and Capital Planning Office",
-    ]
-    for line in meta_lines:
-        pm = doc.add_paragraph()
-        pm.paragraph_format.space_after = Pt(2)
-        rm = pm.add_run(line)
-        rm.font.name = "Calibri"
-        rm.font.size = Pt(10)
+    p = doc.add_paragraph()
+    r = p.add_run("Monthly National Terminal Operations Review Minutes (December 2026)")
+    r.bold = True
+    r.font.size = Pt(13)
 
-    body_paras = [
+    doc.add_paragraph(
+        f"Date of Meeting: 14 December 2026  |  Issue Date: 15 December 2026  |  Location: Toronto-Vaughan HQ & National Bridge\n"
+        f"Chair: {PEOPLE['ops_dir']} (VP National Terminal Operations)\n"
+        f"Attendees: {PEOPLE['rail_lead']} (Rail-Port Flow), {PEOPLE['yard_lead']} (Yard Crane Ops), "
+        f"{PEOPLE['gate_lead']} (Gate Commercial), {PEOPLE['plan_lead']} (Capital Planning), "
+        f"{PEOPLE['gov_lead']} (Operating Standards, Recorder), {PEOPLE['eng_lead']} (Terminal Systems)"
+    )
+
+    sections = [
         (
-            "1. Winter Ice-Load Patrols and Alpine Aerial Spans. Jose Grob reported that standby "
-            "de-icing crews are positioned for the Oberland and Ticino overhead feeder spurs ahead "
-            "of the late-December frost advisory. Two pole-mounted splice enclosures above Brig "
-            "passed visual seal tests on 9 December and require no winter deferral. Action: Jose "
-            "Grob to issue the Q1 2027 alpine vehicle roster by 18 December."
+            "1. Winter Crane De-Icing and Prairie Track-Switch Readiness",
+            f"{PEOPLE['yard_lead']} reported that glycol de-icing carts and RTG rail-switch heaters at "
+            "Calgary, Winnipeg, and Montreal passed December cold-soak testing ahead of holiday volumes. "
+            "No unplanned crane outages were logged across the western network in November."
         ),
         (
-            "2. SBB Railway-Bridge Conduit Relocation (Olten-Aarau Spur). Raffael Steffen confirmed "
-            "that Swiss Federal Railways approved the weekend night-cutover window in March 2027 "
-            "for the 1.4 km bridge-deck subduct bypass. Optical continuity testing on the temporary "
-            "dark-fiber bypass begins in late January 2027 with zero customer SLA impact expected."
+            "2. Port of Montreal Chassis Pool Staging and Atlantic Vessel Windows",
+            f"{PEOPLE['rail_lead']} reviewed late-autumn container discharge bunching at Halifax and "
+            "Montreal caused by North Atlantic storm delays. Temporary off-dock chassis staging leases "
+            "expire on 31 March 2027 and will be reviewed at the February operations committee."
         ),
         (
-            "3. Ratification of 2027 Backbone Operating Schedule and Cutover Readiness. Nikolaos "
-            "Gut noted that the Executive Board formally ratified APPROVED_2027 in "
-            "backbone_schedule_2027.xlsx on 11 December 2026, replacing the October DRAFT_2026 "
-            "working sheet. Sabri Seiler confirmed that NOC automation scripts are staged for the "
-            "1 January 2027 cutover from manual real-time protection-capacity reallocation to fixed "
-            "per-ring protection-capacity commitments across all seven rings. Revised Charter "
-            "Edition 3.4 will be issued on 16 December reflecting the ratified schedule."
+            "3. Ratification of 2027 Operating Plan and Gate-In Priority Enrollment Cutover",
+            f"{PEOPLE['plan_lead']} confirmed that the Executive Capital Committee formally ratified the "
+            "APPROVED_2027 terminal operating schedule on 10 December 2026, superseding the October "
+            "DRAFT_2026 working draft. Effective 1 January 2027, Boreal Intermodal transitions from "
+            "mid-stay priority upgrades to continuous Day-0 PRIORITY_LANE enrollment at container "
+            "discharge across all seven regional yards, implements the ratified 2027 shipper rail-window "
+            "compression schedules and cargo-mix allocations, and deploys the simultaneous 2027 "
+            "three-window gate appointment surcharge schedule. The 2027 national modernization "
+            "engineering team remains capped at 110 crew-weeks under Standard BIF-OPS-2027."
         ),
         (
-            "4. NOC Shift Handoff Ticketing Upgrade and Year-End Archive Freeze. Julian Blum "
-            "confirmed that the v4.2 shift-handoff ticketing schema enters shadow testing on "
-            "4 January 2027 and will not alter historical log schemas. Regional engineering teams "
-            "are completing the final weeks of the 2024 to 2026 operational archive ahead of the "
-            "31 December 2026 archive freeze, with January exports scheduled to close by mid-month "
-            "ahead of the Q1 reinforcement capital review."
+            "4. Year-End Terminal Operating System Archive Freeze",
+            f"{PEOPLE['eng_lead']} confirmed that all 2024 to 2026 terminal operating system extracts "
+            "will freeze at 23:59 UTC on 31 December 2026 for final Wave-1 sequencing analysis in early "
+            "January 2027. Legacy Q1 2024 regional yard codes remain mapped via the national master "
+            "crosswalk, and routine duplicate message retransmissions from the nightly EDI batch jobs "
+            "continue to carry identical primary record identifiers."
+        ),
+        (
+            "5. Action Items",
+            f"(a) {PEOPLE['gov_lead']} to issue Edition 2.6 of Standard BIF-OPS-2027 on 16 December 2026 "
+            f"reflecting the ratified 110 crew-week cap; (b) {PEOPLE['gate_lead']} to distribute the "
+            "approved 2027 gate appointment tariff notices to regional drayage carriers before 22 December "
+            f"2026; (c) {PEOPLE['eng_lead']} to deliver the frozen 2024 to 2026 operating extracts to "
+            "Capital Planning by 12 January 2027."
         ),
     ]
-    for para in body_paras:
-        pb = doc.add_paragraph()
-        pb.paragraph_format.space_before = Pt(5)
-        pb.paragraph_format.space_after = Pt(4)
-        rb = pb.add_run(para)
-        rb.font.name = "Calibri"
-        rb.font.size = Pt(10)
+    for title, text in sections:
+        hp = doc.add_paragraph()
+        hr = hp.add_run(title)
+        hr.bold = True
+        hr.font.size = Pt(11)
+        doc.add_paragraph(text)
 
     out_path = os.path.join(target_dir, F["minutes_docx"])
     doc.save(out_path)
-
-
-def write_all(target_dir):
-    write_charter_pdf(target_dir)
-    write_minutes_docx(target_dir)
+    _, creator, last_by, created, modified = WD.DOCX_STAMP
+    PP.normalize_docx(
+        out_path,
+        creator=creator,
+        last_by=last_by,
+        created=created,
+        modified=modified,
+        revision=3,
+        total_time=47,
+        seed=WD.SEED + 19,
+        title="Monthly National Terminal Operations Review Minutes - December 2026",
+        company=ORG,
+    )
+    return out_path
 
 
 if __name__ == "__main__":
-    out = os.path.join(os.path.dirname(HERE), "target")
-    os.makedirs(out, exist_ok=True)
-    write_all(out)
-    print("docs written to", out)
+    out_dir = os.path.join(os.path.dirname(HERE), "target")
+    os.makedirs(out_dir, exist_ok=True)
+    print("Wrote:", write_charter_pdf(out_dir))
+    print("Wrote:", write_minutes_docx(out_dir))

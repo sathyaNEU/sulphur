@@ -1,0 +1,813 @@
+{
+  "task": "task6",
+  "architecture": 13,
+  "rubric": "v6",
+  "v6_scores": {
+    "golden": 100.0,
+    "S1": 60.0,
+    "S2": 60.0,
+    "S3": 60.0,
+    "S1+S2": 35.0,
+    "S1+S3": 35.0,
+    "S2+S3": 35.0,
+    "reflex": 10.0,
+    "rigorous": 10.0,
+    "calibrated": 10.0,
+    "cutoff": 10.0,
+    "generous": 18.3,
+    "hedge": 10.0,
+    "frontier_comb_b": 10.0,
+    "frontier_comb_c": 10.0
+  },
+  "steps": {
+    "step1": {
+      "title": "2027 Day-0 PRIORITY_LANE residual demurrage and rail-cutoff penalty (CAD k/1k lifts)",
+      "hard": true,
+      "share": 25.0
+    },
+    "step2": {
+      "title": "2027 yard crane rehandle-overrun hours per 1,000 lifts under approved compression and mix",
+      "hard": true,
+      "share": 25.0
+    },
+    "step3": {
+      "title": "2027 diverted gate TEU volume per 1,000 baseline lifts under approved simultaneous surcharges",
+      "hard": true,
+      "share": 25.0
+    }
+  },
+  "results": [
+    {
+      "id": "R1",
+      "name": "Conformed 2024 to 2026 operational archives and APPROVED_2027 schedule",
+      "graded_as": "Step-by-Step only",
+      "figure": "r1_controls",
+      "depends": [],
+      "independent": "raw operational CSVs, terminal_code_crosswalk.csv, terminal_operating_plan_2027.xlsx",
+      "golden": {
+        "dwell_clean_rows": 42000,
+        "activations_rows": 12782,
+        "turnaround_clean_rows": 42000,
+        "agreements_rows": 4200,
+        "gate_clean_rows": 23016
+      },
+      "bands": {
+        "dwell_clean_rows": [
+          42000,
+          42000
+        ],
+        "activations_rows": [
+          12782,
+          12782
+        ],
+        "turnaround_clean_rows": [
+          42000,
+          42000
+        ],
+        "agreements_rows": [
+          4200,
+          4200
+        ],
+        "gate_clean_rows": [
+          23016,
+          23016
+        ]
+      },
+      "passes": {
+        "quick": {
+          "dwell_clean_rows": 42312,
+          "activations_rows": 12782,
+          "turnaround_clean_rows": 42286,
+          "agreements_rows": 4200,
+          "gate_clean_rows": 23210
+        },
+        "careful": {
+          "dwell_clean_rows": 42000,
+          "activations_rows": 12782,
+          "turnaround_clean_rows": 42000,
+          "agreements_rows": 4200,
+          "gate_clean_rows": 23016
+        },
+        "thorough": {
+          "dwell_clean_rows": 42000,
+          "activations_rows": 12782,
+          "turnaround_clean_rows": 42000,
+          "agreements_rows": 4200,
+          "gate_clean_rows": 23016
+        }
+      }
+    },
+    {
+      "id": "R2",
+      "name": "Step 1 expected 2027 Day-0 PRIORITY_LANE residual penalty (CAD k / 1,000 lifts)",
+      "graded_as": "Step 1 result",
+      "step": "step1",
+      "figure": "step1_graded",
+      "depends": [
+        "R1"
+      ],
+      "independent": "import_container_dwell_2024_2026.csv, priority_lane_activations_2024_2026.csv",
+      "golden": {
+        "VAN-01": 25.4,
+        "PRU-02": 126.47,
+        "MTL-06": 67.04
+      },
+      "bands": {
+        "VAN-01": [
+          21.85,
+          31.1
+        ],
+        "PRU-02": [
+          118.72,
+          134.72
+        ],
+        "MTL-06": [
+          65.02,
+          73.5
+        ]
+      },
+      "precedent": [
+        "L123",
+        "L115"
+      ],
+      "passes": {
+        "quick": {
+          "VAN-01": 143.8,
+          "PRU-02": 81.04,
+          "MTL-06": 116.17
+        },
+        "careful": {
+          "VAN-01": 125.0,
+          "PRU-02": 54.09,
+          "MTL-06": 108.17
+        },
+        "thorough": {
+          "VAN-01": 25.4,
+          "PRU-02": 126.47,
+          "MTL-06": 67.04
+        }
+      }
+    },
+    {
+      "id": "R3",
+      "name": "Step 2 expected 2027 yard crane rehandle-overrun hours per 1,000 lifts",
+      "graded_as": "Step 2 result",
+      "step": "step2",
+      "figure": "step2_graded",
+      "depends": [
+        "R1"
+      ],
+      "independent": "yard_turnaround_events_2024_2026.csv, shipper_service_agreements_2024_2026.csv, terminal_operating_plan_2027.xlsx",
+      "golden": {
+        "CGY-03": 123.45,
+        "TOR-05": 284.83,
+        "MTL-06": 159.67
+      },
+      "bands": {
+        "CGY-03": [
+          119.74,
+          127.16
+        ],
+        "TOR-05": [
+          276.28,
+          293.38
+        ],
+        "MTL-06": [
+          154.88,
+          164.47
+        ]
+      },
+      "precedent": [
+        "L127",
+        "L45"
+      ],
+      "passes": {
+        "quick": {
+          "CGY-03": 221.11,
+          "TOR-05": 153.73,
+          "MTL-06": 218.26
+        },
+        "careful": {
+          "CGY-03": 231.35,
+          "TOR-05": 143.04,
+          "MTL-06": 242.64
+        },
+        "thorough": {
+          "CGY-03": 123.45,
+          "TOR-05": 284.83,
+          "MTL-06": 159.67
+        }
+      }
+    },
+    {
+      "id": "R4",
+      "name": "Step 3 expected 2027 diverted gate TEU volume per 1,000 baseline lifts",
+      "graded_as": "Step 3 result",
+      "step": "step3",
+      "figure": "step3_graded",
+      "depends": [
+        "R1"
+      ],
+      "independent": "terminal_gate_volumes_2024_2026.csv, gate_surcharge_tariffs_2024_2026.csv, terminal_operating_plan_2027.xlsx",
+      "golden": {
+        "WPG-04": 132.42,
+        "HAL-07": 427.84,
+        "MTL-06": 171.85
+      },
+      "bands": {
+        "WPG-04": [
+          109.83,
+          139.31
+        ],
+        "HAL-07": [
+          415.0,
+          440.68
+        ],
+        "MTL-06": [
+          162.2,
+          177.01
+        ]
+      },
+      "precedent": [
+        "L118",
+        "L16"
+      ],
+      "passes": {
+        "quick": {
+          "WPG-04": 413.84,
+          "HAL-07": 214.79,
+          "MTL-06": 254.08
+        },
+        "careful": {
+          "WPG-04": 415.71,
+          "HAL-07": 215.5,
+          "MTL-06": 254.32
+        },
+        "thorough": {
+          "WPG-04": 132.42,
+          "HAL-07": 427.84,
+          "MTL-06": 171.85
+        }
+      }
+    },
+    {
+      "id": "R5",
+      "name": "Chronological 2024-2025 -> 2026 observable falsification suite (F1, F2, F3)",
+      "graded_as": "Step-by-Step only",
+      "figure": "r5_verification",
+      "depends": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "independent": "",
+      "golden": {
+        "f1_rmse": 6.31,
+        "f2_rmse": 4.76,
+        "f3_rmse": 6.69
+      },
+      "bands": {
+        "f1_rmse": [
+          0.0,
+          15.0
+        ],
+        "f2_rmse": [
+          0.0,
+          12.0
+        ],
+        "f3_rmse": [
+          0.0,
+          15.0
+        ]
+      },
+      "precedent": [
+        "L01",
+        "L02"
+      ],
+      "passes": {
+        "quick": {
+          "f1_rmse": 59.31,
+          "f2_rmse": 93.37,
+          "f3_rmse": 106.29
+        },
+        "careful": {
+          "f1_rmse": 54.94,
+          "f2_rmse": 92.99,
+          "f3_rmse": 104.77
+        },
+        "thorough": {
+          "f1_rmse": 6.31,
+          "f2_rmse": 4.76,
+          "f3_rmse": 6.69
+        }
+      }
+    },
+    {
+      "id": "R6",
+      "name": "Final 2027 Wave-1 modernization sequence under 110 crew-week capacity cap",
+      "graded_as": "Recommendation",
+      "figure": "call_answer_list",
+      "depends": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "independent": "",
+      "golden": [
+        "HAL-07",
+        "PRU-02",
+        "TOR-05"
+      ],
+      "precedent": [
+        "L11",
+        "L32"
+      ],
+      "passes": {
+        "quick": [
+          "CGY-03",
+          "MTL-06",
+          "WPG-04"
+        ],
+        "careful": [
+          "CGY-03",
+          "MTL-06",
+          "WPG-04"
+        ],
+        "thorough": [
+          "HAL-07",
+          "PRU-02",
+          "TOR-05"
+        ]
+      }
+    }
+  ],
+  "hints": [
+    {
+      "sentence": "Historical priority-lane activations occur mid-stay only on containers still in the yard, so static covariate-adjusted models conditioned on final lane suffer two-way immortal-time bias when projecting Day-0 enrollment.",
+      "rescues": [
+        "R2"
+      ]
+    },
+    {
+      "sentence": "Train-block crane rehandle overruns follow opposite-signed curved shipper-class responses to contract-year window compression stored in a separate agreement register whose historical terminal means sit tightly balanced near +3%.",
+      "rescues": [
+        "R3"
+      ]
+    },
+    {
+      "sentence": "Gate volume demand across daily windows carries terminal-specific cross-window substitution and dual-turn complementarity that single-window own-price elasticities miss under simultaneous asymmetric 2027 surcharge changes.",
+      "rescues": [
+        "R4"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "name": "golden",
+      "answer": [
+        "HAL-07",
+        "PRU-02",
+        "TOR-05"
+      ],
+      "golden": true
+    },
+    {
+      "name": "direct",
+      "answer": [
+        "CGY-03",
+        "MTL-06",
+        "WPG-04"
+      ]
+    },
+    {
+      "name": "rigorous",
+      "answer": [
+        "CGY-03",
+        "MTL-06",
+        "WPG-04"
+      ]
+    },
+    {
+      "name": "drop_S1",
+      "answer": [
+        "HAL-07",
+        "TOR-05",
+        "VAN-01"
+      ]
+    },
+    {
+      "name": "drop_S2",
+      "answer": [
+        "HAL-07",
+        "MTL-06",
+        "PRU-02"
+      ]
+    },
+    {
+      "name": "drop_S3",
+      "answer": [
+        "PRU-02",
+        "TOR-05",
+        "WPG-04"
+      ]
+    },
+    {
+      "name": "drop_S1_S2",
+      "answer": [
+        "CGY-03",
+        "HAL-07",
+        "MTL-06"
+      ]
+    },
+    {
+      "name": "drop_S1_S3",
+      "answer": [
+        "TOR-05",
+        "VAN-01",
+        "WPG-04"
+      ]
+    },
+    {
+      "name": "drop_S2_S3",
+      "answer": [
+        "MTL-06",
+        "PRU-02",
+        "WPG-04"
+      ]
+    },
+    {
+      "name": "ofs_S1",
+      "answer": [
+        "HAL-07",
+        "MTL-06",
+        "TOR-05"
+      ]
+    },
+    {
+      "name": "ofs_S2",
+      "answer": [
+        "HAL-07",
+        "MTL-06",
+        "PRU-02"
+      ]
+    },
+    {
+      "name": "ofs_S3",
+      "answer": [
+        "PRU-02",
+        "TOR-05",
+        "WPG-04"
+      ]
+    },
+    {
+      "name": "over_S1",
+      "answer": [
+        "HAL-07",
+        "MTL-06",
+        "TOR-05"
+      ]
+    },
+    {
+      "name": "over_S2",
+      "answer": [
+        "HAL-07",
+        "MTL-06",
+        "TOR-05"
+      ]
+    },
+    {
+      "name": "over_S3",
+      "answer": [
+        "PRU-02",
+        "TOR-05",
+        "WPG-04"
+      ]
+    },
+    {
+      "name": "calibrated",
+      "answer": [
+        "CGY-03",
+        "MTL-06",
+        "PRU-02"
+      ]
+    },
+    {
+      "name": "cutoff",
+      "answer": [
+        "MTL-06",
+        "VAN-01",
+        "WPG-04"
+      ]
+    },
+    {
+      "name": "generous",
+      "answer": [
+        "MTL-06",
+        "TOR-05",
+        "WPG-04"
+      ]
+    },
+    {
+      "name": "hedge",
+      "answer": [
+        "CGY-03",
+        "MTL-06",
+        "WPG-04"
+      ]
+    },
+    {
+      "name": "frontier_comb_b",
+      "answer": [
+        "CGY-03",
+        "MTL-06",
+        "WPG-04"
+      ]
+    },
+    {
+      "name": "frontier_comb_c",
+      "answer": [
+        "CGY-03",
+        "MTL-06",
+        "WPG-04"
+      ]
+    }
+  ],
+  "forcing": {
+    "kind": "set",
+    "golden_answer": [
+      "HAL-07",
+      "PRU-02",
+      "TOR-05"
+    ],
+    "golden_family": [
+      {
+        "name": "Golden (DT-4h Multinom + Per-Class Quad OLS + MV 3x3 Log-Log OLS)",
+        "answer": [
+          "HAL-07",
+          "PRU-02",
+          "TOR-05"
+        ]
+      },
+      {
+        "name": "AG-Cox TD + Per-Class Cubic B-Spline + MV 3x3 Poisson GLM",
+        "answer": [
+          "HAL-07",
+          "PRU-02",
+          "TOR-05"
+        ]
+      },
+      {
+        "name": "PWE-TD MLE + Agreement-Grain Quad OLS + MV 3x3 Gamma GLM",
+        "answer": [
+          "HAL-07",
+          "PRU-02",
+          "TOR-05"
+        ]
+      },
+      {
+        "name": "CCW-DR Target Trial + Local-Quad + Slutsky-Symmetric 3x3",
+        "answer": [
+          "HAL-07",
+          "PRU-02",
+          "TOR-05"
+        ]
+      },
+      {
+        "name": "DT-12h + Per-Class Huber + Quarterly-FE 3x3",
+        "answer": [
+          "HAL-07",
+          "PRU-02",
+          "TOR-05"
+        ]
+      }
+    ],
+    "shortcuts": [
+      {
+        "name": "Direct raw defaults (final-lane mean + terminal mean + own-price)",
+        "answer": [
+          "CGY-03",
+          "MTL-06",
+          "WPG-04"
+        ]
+      },
+      {
+        "name": "Rigorous standard (T-learner + 2027 mix reweight + own-price quad)",
+        "answer": [
+          "CGY-03",
+          "MTL-06",
+          "WPG-04"
+        ]
+      },
+      {
+        "name": "Frontier Comb B (static IPW + additive linear + own Poisson GLM)",
+        "answer": [
+          "CGY-03",
+          "MTL-06",
+          "WPG-04"
+        ]
+      },
+      {
+        "name": "Frontier Comb C (pooled TD + pooled quad + pooled cross)",
+        "answer": [
+          "CGY-03",
+          "MTL-06",
+          "WPG-04"
+        ]
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "Step 1 all terminals +10%",
+        "answer": [
+          "HAL-07",
+          "PRU-02",
+          "TOR-05"
+        ]
+      },
+      {
+        "input": "Step 1 all terminals -10%",
+        "answer": [
+          "HAL-07",
+          "PRU-02",
+          "TOR-05"
+        ]
+      },
+      {
+        "input": "Step 2 all terminals +10%",
+        "answer": [
+          "HAL-07",
+          "PRU-02",
+          "TOR-05"
+        ]
+      },
+      {
+        "input": "Step 2 all terminals -10%",
+        "answer": [
+          "HAL-07",
+          "PRU-02",
+          "TOR-05"
+        ]
+      },
+      {
+        "input": "Step 3 all terminals +10%",
+        "answer": [
+          "HAL-07",
+          "PRU-02",
+          "TOR-05"
+        ]
+      },
+      {
+        "input": "Step 3 all terminals -10%",
+        "answer": [
+          "HAL-07",
+          "PRU-02",
+          "TOR-05"
+        ]
+      },
+      {
+        "input": "Adversarial PRU-02 S1 -10% & MTL-06 S1 +10%",
+        "answer": [
+          "HAL-07",
+          "PRU-02",
+          "TOR-05"
+        ]
+      },
+      {
+        "input": "Adversarial TOR-05 S2 -10% & MTL-06 S2 +10%",
+        "answer": [
+          "HAL-07",
+          "PRU-02",
+          "TOR-05"
+        ]
+      },
+      {
+        "input": "Adversarial HAL-07 S3 -10% & MTL-06 S3 +10%",
+        "answer": [
+          "HAL-07",
+          "PRU-02",
+          "TOR-05"
+        ]
+      }
+    ],
+    "nearest_margin": 29.76,
+    "nearest_margin_ratio": 5.79
+  },
+  "factorial": {
+    "golden_answer": [
+      "HAL-07",
+      "PRU-02",
+      "TOR-05"
+    ],
+    "reflex_route": {
+      "answer": [
+        "CGY-03",
+        "MTL-06",
+        "WPG-04"
+      ]
+    },
+    "judgments": [
+      {
+        "id": "S1",
+        "kind": "stump",
+        "step": "step1",
+        "name": "Per-terminal time-dependent competing-risks hazard Day-0 PRIORITY_LANE counterfactual",
+        "precedent": [
+          "L123",
+          "L115",
+          "L09"
+        ],
+        "dropped": {
+          "answer": [
+            "HAL-07",
+            "TOR-05",
+            "VAN-01"
+          ],
+          "results_moved": [
+            "R2"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "MTL-06",
+            "PRU-02",
+            "WPG-04"
+          ],
+          "results_rescued": [
+            "R2"
+          ]
+        }
+      },
+      {
+        "id": "S2",
+        "kind": "stump",
+        "step": "step2",
+        "name": "Per-terminal per-shipper-class curved rail-window compression response surface",
+        "precedent": [
+          "L127",
+          "L15",
+          "L09"
+        ],
+        "dropped": {
+          "answer": [
+            "HAL-07",
+            "MTL-06",
+            "PRU-02"
+          ],
+          "results_moved": [
+            "R3"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "TOR-05",
+            "VAN-01",
+            "WPG-04"
+          ],
+          "results_rescued": [
+            "R3"
+          ]
+        }
+      },
+      {
+        "id": "S3",
+        "kind": "stump",
+        "step": "step3",
+        "name": "Per-terminal multivariate 3x3 cross-price gate-window demand system",
+        "precedent": [
+          "L118",
+          "L16",
+          "L09"
+        ],
+        "dropped": {
+          "answer": [
+            "PRU-02",
+            "TOR-05",
+            "WPG-04"
+          ],
+          "results_moved": [
+            "R4"
+          ]
+        },
+        "alone": {
+          "answer": [
+            "CGY-03",
+            "HAL-07",
+            "MTL-06"
+          ],
+          "results_rescued": [
+            "R4"
+          ]
+        }
+      },
+      {
+        "id": "R1",
+        "kind": "reflex",
+        "name": "Legacy Q1 2024 yard crosswalk, exact primary-key deduplication, and APPROVED_2027 filter",
+        "precedent": [
+          "R01",
+          "R02"
+        ]
+      }
+    ]
+  }
+}

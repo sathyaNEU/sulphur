@@ -1,67 +1,54 @@
 #!/usr/bin/env python3
-"""task6/generator/build.py (Architecture 12): Build task6/target/ from pack.py and docs.py,
-normalize every OOXML/DOCX container through postprocess.py, and stamp distinct per-file mtimes.
-
-    python3 task6/generator/build.py                 -> writes task6/target/
-    python3 task6/generator/build.py --out <folder>  -> writes into <folder> (gates.py rebuild check)
+"""task6/generator/build.py (Architecture 13): Clean rebuild of task6/target/
+(2 narrative documents + 11 tabular files = 13 files across 4 formats) with exact distinct mtimes.
 """
 import os
 import shutil
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+TASK_DIR = os.path.dirname(HERE)
+TARGET = os.path.join(TASK_DIR, "target")
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 WRITERS = os.path.join(
-    os.path.dirname(os.path.dirname(HERE)),
+    os.path.dirname(TASK_DIR),
     ".claude", "skills", "reduce-house-fixes", "scripts", "writers",
 )
 if WRITERS not in sys.path:
     sys.path.insert(0, WRITERS)
 
-os.environ.setdefault("OMP_NUM_THREADS", "1")
-sys.dont_write_bytecode = True
-
-import docs         # noqa: E402
-import pack         # noqa: E402
-import postprocess  # noqa: E402
-import world as WD  # noqa: E402
+import docs          # noqa: E402
+import pack          # noqa: E402
+import postprocess   # noqa: E402
+import world as WD   # noqa: E402
 
 
-def build(target):
-    if os.path.isdir(target):
-        shutil.rmtree(target)
-    os.makedirs(target)
-    pack.write_all(target)
-    docs.write_all(target)
-    for name, creator, last_by, created, modified in WD.OFFICE_STAMPS:
-        postprocess.normalize_ooxml(
-            os.path.join(target, name),
-            creator,
-            last_by,
-            created,
-            modified,
-            excel=True,
-            company=WD.ORG,
-        )
-    name, creator, last_by, created, modified = WD.DOCX_STAMP
-    postprocess.normalize_docx(
-        os.path.join(target, name),
-        creator,
-        last_by,
-        created,
-        modified,
-        revision=2,
-        total_time=38,
-        seed=WD.SEED,
-        title="Monthly National Backbone Operations Review Minutes, 14 December 2026",
-        company=WD.ORG,
-    )
-    postprocess.own_mtimes(target, WD.EXPORTED)
+def main(argv=None):
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default=TARGET, help="Target output directory")
+    args = ap.parse_args(argv)
+    out_dir = os.path.abspath(args.out)
+
+    if os.path.exists(out_dir):
+        shutil.rmtree(out_dir)
+    os.makedirs(out_dir, exist_ok=True)
+
+    docs.write_charter_pdf(out_dir)
+    docs.write_minutes_docx(out_dir)
+    pack.write_all_tables(out_dir)
+
+    # Set distinct per-file modification times before AS_OF (H1 container gate):
+    # containers take their own internal modified stamp, CSVs take FILE_MTIMES.
+    csv_fallback = {
+        fname: stamp for fname, stamp in WD.FILE_MTIMES.items()
+        if not fname.endswith((".xlsx", ".docx", ".pdf"))
+    }
+    postprocess.own_mtimes(out_dir, csv_fallback)
+
+    print(f"Built {len(os.listdir(out_dir))} target files in {out_dir}")
 
 
 if __name__ == "__main__":
-    out = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else os.path.join(os.path.dirname(HERE), "target")
-    build(out)
-    for name in sorted(os.listdir(out)):
-        print("%11d  %s" % (os.path.getsize(os.path.join(out, name)), name))
+    main()

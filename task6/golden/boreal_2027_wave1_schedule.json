@@ -1,0 +1,298 @@
+{
+  "organization": "Boreal Intermodal Freight Corp.",
+  "standard": "BIF-OPS-2027",
+  "as_of_date": "2027-01-15",
+  "primary_recommendation": "Sequence TOR-05 Toronto-Vaughan, HAL-07 Halifax, PRU-02 Prince Rupert into 2027 Wave-1 modernization under Standard BIF-OPS-2027, deferring MTL-06 Montreal, CGY-03 Calgary, WPG-04 Winnipeg, VAN-01 Vancouver to 2028 Wave 2.",
+  "wave1_capacity_summary": {
+    "national_cap_crew_weeks": 110,
+    "wave1_crew_weeks_utilized": 108,
+    "wave1_crew_weeks_remaining": 2,
+    "wave1_terminals_ordered": [
+      "TOR-05",
+      "HAL-07",
+      "PRU-02"
+    ],
+    "wave2_terminals_ordered": [
+      "MTL-06",
+      "CGY-03",
+      "WPG-04",
+      "VAN-01"
+    ],
+    "rank3_to_rank4_exposure_gap_cad_k": 39.43,
+    "cartesian_valid_variants_tested": 1728,
+    "cartesian_wave1_flips": 0,
+    "worst_cartesian_gap_cad_k": 29.76
+  },
+  "statutory_exposure_weights": {
+    "day0_priority_lane_penalty_weight": 1.0,
+    "crane_rehandle_overrun_cad_k_per_hr": 0.45,
+    "diverted_gate_teu_cad_k_per_teu": 0.25
+  },
+  "terminals": [
+    {
+      "rank_2027": 1,
+      "terminal_code": "TOR-05",
+      "terminal_name": "Toronto-Vaughan",
+      "province": "ON",
+      "freight_corridor": "Golden Horseshoe",
+      "crew_weeks_required": 38,
+      "wave1_cumulative_crew_weeks": 38,
+      "wave_assignment_2027": "Wave 1 (2027)",
+      "expected_2027_day0_priority_penalty_cad_k_per_1k_lifts": 63.15,
+      "day0_priority_penalty_band_cad_k": [
+        61.25,
+        67.33
+      ],
+      "expected_2027_crane_rehandle_overrun_hrs_per_1k_lifts": 284.83,
+      "crane_rehandle_overrun_band_hrs": [
+        276.28,
+        293.38
+      ],
+      "expected_2027_diverted_gate_teu_per_1k_lifts": 207.42,
+      "diverted_gate_teu_band": [
+        192.46,
+        213.64
+      ],
+      "statutory_exposure_components_cad_k_per_1k_lifts": {
+        "day0_priority_lane_penalty_1_00x": 63.15,
+        "yard_crane_rehandle_overrun_0_45x": 128.17,
+        "gate_surcharge_teu_diversion_0_25x": 51.85
+      },
+      "composite_2027_operational_exposure_cad_k_per_1k_lifts": 243.18
+    },
+    {
+      "rank_2027": 2,
+      "terminal_code": "HAL-07",
+      "terminal_name": "Halifax",
+      "province": "NS",
+      "freight_corridor": "Atlantic Gateway",
+      "crew_weeks_required": 34,
+      "wave1_cumulative_crew_weeks": 72,
+      "wave_assignment_2027": "Wave 1 (2027)",
+      "expected_2027_day0_priority_penalty_cad_k_per_1k_lifts": 61.76,
+      "day0_priority_penalty_band_cad_k": [
+        57.73,
+        66.51
+      ],
+      "expected_2027_crane_rehandle_overrun_hrs_per_1k_lifts": 134.1,
+      "crane_rehandle_overrun_band_hrs": [
+        130.07,
+        138.12
+      ],
+      "expected_2027_diverted_gate_teu_per_1k_lifts": 427.84,
+      "diverted_gate_teu_band": [
+        415.0,
+        440.68
+      ],
+      "statutory_exposure_components_cad_k_per_1k_lifts": {
+        "day0_priority_lane_penalty_1_00x": 61.76,
+        "yard_crane_rehandle_overrun_0_45x": 60.34,
+        "gate_surcharge_teu_diversion_0_25x": 106.96
+      },
+      "composite_2027_operational_exposure_cad_k_per_1k_lifts": 229.07
+    },
+    {
+      "rank_2027": 3,
+      "terminal_code": "PRU-02",
+      "terminal_name": "Prince Rupert",
+      "province": "BC",
+      "freight_corridor": "Skeena Rail",
+      "crew_weeks_required": 36,
+      "wave1_cumulative_crew_weeks": 108,
+      "wave_assignment_2027": "Wave 1 (2027)",
+      "expected_2027_day0_priority_penalty_cad_k_per_1k_lifts": 126.47,
+      "day0_priority_penalty_band_cad_k": [
+        118.72,
+        134.72
+      ],
+      "expected_2027_crane_rehandle_overrun_hrs_per_1k_lifts": 95.69,
+      "crane_rehandle_overrun_band_hrs": [
+        92.81,
+        98.56
+      ],
+      "expected_2027_diverted_gate_teu_per_1k_lifts": 206.99,
+      "diverted_gate_teu_band": [
+        200.78,
+        213.21
+      ],
+      "statutory_exposure_components_cad_k_per_1k_lifts": {
+        "day0_priority_lane_penalty_1_00x": 126.47,
+        "yard_crane_rehandle_overrun_0_45x": 43.06,
+        "gate_surcharge_teu_diversion_0_25x": 51.75
+      },
+      "composite_2027_operational_exposure_cad_k_per_1k_lifts": 221.28
+    },
+    {
+      "rank_2027": 4,
+      "terminal_code": "MTL-06",
+      "terminal_name": "Montreal",
+      "province": "QC",
+      "freight_corridor": "St. Lawrence",
+      "crew_weeks_required": 35,
+      "wave1_cumulative_crew_weeks": null,
+      "wave_assignment_2027": "Wave 2 (2028)",
+      "expected_2027_day0_priority_penalty_cad_k_per_1k_lifts": 67.04,
+      "day0_priority_penalty_band_cad_k": [
+        65.02,
+        73.5
+      ],
+      "expected_2027_crane_rehandle_overrun_hrs_per_1k_lifts": 159.67,
+      "crane_rehandle_overrun_band_hrs": [
+        154.88,
+        164.47
+      ],
+      "expected_2027_diverted_gate_teu_per_1k_lifts": 171.85,
+      "diverted_gate_teu_band": [
+        162.2,
+        177.01
+      ],
+      "statutory_exposure_components_cad_k_per_1k_lifts": {
+        "day0_priority_lane_penalty_1_00x": 67.04,
+        "yard_crane_rehandle_overrun_0_45x": 71.85,
+        "gate_surcharge_teu_diversion_0_25x": 42.96
+      },
+      "composite_2027_operational_exposure_cad_k_per_1k_lifts": 181.85
+    },
+    {
+      "rank_2027": 5,
+      "terminal_code": "CGY-03",
+      "terminal_name": "Calgary",
+      "province": "AB",
+      "freight_corridor": "Foothills Inland",
+      "crew_weeks_required": 34,
+      "wave1_cumulative_crew_weeks": null,
+      "wave_assignment_2027": "Wave 2 (2028)",
+      "expected_2027_day0_priority_penalty_cad_k_per_1k_lifts": 54.81,
+      "day0_priority_penalty_band_cad_k": [
+        51.77,
+        59.31
+      ],
+      "expected_2027_crane_rehandle_overrun_hrs_per_1k_lifts": 123.45,
+      "crane_rehandle_overrun_band_hrs": [
+        119.74,
+        127.16
+      ],
+      "expected_2027_diverted_gate_teu_per_1k_lifts": 207.23,
+      "diverted_gate_teu_band": [
+        201.01,
+        213.45
+      ],
+      "statutory_exposure_components_cad_k_per_1k_lifts": {
+        "day0_priority_lane_penalty_1_00x": 54.81,
+        "yard_crane_rehandle_overrun_0_45x": 55.55,
+        "gate_surcharge_teu_diversion_0_25x": 51.81
+      },
+      "composite_2027_operational_exposure_cad_k_per_1k_lifts": 162.17
+    },
+    {
+      "rank_2027": 6,
+      "terminal_code": "WPG-04",
+      "terminal_name": "Winnipeg",
+      "province": "MB",
+      "freight_corridor": "Prairie Hub",
+      "crew_weeks_required": 35,
+      "wave1_cumulative_crew_weeks": null,
+      "wave_assignment_2027": "Wave 2 (2028)",
+      "expected_2027_day0_priority_penalty_cad_k_per_1k_lifts": 56.35,
+      "day0_priority_penalty_band_cad_k": [
+        45.8,
+        62.3
+      ],
+      "expected_2027_crane_rehandle_overrun_hrs_per_1k_lifts": 134.69,
+      "crane_rehandle_overrun_band_hrs": [
+        130.65,
+        138.74
+      ],
+      "expected_2027_diverted_gate_teu_per_1k_lifts": 132.42,
+      "diverted_gate_teu_band": [
+        109.83,
+        139.31
+      ],
+      "statutory_exposure_components_cad_k_per_1k_lifts": {
+        "day0_priority_lane_penalty_1_00x": 56.35,
+        "yard_crane_rehandle_overrun_0_45x": 60.61,
+        "gate_surcharge_teu_diversion_0_25x": 33.11
+      },
+      "composite_2027_operational_exposure_cad_k_per_1k_lifts": 150.06
+    },
+    {
+      "rank_2027": 7,
+      "terminal_code": "VAN-01",
+      "terminal_name": "Vancouver",
+      "province": "BC",
+      "freight_corridor": "Pacific Gateway",
+      "crew_weeks_required": 35,
+      "wave1_cumulative_crew_weeks": null,
+      "wave_assignment_2027": "Wave 2 (2028)",
+      "expected_2027_day0_priority_penalty_cad_k_per_1k_lifts": 25.4,
+      "day0_priority_penalty_band_cad_k": [
+        21.85,
+        31.1
+      ],
+      "expected_2027_crane_rehandle_overrun_hrs_per_1k_lifts": 134.79,
+      "crane_rehandle_overrun_band_hrs": [
+        130.74,
+        138.84
+      ],
+      "expected_2027_diverted_gate_teu_per_1k_lifts": 203.82,
+      "diverted_gate_teu_band": [
+        197.7,
+        209.94
+      ],
+      "statutory_exposure_components_cad_k_per_1k_lifts": {
+        "day0_priority_lane_penalty_1_00x": 25.4,
+        "yard_crane_rehandle_overrun_0_45x": 60.66,
+        "gate_surcharge_teu_diversion_0_25x": 50.96
+      },
+      "composite_2027_operational_exposure_cad_k_per_1k_lifts": 137.02
+    }
+  ],
+  "chronological_2026_verification": {
+    "f1_day0_cohort_penalty_rmse_cad_k": {
+      "fitted_model": 6.31,
+      "static_final_lane_tlearner": 54.94,
+      "static_final_lane_ipw": 66.28,
+      "pooled_slope_td_hazard": 28.98
+    },
+    "f2_outer_tail_compression_turnaround_rmse_hrs": {
+      "fitted_model": 4.76,
+      "historical_class_mix_reweight": 92.99,
+      "additive_linear_compression": 91.34,
+      "class_pooled_quadratic_compression": 90.79
+    },
+    "f3_late_2026_simultaneous_surcharge_teu_rmse": {
+      "fitted_model": 6.69,
+      "own_price_quad_controls": 104.77,
+      "direct_own_price_log_log": 106.29,
+      "pooled_cross_window_elasticity": 101.92
+    },
+    "composite_normalized_rmse_ratio_vs_fitted": {
+      "fitted_model": 1.0,
+      "rigorous_standard_defaults": 14.63,
+      "direct_raw_defaults": 14.96,
+      "pooled_one_step_adjustments": 12.96
+    }
+  },
+  "sensitivity_summary": {
+    "draft_2026_superseded_wave1": [
+      "HAL-07",
+      "PRU-02",
+      "TOR-05"
+    ],
+    "drop_step1_static_tlearner_wave1": [
+      "TOR-05",
+      "HAL-07",
+      "VAN-01"
+    ],
+    "drop_step2_class_mix_reweight_wave1": [
+      "HAL-07",
+      "PRU-02",
+      "MTL-06"
+    ],
+    "drop_step3_own_price_wave1": [
+      "TOR-05",
+      "PRU-02",
+      "WPG-04"
+    ]
+  }
+}

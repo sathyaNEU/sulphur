@@ -1,0 +1,1438 @@
+{
+  "task": "task6",
+  "architecture": 13,
+  "seed": 61301,
+  "org": "Boreal Intermodal Freight Corp.",
+  "standard": "BIF-OPS-2027",
+  "as_of": "2027-01-15",
+  "w1_cad_k_per_cad_k": 1.0,
+  "w2_cad_k_per_hr": 0.45,
+  "w3_cad_k_per_teu": 0.25,
+  "wave1_cap_crew_weeks": 110,
+  "wave1_crew_weeks_used": 108,
+  "wave1_crew_weeks_slack": 2,
+  "call_answer_list": [
+    "HAL-07",
+    "PRU-02",
+    "TOR-05"
+  ],
+  "wave1_ordered": [
+    "TOR-05",
+    "HAL-07",
+    "PRU-02"
+  ],
+  "wave2_ordered": [
+    "MTL-06",
+    "CGY-03",
+    "WPG-04",
+    "VAN-01"
+  ],
+  "golden_gap34_cad_k": 39.43,
+  "cartesian_combos": 1728,
+  "cartesian_flips": 0,
+  "worst_cartesian_margin": 29.76,
+  "nearest_margin_terminal": "WPG-04",
+  "nearest_margin_ratio_maxdev": 5.79,
+  "min_obs_s1_pen": 0.0,
+  "min_obs_s2_hrs": 22.0,
+  "min_obs_s3_vol": 80.11,
+  "cleaning": {
+    "dwell_raw_rows": 42312,
+    "dwell_clean_rows": 42000,
+    "dwell_dups_dropped": 312,
+    "dwell_legacy_remapped": 2586,
+    "activations_rows": 12782,
+    "activations_legacy_remapped": 817,
+    "agreements_rows": 4200,
+    "turnaround_raw_rows": 42286,
+    "turnaround_clean_rows": 42000,
+    "turnaround_dups_dropped": 286,
+    "turnaround_legacy_remapped": 3472,
+    "gate_raw_rows": 23210,
+    "gate_clean_rows": 23016,
+    "gate_dups_dropped": 194,
+    "gate_legacy_remapped": 1911,
+    "tariffs_rows": 887
+  },
+  "r1_controls": {
+    "dwell_clean_rows": 42000,
+    "activations_rows": 12782,
+    "turnaround_clean_rows": 42000,
+    "agreements_rows": 4200,
+    "gate_clean_rows": 23016
+  },
+  "step1_graded": {
+    "VAN-01": 25.4,
+    "PRU-02": 126.47,
+    "MTL-06": 67.04
+  },
+  "step2_graded": {
+    "CGY-03": 123.45,
+    "TOR-05": 284.83,
+    "MTL-06": 159.67
+  },
+  "step3_graded": {
+    "WPG-04": 132.42,
+    "HAL-07": 427.84,
+    "MTL-06": 171.85
+  },
+  "r5_verification": {
+    "f1_rmse": 6.31,
+    "f2_rmse": 4.76,
+    "f3_rmse": 6.69
+  },
+  "terminals": {
+    "TOR-05": {
+      "terminal_code": "TOR-05",
+      "terminal_name": "Toronto-Vaughan",
+      "province": "ON",
+      "corridor": "Golden Horseshoe",
+      "crew_weeks": 38,
+      "rank_2027": 1,
+      "wave_2027": "Wave 1 (2027)",
+      "s1_golden": 63.15,
+      "s1_band": [
+        61.25,
+        67.33
+      ],
+      "s1_direct": 121.35,
+      "s1_rigorous": 100.83,
+      "s1_static_ipw": 102.58,
+      "s1_ofs": 59.81,
+      "s1_over": 134.68,
+      "s1_day0_raw": 129.87,
+      "s1_ever_prio_share": 0.327,
+      "s1_day0_prio_share": 0.066,
+      "s1_b_clr_dt": 0.875,
+      "s1_b_cut_dt": -0.742,
+      "s2_golden": 284.83,
+      "s2_band": [
+        276.28,
+        293.38
+      ],
+      "s2_direct": 153.73,
+      "s2_rigorous": 143.04,
+      "s2_additive": 148.82,
+      "s2_ofs": 165.64,
+      "s2_cls_lin": 245.99,
+      "s2_over": 322.57,
+      "s2_hist_comp_mean": 2.9,
+      "s2_yr_span": 3.94,
+      "s2_plan_comp_2027": 16.0,
+      "s3_golden": 207.42,
+      "s3_band": [
+        192.46,
+        213.64
+      ],
+      "s3_direct": 238.43,
+      "s3_rigorous": 238.88,
+      "s3_own_pois": 238.39,
+      "s3_ofs": 208.32,
+      "s3_over": 396.13,
+      "s3_own_eta": -1.808,
+      "s3_cross_eta": 0.159,
+      "comp1_cad_k": 63.15,
+      "comp2_cad_k": 128.17,
+      "comp3_cad_k": 51.85,
+      "total_exposure_cad_k": 243.18,
+      "total_exact": 243.17664839385748,
+      "cart_max_dev": 3.74,
+      "margin_to_dev_ratio": 16.38
+    },
+    "HAL-07": {
+      "terminal_code": "HAL-07",
+      "terminal_name": "Halifax",
+      "province": "NS",
+      "corridor": "Atlantic Gateway",
+      "crew_weeks": 34,
+      "rank_2027": 2,
+      "wave_2027": "Wave 1 (2027)",
+      "s1_golden": 61.76,
+      "s1_band": [
+        57.73,
+        66.51
+      ],
+      "s1_direct": 115.94,
+      "s1_rigorous": 98.48,
+      "s1_static_ipw": 99.41,
+      "s1_ofs": 57.17,
+      "s1_over": 128.6,
+      "s1_day0_raw": 117.49,
+      "s1_ever_prio_share": 0.34,
+      "s1_day0_prio_share": 0.069,
+      "s1_b_clr_dt": 0.84,
+      "s1_b_cut_dt": -0.689,
+      "s2_golden": 134.1,
+      "s2_band": [
+        130.07,
+        138.12
+      ],
+      "s2_direct": 134.21,
+      "s2_rigorous": 134.09,
+      "s2_additive": 135.1,
+      "s2_ofs": 133.3,
+      "s2_cls_lin": 136.97,
+      "s2_over": 132.15,
+      "s2_hist_comp_mean": 2.89,
+      "s2_yr_span": 5.02,
+      "s2_plan_comp_2027": 4.0,
+      "s3_golden": 427.84,
+      "s3_band": [
+        415.0,
+        440.68
+      ],
+      "s3_direct": 214.79,
+      "s3_rigorous": 215.5,
+      "s3_own_pois": 210.71,
+      "s3_ofs": 183.12,
+      "s3_over": 435.56,
+      "s3_own_eta": -1.058,
+      "s3_cross_eta": -0.73,
+      "comp1_cad_k": 61.76,
+      "comp2_cad_k": 60.34,
+      "comp3_cad_k": 106.96,
+      "total_exposure_cad_k": 229.07,
+      "total_exact": 229.06702323575695,
+      "cart_max_dev": 3.75,
+      "margin_to_dev_ratio": 12.58
+    },
+    "PRU-02": {
+      "terminal_code": "PRU-02",
+      "terminal_name": "Prince Rupert",
+      "province": "BC",
+      "corridor": "Skeena Rail",
+      "crew_weeks": 36,
+      "rank_2027": 3,
+      "wave_2027": "Wave 1 (2027)",
+      "s1_golden": 126.47,
+      "s1_band": [
+        118.72,
+        134.72
+      ],
+      "s1_direct": 81.04,
+      "s1_rigorous": 54.09,
+      "s1_static_ipw": 56.29,
+      "s1_ofs": 72.35,
+      "s1_over": 136.62,
+      "s1_day0_raw": 210.35,
+      "s1_ever_prio_share": 0.123,
+      "s1_day0_prio_share": 0.038,
+      "s1_b_clr_dt": 0.145,
+      "s1_b_cut_dt": -0.107,
+      "s2_golden": 95.69,
+      "s2_band": [
+        92.81,
+        98.56
+      ],
+      "s2_direct": 97.17,
+      "s2_rigorous": 97.47,
+      "s2_additive": 98.01,
+      "s2_ofs": 96.73,
+      "s2_cls_lin": 99.18,
+      "s2_over": 96.21,
+      "s2_hist_comp_mean": 2.9,
+      "s2_yr_span": 2.7,
+      "s2_plan_comp_2027": 4.0,
+      "s3_golden": 206.99,
+      "s3_band": [
+        200.78,
+        213.21
+      ],
+      "s3_direct": 244.56,
+      "s3_rigorous": 244.57,
+      "s3_own_pois": 244.53,
+      "s3_ofs": 209.47,
+      "s3_over": 400.79,
+      "s3_own_eta": -1.803,
+      "s3_cross_eta": 0.161,
+      "comp1_cad_k": 126.47,
+      "comp2_cad_k": 43.06,
+      "comp3_cad_k": 51.75,
+      "total_exposure_cad_k": 221.28,
+      "total_exact": 221.2812634559976,
+      "cart_max_dev": 5.91,
+      "margin_to_dev_ratio": 6.67
+    },
+    "MTL-06": {
+      "terminal_code": "MTL-06",
+      "terminal_name": "Montreal",
+      "province": "QC",
+      "corridor": "St. Lawrence",
+      "crew_weeks": 35,
+      "rank_2027": 4,
+      "wave_2027": "Wave 2 (2028)",
+      "s1_golden": 67.04,
+      "s1_band": [
+        65.02,
+        73.5
+      ],
+      "s1_direct": 116.17,
+      "s1_rigorous": 108.17,
+      "s1_static_ipw": 108.85,
+      "s1_ofs": 90.42,
+      "s1_over": 179.29,
+      "s1_day0_raw": 136.08,
+      "s1_ever_prio_share": 0.353,
+      "s1_day0_prio_share": 0.075,
+      "s1_b_clr_dt": 1.289,
+      "s1_b_cut_dt": -1.307,
+      "s2_golden": 159.67,
+      "s2_band": [
+        154.88,
+        164.47
+      ],
+      "s2_direct": 218.26,
+      "s2_rigorous": 242.64,
+      "s2_additive": 262.15,
+      "s2_ofs": 272.78,
+      "s2_cls_lin": 168.64,
+      "s2_over": 410.22,
+      "s2_hist_comp_mean": 3.1,
+      "s2_yr_span": 7.97,
+      "s2_plan_comp_2027": 16.0,
+      "s3_golden": 171.85,
+      "s3_band": [
+        162.2,
+        177.01
+      ],
+      "s3_direct": 254.08,
+      "s3_rigorous": 254.32,
+      "s3_own_pois": 254.04,
+      "s3_ofs": 213.18,
+      "s3_over": 445.45,
+      "s3_own_eta": -1.691,
+      "s3_cross_eta": 0.296,
+      "comp1_cad_k": 67.04,
+      "comp2_cad_k": 71.85,
+      "comp3_cad_k": 42.96,
+      "total_exposure_cad_k": 181.85,
+      "total_exact": 181.85332670592163,
+      "cart_max_dev": 4.38,
+      "margin_to_dev_ratio": 9.01
+    },
+    "CGY-03": {
+      "terminal_code": "CGY-03",
+      "terminal_name": "Calgary",
+      "province": "AB",
+      "corridor": "Foothills Inland",
+      "crew_weeks": 34,
+      "rank_2027": 5,
+      "wave_2027": "Wave 2 (2028)",
+      "s1_golden": 54.81,
+      "s1_band": [
+        51.77,
+        59.31
+      ],
+      "s1_direct": 112.12,
+      "s1_rigorous": 95.44,
+      "s1_static_ipw": 95.92,
+      "s1_ofs": 55.86,
+      "s1_over": 130.13,
+      "s1_day0_raw": 117.1,
+      "s1_ever_prio_share": 0.343,
+      "s1_day0_prio_share": 0.075,
+      "s1_b_clr_dt": 0.955,
+      "s1_b_cut_dt": -0.746,
+      "s2_golden": 123.45,
+      "s2_band": [
+        119.74,
+        127.16
+      ],
+      "s2_direct": 221.11,
+      "s2_rigorous": 231.35,
+      "s2_additive": 207.42,
+      "s2_ofs": 205.23,
+      "s2_cls_lin": 101.16,
+      "s2_over": 86.91,
+      "s2_hist_comp_mean": 3.0,
+      "s2_yr_span": 1.65,
+      "s2_plan_comp_2027": -14.0,
+      "s3_golden": 207.23,
+      "s3_band": [
+        201.01,
+        213.45
+      ],
+      "s3_direct": 248.42,
+      "s3_rigorous": 250.35,
+      "s3_own_pois": 248.38,
+      "s3_ofs": 211.14,
+      "s3_over": 403.84,
+      "s3_own_eta": -1.812,
+      "s3_cross_eta": 0.163,
+      "comp1_cad_k": 54.81,
+      "comp2_cad_k": 55.55,
+      "comp3_cad_k": 51.81,
+      "total_exposure_cad_k": 162.17,
+      "total_exact": 162.1726797907814,
+      "cart_max_dev": 3.78,
+      "margin_to_dev_ratio": 15.63
+    },
+    "WPG-04": {
+      "terminal_code": "WPG-04",
+      "terminal_name": "Winnipeg",
+      "province": "MB",
+      "corridor": "Prairie Hub",
+      "crew_weeks": 35,
+      "rank_2027": 6,
+      "wave_2027": "Wave 2 (2028)",
+      "s1_golden": 56.35,
+      "s1_band": [
+        45.8,
+        62.3
+      ],
+      "s1_direct": 116.12,
+      "s1_rigorous": 97.29,
+      "s1_static_ipw": 98.32,
+      "s1_ofs": 58.02,
+      "s1_over": 134.4,
+      "s1_day0_raw": 117.38,
+      "s1_ever_prio_share": 0.34,
+      "s1_day0_prio_share": 0.082,
+      "s1_b_clr_dt": 1.011,
+      "s1_b_cut_dt": -0.732,
+      "s2_golden": 134.69,
+      "s2_band": [
+        130.65,
+        138.74
+      ],
+      "s2_direct": 136.28,
+      "s2_rigorous": 136.09,
+      "s2_additive": 137.22,
+      "s2_ofs": 134.44,
+      "s2_cls_lin": 137.54,
+      "s2_over": 134.96,
+      "s2_hist_comp_mean": 2.8,
+      "s2_yr_span": 1.6,
+      "s2_plan_comp_2027": 4.0,
+      "s3_golden": 132.42,
+      "s3_band": [
+        109.83,
+        139.31
+      ],
+      "s3_direct": 413.84,
+      "s3_rigorous": 415.71,
+      "s3_own_pois": 411.82,
+      "s3_ofs": 376.1,
+      "s3_over": 577.01,
+      "s3_own_eta": -2.623,
+      "s3_cross_eta": 0.867,
+      "comp1_cad_k": 56.35,
+      "comp2_cad_k": 60.61,
+      "comp3_cad_k": 33.11,
+      "total_exposure_cad_k": 150.06,
+      "total_exact": 150.06413502396228,
+      "cart_max_dev": 12.3,
+      "margin_to_dev_ratio": 5.79
+    },
+    "VAN-01": {
+      "terminal_code": "VAN-01",
+      "terminal_name": "Vancouver",
+      "province": "BC",
+      "corridor": "Pacific Gateway",
+      "crew_weeks": 35,
+      "rank_2027": 7,
+      "wave_2027": "Wave 2 (2028)",
+      "s1_golden": 25.4,
+      "s1_band": [
+        21.85,
+        31.1
+      ],
+      "s1_direct": 143.8,
+      "s1_rigorous": 125.0,
+      "s1_static_ipw": 126.39,
+      "s1_ofs": 37.8,
+      "s1_over": 113.64,
+      "s1_day0_raw": 60.55,
+      "s1_ever_prio_share": 0.304,
+      "s1_day0_prio_share": 0.069,
+      "s1_b_clr_dt": 1.389,
+      "s1_b_cut_dt": -0.935,
+      "s2_golden": 134.79,
+      "s2_band": [
+        130.74,
+        138.84
+      ],
+      "s2_direct": 137.47,
+      "s2_rigorous": 137.65,
+      "s2_additive": 138.78,
+      "s2_ofs": 136.42,
+      "s2_cls_lin": 137.89,
+      "s2_over": 137.19,
+      "s2_hist_comp_mean": 2.8,
+      "s2_yr_span": 4.43,
+      "s2_plan_comp_2027": 4.0,
+      "s3_golden": 203.82,
+      "s3_band": [
+        197.7,
+        209.94
+      ],
+      "s3_direct": 243.83,
+      "s3_rigorous": 243.88,
+      "s3_own_pois": 243.79,
+      "s3_ofs": 210.2,
+      "s3_over": 399.91,
+      "s3_own_eta": -1.792,
+      "s3_cross_eta": 0.168,
+      "comp1_cad_k": 25.4,
+      "comp2_cad_k": 60.66,
+      "comp3_cad_k": 50.96,
+      "total_exposure_cad_k": 137.02,
+      "total_exact": 137.0170128559735,
+      "cart_max_dev": 5.32,
+      "margin_to_dev_ratio": 15.85
+    }
+  },
+  "bands": {
+    "step1": {
+      "VAN-01": [
+        21.85,
+        31.1
+      ],
+      "PRU-02": [
+        118.72,
+        134.72
+      ],
+      "CGY-03": [
+        51.77,
+        59.31
+      ],
+      "WPG-04": [
+        45.8,
+        62.3
+      ],
+      "TOR-05": [
+        61.25,
+        67.33
+      ],
+      "MTL-06": [
+        65.02,
+        73.5
+      ],
+      "HAL-07": [
+        57.73,
+        66.51
+      ]
+    },
+    "step2": {
+      "VAN-01": [
+        130.74,
+        138.84
+      ],
+      "PRU-02": [
+        92.81,
+        98.56
+      ],
+      "CGY-03": [
+        119.74,
+        127.16
+      ],
+      "WPG-04": [
+        130.65,
+        138.74
+      ],
+      "TOR-05": [
+        276.28,
+        293.38
+      ],
+      "MTL-06": [
+        154.88,
+        164.47
+      ],
+      "HAL-07": [
+        130.07,
+        138.12
+      ]
+    },
+    "step3": {
+      "VAN-01": [
+        197.7,
+        209.94
+      ],
+      "PRU-02": [
+        200.78,
+        213.21
+      ],
+      "CGY-03": [
+        201.01,
+        213.45
+      ],
+      "WPG-04": [
+        109.83,
+        139.31
+      ],
+      "TOR-05": [
+        192.46,
+        213.64
+      ],
+      "MTL-06": [
+        162.2,
+        177.01
+      ],
+      "HAL-07": [
+        415.0,
+        440.68
+      ]
+    }
+  },
+  "variants_s1": {
+    "dt_logit_4h": {
+      "VAN-01": 25.4,
+      "PRU-02": 126.47,
+      "CGY-03": 54.81,
+      "WPG-04": 56.35,
+      "TOR-05": 63.15,
+      "MTL-06": 67.04,
+      "HAL-07": 61.76
+    },
+    "dt_logit_6h": {
+      "VAN-01": 25.26,
+      "PRU-02": 127.46,
+      "CGY-03": 55.6,
+      "WPG-04": 56.68,
+      "TOR-05": 63.99,
+      "MTL-06": 67.18,
+      "HAL-07": 62.29
+    },
+    "dt_logit_8h": {
+      "VAN-01": 25.9,
+      "PRU-02": 129.07,
+      "CGY-03": 55.89,
+      "WPG-04": 57.11,
+      "TOR-05": 62.47,
+      "MTL-06": 66.98,
+      "HAL-07": 62.39
+    },
+    "dt_logit_12h": {
+      "VAN-01": 26.89,
+      "PRU-02": 126.63,
+      "CGY-03": 57.07,
+      "WPG-04": 57.96,
+      "TOR-05": 65.15,
+      "MTL-06": 67.97,
+      "HAL-07": 64.15
+    },
+    "dt_cloglog_4h": {
+      "VAN-01": 26.22,
+      "PRU-02": 126.67,
+      "CGY-03": 55.31,
+      "WPG-04": 57.0,
+      "TOR-05": 63.73,
+      "MTL-06": 68.22,
+      "HAL-07": 62.46
+    },
+    "dt_bin_logit_4h": {
+      "VAN-01": 26.09,
+      "PRU-02": 126.84,
+      "CGY-03": 55.27,
+      "WPG-04": 56.86,
+      "TOR-05": 63.56,
+      "MTL-06": 67.78,
+      "HAL-07": 62.17
+    },
+    "dt_spline_t": {
+      "VAN-01": 25.92,
+      "PRU-02": 132.05,
+      "CGY-03": 54.21,
+      "WPG-04": 56.1,
+      "TOR-05": 63.02,
+      "MTL-06": 67.0,
+      "HAL-07": 61.73
+    },
+    "ag_cox_td": {
+      "VAN-01": 29.56,
+      "PRU-02": 121.39,
+      "CGY-03": 58.05,
+      "WPG-04": 59.54,
+      "TOR-05": 66.35,
+      "MTL-06": 71.07,
+      "HAL-07": 65.04
+    },
+    "pwe_td_mle": {
+      "VAN-01": 26.88,
+      "PRU-02": 124.31,
+      "CGY-03": 54.26,
+      "WPG-04": 56.37,
+      "TOR-05": 63.58,
+      "MTL-06": 67.3,
+      "HAL-07": 62.14
+    },
+    "ccw_dr": {
+      "VAN-01": 23.4,
+      "PRU-02": 122.85,
+      "CGY-03": 53.03,
+      "WPG-04": 48.55,
+      "TOR-05": 64.36,
+      "MTL-06": 71.05,
+      "HAL-07": 59.2
+    },
+    "dt_quad_w": {
+      "VAN-01": 25.28,
+      "PRU-02": 126.38,
+      "CGY-03": 55.14,
+      "WPG-04": 56.39,
+      "TOR-05": 63.57,
+      "MTL-06": 67.15,
+      "HAL-07": 61.88
+    },
+    "dt_huber_pen": {
+      "VAN-01": 25.32,
+      "PRU-02": 126.48,
+      "CGY-03": 54.61,
+      "WPG-04": 56.19,
+      "TOR-05": 62.95,
+      "MTL-06": 66.74,
+      "HAL-07": 61.59
+    }
+  },
+  "variants_s2": {
+    "cls_quad_ols": {
+      "VAN-01": 134.79,
+      "PRU-02": 95.69,
+      "CGY-03": 123.45,
+      "WPG-04": 134.69,
+      "TOR-05": 284.83,
+      "MTL-06": 159.67,
+      "HAL-07": 134.1
+    },
+    "cls_cubic_ols": {
+      "VAN-01": 134.72,
+      "PRU-02": 95.48,
+      "CGY-03": 123.56,
+      "WPG-04": 134.55,
+      "TOR-05": 284.72,
+      "MTL-06": 160.0,
+      "HAL-07": 134.1
+    },
+    "cls_hinge_ols": {
+      "VAN-01": 134.65,
+      "PRU-02": 95.32,
+      "CGY-03": 123.38,
+      "WPG-04": 134.49,
+      "TOR-05": 284.7,
+      "MTL-06": 160.12,
+      "HAL-07": 134.07
+    },
+    "cls_bspline_ols": {
+      "VAN-01": 134.62,
+      "PRU-02": 95.96,
+      "CGY-03": 124.48,
+      "WPG-04": 134.7,
+      "TOR-05": 284.71,
+      "MTL-06": 160.07,
+      "HAL-07": 133.99
+    },
+    "cls_quartic_ols": {
+      "VAN-01": 134.84,
+      "PRU-02": 95.92,
+      "CGY-03": 123.37,
+      "WPG-04": 134.78,
+      "TOR-05": 284.77,
+      "MTL-06": 160.11,
+      "HAL-07": 133.99
+    },
+    "cls_quad_huber": {
+      "VAN-01": 134.78,
+      "PRU-02": 95.57,
+      "CGY-03": 123.07,
+      "WPG-04": 134.57,
+      "TOR-05": 284.7,
+      "MTL-06": 159.56,
+      "HAL-07": 134.15
+    },
+    "cls_bspline_ridge": {
+      "VAN-01": 134.7,
+      "PRU-02": 95.94,
+      "CGY-03": 124.39,
+      "WPG-04": 134.69,
+      "TOR-05": 284.63,
+      "MTL-06": 160.09,
+      "HAL-07": 134.01
+    },
+    "cls_quad_agr": {
+      "VAN-01": 134.8,
+      "PRU-02": 95.7,
+      "CGY-03": 123.49,
+      "WPG-04": 134.69,
+      "TOR-05": 284.93,
+      "MTL-06": 159.59,
+      "HAL-07": 134.08
+    },
+    "cls_cubic_agr": {
+      "VAN-01": 134.73,
+      "PRU-02": 95.5,
+      "CGY-03": 123.59,
+      "WPG-04": 134.56,
+      "TOR-05": 284.81,
+      "MTL-06": 159.91,
+      "HAL-07": 134.08
+    },
+    "cls_local_quad": {
+      "VAN-01": 134.76,
+      "PRU-02": 95.74,
+      "CGY-03": 123.45,
+      "WPG-04": 134.68,
+      "TOR-05": 284.64,
+      "MTL-06": 159.99,
+      "HAL-07": 134.02
+    },
+    "cls_quad_wls": {
+      "VAN-01": 134.8,
+      "PRU-02": 95.6,
+      "CGY-03": 123.1,
+      "WPG-04": 134.65,
+      "TOR-05": 284.88,
+      "MTL-06": 159.64,
+      "HAL-07": 134.14
+    },
+    "cls_recent_2526": {
+      "VAN-01": 134.99,
+      "PRU-02": 95.56,
+      "CGY-03": 122.69,
+      "WPG-04": 134.84,
+      "TOR-05": 285.22,
+      "MTL-06": 159.69,
+      "HAL-07": 134.17
+    }
+  },
+  "variants_s3": {
+    "mv_log_ols": {
+      "VAN-01": 203.82,
+      "PRU-02": 206.99,
+      "CGY-03": 207.23,
+      "WPG-04": 132.42,
+      "TOR-05": 207.42,
+      "MTL-06": 171.85,
+      "HAL-07": 427.84
+    },
+    "sur_log": {
+      "VAN-01": 203.7,
+      "PRU-02": 206.61,
+      "CGY-03": 207.03,
+      "WPG-04": 132.35,
+      "TOR-05": 207.4,
+      "MTL-06": 171.55,
+      "HAL-07": 427.8
+    },
+    "poisson_glm_3p": {
+      "VAN-01": 203.8,
+      "PRU-02": 206.96,
+      "CGY-03": 207.2,
+      "WPG-04": 132.4,
+      "TOR-05": 207.38,
+      "MTL-06": 171.83,
+      "HAL-07": 427.81
+    },
+    "gamma_glm_3p": {
+      "VAN-01": 203.79,
+      "PRU-02": 206.96,
+      "CGY-03": 207.19,
+      "WPG-04": 132.39,
+      "TOR-05": 207.38,
+      "MTL-06": 171.82,
+      "HAL-07": 427.81
+    },
+    "mv_huber_3p": {
+      "VAN-01": 203.93,
+      "PRU-02": 206.58,
+      "CGY-03": 207.34,
+      "WPG-04": 132.59,
+      "TOR-05": 207.35,
+      "MTL-06": 171.74,
+      "HAL-07": 427.24
+    },
+    "mv_ridge_3p": {
+      "VAN-01": 203.19,
+      "PRU-02": 206.3,
+      "CGY-03": 206.47,
+      "WPG-04": 132.28,
+      "TOR-05": 206.8,
+      "MTL-06": 171.6,
+      "HAL-07": 426.92
+    },
+    "first_diff_3p": {
+      "VAN-01": 208.12,
+      "PRU-02": 206.91,
+      "CGY-03": 207.29,
+      "WPG-04": 114.75,
+      "TOR-05": 195.51,
+      "MTL-06": 164.25,
+      "HAL-07": 429.61
+    },
+    "sym_cross_3p": {
+      "VAN-01": 204.0,
+      "PRU-02": 206.86,
+      "CGY-03": 207.45,
+      "WPG-04": 134.4,
+      "TOR-05": 207.33,
+      "MTL-06": 167.34,
+      "HAL-07": 428.5
+    },
+    "wls_vol_3p": {
+      "VAN-01": 203.83,
+      "PRU-02": 207.82,
+      "CGY-03": 207.55,
+      "WPG-04": 132.34,
+      "TOR-05": 207.23,
+      "MTL-06": 172.43,
+      "HAL-07": 427.64
+    },
+    "quarterly_fe_3p": {
+      "VAN-01": 203.83,
+      "PRU-02": 206.94,
+      "CGY-03": 207.31,
+      "WPG-04": 133.47,
+      "TOR-05": 207.38,
+      "MTL-06": 170.16,
+      "HAL-07": 428.86
+    },
+    "quad_ctrl_3p": {
+      "VAN-01": 203.84,
+      "PRU-02": 206.47,
+      "CGY-03": 207.32,
+      "WPG-04": 132.53,
+      "TOR-05": 207.12,
+      "MTL-06": 172.07,
+      "HAL-07": 427.83
+    },
+    "recent_2526_3p": {
+      "VAN-01": 202.31,
+      "PRU-02": 206.48,
+      "CGY-03": 207.13,
+      "WPG-04": 133.22,
+      "TOR-05": 207.68,
+      "MTL-06": 171.42,
+      "HAL-07": 428.14
+    }
+  },
+  "routes": {
+    "golden": {
+      "wave1": [
+        "HAL-07",
+        "PRU-02",
+        "TOR-05"
+      ],
+      "wave1_ordered": [
+        "TOR-05",
+        "HAL-07",
+        "PRU-02"
+      ],
+      "crew_weeks": 108,
+      "totals": {
+        "VAN-01": 137.02,
+        "PRU-02": 221.28,
+        "CGY-03": 162.17,
+        "WPG-04": 150.06,
+        "TOR-05": 243.18,
+        "MTL-06": 181.85,
+        "HAL-07": 229.07
+      }
+    },
+    "direct": {
+      "wave1": [
+        "CGY-03",
+        "MTL-06",
+        "WPG-04"
+      ],
+      "wave1_ordered": [
+        "WPG-04",
+        "MTL-06",
+        "CGY-03"
+      ],
+      "crew_weeks": 104,
+      "totals": {
+        "VAN-01": 266.62,
+        "PRU-02": 185.91,
+        "CGY-03": 273.72,
+        "WPG-04": 280.9,
+        "TOR-05": 250.14,
+        "MTL-06": 277.9,
+        "HAL-07": 230.03
+      }
+    },
+    "rigorous": {
+      "wave1": [
+        "CGY-03",
+        "MTL-06",
+        "WPG-04"
+      ],
+      "wave1_ordered": [
+        "MTL-06",
+        "WPG-04",
+        "CGY-03"
+      ],
+      "crew_weeks": 104,
+      "totals": {
+        "VAN-01": 247.91,
+        "PRU-02": 159.1,
+        "CGY-03": 262.13,
+        "WPG-04": 262.46,
+        "TOR-05": 224.92,
+        "MTL-06": 280.94,
+        "HAL-07": 212.7
+      }
+    },
+    "drop_S1": {
+      "wave1": [
+        "HAL-07",
+        "TOR-05",
+        "VAN-01"
+      ],
+      "wave1_ordered": [
+        "TOR-05",
+        "HAL-07",
+        "VAN-01"
+      ],
+      "crew_weeks": 107,
+      "totals": {
+        "VAN-01": 236.62,
+        "PRU-02": 148.9,
+        "CGY-03": 202.8,
+        "WPG-04": 191.01,
+        "TOR-05": 280.86,
+        "MTL-06": 222.98,
+        "HAL-07": 265.79
+      }
+    },
+    "drop_S2": {
+      "wave1": [
+        "HAL-07",
+        "MTL-06",
+        "PRU-02"
+      ],
+      "wave1_ordered": [
+        "HAL-07",
+        "PRU-02",
+        "MTL-06"
+      ],
+      "crew_weeks": 105,
+      "totals": {
+        "VAN-01": 138.3,
+        "PRU-02": 222.08,
+        "CGY-03": 210.73,
+        "WPG-04": 150.69,
+        "TOR-05": 179.37,
+        "MTL-06": 219.19,
+        "HAL-07": 229.06
+      }
+    },
+    "drop_S3": {
+      "wave1": [
+        "PRU-02",
+        "TOR-05",
+        "WPG-04"
+      ],
+      "wave1_ordered": [
+        "TOR-05",
+        "PRU-02",
+        "WPG-04"
+      ],
+      "crew_weeks": 109,
+      "totals": {
+        "VAN-01": 147.03,
+        "PRU-02": 230.68,
+        "CGY-03": 172.95,
+        "WPG-04": 220.89,
+        "TOR-05": 251.04,
+        "MTL-06": 202.47,
+        "HAL-07": 175.98
+      }
+    },
+    "drop_S1_S2": {
+      "wave1": [
+        "CGY-03",
+        "HAL-07",
+        "MTL-06"
+      ],
+      "wave1_ordered": [
+        "HAL-07",
+        "MTL-06",
+        "CGY-03"
+      ],
+      "crew_weeks": 103,
+      "totals": {
+        "VAN-01": 237.9,
+        "PRU-02": 149.7,
+        "CGY-03": 251.35,
+        "WPG-04": 191.64,
+        "TOR-05": 217.05,
+        "MTL-06": 260.32,
+        "HAL-07": 265.78
+      }
+    },
+    "drop_S1_S3": {
+      "wave1": [
+        "TOR-05",
+        "VAN-01",
+        "WPG-04"
+      ],
+      "wave1_ordered": [
+        "TOR-05",
+        "WPG-04",
+        "VAN-01"
+      ],
+      "crew_weeks": 108,
+      "totals": {
+        "VAN-01": 246.63,
+        "PRU-02": 158.29,
+        "CGY-03": 213.58,
+        "WPG-04": 261.83,
+        "TOR-05": 288.72,
+        "MTL-06": 243.6,
+        "HAL-07": 212.7
+      }
+    },
+    "drop_S2_S3": {
+      "wave1": [
+        "MTL-06",
+        "PRU-02",
+        "WPG-04"
+      ],
+      "wave1_ordered": [
+        "MTL-06",
+        "PRU-02",
+        "WPG-04"
+      ],
+      "crew_weeks": 106,
+      "totals": {
+        "VAN-01": 148.32,
+        "PRU-02": 231.48,
+        "CGY-03": 221.51,
+        "WPG-04": 221.51,
+        "TOR-05": 187.24,
+        "MTL-06": 239.81,
+        "HAL-07": 175.98
+      }
+    },
+    "ofs_S1": {
+      "wave1": [
+        "HAL-07",
+        "MTL-06",
+        "TOR-05"
+      ],
+      "wave1_ordered": [
+        "TOR-05",
+        "HAL-07",
+        "MTL-06"
+      ],
+      "crew_weeks": 107,
+      "totals": {
+        "VAN-01": 149.41,
+        "PRU-02": 167.15,
+        "CGY-03": 163.22,
+        "WPG-04": 151.74,
+        "TOR-05": 239.84,
+        "MTL-06": 205.24,
+        "HAL-07": 224.47
+      }
+    },
+    "ofs_S2": {
+      "wave1": [
+        "HAL-07",
+        "MTL-06",
+        "PRU-02"
+      ],
+      "wave1_ordered": [
+        "MTL-06",
+        "HAL-07",
+        "PRU-02"
+      ],
+      "crew_weeks": 105,
+      "totals": {
+        "VAN-01": 137.75,
+        "PRU-02": 221.75,
+        "CGY-03": 198.97,
+        "WPG-04": 149.95,
+        "TOR-05": 189.54,
+        "MTL-06": 232.75,
+        "HAL-07": 228.71
+      }
+    },
+    "ofs_S3": {
+      "wave1": [
+        "PRU-02",
+        "TOR-05",
+        "WPG-04"
+      ],
+      "wave1_ordered": [
+        "TOR-05",
+        "PRU-02",
+        "WPG-04"
+      ],
+      "crew_weeks": 109,
+      "totals": {
+        "VAN-01": 138.61,
+        "PRU-02": 221.9,
+        "CGY-03": 163.15,
+        "WPG-04": 210.98,
+        "TOR-05": 243.4,
+        "MTL-06": 192.19,
+        "HAL-07": 167.89
+      }
+    },
+    "over_S1": {
+      "wave1": [
+        "HAL-07",
+        "MTL-06",
+        "TOR-05"
+      ],
+      "wave1_ordered": [
+        "TOR-05",
+        "HAL-07",
+        "MTL-06"
+      ],
+      "crew_weeks": 107,
+      "totals": {
+        "VAN-01": 225.25,
+        "PRU-02": 231.42,
+        "CGY-03": 237.49,
+        "WPG-04": 228.12,
+        "TOR-05": 314.71,
+        "MTL-06": 294.1,
+        "HAL-07": 295.9
+      }
+    },
+    "over_S2": {
+      "wave1": [
+        "HAL-07",
+        "MTL-06",
+        "TOR-05"
+      ],
+      "wave1_ordered": [
+        "MTL-06",
+        "TOR-05",
+        "HAL-07"
+      ],
+      "crew_weeks": 107,
+      "totals": {
+        "VAN-01": 138.1,
+        "PRU-02": 221.52,
+        "CGY-03": 145.73,
+        "WPG-04": 150.18,
+        "TOR-05": 260.16,
+        "MTL-06": 294.6,
+        "HAL-07": 228.19
+      }
+    },
+    "over_S3": {
+      "wave1": [
+        "PRU-02",
+        "TOR-05",
+        "WPG-04"
+      ],
+      "wave1_ordered": [
+        "TOR-05",
+        "PRU-02",
+        "WPG-04"
+      ],
+      "crew_weeks": 109,
+      "totals": {
+        "VAN-01": 186.04,
+        "PRU-02": 269.73,
+        "CGY-03": 211.33,
+        "WPG-04": 261.21,
+        "TOR-05": 290.36,
+        "MTL-06": 250.25,
+        "HAL-07": 231.0
+      }
+    },
+    "calibrated": {
+      "wave1": [
+        "CGY-03",
+        "MTL-06",
+        "PRU-02"
+      ],
+      "wave1_ordered": [
+        "PRU-02",
+        "MTL-06",
+        "CGY-03"
+      ],
+      "crew_weeks": 105,
+      "totals": {
+        "VAN-01": 122.77,
+        "PRU-02": 259.29,
+        "CGY-03": 216.47,
+        "WPG-04": 178.38,
+        "TOR-05": 198.32,
+        "MTL-06": 233.97,
+        "HAL-07": 178.4
+      }
+    },
+    "cutoff": {
+      "wave1": [
+        "MTL-06",
+        "VAN-01",
+        "WPG-04"
+      ],
+      "wave1_ordered": [
+        "WPG-04",
+        "MTL-06",
+        "VAN-01"
+      ],
+      "crew_weeks": 105,
+      "totals": {
+        "VAN-01": 320.36,
+        "PRU-02": 134.63,
+        "CGY-03": 293.43,
+        "WPG-04": 339.72,
+        "TOR-05": 275.42,
+        "MTL-06": 332.01,
+        "HAL-07": 271.57
+      }
+    },
+    "generous": {
+      "wave1": [
+        "MTL-06",
+        "TOR-05",
+        "WPG-04"
+      ],
+      "wave1_ordered": [
+        "MTL-06",
+        "TOR-05",
+        "WPG-04"
+      ],
+      "crew_weeks": 108,
+      "totals": {
+        "VAN-01": 275.35,
+        "PRU-02": 280.11,
+        "CGY-03": 270.2,
+        "WPG-04": 339.38,
+        "TOR-05": 378.87,
+        "MTL-06": 475.25,
+        "HAL-07": 296.95
+      }
+    },
+    "hedge": {
+      "wave1": [
+        "CGY-03",
+        "MTL-06",
+        "WPG-04"
+      ],
+      "wave1_ordered": [
+        "MTL-06",
+        "WPG-04",
+        "CGY-03"
+      ],
+      "crew_weeks": 104,
+      "totals": {
+        "VAN-01": 214.25,
+        "PRU-02": 162.3,
+        "CGY-03": 240.73,
+        "WPG-04": 244.99,
+        "TOR-05": 211.45,
+        "MTL-06": 275.87,
+        "HAL-07": 195.28
+      }
+    },
+    "frontier_comb_b": {
+      "wave1": [
+        "CGY-03",
+        "MTL-06",
+        "WPG-04"
+      ],
+      "wave1_ordered": [
+        "MTL-06",
+        "WPG-04",
+        "CGY-03"
+      ],
+      "crew_weeks": 104,
+      "totals": {
+        "VAN-01": 249.78,
+        "PRU-02": 161.53,
+        "CGY-03": 251.36,
+        "WPG-04": 263.02,
+        "TOR-05": 229.15,
+        "MTL-06": 290.33,
+        "HAL-07": 212.88
+      }
+    },
+    "frontier_comb_c": {
+      "wave1": [
+        "CGY-03",
+        "MTL-06",
+        "WPG-04"
+      ],
+      "wave1_ordered": [
+        "MTL-06",
+        "WPG-04",
+        "CGY-03"
+      ],
+      "crew_weeks": 104,
+      "totals": {
+        "VAN-01": 151.74,
+        "PRU-02": 168.24,
+        "CGY-03": 201.0,
+        "WPG-04": 212.54,
+        "TOR-05": 186.43,
+        "MTL-06": 266.47,
+        "HAL-07": 162.94
+      }
+    },
+    "draft_2026": {
+      "wave1": [
+        "HAL-07",
+        "PRU-02",
+        "TOR-05"
+      ],
+      "wave1_ordered": [
+        "HAL-07",
+        "PRU-02",
+        "TOR-05"
+      ],
+      "crew_weeks": 108,
+      "totals": {
+        "VAN-01": 128.22,
+        "PRU-02": 214.07,
+        "CGY-03": 180.61,
+        "WPG-04": 146.79,
+        "TOR-05": 204.74,
+        "MTL-06": 198.16,
+        "HAL-07": 215.12
+      }
+    }
+  },
+  "falsification": {
+    "f1_golden": 6.31,
+    "f1_rigorous_tlearner": 54.94,
+    "f1_static_ipw": 66.28,
+    "f1_direct": 59.31,
+    "f1_pooled_td": 28.98,
+    "f1_over_noprio": 89.93,
+    "f2_golden": 4.76,
+    "f2_rigorous_clsmix": 92.99,
+    "f2_additive_lin": 91.34,
+    "f2_pooled_quad": 90.79,
+    "f2_direct": 93.37,
+    "f2_over_exp_all": 126.54,
+    "f3_golden": 6.69,
+    "f3_rigorous_ownquad": 104.77,
+    "f3_direct_own": 106.29,
+    "f3_pooled_cross": 101.92,
+    "f3_agg_mean_fee": 34.11,
+    "f3_over_hal_comp": 213.01,
+    "comp_direct": 14.96,
+    "comp_rigorous": 14.63,
+    "comp_frontier_b": 15.19,
+    "comp_pooled": 12.96,
+    "comp_over_all": 24.22,
+    "s1_static_cv26_r2": 0.282,
+    "s2_max_yr_mean_span_hrs": 7.97,
+    "s2_mean_pooled_lin_beta": 9.46,
+    "s3_own_mean_r2": 0.89,
+    "s3_own_min_t": 18.66
+  },
+  "constants": {
+    "per_lift_scale": 1000,
+    "spells_per_terminal": 6000,
+    "tail_compression_cutoff_pct": 10.0,
+    "verification_year": 2026,
+    "l2_penalty": 0.0001,
+    "lbfgs_maxiter": 85,
+    "ccw_ps_lo": 0.01,
+    "ccw_ps_hi": 0.99,
+    "ccw_ipw_cap": 30,
+    "fourier_year_days": 365.25,
+    "s2_hist_comp_min_pct": -19.0,
+    "s2_hist_comp_max_pct": 19.5,
+    "s2_max_family_spread": 1.79
+  }
+}

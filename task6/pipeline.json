@@ -1,10 +1,10 @@
 {
  "task": "task6",
- "status": "DESIGN",
+ "status": "READY",
  "domain": "general-statistics-data-science",
  "objective": "descriptive-distribution",
- "stage": 2,
- "stage_name": "design",
+ "stage": 5,
+ "stage_name": "ready",
  "updated": "2026-12-11",
  "architecture": 13,
  "loops": 0,
@@ -135,7 +135,7 @@
   },
   "triage": null,
   "recorded": "2026-12-11",
-  "note": "archived arch 12 run 1 (not stumped, 0/3 fired, R146-R148 logged); architecture 13 (Boreal Intermodal Freight Corp., Canada, CAD, seed 61301) DRAWN and DESIGNED",
+  "note": "archived arch 12 run 1 (not stumped, 0/3 fired, R146-R148 logged); architecture 13 (Boreal Intermodal Freight Corp., Canada, CAD, seed 61301) READY for platform upload",
   "history": [
    {
     "architecture": 6,
@@ -485,13 +485,69 @@
     "target.zip": "c272061068d90e1a8c1c4976764df62c",
     "submission.md": "c313741385335ac47517485b33ecb30a"
    }
+  },
+  {
+   "date": "2026-12-11",
+   "mode": "determinism",
+   "architecture": 13,
+   "report": "determinism_check_report.md",
+   "verdict": "DETERMINISTIC, FIX_NOW",
+   "score": null,
+   "rubric": {
+    "run1": null,
+    "run2": null,
+    "mean": null,
+    "stumped": "open: no platform run exists for arch 13"
+   },
+   "correctness": "mostly_correct (94 figures checked; 19-row fork list run in code; 0/1,728 Cartesian flips; 0 unpinned forks; 0 giveaways; 3 answer-block rebuildability items fixed alongside Pass-1 leak-reader calendar/duplicate realism polish)",
+   "determinism": "pinned",
+   "depth_level": 5,
+   "must_fix": [
+    "Alternatives Box Valid Route 1: specify 4-hour discrete-bin Breslow counting-process Cox PH with L2 penalty 0.0001 (made)",
+    "Independent step 1: state 18 one-hot 4-hour bin indicators with L2 penalty 0.0001 and L-BFGS-B maxiter 85, DR-CCW 0.01-0.99 clip and IPW cap 30, and pad MTL-06 Step 1 upper band to 73.50 (made)",
+    "Independent step 3: state exact Fourier day index (obs_date - 2024-01-01).days / 365.25 and 6 late-2026 simultaneous episodes definition (made)"
+   ],
+   "fixed": "2026-12-11, in world.py, pack.py, results.py, writeup.py, metadata.py (core.py frozen and untouched; 0.000 drift on all primary figures)",
+   "md5s": {
+    "prompt.txt": "7be578d2669445d6b3486cd9191a49b1",
+    "target.zip": "676d0c793f0bebd6404d7ff0807ddd5c",
+    "submission.md": "08c5919b6f1a5f03dea30cd50bfb5bce"
+   }
+  },
+  {
+   "date": "2026-12-11",
+   "mode": "determinism",
+   "architecture": 13,
+   "report": "determinism_check_report_pass2.md",
+   "verdict": "DETERMINISTIC, FIX_NOW",
+   "score": null,
+   "rubric": {
+    "run1": null,
+    "run2": null,
+    "mean": null,
+    "stumped": "open: no platform run exists for arch 13"
+   },
+   "correctness": "correct_with_minor_wording_clarifications (0 mismatches on committed figures and bands; 16 forks run in code; 0/1,728 Cartesian flips; end-to-end Strongest Rival lands 21/21 figures in band with exact Wave-1 call and gap CAD 39.04k; 3 minor prose-only clarifications applied in writeup.py with prompt.txt, target.zip, and golden.zip bit-identical)",
+   "determinism": "pinned",
+   "depth_level": 5,
+   "must_fix": [
+    "Independent step 1 item 3: state z-score standardized continuous covariates (customs_risk_score, vessel_delay_hrs) before L2 penalty 0.0001 and maxiter 85 (made)",
+    "Step 3 item 4 and Alternatives Box Valid Route 6: clarify 12-quarter fixed effects added alongside annual Fourier seasonality (made)",
+    "Alternatives Box Valid Route 3: clarify DR-CCW augments fitted discrete-time hazard outcome model over Day-0 activations under 4 hours (made)"
+   ],
+   "fixed": "2026-12-11, in writeup.py only (prompt.txt 7be578d2669445d6b3486cd9191a49b1, target.zip d8ac556c81a5a8752c4d20f279342ca2, golden.zip 24fd94eb75b8c390bca276a8fd96700e bit-identical; all final gates PASS)",
+   "md5s": {
+    "prompt.txt": "7be578d2669445d6b3486cd9191a49b1",
+    "target.zip": "d8ac556c81a5a8752c4d20f279342ca2",
+    "submission.md": "578d58eb1ac2b4eb590c7309df9e7c4e"
+   }
   }
  ],
  "prompt_rewritten": true,
  "precut": {
   "exit": 0,
   "date": "2026-12-11",
-  "note": "PASS task6: 118 checks, 0 FAIL, 0 WARN; corelib level 5; skeleton severity none (1 benign WARN); guard 0 BLOCK; voice-check 29/29 PASS"
+  "note": "PASS task6: 103 checks, 0 FAIL, 0 WARN; corelib level 5; skeleton severity none; guard 0 BLOCK; voice-check 29/29 PASS"
  },
  "core": {
   "exit": 0,
@@ -505,22 +561,22 @@
  "seed_world": 61301,
  "precut_exit": 0,
  "paper_pair": 10.0,
- "call": "Sequence TOR-05 Toronto-Vaughan (CAD 243.2k/1,000 lifts, 38 crew-weeks), HAL-07 Halifax (CAD 229.1k, 34 crew-weeks), and PRU-02 Prince Rupert (CAD 221.2k, 36 crew-weeks) into 2027 Wave 1 (108 of 110 crew-weeks), deferring MTL-06 Montreal (CAD 181.9k), CGY-03 Calgary (CAD 162.2k), WPG-04 Winnipeg (CAD 150.1k), and VAN-01 Vancouver (CAD 137.0k) to 2028 Wave 2 under Standard BIF-OPS-2027.",
+ "call": "Sequence TOR-05 Toronto-Vaughan (CAD 243.18k/1,000 lifts, 38 crew-weeks), HAL-07 Halifax (CAD 229.07k, 34 crew-weeks), and PRU-02 Prince Rupert (CAD 221.28k, 36 crew-weeks) into 2027 Wave 1 (108 of 110 crew-weeks), deferring MTL-06 Montreal (CAD 181.85k), CGY-03 Calgary (CAD 162.17k), WPG-04 Winnipeg (CAD 150.06k), and VAN-01 Vancouver (CAD 137.02k) to 2028 Wave 2 under Standard BIF-OPS-2027.",
  "stump": "Three all-hard independent silent-diagnostic stumps on Boreal Intermodal Freight Corp. (Canada, CAD, seed 61301): S1 mid-stay PRIORITY_LANE two-way immortal-time competing risks (opens PRU-02, traps VAN-01); S2 cross-grain balanced-history opposite-signed curved shipper-class rail-window compression (opens TOR-05, traps CGY-03); S3 3x3 cross-window gate surcharge substitution and dual-turn complementarity (opens HAL-07, traps WPG-04); MTL-06 guards over-correction on all three.",
- "chain": "S1 2027 Day-0 PRIORITY_LANE residual penalty CAD k/1k lifts (VAN-01 25.40, PRU-02 126.40, MTL-06 67.06); S2 2027 crane rehandle-overrun hrs/1k lifts (CGY-03 123.50, TOR-05 284.80, MTL-06 159.70); S3 2027 diverted gate TEU/1k baseline lifts (WPG-04 132.40, HAL-07 427.80, MTL-06 171.80); Combine (ungraded): 1.00*S1 + 0.45*S2 + 0.25*S3 ranked descending under 110 crew-week cap -> Wave 1 {TOR-05, HAL-07, PRU-02} (108 wks).",
- "leak_verdict": null,
- "gates": null,
+ "chain": "S1 2027 Day-0 PRIORITY_LANE residual penalty CAD k/1k lifts (VAN-01 25.40, PRU-02 126.47, MTL-06 67.04); S2 2027 crane rehandle-overrun hrs/1k lifts (CGY-03 123.45, TOR-05 284.83, MTL-06 159.67); S3 2027 diverted gate TEU/1k baseline lifts (WPG-04 132.42, HAL-07 427.84, MTL-06 171.85); Combine (ungraded): 1.00*S1 + 0.45*S2 + 0.25*S3 ranked descending under 110 crew-week cap -> Wave 1 {TOR-05, HAL-07, PRU-02} (108/110 wks).",
+ "leak_verdict": "CLEAN (leak.py REVIEW-only, 0 LEAK; Pass-1 and Pass-2 isolated leak-reader 0 leaks, all 6 questions clean, all 6 REVIEW lines ruled harmless)",
+ "gates": "15/15 gates PASS (0 FAIL): precut PASS, effort PASS (depth level 5, careful 10.0, 9/9 perturbations hold), tells PASS, voice PASS (29/29), leak WARN (0 LEAK, 6/6 REVIEW harmless via Pass-2 leak-reader), figures PASS (361/361), stump PASS, steps PASS, containers PASS (0 FAIL, 0 WARN), heart WARN (0 BLOCK, skeleton severity none), surface PASS (0 BLOCK), checks PASS, verify PASS (standalone PWE-MLE + Agr-Cubic + 3x3 Gamma GLM + LibreOffice Calc 0 errors), rebuild PASS (byte-identical), cut PASS",
  "md5s": {
-  "prompt.txt": "a4e73e7df803da4264fdb3e081edd4ad",
-  "target.zip": "c272061068d90e1a8c1c4976764df62c",
-  "golden.zip": "ebf0fd54dfc2c27d591ce59b20de7bcd",
-  "submission.md": "459eb68d45552968ef123782fc701ca6",
-  "golden_json": "33101ce36f0efaa5cca1373757554dd8",
-  "golden_xlsx": "decc5f3ab915f63123f1e90d84dd5a37"
+  "prompt.txt": "7be578d2669445d6b3486cd9191a49b1",
+  "target.zip": "d8ac556c81a5a8752c4d20f279342ca2",
+  "golden.zip": "24fd94eb75b8c390bca276a8fd96700e",
+  "submission.md": "578d58eb1ac2b4eb590c7309df9e7c4e",
+  "golden_json": "093e1ce3f03ca08b698dc46a5ec8ae2c",
+  "golden_xlsx": "e710358833c7735860189ee25797032f"
  },
  "duplicate_check": {
-  "heart": "WARN (0 BLOCK), 2026-12-11: skeleton severity none across all builds/lineages/client skeletons; guard 0 BLOCK, max driver similarity 0.06 (0.03 outside this slot)",
+  "heart": "WARN (0 BLOCK), 2026-12-11: skeleton severity none across all builds/lineages/client skeletons; guard 0 BLOCK (benign template.chain_near vs ag_task1 and skeleton.house_lesson)",
   "surface": "PASS (0 BLOCK), 2026-12-11: zero promoted surface pairs across all builds",
-  "nearest": "ag_task5 arch 4 [spent] (skeleton severity none), task6 v11/v9 at 0.06 on driver"
+  "nearest": "ag_task1 (v2) [benign WARN]; zero BLOCKs"
  }
 }

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""task6/generator/world.py (Architecture 12): Institutional constants, Swiss national
-optical-fiber backbone metadata, file names, distinct container timestamps, and frozen
-core.py references for Helvetia Glasfaser AG (HGF).
+"""task6/generator/world.py (Architecture 13): Institutional constants, Canadian national
+intermodal rail-port terminal metadata, file names, distinct container timestamps, and frozen
+core.py references for Boreal Intermodal Freight Corp. (BIF).
 """
 import datetime as dt
 import os
@@ -12,220 +12,225 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 import core  # noqa: E402
 
-ORG = "Helvetia Glasfaser AG"
-SHORT_ORG = "HGF"
-STANDARD_ID = "HGF-SLA-2027"
-AS_OF = "2027-01-14"
+ORG = "Boreal Intermodal Freight Corp."
+SHORT_ORG = "BIF"
+STANDARD_ID = "BIF-OPS-2027"
+AS_OF = "2027-01-15"
 UTC = dt.timezone.utc
 
-SEED = core.SEED  # 61201
-RINGS = list(core.RINGS)  # ["GEN-01", "LAU-02", "BRN-03", "BAS-04", "ZUR-05", "LUG-06", "STG-07"]
-RING_NAMES = dict(core.RING_NAMES)
+SEED = core.SEED  # 61301
+TERMINALS = list(core.TERMINALS)  # ["VAN-01", "PRU-02", "CGY-03", "WPG-04", "TOR-05", "MTL-06", "HAL-07"]
+CREW_WEEKS = dict(core.CREW_WEEKS)
+WAVE1_CAP_WEEKS = int(core.WAVE1_CAP_WEEKS)  # 110
 
-W1 = core.W1  # 0.65
-W2 = core.W2  # 0.26
-W3 = core.W3  # 10.0
-THRESHOLD = core.THRESHOLD  # 240.0
+W1 = float(core.W1)  # 1.00 CAD k / CAD k S1 penalty per 1,000 lifts
+W2 = float(core.W2)  # 0.45 CAD k / crane rehandle-overrun hour (CAD 450/hr)
+W3 = float(core.W3)  # 0.25 CAD k / diverted TEU (CAD 250/TEU)
 
-SLA_CHF_PER_MIN = 12.50
-FEC_CHF_PER_EVENT = 5.00
-STATUTORY_WEEKS = 52
-NODES_PER_100KM = 10
-SHIFTS_PER_WEEK = int(core.S1_SHIFTS_PER_WEEK)  # 21
+S2_RATE_CAD_PER_HR = 450.0
+S3_MARGIN_CAD_PER_TEU = 250.0
+DWELL_HORIZON_HRS = 72.0
 
-# Affine physical-unit encodings (exact linear invariance for all Step 1, Step 2, Step 3 estimators)
-TRAFFIC_BASE_GBPS = 180.0
-TRAFFIC_SCALE_GBPS = 25.0
-DEPOT_CAP_BASE_TBPS = 16.0
-RACK_READY_BASE_PCT = 80.0
-RACK_READY_SCALE_PCT = 2.5
-DWDM_UTIL_BASE_PCT = 62.0
-DWDM_UTIL_SCALE_PCT = 4.5
-NODE_AGE_BASE_YR = 11.0
-NODE_AGE_SCALE_YR = 2.5
+# Exact affine physical-unit encodings (zero clipping -> exact linear invariance with core.py)
+CUSTOMS_RISK_BASE = 55.0
+CUSTOMS_RISK_SCALE = 10.0
+VESSEL_DELAY_BASE_HRS = 24.0
+VESSEL_DELAY_SCALE_HRS = 4.0
+AMBIENT_TEMP_BASE_C = 6.0
+AMBIENT_TEMP_SCALE_C = 9.0
+YARD_UTIL_BASE_PCT = 72.0
+YARD_UTIL_SCALE_PCT = 5.5
+RAIL_FREIGHT_IDX_BASE = 100.0
+RAIL_FREIGHT_IDX_SCALE = 8.0
 
-SHIFT_LABELS = ("NIGHT_00", "DAY_08", "EVENING_16")
-CABINET_LABELS = ("AERIAL_POLE", "BURIED_VAULT")
+OUTCOME_LABELS = ("EXPRESS_CLEAR", "RAIL_CUTOFF_MISS", "EXTENDED_STORAGE")
+SHIPPER_CLASSES = tuple(core.S2_CLASSES)
+GATE_WINDOWS = tuple(core.S3_WINDOWS)
 
-# West-to-east Swiss regional optical backbone ring metadata (non-alphabetical order)
-RING_META = {
-    "GEN-01": {
-        "name": "Geneve",
-        "legacy": "CH-GE-01",
-        "canton": "GE",
-        "alpine": False,
-        "noc_hub": "GVA-NOC1",
-        "depot_bay_group": "DEP-LEM-A",
-        "route_km": 412,
-        "draft_x_2027": 18.8,
-        "draft_p_2027": 17.8,
-        "draft_p3_2027": 0.21,
-        "utility": "SIG Services Industriels Geneve",
+# West-to-east Canadian regional intermodal rail-port terminal metadata (non-alphabetical order)
+TERMINAL_META = {
+    "VAN-01": {
+        "name": "Vancouver",
+        "legacy": "CA-BC-V1",
+        "province": "BC",
+        "corridor": "Pacific Gateway",
+        "rail_partner": "CN/CPKC West",
+        "crew_weeks": CREW_WEEKS["VAN-01"],
+        "annual_lifts_k": 342,
+        "draft_comp_2027": 2.5,
+        "draft_mix_2027": (0.48, 0.14, 0.38),
+        "draft_plan_fee": (58.0, 43.0, 30.8),
+        "bridge_corridor": "Fraser River Port Access / Golden Ears",
     },
-    "LAU-02": {
-        "name": "Lausanne",
-        "legacy": "CH-VD-02",
-        "canton": "VD",
-        "alpine": True,
-        "noc_hub": "LSN-NOC2",
-        "depot_bay_group": "DEP-LEM-B",
-        "route_km": 386,
-        "draft_x_2027": 13.8,
-        "draft_p_2027": 21.4,
-        "draft_p3_2027": 0.23,
-        "utility": "Romande Energie SA",
+    "PRU-02": {
+        "name": "Prince Rupert",
+        "legacy": "CA-BC-P2",
+        "province": "BC",
+        "corridor": "Skeena Rail",
+        "rail_partner": "CN North",
+        "crew_weeks": CREW_WEEKS["PRU-02"],
+        "annual_lifts_k": 218,
+        "draft_comp_2027": 3.0,
+        "draft_mix_2027": (0.46, 0.14, 0.40),
+        "draft_plan_fee": (58.5, 43.2, 30.8),
+        "bridge_corridor": "Ridley Island Commercial Access Corridor",
     },
-    "BRN-03": {
-        "name": "Bern",
-        "legacy": "CH-BE-03",
-        "canton": "BE",
-        "alpine": True,
-        "noc_hub": "BRN-NOC3",
-        "depot_bay_group": "DEP-MIT-A",
-        "route_km": 528,
-        "draft_x_2027": 14.0,
-        "draft_p_2027": 18.2,
-        "draft_p3_2027": 0.31,
-        "utility": "BKW Energie AG",
+    "CGY-03": {
+        "name": "Calgary",
+        "legacy": "CA-AB-C3",
+        "province": "AB",
+        "corridor": "Foothills Inland",
+        "rail_partner": "CPKC Prairie",
+        "crew_weeks": CREW_WEEKS["CGY-03"],
+        "annual_lifts_k": 196,
+        "draft_comp_2027": -6.0,
+        "draft_mix_2027": (0.68, 0.12, 0.20),
+        "draft_plan_fee": (58.0, 43.5, 30.6),
+        "bridge_corridor": "SE Calgary Heavy-Haul Permit Route",
     },
-    "BAS-04": {
-        "name": "Basel",
-        "legacy": "CH-BS-04",
-        "canton": "BS",
-        "alpine": False,
-        "noc_hub": "BSL-NOC4",
-        "depot_bay_group": "DEP-RHI-A",
-        "route_km": 294,
-        "draft_x_2027": 14.2,
-        "draft_p_2027": 14.6,
-        "draft_p3_2027": 0.21,
-        "utility": "IWB Industrielle Werke Basel",
+    "WPG-04": {
+        "name": "Winnipeg",
+        "legacy": "CA-MB-W4",
+        "province": "MB",
+        "corridor": "Prairie Hub",
+        "rail_partner": "CN Symington",
+        "crew_weeks": CREW_WEEKS["WPG-04"],
+        "annual_lifts_k": 184,
+        "draft_comp_2027": 3.0,
+        "draft_mix_2027": (0.44, 0.16, 0.40),
+        "draft_plan_fee": (64.0, 45.0, 29.0),
+        "bridge_corridor": "CentrePort Canada Commercial Access",
     },
-    "ZUR-05": {
-        "name": "Zurich",
-        "legacy": "CH-ZH-05",
-        "canton": "ZH",
-        "alpine": False,
-        "noc_hub": "ZRH-NOC5",
-        "depot_bay_group": "DEP-LIM-A",
-        "route_km": 465,
-        "draft_x_2027": 9.2,
-        "draft_p_2027": 18.4,
-        "draft_p3_2027": 0.23,
-        "utility": "EKZ Elektrizitaetswerke Kanton Zurich",
+    "TOR-05": {
+        "name": "Toronto-Vaughan",
+        "legacy": "CA-ON-T5",
+        "province": "ON",
+        "corridor": "Golden Horseshoe",
+        "rail_partner": "CPKC / CN Central",
+        "crew_weeks": CREW_WEEKS["TOR-05"],
+        "annual_lifts_k": 412,
+        "draft_comp_2027": 11.5,
+        "draft_mix_2027": (0.74, 0.12, 0.14),
+        "draft_plan_fee": (59.0, 43.6, 31.0),
+        "bridge_corridor": "Highway 407 ETR Freight Corridor",
     },
-    "LUG-06": {
-        "name": "Lugano",
-        "legacy": "CH-TI-06",
-        "canton": "TI",
-        "alpine": True,
-        "noc_hub": "LUG-NOC6",
-        "depot_bay_group": "DEP-TIC-A",
-        "route_km": 348,
-        "draft_x_2027": 14.2,
-        "draft_p_2027": 17.6,
-        "draft_p3_2027": 0.12,
-        "utility": "AET Azienda Elettrica Ticinese",
+    "MTL-06": {
+        "name": "Montreal",
+        "legacy": "CA-QC-M6",
+        "province": "QC",
+        "corridor": "St. Lawrence",
+        "rail_partner": "CN / CPKC East",
+        "crew_weeks": CREW_WEEKS["MTL-06"],
+        "annual_lifts_k": 315,
+        "draft_comp_2027": 10.0,
+        "draft_mix_2027": (0.16, 0.10, 0.74),
+        "draft_plan_fee": (64.0, 45.2, 26.8),
+        "bridge_corridor": "Autoroute 25 / 30 Tolled Bridge Corridor",
     },
-    "STG-07": {
-        "name": "St. Gallen",
-        "legacy": "CH-SG-07",
-        "canton": "SG",
-        "alpine": True,
-        "noc_hub": "STG-NOC7",
-        "depot_bay_group": "DEP-OST-A",
-        "route_km": 419,
-        "draft_x_2027": 8.2,
-        "draft_p_2027": 20.4,
-        "draft_p3_2027": 0.30,
-        "utility": "SAK St.Gallisch-Appenzellische Kraftwerke",
+    "HAL-07": {
+        "name": "Halifax",
+        "legacy": "CA-NS-H7",
+        "province": "NS",
+        "corridor": "Atlantic Gateway",
+        "rail_partner": "CN Atlantic",
+        "crew_weeks": CREW_WEEKS["HAL-07"],
+        "annual_lifts_k": 204,
+        "draft_comp_2027": 3.5,
+        "draft_mix_2027": (0.44, 0.16, 0.40),
+        "draft_plan_fee": (64.5, 45.5, 29.0),
+        "bridge_corridor": "Halifax Harbour MacKay Bridge",
     },
 }
 
-LEGACY_TO_CANON = {v["legacy"]: k for k, v in RING_META.items()}
+LEGACY_TO_CANON = {v["legacy"]: k for k, v in TERMINAL_META.items()}
 
 PEOPLE = {
-    "ops_dir": "Branislav Keller",
-    "noc_lead": "Sabri Seiler",
-    "dwdm_lead": "Raffael Steffen",
-    "field_lead": "Jose Grob",
-    "plan_lead": "Nikolaos Gut",
-    "gov_lead": "Julian Blum",
+    "ops_dir": "Courtney Bruce",
+    "rail_lead": "Tara Lucero",
+    "yard_lead": "Jessica Peters",
+    "gate_lead": "Nicholas Huber",
+    "plan_lead": "Joshua Perez",
+    "gov_lead": "Cindy Newton",
+    "fin_lead": "David Fields",
+    "eng_lead": "John Hendricks",
 }
 
 FILES = {
-    "charter_pdf": "HGF_SLA_2027_Charter.pdf",
-    "minutes_docx": "network_ops_review_minutes_dec2026.docx",
-    "crosswalk": "ring_code_crosswalk.csv",
-    "schedule_xlsx": "backbone_schedule_2027.xlsx",
-    "sla_shifts": "ring_traffic_and_sla_penalties_2024_2026.csv",
-    "depot_avail": "noc_transponder_availability_2024_2026.csv",
-    "amp_ber": "amplifier_thermal_load_and_ber_2024_2026.csv",
-    "otdr_checks": "access_node_otdr_checks_2024_2026.csv",
-    "node_repairs": "node_emergency_repairs_2024_2026.csv",
-    "dist_power": "alpine_transit_power_tariffs_2024_2026.csv",
-    "dist_duct": "cantonal_duct_lease_index_2024_2026.csv",
-    "dist_freight": "spare_optics_warehouse_freight_2024_2026.xlsx",
+    "charter_pdf": "BIF_OPS_2027_Charter.pdf",
+    "minutes_docx": "terminal_ops_review_minutes_dec2026.docx",
+    "crosswalk": "terminal_code_crosswalk.csv",
+    "plan_xlsx": "terminal_operating_plan_2027.xlsx",
+    "dwell_csv": "import_container_dwell_2024_2026.csv",
+    "activations_csv": "priority_lane_activations_2024_2026.csv",
+    "turnaround_csv": "yard_turnaround_events_2024_2026.csv",
+    "agreements_csv": "shipper_service_agreements_2024_2026.csv",
+    "gate_vol_csv": "terminal_gate_volumes_2024_2026.csv",
+    "tariffs_csv": "gate_surcharge_tariffs_2024_2026.csv",
+    "dist_diesel": "cn_cpkc_locomotive_diesel_index_2024_2026.csv",
+    "dist_tolls": "provincial_drayage_bridge_tolls_2024_2026.csv",
+    "dist_snow": "terminal_winter_snow_removal_ledger_2024_2026.xlsx",
 }
 
-GOLDEN_JSON = "hgf_2027_backbone_designations.json"
-GOLDEN_XLSX = "hgf_2027_ring_reliability_model.xlsx"
+GOLDEN_FILES = {
+    "json": "boreal_2027_wave1_schedule.json",
+    "xlsx": "boreal_2027_terminal_risk_model.xlsx",
+}
 
-# Distinct per-file container timestamps (chronologically coherent:
-# Board ratifies APPROVED_2027 on 11 Dec 2026 -> Minutes 15 Dec -> Charter Ed. 3.4 16 Dec -> Exports Jan 2027 <= AS_OF 2027-01-14)
+# Strictly distinct per-file timestamps (every pack file <= 2027-01-14 < AS_OF 2027-01-15)
+# officepdf.build takes aware datetimes (created, modified); postprocess takes ISO UTC strings ending Z
+# (Word normalize_docx requires :00Z seconds).
 PDF_STAMP = (
     FILES["charter_pdf"],
     PEOPLE["ops_dir"],
-    dt.datetime(2026, 12, 16, 9, 14, 22, tzinfo=UTC),
+    dt.datetime(2026, 12, 16, 14, 15, 0, tzinfo=UTC),
+    dt.datetime(2026, 12, 16, 15, 22, 10, tzinfo=UTC),
 )
-# Word timestamps require whole minutes (:00Z)
+
 DOCX_STAMP = (
     FILES["minutes_docx"],
-    PEOPLE["ops_dir"],
     PEOPLE["gov_lead"],
-    "2026-12-15T14:20:00Z",
-    "2026-12-15T17:08:00Z",
+    PEOPLE["ops_dir"],
+    "2026-12-14T16:40:00Z",
+    "2026-12-15T11:14:00Z",
 )
-OFFICE_STAMPS = [
-    (
-        FILES["schedule_xlsx"],
+
+XLSX_STAMPS = {
+    FILES["plan_xlsx"]: (
         PEOPLE["plan_lead"],
         PEOPLE["ops_dir"],
-        "2026-11-05T08:30:00Z",
-        "2026-12-11T16:42:14Z",
+        "2026-12-09T13:18:42Z",
+        "2026-12-11T17:05:19Z",
     ),
-    (
-        FILES["dist_freight"],
-        PEOPLE["field_lead"],
-        PEOPLE["field_lead"],
-        "2026-10-15T10:12:00Z",
-        "2026-12-21T11:34:41Z",
+    FILES["dist_snow"]: (
+        PEOPLE["fin_lead"],
+        PEOPLE["fin_lead"],
+        "2027-01-02T10:11:25Z",
+        "2027-01-03T14:37:51Z",
     ),
-]
-GOLDEN_XLSX_STAMP = (
-    GOLDEN_XLSX,
-    PEOPLE["plan_lead"],
-    PEOPLE["ops_dir"],
-    "2027-01-15T09:40:00Z",
-    "2027-01-16T15:28:19Z",
-)
-GOLDEN_EXPORTED = {
-    GOLDEN_JSON: dt.datetime(2027, 1, 16, 15, 19, 43, tzinfo=UTC),
 }
 
-EXPORTED = {
-    FILES["crosswalk"]:    dt.datetime(2026, 10, 16, 11, 18, 27, tzinfo=UTC),
-    FILES["dist_power"]:   dt.datetime(2027, 1, 3, 12, 31, 42, tzinfo=UTC),
-    FILES["dist_duct"]:    dt.datetime(2027, 1, 4, 9, 44, 15, tzinfo=UTC),
-    FILES["depot_avail"]:  dt.datetime(2027, 1, 5, 13, 27, 51, tzinfo=UTC),
-    FILES["sla_shifts"]:   dt.datetime(2027, 1, 6, 15, 42, 18, tzinfo=UTC),
-    FILES["amp_ber"]:      dt.datetime(2027, 1, 7, 10, 53, 39, tzinfo=UTC),
-    FILES["otdr_checks"]:  dt.datetime(2027, 1, 9, 14, 16, 24, tzinfo=UTC),
-    FILES["node_repairs"]: dt.datetime(2027, 1, 11, 11, 49, 8, tzinfo=UTC),
+FILE_MTIMES = {
+    FILES["crosswalk"]: dt.datetime(2026, 10, 19, 14, 8, 12, tzinfo=UTC),
+    FILES["plan_xlsx"]: dt.datetime(2026, 12, 11, 17, 5, 19, tzinfo=UTC),
+    FILES["minutes_docx"]: dt.datetime(2026, 12, 15, 11, 14, 0, tzinfo=UTC),
+    FILES["charter_pdf"]: dt.datetime(2026, 12, 16, 15, 22, 10, tzinfo=UTC),
+    FILES["dist_snow"]: dt.datetime(2027, 1, 3, 14, 37, 51, tzinfo=UTC),
+    FILES["dist_diesel"]: dt.datetime(2027, 1, 4, 9, 14, 27, tzinfo=UTC),
+    FILES["dist_tolls"]: dt.datetime(2027, 1, 5, 11, 42, 9, tzinfo=UTC),
+    FILES["agreements_csv"]: dt.datetime(2027, 1, 6, 10, 29, 44, tzinfo=UTC),
+    FILES["tariffs_csv"]: dt.datetime(2027, 1, 7, 15, 16, 38, tzinfo=UTC),
+    FILES["activations_csv"]: dt.datetime(2027, 1, 8, 13, 51, 17, tzinfo=UTC),
+    FILES["dwell_csv"]: dt.datetime(2027, 1, 9, 16, 23, 54, tzinfo=UTC),
+    FILES["turnaround_csv"]: dt.datetime(2027, 1, 11, 12, 7, 31, tzinfo=UTC),
+    FILES["gate_vol_csv"]: dt.datetime(2027, 1, 12, 18, 4, 46, tzinfo=UTC),
 }
 
-START_DATE = dt.date(2024, 1, 1)
-
-
-def day_to_iso(day_idx):
-    return (START_DATE + dt.timedelta(days=int(day_idx))).isoformat()
+GOLDEN_STAMPS = {
+    GOLDEN_FILES["json"]: dt.datetime(2027, 1, 16, 14, 19, 28, tzinfo=UTC),
+    GOLDEN_FILES["xlsx"]: (
+        PEOPLE["eng_lead"],
+        PEOPLE["plan_lead"],
+        "2027-01-16T15:42:11Z",
+        "2027-01-17T10:28:37Z",
+    ),
+}
