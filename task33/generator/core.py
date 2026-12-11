@@ -26,14 +26,21 @@ Step R1 (hard, S1, what): the share of each sector's discharges the radar report
   the caught ones over-represent the hours just before a pass; the hours the record shows look like the hours ships
   discharge at any time of day. The clock is each caught hour weighted by the inverse of the catch at that hour
   (the lifetime law from the tracking log and the sector's own scene schedule), and the catch is that clock's.
-Step R2 (hard, S2, who): the share of each sector's alerts that were genuine discharges. Chance names are netted with
-  the shifted-date runs; the rate at which a genuine slick's own ship is named comes from the slicks a flight found,
-  but flights go mostly to named alerts, so the found slicks are weighted by the inverse of their tasking rate.
+Step R2 (hard, S2, who): the share of each sector's alerts that were genuine discharges, from every record that bears
+  on it in one likelihood: an alert is genuine with its sector's share; a genuine alert names a ship with the naming
+  rate plus chance, a look-alike by chance only (the shifted-date runs binomial in the chance rate); a flown genuine
+  alert is found with a fitted find chance times its slick's survival over the flight's delay given its age at the
+  report (the age law from the named alerts' passage times, chance names netted; the lifetime law from the tracking
+  log); a flown look-alike is never found. Tasking depends on the named status only, so it drops out once the
+  likelihood conditions on it. The found slicks taken as they come over-state the naming rate (flights go mostly to
+  named alerts); the naming rates alone, weighted by the inverse tasking, leave the flights' finds and the ages
+  unused.
 Step R3 (hard, S3, when): each sector's 2027 transits. The scheme's move is still going on: the northbound through
   flow is one stream split between two lanes, the split's path fitted and carried to 2027; a level step averages the
   first eighteen months of the move.
 
-Arithmetic on the architect's world; nothing here reads a prompt or solves a task. numpy and math only.
+Arithmetic on the architect's world; nothing here reads a prompt or solves a task. numpy, math and scipy's
+optimizer for the step 2 likelihood.
 """
 import math
 import os
@@ -516,6 +523,95 @@ def flights_share(w):
     return float(w["oil"].sum() / max(w["tasked"].sum(), 1))
 
 
+# ---------------------------------------------------------------- step R2 golden: one likelihood over every record
+AGE_E = np.arange(0.0, 49.0, 1.0)              # ages at the first report, hourly bins to the 48 h the runs cover
+BOOT = dict(seed=37, draws=200)                # the tightness check: alerts resampled within each sector
+ALERT_COLS = ("a_t", "named", "pas", "plac", "plac_off", "tasked", "delay", "oil", "a_real", "own", "a_birth", "a_life")
+
+
+def netted_ages(W, cols=None, width=1):
+    """The age law of the genuine alerts at their first report: the named alerts' ages (report time less the named
+    ship's passage), less the chance names' ages the shifted-date runs give, pooled over sectors."""
+    ed = AGE_E[::width]
+    H = np.zeros(ed.size - 1)
+    for k in KEYS:
+        w = W[k]
+        N = w["a_t"].size
+        plac = w["plac"] if cols is None else w["plac"][:, list(cols)]
+        off = w["plac_off"] if cols is None else w["plac_off"][:, list(cols)]
+        fr = float(plac.mean())
+        own_n = (w["named"].sum() - N * fr) / (1 - fr)
+        h0 = np.histogram(np.clip((w["a_t"] - w["pas"])[w["named"]], 0, ed[-1] - 1e-6), ed)[0].astype(float)
+        q = np.histogram(off[plac], ed)[0].astype(float)
+        H += h0 - (N - own_n) * fr * q / max(q.sum(), 1.0)
+    H = np.maximum(H, 0.0)
+    return ed, H / H.sum()
+
+
+def surv_delay(form, th, ages=None):
+    """A flown genuine slick's chance of being alive at the flight's delay. With an age law (edges, weights): the
+    survival from its age at the report, S(age + d) / S(age), averaged over that law. Without: the equilibrium
+    residual life (a slick found at a random time, the tracking log's own law)."""
+    if ages is None:
+        return lambda d: surv_eq(form, th, d)
+    ed, H = ages
+    mid = (ed[1:] + ed[:-1]) / 2
+    S0 = np.maximum(surv(form, th, mid), 1e-12)
+
+    def f(d):
+        d = np.asarray(d, dtype=float)
+        return (H[None, :] * surv(form, th, mid[None, :] + d[:, None]) / S0[None, :]).sum(1)
+    return f
+
+
+def joint_share(W, sdel, f_fixed=None, cols=None):
+    """Every sector's genuine share, the naming rate and the find chance, by maximum likelihood over the alerts, the
+    matching runs (actual date and shifted dates) and the flights."""
+    from scipy import optimize as opt, special as sp
+    idx, nm, fl, oil, q0, ks, ns = [], [], [], [], [], [], []
+    for i, k in enumerate(KEYS):
+        w = W[k]
+        plac = w["plac"] if cols is None else w["plac"][:, list(cols)]
+        idx.append(np.full(w["a_t"].size, i))
+        nm.append(w["named"])
+        fl.append(w["tasked"])
+        oil.append(w["oil"])
+        q0.append(np.where(w["tasked"], sdel(w["delay"]), 0.0))
+        ks.append(float(plac.sum()))
+        ns.append(float(plac.size))
+    idx, nm, fl, oil, q0 = (np.concatenate(x) for x in (idx, nm, fl, oil, q0))
+    ks, ns = np.array(ks), np.array(ns)
+    nk = len(KEYS)
+
+    def nll(x):
+        g = sp.expit(x[:nk])[idx]
+        a = sp.expit(x[nk])
+        c = sp.expit(x[nk + 1:2 * nk + 1])
+        cs = c[idx]
+        f = sp.expit(x[2 * nk + 1]) if f_fixed is None else f_fixed
+        q = np.clip(q0 * f, 1e-12, 1 - 1e-12)
+        pg = a + (1 - a) * cs
+        lg = np.where(nm, pg, 1 - pg) * np.where(fl, np.where(oil, q, 1 - q), 1.0)
+        ln = np.where(nm, cs, 1 - cs) * np.where(fl, np.where(oil, 0.0, 1.0), 1.0)
+        return -(np.log(g * lg + (1 - g) * ln + 1e-300).sum() + (ks * np.log(c) + (ns - ks) * np.log(1 - c)).sum())
+    x0 = np.concatenate([np.zeros(nk), [0.2], np.full(nk, -2.0), [1.5]])
+    r = opt.minimize(nll, x0, method="BFGS")
+    shares = {k: float(sp.expit(r.x[i])) for i, k in enumerate(KEYS)}
+    return shares, float(sp.expit(r.x[nk])), (float(sp.expit(r.x[2 * nk + 1])) if f_fixed is None else f_fixed)
+
+
+def strat_share(w, find):
+    """Flights by named status: the OIL share of each stratum's flights over its find chance, weighted by the named
+    share (find None: every genuine slick flown is found)."""
+    m = float(w["named"].mean())
+    out = 0.0
+    for s_, wt in ((True, m), (False, 1 - m)):
+        fl = w["tasked"] & (w["named"] == s_)
+        den = float(fl.sum()) if find is None else float(np.sum(find(w["delay"][fl])))
+        out += wt * (float(w["oil"][fl].sum()) / den if den > 0 else 0.0)
+    return float(min(out, 1.0))
+
+
 # ---------------------------------------------------------------- step R3: the 2027 transits
 def _season_cols(m, kind):
     if kind == "dummies":
@@ -669,18 +765,74 @@ def build():
     C_true = {k: catch(T[k][0], f_true, mass_true, True) for k in KEYS}
 
     # ---- R2 -------------------------------------------------------------------------------------------------
-    A = {"golden": a_hat(W), "hurried": 1.0, "rigorous": a_hat(W, "confirmed"), "over": a_hat(W, "over"),
+    # the naming rate alone: every genuine slick named, the found slicks as they come, over-weighted, tasking-weighted
+    A = {"tasking": a_hat(W), "hurried": 1.0, "rigorous": a_hat(W, "confirmed"), "over": a_hat(W, "over"),
          "pooled": a_hat(W, "pooled")}
-    for i, cols in enumerate(halves):
-        A["half%d" % i] = a_hat(W, "golden", cols)
-    R2 = {n: {k: share(W, k, A[n]) for k in KEYS} for n in ("golden", "hurried", "rigorous", "over", "pooled")}
+    R2 = {n: {k: share(W, k, A[n]) for k in KEYS} for n in ("tasking", "hurried", "rigorous", "over", "pooled")}
     R2["one_fact"] = R2["rigorous"]
-    V2 = ["pooled"]
+    # the golden: one likelihood over the alerts, the matching runs and the flights, each flown slick's survival over
+    # its delay given its age at the report
+    ages_g = netted_ages(W)
+    sd_g = surv_delay(gform, laws[gform], ages_g)
+    J = {"golden": joint_share(W, sd_g)}
+    R2["golden"] = J["golden"][0]
+    A["golden"], A["find"] = J["golden"][1], J["golden"][2]
+    V2 = []
+
+    def addv(tag, res):
+        J[tag] = res
+        R2[tag] = res[0]
+        V2.append(tag)
+    for form in admitted:
+        if form != gform:
+            addv("v2_%s" % form, joint_share(W, surv_delay(form, laws[form], ages_g)))
+            addv("v2_%s_f090" % form, joint_share(W, surv_delay(form, laws[form], ages_g), f_fixed=P_SEE))
+    addv("v2_f090", joint_share(W, sd_g, f_fixed=P_SEE))
+    for wd in (2, 3):
+        addv("v2_age%dh" % wd, joint_share(W, surv_delay(gform, laws[gform], netted_ages(W, width=wd))))
     for i, cols in enumerate(halves):
-        R2["v2_half%d" % i] = {k: share(W, k, A["half%d" % i], cols) for k in KEYS}
-        V2.append("v2_half%d" % i)
+        addv("v2_half%d" % i, joint_share(W, surv_delay(gform, laws[gform], netted_ages(W, cols)), cols=cols))
+    # the routes the record refuses or the pin passes over, measured on the same arrays
+    sd_eq = surv_delay(gform, laws[gform])
+    J["eq_fit"] = joint_share(W, sd_eq)
+    J["eq_090"] = joint_share(W, sd_eq, f_fixed=P_SEE)
+    R2["eq_fit"], R2["eq_090"] = J["eq_fit"][0], J["eq_090"][0]
+    fg = A["find"]
+    R2["strat_cond"] = {k: strat_share(W[k], lambda d: fg * sd_g(d)) for k in KEYS}
+    R2["strat_cond_090"] = {k: strat_share(W[k], lambda d: P_SEE * sd_g(d)) for k in KEYS}
+    R2["strat_eq_090"] = {k: strat_share(W[k], lambda d: P_SEE * sd_eq(d)) for k in KEYS}
+    R2["strat_eq_1"] = {k: strat_share(W[k], sd_eq) for k in KEYS}
+    R2["strat_raw"] = {k: strat_share(W[k], None) for k in KEYS}
     R2["flights"] = {k: flights_share(W[k]) for k in KEYS}
     P_true = {k: float(W[k]["a_real"].mean()) for k in KEYS}
+
+    # the tightness of each route on F3 and F4: alerts resampled within each sector (seeded), the tracking log held
+    def boot_routes(WW):
+        ag = netted_ages(WW)
+        sg = surv_delay(gform, laws[gform], ag)
+        jg = joint_share(WW, sg)
+        at = a_hat(WW)
+        ac = a_hat(WW, "confirmed")
+        return {"golden": jg[0], "tasking": {k: share(WW, k, at) for k in KEYS},
+                "rigorous": {k: share(WW, k, ac) for k in KEYS}, "hurried": {k: share(WW, k, 1.0) for k in KEYS},
+                "strat_cond": {k: strat_share(WW[k], lambda d: jg[2] * sg(d)) for k in KEYS},
+                "strat_raw": {k: strat_share(WW[k], None) for k in KEYS},
+                "flights": {k: flights_share(WW[k]) for k in KEYS}}
+    rb = np.random.default_rng(BOOT["seed"])
+    draws = []
+    for _ in range(BOOT["draws"]):
+        WW = {}
+        for k in KEYS:
+            w = W[k]
+            ii = rb.integers(0, w["a_t"].size, w["a_t"].size)
+            WW[k] = {c: (w[c][ii] if c in ALERT_COLS else w[c]) for c in w}
+        draws.append(boot_routes(WW))
+    TIGHT = {}
+    for rt in draws[0]:
+        TIGHT[rt] = {}
+        for k in ("AV", "DU"):
+            v = np.array([d[rt][k] for d in draws])
+            TIGHT[rt][k] = (float(R2[rt][k]), float(np.std(v, ddof=1)), float(np.std(v, ddof=1) / R2[rt][k]))
 
     # ---- R3 -------------------------------------------------------------------------------------------------
     R3 = {"golden": transits_2027(W), "hurried": transits_2027(W, "hurried"),
@@ -699,7 +851,7 @@ def build():
 
     return dict(W=W, T=T, laws=laws, ll=ll, aic=aic, gform=gform, admitted=admitted, MASS=MASS, mass_true=mass_true, f_g=f_g, f_u=f_u,
                 f_d=f_d, f_true=f_true, R1=R1, V1=V1, C_true=C_true, A=A, R2=R2, V2=V2, P_true=P_true, R3=R3, V3=V3,
-                T_true=T_true)
+                T_true=T_true, J=J, TIGHT=TIGHT, ages_g=ages_g)
 
 
 def main():
@@ -830,15 +982,69 @@ def main():
             "figures": [{a: b for a, b in f.items() if a not in ("kind", "sector")} for f in figures],
             "falsification": fal, "run_routes": rr}
 
+    F3b = [f["band"] for f in figures if f["id"] == "F3"][0]
+    F4b = [f["band"] for f in figures if f["id"] == "F4"][0]
+
     # ---- print what the note copies ---------------------------------------------------------------------------
     print("discharge clock (share of discharges by hour, UTC): world / golden / caught hours / any hour")
     for lo in range(0, 24, 3):
         sl = slice(lo * NSUB, (lo + 3) * NSUB)
         print("  %02d-%02d h  %.3f  %.3f  %.3f  %.3f" % (lo, lo + 3, B["f_true"][sl].sum() / B["f_true"].sum(),
               B["f_g"][sl].sum() / B["f_g"].sum(), B["f_d"][sl].sum() / B["f_d"].sum(), 3 / 24.0))
-    print("naming rate of a genuine slick: golden (flights weighted by their tasking) %.3f, the found slicks as they "
-          "come %.3f, over-weighted %.3f, tasking pooled %.3f; world %.2f" % (
-              B["A"]["golden"], B["A"]["rigorous"], B["A"]["over"], B["A"]["pooled"], A_TRUE))
+    print("naming rate of a genuine slick: golden (one likelihood) %.3f with the find chance %.3f; the naming rates "
+          "alone with the found slicks weighted by their tasking %.3f, tasking pooled %.3f, as they come %.3f, "
+          "over-weighted %.3f; world %.2f" % (B["A"]["golden"], B["A"]["find"], B["A"]["tasking"], B["A"]["pooled"],
+                                             B["A"]["rigorous"], B["A"]["over"], A_TRUE))
+    ed, Hg = B["ages_g"]
+    sg = surv_delay(B["gform"], B["laws"][B["gform"]], B["ages_g"])
+    se = surv_delay(B["gform"], B["laws"][B["gform"]])
+    print("age at the first report of the genuine alerts (netted): mean %.2f h, %.0f%% over 8 h; a flown slick alive at "
+          "a 1, 2, 3, 4 h delay, given its age: %s; equilibrium residual life: %s" % (
+              float((Hg * (ed[1:] + ed[:-1]) / 2).sum()), 100 * float(Hg[(ed[:-1] >= 8)].sum()),
+              " ".join("%.3f" % x for x in sg(np.array([1, 2, 3, 4.0]))),
+              " ".join("%.3f" % x for x in se(np.array([1, 2, 3, 4.0])))))
+    print("step 2 family (F3 Avon Lane, F4 Dunmore Lane; naming rate, find chance; tiers):")
+    for tag in ["golden"] + V2:
+        tt = {NAMES[k]: discharges(W, k, R1["golden"][k][1], R1["golden"][k][2], R2[tag][k], R3["golden"][k])
+              for k in KEYS}
+        print("  %-22s F3 %.4f  F4 %.4f  a %.3f  f %.3f  %s" % (tag, R2[tag]["AV"], R2[tag]["DU"], B["J"][tag][1],
+              B["J"][tag][2], " ".join("%.1f" % tt[n] for n in names)))
+    print("step 2 routes outside the family (F3, F4; Avon Lane and Dunmore Lane totals, tiers):")
+    for tag, lab in (("hurried", "every genuine slick named (a = 1)"), ("rigorous", "the found slicks as they come"),
+                     ("over", "over-weighted"), ("flights", "the raw OIL share of flights"),
+                     ("tasking", "naming rates alone, tasking-weighted"), ("pooled", "the same, tasking pooled"),
+                     ("eq_fit", "one likelihood, equilibrium life, f fitted"),
+                     ("eq_090", "one likelihood, equilibrium life, f 0.90"),
+                     ("strat_cond", "flights by named status, age-given life, f fitted"),
+                     ("strat_cond_090", "flights by named status, age-given life, f 0.90"),
+                     ("strat_eq_090", "flights by named status, equilibrium life, f 0.90"),
+                     ("strat_eq_1", "flights by named status, equilibrium life, no find chance"),
+                     ("strat_raw", "flights by named status, raw")):
+        tt = {NAMES[k]: discharges(W, k, R1["golden"][k][1], R1["golden"][k][2], R2[tag][k], R3["golden"][k])
+              for k in KEYS}
+        calls = tuple(int(sum(tt[n] >= x for x in LINES)) for n in names)
+        gcall = tuple(int(sum(golden[n] >= x for x in LINES)) for n in names)
+        print("  %-52s F3 %.4f  F4 %.4f  in bands %s/%s  %s  %s" % (
+            lab, R2[tag]["AV"], R2[tag]["DU"], F3b[0] <= R2[tag]["AV"] <= F3b[1], F4b[0] <= R2[tag]["DU"] <= F4b[1],
+            " ".join("%.1f" % tt[n] for n in names), "same call" if calls == gcall else "call %s" % (calls,)))
+    print("tightness (bootstrap seed %d, %d draws, alerts resampled within sector): route value / sd / sd over value"
+          % (BOOT["seed"], BOOT["draws"]))
+    for rt, v in B["TIGHT"].items():
+        print("  %-11s F3 %.4f / %.4f / %.3f   F4 %.4f / %.4f / %.3f" % ((rt,) + v["AV"] + v["DU"]))
+    print("margins (each sector's golden to its nearest line, against twice each step's family spread on its total):")
+    for k in KEYS:
+        n = NAMES[k]
+        mg = min(abs(golden[n] - x) for x in LINES)
+        sps = []
+        for V, pos in ((V1, 0), (V2, 1), (V3, 2)):
+            vals = []
+            for tag in V:
+                key = ["golden", "golden", "golden"]
+                key[pos] = tag
+                vals.append(tot(*key)[n])
+            sps.append(max(abs(x - golden[n]) for x in vals))
+        print("  %-16s golden %6.1f margin %5.1f | spread step 1 %5.2f step 2 %5.2f step 3 %5.2f | margin over twice "
+              "the largest %.2f" % (n, golden[n], mg, sps[0], sps[1], sps[2], mg / (2 * max(sps))))
     print("%-16s %6s %6s %6s %6s %6s | %6s %6s %6s %6s %6s | %7s %7s %7s %7s | %6s %6s %6s %6s %6s %6s %6s" % (
         "sector", "Ctrue", "Cg", "Cunif", "Cdet", "Cover", "Ptrue", "Pg", "Pa1", "Pconf", "Pfl", "Tg", "Thur",
         "Ttrue", "Tover", "truth", "golden", "S1", "S2", "S3", "reflex", "spread"))
