@@ -1,15 +1,15 @@
 {
  "task": "task33",
- "status": "BUILD",
+ "status": "DRAWING",
  "domain": "physical-environmental-sciences",
  "subdomain": "environmental-monitoring-exceedance",
  "objective": "data-quality-monitoring",
- "stage": 3,
- "stage_name": "build",
- "updated": "2026-12-10",
+ "stage": 1,
+ "stage_name": "draw",
+ "updated": "2026-12-11",
  "doctrine": "throughout",
- "architecture": 3,
- "resume": "stage 4: leak reader and determinism judge (architecture 3 built; flag for the judge: the coastal counts are read on core's exact high-water pattern, and the verifier's own harmonic fit carried to 2027 puts Brackley Quay at 4.945 and Carran at 4.988, under F1's and F2's floors 5.005 and 5.089, while the office's tables rescaled give 5.159 and 5.167 inside; list unchanged on both)",
+ "architecture": 4,
+ "resume": "re-root to architecture 4 at the author's word (2026-12-11): architecture 3 (Lorne Firth flood alerts) spent, its third hard step held only on an unrealistic tipping-bucket wear and level 4 failed corelib on S2's one-sided over side; the stump-architect (Opus 5.5 at the author's word) draws a new world in physical-environmental-sciences / Data Quality, Monitoring & Alerting to CORE PASS, the card registered with v3 in lineage, precut exit 0; then /build task33 from 3",
  "history": [
   {
    "date": "2026-12-07",
@@ -110,6 +110,10 @@
   {
    "date": "2026-12-10",
    "event": "stage 3 built on the tip-time ruling (7acb46e): pack.py ships one row per tip, reader.py rebuilds minutes with minutes_from_tips, results.py carries rec_bin; core.py on the pack CORE PASS level 5, referee golden off 0.52 mm (rivals 9.69 to 109.95), the checks' average loss on the hour outside F5 and F6 (Carran 6.08, Elmsford 5.23); F1 5.21, F2 5.51, F3 4.50, F4 6.27, F5 5.73, F6 4.80, list Arnmouth, Brackley Quay, Carran, Elmsford and Hallowmoss; checks.py 80 assertions (1 WARN S5 worn-bucket scale), verify.py independent (F3 to F6 exact, F1 5.159 and F2 5.167 on the tables route; WARN on the own-fit route), deliver.py, writeup.py, metadata.py written; effort.py --check-note exit 0 (reflex 10, two steps lost 35); gates.py --full 0 FAIL, 5 WARN (leak REVIEW, stump run1.md of architecture 2 on file, heart card WARNs, checks S5, verify coastal own-fit); audit_containers PASS; zips not cut"
+  },
+  {
+   "date": "2026-12-11",
+   "event": "architecture 3 declared spent at the author's word: no realistic third hard step with S1 and S2 frozen, level 4 failed corelib (S2 two-sided, generous 58); re-rooted to architecture 4, status DRAWING"
   }
  ],
  "analysis_type": "Data Quality, Monitoring & Alerting",
