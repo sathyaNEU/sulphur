@@ -125,11 +125,11 @@
       "md5": "048a634f9ea4c9586badea85d1954f28"
     },
     "submission.md": {
-      "size_bytes": 27467,
-      "md5": "1edaa4029d421adc1e2b0b2a2751dd85"
+      "size_bytes": 28237,
+      "md5": "1b09ea04b46ed44e1842dfcc78cefc4d"
     }
   },
-  "resume": "Triage SUBMIT (Run 1 = 35/100; Holistic v6 = 0.31, pinned, 3 independent steps / 2 hard). Stump block written to submission.md. Awaiting author go-ahead to fix the 2 blocking Part A text inaccuracies in writeup.py/submission.md (Routes: submission-writeup; no pack/prompt/solver re-run needed) and re-run Holistic Audit v6 before final submission.",
+  "resume": "All three Holistic Audit v6 Part A write-up fixes applied in submission.md (prompt.txt, target.zip, golden.zip untouched); ready for author to paste refreshed submission.md into platform and run platform Holistic Audit v6.",
   "v4_archived": {
     "date": "2026-12-10",
     "subdomain": "expected-credit-loss-provisioning",

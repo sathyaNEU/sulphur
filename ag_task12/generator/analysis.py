@@ -1290,14 +1290,36 @@ def solve_step3(s3):
             f3_errs["cutoff"].append(abs(cut_r * type_rel - obs_c))
             f3_errs["over"].append(abs(ovr_r * type_rel - obs_c))
 
+    f3_all3_errs = {k: [] for k in ("golden", "direct", "rigorous", "ofs", "cutoff", "over")}
+    for ri, rname in enumerate(REGIONS):
+        dir_r = float(np.average(y[m_tr & (reg == ri)], weights=pr[m_tr & (reg == ri)]))
+        ofs_r = float(np.average(y[m_tr & (cy == 2025) & (reg == ri)], weights=pr[m_tr & (cy == 2025) & (reg == ri)]))
+        cut_r = float(np.average(y[m_tr & pf & (reg == ri)], weights=pr[m_tr & pf & (reg == ri)]))
+        m_c2_tr = m_tr & pf & (ct == 2) & (reg == ri)
+        ovr_r = float(np.average(y[m_c2_tr], weights=pr[m_c2_tr])) if m_c2_tr.sum() >= 3 else golden[rname] * 2.15
+        for ci in (0, 1, 2):
+            cell_te = (reg[m_te] == ri) & (ct[m_te] == ci)
+            if cell_te.sum() < 1:
+                continue
+            obs_c = float(np.average(y[m_te][cell_te], weights=pr[m_te][cell_te]))
+            g_c = float(np.average(pred_g_te[cell_te], weights=pr[m_te][cell_te]))
+            rig_c = float(np.average(pred_rig_te[cell_te], weights=pr[m_te][cell_te]))
+            f3_all3_errs["golden"].append(abs(g_c - obs_c))
+            f3_all3_errs["rigorous"].append(abs(rig_c - obs_c))
+            f3_all3_errs["direct"].append(abs(dir_r - obs_c))
+            f3_all3_errs["ofs"].append(abs(ofs_r - obs_c))
+            f3_all3_errs["cutoff"].append(abs(cut_r - obs_c))
+            f3_all3_errs["over"].append(abs(ovr_r - obs_c))
+
     f3 = {k: float(np.mean(v)) for k, v in f3_errs.items()}
+    f3_all3 = {k: float(np.mean(v)) for k, v in f3_all3_errs.items()}
     nat_by_fy = {int(yr_k): round(float(np.average(y[mc & (fy == yr_k)], weights=pr[mc & (fy == yr_k)])), 2) for yr_k in range(2021, 2027)}
     nant_by_fy = {int(yr_k): round(float(np.average(y[mc & (reg == REG_IDX["NANT-PDL"]) & (fy == yr_k)], weights=pr[mc & (reg == REG_IDX["NANT-PDL"]) & (fy == yr_k)])), 2) for yr_k in range(2021, 2027)}
     toul_by_fy = {int(yr_k): round(float(np.average(y[mc & (reg == REG_IDX["TOUL-OCC"]) & (fy == yr_k)], weights=pr[mc & (reg == REG_IDX["TOUL-OCC"]) & (fy == yr_k)])), 2) for yr_k in range(2021, 2027)}
 
     return {
         "golden": golden, "variants": variants, "direct": direct, "rigorous": rigorous,
-        "ofs": ofs_s3, "cutoff": cutoff_s3, "over": over_s3, "f3": f3,
+        "ofs": ofs_s3, "cutoff": cutoff_s3, "over": over_s3, "f3": f3, "f3_all3": f3_all3,
         "fitted": {"post_multipliers": post_mults, "nat_by_fy": nat_by_fy, "nant_by_fy": nant_by_fy, "toul_by_fy": toul_by_fy},
     }
 
@@ -1404,8 +1426,9 @@ def solve_all(target_dir=None, dedup=True):
             "min_clearance_m": min(abs(psur[r] - HURDLE_EUR_M) for r in REGIONS),
         }
 
-    f1, f2, f3 = r1["f1"], r2["f2"], r3["f3"]
+    f1, f2, f3, f3_all3 = r1["f1"], r2["f2"], r3["f3"], r3["f3_all3"]
     comp = {k: float((f1[k] / f1["golden"] + f2[k] / f2["golden"] + f3[k] / f3["golden"]) / 3.0) for k in f1}
+    comp_all3 = {k: float((f1[k] / f1["golden"] + f2[k] / f2["golden"] + f3_all3[k] / f3_all3["golden"]) / 3.0) for k in f1}
 
     return {
         "data": data,
@@ -1427,7 +1450,7 @@ def solve_all(target_dir=None, dedup=True):
         "lattice": lattice,
         "routes": routes,
         "perturbations": perturbations,
-        "falsification": {"f1": f1, "f2": f2, "f3": f3, "composite": comp},
+        "falsification": {"f1": f1, "f2": f2, "f3": f3, "f3_all3": f3_all3, "composite": comp, "composite_all3": comp_all3},
         "fitted_params": {"s1": r1["fitted"], "s1_sev": r1["sev"], "s2": r2["fitted"], "s3": r3["fitted"]},
     }
 
