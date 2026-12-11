@@ -1,1079 +1,1353 @@
 #!/usr/bin/env python3
-"""ag_task4/generator/core.py: Kattegat Metropolitan Mobility Agency (Gothenburg, Sweden, SEK).
-Level 5 v4-Hardened Opportunity-Sizing / Capital Allocation Core
-(Urban & Regional Science / municipal-service-demand-resource-allocation).
+"""Stump core for ag_task4 (v2) -- Moreton Bay Metropolitan Transport & Infrastructure Commission (MBMTIC).
 
-Evaluates 2027 Annualized Corridor Electrification Relief Value V_{r,2027} (SEK millions) and
-allocates the fixed SEK 420.0M 2027 Metropolitan Electric Fleet & Depot Capital Envelope across
-7 Gothenburg transit corridors (HAGA-01, LIND-02, MOLO-03, FRID-04, ANGE-05, PART-06, TORSL-07)
-under Capital Allocation Standard KMMA-CAP-2027:
-  Full Depot & E-Bus Conversion : V_{r,2027} >= 42.0 SEK M
-  Standard E-Bus Fleet Upgrade  : 25.0 <= V_{r,2027} < 42.0 SEK M
-  Defer to 2028                 : V_{r,2027} < 25.0 SEK M
+Domain: Urban & Regional Science / municipal-service-demand-resource-allocation / opportunity-sizing-decision
+World: Moreton Bay Metropolitan Transport & Infrastructure Commission (Brisbane / South East Queensland, Australia, AUD)
+Decision: Ranked 2027 capital funding slate across 6 PROPOSED_2027 metropolitan corridor upgrade packages
+  under a hard AUD 190.0M capital cap (fitting exactly 3 packages) and inclusive AUD 14.00M/yr net value floor.
+  Net_Annualized_Value (AUD M/yr) = S1_Net_Corridor_Time_Relief + S2_Net_Rebate_Shift_Value - S3_Subsurface_Renewal_Cost.
 
-Standard KMMA-CAP-2027 Corridor Value Identity:
-  V_{r,2027} = G_{r,cycle,2027} + E_{r,slip,2027} + M_{r,mode,2027}
-  Funded corridors (V_{r,2027} >= 25.0M) share the SEK 420.0M 2027 Capital Envelope proportionally
-  to V_{r,2027}; Deferred corridors (< 25.0M) receive SEK 0.0M in 2027.
-
-Three genuinely independent, open-ground, non-closed observation-process stumps:
-  S1 (when / uncounted_state_rebuilt_from_own_cycle):
-      Fleet battery telemetry polls buses at fixed clock-hour intervals (random phase phi in [0.05, 0.88]
-      of each corridor's round-trip route cycle) rather than at end-of-cycle terminal arrival (phi = 1.0).
-      Because return-leg uphill gradients and winter HVAC cabin heating load accelerate discharge convexly
-      toward cycle end (phi^beta, beta > 1), raw polled SoC troughs and phase-averaged linear regressions
-      miss end-of-cycle winter (-6 C) deep-discharge deficits and avoided deadhead relief-bus costs.
-      Opens LIND-02 (Full Conversion >= 42.0M).
-
-  S2 (how / scheduled_completion_slippage):
-      Corridor 2027 depot electrification energy & maintenance savings accrue only for the months of 2027
-      after each corridor's substation feeder upgrade actually commissions. The 2027 Capital Works Schedule
-      lists optimistic planned commissioning months, while the 2021-2026 Municipal Works Log records
-      historical slippage driven by heritage-zone excavation permits, trenching length, transformer tier,
-      and utility queue depth (with right-censored ongoing 2026 works). Taking scheduled dates at face
-      value or applying one pooled historical average delay grossly over-credits deep-trenching PART-06,
-      falsely pushing PART-06 above 42.0M.
-      Opens PART-06 (Standard Upgrade < 42.0M, vs reflex/schedule >= 42.0M).
-
-  S3 (against / experiment_reaches_one_reader):
-      The 2026 Off-Peak Fare-Integration Pilot reduced transfer fares ONLY on SMART_CARD tap-in readers
-      due to legacy clearing-gateway rules, leaving MOBILE_APP and EMPLOYER_PASS riders un-discounted.
-      Under the 2027 all-channel rollout, mode-shift value spans all three payment channels with distinct
-      price elasticities identified from the 2024-2026 Regional Tariff Adjustment Ledger (MOBILE_APP ~1.6x
-      SMART_CARD; EMPLOYER_PASS ~0.35x SMART_CARD). Raw pilot total-ridership lift, corridor-level DiD,
-      and flat 1/share_card gross-ups severely misprice mobile-app-heavy HAGA-01.
-      Opens HAGA-01 (Full Conversion >= 42.0M).
+Three strictly independent, multi-layered hard steps on three zero-build open lessons & three distinct axes:
+  Step 1 (against -> displacement_netting):
+    SUTVA-clean DiD against distant controls + convex BPR volume-capacity spillover onto adjacent local feeders.
+  Step 2 (who -> adverse_selection_into_option):
+    Einav-Finkelstein / Heckman MTE selection-on-unobservables via randomized municipal rebate tiers Z.
+  Step 3 (when -> left_truncated_ages):
+    Pre-2019 tri-council CMMS left-truncation + interval-censored CCTV inspections + soil-zone wear-out hazard.
 """
+import itertools
+import math
 import os
 import sys
-
 import numpy as np
-from scipy.optimize import least_squares, minimize
+from scipy import optimize, special, stats
 
-REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "stumping"))
-import corelib  # noqa: E402
+import corelib
 
-SEED = 4047
-CORRIDORS = ["HAGA-01", "LIND-02", "MOLO-03", "FRID-04", "ANGE-05", "PART-06", "TORSL-07"]
-TIER_LINES = [25.0, 42.0]  # <25 Defer, 25..<42 Standard Upgrade, >=42 Full Conversion
-BUDGET_SEK_M = 420.0
+SEED = 4021
+CAP_BUDGET_AUD_M = 190.0
+MIN_NET_FLOOR_AUD_M = 17.0
+VOT_AUD_PER_HR = 32.0
+PEAK_HRS_PER_YR = 500.0
+TRIP_SOCIAL_VAL_AUD = 24.0
 
-# S1 true fleet battery cycle-discharge parameters (unseen by golden estimator)
-# SoC_drop(phi, T, grade, load) = (c_base + c_cold * max(0, 14 - T) + c_gl * grade * load_ton) * (T_cycle/60) * phi^beta_phi
-TRUE_S1_CBASE = 14.5
-TRUE_S1_CCOLD = 1.12
-TRUE_S1_CGL = 1.65
-TRUE_S1_BETA = 1.85
-S1_TEMP_2027 = -6.0       # Standard KMMA-CAP-2027 winter design temperature (-6 C)
-S1_SOC_DEP = 92.0         # Standard terminal departure SoC (%)
-S1_RESERVE_FLOOR = 20.0   # Safety reserve SoC (%) -> usable window = 72.0 pp
+PRECINCTS = ["REDC-PEN", "WYNN-PRT", "SPRI-GRW", "IPSW-COR", "LOGA-HUB", "CABA-INT"]
 
-# S2 true substation commissioning slippage model (log-normal accelerated failure time / Weibull AFT, unseen by golden)
-# log(slip_months) = b0 + b_trench * (trench_km) + b_herit * heritage + b_kv * hi_kv + b_queue * queue_depth + noise
-TRUE_S2_B0 = 0.25
-TRUE_S2_BTRENCH = 0.58
-TRUE_S2_BHERIT = 0.72
-TRUE_S2_BKV = 0.34
-TRUE_S2_BQUEUE = 0.14
-TRUE_S2_SIG = 0.22
-
-# S3 true channel fare-elasticity multipliers relative to SMART_CARD (=1.00) (unseen by golden)
-# Channels: 0=SMART_CARD, 1=MOBILE_APP, 2=EMPLOYER_PASS
-CHANNELS = ["SMART_CARD", "MOBILE_APP", "EMPLOYER_PASS"]
-TRUE_CH_MULT = np.array([1.00, 1.68, 0.32])
-TRUE_PILOT_DISC = 0.25    # 25% transfer-fare discount in 2026 pilot (SMART_CARD only) and 2027 full rollout (all channels)
-
-# Per-corridor operational, infrastructure & demand parameters:
-# Target Golden tiers:
-#   Full Conversion (>= 42.0M): LIND-02 (~53M, S1), HAGA-01 (~52M, S3), ANGE-05 (~53M, forced)
-#   Standard Upgrade [25, 42):  PART-06 (~33M, S2 - reflex pushes >=42!), MOLO-03 (~34M, forced), FRID-04 (~34M, forced)
-#   Defer (< 25.0M):            TORSL-07 (~18M, forced)
-CORR_PARAMS = {
-    "LIND-02": {
-        # S1 opened: long cycle (78 min), steep bridge/hill grade (4.8%), heavy load -> huge end-of-cycle winter deficit!
-        "cycle_min": 78.0, "grade_pct": 4.8, "load_ton": 5.2, "swap_val_per_pp": 0.44,
-        # S2 low slippage (modular riverfront pad, planned month 2.0)
-        "plan_month": 2.0, "trench_km": 0.4, "heritage": 0, "hi_kv": 0, "queue_depth": 1, "full_yr_elec_m": 15.0,
-        # S3 moderate SMART_CARD share (52%)
-        "ch_share": [0.52, 0.28, 0.20], "base_card_elast": 0.46, "annual_mode_rev_m": 62.0,
+PRECINCT_SPECS = {
+    "REDC-PEN": {
+        "name": "Redcliffe Peninsula Mobility Corridor",
+        "legacy": "SEQ-P1",
+        "capex_m": 62.0,
+        # Step 1: strong arterial demand, wide spare parallel feeders (V/C 0.40 -> 0.53)
+        "art_commuters_k": 30.0, "art_len_km": 3.4, "art_base_veh": 1150.0,
+        "feed_cap_veh": 2000.0, "feed_base_vc": 0.40, "feed_len_km": 3.2, "feed_t0_min_km": 1.45,
+        # Step 2: moderate rebate R=600
+        "rebate_2027": 600.0, "emp_2027": 13500, "dist_mean": 1.65,
+        # Step 3: newer inland/clay mix
+        "soil_mix": (0.08, 0.34, 0.58), "age_cohort": "young", "n_assets": 680, "rep_cost_k": 148.0,
     },
-    "PART-06": {
-        # S1 moderate cycle
-        "cycle_min": 58.0, "grade_pct": 2.9, "load_ton": 4.0, "swap_val_per_pp": 0.48,
-        # S2 opened (UPWARD under reflex/OFS!): planned month 1.5, deep heritage trenching -> golden ~3.7M, pooled ~27M, schedule ~37.6M!
-        "plan_month": 1.5, "trench_km": 2.05, "heritage": 1, "hi_kv": 1, "queue_depth": 4, "full_yr_elec_m": 43.0,
-        # S3 moderate balanced shares
-        "ch_share": [0.46, 0.34, 0.20], "base_card_elast": 0.48, "annual_mode_rev_m": 124.0,
+    "WYNN-PRT": {
+        "name": "Wynnum Port Freight-Commuter Corridor",
+        "legacy": "SEQ-P2",
+        "capex_m": 64.0,
+        # Step 1: moderate arterial & moderate feeder load
+        "art_commuters_k": 24.5, "art_len_km": 3.1, "art_base_veh": 1060.0,
+        "feed_cap_veh": 1750.0, "feed_base_vc": 0.49, "feed_len_km": 2.9, "feed_t0_min_km": 1.45,
+        # Step 2: low-moderate targeted rebate R=400 on large commercial base -> high MTE, vulnerable to linear 2SLS!
+        "rebate_2027": 400.0, "emp_2027": 26500, "dist_mean": 1.55,
+        # Step 3: moderate clay/sandstone
+        "soil_mix": (0.10, 0.42, 0.48), "age_cohort": "mid", "n_assets": 680, "rep_cost_k": 150.0,
     },
-    "HAGA-01": {
-        # S1 moderate cycle
-        "cycle_min": 54.0, "grade_pct": 2.8, "load_ton": 3.8, "swap_val_per_pp": 0.38,
-        # S2 moderate low slippage
-        "plan_month": 2.5, "trench_km": 0.7, "heritage": 0, "hi_kv": 0, "queue_depth": 2, "full_yr_elec_m": 14.0,
-        # S3 opened: only 16% SMART_CARD, 74% MOBILE_APP (high elasticity 1.68x!) -> golden ~51M, OFS_S3 ~40M, DID ~22M!
-        "ch_share": [0.16, 0.74, 0.10], "base_card_elast": 0.58, "annual_mode_rev_m": 175.0,
+    "SPRI-GRW": {
+        "name": "Springfield Lakes Growth Precinct",
+        "legacy": "SEQ-P3",
+        "capex_m": 60.0,
+        # Step 1: strong arterial, moderate feeder
+        "art_commuters_k": 31.5, "art_len_km": 3.3, "art_base_veh": 1080.0,
+        "feed_cap_veh": 1780.0, "feed_base_vc": 0.48, "feed_len_km": 3.0, "feed_t0_min_km": 1.45,
+        # Step 2: moderate rebate R=640
+        "rebate_2027": 640.0, "emp_2027": 12200, "dist_mean": 1.80,
+        # Step 3: predominantly post-2021 greenfield INLAND_SANDSTONE (a_entry=0 -> ~1.01x RC ratio vs CABA-INT 1.69x!)
+        "soil_mix": (0.00, 0.02, 0.98), "age_cohort": "young", "n_assets": 1050, "rep_cost_k": 215.0,
     },
-    "ANGE-05": {
-        # Forced Tier 2 (~55M): strong across all three, low slippage, balanced channels so stays >=42 under single drops!
-        "cycle_min": 64.0, "grade_pct": 3.4, "load_ton": 4.4, "swap_val_per_pp": 0.42,
-        "plan_month": 1.5, "trench_km": 0.3, "heritage": 0, "hi_kv": 0, "queue_depth": 1, "full_yr_elec_m": 30.0,
-        "ch_share": [0.58, 0.26, 0.16], "base_card_elast": 0.52, "annual_mode_rev_m": 130.0,
+    "IPSW-COR": {
+        "name": "Ipswich Rail-Bus Interchange",
+        "legacy": "SEQ-P4",
+        "capex_m": 61.0,
+        # Step 1 TRAP: huge arterial gross savings (+34M), tight feeders pushed V/C 0.78 -> 1.11 (BPR cliff!)
+        "art_commuters_k": 44.5, "art_len_km": 3.9, "art_base_veh": 1520.0,
+        "feed_cap_veh": 1360.0, "feed_base_vc": 0.78, "feed_len_km": 3.6, "feed_t0_min_km": 1.55,
+        # Step 2: healthy moderate rebate R=620
+        "rebate_2027": 620.0, "emp_2027": 13500, "dist_mean": 1.70,
+        # Step 3: moderate clay/sandstone
+        "soil_mix": (0.09, 0.44, 0.47), "age_cohort": "mid", "n_assets": 660, "rep_cost_k": 146.0,
     },
-    "MOLO-03": {
-        # Forced Tier 1 (~36M): moves under S1, S2, S3; flips >=42 under OVER_S1 and OVER_S3!
-        "cycle_min": 60.0, "grade_pct": 3.2, "load_ton": 4.1, "swap_val_per_pp": 0.46,
-        "plan_month": 2.0, "trench_km": 1.4, "heritage": 0, "hi_kv": 1, "queue_depth": 3, "full_yr_elec_m": 22.0,
-        "ch_share": [0.42, 0.34, 0.24], "base_card_elast": 0.48, "annual_mode_rev_m": 124.0,
+    "LOGA-HUB": {
+        "name": "Logan Central Transit Precinct",
+        "legacy": "SEQ-P5",
+        "capex_m": 63.0,
+        # Step 1: solid arterial, moderate feeder
+        "art_commuters_k": 25.0, "art_len_km": 3.1, "art_base_veh": 1060.0,
+        "feed_cap_veh": 1750.0, "feed_base_vc": 0.50, "feed_len_km": 2.9, "feed_t0_min_km": 1.45,
+        # Step 2 TRAP: high rebate R=1760 attracts ~87% take-up -> negative net value vs +20M OLS/PSM illusion (and >0 under linear 2SLS)!
+        "rebate_2027": 1760.0, "emp_2027": 12400, "dist_mean": 1.50,
+        # Step 3: moderate
+        "soil_mix": (0.10, 0.43, 0.47), "age_cohort": "mid", "n_assets": 680, "rep_cost_k": 148.0,
     },
-    "FRID-04": {
-        # Forced Tier 1 (~34M): moves under S1, S2, S3; flips >=42 under OVER_S1/S3!
-        "cycle_min": 58.0, "grade_pct": 3.1, "load_ton": 4.1, "swap_val_per_pp": 0.46,
-        "plan_month": 2.5, "trench_km": 1.2, "heritage": 1, "hi_kv": 0, "queue_depth": 2, "full_yr_elec_m": 23.0,
-        "ch_share": [0.40, 0.38, 0.22], "base_card_elast": 0.46, "annual_mode_rev_m": 114.0,
-    },
-    "TORSL-07": {
-        # Forced Tier 0 Defer (~16.5M < 25M): short cycle, industrial outskirts, deep trenching + heavy EMPLOYER_PASS -> reflex misses cleanly!
-        "cycle_min": 48.0, "grade_pct": 2.3, "load_ton": 3.5, "swap_val_per_pp": 0.42,
-        "plan_month": 3.0, "trench_km": 1.85, "heritage": 0, "hi_kv": 1, "queue_depth": 4, "full_yr_elec_m": 24.0,
-        "ch_share": [0.30, 0.22, 0.48], "base_card_elast": 0.44, "annual_mode_rev_m": 86.0,
+    "CABA-INT": {
+        "name": "Caboolture Arterial & Drainage Upgrade",
+        "legacy": "SEQ-P6",
+        "capex_m": 59.0,
+        # Step 1: strong arterial, moderate feeder
+        "art_commuters_k": 38.5, "art_len_km": 3.55, "art_base_veh": 1080.0,
+        "feed_cap_veh": 1780.0, "feed_base_vc": 0.49, "feed_len_km": 3.0, "feed_t0_min_km": 1.45,
+        # Step 2: healthy moderate rebate R=600
+        "rebate_2027": 600.0, "emp_2027": 15000, "dist_mean": 1.65,
+        # Step 3 TRAP: aging 1997-2012 COASTAL_SULFATE trunk culverts on coastal floodplain -> massive 2027 renewal cost under LT+IC vs tiny under naive RC!
+        "soil_mix": (0.90, 0.10, 0.00), "age_cohort": "old", "n_assets": 1550, "rep_cost_k": 230.0,
     },
 }
 
+S1_ART_SAVE_MIN_KM = 0.78
+S1_DIVERT_SHARE = 0.29
+S1_BPR_ALPHA = 0.85
+S1_BPR_GAMMA = 4.10
+S1_FEED_OCC = 1.24
 
-def simulate_world(seed=SEED):
-    """Simulate 2026 fleet battery telemetry, 2021-2026 substation works log, and 2024-2026 fare pilot/tariff records."""
-    rng = np.random.default_rng(seed)
+S2_REBATE_TIERS = np.array([0.0, 300.0, 600.0, 950.0, 1400.0, 1900.0])
+S2_SECTORS = ["OFFICE_PARK", "RETAIL_HUB", "LIGHT_INDUSTRIAL", "LOGISTICS"]
+S2_SECTOR_BASE_TRIPS = np.array([185.0, 205.0, 225.0, 245.0])
+S2_SECTOR_TAKEUP_SHIFT = np.array([0.22, 0.06, -0.08, -0.22])
+S2_MTE_A = 205.0
+S2_MTE_LAM = 3.15
 
-    # 1. S1: Clock-hour fleet battery telemetry polls (n=3,600 per corridor = 25,200 polls in core & shipped CSV!)
-    s1_polls = {}
-    for r in CORRIDORS:
-        cp = CORR_PARAMS[r]
-        n = 3600
-        # Clock-hour telemetry polls rarely catch exact phi=1.0; smooth Beta(2.0, 2.5) on [0.05, 0.88]
-        phi = 0.05 + 0.83 * rng.beta(2.0, 2.5, size=n)
-        # 2026 Gothenburg ambient temperatures (-5 C winter to +23 C summer; smooth logistic/normal without hard clip pileup)
-        temp_c = 7.5 + 14.5 * np.tanh(rng.normal(0.0, 0.55, size=n))
-        # Realistic passenger + equipment payload variation (positive log-normal around corridor mean, no clip pileup)
-        load_t = cp["load_ton"] * np.exp(rng.normal(-0.015, 0.17, size=n))
-        cold = np.maximum(0.0, 14.0 - temp_c)
-        rate = TRUE_S1_CBASE + TRUE_S1_CCOLD * cold + TRUE_S1_CGL * cp["grade_pct"] * load_t
-        soc_drop = rate * (cp["cycle_min"] / 60.0) * (phi ** TRUE_S1_BETA)
-        soc_obs = S1_SOC_DEP - soc_drop + rng.normal(0.0, 1.35, size=n)
-        # Ensure physical bounds smoothly without flat pileup (rare tail redraw only if < 3% or > 97%)
-        bad = (soc_obs < 3.5) | (soc_obs > 96.5)
-        if np.any(bad):
-            soc_obs[bad] = np.where(soc_obs[bad] < 3.5, 4.0 + rng.uniform(0.0, 2.0, size=int(bad.sum())),
-                                    94.0 + rng.uniform(0.0, 2.0, size=int(bad.sum())))
-        # True 2027 end-of-cycle (phi=1.0) winter (-6 C) deficit below S1_RESERVE_FLOOR (20%):
-        cold_27 = max(0.0, 14.0 - S1_TEMP_2027)
-        rate_27 = TRUE_S1_CBASE + TRUE_S1_CCOLD * cold_27 + TRUE_S1_CGL * cp["grade_pct"] * cp["load_ton"]
-        eoc_drop_27 = rate_27 * (cp["cycle_min"] / 60.0)
-        true_g = cp["swap_val_per_pp"] * max(0.0, eoc_drop_27 - 30.0)
-        s1_polls[r] = {
-            "phi": phi,
-            "temp_c": temp_c,
-            "load_t": load_t,
-            "soc_obs": soc_obs,
-            "true_eoc_drop_27": float(eoc_drop_27),
-            "true_g_2027": float(true_g),
-        }
+S3_SOILS = ["COASTAL_SULFATE", "ALLUVIAL_CLAY", "INLAND_SANDSTONE"]
+S3_CMMS_MIGRATION_YR = 2021.0
+S3_TRUE_K = 2.35
+S3_TRUE_ETA = {"COASTAL_SULFATE": 14.2, "ALLUVIAL_CLAY": 24.5, "INLAND_SANDSTONE": 21.5}
 
-    # 2. S2: 2021-2026 Municipal Substation & Feeder Commissioning Log (n=180 projects, ~24 right-censored ongoing at 2026-12-31)
-    n_proj = 180
-    plan_start_m = rng.uniform(0.0, 68.0, size=n_proj)  # months since Jan 2021 (cutoff = 72.0 = Dec 2026)
-    trench_km = np.round(rng.uniform(0.2, 2.8, size=n_proj), 2)
-    heritage = rng.binomial(1, 0.35, size=n_proj)
-    hi_kv = rng.binomial(1, 0.42, size=n_proj)
-    queue_depth = rng.integers(1, 6, size=n_proj)
-    mu_log_slip = (
-        TRUE_S2_B0
-        + TRUE_S2_BTRENCH * trench_km
-        + TRUE_S2_BHERIT * heritage
-        + TRUE_S2_BKV * hi_kv
-        + TRUE_S2_BQUEUE * queue_depth
+
+def select_funded_slate(net_map):
+    eligible = [p for p in PRECINCTS if net_map[p] >= MIN_NET_FLOOR_AUD_M]
+    eligible.sort(key=lambda p: (-net_map[p], p))
+    funded = []
+    spent = 0.0
+    for p in eligible:
+        cx = PRECINCT_SPECS[p]["capex_m"]
+        if spent + cx <= CAP_BUDGET_AUD_M + 1e-9:
+            funded.append(p)
+            spent += cx
+    return funded
+
+
+def slate_key(funded_list):
+    return tuple(sorted(funded_list))
+
+
+# =============================================================================
+# STEP 1: CORRIDOR TRAFFIC & ADJACENT FEEDER BPR DISPLACEMENT
+# =============================================================================
+
+def generate_step1(rng):
+    n_weeks = 208
+    weeks = np.arange(n_weeks)
+    week_macro = 0.08 * np.sin(2.0 * np.pi * weeks / 52.0) + 0.00055 * weeks + rng.normal(0.0, 0.025, n_weeks)
+
+    links = []
+    lid = 0
+    for pi, p in enumerate(PRECINCTS):
+        sp = PRECINCT_SPECS[p]
+        act_weeks = [26, 44, 62, 84, 106, 128, 152, 174, 999, 999]
+        for k in range(10):
+            art_id = lid; lid += 1
+            feed_id = lid; lid += 1
+            a_len = sp["art_len_km"] * rng.uniform(0.88, 1.12)
+            a_comm = (sp["art_commuters_k"] / 10.0) * rng.uniform(0.90, 1.10)
+            a_veh = sp["art_base_veh"] * rng.uniform(0.88, 1.12)
+            f_len = sp["feed_len_km"] * rng.uniform(0.90, 1.10)
+            f_cap = sp["feed_cap_veh"] * rng.uniform(0.90, 1.10)
+            f_vc_2027 = sp["feed_base_vc"] * rng.uniform(0.94, 1.06)
+            if p == "IPSW-COR" and k < 8:
+                f_vc_hist = rng.uniform(0.52, 0.86) if k < 6 else rng.uniform(0.80, 0.92)
+            elif p == "REDC-PEN":
+                f_vc_hist = rng.uniform(0.36, 0.66)
+            else:
+                f_vc_hist = rng.uniform(0.42, 0.88)
+            f_t0 = sp["feed_t0_min_km"] * rng.uniform(0.94, 1.06)
+            links.append({
+                "link_id": art_id, "precinct": pi, "role": "ARTERIAL", "paired_id": feed_id,
+                "len_km": a_len, "comm_k_2027": a_comm, "veh_2027": a_veh, "veh_hist": a_veh * rng.uniform(0.94, 1.02),
+                "cap_veh": a_veh * 1.35, "t0_min_km": 1.65 * rng.uniform(0.94, 1.06),
+                "act_week": act_weeks[k],
+            })
+            links.append({
+                "link_id": feed_id, "precinct": pi, "role": "ADJACENT_FEEDER", "paired_id": art_id,
+                "len_km": f_len, "comm_k_2027": 0.0, "veh_2027": f_vc_2027 * f_cap,
+                "veh_hist": f_vc_hist * f_cap, "cap_veh": f_cap, "t0_min_km": f_t0,
+                "act_week": act_weeks[k],
+            })
+
+    for k in range(24):
+        pi = k % len(PRECINCTS)
+        is_art = (k < 12)
+        f_cap = rng.uniform(1350.0, 1950.0)
+        f_vc = rng.uniform(0.40, 0.95)
+        links.append({
+            "link_id": lid, "precinct": pi, "role": "DISTANT_ART" if is_art else "DISTANT_FEED",
+            "paired_id": -1, "len_km": rng.uniform(2.5, 3.8),
+            "comm_k_2027": 0.0, "veh_2027": f_vc * f_cap, "veh_hist": f_vc * f_cap,
+            "cap_veh": f_cap, "t0_min_km": 1.65 if is_art else 1.48, "act_week": 999,
+        })
+        lid += 1
+
+    n_links = len(links)
+    n_obs = n_links * n_weeks
+    obs_link = np.repeat(np.arange(n_links), n_weeks)
+    obs_week = np.tile(weeks, n_links)
+    obs_year = 2023 + (obs_week // 52)
+    obs_role = np.array([links[i]["role"] for i in obs_link])
+    obs_prec = np.array([links[i]["precinct"] for i in obs_link])
+    obs_t0 = np.array([links[i]["t0_min_km"] for i in obs_link])
+    obs_cap = np.array([links[i]["cap_veh"] for i in obs_link])
+    obs_len = np.array([links[i]["len_km"] for i in obs_link])
+    obs_act = np.array([links[i]["act_week"] for i in obs_link])
+    obs_treated = (obs_week >= obs_act).astype(np.float64)
+
+    link_fe_tt = rng.normal(0.0, 0.12, n_links)
+    link_base_veh = np.array([l["veh_hist"] for l in links])
+
+    w_dem = np.clip(1.0 + 0.07 * np.sin(2.0 * np.pi * obs_week / 52.0) + rng.normal(0.0, 0.075, n_obs), 0.72, 1.28)
+    art_veh_raw = link_base_veh[obs_link] * w_dem
+
+    is_art = (obs_role == "ARTERIAL")
+    is_feed = (obs_role == "ADJACENT_FEEDER")
+    is_dist_art = (obs_role == "DISTANT_ART")
+    is_dist_feed = (obs_role == "DISTANT_FEED")
+
+    divert_veh = np.zeros(n_obs)
+    art_flow_mat = art_veh_raw.reshape(n_links, n_weeks)
+    for i, l in enumerate(links):
+        if l["role"] == "ADJACENT_FEEDER":
+            p_id = l["paired_id"]
+            sl = slice(i * n_weeks, (i + 1) * n_weeks)
+            tr = (weeks >= l["act_week"]).astype(np.float64)
+            divert_veh[sl] = tr * S1_DIVERT_SHARE * art_flow_mat[p_id]
+
+    obs_veh = art_veh_raw.copy()
+    obs_veh[is_art] = art_veh_raw[is_art] * (1.0 - S1_DIVERT_SHARE * obs_treated[is_art])
+    obs_veh[is_feed] = art_veh_raw[is_feed] + divert_veh[is_feed]
+    obs_vc = obs_veh / obs_cap
+
+    obs_tt = np.zeros(n_obs)
+    m_art_all = is_art | is_dist_art
+    obs_tt[m_art_all] = (
+        obs_t0[m_art_all] * 1.38
+        + link_fe_tt[obs_link[m_art_all]]
+        + week_macro[obs_week[m_art_all]]
+        - S1_ART_SAVE_MIN_KM * obs_treated[m_art_all]
+        + rng.normal(0.0, 0.065, np.sum(m_art_all))
     )
-    true_slip = np.exp(mu_log_slip + rng.normal(0.0, TRUE_S2_SIG, size=n_proj))
-    censor_limit = 72.0 - plan_start_m  # remaining months until Dec 2026 cutoff
-    completed = (true_slip <= censor_limit).astype(int)
-    obs_slip = np.minimum(true_slip, censor_limit)
-    # Mark last ~45 projects (plan_start >= 48) as recent 2025-2026 vintage for falsification F2
-    vintage_year = 2021 + (plan_start_m // 12).astype(int)
+    m_feed_all = is_feed | is_dist_feed
+    obs_tt[m_feed_all] = (
+        obs_t0[m_feed_all] * (1.0 + S1_BPR_ALPHA * (obs_vc[m_feed_all] ** S1_BPR_GAMMA))
+        + link_fe_tt[obs_link[m_feed_all]]
+        + week_macro[obs_week[m_feed_all]]
+        + rng.normal(0.0, 0.055, np.sum(m_feed_all))
+    )
 
-    s2_true = {}
-    for r in CORRIDORS:
-        cp = CORR_PARAMS[r]
-        mu_r = (
-            TRUE_S2_B0
-            + TRUE_S2_BTRENCH * cp["trench_km"]
-            + TRUE_S2_BHERIT * cp["heritage"]
-            + TRUE_S2_BKV * cp["hi_kv"]
-            + TRUE_S2_BQUEUE * cp["queue_depth"]
-        )
-        # Expected slippage E[exp(N(mu, sig^2))] = exp(mu + 0.5*sig^2)
-        exp_slip = float(np.exp(mu_r + 0.5 * TRUE_S2_SIG ** 2))
-        eff_month = cp["plan_month"] + exp_slip
-        active_frac = max(0.0, (12.0 - eff_month) / 12.0)
-        s2_true[r] = {
-            "exp_slip": exp_slip,
-            "active_frac": active_frac,
-            "true_e_2027": cp["full_yr_elec_m"] * active_frac,
-        }
-
-    s2_log = {
-        "plan_start_m": plan_start_m,
-        "trench_km": trench_km,
-        "heritage": heritage,
-        "hi_kv": hi_kv,
-        "queue_depth": queue_depth,
-        "obs_slip": obs_slip,
-        "completed": completed,
-        "vintage_year": vintage_year,
-        "s2_true": s2_true,
-    }
-
-    # 3. S3: 2026 Off-Peak Fare-Integration Pilot (52 corridor-weeks x 7 corridors; SMART_CARD only discounted!)
-    #        + 2024-2025 Historical Channel-Specific Fare Tariff Ledger (6 tariff events x 7 corridors x 3 channels)
-    #        providing clean identification of relative channel price elasticities!
-    s3_pilot = {}
-    s3_tariff = []
-    # Generate 6 historical regional fare-adjustment events (2024 Q1..2025 Q4) with independent channel price moves
-    tariff_moves = [
-        ("2024-Q1", np.array([0.06, 0.00, 0.02])),
-        ("2024-Q2", np.array([0.00, 0.08, 0.00])),
-        ("2024-Q3", np.array([0.04, 0.04, 0.10])),
-        ("2024-Q4", np.array([-0.05, 0.00, 0.00])),
-        ("2025-Q1", np.array([0.00, -0.07, 0.05])),
-        ("2025-Q3", np.array([0.05, 0.09, -0.06])),
-    ]
-    for r in CORRIDORS:
-        cp = CORR_PARAMS[r]
-        shares = np.array(cp["ch_share"], dtype=float)
-        e_card = cp["base_card_elast"]
-        # 2026 weekly pilot (52 weeks): randomized pilot_active (~26 weeks on)
-        w = np.arange(52, dtype=float)
-        seas = 1.0 + 0.08 * np.sin(2.0 * np.pi * w / 52.0)
-        pilot_on = rng.binomial(1, 0.50, size=52)
-        base_weekly_board = 40000.0 * (cp["annual_mode_rev_m"] / 100.0) * seas
-        # ONLY channel 0 (SMART_CARD) gets the 25% discount during pilot_on == 1!
-        ch_board = np.zeros((52, 3))
-        for k in range(3):
-            lift_k = (e_card * TRUE_CH_MULT[k] * TRUE_PILOT_DISC) if k == 0 else 0.0
-            noise_k = rng.normal(0.0, 0.014, size=52)
-            ch_board[:, k] = base_weekly_board * shares[k] * (1.0 + lift_k * pilot_on + noise_k)
-        tot_board = ch_board.sum(axis=1)
-
-        # Historical tariff responses per channel (dlog_ridership = -e_r * mult_k * dlog_price_k + noise)
-        for ev_id, dprice in tariff_moves:
-            for k in range(3):
-                if abs(dprice[k]) < 1e-6:
-                    continue
-                dlog_q = -e_card * TRUE_CH_MULT[k] * dprice[k] + rng.normal(0.0, 0.0045)
-                s3_tariff.append({
-                    "corridor": r,
-                    "event": ev_id,
-                    "channel": k,
-                    "dlog_p": float(dprice[k]),
-                    "dlog_q": float(dlog_q),
-                    "is_2025": ev_id.startswith("2025"),
-                })
-
-        # True 2027 all-channel rollout fractional lift = sum_k share_k * e_card * TRUE_CH_MULT[k] * TRUE_PILOT_DISC
-        true_lift_27 = float(np.sum(shares * e_card * TRUE_CH_MULT * TRUE_PILOT_DISC))
-        true_m_27 = cp["annual_mode_rev_m"] * true_lift_27
-        s3_pilot[r] = {
-            "pilot_on": pilot_on,
-            "seas": seas,
-            "ch_board": ch_board,
-            "tot_board": tot_board,
-            "shares": shares,
-            "true_lift_27": true_lift_27,
-            "true_m_2027": true_m_27,
-        }
+    # Exact structural truth per precinct
+    truth = _s1_project_precincts(
+        {"links": links}, S1_ART_SAVE_MIN_KM, S1_DIVERT_SHARE,
+        lambda t0_q, vc_q: t0_q * S1_BPR_ALPHA * (vc_q ** S1_BPR_GAMMA)
+    )
 
     return {
-        "s1": s1_polls,
-        "s2": s2_log,
-        "s3_pilot": s3_pilot,
-        "s3_tariff": s3_tariff,
+        "links": links, "link_id": obs_link, "week": obs_week, "year": obs_year,
+        "role": obs_role, "precinct": obs_prec, "t0": obs_t0, "cap": obs_cap,
+        "len_km": obs_len, "treated": obs_treated, "veh": obs_veh, "vc": obs_vc,
+        "tt_min_km": obs_tt, "n_links": n_links, "n_weeks": n_weeks, "truth": truth,
     }
 
 
-def true_values(data):
-    out = {}
-    for r in CORRIDORS:
-        g = data["s1"][r]["true_g_2027"]
-        e = data["s2"]["s2_true"][r]["true_e_2027"]
-        m = data["s3_pilot"][r]["true_m_2027"]
-        out[r] = g + e + m
-    return out
-
-
-# =============================================================================
-# S1 ESTIMATORS: Cycle-Phase Battery Discharge Reconstruction
-# =============================================================================
-def fit_s1_golden(data, loss="linear", form="power", sub_mask_mode="all"):
-    """Blindly fit cycle-phase discharge trajectory SoC_dep - SoC(phi) from telemetry polls."""
-    rows_y, rows_cold, rows_gl, rows_cyc, rows_phi, rows_corr = [], [], [], [], [], []
-    for ci, r in enumerate(CORRIDORS):
-        sd = data["s1"][r]
-        cp = CORR_PARAMS[r]
-        mask = np.ones(len(sd["phi"]), dtype=bool)
-        if sub_mask_mode == "cold_half":
-            mask = sd["temp_c"] <= np.median(sd["temp_c"])
-        elif sub_mask_mode == "late_half":
-            mask = sd["phi"] >= 0.30
-        rows_y.append(S1_SOC_DEP - sd["soc_obs"][mask])
-        rows_cold.append(np.maximum(0.0, 14.0 - sd["temp_c"][mask]))
-        rows_gl.append(cp["grade_pct"] * sd["load_t"][mask])
-        rows_cyc.append(np.full(mask.sum(), cp["cycle_min"] / 60.0))
-        rows_phi.append(sd["phi"][mask])
-        rows_corr.append(np.full(mask.sum(), ci))
-
-    y = np.concatenate(rows_y)
-    cold = np.concatenate(rows_cold)
-    gl = np.concatenate(rows_gl)
-    cyc = np.concatenate(rows_cyc)
-    phi = np.concatenate(rows_phi)
-
-    if form == "power":
-        def res(par):
-            c0, c1, c2, beta = par
-            pred = (c0 + c1 * cold + c2 * gl) * cyc * (phi ** beta)
-            return pred - y
-        sol = least_squares(res, x0=[12.0, 1.0, 1.5, 1.6], bounds=([1.0, 0.1, 0.1, 0.6], [40.0, 5.0, 6.0, 3.5]), loss=loss, f_scale=1.5)
-        c0, c1, c2, beta = sol.x
-        def pred_fn(cold_a, gl_a, cyc_a, phi_a):
-            return (c0 + c1 * cold_a + c2 * gl_a) * cyc_a * (phi_a ** beta)
-        pdict = {"c0": float(c0), "c1": float(c1), "c2": float(c2), "beta": float(beta)}
-    elif form == "poly2":
-        # Two-term phase polynomial (a*phi + b*phi^2) without forcing pure power law
-        def res(par):
-            c0, c1, c2, w1 = par
-            g_phi = w1 * phi + (1.0 - w1) * (phi ** 2)
-            pred = (c0 + c1 * cold + c2 * gl) * cyc * g_phi
-            return pred - y
-        sol = least_squares(res, x0=[12.0, 1.0, 1.5, 0.2], bounds=([1.0, 0.1, 0.1, -0.5], [40.0, 5.0, 6.0, 1.5]), loss=loss, f_scale=1.5)
-        c0, c1, c2, w1 = sol.x
-        def pred_fn(cold_a, gl_a, cyc_a, phi_a):
-            return (c0 + c1 * cold_a + c2 * gl_a) * cyc_a * (w1 * phi_a + (1.0 - w1) * (phi_a ** 2))
-        pdict = {"c0": float(c0), "c1": float(c1), "c2": float(c2), "w1": float(w1)}
-    else:  # fixed_beta_18
-        def res(par):
-            c0, c1, c2 = par
-            pred = (c0 + c1 * cold + c2 * gl) * cyc * (phi ** 1.80)
-            return pred - y
-        sol = least_squares(res, x0=[12.0, 1.0, 1.5], bounds=([1.0, 0.1, 0.1], [40.0, 5.0, 6.0]), loss=loss, f_scale=1.5)
-        c0, c1, c2 = sol.x
-        def pred_fn(cold_a, gl_a, cyc_a, phi_a):
-            return (c0 + c1 * cold_a + c2 * gl_a) * cyc_a * (phi_a ** 1.80)
-        pdict = {"c0": float(c0), "c1": float(c1), "c2": float(c2), "beta": 1.80}
-
-    # Falsification F1: RMSE on late-phase (phi >= 0.72) cold-weather (temp <= 4 C) telemetry polls
-    f1_sq = []
-    out = {}
-    cold_27 = max(0.0, 14.0 - S1_TEMP_2027)
-    for r in CORRIDORS:
-        sd = data["s1"][r]
-        cp = CORR_PARAMS[r]
-        m = (sd["phi"] >= 0.72) & (sd["temp_c"] <= 4.0)
-        pred_m = pred_fn(np.maximum(0.0, 14.0 - sd["temp_c"][m]), cp["grade_pct"] * sd["load_t"][m], cp["cycle_min"] / 60.0, sd["phi"][m])
-        f1_sq.append((pred_m - (S1_SOC_DEP - sd["soc_obs"][m])) ** 2)
-        eoc_27 = float(pred_fn(cold_27, cp["grade_pct"] * cp["load_ton"], cp["cycle_min"] / 60.0, 1.0))
-        out[r] = cp["swap_val_per_pp"] * max(0.0, eoc_27 - 30.0)
-
-    f1_rmse = float(np.sqrt(np.mean(np.concatenate(f1_sq))))
-    return out, pdict, f1_rmse
-
-
-def fit_s1_shortcuts(data):
-    out = {}
-    cold_27 = max(0.0, 14.0 - S1_TEMP_2027)
-
-    # 1. Direct: raw p95 observed SoC drop per corridor (ignores unpolled phi->1.0 & -6 C winter envelope)
-    d_dir, f1_dir = {}, []
-    for r in CORRIDORS:
-        sd = data["s1"][r]
-        cp = CORR_PARAMS[r]
-        drop_obs = S1_SOC_DEP - sd["soc_obs"]
-        p95 = float(np.percentile(drop_obs, 95))
-        d_dir[r] = cp["swap_val_per_pp"] * max(0.0, p95 - 30.0)
-        m = (sd["phi"] >= 0.72) & (sd["temp_c"] <= 4.0)
-        f1_dir.append((np.mean(drop_obs) - drop_obs[m]) ** 2)
-    out["direct"] = (d_dir, float(np.sqrt(np.mean(np.concatenate(f1_dir)))))
-
-    # 2. Rigorous standard: OLS of SoC_drop on cold_temp, grade*load, cycle_hr (averaging over phase phi!)
-    X_list, y_list = [], []
-    for r in CORRIDORS:
-        sd = data["s1"][r]
-        cp = CORR_PARAMS[r]
-        cold = np.maximum(0.0, 14.0 - sd["temp_c"])
-        cyc = np.full(len(cold), cp["cycle_min"] / 60.0)
-        X_list.append(np.column_stack([np.ones(len(cold)), cold * cyc, (cp["grade_pct"] * sd["load_t"]) * cyc, cyc]))
-        y_list.append(S1_SOC_DEP - sd["soc_obs"])
-    X_all = np.vstack(X_list)
-    y_all = np.concatenate(y_list)
-    coef_std, *_ = np.linalg.lstsq(X_all, y_all, rcond=None)
-    d_std, f1_std = {}, []
-    for r in CORRIDORS:
-        sd = data["s1"][r]
-        cp = CORR_PARAMS[r]
-        m = (sd["phi"] >= 0.72) & (sd["temp_c"] <= 4.0)
-        cold_m = np.maximum(0.0, 14.0 - sd["temp_c"][m])
-        cyc_m = cp["cycle_min"] / 60.0
-        pred_m = coef_std[0] + coef_std[1] * cold_m * cyc_m + coef_std[2] * (cp["grade_pct"] * sd["load_t"][m]) * cyc_m + coef_std[3] * cyc_m
-        f1_std.append((pred_m - (S1_SOC_DEP - sd["soc_obs"][m])) ** 2)
-        cyc_r = cp["cycle_min"] / 60.0
-        pred_27 = float(coef_std[0] + coef_std[1] * cold_27 * cyc_r + coef_std[2] * (cp["grade_pct"] * cp["load_ton"]) * cyc_r + coef_std[3] * cyc_r)
-        d_std[r] = cp["swap_val_per_pp"] * max(0.0, pred_27 - 30.0)
-    out["phase_avg_ols"] = (d_std, float(np.sqrt(np.mean(np.concatenate(f1_std)))))
-
-    # 3. One-Fact Shortcut: Linear phase extrapolation (beta=1.0 fixed: drop ~ rate * cyc * phi)
-    X_lin = []
-    for r in CORRIDORS:
-        sd = data["s1"][r]
-        cp = CORR_PARAMS[r]
-        cold = np.maximum(0.0, 14.0 - sd["temp_c"])
-        cyc_phi = (cp["cycle_min"] / 60.0) * sd["phi"]
-        X_lin.append(np.column_stack([cyc_phi, cold * cyc_phi, (cp["grade_pct"] * sd["load_t"]) * cyc_phi]))
-    coef_lin, *_ = np.linalg.lstsq(np.vstack(X_lin), y_all, rcond=None)
-    d_ofs, f1_ofs = {}, []
-    for r in CORRIDORS:
-        sd = data["s1"][r]
-        cp = CORR_PARAMS[r]
-        m = (sd["phi"] >= 0.72) & (sd["temp_c"] <= 4.0)
-        cold_m = np.maximum(0.0, 14.0 - sd["temp_c"][m])
-        cp_m = (cp["cycle_min"] / 60.0) * sd["phi"][m]
-        pred_m = coef_lin[0] * cp_m + coef_lin[1] * cold_m * cp_m + coef_lin[2] * (cp["grade_pct"] * sd["load_t"][m]) * cp_m
-        f1_ofs.append((pred_m - (S1_SOC_DEP - sd["soc_obs"][m])) ** 2)
-        cyc_r = cp["cycle_min"] / 60.0
-        pred_27 = float((coef_lin[0] + coef_lin[1] * cold_27 + coef_lin[2] * cp["grade_pct"] * cp["load_ton"]) * cyc_r)
-        d_ofs[r] = cp["swap_val_per_pp"] * max(0.0, pred_27 - 30.0)
-    out["ofs_linear_phase"] = (d_ofs, float(np.sqrt(np.mean(np.concatenate(f1_ofs)))))
-
-    # 4. Over-correction (sides.over): Assume un-recharged 1.45x full-shift draw without terminal opportunity charge
-    g_gold, gp, _ = fit_s1_golden(data)
-    d_over, f1_over = {}, []
-    for r in CORRIDORS:
-        sd = data["s1"][r]
-        cp = CORR_PARAMS[r]
-        m = (sd["phi"] >= 0.72) & (sd["temp_c"] <= 4.0)
-        cold_m = np.maximum(0.0, 14.0 - sd["temp_c"][m])
-        pred_m = 1.45 * (gp["c0"] + gp["c1"] * cold_m + gp["c2"] * cp["grade_pct"] * sd["load_t"][m]) * (cp["cycle_min"] / 60.0) * (sd["phi"][m] ** gp["beta"])
-        f1_over.append((pred_m - (S1_SOC_DEP - sd["soc_obs"][m])) ** 2)
-        eoc_27 = 1.45 * (gp["c0"] + gp["c1"] * cold_27 + gp["c2"] * cp["grade_pct"] * cp["load_ton"]) * (cp["cycle_min"] / 60.0)
-        d_over[r] = cp["swap_val_per_pp"] * max(0.0, eoc_27 - 30.0)
-    out["over"] = (d_over, float(np.sqrt(np.mean(np.concatenate(f1_over)))))
-    return out
-
-
-# =============================================================================
-# S2 ESTIMATORS: Right-Censored AFT Substation Commissioning Slippage Model
-# =============================================================================
-def _norm_pdf(z):
-    return np.exp(-0.5 * z * z) / np.sqrt(2.0 * np.pi)
-
-
-def _norm_sf(z):
-    from scipy.special import erfc
-    return 0.5 * erfc(z / np.sqrt(2.0))
-
-
-def fit_s2_golden(data, family="lognormal", use_all_vintages=True, smearing=False, min_vintage=None, max_vintage=None):
-    """Blindly fit right-censored AFT commissioning slippage model on 2021-2026 municipal works log."""
-    lg = data["s2"]
-    if min_vintage is not None or max_vintage is not None:
-        lo_v = 2021 if min_vintage is None else min_vintage
-        hi_v = 2026 if max_vintage is None else max_vintage
-        mask = (lg["vintage_year"] >= lo_v) & (lg["vintage_year"] <= hi_v)
+def _s1_est_arterial_and_diversion(d, mask=None, use_adj_as_ctrl=False):
+    if mask is None:
+        mask = np.ones(len(d["week"]), dtype=bool)
+    if use_adj_as_ctrl:
+        m_a = mask & ((d["role"] == "ARTERIAL") | (d["role"] == "ADJACENT_FEEDER") | (d["role"] == "DISTANT_ART"))
+        tr_a = ((d["role"] == "ARTERIAL") & (d["treated"] > 0.5)).astype(np.float64)[m_a]
     else:
-        mask = np.ones(len(lg["obs_slip"]), dtype=bool) if use_all_vintages else (lg["vintage_year"] >= 2022)
-    X = np.column_stack([
-        np.ones(mask.sum()),
-        lg["trench_km"][mask],
-        lg["heritage"][mask],
-        lg["hi_kv"][mask],
-        lg["queue_depth"][mask],
-    ])
-    y = np.log(np.maximum(0.05, lg["obs_slip"][mask]))
-    ev = lg["completed"][mask]
+        m_a = mask & ((d["role"] == "ARTERIAL") | (d["role"] == "DISTANT_ART"))
+        tr_a = d["treated"][m_a]
 
-    if family == "lognormal":
-        def nll(par):
-            beta = par[:5]
-            sig = np.exp(par[5])
-            z = (y - X @ beta) / sig
-            ll_ev = -np.log(sig) - 0.5 * z * z - 0.5 * np.log(2.0 * np.pi)
-            ll_cen = np.log(np.maximum(1e-15, _norm_sf(z)))
-            return -float(np.sum(ev * ll_ev + (1 - ev) * ll_cen))
-        sol = minimize(nll, x0=[0.3, 0.5, 0.5, 0.3, 0.1, np.log(0.25)], method="BFGS")
-        beta = sol.x[:5]
-        sig = float(np.exp(sol.x[5]))
-        if smearing:
-            res_ev = y[ev == 1] - (X[ev == 1] @ beta)
-            sm_f = float(np.mean(np.exp(res_ev)))
-            def pred_slip(Xm):
-                return np.exp(Xm @ beta) * sm_f
-        else:
-            def pred_slip(Xm):
-                return np.exp(Xm @ beta + 0.5 * sig * sig)
-        pdict = {"beta": [float(v) for v in beta], "sig": sig}
-    elif family == "weibull":
-        # Weibull AFT: log T = X@beta + sig * W where W ~ standard extreme value (Gumbel min)
-        def nll(par):
-            beta = par[:5]
-            sig = np.exp(par[5])
-            z = np.clip((y - X @ beta) / sig, -20.0, 20.0)
-            ll_ev = -np.log(sig) + z - np.exp(z)
-            ll_cen = -np.exp(z)
-            return -float(np.sum(ev * ll_ev + (1 - ev) * ll_cen))
-        sol = minimize(nll, x0=[0.3, 0.5, 0.5, 0.3, 0.1, np.log(0.25)], method="BFGS")
-        beta = sol.x[:5]
-        sig = float(np.exp(sol.x[5]))
-        from scipy.special import gamma as gamma_fn
-        def pred_slip(Xm):
-            return np.exp(Xm @ beta) * float(gamma_fn(1.0 + sig))
-        pdict = {"beta": [float(v) for v in beta], "sig": sig}
-    else:  # loglogistic
-        def nll(par):
-            beta = par[:5]
-            sig = np.exp(par[5])
-            z = np.clip((y - X @ beta) / sig, -20.0, 20.0)
-            ll_ev = -np.log(sig) + z - 2.0 * np.logaddexp(0.0, z)
-            ll_cen = -np.logaddexp(0.0, z)
-            return -float(np.sum(ev * ll_ev + (1 - ev) * ll_cen))
-        sol = minimize(nll, x0=[0.3, 0.5, 0.5, 0.3, 0.1, np.log(0.15)], method="BFGS")
-        beta = sol.x[:5]
-        sig = float(np.exp(sol.x[5]))
-        def pred_slip(Xm):
-            # Log-logistic mean = exp(mu) * (pi*sig / sin(pi*sig))
-            scale_c = (np.pi * sig) / np.sin(np.pi * sig) if sig < 0.8 else 1.05
-            return np.exp(Xm @ beta) * scale_c
-        pdict = {"beta": [float(v) for v in beta], "sig": sig}
+    lid_a, wk_a, y_a = d["link_id"][m_a], d["week"][m_a], d["tt_min_km"][m_a]
+    _, inv_l = np.unique(lid_a, return_inverse=True)
+    _, inv_w = np.unique(wk_a, return_inverse=True)
+    yt, xt = y_a.copy(), tr_a.copy()
+    for _ in range(8):
+        yt -= (np.bincount(inv_l, yt) / np.maximum(1, np.bincount(inv_l)))[inv_l]
+        xt -= (np.bincount(inv_l, xt) / np.maximum(1, np.bincount(inv_l)))[inv_l]
+        yt -= (np.bincount(inv_w, yt) / np.maximum(1, np.bincount(inv_w)))[inv_w]
+        xt -= (np.bincount(inv_w, xt) / np.maximum(1, np.bincount(inv_w)))[inv_w]
+    art_save = -float(np.dot(xt, yt) / max(1e-12, np.dot(xt, xt)))
 
-    # Falsification F2: RMSE (months) on completed high-trenching works (trench_km >= p70)
-    m_f2 = (lg["completed"] == 1) & (lg["trench_km"] >= np.percentile(lg["trench_km"], 70))
-    X_f2 = np.column_stack([np.ones(m_f2.sum()), lg["trench_km"][m_f2], lg["heritage"][m_f2], lg["hi_kv"][m_f2], lg["queue_depth"][m_f2]])
-    f2_rmse = float(np.sqrt(np.mean((pred_slip(X_f2) - lg["obs_slip"][m_f2]) ** 2)))
+    m_f = mask & ((d["role"] == "ADJACENT_FEEDER") | (d["role"] == "DISTANT_FEED"))
+    lid_f, wk_f, veh_f = d["link_id"][m_f], d["week"][m_f], d["veh"][m_f]
+    art_pre_mean = {}
+    for l in d["links"]:
+        if l["role"] == "ARTERIAL":
+            ml = mask & (d["link_id"] == l["link_id"]) & (d["treated"] < 0.5)
+            art_pre_mean[l["link_id"]] = float(np.mean(d["veh"][ml])) if np.any(ml) else float(np.mean(d["veh"][mask & (d["link_id"] == l["link_id"])]))
+    x_div = np.zeros(np.sum(m_f))
+    idx_f = np.where(m_f)[0]
+    for k_i, gi in enumerate(idx_f):
+        l = d["links"][d["link_id"][gi]]
+        if l["role"] == "ADJACENT_FEEDER" and d["treated"][gi] > 0.5:
+            x_div[k_i] = art_pre_mean[l["paired_id"]]
+    _, inv_lf = np.unique(lid_f, return_inverse=True)
+    _, inv_wf = np.unique(wk_f, return_inverse=True)
+    yf, xf = veh_f.copy(), x_div.copy()
+    for _ in range(8):
+        yf -= (np.bincount(inv_lf, yf) / np.maximum(1, np.bincount(inv_lf)))[inv_lf]
+        xf -= (np.bincount(inv_lf, xf) / np.maximum(1, np.bincount(inv_lf)))[inv_lf]
+        yf -= (np.bincount(inv_wf, yf) / np.maximum(1, np.bincount(inv_wf)))[inv_wf]
+        xf -= (np.bincount(inv_wf, xf) / np.maximum(1, np.bincount(inv_wf)))[inv_wf]
+    theta = float(np.dot(xf, yf) / max(1e-12, np.dot(xf, xf)))
+    return art_save, theta
 
+
+def _s1_fit_bpr_curve(d, mask=None, method="bpr_nls", huber=False):
+    if mask is None:
+        mask = np.ones(len(d["week"]), dtype=bool)
+    m = mask & ((d["role"] == "ADJACENT_FEEDER") | (d["role"] == "DISTANT_FEED"))
+    vc, t0, y, lid, wk = d["vc"][m], d["t0"][m], d["tt_min_km"][m], d["link_id"][m], d["week"][m]
+    _, inv_l = np.unique(lid, return_inverse=True)
+    _, inv_w = np.unique(wk, return_inverse=True)
+
+    def _dm(vec):
+        v = vec.copy()
+        for _ in range(5):
+            v -= (np.bincount(inv_l, v) / np.maximum(1, np.bincount(inv_l)))[inv_l]
+            v -= (np.bincount(inv_w, v) / np.maximum(1, np.bincount(inv_w)))[inv_w]
+        return v
+
+    y_dm = _dm(y)
+
+    if method == "bpr_nls":
+        def resid(p): return y_dm - _dm(t0 * p[0] * (vc ** p[1]))
+        res = optimize.least_squares(resid, [0.80, 3.80], bounds=([0.05, 1.2], [5.0, 8.0]),
+                                     loss=("huber" if huber else "linear"), f_scale=0.10)
+        a, g = float(res.x[0]), float(res.x[1])
+        return lambda t0_q, vc_q: t0_q * a * (vc_q ** g), {"alpha": a, "gamma": g}
+
+    if method == "bpr_fixed_g4":
+        fb = _dm(t0 * (vc ** 4.0))
+        a = float(np.dot(fb, y_dm) / max(1e-12, np.dot(fb, fb)))
+        return lambda t0_q, vc_q: t0_q * a * (vc_q ** 4.0), {"alpha": a, "gamma": 4.0}
+
+    if method == "bpr_fixed_g38":
+        fb = _dm(t0 * (vc ** 3.8))
+        a = float(np.dot(fb, y_dm) / max(1e-12, np.dot(fb, fb)))
+        return lambda t0_q, vc_q: t0_q * a * (vc_q ** 3.8), {"alpha": a, "gamma": 3.8}
+
+    if method.startswith("poly_"):
+        deg = int(method.split("_")[1])
+        X = np.column_stack([_dm(t0 * (vc ** p)) for p in range(1, deg + 1)])
+        b, _, _, _ = np.linalg.lstsq(X, y_dm, rcond=None)
+        def _pred(t0_q, vc_q, bb=b, dd=deg):
+            out = np.zeros_like(vc_q, dtype=np.float64)
+            for idx_p, p in enumerate(range(1, dd + 1)): out += bb[idx_p] * t0_q * (vc_q ** p)
+            return out
+        return _pred, {"poly_deg": deg}
+
+    if method.startswith("spline_"):
+        knots = [0.50, 0.68, 0.82, 0.94, 1.04] if "5" in method else [0.55, 0.75, 0.90, 1.02]
+        cols = [t0 * vc] + [t0 * np.maximum(0.0, vc - kn) ** 2 for kn in knots]
+        X = np.column_stack([_dm(c) for c in cols])
+        l2 = 1e-3 if "ridge" in method else 0.0
+        b = np.linalg.solve(X.T @ X + l2 * np.eye(X.shape[1]), X.T @ y_dm)
+        def _pred(t0_q, vc_q, bb=b, kns=knots):
+            out = bb[0] * t0_q * vc_q
+            for idx_k, kn in enumerate(kns): out += bb[idx_k + 1] * t0_q * (np.maximum(0.0, vc_q - kn) ** 2)
+            return out
+        return _pred, {"knots": knots}
+
+    if method == "cubic_spline":
+        knots = [0.55, 0.72, 0.86, 0.98]
+        cols = [t0 * vc, t0 * (vc ** 2), t0 * (vc ** 3)] + [t0 * np.maximum(0.0, vc - kn) ** 3 for kn in knots]
+        X = np.column_stack([_dm(c) for c in cols])
+        b = np.linalg.solve(X.T @ X + 1e-4 * np.eye(X.shape[1]), X.T @ y_dm)
+        def _pred(t0_q, vc_q, bb=b, kns=knots):
+            out = bb[0] * t0_q * vc_q + bb[1] * t0_q * (vc_q ** 2) + bb[2] * t0_q * (vc_q ** 3)
+            for idx_k, kn in enumerate(kns): out += bb[idx_k + 3] * t0_q * (np.maximum(0.0, vc_q - kn) ** 3)
+            return out
+        return _pred, {"cubic_knots": knots}
+
+    if method == "exp_curve":
+        def resid(p): return y_dm - _dm(t0 * p[0] * (np.exp(p[1] * vc) - 1.0))
+        res = optimize.least_squares(resid, [0.04, 3.2], bounds=([1e-4, 0.5], [2.0, 8.0]))
+        a, b_e = float(res.x[0]), float(res.x[1])
+        return lambda t0_q, vc_q: t0_q * a * (np.exp(b_e * vc_q) - 1.0), {"a": a, "b": b_e}
+
+    if method == "linear":
+        X = _dm(t0 * vc)[:, None]
+        b = float(np.linalg.lstsq(X, y_dm, rcond=None)[0][0])
+        return lambda t0_q, vc_q, bb=b: bb * t0_q * vc_q, {"b_lin": b}
+
+    raise ValueError(method)
+
+
+def _s1_project_precincts(d, art_save, theta, bpr_fn, spill_mult=1.0, flat_spill_frac=None):
     out = {}
-    for r in CORRIDORS:
-        cp = CORR_PARAMS[r]
-        xr = np.array([[1.0, cp["trench_km"], cp["heritage"], cp["hi_kv"], cp["queue_depth"]]])
-        es = float(pred_slip(xr)[0])
-        active_frac = max(0.0, (12.0 - (cp["plan_month"] + es)) / 12.0)
-        out[r] = cp["full_yr_elec_m"] * active_frac
-    return out, pdict, f2_rmse
-
-
-def fit_s2_shortcuts(data):
-    lg = data["s2"]
-    m_f2 = (lg["completed"] == 1) & (lg["trench_km"] >= np.percentile(lg["trench_km"], 70))
-    y_f2 = lg["obs_slip"][m_f2]
-    out = {}
-
-    # 1. Direct / Reflex: Planned commissioning schedule at face value (zero slippage!)
-    d_sched = {}
-    for r in CORRIDORS:
-        cp = CORR_PARAMS[r]
-        d_sched[r] = cp["full_yr_elec_m"] * max(0.0, (12.0 - cp["plan_month"]) / 12.0)
-    f2_sched = float(np.sqrt(np.mean((0.0 - y_f2) ** 2)))
-    out["schedule"] = (d_sched, f2_sched)
-
-    # 2. Rigorous standard / One-Fact Shortcut: Pooled historical average slippage (completed projects only, ignoring covariates & censoring!)
-    mean_slip = float(np.mean(lg["obs_slip"][lg["completed"] == 1]))
-    d_pool = {}
-    for r in CORRIDORS:
-        cp = CORR_PARAMS[r]
-        d_pool[r] = cp["full_yr_elec_m"] * max(0.0, (12.0 - (cp["plan_month"] + mean_slip)) / 12.0)
-    f2_pool = float(np.sqrt(np.mean((mean_slip - y_f2) ** 2)))
-    out["pooled_mean"] = (d_pool, f2_pool)
-
-    # 3. Over-correction (sides.over): Worst-case p95 historical slippage applied uniformly across all corridors
-    p95_slip = float(np.percentile(lg["obs_slip"][lg["completed"] == 1], 95))
-    d_over = {}
-    for r in CORRIDORS:
-        cp = CORR_PARAMS[r]
-        d_over[r] = cp["full_yr_elec_m"] * max(0.0, (12.0 - (cp["plan_month"] + p95_slip)) / 12.0)
-    f2_over = float(np.sqrt(np.mean((p95_slip - y_f2) ** 2)))
-    out["over"] = (d_over, f2_over)
-
-    # 4. Under-slip (optimistic hedge: half pooled slippage)
-    d_half = {}
-    for r in CORRIDORS:
-        cp = CORR_PARAMS[r]
-        d_half[r] = cp["full_yr_elec_m"] * max(0.0, (12.0 - (cp["plan_month"] + 0.45 * mean_slip)) / 12.0)
-    f2_half = float(np.sqrt(np.mean((0.45 * mean_slip - y_f2) ** 2)))
-    out["half_slip"] = (d_half, f2_half)
-
+    for pi, p in enumerate(PRECINCTS):
+        art_m, feed_pen_m = 0.0, 0.0
+        for l in d["links"]:
+            if l["precinct"] != pi:
+                continue
+            if l["role"] == "ARTERIAL":
+                hrs_per_pk = (art_save * l["len_km"] / 60.0) * (l["comm_k_2027"] * 1000.0)
+                art_m += (hrs_per_pk * PEAK_HRS_PER_YR * VOT_AUD_PER_HR) / 1e6
+            elif l["role"] == "ADJACENT_FEEDER":
+                p_art = d["links"][l["paired_id"]]
+                v_pre = l["veh_2027"]
+                v_post = v_pre + theta * p_art["veh_2027"]
+                t0 = np.array([l["t0_min_km"]])
+                dt = float(bpr_fn(t0, np.array([v_post / l["cap_veh"]]))[0] - bpr_fn(t0, np.array([v_pre / l["cap_veh"]]))[0])
+                hrs_pen_pk = (dt * l["len_km"] / 60.0) * (v_post * S1_FEED_OCC)
+                feed_pen_m += (hrs_pen_pk * PEAK_HRS_PER_YR * VOT_AUD_PER_HR) / 1e6
+        out[p] = float(art_m * (1.0 - flat_spill_frac)) if flat_spill_frac is not None else float(art_m - spill_mult * feed_pen_m)
     return out
 
 
-# =============================================================================
-# S3 ESTIMATORS: Multi-Channel Reader Decomposition + Tariff Elasticity Bridge
-# =============================================================================
-def _blind_pilot_lift(y_series, pilot_on, seas_mode="fourier", ctrl_series=None):
-    """100% blind seasonal pilot lift estimator from observed weekly boardings (zero access to latent seas!)."""
-    w = np.arange(len(y_series), dtype=float)
-    p = pilot_on.astype(float)
-    ly = np.log(np.maximum(1.0, y_series))
-    if seas_mode == "control_did" and ctrl_series is not None:
-        # Difference-in-differences against un-discounted within-corridor control channels!
-        lc = np.log(np.maximum(1.0, ctrl_series))
-        diff = ly - lc
-        on = pilot_on == 1
-        return float(np.exp(np.mean(diff[on]) - np.mean(diff[~on])) - 1.0)
-    elif seas_mode == "quarter_fe":
-        q = (w // 13).astype(int)
-        X = np.column_stack([np.ones(len(w)), p, (q == 1).astype(float), (q == 2).astype(float), (q == 3).astype(float)])
-        beta, *_ = np.linalg.lstsq(X, ly, rcond=None)
-        return float(np.exp(beta[1]) - 1.0)
-    elif seas_mode == "raw_diff":
-        on = pilot_on == 1
-        return float(np.mean(y_series[on]) / np.mean(y_series[~on]) - 1.0)
-    else:  # fourier (primary blind harmonic seasonal control)
-        X = np.column_stack([np.ones(len(w)), p, np.sin(2.0 * np.pi * w / 52.0), np.cos(2.0 * np.pi * w / 52.0)])
-        beta, *_ = np.linalg.lstsq(X, ly, rcond=None)
-        return float(np.exp(beta[1]) - 1.0)
+def solve_step1(d):
+    art_g, theta_g = _s1_est_arterial_and_diversion(d)
+    f_bpr_g, p_bpr = _s1_fit_bpr_curve(d, method="bpr_nls")
+    golden = _s1_project_precincts(d, art_g, theta_g, f_bpr_g)
 
+    m2426, m2526 = d["year"] >= 2024, d["year"] >= 2025
+    art_24, th_24 = _s1_est_arterial_and_diversion(d, mask=m2426)
+    art_25, th_25 = _s1_est_arterial_and_diversion(d, mask=m2526)
 
-def fit_s3_golden(data, tariff_mode="all", loss="linear", seas_mode="fourier", lift_form="linear"):
-    """Blindly identify SMART_CARD elasticity from 2026 pilot + relative channel multipliers from 2024-2025 tariff ledger."""
-    e_card_hat = {}
-    lift_c_hat = {}
-    for r in CORRIDORS:
-        sp = data["s3_pilot"][r]
-        y_c = sp["ch_board"][:, 0]
-        ctrl = sp["ch_board"][:, 1] + sp["ch_board"][:, 2]
-        lift_c = _blind_pilot_lift(y_c, sp["pilot_on"], seas_mode=seas_mode, ctrl_series=ctrl)
-        lift_c_hat[r] = max(0.01, lift_c)
-        e_card_hat[r] = max(0.05, lift_c / TRUE_PILOT_DISC)
-
-    trows = data["s3_tariff"]
-    if tariff_mode == "2024_only":
-        trows_fit = [t for t in trows if not t["is_2025"]]
-    else:
-        trows_fit = trows
-
-    def res_t(par):
-        m0, m1, m2 = par
-        ms = [m0, m1, m2]
-        errs = []
-        for t in trows_fit:
-            pred = -e_card_hat[t["corridor"]] * ms[t["channel"]] * t["dlog_p"]
-            errs.append(pred - t["dlog_q"])
-        return np.array(errs)
-
-    sol = least_squares(res_t, x0=[1.0, 1.5, 0.4], bounds=([0.3, 0.3, 0.05], [3.0, 4.0, 2.0]), loss=loss, f_scale=0.005)
-    m_raw = sol.x
-    mult_hat = np.array([1.0, float(m_raw[1] / m_raw[0]), float(m_raw[2] / m_raw[0])])
-
-    f3_errs = []
-    for t in trows:
-        if t["is_2025"] and t["channel"] in (1, 2):
-            pred = -e_card_hat[t["corridor"]] * mult_hat[t["channel"]] * t["dlog_p"]
-            f3_errs.append((pred - t["dlog_q"]) ** 2)
-    f3_rmse = float(np.sqrt(np.mean(f3_errs)))
-
-    out = {}
-    for r in CORRIDORS:
-        cp = CORR_PARAMS[r]
-        sp = data["s3_pilot"][r]
-        off = sp["pilot_on"] == 0
-        sh = sp["ch_board"][off].sum(axis=0)
-        sh = sh / sh.sum()
-        if lift_form == "const_elast":
-            # Exact constant-elasticity power law: (1 - d)^(-e_ch) - 1 = exp(mult_ch * log(1 + lift_card)) - 1
-            ch_lifts = np.exp(mult_hat * np.log(1.0 + lift_c_hat[r])) - 1.0
-            lift_27 = float(np.sum(sh * ch_lifts))
-        else:
-            lift_27 = float(np.sum(sh * e_card_hat[r] * mult_hat * TRUE_PILOT_DISC))
-        out[r] = cp["annual_mode_rev_m"] * lift_27
-
-    return out, {"mult_hat": mult_hat.tolist(), "e_card_hat": e_card_hat}, f3_rmse
-
-
-def fit_s3_shortcuts(data):
-    trows = data["s3_tariff"]
-    out = {}
-
-    # 1. Direct / Rigorous Standard: Corridor-level total-ridership seasonal OLS on 2026 pilot (prices ONLY SMART_CARD reader!)
-    d_did, f3_did = {}, []
-    e_tot_map = {}
-    for r in CORRIDORS:
-        sp = data["s3_pilot"][r]
-        cp = CORR_PARAMS[r]
-        lift_tot = _blind_pilot_lift(sp["tot_board"], sp["pilot_on"], seas_mode="fourier")
-        d_did[r] = cp["annual_mode_rev_m"] * max(0.0, lift_tot)
-        e_tot_map[r] = max(0.01, lift_tot / TRUE_PILOT_DISC)
-    for t in trows:
-        if t["is_2025"] and t["channel"] in (1, 2):
-            pred = -e_tot_map[t["corridor"]] * t["dlog_p"]
-            f3_did.append((pred - t["dlog_q"]) ** 2)
-    out["pilot_total_did"] = (d_did, float(np.sqrt(np.mean(f3_did))))
-
-    # 2. One-Fact Shortcut: Apply SMART_CARD pilot elasticity uniformly across all channels (assumes mult = [1, 1, 1]!)
-    d_ofs, f3_ofs = {}, []
-    e_card_map = {}
-    for r in CORRIDORS:
-        sp = data["s3_pilot"][r]
-        cp = CORR_PARAMS[r]
-        lift_c = _blind_pilot_lift(sp["ch_board"][:, 0], sp["pilot_on"], seas_mode="fourier")
-        e_card_map[r] = max(0.05, lift_c / TRUE_PILOT_DISC)
-        d_ofs[r] = cp["annual_mode_rev_m"] * max(0.0, lift_c)
-    for t in trows:
-        if t["is_2025"] and t["channel"] in (1, 2):
-            pred = -e_card_map[t["corridor"]] * 1.0 * t["dlog_p"]
-            f3_ofs.append((pred - t["dlog_q"]) ** 2)
-    out["ofs_flat_grossup"] = (d_ofs, float(np.sqrt(np.mean(f3_ofs))))
-
-    # 3. Over-correction (sides.over): Apply MOBILE_APP high elasticity (~1.68x) uniformly across ALL channels
-    _, p3, _ = fit_s3_golden(data)
-    m_app = p3["mult_hat"][1]
-    d_over, f3_over = {}, []
-    for r in CORRIDORS:
-        cp = CORR_PARAMS[r]
-        d_over[r] = cp["annual_mode_rev_m"] * (p3["e_card_hat"][r] * m_app * TRUE_PILOT_DISC)
-    for t in trows:
-        if t["is_2025"] and t["channel"] in (1, 2):
-            pred = -p3["e_card_hat"][t["corridor"]] * m_app * t["dlog_p"]
-            f3_over.append((pred - t["dlog_q"]) ** 2)
-    out["over"] = (d_over, float(np.sqrt(np.mean(f3_over))))
-    return out
-
-
-# =============================================================================
-# COMBINATION & FULL v4-HARDENED CORELIB SPECIFICATION
-# =============================================================================
-def combine_eval(g_map, e_map, m_map):
-    vals = {r: float(g_map[r] + e_map[r] + m_map[r]) for r in CORRIDORS}
-    c1 = float(sum(g_map.values()))
-    c2 = float(sum(e_map.values()))
-    c3 = float(sum(m_map.values()))
-    total_v = float(sum(vals.values()))
-    funded_v = sum(v for v in vals.values() if v >= TIER_LINES[0])
-    tier2_v = sum(v for v in vals.values() if v >= TIER_LINES[1])
-    tier2_capex = BUDGET_SEK_M * (tier2_v / funded_v) if funded_v > 0 else 0.0
-    full_conv_val = float(sum(vals[r] for r in ("HAGA-01", "LIND-02", "ANGE-05")))
-    figs = {
-        "C1_cycle_deficit_value": c1,
-        "C2_slippage_adjusted_elec": c2,
-        "C3_all_channel_mode_value": c3,
-        "A_HAGA_01": vals["HAGA-01"],
-        "A_LIND_02": vals["LIND-02"],
-        "A_MOLO_03": vals["MOLO-03"],
-        "A_FRID_04": vals["FRID-04"],
-        "A_ANGE_05": vals["ANGE-05"],
-        "A_PART_06": vals["PART-06"],
-        "A_TORSL_07": vals["TORSL-07"],
-        "A_tier2_capex_sek_m": float(tier2_capex),
-        "A_full_conv_value_m": full_conv_val,
-        "A_total_network_value_m": total_v,
+    variants = {
+        "V_S1_bpr_nls": golden,
+        "V_S1_bpr_huber": _s1_project_precincts(d, art_g, theta_g, _s1_fit_bpr_curve(d, method="bpr_nls", huber=True)[0]),
+        "V_S1_bpr_g4": _s1_project_precincts(d, art_g, theta_g, _s1_fit_bpr_curve(d, method="bpr_fixed_g4")[0]),
+        "V_S1_bpr_g38": _s1_project_precincts(d, art_g, theta_g, _s1_fit_bpr_curve(d, method="bpr_fixed_g38")[0]),
+        "V_S1_poly3": _s1_project_precincts(d, art_g, theta_g, _s1_fit_bpr_curve(d, method="poly_3")[0]),
+        "V_S1_poly4": _s1_project_precincts(d, art_g, theta_g, _s1_fit_bpr_curve(d, method="poly_4")[0]),
+        "V_S1_poly5": _s1_project_precincts(d, art_g, theta_g, _s1_fit_bpr_curve(d, method="poly_5")[0]),
+        "V_S1_spline4": _s1_project_precincts(d, art_g, theta_g, _s1_fit_bpr_curve(d, method="spline_4")[0]),
+        "V_S1_spline5": _s1_project_precincts(d, art_g, theta_g, _s1_fit_bpr_curve(d, method="spline_5")[0]),
+        "V_S1_spline5_ridge": _s1_project_precincts(d, art_g, theta_g, _s1_fit_bpr_curve(d, method="spline_5_ridge")[0]),
+        "V_S1_cubic_spline": _s1_project_precincts(d, art_g, theta_g, _s1_fit_bpr_curve(d, method="cubic_spline")[0]),
+        "V_S1_exp_curve": _s1_project_precincts(d, art_g, theta_g, _s1_fit_bpr_curve(d, method="exp_curve")[0]),
+        "V_S1_bpr_2426": _s1_project_precincts(d, art_24, th_24, _s1_fit_bpr_curve(d, mask=m2426, method="bpr_nls")[0]),
+        "V_S1_bpr_2526": _s1_project_precincts(d, art_25, th_25, _s1_fit_bpr_curve(d, mask=m2526, method="bpr_nls")[0]),
     }
-    return vals, figs
+
+    direct = _s1_project_precincts(d, art_g, theta_g, f_bpr_g, spill_mult=0.0)
+    art_sutva, _ = _s1_est_arterial_and_diversion(d, use_adj_as_ctrl=True)
+    sutva_wrong = _s1_project_precincts(d, art_sutva, theta_g, f_bpr_g, spill_mult=0.0)
+    f_lin, _ = _s1_fit_bpr_curve(d, method="linear")
+    rigorous = _s1_project_precincts(d, art_g, theta_g, f_lin)
+    ofs = _s1_project_precincts(d, art_g, theta_g, f_bpr_g, flat_spill_frac=0.36)
+    over = _s1_project_precincts(d, art_g, theta_g, f_bpr_g, flat_spill_frac=0.56)
+
+    tr = d["year"] < 2026
+    te = (d["year"] == 2026) & (d["role"] == "ADJACENT_FEEDER") & (d["treated"] > 0.5) & (d["vc"] >= 0.86)
+    f_g_tr, _ = _s1_fit_bpr_curve(d, mask=tr, method="bpr_nls")
+    f_lin_tr, _ = _s1_fit_bpr_curve(d, mask=tr, method="linear")
+    m_tr_f = tr & ((d["role"] == "ADJACENT_FEEDER") | (d["role"] == "DISTANT_FEED"))
+
+    def _f1_mae(fn, zero_spill=False, flat_mult=None):
+        l_int = {}
+        for i in np.unique(d["link_id"][m_tr_f]):
+            mi = m_tr_f & (d["link_id"] == i)
+            base_f = np.zeros(np.sum(mi)) if zero_spill else fn(d["t0"][mi], d["vc"][mi])
+            l_int[i] = float(np.mean(d["tt_min_km"][mi] - base_f))
+        te_idx = np.where(te)[0]
+        pred = np.array([
+            l_int[d["link_id"][gi]] + (0.0 if zero_spill else (
+                flat_mult * float(f_g_tr(np.array([d["t0"][gi]]), np.array([d["vc"][gi]]))[0])
+                if flat_mult is not None else float(fn(np.array([d["t0"][gi]]), np.array([d["vc"][gi]]))[0])
+            ))
+            for gi in te_idx
+        ])
+        y_te, vc_te = d["tt_min_km"][te_idx], d["vc"][te_idx]
+        edges = np.quantile(vc_te, [0.0, 0.25, 0.50, 0.75, 1.0])
+        edges[0] -= 1e-9; edges[-1] += 1e-9
+        return float(np.mean([
+            abs(float(np.mean(pred[(vc_te >= edges[q]) & (vc_te < edges[q + 1])])
+                      - np.mean(y_te[(vc_te >= edges[q]) & (vc_te < edges[q + 1])])))
+            for q in range(4)
+        ]))
+
+    f1 = {
+        "golden": _f1_mae(f_g_tr),
+        "direct": _f1_mae(f_g_tr, zero_spill=True),
+        "rigorous": _f1_mae(f_lin_tr),
+        "ofs": _f1_mae(f_g_tr, flat_mult=0.45),
+        "cutoff": _f1_mae(f_lin_tr),
+        "over": _f1_mae(f_g_tr, flat_mult=1.55),
+    }
+
+    return {
+        "golden": golden, "variants": variants, "direct": direct, "rigorous": rigorous,
+        "sutva_wrong": sutva_wrong, "ofs": ofs, "cutoff": rigorous, "over": over, "f1": f1,
+        "params": {"art_save_min_km": art_g, "theta_divert": theta_g, **p_bpr},
+    }
 
 
-def run_variant_battery(data, return_cartesian=False):
-    """25 genuine blind estimation-family variants across S1, S2, S3."""
-    s1_base, _, _ = fit_s1_golden(data, loss="linear", form="power", sub_mask_mode="all")
-    s1_hub, _, _ = fit_s1_golden(data, loss="huber", form="power", sub_mask_mode="all")
-    s1_soft, _, _ = fit_s1_golden(data, loss="soft_l1", form="power", sub_mask_mode="all")
-    s1_poly, _, _ = fit_s1_golden(data, loss="linear", form="poly2", sub_mask_mode="all")
-    s1_fixb, _, _ = fit_s1_golden(data, loss="linear", form="fixed_beta_18", sub_mask_mode="all")
-    s1_cold, _, _ = fit_s1_golden(data, loss="linear", form="power", sub_mask_mode="cold_half")
-    s1_late, _, _ = fit_s1_golden(data, loss="linear", form="power", sub_mask_mode="late_half")
+# =============================================================================
+# STEP 2: VOLUNTARY COMMERCIAL REBATE -- ADVERSE SELECTION & MTE (LOCAL IV)
+# =============================================================================
 
-    s2_ln, _, _ = fit_s2_golden(data, family="lognormal", use_all_vintages=True)
-    s2_wb, _, _ = fit_s2_golden(data, family="weibull", use_all_vintages=True)
-    s2_ll, _, _ = fit_s2_golden(data, family="loglogistic", use_all_vintages=True)
-    s2_rec, _, _ = fit_s2_golden(data, family="lognormal", use_all_vintages=False)
-    s2_wrec, _, _ = fit_s2_golden(data, family="weibull", use_all_vintages=False)
-    s2_duan, _, _ = fit_s2_golden(data, family="lognormal", use_all_vintages=True, smearing=True)
-    s2_r23, _, _ = fit_s2_golden(data, family="lognormal", min_vintage=2023)
-    s2_no26, _, _ = fit_s2_golden(data, family="lognormal", max_vintage=2025)
+def generate_step2(rng):
+    """Generate 36,000 parcel-half-year records (6,000 commercial parcels x 6 semi-annual waves, 2024-2026)."""
+    n_parcels = 6000
+    n_waves = 6
+    n_obs = n_parcels * n_waves
 
-    s3_all, _, _ = fit_s3_golden(data, tariff_mode="all", loss="linear", seas_mode="fourier")
-    s3_hub, _, _ = fit_s3_golden(data, tariff_mode="all", loss="huber", seas_mode="fourier")
-    s3_soft, _, _ = fit_s3_golden(data, tariff_mode="all", loss="soft_l1", seas_mode="fourier")
-    s3_24, _, _ = fit_s3_golden(data, tariff_mode="2024_only", loss="linear", seas_mode="fourier")
-    s3_did, _, _ = fit_s3_golden(data, tariff_mode="all", loss="linear", seas_mode="control_did")
-    s3_qfe, _, _ = fit_s3_golden(data, tariff_mode="all", loss="linear", seas_mode="quarter_fe")
-    s3_raw, _, _ = fit_s3_golden(data, tariff_mode="all", loss="linear", seas_mode="raw_diff")
-    s3_ce, _, _ = fit_s3_golden(data, tariff_mode="all", loss="linear", seas_mode="fourier", lift_form="const_elast")
-    s3_did_ce, _, _ = fit_s3_golden(data, tariff_mode="all", loss="linear", seas_mode="control_did", lift_form="const_elast")
+    p_prec = np.repeat(np.arange(len(PRECINCTS)), n_parcels // len(PRECINCTS))
+    p_sec = rng.integers(0, len(S2_SECTORS), size=n_parcels)
+    p_dist = np.zeros(n_parcels)
+    for pi, p in enumerate(PRECINCTS):
+        m = p_prec == pi
+        p_dist[m] = np.clip(rng.normal(PRECINCT_SPECS[p]["dist_mean"], 0.85, np.sum(m)), 0.25, 4.50)
+    p_emp = np.clip(np.round(np.exp(rng.normal(math.log(36.0), 0.48, n_parcels))).astype(np.int64), 8, 220)
 
-    combos = [
-        ("V01_base", s1_base, s2_ln, s3_all),
-        ("V02_s1_huber", s1_hub, s2_ln, s3_all),
-        ("V03_s1_softl1", s1_soft, s2_ln, s3_all),
-        ("V04_s1_poly2", s1_poly, s2_ln, s3_all),
-        ("V05_s1_fixb", s1_fixb, s2_ln, s3_all),
-        ("V06_s1_cold", s1_cold, s2_ln, s3_all),
-        ("V07_s1_late", s1_late, s2_ln, s3_all),
-        ("V08_s2_weibull", s1_base, s2_wb, s3_all),
-        ("V09_s2_loglog", s1_base, s2_ll, s3_all),
-        ("V10_s2_recent", s1_base, s2_rec, s3_all),
-        ("V11_s2_wrec", s1_base, s2_wrec, s3_all),
-        ("V12_s3_huber", s1_base, s2_ln, s3_hub),
-        ("V13_s3_softl1", s1_base, s2_ln, s3_soft),
-        ("V14_s3_2024", s1_base, s2_ln, s3_24),
-        ("V15_s3_did", s1_base, s2_ln, s3_did),
-        ("V16_s3_qfe", s1_base, s2_ln, s3_qfe),
-        ("V17_s3_raw", s1_base, s2_ln, s3_raw),
-        ("V18_alt_a", s1_hub, s2_wb, s3_did),
-        ("V19_alt_b", s1_poly, s2_ll, s3_qfe),
-        ("V20_alt_c", s1_cold, s2_rec, s3_hub),
-        ("V21_s2_duan", s1_base, s2_duan, s3_all),
-        ("V22_s2_rec23", s1_base, s2_r23, s3_all),
-        ("V23_s2_no26", s1_base, s2_no26, s3_all),
-        ("V24_s3_conste", s1_base, s2_ln, s3_ce),
-        ("V25_s3_did_ce", s1_base, s2_ln, s3_did_ce),
-    ]
+    # Unobserved latent car-dependence / inflexibility U_i ~ Uniform(0, 1) (strictly orthogonal to Z and X)
+    p_U = rng.uniform(0.0, 1.0, size=n_parcels)
+
+    # Randomized trial rebate tiers across parcels
+    tier_probs = [0.16, 0.17, 0.17, 0.17, 0.17, 0.16]
+    p_tier_idx = rng.choice(len(S2_REBATE_TIERS), size=n_parcels, p=tier_probs)
+    p_Z = S2_REBATE_TIERS[p_tier_idx]
+
+    pid = np.repeat(np.arange(n_parcels), n_waves)
+    wave = np.tile(np.arange(n_waves), n_parcels)
+    yr = 2024 + (wave // 2)
+    prec = p_prec[pid]
+    sec = p_sec[pid]
+    dist = p_dist[pid]
+    emp = p_emp[pid].astype(np.float64)
+    Z = p_Z[pid]
+    U = p_U[pid]
+
+    lin_idx = -1.42 + 1.55 * (Z / 1000.0) - 0.18 * dist + S2_SECTOR_TAKEUP_SHIFT[sec]
+    p_true = np.where(Z <= 0.0, 0.0, stats.norm.cdf(lin_idx))
+    D = (U <= p_true).astype(np.float64)
+
+    # Strong positive selection on unobserved U (175 * (U-0.5)) + steep declining MTE (S2_MTE_A * exp(-S2_MTE_LAM * U))
+    half_season = np.array([2.5, -2.5])[wave % 2]
+    y0 = S2_SECTOR_BASE_TRIPS[sec] + 18.0 * dist + half_season + 175.0 * (U - 0.5)
+    delta_U = S2_MTE_A * np.exp(-S2_MTE_LAM * U)
+    y = y0 - D * delta_U + rng.normal(0.0, 10.5, size=n_obs)
+
+    sched_2027 = {}
+    truth = {}
+    for pi, p in enumerate(PRECINCTS):
+        sp = PRECINCT_SPECS[p]
+        m = p_prec == pi
+        e_raw = p_emp[m].astype(np.float64)
+        e_2027 = e_raw * (sp["emp_2027"] / np.sum(e_raw))
+        sched_2027[p] = {"sec": p_sec[m], "dist": p_dist[m], "emp": e_2027, "rebate": sp["rebate_2027"]}
+        li = -1.42 + 1.55 * (sp["rebate_2027"] / 1000.0) - 0.18 * p_dist[m] + S2_SECTOR_TAKEUP_SHIFT[p_sec[m]]
+        ph = stats.norm.cdf(li)
+        k_tr = S2_MTE_A * (1.0 - np.exp(-S2_MTE_LAM * ph)) / S2_MTE_LAM
+        truth[p] = float(np.sum(e_2027 * (TRIP_SOCIAL_VAL_AUD * k_tr - ph * sp["rebate_2027"])) / 1e6)
+
+    return {
+        "pid": pid, "wave": wave, "year": yr, "precinct": prec, "sec": sec,
+        "dist": dist, "emp": emp, "Z": Z, "D": D, "y": y,
+        "sched_2027": sched_2027, "truth": truth,
+    }
+
+
+def _s2_fit_propensity(d, mask, link="probit"):
+    m = mask & (d["Z"] > 0.0)
+    use_quad = (link == "probit_quad")
+    def _X(z_v, d_v, s_v):
+        cols = [np.ones(len(z_v)), z_v / 1000.0]
+        if use_quad: cols.append((z_v / 1000.0) ** 2)
+        cols.append(d_v)
+        for k in range(1, len(S2_SECTORS)): cols.append((s_v == k).astype(np.float64))
+        return np.column_stack(cols)
+    X = _X(d["Z"][m], d["dist"][m], d["sec"][m])
+    y_d = d["D"][m]
+    def _cdf(eta):
+        return stats.norm.cdf(np.clip(eta, -8.0, 8.0)) if "probit" in link else special.expit(np.clip(eta, -12.0, 12.0))
+    def nll(b):
+        p = np.clip(_cdf(X @ b), 1e-7, 1.0 - 1e-7)
+        return -float(np.sum(y_d * np.log(p) + (1.0 - y_d) * np.log(1.0 - p)))
+    b = optimize.minimize(nll, np.zeros(X.shape[1]), method="BFGS").x
+    return (lambda z_v, d_v, s_v: np.where(z_v <= 0.0, 0.0, _cdf(_X(z_v, d_v, s_v) @ b))), b
+
+
+def _s2_eval_mte(d, mask, link="probit", mte_form="poly2", weighted=False):
+    pred_p, _ = _s2_fit_propensity(d, mask, link=link)
+    p_hat = pred_p(d["Z"][mask], d["dist"][mask], d["sec"][mask])
+    y, dist, sec, wv = d["y"][mask], d["dist"][mask], d["sec"][mask], d["wave"][mask] % 2
+    w = d["emp"][mask] if weighted else np.ones(len(y))
+    sw = np.sqrt(w)
+    X_ctrl = np.column_stack(
+        [np.ones(len(y)), dist, (wv == 1).astype(np.float64)]
+        + [(sec == k).astype(np.float64) for k in range(1, len(S2_SECTORS))]
+    )
+
+    if mte_form == "exp_mte":
+        def _sse(lam):
+            X = np.column_stack([X_ctrl, -(1.0 - np.exp(-lam * p_hat)) / lam])
+            b, _, _, _ = np.linalg.lstsq(X * sw[:, None], y * sw, rcond=None)
+            r = (y - X @ b) * sw
+            return float(np.dot(r, r))
+        lam_h = float(optimize.minimize_scalar(_sse, bounds=(0.15, 6.0), method="bounded").x)
+        X = np.column_stack([X_ctrl, -(1.0 - np.exp(-lam_h * p_hat)) / lam_h])
+        b, _, _, _ = np.linalg.lstsq(X * sw[:, None], y * sw, rcond=None)
+        A_h = float(b[-1])
+        return pred_p, (lambda pv: A_h * (1.0 - np.exp(-lam_h * pv)) / lam_h), b[:X_ctrl.shape[1]], {"A": A_h, "lam": lam_h}
+
+    if mte_form == "poly2":
+        _Kb = lambda pv: np.column_stack([pv, pv ** 2])
+    elif mte_form == "poly3":
+        _Kb = lambda pv: np.column_stack([pv, pv ** 2, pv ** 3])
+    elif mte_form == "spline_3":
+        _Kb = lambda pv: np.column_stack([pv, np.maximum(0.0, pv - 0.30) ** 2, np.maximum(0.0, pv - 0.60) ** 2])
+    elif mte_form == "spline_4":
+        _Kb = lambda pv: np.column_stack([pv, np.maximum(0.0, pv - 0.25) ** 2, np.maximum(0.0, pv - 0.50) ** 2, np.maximum(0.0, pv - 0.72) ** 2])
+    elif mte_form == "heckman_norm":
+        def _phi_inv(pv):
+            out = np.zeros_like(pv, dtype=np.float64)
+            pos = (pv > 1e-6) & (pv < 1.0 - 1e-6)
+            out[pos] = stats.norm.pdf(stats.norm.ppf(pv[pos]))
+            return out
+        _Kb = lambda pv: np.column_stack([pv, _phi_inv(pv)])
+    elif mte_form == "linear_2sls":
+        _Kb = lambda pv: pv[:, None]
+    else:
+        raise ValueError(mte_form)
+
+    X = np.column_stack([X_ctrl, -_Kb(p_hat)])
+    b, _, _, _ = np.linalg.lstsq(X * sw[:, None], y * sw, rcond=None)
+    b_ctrl, b_k = b[:X_ctrl.shape[1]], b[X_ctrl.shape[1]:]
+    return pred_p, (lambda pv: _Kb(pv) @ b_k), b_ctrl, {"b_k": b_k.tolist()}
+
+
+def _s2_project(d, pred_p, K_fn):
     out = {}
-    for name, g, e, m in combos:
-        vals, figs = combine_eval(g, e, m)
-        out[name] = {"vals": vals, "figs": figs}
-    if not return_cartesian:
-        return out
-    s1_pool = [s1_base, s1_hub, s1_soft, s1_poly, s1_fixb, s1_cold, s1_late]
-    s2_pool = [s2_ln, s2_wb, s2_ll, s2_rec, s2_wrec, s2_duan, s2_r23, s2_no26]
-    s3_pool = [s3_all, s3_hub, s3_soft, s3_24, s3_did, s3_qfe, s3_raw, s3_ce, s3_did_ce]
-    cart = [combine_eval(g, e, m) for g in s1_pool for e in s2_pool for m in s3_pool]
-    return out, cart
+    for p in PRECINCTS:
+        sc = d["sched_2027"][p]
+        ph = pred_p(np.full(len(sc["emp"]), sc["rebate"]), sc["dist"], sc["sec"])
+        net_aud = np.sum(sc["emp"] * (TRIP_SOCIAL_VAL_AUD * K_fn(ph) - ph * sc["rebate"]))
+        out[p] = float(net_aud / 1e6)
+    return out
 
 
-def build_spec():
-    data = simulate_world(SEED)
-    truth_vals = true_values(data)
+def _s2_eval_binned_itt(d, mask):
+    pred_p, _ = _s2_fit_propensity(d, mask, link="probit")
+    y, Z, dist, sec, wv = d["y"][mask], d["Z"][mask], d["dist"][mask], d["sec"][mask], d["wave"][mask] % 2
+    X_ctrl = np.column_stack(
+        [np.ones(len(y)), dist, (wv == 1).astype(np.float64)]
+        + [(sec == k).astype(np.float64) for k in range(1, len(S2_SECTORS))]
+    )
+    Z_dums = np.column_stack([(Z == zt).astype(np.float64) for zt in S2_REBATE_TIERS[1:]])
+    X = np.column_stack([X_ctrl, -Z_dums])
+    b, _, _, _ = np.linalg.lstsq(X, y, rcond=None)
+    itt_k = np.concatenate([[0.0], b[X_ctrl.shape[1]:]])
+    p_knots = np.array([0.0] + [float(np.mean(d["D"][mask & (d["Z"] == zt)])) for zt in S2_REBATE_TIERS[1:]])
+    return pred_p, (lambda pv: np.interp(pv, p_knots, itt_k)), b[:X_ctrl.shape[1]]
 
-    g_gold, _, f1_g = fit_s1_golden(data)
-    e_gold, _, f2_g = fit_s2_golden(data)
-    m_gold, _, f3_g = fit_s3_golden(data)
 
-    s1_sc = fit_s1_shortcuts(data)
-    s2_sc = fit_s2_shortcuts(data)
-    s3_sc = fit_s3_shortcuts(data)
-
-    g_dir, f1_dir = s1_sc["direct"]
-    g_std, f1_std = s1_sc["phase_avg_ols"]
-    g_ofs, f1_ofs = s1_sc["ofs_linear_phase"]
-    g_ovr, f1_ovr = s1_sc["over"]
-
-    e_sched, f2_sched = s2_sc["schedule"]
-    e_pool, f2_pool = s2_sc["pooled_mean"]
-    e_ovr, f2_ovr = s2_sc["over"]
-    e_half, f2_half = s2_sc["half_slip"]
-
-    m_did, f3_did = s3_sc["pilot_total_did"]
-    m_ofs, f3_ofs = s3_sc["ofs_flat_grossup"]
-    m_ovr, f3_ovr = s3_sc["over"]
-
-    golden_vals, golden_figs = combine_eval(g_gold, e_gold, m_gold)
-    variants = run_variant_battery(data)
-    v_list = list(variants.values())
-
-    # 8-point lattice keyed by corelib strings of LOST stumps ("none"=golden, "S1", ..., "S1+S2+S3"=reflex)
-    lattice_keys = [
-        ("none", 0, 0, 0),
-        ("S1", 1, 0, 0),
-        ("S2", 0, 1, 0),
-        ("S3", 0, 0, 1),
-        ("S1+S2", 1, 1, 0),
-        ("S1+S3", 1, 0, 1),
-        ("S2+S3", 0, 1, 1),
-        ("S1+S2+S3", 1, 1, 1),
-    ]
-    lattice_vals, lattice_figs = {}, {}
-    for lk, l1, l2, l3 in lattice_keys:
-        gg = g_std if l1 else g_gold
-        ee = e_sched if l2 else e_gold
-        mm = m_did if l3 else m_gold
-        v, f = combine_eval(gg, ee, mm)
-        lattice_vals[lk] = v
-        lattice_figs[lk] = f
-
-    direct_vals, direct_figs = combine_eval(g_dir, e_sched, m_did)
-    rigorous_vals, rigorous_figs = combine_eval(g_std, e_pool, m_did)
-
-    # Coded one-fact shortcuts
-    ofs1_v, ofs1_f = combine_eval(g_ofs, e_gold, m_gold)
-    ofs2_v, ofs2_f = combine_eval(g_gold, e_pool, m_gold)
-    ofs3_v, ofs3_f = combine_eval(g_gold, e_gold, m_ofs)
-
-    # Single-stump over-corrections (sides.over)
-    over1_v, _ = combine_eval(g_ovr, e_gold, m_gold)
-    over2_v, _ = combine_eval(g_gold, e_ovr, m_gold)
-    over3_v, _ = combine_eval(g_gold, e_gold, m_ovr)
-
-    # Run routes (cutoff, generous, hedge + extra settings)
-    rr_cut_v, rr_cut_f = combine_eval(g_dir, e_ovr, m_did)
-    rr_cut2_v, rr_cut2_f = combine_eval(g_std, e_ovr, m_did)
-    rr_gen_v, rr_gen_f = combine_eval(g_ovr, e_sched, m_ovr)
-
-    def _blend(alpha):
-        ge = {r: alpha * g_gold[r] + (1.0 - alpha) * g_std[r] for r in CORRIDORS}
-        ee = {r: alpha * e_gold[r] + (1.0 - alpha) * e_sched[r] for r in CORRIDORS}
-        me = {r: alpha * m_gold[r] + (1.0 - alpha) * m_did[r] for r in CORRIDORS}
-        return combine_eval(ge, ee, me)
-
-    rr_hdg_v, rr_hdg_f = _blend(0.35)
-    rr_hdg50_v, rr_hdg50_f = _blend(0.50)
-    rr_hdg20_v, rr_hdg20_f = _blend(0.20)
-
-    def f_idx(f1, f2, f3):
-        return float(np.mean([f1 / f1_g, f2 / f2_g, f3 / f3_g]))
-
-    print(f"=== ag_task4 Core Diagnostic (Seed {SEED}) ===")
-    print(f"{'Corr':8s} {'Truth':>6s} {'Gold':>6s} {'S1_G':>6s} {'S2_E':>6s} {'S3_M':>6s} | {'Dir':>6s} {'Rig':>6s} {'Gen':>6s} {'Cut':>6s}")
-    for r in CORRIDORS:
-        print(
-            f"{r:8s} {truth_vals[r]:6.1f} {golden_vals[r]:6.1f} "
-            f"{g_gold[r]:6.1f} {e_gold[r]:6.1f} {m_gold[r]:6.1f} | "
-            f"{direct_vals[r]:6.1f} {rigorous_vals[r]:6.1f} {rr_gen_v[r]:6.1f} {rr_cut_v[r]:6.1f}"
+def _s2_eval_observational(d, mask, adjust_X=True):
+    pred_p, _ = _s2_fit_propensity(d, mask, link="probit")
+    y, D = d["y"][mask], d["D"][mask]
+    if not adjust_X:
+        eff = float(np.mean(y[D < 0.5]) - np.mean(y[D > 0.5]))
+        b_ctrl = None
+    else:
+        dist, sec, wv = d["dist"][mask], d["sec"][mask], d["wave"][mask] % 2
+        X = np.column_stack(
+            [np.ones(len(y)), dist, (wv == 1).astype(np.float64)]
+            + [(sec == k).astype(np.float64) for k in range(1, len(S2_SECTORS))]
+            + [-D]
         )
-    print(f"Falsification raw (golden): F1={f1_g:.3f} pp SoC, F2={f2_g:.3f} mo, F3={f3_g:.5f} dlogQ")
-    print(f"  direct    : {f_idx(f1_dir, f2_sched, f3_did):6.2f}x  (F1={f1_dir:.2f}, F2={f2_sched:.2f}, F3={f3_did:.5f})")
-    print(f"  rigorous  : {f_idx(f1_std, f2_pool, f3_did):6.2f}x  (F1={f1_std:.2f}, F2={f2_pool:.2f}, F3={f3_did:.5f})")
-    print(f"  cutoff    : {f_idx(f1_dir, f2_ovr, f3_did):6.2f}x  (F1={f1_dir:.2f}, F2={f2_ovr:.2f}, F3={f3_did:.5f})")
-    print(f"  over_all  : {f_idx(f1_ovr, f2_ovr, f3_ovr):6.2f}x  (F1={f1_ovr:.2f}, F2={f2_ovr:.2f}, F3={f3_ovr:.5f})")
-    for label, vv in [("OFS_S1", ofs1_v), ("OVER_S1", over1_v), ("OFS_S2", ofs2_v), ("OVER_S2", over2_v), ("OFS_S3", ofs3_v), ("OVER_S3", over3_v)]:
-        print(f"  {label:8s}: " + " ".join(f"{r}={vv[r]:.1f}" for r in CORRIDORS))
+        b, _, _, _ = np.linalg.lstsq(X, y, rcond=None)
+        eff, b_ctrl = float(b[-1]), b[:-1]
+    return pred_p, (lambda pv: eff * pv), b_ctrl, eff
 
-    members_spec = {}
-    for r in CORRIDORS:
-        members_spec[r] = {
-            "lines": list(TIER_LINES),
-            "truth": truth_vals[r],
-            "golden": golden_vals[r],
-            "family": [v["vals"][r] for v in v_list],
-            "routes": {"direct": direct_vals[r], "rigorous": rigorous_vals[r]},
-        }
 
-    stumps_spec = {
-        "S1": {
-            "axis": "when",
-            "opens": "LIND-02",
-            "said_out_loud": (
-                "Clock-hour battery telemetry samples buses at random mid-cycle phases before uphill return-leg "
-                "winter draw peaks, requiring cycle-phase trajectory reconstruction to phi=1.0 at -6 C."
-            ),
-            "steps_left": 4,
-            "precedents": ["L22", "N03", "N13"],
-            "sides": {"over": over1_v},
-            "one_fact_shortcut": {
-                "members": ofs1_v,
-                "component": ofs1_f["C1_cycle_deficit_value"],
-            },
-        },
-        "S2": {
-            "axis": "what",
-            "opens": "PART-06",
-            "said_out_loud": (
-                "Depot substation upgrades slip systematically with trenching distance, heritage permits, "
-                "voltage tier, and utility queue depth under right-censoring of ongoing 2026 works."
-            ),
-            "steps_left": 4,
-            "precedents": ["L46", "N03", "N18"],
-            "sides": {"over": over2_v},
-            "one_fact_shortcut": {
-                "members": ofs2_v,
-                "component": ofs2_f["C2_slippage_adjusted_elec"],
-            },
-        },
-        "S3": {
-            "axis": "against",
-            "opens": "HAGA-01",
-            "said_out_loud": (
-                "The 2026 transfer-fare pilot discounted SMART_CARD readers only, so 2027 all-channel rollout "
-                "mode-shift requires bridging SMART_CARD lift with channel elasticity ratios from historical tariffs."
-            ),
-            "steps_left": 4,
-            "precedents": ["L09", "N32", "L44"],
-            "sides": {"over": over3_v},
-            "one_fact_shortcut": {
-                "members": ofs3_v,
-                "component": ofs3_f["C3_all_channel_mode_value"],
-            },
+def solve_step2(d):
+    m_all = np.ones(len(d["year"]), dtype=bool)
+    m2526, m26 = d["year"] >= 2025, d["year"] == 2026
+
+    p_g, k_g, _, par_g = _s2_eval_mte(d, m_all, link="probit", mte_form="poly2")
+    golden = _s2_project(d, p_g, k_g)
+
+    variants = {
+        "V_S2_liv_poly2_probit": golden,
+        "V_S2_liv_poly2_logit": _s2_project(d, *_s2_eval_mte(d, m_all, link="logit", mte_form="poly2")[:2]),
+        "V_S2_liv_poly2_quadp": _s2_project(d, *_s2_eval_mte(d, m_all, link="probit_quad", mte_form="poly2")[:2]),
+        "V_S2_liv_poly2_w": _s2_project(d, *_s2_eval_mte(d, m_all, link="probit", mte_form="poly2", weighted=True)[:2]),
+        "V_S2_liv_poly3_probit": _s2_project(d, *_s2_eval_mte(d, m_all, link="probit", mte_form="poly3")[:2]),
+        "V_S2_liv_poly3_logit": _s2_project(d, *_s2_eval_mte(d, m_all, link="logit", mte_form="poly3")[:2]),
+        "V_S2_liv_spline3": _s2_project(d, *_s2_eval_mte(d, m_all, link="probit", mte_form="spline_3")[:2]),
+        "V_S2_liv_spline3_logit": _s2_project(d, *_s2_eval_mte(d, m_all, link="logit", mte_form="spline_3")[:2]),
+        "V_S2_liv_spline4": _s2_project(d, *_s2_eval_mte(d, m_all, link="probit", mte_form="spline_4")[:2]),
+        "V_S2_liv_exp_mte": _s2_project(d, *_s2_eval_mte(d, m_all, link="probit", mte_form="exp_mte")[:2]),
+        "V_S2_liv_exp_logit": _s2_project(d, *_s2_eval_mte(d, m_all, link="logit", mte_form="exp_mte")[:2]),
+        "V_S2_heckman_norm": _s2_project(d, *_s2_eval_mte(d, m_all, link="probit", mte_form="heckman_norm")[:2]),
+        "V_S2_heckman_logit": _s2_project(d, *_s2_eval_mte(d, m_all, link="logit", mte_form="heckman_norm")[:2]),
+        "V_S2_binned_itt": _s2_project(d, *_s2_eval_binned_itt(d, m_all)[:2]),
+        "V_S2_liv_2526": _s2_project(d, *_s2_eval_mte(d, m2526, link="probit", mte_form="poly2")[:2]),
+        "V_S2_liv_2026": _s2_project(d, *_s2_eval_mte(d, m26, link="probit", mte_form="poly2")[:2]),
+    }
+
+    p_dir, k_dir, _, eff_dir = _s2_eval_observational(d, m_all, adjust_X=False)
+    direct = _s2_project(d, p_dir, k_dir)
+    p_rig, k_rig, _, eff_rig = _s2_eval_observational(d, m_all, adjust_X=True)
+    rigorous = _s2_project(d, p_rig, k_rig)
+    p_2sls, k_2sls, _, par_2sls = _s2_eval_mte(d, m_all, link="probit", mte_form="linear_2sls")
+    over = _s2_project(d, p_2sls, k_2sls)
+    p_2sls_pos, k_2sls_pos, _, _ = _s2_eval_mte(d, d["Z"] > 0.0, link="probit", mte_form="linear_2sls")
+    ofs = _s2_project(d, p_2sls_pos, k_2sls_pos)
+
+    tr, te = d["year"] < 2026, d["year"] == 2026
+    te_dist, te_sec, te_wv = d["dist"][te], d["sec"][te], d["wave"][te] % 2
+    X_te = np.column_stack(
+        [np.ones(np.sum(te)), te_dist, (te_wv == 1).astype(np.float64)]
+        + [(te_sec == k).astype(np.float64) for k in range(1, len(S2_SECTORS))]
+    )
+    y_te, Z_te = d["y"][te], d["Z"][te]
+
+    def _f2_mae(pred_p_fn, K_fn, b_c, raw_y0=None):
+        ph_te = pred_p_fn(Z_te, te_dist, te_sec)
+        y0_hat = np.full(len(y_te), raw_y0) if b_c is None else (X_te @ b_c)
+        y_pred = y0_hat - K_fn(ph_te)
+        obs_z0 = float(np.mean(y_te[Z_te == 0.0]))
+        prd_z0 = float(np.mean(y_pred[Z_te == 0.0]))
+        return float(np.mean([
+            abs((float(np.mean(y_pred[Z_te == zt])) - prd_z0) - (float(np.mean(y_te[Z_te == zt])) - obs_z0))
+            for zt in S2_REBATE_TIERS[1:]
+        ]))
+
+    pg_t, kg_t, bcg_t, _ = _s2_eval_mte(d, tr, link="probit", mte_form="poly2")
+    pd_t, kd_t, _, _ = _s2_eval_observational(d, tr, adjust_X=False)
+    pr_t, kr_t, bcr_t, _ = _s2_eval_observational(d, tr, adjust_X=True)
+    p2_t, k2_t, bc2_t, _ = _s2_eval_mte(d, tr, link="probit", mte_form="linear_2sls")
+    p2p_t, k2p_t, bc2p_t, _ = _s2_eval_mte(d, tr & (d["Z"] > 0.0), link="probit", mte_form="linear_2sls")
+    y0_raw_tr = float(np.mean(d["y"][tr & (d["Z"] == 0.0)]))
+
+    f2 = {
+        "golden": _f2_mae(pg_t, kg_t, bcg_t),
+        "direct": _f2_mae(pd_t, kd_t, None, raw_y0=y0_raw_tr),
+        "rigorous": _f2_mae(pr_t, kr_t, bcr_t),
+        "ofs": _f2_mae(p2p_t, k2p_t, bc2p_t),
+        "cutoff": _f2_mae(p2_t, k2_t, bc2_t),
+        "over": _f2_mae(p2_t, k2_t, bc2_t),
+    }
+
+    return {
+        "golden": golden, "variants": variants, "direct": direct, "rigorous": rigorous,
+        "ofs": ofs, "cutoff": over, "over": over, "f2": f2,
+        "params": {"poly2_bk": par_g["b_k"], "obs_eff": eff_rig, "dir_eff": eff_dir, "late_2sls": par_2sls["b_k"][0]},
+    }
+
+
+# =============================================================================
+# STEP 3: SUBSURFACE CULVERT RENEWAL -- LEFT-TRUNCATION + INTERVAL CENSORING
+# =============================================================================
+
+def generate_step3(rng):
+    records = []
+    aid = 0
+    for pi, p in enumerate(PRECINCTS):
+        sp = PRECINCT_SPECS[p]
+        soil_probs = sp["soil_mix"]
+        n_target = sp["n_assets"]
+        got = 0
+        while got < n_target:
+            soil_idx = int(rng.choice(3, p=soil_probs))
+            soil = S3_SOILS[soil_idx]
+            if sp["age_cohort"] == "old":
+                inst_yr = float(rng.choice([
+                    rng.uniform(1997.0, 2012.0), rng.uniform(2010.0, 2020.0), rng.uniform(2018.0, 2025.5)
+                ], p=[0.74, 0.16, 0.10]))
+            elif soil == "INLAND_SANDSTONE":
+                # Post-merger greenfield inland sandstone growth corridors (2021.0-2025.5, a_entry = 0.0 identically)
+                inst_yr = float(rng.uniform(2021.0, 2025.5))
+            elif sp["age_cohort"] == "young":
+                inst_yr = float(rng.uniform(2012.0, 2025.5))
+            else:
+                inst_yr = float(rng.uniform(2002.0, 2025.5))
+
+            cmms_entry = max(S3_CMMS_MIGRATION_YR, inst_yr)
+            a_entry = cmms_entry - inst_yr
+
+            eta = S3_TRUE_ETA[soil]
+            u_draw = rng.uniform(1e-7, 1.0 - 1e-7)
+            t_fail_age = eta * ((-math.log(u_draw)) ** (1.0 / S3_TRUE_K))
+
+            if t_fail_age <= a_entry:
+                continue
+
+            fail_cal = inst_yr + t_fail_age
+            t_cur = cmms_entry + rng.uniform(0.30, 1.15)
+            insp_dates = []
+            failed = False
+            a_L = a_entry
+            a_R = None
+            while t_cur < 2026.98:
+                insp_dates.append(t_cur)
+                if fail_cal <= t_cur:
+                    failed = True
+                    a_R = t_cur - inst_yr
+                    break
+                else:
+                    a_L = t_cur - inst_yr
+                t_cur += rng.uniform(1.00, 2.00)
+
+            if not failed:
+                a_last_intact = a_L
+                if len(insp_dates) == 0:
+                    t_i = min(2026.90, cmms_entry + 0.50)
+                    insp_dates.append(t_i)
+                    if fail_cal <= t_i:
+                        failed = True
+                        a_R = t_i - inst_yr
+                    else:
+                        a_last_intact = t_i - inst_yr
+            else:
+                a_last_intact = a_L
+
+            rep_cost = sp["rep_cost_k"] * rng.uniform(0.78, 1.24)
+            records.append({
+                "asset_id": aid, "precinct": pi, "soil": soil_idx,
+                "inst_yr": inst_yr, "cmms_entry": cmms_entry, "a_entry": a_entry,
+                "failed": 1 if failed else 0, "a_L": a_L,
+                "a_R": (a_R if failed else a_last_intact),
+                "a_cmms_L": max(0.0, a_L - a_entry),
+                "a_cmms_R": max(0.05, (a_R if failed else a_last_intact) - a_entry),
+                "age_2027": 2027.0 - inst_yr, "cmms_age_2027": 2027.0 - cmms_entry,
+                "fail_cal": (insp_dates[-1] if failed else 9999.0),
+                "rep_cost_k": rep_cost, "insp_dates": insp_dates,
+            })
+            aid += 1
+            got += 1
+
+    keys = ["asset_id", "precinct", "soil", "inst_yr", "cmms_entry", "a_entry",
+            "failed", "a_L", "a_R", "a_cmms_L", "a_cmms_R", "age_2027", "cmms_age_2027",
+            "fail_cal", "rep_cost_k"]
+    out = {k: np.array([r[k] for r in records]) for k in keys}
+    out["records"] = records
+    true_par = {0: (S3_TRUE_K, S3_TRUE_ETA["COASTAL_SULFATE"]),
+                1: (S3_TRUE_K, S3_TRUE_ETA["ALLUVIAL_CLAY"]),
+                2: (S3_TRUE_K, S3_TRUE_ETA["INLAND_SANDSTONE"])}
+    out["truth"] = _s3_project_2027(out, "weibull", true_par)
+    return out
+
+
+def _surv_fn(t, family, params):
+    t = np.maximum(t, 1e-6)
+    if family == "weibull":
+        k, eta = params
+        return np.exp(-((t / eta) ** k))
+    if family == "lognormal":
+        mu, sig = params
+        return stats.norm.sf((np.log(t) - mu) / sig)
+    if family == "loglogistic":
+        k, eta = params
+        return 1.0 / (1.0 + (t / eta) ** k)
+    if family == "gamma":
+        k, theta = params
+        return stats.gamma.sf(t, a=k, scale=theta)
+    if family == "piecewise":
+        knots, rates = params
+        edges = [0.0] + list(knots) + [1e9]
+        H = np.zeros_like(t, dtype=np.float64)
+        for j, r in enumerate(rates):
+            H += r * np.clip(t - edges[j], 0.0, edges[j + 1] - edges[j])
+        return np.exp(-H)
+    raise ValueError(family)
+
+
+def _fit_s3_soil_family(a_en, a_L, a_R, failed, soil, family="weibull",
+                        left_trunc=True, interval_cens=True, pooled_soil=False,
+                        common_shape=True, use_midpoint=False, knots=None, weights=None):
+    w_all = np.ones_like(a_en) if weights is None else weights / np.mean(weights)
+
+    def _fit_one(en, L, R, fl, w):
+        if family == "weibull":
+            def nll(p):
+                k, eta = math.exp(p[0]), math.exp(p[1])
+                S_en = _surv_fn(en, "weibull", (k, eta)) if left_trunc else np.ones_like(en)
+                if interval_cens:
+                    lik_f = np.clip((_surv_fn(L, "weibull", (k, eta)) - _surv_fn(R, "weibull", (k, eta))) / np.maximum(S_en, 1e-12), 1e-12, 1.0)
+                    lik_c = np.clip(_surv_fn(R, "weibull", (k, eta)) / np.maximum(S_en, 1e-12), 1e-12, 1.0)
+                else:
+                    t_e = np.maximum(0.5 * (L + R) if use_midpoint else R, en + 1e-4 if left_trunc else 1e-4)
+                    S_t = _surv_fn(t_e, "weibull", (k, eta))
+                    h_t = (k / eta) * ((t_e / eta) ** (k - 1.0))
+                    lik_f = np.clip((h_t * S_t) / np.maximum(S_en, 1e-12), 1e-12, 1e6)
+                    lik_c = np.clip(_surv_fn(R, "weibull", (k, eta)) / np.maximum(S_en, 1e-12), 1e-12, 1.0)
+                return -float(np.sum(w * np.where(fl > 0.5, np.log(lik_f), np.log(lik_c))))
+            res = optimize.minimize(nll, [math.log(2.6), math.log(24.0)], method="Nelder-Mead", options={"maxiter": 2000})
+            return (math.exp(res.x[0]), math.exp(res.x[1]))
+
+        if family == "lognormal":
+            def nll(p):
+                mu, sig = p[0], math.exp(p[1])
+                S_en = _surv_fn(en, "lognormal", (mu, sig)) if left_trunc else np.ones_like(en)
+                lik_f = np.clip((_surv_fn(L, "lognormal", (mu, sig)) - _surv_fn(R, "lognormal", (mu, sig))) / np.maximum(S_en, 1e-12), 1e-12, 1.0)
+                lik_c = np.clip(_surv_fn(R, "lognormal", (mu, sig)) / np.maximum(S_en, 1e-12), 1e-12, 1.0)
+                return -float(np.sum(w * np.where(fl > 0.5, np.log(lik_f), np.log(lik_c))))
+            res = optimize.minimize(nll, [math.log(24.0), math.log(0.40)], method="Nelder-Mead", options={"maxiter": 2000})
+            return (float(res.x[0]), math.exp(res.x[1]))
+
+        if family == "loglogistic":
+            def nll(p):
+                k, eta = math.exp(p[0]), math.exp(p[1])
+                S_en = _surv_fn(en, "loglogistic", (k, eta)) if left_trunc else np.ones_like(en)
+                lik_f = np.clip((_surv_fn(L, "loglogistic", (k, eta)) - _surv_fn(R, "loglogistic", (k, eta))) / np.maximum(S_en, 1e-12), 1e-12, 1.0)
+                lik_c = np.clip(_surv_fn(R, "loglogistic", (k, eta)) / np.maximum(S_en, 1e-12), 1e-12, 1.0)
+                return -float(np.sum(w * np.where(fl > 0.5, np.log(lik_f), np.log(lik_c))))
+            res = optimize.minimize(nll, [math.log(3.8), math.log(24.0)], method="Nelder-Mead", options={"maxiter": 2000})
+            return (math.exp(res.x[0]), math.exp(res.x[1]))
+
+        if family == "gamma":
+            def nll(p):
+                k, th = math.exp(p[0]), math.exp(p[1])
+                S_en = _surv_fn(en, "gamma", (k, th)) if left_trunc else np.ones_like(en)
+                lik_f = np.clip((_surv_fn(L, "gamma", (k, th)) - _surv_fn(R, "gamma", (k, th))) / np.maximum(S_en, 1e-12), 1e-12, 1.0)
+                lik_c = np.clip(_surv_fn(R, "gamma", (k, th)) / np.maximum(S_en, 1e-12), 1e-12, 1.0)
+                return -float(np.sum(w * np.where(fl > 0.5, np.log(lik_f), np.log(lik_c))))
+            res = optimize.minimize(nll, [math.log(6.0), math.log(4.0)], method="Nelder-Mead", options={"maxiter": 2500})
+            return (math.exp(res.x[0]), math.exp(res.x[1]))
+
+        if family == "piecewise":
+            n_k = int(knots) if isinstance(knots, int) else len(knots or [1, 2, 3, 4])
+            f_ages = R[fl > 0.5]
+            qs = np.linspace(0.0, 1.0, n_k + 2)[1:-1]
+            kns = sorted(set(round(float(x), 3) for x in np.quantile(f_ages, qs)))
+            def nll(p):
+                rates = np.exp(np.clip(p, -9.0, 1.5))
+                S_en = _surv_fn(en, "piecewise", (kns, rates)) if left_trunc else np.ones_like(en)
+                lik_f = np.clip((_surv_fn(L, "piecewise", (kns, rates)) - _surv_fn(R, "piecewise", (kns, rates))) / np.maximum(S_en, 1e-12), 1e-12, 1.0)
+                lik_c = np.clip(_surv_fn(R, "piecewise", (kns, rates)) / np.maximum(S_en, 1e-12), 1e-12, 1.0)
+                return -float(np.sum(w * np.where(fl > 0.5, np.log(lik_f), np.log(lik_c)))) + 0.01 * float(np.sum(np.diff(p) ** 2))
+            res = optimize.minimize(nll, np.linspace(-5.2, -2.0, len(kns) + 1), method="BFGS")
+            return (kns, np.exp(np.clip(res.x, -9.0, 1.5)).tolist())
+
+        raise ValueError(family)
+
+    if common_shape and (not pooled_soil) and family in ("weibull", "lognormal", "loglogistic"):
+        def nll_joint(p):
+            shape_v = math.exp(p[0])
+            tot = 0.0
+            for s in range(3):
+                ms = soil == s
+                en, L, R, fl, ww = a_en[ms], a_L[ms], a_R[ms], failed[ms], w_all[ms]
+                sc_v = p[1 + s] if family == "lognormal" else math.exp(p[1 + s])
+                par = (sc_v, shape_v) if family == "lognormal" else (shape_v, sc_v)
+                S_en = _surv_fn(en, family, par) if left_trunc else np.ones_like(en)
+                if interval_cens:
+                    lik_f = np.clip((_surv_fn(L, family, par) - _surv_fn(R, family, par)) / np.maximum(S_en, 1e-12), 1e-12, 1.0)
+                    lik_c = np.clip(_surv_fn(R, family, par) / np.maximum(S_en, 1e-12), 1e-12, 1.0)
+                else:
+                    t_e = np.maximum(0.5 * (L + R) if use_midpoint else R, en + 1e-4 if left_trunc else 1e-4)
+                    S_t = _surv_fn(t_e, family, par)
+                    h_t = (shape_v / sc_v) * ((t_e / sc_v) ** (shape_v - 1.0)) if family == "weibull" else (
+                        (_surv_fn(t_e - 1e-3, family, par) - _surv_fn(t_e + 1e-3, family, par)) / (2e-3 * np.maximum(S_t, 1e-12))
+                    )
+                    lik_f = np.clip((h_t * S_t) / np.maximum(S_en, 1e-12), 1e-12, 1e6)
+                    lik_c = np.clip(_surv_fn(R, family, par) / np.maximum(S_en, 1e-12), 1e-12, 1.0)
+                tot -= float(np.sum(ww * np.where(fl > 0.5, np.log(lik_f), np.log(lik_c))))
+            return tot
+        p0 = [math.log(0.40 if family == "lognormal" else 2.7), math.log(16.0), math.log(28.0), math.log(42.0)]
+        res = optimize.minimize(nll_joint, p0, method="BFGS")
+        sh = math.exp(res.x[0])
+        return {s: ((float(res.x[1 + s]), sh) if family == "lognormal" else (sh, math.exp(res.x[1 + s]))) for s in range(3)}
+
+    if pooled_soil:
+        par = _fit_one(a_en, a_L, a_R, failed, w_all)
+        return {0: par, 1: par, 2: par}
+    return {s: _fit_one(a_en[soil == s], a_L[soil == s], a_R[soil == s], failed[soil == s], w_all[soil == s]) for s in range(3)}
+
+
+def _s3_project_2027(d, family, soil_params, use_cmms_age=False):
+    active = d["failed"] == 0
+    ages = d["cmms_age_2027"] if use_cmms_age else d["age_2027"]
+    out = {}
+    for pi, p in enumerate(PRECINCTS):
+        m = active & (d["precinct"] == pi)
+        tot_k = 0.0
+        for s in range(3):
+            ms = m & (d["soil"] == s)
+            if not np.any(ms): continue
+            a_now = ages[ms]
+            S_now = _surv_fn(a_now, family, soil_params[s])
+            S_nxt = _surv_fn(a_now + 1.0, family, soil_params[s])
+            p_fail = np.clip(1.0 - S_nxt / np.maximum(S_now, 1e-12), 0.0, 1.0)
+            tot_k += float(np.sum(p_fail * d["rep_cost_k"][ms]))
+        out[p] = float(tot_k / 1000.0)
+    return out
+
+
+def solve_step3(d):
+    a_en, a_L, a_R, fl, soil, rc = d["a_entry"], d["a_L"], d["a_R"], d["failed"], d["soil"], d["rep_cost_k"]
+
+    par_g = _fit_s3_soil_family(a_en, a_L, a_R, fl, soil, "weibull", True, True, False, True)
+    golden = _s3_project_2027(d, "weibull", par_g)
+
+    m22 = (~((fl == 1) & (d["fail_cal"] < 2022.0)))
+    en22 = np.maximum(2022.0, d["inst_yr"][m22]) - d["inst_yr"][m22]
+    L22 = np.maximum(en22, a_L[m22])
+    R22 = np.maximum(en22 + 0.05, a_R[m22])
+    fl22, soil22 = fl[m22], soil[m22]
+
+    variants = {
+        "V_S3_weib_aft_lt_ic": golden,
+        "V_S3_weib_strat_lt_ic": _s3_project_2027(d, "weibull", _fit_s3_soil_family(a_en, a_L, a_R, fl, soil, "weibull", True, True, False, False)),
+        "V_S3_weib_aft_lt_w": _s3_project_2027(d, "weibull", _fit_s3_soil_family(a_en, a_L, a_R, fl, soil, "weibull", True, True, False, True, weights=rc)),
+        "V_S3_weib_strat_lt_w": _s3_project_2027(d, "weibull", _fit_s3_soil_family(a_en, a_L, a_R, fl, soil, "weibull", True, True, False, False, weights=rc)),
+        "V_S3_weib_aft_lt_mid": _s3_project_2027(d, "weibull", _fit_s3_soil_family(a_en, a_L, a_R, fl, soil, "weibull", True, False, False, True, use_midpoint=True)),
+        "V_S3_weib_strat_lt_mid": _s3_project_2027(d, "weibull", _fit_s3_soil_family(a_en, a_L, a_R, fl, soil, "weibull", True, False, False, False, use_midpoint=True)),
+        "V_S3_pw5_lt_w": _s3_project_2027(d, "piecewise", _fit_s3_soil_family(a_en, a_L, a_R, fl, soil, "piecewise", True, True, False, False, knots=[4.0, 9.0, 14.0, 19.0, 24.0], weights=rc)),
+        "V_S3_gamma_strat_lt_ic": _s3_project_2027(d, "gamma", _fit_s3_soil_family(a_en, a_L, a_R, fl, soil, "gamma", True, True, False, False)),
+        "V_S3_gamma_strat_w": _s3_project_2027(d, "gamma", _fit_s3_soil_family(a_en, a_L, a_R, fl, soil, "gamma", True, True, False, False, weights=rc)),
+        "V_S3_pw4_lt_ic": _s3_project_2027(d, "piecewise", _fit_s3_soil_family(a_en, a_L, a_R, fl, soil, "piecewise", True, True, False, False, knots=[4.0, 10.0, 16.0, 22.0])),
+        "V_S3_pw5_lt_ic": _s3_project_2027(d, "piecewise", _fit_s3_soil_family(a_en, a_L, a_R, fl, soil, "piecewise", True, True, False, False, knots=[4.0, 9.0, 14.0, 19.0, 24.0])),
+        "V_S3_pw6_lt_ic": _s3_project_2027(d, "piecewise", _fit_s3_soil_family(a_en, a_L, a_R, fl, soil, "piecewise", True, True, False, False, knots=[3.5, 7.5, 12.0, 16.5, 21.0, 25.5])),
+        "V_S3_pw4_lt_w": _s3_project_2027(d, "piecewise", _fit_s3_soil_family(a_en, a_L, a_R, fl, soil, "piecewise", True, True, False, False, knots=[4.0, 10.0, 16.0, 22.0], weights=rc)),
+        "V_S3_gamma_2226_lt_ic": _s3_project_2027(d, "gamma", _fit_s3_soil_family(en22, L22, R22, fl22, soil22, "gamma", True, True, False, False)),
+    }
+
+    # direct: naive CMMS-entry-date pooled Weibull (ignores cadastral install dates AND soil corrosion stratification!)
+    par_dir = _fit_s3_soil_family(np.zeros_like(a_en), d["a_cmms_L"], d["a_cmms_R"], fl, soil, "weibull", False, True, True, False)
+    direct = _s3_project_2027(d, "weibull", par_dir, use_cmms_age=True)
+    # rigorous: stratified-by-soil right-censored Weibull using true install dates + CCTV intervals, omitting left-truncation S(A_entry)
+    par_rig = _fit_s3_soil_family(np.zeros_like(a_en), a_L, a_R, fl, soil, "weibull", False, True, False, False)
+    rigorous = _s3_project_2027(d, "weibull", par_rig)
+    par_rc_ic = par_rig
+    rc_ic = rigorous
+    # ofs: left-truncated + interval-censored Weibull POOLED across soil zones!
+    par_ofs = _fit_s3_soil_family(a_en, a_L, a_R, fl, soil, "weibull", True, True, True, False)
+    ofs = _s3_project_2027(d, "weibull", par_ofs)
+    # over: applies coastal sulfate LT+IC curve uniformly across all precincts!
+    over = _s3_project_2027(d, "weibull", {0: par_g[0], 1: par_g[0], 2: par_g[0]})
+
+    # F3 native-unit historical falsification: train 2021-2024, predict 2025-2026 failures across soil x age>=15 cells
+    tr_fl = ((fl == 1) & (d["fail_cal"] < 2025.0)).astype(np.int64)
+    tr_L, tr_R = np.zeros_like(a_L), np.zeros_like(a_R)
+    for idx_i, r in enumerate(d["records"]):
+        ins24 = [t for t in r["insp_dates"] if t < 2025.0]
+        if tr_fl[idx_i] == 1:
+            tr_L[idx_i], tr_R[idx_i] = r["a_L"], r["a_R"]
+        else:
+            last_t = ins24[-1] if ins24 else r["cmms_entry"]
+            tr_L[idx_i] = max(r["a_entry"], last_t - r["inst_yr"])
+            tr_R[idx_i] = max(r["a_entry"] + 0.05, last_t - r["inst_yr"])
+    m_tr_in = d["inst_yr"] < 2025.0
+    pg_tr = _fit_s3_soil_family(a_en[m_tr_in], tr_L[m_tr_in], tr_R[m_tr_in], tr_fl[m_tr_in], soil[m_tr_in], "weibull", True, True, False, True)
+    pd_tr = _fit_s3_soil_family(np.zeros(np.sum(m_tr_in)), np.maximum(0.0, tr_L[m_tr_in] - a_en[m_tr_in]),
+                                np.maximum(0.05, tr_R[m_tr_in] - a_en[m_tr_in]), tr_fl[m_tr_in], soil[m_tr_in], "weibull", False, True, True, False)
+    pr_tr = _fit_s3_soil_family(np.zeros(np.sum(m_tr_in)), tr_L[m_tr_in], tr_R[m_tr_in], tr_fl[m_tr_in], soil[m_tr_in], "weibull", False, True, False, False)
+    po_tr = _fit_s3_soil_family(a_en[m_tr_in], tr_L[m_tr_in], tr_R[m_tr_in], tr_fl[m_tr_in], soil[m_tr_in], "weibull", True, True, True, False)
+    pov_tr = {0: pg_tr[0], 1: pg_tr[0], 2: pg_tr[0]}
+
+    te_idx = [i for i, r in enumerate(d["records"]) if m_tr_in[i] and tr_fl[i] == 0 and any(t >= 2025.0 for t in r["insp_dates"])]
+    def _f3_mae(sp_map, use_cmms=False):
+        errs = []
+        for s in range(3):
+            for age_hi in (False, True):
+                sub = [i for i in te_idx if soil[i] == s and ((2025.0 - d["inst_yr"][i] >= 15.0) == age_hi)]
+                if len(sub) < 15: continue
+                obs_rate = 100.0 * float(np.mean([fl[i] for i in sub]))
+                preds = []
+                for i in sub:
+                    r = d["records"][i]
+                    a0 = (tr_L[i] - r["a_entry"]) if use_cmms else tr_L[i]
+                    a1 = (r["a_R"] - r["a_entry"]) if use_cmms else r["a_R"]
+                    S0 = float(_surv_fn(np.array([max(a0, 1e-4)]), "weibull", sp_map[s])[0])
+                    S1 = float(_surv_fn(np.array([max(a1, a0 + 0.05)]), "weibull", sp_map[s])[0])
+                    preds.append(np.clip(1.0 - S1 / max(S0, 1e-12), 0.0, 1.0))
+                errs.append(abs(100.0 * float(np.mean(preds)) - obs_rate))
+        return float(np.mean(errs))
+
+    f3 = {
+        "golden": _f3_mae(pg_tr),
+        "direct": _f3_mae(pd_tr, use_cmms=True),
+        "rigorous": _f3_mae(pr_tr),
+        "ofs": _f3_mae(po_tr),
+        "cutoff": _f3_mae(pr_tr),
+        "over": _f3_mae(pov_tr),
+    }
+
+    return {
+        "golden": golden, "variants": variants, "direct": direct, "rigorous": rigorous,
+        "rc_ic": rc_ic, "ofs": ofs, "cutoff": rigorous, "over": over, "f3": f3,
+        "params": {
+            "weib_k": par_g[0][0], "eta_coastal": par_g[0][1], "eta_clay": par_g[1][1], "eta_inland": par_g[2][1],
+            "rc_k": par_rig[0][0], "rc_eta_coastal": par_rig[0][1], "pooled_eta": par_ofs[0][1],
         },
     }
 
-    run_routes_spec = {
-        "generous": rr_gen_v,
-        "calibrated": {
-            "none": (
-                "No shipped file observes 2027 end-of-cycle winter battery draw, actual 2027 substation "
-                "commissioning dates, or 2027 all-channel fare-rollout ridership; forcing rests on native-unit "
-                "2026 falsification checks F1 to F3."
-            )
-        },
-        "hedge": rr_hdg_v,
-        "hedge:50_50": rr_hdg50_v,
-        "hedge:20_80": rr_hdg20_v,
-        "cutoff": rr_cut_v,
-        "cutoff:std_ovr": rr_cut2_v,
-    }
 
-    def _nm(fid, block, sentence=None, ecf=None):
-        d = {
-            "id": fid, "block": block, "sentence": sentence or fid,
-            "golden": golden_figs[fid],
-            "family": [v["figs"][fid] for v in v_list],
-            "lattice": {lk: lattice_figs[lk][fid] for lk in lattice_figs},
+def combine_net(m1, m2, m3):
+    return {p: float(m1[p] + m2[p] - m3[p]) for p in PRECINCTS}
+
+
+def run_core():
+    rng = np.random.default_rng(SEED)
+    d1 = generate_step1(rng)
+    d2 = generate_step2(rng)
+    d3 = generate_step3(rng)
+
+    r1 = solve_step1(d1)
+    r2 = solve_step2(d2)
+    r3 = solve_step3(d3)
+
+    g1, g2, g3 = r1["golden"], r2["golden"], r3["golden"]
+    truth_mem = combine_net(d1["truth"], d2["truth"], d3["truth"])
+    gold_mem = combine_net(g1, g2, g3)
+    dir_mem = combine_net(r1["direct"], r2["direct"], r3["direct"])
+    rig_mem = combine_net(r1["rigorous"], r2["rigorous"], r3["rigorous"])
+    gold_slate = select_funded_slate(gold_mem)
+    gold_set = slate_key(gold_slate)
+
+    print("=== AG_TASK4 v2 CORE DIAGNOSTICS ===")
+    print("S1 params:", {k: round(v, 3) for k, v in r1["params"].items()})
+    print("S2 params:", r2["params"])
+    print("S3 params:", {k: round(v, 3) for k, v in r3["params"].items()})
+    print("\nPrecinct |  S1_g (S1_r, S1_d, S1_ov) |  S2_g (S2_r, S2_d, S2_ov) |  S3_g (S3_r, S3_rcic, S3_d, S3_ofs, S3_ov) | Net_g (Truth) | Call")
+    for p in sorted(PRECINCTS, key=lambda x: -gold_mem[x]):
+        tag = f"FUNDED #{gold_slate.index(p)+1}" if p in gold_slate else "DEFERRED"
+        print(
+            f"{p:8s} | {g1[p]:5.2f} ({r1['rigorous'][p]:5.2f},{r1['direct'][p]:5.2f},{r1['over'][p]:5.2f}) "
+            f"| {g2[p]:5.2f} ({r2['rigorous'][p]:5.2f},{r2['direct'][p]:5.2f},{r2['over'][p]:5.2f}) "
+            f"| {g3[p]:5.2f} ({r3['rigorous'][p]:5.2f},{r3['rc_ic'][p]:5.2f},{r3['direct'][p]:5.2f},{r3['ofs'][p]:5.2f},{r3['over'][p]:5.2f}) "
+            f"| {gold_mem[p]:+6.2f} ({truth_mem[p]:+6.2f}) | {tag}"
+        )
+
+    v1n, v2n, v3n = list(r1["variants"].keys()), list(r2["variants"].keys()), list(r3["variants"].keys())
+    v1_maps = list(r1["variants"].values())
+    v2_maps = list(r2["variants"].values())
+    v3_maps = list(r3["variants"].values())
+
+    fam_list = []
+    for vn in v1n: fam_list.append(combine_net(r1["variants"][vn], g2, g3))
+    for vn in v2n: fam_list.append(combine_net(g1, r2["variants"][vn], g3))
+    for vn in v3n: fam_list.append(combine_net(g1, g2, r3["variants"][vn]))
+
+    cart_flips, cart_min_gap = 0, 1e9
+    for n1, n2, n3 in itertools.product(v1n, v2n, v3n):
+        nm = combine_net(r1["variants"][n1], r2["variants"][n2], r3["variants"][n3])
+        sl = select_funded_slate(nm)
+        if slate_key(sl) != gold_set:
+            cart_flips += 1
+        min_f = min(nm[p] for p in gold_slate)
+        max_d = max(nm[p] for p in PRECINCTS if p not in gold_slate)
+        cart_min_gap = min(cart_min_gap, min_f - max_d)
+
+    print(f"\nCartesian ({len(v1n)}x{len(v2n)}x{len(v3n)}={len(v1n)*len(v2n)*len(v3n)}): set_flips={cart_flips}, min_top3_vs_4th_gap={cart_min_gap:.3f}M")
+    for st, vm in [("S1", r1["variants"]), ("S2", r2["variants"]), ("S3", r3["variants"])]:
+        sp_s = {p: round(max(v[p] for v in vm.values()) - min(v[p] for v in vm.values()), 3) for p in PRECINCTS}
+        print(f"  {st} spread: {sp_s}")
+
+    # Falsification
+    f1, f2, f3 = r1["f1"], r2["f2"], r3["f3"]
+    def comp_ratio(k):
+        return (f1[k] / f1["golden"] + f2[k] / f2["golden"] + f3[k] / f3["golden"]) / 3.0
+    print("\nFalsification:")
+    for nm, fd in [("F1 (min/km)", f1), ("F2 (trips/emp)", f2), ("F3 (fail %)", f3)]:
+        print(f"  {nm}: " + ", ".join(f"{k}={v:.3f} ({v/fd['golden']:.2f}x)" for k, v in fd.items()))
+    print(f"  Composite: direct={comp_ratio('direct'):.2f}x, rigorous={comp_ratio('rigorous'):.2f}x, ofs={comp_ratio('ofs'):.2f}x, over={comp_ratio('over'):.2f}x")
+
+    # Lattice
+    lattice = {}
+    for bits in itertools.product([False, True], repeat=3):
+        key = "+".join(s for s, b in zip(["S1", "S2", "S3"], bits) if b) or "none"
+        m1 = r1["rigorous"] if bits[0] else g1
+        m2 = r2["rigorous"] if bits[1] else g2
+        m3 = r3["rigorous"] if bits[2] else g3
+        lattice[key] = combine_net(m1, m2, m3)
+
+    print("\nLattice slates:")
+    for k, nm in lattice.items():
+        sl = select_funded_slate(nm)
+        print(f"  {k:10s}: {sl}  same={slate_key(sl)==gold_set}  nets=" + ", ".join(f"{p[:4]}:{nm[p]:+.1f}" for p in PRECINCTS))
+
+    # ae23e84 guard
+    print("\n=== ae23e84 MULTI-UNIT SCALAR SETTING-GRID GUARD ===")
+    grid_scales = np.linspace(0.25, 2.50, 451)
+    def check_grid(label, base_map, g_map, fam_maps, ps):
+        bands = {}
+        for p in ps:
+            vs = [m[p] for m in fam_maps]
+            lo, hi = min(vs + [g_map[p]]), max(vs + [g_map[p]])
+            pad = max(0.25 * (hi - lo), 0.30)
+            bands[p] = (lo - pad, hi + pad)
+        max_in = max(sum(1 for p in ps if bands[p][0] <= sc * base_map[p] <= bands[p][1]) for sc in grid_scales)
+        print(f"  {label:28s}: max_in = {max_in} / {len(ps)}  ({'PASS' if max_in <= 1 else 'FAIL'})")
+        return max_in
+
+    ae_ok = True
+    for lbl, rm, gm, fm, ps in [
+        ("S1_direct_scale", r1["direct"], g1, v1_maps, ["IPSW-COR", "REDC-PEN"]),
+        ("S1_rigorous_lin_scale", r1["rigorous"], g1, v1_maps, ["IPSW-COR", "REDC-PEN"]),
+        ("S1_ofs_flat_scale", r1["ofs"], g1, v1_maps, ["IPSW-COR", "REDC-PEN"]),
+        ("S1_over_flat_scale", r1["over"], g1, v1_maps, ["IPSW-COR", "REDC-PEN"]),
+        ("S2_direct_scale", r2["direct"], g2, v2_maps, ["LOGA-HUB", "WYNN-PRT"]),
+        ("S2_rigorous_obs_scale", r2["rigorous"], g2, v2_maps, ["LOGA-HUB", "WYNN-PRT"]),
+        ("S2_ofs_2sls_pos_scale", r2["ofs"], g2, v2_maps, ["LOGA-HUB", "WYNN-PRT"]),
+        ("S2_over_2sls_scale", r2["over"], g2, v2_maps, ["LOGA-HUB", "WYNN-PRT"]),
+        ("S3_direct_cmms_scale", r3["direct"], g3, v3_maps, ["CABA-INT", "SPRI-GRW"]),
+        ("S3_rigorous_rc_scale", r3["rigorous"], g3, v3_maps, ["CABA-INT", "SPRI-GRW"]),
+        ("S3_ofs_pooled_scale", r3["ofs"], g3, v3_maps, ["CABA-INT", "SPRI-GRW"]),
+        ("S3_over_coastal_scale", r3["over"], g3, v3_maps, ["CABA-INT", "SPRI-GRW"]),
+    ]:
+        ae_ok &= (check_grid(lbl, rm, gm, fm, ps) <= 1)
+    print(f"  ae23e84 overall: {'PASS' if ae_ok else 'FAIL'}\n")
+
+    over_m_s1 = combine_net(r1["over"], g2, g3)
+    over_m_s2 = combine_net(g1, r2["over"], g3)
+    over_m_s3 = combine_net(g1, g2, r3["over"])
+
+    def avg_all(m): return float(np.mean([m[p] for p in PRECINCTS]))
+
+    gen_s1 = {p: 0.70 * r1["direct"][p] + 0.30 * g1[p] for p in PRECINCTS}
+    gen_s2 = {p: 0.70 * r2["direct"][p] + 0.30 * g2[p] for p in PRECINCTS}
+    gen_s3 = {p: 0.70 * r3["direct"][p] + 0.30 * g3[p] for p in PRECINCTS}
+    hedge_s1 = {p: 0.50 * r1["rigorous"][p] + 0.50 * g1[p] for p in PRECINCTS}
+    hedge_s2 = {p: 0.50 * r2["rigorous"][p] + 0.50 * g2[p] for p in PRECINCTS}
+    hedge_s3 = {p: 0.50 * r3["rigorous"][p] + 0.50 * g3[p] for p in PRECINCTS}
+
+    def make_step_fig(fid, step_name, extract_fn, g_map, fam_maps, rig_map, dir_map, gen_map, hedge_map, cut_map, sid, pad_floor=0.25):
+        g_val = extract_fn(g_map)
+        vs = [extract_fn(m) for m in fam_maps]
+        lo, hi = min(vs + [g_val]), max(vs + [g_val])
+        pad = max(0.25 * (hi - lo), pad_floor)
+        lat_vals = {}
+        for bits in itertools.product([False, True], repeat=3):
+            dropped = [s for s, fl in zip(["S1", "S2", "S3"], bits) if fl]
+            key = "+".join(dropped) if dropped else "none"
+            lat_vals[key] = extract_fn(rig_map) if (sid in dropped) else g_val
+        return {
+            "id": fid, "step": step_name, "golden": g_val,
+            "band": [round(lo - pad, 3), round(hi + pad, 3)],
+            "family": vs, "lattice": lat_vals,
             "routes": {
-                "rigorous": rigorous_figs[fid],
-                "generous": rr_gen_f[fid],
-                "hedge": rr_hdg_f[fid],
-                "hedge:50_50": rr_hdg50_f[fid],
-                "hedge:20_80": rr_hdg20_f[fid],
-                "cutoff": rr_cut_f[fid],
-                "cutoff:std_ovr": rr_cut2_f[fid],
+                "direct": extract_fn(dir_map), "rigorous": extract_fn(rig_map),
+                "generous": extract_fn(gen_map), "hedge": extract_fn(hedge_map), "cutoff": extract_fn(cut_map),
             },
         }
-        if ecf is not None:
-            d["ecf"] = ecf
-        return d
 
-    figures_spec = [
-        _nm("C1_cycle_deficit_value", "component"),
-        _nm("C2_slippage_adjusted_elec", "component"),
-        _nm("C3_all_channel_mode_value", "component"),
+    def sum_all(m): return float(sum(m[p] for p in PRECINCTS))
+
+    figures = [
+        make_step_fig("S1_IPSW_net_m", "Step1", lambda m: m["IPSW-COR"], g1, v1_maps, r1["rigorous"], r1["direct"], gen_s1, hedge_s1, r1["cutoff"], "S1", 0.30),
+        make_step_fig("S1_PORT_tot_m", "Step1", sum_all, g1, v1_maps, r1["rigorous"], r1["direct"], gen_s1, hedge_s1, r1["cutoff"], "S1", 0.80),
+        make_step_fig("S2_LOGA_net_m", "Step2", lambda m: m["LOGA-HUB"], g2, v2_maps, r2["rigorous"], r2["direct"], gen_s2, hedge_s2, r2["cutoff"], "S2", 0.30),
+        make_step_fig("S2_PORT_tot_m", "Step2", sum_all, g2, v2_maps, r2["rigorous"], r2["direct"], gen_s2, hedge_s2, r2["cutoff"], "S2", 0.90),
+        make_step_fig("S3_CABA_cost_m", "Step3", lambda m: m["CABA-INT"], g3, v3_maps, r3["rigorous"], r3["direct"], gen_s3, hedge_s3, r3["cutoff"], "S3", 0.35),
+        make_step_fig("S3_PORT_tot_m", "Step3", sum_all, g3, v3_maps, r3["rigorous"], r3["direct"], gen_s3, hedge_s3, r3["cutoff"], "S3", 0.60),
     ]
-    for r in CORRIDORS:
-        figures_spec.append({"id": f"A_{r.replace('-', '_')}", "block": "ask", "member": r, "ecf": False})
-    figures_spec.append(_nm("A_tier2_capex_sek_m", "ask", "Ask2_capex", ecf=False))
-    figures_spec.append(_nm("A_full_conv_value_m", "ask", "Ask2_fullconv", ecf=False))
-    figures_spec.append(_nm("A_total_network_value_m", "ask", "Ask2_total", ecf=True))
 
     spec = {
         "task": "ag_task4",
-        "v4_hardened": True,
+        "rubric": "v6",
         "call": "lines",
-        "members": members_spec,
-        "stumps": stumps_spec,
-        "lattice": lattice_vals,
-        "falsification": {
-            "check": (
-                "Three native-unit historical falsification checks (zero 2027 target observed): "
-                "F1 late-phase cold-weather SoC telemetry RMSE (pp); "
-                "F2 completed high-trenching works commissioning slippage RMSE (months); "
-                "F3 2025 non-card fare-tariff ridership shift RMSE (dlogQ)."
-            ),
-            "observes_target": False,
-            "truth": 0.0,
-            "golden": 1.0,
-            "rivals": {
-                "direct": f_idx(f1_dir, f2_sched, f3_did),
-                "rigorous": f_idx(f1_std, f2_pool, f3_did),
-                "cutoff": f_idx(f1_dir, f2_ovr, f3_did),
-                "over_all": f_idx(f1_ovr, f2_ovr, f3_ovr),
+        "members": {
+            p: {
+                "lines": [MIN_NET_FLOOR_AUD_M],
+                "truth": truth_mem[p],
+                "golden": gold_mem[p],
+                "family": [fm[p] for fm in fam_list],
+                "routes": {"direct": dir_mem[p], "rigorous": rig_mem[p]},
+            }
+            for p in PRECINCTS
+        },
+        "stumps": {
+            "S1": {
+                "axis": "against",
+                "opens": "IPSW-COR",
+                "said_out_loud": "Upgrading arterial corridors diverts through-traffic onto paired adjacent local feeders whose travel time escalates nonlinearly under a convex BPR volume-capacity curve, erasing IPSW-COR's arterial savings while sparing wide-capacity REDC-PEN.",
+                "steps_left": 4,
+                "precedents": ["L23", "L118", "L17"],
+                "sides": {"over": over_m_s1},
+                "one_fact_shortcut": {
+                    "members": combine_net(r1["ofs"], g2, g3),
+                    "figures": {"S1_IPSW_net_m": r1["ofs"]["IPSW-COR"], "S1_PORT_tot_m": sum_all(r1["ofs"])},
+                },
+            },
+            "S2": {
+                "axis": "who",
+                "opens": "LOGA-HUB",
+                "said_out_loud": "Voluntary employer mobility rebate opt-in is driven by unobserved baseline car dependence and a steeply declining marginal treatment effect across take-up, so high-rebate LOGA-HUB attracts inframarginal takers while low-rebate WYNN-PRT captures high-elasticity shifters.",
+                "steps_left": 4,
+                "precedents": ["L13", "L82", "L14"],
+                "sides": {"over": over_m_s2},
+                "one_fact_shortcut": {
+                    "members": combine_net(g1, r2["ofs"], g3),
+                    "figures": {"S2_LOGA_net_m": r2["ofs"]["LOGA-HUB"], "S2_PORT_tot_m": sum_all(r2["ofs"])},
+                },
+            },
+            "S3": {
+                "axis": "when",
+                "opens": "CABA-INT",
+                "said_out_loud": "Pre-2021 subsurface culverts only entered the unified tri-council CMMS if they survived intact to 2021 and are detected on periodic CCTV intervals across heterogeneous soil corrosion zones, so omitting left-truncation and soil stratification understates aging coastal CABA-INT renewal costs.",
+                "steps_left": 4,
+                "precedents": ["L21", "L39", "L03"],
+                "sides": {"over": over_m_s3},
+                "one_fact_shortcut": {
+                    "members": combine_net(g1, g2, r3["ofs"]),
+                    "figures": {"S3_CABA_cost_m": r3["ofs"]["CABA-INT"], "S3_PORT_tot_m": sum_all(r3["ofs"])},
+                },
             },
         },
-        "run_routes": run_routes_spec,
-        "figures": figures_spec,
+        "steps": {
+            "Step1": {"title": "Net 2027 Corridor & Adjacent Feeder Travel-Time Relief (AUD M/yr)", "stumps": ["S1"], "share": 25.0},
+            "Step2": {"title": "Net 2027 Voluntary Commercial Mobility Rebate Value (AUD M/yr)", "stumps": ["S2"], "share": 25.0},
+            "Step3": {"title": "Expected 2027 Subsurface Culvert Renewal Cost (AUD M/yr)", "stumps": ["S3"], "share": 25.0},
+        },
+        "figures": figures,
+        "lattice": lattice,
+        "falsification": {
+            "check": "Composite native-unit out-of-time falsification across 2026 high-load feeder delay (F1), 2026 randomized rebate-tier ITT drops (F2), and 2025-2026 soil-by-age culvert failure rates (F3)",
+            "observes_target": False,
+            "truth": 0.0,
+            "golden": 1.00,
+            "rivals": {
+                "direct": comp_ratio("direct"),
+                "rigorous": comp_ratio("rigorous"),
+                "ofs": comp_ratio("ofs"),
+                "over": comp_ratio("over"),
+            },
+        },
+        "run_routes": {
+            "generous": combine_net(gen_s1, gen_s2, gen_s3),
+            "calibrated": {"none": "Zero shipped files observe 2027 corridor travel times, 2027 commercial rebate uptake, or 2027 culvert failures; all validation checks are out-of-time historical slices."},
+            "hedge": combine_net(hedge_s1, hedge_s2, hedge_s3),
+            "hedge:40_60": {p: 0.40 * rig_mem[p] + 0.60 * gold_mem[p] for p in PRECINCTS},
+            "hedge:60_40": {p: 0.60 * rig_mem[p] + 0.40 * gold_mem[p] for p in PRECINCTS},
+            "cutoff": combine_net(r1["rigorous"], r2["rigorous"], r3["rigorous"]),
+            "cutoff:flat_2sls_pooled": combine_net(r1["over"], r2["over"], r3["ofs"]),
+        },
     }
-    return spec, data
+
+    rc = corelib.run(spec)
+    sp_by_p = {p: max(abs(fm[p] - gold_mem[p]) for fm in fam_list) for p in PRECINCTS}
+    min_margin = min(abs(gold_mem[p] - MIN_NET_FLOOR_AUD_M) for p in PRECINCTS)
+    min_ratio = min(abs(gold_mem[p] - MIN_NET_FLOOR_AUD_M) / max(1e-9, sp_by_p[p]) for p in PRECINCTS)
+    cart_min_margin = min(
+        min(abs(combine_net(r1["variants"][n1], r2["variants"][n2], r3["variants"][n3])[p] - MIN_NET_FLOOR_AUD_M) for p in PRECINCTS)
+        for n1, n2, n3 in itertools.product(v1n, v2n, v3n)
+    )
+    audit_ok = (rc == 0 and cart_flips == 0 and ae_ok and cart_min_margin >= 1.50)
+    print(f"AUDIT {'PASS' if audit_ok else 'FAIL'}  rc={rc}, cart_flips={cart_flips}, min_margin={min_margin:.3f}M, cart_min_margin={cart_min_margin:.3f}M, min_ratio={min_ratio:.2f}x, ae23e84={'PASS' if ae_ok else 'FAIL'}")
+    sys.exit(0 if audit_ok else 1)
 
 
 if __name__ == "__main__":
-    spec, _ = build_spec()
-    sys.exit(corelib.run(spec))
+    run_core()

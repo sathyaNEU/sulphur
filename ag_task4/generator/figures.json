@@ -1,1621 +1,3625 @@
 {
- "architecture": "v1",
- "as_of": "2027-01-20",
- "c1_band": [
-  87.69,
-  101.11
- ],
- "c1_cycle_deficit_value": 94.6,
- "c2_band": [
-  49.64,
-  51.77
- ],
- "c2_slippage_adjusted_elec": 51.12,
- "c3_all_channel_mode_value": 119.3,
- "c3_band": [
-  114.77,
-  126.96
- ],
- "corridor_bands": {
-  "ANGE-05": [
-   51.06,
-   60.61
+  "task": "ag_task4",
+  "architecture": "v2",
+  "organization": "Moreton Bay Metropolitan Transport and Infrastructure Commission",
+  "as_of": "2026-12-31",
+  "cap_budget_aud_m": 190.0,
+  "min_net_floor_aud_m": 17.0,
+  "vot_aud_per_hr": 32.0,
+  "peak_hrs_per_yr": 500.0,
+  "feeder_occupancy": 1.24,
+  "trip_social_val_aud": 24.0,
+  "days_per_year": 365.25,
+  "ranked_precincts": [
+    "REDC-PEN",
+    "SPRI-GRW",
+    "WYNN-PRT",
+    "LOGA-HUB",
+    "IPSW-COR",
+    "CABA-INT"
   ],
-  "FRID-04": [
-   28.28,
-   35.09
+  "call_funded": [
+    "REDC-PEN",
+    "SPRI-GRW",
+    "WYNN-PRT"
   ],
-  "HAGA-01": [
-   50.2,
-   59.81
+  "call_funded_ranked": [
+    "REDC-PEN",
+    "SPRI-GRW",
+    "WYNN-PRT"
   ],
-  "LIND-02": [
-   46.9,
-   51.82
+  "call_deferred": [
+    "LOGA-HUB",
+    "IPSW-COR",
+    "CABA-INT"
   ],
-  "MOLO-03": [
-   33.8,
-   37.36
+  "funded_total_capex_m": 186.0,
+  "funded_remaining_cap_m": 4.0,
+  "funded_total_net_m": 69.21,
+  "dedup_neutral_funded": [
+    "REDC-PEN",
+    "SPRI-GRW",
+    "WYNN-PRT"
   ],
-  "PART-06": [
-   26.2,
-   30.26
+  "precincts": {
+    "REDC-PEN": {
+      "rank": 1,
+      "proposal_id": "MBM-2027-P01",
+      "precinct_code": "REDC-PEN",
+      "corridor_name": "Redcliffe Peninsula Mobility Corridor",
+      "capex_m": 62.0,
+      "rebate_2027_aud": 600.0,
+      "planned_2027_fte": 13500.0,
+      "active_intact_culverts": 655,
+      "mean_culvert_age_2027": 5.46,
+      "expected_2027_culvert_failures": 13.41,
+      "s1_art_gross_m": 22.005,
+      "s1_feeder_penalty_m": 0.999,
+      "s1_vc_pre": 0.398,
+      "s1_vc_post": 0.558,
+      "s1_relief_m": 21.0068,
+      "s1_band": [
+        20.088,
+        21.376
+      ],
+      "s2_takeup_pct": 22.73,
+      "s2_avg_trips_avoided": 26.54,
+      "s2_gross_trip_val_m": 8.6,
+      "s2_rebate_outlay_m": 1.841,
+      "s2_rebate_m": 6.7581,
+      "s2_band": [
+        5.745,
+        8.6
+      ],
+      "s3_renewal_m": 2.0179,
+      "s3_band": [
+        1.015,
+        2.434
+      ],
+      "net_value_m": 25.747,
+      "margin_vs_hurdle_m": 8.747,
+      "funding_call": "FUND_2027",
+      "hist_direct_s1_m": 22.01,
+      "hist_rigorous_s1_m": 16.23,
+      "hist_ofs_s1_m": 14.08,
+      "hist_over_s1_m": 9.68,
+      "hist_direct_s2_m": 9.22,
+      "hist_rigorous_s2_m": 8.9,
+      "hist_over_s2_m": 3.3,
+      "hist_direct_s3_m": 5.8,
+      "hist_rigorous_s3_m": 1.3,
+      "hist_ofs_s3_m": 3.12,
+      "hist_over_s3_m": 5.1
+    },
+    "SPRI-GRW": {
+      "rank": 2,
+      "proposal_id": "MBM-2027-P03",
+      "precinct_code": "SPRI-GRW",
+      "corridor_name": "Springfield Lakes Growth Precinct",
+      "capex_m": 60.0,
+      "rebate_2027_aud": 640.0,
+      "planned_2027_fte": 12200.0,
+      "active_intact_culverts": 1034,
+      "mean_culvert_age_2027": 3.77,
+      "expected_2027_culvert_failures": 15.11,
+      "s1_art_gross_m": 21.664,
+      "s1_feeder_penalty_m": 1.82,
+      "s1_vc_pre": 0.482,
+      "s1_vc_post": 0.65,
+      "s1_relief_m": 19.844,
+      "s1_band": [
+        19.002,
+        20.288
+      ],
+      "s2_takeup_pct": 23.45,
+      "s2_avg_trips_avoided": 27.23,
+      "s2_gross_trip_val_m": 7.974,
+      "s2_rebate_outlay_m": 1.831,
+      "s2_rebate_m": 6.1429,
+      "s2_band": [
+        5.247,
+        7.75
+      ],
+      "s3_renewal_m": 3.2799,
+      "s3_band": [
+        0.808,
+        3.923
+      ],
+      "net_value_m": 22.707,
+      "margin_vs_hurdle_m": 5.707,
+      "funding_call": "FUND_2027",
+      "hist_direct_s1_m": 21.66,
+      "hist_rigorous_s1_m": 15.4,
+      "hist_ofs_s1_m": 13.86,
+      "hist_over_s1_m": 9.53,
+      "hist_direct_s2_m": 8.48,
+      "hist_rigorous_s2_m": 8.18,
+      "hist_over_s2_m": 2.96,
+      "hist_direct_s3_m": 12.63,
+      "hist_rigorous_s3_m": 2.91,
+      "hist_ofs_s3_m": 4.21,
+      "hist_over_s3_m": 7.03
+    },
+    "WYNN-PRT": {
+      "rank": 3,
+      "proposal_id": "MBM-2027-P02",
+      "precinct_code": "WYNN-PRT",
+      "corridor_name": "Wynnum Port Freight-Commuter Corridor",
+      "capex_m": 64.0,
+      "rebate_2027_aud": 400.0,
+      "planned_2027_fte": 26500.0,
+      "active_intact_culverts": 614,
+      "mean_culvert_age_2027": 7.33,
+      "expected_2027_culvert_failures": 17.44,
+      "s1_art_gross_m": 15.311,
+      "s1_feeder_penalty_m": 1.765,
+      "s1_vc_pre": 0.486,
+      "s1_vc_post": 0.655,
+      "s1_relief_m": 13.5461,
+      "s1_band": [
+        12.745,
+        13.982
+      ],
+      "s2_takeup_pct": 14.63,
+      "s2_avg_trips_avoided": 17.95,
+      "s2_gross_trip_val_m": 11.418,
+      "s2_rebate_outlay_m": 1.551,
+      "s2_rebate_m": 9.8675,
+      "s2_band": [
+        7.826,
+        12.485
+      ],
+      "s3_renewal_m": 2.653,
+      "s3_band": [
+        1.885,
+        3.055
+      ],
+      "net_value_m": 20.7606,
+      "margin_vs_hurdle_m": 3.7606,
+      "funding_call": "FUND_2027",
+      "hist_direct_s1_m": 15.31,
+      "hist_rigorous_s1_m": 9.41,
+      "hist_ofs_s1_m": 9.8,
+      "hist_over_s1_m": 6.74,
+      "hist_direct_s2_m": 12.42,
+      "hist_rigorous_s2_m": 12.02,
+      "hist_over_s2_m": 4.95,
+      "hist_direct_s3_m": 5.52,
+      "hist_rigorous_s3_m": 1.92,
+      "hist_ofs_s3_m": 4.54,
+      "hist_over_s3_m": 7.22
+    },
+    "LOGA-HUB": {
+      "rank": 4,
+      "proposal_id": "MBM-2027-P05",
+      "precinct_code": "LOGA-HUB",
+      "corridor_name": "Logan Central Transit Precinct",
+      "capex_m": 63.0,
+      "rebate_2027_aud": 1760.0,
+      "planned_2027_fte": 12400.0,
+      "active_intact_culverts": 620,
+      "mean_culvert_age_2027": 7.19,
+      "expected_2027_culvert_failures": 17.4,
+      "s1_art_gross_m": 16.312,
+      "s1_feeder_penalty_m": 2.006,
+      "s1_vc_pre": 0.505,
+      "s1_vc_post": 0.68,
+      "s1_relief_m": 14.3058,
+      "s1_band": [
+        13.536,
+        14.742
+      ],
+      "s2_takeup_pct": 86.23,
+      "s2_avg_trips_avoided": 62.54,
+      "s2_gross_trip_val_m": 18.612,
+      "s2_rebate_outlay_m": 18.818,
+      "s2_rebate_m": -0.2061,
+      "s2_band": [
+        -0.832,
+        0.633
+      ],
+      "s3_renewal_m": 2.5846,
+      "s3_band": [
+        1.773,
+        2.989
+      ],
+      "net_value_m": 11.5151,
+      "margin_vs_hurdle_m": -5.4849,
+      "funding_call": "DEFER",
+      "hist_direct_s1_m": 16.31,
+      "hist_rigorous_s1_m": 10.3,
+      "hist_ofs_s1_m": 10.44,
+      "hist_over_s1_m": 7.18,
+      "hist_direct_s2_m": 19.72,
+      "hist_rigorous_s2_m": 18.61,
+      "hist_over_s2_m": -0.9,
+      "hist_direct_s3_m": 5.47,
+      "hist_rigorous_s3_m": 1.84,
+      "hist_ofs_s3_m": 4.38,
+      "hist_over_s3_m": 6.97
+    },
+    "IPSW-COR": {
+      "rank": 5,
+      "proposal_id": "MBM-2027-P04",
+      "precinct_code": "IPSW-COR",
+      "corridor_name": "Ipswich Rail-Bus Interchange",
+      "capex_m": 61.0,
+      "rebate_2027_aud": 620.0,
+      "planned_2027_fte": 13500.0,
+      "active_intact_culverts": 619,
+      "mean_culvert_age_2027": 7.08,
+      "expected_2027_culvert_failures": 16.02,
+      "s1_art_gross_m": 35.91,
+      "s1_feeder_penalty_m": 29.146,
+      "s1_vc_pre": 0.787,
+      "s1_vc_post": 1.118,
+      "s1_relief_m": 6.7635,
+      "s1_band": [
+        5.5,
+        7.789
+      ],
+      "s2_takeup_pct": 23.35,
+      "s2_avg_trips_avoided": 27.14,
+      "s2_gross_trip_val_m": 8.793,
+      "s2_rebate_outlay_m": 1.955,
+      "s2_rebate_m": 6.8379,
+      "s2_band": [
+        5.845,
+        8.62
+      ],
+      "s3_renewal_m": 2.3781,
+      "s3_band": [
+        1.566,
+        2.779
+      ],
+      "net_value_m": 11.2233,
+      "margin_vs_hurdle_m": -5.7767,
+      "funding_call": "DEFER",
+      "hist_direct_s1_m": 35.91,
+      "hist_rigorous_s1_m": 16.01,
+      "hist_ofs_s1_m": 22.98,
+      "hist_over_s1_m": 15.8,
+      "hist_direct_s2_m": 9.41,
+      "hist_rigorous_s2_m": 9.08,
+      "hist_over_s2_m": 3.33,
+      "hist_direct_s3_m": 5.48,
+      "hist_rigorous_s3_m": 1.68,
+      "hist_ofs_s3_m": 4.27,
+      "hist_over_s3_m": 6.81
+    },
+    "CABA-INT": {
+      "rank": 6,
+      "proposal_id": "MBM-2027-P06",
+      "precinct_code": "CABA-INT",
+      "corridor_name": "Caboolture Arterial & Drainage Upgrade",
+      "capex_m": 59.0,
+      "rebate_2027_aud": 600.0,
+      "planned_2027_fte": 15000.0,
+      "active_intact_culverts": 940,
+      "mean_culvert_age_2027": 11.96,
+      "expected_2027_culvert_failures": 105.58,
+      "s1_art_gross_m": 29.262,
+      "s1_feeder_penalty_m": 1.883,
+      "s1_vc_pre": 0.489,
+      "s1_vc_post": 0.662,
+      "s1_relief_m": 27.3793,
+      "s1_band": [
+        26.569,
+        27.816
+      ],
+      "s2_takeup_pct": 22.17,
+      "s2_avg_trips_avoided": 25.93,
+      "s2_gross_trip_val_m": 9.335,
+      "s2_rebate_outlay_m": 1.995,
+      "s2_rebate_m": 7.3392,
+      "s2_band": [
+        6.224,
+        9.45
+      ],
+      "s3_renewal_m": 24.2213,
+      "s3_band": [
+        22.119,
+        26.63
+      ],
+      "net_value_m": 10.4972,
+      "margin_vs_hurdle_m": -6.5028,
+      "funding_call": "DEFER",
+      "hist_direct_s1_m": 29.26,
+      "hist_rigorous_s1_m": 23.14,
+      "hist_ofs_s1_m": 18.73,
+      "hist_over_s1_m": 12.88,
+      "hist_direct_s2_m": 9.99,
+      "hist_rigorous_s2_m": 9.65,
+      "hist_over_s2_m": 3.58,
+      "hist_direct_s3_m": 13.83,
+      "hist_rigorous_s3_m": 14.35,
+      "hist_ofs_s3_m": 18.87,
+      "hist_over_s3_m": 29.6
+    }
+  },
+  "step1_relief_m": {
+    "REDC-PEN": 21.01,
+    "WYNN-PRT": 13.55,
+    "SPRI-GRW": 19.84,
+    "IPSW-COR": 6.76,
+    "LOGA-HUB": 14.31,
+    "CABA-INT": 27.38
+  },
+  "step1_total_m": 102.85,
+  "step2_rebate_m": {
+    "REDC-PEN": 6.76,
+    "WYNN-PRT": 9.87,
+    "SPRI-GRW": 6.14,
+    "IPSW-COR": 6.84,
+    "LOGA-HUB": -0.21,
+    "CABA-INT": 7.34
+  },
+  "step2_total_m": 36.74,
+  "step3_renewal_m": {
+    "REDC-PEN": 2.02,
+    "WYNN-PRT": 2.65,
+    "SPRI-GRW": 3.28,
+    "IPSW-COR": 2.38,
+    "LOGA-HUB": 2.58,
+    "CABA-INT": 24.22
+  },
+  "step3_total_m": 37.13,
+  "step_bands": {
+    "S1": {
+      "REDC-PEN": [
+        20.088,
+        21.376
+      ],
+      "WYNN-PRT": [
+        12.745,
+        13.982
+      ],
+      "SPRI-GRW": [
+        19.002,
+        20.288
+      ],
+      "IPSW-COR": [
+        5.5,
+        7.789
+      ],
+      "LOGA-HUB": [
+        13.536,
+        14.742
+      ],
+      "CABA-INT": [
+        26.569,
+        27.816
+      ],
+      "PORTFOLIO_TOTAL": [
+        100.106,
+        104.609
+      ]
+    },
+    "S2": {
+      "REDC-PEN": [
+        5.745,
+        8.6
+      ],
+      "WYNN-PRT": [
+        7.826,
+        12.485
+      ],
+      "SPRI-GRW": [
+        5.247,
+        7.75
+      ],
+      "IPSW-COR": [
+        5.845,
+        8.62
+      ],
+      "LOGA-HUB": [
+        -0.832,
+        0.633
+      ],
+      "CABA-INT": [
+        6.224,
+        9.45
+      ],
+      "PORTFOLIO_TOTAL": [
+        30.358,
+        46.7
+      ]
+    },
+    "S3": {
+      "REDC-PEN": [
+        1.015,
+        2.434
+      ],
+      "WYNN-PRT": [
+        1.885,
+        3.055
+      ],
+      "SPRI-GRW": [
+        0.808,
+        3.923
+      ],
+      "IPSW-COR": [
+        1.566,
+        2.779
+      ],
+      "LOGA-HUB": [
+        1.773,
+        2.989
+      ],
+      "CABA-INT": [
+        22.119,
+        26.63
+      ],
+      "PORTFOLIO_TOTAL": [
+        30.251,
+        40.161
+      ]
+    }
+  },
+  "family_spread_m": {
+    "REDC-PEN": 1.028,
+    "WYNN-PRT": 1.8414,
+    "SPRI-GRW": 1.953,
+    "IPSW-COR": 1.0097,
+    "LOGA-HUB": 0.5389,
+    "CABA-INT": 1.6572
+  },
+  "min_clearance_m": 3.761,
+  "min_defer_clearance_m": 5.4849,
+  "min_clearance_ratio": 2.04,
+  "r1_controls": {
+    "active_precincts": 6,
+    "drafts_dropped_proposals": 2,
+    "drafts_dropped_rebates": 2,
+    "s1_clean_rows": 29952,
+    "s2_clean_rows": 36000,
+    "s3_cctv_clean_rows": 15838
+  },
+  "controls": {
+    "active_precincts": 6,
+    "drafts_dropped_proposals": 2,
+    "s1_rollout_pilots": 48,
+    "s1_raw_rows": 30102,
+    "s1_clean_rows": 29952,
+    "s1_dups_dropped": 150,
+    "s1_slash_dates": 8286,
+    "s1_legacy_mapped": 14976,
+    "drafts_dropped_rebates": 2,
+    "s2_raw_rows": 36160,
+    "s2_clean_rows": 36000,
+    "s2_dups_dropped": 160,
+    "s2_slash_dates": 8921,
+    "s2_legacy_mapped": 12000,
+    "s3_culverts": 5300,
+    "s3_active_intact": 4482,
+    "s3_failed_historical": 818,
+    "s3_cctv_raw_rows": 15948,
+    "s3_cctv_clean_rows": 15838,
+    "s3_cctv_dups_dropped": 110,
+    "s3_cctv_slash_dates": 4069,
+    "s3_cctv_legacy_mapped": 9565
+  },
+  "n_step_variants": 44,
+  "s1_n_links": 144,
+  "s1_n_weeks": 208,
+  "s1_theta_divert_pct": 28.73,
+  "s1_over_haircut_pct": 56,
+  "s1_f1_vc_thresh": 0.86,
+  "s2_n_parcels": 6000,
+  "fitted_params": {
+    "s1": {
+      "art_save_min_km": 0.7774,
+      "art_save_sutva_min_km": 0.9089,
+      "theta_divert": 0.2873,
+      "bpr_alpha": 0.8509,
+      "bpr_gamma": 4.1008,
+      "linear_slope": 2.1241
+    },
+    "s2": {
+      "poly2_b1": 134.5224,
+      "poly2_b2": -71.6586,
+      "probit_b": [
+        -1.1688,
+        1.6098,
+        -0.1985,
+        -0.1997,
+        -0.362,
+        -0.4443
+      ],
+      "exp_mte_A": 165.2235,
+      "exp_mte_lam": 2.196,
+      "obs_ols_eff": 145.8709,
+      "raw_diff_eff": 150.1624,
+      "linear_2sls_late": 69.8316,
+      "linear_2sls_pos_late": 61.0081
+    },
+    "s3": {
+      "weib_k": 2.4205,
+      "eta_coastal": 14.2024,
+      "eta_clay": 25.2799,
+      "eta_inland": 19.4206,
+      "rc_k_coastal": 3.1833,
+      "rc_eta_coastal": 18.9503,
+      "pooled_k": 2.4461,
+      "pooled_eta": 17.4492,
+      "cmms_k": 1.3406,
+      "cmms_eta": 14.9034
+    }
+  },
+  "falsification": {
+    "f1": {
+      "golden": 0.071,
+      "direct": 0.736,
+      "rigorous": 0.283,
+      "ofs": 0.84,
+      "cutoff": 0.283,
+      "over": 0.698
+    },
+    "f2": {
+      "golden": 2.023,
+      "direct": 29.267,
+      "rigorous": 25.766,
+      "ofs": 14.251,
+      "cutoff": 10.098,
+      "over": 10.098
+    },
+    "f3": {
+      "golden": 0.621,
+      "direct": 9.476,
+      "rigorous": 6.798,
+      "ofs": 7.896,
+      "cutoff": 6.798,
+      "over": 8.13
+    },
+    "composite": {
+      "golden": 1.0,
+      "direct": 13.38,
+      "rigorous": 9.23,
+      "ofs": 10.54,
+      "cutoff": 6.65,
+      "over": 9.32
+    }
+  },
+  "composite_falsification_golden": 1.0,
+  "variants": {
+    "V_S1_bpr_nls": {
+      "step": "Step1",
+      "name": "V_S1_bpr_nls",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 3.761,
+      "s1": {
+        "REDC-PEN": 21.01,
+        "WYNN-PRT": 13.55,
+        "SPRI-GRW": 19.84,
+        "IPSW-COR": 6.76,
+        "LOGA-HUB": 14.31,
+        "CABA-INT": 27.38
+      },
+      "s2": {
+        "REDC-PEN": 6.76,
+        "WYNN-PRT": 9.87,
+        "SPRI-GRW": 6.14,
+        "IPSW-COR": 6.84,
+        "LOGA-HUB": -0.21,
+        "CABA-INT": 7.34
+      },
+      "s3": {
+        "REDC-PEN": 2.02,
+        "WYNN-PRT": 2.65,
+        "SPRI-GRW": 3.28,
+        "IPSW-COR": 2.38,
+        "LOGA-HUB": 2.58,
+        "CABA-INT": 24.22
+      },
+      "net": {
+        "REDC-PEN": 25.747,
+        "WYNN-PRT": 20.761,
+        "SPRI-GRW": 22.707,
+        "IPSW-COR": 11.223,
+        "LOGA-HUB": 11.515,
+        "CABA-INT": 10.497
+      }
+    },
+    "V_S1_bpr_huber": {
+      "step": "Step1",
+      "name": "V_S1_bpr_huber",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 3.759,
+      "s1": {
+        "REDC-PEN": 21.01,
+        "WYNN-PRT": 13.54,
+        "SPRI-GRW": 19.84,
+        "IPSW-COR": 6.76,
+        "LOGA-HUB": 14.3,
+        "CABA-INT": 27.38
+      },
+      "s2": {
+        "REDC-PEN": 6.76,
+        "WYNN-PRT": 9.87,
+        "SPRI-GRW": 6.14,
+        "IPSW-COR": 6.84,
+        "LOGA-HUB": -0.21,
+        "CABA-INT": 7.34
+      },
+      "s3": {
+        "REDC-PEN": 2.02,
+        "WYNN-PRT": 2.65,
+        "SPRI-GRW": 3.28,
+        "IPSW-COR": 2.38,
+        "LOGA-HUB": 2.58,
+        "CABA-INT": 24.22
+      },
+      "net": {
+        "REDC-PEN": 25.746,
+        "WYNN-PRT": 20.759,
+        "SPRI-GRW": 22.706,
+        "IPSW-COR": 11.225,
+        "LOGA-HUB": 11.514,
+        "CABA-INT": 10.496
+      }
+    },
+    "V_S1_bpr_g4": {
+      "step": "Step1",
+      "name": "V_S1_bpr_g4",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 3.666,
+      "s1": {
+        "REDC-PEN": 20.93,
+        "WYNN-PRT": 13.45,
+        "SPRI-GRW": 19.74,
+        "IPSW-COR": 6.75,
+        "LOGA-HUB": 14.21,
+        "CABA-INT": 27.28
+      },
+      "s2": {
+        "REDC-PEN": 6.76,
+        "WYNN-PRT": 9.87,
+        "SPRI-GRW": 6.14,
+        "IPSW-COR": 6.84,
+        "LOGA-HUB": -0.21,
+        "CABA-INT": 7.34
+      },
+      "s3": {
+        "REDC-PEN": 2.02,
+        "WYNN-PRT": 2.65,
+        "SPRI-GRW": 3.28,
+        "IPSW-COR": 2.38,
+        "LOGA-HUB": 2.58,
+        "CABA-INT": 24.22
+      },
+      "net": {
+        "REDC-PEN": 25.675,
+        "WYNN-PRT": 20.666,
+        "SPRI-GRW": 22.607,
+        "IPSW-COR": 11.209,
+        "LOGA-HUB": 11.414,
+        "CABA-INT": 10.398
+      }
+    },
+    "V_S1_bpr_g38": {
+      "step": "Step1",
+      "name": "V_S1_bpr_g38",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 3.466,
+      "s1": {
+        "REDC-PEN": 20.78,
+        "WYNN-PRT": 13.25,
+        "SPRI-GRW": 19.53,
+        "IPSW-COR": 6.77,
+        "LOGA-HUB": 13.99,
+        "CABA-INT": 27.07
+      },
+      "s2": {
+        "REDC-PEN": 6.76,
+        "WYNN-PRT": 9.87,
+        "SPRI-GRW": 6.14,
+        "IPSW-COR": 6.84,
+        "LOGA-HUB": -0.21,
+        "CABA-INT": 7.34
+      },
+      "s3": {
+        "REDC-PEN": 2.02,
+        "WYNN-PRT": 2.65,
+        "SPRI-GRW": 3.28,
+        "IPSW-COR": 2.38,
+        "LOGA-HUB": 2.58,
+        "CABA-INT": 24.22
+      },
+      "net": {
+        "REDC-PEN": 25.517,
+        "WYNN-PRT": 20.466,
+        "SPRI-GRW": 22.397,
+        "IPSW-COR": 11.227,
+        "LOGA-HUB": 11.204,
+        "CABA-INT": 10.188
+      }
+    },
+    "V_S1_poly3": {
+      "step": "Step1",
+      "name": "V_S1_poly3",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 3.827,
+      "s1": {
+        "REDC-PEN": 20.93,
+        "WYNN-PRT": 13.61,
+        "SPRI-GRW": 19.91,
+        "IPSW-COR": 6.57,
+        "LOGA-HUB": 14.39,
+        "CABA-INT": 27.45
+      },
+      "s2": {
+        "REDC-PEN": 6.76,
+        "WYNN-PRT": 9.87,
+        "SPRI-GRW": 6.14,
+        "IPSW-COR": 6.84,
+        "LOGA-HUB": -0.21,
+        "CABA-INT": 7.34
+      },
+      "s3": {
+        "REDC-PEN": 2.02,
+        "WYNN-PRT": 2.65,
+        "SPRI-GRW": 3.28,
+        "IPSW-COR": 2.38,
+        "LOGA-HUB": 2.58,
+        "CABA-INT": 24.22
+      },
+      "net": {
+        "REDC-PEN": 25.675,
+        "WYNN-PRT": 20.827,
+        "SPRI-GRW": 22.774,
+        "IPSW-COR": 11.03,
+        "LOGA-HUB": 11.597,
+        "CABA-INT": 10.569
+      }
+    },
+    "V_S1_poly4": {
+      "step": "Step1",
+      "name": "V_S1_poly4",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 3.755,
+      "s1": {
+        "REDC-PEN": 21.04,
+        "WYNN-PRT": 13.54,
+        "SPRI-GRW": 19.84,
+        "IPSW-COR": 6.79,
+        "LOGA-HUB": 14.3,
+        "CABA-INT": 27.37
+      },
+      "s2": {
+        "REDC-PEN": 6.76,
+        "WYNN-PRT": 9.87,
+        "SPRI-GRW": 6.14,
+        "IPSW-COR": 6.84,
+        "LOGA-HUB": -0.21,
+        "CABA-INT": 7.34
+      },
+      "s3": {
+        "REDC-PEN": 2.02,
+        "WYNN-PRT": 2.65,
+        "SPRI-GRW": 3.28,
+        "IPSW-COR": 2.38,
+        "LOGA-HUB": 2.58,
+        "CABA-INT": 24.22
+      },
+      "net": {
+        "REDC-PEN": 25.777,
+        "WYNN-PRT": 20.755,
+        "SPRI-GRW": 22.702,
+        "IPSW-COR": 11.254,
+        "LOGA-HUB": 11.505,
+        "CABA-INT": 10.491
+      }
+    },
+    "V_S1_poly5": {
+      "step": "Step1",
+      "name": "V_S1_poly5",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 3.763,
+      "s1": {
+        "REDC-PEN": 21.04,
+        "WYNN-PRT": 13.55,
+        "SPRI-GRW": 19.85,
+        "IPSW-COR": 6.81,
+        "LOGA-HUB": 14.3,
+        "CABA-INT": 27.38
+      },
+      "s2": {
+        "REDC-PEN": 6.76,
+        "WYNN-PRT": 9.87,
+        "SPRI-GRW": 6.14,
+        "IPSW-COR": 6.84,
+        "LOGA-HUB": -0.21,
+        "CABA-INT": 7.34
+      },
+      "s3": {
+        "REDC-PEN": 2.02,
+        "WYNN-PRT": 2.65,
+        "SPRI-GRW": 3.28,
+        "IPSW-COR": 2.38,
+        "LOGA-HUB": 2.58,
+        "CABA-INT": 24.22
+      },
+      "net": {
+        "REDC-PEN": 25.779,
+        "WYNN-PRT": 20.763,
+        "SPRI-GRW": 22.711,
+        "IPSW-COR": 11.269,
+        "LOGA-HUB": 11.512,
+        "CABA-INT": 10.498
+      }
+    },
+    "V_S1_spline4": {
+      "step": "Step1",
+      "name": "V_S1_spline4",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 3.896,
+      "s1": {
+        "REDC-PEN": 20.89,
+        "WYNN-PRT": 13.68,
+        "SPRI-GRW": 19.99,
+        "IPSW-COR": 6.78,
+        "LOGA-HUB": 14.44,
+        "CABA-INT": 27.52
+      },
+      "s2": {
+        "REDC-PEN": 6.76,
+        "WYNN-PRT": 9.87,
+        "SPRI-GRW": 6.14,
+        "IPSW-COR": 6.84,
+        "LOGA-HUB": -0.21,
+        "CABA-INT": 7.34
+      },
+      "s3": {
+        "REDC-PEN": 2.02,
+        "WYNN-PRT": 2.65,
+        "SPRI-GRW": 3.28,
+        "IPSW-COR": 2.38,
+        "LOGA-HUB": 2.58,
+        "CABA-INT": 24.22
+      },
+      "net": {
+        "REDC-PEN": 25.628,
+        "WYNN-PRT": 20.896,
+        "SPRI-GRW": 22.851,
+        "IPSW-COR": 11.237,
+        "LOGA-HUB": 11.651,
+        "CABA-INT": 10.634
+      }
+    },
+    "V_S1_spline5": {
+      "step": "Step1",
+      "name": "V_S1_spline5",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 3.821,
+      "s1": {
+        "REDC-PEN": 21.03,
+        "WYNN-PRT": 13.61,
+        "SPRI-GRW": 19.91,
+        "IPSW-COR": 6.84,
+        "LOGA-HUB": 14.34,
+        "CABA-INT": 27.43
+      },
+      "s2": {
+        "REDC-PEN": 6.76,
+        "WYNN-PRT": 9.87,
+        "SPRI-GRW": 6.14,
+        "IPSW-COR": 6.84,
+        "LOGA-HUB": -0.21,
+        "CABA-INT": 7.34
+      },
+      "s3": {
+        "REDC-PEN": 2.02,
+        "WYNN-PRT": 2.65,
+        "SPRI-GRW": 3.28,
+        "IPSW-COR": 2.38,
+        "LOGA-HUB": 2.58,
+        "CABA-INT": 24.22
+      },
+      "net": {
+        "REDC-PEN": 25.77,
+        "WYNN-PRT": 20.821,
+        "SPRI-GRW": 22.773,
+        "IPSW-COR": 11.3,
+        "LOGA-HUB": 11.551,
+        "CABA-INT": 10.551
+      }
+    },
+    "V_S1_spline5_ridge": {
+      "step": "Step1",
+      "name": "V_S1_spline5_ridge",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 3.821,
+      "s1": {
+        "REDC-PEN": 21.03,
+        "WYNN-PRT": 13.61,
+        "SPRI-GRW": 19.91,
+        "IPSW-COR": 6.83,
+        "LOGA-HUB": 14.34,
+        "CABA-INT": 27.43
+      },
+      "s2": {
+        "REDC-PEN": 6.76,
+        "WYNN-PRT": 9.87,
+        "SPRI-GRW": 6.14,
+        "IPSW-COR": 6.84,
+        "LOGA-HUB": -0.21,
+        "CABA-INT": 7.34
+      },
+      "s3": {
+        "REDC-PEN": 2.02,
+        "WYNN-PRT": 2.65,
+        "SPRI-GRW": 3.28,
+        "IPSW-COR": 2.38,
+        "LOGA-HUB": 2.58,
+        "CABA-INT": 24.22
+      },
+      "net": {
+        "REDC-PEN": 25.768,
+        "WYNN-PRT": 20.821,
+        "SPRI-GRW": 22.773,
+        "IPSW-COR": 11.292,
+        "LOGA-HUB": 11.552,
+        "CABA-INT": 10.552
+      }
+    },
+    "V_S1_cubic_spline": {
+      "step": "Step1",
+      "name": "V_S1_cubic_spline",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 3.761,
+      "s1": {
+        "REDC-PEN": 21.03,
+        "WYNN-PRT": 13.55,
+        "SPRI-GRW": 19.85,
+        "IPSW-COR": 6.81,
+        "LOGA-HUB": 14.31,
+        "CABA-INT": 27.38
+      },
+      "s2": {
+        "REDC-PEN": 6.76,
+        "WYNN-PRT": 9.87,
+        "SPRI-GRW": 6.14,
+        "IPSW-COR": 6.84,
+        "LOGA-HUB": -0.21,
+        "CABA-INT": 7.34
+      },
+      "s3": {
+        "REDC-PEN": 2.02,
+        "WYNN-PRT": 2.65,
+        "SPRI-GRW": 3.28,
+        "IPSW-COR": 2.38,
+        "LOGA-HUB": 2.58,
+        "CABA-INT": 24.22
+      },
+      "net": {
+        "REDC-PEN": 25.766,
+        "WYNN-PRT": 20.761,
+        "SPRI-GRW": 22.708,
+        "IPSW-COR": 11.271,
+        "LOGA-HUB": 11.516,
+        "CABA-INT": 10.498
+      }
+    },
+    "V_S1_exp_curve": {
+      "step": "Step1",
+      "name": "V_S1_exp_curve",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 3.26,
+      "s1": {
+        "REDC-PEN": 20.39,
+        "WYNN-PRT": 13.05,
+        "SPRI-GRW": 19.3,
+        "IPSW-COR": 7.47,
+        "LOGA-HUB": 13.84,
+        "CABA-INT": 26.87
+      },
+      "s2": {
+        "REDC-PEN": 6.76,
+        "WYNN-PRT": 9.87,
+        "SPRI-GRW": 6.14,
+        "IPSW-COR": 6.84,
+        "LOGA-HUB": -0.21,
+        "CABA-INT": 7.34
+      },
+      "s3": {
+        "REDC-PEN": 2.02,
+        "WYNN-PRT": 2.65,
+        "SPRI-GRW": 3.28,
+        "IPSW-COR": 2.38,
+        "LOGA-HUB": 2.58,
+        "CABA-INT": 24.22
+      },
+      "net": {
+        "REDC-PEN": 25.128,
+        "WYNN-PRT": 20.26,
+        "SPRI-GRW": 22.165,
+        "IPSW-COR": 11.926,
+        "LOGA-HUB": 11.045,
+        "CABA-INT": 9.987
+      }
+    },
+    "V_S1_bpr_2426": {
+      "step": "Step1",
+      "name": "V_S1_bpr_2426",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 3.8,
+      "s1": {
+        "REDC-PEN": 21.03,
+        "WYNN-PRT": 13.59,
+        "SPRI-GRW": 19.89,
+        "IPSW-COR": 7.49,
+        "LOGA-HUB": 14.35,
+        "CABA-INT": 27.42
+      },
+      "s2": {
+        "REDC-PEN": 6.76,
+        "WYNN-PRT": 9.87,
+        "SPRI-GRW": 6.14,
+        "IPSW-COR": 6.84,
+        "LOGA-HUB": -0.21,
+        "CABA-INT": 7.34
+      },
+      "s3": {
+        "REDC-PEN": 2.02,
+        "WYNN-PRT": 2.65,
+        "SPRI-GRW": 3.28,
+        "IPSW-COR": 2.38,
+        "LOGA-HUB": 2.58,
+        "CABA-INT": 24.22
+      },
+      "net": {
+        "REDC-PEN": 25.772,
+        "WYNN-PRT": 20.8,
+        "SPRI-GRW": 22.749,
+        "IPSW-COR": 11.949,
+        "LOGA-HUB": 11.56,
+        "CABA-INT": 10.542
+      }
+    },
+    "V_S1_bpr_2526": {
+      "step": "Step1",
+      "name": "V_S1_bpr_2526",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 3.815,
+      "s1": {
+        "REDC-PEN": 21.08,
+        "WYNN-PRT": 13.6,
+        "SPRI-GRW": 19.92,
+        "IPSW-COR": 7.37,
+        "LOGA-HUB": 14.37,
+        "CABA-INT": 27.48
+      },
+      "s2": {
+        "REDC-PEN": 6.76,
+        "WYNN-PRT": 9.87,
+        "SPRI-GRW": 6.14,
+        "IPSW-COR": 6.84,
+        "LOGA-HUB": -0.21,
+        "CABA-INT": 7.34
+      },
+      "s3": {
+        "REDC-PEN": 2.02,
+        "WYNN-PRT": 2.65,
+        "SPRI-GRW": 3.28,
+        "IPSW-COR": 2.38,
+        "LOGA-HUB": 2.58,
+        "CABA-INT": 24.22
+      },
+      "net": {
+        "REDC-PEN": 25.816,
+        "WYNN-PRT": 20.815,
+        "SPRI-GRW": 22.781,
+        "IPSW-COR": 11.83,
+        "LOGA-HUB": 11.575,
+        "CABA-INT": 10.596
+      }
+    },
+    "V_S2_liv_poly2_probit": {
+      "step": "Step2",
+      "name": "V_S2_liv_poly2_probit",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 3.761,
+      "s1": {
+        "REDC-PEN": 21.01,
+        "WYNN-PRT": 13.55,
+        "SPRI-GRW": 19.84,
+        "IPSW-COR": 6.76,
+        "LOGA-HUB": 14.31,
+        "CABA-INT": 27.38
+      },
+      "s2": {
+        "REDC-PEN": 6.76,
+        "WYNN-PRT": 9.87,
+        "SPRI-GRW": 6.14,
+        "IPSW-COR": 6.84,
+        "LOGA-HUB": -0.21,
+        "CABA-INT": 7.34
+      },
+      "s3": {
+        "REDC-PEN": 2.02,
+        "WYNN-PRT": 2.65,
+        "SPRI-GRW": 3.28,
+        "IPSW-COR": 2.38,
+        "LOGA-HUB": 2.58,
+        "CABA-INT": 24.22
+      },
+      "net": {
+        "REDC-PEN": 25.747,
+        "WYNN-PRT": 20.761,
+        "SPRI-GRW": 22.707,
+        "IPSW-COR": 11.223,
+        "LOGA-HUB": 11.515,
+        "CABA-INT": 10.497
+      }
+    },
+    "V_S2_liv_poly2_logit": {
+      "step": "Step2",
+      "name": "V_S2_liv_poly2_logit",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 3.851,
+      "s1": {
+        "REDC-PEN": 21.01,
+        "WYNN-PRT": 13.55,
+        "SPRI-GRW": 19.84,
+        "IPSW-COR": 6.76,
+        "LOGA-HUB": 14.31,
+        "CABA-INT": 27.38
+      },
+      "s2": {
+        "REDC-PEN": 6.71,
+        "WYNN-PRT": 9.96,
+        "SPRI-GRW": 6.09,
+        "IPSW-COR": 6.78,
+        "LOGA-HUB": -0.23,
+        "CABA-INT": 7.29
+      },
+      "s3": {
+        "REDC-PEN": 2.02,
+        "WYNN-PRT": 2.65,
+        "SPRI-GRW": 3.28,
+        "IPSW-COR": 2.38,
+        "LOGA-HUB": 2.58,
+        "CABA-INT": 24.22
+      },
+      "net": {
+        "REDC-PEN": 25.695,
+        "WYNN-PRT": 20.851,
+        "SPRI-GRW": 22.654,
+        "IPSW-COR": 11.168,
+        "LOGA-HUB": 11.496,
+        "CABA-INT": 10.443
+      }
+    },
+    "V_S2_liv_poly2_quadp": {
+      "step": "Step2",
+      "name": "V_S2_liv_poly2_quadp",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 4.091,
+      "s1": {
+        "REDC-PEN": 21.01,
+        "WYNN-PRT": 13.55,
+        "SPRI-GRW": 19.84,
+        "IPSW-COR": 6.76,
+        "LOGA-HUB": 14.31,
+        "CABA-INT": 27.38
+      },
+      "s2": {
+        "REDC-PEN": 6.84,
+        "WYNN-PRT": 10.2,
+        "SPRI-GRW": 6.2,
+        "IPSW-COR": 6.91,
+        "LOGA-HUB": -0.16,
+        "CABA-INT": 7.43
+      },
+      "s3": {
+        "REDC-PEN": 2.02,
+        "WYNN-PRT": 2.65,
+        "SPRI-GRW": 3.28,
+        "IPSW-COR": 2.38,
+        "LOGA-HUB": 2.58,
+        "CABA-INT": 24.22
+      },
+      "net": {
+        "REDC-PEN": 25.831,
+        "WYNN-PRT": 21.091,
+        "SPRI-GRW": 22.769,
+        "IPSW-COR": 11.3,
+        "LOGA-HUB": 11.56,
+        "CABA-INT": 10.589
+      }
+    },
+    "V_S2_liv_poly2_w": {
+      "step": "Step2",
+      "name": "V_S2_liv_poly2_w",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 4.221,
+      "s1": {
+        "REDC-PEN": 21.01,
+        "WYNN-PRT": 13.55,
+        "SPRI-GRW": 19.84,
+        "IPSW-COR": 6.76,
+        "LOGA-HUB": 14.31,
+        "CABA-INT": 27.38
+      },
+      "s2": {
+        "REDC-PEN": 7.08,
+        "WYNN-PRT": 10.33,
+        "SPRI-GRW": 6.43,
+        "IPSW-COR": 7.16,
+        "LOGA-HUB": -0.33,
+        "CABA-INT": 7.68
+      },
+      "s3": {
+        "REDC-PEN": 2.02,
+        "WYNN-PRT": 2.65,
+        "SPRI-GRW": 3.28,
+        "IPSW-COR": 2.38,
+        "LOGA-HUB": 2.58,
+        "CABA-INT": 24.22
+      },
+      "net": {
+        "REDC-PEN": 26.064,
+        "WYNN-PRT": 21.221,
+        "SPRI-GRW": 22.998,
+        "IPSW-COR": 11.545,
+        "LOGA-HUB": 11.391,
+        "CABA-INT": 10.843
+      }
+    },
+    "V_S2_liv_poly3_probit": {
+      "step": "Step2",
+      "name": "V_S2_liv_poly3_probit",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 4.914,
+      "s1": {
+        "REDC-PEN": 21.01,
+        "WYNN-PRT": 13.55,
+        "SPRI-GRW": 19.84,
+        "IPSW-COR": 6.76,
+        "LOGA-HUB": 14.31,
+        "CABA-INT": 27.38
+      },
+      "s2": {
+        "REDC-PEN": 7.63,
+        "WYNN-PRT": 11.44,
+        "SPRI-GRW": 6.92,
+        "IPSW-COR": 7.7,
+        "LOGA-HUB": 0.22,
+        "CABA-INT": 8.3
+      },
+      "s3": {
+        "REDC-PEN": 2.02,
+        "WYNN-PRT": 2.65,
+        "SPRI-GRW": 3.28,
+        "IPSW-COR": 2.38,
+        "LOGA-HUB": 2.58,
+        "CABA-INT": 24.22
+      },
+      "net": {
+        "REDC-PEN": 26.615,
+        "WYNN-PRT": 22.328,
+        "SPRI-GRW": 23.485,
+        "IPSW-COR": 12.086,
+        "LOGA-HUB": 11.94,
+        "CABA-INT": 11.454
+      }
+    },
+    "V_S2_liv_poly3_logit": {
+      "step": "Step2",
+      "name": "V_S2_liv_poly3_logit",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 4.877,
+      "s1": {
+        "REDC-PEN": 21.01,
+        "WYNN-PRT": 13.55,
+        "SPRI-GRW": 19.84,
+        "IPSW-COR": 6.76,
+        "LOGA-HUB": 14.31,
+        "CABA-INT": 27.38
+      },
+      "s2": {
+        "REDC-PEN": 7.67,
+        "WYNN-PRT": 11.71,
+        "SPRI-GRW": 6.95,
+        "IPSW-COR": 7.74,
+        "LOGA-HUB": 0.29,
+        "CABA-INT": 8.34
+      },
+      "s3": {
+        "REDC-PEN": 2.02,
+        "WYNN-PRT": 2.65,
+        "SPRI-GRW": 3.28,
+        "IPSW-COR": 2.38,
+        "LOGA-HUB": 2.58,
+        "CABA-INT": 24.22
+      },
+      "net": {
+        "REDC-PEN": 26.657,
+        "WYNN-PRT": 22.602,
+        "SPRI-GRW": 23.516,
+        "IPSW-COR": 12.123,
+        "LOGA-HUB": 12.007,
+        "CABA-INT": 11.503
+      }
+    },
+    "V_S2_liv_spline3": {
+      "step": "Step2",
+      "name": "V_S2_liv_spline3",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 2.496,
+      "s1": {
+        "REDC-PEN": 21.01,
+        "WYNN-PRT": 13.55,
+        "SPRI-GRW": 19.84,
+        "IPSW-COR": 6.76,
+        "LOGA-HUB": 14.31,
+        "CABA-INT": 27.38
+      },
+      "s2": {
+        "REDC-PEN": 6.18,
+        "WYNN-PRT": 8.6,
+        "SPRI-GRW": 5.64,
+        "IPSW-COR": 6.27,
+        "LOGA-HUB": -0.53,
+        "CABA-INT": 6.69
+      },
+      "s3": {
+        "REDC-PEN": 2.02,
+        "WYNN-PRT": 2.65,
+        "SPRI-GRW": 3.28,
+        "IPSW-COR": 2.38,
+        "LOGA-HUB": 2.58,
+        "CABA-INT": 24.22
+      },
+      "net": {
+        "REDC-PEN": 25.167,
+        "WYNN-PRT": 19.496,
+        "SPRI-GRW": 22.2,
+        "IPSW-COR": 10.658,
+        "LOGA-HUB": 11.189,
+        "CABA-INT": 9.85
+      }
+    },
+    "V_S2_liv_spline3_logit": {
+      "step": "Step2",
+      "name": "V_S2_liv_spline3_logit",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 2.612,
+      "s1": {
+        "REDC-PEN": 21.01,
+        "WYNN-PRT": 13.55,
+        "SPRI-GRW": 19.84,
+        "IPSW-COR": 6.76,
+        "LOGA-HUB": 14.31,
+        "CABA-INT": 27.38
+      },
+      "s2": {
+        "REDC-PEN": 6.15,
+        "WYNN-PRT": 8.72,
+        "SPRI-GRW": 5.61,
+        "IPSW-COR": 6.25,
+        "LOGA-HUB": -0.52,
+        "CABA-INT": 6.67
+      },
+      "s3": {
+        "REDC-PEN": 2.02,
+        "WYNN-PRT": 2.65,
+        "SPRI-GRW": 3.28,
+        "IPSW-COR": 2.38,
+        "LOGA-HUB": 2.58,
+        "CABA-INT": 24.22
+      },
+      "net": {
+        "REDC-PEN": 25.142,
+        "WYNN-PRT": 19.612,
+        "SPRI-GRW": 22.172,
+        "IPSW-COR": 10.631,
+        "LOGA-HUB": 11.2,
+        "CABA-INT": 9.825
+      }
+    },
+    "V_S2_liv_spline4": {
+      "step": "Step2",
+      "name": "V_S2_liv_spline4",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 3.186,
+      "s1": {
+        "REDC-PEN": 21.01,
+        "WYNN-PRT": 13.55,
+        "SPRI-GRW": 19.84,
+        "IPSW-COR": 6.76,
+        "LOGA-HUB": 14.31,
+        "CABA-INT": 27.38
+      },
+      "s2": {
+        "REDC-PEN": 6.67,
+        "WYNN-PRT": 9.29,
+        "SPRI-GRW": 6.08,
+        "IPSW-COR": 6.76,
+        "LOGA-HUB": -0.26,
+        "CABA-INT": 7.22
+      },
+      "s3": {
+        "REDC-PEN": 2.02,
+        "WYNN-PRT": 2.65,
+        "SPRI-GRW": 3.28,
+        "IPSW-COR": 2.38,
+        "LOGA-HUB": 2.58,
+        "CABA-INT": 24.22
+      },
+      "net": {
+        "REDC-PEN": 25.655,
+        "WYNN-PRT": 20.186,
+        "SPRI-GRW": 22.642,
+        "IPSW-COR": 11.145,
+        "LOGA-HUB": 11.465,
+        "CABA-INT": 10.375
+      }
+    },
+    "V_S2_liv_exp_mte": {
+      "step": "Step2",
+      "name": "V_S2_liv_exp_mte",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 4.966,
+      "s1": {
+        "REDC-PEN": 21.01,
+        "WYNN-PRT": 13.55,
+        "SPRI-GRW": 19.84,
+        "IPSW-COR": 6.76,
+        "LOGA-HUB": 14.31,
+        "CABA-INT": 27.38
+      },
+      "s2": {
+        "REDC-PEN": 7.57,
+        "WYNN-PRT": 11.38,
+        "SPRI-GRW": 6.87,
+        "IPSW-COR": 7.65,
+        "LOGA-HUB": 0.18,
+        "CABA-INT": 8.24
+      },
+      "s3": {
+        "REDC-PEN": 2.02,
+        "WYNN-PRT": 2.65,
+        "SPRI-GRW": 3.28,
+        "IPSW-COR": 2.38,
+        "LOGA-HUB": 2.58,
+        "CABA-INT": 24.22
+      },
+      "net": {
+        "REDC-PEN": 26.563,
+        "WYNN-PRT": 22.268,
+        "SPRI-GRW": 23.438,
+        "IPSW-COR": 12.034,
+        "LOGA-HUB": 11.903,
+        "CABA-INT": 11.398
+      }
+    },
+    "V_S2_liv_exp_logit": {
+      "step": "Step2",
+      "name": "V_S2_liv_exp_logit",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 4.978,
+      "s1": {
+        "REDC-PEN": 21.01,
+        "WYNN-PRT": 13.55,
+        "SPRI-GRW": 19.84,
+        "IPSW-COR": 6.76,
+        "LOGA-HUB": 14.31,
+        "CABA-INT": 27.38
+      },
+      "s2": {
+        "REDC-PEN": 7.57,
+        "WYNN-PRT": 11.55,
+        "SPRI-GRW": 6.86,
+        "IPSW-COR": 7.64,
+        "LOGA-HUB": 0.2,
+        "CABA-INT": 8.23
+      },
+      "s3": {
+        "REDC-PEN": 2.02,
+        "WYNN-PRT": 2.65,
+        "SPRI-GRW": 3.28,
+        "IPSW-COR": 2.38,
+        "LOGA-HUB": 2.58,
+        "CABA-INT": 24.22
+      },
+      "net": {
+        "REDC-PEN": 26.555,
+        "WYNN-PRT": 22.445,
+        "SPRI-GRW": 23.425,
+        "IPSW-COR": 12.022,
+        "LOGA-HUB": 11.924,
+        "CABA-INT": 11.393
+      }
+    },
+    "V_S2_heckman_norm": {
+      "step": "Step2",
+      "name": "V_S2_heckman_norm",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 4.772,
+      "s1": {
+        "REDC-PEN": 21.01,
+        "WYNN-PRT": 13.55,
+        "SPRI-GRW": 19.84,
+        "IPSW-COR": 6.76,
+        "LOGA-HUB": 14.31,
+        "CABA-INT": 27.38
+      },
+      "s2": {
+        "REDC-PEN": 7.19,
+        "WYNN-PRT": 10.88,
+        "SPRI-GRW": 6.52,
+        "IPSW-COR": 7.26,
+        "LOGA-HUB": 0.1,
+        "CABA-INT": 7.82
+      },
+      "s3": {
+        "REDC-PEN": 2.02,
+        "WYNN-PRT": 2.65,
+        "SPRI-GRW": 3.28,
+        "IPSW-COR": 2.38,
+        "LOGA-HUB": 2.58,
+        "CABA-INT": 24.22
+      },
+      "net": {
+        "REDC-PEN": 26.178,
+        "WYNN-PRT": 21.772,
+        "SPRI-GRW": 23.087,
+        "IPSW-COR": 11.646,
+        "LOGA-HUB": 11.818,
+        "CABA-INT": 10.983
+      }
+    },
+    "V_S2_heckman_logit": {
+      "step": "Step2",
+      "name": "V_S2_heckman_logit",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 4.888,
+      "s1": {
+        "REDC-PEN": 21.01,
+        "WYNN-PRT": 13.55,
+        "SPRI-GRW": 19.84,
+        "IPSW-COR": 6.76,
+        "LOGA-HUB": 14.31,
+        "CABA-INT": 27.38
+      },
+      "s2": {
+        "REDC-PEN": 7.15,
+        "WYNN-PRT": 10.99,
+        "SPRI-GRW": 6.48,
+        "IPSW-COR": 7.22,
+        "LOGA-HUB": 0.08,
+        "CABA-INT": 7.79
+      },
+      "s3": {
+        "REDC-PEN": 2.02,
+        "WYNN-PRT": 2.65,
+        "SPRI-GRW": 3.28,
+        "IPSW-COR": 2.38,
+        "LOGA-HUB": 2.58,
+        "CABA-INT": 24.22
+      },
+      "net": {
+        "REDC-PEN": 26.139,
+        "WYNN-PRT": 21.888,
+        "SPRI-GRW": 23.047,
+        "IPSW-COR": 11.605,
+        "LOGA-HUB": 11.804,
+        "CABA-INT": 10.944
+      }
+    },
+    "V_S2_binned_itt": {
+      "step": "Step2",
+      "name": "V_S2_binned_itt",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 4.767,
+      "s1": {
+        "REDC-PEN": 21.01,
+        "WYNN-PRT": 13.55,
+        "SPRI-GRW": 19.84,
+        "IPSW-COR": 6.76,
+        "LOGA-HUB": 14.31,
+        "CABA-INT": 27.38
+      },
+      "s2": {
+        "REDC-PEN": 7.79,
+        "WYNN-PRT": 11.36,
+        "SPRI-GRW": 7.05,
+        "IPSW-COR": 7.85,
+        "LOGA-HUB": 0.33,
+        "CABA-INT": 8.44
+      },
+      "s3": {
+        "REDC-PEN": 2.02,
+        "WYNN-PRT": 2.65,
+        "SPRI-GRW": 3.28,
+        "IPSW-COR": 2.38,
+        "LOGA-HUB": 2.58,
+        "CABA-INT": 24.22
+      },
+      "net": {
+        "REDC-PEN": 26.775,
+        "WYNN-PRT": 22.249,
+        "SPRI-GRW": 23.614,
+        "IPSW-COR": 12.233,
+        "LOGA-HUB": 12.054,
+        "CABA-INT": 11.6
+      }
+    },
+    "V_S2_liv_2526": {
+      "step": "Step2",
+      "name": "V_S2_liv_2526",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 3.774,
+      "s1": {
+        "REDC-PEN": 21.01,
+        "WYNN-PRT": 13.55,
+        "SPRI-GRW": 19.84,
+        "IPSW-COR": 6.76,
+        "LOGA-HUB": 14.31,
+        "CABA-INT": 27.38
+      },
+      "s2": {
+        "REDC-PEN": 6.77,
+        "WYNN-PRT": 9.88,
+        "SPRI-GRW": 6.15,
+        "IPSW-COR": 6.85,
+        "LOGA-HUB": -0.2,
+        "CABA-INT": 7.35
+      },
+      "s3": {
+        "REDC-PEN": 2.02,
+        "WYNN-PRT": 2.65,
+        "SPRI-GRW": 3.28,
+        "IPSW-COR": 2.38,
+        "LOGA-HUB": 2.58,
+        "CABA-INT": 24.22
+      },
+      "net": {
+        "REDC-PEN": 25.757,
+        "WYNN-PRT": 20.774,
+        "SPRI-GRW": 22.716,
+        "IPSW-COR": 11.233,
+        "LOGA-HUB": 11.523,
+        "CABA-INT": 10.508
+      }
+    },
+    "V_S2_liv_2026": {
+      "step": "Step2",
+      "name": "V_S2_liv_2026",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 3.826,
+      "s1": {
+        "REDC-PEN": 21.01,
+        "WYNN-PRT": 13.55,
+        "SPRI-GRW": 19.84,
+        "IPSW-COR": 6.76,
+        "LOGA-HUB": 14.31,
+        "CABA-INT": 27.38
+      },
+      "s2": {
+        "REDC-PEN": 6.8,
+        "WYNN-PRT": 9.93,
+        "SPRI-GRW": 6.18,
+        "IPSW-COR": 6.88,
+        "LOGA-HUB": -0.2,
+        "CABA-INT": 7.39
+      },
+      "s3": {
+        "REDC-PEN": 2.02,
+        "WYNN-PRT": 2.65,
+        "SPRI-GRW": 3.28,
+        "IPSW-COR": 2.38,
+        "LOGA-HUB": 2.58,
+        "CABA-INT": 24.22
+      },
+      "net": {
+        "REDC-PEN": 25.792,
+        "WYNN-PRT": 20.826,
+        "SPRI-GRW": 22.749,
+        "IPSW-COR": 11.269,
+        "LOGA-HUB": 11.516,
+        "CABA-INT": 10.547
+      }
+    },
+    "V_S3_weib_aft_lt_ic": {
+      "step": "Step3",
+      "name": "V_S3_weib_aft_lt_ic",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 3.761,
+      "s1": {
+        "REDC-PEN": 21.01,
+        "WYNN-PRT": 13.55,
+        "SPRI-GRW": 19.84,
+        "IPSW-COR": 6.76,
+        "LOGA-HUB": 14.31,
+        "CABA-INT": 27.38
+      },
+      "s2": {
+        "REDC-PEN": 6.76,
+        "WYNN-PRT": 9.87,
+        "SPRI-GRW": 6.14,
+        "IPSW-COR": 6.84,
+        "LOGA-HUB": -0.21,
+        "CABA-INT": 7.34
+      },
+      "s3": {
+        "REDC-PEN": 2.02,
+        "WYNN-PRT": 2.65,
+        "SPRI-GRW": 3.28,
+        "IPSW-COR": 2.38,
+        "LOGA-HUB": 2.58,
+        "CABA-INT": 24.22
+      },
+      "net": {
+        "REDC-PEN": 25.747,
+        "WYNN-PRT": 20.761,
+        "SPRI-GRW": 22.707,
+        "IPSW-COR": 11.223,
+        "LOGA-HUB": 11.515,
+        "CABA-INT": 10.497
+      }
+    },
+    "V_S3_weib_strat_lt_ic": {
+      "step": "Step3",
+      "name": "V_S3_weib_strat_lt_ic",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 3.814,
+      "s1": {
+        "REDC-PEN": 21.01,
+        "WYNN-PRT": 13.55,
+        "SPRI-GRW": 19.84,
+        "IPSW-COR": 6.76,
+        "LOGA-HUB": 14.31,
+        "CABA-INT": 27.38
+      },
+      "s2": {
+        "REDC-PEN": 6.76,
+        "WYNN-PRT": 9.87,
+        "SPRI-GRW": 6.14,
+        "IPSW-COR": 6.84,
+        "LOGA-HUB": -0.21,
+        "CABA-INT": 7.34
+      },
+      "s3": {
+        "REDC-PEN": 1.91,
+        "WYNN-PRT": 2.6,
+        "SPRI-GRW": 2.94,
+        "IPSW-COR": 2.32,
+        "LOGA-HUB": 2.53,
+        "CABA-INT": 24.27
+      },
+      "net": {
+        "REDC-PEN": 25.86,
+        "WYNN-PRT": 20.814,
+        "SPRI-GRW": 23.045,
+        "IPSW-COR": 11.28,
+        "LOGA-HUB": 11.568,
+        "CABA-INT": 10.451
+      }
+    },
+    "V_S3_weib_aft_lt_w": {
+      "step": "Step3",
+      "name": "V_S3_weib_aft_lt_w",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 3.708,
+      "s1": {
+        "REDC-PEN": 21.01,
+        "WYNN-PRT": 13.55,
+        "SPRI-GRW": 19.84,
+        "IPSW-COR": 6.76,
+        "LOGA-HUB": 14.31,
+        "CABA-INT": 27.38
+      },
+      "s2": {
+        "REDC-PEN": 6.76,
+        "WYNN-PRT": 9.87,
+        "SPRI-GRW": 6.14,
+        "IPSW-COR": 6.84,
+        "LOGA-HUB": -0.21,
+        "CABA-INT": 7.34
+      },
+      "s3": {
+        "REDC-PEN": 2.07,
+        "WYNN-PRT": 2.71,
+        "SPRI-GRW": 3.4,
+        "IPSW-COR": 2.43,
+        "LOGA-HUB": 2.64,
+        "CABA-INT": 24.42
+      },
+      "net": {
+        "REDC-PEN": 25.696,
+        "WYNN-PRT": 20.708,
+        "SPRI-GRW": 22.583,
+        "IPSW-COR": 11.172,
+        "LOGA-HUB": 11.463,
+        "CABA-INT": 10.301
+      }
+    },
+    "V_S3_weib_strat_lt_w": {
+      "step": "Step3",
+      "name": "V_S3_weib_strat_lt_w",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 3.814,
+      "s1": {
+        "REDC-PEN": 21.01,
+        "WYNN-PRT": 13.55,
+        "SPRI-GRW": 19.84,
+        "IPSW-COR": 6.76,
+        "LOGA-HUB": 14.31,
+        "CABA-INT": 27.38
+      },
+      "s2": {
+        "REDC-PEN": 6.76,
+        "WYNN-PRT": 9.87,
+        "SPRI-GRW": 6.14,
+        "IPSW-COR": 6.84,
+        "LOGA-HUB": -0.21,
+        "CABA-INT": 7.34
+      },
+      "s3": {
+        "REDC-PEN": 1.88,
+        "WYNN-PRT": 2.6,
+        "SPRI-GRW": 2.83,
+        "IPSW-COR": 2.32,
+        "LOGA-HUB": 2.53,
+        "CABA-INT": 24.49
+      },
+      "net": {
+        "REDC-PEN": 25.882,
+        "WYNN-PRT": 20.814,
+        "SPRI-GRW": 23.158,
+        "IPSW-COR": 11.284,
+        "LOGA-HUB": 11.568,
+        "CABA-INT": 10.226
+      }
+    },
+    "V_S3_weib_aft_lt_mid": {
+      "step": "Step3",
+      "name": "V_S3_weib_aft_lt_mid",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 3.768,
+      "s1": {
+        "REDC-PEN": 21.01,
+        "WYNN-PRT": 13.55,
+        "SPRI-GRW": 19.84,
+        "IPSW-COR": 6.76,
+        "LOGA-HUB": 14.31,
+        "CABA-INT": 27.38
+      },
+      "s2": {
+        "REDC-PEN": 6.76,
+        "WYNN-PRT": 9.87,
+        "SPRI-GRW": 6.14,
+        "IPSW-COR": 6.84,
+        "LOGA-HUB": -0.21,
+        "CABA-INT": 7.34
+      },
+      "s3": {
+        "REDC-PEN": 2.02,
+        "WYNN-PRT": 2.65,
+        "SPRI-GRW": 3.26,
+        "IPSW-COR": 2.37,
+        "LOGA-HUB": 2.58,
+        "CABA-INT": 24.15
+      },
+      "net": {
+        "REDC-PEN": 25.749,
+        "WYNN-PRT": 20.768,
+        "SPRI-GRW": 22.726,
+        "IPSW-COR": 11.228,
+        "LOGA-HUB": 11.522,
+        "CABA-INT": 10.572
+      }
+    },
+    "V_S3_weib_strat_lt_mid": {
+      "step": "Step3",
+      "name": "V_S3_weib_strat_lt_mid",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 3.861,
+      "s1": {
+        "REDC-PEN": 21.01,
+        "WYNN-PRT": 13.55,
+        "SPRI-GRW": 19.84,
+        "IPSW-COR": 6.76,
+        "LOGA-HUB": 14.31,
+        "CABA-INT": 27.38
+      },
+      "s2": {
+        "REDC-PEN": 6.76,
+        "WYNN-PRT": 9.87,
+        "SPRI-GRW": 6.14,
+        "IPSW-COR": 6.84,
+        "LOGA-HUB": -0.21,
+        "CABA-INT": 7.34
+      },
+      "s3": {
+        "REDC-PEN": 1.85,
+        "WYNN-PRT": 2.55,
+        "SPRI-GRW": 2.74,
+        "IPSW-COR": 2.28,
+        "LOGA-HUB": 2.49,
+        "CABA-INT": 24.21
+      },
+      "net": {
+        "REDC-PEN": 25.913,
+        "WYNN-PRT": 20.861,
+        "SPRI-GRW": 23.244,
+        "IPSW-COR": 11.326,
+        "LOGA-HUB": 11.615,
+        "CABA-INT": 10.506
+      }
+    },
+    "V_S3_pw5_lt_w": {
+      "step": "Step3",
+      "name": "V_S3_pw5_lt_w",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 4.164,
+      "s1": {
+        "REDC-PEN": 21.01,
+        "WYNN-PRT": 13.55,
+        "SPRI-GRW": 19.84,
+        "IPSW-COR": 6.76,
+        "LOGA-HUB": 14.31,
+        "CABA-INT": 27.38
+      },
+      "s2": {
+        "REDC-PEN": 6.76,
+        "WYNN-PRT": 9.87,
+        "SPRI-GRW": 6.14,
+        "IPSW-COR": 6.84,
+        "LOGA-HUB": -0.21,
+        "CABA-INT": 7.34
+      },
+      "s3": {
+        "REDC-PEN": 1.42,
+        "WYNN-PRT": 2.25,
+        "SPRI-GRW": 1.33,
+        "IPSW-COR": 1.95,
+        "LOGA-HUB": 2.12,
+        "CABA-INT": 23.46
+      },
+      "net": {
+        "REDC-PEN": 26.346,
+        "WYNN-PRT": 21.164,
+        "SPRI-GRW": 24.653,
+        "IPSW-COR": 11.651,
+        "LOGA-HUB": 11.976,
+        "CABA-INT": 11.259
+      }
+    },
+    "V_S3_gamma_strat_lt_ic": {
+      "step": "Step3",
+      "name": "V_S3_gamma_strat_lt_ic",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 3.909,
+      "s1": {
+        "REDC-PEN": 21.01,
+        "WYNN-PRT": 13.55,
+        "SPRI-GRW": 19.84,
+        "IPSW-COR": 6.76,
+        "LOGA-HUB": 14.31,
+        "CABA-INT": 27.38
+      },
+      "s2": {
+        "REDC-PEN": 6.76,
+        "WYNN-PRT": 9.87,
+        "SPRI-GRW": 6.14,
+        "IPSW-COR": 6.84,
+        "LOGA-HUB": -0.21,
+        "CABA-INT": 7.34
+      },
+      "s3": {
+        "REDC-PEN": 1.97,
+        "WYNN-PRT": 2.5,
+        "SPRI-GRW": 2.85,
+        "IPSW-COR": 2.28,
+        "LOGA-HUB": 2.48,
+        "CABA-INT": 23.23
+      },
+      "net": {
+        "REDC-PEN": 25.794,
+        "WYNN-PRT": 20.909,
+        "SPRI-GRW": 23.135,
+        "IPSW-COR": 11.319,
+        "LOGA-HUB": 11.622,
+        "CABA-INT": 11.49
+      }
+    },
+    "V_S3_gamma_strat_w": {
+      "step": "Step3",
+      "name": "V_S3_gamma_strat_w",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 3.901,
+      "s1": {
+        "REDC-PEN": 21.01,
+        "WYNN-PRT": 13.55,
+        "SPRI-GRW": 19.84,
+        "IPSW-COR": 6.76,
+        "LOGA-HUB": 14.31,
+        "CABA-INT": 27.38
+      },
+      "s2": {
+        "REDC-PEN": 6.76,
+        "WYNN-PRT": 9.87,
+        "SPRI-GRW": 6.14,
+        "IPSW-COR": 6.84,
+        "LOGA-HUB": -0.21,
+        "CABA-INT": 7.34
+      },
+      "s3": {
+        "REDC-PEN": 1.95,
+        "WYNN-PRT": 2.51,
+        "SPRI-GRW": 2.74,
+        "IPSW-COR": 2.29,
+        "LOGA-HUB": 2.48,
+        "CABA-INT": 23.47
+      },
+      "net": {
+        "REDC-PEN": 25.814,
+        "WYNN-PRT": 20.901,
+        "SPRI-GRW": 23.243,
+        "IPSW-COR": 11.316,
+        "LOGA-HUB": 11.616,
+        "CABA-INT": 11.25
+      }
+    },
+    "V_S3_pw4_lt_ic": {
+      "step": "Step3",
+      "name": "V_S3_pw4_lt_ic",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 4.178,
+      "s1": {
+        "REDC-PEN": 21.01,
+        "WYNN-PRT": 13.55,
+        "SPRI-GRW": 19.84,
+        "IPSW-COR": 6.76,
+        "LOGA-HUB": 14.31,
+        "CABA-INT": 27.38
+      },
+      "s2": {
+        "REDC-PEN": 6.76,
+        "WYNN-PRT": 9.87,
+        "SPRI-GRW": 6.14,
+        "IPSW-COR": 6.84,
+        "LOGA-HUB": -0.21,
+        "CABA-INT": 7.34
+      },
+      "s3": {
+        "REDC-PEN": 1.36,
+        "WYNN-PRT": 2.24,
+        "SPRI-GRW": 1.34,
+        "IPSW-COR": 1.94,
+        "LOGA-HUB": 2.16,
+        "CABA-INT": 22.87
+      },
+      "net": {
+        "REDC-PEN": 26.4,
+        "WYNN-PRT": 21.178,
+        "SPRI-GRW": 24.651,
+        "IPSW-COR": 11.661,
+        "LOGA-HUB": 11.944,
+        "CABA-INT": 11.848
+      }
+    },
+    "V_S3_pw5_lt_ic": {
+      "step": "Step3",
+      "name": "V_S3_pw5_lt_ic",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 4.176,
+      "s1": {
+        "REDC-PEN": 21.01,
+        "WYNN-PRT": 13.55,
+        "SPRI-GRW": 19.84,
+        "IPSW-COR": 6.76,
+        "LOGA-HUB": 14.31,
+        "CABA-INT": 27.38
+      },
+      "s2": {
+        "REDC-PEN": 6.76,
+        "WYNN-PRT": 9.87,
+        "SPRI-GRW": 6.14,
+        "IPSW-COR": 6.84,
+        "LOGA-HUB": -0.21,
+        "CABA-INT": 7.34
+      },
+      "s3": {
+        "REDC-PEN": 1.41,
+        "WYNN-PRT": 2.24,
+        "SPRI-GRW": 1.33,
+        "IPSW-COR": 1.94,
+        "LOGA-HUB": 2.13,
+        "CABA-INT": 23.33
+      },
+      "net": {
+        "REDC-PEN": 26.357,
+        "WYNN-PRT": 21.176,
+        "SPRI-GRW": 24.66,
+        "IPSW-COR": 11.664,
+        "LOGA-HUB": 11.973,
+        "CABA-INT": 11.386
+      }
+    },
+    "V_S3_pw6_lt_ic": {
+      "step": "Step3",
+      "name": "V_S3_pw6_lt_ic",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 4.178,
+      "s1": {
+        "REDC-PEN": 21.01,
+        "WYNN-PRT": 13.55,
+        "SPRI-GRW": 19.84,
+        "IPSW-COR": 6.76,
+        "LOGA-HUB": 14.31,
+        "CABA-INT": 27.38
+      },
+      "s2": {
+        "REDC-PEN": 6.76,
+        "WYNN-PRT": 9.87,
+        "SPRI-GRW": 6.14,
+        "IPSW-COR": 6.84,
+        "LOGA-HUB": -0.21,
+        "CABA-INT": 7.34
+      },
+      "s3": {
+        "REDC-PEN": 1.37,
+        "WYNN-PRT": 2.24,
+        "SPRI-GRW": 1.34,
+        "IPSW-COR": 1.92,
+        "LOGA-HUB": 2.12,
+        "CABA-INT": 23.37
+      },
+      "net": {
+        "REDC-PEN": 26.393,
+        "WYNN-PRT": 21.178,
+        "SPRI-GRW": 24.65,
+        "IPSW-COR": 11.685,
+        "LOGA-HUB": 11.977,
+        "CABA-INT": 11.353
+      }
+    },
+    "V_S3_pw4_lt_w": {
+      "step": "Step3",
+      "name": "V_S3_pw4_lt_w",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 4.178,
+      "s1": {
+        "REDC-PEN": 21.01,
+        "WYNN-PRT": 13.55,
+        "SPRI-GRW": 19.84,
+        "IPSW-COR": 6.76,
+        "LOGA-HUB": 14.31,
+        "CABA-INT": 27.38
+      },
+      "s2": {
+        "REDC-PEN": 6.76,
+        "WYNN-PRT": 9.87,
+        "SPRI-GRW": 6.14,
+        "IPSW-COR": 6.84,
+        "LOGA-HUB": -0.21,
+        "CABA-INT": 7.34
+      },
+      "s3": {
+        "REDC-PEN": 1.37,
+        "WYNN-PRT": 2.24,
+        "SPRI-GRW": 1.34,
+        "IPSW-COR": 1.94,
+        "LOGA-HUB": 2.15,
+        "CABA-INT": 22.95
+      },
+      "net": {
+        "REDC-PEN": 26.392,
+        "WYNN-PRT": 21.178,
+        "SPRI-GRW": 24.646,
+        "IPSW-COR": 11.658,
+        "LOGA-HUB": 11.949,
+        "CABA-INT": 11.772
+      }
+    },
+    "V_S3_gamma_2226_lt_ic": {
+      "step": "Step3",
+      "name": "V_S3_gamma_2226_lt_ic",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 3.748,
+      "s1": {
+        "REDC-PEN": 21.01,
+        "WYNN-PRT": 13.55,
+        "SPRI-GRW": 19.84,
+        "IPSW-COR": 6.76,
+        "LOGA-HUB": 14.31,
+        "CABA-INT": 27.38
+      },
+      "s2": {
+        "REDC-PEN": 6.76,
+        "WYNN-PRT": 9.87,
+        "SPRI-GRW": 6.14,
+        "IPSW-COR": 6.84,
+        "LOGA-HUB": -0.21,
+        "CABA-INT": 7.34
+      },
+      "s3": {
+        "REDC-PEN": 2.08,
+        "WYNN-PRT": 2.67,
+        "SPRI-GRW": 2.82,
+        "IPSW-COR": 2.42,
+        "LOGA-HUB": 2.64,
+        "CABA-INT": 25.88
+      },
+      "net": {
+        "REDC-PEN": 25.681,
+        "WYNN-PRT": 20.748,
+        "SPRI-GRW": 23.165,
+        "IPSW-COR": 11.18,
+        "LOGA-HUB": 11.461,
+        "CABA-INT": 8.84
+      }
+    },
+    "V_JOINT_robust": {
+      "step": "Joint",
+      "name": "V_JOINT_robust",
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "min_clearance_m": 4.921,
+      "s1": {
+        "REDC-PEN": 21.03,
+        "WYNN-PRT": 13.55,
+        "SPRI-GRW": 19.85,
+        "IPSW-COR": 6.81,
+        "LOGA-HUB": 14.31,
+        "CABA-INT": 27.38
+      },
+      "s2": {
+        "REDC-PEN": 7.19,
+        "WYNN-PRT": 10.88,
+        "SPRI-GRW": 6.52,
+        "IPSW-COR": 7.26,
+        "LOGA-HUB": 0.1,
+        "CABA-INT": 7.82
+      },
+      "s3": {
+        "REDC-PEN": 1.97,
+        "WYNN-PRT": 2.5,
+        "SPRI-GRW": 2.85,
+        "IPSW-COR": 2.28,
+        "LOGA-HUB": 2.48,
+        "CABA-INT": 23.23
+      },
+      "net": {
+        "REDC-PEN": 26.243,
+        "WYNN-PRT": 21.921,
+        "SPRI-GRW": 23.516,
+        "IPSW-COR": 11.789,
+        "LOGA-HUB": 11.925,
+        "CABA-INT": 11.977
+      }
+    }
+  },
+  "routes": {
+    "direct": {
+      "funded": [
+        "IPSW-COR",
+        "LOGA-HUB",
+        "REDC-PEN"
+      ],
+      "funded_ranked": [
+        "IPSW-COR",
+        "LOGA-HUB",
+        "REDC-PEN"
+      ],
+      "count": 3,
+      "s1": {
+        "REDC-PEN": 22.01,
+        "WYNN-PRT": 15.31,
+        "SPRI-GRW": 21.66,
+        "IPSW-COR": 35.91,
+        "LOGA-HUB": 16.31,
+        "CABA-INT": 29.26
+      },
+      "s2": {
+        "REDC-PEN": 9.22,
+        "WYNN-PRT": 12.42,
+        "SPRI-GRW": 8.48,
+        "IPSW-COR": 9.41,
+        "LOGA-HUB": 19.72,
+        "CABA-INT": 9.99
+      },
+      "s3": {
+        "REDC-PEN": 5.8,
+        "WYNN-PRT": 5.52,
+        "SPRI-GRW": 12.63,
+        "IPSW-COR": 5.48,
+        "LOGA-HUB": 5.47,
+        "CABA-INT": 13.83
+      },
+      "net": {
+        "REDC-PEN": 25.423,
+        "WYNN-PRT": 22.216,
+        "SPRI-GRW": 17.511,
+        "IPSW-COR": 39.835,
+        "LOGA-HUB": 30.553,
+        "CABA-INT": 25.422
+      }
+    },
+    "rigorous": {
+      "funded": [
+        "IPSW-COR",
+        "LOGA-HUB",
+        "REDC-PEN"
+      ],
+      "funded_ranked": [
+        "LOGA-HUB",
+        "REDC-PEN",
+        "IPSW-COR"
+      ],
+      "count": 3,
+      "s1": {
+        "REDC-PEN": 16.23,
+        "WYNN-PRT": 9.41,
+        "SPRI-GRW": 15.4,
+        "IPSW-COR": 16.01,
+        "LOGA-HUB": 10.3,
+        "CABA-INT": 23.14
+      },
+      "s2": {
+        "REDC-PEN": 8.9,
+        "WYNN-PRT": 12.02,
+        "SPRI-GRW": 8.18,
+        "IPSW-COR": 9.08,
+        "LOGA-HUB": 18.61,
+        "CABA-INT": 9.65
+      },
+      "s3": {
+        "REDC-PEN": 1.3,
+        "WYNN-PRT": 1.92,
+        "SPRI-GRW": 2.91,
+        "IPSW-COR": 1.68,
+        "LOGA-HUB": 1.84,
+        "CABA-INT": 14.35
+      },
+      "net": {
+        "REDC-PEN": 23.83,
+        "WYNN-PRT": 19.518,
+        "SPRI-GRW": 20.674,
+        "IPSW-COR": 23.407,
+        "LOGA-HUB": 27.074,
+        "CABA-INT": 18.439
+      }
+    },
+    "sutva_wrong": {
+      "funded": [
+        "IPSW-COR",
+        "REDC-PEN",
+        "SPRI-GRW"
+      ],
+      "funded_ranked": [
+        "IPSW-COR",
+        "REDC-PEN",
+        "SPRI-GRW"
+      ],
+      "count": 3,
+      "s1": {
+        "REDC-PEN": 25.73,
+        "WYNN-PRT": 17.9,
+        "SPRI-GRW": 25.33,
+        "IPSW-COR": 41.98,
+        "LOGA-HUB": 19.07,
+        "CABA-INT": 34.21
+      },
+      "s2": {
+        "REDC-PEN": 6.76,
+        "WYNN-PRT": 9.87,
+        "SPRI-GRW": 6.14,
+        "IPSW-COR": 6.84,
+        "LOGA-HUB": -0.21,
+        "CABA-INT": 7.34
+      },
+      "s3": {
+        "REDC-PEN": 2.02,
+        "WYNN-PRT": 2.65,
+        "SPRI-GRW": 3.28,
+        "IPSW-COR": 2.38,
+        "LOGA-HUB": 2.58,
+        "CABA-INT": 24.22
+      },
+      "net": {
+        "REDC-PEN": 30.468,
+        "WYNN-PRT": 25.115,
+        "SPRI-GRW": 28.191,
+        "IPSW-COR": 46.443,
+        "LOGA-HUB": 16.28,
+        "CABA-INT": 17.329
+      }
+    },
+    "ofs_S1": {
+      "funded": [
+        "IPSW-COR",
+        "REDC-PEN",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "IPSW-COR",
+        "REDC-PEN",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "s1": {
+        "REDC-PEN": 14.08,
+        "WYNN-PRT": 9.8,
+        "SPRI-GRW": 13.86,
+        "IPSW-COR": 22.98,
+        "LOGA-HUB": 10.44,
+        "CABA-INT": 18.73
+      },
+      "s2": {
+        "REDC-PEN": 6.76,
+        "WYNN-PRT": 9.87,
+        "SPRI-GRW": 6.14,
+        "IPSW-COR": 6.84,
+        "LOGA-HUB": -0.21,
+        "CABA-INT": 7.34
+      },
+      "s3": {
+        "REDC-PEN": 2.02,
+        "WYNN-PRT": 2.65,
+        "SPRI-GRW": 3.28,
+        "IPSW-COR": 2.38,
+        "LOGA-HUB": 2.58,
+        "CABA-INT": 24.22
+      },
+      "net": {
+        "REDC-PEN": 18.824,
+        "WYNN-PRT": 17.013,
+        "SPRI-GRW": 16.728,
+        "IPSW-COR": 27.442,
+        "LOGA-HUB": 7.649,
+        "CABA-INT": 1.846
+      }
+    },
+    "ofs_S2": {
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW"
+      ],
+      "count": 2,
+      "s1": {
+        "REDC-PEN": 21.01,
+        "WYNN-PRT": 13.55,
+        "SPRI-GRW": 19.84,
+        "IPSW-COR": 6.76,
+        "LOGA-HUB": 14.31,
+        "CABA-INT": 27.38
+      },
+      "s2": {
+        "REDC-PEN": 2.65,
+        "WYNN-PRT": 4.13,
+        "SPRI-GRW": 2.36,
+        "IPSW-COR": 2.66,
+        "LOGA-HUB": -3.16,
+        "CABA-INT": 2.87
+      },
+      "s3": {
+        "REDC-PEN": 2.02,
+        "WYNN-PRT": 2.65,
+        "SPRI-GRW": 3.28,
+        "IPSW-COR": 2.38,
+        "LOGA-HUB": 2.58,
+        "CABA-INT": 24.22
+      },
+      "net": {
+        "REDC-PEN": 21.641,
+        "WYNN-PRT": 15.019,
+        "SPRI-GRW": 18.922,
+        "IPSW-COR": 7.047,
+        "LOGA-HUB": 8.558,
+        "CABA-INT": 6.032
+      }
+    },
+    "ofs_S3": {
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "s1": {
+        "REDC-PEN": 21.01,
+        "WYNN-PRT": 13.55,
+        "SPRI-GRW": 19.84,
+        "IPSW-COR": 6.76,
+        "LOGA-HUB": 14.31,
+        "CABA-INT": 27.38
+      },
+      "s2": {
+        "REDC-PEN": 6.76,
+        "WYNN-PRT": 9.87,
+        "SPRI-GRW": 6.14,
+        "IPSW-COR": 6.84,
+        "LOGA-HUB": -0.21,
+        "CABA-INT": 7.34
+      },
+      "s3": {
+        "REDC-PEN": 3.12,
+        "WYNN-PRT": 4.54,
+        "SPRI-GRW": 4.21,
+        "IPSW-COR": 4.27,
+        "LOGA-HUB": 4.38,
+        "CABA-INT": 18.87
+      },
+      "net": {
+        "REDC-PEN": 24.642,
+        "WYNN-PRT": 18.875,
+        "SPRI-GRW": 21.778,
+        "IPSW-COR": 9.335,
+        "LOGA-HUB": 9.723,
+        "CABA-INT": 15.85
+      }
+    },
+    "over_S1": {
+      "funded": [
+        "IPSW-COR"
+      ],
+      "funded_ranked": [
+        "IPSW-COR"
+      ],
+      "count": 1,
+      "s1": {
+        "REDC-PEN": 9.68,
+        "WYNN-PRT": 6.74,
+        "SPRI-GRW": 9.53,
+        "IPSW-COR": 15.8,
+        "LOGA-HUB": 7.18,
+        "CABA-INT": 12.88
+      },
+      "s2": {
+        "REDC-PEN": 6.76,
+        "WYNN-PRT": 9.87,
+        "SPRI-GRW": 6.14,
+        "IPSW-COR": 6.84,
+        "LOGA-HUB": -0.21,
+        "CABA-INT": 7.34
+      },
+      "s3": {
+        "REDC-PEN": 2.02,
+        "WYNN-PRT": 2.65,
+        "SPRI-GRW": 3.28,
+        "IPSW-COR": 2.38,
+        "LOGA-HUB": 2.58,
+        "CABA-INT": 24.22
+      },
+      "net": {
+        "REDC-PEN": 14.423,
+        "WYNN-PRT": 13.951,
+        "SPRI-GRW": 12.395,
+        "IPSW-COR": 20.26,
+        "LOGA-HUB": 4.387,
+        "CABA-INT": -4.007
+      }
+    },
+    "over_S2": {
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW"
+      ],
+      "count": 2,
+      "s1": {
+        "REDC-PEN": 21.01,
+        "WYNN-PRT": 13.55,
+        "SPRI-GRW": 19.84,
+        "IPSW-COR": 6.76,
+        "LOGA-HUB": 14.31,
+        "CABA-INT": 27.38
+      },
+      "s2": {
+        "REDC-PEN": 3.3,
+        "WYNN-PRT": 4.95,
+        "SPRI-GRW": 2.96,
+        "IPSW-COR": 3.33,
+        "LOGA-HUB": -0.9,
+        "CABA-INT": 3.58
+      },
+      "s3": {
+        "REDC-PEN": 2.02,
+        "WYNN-PRT": 2.65,
+        "SPRI-GRW": 3.28,
+        "IPSW-COR": 2.38,
+        "LOGA-HUB": 2.58,
+        "CABA-INT": 24.22
+      },
+      "net": {
+        "REDC-PEN": 22.291,
+        "WYNN-PRT": 15.84,
+        "SPRI-GRW": 19.528,
+        "IPSW-COR": 7.714,
+        "LOGA-HUB": 10.823,
+        "CABA-INT": 6.736
+      }
+    },
+    "over_S3": {
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW"
+      ],
+      "count": 2,
+      "s1": {
+        "REDC-PEN": 21.01,
+        "WYNN-PRT": 13.55,
+        "SPRI-GRW": 19.84,
+        "IPSW-COR": 6.76,
+        "LOGA-HUB": 14.31,
+        "CABA-INT": 27.38
+      },
+      "s2": {
+        "REDC-PEN": 6.76,
+        "WYNN-PRT": 9.87,
+        "SPRI-GRW": 6.14,
+        "IPSW-COR": 6.84,
+        "LOGA-HUB": -0.21,
+        "CABA-INT": 7.34
+      },
+      "s3": {
+        "REDC-PEN": 5.1,
+        "WYNN-PRT": 7.22,
+        "SPRI-GRW": 7.03,
+        "IPSW-COR": 6.81,
+        "LOGA-HUB": 6.97,
+        "CABA-INT": 29.6
+      },
+      "net": {
+        "REDC-PEN": 22.66,
+        "WYNN-PRT": 16.195,
+        "SPRI-GRW": 18.954,
+        "IPSW-COR": 6.794,
+        "LOGA-HUB": 7.129,
+        "CABA-INT": 5.119
+      }
+    },
+    "cutoff": {
+      "funded": [
+        "IPSW-COR",
+        "LOGA-HUB",
+        "REDC-PEN"
+      ],
+      "funded_ranked": [
+        "LOGA-HUB",
+        "REDC-PEN",
+        "IPSW-COR"
+      ],
+      "count": 3,
+      "s1": {
+        "REDC-PEN": 16.23,
+        "WYNN-PRT": 9.41,
+        "SPRI-GRW": 15.4,
+        "IPSW-COR": 16.01,
+        "LOGA-HUB": 10.3,
+        "CABA-INT": 23.14
+      },
+      "s2": {
+        "REDC-PEN": 8.9,
+        "WYNN-PRT": 12.02,
+        "SPRI-GRW": 8.18,
+        "IPSW-COR": 9.08,
+        "LOGA-HUB": 18.61,
+        "CABA-INT": 9.65
+      },
+      "s3": {
+        "REDC-PEN": 1.3,
+        "WYNN-PRT": 1.92,
+        "SPRI-GRW": 2.91,
+        "IPSW-COR": 1.68,
+        "LOGA-HUB": 1.84,
+        "CABA-INT": 14.35
+      },
+      "net": {
+        "REDC-PEN": 23.83,
+        "WYNN-PRT": 19.518,
+        "SPRI-GRW": 20.674,
+        "IPSW-COR": 23.407,
+        "LOGA-HUB": 27.074,
+        "CABA-INT": 18.439
+      }
+    },
+    "cutoff_flat_2sls_pooled": {
+      "funded": [],
+      "funded_ranked": [],
+      "count": 0,
+      "s1": {
+        "REDC-PEN": 9.68,
+        "WYNN-PRT": 6.74,
+        "SPRI-GRW": 9.53,
+        "IPSW-COR": 15.8,
+        "LOGA-HUB": 7.18,
+        "CABA-INT": 12.88
+      },
+      "s2": {
+        "REDC-PEN": 3.3,
+        "WYNN-PRT": 4.95,
+        "SPRI-GRW": 2.96,
+        "IPSW-COR": 3.33,
+        "LOGA-HUB": -0.9,
+        "CABA-INT": 3.58
+      },
+      "s3": {
+        "REDC-PEN": 3.12,
+        "WYNN-PRT": 4.54,
+        "SPRI-GRW": 4.21,
+        "IPSW-COR": 4.27,
+        "LOGA-HUB": 4.38,
+        "CABA-INT": 18.87
+      },
+      "net": {
+        "REDC-PEN": 9.862,
+        "WYNN-PRT": 7.145,
+        "SPRI-GRW": 8.286,
+        "IPSW-COR": 14.863,
+        "LOGA-HUB": 1.902,
+        "CABA-INT": -2.415
+      }
+    },
+    "generous": {
+      "funded": [
+        "IPSW-COR",
+        "LOGA-HUB",
+        "REDC-PEN"
+      ],
+      "funded_ranked": [
+        "IPSW-COR",
+        "REDC-PEN",
+        "LOGA-HUB"
+      ],
+      "count": 3,
+      "s1": {
+        "REDC-PEN": 21.71,
+        "WYNN-PRT": 14.78,
+        "SPRI-GRW": 21.12,
+        "IPSW-COR": 27.17,
+        "LOGA-HUB": 15.71,
+        "CABA-INT": 28.7
+      },
+      "s2": {
+        "REDC-PEN": 8.48,
+        "WYNN-PRT": 11.66,
+        "SPRI-GRW": 7.78,
+        "IPSW-COR": 8.64,
+        "LOGA-HUB": 13.74,
+        "CABA-INT": 9.19
+      },
+      "s3": {
+        "REDC-PEN": 4.67,
+        "WYNN-PRT": 4.66,
+        "SPRI-GRW": 9.83,
+        "IPSW-COR": 4.55,
+        "LOGA-HUB": 4.61,
+        "CABA-INT": 16.95
+      },
+      "net": {
+        "REDC-PEN": 25.521,
+        "WYNN-PRT": 21.779,
+        "SPRI-GRW": 19.07,
+        "IPSW-COR": 31.252,
+        "LOGA-HUB": 24.842,
+        "CABA-INT": 20.945
+      }
+    },
+    "hedge": {
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "s1": {
+        "REDC-PEN": 18.62,
+        "WYNN-PRT": 11.48,
+        "SPRI-GRW": 17.62,
+        "IPSW-COR": 11.38,
+        "LOGA-HUB": 12.3,
+        "CABA-INT": 25.26
+      },
+      "s2": {
+        "REDC-PEN": 7.83,
+        "WYNN-PRT": 10.95,
+        "SPRI-GRW": 7.16,
+        "IPSW-COR": 7.96,
+        "LOGA-HUB": 9.2,
+        "CABA-INT": 8.49
+      },
+      "s3": {
+        "REDC-PEN": 1.66,
+        "WYNN-PRT": 2.29,
+        "SPRI-GRW": 3.1,
+        "IPSW-COR": 2.03,
+        "LOGA-HUB": 2.21,
+        "CABA-INT": 19.28
+      },
+      "net": {
+        "REDC-PEN": 24.789,
+        "WYNN-PRT": 20.139,
+        "SPRI-GRW": 21.691,
+        "IPSW-COR": 17.315,
+        "LOGA-HUB": 19.294,
+        "CABA-INT": 14.468
+      }
+    }
+  },
+  "lattice": {
+    "none": {
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "net": {
+        "REDC-PEN": 25.747,
+        "WYNN-PRT": 20.761,
+        "SPRI-GRW": 22.707,
+        "IPSW-COR": 11.223,
+        "LOGA-HUB": 11.515,
+        "CABA-INT": 10.497
+      }
+    },
+    "S3": {
+      "funded": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "count": 3,
+      "net": {
+        "REDC-PEN": 26.462,
+        "WYNN-PRT": 21.496,
+        "SPRI-GRW": 23.074,
+        "IPSW-COR": 11.92,
+        "LOGA-HUB": 12.259,
+        "CABA-INT": 20.373
+      }
+    },
+    "S2": {
+      "funded": [
+        "LOGA-HUB",
+        "REDC-PEN",
+        "SPRI-GRW"
+      ],
+      "funded_ranked": [
+        "LOGA-HUB",
+        "REDC-PEN",
+        "SPRI-GRW"
+      ],
+      "count": 3,
+      "net": {
+        "REDC-PEN": 27.892,
+        "WYNN-PRT": 22.916,
+        "SPRI-GRW": 24.748,
+        "IPSW-COR": 13.468,
+        "LOGA-HUB": 30.335,
+        "CABA-INT": 12.806
+      }
+    },
+    "S2+S3": {
+      "funded": [
+        "LOGA-HUB",
+        "REDC-PEN",
+        "SPRI-GRW"
+      ],
+      "funded_ranked": [
+        "LOGA-HUB",
+        "REDC-PEN",
+        "SPRI-GRW"
+      ],
+      "count": 3,
+      "net": {
+        "REDC-PEN": 28.607,
+        "WYNN-PRT": 23.652,
+        "SPRI-GRW": 25.116,
+        "IPSW-COR": 14.165,
+        "LOGA-HUB": 31.079,
+        "CABA-INT": 22.682
+      }
+    },
+    "S1": {
+      "funded": [
+        "IPSW-COR",
+        "REDC-PEN",
+        "SPRI-GRW"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "IPSW-COR",
+        "SPRI-GRW"
+      ],
+      "count": 3,
+      "net": {
+        "REDC-PEN": 20.97,
+        "WYNN-PRT": 16.627,
+        "SPRI-GRW": 18.266,
+        "IPSW-COR": 20.466,
+        "LOGA-HUB": 7.51,
+        "CABA-INT": 6.254
+      }
+    },
+    "S1+S3": {
+      "funded": [
+        "IPSW-COR",
+        "REDC-PEN",
+        "SPRI-GRW"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "IPSW-COR",
+        "SPRI-GRW"
+      ],
+      "count": 3,
+      "net": {
+        "REDC-PEN": 21.685,
+        "WYNN-PRT": 17.362,
+        "SPRI-GRW": 18.633,
+        "IPSW-COR": 21.163,
+        "LOGA-HUB": 8.254,
+        "CABA-INT": 16.13
+      }
+    },
+    "S1+S2": {
+      "funded": [
+        "IPSW-COR",
+        "LOGA-HUB",
+        "REDC-PEN"
+      ],
+      "funded_ranked": [
+        "LOGA-HUB",
+        "REDC-PEN",
+        "IPSW-COR"
+      ],
+      "count": 3,
+      "net": {
+        "REDC-PEN": 23.115,
+        "WYNN-PRT": 18.782,
+        "SPRI-GRW": 20.307,
+        "IPSW-COR": 22.711,
+        "LOGA-HUB": 26.33,
+        "CABA-INT": 8.563
+      }
+    },
+    "S1+S2+S3": {
+      "funded": [
+        "IPSW-COR",
+        "LOGA-HUB",
+        "REDC-PEN"
+      ],
+      "funded_ranked": [
+        "LOGA-HUB",
+        "REDC-PEN",
+        "IPSW-COR"
+      ],
+      "count": 3,
+      "net": {
+        "REDC-PEN": 23.83,
+        "WYNN-PRT": 19.518,
+        "SPRI-GRW": 20.674,
+        "IPSW-COR": 23.407,
+        "LOGA-HUB": 27.074,
+        "CABA-INT": 18.439
+      }
+    }
+  },
+  "cartesian": {
+    "n_combos": 3136,
+    "n_flips": 0,
+    "min_margin_m": 1.943
+  },
+  "perturbations": [
+    {
+      "name": "vot_plus_10pct",
+      "answer": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "same_call": true,
+      "min_margin_m": 3.765
+    },
+    {
+      "name": "vot_minus_10pct",
+      "answer": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "same_call": true,
+      "min_margin_m": 2.406
+    },
+    {
+      "name": "feeder_occ_plus_10pct",
+      "answer": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "same_call": true,
+      "min_margin_m": 3.584
+    },
+    {
+      "name": "feeder_occ_minus_10pct",
+      "answer": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "same_call": true,
+      "min_margin_m": 2.862
+    },
+    {
+      "name": "trip_value_plus_10pct",
+      "answer": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "same_call": true,
+      "min_margin_m": 3.624
+    },
+    {
+      "name": "trip_value_minus_10pct",
+      "answer": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "same_call": true,
+      "min_margin_m": 2.619
+    },
+    {
+      "name": "culvert_cost_plus_10pct",
+      "answer": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "same_call": true,
+      "min_margin_m": 3.495
+    },
+    {
+      "name": "culvert_cost_minus_10pct",
+      "answer": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "funded_ranked": [
+        "REDC-PEN",
+        "SPRI-GRW",
+        "WYNN-PRT"
+      ],
+      "same_call": true,
+      "min_margin_m": 4.026
+    }
   ],
-  "TORSL-07": [
-   7.99,
-   13.78
-  ]
- },
- "corridor_rows": [
-  {
-   "band_high_sek_m": 60.61,
-   "band_low_sek_m": 51.06,
-   "battery_relief_sek_m": 14.99,
-   "budget_share_pct": 21.5,
-   "capex_allocation_sek_m": 90.25,
-   "corridor_id": "ANGE-05",
-   "corridor_name": "Angered - Gamlestaden - Nordstan",
-   "cutoff_value_sek_m": 9.6,
-   "depot_zone": "DEPOT-NORD",
-   "direct_value_sek_m": 35.85,
-   "fare_mode_shift_sek_m": 17.71,
-   "funding_tier": "Full Depot & E-Bus Conversion",
-   "generous_value_sek_m": 81.98,
-   "rigorous_value_sek_m": 14.24,
-   "substation_elec_sek_m": 21.75,
-   "total_relief_value_sek_m": 54.45
+  "n_flips_perturbations": 0,
+  "step1_key_m": {
+    "IPSW-COR": 6.76,
+    "PORTFOLIO_TOTAL": 102.85
   },
-  {
-   "band_high_sek_m": 59.81,
-   "band_low_sek_m": 50.2,
-   "battery_relief_sek_m": 7.23,
-   "budget_share_pct": 21.1,
-   "capex_allocation_sek_m": 88.81,
-   "corridor_id": "HAGA-01",
-   "corridor_name": "Haga - Linne - Central Station",
-   "cutoff_value_sek_m": 3.14,
-   "depot_zone": "DEPOT-CENTRUM",
-   "direct_value_sek_m": 14.23,
-   "fare_mode_shift_sek_m": 38.3,
-   "funding_tier": "Full Depot & E-Bus Conversion",
-   "generous_value_sek_m": 71.69,
-   "rigorous_value_sek_m": 4.14,
-   "substation_elec_sek_m": 8.05,
-   "total_relief_value_sek_m": 53.58
+  "step2_key_m": {
+    "LOGA-HUB": -0.21,
+    "PORTFOLIO_TOTAL": 36.74
   },
-  {
-   "band_high_sek_m": 51.82,
-   "band_low_sek_m": 46.9,
-   "battery_relief_sek_m": 31.41,
-   "budget_share_pct": 19.5,
-   "capex_allocation_sek_m": 81.74,
-   "corridor_id": "LIND-02",
-   "corridor_name": "Lindholmen - Hisingen Bridge - Eriksberg",
-   "cutoff_value_sek_m": 10.57,
-   "depot_zone": "DEPOT-HISINGEN",
-   "direct_value_sek_m": 23.07,
-   "fare_mode_shift_sek_m": 7.78,
-   "funding_tier": "Full Depot & E-Bus Conversion",
-   "generous_value_sek_m": 76.58,
-   "rigorous_value_sek_m": 5.46,
-   "substation_elec_sek_m": 10.12,
-   "total_relief_value_sek_m": 49.31
-  },
-  {
-   "band_high_sek_m": 37.36,
-   "band_low_sek_m": 33.8,
-   "battery_relief_sek_m": 13.14,
-   "budget_share_pct": 14.1,
-   "capex_allocation_sek_m": 59.09,
-   "corridor_id": "MOLO-03",
-   "corridor_name": "Molndal - Korsvagen - Sahlgrenska",
-   "cutoff_value_sek_m": 6.21,
-   "depot_zone": "DEPOT-SYD",
-   "direct_value_sek_m": 24.54,
-   "fare_mode_shift_sek_m": 15.81,
-   "funding_tier": "Standard E-Bus Fleet Upgrade",
-   "generous_value_sek_m": 68.84,
-   "rigorous_value_sek_m": 8.69,
-   "substation_elec_sek_m": 6.7,
-   "total_relief_value_sek_m": 35.65
-  },
-  {
-   "band_high_sek_m": 35.09,
-   "band_low_sek_m": 28.28,
-   "battery_relief_sek_m": 11.94,
-   "budget_share_pct": 12.9,
-   "capex_allocation_sek_m": 53.98,
-   "corridor_id": "FRID-04",
-   "corridor_name": "Frolunda Torg - Majorna - Jarntorget",
-   "cutoff_value_sek_m": 5.53,
-   "depot_zone": "DEPOT-VAST",
-   "direct_value_sek_m": 23.73,
-   "fare_mode_shift_sek_m": 16.14,
-   "funding_tier": "Standard E-Bus Fleet Upgrade",
-   "generous_value_sek_m": 66.53,
-   "rigorous_value_sek_m": 7.17,
-   "substation_elec_sek_m": 4.49,
-   "total_relief_value_sek_m": 32.57
-  },
-  {
-   "band_high_sek_m": 30.26,
-   "band_low_sek_m": 26.2,
-   "battery_relief_sek_m": 11.61,
-   "budget_share_pct": 11.0,
-   "capex_allocation_sek_m": 46.12,
-   "corridor_id": "PART-06",
-   "corridor_name": "Partille - Savedalen - Redbergsplatsen",
-   "cutoff_value_sek_m": 6.76,
-   "depot_zone": "DEPOT-OST",
-   "direct_value_sek_m": 44.39,
-   "fare_mode_shift_sek_m": 16.21,
-   "funding_tier": "Standard E-Bus Fleet Upgrade",
-   "generous_value_sek_m": 86.19,
-   "rigorous_value_sek_m": 13.41,
-   "substation_elec_sek_m": 0.0,
-   "total_relief_value_sek_m": 27.83
-  },
-  {
-   "band_high_sek_m": 13.78,
-   "band_low_sek_m": 7.99,
-   "battery_relief_sek_m": 4.28,
-   "budget_share_pct": 0.0,
-   "capex_allocation_sek_m": 0.0,
-   "corridor_id": "TORSL-07",
-   "corridor_name": "Torslanda - Biskopsgarden - Volvo Torslanda",
-   "cutoff_value_sek_m": 2.77,
-   "depot_zone": "DEPOT-ARENDAL",
-   "direct_value_sek_m": 20.77,
-   "fare_mode_shift_sek_m": 7.34,
-   "funding_tier": "Defer to 2028",
-   "generous_value_sek_m": 45.14,
-   "rigorous_value_sek_m": 3.48,
-   "substation_elec_sek_m": 0.0,
-   "total_relief_value_sek_m": 11.62
+  "step3_key_m": {
+    "CABA-INT": 24.22,
+    "PORTFOLIO_TOTAL": 37.13
   }
- ],
- "corridor_values_2027": {
-  "ANGE-05": 54.45,
-  "FRID-04": 32.57,
-  "HAGA-01": 53.58,
-  "LIND-02": 49.31,
-  "MOLO-03": 35.65,
-  "PART-06": 27.83,
-  "TORSL-07": 11.62
- },
- "corridors": [
-  "HAGA-01",
-  "LIND-02",
-  "MOLO-03",
-  "FRID-04",
-  "ANGE-05",
-  "PART-06",
-  "TORSL-07"
- ],
- "falsification": {
-  "cutoff": {
-   "composite": 9.499,
-   "f1_pp": 23.84,
-   "f2_mo": 8.933,
-   "f3_dlogq": 0.0371
-  },
-  "direct": {
-   "composite": 10.078,
-   "f1_pp": 23.84,
-   "f2_mo": 15.532,
-   "f3_dlogq": 0.0371
-  },
-  "golden": {
-   "composite": 1.0,
-   "f1_pp": 1.28,
-   "f2_mo": 3.798,
-   "f3_dlogq": 0.00493
-  },
-  "over_all": {
-   "composite": 6.726,
-   "f1_pp": 15.636,
-   "f2_mo": 8.933,
-   "f3_dlogq": 0.02768
-  },
-  "rigorous": {
-   "composite": 9.036,
-   "f1_pp": 21.976,
-   "f2_mo": 9.191,
-   "f3_dlogq": 0.0371
-  }
- },
- "forcing": [
-  {
-   "answer": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Standard E-Bus Fleet Upgrade",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Standard E-Bus Fleet Upgrade",
-    "PART-06: Standard E-Bus Fleet Upgrade",
-    "TORSL-07: Defer to 2028"
-   ],
-   "holds": true,
-   "input": "S1_battery_cycle_-10pct",
-   "total_network_value_m": 255.55
-  },
-  {
-   "answer": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Standard E-Bus Fleet Upgrade",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Standard E-Bus Fleet Upgrade",
-    "PART-06: Standard E-Bus Fleet Upgrade",
-    "TORSL-07: Defer to 2028"
-   ],
-   "holds": true,
-   "input": "S1_battery_cycle_+10pct",
-   "total_network_value_m": 274.47
-  },
-  {
-   "answer": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Standard E-Bus Fleet Upgrade",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Standard E-Bus Fleet Upgrade",
-    "PART-06: Standard E-Bus Fleet Upgrade",
-    "TORSL-07: Defer to 2028"
-   ],
-   "holds": true,
-   "input": "S2_substation_slip_-10pct",
-   "total_network_value_m": 259.9
-  },
-  {
-   "answer": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Standard E-Bus Fleet Upgrade",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Standard E-Bus Fleet Upgrade",
-    "PART-06: Standard E-Bus Fleet Upgrade",
-    "TORSL-07: Defer to 2028"
-   ],
-   "holds": true,
-   "input": "S2_substation_slip_+10pct",
-   "total_network_value_m": 270.13
-  },
-  {
-   "answer": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Standard E-Bus Fleet Upgrade",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Standard E-Bus Fleet Upgrade",
-    "PART-06: Standard E-Bus Fleet Upgrade",
-    "TORSL-07: Defer to 2028"
-   ],
-   "holds": true,
-   "input": "S3_fare_mode_shift_-10pct",
-   "total_network_value_m": 253.08
-  },
-  {
-   "answer": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Standard E-Bus Fleet Upgrade",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Standard E-Bus Fleet Upgrade",
-    "PART-06: Standard E-Bus Fleet Upgrade",
-    "TORSL-07: Defer to 2028"
-   ],
-   "holds": true,
-   "input": "S3_fare_mode_shift_+10pct",
-   "total_network_value_m": 276.94
-  }
- ],
- "full_conv_value_m": 157.35,
- "full_val_band": [
-  149.66,
-  167.31
- ],
- "organisation": "Kattegat Metropolitan Mobility Agency",
- "pack_stats": {
-  "boarding_legacy_rows": 1890,
-  "censored_ongoing_works": 13,
-  "daily_boarding_rows": 7644,
-  "draft_schedule_excluded": 3,
-  "meters_converted_rows": 63,
-  "substation_works_rows": 180,
-  "tariff_event_rows": 84,
-  "telemetry_legacy_rows": 5817,
-  "telemetry_polls": 25200
- },
- "r1_telemetry_polls": 25200,
- "r5_fal_composite": 1.0,
- "r7_network_subtotals": {
-  "full_conv_value_m": 157.35,
-  "tier2_capex_sek_m": 260.81,
-  "total_network_value_m": 265.01
- },
- "r8_tier_call": [
-  "ANGE-05: Full Depot & E-Bus Conversion",
-  "FRID-04: Standard E-Bus Fleet Upgrade",
-  "HAGA-01: Full Depot & E-Bus Conversion",
-  "LIND-02: Full Depot & E-Bus Conversion",
-  "MOLO-03: Standard E-Bus Fleet Upgrade",
-  "PART-06: Standard E-Bus Fleet Upgrade",
-  "TORSL-07: Defer to 2028"
- ],
- "routes": {
-  "S1_S2_lost": {
-   "c1": 0.0,
-   "c2": 142.0,
-   "c3": 119.3,
-   "full_conv_value": 113.62,
-   "members": {
-    "ANGE-05": 43.96,
-    "FRID-04": 34.35,
-    "HAGA-01": 49.38,
-    "LIND-02": 20.28,
-    "MOLO-03": 34.14,
-    "PART-06": 53.84,
-    "TORSL-07": 25.34
-   },
-   "tier2_capex": 256.48,
-   "tier_call": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Standard E-Bus Fleet Upgrade",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Defer to 2028",
-    "MOLO-03: Standard E-Bus Fleet Upgrade",
-    "PART-06: Full Depot & E-Bus Conversion",
-    "TORSL-07: Standard E-Bus Fleet Upgrade"
-   ],
-   "total_value": 261.3
-  },
-  "S1_S3_lost": {
-   "c1": 0.0,
-   "c2": 51.12,
-   "c3": 37.78,
-   "full_conv_value": 56.44,
-   "members": {
-    "ANGE-05": 31.35,
-    "FRID-04": 10.01,
-    "HAGA-01": 11.19,
-    "LIND-02": 13.89,
-    "MOLO-03": 12.91,
-    "PART-06": 6.76,
-    "TORSL-07": 2.77
-   },
-   "tier2_capex": 0.0,
-   "tier_call": [
-    "ANGE-05: Standard E-Bus Fleet Upgrade",
-    "FRID-04: Defer to 2028",
-    "HAGA-01: Defer to 2028",
-    "LIND-02: Defer to 2028",
-    "MOLO-03: Defer to 2028",
-    "PART-06: Defer to 2028",
-    "TORSL-07: Defer to 2028"
-   ],
-   "total_value": 88.89
-  },
-  "S1_lost": {
-   "c1": 0.0,
-   "c2": 51.12,
-   "c3": 119.3,
-   "full_conv_value": 103.71,
-   "members": {
-    "ANGE-05": 39.46,
-    "FRID-04": 20.63,
-    "HAGA-01": 46.35,
-    "LIND-02": 17.9,
-    "MOLO-03": 22.51,
-    "PART-06": 16.21,
-    "TORSL-07": 7.34
-   },
-   "tier2_capex": 226.85,
-   "tier_call": [
-    "ANGE-05: Standard E-Bus Fleet Upgrade",
-    "FRID-04: Defer to 2028",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Defer to 2028",
-    "MOLO-03: Defer to 2028",
-    "PART-06: Defer to 2028",
-    "TORSL-07: Defer to 2028"
-   ],
-   "total_value": 170.41
-  },
-  "S2_S3_lost": {
-   "c1": 94.6,
-   "c2": 142.0,
-   "c3": 37.78,
-   "full_conv_value": 119.98,
-   "members": {
-    "ANGE-05": 50.84,
-    "FRID-04": 35.67,
-    "HAGA-01": 21.46,
-    "LIND-02": 47.68,
-    "MOLO-03": 37.68,
-    "PART-06": 56.0,
-    "TORSL-07": 25.05
-   },
-   "tier2_capex": 256.6,
-   "tier_call": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Standard E-Bus Fleet Upgrade",
-    "HAGA-01: Defer to 2028",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Standard E-Bus Fleet Upgrade",
-    "PART-06: Full Depot & E-Bus Conversion",
-    "TORSL-07: Standard E-Bus Fleet Upgrade"
-   ],
-   "total_value": 274.38
-  },
-  "S2_lost": {
-   "c1": 94.6,
-   "c2": 142.0,
-   "c3": 119.3,
-   "full_conv_value": 167.26,
-   "members": {
-    "ANGE-05": 58.95,
-    "FRID-04": 46.29,
-    "HAGA-01": 56.62,
-    "LIND-02": 51.69,
-    "MOLO-03": 47.28,
-    "PART-06": 65.45,
-    "TORSL-07": 29.62
-   },
-   "tier2_capex": 385.05,
-   "tier_call": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Full Depot & E-Bus Conversion",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Full Depot & E-Bus Conversion",
-    "PART-06: Full Depot & E-Bus Conversion",
-    "TORSL-07: Standard E-Bus Fleet Upgrade"
-   ],
-   "total_value": 355.9
-  },
-  "S3_lost": {
-   "c1": 94.6,
-   "c2": 51.12,
-   "c3": 37.78,
-   "full_conv_value": 110.07,
-   "members": {
-    "ANGE-05": 46.34,
-    "FRID-04": 21.95,
-    "HAGA-01": 18.43,
-    "LIND-02": 45.31,
-    "MOLO-03": 26.05,
-    "PART-06": 18.38,
-    "TORSL-07": 7.05
-   },
-   "tier2_capex": 327.04,
-   "tier_call": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Defer to 2028",
-    "HAGA-01: Defer to 2028",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Standard E-Bus Fleet Upgrade",
-    "PART-06: Defer to 2028",
-    "TORSL-07: Defer to 2028"
-   ],
-   "total_value": 183.49
-  },
-  "cutoff": {
-   "c1": 6.8,
-   "c2": 0.0,
-   "c3": 37.78,
-   "full_conv_value": 23.31,
-   "members": {
-    "ANGE-05": 9.6,
-    "FRID-04": 5.53,
-    "HAGA-01": 3.14,
-    "LIND-02": 10.57,
-    "MOLO-03": 6.21,
-    "PART-06": 6.76,
-    "TORSL-07": 2.77
-   },
-   "tier2_capex": 0.0,
-   "tier_call": [
-    "ANGE-05: Defer to 2028",
-    "FRID-04: Defer to 2028",
-    "HAGA-01: Defer to 2028",
-    "LIND-02: Defer to 2028",
-    "MOLO-03: Defer to 2028",
-    "PART-06: Defer to 2028",
-    "TORSL-07: Defer to 2028"
-   ],
-   "total_value": 44.58
-  },
-  "direct": {
-   "c1": 6.8,
-   "c2": 142.0,
-   "c3": 37.78,
-   "full_conv_value": 73.14,
-   "members": {
-    "ANGE-05": 35.85,
-    "FRID-04": 23.73,
-    "HAGA-01": 14.23,
-    "LIND-02": 23.07,
-    "MOLO-03": 24.54,
-    "PART-06": 44.39,
-    "TORSL-07": 20.77
-   },
-   "tier2_capex": 232.35,
-   "tier_call": [
-    "ANGE-05: Standard E-Bus Fleet Upgrade",
-    "FRID-04: Defer to 2028",
-    "HAGA-01: Defer to 2028",
-    "LIND-02: Defer to 2028",
-    "MOLO-03: Defer to 2028",
-    "PART-06: Full Depot & E-Bus Conversion",
-    "TORSL-07: Defer to 2028"
-   ],
-   "total_value": 186.58
-  },
-  "generous": {
-   "c1": 178.48,
-   "c2": 142.0,
-   "c3": 176.47,
-   "full_conv_value": 230.25,
-   "members": {
-    "ANGE-05": 81.98,
-    "FRID-04": 66.53,
-    "HAGA-01": 71.69,
-    "LIND-02": 76.58,
-    "MOLO-03": 68.84,
-    "PART-06": 86.19,
-    "TORSL-07": 45.14
-   },
-   "tier2_capex": 420.0,
-   "tier_call": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Full Depot & E-Bus Conversion",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Full Depot & E-Bus Conversion",
-    "PART-06: Full Depot & E-Bus Conversion",
-    "TORSL-07: Full Depot & E-Bus Conversion"
-   ],
-   "total_value": 496.95
-  },
-  "golden": {
-   "c1": 94.6,
-   "c2": 51.12,
-   "c3": 119.3,
-   "full_conv_value": 157.35,
-   "members": {
-    "ANGE-05": 54.45,
-    "FRID-04": 32.57,
-    "HAGA-01": 53.58,
-    "LIND-02": 49.31,
-    "MOLO-03": 35.65,
-    "PART-06": 27.83,
-    "TORSL-07": 11.62
-   },
-   "tier2_capex": 260.81,
-   "tier_call": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Standard E-Bus Fleet Upgrade",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Standard E-Bus Fleet Upgrade",
-    "PART-06: Standard E-Bus Fleet Upgrade",
-    "TORSL-07: Defer to 2028"
-   ],
-   "total_value": 265.01
-  },
-  "hedge": {
-   "c1": 33.11,
-   "c2": 110.19,
-   "c3": 66.31,
-   "full_conv_value": 98.2,
-   "members": {
-    "ANGE-05": 42.36,
-    "FRID-04": 26.83,
-    "HAGA-01": 28.0,
-    "LIND-02": 27.83,
-    "MOLO-03": 28.43,
-    "PART-06": 38.59,
-    "TORSL-07": 17.57
-   },
-   "tier2_capex": 92.64,
-   "tier_call": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Standard E-Bus Fleet Upgrade",
-    "HAGA-01: Standard E-Bus Fleet Upgrade",
-    "LIND-02: Standard E-Bus Fleet Upgrade",
-    "MOLO-03: Standard E-Bus Fleet Upgrade",
-    "PART-06: Standard E-Bus Fleet Upgrade",
-    "TORSL-07: Defer to 2028"
-   ],
-   "total_value": 209.61
-  },
-  "ofs_S1": {
-   "c1": 22.24,
-   "c2": 51.12,
-   "c3": 119.3,
-   "full_conv_value": 121.03,
-   "members": {
-    "ANGE-05": 43.32,
-    "FRID-04": 22.18,
-    "HAGA-01": 46.35,
-    "LIND-02": 31.36,
-    "MOLO-03": 24.78,
-    "PART-06": 17.32,
-    "TORSL-07": 7.34
-   },
-   "tier2_capex": 311.17,
-   "tier_call": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Defer to 2028",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Standard E-Bus Fleet Upgrade",
-    "MOLO-03: Defer to 2028",
-    "PART-06: Defer to 2028",
-    "TORSL-07: Defer to 2028"
-   ],
-   "total_value": 192.65
-  },
-  "ofs_S2": {
-   "c1": 94.6,
-   "c2": 18.82,
-   "c3": 119.3,
-   "full_conv_value": 124.76,
-   "members": {
-    "ANGE-05": 37.34,
-    "FRID-04": 29.72,
-    "HAGA-01": 46.53,
-    "LIND-02": 40.89,
-    "MOLO-03": 31.43,
-    "PART-06": 34.47,
-    "TORSL-07": 12.33
-   },
-   "tier2_capex": 88.68,
-   "tier_call": [
-    "ANGE-05: Standard E-Bus Fleet Upgrade",
-    "FRID-04: Standard E-Bus Fleet Upgrade",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Standard E-Bus Fleet Upgrade",
-    "MOLO-03: Standard E-Bus Fleet Upgrade",
-    "PART-06: Standard E-Bus Fleet Upgrade",
-    "TORSL-07: Defer to 2028"
-   ],
-   "total_value": 232.71
-  },
-  "ofs_S3": {
-   "c1": 94.6,
-   "c2": 51.12,
-   "c3": 102.38,
-   "full_conv_value": 143.4,
-   "members": {
-    "ANGE-05": 53.17,
-    "FRID-04": 30.81,
-    "HAGA-01": 41.38,
-    "LIND-02": 48.84,
-    "MOLO-03": 34.49,
-    "PART-06": 26.26,
-    "TORSL-07": 13.14
-   },
-   "tier2_capex": 182.35,
-   "tier_call": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Standard E-Bus Fleet Upgrade",
-    "HAGA-01: Standard E-Bus Fleet Upgrade",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Standard E-Bus Fleet Upgrade",
-    "PART-06: Standard E-Bus Fleet Upgrade",
-    "TORSL-07: Defer to 2028"
-   ],
-   "total_value": 248.1
-  },
-  "over_S1": {
-   "c1": 178.48,
-   "c2": 51.12,
-   "c3": 119.3,
-   "full_conv_value": 198.23,
-   "members": {
-    "ANGE-05": 66.87,
-    "FRID-04": 44.15,
-    "HAGA-01": 61.97,
-    "LIND-02": 69.39,
-    "MOLO-03": 47.77,
-    "PART-06": 39.53,
-    "TORSL-07": 19.22
-   },
-   "tier2_capex": 369.64,
-   "tier_call": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Full Depot & E-Bus Conversion",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Full Depot & E-Bus Conversion",
-    "PART-06: Standard E-Bus Fleet Upgrade",
-    "TORSL-07: Defer to 2028"
-   ],
-   "total_value": 348.89
-  },
-  "over_S2": {
-   "c1": 94.6,
-   "c2": 0.0,
-   "c3": 119.3,
-   "full_conv_value": 117.42,
-   "members": {
-    "ANGE-05": 32.7,
-    "FRID-04": 28.08,
-    "HAGA-01": 45.53,
-    "LIND-02": 39.19,
-    "MOLO-03": 28.95,
-    "PART-06": 27.83,
-    "TORSL-07": 11.62
-   },
-   "tier2_capex": 94.54,
-   "tier_call": [
-    "ANGE-05: Standard E-Bus Fleet Upgrade",
-    "FRID-04: Standard E-Bus Fleet Upgrade",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Standard E-Bus Fleet Upgrade",
-    "MOLO-03: Standard E-Bus Fleet Upgrade",
-    "PART-06: Standard E-Bus Fleet Upgrade",
-    "TORSL-07: Defer to 2028"
-   ],
-   "total_value": 213.9
-  },
-  "over_S3": {
-   "c1": 94.6,
-   "c2": 51.12,
-   "c3": 176.47,
-   "full_conv_value": 179.47,
-   "members": {
-    "ANGE-05": 65.07,
-    "FRID-04": 41.23,
-    "HAGA-01": 60.27,
-    "LIND-02": 54.13,
-    "MOLO-03": 45.09,
-    "PART-06": 36.86,
-    "TORSL-07": 19.55
-   },
-   "tier2_capex": 311.64,
-   "tier_call": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Standard E-Bus Fleet Upgrade",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Full Depot & E-Bus Conversion",
-    "PART-06: Standard E-Bus Fleet Upgrade",
-    "TORSL-07: Defer to 2028"
-   ],
-   "total_value": 322.19
-  },
-  "over_all": {
-   "c1": 178.48,
-   "c2": 0.0,
-   "c3": 176.47,
-   "full_conv_value": 180.42,
-   "members": {
-    "ANGE-05": 55.73,
-    "FRID-04": 48.32,
-    "HAGA-01": 60.61,
-    "LIND-02": 64.08,
-    "MOLO-03": 50.51,
-    "PART-06": 48.56,
-    "TORSL-07": 27.14
-   },
-   "tier2_capex": 387.88,
-   "tier_call": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Full Depot & E-Bus Conversion",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Full Depot & E-Bus Conversion",
-    "PART-06: Full Depot & E-Bus Conversion",
-    "TORSL-07: Standard E-Bus Fleet Upgrade"
-   ],
-   "total_value": 354.95
-  },
-  "reflex": {
-   "c1": 0.0,
-   "c2": 142.0,
-   "c3": 37.78,
-   "full_conv_value": 66.34,
-   "members": {
-    "ANGE-05": 35.85,
-    "FRID-04": 23.73,
-    "HAGA-01": 14.23,
-    "LIND-02": 16.27,
-    "MOLO-03": 24.54,
-    "PART-06": 44.39,
-    "TORSL-07": 20.77
-   },
-   "tier2_capex": 232.35,
-   "tier_call": [
-    "ANGE-05: Standard E-Bus Fleet Upgrade",
-    "FRID-04: Defer to 2028",
-    "HAGA-01: Defer to 2028",
-    "LIND-02: Defer to 2028",
-    "MOLO-03: Defer to 2028",
-    "PART-06: Full Depot & E-Bus Conversion",
-    "TORSL-07: Defer to 2028"
-   ],
-   "total_value": 179.78
-  },
-  "rigorous": {
-   "c1": 0.0,
-   "c2": 18.82,
-   "c3": 37.78,
-   "full_conv_value": 23.84,
-   "members": {
-    "ANGE-05": 14.24,
-    "FRID-04": 7.17,
-    "HAGA-01": 4.14,
-    "LIND-02": 5.46,
-    "MOLO-03": 8.69,
-    "PART-06": 13.41,
-    "TORSL-07": 3.48
-   },
-   "tier2_capex": 0.0,
-   "tier_call": [
-    "ANGE-05: Defer to 2028",
-    "FRID-04: Defer to 2028",
-    "HAGA-01: Defer to 2028",
-    "LIND-02: Defer to 2028",
-    "MOLO-03: Defer to 2028",
-    "PART-06: Defer to 2028",
-    "TORSL-07: Defer to 2028"
-   ],
-   "total_value": 56.59
-  }
- },
- "s1_params": {
-  "beta": 1.8491561145744522,
-  "c0": 14.607081246502515,
-  "c1": 1.1205083349320226,
-  "c2": 1.6417949873154445
- },
- "s2_params": {
-  "beta": [
-   0.2497132012765178,
-   0.5518473624788987,
-   0.7369035197207864,
-   0.3582087901417657,
-   0.14745895304383247
-  ],
-  "sig": 0.22174685956094153
- },
- "s3_params": {
-  "e_card_hat": {
-   "ANGE-05": 0.5056430858711982,
-   "FRID-04": 0.5048412245049416,
-   "HAGA-01": 0.5965807694763408,
-   "LIND-02": 0.471292820849853,
-   "MOLO-03": 0.47254345499108563,
-   "PART-06": 0.47245526147083705,
-   "TORSL-07": 0.4120183009767482
-  },
-  "mult_hat": [
-   1.0,
-   1.7236674989706913,
-   0.30860144438959075
-  ]
- },
- "seed": 4047,
- "task": "ag_task4",
- "tier2_capex_band": [
-  258.19,
-  267.18
- ],
- "tier2_capex_sek_m": 260.81,
- "tier_call": [
-  "ANGE-05: Full Depot & E-Bus Conversion",
-  "FRID-04: Standard E-Bus Fleet Upgrade",
-  "HAGA-01: Full Depot & E-Bus Conversion",
-  "LIND-02: Full Depot & E-Bus Conversion",
-  "MOLO-03: Standard E-Bus Fleet Upgrade",
-  "PART-06: Standard E-Bus Fleet Upgrade",
-  "TORSL-07: Defer to 2028"
- ],
- "tier_groups": {
-  "defer": [
-   "TORSL-07"
-  ],
-  "full": [
-   "ANGE-05",
-   "HAGA-01",
-   "LIND-02"
-  ],
-  "standard": [
-   "MOLO-03",
-   "FRID-04",
-   "PART-06"
-  ]
- },
- "tier_lines": [
-  25.0,
-  42.0
- ],
- "total_network_value_m": 265.01,
- "total_val_band": [
-  252.1,
-  279.85
- ],
- "variants": [
-  {
-   "answer": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Standard E-Bus Fleet Upgrade",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Standard E-Bus Fleet Upgrade",
-    "PART-06: Standard E-Bus Fleet Upgrade",
-    "TORSL-07: Defer to 2028"
-   ],
-   "c1": 94.6,
-   "c2": 51.12,
-   "c3": 119.3,
-   "members": {
-    "ANGE-05": 54.45,
-    "FRID-04": 32.57,
-    "HAGA-01": 53.58,
-    "LIND-02": 49.31,
-    "MOLO-03": 35.65,
-    "PART-06": 27.83,
-    "TORSL-07": 11.62
-   },
-   "name": "V01_base",
-   "tier2_capex": 260.81,
-   "total_value": 265.01
-  },
-  {
-   "answer": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Standard E-Bus Fleet Upgrade",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Standard E-Bus Fleet Upgrade",
-    "PART-06: Standard E-Bus Fleet Upgrade",
-    "TORSL-07: Defer to 2028"
-   ],
-   "c1": 94.69,
-   "c2": 51.12,
-   "c3": 119.3,
-   "members": {
-    "ANGE-05": 54.46,
-    "FRID-04": 32.58,
-    "HAGA-01": 53.59,
-    "LIND-02": 49.35,
-    "MOLO-03": 35.66,
-    "PART-06": 27.83,
-    "TORSL-07": 11.62
-   },
-   "name": "V02_s1_huber",
-   "tier2_capex": 260.81,
-   "total_value": 265.1
-  },
-  {
-   "answer": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Standard E-Bus Fleet Upgrade",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Standard E-Bus Fleet Upgrade",
-    "PART-06: Standard E-Bus Fleet Upgrade",
-    "TORSL-07: Defer to 2028"
-   ],
-   "c1": 94.66,
-   "c2": 51.12,
-   "c3": 119.3,
-   "members": {
-    "ANGE-05": 54.46,
-    "FRID-04": 32.58,
-    "HAGA-01": 53.59,
-    "LIND-02": 49.34,
-    "MOLO-03": 35.66,
-    "PART-06": 27.83,
-    "TORSL-07": 11.62
-   },
-   "name": "V03_s1_softl1",
-   "tier2_capex": 260.81,
-   "total_value": 265.08
-  },
-  {
-   "answer": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Standard E-Bus Fleet Upgrade",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Standard E-Bus Fleet Upgrade",
-    "PART-06: Standard E-Bus Fleet Upgrade",
-    "TORSL-07: Defer to 2028"
-   ],
-   "c1": 98.88,
-   "c2": 51.12,
-   "c3": 119.3,
-   "members": {
-    "ANGE-05": 55.08,
-    "FRID-04": 33.16,
-    "HAGA-01": 54.01,
-    "LIND-02": 50.34,
-    "MOLO-03": 36.27,
-    "PART-06": 28.42,
-    "TORSL-07": 12.01
-   },
-   "name": "V04_s1_poly2",
-   "tier2_capex": 260.27,
-   "total_value": 269.29
-  },
-  {
-   "answer": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Standard E-Bus Fleet Upgrade",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Standard E-Bus Fleet Upgrade",
-    "PART-06: Standard E-Bus Fleet Upgrade",
-    "TORSL-07: Defer to 2028"
-   ],
-   "c1": 89.92,
-   "c2": 51.12,
-   "c3": 119.3,
-   "members": {
-    "ANGE-05": 53.76,
-    "FRID-04": 31.92,
-    "HAGA-01": 53.12,
-    "LIND-02": 48.2,
-    "MOLO-03": 34.97,
-    "PART-06": 27.17,
-    "TORSL-07": 11.2
-   },
-   "name": "V05_s1_fixb",
-   "tier2_capex": 261.42,
-   "total_value": 260.34
-  },
-  {
-   "answer": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Standard E-Bus Fleet Upgrade",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Standard E-Bus Fleet Upgrade",
-    "PART-06: Standard E-Bus Fleet Upgrade",
-    "TORSL-07: Defer to 2028"
-   ],
-   "c1": 94.62,
-   "c2": 51.12,
-   "c3": 119.3,
-   "members": {
-    "ANGE-05": 54.45,
-    "FRID-04": 32.58,
-    "HAGA-01": 53.59,
-    "LIND-02": 49.28,
-    "MOLO-03": 35.66,
-    "PART-06": 27.84,
-    "TORSL-07": 11.63
-   },
-   "name": "V06_s1_cold",
-   "tier2_capex": 260.77,
-   "total_value": 265.03
-  },
-  {
-   "answer": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Standard E-Bus Fleet Upgrade",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Standard E-Bus Fleet Upgrade",
-    "PART-06: Standard E-Bus Fleet Upgrade",
-    "TORSL-07: Defer to 2028"
-   ],
-   "c1": 94.5,
-   "c2": 51.12,
-   "c3": 119.3,
-   "members": {
-    "ANGE-05": 54.44,
-    "FRID-04": 32.55,
-    "HAGA-01": 53.57,
-    "LIND-02": 49.29,
-    "MOLO-03": 35.63,
-    "PART-06": 27.81,
-    "TORSL-07": 11.61
-   },
-   "name": "V07_s1_late",
-   "tier2_capex": 260.82,
-   "total_value": 264.91
-  },
-  {
-   "answer": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Standard E-Bus Fleet Upgrade",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Standard E-Bus Fleet Upgrade",
-    "PART-06: Standard E-Bus Fleet Upgrade",
-    "TORSL-07: Defer to 2028"
-   ],
-   "c1": 94.6,
-   "c2": 50.96,
-   "c3": 119.3,
-   "members": {
-    "ANGE-05": 54.4,
-    "FRID-04": 32.31,
-    "HAGA-01": 53.58,
-    "LIND-02": 49.29,
-    "MOLO-03": 35.83,
-    "PART-06": 27.83,
-    "TORSL-07": 11.62
-   },
-   "name": "V08_s2_weibull",
-   "tier2_capex": 260.85,
-   "total_value": 264.85
-  },
-  {
-   "answer": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Standard E-Bus Fleet Upgrade",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Standard E-Bus Fleet Upgrade",
-    "PART-06: Standard E-Bus Fleet Upgrade",
-    "TORSL-07: Defer to 2028"
-   ],
-   "c1": 94.6,
-   "c2": 51.05,
-   "c3": 119.3,
-   "members": {
-    "ANGE-05": 54.43,
-    "FRID-04": 32.52,
-    "HAGA-01": 53.57,
-    "LIND-02": 49.3,
-    "MOLO-03": 35.68,
-    "PART-06": 27.83,
-    "TORSL-07": 11.62
-   },
-   "name": "V09_s2_loglog",
-   "tier2_capex": 260.79,
-   "total_value": 264.94
-  },
-  {
-   "answer": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Standard E-Bus Fleet Upgrade",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Standard E-Bus Fleet Upgrade",
-    "PART-06: Standard E-Bus Fleet Upgrade",
-    "TORSL-07: Defer to 2028"
-   ],
-   "c1": 94.6,
-   "c2": 50.23,
-   "c3": 119.3,
-   "members": {
-    "ANGE-05": 54.24,
-    "FRID-04": 32.41,
-    "HAGA-01": 53.47,
-    "LIND-02": 49.2,
-    "MOLO-03": 35.37,
-    "PART-06": 27.83,
-    "TORSL-07": 11.62
-   },
-   "name": "V10_s2_recent",
-   "tier2_capex": 260.98,
-   "total_value": 264.13
-  },
-  {
-   "answer": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Standard E-Bus Fleet Upgrade",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Standard E-Bus Fleet Upgrade",
-    "PART-06: Standard E-Bus Fleet Upgrade",
-    "TORSL-07: Defer to 2028"
-   ],
-   "c1": 94.6,
-   "c2": 50.24,
-   "c3": 119.3,
-   "members": {
-    "ANGE-05": 54.26,
-    "FRID-04": 32.23,
-    "HAGA-01": 53.5,
-    "LIND-02": 49.21,
-    "MOLO-03": 35.5,
-    "PART-06": 27.83,
-    "TORSL-07": 11.62
-   },
-   "name": "V11_s2_wrec",
-   "tier2_capex": 261.07,
-   "total_value": 264.14
-  },
-  {
-   "answer": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Standard E-Bus Fleet Upgrade",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Standard E-Bus Fleet Upgrade",
-    "PART-06: Standard E-Bus Fleet Upgrade",
-    "TORSL-07: Defer to 2028"
-   ],
-   "c1": 94.6,
-   "c2": 51.12,
-   "c3": 119.63,
-   "members": {
-    "ANGE-05": 54.48,
-    "FRID-04": 32.61,
-    "HAGA-01": 53.75,
-    "LIND-02": 49.33,
-    "MOLO-03": 35.69,
-    "PART-06": 27.86,
-    "TORSL-07": 11.63
-   },
-   "name": "V12_s3_huber",
-   "tier2_capex": 260.82,
-   "total_value": 265.35
-  },
-  {
-   "answer": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Standard E-Bus Fleet Upgrade",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Standard E-Bus Fleet Upgrade",
-    "PART-06: Standard E-Bus Fleet Upgrade",
-    "TORSL-07: Defer to 2028"
-   ],
-   "c1": 94.6,
-   "c2": 51.12,
-   "c3": 119.35,
-   "members": {
-    "ANGE-05": 54.45,
-    "FRID-04": 32.57,
-    "HAGA-01": 53.64,
-    "LIND-02": 49.32,
-    "MOLO-03": 35.65,
-    "PART-06": 27.83,
-    "TORSL-07": 11.61
-   },
-   "name": "V13_s3_softl1",
-   "tier2_capex": 260.83,
-   "total_value": 265.07
-  },
-  {
-   "answer": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Standard E-Bus Fleet Upgrade",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Standard E-Bus Fleet Upgrade",
-    "PART-06: Standard E-Bus Fleet Upgrade",
-    "TORSL-07: Defer to 2028"
-   ],
-   "c1": 94.6,
-   "c2": 51.12,
-   "c3": 116.8,
-   "members": {
-    "ANGE-05": 54.2,
-    "FRID-04": 32.24,
-    "HAGA-01": 52.55,
-    "LIND-02": 49.19,
-    "MOLO-03": 35.35,
-    "PART-06": 27.53,
-    "TORSL-07": 11.46
-   },
-   "name": "V14_s3_2024",
-   "tier2_capex": 260.87,
-   "total_value": 262.52
-  },
-  {
-   "answer": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Standard E-Bus Fleet Upgrade",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Standard E-Bus Fleet Upgrade",
-    "PART-06: Standard E-Bus Fleet Upgrade",
-    "TORSL-07: Defer to 2028"
-   ],
-   "c1": 94.6,
-   "c2": 51.12,
-   "c3": 121.44,
-   "members": {
-    "ANGE-05": 54.47,
-    "FRID-04": 32.85,
-    "HAGA-01": 55.81,
-    "LIND-02": 49.37,
-    "MOLO-03": 35.5,
-    "PART-06": 27.72,
-    "TORSL-07": 11.44
-   },
-   "name": "V15_s3_did",
-   "tier2_capex": 262.21,
-   "total_value": 267.16
-  },
-  {
-   "answer": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Standard E-Bus Fleet Upgrade",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Standard E-Bus Fleet Upgrade",
-    "PART-06: Standard E-Bus Fleet Upgrade",
-    "TORSL-07: Defer to 2028"
-   ],
-   "c1": 94.6,
-   "c2": 51.12,
-   "c3": 119.98,
-   "members": {
-    "ANGE-05": 53.86,
-    "FRID-04": 31.95,
-    "HAGA-01": 54.91,
-    "LIND-02": 49.1,
-    "MOLO-03": 35.58,
-    "PART-06": 27.86,
-    "TORSL-07": 12.43
-   },
-   "name": "V16_s3_qfe",
-   "tier2_capex": 261.8,
-   "total_value": 265.69
-  },
-  {
-   "answer": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Standard E-Bus Fleet Upgrade",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Standard E-Bus Fleet Upgrade",
-    "PART-06: Standard E-Bus Fleet Upgrade",
-    "TORSL-07: Defer to 2028"
-   ],
-   "c1": 94.6,
-   "c2": 51.12,
-   "c3": 121.0,
-   "members": {
-    "ANGE-05": 58.35,
-    "FRID-04": 30.4,
-    "HAGA-01": 53.9,
-    "LIND-02": 49.95,
-    "MOLO-03": 35.75,
-    "PART-06": 28.99,
-    "TORSL-07": 9.38
-   },
-   "name": "V17_s3_raw",
-   "tier2_capex": 264.73,
-   "total_value": 266.72
-  },
-  {
-   "answer": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Standard E-Bus Fleet Upgrade",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Standard E-Bus Fleet Upgrade",
-    "PART-06: Standard E-Bus Fleet Upgrade",
-    "TORSL-07: Defer to 2028"
-   ],
-   "c1": 94.69,
-   "c2": 50.96,
-   "c3": 121.44,
-   "members": {
-    "ANGE-05": 54.43,
-    "FRID-04": 32.6,
-    "HAGA-01": 55.82,
-    "LIND-02": 49.38,
-    "MOLO-03": 35.69,
-    "PART-06": 27.73,
-    "TORSL-07": 11.44
-   },
-   "name": "V18_alt_a",
-   "tier2_capex": 262.25,
-   "total_value": 267.09
-  },
-  {
-   "answer": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Standard E-Bus Fleet Upgrade",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Standard E-Bus Fleet Upgrade",
-    "PART-06: Standard E-Bus Fleet Upgrade",
-    "TORSL-07: Defer to 2028"
-   ],
-   "c1": 98.88,
-   "c2": 51.05,
-   "c3": 119.98,
-   "members": {
-    "ANGE-05": 54.47,
-    "FRID-04": 32.5,
-    "HAGA-01": 55.32,
-    "LIND-02": 50.11,
-    "MOLO-03": 36.23,
-    "PART-06": 28.45,
-    "TORSL-07": 12.82
-   },
-   "name": "V19_alt_b",
-   "tier2_capex": 261.24,
-   "total_value": 269.9
-  },
-  {
-   "answer": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Standard E-Bus Fleet Upgrade",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Standard E-Bus Fleet Upgrade",
-    "PART-06: Standard E-Bus Fleet Upgrade",
-    "TORSL-07: Defer to 2028"
-   ],
-   "c1": 94.62,
-   "c2": 50.23,
-   "c3": 119.63,
-   "members": {
-    "ANGE-05": 54.27,
-    "FRID-04": 32.46,
-    "HAGA-01": 53.64,
-    "LIND-02": 49.19,
-    "MOLO-03": 35.41,
-    "PART-06": 27.87,
-    "TORSL-07": 11.64
-   },
-   "name": "V20_alt_c",
-   "tier2_capex": 260.96,
-   "total_value": 264.48
-  },
-  {
-   "answer": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Standard E-Bus Fleet Upgrade",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Standard E-Bus Fleet Upgrade",
-    "PART-06: Standard E-Bus Fleet Upgrade",
-    "TORSL-07: Defer to 2028"
-   ],
-   "c1": 94.6,
-   "c2": 51.41,
-   "c3": 119.3,
-   "members": {
-    "ANGE-05": 54.49,
-    "FRID-04": 32.68,
-    "HAGA-01": 53.61,
-    "LIND-02": 49.34,
-    "MOLO-03": 35.75,
-    "PART-06": 27.83,
-    "TORSL-07": 11.62
-   },
-   "name": "V21_s2_duan",
-   "tier2_capex": 260.64,
-   "total_value": 265.31
-  },
-  {
-   "answer": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Standard E-Bus Fleet Upgrade",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Standard E-Bus Fleet Upgrade",
-    "PART-06: Standard E-Bus Fleet Upgrade",
-    "TORSL-07: Defer to 2028"
-   ],
-   "c1": 94.6,
-   "c2": 50.0,
-   "c3": 119.3,
-   "members": {
-    "ANGE-05": 53.94,
-    "FRID-04": 32.62,
-    "HAGA-01": 53.3,
-    "LIND-02": 49.05,
-    "MOLO-03": 35.52,
-    "PART-06": 27.83,
-    "TORSL-07": 11.62
-   },
-   "name": "V22_s2_rec23",
-   "tier2_capex": 260.21,
-   "total_value": 263.89
-  },
-  {
-   "answer": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Standard E-Bus Fleet Upgrade",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Standard E-Bus Fleet Upgrade",
-    "PART-06: Standard E-Bus Fleet Upgrade",
-    "TORSL-07: Defer to 2028"
-   ],
-   "c1": 94.6,
-   "c2": 51.19,
-   "c3": 119.3,
-   "members": {
-    "ANGE-05": 54.48,
-    "FRID-04": 32.64,
-    "HAGA-01": 53.6,
-    "LIND-02": 49.33,
-    "MOLO-03": 35.58,
-    "PART-06": 27.83,
-    "TORSL-07": 11.62
-   },
-   "name": "V23_s2_no26",
-   "tier2_capex": 260.84,
-   "total_value": 265.08
-  },
-  {
-   "answer": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Standard E-Bus Fleet Upgrade",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Standard E-Bus Fleet Upgrade",
-    "PART-06: Standard E-Bus Fleet Upgrade",
-    "TORSL-07: Defer to 2028"
-   ],
-   "c1": 94.6,
-   "c2": 51.12,
-   "c3": 122.58,
-   "members": {
-    "ANGE-05": 54.75,
-    "FRID-04": 32.95,
-    "HAGA-01": 55.32,
-    "LIND-02": 49.45,
-    "MOLO-03": 35.97,
-    "PART-06": 28.15,
-    "TORSL-07": 11.7
-   },
-   "name": "V24_s3_conste",
-   "tier2_capex": 261.1,
-   "total_value": 268.3
-  },
-  {
-   "answer": [
-    "ANGE-05: Full Depot & E-Bus Conversion",
-    "FRID-04: Standard E-Bus Fleet Upgrade",
-    "HAGA-01: Full Depot & E-Bus Conversion",
-    "LIND-02: Full Depot & E-Bus Conversion",
-    "MOLO-03: Standard E-Bus Fleet Upgrade",
-    "PART-06: Standard E-Bus Fleet Upgrade",
-    "TORSL-07: Defer to 2028"
-   ],
-   "c1": 94.6,
-   "c2": 51.12,
-   "c3": 124.93,
-   "members": {
-    "ANGE-05": 54.76,
-    "FRID-04": 33.25,
-    "HAGA-01": 57.76,
-    "LIND-02": 49.51,
-    "MOLO-03": 35.81,
-    "PART-06": 28.05,
-    "TORSL-07": 11.52
-   },
-   "name": "V25_s3_did_ce",
-   "tier2_capex": 262.61,
-   "total_value": 270.65
-  }
- ],
- "writeup_metrics": {
-  "budget_sek_m": 420,
-  "buffer_pp": 30.0,
-  "defer_count": 1,
-  "f1_phi_cut": 0.72,
-  "f1_rig_ratio": 17.2,
-  "f1_temp_cut": 4.0,
-  "f2_rig_ratio": 2.4,
-  "f2_trench_pctl": 70,
-  "f3_rig_ratio": 7.5,
-  "full_count": 3,
-  "meters_divisor": 1000,
-  "min_boundary_margin": 2.83,
-  "months_per_year": 12,
-  "perturbation_count": 6,
-  "perturbation_pct": 10,
-  "phi_max": 0.88,
-  "phi_min": 0.05,
-  "rollout_disc_pct": 25.0,
-  "soc_dep_pct": 92.0,
-  "std_count": 3,
-  "std_upgrade_capex_sek_m": 159.19,
-  "tier_full_min": 42.0,
-  "tier_std_min": 25.0,
-  "total_corridors": 7,
-  "variant_count": 25,
-  "weeks_per_year": 52,
-  "winter_temp_c": -6.0
- }
 }

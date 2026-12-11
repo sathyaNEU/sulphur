@@ -1,22 +1,10 @@
-"""Generate all CSV and XLSX input files for ag_task4/target/ strictly from core.simulate_world(SEED).
+#!/usr/bin/env python3
+"""Generate Moreton Bay Metropolitan Transport and Infrastructure Commission (ag_task4 v2) input pack files.
 
-10 active files + 3 unlabelled distractors = 13 files across 3 formats (CSV, XLSX, PDF):
-  Active CSVs (6):
-    1. fleet_battery_telemetry_2026.csv        (25,200 clock-hour telemetry polls: 7 x 3,600, >20k CSV #1)
-    2. daily_fare_channel_boardings_2026.csv   (7,644 daily channel clearing rows: 364d x 7 x 3, >150pp CSV #2)
-    3. municipal_substation_works_2021_2026.csv (180 substation projects with pre-2023 meters vs km & right-censoring)
-    4. regional_tariff_adjustments_2024_2025.csv (91 channel-specific historical fare revision observations)
-    5. corridor_code_crosswalk.csv             (7 active + 2 retired legacy GBG route codes)
-    6. corridor_ridership_summary_2026.csv     (monthly reconciled corridor channel boarding controls)
-  Active XLSX (1):
-    7. capital_works_schedule_2027.xlsx        (Corridor_Schedule_2027 with APPROVED/DRAFT_SUPERSEDED + Allocation_Policy_2027)
-  Active PDFs (2, written by docs.py):
-    8. kmma_capital_allocation_standard_2027.pdf (Standard KMMA-CAP-2027, clean 1-page typography)
-    9. kmma_electrification_board_brief_2027.pdf
-  Unlabelled Distractors (3):
-   10. harbor_ferry_boardings_2026.csv
-   11. street_lighting_energy_2026.xlsx
-   12. transit_shelter_ad_revenue_2026.pdf     (written by docs.py, distinct author Henrik Sjoberg)
+Reads exact structural simulations from core.py (SEED = 4021) and writes 13 data/spreadsheet files
+(docs.py writes 3 LibreOffice Writer PDFs for 16 total files: 13 usable + 3 unlabelled distractors).
+All Excel workbooks are normalized via postprocess.normalize_ooxml with distinct Australia/Brisbane
+timestamps <= 2026-12-31.
 """
 import csv
 import datetime as dt
@@ -25,331 +13,545 @@ import sys
 
 import numpy as np
 import openpyxl
-from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from openpyxl.utils import get_column_letter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-WRITERS = os.path.join(os.path.dirname(os.path.dirname(HERE)), ".claude", "skills", "reduce-house-fixes", "scripts",
-                       "writers")
+TASK_DIR = os.path.dirname(HERE)
+REPO = os.path.dirname(TASK_DIR)
 sys.path.insert(0, HERE)
-sys.path.insert(0, WRITERS)
-import core as C  # noqa: E402
+sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "reduce-house-fixes", "scripts", "writers"))
+
+import core  # noqa: E402
 import postprocess  # noqa: E402
 
-ORG = "Kattegat Metropolitan Mobility Agency"
-AS_OF = "2027-01-20"
-CET = dt.timezone(dt.timedelta(hours=1))
+ORG = "Moreton Bay Metropolitan Transport and Infrastructure Commission"
+NAVY = "1A365D"
+ZEBRA = "F7FAFC"
+BORDER_CLR = "CBD5E1"
+THIN = Side(style="thin", color=BORDER_CLR)
+BOX = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
 
-PEOPLE = {
-    "director": "Christoffer Jansson",
-    "econ": "Adnan Bengtsson",
-    "elec": "Charlotte Hansson",
-    "fare": "Marianne Martinsson",
-    "depot": "Valter Karlsson",
-    "media": "Henrik Sjoberg",
+ROAD_NAMES = {
+    "REDC-PEN": (
+        ["Anzac Ave", "Houghton Hwy", "Redcliffe Pde", "Elizabeth Ave", "Klingner Rd",
+         "Duffield Rd", "Oxley Ave", "Scarborough Rd", "Boardman Rd", "Maine Rd"],
+        ["MacDonnell Rd", "Victoria Ave", "Snook St", "Beaconsfield St", "Sutton St",
+         "Marine Pde", "Ashmole Rd", "Hornibrook Esp", "Prince Edward Pde", "Margate Pde"],
+    ),
+    "WYNN-PRT": (
+        ["Wynnum Rd", "Lytton Rd", "Port of Brisbane Mwy", "Old Cleveland Rd", "Manly Rd",
+         "Tingalpa Rd", "New Cleveland Rd", "Wondall Rd", "Pritchard St", "Bayside Tce"],
+        ["Preston Rd", "Radford Rd", "Lindum Rd", "Kianawah Rd", "Wynnum North Rd",
+         "Oceana Tce", "Clara St", "Florence St", "Berrima St", "Cedar St"],
+    ),
+    "SPRI-GRW": (
+        ["Centenary Hwy", "Sinnathamby Blvd", "Springfield Greenbank Art", "Augusta Pkwy", "Southern Cross Cct",
+         "Springfield Pkwy", "Grande Ave", "Brookwater Dr", "Eden Station Dr", "Jones Rd"],
+        ["Health Care Dr", "Wellness Way", "Parkland Dr", "Summit Dr", "Panorama Dr",
+         "Promenade Falls", "Lakes Entrance Dr", "Ash Ave", "Birch St", "Camellia Ave"],
+    ),
+    "IPSW-COR": (
+        ["Ipswich Mwy", "Brisbane Rd", "Limestone St", "Warwick Rd", "Cunningham Hwy",
+         "Redbank Plains Rd", "Old Logan Rd", "Kruger Pde", "Brisbane Tce", "Goodna Rd"],
+        ["South St", "Ellenborough St", "Thorn St", "Chubb St", "Glebe Rd",
+         "Booval St", "Station Rd Booval", "Queen St", "Bertha St", "Woogaroo St"],
+    ),
+    "LOGA-HUB": (
+        ["Logan Rd", "Kingston Rd", "Wembley Rd", "Compton Rd", "Pacific Mwy Service",
+         "Beenleigh Rd", "Browns Plains Rd", "Chambers Flat Rd", "Paradise Rd", "Slacks Creek Rd"],
+        ["Ewing Rd", "Jacaranda Ave", "Station Rd Woodridge", "Blackwood Rd", "Kurrajong Rd",
+         "Defiance Rd", "Carmody St", "Railway Pde", "Mabel St", "Civic Pde"],
+    ),
+    "CABA-INT": (
+        ["Morayfield Rd", "Caboolture River Rd", "Bribie Island Rd", "Beerburrum Rd", "King St",
+         "Lower King St", "Pumicestone Rd", "Deception Bay Rd", "Old Bay Rd", "Bellmere Rd"],
+        ["Graham Rd", "Walkers Rd", "Torrens Rd", "Michael Ave", "William St",
+         "George St", "Elliott St", "Riverview St", "Alta Rd", "Petersen Rd"],
+    ),
 }
 
-CORR_META = {
-    "HAGA-01": ("GBG-11", "Haga - Linne - Central Station", "DEPOT-CENTRUM"),
-    "LIND-02": ("GBG-22", "Lindholmen - Hisingen Bridge - Eriksberg", "DEPOT-HISINGEN"),
-    "MOLO-03": ("GBG-33", "Molndal - Korsvagen - Sahlgrenska", "DEPOT-SYD"),
-    "FRID-04": ("GBG-44", "Frolunda Torg - Majorna - Jarntorget", "DEPOT-VAST"),
-    "ANGE-05": ("GBG-55", "Angered - Gamlestaden - Nordstan", "DEPOT-NORD"),
-    "PART-06": ("GBG-66", "Partille - Savedalen - Redbergsplatsen", "DEPOT-OST"),
-    "TORSL-07": ("GBG-77", "Torslanda - Biskopsgarden - Volvo Torslanda", "DEPOT-ARENDAL"),
+DISTANT_ROADS = [
+    "Bruce Hwy Burpengary", "Mt Lindesay Hwy Jimboomba", "Samford Rd Ferny Grove", "Waterworks Rd The Gap",
+    "Old Northern Rd Albany Creek", "Gympie Arterial Bald Hills", "Moggill Rd Kenmore", "Beaudesert Rd Acacia Ridge",
+    "Sandgate Rd Boondall", "Nudgee Rd Hendra", "South Pine Rd Strathpine", "Eatons Crossing Rd Cashmere",
+    "Bunya Rd Everton Hills", "Rode Rd Wavell Heights", "Cavendish Rd Coorparoo", "Loganlea Rd Meadowbrook",
+    "Boundary Rd Coopers Plains", "Ripley Rd Flinders View", "Oakey Flat Rd Narangba", "Bribie Access Bongaree",
+    "Mount Cotton Rd Capalaba", "Cleveland Redland Bay Rd", "Algester Rd Calamvale", "Learoyd Rd Willawong",
+]
+
+LEGACY_SHIRE = {
+    "REDC-PEN": "Redcliffe Peninsula Shire",
+    "WYNN-PRT": "Brisbane Bayside East District",
+    "SPRI-GRW": "Greater Springfield Growth Zone",
+    "IPSW-COR": "Ipswich Central Corridor Shire",
+    "LOGA-HUB": "Logan Metro Central District",
+    "CABA-INT": "Caboolture North Shire",
 }
 
-FILES = {
-    "telemetry": "fleet_battery_telemetry_2026.csv",
-    "boardings": "daily_fare_channel_boardings_2026.csv",
-    "works": "municipal_substation_works_2021_2026.csv",
-    "tariffs": "regional_tariff_adjustments_2024_2025.csv",
-    "xwalk": "corridor_code_crosswalk.csv",
-    "ridership_sum": "corridor_ridership_summary_2026.csv",
-    "schedule_xlsx": "capital_works_schedule_2027.xlsx",
-    "ferry_csv": "harbor_ferry_boardings_2026.tsv",
-    "lighting_xlsx": "street_lighting_energy_2026.xlsx",
-}
+WAVE_CODES = ["2024-H1", "2024-H2", "2025-H1", "2025-H2", "2026-H1", "2026-H2"]
+WAVE_DATES = [
+    dt.date(2024, 6, 28), dt.date(2024, 12, 31),
+    dt.date(2025, 6, 30), dt.date(2025, 12, 31),
+    dt.date(2026, 6, 30), dt.date(2026, 12, 31),
+]
+SIGNAL_VENDORS = ["SCATS-QLD", "STREAMS-TMR", "SIEMENS-SITRAFFIC"]
+CCTV_CREWS = ["SEQ-CAM-01", "SEQ-CAM-02", "SEQ-CAM-03", "SEQ-CAM-04", "SEQ-CAM-05", "SEQ-CAM-06"]
+PIPE_MATS = ["RCP_CLASS4", "RCP_CLASS3", "CORRUGATED_STEEL", "BOX_CONCRETE"]
+
+FERRY_TERMINALS = [
+    "North Quay", "South Bank", "QUT Gardens Point", "Riverside", "Holman Street",
+    "Howard Smith Wharves", "Sydney Street", "Mowbray Park", "New Farm Park", "Hawthorne",
+    "Bulimba", "Teneriffe", "Bretts Wharf", "Apollo Road", "Northshore Hamilton",
+    "West End", "Guyatt Park", "UQ St Lucia",
+]
+LIGHTING_DISTRICTS = [
+    "Brisbane Northside", "Brisbane Southside", "Bayside East", "Moreton Coast",
+    "Western Corridor", "Logan South", "Caboolture Rural", "Redlands Coastal",
+]
 
 
-def _fmt_date(d, legacy_eu=False):
-    return d.strftime("%d.%m.%Y") if legacy_eu else d.isoformat()
+def _yr_to_date(yr):
+    days = int(round((float(yr) - 1997.0) * 365.25))
+    d = dt.date(1997, 1, 1) + dt.timedelta(days=days)
+    if d < dt.date(1997, 1, 2):
+        return dt.date(1997, 1, 2)
+    if d > dt.date(2026, 12, 30):
+        return dt.date(2026, 12, 30)
+    return d
 
 
-def _write_csv(path, headers, rows, delimiter=","):
-    with open(path, "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f, delimiter=delimiter)
-        w.writerow(headers)
-        w.writerows(rows)
+def _fmt_date(d, slash=False):
+    return d.strftime("%d/%m/%Y") if slash else d.strftime("%Y-%m-%d")
 
 
-def _style_sheet(ws, widths):
-    hdr_fill = PatternFill("solid", fgColor="1E3A5F")
-    hdr_font = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
-    for cell in ws[1]:
-        cell.fill = hdr_fill
-        cell.font = hdr_font
-        cell.alignment = Alignment(horizontal="center", vertical="center")
-    for idx, w in enumerate(widths, 1):
-        ws.column_dimensions[openpyxl.utils.get_column_letter(idx)].width = w
+def _style_sheet(ws, headers, rows, num_fmts=None, widths=None):
+    fill_h = PatternFill("solid", fgColor=NAVY)
+    for ci, h in enumerate(headers, start=1):
+        c = ws.cell(row=1, column=ci, value=h)
+        c.fill = fill_h
+        c.font = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
+        c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+        c.border = BOX
+    ws.row_dimensions[1].height = 24
+    for ri, row in enumerate(rows, start=2):
+        bg = PatternFill("solid", fgColor=ZEBRA if ri % 2 == 1 else "FFFFFF")
+        for ci, val in enumerate(row, start=1):
+            c = ws.cell(row=ri, column=ci, value=val)
+            c.fill = bg
+            c.font = Font(name="Calibri", size=10, color="111827")
+            c.border = BOX
+            if num_fmts and ci - 1 < len(num_fmts) and num_fmts[ci - 1]:
+                c.number_format = num_fmts[ci - 1]
+            c.alignment = Alignment(horizontal="right" if isinstance(val, (int, float)) else "left", vertical="center")
+        ws.row_dimensions[ri].height = 19
+    if widths:
+        for ci, w in enumerate(widths, start=1):
+            ws.column_dimensions[get_column_letter(ci)].width = w
     ws.freeze_panes = "A2"
 
 
-def write_all(out_dir, data):
-    rng = np.random.default_rng(C.SEED + 601)
-    # 52 full weeks starting Monday 2026-01-05 (Wait: Jan 1 2026 is Thursday; 364 days 2026-01-01..2026-12-30)
-    year_days = [dt.date(2026, 1, 1) + dt.timedelta(days=i) for i in range(364)]
-
-    # 1. corridor_code_crosswalk.csv
-    xrows = []
-    for r in C.CORRIDORS:
-        leg, cname, depot = CORR_META[r]
-        cp = C.CORR_PARAMS[r]
-        xrows.append([r, leg, cname, depot, f"{cp['cycle_min']:.1f}", f"{cp['grade_pct']:.2f}", "ACTIVE"])
-    xrows.append(["KUNG-98", "GBG-98", "Kungalv Express Legacy Trunk (Transferred 2024)", "DEPOT-NORD", "65.0", "2.60", "RETIRED"])
-    xrows.append(["ASKI-99", "GBG-99", "Askim Coastal Feeder (Merged 2024)", "DEPOT-VAST", "44.0", "1.90", "RETIRED"])
-    _write_csv(
-        os.path.join(out_dir, FILES["xwalk"]),
-        ["corridor_id", "legacy_route_code", "corridor_name", "depot_zone",
-         "cycle_duration_min", "route_grade_pct", "status"],
-        xrows,
+def _save_xlsx(wb, path, creator, created, modified, last_by=None):
+    wb.save(path)
+    postprocess.normalize_ooxml(
+        path,
+        creator=creator,
+        last_by=last_by or creator,
+        created=created,
+        modified=modified,
+        excel=True,
+        company=ORG,
     )
 
-    # 2. fleet_battery_telemetry_2026.csv (25,200 rows: 7 corridors x 3,600 clock-hour polls)
-    tel_rows = []
-    pseq = 100001
-    for r in C.CORRIDORS:
-        sd = data["s1"][r]
-        cp = C.CORR_PARAMS[r]
-        leg = CORR_META[r][0]
-        n = len(sd["phi"])
-        # Align colder ambient temperatures gently toward winter months while preserving exact arrays
-        order_temp = np.argsort(sd["temp_c"])
-        winter_score = np.array([np.cos(2.0 * np.pi * (d.timetuple().tm_yday - 15) / 365.0) for d in year_days])
-        # Assign each poll a 2026 date drawn smoothly by season
-        day_indices = np.zeros(n, dtype=int)
-        for rank_i, idx_p in enumerate(order_temp):
-            # coldest polls lean winter (Jan/Feb/Dec), warmest lean summer (Jun/Jul/Aug)
-            target_ws = 1.0 - 2.0 * (rank_i / max(1, n - 1)) + float(rng.normal(0.0, 0.35))
-            cand = int(np.argmin(np.abs(winter_score - np.clip(target_ws, -1.0, 1.0))))
-            jitter = int(rng.integers(-18, 19))
-            day_indices[idx_p] = (cand + jitter) % 364
-        for i in range(n):
-            d = year_days[int(day_indices[i])]
-            use_leg = d < dt.date(2026, 4, 1)
-            ccode = leg if use_leg else r
-            dstr = _fmt_date(d, legacy_eu=use_leg)
-            vid = f"EB-{r[:4]}-{int(rng.integers(101, 146))}"
-            elapsed_min = float(sd["phi"][i]) * cp["cycle_min"]
-            tel_rows.append([
-                f"TEL-2026-{pseq:06d}", dstr, ccode, vid,
-                f"{elapsed_min:.4f}", f"{float(sd['temp_c'][i]):.3f}",
-                f"{float(sd['load_t'][i]):.4f}", f"{float(sd['soc_obs'][i]):.4f}",
+
+def generate_pack(out_dir):
+    os.makedirs(out_dir, exist_ok=True)
+    rng = np.random.default_rng(core.SEED)
+    d1 = core.generate_step1(rng)
+    d2 = core.generate_step2(rng)
+    d3 = core.generate_step3(rng)
+
+    rng_mess = np.random.default_rng(core.SEED + 404)
+    week_mondays = [dt.date(2023, 1, 2) + dt.timedelta(days=7 * w) for w in range(d1["n_weeks"])]
+
+    # Build authentic link codes and road names for all 144 links
+    link_meta = []
+    art_cnt = {p: 0 for p in core.PRECINCTS}
+    feed_cnt = {p: 0 for p in core.PRECINCTS}
+    dist_i = 0
+    for l in d1["links"]:
+        p = core.PRECINCTS[l["precinct"]]
+        ptag = p.split("-")[0]
+        if l["role"] == "ARTERIAL":
+            k = art_cnt[p]
+            art_cnt[p] += 1
+            code = f"LNK-{ptag}-A{k + 1:02d}"
+            rname = ROAD_NAMES[p][0][k]
+        elif l["role"] == "ADJACENT_FEEDER":
+            k = feed_cnt[p]
+            feed_cnt[p] += 1
+            code = f"LNK-{ptag}-F{k + 1:02d}"
+            rname = ROAD_NAMES[p][1][k]
+        elif l["role"] == "DISTANT_ART":
+            code = f"LNK-REG-DA{dist_i + 1:02d}"
+            rname = DISTANT_ROADS[dist_i]
+            dist_i += 1
+        else:
+            code = f"LNK-REG-DF{dist_i + 1:02d}"
+            rname = DISTANT_ROADS[dist_i]
+            dist_i += 1
+        link_meta.append((code, rname))
+
+    # 1. precinct_code_crosswalk.csv
+    with open(os.path.join(out_dir, "precinct_code_crosswalk.csv"), "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["legacy_precinct_code", "canonical_precinct_code", "corridor_name", "legacy_shire_name", "cutover_date"])
+        for p in core.PRECINCTS:
+            sp = core.PRECINCT_SPECS[p]
+            w.writerow([sp["legacy"], p, sp["name"], LEGACY_SHIRE[p], "2025-01-01"])
+
+    # 2. road_network_adjacency_2026.csv
+    with open(os.path.join(out_dir, "road_network_adjacency_2026.csv"), "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow([
+            "link_code", "road_name", "precinct_code", "link_role", "paired_link_code",
+            "length_km", "free_flow_min_per_km", "capacity_veh_per_hr",
+            "forecast_2027_base_veh_per_hr", "forecast_2027_commuters_k_per_hr",
+        ])
+        for i, l in enumerate(d1["links"]):
+            code, rname = link_meta[i]
+            pcode = core.PRECINCTS[l["precinct"]]
+            paired = link_meta[l["paired_id"]][0] if l["paired_id"] >= 0 else ""
+            w.writerow([
+                code, rname, pcode, l["role"], paired,
+                f"{l['len_km']:.4f}", f"{l['t0_min_km']:.4f}", f"{l['cap_veh']:.2f}",
+                f"{l['veh_2027']:.2f}", f"{l['comm_k_2027']:.4f}",
             ])
-            pseq += 1
-    rng.shuffle(tel_rows)
-    _write_csv(
-        os.path.join(out_dir, FILES["telemetry"]),
-        ["poll_id", "poll_date", "corridor_code", "vehicle_id",
-         "cycle_elapsed_min", "ambient_temp_c", "payload_tons", "soc_observed_pct"],
-        tel_rows,
-    )
 
-    # 3. daily_fare_channel_boardings_2026.csv (7,644 rows = 52 weeks x 7 days x 7 corridors x 3 channels)
-    # Weekly sums match core.py s3_pilot[r]["ch_board"][w, k] EXACTLY!
-    day_profile = np.array([0.168, 0.172, 0.174, 0.171, 0.160, 0.088, 0.067], dtype=float)
-    day_profile = day_profile / day_profile.sum()
-    brd_rows = []
-    monthly_ctrl = {}
-    bseq = 400001
-    for r in C.CORRIDORS:
-        sp = data["s3_pilot"][r]
-        leg = CORR_META[r][0]
-        for w_i in range(52):
-            pflag = "Y" if int(sp["pilot_on"][w_i]) == 1 else "N"
-            for k_i, ch_name in enumerate(C.CHANNELS):
-                wk_tot = float(sp["ch_board"][w_i, k_i])
-                # Add gentle day-level noise while preserving exact 7-day weekly sum!
-                raw_w = day_profile * np.exp(rng.normal(0.0, 0.035, size=7))
-                raw_w = raw_w / raw_w.sum()
-                daily_vals = wk_tot * raw_w
-                for d_off in range(7):
-                    d = year_days[w_i * 7 + d_off]
-                    use_leg = d < dt.date(2026, 4, 1)
-                    ccode = leg if use_leg else r
-                    dstr = _fmt_date(d, legacy_eu=use_leg)
-                    val = float(daily_vals[d_off])
-                    brd_rows.append([
-                        f"AFC-2026-{bseq:06d}", dstr, w_i + 1, ccode, ch_name, pflag, f"{val:.4f}",
-                    ])
-                    bseq += 1
-                    ym = d.strftime("%Y-%m")
-                    mk = (ym, r, ch_name)
-                    monthly_ctrl[mk] = monthly_ctrl.get(mk, 0.0) + val
-    rng.shuffle(brd_rows)
-    _write_csv(
-        os.path.join(out_dir, FILES["boardings"]),
-        ["clearing_batch_id", "service_date", "week_index", "corridor_code",
-         "payment_channel", "pilot_active_flag", "boardings"],
-        brd_rows,
-    )
+    # 3. signal_priority_rollout_log_2023_2026.csv
+    with open(os.path.join(out_dir, "signal_priority_rollout_log_2023_2026.csv"), "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["rollout_id", "link_code", "precinct_code", "activation_week_index", "activation_date", "signal_controller_vendor"])
+        rid = 1
+        for i, l in enumerate(d1["links"]):
+            if l["role"] == "ARTERIAL" and l["act_week"] < d1["n_weeks"]:
+                p = core.PRECINCTS[l["precinct"]]
+                act_d = week_mondays[l["act_week"]]
+                p_out = core.PRECINCT_SPECS[p]["legacy"] if act_d.year < 2025 else p
+                slash = bool(rng_mess.random() < 0.30)
+                w.writerow([
+                    f"SIG-2023-{rid:03d}", link_meta[i][0], p_out,
+                    l["act_week"], _fmt_date(act_d, slash), SIGNAL_VENDORS[(rid - 1) % len(SIGNAL_VENDORS)],
+                ])
+                rid += 1
 
-    # 4. corridor_ridership_summary_2026.csv (monthly reconciled channel controls)
-    sum_rows = []
-    for (ym, r, ch_name) in sorted(monthly_ctrl.keys()):
-        sum_rows.append([ym, r, ch_name, f"{monthly_ctrl[(ym, r, ch_name)]:.2f}"])
-    _write_csv(
-        os.path.join(out_dir, FILES["ridership_sum"]),
-        ["service_month", "corridor_id", "payment_channel", "reconciled_monthly_boardings"],
-        sum_rows,
-    )
-
-    # 5. municipal_substation_works_2021_2026.csv (180 projects; pre-2023 in meters, 2023-2026 in km; right-censored)
-    lg = data["s2"]
-    wrk_rows = []
-    districts = ["CENTRUM", "HISINGEN", "SYD", "VAST", "NORD", "OST", "ARENDAL"]
-    base_d = dt.date(2021, 1, 1)
-    for i in range(len(lg["obs_slip"])):
-        p_m = float(lg["plan_start_m"][i])
-        start_d = base_d + dt.timedelta(days=int(round(p_m * 30.4375)))
-        if start_d > dt.date(2026, 9, 15):
-            start_d = dt.date(2026, 9, 15)
-        vy = int(lg["vintage_year"][i])
-        use_meters = vy <= 2022
-        t_km = float(lg["trench_km"][i])
-        t_val = t_km * 1000.0 if use_meters else t_km
-        t_unit = "meters" if use_meters else "kilometers"
-        use_eu = vy <= 2022
-        wrk_rows.append([
-            f"SUB-{vy}-{i + 1:03d}",
-            _fmt_date(start_d, legacy_eu=use_eu),
-            vy,
-            districts[int(rng.integers(0, len(districts)))],
-            f"{t_val:.2f}",
-            t_unit,
-            "Y" if int(lg["heritage"][i]) == 1 else "N",
-            "Y" if int(lg["hi_kv"][i]) == 1 else "N",
-            int(lg["queue_depth"][i]),
-            "Y" if int(lg["completed"][i]) == 1 else "N",
-            f"{float(lg['obs_slip'][i]):.4f}",
+    # 4. corridor_link_travel_times_2023_2026.csv (29,952 unique + 150 exact duplicate replays)
+    s1_rows = []
+    n_obs1 = len(d1["week"])
+    for idx in range(n_obs1):
+        li = int(d1["link_id"][idx])
+        wk = int(d1["week"][idx])
+        yr = int(d1["year"][idx])
+        p = core.PRECINCTS[int(d1["precinct"][idx])]
+        p_out = core.PRECINCT_SPECS[p]["legacy"] if yr < 2025 else p
+        slash = bool(rng_mess.random() < 0.28)
+        s1_rows.append([
+            f"OBS-{idx + 1:06d}",
+            _fmt_date(week_mondays[wk], slash),
+            wk,
+            yr,
+            link_meta[li][0],
+            p_out,
+            f"{d1['veh'][idx]:.2f}",
+            f"{d1['tt_min_km'][idx]:.4f}",
         ])
-    rng.shuffle(wrk_rows)
-    _write_csv(
-        os.path.join(out_dir, FILES["works"]),
-        ["project_id", "planned_start_date", "vintage_year", "municipal_district",
-         "trenching_length", "trenching_unit", "heritage_permit_flag",
-         "high_voltage_tier_flag", "utility_queue_depth", "completed_flag", "observed_slippage_months"],
-        wrk_rows,
-    )
-
-    # 6. regional_tariff_adjustments_2024_2025.csv (exact historical tariff events)
-    tar_rows = []
-    for i, t in enumerate(data["s3_tariff"], 1):
-        tar_rows.append([
-            f"TAR-{t['event']}-{i:03d}",
-            t["event"],
-            t["corridor"],
-            C.CHANNELS[int(t["channel"])],
-            f"{float(t['dlog_p']):.5f}",
-            f"{float(t['dlog_q']):.6f}",
+    dup1_idx = rng_mess.choice(n_obs1, size=150, replace=False)
+    for di in dup1_idx:
+        s1_rows.append(list(s1_rows[int(di)]))
+    perm1 = rng_mess.permutation(len(s1_rows))
+    with open(os.path.join(out_dir, "corridor_link_travel_times_2023_2026.csv"), "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow([
+            "obs_id", "week_start_date", "week_index", "calendar_year",
+            "link_code", "precinct_code", "observed_veh_per_hr", "observed_travel_time_min_per_km",
         ])
-    rng.shuffle(tar_rows)
-    _write_csv(
-        os.path.join(out_dir, FILES["tariffs"]),
-        ["tariff_event_id", "effective_quarter", "corridor_id", "payment_channel",
-         "log_fare_change", "log_boardings_change"],
-        tar_rows,
-    )
+        for pi_idx in perm1:
+            w.writerow(s1_rows[int(pi_idx)])
 
-    # 7. capital_works_schedule_2027.xlsx (APPROVED rows + 3 superseded DRAFT_SUPERSEDED rows + Policy Constants)
-    wb = openpyxl.Workbook()
-    ws1 = wb.active
-    ws1.title = "Corridor_Schedule_2027"
-    ws1.append([
-        "corridor_id", "corridor_name", "cycle_duration_min", "route_grade_pct", "design_payload_tons",
-        "swap_val_per_pp_sek_m", "planned_commissioning_month", "trenching_km", "heritage_permit_flag",
-        "high_voltage_tier_flag", "utility_queue_depth", "full_year_elec_savings_sek_m",
-        "annual_mode_revenue_sek_m", "schedule_status",
-    ])
-    for r in C.CORRIDORS:
-        cp = C.CORR_PARAMS[r]
-        _, cname, _ = CORR_META[r]
-        ws1.append([
-            r, cname, float(cp["cycle_min"]), float(cp["grade_pct"]), float(cp["load_ton"]),
-            float(cp["swap_val_per_pp"]), float(cp["plan_month"]), float(cp["trench_km"]),
-            "Y" if cp["heritage"] == 1 else "N",
-            "Y" if cp["hi_kv"] == 1 else "N",
-            int(cp["queue_depth"]), float(cp["full_yr_elec_m"]),
-            float(cp["annual_mode_rev_m"]), "APPROVED",
+    # 5. commercial_mobility_rebate_pilot_2024_2026.csv (36,000 unique + 160 exact duplicate replays)
+    n_parcels = 6000
+    parcel_ids = []
+    p_prec_base = d2["precinct"][::6]
+    p_counts = {p: 0 for p in core.PRECINCTS}
+    for pi_i in range(n_parcels):
+        p = core.PRECINCTS[int(p_prec_base[pi_i])]
+        p_counts[p] += 1
+        parcel_ids.append(f"QLD-{p[:2]}-{10000 + p_counts[p]:05d}")
+
+    s2_rows = []
+    n_obs2 = len(d2["pid"])
+    for idx in range(n_obs2):
+        pid_i = int(d2["pid"][idx])
+        wv = int(d2["wave"][idx])
+        yr = int(d2["year"][idx])
+        p = core.PRECINCTS[int(d2["precinct"][idx])]
+        p_out = core.PRECINCT_SPECS[p]["legacy"] if yr < 2025 else p
+        slash = bool(rng_mess.random() < 0.25)
+        s2_rows.append([
+            f"MOB-{idx + 1:06d}",
+            parcel_ids[pid_i],
+            WAVE_CODES[wv],
+            _fmt_date(WAVE_DATES[wv], slash),
+            yr,
+            p_out,
+            core.S2_SECTORS[int(d2["sec"][idx])],
+            f"{d2['dist'][idx]:.3f}",
+            int(round(d2["emp"][idx])),
+            f"{d2['Z'][idx]:.0f}",
+            "ENROLLED" if d2["D"][idx] > 0.5 else "NOT_ENROLLED",
+            f"{d2['y'][idx]:.2f}",
         ])
-    # 3 earlier Q3 2026 superseded draft rows clearly tagged DRAFT_SUPERSEDED
-    for r in ("LIND-02", "PART-06", "HAGA-01"):
-        cp = C.CORR_PARAMS[r]
-        _, cname, _ = CORR_META[r]
-        ws1.append([
-            r, cname, float(cp["cycle_min"]), float(cp["grade_pct"]), float(cp["load_ton"]),
-            round(float(cp["swap_val_per_pp"]) * 0.92, 3), max(1.0, float(cp["plan_month"]) - 0.5),
-            round(float(cp["trench_km"]) * 0.85, 2),
-            "Y" if cp["heritage"] == 1 else "N",
-            "Y" if cp["hi_kv"] == 1 else "N",
-            int(cp["queue_depth"]), round(float(cp["full_yr_elec_m"]) * 1.12, 1),
-            round(float(cp["annual_mode_rev_m"]) * 0.94, 1), "DRAFT_SUPERSEDED",
+    dup2_idx = rng_mess.choice(n_obs2, size=160, replace=False)
+    for di in dup2_idx:
+        s2_rows.append(list(s2_rows[int(di)]))
+    perm2 = rng_mess.permutation(len(s2_rows))
+    with open(os.path.join(out_dir, "commercial_mobility_rebate_pilot_2024_2026.csv"), "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow([
+            "record_id", "parcel_id", "wave_code", "wave_end_date", "calendar_year",
+            "precinct_code", "commercial_sector", "rail_station_dist_km", "employees_count",
+            "assigned_trial_rebate_aud", "enrollment_status", "peak_car_trips_per_emp_yr",
         ])
-    _style_sheet(ws1, [13, 38, 18, 16, 18, 20, 24, 14, 18, 20, 18, 24, 24, 18])
+        for pi_idx in perm2:
+            w.writerow(s2_rows[int(pi_idx)])
 
-    ws2 = wb.create_sheet("Allocation_Policy_2027")
-    ws2.append(["parameter_code", "description", "value", "unit"])
-    ws2.append(["CAPITAL_ENVELOPE_SEK_M", "Fixed 2027 Metropolitan Electric Fleet & Depot Capital Budget", 420.0, "SEK_M"])
-    ws2.append(["TIER_FULL_CONV_MIN", "Full Depot & E-Bus Conversion lower bound (inclusive)", 42.0, "SEK_M"])
-    ws2.append(["TIER_STD_UPGRADE_MIN", "Standard E-Bus Fleet Upgrade lower bound (inclusive)", 25.0, "SEK_M"])
-    ws2.append(["WINTER_DESIGN_TEMP_C", "Standard Gothenburg winter design temperature", -6.0, "deg_C"])
-    ws2.append(["TERMINAL_DEPARTURE_SOC_PCT", "Standard terminal departure battery state of charge", 92.0, "pct"])
-    ws2.append(["BATTERY_BUFFER_PP", "Baseline battery thermal reserve buffer before relief-bus deficit", 30.0, "pp"])
-    ws2.append(["ROLLOUT_FARE_DISCOUNT_PCT", "2027 all-channel transfer-fare integration discount", 25.0, "pct"])
-    _style_sheet(ws2, [28, 56, 12, 12])
-
-    sched_path = os.path.join(out_dir, FILES["schedule_xlsx"])
-    wb.save(sched_path)
-    postprocess.normalize_ooxml(
-        sched_path, PEOPLE["elec"], PEOPLE["director"],
-        "2027-01-08T08:40:00Z", "2027-01-15T14:22:36Z",
-        excel=True, company=ORG,
+    # 6. precinct_rebate_schedule_2027.xlsx (Precinct_Rebate_Terms + Parcel_Employment_2027)
+    wb_reb = openpyxl.Workbook()
+    ws_terms = wb_reb.active
+    ws_terms.title = "Precinct_Rebate_Terms"
+    term_rows = []
+    for idx, p in enumerate(core.PRECINCTS, start=1):
+        sp = core.PRECINCT_SPECS[p]
+        term_rows.append([
+            f"REB-2027-0{idx}", p, sp["name"], "PROPOSED_2027",
+            float(sp["rebate_2027"]), int(sp["emp_2027"]), 24.0, "2026-12-10",
+        ])
+    # 2 superseded DRAFT_2026 rows
+    term_rows.append(["REB-2026-D01", "LOGA-HUB", core.PRECINCT_SPECS["LOGA-HUB"]["name"], "DRAFT_2026", 850.0, 11800, 24.0, "2026-08-19"])
+    term_rows.append(["REB-2026-D02", "WYNN-PRT", core.PRECINCT_SPECS["WYNN-PRT"]["name"], "DRAFT_2026", 1100.0, 24000, 24.0, "2026-08-19"])
+    _style_sheet(
+        ws_terms,
+        ["schedule_id", "precinct_code", "corridor_name", "status", "proposed_2027_rebate_aud",
+         "planned_2027_employees", "trip_social_value_aud", "issue_date"],
+        term_rows,
+        num_fmts=[None, None, None, None, "#,##0", "#,##0", "0.00", None],
+        widths=[15, 13, 38, 15, 22, 20, 19, 13],
     )
 
-    # 8. Distractor TSV: harbor_ferry_boardings_2026.tsv (2,184 daily harbor ferry records)
-    ferry_rows = []
-    ferry_lines = ["ALVSNABBEN-285", "ALVSNABBEN-286", "STYRSO-281", "STYRSO-282", "LINDHOLMEN-FERRY", "MARSTRAND-289"]
-    for i, d in enumerate(year_days):
-        for fl in ferry_lines:
-            pax = int(rng.poisson(1450 if "ALVSNABBEN" in fl else 780))
-            ferry_rows.append([f"FRY-2026-{i + 1:03d}-{fl[:4]}", d.isoformat(), fl, pax, round(float(rng.uniform(96.5, 99.8)), 1)])
-    _write_csv(
-        os.path.join(out_dir, FILES["ferry_csv"]),
-        ["ferry_log_id", "service_date", "ferry_line_code", "daily_passengers", "schedule_reliability_pct"],
-        ferry_rows,
-        delimiter="\t",
+    ws_par = wb_reb.create_sheet("Parcel_Employment_2027")
+    par_rows = []
+    for pi, p in enumerate(core.PRECINCTS):
+        sc = d2["sched_2027"][p]
+        p_mask = np.where(p_prec_base == pi)[0]
+        assert len(p_mask) == len(sc["emp"])
+        for j, pid_i in enumerate(p_mask):
+            par_rows.append([
+                parcel_ids[int(pid_i)],
+                p,
+                core.S2_SECTORS[int(sc["sec"][j])],
+                round(float(sc["dist"][j]), 3),
+                round(float(sc["emp"][j]), 4),
+            ])
+    _style_sheet(
+        ws_par,
+        ["parcel_id", "precinct_code", "commercial_sector", "rail_station_dist_km", "planned_2027_fte_employees"],
+        par_rows,
+        num_fmts=[None, None, None, "0.000", "0.0000"],
+        widths=[16, 14, 18, 20, 24],
+    )
+    _save_xlsx(
+        wb_reb, os.path.join(out_dir, "precinct_rebate_schedule_2027.xlsx"),
+        creator="Kayla Dean",
+        created="2026-12-10T01:12:00Z",
+        modified="2026-12-11T04:48:00Z",
     )
 
-    # 9. Distractor XLSX: street_lighting_energy_2026.xlsx (municipal street-lighting energy ledger)
-    wb_l = openpyxl.Workbook()
-    wsl = wb_l.active
-    wsl.title = "LED_StreetLighting_2026"
-    wsl.append(["district_zone", "luminaire_count", "led_conversion_pct", "annual_mwh_2026", "maintenance_cost_sek_k"])
-    light_rows = [
-        ("CENTRUM", 14280, 94.2, 4120.5, 6840),
-        ("HISINGEN", 18640, 88.5, 5890.2, 8120),
-        ("SYD", 11420, 91.0, 3480.8, 5290),
-        ("VAST", 12950, 86.4, 4015.4, 5910),
-        ("NORD", 10380, 83.7, 3620.0, 5140),
-        ("OST", 9640, 89.2, 2945.6, 4680),
-        ("ARENDAL", 7820, 92.6, 2410.3, 3920),
-    ]
-    for lr in light_rows:
-        wsl.append(list(lr))
-    _style_sheet(wsl, [16, 18, 20, 18, 24])
-    light_path = os.path.join(out_dir, FILES["lighting_xlsx"])
-    wb_l.save(light_path)
-    postprocess.normalize_ooxml(
-        light_path, PEOPLE["depot"], PEOPLE["director"],
-        "2027-01-05T09:18:00Z", "2027-01-11T15:10:04Z",
-        excel=True, company=ORG,
+    # 7. subsurface_culvert_register_2026.csv + 8. cadastral_construction_archive_1997_2026.csv + 9. culvert_cctv_inspection_log_2021_2026.csv
+    reg_rows = []
+    cad_rows = []
+    cctv_rows = []
+    insp_id_counter = 1
+    for r in d3["records"]:
+        cid = f"MB-CUL-{r['asset_id'] + 1:05d}"
+        p = core.PRECINCTS[r["precinct"]]
+        soil = core.S3_SOILS[r["soil"]]
+        inst_d = _yr_to_date(r["inst_yr"])
+        cmms_d = dt.date(2021, 1, 1) if r["inst_yr"] <= core.S3_CMMS_MIGRATION_YR else inst_d
+        diam = int(rng_mess.choice([600, 750, 900, 1050, 1200, 1500]))
+        status_26 = "DECOMMISSIONED_FAILED" if r["failed"] == 1 else "ACTIVE_INTACT"
+        reg_rows.append([
+            cid, p, soil, cmms_d.strftime("%Y-%m-%d"), diam,
+            f"{r['rep_cost_k'] * 1000.0:.2f}", status_26,
+        ])
+        lot_no = 100 + (r["asset_id"] * 37) % 899
+        rp_no = 12000 + (r["asset_id"] * 13) % 77999
+        cad_rows.append([
+            cid, inst_d.strftime("%Y-%m-%d"), f"Lot {lot_no} / RP{rp_no}",
+            LEGACY_SHIRE[p], PIPE_MATS[r["asset_id"] % len(PIPE_MATS)],
+        ])
+
+        # Convert inspection fractional years to strictly increasing dates > cmms_d and <= 2026-12-30
+        prev_d = cmms_d
+        n_ins = len(r["insp_dates"])
+        for j, t_ins in enumerate(r["insp_dates"]):
+            ins_d = _yr_to_date(t_ins)
+            if ins_d <= prev_d:
+                ins_d = min(dt.date(2026, 12, 30), prev_d + dt.timedelta(days=14))
+            prev_d = ins_d
+            is_fail_here = (r["failed"] == 1) and (j == n_ins - 1)
+            cond = "FAILED_COLLAPSE_RISK" if is_fail_here else "INTACT"
+            p_out = core.PRECINCT_SPECS[p]["legacy"] if ins_d.year < 2025 else p
+            slash = bool(rng_mess.random() < 0.26)
+            silt = int(rng_mess.integers(15, 220))
+            cctv_rows.append([
+                f"CCTV-{insp_id_counter:06d}", cid, p_out, _fmt_date(ins_d, slash),
+                CCTV_CREWS[(insp_id_counter - 1) % len(CCTV_CREWS)], cond, silt,
+            ])
+            insp_id_counter += 1
+
+    with open(os.path.join(out_dir, "subsurface_culvert_register_2026.csv"), "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["culvert_id", "precinct_code", "soil_zone", "cmms_entry_date", "pipe_diameter_mm", "replacement_cost_aud", "status_2026_12_31"])
+        w.writerows(reg_rows)
+
+    with open(os.path.join(out_dir, "cadastral_construction_archive_1997_2026.csv"), "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["culvert_id", "original_install_date", "cadastral_lot_plan", "original_shire", "lining_material"])
+        w.writerows(cad_rows)
+
+    # Add 110 exact duplicate CCTV export replays and shuffle
+    dup3_idx = rng_mess.choice(len(cctv_rows), size=110, replace=False)
+    for di in dup3_idx:
+        cctv_rows.append(list(cctv_rows[int(di)]))
+    perm3 = rng_mess.permutation(len(cctv_rows))
+    with open(os.path.join(out_dir, "culvert_cctv_inspection_log_2021_2026.csv"), "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["inspection_id", "culvert_id", "precinct_code", "inspection_date", "camera_crew_code", "condition_finding", "silt_depth_mm"])
+        for pi_idx in perm3:
+            w.writerow(cctv_rows[int(pi_idx)])
+
+    # 10. capital_upgrade_proposals_2027.xlsx (6 PROPOSED_2027 + 2 superseded DRAFT_2026)
+    wb_prop = openpyxl.Workbook()
+    ws_prop = wb_prop.active
+    ws_prop.title = "Capital_Proposals_2027"
+    prop_rows = []
+    for idx, p in enumerate(core.PRECINCTS, start=1):
+        sp = core.PRECINCT_SPECS[p]
+        prop_rows.append([
+            f"MBM-2027-P0{idx}", p, sp["name"], "PROPOSED_2027",
+            float(sp["capex_m"]), float(core.MIN_NET_FLOOR_AUD_M), float(core.CAP_BUDGET_AUD_M),
+            float(core.VOT_AUD_PER_HR), float(core.PEAK_HRS_PER_YR), float(core.S1_FEED_OCC), "2026-12-12",
+        ])
+    prop_rows.append(["MBM-2026-D01", "REDC-PEN", core.PRECINCT_SPECS["REDC-PEN"]["name"], "DRAFT_2026", 69.5, 15.0, 175.0, 30.0, 480.0, 1.24, "2026-07-22"])
+    prop_rows.append(["MBM-2026-D02", "IPSW-COR", core.PRECINCT_SPECS["IPSW-COR"]["name"], "DRAFT_2026", 54.0, 15.0, 175.0, 30.0, 480.0, 1.24, "2026-07-22"])
+    _style_sheet(
+        ws_prop,
+        ["proposal_id", "precinct_code", "corridor_name", "status", "capital_cost_aud_m",
+         "net_value_hurdle_aud_m", "budget_envelope_aud_m", "vot_aud_per_person_hr",
+         "annual_peak_hours", "feeder_veh_occupancy", "prepared_date"],
+        prop_rows,
+        num_fmts=[None, None, None, None, "0.0", "0.00", "0.0", "0.00", "0", "0.00", None],
+        widths=[15, 13, 38, 15, 18, 20, 20, 19, 17, 19, 14],
     )
+    _save_xlsx(
+        wb_prop, os.path.join(out_dir, "capital_upgrade_proposals_2027.xlsx"),
+        creator="Lydia Davis",
+        created="2026-12-12T02:05:00Z",
+        modified="2026-12-14T05:16:00Z",
+    )
+
+    # 11. historical_corridor_appraisal_summary_2024_2026.xlsx (neutral alphabetical/code historical desk summary)
+    wb_hist = openpyxl.Workbook()
+    ws_h = wb_hist.active
+    ws_h.title = "Historical_Desk_Summary"
+    hist_rows = []
+    for pi, p in enumerate(sorted(core.PRECINCTS)):
+        p_idx = core.PRECINCTS.index(p)
+        m_art_pre = (d1["precinct"] == p_idx) & (d1["role"] == "ARTERIAL") & (d1["treated"] < 0.5)
+        m_art_post = (d1["precinct"] == p_idx) & (d1["role"] == "ARTERIAL") & (d1["treated"] > 0.5)
+        raw_art_drop = float(np.mean(d1["tt_min_km"][m_art_pre]) - np.mean(d1["tt_min_km"][m_art_post]))
+
+        m_p2 = d2["precinct"] == p_idx
+        raw_opt_rate = 100.0 * float(np.mean(d2["D"][m_p2]))
+        raw_trip_gap = float(np.mean(d2["y"][m_p2 & (d2["D"] < 0.5)]) - np.mean(d2["y"][m_p2 & (d2["D"] > 0.5)]))
+
+        m_p3 = d3["precinct"] == p_idx
+        cmms_ann_fail = 100.0 * float(np.sum(d3["failed"][m_p3]) / max(1.0, np.sum(d3["a_cmms_R"][m_p3])))
+        n_active = int(np.sum(m_p3 & (d3["failed"] == 0)))
+        hist_rows.append([
+            p, core.PRECINCT_SPECS[p]["name"],
+            round(raw_art_drop, 3), round(raw_opt_rate, 1), round(raw_trip_gap, 1),
+            n_active, round(cmms_ann_fail, 2),
+        ])
+    _style_sheet(
+        ws_h,
+        ["precinct_code", "corridor_name", "observed_arterial_tt_drop_min_km",
+         "pilot_rebate_optin_pct", "raw_nonoptin_minus_optin_trips_yr",
+         "active_intact_culverts_2026_12_31", "post_2021_cmms_annual_failure_pct"],
+        hist_rows,
+        num_fmts=[None, None, "0.000", "0.0", "0.0", "#,##0", "0.00"],
+        widths=[14, 38, 28, 22, 30, 28, 30],
+    )
+    _save_xlsx(
+        wb_hist, os.path.join(out_dir, "historical_corridor_appraisal_summary_2024_2026.xlsx"),
+        creator="Richard Fleming",
+        created="2026-12-15T00:40:00Z",
+        modified="2026-12-16T03:22:00Z",
+    )
+
+    # 12. DISTRACTOR CSV: seq_ferry_terminal_ticketing_2026.csv (18 CityCat terminals x 12 months = 216 rows)
+    with open(os.path.join(out_dir, "seq_ferry_terminal_ticketing_2026.csv"), "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["billing_month", "terminal_name", "gocard_boardings", "concession_share_pct", "fare_revenue_aud", "vessel_dockings"])
+        for m in range(1, 13):
+            season = 1.0 + 0.11 * np.sin(2.0 * np.pi * (m - 1) / 12.0)
+            for ti, term in enumerate(FERRY_TERMINALS):
+                base_b = 18000 + (ti * 2350) % 29000
+                bd = int(round(base_b * season * rng_mess.uniform(0.92, 1.09)))
+                conc = round(float(rng_mess.uniform(22.0, 41.0)), 1)
+                rev = round(bd * rng_mess.uniform(2.65, 3.15), 2)
+                docks = int(round(rng_mess.uniform(820, 1480)))
+                w.writerow([f"2026-{m:02d}", term, bd, conc, f"{rev:.2f}", docks])
+
+    # 13. DISTRACTOR XLSX: council_street_lighting_maintenance_2026.xlsx (8 districts x 12 months = 96 rows)
+    wb_lit = openpyxl.Workbook()
+    ws_lit = wb_lit.active
+    ws_lit.title = "LED_Maintenance_2026"
+    lit_rows = []
+    for m in range(1, 13):
+        for di, dist_nm in enumerate(LIGHTING_DISTRICTS):
+            lamps = int(rng_mess.integers(42, 185))
+            faults = int(rng_mess.integers(14, 68))
+            resp_h = round(float(rng_mess.uniform(18.5, 44.0)), 1)
+            cost_aud = round(lamps * rng_mess.uniform(310.0, 395.0) + faults * 145.0, 2)
+            kwh_saved = int(round(lamps * rng_mess.uniform(190.0, 240.0)))
+            lit_rows.append([f"2026-{m:02d}", dist_nm, lamps, faults, resp_h, cost_aud, kwh_saved])
+    _style_sheet(
+        ws_lit,
+        ["month", "lighting_district", "led_luminaires_replaced", "control_box_faults",
+         "median_fault_response_hrs", "maintenance_spend_aud", "estimated_annual_kwh_saved"],
+        lit_rows,
+        num_fmts=[None, None, "#,##0", "#,##0", "0.0", "#,##0.00", "#,##0"],
+        widths=[11, 22, 22, 19, 24, 21, 25],
+    )
+    _save_xlsx(
+        wb_lit, os.path.join(out_dir, "council_street_lighting_maintenance_2026.xlsx"),
+        creator="Todd Holloway",
+        created="2026-12-03T01:30:00Z",
+        modified="2026-12-04T06:08:00Z",
+    )
+
+
+if __name__ == "__main__":
+    generate_pack(os.path.join(TASK_DIR, "target"))
+    print("Generated 13 data/spreadsheet files in ag_task4/target/.")
