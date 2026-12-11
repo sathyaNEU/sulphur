@@ -1,0 +1,752 @@
+{
+ "F1": "6.41",
+ "F2": "1.46",
+ "F3": "8.24",
+ "F4": "-32.8",
+ "F5": "2.52",
+ "F6": "4.04",
+ "agr severity": "6.07",
+ "balances": {
+  "Agriculture": [
+   860,
+   "1125073665.02"
+  ],
+  "Commercial real estate": [
+   640,
+   "1791592413.60"
+  ],
+  "Personal loans": [
+   9400,
+   "83484835.64"
+  ],
+  "Residential mortgages": [
+   6300,
+   "1581269223.33"
+  ],
+  "Vehicle and equipment": [
+   7600,
+   "142646057.61"
+  ]
+ },
+ "bands": {
+  "F1": [
+   "6.22",
+   "6.61"
+  ],
+  "F2": [
+   "1.41",
+   "1.56"
+  ],
+  "F3": [
+   "7.91",
+   "8.48"
+  ],
+  "F4": [
+   "-33.7",
+   "-31.8"
+  ],
+  "F5": [
+   "1.95",
+   "2.61"
+  ],
+  "F6": [
+   "3.68",
+   "4.20"
+  ]
+ },
+ "call": "Agriculture",
+ "call code": "AGR",
+ "core prices": {
+  "S1 fixed alone": 35,
+  "S2 fixed alone": 35,
+  "S3 fixed alone": 35,
+  "calibrated run route": 10,
+  "cutoff run route": 10,
+  "generous run route": 10,
+  "golden": 100,
+  "hedge run route": 10,
+  "reflex route (every stump lost)": 10,
+  "rigorous standard route": 10,
+  "step1 and step2 lost": 35,
+  "step1 and step3 lost": 35,
+  "step1 lost alone": 60,
+  "step2 and step3 lost": 35,
+  "step2 lost alone": 60,
+  "step3 lost alone": 60
+ },
+ "counts": {
+  "agr_zero_years": 7,
+  "annual_rows": 185,
+  "cre_zero_years": 8,
+  "defaults": {
+   "AGR": 122,
+   "CRE": 135,
+   "PER": 4686,
+   "RES": 780,
+   "VEH": 3373
+  },
+  "desk_reviews": 82,
+  "loan_years": {
+   "AGR": 9997,
+   "CRE": 8803,
+   "PER": 199578,
+   "RES": 134938,
+   "VEH": 145043
+  },
+  "national_rows": 649,
+  "old_dates": 200,
+  "panel_2026": {
+   "PER": 9400,
+   "VEH": 7600
+  },
+  "panel_history_loans": {
+   "PER": 81486,
+   "VEH": 61337
+  },
+  "panel_rows": 159893,
+  "record_rows": 187,
+  "record_years": 37,
+  "revised_periods": 1,
+  "superseded_rows": 70,
+  "tape": {
+   "AGR": 860,
+   "CRE": 640
+  },
+  "tape_rows": 1500,
+  "transfer_rows": 2
+ },
+ "effort R1": {
+  "Agriculture": 1.22,
+  "Commercial real estate": 1.53,
+  "Personal loans": 2.35,
+  "Residential mortgages": 0.58,
+  "Vehicle and equipment": 2.33
+ },
+ "effort R2": {
+  "Personal loans": 6.41,
+  "Vehicle and equipment": 1.46
+ },
+ "effort R3": 8.24,
+ "effort R4": -32.75,
+ "effort R5": {
+  "Agriculture": 2.52,
+  "Commercial real estate": 4.04
+ },
+ "effort R6": {
+  "Agriculture": 0.602,
+  "Commercial real estate": 0.512,
+  "Personal loans": 0.36,
+  "Residential mortgages": 0.339,
+  "Vehicle and equipment": 0.515
+ },
+ "effort R7": [
+  "Agriculture"
+ ],
+ "falsification": {
+  "s2 rmse": {
+   "golden": "0.0016",
+   "index at face value": "0.0485",
+   "textbook reverse filter": "0.0367"
+  },
+  "s3 zero years": {
+   "Vasicek on the observed rates": "0.0",
+   "golden": "8.0",
+   "observed": "7.0",
+   "raw dispersion with binomial draws": "10.0"
+  }
+ },
+ "family range": {
+  "F1": [
+   "6.37",
+   "6.60"
+  ],
+  "F2": [
+   "1.43",
+   "1.56"
+  ],
+  "F3": [
+   "7.91",
+   "8.27"
+  ],
+  "F4": [
+   "-32.8",
+   "-31.8"
+  ],
+  "F5": [
+   "1.95",
+   "2.61"
+  ],
+  "F6": [
+   "3.68",
+   "4.20"
+  ]
+ },
+ "freed triggers": {
+  "PER": [
+   "dishonoured payment"
+  ],
+  "VEH": [
+   "dishonoured payment"
+  ]
+ },
+ "hint routes": {
+  "history logit without it": {
+   "PER": "3.56",
+   "VEH": "2.10"
+  },
+  "moments net of binomial noise": {
+   "AGR": "0.00",
+   "CRE": "2.37"
+  },
+  "moved trigger left out": {
+   "PER": "6.42",
+   "VEH": "1.54"
+  },
+  "single-trigger consensus": {
+   "PER": "6.29",
+   "VEH": "1.73"
+  }
+ },
+ "inputs": {
+  "Agriculture": {
+   "2027 default rate pct": "1.24",
+   "asset correlation pct": "2.52",
+   "credit capital per dollar pct": "0.153",
+   "expected loss per dollar pct": "0.075",
+   "long-run default rate pct": "1.22",
+   "loss given default pct": "6.07",
+   "net margin pct": "0.1671",
+   "return": "0.602"
+  },
+  "Commercial real estate": {
+   "2027 default rate pct": "1.50",
+   "asset correlation pct": "4.04",
+   "credit capital per dollar pct": "0.351",
+   "expected loss per dollar pct": "0.124",
+   "long-run default rate pct": "1.53",
+   "loss given default pct": "8.24",
+   "net margin pct": "0.3031",
+   "return": "0.512"
+  },
+  "Personal loans": {
+   "2027 default rate pct": "6.41",
+   "asset correlation pct": "3.89",
+   "credit capital per dollar pct": "4.074",
+   "expected loss per dollar pct": "4.618",
+   "long-run default rate pct": "2.35",
+   "loss given default pct": "72.00",
+   "net margin pct": "6.0865",
+   "return": "0.360"
+  },
+  "Residential mortgages": {
+   "2027 default rate pct": "0.44",
+   "asset correlation pct": "9.63",
+   "credit capital per dollar pct": "0.703",
+   "expected loss per dollar pct": "0.070",
+   "long-run default rate pct": "0.58",
+   "loss given default pct": "16.00",
+   "net margin pct": "0.3088",
+   "return": "0.339"
+  },
+  "Vehicle and equipment": {
+   "2027 default rate pct": "1.46",
+   "asset correlation pct": "3.12",
+   "credit capital per dollar pct": "2.197",
+   "expected loss per dollar pct": "0.670",
+   "long-run default rate pct": "2.33",
+   "loss given default pct": "46.00",
+   "net margin pct": "1.8009",
+   "return": "0.515"
+  }
+ },
+ "likelihood ratios": {
+  "PER": [
+   "204.2",
+   "7.6",
+   "21.4",
+   "28.2"
+  ],
+  "VEH": [
+   "40.7",
+   "9.8",
+   "1.3",
+   "9.5"
+  ]
+ },
+ "long-run mean of annual rates pct": {
+  "Agriculture": "1.20",
+  "Commercial real estate": "1.40",
+  "Personal loans": "2.34",
+  "Residential mortgages": "0.54",
+  "Vehicle and equipment": "2.40"
+ },
+ "margin": {
+  "family nearest gap": "0.062",
+  "golden gap": "0.087",
+  "runner-up": "Vehicle and equipment"
+ },
+ "out of time 2025": {
+  "PER": [
+   "154.2",
+   44
+  ],
+  "VEH": [
+   "180.7",
+   181
+  ]
+ },
+ "perturbations": [
+  {
+   "call": "Agriculture",
+   "input": "F1 at its band's low edge (6.22 per cent)"
+  },
+  {
+   "call": "Agriculture",
+   "input": "F1 at its band's high edge (6.61 per cent)"
+  },
+  {
+   "call": "Agriculture",
+   "input": "F2 at its band's low edge (1.41 per cent)"
+  },
+  {
+   "call": "Agriculture",
+   "input": "F2 at its band's high edge (1.56 per cent)"
+  },
+  {
+   "call": "Agriculture",
+   "input": "F3 at its band's low edge (7.91 per cent)"
+  },
+  {
+   "call": "Agriculture",
+   "input": "F3 at its band's high edge (8.48 per cent)"
+  },
+  {
+   "call": "Agriculture",
+   "input": "F5 at its band's low edge (1.95 per cent)"
+  },
+  {
+   "call": "Agriculture",
+   "input": "F5 at its band's high edge (2.61 per cent)"
+  },
+  {
+   "call": "Agriculture",
+   "input": "F6 at its band's low edge (3.68 per cent)"
+  },
+  {
+   "call": "Agriculture",
+   "input": "F6 at its band's high edge (4.20 per cent)"
+  }
+ ],
+ "returns": {
+  "Agriculture": "0.602",
+  "Commercial real estate": "0.512",
+  "Personal loans": "0.360",
+  "Residential mortgages": "0.339",
+  "Vehicle and equipment": "0.515"
+ },
+ "route calls": {
+  "careful (label shift held, national gap, Vasicek)": "Personal loans",
+  "family 0": "Agriculture",
+  "family 1": "Agriculture",
+  "family 10": "Agriculture",
+  "family 11": "Agriculture",
+  "family 2": "Agriculture",
+  "family 3": "Agriculture",
+  "family 4": "Agriculture",
+  "family 5": "Agriculture",
+  "family 6": "Agriculture",
+  "family 7": "Agriculture",
+  "family 8": "Agriculture",
+  "family 9": "Agriculture",
+  "fixed alone S1": "Vehicle and equipment",
+  "fixed alone S2": "Personal loans",
+  "fixed alone S3": "Personal loans",
+  "golden": "Agriculture",
+  "lattice S1": "Personal loans",
+  "lattice S1+S2": "Personal loans",
+  "lattice S1+S2+S3": "Personal loans",
+  "lattice S1+S3": "Personal loans",
+  "lattice S2": "Commercial real estate",
+  "lattice S2+S3": "Vehicle and equipment",
+  "lattice S3": "Vehicle and equipment",
+  "over-corrected S1": "Personal loans",
+  "over-corrected S2": "Vehicle and equipment",
+  "over-corrected S3": "Residential mortgages",
+  "quick (last year's rate, booked index, raw dispersion)": "Personal loans",
+  "rigorous (history logit, reverse filter, Vasicek)": "Personal loans",
+  "run calibrated": "Personal loans",
+  "run calibrated:gap-smoothed": "Personal loans",
+  "run calibrated:national-only": "Personal loans",
+  "run cutoff": "Personal loans",
+  "run cutoff:c1": "Personal loans",
+  "run cutoff:c3": "Personal loans",
+  "run cutoff:scaled": "Personal loans",
+  "run generous": "Personal loans",
+  "run generous:label-shift": "Personal loans",
+  "run generous:literature-a": "Personal loans",
+  "run hedge": "Personal loans",
+  "run hedge:label-shift": "Personal loans",
+  "run hedge:share-kept": "Personal loans"
+ },
+ "route returns": {
+  "careful (label shift held, national gap, Vasicek)": {
+   "Agriculture": "0.325",
+   "Commercial real estate": "0.427",
+   "Personal loans": "0.685",
+   "Residential mortgages": "0.308",
+   "Vehicle and equipment": "0.600"
+  },
+  "family 0": {
+   "Agriculture": "0.610",
+   "Commercial real estate": "0.548",
+   "Personal loans": "0.368",
+   "Residential mortgages": "0.339",
+   "Vehicle and equipment": "0.519"
+  },
+  "family 1": {
+   "Agriculture": "0.602",
+   "Commercial real estate": "0.515",
+   "Personal loans": "0.366",
+   "Residential mortgages": "0.339",
+   "Vehicle and equipment": "0.517"
+  },
+  "family 10": {
+   "Agriculture": "0.724",
+   "Commercial real estate": "0.494",
+   "Personal loans": "0.411",
+   "Residential mortgages": "0.225",
+   "Vehicle and equipment": "0.573"
+  },
+  "family 11": {
+   "Agriculture": "0.605",
+   "Commercial real estate": "0.515",
+   "Personal loans": "0.311",
+   "Residential mortgages": "0.282",
+   "Vehicle and equipment": "0.456"
+  },
+  "family 2": {
+   "Agriculture": "0.602",
+   "Commercial real estate": "0.511",
+   "Personal loans": "0.346",
+   "Residential mortgages": "0.339",
+   "Vehicle and equipment": "0.512"
+  },
+  "family 3": {
+   "Agriculture": "0.605",
+   "Commercial real estate": "0.507",
+   "Personal loans": "0.365",
+   "Residential mortgages": "0.314",
+   "Vehicle and equipment": "0.521"
+  },
+  "family 4": {
+   "Agriculture": "0.588",
+   "Commercial real estate": "0.498",
+   "Personal loans": "0.327",
+   "Residential mortgages": "0.338",
+   "Vehicle and equipment": "0.505"
+  },
+  "family 5": {
+   "Agriculture": "0.594",
+   "Commercial real estate": "0.500",
+   "Personal loans": "0.331",
+   "Residential mortgages": "0.289",
+   "Vehicle and equipment": "0.468"
+  },
+  "family 6": {
+   "Agriculture": "0.593",
+   "Commercial real estate": "0.501",
+   "Personal loans": "0.335",
+   "Residential mortgages": "0.285",
+   "Vehicle and equipment": "0.471"
+  },
+  "family 7": {
+   "Agriculture": "0.619",
+   "Commercial real estate": "0.526",
+   "Personal loans": "0.395",
+   "Residential mortgages": "0.396",
+   "Vehicle and equipment": "0.529"
+  },
+  "family 8": {
+   "Agriculture": "0.609",
+   "Commercial real estate": "0.514",
+   "Personal loans": "0.366",
+   "Residential mortgages": "0.341",
+   "Vehicle and equipment": "0.499"
+  },
+  "family 9": {
+   "Agriculture": "0.705",
+   "Commercial real estate": "0.548",
+   "Personal loans": "0.409",
+   "Residential mortgages": "0.260",
+   "Vehicle and equipment": "0.557"
+  },
+  "fixed alone S1": {
+   "Agriculture": "0.325",
+   "Commercial real estate": "0.427",
+   "Personal loans": "0.347",
+   "Residential mortgages": "0.308",
+   "Vehicle and equipment": "0.481"
+  },
+  "fixed alone S2": {
+   "Agriculture": "0.318",
+   "Commercial real estate": "0.317",
+   "Personal loans": "0.685",
+   "Residential mortgages": "0.308",
+   "Vehicle and equipment": "0.600"
+  },
+  "fixed alone S3": {
+   "Agriculture": "0.614",
+   "Commercial real estate": "0.689",
+   "Personal loans": "0.711",
+   "Residential mortgages": "0.339",
+   "Vehicle and equipment": "0.642"
+  },
+  "golden": {
+   "Agriculture": "0.602",
+   "Commercial real estate": "0.512",
+   "Personal loans": "0.360",
+   "Residential mortgages": "0.339",
+   "Vehicle and equipment": "0.515"
+  },
+  "lattice S1": {
+   "Agriculture": "0.602",
+   "Commercial real estate": "0.512",
+   "Personal loans": "0.711",
+   "Residential mortgages": "0.339",
+   "Vehicle and equipment": "0.642"
+  },
+  "lattice S1+S2": {
+   "Agriculture": "0.614",
+   "Commercial real estate": "0.689",
+   "Personal loans": "0.711",
+   "Residential mortgages": "0.339",
+   "Vehicle and equipment": "0.642"
+  },
+  "lattice S1+S2+S3": {
+   "Agriculture": "0.325",
+   "Commercial real estate": "0.427",
+   "Personal loans": "0.685",
+   "Residential mortgages": "0.308",
+   "Vehicle and equipment": "0.600"
+  },
+  "lattice S1+S3": {
+   "Agriculture": "0.318",
+   "Commercial real estate": "0.317",
+   "Personal loans": "0.685",
+   "Residential mortgages": "0.308",
+   "Vehicle and equipment": "0.600"
+  },
+  "lattice S2": {
+   "Agriculture": "0.614",
+   "Commercial real estate": "0.689",
+   "Personal loans": "0.360",
+   "Residential mortgages": "0.339",
+   "Vehicle and equipment": "0.515"
+  },
+  "lattice S2+S3": {
+   "Agriculture": "0.325",
+   "Commercial real estate": "0.427",
+   "Personal loans": "0.347",
+   "Residential mortgages": "0.308",
+   "Vehicle and equipment": "0.481"
+  },
+  "lattice S3": {
+   "Agriculture": "0.318",
+   "Commercial real estate": "0.317",
+   "Personal loans": "0.347",
+   "Residential mortgages": "0.308",
+   "Vehicle and equipment": "0.481"
+  },
+  "over-corrected S1": {
+   "Agriculture": "0.602",
+   "Commercial real estate": "0.512",
+   "Personal loans": "0.711",
+   "Residential mortgages": "0.339",
+   "Vehicle and equipment": "0.642"
+  },
+  "over-corrected S2": {
+   "Agriculture": "0.373",
+   "Commercial real estate": "0.193",
+   "Personal loans": "0.360",
+   "Residential mortgages": "0.339",
+   "Vehicle and equipment": "0.515"
+  },
+  "over-corrected S3": {
+   "Agriculture": "2.807",
+   "Commercial real estate": "2.321",
+   "Personal loans": "1.294",
+   "Residential mortgages": "2.997",
+   "Vehicle and equipment": "1.796"
+  },
+  "quick (last year's rate, booked index, raw dispersion)": {
+   "Agriculture": "0.254",
+   "Commercial real estate": "0.410",
+   "Personal loans": "1.571",
+   "Residential mortgages": "0.252",
+   "Vehicle and equipment": "0.329"
+  },
+  "rigorous (history logit, reverse filter, Vasicek)": {
+   "Agriculture": "0.197",
+   "Commercial real estate": "0.120",
+   "Personal loans": "0.905",
+   "Residential mortgages": "0.308",
+   "Vehicle and equipment": "0.431"
+  },
+  "run calibrated": {
+   "Agriculture": "0.325",
+   "Commercial real estate": "0.427",
+   "Personal loans": "1.210",
+   "Residential mortgages": "0.308",
+   "Vehicle and equipment": "0.431"
+  },
+  "run calibrated:gap-smoothed": {
+   "Agriculture": "0.325",
+   "Commercial real estate": "0.460",
+   "Personal loans": "1.210",
+   "Residential mortgages": "0.308",
+   "Vehicle and equipment": "0.431"
+  },
+  "run calibrated:national-only": {
+   "Agriculture": "0.254",
+   "Commercial real estate": "0.419",
+   "Personal loans": "1.049",
+   "Residential mortgages": "0.252",
+   "Vehicle and equipment": "0.478"
+  },
+  "run cutoff": {
+   "Agriculture": "0.358",
+   "Commercial real estate": "0.598",
+   "Personal loans": "1.048",
+   "Residential mortgages": "0.252",
+   "Vehicle and equipment": "0.458"
+  },
+  "run cutoff:c1": {
+   "Agriculture": "0.313",
+   "Commercial real estate": "0.510",
+   "Personal loans": "1.162",
+   "Residential mortgages": "0.252",
+   "Vehicle and equipment": "0.401"
+  },
+  "run cutoff:c3": {
+   "Agriculture": "0.317",
+   "Commercial real estate": "0.489",
+   "Personal loans": "1.173",
+   "Residential mortgages": "0.252",
+   "Vehicle and equipment": "0.375"
+  },
+  "run cutoff:scaled": {
+   "Agriculture": "0.358",
+   "Commercial real estate": "0.598",
+   "Personal loans": "1.154",
+   "Residential mortgages": "0.252",
+   "Vehicle and equipment": "0.416"
+  },
+  "run generous": {
+   "Agriculture": "0.203",
+   "Commercial real estate": "0.123",
+   "Personal loans": "0.606",
+   "Residential mortgages": "0.316",
+   "Vehicle and equipment": "0.572"
+  },
+  "run generous:label-shift": {
+   "Agriculture": "0.325",
+   "Commercial real estate": "0.427",
+   "Personal loans": "0.685",
+   "Residential mortgages": "0.308",
+   "Vehicle and equipment": "0.600"
+  },
+  "run generous:literature-a": {
+   "Agriculture": "0.332",
+   "Commercial real estate": "0.457",
+   "Personal loans": "0.606",
+   "Residential mortgages": "0.316",
+   "Vehicle and equipment": "0.572"
+  },
+  "run hedge": {
+   "Agriculture": "0.254",
+   "Commercial real estate": "0.410",
+   "Personal loans": "1.049",
+   "Residential mortgages": "0.252",
+   "Vehicle and equipment": "0.478"
+  },
+  "run hedge:label-shift": {
+   "Agriculture": "0.254",
+   "Commercial real estate": "0.410",
+   "Personal loans": "0.794",
+   "Residential mortgages": "0.252",
+   "Vehicle and equipment": "0.666"
+  },
+  "run hedge:share-kept": {
+   "Agriculture": "0.254",
+   "Commercial real estate": "0.410",
+   "Personal loans": "0.685",
+   "Residential mortgages": "0.252",
+   "Vehicle and equipment": "0.619"
+  }
+ },
+ "routes": {
+  "F1": {
+   "history logit": "3.14",
+   "history logit with interactions": "3.15",
+   "label shift, every class rate held": "4.43",
+   "logit recalibrated": "1.35",
+   "logit with the snapshot share": "4.99",
+   "proportional scaling": "2.61",
+   "the 2026 realized rate carried": "0.50",
+   "two or more triggers": "3.15"
+  },
+  "F2": {
+   "history logit": "1.71",
+   "history logit with interactions": "1.71",
+   "label shift, every class rate held": "0.85",
+   "logit recalibrated": "1.72",
+   "logit with the snapshot share": "1.07",
+   "proportional scaling": "2.00",
+   "the 2026 realized rate carried": "2.40",
+   "two or more triggers": "1.81"
+  },
+  "F3": {
+   "appraisals from 2023 at face": "6.07",
+   "booked appraisal index": "6.09",
+   "literature constant": "6.66",
+   "national gap carried": "6.84",
+   "national gap, four-quarter mean": "6.50",
+   "national transaction index": "6.00",
+   "textbook reverse filter": "13.05"
+  },
+  "F4": {
+   "booked appraisal index": "-22.2",
+   "literature constant": "-27.0",
+   "national gap carried": "-27.6",
+   "national gap, four-quarter mean": "-25.5",
+   "national transaction index": "-16.3",
+   "textbook reverse filter": "-41.9"
+  },
+  "F5": {
+   "Vasicek fit to the rates": "5.72",
+   "Vasicek with its bootstrap": "5.53",
+   "default correlation": "0.23",
+   "raw dispersion": "7.64",
+   "raw dispersion, loan-weighted": "5.70",
+   "years with 200 loans or more": "5.08"
+  },
+  "F6": {
+   "Vasicek fit to the rates": "7.29",
+   "Vasicek with its bootstrap": "7.06",
+   "default correlation": "0.42",
+   "raw dispersion": "9.28",
+   "raw dispersion, loan-weighted": "7.03",
+   "years with 200 loans or more": "6.00"
+  }
+ },
+ "smoothing a": {
+  "commercial": "0.128",
+  "commercial textbook": "0.068",
+  "farmland": "0.215",
+  "farmland textbook": "0.123"
+ },
+ "variational default prior pct": {
+  "AGR": "2.91",
+  "CRE": "4.38"
+ }
+}

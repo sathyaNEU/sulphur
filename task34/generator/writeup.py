@@ -1,0 +1,250 @@
+"""submission.md from generator/figures.json: the answer blocks in the form of 2026-12-07, every figure emitted by
+results.py, none typed.
+
+    python3 task34/generator/writeup.py      -> writes task34/submission.md
+"""
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.dont_write_bytecode = True
+import world as WD  # noqa: E402
+
+TASK = os.path.dirname(HERE)
+F = json.load(open(os.path.join(HERE, "figures.json")))
+FILES = WD.FILES
+NAME = WD.BOOK_NAME
+
+
+def n(x):
+    return "{:,}".format(int(x))
+
+
+def b(k):
+    lo, hi = F["bands"][k]
+    return "band %s to %s" % (lo, hi)
+
+
+def ret(route, book):
+    return F["route returns"][route][book]
+
+
+def lst(xs):
+    return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
+
+
+def main():
+    c = F["counts"]
+    R = F["routes"]
+    I = F["inputs"]
+    pick = F["call"]
+    order = sorted(F["returns"], key=lambda k: -float(F["returns"][k]))
+    lat = {k: F["route calls"]["lattice " + k] for k in ("S1", "S2", "S3")}
+    lr = F["likelihood ratios"]
+    oot = F["out of time 2025"]
+    z = F["falsification"]["s3 zero years"]
+    freed = F["freed triggers"]
+    text = []
+    w = text.append
+    w("# task34: which lending book takes the 2027 growth allowance\n")
+    w("## Tags\n")
+    w("**Domain:** Banking, Credit & Financial Risk (expected credit loss and allowance modeling).")
+    w("**Task type:** which lending book takes a year's growth allowance under a filed return-on-capital rule. "
+      "**Analysis type:** Forecasting.\n")
+
+    rc = F["route calls"]
+    need = {"alone S1 history logit": "Personal loans", "alone S1 label shift held": "Personal loans",
+            "alone S2 booked appraisal index": "Commercial real estate",
+            "alone S2 national gap carried": "Commercial real estate",
+            "alone S3 Vasicek fit to the rates": "Vehicle and equipment",
+            "alone S3 raw dispersion": "Vehicle and equipment"}
+    wrong = {k: (rc[k], v) for k, v in need.items() if rc[k] != v}
+    assert not wrong, wrong
+    assert pick == "Agriculture", pick
+    w("## Final Recommendation\n")
+    w("Give the 2027 growth allowance to Agriculture, not to Personal loans, Commercial real estate or Vehicle and "
+      "equipment. Personal loans leads only when its 2027 default rate is read off the trigger history, Commercial "
+      "real estate only when its collateral is valued on the appraisal index as booked or with the national gap "
+      "carried onto it, and Vehicle and equipment only when the asset correlations are read off the spread of the "
+      "books' annual default rates; with the 2026 trigger counts, the collateral at market value and the "
+      "correlations net of counting noise, Agriculture earns the most in 2027 per dollar of credit capital.\n")
+
+    w("## Supplementary Questions\n")
+    w("### %s" % "growth_allowance_2027.xlsx")
+    w("Opens on the allocation (the book that takes the allowance and each book's return with its inputs), then the "
+      "consumer books' 2027 default rates, the collateral at market value, the asset correlations, the routes set "
+      "aside, and notes.\n")
+    w("1. Share of the personal and vehicle books' loans performing at 31 December 2026 that default during 2027, "
+      "per cent:")
+    w("   a. Personal loans %s per cent (%s)." % (F["F1"], b("F1")))
+    w("   b. Vehicle and equipment %s per cent (%s)." % (F["F2"], b("F2")))
+    w("2. Commercial real estate at today's market value:")
+    w("   a. Loss per dollar of balance on a default, %s per cent of balance (%s)." % (F["F3"], b("F3")))
+    w("   b. Move in local office market value since the end of 2022, %s per cent (%s)." % (F["F4"], b("F4")))
+    w("3. Asset correlation, per cent:")
+    w("   a. Agriculture %s per cent (%s)." % (F["F5"], b("F5")))
+    w("   b. Commercial real estate %s per cent (%s).\n" % (F["F6"], b("F6")))
+    w("### book_raroc_2027.csv")
+    w("One row per book for the planning system: net margin, 2027 default rate, loss given default, expected credit "
+      "loss, long-run default rate, asset correlation, credit capital, the return on credit capital and the "
+      "allowance flag.\n")
+
+    w("## Step-by-Step\n")
+    w("**Independent step 1: the share of the personal and vehicle books' performing loans that default during 2027**")
+    w("1. `%s` holds %s rows; %s rows a renewal re-keyed are marked superseded and come out, the snapshot dated "
+      "4 January 2021 is December 2020's, and Auto and Vehicle and equipment are one book. That leaves the December "
+      "snapshots 2016 to 2025 with their twelve-month outcomes (%s personal and %s vehicle loan-snapshots) and the "
+      "December 2026 snapshot of %s personal and %s vehicle loans with their four triggers and no outcome yet."
+      % (FILES["panel"], n(c["panel_rows"]), n(c["superseded_rows"]), n(c["panel_history_loans"]["PER"]),
+         n(c["panel_history_loans"]["VEH"]), n(c["panel_2026"]["PER"]), n(c["panel_2026"]["VEH"])))
+    e25, o25 = float(oot["PER"][0]), float(oot["PER"][1])
+    if abs(e25 - o25) <= 0.15 * o25:
+        oot_txt = ("and it passes its own out-of-time check (fitted to the 2016 to 2024 snapshots, it expects %s "
+                   "personal defaults from the December 2025 snapshot against %s)" % (oot["PER"][0], oot["PER"][1]))
+    else:
+        oot_txt = ("and its own out-of-time check already shows the trouble: fitted to the 2016 to 2024 snapshots, it "
+                   "expects %s personal defaults from the December 2025 snapshot against %s, because it carries the "
+                   "history's share of loans heading for default into a year whose share was different"
+                   % (oot["PER"][0], oot["PER"][1]))
+    w("2. The quick read carries the latest realized rate, the December 2025 snapshot's (Personal %s, Vehicle %s per "
+      "cent); a logit on the four triggers fitted on 2016 to 2025 and applied to the 2026 patterns files %s and %s "
+      "per cent, %s. Both carry the history's share of loans heading for default into 2026, when the 2026 trigger "
+      "counts say the share moved."
+      % (R["F1"]["the 2026 realized rate carried"], R["F2"]["the 2026 realized rate carried"],
+         R["F1"]["history logit"], R["F2"]["history logit"], oot_txt))
+    w("3. Holding each class's trigger rates at the history's and fitting only the 2026 share by EM on the 2026 "
+      "pattern counts gives %s and %s per cent, but the 2026 counts reject holding them: freeing one trigger's two "
+      "class rates at a time raises the 2026 log-likelihood by a likelihood-ratio statistic of %s (dishonoured "
+      "payment), %s, %s and %s for Personal loans and %s, %s, %s and %s for Vehicle and equipment, against 5.99 at "
+      "5 per cent on two parameters."
+      % (R["F1"]["label shift, every class rate held"], R["F2"]["label shift, every class rate held"],
+         lr["PER"][0], lr["PER"][1], lr["PER"][2], lr["PER"][3], lr["VEH"][0], lr["VEH"][1], lr["VEH"][2],
+         lr["VEH"][3]))
+    w("4. Freed the triggers in turn, each the one whose freeing raises the likelihood most while the statistic "
+      "clears 5.99 (Personal loans: %s; Vehicle and equipment: %s), and fitted the 2026 share by EM with those "
+      "triggers' class rates estimated on the 2026 counts and the other triggers' rates held at the 2016 to 2025 "
+      "history's, the triggers independent within each class."
+      % (lst(freed["PER"]), lst(freed["VEH"])))
+    w("5. Result: share of the performing loans that default during 2027, Personal loans %s per cent (%s) and "
+      "Vehicle and equipment %s per cent (%s).\n" % (F["F1"], b("F1"), F["F2"], b("F2")))
+
+    w("**Independent step 2: commercial real estate loss on default and the local office move at market value**")
+    w("1. `%s` holds %s loans (%s commercial, %s agricultural), each with its security's last full appraisal date "
+      "and value and its balance at 31 December 2026; %s dates written before the 2019 system change are "
+      "day/month/year, and the %s desk reviews record no new value, so each loan's value dates from its last full "
+      "appraisal. `%s` gives the region's appraisal-based index by property type; `%s` the national appraisal-based "
+      "and transaction-based indices and the Prairie farmland appraisal and sale-price series (%s revised period, "
+      "latest release kept)."
+      % (FILES["tape"], n(c["tape_rows"]), n(c["tape"]["CRE"]), n(c["tape"]["AGR"]), n(c["old_dates"]),
+         n(c["desk_reviews"]), FILES["regional"], FILES["national"], n(c["revised_periods"])))
+    w("2. Indexed on the regional appraisal index as booked, the commercial loss is %s per cent and local office "
+      "values moved %s per cent since 2022Q4. Appraisal indices trail the market, but the repairs that come first do "
+      "not fit: the national transaction-over-appraisal gap carried onto the local index gives %s and %s, because "
+      "the national office market fell far less than the local one; the textbook reverse filter, which takes the "
+      "smoothing share as one less the index's own first-order autocorrelation (a share of %s a quarter), gives %s "
+      "and %s, because true values here carry momentum of their own and the filter takes it for smoothing."
+      % (R["F3"]["booked appraisal index"], R["F4"]["booked appraisal index"], R["F3"]["national gap carried"],
+         R["F4"]["national gap carried"], F["smoothing a"]["commercial textbook"], R["F3"]["textbook reverse filter"],
+         R["F4"]["textbook reverse filter"]))
+    w("3. The national pair identifies the smoothing: each quarter the appraisal-based index moves a share of the way "
+      "to the transaction-based one, fitted on the log levels 2006 to 2026 pooled over office, retail and "
+      "industrial (%s of the gap a quarter; farmland %s on the Prairie pair from 2012, when it turns quarterly). "
+      "Unsmoothed the regional index at that share: each quarter's market level is the appraisal level less the "
+      "carried part of the last quarter's, divided by the share."
+      % (F["smoothing a"]["commercial"], F["smoothing a"]["farmland"]))
+    w("4. Each loan's market value is its appraised value moved by the unsmoothed index from its appraisal quarter "
+      "to 2026Q4; the loss is the balance less 94 per cent of that value where positive, plus 6 per cent of the "
+      "balance for the workout, summed over the book and divided by the book's balance (Growth Framework 4.4 and "
+      "4.5).")
+    w("5. Result: commercial real estate loss per dollar of balance on a default, %s per cent (%s); local office "
+      "market value %s per cent since the end of 2022 (%s).\n" % (F["F3"], b("F3"), F["F4"], b("F4")))
+
+    w("**Independent step 3: the agriculture and commercial real estate books' asset correlations**")
+    w("1. `%s` holds %s rows: an annual row per book and year 1990 to 2026 (Auto and Vehicle and equipment one "
+      "book) and %s transfer rows already counted inside the annual rows. Agriculture has %s loan-years and %s "
+      "defaults, Commercial real estate %s and %s; the long-run default rates are %s and %s per cent."
+      % (FILES["record"], n(c["record_rows"]), n(c["transfer_rows"]), n(c["loan_years"]["AGR"]),
+         n(c["defaults"]["AGR"]), n(c["loan_years"]["CRE"]), n(c["defaults"]["CRE"]),
+         I["Agriculture"]["long-run default rate pct"], I["Commercial real estate"]["long-run default rate pct"]))
+    w("2. The field's fit reads each year's default rate as the book's conditional rate and takes the correlation "
+      "from their spread on the probit scale: Agriculture %s and Commercial real estate %s per cent. In the early "
+      "years these books held a few dozen loans, and most of that spread is counting noise: Agriculture has %d "
+      "years with no default, the binomial model fitted below expects %s such years, and a model that reads each "
+      "year's rate as the book's own expects none."
+      % (R["F5"]["Vasicek fit to the rates"], R["F6"]["Vasicek fit to the rates"], round(float(z["observed"])),
+         z["golden"]))
+    w("3. Fitted the one-factor model to the counts themselves: each year's defaults binomial on its loans at a rate "
+      "set by the long-run threshold and the year's common factor, the factor standard normal, integrated by "
+      "20-node adaptive Gauss-Hermite quadrature and maximized over the threshold and the factor loading.")
+    w("4. Result: asset correlation, Agriculture %s per cent (%s) and Commercial real estate %s per cent (%s).\n"
+      % (F["F5"], b("F5"), F["F6"], b("F6")))
+
+    w("**Combine**")
+    rows = []
+    for k in order:
+        i = I[k]
+        rows.append("%s %s (net margin %s, expected loss %s, credit capital %s per cent of balance)"
+                    % (k, F["returns"][k], i["net margin pct"], i["expected loss per dollar pct"],
+                       i["credit capital per dollar pct"]))
+    w("1. Each book's return is its net margin less its 2027 default rate times its loss given default, over its loss "
+      "given default times the 99.9th percentile one-factor rate less its long-run rate (Growth Framework 3.2, 4.9 "
+      "to 4.11), the filed figures for the other books: %s." % "; ".join(rows))
+    w("2. Each step left out: the history's trigger rates held give %s %s; the regional index's national gap gives "
+      "%s %s; the Vasicek fit to the rates gives %s %s. Any two left out, or all three, hand the allowance to "
+      "another book too."
+      % (lat["S1"], ret("lattice S1", lat["S1"]), lat["S2"], ret("lattice S2", lat["S2"]), lat["S3"],
+         ret("lattice S3", lat["S3"])))
+    w("3. Every variant in the Alternative Answers files %s. The thinnest margin is %s over %s, %s; the nearest "
+      "any variant comes is %s." % (pick, pick, F["margin"]["runner-up"], F["margin"]["golden gap"],
+                                    F["margin"]["family nearest gap"]))
+    w("")
+
+    w("## Alternative Answers / Paths\n")
+    hr = F["hint routes"]
+    w("Valid routes:")
+    w("1. The consumer books' 2027 share from the class pattern cells instead of independent triggers (with or "
+      "without light smoothing of the cells), a 2016 to 2024, 2019 to 2025 or 2021 to 2025 history, the moved "
+      "trigger left out of the fit, or the trigger logit's posteriors re-weighted to the 2026 share with the moved "
+      "trigger left out (with or without interactions): Personal loans %s to %s, Vehicle and equipment %s to %s per "
+      "cent (the moved trigger left out: %s and %s); same book."
+      % (F["family range"]["F1"][0], F["family range"]["F1"][1], F["family range"]["F2"][0],
+         F["family range"]["F2"][1], hr["moved trigger left out"]["PER"], hr["moved trigger left out"]["VEH"]))
+    w("2. The smoothing share fitted on one or two of the three sectors, from 2010, 2014 or 2018, with the "
+      "transaction index averaged over two quarters, or each sector's own national pair applied to its own regional "
+      "index: commercial loss %s to %s per cent, office move %s to %s per cent; same book."
+      % (F["family range"]["F3"][0], F["family range"]["F3"][1], F["family range"]["F4"][0],
+         F["family range"]["F4"][1]))
+    w("3. The correlation by 10 or 40 nodes, a Laplace approximation or importance sampling, the mean held at the "
+      "pooled rate, logit or complementary log-log links, beta-binomial, loan-weighted moments net of binomial "
+      "variance (at the "
+      "pooled or the fitted mean), or a variational Bayes fit at a flat prior: Agriculture %s to %s, Commercial real "
+      "estate %s to %s per cent; same book."
+      % (F["family range"]["F5"][0], F["family range"]["F5"][1], F["family range"]["F6"][0],
+         F["family range"]["F6"][1]))
+    w("")
+    w("Tempting wrong approaches:")
+    w("1. The consumer books' 2027 rate read off the history, the other steps as above: the logit on the triggers "
+      "(Personal loans %s per cent, a return of %s) or label shift with every class rate held (%s per cent, %s). "
+      "Personal loans then takes the allowance. The 2026 counts rule it out: holding the dishonoured-payment "
+      "trigger's class rates fails the likelihood-ratio test at %s against 5.99."
+      % (R["F1"]["history logit"], ret("alone S1 history logit", "Personal loans"),
+         R["F1"]["label shift, every class rate held"], ret("alone S1 label shift held", "Personal loans"),
+         lr["PER"][0]))
+    w("2. The commercial collateral on the booked index (loss %s per cent, Commercial real estate returns %s and "
+      "takes the allowance) or with the national gap carried onto it (%s per cent, %s); or the asset correlations "
+      "read off the spread of the annual rates (Agriculture %s per cent, Vehicle and equipment takes the allowance "
+      "at %s). A data check rules them out: the national office market fell far less than the local one, so its gap "
+      "understates the local smoothing, and Agriculture's %d years with no default cannot occur if each year's rate "
+      "is read as the book's own."
+      % (R["F3"]["booked appraisal index"], ret("alone S2 booked appraisal index", "Commercial real estate"),
+         R["F3"]["national gap carried"], ret("alone S2 national gap carried", "Commercial real estate"),
+         R["F5"]["Vasicek fit to the rates"], ret("alone S3 Vasicek fit to the rates", "Vehicle and equipment"),
+         round(float(z["observed"]))))
+    with open(os.path.join(TASK, "submission.md"), "w") as fh:
+        fh.write("\n".join(text).rstrip() + "\n")
+
+
+if __name__ == "__main__":
+    main()

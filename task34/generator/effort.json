@@ -1,0 +1,886 @@
+{
+ "core_prices": {
+  "S1 fixed alone": 35,
+  "S2 fixed alone": 35,
+  "S3 fixed alone": 35,
+  "calibrated run route": 10,
+  "cutoff run route": 10,
+  "generous run route": 10,
+  "golden": 100,
+  "hedge run route": 10,
+  "reflex route (every stump lost)": 10,
+  "rigorous standard route": 10,
+  "step1 and step2 lost": 35,
+  "step1 and step3 lost": 35,
+  "step1 lost alone": 60,
+  "step2 and step3 lost": 35,
+  "step2 lost alone": 60,
+  "step3 lost alone": 60
+ },
+ "factorial": {
+  "golden_answer": [
+   "Agriculture"
+  ],
+  "judgments": [
+   {
+    "alone": {
+     "answer": [
+      "Vehicle and equipment"
+     ],
+     "results_rescued": [
+      "R2"
+     ]
+    },
+    "dropped": {
+     "answer": [
+      "Personal loans"
+     ],
+     "results_moved": [
+      "R2"
+     ]
+    },
+    "id": "S1",
+    "kind": "stump",
+    "name": "the 2026 default share from the trigger counts with the class rates that did not carry into 2026 freed by a likelihood-ratio test on the 2026 counts",
+    "precedent": [
+     "L86",
+     "L93"
+    ],
+    "step": "step1"
+   },
+   {
+    "alone": {
+     "answer": [
+      "Personal loans"
+     ],
+     "results_rescued": [
+      "R3",
+      "R4"
+     ]
+    },
+    "dropped": {
+     "answer": [
+      "Commercial real estate"
+     ],
+     "results_moved": [
+      "R3",
+      "R4"
+     ]
+    },
+    "id": "S2",
+    "kind": "stump",
+    "name": "the local appraisal index desmoothed at the smoothing the national appraisal and transaction pair identifies",
+    "precedent": [
+     "L95",
+     "L22"
+    ],
+    "step": "step2"
+   },
+   {
+    "alone": {
+     "answer": [
+      "Personal loans"
+     ],
+     "results_rescued": [
+      "R5"
+     ]
+    },
+    "dropped": {
+     "answer": [
+      "Vehicle and equipment"
+     ],
+     "results_moved": [
+      "R5"
+     ]
+    },
+    "id": "S3",
+    "kind": "stump",
+    "name": "the asset correlation by the probit-normal mixture likelihood on the counts, net of the binomial noise in small books",
+    "precedent": [
+     "L33",
+     "L88"
+    ],
+    "step": "step3"
+   },
+   {
+    "id": "J4",
+    "kind": "reflex",
+    "name": "superseded re-keyed rows dropped; the snapshot dated 4 January 2021 read as December 2020's; Auto and Vehicle and equipment read as one book",
+    "precedent": [
+     "R01"
+    ],
+    "step": "step1"
+   },
+   {
+    "id": "J5",
+    "kind": "reflex",
+    "name": "day/month/year dates before the 2019 system change; the last full appraisal's date, not a desk review's; the latest release of a revised quarter",
+    "precedent": [
+     "R01"
+    ],
+    "step": "step2"
+   },
+   {
+    "id": "J6",
+    "kind": "reflex",
+    "name": "transfer rows read as already inside the annual rows; the renamed vehicle book joined",
+    "precedent": [
+     "R01"
+    ],
+    "step": "step3"
+   }
+  ],
+  "reflex_route": {
+   "answer": [
+    "Personal loans"
+   ]
+  }
+ },
+ "forcing": {
+  "golden_answer": [
+   "Agriculture"
+  ],
+  "golden_family": [
+   {
+    "answer": [
+     "Agriculture"
+    ],
+    "name": "family member 0"
+   },
+   {
+    "answer": [
+     "Agriculture"
+    ],
+    "name": "family member 1"
+   },
+   {
+    "answer": [
+     "Agriculture"
+    ],
+    "name": "family member 2"
+   },
+   {
+    "answer": [
+     "Agriculture"
+    ],
+    "name": "family member 3"
+   },
+   {
+    "answer": [
+     "Agriculture"
+    ],
+    "name": "family member 4"
+   },
+   {
+    "answer": [
+     "Agriculture"
+    ],
+    "name": "family member 5"
+   },
+   {
+    "answer": [
+     "Agriculture"
+    ],
+    "name": "family member 6"
+   },
+   {
+    "answer": [
+     "Agriculture"
+    ],
+    "name": "family member 7"
+   },
+   {
+    "answer": [
+     "Agriculture"
+    ],
+    "name": "family member 8"
+   },
+   {
+    "answer": [
+     "Agriculture"
+    ],
+    "name": "family member 9"
+   },
+   {
+    "answer": [
+     "Agriculture"
+    ],
+    "name": "family member 10"
+   },
+   {
+    "answer": [
+     "Agriculture"
+    ],
+    "name": "family member 11"
+   }
+  ],
+  "kind": "set",
+  "perturbations": [
+   {
+    "answer": [
+     "Agriculture"
+    ],
+    "input": "F1 at its band's low edge (6.22 per cent)"
+   },
+   {
+    "answer": [
+     "Agriculture"
+    ],
+    "input": "F1 at its band's high edge (6.61 per cent)"
+   },
+   {
+    "answer": [
+     "Agriculture"
+    ],
+    "input": "F2 at its band's low edge (1.41 per cent)"
+   },
+   {
+    "answer": [
+     "Agriculture"
+    ],
+    "input": "F2 at its band's high edge (1.56 per cent)"
+   },
+   {
+    "answer": [
+     "Agriculture"
+    ],
+    "input": "F3 at its band's low edge (7.91 per cent)"
+   },
+   {
+    "answer": [
+     "Agriculture"
+    ],
+    "input": "F3 at its band's high edge (8.48 per cent)"
+   },
+   {
+    "answer": [
+     "Agriculture"
+    ],
+    "input": "F5 at its band's low edge (1.95 per cent)"
+   },
+   {
+    "answer": [
+     "Agriculture"
+    ],
+    "input": "F5 at its band's high edge (2.61 per cent)"
+   },
+   {
+    "answer": [
+     "Agriculture"
+    ],
+    "input": "F6 at its band's low edge (3.68 per cent)"
+   },
+   {
+    "answer": [
+     "Agriculture"
+    ],
+    "input": "F6 at its band's high edge (4.20 per cent)"
+   }
+  ],
+  "shortcuts": [
+   {
+    "answer": [
+     "Personal loans"
+    ],
+    "name": "lattice S1"
+   },
+   {
+    "answer": [
+     "Commercial real estate"
+    ],
+    "name": "lattice S2"
+   },
+   {
+    "answer": [
+     "Vehicle and equipment"
+    ],
+    "name": "lattice S3"
+   },
+   {
+    "answer": [
+     "Personal loans"
+    ],
+    "name": "lattice S1+S2"
+   },
+   {
+    "answer": [
+     "Personal loans"
+    ],
+    "name": "lattice S1+S3"
+   },
+   {
+    "answer": [
+     "Vehicle and equipment"
+    ],
+    "name": "lattice S2+S3"
+   },
+   {
+    "answer": [
+     "Personal loans"
+    ],
+    "name": "lattice S1+S2+S3"
+   },
+   {
+    "answer": [
+     "Personal loans"
+    ],
+    "name": "run generous"
+   },
+   {
+    "answer": [
+     "Personal loans"
+    ],
+    "name": "run calibrated"
+   },
+   {
+    "answer": [
+     "Personal loans"
+    ],
+    "name": "run hedge"
+   },
+   {
+    "answer": [
+     "Personal loans"
+    ],
+    "name": "run cutoff:c1"
+   },
+   {
+    "answer": [
+     "Personal loans"
+    ],
+    "name": "run cutoff"
+   },
+   {
+    "answer": [
+     "Personal loans"
+    ],
+    "name": "run cutoff:c3"
+   },
+   {
+    "answer": [
+     "Personal loans"
+    ],
+    "name": "run hedge:share-kept"
+   },
+   {
+    "answer": [
+     "Personal loans"
+    ],
+    "name": "run calibrated:national-only"
+   },
+   {
+    "answer": [
+     "Personal loans"
+    ],
+    "name": "run calibrated:gap-smoothed"
+   },
+   {
+    "answer": [
+     "Personal loans"
+    ],
+    "name": "run generous:literature-a"
+   },
+   {
+    "answer": [
+     "Personal loans"
+    ],
+    "name": "run generous:label-shift"
+   },
+   {
+    "answer": [
+     "Personal loans"
+    ],
+    "name": "run hedge:label-shift"
+   },
+   {
+    "answer": [
+     "Personal loans"
+    ],
+    "name": "run cutoff:scaled"
+   },
+   {
+    "answer": [
+     "Personal loans"
+    ],
+    "name": "rigorous standard route"
+   }
+  ]
+ },
+ "hints": [
+  {
+   "rescues": [
+    "R2"
+   ],
+   "sentence": "the dishonoured-payment trigger fires less among the loans heading for default in 2026 than in the history"
+  },
+  {
+   "rescues": [],
+   "sentence": "the regional index is built from appraisals, and appraisals trail the market"
+  },
+  {
+   "rescues": [
+    "R5"
+   ],
+   "sentence": "most of the year-to-year spread of a small book's default rate is counting noise"
+  }
+ ],
+ "results": [
+  {
+   "bands": {
+    "Agriculture": [
+     1.21,
+     1.23
+    ],
+    "Commercial real estate": [
+     1.52,
+     1.54
+    ],
+    "Personal loans": [
+     2.3400000000000003,
+     2.36
+    ],
+    "Residential mortgages": [
+     0.57,
+     0.59
+    ],
+    "Vehicle and equipment": [
+     2.3200000000000003,
+     2.34
+    ]
+   },
+   "depends": [],
+   "figure": "effort R1",
+   "golden": {
+    "Agriculture": 1.22,
+    "Commercial real estate": 1.53,
+    "Personal loans": 2.35,
+    "Residential mortgages": 0.58,
+    "Vehicle and equipment": 2.33
+   },
+   "graded_as": "Step-by-Step only",
+   "id": "R1",
+   "independent": "",
+   "name": "each book's long-run default rate, all defaults over all loan-years 1990 to 2026",
+   "passes": {
+    "careful": {
+     "Agriculture": 1.22,
+     "Commercial real estate": 1.53,
+     "Personal loans": 2.35,
+     "Residential mortgages": 0.58,
+     "Vehicle and equipment": 2.33
+    },
+    "quick": {
+     "Agriculture": 1.2,
+     "Commercial real estate": 1.4,
+     "Personal loans": 2.34,
+     "Residential mortgages": 0.54,
+     "Vehicle and equipment": 2.4
+    },
+    "thorough": {
+     "Agriculture": 1.22,
+     "Commercial real estate": 1.53,
+     "Personal loans": 2.35,
+     "Residential mortgages": 0.58,
+     "Vehicle and equipment": 2.33
+    }
+   }
+  },
+  {
+   "bands": {
+    "Personal loans": [
+     6.22,
+     6.61
+    ],
+    "Vehicle and equipment": [
+     1.41,
+     1.56
+    ]
+   },
+   "depends": [],
+   "figure": "effort R2",
+   "golden": {
+    "Personal loans": 6.41,
+    "Vehicle and equipment": 1.46
+   },
+   "graded_as": "Step 1 result",
+   "id": "R2",
+   "independent": "",
+   "name": "the share of the personal and vehicle books' performing loans that default during 2027",
+   "passes": {
+    "careful": {
+     "Personal loans": 4.43,
+     "Vehicle and equipment": 0.85
+    },
+    "quick": {
+     "Personal loans": 0.5,
+     "Vehicle and equipment": 2.4
+    },
+    "thorough": {
+     "Personal loans": 6.41,
+     "Vehicle and equipment": 1.46
+    }
+   },
+   "precedent": [
+    "L86",
+    "L93"
+   ],
+   "step": "step1"
+  },
+  {
+   "band": [
+    7.91,
+    8.48
+   ],
+   "depends": [],
+   "figure": "effort R3",
+   "golden": 8.24,
+   "graded_as": "Step 2 result",
+   "id": "R3",
+   "independent": "",
+   "name": "commercial real estate loss per dollar of balance on a default at today's market value",
+   "passes": {
+    "careful": 6.84,
+    "quick": 6.09,
+    "thorough": 8.24
+   },
+   "precedent": [
+    "L22",
+    "L95"
+   ],
+   "step": "step2"
+  },
+  {
+   "band": [
+    -33.74,
+    -31.77
+   ],
+   "depends": [],
+   "figure": "effort R4",
+   "golden": -32.75,
+   "graded_as": "Step 2 result",
+   "id": "R4",
+   "independent": "",
+   "name": "how far local office property has moved in market value since the end of 2022",
+   "passes": {
+    "careful": -27.57,
+    "quick": -22.25,
+    "thorough": -32.75
+   },
+   "precedent": [
+    "L95",
+    "L22"
+   ],
+   "step": "step2"
+  },
+  {
+   "bands": {
+    "Agriculture": [
+     1.95,
+     2.61
+    ],
+    "Commercial real estate": [
+     3.68,
+     4.2
+    ]
+   },
+   "depends": [],
+   "figure": "effort R5",
+   "golden": {
+    "Agriculture": 2.52,
+    "Commercial real estate": 4.04
+   },
+   "graded_as": "Step 3 result",
+   "id": "R5",
+   "independent": "",
+   "name": "the asset correlation of the agriculture and commercial real estate books",
+   "passes": {
+    "careful": {
+     "Agriculture": 5.72,
+     "Commercial real estate": 7.29
+    },
+    "quick": {
+     "Agriculture": 7.64,
+     "Commercial real estate": 9.28
+    },
+    "thorough": {
+     "Agriculture": 2.52,
+     "Commercial real estate": 4.04
+    }
+   },
+   "precedent": [
+    "L33",
+    "L88"
+   ],
+   "step": "step3"
+  },
+  {
+   "bands": {
+    "Agriculture": [
+     0.465,
+     0.739
+    ],
+    "Commercial real estate": [
+     0.458,
+     0.566
+    ],
+    "Personal loans": [
+     0.26,
+     0.461
+    ],
+    "Residential mortgages": [
+     0.168,
+     0.51
+    ],
+    "Vehicle and equipment": [
+     0.398,
+     0.631
+    ]
+   },
+   "depends": [
+    "R1",
+    "R2",
+    "R3",
+    "R5"
+   ],
+   "figure": "effort R6",
+   "golden": {
+    "Agriculture": 0.602,
+    "Commercial real estate": 0.512,
+    "Personal loans": 0.36,
+    "Residential mortgages": 0.339,
+    "Vehicle and equipment": 0.515
+   },
+   "graded_as": "Step-by-Step only",
+   "id": "R6",
+   "independent": "",
+   "name": "each book's 2027 return per dollar of credit capital",
+   "passes": {
+    "careful": {
+     "Agriculture": 0.325,
+     "Commercial real estate": 0.427,
+     "Personal loans": 0.685,
+     "Residential mortgages": 0.308,
+     "Vehicle and equipment": 0.6
+    },
+    "quick": {
+     "Agriculture": 0.254,
+     "Commercial real estate": 0.41,
+     "Personal loans": 1.571,
+     "Residential mortgages": 0.252,
+     "Vehicle and equipment": 0.329
+    },
+    "thorough": {
+     "Agriculture": 0.602,
+     "Commercial real estate": 0.512,
+     "Personal loans": 0.36,
+     "Residential mortgages": 0.339,
+     "Vehicle and equipment": 0.515
+    }
+   },
+   "precedent": [
+    "L63"
+   ]
+  },
+  {
+   "depends": [
+    "R6"
+   ],
+   "figure": "effort R7",
+   "golden": [
+    "Agriculture"
+   ],
+   "graded_as": "Recommendation",
+   "id": "R7",
+   "independent": "",
+   "name": "the book that takes the 2027 growth allowance",
+   "passes": {
+    "careful": {
+     "grade": "missed",
+     "value": [
+      "Personal loans"
+     ],
+     "why": "label shift with every class rate held, the national gap and the Vasicek fit hand it to Personal loans"
+    },
+    "quick": {
+     "grade": "missed",
+     "value": [
+      "Personal loans"
+     ],
+     "why": "last year's rates, the booked index and the raw spread hand it to Personal loans"
+    },
+    "thorough": [
+     "Agriculture"
+    ]
+   },
+   "precedent": [
+    "L26",
+    "L63"
+   ]
+  }
+ ],
+ "routes": [
+  {
+   "answer": [
+    "Agriculture"
+   ],
+   "golden": true,
+   "name": "the golden"
+  },
+  {
+   "answer": [
+    "Personal loans"
+   ],
+   "name": "quick pass"
+  },
+  {
+   "answer": [
+    "Personal loans"
+   ],
+   "name": "careful but hurried pass"
+  },
+  {
+   "answer": [
+    "Personal loans"
+   ],
+   "name": "lattice S1"
+  },
+  {
+   "answer": [
+    "Commercial real estate"
+   ],
+   "name": "lattice S2"
+  },
+  {
+   "answer": [
+    "Vehicle and equipment"
+   ],
+   "name": "lattice S3"
+  },
+  {
+   "answer": [
+    "Personal loans"
+   ],
+   "name": "lattice S1+S2"
+  },
+  {
+   "answer": [
+    "Personal loans"
+   ],
+   "name": "lattice S1+S3"
+  },
+  {
+   "answer": [
+    "Vehicle and equipment"
+   ],
+   "name": "lattice S2+S3"
+  },
+  {
+   "answer": [
+    "Personal loans"
+   ],
+   "name": "lattice S1+S2+S3"
+  },
+  {
+   "answer": [
+    "Personal loans"
+   ],
+   "name": "run generous"
+  },
+  {
+   "answer": [
+    "Personal loans"
+   ],
+   "name": "run calibrated"
+  },
+  {
+   "answer": [
+    "Personal loans"
+   ],
+   "name": "run hedge"
+  },
+  {
+   "answer": [
+    "Personal loans"
+   ],
+   "name": "run cutoff:c1"
+  },
+  {
+   "answer": [
+    "Personal loans"
+   ],
+   "name": "run cutoff"
+  },
+  {
+   "answer": [
+    "Personal loans"
+   ],
+   "name": "run cutoff:c3"
+  },
+  {
+   "answer": [
+    "Personal loans"
+   ],
+   "name": "run hedge:share-kept"
+  },
+  {
+   "answer": [
+    "Personal loans"
+   ],
+   "name": "run calibrated:national-only"
+  },
+  {
+   "answer": [
+    "Personal loans"
+   ],
+   "name": "run calibrated:gap-smoothed"
+  },
+  {
+   "answer": [
+    "Personal loans"
+   ],
+   "name": "run generous:literature-a"
+  },
+  {
+   "answer": [
+    "Personal loans"
+   ],
+   "name": "run generous:label-shift"
+  },
+  {
+   "answer": [
+    "Personal loans"
+   ],
+   "name": "run hedge:label-shift"
+  },
+  {
+   "answer": [
+    "Personal loans"
+   ],
+   "name": "run cutoff:scaled"
+  },
+  {
+   "answer": [
+    "Personal loans"
+   ],
+   "name": "rigorous standard route"
+  }
+ ],
+ "rubric": "v6",
+ "steps": {
+  "step1": {
+   "hard": true,
+   "share": 25.0,
+   "title": "the share of the personal and vehicle books' performing loans that default during 2027"
+  },
+  "step2": {
+   "hard": true,
+   "share": 25.0,
+   "title": "commercial real estate loss on default and the local office move at market value"
+  },
+  "step3": {
+   "hard": true,
+   "share": 25.0,
+   "title": "the agriculture and commercial real estate books' asset correlations"
+  }
+ }
+}
