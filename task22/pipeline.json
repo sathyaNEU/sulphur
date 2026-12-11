@@ -6,50 +6,39 @@
  "objective": "etl",
  "stage": 2,
  "stage_name": "design",
- "updated": "2026-12-10",
+ "updated": "2026-12-11",
  "doctrine": "throughout",
- "call": "Direct the three 2027 Schedule DH-7 thermal modernization slots to Bystrice, Hradiste, and Dolina (projected 2027 burden 2,524.6, 2,307.5, and 2,223.1 kCZK/km-yr against the 1,710.0 kCZK/km-yr screen), with Kamenice #4 runner-up (1,808.5 kCZK/km-yr)",
- "chain": "R0 conformed historical telemetry and loop registers; R1 independent step 1 (Hard, S1, 25 pts): 2027 normal-climate trunk conductive heat loss (GJ/yr); R2 independent step 2 (Hard, S2, 25 pts): 2027 low-temperature hydraulic pumping electricity (MWh/yr); R3 independent step 3 (Hard, S3, 25 pts): 2027 substation primary control-valve bypass thermal loss (GJ/yr); R4 held-out 2025-2026 falsification checks F1/F2/F3; R5 Combine (15 pts REC, call only): Schedule DH-7 burden per route km and Top-3 + #4 runner-up slate",
- "architecture": 5,
+ "call": "Buy 29 half-megawatt 2027 baseload lots (14.5 MW) for commercial losses: Karlovac 3, Pula 6, Rijeka 6, Sisak 3, Varazdin 4, Zadar 7 (expected 2027 commercial loss 15.29, 28.56, 28.54, 15.56, 20.03 and 32.58 GWh against lots of 4.38 GWh); not the 6, 12, 9, 8, 6 and 15 lots (56) that last year's recorded level on each line would buy",
+ "chain": "R1 no-contract spells open on 1 January 2027 by district (exact support); R2 independent step 1 (hard, S1, 25): 2027 energy drawn at supplies with no contract in force, GWh by district; R3 visit history of the listed supplies and the 2027 queue (exact support); R4 independent step 2 (hard, S2, 25): 2027 bypass energy on the December 2026 watch list, GWh by district; R5 independent step 3 (hard, S3, 25): 2027 energy street lanterns burn outside the lighting-up table, GWh by district; R6 the call (15, the lots only): the most whole 4.38 GWh lots at or under each district's sum",
+ "architecture": 6,
  "loops": 0,
  "level": 5,
  "precut": {
-  "date": "2026-12-09",
+  "date": "2026-12-11",
   "exit": 0,
-  "note": "Stage 5 v5 precut PASS (122 checks, 0 FAIL, 0 WARN, level 5)"
+  "note": "in the tree after architecture 5's dead build was removed at DRAWN: 120 checks, 0 FAIL, 2 WARN (generator/checks.py and generator/effort.json not written yet, stage 3); core.py exit 0, CORE PASS level 5, output byte-identical to the architect's frozen run"
  },
  "core": {
   "file": "generator/core.py",
-  "architecture": 5,
-  "seed": 22501,
+  "architecture": 6,
+  "seed": 22601,
   "exit": 0,
-  "corelib": "CORE PASS level 5  task22 architecture 5 (seed 22501)",
-  "last_line": "AUDIT PASS  2,366 Cartesian variants 0 flips; ae23e84 setting grids <= 1; F1/F2/F3 all >= 3x separated",
-  "steps": "3 all-hard independent steps: R1 S1 (trunk conductive GJ/yr, 8 loops, 25); R2 S2 (hydraulic pumping MWh/yr, 8 loops, 25); R3 S3 (valve bypass GJ/yr, 8 loops, 25)",
-  "earns": "one hard step lost 60; any two lost 35; any one fixed alone 35; reflex 10; rigorous 10; calibrated, cutoff, generous, hedge 10 each (12 extra settings all wrong)"
+  "corelib": "CORE PASS level 5  task22 architecture 6: 2027 commercial-loss cover, half-megawatt lots by district (seed 22601)",
+  "last_line": "CORE PASS level 5  task22 architecture 6: 2027 commercial-loss cover, half-megawatt lots by district (seed 22601)",
+  "profile": "each",
+  "steps": "3 all-hard independent steps, six graded figures each: R1 S1 (no-contract energy, GWh by district, 25); R2 S2 (watch-list bypass energy, GWh by district, 25); R3 S3 (lantern day-burn excess, GWh by district, 25)",
+  "earns": "one hard step lost 60; any two lost 35; any one fixed alone 35; reflex 10; rigorous 10; cutoff, generous and hedge run routes 10 each (5 further settings all wrong); 0 of 18 figures landed by any wrong route; 14 variants hold the call; every member 2.8 family spreads or more from its nearest line"
  },
  "duplicate_check": {
-  "heart": "WARN only, 0 BLOCK (2026-12-09): repeat.deliverables (csv+xlsx against task6 v8, task37); max driver cosine 0.04; skeleton severity none (all 3 lessons zero-build open lessons)",
-  "surface": "PASS (0 promoted pairs)",
-  "nearest": "skeleton severity none"
+  "heart": "WARN only, 0 BLOCK (guard.py check task22, 2026-12-11): overuse.weight modeling against task34; ban.strategy and overuse.strategy informative_censoring against task38; repeat.deliverables csv+xlsx against task34; same_driver_older against task8 differentiated on the card",
+  "skeleton": "PASS skeleton task22, severity none against every card, lineage entry and client task (decision form count_to_standard; lessons route_pre_emption, target_subset_selected_by_score, outcome_follows_other_clock)",
+  "registered": "2026-12-11T00:21:19Z",
+  "surface": "not run: no pack is cut for architecture 6"
  },
- "leak": {
-  "leak_py": "REVIEW (2026-12-09, --asof 2027-01-08: 0 LEAK, 7 REVIEW lines all ruled harmless in DESIGN_NOTE.md Leak rulings)",
-  "reader": "three isolated passes (inherit): Pass 1 surfaced helper/realism polish items fixed in world.py/pack.py/docs.py; Pass 2 returned 0 helper-only artifacts / 0 ranked candidates / 0 answer leaks / 0 post-as_of dates; Pass 3 on the rewritten 537-char desk-spoken prompt.txt returned CLEAR, confirming stronger stumping (no climate/supply-schedule signposts in prompt.txt) and clean 1-to-1 mapping of all three asked loop quantities to schedule_dh7_capital_standard.pdf Sec 2-5"
- },
- "judge": {
-  "verdict": "DETERMINISTIC",
-  "disposition": "APPROVE",
-  "passes": "Pass 1 (determinism_check_report.md): DETERMINISTIC (SOLUTION_WRONG) / FIX_NOW (4 submission.md items fixed); Pass 2 (determinism_check_report_pass2.md): DETERMINISTIC / FIX_NOW (localized Wrong Approach #2 Slatina scaling fixed in results.py & writeup.py); Pass 3 (determinism_check_report_pass3.md): DETERMINISTIC / APPROVE (correctness: correct, determinism: pinned, Gates A-E ALL PASS, 0 must-fix items on rewritten 537-char prompt.txt + verified Pass 2 Slatina fix and Dolina Step 3 band, 0/343 independent Cartesian flips + 0 worst-case opposite-corner band flips)",
-  "report": "task22/determinism_check_report_pass3.md"
- },
+ "leak": null,
+ "judge": null,
  "paper_pair": 10.0,
- "effort": {
-  "quick": 10.0,
-  "careful": 10.0,
-  "thorough": 100.0,
-  "largest_hint": "Technicians visit bypassing control valves faster than healthy ones and remaining GEN1_BRASS valves convert to GEN2_CERAMIC at each 2027 service visit (rescues R3, 1 of 6)"
- },
+ "effort": null,
  "runs": {
   "run1": null,
   "run2": null,
@@ -213,9 +202,16 @@
    "repair": "design",
    "commit": "",
    "note": "architecture 5 response 1 made two of three hard steps (Steps 1 and 2); the author asked for a level-up; runs/v5_triage.md"
+  },
+  {
+   "date": "2026-12-11",
+   "source": "architect",
+   "repair": "redraw",
+   "commit": "",
+   "note": "architecture 5 spent after its single-response run (one hard step missed, about 60: steps 1 and 2 were fitted and back-tested on shipped held-out years, R130 and R131); re-rooted to architecture 6 in a new world (an electricity operator's 2027 commercial-loss cover) with a new decision form (count to standard) and three new lessons; core proved at level 5; its pack, goldens, blocks, checks.py, effort.json, leak and judge records are architecture 5's and are dead"
   }
  ],
- "resume": "DESIGN: /build task22 from 2. The stump-architect redraws the core from runs/v5_triage.md: Steps 1 and 2 landed (R130, R131) and Step 3's forward conversion-wave lesson held on Slatina; a level-up in the same world changes the deciding lessons and the decision form, and each replacement step's correction is one nothing shipped can score",
+ "resume": "DRAWN (architecture 6): /build task22 from 3 on the note's Build brief (generator around core.py, pack, goldens, submission.md, gates.py task22 --full), then stage 4 (leak-reader and determinism-judge together) and stage 5 READY",
  "approved": null,
  "submitted": null,
  "portal": {
@@ -224,36 +220,10 @@
   "note": "version 13, reward 71.0, stumped failed, stumped type match failed, determinism and solution passed (runs/arch2_review_2026-11-13.md)"
  },
  "redraw": {
-  "date": "2026-12-08",
-  "decision": "the gas Schedule B world is spent for the spec of 2026-12-07 (one hard step, the unauthorized-use screen); this slot's other balance world (architecture 1's electric feeders) landed and is never re-pointed; the draw moves to another world in another subdomain of energy-systems-utilities under etl; no core is proved for it",
-  "hard_step_test": "Part D: a constructed factor can be one hard step, never two, so at most one hard step may be a hidden process told apart by a fitted per-unit model (the kind both architecture 2 runs lost, L47) and the other has to be hard in plain sight; every hard step's band is set by every rival its own record cannot reject, simple ones included, before a route is priced; an effect with a recorded date, a factor a study hands over and a regression on a known covariate are catches or demanding steps, never hard ones",
-  "leads_screened_on_paper": [
-   "outage ledger to IEEE 1366 indices (OMS, calls, crew tickets, SCADA, partial AMI): the predicted device against the true one is a recording algorithm to invert, but one event's calls carry little information outside AMI areas, so the honest family is wide; first-report delay falls as one over the customers out, which needs the scope step's result; unknown-cause events against trim age is a regression on a known covariate unless tangled with crews' coding",
-   "wind farm warranty availability ledger (10-minute SCADA, alarms, grid dispatch orders): un-coded derates told apart by signature is one hard step of the kind already proved; lost energy in downtime from neighbours is demanding, shortcuts off by 10 per cent and not by a factor",
-   "meter-to-transformer map from voltage and transformer loading: the map is upstream of every per-transformer figure, so no second step is independent of it",
-   "behind-the-meter solar by feeder (registered systems as operating, unregistered systems): both parts follow from one fitted signature on one record, so one step"
-  ],
-  "owed_in_any_golden_of_this_task": "the review of 2026-11-13 asked for premise 3135379 (a furnace tap) in the committed set, a step count that agrees with the data, and the unit (premises, not accounts) stated in the prompt; they bind only if a later draw returns to this world",
-  "resolved": "architecture 4, 2026-12-08: grid-reliability-outage-analysis; the first screened lead (outage ledger to IEEE 1366 indices) revisited with the fixes for what killed it: customers out read from co-calling over seven years of lockouts and not from one event's calls, and the first-report wait kept inside its own step on fuse and transformer outages, where the ledger's count is right"
+  "date": "2026-12-11",
+  "decision": "the district heating world is spent (its physical steps are reflexes once a held-out year ships); architecture 6 moves to Sjeverojadranska Distribucija, a fictional Croatian distribution operator: the most whole 0.5 MW 2027 baseload lots at or under each district's expected commercial loss, the sum of three lines no shipped file can score (no feeder balance, no 2027 quantity, no held-out year)",
+  "hard_step_test": "each step is a two-layer estimate on its own files whose correction nothing shipped can score: a withdrawn competing exit and the stock running off (S1), a score-ordered inspection queue with a forward plan (S2), state-triggered visits with a joint failure fit and a per-lantern replay (S3); each one-fact shortcut keeps 0 of its step's 6 figures"
  },
- "gates": {
-  "date": "2026-12-09",
-  "full": "PASS task22: 14 gates in 209s wall, 0 FAIL, 2 WARN (precut level 5; voice 29/29 PASS 0 WARN; leak REVIEW 0 LEAK; heart WARN repeat.deliverables only; containers 0 FAIL 0 WARN; rebuild byte-identical)",
-  "checks": "PASS (0 FAIL)",
-  "verify": "PASS (0 FAIL)",
-  "rebuild": "two builds byte-identical",
-  "containers": "PASS 0 FAIL 0 WARN on target/, golden/, target.zip and golden.zip, the last command before the READY commit",
-  "zips": {
-   "target.zip": "9fc6f1c310df92c00840d880c4429af7",
-   "golden.zip": "a5c9b4501a871f3ca4fecddc094e906d",
-   "prompt.txt": "688da6961046983ce3b5e53698aa820c"
-  }
- },
- "v4_hardened": true,
- "manifest": {
-  "prompt.txt": "688da6961046983ce3b5e53698aa820c",
-  "target.zip": "9fc6f1c310df92c00840d880c4429af7",
-  "golden.zip": "a5c9b4501a871f3ca4fecddc094e906d",
-  "submission.md": "898319fbbbea417021bf65c25822573e"
- }
+ "gates": null,
+ "v4_hardened": true
 }
