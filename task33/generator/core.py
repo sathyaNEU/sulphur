@@ -1,928 +1,663 @@
 #!/usr/bin/env python3
-"""task33 core, architecture 3: Lorne Firth Council's flood-alert load in 2027, town by town.
+"""task33 architecture 4: the coastguard's 2027 aerial patrol tier for each of seven sea sectors, set from the genuine
+oil discharges each sector is expected to see in 2027 (under 75: radar only, flights on alert; 75 to 150: a weekly
+patrol; over 150: a daily patrol).
 
-The council's flood warning service alerts eight towns from three instruments: tide gauges (an alert tide is a high
-water that reaches the town's alert level), river gauges (an alert flood is a town peak at or above the warning flow)
-and tipping-bucket rain gauges (an alert storm is a storm whose wettest 60 minutes reach the town's surface-water
-threshold). A town expected to take 8.0 or more alerts in 2027, all three kinds together, joins the Frequent Alert
-Programme (flood wardens and property protection). The 2027 load is a forward figure no record holds.
+The observation process. Ships discharge oily waste at sea; a discharge leaves a slick that lasts hours. No record
+holds the discharges. Each record sees part of them:
+  - the satellite radar service: a scene over a sector sees a slick only while it lasts and only in a moderate wind
+    (2.5 to 11 m/s, the service's handbook); each dark feature it reports is an alert, real oil or a look-alike;
+    one alert per feature (its first report);
+  - the patrol aircraft: a patrol finds the slicks alive when it passes, so it finds the long ones; the unit then
+    checks the next radar scenes for each slick it found (the tracking log: reported again or not, at a known gap);
+  - AIS: the unit's matching run names a ship whose track passed upwind of each alert in the twelve hours before it
+    (a "probable polluter"); in a busy lane a look-alike gets a ship by chance; the same run at shifted dates is the
+    unit's own chance check;
+  - verification flights reach some alerts hours after the scene and confirm oil or find nothing.
 
-Three independent steps, all hard (level 5, profile pairs: no single short route moves the call, any two do):
-  R1 coastal (S1, against): the 2027 tide at Brackley Quay, Carran and Dunlin Bay, inside the firth whose shipping
-     channel the port dredged in 2021 to 2023, let silt up in 2024 to 2026 and dredges back to 11.5 m in April 2027
-     (the tidal range grows with depth). The hydrographic office's 2027 tables (its 2022 analysis), a harmonic analysis
-     of the latest year and the observed count since 2022 all carry a shallower channel than 2027's; the golden fits
-     each quarter's nodal-corrected amplitude against the surveyed depth and reads it at the 2027 dredging plan.
-  R2 river (S2, who): Brackley Quay's and Elmsford's gauges started in 2019 (eight dry years); the 40-year upstream gauge
-     carries the history. An ordinary regression of town peaks on upstream peaks shrinks the extended floods and keeps
-     only the storms the upstream gauge saw; the golden extends the paired floods with a variance-keeping line (MOVE.1)
-     and adds the town's own tributary floods (town peaks with no upstream peak) at their own rate and size.
-  R3 surface water (S3, what): each tipping bucket loses water while it tips, more at high intensity and more as its
-     pivot wears. The tips at 0.2 mm or the maker's new-bucket correction understate the wettest hour; the field checks
-     (monthly since 2022) held as one loss for the whole record overstate it; the golden runs each gauge's loss from
-     the maker's new-bucket figure at installation along the wear its checks show, minute by minute.
-Each step owns two graded figures (its alert count at two towns); the town total combines the three and is not graded.
+The estimand: genuine discharges in 2027 per sector =
+    alerts x share genuine / share of discharges the radar reported   (discharges in the record)
+    / transits in the record x 2027 transits.
 
-`python3 core.py` prints the core and ends on corelib. Arithmetic on the world's own arrays: nothing reads a prompt.
+Step R1 (hard, S1, when): how long a slick lasts, and the share of discharges the radar's schedule reported. The
+  tracking log measures how much longer a slick lasts after a patrol finds it, and a patrol finds the long ones: the
+  re-sighting curve is the residual life of a length-biased sample (the equilibrium law int_g S / E[L]). Read as the
+  lifetime it makes slicks twice as long, the radar's catch half again too large and the discharges a third too few.
+Step R2 (hard, S2, against): the share of alerts that are genuine oil. The unit's probable-polluter flag counts a
+  chance ship as oil in the busy lanes and misses the dark ships everywhere; the chance rate is the shifted-date
+  run's, the rate at which genuine slicks get their own ship comes from the flights that confirmed oil.
+Step R3 (demanding): the 2027 transits per sector after the July 2025 traffic separation scheme moved a third of the
+  inshore lane; the short route is the 2021 to 2026 average.
+
+Arithmetic on the architect's world; nothing here reads a prompt or solves a task. numpy and math only.
 """
 import math
 import os
 import sys
+import zlib
 
 import numpy as np
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-for p in (os.path.join(HERE, "..", "..", ".claude", "skills", "stumping"), "/home/user/sulphur/.claude/skills/stumping"):
-    if os.path.exists(os.path.join(p, "corelib.py")):
-        sys.path.insert(0, p)
-        break
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".claude", "skills", "stumping"))
 import corelib  # noqa: E402
 
-SEED = 33
-LINE = 8.0
-NAMES = {"A": "Arnmouth", "B": "Brackley Quay", "C": "Carran", "D": "Dunlin Bay", "E": "Elmsford",
-         "F": "Fennick", "G": "Glenarrow", "H": "Hallowmoss"}
-TOWNS = sorted(NAMES)
+SEED = 37
+YEARS = 6                                   # 2021 to 2026
+DAYS = 2191
+T_H = DAYS * 24.0
+TSS_H = (365 * 4 + 1 + 181) * 24.0          # 1 July 2025, hours from 1 January 2021
+WIN = (2.5, 11.0)                           # wind window for a slick on radar (m/s), the service's handbook
+P_DET = 0.85                                # chance a live slick in the window is reported (the service's handbook)
+P_SEE = 0.90                                # chance a patrol sees a live slick in its sector
+GROWTH = 0.025                              # traffic growth a year
+LINES = [75.0, 150.0]
+MED_L, SIG_L = 4.0, 1.30                    # slick lifetime: median 4 h, log-spread 1.3 (0.5 h to 34 h, 5% to 95%)
+A_TRUE = 0.55                               # chance a genuine slick's own ship is named (AIS on, track upwind)
+N_PLAC = 20                                 # the shifted-date runs: -10 to -1 and +1 to +10 days
+GAP_MAX = 48.0                              # the tracking log follows a found slick for 48 hours
+L_MIN = 1.0                                 # a discharge counts when its slick lasts an hour or more (the policy)
+
+# sector: transits a year before the scheme, discharges per 1,000 transits, mean wind (m/s), radar scenes a day,
+# look-alikes per window scene, chance-ship rate, verification share, patrols a week
+SECT = {
+    "AV": dict(tr=24800, prop=4.41, wind=6.8, scenes=1.30, look=0.070, chance=0.16, ver=0.24, pat=3.5),
+    "BR": dict(tr=6000, prop=16.6, wind=7.4, scenes=1.00, look=0.030, chance=0.05, ver=0.14, pat=2.5),
+    "CA": dict(tr=17200, prop=4.13, wind=6.8, scenes=1.20, look=0.060, chance=0.14, ver=0.20, pat=3.5),
+    "DU": dict(tr=10400, prop=14.7, wind=7.2, scenes=1.10, look=0.050, chance=0.12, ver=0.15, pat=3.0),
+    "EL": dict(tr=9200, prop=43.2, wind=7.8, scenes=1.00, look=0.030, chance=0.09, ver=0.14, pat=3.0),
+    "FE": dict(tr=3600, prop=7.73, wind=7.0, scenes=1.00, look=0.025, chance=0.04, ver=0.12, pat=2.5),
+    "GL": dict(tr=6800, prop=16.1, wind=7.6, scenes=1.00, look=0.035, chance=0.06, ver=0.14, pat=2.5),
+}
+KEYS = list(SECT)
+NAMES = {"AV": "Avon Lane", "BR": "Brannock Deep", "CA": "Carrick Inshore", "DU": "Dunmore Lane",
+         "EL": "Ellery Bank", "FE": "Fenwick Shoal", "GL": "Glasson Outer"}
+MOVED = 0.30 * 17200                         # transits a year the scheme moves from Carrick Inshore to Dunmore Lane
+SHIFT = {"CA": -MOVED, "DU": +MOVED}
 
 
 def rng(*k):
-    return np.random.default_rng([SEED] + list(k))
-
-
-# =====================================================================================================  coastal
-CYCLE_H = 12.4206012
-YR = 365.2425
-REC0, REC1, FWD = 2012.0, 2027.0, 2027.0          # tide gauges 2012 to 2026; the forward year 2027
-OFFICE0, OFFICE1 = 2022.0, 2023.0                 # the hydrographic office's 2027 tables: constants from its 2022 analysis
-COAST = {
-    #     amplitude, depth response per m, surge scale, relative sea-level trend m/yr, MSL 2020
-    "A": dict(a=2.05, gam=0.0, sc=1.20, tr=0.0040, m0=0.08, deep=False, target=10.0),
-    "B": dict(a=1.85, gam=0.012, sc=1.00, tr=0.0055, m0=0.10, deep=True, target=4.75),
-    "C": dict(a=2.10, gam=0.010, sc=1.08, tr=0.0050, m0=0.11, deep=True, target=5.6),
-    "D": dict(a=1.70, gam=0.010, sc=0.92, tr=0.0032, m0=0.07, deep=True, target=5.0),
-}
-# the port's channel: maintained depth (m below chart datum) after each autumn campaign; siltation between them
-CAMPAIGNS = [(2021.75, 9.0), (2022.75, 10.2), (2023.75, 11.5)]   # the capital dredge, then no maintenance 2024-26
-PLAN_2027 = [(2027.30, 11.5)]                     # the 2027 plan: the maintenance dredge back to 11.5 m in April
-DESIGN_DEPTH = 13.5                               # the programme's final design depth (2029 phase)
-D_BASE, SILT = 8.0, 0.70                          # pre-programme depth; siltation m per year after a campaign
-
-
-def depth(t, plan=True):
-    t = np.asarray(t, float)
-    d = np.full(t.shape, D_BASE)
-    last = np.full(t.shape, 1990.0)
-    for (tc, dc) in CAMPAIGNS + (PLAN_2027 if plan else []):
-        hit = t >= tc
-        d = np.where(hit, dc, d)
-        last = np.where(hit, tc, last)
-    return d - np.where(last > 2000, SILT * (t - last), 0.0)
-
-
-def nodal(t):
-    return 1.0004 - 0.0373 * np.cos(2 * np.pi * (t - 2025.1) / 18.613)
-
-
-def shape(t, c):
-    """the HW height per metre of amplitude, the M2 nodal factor on the whole pattern: spring-neap, perigee, the
-    declinational (diurnal) inequality between alternate high waters."""
-    sn = np.cos(2 * np.pi * t * YR / 14.7653)
-    pg = np.cos(2 * np.pi * t * YR / 27.5546 + 0.7)
-    dec = np.cos(2 * np.pi * t * YR / 13.6608 + 1.1)
-    return nodal(t) * (1.0 + 0.30 * sn + 0.08 * pg + 0.10 * np.where(c % 2 == 0, 1.0, -1.0) * dec)
-
-
-def hw_basis(t, c, extra=False):
-    """the solver's harmonic basis for the high waters: spring-neap, anomalistic month and the declinational
-    inequality (alternate high waters), each as a cosine and a sine; with extra, annual and semi-annual terms."""
-    days = (np.asarray(t, float) - 2000.0) * YR
-    sn, pg, dc = 2 * np.pi * days / 14.7653, 2 * np.pi * days / 27.5546, 2 * np.pi * days / 13.6608
-    par = np.where(np.asarray(c) % 2 == 0, 1.0, -1.0)
-    cols = [np.ones_like(days), np.cos(sn), np.sin(sn), np.cos(pg), np.sin(pg), par * np.cos(dc), par * np.sin(dc)]
-    if extra:
-        yr = 2 * np.pi * (np.asarray(t, float) - 2000.0)
-        cols += [np.cos(yr), np.sin(yr), np.cos(2 * yr), np.sin(2 * yr)]
-    return np.stack(cols, 1)
-
-
-PRE = 2021.75                                     # the capital dredge's first campaign
-
-
-def fit_pattern(w, msl, form="fit", iters=6):
-    """the high-water pattern a harmonic analysis of the record identifies: (HW - MSL) over the M2 nodal factor on
-    the basis, each calendar quarter's amplitude scaling it, the two fitted in turn; normalised to a unit mean.
-    form fit: the whole record; pre: the years before the programme; extra: with annual and semi-annual terms."""
-    extra = form == "extra"
-    nf = nodal(T_REC)
-    y = (w["hw"] - msl(T_REC)) / nf
-    X = hw_basis(T_REC, C_REC, extra)
-    q = np.floor(T_REC * 4) / 4
-    uq, inv = np.unique(q, return_inverse=True)
-    m = (T_REC < PRE) if form == "pre" else np.ones(T_REC.size, bool)
-    A = np.array([y[inv == i].mean() for i in range(uq.size)])
-    for _ in range(iters):
-        cf, *_ = np.linalg.lstsq(X[m], (y / A[inv])[m], rcond=None)
-        cf = cf / cf[0]
-        shp = X @ cf
-        A = np.array([np.dot(y[inv == i], shp[inv == i]) / np.dot(shp[inv == i], shp[inv == i])
-                      for i in range(uq.size)])
-    return cf, (lambda t, c: nodal(t) * (hw_basis(t, c, extra) @ cf))
-
-
-def hw_pattern(w, msl, form="fit"):
-    """the pattern as a function of (time, cycle): exact is the world's own (the office's harmonic constants)."""
-    if form == "exact":
-        return shape
-    key = (form, round(float(msl(2020.0)), 10), round(float(msl(2021.0)), 10))
-    cache = w.setdefault("_pat", {})
-    if key not in cache:
-        cache[key] = fit_pattern(w, msl, form)
-    return cache[key][1]
-
-
-def spring_neap_ratio(w, form="fit"):
-    cf = fit_pattern(w, msl_fit(w), form)[0]
-    return float(math.hypot(cf[1], cf[2]))
-
-
-def cycles(t0, t1):
-    n0 = int(math.ceil((t0 - 2000.0) * YR * 24 / CYCLE_H))
-    n1 = int(math.floor((t1 - 2000.0) * YR * 24 / CYCLE_H))
-    c = np.arange(n0, n1)
-    return c, 2000.0 + c * CYCLE_H / 24.0 / YR
-
-
-def winter(t):
-    m = ((t - np.floor(t)) * 12).astype(int)      # 0 = January
-    return (m <= 2) | (m >= 9)                     # October to March
-
-
-def surges(r, t, sc):
-    w = winter(t)
-    sig = np.where(w, 0.135, 0.070) * sc
-    p = np.where(w, 0.055, 0.012)
-    s = sig * r.standard_normal(t.size)
-    storm = r.random(t.size) < p
-    s = s + storm * r.exponential(0.27, t.size) * sc
-    return s
-
-
-def mean_surge(t, sc):
-    """the season's mean surge: the storms' set-up (the ordinary surge averages to nothing)."""
-    return np.where(winter(t), 0.055, 0.012) * 0.27 * sc
-
-
-C_REC, T_REC = cycles(REC0, REC1)
-C_FWD, T_FWD = cycles(FWD, FWD + 1.0)
-W_FWD = winter(T_FWD)
-
-
-def coastal_world():
-    W = {}
-    for k, p in COAST.items():
-        r = rng(1, ord(k))
-        G = (1.0 + p["gam"] * (depth(T_REC) - D_BASE)) if p["deep"] else np.ones(T_REC.size)
-        H = p["a"] * G * shape(T_REC, C_REC)
-        msl = p["m0"] + p["tr"] * (T_REC - 2020.0)
-        s = surges(r, T_REC, p["sc"])
-        hw = msl + H + s + 0.008 * r.standard_normal(T_REC.size)
-        # monthly mean sea level as the gauge's hourly record gives it: the month's mean surge (the storm season's
-        # set-up) and a month's noise ride on the trend
-        months = np.arange(int(REC0 * 12), int(REC1 * 12)) / 12.0 + 1 / 24.0
-        mm = (p["m0"] + p["tr"] * (months - 2020.0) + mean_surge(months, p["sc"])
-              + 0.035 * r.standard_normal(months.size))
-        # the truth of 2027
-        Gf = (1.0 + p["gam"] * (depth(T_FWD) - D_BASE)) if p["deep"] else np.ones(T_FWD.size)
-        Hf = p["a"] * Gf * shape(T_FWD, C_FWD)
-        mf = p["m0"] + p["tr"] * (T_FWD - 2020.0)
-        big = rng(11, ord(k))
-        tw = np.concatenate([np.full(400000, 2020.0 + 0.05), np.full(400000, 2020.55)])   # January, July
-        sb = surges(big, tw, p["sc"])
-        W[k] = dict(H=H, msl=msl, s=s, hw=hw, months=months, mm=mm, Hf=Hf, mf=mf,
-                    sbw=np.sort(sb[:400000]), sbs=np.sort(sb[400000:]))
-        W[k]["tab"] = office_tables(k, W[k])
-    return W
-
-
-TAB_OFF = {"A": 2.71, "B": 2.94, "C": 3.08, "D": 2.43}   # chart datum: the predictions file gives heights above it
-TAB_DP = 2                                                 # to the centimetre (the office's predictions file)
-
-
-def office_tables(k, w):
-    """the hydrographic office's 2027 predicted high waters, in the gauge record's datum, as the tables print them:
-    its 2022 analysis (the amplitude of 2022 on its full harmonic constants) on 2027's astronomy, to the centimetre."""
-    msl = msl_fit(w)
-    a = office_amp(w, msl)
-    h = msl(T_FWD) + a * shape(T_FWD, C_FWD)
-    return np.round((h + TAB_OFF[k]) * 10.0 ** TAB_DP) / 10.0 ** TAB_DP - TAB_OFF[k]
-
-
-def office_amp(w, msl):
-    tq, aq = quarter_amps(w, msl, 4, "exact")
-    return float(np.mean(aq[(tq >= OFFICE0) & (tq < OFFICE1)]))
-
-
-def surv_emp(sorted_s, x, tail=0.97):
-    """P(s >= x) from a sorted sample, with an exponential tail past its 97th percentile."""
-    n = sorted_s.size
-    q = sorted_s[int(tail * n)]
-    beta = max(np.mean(sorted_s[sorted_s > q] - q), 1e-3)
-    p = 1.0 - np.searchsorted(sorted_s, x, side="left") / n
-    return np.where(x > q, (1 - tail) * np.exp(-(x - q) / beta), p)
-
-
-def alert_level(k, W):
-    """the street level that alerts: set so the world's 2027 expectation is the town's coastal target."""
-    w = W[k]
-    lo, hi = 0.0, 5.0
-    for _ in range(60):
-        A = 0.5 * (lo + hi)
-        e = coastal_truth(w, A)
-        lo, hi = (A, hi) if e > COAST[k]["target"] else (lo, A)
-    return round(0.5 * (lo + hi), 2)
-
-
-def coastal_truth(w, A):
-    x = A - w["mf"] - w["Hf"]
-    return float(np.sum(np.where(W_FWD, surv_emp(w["sbw"], x), surv_emp(w["sbs"], x))))
-
-
-# ---- estimators on what the gauges, the office tables and the depth surveys hold
-def msl_fit(w, last=None):
-    m, y = w["months"], w["mm"]
-    if last:
-        sel = m >= REC1 - last
-        m, y = m[sel], y[sel]
-    b, a = np.polyfit(m - 2020.0, y, 1)
-    return lambda t: a + b * (t - 2020.0)
-
-
-def quarter_amps(w, msl, per=4, pat="fit"):
-    """each period's analysis: the amplitude that fits (HW - MSL) on the high-water pattern the record identifies."""
-    q = np.floor(T_REC * per) / per
-    sh = hw_pattern(w, msl, pat)(T_REC, C_REC)
-    y = w["hw"] - msl(T_REC)
-    uq = np.unique(q)
-    amps = np.array([np.sum(y[q == u] * sh[q == u]) / np.sum(sh[q == u] ** 2) for u in uq])
-    return uq + 0.5 / per, amps
-
-
-def survey_depth(t):
-    """the half-yearly hydrographic surveys average to the maintained depth of the quarter."""
-    return depth(t, plan=False)
-
-
-def tide_model(w, kind, per=4, form="linear", since=None, msl=None, pat="fit"):
-    """returns (amplitude path on the record's cycles, amplitude path on 2027's cycles)."""
-    msl = msl or msl_fit(w)
-    tq, aq = quarter_amps(w, msl, per, pat)
-    if kind == "office":         # the office's 2027 tables: the constants of its 2022 analysis, held for every year
-        a = float(np.mean(aq[(tq >= OFFICE0) & (tq < OFFICE1)]))
-        return np.full(T_REC.size, a), np.full(T_FWD.size, a)
-    if kind == "const":          # an open-coast gauge: one analysis of the whole record
-        a = float(np.mean(aq))
-        return np.full(T_REC.size, a), np.full(T_FWD.size, a)
-    if kind == "latest":         # a harmonic analysis of the latest year, held for 2027
-        a = float(np.mean(aq[tq >= REC1 - 1.0]))
-        return np.interp(T_REC, tq, aq), np.full(T_FWD.size, a)
-    if kind == "window":         # the analysis on the window since a cut, held for 2027
-        a = float(np.mean(aq[tq >= since]))
-        return np.interp(T_REC, tq, aq), np.full(T_FWD.size, a)
-    # the golden: amplitude against the surveyed depth, read at the 2027 plan (or a stated depth)
-    dq = survey_depth(tq)
-    sel = tq >= (since or 0)
-    if form == "linear":
-        X = dq
-    elif form == "log":
-        X = np.log(dq)
-    else:
-        X = dq
-    if form == "quad":
-        cf = np.polyfit(X[sel], aq[sel], 2)
-        f = lambda d: np.polyval(cf, d)
-    else:
-        b, a0 = np.polyfit(X[sel], aq[sel], 1)
-        f = (lambda d: a0 + b * np.log(d)) if form == "log" else (lambda d: a0 + b * d)
-    if kind == "design":
-        return f(survey_depth(T_REC)), np.full(T_FWD.size, float(f(DESIGN_DEPTH)))
-    return f(survey_depth(T_REC)), f(depth(T_FWD))
-
-
-def coastal_est(w, A, kind="golden", per=4, form="linear", since=None, tail=0.97, season="std",
-                mslw=None, surge_ref=None, pat="fit", fwd="tables"):
-    """pat: the record's high-water pattern (fitted on the whole record, before the programme, or with seasonal
-    terms); fwd: 2027's high-water pattern, the office's tables rescaled from the office's 2022 amplitude to the
-    amplitude the route reads for 2027 (tables), or the record's fitted pattern carried forward (fit)."""
-    msl = msl_fit(w, mslw)
-    P = hw_pattern(w, msl, pat)
-    arec, afwd = tide_model(w, kind, per, form, since, msl, pat)
-    if surge_ref is not None:
-        arec = surge_ref
-    s = w["hw"] - msl(T_REC) - arec * P(T_REC, C_REC)
-    if fwd == "tables":
-        tq, aq = quarter_amps(w, msl, per, pat)
-        a_off = float(np.mean(aq[(tq >= OFFICE0) & (tq < OFFICE1)]))
-        Hf = afwd / a_off * (w["tab"] - msl(T_FWD))
-    else:
-        Hf = afwd * P(T_FWD, C_FWD)
-    wr = winter(T_REC) if season == "std" else (lambda t: ((((t - np.floor(t)) * 12).astype(int) <= 1)
-                                                         | (((t - np.floor(t)) * 12).astype(int) >= 10)))(T_REC)
-    sw, ss = np.sort(s[wr]), np.sort(s[~wr])
-    x = A - msl(T_FWD) - Hf
-    wf = W_FWD if season == "std" else (lambda t: ((((t - np.floor(t)) * 12).astype(int) <= 1)
-                                                 | (((t - np.floor(t)) * 12).astype(int) >= 10)))(T_FWD)
-    return float(np.sum(np.where(wf, surv_emp(sw, x, tail), surv_emp(ss, x, tail))))
-
-
-def coastal_direct(w, A, years=5):
-    sel = T_REC >= REC1 - years
-    return float(np.sum(w["hw"][sel] >= A)) / years
-
-
-# =====================================================================================================  river
-RIVER = {
-    #   slope on upstream, town noise, frontal events/yr, tributary events/yr, their mean and spread, target
-    "B": dict(beta=0.80, se=0.26, lf=6.0, lc=3.4, mc=0.15, sc=0.45, target=3.6),
-    "E": dict(beta=0.90, se=0.30, lf=7.0, lc=2.8, mc=0.10, sc=0.45, target=6.0),
-    "F": dict(beta=0.85, se=0.28, lf=6.0, lc=1.5, mc=0.00, sc=0.40, target=2.3),
-    "H": dict(beta=0.95, se=0.25, lf=8.0, lc=2.0, mc=0.05, sc=0.40, target=8.6),
-}
-SX = 0.50                       # upstream peaks, log units about their long-run mean
-Y0, Y1, OV0 = 1987, 2027, 2019  # the upstream record; the town gauges at B and E from 2019
-DRY = (0.62, -0.18)             # 2021 to 2026: fewer frontal floods and smaller (rate factor, log shift)
-
-
-def river_world():
-    W = {}
-    for k, p in RIVER.items():
-        r = rng(2, ord(k))
-        ev = []
-        for y in range(Y0, Y1):
-            dry = y >= OV0
-            n = r.poisson(p["lf"] * (DRY[0] if dry else 1.0))
-            x = SX * r.standard_normal(n) + (DRY[1] if dry else 0.0)
-            yy = p["beta"] * x + p["se"] * r.standard_normal(n)
-            for a, b in zip(x, yy):
-                ev.append((y, 1, a, b))
-            nc = r.poisson(p["lc"] * (0.9 if dry else 1.0))
-            for b in p["mc"] + p["sc"] * r.standard_normal(nc):
-                ev.append((y, 0, np.nan, b))
-        ev = np.array(ev, float)
-        W[k] = dict(year=ev[:, 0], fr=ev[:, 1] == 1, x=ev[:, 2], y=ev[:, 3])
-    return W
-
-
-def river_truth(k, w_level):
-    p = RIVER[k]
-    nd = Y1 - OV0
-    lf = p["lf"] * ((Y1 - Y0 - nd) + nd * DRY[0]) / (Y1 - Y0)
-    sd = math.sqrt(p["beta"] ** 2 * SX ** 2 + p["se"] ** 2)
-    # the long-run mixture of normal and dry years
-    pn = 0.5 * math.erfc((w_level - 0.0) / sd / math.sqrt(2))
-    pd = 0.5 * math.erfc((w_level - p["beta"] * DRY[1]) / sd / math.sqrt(2))
-    wn, wd = (Y1 - Y0 - nd) * p["lf"], nd * p["lf"] * DRY[0]
-    fr = lf * (wn * pn + wd * pd) / (wn + wd)
-    lc = p["lc"] * ((Y1 - Y0 - nd) + nd * 0.9) / (Y1 - Y0)
-    pc = 0.5 * math.erfc((w_level - p["mc"]) / p["sc"] / math.sqrt(2))
-    return fr + lc * pc
-
-
-def warn_level(k):
-    lo, hi = -1.0, 3.0
-    for _ in range(60):
-        m = 0.5 * (lo + hi)
-        lo, hi = (m, hi) if river_truth(k, m) > RIVER[k]["target"] else (lo, m)
-    return round(0.5 * (lo + hi), 3)
-
-
-def _pnorm_ge(w, m, s):
-    return 0.5 * math.erfc((w - m) / s / math.sqrt(2))
-
-
-def river_est(w, wl, kind="golden", tail="normal", local="normal", overlap=None):
-    """the 2027 expected alert floods at a town gauge from the 40-year upstream record."""
-    yrs = Y1 - Y0
-    ov = w["year"] >= (overlap or OV0)
-    fr = w["fr"]
-    xo, yo = w["x"][ov & fr], w["y"][ov & fr]
-    xl = w["x"][fr & ~ov]
-    if kind in ("long",):           # a long-record gauge: its own 40 years
-        ys = w["y"][fr]
-        rate_f = ys.size / yrs
-        m, s = float(np.mean(ys)), float(np.std(ys, ddof=1))
-        frn = rate_f * _pnorm_ge(wl, m, s) if tail == "normal" else float(np.sum(ys >= wl)) / yrs
-        yc = w["y"][~fr]
-        cn = (yc.size / yrs) * _pnorm_ge(wl, float(np.mean(yc)), float(np.std(yc, ddof=1))) if local == "normal" else float(np.sum(yc >= wl)) / yrs
-        return frn + cn
-    if kind == "direct":            # the town gauge's own years
-        nyr = Y1 - (overlap or OV0)
-        return float(np.sum(w["y"][ov] >= wl)) / nyr
-    mx, sx_ = float(np.mean(xo)), float(np.std(xo, ddof=1))
-    my, sy = float(np.mean(yo)), float(np.std(yo, ddof=1))
-    rho = float(np.corrcoef(xo, yo)[0, 1])
-    b_ols = rho * sy / sx_
-    res = float(np.std(yo - (my + b_ols * (xo - mx)), ddof=2))
-    if kind in ("golden", "move_paired", "over"):
-        sy_use = sy
-        if kind == "over":          # the town's whole spread (tributary floods included) on the paired line
-            sy_use = float(np.std(w["y"][ov], ddof=1))
-        yl = my + (sy_use / sx_) * (xl - mx)
-    elif kind == "move2":           # MOVE.2: moments of the extended record matched to the long upstream record
-        xa = np.concatenate([xo, xl])
-        mya = my + rho * sy / sx_ * (np.mean(xa) - mx)
-        sya = math.sqrt(max(sy ** 2 + rho ** 2 * sy ** 2 / sx_ ** 2 * (np.var(xa, ddof=1) - sx_ ** 2), 1e-6))
-        yl = mya + sya / float(np.std(xa, ddof=1)) * (xl - float(np.mean(xa)))
-    elif kind in ("ols", "ols_noise", "ols_local"):
-        yl = my + b_ols * (xl - mx)
-    else:
-        raise ValueError(kind)
-    ye = np.concatenate([yo, yl])
-    rate_f = ye.size / yrs
-    if kind in ("ols_noise",):      # regression with its residual spread integrated
-        frn = float(np.mean([_pnorm_ge(wl, v, res) for v in yl])) * yl.size / yrs + float(np.sum(yo >= wl)) / yrs
-    elif kind == "bvn":
-        frn = 0.0
-    elif tail == "normal":
-        frn = rate_f * _pnorm_ge(wl, float(np.mean(ye)), float(np.std(ye, ddof=1)))
-    else:
-        frn = float(np.sum(ye >= wl)) / yrs
-    if kind in ("ols", "ols_noise", "move_paired"):
-        return frn
-    yc = w["y"][ov & ~fr]
-    nyr = Y1 - (overlap or OV0)
-    if local == "normal":
-        cn = (yc.size / nyr) * _pnorm_ge(wl, float(np.mean(yc)), float(np.std(yc, ddof=1)))
-    else:
-        cn = float(np.sum(yc >= wl)) / nyr
-    return frn + cn
-
-
-# =====================================================================================================  surface water
-PLUV = {
-    #   storms/yr, median peak mm/h, install year, new-gauge loss k0 (per mm/h), wear per year, target alerts/yr
-    "A": dict(nu=14, ip=34, inst=2019.4, k0=0.00103, wr=0.00020, target=1.25),
-    "B": dict(nu=16, ip=36, inst=2016.6, k0=0.0010, wr=0.00022, target=1.45),
-    "C": dict(nu=22, ip=44, inst=2008.3, k0=0.00098, wr=0.00034, target=5.0),     # inst: the pivot's last renewal
-    "D": dict(nu=15, ip=35, inst=2018.1, k0=0.0010, wr=0.00020, target=1.5),
-    "E": dict(nu=24, ip=46, inst=2009.7, k0=0.00104, wr=0.00036, target=5.1),
-    "F": dict(nu=21, ip=42, inst=2021.2, k0=0.0010, wr=0.00024, target=4.4),
-    "G": dict(nu=18, ip=40, inst=2020.5, k0=0.00101, wr=0.00026, target=2.4),
-    "H": dict(nu=14, ip=33, inst=2017.8, k0=0.00097, wr=0.00022, target=1.1),
-}
-K_MAKER = 0.0010                 # the maker's manual: the loss of a new bucket per mm/h
-CHK0 = 2022.0                    # the 2022 maintenance contract: a monthly dynamic field check at every gauge
-P0, P1 = 2012, 2027
-NMIN = 180
-
-
-def kpath(p, t):
-    """the bucket's loss per mm/h: the new-bucket loss at the pivot's renewal, then wear (yearly pivots before it)."""
-    return p["k0"] + p["wr"] * np.maximum(t - p["inst"], 0.0)
-
-
-def storms(r, p, nyears, t0):
-    n = r.poisson(p["nu"] * nyears)
-    t = t0 + nyears * r.random(n)
-    ipk = p["ip"] * np.exp(0.42 * r.standard_normal(n))
-    tau = r.uniform(6.0, 22.0, n)
-    bg = r.uniform(1.0, 4.0, n)
-    tc = r.uniform(60.0, 120.0, n)
-    mm = np.arange(NMIN)[None, :]
-    I = ipk[:, None] * np.exp(-np.abs(mm - tc[:, None]) / tau[:, None]) + bg[:, None]       # mm/h, minute by minute
-    return t, I
-
-
-def max60(d):
-    c = np.concatenate([np.zeros((d.shape[0], 1)), np.cumsum(d, axis=1)], axis=1)
-    return np.max(c[:, 60:] - c[:, :-60], axis=1)
-
-
-TIP = 0.2                        # mm a tip
-
-
-def tip_times(rec_row):
-    """the logger's record of one storm: each tip's time in minutes from the storm's first minute, to the second.
-    The bucket starts the storm empty; rain falls evenly within a minute; a tip is the moment the recorded depth
-    reaches the next multiple of 0.2 mm."""
-    c1 = np.cumsum(rec_row)
-    c0 = c1 - rec_row
-    n = int(np.floor(c1[-1] / TIP + 1e-9))
-    if n == 0:
-        return np.zeros(0)
-    lv = TIP * np.arange(1, n + 1)
-    m = np.searchsorted(c1, lv - 1e-12)                          # the minute in which each level is reached
-    frac = (lv - c0[m]) / np.maximum(rec_row[m], 1e-12)
-    return np.round((m + np.clip(frac, 0.0, 1.0)) * 60.0) / 60.0
-
-
-def minutes_from_tips(tt, nmin=NMIN):
-    """the reader's rebuild: each tip's 0.2 mm spread evenly over the interval since the previous tip; the first tip
-    of a storm (six hours or more after the previous one) counts in its own minute."""
-    out = np.zeros(nmin)
-    if tt.size == 0:
-        return out
-    out[min(int(np.floor(tt[0])), nmin - 1)] += TIP
-    if tt.size > 1:
-        edges = np.arange(nmin + 1, dtype=float)
-        G = np.interp(edges, tt, TIP * np.arange(1, tt.size + 1))
-        out += np.diff(G)
-    return out
-
-
-def minutes_binned(tt, nmin=NMIN):
-    """the minute-binned rival: 0.2 mm for each tip in the minute it falls in."""
-    out = np.zeros(nmin)
-    for x in tt:
-        out[min(int(np.floor(x)), nmin - 1)] += TIP
-    return out
-
-
-def pluvial_world():
-    W = {}
-    for k, p in PLUV.items():
-        r = rng(3, ord(k))
-        t, I = storms(r, p, P1 - P0, P0)
-        d = I / 60.0
-        kk = kpath(p, t)[:, None]
-        rec_true = d / (1.0 + kk * I)                                # what the bucket catches, minute by minute
-        tips = [tip_times(row) for row in rec_true]                  # the logger's tip times, storm by storm
-        rec = np.array([minutes_from_tips(tt) for tt in tips])       # the minutes rebuilt from the tip times
-        rec_bin = np.array([minutes_binned(tt) for tt in tips])
-        chk_t = np.arange(CHK0, P1, 1 / 12.0) + r.uniform(0, 1 / 15.0, int(round((P1 - CHK0) * 12)))   # monthly from 2022
-        chk_i = r.uniform(20.0, 150.0, chk_t.size)
-        chk_v = 0.2 * (1.0 + kpath(p, chk_t) * chk_i) * (1.0 + 0.012 * r.standard_normal(chk_t.size))
-        big = rng(13, ord(k))
-        tb, Ib = storms(big, p, 300, P0)
-        W[k] = dict(t=t, true60=max60(d), rec=rec, rec_bin=rec_bin, rec_true=rec_true, chk_t=chk_t, chk_i=chk_i,
-                    chk_v=chk_v, d=d, big60=max60(Ib / 60.0))
-    return W
-
-
-def pluv_level(k, W):
-    """the surface-water threshold that sets the world's 2027 expectation at the town's target."""
-    b = np.sort(W[k]["big60"])
-    n_per_year = b.size / 300.0
-    want = PLUV[k]["target"] / n_per_year
-    return round(float(np.quantile(b, 1 - want)), 1)
-
-
-def pluv_truth(k, W, T):
-    return float(np.sum(W[k]["big60"] >= T)) / 300.0
-
-
-def fit_k(w, p, form="linear", since=None):
-    """each gauge's loss and its wear from its own field checks."""
-    age = np.maximum(w["chk_t"] - p["inst"], 0.0)
-    yv = w["chk_v"] / 0.2 - 1.0
-    i = w["chk_i"]
-    sel = np.ones(age.size, bool) if since is None else (w["chk_t"] >= since)
-    if form == "anchored":       # the golden: the maker's new-bucket loss at installation, the wear from the checks
-        z = (yv - K_MAKER * i)[sel]
-        xx = (i * age)[sel]
-        wr = float(np.sum(z * xx) / np.sum(xx * xx))
-        return lambda t: K_MAKER + wr * np.maximum(t - p["inst"], 0.0)
-    if form == "anch_exp":       # the same anchor, the wear compounding
-        kk = np.log(np.maximum(yv / i, 1e-5) / K_MAKER)[sel]
-        b = float(np.sum(kk * age[sel]) / np.sum(age[sel] ** 2))
-        return lambda t: K_MAKER * np.exp(b * np.maximum(t - p["inst"], 0.0))
-    if form == "linear":
-        X = np.stack([i, i * age], 1)[sel]
-        cf, *_ = np.linalg.lstsq(X, yv[sel], rcond=None)
-        return lambda t: cf[0] + cf[1] * np.maximum(t - p["inst"], 0.0)
-    if form == "exp":
-        kk = np.log(np.maximum(yv / i, 1e-5))[sel]
-        b, a = np.polyfit(age[sel], kk, 1)
-        return lambda t: np.exp(a + b * np.maximum(t - p["inst"], 0.0))
-    if form == "mean":
-        kbar = float(np.sum((yv * i)[sel]) / np.sum((i * i)[sel]))
-        return lambda t: np.full(np.shape(t), kbar)
-    if form == "latest":
-        kl = float(np.median((yv / i)[-12:]))
-        return lambda t: np.full(np.shape(t), kl)
+    return np.random.default_rng([SEED] + [zlib.crc32(str(x).encode()) for x in k])
+
+
+# ---------------------------------------------------------------- normal tools
+def ncdf(x):
+    x = np.asarray(x, dtype=float)
+    t = 1.0 / (1.0 + 0.2316419 * np.abs(x))
+    poly = t * (0.319381530 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))))
+    p = 1.0 - np.exp(-0.5 * x * x) / math.sqrt(2 * math.pi) * poly
+    return np.where(x >= 0, p, 1.0 - p)
+
+
+def surv(form, th, g):
+    g = np.maximum(np.asarray(g, dtype=float), 1e-9)
+    if form == "lognormal":
+        return 1.0 - ncdf((np.log(g) - th[0]) / th[1])
+    if form == "weibull":
+        return np.exp(-(g / th[1]) ** th[0])
+    if form == "gamma2":
+        return np.exp(-g / th[0]) * (1 + g / th[0])
     raise ValueError(form)
 
 
-def correct_minutes(rec, kt, grain=1):
-    """invert the tip loss: rec = d / (1 + k * 60 d)  so  d = rec / (1 - 60 k rec)."""
-    if grain > 1:
-        n = rec.shape[1] // grain
-        rr = rec[:, :n * grain].reshape(rec.shape[0], n, grain).sum(axis=2)
-        dd = rr / np.maximum(1.0 - 60.0 / grain * kt * rr, 0.2)
-        return np.repeat(dd / grain, grain, axis=1)
-    return rec / np.maximum(1.0 - 60.0 * kt * rec, 0.2)
+def mean_life(form, th):
+    if form == "lognormal":
+        return math.exp(th[0] + th[1] ** 2 / 2)
+    if form == "weibull":
+        return th[1] * math.gamma(1 + 1 / th[0])
+    if form == "gamma2":
+        return 2 * th[0]
+    if form == "exp":
+        return th[0]
+    raise ValueError(form)
 
 
-def rate_over(v, T, years, tail="exp", u_frac=0.55):
-    if tail == "emp":
-        return float(np.sum(v >= T)) / years
-    u = u_frac * T
-    ex = v[v >= u] - u
-    lam = ex.size / years
-    beta = max(float(np.mean(ex)), 1e-3)
-    return lam * math.exp(-(T - u) / beta)
+_GRID = np.linspace(0, 600, 12001)
 
 
-def pluv_est(w, p, T, kind="golden", form="anchored", tail="exp", grain=1, u_frac=0.55, kfix=None, cut=None):
-    yrs = P1 - P0
-    if kind == "nominal":
-        v = max60(w["rec"])
-    elif kind == "maker":
-        v = max60(correct_minutes(w["rec"], K_MAKER))
-    elif kind == "fixed":
-        v = max60(correct_minutes(w["rec"], kfix))
-    elif kind == "cutoff":       # the maker's correction applied only to minutes above a cut intensity
-        rec = w["rec"]
-        hot = rec * 60.0 >= cut
-        v = max60(np.where(hot, correct_minutes(rec, K_MAKER), rec))
-    elif kind == "hourly":       # each gauge's mean loss applied to the wettest hour as if it fell evenly
-        kt = fit_k(w, p, "mean")(w["t"])
-        r60 = max60(w["rec"])
-        v = r60 / np.maximum(1.0 - kt * r60, 0.2)
+def surv_eq(form, th, g):
+    """Residual life of a slick found alive at a random time: S_eq(g) = int_g^inf S(u) du / E[L]."""
+    g = np.maximum(np.asarray(g, dtype=float), 1e-9)
+    m = mean_life(form, th)
+    if form == "lognormal":
+        mu, s = th
+        return np.clip(ncdf((mu + s * s - np.log(g)) / s) - g / m * (1.0 - ncdf((np.log(g) - mu) / s)), 0, 1)
+    sg = surv(form, th, _GRID)
+    cum = np.concatenate([[0], np.cumsum((sg[1:] + sg[:-1]) / 2 * np.diff(_GRID))])
+    return np.clip((cum[-1] - np.interp(g, _GRID, cum)) / m, 0, 1)
+
+
+# ---------------------------------------------------------------- the world
+def world():
+    W = {}
+    for k in KEYS:
+        p = SECT[k]
+        r = rng("world", k)
+        days = np.arange(DAYS)
+        fixed_p = 0.36 * p["scenes"]
+        t1 = days[r.random(DAYS) < fixed_p] * 24 + 5.83
+        t2 = days[r.random(DAYS) < fixed_p] * 24 + 17.67
+        t3 = r.uniform(0, T_H, r.poisson(0.28 * p["scenes"] * DAYS))
+        sc = np.sort(np.concatenate([t1, t2, t3]))
+        wind = p["wind"] / 0.886 * np.sqrt(-np.log(1 - r.random(sc.size)))
+        ok = (wind >= WIN[0]) & (wind <= WIN[1])
+        months = np.arange(YEARS * 12)
+        mid = (months + 0.5) * T_H / (YEARS * 12)
+        season = 1 + 0.12 * np.cos(2 * np.pi * (months % 12 - 6.5) / 12)
+        growth = (1 + GROWTH) ** (months / 12.0)
+        base = p["tr"] + np.where(mid >= TSS_H, SHIFT.get(k, 0.0), 0.0)
+        mean_tr = base / 12 * season * growth
+        tr = r.poisson(mean_tr)
+        nd = r.poisson(p["prop"] / 1000.0 * tr)
+        births = np.concatenate([r.uniform(i * T_H / 72, (i + 1) * T_H / 72, n) for i, n in enumerate(nd)])
+        life = np.exp(math.log(MED_L) + SIG_L * r.standard_normal(births.size))
+        # radar: each live slick in the window is reported with P_DET; the first report is the alert
+        first = np.full(births.size, np.nan)
+        lo = np.searchsorted(sc, births)
+        hi = np.searchsorted(sc, births + life)
+        for i in np.where(hi > lo)[0]:
+            js = np.arange(lo[i], hi[i])
+            js = js[ok[js]]
+            if js.size:
+                rep = r.random(js.size) < P_DET
+                if rep.any():
+                    first[i] = sc[js[np.argmax(rep)]]
+        det = ~np.isnan(first)
+        la_rate = p["look"] * np.where(wind < 4.0, 2.5, 1.0) * ok
+        la_t = np.repeat(sc, r.poisson(la_rate))
+        a_t = np.concatenate([first[det], la_t])
+        n_a = a_t.size
+        a_real = np.concatenate([np.ones(det.sum(), bool), np.zeros(la_t.size, bool)])
+        a_age = np.concatenate([first[det] - births[det], np.full(la_t.size, np.nan)])
+        a_life = np.concatenate([life[det], np.full(la_t.size, np.nan)])
+        own = a_real & (r.random(n_a) < A_TRUE)
+        chance = r.random(n_a) < p["chance"]
+        match = own | chance
+        # the named ship's passage: its own ship's at the discharge; a chance ship's anywhere in the 12 hours
+        pas = np.where(own, a_t - np.nan_to_num(a_age), a_t - r.uniform(0, 12, n_a))
+        plac = r.random((n_a, N_PLAC)) < p["chance"]
+        ver = r.random(n_a) < p["ver"]
+        delay = r.uniform(1.5, 5.0, n_a)
+        conf = ver & a_real & (np.nan_to_num(a_life - a_age) > delay) & (r.random(n_a) < 0.95)
+        # patrols: daytime flights; each finds the slicks alive then; the tracking log follows each find
+        npat = r.poisson(p["pat"] * YEARS * 52)
+        pt = np.sort(r.integers(0, DAYS, npat) * 24 + r.uniform(8, 16, npat))
+        F = []
+        for t in pt:
+            live = np.where((births <= t) & (births + life > t))[0]
+            live = live[r.random(live.size) < P_SEE]
+            if not live.size:
+                continue
+            j0, j1 = np.searchsorted(sc, t), np.searchsorted(sc, t + GAP_MAX)
+            js = np.arange(j0, j1)
+            for i in live:
+                alive = births[i] + life[i] > sc[js]
+                seen = ok[js] & alive & (r.random(js.size) < P_DET)
+                back = r.uniform(1.0, 3.5)          # the aircraft's return leg passes the slick again
+                seen_back = bool(births[i] + life[i] > t + back and r.random() < P_SEE)
+                F.append((sc[js] - t, ok[js].copy(), seen, back, seen_back))
+        W[k] = dict(sc=sc, wind=wind, ok=ok, tr=tr, mean_tr=mean_tr, mid=mid, births=births, life=life, a_t=a_t,
+                    a_real=a_real, a_age=a_age, match=match, own=own, pas=pas, plac=plac, ver=ver, delay=delay,
+                    conf=conf, finds=F, nd=nd)
+    return W
+
+
+def pad_finds(F, gmax=GAP_MAX):
+    """The tracking log as arrays: each find's window scenes within gmax hours (gap, reported again)."""
+    rows = []
+    for g, okk, seen, back, seen_back in F:
+        keep = okk & (g <= gmax)
+        gg = np.concatenate([g[keep], [back]])
+        ss = np.concatenate([seen[keep], [seen_back]])
+        pp = np.concatenate([np.full(keep.sum(), P_DET), [P_SEE]])
+        o = np.argsort(gg, kind="stable")
+        rows.append((gg[o], ss[o], pp[o]))
+    M = max(len(x[0]) for x in rows)
+    G = np.full((len(rows), M), np.inf)
+    S = np.zeros((len(rows), M), bool)
+    P = np.ones((len(rows), M))
+    for i, (g, s, pp) in enumerate(rows):
+        G[i, :g.size] = g
+        S[i, :g.size] = s
+        P[i, :g.size] = pp
+    return G, S, P
+
+
+# ---------------------------------------------------------------- step R1: lifetime and the radar's catch
+def track_loglik(GS, form, th, model):
+    """Each found slick's residual life R: seen again at a window scene or on the return leg needs R > gap and a
+    sighting (P_DET for the radar, P_SEE for the aircraft).
+    model "eq": R follows the residual-life law of a slick found alive; "life": R read as a lifetime."""
+    G, S, P = GS
+    n, M = G.shape
+    fn = surv_eq if model == "eq" else surv
+    fin = np.isfinite(G)
+    sv = np.zeros((n, M + 2))
+    sv[:, 0] = 1.0
+    sv[:, 1:M + 1] = np.where(fin, fn(form, th, np.where(fin, G, 1.0)), 0.0)
+    later_seen = np.flip(np.cumsum(np.flip(S, 1), 1), 1) > 0      # reported at scene j or after
+    tot = np.zeros(n)
+    fac = np.ones(n)
+    for i in range(M + 1):
+        pr = np.maximum(sv[:, i] - sv[:, i + 1], 0.0)
+        nolater = ~later_seen[:, i] if i < M else np.ones(n, bool)
+        tot += np.where(nolater, pr * fac, 0.0)
+        if i < M:
+            fac = fac * np.where(fin[:, i], np.where(S[:, i], P[:, i], 1 - P[:, i]), 1.0)
+    return float(np.sum(np.log(np.maximum(tot, 1e-300))))
+
+
+def fit_life(GS, form="lognormal", model="eq"):
+    if form == "lognormal":
+        grid = [(mu, s) for mu in np.linspace(0.2, 4.0, 39) for s in np.linspace(0.4, 2.4, 21)]
+    elif form == "weibull":
+        grid = [(kk, lam) for kk in np.linspace(0.3, 2.5, 23) for lam in np.linspace(1, 60, 60)]
     else:
-        kt = fit_k(w, p, form)(w["t"])[:, None]
-        v = max60(correct_minutes(w["rec"], kt, grain))
-    return rate_over(v, T, yrs, tail, u_frac)
+        grid = [(lam,) for lam in np.linspace(0.5, 30, 60)]
+    vals = [track_loglik(GS, form, th, model) for th in grid]
+    best = list(grid[int(np.argmax(vals))])
+    cur = max(vals)
+    step = [0.1 * abs(x) + 0.05 for x in best]
+    for _ in range(80):
+        moved = False
+        for d in range(len(best)):
+            for sgn in (1, -1):
+                trial = list(best)
+                trial[d] += sgn * step[d]
+                if trial[d] <= 0.05:
+                    continue
+                v = track_loglik(GS, form, tuple(trial), model)
+                if v > cur + 1e-10:
+                    best, cur, moved = trial, v, True
+        if not moved:
+            step = [x / 2 for x in step]
+            if max(step) < 5e-4:
+                break
+    return tuple(best), cur
 
 
-GOLD3 = dict(kind="golden", form="anchored")
+NQ = 3000
+ZQ = rng("quad").standard_normal(NQ)
+UQ = rng("quadu").random(NQ)
+UQ2 = rng("quadg").random(NQ)
 
 
-# =====================================================================================================  the core
+def life_draws(form, th):
+    if form == "lognormal":
+        return np.exp(th[0] + th[1] * ZQ)
+    if form == "weibull":
+        return th[1] * (-np.log(1 - UQ)) ** (1 / th[0])
+    if form == "gamma2":
+        return -th[0] * (np.log(1 - UQ) + np.log(1 - UQ2))
+    if form == "exp":
+        return -th[0] * np.log(1 - UQ)
+    raise ValueError(form)
+
+
+NB = 1500
+
+
+def _births(w):
+    r = rng("births", int(w["sc"].size))
+    wt = w["mean_tr"] / w["mean_tr"].sum()
+    mi = r.choice(wt.size, NB, p=wt)
+    return r.uniform(mi * T_H / 72, (mi + 1) * T_H / 72)
+
+
+def catch_share(w, lives):
+    """Share of the record's discharges (slicks of an hour or more) the radar reported: births spread like the
+    transits, lives from the law."""
+    lives = lives[lives >= L_MIN]
+    b = _births(w)
+    cum = np.concatenate([[0], np.cumsum(w["ok"])])
+    lo = np.searchsorted(w["sc"], b)
+    hi = np.searchsorted(w["sc"], (b[:, None] + lives[None, :]).ravel()).reshape(b.size, lives.size)
+    n_ok = cum[hi] - cum[lo][:, None]
+    return float(np.mean(1 - (1 - P_DET) ** n_ok))
+
+
+def age_check(w, lives):
+    """Mean age at first report of the alerts a flight confirmed, predicted by a lifetime law."""
+    b = _births(w)
+    r = rng("agecheck", int(w["sc"].size))
+    oks = w["sc"][w["ok"]]
+    num, den = 0.0, 0.0
+    for j in range(4):
+        L = lives[r.integers(0, lives.size, b.size)]
+        lo = np.searchsorted(oks, b)
+        hi = np.searchsorted(oks, b + L)
+        rr = r.random((b.size, 16))
+        dd = r.uniform(1.5, 5.0, b.size)
+        for i in np.where(hi > lo)[0]:
+            n = min(hi[i] - lo[i], 16)
+            rep = rr[i, :n] < P_DET
+            if rep.any():
+                age = oks[lo[i] + int(np.argmax(rep))] - b[i]
+                if L[i] - age > dd[i]:
+                    num += age
+                    den += 1
+    return num / max(den, 1)
+
+
+# ---------------------------------------------------------------- step R2: the share of alerts that are oil
+def chance_rate(w, cols=None):
+    c = w["plac"] if cols is None else w["plac"][:, list(cols)]
+    return float(c.mean())
+
+
+def a_hat(W, cols=None, net=True):
+    num, den = 0.0, 0.0
+    for k in KEYS:
+        w = W[k]
+        cm = w["conf"]
+        c = chance_rate(w, cols) if net else 0.0
+        n = cm.sum()
+        num += w["match"][cm].sum() - n * c
+        den += n * (1 - c)
+    return num / den
+
+
+def ppv(W, k, kind="golden", cols=None):
+    w = W[k]
+    m = float(w["match"].mean())
+    if kind == "golden":
+        c = chance_rate(w, cols)
+        return float(np.clip((m - c) / (a_hat(W, cols) * (1 - c)), 0.02, 1.0))
+    if kind == "flag":            # the unit's probable-oil share: a named ship or a flight's confirmation
+        return float((w["match"] | w["conf"]).mean())
+    if kind == "matched":         # the probable-polluter share alone
+        return m
+    if kind == "flights":         # the share of verified alerts the flight confirmed
+        return float(w["conf"].sum() / max(w["ver"].sum(), 1))
+    if kind == "netted":          # chance netted, every genuine slick assumed to carry its ship
+        c = chance_rate(w)
+        return float(np.clip((m - c) / (1 - c), 0.02, 1.0))
+    if kind == "raw_a":           # the named-ship share over the confirmed alerts' named-ship share, no netting
+        return float(np.clip(m / a_hat(W, net=False), 0.02, 1.0))
+    raise ValueError(kind)
+
+
+# ---------------------------------------------------------------- step R3: 2027 transits
+def transits_2027(w, kind="golden"):
+    tr = w["tr"].astype(float)
+    n = tr.size
+    t = np.arange(n) / 12.0
+    mo = np.arange(n) % 12
+    post = (w["mid"] >= TSS_H).astype(float)
+    t27 = (np.arange(12) + n) / 12.0
+    mo27 = np.arange(12)
+    y = np.log(np.maximum(tr, 1.0))
+    one, one27 = np.ones(n), np.ones(12)
+    cs = [np.cos(2 * np.pi * mo / 12), np.sin(2 * np.pi * mo / 12)]
+    cs27 = [np.cos(2 * np.pi * mo27 / 12), np.sin(2 * np.pi * mo27 / 12)]
+
+    def fit(cols, cols27):
+        X = np.stack(cols, 1)
+        cf, *_ = np.linalg.lstsq(X, y, rcond=None)
+        e = y - X @ cf
+        return float(np.sum(np.exp(np.stack(cols27, 1) @ cf)) * np.mean(np.exp(e)))
+
+    if kind == "golden":                       # level, trend, season and the scheme's step, carried to 2027
+        return fit([one, t, post] + cs, [one27, t27, one27] + cs27)
+    if kind == "dummies":                      # monthly dummies in place of the harmonic season
+        D = [(mo == j).astype(float) for j in range(12)]
+        D27 = [(mo27 == j).astype(float) for j in range(12)]
+        return fit(D + [t, post], D27 + [t27, one27])
+    if kind == "post_only":                    # the months since the scheme, with the season and trend fitted before
+        pre = post == 0
+        X = np.stack([one, t] + cs, 1)
+        cf, *_ = np.linalg.lstsq(X[pre], y[pre], rcond=None)
+        lvl = y[~pre] - X[~pre][:, 1:] @ cf[1:]
+        return float(np.sum(np.exp(lvl.mean() + np.stack([t27] + cs27, 1) @ cf[1:])))
+    if kind == "last12":                       # the last twelve months carried with a year's growth
+        return float(tr[-12:].sum() * (1 + GROWTH))
+    if kind == "last12_flat":
+        return float(tr[-12:].sum())
+    if kind == "mean":                         # the short route: the 2021 to 2026 average
+        return float(tr.sum() / YEARS)
+    raise ValueError(kind)
+
+
+def truth_2027(k):
+    p = SECT[k]
+    keep = 1.0 - float(ncdf(math.log(L_MIN / MED_L) / SIG_L))
+    return p["prop"] / 1000.0 * (p["tr"] + SHIFT.get(k, 0.0)) * (1 + GROWTH) ** 6.5 * keep
+
+
+def discharges(W, k, catch, pv, t27):
+    w = W[k]
+    return w["a_t"].size * pv / catch / w["tr"].sum() * t27
+
+
+def build():
+    W = world()
+    F = [f for k in KEYS for f in W[k]["finds"]]
+    GS = pad_finds(F)
+    GS24 = pad_finds(F, 24.0)
+    GS36 = pad_finds(F, 36.0)
+
+    # ---- R1: each kind a lifetime law (form, parameters) ----------------------------------------------------
+    th_g, ll_g = fit_life(GS, "lognormal", "eq")
+    th_n, _ = fit_life(GS, "lognormal", "life")
+    th_nw, _ = fit_life(GS, "weibull", "life")
+    th_n24, _ = fit_life(GS24, "lognormal", "life")
+    th_w, ll_w = fit_life(GS, "weibull", "eq")
+    th_e, ll_e = fit_life(GS, "gamma2", "eq")
+    th_w36, _ = fit_life(GS36, "weibull", "eq")
+    th_g24, _ = fit_life(GS24, "lognormal", "eq")
+    th_g36, _ = fit_life(GS36, "lognormal", "eq")
+    th_w24, _ = fit_life(GS24, "weibull", "eq")
+    th_lb = (th_n[0] - th_n[1] ** 2, th_n[1])       # the lifetime fit taken as a length-biased lognormal
+    gg = np.linspace(0.05, 60, 12000)
+    half = float(gg[np.argmin(np.abs(surv("lognormal", th_n, gg) - 0.5))])
+    LAW = {"golden": ("lognormal", th_g), "hurried": ("lognormal", th_n), "rigorous": ("weibull", th_nw),
+           "cut24": ("lognormal", th_n24), "one_fact": ("lognormal", th_lb), "over": ("lognormal", th_lb),
+           "halflife": ("exp", (half / math.log(2),)),
+           "v_weibull": ("weibull", th_w), "v_w36": ("weibull", th_w36), "v_24": ("lognormal", th_g24),
+           "v_36": ("lognormal", th_g36), "v_w24": ("weibull", th_w24)}
+    EL = {}
+    for n, (f, th) in LAW.items():
+        lv = life_draws(f, th)
+        lv = lv[lv >= L_MIN]
+        EL[n] = float(np.mean(lv >= 12.0))          # the share of counted slicks that last 12 hours or more
+    CATCH = {n: {k: catch_share(W[k], life_draws(f, th)) for k in KEYS} for n, (f, th) in LAW.items()}
+    C_true = {k: catch_share(W[k], np.exp(math.log(MED_L) + SIG_L * ZQ)) for k in KEYS}
+    V1 = ["golden", "v_weibull", "v_w36", "v_24", "v_36", "v_w24"]
+    print("tracking-log fits (residual-life law): lognormal loglik %.1f, Weibull %.1f, Erlang-2 %.1f (refused, %.0f "
+          "below)" % (ll_g, ll_w, ll_e, ll_g - ll_e))
+
+    # ---- R2 -----------------------------------------------------------------------------------------------
+    halves = [tuple(range(0, 10)), tuple(range(10, 20)), tuple(range(5, 15)), tuple(range(0, 20, 2)),
+              tuple(range(1, 20, 2)), tuple(range(0, 5)) + tuple(range(15, 20))]
+    PPV = {"golden": {k: ppv(W, k) for k in KEYS}}
+    for kind in ("flag", "matched", "flights", "netted", "raw_a"):
+        PPV[kind] = {k: ppv(W, k, kind) for k in KEYS}
+    PPV["hurried"], PPV["one_fact"], PPV["rigorous"], PPV["over"] = (PPV["flag"], PPV["netted"], PPV["flights"],
+                                                                     PPV["raw_a"])
+    for i, cols in enumerate(halves):
+        PPV["v_pl%d" % i] = {k: ppv(W, k, cols=cols) for k in KEYS}
+    V2 = ["golden"] + ["v_pl%d" % i for i in range(len(halves))]
+    P_true = {k: float(W[k]["a_real"].mean()) for k in KEYS}
+
+    # ---- R3 -----------------------------------------------------------------------------------------------
+    TR = {kind: {k: transits_2027(W[k], kind) for k in KEYS}
+          for kind in ("golden", "dummies", "post_only", "last12", "last12_flat", "mean")}
+    TR["hurried"] = TR["mean"]
+    V3 = ["golden", "dummies", "post_only", "last12", "last12_flat"]
+    T_true = {k: (SECT[k]["tr"] + SHIFT.get(k, 0.0)) * (1 + GROWTH) ** 6.5 for k in KEYS}
+
+    return dict(W=W, F=F, th_g=th_g, th_n=th_n, th_nw=th_nw, half=half, LAW=LAW, EL=EL, CATCH=CATCH, C_true=C_true,
+                V1=V1, PPV=PPV, V2=V2, P_true=P_true, TR=TR, V3=V3, T_true=T_true)
+
+
 def main():
-    CW, RW, PW = coastal_world(), river_world(), pluvial_world()
-    AL = {k: alert_level(k, CW) for k in COAST}
-    WL = {k: warn_level(k) for k in RIVER}
-    TL = {k: pluv_level(k, PW) for k in PLUV}
+    B = build()
+    W, LAW, EL, CATCH, PPV, TR = B["W"], B["LAW"], B["EL"], B["CATCH"], B["PPV"], B["TR"]
+    V1, V2, V3 = B["V1"], B["V2"], B["V3"]
 
-    def coast(k, **kw):
-        if k not in COAST:
-            return 0.0
-        if not COAST[k]["deep"] and kw.get("kind", "golden") in ("golden", "design"):
-            kw = dict(kw, kind="const")       # an open-coast gauge outside the dredged reach: its whole record
-        return coastal_est(CW[k], AL[k], **kw)
-
-    def river(k, kind="golden", **kw):
-        if k not in RIVER:
-            return 0.0
-        if k in ("F", "H"):
-            return river_est(RW[k], WL[k], "long", **{a: b for a, b in kw.items() if a in ("tail", "local")})
-        return river_est(RW[k], WL[k], kind, **kw)
-
-    def pluv(k, kind="golden", **kw):
-        return pluv_est(PW[k], PLUV[k], TL[k], kind, **kw)
-
-    truth = {k: (coastal_truth(CW[k], AL[k]) if k in COAST else 0.0) + (river_truth(k, WL[k]) if k in RIVER else 0.0)
-             + pluv_truth(k, PW, TL[k]) for k in TOWNS}
-
-    # the three components on each route ---------------------------------------------------------------
-    S1K = {"golden": dict(kind="golden"), "hurried": dict(kind="office"), "over": dict(kind="design"),
-           "rigorous": dict(kind="latest"), "one_fact": dict(kind="latest")}
-    S2K = {"golden": dict(kind="golden"), "hurried": dict(kind="ols"), "over": dict(kind="over"),
-           "rigorous": dict(kind="ols_noise"), "one_fact": dict(kind="move_paired")}
-    S3K = {"golden": GOLD3, "hurried": dict(kind="nominal"), "over": dict(kind="golden", form="mean"),
-           "rigorous": dict(kind="maker"), "one_fact": dict(kind="golden", form="latest")}
-
-    def comps(c1, c2, c3):
-        return {k: (coast(k, **c1), river(k, **c2), pluv(k, **c3)) for k in TOWNS}
+    def comps(a, b, c):
+        return {k: (EL[a], CATCH[a][k], PPV[b][k], TR[c][k]) for k in KEYS}
 
     def tot(cm):
-        return {k: round(sum(v), 4) for k, v in cm.items()}
+        return {k: discharges(W, k, cm[k][1], cm[k][2], cm[k][3]) for k in KEYS}
 
-    G = comps(S1K["golden"], S2K["golden"], S3K["golden"])
+    G = comps("golden", "golden", "golden")
     golden = tot(G)
+    truth = {k: truth_2027(k) for k in KEYS}
+    lat_c = {"S1": comps("hurried", "golden", "golden"), "S2": comps("golden", "hurried", "golden"),
+             "S1+S2": comps("hurried", "hurried", "golden")}
+    over_c = {"S1": comps("over", "golden", "golden"), "S2": comps("golden", "over", "golden")}
+    one_c = {"S1": comps("one_fact", "golden", "golden"), "S2": comps("golden", "one_fact", "golden")}
+    rig_c = comps("rigorous", "rigorous", "golden")
+    dir_c = comps("hurried", "matched", "last12")
+    route_c = {"generous": comps("over", "over", "golden"),
+               "calibrated": comps("hurried", "flights", "golden"),
+               "hedge": comps("hurried", "matched", "last12"),
+               "cutoff": comps("cut24", "netted", "golden")}
 
-    lat_c = {}
-    for n in (1, 2, 3):
-        import itertools
-        for combo in itertools.combinations(("S1", "S2", "S3"), n):
-            lat_c["+".join(combo)] = comps(S1K["hurried" if "S1" in combo else "golden"],
-                                           S2K["hurried" if "S2" in combo else "golden"],
-                                           S3K["hurried" if "S3" in combo else "golden"])
-    over_c = {s: comps(S1K["over" if s == "S1" else "golden"], S2K["over" if s == "S2" else "golden"],
-                       S3K["over" if s == "S3" else "golden"]) for s in ("S1", "S2", "S3")}
-    rig_c = comps(S1K["rigorous"], S2K["rigorous"], S3K["rigorous"])
-    one_c = {s: comps(S1K["one_fact" if s == "S1" else "golden"], S2K["one_fact" if s == "S2" else "golden"],
-                      S3K["one_fact" if s == "S3" else "golden"]) for s in ("S1", "S2", "S3")}
+    fam_c = []
+    for i in range(1, len(V1)):
+        fam_c.append(comps(V1[i], "golden", "golden"))
+    for i in range(1, len(V2)):
+        fam_c.append(comps("golden", V2[i], "golden"))
+    for i in range(1, len(V3)):
+        fam_c.append(comps("golden", "golden", V3[i]))
+    for i in range(6):
+        fam_c.append(comps(V1[(i % (len(V1) - 1)) + 1], V2[(i * 2 % (len(V2) - 1)) + 1], V3[(i % (len(V3) - 1)) + 1]))
+    fam_t = [tot(f) for f in fam_c]
 
-    # the variant battery: each defensible rebuild of the golden's conventions, crossed over the steps ----
-    V1 = [dict(kind="golden"), dict(kind="golden", form="log"), dict(kind="golden", per=12),
-          dict(kind="golden", form="quad"), dict(kind="golden", since=2016.0), dict(kind="golden", tail=0.95),
-          dict(kind="golden", tail=0.98), dict(kind="golden", tail=0.99), dict(kind="golden", mslw=10),
-          dict(kind="golden", per=12, form="log"), dict(kind="golden", since=2018.0, tail=0.95),
-          dict(kind="golden", mslw=8, form="log"),
-          # 2027's high-water pattern: the record's own harmonic fit carried forward, beside the office's predictions
-          dict(kind="golden", fwd="fit"), dict(kind="golden", pat="pre"), dict(kind="golden", pat="extra"),
-          dict(kind="golden", pat="pre", fwd="fit"), dict(kind="golden", pat="extra", fwd="fit", form="log")]
-    V2 = [dict(kind="golden"), dict(kind="move2"), dict(kind="golden", tail="emp"), dict(kind="golden", local="emp"),
-          dict(kind="move2", local="emp"), dict(kind="golden", tail="emp", local="emp"), dict(kind="move2", tail="emp"),
-          dict(kind="golden"), dict(kind="move2"), dict(kind="golden", local="emp"), dict(kind="move2", tail="emp", local="emp"),
-          dict(kind="golden", tail="emp")]
-    V3 = [GOLD3, dict(kind="golden", form="linear"), dict(GOLD3, tail="emp"),
-          dict(GOLD3, grain=2), dict(GOLD3, u_frac=0.5), dict(GOLD3, u_frac=0.6),
-          dict(GOLD3, grain=5, tail="emp"), dict(GOLD3, grain=5), dict(kind="golden", form="linear", u_frac=0.5),
-          dict(GOLD3, grain=2, tail="emp"), dict(GOLD3, u_frac=0.65), dict(kind="golden", form="linear", tail="emp")]
-    fam_c = [comps(V1[i], V2[(i * 5) % 12], V3[(i * 7) % 12]) for i in range(len(V1))]
-    fam_c += [comps(V1[i], S2K["golden"], S3K["golden"]) for i in range(1, len(V1))]
-    fam_c += [comps(S1K["golden"], V2[i], S3K["golden"]) for i in range(1, 12)]
-    fam_c += [comps(S1K["golden"], S2K["golden"], V3[i]) for i in range(1, 12)]
+    # the falsification check: the mean age at first report (hours since the named ship passed) of the alerts a
+    # flight confirmed and a ship was named for; a named ship is the slick's own (age from the lifetime law through
+    # the radar schedule) or a chance one (anywhere in the twelve-hour window, six hours on average)
+    sel = {k: W[k]["conf"] & W[k]["match"] for k in KEYS}
+    obs_ages = np.concatenate([(W[k]["a_t"] - W[k]["pas"])[sel[k]] for k in KEYS])
+    fal_truth = float(obs_ages.mean())
+    ah = a_hat(W)
+    wts = {k: float(sel[k].sum()) for k in KEYS}
 
-    # printed refusals of rebuilds the battery does not admit
-    print("battery refusals:")
-    for k in ("B", "E"):
-        w = RW[k]
-        ov, fr = w["year"] >= OV0, w["fr"]
-        xo, yo = w["x"][ov & fr], w["y"][ov & fr]
-        b_ols = np.polyfit(xo, yo, 1)[0]
-        fit = np.polyval(np.polyfit(xo, yo, 1), w["x"][fr & ~ov])
-        print("  %s: ordinary regression's extended floods sd %.3f against the town's paired floods sd %.3f (F %.2f): "
-              "refused, it shrinks the spread" % (NAMES[k], float(np.std(fit, ddof=1)), float(np.std(yo, ddof=1)),
-                                                   float(np.var(yo, ddof=1) / np.var(fit, ddof=1))))
-    for k in ("B", "C"):
-        msl = msl_fit(CW[k])
-        tq, aq = quarter_amps(CW[k], msl)
-        dq = survey_depth(tq)
-        r_depth = np.corrcoef(dq, aq)[0, 1]
-        sel = tq < 2022.5
-        print("  %s: quarterly amplitude against surveyed depth r %.2f; before the programme sd %.4f m; a constant "
-              "amplitude refused (the post-2022 quarters sit %.1f sd above it)" % (
-                  NAMES[k], r_depth, float(np.std(aq[sel])), float((np.mean(aq[tq > 2025.5]) - np.mean(aq[sel])) / np.std(aq[sel]))))
-    for k in ("C", "E"):
-        w, p = PW[k], PLUV[k]
-        age = np.maximum(w["chk_t"] - p["inst"], 0.0)
-        kk = (w["chk_v"] / 0.2 - 1.0) / w["chk_i"]
-        b, a = np.polyfit(age, kk, 1)
-        print("  %s gauge: field-check loss %.5f per mm/h at installation, wear %.6f per year (maker %.4f): one loss "
-              "for the gauge's life refused (slope t %.1f)" % (NAMES[k], a, b, K_MAKER,
-                                                             b / (np.std(kk - (a + b * age)) / (np.std(age) * math.sqrt(age.size)))))
+    def age_pred(name):
+        lv = life_draws(*LAW[name])
+        num = 0.0
+        for k in KEYS:
+            c = chance_rate(W[k])
+            p_own = ah / (ah + (1 - ah) * c)
+            num += wts[k] * (p_own * age_check(W[k], lv) + (1 - p_own) * 6.0)
+        return num / sum(wts.values())
 
-    # half-year analyses: a period that holds a dredge campaign mixes two channels under one surveyed depth
-    tq2 = np.floor(T_REC * 2) / 2
-    straddle = sorted({float(u) for u in np.unique(tq2) for (tc, _d) in CAMPAIGNS if u < tc < u + 0.5})
-    print("  half-year tide analyses: %d of the programme's periods hold a campaign (%s); refused, the quarterly "
-          "analyses break at every campaign" % (len(straddle), ", ".join("%.2f" % u for u in straddle)))
-    # the storm season: October and March surges sit with the winter months, not the summer ones
-    for k in ("B", "C"):
-        w = CW[k]
-        s0 = w["hw"] - msl_fit(w)(T_REC) - tide_model(w, "golden", msl=msl_fit(w))[0] * hw_pattern(w, msl_fit(w))(T_REC, C_REC)
-        mo = ((T_REC - np.floor(T_REC)) * 12).astype(int)
-        sd = lambda sel: float(np.std(s0[sel]))
-        print("  %s skew-surge spread: October and March %.3f m, November to February %.3f m, April to September "
-              "%.3f m; a November-to-February season refused" % (NAMES[k], sd((mo == 9) | (mo == 2)),
-                                                                   sd((mo <= 1) | (mo >= 10)), sd((mo >= 3) & (mo <= 8))))
-    # the wear's shape: a compounding wear against the straight one, through the manual's new-bucket loss or free
-    for k in ("C", "E"):
-        w, p = PW[k], PLUV[k]
-        yv, ii = w["chk_v"] / 0.2 - 1.0, w["chk_i"]
-        ss = {f: float(np.sum((yv - fit_k(w, p, f)(w["chk_t"]) * ii) ** 2)) for f in ("anchored", "anch_exp")}
-        print("  %s gauge: field checks' squared misfit, straight wear %.4f, compounding wear through the manual's "
-              "new-bucket loss %.4f (ratio %.2f); refused" % (NAMES[k], ss["anchored"], ss["anch_exp"],
-                                                             ss["anch_exp"] / ss["anchored"]))
-    zs = {}
-    for k in TOWNS:
-        w, p = PW[k], PLUV[k]
-        yv, ii = w["chk_v"] / 0.2 - 1.0, w["chk_i"]
-        age = np.maximum(w["chk_t"] - p["inst"], 0.0)
-        X = np.stack([ii, ii * age], 1)
-        cf, *_ = np.linalg.lstsq(X, yv, rcond=None)
-        e = yv - X @ cf
-        z_s = (cf[0] - K_MAKER) / math.sqrt(float(e @ e) / (yv.size - 2) * np.linalg.inv(X.T @ X)[0, 0])
-        lk = np.log(np.maximum(yv / ii, 1e-5))
-        A = np.stack([np.ones_like(age), age], 1)
-        ce, *_ = np.linalg.lstsq(A, lk, rcond=None)
-        ee = lk - A @ ce
-        z_c = (ce[0] - math.log(K_MAKER)) / math.sqrt(float(ee @ ee) / (lk.size - 2) * np.linalg.inv(A.T @ A)[0, 0])
-        zs[k] = (cf[0], z_s, math.exp(ce[0]), z_c)
-    print("  the wear fitted free at each gauge, the new-bucket loss it implies at the pivot's renewal against the "
-          "manual's %.4f: straight %s (within %.1f standard errors at every gauge); compounding %s; the compounding "
-          "wear refused" % (
-              K_MAKER, ", ".join("%s %.5f" % (NAMES[k], zs[k][0]) for k in ("C", "E")),
-              max(abs(v[1]) for v in zs.values()),
-              ", ".join("%s %.5f (%.1f standard errors above)" % (NAMES[k], zs[k][2], zs[k][3]) for k in ("C", "E"))))
+    fal_g = age_pred("golden")
+    fal_r = {"the re-sightings read as lifetimes": age_pred("hurried"),
+             "an interval-censored Weibull lifetime": age_pred("rigorous"),
+             "the re-sightings read as lifetimes inside 24 hours": age_pred("cut24")}
+    print("falsification, the length-biased lognormal shift (the over side): %.2f h" % age_pred("one_fact"))
 
-    # the referee: Glenarrow's weighing gauge beside its tipping bucket, 2021 to 2026 ---------------------
-    wg, pg = PW["G"], PLUV["G"]
-    sel = wg["t"] >= 2021.0
-    ref_truth = float(np.sum(wg["true60"][sel]))
-    kt = fit_k(wg, pg, "anchored")(wg["t"])[:, None]
-    ref_g = float(np.sum(max60(correct_minutes(wg["rec"], kt))[sel]))
-    ref_r = {"nominal tips": float(np.sum(max60(wg["rec"])[sel])),
-             "maker's correction": float(np.sum(max60(correct_minutes(wg["rec"], K_MAKER))[sel])),
-             "mean loss on the hour": float(np.sum((max60(wg["rec"]) / np.maximum(1 - fit_k(wg, pg, "mean")(wg["t"]) * max60(wg["rec"]), 0.2))[sel])),
-             "the checks' average loss held": float(np.sum(max60(correct_minutes(wg["rec"], fit_k(wg, pg, "mean")(wg["t"])[:, None]))[sel])),
-             "the tips binned by the minute": float(np.sum(max60(correct_minutes(wg["rec_bin"], kt))[sel]))}
-    # the calibrated route: Glenarrow's weighing gauge gives one loss for every gauge
-    kG = float(np.median(fit_k(wg, pg, "anchored")(wg["t"][sel])))
-
-    # run routes -----------------------------------------------------------------------------------------
-    rr = {}
-    rr["generous"] = tot(comps(S1K["over"], S2K["over"], S3K["over"]))
-    rr["calibrated"] = tot(comps(dict(kind="latest"), dict(kind="ols_noise"), dict(kind="fixed", kfix=kG)))
-    rr["hedge"] = tot({k: (coast(k, kind="office"), river(k, kind="direct"), pluv(k, kind="nominal")) for k in TOWNS})
-    rr["cutoff"] = tot(comps(dict(kind="window", since=2025.0), dict(kind="move_paired"), dict(kind="cutoff", cut=90.0)))
-    for lab, since, cut in (("2024", 2024.0, 60.0), ("2025", 2025.0, 120.0), ("2026", 2026.0, 90.0)):
-        rr["cutoff:%s and %d mm/h" % (lab, cut)] = tot(comps(dict(kind="window", since=since), dict(kind="move_paired"),
-                                                             dict(kind="cutoff", cut=cut)))
-    for lab, kind in (("office tables", "office"), ("latest year", "latest")):
-        rr["hedge:%s" % lab] = tot({k: (coast(k, kind=kind), river(k, kind="direct"), pluv(k, kind="maker")) for k in TOWNS})
-
-    # members ---------------------------------------------------------------------------------------------
-    direct = tot({k: (coastal_direct(CW[k], AL[k]) if k in COAST else 0.0,
-                      river(k, kind="direct") if k in ("B", "E") else river(k),
-                      pluv(k, kind="nominal")) for k in TOWNS})
-    rig = tot(rig_c)
+    direct, rig = tot(dir_c), tot(rig_c)
     members = {}
-    for k in TOWNS:
-        members[NAMES[k]] = {"lines": [LINE], "truth": round(truth[k], 4), "golden": golden[k],
-                             "family": [tot(f)[k] for f in fam_c],
-                             "routes": {"direct": direct[k], "rigorous": rig[k]}}
-    lattice = {key: {NAMES[k]: v for k, v in tot(c).items()} for key, c in lat_c.items()}
-    nm = lambda d: {NAMES[k]: v for k, v in d.items()}
+    for k in KEYS:
+        members[NAMES[k]] = {"lines": LINES, "truth": round(truth[k], 3), "golden": round(golden[k], 3),
+                             "family": [round(f[k], 3) for f in fam_t],
+                             "routes": {"direct": round(direct[k], 3), "rigorous": round(rig[k], 3)}}
 
-    # figures: each step's alert count at two towns -----------------------------------------------------
-    FIG = [("F1", "R1", "B", 0, "coastal alert tides, Brackley Quay"), ("F2", "R1", "C", 0, "coastal alert tides, Carran"),
-           ("F3", "R2", "B", 1, "river alert floods, Brackley Quay"), ("F4", "R2", "E", 1, "river alert floods, Elmsford"),
-           ("F5", "R3", "C", 2, "surface-water alert storms, Carran"), ("F6", "R3", "E", 2, "surface-water alert storms, Elmsford")]
+    def nm(d):
+        return {NAMES[k]: round(v, 3) for k, v in d.items()}
+
+    lattice = {key: nm(tot(c)) for key, c in lat_c.items()}
+
+    FIG = [("F1", "R1", "BR", 0, "share of discharges whose slick lasts 12 hours or more"),
+           ("F2", "R1", "GL", 1, "share of Glasson Outer's discharges the radar reported"),
+           ("F3", "R2", "AV", 2, "share of Avon Lane's alerts that were genuine oil"),
+           ("F4", "R2", "BR", 2, "share of Brannock Deep's alerts that were genuine oil"),
+           ("F5", "R3", "CA", 3, "2027 transits, Carrick Inshore"),
+           ("F6", "R3", "DU", 3, "2027 transits, Dunmore Lane")]
     figures = []
     for fid, step, k, j, title in FIG:
         fam = [f[k][j] for f in fam_c]
-        lo, hi = min(fam + [G[k][j]]), max(fam + [G[k][j]])
-        room = 0.25 * (hi - lo)
-        band = [min(lo - room, G[k][j] * (1 - corelib.BAND_FLOOR)), max(hi + room, G[k][j] * (1 + corelib.BAND_FLOOR))]
-        figures.append({"id": fid, "step": step, "title": title, "golden": round(G[k][j], 4),
-                        "family": [round(v, 4) for v in fam], "band": [round(band[0], 4), round(band[1], 4)],
-                        "lattice": {key: round(c[k][j], 4) for key, c in lat_c.items()},
-                        "routes": {"rigorous": round(rig_c[k][j], 4)}})
-        figures[-1]["routes"].update({name: None for name in ()})
-    # each figure on the run routes
-    route_c = {"generous": comps(S1K["over"], S2K["over"], S3K["over"]),
-               "calibrated": comps(dict(kind="latest"), dict(kind="ols_noise"), dict(kind="fixed", kfix=kG)),
-               "hedge": {k: (coast(k, kind="office"), river(k, kind="direct"), pluv(k, kind="nominal")) for k in TOWNS},
-               "cutoff": comps(dict(kind="window", since=2025.0), dict(kind="move_paired"), dict(kind="cutoff", cut=90.0))}
-    for f, (fid, step, k, j, title) in zip(figures, FIG):
+        g = G[k][j]
+        lo, hi = min(fam + [g]), max(fam + [g])
+        room = corelib.BAND_ROOM * (hi - lo)
+        band = [min(lo - room, g * (1 - corelib.BAND_FLOOR)), max(hi + room, g * (1 + corelib.BAND_FLOOR))]
+        f = {"id": fid, "step": step, "title": title, "golden": round(g, 4), "family": [round(v, 4) for v in fam],
+             "band": [round(band[0], 4), round(band[1], 4)],
+             "lattice": {key: round(c[k][j], 4) for key, c in lat_c.items()},
+             "routes": {"rigorous": round(rig_c[k][j], 4)}}
         for name, c in route_c.items():
             f["routes"][name] = round(c[k][j], 4)
+        figures.append(f)
 
     def own(cm, step):
         return {fid: round(cm[k][j], 4) for (fid, st, k, j, _t) in FIG if st == step}
 
+    rr = {name: nm(tot(c)) for name, c in route_c.items()}
+    for lab, a, b in (("24 h window and the half-life", "halflife", "netted"),):
+        rr["cutoff:%s" % lab] = nm(tot(comps(a, b, "golden")))
+    for lab, b in (("flag share", "flag"), ("flights' share", "flights")):
+        rr["hedge:%s" % lab] = nm(tot(comps("hurried", b, "last12")))
+    rr["calibrated:Weibull lifetime"] = nm(tot(comps("rigorous", "flights", "golden")))
+
     stumps = {
-        "S1": {"axis": "against", "opens": NAMES["C"],
-               "said_out_loud": "the tide inside the firth follows the channel's depth, and the port dredges the channel back to 11.5 m in April 2027",
-               "steps_left": 4, "precedents": ["L120", "L100"],
+        "S1": {"axis": "when", "opens": NAMES["GL"],
+               "said_out_loud": "a patrol finds the slicks that last, and the tracking log times only what is left of "
+                                "each, so the re-sighting curve is not the lifetime curve",
+               "steps_left": 4, "precedents": ["L14", "L124", "L28"],
                "sides": {"over": nm(tot(over_c["S1"]))},
                "one_fact_shortcut": {"members": nm(tot(one_c["S1"])), "figures": own(one_c["S1"], "R1")}},
-        "S2": {"axis": "who", "opens": NAMES["E"],
-               "said_out_loud": "a regression of the town's floods on the upstream gauge's understates their spread and misses the town's own tributary floods",
-               "steps_left": 4, "precedents": ["L20", "L121", "N10"],
+        "S2": {"axis": "against", "opens": NAMES["BR"],
+               "said_out_loud": "a named ship is not proof of oil in a busy lane and a missing one is not proof of a "
+                                "look-alike anywhere",
+               "steps_left": 4, "precedents": ["L71", "L47", "L28"],
                "sides": {"over": nm(tot(over_c["S2"]))},
                "one_fact_shortcut": {"members": nm(tot(one_c["S2"])), "figures": own(one_c["S2"], "R2")}},
-        "S3": {"axis": "what", "opens": NAMES["E"],
-               "said_out_loud": "each tipping bucket under-records hard rain, and more every year as its pivot wears",
-               "steps_left": 4, "precedents": ["L114", "L22", "L86"],
-               "sides": {"over": nm(tot(over_c["S3"]))},
-               "one_fact_shortcut": {"members": nm(tot(one_c["S3"])), "figures": own(one_c["S3"], "R3")}},
     }
-    spec = {"task": "task33", "rubric": "v6", "call": "lines", "profile": "pairs", "members": members,
+    spec = {"task": "task33", "rubric": "v6", "call": "lines", "profile": "each", "members": members,
             "stumps": stumps, "lattice": lattice,
-            "steps": {"R1": {"title": "the 2027 coastal alert tides on the deepened firth", "stumps": ["S1"], "share": 25.0},
-                      "R2": {"title": "the 2027 river alert floods at the young gauges", "stumps": ["S2"], "share": 25.0},
-                      "R3": {"title": "the 2027 surface-water alert storms", "stumps": ["S3"], "share": 25.0}},
+            "steps": {"R1": {"title": "how long a slick lasts and the share the radar reported", "stumps": ["S1"],
+                             "share": 27.5},
+                      "R2": {"title": "the share of alerts that are genuine oil", "stumps": ["S2"], "share": 27.5},
+                      "R3": {"title": "the 2027 transits after the traffic scheme", "stumps": [], "share": 20.0}},
             "figures": [{a: b for a, b in f.items() if a != "title"} for f in figures],
-            "referee": {"slice": "Glenarrow's weighing gauge beside its tipping bucket, 2021 to 2026: the sum of each "
-                                 "storm's wettest hour (Glenarrow is no member's deciding stream; the weighing gauge "
-                                 "does not tip and loses nothing)", "covers_target": False,
-                        "truth": round(ref_truth, 2), "golden": round(ref_g, 2),
-                        "rivals": {k: round(v, 2) for k, v in ref_r.items()}},
-            "run_routes": {k: nm(v) for k, v in rr.items()}}
+            "falsification": {"check": "the mean age at first report (hours since the named ship passed) of the "
+                                       "alerts a flight confirmed in the quiet sectors, against each lifetime law's "
+                                       "prediction through the radar schedule",
+                              "observes_target": False, "truth": round(fal_truth, 3), "golden": round(fal_g, 3),
+                              "rivals": {a: round(b, 3) for a, b in fal_r.items()}},
+            "run_routes": rr}
 
-    # report ---------------------------------------------------------------------------------------------
-    print()
-    print("levels: coastal alert (m above datum) %s; river warning (log units) %s; surface-water (mm in 60 min) %s" % (
-        AL, WL, TL))
-    print("%-14s %7s %7s | %6s %6s %6s | %6s %6s %6s | %7s %7s %7s %7s" % (
-        "town", "truth", "golden", "coast", "river", "pluv", "S1", "S2", "S3", "S1+S2", "S1+S3", "S2+S3", "reflex"))
-    for k in TOWNS:
-        print("%-14s %7.2f %7.2f | %6.2f %6.2f %6.2f | %6.2f %6.2f %6.2f | %7.2f %7.2f %7.2f %7.2f" % (
-            NAMES[k], truth[k], golden[k], G[k][0], G[k][1], G[k][2],
-            lattice["S1"][NAMES[k]], lattice["S2"][NAMES[k]], lattice["S3"][NAMES[k]],
-            lattice["S1+S2"][NAMES[k]], lattice["S1+S3"][NAMES[k]], lattice["S2+S3"][NAMES[k]],
-            lattice["S1+S2+S3"][NAMES[k]]))
-    print("family spread by town: " + ", ".join("%s %.3f" % (NAMES[k], max(abs(tot(f)[k] - golden[k]) for f in fam_c))
-                                                 for k in TOWNS))
+    # ---- report -----------------------------------------------------------------------------------------------
+    print("tracking log: %d finds; lifetime golden lognormal (%.3f, %.3f); read as lifetime (%.3f, %.3f); "
+          "re-sighting half-life %.2f h" % (len(B["F"]), B["th_g"][0], B["th_g"][1], B["th_n"][0], B["th_n"][1],
+                                           B["half"]))
+    tl = np.exp(math.log(MED_L) + SIG_L * ZQ)
+    print("share of counted slicks lasting 12 h or more: world %.3f; " % float(np.mean(tl[tl >= L_MIN] >= 12)) +
+          ", ".join("%s %.3f" % (v, EL[v]) for v in V1 + ["hurried", "rigorous", "over", "halflife", "cut24"]))
+    print("attribution rate from the confirmed alerts %.3f (world %.2f)" % (a_hat(W), A_TRUE))
+    hdr = ("sector", "Ctrue", "Cg", "Cn", "Ptrue", "Pg", "Pflag", "Pfl", "Tg", "Tmean", "Ttrue", "alerts", "truth",
+           "golden", "S1", "S2", "reflex", "spread", "near/sp")
+    print("%-16s" % hdr[0] + " ".join("%7s" % h for h in hdr[1:]))
+    for k in KEYS:
+        sp = max(abs(f[k] - golden[k]) for f in fam_t)
+        near = min(abs(golden[k] - l) for l in LINES)
+        print("%-16s" % NAMES[k] + " ".join("%7.3f" % x for x in (
+            B["C_true"][k], CATCH["golden"][k], CATCH["hurried"][k], B["P_true"][k], PPV["golden"][k],
+            PPV["flag"][k], PPV["flights"][k])) + " " +
+            " ".join("%7.0f" % x for x in (TR["golden"][k], TR["mean"][k], B["T_true"][k], W[k]["a_t"].size)) + " " +
+            " ".join("%7.1f" % x for x in (truth[k], golden[k], lattice["S1"][NAMES[k]], lattice["S2"][NAMES[k]],
+                                           lattice["S1+S2"][NAMES[k]], sp, near / max(sp, 1e-9))))
+    for s in ("S1", "S2"):
+        print("over %s: %s" % (s, nm(tot(over_c[s]))))
+        print("one-fact %s: %s" % (s, nm(tot(one_c[s]))))
+    print("direct: %s" % nm(direct))
+    print("rigorous: %s" % nm(rig))
     print("figures:")
     for f in figures:
-        print("  %s %-44s golden %.3f band %.3f to %.3f | own stump lost %.3f | rigorous %.3f | one-fact %s" % (
+        s = {"R1": "S1", "R2": "S2"}.get(f["step"])
+        print("  %s %-52s golden %.4g band %.4g to %.4g | own stump lost %s | %s" % (
             f["id"], f["title"], f["golden"], f["band"][0], f["band"][1],
-            f["lattice"][{"R1": "S1", "R2": "S2", "R3": "S3"}[f["step"]]], f["routes"]["rigorous"],
-            stumps[{"R1": "S1", "R2": "S2", "R3": "S3"}[f["step"]]]["one_fact_shortcut"]["figures"][f["id"]]))
-    print("each figure on the run routes:")
-    for f in figures:
-        print("  %s %s" % (f["id"], ", ".join("%s %.3f" % (n, f["routes"][n]) for n in ("generous", "calibrated", "hedge", "cutoff"))))
+            ("%.4g" % f["lattice"][s]) if s else "-", ", ".join("%s %.4g" % kv for kv in f["routes"].items())))
+    print("step R3 short route (the 2021 to 2026 average): Carrick %.0f, Dunmore %.0f" % (TR["mean"]["CA"],
+                                                                                         TR["mean"]["DU"]))
     print("run routes:")
     for k, v in sorted(rr.items()):
-        print("  %-34s %s" % (k, ", ".join("%s %.2f" % (NAMES[t][:6], v[t]) for t in TOWNS)))
-    print("referee: truth %.1f golden %.1f rivals %s; calibrated loss for every gauge %.5f" % (
-        ref_truth, ref_g, {k: round(v, 1) for k, v in ref_r.items()}, kG))
+        print("  %-34s %s" % (k, ", ".join("%s %.1f" % (a[:6], b) for a, b in v.items())))
+    print("falsification: observed %.2f h (n %d); golden %.2f; rivals %s" % (
+        fal_truth, obs_ages.size, fal_g, {a: round(b, 2) for a, b in fal_r.items()}))
     print()
     return corelib.run(spec)
 

@@ -1,15 +1,15 @@
 {
  "task": "task33",
- "status": "DRAWING",
+ "status": "DESIGN",
  "domain": "physical-environmental-sciences",
- "subdomain": "environmental-monitoring-exceedance",
+ "subdomain": "geophysical-retrieval-remote-sensing",
  "objective": "data-quality-monitoring",
- "stage": 1,
- "stage_name": "draw",
+ "stage": 2,
+ "stage_name": "design",
  "updated": "2026-12-11",
  "doctrine": "throughout",
  "architecture": 4,
- "resume": "re-root to architecture 4 at the author's word (2026-12-11): architecture 3 (Lorne Firth flood alerts) spent, its third hard step held only on an unrealistic tipping-bucket wear and level 4 failed corelib on S2's one-sided over side; the stump-architect (Opus 5.5 at the author's word) draws a new world in physical-environmental-sciences / Data Quality, Monitoring & Alerting to CORE PASS, the card registered with v3 in lineage, precut exit 0; then /build task33 from 3",
+ "resume": "/build task33 from 3",
  "history": [
   {
    "date": "2026-12-07",
@@ -114,28 +114,33 @@
   {
    "date": "2026-12-11",
    "event": "architecture 3 declared spent at the author's word: no realistic third hard step with S1 and S2 frozen, level 4 failed corelib (S2 two-sided, generous 58); re-rooted to architecture 4, status DRAWING"
+  },
+  {
+   "date": "2026-12-11",
+   "event": "architecture 4 drawn and designed (stump-architect on Opus 5.5 at the author's word): the Calder Approaches marine pollution unit's 2027 patrol tier per sector (geophysical-retrieval-remote-sensing, Data Quality, Monitoring & Alerting); two hard steps (S1 the residual life of slicks a patrol found alive, inverted to the radar's catch; S2 the genuine share of alerts netted for chance ship matches and scaled by the matched share of confirmed oil) and a demanding step (2027 transits after the July 2025 scheme), profile each; core.py seed 37 CORE PASS level 4; card v4 registered with v1 to v3 in lineage (0 BLOCK, 6 WARN answered); design note rewritten (precut in place exit 1 on architecture 3's stale effort.json only, exit 0 on a copy without the stale files); prompt to voice-check PASS; not committed; handed to /build task33 from 3"
   }
  ],
  "analysis_type": "Data Quality, Monitoring & Alerting",
- "level": 5,
- "call": "Arnmouth, Brackley Quay, Carran, Elmsford and Hallowmoss go on the 2027 frequent-alert list (12.1, 11.2, 11.2, 11.1 and 9.0 expected alerts against the 8.0 line), rejecting Arnmouth and Hallowmoss alone (the office's tide tables, the upstream regression and the tips as logged) and the four-town lists that drop Brackley Quay, Carran or Elmsford; the town totals are a Combine and not graded, only the call",
+ "level": 4,
+ "call": "Daily patrols for Dunmore Lane and Ellery Bank (183.6 and 405.1 expected genuine discharges in 2027), weekly for Avon Lane, Brannock Deep and Glasson Outer (95.7, 97.5 and 87.3), radar only for Carrick Inshore and Fenwick Shoal (59.2 and 26.3); rejecting the plan that drops Avon Lane, Brannock Deep and Glasson Outer to radar only and Dunmore Lane to weekly (the re-sightings read as lifetimes, the probable-oil flag); the sector totals are a Combine and not graded, only the call",
  "core": {
   "file": "generator/core.py",
-  "seed": 33,
+  "seed": 37,
   "exit": 0,
-  "last_line": "CORE PASS level 5  task33",
-  "date": "2026-12-10",
-  "seconds": 3,
+  "last_line": "CORE PASS level 4  task33",
+  "date": "2026-12-11",
+  "seconds": 20,
   "rubric": "v6",
-  "profile": "pairs",
-  "prices": "golden 100; each hard step lost alone 75 (call right); any two lost 35; reflex 10; rigorous 10; calibrated 10, cut-off 10, generous 35, hedge 10; each stump fixed alone 35",
-  "nearest_approach": "Hallowmoss 1.04 over the line (4.9 spreads); Dunlin Bay 1.34 under (2.25 spreads); open members 3.06 to 3.22 over; tightest single-shortcut room Brackley Quay with S1 lost, 1.19 against 1.10 needed",
-  "battery": "45 variants, one call; refusals printed (ordinary regression, constant amplitude, constant loss, half-year analyses, a November-to-February season, a compounding wear)"
+  "profile": "each",
+  "prices": "golden 100; each hard step lost alone 58; both lost 30; reflex 30; rigorous 30; calibrated 30, cutoff 30, generous 44, hedge 30; each stump fixed alone 58",
+  "nearest_approach": "Glasson Outer 12.3 over the 75 line (3.5 spreads of 3.54); Dunmore Lane 33.6 over 150 (3.8 spreads); every other member 5.1 spreads or more",
+  "battery": "21 variants (lifetime law form and window, shifted-date half runs, transit model, six crossed), one call; Erlang-2 refused by likelihood (45 below)",
+  "falsification": "mean age at first report of 80 confirmed ship-named alerts: observed 9.80 h, golden 10.34, rivals 12.97 to 15.70 (5.9 times the golden's error or more)"
  },
  "precut": {
-  "date": "2026-12-10",
+  "date": "2026-12-11",
   "exit": 1,
-  "note": "in place: 104 checks, 2 FAIL, both read architecture 2 files the caller told the architect to leave (generator/checks.py asserts SF12 to SF27; generator/effort.json fails effort.py); on a copy without those two files: 105 checks, 0 FAIL, 2 WARN (checks.py and effort.json not written yet). The build's rewrite of checks.py and effort.json, or removing the two stale files, clears both rows."
+  "note": "in place: 101 checks, 1 FAIL (effort measured on the cut pack: architecture 3's stale generator/effort.json fails effort.py; the SF row passes only on architecture 3's stale checks.py); on a copy without the stale files: 102 checks, 0 FAIL, 2 WARN (checks.py and effort.json not written yet). The build removes or rewrites both before stage 3's gates."
  },
  "runs": {
   "architecture_2": {
@@ -198,18 +203,36 @@
   }
  },
  "guard": {
-  "registered": "2026-12-10",
-  "architecture": "v3",
-  "guard": "WARN (chain_near task3, overuse.weight and repeat.deliverables task34, house_shell set_over_threshold); differentiation against task5, task7, task20",
-  "skeleton": "WARN house_shell only"
+  "date": "2026-12-11",
+  "check": "0 BLOCK, 6 WARN answered in the card's notes (ban.strategy, overuse.gate_g, repeat.deliverables, repeat.question_form, skeleton.lesson_once, skeleton.house_shell)",
+  "skeleton": "WARN (lesson_once length_biased_sampling against handbook:12; house_shell dial_or_cap_setting), no BLOCK against the lineage",
+  "registered": "2026-12-11"
  },
  "voice_check": {
-  "date": "2026-12-10",
-  "voice_check": "PASS (exit 0), one WARN: question form 'which' at 32 per cent of 37 prompts"
+  "date": "2026-12-11",
+  "result": "PASS"
  },
  "steps": {
-  "1": "hard (S1, against): expected 2027 coastal alert tides per town (Brackley Quay 5.19, band 4.98 to 5.54; Carran 5.49, band 5.06 to 5.66), share 25",
-  "2": "hard (S2, who): expected 2027 river alert floods per town (Brackley Quay 4.50, band 3.90 to 4.77; Elmsford 6.27, band 6.08 to 6.46), share 25",
-  "3": "hard (S3, what): expected 2027 surface-water alert storms per town (Carran 5.73, band 5.56 to 6.17; Elmsford 4.79, band 4.56 to 5.09), share 25"
+  "1": {
+   "kind": "hard",
+   "stump": "S1",
+   "title": "how long a slick lasts and the share of each sector's discharges the radar reported",
+   "figures": "share of counted slicks lasting 12 h or more 0.265 (0.248 to 0.273); Glasson Outer's catch 0.209 (0.201 to 0.216)",
+   "share": 27.5
+  },
+  "2": {
+   "kind": "hard",
+   "stump": "S2",
+   "title": "the share of each sector's radar alerts that were genuine oil",
+   "figures": "Avon Lane 0.429 (0.416 to 0.442); Brannock Deep 0.638 (0.619 to 0.658)",
+   "share": 27.5
+  },
+  "3": {
+   "kind": "demanding",
+   "stump": null,
+   "title": "each sector's 2027 transits after the July 2025 scheme",
+   "figures": "Carrick Inshore 14,190 (13,770 to 14,620); Dunmore Lane 18,030 (17,460 to 18,570)",
+   "share": 20.0
+  }
  }
 }
