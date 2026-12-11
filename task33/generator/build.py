@@ -1,4 +1,4 @@
-"""Build target/: the unit's and the radar service's exports written around core.py's world (pack.py), the three
+"""Build target/: the contractor's and the radar service's exports written around core.py's world (pack.py), the three
 PDFs exported by a word processor, the policy and the sector register (docs.py), every Office file through
 postprocess, and each file stamped with its own export or save time.
 
@@ -30,12 +30,12 @@ EXPORTED = {
     F["scenes"]: dt.datetime(2027, 1, 6, 9, 31, 5, tzinfo=UTC),
     F["runs"]: dt.datetime(2027, 1, 7, 14, 3, 52, tzinfo=UTC),
     F["transits"]: dt.datetime(2027, 1, 5, 11, 40, 18, tzinfo=UTC),
-    F["patrols"]: dt.datetime(2027, 1, 4, 15, 22, 9, tzinfo=UTC),
+    F["sorties"]: dt.datetime(2027, 1, 4, 15, 22, 9, tzinfo=UTC),
     F["track"]: dt.datetime(2027, 1, 7, 14, 18, 31, tzinfo=UTC),
     F["verif"]: dt.datetime(2027, 1, 4, 15, 26, 47, tzinfo=UTC),
     F["maint"]: dt.datetime(2027, 1, 8, 10, 2, 13, tzinfo=UTC),
     F["buoy"]: dt.datetime(2027, 1, 3, 7, 0, 41, tzinfo=UTC),
-    F["fish"]: dt.datetime(2026, 12, 22, 16, 45, 2, tzinfo=UTC),
+    F["fuel"]: dt.datetime(2027, 1, 5, 16, 45, 2, tzinfo=UTC),
 }
 
 

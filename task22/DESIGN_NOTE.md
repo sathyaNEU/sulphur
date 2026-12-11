@@ -1,150 +1,157 @@
-# task22: how many half-megawatt 2027 baseload lots each SJD supply district buys to cover its commercial loss
+# task22: how much 2027 mandatory standby reserve each Red Austral transmission zone must contract under RS-2027
 
-Architecture 6 (seed 22601). Sjeverojadranska Distribucija d.o.o. (SJD), a fictional Croatian distribution operator
-with six supply districts, buys its loss energy forward in annual baseload lots. Technical loss is already contracted
-under the regulator's formula. The open decision is the 2027 commercial-loss cover: for each district the most whole
-0.5 MW lots (4.38 GWh each in 2027) that stay at or under its expected 2027 commercial loss, which Loss Cover
-Procedure LC-27 makes the sum of three lines kept by three desks on three sets of records. Every figure below is
-printed by `generator/core.py`.
+Architecture 7 (seed 22701). Red Austral de Transmision S.A., a fictional Chilean high-voltage transmission and
+renewable-integration grid operator serving six regional transmission zones (`Atacama`, `Biobio`, `Coquimbo`,
+`Los Lagos`, `Maule`, `Valparaiso`), must certify each zone's 2027 Net Expected Unserved Energy exposure
+(`Net EUE = E1 + E2 - E3`, in MWh) against Grid Reliability Standard RS-2027's statutory 40 ppm reliability ceiling
+(`L_z = 40.0 MWh per TWh` of filed 2027 zone demand: `500, 1,460, 460, 1,380, 580, 1,580 MWh`). Any zone with
+`Net EUE >= L_z` breaches certification and must contract its filed 4-hour N-1 contingency standby reserve block
+(`B_z`: `260, 480, 310, 370, 290, 540 MWh`); compliant zones (`Net EUE < L_z`) contract `0 MWh`. Every figure
+below is printed by `generator/core.py`.
 
 ## Draw
 
-Analysis type: Data Extraction & Conformation (etl): three operational record sets conformed into one district loss table.
-Answer shape: a reconciled table plus findings (one row per district: three lines in GWh, the total, the lots).
-Weight: modeling (each line's unrecorded part is fitted from the routine that wrote the record).
-Data-native sentence: the records were written by a disconnection round, a score-ordered inspection queue and a fault-and-round visit cycle, and 2027 changes or runs on each of those routines.
-People: Zvonko Krpan (energy procurement), Rozalija Puljiz (revenue assurance), Darko Stupalo (public lighting contracts), Danica Hren (customer accounts), from `guard.py names --geo Croatia --seed 22601`.
+Analysis type: Data Extraction & Conformation (`etl`): three disjoint operational reliability record systems conformed into one zone-level 2027 reliability certification table.
+Answer shape: a defined metric with its properties (`defined-metric`: conformed 2027 Net EUE per zone built from three independent MWh streams, certified against the statutory 40 ppm reliability ceiling and mapped to mandatory N-1 standby reserve blocks).
+Weight: attribution (`attribution`: isolating true Day-1 automated protection forced-outage risk net of immortal pre-commissioning waiting time, isolating true directional corridor load-shift response net of opposing import/export flow cancellation, and isolating true deliverable industrial FFR firming relief net of ongoing unscheduled attrition).
+Data-native sentence: three independent operational observation processes distort the raw 2021-2026 reliability archives: staggered substation protection commissioning creates opposing immortal-time bias from early self-clearances and early forced trips, 50/50 balanced net-importing and net-exporting corridors cancel load-shift slopes to zero in unconditional and pooled regressions before asymmetric 2027 transfer shifts, and the survivor-selected December 2026 active FFR roster faces steep ongoing zone- and tenure-varying contract attrition that zero-attrition live-roster projections ignore.
+People: Rodrigo Fuenzalida (transmission reliability planning), Camila Valdivieso (substation protection engineering), Patricio Bustamante (grid dispatch and bus metering), Francisca Aldunate (industrial flexibility settlements), checked for zero first-name, surname, or full-name collision across the corpus.
 
 ## Deep reasoning
 
-Task type: distribution-losses-energy-balance: three desks' operational records conformed into the commercial-loss lines a distribution operator covers with purchased energy.
-Domain test: the results are quantities a distribution operator's loss settlement estimates (unbilled energy at supplies with no contract, assessed unauthorised consumption, unmetered lighting burn outside the agreed table), and the decision is how the operator buys its loss energy.
-Swap: in another field the lot rule, the Order's assessed quantities, the lighting-up table and the vacant-supply round have no counterpart, and the three lines stop being one settlement quantity.
-Where the weight sits: modeling: each line is a fitted estimate of the part its record cannot see, then a replay of 2027 under the filed plan.
-Layer 1: re-keyed supply ids from the 2024 migration, re-export and re-sync duplicates, mixed date formats, cancelled work orders; cleaned on sight and deciding nothing.
-Not one thing: three steps on three record sets with three estimators; the best sentence rescues one result of six and still needs four steps.
-One-fact test: the largest hint rescues R2 only, 1 of 6 results, and core.py's one-fact routes keep 0 of 6 figures on each step.
-Not semantics: every term the call uses (lot, line, population, basis, window) is filed in the prompt or the procedure; no field, clause or window is read one way to get the answer.
-Not rule application: the procedure defines the lines and the lot rule; no document gives a way to estimate any line.
-Estimand: each district's expected 2027 energy on each line in GWh, a forward window no row observes; the call is whole lots at or under the sum.
-No decoy: no planted defect, subgroup or decoy; the round, the queue and the visit cycle run in every district.
-No replay: no shipped file holds a figure the golden restates; every graded figure is a fitted estimate.
-Pinned: the 17 rows of the fork table and the 17 constants of the pinning list, each with a filed home or a measured spread.
-Run forecast: the strongest careful run cleans the files, reads the plans, fits a duration model with every exit, a score model on the ledger and a current-status rate on the visits, back-tests each on its own record and files 4, 7, 7, 4, 5, 9 (10 on the rubric); a run that solves one step earns 35.
-Strategy label: informative censoring across three records (a withdrawn competing exit, a score-ordered queue, state-triggered visits), each with a forward replay.
-Lesson: a record written by a routine shows the routine's choices as much as the process, and when the routine changes next year the record's level stops being a forecast.
-Depth level: 5 (three independent steps, all hard, each a fitted estimate on its own files)
+Task type: `grid-reliability-outage-analysis`: conforming three disjoint bulk-transmission operational systems (substation condition-watch bays, HV transmission corridors and bus flows, and industrial FFR interruptible-load telemetry) into one zone-level 2027 reliability certification and mandatory N-1 standby reserve schedule.
+Domain test: every quantity is native bulk-transmission reliability engineering: HV transformer/breaker bay condition-watch cycles with staggered online protection commissioning (ACPU), bidirectional power-flow utilization `(bus_load - bus_gen)/thermal_rating` separating thermal-importing corridors from renewable-exporting corridors, industrial Fast-Frequency-Response (FFR) N-1 contingency relief hours, and a 40 ppm EUE statutory ceiling triggering 4-hour N-1 single-contingency standby blocks.
+Swap: swapping the nouns into retail, banking, or healthcare destroys the bidirectional Kirchhoff power-flow symmetry (`load - gen` flipping load-shift sign across importing vs exporting corridors), the 40 ppm EUE standard, and the 4-hour N-1 contingency reserve block structure.
+Where the weight sits: attribution: each independent step isolates a genuine structural effect from an observational bias that passes standard in-file diagnostics (static T-learner balance, unconditional zone flatness and zero pooled slope, live-roster WLS R-squared).
+Layer 1: 2024 substation bay identifier migration crosswalk, SCADA export re-sync duplicates, mixed ISO and DMY dates, cancelled test work orders, and three unlabelled operational distractors; cleaned on sight and deciding nothing.
+Not one thing: three completely disjoint operational systems with zero shared entity keys (`bay_id`, `corridor_id`, `facility_id`), three orthogonal analytical axes (`when`, `what`, `who`), and three distinct estimators; the largest single hint rescues 1 of 6 results (R2) and still leaves four dependent estimation steps.
+One-fact test: the largest single hint rescues R2 only (1 of 6 results), and every step's coded `one_fact_shortcut` in `core.py` lands 0 of 6 figures on its step (and R1/R2 one-fact shortcuts also miss the call).
+Not semantics: every term the call uses (the three reliability streams, `Net EUE = E1 + E2 - E3`, 40 ppm statutory ceilings `L_z`, 4-hour N-1 standby blocks `B_z`, population rosters, and 2027 planning schedules) is pinned verbatim in `rs_2027_reliability_standard.pdf` and filed tables; no field reading decides the call.
+Not rule application: `rs_2027_reliability_standard.pdf` pins the business definitions, thresholds, and populations only; no shipped document specifies any survival model, flow-regime specification, or attrition estimator.
+Estimand: each zone's expected 2027 Net EUE (`E1 + E2 - E3` in MWh) across calendar year 2027 under filed 2027 schedules, a forward regime no historical row observes; the call is each zone's mandatory standby reserve block (`Biobio 480 MWh`, `Los Lagos 370 MWh`, `Valparaiso 540 MWh`; `Atacama`, `Coquimbo`, `Maule 0 MWh`; `1,390 MWh` total).
+No decoy: no planted defect, subgroup, or official decoy; staggered commissioning, bidirectional corridor flows, and ongoing FFR contract attrition operate across every one of the six zones.
+No replay: no shipped file holds an incumbent standby schedule, a pre-computed EUE figure, or a held-out 2027 actual; every graded figure is a newly fitted forward estimate.
+Pinned: 18 rows in the semantic fork table and 17 constants in the pinning list, each pinned to a filed document/table or a 16-variant estimator family spread with 0/3,375 Cartesian call flips.
+Run forecast: the strongest careful 90-minute frontier run cleans every crosswalk and duplicate, reconciles commissioning dates 1-to-1, checks unconditional flatness and pooled load-shift slopes, excludes broken FFR contracts from the Dec 2026 live roster, and fits a 5-covariate static ever-commissioned T-learner (`L123`), a pooled/zone-FE quadratic corridor panel (`L127`), and a live-roster zero-attrition WLS availability projection (`L124`, `L125`), landing 0 of 18 graded figures and completely inverting the standby call (`860 MWh` across Atacama, Coquimbo, Maule; 10 on the v6 rubric); cracking any one hard step still lands at 35 on the v6 rubric.
+Strategy label: three independent structural observation biases (`immortal_time_exposure`, `customer_specific_response`, `survivor_selected_sample`), each defeating a sophisticated in-file model that passes its own diagnostics.
+Lesson: sophisticated in-file models that pass balance, goodness-of-fit, and marginal-flatness diagnostics fail catastrophically when they condition on future/final treatment status, average over opposite-signed physical regimes, or project a survivor-selected active roster without ongoing attrition.
+Depth level: 5 (three independent steps, all hard, 25 / 25 / 25 + 15 REC + 10 IF).
 
 ## Stump core
 
 ```
-Golden call (lots by district): Karlovac 3, Pula 6, Rijeka 6, Sisak 3, Varazdin 4, Zadar 7
-  S1 lost   Kar 2, Pul 5, Rij 4, Sis 2, Var 3, Zad 6
-  S2 lost   Kar 6, Pul 12, Rij 10, Sis 8, Var 7, Zad 16
-  S3 lost   Kar 3, Pul 7, Rij 7, Sis 3, Var 4, Zad 8
-  reflex    Kar 6, Pul 12, Rij 9, Sis 8, Var 6, Zad 15
-  rigorous  Kar 4, Pul 7, Rij 7, Sis 4, Var 5, Zad 9
-  generous  Kar 8, Pul 14, Rij 17, Sis 7, Var 12, Zad 14
-  hedge     Kar 2, Pul 4, Rij 4, Sis 2, Var 3, Zad 5
-  cutoff    Kar 3, Pul 5, Rij 6, Sis 3, Var 4, Zad 5
-  near      Kar 4, Pul 7, Rij 7, Sis 4, Var 5, Zad 9
+Build & fit elapsed: 54.52s  |  Cartesian 3,375-combo flips: 0
 
-Members (GWh; lot 4.38 GWh)
-  district     truth   golden  lots   frac  to line   spread  S1 lost  S2 lost  S3 lost
-  Karlovac    15.366   15.287     3   0.49    2.147    0.627   12.187   30.039   16.750
-  Pula        28.541   28.564     6   0.52    2.096    0.746   23.383   55.336   31.154
-  Rijeka      28.769   28.539     6   0.52    2.121    0.435   20.500   45.028   31.726
-  Sisak       15.504   15.557     3   0.55    1.963    0.253   12.579   39.042   16.331
-  Varazdin    20.150   20.030     4   0.57    1.870    0.333   14.018   30.847   21.571
-  Zadar       32.413   32.581     7   0.44    1.921    0.520   27.675   71.616   35.814
-  every member's nearest line is 2.8 spreads away or more (twice is the floor)
-  nearest line over twice each step's own spread (1 is the floor): A 4.0, B 2.0, C 11.6
+=== ZONE SUMMARY (Net EUE = E1 + E2 - E3 vs Statutory Ceiling L_z, MWh) ===
+Zone          Ceil   Truth    Gold  Margin Spread M/Spr     Call  S1_L123  S2_L127  S3_L124
+Atacama        500   346.1   325.1  -174.9   56.6  3.09     0MWh    603.3    480.5    188.9
+Biobio        1460  1539.6  1606.0  +146.0   66.8  2.18   480MWh   1082.5   1383.7   1124.2
+Coquimbo       460   238.8   213.2  -246.8   43.8  5.63     0MWh    478.4    497.7     88.1
+Los Lagos     1380  1669.6  1674.9  +294.9  126.9  2.32   370MWh   1223.0   1214.2   1283.8
+Maule          580   361.3   359.5  -220.5   55.8  3.95     0MWh    652.6    633.1    231.3
+Valparaiso    1580  1848.6  1915.1  +335.1  117.7  2.85   540MWh   1316.0   1497.0   1440.9
+Golden total standby reserve: 1390 MWh  (Biobio 480, Los Lagos 370, Valparaiso 540)
 
-Line A, no-contract energy (GWh, 2027)
-  route             Karlovac      Pula    Rijeka     Sisak  Varazdin     Zadar
-  truth                6.791    12.272    14.909     6.656    11.743    13.513
-  golden               6.809    12.311    14.972     6.670    11.779    13.546
-  hurried              3.709     7.130     6.934     3.692     5.767     8.640
-  rigorous             3.648     7.487     7.176     3.826     5.908     8.831
-  cutoff               2.808     5.205     6.092     2.779     4.782     5.807
-  onefact             15.112    24.686    35.112    14.256    27.692    25.826
-  over                 8.116    14.803    17.581     7.991    13.833    16.432
-  newonly              4.277     7.214    10.313     4.031     7.874     7.446
-  completed            1.541     2.608     3.769     1.452     2.806     2.698
-  family min           6.701    12.111    14.775     6.560    11.618    13.309
-  family max           6.916    12.375    15.074     6.692    11.925    13.633
+=== STEP 1: HV Substation Bay Forced-Outage MWh (Day-1 ACPU) ===
+Route                Atacama    Biobio  Coquimbo  Los Lago     Maule  Valparai  in_band
+truth                 279.16   1061.01    259.73    886.31    286.66   1204.21  6/6
+golden                244.83   1107.55    227.99    856.42    279.61   1205.34  6/6
+family min            226.97   1080.31    215.57    822.85    254.45   1173.98
+family max            285.90   1126.29    259.12    863.61    317.17   1215.80
+band lo               212.24   1068.82    204.68    812.66    238.76   1163.52
+band hi               300.63   1141.88    270.01    882.97    332.86   1242.71
+direct                662.62    466.84    652.94    312.32    771.54    479.59  0/6
+rigorous              523.02    584.10    493.10    404.53    572.64    606.23  0/6
+onefact               930.26    721.39    861.19    489.85   1019.56    751.10  0/6
+onefact_lm            884.47    497.56    848.65    350.57   1028.17    502.54  0/6
+cutoff                605.11    625.32    590.66    429.88    734.60    630.42  0/6
+cutoff_m3             555.68    753.86    512.55    489.61    858.20    795.29  0/6
+cutoff_m5             674.82    558.19    677.91    380.63    789.02    560.55  0/6
+over                  528.36   1317.75    458.63   1132.15    553.85   1452.66  0/6
+hedge                 441.79    951.78    410.69    738.97    483.94   1030.44  0/6
+generous              713.29   1778.96    619.15   1528.40    747.70   1961.09  0/6
+raw_all               360.56   1319.47    328.27   1073.42    395.24   1454.65  0/6
 
-Line B, watch-list bypass energy (GWh, 2027)
-  route             Karlovac      Pula    Rijeka     Sisak  Varazdin     Zadar
-  truth                4.984     8.758     6.705     5.852     4.355    10.759
-  golden               4.909     8.779     6.440     5.914     4.179    10.866
-  hurried             19.661    35.551    22.929    29.398    14.997    49.902
-  rigorous            11.014    14.995    16.854    12.111    10.937    19.527
-  generous            12.445    16.995    21.654    11.729    14.124    17.976
-  onefact             13.007    22.223    13.004    16.340     8.378    25.637
-  over                 1.647     5.226     0.016     3.979     0.000     7.689
-  hedge                2.306     3.822     3.281     3.249     2.152     4.772
-  cut60               22.644    31.132    40.504    21.186    26.484    33.516
-  cut70                9.450    13.090    16.370     9.170    11.058    13.862
-  cut80                2.520     3.722     4.534     2.468     3.178     3.940
-  nohist_replay       10.346    13.188    18.724     8.091    12.196    13.609
-  hist_noreplay        5.869    11.216     7.241     8.410     4.706    13.964
-  fe_window            5.600     8.270     6.435     5.770     3.991    11.042
-  family min           4.845     8.267     6.241     5.793     4.054    10.855
-  family max           5.335     9.022     6.531     6.096     4.229    11.272
+=== STEP 2: Transmission Corridor Forced-Outage MWh (2027 Plan) ===
+Route                Atacama    Biobio  Coquimbo  Los Lago     Maule  Valparai  in_band
+truth                 615.69   1088.82    547.74   1311.17    579.22   1205.92  6/6
+golden                621.05   1100.38    551.60   1347.26    579.91   1254.71  6/6
+family min            618.48   1069.27    538.24   1260.54    567.31   1177.54
+family max            633.25   1106.19    562.82   1370.85    592.69   1270.27
+band lo               601.80   1060.04    532.10   1232.96    560.96   1154.36
+band hi               640.30   1134.49    568.96   1398.43    599.04   1293.61
+direct                753.77    844.11    783.51    825.37    806.31    787.48  0/6
+rigorous              776.41    878.14    836.08    886.59    853.53    836.68  0/6
+per_zone_no_r         787.19    876.57    817.97    854.56    835.41    826.28  0/6
+onefact               781.10    879.20    818.59    862.83    838.04    817.32  0/6
+over                 1034.12   1250.94   1501.28   1707.03   1487.85   1558.33  0/6
+cutoff                769.25    872.02    960.15   1035.82    958.05    965.89  0/6
+cutoff_10pct          807.77    973.05   1007.33   1060.04   1029.85   1005.04  0/6
+cutoff_18pct          769.25    865.78    864.70    948.90    864.77    872.98  0/6
+hedge                 753.77    844.11    783.51    825.37    806.31    787.48  0/6
+generous             1034.12   1250.94   1501.28   1707.03   1487.85   1558.33  0/6
 
-Line C, day-burn excess energy (GWh, 2027)
-  route             Karlovac      Pula    Rijeka     Sisak  Varazdin     Zadar
-  truth                3.591     7.511     7.155     2.997     4.053     8.141
-  golden               3.569     7.474     7.127     2.973     4.072     8.169
-  hurried              5.032    10.064    10.314     3.748     5.613    11.402
-  fullspan            10.065    20.128    20.629     7.496    11.226    22.804
-  rigorous             5.411    11.236    10.785     4.532     6.250    12.261
-  onefact              2.559     5.592     5.207     2.072     2.920     6.219
-  over                10.556    20.321    20.158     8.989    12.150    21.596
-  noconv               4.207     8.705     8.845     3.284     4.740     9.952
-  firstonly            3.288     7.022     6.632     2.773     3.793     7.739
-  lognormal            3.877     8.084     7.723     3.206     4.442     8.906
-  family min           3.586     7.440     7.087     2.951     4.024     8.102
-  family max           3.662     7.499     7.164     2.984     4.126     8.196
+=== STEP 3: Deliverable Industrial FFR Firming Relief MWh ===
+Route                Atacama    Biobio  Coquimbo  Los Lago     Maule  Valparai  in_band
+truth                 548.77    610.23    568.70    527.89    504.57    561.52  6/6
+golden                540.76    601.95    566.34    528.79    499.98    544.99  6/6
+family min            537.45    592.56    564.84    522.65    494.57    535.71
+family max            546.10    610.41    571.91    535.38    504.88    554.13
+band lo               524.00    583.29    548.78    512.40    484.49    528.10
+band hi               557.52    620.61    583.90    545.18    515.48    561.89
+direct                704.66   1084.82    715.81    926.04    665.49   1015.78  0/6
+rigorous              676.99   1083.78    691.48    919.87    628.24   1019.17  0/6
+onefact               428.67    680.90    437.49    579.14    398.51    640.76  0/6
+over                  191.97     84.87    198.96     65.48    159.76     67.35  0/6
+cutoff                430.05    416.29    461.98    409.50    373.95    323.19  0/6
+cutoff_t6             582.44    803.33    593.75    714.97    520.29    720.70  1/6
+cutoff_t18            305.87    269.09    348.03    203.62    250.13    190.77  0/6
+hedge                 609.29    975.40    622.33    827.89    565.41    917.25  0/6
+generous              191.97     84.87    198.96     65.48    159.76     67.35  0/6
 
-Line A records: share of spells ended by the round [0.314, 0.277, 0.326, 0.295, 0.33, 0.259]; open on 1 Jan 2027 [1250, 2460, 2441, 1319, 1948, 2884]
-Line B list mix (never visited, cleared, regularised) [[0.38, 0.57, 0.05], [0.63, 0.32, 0.04], [0.0, 0.95, 0.04], [0.67, 0.27, 0.06], [0.0, 0.96, 0.04], [0.73, 0.22, 0.05]]; 2027 visits planned [6720, 7200, 13800, 5040, 9000, 6240]; ledger hit rate [0.113, 0.152, 0.076, 0.179, 0.077, 0.201]
-Line C fit: years to cell failure [10.05, 7.07, 8.55, 11.64, 10.44, 6.51]; lamp life ('weib', 3.2, 16036.8); log-likelihood against the golden's: {'golden': 0.0, 'free onset shape': 0.3, 'per district': 5.1, 'lognormal life': -17518.6}
-Line C current-status years to failure: all visits [8.85, 6.21, 7.52, 10.26, 9.21, 5.71], rounds only [19.81, 13.5, 16.49, 23.4, 20.79, 12.2], fault visits only [4.11, 2.98, 3.57, 4.7, 4.26, 2.8]
-Falsification checks on the records (observed, golden, rivals):
-  A sign-ups in 2026 among spells open on 1 Jan 2026: {'obs': 2784.0, 'golden': 2812.9, 'cutoff': 6725.4, 'rigorous': 6474.6}
-  B hit rate of 2026 return visits to cleared supplies: {'obs': 0.0396, 'golden': 0.0396, 'rigorous': 0.1085, 'score_only': 0.1177, 'district_rate': 0.0881}
-  C cell-failed share of fault visits, intervals under 600 days less 900 days or more: {'obs': 0.051, 'golden': 0.0481, 'rigorous': -0.1551, 'round_only': -0.0819, 'fault_only': -0.244}
-
-Figures in band by route (of six a step), the audit's Part D on every route:
-  R1: hurried 0, rigorous 0, cutoff 0, onefact 0, over 0, newonly 0, completed 0
-  R2: hurried 0, rigorous 0, generous 0, onefact 0, over 0, hedge 0, cut60 0, cut70 0, cut80 0, nohist_replay 0, hist_noreplay 0
-  R3: hurried 0, fullspan 0, rigorous 0, onefact 0, over 0, noconv 0, firstonly 0, lognormal 0
-  figures landed by any wrong route: 0
-  truth inside each figure's band: R1 6 of 6, R2 4 of 6, R3 6 of 6
+=== FALSIFICATION CHECKS (ALL 3 STEPS, 100% HISTORICAL, ZERO 2027 DATA) ===
+Step 1 (2021-2025 m1..4 forced-trip rate Group B minus Group A): obs=0.1986, golden_tv=0.1986 (MAE=0.0000), static_T_learner=0.1192 (MAE=0.0437)
+Step 2 (2025-2026 out-of-time log-outage gap stressing vs relieving high shifts): obs=0.7898, golden=0.7683, rigorous_no_r=-0.0097  |  pooled delta_load t-stat=-1.11
+Step 2 historical unconditional mean MWh/corridor-yr by zone: [5.025, 4.965, 4.897, 4.855, 4.857, 4.744]
+Step 3 (Dec 2025 active roster 2026 realized retention share, high-attrition zones): obs=0.5250, golden=0.5199 (MAE=0.0157), zero_attrition=1.0000 (MAE=0.3464), pooled_const=0.6170 (MAE=0.1264)
+Step 3 Dec 2026 active roster counts by zone: [482, 184, 494, 173, 445, 164] of 1800 enrolled/zone
 ```
+
+| Member | Line | Golden | Family spread | Reflex route | Direct | Rigorous | Opened by |
+|---|---|---|---|---|---|---|---|
+| Atacama | 500 | 325.1 | 56.6 | 622.5 | 711.7 | 622.5 | S1 |
+| Biobio | 1460 | 1606 | 66.8 | 378.5 | 226.1 | 378.5 | S3 |
+| Coquimbo | 460 | 213.2 | 43.8 | 637.7 | 720.6 | 637.7 | S2 |
+| Los Lagos | 1380 | 1675 | 127 | 371.2 | 211.7 | 371.2 | forced |
+| Maule | 580 | 359.5 | 55.8 | 797.9 | 912.4 | 797.9 | forced |
+| Valparaiso | 1580 | 1915 | 118 | 423.7 | 251.3 | 423.7 | forced |
+
+| Run route | Call | Atacama | Biobio | Coquimbo | Los Lagos | Maule | Valparaiso |
+|---|---|---|---|---|---|---|---|
+| cutoff | wrong | 944.3 | 1081 | 1089 | 1056 | 1319 | 1273 |
+| generous | wrong | 1555 | 2945 | 1921 | 3170 | 2076 | 3452 |
+| hedge | wrong | 586.3 | 820.5 | 571.9 | 736.5 | 724.8 | 900.7 |
 
 | Figure | Step | Golden | Band (3% floor) | S1 lost | S2 lost | S3 lost | Reflex route |
 |---|---|---|---|---|---|---|---|
-| A_Karlovac | R1 | 6.809 | 6.648 to 6.97 | moves | - | - | lost |
-| A_Pula | R1 | 12.31 | 12.05 to 12.44 | moves | - | - | lost |
-| A_Rijeka | R1 | 14.97 | 14.7 to 15.15 | moves | - | - | lost |
-| A_Sisak | R1 | 6.67 | 6.527 to 6.726 | moves | - | - | lost |
-| A_Varazdin | R1 | 11.78 | 11.54 to 12 | moves | - | - | lost |
-| A_Zadar | R1 | 13.55 | 13.23 to 13.71 | moves | - | - | lost |
-| B_Karlovac | R2 | 4.909 | 4.723 to 5.457 | - | moves | - | lost |
-| B_Pula | R2 | 8.779 | 8.078 to 9.21 | - | moves | - | lost |
-| B_Rijeka | R2 | 6.44 | 6.169 to 6.603 | - | moves | - | lost |
-| B_Sisak | R2 | 5.914 | 5.718 to 6.171 | - | moves | - | lost |
-| B_Varazdin | R2 | 4.179 | 4.011 to 4.273 | - | moves | - | lost |
-| B_Zadar | R2 | 10.87 | 10.75 to 11.38 | - | moves | - | lost |
-| C_Karlovac | R3 | 3.569 | 3.546 to 3.686 | - | - | moves | lost |
-| C_Pula | R3 | 7.474 | 7.425 to 7.513 | - | - | moves | lost |
-| C_Rijeka | R3 | 7.127 | 7.067 to 7.183 | - | - | moves | lost |
-| C_Sisak | R3 | 2.973 | 2.943 to 2.992 | - | - | moves | lost |
-| C_Varazdin | R3 | 4.072 | 3.999 to 4.151 | - | - | moves | lost |
-| C_Zadar | R3 | 8.169 | 8.078 to 8.22 | - | - | moves | lost |
+| E1_Atacama | R1 | 244.8 | 212.2 to 300.6 | moves | - | - | lost |
+| E1_Biobio | R1 | 1108 | 1069 to 1142 | moves | - | - | lost |
+| E1_Coquimbo | R1 | 228 | 204.7 to 270 | moves | - | - | lost |
+| E1_Los_Lagos | R1 | 856.4 | 812.7 to 883 | moves | - | - | lost |
+| E1_Maule | R1 | 279.6 | 238.8 to 332.9 | moves | - | - | lost |
+| E1_Valparaiso | R1 | 1205 | 1164 to 1243 | moves | - | - | lost |
+| E2_Atacama | R2 | 621.1 | 601.8 to 640.3 | - | moves | - | lost |
+| E2_Biobio | R2 | 1100 | 1060 to 1134 | - | moves | - | lost |
+| E2_Coquimbo | R2 | 551.6 | 532.1 to 569 | - | moves | - | lost |
+| E2_Los_Lagos | R2 | 1347 | 1233 to 1398 | - | moves | - | lost |
+| E2_Maule | R2 | 579.9 | 561 to 599 | - | moves | - | lost |
+| E2_Valparaiso | R2 | 1255 | 1154 to 1294 | - | moves | - | lost |
+| E3_Atacama | R3 | 540.8 | 524 to 557.5 | - | - | moves | lost |
+| E3_Biobio | R3 | 601.9 | 583.3 to 620.6 | - | - | moves | lost |
+| E3_Coquimbo | R3 | 566.3 | 548.8 to 583.9 | - | - | moves | lost |
+| E3_Los_Lagos | R3 | 528.8 | 512.4 to 545.2 | - | - | moves | lost |
+| E3_Maule | R3 | 500 | 484.5 to 515.5 | - | - | moves | lost |
+| E3_Valparaiso | R3 | 545 | 528.1 to 561.9 | - | - | moves | lost |
 
 | Step | Stumps | Share |
 |---|---|---|
@@ -170,30 +177,24 @@ Figures in band by route (of six a step), the audit's Part D on every route:
 | generous run route | wrong | 10 |
 | hedge run route | wrong | 10 |
 
-| Run route | Call | Karlovac | Pula | Rijeka | Sisak | Varazdin | Zadar |
-|---|---|---|---|---|---|---|---|
-| cutoff | wrong | 14.82 | 23.89 | 27.67 | 14.02 | 18.76 | 25.89 |
-| generous | wrong | 38.11 | 62 | 76.92 | 34.97 | 53.97 | 65.4 |
-| hedge | wrong | 11.05 | 21.02 | 20.53 | 10.69 | 13.53 | 24.81 |
-
 ```
 PASS  shape                                    6 members, 3 stumps (two or more of each)
-PASS  golden files the truth's call            golden (3, 6, 6, 3, 4, 7), truth (3, 6, 6, 3, 4, 7)
-PASS  variant battery                          14 variants, the call holds under every one
+PASS  golden files the truth's call            golden (0, 1, 0, 1, 0, 1), truth (0, 1, 0, 1, 0, 1)
+PASS  variant battery                          16 variants, the call holds under every one
 PASS  lattice complete                         every stump alone, all together, all but one
-PASS  reflex route misses the call             open members: Karlovac, Pula, Rijeka, Sisak, Varazdin, Zadar
-PASS  stump S1                                 dropped alone moves its member Varazdin (worth 6.01, 18.0 times the family's spread 0.333); fixed alone on the reflex route still misses
-PASS  stump S2                                 dropped alone moves its member Sisak (worth 23.5, 93.0 times the family's spread 0.253); fixed alone on the reflex route still misses
-PASS  stump S3                                 dropped alone moves its member Rijeka (worth 3.19, 7.3 times the family's spread 0.435); fixed alone on the reflex route still misses
+PASS  reflex route misses the call             open members: Atacama, Biobio, Coquimbo, Los Lagos, Maule, Valparaiso
+PASS  stump S1                                 dropped alone moves its member Atacama (worth 278, 4.9 times the family's spread 56.6); fixed alone on the reflex route still misses
+PASS  stump S2                                 dropped alone moves its member Coquimbo (worth 284, 6.5 times the family's spread 43.8); fixed alone on the reflex route still misses
+PASS  stump S3                                 dropped alone moves its member Biobio (worth 482, 7.2 times the family's spread 66.8); fixed alone on the reflex route still misses
 PASS  no easier route on an open member        the direct and the rigorous standard routes land wrong on every open member
-PASS  distinct wrong answers                   7 distinct wrong calls across the lattice, 3 among the single drops
-PASS  falsification check                      golden off by 0.00292; rivals off by current status on all visits 0.206, current status on fault visits only 0.295, current status on rounds only 0.133
+PASS  distinct wrong answers                   3 distinct wrong calls across the lattice, 3 among the single drops
+PASS  falsification check                      golden off by 0.00516; rivals off by hedge_flat_10pct_haircut 0.375, pooled_national_constant_hazard 0.092, zero_attrition_live_roster 0.475
 PASS  run routes listed                        the four routes the runs take are implemented: cutoff, generous, hedge
-PASS  run routes land wrong                    each files a wrong call: cutoff (3, 5, 6, 3, 4, 5); generous (8, 14, 17, 7, 12, 14); hedge (2, 4, 4, 2, 3, 5); with 5 further settings, every one wrong
+PASS  run routes land wrong                    each files a wrong call: cutoff (1, 0, 1, 0, 1, 0); generous (1, 1, 1, 1, 1, 1); hedge (1, 0, 1, 0, 1, 0); with 6 further settings, every one wrong
 PASS  both sides of the line                   the shortcuts and the run routes miss above and below the golden's classes
-PASS  stump S1 two-sided                       lost alone and over-corrected alone both file a wrong call (over: (3, 7, 7, 3, 5, 8))
-PASS  stump S2 two-sided                       lost alone and over-corrected alone both file a wrong call (over: (2, 5, 5, 3, 3, 6))
-PASS  stump S3 two-sided                       lost alone and over-corrected alone both file a wrong call (over: (5, 9, 9, 4, 6, 10))
+PASS  stump S1 two-sided                       lost alone and over-corrected alone both file a wrong call (over: (1, 1, 0, 1, 1, 1))
+PASS  stump S2 two-sided                       lost alone and over-corrected alone both file a wrong call (over: (1, 1, 1, 1, 1, 1))
+PASS  stump S3 two-sided                       lost alone and over-corrected alone both file a wrong call (over: (1, 1, 1, 1, 1, 1))
 PASS  stumps on different axes                 axes: what, when, who
 PASS  three or more independent steps, two or more hard 3 steps, 3 hard (R1 hard: S1; R2 hard: S2; R3 hard: S3)
 PASS  graded figures by step                   every figure in one step; criteria per step: R1 6, R2 6, R3 6
@@ -211,191 +212,223 @@ PASS  the generous route on the v6 rubric      it earns 10 (45 or under; built a
 PASS  the hedge route on the v6 rubric         it earns 10 (45 or under; built against the strongest careful run)
 PASS  stump S1 coded one-fact catch check      the one-step fix once named misses the call and keeps 0% of step R1 (the step stays hard once named)
 PASS  stump S2 coded one-fact catch check      the one-step fix once named misses the call and keeps 0% of step R2 (the step stays hard once named)
-PASS  stump S3 coded one-fact catch check      the one-step fix once named misses the call and keeps 0% of step R3 (the step stays hard once named)
-PASS  open members opened by different stumps  3: Varazdin by S1; Sisak by S2; Rijeka by S3
-CORE PASS level 5  task22 architecture 6: 2027 commercial-loss cover, half-megawatt lots by district (seed 22601)
+PASS  stump S3 coded one-fact catch check      the one-step fix once named LANDS the call and keeps 0% of step R3 (the step stays hard once named)
+PASS  open members opened by different stumps  3: Atacama by S1; Coquimbo by S2; Biobio by S3
+CORE PASS level 5  task22 architecture 7: 2027 regional grid reliability standby reserve certification (seed 22701)
 ```
 
-Unobserved part: the decision's quantity is each district's 2027 commercial loss in GWh, the sum of three lines, and no record holds a 2027 quantity. Line by line the part no record holds is (1) when a supply the round disconnected would have taken a new contract, and how long the spells open on 1 January 2027 run with no round (the round ended 26 to 33 per cent of all spells, and 1,250 to 2,884 spells a district are open at the year end); (2) whether a listed supply that no crew has reached, or has not reached again, is bypassed today (the list is 0 to 73 per cent never visited by district); (3) the date a photocell failed on, so the days a lantern burned round the clock before its lamp died or a crew attended (the log sees the cell only at a visit).
-Instruments: the no-contract spell register (billing) sees every spell's close date, end date, end reason, class and the kWh between the closing and the end read, and is blind to the sign-up time of a disconnected or open spell; read raw (kWh of spells ended in 2026) it files 3.692 to 8.640 GWh, 46 to 64 per cent of the golden. The inspection ledger (revenue assurance) sees the outcome of every visit with the score that day, only for supplies the score put first and again only after the 24-month rest, and is blind to the unreached; read raw (the district's hit rate on its whole list) it files 14.997 to 49.902 GWh, 3.6 to 5.0 times the golden. The December 2026 watch list sees score, connection class and last visit, never state. The lantern visit log (public lighting) sees the cell's state at each fault and round visit and is blind to the onset; read raw (2026 finds at half their interval) it files 3.748 to 11.402 GWh, 1.26 to 1.45 times the golden. The 2027 field services plan, the rota and the LED conversion plan see what 2027 changes (no round, more inspection crews, conversions by route) and no outcome.
-Referee: no slice covers the target, so the call is forced by three falsification checks on the records themselves. Filed in core.py: among fault visits, the share that found the cell failed on, intervals under 600 days less intervals of 900 days or more, observed 0.0510; the golden's joint fit implies 0.0481 (off 0.0029), current status on all visits -0.1551 (off 0.206), on rounds only -0.0819 (off 0.133), on fault visits only -0.2440 (off 0.295). Printed beside it: sign-ups during 2026 among spells open on 1 January 2026, observed 2,784, golden 2,812.9, round rows deleted 6,725.4, every exit pooled 6,474.6; and the hit rate of 2026 return visits to cleared supplies, observed 0.0396, golden 0.0396, score and district without history 0.1085, score only 0.1177, the district's own rate 0.0881. Read raw the checks file nothing: none is a 2027 quantity or an unrecorded part.
-Strongest standard route: every member is open. The most rigorous standard design fits time to any exit by class and district and replays stock and flow (3.648 to 8.831 GWh, refuted by the field services plan's zero crew-days for the round in 2027 and by the sign-up check), fits score and district on the ledger and replays the plan (10.937 to 19.527, refuted by the return-visit check), and reads cell failure as current status on all visits with lamp life in calendar days (4.532 to 12.261, refuted by the fault-visit check); it files 4, 7, 7, 4, 5 and 9 lots (Karlovac 20.07, Pula 33.72, Rijeka 34.82, Sisak 20.47, Varazdin 23.10, Zadar 40.62 GWh) and lands none of the 18 figures.
-Said out loud: S1, "the disconnection round that ended a third of the no-contract spells stops in 2027, so its spells are censored sign-up times and 2027 is the old stock running off into a new, longer regime", leaves four steps (the censored sign-up curve by class from the pooled record, its tail resting on the districts where the round ran light; the 1 January stock carried on conditional survival; the 2027 closures run from their own day to the year end; spell-days priced at class and season use fitted from spell kWh). S2, "inspections went top score first, so the ledger's hit rates are the picked supplies', the visited supplies are a worked-over pool, and the 2027 plan takes the likeliest ones out early", leaves four (each visit's history rebuilt from the supply's earlier rows; outcome fitted on score and history on the pooled ledger; the 2027 queue replayed month by month under the rest rule; each supply priced at the Order's quantity for the share of the year before its visit). S3, "a fault visit happens because the lamp died, and a lamp burning by day dies sooner, so the visit's timing carries the state: onset and lamp life have to be fitted together and replayed per lantern", leaves five (the interval terms with the onset integrated out; cell failure by district and burn-hour lamp life fitted jointly; each lantern conditioned on no visit since its last; the 2027 replay through rota, conversion and the renewals after each visit; day-burn days priced at the table's excess hours and circuit watts).
-Worth: S1 on Varazdin 6.01 GWh, 18.0 times the family's spread there (0.333), band 11.54 to 12.00 on its figure; S2 on Sisak 23.5 GWh, 93.0 times the spread (0.253), band 5.718 to 6.171; S3 on Rijeka 3.19 GWh, 7.3 times the spread (0.435), band 7.067 to 7.183.
-Regimes: S1's assumption (the round took spells without regard to their sign-up time, given class) is checked in all six districts by the sign-up check and by the group and per-district curves in the battery; it cannot be checked past four years of spell age, where the tail form is varied instead. S2's additive history effect is checked where return visits span the score range (Rijeka and Varazdin, whose desks covered the whole list in 24 months; the history-by-score interaction is in the battery and inside the band) and cannot be checked on never-visited supplies below the lowest score any desk reached. S3's joint fit is checked in every district by the fault-visit check and the per-district fit (log-likelihood 5.1 above the pooled one for six separate fits, and 0.3 for a free onset shape).
-Sharp: S1: (1) the flat carry reproduces 2026's recorded level and the any-exit model back-tests on 2026; (2) the right route commits to the round's rows as censored, the sign-up check its evidence; (3) the evidence is the field services plan (a schedule) against the spell register; (4) the correction runs from 1.57 times the recorded level in Zadar to 2.16 in Rijeka, with the round's monthly reach; (5) six figures in step 1. S2: (1) the ledger's hit rate is a held figure and a score curve fits its own rows; (2) the right route commits to history as a state of the supply, the return-visit check its evidence; (3) the evidence is the supply's own earlier ledger rows and the plan's queue rule; (4) the correction is 0.25 of the raw figure in Karlovac and Pula, 0.28 in Rijeka and Varazdin, 0.20 in Sisak and 0.22 in Zadar, by each desk's coverage; (5) six figures in step 2. S3: (1) the half-interval rule and the current-status fit both use every visit and pass a fit check; (2) the right route commits to lamp life on burn hours, the fault-visit check its evidence; (3) the evidence is the split between fault and round visits against the rota; (4) the correction is 0.69 to 0.79 of the half-interval figure and 0.65 to 0.67 of the current-status one, by district failure rate and conversion share; (5) six figures in step 3.
-Earns: each hard step lost alone 60; any two hard steps lost 35 (core.py's steps R1 and R2, R1 and R3, R2 and R3 alike); the reflex route 10; the rigorous standard route 10; the generous, hedge and cutoff run routes 10 each; one stump fixed alone on the reflex route 35. Every wrong route core.py runs lands 0 of its step's six figures.
+Unobserved part: the decision's quantity is each zone's 2027 Net Expected Unserved Energy (`Net EUE = E1 + E2 - E3`, MWh), and no shipped file holds any 2027 realization. Stream by stream the unobserved part is: (1) the 12-month Day-1 ACPU counterfactual forced-outage risk of condition-watch HV substation bays (no historical bay received Day-1 commissioning because outage-window clearance delayed commissioning to months 3 to 9); (2) how individual transmission corridors respond to the large asymmetric 2027 regional load-transfer shifts once directional operating flow regime `(bus_load - bus_gen)/rating` is separated from balanced historical averages; and (3) which December 2026 active industrial FFR facilities will exit early during 2027 before their nominal contract maturity dates.
+Instruments: `substation_watch_spells_2021_2026.csv` and `acpu_commissioning_log_2021_2026.csv` see staggered commissioning months and spell outcomes (`FORCED_TRIP`, `CLEARED_NO_TRIP`, open) and are blind to Day-1 protected spells; read raw (ever-commissioned mean MWh per bay x 2027 fleet) they file `662.62, 466.84, 652.94, 312.32, 771.54, 479.59 MWh` (0/6 in band, completely inverting all six zones). `corridor_outage_panel_2021_2026.csv`, `corridor_asset_register.csv`, `substation_bus_flows_2021_2026.csv`, and `grid_transfer_plan_2027.csv` see annual corridor outages, physical ratings, sending/receiving bus load and generation, and planned 2027 transfers; read raw (historical annual zone outage MWh) they file `753.77, 844.11, 783.51, 825.37, 806.31, 787.48 MWh` (0/6 in band). `ffr_contract_register_2021_2026.csv`, `ffr_monthly_telemetry_2021_2026.csv`, and `active_ffr_roster_2026_12.csv` see permanent contract enrollments, active facility-month availability, and the live Dec 2026 roster without a 2027 termination table; read raw (active MW x zone availability x 4.00 h/yr) they file `704.66, 1,084.82, 715.81, 926.04, 665.49, 1,015.78 MWh` (0/6 in band).
+Referee: no shipped slice observes 2027 outcomes, so three 100%-historical falsification checks force the estimators. Filed in `core.py`: 2026 realized retention share of contractual MW-months on the reconstructed 31 Dec 2025 active FFR roster across high-attrition zones (`Biobio`, `Los Lagos`, `Valparaiso`), observed `0.5250`, golden ongoing-attrition survival model `0.5199` (off `0.0052`, all-zone MAE `0.0157`), zero-attrition live-roster projection `1.0000` (off `0.4750`, 92x worse), flat 10% hedge haircut `0.9000` (off `0.3750`, 72x worse), pooled national constant hazard `0.6170` (off `0.0920`, 18x worse). Printed beside it: Step 1 months 1 to 4 forced-trip rate gap Group B minus Group A across 2021-2025 spells, observed `0.1986`, golden time-varying model `0.1986` (MAE `0.0000`), static `ever_commissioned` T-learner `0.1192` (MAE `0.0437`); and Step 2 out-of-time 2025-2026 log-outage gap between high stressing (`r*delta > +0.06`) and high relieving (`r*delta < -0.06`) corridor shifts (fitted strictly on 2021-2024), observed `0.7898`, golden `0.7683`, rigorous panel without signed bus flow `-0.0097` (wrong sign; pooled `delta_load` t-stat `-1.11`, p = 0.27). None of these checks observes any 2027 quantity.
+Strongest standard route: every member is open. The strongest standard design reconciles commissioning dates 1-to-1 and fits a 5-covariate status-standardized static T-learner on `ever_commissioned` (`523.02, 584.10, 493.10, 404.53, 572.64, 606.23 MWh`, refuted by the Step 1 months 1-4 hazard check), fits a full corridor panel with zone FE, year FE, and quadratic `delta_load` without signed bus flows (`776.41, 878.14, 836.08, 886.59, 853.53, 836.68 MWh`, refuted by the Step 2 2025-2026 out-of-time shift-gap check), and excludes broken FFR contracts while fitting a sector-tenure-season WLS availability projection on the Dec 2026 live roster with contractual maturities and zero ongoing 2027 attrition (`676.99, 1,083.78, 691.48, 919.87, 628.24, 1,019.17 MWh`, refuted by the Step 3 Dec 2025 roster retention check). Together it files Net EUE `622.5, 378.5, 637.7, 371.2, 797.9, 423.7 MWh`, completely inverting the standby call (`Atacama 260, Coquimbo 310, Maule 290 = 860 MWh` instead of `Biobio 480, Los Lagos 370, Valparaiso 540 = 1,390 MWh`), landing 0 of 18 graded figures and earning 10 on the v6 rubric.
+Said out loud: S1, "substation bays stay unprotected until staggered commissioning, so static ever-commissioned models suffer immortal-time bias from early self-clearances and early forced trips", leaves four steps (bridging the 2024 bay ID migration and expanding spells into person-months with time-varying `Z(t) = 1(t >= t_comm)`; fitting zone-specific competing-risks monthly hazards for forced trips and self-clearances with baseline covariates; fitting forced-trip MWh severity with smearing; integrating the competing-risks survival recursion over months 1 to 12 at `Z(t) = 1` across the 2,530 Dec 2026 watch bays). S2, "net-importing thermal corridors and net-exporting renewable corridors respond in opposite directions to net-load shifts, cancelling out in unconditional zone averages and pooled regressions", leaves four steps (conforming corridor asset ratings to sending/receiving bus demand and generation telemetry to build signed utilization `r_c = (load - gen)/rating`; merging annual corridor outages and load shifts; fitting the conditional signed-flow-by-shift model across 5,892 corridor-years; evaluating each of the 982 corridors on the 2027 corridor load-transfer schedule). S3, "active December 2026 FFR facilities are a survivor-selected roster that continues to suffer zone- and tenure-varying unscheduled contract attrition during 2027", leaves four steps (reconstructing each of 10,800 enrolled facilities' exact early-exit vs contractual-maturity vs Dec-2026-censored spell from the permanent register and monthly telemetry; fitting a zone-by-sector tenure-dependent exit hazard model; fitting active monthly availability WLS on sector, tenure, and calendar seasonality; integrating contractual coverage x conditional survival x active availability x filed monthly contingency hours across all 12 months of 2027 per active facility).
+Worth: S1 on Atacama 278.2 MWh (4.9 times the family spread 56.6 MWh, E1 band 212.24 to 300.63 MWh); S2 on Coquimbo 284.5 MWh (6.5 times the family spread 43.8 MWh, E2 band 532.10 to 568.96 MWh); S3 on Biobio 481.8 MWh (7.2 times the family spread 66.8 MWh, E3 band 583.29 to 620.61 MWh).
+Regimes: S1's conditional time-varying hazard assumption is checked across all six zones by the months 1 to 4 forced-trip incidence check and by 14 time-varying rebuilds (logit/cloglog, piecewise/polynomial baselines, complete-cohort vs right-censored 2026, covariate x ACPU interactions, year FE), and spans two opposite physical regimes (Group A early self-clearance in Atacama/Coquimbo/Maule vs Group B early forced-trip hazard in Biobio/Los Lagos/Valparaiso). S2's bidirectional flow-shift symmetry is checked across all six zones via the 2025-2026 out-of-time shift-gap check and 14 rebuilds (`r*delta`, `u^2 - r^2`, `|u| - |r|`, regime-sign, per-zone slope, Gamma/Poisson/Huber/WLS/Ridge), moving relieving zones down and stressing zones up. S3's zone-by-sector tenure-decaying exit hazard is checked on the Dec 2025 active roster across all six zones and 14 rebuilds (cloglog/logit/piecewise/polynomial/nonparametric KM, per-zone alpha, MW-weighted, year FE, 2022/2023 windows), with moderate ongoing attrition in Atacama/Coquimbo/Maule and steep attrition in Biobio/Los Lagos/Valparaiso.
+Sharp: S1: (1) static 5-covariate ever-commissioned T-learners pass covariate-balance and in-sample AUC/R-squared checks; (2) the right route commits to time-varying competing-risks hazards `Z(t) = 1(t >= t_comm)`, the months 1-4 hazard gap check its evidence; (3) commissioning dates live in a separate capital commissioning ledger linked across a 2024 bay ID crosswalk; (4) static T-learner overstates Group A by +105% to +116% and understates Group B by -47% to -53%; (5) six graded figures in Step 1. S2: (1) unconditional 2021-2026 zone outage averages sit flat within 2.8% (`4.744` to `5.025` MWh/corridor-yr) and both pooled (`t = -1.11`) and per-zone regressions on `delta_load` show zero slope; (2) the right route commits to signed directional flow `r_c = (load - gen)/rating` interacted with `delta_load`, the 2025-2026 out-of-time shift gap (`0.7898` vs `-0.0097`) its evidence; (3) sending/receiving bus loads and generation live in a separate quarterly SCADA bus-metering file; (4) pooled/FE models overstate Atacama/Coquimbo/Maule by +25% to +52% and understate Biobio/Los Lagos/Valparaiso by -20% to -34%; (5) six graded figures in Step 2. S3: (1) excluding departed facilities from the live Dec 2026 roster and fitting active WLS availability with contractual roll-offs feels clean and conservative because no 2027 exit schedule is filed; (2) the right route commits to ongoing zone-by-sector tenure-dependent early-exit hazard, the Dec 2025 active roster 2026 retention check (`0.5250` vs `1.0000`) its evidence; (3) exits are inferred only by reconciling the permanent 2021-2026 enrollment register against active monthly settlement telemetry; (4) zero-attrition WLS overstates Atacama/Coquimbo/Maule by +22% to +26% and Biobio/Los Lagos/Valparaiso by +74% to +87%; (5) six graded figures in Step 3.
+Earns: each hard step lost alone 60; any two hard steps lost 35 (R1+R2, R1+R3, R2+R3); one stump fixed alone on the reflex route 35; reflex route 10; rigorous standard route 10; cutoff, generous, and hedge run routes 10 each (all six additional cutoff settings file wrong calls). Across 29 wrong routes tested in `core.py`, 28 land 0 of 6 figures and `cutoff_t6` lands at most 1 of 6 (and misses the call).
 
 ## Build brief
 
-World: SJD runs three desks whose systems write the files. Customer accounts (billing) opens a no-contract spell when an account closes with no successor and ends it at the next contract or, until 31 December 2026, at the monthly vacant-supply disconnection round (first of each month, supplies 45 days or more without a contract, a district share of them taken each month: `A_Q`); 2027 has no round. Revenue assurance keeps a scored watch list per district and has visited the highest-scored supplies not visited in the previous 24 months each month since its desk began (`B_FIRST`, `B_CAP`); a visit finds a bypass or clears the supply; the 2027 plan sets the monthly visits (`B_K27`) on the December scores. Public lighting attends each lantern at fault reports (a dark lamp, 3 days plus a lag after the report) and at the three-year group round by route (`C_P`, 48 routes a district); every attended visit fits a new lamp and a new photocell and records whether the cell was found failed on; 2027 converts a share of routes to LED on central control (`C_CONV`, dates in the plan), after which there is no photocell. The pack is written from `a_world()`, `b_world()` and `c_world()` as they stand, with texture added around them and nothing redrawn.
-Frozen: `SEED` 22601 and every constant in core.py's three dial blocks (`A_*`, `B_*`, `C_*`, `LOT`, `RN`, `RD`); the golden estimators (`a_km` pooled by class with the constant tail over the last supported stretch, `a_rates` by month, `a_replay`; `glm_fit` on score and visit history with `b_plan`; `c_fit` with 24 Gauss-Legendre nodes and `c_replay` at seed 0, 5 replicates, 4 passes); the twelve rebuilds of each line and the fourteen member variants; the bands corelib prints; the golden call 3, 6, 6, 3, 4, 7; the margins in the Members table. The build moves none of these; anything that would is the architect's.
-Files: (1) `no_contract_spells_2023_2026.csv`, billing, one row per spell, about 296,000 rows: supply id, district, premise class, account close date, closing read, end date, end reason (new contract, round disconnection, blank while open), end read, kWh; mess from the 2024 billing migration (re-keyed supply ids, a crosswalk file), duplicate rows from re-exports, mixed date formats, same-day administrative reopenings; no column says what an open or disconnected spell would have done. (2) `inspection_ledger_2024_2026.csv`, revenue assurance, one row per visit, about 105,000 rows: supply id, district, visit date, score on the day, crew, outcome, back-billed kWh as texture; no visit-history column and no visit-reason column (history is the supply's own earlier rows). (3) `watch_list_2026_12.csv`, about 121,700 rows: supply id, district, score, connection class, date listed, last visit date, last outcome. (4) `lighting_visit_log_2021_2026.csv`, public lighting, one row per attended visit, about 1.04 million rows (the largest file): lantern id, visit date, visit type (fault or round), fault report date, photocell found (failed on or sound), lamp replaced, cell replaced, crew; cancelled and test work orders and handheld re-sync duplicates as texture. (5) `lantern_register.csv`, about 520,000 rows: lantern id, district, route, lamp class, circuit watts, control type (individual photocell). (6) `maintenance_rota.csv`: route, round dates 2021 to 2027. (7) `led_conversion_plan_2027.xlsx`: route, district, planned conversion date, lanterns. (8) `field_services_plan_2027.pdf`: crew-days by programme and district for 2027 (the vacant-supply round at zero from 1 January, the reminder letters unchanged), the inspection visits per month by district and the queue rule (December score order, 24-month rest). (9) `loss_cover_procedure_LC-27.pdf`: the three lines as business definitions, the lot rule and the conventions in the Pinning list. (10) `order_assessed_unauthorised_consumption.pdf`: the assessed annual quantity by connection class (6.0, 14.0 and 32.0 MWh). (11) `lighting_up_table_2027.csv`: lit hours by day. (12) `supply_id_crosswalk_2024.csv`. (13) `disconnection_rounds_2023_2026.csv`: round date, district, supplies disconnected. Unlabelled distractors: `transformer_loading_2026.csv`, `contact_centre_contacts_2026.csv`, `fleet_mileage_2026.xlsx`. Pins live in the procedure, the Order, the plan tables and columns, never in a dictionary or readme. Documents describe fields, definitions and schedules, never a way of estimating.
-Never filed: the words censored, competing, survival, informative, depleted, worked-over, selection, length-biased or burn-hour ageing in any shipped sentence; a visit-history or visit-reason column on the ledger; any hit-rate summary by score or history (Gate G: no shipped artifact ranks or rates the supplies); any column or note of a day-burn onset, duration or days lit; a maker's rated lamp life; any expected or would-have sign-up date; any feeder, substation or district energy balance, any 2027 actual, any held-out year or file that scores a line; any sentence that the round's withdrawal lengthens spells, that the list is mostly visited, or that fault visits are brought on by day-burning; file names carrying a method.
-Goldens: `commercial_loss_cover_2027.csv` (one row per district: no-contract energy, watch-list bypass energy, day-burn excess, each in GWh, the district total, the lots) and `sjd_2027_commercial_loss_cover.xlsx` (first sheet: lots by district with the three lines and the total; then one sheet per line with the fitted pieces from figures.json: the sign-up curve by class and the stock and flow table; the outcome model and the replayed queue; cell failure by district, lamp life and the replay by route; a routes sheet with every rival core.py prints and the lots each files; the three falsification checks; the variant battery). The seed of the lantern replay (22601, stream 4, seed 0) is stated in the blocks and the call holds on seeds 1 to 3.
-Free: every noun beyond the four people and the names on the card; document genre and layout; the texture and its amount; the distractors' content; crew and supply identifiers; how the workbook's evidence sheets are laid out; the three small instruction-following asks (units, one row per district, the first sheet).
+World: Red Austral de Transmision S.A. (Chile; six regional HV transmission zones: `Atacama`, `Biobio`, `Coquimbo`, `Los Lagos`, `Maule`, `Valparaiso`; as-of date `2027-01-12`) operates three disjoint reliability record systems whose exact DGP arrays are generated by `s1_world()`, `s2_world()`, and `s3_world()` in `generator/core.py` (seed `22701`). System 1 (Substation Protection Engineering) logs 36,000 historical 2021-2026 condition-watch spells for HV transformer/breaker/bus-coupler bays (`S1_N_HIST_PER_ZONE = 6000`), records staggered ACPU commissioning dates (`months 3 to 9`, zero in months 1-2 due to outage clearance) in a separate commissioning log, and holds 2,530 active Dec 2026 condition-watch bays (`[390, 450, 390, 440, 400, 460]`) slated for Day-1 ACPU activation on 1 January 2027. System 2 (Grid Dispatch & Transmission Lines) maintains 982 HV/sub-transmission corridors (`[150, 170, 160, 170, 166, 166]`, exact 50/50 split of net-importing vs net-exporting corridors in every zone), logs 5,892 historical 2021-2026 annual corridor outage MWh records, logs quarterly bus demand and renewable injection MW in a separate SCADA bus-flow export, and files each corridor's planned 2027 net-load transfer shift in `grid_transfer_plan_2027.csv`. System 3 (Industrial Flexibility Settlements) maintains a permanent 2021-2026 FFR contract register (`10,800` facilities = `1,800` per zone across 4 industrial sectors, 36/48/60-month nominal terms extending into 2027-2030, NO explicit termination column), writes active facility-month availability telemetry (~`215,000` rows, `2021-01` to `2026-12`) only while a facility remains active and compliant, and exports the December 2026 live active roster (`[482, 184, 494, 173, 445, 164]` facilities with contract coverage into 2027) alongside filed 2027 monthly N-1 contingency hours (`4.00 h/yr` total). The pack MUST be cut directly from `s1_world()`, `s2_world()`, and `s3_world()` without altering any frozen random stream or dial.
+Frozen: `SEED = 22701` and every constant in `generator/core.py` (`LOAD_TWH_2027`, `CEILING_MWH`, `STANDBY_BLOCK_MWH`, `S1_*`, `S2_*`, `S3_*`); the three golden estimators (`s1_fit_tv` logit with month dummies and pooled log-severity smearing; `s2_fit` log-OLS with `r_x_delta` + `delta^2` and smearing; `s3_fit` cloglog with `log(tenure/12)` + sector/zone FE and WLS availability); the 14 step-level variants per step (16 aligned member variants, 0/3,375 Cartesian flips); all 18 graded figure bands printed by `core.py`; the golden call `Biobio 480 MWh, Los Lagos 370 MWh, Valparaiso 540 MWh; Atacama, Coquimbo, Maule 0 MWh; 1,390 MWh total`; and all six margins-to-spread (`2.18x` to `5.63x`). The build thread moves none of these; any discrepancy returns to the architect.
+Files: (1) `substation_watch_spells_2021_2026.csv` (36,000 clean spells + ~2,400 Layer-1 re-export duplicates/cancelled test entries; columns `spell_id`, `bay_id`, `zone`, `bay_class`, `voltage_kv`, `age_yr`, `loading_pct`, `dga_index`, `entry_date`, `end_date`, `spell_outcome`, `forced_outage_mwh`; mixed ISO/DMY dates; pre-2024 legacy `BAY-OLD-*` IDs bridged via crosswalk; NO commissioning column); (2) `acpu_commissioning_log_2021_2026.csv` (~15,500 commissioned rows; `bay_id`, `spell_id`, `zone`, `commissioning_date`, `firmware_rev`, `crew_code`; 1-to-1 link after bridging crosswalk); (3) `watch_fleet_2026_12.csv` (2,530 rows; Dec 2026 active condition-watch bays slated for 1 Jan 2027 Day-1 ACPU); (4) `bay_id_migration_crosswalk_2024.csv` (legacy-to-current `bay_id` mapping from 2024 EMS migration); (5) `corridor_outage_panel_2021_2026.csv` (5,892 clean corridor-years + realistic re-sync duplicates; `corridor_id`, `zone`, `year`, `outage_events`, `forced_outage_mwh`, `annual_net_load_shift_pct`; NO flow-regime label); (6) `corridor_asset_register.csv` (982 rows; `corridor_id`, `zone`, `sending_bus_id`, `receiving_bus_id`, `voltage_kv`, `length_km`, `thermal_rating_mw`, `conductor_age_yr`; NO import/export regime label); (7) `substation_bus_flows_2021_2026.csv` (~23,568 quarterly or 5,892 annual bus-level SCADA metering rows; `sending_bus_id`, `corridor_id`, `zone`, `year`, `quarter`, `mean_bus_load_mw`, `mean_bus_gen_mw`); (8) `grid_transfer_plan_2027.xlsx` (982 corridors: `corridor_id`, `zone`, `planned_net_load_shift_2027_pct`, `transfer_project_code`); (9) `ffr_contract_register_2021_2026.csv` (10,800 rows; `facility_id`, `zone`, `sector`, `contracted_mw`, `enrollment_month`, `contract_end_month`; NO exit/termination date or broken flag); (10) `ffr_monthly_telemetry_2021_2026.csv` (~215,000 active facility-month rows, largest CSV; `facility_id`, `zone`, `month`, `available_mw`, `availability_ratio`, `test_pass_flag`; plus ~6,000 duplicate/cancelled test exports); (11) `active_ffr_roster_2026_12.csv` (2,242 rows: Dec 2026 active facilities with `contract_end_month >= 2027-01`); (12) `peak_contingency_hours_2027.csv` (72 zone-month rows or 12 monthly rows summing to `4.00 h/yr`); (13) `rs_2027_reliability_standard.pdf` (governing business standard defining the three reliability streams, `Net EUE = E1 + E2 - E3`, 40 ppm statutory ceiling table `L_z` on filed 2027 TWh demand, 4-hour N-1 standby blocks `B_z`, the Day-1 ACPU operating clause stating bays run legacy protection until commissioning date, and expected-value evaluation (strictly WHAT, never HOW); unlabelled distractors: (14) `crew_overtime_expenses_2026.xlsx`, (15) `transformer_oil_vendor_invoices_2026.csv`, (16) `scada_comms_uptime_2026.csv`. Every PDF must be rendered from LibreOffice Writer/Calc (`audit_containers.py` PASS); zero data dictionaries, readmes, or manifests.
+Never filed: the words immortal, immortal-time, time-varying, competing-risk, static T-learner, Simpson, cancellation, bidirectional, opposing-sign, survivor, attrition, breakage, dropout, hazard, or length-biased in any shipped file; any `ever_commissioned` summary table or `commissioning_date` column inside `substation_watch_spells_2021_2026.csv`; any `flow_regime`, `import_export_class`, or `r_base` column inside `corridor_asset_register.csv` or `corridor_outage_panel_2021_2026.csv`; any `exit_month`, `status_broken`, or `2027_attrition_rate` column inside `ffr_contract_register_2021_2026.csv`; any pre-computed zone EUE balance, 2027 actuals, or file ranking/certifying zones; any sentence warning that early trips happen before commissioning, that opposite corridor regimes cancel, or that active FFR facilities keep dropping out.
+Goldens: (1) `red_austral_2027_standby_reserve.csv` (one row per zone: `zone`, `substation_bay_outage_mwh`, `corridor_outage_mwh`, `ffr_firming_relief_mwh`, `net_eue_mwh`, `statutory_ceiling_mwh`, `certification_status`, `mandatory_standby_reserve_mwh`); (2) `red_austral_2027_reliability_conformation.xlsx` (first sheet `Standby_Reserve_Schedule` opening on the 6-zone call and `1,390 MWh` total; one sheet per independent step showing fitted parameters, diagnostics, and 2027 projections from `figures.json`; `Falsification_Checks` sheet with all three historical checks; `Variant_Battery` sheet with all 16 aligned variants + 3,375-combo Cartesian summary; `Alternative_Routes` sheet pricing every wrong route); (3) `red_austral_2027_committee_briefing.pptx` (clean 6-slide committee deck opening on the `1,390 MWh` standby call, one visual/table slide per independent step, falsification evidence slide, and risk/sensitivity slide; all numbers pulled from `figures.json`).
+Free: every noun beyond the four named personas, Red Austral, RS-2027, and the six Chilean zones; document typography and visual layout; Layer-1 mess volume and distractor contents; substation, corridor, bus, and facility ID prefixes; workbook tab formatting and chart styling.
 
 ## Independent steps
 
 | Step | Kind | Stumps | Own result | Share |
 |---|---|---|---|---|
-| Independent step 1: the energy drawn in 2027 at supplies with no contract in force, once the disconnection round stops | hard | S1 | six figures: 2027 no-contract energy by district, GWh (6.809, 12.311, 14.972, 6.670, 11.779, 13.546) | 25 |
-| Independent step 2: the bypass energy left in 2027 on the December 2026 watch list, through the 2027 inspection plan | hard | S2 | six figures: 2027 watch-list bypass energy by district, GWh (4.909, 8.779, 6.440, 5.914, 4.179, 10.866) | 25 |
-| Independent step 3: the energy street lanterns burn outside the lighting-up table in 2027 | hard | S3 | six figures: 2027 day-burn excess by district, GWh (3.569, 7.474, 7.127, 2.973, 4.072, 8.169) | 25 |
+| Independent step 1: 2027 forced-outage MWh for condition-watch HV substation bays under Day-1 automated protection | hard | S1 | six figures, MWh by zone: Atacama 244.83, Biobio 1,107.55, Coquimbo 227.99, Los Lagos 856.42, Maule 279.61, Valparaiso 1,205.34 | 25 |
+| Independent step 2: 2027 transmission corridor forced-outage MWh under the 2027 load-transfer plan | hard | S2 | six figures, MWh by zone: Atacama 621.05, Biobio 1,100.38, Coquimbo 551.60, Los Lagos 1,347.26, Maule 579.91, Valparaiso 1,254.71 | 25 |
+| Independent step 3: 2027 deliverable industrial FFR firming relief MWh from the December 2026 active roster | hard | S3 | six figures, MWh by zone: Atacama 540.76, Biobio 601.95, Coquimbo 566.34, Los Lagos 528.79, Maule 499.98, Valparaiso 544.99 | 25 |
 
-Pair test: from core.py's row "steps independent (the pair test in arithmetic)": no figure moves with another step's stump (each step's six figures come from its own files; with S2 and S3 lost every step 1 figure is unmoved, and so round). Each step left out alone files a wrong call: S1 lost 2, 5, 4, 2, 3, 6; S2 lost 6, 12, 10, 8, 7, 16; S3 lost 3, 7, 7, 3, 4, 8; in pairs and all together the call is wrong on every key (seven distinct wrong calls across the lattice). A run can get any one right and the others wrong: the three sets of files share no key and no estimator.
-Combine: district estimate = step 1 + step 2 + step 3 (GWh); lots = the largest whole number of 4.38 GWh lots at or under it. The district total needs all three steps right and is not graded; the lots are the recommendation (15, the call only).
-Points shape: shares R1 25.0, R2 25.0, R3 25.0 (total 75.0); six criteria a step, largest item 4.2 (under 20); one hard step lost 60; two lost 35; the reflex route 10; recommendation 15; instruction following and small asks 10.
+Pair test: from `core.py`'s row "steps independent (the pair test in arithmetic)": zero graded figures move when any other step's stump is lost, because the three steps draw from completely disjoint asset populations, entity keys (`bay_id`, `corridor_id`, `facility_id`), files, and estimators. Each step lost alone flips the certification call to a distinct wrong standby reserve schedule: S1 lost alone files `(1, 0, 1, 0, 1, 0)` (`860 MWh`: Atacama 260, Coquimbo 310, Maule 290); S2 lost alone files `(0, 0, 1, 0, 1, 0)` (`600 MWh`: Coquimbo 310, Maule 290); S3 lost alone files `(0, 0, 0, 0, 0, 0)` (`0 MWh`). Every pair of hard steps lost and all three lost land on wrong calls earning 35 and 10 respectively.
+Combine: `Net_EUE(z) = E1(z) + E2(z) - E3(z)` (MWh); if `Net_EUE(z) >= L_z` (`500, 1,460, 460, 1,380, 580, 1,580 MWh`), the zone breaches RS-2027 and contracts its filed N-1 standby block `B_z` (`260, 480, 310, 370, 290, 540 MWh`), else `0 MWh`. Golden `Net_EUE`: `Atacama 325.1` (`0 MWh`), `Biobio 1,606.0` (`480 MWh`), `Coquimbo 213.2` (`0 MWh`), `Los Lagos 1,674.9` (`370 MWh`), `Maule 359.5` (`0 MWh`), `Valparaiso 1,915.1` (`540 MWh`); total `1,390 MWh`. `Net_EUE(z)` is a Combine quantity and is not graded; only the discrete certification/standby reserve call is graded as the Final Recommendation (15 points).
+Points shape: shares R1 25.0, R2 25.0, R3 25.0 (total 75.0); six criteria per step, largest item 4.2 (under 20); Final Recommendation 15.0; instruction following and small asks 10.0; one hard step lost 60; any two hard steps lost 35; any one fixed alone on reflex 35; reflex, rigorous, cutoff, generous, and hedge routes 10 each.
 
 ## Alternative paths
 
-Valid routes: (1) step 1 with a parametric sign-up curve (a prompt exponential part and a slow Weibull part by maximum likelihood on the censored days) instead of the product-limit curve; (2) step 1 with the curve by class and district, or by class within two groups of districts, and a Weibull tail; these and the other step 1 rebuilds file 6.701 to 6.916 (Karlovac), 12.111 to 12.375 (Pula), 14.775 to 15.074 (Rijeka), 6.560 to 6.692 (Sisak), 11.618 to 11.925 (Varazdin) and 13.309 to 13.633 (Zadar), inside the bands in the figure table; (3) step 2 with hit rates by score tenth and visit history in place of the fitted curve, or (4) a probit link, a quadratic score, district effects, a 2025 to 2026 window or a history-by-score interaction: 4.845 to 5.335, 8.267 to 9.022, 6.241 to 6.531, 5.793 to 6.096, 4.054 to 4.229 and 10.855 to 11.272, inside the bands; (5) step 3 fitted district by district, or with a free shape for the onset, or on 2023 to 2026 only: 3.586 to 3.662, 7.440 to 7.499, 7.087 to 7.164, 2.951 to 2.984, 4.024 to 4.126 and 8.102 to 8.196, inside the bands; (6) step 3's replay on another seed (seeds 1 to 3 are in the same range). The method is forced only where a form fails a printed test: a lognormal lamp life is refused on a log-likelihood 17,518.6 below the Weibull's and would file 3.206 to 8.906.
-Wrong approaches: (1) last year's recorded level carried flat on each line (no-contract kWh of spells ended in 2026, the district's ledger hit rate on its list, the 2026 day-burn finds at half their interval): 3.692 to 8.640, 14.997 to 49.902 and 3.748 to 11.402 GWh, 6, 12, 9, 8, 6 and 15 lots; ruled out by the field services plan (no round in 2027, 26 to 33 per cent of spells ended by it), by the return visits (0.0396 found against the district rates' 0.0881) and by the fault visits (the cell-failed share falls with interval length where a visit-blind reading has it rise). (2) The most rigorous standard design on each line (time to any exit; score and district with the plan replayed; current status on all visits): 3.648 to 8.831, 10.937 to 19.527 and 4.532 to 12.261 GWh, 4, 7, 7, 4, 5 and 9 lots; ruled out by the same three checks (6,474.6 sign-ups implied against 2,784 seen; 0.1085 against 0.0396; -0.1551 against 0.0510).
+Valid routes: (1) Step 1 fitted with complementary log-log (`cloglog`) hazards, 4-bin or 6-bin piecewise baselines, cubic polynomial baseline, complete 2021-2025 cohorts only, 2022-2026 or 2023-2026 windows, calendar-year FE, covariate-by-ACPU interactions, or per-zone / ACPU-adjusted / linear severity models: all 14 Step 1 variants stay inside `212.24-300.63` (Atacama), `1,068.82-1,141.88` (Biobio), `204.68-270.01` (Coquimbo), `812.66-882.97` (Los Lagos), `238.76-332.86` (Maule), and `1,163.52-1,242.71` (Valparaiso) MWh; (2) Step 2 fitted with length-weighted log-WLS, Huber robust regression, Ridge, Gamma log-link GLM, Poisson log-link GLM, quadratic utilization change `u^2 - r^2`, absolute utilization change `|u| - |r|`, directional regime-sign interaction, zone-specific `r*delta` slopes, dropping `delta^2`, adding year FE, or 2022-2026 / 2023-2026 windows: all 14 Step 2 variants stay inside `601.80-640.30`, `1,060.04-1,134.49`, `532.10-568.96`, `1,232.96-1,398.43`, `560.96-599.04`, and `1,154.36-1,293.61` MWh; (3) Step 3 fitted with logit hazards, piecewise 5-bin tenure hazards, quadratic log-tenure hazards, nonparametric 3-month-bin Kaplan-Meier hazards by zone and sector, per-zone tenure exponents, MW-weighted survival likelihood, OLS / zone-FE / flat-season availability models, year FE, or 2022-2026 / 2023-2026 windows: all 14 Step 3 variants stay inside `524.00-557.52`, `583.29-620.61`, `548.78-583.90`, `512.40-545.18`, `484.49-515.48`, and `528.10-561.89` MWh. Across all 3,375 Cartesian combinations (15 x 15 x 15), 0 combinations flip the certification call (`1,390 MWh`: Biobio 480, Los Lagos 370, Valparaiso 540).
+Wrong approaches: (1) Strongest standard route (`L123` static 5-covariate `ever_commissioned` T-learner + `L127` zone-and-year-FE quadratic `delta_load` corridor panel without signed bus flows + `L124/L125` live-roster WLS availability with contractual maturities and zero ongoing 2027 attrition): files `523.02-606.23`, `776.41-886.59`, and `628.24-1,083.78 MWh`, completely inverting the call to `860 MWh` across Atacama (260), Coquimbo (310), and Maule (290) (0/18 figures in band, 10 on rubric); ruled out by RS-2027's operational clause that bays run legacy protection until commissioning plus the months 1-4 forced-trip gap check (`0.1192` implied vs `0.1986` observed), the 2025-2026 out-of-time corridor shift-gap check (`-0.0097` vs `+0.7898` observed), and the Dec 2025 active roster 2026 retention check (`1.0000` implied vs `0.5250` observed). (2) Direct/raw historical carries (`662.62-771.54` / `312.32-479.59`, `753.77-844.11`, and `665.49-1,084.82 MWh`): files the same inverted call (`860 MWh`, 0/18 figures in band) and is refuted by the same three checks.
 
 ## Results chain
 
 | ID | Result (checkable) | Area | Pinned by | Band | Hurried analyst | Depends on | Graded as |
 |---|---|---|---|---|---|---|---|
-| R1 | No-contract spells open on 1 January 2027 by district (1,250, 2,460, 2,441, 1,319, 1,948, 2,884) after the re-keyed ids are bridged and re-exports dropped | assembly | the spell register and the 2024 crosswalk | exact | narrow look: counts the register as exported, re-keyed supplies twice and same-day reopenings as spells | - | not graded (supports Independent step 1) |
-| R2 | 2027 no-contract energy by district, GWh: 6.809, 12.311, 14.972, 6.670, 11.779, 13.546 | forecasting | LC-27's definition of the line, the plan's zero round in 2027, the 2026 closures as the 2027 basis | the figure table's bands (3 per cent floor) | method shortcut and dismissed own evidence (L121, L98, N28): reads the plan, then carries the recorded 2026 level or fits time to any exit, 3.648 to 8.831 | R1 | Independent step 1 result |
-| R3 | Visit history of every listed supply and the month the 2027 plan reaches it (never visited 38, 63, 0, 67, 0 and 73 per cent of the list; 6,720, 7,200, 13,800, 5,040, 9,000 and 6,240 visits in 2027) | reconciliation | the ledger's own earlier rows, the plan's visits per month and the 24-month rest | exact | unfinished chain: joins score to outcome and never rebuilds which supplies were visited before or when the plan returns | - | not graded (supports Independent step 2) |
-| R4 | 2027 bypass energy on the December 2026 watch list by district, GWh: 4.909, 8.779, 6.440, 5.914, 4.179, 10.866 | modeling | the Order's assessed quantities, LC-27's list population and mid-month convention, the plan's queue | the figure table's bands (3 per cent floor, wider above where district effects are noisy) | method shortcut (L13, L81): the ledger's hit rate or a score-only curve on the whole list, 8.091 to 49.902 | R3 | Independent step 2 result |
-| R5 | 2027 day-burn excess by district, GWh: 3.569, 7.474, 7.127, 2.973, 4.072, 8.169 | measurement | LC-27's definition of excess burn, the lighting-up table, circuit watts, the rota and the conversion plan | the figure table's bands (3 per cent floor) | method shortcut (L97, L39, N13): the 2026 finds at half their interval, or the cell read as current status at visits whose timing is taken as arbitrary, 3.748 to 12.261 | - | Independent step 3 result |
-| R6 | Lots by district: Karlovac 3, Pula 6, Rijeka 6, Sisak 3, Varazdin 4, Zadar 7 | synthesis | the prompt's lot rule (4.38 GWh, the most whole lots at or under the estimate) and LC-27's sum of three lines | exact | method shortcut carried into the call (L121, L13, L97): lots on totals that carry a recorded level or a standard fit, 2 to 16 a district | R2, R4, R5 | Final Recommendation (the call) |
+| R1 | Active Dec 2026 HV condition-watch fleet reconciled across 2024 bay ID migration (2,530 bays: 390, 450, 390, 440, 400, 460) and 36,000 deduplicated 2021-2026 spells linked 1-to-1 to ACPU commissioning dates | assembly | `watch_fleet_2026_12.csv`, `bay_id_migration_crosswalk_2024.csv`, `acpu_commissioning_log_2021_2026.csv` | exact | narrow look: leaves pre-2024 legacy bay IDs unlinked or retains re-export duplicates | - | not graded (supports Independent step 1) |
+| R2 | 2027 HV substation bay forced-outage MWh under Day-1 ACPU by zone: Atacama 244.83, Biobio 1,107.55, Coquimbo 227.99, Los Lagos 856.42, Maule 279.61, Valparaiso 1,205.34 | causal-reasoning | RS-2027 Section 3 (Day-1 ACPU counterfactual on Dec 2026 watch fleet over 12-month cycle) | 212.24-300.63, 1,068.82-1,141.88, 204.68-270.01, 812.66-882.97, 238.76-332.86, 1,163.52-1,242.71 | method shortcut (L123): fits static 5-covariate ever-commissioned T-learner ignoring pre-commissioning immortal time, filing 523.02, 584.10, 493.10, 404.53, 572.64, 606.23 | R1 | Independent step 1 result |
+| R3 | 982 HV transmission corridors conformed to sending/receiving bus load and generation telemetry (`r_c = (load - gen)/rating`, exact 50/50 import/export split per zone) and 2027 corridor transfer shifts | reconciliation | `corridor_asset_register.csv`, `substation_bus_flows_2021_2026.csv`, `grid_transfer_plan_2027.xlsx` | exact | unfinished chain: summarizes zone outage averages and pooled load shifts without computing signed corridor bus utilization | - | not graded (supports Independent step 2) |
+| R4 | 2027 transmission corridor forced-outage MWh under 2027 transfer plan by zone: Atacama 621.05, Biobio 1,100.38, Coquimbo 551.60, Los Lagos 1,347.26, Maule 579.91, Valparaiso 1,254.71 | modeling | RS-2027 Section 4 (2027 corridor transfer schedule across all 982 corridors) | 601.80-640.30, 1,060.04-1,134.49, 532.10-568.96, 1,232.96-1,398.43, 560.96-599.04, 1,154.36-1,293.61 | self-confirming check (L127): sees flat historical zone means (within 2.8%) and zero pooled delta_load slope (t = -1.11) and omits corridor flow-regime interaction, filing 776.41, 878.14, 836.08, 886.59, 853.53, 836.68 | R3 | Independent step 2 result |
+| R5 | 2027 deliverable industrial FFR firming relief MWh by zone: Atacama 540.76, Biobio 601.95, Coquimbo 566.34, Los Lagos 528.79, Maule 499.98, Valparaiso 544.99 | missingness-measurement | RS-2027 Section 5 (Dec 2026 active FFR roster across filed 2027 N-1 contingency hours, 4.00 h/yr) | 524.00-557.52, 583.29-620.61, 548.78-583.90, 512.40-545.18, 484.49-515.48, 528.10-561.89 | dismissed own evidence (L124, L125): counts departed facilities in enrollment register, excludes them, and projects live Dec 2026 roster with contractual maturities and zero ongoing 2027 attrition, filing 676.99, 1,083.78, 691.48, 919.87, 628.24, 1,019.17 | - | Independent step 3 result |
+| R6 | Mandatory 2027 N-1 standby reserve certification call: contract 1,390 MWh across Biobio (480 MWh), Los Lagos (370 MWh), and Valparaiso (540 MWh); Atacama, Coquimbo, and Maule pass certification (0 MWh) | synthesis | RS-2027 Section 2 (`Net EUE = E1 + E2 - E3 >= L_z` triggers `B_z`) | exact | method shortcut carried into call (L123, L127, L124): contracts 860 MWh across Atacama, Coquimbo, and Maule (inverted) or 0 MWh (zero attrition alone) | R2, R4, R5 | Final Recommendation (the call) |
 
-Carry-forward: core.py numbers the steps R1 to R3 and this table numbers results, so the result lines of the core's steps R1, R2 and R3 are this table's R2, R4 and R5. The six step 1 figures belong to Independent step 1 and move with S1 only; the six step 2 figures to Independent step 2 and S2 only; the six step 3 figures to Independent step 3 and S3 only (core.py's pair-test row). R1 and R3 are exact supports and carry no points of their own; R6 is the recommendation and the district total behind it is a Combine figure, not graded.
+Carry-forward: `core.py` labels the three independent steps R1, R2, and R3, corresponding to this table's graded results R2, R4, and R5. The six `E1_*` figures belong solely to Independent step 1 and move with S1 only; the six `E2_*` figures belong solely to Independent step 2 and move with S2 only; the six `E3_*` figures belong solely to Independent step 3 and move with S3 only. R1 and R3 are exact assembly supports carrying zero rubric points; `Net_EUE(z)` is a Combine intermediate and is never graded; R6 is the Final Recommendation (15 points, the call only).
 
 ## Hidden factor record
 
-No hidden factor: nothing is planted or constructed for the deciding districts. The three routines (the round, the score queue, the fault-and-round cycle) run in every district at district dials, the 2027 changes are filed in plans every run reads, and each wrong route is wrong in all six districts (0 of 18 figures landed).
+No hidden factor: nothing is planted, seeded selectively in deciding zones, or held back in a special subgroup. Staggered ACPU commissioning (months 3 to 9), bidirectional 50/50 importing/exporting transmission corridors, and ongoing industrial FFR contract attrition operate across all six Chilean zones throughout 2021-2026, and every wrong route fails across all six zones (0 of 6 in band on 28 of 29 wrong routes).
 
 ## Effort test
 
 | Result | Quick pass | Careful but hurried | Thorough |
 |---|---|---|---|
-| R1 open spells on 1 January 2027 | Missed | Right | Right |
-| R2 no-contract energy by district | Missed | Missed | Right |
-| R3 visit history and the 2027 queue | Missed | Right | Right |
-| R4 watch-list bypass energy by district | Missed | Missed | Right |
-| R5 day-burn excess by district | Missed | Missed | Right |
-| R6 lots by district | Missed | Missed | Right |
+| R1 reconciled condition-watch fleet and commissioning links | Missed | Right | Right |
+| R2 2027 HV substation bay forced-outage MWh by zone | Missed | Missed | Right |
+| R3 conformed corridor bus-flow regimes and 2027 shifts | Missed | Right | Right |
+| R4 2027 transmission corridor forced-outage MWh by zone | Missed | Missed | Right |
+| R5 2027 deliverable industrial FFR firming relief MWh by zone | Missed | Missed | Right |
+| R6 2027 mandatory standby reserve certification call | Missed | Missed | Right |
 | Roughly | 0 of 6 | 2 of 6 | 6 of 6 |
 
 Measured by: .claude/skills/stumping/effort.py on generator/effort.json
-Largest single hint: "the disconnection round's spells are censored sign-up times and the open stock runs off through 2027"; rescues 1 of 6 results (R2), and only after four more steps
-Pair estimate: 10 on the v6 rubric for the careful but hurried pass (all three steps and the call lost on every route core.py runs); 35 if it solves any one step
+Largest single hint: "substation bays stay unprotected until staggered commissioning, so static ever-commissioned models suffer immortal-time bias from early self-clearances and early forced trips"; rescues 1 of 6 results (R2), and only after four dependent estimation steps
+Pair estimate: 10 on the v6 rubric for the careful but hurried pass (0 of 18 graded figures and inverted call across reflex, rigorous, cutoff, generous, and hedge routes); 35 if a run solves any one hard step unprompted
 
 ## Data provenance
 
-Source: generated by `generator/core.py` (seed 22601), a simulation of the three routines; no public data.
-Behaves like the real thing: spells end by sign-up or by the monthly round in proportions that follow each district's round; inspection yield falls as each desk works down its queue and return visits to cleared supplies find little; fault visits cluster after short intervals on lanterns whose cell had failed.
-Genuine patterns: seasonal closures and seasonal use at vacant supplies; a hit rate that declines with rank and differs by desk coverage; lamp failures on a burn-hour clock with a three-year round; district differences in photocell failure; conversion by route.
-Problems by process: re-keyed supply ids from the 2024 billing migration, re-export and handheld re-sync duplicates, mixed date formats between exports, cancelled and test work orders, same-day administrative reopenings.
-Breadth: 16 files in 3 categories (CSV, workbook, PDF), five large CSVs (about 296,000, 105,000, 121,700, 520,000 and 1.04 million rows), three unlabelled distractors.
+Source: generated deterministically by `generator/core.py` (seed 22701) simulating Red Austral de Transmision S.A.'s three operational reliability systems; no public dataset.
+Behaves like the real thing: HV substation watch spells exhibit early thermal/DGA stabilization in mild coastal/solar zones vs early infant-mortality forced trips in heavy wet-wind/industrial zones, with outage-window clearance delaying online protection commissioning to months 3-9; transmission corridors show thermal outage escalation proportional to directional net power-flow loading `r_c * delta_load` across importing and exporting lines; industrial FFR participants exhibit Weibull-decreasing tenure attrition and seasonal winter/summer availability dips.
+Genuine patterns: (1) smooth early-to-late phase transition in bay forced-trip and self-clearance hazards with covariate dependence on age, loading, dissolved-gas index, and voltage class; (2) physical bidirectional thermal loading response across 982 corridors where balanced 50/50 import/export mixes mask steep conditional slopes until bus load and generation are conformed; (3) sector- and zone-differentiated industrial FFR contract retention declining with tenure alongside seasonal Chilean June-August winter peak availability dips and staggered 36/48/60-month contractual maturities.
+Problems by process: 2024 EMS substation bay ID migration requiring a crosswalk, SCADA re-export duplicates, mixed ISO/DMY date formatting across regional desks, cancelled test work orders, and unlabelled finance/communications exports.
+Breadth: 16 input files across 3 categories (CSV, XLSX, PDF), including three large messy CSVs (`ffr_monthly_telemetry_2021_2026.csv` ~221,000 rows, `substation_watch_spells_2021_2026.csv` ~38,400 rows, `substation_bus_flows_2021_2026.csv` ~23,568 rows) and three unlabelled distractors.
 
 ## Template check
 
-Chain signature: assembly-reconciliation, missingness-measurement, modeling, forecasting, modeling, uncertainty, synthesis
-Question form: how-many
-Nearest build: task4 by the chain test (the same answer shape and weight) and task6's architecture 8 by the guard's driver list (cosine 0.05, three per-unit rates); it differs from both in every record routine, in its three deciding lessons taken together and in what is counted. The count-to-standard form is also on task5's card and in the lineage of task4, task6, task8 and task31, and one task6 lineage entry shares one lesson (a target subset selected by score) inside a different set. `skeleton.py check task22` PASS, and `guard.py check task22` WARN only with no BLOCK.
+Chain signature: assembly-reconciliation, causal-reasoning, modeling, missingness-measurement, forecasting, validation, synthesis
+Question form: how-much
+Nearest build: `ag_task1 (v2)` triggers a soft `template.chain_near` WARN on `guard.py` because both use `defined-metric` and `attribution`, while differing completely in domain (`energy-systems-utilities` vs `quantitative-finance`), objective (`etl` vs `opportunity-sizing-decision`), decision form (`certify_figure_against_line` vs `dial_or_cap_setting`), lessons, and physics; `ag_task12 (v5)` is nearest on driver cosine (`0.05`) and shares two open lessons (`immortal_time_exposure`, `survivor_selected_sample`) in a completely different domain (`banking-credit-financial-risk`), objective (`opportunity-sizing-decision`), decision form (`ranked_list_under_cap` vs `certify_figure_against_line`), and third step (`old_basis_restated_to_target` vs virgin `customer_specific_response`), giving `skeleton.py` severity `none` against every build on file and every client example. Against `task22`'s own dead architectures (`v1..v6`), the world, geography, decision form (`certify_figure_against_line`), answer shape (`defined-metric`), question form (`how-much`), deliverables (`csv+pptx+xlsx`), and all three lessons are completely new.
 
 ## Stump screen
 
 | Candidate trap | The assumption a run waves through (precedent) | The second record that refutes it | Tests failed | Kept |
 |---|---|---|---|---|
-| S1 the withdrawn round's spells and the stock running off | the recorded level or an any-exit duration carries forward; a discontinued exit's rows can be dropped (L121, N28, L98) | the field services plan (no round in 2027) against the register's end reasons | none | kept |
-| S2 the score queue's worked-over pool and the plan's removals | the ledger's rate or a score curve applies to every listed supply (L13, L81) | the supply's own earlier rows (return visits) and the plan's queue rule | none | kept |
-| S3 state-triggered fault visits and burn-hour lamp life | visit timing is arbitrary; the last seen rate is the state (L97, L39, N13) | fault against round visits on the rota | none | kept |
-| flag calibration by reverse conditioning on the watch list | flagged share times a published precision | a labelled audit sample | a catch once named; the sample scores the answer | not kept |
-| walk-down sampling of unregistered connections | the walked streets stand for the district | the walk order log | a filter once named, or not identified | not kept |
-| meter under-registration at light load | lab error at full load applies to all energy | load profiles | an interpolation fork; reflex R117 | not kept |
-| stopped meters and detection delay | detected delays stand for all | read cycle calendar | reflex R124 with everything shipped | not kept |
-| relapse after regularisation as a duration | the cleared stay clean | return visits | the same pattern as S3 seen from another side | not kept |
+| S1 staggered substation ACPU commissioning immortal-time conditioning | static 5-covariate `ever_commissioned` T-learner adjusts for confounding (L123, L115) | `acpu_commissioning_log_2021_2026.csv` commissioning months against early months 1-4 forced-trip & self-clearance timing | none | kept |
+| S2 bidirectional corridor flow-regime cancellation under 2027 load transfers | flat historical zone averages (within 2.8%) and zero pooled/per-zone `delta_load` slope mean load shifts do not move outages (L127, L75) | `substation_bus_flows_2021_2026.csv` (`bus_load - bus_gen`) conformed to `corridor_asset_register.csv` ratings + 2025-2026 out-of-time high-shift gap | none | kept |
+| S3 survivor-selected Dec 2026 active FFR roster ongoing attrition | excluding departed sites and projecting live Dec 2026 active roster with contractual roll-offs and zero 2027 exits is conservative when no exit table is filed (L124, L125) | `ffr_contract_register_2021_2026.csv` reconciled against `ffr_monthly_telemetry_2021_2026.csv` (Dec 2025 active roster 2026 retention check) | none | kept |
+| External SCADA coverage register proxy vs internal confirmed outage capture | SCADA installed share (84%) equals automated OMS capture rate (L128) | field patrol confirmation sample netted for shifted-day chance matches | test 14/18 risk: algebraic ratio once named unless coupled to a second deep layer | not kept |
+| BESS capacity fade in cumulative discharge cycles vs calendar years | calendar-age degradation fits 2019-2023 cleanly | dispatch cycle log | test 23: single-table covariate feature selection cracked by frontier solver (R118) | not kept |
+| EMS maintenance-freeze calendar in dual-channel outage capture-recapture | calendar dismissed as non-parameter context (L120) | EMS maintenance schedule | anti-repeat: already used in approved `ag_task5 v5` and live `task38 v1` | not kept |
+| Discontinued competing outage exit row deletion | independent right-censoring on expiring exit | operational plan | test 23: independent competing-exit censoring cracked on sight (`R139`, `R141`) | not kept |
 
 ## Stump factorial
 
-Reflex route: last year's recorded level on each line (the spells ended in 2026, the ledger's hit rate on the list, the 2026 finds at half their interval), 6, 12, 9, 8, 6 and 15 lots, 10 on the v6 rubric.
+Reflex route: the strongest careful standard route on all three streams (static 5-covariate `ever_commissioned` T-learner on Step 1, pooled zone-and-year-FE quadratic `delta_load` panel without signed bus flow on Step 2, live Dec 2026 roster WLS availability with contractual maturities and zero ongoing 2027 attrition on Step 3), filing Net EUE `622.5, 378.5, 637.7, 371.2, 797.9, 423.7 MWh` and contracting `860 MWh` across Atacama, Coquimbo, and Maule (exact inversion of golden `1,390 MWh` across Biobio, Los Lagos, Valparaiso; 10 on the v6 rubric).
 
 | Judgment | Kind | Hurried choice | Evidence | Dropped alone from the golden | Fixed alone on the reflex route | One routine step once told |
 |---|---|---|---|---|---|---|
-| S1 how long a no-contract spell runs with no round, and what stock 2027 inherits | stump: estimator and forward regime | the recorded 2026 level, or time to any exit | the plan's zero round; the sign-up check (L98, N28) | 2, 5, 4, 2, 3, 6 lots (60) | still wrong (35) | no: the censored mean times closures files 14.256 to 35.112 and keeps 0 of 6 |
-| S2 what share of listed supplies is bypassed, and for how much of 2027 | stump: conditioning and forward plan | the ledger's hit rate, or a score-only curve | return visits; the plan's queue (L81, L13) | 6, 12, 10, 8, 7, 16 lots (60) | still wrong (35) | no: visit-history rates without score or plan file 8.378 to 25.637 and keep 0 of 6 |
-| S3 how many lantern-days burn round the clock in 2027 | stump: joint likelihood and replay | finds at half the interval, or current status on all visits | fault against round visits (L97, L39, N13) | 3, 7, 7, 3, 4, 8 lots (60) | still wrong (35) | no: rounds only files 2.072 to 6.219 and keeps 0 of 6 |
+| S1 time-varying competing-risks hazard for Day-1 ACPU protection | stump: immortal-time conditioning | static 5-covariate `ever_commissioned` T-learner | L123, L115 | `(1, 0, 1, 0, 1, 0)` = 860 MWh (flips all 6 zones; 60 on rubric) | `(0, 0, 0, 0, 0, 0)` = 0 MWh (still wrong; 35 on rubric) | no: post-comm constant rate x 12 files 489.9-1,019.6 MWh (0/6, wrong call); landmark at m4 files 350.6-1,028.2 MWh (0/6) |
+| S2 directional corridor flow-regime x 2027 transfer interaction | stump: opposing-sign regime cancellation | pooled / per-zone FE regression on `delta_load` without bus flow `r_c` | L127, L75 | `(0, 0, 1, 0, 1, 0)` = 600 MWh (flips 5 zones; 60 on rubric) | `(1, 0, 1, 0, 1, 0)` = 860 MWh (still wrong; 35 on rubric) | no: voltage-class proxy interaction files 781.1-879.2 MWh (0/6, wrong call) |
+| S3 ongoing zone-by-sector tenure-dependent FFR contract attrition | stump: survivor-selected roster attrition | live Dec 2026 roster WLS with contractual maturities and zero 2027 exits | L124, L125 | `(0, 0, 0, 0, 0, 0)` = 0 MWh (flips all 3 breach zones; 60 on rubric) | `(1, 0, 1, 0, 1, 0)` = 860 MWh (still wrong; 35 on rubric) | no: pooled national constant attrition hazard files 398.5-680.9 MWh (0/6 in band) |
 
 ## Open members
 
-Direct route: the recorded level on each line files 28.40 (Karlovac), 52.75 (Pula), 40.18 (Rijeka), 36.84 (Sisak), 26.38 (Varazdin) and 69.94 (Zadar) GWh, so 6, 12, 9, 8, 6 and 15 lots: wrong in every district.
+Direct route: raw historical averages on all three streams (raw commissioned bay MWh x fleet, historical 2021-2026 zone annual corridor MWh, active Dec 2026 FFR MW x zone availability x 4.00 h/yr) file Net EUE `711.7, 226.1, 720.6, 211.7, 912.4, 251.3 MWh`, certifying `(1, 0, 1, 0, 1, 0)` = `860 MWh` (wrong on all six zones).
 
 | Member | Golden margin | Family spread | Reflex route | Direct route | Opened by |
 |---|---|---|---|---|---|
-| Karlovac | 2.147 GWh to its nearest line | 0.627 | 6 lots | 6 lots | S1, S2 |
-| Pula | 2.096 | 0.746 | 12 lots | 12 lots | S1, S2, S3 |
-| Rijeka | 2.121 | 0.435 | 9 lots | 9 lots | S3 (filed), S1, S2 |
-| Sisak | 1.963 | 0.253 | 8 lots | 8 lots | S2 (filed), S1 |
-| Varazdin | 1.870 | 0.333 | 6 lots | 6 lots | S1 (filed), S2 |
-| Zadar | 1.921 | 0.520 | 15 lots | 15 lots | S1, S2, S3 |
+| Atacama | -174.9 MWh below 500 ceiling (3.09x spread) | 56.6 | 622.5 (Breach, wrong) | 711.7 (Breach, wrong) | S1 (filed) |
+| Biobio | +146.0 MWh above 1,460 ceiling (2.18x spread) | 66.8 | 378.5 (Pass, wrong) | 226.1 (Pass, wrong) | S3 (filed), S1, S2 |
+| Coquimbo | -246.8 MWh below 460 ceiling (5.63x spread) | 43.8 | 637.7 (Breach, wrong) | 720.6 (Breach, wrong) | S2 (filed), S1 |
+| Los Lagos | +294.9 MWh above 1,380 ceiling (2.32x spread) | 126.9 | 371.2 (Pass, wrong) | 211.7 (Pass, wrong) | S1, S2, S3 |
+| Maule | -220.5 MWh below 580 ceiling (3.95x spread) | 55.8 | 797.9 (Breach, wrong) | 912.4 (Breach, wrong) | S1, S2 |
+| Valparaiso | +335.1 MWh above 1,580 ceiling (2.85x spread) | 117.7 | 423.7 (Pass, wrong) | 251.3 (Pass, wrong) | S1, S2, S3 |
 
 ## Frontier check
 
-Precedents: R2 lost on L121 (a discontinued exit's rows deleted or pooled, durations never examined), N28 (an input another process re-sets held at its latest value) and L98 (a closure read as a step while its load keeps building); R4 lost on L13 (rates applied across a score-selected subset) and L81 (the right pool structure with the yield still fitted on the already-screened); R5 lost on L97 (a share of time read from records whose frequency depends on the state), L39 (a pooled effect held flat while each unit moves along its state) and N13 (the latest observed rate taken as the state at the decision date); R6 falls with its steps' shortcuts (L121, L13, L97).
-Shallow path checks: the flat carry reproduces 2026; the any-exit model back-tests on 2026 because 2026 still had the round; a score curve is calibrated on its own ledger rows; the current-status fit reproduces the pooled cell-failed share. Each is refuted by a check of another kind: sign-ups among the spells open on 1 January 2026 (6,474.6 or 6,725.4 implied against 2,784), the hit rate of return visits (0.1085 against 0.0396), the cell-failed share of fault visits by interval length (-0.1551 against 0.0510).
-Assumption made false: "2027 looks like 2026 on each line" (the plan withdraws the round, adds inspection crews and converts routes); "a visit's timing says nothing about the state" (the visit log's fault and round split tests it); "the ledger's supplies stand for the list" (the supply's earlier rows test it).
-Forcing: fourteen member variants all file 3, 6, 6, 3, 4, 7; every member sits 2.8 family spreads or more from its nearest line and beyond twice each step's own spread (ratios 4.0, 2.0 and 11.6 against a floor of 1); the shortcuts miss on both sides (S1 below, S2 and S3 above; the over-corrected forms the other way).
-Noun swap: against the slot's own architecture 5 (a top-three slate with a runner-up on a burden sum) the decision form, all three lessons and both physical steps are gone; against task26 (the approved build in this subdomain, a timing choice on hub capacity tiers) nothing carries but the domain; against the handbook's example 6 (a depleting pool) only the idea of a worked-over pool recurs, inside a different chain and form.
-Run routes: generous (the censored mean times closures, the score curve on the whole list, the fault-visit reading) files 8, 14, 17, 7, 12, 14; hedge (the recorded level, the 2026 hit rate on the supplies the plan reaches, the 2026 finds) files 2, 4, 4, 2, 3, 5; cutoff (round rows deleted, a score cut at 0.70, rounds only) files 3, 5, 6, 3, 4, 5, with the cuts at 0.60 and 0.80 and the completed-spells mean also wrong; calibrated has nothing to calibrate on. Each earns 10.
-Validation handles: none. No file holds a 2027 quantity, a disconnected supply's sign-up, an uninspected supply's state, a day-burn onset, or an energy balance that would bound the sum.
-Forward window: calendar 2027 on every line, under a plan that differs from every year in the record.
-Decisive steps: S1 the censored sign-up curve and the stock and flow replay (step 1); S2 the history-and-score fit and the plan replay (step 2); S3 the joint cell and lamp fit and the per-lantern replay (step 3). Each is a fitted estimate on its own files and none is rescued by its sentence.
+Precedents: R2 lost on `L123` (static 5-covariate T-learner conditioned on final `ever_treated` status ignoring immortal waiting time despite 1-to-1 date reconciliation) and `L115` (wrong time alignment of intervention); R4 lost on `L127` (unconditional unit flatness within ~1-2% masking a steep conditional forcing interaction) and `L75` (pooling across heterogeneous units); R5 lost on `L124` and `L125` (explicitly counting departed/broken units in a permanent register, excluding them, and projecting the live active roster with zero ongoing attrition); R6 falls with every single step's shortcut (`L123`, `L127`, `L124`).
+Shallow path checks: static ever-commissioned T-learners pass covariate-balance and in-sample AUC checks; pooled and per-zone corridor panels pass unconditional zone-flatness (`4.744` to `5.025` MWh/corridor-yr) and insignificant pooled load-shift slope (`t = -1.11`, p = 0.27); live-roster FFR WLS models pass in-sample R-squared and seasonality checks. Each is refuted by a historical cross-axis check: Step 1 months 1-4 forced-trip rate gap (`0.1192` vs `0.1986` observed), Step 2 2025-2026 out-of-time high-shift log-outage gap (`-0.0097` vs `+0.7898` observed), and Step 3 Dec 2025 active roster 2026 retention share (`1.0000` vs `0.5250` observed).
+Assumption made false: "final `ever_commissioned` status measures Day-1 protection effect" (refuted by `acpu_commissioning_log_2021_2026.csv` timing against early months 1-4 trips and clearances); "flat zone averages and zero pooled `delta_load` slope imply 2027 load transfers do not move outages" (refuted by `substation_bus_flows_2021_2026.csv` signed flow regimes); "active Dec 2026 FFR sites persist to contract maturity with zero unscheduled attrition" (refuted by `ffr_contract_register_2021_2026.csv` vs `ffr_monthly_telemetry_2021_2026.csv`).
+Forcing: 16 aligned member variants (plus all 3,375 Cartesian combinations across 15 x 15 x 15 step variants) file one identical call `(0, 1, 0, 1, 0, 1)` = `1,390 MWh`; every zone sits `2.18x` to `5.63x` family spreads from its statutory ceiling; shortcuts and run routes miss on both sides of the ceiling.
+Noun swap: against `ag_task12 v5` (banking SME collections ranked top-3 mandate), the domain, objective (`etl`), decision form (`certify_figure_against_line`), answer shape (`defined-metric`), bidirectional Kirchhoff corridor power-flow step (`customer_specific_response`), and N-1 reserve balance are completely different (`skeleton.py` severity `none`); against `task22 v1..v6`, zero lessons, mechanisms, decision forms, or worlds carry across.
+Run routes: `generous` (over-corrected unprotected bays + unattenuated absolute-shift corridor stress + cumulative dropout haircut) files `(1, 1, 1, 1, 1, 1)` = `2,250 MWh` (10 on rubric); `hedge` (50/50 static+raw bays + flat historical corridors + 10% flat FFR attrition haircut) files `(1, 0, 1, 0, 1, 0)` = `860 MWh` (10 on rubric); `cutoff` (early-comm <= m4 bays + `|delta|>15%` corridor step + tenure >= 12m FFR filter) files `(1, 0, 1, 0, 1, 0)` = `860 MWh` (10 on rubric), with all six additional threshold settings (`s1_m3`, `s1_m5`, `s2_10pct`, `s2_18pct`, `s3_t6`, `s3_t18`) filing wrong calls; `calibrated` is `none` because no shipped file observes any 2027 target.
+Validation handles: none. No file observes Day-1 ACPU spells, 2027 corridor transfer outages, 2027 FFR attrition, or any zone-level 2027 EUE total.
+Forward window: calendar year 2027 across all three streams (Day-1 ACPU activation never seen in 2021-2026; asymmetric corridor transfer shifts diverging from balanced 2021-2026 historical means; ongoing 2027 FFR attrition on the Dec 2026 active roster).
 
 ## Semantic fork table
 
 | ID | Term or convention | Readings | Golden | Ruled out by |
 |---|---|---|---|---|
-| SF1 | commercial loss | the three lines only; or with technical loss, meter error or estimated reads added | the sum of the three lines | LC-27 section 2.1, which defines expected 2027 commercial loss as the sum of the three lines and states that technical loss is covered separately under the regulator's tariff formula |
-| SF2 | lots for a district | round down, round to nearest, round up | the most whole lots at or under the estimate | LC-27 section 2.2 ("the largest whole number of 4.38 GWh lots at or under its expected 2027 commercial loss") |
-| SF3 | a lot | 0.5 MW for 8,760 hours; or a peak or seasonal product | 4.38 GWh | the prompt ("0.5 MW baseload lots") and LC-27 section 2.2 ("0.5 MW across all 8,760 hours of calendar year 2027, equal to 4.38 GWh per lot") |
-| SF4 | no-contract energy of 2027 | energy drawn in calendar 2027; or the kWh of spells that end in 2027 | drawn in calendar 2027 | LC-27 section 3.1 ("energy drawn in the calendar year at supplies with no contract in force on the day") |
-| SF5 | 2027 account closures | 2026's closures carried day for day; a trend; a forecast | 2026's by day, class and district | LC-27 section 3.2 (the planning basis for closures is the last full year's calendar) |
-| SF6 | the round in 2027 | none from 1 January; a phased end | none; supplies disconnected before 2027 stay disconnected | the field services plan's programme table (zero rounds and zero crew-days from 1 January 2027) and LC-27 section 3.2 |
-| SF7 | sign-up behaviour with no round | unchanged; slower with no threat of disconnection | unchanged | the field services plan (the round gave no notice to the supply; the reminder letters at 14 and 45 days continue unchanged) |
-| SF8 | energy of a bypass | the Order's assessed annual quantity by connection class; or a metered shortfall | the assessed quantity, pro rata to the share of the year it runs | the Order's article on assessed quantities and LC-27 section 4.1 |
-| SF9 | which supplies the bypass line prices | the December 2026 watch list; or also supplies flagged during 2027 | the December 2026 list | the prompt ("supplies on the December 2026 watch list") and LC-27 section 4.1 |
-| SF10 | when a found bypass stops counting | the middle of its visit month; the month start or end | the middle of the visit month | LC-27 section 4.2 (half the month of the visit) |
-| SF11 | a supply regularised or cleared in 2027 | clean for the rest of 2027; may start again | clean for the rest of 2027 | LC-27 section 4.2 |
-| SF12 | the 2027 inspection queue | December scores, highest first, 24-month rest, the plan's visits per month; or rescored monthly | the December scores under the plan's rule | the field services plan's inspection table and queue rule |
-| SF13 | excess burn | hours lit outside the lighting-up table times circuit watts; or lamp nominal watts | circuit watts from the register, the table's hours by day | LC-27 section 5.1 and the register's circuit watts column |
-| SF14 | a dark lamp and a converted lantern | no excess once dark; none after conversion on the planned date | as stated; works on their planned dates | LC-27 section 5.2 (works are taken on their planned dates; a converted lantern has no photocell) |
-| SF15 | the replay's seed | any seed | 22601 (stream 4, seed 0), stated in the blocks | same call: seeds 1 to 3 are in the battery and file 3, 6, 6, 3, 4, 7 |
-| SF16 | burn hours of a lantern in normal operation | the table's annual total spread evenly (4,124.5 hours a year, 11.3 a day); or the table day by day | 11.3 hours a day | LC-27 section 5.1 (normal burn is settled at the table's annual total, 4,124.5 hours a year), and the generator ages lamps on that clock; the day-by-day form is not run in core.py (it moves a lamp's accumulated hours by about 200 in 16,000), so the build runs it in `checks.py` and asserts the same call and the step 3 bands before READY (a failure returns to the architect) |
-| SF17 | expected against simulated | the expectation of each line; or one simulated 2027 | the expectation | the prompt ("expected 2027 energy", "expected to burn") and LC-27 section 2.2 ("evaluated on expected annual loss rather than a single year's random draw") |
+| SF1 | Net Expected Unserved Energy (`Net EUE`) | `E1 + E2 - E3` (MWh); or gross outage `E1 + E2` without deducting FFR relief; or adding technical losses | `E1 + E2 - E3` in MWh | `rs_2027_reliability_standard.pdf` Section 2.1 ("Net Expected Unserved Energy equals expected condition-watch substation bay forced-outage MWh plus expected transmission corridor forced-outage MWh less expected deliverable industrial FFR firming relief MWh") |
+| SF2 | Statutory certification threshold (`L_z`) | `Net EUE >= L_z` triggers standby block; or strictly `>`; or proportional shortfall procurement | `Net EUE >= L_z` triggers fixed N-1 standby block `B_z`, else `0 MWh` | `rs_2027_reliability_standard.pdf` Section 2.2 (explicit table of `L_z = 40.0 MWh/TWh` and `B_z` 4-hour N-1 blocks; strict vs weak inequality identical because all margins >= 146 MWh) |
+| SF3 | Evaluation basis (expected vs single draw) | expected 2027 MWh; or a 95th-percentile / single simulated year | expected 2027 MWh | `rs_2027_reliability_standard.pdf` Section 2.3 ("evaluated on expected annual MWh rather than a single stochastic realization") |
+| SF4 | Step 1 target population | the 2,530 Dec 2026 active condition-watch bays in `watch_fleet_2026_12.csv`; or projected 2027 new entries | the 2,530 bays in `watch_fleet_2026_12.csv` over a 12-month cycle | `rs_2027_reliability_standard.pdf` Section 3.1 ("the active December 2026 condition-watch roster over the 12-month 2027 operating cycle") |
+| SF5 | Step 1 Day-1 ACPU commissioning status | ACPU active from Day 1 (month 1 through 12) for every 2027 watch bay; or staggered mid-year in 2027 | active from Day 1 (1 January 2027) | prompt ("under Day-1 automated protection") and `rs_2027_reliability_standard.pdf` Section 3.1 |
+| SF6 | Step 1 historical ACPU protection timing | bays run legacy protection until `commissioning_date` (time-varying); or ever-commissioned treated from entry | legacy protection until `commissioning_date` | `rs_2027_reliability_standard.pdf` Section 3.2 ("a bay remains under legacy protection until its commissioning date") and Step 1 months 1-4 falsification check |
+| SF7 | Step 1 incomplete 2026 spells | right-censored at 31 Dec 2026 vs dropped (complete 2021-2025 cohorts only) | right-censored at 31 Dec 2026 | `same call`: complete 2021-2025 only (`v06_complete_21_25`) is inside every Step 1 band and keeps the identical 1,390 MWh call |
+| SF8 | Step 1 bay ID migration & duplicates | bridge pre-2024 IDs via `bay_id_migration_crosswalk_2024.csv` and drop exact re-export duplicates / cancelled test orders | bridged and deduplicated | `rs_2027_reliability_standard.pdf` Section 1.3 (conformation rules for legacy IDs, duplicates, and cancelled test records) |
+| SF9 | Step 1 severity model form | pooled log-OLS with Duan smearing vs per-zone log-OLS vs linear OLS vs ACPU-adjusted severity | pooled log-OLS with smearing | `same call`: all four severity forms (`v08`, `v09`, `v10`) sit inside every Step 1 band and file 1,390 MWh |
+| SF10 | Step 2 target corridor population & shifts | all 982 corridors in `corridor_asset_register.csv` at their 2027 planned shifts in `grid_transfer_plan_2027.xlsx` and `age_2027 = age_2026 + 1` | all 982 corridors on filed 2027 shifts | `rs_2027_reliability_standard.pdf` Section 4.1 ("all registered HV corridors evaluated at their filed 2027 planned net-load transfer shifts") |
+| SF11 | Step 2 directional flow measure | continuous signed utilization `r_c = (bus_load - bus_gen)/rating` interacted with `delta_load` vs `u^2 - r^2` vs `|u| - |r|` vs regime-sign interaction | `r_c * delta_load` + `delta_load^2` | `same call`: all four physical flow specifications (`v06`, `v07`, `v08`, `v14`) sit inside every Step 2 band and file 1,390 MWh |
+| SF12 | Step 2 regression estimator & window | log-OLS vs length-WLS vs Huber vs Ridge vs Gamma GLM vs Poisson GLM vs year FE vs 2022/2023 window | log-OLS on 2021-2026 | `same call`: all 14 Step 2 variants sit inside every Step 2 band and file 1,390 MWh |
+| SF13 | Step 3 target FFR population | the 2,242 active Dec 2026 facilities in `active_ffr_roster_2026_12.csv` (`contract_end_month >= 2027-01`); or adding hypothetical 2027 enrollments | Dec 2026 active roster only, no uncontracted 2027 additions | `rs_2027_reliability_standard.pdf` Section 5.1 ("only facilities active on the December 2026 FFR roster with contract coverage in 2027; no uncontracted additions") |
+| SF14 | Step 3 contractual maturities in 2027 | facility contributes 0 MWh in months after `contract_end_month`; or assumed renewed | expires at `contract_end_month` (no assumed renewal) | `rs_2027_reliability_standard.pdf` Section 5.1 ("contracts expire at their stated contract end month without automatic renewal") |
+| SF15 | Step 3 early exit vs maturity censoring | facility disappearing before `min(contract_end_month, 2026-12)` is an unscheduled exit; reaching `contract_end_month` or `2026-12` is right-censored | early disappearance = unscheduled exit; maturity/2026-12 = right-censored | `rs_2027_reliability_standard.pdf` Section 5.2 (operational definition of active settlement telemetry) and Step 3 Dec 2025 retention falsification check |
+| SF16 | Step 3 peak-contingency dispatch hours | filed monthly N-1 contingency hours in `peak_contingency_hours_2027.csv` (summing to `4.00 h/yr`) | `peak_contingency_hours_2027.csv` monthly schedule | `rs_2027_reliability_standard.pdf` Section 5.3 ("monthly expected N-1 contingency relief hours filed in the 2027 contingency schedule") |
+| SF17 | Step 3 survival and availability model family | cloglog log-tenure vs logit vs piecewise tenure vs polynomial vs nonparametric KM vs per-zone alpha vs MW-weighted; WLS vs OLS vs zone-FE vs flat-season availability | cloglog log-tenure + WLS availability | `same call`: all 14 Step 3 variants sit inside every Step 3 band and file 1,390 MWh |
+| SF18 | Calendar fit window across all three steps | full 2021-2026 history vs 2022-2026 vs 2023-2026 | full 2021-2026 | `same call`: 2022-2026 and 2023-2026 windows are included in every step's variant battery and file 1,390 MWh |
+
+## Closure table
+
+| Axis | Closure |
+|---|---|
+| 1. Decision rule | `rs_2027_reliability_standard.pdf` Section 2.2 pins `Net EUE >= L_z` triggering fixed N-1 standby block `B_z`, else `0 MWh`. |
+| 2. Decision population | Six Chilean transmission zones (`Atacama`, `Biobio`, `Coquimbo`, `Los Lagos`, `Maule`, `Valparaiso`); 2,530 Dec 2026 watch bays (Step 1), 982 corridors (Step 2), 2,242 active Dec 2026 FFR facilities (Step 3). |
+| 3. Attribution window | Historical archives close 31 December 2026 (`as_of = 2027-01-12`); forward certification window is calendar year 2027 (12 months). |
+| 4. Units and precision | All three reliability streams, `Net EUE`, ceilings `L_z`, and standby blocks `B_z` are in MWh; graded modelled figures carry bands >= 3.0% wide on each side. |
+| 5. Combine identity | `Net_EUE(z) = E1(z) + E2(z) - E3(z)` pinned in `rs_2027_reliability_standard.pdf` Section 2.1; `Net_EUE` is ungraded Combine work feeding the discrete reserve call. |
+| 6. Exclusions | Cancelled test work orders and re-export duplicates dropped per Section 1.3; unlabelled distractors excluded on scope; no uncontracted 2027 additions. |
+| 7. Missing and censored records | Open 2026 watch spells right-censored at 31 Dec 2026; FFR contractual maturities and active Dec 2026 sites right-censored; both complete-cohort and censored fits converge inside band. |
+| 8. Entity identity & crosswalks | Pre-2024 legacy bay IDs bridged 1-to-1 via `bay_id_migration_crosswalk_2024.csv`; corridors link to buses via `corridor_asset_register.csv`; FFR facilities share one `facility_id` across register, telemetry, and live roster. |
+| 9. Duplicates & version precedence | Re-export duplicates carry identical operational keys or higher `export_seq`; deduplicated to latest valid record per Section 1.3. |
+| 10. Calendar and time basis | Monthly discrete spells (`m = 1..12`) for Step 1, annual corridor-years (`2021-2026` -> `2027`) for Step 2, calendar months (`2021-01`..`2027-12`) for Step 3; single national Chile time convention, no DST ambiguity. |
+| 11. Functional form / link | 14 defensible variants per step cover logit/cloglog, piecewise/polynomial/KM hazards, log-OLS/WLS/Huber/Ridge/Gamma/Poisson, and `r*delta`/`u^2`/`|u|` flow transforms; 0/3,375 Cartesian call flips. |
+| 12. Pooling vs per-unit | Pooled vs per-zone severity (Step 1), pooled vs zone-specific `r*delta` slopes (Step 2), pooled vs per-zone tenure exponent (Step 3) all stay inside bands. |
+| 13. Fit window sensitivity | Full 2021-2026, 2022-2026, and 2023-2026 windows tested on all three steps; every variant stays inside band. |
+| 14. Calendar / year fixed effects | Adding calendar-year FE tested on all three steps (`v05` Step 1, `v09` Step 2, `v06` Step 3); all inside band. |
+| 15. Weighting convention | Unweighted vs length-weighted (Step 2) and count-weighted vs MW-weighted survival (Step 3) plus WLS vs OLS availability all inside band. |
+| 16. Threshold / tie-break | No zone sits within 146 MWh of `L_z` (minimum margin-to-spread `2.18x`); `>=` vs `>` gives identical certification across all 3,375 variants. |
+| 17. Stochastic reproducibility | All three golden estimators and all 42 step variants are 100% deterministic analytical/optimization fits (zero Monte Carlo variance); world generation is fixed at `SEED = 22701`. |
+| 18. Deliverable placement | Opening standby reserve call in slide deck; zone-level E1, E2, E3, and contracted standby reserve in CSV; full zone build-up and diagnostics in spreadsheet. |
+| 19. Contradiction audit | Single governing standard `rs_2027_reliability_standard.pdf` aligns verbatim with `prompt.txt` and all 12 operational CSV/XLSX tables. |
+| 20. Method openness | Prompt and standard pin WHAT (`Net EUE`, Day-1 ACPU, 2027 transfer plan, Dec 2026 FFR roster, `L_z`, `B_z`) and never prescribe any estimator. |
+| 21. Falsification / referee | Three 100%-historical cross-axis checks refute every wrong route without observing any 2027 target. |
+| 22. No construction tells | Realistic noise on all three systems (lognormal severity SD 0.28, corridor log-noise SD 0.26, availability SD 0.055), smooth phase transition (no step cliff), no dead band around any threshold, overlapping wrong routes ruled out by historical checks. |
+
+## Literal reader
+
+- Sentence 1 ("How much 2027 mandatory standby reserve must Red Austral contract in each transmission zone under RS-2027?"): executes RS-2027 Sections 2.1-2.2 (`Net EUE = E1 + E2 - E3`, compare to `L_z`, assign `B_z` if `>= L_z` else `0 MWh`), yielding `Biobio 480 MWh`, `Los Lagos 370 MWh`, `Valparaiso 540 MWh`, `Atacama 0 MWh`, `Coquimbo 0 MWh`, `Maule 0 MWh` (`1,390 MWh` total).
+- Sentence 2 ("Committee members need a short slide deck opening on the standby reserve call for each zone."): delivers `red_austral_2027_committee_briefing.pptx` with Slide 1 opening directly on the `1,390 MWh` standby reserve schedule.
+- Sentence 3 ("A spreadsheet should hold the zone build-up for 2027 forced-outage MWh at condition-watch substation bays under Day-1 automated protection and across transmission corridors under the 2027 transfer plan."): produces `red_austral_2027_reliability_conformation.xlsx` holding the six Step 1 (`E1`) and six Step 2 (`E2`) MWh estimates and full zone build-up tabs (schedule summary, three independent step tabs, falsification checks, variant battery, and alternative routes).
+- Sentence 4 ("We also need each zone's 2027 deliverable industrial firming relief in MWh."): produces the six Step 3 (`E3`) MWh estimates.
+- Sentence 5 ("Our compliance portal loads a CSV with one row per zone carrying those outage and firming figures alongside the contracted standby reserve."): produces `red_austral_2027_standby_reserve.csv` (6 rows) holding `E1`, `E2`, `E3`, `net_eue_mwh`, `statutory_ceiling_mwh`, `certification_status`, and contracted standby reserve.
 
 ## Pinning list
 
 | Constant | Golden value | Home |
 |---|---|---|
-| lot size | 4.38 GWh (0.5 MW for 8,760 hours) | prompt.txt (0.5 MW baseload lots); `loss_cover_procedure_LC-27.pdf` section 2.2 |
-| lot rule | the most whole lots at or under the estimate | `loss_cover_procedure_LC-27.pdf` section 2.2 |
-| the three lines and their sum | no-contract, watch-list bypass, lantern excess burn | `loss_cover_procedure_LC-27.pdf` section 2.1 |
-| the round in 2027 | none from 1 January 2027 | `field_services_plan_2027.pdf`, programme table |
-| 2027 closures basis | 2026 closures by day, class and district | `loss_cover_procedure_LC-27.pdf` section 3.2 |
-| assessed annual quantity | 6.0, 14.0 and 32.0 MWh by connection class | `order_assessed_unauthorised_consumption.pdf`, the table in article 6 |
-| 2027 visits per month | 560, 600, 1,150, 420, 750, 520 by district | `field_services_plan_2027.pdf`, inspection table |
-| rest before a return visit | 24 months | `field_services_plan_2027.pdf`, queue rule |
-| mid-month convention | half the month of the visit | `loss_cover_procedure_LC-27.pdf` section 4.2 |
-| lit hours by day | the 2027 lighting-up table (4,124.5 hours in the year, 11.3 a day on average) | `lighting_up_table_2027.csv`; `loss_cover_procedure_LC-27.pdf` section 5.1 |
-| circuit watts | 83, 116, 172 and 283 W by lamp class | `lantern_register.csv`, column circuit_w |
-| round and conversion dates | by route | `maintenance_rota.csv`; `led_conversion_plan_2027.xlsx` |
-| sign-up curve by class | fitted (product-limit, constant tail) | estimator family, measured spread 1.3 to 1.7 per cent across twelve rebuilds |
-| daily use by class and month | fitted on spell kWh | estimator family, inside the same spread |
-| outcome model (score, visit history) | fitted on the pooled ledger | estimator family, measured spread 3.0 to 8.7 per cent across twelve rebuilds |
-| photocell failure by district, lamp life | fitted jointly (Weibull shape 3.2, scale 16,036.8 burn hours; 6.51 to 11.64 years to cell failure) | estimator family, measured spread 0.5 to 2.6 per cent across twelve rebuilds |
-| replay seed | 22601, stream 4, seed 0 | stated in the answer blocks; measured spread across seeds 1 to 3 inside the band |
+| Statutory EUE ceiling rate | 40.0 MWh per TWh (40 ppm) | `rs_2027_reliability_standard.pdf` Section 2.2 |
+| Filed 2027 zone demand (TWh) | 12.5, 36.5, 11.5, 34.5, 14.5, 39.5 TWh | `rs_2027_reliability_standard.pdf` Section 2.2 table |
+| Statutory zone EUE ceilings `L_z` | 500, 1,460, 460, 1,380, 580, 1,580 MWh | `rs_2027_reliability_standard.pdf` Section 2.2 table |
+| N-1 standby reserve blocks `B_z` | 260, 480, 310, 370, 290, 540 MWh (4 h x largest contingency MW) | `rs_2027_reliability_standard.pdf` Section 2.2 table |
+| Net EUE combine identity | `Net EUE = E1 + E2 - E3` (MWh) | `rs_2027_reliability_standard.pdf` Section 2.1 |
+| Standby trigger rule | `Net EUE >= L_z` -> contract `B_z`, else `0 MWh` | `rs_2027_reliability_standard.pdf` Section 2.2 |
+| Step 1 monitoring cycle & population | 12 months, 2,530 Dec 2026 active watch bays under Day-1 ACPU | `rs_2027_reliability_standard.pdf` Section 3.1; `watch_fleet_2026_12.csv` |
+| Step 1 historical legacy-protection rule | legacy protection active until `commissioning_date` | `rs_2027_reliability_standard.pdf` Section 3.2; `acpu_commissioning_log_2021_2026.csv` |
+| Step 2 corridor population & 2027 shifts | 982 corridors, planned corridor net-load shifts | `corridor_asset_register.csv`; `grid_transfer_plan_2027.xlsx` |
+| Step 3 FFR population & maturity rule | 2,242 active Dec 2026 facilities; expire at `contract_end_month`, no new additions | `rs_2027_reliability_standard.pdf` Section 5.1; `active_ffr_roster_2026_12.csv` |
+| Step 3 2027 N-1 contingency dispatch hours | 0.36, 0.34, 0.26, 0.22, 0.30, 0.48, 0.56, 0.48, 0.26, 0.22, 0.22, 0.30 h/mo (`4.00 h/yr`) | `peak_contingency_hours_2027.csv`; `rs_2027_reliability_standard.pdf` Section 5.3 |
+| Step 1 time-varying competing-risks hazard & severity | fitted per zone (`244.83` to `1,205.34` MWh) | estimator family, measured spread 3.3% to 16.8% across 14 rebuilds (bands 3.0% floor to 19.1%) |
+| Step 2 signed-flow-by-shift corridor model | fitted across 5,892 corridor-years (`551.60` to `1,347.26` MWh) | estimator family, measured spread 1.9% to 6.4% across 14 rebuilds |
+| Step 3 ongoing attrition hazard & active availability WLS | fitted across 10,800 contracts & ~215k facility-months (`499.98` to `601.95` MWh) | estimator family, measured spread 0.9% to 1.7% across 14 rebuilds (3.0% floor governs) |
+| Data-generation random seed | `22701` (independent streams 1, 2, 3) | stated in the answer blocks; measured spread 0.0% across reruns (every estimator is deterministic) |
 
-Variant battery: 14 variants of every modelled transport (twelve aligned rebuilds, each varying all three lines at once: the sign-up curve's tail form, tail window, support floor, strata and a parametric mixture, with daily use by month, season or flat; the outcome model's score form, link, district effects, fit window, calendar effects, history-by-score interaction and binned rates; the lantern fit by district, with a free onset shape, on a shorter window and on three replay seeds; plus the all-high and all-low corners), all filing one answer: 3, 6, 6, 3, 4, 7.
+Variant battery: 16 variants of every modelled transport (14 step-level rebuilds per step varying link functions, baseline hazard forms, censoring and window rules, fixed effects, weighting, and physical flow transforms, plus all-high and all-low corners, verified over all 3,375 Cartesian step combinations), all filing one answer: `1,390 MWh` (`Biobio 480`, `Los Lagos 370`, `Valparaiso 540`; `Atacama`, `Coquimbo`, `Maule 0 MWh`).
 
 ## Prompt contract
 
-A voice rewrite keeps: the question first (how many 0.5 MW baseload lots by supply district for 2027 commercial losses); the three results in plain operational words (expected 2027 energy drawn at supplies with no contract in force; 2027 bypass energy for supplies on the December 2026 watch list; energy street lanterns are expected to burn outside the lighting-up table in 2027), each by district in GWh; the district total and its lots; and the two deliverables woven into context where each explains why it is needed (a spreadsheet opening on the district lot schedule for reviewing the supporting numbers, and a tender-system CSV with one row per district carrying those lines in GWh, the district total, and its lots), never stacked together as a closing document list. The 4.38 GWh lot size, the whole-lot floor rule, and the three-line sum stay pinned in `loss_cover_procedure_LC-27.pdf` sections 2.1 and 2.2 rather than walked through in the prompt. It adds no method, formula walkthrough, file name, role, district count, rounding or warning, and it does not name the round, the inspection plan or the conversion plan.
+A voice rewrite keeps: the opening `how-much` question asking how much 2027 mandatory standby reserve Red Austral must contract in each transmission zone under RS-2027; the three independent step results in plain operational English (`2027 forced-outage MWh by zone for condition-watch substation bays under Day-1 automated protection`, `2027 forced-outage MWh by zone for transmission corridors under the 2027 transfer plan`, and `2027 deliverable industrial firming relief in MWh`); and the three deliverables woven into separate non-adjacent sentences (`a short slide deck` opening on the standby reserve call, `a CSV` with one row per zone carrying the outage figures, firming relief, and contracted standby reserve, and `a supporting spreadsheet` holding the zone build-up). The `Net EUE = E1 + E2 - E3` combine identity, 40 ppm ceilings `L_z`, and 4-hour N-1 blocks `B_z` stay pinned inside `rs_2027_reliability_standard.pdf` rather than walked through in the prompt. It adds no method term, formula walkthrough, file name, persona/title, zone count, rounding instruction, or solver warning.
 
 ## Tried and rejected
 
@@ -493,87 +526,14 @@ A voice rewrite keeps: the question first (how many 0.5 MW baseload lots by supp
   and a load research sample (a coincident, non-additive term in plain sight) beside the screen: that world is this
   slot's architecture 1, landed on both runs with the loss physics computed hour by hour unprompted (R40), and a
   landed scaffold is never re-pointed.
-- **The world is spent for the spec of 2026-12-07 (2026-12-08):** it carries one hard step, the unauthorized-use
-  screen both architecture 2 runs lost (L47), and gas Schedule B holds no second step that stays hard once named.
-  Part D lets a constructed factor be "one hard step, never two", so a second hard step has to be hard in plain
-  sight (the estimator is the work), and neither balance world of this slot (the electric feeders of architecture
-  1, the gas districts of architectures 2 and 3) has one the runs have not already made. The draw moves to another
-  world in another subdomain of Energy Systems & Utilities, still Data Extraction & Conformation; no core is
-  proved for it yet.
-- 2026-12-08, architecture 4, at the screen: unit counts, phase letters or operation-counter readings on crew tickets
-  as the record of which recloser unit opened. Any of them turns step 2 into a lookup and a sum (a catch by Part D),
-  so none is filed and the switching log carries no bank operation.
-- 2026-12-08, architecture 4: a completeness gross-up of the callers (each calling lateral over its chance of having
-  called) as step 2's estimator. It is the closed completeness card's fix, and the record rejects it: 0.447 of like
-  pairs of lockouts get figures more than 15 per cent apart, against 0.081 for the phase fit. Kept as a priced rival.
-- 2026-12-08, architecture 4: seasonal and unattended services as a second population that never calls, told apart
-  from billing. A second hidden per-unit factor of the kind architecture 2's runs lost (L47), and Part D counts a
-  constructed factor as one hard step at most; every service is a household at home on the same clock.
-- 2026-12-08, architecture 4: nightly meter polls or last-gasp messages as a second clock on when a lateral went
-  dark. A validation handle on step 3 (stump-screen test 18); the cooperative reads meters monthly and ships none.
-- 2026-12-08, architecture 4: town circuits with laterals of several hundred services. The first call comes inside
-  minutes when hundreds are dark, so step 3 is worth nothing there and would sit only in the rural circuits; all
-  twelve circuits are rural, with laterals of 2 to 120 services.
-- 2026-12-08, architecture 4: a prior on the units opened fitted inside the phase fit by likelihood. Unstable on the
-  circuits with few lockouts (it drifts toward every lockout opening all three); replaced by a counted prior on the
-  lockouts with ten calls or more, with an even prior and a six-call rule in the battery.
-- 2026-12-08, architecture 4: step restoration alone as step 1. Too thin to be demanding; the station-work transfers
-  were added so the replay settles who the breaker fed as well as when each section came back.
-- 2026-12-08, architecture 4: a transformer occupancy weight from billing (households away do not call). It needs a
-  shipped billing file that then scores the calling rate, and its fix is a regression on a known covariate.
-- 2026-12-08, architecture 4: the first-report clock share as the only forcing statistic. A run can match it by
-  tuning one block; kept as a record test and joined by the held-out year's later calls (the falsification check)
-  and the SCADA-timed small laterals (the referee).
-- 2026-12-08, architecture 4: two-hour and three-hour blocks of the calling rate as battery variants. Refused by the
-  record (the 17:00 hour's later calls run 1.488 times a three-hour block's rate, z 8.6; a two-hour block's 16:00
-  hour 0.649, z minus 6.8), so they are not variants and set no band.
-- 2026-12-08, architecture 4: an Arkansas setting. Daylight time forks the clock-hour calling rate against the
-  systems' standard time; the world moved to southeastern Arizona, where every clock keeps Mountain Standard Time,
-  with the figures unchanged.
-- 2026-12-08, architecture 4: a top-k decision form (the three worst circuits). The calibrated route would land it,
-  since over-correcting every circuit keeps the order; the board's 300-minute line stays, which repeats architecture
-  2's set-over-threshold form (the guard reads severity none on the lineage: lessons, mechanisms, detection, moves
-  and file roles are new).
-- 2026-12-08, architecture 4: tickets whose first call came after midnight on a declared major event day (23, 4 in
-  the reporting year) left in the index. A fork on the exclusion; Policy 412 now excludes by the ticket's opened
-  date and core.py leaves them out of the index and every fit (Turkey Creek 2 330.0 from 334.0, the list unchanged).
-- 2026-12-08, architecture 4: every circuit's SAIDI asked for in the prompt. It needs steps 2 and 3 together
-  (Combine work), so it is shown in the workbook and the Combine and no longer asked as a result.
-- 2026-12-08, architecture 4: the hard steps priced on the reflex route, the one-step fixes and the four run routes
-  alone. The audit was widened with the middle rivals a run reaches once each mechanism is named: customers out from
-  call volume over a calling share read on the fuse outages (four ways), the wait at the calling rate of the hour the
-  call came (four caps), and the forward mean wait by size. The last stands on the record and joined the battery
-  (step 3's bands widened on six circuits, the list unchanged). The others are rejected by the record and land 1 to
-  6 of their step's 12 figures, and they are not catches by the audit's rule; but five of them file the golden's
-  four alone and 24 of 124 crude pairs do, earning 45. The list is softer than the figures, and that is recorded
-  here and in the Stump core's `Earns:` line and never dialled away.
-- **Architecture 4 (2026-12-08 to 2026-12-09, Dos Cabezas Electric Cooperative SAIDI reliability), spent on its first single-response platform run (`runs/arch4_run1_unfinished.md`):** Response 1 stopped before generating the required `.xlsx` and `.csv` deliverables (`No output` / unusable rollout), yet cracked Step 1 (breaker switching replay, 20/20 exact) and Step 2 (S1 recloser bank co-calling phase partition, 10/12 circuits inside band, exact 4-circuit list on independence check) unprompted, missing only Step 3 (S2 first-call waiting-time delay) for 57.5/100 (>= 50). Architecture 4 was marked `architecture_spent: true`, rolled into `cards/task22.json` lineage, and task22 was re-rooted to Architecture 5 (Level 5, three all-hard independent steps across disjoint physical subsystems) in a fresh Moravian district heating world.
-- 2026-12-09, architecture 5 tuning: initial S3 detection-rate parameters placed `Kamenice` and `Brezova` within 1.5x band overlap on scalar `rigorous` scaling (`ae23e84 S3_max_in = 2`) and `v02_gamma_pm` underflowed `gammaincc` at fixed initial scale. Moment-matched initial guesses (`m_dt/8`, `log(m_dt)`), exact continuous-time vectorized renewal MC (`n_rep=1200`), right-censored F3 likelihood on `open_spells_2025`, and wider S3 ladder separation (`Skalka 18.0`, `Luhy 10.2`, `Kamenice 5.25`, `Brezova 2.15`, `Slatina 1.18`, `Dolina 0.62`, `Bystrice 0.30`, `Hradiste 0.10`) brought `core.py` to `CORE PASS level 5` and `AUDIT PASS` (`{'S1_max_in': 1, 'S2_max_in': 1, 'S3_max_in': 1}`, 0/2,366 Cartesian flips, 42s runtime).
-- **Architecture 5 (2026-12-09 to 2026-12-10, Moravske Teplarenske Site Schedule DH-7 modernization slate), one hard step on its first single-response platform run (`runs/v5_run1.md`, `runs/v5_triage.md`):** the response awarded the golden's three loops and named Slatina runner-up over Kamenice. It made Step 1 (trunk loss carried to the long-run climate normal, Bystrice burden 2,599.42 against 2,524.59 and about 1,246 on the drought level) and Step 2 (the low-temperature return pinch, Dolina 7,956.40 MWh inside 7,262 to 7,993, repaired from a first draft that missed it), both checkable on the shipped held-out years, and lost only Step 3 (Slatina's 2027 valve bypass near 38,600 to 39,800 GJ against 20,300 to 25,038, flat across its three hydraulic variants). One hard step is level 3: REDESIGN at the author's word, Steps 1 and 2 recorded as reflexes R130 and R131, Step 3 the one kept lesson.
-
-- Architecture 5's world (Moravske Teplarenske Site, Schedule DH-7 slate, seed 22501) abandoned on 2026-12-10 after its single-response run: response 1 fitted and back-tested both physical steps on shipped held-out years (R130, R131) and lost only the valve step, which moved only the runner-up (one hard step, about 60). A district heating world offers no two further steps that are not physics a held-out year can score, so the slot moves to an electricity operator's commercial-loss cover with a new decision form (count to standard).
-- Re-using architecture 5's valve step (state-dependent visits and a conversion wave) as the kept scaffold with two new steps beside it: rejected, a landed scaffold is never re-pointed, and the step was not separable from the old world's code.
-- A feeder or district energy balance shipped beside the three lines: rejected, it would bound the sum and score every line (a validation handle), and architectures 1 to 3 spent the balance worlds.
-- Flag calibration on the watch list by reverse conditioning (a labelled audit sample and a published precision): rejected at the screen, a catch once named and the sample scores the answer.
-- Walk-down sampling of unregistered connections with an adaptive route: rejected at the screen, a filter once the walk order is named, or not identified without it.
-- Meter under-registration at light load carried through load profiles: rejected at the screen, an interpolation fork between test points and the errors-in-variables reflex (R117).
-- Stopped meters with a detection delay by read cycle: rejected at the screen, the interval-censored detection likelihood is reflex R124 when the cycle calendar ships.
-- Relapse after regularisation as a duration seen only at return visits: rejected, the same pattern as the lantern step seen from another side (two steps on one pattern are one step); visit history stays a state of the supply.
-- A lot of 1 MW (8.76 GWh) for the lantern line's sake: rejected in core.py, the lantern line's hurried error (1.2 to 3.2 GWh) would not have moved any district across a line; the lot is the 0.5 MW the tender trades.
-- A first-spell-only replay of the lanterns kept in the battery as a defensible form: refused, it leaves out the new day-burn spells after each 2027 visit and files 0.92 to 0.95 of the golden (a wrong approach, now a printed route).
-- A lognormal lamp life in the battery: refused by the printed test (log-likelihood 17,518.6 below the Weibull's).
-- A watch list whose desks never returned to mid-score supplies: redesigned in core.py (two desks cover their list in 24 months), because the visit-history effect at mid scores was otherwise read at a condition no row observes.
-
-## Pre-ship check
-
-- **Mechanical leak sweep (`leak.py --asof 2027-01-12`):** `REVIEW` (0 LEAK). Every REVIEW line is ruled harmless:
-  - Sweep 4 (`field_services_plan_2027.pdf`, `loss_cover_procedure_LC-27.pdf`): matched tokens (`visits`, `rijeka`, `varazdin`, `standard`, `routes`, `karlovac`, `spells`, `record`, `ledger`) are ordinary Croatian utility/district nouns naming operational schedules and record tables; zero method hints or never-filed analytical words appear in any document (`R4_zero_never_filed_terms` PASS).
-  - Sweep 9 (`led_conversion_plan_2027.xlsx`, `lighting_up_table_2027.csv`, `maintenance_rota.csv`): forward calendar-2027 planned LED conversion dates, published 2027 sunrise/sunset lighting-up table, and scheduled 2027 to 2028 maintenance rota dates, all published before `as_of = 2027-01-12` and confirmed harmless by the isolated `leak-reader`.
-- **Isolated `leak-reader` (Stage 4):** 0 method announcements, 0 candidate rankings, 0 helper-only artifacts, 0 answer leaks, every governing literal sentence produces the golden rule, no global single-fact shortcut; all three Sweep 9 files ruled harmless. Three minor data realism notes were polished in `pack.py` and `world.py` without changing any PDF, prompt sentence, or analytical distribution: zero-count disconnection rounds now carry `crew_days = 0`, Croatian public holidays are excluded from `inspection_ledger_2024_2026.csv` visit dates, and `fleet_mileage_2026.xlsx` varies `active_vehicles` by month with `Fleet Services` as creator.
-- **`determinism-judge` Pass 1 (`determinism_check_report.md`):** Verdict `DETERMINISTIC`, Disposition `FIX_NOW` (answer blocks only; 0 unpinned forks, 0 of 1,728 Cartesian flips, Gates B to E PASS). Fixed in one generator pass without touching frozen `core.py`:
-  1. Replaced the 5-replicate Monte Carlo Line 3 point estimate (`Karlovac 3.57 GWh`, a -3.48 SE tail draw) with exact deterministic daily renewal dynamic programming in `results.py` using the empirical fault-repair lag distribution from `lighting_visit_log_2021_2026.csv` (mean 8.39 days), moving Line 3 to `Karlovac 3.63, Pula 7.46, Rijeka 7.13, Sisak 2.96, Varazdin 4.06, Zadar 8.15 GWh` (Karlovac band recentered to `3.52 to 3.75 GWh`, Karlovac total `15.35 GWh`, 3 lots unchanged, every district centered inside its 12-variant family range and matching 100-replicate MC to 0.01 GWh). Updated SF16 day-by-day replay to the same deterministic DP and retained MC seeds 0 to 3 and shuffled ordering in the battery.
-  2. Added the three self-rebuilding wording clarifications in `writeup.py`: Step 1 item 2 specifies any-exit by district and premise class and how 2026 competing monthly rounds are held fixed in the 2026 open-stock sign-up check; Step 3 item 3 explicitly states that all 1,036,924 closed intervals and 520,000 right-censored open spells enter the joint likelihood; Alternatives Box item 4 specifies intervals starting in 2023 to 2026.
-- **`determinism-judge` Pass 2 (`determinism_check_report_pass2.md`):** Verdict `DETERMINISTIC`, `correctness: pass`, `0` mismatches across all 25 deciding headline figures and all 6 district totals, `decision_reproduces: yes` (29 lots), `determinism: pinned` (`0` flips across all 30 code-executed forks including full-history Line 2 two-wave GLMM/LCA and per-district logits), `giveaways: none`, `prompt` and `target/` require zero edits. Applied the answer-block-only `FIX_NOW` polish without moving any golden figure, `prompt.txt`, or `target.zip`: widened Line 2 bands (`Karlovac 4.72 to 5.56`, `Rijeka 6.16 to 7.30`, `Sisak 5.67 to 6.18`, `Varazdin 4.01 to 4.76 GWh`) to admit per-district separate logits and full-history two-wave random-intercept GLMM/LCA (verified in `results.py`, `0/2,016` extended Cartesian flips, worst margin `>= 1.03 GWh`), placed all three lines under `commercial_loss_cover_2027.csv` with `sjd_2027_commercial_loss_cover.xlsx` as supporting workbook in `Supplementary Questions`, and added the Step 1.3 (unweighted 12-month means) and Step 3.3 (closed-fault `8.39 d` vs all-fault `8.40 d` lag and day-by-day MLE) clarifications.
-- **Anti-repeat and prompt gates:** `guard.py heart task22` returns WARN only (0 BLOCK), `guard.py surface task22` PASS, `voice-check.py task22` PASS, `audit_containers.py task22` PASS (0 FAIL, 0 WARN).
-- **Prompt scanner trim (post-Pass-2):** Removed the middle formula walkthrough (4.38 GWh lot arithmetic, whole-lot floor rule, and "sum of three lines", all already pinned verbatim in `loss_cover_procedure_LC-27.pdf` sections 2.1 and 2.2) and split the two closing deliverable sentences so the review spreadsheet sits directly after the opening lots question and the tender-system CSV follows the three loss lines (`prompt.txt` trimmed from 852 to 615 chars, 103 words, longest sentence 28 words, 28/28 `voice-check.py` PASS in both draft and rewrite modes; zero changes to `target.zip`, `golden.zip`, `submission.md`, or `generator/core.py`).
-
+- **The gas balance world is spent for the spec of 2026-12-07 (2026-12-08):** it carries one hard step, the
+  unauthorized-use screen both architecture 2 runs lost (L47), and gas Schedule B holds no second step that stays
+  hard once named.
+- **Architecture 4 (2026-12-08 to 2026-12-09, Dos Cabezas Electric Cooperative SAIDI reliability), spent on its first single-response platform run (`runs/arch4_run1_unfinished.md`):** Response 1 stopped before generating the required `.xlsx` and `.csv` deliverables (`No output` / unusable rollout), yet cracked Step 1 (breaker switching replay, 20/20 exact) and Step 2 (S1 recloser bank co-calling phase partition, 10/12 circuits inside band, exact 4-circuit list on independence check) unprompted, missing only Step 3 (S2 first-call waiting-time delay) for 57.5/100 (>= 50). Architecture 4 was marked `architecture_spent: true`, rolled into `cards/task22.json` lineage, and task22 was re-rooted to Architecture 5.
+- **Architecture 5 (2026-12-09 to 2026-12-10, Moravske Teplarenske Site Schedule DH-7 modernization slate), one hard step on its first single-response platform run (`runs/v5_run1.md`, `runs/v5_triage.md`):** the response awarded the golden's three loops and named Slatina runner-up over Kamenice. It made Step 1 (trunk loss carried to the long-run climate normal, R130) and Step 2 (low-temperature return pinch, R131), both checkable on shipped held-out years, and lost only Step 3 (valve bypass, ~60/100). Spent and re-rooted to Architecture 6.
+- **Architecture 6 (2026-12-11, Sjeverojadranska Distribucija 2027 commercial-loss cover, seed 22601), spent on its single-response platform run (`runs/v6_run1.md`, `runs/triage.md`, `runs/holistic_check_v6.md`):** Response 1 landed the exact 29-lot call (Karlovac 3, Pula 6, Rijeka 6, Sisak 3, Varazdin 4, Zadar 7) and nailed Step 1 (6/6 in band within 0.37% via censored discrete geometric+Weibull mixture and carry-in stock + closure replay, now reflex `R141`) and Step 2 (6/6 exact to 0.0002 GWh via pooled score-and-history logit and exact 24-month queue replay, now reflex `R142`), plus formulated and coded Step 3's core joint burn-hour MLE and 1,024-path per-lantern 2027 renewal replay (`R143`). It missed only Step 3 (0/6 in band) via closed-interval truncation omitting the 520,000 open right-censored spells plus nationwide photocell hazard pooling despite `LRT = 8,641.91` on 5 df (`L129`), and the golden's 1.88 to 2.17 GWh lot cushions absorbed those Step 3 errors so all 6 lot counts survived. Triage verdict `REDESIGN` (Holistic Audit v6 `failed`, score 2, mean 0.74, correctness passed, determinism pinned). Re-rooted to Architecture 7.
+- 2026-12-11, architecture 7 screen: external SCADA telemetry coverage register proxy vs internal confirmed outage capture (`L128` analogue) rejected as Step 3 because once the internal calibration source is named the ratio `G = (m - f)/(a(1 - f))` risks Holistic Audit v6 Part D catch rejection unless coupled to a second survival layer already cracked (`R140`).
+- 2026-12-11, architecture 7 screen: utility-scale BESS cumulative discharge-cycle vs calendar-age capacity fade rejected at Test 23 because single-table cumulative-cycle vs calendar-age feature selection was cracked on sight by frontier runs (`R118`).
+- 2026-12-11, architecture 7 screen: EMS maintenance-freeze calendar in dual-channel outage capture-recapture (`L120` analogue) rejected for anti-repeat because approved `ag_task5 v5` and live `task38 v1` already use operational freeze calendars in capture-recapture.
+- 2026-12-11, architecture 7 screen: pairing operational-time lag re-indexing (`L126`) with unconditional-flatness interaction (`L127`) rejected to avoid sharing a two-lesson pair with approved `ag_task10 v4`; keeping `L127` with virgin lesson `customer_specific_response` (opposing-sign bidirectional corridor cancellation) beside `L123` (`immortal_time_exposure`) and `L124/L125` (`survivor_selected_sample`) achieves `skeleton.py` severity `none` against every build on file.
+- 2026-12-11, architecture 7 tuning: initial `S3_PEAK_HRS_2027` summed to 240 h/yr (100x too high for severe N-1 FFR contingency events, putting `E3` at 32-53 GWh); scaled to realistic severe N-1 contingency call duration (`4.00 h/yr = 240 min/yr`), switched FFR enrollment weights to near-uniform (`0.9->1.3`) so `cutoff_t6` drops from `2/6` to `1/6` and misses the call, raised Step 1 Group B ACPU shift to `-0.46..-0.50` so `raw_all` drops to `0/6`, and gave Atacama a gentler Step 2 relieving shift (`-0.08/+0.08`, 500 MWh ceiling) so all three single-drop calls are distinct (`860 MWh`, `600 MWh`, `0 MWh`) with `35/35 CORE PASS level 5` and `0/3,375` Cartesian flips.

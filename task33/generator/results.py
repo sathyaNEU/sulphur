@@ -1,8 +1,10 @@
 """Every figure the answer blocks and the golden files state, computed from the cut pack: reader.py parses target/
-into the arrays core.py's estimators take, core.world is pointed at those arrays (the alerts' oil or look-alike truth
-rides along for core's printed truth column only) and core.main() runs on the pack: the golden, the lattice, the
-battery, the run routes, the falsification check and corelib's verdict. Writes figures.json and effort.json from the
-same objects.
+into the arrays core.py's estimators take, core.world is pointed at those arrays (each alert's oil or look-alike truth
+and the slicks' lifetimes ride along for core's printed truth column only) and core.main() runs on the pack: the
+golden, the lattice, the battery, the run routes, the falsification check and corelib's verdict. The forks the
+determinism judge raised are closed here on the same arrays (step 2's stratified-flight and joint-likelihood routes
+with a seeded bootstrap, step 3's today's-level routes, step 1's alternative clocks). Writes figures.json and
+effort.json from the same objects.
 
     python3 task33/generator/results.py            -> generator/figures.json, generator/effort.json
 """
@@ -11,7 +13,6 @@ import io
 import json
 import math
 import os
-import re
 import sys
 
 import numpy as np
@@ -27,11 +28,12 @@ import world as WD  # noqa: E402
 N = C.NAMES
 KEYS = C.KEYS
 TIER = {0: "radar only", 1: "weekly", 2: "daily"}
-FIG_SECTOR = {"F1": None, "F2": "GL", "F3": "AV", "F4": "BR", "F5": "CA", "F6": "DU"}
+FIG_SECTOR = {"F1": "BR", "F2": "GL", "F3": "AV", "F4": "DU", "F5": "CA", "F6": "DU"}
+BOOT_SEED, BOOT_DRAWS = 37, 200
+ALERT_COLS = ("a_t", "named", "pas", "plac", "plac_off", "tasked", "delay", "oil", "a_real")
 
 
 def pack_world():
-    """The reader's arrays, with each alert's world truth (oil or look-alike) attached for core's truth column."""
     import pack
     Wp, meta = reader.read_all()
     W, _ = WD.WORLD()
@@ -41,43 +43,29 @@ def pack_world():
     for k in KEYS:
         w = dict(Wp[k])
         w["a_real"] = np.array([W[k]["a_real"][idx[a]] for a in w["alert_ids"]], bool)
+        w["life"] = W[k]["life"]
         out[k] = w
     return out, meta
 
 
 def run_core():
-    """core.main() on the pack: (spec, B, printout, exit)."""
+    """core.main() on the pack, then corelib's verdict: (spec, B, printout, exit)."""
     Wp, meta = pack_world()
     got = {}
-    real_run, real_world, real_build = corelib.run, C.world, C.build
-
-    def grab(spec):
-        got["spec"] = spec
-        return real_run(spec)
+    real_world, real_build = C.world, C.build
 
     def build():
         got["B"] = real_build()
         return got["B"]
     buf = io.StringIO()
-    corelib.run, C.world, C.build = grab, (lambda: Wp), build
+    C.world, C.build = (lambda: Wp), build
     try:
         with contextlib.redirect_stdout(buf):
-            code = C.main()
+            spec = C.main()
+            code = corelib.run(spec)
     finally:
-        corelib.run, C.world, C.build = real_run, real_world, real_build
-    return got["spec"], got["B"], buf.getvalue(), code, meta
-
-
-def median_life(form, th):
-    """The lifetime law's median, by bisection on core's own distribution function."""
-    lo, hi = 1e-6, 1e5
-    for _ in range(200):
-        mid = math.sqrt(lo * hi)
-        if float(C.cdf(form, th, mid)) < 0.5:
-            lo = mid
-        else:
-            hi = mid
-    return math.sqrt(lo * hi)
+        C.world, C.build = real_world, real_build
+    return spec, got["B"], buf.getvalue(), code, meta
 
 
 def tier(v):
@@ -92,406 +80,451 @@ def call_list(tot):
     return sorted("%s: %s" % (n, t) for n, t in call_of(tot).items())
 
 
-def floor_to(x, d):
-    f = 10 ** d
-    return math.floor(x * f) / f
+def r4(x):
+    return round(float(x), 4)
 
 
-def ceil_to(x, d):
-    f = 10 ** d
-    return math.ceil(x * f) / f
+# ------------------------------------------------------------------------------------------ step 2's other routes
+def strat_share(WW, k, find):
+    """The OIL share among a sector's flown alerts by named status, weighted by its named share; `find` gives each
+    flight's chance of finding a genuine slick (None: every genuine slick flown is found)."""
+    w = WW[k]
+    m = float(w["named"].mean())
+    out = 0.0
+    for s, wt in ((True, m), (False, 1 - m)):
+        fl = w["tasked"] & (w["named"] == s)
+        den = float(fl.sum()) if find is None else float(np.sum(find(w["delay"][fl])))
+        out += wt * (float(w["oil"][fl].sum()) / den if den > 0 else 0.0)
+    return float(min(out, 1.0))
+
+
+def joint_fit(WW, seq, f_free=True):
+    """The matching runs and the flights in one likelihood: an alert is genuine with its sector's share g; a genuine
+    alert names a ship with chance a + (1 - a) c, a look-alike with c (the shifted-date runs binomial in c); a flown
+    genuine alert is found with chance f times its slick's remaining life at the flight's delay (f free, or the
+    manual's 0.90), a flown look-alike never. Tasking enters through named status only, so it cancels."""
+    from scipy import optimize as opt, special as sp
+    idx, nm, fl, oil, q0, ks, ns = [], [], [], [], [], [], []
+    for i, k in enumerate(KEYS):
+        w = WW[k]
+        idx.append(np.full(w["a_t"].size, i))
+        nm.append(w["named"].astype(float))
+        fl.append(w["tasked"])
+        oil.append(w["oil"])
+        q0.append(np.where(w["tasked"], seq(w["delay"]), 0.0))
+        ks.append(float(w["plac"].sum()))
+        ns.append(float(w["plac"].size))
+    idx, nm, fl, oil, q0 = (np.concatenate(x) for x in (idx, nm, fl, oil, q0))
+    ks, ns = np.array(ks), np.array(ns)
+
+    def nll(x):
+        g = sp.expit(x[:7])[idx]
+        a = sp.expit(x[7])
+        c = sp.expit(x[8:15])
+        cs = c[idx]
+        f = sp.expit(x[15]) if f_free else C.P_SEE
+        q = np.clip(q0 * f, 1e-12, 1 - 1e-12)
+        pg = a + (1 - a) * cs
+        lg = np.where(nm == 1, pg, 1 - pg) * np.where(fl, np.where(oil, q, 1 - q), 1.0)
+        ln = np.where(nm == 1, cs, 1 - cs) * np.where(fl, np.where(oil, 0.0, 1.0), 1.0)
+        return -(np.log(g * lg + (1 - g) * ln + 1e-300).sum() + (ks * np.log(c) + (ns - ks) * np.log(1 - c)).sum())
+    x0 = np.concatenate([np.full(7, 0.0), [0.2], np.full(7, -2.0), [1.5]])
+    r = opt.minimize(nll, x0, method="BFGS")
+    return {k: float(sp.expit(r.x[i])) for i, k in enumerate(KEYS)}, float(sp.expit(r.x[7])), \
+        (float(sp.expit(r.x[15])) if f_free else C.P_SEE)
+
+
+def step2_routes(WW, seq):
+    a = C.a_hat(WW)
+    out = {"golden": {k: C.share(WW, k, a) for k in KEYS},
+           "flights by named status, raw": {k: strat_share(WW, k, None) for k in KEYS},
+           "flights by named status, survival and the 0.90 sighting rate":
+               {k: strat_share(WW, k, lambda d: C.P_SEE * seq(d)) for k in KEYS},
+           "flights by named status, survival with no find correction":
+               {k: strat_share(WW, k, seq) for k in KEYS}}
+    out["joint likelihood, find chance fitted"] = joint_fit(WW, seq, True)[0]
+    out["joint likelihood, the 0.90 sighting rate"] = joint_fit(WW, seq, False)[0]
+    return out
+
+
+# ------------------------------------------------------------------------------------------ step 3's other routes
+def step3_routes(W):
+    post = C.MONTHS >= C.TSS_M
+    q_obs = (W["CA"]["lane_tr"]["CRK-N"] + W["DU"]["lane_tr"]["DML-NI"]).astype(float)
+    ni = W["DU"]["lane_tr"]["DML-NI"].astype(float)
+    own = {"CA": W["CA"]["lane_tr"]["CRK-S"].astype(float), "DU": W["DU"]["lane_tr"]["DML"].astype(float)}
+    own27 = {k: float(C.loglin(own[k], C.MONTHS).sum()) for k in own}
+    q27 = float(C.loglin(q_obs, C.MONTHS).sum())
+    out, shares = {}, {}
+    for lab, sl in (("the offshore share in the record's last month carried through 2027", slice(71, 72)),
+                    ("the offshore share in the record's last quarter carried through 2027", slice(69, 72))):
+        s = float(ni[sl].sum() / q_obs[sl].sum())
+        shares[lab] = s
+        out[lab] = {"CA": own27["CA"] + q27 * (1 - s), "DU": own27["DU"] + q27 * s}
+    tot = {k: sum(W[k]["lane_tr"].values()).astype(float) for k in ("CA", "DU")}
+    out["the last twelve months of each sector's own lanes as 2027 (seasonal naive)"] = \
+        {k: float(tot[k][-12:].sum()) for k in ("CA", "DU")}
+    fit_share = C.split_path(ni[post] / np.maximum(q_obs[post], 1.0), C.MONTHS[post])
+    return out, shares, own27, q27, fit_share
 
 
 def compute():
     spec, B, printout, code, meta = run_core()
     assert code == 0, "core.py on the pack: " + "; ".join(l for l in printout.splitlines() if l.startswith("FAIL"))
-    W, LAW, EL, CATCH, PPV, TR = B["W"], B["LAW"], B["EL"], B["CATCH"], B["PPV"], B["TR"]
+    W, R1, R2, R3, T = B["W"], B["R1"], B["R2"], B["R3"], B["T"]
+    gform, MASS = B["gform"], B["MASS"]
+    mg = MASS[gform]
+    th = B["laws"][gform]
     figs = {f["id"]: f for f in spec["figures"]}
     members = spec["members"]
     golden = {n: m["golden"] for n, m in members.items()}
     call = call_of(golden)
-    lat = spec["lattice"]
-    rr = spec["run_routes"]
+    lat, rr = spec["lattice"], spec["run_routes"]
     nfam = len(next(iter(members.values()))["family"])
     fam_calls = [call_list({n: members[n]["family"][i] for n in members}) for i in range(nfam)]
-    F = {}
-    # ---------------------------------------------------------------- the call and the sector table
+    F = {"seed": C.SEED, "tier lines": list(C.LINES), "call": call,
+         "call sets": {t: [n for n in members if call[n] == t] for t in ("daily", "weekly", "radar only")}}
+
+    # ---------------------------------------------------------------- the sector table (the CSV's rows)
     sect = {}
     for k in KEYS:
         w = W[k]
         tot = golden[N[k]]
-        sect[N[k]] = {"alerts": int(w["a_t"].size), "catch": round(CATCH["golden"][k], 3),
-                      "genuine share": round(PPV["golden"][k], 3), "transits 2027": int(round(TR["golden"][k])),
-                      "transits 2027 shown": int(round(TR["golden"][k], -1)),
-                      "transits 2021 to 2026": int(w["tr"].sum()), "discharges 2027": round(tot, 1),
-                      "discharges raw": tot, "tier": call[N[k]],
-                      "chance rate": round(C.chance_rate(w), 3), "named share": round(float(w["match"].mean()), 3),
-                      "flag share": round(PPV["flag"][k], 3), "flights share": round(PPV["flights"][k], 3),
-                      "catch read as lifetime": round(CATCH["hurried"][k], 3),
-                      "transits average": int(round(TR["mean"][k])),
-                      "verified": int(w["ver"].sum()), "confirmed": int(w["conf"].sum()),
-                      "usable scenes": int(w["ok"].sum()), "scenes": int(w["sc"].size),
-                      "finds": len(w["finds"])}
-    F["call"] = call
-    F["tier lines"] = list(C.LINES)
+        sect[N[k]] = {"discharges 2027": round(tot, 1), "discharges raw": tot, "tier": call[N[k]],
+                      "catch": round(R1["golden"][k][0], 3), "catch raw": R1["golden"][k][0],
+                      "catch all slicks": round(R1["golden"][k][1], 4),
+                      "genuine share": round(R2["golden"][k], 3), "genuine share raw": R2["golden"][k],
+                      "transits 2027": int(round(R3["golden"][k])), "transits raw": R3["golden"][k],
+                      "alerts": int(w["a_t"].size), "transits 2021 to 2026": int(w["tr"].sum()),
+                      "named": int(w["named"].sum()), "named share": round(float(w["named"].mean()), 3),
+                      "chance rate": round(C.chance_rate(w), 4),
+                      "flown named": int((w["tasked"] & w["named"]).sum()),
+                      "flown unnamed": int((w["tasked"] & ~w["named"]).sum()),
+                      "tasking named": round(float(w["tasked"][w["named"]].mean()), 3),
+                      "tasking unnamed": round(float(w["tasked"][~w["named"]].mean()), 3),
+                      "oil found": int(w["oil"].sum()), "oil found named": int((w["oil"] & w["named"]).sum()),
+                      "flights": int(w["tasked"].sum()), "scenes": int(w["sc"].size), "usable scenes": int(w["ok"].sum()),
+                      "finds": len(w["finds"]),
+                      "counted 2021 to 2026": round(w["a_t"].size * R2["golden"][k] * R1["golden"][k][2]
+                                                    / R1["golden"][k][1], 1),
+                      "per 1,000 transits": round(1000 * w["a_t"].size * R2["golden"][k] * R1["golden"][k][2]
+                                                  / R1["golden"][k][1] / w["tr"].sum(), 3)}
+        line = min(C.LINES, key=lambda l: abs(tot - l))
+        sp = max(abs(v - tot) for v in members[N[k]]["family"])
+        sect[N[k]].update({"nearest line": line, "margin": round(tot - line, 1), "battery spread": round(sp, 1),
+                           "margin over spread": round(abs(tot - line) / sp, 1)})
     F["sectors"] = sect
-    F["call sets"] = {t: [n for n in members if call[n] == t] for t in ("daily", "weekly", "radar only")}
-    # the matching runs and the verification flights fitted together by likelihood (filed, not graded): each alert
-    # is genuine with its sector's share; a genuine alert names a vessel with chance a + (1 - a) c, a chance one with
-    # c (the shifted-date runs enter the likelihood too); a flight finds a genuine slick at the sighting rate times
-    # its remaining life at the flight's delay, by day 0.90 and outside 08:00 to 16:00 a rate fitted freely
-    from scipy import optimize as _opt, special as _sp
-    def joint_fit(form, th, WW=None):
-        WW = W if WW is None else WW
-        idx, nm, fl, oil, q0, dy, ks, ns = [], [], [], [], [], [], [], []
-        for i, k in enumerate(KEYS):
-            w = WW[k]
-            m = w["a_t"].size
-            v = np.asarray(w["ver"], bool)
-            d = np.where(v, w["delay"], 0.0)
-            idx.append(np.full(m, i)); nm.append(np.asarray(w["match"], float)); fl.append(v)
-            oil.append(np.asarray(w["conf"], bool)); q0.append(np.where(v, C.surv_eq(form, th, d), 0.0))
-            hod = np.mod(w["a_t"] + d, 24.0)
-            dy.append((hod >= 8.0) & (hod < 16.0))
-            ks.append(float(w["plac"].sum())); ns.append(float(w["plac"].size))
-        idx, nm, fl, oil, q0, dy = (np.concatenate(x) for x in (idx, nm, fl, oil, q0, dy))
-        ks, ns = np.array(ks), np.array(ns)
 
-        def nll(x):
-            g = _sp.expit(x[:7])[idx]
-            a = _sp.expit(x[7])
-            c = _sp.expit(x[8:15])
-            cs = c[idx]
-            q = q0 * np.where(dy, C.P_SEE, _sp.expit(x[15]))
-            pg = a + (1 - a) * cs
-            lg = np.where(nm == 1, pg, 1 - pg) * np.where(fl, np.where(oil, q, 1 - q), 1.0)
-            ln = np.where(nm == 1, cs, 1 - cs) * np.where(fl, np.where(oil, 0.0, 1.0), 1.0)
-            return -(np.log(g * lg + (1 - g) * ln).sum() + (ks * np.log(c) + (ns - ks) * np.log(1 - c)).sum())
-        x0 = np.concatenate([np.zeros(7), [0.2], np.full(7, -2.0), [1.0]])
-        r = _opt.minimize(nll, x0, method="BFGS")
-        return {k: float(_sp.expit(r.x[i])) for i, k in enumerate(KEYS)}, float(_sp.expit(r.x[15]))
-    jg, jn = joint_fit(*LAW["golden"])
-    jtot = {N[k]: C.discharges(W, k, CATCH["golden"][k], jg[k], TR["golden"][k]) for k in KEYS}
-    jlaw = [joint_fit(*LAW[v])[0] for v in B["V1"]]
-    F["joint route"] = {"share": {N[k]: round(jg[k], 3) for k in KEYS}, "night rate": round(jn, 3),
-                        "totals": {a: round(b, 1) for a, b in jtot.items()}, "call": call_of(jtot),
-                        "same call": call_of(jtot) == call,
-                        "law range": {N[k]: [round(min(j[k] for j in jlaw), 3), round(max(j[k] for j in jlaw), 3)]
-                                      for k in ("AV", "BR")}}
-    # how tightly each estimate of the genuine share is supported: alerts resampled within each sector (seed 1,
-    # 200 draws), the matching run netted for chance, the survival-corrected flights and the joint fit
-    rng = np.random.default_rng(1)
-    def m_run(WW):
-        num = sum(float(WW[k]["match"][WW[k]["conf"]].sum() - WW[k]["conf"].sum() * C.chance_rate(WW[k])) for k in KEYS)
-        den = sum(float(WW[k]["conf"].sum() * (1 - C.chance_rate(WW[k]))) for k in KEYS)
-        a = num / den
-        return {k: (float(WW[k]["match"].mean()) - C.chance_rate(WW[k])) / (a * (1 - C.chance_rate(WW[k]))) for k in KEYS}
-    def f_run(WW):
-        out = {}
-        for k in KEYS:
-            v = np.asarray(WW[k]["ver"], bool)
-            se = C.surv_eq(*LAW["golden"], WW[k]["delay"][v])
-            out[k] = float(WW[k]["conf"].sum() / np.sum(C.P_SEE * se))
-        return out
-    assert all(abs(m_run(W)[k] - PPV["golden"][k]) < 1e-9 for k in KEYS)
-    draws = {"matching": [], "flights": [], "joint": []}
-    for _ in range(200):
+    # ---------------------------------------------------------------- the graded figures
+    def shown(fid, g):
+        return int(round(g)) if fid in ("F5", "F6") else round(g, 3)
+    F["figures"] = {}
+    for fid, f in figs.items():
+        own = {"R1": "S1", "R2": "S2", "R3": "S3"}[f["step"]]
+        F["figures"][fid] = {"golden": r4(f["golden"]), "shown": shown(fid, f["golden"]), "step": f["step"],
+                             "sector": N[FIG_SECTOR[fid]], "band": [r4(b) for b in f["band"]],
+                             "band shown": [shown(fid, b) for b in f["band"]],
+                             "family range": [shown(fid, min(f["family"])), shown(fid, max(f["family"]))],
+                             "own stump lost": shown(fid, f["lattice"][own]),
+                             "routes": {a: shown(fid, b) for a, b in f["routes"].items()}}
+
+    # ---------------------------------------------------------------- step 1 working
+    aic = B["aic"]
+    best = min(aic.values())
+    clock_rows = []
+    for lo in range(0, 24, 1):
+        sl = slice(lo * C.NSUB, (lo + 1) * C.NSUB)
+        clock_rows.append([lo, r4(B["f_g"][sl].sum() / B["f_g"].sum()), r4(B["f_d"][sl].sum() / B["f_d"].sum())])
+    catch_hour = {}
+    mm = np.where(C.COUNTED, mg, 0.0)
+    for k in KEYS:
+        cb = T[k][0] @ mm / mm.sum()
+        catch_hour[N[k]] = [r4(cb[h * C.NSUB:(h + 1) * C.NSUB].mean()) for h in range(24)]
+    net_hours = {}
+    for k in KEYS:
+        net, own_n = C.netted_hours(W[k])
+        net_hours[N[k]] = {"named": int(W[k]["named"].sum()), "own ships": round(float(own_n), 1),
+                           "netted by hour": [round(float(net[h * C.NSUB:(h + 1) * C.NSUB].sum()), 2) for h in range(24)]}
+    F["step1"] = {"finds": meta["finds"], "looks": meta["looks"], "law": gform,
+                  "params": [r4(x) for x in th], "mean life h": round(C.mean_life(gform, th), 2),
+                  "under an hour": round(1 - float(mg[C.COUNTED].sum()), 4),
+                  "aic over best": {f: round(aic[f] - best, 1) for f in aic},
+                  "admitted": B["admitted"], "loglik": {f: round(B["ll"][f], 2) for f in B["ll"]},
+                  "fits": {f: [r4(x) for x in B["laws"][f]] for f in B["laws"]},
+                  "clock by hour": clock_rows,
+                  "clock 18 to 21": round(float(B["f_g"][18 * C.NSUB:21 * C.NSUB].sum() / B["f_g"].sum()), 3),
+                  "caught 15 to 18": round(float(B["f_d"][15 * C.NSUB:18 * C.NSUB].sum() / B["f_d"].sum()), 3),
+                  "catch by hour": catch_hour, "netted hours": net_hours,
+                  "catch": {N[k]: round(R1["golden"][k][0], 4) for k in KEYS},
+                  "catch caught hours": {N[k]: round(R1["rigorous"][k][0], 4) for k in KEYS},
+                  "catch any hour": {N[k]: round(R1["hurried"][k][0], 4) for k in KEYS},
+                  "report chance": C.P_DET, "sighting rate": C.P_SEE, "wind window": list(C.WIN),
+                  "counted from h": C.L_MIN}
+    # step 1's alternative clocks (the judge's fork 3)
+    dark = np.where((C.SUB_H >= 18.0) | (C.SUB_H < 6.0), 1.0, 0.0)
+    scene_h = np.zeros(C.NJ)
+    for k in KEYS:
+        scene_h += np.bincount(np.floor((W[k]["a_t"] % 24) * C.NSUB).astype(int) % C.NJ, minlength=C.NJ)
+    clocks = {"discharges uniform over the dark hours (18:00 to 06:00 UTC)": dark,
+              "the caught hours read as the clock": B["f_d"],
+              "the alerts' scene hours read as the clock": scene_h + 1e-12,
+              "discharges at any hour": B["f_u"]}
+    alt1 = {}
+    for lab, f in clocks.items():
+        v = {fid: C.catch(T[FIG_SECTOR[fid]][0], f, mg, True) for fid in ("F1", "F2")}
+        alt1[lab] = {"F1": r4(v["F1"]), "F2": r4(v["F2"]),
+                     "inside F1 band": figs["F1"]["band"][0] <= v["F1"] <= figs["F1"]["band"][1],
+                     "inside F2 band": figs["F2"]["band"][0] <= v["F2"] <= figs["F2"]["band"][1]}
+        tt = {N[k]: C.discharges(W, k, C.catch(T[k][0], f, mg, False), R1["golden"][k][2], R2["golden"][k],
+                                 R3["golden"][k]) for k in KEYS}
+        alt1[lab]["totals"] = {a: round(b, 1) for a, b in tt.items()}
+        alt1[lab]["call"] = call_of(tt)
+        alt1[lab]["same call"] = call_of(tt) == call
+    F["step1 routes"] = alt1
+
+    # ---------------------------------------------------------------- step 2 working and its other routes
+    tk = {}
+    for k in KEYS:
+        w = W[k]
+        tk[N[k]] = [round(float(w["tasked"][w["named"]].mean()), 3), round(float(w["tasked"][~w["named"]].mean()), 3)]
+    allW = {c: np.concatenate([W[k][c] for k in KEYS]) for c in ("named", "oil", "tasked")}
+    F["step2"] = {"naming rate": round(B["A"]["golden"], 4), "naming rate as they come": round(B["A"]["rigorous"], 4),
+                  "naming rate pooled tasking": round(B["A"]["pooled"], 4),
+                  "naming rate halves": [round(B["A"]["half%d" % i], 4) for i in range(4)],
+                  "tasking by named status": tk,
+                  "tasking pooled": [round(float(allW["tasked"][allW["named"]].mean()), 3),
+                                     round(float(allW["tasked"][~allW["named"]].mean()), 3)],
+                  "oil found": int(allW["oil"].sum()), "oil found named": int((allW["oil"] & allW["named"]).sum()),
+                  "flights": int(allW["tasked"].sum()),
+                  "chance rate": {N[k]: round(C.chance_rate(W[k]), 4) for k in KEYS},
+                  "share": {N[k]: round(R2["golden"][k], 4) for k in KEYS},
+                  "share as they come": {N[k]: round(R2["rigorous"][k], 4) for k in KEYS},
+                  "flights' raw oil share": {N[k]: round(R2["flights"][k], 4) for k in KEYS},
+                  "shifted runs": C.N_PLAC}
+    seq = lambda d: C.surv_eq(gform, th, d)   # noqa: E731
+    base = step2_routes(W, seq)
+    jf = joint_fit(W, seq, True)
+    rng = np.random.default_rng(BOOT_SEED)
+    draws = {lab: [] for lab in base}
+    for _ in range(BOOT_DRAWS):
         WW = {}
         for k in KEYS:
             w = W[k]
             ii = rng.integers(0, w["a_t"].size, w["a_t"].size)
-            WW[k] = {c: (w[c][ii] if c in ("a_t", "match", "pas", "plac", "plac_off", "ver", "delay", "conf", "a_real") else w[c]) for c in w}
-        draws["matching"].append(m_run(WW))
-        draws["flights"].append(f_run(WW))
-        draws["joint"].append(joint_fit(*LAW["golden"], WW)[0])
-    F["genuine share spread"] = {"seed": 1, "draws": 200,
-                                 **{lab: {N[k]: round(float(np.std([d[k] for d in v], ddof=1)), 3) for k in KEYS}
-                                    for lab, v in draws.items()}}
-    # the joint fit is a defensible estimate of step 2's shares (SF19): its range across the lifetime laws widens
-    # F3's and F4's bands, with the audit's 3% floor beyond it
-    for fid, k in (("F3", "AV"), ("F4", "BR")):
-        jl, jh = min(j[k] for j in jlaw), max(j[k] for j in jlaw)
-        b = figs[fid]["band"]
-        figs[fid]["band"] = [round(min(b[0], jl * (1 - corelib.BAND_FLOOR)), 4),
-                             round(max(b[1], jh * (1 + corelib.BAND_FLOOR)), 4)]
-    # ---------------------------------------------------------------- the graded figures
-    def shown(fid, g):
-        if fid in ("F5", "F6"):
-            return int(round(g, -1))
-        return round(g, 3)
+            WW[k] = {c: (w[c][ii] if c in ALERT_COLS else w[c]) for c in w}
+        r = step2_routes(WW, seq)
+        for lab in base:
+            draws[lab].append(r[lab])
+    alt2 = {}
+    for lab, v in base.items():
+        tt = {N[k]: C.discharges(W, k, R1["golden"][k][1], R1["golden"][k][2], v[k], R3["golden"][k]) for k in KEYS}
+        sd = {fid: float(np.std([d[FIG_SECTOR[fid]] for d in draws[lab]], ddof=1)) for fid in ("F3", "F4")}
+        alt2[lab] = {"F3": r4(v["AV"]), "F4": r4(v["DU"]), "sd F3": r4(sd["F3"]), "sd F4": r4(sd["F4"]),
+                     "inside F3 band": figs["F3"]["band"][0] <= v["AV"] <= figs["F3"]["band"][1],
+                     "inside F4 band": figs["F4"]["band"][0] <= v["DU"] <= figs["F4"]["band"][1],
+                     "shares": {N[k]: round(v[k], 3) for k in KEYS},
+                     "totals": {a: round(b, 1) for a, b in tt.items()}, "call": call_of(tt),
+                     "same call": call_of(tt) == call}
+    g = alt2["golden"]
+    for lab, v in alt2.items():
+        v["tighter than the golden"] = lab != "golden" and (v["sd F3"] < g["sd F3"] or v["sd F4"] < g["sd F4"])
+    F["step2 routes"] = alt2
+    F["bootstrap"] = {"seed": BOOT_SEED, "draws": BOOT_DRAWS, "resampled": "alerts within each sector"}
+    F["joint"] = {"naming rate": round(jf[1], 3), "find chance": round(jf[2], 3)}
 
-    def band_shown(fid, b):
-        if fid in ("F5", "F6"):
-            return [int(math.floor(b[0] / 10) * 10), int(math.ceil(b[1] / 10) * 10)]
-        return [floor_to(b[0], 3), ceil_to(b[1], 3)]
+    # ---------------------------------------------------------------- step 3 working and its other routes
+    alt3_raw, shares, own27, q27, fit_share = step3_routes(W)
+    alt3 = {}
+    for lab, v in alt3_raw.items():
+        t3 = dict(R3["golden"])
+        t3.update(v)
+        tt = {N[k]: C.discharges(W, k, R1["golden"][k][1], R1["golden"][k][2], R2["golden"][k], t3[k]) for k in KEYS}
+        alt3[lab] = {"F5": int(round(v["CA"])), "F6": int(round(v["DU"])),
+                     "inside F5 band": figs["F5"]["band"][0] <= v["CA"] <= figs["F5"]["band"][1],
+                     "inside F6 band": figs["F6"]["band"][0] <= v["DU"] <= figs["F6"]["band"][1],
+                     "totals": {a: round(b, 1) for a, b in tt.items()}, "call": call_of(tt),
+                     "same call": call_of(tt) == call}
+        if lab in shares:
+            alt3[lab]["offshore share"] = round(shares[lab], 3)
+    F["step3 routes"] = alt3
+    post = C.MONTHS >= C.TSS_M
+    q_obs = (W["CA"]["lane_tr"]["CRK-N"] + W["DU"]["lane_tr"]["DML-NI"]).astype(float)
+    ni = W["DU"]["lane_tr"]["DML-NI"].astype(float)
+    F["step3"] = {"transits": {N[k]: int(round(R3["golden"][k])) for k in KEYS},
+                  "level step": {N[k]: int(round(R3["hurried"][k])) for k in ("CA", "DU")},
+                  "split held": {N[k]: int(round(R3["rigorous"][k])) for k in ("CA", "DU")},
+                  "ramp on totals": {N[k]: int(round(R3["one_fact"][k])) for k in ("CA", "DU")},
+                  "own lanes 2027": {"CRK-S": int(round(own27["CA"])), "DML": int(round(own27["DU"]))},
+                  "northbound flow 2027": int(round(q27)),
+                  "offshore share by month": [[WD.month_label(int(m)), round(float(ni[m] / q_obs[m]), 3)]
+                                              for m in np.where(post)[0]],
+                  "offshore share 2027 fitted": [round(float(x), 3) for x in fit_share],
+                  "offshore share 2027 mean": round(float(np.sum(fit_share * C.loglin(q_obs, C.MONTHS)) / q27), 3),
+                  "offshore share last month": round(float(ni[71] / q_obs[71]), 3),
+                  "battery": {v: {N[k]: int(round(R3[v][k])) for k in ("CA", "DU")} for v in B["V3"]},
+                  "filled lane rows": meta["filled lane rows"]}
 
-    F["figures"] = {}
-    for fid, f in figs.items():
-        own = {"R1": "S1", "R2": "S2"}.get(f["step"])
-        F["figures"][fid] = {"golden": f["golden"], "shown": shown(fid, f["golden"]), "band": f["band"],
-                             "band shown": band_shown(fid, f["band"]), "step": f["step"],
-                             "sector": N[FIG_SECTOR[fid]] if FIG_SECTOR[fid] else None,
-                             "own stump lost": (round(f["lattice"][own], 3) if own else None),
-                             "routes": {a: (shown(fid, b) if b is not None else None) for a, b in f["routes"].items()},
-                             "family range": [shown(fid, min(f["family"])), shown(fid, max(f["family"]))]}
-    # ---------------------------------------------------------------- step 1 working
-    th_g, th_n = B["th_g"], B["th_n"]
-    lt = {}
-    for name in ("golden", "hurried", "rigorous", "v_weibull", "v_w36", "v_24", "v_36", "v_w24", "cut24", "over"):
-        lt[name] = {"median h": round(median_life(*LAW[name]), 2), "12 h share": round(EL[name], 3),
-                    "Glasson Outer catch": round(CATCH[name]["GL"], 3)}
-    m = re.search(r"lognormal loglik (-?[\d.]+), Weibull (-?[\d.]+), Erlang-2 (-?[\d.]+)", printout)
-    F["step1"] = {"finds": meta["finds"], "lognormal": [round(th_g[0], 3), round(th_g[1], 3)],
-                  "read as lifetime": [round(th_n[0], 3), round(th_n[1], 3)],
-                  "loglik": {"lognormal": float(m.group(1)), "Weibull": float(m.group(2)),
-                             "Erlang-2": float(m.group(3))},
-                  "Erlang-2 below": round(float(m.group(1)) - float(m.group(3)), 1),
-                  "laws": lt, "re-sighting half-life h": round(B["half"], 2),
-                  "quadrature": "exact over births and the law's mass", "seed": C.SEED,
-                  "checks": int(sum(len(f[0]) + 1 for k in KEYS for f in W[k]["finds"])),
-                  "report chance": C.P_DET, "sighting rate": C.P_SEE, "tracking hours": C.GAP_MAX,
-                  "counted from h": C.L_MIN}
-    # ---------------------------------------------------------------- step 2 working
-    conf_all = sum(int(W[k]["conf"].sum()) for k in KEYS)
-    conf_named = sum(int((W[k]["conf"] & W[k]["match"]).sum()) for k in KEYS)
-    F["step2"] = {"attribution": round(C.a_hat(W), 3), "attribution unnetted": round(C.a_hat(W, net=False), 3),
-                  "confirmed": conf_all, "confirmed named": conf_named,
-                  "confirmed unnamed share": round(1 - conf_named / conf_all, 2),
-                  "shifted runs": C.N_PLAC,
-                  "half-run range": {N[k]: [round(min(PPV[v][k] for v in B["V2"]), 3),
-                                            round(max(PPV[v][k] for v in B["V2"]), 3)] for k in ("AV", "BR")}}
-    # ---------------------------------------------------------------- step 3 working
-    F["step3"] = {kind: {N[k]: int(round(TR[kind][k], 0 if kind == "mean" else -1)) for k in ("CA", "DU")}
-                  for kind in ("golden", "dummies", "post_only", "last12", "last12_flat", "mean")}
-    F["step3"]["filled lane rows"] = meta["filled lane rows"]
     # ---------------------------------------------------------------- lattice, routes, battery, falsification
     F["lattice totals"] = {key: {a: round(b, 1) for a, b in v.items()} for key, v in lat.items()}
     F["lattice calls"] = {key: call_of(v) for key, v in lat.items()}
     F["lattice moved"] = {key: {a: call_of(v)[a] for a in v if call_of(v)[a] != call[a]} for key, v in lat.items()}
     F["run routes"] = {key: {a: round(b, 1) for a, b in v.items()} for key, v in rr.items()}
     F["run route calls"] = {key: call_of(v) for key, v in rr.items()}
-    F["over sides"] = {s: {a: round(b, 1) for a, b in spec["stumps"][s]["sides"]["over"].items()} for s in ("S1", "S2")}
+    F["over sides"] = {s: {a: round(b, 1) for a, b in spec["stumps"][s]["sides"]["over"].items()}
+                       for s in ("S1", "S2", "S3")}
+    F["rigorous route"] = {a: round(b, 1) for a, b in members_route(members, "rigorous").items()}
+    F["direct route"] = {a: round(b, 1) for a, b in members_route(members, "direct").items()}
     F["battery"] = {"variants": nfam, "calls agreeing": sum(1 for c in fam_calls if c == call_list(golden)),
                     "spread": {n: round(max(abs(v - members[n]["golden"]) for v in members[n]["family"]), 1)
-                               for n in members}}
-    near = {}
-    for n in members:
-        g = members[n]["golden"]
-        line = min(C.LINES, key=lambda l: abs(g - l))
-        sp = max(abs(v - g) for v in members[n]["family"])
-        near[n] = {"line": line, "distance": round(g - line, 1), "spreads": round(abs(g - line) / sp, 1)}
-    F["nearest"] = near
+                               for n in members},
+                    "range": {n: [round(min(members[n]["family"]), 1), round(max(members[n]["family"]), 1)]
+                              for n in members},
+                    "V1": B["V1"], "V2": B["V2"], "V3": B["V3"]}
     fal = spec["falsification"]
     F["falsification"] = {"observed": round(fal["truth"], 2), "golden": round(fal["golden"], 2),
                           "rivals": {a: round(b, 2) for a, b in fal["rivals"].items()},
-                          "alerts": conf_named}
-    # the falsification method, as core prints it
-    mm = re.search(r"falsification method: flights ([\d.]+) to ([\d.]+) h after the scene.*?the world's law ([\d.]+); "
-                   r"the honest family (\{.*?\}); without the flight's survival ([\d.]+); without chance names ([\d.]+)",
-                   printout)
-    hon = {a: float(b) for a, b in re.findall(r"'(v_\w+)': (?:np\.float64\()?([\d.]+)", mm.group(4))}
-    mo = re.search(r"chance-ship offset from the shifted-date runs ([\d.]+) h", printout)
-    F["falsification"].update({
-        "delay range h": [round(float(mm.group(1)), 2), round(float(mm.group(2)), 2)],
-        "world law": round(float(mm.group(3)), 2), "honest forms": hon,
-        "honest range": [round(min(hon.values()), 2), round(max(hon.values()), 2)],
-        "without survival": round(float(mm.group(5)), 2), "without chance names": round(float(mm.group(6)), 2),
-        "chance offset h": round(float(mo.group(1)), 2), "attribution": round(C.a_hat(W), 3),
-        "off": {"golden": round(abs(fal["golden"] - fal["truth"]), 2),
-                **{a: round(abs(b - fal["truth"]), 2) for a, b in fal["rivals"].items()}}})
-    # the battery's variants by name, and the largest moves on Glasson Outer
-    LAWNAME = {"weibull": "Weibull", "w": "Weibull", "ll": "log-logistic", "ga": "gamma", "mx": "two-exponential "
-               "mixture", "gg": "generalised gamma"}
-
-    def v1name(v):
-        if v == "v_weibull":
-            return "Weibull, 48 h"
-        if v in ("v_24", "v_36"):
-            return "lognormal, %s h" % v[2:]
-        tag = v[2:].rstrip("0123456789")
-        cut = v[2 + len(tag):] or "48"
-        return "%s, %s h" % (LAWNAME[tag], cut)
-    V1, V2, V3 = B["V1"], B["V2"], B["V3"]
-    vnames = ["lifetime " + v1name(v) for v in V1[1:]] + ["shifted-date half %d" % i for i in range(1, len(V2))] + \
-        ["transits " + v for v in V3[1:]] + \
-        ["crossed: %s; half %d; transits %s" % (v1name(V1[(i % (len(V1) - 1)) + 1]), (i * 2 % (len(V2) - 1)) + 1,
-                                                V3[(i % (len(V3) - 1)) + 1]) for i in range(6)]
-    assert len(vnames) == nfam
-    glf = members["Glasson Outer"]["family"]
-    ilo, ihi = int(np.argmin(glf)), int(np.argmax(glf))
-    F["battery"]["Glasson Outer low"] = {"variant": vnames[ilo], "total": round(glf[ilo], 1),
-                                         "move": round(round(glf[ilo], 1) - round(golden["Glasson Outer"], 1), 1),
-                                         "gap": abs(round(round(glf[ilo], 1) - round(golden["Glasson Outer"], 1), 1))}
-    F["battery"]["Glasson Outer high"] = {"variant": vnames[ihi], "total": round(glf[ihi], 1),
-                                          "move": round(round(glf[ihi], 1) - round(golden["Glasson Outer"], 1), 1),
-                                         "gap": abs(round(round(glf[ihi], 1) - round(golden["Glasson Outer"], 1), 1))}
-    F["battery"]["laws"] = len(V1)
-    F["battery"]["names"] = vnames
-    F["step1"]["family F1"] = {v1name(v) if v != "golden" else "lognormal, 48 h": round(EL[v], 3) for v in V1}
-    F["step1"]["family F2"] = {v1name(v) if v != "golden" else "lognormal, 48 h": round(CATCH[v]["GL"], 3) for v in V1}
-    # the 2021 to 2026 average transits carried through (the hurried transits route)
-    avg = {N[k]: C.discharges(W, k, CATCH["golden"][k], PPV["golden"][k], TR["mean"][k]) for k in KEYS}
-    F["average transits route"] = {"totals": {a: round(b, 1) for a, b in avg.items()}, "call": call_of(avg),
-                                   "moved": {a: t for a, t in call_of(avg).items() if t != call[a]}}
-    # route 6: the last twelve months grown a year by the fitted trend
-    F["step3"]["last12 exact"] = {N[k]: int(round(TR["last12"][k])) for k in ("CA", "DU")}
-    F["step3"]["last12 growth"] = {N[k]: round(TR["last12"][k] / float(W[k]["tr"][-12:].sum()), 3) for k in ("CA", "DU")}
-    # the survival-corrected verification-flight route (filed, not graded): confirmed over the flights' expected
-    # finds, each flight finding a genuine slick at the sighting rate times its remaining life after the report
-    th_g = B["th_g"]
-    fl, fl_tot, night = {}, {}, 0
-    for k in KEYS:
-        w = W[k]
-        v = w["ver"]
-        se = C.surv_eq("lognormal", th_g, w["delay"][v])
-        fl[k] = float(w["conf"].sum() / np.sum(C.P_SEE * se))
-        fl_tot[N[k]] = C.discharges(W, k, CATCH["golden"][k], fl[k], TR["golden"][k])
-        hod = np.mod(w["a_t"][v] + w["delay"][v], 24.0)
-        night += int(((hod < 8.0) | (hod >= 16.0)).sum())
-    nver = sum(int(W[k]["ver"].sum()) for k in KEYS)
-    F["flight route"] = {"share": {N[k]: round(fl[k], 3) for k in KEYS}, "totals": {a: round(b, 1) for a, b in fl_tot.items()},
-                         "call": call_of(fl_tot), "same call": call_of(fl_tot) == call,
-                         "flights": nver, "outside 08 to 16": night,
-                         "verified": {N[k]: int(W[k]["ver"].sum()) for k in KEYS},
-                         "confirmed": {N[k]: int(W[k]["conf"].sum()) for k in KEYS},
-                         "raw share": {N[k]: round(float(W[k]["conf"].sum() / W[k]["ver"].sum()), 3) for k in KEYS}}
-    # the naming rate of genuine slicks per sector in place of one for the record
-    ah = C.a_hat(W)
-    qk, pk, chi = {}, {}, 0.0
-    for k in KEYS:
-        w = W[k]
-        cm = w["conf"]
-        n, x, c = int(cm.sum()), int(w["match"][cm].sum()), C.chance_rate(w)
-        qk[N[k]] = (x - n * c) / (n * (1 - c))
-        pk[N[k]] = (float(w["match"].mean()) - c) / (qk[N[k]] * (1 - c))
-        p = c + (1 - c) * ah
-        chi += (x - n * p) ** 2 / (n * p * (1 - p))
-    pval = math.exp(-chi / 2) * (1 + chi / 2 + (chi / 2) ** 2 / 2)      # chi-square on 6 df, upper tail
-    F["naming per sector"] = {"rate": {a: round(b, 3) for a, b in qk.items()},
-                              "genuine share": {a: round(b, 3) for a, b in pk.items()},
-                              "Fenwick Shoal named of confirmed": [int((W["FE"]["match"] & W["FE"]["conf"]).sum()),
-                                                                   int(W["FE"]["conf"].sum())],
-                              "chi-square": round(chi, 2), "df": 6, "p": round(pval, 2), "pooled rate": round(ah, 3),
-                              "Fenwick Shoal shown": round(pk["Fenwick Shoal"], 2)}
-    # perturbations of the fitted inputs (the attribution share, the catch, the transits)
-    pert = []
-    for lab, fa, fc, ft in (("attribution share -10%", 0.9, 1, 1), ("attribution share +10%", 1.1, 1, 1),
-                            ("radar's catch -5%", 1, 0.95, 1), ("radar's catch +5%", 1, 1.05, 1),
-                            ("2027 transits -3%", 1, 1, 0.97), ("2027 transits +3%", 1, 1, 1.03)):
-        tt = {N[k]: C.discharges(W, k, CATCH["golden"][k] * fc, min(1.0, PPV["golden"][k] / fa), TR["golden"][k] * ft)
-              for k in KEYS}
-        pert.append({"input": lab, "answer": call_list(tt), "totals": {a: round(b, 1) for a, b in tt.items()}})
-    F["perturbations"] = pert
-    F["prices"] = {"golden": 100, "one hard step lost": 58, "both hard steps lost": 30, "reflex": 30,
-                   "rigorous": 30, "generous": 44, "calibrated": 30, "cutoff": 30, "hedge": 30}
-    F["seed"] = C.SEED
-    F["conventions"] = {"miss per usable scene": round(1 - C.P_DET, 2), "wind window": list(C.WIN), "lines": C.LINES}
+                          "off": {"golden": round(abs(fal["golden"] - fal["truth"]), 2),
+                                  **{a: round(abs(b - fal["truth"]), 2) for a, b in fal["rivals"].items()}}}
+    # the radar's confidence class: texture, its class A share per sector against the step 2 bands
+    clsA = class_a_shares()
+    lo2 = min(figs["F3"]["band"][0], figs["F4"]["band"][0])
+    hi2 = max(figs["F3"]["band"][1], figs["F4"]["band"][1])
+    F["class A share"] = {"by sector": clsA, "step 2 bands": [r4(lo2), r4(hi2)],
+                          "outside": all(not (lo2 <= v <= hi2) for v in clsA.values())}
     F["dedup"] = meta["duplicate alert rows"]
     F["offset rows"] = meta["alert rows with an offset"]
+    F["prices"] = {"golden": 100, "one hard step lost": 60, "two hard steps lost": 35, "reflex": 10, "rigorous": 10,
+                   "calibrated": 10, "cutoff": 10, "generous": 22, "hedge": 10}
 
     # ---------------------------------------------------------------- effort.json
-    def fval(fid, key):
-        f = figs[fid]
-        own = {"R1": "S1", "R2": "S2"}.get(f["step"])
-        if key == "reflex":
-            return round(f["lattice"]["S1+S2"], 4) if own else round(f["golden"], 4)
-        return round(f["routes"][key], 4)
+    E = effort(spec, B, figs, golden, lat, rr, fam_calls, F)
+    return F, E, spec, B, printout
 
-    def by_sector(ids, key):
-        return {(N[FIG_SECTOR[i]] if FIG_SECTOR[i] else "all sectors"): (fval(i, key) if key != "golden" else
-                                                                       round(figs[i]["golden"], 4)) for i in ids}
+
+def members_route(members, key):
+    return {n: m["routes"][key] for n, m in members.items()}
+
+
+def class_a_shares(target=reader.TARGET):
+    seen, cnt = set(), {}
+    reg = reader.register(target)
+    by_aoi = {d["Radar AOI"]: k for k, d in reg.items()}
+    for r in reader._rows("radar_alerts_2021_2026.csv", target):
+        if r["alert_id"] in seen:
+            continue
+        seen.add(r["alert_id"])
+        c = cnt.setdefault(N[by_aoi[r["aoi"]]], [0, 0])
+        c[0] += int(r["confidence"] == "A")
+        c[1] += 1
+    return {n: round(a / b, 3) for n, (a, b) in sorted(cnt.items())}
+
+
+def effort(spec, B, figs, golden, lat, rr, fam_calls, F):
+    def fv(ids, which):
+        out = {}
+        for i in ids:
+            f = figs[i]
+            if which == "golden":
+                v = f["golden"]
+            elif which == "quick":
+                v = f["lattice"]["S1+S2+S3"]
+            else:
+                v = f["routes"]["rigorous"] if f["step"] != "R3" else f["lattice"]["S3"]
+            out["%s %s" % (i, N[FIG_SECTOR[i]])] = r4(v)
+        return out
 
     def bands(ids):
-        return {(N[FIG_SECTOR[i]] if FIG_SECTOR[i] else "all sectors"): [round(b, 4) for b in figs[i]["band"]]
-                for i in ids}
-
-    gold = {s: by_sector(ids, "golden") for s, ids in (("R2", ("F1", "F2")), ("R4", ("F3", "F4")),
-                                                       ("R5", ("F5", "F6")))}
+        return {"%s %s" % (i, N[FIG_SECTOR[i]]): [r4(b) for b in figs[i]["band"]] for i in ids}
+    gold = {r: fv(ids, "golden") for r, ids in (("R2", ("F1", "F2")), ("R4", ("F3", "F4")), ("R5", ("F5", "F6")))}
     F["effort R2"], F["effort R4"], F["effort R5"] = gold["R2"], gold["R4"], gold["R5"]
-    med = {n: lt[n]["median h"] for n in lt}
-    v1 = [med[v] for v in ("golden", "v_weibull", "v_w36", "v_24", "v_36", "v_w24")]
-    r1g = {"median life h": med["golden"]}
-    r1b = {"median life h": [round(min(v1) * 0.97, 2), round(max(v1) * 1.03, 2)]}
-    a_fam = [C.a_hat(W, cols) for cols in (tuple(range(0, 10)), tuple(range(10, 20)), tuple(range(5, 15)),
-                                           tuple(range(0, 20, 2)), tuple(range(1, 20, 2)))] + [C.a_hat(W)]
-    r3g = {"attribution": round(C.a_hat(W), 4)}
-    r3b = {"attribution": [round(min(a_fam) * 0.97, 4), round(max(a_fam) * 1.03, 4)]}
-    F["effort R1"], F["effort R3"] = r1g, r3g
+    gf = B["gform"]
+    mean_g = round(C.mean_life(gf, B["laws"][gf]), 2)
+    means = [C.mean_life(f, B["laws"][f]) for f in B["admitted"]]
+    F["effort R1"] = {"mean life h": mean_g}
+    F["effort R3"] = {"Avon Lane chance rate": round(C.chance_rate(B["W"]["AV"]), 4)}
+    halves = [C.chance_rate(B["W"]["AV"], cols) for cols in (range(0, 10), range(10, 20), range(0, 20, 2),
+                                                             range(1, 20, 2))]
     F["effort R6"] = call_list(golden)
-    reflex_call = call_list(lat["S1+S2"])
-    hedge_call = call_list(rr["hedge"])
+    reflex_tot = {n: m["routes"]["rigorous"] for n, m in spec["members"].items()}
+    reflex_call = call_list(reflex_tot)
+    quick_call = call_list(lat["S1+S2+S3"])
     results = [
-        {"id": "R1", "name": "the residual-life law of the found slicks inverted to the lifetime of counted slicks",
-         "graded_as": "Step 1 working (Step-by-Step only)", "figure": "effort R1", "depends": [], "golden": r1g,
-         "bands": r1b, "precedent": ["L14", "L28"],
-         "passes": {"quick": {"median life h": med["hurried"]}, "careful": {"median life h": med["hurried"]},
-                    "thorough": r1g}},
-        {"id": "R2", "name": "the share of counted slicks lasting 12 hours or more and Glasson Outer's catch",
-         "graded_as": "Independent step 1 result", "step": "step1", "figure": "effort R2", "depends": ["R1"],
+        {"id": "R1", "name": "the tracking log's lifetime law and each sector's scene schedule",
+         "graded_as": "Step 1 working (Step-by-Step only)", "step": "R1", "figure": "effort R1", "depends": [],
+         "golden": F["effort R1"], "bands": {"mean life h": [round(min(means) * 0.97, 2), round(max(means) * 1.03, 2)]},
+         "passes": {"quick": {"mean life h": round(C.mean_life("exp", B["laws"]["exp"]), 2)},
+                    "careful": F["effort R1"], "thorough": F["effort R1"]}},
+        {"id": "R2", "name": "the share of Brannock Deep's and Glasson Outer's genuine discharges the radar reported",
+         "graded_as": "Independent step 1 result", "step": "R1", "figure": "effort R2", "depends": ["R1"],
          "independent": "the step's own files", "golden": gold["R2"], "bands": bands(("F1", "F2")),
-         "precedent": ["L11", "L14"],
-         "passes": {"quick": by_sector(("F1", "F2"), "hedge"), "careful": by_sector(("F1", "F2"), "reflex"),
+         "precedent": spec["stumps"]["S1"]["precedents"],
+         "passes": {"quick": fv(("F1", "F2"), "quick"), "careful": fv(("F1", "F2"), "careful"),
                     "thorough": gold["R2"]}},
-        {"id": "R3", "name": "the chance rate from the shifted-date runs and the netted matched share of confirmed oil",
-         "graded_as": "Step 2 working (Step-by-Step only)", "figure": "effort R3", "depends": [], "golden": r3g,
-         "bands": r3b,
-         "passes": {"quick": {"attribution": round(C.a_hat(W, net=False), 4)}, "careful": r3g, "thorough": r3g}},
-        {"id": "R4", "name": "the genuine share of Avon Lane's and Brannock Deep's alerts", "graded_as":
-            "Independent step 2 result", "step": "step2", "figure": "effort R4", "depends": ["R3"],
+        {"id": "R3", "name": "each sector's chance-name rate from the twenty shifted-date runs",
+         "graded_as": "Step 2 working (Step-by-Step only)", "step": "R2", "figure": "effort R3", "depends": [],
+         "golden": F["effort R3"],
+         "bands": {"Avon Lane chance rate": [round(min(halves) * 0.97, 4), round(max(halves) * 1.03, 4)]},
+         "passes": {"quick": {"Avon Lane chance rate": 0.0}, "careful": F["effort R3"], "thorough": F["effort R3"]}},
+        {"id": "R4", "name": "the share of Avon Lane's and Dunmore Lane's alerts that were genuine discharges",
+         "graded_as": "Independent step 2 result", "step": "R2", "figure": "effort R4", "depends": ["R3"],
          "independent": "the step's own files", "golden": gold["R4"], "bands": bands(("F3", "F4")),
-         "precedent": ["L47", "L71"],
-         "passes": {"quick": by_sector(("F3", "F4"), "hedge"), "careful": by_sector(("F3", "F4"), "reflex"),
+         "precedent": spec["stumps"]["S2"]["precedents"],
+         "passes": {"quick": fv(("F3", "F4"), "quick"), "careful": fv(("F3", "F4"), "careful"),
                     "thorough": gold["R4"]}},
         {"id": "R5", "name": "the 2027 transits of Carrick Inshore and Dunmore Lane", "graded_as":
-            "Independent step 3 result", "step": "step3", "figure": "effort R5", "depends": [],
-         "golden": gold["R5"], "bands": bands(("F5", "F6")),
-         "passes": {"quick": by_sector(("F5", "F6"), "hedge"), "careful": by_sector(("F5", "F6"), "reflex"),
+            "Independent step 3 result", "step": "R3", "figure": "effort R5", "depends": [],
+         "golden": gold["R5"], "bands": bands(("F5", "F6")), "precedent": spec["stumps"]["S3"]["precedents"],
+         "passes": {"quick": fv(("F5", "F6"), "quick"), "careful": fv(("F5", "F6"), "careful"),
                     "thorough": gold["R5"]}},
         {"id": "R6", "name": "each sector's 2027 patrol tier", "graded_as": "Recommendation", "figure": "effort R6",
-         "depends": ["R2", "R4", "R5"], "golden": call_list(golden), "precedent": ["L28", "L11"],
-         "passes": {"quick": hedge_call, "careful": reflex_call, "thorough": call_list(golden)}},
+         "depends": ["R2", "R4", "R5"], "golden": call_list(golden),
+         "precedent": sorted(set(spec["stumps"]["S1"]["precedents"] + spec["stumps"]["S2"]["precedents"])),
+         "passes": {"quick": quick_call, "careful": reflex_call, "thorough": call_list(golden)}},
     ]
-    stump_names = {"S1": "the tracking log fitted as the residual life of slicks found alive and inverted to the "
-                         "lifetime, carried through each sector's scene schedule, not the re-sightings read as lives",
-                   "S2": "the genuine share netted for the chance vessel matches the shifted-date runs show and "
-                         "scaled by the matched share of confirmed oil, not the named-vessel or confirmed share"}
-    moved = {"S1": ["R1", "R2"], "S2": ["R3", "R4"]}
     lat_calls = {key: call_list(v) for key, v in lat.items()}
+    moved = {"S1": ["R2"], "S2": ["R4"], "S3": ["R5"]}
+    others = {"S1": "S2+S3", "S2": "S1+S3", "S3": "S1+S2"}
     judg = []
-    for i, s in enumerate(("S1", "S2"), 1):
-        judg.append({"id": "J%d" % i, "name": stump_names[s], "kind": "stump", "step": "step%d" % i,
-                     "precedent": spec["stumps"][s]["precedents"],
+    for i, s in enumerate(("S1", "S2", "S3"), 1):
+        judg.append({"id": "J%d" % i, "name": spec["stumps"][s]["said_out_loud"], "kind": "stump",
+                     "step": "R%d" % i, "precedent": spec["stumps"][s]["precedents"],
                      "dropped": {"answer": lat_calls[s], "results_moved": moved[s]},
-                     "alone": {"answer": lat_calls["S2" if s == "S1" else "S1"], "results_rescued": moved[s]}})
-    judg += [{"id": "J3", "name": "the re-processed alert deliveries dropped by alert id", "kind": "reflex",
-              "step": "step2", "precedent": ["R01"]},
-             {"id": "J4", "name": "the 2023 deliveries' local times put back on UTC through the scene catalogue",
-              "kind": "reflex", "step": "step2", "precedent": ["R29"]},
-             {"id": "J5", "name": "the lane codes renamed at the scheme summed to sector totals", "kind": "reflex",
-              "step": "step3", "precedent": ["R01"]}]
+                     "alone": {"answer": lat_calls[others[s]], "results_rescued": moved[s]}})
+    judg += [{"id": "J4", "name": "the re-processed alert deliveries dropped by alert id", "kind": "reflex",
+              "step": "R2", "precedent": ["R01"]},
+             {"id": "J5", "name": "the 2023 deliveries' local times put back on UTC through the scene catalogue",
+              "kind": "reflex", "step": "R1", "precedent": ["R29"]},
+             {"id": "J6", "name": "the lifetime law fitted to the tracking log as the residual life of slicks found "
+                                  "alive", "kind": "reflex", "step": "R1", "precedent": ["R140"]}]
     routes = [{"name": "the golden", "answer": call_list(golden), "golden": True}]
     routes += [{"name": "lattice " + k, "answer": v} for k, v in sorted(lat_calls.items())]
     routes += [{"name": "run route " + k, "answer": call_list(v)} for k, v in sorted(rr.items())]
-    E = {"rubric": "v6",
-         "steps": {"step1": {"title": "how long a slick lasts and the share of each sector's discharges the radar "
-                                      "reported", "hard": True, "share": 27.5},
-                   "step2": {"title": "the share of each sector's radar alerts that were genuine oil", "hard": True,
-                             "share": 27.5},
-                   "step3": {"title": "each sector's 2027 transits after the July 2025 scheme", "hard": False,
-                             "share": 20.0}},
-         "results": results,
-         "hints": [{"sentence": spec["stumps"][s]["said_out_loud"], "rescues": moved[s]} for s in ("S1", "S2")],
-         "routes": routes,
-         "factorial": {"golden_answer": call_list(golden), "reflex_route": {"answer": reflex_call},
-                       "profile": "each", "judgments": judg,
-                       "pairs": [{"steps": ["step1", "step2"], "answer": lat_calls["S1+S2"]}]},
-         "forcing": {"kind": "set", "golden_answer": call_list(golden),
-                     "golden_family": [{"name": "battery variant %d" % (i + 1), "answer": c}
-                                       for i, c in enumerate(fam_calls)],
-                     "shortcuts": [{"name": k, "answer": v} for k, v in sorted(lat_calls.items())],
-                     "perturbations": [{"input": p["input"], "answer": p["answer"]} for p in pert]},
-         "core_prices": {"golden": 100, "S1": 58, "S2": 58, "S1+S2": 30, "reflex": 30}}
-    return F, E, spec, B, printout
+    pert = []
+    for lab, fc, fg, ft in (("radar's catch -5%", 0.95, 1, 1), ("radar's catch +5%", 1.05, 1, 1),
+                            ("genuine share -5%", 1, 0.95, 1), ("genuine share +5%", 1, 1.05, 1),
+                            ("2027 transits -3%", 1, 1, 0.97), ("2027 transits +3%", 1, 1, 1.03)):
+        W, R1, R2, R3 = B["W"], B["R1"], B["R2"], B["R3"]
+        tt = {N[k]: C.discharges(W, k, R1["golden"][k][1] * fc, R1["golden"][k][2], R2["golden"][k] * fg,
+                                 R3["golden"][k] * ft) for k in KEYS}
+        pert.append({"input": lab, "answer": call_list(tt), "totals": {a: round(b, 1) for a, b in tt.items()}})
+    F["perturbations"] = pert
+    return {"rubric": "v6",
+            "steps": {"R1": {"title": spec["steps"]["R1"]["title"], "hard": True, "share": 25},
+                      "R2": {"title": spec["steps"]["R2"]["title"], "hard": True, "share": 25},
+                      "R3": {"title": spec["steps"]["R3"]["title"], "hard": True, "share": 25}},
+            "results": results,
+            "hints": [{"sentence": spec["stumps"][s]["said_out_loud"], "rescues": moved[s]} for s in ("S1", "S2", "S3")],
+            "routes": routes,
+            "factorial": {"golden_answer": call_list(golden), "reflex_route": {"answer": reflex_call},
+                          "profile": "each", "judgments": judg,
+                          "pairs": [{"steps": ["R1", "R2"], "answer": lat_calls["S1+S2"]},
+                                    {"steps": ["R1", "R3"], "answer": lat_calls["S1+S3"]},
+                                    {"steps": ["R2", "R3"], "answer": lat_calls["S2+S3"]}]},
+            "forcing": {"kind": "set", "golden_answer": call_list(golden),
+                        "golden_family": [{"name": "battery variant %d" % (i + 1), "answer": c}
+                                          for i, c in enumerate(fam_calls)],
+                        "shortcuts": [{"name": k, "answer": v} for k, v in sorted(lat_calls.items())],
+                        "perturbations": [{"input": p["input"], "answer": p["answer"]} for p in pert]}}
 
 
 def write():
@@ -507,9 +540,12 @@ def write():
 
 if __name__ == "__main__":
     F, E, spec, B, printout = write()
+    print(printout)
     print("call:", F["call"])
     for fid, f in sorted(F["figures"].items()):
-        print(fid, f["sector"], f["shown"], f["band shown"], "own stump lost", f["own stump lost"], f["routes"])
-    print("falsification:", F["falsification"])
-    print("nearest:", F["nearest"])
-    print(printout.strip().splitlines()[-1])
+        print(fid, f["sector"], f["shown"], f["band shown"], "own stump lost", f["own stump lost"])
+    for key in ("step1 routes", "step2 routes", "step3 routes"):
+        for lab, v in F[key].items():
+            print(key, "|", lab, "|", {a: b for a, b in v.items() if a not in ("totals", "shares", "call")})
+    print("class A:", F["class A share"])
+    print("joint:", F["joint"])

@@ -1,10 +1,10 @@
-"""The Calder Approaches marine pollution unit's systems around core.py's world: the names and codes, the people, the
-satellites, the aircraft and the process each file's rows come from (the radar service's deliveries and re-processing,
-the scene catalogue, the matching runs, the verification flights, the patrols and the tracking log, the AIS transit
-counts). Nothing here sets a result: every quantity a step estimates is core.py's world.
+"""The contractor's systems around core.py's world: the names and codes, the people, the satellites, the aircraft
+and the process each file's rows come from (the radar service's deliveries and re-processing, the scene catalogue,
+the matching runs, the verification flights, the sorties and the tracking log, the AIS lane counts). Nothing here
+sets a result: every quantity a step estimates is core.py's world.
 
-core.world() keeps each patrol's time inside the function, so WORLD() runs it once with a recording generator
-(the same draws, logged) and reads the patrol times and each find's patrol back from the log.
+core.world() keeps each sortie's time inside the function, so WORLD() runs it once with a recording generator
+(the same draws, logged) and reads the sortie times and each find's sortie and slick back from the log.
 """
 import datetime as dt
 import functools
@@ -30,17 +30,17 @@ NAMES = C.NAMES
 
 FILES = {
     "alerts": "radar_alerts_2021_2026.csv", "scenes": "radar_scenes_2021_2026.csv",
-    "runs": "ais_matching_runs.csv", "transits": "ais_monthly_transits.csv", "patrols": "patrol_flights.csv",
+    "runs": "ais_matching_runs.csv", "transits": "ais_monthly_transits.csv", "sorties": "patrol_sorties.csv",
     "track": "slick_tracking_log.csv", "verif": "verification_flights.csv",
     "handbook": "radar_service_handbook.pdf", "policy": "patrol_policy_2027.docx",
     "manual": "aircraft_operations_manual.pdf", "notice": "notice_to_mariners_2025_14.pdf",
     "register": "sector_register.xlsx",
-    "maint": "aircraft_maintenance_log.csv", "buoy": "wave_buoy_hourly.csv", "fish": "fishing_licence_register.csv",
+    "maint": "aircraft_maintenance_log.csv", "buoy": "wave_buoy_hourly.csv", "fuel": "airfield_fuel_uplifts.csv",
 }
-DISTRACTORS = (FILES["maint"], FILES["buoy"], FILES["fish"])
+DISTRACTORS = (FILES["maint"], FILES["buoy"], FILES["fuel"])
 
 # sector: unit code, the radar service's area-of-interest code, the unit's name, the service's spelling, area km2,
-# distance from the base airfield (nautical miles), the AIS lanes before and after the scheme
+# distance from the base airfield (nautical miles)
 SECTORS = {
     "AV": ("CAL-01", "AOI-0417", "Avon Lane", "AVON LANE TSS", 1874, 22),
     "BR": ("CAL-02", "AOI-0418", "Brannock Deep", "BRANNOCK DEEP", 2410, 61),
@@ -50,24 +50,16 @@ SECTORS = {
     "FE": ("CAL-06", "AOI-0422", "Fenwick Shoal", "FENWICK SHOALS", 1290, 48),
     "GL": ("CAL-07", "AOI-0423", "Glasson Outer", "GLASSON OUTER GROUND", 3120, 88),
 }
-# AIS lanes: (code before 1 July 2025, code from it, share of the sector's transits)
-LANES = {
-    "AV": [("AV1", "AVL-NE", 0.52), ("AV2", "AVL-SW", 0.48)],
-    "BR": [("BD1", "BRD-N", 0.55), ("BD2", "BRD-S", 0.45)],
-    "CA": [("CI1", None, 0.30), ("CI2", "CRK-S", 0.70)],
-    "DU": [("DL1", "DML-N", 0.50), ("DL2", "DML-S", 0.50)],
-    "EL": [("EB1", "ELB-E", 0.58), ("EB2", "ELB-W", 0.42)],
-    "FE": [("FS1", "FNS-N", 0.47), ("FS2", "FNS-S", 0.53)],
-    "GL": [("GO1", "GLO-N", 0.51), ("GO2", "GLO-S", 0.49)],
-}
-TSS_LANE = "DML-NI"            # the Dunmore lane's new inshore northbound lane, from 1 July 2025
-# fixed passes (two satellites a day over the area, renamed by the service in 2024) and the commercial scenes
-SAT_FIXED = {"am": ("NS-RA1", "NSR-1A"), "pm": ("NS-RA2", "NSR-1B")}
+# AIS lane codes: core.py's lane keys to the codes the AIS service reports
+LANE_CODE = {"AV": "AVL", "BR": "BRD", "CRK-S": "CRK-S", "CRK-N": "CRK-N", "DML": "DML", "DML-NI": "DML-NI",
+             "EL": "ELB", "FE": "FNS", "GL": "GLO"}
+CORE_LANE = {v: k for k, v in LANE_CODE.items()}
+TSS_LANE = "DML-NI"
+# the two platforms on fixed passes (renamed by the service in March 2024) and the partner scenes
+SAT_FIXED = {0: ("NS-RA1", "NSR-1A"), 1: ("NS-RA2", "NSR-1B")}
 SAT_COMM = ("TERRAVUE-3", "TERRAVUE-4")
 RENAME = dt.datetime(2024, 3, 1, tzinfo=UTC)
-AIRCRAFT = ("Calder 1", "Calder 2")             # the contractor's two patrol aircraft
-CHARTERS = ("G-RVBA (chartered)", "G-RVBC (chartered)", "G-RVBE (chartered)", "G-OCSL (chartered)", "G-OCSM (chartered)", "G-NHAV (chartered)")   # chartered when both are committed
-CHARTER = CHARTERS[0]
+AIRCRAFT = ("Calder 1", "Calder 2", "Calder 3")  # the contractor's three patrol aircraft
 BASE = "Ravensby airfield"
 
 
@@ -103,7 +95,7 @@ class _Rec:
 
 @functools.lru_cache(maxsize=None)
 def WORLD():
-    """core.world() and, per sector, its patrols: (patrol times, the patrol index of each find)."""
+    """core.world() and, per sector, its sorties: (sortie times, the sortie index and slick index of each find)."""
     logs = {}
     orig = C.rng
 
@@ -121,32 +113,26 @@ def WORLD():
     P = {}
     for k in KEYS:
         w, log = W[k], logs[k].log
-        j = max(i for i, e in enumerate(log) if e[0] == "integers")
-        days = log[j][2]
-        assert log[j + 1][0] == "uniform" and log[j + 1][1][:2] == (8, 16)
-        pt = np.sort(days * 24 + log[j + 1][2])
+        npat = C.SECT[k]["pat"] * C.YEARS * 52
+        j = [i for i, e in enumerate(log) if e[0] == "uniform" and len(e[1]) == 3 and e[1][1] == C.T_H
+             and np.size(e[2]) == int(log[i - 1][2]) and log[i - 1][0] == "poisson"
+             and np.ndim(log[i - 1][2]) == 0][-1]
+        assert abs(log[j - 1][1][0] - npat) < 1e-9
+        pt = np.sort(log[j][2])
         b, life = w["births"], w["life"]
-        pos = j + 2
+        pos = j + 1
         of = []
         for n, t in enumerate(pt):
             live = np.where((b <= t) & (b + life > t))[0]
             name, a, out = log[pos]
-            assert name == "random" and len(out) == live.size
+            assert name == "random" and np.size(out) == live.size
             pos += 1
-            seen = live[out < C.P_SEE]
-            for i in seen:
-                assert log[pos][0] == "random"
-                back = log[pos + 1][2]
-                assert log[pos + 1][0] == "uniform"
-                pos += 2
-                if b[i] + life[i] > t + back:
-                    assert log[pos][0] == "random" and log[pos][1] == ()
-                    pos += 1
-                of.append((n, int(i), float(back)))
+            for i in live[out < C.P_SEE]:
+                assert [log[pos + q][0] for q in range(3)] == ["integers", "uniform", "random"]
+                pos += 3
+                of.append((n, int(i)))
         assert pos == len(log) and len(of) == len(w["finds"])
-        for (n, i, back), f in zip(of, w["finds"]):
-            assert back == f[3]
-        P[k] = dict(pt=pt, find_patrol=np.array([n for n, _, _ in of]), find_slick=np.array([i for _, i, _ in of]))
+        P[k] = dict(pt=pt, find_sortie=np.array([n for n, _ in of], int), find_slick=np.array([i for _, i in of], int))
     return W, P
 
 

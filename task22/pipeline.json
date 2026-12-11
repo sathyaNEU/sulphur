@@ -1,56 +1,42 @@
 {
  "task": "task22",
- "status": "READY",
+ "status": "DESIGN",
  "domain": "energy-systems-utilities",
- "subdomain": "distribution-losses-energy-balance",
+ "subdomain": "grid-reliability-outage-analysis",
  "objective": "etl",
- "stage": 5,
- "stage_name": "ready",
+ "stage": 2,
+ "stage_name": "design",
  "updated": "2026-12-11",
  "doctrine": "throughout",
- "call": "Buy 29 half-megawatt 2027 baseload lots (14.5 MW) for commercial losses: Karlovac 3, Pula 6, Rijeka 6, Sisak 3, Varazdin 4, Zadar 7 (expected 2027 commercial loss 15.35, 28.55, 28.54, 15.54, 20.02 and 32.56 GWh against lots of 4.38 GWh; 140.56 GWh total expected vs 127.02 GWh contracted); rejecting the 56 lots (6, 12, 9, 8, 6 and 15) from carrying 2026 flat and the 36 lots (4, 7, 7, 4, 5 and 9) from standard unadjusted fits",
- "chain": "R1 no-contract spells open on 1 January 2027 by district (exact support); R2 independent step 1 (hard, S1, 25): 2027 energy drawn at supplies with no contract in force, GWh by district; R3 visit history of the listed supplies and the 2027 queue (exact support); R4 independent step 2 (hard, S2, 25): 2027 bypass energy on the December 2026 watch list, GWh by district; R5 independent step 3 (hard, S3, 25): 2027 energy street lanterns burn outside the lighting-up table, GWh by district; R6 the call (15, the lots only): the most whole 4.38 GWh lots at or under each district's sum",
- "architecture": 6,
+ "call": "Contract 1,390 MWh of 2027 mandatory N-1 standby reserve across three breaching Chilean transmission zones: Biobio 480 MWh, Los Lagos 370 MWh, Valparaiso 540 MWh; Atacama, Coquimbo, and Maule pass RS-2027 certification (0 MWh); Net EUE = E1 + E2 - E3 is 325.1, 1,606.0, 213.2, 1,674.9, 359.5, and 1,915.1 MWh against statutory 40 ppm ceilings 500, 1,460, 460, 1,380, 580, and 1,580 MWh; rejecting the inverted 860 MWh call (Atacama 260, Coquimbo 310, Maule 290) filed by both the direct raw route and the strongest standard route",
+ "chain": "R1 active Dec 2026 HV condition-watch fleet reconciled across 2024 bay ID migration (exact support); R2 independent step 1 (hard, S1, 25): 2027 HV substation bay forced-outage MWh under Day-1 ACPU by zone; R3 982 transmission corridors conformed to signed bus flows (exact support); R4 independent step 2 (hard, S2, 25): 2027 transmission corridor forced-outage MWh under 2027 transfer plan by zone; R5 independent step 3 (hard, S3, 25): 2027 deliverable industrial FFR firming relief MWh by zone; R6 the call (15): mandatory 2027 N-1 standby reserve MWh per zone under RS-2027",
+ "architecture": 7,
  "loops": 0,
  "level": 5,
  "precut": {
   "date": "2026-12-11",
   "exit": 0,
-  "note": "precut.py task22 PASS (0 FAIL); core.py exit 0, CORE PASS level 5 (frozen seed 22601)"
+  "note": "PASS  task22: 119 checks, 0 FAIL, 2 WARN (checks.py and effort.json owed at stage 3); core.py exit 0, CORE PASS level 5 (seed 22701); voice-check.py 28/28 PASS"
  },
  "core": {
   "file": "generator/core.py",
-  "architecture": 6,
-  "seed": 22601,
+  "architecture": 7,
+  "seed": 22701,
   "exit": 0,
-  "corelib": "CORE PASS level 5  task22 architecture 6: 2027 commercial-loss cover, half-megawatt lots by district (seed 22601)",
-  "last_line": "CORE PASS level 5  task22 architecture 6: 2027 commercial-loss cover, half-megawatt lots by district (seed 22601)",
+  "corelib": "CORE PASS level 5  task22 architecture 7: 2027 regional grid reliability standby reserve certification (seed 22701)",
+  "last_line": "CORE PASS level 5  task22 architecture 7: 2027 regional grid reliability standby reserve certification (seed 22701)",
   "profile": "each",
-  "steps": "3 all-hard independent steps, six graded figures each: R1 S1 (no-contract energy, GWh by district, 25); R2 S2 (watch-list bypass energy, GWh by district, 25); R3 S3 (lantern day-burn excess, GWh by district, 25)",
-  "earns": "one hard step lost 60; any two lost 35; any one fixed alone 35; reflex 10; rigorous 10; cutoff, generous and hedge run routes 10 each (5 further settings all wrong); 0 of 18 figures landed by any wrong route; 14 variants hold the call; every member 2.8 family spreads or more from its nearest line"
+  "steps": "3 all-hard independent steps, six graded figures each: R1 S1 (HV substation bay forced-outage MWh under Day-1 ACPU, 25); R2 S2 (transmission corridor forced-outage MWh under 2027 transfer plan, 25); R3 S3 (deliverable industrial FFR firming relief MWh, 25)",
+  "earns": "one hard step lost 60; any two lost 35; any one fixed alone 35; reflex 10; rigorous 10; cutoff, generous, and hedge run routes 10 each (all 6 additional cutoff settings wrong); 28 of 29 wrong routes land 0/6 figures (cutoff_t6 lands 1/6 and misses the call); 16 aligned variants and 3,375/3,375 Cartesian combinations hold the call; every zone 2.18x to 5.63x family spreads from its ceiling"
  },
  "duplicate_check": {
-  "heart": "WARN only, 0 BLOCK (guard.py heart task22, 2026-12-11): overuse.weight modeling against task34/task33; repeat.deliverables csv+xlsx against task33/task6; skeleton.house_lesson route_pre_emption noted; same_driver_older against task8 differentiated on card",
-  "skeleton": "PASS skeleton task22, severity none against every card, lineage entry and client task (decision form count_to_standard; lessons route_pre_emption, target_subset_selected_by_score, outcome_follows_other_clock)",
-  "registered": "2026-12-11T00:21:19Z",
-  "surface": "PASS (guard.py surface task22, 2026-12-11)"
+  "heart": "WARN only, 0 BLOCK (guard.py check/register, 2026-12-11): template.chain_near against ag_task1 v2 differentiated in DESIGN_NOTE.md; skeleton.house_lesson on survivor_selected_sample; max driver cosine 0.05",
+  "skeleton": "WARN only, 0 BLOCK, severity none against every card, lineage entry, and client example (decision form certify_figure_against_line; lessons immortal_time_exposure, customer_specific_response, survivor_selected_sample)",
+  "registered": "2026-12-11T13:35:00Z",
+  "surface": "pending stage 3 pack cut"
  },
- "leak": {
-  "leak_py": "REVIEW (0 LEAK, 2026-12-11, --asof 2027-01-12): 2 Sweep 4 REVIEW lines (domain/district nouns only) and 3 Sweep 9 forward-2027 schedule REVIEW lines (led_conversion_plan_2027.xlsx, lighting_up_table_2027.csv, maintenance_rota.csv), all ruled harmless in DESIGN_NOTE.md Pre-ship check and leak_check_report.md",
-  "reader": "one isolated read by leak-reader on scratch copy of prompt.txt and target/: 0 method announcements, 0 candidate rankings, 0 helper-only artifacts, 0 answer leaks, all governing literal sentences execute to golden, no global single-fact shortcut; all 3 Sweep 9 files ruled harmless; 3 minor data realism items polished in pack.py and world.py without altering PDFs or prompt",
-  "report": "task22/leak_check_report.md"
- },
- "judge": {
-  "verdict": "DETERMINISTIC",
-  "disposition": "FIX_NOW_APPLIED",
-  "passes": "two passes in determinism mode (Holistic Audit v6): Pass 1 (determinism_check_report.md) DETERMINISTIC FIX_NOW on Line 3 Karlovac 5-rep MC tail draw and Step-by-Step wordings -> replaced Line 3 point estimate with exact deterministic daily renewal DP (empirical fault lag 8.39 d closed / 8.40 d all) and clarified Step 1.2/3.3/Alt 4; Pass 2 (determinism_check_report_pass2.md, prompt.txt 35928bdf31e9862d6bc07abb6683e7a2, target.zip ca3702ffab6d8eca2133ff5eb4ebc29c) DETERMINISTIC correctness pass with 0 mismatches on all 25 deciding figures and 6 totals, 0 decision flips across 30 code-executed forks, 0 giveaways, zero edits to prompt.txt or target/, and answer-block-only FIX_NOW applied (widened Line 2 bands to admit per-district logits and two-wave panel GLMM with 0/2,016 extended Cartesian flips and 1.13 GWh worst margin, placed all 3 asks under commercial_loss_cover_2027.csv, added Step 1.3 and 3.3 wording clarifications); post-Pass-2 prompt-only trim (7a879d5dabaa42c4b6bafe2e0c9c0554) removed formula walkthrough already pinned verbatim in LC-27 sections 2.1 and 2.2 and separated the two deliverables in context to clear platform prompt-scanner borderline signals with zero changes to target.zip, golden.zip, or submission.md",
-  "prompt_md5": "7a879d5dabaa42c4b6bafe2e0c9c0554",
-  "target_zip_md5": "ca3702ffab6d8eca2133ff5eb4ebc29c",
-  "submission_md5": "07f2544d711cfd098ea62d8f3e9ee92d",
-  "golden_zip_md5": "dd9cf74f9b331b4be5245794a0bfd196",
-  "report": "task22/determinism_check_report_pass2.md",
-  "pass1_report": "task22/determinism_check_report.md"
- },
+ "leak": null,
+ "judge": null,
  "paper_pair": 10.0,
  "effort": {
   "rubric": "v6",
@@ -59,17 +45,33 @@
   "thorough": 100.0,
   "one_hard_step_lost": 60.0,
   "two_hard_steps_lost": 35.0,
-  "largest_hint": "the disconnection round's spells are censored sign-up times and the open stock runs off through 2027 (rescues R2 only, 1 of 6 results, 0% of step 1 under one-step shortcut)"
+  "largest_hint": "substation bays stay unprotected until staggered commissioning, so static ever-commissioned models suffer immortal-time bias from early self-clearances and early forced trips (rescues R2 only, 1 of 6 results, 0% of step 1 under one-step shortcut)"
  },
+ "holistic": [],
  "runs": {
   "run1": null,
   "run2": null,
   "average": null,
-  "counterfactual_average": null,
-  "first_wrong_step": null,
-  "triage": null,
-  "recorded": null,
   "history": [
+   {
+    "architecture": 6,
+    "recorded": "2026-12-11",
+    "single_response": true,
+    "file": "runs/v6_run1.md",
+    "triage_file": "runs/triage.md",
+    "holistic_file": "runs/holistic_check_v6.md",
+    "run1": null,
+    "run1_estimated": 75.0,
+    "holistic_run1": 74.0,
+    "run2": null,
+    "average": null,
+    "counterfactual_estimated": 75.0,
+    "spread": "run 1 lost 1 result (R5, 6 of 6 figures) to 1 deep class (method_shortcut); concentrated on R5; hard steps missed: 1 of 3 (catches: 0)",
+    "first_wrong_step": {
+     "run1": "R5 (Independent step 3, Step 3.3) method_shortcut: closed-interval truncation omitting 520,000 open spells + nationwide photocell pooling (scale 2,768.5 d) despite LRT 8,641.91 on 5 df; missed 6/6 on Step 3 (4.52, 6.69, 7.59, 4.22, 5.22, 6.77 vs 3.63, 7.46, 7.13, 2.96, 4.06, 8.15 GWh), while golden 1.88 to 2.17 GWh lot cushions preserved the exact 29-lot call"
+    },
+    "triage": "REDESIGN (architecture 6 spent): Response 1 landed the exact 29-lot call (3, 6, 6, 3, 4, 7), nailed Step 1 (6/6 in band within 0.37%, reflex R141) and Step 2 (6/6 exact to 0.0002 GWh, reflex R142), and cracked Step 3's core joint burn-hour MLE + per-lantern renewal simulation (reflex R143), missing only Step 3 via closed-only truncation + district pooling (loss L129). Holistic Audit v6 failed (score 2, mean 0.74, correctness passed, determinism pinned). Re-root to architecture 7 (/build task22 from 2)."
+   },
    {
     "architecture": 5,
     "recorded": "2026-12-10",
@@ -231,9 +233,23 @@
    "repair": "redraw",
    "commit": "",
    "note": "architecture 5 spent after its single-response run (one hard step missed, about 60: steps 1 and 2 were fitted and back-tested on shipped held-out years, R130 and R131); re-rooted to architecture 6 in a new world (an electricity operator's 2027 commercial-loss cover) with a new decision form (count to standard) and three new lessons; core proved at level 5; its pack, goldens, blocks, checks.py, effort.json, leak and judge records are architecture 5's and are dead"
+  },
+  {
+   "date": "2026-12-11",
+   "source": "triage",
+   "repair": "design",
+   "commit": "",
+   "note": "architecture 6 response 1 landed the 29-lot call and nailed Steps 1 (R141) and 2 (R142) plus Step 3's core joint burn-hour MLE + MC renewal structure (R143), missing only Step 3 via closed-interval truncation + district pooling (L129); estimated 75.0 (Holistic Audit v6 failed, score 2, mean 0.74, correctness passed, determinism pinned); route REDESIGN (/build task22 from 2, re-root to architecture 7); runs/triage.md and runs/holistic_check_v6.md"
+  },
+  {
+   "date": "2026-12-11",
+   "source": "architect",
+   "repair": "redraw",
+   "commit": "",
+   "note": "architecture 7 drawn on a fresh Chilean bulk-transmission grid reliability world (Red Austral de Transmision S.A., RS-2027 mandatory N-1 standby reserve certification across six zones, seed 22701): three independent all-hard steps built on undefeated Dec 2026 frontier losses L123 (immortal-time staggered ACPU protection), L127+customer_specific_response (opposing-sign bidirectional corridor flow cancellation), and L124/L125 (ongoing industrial FFR roster attrition); CORE PASS level 5 (35/35 PASS, 0/3,375 Cartesian flips); dead architecture 6 build artifacts removed (runs/ preserved)"
   }
  ],
- "resume": "READY (architecture 6, Level 5): author rewrites prompt.txt in own voice (voice-check.py task22 --rewrite), uploads prompt.txt with task22/target.zip, runs platform response(s), and invokes /triage-runs task22",
+ "resume": "/build task22 from 3",
  "approved": null,
  "submitted": null,
  "portal": {
@@ -243,13 +259,9 @@
  },
  "redraw": {
   "date": "2026-12-11",
-  "decision": "the district heating world is spent (its physical steps are reflexes once a held-out year ships); architecture 6 moves to Sjeverojadranska Distribucija, a fictional Croatian distribution operator: the most whole 0.5 MW 2027 baseload lots at or under each district's expected commercial loss, the sum of three lines no shipped file can score (no feeder balance, no 2027 quantity, no held-out year)",
-  "hard_step_test": "each step is a two-layer estimate on its own files whose correction nothing shipped can score: a withdrawn competing exit and the stock running off (S1), a score-ordered inspection queue with a forward plan (S2), state-triggered visits with a joint failure fit and a per-lantern replay (S3); each one-fact shortcut keeps 0 of its step's 6 figures"
+  "decision": "architecture 6 spent after Response 1 cracked Steps 1 (R141) and 2 (R142) plus Step 3 core MLE (R143) and landed the 29-lot call via 2.0 GWh lot cushions; architecture 7 moves to Red Austral de Transmision S.A. (Chile, 6 regional HV transmission zones, RS-2027 mandatory N-1 standby reserve certification, seed 22701) built entirely on undefeated Dec 2026 frontier failure classes L123, L127+customer_specific_response, and L124/L125 with zero cushion traps",
+  "hard_step_test": "every hard step defeats a sophisticated 90-minute JAX/SciPy in-file model that passes its own diagnostics: static 5-covariate T-learner (L123, 0/6), pooled/per-zone FE quadratic corridor panel under 50/50 bidirectional flow cancellation (L127, 0/6), and live-roster zero-attrition WLS availability with contractual maturities (L124/L125, 0/6); every step coded one-fact shortcut lands 0 of 6 figures"
  },
- "gates": {
-  "date": "2026-12-11",
-  "full_suite": "PASS 15/15 gates (0 FAIL, 2 WARN: leak REVIEW only, heart WARN only 0 BLOCK; byte-identical rebuild PASS; checks 105 assertions PASS; verify standalone PASS; containers PASS 0 FAIL 0 WARN)",
-  "final_cut": "gates.py task22 + verify.py + audit_containers.py task22 PASS (0 FAIL)"
- },
+ "gates": null,
  "v4_hardened": true
 }

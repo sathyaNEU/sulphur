@@ -1,153 +1,115 @@
 {
   "task": "task22",
-  "project": "sulfur",
-  "architecture": "v6",
-  "drawn": "2026-12-10",
-  "slot_note": "re-root of task22 after architecture 5 (Moravian district heating, Schedule DH-7 slate) lost one hard step on its single-response platform run (about 60): both physical steps were fitted and back-tested on shipped held-out years; new world in Energy Systems & Utilities / distribution-losses-energy-balance under etl, a new decision form (count to standard) and three steps whose corrections no shipped file can score; CORE PASS level 5 on seed 22601",
+  "architecture": "v7 (re-root into Chilean regional HV transmission grid reliability standby reserve certification; three independent all-hard steps built on undefeated Dec 2026 frontier losses L123, L127+customer_specific_response, L124/L125)",
+  "registered": "2026-12-11T13:31:38Z",
+  "architecture_spent": false,
   "domain": "energy-systems-utilities",
-  "subdomain": "distribution-losses-energy-balance",
-  "client_domain": "energy-systems-utilities",
-  "client_subdomain": "Energy Systems & Utilities (distribution losses and energy balance; closest client task type: distribution losses and energy balance, conforming three operational record sets into a district-level commercial-loss estimate for loss-energy procurement)",
-  "niche": "an electricity distribution operator sizing its 2027 commercial-loss energy cover in half-megawatt baseload lots by supply district from three operational record sets: no-contract consumption once the vacant-supply disconnection round is withdrawn, bypass energy left on the revenue-assurance watch list through the 2027 inspection plan, and the excess burn of unmetered street lanterns whose photocell has failed on",
+  "subdomain": "grid-reliability-outage-analysis",
   "objective": "etl",
   "shape": "15",
-  "decision_type": "quantity_figure",
+  "answer_shape": "defined-metric",
+  "weight": "attribution",
+  "chain_signature": [
+    "assembly-reconciliation",
+    "causal-reasoning",
+    "modeling",
+    "missingness-measurement",
+    "forecasting",
+    "validation",
+    "synthesis"
+  ],
+  "decision_type": "conformed_dataset",
   "answer_unit": "count",
-  "answer": "Buy 29 half-megawatt 2027 baseload lots for commercial loss: Karlovac 3, Pula 6, Rijeka 6, Sisak 3, Varazdin 4 and Zadar 7 (central 2027 estimates 15.35, 28.55, 28.54, 15.54, 20.02 and 32.56 GWh against 4.38 GWh a lot, each the largest whole number of lots that does not exceed the estimate); it rejects the 56 lots (6, 12, 9, 8, 6 and 15) that last year's recorded level on each line would buy.",
-  "answer_source": "generator/core.py, seed 22601, the Members table and the golden call line",
   "gap": [
-    "time",
-    "population"
+    "population",
+    "time"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G3",
-    "G13",
-    "G16"
+    "G9",
+    "G6",
+    "G14"
   ],
   "gate_g": "etl_conformance",
   "calibration_form": "none",
-  "stump_strategy": "informative_censoring",
-  "decisive_rule_filed": true,
+  "context_artifact": "filed_standard",
+  "role_family": "capacity_planner",
+  "stakeholder_role": "Transmission Reliability & Reserve Adequacy Lead",
+  "forum": "regulator_or_inspector",
+  "forcing_event": "statutory_or_regulatory_filing",
+  "org_family": "utility_or_infrastructure",
+  "stump_strategy": "population_selection",
+  "stump_class": "analytical",
+  "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "none",
-  "stump_class": "analytical",
-  "analyst_test": "A careful but hurried pass cleans the three record sets, carries 2026's recorded no-contract energy into 2027 (or fits spell length with every exit pooled, or drops the disconnected spells), applies the inspection ledger's hit rate or a score-only curve to the whole watch list, and prices day-burning from the lanterns found in 2026 at half their visit interval (or reads the photocell's failure rate off the visits as if their timing were arbitrary); those passes buy 2, 5, 4, 2, 3 and 6 lots on the first line alone, 6, 12, 10, 8, 7 and 16 on the second and one lot too many in Pula, Rijeka and Zadar on the third, and earn 10 of 100 together.",
-  "domain_test": "Each line is a quantity a distribution operator estimates for its loss account: energy drawn at supplies with no contract in force, assessed unauthorised consumption on flagged supplies under the regulator's order, and the burn of unmetered lighting outside the lighting-up table. The analyses are the field's own: time to a new supply contract with disconnection as a competing exit that field services withdraw, revenue-assurance yield on a score-ordered inspection queue, and photocell and lamp life on burn hours seen only at fault and round visits. Swap the nouns for another field and the burn-hour clock, the lighting-up table, the assessed quantity and the baseload lot stop meaning anything.",
   "layer2_family": "estimand_identification",
-  "layer2_pattern": "own:withdrawn_exit_stock_run_off_scored_queue_depletion_and_state_triggered_visits",
-  "layer1": [
-    "re-keyed supply point identifiers after the July 2024 billing migration (supply_id_crosswalk_2024.csv)",
-    "pre-migration open-spell snapshots and re-export duplicates with extract_date precedence",
-    "mixed Croatian DD.MM.YYYY and ISO YYYY-MM-DD date formats in the billing export",
-    "same-day administrative reopenings with zero consumption (admin_reopen)",
-    "duplicate re-export rows in the inspection ledger",
-    "cancelled and test work orders plus handheld re-sync duplicates in the lighting visit log",
-    "unlabelled operational distractors (transformer loading, contact-centre contacts, fleet mileage)"
+  "layer2_pattern": "own:immortal-time-retrofit-opposing-corridor-regime-ffr-attrition",
+  "scoring_unit": "per active unit per period",
+  "opening_move": "question-first",
+  "question_form": "how-much",
+  "deliverables": [
+    "red_austral_2027_standby_reserve.csv",
+    "red_austral_2027_reliability_conformation.xlsx",
+    "red_austral_2027_committee_briefing.pptx"
   ],
-  "stakeholder_role": "not stated in the prompt",
-  "role_family": "procurement_lead",
-  "scoring_unit": "other",
-  "spine": {
-    "file": "lighting_visit_log_2021_2026.csv",
-    "rows": 1562924,
-    "entity": "one row is one attended visit to one street lantern (date, fault or round, photocell found failed on or sound)",
-    "grain": "lantern visit",
-    "source": "synthetic"
+  "shell": {
+    "question form": "how-many",
+    "second-sentence opener": "a",
+    "deliverable set": "csv+xlsx"
   },
-  "forum": "customer_or_counterparty",
-  "forcing_event": "purchase_order_or_contract",
-  "org_family": "utility_or_infrastructure",
   "world": {
-    "geography": "Croatia (fictional distribution operator Sjeverojadranska Distribucija d.o.o. with six supply districts: Karlovac, Pula, Rijeka, Sisak, Varazdin, Zadar)",
-    "currency": "EUR",
-    "org_type": "regional electricity distribution operator that buys its loss energy forward in annual baseload lots, six supply districts, about 0.9 million supply points and 0.5 million unmetered street lanterns",
-    "invented_names": [
-      "Sjeverojadranska Distribucija d.o.o.",
-      "SJD",
-      "Loss Cover Procedure LC-27",
-      "Order on Assessed Unauthorised Consumption",
-      "2027 Field Services Plan",
-      "vacant-supply disconnection round",
-      "revenue-assurance watch list"
-    ],
+    "organisation": "Red Austral de Transmision S.A. (fictional Chilean high-voltage transmission and renewable-integration grid operator)",
+    "geography": "Chile (six regional HV transmission zones: Atacama, Biobio, Coquimbo, Los Lagos, Maule, Valparaiso)",
+    "currency": "USD (reliability metric in MWh)",
+    "as_of": "2027-01-12",
     "people": [
-      "Zvonko Krpan",
-      "Rozalija Puljiz",
-      "Darko Stupalo",
-      "Danica Hren"
+      "Rodrigo Fuenzalida",
+      "Camila Valdivieso",
+      "Patricio Bustamante",
+      "Francisca Aldunate"
     ]
   },
-  "deliverables": [
-    "commercial_loss_cover_2027.csv",
-    "sjd_2027_commercial_loss_cover.xlsx"
-  ],
-  "opening_move": "question-first",
-  "question_form": "how-many",
-  "driver": "Each unit's forward quantity sums three independently recorded streams, and each stream's record was shaped by an operating routine that the forward year changes or that selected what was recorded: one stream's episodes were cut short by a second exit route that is withdrawn, so their natural length is a censored estimate and the forward year is a stock still running off into a longer regime; one stream's known yields come from the units a score put first, leaving a worked-over pool that the forward plan depletes from the top; and one stream's state is seen only at attendances that the state itself brings forward, so its onset and the life that ends it are fitted together and replayed unit by unit.",
-  "driver_concrete": "Varazdin's 2027 no-contract energy is 11.78 GWh against 5.77 GWh recorded in 2026 once the disconnection round's spells are treated as censored sign-up times and the open stock is run off through the year; Sisak's watch-list bypass energy is 5.91 GWh against 29.40 GWh at the ledger's hit rate once visit history and score are fitted on the pooled ledger and the 2027 plan is replayed; Rijeka's day-burn excess is 7.13 GWh against 10.31 GWh from the 2026 finds at half their interval once photocell failure and burn-hour lamp life are fitted jointly on fault and round visits and replayed through the rota and the conversion plan.",
-  "stump": "A competent solver buys 22 lots on last year's recorded no-contract energy (Karlovac 2, Pula 5, Rijeka 4, Sisak 2, Varazdin 3, Zadar 6), 31 to 35 with the most rigorous standard design on all three lines (4, 7, 7, 4, 5, 9), 20 on the confirmed finds only (2, 4, 4, 2, 3, 5), or 72 on the over-corrected forms (8, 14, 17, 7, 12, 14): the records never hold the sign-up time of a disconnected supply, the state of an uninspected supply or the date a photocell failed.",
-  "answer_shape": "reconciled-table",
-  "weight": "modeling",
-  "chain_signature": [
-    "assembly-reconciliation",
-    "missingness-measurement",
-    "modeling",
-    "forecasting",
-    "modeling",
-    "uncertainty",
-    "synthesis"
-  ],
-  "results": "R1 independent step 1 (hard, S1, 25): 2027 no-contract energy by district (GWh) from sign-up time with the withdrawn round's spells censored and a stock and flow replay of 2027; R2 independent step 2 (hard, S2, 25): 2027 bypass energy left on the December 2026 watch list by district (GWh) from visit history and score on the pooled ledger replayed through the 2027 inspection plan; R3 independent step 3 (hard, S3, 25): 2027 day-burn excess by district (GWh) from a joint fit of photocell failure and burn-hour lamp life on fault and round visits replayed per lantern through the rota and the LED conversion plan; Combine (not graded): district estimate and whole lots; the call (15): lots by district.",
-  "one_fact_test": "No sentence rescues more than one line: told the round's spells are censored sign-up times, the one-step fix (mean censored length times closures) files 15.11 to 35.11 GWh where the golden has 6.81 to 14.97 and keeps none of step 1; told the visited supplies are a worked-over pool, visit-history hit rates without score or plan file 2.0 to 2.8 times the golden and keep none of step 2; told fault visits are brought on by the state, the rounds-only reading files 0.70 to 0.76 of the golden and keeps none of step 3. Fixing any one step alone on the reflex route earns 35 of 100 and leaves the call wrong.",
-  "strategy_label": "UNTESTED",
-  "doctrine": "independent-steps-2026-12-07",
-  "depth_level": 5,
+  "driver": "Each transmission zone's 2027 Net Expected Unserved Energy exposure (MWh) conforms three disjoint grid-reliability systems (Net EUE = E1 + E2 - E3) against a 40 ppm statutory ceiling triggering N-1 standby reserve blocks: staggered substation protection retrofits induce opposing immortal-time bias in static ever-commissioned T-learners (early benign self-clearance vs early forced trips), 50/50 balanced net-importing and net-exporting corridors cancel load-shift slopes to zero in pooled and per-zone regressions before asymmetric 2027 transfer shifts, and the survivor-selected Dec 2026 active industrial FFR roster faces steep ongoing zone- and tenure-varying contract attrition that zero-attrition live-roster WLS projections ignore.",
+  "niche": "Red Austral de Transmision S.A. 2027 regional HV grid reliability certification and mandatory N-1 standby reserve procurement across six Chilean transmission zones",
+  "analyst_test": "A careful analyst who cleans every migration crosswalk and duplicate, reconciles commissioning dates 1-to-1, checks unconditional zone flatness and pooled load-shift slopes, excludes broken FFR contracts from the live Dec 2026 roster, and fits a 5-covariate static T-learner for substation bays, a zone-and-year-FE quadratic load-shift panel for corridors, and a live-roster WLS availability model with contractual roll-offs for FFR lands 0 of 18 graded figures and completely inverts the standby reserve call (860 MWh across Atacama, Coquimbo, Maule instead of 1,390 MWh across Biobio, Los Lagos, Valparaiso).",
+  "domain_test": "Every term is native bulk-transmission reliability engineering: HV substation condition-watch bays with staggered online protection commissioning (ACPU), bidirectional power-flow thermal loading (bus_load - bus_gen)/rating separating importing thermal corridors from exporting renewable corridors, industrial Fast-Frequency-Response (FFR) N-1 contingency relief hours, and a 40 ppm EUE statutory ceiling triggering 4-hour N-1 contingency standby blocks; swapping nouns into another industry destroys the physical flow symmetry and N-1 reserve balance.",
   "skeleton": {
-    "decision_form": "count_to_standard",
-    "answer_pattern": "each_correction_alone_flips",
+    "decision_form": "certify_figure_against_line",
+    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "lessons": [
-      "route_pre_emption",
-      "target_subset_selected_by_score",
-      "outcome_follows_other_clock"
+      "immortal_time_exposure",
+      "customer_specific_response",
+      "survivor_selected_sample"
     ],
     "mechanisms": [
-      "vacant_supply_disconnection_round_withdrawn_in_forward_year",
-      "no_contract_spell_stock_running_off_into_longer_regime",
-      "score_ordered_inspection_queue_with_rest_period",
-      "worked_over_watch_list_pool_depleted_from_the_top_by_plan",
-      "photocell_failed_on_ages_lamp_on_burn_hours",
-      "fault_visit_timing_brought_forward_by_day_burning",
-      "led_conversion_by_route_month_ends_photocell_exposure"
+      "staggered_acpu_protection_immortal_time",
+      "bidirectional_corridor_flow_regime_cancellation",
+      "industrial_ffr_roster_ongoing_attrition"
     ],
     "detection": [
-      "selection_rule_in_the_record",
       "record_time_against_event_time",
-      "layout_or_physics",
-      "naive_depends_on_what_it_should_not"
+      "naive_ignores_what_it_should_depend_on",
+      "second_source_at_other_grain"
     ],
     "moves": [
       "censored_survival_model",
-      "replay_event_by_event",
-      "survival_model_with_score",
-      "simulate_with_fitted_inputs",
-      "variant_sweep_holds_call"
+      "per_unit_model_then_rank",
+      "comparison_group_same_selection"
     ],
     "file_roles": [
-      "governing_standard",
       "primary_record",
-      "schedule_or_plan",
+      "second_grain_source",
       "reference_register",
+      "schedule_or_plan",
       "frame_or_roster",
-      "calendar_or_closures",
-      "field_legend_or_dictionary",
+      "crosswalk_or_migration_map",
+      "governing_standard",
       "unused_distractor"
     ]
   },
-  "notes": "Level 5 on the spec of 2026-12-07: three all-hard independent steps (25 / 25 / 25 + 15 REC + 10 IF), profile each, on three disjoint record sets and three axes (when, who, what), opening Varazdin (S1), Sisak (S2) and Rijeka (S3). No shipped file observes a 2027 quantity or any of the three unrecorded parts; the falsification checks are statistics of the records themselves. Every wrong route core.py runs lands none of the 18 graded figures.",
   "lineage": [
     {
       "architecture": "v1",
@@ -640,16 +602,86 @@
         ]
       },
       "fate": "spent 2026-12-10 on its single-response platform run (runs/v5_run1.md, triage runs/v5_triage.md): response 1 filed the golden's three loops, made Step 1 (trunk loss carried to the climate normal, now reflex R130) and Step 2 (the low-temperature return pinch, now reflex R131), both checkable on shipped held-out years, and lost only Step 3 (valve bypass under state-dependent visits and the forward conversion wave), which moved only the runner-up: one hard step, about 60; re-rooted to architecture 6 in a new world (an electricity operator's commercial-loss cover) with a new decision form and three steps nothing shipped can score"
+    },
+    {
+      "architecture": "v6",
+      "registered": "2026-12-11T00:21:19Z",
+      "domain": "energy-systems-utilities",
+      "subdomain": "distribution-losses-energy-balance",
+      "objective": "etl",
+      "shape": "15",
+      "answer_shape": "reconciled-table",
+      "weight": "modeling",
+      "chain_signature": [
+        "assembly-reconciliation",
+        "missingness-measurement",
+        "modeling",
+        "forecasting",
+        "modeling",
+        "uncertainty",
+        "synthesis"
+      ],
+      "decision_type": "quantity_figure",
+      "gap": [
+        "time",
+        "population"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G3",
+        "G13",
+        "G16"
+      ],
+      "gate_g": "etl_conformance",
+      "stump_strategy": "informative_censoring",
+      "driver": "Each unit's forward quantity sums three independently recorded streams, and each stream's record was shaped by an operating routine that the forward year changes or that selected what was recorded: one stream's episodes were cut short by a second exit route that is withdrawn, so their natural length is a censored estimate and the forward year is a stock still running off into a longer regime; one stream's known yields come from the units a score put first, leaving a worked-over pool that the forward plan depletes from the top; and one stream's state is seen only at attendances that the state itself brings forward, so its onset and the life that ends it are fitted together and replayed unit by unit.",
+      "niche": "an electricity distribution operator sizing its 2027 commercial-loss energy cover in half-megawatt baseload lots by supply district from three operational record sets: no-contract consumption once the vacant-supply disconnection round is withdrawn, bypass energy left on the revenue-assurance watch list through the 2027 inspection plan, and the excess burn of unmetered street lanterns whose photocell has failed on",
+      "skeleton": {
+        "decision_form": "count_to_standard",
+        "answer_pattern": "each_correction_alone_flips",
+        "lessons": [
+          "route_pre_emption",
+          "target_subset_selected_by_score",
+          "outcome_follows_other_clock"
+        ],
+        "mechanisms": [
+          "vacant_supply_disconnection_round_withdrawn_in_forward_year",
+          "no_contract_spell_stock_running_off_into_longer_regime",
+          "score_ordered_inspection_queue_with_rest_period",
+          "worked_over_watch_list_pool_depleted_from_the_top_by_plan",
+          "photocell_failed_on_ages_lamp_on_burn_hours",
+          "fault_visit_timing_brought_forward_by_day_burning",
+          "led_conversion_by_route_month_ends_photocell_exposure"
+        ],
+        "detection": [
+          "selection_rule_in_the_record",
+          "record_time_against_event_time",
+          "layout_or_physics",
+          "naive_depends_on_what_it_should_not"
+        ],
+        "moves": [
+          "censored_survival_model",
+          "replay_event_by_event",
+          "survival_model_with_score",
+          "simulate_with_fitted_inputs",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "schedule_or_plan",
+          "reference_register",
+          "frame_or_roster",
+          "calendar_or_closures",
+          "field_legend_or_dictionary",
+          "unused_distractor"
+        ]
+      },
+      "fate": "spent 2026-12-11 on single-response platform run (runs/v6_run1.md, triage runs/triage.md, holistic runs/holistic_check_v6.md): Response 1 landed the 29-lot call and cracked Step 1 (R141, 6/6) and Step 2 (R142, 6/6) plus core joint burn-hour MLE (R143), missing only Step 3 via closed-interval truncation and nationwide photocell pooling (L129, 0/6, ~75/100; Holistic Audit v6 failed, score 2, mean 0.74). Re-rooted to architecture 7."
     }
   ],
-  "differentiation": {
-    "task8": "task8 v17 equates regional examining boards' marks onto one standard through shared raters; task22 v6 sizes an electricity operator's commercial-loss cover from three operational record sets (a withdrawn disconnection round's censored sign-up times and stock run-off, a score-ordered inspection queue's worked-over pool, and photocell and lamp life on burn hours seen at fault and round visits), with no raters, marks or equating"
-  },
-  "shell": {
-    "question form": "how-many",
-    "second-sentence opener": "a",
-    "deliverable set": "csv+xlsx"
-  },
   "lineage_shells": [
     {
       "question form": "whether",
@@ -670,7 +702,38 @@
       "question form": "where",
       "second-sentence opener": "schedule",
       "deliverable set": "csv+xlsx"
+    },
+    {
+      "question form": "how-many",
+      "second-sentence opener": "a",
+      "deliverable set": "csv+xlsx"
     }
   ],
-  "registered": "2026-12-11T00:21:19Z"
+  "spine": {
+    "file": "ffr_monthly_telemetry_2021_2026.csv",
+    "rows": 215000,
+    "entity": "one row is one active industrial FFR facility-month (or one HV bay watch spell / transmission corridor-year on the other two conformed operational tables)",
+    "grain": "facility-month / bay-spell / corridor-year conformed to zone-year",
+    "source": "synthetic"
+  },
+  "stump": "The strongest careful solver reconciles commissioning dates 1-to-1, checks unconditional zone flatness and pooled load-shift slopes, excludes broken FFR contracts from the live Dec 2026 roster, and fits a static ever-commissioned T-learner, a pooled/zone-FE corridor panel without signed bus flows, and a zero-attrition live-roster FFR WLS projection, landing 0 of 18 graded figures and completely inverting the standby reserve call (860 MWh across Atacama, Coquimbo, Maule instead of 1,390 MWh across Biobio, Los Lagos, Valparaiso).",
+  "drawn": "2026-12-11",
+  "project": "sulfur",
+  "doctrine": "v6-2026-12-07",
+  "depth_level": 5,
+  "client_domain": "energy-systems-utilities",
+  "client_subdomain": "grid-reliability-outage-analysis",
+  "answer": "Contract 1,390 MWh of 2027 mandatory N-1 standby reserve across three breaching zones: Biobio 480 MWh, Los Lagos 370 MWh, Valparaiso 540 MWh; Atacama, Coquimbo, and Maule pass RS-2027 certification (0 MWh).",
+  "answer_source": "generator/core.py (seed 22701)",
+  "strategy_label": "three independent structural observation biases (immortal-time staggered retrofit conditioning, bidirectional corridor flow-regime cancellation, survivor-selected active FFR roster ongoing attrition)",
+  "one_fact_test": "largest single hint rescues 1 of 6 results (R2) and still leaves four dependent steps; every step coded one-fact shortcut lands 0 of 6 figures",
+  "layer1": "2024 substation bay ID migration crosswalk, SCADA export duplicates, mixed ISO/DMY date formats, cancelled test work orders, and unlabelled operational distractors",
+  "results": [
+    "R1: 2,530 active Dec 2026 HV condition-watch bays reconciled across 2024 ID migration (exact support)",
+    "R2: 2027 HV substation bay forced-outage MWh under Day-1 ACPU by zone (Step 1 hard, 25 pts)",
+    "R3: 982 transmission corridors conformed to sending/receiving bus net-flow regimes (exact support)",
+    "R4: 2027 transmission corridor forced-outage MWh under 2027 load-transfer plan by zone (Step 2 hard, 25 pts)",
+    "R5: 2027 deliverable industrial FFR firming relief MWh by zone (Step 3 hard, 25 pts)",
+    "R6: 2027 standby reserve certification call: 1,390 MWh across Biobio 480, Los Lagos 370, Valparaiso 540 (REC, 15 pts)"
+  ]
 }

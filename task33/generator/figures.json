@@ -1,848 +1,740 @@
 {
- "average transits route": {
-  "call": {
-   "Avon Lane": "weekly",
-   "Brannock Deep": "weekly",
-   "Carrick Inshore": "radar only",
-   "Dunmore Lane": "weekly",
-   "Ellery Bank": "daily",
-   "Fenwick Shoal": "radar only",
-   "Glasson Outer": "weekly"
-  },
-  "moved": {
-   "Dunmore Lane": "weekly"
-  },
-  "totals": {
-   "Avon Lane": 90.1,
-   "Brannock Deep": 91.2,
-   "Carrick Inshore": 74.4,
-   "Dunmore Lane": 130.0,
-   "Ellery Bank": 371.7,
-   "Fenwick Shoal": 24.6,
-   "Glasson Outer": 81.5
-  }
- },
  "battery": {
-  "Glasson Outer high": {
-   "gap": 9.3,
-   "move": 9.3,
-   "total": 98.2,
-   "variant": "lifetime two-exponential mixture, 24 h"
-  },
-  "Glasson Outer low": {
-   "gap": 5.3,
-   "move": -5.3,
-   "total": 83.6,
-   "variant": "lifetime log-logistic, 48 h"
-  },
-  "calls agreeing": 33,
-  "laws": 18,
-  "names": [
-   "lifetime Weibull, 48 h",
-   "lifetime Weibull, 36 h",
-   "lifetime lognormal, 24 h",
-   "lifetime lognormal, 36 h",
-   "lifetime Weibull, 24 h",
-   "lifetime log-logistic, 48 h",
-   "lifetime log-logistic, 36 h",
-   "lifetime log-logistic, 24 h",
-   "lifetime gamma, 48 h",
-   "lifetime gamma, 36 h",
-   "lifetime gamma, 24 h",
-   "lifetime two-exponential mixture, 48 h",
-   "lifetime two-exponential mixture, 36 h",
-   "lifetime two-exponential mixture, 24 h",
-   "lifetime generalised gamma, 48 h",
-   "lifetime generalised gamma, 36 h",
-   "lifetime generalised gamma, 24 h",
-   "shifted-date half 1",
-   "shifted-date half 2",
-   "shifted-date half 3",
-   "shifted-date half 4",
-   "shifted-date half 5",
-   "shifted-date half 6",
-   "transits dummies",
-   "transits post_only",
-   "transits last12",
-   "transits last12_flat",
-   "crossed: Weibull, 48 h; half 1; transits dummies",
-   "crossed: Weibull, 36 h; half 3; transits post_only",
-   "crossed: lognormal, 24 h; half 5; transits last12",
-   "crossed: lognormal, 36 h; half 1; transits last12_flat",
-   "crossed: Weibull, 24 h; half 3; transits dummies",
-   "crossed: log-logistic, 48 h; half 5; transits post_only"
+  "V1": [
+   "v1_lognormal_1",
+   "v1_lognormal_2",
+   "v1_lognormal_3",
+   "v1_loglogistic_2",
+   "v1_loglogistic_3",
+   "v1_half0",
+   "v1_half1"
   ],
-  "spread": {
-   "Avon Lane": 7.1,
-   "Brannock Deep": 10.1,
-   "Carrick Inshore": 6.2,
-   "Dunmore Lane": 16.1,
-   "Ellery Bank": 41.4,
-   "Fenwick Shoal": 2.5,
-   "Glasson Outer": 9.2
+  "V2": [
+   "pooled",
+   "v2_half0",
+   "v2_half1",
+   "v2_half2",
+   "v2_half3"
+  ],
+  "V3": [
+   "v3_harmonic_gompertz",
+   "v3_harmonic_cloglog",
+   "v3_dummies_logistic",
+   "v3_dummies_gompertz",
+   "v3_dummies_cloglog"
+  ],
+  "calls agreeing": 12,
+  "range": {
+   "Avon Lane": [
+    193.4,
+    198.9
+   ],
+   "Brannock Deep": [
+    90.7,
+    97.9
+   ],
+   "Carrick Inshore": [
+    53.8,
+    58.7
+   ],
+   "Dunmore Lane": [
+    92.9,
+    106.8
+   ],
+   "Ellery Bank": [
+    569.9,
+    589.7
+   ],
+   "Fenwick Shoal": [
+    40.4,
+    44.9
+   ],
+   "Glasson Outer": [
+    188.5,
+    195.5
+   ]
   },
-  "variants": 33
+  "spread": {
+   "Avon Lane": 4.8,
+   "Brannock Deep": 4.8,
+   "Carrick Inshore": 2.6,
+   "Dunmore Lane": 7.1,
+   "Ellery Bank": 17.0,
+   "Fenwick Shoal": 2.8,
+   "Glasson Outer": 6.3
+  },
+  "variants": 12
+ },
+ "bootstrap": {
+  "draws": 200,
+  "resampled": "alerts within each sector",
+  "seed": 37
  },
  "call": {
-  "Avon Lane": "weekly",
+  "Avon Lane": "daily",
   "Brannock Deep": "weekly",
   "Carrick Inshore": "radar only",
-  "Dunmore Lane": "daily",
+  "Dunmore Lane": "weekly",
   "Ellery Bank": "daily",
   "Fenwick Shoal": "radar only",
-  "Glasson Outer": "weekly"
+  "Glasson Outer": "daily"
  },
  "call sets": {
   "daily": [
-   "Dunmore Lane",
-   "Ellery Bank"
+   "Avon Lane",
+   "Ellery Bank",
+   "Glasson Outer"
   ],
   "radar only": [
    "Carrick Inshore",
    "Fenwick Shoal"
   ],
   "weekly": [
-   "Avon Lane",
    "Brannock Deep",
-   "Glasson Outer"
+   "Dunmore Lane"
   ]
  },
- "conventions": {
-  "lines": [
-   75.0,
-   150.0
-  ],
-  "miss per usable scene": 0.15,
-  "wind window": [
-   2.5,
-   11.0
+ "class A share": {
+  "by sector": {
+   "Avon Lane": 0.737,
+   "Brannock Deep": 0.696,
+   "Carrick Inshore": 0.704,
+   "Dunmore Lane": 0.803,
+   "Ellery Bank": 0.712,
+   "Fenwick Shoal": 0.648,
+   "Glasson Outer": 0.74
+  },
+  "outside": true,
+  "step 2 bands": [
+   0.4404,
+   0.563
   ]
  },
- "dedup": 39,
+ "dedup": 27,
+ "direct route": {
+  "Avon Lane": 78.8,
+  "Brannock Deep": 50.7,
+  "Carrick Inshore": 61.9,
+  "Dunmore Lane": 23.7,
+  "Ellery Bank": 233.6,
+  "Fenwick Shoal": 23.0,
+  "Glasson Outer": 96.5
+ },
  "effort R1": {
-  "median life h": 4.83
+  "mean life h": 7.95
  },
  "effort R2": {
-  "Glasson Outer": 0.2055,
-  "all sectors": 0.2512
+  "F1 Brannock Deep": 0.1252,
+  "F2 Glasson Outer": 0.1297
  },
  "effort R3": {
-  "attribution": 0.5662
+  "Avon Lane chance rate": 0.1519
  },
  "effort R4": {
-  "Avon Lane": 0.4291,
-  "Brannock Deep": 0.6384
+  "F3 Avon Lane": 0.5466,
+  "F4 Dunmore Lane": 0.4752
  },
  "effort R5": {
-  "Carrick Inshore": 14190.9494,
-  "Dunmore Lane": 18030.489
+  "F5 Carrick Inshore": 8459.8422,
+  "F6 Dunmore Lane": 19237.7185
  },
  "effort R6": [
-  "Avon Lane: weekly",
+  "Avon Lane: daily",
   "Brannock Deep: weekly",
   "Carrick Inshore: radar only",
-  "Dunmore Lane: daily",
+  "Dunmore Lane: weekly",
   "Ellery Bank: daily",
   "Fenwick Shoal: radar only",
-  "Glasson Outer: weekly"
+  "Glasson Outer: daily"
  ],
  "falsification": {
-  "alerts": 80,
-  "attribution": 0.566,
-  "chance offset h": 6.09,
-  "delay range h": [
-   1.5,
-   4.99
-  ],
-  "golden": 9.95,
-  "honest forms": {
-   "v_ga": 10.91,
-   "v_gg": 10.74,
-   "v_ll": 8.86,
-   "v_mx": 10.25,
-   "v_weibull": 10.52
-  },
-  "honest range": [
-   8.86,
-   10.91
-  ],
-  "observed": 9.8,
+  "golden": 7.02,
+  "observed": 7.02,
   "off": {
-   "an interval-censored Weibull lifetime": 3.02,
-   "golden": 0.15,
-   "the re-sightings read as lifetimes": 5.17,
-   "the re-sightings read as lifetimes inside 24 hours": 5.64
+   "discharges at any hour": 1.81,
+   "golden": 0.0,
+   "the caught hours read as the clock": 2.1
   },
   "rivals": {
-   "an interval-censored Weibull lifetime": 12.82,
-   "the re-sightings read as lifetimes": 14.97,
-   "the re-sightings read as lifetimes inside 24 hours": 15.43
-  },
-  "without chance names": 10.25,
-  "without survival": 8.91,
-  "world law": 10.19
+   "discharges at any hour": 5.21,
+   "the caught hours read as the clock": 4.91
+  }
  },
  "figures": {
   "F1": {
    "band": [
-    0.2039,
-    0.2942
+    0.1214,
+    0.1294
    ],
    "band shown": [
-    0.203,
-    0.295
+    0.121,
+    0.129
    ],
    "family range": [
-    0.219,
-    0.279
+    0.125,
+    0.129
    ],
-   "golden": 0.2512,
-   "own stump lost": 0.433,
+   "golden": 0.1252,
+   "own stump lost": 0.193,
    "routes": {
-    "calibrated": 0.433,
-    "cutoff": 0.44,
-    "generous": 0.086,
-    "hedge": 0.433,
-    "rigorous": 0.495
+    "calibrated": 0.182,
+    "cutoff": 0.193,
+    "cutoff:last18": 0.193,
+    "cutoff:last6": 0.193,
+    "generous": 0.182,
+    "hedge": 0.193,
+    "rigorous": 0.182
    },
-   "sector": null,
-   "shown": 0.251,
+   "sector": "Brannock Deep",
+   "shown": 0.125,
    "step": "R1"
   },
   "F2": {
    "band": [
-    0.178,
-    0.2269
+    0.1258,
+    0.1338
    ],
    "band shown": [
-    0.178,
-    0.227
+    0.126,
+    0.134
    ],
    "family range": [
-    0.186,
-    0.219
+    0.13,
+    0.133
    ],
-   "golden": 0.2055,
-   "own stump lost": 0.322,
+   "golden": 0.1297,
+   "own stump lost": 0.197,
    "routes": {
-    "calibrated": 0.322,
-    "cutoff": 0.329,
-    "generous": 0.111,
-    "hedge": 0.322,
-    "rigorous": 0.334
+    "calibrated": 0.187,
+    "cutoff": 0.197,
+    "cutoff:last18": 0.197,
+    "cutoff:last6": 0.197,
+    "generous": 0.187,
+    "hedge": 0.197,
+    "rigorous": 0.187
    },
    "sector": "Glasson Outer",
-   "shown": 0.205,
+   "shown": 0.13,
    "step": "R1"
   },
   "F3": {
    "band": [
-    0.4138,
-    0.442
+    0.5302,
+    0.563
    ],
    "band shown": [
-    0.413,
-    0.442
+    0.53,
+    0.563
    ],
    "family range": [
-    0.423,
-    0.435
+    0.544,
+    0.549
    ],
-   "golden": 0.4291,
-   "own stump lost": 0.391,
+   "golden": 0.5466,
+   "own stump lost": 0.272,
    "routes": {
-    "calibrated": 0.24,
-    "cutoff": 0.243,
-    "generous": 0.596,
-    "hedge": 0.364,
-    "rigorous": 0.24
+    "calibrated": 0.33,
+    "cutoff": 0.36,
+    "cutoff:last18": 0.36,
+    "cutoff:last6": 0.36,
+    "generous": 0.36,
+    "hedge": 0.272,
+    "rigorous": 0.36
    },
    "sector": "Avon Lane",
-   "shown": 0.429,
+   "shown": 0.547,
    "step": "R2"
   },
   "F4": {
    "band": [
-    0.6193,
-    0.7003
+    0.4404,
+    0.509
    ],
    "band shown": [
-    0.619,
-    0.701
+    0.44,
+    0.509
    ],
    "family range": [
-    0.629,
-    0.648
+    0.452,
+    0.498
    ],
-   "golden": 0.6384,
-   "own stump lost": 0.417,
+   "golden": 0.4752,
+   "own stump lost": 0.236,
    "routes": {
-    "calibrated": 0.556,
-    "cutoff": 0.361,
-    "generous": 0.646,
-    "hedge": 0.394,
-    "rigorous": 0.556
+    "calibrated": 0.25,
+    "cutoff": 0.313,
+    "cutoff:last18": 0.313,
+    "cutoff:last6": 0.313,
+    "generous": 0.313,
+    "hedge": 0.236,
+    "rigorous": 0.313
    },
-   "sector": "Brannock Deep",
-   "shown": 0.638,
+   "sector": "Dunmore Lane",
+   "shown": 0.475,
    "step": "R2"
   },
   "F5": {
    "band": [
-    13764.8276,
-    14616.6778
+    7908.6744,
+    8948.7791
    ],
    "band shown": [
-    13760,
-    14620
+    7909,
+    8949
    ],
    "family range": [
-    13860,
-    14250
+    8082,
+    8775
    ],
-   "golden": 14190.9494,
-   "own stump lost": null,
+   "golden": 8459.8422,
+   "own stump lost": 14117,
    "routes": {
-    "calibrated": 14190,
-    "cutoff": 14190,
-    "generous": 14190,
-    "hedge": 14250,
-    "rigorous": 14190
+    "calibrated": 14117,
+    "cutoff": 12682,
+    "cutoff:last18": 14750,
+    "cutoff:last6": 11414,
+    "generous": 7660,
+    "hedge": 14117,
+    "rigorous": 14595
    },
    "sector": "Carrick Inshore",
-   "shown": 14190,
+   "shown": 8460,
    "step": "R3"
   },
   "F6": {
    "band": [
-    17459.1752,
-    18571.4036
+    18660.587,
+    19814.8501
    ],
    "band shown": [
-    17450,
-    18580
+    18661,
+    19815
    ],
    "family range": [
-    17580,
-    18040
+    18922,
+    19619
    ],
-   "golden": 18030.489,
-   "own stump lost": null,
+   "golden": 19237.7185,
+   "own stump lost": 13163,
    "routes": {
-    "calibrated": 18030,
-    "cutoff": 18030,
-    "generous": 18030,
-    "hedge": 17950,
-    "rigorous": 18030
+    "calibrated": 13163,
+    "cutoff": 14837,
+    "cutoff:last18": 13168,
+    "cutoff:last6": 17284,
+    "generous": 26199,
+    "hedge": 13163,
+    "rigorous": 13103
    },
    "sector": "Dunmore Lane",
-   "shown": 18030,
+   "shown": 19238,
    "step": "R3"
   }
  },
- "flight route": {
-  "call": {
-   "Avon Lane": "weekly",
-   "Brannock Deep": "weekly",
-   "Carrick Inshore": "radar only",
-   "Dunmore Lane": "daily",
-   "Ellery Bank": "daily",
-   "Fenwick Shoal": "radar only",
-   "Glasson Outer": "weekly"
-  },
-  "confirmed": {
-   "Avon Lane": 19,
-   "Brannock Deep": 10,
-   "Carrick Inshore": 14,
-   "Dunmore Lane": 25,
-   "Ellery Bank": 46,
-   "Fenwick Shoal": 5,
-   "Glasson Outer": 12
-  },
-  "flights": 313,
-  "outside 08 to 16": 199,
-  "raw share": {
-   "Avon Lane": 0.241,
-   "Brannock Deep": 0.556,
-   "Carrick Inshore": 0.241,
-   "Dunmore Lane": 0.532,
-   "Ellery Bank": 0.597,
-   "Fenwick Shoal": 0.385,
-   "Glasson Outer": 0.571
-  },
-  "same call": true,
-  "share": {
-   "Avon Lane": 0.363,
-   "Brannock Deep": 0.843,
-   "Carrick Inshore": 0.365,
-   "Dunmore Lane": 0.795,
-   "Ellery Bank": 0.897,
-   "Fenwick Shoal": 0.564,
-   "Glasson Outer": 0.878
-  },
-  "totals": {
-   "Avon Lane": 82.8,
-   "Brannock Deep": 129.5,
-   "Carrick Inshore": 52.0,
-   "Dunmore Lane": 253.5,
-   "Ellery Bank": 408.4,
-   "Fenwick Shoal": 39.8,
-   "Glasson Outer": 134.5
-  },
-  "verified": {
-   "Avon Lane": 79,
-   "Brannock Deep": 18,
-   "Carrick Inshore": 58,
-   "Dunmore Lane": 47,
-   "Ellery Bank": 77,
-   "Fenwick Shoal": 13,
-   "Glasson Outer": 21
-  }
- },
- "genuine share spread": {
-  "draws": 200,
-  "flights": {
-   "Avon Lane": 0.069,
-   "Brannock Deep": 0.191,
-   "Carrick Inshore": 0.088,
-   "Dunmore Lane": 0.107,
-   "Ellery Bank": 0.083,
-   "Fenwick Shoal": 0.208,
-   "Glasson Outer": 0.165
-  },
-  "joint": {
-   "Avon Lane": 0.05,
-   "Brannock Deep": 0.084,
-   "Carrick Inshore": 0.062,
-   "Dunmore Lane": 0.064,
-   "Ellery Bank": 0.054,
-   "Fenwick Shoal": 0.089,
-   "Glasson Outer": 0.078
-  },
-  "matching": {
-   "Avon Lane": 0.061,
-   "Brannock Deep": 0.094,
-   "Carrick Inshore": 0.07,
-   "Dunmore Lane": 0.067,
-   "Ellery Bank": 0.083,
-   "Fenwick Shoal": 0.09,
-   "Glasson Outer": 0.085
-  },
-  "seed": 1
- },
- "joint route": {
-  "call": {
-   "Avon Lane": "weekly",
-   "Brannock Deep": "weekly",
-   "Carrick Inshore": "radar only",
-   "Dunmore Lane": "daily",
-   "Ellery Bank": "daily",
-   "Fenwick Shoal": "radar only",
-   "Glasson Outer": "weekly"
-  },
-  "law range": {
-   "Avon Lane": [
-    0.427,
-    0.429
-   ],
-   "Brannock Deep": [
-    0.677,
-    0.68
-   ]
-  },
-  "night rate": 0.905,
-  "same call": true,
-  "share": {
-   "Avon Lane": 0.427,
-   "Brannock Deep": 0.678,
-   "Carrick Inshore": 0.4,
-   "Dunmore Lane": 0.629,
-   "Ellery Bank": 0.909,
-   "Fenwick Shoal": 0.447,
-   "Glasson Outer": 0.647
-  },
-  "totals": {
-   "Avon Lane": 97.4,
-   "Brannock Deep": 104.1,
-   "Carrick Inshore": 57.0,
-   "Dunmore Lane": 200.5,
-   "Ellery Bank": 413.7,
-   "Fenwick Shoal": 31.5,
-   "Glasson Outer": 99.1
-  }
+ "joint": {
+  "find chance": 0.878,
+  "naming rate": 0.498
  },
  "lattice calls": {
   "S1": {
-   "Avon Lane": "radar only",
+   "Avon Lane": "weekly",
    "Brannock Deep": "radar only",
    "Carrick Inshore": "radar only",
-   "Dunmore Lane": "weekly",
+   "Dunmore Lane": "radar only",
    "Ellery Bank": "daily",
    "Fenwick Shoal": "radar only",
-   "Glasson Outer": "radar only"
+   "Glasson Outer": "weekly"
   },
   "S1+S2": {
    "Avon Lane": "radar only",
    "Brannock Deep": "radar only",
    "Carrick Inshore": "radar only",
-   "Dunmore Lane": "weekly",
+   "Dunmore Lane": "radar only",
    "Ellery Bank": "daily",
    "Fenwick Shoal": "radar only",
    "Glasson Outer": "radar only"
+  },
+  "S1+S2+S3": {
+   "Avon Lane": "radar only",
+   "Brannock Deep": "radar only",
+   "Carrick Inshore": "radar only",
+   "Dunmore Lane": "radar only",
+   "Ellery Bank": "daily",
+   "Fenwick Shoal": "radar only",
+   "Glasson Outer": "radar only"
+  },
+  "S1+S3": {
+   "Avon Lane": "weekly",
+   "Brannock Deep": "radar only",
+   "Carrick Inshore": "radar only",
+   "Dunmore Lane": "radar only",
+   "Ellery Bank": "daily",
+   "Fenwick Shoal": "radar only",
+   "Glasson Outer": "weekly"
   },
   "S2": {
    "Avon Lane": "weekly",
    "Brannock Deep": "radar only",
    "Carrick Inshore": "radar only",
-   "Dunmore Lane": "weekly",
+   "Dunmore Lane": "radar only",
    "Ellery Bank": "daily",
    "Fenwick Shoal": "radar only",
-   "Glasson Outer": "radar only"
+   "Glasson Outer": "weekly"
+  },
+  "S2+S3": {
+   "Avon Lane": "weekly",
+   "Brannock Deep": "radar only",
+   "Carrick Inshore": "radar only",
+   "Dunmore Lane": "radar only",
+   "Ellery Bank": "daily",
+   "Fenwick Shoal": "radar only",
+   "Glasson Outer": "weekly"
+  },
+  "S3": {
+   "Avon Lane": "daily",
+   "Brannock Deep": "weekly",
+   "Carrick Inshore": "weekly",
+   "Dunmore Lane": "radar only",
+   "Ellery Bank": "daily",
+   "Fenwick Shoal": "radar only",
+   "Glasson Outer": "daily"
   }
  },
  "lattice moved": {
   "S1": {
-   "Avon Lane": "radar only",
+   "Avon Lane": "weekly",
    "Brannock Deep": "radar only",
-   "Dunmore Lane": "weekly",
-   "Glasson Outer": "radar only"
+   "Dunmore Lane": "radar only",
+   "Glasson Outer": "weekly"
   },
   "S1+S2": {
    "Avon Lane": "radar only",
    "Brannock Deep": "radar only",
-   "Dunmore Lane": "weekly",
+   "Dunmore Lane": "radar only",
    "Glasson Outer": "radar only"
   },
-  "S2": {
+  "S1+S2+S3": {
+   "Avon Lane": "radar only",
    "Brannock Deep": "radar only",
-   "Dunmore Lane": "weekly",
+   "Dunmore Lane": "radar only",
    "Glasson Outer": "radar only"
+  },
+  "S1+S3": {
+   "Avon Lane": "weekly",
+   "Brannock Deep": "radar only",
+   "Dunmore Lane": "radar only",
+   "Glasson Outer": "weekly"
+  },
+  "S2": {
+   "Avon Lane": "weekly",
+   "Brannock Deep": "radar only",
+   "Dunmore Lane": "radar only",
+   "Glasson Outer": "weekly"
+  },
+  "S2+S3": {
+   "Avon Lane": "weekly",
+   "Brannock Deep": "radar only",
+   "Dunmore Lane": "radar only",
+   "Glasson Outer": "weekly"
+  },
+  "S3": {
+   "Carrick Inshore": "weekly",
+   "Dunmore Lane": "radar only"
   }
  },
  "lattice totals": {
   "S1": {
-   "Avon Lane": 66.2,
-   "Brannock Deep": 62.8,
-   "Carrick Inshore": 41.5,
-   "Dunmore Lane": 122.6,
-   "Ellery Bank": 259.5,
-   "Fenwick Shoal": 17.1,
-   "Glasson Outer": 56.8
+   "Avon Lane": 130.5,
+   "Brannock Deep": 62.1,
+   "Carrick Inshore": 36.9,
+   "Dunmore Lane": 65.9,
+   "Ellery Bank": 381.9,
+   "Fenwick Shoal": 28.0,
+   "Glasson Outer": 127.9
   },
   "S1+S2": {
-   "Avon Lane": 60.4,
-   "Brannock Deep": 41.0,
-   "Carrick Inshore": 34.1,
-   "Dunmore Lane": 91.0,
-   "Ellery Bank": 170.2,
-   "Fenwick Shoal": 13.2,
-   "Glasson Outer": 39.6
+   "Avon Lane": 64.9,
+   "Brannock Deep": 30.9,
+   "Carrick Inshore": 18.4,
+   "Dunmore Lane": 32.8,
+   "Ellery Bank": 189.9,
+   "Fenwick Shoal": 13.9,
+   "Glasson Outer": 63.6
+  },
+  "S1+S2+S3": {
+   "Avon Lane": 64.9,
+   "Brannock Deep": 30.9,
+   "Carrick Inshore": 30.6,
+   "Dunmore Lane": 22.4,
+   "Ellery Bank": 189.9,
+   "Fenwick Shoal": 13.9,
+   "Glasson Outer": 63.6
+  },
+  "S1+S3": {
+   "Avon Lane": 130.5,
+   "Brannock Deep": 62.1,
+   "Carrick Inshore": 61.6,
+   "Dunmore Lane": 45.1,
+   "Ellery Bank": 381.9,
+   "Fenwick Shoal": 28.0,
+   "Glasson Outer": 127.9
   },
   "S2": {
-   "Avon Lane": 89.2,
-   "Brannock Deep": 64.0,
-   "Carrick Inshore": 51.0,
-   "Dunmore Lane": 138.2,
-   "Ellery Bank": 265.7,
-   "Fenwick Shoal": 20.3,
-   "Glasson Outer": 62.0
+   "Avon Lane": 98.6,
+   "Brannock Deep": 47.5,
+   "Carrick Inshore": 28.0,
+   "Dunmore Lane": 49.8,
+   "Ellery Bank": 291.9,
+   "Fenwick Shoal": 21.5,
+   "Glasson Outer": 96.9
+  },
+  "S2+S3": {
+   "Avon Lane": 98.6,
+   "Brannock Deep": 47.5,
+   "Carrick Inshore": 46.8,
+   "Dunmore Lane": 34.0,
+   "Ellery Bank": 291.9,
+   "Fenwick Shoal": 21.5,
+   "Glasson Outer": 96.9
+  },
+  "S3": {
+   "Avon Lane": 198.2,
+   "Brannock Deep": 95.5,
+   "Carrick Inshore": 94.1,
+   "Dunmore Lane": 68.4,
+   "Ellery Bank": 587.0,
+   "Fenwick Shoal": 43.2,
+   "Glasson Outer": 194.8
   }
  },
- "naming per sector": {
-  "Fenwick Shoal named of confirmed": [
-   1,
-   5
-  ],
-  "Fenwick Shoal shown": 1.26,
-  "chi-square": 8.76,
-  "df": 6,
-  "genuine share": {
-   "Avon Lane": 0.557,
-   "Brannock Deep": 0.625,
-   "Carrick Inshore": 0.295,
-   "Dunmore Lane": 0.485,
-   "Ellery Bank": 0.92,
-   "Fenwick Shoal": 1.255,
-   "Glasson Outer": 0.703
-  },
-  "p": 0.19,
-  "pooled rate": 0.566,
-  "rate": {
-   "Avon Lane": 0.436,
-   "Brannock Deep": 0.578,
-   "Carrick Inshore": 0.834,
-   "Dunmore Lane": 0.682,
-   "Ellery Bank": 0.548,
-   "Fenwick Shoal": 0.168,
-   "Glasson Outer": 0.467
-  }
- },
- "nearest": {
-  "Avon Lane": {
-   "distance": 22.9,
-   "line": 75.0,
-   "spreads": 3.2
-  },
-  "Brannock Deep": {
-   "distance": 23.0,
-   "line": 75.0,
-   "spreads": 2.3
-  },
-  "Carrick Inshore": {
-   "distance": -13.1,
-   "line": 75.0,
-   "spreads": 2.1
-  },
-  "Dunmore Lane": {
-   "distance": 36.1,
-   "line": 150.0,
-   "spreads": 2.2
-  },
-  "Ellery Bank": {
-   "distance": 255.1,
-   "line": 150.0,
-   "spreads": 6.2
-  },
-  "Fenwick Shoal": {
-   "distance": -48.6,
-   "line": 75.0,
-   "spreads": 19.4
-  },
-  "Glasson Outer": {
-   "distance": 13.9,
-   "line": 75.0,
-   "spreads": 1.5
-  }
- },
- "offset rows": 310,
+ "offset rows": 234,
  "over sides": {
   "S1": {
-   "Avon Lane": 175.9,
-   "Brannock Deep": 181.8,
-   "Carrick Inshore": 111.8,
-   "Dunmore Lane": 339.9,
-   "Ellery Bank": 750.2,
-   "Fenwick Shoal": 48.5,
-   "Glasson Outer": 165.0
+   "Avon Lane": 267.0,
+   "Brannock Deep": 129.9,
+   "Carrick Inshore": 76.6,
+   "Dunmore Lane": 134.9,
+   "Ellery Bank": 803.8,
+   "Fenwick Shoal": 59.4,
+   "Glasson Outer": 263.0
   },
   "S2": {
-   "Avon Lane": 136.0,
-   "Brannock Deep": 99.2,
-   "Carrick Inshore": 81.7,
-   "Dunmore Lane": 214.7,
-   "Ellery Bank": 407.8,
-   "Fenwick Shoal": 27.9,
-   "Glasson Outer": 92.8
+   "Avon Lane": 362.6,
+   "Brannock Deep": 180.5,
+   "Carrick Inshore": 113.2,
+   "Dunmore Lane": 210.5,
+   "Ellery Bank": 644.4,
+   "Fenwick Shoal": 106.3,
+   "Glasson Outer": 257.2
+  },
+  "S3": {
+   "Avon Lane": 198.2,
+   "Brannock Deep": 95.5,
+   "Carrick Inshore": 53.3,
+   "Dunmore Lane": 247.5,
+   "Ellery Bank": 587.0,
+   "Fenwick Shoal": 43.2,
+   "Glasson Outer": 194.8
   }
  },
  "perturbations": [
   {
    "answer": [
-    "Avon Lane: weekly",
+    "Avon Lane: daily",
     "Brannock Deep: weekly",
     "Carrick Inshore: radar only",
-    "Dunmore Lane: daily",
+    "Dunmore Lane: weekly",
     "Ellery Bank: daily",
     "Fenwick Shoal: radar only",
-    "Glasson Outer: weekly"
-   ],
-   "input": "attribution share -10%",
-   "totals": {
-    "Avon Lane": 108.7,
-    "Brannock Deep": 108.9,
-    "Carrick Inshore": 68.8,
-    "Dunmore Lane": 206.8,
-    "Ellery Bank": 450.2,
-    "Fenwick Shoal": 29.3,
-    "Glasson Outer": 98.8
-   }
-  },
-  {
-   "answer": [
-    "Avon Lane: weekly",
-    "Brannock Deep: weekly",
-    "Carrick Inshore: radar only",
-    "Dunmore Lane: daily",
-    "Ellery Bank: daily",
-    "Fenwick Shoal: radar only",
-    "Glasson Outer: weekly"
-   ],
-   "input": "attribution share +10%",
-   "totals": {
-    "Avon Lane": 89.0,
-    "Brannock Deep": 89.1,
-    "Carrick Inshore": 56.3,
-    "Dunmore Lane": 169.2,
-    "Ellery Bank": 368.3,
-    "Fenwick Shoal": 24.0,
-    "Glasson Outer": 80.9
-   }
-  },
-  {
-   "answer": [
-    "Avon Lane: weekly",
-    "Brannock Deep: weekly",
-    "Carrick Inshore: radar only",
-    "Dunmore Lane: daily",
-    "Ellery Bank: daily",
-    "Fenwick Shoal: radar only",
-    "Glasson Outer: weekly"
+    "Glasson Outer: daily"
    ],
    "input": "radar's catch -5%",
    "totals": {
-    "Avon Lane": 103.0,
-    "Brannock Deep": 103.2,
-    "Carrick Inshore": 65.1,
-    "Dunmore Lane": 195.9,
-    "Ellery Bank": 426.5,
-    "Fenwick Shoal": 27.7,
-    "Glasson Outer": 93.6
+    "Avon Lane": 208.6,
+    "Brannock Deep": 100.5,
+    "Carrick Inshore": 59.3,
+    "Dunmore Lane": 105.3,
+    "Ellery Bank": 617.9,
+    "Fenwick Shoal": 45.5,
+    "Glasson Outer": 205.0
    }
   },
   {
    "answer": [
-    "Avon Lane: weekly",
+    "Avon Lane: daily",
     "Brannock Deep: weekly",
     "Carrick Inshore: radar only",
-    "Dunmore Lane: daily",
+    "Dunmore Lane: weekly",
     "Ellery Bank: daily",
     "Fenwick Shoal: radar only",
-    "Glasson Outer: weekly"
+    "Glasson Outer: daily"
    ],
    "input": "radar's catch +5%",
    "totals": {
-    "Avon Lane": 93.2,
-    "Brannock Deep": 93.4,
-    "Carrick Inshore": 58.9,
-    "Dunmore Lane": 177.2,
-    "Ellery Bank": 385.8,
-    "Fenwick Shoal": 25.1,
-    "Glasson Outer": 84.7
+    "Avon Lane": 188.7,
+    "Brannock Deep": 90.9,
+    "Carrick Inshore": 53.7,
+    "Dunmore Lane": 95.3,
+    "Ellery Bank": 559.0,
+    "Fenwick Shoal": 41.2,
+    "Glasson Outer": 185.5
    }
   },
   {
    "answer": [
-    "Avon Lane: weekly",
+    "Avon Lane: daily",
     "Brannock Deep: weekly",
     "Carrick Inshore: radar only",
-    "Dunmore Lane: daily",
+    "Dunmore Lane: weekly",
     "Ellery Bank: daily",
     "Fenwick Shoal: radar only",
-    "Glasson Outer: weekly"
+    "Glasson Outer: daily"
+   ],
+   "input": "genuine share -5%",
+   "totals": {
+    "Avon Lane": 188.3,
+    "Brannock Deep": 90.7,
+    "Carrick Inshore": 53.6,
+    "Dunmore Lane": 95.0,
+    "Ellery Bank": 557.6,
+    "Fenwick Shoal": 41.1,
+    "Glasson Outer": 185.0
+   }
+  },
+  {
+   "answer": [
+    "Avon Lane: daily",
+    "Brannock Deep: weekly",
+    "Carrick Inshore: radar only",
+    "Dunmore Lane: weekly",
+    "Ellery Bank: daily",
+    "Fenwick Shoal: radar only",
+    "Glasson Outer: daily"
+   ],
+   "input": "genuine share +5%",
+   "totals": {
+    "Avon Lane": 208.1,
+    "Brannock Deep": 100.3,
+    "Carrick Inshore": 59.2,
+    "Dunmore Lane": 105.0,
+    "Ellery Bank": 616.3,
+    "Fenwick Shoal": 45.4,
+    "Glasson Outer": 204.5
+   }
+  },
+  {
+   "answer": [
+    "Avon Lane: daily",
+    "Brannock Deep: weekly",
+    "Carrick Inshore: radar only",
+    "Dunmore Lane: weekly",
+    "Ellery Bank: daily",
+    "Fenwick Shoal: radar only",
+    "Glasson Outer: daily"
    ],
    "input": "2027 transits -3%",
    "totals": {
-    "Avon Lane": 94.9,
-    "Brannock Deep": 95.1,
-    "Carrick Inshore": 60.0,
-    "Dunmore Lane": 180.5,
-    "Ellery Bank": 393.0,
-    "Fenwick Shoal": 25.6,
-    "Glasson Outer": 86.3
+    "Avon Lane": 192.2,
+    "Brannock Deep": 92.6,
+    "Carrick Inshore": 54.7,
+    "Dunmore Lane": 97.0,
+    "Ellery Bank": 569.4,
+    "Fenwick Shoal": 41.9,
+    "Glasson Outer": 188.9
    }
   },
   {
    "answer": [
-    "Avon Lane: weekly",
+    "Avon Lane: daily",
     "Brannock Deep: weekly",
     "Carrick Inshore: radar only",
-    "Dunmore Lane: daily",
+    "Dunmore Lane: weekly",
     "Ellery Bank: daily",
     "Fenwick Shoal: radar only",
-    "Glasson Outer: weekly"
+    "Glasson Outer: daily"
    ],
    "input": "2027 transits +3%",
    "totals": {
-    "Avon Lane": 100.8,
-    "Brannock Deep": 101.0,
-    "Carrick Inshore": 63.7,
-    "Dunmore Lane": 191.7,
-    "Ellery Bank": 417.3,
-    "Fenwick Shoal": 27.1,
-    "Glasson Outer": 91.6
+    "Avon Lane": 204.1,
+    "Brannock Deep": 98.3,
+    "Carrick Inshore": 58.1,
+    "Dunmore Lane": 103.0,
+    "Ellery Bank": 604.6,
+    "Fenwick Shoal": 44.5,
+    "Glasson Outer": 200.6
    }
   }
  ],
  "prices": {
-  "both hard steps lost": 30,
-  "calibrated": 30,
-  "cutoff": 30,
-  "generous": 44,
+  "calibrated": 10,
+  "cutoff": 10,
+  "generous": 22,
   "golden": 100,
-  "hedge": 30,
-  "one hard step lost": 58,
-  "reflex": 30,
-  "rigorous": 30
+  "hedge": 10,
+  "one hard step lost": 60,
+  "reflex": 10,
+  "rigorous": 10,
+  "two hard steps lost": 35
+ },
+ "rigorous route": {
+  "Avon Lane": 90.4,
+  "Brannock Deep": 43.2,
+  "Carrick Inshore": 43.9,
+  "Dunmore Lane": 31.0,
+  "Ellery Bank": 262.9,
+  "Fenwick Shoal": 19.3,
+  "Glasson Outer": 88.7
  },
  "run route calls": {
   "calibrated": {
-   "Avon Lane": "radar only",
-   "Brannock Deep": "radar only",
-   "Carrick Inshore": "radar only",
-   "Dunmore Lane": "weekly",
-   "Ellery Bank": "daily",
-   "Fenwick Shoal": "radar only",
-   "Glasson Outer": "radar only"
-  },
-  "calibrated:Weibull lifetime": {
-   "Avon Lane": "radar only",
-   "Brannock Deep": "radar only",
-   "Carrick Inshore": "radar only",
-   "Dunmore Lane": "weekly",
-   "Ellery Bank": "daily",
-   "Fenwick Shoal": "radar only",
-   "Glasson Outer": "radar only"
-  },
-  "cutoff": {
-   "Avon Lane": "radar only",
+   "Avon Lane": "weekly",
    "Brannock Deep": "radar only",
    "Carrick Inshore": "radar only",
    "Dunmore Lane": "radar only",
-   "Ellery Bank": "weekly",
+   "Ellery Bank": "daily",
    "Fenwick Shoal": "radar only",
-   "Glasson Outer": "radar only"
+   "Glasson Outer": "weekly"
   },
-  "cutoff:24 h window and the half-life": {
-   "Avon Lane": "radar only",
+  "cutoff": {
+   "Avon Lane": "weekly",
    "Brannock Deep": "radar only",
    "Carrick Inshore": "radar only",
-   "Dunmore Lane": "weekly",
+   "Dunmore Lane": "radar only",
    "Ellery Bank": "daily",
    "Fenwick Shoal": "radar only",
-   "Glasson Outer": "radar only"
+   "Glasson Outer": "weekly"
+  },
+  "cutoff:last18": {
+   "Avon Lane": "weekly",
+   "Brannock Deep": "radar only",
+   "Carrick Inshore": "radar only",
+   "Dunmore Lane": "radar only",
+   "Ellery Bank": "daily",
+   "Fenwick Shoal": "radar only",
+   "Glasson Outer": "weekly"
+  },
+  "cutoff:last6": {
+   "Avon Lane": "weekly",
+   "Brannock Deep": "radar only",
+   "Carrick Inshore": "radar only",
+   "Dunmore Lane": "radar only",
+   "Ellery Bank": "daily",
+   "Fenwick Shoal": "radar only",
+   "Glasson Outer": "weekly"
   },
   "generous": {
-   "Avon Lane": "daily",
-   "Brannock Deep": "daily",
-   "Carrick Inshore": "weekly",
-   "Dunmore Lane": "daily",
+   "Avon Lane": "weekly",
+   "Brannock Deep": "radar only",
+   "Carrick Inshore": "radar only",
+   "Dunmore Lane": "radar only",
    "Ellery Bank": "daily",
    "Fenwick Shoal": "radar only",
-   "Glasson Outer": "daily"
+   "Glasson Outer": "weekly"
   },
   "hedge": {
    "Avon Lane": "radar only",
    "Brannock Deep": "radar only",
    "Carrick Inshore": "radar only",
-   "Dunmore Lane": "weekly",
-   "Ellery Bank": "daily",
-   "Fenwick Shoal": "radar only",
-   "Glasson Outer": "radar only"
-  },
-  "hedge:flag share": {
-   "Avon Lane": "radar only",
-   "Brannock Deep": "radar only",
-   "Carrick Inshore": "radar only",
-   "Dunmore Lane": "weekly",
-   "Ellery Bank": "daily",
-   "Fenwick Shoal": "radar only",
-   "Glasson Outer": "radar only"
-  },
-  "hedge:flights' share": {
-   "Avon Lane": "radar only",
-   "Brannock Deep": "radar only",
-   "Carrick Inshore": "radar only",
-   "Dunmore Lane": "weekly",
+   "Dunmore Lane": "radar only",
    "Ellery Bank": "daily",
    "Fenwick Shoal": "radar only",
    "Glasson Outer": "radar only"
@@ -850,403 +742,1527 @@
  },
  "run routes": {
   "calibrated": {
-   "Avon Lane": 37.1,
-   "Brannock Deep": 54.7,
-   "Carrick Inshore": 23.0,
-   "Dunmore Lane": 111.7,
-   "Ellery Bank": 174.2,
-   "Fenwick Shoal": 17.6,
-   "Glasson Outer": 55.9
-  },
-  "calibrated:Weibull lifetime": {
-   "Avon Lane": 35.1,
-   "Brannock Deep": 52.5,
-   "Carrick Inshore": 21.8,
-   "Dunmore Lane": 106.3,
-   "Ellery Bank": 167.5,
-   "Fenwick Shoal": 16.9,
-   "Glasson Outer": 53.8
+   "Avon Lane": 83.0,
+   "Brannock Deep": 53.6,
+   "Carrick Inshore": 64.8,
+   "Dunmore Lane": 24.9,
+   "Ellery Bank": 244.4,
+   "Fenwick Shoal": 24.1,
+   "Glasson Outer": 101.7
   },
   "cutoff": {
-   "Avon Lane": 36.8,
-   "Brannock Deep": 34.8,
-   "Carrick Inshore": 23.0,
-   "Dunmore Lane": 68.1,
-   "Ellery Bank": 143.6,
-   "Fenwick Shoal": 9.5,
-   "Glasson Outer": 31.4
+   "Avon Lane": 84.8,
+   "Brannock Deep": 39.8,
+   "Carrick Inshore": 36.4,
+   "Dunmore Lane": 33.5,
+   "Ellery Bank": 247.9,
+   "Fenwick Shoal": 18.1,
+   "Glasson Outer": 83.2
   },
-  "cutoff:24 h window and the half-life": {
-   "Avon Lane": 44.0,
-   "Brannock Deep": 44.3,
-   "Carrick Inshore": 27.9,
-   "Dunmore Lane": 83.8,
-   "Ellery Bank": 183.3,
-   "Fenwick Shoal": 11.9,
-   "Glasson Outer": 40.3
+  "cutoff:last18": {
+   "Avon Lane": 86.1,
+   "Brannock Deep": 40.3,
+   "Carrick Inshore": 42.4,
+   "Dunmore Lane": 29.7,
+   "Ellery Bank": 249.8,
+   "Fenwick Shoal": 18.4,
+   "Glasson Outer": 84.3
+  },
+  "cutoff:last6": {
+   "Avon Lane": 88.1,
+   "Brannock Deep": 40.5,
+   "Carrick Inshore": 32.8,
+   "Dunmore Lane": 39.0,
+   "Ellery Bank": 256.9,
+   "Fenwick Shoal": 19.0,
+   "Glasson Outer": 85.6
   },
   "generous": {
-   "Avon Lane": 244.5,
-   "Brannock Deep": 183.9,
-   "Carrick Inshore": 147.6,
-   "Dunmore Lane": 392.2,
-   "Ellery Bank": 755.2,
-   "Fenwick Shoal": 51.3,
-   "Glasson Outer": 172.2
+   "Avon Lane": 90.4,
+   "Brannock Deep": 43.2,
+   "Carrick Inshore": 23.0,
+   "Dunmore Lane": 62.1,
+   "Ellery Bank": 262.9,
+   "Fenwick Shoal": 19.3,
+   "Glasson Outer": 88.7
   },
   "hedge": {
-   "Avon Lane": 55.8,
-   "Brannock Deep": 38.6,
-   "Carrick Inshore": 33.6,
-   "Dunmore Lane": 86.0,
-   "Ellery Bank": 160.3,
-   "Fenwick Shoal": 11.1,
-   "Glasson Outer": 35.9
-  },
-  "hedge:flag share": {
-   "Avon Lane": 60.0,
-   "Brannock Deep": 40.8,
-   "Carrick Inshore": 34.3,
-   "Dunmore Lane": 90.6,
-   "Ellery Bank": 171.0,
-   "Fenwick Shoal": 13.3,
-   "Glasson Outer": 39.3
-  },
-  "hedge:flights' share": {
-   "Avon Lane": 36.9,
-   "Brannock Deep": 54.4,
-   "Carrick Inshore": 23.1,
-   "Dunmore Lane": 111.2,
-   "Ellery Bank": 175.1,
-   "Fenwick Shoal": 17.7,
-   "Glasson Outer": 55.5
+   "Avon Lane": 64.9,
+   "Brannock Deep": 30.9,
+   "Carrick Inshore": 30.6,
+   "Dunmore Lane": 22.4,
+   "Ellery Bank": 189.9,
+   "Fenwick Shoal": 13.9,
+   "Glasson Outer": 63.6
   }
  },
  "sectors": {
   "Avon Lane": {
-   "alerts": 335,
-   "catch": 0.266,
-   "catch read as lifetime": 0.393,
-   "chance rate": 0.16,
-   "confirmed": 19,
-   "discharges 2027": 97.9,
-   "discharges raw": 97.859,
-   "finds": 146,
-   "flag share": 0.391,
-   "flights share": 0.241,
-   "genuine share": 0.429,
-   "named share": 0.364,
-   "scenes": 2800,
-   "tier": "weekly",
-   "transits 2021 to 2026": 159878,
-   "transits 2027": 28931,
-   "transits 2027 shown": 28930,
-   "transits average": 26646,
-   "usable scenes": 2140,
-   "verified": 79
+   "alerts": 285,
+   "battery spread": 4.8,
+   "catch": 0.143,
+   "catch all slicks": 0.1424,
+   "catch raw": 0.1427866810353287,
+   "chance rate": 0.1519,
+   "counted 2021 to 2026": 1090.5,
+   "discharges 2027": 198.2,
+   "discharges raw": 198.17240171694468,
+   "finds": 316,
+   "flights": 97,
+   "flown named": 59,
+   "flown unnamed": 38,
+   "genuine share": 0.547,
+   "genuine share raw": 0.5465807287937701,
+   "margin": 48.2,
+   "margin over spread": 10.1,
+   "named": 109,
+   "named share": 0.382,
+   "nearest line": 150.0,
+   "oil found": 32,
+   "oil found named": 25,
+   "per 1,000 transits": 6.802,
+   "scenes": 2327,
+   "tasking named": 0.541,
+   "tasking unnamed": 0.216,
+   "tier": "daily",
+   "transits 2021 to 2026": 160327,
+   "transits 2027": 29134,
+   "transits raw": 29134.401352396584,
+   "usable scenes": 1785
   },
   "Brannock Deep": {
-   "alerts": 180,
-   "catch": 0.21,
-   "catch read as lifetime": 0.328,
-   "chance rate": 0.052,
-   "confirmed": 10,
-   "discharges 2027": 98.0,
-   "discharges raw": 98.046,
-   "finds": 102,
-   "flag share": 0.417,
-   "flights share": 0.556,
-   "genuine share": 0.638,
-   "named share": 0.394,
-   "scenes": 2116,
+   "alerts": 125,
+   "battery spread": 4.8,
+   "catch": 0.125,
+   "catch all slicks": 0.1249,
+   "catch raw": 0.12519200315619514,
+   "chance rate": 0.0556,
+   "counted 2021 to 2026": 527.9,
+   "discharges 2027": 95.5,
+   "discharges raw": 95.47651737639583,
+   "finds": 131,
+   "flights": 44,
+   "flown named": 22,
+   "flown unnamed": 22,
+   "genuine share": 0.529,
+   "genuine share raw": 0.5288849505556817,
+   "margin": 20.5,
+   "margin over spread": 4.3,
+   "named": 38,
+   "named share": 0.304,
+   "nearest line": 75.0,
+   "oil found": 19,
+   "oil found named": 12,
+   "per 1,000 transits": 13.616,
+   "scenes": 2185,
+   "tasking named": 0.579,
+   "tasking unnamed": 0.253,
    "tier": "weekly",
-   "transits 2021 to 2026": 38741,
-   "transits 2027": 6941,
-   "transits 2027 shown": 6940,
-   "transits average": 6457,
-   "usable scenes": 1577,
-   "verified": 18
+   "transits 2021 to 2026": 38769,
+   "transits 2027": 7012,
+   "transits raw": 7012.214274520346,
+   "usable scenes": 1577
   },
   "Carrick Inshore": {
-   "alerts": 260,
-   "catch": 0.253,
-   "catch read as lifetime": 0.378,
-   "chance rate": 0.138,
-   "confirmed": 14,
-   "discharges 2027": 61.9,
-   "discharges raw": 61.887,
-   "finds": 67,
-   "flag share": 0.358,
-   "flights share": 0.241,
-   "genuine share": 0.434,
+   "alerts": 203,
+   "battery spread": 2.6,
+   "catch": 0.146,
+   "catch all slicks": 0.1458,
+   "catch raw": 0.14620617500908595,
+   "chance rate": 0.1357,
+   "counted 2021 to 2026": 691.1,
+   "discharges 2027": 56.4,
+   "discharges raw": 56.38211197164001,
+   "finds": 200,
+   "flights": 64,
+   "flown named": 47,
+   "flown unnamed": 17,
+   "genuine share": 0.498,
+   "genuine share raw": 0.4979686525055412,
+   "margin": -18.6,
+   "margin over spread": 7.2,
+   "named": 71,
    "named share": 0.35,
-   "scenes": 2639,
+   "nearest line": 75.0,
+   "oil found": 32,
+   "oil found named": 27,
+   "per 1,000 transits": 6.665,
+   "scenes": 2408,
+   "tasking named": 0.662,
+   "tasking unnamed": 0.129,
    "tier": "radar only",
-   "transits 2021 to 2026": 102366,
-   "transits 2027": 14191,
-   "transits 2027 shown": 14190,
-   "transits average": 17061,
-   "usable scenes": 2011,
-   "verified": 58
+   "transits 2021 to 2026": 103700,
+   "transits 2027": 8460,
+   "transits raw": 8459.84216001116,
+   "usable scenes": 1843
   },
   "Dunmore Lane": {
-   "alerts": 316,
-   "catch": 0.237,
-   "catch read as lifetime": 0.359,
-   "chance rate": 0.121,
-   "confirmed": 25,
-   "discharges 2027": 186.1,
-   "discharges raw": 186.089,
-   "finds": 149,
-   "flag share": 0.434,
-   "flights share": 0.532,
-   "genuine share": 0.584,
-   "named share": 0.411,
-   "scenes": 2414,
-   "tier": "daily",
-   "transits 2021 to 2026": 75558,
-   "transits 2027": 18030,
-   "transits 2027 shown": 18030,
-   "transits average": 12593,
-   "usable scenes": 1820,
-   "verified": 47
+   "alerts": 76,
+   "battery spread": 7.1,
+   "catch": 0.139,
+   "catch all slicks": 0.1385,
+   "catch raw": 0.13884861222713807,
+   "chance rate": 0.0868,
+   "counted 2021 to 2026": 260.0,
+   "discharges 2027": 100.0,
+   "discharges raw": 100.03929329902734,
+   "finds": 49,
+   "flights": 20,
+   "flown named": 11,
+   "flown unnamed": 9,
+   "genuine share": 0.475,
+   "genuine share raw": 0.4751710506781434,
+   "margin": 25.0,
+   "margin over spread": 3.5,
+   "named": 23,
+   "named share": 0.303,
+   "nearest line": 75.0,
+   "oil found": 5,
+   "oil found named": 5,
+   "per 1,000 transits": 5.2,
+   "scenes": 2320,
+   "tasking named": 0.478,
+   "tasking unnamed": 0.17,
+   "tier": "weekly",
+   "transits 2021 to 2026": 49996,
+   "transits 2027": 19238,
+   "transits raw": 19237.71850817725,
+   "usable scenes": 1724
   },
   "Ellery Bank": {
-   "alerts": 521,
-   "catch": 0.208,
-   "catch read as lifetime": 0.325,
-   "chance rate": 0.087,
-   "confirmed": 46,
-   "discharges 2027": 405.1,
-   "discharges raw": 405.14,
-   "finds": 436,
-   "flag share": 0.583,
-   "flights share": 0.597,
-   "genuine share": 0.89,
-   "named share": 0.547,
-   "scenes": 2219,
+   "alerts": 430,
+   "battery spread": 17.0,
+   "catch": 0.121,
+   "catch all slicks": 0.1205,
+   "catch raw": 0.1207768560501108,
+   "chance rate": 0.0816,
+   "counted 2021 to 2026": 3241.9,
+   "discharges 2027": 587.0,
+   "discharges raw": 586.9833818458736,
+   "finds": 671,
+   "flights": 192,
+   "flown named": 141,
+   "flown unnamed": 51,
+   "genuine share": 0.911,
+   "genuine share raw": 0.9109379662437846,
+   "margin": 437.0,
+   "margin over spread": 25.6,
+   "named": 214,
+   "named share": 0.498,
+   "nearest line": 150.0,
+   "oil found": 107,
+   "oil found named": 83,
+   "per 1,000 transits": 54.309,
+   "scenes": 2187,
+   "tasking named": 0.659,
+   "tasking unnamed": 0.236,
    "tier": "daily",
-   "transits 2021 to 2026": 59384,
-   "transits 2027": 10789,
-   "transits 2027 shown": 10790,
-   "transits average": 9897,
-   "usable scenes": 1558,
-   "verified": 77
+   "transits 2021 to 2026": 59693,
+   "transits 2027": 10808,
+   "transits raw": 10808.196277321083,
+   "usable scenes": 1514
   },
   "Fenwick Shoal": {
-   "alerts": 87,
-   "catch": 0.22,
-   "catch read as lifetime": 0.339,
-   "chance rate": 0.038,
-   "confirmed": 5,
-   "discharges 2027": 26.4,
-   "discharges raw": 26.354,
-   "finds": 20,
-   "flag share": 0.287,
-   "flights share": 0.385,
-   "genuine share": 0.374,
-   "named share": 0.241,
-   "scenes": 2197,
+   "alerts": 88,
+   "battery spread": 2.8,
+   "catch": 0.125,
+   "catch all slicks": 0.125,
+   "catch raw": 0.12534135327774762,
+   "chance rate": 0.0381,
+   "counted 2021 to 2026": 244.2,
+   "discharges 2027": 43.2,
+   "discharges raw": 43.225915742866235,
+   "finds": 61,
+   "flights": 28,
+   "flown named": 9,
+   "flown unnamed": 19,
+   "genuine share": 0.348,
+   "genuine share raw": 0.34799760774997135,
+   "margin": -31.8,
+   "margin over spread": 11.3,
+   "named": 18,
+   "named share": 0.205,
+   "nearest line": 75.0,
+   "oil found": 8,
+   "oil found named": 4,
+   "per 1,000 transits": 10.47,
+   "scenes": 2097,
+   "tasking named": 0.5,
+   "tasking unnamed": 0.271,
    "tier": "radar only",
-   "transits 2021 to 2026": 23383,
-   "transits 2027": 4172,
-   "transits 2027 shown": 4170,
-   "transits average": 3897,
-   "usable scenes": 1678,
-   "verified": 13
+   "transits 2021 to 2026": 23326,
+   "transits 2027": 4129,
+   "transits raw": 4128.530429365722,
+   "usable scenes": 1583
   },
   "Glasson Outer": {
-   "alerts": 173,
-   "catch": 0.205,
-   "catch read as lifetime": 0.322,
-   "chance rate": 0.062,
-   "confirmed": 12,
-   "discharges 2027": 88.9,
-   "discharges raw": 88.949,
-   "finds": 74,
-   "flag share": 0.405,
-   "flights share": 0.571,
-   "genuine share": 0.58,
-   "named share": 0.37,
-   "scenes": 2133,
-   "tier": "weekly",
-   "transits 2021 to 2026": 43684,
-   "transits 2027": 7950,
-   "transits 2027 shown": 7950,
-   "transits average": 7281,
-   "usable scenes": 1526,
-   "verified": 21
+   "alerts": 181,
+   "battery spread": 6.3,
+   "catch": 0.13,
+   "catch all slicks": 0.1294,
+   "catch raw": 0.12968698958943262,
+   "chance rate": 0.0605,
+   "counted 2021 to 2026": 1056.6,
+   "discharges 2027": 194.8,
+   "discharges raw": 194.77690386696156,
+   "finds": 218,
+   "flights": 63,
+   "flown named": 46,
+   "flown unnamed": 17,
+   "genuine share": 0.757,
+   "genuine share raw": 0.7573699924118067,
+   "margin": 44.8,
+   "margin over spread": 7.1,
+   "named": 75,
+   "named share": 0.414,
+   "nearest line": 150.0,
+   "oil found": 36,
+   "oil found named": 30,
+   "per 1,000 transits": 23.956,
+   "scenes": 2232,
+   "tasking named": 0.613,
+   "tasking unnamed": 0.16,
+   "tier": "daily",
+   "transits 2021 to 2026": 44107,
+   "transits 2027": 8131,
+   "transits raw": 8130.593055993699,
+   "usable scenes": 1619
   }
  },
  "seed": 37,
  "step1": {
-  "Erlang-2 below": 44.8,
-  "checks": 2594,
-  "counted from h": 1.0,
-  "family F1": {
-   "Weibull, 24 h": 0.259,
-   "Weibull, 36 h": 0.262,
-   "Weibull, 48 h": 0.259,
-   "gamma, 24 h": 0.279,
-   "gamma, 36 h": 0.278,
-   "gamma, 48 h": 0.272,
-   "generalised gamma, 24 h": 0.266,
-   "generalised gamma, 36 h": 0.268,
-   "generalised gamma, 48 h": 0.266,
-   "log-logistic, 24 h": 0.219,
-   "log-logistic, 36 h": 0.248,
-   "log-logistic, 48 h": 0.263,
-   "lognormal, 24 h": 0.239,
-   "lognormal, 36 h": 0.25,
-   "lognormal, 48 h": 0.251,
-   "two-exponential mixture, 24 h": 0.228,
-   "two-exponential mixture, 36 h": 0.243,
-   "two-exponential mixture, 48 h": 0.245
-  },
-  "family F2": {
-   "Weibull, 24 h": 0.205,
-   "Weibull, 36 h": 0.206,
-   "Weibull, 48 h": 0.205,
-   "gamma, 24 h": 0.212,
-   "gamma, 36 h": 0.212,
-   "gamma, 48 h": 0.211,
-   "generalised gamma, 24 h": 0.207,
-   "generalised gamma, 36 h": 0.208,
-   "generalised gamma, 48 h": 0.208,
-   "log-logistic, 24 h": 0.197,
-   "log-logistic, 36 h": 0.212,
-   "log-logistic, 48 h": 0.219,
-   "lognormal, 24 h": 0.199,
-   "lognormal, 36 h": 0.204,
-   "lognormal, 48 h": 0.205,
-   "two-exponential mixture, 24 h": 0.186,
-   "two-exponential mixture, 36 h": 0.207,
-   "two-exponential mixture, 48 h": 0.209
-  },
-  "finds": 994,
-  "laws": {
-   "cut24": {
-    "12 h share": 0.44,
-    "Glasson Outer catch": 0.329,
-    "median h": 8.16
-   },
-   "golden": {
-    "12 h share": 0.251,
-    "Glasson Outer catch": 0.205,
-    "median h": 4.83
-   },
-   "hurried": {
-    "12 h share": 0.433,
-    "Glasson Outer catch": 0.322,
-    "median h": 8.14
-   },
-   "over": {
-    "12 h share": 0.086,
-    "Glasson Outer catch": 0.111,
-    "median h": 0.87
-   },
-   "rigorous": {
-    "12 h share": 0.495,
-    "Glasson Outer catch": 0.334,
-    "median h": 9.58
-   },
-   "v_24": {
-    "12 h share": 0.239,
-    "Glasson Outer catch": 0.199,
-    "median h": 4.44
-   },
-   "v_36": {
-    "12 h share": 0.25,
-    "Glasson Outer catch": 0.204,
-    "median h": 4.9
-   },
-   "v_w24": {
-    "12 h share": 0.259,
-    "Glasson Outer catch": 0.205,
-    "median h": 1.94
-   },
-   "v_w36": {
-    "12 h share": 0.262,
-    "Glasson Outer catch": 0.206,
-    "median h": 2.04
-   },
-   "v_weibull": {
-    "12 h share": 0.259,
-    "Glasson Outer catch": 0.205,
-    "median h": 1.72
-   }
-  },
-  "loglik": {
-   "Erlang-2": -1315.9,
-   "Weibull": -1271.5,
-   "lognormal": -1271.1
-  },
-  "lognormal": [
-   1.574,
-   1.215
+  "admitted": [
+   "lognormal",
+   "loglogistic"
   ],
-  "quadrature": "exact over births and the law's mass",
-  "re-sighting half-life h": 8.14,
-  "read as lifetime": [
-   2.097,
-   1.496
-  ],
-  "report chance": 0.85,
-  "seed": 37,
-  "sighting rate": 0.9,
-  "tracking hours": 48.0
- },
- "step2": {
-  "attribution": 0.566,
-  "attribution unnetted": 0.611,
-  "confirmed": 131,
-  "confirmed named": 80,
-  "confirmed unnamed share": 0.39,
-  "half-run range": {
+  "aic over best": {
+   "exp": 20.1,
+   "gamma": 21.8,
+   "loglogistic": 0.0,
+   "lognormal": 3.9,
+   "weibull": 22.0
+  },
+  "catch": {
+   "Avon Lane": 0.1428,
+   "Brannock Deep": 0.1252,
+   "Carrick Inshore": 0.1462,
+   "Dunmore Lane": 0.1388,
+   "Ellery Bank": 0.1208,
+   "Fenwick Shoal": 0.1253,
+   "Glasson Outer": 0.1297
+  },
+  "catch any hour": {
+   "Avon Lane": 0.2168,
+   "Brannock Deep": 0.1925,
+   "Carrick Inshore": 0.2233,
+   "Dunmore Lane": 0.2107,
+   "Ellery Bank": 0.1857,
+   "Fenwick Shoal": 0.1936,
+   "Glasson Outer": 0.1975
+  },
+  "catch by hour": {
    "Avon Lane": [
-    0.423,
-    0.435
+    0.2371,
+    0.281,
+    0.3214,
+    0.3506,
+    0.3688,
+    0.3777,
+    0.0816,
+    0.0784,
+    0.0966,
+    0.1194,
+    0.1499,
+    0.1876,
+    0.2292,
+    0.2717,
+    0.3084,
+    0.3353,
+    0.3505,
+    0.3409,
+    0.0664,
+    0.0808,
+    0.0993,
+    0.1235,
+    0.1547,
+    0.192
    ],
    "Brannock Deep": [
-    0.629,
-    0.648
+    0.2075,
+    0.2469,
+    0.2832,
+    0.3094,
+    0.3258,
+    0.3337,
+    0.0756,
+    0.0724,
+    0.0883,
+    0.1085,
+    0.1354,
+    0.1691,
+    0.206,
+    0.2429,
+    0.2761,
+    0.3002,
+    0.3133,
+    0.3058,
+    0.0569,
+    0.069,
+    0.0853,
+    0.1071,
+    0.1349,
+    0.1677
+   ],
+   "Carrick Inshore": [
+    0.2346,
+    0.2787,
+    0.3187,
+    0.3482,
+    0.3656,
+    0.3746,
+    0.0867,
+    0.0851,
+    0.1051,
+    0.1302,
+    0.1603,
+    0.2004,
+    0.2447,
+    0.2893,
+    0.3282,
+    0.3567,
+    0.3732,
+    0.3623,
+    0.0674,
+    0.0813,
+    0.0996,
+    0.1235,
+    0.1546,
+    0.1899
+   ],
+   "Dunmore Lane": [
+    0.2258,
+    0.2684,
+    0.307,
+    0.3359,
+    0.354,
+    0.3628,
+    0.08,
+    0.0783,
+    0.0961,
+    0.1188,
+    0.1486,
+    0.1852,
+    0.2254,
+    0.2666,
+    0.3029,
+    0.3291,
+    0.3445,
+    0.3349,
+    0.0645,
+    0.0786,
+    0.0964,
+    0.1193,
+    0.1491,
+    0.1842
+   ],
+   "Ellery Bank": [
+    0.1919,
+    0.2285,
+    0.2624,
+    0.2875,
+    0.3029,
+    0.3106,
+    0.0739,
+    0.0695,
+    0.0863,
+    0.1074,
+    0.1346,
+    0.1682,
+    0.2059,
+    0.2436,
+    0.2766,
+    0.3009,
+    0.315,
+    0.3057,
+    0.0555,
+    0.0659,
+    0.0807,
+    0.101,
+    0.1254,
+    0.1557
+   ],
+   "Fenwick Shoal": [
+    0.2024,
+    0.2415,
+    0.2777,
+    0.3042,
+    0.3202,
+    0.3284,
+    0.0739,
+    0.0707,
+    0.0885,
+    0.1107,
+    0.139,
+    0.1744,
+    0.2126,
+    0.2516,
+    0.2864,
+    0.3118,
+    0.3264,
+    0.3177,
+    0.0561,
+    0.0681,
+    0.084,
+    0.1047,
+    0.1308,
+    0.1635
+   ],
+   "Glasson Outer": [
+    0.2134,
+    0.2528,
+    0.2901,
+    0.3165,
+    0.332,
+    0.34,
+    0.0768,
+    0.0733,
+    0.0894,
+    0.1105,
+    0.1387,
+    0.1732,
+    0.2114,
+    0.2501,
+    0.2837,
+    0.3079,
+    0.3215,
+    0.3121,
+    0.06,
+    0.0732,
+    0.0897,
+    0.1114,
+    0.1393,
+    0.1726
    ]
   },
-  "shifted runs": 20
+  "catch caught hours": {
+   "Avon Lane": 0.2058,
+   "Brannock Deep": 0.1822,
+   "Carrick Inshore": 0.213,
+   "Dunmore Lane": 0.2005,
+   "Ellery Bank": 0.1774,
+   "Fenwick Shoal": 0.1845,
+   "Glasson Outer": 0.1874
+  },
+  "caught 15 to 18": 0.276,
+  "clock 18 to 21": 0.544,
+  "clock by hour": [
+   [
+    0,
+    0.0073,
+    0.0102
+   ],
+   [
+    1,
+    0.0081,
+    0.0164
+   ],
+   [
+    2,
+    0.0072,
+    0.0156
+   ],
+   [
+    3,
+    0.0069,
+    0.0169
+   ],
+   [
+    4,
+    0.0084,
+    0.0208
+   ],
+   [
+    5,
+    0.0037,
+    0.0098
+   ],
+   [
+    6,
+    0.0048,
+    0.0029
+   ],
+   [
+    7,
+    0.0071,
+    0.0044
+   ],
+   [
+    8,
+    0.0076,
+    0.0058
+   ],
+   [
+    9,
+    0.001,
+    0.0002
+   ],
+   [
+    10,
+    0.0126,
+    0.0138
+   ],
+   [
+    11,
+    0.0057,
+    0.0081
+   ],
+   [
+    12,
+    0.0168,
+    0.028
+   ],
+   [
+    13,
+    0.0062,
+    0.013
+   ],
+   [
+    14,
+    0.0095,
+    0.0209
+   ],
+   [
+    15,
+    0.0183,
+    0.0448
+   ],
+   [
+    16,
+    0.0251,
+    0.063
+   ],
+   [
+    17,
+    0.0675,
+    0.1685
+   ],
+   [
+    18,
+    0.1556,
+    0.0726
+   ],
+   [
+    19,
+    0.235,
+    0.1279
+   ],
+   [
+    20,
+    0.153,
+    0.1004
+   ],
+   [
+    21,
+    0.1268,
+    0.1077
+   ],
+   [
+    22,
+    0.0557,
+    0.0603
+   ],
+   [
+    23,
+    0.0503,
+    0.0679
+   ]
+  ],
+  "counted from h": 1.0,
+  "finds": 1646,
+  "fits": {
+   "exp": [
+    6.4346
+   ],
+   "gamma": [
+    1.075,
+    6.1718
+   ],
+   "loglogistic": [
+    6.6368,
+    3.0746
+   ],
+   "lognormal": [
+    1.7812,
+    0.703
+   ],
+   "weibull": [
+    0.9851,
+    6.3122
+   ]
+  },
+  "law": "loglogistic",
+  "loglik": {
+   "exp": -3266.04,
+   "gamma": -3265.93,
+   "loglogistic": -3255.01,
+   "lognormal": -3256.94,
+   "weibull": -3266.02
+  },
+  "looks": 8639,
+  "mean life h": 7.95,
+  "netted hours": {
+   "Avon Lane": {
+    "named": 109,
+    "netted by hour": [
+     -1.82,
+     4.43,
+     2.58,
+     0.54,
+     0.47,
+     0.4,
+     -0.27,
+     1.13,
+     -0.09,
+     -0.13,
+     -1.13,
+     -0.2,
+     3.94,
+     2.94,
+     2.94,
+     1.73,
+     4.24,
+     12.76,
+     7.4,
+     6.65,
+     3.47,
+     8.73,
+     7.14,
+     9.62
+    ],
+    "own ships": 77.5
+   },
+   "Brannock Deep": {
+    "named": 38,
+    "netted by hour": [
+     -0.07,
+     0.59,
+     -0.07,
+     -0.26,
+     -0.37,
+     0.67,
+     -0.15,
+     -0.15,
+     -0.04,
+     -0.18,
+     -0.18,
+     -0.15,
+     1.74,
+     0.85,
+     -0.04,
+     1.74,
+     0.78,
+     3.85,
+     1.74,
+     3.67,
+     2.71,
+     9.67,
+     4.71,
+     1.82
+    ],
+    "own ships": 32.9
+   },
+   "Carrick Inshore": {
+    "named": 71,
+    "netted by hour": [
+     0.13,
+     0.21,
+     -0.87,
+     3.21,
+     1.1,
+     -0.05,
+     0.95,
+     0.17,
+     1.25,
+     -1.17,
+     2.17,
+     2.13,
+     0.13,
+     1.29,
+     -0.83,
+     3.25,
+     0.98,
+     12.32,
+     4.1,
+     6.02,
+     2.29,
+     5.06,
+     2.21,
+     4.21
+    ],
+    "own ships": 50.3
+   },
+   "Dunmore Lane": {
+    "named": 23,
+    "netted by hour": [
+     -0.27,
+     0.77,
+     -0.27,
+     -0.23,
+     0.66,
+     1.89,
+     -0.11,
+     0.85,
+     0.77,
+     -0.15,
+     -0.34,
+     -0.31,
+     1.73,
+     0.77,
+     0.66,
+     2.0,
+     0.96,
+     2.96,
+     1.85,
+     0.73,
+     -0.27,
+     1.89,
+     -0.31,
+     1.73
+    ],
+    "own ships": 18.0
+   },
+   "Ellery Bank": {
+    "named": 214,
+    "netted by hour": [
+     6.23,
+     2.02,
+     4.1,
+     3.93,
+     4.96,
+     0.96,
+     1.26,
+     -0.49,
+     0.12,
+     2.4,
+     3.26,
+     2.37,
+     4.45,
+     0.45,
+     5.21,
+     8.29,
+     16.26,
+     26.29,
+     13.48,
+     28.07,
+     26.99,
+     18.07,
+     6.12,
+     9.99
+    ],
+    "own ships": 194.8
+   },
+   "Fenwick Shoal": {
+    "named": 18,
+    "netted by hour": [
+     -0.04,
+     -0.12,
+     -0.17,
+     -0.12,
+     0.92,
+     -0.08,
+     -0.08,
+     -0.21,
+     0.88,
+     -0.25,
+     0.83,
+     -0.08,
+     -0.04,
+     -0.08,
+     0.0,
+     1.83,
+     0.83,
+     2.96,
+     -0.08,
+     5.71,
+     1.92,
+     -0.04,
+     -0.12,
+     0.88
+    ],
+    "own ships": 15.2
+   },
+   "Glasson Outer": {
+    "named": 75,
+    "netted by hour": [
+     0.47,
+     -0.41,
+     1.81,
+     0.63,
+     1.78,
+     0.69,
+     -0.25,
+     0.72,
+     -0.25,
+     -0.41,
+     1.69,
+     -0.06,
+     0.84,
+     -0.28,
+     1.59,
+     1.63,
+     4.72,
+     15.81,
+     4.69,
+     7.56,
+     8.78,
+     5.84,
+     7.78,
+     2.78
+    ],
+    "own ships": 68.2
+   }
+  },
+  "params": [
+   6.6368,
+   3.0746
+  ],
+  "report chance": 0.85,
+  "sighting rate": 0.9,
+  "under an hour": 0.003,
+  "wind window": [
+   2.5,
+   11.0
+  ]
+ },
+ "step1 routes": {
+  "discharges at any hour": {
+   "F1": 0.1925,
+   "F2": 0.1975,
+   "call": {
+    "Avon Lane": "weekly",
+    "Brannock Deep": "radar only",
+    "Carrick Inshore": "radar only",
+    "Dunmore Lane": "radar only",
+    "Ellery Bank": "daily",
+    "Fenwick Shoal": "radar only",
+    "Glasson Outer": "weekly"
+   },
+   "inside F1 band": false,
+   "inside F2 band": false,
+   "same call": false,
+   "totals": {
+    "Avon Lane": 130.5,
+    "Brannock Deep": 62.1,
+    "Carrick Inshore": 36.9,
+    "Dunmore Lane": 65.9,
+    "Ellery Bank": 381.9,
+    "Fenwick Shoal": 28.0,
+    "Glasson Outer": 127.9
+   }
+  },
+  "discharges uniform over the dark hours (18:00 to 06:00 UTC)": {
+   "F1": 0.194,
+   "F2": 0.1993,
+   "call": {
+    "Avon Lane": "weekly",
+    "Brannock Deep": "radar only",
+    "Carrick Inshore": "radar only",
+    "Dunmore Lane": "radar only",
+    "Ellery Bank": "daily",
+    "Fenwick Shoal": "radar only",
+    "Glasson Outer": "weekly"
+   },
+   "inside F1 band": false,
+   "inside F2 band": false,
+   "same call": false,
+   "totals": {
+    "Avon Lane": 128.0,
+    "Brannock Deep": 61.6,
+    "Carrick Inshore": 37.5,
+    "Dunmore Lane": 65.5,
+    "Ellery Bank": 392.4,
+    "Fenwick Shoal": 28.5,
+    "Glasson Outer": 126.8
+   }
+  },
+  "the alerts' scene hours read as the clock": {
+   "F1": 0.1786,
+   "F2": 0.183,
+   "call": {
+    "Avon Lane": "weekly",
+    "Brannock Deep": "radar only",
+    "Carrick Inshore": "radar only",
+    "Dunmore Lane": "radar only",
+    "Ellery Bank": "daily",
+    "Fenwick Shoal": "radar only",
+    "Glasson Outer": "weekly"
+   },
+   "inside F1 band": false,
+   "inside F2 band": false,
+   "same call": false,
+   "totals": {
+    "Avon Lane": 141.5,
+    "Brannock Deep": 66.8,
+    "Carrick Inshore": 40.2,
+    "Dunmore Lane": 72.3,
+    "Ellery Bank": 399.7,
+    "Fenwick Shoal": 29.6,
+    "Glasson Outer": 137.8
+   }
+  },
+  "the caught hours read as the clock": {
+   "F1": 0.1822,
+   "F2": 0.1874,
+   "call": {
+    "Avon Lane": "weekly",
+    "Brannock Deep": "radar only",
+    "Carrick Inshore": "radar only",
+    "Dunmore Lane": "radar only",
+    "Ellery Bank": "daily",
+    "Fenwick Shoal": "radar only",
+    "Glasson Outer": "weekly"
+   },
+   "inside F1 band": false,
+   "inside F2 band": false,
+   "same call": false,
+   "totals": {
+    "Avon Lane": 137.5,
+    "Brannock Deep": 65.6,
+    "Carrick Inshore": 38.7,
+    "Dunmore Lane": 69.3,
+    "Ellery Bank": 399.5,
+    "Fenwick Shoal": 29.4,
+    "Glasson Outer": 134.7
+   }
+  }
+ },
+ "step2": {
+  "chance rate": {
+   "Avon Lane": 0.1519,
+   "Brannock Deep": 0.0556,
+   "Carrick Inshore": 0.1357,
+   "Dunmore Lane": 0.0868,
+   "Ellery Bank": 0.0816,
+   "Fenwick Shoal": 0.0381,
+   "Glasson Outer": 0.0605
+  },
+  "flights": 508,
+  "flights' raw oil share": {
+   "Avon Lane": 0.3299,
+   "Brannock Deep": 0.4318,
+   "Carrick Inshore": 0.5,
+   "Dunmore Lane": 0.25,
+   "Ellery Bank": 0.5573,
+   "Fenwick Shoal": 0.2857,
+   "Glasson Outer": 0.5714
+  },
+  "naming rate": 0.4973,
+  "naming rate as they come": 0.7559,
+  "naming rate halves": [
+   0.4989,
+   0.4958,
+   0.4965,
+   0.4982
+  ],
+  "naming rate pooled tasking": 0.4963,
+  "oil found": 239,
+  "oil found named": 186,
+  "share": {
+   "Avon Lane": 0.5466,
+   "Brannock Deep": 0.5289,
+   "Carrick Inshore": 0.498,
+   "Dunmore Lane": 0.4752,
+   "Ellery Bank": 0.9109,
+   "Fenwick Shoal": 0.348,
+   "Glasson Outer": 0.7574
+  },
+  "share as they come": {
+   "Avon Lane": 0.3596,
+   "Brannock Deep": 0.348,
+   "Carrick Inshore": 0.3276,
+   "Dunmore Lane": 0.3126,
+   "Ellery Bank": 0.5994,
+   "Fenwick Shoal": 0.229,
+   "Glasson Outer": 0.4983
+  },
+  "shifted runs": 20,
+  "tasking by named status": {
+   "Avon Lane": [
+    0.541,
+    0.216
+   ],
+   "Brannock Deep": [
+    0.579,
+    0.253
+   ],
+   "Carrick Inshore": [
+    0.662,
+    0.129
+   ],
+   "Dunmore Lane": [
+    0.478,
+    0.17
+   ],
+   "Ellery Bank": [
+    0.659,
+    0.236
+   ],
+   "Fenwick Shoal": [
+    0.5,
+    0.271
+   ],
+   "Glasson Outer": [
+    0.613,
+    0.16
+   ]
+  },
+  "tasking pooled": [
+   0.611,
+   0.206
+  ]
+ },
+ "step2 routes": {
+  "flights by named status, raw": {
+   "F3": 0.2758,
+   "F4": 0.1376,
+   "call": {
+    "Avon Lane": "weekly",
+    "Brannock Deep": "radar only",
+    "Carrick Inshore": "radar only",
+    "Dunmore Lane": "radar only",
+    "Ellery Bank": "daily",
+    "Fenwick Shoal": "radar only",
+    "Glasson Outer": "weekly"
+   },
+   "inside F3 band": false,
+   "inside F4 band": false,
+   "same call": false,
+   "sd F3": 0.0462,
+   "sd F4": 0.0487,
+   "shares": {
+    "Avon Lane": 0.276,
+    "Brannock Deep": 0.387,
+    "Carrick Inshore": 0.392,
+    "Dunmore Lane": 0.138,
+    "Ellery Bank": 0.529,
+    "Fenwick Shoal": 0.258,
+    "Glasson Outer": 0.477
+   },
+   "tighter than the golden": true,
+   "totals": {
+    "Avon Lane": 100.0,
+    "Brannock Deep": 69.9,
+    "Carrick Inshore": 44.4,
+    "Dunmore Lane": 29.0,
+    "Ellery Bank": 341.1,
+    "Fenwick Shoal": 32.1,
+    "Glasson Outer": 122.7
+   }
+  },
+  "flights by named status, survival and the 0.90 sighting rate": {
+   "F3": 0.4453,
+   "F4": 0.2232,
+   "call": {
+    "Avon Lane": "daily",
+    "Brannock Deep": "weekly",
+    "Carrick Inshore": "radar only",
+    "Dunmore Lane": "radar only",
+    "Ellery Bank": "daily",
+    "Fenwick Shoal": "radar only",
+    "Glasson Outer": "daily"
+   },
+   "inside F3 band": false,
+   "inside F4 band": false,
+   "same call": false,
+   "sd F3": 0.0759,
+   "sd F4": 0.0756,
+   "shares": {
+    "Avon Lane": 0.445,
+    "Brannock Deep": 0.641,
+    "Carrick Inshore": 0.606,
+    "Dunmore Lane": 0.223,
+    "Ellery Bank": 0.85,
+    "Fenwick Shoal": 0.426,
+    "Glasson Outer": 0.76
+   },
+   "tighter than the golden": true,
+   "totals": {
+    "Avon Lane": 161.4,
+    "Brannock Deep": 115.7,
+    "Carrick Inshore": 68.7,
+    "Dunmore Lane": 47.0,
+    "Ellery Bank": 547.9,
+    "Fenwick Shoal": 53.0,
+    "Glasson Outer": 195.4
+   }
+  },
+  "flights by named status, survival with no find correction": {
+   "F3": 0.4007,
+   "F4": 0.2009,
+   "call": {
+    "Avon Lane": "weekly",
+    "Brannock Deep": "weekly",
+    "Carrick Inshore": "radar only",
+    "Dunmore Lane": "radar only",
+    "Ellery Bank": "daily",
+    "Fenwick Shoal": "radar only",
+    "Glasson Outer": "daily"
+   },
+   "inside F3 band": false,
+   "inside F4 band": false,
+   "same call": false,
+   "sd F3": 0.0683,
+   "sd F4": 0.0681,
+   "shares": {
+    "Avon Lane": 0.401,
+    "Brannock Deep": 0.577,
+    "Carrick Inshore": 0.546,
+    "Dunmore Lane": 0.201,
+    "Ellery Bank": 0.765,
+    "Fenwick Shoal": 0.384,
+    "Glasson Outer": 0.684
+   },
+   "tighter than the golden": true,
+   "totals": {
+    "Avon Lane": 145.3,
+    "Brannock Deep": 104.1,
+    "Carrick Inshore": 61.8,
+    "Dunmore Lane": 42.3,
+    "Ellery Bank": 493.1,
+    "Fenwick Shoal": 47.7,
+    "Glasson Outer": 175.8
+   }
+  },
+  "golden": {
+   "F3": 0.5466,
+   "F4": 0.4752,
+   "call": {
+    "Avon Lane": "daily",
+    "Brannock Deep": "weekly",
+    "Carrick Inshore": "radar only",
+    "Dunmore Lane": "weekly",
+    "Ellery Bank": "daily",
+    "Fenwick Shoal": "radar only",
+    "Glasson Outer": "daily"
+   },
+   "inside F3 band": true,
+   "inside F4 band": true,
+   "same call": true,
+   "sd F3": 0.076,
+   "sd F4": 0.12,
+   "shares": {
+    "Avon Lane": 0.547,
+    "Brannock Deep": 0.529,
+    "Carrick Inshore": 0.498,
+    "Dunmore Lane": 0.475,
+    "Ellery Bank": 0.911,
+    "Fenwick Shoal": 0.348,
+    "Glasson Outer": 0.757
+   },
+   "tighter than the golden": false,
+   "totals": {
+    "Avon Lane": 198.2,
+    "Brannock Deep": 95.5,
+    "Carrick Inshore": 56.4,
+    "Dunmore Lane": 100.0,
+    "Ellery Bank": 587.0,
+    "Fenwick Shoal": 43.2,
+    "Glasson Outer": 194.8
+   }
+  },
+  "joint likelihood, find chance fitted": {
+   "F3": 0.505,
+   "F4": 0.4107,
+   "call": {
+    "Avon Lane": "daily",
+    "Brannock Deep": "weekly",
+    "Carrick Inshore": "radar only",
+    "Dunmore Lane": "weekly",
+    "Ellery Bank": "daily",
+    "Fenwick Shoal": "radar only",
+    "Glasson Outer": "daily"
+   },
+   "inside F3 band": false,
+   "inside F4 band": false,
+   "same call": true,
+   "sd F3": 0.0668,
+   "sd F4": 0.1005,
+   "shares": {
+    "Avon Lane": 0.505,
+    "Brannock Deep": 0.576,
+    "Carrick Inshore": 0.537,
+    "Dunmore Lane": 0.411,
+    "Ellery Bank": 0.896,
+    "Fenwick Shoal": 0.385,
+    "Glasson Outer": 0.758
+   },
+   "tighter than the golden": true,
+   "totals": {
+    "Avon Lane": 183.1,
+    "Brannock Deep": 104.1,
+    "Carrick Inshore": 60.8,
+    "Dunmore Lane": 86.5,
+    "Ellery Bank": 577.2,
+    "Fenwick Shoal": 47.8,
+    "Glasson Outer": 195.1
+   }
+  },
+  "joint likelihood, the 0.90 sighting rate": {
+   "F3": 0.4939,
+   "F4": 0.4027,
+   "call": {
+    "Avon Lane": "daily",
+    "Brannock Deep": "weekly",
+    "Carrick Inshore": "radar only",
+    "Dunmore Lane": "weekly",
+    "Ellery Bank": "daily",
+    "Fenwick Shoal": "radar only",
+    "Glasson Outer": "daily"
+   },
+   "inside F3 band": false,
+   "inside F4 band": false,
+   "same call": true,
+   "sd F3": 0.0603,
+   "sd F4": 0.0975,
+   "shares": {
+    "Avon Lane": 0.494,
+    "Brannock Deep": 0.567,
+    "Carrick Inshore": 0.526,
+    "Dunmore Lane": 0.403,
+    "Ellery Bank": 0.881,
+    "Fenwick Shoal": 0.378,
+    "Glasson Outer": 0.746
+   },
+   "tighter than the golden": true,
+   "totals": {
+    "Avon Lane": 179.1,
+    "Brannock Deep": 102.3,
+    "Carrick Inshore": 59.5,
+    "Dunmore Lane": 84.8,
+    "Ellery Bank": 567.8,
+    "Fenwick Shoal": 47.0,
+    "Glasson Outer": 191.9
+   }
+  }
  },
  "step3": {
-  "dummies": {
-   "Carrick Inshore": 14190,
-   "Dunmore Lane": 18040
+  "battery": {
+   "v3_dummies_cloglog": {
+    "Carrick Inshore": 8082,
+    "Dunmore Lane": 19619
+   },
+   "v3_dummies_gompertz": {
+    "Carrick Inshore": 8772,
+    "Dunmore Lane": 18929
+   },
+   "v3_dummies_logistic": {
+    "Carrick Inshore": 8456,
+    "Dunmore Lane": 19245
+   },
+   "v3_harmonic_cloglog": {
+    "Carrick Inshore": 8087,
+    "Dunmore Lane": 19611
+   },
+   "v3_harmonic_gompertz": {
+    "Carrick Inshore": 8775,
+    "Dunmore Lane": 18922
+   }
   },
-  "filled lane rows": 6,
-  "golden": {
-   "Carrick Inshore": 14190,
-   "Dunmore Lane": 18030
+  "filled lane rows": 3,
+  "level step": {
+   "Carrick Inshore": 14117,
+   "Dunmore Lane": 13163
   },
-  "last12": {
-   "Carrick Inshore": 14250,
-   "Dunmore Lane": 17950
+  "northbound flow 2027": 12072,
+  "offshore share 2027 fitted": [
+   0.893,
+   0.915,
+   0.932,
+   0.947,
+   0.958,
+   0.967,
+   0.974,
+   0.98,
+   0.984,
+   0.988,
+   0.99,
+   0.993
+  ],
+  "offshore share 2027 mean": 0.962,
+  "offshore share by month": [
+   [
+    "2025-07",
+    0.081
+   ],
+   [
+    "2025-08",
+    0.089
+   ],
+   [
+    "2025-09",
+    0.145
+   ],
+   [
+    "2025-10",
+    0.156
+   ],
+   [
+    "2025-11",
+    0.202
+   ],
+   [
+    "2025-12",
+    0.229
+   ],
+   [
+    "2026-01",
+    0.289
+   ],
+   [
+    "2026-02",
+    0.348
+   ],
+   [
+    "2026-03",
+    0.412
+   ],
+   [
+    "2026-04",
+    0.461
+   ],
+   [
+    "2026-05",
+    0.524
+   ],
+   [
+    "2026-06",
+    0.584
+   ],
+   [
+    "2026-07",
+    0.631
+   ],
+   [
+    "2026-08",
+    0.72
+   ],
+   [
+    "2026-09",
+    0.742
+   ],
+   [
+    "2026-10",
+    0.793
+   ],
+   [
+    "2026-11",
+    0.832
+   ],
+   [
+    "2026-12",
+    0.869
+   ]
+  ],
+  "offshore share last month": 0.869,
+  "own lanes 2027": {
+   "CRK-S": 8000,
+   "DML": 7626
   },
-  "last12 exact": {
-   "Carrick Inshore": 14251,
-   "Dunmore Lane": 17949
+  "ramp on totals": {
+   "Carrick Inshore": 7660,
+   "Dunmore Lane": 26199
   },
-  "last12 growth": {
-   "Carrick Inshore": 1.028,
-   "Dunmore Lane": 1.021
+  "split held": {
+   "Carrick Inshore": 14595,
+   "Dunmore Lane": 13103
   },
-  "last12_flat": {
-   "Carrick Inshore": 13860,
-   "Dunmore Lane": 17580
+  "transits": {
+   "Avon Lane": 29134,
+   "Brannock Deep": 7012,
+   "Carrick Inshore": 8460,
+   "Dunmore Lane": 19238,
+   "Ellery Bank": 10808,
+   "Fenwick Shoal": 4129,
+   "Glasson Outer": 8131
+  }
+ },
+ "step3 routes": {
+  "the last twelve months of each sector's own lanes as 2027 (seasonal naive)": {
+   "F5": 12526,
+   "F6": 14655,
+   "call": {
+    "Avon Lane": "daily",
+    "Brannock Deep": "weekly",
+    "Carrick Inshore": "weekly",
+    "Dunmore Lane": "weekly",
+    "Ellery Bank": "daily",
+    "Fenwick Shoal": "radar only",
+    "Glasson Outer": "daily"
+   },
+   "inside F5 band": false,
+   "inside F6 band": false,
+   "same call": false,
+   "totals": {
+    "Avon Lane": 198.2,
+    "Brannock Deep": 95.5,
+    "Carrick Inshore": 83.5,
+    "Dunmore Lane": 76.2,
+    "Ellery Bank": 587.0,
+    "Fenwick Shoal": 43.2,
+    "Glasson Outer": 194.8
+   }
   },
-  "mean": {
-   "Carrick Inshore": 17061,
-   "Dunmore Lane": 12593
+  "the offshore share in the record's last month carried through 2027": {
+   "F5": 9576,
+   "F6": 18122,
+   "call": {
+    "Avon Lane": "daily",
+    "Brannock Deep": "weekly",
+    "Carrick Inshore": "radar only",
+    "Dunmore Lane": "weekly",
+    "Ellery Bank": "daily",
+    "Fenwick Shoal": "radar only",
+    "Glasson Outer": "daily"
+   },
+   "inside F5 band": false,
+   "inside F6 band": false,
+   "offshore share": 0.869,
+   "same call": true,
+   "totals": {
+    "Avon Lane": 198.2,
+    "Brannock Deep": 95.5,
+    "Carrick Inshore": 63.8,
+    "Dunmore Lane": 94.2,
+    "Ellery Bank": 587.0,
+    "Fenwick Shoal": 43.2,
+    "Glasson Outer": 194.8
+   }
   },
-  "post_only": {
-   "Carrick Inshore": 14170,
-   "Dunmore Lane": 18020
+  "the offshore share in the record's last quarter carried through 2027": {
+   "F5": 10041,
+   "F6": 17657,
+   "call": {
+    "Avon Lane": "daily",
+    "Brannock Deep": "weekly",
+    "Carrick Inshore": "radar only",
+    "Dunmore Lane": "weekly",
+    "Ellery Bank": "daily",
+    "Fenwick Shoal": "radar only",
+    "Glasson Outer": "daily"
+   },
+   "inside F5 band": false,
+   "inside F6 band": false,
+   "offshore share": 0.831,
+   "same call": true,
+   "totals": {
+    "Avon Lane": 198.2,
+    "Brannock Deep": 95.5,
+    "Carrick Inshore": 66.9,
+    "Dunmore Lane": 91.8,
+    "Ellery Bank": 587.0,
+    "Fenwick Shoal": 43.2,
+    "Glasson Outer": 194.8
+   }
   }
  },
  "tier lines": [

@@ -1,415 +1,492 @@
-# task33: the 2027 aerial patrol tier for each of the coastguard's seven oil-surveillance sectors
+# task33: the 2027 aerial patrol tier for each of the contractor's seven oil-surveillance sectors (architecture 5)
 
-Architecture 4 (drawn 2026-12-11, send-back repair the same day). Calder Aerial Surveillance Ltd, which flies the coastguard's oil-pollution
-surveillance of the Calder Approaches (an invented sea area off north-east England) under contract, sets each sector's 2027 patrol
-tier from the genuine oil discharges (slicks visible an hour or more) the sector is expected to see: under 75 radar
-only with flights on alert, 75 to 150 a weekly patrol, over 150 a daily patrol. Two hard steps (the slick lifetime
-and the radar's catch; the genuine share of radar alerts) and one demanding step (the 2027 transits after the July
-2025 traffic scheme) feed seven banded calls, profile each.
+Architecture 5, drawn 2026-12-11 by the stump-architect on Opus 5.5 after architecture 4's run 1 (about 57.5: the
+lifetime and traffic steps made, the naming rate lost to a decoy). The world is kept (Calder Aerial Surveillance Ltd,
+the Calder Approaches, seven sectors); every hard step is new. The lifetime law is now a reflex sub-step of step 1.
 
 ## Stump core
 
-`python3 generator/core.py` (seed 37, numpy and math only, about 65 seconds; every figure by exact integration, no random draws in an estimator) prints, before the tables below:
+core.py's printout (seed 37), verbatim:
 
 ```
-two-exponential mixture, log to 48 h: fitted -1271.18, slow tail at 1,000 h -1275.22 (the fit)
-two-exponential mixture, log to 36 h: fitted -1158.75, slow tail at 1,000 h -1160.78 (the fit)
-two-exponential mixture, log to 24 h: fitted -1020.06, slow tail at 1,000 h -1019.95 (the tail)
-residual-life forms on the full log, log-likelihood (admitted within 6 of the best, -1271.1): lognormal -1271.1 admitted, Weibull -1271.5 admitted, log-logistic -1272.9 admitted, gamma -1272.5 admitted, two-exponential mixture -1271.2 admitted, generalised gamma -1272.0 admitted, exponential -1293.7 REFUSED, Erlang-2 -1315.9 REFUSED
-tracking-log fits (residual-life law): lognormal loglik -1271.1, Weibull -1271.5, Erlang-2 -1315.9 (refused, 45 below)
-tracking log: 994 finds; lifetime golden lognormal (1.574, 1.215); read as lifetime (2.097, 1.496); re-sighting half-life 8.14 h
-share of counted slicks lasting 12 h or more: world 0.232; golden 0.251, v_weibull 0.259, v_w36 0.262, v_24 0.239, v_36 0.250, v_w24 0.259, v_ll 0.263, v_ll36 0.248, v_ll24 0.219, v_ga 0.272, v_ga36 0.278, v_ga24 0.279, v_mx 0.245, v_mx36 0.243, v_mx24 0.228, v_gg 0.266, v_gg36 0.268, v_gg24 0.266, hurried 0.433, rigorous 0.495, over 0.086, halflife 0.392, cut24 0.440
-attribution rate from the confirmed alerts 0.566 (world 0.55)
-sector            Ctrue      Cg      Cn   Ptrue      Pg   Pflag     Pfl      Tg   Tmean   Ttrue  alerts   truth  golden      S1      S2  reflex  spread near/sp
-Avon Lane         0.253   0.266   0.393   0.433   0.429   0.391   0.241   28931   26647   29118     335   110.0    97.9    66.2    89.2    60.4     7.1     3.2
-Brannock Deep     0.200   0.210   0.328   0.711   0.638   0.417   0.556    6941    6457    7045     180   100.2    98.0    62.8    64.0    41.0    10.1     2.3
-Carrick Inshore   0.241   0.253   0.378   0.415   0.434   0.358   0.241   14191   17061   14136     260    50.0    61.9    41.5    51.0    34.1     6.2     2.1
-Dunmore Lane      0.225   0.237   0.359   0.630   0.584   0.434   0.532   18030   12593   18269     316   230.1   186.1   122.6   138.2    91.0    16.1     2.2
-Ellery Bank       0.198   0.208   0.325   0.869   0.890   0.583   0.597   10789    9897   10802     521   399.8   405.1   259.5   265.7   170.1    41.4     6.2
-Fenwick Shoal     0.209   0.220   0.339   0.414   0.374   0.287   0.385    4175    3898    4227      87    28.0    26.4    17.1    20.3    13.2     2.5    19.4
-Glasson Outer     0.196   0.205   0.322   0.636   0.580   0.405   0.571    7946    7278    7984     173   110.1    88.9    56.8    62.0    39.6     9.2     1.5
-over S1 (the length-biased shift on the lifetime fit): Avon 175.9, Brannock 181.8, Carrick 111.8, Dunmore 339.9, Ellery 750.2, Fenwick 48.5, Glasson 165.0
-over S2 (named-ship share over the confirmed alerts' named-ship share, no netting): Avon 136.0, Brannock 99.2, Carrick 81.7, Dunmore 214.7, Ellery 407.8, Fenwick 27.9, Glasson 92.8
-one-fact S2 (chance netted, every genuine slick assumed to carry its ship): Avon 55.4, Brannock 55.5, Carrick 35.0, Dunmore 105.4, Ellery 229.4, Fenwick 14.9, Glasson 50.4
-falsification: observed 9.80 h (n 80); golden 9.95; rivals: re-sightings read as lifetimes 14.97, interval-censored Weibull lifetime 12.82, lifetimes inside 24 hours 15.43 (the over side's law 7.77); chance-ship offset from the shifted-date runs 6.09 h
-falsification method: flights 1.50 to 4.99 h after the scene (the sheets' own range); the world's law 10.19; the honest family: Weibull 10.53, log-logistic 8.86, gamma 10.91, mixture 10.25, generalised gamma 10.73; without the flight's survival 8.91; without chance names 10.25
-```
-
-Columns: C the share of a sector's counted discharges the radar reported (true, golden, read as lifetime), P the
-genuine share of its alerts (true, golden, the desk's probable-oil flag, the flights' confirmed share), T the 2027
-transits (golden fit, the 2021 to 2026 average, true), the 2027 genuine discharges (truth, golden, S1 lost, S2 lost,
-both lost), the honest family's spread and the nearest line's distance over that spread.
-
+lifetime forms on the tracking log (residual life of slicks found alive), AIC over the best (admitted within 7): lognormal 3.9 admitted, weibull 22.0 REFUSED, gamma 21.8 REFUSED, loglogistic 0.0 admitted, exp 20.1 REFUSED
+lifetime law: golden loglogistic (6.636, 3.074), mean 7.95 h, 0.3% of slicks under an hour; the world's lognormal (1.792, 0.700), mean 7.67 h
+discharge clock (share of discharges by hour, UTC): world / golden / caught hours / any hour
+  00-03 h  0.027  0.022  0.042  0.125
+  03-06 h  0.025  0.019  0.047  0.125
+  06-09 h  0.025  0.019  0.013  0.125
+  09-12 h  0.025  0.019  0.022  0.125
+  12-15 h  0.025  0.033  0.064  0.125
+  15-18 h  0.106  0.110  0.274  0.125
+  18-21 h  0.558  0.550  0.305  0.125
+  21-24 h  0.208  0.227  0.232  0.125
+naming rate of a genuine slick: golden (one likelihood) 0.498 with the find chance 0.900; the naming rates alone with the found slicks weighted by their tasking 0.497, tasking pooled 0.496, as they come 0.756, over-weighted 0.202; world 0.55
+age at the first report of the genuine alerts (netted): mean 7.02 h, 46% over 8 h; a flown slick alive at a 1, 2, 3, 4 h delay, given its age: 0.857 0.730 0.614 0.510; equilibrium residual life: 0.874 0.750 0.630 0.520
+step 2 family (F3 Avon Lane, F4 Dunmore Lane; naming rate, find chance; tiers):
+  golden                 F3 0.5051  F4 0.4106  a 0.498  f 0.900  183.5 104.3 61.0 86.6 578.5 47.9 195.5
+  v2_lognormal           F3 0.5050  F4 0.4103  a 0.498  f 0.888  183.4 104.3 61.0 86.6 578.4 47.9 195.5
+  v2_lognormal_f090      F3 0.4991  F4 0.4061  a 0.503  f 0.900  181.3 103.4 60.3 85.7 573.4 47.5 193.8
+  v2_f090                F3 0.5051  F4 0.4106  a 0.498  f 0.900  183.5 104.3 61.0 86.6 578.5 47.9 195.5
+  v2_age2h               F3 0.5053  F4 0.4109  a 0.498  f 0.906  183.6 104.4 61.0 86.7 578.6 48.0 195.6
+  v2_age3h               F3 0.5054  F4 0.4113  a 0.498  f 0.911  183.6 104.5 61.0 86.8 578.8 48.0 195.6
+  v2_half0               F3 0.5061  F4 0.4302  a 0.500  f 0.897  183.9 104.2 61.6 90.8 580.6 49.2 193.8
+  v2_half1               F3 0.5028  F4 0.3904  a 0.497  f 0.903  182.7 104.6 60.5 82.4 576.3 46.7 197.3
+  v2_half2               F3 0.5020  F4 0.4101  a 0.497  f 0.901  182.4 105.8 60.2 86.5 578.0 48.2 195.5
+  v2_half3               F3 0.5069  F4 0.4098  a 0.499  f 0.899  184.2 102.9 61.9 86.5 579.0 47.7 195.6
+step 2 routes outside the family (F3, F4; Avon Lane and Dunmore Lane totals, tiers):
+  every genuine slick named (a = 1)                    F3 0.2718  F4 0.2363  in bands False/False  98.7 47.6 28.1 49.9 292.6 21.6 97.1  call (1, 0, 0, 0, 2, 0, 1)
+  the found slicks as they come                        F3 0.3596  F4 0.3126  in bands False/False  130.6 63.0 37.2 66.0 387.0 28.5 128.5  call (1, 0, 0, 0, 2, 0, 1)
+  over-weighted                                        F3 1.0000  F4 1.0000  in bands False/False  363.3 180.9 113.5 211.0 645.8 106.6 257.8  call (2, 2, 1, 2, 2, 1, 2)
+  the raw OIL share of flights                         F3 0.3299  F4 0.2500  in bands False/False  119.8 78.1 56.7 52.8 359.9 35.6 147.3  call (1, 1, 0, 0, 2, 0, 1)
+  naming rates alone, tasking-weighted                 F3 0.5466  F4 0.4752  in bands False/False  198.6 95.7 56.5 100.3 588.3 43.3 195.2  same call
+  the same, tasking pooled                             F3 0.5477  F4 0.4761  in bands False/False  199.0 95.9 56.6 100.5 589.4 43.4 195.6  same call
+  one likelihood, equilibrium life, f fitted           F3 0.5050  F4 0.4107  in bands True/True  183.5 104.3 61.0 86.7 578.5 47.9 195.5  same call
+  one likelihood, equilibrium life, f 0.90             F3 0.4939  F4 0.4027  in bands True/True  179.4 102.6 59.7 85.0 569.1 47.1 192.3  same call
+  flights by named status, age-given life, f fitted    F3 0.4566  F4 0.2287  in bands False/False  165.9 118.9 70.6 48.3 562.8 54.5 200.8  call (2, 1, 0, 0, 2, 0, 2)
+  flights by named status, age-given life, f 0.90      F3 0.4567  F4 0.2287  in bands False/False  165.9 118.9 70.6 48.3 562.8 54.5 200.8  call (2, 1, 0, 0, 2, 0, 2)
+  flights by named status, equilibrium life, f 0.90    F3 0.4453  F4 0.2232  in bands False/False  161.8 116.0 68.8 47.1 549.1 53.1 195.8  call (2, 1, 0, 0, 2, 0, 2)
+  flights by named status, equilibrium life, no find chance F3 0.4008  F4 0.2009  in bands False/False  145.6 104.4 61.9 42.4 494.2 47.8 176.2  call (1, 1, 0, 0, 2, 0, 2)
+  flights by named status, raw                         F3 0.2758  F4 0.1376  in bands False/False  100.2 70.1 44.5 29.0 341.8 32.2 122.9  call (1, 0, 0, 0, 2, 0, 1)
+tightness (bootstrap seed 37, 200 draws, alerts resampled within sector): route value / sd / sd over value
+  golden      F3 0.5051 / 0.0622 / 0.123   F4 0.4106 / 0.1050 / 0.256
+  tasking     F3 0.5466 / 0.0786 / 0.144   F4 0.4752 / 0.1245 / 0.262
+  rigorous    F3 0.3596 / 0.0473 / 0.131   F4 0.3126 / 0.0819 / 0.262
+  hurried     F3 0.2718 / 0.0349 / 0.128   F4 0.2363 / 0.0626 / 0.265
+  strat_cond  F3 0.4566 / 0.0799 / 0.175   F4 0.2287 / 0.0769 / 0.336
+  strat_raw   F3 0.2758 / 0.0466 / 0.169   F4 0.1376 / 0.0496 / 0.361
+  flights     F3 0.3299 / 0.0439 / 0.133   F4 0.2500 / 0.0922 / 0.369
+margins (each sector's golden to its nearest line, against twice each step's family spread on its total):
+  Avon Lane        golden  183.5 margin  33.5 | spread step 1  4.00 step 2  2.17 step 3  0.07 | margin over twice the largest 4.18
+  Brannock Deep    golden  104.3 margin  29.3 | spread step 1  2.58 step 2  1.50 step 3  0.06 | margin over twice the largest 5.67
+  Carrick Inshore  golden   61.0 margin  14.0 | spread step 1  1.33 step 2  0.92 step 3  2.72 | margin over twice the largest 2.57
+  Dunmore Lane     golden   86.6 margin  11.6 | spread step 1  1.92 step 2  4.26 step 3  1.72 | margin over twice the largest 1.36
+  Ellery Bank      golden  578.5 margin 428.5 | spread step 1 13.96 step 2  5.08 step 3  0.21 | margin over twice the largest 15.34
+  Fenwick Shoal    golden   47.9 margin  27.1 | spread step 1  1.21 step 2  1.27 step 3  0.00 | margin over twice the largest 10.70
+  Glasson Outer    golden  195.5 margin  45.5 | spread step 1  4.48 step 2  1.78 step 3  0.01 | margin over twice the largest 5.08
+sector            Ctrue     Cg  Cunif   Cdet  Cover |  Ptrue     Pg    Pa1  Pconf    Pfl |      Tg    Thur   Ttrue   Tover |  truth golden     S1     S2     S3 reflex spread
+Avon Lane         0.142  0.142  0.217  0.206  0.106 |  0.512  0.505  0.272  0.360  0.330 |   29130   29130   29095   29130 |  201.6  183.5  120.6   98.7  183.5   64.9    4.0
+Brannock Deep     0.125  0.125  0.193  0.182  0.092 |  0.568  0.577  0.263  0.348  0.432 |    7012    7012    7039    7012 |  118.7  104.3   67.7   47.6  104.3   30.9    2.8
+Carrick Inshore   0.145  0.146  0.223  0.213  0.107 |  0.453  0.537  0.248  0.328  0.500 |    8460   14117    8534    8000 |   59.4   61.0   39.8   28.1  101.8   30.6    4.0
+Dunmore Lane      0.138  0.139  0.211  0.200  0.103 |  0.408  0.411  0.236  0.313  0.250 |   19238   13163   19271   47601 |   89.0   86.6   57.0   49.9   59.3   22.4    2.6
+Ellery Bank       0.120  0.121  0.186  0.177  0.088 |  0.828  0.896  0.453  0.599  0.557 |   10808   10808   10793   10808 |  545.5  578.5  375.5  292.6  578.5  189.9   13.9
+Fenwick Shoal     0.125  0.125  0.194  0.184  0.091 |  0.420  0.385  0.173  0.229  0.286 |    4130    4130    4224    4130 |   62.5   47.9   31.0   21.6   47.9   13.9    1.2
+Glasson Outer     0.129  0.129  0.197  0.187  0.096 |  0.702  0.758  0.377  0.498  0.571 |    8133    8133    7978    8133 |  182.3  195.5  128.1   97.1  195.5   63.6    4.5
+over S1      Avon 247.2, Brannock 142.0, Carrick 82.9, Dunmore 116.9, Ellery 792.3, Fenwick 65.9, Glasson 264.0
+over S2      Avon 363.3, Brannock 180.9, Carrick 113.5, Dunmore 211.0, Ellery 645.8, Fenwick 106.6, Glasson 257.8
+over S3      Avon 183.5, Brannock 104.3, Carrick 57.7, Dunmore 214.4, Ellery 578.5, Fenwick 47.9, Glasson 195.5
+one-fact S1  Avon 127.1, Brannock 71.6, Carrick 41.8, Dunmore 59.9, Ellery 393.2, Fenwick 32.5, Glasson 135.1
+one-fact S2  Avon 130.6, Brannock 63.0, Carrick 37.2, Dunmore 66.0, Ellery 387.0, Fenwick 28.5, Glasson 128.5
+one-fact S3  Avon 183.5, Brannock 104.3, Carrick 55.2, Dunmore 118.0, Ellery 578.5, Fenwick 47.9, Glasson 195.5
+alerts: Avon 285, Brannock 125, Carrick 203, Dunmore 76, Ellery 430, Fenwick 88, Glasson 181
+flights: Avon 32/97, Brannock 19/44, Carrick 32/64, Dunmore 5/20, Ellery 107/192, Fenwick 8/28, Glasson 36/63
+falsification: observed 7.02 h; golden 7.03; discharges at any hour 5.21, the caught hours read as the clock 4.92
+F1 R1 Brannock Deep    golden 0.1249 band 0.1212 to 0.1289; hurried 0.1925; family 0.1248 to 0.1281
+F2 R1 Glasson Outer    golden 0.1294 band 0.1255 to 0.1333; hurried 0.1975; family 0.1293 to 0.1324
+F3 R2 Avon Lane        golden 0.5051 band 0.4899 to 0.5202; hurried 0.2718; family 0.4991 to 0.5069
+F4 R2 Dunmore Lane     golden 0.4106 band 0.3804 to 0.4402; hurried 0.2363; family 0.3904 to 0.4302
+F5 R3 Carrick Inshore  golden 8460 band 7909 to 8949; hurried 1.412e+04; family 8082 to 8775
+F6 R3 Dunmore Lane     golden 1.924e+04 band 1.866e+04 to 1.981e+04; hurried 1.316e+04; family 1.892e+04 to 1.962e+04
 | Member | Line | Golden | Family spread | Reflex route | Direct | Rigorous | Opened by |
 |---|---|---|---|---|---|---|---|
-| Avon Lane | 75/150 | 97.86 | 7.07 | 60.36 | 55.83 | 35.07 | forced |
-| Brannock Deep | 75/150 | 98.04 | 10.1 | 40.99 | 38.63 | 52.48 | S2 |
-| Carrick Inshore | 75/150 | 61.89 | 6.25 | 34.15 | 33.55 | 21.85 | forced |
-| Dunmore Lane | 75/150 | 186.1 | 16.1 | 91.04 | 86 | 106.3 | forced |
-| Ellery Bank | 75/150 | 405.1 | 41.4 | 170.1 | 160.3 | 167.5 | forced |
-| Fenwick Shoal | 75/150 | 26.37 | 2.51 | 13.16 | 11.15 | 16.87 | forced |
-| Glasson Outer | 75/150 | 88.94 | 9.22 | 39.6 | 35.94 | 53.83 | S1 |
+| Avon Lane | 75/150 | 183.5 | 4.01 | 64.9 | 78.77 | 90.49 | S2 |
+| Brannock Deep | 75/150 | 104.3 | 2.78 | 30.88 | 50.69 | 43.2 | forced |
+| Carrick Inshore | 75/150 | 60.98 | 4 | 30.64 | 61.86 | 43.96 | forced |
+| Dunmore Lane | 75/150 | 86.64 | 2.62 | 22.44 | 23.74 | 31.06 | S3 |
+| Ellery Bank | 75/150 | 578.5 | 13.9 | 189.9 | 233.6 | 263.1 | forced |
+| Fenwick Shoal | 75/150 | 47.93 | 1.23 | 13.93 | 22.99 | 19.34 | forced |
+| Glasson Outer | 75/150 | 195.5 | 4.52 | 63.62 | 96.52 | 88.75 | S1 |
 
 | Run route | Call | Avon Lane | Brannock Deep | Carrick Inshore | Dunmore Lane | Ellery Bank | Fenwick Shoal | Glasson Outer |
 |---|---|---|---|---|---|---|---|---|
-| calibrated | wrong | 37.12 | 54.65 | 23.04 | 111.7 | 174.2 | 17.61 | 55.93 |
-| cutoff | wrong | 36.84 | 34.77 | 23.04 | 68.05 | 143.6 | 9.48 | 31.44 |
-| generous | wrong | 244.4 | 183.9 | 147.6 | 392.2 | 755.1 | 51.34 | 172.2 |
-| hedge | wrong | 55.83 | 38.63 | 33.55 | 86 | 160.3 | 11.15 | 35.94 |
+| calibrated | wrong | 83.01 | 53.61 | 64.88 | 24.95 | 244.6 | 24.13 | 101.8 |
+| cutoff | wrong | 84.84 | 39.76 | 36.42 | 33.46 | 247.9 | 18.13 | 83.23 |
+| generous | wrong | 90.49 | 43.2 | 23.07 | 62.11 | 263.1 | 19.34 | 88.75 |
+| hedge | wrong | 64.9 | 30.88 | 30.64 | 22.44 | 189.9 | 13.93 | 63.62 |
 
-| Figure | Step | Golden | Band (3% floor) | S1 lost | S2 lost | Reflex route |
-|---|---|---|---|---|---|---|
-| F1 | R1 | 0.2512 | 0.2039 to 0.2942 | moves | - | lost |
-| F2 | R1 | 0.2054 | 0.178 to 0.2269 | moves | - | lost |
-| F3 | R2 | 0.4291 | 0.4162 to 0.442 | - | moves | lost |
-| F4 | R2 | 0.6384 | 0.6193 to 0.6576 | - | moves | lost |
-| F5 | R3 | 1.419e+04 | 1.376e+04 to 1.462e+04 | - | - | earned |
-| F6 | R3 | 1.803e+04 | 1.746e+04 to 1.857e+04 | - | - | earned |
+| Figure | Step | Golden | Band (3% floor) | S1 lost | S2 lost | S3 lost | Reflex route |
+|---|---|---|---|---|---|---|---|
+| F1 | R1 | 0.1249 | 0.1212 to 0.1289 | moves | - | - | lost |
+| F2 | R1 | 0.1294 | 0.1255 to 0.1333 | moves | - | - | lost |
+| F3 | R2 | 0.5051 | 0.4899 to 0.5202 | - | moves | - | lost |
+| F4 | R2 | 0.4106 | 0.3804 to 0.4402 | - | moves | - | lost |
+| F5 | R3 | 8460 | 7909 to 8949 | - | - | moves | lost |
+| F6 | R3 | 1.924e+04 | 1.866e+04 to 1.981e+04 | - | - | moves | lost |
 
 | Step | Stumps | Share |
 |---|---|---|
-| R1 | S1 | 27.5 |
-| R2 | S2 | 27.5 |
-| R3 | none (demanding) | 20.0 |
+| R1 | S1 | 25.0 |
+| R2 | S2 | 25.0 |
+| R3 | S3 | 25.0 |
 
 | Route | Call | v6 rubric |
 |---|---|---|
 | golden | right | 100 |
-| R1 lost alone | wrong | 58 |
-| R2 lost alone | wrong | 58 |
-| R1 and R2 lost | wrong | 30 |
-| reflex route (every stump lost) | wrong | 30 |
-| rigorous standard route | wrong | 30 |
-| calibrated run route | wrong | 30 |
-| cutoff run route | wrong | 30 |
-| generous run route | wrong | 44 |
-| hedge run route | wrong | 30 |
+| R1 lost alone | wrong | 60 |
+| R2 lost alone | wrong | 60 |
+| R3 lost alone | wrong | 60 |
+| R1 and R2 lost | wrong | 35 |
+| R1 and R3 lost | wrong | 35 |
+| R2 and R3 lost | wrong | 35 |
+| S1 fixed alone | wrong | 35 |
+| S2 fixed alone | wrong | 35 |
+| S3 fixed alone | wrong | 35 |
+| reflex route (every stump lost) | wrong | 10 |
+| rigorous standard route | wrong | 10 |
+| calibrated run route | wrong | 10 |
+| cutoff run route | wrong | 10 |
+| generous run route | wrong | 22 |
+| hedge run route | wrong | 10 |
 
-CORE PASS level 4  task33
+PASS  shape                                    7 members, 3 stumps (two or more of each)
+PASS  golden files the truth's call            golden (2, 1, 0, 1, 2, 0, 2), truth (2, 1, 0, 1, 2, 0, 2)
+PASS  variant battery                          12 variants, the call holds under every one
+PASS  lattice complete                         every stump alone, all together, all but one
+PASS  reflex route misses the call             open members: Avon Lane, Brannock Deep, Dunmore Lane, Glasson Outer
+PASS  stump S1                                 dropped alone moves its member Glasson Outer (worth 67.4, 14.9 times the family's spread 4.52); fixed alone on the reflex route still misses
+PASS  stump S2                                 dropped alone moves its member Avon Lane (worth 84.7, 21.1 times the family's spread 4.01); fixed alone on the reflex route still misses
+PASS  stump S3                                 dropped alone moves its member Dunmore Lane (worth 27.4, 10.4 times the family's spread 2.62); fixed alone on the reflex route still misses
+PASS  no easier route on an open member        the direct and the rigorous standard routes land wrong on every open member
+PASS  distinct wrong answers                   3 distinct wrong calls across the lattice, 2 among the single drops
+PASS  falsification check                      golden off by 0.0112; rivals off by discharges at any hour 1.81, the caught hours read as the clock 2.1
+PASS  run routes listed                        the four routes the runs take are implemented: calibrated, cutoff, generous, hedge
+PASS  run routes land wrong                    each files a wrong call: calibrated (1, 0, 0, 0, 2, 0, 1); cutoff (1, 0, 0, 0, 2, 0, 1); generous (1, 0, 0, 0, 2, 0, 1); hedge (0, 0, 0, 0, 2, 0, 0); with 2 further settings, every one wrong
+PASS  both sides of the line                   the shortcuts and the run routes miss above and below the golden's classes
+PASS  stump S1 two-sided                       lost alone and over-corrected alone both file a wrong call (over: (2, 1, 1, 1, 2, 0, 2))
+PASS  stump S2 two-sided                       lost alone and over-corrected alone both file a wrong call (over: (2, 2, 1, 2, 2, 1, 2))
+PASS  stump S3 two-sided                       lost alone and over-corrected alone both file a wrong call (over: (2, 1, 0, 2, 2, 0, 2))
+PASS  stumps on different axes                 axes: what, when, who
+PASS  three or more independent steps, two or more hard 3 steps, 3 hard (R1 hard: S1; R2 hard: S2; R3 hard: S3)
+PASS  graded figures by step                   every figure in one step; criteria per step: R1 2, R2 2, R3 2
+PASS  every graded figure banded by the battery each figure's band holds its twelve or more variants
+PASS  steps independent (the pair test in arithmetic) no figure moves with another step's stump
+PASS  each hard step falls with its own stump  each hard step loses half its points or more when its stumps are lost
+PASS  points shape                             shares R1 25.0, R2 25.0, R3 25.0 (20 to 30, never above 30; total 75.0, about 75); largest item 12.5 (under 20)
+PASS  one hard step lost (the client's 0.60 to 0.75) R1 lost alone earns 60; R2 lost alone earns 60; R3 lost alone earns 60 (by the client's construction one missed step never clears the bar; the run must miss two)
+PASS  two hard steps lost, the run lands under the bar R1+R2 lost earns 35; R1+R3 lost earns 35; R2+R3 lost earns 35 (45 or under; the bar is the pair's average under 50, built against the strongest careful run)
+PASS  the reflex route on the v6 rubric        every stump lost earns 10 (35 or under; 10 of it is instruction following)
+PASS  one stump fixed alone earns more, a third at most S1 fixed alone earns 35; S2 fixed alone earns 35; S3 fixed alone earns 35
+PASS  the rigorous standard route on the v6 rubric it earns 10 (45 or under: the most rigorous standard design misses two hard steps)
+PASS  the calibrated route on the v6 rubric    it earns 10 (45 or under; built against the strongest careful run)
+PASS  the cutoff route on the v6 rubric        it earns 10 (45 or under; built against the strongest careful run)
+PASS  the generous route on the v6 rubric      it earns 22 (45 or under; built against the strongest careful run)
+PASS  the hedge route on the v6 rubric         it earns 10 (45 or under; built against the strongest careful run)
+PASS  stump S1 coded one-fact catch check      the one-step fix once named misses the call and keeps 0% of step R1 (the step stays hard once named)
+PASS  stump S2 coded one-fact catch check      the one-step fix once named misses the call and keeps 0% of step R2 (the step stays hard once named)
+PASS  stump S3 coded one-fact catch check      the one-step fix once named LANDS the call and keeps 50% of step R3 (the step stays hard once named)
+PASS  open members opened by different stumps  3: Glasson Outer by S1; Avon Lane by S2; Dunmore Lane by S3
+CORE PASS level 5  task33
+```
 
-Unobserved part: each sector's genuine oil discharges (slicks visible an hour or more) per transit in 2021 to 2026,
-carried to 2027's transits. No record holds a discharge: the radar reports only the slicks alive at a scene in a
-moderate wind, and mixes them with look-alikes; nothing records the slicks it missed.
-Instruments: the radar alerts (every dark feature at its first report; blind to slicks that die between window scenes
-and to which features are oil; read raw as discharges, Glasson Outer 173 alerts over six years, 29 a year); the
-tracking log (each slick a patrol found, then whether each later window scene and the aircraft's return leg saw it
-again; blind to the slick's age, so it times only the remaining life of slicks found alive; read raw as lifetimes, the
-share lasting 12 hours or more is 0.433 against the golden's 0.251); the AIS matching run (the named ship whose track
-the back-track along the drift meets before each alert, with its passage time, and the same run at twenty shifted dates; blind to dark ships and to which passages are
-chance; read raw as the genuine share, Brannock Deep 0.417 against 0.638); the verification sheets (a flight's
-outcome hours after the scene; blind to slicks that dispersed before it arrived; read raw, Avon Lane 0.241 against
-0.429); the monthly AIS transit counts (blind to nothing in the record, but 2027 follows the July 2025 scheme; read
-as the six-year average, Dunmore Lane 12,593 against 18,030).
-Referee: a falsification check that never observes a sector's discharges: the mean age at first report (hours since
-the named ship passed) of the 80 alerts a flight confirmed and a ship was named for, against each lifetime law's
-prediction through the radar schedule (exact integration over births and the law), the chance passages at the
-shifted-date runs' own mean offset (6.09 h). Observed 9.80 h; the golden law predicts 9.95 (off 0.15); the re-sightings
-read as lifetimes 14.97 (off 5.17), the interval-censored Weibull lifetime 12.82 (off 3.02), the lifetime fitted inside
-24 hours 15.43 (off 5.63); every rival at 20 times the golden's error or more, every honest form between 8.86
-(log-logistic) and 10.91 (gamma), the world's own law 10.19. Read raw (the ages as lifetimes) it says nothing about the
-radar's catch.
-The prediction, exactly (for the blocks): for each sector, discharges are born evenly within each month in proportion
-to its recorded transits, with lifetimes from the law (every lifetime: the one-hour rule does not enter, since a slick
-a flight still finds has lasted longer); a slick is first reported at the i-th usable scene inside its life with
-chance 0.85 times 0.15 to the power i - 1, its age then that scene's time less its birth; it is confirmed only if it
-still lives when the flight arrives, the delay spread evenly over the verification sheets' own range (1.50 to 4.99
-hours), so each age is weighted by that chance; the own-ship prediction is the weighted mean age. A named ship on a
-confirmed alert is the slick's own with chance a / (a + (1 - a) c), a the netted matched share of confirmed oil (0.566)
-and c the sector's shifted-date naming rate, and otherwise a chance ship at the shifted-date runs' mean offset (6.09
-hours); sectors are weighted by their confirmed, ship-named alerts (80). Without the flight's survival the golden law
-reads 8.91 and without chance names 10.25: the judge's 9.02 to 9.24 leave out the survival weighting.
-Strongest standard route: an interval-censored Weibull lifetime fitted to the tracking log (the reliability textbook)
-with the flights' confirmed share as the genuine share (the labelled subsample): Avon Lane 35.1, Brannock Deep 52.5,
-Glasson Outer 53.8 (radar only), Dunmore Lane 106.3 (weekly), Ellery Bank 167.5; refuted by the patrol flight log
-(the finds were made at the patrol's pass, so they are slicks alive then) and by the verification sheets' delay column
-(oil found falls with the hours since the scene).
-Said out loud: S1 "a patrol finds the slicks that last, and the tracking log times only what is left of each, so the
-re-sighting curve is not the lifetime curve" leaves four steps (the residual-life law and its likelihood over interval
-gaps with two sighting rates, the inversion to the lifetime of counted slicks, each sector's catch through its own
-scene schedule and wind window, the discharges per transit); S2 "a named ship is not proof of oil in a busy lane and a
-missing one is not proof of a look-alike anywhere" leaves four (the chance rate from the shifted-date runs, the
-matched share of confirmed oil netted for chance, each sector's genuine share, its carriage to discharges).
-Worth: S1 on Glasson Outer 32.1 (88.9 to 56.8) over the family's spread 9.22, 3.5 times; S2 on Brannock Deep 34.1 (98.0
-to 64.0) over 10.1, 3.4 times. Glasson Outer sits 13.9 from the 75 line, 1.5 times its spread, under the twice this
-note's rule asks: the spread is the far side (the two-exponential mixture on the log cut at 24 hours, its slow tail
-unrefuted, lifts Glasson Outer to 98.2, away from the line); on the near side the largest move is the log-logistic on
-the full log, 83.5 (5.4 under the golden, 2.6 times). Brannock Deep sits 23.0 from 75, 2.3 spreads; Dunmore Lane 36.1
-from 150, 2.2; Carrick Inshore 13.1 under 75, 2.1.
-Regimes: S1's assumption (the found slicks are a draw of the slicks alive at the patrol's pass) is checked on every
-sector through the falsification check and holds; it fails nowhere in the record. S2's netting is checked on the quiet
-sectors (Fenwick Shoal, Brannock Deep, Glasson Outer: chance rates 0.04 to 0.06, where the flag errs only by the dark
-ships) and the busy lanes (Avon Lane, Carrick Inshore: 0.16 and 0.14, where it errs both ways); `second stump` for
-the lane step.
-Sharp: S1: (1) the field's move is an interval-censored lifetime fit on the tracking log, R124's reflex; (2) the
-assumption waved through is that a found slick's later sightings time its life; (3) the patrol flight log's pass times
-and the absence of any discharge time in the log refute it; (4) naming it still needs the equilibrium-law likelihood
-and its inversion through each schedule; (5) the over side (the textbook length-bias shift applied to the re-sightings
-as if they were whole lives) files every sector a tier high. S2: (1) the move is the desk's probable-oil flag or the
-flights' confirmed share; (2) the assumption is that a named ship marks oil and no ship marks a look-alike; (3) the
-shifted-date runs and the confirmed oil with no named ship refute it; (4) naming it still needs the chance rate per
-sector, the netted matched share of confirmed oil and the division; (5) the over side (no netting) lifts the busy lanes
-a tier.
-Earns: one hard step lost 58 (each); the two hard steps lost 30; the reflex route 30; the rigorous standard route 30;
-the calibrated route 30, the cutoff route 30, the hedge route 30, the generous route 44 (it keeps Brannock Deep's
-genuine share, 0.646, inside its band, and step 3).
+Unobserved part: each sector's genuine discharges in 2021 to 2026 (a ship's oily discharge whose slick stays on the
+  water an hour or more) and so its discharges per transit; no record holds a discharge, its hour or whether an alert
+  was one. The 2027 transits of Carrick Inshore and Dunmore Lane are also unobserved: the offshore lane is still taking
+  the inshore northbound through traffic.
+Instruments: the radar scene catalogue and alerts (a slick reported only while alive in a usable wind at a scene; the
+  dawn and dusk passes leave the evening hours unwatched for ten hours; read raw, the alerts are discharges and
+  look-alikes mixed); the matching runs (the ship named on the actual date and on twenty shifted dates; a dark ship is
+  never named, a chance ship sometimes is; the named passage hours are the hours of the caught discharges, read raw
+  they put 27 per cent of discharges at 15 to 18 h against the world's 11); the verification flights (1 to 4 hours
+  late, so a short slick is gone, and tasked far more often to named alerts, 0.55 to 0.60 against 0.18 to 0.20; read
+  raw the found slicks give a naming rate of 0.756 against 0.55; a flown genuine slick is found when it outlives the
+  delay, and its survival over the delay runs from its age at the report, which the named alerts' passage times give,
+  chance names netted: mean 7.02 h, 46 per cent over 8 h); the tracking log (finds by sorties at random hours,
+  re-sighted on station and on the next sorties: the residual life of a length-biased sample, a reflex since R140);
+  the AIS monthly counts by lane code (read raw, a level step at July 2025 averages the first eighteen months of a move
+  still going on).
+Referee: a falsification check, not a slice: the mean age at first report (hours since the named ship passed) of the
+  alerts whose own ship the desk named, chance names netted with the shifted-date runs (their offsets measured on the
+  runs), against each discharge clock's prediction through the sectors' scene schedules and the tracking log's
+  lifetime law. Observed 7.02 h; golden 7.03 (off 0.011); discharges at any hour 5.21 (off 1.81); the caught hours read
+  as the clock 4.92 (off 2.10). It observes neither the discharges nor a stump's own quantity (the clock enters only
+  through its joint with the catch).
+Strongest standard route: the most rigorous standard design reads the caught hours as the clock (catch 0.182 and
+  0.187 on Brannock Deep and Glasson Outer), the confirmed slicks' naming rate as they come (0.756; Avon Lane 0.360,
+  Dunmore Lane 0.313) and the lanes with a step at the scheme, the split held at its post-scheme mean (Carrick Inshore
+  14,595, Dunmore Lane 13,103): Avon Lane 90.5, Glasson Outer 88.7 (weekly, against daily), Dunmore Lane 31.1 and
+  Brannock Deep 43.2 (radar only, against weekly). The falsification check refutes its clock (4.92 against 7.02); the
+  flights' tasking by named status in `verification_flights.csv` against the matching runs refutes its naming rate;
+  the lane codes' conserved northbound sum and the split's own rise to the record's last month refute the held split.
+Said out loud: S1 "the named ships' passage hours are the hours of the discharges the radar caught, and an evening
+  discharge is caught far less often than one made just before a pass": still left are the lifetime law, each sector's
+  catch at each hour through its scene schedule and wind, the chance names netted from the hour histogram, the
+  inverse-catch weighting and the catch of the weighted clock (4 steps). S2 "a genuine slick's own ship is named only
+  part of the time, and the slicks a flight found show how often": still left are the chance rate per sector from the
+  shifted-date runs, the age law of the genuine alerts from the named passage times netted for chance, each flown
+  slick's survival over its delay given that age, and one likelihood over the names, the shifted-date runs and the
+  flights with the find chance fitted (4 steps). S3 "the traffic is still moving to the new offshore lane": still left are the conserved
+  northbound flow across two sectors' lane codes, its season and trend, the split's path fitted and carried to 2027
+  (3 steps).
+Worth: S1 on Glasson Outer 67.4, 14.9 times its family's spread 4.52 (F1 band 0.1212 to 0.1289, F2 0.1255 to
+  0.1333); S2 on Avon Lane 84.7, 21.1 times 4.01 (F3 0.4899 to 0.5202, F4 0.3804 to 0.4402); S3 on Dunmore Lane 27.4,
+  10.4 times 2.62 (F5 7,909 to 8,949, F6 18,660 to 19,810). Margins against twice each step's own family spread on
+  the total (core.py's margin table): Dunmore Lane 11.6 against 2 x 4.26 (step 2's halves of the shifted-date runs),
+  1.36 times; Carrick Inshore 14.0 against 2 x 2.72, 2.57 times; every other sector 4.2 times or more.
+Regimes: S1 holds in every sector (one clock, one constellation); it is checked by the falsification statistic pooled
+  over sectors and cannot be checked per hour (no record holds an uncaught discharge's hour). S2 holds wherever flights
+  fly; Dunmore Lane (5 of 20 flights found oil) and Fenwick Shoal (8 of 28) cannot check it alone, so the naming rate
+  is one for the record. S3 acts on Carrick Inshore and Dunmore Lane only and is checked on the record's last
+  eighteen months.
+Sharp: S1: (1) the default is the hours the record shows, or any hour; (2) the scene schedule and the slick lifetime
+  make the catch depend on the hour, so the caught hours over-represent the dusk; (3) identified by the named passage
+  hours with the catch per hour from the scene catalogue and the tracking log; (4) once named it still needs the
+  lifetime law, the catch tables per sector and the weighted clock; (5) the obvious fix (the caught hours as the clock)
+  is the rigorous route and still misses. S2: (1) the default is the found slicks taken as they come (or every genuine
+  slick named); (2) flights go mostly to named alerts, so found slicks are named more often than genuine slicks are;
+  (3) identified by the names, the shifted-date runs and the flights in one likelihood that conditions on the named
+  status (so the tasking drops out), each flown slick found with the fitted find chance times its survival over the
+  delay from its age at the report; (4) once named it needs the chance netting, the age law, the survival over the
+  delay and the likelihood; (5) the obvious fix, the unweighted naming rate, is the rigorous route and misses; the
+  tasking-weighted naming rate alone keeps the tiers but not the bands (0.5466 and 0.4752), and the pin refuses it. S3:
+  (1) the default is a level step at the scheme; (2) the move is still building; (3) identified by the lane codes,
+  whose northbound sum is one stream; (4) once named a ramp on each sector's total overshoots (Dunmore Lane 26,199
+  against 19,238), so the split's path must be fitted; (5) the ramp keeps half of step 3 and the call only where steps
+  1 and 2 are right.
+Earns: each hard step lost alone 60; any two lost 35; reflex route 10; rigorous standard route 10; run routes
+  calibrated 10, cutoff 10, generous 22, hedge 10; each stump fixed alone on the reflex route 35.
 
 ## Build brief
 
-World: Calder Aerial Surveillance Ltd, the contractor that flies the coastguard's oil-pollution surveillance of the Calder
-Approaches under contract (an invented sea area off north-east England; it holds the satellite radar subscription, runs
-the ship-matching desk and two patrol aircraft, and the contract's tasking rules set each sector's patrol tier; seven sectors: Avon Lane, Brannock Deep, Carrick Inshore, Dunmore Lane, Ellery Bank, Fenwick Shoal, Glasson Outer),
-2021-01-01 to 2026-12-31, with core.py's `world()` as the process: radar scenes per sector (two fixed passes at 05:50
-and 17:40 on 0.36 times the sector's scene rate of days, commercial scenes at random times, Rayleigh wind at the
-sector's mean), monthly transits (seasonal swing 0.12, growth 2.5 per cent a year, the scheme moving 5,160 transits a
-year from Carrick Inshore to Dunmore Lane from 1 July 2025), discharges Poisson on transits at the sector's rate,
-lifetimes lognormal (median 4 h, log-spread 1.3), the radar's report chance 0.85 per window scene (wind 2.5 to 11
-m/s), look-alikes per window scene (2.5 times as many below 4 m/s), the AIS match (own ship 0.55 with its passage the slick's age before the alert, chance ship at the sector's rate with
-its passage `plac_off` hours before the search time, twenty shifted-date runs), verification flights (the sector's share, 1.5 to 5 hours after the scene,
-oil found 0.95 of the time when the slick is still there), patrols (the sector's rate a week, 08:00 to 16:00, each
-seeing a live slick 0.90 of the time, the return leg 1 to 3.5 hours later at 0.90, the tracking log over 48 hours).
-Frozen: SEED 37; `SECT`, `MED_L`, `SIG_L`, `A_TRUE`, `P_DET`, `P_SEE`, `WIN`, `L_MIN`, `GROWTH`, `MOVED`, `TSS_H`,
-`N_PLAC`, `GAP_MAX`, `QUAD_ROOM`; the golden estimators `fit_life(GS, "lognormal", "eq")`, `share_beyond`, `report_curve`,
-`catch_share` and `age_check` (exact integration over births and the law, births weighted by each month's recorded
-transits), `ppv(kind="golden")`,
-`transits_2027(kind="golden")`, `discharges`; the variant battery (V1, V2, V3 and the six crossed rebuilds); the
-routes and the falsification check as coded. The build imports `core.py` and moves none of them.
-Files (twelve, three categories):
-- `radar_alerts_2021_2026.csv` (the radar service's delivery, one row per alert: alert id, sector, scene id, scene
-  time UTC, feature centre, area km2, the service's confidence class A or B drawn independently of oil; about 1,900
-  rows): duplicate deliveries after re-processing (about 2 per cent, same alert id), scene times in UTC and local time
-  in the 2023 deliveries.
-- `radar_scenes_2021_2026.csv` (the scene catalogue: scene id, sector, time, satellite, wind speed at the scene, usable
-  for oil yes or no by the handbook's window; about 17,000 rows, the large CSV): satellite names changed in 2024, wind
-  missing on 1 per cent with the usable flag filled.
-- `ais_matching_runs.csv` (the matching desk's run per alert, the actual date and the twenty shifted dates: alert id,
-  shift in days, named ship's MMSI or blank, its passage time (the actual date's from the slick's age, a shifted date's
-from core's `plac_off`: search time less `plac_off`); about 39,000 rows, the second large CSV): MMSI with
-  leading zeros dropped in one export, passage times to the minute.
-- `ais_monthly_transits.csv` (monthly transits per sector and lane code, 2021-01 to 2026-12): lane codes renamed at the
-  scheme, three receiver-outage months filled from the neighbouring station and flagged.
-- `patrol_flights.csv` (each patrol: date, aircraft, sectors flown, take-off and landing, the time over each sector).
-- `slick_tracking_log.csv` (each slick a patrol found: find id, patrol, sector, time found, size class, then one row
-  per later window scene within 48 hours and the return leg: gap in hours, source, seen again yes or no): free-text
-  observer notes, sizes in km and nautical miles. Never a discharge time, an age, a lifetime or a "last seen" summary.
-- `verification_flights.csv` (alert id, flight time, hours since the scene, outcome coded OIL, NIL or "nothing found"
-  three ways).
-- `radar_service_handbook.pdf` (the service's product description: the wind window 2.5 to 11 m/s, the report chance
-  0.85 for a slick present in a usable scene, the delivery format).
-- `patrol_policy_2027.docx` (the coastguard contract's 2027 tasking rules issued to the contractor: the tier lines 75 and 150, a discharge counted if its slick is visible an hour or more,
-  the calendar year, a genuine discharge is oil from a ship).
-- `aircraft_operations_manual.pdf` (the observers' sighting rate in their sector, 9 in 10 in daylight; the return leg
-  passes each find again; the 48-hour tracking practice; the matching desk's back-track along the drift to the first
-  ship track it meets, with no time limit, the passage time recorded as the track gives it; one background sentence,
-  "discharges are made at any hour of the day or night", in the section on why patrols fly by day and the radar by
-  night).
-- `notice_to_mariners_2025_14.pdf` (the traffic separation scheme in force from 1 July 2025, the inshore lane's
-  northbound traffic moved to the Dunmore lane; no traffic figure).
-- `sector_register.xlsx` (sector codes, names in two spellings, areas, the base airfield distance).
-- Distractors: `aircraft_maintenance_log.csv`, `wave_buoy_hourly.csv`, `fishing_licence_register.csv`.
-Never filed: residual life, length bias, inspection paradox, equilibrium law, chance rate, chance match, placebo,
-dark ship, attribution rate, sensitivity, any lifetime law or figure, any genuine share, any catch share, any
-sector's discharges or tier; no file ranks the sectors; no column scores a sector's discharges; no document describes
-how the tracking log samples slicks.
-Goldens: `patrol_tiers_2027_by_sector.csv` (sector, expected genuine discharges 2027, tier, the share of its counted
-discharges the radar reported, the genuine share of its alerts, its 2027 transits) and `patrol_tiers_2027.xlsx`
-(sheet 1 the tiers and figures, then the lifetime fit with the share lasting 12 hours or more, the catch by sector,
-the chance rates and the matched share of confirmed oil, the transits fit, the falsification check, the variant
-battery and the routes the note lists, from `figures.json`).
-Documents: each of the four runs 2 to 4 pages in its genre (handbook, manual, tasking rules, notice), filled with the
-genre's own texture (scope, contacts, revision table, procedures, formats, safety, reporting lines), never a new
-constant, a method, a figure the golden uses or a sentence on how the tracking log samples slicks.
-Supplementary Questions: the six graded figures only (F1 to F6); every sector's catch, genuine share and transits sit
-in the golden CSV and workbook ungraded, because a graded per-sector figure where a shortcut lands near its band (Avon
-Lane's flag 0.391) leaks partial credit.
-Free: texture, the three distractors' content, the documents' genre, people (Peter Blake, Kate Reid, Graham
-Thomas from `guard.py names`), aircraft names, the confidence class rates.
-Send-back repair (2026-12-11, gates.py --full on ba40500), what the build changes, nothing else moving:
-- `results.py` reruns `core.main()` on the pack and refreshes `figures.json`, `effort.json`, the goldens and
-  `submission.md`: F1 0.2512 (band 0.2331 to 0.2677), F2 0.2054 (0.1911 to 0.2198), F3 to F6 unchanged; every
-  catch, member total and route figure from the new core (Glasson Outer 88.9, Brannock Deep 98.0 on the world).
-- `pack.py` writes each shifted-date passage as `w["a_t"][i] + 24.0 * s - float(w["plac_off"][i, c])` (core's own
-  stream, `placebo_passage`) in place of `r.uniform(0, 12)`; nothing else in the runs file moves.
-- `reader.py` adds `W[k]["plac_off"]`, an (n, 20) array in core's shift order: (alert time + 24 times the shift) less
-  the recorded passage time where a ship is named, NaN where none is (core pools `plac_off[plac]`).
-- `world.py` (ORG, AGENCY), `docs.py`, `metadata.py` and `writeup.py` carry the contractor (Calder Aerial Surveillance Ltd) for the coastguard
-  unit, the tier lines as the contract's tasking rules, the manual's back-track with no time limit and its one
-  background sentence on discharge hours; the four documents to 2 to 4 pages (Documents above); no new pin.
-- `verify.py` keeps its own quadrature (a 44-minute birth grid lands F2 0.2053, inside the band); the catch convention
-  (births even within each month in proportion to its recorded transits) is filed in the pinning list.
-- The build removes the 12-hour window from every document, the writeup and the fork table it carries.
-Send-back repair 2 (2026-12-11, the determinism judge on 6a4c0b4, NOT_DETERMINISTIC), what the build changes:
-- `patrol_policy_2027.docx` section 3 gains two sentences, verbatim: "3.5 A sector's expected genuine discharges for a
-  tasking year are its genuine discharges per ship transit over the whole 2021 to 2026 record, taken as one rate for
-  the six years, times the ship transits expected in that sector in that year." and "3.6 Where the record supports
-  more than one estimate of a figure, the contractor reports the one the whole record supports most tightly." The
-  prompt does not change.
-- `results.py` reruns `core.main()`: the battery is now 33 rebuilds (18 residual-life laws: lognormal, Weibull,
-  log-logistic, gamma, two-exponential mixture and generalised gamma, each on the log to 48, 36 and 24 hours, the
-  mixture's slow tail held at 1,000 hours where the cut log cannot refute it); F1's band 0.2039 to 0.2942, F2's 0.178
-  to 0.2269, F3 to F6 as before (F5 and F6 move by under 10 transits at the edges); route 6 grows the last twelve months
-  by the fitted trend (14,251 and 17,949), not a filed growth.
-- The blocks state the falsification check's method as the note's Referee paragraph gives it (the flight's survival
-  weighting, the sheets' delay range, chance names at a / (a + (1 - a) c), the shifted-date offset), with observed 9.80,
-  golden 9.95, the honest forms 8.86 to 10.91 and the rivals 14.97, 12.82 and 15.43.
-- The blocks restate: the 2021 to 2026 average transits file Dunmore Lane weekly (130.0); the largest rebuild moves on
-  Glasson Outer are the log-logistic (83.5, 5.4 under) and the mixture's slow tail at 24 hours (98.2, 9.3 over), the
-  call unmoved by all 33; route 6 with the fitted growth.
-- Supplementary Questions list every sector's share reported, genuine share and 2027 transits in the written answer
-  (the judge's Part A table), the rubric grading only F1 to F6; F3 stays Avon Lane by number.
-- The alternatives box files the survival-corrected flight route (Avon Lane 0.363, Brannock Deep 0.843, the golden's
-  tiers) and why it carries no band (Alternative paths), and rules out the naming rate per sector (Fenwick Shoal 1.26).
-- `checks.py` asserts SF16 (3.5's sentence in the policy; the golden's rate per transit is one pooled rate), SF17
-  (3.6's sentence; the flight route, carried through, files the golden's call), SF18 (the naming rate
-  per sector puts Fenwick Shoal's share above 1), beside SF13 to SF15.
+World: Calder Aerial Surveillance Ltd flies the coastguard's oil-pollution surveillance of the Calder Approaches
+  under contract (an invented sea area off north-east England): the satellite radar subscription, the ship-matching
+  desk, three patrol aircraft with side-looking radar and the verification flights; the contract's 2027 tasking rules
+  set each sector's patrol tier from its expected genuine discharges. Seven sectors: Avon Lane, Brannock Deep, Carrick
+  Inshore, Dunmore Lane, Ellery Bank, Fenwick Shoal, Glasson Outer. Record 2021-01-01 to 2026-12-31. The process is
+  core.py's `world()`, seed 37: radar scenes per sector (a dawn pass at 06:05 and a dusk pass at 17:55 UTC on the
+  sector's share of days, commercial scenes at random times, Rayleigh wind at the sector's mean, usable 2.5 to 11
+  m/s); monthly transits by lane code (seasonal swing 0.12, growth 2.5 per cent a year; Carrick Inshore's
+  northbound through traffic, 0.6 of its base, moving month by month to the offshore lane coded DML-NI in Dunmore Lane
+  from 1 July 2025 on a logistic path, half moved after 10 months, pace 4 months); discharges Poisson on transits at
+  the sector's rate, each at a clock hour (0.80 in a bump at 19.9 h, spread 1.5 h, the rest at any hour), lifetimes
+  lognormal (median 6 h, log-spread 0.7); the radar's report chance 0.85 per usable scene; look-alikes per usable scene
+  (2.5 times as many below 4 m/s); the matching desk names the own ship with chance 0.55 (passage time = the discharge
+  time) and a chance ship at the sector's rate (passage 0 to 12 hours before the search time), twenty shifted-date
+  runs; verification flights tasked at the sector's rate when a ship is named and when none is, 1 to 4 hours after the
+  scene, oil found 0.95 of the time when the slick is still there; patrol sorties at random hours at the sector's rate
+  a week, each seeing a live slick 0.90 of the time, re-sighting each find two to five times on station (0.4 to 1.1
+  hours apart) and on every later sortie over the sector within 48 hours.
+Frozen: SEED 37; `SECT`, `CLOCK`, `DAWN`, `DUSK`, `MED_L`, `SIG_L`, `A_TRUE`, `P_DET`, `P_SEE`, `WIN`, `L_MIN`,
+  `GROWTH`, `NORTH`, `ADOPT`, `TSS_M`, `N_PLAC`, `GAP_MAX`, `ADMIT`, `NSUB`; the golden estimators `fit_life` (every
+  form, AIC admission within 7, the golden the best: log-logistic on this seed), `tables`, `clock(kind="golden")`
+  (each sector's netted named passage hours weighted by the inverse of its catch of counted discharges at that hour),
+  `catch`, `a_hat(kind="golden")` (flight-confirmed slicks weighted by the inverse of their alert's tasking rate by
+  named status, per sector, chance netted, pooled over sectors), `share`, `transits_2027(kind="golden")` (the conserved
+  northbound flow CRK-N plus DML-NI and each sector's own lane fitted on harmonic season and trend, the offshore share
+  since the scheme on a logistic path), `discharges`; the variant battery (V1, V2, V3 crossed to 12); the routes and
+  the falsification check as coded. The build imports `core.py` and moves none of them.
+Files (twelve real, three distractors; three categories):
+- `radar_alerts_2021_2026.csv` (the radar service's delivery, one row per alert: alert id, sector, scene id, scene time
+  UTC, feature centre, area km2, the service's confidence class A or B drawn independently of oil; about 1,400 rows):
+  duplicate deliveries after re-processing (about 2 per cent, same alert id), the 2023 deliveries' scene times in local
+  time.
+- `radar_scenes_2021_2026.csv` (the scene catalogue: scene id, sector, time, satellite, wind at the scene, usable for
+  oil yes or no; about 16,000 rows): satellite names changed in 2024, wind missing on 1 per cent with the flag filled.
+- `ais_matching_runs.csv` (the matching desk's run per alert on the actual date and the twenty shifted dates: alert
+  id, shift in days, named ship's MMSI or blank, its passage time; about 29,000 rows, the large CSV): the actual date's
+  passage is the discharge time for an own ship and the search time less `off0` for a chance ship; a shifted date's is
+  the search time plus 24 times the shift less `plac_off`; MMSI leading zeros dropped in one export.
+- `ais_monthly_transits.csv` (sector, lane code, month, transits; CRK-S and CRK-N in Carrick Inshore, DML in Dunmore
+  Lane, DML-NI from July 2025, one code elsewhere): three receiver-outage months filled from a neighbouring station and
+  flagged.
+- `patrol_sorties.csv` (each sortie over a sector: sortie id, aircraft, sector, time over the sector start and end;
+  about 12,900 rows).
+- `slick_tracking_log.csv` (each find: find id, sortie id, sector, time found, size class; then one row per re-sight
+  attempt, on station or on a later sortie within 48 hours: gap in hours, seen yes or no): free-text observer notes,
+  sizes in km and nautical miles. Never a discharge time, an age, a lifetime or a radar scene.
+- `verification_flights.csv` (alert id, flight time, hours since the scene, outcome OIL, NIL or "nothing found" coded
+  three ways; about 550 rows): nothing about why an alert was flown.
+- `radar_service_handbook.pdf` (the product: the wind window 2.5 to 11 m/s, the report chance 0.85 for a slick present
+  in a usable scene, the constellation's pass times, the delivery format).
+- `patrol_policy_2027.docx` (the contract's 2027 tasking rules: the tier lines 75 and 150; a genuine discharge is a
+  ship's oily discharge whose slick stays on the water an hour or more; the calendar year; 3.5 verbatim "A sector's
+  expected genuine discharges for a tasking year are its genuine discharges per ship transit over the whole 2021 to
+  2026 record, taken as one rate for the six years, times the ship transits expected in that sector in that year.";
+  transits are ships through the sector in either direction as the AIS counts them).
+- `aircraft_operations_manual.pdf` (observers' sighting rate 0.90 by day and night with side-looking radar; the
+  tracking practice: re-sight each find while on station and on later sorties for 48 hours; the matching desk's
+  back-track along the drift with no time limit, the passage time as the track gives it; the verification flight
+  sheet's fields).
+- `notice_to_mariners_2025_14.pdf` (the traffic separation scheme from 1 July 2025: northbound through traffic off
+  Carrick recommended to use the new offshore lane in the Dunmore sector; no traffic figure, no pace).
+- `sector_register.xlsx` (sector codes, names in two spellings, areas, lane codes, base airfield distance).
+- Distractors: `aircraft_maintenance_log.csv`, `wave_buoy_hourly.csv`, `airfield_fuel_uplifts.csv`.
+Never filed: discharge clock, discharge hour, night discharge, catch by hour, inverse weighting, Horvitz, residual
+  life, length bias, equilibrium law, tasking rule, tasking rate, why a flight was sent, naming rate, chance rate,
+  placebo, dark ship, adoption, S-curve, logistic, still moving, conserved flow, any lifetime figure, any catch, any
+  genuine share, any sector's discharges or tier, any transit forecast; no sentence anywhere that discharges happen at
+  any hour or at night; no file ranks the sectors or scores a sector's discharges; no register of fishing or other
+  vessels that could offer a naming rate.
+Goldens: `patrol_tiers_2027_by_sector.csv` (sector, expected genuine discharges 2027, tier, the share of its
+  2021 to 2026 genuine discharges the radar reported, the share of its alerts that were genuine discharges, its 2027
+  transits) and `patrol_tiers_2027.xlsx` (sheet 1 the tiers and figures; then the lifetime fit and its AIC table, the
+  catch per hour by sector, the netted passage-hour histogram and the weighted clock, the falsification check, the
+  chance rates, the tasking rates and the weighted naming rate, the lane fits and the split path, the variant battery
+  and the routes, all from `figures.json`).
+Generator changes from architecture 4: the clock in `births`; the dawn and dusk pass times and the commercial rate;
+  patrol sorties at random hours at twice the old rate, the tracking log's looks on station and on later sorties only;
+  flights tasked by named status; lane codes CRK-S, CRK-N, DML, DML-NI on the logistic move; the fishing licence
+  register and the manual's sentence on discharge hours removed; the 12-hour figure gone everywhere.
+Delta of 2026-12-11 (step 2 re-identified; the build applies it, nothing else moves):
+- World and pack: none. SEED 37, every constant, every file and every row as built at 729991d; F1, F2, F5, F6 and
+  step 1's and step 3's routes are unchanged to the last digit.
+- Step 2's golden: `joint_share(W, surv_delay(gform, laws[gform], netted_ages(W)))` (core.py): one likelihood over
+  every alert's named status, each sector's shifted-date runs and every flight's outcome, a flown genuine slick found
+  with a fitted find chance times its survival over the delay given its age at the report (the age law: the named
+  alerts' report time less passage time, hourly bins to 48 h, the shifted-date runs' offsets netted). On the world:
+  Avon Lane 0.5051, Dunmore Lane 0.4106, naming rate 0.498, find chance 0.900. `a_hat(kind="golden")` and `share` stay
+  in core.py as the "tasking" route (0.5466, 0.4752), refused by the pin.
+- V2 is now the likelihood's rebuilds (9): the lognormal law with the find chance fitted and at the manual's 0.90, the
+  log-logistic at 0.90, the age law on 2 and 3-hour bins, the four halves of the shifted-date runs. F3 band 0.4899 to
+  0.5202, F4 0.3804 to 0.4402.
+- results.py: `joint_fit` on `surv_eq` and `strat_share` are replaced by core's `joint_share`, `surv_delay`,
+  `netted_ages`, `strat_share`; `step2_routes` lists core's printed routes; the bootstrap is core's `BOOT` (seed 37,
+  200 draws, alerts resampled within each sector, the tracking log held) with core's `B["TIGHT"]`.
+- prompt.txt's pin sentence now reads "Where the record supports more than one estimate, take the one that uses every
+  part of it that bears on the figure." (voice-check PASS, 972 characters); checks.py's SF15 asserts it.
+- Goldens: the workbook's step 2 sheets become the age law, the survival over the delay at 1 to 4 h, the likelihood's
+  shares, naming rate and find chance, and the routes table; the CSV's genuine shares from `R2["golden"]`;
+  submission.md's step 2 sub-steps and Alternative Answers from core's printout.
+- Frozen adds `joint_share`, `surv_delay`, `netted_ages`, `strat_share`, `AGE_E`, `BOOT`, `ALERT_COLS`.
+- effort.json (results.py's `effort`): the sub-steps R1 and R3 carry no `step` and are graded as Step-by-Step, so each
+  step's 25 rides on its result (R2, R4, R5); as written at 729991d a lost step keeps its sub-step's 12.5 and
+  effort.py prices R1+R2 lost at 60 (precut's one FAIL, the same before this delta).
+Free: texture, the distractors' content, the documents' genre and length (2 to 4 pages each), people (Peter Blake,
+  Kate Reid, Graham Thomas, drawn from `guard.py names`), aircraft names, the confidence class rates.
 
 ## Independent steps
 
 | Step | Kind | Stumps | Own result | Share |
 |---|---|---|---|---|
-| Independent step 1: how long a slick lasts and the share of each sector's discharges the radar reported | hard | S1 | the share of counted slicks lasting 12 hours or more 0.251; Glasson Outer's discharges the radar reported 0.205 | 27.5 |
-| Independent step 2: the share of each sector's radar alerts that were genuine oil | hard | S2 | Avon Lane 0.429; Brannock Deep 0.638 | 27.5 |
-| Independent step 3: each sector's 2027 transits after the July 2025 scheme | demanding | none | Carrick Inshore 14,190; Dunmore Lane 18,030 | 20 |
+| Independent step 1: the share of each sector's 2021 to 2026 genuine discharges the radar reported | hard | S1 | Brannock Deep 0.1249; Glasson Outer 0.1294 | 25 |
+| Independent step 2: the share of each sector's 2021 to 2026 radar alerts that were genuine discharges | hard | S2 | Avon Lane 0.5051; Dunmore Lane 0.4106 | 25 |
+| Independent step 3: each sector's 2027 vessel transits | hard | S3 | Carrick Inshore 8,460; Dunmore Lane 19,240 | 25 |
 
-Pair test: core.py's lattice: with S2 lost step 1's figures stay 0.251 and 0.205, with S1 lost step 2's stay 0.429
-and 0.638, and step 3's 14,190 and 18,030 move with neither; step 1 alone lost files Avon Lane, Brannock Deep and
-Glasson Outer radar only and Dunmore Lane weekly; step 2 alone lost files Brannock Deep and Glasson Outer radar only
-and Dunmore Lane weekly; both lost file step 1's call.
-Combine: each sector's 2027 genuine discharges are its alerts times step 2's genuine share over step 1's catch, per
-2021 to 2026 transit, times step 3's 2027 transits; the sector totals (Glasson Outer 88.9, Brannock Deep 98.0) need
-two or three steps right and are never graded.
-Points shape: shares 27.5, 27.5 and 20 (75 in all), the largest item 13.75; one hard step lost 58, two lost 30, the
-reflex route 30.
+Pair test: from core.py's lattice, each step's figures are unmoved by every other step's stump lost (F1 and F2 0.1249
+  and 0.1294 with S2 or S3 lost; F3 and F4 0.5051 and 0.4106 with S1 or S3 lost; F5 and F6 8,460 and 19,238 with S1
+  or S2 lost). Step 1 rests on the scene catalogue, the matching runs' passage hours and the tracking log; step 2 on
+  the matching runs' names and passage times and the verification flights; step 3 on the AIS lane counts. Each left out alone: S1 lost
+  files Avon Lane 120.6, Glasson Outer 128.1 weekly and Brannock Deep 67.7, Dunmore Lane 57.0 radar only; S2 lost the
+  same four lower still (98.7, 97.1, 47.6, 49.9); S3 lost Dunmore Lane 59.3 radar only and Carrick Inshore 101.8
+  weekly. In pairs: S1 and S2 lost leave Ellery Bank alone on a daily patrol and every other sector radar only; S1 and
+  S3 lost file Avon Lane and Glasson Outer weekly, the rest but Ellery Bank radar only; S2 and S3 lost the same.
+Combine: each sector's 2027 genuine discharges = its 2021 to 2026 alerts times its genuine share (step 2) over its
+  catch of counted discharges (step 1, with the counted share of caught slicks), per recorded transit, times its 2027
+  transits (step 3), against 75 and 150. The Combine figure needs every step right and is never graded.
+Points shape: shares 25, 25, 25 (total 75); largest item 12.5; one hard step lost 60; any two lost 35; reflex route
+  10; rigorous standard route 10; run routes 10 to 22.
 
 ## Alternative paths
 
-Valid routes: the lognormal residual-life law (golden, 0.251 lasting 12 hours or more, Glasson Outer's catch 0.205);
-the Weibull residual-life law (0.259, Glasson Outer 88.9); the log-logistic (0.263, Glasson Outer's catch 0.219,
-Glasson Outer 83.5), the gamma (0.272, 86.8), the two-exponential mixture (0.245, 87.5) and the generalised gamma (0.266,
-87.9), each within 6 of the best log-likelihood and admitted (the exponential, 22.6 below, and the Erlang-2, 44.8 below,
-refused); every form on the log cut at 36 or 24 hours (0.219 to 0.279; the mixture at 24 hours runs flat out along a
-slow tail the cut log cannot see, 0.228, catch 0.186, Glasson Outer 98.2); the battery's 33 rebuilds all file the
-golden's call, F1's band 0.204 to 0.294 and F2's 0.178 to 0.227 hold them; the catch integrated by any honest
-quadrature over births (random birth times, 10,000 or more, or a grid of 3 hours or finer: 0.184 to 0.208); the age at first report of confirmed, ship-named alerts fitted through the scene schedule (a third estimator
-of the same law, its prediction 9.95 h on the 9.80 h observed); the finds per patrol carried through the residual-life law's density of remaining life at one hour (each sector's
-counted discharges without the radar: Glasson Outer 91.4, the golden's call); the genuine share with the chance rate from any half
-of the twenty shifted-date runs (Brannock Deep 0.629 to 0.648); the 2027 transits from monthly dummies, from the months
-since the scheme alone, or the last twelve months carried with a year of the fitted trend's growth (14,251 and
-17,949; inside 13,760 to 14,620 and 17,460 to 18,570).
-Filed but not graded: the verification flights' share corrected for slicks gone before the flight (Avon Lane 0.363,
-Brannock Deep 0.843, Glasson Outer 0.878, the golden's tiers) rests on the verified alerts alone (Avon Lane 79 flights
-and 19 confirmations, raw share 0.241 with a standard error of 0.048; Brannock Deep 18 and 10, 0.556 and 0.117), needs a
-find rate at night the pack does not file (199 of 313 flights outside 08:00 to 16:00; the manual's 0.90 is for
-daylight) and needs step 1's remaining life after the first report, so it is not as tight as the whole record supports
-(tasking rules 3.6) and cannot carry a band of 3 per cent; the matching run netted for chance uses every alert. A
-naming rate of genuine slicks per sector in place of one for the record is ruled out: Fenwick Shoal's genuine share
-comes out 1.26 (1 named of 5 confirmed), and one rate is not rejected (chi-square 8.76 on 6 df, p 0.19).
-Wrong approaches: the re-sightings read as lifetimes (an interval-censored lognormal or Weibull lifetime, 0.433 or
-0.495 lasting 12 hours or more, Glasson Outer's catch 0.322), which files Avon Lane, Brannock Deep and Glasson Outer
-radar only, ruled out by the patrol flight log (each find is a slick alive at the patrol's pass) and the falsification
-check (it predicts 15.0 h for an observed 9.8 h); the probable-oil flag as the genuine share (Brannock Deep 0.417,
-Avon Lane 0.391), which files Brannock Deep and Glasson Outer radar only, ruled out by the confirmed oil with no named
-ship (39 per cent of the 131 confirmed slicks) and by the shifted-date runs; the 2021 to 2026 average transits (Carrick
-Inshore 17,061, Dunmore Lane 12,593), which files Dunmore Lane weekly (130.0), ruled out by the notice's scheme; a
-trend in the rate per transit or a recent window (Glasson Outer 73.4 under the log-logistic, Avon Lane 60.7 on 2025 and
-2026), ruled out by tasking rules 3.5 (one rate for the six years).
+Valid routes: (1) the golden: the tracking log's best form by AIC (log-logistic), the netted named passage hours
+  weighted by the inverse catch at each hour, one likelihood over the names, the shifted-date runs and the flights
+  (each flown slick's survival over its delay from its age at the report, the find chance fitted), the logistic split
+  on the conserved flow; (2) the lognormal law (AIC 3.9 over the best, admitted) on 1, 2 or 3-hour clock bins: F1 and F2
+  inside 0.1248 to 0.1281 and 0.1293 to 0.1324, same tiers; (3) the clock netted with half the shifted-date runs: same
+  tiers; (4) the likelihood with the lognormal law, the find chance at the manual's 0.90, the age law on 2 or 3-hour
+  bins and the four halves of the shifted-date runs: F3 0.4991 to 0.5069, F4 0.3904 to 0.4302, same tiers; the
+  equilibrium residual life in place of the age-given survival lands inside the bands (0.5050 and 0.4107 with the find
+  chance fitted, 0.4939 and 0.4027 at 0.90), same tiers: over a 1 to 4 hour delay the two survivals differ by 2 to 3
+  per cent here (0.857 against 0.874 at 1 h, 0.510 against 0.520 at 4 h); (5) the split on a Gompertz or
+  complementary log-log path, harmonic or monthly-dummy season: F5 8,082 to 8,775, F6 18,920 to 19,620, same tiers.
+  The battery crosses these to twelve rebuilds, every one filing the golden's tiers.
+Wrong approaches: (a) the named passage hours read as the hours ships discharge (or discharges at any hour): catch
+  0.182 and 0.187 (0.193 and 0.198), Avon Lane and Glasson Outer weekly, Brannock Deep and Dunmore Lane radar only;
+  ruled out by the falsification check (predicted mean age at first report 4.92 or 5.21 h against 7.02 observed, the
+  golden 7.03). (b) The naming rate from the flight-confirmed slicks taken as they come (0.756): Avon Lane's share
+  0.360, Dunmore Lane's 0.313, the same four sectors a tier low; ruled out by the flights' own tasking (0.55 to 0.60 of
+  named alerts flown against 0.18 to 0.20 of unnamed ones in `verification_flights.csv` joined to the matching runs),
+  which makes the confirmed slicks a sample selected on the naming. Every genuine slick named: 0.2718 and 0.2363, the
+  same four a tier low; the raw OIL share of flights: 0.3299 and 0.2500, Avon Lane and Glasson Outer weekly, Dunmore
+  Lane radar only. (b2) The tasking-weighted naming rate alone (0.497): 0.5466 and 0.4752, the golden's tiers but
+  outside both bands; refused by the prompt's pin, as it leaves the flights' finds and failures and the ages unused.
+  (b3) The flights by named status, each stratum's OIL share over its find chance: 0.4566 and 0.2287 with the age-given
+  survival (0.4453 and 0.2232 on the equilibrium life at 0.90, 0.2758 and 0.1376 raw), Dunmore Lane radar only on 5
+  finds in 20 flights; refused by the pin, as it leaves the shifted-date runs and the names of the unflown alerts
+  unused. (c) Each sector's transits with monthly dummies, a
+  trend and a step at July 2025: Carrick Inshore 14,117 and Dunmore Lane 13,163, Dunmore Lane radar only and Carrick
+  Inshore weekly; ruled out by the lane codes (CRK-N plus DML-NI carries one stream, and the offshore share is still
+  rising in the record's last month) and by policy 3.5's year being 2027, not the record's average.
 
 ## Results chain
 
 | ID | Result (checkable) | Area | Pinned by | Band | Hurried analyst | Depends on | Graded as |
 |---|---|---|---|---|---|---|---|
-| R1 | the residual-life law of the found slicks fitted to the tracking log and inverted to the lifetime of counted slicks (lognormal 1.574, 1.215) | modeling | the tracking log, the flight log, the manual's sighting rate and the handbook's report chance | the variant battery's laws | method shortcut: fits the re-sightings as lifetimes, so slicks come out twice as long | - | Step 1 working |
-| R2 | the share of counted slicks lasting 12 hours or more 0.251; Glasson Outer's discharges the radar reported 0.205 | missingness-measurement | R1 and each sector's scene catalogue, wind window and monthly transits | 0.204 to 0.294; 0.178 to 0.227 | unfinished chain: carries the lifetime fit through without asking which slicks a patrol finds (0.433; 0.322) | R1 | Independent step 1 result |
-| R3 | each sector's chance rate from the twenty shifted-date runs and the matched share of confirmed oil netted for chance (0.566) | decomposition-attribution | the matching runs and the verification sheets | the half-run rebuilds | stopped at the first story: a named ship means oil, no ship means a look-alike | - | Step 2 working |
-| R4 | the genuine share of Avon Lane's alerts 0.429 and Brannock Deep's 0.638 | validation | R3 and each sector's alerts | 0.416 to 0.442; 0.619 to 0.658 | dismissed own evidence: the flights' oil with no named ship set aside (0.391; 0.417) | R3 | Independent step 2 result |
-| R5 | the 2027 transits of Carrick Inshore 14,190 and Dunmore Lane 18,030 | forecasting | the monthly counts and the notice's scheme date | 13,770 to 14,620; 17,460 to 18,570 | narrow look at broad data: the 2021 to 2026 average across the scheme (17,061; 12,593) | - | Independent step 3 result |
-| R6 | each sector's 2027 genuine discharges and tier: Dunmore Lane and Ellery Bank daily, Avon Lane, Brannock Deep and Glasson Outer weekly, Carrick Inshore and Fenwick Shoal radar only | synthesis | the policy's lines, the count definition and R2, R4, R5 | the battery holds the call | self-confirming check: the reflex figures checked against the raw alert counts, which they track | R2, R4, R5 | Recommendation |
+| R1 | the tracking log's lifetime law (log-logistic 6.636, 3.074 by AIC; lognormal admitted at 3.9) and each sector's scene schedule and usable wind | modeling | the tracking log, the manual's sighting rate, the handbook's wind window and report chance | the admitted forms (mean life 7.5 to 8.0 h) | method shortcut: none on this sub-step (a reflex, R140); the careful pass fits it right | - | Step 1 sub-step |
+| R2 | the share of Brannock Deep's (0.1249) and Glasson Outer's (0.1294) 2021 to 2026 genuine discharges the radar reported | missingness-measurement | R1, the matching runs' passage hours, the scene catalogue, the policy's counted discharge | 0.1212 to 0.1289; 0.1255 to 0.1333 | method shortcut: the named passage hours read as the discharge clock (0.182; 0.187) | R1 | Independent step 1 result |
+| R3 | each sector's chance-name rate from the twenty shifted-date runs and the age law of the genuine alerts at their first report (mean 7.02 h, chance names netted) | decomposition-attribution | the matching runs | the half-run and bin-width rebuilds | method shortcut: the equilibrium residual life for a flown slick's survival (inside the bands here, a same-call variant) | - | Step 2 sub-step |
+| R4 | the share of Avon Lane's (0.5051) and Dunmore Lane's (0.4106) 2021 to 2026 alerts that were genuine discharges | validation | R3, the verification flights' outcomes and delays, the tracking log's lifetime law, the prompt's pin | 0.4899 to 0.5202; 0.3804 to 0.4402 | dismissed own evidence: the flights' tasking by named status set aside, the naming rate from the confirmed slicks as they come (0.756), so 0.360 and 0.313 | R3 | Independent step 2 result |
+| R5 | the 2027 transits of Carrick Inshore (8,460) and Dunmore Lane (19,240) | forecasting | the lane counts, the notice's scheme date, the policy's transit definition | 7,909 to 8,949; 18,660 to 19,810 | method shortcut: monthly dummies, trend and a level step at the scheme (14,117; 13,163) | - | Independent step 3 result |
+| R6 | each sector's 2027 tier: Avon Lane, Ellery Bank and Glasson Outer daily, Brannock Deep and Dunmore Lane weekly, Carrick Inshore and Fenwick Shoal radar only | synthesis | the lines 75 and 150, policy 3.5, R2, R4, R5 | the battery's twelve rebuilds, one call | method shortcut: the three steps' field defaults (any-hour clock, every genuine slick named or the found slicks as they come, a level step at the scheme) file Ellery Bank daily and every other sector radar only | R2, R4, R5 | Recommendation |
 
-Carry-forward: R2's two figures belong to step 1 and move with S1 only; R4's to step 2 and move with S2 only; R5's to
-step 3 and move with no stump; R6 is the call (15) and the sector totals are a Combine, never graded.
+Carry-forward: F1 and F2 belong to step 1 and move with S1 only; F3 and F4 to step 2 and move with S2 only; F5 and F6
+  to step 3 and move with S3 only (core.py's figure matrix).
 
 ## Effort test
 
 | Result | Quick pass | Careful but hurried | Thorough |
 |---|---|---|---|
-| R1 residual-life law | Missed | Missed | Right |
+| R1 lifetime law and scene schedules | Missed | Right | Right |
 | R2 step 1 figures | Missed | Missed | Right |
-| R3 chance rate and matched share | Missed | Right | Right |
+| R3 chance-name rates | Missed | Right | Right |
 | R4 step 2 figures | Missed | Missed | Right |
-| R5 step 3 transits | Right | Right | Right |
+| R5 step 3 transits | Missed | Missed | Right |
 | R6 tiers | Missed | Missed | Right |
-| Roughly | 1 of 6 | 2 of 6 | 6 of 6 |
+| Roughly | 0 of 6 | 2 of 6 | 6 of 6 |
 
-Measured by: .claude/skills/stumping/effort.py on generator/effort.json (architecture 3's effort.json is stale; the
-build writes architecture 4's)
-Largest single hint: "a patrol finds the slicks that last, and the tracking log times only what is left of each";
-rescues 2 of 6 results (R1, R2) and leaves the call wrong (S1 fixed alone on the reflex route earns 58)
-Pair estimate: 30 on the v6 rubric (45 or under): the careful but hurried pass loses steps 1 and 2 and the call
+Measured by: .claude/skills/stumping/effort.py on generator/effort.json (written at the build)
+Largest single hint: "ships discharge mostly in the evening after the dusk pass, so the radar catches those discharges
+  least"; rescues 1 of 6 results (R2), and only for a run that then weights each caught hour by the inverse of its
+  catch; S1 fixed alone on the reflex route earns 35.
+Pair estimate: 10 on the v6 rubric (the careful but hurried pass loses all three steps and the call); a run that
+  makes one step earns 35, two steps 60.
 
 ## Semantic fork table
 
 | ID | Term or convention | Readings | Golden | Ruled out by |
 |---|---|---|---|---|
-| SF1 | a discharge | every discharge; a slick visible an hour or more | an hour or more | the prompt and `patrol_policy_2027.docx` |
-| SF2 | genuine | any oil; oil from a ship; confirmed oil | oil from a ship, confirmed or not | `patrol_policy_2027.docx` |
-| SF3 | the year | 2027 calendar; the next twelve months; the patrol season | calendar 2027 | the prompt and the policy |
-| SF4 | the tier at a line | 75 in the lower or upper tier | 75 to 150 weekly, over 150 daily, under 75 radar only | the prompt |
-| SF5 | transits | ships through a sector, each direction; port calls | ships through a sector, each direction, as `ais_monthly_transits.csv` counts them | the AIS file's lane definition |
-| SF6 | the radar's usable wind | the handbook's 2.5 to 11 m/s; any wind | 2.5 to 11 m/s | `radar_service_handbook.pdf` |
-| SF7 | the report chance per usable scene | 0.85; 1 | 0.85 | `radar_service_handbook.pdf` |
-| SF8 | the aircraft's sighting rate | 0.90; 1 | 0.90 | `aircraft_operations_manual.pdf` |
-| SF9 | the lifetime law | lognormal, Weibull, log-logistic, gamma, two-exponential mixture, generalised gamma; the log to 48, 36 or 24 hours | lognormal on 48 hours | same call (V1, 18 laws; the bands hold them) |
-| SF10 | the chance rate's shifted dates | all twenty runs; any half | all twenty | same call (V2) |
-| SF11 | the 2027 transit model | harmonic or dummy season, post-scheme months, last twelve months | harmonic season, trend and the scheme's step | same call (V3) |
-| SF12 | the record window | 2021 to 2026; since the scheme | 2021 to 2026 for discharges per transit | same call (the rate per transit does not move at the scheme) |
-| SF13 | the matching run's reach | a 12-hour or 24-hour window; the back-track along the drift with no limit | no limit, the passage time as recorded; the chance ships' offsets measured from the shifted-date runs (mean 6.09 h) | `aircraft_operations_manual.pdf` (the back-track has no time limit) and the data (153 of 657 own-ship passages fall more than 12 hours before their alert, up to 119 hours) |
-| SF14 | when discharges happen | at any hour, in proportion to traffic; by day; at the month's mean | any hour, evenly within each month in proportion to its recorded transits (calendar or equal months move a catch by 0.00004) | `aircraft_operations_manual.pdf` ("discharges are made at any hour of the day or night") and `ais_monthly_transits.csv`; the transit weighting moves a catch by 0.002 to 0.004, inside F2's band |
-| SF15 | the catch's integration over births | exact breakpoints; random birth times; a birth grid | any honest quadrature: exact, 10,000 random births or more (0.202 to 0.208), a grid of 3 hours or finer (0.184 to 0.208), all inside 0.178 to 0.227 | same call (F2's band holds them); a fixed-hour grid of 6 hours or coarser locks onto the fixed passes' 12-hour rhythm (Glasson Outer 0.13 to 0.16) and is a numerical error against the manual's "any hour", not a reading |
-| SF16 | the basis of a year's expectation | one rate per ship transit over 2021 to 2026; a trend in the rate; a recent window | one rate per transit for the six years, times the year's expected transits | `patrol_policy_2027.docx` 3.5 (the world's rate per transit is stationary; the apparent decline on alerts is look-alikes, which follow scenes, not transits) |
-| SF17 | which estimate where several are valid | the matching run on every alert netted for chance; the verification flights corrected for survival; a cut log | the estimate the whole record supports most tightly | `patrol_policy_2027.docx` 3.6 |
-| SF18 | the naming rate of genuine slicks | one for the record; one per sector | one for the record (0.566) | data: per sector it breaks a share (Fenwick Shoal 1.26) and one rate is not rejected (p 0.19); and 3.6 |
-| SF19 | the estimate of each sector's genuine share under 3.6 | the matching run netted for chance; the matching runs and flights fitted together; the flights alone | the matching run (F3 and F4 bands hold the joint fit) | same call: the joint fit gives Brannock Deep 0.677 to 0.680 and Avon Lane 0.427 to 0.429 across the 18 laws, the golden's tiers; F4's band widened to 0.619 to 0.701 and F3's to 0.413 to 0.442 (the joint range with the 3% floor); the flights alone spread twice the matching run (seed 1, 200 draws) |
+| SF1 | a genuine discharge | any slick; a ship's oily discharge; one whose slick stays an hour or more | a ship's oily discharge whose slick stays on the water an hour or more | the prompt and `patrol_policy_2027.docx` |
+| SF2 | the year | calendar 2027; the next twelve months | calendar 2027 | the prompt and the policy |
+| SF3 | the tier at a line | 75 or 150 in the lower or upper tier | under 75 radar only, 75 to 150 weekly, above 150 daily | the prompt |
+| SF4 | transits | ships through a sector either direction; port calls | ships through the sector either direction as the AIS lane counts give them, the moved northbound traffic in Dunmore Lane | `patrol_policy_2027.docx` and `ais_monthly_transits.csv` |
+| SF5 | the basis of a year's expectation | one rate per transit over 2021 to 2026; a recent rate; a trend in the rate | one rate per transit over the six years times the year's transits | `patrol_policy_2027.docx` 3.5 |
+| SF6 | the window of steps 1 and 2 | 2021 to 2026; since the scheme | 2021 to 2026 | the prompt |
+| SF7 | the radar's usable wind and report chance | 2.5 to 11 m/s and 0.85; any wind and 1 | 2.5 to 11 m/s, 0.85 | `radar_service_handbook.pdf` |
+| SF8 | the aircraft's sighting rate; a verification flight's find chance | 0.90; 1; the find chance fitted | 0.90 for the tracking log; the find chance fitted in step 2's likelihood (0.900) | `aircraft_operations_manual.pdf`; same call (V2 at 0.90); 1 refused by the likelihood |
+| SF9 | the lifetime law | log-logistic, lognormal (admitted); Weibull, gamma, exponential (AIC 20 to 22 over the best) | the best by AIC | same call (V1; the refused forms by their printed AIC); a flown slick's survival over the delay from its age at the report or on the equilibrium residual life: same call, inside F3's and F4's bands (0.5050 and 0.4107 fitted, 0.4939 and 0.4027 at 0.90) |
+| SF10 | the clock's bins | 1, 2 or 3 hours | 15-minute points pooled to 1 hour | same call (V1) |
+| SF11 | the shifted-date runs used; the age law's bins | all twenty or any half; 1, 2 or 3-hour bins | all twenty; 1-hour bins | same call (V1, V2) |
+| SF12 | the tasking rates | per sector; pooled; conditioned out | conditioned out (the likelihood conditions on the named status) | the pin (SF15); the tasking-weighted routes keep the tiers (0.5466 and 0.5477 on F3) |
+| SF13 | the naming rate | one for the record; one per sector | one for the record, fitted in the likelihood (0.498) | `radar_service_handbook.pdf`'s single matching service and the data: Dunmore Lane's 5 and Fenwick Shoal's 8 confirmed slicks cannot carry a rate; same call |
+| SF14 | the 2027 transit model | harmonic or dummy season; logistic, Gompertz or complementary log-log split | harmonic season and trend, logistic split | same call (V3) |
+| SF15 | which estimate where several are valid | any of the battery's rebuilds; the naming rates alone; the flights alone; a shortcut | the one that uses every part of the record that bears on the figure: the likelihood over names, shifted-date runs and flights | the prompt; the old "most tightly" left the measure open (bootstrap sd puts every genuine slick named tightest on F3, 0.0349, and the raw flights on F4, 0.0496; sd over the value puts the golden tightest on both, 0.123 and 0.256) |
+| SF16 | duplicate deliveries and local-time scenes | kept; removed and converted | removed and converted to UTC | same call (hygiene, every run) |
+| SF17 | the discharges counted | those whose ship is named; every genuine discharge | every genuine discharge, its ship named or not | `patrol_policy_2027.docx`, the definitions (a ship's oily discharge whether or not the ship is identified) |
+| SF18 | a flight's outcome | OIL, NIL and nothing found in three spellings | OIL confirmed, the rest not | same call (hygiene, every run) |
+| SF19 | an alert's named status | the actual date's run; any shifted run; a later re-run | the actual date's run (shift 0) | `ais_matching_runs.csv`'s shift column; same call |
 
 ## Pinning list
 
 | Constant | Golden value | Home |
 |---|---|---|
-| the tier lines | 75 and 150 | `patrol_policy_2027.docx`, the tier table, and the prompt |
-| the counted discharge | a slick visible 1 hour or more | `patrol_policy_2027.docx`, the definitions |
-| the radar's usable wind | 2.5 to 11 m/s | `radar_service_handbook.pdf`, the detection section, and `radar_scenes_2021_2026.csv`'s usable flag |
+| the tier lines | 75 and 150 | the prompt and `patrol_policy_2027.docx`, the tier table |
+| the counted discharge | a slick on the water an hour or more | the prompt and `patrol_policy_2027.docx`, the definitions |
+| the basis of a year's expectation | one rate per transit over 2021 to 2026 times the year's transits | `patrol_policy_2027.docx` 3.5 |
+| the radar's usable wind | 2.5 to 11 m/s | `radar_service_handbook.pdf` and `radar_scenes_2021_2026.csv`'s usable flag |
 | the radar's report chance | 0.85 | `radar_service_handbook.pdf`, the detection section |
 | the aircraft's sighting rate | 0.90 | `aircraft_operations_manual.pdf`, observer procedures |
-| the chance-ship passage offset | 6.09 h on average | measured: `ais_matching_runs.csv`'s shifted-date rows (search time less passage time); no window is filed |
-| when discharges happen | at any hour, evenly within each month in proportion to its transits | `aircraft_operations_manual.pdf`, background ("discharges are made at any hour of the day or night") and `ais_monthly_transits.csv` |
 | the scheme date | 1 July 2025 | `notice_to_mariners_2025_14.pdf` |
-| the lifetime law | lognormal (1.574, 1.215) | the residual-life family (six forms, three windows), spread 0.219 to 0.279 lasting 12 hours or more |
-| the basis of a year's expectation | one rate per ship transit over 2021 to 2026, times the year's expected transits | `patrol_policy_2027.docx` 3.5 |
-| how an estimate is chosen | the one the whole record supports most tightly | `patrol_policy_2027.docx` 3.6 |
-| the chance rates and matched share | per sector; 0.566 | the shifted-date half-run family, spread 0.629 to 0.648 on Brannock Deep |
+| the lifetime law | log-logistic (6.636, 3.074) | the tracking log's admitted forms by AIC within 7, spread 0.1248 to 0.1281 on F1 |
+| the discharge clock | 0.55 of discharges at 18 to 21 h | estimated: the netted named passage hours weighted by the inverse catch, spread over V1 inside F1's and F2's bands |
+| the naming rate of a genuine slick | 0.498 | estimated in the likelihood, spread 0.497 to 0.503 over V2 inside F3's and F4's bands |
+| a verification flight's find chance | 0.900 | estimated in the likelihood, spread 0.888 to 0.911 over V2 (the manual's 0.90 among them) inside F3's and F4's bands |
+| the age law at the first report | mean 7.02 h, 46 per cent over 8 h | estimated: the named alerts' report time less passage time, the shifted-date runs' offsets netted, spread over V2's bins and halves inside F3's and F4's bands |
+| the 2027 split of the northbound flow | logistic path on the record since July 2025 | estimated: V3 spread 18,920 to 19,620 on F6 |
 
-Variant battery: 33 variants of every modelled transport (18 residual-life laws: six forms on the log to 48, 36 and 24
-hours; six shifted-date half runs; four transit models; six crossed rebuilds), all filing one answer
-
-## Leak review
-
-Rulings on `leak_check_report.md`'s REVIEW lines (2026-12-11):
-- `aircraft_operations_manual.pdf` and `notice_to_mariners_2025_14.pdf` share 3 of 25 stump terms (report, record,
-  approach; report, traffic, approach): ordinary words of the genre, and "approach" is the sea area's own name (the
-  Calder Approaches). Neither names a move: the manual says how observers sight and how the desk back-tracks, never how
-  the tracking log samples slicks, never an age, a lifetime or a residual; the notice gives the scheme and its date and
-  no traffic figure. The swept term list is stale (district, carran from architectures 2 and 3); the build reruns
-  `leak.py` once the documents are rewritten. Cleared.
-- `patrol_flights.csv` and `slick_tracking_log.csv` name the sectors beside times: process records, one row per flight
-  or per find, ranking nothing on the 2027 question. The flights' weekly rate follows the old tasking by traffic (Avon
-  Lane and Carrick Inshore 3.5, Dunmore Lane and Ellery Bank 3.0, the rest 2.5), which orders the sectors neither as the
-  golden nor as any shortcut. The finds per patrol are evidence a solver may use: carried through the residual-life law
-  (f_eq(1), the density of remaining life at one hour) they give each sector's counted discharges directly, a valid
-  route that needs S1 and files the golden's call (Glasson Outer 91.4, Avon Lane 119.4, Brannock Deep 122.2, Carrick
-  Inshore 46.6, Dunmore Lane 204.5, Ellery Bank 442.9, Fenwick Shoal 23.6), while the re-sightings read as lifetimes
-  put it at S1's lost call (Glasson Outer 37.7, Avon Lane 49.3, Brannock Deep 50.4, Dunmore Lane 84.4). No column
-  scores a sector's discharges. Cleared, and the route is filed under Alternative paths.
+Variant battery: 12 variants of every modelled transport (the admitted lifetime forms on 1, 2 and 3-hour clock bins,
+  the clock on half the shifted-date runs, tasking rates pooled, the naming rate on four halves of the runs, the split
+  on three curve forms and two season forms), crossed to twelve rebuilds, all filing one answer. V2 is the step 2 likelihood's nine rebuilds (two admitted laws,
+  the find chance fitted or 0.90, the age law's bins and the four halves of the shifted-date runs).
 
 ## Tried and rejected
-
 
 - A call that names the k worst workshops: died because a top-k has no line to hold a margin against and the direct route got the order right.
 - An aviation rotables setting (line-replaceable units across airframes): died on realism of the refit rule and on a published reliability method that covers it.
@@ -602,3 +679,31 @@ Rulings on `leak_check_report.md`'s REVIEW lines (2026-12-11):
   the cut cannot see) and is held at a 1,000-hour tail; a 3,000-hour tail made the fit's coordinate search unstable.
 - Route 6's growth at the world's own yearly 2.5 per cent (2026-12-11): a constant only core.py knew; the fitted trend.
 - The matching run named as the tightest estimate under 3.6 (2026-12-11): the joint fit of runs and flights is tighter; it is now a valid route inside F3's and F4's bands, same tiers.
+- Architecture 4 as built (2026-12-11): Response 1 made step 1 by reflex (the residual-life inversion and the scene replay, R140) and step 3, and missed only step 2 (the naming rate from the fishing register, L128); one hard step lost is level 3 in practice. Redesigned for three hard steps.
+- Architecture 4 (2026-12-11), spent after run 1: the run made the residual-life inversion with the scene replay (now
+  R140) and the traffic step, missed only the naming rate (taken from the fishing register decoy, L128); the call fell
+  on one hard step. Redrawn as architecture 5 with three new hard steps and no decoy.
+- A joint clock and lifetime fit on daytime patrols (2026-12-11): the equilibrium law fitted to day-only finds put the
+  median at 8.5 to 12 h against 4 h and the catch at 0.27 to 0.30 against 0.16 to 0.18, a lifetime-inversion twist the
+  brief refused; patrols fly at random hours instead.
+- The tracking log checked at the radar scenes (2026-12-11): the scene gaps depend on the find's hour while the young
+  slicks are found in the evening, so the pooled equilibrium likelihood was misspecified (the world's lognormal refused
+  at AIC 7.6 with three times the finds); the log keeps only the aircraft's own looks, at gaps that do not depend on
+  the hour.
+- A lifetime log-spread of 1.3 and 0.85 under the hour-weighted clock (2026-12-11): the admitted forms moved the catch
+  by 7 to 13 per cent (the night catch reads the lifetime's tail), more than a third of S1's worth; a log-spread of 0.7
+  at a 6-hour median with twice the sorties lets AIC refuse Weibull, gamma and exponential (20 to 22) and the two
+  admitted forms agree within 3 per cent.
+- Oil-on-water hours as the estimand (2026-12-11): stable across forms under a uniform clock but not under the
+  hour-weighted one (5 to 9 per cent), and an odd quantity to ask for; kept the policy's counted discharges.
+- The split's straight-line trend as S3's over side (2026-12-11): capped at one it barely moved Dunmore Lane; the over
+  side is the new lane's own growth carried forward.
+- Carrick Inshore as S3's open member (2026-12-11): the direct route (the hurried transits over-counting Carrick
+  against the hurried catch and the flights' share under-counting it) filed its tier right; S3 opens Dunmore Lane.
+- A drift-transfer step between sectors (2026-12-11): slicks drift too little in their life to cross sectors.
+- A receiver change in the AIS counts as a measurement-basis break (2026-12-11): a one-fact catch once the flag is read.
+- An analog-event ramp for the scheme (2026-12-11): the ramp on each sector's total is the runs' reflex (R134) and
+  overshoots; the split on the conserved flow is the method.
+- Step 2's golden as the tasking-weighted naming rate alone (architecture 5 as drawn): a sound estimator the prompt's "most tightly" could not hold, as the one likelihood is tighter by sd and by sd over the value (F3 0.062 against 0.079) and lands 8 and 16 per cent away (0.5051 and 0.4106 against 0.5466 and 0.4752); replaced by the likelihood, the pin reworded to the record's every part.
+- Data volume where step 2 is thin as the fix: the names and the flights measure a sector's share independently (Dunmore Lane's sd over the value 0.26 and 0.34), so no realistic volume brings the naming-only and flight-only routes inside 3 per cent of each other; killed on paper.
+- The equilibrium residual life as a step 2 shortcut: the age-given survival over a 1 to 4 hour delay is within 2 to 3 per cent of it in this world and the fitted find chance absorbs the rest; it lands inside the bands and is a same-call variant (SF20).
