@@ -466,7 +466,7 @@
    }
   }
  ],
- "prompt_rewritten": false,
+ "prompt_rewritten": true,
  "precut": {
   "exit": 0,
   "date": "2026-12-11",
@@ -488,9 +488,9 @@
  "stump": "Three all-hard independent structural-bias steps on Helvetia Glasfaser AG (Switzerland, CHF, seed 61201): S1 reactive NOC protection-wavelength dispatch simultaneity bias Cov(X,U)!=0 vs daily depot transponder availability IV (GEN-01, ZUR-05; passive 2026 CV lure GAM RMSE 0.661, R^2 0.660 vs 2SLS 0.875); S2 Koyck-lag / state-space thermal-fatigue stock MA(1) observation-noise attenuation defeating ARX(1..6) and FDL(0..10) 0/3 (LAU-02, BAS-04); S3 finite-sample binomial OTDR check errors-in-variables attenuation defeating check-weighted/Huber/Ridge WLS and global EIV 0/3 (BRN-03, LUG-06); CORE PASS level 5, 0/1,728 Cartesian flips, nearest margin/spread 3.44x (BRN-03), reflex/rigorous/all 4 run routes/Comb B/Comb C 10/100.",
  "chain": "S1 2027 weekly SLA outage min/100 km (GEN-01 111.81, ZUR-05 172.30, STG-07 102.00; all 7 rings); S2 2027 steady-state weekly DWDM FEC events/100 km (LAU-02 566.00, BAS-04 239.99, STG-07 319.49; all 7 rings); S3 2027 annual access-node splice repair cost CHF k/node/yr (BRN-03 13.71, LUG-06 9.02, STG-07 7.12; all 7 rings); Combine (ungraded): 0.65*S1 + 0.26*S2 + 10.0*S3 vs CHF 240.0k -> Mandatory {LAU-02, BRN-03, ZUR-05}, Routine {GEN-01, BAS-04, LUG-06, STG-07}",
  "leak_verdict": "PASS (leak.py 0 LEAK, 3 REVIEW items ruled harmless by Pass-2 isolated leak-reader; 0 method leaks, 0 rankings, 0 helper-only files, 0 answer leaks, coherent Swiss dates and domain details)",
- "gates": "PASS task6: 15 gates in 145s wall, 0 FAIL, 2 WARN (precut PASS, effort PASS, tells PASS, voice PASS, leak WARN 0 LEAK ruled harmless, figures PASS, stump PASS, steps PASS, containers PASS 0 FAIL 0 WARN, heart WARN 0 BLOCK, surface PASS, checks PASS 161 assertions, verify PASS standalone LIML+FDL80+EB-Beta+LibreOffice Calc 0 errors, rebuild PASS byte-identical, cut PASS)",
+ "gates": "PASS task6: 15 gates, 0 FAIL, 2 WARN (precut PASS, effort PASS, tells PASS, voice 29/29 PASS after naturalness rewrite, leak WARN 0 LEAK ruled harmless, figures PASS, stump PASS, steps PASS, containers PASS 0 FAIL 0 WARN, heart WARN 0 BLOCK with repeat.question_form cleared, surface PASS, checks PASS 161 assertions, verify PASS standalone LIML+FDL80+EB-Beta+LibreOffice Calc 0 errors, rebuild PASS byte-identical, cut PASS)",
  "md5s": {
-  "prompt.txt": "80d7d19ccd3ed2ee983440b1cc5f3e39",
+  "prompt.txt": "5f271565173f254c7d000ab8e6344fca",
   "target.zip": "c272061068d90e1a8c1c4976764df62c",
   "golden.zip": "ebf0fd54dfc2c27d591ce59b20de7bcd",
   "submission.md": "459eb68d45552968ef123782fc701ca6",
