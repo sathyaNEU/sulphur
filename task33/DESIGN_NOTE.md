@@ -268,7 +268,9 @@ alert level 2.92 m in the world) for the pairs room. The build changes:
      every coastal figure in submission.md and the goldens regenerate; checks.py asserts the two printed world
      fixes (fitted spring-neap ratio within 0.0015 of 0.30 at every gauge) and that office and latest-year routes land
      outside F1's and F2's bands (3.34 and 3.71 against 4.98; 3.19 and 3.96 against 5.13).
-Ruling of 2026-12-11 (finding 2, the wear's realism): not settled in this pass; see the hand-back. core.py keeps the
+Ruling of 2026-12-11 (finding 2, the wear's realism): the author ruled step 3 rebuilt; the rebuild did not clear (see
+Tried and rejected, 2026-12-11, and the hand-back), so nothing in pack, reader, results, docs, checks or verify changes
+yet. core.py keeps the
 present wear (field checks to 41 mm per 100 tips at 150 mm/h at Carran and Elmsford). Believable losses (a new
 bucket 3 per cent at 100 mm/h, the worst gauge about 20 per cent at 150 mm/h, 24 mm per 100 tips) take S3's worth on
 Carran from 2.25 to 0.51 alerts on the present storms and to 0.8 to 1.4 on convective bursts, while the rain step's
@@ -511,3 +513,35 @@ three physical estimators summed, no balance).
   rigorous and direct routes at Carran (8.33, 8.05) and Elmsford (8.13, 8.13) failed; with twice the storms 1.2 to 1.4,
   and more uniform storms broke the exponential tail (golden 8.08 against the record's 4.40). Profile each (S1 on
   Carran, S2 and S3 on Elmsford) left S3 2.8 times Elmsford's spread and its over side filing the golden's call.
+- Step 3 re-drawn on fixed clock-hour totals carried to the policy's sliding 60 minutes (2026-12-11, the author's
+  rebuild of step 3): prototyped with frontal rain and embedded coastal bursts, hourly totals at the towns and minute
+  data at Glenarrow. The towns' heavy-storm ratio of the 60-minute to the clock-hour maximum came out 1.10 to 1.14,
+  the textbook constant is 1.13 and Glenarrow's calibrated ratio 1.07 to 1.11, so the textbook landed Carran within
+  1 per cent (5.53 against 5.50) and the calibrated ratio within 6 per cent (5.22). A gap needs 25 to 50 mm/h bursts
+  carrying the alert storms, with thresholds near 15 mm at five storms a year, beyond the west of Scotland's climate.
+  Any minute-resolution record (the towns' own tips summed to clock hours, or a second site) is the overlap a run
+  calibrates on sight.
+- Wind-driven undercatch at exposed town gauges (2026-12-11, screened on paper): the only believable mechanism of
+  the needed size (10 to 20 per cent of frontal rain in gales). Its correction is a catch ratio on wind, fitted on
+  sight from any pit-gauge pairs (the obvious covariate) or executed from a published transfer function, so it is a
+  reflex either way.
+- Informative gauge outages (2026-12-11, screened on paper): rain lost while a gauge is down in the storms that
+  matter. This is R124's class (interval-censored outages with a report chance), modelled on sight once the outage
+  log ships.
+- What the frozen steps leave to step 3 (2026-12-11, arithmetic): under profile pairs only Brackley Quay carries both
+  S1 and S2, so a second open member must be Carran (S1 with S3) or Elmsford (S2 with S3).
+  - Carran's frozen coastal count (5.55, S1 lost 3.19) needs a surface-water count of 4.81 plus twice the family's
+    spread there (0.33), at least 5.46 a year, and S3's shortcut under 4.81.
+  - The binding term is the rigorous route. Carran is then open, so the rigorous route must land it under the line.
+    The frozen rigorous tide count is 3.96, so the rigorous surface-water count must be under 4.04: at least 26 per
+    cent below the golden, whatever the threshold.
+  - A 60-minute threshold that five or six storms a year reach in the west of Scotland gives a count elasticity to
+    depth of about 2.5 to 3. So the field's best standard correction must be about 10 per cent low in depth at alert
+    intensities. No believable gauge error survives a standard correction by that much: clock-hour transfer 2 to
+    6 per cent, wind undercatch a few per cent after a catch curve, bucket losses under 2 per cent at 10 mm/h.
+  - Elmsford alone does not answer the S1 and S3 pair (no coastal count). Dunlin Bay's tide shortcut barely moves it
+    (5.48 to 5.42), so no over side serves either.
+  - Profile each fails S2's over side (Brackley Quay and Elmsford are both on the list) and leaves 0.06 of room on
+    Brackley Quay.
+  - Level 4 (step 3 light) opens Brackley Quay alone.
+
