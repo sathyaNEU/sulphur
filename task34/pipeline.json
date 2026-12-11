@@ -151,7 +151,7 @@
       "event": "READY (architecture 3): leak reader clean; determinism judge pass 1 DETERMINISTIC, FIX_NOW applied in the blocks (two admitted rivals banded, three wordings, two pinned readings carried); call Agriculture 0.602 over Vehicle and equipment 0.515"
     }
   ],
-  "resume": "/build task34 from 2: re-root (architecture 4) on the author's word; keep step 1's transport test, replace steps 2 and 3 with moves beyond R140 and R141",
+  "resume": "/build task34 from 2: re-root (architecture 4) on the author's word; keep step 1's transport test, replace steps 2 and 3 with moves beyond R144 and R145",
   "precut": {
     "exit": 0,
     "date": "2026-12-11",
@@ -240,7 +240,7 @@
         },
         {
           "date": "2026-12-11",
-          "event": "triage REDESIGN (one hard step missed, counterfactual 60; S2 and S3 made unprompted, reflexes R140 and R141); holistic audit failed as too easy (Run 1 0.58, score 2); stump answer written for step 1, stump gate PASS"
+          "event": "triage REDESIGN (one hard step missed, counterfactual 60; S2 and S3 made unprompted, reflexes R144 and R145); holistic audit failed as too easy (Run 1 0.58, score 2); stump answer written for step 1, stump gate PASS"
         }
       ],
       "triage": "runs/triage.md",
