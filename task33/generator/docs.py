@@ -40,23 +40,29 @@ LITERAL = {
     "window": "A scene is usable for oil when the wind speed at the scene is between 2.5 and 11 m/s.",
     "pdet": "A slick on the surface within a usable scene at the time of acquisition is reported in 85 per cent of "
             "cases.",
-    "sight": "In daylight an observer on patrol sights 9 in 10 of the slicks on the surface in the sector.",
-    "return": "On the return leg the aircraft passes each find again and the observer records whether the slick is "
-              "still visible.",
-    "track": "For 48 hours after a find the duty analyst checks every usable radar scene that covers the find's "
-             "drifted position and records whether the slick is reported again.",
+    "passes": "The morning platform passes over the Calder area at about 06:05 UTC and the evening platform at about "
+              "17:55 UTC, each on the days its orbit covers the area.",
+    "sight": "An observer on patrol sights 9 in 10 of the slicks on the surface along the aircraft's track, by day "
+             "or by night, with the side-looking radar and the infrared and ultraviolet scanners.",
+    "track": "Each find is looked at again while the aircraft is on station and on every later sortie over the "
+             "sector for 48 hours after the find, and each look is recorded with whether the slick was seen again.",
+    "backtrack": "The tool back-tracks the feature along its surface drift from the scene to the first ship track it "
+                 "meets, with no time limit, and names that vessel, with its passage time as the track gives it.",
     "tiers": "Under 75 expected genuine discharges: radar only, with aircraft on alert. 75 to 150: a weekly patrol. "
              "Over 150: a daily patrol.",
-    "count": "A discharge is counted when its slick stays visible on the sea surface for an hour or more.",
-    "genuine": "A genuine discharge is oil discharged from a ship, whether or not a flight confirmed it.",
+    "count": "A genuine discharge is a ship's oily discharge whose slick stays on the water for an hour or more.",
+    "genuine": "A genuine discharge counts whether or not the ship is identified and whether or not a flight "
+               "confirmed it.",
     "year": "The tiers in this policy apply to the calendar year 2027.",
     "basis": "A sector's expected genuine discharges for a tasking year are its genuine discharges per ship transit "
              "over the whole 2021 to 2026 record, taken as one rate for the six years, times the ship transits "
              "expected in that sector in that year.",
+    "transits": "A transit is a ship's passage through the sector in either direction, as the AIS monitoring service "
+                "counts it.",
     "tight": "Where the record supports more than one estimate of a figure, the contractor reports the one the whole "
              "record supports most tightly.",
-    "scheme": "From 0001 UTC on 1 July 2025 northbound through traffic shall not use the Carrick inshore route and "
-              "shall use the northbound inshore lane of the Dunmore Lane scheme.",
+    "scheme": "From 0001 UTC on 1 July 2025 northbound through traffic off Carrick is recommended to leave the Carrick "
+              "inshore route and to use the northbound inshore lane of the Dunmore Lane scheme.",
 }
 
 
@@ -91,8 +97,8 @@ def handbook(out):
               ["4.2", "March 2024", "Ground segment replaced; platforms renamed (section 1.2); re-processing "
                                     "of the archive (section 3.4)"]]
     sats = [["Satellite", "Name until 29 February 2024", "Name from 1 March 2024", "Pass over the Calder area (UTC)"],
-            ["Morning platform", "NS-RA1", "NSR-1A", "about 05:50, on the days the orbit covers the area"],
-            ["Evening platform", "NS-RA2", "NSR-1B", "about 17:40, on the days the orbit covers the area"],
+            ["Morning platform", "NS-RA1", "NSR-1A", "about 06:05, on the days the orbit covers the area"],
+            ["Evening platform", "NS-RA2", "NSR-1B", "about 17:55, on the days the orbit covers the area"],
             ["Partner scenes", "TERRAVUE-3, TERRAVUE-4", "unchanged", "tasked at other times, as available"]]
     desk = [["Need", "Where", "Hours"],
             ["Alert not received, portal fault", "Service desk, +44 1224 860 310, option 1", "24 hours"],
@@ -120,7 +126,7 @@ def handbook(out):
           "alert within three hours of acquisition."),
         p("1.2 Scenes come from the service's two platforms on fixed passes and from partner scenes tasked at other "
           "times. The platforms were renamed on 1 March 2024 when the service's ground segment was replaced; the "
-          "satellites and their orbits are unchanged."),
+          "satellites and their orbits are unchanged. " + LITERAL["passes"]),
         _grid(sats, [34, 40, 36, 62], cell, hdr),
         Spacer(1, 6),
         p("1.3 Every scene acquired over an AOI is listed in the scene catalogue with its wind speed, from the "
@@ -196,8 +202,8 @@ def manual(out):
     revs = [["Revision", "Date", "Change"],
             ["8", "December 2020", "First issue under contract %s; pollution surveillance moved to %s" % (
                 WD.CONTRACT, WD.ORG)],
-            ["9", "February 2023", "C2 appearance code table; C5 matching desk and the shifted-date runs set out; "
-                                   "C7 weather minima revised"]]
+            ["9", "February 2023", "C2 appearance code table; C3 tracking practice; C5 matching desk and the "
+                                   "shifted-date runs set out; C7 weather minima revised"]]
     codes = [["Code", "Appearance", "Thickness (micrometres)"],
              ["1", "Sheen (silvery or grey)", "0.04 to 0.30"],
              ["2", "Rainbow", "0.30 to 5.0"],
@@ -221,21 +227,18 @@ def manual(out):
         Paragraph("C0. Scope and background", h2),
         p("C0.1 %s flies the oil-pollution surveillance of the Calder Approaches for the %s under contract %s. The "
           "company holds the satellite radar subscription for the seven surveillance sectors, runs the ship-matching "
-          "desk and operates two patrol aircraft from %s." % (WD.ORG, WD.AGENCY, WD.CONTRACT, WD.BASE)),
-        p("C0.2 The contract pairs two sensors. The satellite radar sees through cloud and darkness, and its fixed "
-          "passes come early in the morning and early in the evening. The aircraft fly in daylight, when the "
-          "observers can see a slick, photograph it, grade its appearance and look for a vessel close to it, and when "
-          "a low approach to a ship is safe. That is why patrols fly by day and the radar watches by night. Ships do "
-          "not keep to either pattern: discharges are made at any hour of the day or night."),
+          "desk and operates three patrol aircraft from %s." % (WD.ORG, WD.AGENCY, WD.CONTRACT, WD.BASE)),
+        p("C0.2 The contract pairs two sensors. The satellite radar sees through cloud and darkness on its "
+          "passes; the aircraft carry side-looking radar, infrared and ultraviolet scanners and cameras, and fly by "
+          "day and by night."),
         p("C0.3 Part A of this manual covers general flight operations and Part B the aircraft; where Part C is "
           "silent, Parts A and B apply."),
         Paragraph("C1. Patrols", h2),
-        p("C1.1 The company flies daylight patrols over its seven sectors from %s with the aircraft Calder 1 and "
-          "Calder 2. A further aircraft is chartered from another operator when both are committed or one is "
-          "unserviceable. Patrols are flown between 08:00 and 16:00 UTC at 1,500 to 3,000 ft." % WD.BASE),
-        p("C1.2 Each patrol is entered in the patrol flight log with the sector, take-off, the time on task over "
-          "the sector and landing. One sortie flies one sector."),
-        p("C1.3 The number of patrols a sector receives is set each year by the contract's tasking rules."),
+        p("C1.1 The company flies patrol sorties over its seven sectors from %s with the aircraft Calder 1, "
+          "Calder 2 and Calder 3, by day and by night, at 1,500 to 3,000 ft." % WD.BASE),
+        p("C1.2 Each sortie is entered in the sortie log with the aircraft, the sector and the time over the sector. "
+          "One sortie flies one sector."),
+        p("C1.3 The number of sorties a sector receives is set each year by the contract's tasking rules."),
         p("C1.4 The crew is a pilot, a second pilot and one observer. The observer's station has the sensor "
           "console and the photographic kit; the second pilot keeps the navigation log."),
         Paragraph("C2. Observer procedures", h2),
@@ -247,33 +250,29 @@ def manual(out):
           "nautical miles."),
         _grid(codes, [18, 80, 50], cell, hdr),
         Spacer(1, 6),
-        p("C2.3 " + LITERAL["return"] + " The return leg passes between one and three and a half hours after the "
-          "find, depending on the sector's shape and the patrol's track."),
-        p("C2.4 Photographs are taken of every find from at least two directions, with the aircraft's position "
+        p("C2.3 Photographs are taken of every find from at least two directions, with the aircraft's position "
           "shown, and are kept with the sortie report. A vessel near a find is photographed so that its name and "
           "port of registry can be read."),
         Paragraph("C3. Tracking a find", h2),
-        p("C3.1 " + LITERAL["track"] + " Each check is a row of the slick tracking log under the find's reference, "
-          "with the scene id, the time of the scene and the hours since the find."),
-        p("C3.2 Scenes that are not usable for oil are not checked. The return leg is entered as a check in the "
-          "same way."),
+        p("C3.1 " + LITERAL["track"] + " Each look is a row of the slick tracking log under the find's reference, "
+          "with the sortie that made it, its time and the hours since the find."),
+        p("C3.2 A look on station is made on the aircraft's own passes over the find before it leaves the sector; a "
+          "look on a later sortie is made by the crew of that sortie from the find's drifted position."),
         p("C3.3 The tracking log is closed 48 hours after the find."),
         Paragraph("C4. Verification flights", h2),
-        p("C4.1 When an aircraft and crew are available the duty officer tasks a flight to a radar alert. The "
-          "flight reaches the alert's drifted position some hours after the scene. The crew records OIL when oil is "
-          "found on the surface and NIL when nothing is found. A sample is taken where the sea state allows."),
-        p("C4.2 Verification flights are logged in the verification flights record with the alert id, the time on "
-          "scene and the hours after the scene."),
+        p("C4.1 A verification flight is a sortie tasked by the duty officer to a radar alert. The flight reaches "
+          "the alert's drifted position some hours after the scene. The crew records OIL when oil is found on the "
+          "surface and NIL when nothing is found. A sample is taken where the sea state allows."),
+        p("C4.2 The verification sheet records the tasking reference, the alert id, the aircraft, the time on scene "
+          "and the hours after the scene, and the outcome; the verification flights record holds one row per sheet."),
         Paragraph("C5. The ship-matching desk", h2),
-        p("C5.1 For each radar alert the duty analyst runs the AIS matching tool. The tool back-tracks the feature "
-          "along its surface drift from the scene to the first ship track it meets, with no time limit, and names "
-          "that vessel, with its passage time recorded as the track gives it. Where the back-track meets no track, "
-          "the tool names none."),
+        p("C5.1 For each radar alert the duty analyst runs the AIS matching tool. " + LITERAL["backtrack"] + " "
+          "Where the back-track meets no track, the tool names none."),
         p("C5.2 Each run is repeated with the search date moved by 1 to 10 days either way (twenty further runs), "
           "as required by the Agency's 2019 audit of the matching tool. All runs are kept in the matching runs "
           "record, with the vessel's MMSI and the time it passed."),
         p("C5.3 A vessel named by the tool is entered in the pollution register for follow-up by the Agency's "
-          "enforcement team. The tool does not see vessels that were not transmitting on AIS."),
+          "enforcement team."),
         Paragraph("C6. Safety", h2),
         p("C6.1 Patrols are not flown below a cloud base of 1,000 ft or in visibility under 5 km. A descent to "
           "photograph a vessel is made no lower than 500 ft and never across the vessel's bow."),
@@ -287,7 +286,7 @@ def manual(out):
         p("C7.1 The Contract Manager is the company's point of contact with the Agency for the tasking rules and "
           "any change to them. Operational questions during a sortie go to the coastguard operations room."),
         Paragraph("C8. Records", h2),
-        p("C8.1 The patrol flight log, the slick tracking log, the verification flights record and the matching "
+        p("C8.1 The sortie log, the slick tracking log, the verification flights record and the matching "
           "runs record are kept by the company's surveillance analyst (%s) and exported for the annual review with "
           "the Agency." % P["analyst"]),
         p("C8.2 Records are kept for seven years. A record is corrected by a new entry that refers to the old one; "
@@ -352,8 +351,9 @@ def notice(out):
         p("3.2 The Vessel Traffic Service gives traffic information and may give navigational warnings. It does not "
           "direct the navigation of ships."),
         Paragraph("4. AIS lane codes", h2),
-        p("4.1 From 1 July 2025 the AIS monitoring service reports transits under new lane codes. The former Carrick "
-          "northbound lane code is withdrawn; the new northbound inshore lane is reported as DML-NI."),
+        p("4.1 From 1 July 2025 the AIS monitoring service reports transits in the northbound inshore lane under the "
+          "lane code DML-NI. The Carrick lane codes CRK-N (northbound) and CRK-S (southbound) and the Dunmore Lane "
+          "code DML are unchanged."),
         Paragraph("5. Exemptions", h2),
         p("5.1 Fishing vessels engaged in fishing, vessels under 20 m in length, sailing vessels and vessels engaged "
           "in survey or buoy work may use the Carrick inshore route northbound. Vessels restricted in their ability "
@@ -406,8 +406,8 @@ def policy(out):
                                   "return"]])
     doc.add_heading("1. Purpose and status", level=2)
     para("1.1 These rules set how often the contractor's aircraft patrol each of the seven surveillance sectors "
-         "under the contract. Satellite radar covers every sector whatever its tier, and aircraft respond to radar "
-         "alerts in every sector when available.")
+         "under the contract. Satellite radar covers every sector whatever its tier, and verification flights may "
+         "be tasked to radar alerts in every sector.")
     para("1.2 Each sector's tier follows the genuine oil discharges it is expected to see in the year.")
     para("1.3 These rules form part of the contract. Where they differ from the contractor's own operations manual, "
          "these rules apply. They replace the tasking rules for 2026 (issue 6) from 1 January 2027.")
@@ -428,17 +428,17 @@ def policy(out):
     para("3.4 A patrol is a sortie flown over one sector with a crew able to search, photograph and report. A "
          "verification flight is a sortie tasked to a radar alert.")
     para("3.5 " + LITERAL["basis"])
-    para("3.6 " + LITERAL["tight"])
+    para("3.6 " + LITERAL["transits"])
+    para("3.7 " + LITERAL["tight"])
     doc.add_heading("4. Response to radar alerts", level=2)
-    para("4.1 The contractor's duty officer reviews every radar alert as it is delivered and tasks a verification "
-         "flight when an aircraft and crew are available. A verification flight does not "
-         "count as a patrol of the sector.")
+    para("4.1 The contractor's duty officer reviews every radar alert as it is delivered. A verification flight "
+         "does not count as a patrol of the sector.")
     para("4.2 Every alert is run through the ship-matching desk, whether or not a flight is tasked, and any vessel "
          "named is passed to the Agency's enforcement team.")
     doc.add_heading("5. Aircraft and crews", level=2)
-    para("5.1 The contractor provides two patrol aircraft equipped to the contract's sensor specification and "
-         "crews qualified under its operations manual. A chartered aircraft may stand in when both are committed or "
-         "one is unserviceable, provided it carries an observer qualified under the manual.")
+    para("5.1 The contractor provides three patrol aircraft equipped to the contract's sensor specification and "
+         "crews qualified under its operations manual. A chartered aircraft may stand in when one is unserviceable, "
+         "provided it carries an observer qualified under the manual.")
     para("5.2 Planned maintenance is scheduled so that one aircraft is available on every day of the year.")
     doc.add_heading("6. Reporting", level=2)
     para("6.1 Each find on patrol or verification is reported to the Calder Coastguard operations room as a "
@@ -446,7 +446,7 @@ def policy(out):
     para("6.2 The contractor sends the Counter-Pollution Branch a monthly return by the fifth working day of the "
          "following month: sorties flown and lost by sector, finds, alerts received and verified, and vessels "
          "named.")
-    para("6.3 The contractor exports its patrol, tracking, verification and matching records with the radar "
+    para("6.3 The contractor exports its sortie, tracking, verification and matching records with the radar "
          "service's deliveries for the annual review each January.")
     doc.add_heading("7. Changes during the year", level=2)
     para("7.1 A sector may be moved between tiers during the year after a major incident, at the Branch's request "
@@ -473,22 +473,22 @@ def register(out):
     ws = wb.active
     ws.title = "Sectors"
     hdr = ["Sector code", "Sector", "Radar service name", "Radar AOI", "Area (km2)", "Distance from base (nm)",
-           "AIS lanes to 30 Jun 2025", "AIS lanes from 1 Jul 2025"]
+           "AIS lane codes"]
+    lanes = {"AV": "AVL", "BR": "BRD", "CA": "CRK-N, CRK-S", "DU": "DML; DML-NI from 1 Jul 2025", "EL": "ELB",
+             "FE": "FNS", "GL": "GLO"}
     ws.append(["%s: sector register, contract %s" % (WD.ORG, WD.CONTRACT)])
     ws.append(["Kept by %s. Last reviewed December 2026." % P["analyst"]])
     ws.append([])
     ws.append(hdr)
     for k in WD.KEYS:
         code, aoi, name, sname, area, dist = WD.SECTORS[k]
-        old = ", ".join(o for o, _, _ in WD.LANES[k])
-        new = ", ".join(n for _, n, _ in WD.LANES[k] if n) + (", " + WD.TSS_LANE if k == "DU" else "")
-        ws.append([code, name, sname, aoi, area, dist, old, new])
+        ws.append([code, name, sname, aoi, area, dist, lanes[k]])
     ws["A1"].font = Font(bold=True, size=12)
     for c in ws[4]:
         c.font = Font(bold=True)
         c.fill = PatternFill("solid", fgColor="D9E2EC")
         c.alignment = Alignment(wrap_text=True, vertical="top")
-    for col, w in zip("ABCDEFGH", (12, 18, 24, 11, 11, 13, 22, 24)):
+    for col, w in zip("ABCDEFG", (12, 18, 24, 11, 11, 13, 30)):
         ws.column_dimensions[col].width = w
     ws.freeze_panes = "A5"
     wb.save(path)
