@@ -57,7 +57,7 @@ OFFICE0, OFFICE1 = 2022.0, 2023.0                 # the hydrographic office's 20
 COAST = {
     #     amplitude, depth response per m, surge scale, relative sea-level trend m/yr, MSL 2020
     "A": dict(a=2.05, gam=0.0, sc=1.20, tr=0.0040, m0=0.08, deep=False, target=10.0),
-    "B": dict(a=1.85, gam=0.012, sc=1.00, tr=0.0055, m0=0.10, deep=True, target=4.6),
+    "B": dict(a=1.85, gam=0.012, sc=1.00, tr=0.0055, m0=0.10, deep=True, target=4.75),
     "C": dict(a=2.10, gam=0.010, sc=1.08, tr=0.0050, m0=0.11, deep=True, target=5.6),
     "D": dict(a=1.70, gam=0.010, sc=0.92, tr=0.0032, m0=0.07, deep=True, target=5.0),
 }
@@ -84,11 +84,65 @@ def nodal(t):
 
 
 def shape(t, c):
-    """the HW height per metre of amplitude, nodal factor included: spring-neap, perigee, diurnal inequality."""
+    """the HW height per metre of amplitude, the M2 nodal factor on the whole pattern: spring-neap, perigee, the
+    declinational (diurnal) inequality between alternate high waters."""
     sn = np.cos(2 * np.pi * t * YR / 14.7653)
     pg = np.cos(2 * np.pi * t * YR / 27.5546 + 0.7)
     dec = np.cos(2 * np.pi * t * YR / 13.6608 + 1.1)
-    return nodal(t) * (1.0 + 0.30 * sn + 0.08 * pg) + 0.10 * np.where(c % 2 == 0, 1.0, -1.0) * dec
+    return nodal(t) * (1.0 + 0.30 * sn + 0.08 * pg + 0.10 * np.where(c % 2 == 0, 1.0, -1.0) * dec)
+
+
+def hw_basis(t, c, extra=False):
+    """the solver's harmonic basis for the high waters: spring-neap, anomalistic month and the declinational
+    inequality (alternate high waters), each as a cosine and a sine; with extra, annual and semi-annual terms."""
+    days = (np.asarray(t, float) - 2000.0) * YR
+    sn, pg, dc = 2 * np.pi * days / 14.7653, 2 * np.pi * days / 27.5546, 2 * np.pi * days / 13.6608
+    par = np.where(np.asarray(c) % 2 == 0, 1.0, -1.0)
+    cols = [np.ones_like(days), np.cos(sn), np.sin(sn), np.cos(pg), np.sin(pg), par * np.cos(dc), par * np.sin(dc)]
+    if extra:
+        yr = 2 * np.pi * (np.asarray(t, float) - 2000.0)
+        cols += [np.cos(yr), np.sin(yr), np.cos(2 * yr), np.sin(2 * yr)]
+    return np.stack(cols, 1)
+
+
+PRE = 2021.75                                     # the capital dredge's first campaign
+
+
+def fit_pattern(w, msl, form="fit", iters=6):
+    """the high-water pattern a harmonic analysis of the record identifies: (HW - MSL) over the M2 nodal factor on
+    the basis, each calendar quarter's amplitude scaling it, the two fitted in turn; normalised to a unit mean.
+    form fit: the whole record; pre: the years before the programme; extra: with annual and semi-annual terms."""
+    extra = form == "extra"
+    nf = nodal(T_REC)
+    y = (w["hw"] - msl(T_REC)) / nf
+    X = hw_basis(T_REC, C_REC, extra)
+    q = np.floor(T_REC * 4) / 4
+    uq, inv = np.unique(q, return_inverse=True)
+    m = (T_REC < PRE) if form == "pre" else np.ones(T_REC.size, bool)
+    A = np.array([y[inv == i].mean() for i in range(uq.size)])
+    for _ in range(iters):
+        cf, *_ = np.linalg.lstsq(X[m], (y / A[inv])[m], rcond=None)
+        cf = cf / cf[0]
+        shp = X @ cf
+        A = np.array([np.dot(y[inv == i], shp[inv == i]) / np.dot(shp[inv == i], shp[inv == i])
+                      for i in range(uq.size)])
+    return cf, (lambda t, c: nodal(t) * (hw_basis(t, c, extra) @ cf))
+
+
+def hw_pattern(w, msl, form="fit"):
+    """the pattern as a function of (time, cycle): exact is the world's own (the office's harmonic constants)."""
+    if form == "exact":
+        return shape
+    key = (form, round(float(msl(2020.0)), 10), round(float(msl(2021.0)), 10))
+    cache = w.setdefault("_pat", {})
+    if key not in cache:
+        cache[key] = fit_pattern(w, msl, form)
+    return cache[key][1]
+
+
+def spring_neap_ratio(w, form="fit"):
+    cf = fit_pattern(w, msl_fit(w), form)[0]
+    return float(math.hypot(cf[1], cf[2]))
 
 
 def cycles(t0, t1):
@@ -113,6 +167,11 @@ def surges(r, t, sc):
     return s
 
 
+def mean_surge(t, sc):
+    """the season's mean surge: the storms' set-up (the ordinary surge averages to nothing)."""
+    return np.where(winter(t), 0.055, 0.012) * 0.27 * sc
+
+
 C_REC, T_REC = cycles(REC0, REC1)
 C_FWD, T_FWD = cycles(FWD, FWD + 1.0)
 W_FWD = winter(T_FWD)
@@ -127,9 +186,11 @@ def coastal_world():
         msl = p["m0"] + p["tr"] * (T_REC - 2020.0)
         s = surges(r, T_REC, p["sc"])
         hw = msl + H + s + 0.008 * r.standard_normal(T_REC.size)
-        # monthly mean sea level as the gauge's hourly record gives it (surges and noise of a month)
+        # monthly mean sea level as the gauge's hourly record gives it: the month's mean surge (the storm season's
+        # set-up) and a month's noise ride on the trend
         months = np.arange(int(REC0 * 12), int(REC1 * 12)) / 12.0 + 1 / 24.0
-        mm = p["m0"] + p["tr"] * (months - 2020.0) + 0.035 * r.standard_normal(months.size)
+        mm = (p["m0"] + p["tr"] * (months - 2020.0) + mean_surge(months, p["sc"])
+              + 0.035 * r.standard_normal(months.size))
         # the truth of 2027
         Gf = (1.0 + p["gam"] * (depth(T_FWD) - D_BASE)) if p["deep"] else np.ones(T_FWD.size)
         Hf = p["a"] * Gf * shape(T_FWD, C_FWD)
@@ -139,7 +200,26 @@ def coastal_world():
         sb = surges(big, tw, p["sc"])
         W[k] = dict(H=H, msl=msl, s=s, hw=hw, months=months, mm=mm, Hf=Hf, mf=mf,
                     sbw=np.sort(sb[:400000]), sbs=np.sort(sb[400000:]))
+        W[k]["tab"] = office_tables(k, W[k])
     return W
+
+
+TAB_OFF = {"A": 2.71, "B": 2.94, "C": 3.08, "D": 2.43}   # chart datum: the predictions file gives heights above it
+TAB_DP = 2                                                 # to the centimetre (the office's predictions file)
+
+
+def office_tables(k, w):
+    """the hydrographic office's 2027 predicted high waters, in the gauge record's datum, as the tables print them:
+    its 2022 analysis (the amplitude of 2022 on its full harmonic constants) on 2027's astronomy, to the centimetre."""
+    msl = msl_fit(w)
+    a = office_amp(w, msl)
+    h = msl(T_FWD) + a * shape(T_FWD, C_FWD)
+    return np.round((h + TAB_OFF[k]) * 10.0 ** TAB_DP) / 10.0 ** TAB_DP - TAB_OFF[k]
+
+
+def office_amp(w, msl):
+    tq, aq = quarter_amps(w, msl, 4, "exact")
+    return float(np.mean(aq[(tq >= OFFICE0) & (tq < OFFICE1)]))
 
 
 def surv_emp(sorted_s, x, tail=0.97):
@@ -177,10 +257,10 @@ def msl_fit(w, last=None):
     return lambda t: a + b * (t - 2020.0)
 
 
-def quarter_amps(w, msl, per=4):
-    """each period's analysis: the amplitude that fits (HW - MSL) on the nodal-corrected HW shape."""
+def quarter_amps(w, msl, per=4, pat="fit"):
+    """each period's analysis: the amplitude that fits (HW - MSL) on the high-water pattern the record identifies."""
     q = np.floor(T_REC * per) / per
-    sh = shape(T_REC, C_REC)
+    sh = hw_pattern(w, msl, pat)(T_REC, C_REC)
     y = w["hw"] - msl(T_REC)
     uq = np.unique(q)
     amps = np.array([np.sum(y[q == u] * sh[q == u]) / np.sum(sh[q == u] ** 2) for u in uq])
@@ -192,10 +272,10 @@ def survey_depth(t):
     return depth(t, plan=False)
 
 
-def tide_model(w, kind, per=4, form="linear", since=None, msl=None):
+def tide_model(w, kind, per=4, form="linear", since=None, msl=None, pat="fit"):
     """returns (amplitude path on the record's cycles, amplitude path on 2027's cycles)."""
     msl = msl or msl_fit(w)
-    tq, aq = quarter_amps(w, msl, per)
+    tq, aq = quarter_amps(w, msl, per, pat)
     if kind == "office":         # the office's 2027 tables: the constants of its 2022 analysis, held for every year
         a = float(np.mean(aq[(tq >= OFFICE0) & (tq < OFFICE1)]))
         return np.full(T_REC.size, a), np.full(T_FWD.size, a)
@@ -229,16 +309,26 @@ def tide_model(w, kind, per=4, form="linear", since=None, msl=None):
 
 
 def coastal_est(w, A, kind="golden", per=4, form="linear", since=None, tail=0.97, season="std",
-                mslw=None, surge_ref=None):
+                mslw=None, surge_ref=None, pat="fit", fwd="tables"):
+    """pat: the record's high-water pattern (fitted on the whole record, before the programme, or with seasonal
+    terms); fwd: 2027's high-water pattern, the office's tables rescaled from the office's 2022 amplitude to the
+    amplitude the route reads for 2027 (tables), or the record's fitted pattern carried forward (fit)."""
     msl = msl_fit(w, mslw)
-    arec, afwd = tide_model(w, kind, per, form, since, msl)
+    P = hw_pattern(w, msl, pat)
+    arec, afwd = tide_model(w, kind, per, form, since, msl, pat)
     if surge_ref is not None:
         arec = surge_ref
-    s = w["hw"] - msl(T_REC) - arec * shape(T_REC, C_REC)
+    s = w["hw"] - msl(T_REC) - arec * P(T_REC, C_REC)
+    if fwd == "tables":
+        tq, aq = quarter_amps(w, msl, per, pat)
+        a_off = float(np.mean(aq[(tq >= OFFICE0) & (tq < OFFICE1)]))
+        Hf = afwd / a_off * (w["tab"] - msl(T_FWD))
+    else:
+        Hf = afwd * P(T_FWD, C_FWD)
     wr = winter(T_REC) if season == "std" else (lambda t: ((((t - np.floor(t)) * 12).astype(int) <= 1)
                                                          | (((t - np.floor(t)) * 12).astype(int) >= 10)))(T_REC)
     sw, ss = np.sort(s[wr]), np.sort(s[~wr])
-    x = A - msl(T_FWD) - afwd * shape(T_FWD, C_FWD)
+    x = A - msl(T_FWD) - Hf
     wf = W_FWD if season == "std" else (lambda t: ((((t - np.floor(t)) * 12).astype(int) <= 1)
                                                  | (((t - np.floor(t)) * 12).astype(int) >= 10)))(T_FWD)
     return float(np.sum(np.where(wf, surv_emp(sw, x, tail), surv_emp(ss, x, tail))))
@@ -619,7 +709,10 @@ def main():
           dict(kind="golden", form="quad"), dict(kind="golden", since=2016.0), dict(kind="golden", tail=0.95),
           dict(kind="golden", tail=0.98), dict(kind="golden", tail=0.99), dict(kind="golden", mslw=10),
           dict(kind="golden", per=12, form="log"), dict(kind="golden", since=2018.0, tail=0.95),
-          dict(kind="golden", mslw=8, form="log")]
+          dict(kind="golden", mslw=8, form="log"),
+          # 2027's high-water pattern: the record's own harmonic fit carried forward, beside the office's predictions
+          dict(kind="golden", fwd="fit"), dict(kind="golden", pat="pre"), dict(kind="golden", pat="extra"),
+          dict(kind="golden", pat="pre", fwd="fit"), dict(kind="golden", pat="extra", fwd="fit", form="log")]
     V2 = [dict(kind="golden"), dict(kind="move2"), dict(kind="golden", tail="emp"), dict(kind="golden", local="emp"),
           dict(kind="move2", local="emp"), dict(kind="golden", tail="emp", local="emp"), dict(kind="move2", tail="emp"),
           dict(kind="golden"), dict(kind="move2"), dict(kind="golden", local="emp"), dict(kind="move2", tail="emp", local="emp"),
@@ -628,8 +721,8 @@ def main():
           dict(GOLD3, grain=2), dict(GOLD3, u_frac=0.5), dict(GOLD3, u_frac=0.6),
           dict(GOLD3, grain=5, tail="emp"), dict(GOLD3, grain=5), dict(kind="golden", form="linear", u_frac=0.5),
           dict(GOLD3, grain=2, tail="emp"), dict(GOLD3, u_frac=0.65), dict(kind="golden", form="linear", tail="emp")]
-    fam_c = [comps(V1[i], V2[(i * 5) % 12], V3[(i * 7) % 12]) for i in range(12)]
-    fam_c += [comps(V1[i], S2K["golden"], S3K["golden"]) for i in range(1, 12)]
+    fam_c = [comps(V1[i], V2[(i * 5) % 12], V3[(i * 7) % 12]) for i in range(len(V1))]
+    fam_c += [comps(V1[i], S2K["golden"], S3K["golden"]) for i in range(1, len(V1))]
     fam_c += [comps(S1K["golden"], V2[i], S3K["golden"]) for i in range(1, 12)]
     fam_c += [comps(S1K["golden"], S2K["golden"], V3[i]) for i in range(1, 12)]
 
@@ -670,7 +763,7 @@ def main():
     # the storm season: October and March surges sit with the winter months, not the summer ones
     for k in ("B", "C"):
         w = CW[k]
-        s0 = w["hw"] - msl_fit(w)(T_REC) - tide_model(w, "golden", msl=msl_fit(w))[0] * shape(T_REC, C_REC)
+        s0 = w["hw"] - msl_fit(w)(T_REC) - tide_model(w, "golden", msl=msl_fit(w))[0] * hw_pattern(w, msl_fit(w))(T_REC, C_REC)
         mo = ((T_REC - np.floor(T_REC)) * 12).astype(int)
         sd = lambda sel: float(np.std(s0[sel]))
         print("  %s skew-surge spread: October and March %.3f m, November to February %.3f m, April to September "

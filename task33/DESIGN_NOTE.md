@@ -13,24 +13,24 @@ that stump's shortcut taken):
 
 ```
 town             truth  golden |  coast  river   pluv |     S1     S2     S3 |   S1+S2   S1+S3   S2+S3  reflex
-Arnmouth         10.93   12.09 |  10.22   0.00   1.87 |  12.28  12.09  11.84 |   12.28   12.03   11.84   12.03
-Brackley Quay     9.67   11.16 |   5.19   4.50   1.47 |   9.19   9.40  10.76 |    7.43    8.79    9.00    7.03
-Carran           10.50   11.22 |   5.49   0.00   5.73 |   8.86  11.22   8.97 |    8.86    6.62    8.97    6.62
-Dunlin Bay        6.33    6.66 |   5.22   0.00   1.44 |   5.22   6.66   6.35 |    5.22    4.92    6.35    4.92
+Arnmouth         11.50   12.41 |  10.54   0.00   1.87 |  12.58  12.41  12.16 |   12.58   12.33   12.16   12.33
+Brackley Quay    10.03   11.34 |   5.37   4.50   1.47 |   9.31   9.58  10.94 |    7.55    8.91    9.18    7.15
+Carran           10.87   11.27 |   5.55   0.00   5.73 |   8.92  11.27   9.03 |    8.92    6.67    9.03    6.67
+Dunlin Bay        6.76    6.92 |   5.48   0.00   1.44 |   5.42   6.92   6.62 |    5.42    5.11    6.62    5.11
 Elmsford         11.12   11.06 |   0.00   6.27   4.79 |  11.06   9.03   8.96 |    9.03    8.96    6.93    6.93
 Fennick           6.72    6.52 |   0.00   2.25   4.27 |   6.52   6.52   5.99 |    6.52    5.99    5.99    5.99
 Glenarrow         2.42    2.37 |   0.00   0.00   2.37 |   2.37   2.37   1.99 |    2.37    1.99    1.99    1.99
 Hallowmoss        9.70    9.04 |   0.00   8.18   0.85 |   9.04   9.04   8.84 |    9.04    8.84    8.84    8.84
-family spread by town: Arnmouth 1.440, Brackley Quay 0.548, Carran 0.334, Dunlin Bay 0.594, Elmsford 0.182, Fennick 0.352, Glenarrow 0.297, Hallowmoss 0.216
+family spread by town: Arnmouth 0.603, Brackley Quay 0.555, Carran 0.326, Dunlin Bay 0.607, Elmsford 0.182, Fennick 0.352, Glenarrow 0.297, Hallowmoss 0.216
 ```
 
 ```
 | Member | Line | Golden | Family spread | Reflex route | Direct | Rigorous | Opened by |
 |---|---|---|---|---|---|---|---|
-| Arnmouth | 8 | 12.09 | 1.44 | 12.03 | 10.62 | 12.54 | forced |
-| Brackley Quay | 8 | 11.16 | 0.548 | 7.027 | 6.597 | 7.64 | forced |
-| Carran | 8 | 11.22 | 0.334 | 6.618 | 6.88 | 7.816 | S1 |
-| Dunlin Bay | 8 | 6.657 | 0.594 | 4.919 | 5.338 | 5.573 | forced |
+| Arnmouth | 8 | 12.41 | 0.603 | 12.33 | 10.82 | 12.83 | forced |
+| Brackley Quay | 8 | 11.34 | 0.555 | 7.153 | 7.197 | 7.765 | forced |
+| Carran | 8 | 11.27 | 0.326 | 6.673 | 6.88 | 7.866 | S1 |
+| Dunlin Bay | 8 | 6.92 | 0.607 | 5.113 | 5.538 | 5.785 | forced |
 | Elmsford | 8 | 11.06 | 0.182 | 6.934 | 7.07 | 7.213 | S2, S3 |
 | Fennick | 8 | 6.518 | 0.352 | 5.993 | 5.993 | 6.434 | forced |
 | Glenarrow | 8 | 2.37 | 0.297 | 1.992 | 1.992 | 2.261 | forced |
@@ -38,15 +38,15 @@ family spread by town: Arnmouth 1.440, Brackley Quay 0.548, Carran 0.334, Dunlin
 
 | Run route | Call | Arnmouth | Brackley Quay | Carran | Dunlin Bay | Elmsford | Fennick | Glenarrow | Hallowmoss |
 |---|---|---|---|---|---|---|---|---|---|
-| calibrated | wrong | 12.76 | 7.865 | 8.242 | 5.777 | 7.65 | 6.858 | 2.58 | 9.076 |
-| cutoff | wrong | 11.85 | 7.939 | 7.831 | 5.738 | 6.86 | 6.019 | 1.997 | 8.84 |
-| generous | wrong | 12.27 | 18.19 | 20.51 | 11.84 | 12.34 | 6.767 | 2.622 | 9.164 |
-| hedge | wrong | 12.03 | 6.412 | 6.618 | 4.919 | 7.07 | 5.993 | 1.992 | 8.84 |
+| calibrated | wrong | 13.06 | 7.991 | 8.293 | 5.989 | 7.65 | 6.858 | 2.58 | 9.076 |
+| cutoff | wrong | 12.11 | 8.082 | 7.885 | 5.976 | 6.86 | 6.019 | 1.997 | 8.84 |
+| generous | wrong | 12.6 | 18.48 | 20.62 | 12.3 | 12.34 | 6.767 | 2.622 | 9.164 |
+| hedge | wrong | 12.33 | 6.538 | 6.673 | 5.113 | 7.07 | 5.993 | 1.992 | 8.84 |
 
 | Figure | Step | Golden | Band (3% floor) | S1 lost | S2 lost | S3 lost | Reflex route |
 |---|---|---|---|---|---|---|---|
-| F1 | R1 | 5.186 | 4.984 to 5.536 | moves | - | - | lost |
-| F2 | R1 | 5.494 | 5.062 to 5.662 | moves | - | - | lost |
+| F1 | R1 | 5.366 | 4.981 to 5.775 | moves | - | - | lost |
+| F2 | R1 | 5.548 | 5.133 to 5.714 | moves | - | - | lost |
 | F3 | R2 | 4.499 | 3.902 to 4.765 | - | moves | - | lost |
 | F4 | R2 | 6.268 | 6.08 to 6.456 | - | moves | - | lost |
 | F5 | R3 | 5.725 | 5.553 to 5.897 | - | - | moves | lost |
@@ -72,10 +72,10 @@ family spread by town: Arnmouth 1.440, Brackley Quay 0.548, Carran 0.334, Dunlin
 | hedge run route | wrong | 10 |
 ```
 
-Each figure on the run routes (core.py): F1 generous 12.15, calibrated 3.58, hedge 3.22, cut-off 3.94; F2 13.71, 3.91,
-3.14, 4.35; F3 4.36, 2.79, 2.13, 2.93; F4 6.33, 4.11, 4.38, 4.16; F5 6.80, 4.34, 3.48, 3.49; F6 6.01, 3.54, 2.70, 2.70.
+Each figure on the run routes (core.py): F1 generous 12.44, calibrated 3.71, hedge 3.34, cut-off 4.08; F2 13.82, 3.96,
+3.19, 4.40; F3 4.36, 2.79, 2.13, 2.93; F4 6.33, 4.11, 4.38, 4.16; F5 6.80, 4.34, 3.48, 3.49; F6 6.01, 3.54, 2.70, 2.70.
 The cut-off family (window since 2024, 2025, 2026 with the maker's correction above 60, 90, 120 mm/h) files a wrong
-call at every setting (Elmsford under the line on all; Brackley Quay 7.58 to 8.37, Carran 7.39 to 8.47).
+call at every setting (Elmsford under the line on all; Brackley Quay 7.71 to 8.53, Carran 7.44 to 8.53).
 
 Battery refusals printed by core.py:
 
@@ -134,9 +134,9 @@ variance-keeping line, the long-run rate and size of the extended floods and the
 S3 "each tipping bucket under-records hard rain, and more every year as its pivot wears" leaves the loss model per
 mm/h, the anchor at the renewal, the wear fitted per gauge, the minute-by-minute inversion and the 60-minute maxima's
 tail (4).
-Worth: S1 2.36 on Carran (7.1 times the family's spread 0.334); S2 2.03 on Elmsford (11.1 times 0.182); S3 2.10 on
+Worth: S1 2.35 on Carran (7.2 times the family's spread 0.326); S2 2.03 on Elmsford (11.1 times 0.182); S3 2.10 on
 Elmsford (11.5 times 0.182). Bands (core.py's printed table, the family's range with a quarter of it either side and
-never narrower than 3 per cent of the golden each side): F1 4.98 to 5.54, F2 5.06 to 5.66, F3 3.90 to 4.77, F4 6.08 to
+never narrower than 3 per cent of the golden each side): F1 4.98 to 5.78, F2 5.13 to 5.71, F3 3.90 to 4.77, F4 6.08 to
 6.46, F5 5.55 to 5.90, F6 4.59 to 4.93. The field checks' average loss on the hour (Carran 6.08, Elmsford 5.22) and
 the checks' average loss held (6.80, 6.01) sit outside F5's and F6's bands.
 Regimes: S1 checked on Arnmouth (open coast, no depth relation, r about 0) and on the pre-2021 quarters (amplitude
@@ -241,6 +241,40 @@ so that results.py on the pack passes as core.py does on the world:
   5. checks.py asserts, on the pack, that the field checks' average loss on the hour lands outside F5's and F6's bands
      (world: Carran 6.08 against a top of 5.90, Elmsford 5.22 against 4.93) and that the compounding-wear refusal
      prints (the free compounding renewal loss 13 standard errors above the manual's at Carran and Elmsford).
+Ruling of 2026-12-11 (finding 1, the high-water pattern): core.py's coastal estimators no longer read the world's
+pattern. The record's pattern is fitted from the high waters (fit_pattern: (HW - MSL) over the M2 nodal factor on
+spring-neap, anomalistic and declinational cosines and sines, each calendar quarter's amplitude scaling it, the two
+fitted in turn; quarter_amps and tide_model take it); 2027's pattern is the office's predictions as shipped, rescaled
+from the office's 2022 amplitude to the amplitude each route reads (coastal_est fwd="tables"); the own fit carried
+forward (fwd="fit", and pat="pre", "extra") is in the battery. Two world fixes made the solver's harmonic fit honest:
+the monthly mean sea level now carries the month's mean surge (mean_surge: a gauge's hourly record holds it; without
+it every harmonic fit put the spring-neap ratio 0.0014 low), and the M2 nodal factor scales the whole pattern
+(diurnal term included), so a fit on the record and the office's predictions agree to sampling (fitted spring-neap
+ratio 0.2990 to 0.3008). The tables were printed to 0.1 m; that rounding alone moved Dunlin Bay's count 13 per cent
+(5.22 to 5.89), so the predictions file gives the centimetre. Brackley Quay's coastal target moved 4.6 to 4.75 (its
+alert level 2.92 m in the world) for the pairs room. The build changes:
+  1. pack.py write_tables prints each gauge's w["tab"] (core.office_tables: the office's 2022 amplitude on 2027's
+     astronomy, already rounded) plus its chart-datum offset to two decimals ("%.2f"); world.py's TIDE offsets must
+     equal core.TAB_OFF (assert it). The tide and MSL files regenerate from core's world (the MSL values rise by the
+     season's mean surge, about 1 cm; every high water moves with the pattern change).
+  2. reader.py reads tide_tables_2027.csv into each gauge's 2027 cycles in C_FWD order (heights in chart datum, the
+     datum the pack's high waters are in) and results.py on_pack sets CW[k]["tab"] from it; nothing else in on_pack
+     changes (fit_pattern caches on the world dict).
+  3. results.py's working figures call tide_model and quarter_amps with the default pattern (fitted); the office
+     amplitude it reports is the solver's (mean of 2022's quarters on the fitted pattern).
+  4. verify.py keeps its own path: its main route (the office's predictions rescaled) and its harmonic route must both
+     land inside F1 and F2 (world: Brackley Quay 5.37 and 5.45, Carran 5.55 and 5.46); the WARN line becomes a check.
+  5. figures.json, effort.json, the policy's Table 1 (alert levels 5.75, 5.86, 6.34, 5.06 m above chart datum) and
+     every coastal figure in submission.md and the goldens regenerate; checks.py asserts the two printed world
+     fixes (fitted spring-neap ratio within 0.0015 of 0.30 at every gauge) and that office and latest-year routes land
+     outside F1's and F2's bands (3.34 and 3.71 against 4.98; 3.19 and 3.96 against 5.13).
+Ruling of 2026-12-11 (finding 2, the wear's realism): not settled in this pass; see the hand-back. core.py keeps the
+present wear (field checks to 41 mm per 100 tips at 150 mm/h at Carran and Elmsford). Believable losses (a new
+bucket 3 per cent at 100 mm/h, the worst gauge about 20 per cent at 150 mm/h, 24 mm per 100 tips) take S3's worth on
+Carran from 2.25 to 0.51 alerts on the present storms and to 0.8 to 1.4 on convective bursts, while the rain step's
+honest tail forms spread about 0.6 at Carran; under profile pairs Carran needs S3 worth above twice that spread and
+the maker's correction to leave Carran under the line, about 40 per cent of its surface-water count. Do not run the
+judge on R3 until the author rules.
 Names ruling: the towns stay as named. They are invented towns on an invented firth; no organisation is named or
 imitated, and a likeness to real place names elsewhere (Alnmouth, Elmsford in New York, Carran in Clare) is ordinary
 for invented places and decides nothing. No rename in core.py.
@@ -249,7 +283,7 @@ for invented places and decides nothing. No rename in core.py.
 
 | Step | Kind | Stumps | Own result | Share |
 |---|---|---|---|---|
-| Independent step 1: the 2027 coastal alert tides on the redredged firth | hard | S1 | expected coastal alert tides per town in 2027 (Brackley Quay 5.19, Carran 5.49) | 25 |
+| Independent step 1: the 2027 coastal alert tides on the redredged firth | hard | S1 | expected coastal alert tides per town in 2027 (Brackley Quay 5.37, Carran 5.55) | 25 |
 | Independent step 2: the 2027 river alert floods at the young town gauges | hard | S2 | expected river alert floods per town in 2027 (Brackley Quay 4.50, Elmsford 6.27) | 25 |
 | Independent step 3: the 2027 surface-water alert storms from the tips | hard | S3 | expected surface-water alert storms per town in 2027 (Carran 5.73, Elmsford 4.79; 5.725 and 4.790 in core.py) | 25 |
 
@@ -284,7 +318,7 @@ is the 2029 phase) and by Glenarrow's weighing gauge (the held loss over-reads 2
 | ID | Result (checkable) | Area | Pinned by | Band | Hurried analyst | Depends on | Graded as |
 |---|---|---|---|---|---|---|---|
 | R1 | each quarter's nodal-corrected tidal amplitude at the three firth gauges against the surveyed channel depth | modeling | the surveys and high waters | the battery's forms (linear, log, quadratic, since 2016 or 2018) | method shortcut: the office's 2022 constants or the latest year's analysis taken as 2027's tide | - | Step 1 working |
-| R2 | expected 2027 coastal alert tides per town (Brackley Quay 5.19, Carran 5.49) | forecasting | the policy's alert levels and the 2027 plan | F1 4.98 to 5.54; F2 5.06 to 5.66 | dismissed own evidence: the dredging plan read as context and the latest year carried flat | R1 | Step 1 result |
+| R2 | expected 2027 coastal alert tides per town (Brackley Quay 5.37, Carran 5.55) | forecasting | the policy's alert levels and the 2027 plan | F1 4.98 to 5.78; F2 5.13 to 5.71 | dismissed own evidence: the dredging plan read as context and the latest year carried flat | R1 | Step 1 result |
 | R3 | the young gauges' flood record extended on the 40-year upstream gauge with the tributary floods kept | missingness-measurement | the river peaks | MOVE.1 or MOVE.2, normal or empirical tails | method shortcut: an ordinary regression on upstream peaks and an inner join that drops the town-only floods | - | Step 2 working |
 | R4 | expected 2027 river alert floods per town (Brackley Quay 4.50, Elmsford 6.27) | forecasting | the policy's warning flows | F3 3.90 to 4.77; F4 6.08 to 6.46 | narrow look: the town gauge's own eight dry years counted per year | R3 | Step 2 result |
 | R5 | each rain gauge's tip loss per mm/h from its pivot renewal along its field-checked wear | validation | the manual, the asset register, the checks | straight wear, anchored at the manual's figure or free | stopped at the first story: the maker's figure, or the checks' average held as one level | - | Step 3 working |
@@ -325,7 +359,7 @@ Glenarrow's calibrated loss for every gauge) earns 10 on the v6 rubric; any two 
 | SF5 | coastal alert tide | any hour over the level; each high water at or above it | each high water at or above the town's alert level | flood_warning_policy_2027.pdf |
 | SF6 | Arnmouth's tide | fitted on depth like the firth gauges; one whole-record analysis | one whole-record analysis (outside the dredged reach, no depth relation) | hydrographic_surveys.csv (the survey reaches) and the data (r about 0); same call |
 | SF7 | storm season for surges | October to March; November to February | October to March | core.py's printed refusal (October and March surges 0.162 m against winter 0.164 m and summer 0.080 m); same call |
-| SF8 | depth relation's form | linear, log, quadratic; since 2012, 2016 or 2018 | linear on all quarters | the battery; same call |
+| SF8 | the tide model's form | the depth relation linear, log, quadratic, since 2012, 2016 or 2018; 2027's high-water pattern from the office's predictions rescaled or the record's own harmonic fit carried forward (whole record, before the programme, with seasonal terms) | linear on all quarters, the office's predictions rescaled | the battery; same call (the own fit: Brackley Quay 5.45 and 5.59, Carran 5.46 and 5.48 against 5.37 and 5.55, inside F1's and F2's bands) |
 | SF9 | half-year analyses | quarterly; half-yearly | quarterly | core.py's printed refusal (three half-years hold a campaign) |
 | SF10 | wear's shape | straight; compounding, through the manual's figure or free | straight | core.py's printed refusals (through the manual's figure the compounding wear misfits the checks 7.1 and 11.3 times; fitted free it puts a new bucket's loss at 0.00276 and 0.00261, 13.3 and 13.1 standard errors above the manual's 0.0010, while the free straight wear sits within 1.4 at every gauge) |
 | SF12 | the tip record turned into minutes | each tip's 0.2 mm spread over the interval since the previous tip (the first tip of a storm in its own minute); the tips binned by the minute they fall in | spread over the interval since the previous tip | same call (binned: Carran 5.85, Elmsford 4.89, inside F5's and F6's bands); Glenarrow's weighing gauge prefers the spread (off 0.81 against 12.2) |
@@ -336,18 +370,21 @@ Glenarrow's calibrated loss for every gauge) earns 10 on the v6 rubric; any two 
 | Constant | Golden value | Home |
 |---|---|---|
 | the list line | 8.0 expected alerts in 2027 | prompt.txt and flood_warning_policy_2027.pdf |
-| coastal alert levels | Arnmouth 5.76, Brackley Quay 5.87, Carran 6.35, Dunlin Bay 5.07 m above chart datum (core.py's 3.05, 2.93, 3.27, 2.64 m plus each gauge's chart-datum offset 2.71, 2.94, 3.08, 2.43 m) | flood_warning_policy_2027.pdf, Table 1 |
+| coastal alert levels | Arnmouth 5.75, Brackley Quay 5.86, Carran 6.34, Dunlin Bay 5.06 m above chart datum (core.py's 3.04, 2.92, 3.26, 2.63 m plus each gauge's chart-datum offset 2.71, 2.94, 3.08, 2.43 m) | flood_warning_policy_2027.pdf, Table 1 |
 | river warning flows | Brackley Quay 61.0, Elmsford 70.0, Fennick 40.3, Hallowmoss 57.8 m3/s (core.py's log-unit levels 0.16, -0.182, 0.2, -0.731 on each town station's median flow 52, 84, 33, 120 m3/s) | flood_warning_policy_2027.pdf, Table 2 |
 | surface-water thresholds | Arnmouth 27.9, Brackley Quay 29.4, Carran 27.6, Dunlin Bay 27.4, Elmsford 28.8, Fennick 26.8, Glenarrow 29.4, Hallowmoss 27.5 mm of rain in 60 minutes | flood_warning_policy_2027.pdf, Table 3 |
 | the 2027 channel | 11.5 m from April 2027; 13.5 m design depth in 2029 | port_dredging_plan_2027.pdf |
 | the new-bucket loss | 0.0010 per mm/h | tipping_bucket_manual.pdf |
 | pivot renewal dates | per gauge | rain_gauge_asset_register.xlsx |
-| tidal response to depth | fitted, B 0.012 and C, D 0.010 per m in the world | estimator family, spread 0.334 (Carran) to 0.594 (Dunlin Bay) |
-| river extension and tributary rate | fitted | estimator family, spread 0.182 (Elmsford) to 0.548 (Brackley Quay) |
+| tidal response to depth | fitted, B 0.012 and C, D 0.010 per m in the world | estimator family, spread 0.326 (Carran) to 0.607 (Dunlin Bay) |
+| the 2027 high-water pattern | the office's 2027 predictions (to the centimetre, its 2022 amplitude), rescaled to the 2027 amplitude | tide_tables_2027.csv; the record's own harmonic fit carried forward is in the battery (SF8, same call) |
+| the record's high-water pattern | fitted from the high waters (spring-neap, anomalistic month, declinational inequality, the M2 nodal factor), each quarter's amplitude scaling it | estimator family (whole record, before the programme, with seasonal terms), spread 0.326 (Carran) to 0.607 (Dunlin Bay) |
+| river extension and tributary rate | fitted | estimator family, spread 0.182 (Elmsford) to 0.555 (Brackley Quay) |
 | wear per gauge | fitted, 0.00020 to 0.00036 per mm/h per year in the world | estimator family, spread 0.182 (Elmsford) to 0.352 (Fennick) |
 
-Variant battery: 45 variants (12 crossed over the three steps, 11 per step: the depth relation's form and window,
-the surge tail and the MSL window; MOVE.1 or MOVE.2 with normal or empirical tails for the extended and the
+Variant battery: 55 variants (17 crossed over the three steps, 16 coastal, 11 river, 11 rain: the depth relation's
+form and window, the surge tail, the MSL window and 2027's high-water pattern (the office's predictions rescaled, or
+the record's own harmonic fit on all years, before the programme or with seasonal terms carried forward); MOVE.1 or MOVE.2 with normal or empirical tails for the extended and the
 tributary floods; the wear form, the tail and the inversion grain), all filing one answer.
 
 ## Open members
@@ -460,3 +497,17 @@ three physical estimators summed, no balance).
 - Brackley Quay's direct and calibrated routes landing the call (2026-12-10): with six town years from 2021 and a mild dry spell the town gauge's own count (4.50) exceeded the golden; the gauges now start in 2019 in a drier spell (rate x0.62) and Glenarrow's bucket was renewed in 2020, so the calibrated loss (0.00195) under-corrects the old gauges.
 - The tips shipped as whole tips counted by the minute (2026-12-10, the first cut): the per-minute inversion is convex, so a whole 0.2 mm tip inverted as a one-minute burst over-corrects (Glenarrow's referee 2065.9 against 2053.8 on the world's own storms, the golden beaten by the hour-total route on the pack); the loggers now ship tip times and the minutes are rebuilt by spreading each tip over the interval since the previous one (2053.0).
 - A compounding wear fitted free as a battery member (2026-12-10): it fits the checks only by putting a new bucket's loss at 2.6 to 2.8 times the manual's figure (13 standard errors), and it widened F5's band to 6.17 (and F6's to 5.39 on the pack) so the hour-total route landed inside; refused by printed test, F5's band is 5.55 to 5.90 and F6's 4.59 to 4.93.
+- The coastal golden on the world's exact high-water pattern (2026-12-11, finding 1): no shipped file holds it; a
+  solver's own harmonic fit put Brackley Quay and Carran at 4.95 and 4.99 against floors of 5.01 and 5.09. Fitted from
+  the record with the office's predictions for 2027, the tables printed to 0.1 m moved Dunlin Bay 13 per cent by
+  rounding alone, and every fit sat 0.0014 low in spring-neap ratio (the mean surge absorbed into the amplitude) and
+  3 per cent low in 2027 (the M2 nodal factor on the diurnal term the world left unmodulated): the battery's spread
+  reached 0.88 at Brackley Quay and 0.67 at Carran and the pairs room failed. Fixed in the world (the centimetre, the
+  mean surge in the MSL, the nodal factor on the whole pattern), spreads 0.555 and 0.326.
+- Believable bucket losses under profile pairs (2026-12-11, finding 2): new-bucket loss 0.0003 per mm/h and wear 0.000045
+  to 0.00008 a year (24 mm per 100 tips at 150 mm/h at worst) left S3's worth at 0.51 (Carran) on the present storms;
+  convective bursts (median peak 85 to 115 mm/h, e-folding 2.5 to 9 minutes) raised it to 0.81 and 0.82 while the
+  empirical-tail form moved Carran 0.61, so the pairs room, the generous route (held loss inside F5, 60) and the
+  rigorous and direct routes at Carran (8.33, 8.05) and Elmsford (8.13, 8.13) failed; with twice the storms 1.2 to 1.4,
+  and more uniform storms broke the exponential tail (golden 8.08 against the record's 4.40). Profile each (S1 on
+  Carran, S2 and S3 on Elmsford) left S3 2.8 times Elmsford's spread and its over side filing the golden's call.
