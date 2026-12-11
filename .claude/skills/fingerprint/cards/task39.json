@@ -1,0 +1,151 @@
+{
+  "task": "task39",
+  "project": "sulfur",
+  "architecture": "v1",
+  "drawn": "2026-12-11",
+  "slot_note": "Level 5 banking deposit-liquidity-behaviour forecasting draw in the Netherlands (EUR) for Rijnveld Spaar- en Handelsbank N.V. January 2027 severe-stress 30-day liquidity net outflow forecast and EUR 25M standby HQLA tranche sizing under ALCO-LCR-2027; three strictly independent all-hard steps (25/25/25 + 15 REC + 10 IF) across three zero-build open lessons (leader_follower_spillover, stock_flow_accounting, stopped_units_return) proved in task39/generator/core.py (seed 39, CORE PASS level 5, 24/24 Cartesian variants 0 flips, >= 3.7x margin/spread on every member, 5/5 multi-seed 0 flips, 6/6 +/-20% forcing 0 flips).",
+  "domain": "banking-credit-financial-risk",
+  "client_domain": "banking-credit-financial-risk",
+  "subdomain": "deposit-liquidity-behaviour",
+  "niche": "January 2027 severe-stress 30-day net liquidity outflow forecasting and EUR 25M standby covered-bond HQLA tranche sizing across seven Dutch regional deposit books of Rijnveld Spaar- en Handelsbank N.V., combining unlabelled 2-to-5 business-day wholesale-anchor-to-regional sight-deposit contagion, coupled corporate operational-deposit and revolving credit facility draw-and-park stock-flow conservation across divergent Dec-2026 undrawn headroom, and off-balance-sheet stopped-customer retail fixed-term re-entry hazard across Q4-2026 maturity-wave recency shifts",
+  "objective": "forecasting",
+  "shape": "02",
+  "decision_type": "allocation_to_total",
+  "answer_unit": "currency",
+  "answer": "Pre-fund EUR 200 million across 8 standby EUR 25 million HQLA liquidity tranches for January 2027 severe stress under ALCO-LCR-2027: 2 tranches (EUR 50M) each for EHV-BRAB (EUR 116.01M vs EUR 75M/100M lines) and GRO-NOOR (EUR 110.08M vs EUR 75M/100M); 1 tranche (EUR 25M) each for ARN-GELD (EUR 105.30M vs EUR 90M/115M), MST-LIMB (EUR 98.81M vs EUR 90M/115M), RTM-RIJN (EUR 75.22M vs EUR 60M/85M), and UTR-MIDD (EUR 71.85M vs EUR 60M/85M); and 0 tranches (EUR 0M) for ZWO-OVER (EUR 51.09M vs EUR 85M/110M).",
+  "answer_source": "task39/generator/core.py (seed 39, CORE PASS level 5)",
+  "gap": [
+    "time",
+    "objective"
+  ],
+  "pattern": [
+    "none"
+  ],
+  "generators": [
+    "G2",
+    "G13",
+    "G9"
+  ],
+  "gate_g": "binding_constraint",
+  "calibration_form": "existing_book_actuals",
+  "stump_strategy": "decomposition_attribution",
+  "decisive_rule_filed": false,
+  "official_decoy": false,
+  "validated_decoy": false,
+  "context_artifact": "capacity_report",
+  "stump_class": "analytical",
+  "analyst_test": "After conforming the daily sight-deposit and wholesale sweep feeds, weekly corporate operational and RCF ledgers, retail fixed-term lifecycle archive, and ALCO-LCR-2027 policy schedule, a careful but hurried analyst fits own-pod ARX macro regressions after confirming zero same-day correlation with wholesale desks (dropping EHV-BRAB from 52.20 to 30.78 EUR M and ARN-GELD from 46.16 to 30.63 EUR M while inflating RTM-RIJN and UTR-MIDD), fits standard Basel III separate operational-deposit and RCF-draw models and sums them without draw-and-park stock-flow coupling (dropping GRO-NOOR from 42.08 to 7.19 EUR M while inflating UTR-MIDD from 29.06 to 46.12 EUR M), and fits active-balance monthly placement regressions on retail term deposits ignoring the off-balance-sheet stopped-customer recency pool (dropping MST-LIMB from 48.46 to 35.02 EUR M while inflating RTM-RIJN from 24.08 to 64.91 EUR M), ordering only 5 tranches (EUR 125M) and misallocating all six open regional books (0/21 channel figures in band, 10/100 on the v6 rubric).",
+  "domain_test": "Every decisive estimate rests on native commercial-banking deposit-liquidity and ALM mechanics: multi-day wholesale-to-regional sight-deposit run contagion across unlinked vertical treasury desks, the commercial banking balance-sheet conservation law ExternalOutflow = dU - dD coupled through precautionary RCF draw-and-park recycling inside operational current accounts when undrawn credit headroom shifts, and retail fixed-term maturity/early-break/dormant-depositor re-entry dynamics under severe liquidity stress; swapping Dutch regional deposit books, HQLA standby tranches, and RCF commitments for retail goods, healthcare, or logistics breaks both the accounting identities and the LCR tranche-sizing decision.",
+  "layer2_family": "forecast_uncertainty",
+  "layer2_pattern": "own:lagged_deposit_contagion_rcf_draw_park_reservoir_and_stopped_saver_reentry",
+  "layer1": [
+    "mixed European DD-MM-YYYY and ISO-8601 dates and legacy regional branch-desk aliases mapped through the ALCO regional crosswalk",
+    "duplicate EOD core-banking batch retransmissions and superseded 2026 draft liquidity-reserve schedule rows",
+    "weekly corporate ledger split across two system layouts (2022-2024 legacy treasury extract and 2025-2026 SAP ALM feed) with currency-unit labels",
+    "unlabelled non-liquidity retail mortgage prepayment and branch real-estate lease schedule distractors"
+  ],
+  "stakeholder_role": "not stated in the prompt",
+  "role_family": "finance_controller",
+  "scoring_unit": "other",
+  "spine": {
+    "file": "retail_term_lifecycle_events_2022_2026.csv",
+    "rows": 65000,
+    "entity": "one row is one retail fixed-term deposit lifecycle event (maturity rollover, maturity withdrawal, early redemption, or new placement) keyed by customer identifier, regional book, and month",
+    "grain": "customer x lifecycle_event",
+    "source": "synthetic"
+  },
+  "forum": "board_of_directors",
+  "forcing_event": "budget_or_appropriation",
+  "org_family": "financial_institution",
+  "world": {
+    "geography": "Netherlands (Eindhoven, Arnhem, Groningen, Utrecht, Maastricht, Rotterdam, Zwolle; fictional Rijnveld Spaar- en Handelsbank N.V.)",
+    "currency": "EUR",
+    "org_type": "Dutch regional commercial and savings bank managing seven provincial deposit books under ALCO liquidity stress governance",
+    "invented_names": [
+      "Rijnveld Spaar- en Handelsbank N.V.",
+      "ALCO-LCR-2027",
+      "ARN-GELD",
+      "EHV-BRAB",
+      "GRO-NOOR",
+      "MST-LIMB",
+      "RTM-RIJN",
+      "UTR-MIDD",
+      "ZWO-OVER"
+    ],
+    "people": [
+      "Julius Rijntjes",
+      "Guusje Reijers",
+      "Josephine Lagerweij",
+      "Mehmet Eckhardt",
+      "Rens Arent"
+    ]
+  },
+  "deliverables": [
+    "rijnveld_lcr_stress_workbook_2027.xlsx",
+    "rijnveld_alco_liquidity_briefing_2027.pptx"
+  ],
+  "opening_move": "question-first",
+  "question_form": "how-much",
+  "driver": "Sizing discrete reserve tranches across regional banking books turns on summing three unobserved severe-stress liquidity outflow channels whose records each defeat standard single-file modeling on a separate axis: daily regional deposit pods show zero contemporaneous residual correlation with national institutional sweep desks yet absorb strong unlabelled 2-to-5 business-day contagion waves from vertical anchor desks; corporate operational deposits and committed credit lines obey a balance-sheet conservation law coupled through an unrecorded precautionary draw-and-park cash reservoir so separate models fail in opposite directions when year-end undrawn credit headroom diverges; and existing-client retail term placements originate from an off-balance-sheet pool of previously exited customers whose re-entry hazard decays steeply with months since exit so active-balance placement regressions fail when late-year maturity waves reshape each book's stopped-pool recency.",
+  "driver_concrete": "Rijnveld Spaar- en Handelsbank pre-funds 8 EUR 25M standby HQLA tranches (EUR 200M total: 2 each for EHV-BRAB at 116.01M and GRO-NOOR at 110.08M; 1 each for ARN-GELD at 105.30M, MST-LIMB at 98.81M, RTM-RIJN at 75.22M, and UTR-MIDD at 71.85M; 0 for ZWO-OVER at 51.09M) by fitting cross-desk lag 1-6 distributed-lag contagion from wholesale sweeps to regional sight pods (EHV-BRAB 52.20 vs 30.78M own-ARX; ARN-GELD 46.16 vs 30.63M), fitting coupled operational-deposit and RCF draw-and-park stock-flow reservoirs onto Dec-2026 undrawn headroom (GRO-NOOR 42.08 vs 7.19M separate sum; UTR-MIDD 29.06 vs 46.12M), and fitting recency-decaying re-entry hazards on the off-balance-sheet stopped retail depositor pool (MST-LIMB 48.46 vs 35.02M active-balance; RTM-RIJN 24.08 vs 64.91M).",
+  "stump": "A careful solver fitting own-pod ARX macro regressions after confirming zero same-day wholesale correlation, summing separate Basel III operational-deposit and RCF-draw models without draw-and-park stock-flow coupling, and projecting retail term placements from active-book balances without stopped-customer recency hazards pre-funds 5 tranches (EUR 125M) and misallocates all six open regional books (ARN 0, EHV 1, GRO 0, MST 0, RTM 2, UTR 2), scoring 10/100 on the v6 rubric.",
+  "answer_shape": "forecast-bands-drivers",
+  "weight": "synthesis",
+  "chain_signature": [
+    "assembly-reconciliation",
+    "investigation-loops",
+    "modeling",
+    "forecasting",
+    "validation",
+    "synthesis"
+  ],
+  "results": "R1 conformed 2022-2026 Rijnveld sight-deposit, wholesale-sweep, corporate operational/RCF, retail term-lifecycle, and ALCO-LCR-2027 reserve/scenario archives; R2 Step 1 (Hard, S1, 25 pts): January 2027 30-day severe-stress sight-deposit net outflow (EUR M) by regional book via cross-desk distributed-lag contagion; R3 Step 2 (Hard, S2, 25 pts): January 2027 30-day severe-stress combined corporate operational and RCF external cash outflow (EUR M) by regional book via draw-and-park stock-flow reservoir; R4 Step 3 (Hard, S3, 25 pts): January 2027 30-day severe-stress retail fixed-term net outflow (EUR M) by regional book via off-balance-sheet stopped-pool recency re-entry hazard; R5 out-of-time native archive falsification diagnostics F1-F3 (golden 0.418 vs rivals 2.77 to 12.90 EUR M); R6 Combine (15 pts REC): 2027 standby HQLA tranche count and regional book allocation (8 tranches, EUR 200M).",
+  "one_fact_test": "No single sentence rescues more than one-third of results or lands the tranche call: naming lagged wholesale spillover alone (fitting a pooled total-wholesale sweep lag instead of vertical desk-to-pod coupling) keeps 0% of Step 1 and orders 10 tranches; naming RCF-operational cash conservation alone (regressing combined dU - dD directly on stress without headroom and parked-stock decay) keeps 0% of Step 2 and misallocates ARN-GELD and UTR-MIDD; naming returning exited depositors alone (applying a flat ever-stopped return rate ignoring recency decay) keeps 0% of Step 3 and misallocates MST-LIMB and RTM-RIJN; fixing any single stump completely on the reflex route lifts score from 10 to 35/100 and still misallocates 4 to 6 regional books.",
+  "strategy_label": "UNTESTED",
+  "doctrine": "independent-steps-2026-12-07",
+  "depth_level": 5,
+  "mechanism_source": "design_note",
+  "differentiation": {},
+  "lineage": [],
+  "notes": "Level 5 on the 2026-12-07 spec: three strictly independent all-hard steps (25/25/25 + 15 REC + 10 IF) across three zero-build open lessons (leader_follower_spillover, stock_flow_accounting, stopped_units_return) on three distinct axes (against, what, who) and three disjoint Dutch commercial-banking archives. CORE PASS level 5 on seed 39 (24/24 Cartesian variants 0 flips, >= 3.7x margin/spread on every member, 5/5 multi-seed 0 flips, 6/6 +/-20% forcing 0 flips, composite falsification 6.6x-30.8x, all five rival/run routes earn 10/100).",
+  "skeleton": {
+    "decision_form": "count_to_standard",
+    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "lessons": [
+      "leader_follower_spillover",
+      "stock_flow_accounting",
+      "stopped_units_return"
+    ],
+    "mechanisms": [
+      "unlabelled_vertical_wholesale_to_regional_sight_deposit_lagged_contagion",
+      "corporate_rcf_draw_and_park_operational_deposit_stock_flow_reservoir",
+      "off_balance_sheet_stopped_retail_term_depositor_recency_reentry_pool"
+    ],
+    "detection": [
+      "second_source_at_other_grain",
+      "naive_ignores_what_it_should_depend_on",
+      "back_test_on_held_out_period"
+    ],
+    "moves": [
+      "lagged_pair_detection",
+      "weighted_balance_reconciliation",
+      "per_cohort_curves",
+      "variant_sweep_holds_call"
+    ],
+    "file_roles": [
+      "governing_standard",
+      "primary_record",
+      "second_grain_source",
+      "schedule_or_plan",
+      "frame_or_roster",
+      "crosswalk_or_migration_map",
+      "unused_distractor"
+    ]
+  },
+  "shell": {
+    "question form": "how-much",
+    "second-sentence opener": "report",
+    "deliverable set": "pptx+xlsx"
+  },
+  "registered": "2026-12-11T06:14:16Z"
+}

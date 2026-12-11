@@ -2456,6 +2456,30 @@
       "move": "a young book's forward default rate from a mature book's age-and-grade hazard times a fitted book hazard ratio on the overlapping ages, vintage and trend models that would flip the call kept as sensitivities after AIC and a time split rejected them; with the lines priced only against the naive shortcut (the book's own first year), the careful run's fitted route lands between it and the golden, on the golden's side",
       "source": "task34/runs/arch2_run1.md (platform run 1 pasted 2026-12-11)",
       "quote": "I used Eastern district as the closest mature personal/vehicle behavioural book, with exact age and grade cells and OCR, then estimated book-specific hazard ratios by Poisson on overlapping observed behaviour."
+    },
+    {
+      "id": "R137",
+      "kind": "reflex",
+      "class": "missingness-measurement",
+      "move": "duty-stratified cell-invariant three-class Gaussian EM label-shift deconvolution on unlabeled three-channel telemetry when a multi-cell labeled destructive reference archive ships with varying cell class priors (7/7 fleets inside band: TOR-01 4.35%, VCE-03 14.25%, BLQ-04 31.64%)",
+      "source": "task6/runs/arch11_round1_run1.md (arch 11 platform response 1 pasted 2026-12-10)",
+      "quote": "I fitted duty-specific, cell-invariant three-class Gaussian conditionals (INTACT, COATING_SPALL, SUBSURFACE_CRACK) with a shared within-class covariance across all 12,000 destructive sections... For each fleet and duty I ran EM over the ~147,000 unlabeled records to estimate that fleet own prevalence vector... BLQ-04 31.637404%, TOR-01 4.352244%, VCE-03 14.252245%."
+    },
+    {
+      "id": "R138",
+      "kind": "reflex",
+      "class": "missingness-measurement",
+      "move": "nonparametric latest-reset lag-kernel inclusion probability pi_i = 1 - (1 - p0)(1 - k_lag) over a 50-order window with Horvitz-Thompson IPW on sequential work orders joined to outcome-triggered audit outcomes, defeating multi-stage streak/containment adaptive sampling rules (6/7 fleets inside band: GOA-05 39.08, TRS-07 43.18, BLQ-04 30.65, MXP-02 59.07)",
+      "source": "task6/runs/arch11_round1_run1.md (arch 11 platform response 1 pasted 2026-12-10)",
+      "quote": "The sequence is outcome-triggered: a floor reject is followed by elevated, front-loaded inspection volume over subsequent sequence positions... I fitted a latest-reset inclusion model with a 50-order window: if no reject occurred in the preceding 50 work orders, pi_i = p0_fleet; otherwise pi_i = 1 - (1 - p0_fleet)(1 - k_lag), with k_lag fitted separately for each lag. For every order I then formed the Horvitz-Thompson estimate 1000 * sum(Y_i / pi_i) / scheduled orders... GOA-05 39.077993, TRS-07 43.184597, MXP-02 59.070477."
+    },
+    {
+      "id": "R139",
+      "kind": "reflex",
+      "class": "modeling",
+      "move": "per-fleet censored two-component Weibull resolution-time modeling (cross-checked with Aalen-Johansen and Gamma) treating an explicitly expiring competing exit (OEM_LEASE_SWAP) and archive-freeze spells (OPEN_AT_FREEZE) as independent right-censoring even when all 21 baseline covariate tests are balanced and pooled duration quartiles cancel (landed exact call and 5/7 fleets inside band)",
+      "source": "task6/runs/arch11_round1_run1.md (arch 11 platform response 1 pasted 2026-12-10)",
+      "quote": "Swap was treated as temporary diversion/censoring removed on 1 January 2027, and freeze as censored at elapsed duration... For each fleet I fitted a two-component Weibull resolution-time mixture... TOR-01/TRS-07/VCE-03 have slow heavy resolution relative to line while BLQ/GOA/MXP/VRN are fast... simple Aalen-Johansen was retained as a nonparametric check... TOR-01 26.099921%, VCE-03 39.633636%, GOA-05 41.196202%."
     }
   ]
 }
